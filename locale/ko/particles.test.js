@@ -62,6 +62,26 @@ test('영문 이름 "Kevin"+이/가 → 기본(무받침) 가', () => {
   assert.equal(resolveParticles('Kevin이/가'), 'Kevin가');
 });
 
+test('아/야 호격: 받침 → 아 (지훈아)', () => {
+  assert.equal(resolveParticles('지훈아/야'), '지훈아');
+});
+
+test('아/야 호격: 무받침 → 야 (민수야)', () => {
+  assert.equal(resolveParticles('민수아/야'), '민수야'); // 수=무받침
+});
+
+test('아/야 호격: 무받침 이름 "서연"의 마지막 "연"은 받침 → 아', () => {
+  assert.equal(resolveParticles('서연아/야'), '서연아'); // 연=받침O
+});
+
+test('아/야 호격: 영문 이름 → 무받침 야', () => {
+  assert.equal(resolveParticles('Kevin아/야'), 'Kevin야');
+});
+
+test('아/야 호격: 다른 마커와 한 문장에서 독립 해소', () => {
+  assert.equal(resolveParticles('지훈아/야 서연(이)랑 가자'), '지훈아 서연이랑 가자');
+});
+
 test('다중 마커: 한 문장에 여러 조사쌍 독립 해소', () => {
   assert.equal(
     resolveParticles('서연(이)랑 지훈은/는 잘 맞아요'),

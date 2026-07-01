@@ -17,6 +17,17 @@ function dummyPack() {
   };
 }
 
+// Pack WITH a leader template (superset of dummyPack). Used to assert leader emit
+// AND that adding leader does not shift the whoPays/game subject selection.
+function packWithLeader() {
+  const p = dummyPack();
+  p.chemistry.push(
+    { id: 'c_leader', kind: 'leader', tone: 'positive', template: 'leader {A}' },
+    // give game/whoPays enough context is unnecessary; leader only.
+  );
+  return p;
+}
+
 function room(n) {
   const members = [];
   // Spread birth years so elements/zodiacs vary.
@@ -160,4 +171,67 @@ test('cards carry emoji + filled line', () => {
     assert.ok(c.line.length > 0);
     assert.ok(Array.isArray(c.subjectIds) && c.subjectIds.length > 0);
   }
+});
+
+// --- leader card (Track B) ---
+
+test('leader: emitted exactly once when pack has leader template', () => {
+  const board = generateBoard(room(5), packWithLeader());
+  const leaders = board.cards.filter((c) => c.kind === 'leader');
+  assert.equal(leaders.length, 1);
+  assert.equal(leaders[0].emoji, '🧭');
+  assert.ok(leaders[0].line.length > 0);
+  assert.equal(leaders[0].subjectIds.length, 1); // single subject pick
+});
+
+test('leader: skipped when pack has no leader template (backward compat)', () => {
+  const board = generateBoard(room(5), dummyPack());
+  assert.ok(!board.cards.some((c) => c.kind === 'leader'));
+});
+
+test('leader: independent of closeFriends (emitted in both modes)', () => {
+  const off = generateBoard(room(5), packWithLeader(), { closeFriends: false });
+  const on = generateBoard(room(5), packWithLeader(), { closeFriends: true });
+  assert.ok(off.cards.some((c) => c.kind === 'leader'));
+  assert.ok(on.cards.some((c) => c.kind === 'leader'));
+});
+
+// ★ determinism regression: adding a leader card MUST NOT shift the rng-driven
+// whoPays/game subject selection (leader's addCard appends after game, before
+// villain). With/without a leader template, whoPays & game subjects are identical.
+test('leader: does not alter whoPays/game subject snapshot', () => {
+  const withoutLeader = generateBoard(room(6), dummyPack());
+  const withLeader = generateBoard(room(6), packWithLeader());
+
+  const subj = (board, kind) => {
+    const c = board.cards.find((x) => x.kind === kind);
+    return c ? c.subjectIds : null;
+  };
+  // whoPays exists in both packs; its subjects must be byte-identical.
+  assert.deepStrictEqual(subj(withLeader, 'whoPays'), subj(withoutLeader, 'whoPays'));
+  // game has no template in either pack -> both null (skipped), still consistent.
+  assert.deepStrictEqual(subj(withLeader, 'game'), subj(withoutLeader, 'game'));
+  // pair scores untouched.
+  assert.deepStrictEqual(withLeader.pairScores, withoutLeader.pairScores);
+});
+
+test('leader: deterministic 100x with leader pack', () => {
+  const r = room(5);
+  const pack = packWithLeader();
+  const first = generateBoard(r, pack);
+  for (let i = 0; i < 100; i++) {
+    assert.deepEqual(generateBoard(r, pack), first);
+  }
+});
+
+test('leader: subject differs from mvp when both present (2nd-ranked pick)', () => {
+  // Use a pack that also has an mvp template so both cards render.
+  const pack = packWithLeader();
+  pack.chemistry.push({ id: 'c_mvp', kind: 'mvp', tone: 'positive', template: 'mvp {A}' });
+  const board = generateBoard(room(6), pack);
+  const mvp = board.cards.find((c) => c.kind === 'mvp');
+  const leader = board.cards.find((c) => c.kind === 'leader');
+  assert.ok(mvp && leader);
+  // With >=2 members, leader is the 2nd-ranked (not the mvp).
+  assert.notDeepStrictEqual(leader.subjectIds, mvp.subjectIds);
 });

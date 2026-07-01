@@ -141,6 +141,24 @@ export function generateBoard(room, pack, opts = {}) {
     const gamePicker = members[Math.floor(rand() * members.length)];
     addCard('game', [gamePicker]);
 
+    // 🧭 leader: 모임을 이끄는 사람(방향 조율자). 페어합 2위 = 관계 중심이되
+    //   mvp(합 1위)와 다른 사람을 결정론 지목(오행/점수 기반, rng 미소비 순수 계산).
+    //   ★ rng 소비 순서: leader 의 addCard(pickTemplate) 는 whoPays/game 뒤 · villain 앞에
+    //   append 된다. pack 에 leader 템플릿이 없으면 pickTemplate 가 rng 를 소비하지 않고
+    //   skip → 기존 카드(whoPays/game) 선정 스냅샷 완전 불변(하위호환·결정론 회귀 0).
+    //   leader 는 closeFriends 무관(모임 전 상황에서 유효).
+    const leaderRanked = [...members].sort((a, b) => {
+      const d = sumById.get(b.id) - sumById.get(a.id);
+      // 동점은 id 안정 정렬(멤버 배열 순서 무관 결정론).
+      return d !== 0 ? d : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    });
+    // mvp(1위)와 겹치지 않는 2위. 멤버가 1명뿐이면 leader=mvp 로 폴백.
+    const leader =
+      leaderRanked.length > 1 && leaderRanked[0].id === mvp.id
+        ? leaderRanked[1]
+        : leaderRanked[0];
+    addCard('leader', [leader]);
+
     // 😂 villain: 친한친구 모드 한정(가드레일). 최저 케미 페어.
     if (closeFriends) {
       addCard('villain', [byId.get(bottom.a.id), byId.get(bottom.b.id)], true);
