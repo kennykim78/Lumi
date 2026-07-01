@@ -118,7 +118,8 @@
     "reopen": "보드 다시 열기",
     "needTwo": "두 명 이상 모이면 보드를 열 수 있어요",
     "closeFriends": "친한친구 모드",
-    "closeFriendsHint": "켜면 장난스러운 매운맛 카드가 추가돼요"
+    "closeFriendsHint": "켜면 장난스러운 매운맛 카드가 추가돼요",
+    "anonymousMember": "이름 없는 친구"
   },
   "board": {
     "title": "케미 보드",

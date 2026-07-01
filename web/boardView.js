@@ -27,21 +27,51 @@ const KIND_KEY = {
 };
 
 /**
+ * 표시명 폴백 적용: 닉네임이 빈 person 은 anonymousLabel(+구분 순번)로 표시명만 교체.
+ * ★ person.id 는 불변(seed/memo 결정론) — nickname(표시명)만 바꾼다.
+ * 여러 익명 멤버는 id 정렬 순으로 순번을 붙여 서로 구분(결정론).
+ * @param {import('../engine/types.d.ts').Person[]} people peopleFromRaw 결과
+ * @param {string} [anonymousLabel] 닉네임 없는 멤버 표시명(t('party.anonymousMember'))
+ * @returns {import('../engine/types.d.ts').Person[]}
+ */
+function withDisplayNames(people, anonymousLabel) {
+  if (!anonymousLabel) return people;
+  // 익명 멤버(닉네임 없음)를 id 정렬 순으로 나열해 순번 부여(결정론·안정).
+  const anonIds = people
+    .filter((p) => !p.nickname)
+    .map((p) => p.id)
+    .sort();
+  const single = anonIds.length <= 1;
+  return people.map((p) => {
+    if (p.nickname) return p;
+    // 1명이면 순번 없이, 여러 명이면 "라벨 N"(정렬 순 인덱스+1)으로 구분.
+    const nickname = single ? anonymousLabel : `${anonymousLabel} ${anonIds.indexOf(p.id) + 1}`;
+    return { ...p, nickname };
+  });
+}
+
+/**
  * 방 멤버로 결정론 보드를 계산(memo 캐시). 호스트·게스트 동일 결과.
+ * 닉네임 없는 멤버는 anonymousLabel 로 표시명 폴백 — 보드 카드에 내부 id 노출 0.
  * @param {object} room Room(members: RawMember[] 또는 Person[])
  * @param {object} pack 엔진 소비 팩({ chemistry, relationship })
- * @param {{closeFriends?: boolean}} opts closeFriends=true 일 때만 villain
+ * @param {{closeFriends?: boolean, anonymousLabel?: string}} opts
+ *   closeFriends=true 일 때만 villain · anonymousLabel=닉네임 없는 멤버 표시명(t())
  * @returns {import('../engine/types.d.ts').ChemistryBoard}
  */
 export function computeBoard(room, pack, opts = {}) {
   const closeFriends = opts.closeFriends === true;
+  // RawMember → Person 파생 후, 닉네임 없는 멤버에 표시명 폴백(id 는 불변).
+  const people = withDisplayNames(peopleFromRaw(room.members || []), opts.anonymousLabel);
   // 멤버 id 정렬로 캐시 키 안정(append 순서 무관). closeFriends 는 카드 구성이 달라지므로 키에 포함.
-  const sortedIds = peopleFromRaw(room.members || [])
+  const sortedIds = people
     .map((m) => m.id)
     .sort()
     .join(',');
   const key = `board:${room.id}:${sortedIds}:${closeFriends ? 'cf' : 'std'}`;
-  return memo(key, () => generateBoard(room, pack, { closeFriends }));
+  // 표시명 폴백을 반영한 people 로 보드 생성(id 불변 → 결정론 유지).
+  const boardRoom = { ...room, members: people };
+  return memo(key, () => generateBoard(boardRoom, pack, { closeFriends }));
 }
 
 /**

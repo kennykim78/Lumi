@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS rooms (
   host_id     VARCHAR(32)   NOT NULL,           -- 호스트 멤버 id (익명)
   country     VARCHAR(2)    NOT NULL DEFAULT 'KR',
   locale      VARCHAR(5)    NOT NULL DEFAULT 'ko',
+  close_friends TINYINT(1)  NOT NULL DEFAULT 0,        -- 친한친구 모드(매운맛/villain 게이트). 기본 off·프라이버시. 서버는 플래그만 동기화(정책 게이트는 클라).
   created_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   expires_at  DATETIME      NOT NULL,           -- TTL: 만료 시 방·멤버 삭제
   PRIMARY KEY (id),

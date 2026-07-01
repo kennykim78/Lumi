@@ -13,12 +13,17 @@ import {
   trackRoomJoin,
   trackBoardGenerate,
   trackCardShareTap,
+  trackShareComplete,
 } from './analytics.js';
 import { joinRoom, getRoom, isError } from './roomClient.js';
 import { startPolling } from './poller.js';
 import { loadEnginePack } from './contentClient.js';
 import { computeBoard, BoardView } from './boardView.js';
 import { Roster } from './ui/Roster.js';
+import { ShareCard } from './ui/ShareCard.js';
+import { buildShareData, shareOrDownload, downloadCard } from './share.js';
+import { renderShareCard } from './capture.js';
+import { applyLocaleText } from './localeText.js';
 
 import { BirthInput } from './ui/BirthInput.js';
 
@@ -54,6 +59,88 @@ function el(tag, className, text) {
   return node;
 }
 
+/** 보드 카드 kind → i18n 라벨(정적 매핑 — app.js CARD_KIND_KEY 와 동일, contract 정적 검증 가능). */
+const CARD_KIND_KEY = {
+  bestMatch: 'card.bestMatch',
+  villain: 'card.villain',
+  whoPays: 'card.whoPays',
+  seating: 'card.seating',
+  mvp: 'card.mvp',
+  leader: 'card.leader',
+  game: 'card.game',
+};
+function cardKindLabel(kind) {
+  return t(CARD_KIND_KEY[kind] || 'card.bestMatch');
+}
+
+/** 재초대 딥링크(join.html?room=…) — 게스트 공유카드 QR(바이럴 재초대 루프). */
+function joinUrlFor(roomId) {
+  const base = new URL('join.html', location.href);
+  base.searchParams.set('room', roomId);
+  return base.toString();
+}
+
+/**
+ * 보드 카드 line(조사쌍 마커)을 화면/공유 직전 로케일 해소한 사본(엔진 memo 는 불변, 호스트와 동일).
+ * pairScores·roomId 등 나머지 필드는 보존(공유 점수 조회 계약 유지).
+ * @param {object} board ChemistryBoard
+ * @param {string} locale getLanguage()
+ * @returns {object}
+ */
+function localizeBoard(board, locale) {
+  if (!board || !Array.isArray(board.cards)) return board;
+  const cards = board.cards.map((c) => ({ ...c, line: applyLocaleText(c.line, locale) }));
+  return { ...board, cards };
+}
+
+/**
+ * 게스트 9:16 공유카드 섹션(호스트 renderShare 로직 재사용 · join 문서는 라우터 없음 → 인라인).
+ * 재초대 QR 포함(바이럴). 제3자 최소: 공유카드에 타인 생년 0(닉네임/점수만 · buildShareData 계약).
+ * @param {object} displayBoard 조사 해소된 표시용 보드
+ * @param {string} roomId 재초대 딥링크 ctx
+ * @returns {HTMLElement}
+ */
+function guestShareSection(displayBoard, roomId) {
+  const joinUrl = roomId ? joinUrlFor(roomId) : '';
+  const data = buildShareData({
+    board: displayBoard,
+    brand: t('share.brand'),
+    title: t('share.title'),
+    cta: t('share.cta'),
+    joinUrl,
+    kindLabel: cardKindLabel,
+  });
+
+  const canvas = document.createElement('canvas');
+  renderShareCard(canvas, data);
+
+  const onShare = async () => {
+    trackCardShareTap('all', 'web'); // 게스트 공유 탭(via=web)
+    const result = await shareOrDownload(canvas, {
+      fileName: 'lumi-card.png',
+      shareTitle: t('share.brand'),
+      shareText: t('share.cta'),
+    });
+    if (result === 'shared' || result === 'downloaded') {
+      trackShareComplete('all', 'web');
+    }
+  };
+  const onDownload = () => {
+    trackCardShareTap('all', 'web');
+    downloadCard(canvas, 'lumi-card.png');
+    trackShareComplete('all', 'web');
+  };
+
+  return ShareCard({
+    canvas,
+    title: t('share.title'),
+    cta: t('share.cta'),
+    download: t('share.download'),
+    onShare,
+    onDownload,
+  });
+}
+
 /** 백엔드 에러코드 → 사용자 메시지 키(러버블 코어 UX: 원인 구분). 그 외 join.failed. */
 const JOIN_ERROR_KEY = {
   room_full: 'join.error.roomFull',
@@ -83,7 +170,8 @@ function guestRoster(members) {
 /**
  * 합류 완료 → 대기 안내 + 2~3초 폴링 로스터 + "보드 열기"(2인+). 게스트도 보드를 본다.
  * 서버 보드 없음 — 게스트/호스트가 같은 로스터로 각자 computeBoard(결정론 동일 결과·불변 #3).
- * closeFriends 기본 off(정책 격리) — 표준 카드는 호스트와 동일.
+ * closeFriends 는 호스트가 서버(room.php update)로 동기화 → 폴링 room.closeFriends 로 반영
+ * (호스트 on 시 게스트에도 villain). 보드 열기 후 9:16 공유카드(재초대 QR·바이럴) 인라인 렌더.
  * @param {HTMLElement} root
  * @param {string} roomId 합류한 방 id(폴링·보드 ctx)
  */
@@ -103,6 +191,10 @@ function renderJoined(root, roomId) {
 
   const boardSlot = el('div', 'stack');
   wrap.appendChild(boardSlot);
+
+  // 게스트 9:16 공유카드 자리(보드 열기 후 채움 · 재초대 QR).
+  const shareSlot = el('div', 'stack');
+  wrap.appendChild(shareSlot);
 
   root.replaceChildren(wrap);
 
@@ -128,21 +220,36 @@ function renderJoined(root, roomId) {
     trackBoardGenerate(latestRoom.members.length);
 
     const pack = await loadEnginePack(getLanguage());
-    const board = computeBoard(latestRoom, pack, { closeFriends: false });
+    // closeFriends 는 호스트가 서버(room.php update)로 동기화한 방 플래그를 그대로 사용 →
+    // 호스트 on 시 게스트에도 villain(매운맛) 표시. 기본 off·친한친구 한정(프라이버시).
+    const board = computeBoard(latestRoom, pack, {
+      closeFriends: latestRoom.closeFriends === true,
+      anonymousLabel: t('party.anonymousMember'),
+    });
+
+    // 조사 해소(호스트 localizeBoard 와 동일 표시 처리). 엔진 memo 는 불변.
+    const displayBoard = localizeBoard(board, getLanguage());
 
     boardSlot.replaceChildren(
       BoardView(
-        board,
+        displayBoard,
         {
           t,
           title: t('board.title'),
           shareAll: t('board.shareAll'),
           empty: t('board.empty'),
         },
-        // 게스트 공유: 계측만(전용 공유 화면 라우팅은 index SPA — join 문서는 탭 계측 seam).
-        (b, card) => trackCardShareTap(card ? card.kind : 'all', 'web_join')
+        // 게스트 공유: 카드/전체 탭 → 9:16 공유카드 섹션으로 스크롤 + 계측(via=web).
+        (b, card) => {
+          trackCardShareTap(card ? card.kind : 'all', 'web');
+          shareSlot.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       )
     );
+
+    // 게스트 9:16 공유카드(재초대 QR — 바이럴). join 문서는 라우터 없어 인라인 렌더.
+    shareSlot.replaceChildren(guestShareSection(displayBoard, latestRoom.id));
+
     openBtn.textContent = t('party.reopen');
     openBtn.disabled = false;
   };

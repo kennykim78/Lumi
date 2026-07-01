@@ -36,7 +36,7 @@ import { getSoloUser } from './identity.js';
 import { generateDaily } from '../engine/fortune.js';
 import { listPeople, savePerson, deletePerson } from './savedPeople.js';
 import { applyLocaleText } from './localeText.js';
-import { createRoom, getRoom, isError } from './roomClient.js';
+import { createRoom, getRoom, setRoomFlags, isError } from './roomClient.js';
 import { startPolling } from './poller.js';
 import { renderTo as renderQrTo } from './qr.js';
 import { renderShareCard } from './capture.js';
@@ -895,6 +895,12 @@ function mountHostRoom(slot, roomId, code) {
   toggleText.append(toggleLabel, toggleHint);
   toggleRow.append(toggle, toggleText);
 
+  // 토글 변경 즉시 서버 동기화 → 게스트 폴링(get)이 closeFriends 를 읽어 villain 표시.
+  // 실패는 무음(호스트 로컬 toggle.checked 가 여전히 진실원 · openBoard 가 재동기화).
+  toggle.addEventListener('change', () => {
+    setRoomFlags({ roomId, closeFriends: toggle.checked }).catch(() => {});
+  });
+
   // 보드 열기(2인+ 게이트).
   const openBtn = el('button', 'btn btn--primary btn--block tap', t('party.openBoard'));
   openBtn.type = 'button';
@@ -938,8 +944,15 @@ function mountHostRoom(slot, roomId, code) {
     trackBoardGenerate(latestRoom.members.length);
     markCoreComplete(); // 보드 열기 도달 → drop_off 해제
 
+    // 보드 열기 직전 closeFriends 최종 동기화(토글 change 를 놓친 경우 대비) →
+    // 게스트가 다음 폴링 tick 에서 동일 카드 구성으로 보드를 연다(호스트↔게스트 일치).
+    await setRoomFlags({ roomId, closeFriends: toggle.checked }).catch(() => {});
+
     const pack = await loadEnginePack(getLanguage());
-    const board = computeBoard(latestRoom, pack, { closeFriends: toggle.checked });
+    const board = computeBoard(latestRoom, pack, {
+      closeFriends: toggle.checked,
+      anonymousLabel: t('party.anonymousMember'),
+    });
 
     // ★ 조사 적용: 카드 line 을 화면/공유 직전 로케일 해소(엔진 memo 는 불변).
     const displayBoard = localizeBoard(board, getLanguage());

@@ -118,7 +118,8 @@
     "reopen": "Mở lại bảng",
     "needTwo": "Cần ít nhất hai người để mở bảng",
     "closeFriends": "Chế độ bạn thân",
-    "closeFriendsHint": "Bật để thêm thẻ trêu đùa vui nhộn"
+    "closeFriendsHint": "Bật để thêm thẻ trêu đùa vui nhộn",
+    "anonymousMember": "Người bạn ẩn danh"
   },
   "board": {
     "title": "Bảng hợp gu",

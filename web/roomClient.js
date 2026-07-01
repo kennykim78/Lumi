@@ -8,7 +8,8 @@
  *   create → { roomId, code }
  *   join   → { roomId, memberId }        (code 또는 roomId 중 하나 필수)
  *   get    → Room: { id, code, hostId, members:[{id,nickname,birth}],
- *                    country, locale, createdAt, ttl }
+ *                    country, locale, createdAt, ttl, closeFriends:bool }
+ *   update → { roomId, closeFriends }     (호스트 방 플래그 동기화)
  *   에러   → { error, message? } + 4xx/5xx status
  *
  * 정책: HTTP 에러 응답의 { error } 는 그대로 반환(호출부가 분기). throw 는 네트워크/파싱 실패만.
@@ -24,6 +25,19 @@ function endpoint(action) {
   const url = new URL('../api/room.php', import.meta.url);
   url.searchParams.set('action', action);
   return url;
+}
+
+/**
+ * 방 플래그 동기화(호스트). closeFriends 를 서버에 반영 → 게스트 폴링(get)이 읽어 villain 표시.
+ * 프라이버시: 기본 off·친한친구 한정(호스트가 명시 on 할 때만). 실패는 { error } 반환(호출부 무음 처리).
+ * @param {{roomId:string, closeFriends:boolean}} opts
+ * @returns {Promise<{roomId:string, closeFriends:boolean}|{error:string, message?:string}>}
+ */
+export function setRoomFlags(opts = {}) {
+  return post('update', {
+    roomId: opts.roomId,
+    closeFriends: opts.closeFriends === true,
+  });
 }
 
 /**

@@ -3,7 +3,8 @@
  * LUMI — 파티 방 API (B1). ?action=create|join|get
  * 얇은 백엔드: 방·로스터만. ★운세/궁합/보드 계산 없음(클라 engine JS).
  * 응답 JSON shape = engine Room/Person(lumi-plan-v2.md §2):
- *   { id, code, hostId, members:[{id,nickname,birth}], country, locale, createdAt, ttl }
+ *   { id, code, hostId, members:[{id,nickname,birth}], country, locale, createdAt, ttl, closeFriends }
+ *   closeFriends(bool): 친한친구 모드(매운맛/villain 게이트). 서버는 플래그만 동기화(정책 게이트는 클라).
  * 익명·무로그인. get 은 방 1개만 조회(전체 스캔 금지) + lazy cleanup.
  * 참조: §1.2(B 파티 폴링)·§9 B1.
  */
@@ -28,8 +29,11 @@ switch ($action) {
     case 'get':
         room_get();
         break;
+    case 'update':
+        room_update();
+        break;
     default:
-        json_out(['error' => 'unknown_action', 'message' => 'action 은 create|join|get'], 400);
+        json_out(['error' => 'unknown_action', 'message' => 'action 은 create|join|get|update'], 400);
 }
 
 /** 입력 읽기: JSON body 우선, 없으면 폼/쿼리. */
@@ -40,12 +44,35 @@ function input(string $key): ?string
         $raw = file_get_contents('php://input');
         $decoded = $raw ? json_decode($raw, true) : null;
         $body = is_array($decoded) ? $decoded : [];
+        // input_bool() 이 원시 타입(실제 bool/int)을 직접 판정할 수 있게 노출.
+        $GLOBALS['__lumi_body'] = $body;
     }
     if (array_key_exists($key, $body)) {
         return is_scalar($body[$key]) ? (string) $body[$key] : null;
     }
     $v = $_POST[$key] ?? $_GET[$key] ?? null;
     return is_scalar($v) ? (string) $v : null;
+}
+
+/**
+ * 불리언 입력 읽기: JSON body 의 실제 bool(true/false)·정수(0/1)·문자열('true'/'1'/'0'/'false')
+ * 모두 수용. body 에 키 있으면 우선(JSON false 가 input() 의 (string)false=''로 뭉개지는 문제 회피).
+ * 미존재/파싱불가 → null.
+ */
+function input_bool(string $key): ?bool
+{
+    // input() 과 동일한 body 파싱을 재사용하되, 원시 값을 직접 판정.
+    $raw = input($key);        // 부수효과로 body 정적 캐시 채움
+    // body 에 실제 bool/int 로 들어온 경우를 먼저 처리.
+    $bodyVal = $GLOBALS['__lumi_body'][$key] ?? null;
+    if (is_bool($bodyVal)) {
+        return $bodyVal;
+    }
+    if ($raw === null) {
+        return null;
+    }
+    $v = filter_var($raw, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+    return $v; // null 가능(파싱 실패)
 }
 
 /**
@@ -205,7 +232,7 @@ function room_get(): void
 
     // ★ 방 1개만(전체 스캔 금지).
     $room = q(
-        'SELECT id, code, host_id, country, locale, created_at, expires_at
+        'SELECT id, code, host_id, country, locale, close_friends, created_at, expires_at
          FROM rooms WHERE id = ?',
         [$roomId]
     )->fetch();
@@ -232,14 +259,49 @@ function room_get(): void
     $ttl = max(0, strtotime($room['expires_at']) - time());    // 남은 초
 
     // Room shape(§2): id·code·hostId·members·createdAt·ttl·country·locale.
+    // + closeFriends(bool) append(회귀: 기존 8필드 불변). villain 게이트 동기화 — 정책은 클라.
     json_out([
-        'id'        => $room['id'],
-        'code'      => $room['code'],
-        'hostId'    => $room['host_id'],
-        'members'   => $members,
-        'country'   => $room['country'],
-        'locale'    => $room['locale'],
-        'createdAt' => $createdAt,
-        'ttl'       => $ttl,
+        'id'           => $room['id'],
+        'code'         => $room['code'],
+        'hostId'       => $room['host_id'],
+        'members'      => $members,
+        'country'      => $room['country'],
+        'locale'       => $room['locale'],
+        'createdAt'    => $createdAt,
+        'ttl'          => $ttl,
+        'closeFriends' => (bool) $room['close_friends'],
     ]);
+}
+
+/**
+ * update: 방 플래그 갱신(현재 closeFriends 만). {roomId, closeFriends} → close_friends 0/1.
+ * 익명 파티 플래그·저위험 — hostId 강제는 안 하되 값은 0/1만 수용(불리언 정규화).
+ * 미존재 roomId → 404. 반환 {roomId, closeFriends}. villain 정책 게이트는 클라 소관(서버는 플래그만).
+ */
+function room_update(): void
+{
+    $roomId = input('roomId');
+    if ($roomId === null || $roomId === '') {
+        json_out(['error' => 'missing_roomId'], 400);
+    }
+
+    // closeFriends 불리언 정규화(실제 bool·정수 0/1·문자열 'true'/'1'/'0'/'false' 모두 0/1 로).
+    $cf = input_bool('closeFriends');
+    if ($cf === null) {
+        json_out(['error' => 'invalid_closeFriends', 'message' => 'closeFriends 는 불리언(0/1)만'], 400);
+    }
+    $flag = $cf ? 1 : 0;
+
+    // 방 1개만(전체 스캔 금지). prepared UPDATE.
+    $stmt = q('UPDATE rooms SET close_friends = ? WHERE id = ?', [$flag, $roomId]);
+
+    // 영향행 0 = 존재하지 않는 방(값 동일로 인한 0행 방지: 존재 확인).
+    if ($stmt->rowCount() === 0) {
+        $exists = q('SELECT 1 FROM rooms WHERE id = ?', [$roomId])->fetch();
+        if (!$exists) {
+            json_out(['error' => 'room_not_found'], 404);
+        }
+    }
+
+    json_out(['roomId' => $roomId, 'closeFriends' => (bool) $flag]);
 }
