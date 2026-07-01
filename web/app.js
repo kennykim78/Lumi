@@ -324,8 +324,23 @@ function renderParty(roomId) {
 
   wrap.appendChild(el('p', 't-body t-muted', t('party.intro')));
 
+  // 호스트 본인도 참가자다(실모임). 방 만들기 전에 호스트 생일을 받아 member #1 로 등록 →
+  // 로스터·보드에 호스트 포함(couple/join 과 동일하게 정당한 본인 입력, 저마찰 유지).
+  const hostInput = BirthInput({
+    groupLabel: t('party.hostLabel'),
+    birthLabel: t('party.hostBirthLabel'),
+    birthHint: t('birth.hint'),
+    nicknameLabel: t('birth.nickname'),
+    nicknameHint: t('birth.nicknameHint'),
+  });
+  wrap.appendChild(hostInput.el);
+
+  const hostHint = el('p', 't-caption t-faint', t('party.hostBirthHint'));
+  wrap.appendChild(hostHint);
+
   const cta = el('button', 'btn btn--primary btn--block tap', t('party.create'));
   cta.type = 'button';
+  cta.disabled = true; // soft gate: 유효 호스트 생일 있어야 활성.
   wrap.appendChild(cta);
 
   const note = el('p', 'form-note');
@@ -335,12 +350,27 @@ function renderParty(roomId) {
   const slot = el('div', 'stack--loose stack');
   wrap.appendChild(slot);
 
+  // 생일 입력 여부로 "방 만들기" soft gate 갱신(저인풋: 닉네임은 선택).
+  const syncGate = () => {
+    cta.disabled = !hostInput.read().birth;
+  };
+  hostInput.el.addEventListener('input', syncGate);
+  syncGate();
+
   cta.addEventListener('click', async () => {
+    const host = hostInput.read();
+    if (!host.birth) {
+      syncGate();
+      return;
+    }
     note.hidden = true;
     cta.disabled = true;
-    const res = await createRoom({ country: getCountry(), locale: getLanguage() }).catch(
-      () => ({ error: 'network' })
-    );
+    const res = await createRoom({
+      country: getCountry(),
+      locale: getLanguage(),
+      birth: host.birth,
+      nickname: host.nickname,
+    }).catch(() => ({ error: 'network' }));
     cta.disabled = false;
 
     if (isError(res) || !res || !res.code || !res.roomId) {
@@ -349,7 +379,10 @@ function renderParty(roomId) {
       return;
     }
 
-    cta.hidden = true; // 방 생성 후 CTA 숨김(중복 생성 방지).
+    // 방 생성 후 입력·CTA 숨김(중복 생성 방지 · 호스트는 이미 member #1 로 등록됨).
+    hostInput.el.hidden = true;
+    hostHint.hidden = true;
+    cta.hidden = true;
     mountHostRoom(slot, res.roomId, res.code);
   });
 
