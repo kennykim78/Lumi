@@ -1,0 +1,129 @@
+/**
+ * LUMI — 공유 산출 (web glue · 빌드리스 ESM) ★ KPI: 공유율
+ *
+ * 보드/궁합 결과 → 9:16 공유카드 데이터 조립 + 이미지 산출(navigator.share / 다운로드).
+ * capture.js(9:16 Canvas 렌더)·qr.js(재초대 QR)를 조합. 색/타입은 tokens.css(capture 내부).
+ * 노출 문자열 전부 호출부가 t()/콘텐츠로 넘긴다(하드코딩 0). 이 모듈은 조립/산출만.
+ *
+ * @module web/share
+ */
+import { toBlob, toDataURL } from './capture.js';
+import { toMatrix as qrToMatrix } from './qr.js';
+
+/** score → band(캡처 색 매핑용). 엔진 score.js 와 동일 경계(good 67+·caution 33-). */
+function bandOf(score) {
+  if (score >= 67) return 'good';
+  if (score <= 33) return 'caution';
+  return 'mid';
+}
+
+/**
+ * 보드 + 라벨 → capture.renderShareCard 데이터 조립.
+ * bestMatch 카드를 headline, game 카드를 sub 로(없으면 첫 카드). 재초대 QR 포함.
+ * @param {object} params
+ * @param {object} params.board ChemistryBoard(cards·pairScores)
+ * @param {object} [params.card] 특정 카드 공유(미지정=전체=bestMatch 대표)
+ * @param {string} params.brand 브랜드(t('share.brand'))
+ * @param {string} params.title 카드 제목(t())
+ * @param {string} params.cta 재초대 CTA(t('share.cta'))
+ * @param {string} params.joinUrl 재초대 딥링크(<origin>/join.html?room=<id>)
+ * @param {(kind:string)=>string} params.kindLabel kind → 라벨(t())
+ * @returns {object} renderShareCard(canvas, data) 입력
+ */
+export function buildShareData({ board, card, brand, title, cta, joinUrl, kindLabel }) {
+  const cards = (board && Array.isArray(board.cards)) ? board.cards : [];
+  const best = cards.find((c) => c.kind === 'bestMatch');
+  const game = cards.find((c) => c.kind === 'game');
+
+  // 대표 카드: 지정 카드 → bestMatch → 첫 카드.
+  const primary = card || best || cards[0] || null;
+  const headline = primary ? primary.line : '';
+  const sub = game && (!card || game !== card) ? game.line : '';
+
+  // 점수: 대표 페어의 pairScores(있으면). 카드 단위 공유 시 subjectIds 로 페어 점수 조회.
+  let score = '';
+  let band = 'mid';
+  if (primary && Array.isArray(primary.subjectIds) && primary.subjectIds.length >= 2) {
+    const key = [primary.subjectIds[0], primary.subjectIds[1]].sort().join('-');
+    const s = board.pairScores && board.pairScores[key];
+    if (typeof s === 'number') {
+      score = s;
+      band = bandOf(s);
+    }
+  }
+
+  const data = {
+    brand,
+    title: primary && kindLabel ? kindLabel(primary.kind) : title,
+    score,
+    band,
+    headline,
+    sub,
+    cta,
+  };
+  if (joinUrl) data.qrMatrix = qrToMatrix(joinUrl);
+  return data;
+}
+
+/**
+ * canvas 이미지를 navigator.share(files) 로 공유, 미지원이면 다운로드 폴백.
+ * @param {HTMLCanvasElement} canvas 렌더된 9:16 카드
+ * @param {{fileName?:string, shareTitle?:string, shareText?:string}} [opts]
+ * @returns {Promise<'shared'|'downloaded'|'cancelled'>} 결과(계측용)
+ */
+export async function shareOrDownload(canvas, opts = {}) {
+  const fileName = opts.fileName || 'lumi-card.png';
+  const blob = await toBlob(canvas, 'image/png');
+
+  // Web Share API(파일) 지원 시 우선.
+  if (
+    blob &&
+    typeof navigator !== 'undefined' &&
+    typeof navigator.share === 'function' &&
+    typeof File === 'function'
+  ) {
+    const file = new File([blob], fileName, { type: 'image/png' });
+    const payload = { files: [file], title: opts.shareTitle, text: opts.shareText };
+    const canShareFiles =
+      typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] });
+    if (canShareFiles) {
+      try {
+        await navigator.share(payload);
+        return 'shared';
+      } catch (e) {
+        // 사용자 취소(AbortError) → 폴백 없이 종료(계측만).
+        if (e && e.name === 'AbortError') return 'cancelled';
+        // 그 외 실패 → 다운로드 폴백.
+      }
+    }
+  }
+
+  downloadCard(canvas, fileName, blob);
+  return 'downloaded';
+}
+
+/**
+ * canvas → 이미지 다운로드(<a download>). blob 있으면 objectURL, 없으면 dataURL.
+ * @param {HTMLCanvasElement} canvas
+ * @param {string} [fileName]
+ * @param {Blob|null} [blob] 이미 만든 blob(재사용)
+ */
+export function downloadCard(canvas, fileName = 'lumi-card.png', blob = null) {
+  if (typeof document === 'undefined') return;
+  const a = document.createElement('a');
+  a.download = fileName;
+  let objectUrl = null;
+  if (blob && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+    objectUrl = URL.createObjectURL(blob);
+    a.href = objectUrl;
+  } else {
+    a.href = toDataURL(canvas, 'image/png');
+  }
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  if (objectUrl && typeof URL.revokeObjectURL === 'function') {
+    // 다음 tick 에 해제(다운로드 트리거 후).
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
+  }
+}

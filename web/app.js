@@ -12,6 +12,8 @@ import {
   trackSessionStart,
   trackSituationSelect,
   trackBoardGenerate,
+  trackCardShareTap,
+  trackShareComplete,
 } from './analytics.js';
 import { SituationCard } from './ui/SituationCard.js';
 import { ChemistryCard } from './ui/ChemistryCard.js';
@@ -19,12 +21,44 @@ import { ShareCard } from './ui/ShareCard.js';
 import { BirthInput } from './ui/BirthInput.js';
 import { RoomCode } from './ui/RoomCode.js';
 import { Roster } from './ui/Roster.js';
-import { loadPack } from './contentClient.js';
+import { loadPack, loadEnginePack } from './contentClient.js';
 import { memo } from './engineCache.js';
 import { createRoom, getRoom, isError } from './roomClient.js';
+import { startPolling } from './poller.js';
 import { renderTo as renderQrTo } from './qr.js';
+import { renderShareCard } from './capture.js';
+import { computeBoard, BoardView } from './boardView.js';
+import { buildShareData, shareOrDownload, downloadCard } from './share.js';
 import { generatePairwise } from '../engine/relationship.js';
 import { personFromRaw } from '../engine/person.js';
+
+/** 2~3초 폴링 주기(lumi-plan-v2 §1.2 B). */
+const POLL_INTERVAL_MS = 2500;
+/** 보드 생성 최소 인원(엔진 안전 2~10). */
+const MIN_BOARD_MEMBERS = 2;
+
+/** 라우트 이탈/재렌더 시 실행할 정리(폴링 stop 등) — 누수 0. */
+let _activeCleanup = null;
+function setCleanup(fn) {
+  _activeCleanup = typeof fn === 'function' ? fn : null;
+}
+function runCleanup() {
+  if (_activeCleanup) {
+    try {
+      _activeCleanup();
+    } catch {
+      /* 정리 실패는 무시(무음) */
+    }
+    _activeCleanup = null;
+  }
+}
+
+/**
+ * 화면 전환 간 공유 핸드오프(#/share 는 해시 라우팅이라 상태 유실 → 모듈 변수로 전달).
+ * board 탭 시 채우고 #/share 로 이동, renderShare 가 소비 후 비운다.
+ * @type {{board?:object, card?:object, room?:object}|null}
+ */
+let _shareContext = null;
 
 /** 상황 홈 카드 정의 — 라벨/힌트는 t() 키(텍스트 하드코딩 0). lumi-plan-v2 §5. */
 const SITUATIONS = [
@@ -233,16 +267,57 @@ function joinUrlFor(roomId) {
   return base.toString();
 }
 
+/** 보드 카드 kind → i18n 라벨(정적 매핑 — contract 정적 검증 가능). */
+const CARD_KIND_KEY = {
+  bestMatch: 'card.bestMatch',
+  villain: 'card.villain',
+  whoPays: 'card.whoPays',
+  seating: 'card.seating',
+  mvp: 'card.mvp',
+  leader: 'card.leader',
+  game: 'card.game',
+};
+function cardKindLabel(kind) {
+  return t(CARD_KIND_KEY[kind] || 'card.bestMatch');
+}
+
 /**
- * S4 파티/케미 보드(B3-5 호스트) — "방 만들기" → createRoom → 코드+QR+로스터(최초 get 1회).
- * 2~3초 폴링 reveal·보드 생성은 Wave-2b(B3-7). :id 딥경로는 무설치 join.html 로 유도.
+ * 공유 진입: 보드/카드 컨텍스트를 핸드오프에 담고 #/share 로 이동.
+ * card_share_tap 계측(공유율 KPI). renderShare 가 9:16 카드로 렌더.
+ * @param {object} board ChemistryBoard
+ * @param {object} [card] 특정 카드(미지정=전체)
+ * @param {object} room Room(재초대 QR·roomId)
+ */
+function goShare(board, card, room) {
+  _shareContext = { board, card, room };
+  trackCardShareTap(card ? card.kind : 'all', 'web');
+  location.hash = '#/share';
+}
+
+/** Roster 컴포넌트 재구성(폴링 tick 마다 교체). */
+function rosterFor(members) {
+  return Roster({
+    members,
+    title: t('party.rosterTitle'),
+    countLabel: (n) => t('party.rosterCount', { count: n }),
+    anonymous: t('party.title'),
+    waiting: t('party.waitingMembers'),
+  });
+}
+
+/**
+ * S4 파티/케미 보드(B3-7 호스트) — "방 만들기" → createRoom → 코드+QR+로스터.
+ * 2~3초 폴링(startPolling→getRoom)으로 로스터 실시간 갱신. 2인+에서 "보드 열기" 활성.
+ * 열면 computeBoard(결정론·memo) → BoardView(가로 스와이프) + 공유. 폴링은 이탈/reveal 시 stop.
+ * closeFriends 토글: villain(매운맛)은 on 일 때만(기본 off·정책 격리).
+ * :id 딥경로는 무설치 join.html 로 유도(합류 착지).
  */
 function renderParty(roomId) {
   const wrap = el('section', 'stack--loose stack');
   wrap.appendChild(screenHeader(t('party.title')));
 
   if (roomId) {
-    // /party/:id 진입(딥링크) → 합류 착지는 무설치 join.html 이 담당(2a). 안내만.
+    // /party/:id 진입(딥링크) → 합류 착지는 무설치 join.html 이 담당. 안내만.
     wrap.appendChild(el('p', 't-body t-muted', t('party.joining')));
     return wrap;
   }
@@ -275,42 +350,166 @@ function renderParty(roomId) {
     }
 
     cta.hidden = true; // 방 생성 후 CTA 숨김(중복 생성 방지).
-
-    const code = RoomCode({
-      code: res.code,
-      joinUrl: joinUrlFor(res.roomId),
-      codeLabel: t('party.codeLabel'),
-      hint: t('party.qrHint'),
-      renderQr: (elm, text) => renderQrTo(elm, text),
-    });
-
-    const rosterSlot = el('div', 'stack');
-    slot.replaceChildren(code, rosterSlot);
-
-    // 최초 get 1회로 현재 인원 표시(폴링 reveal 은 2b).
-    const room = await getRoom(res.roomId).catch(() => null);
-    const members = room && !isError(room) && Array.isArray(room.members) ? room.members : [];
-    rosterSlot.replaceChildren(
-      Roster({
-        members,
-        title: t('party.rosterTitle'),
-        countLabel: (n) => t('party.rosterCount', { count: n }),
-        anonymous: t('party.title'),
-        waiting: t('party.waitingMembers'),
-      })
-    );
-    trackBoardGenerate(members.length); // GA4 방 생성/인원 스냅샷 계측 seam
+    mountHostRoom(slot, res.roomId, res.code);
   });
 
   return wrap;
 }
 
-/** S5 공유 카드 — 9:16 변형 금지. */
+/**
+ * 호스트 방 UI: 코드+QR, 폴링 로스터, closeFriends 토글, 보드 열기/공유.
+ * @param {HTMLElement} slot 렌더 대상
+ * @param {string} roomId
+ * @param {string} code 6자리 참여 코드
+ */
+function mountHostRoom(slot, roomId, code) {
+  const codeEl = RoomCode({
+    code,
+    joinUrl: joinUrlFor(roomId),
+    codeLabel: t('party.codeLabel'),
+    hint: t('party.qrHint'),
+    renderQr: (elm, text) => renderQrTo(elm, text),
+  });
+
+  const rosterSlot = el('div', 'stack');
+  rosterSlot.replaceChildren(rosterFor([]));
+
+  // closeFriends 토글(친한친구 모드 · 기본 off · villain 격리).
+  const toggleRow = el('label', 'toggle-row');
+  const toggle = document.createElement('input');
+  toggle.type = 'checkbox';
+  toggle.className = 'toggle-row__input';
+  const toggleLabel = el('span', 'toggle-row__label t-label', t('party.closeFriends'));
+  const toggleHint = el('span', 'toggle-row__hint t-caption t-faint', t('party.closeFriendsHint'));
+  const toggleText = el('span', 'stack--tight stack');
+  toggleText.append(toggleLabel, toggleHint);
+  toggleRow.append(toggle, toggleText);
+
+  // 보드 열기(2인+ 게이트).
+  const openBtn = el('button', 'btn btn--primary btn--block tap', t('party.openBoard'));
+  openBtn.type = 'button';
+  openBtn.disabled = true;
+
+  const openNote = el('p', 'form-note');
+  openNote.textContent = t('party.needTwo');
+
+  const boardSlot = el('div', 'stack');
+
+  slot.replaceChildren(codeEl, rosterSlot, toggleRow, openBtn, openNote, boardSlot);
+
+  // 최신 방 스냅샷(보드 열기 시 사용).
+  let latestRoom = { id: roomId, members: [] };
+  let boardOpen = false;
+
+  // 폴링: 로스터 실시간 갱신. 이탈/reveal 시 stop(누수 0).
+  const handle = startPolling(() => getRoom(roomId), {
+    intervalMs: POLL_INTERVAL_MS,
+    onUpdate: (room) => {
+      if (!room || isError(room) || !Array.isArray(room.members)) return;
+      latestRoom = room;
+      rosterSlot.replaceChildren(rosterFor(room.members));
+      const enough = room.members.length >= MIN_BOARD_MEMBERS;
+      // 보드가 아직 안 열렸을 때만 게이트 상태 반영.
+      if (!boardOpen) {
+        openBtn.disabled = !enough;
+        openNote.hidden = enough;
+      }
+    },
+  });
+  // 라우트 이탈 시 폴링 확실히 중단.
+  setCleanup(() => handle.stop());
+
+  const openBoard = async () => {
+    if (latestRoom.members.length < MIN_BOARD_MEMBERS) return;
+    boardOpen = true;
+    handle.stop(); // reveal 시 폴링 정지(로스터 확정).
+    openBtn.disabled = true;
+    openNote.hidden = true;
+    trackBoardGenerate(latestRoom.members.length);
+
+    const pack = await loadEnginePack(getLanguage());
+    const board = computeBoard(latestRoom, pack, { closeFriends: toggle.checked });
+
+    boardSlot.replaceChildren(
+      BoardView(
+        board,
+        {
+          t,
+          title: t('board.title'),
+          shareAll: t('board.shareAll'),
+          empty: t('board.empty'),
+        },
+        (b, card) => goShare(b, card, latestRoom)
+      )
+    );
+    // 보드 열었으니 CTA 를 "다시 열기"로(closeFriends 토글 변경 후 재생성).
+    openBtn.disabled = false;
+    openBtn.textContent = t('party.reopen');
+  };
+  openBtn.addEventListener('click', openBoard);
+}
+
+/**
+ * S5 공유 카드(B3-8) — 보드/카드 컨텍스트(_shareContext)로 9:16 카드 렌더(변형 금지).
+ * 재초대 QR(join.html?room=…) 포함 → 바이럴 루프. 공유=navigator.share/다운로드, share_complete 계측.
+ * 핸드오프 없으면(직접 진입) placeholder.
+ */
 function renderShare() {
+  const ctx = _shareContext;
+  _shareContext = null; // 1회 소비.
+
   const wrap = el('section', 'stack');
   wrap.appendChild(screenHeader(t('share.title')));
-  wrap.appendChild(ShareCard({ title: t('share.title'), cta: t('share.cta'), placeholder: t('share.placeholder') }));
-  // B3: 보드 → ShareCard 캡처(card_share_tap/share_complete 로깅).
+
+  if (!ctx || !ctx.board) {
+    wrap.appendChild(
+      ShareCard({ title: t('share.title'), cta: t('share.cta'), placeholder: t('share.placeholder') })
+    );
+    return wrap;
+  }
+
+  const room = ctx.room || { id: ctx.board.roomId };
+  const joinUrl = room && room.id ? joinUrlFor(room.id) : '';
+
+  const data = buildShareData({
+    board: ctx.board,
+    card: ctx.card,
+    brand: t('share.brand'),
+    title: t('share.title'),
+    cta: t('share.cta'),
+    joinUrl,
+    kindLabel: cardKindLabel,
+  });
+
+  const canvas = document.createElement('canvas');
+  renderShareCard(canvas, data);
+
+  const shareKind = ctx.card ? ctx.card.kind : 'all';
+  const onShare = async () => {
+    const result = await shareOrDownload(canvas, {
+      fileName: 'lumi-card.png',
+      shareTitle: t('share.brand'),
+      shareText: t('share.cta'),
+    });
+    if (result === 'shared' || result === 'downloaded') {
+      trackShareComplete(shareKind, 'web');
+    }
+  };
+  const onDownload = () => {
+    downloadCard(canvas, 'lumi-card.png');
+    trackShareComplete(shareKind, 'web');
+  };
+
+  wrap.appendChild(
+    ShareCard({
+      canvas,
+      title: t('share.title'),
+      cta: t('share.cta'),
+      download: t('share.download'),
+      onShare,
+      onDownload,
+    })
+  );
   return wrap;
 }
 
@@ -362,6 +561,7 @@ function resolve(hash) {
 function mount() {
   const root = document.getElementById('app');
   if (!root) return;
+  runCleanup(); // 직전 화면 정리(폴링 stop 등 — 누수 0)
   const render = resolve(location.hash);
   root.replaceChildren(render());
 }

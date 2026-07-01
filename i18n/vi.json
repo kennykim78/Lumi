@@ -86,7 +86,17 @@
     "rosterTitle": "Đang có mặt",
     "rosterCount": "{count} người đã vào",
     "waitingMembers": "Đang đợi bạn bè vào phòng…",
-    "createFailed": "Không tạo được phòng. Vui lòng thử lại sau"
+    "createFailed": "Không tạo được phòng. Vui lòng thử lại sau",
+    "openBoard": "Mở bảng hợp gu",
+    "reopen": "Mở lại bảng",
+    "needTwo": "Cần ít nhất hai người để mở bảng",
+    "closeFriends": "Chế độ bạn thân",
+    "closeFriendsHint": "Bật để thêm thẻ trêu đùa vui nhộn"
+  },
+  "board": {
+    "title": "Bảng hợp gu",
+    "shareAll": "Chia sẻ tất cả",
+    "empty": "Chưa có thẻ nào để hiển thị"
   },
   "join": {
     "title": "Tham gia buổi gặp",
@@ -109,6 +119,8 @@
   "share": {
     "title": "Thẻ chia sẻ",
     "cta": "Cùng thử nào",
+    "brand": "Lumi",
+    "download": "Lưu ảnh",
     "placeholder": "Thẻ chia sẻ sắp ra mắt"
   },
   "people": {

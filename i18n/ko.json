@@ -86,7 +86,17 @@
     "rosterTitle": "지금 모인 사람",
     "rosterCount": "{count}명 합류",
     "waitingMembers": "친구들이 들어오길 기다리는 중…",
-    "createFailed": "방을 만들지 못했어요. 잠시 후 다시 시도해주세요"
+    "createFailed": "방을 만들지 못했어요. 잠시 후 다시 시도해주세요",
+    "openBoard": "케미 보드 열기",
+    "reopen": "보드 다시 열기",
+    "needTwo": "두 명 이상 모이면 보드를 열 수 있어요",
+    "closeFriends": "친한친구 모드",
+    "closeFriendsHint": "켜면 장난스러운 매운맛 카드가 추가돼요"
+  },
+  "board": {
+    "title": "케미 보드",
+    "shareAll": "전체 공유하기",
+    "empty": "아직 보여줄 카드가 없어요"
   },
   "join": {
     "title": "모임에 합류하기",
@@ -109,6 +119,8 @@
   "share": {
     "title": "공유 카드",
     "cta": "우리도 해보기",
+    "brand": "루미",
+    "download": "이미지 저장",
     "placeholder": "공유 카드는 곧 준비됩니다"
   },
   "people": {
