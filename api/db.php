@@ -135,3 +135,26 @@ function gen_id(): string
 {
     return bin2hex(random_bytes(12)); // 24 hex chars
 }
+
+/**
+ * 앱 실행환경('production'|'dev'). config.local.php 의 'app_env' 로만 결정.
+ * ★ 기본값 'production' — 설정이 없으면 프로덕션으로 간주(안전한 기본).
+ *   dev seam(모의 결제 등)은 명시적으로 app_env='dev' 를 설정했을 때만 열린다.
+ * config 로드는 db() 경로를 재사용하지 않는다(DB 미연결에도 판정 가능해야).
+ */
+function app_env(): string
+{
+    static $env = null;
+    if ($env !== null) {
+        return $env;
+    }
+    $env = 'production';
+    $configPath = __DIR__ . '/config.local.php';
+    if (is_file($configPath)) {
+        $cfg = require $configPath;
+        if (is_array($cfg) && isset($cfg['app_env']) && $cfg['app_env'] === 'dev') {
+            $env = 'dev';
+        }
+    }
+    return $env;
+}

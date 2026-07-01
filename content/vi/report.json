@@ -1,0 +1,24 @@
+{
+  "sections": [
+    {
+      "id": "summary",
+      "title": "[VI-TODO] Hai người trong một cái nhìn",
+      "body": "[VI-TODO][B6-TODO] Đoạn tóm tắt dòng chảy ngũ hành của hai người."
+    },
+    {
+      "id": "strengths",
+      "title": "[VI-TODO] Điểm ăn ý",
+      "body": "[VI-TODO][B6-TODO] Nơi nâng đỡ nhau và điểm mạnh nên phát huy hôm nay."
+    },
+    {
+      "id": "frictions",
+      "title": "[VI-TODO] Điểm dễ va chạm",
+      "body": "[VI-TODO][B6-TODO] Khoảnh khắc lệch nhịp và thời điểm cần cẩn thận."
+    },
+    {
+      "id": "advice",
+      "title": "[VI-TODO] Lời khuyên mối quan hệ hôm nay",
+      "body": "[VI-TODO][B6-TODO] Gợi ý hành động cụ thể hai người có thể thử hôm nay."
+    }
+  ]
+}

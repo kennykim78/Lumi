@@ -15,6 +15,9 @@ import {
   trackCardShareTap,
   trackShareComplete,
   trackFortuneReveal,
+  trackRoomJoin,
+  trackDropOff,
+  trackReportPurchase,
 } from './analytics.js';
 import { SituationCard } from './ui/SituationCard.js';
 import { ChemistryCard } from './ui/ChemistryCard.js';
@@ -35,6 +38,14 @@ import { computeBoard, BoardView } from './boardView.js';
 import { buildShareData, shareOrDownload, downloadCard } from './share.js';
 import { generatePairwise } from '../engine/relationship.js';
 import { personFromRaw } from '../engine/person.js';
+import { pairSeed } from '../engine/seed.js';
+import {
+  createReport,
+  getReport,
+  getPrice,
+  completeMockPayment,
+  isError as isReportError,
+} from './reportClient.js';
 
 /** 2~3초 폴링 주기(lumi-plan-v2 §1.2 B). */
 const POLL_INTERVAL_MS = 2500;
@@ -54,6 +65,25 @@ function runCleanup() {
       /* 정리 실패는 무시(무음) */
     }
     _activeCleanup = null;
+  }
+}
+
+/**
+ * drop_off 계측(§8): 핵심 화면(today·party·couple)을 완료 없이 이탈할 때 1회.
+ * 화면 진입 시 armDropOff(screen) → 완료 도달(운세 reveal·궁합 결과·보드 열기) 시
+ * markCoreComplete() 로 해제. 이탈(mount 의 runCleanup) 시 미완료면 발화(오검출 최소).
+ */
+let _pendingDropOff = null;
+function armDropOff(screen) {
+  _pendingDropOff = screen;
+}
+function markCoreComplete() {
+  _pendingDropOff = null;
+}
+function flushDropOff() {
+  if (_pendingDropOff) {
+    trackDropOff(_pendingDropOff);
+    _pendingDropOff = null;
   }
 }
 
@@ -178,6 +208,7 @@ function domainEmoji(domain) {
  * 팩 404/빈 → graceful(TodayCard placeholder + 빈 상태, 크래시 0). 폴링 없음(특별 cleanup 불요).
  */
 function renderToday() {
+  armDropOff('today'); // 운세 reveal 도달 전 이탈 시 drop_off
   const wrap = el('section', 'stack--loose stack');
   wrap.appendChild(screenHeader(t('today.title')));
   wrap.appendChild(el('p', 't-body t-muted', t('today.intro')));
@@ -238,6 +269,7 @@ function renderToday() {
 
     resultSlot.replaceChildren(TodayCard({ daily, ...todayLabels }));
     trackFortuneReveal(); // fortune_reveal 계측
+    markCoreComplete(); // 운세 도달 → drop_off 해제
     cta.textContent = t('today.retry');
   });
 
@@ -267,6 +299,7 @@ function relationLabel(rel) {
  * 팩 404 graceful: line '' → noLine 폴백(크래시 0).
  */
 function renderCouple() {
+  armDropOff('couple'); // 궁합 결과 도달 전 이탈 시 drop_off
   const wrap = el('section', 'stack--loose stack');
   wrap.appendChild(screenHeader(t('couple.title')));
   wrap.appendChild(el('p', 't-body t-muted', t('couple.intro')));
@@ -346,10 +379,134 @@ function renderCouple() {
       bandLabel,
       relationLabel,
     });
-    resultSlot.replaceChildren(card);
+
+    // ★ pair_key = 정렬 페어 해시(원시 생년 금지 — report.php 가 hex 8~64 만 허용).
+    //   궁합 캐시 키와 동일한 정렬 페어+ctx 를 재사용 → 같은 두 사람 = 같은 pair_key(결정론).
+    const pairKey = pairKeyHex(pa.id, pb.id, ctx);
+
+    resultSlot.replaceChildren(card, reportCta(pairKey));
+    markCoreComplete(); // 궁합 결과 도달 → drop_off 해제
     cta.textContent = t('couple.again');
   });
 
+  return wrap;
+}
+
+/**
+ * pair_key(hex) = pairSeed(정렬 페어, ctx) → 8자리 hex(원시 생년월일 노출 방지).
+ * 대칭·결정론: (a,b)/(b,a) 동일, 같은 ctx 면 같은 키. report.php 정규식 ^[0-9a-f]{8,64}$ 충족.
+ */
+function pairKeyHex(aId, bId, ctx) {
+  return pairSeed(aId, bId, ctx).toString(16).padStart(8, '0');
+}
+
+/**
+ * 관계 리포트 CTA(B5 골격) — 서버 정본가 표시 → 결제 퍼널.
+ * 퍼널: intent → createReport → initiated → (결제 완료 시도) →
+ *   dev mock 승격 성공 → getReport(paid) → completed
+ *   프로덕션(mock_disabled) → 실 PG seam → pending(정상 미완료, failed 아님)
+ *   기타 오류/네트워크 → failed.
+ * 결제·리포트는 골격(placeholder). 상태/에러는 모두 t() 처리(하드코딩 0).
+ * ★ createReport 응답의 claimToken 은 클로저 변수에만 보관 — 로그·DOM 노출 금지.
+ * @param {string} pairKey 해시 hex(원시 생년 금지)
+ * @returns {HTMLElement}
+ */
+function reportCta(pairKey) {
+  const box = el('section', 'stack--tight stack');
+  box.appendChild(el('h2', 't-h2', t('report.title')));
+  box.appendChild(el('p', 't-body t-muted', t('report.subtitle')));
+
+  const btn = el('button', 'btn btn--primary btn--block tap', t('report.cta'));
+  btn.type = 'button';
+  box.appendChild(btn);
+
+  const status = el('p', 'form-note');
+  status.hidden = true;
+  box.appendChild(status);
+
+  const resultSlot = el('div', 'stack');
+  box.appendChild(resultSlot);
+
+  // 서버 정본가 표시(비동기 — 실패해도 CTA 는 기본 라벨 유지).
+  getPrice()
+    .then((res) => {
+      if (res && !isReportError(res) && res.amount != null) {
+        const price = `${res.amount} ${res.currency || ''}`.trim();
+        btn.textContent = t('report.price', { price });
+      }
+    })
+    .catch(() => {
+      /* 가격 조회 실패 → 기본 report.cta 라벨 유지(무음) */
+    });
+
+  const showStatus = (key) => {
+    status.hidden = false;
+    status.textContent = t(key);
+  };
+
+  // ★ claimToken 은 이 클로저 변수에만 보관(로그·DOM 노출 금지). create 응답이 유일한 출처.
+  let claimToken = null;
+
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    trackReportPurchase('intent', { pair_key: pairKey });
+    showStatus('report.pending');
+
+    // 1) 주문 생성 — 재시도 멱등 위해 보관된 claimToken 동반(있으면 기존 pending 재사용).
+    const order = await createReport({ pairKey, claimToken }).catch(() => ({ error: 'network' }));
+    if (!order || isReportError(order) || !order.orderId || !order.claimToken) {
+      showStatus('report.error');
+      trackReportPurchase('failed', { pair_key: pairKey });
+      btn.disabled = false;
+      return;
+    }
+    claimToken = order.claimToken; // 1회성 토큰 보관(get·재시도 필수).
+    trackReportPurchase('initiated', { pair_key: pairKey });
+
+    // 2) 결제 완료 시도 — dev mock 승격(프로덕션은 서버가 mock_disabled 로 거부).
+    const cb = await completeMockPayment(order.orderId, claimToken).catch(() => ({ error: 'network' }));
+
+    // 2a) 프로덕션 seam: mock 비활성 → 실 PG 결제 대기(정상 미완료 = pending, failed 아님).
+    if (isReportError(cb) && cb.error === 'mock_disabled') {
+      // TODO(PG): redirectUrl 로 실 결제창 이동·복귀(order.redirectUrl 로 PG 창 오픈 후 서버 서명 콜백).
+      showStatus('report.pending');
+      trackReportPurchase('pending', { pair_key: pairKey });
+      btn.disabled = false;
+      return;
+    }
+
+    // 2b) 그 외 콜백 실패(claim_invalid·네트워크 등) → 진짜 오류.
+    if (!cb || isReportError(cb)) {
+      showStatus('report.error');
+      trackReportPurchase('failed', { pair_key: pairKey });
+      btn.disabled = false;
+      return;
+    }
+
+    // 3) 승격됐으면 소유 토큰으로 조회 → paid 확인.
+    const report = await getReport(order.orderId, claimToken).catch(() => ({ error: 'network' }));
+    if (!report || isReportError(report) || report.status !== 'paid') {
+      showStatus('report.locked');
+      trackReportPurchase('failed', { pair_key: pairKey });
+      btn.disabled = false;
+      return;
+    }
+
+    // 4) paid — placeholder 리포트(실집필 B6).
+    status.hidden = true;
+    resultSlot.replaceChildren(reportResult());
+    trackReportPurchase('completed', { pair_key: pairKey });
+    btn.hidden = true;
+  });
+
+  return box;
+}
+
+/** 결제 완료 리포트 placeholder(실 본문은 B6 · engine relationship + content/report). */
+function reportResult() {
+  const wrap = el('section', 'stack--tight stack');
+  wrap.appendChild(el('h3', 't-h2', t('report.paid')));
+  wrap.appendChild(el('p', 't-body-relaxed t-muted', t('report.placeholder')));
   return wrap;
 }
 
@@ -406,6 +563,7 @@ function rosterFor(members) {
  * :id 딥경로는 무설치 join.html 로 유도(합류 착지).
  */
 function renderParty(roomId) {
+  armDropOff('party'); // 보드 열기 도달 전 이탈 시 drop_off
   const wrap = el('section', 'stack--loose stack');
   wrap.appendChild(screenHeader(t('party.title')));
 
@@ -471,6 +629,9 @@ function renderParty(roomId) {
       note.textContent = t('party.createFailed');
       return;
     }
+
+    // 호스트가 인앱에서 방 생성 → room_join('app') 1회(게스트 web join 은 join.js 가 'web').
+    trackRoomJoin('app');
 
     // 방 생성 후 입력·CTA 숨김(중복 생성 방지 · 호스트는 이미 member #1 로 등록됨).
     hostInput.el.hidden = true;
@@ -552,6 +713,7 @@ function mountHostRoom(slot, roomId, code) {
     openBtn.disabled = true;
     openNote.hidden = true;
     trackBoardGenerate(latestRoom.members.length);
+    markCoreComplete(); // 보드 열기 도달 → drop_off 해제
 
     const pack = await loadEnginePack(getLanguage());
     const board = computeBoard(latestRoom, pack, { closeFriends: toggle.checked });
@@ -688,6 +850,7 @@ function mount() {
   const root = document.getElementById('app');
   if (!root) return;
   runCleanup(); // 직전 화면 정리(폴링 stop 등 — 누수 0)
+  flushDropOff(); // 직전 핵심 화면을 완료 없이 이탈했으면 drop_off 발화
   const render = resolve(location.hash);
   root.replaceChildren(render());
 }

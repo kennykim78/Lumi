@@ -18,6 +18,7 @@ export const EVENTS = Object.freeze({
   PERSON_SAVE: 'person_save', // (relation) ★ 저장률
   ROOM_JOIN: 'room_join', // (via: 'app' | 'web')
   FORTUNE_REVEAL: 'fortune_reveal',
+  REPORT_PURCHASE: 'report_purchase', // (step, pair_key…) ★ 유료 리포트 퍼널
   DROP_OFF: 'drop_off',
 });
 
@@ -63,8 +64,23 @@ export function trackShareComplete(kind, surface) {
   track(EVENTS.SHARE_COMPLETE, { kind, surface });
 }
 
+/**
+ * ★ 저장률 신호(불변 #5: 사람 저장은 결과의 부산물). 정의만 — 실배선은 B6(저장 UI).
+ * relation 값은 sql/schema.sql saved_people.relation enum 과 일치해야 한다:
+ *   'friend' | 'partner' | 'work' | 'group'.
+ * 이 시점 미발화는 의도된 것(호출부 없음). B6 저장 제안 흐름에서만 호출한다.
+ */
 export function trackPersonSave(relation) {
   track(EVENTS.PERSON_SAVE, { relation });
+}
+
+/**
+ * ★ 유료 리포트 퍼널(B5). intent→initiated→completed 전환율 추적.
+ * step: 'intent' | 'initiated' | 'completed' | 'failed'.
+ * params 예: { pair_key } — 결정론 페어 키(정렬페어). 결제 골격은 B5, PG 배선은 백엔드.
+ */
+export function trackReportPurchase(step, params = {}) {
+  track(EVENTS.REPORT_PURCHASE, { step, ...params });
 }
 
 export function trackRoomJoin(via) {

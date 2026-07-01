@@ -12,4 +12,8 @@ return [
     'user'    => 'lumi',
     'pass'    => 'CHANGE_ME',
     'charset' => 'utf8mb4',
+    // ★ app_env: 'production'(기본·미설정 시) | 'dev'
+    //   'dev' 로 설정할 때만 모의 결제(mock=1) 콜백 seam 이 열린다.
+    //   실배포(Cafe24)에서는 이 키를 넣지 말 것(=production). 모의 무료해금 차단.
+    // 'app_env' => 'dev',
 ];

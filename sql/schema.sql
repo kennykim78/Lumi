@@ -48,11 +48,28 @@ CREATE TABLE IF NOT EXISTS saved_people (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ── reports: 유료 관계 리포트 주문 (B5 · Cafe24 PG) ─────────────────
+-- ★ 프라이버시: 원시 생년월일 컬럼 없음 — pair_key 는 정렬 페어의 해시(제3자 최소화).
+-- 가격(amount)은 서버 정본 — create 시 서버 상수로 기록(클라 금액 무시).
+-- order_id UNIQUE = 멱등·주문 위조 방지. status enum 으로 결제 수명주기 표현.
+-- claim_token_hash: 익명 소유권/열람 게이트. create 시 발급한 claim_token 의
+--   sha256(hex) 만 저장(원시 토큰 저장 금지). get/멱등재사용은 이 해시 대조로 소유 검증.
+--   → order_id 만으론 열람 불가(order_id ≠ 열람권한). H1/H2 방어.
 CREATE TABLE IF NOT EXISTS reports (
-  id          VARCHAR(32)   NOT NULL,
-  user_id     VARCHAR(32)   NOT NULL,           -- 익명 주문자
-  status      VARCHAR(16)   NOT NULL DEFAULT 'pending', -- pending|paid|failed
-  created_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  id                VARCHAR(32)   NOT NULL,
+  user_id           VARCHAR(32)   NOT NULL,            -- 익명 주문자
+  order_id          VARCHAR(64)   NOT NULL,            -- 추측불가 주문번호(멱등·PG 대조 키)
+  claim_token_hash  CHAR(64)      NOT NULL,            -- sha256(claim_token) — 소유/열람 게이트(원시 금지)
+  pair_key          VARCHAR(64)   NOT NULL,            -- 정렬 페어 해시(원시 생년 금지)
+  amount            INT UNSIGNED  NOT NULL,            -- 서버 정본 가격(정수 KRW)
+  currency          CHAR(3)       NOT NULL DEFAULT 'KRW',
+  status            ENUM('pending','paid','failed','canceled')
+                                  NOT NULL DEFAULT 'pending',
+  pg_tid            VARCHAR(64)   DEFAULT NULL,        -- PG 거래ID(콜백 시 기록)
+  created_at        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  paid_at           DATETIME      DEFAULT NULL,        -- 결제 확정 시각
   PRIMARY KEY (id),
-  KEY idx_user (user_id)
+  UNIQUE KEY uniq_order (order_id),                    -- 멱등 콜백 + 주문 위조 방지
+  KEY idx_user (user_id),
+  KEY idx_pair_status (pair_key, status),              -- pending 재사용(멱등 create) 조회
+  KEY idx_status_created (status, created_at)          -- pending/failed TTL cleanup 스캔(M2)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

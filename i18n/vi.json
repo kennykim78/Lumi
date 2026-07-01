@@ -143,6 +143,18 @@
     "download": "Lưu ảnh",
     "placeholder": "Thẻ chia sẻ sắp ra mắt"
   },
+  "report": {
+    "title": "Báo cáo mối quan hệ",
+    "subtitle": "Phân tích sâu dòng chảy giữa hai người",
+    "cta": "Nhận báo cáo",
+    "price": "Mở báo cáo {price}",
+    "pending": "Đang xác nhận thanh toán…",
+    "paid": "Báo cáo đã sẵn sàng",
+    "placeholder": "Nội dung báo cáo sắp ra mắt",
+    "locked": "Thanh toán để xem toàn bộ báo cáo",
+    "error": "Chưa hoàn tất thanh toán. Vui lòng thử lại sau",
+    "restore": "Khôi phục giao dịch"
+  },
   "people": {
     "title": "Người của tôi",
     "placeholder": "Chia sẻ xong, mọi người sẽ hiện ở đây"
