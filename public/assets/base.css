@@ -607,6 +607,61 @@ svg {
   color: var(--color-text);
 }
 
+/* ── SavePersonRow — 결과 하단 저장 액션(불변 #5·부산물) ────────── */
+/* surface-alt 보조 박스. 이름 + relation 셀렉트 + ghost 저장 버튼. 강요 UI 아님. */
+.save-person-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-alt);
+}
+.save-person-row__name {
+  color: var(--color-text);
+}
+.save-person-row__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.save-person-row__select {
+  min-height: 40px;
+  width: auto;
+  padding: 0 var(--space-md);
+}
+.save-person-row__btn {
+  min-height: 40px;
+  padding: 0 var(--space-lg);
+}
+
+/* ── PersonCard — 저장된 사람(홈 seam·사람 화면) ───────────────── */
+/* 제3자 최소·비공개: 닉네임 + relation 라벨만. 삭제는 사람 화면에서만. */
+.person-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.person-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.person-card__name {
+  color: var(--color-text);
+}
+.person-card__relation {
+  color: var(--color-text-muted);
+}
+.person-card__delete {
+  min-height: 40px;
+  padding: 0 var(--space-lg);
+  flex: 0 0 auto;
+}
+
 /* ── A11y / utility ────────────────────────────────────────────── */
 .tap {
   min-width: 48px;

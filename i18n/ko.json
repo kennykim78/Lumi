@@ -155,9 +155,27 @@
     "error": "결제를 완료하지 못했어요. 잠시 후 다시 시도해주세요",
     "restore": "구매 내역 불러오기"
   },
+  "save": {
+    "person": "저장하기",
+    "saved": "저장됨",
+    "relationLabel": "관계"
+  },
+  "personRelation": {
+    "friend": "친구",
+    "partner": "연인",
+    "work": "동료",
+    "group": "모임"
+  },
   "people": {
     "title": "내 사람들",
-    "placeholder": "공유하고 나면 여기에 사람이 쌓여요"
+    "placeholder": "공유하고 나면 여기에 사람이 쌓여요",
+    "anonymous": "이름 없음",
+    "delete": "삭제",
+    "empty": "아직 저장한 사람이 없어요",
+    "todayTitle": "오늘 잘 맞는 사람",
+    "todayScore": "케미 {score}",
+    "todayEmpty": "생년월일을 넣으면 오늘 잘 맞는 사람을 알려드려요",
+    "todayNone": "오늘은 함께 볼 사람이 아직 없어요"
   },
   "settings": {
     "title": "설정",

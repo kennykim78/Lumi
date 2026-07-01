@@ -34,17 +34,30 @@ CREATE TABLE IF NOT EXISTS members (
     FOREIGN KEY (room_id) REFERENCES rooms (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ── saved_people: 결과의 부산물로 누적된 사람 (B3) ──────────────────
+-- ── saved_people: 결과의 부산물로 누적된 사람 (B3/B6) ────────────────
 -- 선입력 강요 금지 — 공유 후 저장. 제3자 데이터 최소화.
+-- ★ 프라이버시(PDPL): 로컬(localStorage)이 진실원 — 서버는 익명 owner 스코프 백업 seam.
+--   owner_id 스코프로만 CRUD. 타인 조회 API 없음. 결과/궁합 값은 서버 저장 금지(클라 계산).
+--   birth 원문은 저장(궁합 재계산 위해 필요) but owner_id 스코프+비공개로 정당화 —
+--   당사자 노출 경로 없음(list 는 본인 owner 것만, 제3자 식별정보 응답 미포함).
+-- owner_id 는 클라 anon id('anon_<uuid>' ≈ 41자) 수용 위해 VARCHAR(64).
+-- ★ id 는 클라 정본 id('p_'+uuid v4 = 38자) 수용 위해 VARCHAR(40)(A: 클라↔서버 id 통일).
+--   클라(web/savedPeople.js makeId)가 발급한 'p_<uuid>' 를 PK 로 그대로 사용 →
+--   클라 delete 가 같은 id 를 되보내 서버 행을 실제 삭제(PDPL 삭제권). id 누락 구클라만 gen_id 폴백.
+-- relation 은 ENUM 화이트리스트(friend|partner|work|group) — DB 층 무결성.
+-- uniq_owner_person: 동일 owner+nickname+birth 중복 방지(닉네임 있는 저장의 멱등 보조).
+--   ★ 정본 멱등은 (owner_id, id) — PK id 로 upsert(무명 nickname NULL 도 id 로 1행 유지, B).
 CREATE TABLE IF NOT EXISTS saved_people (
-  id          VARCHAR(32)   NOT NULL,
-  owner_id    VARCHAR(32)   NOT NULL,           -- 익명 소유자(저장한 사람)
-  birth       VARCHAR(10)   NOT NULL,
+  id          VARCHAR(40)   NOT NULL,           -- 클라 정본 id('p_'+uuid=38자) 또는 gen_id 폴백
+  owner_id    VARCHAR(64)   NOT NULL,           -- 익명 소유자(저장한 사람) — anon id 수용
+  birth       VARCHAR(10)   NOT NULL,           -- YYYY-MM-DD
   nickname    VARCHAR(40)   DEFAULT NULL,
-  relation    VARCHAR(16)   DEFAULT NULL,       -- friend|partner|work|group
+  relation    ENUM('friend','partner','work','group')
+                            NOT NULL DEFAULT 'friend',
   created_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  KEY idx_owner (owner_id)
+  KEY idx_owner (owner_id),                     -- list(owner) 스코프 조회
+  UNIQUE KEY uniq_owner_person (owner_id, nickname, birth)  -- 멱등: owner당 동일인 1행
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ── reports: 유료 관계 리포트 주문 (B5 · Cafe24 PG) ─────────────────

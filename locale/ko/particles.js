@@ -1,0 +1,65 @@
+/**
+ * LUMI — 한국어 조사 자동선택 리졸버 (로케일 레이어 · ko 전용)
+ *
+ * ⚠️ 이 파일은 engine/ 이 아니라 locale/ko/ 에 산다.
+ *   받침/한글 로직은 언어(ko) 종속이므로 엔진(국가·로케일 무관 · 불변 #1)에 넣지 않는다.
+ *   locale/ 는 country/locale 전용 구역이라 한글 상수·조사 규칙의 정당한 집이다.
+ *
+ * 콘텐츠 팩(content/ko/*.json)은 이름 뒤 조사를 조사쌍 마커로 표기한다.
+ *   예) "{A}(이)랑 {B}은/는 잘 맞아요"
+ * engine/relationship.js fillTemplate 이 {A}{B}→이름을 치환한 뒤,
+ * web 표시 직전 이 resolveParticles 가 이름 마지막 글자 받침을 보고 조사쌍을 택1한다.
+ *
+ * 순수 함수 · 부작용 0 · DOM/네트워크 0.
+ *
+ * @module locale/ko/particles
+ */
+
+/**
+ * 한글 음절의 받침(종성) 유무 판정.
+ * 한글 음절 영역: U+AC00 ~ U+D7A3. (code - 0xAC00) % 28 !== 0 → 받침 있음.
+ * 한글 음절이 아니면(영문·숫자·기호) 받침 없음으로 취급(무받침형 폴백).
+ * @param {string} ch 직전 한 글자
+ * @returns {boolean} 받침(종성)이 있으면 true
+ */
+export function hasJongseong(ch) {
+  if (!ch) return false;
+  const code = ch.charCodeAt(0);
+  if (code < 0xac00 || code > 0xd7a3) return false; // 한글 음절 아님 → 무받침 취급
+  return (code - 0xac00) % 28 !== 0;
+}
+
+/**
+ * 조사쌍 마커 → { 받침 O 형태, 받침 X 형태 }.
+ * 받침 O: 은·이·을·과·이랑·으로 / 받침 X: 는·가·를·와·랑·로.
+ * @type {Record<string, [string, string]>} [받침있음, 받침없음]
+ */
+const PAIRS = {
+  '은/는': ['은', '는'],
+  '이/가': ['이', '가'],
+  '을/를': ['을', '를'],
+  '와/과': ['과', '와'],
+  '(이)랑': ['이랑', '랑'],
+  '(으)로': ['으로', '로'],
+};
+
+// 마커 하나 바로 앞의 글자를 캡처. \(이\)랑 · \(으\)로 는 괄호 이스케이프.
+const MARKER_RE = /(.)(은\/는|이\/가|을\/를|와\/과|\(이\)랑|\(으\)로)/g;
+
+/**
+ * 텍스트 안의 조사쌍 마커를 직전 글자 받침에 맞게 해소한다.
+ * 마커가 없으면 원문을 그대로 반환. 여러 마커가 있어도 각각 독립 판정.
+ * @param {string} text 조사쌍 마커를 포함할 수 있는 문자열
+ * @returns {string} 조사가 해소된 문자열
+ */
+export function resolveParticles(text) {
+  if (text == null) return text;
+  return String(text).replace(MARKER_RE, (_m, prev, marker) => {
+    const forms = PAIRS[marker];
+    if (!forms) return prev + marker; // 안전: 미지원 마커는 원문 보존
+    const [withJong, withoutJong] = forms;
+    return prev + (hasJongseong(prev) ? withJong : withoutJong);
+  });
+}
+
+export default resolveParticles;

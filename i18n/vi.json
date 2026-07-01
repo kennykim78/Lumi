@@ -155,9 +155,27 @@
     "error": "Chưa hoàn tất thanh toán. Vui lòng thử lại sau",
     "restore": "Khôi phục giao dịch"
   },
+  "save": {
+    "person": "Lưu lại",
+    "saved": "Đã lưu",
+    "relationLabel": "Quan hệ"
+  },
+  "personRelation": {
+    "friend": "Bạn bè",
+    "partner": "Người yêu",
+    "work": "Đồng nghiệp",
+    "group": "Nhóm"
+  },
   "people": {
     "title": "Người của tôi",
-    "placeholder": "Chia sẻ xong, mọi người sẽ hiện ở đây"
+    "placeholder": "Chia sẻ xong, mọi người sẽ hiện ở đây",
+    "anonymous": "Chưa có tên",
+    "delete": "Xóa",
+    "empty": "Chưa lưu người nào",
+    "todayTitle": "Người hợp hôm nay",
+    "todayScore": "Hợp {score}",
+    "todayEmpty": "Nhập ngày sinh để biết ai hợp với bạn hôm nay",
+    "todayNone": "Hôm nay chưa có ai để xem cùng"
   },
   "settings": {
     "title": "Cài đặt",

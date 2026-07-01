@@ -18,6 +18,7 @@ import {
   trackRoomJoin,
   trackDropOff,
   trackReportPurchase,
+  trackPersonSave,
 } from './analytics.js';
 import { SituationCard } from './ui/SituationCard.js';
 import { ChemistryCard } from './ui/ChemistryCard.js';
@@ -26,10 +27,14 @@ import { BirthInput } from './ui/BirthInput.js';
 import { TodayCard } from './ui/TodayCard.js';
 import { RoomCode } from './ui/RoomCode.js';
 import { Roster } from './ui/Roster.js';
+import { SavePersonRow } from './ui/SavePersonRow.js';
+import { PersonCard } from './ui/PersonCard.js';
 import { loadPack, loadEnginePack, loadFortunePack } from './contentClient.js';
 import { memo } from './engineCache.js';
 import { getSoloUser } from './identity.js';
 import { generateDaily } from '../engine/fortune.js';
+import { listPeople, savePerson, deletePerson } from './savedPeople.js';
+import { applyLocaleText } from './localeText.js';
 import { createRoom, getRoom, isError } from './roomClient.js';
 import { startPolling } from './poller.js';
 import { renderTo as renderQrTo } from './qr.js';
@@ -171,11 +176,92 @@ function renderHome() {
 
   const saved = el('section', 'stack--tight stack');
   saved.appendChild(el('h2', 't-h2', t('home.savedSection')));
-  saved.appendChild(el('p', 't-caption t-faint', t('home.emptySaved')));
+  // B6: 저장된 사람(결과의 부산물) — 있으면 PersonCard 목록, 비면 빈 안내 유지(불변 #5).
+  const people = listPeople();
+  if (people.length === 0) {
+    saved.appendChild(el('p', 't-caption t-faint', t('home.emptySaved')));
+  } else {
+    const list = el('div', 'stack');
+    for (const p of people) {
+      list.appendChild(
+        PersonCard({
+          person: p,
+          anonymousLabel: t('people.anonymous'),
+          relationLabel: personRelationLabel,
+        })
+      );
+    }
+    saved.appendChild(list);
+  }
   wrap.appendChild(saved);
-  // B6: 공유 후 저장된 사람(결과의 부산물)으로 채움.
+
+  // "오늘 잘 맞는 사람" — 저장된 사람이 있을 때만 노출(비면 seam 자체 생략, 홈 간결).
+  if (people.length > 0) {
+    wrap.appendChild(todayMatchSection());
+  }
 
   return wrap;
+}
+
+/**
+ * "오늘 잘 맞는 사람"(결정론·하루 고정) 섹션. 솔로 user(생일 있으면) + 저장된 사람 →
+ * generateDaily 의 todayChemistry(엔진 재사용) 로 오늘 베스트매치 1명.
+ * 생일은 저장된 첫 사람 중 하나… 가 아니라 "나"의 생일이 필요하다 — 익명 user 는 생일이 없을 수 있어,
+ * 저장된 사람만으로는 "나와의" 궁합을 낼 수 없다. 따라서 solo 생일(getSoloUser 캐시)이 있을 때만 산출.
+ *
+ * 여기서는 solo 생일을 별도 저장하지 않으므로(오늘 화면에서만 입력), 저장된 사람이 2명 이상이면
+ * 그들 사이의 오늘 최고 궁합 페어를 대신 보여준다(결정론 date ctx). 1명뿐이면 안내.
+ * @returns {HTMLElement}
+ */
+function todayMatchSection() {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('people.todayTitle')));
+
+  const people = listPeople().filter((p) => p && p.birth);
+  const date = todayStr();
+  const language = getLanguage();
+
+  if (people.length < 2) {
+    section.appendChild(el('p', 't-caption t-faint', t('people.todayNone')));
+    return section;
+  }
+
+  // 결정론(하루 고정): 저장 사람들 사이의 오늘 최고 궁합 페어. memo 키 = 정렬 id + date.
+  const enginePack = { chemistry: [] };
+  const sortedIds = people.map((p) => personFromRaw(p).id).sort().join(',');
+  const best = memo(`todaymatch:${sortedIds}:${date}`, () => {
+    let top = null;
+    for (let i = 0; i < people.length; i++) {
+      for (let j = i + 1; j < people.length; j++) {
+        const pw = generatePairwise(
+          personFromRaw(people[i]),
+          personFromRaw(people[j]),
+          date,
+          enginePack
+        );
+        if (!top || pw.score > top.score) {
+          top = { a: people[i], b: people[j], score: pw.score, band: pw.band };
+        }
+      }
+    }
+    return top;
+  });
+
+  if (!best) {
+    section.appendChild(el('p', 't-caption t-faint', t('people.todayNone')));
+    return section;
+  }
+
+  const card = el('article', 'card person-card');
+  const names = el(
+    'div',
+    'person-card__name t-label',
+    `${best.a.nickname || t('people.anonymous')} · ${best.b.nickname || t('people.anonymous')}`
+  );
+  const score = el('div', 'person-card__relation t-caption t-muted', t('people.todayScore', { score: best.score }));
+  card.append(names, score);
+  section.appendChild(card);
+  return section;
 }
 
 /* ── 도메인 라벨/이모지(정적 매핑 — contract 정적 검증 가능·인라인 리터럴 회피) ──
@@ -292,6 +378,44 @@ function relationLabel(rel) {
   return t(RELATION_KEY[rel] || 'relation.neutral');
 }
 
+/* ── 사람 저장(불변 #5) — relation enum(=saved_people.relation) ↔ i18n 라벨 ──
+ * 저장 액션/사람 카드 공용. friend 기본. 정적 매핑(contract 정적 검증 가능). */
+const PERSON_RELATIONS = ['friend', 'partner', 'work', 'group'];
+const PERSON_RELATION_KEY = {
+  friend: 'personRelation.friend',
+  partner: 'personRelation.partner',
+  work: 'personRelation.work',
+  group: 'personRelation.group',
+};
+function personRelationLabel(rel) {
+  return t(PERSON_RELATION_KEY[rel] || 'personRelation.friend');
+}
+function personRelationOptions() {
+  return PERSON_RELATIONS.map((value) => ({ value, label: personRelationLabel(value) }));
+}
+
+/**
+ * 결과(궁합·보드)에서 한 사람을 "저장" 하는 액션 행(부산물 저장 · 강요 아님).
+ * 이미 결과가 쓴 birth·nickname 을 재사용 — 선입력 폼 아님(불변 #5).
+ * @param {{nickname?:string, birth:string}} person 저장 대상
+ * @returns {HTMLElement}
+ */
+function saveRowFor(person) {
+  return SavePersonRow({
+    person,
+    saveLabel: t('save.person'),
+    savedLabel: t('save.saved'),
+    relationLabel: t('save.relationLabel'),
+    relationOptions: personRelationOptions(),
+    defaultRelation: 'friend',
+    onSave: (relation) => {
+      // 로컬 우선 저장(부산물). relation 은 서버 enum 화이트리스트와 동일.
+      savePerson({ nickname: person.nickname, birth: person.birth, relation });
+      trackPersonSave(relation); // ★ 저장률 KPI
+    },
+  });
+}
+
 /**
  * S3 2인 궁합(B3-4) — 두 생년월일 입력 → engine.generatePairwise → ChemistryCard.
  * 결정론·대칭: 동일 두 생일 재입력 = 동일 결과, 입력 순서 무관(엔진 정렬 대칭).
@@ -371,8 +495,11 @@ function renderCouple() {
       generatePairwise(pa, pb, ctx, enginePack)
     );
 
+    // ★ 조사 적용: 엔진 line(조사쌍 마커 포함)을 화면 직전 로케일 해소(엔진/콘텐츠 불변).
+    const displayPairwise = { ...pairwise, line: applyLocaleText(pairwise.line, getLanguage()) };
+
     const card = ChemistryCard({
-      pairwise,
+      pairwise: displayPairwise,
       title: t('couple.title'),
       scoreLabel: t('couple.scoreLabel'),
       noLine: t('couple.noLine'),
@@ -384,7 +511,15 @@ function renderCouple() {
     //   궁합 캐시 키와 동일한 정렬 페어+ctx 를 재사용 → 같은 두 사람 = 같은 pair_key(결정론).
     const pairKey = pairKeyHex(pa.id, pb.id, ctx);
 
-    resultSlot.replaceChildren(card, reportCta(pairKey));
+    // ★ 저장(불변 #5): 결과의 부산물 — 두 사람 각각 저장 액션(선택적·강요 아님).
+    //   이미 입력한 birth·표시명 재사용(재입력 금지). 내부 id·생년 미노출은 컴포넌트가 보장.
+    const savePeopleSection = el('div', 'stack--tight stack');
+    savePeopleSection.append(
+      saveRowFor({ nickname: rawA.nickname, birth: rawA.birth }),
+      saveRowFor({ nickname: rawB.nickname, birth: rawB.birth })
+    );
+
+    resultSlot.replaceChildren(card, savePeopleSection, reportCta(pairKey));
     markCoreComplete(); // 궁합 결과 도달 → drop_off 해제
     cta.textContent = t('couple.again');
   });
@@ -542,6 +677,20 @@ function goShare(board, card, room) {
   _shareContext = { board, card, room };
   trackCardShareTap(card ? card.kind : 'all', 'web');
   location.hash = '#/share';
+}
+
+/**
+ * 보드의 카드 line(조사쌍 마커 포함)을 화면/공유 직전 로케일 해소한 사본을 만든다.
+ * 엔진 결과(memo 캐시)는 불변으로 두고, 표시 레이어에서만 line 을 교체(불변 #1·#2).
+ * pairScores·roomId 등 나머지 필드는 그대로 보존(공유 점수 조회 계약 유지).
+ * @param {object} board ChemistryBoard
+ * @param {string} locale getLanguage()
+ * @returns {object} line 이 해소된 표시용 보드 사본
+ */
+function localizeBoard(board, locale) {
+  if (!board || !Array.isArray(board.cards)) return board;
+  const cards = board.cards.map((c) => ({ ...c, line: applyLocaleText(c.line, locale) }));
+  return { ...board, cards };
 }
 
 /** Roster 컴포넌트 재구성(폴링 tick 마다 교체). */
@@ -718,9 +867,24 @@ function mountHostRoom(slot, roomId, code) {
     const pack = await loadEnginePack(getLanguage());
     const board = computeBoard(latestRoom, pack, { closeFriends: toggle.checked });
 
-    boardSlot.replaceChildren(
+    // ★ 조사 적용: 카드 line 을 화면/공유 직전 로케일 해소(엔진 memo 는 불변).
+    const displayBoard = localizeBoard(board, getLanguage());
+
+    // ★ 저장(불변 #5): 보드 멤버별 저장 액션(부산물·선택적). 멤버 birth·nickname 재사용.
+    //   birth 있는 멤버만(호스트/게스트 입력 있음). 제3자 최소·비공개(닉네임만 표시).
+    const savePeopleSection = el('section', 'stack--tight stack');
+    savePeopleSection.appendChild(el('h2', 't-h2', t('home.savedSection')));
+    let sawSavable = false;
+    for (const m of latestRoom.members || []) {
+      if (m && m.birth) {
+        sawSavable = true;
+        savePeopleSection.appendChild(saveRowFor({ nickname: m.nickname, birth: m.birth }));
+      }
+    }
+
+    const children = [
       BoardView(
-        board,
+        displayBoard,
         {
           t,
           title: t('board.title'),
@@ -728,8 +892,10 @@ function mountHostRoom(slot, roomId, code) {
           empty: t('board.empty'),
         },
         (b, card) => goShare(b, card, latestRoom)
-      )
-    );
+      ),
+    ];
+    if (sawSavable) children.push(savePeopleSection);
+    boardSlot.replaceChildren(...children);
     // 보드 열었으니 CTA 를 "다시 열기"로(closeFriends 토글 변경 후 재생성).
     openBtn.disabled = false;
     openBtn.textContent = t('party.reopen');
@@ -801,10 +967,45 @@ function renderShare() {
   return wrap;
 }
 
-/** S6 사람 — 결과로 누적(선입력 폼 금지). */
+/**
+ * S6 사람 — 결과로 누적(선입력 폼 금지·불변 #5). 저장된 사람 목록 + 삭제 + 오늘 잘 맞는 사람.
+ * 제3자 데이터 최소·결과 비공개: 표시는 닉네임/관계 라벨뿐(당사자 노출 경로 0).
+ * 삭제는 로컬 진실원(deletePerson) → 즉시 재렌더(간단·안전, 라우트 재진입 없이).
+ */
 function renderPeople() {
-  return placeholderScreen('people.title', 'people.placeholder');
-  // B6: 저장된 사람 목록 + "오늘 잘 맞는 사람".
+  const wrap = el('section', 'stack--loose stack');
+  wrap.appendChild(screenHeader(t('people.title')));
+
+  const listSection = el('section', 'stack--tight stack');
+  wrap.appendChild(listSection);
+
+  const rerender = () => {
+    const people = listPeople();
+    listSection.replaceChildren();
+    if (people.length === 0) {
+      listSection.appendChild(el('p', 't-body-relaxed t-muted', t('people.empty')));
+      return;
+    }
+    const list = el('div', 'stack');
+    for (const p of people) {
+      list.appendChild(
+        PersonCard({
+          person: p,
+          anonymousLabel: t('people.anonymous'),
+          relationLabel: personRelationLabel,
+          deleteLabel: t('people.delete'),
+          onDelete: (id) => {
+            deletePerson(id);
+            rerender(); // 로컬 진실원 삭제 후 즉시 반영.
+          },
+        })
+      );
+    }
+    listSection.appendChild(list);
+  };
+  rerender();
+
+  return wrap;
 }
 
 /** S7 설정. */
