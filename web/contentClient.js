@@ -76,6 +76,19 @@ export async function loadFortunePack(locale) {
 }
 
 /**
+ * 유료 관계 리포트가 소비하는 풀 로드: pack.report[sectionId][band] 형태의 report 도메인.
+ * generateReport(a, b, ctx, { report: <이 값> }) 의 pack.report 로 그대로 넣는다.
+ * graceful — 404/빈이면 null(엔진이 sections:[] 로 하위호환 폴백). loadPack 재사용(캐시 공유).
+ *
+ * @param {string} locale 콘텐츠 로케일('ko' | 'vi' …)
+ * @returns {Promise<object|null>} pack.report 풀(섹션×band), 실패 시 null
+ */
+export async function loadReportPack(locale) {
+  const report = await loadPack(locale, 'report');
+  return report && typeof report === 'object' && !Array.isArray(report) ? report : null;
+}
+
+/**
  * 실제 fetch — 이 모듈(/web/contentClient.js) 기준 상대 해석 → /content/{locale}/{domain}.json.
  * 실패는 전부 null(로그/throw 없음: 콘솔 에러 루프 방지, edit-guard console.log 금지).
  * @param {string} locale 로케일

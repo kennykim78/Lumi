@@ -160,7 +160,13 @@
     "placeholder": "Nội dung báo cáo sắp ra mắt",
     "locked": "Thanh toán để xem toàn bộ báo cáo",
     "error": "Chưa hoàn tất thanh toán. Vui lòng thử lại sau",
-    "restore": "Khôi phục giao dịch"
+    "restore": "Khôi phục giao dịch",
+    "section": {
+      "summary": "[VI-TODO] Quan hệ trong một cái nhìn",
+      "strengths": "[VI-TODO] Điểm ăn ý",
+      "frictions": "[VI-TODO] Điểm cần lưu ý",
+      "advice": "[VI-TODO] Lời khuyên hôm nay"
+    }
   },
   "save": {
     "person": "Lưu lại",

@@ -127,6 +127,53 @@ export interface Pairwise {
   line: string;
 }
 
+/* ── 2인 관계 리포트 (엔진 출력 · 유료 심화) ────────────────────── */
+
+/** 리포트 섹션 id. 순서 고정(구조 토큰·국가무관). */
+export type ReportSectionId = 'summary' | 'strengths' | 'frictions' | 'advice';
+
+/**
+ * 리포트 섹션 1개. text 는 pack.report[id][band] 풀에서 시드로 픽 후
+ * fillTemplate({A}{B}) 치환된 결과(조사쌍 마커는 보존 — web localeText 가 해소).
+ */
+export interface ReportSection {
+  id: ReportSectionId;
+  text: string;
+}
+
+/**
+ * generateReport 출력. 두 사람의 깊은 페어 분석.
+ * score/band 는 generatePairwise 산식 재사용(오행 산식 동결). 정렬페어+ctx 시드 → 대칭.
+ * element.aToB/bToA 는 element.js relation(정렬상 a→b, b→a). same/neutral 은 대칭이나
+ * generate/control 방향성 표현을 위해 양방향 모두 담는다.
+ * pack.report 가 없으면 sections 는 빈 배열(하위호환).
+ */
+export interface PairwiseReport {
+  score: number;
+  band: Band;
+  element: { aToB: Relation; bToA: Relation };
+  sections: ReportSection[];
+}
+
+/**
+ * content/{locale}/report.json 구조. section × band 문자열 풀.
+ * band 키는 pack.report[sectionId][band] 로 접근(good/mid/caution).
+ * 각 배열 항목은 {A}{B} 치환 토큰 + 조사쌍 마커를 포함한 템플릿.
+ * 특정 band 풀이 비면 general 폴백, general 도 없으면 해당 섹션 text=''.
+ *
+ * shape 예:
+ *   pack.report = {
+ *     summary:   { good: string[], mid: string[], caution: string[], general?: string[] },
+ *     strengths: { ... }, frictions: { ... }, advice: { ... }
+ *   }
+ */
+export interface ReportPack {
+  summary?: Partial<Record<Band | 'general', string[]>>;
+  strengths?: Partial<Record<Band | 'general', string[]>>;
+  frictions?: Partial<Record<Band | 'general', string[]>>;
+  advice?: Partial<Record<Band | 'general', string[]>>;
+}
+
 /* ── 파티: 방 / 케미 보드 ───────────────────────────────────────── */
 
 /**

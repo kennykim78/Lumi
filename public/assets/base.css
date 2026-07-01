@@ -330,6 +330,37 @@ svg {
   color: var(--color-text);
 }
 
+/* ── ReportView — 유료 관계 리포트 실본문(결제 후) ────────────────── */
+/* 헤더(점수+band chip)는 중앙 정렬, 섹션 본문은 좌측 읽기 흐름. */
+.report-view__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  align-items: center;
+  text-align: center;
+}
+.report-view__score {
+  /* 점수는 크고 얇게(design.md §4.1) + tabular(떨림 방지). chemistry 와 동일 규약. */
+  font-size: var(--type-display-size);
+  line-height: var(--type-display-line);
+  font-weight: var(--type-display-weight);
+  font-variant-numeric: var(--numeric-tabular);
+  font-feature-settings: "tnum";
+}
+.report-view__score-label {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--color-text-muted);
+}
+/* 섹션 사이 톤차이 구분(hairline, 섀도우 대신) — 첫 섹션 위는 제외. */
+.report-view__section + .report-view__section {
+  padding-top: var(--space-lg);
+  border-top: var(--border-hairline);
+}
+.report-view__section-body {
+  color: var(--color-text);
+}
+
 /* ── RoomCode — 참여 코드 + QR ─────────────────────────────────── */
 .room-code {
   display: flex;

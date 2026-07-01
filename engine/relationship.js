@@ -7,6 +7,10 @@
  * @typedef {import('./types').Person} Person
  * @typedef {import('./types').Relation} Relation
  * @typedef {import('./types').Pairwise} Pairwise
+ * @typedef {import('./types').PairwiseReport} PairwiseReport
+ * @typedef {import('./types').ReportSection} ReportSection
+ * @typedef {import('./types').ReportSectionId} ReportSectionId
+ * @typedef {import('./types').Band} Band
  */
 
 import { pairSeed, rng } from './seed.js';
@@ -83,6 +87,66 @@ export function generatePairwise(a, b, ctx, pack) {
     band,
     line,
   };
+}
+
+/**
+ * 리포트 섹션 id 순서(고정·구조 토큰). generateReport 는 항상 이 순서로 sections 반환.
+ * @type {ReportSectionId[]}
+ */
+const REPORT_SECTIONS = ['summary', 'strengths', 'frictions', 'advice'];
+
+/**
+ * 한 섹션의 텍스트를 pack.report[id][band] 풀에서 시드로 픽 → fillTemplate.
+ * band 풀이 비면 general 폴백. general 도 없으면 '' 반환.
+ * @param {() => number} rand 시드 난수(섹션마다 순차 소비)
+ * @param {object} report pack.report
+ * @param {ReportSectionId} id 섹션 id
+ * @param {Band} band 페어 band
+ * @param {Person} a 정렬상 A
+ * @param {Person} b 정렬상 B
+ * @returns {string} 치환된 텍스트('' 폴백)
+ */
+function pickReportText(rand, report, id, band, a, b) {
+  const bySection = (report && report[id]) || {};
+  let pool = bySection[band];
+  if (!Array.isArray(pool) || pool.length === 0) pool = bySection.general;
+  if (!Array.isArray(pool) || pool.length === 0) return '';
+  const tpl = pool[Math.floor(rand() * pool.length)];
+  return fillTemplate(tpl, a, b);
+}
+
+/**
+ * 2인 관계 리포트(유료 심화). 두 사람의 깊은 페어 분석.
+ * 순수·로케일무관·결정론(정렬페어+ctx 시드 → 대칭). 텍스트 한글 0 — pack.report 에서만.
+ * score/band 는 generatePairwise 산식 재사용(오행 산식 동결). 섹션은 pack.report 풀에서
+ * 시드로 픽 후 fillTemplate({A}{B}). pack.report 없으면 sections 빈 배열(하위호환).
+ *
+ * @param {Person} a 한쪽 사람
+ * @param {Person} b 다른쪽 사람
+ * @param {string} [ctx='report'] 컨텍스트(roomId·date 또는 기본 'report')
+ * @param {object} [pack] 로드된 content/{locale} 콘텐츠 팩(pack.report 사용)
+ * @returns {PairwiseReport} 리포트 결과
+ */
+export function generateReport(a, b, ctx = 'report', pack) {
+  // 산식 재사용(오행 동결): score/band/정렬순서를 generatePairwise 에서 그대로 취한다.
+  const pw = generatePairwise(a, b, ctx, pack);
+  const { a: first, b: second, score, band } = pw;
+
+  const aToB = relation(first.element, second.element);
+  const bToA = relation(second.element, first.element);
+
+  const report = (pack && pack.report) || null;
+  /** @type {ReportSection[]} */
+  const sections = [];
+  if (report) {
+    // 섹션 텍스트 선택 전용 rng — generatePairwise 의 rng 소비와 독립(회귀 격리).
+    const rand = rng(pairSeed(first.id, second.id, ctx));
+    for (const id of REPORT_SECTIONS) {
+      sections.push({ id, text: pickReportText(rand, report, id, band, first, second) });
+    }
+  }
+
+  return { score, band, element: { aToB, bToA }, sections };
 }
 
 /**

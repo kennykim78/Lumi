@@ -22,6 +22,7 @@ import {
 } from './analytics.js';
 import { SituationCard } from './ui/SituationCard.js';
 import { ChemistryCard } from './ui/ChemistryCard.js';
+import { ReportView } from './ui/ReportView.js';
 import { ShareCard } from './ui/ShareCard.js';
 import { BirthInput } from './ui/BirthInput.js';
 import { TodayCard } from './ui/TodayCard.js';
@@ -29,7 +30,7 @@ import { RoomCode } from './ui/RoomCode.js';
 import { Roster } from './ui/Roster.js';
 import { SavePersonRow } from './ui/SavePersonRow.js';
 import { PersonCard } from './ui/PersonCard.js';
-import { loadPack, loadEnginePack, loadFortunePack } from './contentClient.js';
+import { loadPack, loadEnginePack, loadFortunePack, loadReportPack } from './contentClient.js';
 import { memo } from './engineCache.js';
 import { getSoloUser } from './identity.js';
 import { generateDaily } from '../engine/fortune.js';
@@ -41,7 +42,7 @@ import { renderTo as renderQrTo } from './qr.js';
 import { renderShareCard } from './capture.js';
 import { computeBoard, BoardView } from './boardView.js';
 import { buildShareData, shareOrDownload, downloadCard } from './share.js';
-import { generatePairwise } from '../engine/relationship.js';
+import { generatePairwise, generateReport } from '../engine/relationship.js';
 import { personFromRaw } from '../engine/person.js';
 import { pairSeed } from '../engine/seed.js';
 import {
@@ -547,7 +548,12 @@ function renderCouple() {
       saveRowFor({ nickname: rawB.nickname, birth: rawB.birth })
     );
 
-    resultSlot.replaceChildren(card, savePeopleSection, reportCta(pairKey));
+    // 리포트 퍼널: paid 시 실본문 렌더 위해 두 Person·ctx 재사용(원시 생년 재전송 금지 — 이미 클라 보유).
+    resultSlot.replaceChildren(
+      card,
+      savePeopleSection,
+      reportCta(pairKey, { a: pa, b: pb, ctx })
+    );
     markCoreComplete(); // 궁합 결과 도달 → drop_off 해제
     cta.textContent = t('couple.again');
   });
@@ -569,12 +575,16 @@ function pairKeyHex(aId, bId, ctx) {
  *   dev mock 승격 성공 → getReport(paid) → completed
  *   프로덕션(mock_disabled) → 실 PG seam → pending(정상 미완료, failed 아님)
  *   기타 오류/네트워크 → failed.
- * 결제·리포트는 골격(placeholder). 상태/에러는 모두 t() 처리(하드코딩 0).
+ * paid 확인 후에만 실본문 렌더(결제 게이트): report.php get→paid 이면
+ *   generateReport(a, b, ctx, {report: pack}) → 각 섹션 text 조사 해소 → ReportView.
+ *   (엔진 계산은 로컬이나 UI 노출은 서버 paid 게이트 통과 후에만.)
+ * 상태/에러는 모두 t() 처리(하드코딩 0).
  * ★ createReport 응답의 claimToken 은 클로저 변수에만 보관 — 로그·DOM 노출 금지.
  * @param {string} pairKey 해시 hex(원시 생년 금지)
+ * @param {{a: object, b: object, ctx: string}} pair 궁합 화면의 두 Person·ctx 재사용(결정론 seam)
  * @returns {HTMLElement}
  */
-function reportCta(pairKey) {
+function reportCta(pairKey, pair) {
   const box = el('section', 'stack--tight stack');
   box.appendChild(el('h2', 't-h2', t('report.title')));
   box.appendChild(el('p', 't-body t-muted', t('report.subtitle')));
@@ -655,9 +665,9 @@ function reportCta(pairKey) {
       return;
     }
 
-    // 4) paid — placeholder 리포트(실집필 B6).
+    // 4) paid — 실본문 렌더(결제 게이트 통과 후). 팩 로드 실패 시 graceful(섹션 없이 안내).
     status.hidden = true;
-    resultSlot.replaceChildren(reportResult());
+    resultSlot.replaceChildren(await reportResult(pair));
     trackReportPurchase('completed', { pair_key: pairKey });
     btn.hidden = true;
   });
@@ -665,12 +675,48 @@ function reportCta(pairKey) {
   return box;
 }
 
-/** 결제 완료 리포트 placeholder(실 본문은 B6 · engine relationship + content/report). */
-function reportResult() {
-  const wrap = el('section', 'stack--tight stack');
-  wrap.appendChild(el('h3', 't-h2', t('report.paid')));
-  wrap.appendChild(el('p', 't-body-relaxed t-muted', t('report.placeholder')));
-  return wrap;
+/**
+ * 결제 완료 실본문. 궁합의 두 Person·ctx 재사용(원시 생년 재전송 금지) →
+ * loadReportPack(로케일) → generateReport(a, b, ctx, {report: pack}) →
+ * 각 섹션 text 조사 해소(applyLocaleText) → ReportView. 팩/입력 부재 시 graceful 안내.
+ * @param {{a: object, b: object, ctx: string}} [pair]
+ * @returns {Promise<HTMLElement>}
+ */
+async function reportResult(pair) {
+  const language = getLanguage();
+  // pack.report 풀 로드(404/빈 → null → 엔진 sections:[] → ReportView empty 안내).
+  const pack = await loadReportPack(language);
+  const a = pair && pair.a;
+  const b = pair && pair.b;
+  // 입력 부재(비정상 진입) → 빈 리포트로 graceful(크래시 0).
+  const report =
+    a && b ? generateReport(a, b, pair.ctx, { report: pack }) : { score: 0, band: 'mid', sections: [] };
+
+  // ★ 조사 해소: 엔진 섹션 text(조사쌍 마커 포함)를 화면 직전 로케일 처리(엔진/콘텐츠 불변).
+  const sections = Array.isArray(report.sections)
+    ? report.sections.map((s) => ({ ...s, text: applyLocaleText(s.text, language) }))
+    : [];
+  const displayReport = { ...report, sections };
+
+  return ReportView({
+    report: displayReport,
+    title: t('report.paid'),
+    scoreLabel: t('couple.scoreLabel'),
+    bandLabel,
+    sectionLabel: reportSectionLabel,
+    empty: t('report.placeholder'),
+  });
+}
+
+/* 리포트 섹션 id → i18n 제목(정적 매핑 — contract 정적 검증 가능). 순서는 엔진 REPORT_SECTIONS 고정. */
+const REPORT_SECTION_KEY = {
+  summary: 'report.section.summary',
+  strengths: 'report.section.strengths',
+  frictions: 'report.section.frictions',
+  advice: 'report.section.advice',
+};
+function reportSectionLabel(id) {
+  return t(REPORT_SECTION_KEY[id] || 'report.section.summary');
 }
 
 /** 무설치 합류 딥링크(QR/공유). join.html 은 party 문서와 동일 폴더(public/). */
