@@ -1,0 +1,4 @@
+[
+  { "id": "a_money_general_01", "domain": "money", "persona": "general", "text": "충동구매 장바구니는 하루 묵혔다 결정하세요.", "timeHint": "저녁" },
+  { "id": "a_health_general_01", "domain": "health", "persona": "general", "text": "점심 식사 뒤 10분만 가볍게 걸어보세요.", "timeHint": "점심" }
+]

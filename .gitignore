@@ -1,0 +1,56 @@
+# --- backend secrets (Cafe24 PHP — DB creds, never commit) ---
+api/config.local.php
+
+# --- dependencies / build ---
+node_modules/
+.expo/
+.expo-shared/
+dist/
+web-build/
+*.log
+npm-debug.*
+yarn-error.*
+
+# --- native build artifacts (Expo prebuild / EAS) ---
+ios/Pods/
+ios/build/
+ios/.xcode.env.local
+android/.gradle/
+android/app/build/
+android/build/
+*.keystore
+!debug.keystore
+
+# --- env / secrets (AdMob/Firebase IDs, EAS) ---
+.env
+.env.*
+!.env.example
+google-services.json
+GoogleService-Info.plist
+
+# --- harness workspace (intermediate artifacts, audit trail; kept local) ---
+_workspace/
+_workspace_prev/
+
+# --- BMAD (personal planning tooling — keep out of the repo per workflow policy) ---
+_bmad/
+docs/bmad/
+.claude/skills/bmad-*/
+
+# --- editor / OS ---
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# --- TS build artifacts ---
+*.tsbuildinfo
+expo-env.d.ts
+
+# --- design-review artifacts (Playwright screenshots / MCP session logs) ---
+.playwright-mcp/
+[0-9][0-9]-*.png
+
+# --- ad-hoc visual-QA screenshots (repo root, throwaway) ---
+b3-*.png
+/*.png

@@ -1,0 +1,416 @@
+/**
+ * LUMI — Base styles (reset + layout primitives)
+ * var(--...) 변수만 참조 — 인라인 hex 0(edit-guard·qa-gate가 잡음).
+ * 토큰 정의는 tokens.css. 여기서는 토큰을 조립만 한다.
+ * 감성: MUJI×Apple×Finch — 넓은 여백, hairline 위계, 그림자 최소(§design.md).
+ */
+
+/* ── Reset ─────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  font-weight: var(--type-body-weight);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* 숫자(점수·카운트)는 자릿수 고정 — tabular-nums(Android 명시). */
+.num {
+  font-variant-numeric: var(--numeric-tabular);
+  font-feature-settings: "tnum";
+}
+
+/* ── Layout primitives — 모바일 우선 ───────────────────────────── */
+
+/* SPA 루트: 단일 컬럼, 화면 좌우 거터 = space-xl(24). */
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-2xl) var(--space-xl);
+  min-height: 100vh;
+}
+
+/* 세로 스택(기본 흐름). */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.stack--tight {
+  gap: var(--space-sm);
+}
+
+.stack--loose {
+  gap: var(--space-xl);
+}
+
+/* 가로 스와이프 행(도메인 카드·보드 카드). */
+.row-scroll {
+  display: flex;
+  gap: var(--space-md);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: var(--space-sm);
+}
+
+.row-scroll > * {
+  scroll-snap-align: start;
+  flex: 0 0 auto;
+}
+
+/* ── Card — radius.lg + hairline (섀도우 대신 톤차이) ───────────── */
+.card {
+  background-color: var(--color-surface);
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+}
+
+/* 미생성 CTA 등 화면당 1곳 한정. */
+.card--soft {
+  box-shadow: var(--elevation-soft);
+}
+
+/* 보조 박스(행동 팁): surface-alt + 낮은 대비. */
+.box-alt {
+  background-color: var(--color-surface-alt);
+  border-radius: var(--radius-md);
+  padding: var(--space-md) var(--space-lg);
+}
+
+/* ── Typography helpers ────────────────────────────────────────── */
+.t-display {
+  font-size: var(--type-display-size);
+  line-height: var(--type-display-line);
+  font-weight: var(--type-display-weight);
+}
+.t-score {
+  font-size: var(--type-score-size);
+  line-height: var(--type-score-line);
+  font-weight: var(--type-score-weight);
+}
+.t-h1 {
+  font-size: var(--type-h1-size);
+  line-height: var(--type-h1-line);
+  font-weight: var(--type-h1-weight);
+}
+.t-h2 {
+  font-size: var(--type-h2-size);
+  line-height: var(--type-h2-line);
+  font-weight: var(--type-h2-weight);
+}
+.t-body-relaxed {
+  font-size: var(--type-body-relaxed-size);
+  line-height: var(--type-body-relaxed-line);
+}
+.t-label {
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+}
+.t-caption {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+}
+.t-muted {
+  color: var(--color-text-muted);
+}
+.t-faint {
+  color: var(--color-text-faint);
+}
+
+/* ── Button — 단일 CTA 색(primary), 터치 타깃 ≥48pt(§7.4) ──────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-xl);
+  border-radius: var(--radius-pill);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  transition: transform 120ms ease;
+}
+
+/* 탭 시 부드러운 스케일 다운(design.md §6 체크리스트). */
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn--primary {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.btn--ghost {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: var(--border-hairline);
+}
+
+/* ── Band chip — 색 + 숫자 병행(색만으로 의미 전달 금지) ───────── */
+.band {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-pill);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+}
+.band--good {
+  color: var(--color-text);
+  background-color: var(--token-good-bg);
+}
+.band--mid {
+  color: var(--color-text);
+  background-color: var(--token-mid-bg);
+}
+.band--caution {
+  color: var(--color-text);
+  background-color: var(--token-caution-bg);
+}
+
+/* ── Trend mark — 색 + 기호(▲■▼) 병행(§2.6 / §7.4) ────────────── */
+.trend--up {
+  color: var(--trend-up-color);
+}
+.trend--flat {
+  color: var(--trend-flat-color);
+}
+.trend--down {
+  color: var(--trend-down-color);
+}
+
+/* ── Ad container — 광고 시각 격리(§7.2) ───────────────────────── */
+/* 전용 컨테이너: 상단 hairline + surface-alt 배경. 콘텐츠 카드 radius/섀도우
+   금지(네이티브 위장 금지). 전면 노출 중 unmount하되 자리 높이 유지. */
+.ad-slot {
+  margin-top: var(--space-lg);
+  padding: var(--space-sm) var(--space-xl);
+  border-top: var(--border-hairline);
+  background-color: var(--color-surface-alt);
+  min-height: 64px;
+}
+.ad-slot__label {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--color-text-faint);
+}
+
+/* ── Form controls — 입력 필드(생년월일·닉네임) ────────────────── */
+/* radius.md · hairline · 터치 타깃 ≥48pt(§7.4). 색만 의미전달 금지 → 라벨 동반. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.field__label {
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+  color: var(--color-text-muted);
+}
+.input {
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  width: 100%;
+}
+.input::placeholder {
+  color: var(--color-text-faint);
+}
+.input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* 그룹(한 사람 = 생년월일 + 닉네임): surface-alt 보조 박스. */
+.person-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+/* 폼 안내/오류(색+텍스트 병행). */
+.form-note {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--color-text-muted);
+}
+
+/* 버튼 전체 폭(폼 하단 CTA). */
+.btn--block {
+  display: flex;
+  width: 100%;
+}
+
+/* ── ChemistryCard body — 점수(크고 얇게)·band·근거·라인 ────────── */
+.chemistry-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  align-items: center;
+  text-align: center;
+}
+.chemistry-card__names {
+  font-size: var(--type-h2-size);
+  line-height: var(--type-h2-line);
+  font-weight: var(--type-h2-weight);
+}
+.chemistry-card__score {
+  /* 점수는 크고 얇게(design.md §4.1). tabular-nums 로 떨림 방지. */
+  font-size: var(--type-display-size);
+  line-height: var(--type-display-line);
+  font-weight: var(--type-display-weight);
+  font-variant-numeric: var(--numeric-tabular);
+  font-feature-settings: "tnum";
+}
+.chemistry-card__score-label {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--color-text-muted);
+}
+.chemistry-card__relation {
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  color: var(--color-text-muted);
+}
+.chemistry-card__line {
+  font-size: var(--type-body-relaxed-size);
+  line-height: var(--type-body-relaxed-line);
+  color: var(--color-text);
+}
+
+/* ── RoomCode — 참여 코드 + QR ─────────────────────────────────── */
+.room-code {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  align-items: center;
+  text-align: center;
+}
+.room-code__value {
+  /* 6자리 코드: 크게·자간 넓게·tabular. */
+  font-size: var(--type-score-size);
+  line-height: var(--type-score-line);
+  font-weight: var(--type-score-weight);
+  font-variant-numeric: var(--numeric-tabular);
+  font-feature-settings: "tnum";
+  letter-spacing: 0.12em;
+}
+.room-code__label {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--color-text-muted);
+}
+.room-code__qr {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-md);
+  background-color: var(--color-surface);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+}
+.room-code__hint {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--color-text-faint);
+}
+
+/* ── Roster — 대기 로스터(합류 인원) ───────────────────────────── */
+.roster {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.roster__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.roster__chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-alt);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+}
+.roster__waiting {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--color-text-faint);
+}
+
+/* ── A11y / utility ────────────────────────────────────────────── */
+.tap {
+  min-width: 48px;
+  min-height: 48px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

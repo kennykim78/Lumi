@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light" />
+    <!-- 무설치 합류 착지(QR/딥링크). LUMI=브랜드 고유명사. 화면 텍스트는 join.js의 t()로 주입. -->
+    <title>LUMI</title>
+
+    <link rel="stylesheet" href="./assets/tokens.css" />
+    <link rel="stylesheet" href="./assets/base.css" />
+
+    <!-- GA4 gtag — index.html과 동일 측정 ID 플레이스홀더(D-3). -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-PLACEHOLDER"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-PLACEHOLDER', { send_page_view: false });
+    </script>
+  </head>
+  <body>
+    <main id="app" class="app" aria-live="polite"></main>
+
+    <!--
+      ★ 포팅 경계: join.js는 web/app.js와 동일 경로로 engine/를 import한다
+      (엔진 재구현 금지). ?room=<id> 파싱 seam은 web/join.js의 parseRoomId.
+    -->
+    <script type="module" src="../web/join.js"></script>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light" />
+    <!-- LUMI = 브랜드 고유명사(노출 UI 카피 아님). 화면 텍스트는 전부 app.js의 t()로 주입. -->
+    <title>LUMI</title>
+
+    <!-- design.md 토큰 → base. 인라인 hex 0(전부 CSS 변수). -->
+    <link rel="stylesheet" href="./assets/tokens.css" />
+    <link rel="stylesheet" href="./assets/base.css" />
+
+    <!-- GA4 gtag (lumi-plan-v2 §8). 측정 ID는 플레이스홀더(D-3에서 실 ID 주입). -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-PLACEHOLDER"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-PLACEHOLDER', { send_page_view: false });
+    </script>
+  </head>
+  <body>
+    <!-- SPA 루트. 모든 화면은 web/app.js가 t() 텍스트로 렌더(하드코딩 0). -->
+    <main id="app" class="app" aria-live="polite"></main>
+
+    <!-- 빌드리스 ESM 진입. join.html과 동일 경로로 engine/를 import(포팅 경계). -->
+    <script type="module" src="../web/app.js"></script>
+  </body>
+</html>

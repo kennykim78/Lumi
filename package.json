@@ -1,0 +1,16 @@
+{
+  "name": "lumi",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LUMI — 시간대별 오늘의 운세 / 관계 엔터테인먼트 플랫폼 (웹 우선, 빌드리스 ESM)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "qa": "node .claude/skills/lumi-qa/qa-gate.mjs",
+    "contract": "node .claude/skills/lumi-contract/contract.mjs",
+    "serve": "node --eval \"import('node:http')\" || true"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

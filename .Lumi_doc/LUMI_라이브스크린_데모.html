@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUMI for Teams — 라이브 스크린 데모</title>
+<style>
+  :root{
+    --bg:#13151d; --panel:#191b26; --panel2:#222636; --border:#3a4056;
+    --text:#ecece6; --muted:#a6a199; --accent:#9aa8f0; --mvp:#b0bcfa;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+    display:flex;flex-direction:column;align-items:center;padding:28px 16px;min-height:100vh;}
+  .wrap{width:100%;max-width:980px;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .title{font-weight:800;font-size:18px;letter-spacing:.2px;}
+  .title .dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--accent);vertical-align:middle;margin-right:8px;}
+  .status{font-size:13px;color:var(--accent);font-weight:700;}
+  .screen{position:relative;border:1px solid var(--border);border-radius:18px;background:var(--panel);overflow:hidden;}
+  canvas{display:block;width:100%;height:440px;}
+  .bigmsg{position:absolute;left:0;right:0;top:46%;transform:translateY(-50%);text-align:center;font-size:30px;font-weight:800;
+    opacity:0;transition:opacity .4s;pointer-events:none;text-shadow:0 2px 16px rgba(0,0,0,.4);}
+  .controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px;}
+  button{font-family:inherit;font-size:13.5px;font-weight:700;color:var(--text);background:var(--panel2);
+    border:1px solid var(--border);border-radius:999px;padding:9px 16px;cursor:pointer;transition:transform .08s,background .15s;}
+  button:hover{background:#2c3146;}
+  button:active{transform:scale(.96);}
+  .cap{margin-top:10px;font-size:13px;color:var(--muted);min-height:18px;}
+  .foot{margin-top:14px;font-size:11.5px;color:var(--muted);opacity:.7;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="title"><span class="dot"></span>LUMI 라이브 스크린 <span style="color:var(--muted);font-weight:500;font-size:13px;">기업 레크레이션 데모</span></div>
+    <div class="status" id="status">입장 중…</div>
+  </div>
+  <div class="screen">
+    <canvas id="cv"></canvas>
+    <div class="bigmsg" id="bigmsg"></div>
+  </div>
+  <div class="controls">
+    <button onclick="join()">＋ 참가자 입장</button>
+    <button onclick="reactions()">❤️🔥👏 실시간 반응</button>
+    <button onclick="bestCombo()">🏆 베스트 조합 공개</button>
+    <button onclick="bridge()">🔦 오늘의 브릿지</button>
+    <button onclick="reset()">↻ 리셋</button>
+  </div>
+  <div class="cap" id="cap">화면이 폰 입력에 실시간 반응합니다 — 입장·연결·반응·공개가 모두 즉시 움직입니다.</div>
+  <div class="foot">LUMI for Teams · 개념 시연용 데모 (실서비스는 진행자 콘솔에서 제어 · 참가자 휴대폰과 실시간 동기화)</div>
+</div>
+<script>
+(function(){
+  const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+  const statusEl=document.getElementById('status'), capEl=document.getElementById('cap'), bigEl=document.getElementById('bigmsg');
+  let W=0,H=0,DPR=Math.min(window.devicePixelRatio||1,2);
+  function resize(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+  const ELE=[['화','#D27A66'],['목','#6FB089'],['토','#C9A35C'],['금','#8593B0'],['수','#6AA0C6']];
+  const SURN=['김','이','박','정','한','최','윤','장','조','강','임','오'];
+  const gen={'목':'화','화':'토','토':'금','금':'수','수':'목'};
+  function compat(a,b){return gen[a]===b||gen[b]===a;}
+  let nodes=[],parts=[],spot=null,bestPair=null;
+  function rnd(a,b){return a+Math.random()*(b-a);}
+  window.join=function(){
+    if(nodes.length>=16){flash('정원 도달');return;}
+    const e=ELE[Math.floor(Math.random()*ELE.length)];
+    nodes.push({el:e[0],col:e[1],name:SURN[Math.floor(Math.random()*SURN.length)]+'○○',
+      x:rnd(W*.25,W*.75),y:rnd(H*.25,H*.75),vx:rnd(-.25,.25),vy:rnd(-.25,.25),r:0,tr:16,pop:1});
+    statusEl.textContent='참가자 '+nodes.length+'명 · 라이브';
+    capEl.textContent='새 참가자 입장 — 같은 기운끼리 모이고 궁합 라인이 이어집니다.';
+  };
+  window.reset=function(){nodes=[];parts=[];spot=null;bestPair=null;seedJoin();};
+  function edges(){const E=[];for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++)if(compat(nodes[i].el,nodes[j].el))E.push([i,j]);return E;}
+  window.reactions=function(){const emo=['❤️','🔥','👏','😂','✨','🙌'];
+    for(let k=0;k<48;k++)parts.push({x:rnd(0,W),y:H+rnd(0,40),vx:rnd(-.3,.3),vy:rnd(-2.7,-1.4),life:1,txt:emo[Math.floor(Math.random()*emo.length)],sz:rnd(16,30)});
+    capEl.textContent='참가자들이 폰에서 누른 반응이 화면으로 솟구칩니다 — 분위기가 달아오릅니다.';};
+  function confetti(cx,cy){const cs=['#D27A66','#6FB089','#C9A35C','#8593B0','#6AA0C6','#9aa8f0'];
+    for(let k=0;k<80;k++){const a=rnd(0,Math.PI*2),sp=rnd(1.5,6);parts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,life:1,col:cs[k%6],sz:rnd(4,8),conf:1,rot:rnd(0,6)});}}
+  window.bestCombo=function(){const E=edges();if(E.length<1){flash('참가자를 더 모으세요');return;}
+    const e=E[Math.floor(Math.random()*E.length)];bestPair=e;const A=nodes[e[0]],B=nodes[e[1]];
+    flash('🏆 오늘의 MVP 조합');setTimeout(()=>confetti((A.x+B.x)/2,(A.y+B.y)/2),460);
+    capEl.textContent='오늘의 MVP 조합: '+A.name+'('+A.el+') × '+B.name+'('+B.el+') — 케미 폭발!';};
+  window.bridge=function(){if(nodes.length<3){flash('참가자를 더 모으세요');return;}
+    const E=edges(),deg=nodes.map(()=>0);E.forEach(e=>{deg[e[0]]++;deg[e[1]]++;});
+    let mi=0;deg.forEach((d,i)=>{if(d>deg[mi])mi=i;});spot={i:mi,t:performance.now()};
+    flash('🔦 오늘의 브릿지');capEl.textContent='가장 많은 사람과 이어진 연결자: '+nodes[mi].name+' — 팀의 숨은 허브입니다.';};
+  function flash(m){bigEl.textContent=m;bigEl.style.opacity='1';setTimeout(()=>bigEl.style.opacity='0',1700);}
+  let last=performance.now();
+  function loop(now){const dt=Math.min(40,now-last);last=now;ctx.clearRect(0,0,W,H);
+    const E=edges();
+    E.forEach(e=>{const a=nodes[e[0]],b=nodes[e[1]];const isB=bestPair&&e[0]===bestPair[0]&&e[1]===bestPair[1];
+      const pulse=0.35+0.3*Math.sin(now/420+e[0]+e[1]);
+      ctx.strokeStyle=isB?'rgba(176,188,250,'+(0.7+0.3*Math.sin(now/120))+')':'rgba(150,160,190,'+pulse*0.45+')';
+      ctx.lineWidth=isB?5:1.5;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();});
+    E.forEach(e=>{const a=nodes[e[0]],b=nodes[e[1]];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;const f=(d-130)*0.0009;a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f;});
+    nodes.forEach(n=>{nodes.forEach(m=>{if(m===n)return;const dx=n.x-m.x,dy=n.y-m.y,d=Math.hypot(dx,dy)||1;if(d<74){const f=(74-d)*0.004;n.vx+=dx/d*f;n.vy+=dy/d*f;}});
+      n.vx*=0.985;n.vy*=0.985;n.x+=n.vx*dt*0.06;n.y+=n.vy*dt*0.06;
+      const m=30;if(n.x<m){n.x=m;n.vx*=-.7;}if(n.x>W-m){n.x=W-m;n.vx*=-.7;}if(n.y<m){n.y=m;n.vy*=-.7;}if(n.y>H-m){n.y=H-m;n.vy*=-.7;}
+      n.r+=(n.tr-n.r)*0.12;if(n.pop>0)n.pop-=0.04;});
+    if(spot){const el=(now-spot.t)/1000;if(el<2.2){const n=nodes[spot.i],rr=20+el*64;ctx.strokeStyle='rgba(154,168,240,'+(0.5*(1-el/2.2))+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(n.x,n.y,rr,0,7);ctx.stroke();}else spot=null;}
+    nodes.forEach((n,idx)=>{const pr=n.r+(n.pop>0?n.pop*8:0);
+      ctx.beginPath();ctx.fillStyle=n.col;ctx.arc(n.x,n.y,pr,0,7);ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.94)';ctx.font='700 13px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n.el,n.x,n.y);});
+    for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx;p.y+=p.vy;if(p.conf){p.vy+=0.12;p.rot+=0.15;}p.life-=p.conf?0.012:0.009;
+      if(p.life<=0){parts.splice(i,1);continue;}ctx.globalAlpha=Math.max(0,p.life);
+      if(p.txt){ctx.font=p.sz+'px sans-serif';ctx.textAlign='center';ctx.fillText(p.txt,p.x,p.y);}
+      else{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.col;ctx.fillRect(-p.sz/2,-p.sz/2,p.sz,p.sz*0.6);ctx.restore();}}
+    ctx.globalAlpha=1;requestAnimationFrame(loop);}
+  let seedTimer=null;
+  function seedJoin(){statusEl.textContent='입장 중…';let s=0;clearInterval(seedTimer);seedTimer=setInterval(()=>{join();if(++s>=9)clearInterval(seedTimer);},420);}
+  window.addEventListener('resize',resize);
+  resize();seedJoin();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

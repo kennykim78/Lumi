@@ -1,0 +1,9 @@
+{
+  "timezone": "Asia/Ho_Chi_Minh",
+  "calendarDefault": "lunar",
+  "regFlags": {
+    "forceLoginBanned": true,
+    "skip5s": true,
+    "dataMinimization": true
+  }
+}

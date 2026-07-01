@@ -1,0 +1,142 @@
+{
+  "app": {
+    "name": "Lumi",
+    "tagline": "Vận hôm nay, hợp gu chúng mình"
+  },
+  "common": {
+    "next": "Tiếp",
+    "back": "Quay lại",
+    "done": "Xong",
+    "cancel": "Hủy",
+    "retry": "Thử lại",
+    "loading": "Đang tải…",
+    "share": "Chia sẻ",
+    "save": "Lưu",
+    "close": "Đóng"
+  },
+  "nav": {
+    "home": "Trang chủ",
+    "people": "Người của tôi",
+    "settings": "Cài đặt"
+  },
+  "home": {
+    "question": "Bây giờ là khoảnh khắc nào?",
+    "subtitle": "Chọn thẻ hợp tâm trạng của bạn",
+    "recentSection": "Buổi gặp trước",
+    "savedSection": "Người đã lưu",
+    "emptyRecent": "Chưa có buổi gặp nào",
+    "emptySaved": "Chưa lưu người nào"
+  },
+  "situation": {
+    "bored": "Đang chán",
+    "bond": "Gắn kết",
+    "party": "Đang tụ tập",
+    "date": "Hẹn hò",
+    "work": "Ở công ty",
+    "boredHint": "Vận hôm nay & chuyện trò",
+    "bondHint": "Xem độ hợp đôi",
+    "partyHint": "Bảng hợp gu cả nhóm",
+    "dateHint": "Hôm nay hợp không?",
+    "workHint": "Dòng chảy công việc hôm nay"
+  },
+  "today": {
+    "title": "Hôm nay",
+    "reveal": "Xem dòng chảy hôm nay",
+    "placeholder": "Màn hình hôm nay sắp ra mắt"
+  },
+  "couple": {
+    "title": "Độ hợp đôi",
+    "placeholder": "Màn hình độ hợp sắp ra mắt",
+    "intro": "Nhập ngày sinh của hai người để xem độ hợp hôm nay",
+    "personA": "Người thứ nhất",
+    "personB": "Người thứ hai",
+    "reveal": "Xem độ hợp",
+    "again": "Thử lại",
+    "needBoth": "Hãy nhập ngày sinh của cả hai người",
+    "scoreLabel": "Điểm hợp",
+    "noLine": "Hôm nay hãy từ từ cảm nhận dòng chảy của hai người"
+  },
+  "birth": {
+    "label": "Ngày sinh",
+    "hint": "VD) 1996-04-12",
+    "nickname": "Tên gọi",
+    "nicknameHint": "Biệt danh (tùy chọn)"
+  },
+  "band": {
+    "good": "Tốt",
+    "mid": "Ổn",
+    "caution": "Cẩn thận"
+  },
+  "relation": {
+    "generate": "Nâng đỡ lẫn nhau",
+    "control": "Có chút căng thẳng",
+    "same": "Cùng một tần số",
+    "neutral": "Nhẹ nhàng vừa phải"
+  },
+  "party": {
+    "title": "Bảng hợp gu",
+    "host": "Tạo phòng",
+    "join": "Vào bằng mã",
+    "joining": "Đang vào phòng…",
+    "placeholder": "Bảng hợp gu sắp ra mắt",
+    "intro": "Tạo phòng rồi mời bạn bè bằng mã hoặc QR",
+    "create": "Tạo phòng",
+    "codeLabel": "Mã tham gia",
+    "qrHint": "Quét QR hoặc nhập mã để vào phòng",
+    "rosterTitle": "Đang có mặt",
+    "rosterCount": "{count} người đã vào",
+    "waitingMembers": "Đang đợi bạn bè vào phòng…",
+    "createFailed": "Không tạo được phòng. Vui lòng thử lại sau"
+  },
+  "join": {
+    "title": "Tham gia buổi gặp",
+    "intro": "Nhập ngày sinh để cùng vào bảng hợp gu",
+    "codeInput": "Mã tham gia",
+    "codeHint": "6 ký tự do chủ phòng cung cấp",
+    "submit": "Tham gia",
+    "joined": "Đã tham gia!",
+    "waiting": "Bảng hợp gu sắp mở. Vui lòng đợi một chút",
+    "needCode": "Vui lòng nhập mã tham gia",
+    "failed": "Không tham gia được. Hãy kiểm tra lại mã",
+    "error": {
+      "roomFull": "Phòng đã đầy người",
+      "notFound": "Không tìm thấy phòng",
+      "expired": "Phòng đã hết hạn. Hãy lấy mã mới",
+      "invalidBirth": "Hãy kiểm tra lại ngày sinh",
+      "network": "Kết nối không ổn định. Vui lòng thử lại sau"
+    }
+  },
+  "share": {
+    "title": "Thẻ chia sẻ",
+    "cta": "Cùng thử nào",
+    "placeholder": "Thẻ chia sẻ sắp ra mắt"
+  },
+  "people": {
+    "title": "Người của tôi",
+    "placeholder": "Chia sẻ xong, mọi người sẽ hiện ở đây"
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "language": "Ngôn ngữ",
+    "country": "Quốc gia",
+    "about": "Về Lumi",
+    "placeholder": "Màn hình cài đặt sắp ra mắt"
+  },
+  "card": {
+    "bestMatch": "Cặp hợp nhất",
+    "villain": "Trùm quậy hôm nay",
+    "whoPays": "Hôm nay ai trả",
+    "seating": "Sắp chỗ ngồi",
+    "mvp": "MVP hôm nay",
+    "leader": "Người giữ nhịp",
+    "game": "Trò chơi hôm nay"
+  },
+  "ad": {
+    "label": "Quảng cáo"
+  },
+  "error": {
+    "generic": "Có chút trục trặc",
+    "notFound": "Không tìm thấy màn hình",
+    "roomNotFound": "Không tìm thấy phòng"
+  }
+}

@@ -1,0 +1,119 @@
+/**
+ * LUMI — Design Tokens (Single Source of Truth)
+ * design.md §2 전사. 이 파일만 raw hex 허용(토큰 파일). 다른 모든 CSS/JS는 var(--...) 참조.
+ *
+ * 정책(design.md §7.1): v1은 라이트 고정. 다크 값은 참고용으로 두 세트 구조화하되,
+ * v1에서는 토글을 노출하지 않는다([data-theme=dark] seam + prefers-color-scheme).
+ * 색만으로 의미 전달 금지(§7.4): band=색+숫자, trend=색+기호(▲■▼).
+ */
+
+:root {
+  /* ── §2.1 Color — Surface & Text (Light) ───────────────────────── */
+  --color-bg: #FBFAF7;          /* 앱 배경 (따뜻한 오프화이트) */
+  --color-surface: #FFFFFF;     /* 카드/시트 표면 */
+  --color-surface-alt: #F3F1EC; /* 보조 박스(행동 팁·광고 컨테이너) */
+  --color-border: #ECE8E1;      /* 1px 구분선/카드 외곽 */
+  --color-text: #2B2A28;        /* 본문(고대비 보장) */
+  --color-text-muted: #6E6A63;  /* 보조/캡션 */
+  --color-text-faint: #A6A199;  /* 비활성/플레이스홀더 */
+  --color-primary: #5A6BC4;     /* 유일 CTA/포커스 색 (인디고-라벤더) */
+  --color-on-primary: #FFFFFF;  /* primary 위 텍스트 */
+
+  /* ── §2.2 Color — Band (점수 구간) ─────────────────────────────── */
+  /* good 67~100 / mid 34~66 / caution 1~33. *.fg=텍스트·아이콘, *.bg=배경. */
+  --token-good-fg: #4F9A86;
+  --token-good-bg: #E3F1EC;
+  --token-mid-fg: #C9A14B;
+  --token-mid-bg: #F6EFDD;
+  --token-caution-fg: #B98BB0;
+  --token-caution-bg: #F2E8F0;
+
+  /* ── §2.3 Spacing — 4pt 베이스 스케일 ──────────────────────────── */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;   /* 화면 좌우 기본 거터 */
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+
+  /* ── §2.4 Radius / Border / Elevation ──────────────────────────── */
+  --radius-sm: 8px;    /* 작은 배지·태그 */
+  --radius-md: 16px;   /* 입력 필드·보조 박스 */
+  --radius-lg: 20px;   /* 카드 기본 */
+  --radius-xl: 28px;   /* 시트/모달 상단 */
+  --radius-pill: 999px;
+  --border-hairline-width: 1px;
+  --border-hairline: var(--border-hairline-width) solid var(--color-border);
+  /* elevation.flat = 그림자 없음(기본). elevation.soft = 화면당 1곳 한정. */
+  --elevation-flat: none;
+  --elevation-soft: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+  /* ── §2.5 Type Scale — 시스템 산세리프 (별도 폰트 번들 ❌) ──────── */
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  /* tabular-nums: 점수·숫자 자릿수 고정(떨림 방지). Android Roboto는 명시 적용. */
+  --numeric-tabular: tabular-nums;
+
+  --type-display-size: 48px;  --type-display-line: 52px;  --type-display-weight: 200;
+  --type-score-size: 34px;    --type-score-line: 38px;    --type-score-weight: 300;
+  --type-h1-size: 24px;       --type-h1-line: 30px;       --type-h1-weight: 600;
+  --type-h2-size: 20px;       --type-h2-line: 26px;       --type-h2-weight: 600;
+  --type-body-size: 16px;     --type-body-line: 26px;     --type-body-weight: 400; /* 1.6 */
+  --type-body-relaxed-size: 16px; --type-body-relaxed-line: 28px; --type-body-relaxed-weight: 400; /* 1.75 */
+  --type-label-size: 14px;    --type-label-line: 18px;    --type-label-weight: 500;
+  --type-caption-size: 12px;  --type-caption-line: 16px;  --type-caption-weight: 400;
+
+  /* ── §2.6 Trend Tokens (흐름 기호 — 색+기호 병행) ──────────────── */
+  /* up ▲ = good.fg · flat ■ = text-muted · down ▼ = caution.fg */
+  --trend-up-color: var(--token-good-fg);
+  --trend-flat-color: var(--color-text-muted);
+  --trend-down-color: var(--token-caution-fg);
+}
+
+/**
+ * Dark 값(design.md §2 참고용 / §7.1). v1 미노출 — seam만.
+ * 활성화 경로 2종: 시스템 설정 자동 + [data-theme=dark] 수동 토글.
+ * caution 라일락/핑크는 다크에서 별도 튜닝 필요 → P2 검증 대상.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #15171A;
+    --color-surface: #1E2125;
+    --color-surface-alt: #262A2F;
+    --color-border: #2E333A;
+    --color-text: #ECEAE6;
+    --color-text-muted: #9A958C;
+    --color-text-faint: #6C6962;
+    --color-primary: #9AA8F0;
+    --color-on-primary: #15171A;
+
+    /* Dark *.fg = design.md §2.2 표 명시값. *.bg 다크값은 표에 미정의 →
+       hex 발명 금지(불변): surface-alt로 폴백(P2에서 정식 튜닝). */
+    --token-good-fg: #7FC9B3;
+    --token-good-bg: var(--color-surface-alt);
+    --token-mid-fg: #E3C57E;
+    --token-mid-bg: var(--color-surface-alt);
+    --token-caution-fg: #D8AFD0;
+    --token-caution-bg: var(--color-surface-alt);
+  }
+}
+
+[data-theme="dark"] {
+  --color-bg: #15171A;
+  --color-surface: #1E2125;
+  --color-surface-alt: #262A2F;
+  --color-border: #2E333A;
+  --color-text: #ECEAE6;
+  --color-text-muted: #9A958C;
+  --color-text-faint: #6C6962;
+  --color-primary: #9AA8F0;
+  --color-on-primary: #15171A;
+
+  --token-good-fg: #7FC9B3;
+  --token-good-bg: var(--color-surface-alt);
+  --token-mid-fg: #E3C57E;
+  --token-mid-bg: var(--color-surface-alt);
+  --token-caution-fg: #D8AFD0;
+  --token-caution-bg: var(--color-surface-alt);
+}

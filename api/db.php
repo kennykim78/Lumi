@@ -1,0 +1,137 @@
+<?php
+/**
+ * LUMI — PDO 커넥션 + prepared 헬퍼 (B1).
+ * 원칙: 모든 쿼리는 prepared statement(문자열 보간 절대 금지). UTF-8(utf8mb4).
+ * 접속정보는 api/config.local.php 에서 로드(없으면 명확한 에러).
+ */
+
+declare(strict_types=1);
+
+// ── 부트스트랩: 어떤 미처리 예외/치명오류도 HTML 대신 JSON 500 으로 ─────────
+// 스택트레이스·파일경로가 응답 바디에 절대 노출되지 않게(정보 유출 차단).
+ini_set('display_errors', '0');
+ini_set('display_startup_errors', '0');
+
+/** 미처리 예외 → JSON 500(상세는 서버 로그만). */
+set_exception_handler(static function (\Throwable $e): void {
+    error_log('[lumi] uncaught: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+    if (!headers_sent()) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+    }
+    echo json_encode(['error' => 'internal_error'], JSON_UNESCAPED_UNICODE);
+    exit;
+});
+
+/** 치명오류(fatal) → JSON 500(HTML 스택 차단). */
+register_shutdown_function(static function (): void {
+    $err = error_get_last();
+    if ($err !== null && in_array($err['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+        error_log('[lumi] fatal: ' . $err['message'] . ' @ ' . $err['file'] . ':' . $err['line']);
+        if (!headers_sent()) {
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['error' => 'internal_error'], JSON_UNESCAPED_UNICODE);
+        }
+    }
+});
+
+/** 단일 PDO 인스턴스 반환(요청당 1회 연결). */
+function db(): PDO
+{
+    static $pdo = null;
+    if ($pdo !== null) {
+        return $pdo;
+    }
+
+    $configPath = __DIR__ . '/config.local.php';
+    if (!is_file($configPath)) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'error' => 'config_missing',
+            'message' => 'api/config.local.php 가 없습니다. config.local.example.php 를 복사해 DB 접속정보를 채우세요.',
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $cfg = require $configPath;
+    foreach (['host', 'dbname', 'user', 'pass'] as $key) {
+        if (!array_key_exists($key, $cfg)) {
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'error' => 'config_invalid',
+                'message' => "config.local.php 에 '$key' 키가 없습니다.",
+            ], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+    }
+
+    $charset = $cfg['charset'] ?? 'utf8mb4';
+    $port = $cfg['port'] ?? 3306;
+    $dsn = sprintf(
+        'mysql:host=%s;port=%d;dbname=%s;charset=%s',
+        $cfg['host'],
+        (int) $port,
+        $cfg['dbname'],
+        $charset
+    );
+
+    try {
+        $pdo = new PDO($dsn, $cfg['user'], $cfg['pass'], [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false, // 진짜 prepared statement
+        ]);
+    } catch (PDOException $e) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'error' => 'db_connect_failed',
+            'message' => 'DB 연결 실패. 접속정보를 확인하세요.',
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    return $pdo;
+}
+
+/**
+ * prepared 쿼리 헬퍼. ★ 모든 SQL 은 이 함수를 통해 바인딩 실행.
+ * @param string $sql    플레이스홀더(?) 만 사용. 값 보간 금지.
+ * @param array  $params 바인딩 값 배열.
+ */
+function q(string $sql, array $params = []): PDOStatement
+{
+    try {
+        $stmt = db()->prepare($sql);
+        $stmt->execute($params);
+        return $stmt;
+    } catch (PDOException $e) {
+        // 내부 메시지/경로/스택은 절대 응답 바디에 노출하지 않는다. 서버 로그만.
+        error_log('[lumi] db_error: ' . $e->getMessage());
+        json_out(['error' => 'db_error'], 500);
+    }
+}
+
+/** PDO 핸들 접근자(트랜잭션·행잠금이 필요한 얇은 흐름 전용). */
+function pdo(): PDO
+{
+    return db();
+}
+
+/** JSON 응답 출력 후 종료(UTF-8 보존). */
+function json_out($data, int $status = 200): void
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+/** 익명 랜덤 식별자(hex). 식별정보 최소화. */
+function gen_id(): string
+{
+    return bin2hex(random_bytes(12)); // 24 hex chars
+}

@@ -1,0 +1,142 @@
+{
+  "app": {
+    "name": "루미",
+    "tagline": "오늘의 흐름, 우리의 케미"
+  },
+  "common": {
+    "next": "다음",
+    "back": "뒤로",
+    "done": "완료",
+    "cancel": "취소",
+    "retry": "다시 시도",
+    "loading": "불러오는 중…",
+    "share": "공유하기",
+    "save": "저장하기",
+    "close": "닫기"
+  },
+  "nav": {
+    "home": "홈",
+    "people": "내 사람들",
+    "settings": "설정"
+  },
+  "home": {
+    "question": "지금 어떤 순간인가요?",
+    "subtitle": "느낌에 맞는 카드를 골라보세요",
+    "recentSection": "지난 모임",
+    "savedSection": "저장한 사람",
+    "emptyRecent": "아직 함께한 모임이 없어요",
+    "emptySaved": "아직 저장한 사람이 없어요"
+  },
+  "situation": {
+    "bored": "심심해요",
+    "bond": "친목 다지기",
+    "party": "모임 중",
+    "date": "소개팅",
+    "work": "회사에서",
+    "boredHint": "오늘의 운세와 대화거리",
+    "bondHint": "둘의 궁합 보기",
+    "partyHint": "다같이 케미 보드",
+    "dateHint": "오늘 우리 케미는?",
+    "workHint": "오늘의 업무 흐름"
+  },
+  "today": {
+    "title": "오늘",
+    "reveal": "오늘의 흐름 보기",
+    "placeholder": "오늘 화면은 곧 준비됩니다"
+  },
+  "couple": {
+    "title": "둘의 궁합",
+    "placeholder": "궁합 화면은 곧 준비됩니다",
+    "intro": "두 사람의 생년월일을 넣으면 오늘의 케미를 볼 수 있어요",
+    "personA": "첫 번째 사람",
+    "personB": "두 번째 사람",
+    "reveal": "케미 보기",
+    "again": "다시 해보기",
+    "needBoth": "두 사람의 생년월일을 모두 넣어주세요",
+    "scoreLabel": "케미 점수",
+    "noLine": "오늘은 둘만의 흐름을 천천히 느껴보세요"
+  },
+  "birth": {
+    "label": "생년월일",
+    "hint": "예) 1996-04-12",
+    "nickname": "부를 이름",
+    "nicknameHint": "닉네임 (선택)"
+  },
+  "band": {
+    "good": "좋아요",
+    "mid": "무난해요",
+    "caution": "조심조심"
+  },
+  "relation": {
+    "generate": "서로를 북돋아요",
+    "control": "긴장이 감도는 사이",
+    "same": "결이 닮았어요",
+    "neutral": "담백한 사이"
+  },
+  "party": {
+    "title": "케미 보드",
+    "host": "내가 방 만들기",
+    "join": "코드로 합류하기",
+    "joining": "방에 들어가는 중…",
+    "placeholder": "케미 보드는 곧 준비됩니다",
+    "intro": "방을 만들고 코드나 QR로 친구들을 불러요",
+    "create": "방 만들기",
+    "codeLabel": "참여 코드",
+    "qrHint": "QR을 찍거나 코드를 입력해 합류하세요",
+    "rosterTitle": "지금 모인 사람",
+    "rosterCount": "{count}명 합류",
+    "waitingMembers": "친구들이 들어오길 기다리는 중…",
+    "createFailed": "방을 만들지 못했어요. 잠시 후 다시 시도해주세요"
+  },
+  "join": {
+    "title": "모임에 합류하기",
+    "intro": "생년월일을 넣으면 케미 보드에 함께해요",
+    "codeInput": "참여 코드",
+    "codeHint": "호스트가 알려준 6자리",
+    "submit": "합류하기",
+    "joined": "합류 완료!",
+    "waiting": "곧 케미 보드가 열려요. 잠시만 기다려주세요",
+    "needCode": "참여 코드를 입력해주세요",
+    "failed": "합류하지 못했어요. 코드를 확인해주세요",
+    "error": {
+      "roomFull": "방 인원이 가득 찼어요",
+      "notFound": "방을 찾을 수 없어요",
+      "expired": "방이 만료됐어요. 새 코드를 받아주세요",
+      "invalidBirth": "생년월일을 확인해 주세요",
+      "network": "연결이 불안정해요. 잠시 후 다시 시도해주세요"
+    }
+  },
+  "share": {
+    "title": "공유 카드",
+    "cta": "우리도 해보기",
+    "placeholder": "공유 카드는 곧 준비됩니다"
+  },
+  "people": {
+    "title": "내 사람들",
+    "placeholder": "공유하고 나면 여기에 사람이 쌓여요"
+  },
+  "settings": {
+    "title": "설정",
+    "language": "언어",
+    "country": "국가",
+    "about": "루미 정보",
+    "placeholder": "설정 화면은 곧 준비됩니다"
+  },
+  "card": {
+    "bestMatch": "최고의 케미",
+    "villain": "오늘의 빌런",
+    "whoPays": "오늘 술값은",
+    "seating": "자리 배치",
+    "mvp": "오늘의 MVP",
+    "leader": "분위기 메이커",
+    "game": "오늘의 게임"
+  },
+  "ad": {
+    "label": "광고"
+  },
+  "error": {
+    "generic": "잠시 문제가 생겼어요",
+    "notFound": "찾을 수 없는 화면이에요",
+    "roomNotFound": "방을 찾을 수 없어요"
+  }
+}

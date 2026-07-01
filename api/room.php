@@ -1,0 +1,245 @@
+<?php
+/**
+ * LUMI — 파티 방 API (B1). ?action=create|join|get
+ * 얇은 백엔드: 방·로스터만. ★운세/궁합/보드 계산 없음(클라 engine JS).
+ * 응답 JSON shape = engine Room/Person(lumi-plan-v2.md §2):
+ *   { id, code, hostId, members:[{id,nickname,birth}], country, locale, createdAt, ttl }
+ * 익명·무로그인. get 은 방 1개만 조회(전체 스캔 금지) + lazy cleanup.
+ * 참조: §1.2(B 파티 폴링)·§9 B1.
+ */
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/../cron/cleanup.php';
+
+const ROOM_TTL_SECONDS = 21600; // 6시간 — 모임 1회 수명(프라이버시: 짧게)
+const ROOM_MAX_MEMBERS = 12;    // 방당 멤버 상한(호스트 포함). 보드 엔진은 n≤11 게스트 상정 — 안전판.
+
+$action = $_GET['action'] ?? '';
+
+switch ($action) {
+    case 'create':
+        room_create();
+        break;
+    case 'join':
+        room_join();
+        break;
+    case 'get':
+        room_get();
+        break;
+    default:
+        json_out(['error' => 'unknown_action', 'message' => 'action 은 create|join|get'], 400);
+}
+
+/** 입력 읽기: JSON body 우선, 없으면 폼/쿼리. */
+function input(string $key): ?string
+{
+    static $body = null;
+    if ($body === null) {
+        $raw = file_get_contents('php://input');
+        $decoded = $raw ? json_decode($raw, true) : null;
+        $body = is_array($decoded) ? $decoded : [];
+    }
+    if (array_key_exists($key, $body)) {
+        return is_scalar($body[$key]) ? (string) $body[$key] : null;
+    }
+    $v = $_POST[$key] ?? $_GET[$key] ?? null;
+    return is_scalar($v) ? (string) $v : null;
+}
+
+/**
+ * birth 서버 검증: YYYY-MM-DD 형식 + 실제 유효일(checkdate) + 연도 합리범위.
+ * 엔진(zodiacIndex/elementOf)이 파싱하는 입력 오염을 서버에서 차단.
+ */
+function valid_birth(string $s): bool
+{
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $s, $m)) {
+        return false;
+    }
+    [$_, $y, $mo, $d] = $m;
+    $y = (int) $y;
+    if ($y < 1900 || $y > (int) date('Y')) {
+        return false;
+    }
+    return checkdate((int) $mo, (int) $d, $y);
+}
+
+/** 6자리 합류 코드 발급(충돌 시 재시도). */
+function fresh_code(): string
+{
+    for ($i = 0; $i < 8; $i++) {
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $row = q('SELECT 1 FROM rooms WHERE code = ?', [$code])->fetch();
+        if (!$row) {
+            return $code;
+        }
+    }
+    json_out(['error' => 'code_gen_failed'], 500);
+}
+
+/** create: 방 + 6자리 코드 + 호스트 멤버 1명. 반환 {roomId, code}. */
+function room_create(): void
+{
+    cleanup_expired_rooms(); // 만료방 정리 후 신규 발급
+
+    $country = strtoupper(substr((string) (input('country') ?? 'KR'), 0, 2));
+    $locale  = strtolower(substr((string) (input('locale') ?? 'ko'), 0, 5));
+    $birth    = input('birth');    // 호스트 본인(선택)
+    $nickname = input('nickname');
+
+    // 호스트 birth 는 선택이지만, 제공됐으면 join 과 동일하게 검증.
+    if ($birth !== null && $birth !== '' && !valid_birth($birth)) {
+        json_out(['error' => 'invalid_birth'], 400);
+    }
+
+    $roomId  = gen_id();
+    $hostId  = gen_id();
+    $code    = fresh_code();
+
+    q(
+        'INSERT INTO rooms (id, code, host_id, country, locale, expires_at)
+         VALUES (?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? SECOND))',
+        [$roomId, $code, $hostId, $country, $locale, ROOM_TTL_SECONDS]
+    );
+
+    // 호스트도 로스터 멤버로 등록(생년월일·닉네임만).
+    if ($birth !== null && $birth !== '') {
+        q(
+            'INSERT INTO members (id, room_id, birth, nickname) VALUES (?, ?, ?, ?)',
+            [$hostId, $roomId, $birth, $nickname]
+        );
+    }
+
+    json_out(['roomId' => $roomId, 'code' => $code]);
+}
+
+/**
+ * join: code 또는 roomId(QR/딥링크) 로 방 조회 → member append(birth·nickname만).
+ * 우선순위: code 있으면 code, 없고 roomId 있으면 roomId. 둘 다 없으면 400.
+ * 상한(ROOM_MAX_MEMBERS) 초과 시 409 room_full. 반환 {roomId, memberId}.
+ */
+function room_join(): void
+{
+    $code     = input('code');
+    $roomId   = input('roomId');
+    $birth    = input('birth');
+    $nickname = input('nickname');
+
+    if ($birth === null || $birth === '') {
+        json_out(['error' => 'missing_fields', 'message' => 'birth 필요'], 400);
+    }
+    if (!valid_birth($birth)) {
+        json_out(['error' => 'invalid_birth'], 400);
+    }
+    if (($code === null || $code === '') && ($roomId === null || $roomId === '')) {
+        json_out(['error' => 'missing_fields', 'message' => 'code 또는 roomId 필요'], 400);
+    }
+
+    // code 우선(있으면 code로 조회), 없으면 roomId로 조회. 방 1개만(전체 스캔 금지).
+    if ($code !== null && $code !== '') {
+        $room = q('SELECT id, expires_at FROM rooms WHERE code = ?', [$code])->fetch();
+    } else {
+        $room = q('SELECT id, expires_at FROM rooms WHERE id = ?', [$roomId])->fetch();
+    }
+    if (!$room) {
+        json_out(['error' => 'room_not_found'], 404);
+    }
+    if (strtotime($room['expires_at']) < time()) {
+        cleanup_expired_rooms();
+        json_out(['error' => 'room_expired'], 410);
+    }
+
+    // 멤버 상한 가드(TOCTOU 방지): 방 행을 FOR UPDATE 로 잠근 뒤 COUNT→INSERT 를
+    // 하나의 트랜잭션으로 직렬화. 동시 join 은 방 행 락 대기 → 순차 처리(≤12 보장).
+    // InnoDB 전제. 예외 시 rollback 보장(try/finally).
+    $memberId = gen_id();
+    $pdo = pdo();
+    $pdo->beginTransaction();
+    try {
+        // 방 행 잠금 — 같은 방 동시 join 을 이 지점에서 직렬화.
+        $locked = q('SELECT id FROM rooms WHERE id = ? FOR UPDATE', [$room['id']])->fetch();
+        if (!$locked) {
+            // 잠금 대기 중 만료 cleanup 등으로 방이 사라진 경우.
+            $pdo->rollBack();
+            json_out(['error' => 'room_not_found'], 404);
+        }
+
+        $count = (int) q(
+            'SELECT COUNT(*) AS c FROM members WHERE room_id = ?',
+            [$room['id']]
+        )->fetch()['c'];
+        if ($count >= ROOM_MAX_MEMBERS) {
+            $pdo->rollBack();
+            json_out(['error' => 'room_full', 'message' => '방 인원 상한(' . ROOM_MAX_MEMBERS . ') 초과'], 409);
+        }
+
+        q(
+            'INSERT INTO members (id, room_id, birth, nickname) VALUES (?, ?, ?, ?)',
+            [$memberId, $room['id'], $birth, $nickname]
+        );
+
+        $pdo->commit();
+    } catch (\Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e; // set_exception_handler 가 JSON 500 으로 봉쇄.
+    }
+
+    json_out(['roomId' => $room['id'], 'memberId' => $memberId]);
+}
+
+/**
+ * get: roomId 1개만 조회 → 로스터. lazy cleanup 후 응답.
+ * 응답 shape = engine Room/Person(§2).
+ */
+function room_get(): void
+{
+    cleanup_expired_rooms(); // 접근 시 lazy cleanup(프라이버시 즉시성)
+
+    $roomId = input('roomId');
+    if ($roomId === null || $roomId === '') {
+        json_out(['error' => 'missing_roomId'], 400);
+    }
+
+    // ★ 방 1개만(전체 스캔 금지).
+    $room = q(
+        'SELECT id, code, host_id, country, locale, created_at, expires_at
+         FROM rooms WHERE id = ?',
+        [$roomId]
+    )->fetch();
+
+    if (!$room) {
+        json_out(['error' => 'room_not_found'], 404);
+    }
+
+    $rows = q(
+        'SELECT id, nickname, birth FROM members WHERE room_id = ? ORDER BY created_at ASC',
+        [$roomId]
+    )->fetchAll();
+
+    // Person shape 의 PHP 소유 부분집합(zodiac·element 는 클라 engine 이 birth 에서 파생).
+    $members = array_map(static function (array $m): array {
+        return [
+            'id'       => $m['id'],
+            'nickname' => $m['nickname'],
+            'birth'    => $m['birth'],
+        ];
+    }, $rows);
+
+    $createdAt = strtotime($room['created_at']) * 1000;        // ms epoch
+    $ttl = max(0, strtotime($room['expires_at']) - time());    // 남은 초
+
+    // Room shape(§2): id·code·hostId·members·createdAt·ttl·country·locale.
+    json_out([
+        'id'        => $room['id'],
+        'code'      => $room['code'],
+        'hostId'    => $room['host_id'],
+        'members'   => $members,
+        'country'   => $room['country'],
+        'locale'    => $room['locale'],
+        'createdAt' => $createdAt,
+        'ttl'       => $ttl,
+    ]);
+}

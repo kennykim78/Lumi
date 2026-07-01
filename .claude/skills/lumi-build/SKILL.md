@@ -1,0 +1,71 @@
+---
+name: lumi-build
+description: Orchestrate any Lumi feature, bugfix, or refactor end-to-end across the specialist agent team (architect → engine/backend/frontend engineers → qa-verifier, with security-auditor & refactorer on demand). Plans, implements, and ADVERSARIALLY verifies every "done" claim against real output (node engine tests, php -l, running web). Use whenever asked to implement, build, add, change, fix, refactor, design a screen, scaffold, or ship anything in Lumi (루미 시간대별 운세→관계 플랫폼, 웹 우선 Cafe24 PHP) — and for follow-ups like "다시/재실행/업데이트/수정/보완", "이전 결과 기반으로", "이번엔 엔진만 다시". Do NOT use for a one-line question, a single trivial edit, or a pure read-only lookup.
+---
+
+# Lumi Build Orchestrator (웹 우선)
+
+Lumi 전문 에이전트·도구 스킬을 **생성 → 검증** 파이프라인으로 엮어, 실제 증거 없이는 무엇도 "done"으로 보고되지 않게 한다. 메인 스레드(너)가 오케스트레이터: 분해·디스패치·수집·검증 게이트.
+
+**스택(확정): 웹 먼저(Cafe24 PHP + MySQL) → 네이티브 나중.** 클라이언트 JS(웹) + **포터블 JS 엔진** + 얇은 PHP 백엔드 + Country Layer. 엔진은 JS(브라우저 실행·RN 포팅), PHP는 방·저장·콘텐츠만, 파티는 **PHP REST + 2~3초 폴링**(WebSocket 없음). 광고는 검증기 생략.
+
+**실행 모드: 서브 에이전트(`Agent`).** 독립 병렬은 `run_in_background: true`. **모든 `Agent` 호출은 `model: "opus"`.** 독립 단계는 한 메시지에서 팬아웃, 수집 후 게이트(팬인).
+
+## 불변 6원칙 (모든 단계가 강제)
+1 엔진 국가·로케일 무관 + **포터블 JS**(engine/는 PHP/DOM/네트워크/저장/한글 0) · 2 UI 하드코딩 0 · 3 결정론 시드 · 4 상황 진입 · 5 사람 저장=결과 · 6 러버블 코어(B3) 우선.
+
+## 팀 (누가)
+| 에이전트 | 역할 | 언제 |
+|---|---|---|
+| `architect` | 계획·분해·폭발반경 | 멀티파일 변경의 첫 단계 |
+| `engine-engineer` | `engine/*.js`(포터블 JS 엔진)·콘텐츠 팩 스키마 | 엔진/데이터 계약 단계 |
+| `backend-engineer` | `api/*.php`·`cron/`·`sql/`(방·저장·리포트·콘텐츠·MySQL, 얇게) | PHP 백엔드 단계 |
+| `frontend-engineer` | `public/`·`web/`(웹 클라 바닐라 JS·UI·i18nClient·파티 폴링·공유카드) | 웹 클라 단계 |
+| `qa-verifier` | 모든 주장의 적대적 검증 | **매** 구현 단계 직후 |
+| `security-auditor` | 읽기전용 감사(SQL·결제·방·PII·매운맛) | api/·결제·딥링크 변경 후, 출시 전 |
+| `refactorer` | 정리·중복제거(동작 무변경) | 품질 패스만 |
+
+## 도구 스킬 (어떻게)
+| 스킬 | 용도 |
+|---|---|
+| `lumi-impact` | 폭발반경(engine/·web/ JS import 그래프) — 공유 엔진/모듈 편집 전 |
+| `lumi-contract` | i18n 키 패리티(ko↔vi) + `t()` 커버리지 + 콘텐츠 팩 스키마(fortune·chemistry `{A}{B}`) — 화면/i18n/콘텐츠 변경 후 |
+| `lumi-qa` | 전체 게이트(tsc·php -l·tests·정적스캔·엔진 순수·i18n 패리티) — 릴리스 게이트 |
+| `lumi-test` | 엔진 JS 유닛테스트(§3.4 최우선) |
+| `lumi-run` | 로컬 웹 실행(`php -S`) + 엔드포인트 스모크 |
+| `lumi-screens` | Playwright로 로컬 웹 모바일 뷰포트 스크린샷 → design.md 리뷰 |
+
+## 워크플로우
+
+### Phase 0 — 컨텍스트 확인 (항상 먼저)
+`_workspace/`와 요청으로 모드 결정: 없음→**초기 실행**; 있음+부분요청→**부분 재실행**(영향 에이전트만, 이전 산출물 먹임); 있음+새 작업→**새 실행**(`_workspace/`→`_workspace_prev/`). 중간물 `_workspace/{step}_{agent}_{artifact}.md`.
+
+**그린필드:** `public/`·`web/`·`engine/`·`api/`가 생기기 전 초기 실행은 스캐폴딩(B1: Cafe24 PHP+MySQL+웹 스켈레톤+engine JS 모듈). lumi-plan-v2 §9 B0~B8(엔진 B2는 화면 B4와 병렬, **러버블 코어 B3 최우선**).
+
+### Phase 1 — 계획 (architect)
+공유 엔진/콘텐츠/계약 접촉 시 `lumi-impact` 먼저 → `architect` 디스패치 → 번호 계획(`done=<관측가능>`) → `_workspace/01_architect_plan.md`. 크거나 모호하면 구현 전 확인; 명확하면 진행.
+
+### Phase 2 — 구현 (engine / backend / frontend)
+3-트랙 라우팅: `engine-engineer`(engine JS) ∥ `backend-engineer`(api PHP) ∥ `frontend-engineer`(public/web 클라). **독립 단계 병렬**(`run_in_background`), 의존(api 응답 계약 ↔ 클라 fetch ↔ engine 입력 shape)은 순서. UI는 design.md 토큰(인라인 hex 금지), 엔진은 한글·DOM·PHP 누수 금지, PHP는 PDO prepared·얇게. 각자 검증 명령(엔진 node 테스트 / `php -l` / `tsc`) + `file:line` 보고. 빨간 상태는 done 아님. `_workspace/02_{agent}_{step}.md`.
+
+### Phase 3 — 검증 (qa-verifier) — 게이트
+**비협상·점진적**: 각 구현 단계 직후. 재현(테스트/`php -l`/실행 웹) + 실제 `file:line` + **경계면 교차**(엔진 출력↔클라 소비, PHP 응답 JSON↔클라 fetch↔엔진 입력). `{claim,verified,evidence,gaps}`. `verified:false`→Phase 2 복귀(자동 재시도 1회). i18n/콘텐츠/화면 변경 시 `lumi-contract`. `_workspace/03_qa_{step}.md`.
+
+### Phase 4 — 전문가 (조건부)
+api/·결제·딥링크·sql 변경 → `security-auditor`(SQL 인젝션·결제 무결성·방 접근·PII·매운맛). 정리 → `refactorer`(한 관심사), 이후 재검증.
+
+### Phase 5 — 릴리스 게이트 & 보고
+`lumi-qa` 전체 게이트 → UI 변경엔 `lumi-run`+`lumi-screens` → 보고(`file:line`·증거·gap). 빨간 상태 done 금지. **피드백 요청** + 하네스 변경은 CLAUDE.md 변경 이력에.
+
+## 제약
+- **포팅 경계:** 운세/궁합/보드 로직은 `engine/` JS에만 — `web/`·`api/`로 새지 않게. PHP 얇게.
+- **디자인** = `.Lumi_doc/design.md`. 인라인 hex·토큰 발명 금지(토큰은 `public/assets`).
+- **Cafe24:** WebSocket 없음(폴링), cron 제약(TTL cron+lazy), 트래픽 한계. 익명·무로그인·방 TTL·제3자 데이터 최소화. 광고 검증기 생략.
+- **BMAD는 기획 전용**(`docs/bmad/`). 구현+QA는 이 하네스.
+
+## 데이터 전달
+반환값 기반(주) + 파일 기반(`_workspace/`, 감사 추적). 에러: 1회 재시도 후 누락 명시; 상충은 출처 병기·증거가 결정; 검증 2회 실패는 블로커 보고·중단(거짓 verified 최악).
+
+## 테스트 시나리오
+**정상** — "케미 보드에 '오늘 술값' 카드 추가": Phase 0 → `lumi-impact`(engine/board.js) → `architect` → `engine-engineer`가 `whoPays` 결정론 추출 ∥ `frontend-engineer`가 BoardCard UI를 design.md 토큰·`t()`로 ∥ (필요시)`backend-engineer` 방 응답 shape → `tsc`/node 테스트/`php -l` → `qa-verifier`가 결정론(같은 방 동일)+엔진출력↔카드 shape+i18n 패리티 → `lumi-contract` → `lumi-qa` → 보고.
+**에러** — 엔지니어는 done인데 `qa-verifier`가 engine/board.js에서 `Math.random()`(폴링마다 보드 변동) 또는 PHP 응답 `member_birth`↔엔진 `birth` 불일치 발견 → `verified:false` → 정확한 gap으로 복귀 → 재검증 → 1회 후 실패면 블로커 보고·중단.

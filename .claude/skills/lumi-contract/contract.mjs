@@ -1,0 +1,167 @@
+#!/usr/bin/env node
+/**
+ * Lumi Content/i18n Contract — token-efficient cross-boundary verification.
+ *
+ * Lumi has no backend API. Its fragile boundaries are:
+ *   1. t('key') usages in app/ + src/  ↔  keys defined in src/i18n/*.json
+ *   2. content packs in src/content/{locale}/*.json  ↔  the engine's schema
+ *      (Fragment/ActionItem/lucky/timeline/push) and its domain×band×persona matrix.
+ *
+ * The script extracts and diffs both, so the LLM does not read every screen and
+ * every content JSON by hand. This is the automated safety net for 불변 #2
+ * (no hardcoded UI text — everything via t() / content packs).
+ *
+ * Usage:
+ *   node .claude/skills/lumi-contract/contract.mjs
+ *   node .claude/skills/lumi-contract/contract.mjs --json
+ */
+import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const JSON_OUT = process.argv.includes("--json");
+const norm = (p) => p.replace(/\\/g, "/");
+
+function walk(dir, acc = []) {
+  if (!existsSync(dir)) return acc;
+  for (const e of readdirSync(dir)) {
+    if (["node_modules", "dist", ".git", ".expo"].includes(e)) continue;
+    const p = join(dir, e);
+    statSync(p).isDirectory() ? walk(p, acc) : acc.push(p);
+  }
+  return acc;
+}
+
+const flat = (obj, prefix = "", acc = new Set()) => {
+  for (const [k, v] of Object.entries(obj)) {
+    const key = prefix ? `${prefix}.${k}` : k;
+    if (v && typeof v === "object" && !Array.isArray(v)) flat(v, key, acc);
+    else acc.add(key);
+  }
+  return acc;
+};
+
+const out = { usedUndefined: [], unused: [], localeParity: [], contentSchema: [], notes: [] };
+
+// ---- 1. i18n key sets -------------------------------------------------
+const i18nDir = join(ROOT, "i18n");
+const localeFiles = existsSync(i18nDir) ? readdirSync(i18nDir).filter((f) => /\.json$/.test(f)) : [];
+const localeKeys = {};
+for (const lf of localeFiles) {
+  try { localeKeys[lf] = flat(JSON.parse(readFileSync(join(i18nDir, lf), "utf8"))); }
+  catch { out.contentSchema.push(`i18n/${lf}: JSON parse error`); }
+}
+const baseLocale = localeKeys["ko.json"] ? "ko.json" : Object.keys(localeKeys)[0];
+const baseKeys = baseLocale ? localeKeys[baseLocale] : new Set();
+
+// locale parity vs base
+if (baseLocale) {
+  for (const [lf, s] of Object.entries(localeKeys)) {
+    if (lf === baseLocale) continue;
+    for (const k of baseKeys) if (!s.has(k)) out.localeParity.push(`${lf} missing: ${k}`);
+  }
+}
+
+// ---- 2. t() usages across web/ + public/ ------------------------------
+const codeFiles = ["web", "public"].flatMap((d) => walk(join(ROOT, d))).filter((f) => /\.(jsx?|tsx?|html)$/.test(f));
+const T_RE = /\bt\(\s*['"`]([^'"`]+)['"`]/g;
+const usedKeys = new Set();
+let dynamicUses = 0;
+for (const f of codeFiles) {
+  const src = readFileSync(f, "utf8");
+  let m;
+  while ((m = T_RE.exec(src))) usedKeys.add(m[1]);
+  dynamicUses += (src.match(/\bt\(\s*`[^`]*\$\{/g) || []).length; // t(`a.${x}`) — can't resolve
+}
+if (dynamicUses) out.notes.push(`${dynamicUses} dynamic t(\`...\`) call(s) not statically checkable`);
+
+if (baseLocale) {
+  for (const k of usedKeys) if (!baseKeys.has(k)) out.usedUndefined.push(k);
+  for (const k of baseKeys) if (!usedKeys.has(k)) out.unused.push(k);
+}
+
+// ---- 3. content-pack schema ------------------------------------------
+const DOMAINS = ["overall", "work", "money", "love", "health"];
+const BANDS = ["good", "mid", "caution"];
+const PERSONAS = ["office", "student", "general"];
+const KINDS = ["bestMatch", "villain", "whoPays", "seating", "mvp", "leader", "game"];
+const TONES = ["positive", "spicy"];
+const contentDir = join(ROOT, "content");
+const locales = existsSync(contentDir)
+  ? readdirSync(contentDir).filter((d) => statSync(join(contentDir, d)).isDirectory())
+  : [];
+
+function checkArray(locale, file, items, requiredKeys, allowed = {}) {
+  if (!Array.isArray(items)) { out.contentSchema.push(`content/${locale}/${file}: expected an array`); return; }
+  items.forEach((it, i) => {
+    for (const rk of requiredKeys)
+      if (it[rk] === undefined) out.contentSchema.push(`content/${locale}/${file}[${i}] missing "${rk}"`);
+    for (const [k, vals] of Object.entries(allowed))
+      if (it[k] !== undefined && !vals.includes(it[k]))
+        out.contentSchema.push(`content/${locale}/${file}[${i}] ${k}="${it[k]}" not in {${vals.join("|")}}`);
+  });
+}
+
+for (const locale of locales) {
+  const dir = join(contentDir, locale);
+  const read = (f) => { try { return JSON.parse(readFileSync(join(dir, f), "utf8")); } catch (e) { out.contentSchema.push(`content/${locale}/${f}: ${existsSync(join(dir, f)) ? "JSON parse error" : "missing"}`); return null; } };
+
+  // fortune.json — Fragment[] (domain×band×persona). general pool = engine fallback target.
+  const fortune = read("fortune.json");
+  if (fortune) {
+    checkArray(locale, "fortune.json", fortune, ["id", "domain", "band", "persona", "text"],
+      { domain: DOMAINS, band: BANDS, persona: PERSONAS });
+    const have = new Set(fortune.filter((f) => f.persona === "general").map((f) => `${f.domain}|${f.band}`));
+    for (const d of DOMAINS) for (const b of BANDS)
+      if (!have.has(`${d}|${b}`)) out.contentSchema.push(`content/${locale}/fortune.json: no general pool for ${d}/${b} (engine fallback gap)`);
+  }
+  // chemistry.json — ChemCard[] {id,kind,tone,template} with {A}{B} substitution tokens.
+  const chemistry = read("chemistry.json");
+  if (chemistry) {
+    checkArray(locale, "chemistry.json", chemistry, ["id", "kind", "tone", "template"],
+      { kind: KINDS, tone: TONES });
+    (Array.isArray(chemistry) ? chemistry : []).forEach((c, i) => {
+      if (c.template !== undefined && !/\{A\}/.test(c.template))
+        out.contentSchema.push(`content/${locale}/chemistry.json[${i}] template missing {A} substitution token`);
+    });
+  }
+  const actions = read("actions.json");
+  if (actions) checkArray(locale, "actions.json", actions, ["id", "domain", "persona", "text"],
+    { domain: DOMAINS, persona: PERSONAS });
+  const lucky = read("lucky.json");
+  if (lucky) for (const k of ["colors", "numbers", "menus"])
+    if (!Array.isArray(lucky[k]) || !lucky[k].length) out.contentSchema.push(`content/${locale}/lucky.json: "${k}" must be a non-empty array`);
+  // relationship/party/push — schema TBD (B3+); just confirm valid JSON if present.
+  for (const f of ["relationship.json", "party.json", "push.json"]) {
+    const dataFile = join(dir, f);
+    if (existsSync(dataFile)) { try { JSON.parse(readFileSync(dataFile, "utf8")); } catch { out.contentSchema.push(`content/${locale}/${f}: JSON parse error`); } }
+  }
+}
+
+// ---- render -----------------------------------------------------------
+if (!localeFiles.length && !locales.length) {
+  const msg = "Lumi Contract\n" + "─".repeat(46) + "\nNo i18n/ or content/ yet (greenfield) — nothing to check.";
+  if (JSON_OUT) console.log(JSON.stringify({ greenfield: true, ...out }, null, 2));
+  else console.log(msg);
+  process.exit(0);
+}
+
+if (JSON_OUT) { console.log(JSON.stringify(out, null, 2)); process.exit(out.usedUndefined.length ? 1 : 0); }
+
+const sec = (title, arr, icon, limit = 20) => {
+  console.log("─".repeat(46));
+  console.log(`${icon} ${title} (${arr.length})`);
+  arr.slice(0, limit).forEach((x) => console.log(`   ${x}`));
+  if (arr.length > limit) console.log(`   …+${arr.length - limit} more`);
+};
+console.log(`Lumi Contract — base locale: ${baseLocale || "(none)"}, ${usedKeys.size} t() key(s) used`);
+sec("used-but-undefined (runtime missing-key risk)", out.usedUndefined, "✗");
+sec("content-pack schema / coverage issues", out.contentSchema, "✗");
+sec("locale parity gaps (fill before VN launch)", out.localeParity, "·");
+sec("unused i18n keys (dead/typo candidates)", out.unused, "·");
+if (out.notes.length) { console.log("─".repeat(46)); out.notes.forEach((n) => console.log(`note: ${n}`)); }
+console.log("─".repeat(46));
+const bad = out.usedUndefined.length + out.contentSchema.length;
+console.log(bad ? `${bad} actionable issue(s) — fix the ✗ sections.` : "No missing keys or schema breaks. ✓");
+process.exit(out.usedUndefined.length ? 1 : 0);

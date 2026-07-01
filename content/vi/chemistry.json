@@ -1,0 +1,35 @@
+[
+  { "id": "c_bestMatch_pos_01", "kind": "bestMatch", "tone": "positive", "situation": "party", "template": "[VI-TODO] Cặp hợp nhất hôm nay là {A} và {B}." },
+  { "id": "c_bestMatch_pos_02", "kind": "bestMatch", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} và {B} — cặp ăn ý số 1 hôm nay." },
+  { "id": "c_bestMatch_pos_03", "kind": "bestMatch", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} và {B} có nhịp điệu rất hợp hôm nay." },
+  { "id": "c_bestMatch_pos_04", "kind": "bestMatch", "tone": "positive", "situation": "party", "template": "[VI-TODO] Cặp vàng hôm nay: {A} & {B}." },
+  { "id": "c_bestMatch_pos_05", "kind": "bestMatch", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] {A} và {B} rất hiểu nhau, hôm nay nói thẳng cũng hợp." },
+
+  { "id": "c_seating_pos_01", "kind": "seating", "tone": "positive", "situation": "party", "template": "[VI-TODO] Xếp {A} và {B} ngồi đối diện nhau." },
+  { "id": "c_seating_pos_02", "kind": "seating", "tone": "positive", "situation": "party", "template": "[VI-TODO] Đặt {B} cạnh {A} là chuẩn." },
+  { "id": "c_seating_pos_03", "kind": "seating", "tone": "positive", "situation": "party", "template": "[VI-TODO] Chỗ đẹp nhất là giữa {A} và {B}." },
+  { "id": "c_seating_pos_04", "kind": "seating", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] Đặt {A} và {B} ở trung tâm." },
+
+  { "id": "c_whoPays_pos_01", "kind": "whoPays", "tone": "positive", "situation": "party", "template": "[VI-TODO] Hôm nay {A} mời, {B} lo lượt sau." },
+  { "id": "c_whoPays_pos_02", "kind": "whoPays", "tone": "positive", "situation": "party", "template": "[VI-TODO] Người mở ví hôm nay là {A}, {B} trả lại bằng ly cà phê." },
+  { "id": "c_whoPays_pos_03", "kind": "whoPays", "tone": "positive", "situation": "party", "template": "[VI-TODO] Vận mời hôm nay thuộc về {A}, {B} đáp lại bằng không khí vui." },
+  { "id": "c_whoPays_pos_04", "kind": "whoPays", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] Nhân vật chính ở quầy tính tiền là {A}, {B} đứng cạnh hỗ trợ." },
+
+  { "id": "c_mvp_pos_01", "kind": "mvp", "tone": "positive", "situation": "party", "template": "[VI-TODO] MVP hôm nay là {A}." },
+  { "id": "c_mvp_pos_02", "kind": "mvp", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} là trung tâm hôm nay." },
+  { "id": "c_mvp_pos_03", "kind": "mvp", "tone": "positive", "situation": "party", "template": "[VI-TODO] Tổng điểm hợp cao nhất: {A}." },
+  { "id": "c_mvp_pos_04", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] Chất keo của buổi gặp hôm nay là {A}." },
+
+  { "id": "c_game_pos_01", "kind": "game", "tone": "positive", "situation": "party", "template": "[VI-TODO] Trò chơi đầu tiên do {A} bắt đầu!" },
+  { "id": "c_game_pos_02", "kind": "game", "tone": "positive", "situation": "party", "template": "[VI-TODO] Giao phần dẫn trò cho {A}." },
+  { "id": "c_game_pos_03", "kind": "game", "tone": "positive", "situation": "party", "template": "[VI-TODO] MC hôm nay là {A}." },
+  { "id": "c_game_pos_04", "kind": "game", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] Người khởi động không khí là {A}." },
+
+  { "id": "c_leader_pos_01", "kind": "leader", "tone": "positive", "situation": "party", "template": "[VI-TODO] Thủ lĩnh hôm nay là {A}." },
+  { "id": "c_leader_pos_02", "kind": "leader", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] Người điều phối hôm nay là {A}." },
+
+  { "id": "c_villain_spicy_01", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] Nhân vật quậy hôm nay là {A}, cạnh {B}." },
+  { "id": "c_villain_spicy_02", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] {A} phụ trách trêu chọc, {B} là mục tiêu." },
+  { "id": "c_villain_spicy_03", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] Người gây 'sự cố' hôm nay là {A}, {B} lo dọn dẹp." },
+  { "id": "c_villain_spicy_04", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] {A} và {B} phụ trách đấu khẩu vui hôm nay." }
+]

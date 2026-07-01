@@ -1,0 +1,46 @@
+# LUMI — 개발용 Docker 환경 (B1)
+# web: php:8.2-apache + pdo_mysql, 루트 마운트 → http://localhost:8080
+# db:  mysql:8, schema.sql 로 자동 초기화 → localhost:3306
+# 검증: docker compose up -d → curl "localhost:8080/api/room.php?action=create"
+# (호스트 8000은 다른 로컬 개발 서버가 점유할 수 있어 8080 사용.)
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: lumi
+      DB_USER: lumi
+      DB_PASS: lumi
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8
+    environment:
+      MYSQL_DATABASE: lumi
+      MYSQL_USER: lumi
+      MYSQL_PASSWORD: lumi
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      # 최초 기동 시 schema.sql 자동 적용(컨테이너 초기화 1회).
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - lumi_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  lumi_db_data:
