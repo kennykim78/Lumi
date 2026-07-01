@@ -42,7 +42,24 @@
   "today": {
     "title": "오늘",
     "reveal": "오늘의 흐름 보기",
-    "placeholder": "오늘 화면은 곧 준비됩니다"
+    "placeholder": "오늘 화면은 곧 준비됩니다",
+    "intro": "생년월일을 넣으면 오늘의 흐름을 볼 수 있어요",
+    "action": "오늘의 행동",
+    "lucky": "오늘의 행운",
+    "luckyColors": "행운의 색",
+    "luckyNumbers": "행운의 숫자",
+    "luckyMenus": "행운의 메뉴",
+    "chemistry": "오늘 잘 맞는 사람",
+    "retry": "다시 보기",
+    "needBirth": "생년월일을 넣어주세요",
+    "empty": "오늘의 흐름을 준비하지 못했어요"
+  },
+  "domain": {
+    "overall": "총운",
+    "work": "일",
+    "money": "재물",
+    "love": "애정",
+    "health": "건강"
   },
   "couple": {
     "title": "둘의 궁합",

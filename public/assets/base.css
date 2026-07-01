@@ -471,6 +471,142 @@ svg {
   display: block;
 }
 
+/* ── ScoreGauge — 물이 차오르는 둥근 프로그레스(design.md §4.1) ──── */
+/* 딱딱한 막대 ❌ → 둥근 트랙 + fill. 점수 숫자는 크고 얇게. band=색+라벨 병행. */
+.score-gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  text-align: center;
+}
+.score-gauge__value {
+  font-variant-numeric: var(--numeric-tabular);
+  font-feature-settings: "tnum";
+}
+.score-gauge__track {
+  width: 100%;
+  height: var(--space-md);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-alt);
+  overflow: hidden;
+}
+.score-gauge__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-text-faint);
+  transition: width 240ms ease;
+}
+/* fill 색=band(색만 의미전달 금지 → 위 숫자·아래 band 라벨 병행). *.fg 사용. */
+.score-gauge__fill--good {
+  background-color: var(--token-good-fg);
+}
+.score-gauge__fill--mid {
+  background-color: var(--token-mid-fg);
+}
+.score-gauge__fill--caution {
+  background-color: var(--token-caution-fg);
+}
+
+/* ── DomainCard — 세부 도메인 카드(가로 스와이프·design.md §4.3) ─── */
+.domain-card {
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.domain-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.domain-card__emoji {
+  font-size: var(--type-h2-size);
+  line-height: 1;
+}
+.domain-card__meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+.domain-card__score {
+  font-variant-numeric: var(--numeric-tabular);
+  font-feature-settings: "tnum";
+}
+.domain-card__fragment {
+  color: var(--color-text);
+}
+
+/* ── TodayCard — 오늘의 운세 종합(홈 S1·design.md §5) ──────────── */
+.today-card__section-label {
+  display: block;
+  margin-bottom: var(--space-xs);
+}
+.today-card__overall {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  align-items: center;
+}
+.today-card__action p,
+.today-card__chemistry p {
+  color: var(--color-text);
+}
+.today-card__lucky-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.today-card__lucky-values {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.today-card__lucky-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-alt);
+  font-variant-numeric: var(--numeric-tabular);
+  font-feature-settings: "tnum";
+}
+.today-card__chemistry-score {
+  display: inline-block;
+  margin-bottom: var(--space-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: var(--numeric-tabular);
+  font-feature-settings: "tnum";
+}
+
+/* ── SituationCard — 상황 홈 진입 카드(불변 #4·B4 폴리시) ───────── */
+/* 이모지·라벨·hint 구조화. 좌측 이모지 + 세로 본문. 탭 스케일은 .tap/.card. */
+.situation-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  width: 100%;
+  text-align: left;
+  transition: transform 120ms ease;
+}
+.situation-card:active {
+  transform: scale(0.98);
+}
+.situation-card__emoji {
+  font-size: var(--type-h1-size);
+  line-height: 1;
+  flex: 0 0 auto;
+}
+.situation-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.situation-card__label {
+  color: var(--color-text);
+}
+
 /* ── A11y / utility ────────────────────────────────────────────── */
 .tap {
   min-width: 48px;

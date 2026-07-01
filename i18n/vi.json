@@ -42,7 +42,24 @@
   "today": {
     "title": "Hôm nay",
     "reveal": "Xem dòng chảy hôm nay",
-    "placeholder": "Màn hình hôm nay sắp ra mắt"
+    "placeholder": "Màn hình hôm nay sắp ra mắt",
+    "intro": "Nhập ngày sinh để xem dòng chảy hôm nay",
+    "action": "Việc nên làm hôm nay",
+    "lucky": "May mắn hôm nay",
+    "luckyColors": "Màu may mắn",
+    "luckyNumbers": "Số may mắn",
+    "luckyMenus": "Món may mắn",
+    "chemistry": "Người hợp hôm nay",
+    "retry": "Xem lại",
+    "needBirth": "Hãy nhập ngày sinh",
+    "empty": "Chưa chuẩn bị được dòng chảy hôm nay"
+  },
+  "domain": {
+    "overall": "Vận chung",
+    "work": "Công việc",
+    "money": "Tài lộc",
+    "love": "Tình cảm",
+    "health": "Sức khỏe"
   },
   "couple": {
     "title": "Độ hợp đôi",

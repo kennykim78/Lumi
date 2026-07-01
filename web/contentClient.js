@@ -46,6 +46,29 @@ export async function loadEnginePack(locale) {
 }
 
 /**
+ * 솔로(오늘의 운세)가 소비하는 pack shape 로드: { fragments, actions, lucky, chemistry }.
+ * generateDaily(user, date, pack) 의 pack 계약과 일치(engine/fortune.js: fragments/actions/lucky,
+ * todayChemistry seam 위해 chemistry 도 병합). 각 도메인 독립 graceful — 없으면 빈 폴백.
+ *
+ * @param {string} locale 콘텐츠 로케일('ko' | 'vi' …)
+ * @returns {Promise<{fragments: array, actions: array, lucky: object, chemistry: array}>} 엔진 소비 pack
+ */
+export async function loadFortunePack(locale) {
+  const [fragments, actions, lucky, chemistry] = await Promise.all([
+    loadPack(locale, 'fortune'),
+    loadPack(locale, 'actions'),
+    loadPack(locale, 'lucky'),
+    loadPack(locale, 'chemistry'),
+  ]);
+  return {
+    fragments: Array.isArray(fragments) ? fragments : [],
+    actions: Array.isArray(actions) ? actions : [],
+    lucky: lucky && typeof lucky === 'object' && !Array.isArray(lucky) ? lucky : {},
+    chemistry: Array.isArray(chemistry) ? chemistry : [],
+  };
+}
+
+/**
  * 실제 fetch — 이 모듈(/web/contentClient.js) 기준 상대 해석 → /content/{locale}/{domain}.json.
  * 실패는 전부 null(로그/throw 없음: 콘솔 에러 루프 방지, edit-guard console.log 금지).
  * @param {string} locale 로케일

@@ -1,4 +1,12 @@
 [
+  { "id": "a_overall_general_01", "domain": "overall", "persona": "general", "text": "오늘 딱 하나만 정해서 끝까지 마무리해보세요.", "timeHint": "오전" },
+  { "id": "a_overall_general_02", "domain": "overall", "persona": "general", "text": "잠들기 전 오늘 잘한 일 하나를 떠올려보세요.", "timeHint": "저녁" },
+  { "id": "a_work_general_01", "domain": "work", "persona": "general", "text": "가장 미루던 일부터 10분만 손대보세요.", "timeHint": "오전" },
+  { "id": "a_work_general_02", "domain": "work", "persona": "general", "text": "중요한 메일은 보내기 전 한 번 더 읽어보세요.", "timeHint": "오후" },
   { "id": "a_money_general_01", "domain": "money", "persona": "general", "text": "충동구매 장바구니는 하루 묵혔다 결정하세요.", "timeHint": "저녁" },
-  { "id": "a_health_general_01", "domain": "health", "persona": "general", "text": "점심 식사 뒤 10분만 가볍게 걸어보세요.", "timeHint": "점심" }
+  { "id": "a_money_general_02", "domain": "money", "persona": "general", "text": "오늘 쓴 돈을 자기 전에 한 줄로 적어보세요.", "timeHint": "저녁" },
+  { "id": "a_love_general_01", "domain": "love", "persona": "general", "text": "고마운 사람에게 짧은 안부 한마디를 건네보세요.", "timeHint": "점심" },
+  { "id": "a_love_general_02", "domain": "love", "persona": "general", "text": "말하기 전에 상대의 이야기를 끝까지 들어보세요.", "timeHint": "오후" },
+  { "id": "a_health_general_01", "domain": "health", "persona": "general", "text": "점심 식사 뒤 10분만 가볍게 걸어보세요.", "timeHint": "점심" },
+  { "id": "a_health_general_02", "domain": "health", "persona": "general", "text": "물 한 잔을 곁에 두고 자주 마셔보세요.", "timeHint": "오전" }
 ]

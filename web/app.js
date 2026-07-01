@@ -14,15 +14,19 @@ import {
   trackBoardGenerate,
   trackCardShareTap,
   trackShareComplete,
+  trackFortuneReveal,
 } from './analytics.js';
 import { SituationCard } from './ui/SituationCard.js';
 import { ChemistryCard } from './ui/ChemistryCard.js';
 import { ShareCard } from './ui/ShareCard.js';
 import { BirthInput } from './ui/BirthInput.js';
+import { TodayCard } from './ui/TodayCard.js';
 import { RoomCode } from './ui/RoomCode.js';
 import { Roster } from './ui/Roster.js';
-import { loadPack, loadEnginePack } from './contentClient.js';
+import { loadPack, loadEnginePack, loadFortunePack } from './contentClient.js';
 import { memo } from './engineCache.js';
+import { getSoloUser } from './identity.js';
+import { generateDaily } from '../engine/fortune.js';
 import { createRoom, getRoom, isError } from './roomClient.js';
 import { startPolling } from './poller.js';
 import { renderTo as renderQrTo } from './qr.js';
@@ -144,10 +148,99 @@ function renderHome() {
   return wrap;
 }
 
-/** S2 오늘 — 운세·케미·대화거리(엔진 generateDaily 소비). */
+/* ── 도메인 라벨/이모지(정적 매핑 — contract 정적 검증 가능·인라인 리터럴 회피) ──
+ * 이모지는 구조 토큰(국가무관·번역 대상 아님) → t() 아님. 라벨은 domain.* 키. */
+const DOMAIN_KEY = {
+  overall: 'domain.overall',
+  work: 'domain.work',
+  money: 'domain.money',
+  love: 'domain.love',
+  health: 'domain.health',
+};
+const DOMAIN_EMOJI = {
+  overall: '🌤️',
+  work: '💼',
+  money: '💰',
+  love: '❤️',
+  health: '🌿',
+};
+function domainLabel(domain) {
+  return t(DOMAIN_KEY[domain] || 'domain.overall');
+}
+function domainEmoji(domain) {
+  return DOMAIN_EMOJI[domain] || '';
+}
+
+/**
+ * S2 오늘(B4) — 생일 입력 → getSoloUser → loadFortunePack → generateDaily → TodayCard.
+ * 결정론(불변 #3): memo('today:'+user.id+':'+date) — 같은 anon id·같은 날 = 동일 결과(리로드 후에도).
+ * 불변 #5(선입력 강요 금지): 진입은 자유, 생일은 진입 후 요청(needBirth 안내).
+ * 팩 404/빈 → graceful(TodayCard placeholder + 빈 상태, 크래시 0). 폴링 없음(특별 cleanup 불요).
+ */
 function renderToday() {
-  const wrap = placeholderScreen('today.title', 'today.placeholder');
-  // B4: engine.generateDaily(user, date, pack) → ScoreGauge·DomainCard·action.
+  const wrap = el('section', 'stack--loose stack');
+  wrap.appendChild(screenHeader(t('today.title')));
+  wrap.appendChild(el('p', 't-body t-muted', t('today.intro')));
+
+  const input = BirthInput({
+    groupLabel: '',
+    birthLabel: t('birth.label'),
+    birthHint: t('birth.hint'),
+    showNickname: false,
+  });
+  wrap.appendChild(input.el);
+
+  const cta = el('button', 'btn btn--primary btn--block tap', t('today.reveal'));
+  cta.type = 'button';
+  wrap.appendChild(cta);
+
+  const note = el('p', 'form-note');
+  note.hidden = true;
+  wrap.appendChild(note);
+
+  // 결과 슬롯(재렌더 자리).
+  const resultSlot = el('div', 'stack');
+  wrap.appendChild(resultSlot);
+
+  const todayLabels = {
+    title: t('today.title'),
+    placeholder: t('today.empty'),
+    bandLabel,
+    domainLabel,
+    domainEmoji,
+    overallLabel: t('domain.overall'),
+    actionLabel: t('today.action'),
+    luckyColorsLabel: t('today.luckyColors'),
+    luckyNumbersLabel: t('today.luckyNumbers'),
+    luckyMenusLabel: t('today.luckyMenus'),
+    chemistryLabel: t('today.chemistry'),
+  };
+
+  cta.addEventListener('click', async () => {
+    const { birth } = input.read();
+    if (!birth) {
+      // 불변 #5: 선입력 강요 아님 — 진입 후 부드럽게 요청.
+      note.hidden = false;
+      note.textContent = t('today.needBirth');
+      return;
+    }
+    note.hidden = true;
+
+    const date = todayStr();
+    const language = getLanguage();
+    const user = getSoloUser(birth, { language, country: getCountry(), today: date });
+
+    // 콘텐츠 팩(로케일). 404/빈 → graceful(엔진이 빈 fragment/action 반환 → TodayCard 빈 상태).
+    const pack = await loadFortunePack(language);
+
+    // 불변 #3: 하루 고정·1회 생성 후 캐시. anon id·date 로 키 → 리로드 후에도 동일.
+    const daily = memo(`today:${user.id}:${date}`, () => generateDaily(user, date, pack));
+
+    resultSlot.replaceChildren(TodayCard({ daily, ...todayLabels }));
+    trackFortuneReveal(); // fortune_reveal 계측
+    cta.textContent = t('today.retry');
+  });
+
   return wrap;
 }
 
