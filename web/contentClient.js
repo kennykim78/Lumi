@@ -46,26 +46,33 @@ export async function loadEnginePack(locale) {
 }
 
 /**
- * 솔로(오늘의 운세)가 소비하는 pack shape 로드: { fragments, actions, lucky, chemistry }.
+ * 솔로(오늘의 운세)가 소비하는 pack shape 로드: { fragments, actions, lucky, chemistry, timeline }.
  * generateDaily(user, date, pack) 의 pack 계약과 일치(engine/fortune.js: fragments/actions/lucky,
- * todayChemistry seam 위해 chemistry 도 병합). 각 도메인 독립 graceful — 없으면 빈 폴백.
+ * todayChemistry seam 위해 chemistry 도 병합, 시간대 흐름 위해 timeline 병합). 각 도메인 독립
+ * graceful — 없으면 빈 폴백. timeline 은 없으면 미첨부(엔진이 하위호환으로 timeline 생략).
  *
  * @param {string} locale 콘텐츠 로케일('ko' | 'vi' …)
- * @returns {Promise<{fragments: array, actions: array, lucky: object, chemistry: array}>} 엔진 소비 pack
+ * @returns {Promise<{fragments: array, actions: array, lucky: object, chemistry: array, timeline?: object}>} 엔진 소비 pack
  */
 export async function loadFortunePack(locale) {
-  const [fragments, actions, lucky, chemistry] = await Promise.all([
+  const [fragments, actions, lucky, chemistry, timeline] = await Promise.all([
     loadPack(locale, 'fortune'),
     loadPack(locale, 'actions'),
     loadPack(locale, 'lucky'),
     loadPack(locale, 'chemistry'),
+    loadPack(locale, 'timeline'),
   ]);
-  return {
+  const pack = {
     fragments: Array.isArray(fragments) ? fragments : [],
     actions: Array.isArray(actions) ? actions : [],
     lucky: lucky && typeof lucky === 'object' && !Array.isArray(lucky) ? lucky : {},
     chemistry: Array.isArray(chemistry) ? chemistry : [],
   };
+  // timeline: slot × band 풀 객체일 때만 첨부(없으면 미첨부 → 엔진 timeline 생략, 하위호환).
+  if (timeline && typeof timeline === 'object' && !Array.isArray(timeline)) {
+    pack.timeline = timeline;
+  }
+  return pack;
 }
 
 /**

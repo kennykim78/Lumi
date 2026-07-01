@@ -33,6 +33,9 @@ export type Locale = 'ko' | 'vi';
 /** 진입 상황(감정). 첫 화면은 기능 메뉴가 아니라 상황. */
 export type Situation = 'bored' | 'bond' | 'party' | 'date' | 'work';
 
+/** 오늘의 운세 타임라인 슬롯 키. 순서 고정(구조 토큰·국가무관). */
+export type SlotKey = 'morning' | 'afternoon' | 'evening' | 'night';
+
 /** 케미 보드 카드 종류. */
 export type CardKind =
   | 'bestMatch'
@@ -84,6 +87,16 @@ export interface SavedPerson extends Person {
 
 /* ── 솔로: 오늘의 운세 (엔진 출력) ──────────────────────────────── */
 
+/**
+ * 타임라인 슬롯 1칸. 결정론 score 만 저장(band 는 UI 가 toBand 로 파생).
+ * fragment 는 pack.timeline[slot][band] 풀에서 시드로 선택된 텍스트('' 폴백 가능).
+ */
+export interface TimelineSlot {
+  slot: SlotKey;
+  score: number;
+  fragment: string;
+}
+
 /** generateDaily 출력. 결정론(userId+date 시드). */
 export interface DailyFortune {
   userId: string;
@@ -94,6 +107,11 @@ export interface DailyFortune {
   action: { text: string; domain: DomainKey; timeHint?: string };
   lucky?: { colors: string[]; numbers: number[]; menus: string[] };
   todayChemistry?: { personId: string; score: number; line: string };
+  /**
+   * (optional·하위호환) 4슬롯 시간대 흐름 [morning,afternoon,evening,night] 순서 고정.
+   * pack.timeline 이 없으면 이 필드 자체가 반환되지 않는다.
+   */
+  timeline?: TimelineSlot[];
 }
 
 /* ── 2인 궁합 (엔진 출력) ───────────────────────────────────────── */
@@ -175,4 +193,23 @@ export interface ActionItem {
   persona: Persona;
   text: string;
   timeHint?: string;
+}
+
+/**
+ * content/{locale}/timeline.json (또는 fortune 팩의 `timeline` 필드) 구조.
+ * slot × band 문자열 풀. 엔진이 slot score → toBand → 이 풀에서 시드로 픽한다.
+ * band 풀이 비면 general 폴백. general 도 없으면 fragment='' (하위호환).
+ * `pack.timeline` 자체가 없으면 DailyFortune.timeline 필드는 반환되지 않는다.
+ *
+ * shape 예:
+ *   pack.timeline = {
+ *     morning:   { good: string[], mid: string[], caution: string[], general?: string[] },
+ *     afternoon: { ... }, evening: { ... }, night: { ... }
+ *   }
+ */
+export interface TimelinePack {
+  morning?: Partial<Record<Band | 'general', string[]>>;
+  afternoon?: Partial<Record<Band | 'general', string[]>>;
+  evening?: Partial<Record<Band | 'general', string[]>>;
+  night?: Partial<Record<Band | 'general', string[]>>;
 }

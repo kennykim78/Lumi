@@ -1,0 +1,22 @@
+{
+  "morning": {
+    "good": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"],
+    "mid": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"],
+    "caution": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"]
+  },
+  "afternoon": {
+    "good": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"],
+    "mid": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"],
+    "caution": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"]
+  },
+  "evening": {
+    "good": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"],
+    "mid": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"],
+    "caution": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"]
+  },
+  "night": {
+    "good": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"],
+    "mid": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"],
+    "caution": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"]
+  }
+}

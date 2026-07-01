@@ -99,14 +99,24 @@ function flushDropOff() {
  */
 let _shareContext = null;
 
-/** 상황 홈 카드 정의 — 라벨/힌트는 t() 키(텍스트 하드코딩 0). lumi-plan-v2 §5. */
+/**
+ * 상황 홈 카드 정의 — 라벨/힌트는 t() 키(텍스트 하드코딩 0). lumi-plan-v2 §5.
+ * emphasis: #/today 진입 시 강조할 도메인 키(표시만·결정론 불변). 회사→work·소개팅→love·심심→전체(없음).
+ */
 const SITUATIONS = [
   { situation: 'bored', emoji: '😊', labelKey: 'situation.bored', hintKey: 'situation.boredHint', route: '#/today' },
   { situation: 'bond', emoji: '🤝', labelKey: 'situation.bond', hintKey: 'situation.bondHint', route: '#/couple' },
   { situation: 'party', emoji: '🍺', labelKey: 'situation.party', hintKey: 'situation.partyHint', route: '#/party' },
-  { situation: 'date', emoji: '❤️', labelKey: 'situation.date', hintKey: 'situation.dateHint', route: '#/couple' },
-  { situation: 'work', emoji: '💼', labelKey: 'situation.work', hintKey: 'situation.workHint', route: '#/today' },
+  { situation: 'date', emoji: '❤️', labelKey: 'situation.date', hintKey: 'situation.dateHint', route: '#/couple', emphasis: ['love'] },
+  { situation: 'work', emoji: '💼', labelKey: 'situation.work', hintKey: 'situation.workHint', route: '#/today', emphasis: ['work'] },
 ];
+
+/**
+ * 상황 진입 → 오늘 화면 도메인 강조 핸드오프(#/today 는 해시 라우팅이라 상태 유실 → 모듈 변수).
+ * renderHome 의 상황 onSelect 가 설정, renderToday 가 1회 소비(_shareContext 패턴).
+ * @type {string[]|null}
+ */
+let _todayEmphasis = null;
 
 /* ── DOM 헬퍼 (노출 텍스트는 호출부에서 t()로 주입) ─────────────── */
 
@@ -160,6 +170,8 @@ function renderHome() {
       emoji: s.emoji,
       onSelect: (situation) => {
         trackSituationSelect(situation); // situation_select 로깅 seam
+        // #/today 진입 시 상황별 도메인 강조 핸드오프(표시만·결정론 불변). 없으면 기본순서.
+        _todayEmphasis = s.route === '#/today' && Array.isArray(s.emphasis) ? s.emphasis : null;
         location.hash = s.route;
       },
     });
@@ -295,6 +307,9 @@ function domainEmoji(domain) {
  */
 function renderToday() {
   armDropOff('today'); // 운세 reveal 도달 전 이탈 시 drop_off
+  // 상황 진입 강조 1회 소비(핸드오프). 직접 진입(#/today 북마크)이면 null → 기본순서.
+  const emphasis = _todayEmphasis;
+  _todayEmphasis = null;
   const wrap = el('section', 'stack--loose stack');
   wrap.appendChild(screenHeader(t('today.title')));
   wrap.appendChild(el('p', 't-body t-muted', t('today.intro')));
@@ -331,6 +346,8 @@ function renderToday() {
     luckyNumbersLabel: t('today.luckyNumbers'),
     luckyMenusLabel: t('today.luckyMenus'),
     chemistryLabel: t('today.chemistry'),
+    timelineLabel: t('today.timeline'),
+    slotLabel,
   };
 
   cta.addEventListener('click', async () => {
@@ -353,7 +370,7 @@ function renderToday() {
     // 불변 #3: 하루 고정·1회 생성 후 캐시. anon id·date 로 키 → 리로드 후에도 동일.
     const daily = memo(`today:${user.id}:${date}`, () => generateDaily(user, date, pack));
 
-    resultSlot.replaceChildren(TodayCard({ daily, ...todayLabels }));
+    resultSlot.replaceChildren(TodayCard({ daily, emphasis, ...todayLabels }));
     trackFortuneReveal(); // fortune_reveal 계측
     markCoreComplete(); // 운세 도달 → drop_off 해제
     cta.textContent = t('today.retry');
@@ -373,6 +390,17 @@ const RELATION_KEY = {
 };
 function bandLabel(band) {
   return t(BAND_KEY[band] || 'band.mid');
+}
+
+/* 타임라인 슬롯 키 → i18n 라벨(정적 매핑 — contract 정적 검증 가능). 순서는 엔진 SLOTS 고정. */
+const SLOT_KEY = {
+  morning: 'today.slot.morning',
+  afternoon: 'today.slot.afternoon',
+  evening: 'today.slot.evening',
+  night: 'today.slot.night',
+};
+function slotLabel(slot) {
+  return t(SLOT_KEY[slot] || 'today.slot.morning');
 }
 function relationLabel(rel) {
   return t(RELATION_KEY[rel] || 'relation.neutral');

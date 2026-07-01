@@ -52,7 +52,14 @@
     "chemistry": "Người hợp hôm nay",
     "retry": "Xem lại",
     "needBirth": "Hãy nhập ngày sinh",
-    "empty": "Chưa chuẩn bị được dòng chảy hôm nay"
+    "empty": "Chưa chuẩn bị được dòng chảy hôm nay",
+    "timeline": "Dòng chảy theo thời điểm",
+    "slot": {
+      "morning": "Buổi sáng",
+      "afternoon": "Buổi chiều",
+      "evening": "Buổi tối",
+      "night": "Đêm"
+    }
   },
   "domain": {
     "overall": "Vận chung",

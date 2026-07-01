@@ -580,6 +580,41 @@ svg {
   font-feature-settings: "tnum";
 }
 
+/* 상황 진입 강조 도메인(표시만) — 색만 의미전달 금지: 순서 재배치 + 좌측 hairline 강조선. */
+.domain-card[data-emphasis="true"] {
+  border-left: 2px solid var(--color-primary);
+}
+
+/* ── Timeline — 시간대별 흐름(가로 스크롤 슬롯 카드) ────────────── */
+.today-card__timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.today-card__slot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  width: 60vw;
+  max-width: 220px;
+}
+.today-card__slot-head {
+  display: flex;
+  align-items: center;
+}
+.today-card__slot-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.today-card__slot-score {
+  font-variant-numeric: var(--numeric-tabular);
+  font-feature-settings: "tnum";
+}
+.today-card__slot-fragment {
+  color: var(--color-text);
+}
+
 /* ── SituationCard — 상황 홈 진입 카드(불변 #4·B4 폴리시) ───────── */
 /* 이모지·라벨·hint 구조화. 좌측 이모지 + 세로 본문. 탭 스케일은 .tap/.card. */
 .situation-card {

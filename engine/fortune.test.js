@@ -43,6 +43,26 @@ function dummyPack() {
   };
 }
 
+const SLOTS = ['morning', 'afternoon', 'evening', 'night'];
+
+// Pack WITH timeline pool (slot x band x N tokens + a general fallback).
+function dummyPackWithTimeline() {
+  const pack = dummyPack();
+  const timeline = {};
+  for (const slot of SLOTS) {
+    timeline[slot] = { general: [`tl-${slot}-g`] };
+    for (const band of ['good', 'mid', 'caution']) {
+      timeline[slot][band] = [
+        `tl-${slot}-${band}-0`,
+        `tl-${slot}-${band}-1`,
+        `tl-${slot}-${band}-2`,
+      ];
+    }
+  }
+  pack.timeline = timeline;
+  return pack;
+}
+
 const user = {
   id: 'user-123',
   country: 'KR',
@@ -135,4 +155,88 @@ test('clamp keeps [1,100]', () => {
   assert.equal(clamp(101), 100);
   assert.equal(clamp(250), 100);
   assert.equal(clamp(50), 50);
+});
+
+/* ── Track D: timeline (optional, backward-compatible) ────────────── */
+
+test('timeline: absent when pack has no timeline pool (backward compat)', () => {
+  const pack = dummyPack();
+  const f = generateDaily(user, '2026-07-01', pack);
+  assert.equal(f.timeline, undefined);
+});
+
+test('timeline: present with 4 slots in fixed order when pack.timeline given', () => {
+  const pack = dummyPackWithTimeline();
+  const f = generateDaily(user, '2026-07-01', pack);
+  assert.ok(Array.isArray(f.timeline));
+  assert.equal(f.timeline.length, 4);
+  assert.deepEqual(
+    f.timeline.map((t) => t.slot),
+    SLOTS
+  );
+});
+
+test('timeline: every slot score within [1,100] integer + fragment string', () => {
+  const pack = dummyPackWithTimeline();
+  for (let d = 1; d <= 14; d++) {
+    const date = `2026-07-${String(d).padStart(2, '0')}`;
+    const f = generateDaily(user, date, pack);
+    for (const slot of f.timeline) {
+      assert.ok(slot.score >= 1 && slot.score <= 100, `${slot.slot}=${slot.score}`);
+      assert.equal(slot.score, Math.round(slot.score));
+      assert.equal(typeof slot.fragment, 'string');
+      assert.ok(slot.fragment.length > 0);
+    }
+  }
+});
+
+test('timeline: deterministic 100x for same (user,date,pack)', () => {
+  const pack = dummyPackWithTimeline();
+  const first = generateDaily(user, '2026-07-01', pack);
+  for (let i = 0; i < 100; i++) {
+    assert.deepEqual(generateDaily(user, '2026-07-01', pack).timeline, first.timeline);
+  }
+});
+
+test('timeline: different dates produce different timeline', () => {
+  const pack = dummyPackWithTimeline();
+  const a = generateDaily(user, '2026-07-01', pack);
+  const b = generateDaily(user, '2026-07-02', pack);
+  assert.notDeepEqual(a.timeline, b.timeline);
+});
+
+test('timeline: general fallback used when band pool empty', () => {
+  const pack = dummyPack();
+  // Only a general pool per slot — no band-specific pool.
+  pack.timeline = {};
+  for (const slot of SLOTS) pack.timeline[slot] = { general: [`only-${slot}`] };
+  const f = generateDaily(user, '2026-07-01', pack);
+  for (const t of f.timeline) assert.equal(t.fragment, `only-${slot(t)}`);
+  function slot(t) {
+    return t.slot;
+  }
+});
+
+test('REGRESSION: existing fields identical with vs without timeline pack', () => {
+  const withTl = generateDaily(user, '2026-07-01', dummyPackWithTimeline());
+  const withoutTl = generateDaily(user, '2026-07-01', dummyPack());
+  // Strip timeline; every other field must match bit-for-bit.
+  const { timeline, ...withTlRest } = withTl;
+  assert.ok(timeline, 'timeline should exist on the with-pack result');
+  assert.equal(withoutTl.timeline, undefined);
+  assert.deepEqual(withTlRest, withoutTl);
+  // And explicitly: each legacy field.
+  assert.deepEqual(withTl.scores, withoutTl.scores);
+  assert.deepEqual(withTl.fragments, withoutTl.fragments);
+  assert.deepEqual(withTl.action, withoutTl.action);
+  assert.deepEqual(withTl.lucky, withoutTl.lucky);
+});
+
+test('REGRESSION: savedPeople (todayChemistry) unaffected by timeline pack', () => {
+  const saved = [
+    { id: 'p1', birth: '1990-01-01', zodiac: 0, element: 'metal', createdAt: 'x' },
+  ];
+  const withTl = generateDaily(user, '2026-07-01', dummyPackWithTimeline(), saved);
+  const withoutTl = generateDaily(user, '2026-07-01', dummyPack(), saved);
+  assert.deepEqual(withTl.todayChemistry, withoutTl.todayChemistry);
 });

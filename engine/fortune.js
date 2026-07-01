@@ -13,13 +13,19 @@
  * @typedef {import('./types').SavedPerson} SavedPerson
  */
 
-import { dailySeed, rng } from './seed.js';
+import { dailySeed, hashSeed, rng } from './seed.js';
 import { toBand, clamp } from './score.js';
 import { personFromRaw } from './person.js';
 import { generatePairwise } from './relationship.js';
 
 /** @type {DomainKey[]} */
 const DOMAINS = ['overall', 'work', 'money', 'love', 'health'];
+
+/**
+ * 타임라인 슬롯 순서(고정). 구조 토큰만 — 라벨/아이콘은 로케일/ i18n 이 소유.
+ * @type {import('./types').SlotKey[]}
+ */
+const SLOTS = ['morning', 'afternoon', 'evening', 'night'];
 
 /**
  * 페르소나 우선 + 풀 부족(<5) 시 general 폴백. lumi-plan-v1 §3.2.
@@ -85,6 +91,25 @@ function pickLucky(rand, pack) {
   };
 }
 
+/**
+ * 타임라인 슬롯 fragment 선택. pack.timeline[slot][band] 풀에서 시드로 픽.
+ * band 풀이 비면 general 폴백. 둘 다 없으면 '' (하위호환).
+ * @param {() => number} rand 타임라인 전용 시드 난수
+ * @param {object} timelinePack pack.timeline (slot × band 풀)
+ * @param {import('./types').SlotKey} slot 슬롯
+ * @param {Band} band 밴드
+ * @returns {string} 선택된 fragment text
+ */
+function pickTimelineFragment(rand, timelinePack, slot, band) {
+  const bySlot = timelinePack[slot] || {};
+  let pool = Array.isArray(bySlot[band]) ? bySlot[band] : [];
+  if (pool.length === 0 && Array.isArray(bySlot.general)) {
+    pool = bySlot.general;
+  }
+  if (pool.length === 0) return '';
+  return pool[Math.floor(rand() * pool.length)];
+}
+
 /** 가장 낮은/높은 도메인. */
 function lowestDomain(scores) {
   return DOMAINS.reduce((lo, d) => (scores[d] < scores[lo] ? d : lo), DOMAINS[0]);
@@ -136,7 +161,23 @@ export function generateDaily(user, date, pack, savedPeople) {
   const result = { userId: user.id, date, seed, scores, fragments, action };
   if (lucky) result.lucky = lucky;
 
-  // 6) (optional) 저장된 사람 있으면 "오늘 잘 맞는 사람".
+  // 6) (optional·하위호환) 시간대 타임라인. pack.timeline 있을 때만.
+  //    ★결정론 회귀 방지: 위 rand 스트림을 절대 소비하지 않는다 — 별도 시드(rng)에서
+  //    슬롯 score·fragment 를 뽑으므로 overall/도메인/action/lucky 출력이 1비트도 안 바뀐다.
+  if (pack && pack.timeline) {
+    const tlRand = rng(hashSeed(`${seed}:timeline`));
+    /** @type {import('./types').TimelineSlot[]} */
+    const timeline = [];
+    for (const slot of SLOTS) {
+      // 슬롯 score: 도메인 점수 산식 스타일 재사용(중앙편향 두 난수 평균) — 단 별도 스트림.
+      const s = clamp(Math.round(((tlRand() + tlRand()) / 2) * 99) + 1);
+      const fragment = pickTimelineFragment(tlRand, pack.timeline, slot, toBand(s));
+      timeline.push({ slot, score: s, fragment });
+    }
+    result.timeline = timeline;
+  }
+
+  // 7) (optional) 저장된 사람 있으면 "오늘 잘 맞는 사람".
   if (Array.isArray(savedPeople) && savedPeople.length > 0) {
     const self = personFromRaw(user);
     let best = null;

@@ -52,7 +52,14 @@
     "chemistry": "오늘 잘 맞는 사람",
     "retry": "다시 보기",
     "needBirth": "생년월일을 넣어주세요",
-    "empty": "오늘의 흐름을 준비하지 못했어요"
+    "empty": "오늘의 흐름을 준비하지 못했어요",
+    "timeline": "시간대별 흐름",
+    "slot": {
+      "morning": "아침",
+      "afternoon": "오후",
+      "evening": "저녁",
+      "night": "밤"
+    }
   },
   "domain": {
     "overall": "총운",
