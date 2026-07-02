@@ -26,6 +26,11 @@ return [
     //   실배포(Cafe24)에서는 이 키를 넣지 말 것(=production). 모의 무료해금 차단.
     // 'app_env' => 'dev',
 
+    // ★ poll_ms: 파티 폴링 간격(ms) 긴급 감속 밸브(T1). 미설정 시 기본 2500.
+    //   room.php get 응답 nextPollMs 로 클라 폴링 주기를 서버가 제어. 범위 [1000,60000] 클램프.
+    //   부하 급증 시 이 값만 올려 즉시 전체 폴링을 늦출 수 있다(재배포 불필요).
+    // 'poll_ms' => 2500,
+
     // ★ cors_allowed_origins: 하이브리드(Vercel 프론트 ↔ Cafe24 API) 화이트리스트.
     //   api/cors.php 가 baseline('https://localhost') + 이 배열을 합쳐 요청 Origin 을 검증.
     //   Vercel 프로덕션 도메인만 넣는다(프리뷰 도메인은 매 배포 URL 이 달라 화이트리스트 불가).

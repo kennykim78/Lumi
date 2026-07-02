@@ -175,3 +175,30 @@ function app_env(): string
     }
     return $env;
 }
+
+/** 서버 제어 폴링 간격 기본값(ms). 파티 폴링 스로틀 밸브. */
+const ROOM_POLL_MS_DEFAULT = 2500;
+
+/**
+ * 서버가 지시하는 파티 폴링 간격(ms). room get 응답의 nextPollMs.
+ * config.local.php 의 'poll_ms'(양의 정수) 로 오버라이드 — 긴급 스로틀 밸브.
+ * 값이 없거나 부적절하면 ROOM_POLL_MS_DEFAULT. [1000, 60000] 로 클램프.
+ * config 로드는 app_env() 와 동일한 관용 패턴(부재/파싱불가 → 기본값, fatal 없음).
+ */
+function poll_ms(): int
+{
+    static $ms = null;
+    if ($ms !== null) {
+        return $ms;
+    }
+    $ms = ROOM_POLL_MS_DEFAULT;
+    $configPath = lumi_config_path();
+    if (is_file($configPath)) {
+        $cfg = require $configPath;
+        if (is_array($cfg) && isset($cfg['poll_ms']) && is_int($cfg['poll_ms']) && $cfg['poll_ms'] > 0) {
+            $ms = $cfg['poll_ms'];
+        }
+    }
+    $ms = max(1000, min(60000, $ms)); // sane range 클램프
+    return $ms;
+}

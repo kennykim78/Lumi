@@ -261,6 +261,7 @@ function room_get(): void
 
     // Room shape(§2): id·code·hostId·members·createdAt·ttl·country·locale.
     // + closeFriends(bool) append(회귀: 기존 8필드 불변). villain 게이트 동기화 — 정책은 클라.
+    // + nextPollMs(int): 서버 제어 폴링 간격(스로틀 밸브) — append(get 전용, create/join/update 미포함).
     json_out([
         'id'           => $room['id'],
         'code'         => $room['code'],
@@ -271,6 +272,7 @@ function room_get(): void
         'createdAt'    => $createdAt,
         'ttl'          => $ttl,
         'closeFriends' => (bool) $room['close_friends'],
+        'nextPollMs'   => poll_ms(),
     ]);
 }
 

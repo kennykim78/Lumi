@@ -4,14 +4,23 @@
  * Cafe24 WebSocket 미지원 → 2~3초 REST 폴링(lumi-plan-v2 §1.2 B). 호스트가 getRoom 을
  * 주기 호출해 게스트 합류를 실시간 체감. WebSocket 없음.
  *
+ * ★ 서버 지시형 간격(긴급 감속 밸브): 매 tick 의 결과가 numeric `result.nextPollMs` 를
+ *   포함하면 그 값을 다음 폴링 지연으로 사용([1000, 60000] 클램프). 없거나 무효면 기본
+ *   `opts.intervalMs ?? 2500` 유지(구서버 하위호환). 서버가 5000 반환 → 5초 주기로 감속.
+ *   → 고정 setInterval 이 아니라 self-scheduling setTimeout 루프(tick 마다 간격 재계산).
+ *
  * 계약:
  *   - startPolling(fn, opts) → 핸들 { stop, isRunning }.
- *   - 라우트 이탈/언마운트 시 stop() 필수 — setInterval/타이머 누수 0(불변: 클린업).
+ *   - 라우트 이탈/언마운트 시 stop() 필수 — 타이머 clear + 리스너 해제(불변: 클린업, 누수 0).
  *   - document.hidden 시 폴링 일시정지(백그라운드 낭비 방지), 복귀 시 즉시 1회 + 재개.
  *   - fn 은 async 가능. 진행 중이면 다음 tick 을 건너뛴다(중첩/역주행 방지).
  *
  * @module web/poller
  */
+
+const DEFAULT_INTERVAL_MS = 2500;
+const MIN_INTERVAL_MS = 1000;
+const MAX_INTERVAL_MS = 60000;
 
 /**
  * @callback PollFn
@@ -31,7 +40,7 @@
  * @returns {{ stop: () => void, isRunning: () => boolean }} 폴링 핸들
  */
 export function startPolling(fn, opts = {}) {
-  const intervalMs = opts.intervalMs ?? 2500;
+  const baseInterval = opts.intervalMs ?? DEFAULT_INTERVAL_MS;
   const onUpdate = typeof opts.onUpdate === 'function' ? opts.onUpdate : null;
   const onError = typeof opts.onError === 'function' ? opts.onError : null;
   const immediate = opts.immediate !== false; // 기본: 시작 즉시 1회
@@ -40,33 +49,63 @@ export function startPolling(fn, opts = {}) {
   let timerId = null;
   let stopped = false;
   let inFlight = false;
+  // 다음 tick 지연: 매 성공 tick 이 서버 nextPollMs 로 갱신(기본 baseInterval).
+  let currentDelay = baseInterval;
 
   const hasDoc =
     typeof document !== 'undefined' && typeof document.addEventListener === 'function';
 
+  /**
+   * tick 결과에서 다음 지연을 산출. numeric result.nextPollMs 만 채택하고
+   * [MIN, MAX] 로 클램프. 그 외(누락/NaN/비객체)면 baseInterval 유지(하위호환).
+   * @param {any} result
+   * @returns {number}
+   */
+  function nextDelayFrom(result) {
+    if (result && typeof result === 'object') {
+      const raw = result.nextPollMs;
+      if (typeof raw === 'number' && Number.isFinite(raw)) {
+        return Math.min(MAX_INTERVAL_MS, Math.max(MIN_INTERVAL_MS, raw));
+      }
+    }
+    return baseInterval;
+  }
+
   async function tick() {
     if (stopped || inFlight) return; // 중첩 방지
-    // 백그라운드면 tick skip(다음 주기 또는 visible 복귀에서 재개).
+    // 백그라운드면 tick skip(visible 복귀에서 재개). 타이머는 onVisibility 가 이미 멈춤.
     if (pauseWhenHidden && hasDoc && document.hidden) return;
     inFlight = true;
     try {
       const result = await fn();
-      if (!stopped && onUpdate) onUpdate(result);
+      if (!stopped) {
+        // 서버 지시형 간격 갱신: 결과가 객체이고 numeric nextPollMs 면 채택.
+        currentDelay = nextDelayFrom(result);
+        if (onUpdate) onUpdate(result);
+      }
     } catch (err) {
       if (!stopped && onError) onError(err);
     } finally {
       inFlight = false;
+      // self-scheduling: tick 완료 후 (갱신된) currentDelay 로 다음 tick 예약.
+      schedule();
     }
   }
 
-  function startTimer() {
-    if (timerId !== null || stopped) return;
-    timerId = setInterval(tick, intervalMs);
+  /** 현재 currentDelay 로 다음 tick 1회 예약(중복/정지/백그라운드 방지). */
+  function schedule() {
+    if (stopped || timerId !== null) return;
+    if (pauseWhenHidden && hasDoc && document.hidden) return; // 백그라운드: 예약 안 함
+    timerId = setTimeout(() => {
+      timerId = null;
+      tick();
+    }, currentDelay);
   }
 
-  function stopTimer() {
+  /** 대기 중인 타이머 취소(자원 절약 — 백그라운드/stop). */
+  function clearPending() {
     if (timerId !== null) {
-      clearInterval(timerId);
+      clearTimeout(timerId);
       timerId = null;
     }
   }
@@ -74,10 +113,9 @@ export function startPolling(fn, opts = {}) {
   function onVisibility() {
     if (stopped) return;
     if (document.hidden) {
-      stopTimer(); // 백그라운드: 타이머 자체를 멈춰 자원 절약
+      clearPending(); // 백그라운드: 대기 타이머를 멈춰 자원 절약
     } else {
-      tick(); // 복귀 즉시 1회 갱신
-      startTimer(); // 그리고 주기 재개
+      tick(); // 복귀 즉시 1회 갱신(finally 에서 다음 tick 재예약)
     }
   }
 
@@ -86,18 +124,18 @@ export function startPolling(fn, opts = {}) {
     document.addEventListener('visibilitychange', onVisibility);
   }
 
-  // 시작
+  // 시작: 즉시 1회(옵션) 후 self-scheduling. 즉시 tick 이 없으면 첫 tick 을 예약.
   if (!(pauseWhenHidden && hasDoc && document.hidden)) {
-    if (immediate) tick();
-    startTimer();
+    if (immediate) tick(); // finally 에서 다음 tick 을 스스로 예약
+    else schedule();
   }
 
   return {
-    /** 폴링 확실히 중단: 타이머 clear + 리스너 해제(누수 0). 멱등. */
+    /** 폴링 확실히 중단: 대기 타이머 clear + 리스너 해제(누수 0). 멱등. */
     stop() {
       if (stopped) return;
       stopped = true;
-      stopTimer();
+      clearPending();
       if (pauseWhenHidden && hasDoc) {
         document.removeEventListener('visibilitychange', onVisibility);
       }
