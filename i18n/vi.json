@@ -24,8 +24,17 @@
     "subtitle": "Chọn thẻ hợp tâm trạng của bạn",
     "recentSection": "Buổi gặp trước",
     "savedSection": "Người đã lưu",
-    "emptyRecent": "Chưa có buổi gặp nào",
+    "emptyRecent": "[VI-TODO] Kết thúc buổi gặp, ghi chép sẽ lưu ở đây",
     "emptySaved": "Chưa lưu người nào"
+  },
+  "history": {
+    "detailTitle": "[VI-TODO] Buổi gặp trước",
+    "membersLabel": "[VI-TODO] Những người tham gia",
+    "topPairsLabel": "[VI-TODO] Sự hợp cạ hôm đó",
+    "replayCta": "[VI-TODO] Xem lại hôm nay?",
+    "todayLabel": "[VI-TODO] Hợp cạ hôm nay",
+    "snapshotOnly": "[VI-TODO] Ghi chép hôm đó",
+    "replayEmpty": "[VI-TODO] Nếu có người đã lưu, bạn có thể xem lại độ hợp hôm nay"
   },
   "situation": {
     "bored": "Đang chán",

@@ -24,8 +24,17 @@
     "subtitle": "느낌에 맞는 카드를 골라보세요",
     "recentSection": "지난 모임",
     "savedSection": "저장한 사람",
-    "emptyRecent": "아직 함께한 모임이 없어요",
+    "emptyRecent": "모임이 끝나면 여기 기록이 남아요",
     "emptySaved": "아직 저장한 사람이 없어요"
+  },
+  "history": {
+    "detailTitle": "지난 모임",
+    "membersLabel": "함께한 사람",
+    "topPairsLabel": "그날의 케미",
+    "replayCta": "오늘 다시 보면?",
+    "todayLabel": "오늘 케미",
+    "snapshotOnly": "그날의 기록",
+    "replayEmpty": "저장한 사람이 있으면 오늘 케미도 다시 볼 수 있어요"
   },
   "situation": {
     "bored": "심심해요",

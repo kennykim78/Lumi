@@ -19,6 +19,7 @@ import { joinRoom, getRoom, isError } from './roomClient.js';
 import { startPolling } from './poller.js';
 import { loadEnginePack } from './contentClient.js';
 import { computeBoard, BoardView } from './boardView.js';
+import { buildSnapshot, saveHistory } from './history.js';
 import { Roster } from './ui/Roster.js';
 import { ShareCard } from './ui/ShareCard.js';
 import { buildShareData, shareOrDownload, downloadCard } from './share.js';
@@ -29,6 +30,13 @@ import { BirthInput } from './ui/BirthInput.js';
 
 // 포팅 경계 seam: 합류 후 보드(2b)에서 동일 engine/ 사용. person 파생 계약은 백엔드가 birth 저장.
 void getCountry;
+
+/** 로컬 자정 기준 오늘 'YYYY-MM-DD'(히스토리 스냅샷 date · 호스트 todayStr 과 동일 규약). */
+function todayStr() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
 
 /** 2~3초 폴링 주기(호스트와 동일). */
 const POLL_INTERVAL_MS = 2500;
@@ -227,6 +235,15 @@ function renderJoined(root, roomId) {
       closeFriends: latestRoom.closeFriends === true,
       anonymousLabel: t('party.anonymousMember'),
     });
+
+    // T4: 지난 모임 히스토리 스냅샷(게스트도 저장 — 닉네임·점수만, 생일·id 미저장, villain 미포함).
+    saveHistory(
+      buildSnapshot(latestRoom, board, {
+        date: todayStr(),
+        closeFriends: latestRoom.closeFriends === true,
+        anonymousLabel: t('party.anonymousMember'),
+      })
+    );
 
     // 조사 해소(호스트 localizeBoard 와 동일 표시 처리). 엔진 memo 는 불변.
     const displayBoard = localizeBoard(board, getLanguage());

@@ -1,0 +1,163 @@
+/**
+ * LUMI — 지난 모임 히스토리 (빌드리스 ESM · T4)
+ *
+ * 보드 리빌 시 방 스냅샷을 localStorage(`lumi:history`)에 누적한다. 방은 TTL 로 곧 소멸하므로
+ * 히스토리는 순수 로컬(서버 호출 없음). ★ 프라이버시(공유카드와 동일 원칙): 스냅샷엔
+ * **닉네임 + 점수만** 저장 — 생년월일·원시 멤버 id 저장 금지. villain(매운맛) 카드 미저장.
+ * 최대 20건 FIFO(오래된 것 삭제), roomId 로 dedupe(같은 방 재오픈은 갱신).
+ *
+ * "오늘 다시 보면": 저장된 스냅샷 topPair 중 **양쪽 모두 저장된 사람(생일 보유)** 인 경우에 한해
+ * generatePairwise(ctx=오늘)로 오늘 점수를 재계산 → 그날 점수와 비교해 델타 라인(content delta)을 고른다.
+ * 한쪽이라도 저장 안 된 페어는 재계산 불가(생일 없음) → 스냅샷 표시만(의도).
+ *
+ * 순수 web 모듈: localStorage 사용은 web/ 레이어라 허용(엔진 아님). 엔진(score/relationship)은 import 만.
+ * @module web/history
+ */
+import { toBand } from '../engine/score.js';
+
+const KEY = 'lumi:history';
+const MAX = 20;
+/** 델타 판정 임계(오늘-그날 점수 차). */
+const DELTA_THRESHOLD = 5;
+
+/** localStorage 차단(사생활 모드) 시 프로세스 수명 폴백. */
+let _memory = null;
+
+/**
+ * localStorage 안전 접근(savedPeople/identity 규약). 차단 시 null → in-memory 폴백.
+ * @returns {Storage|null}
+ */
+function safeStorage() {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const probe = '__lumi_hprobe__';
+    localStorage.setItem(probe, '1');
+    localStorage.removeItem(probe);
+    return localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** 전체 히스토리 배열 읽기(최신순). 파싱 실패/차단 → []. @returns {object[]} */
+function readAll() {
+  const store = safeStorage();
+  if (!store) return Array.isArray(_memory) ? _memory : [];
+  try {
+    const raw = store.getItem(KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+/** 전체 히스토리 쓰기(차단/quota → in-memory 폴백, throw 0). @param {object[]} list */
+function writeAll(list) {
+  const store = safeStorage();
+  if (!store) {
+    _memory = list;
+    return;
+  }
+  try {
+    store.setItem(KEY, JSON.stringify(list));
+  } catch {
+    _memory = list;
+  }
+}
+
+/**
+ * 방+보드 → 프라이버시 스냅샷 빌드(닉네임·점수만, 생일·id 없음).
+ * topPairs 는 board.pairScores(id 키) 를 닉네임으로 매핑해 점수 내림차순 top 3.
+ * villain 등 카드는 저장하지 않음(pairScores 기반이라 애초에 미포함).
+ * @param {object} room Room({id, members:[{id,nickname,birth}]})
+ * @param {object} board ChemistryBoard({pairScores:{'aId-bId':score}})
+ * @param {{date:string, closeFriends?:boolean, anonymousLabel?:string}} opts
+ * @returns {{roomId:string, date:string, memberNicknames:string[], topPairs:{a:string,b:string,score:number,band:string}[], closeFriends:boolean}}
+ */
+export function buildSnapshot(room, board, opts = {}) {
+  const anonLabel = opts.anonymousLabel || '';
+  const members = Array.isArray(room && room.members) ? room.members : [];
+  // 닉네임 없는 멤버 표시명 폴백(boardView 규약과 동일: id 정렬 순번). 저장은 표시명만(id 미저장).
+  const anonIds = members.filter((m) => m && !m.nickname).map((m) => m.id).sort();
+  const single = anonIds.length <= 1;
+  const nameOf = (id) => {
+    const m = members.find((x) => x && x.id === id);
+    if (!m) return anonLabel;
+    if (m.nickname) return m.nickname;
+    return single ? anonLabel : `${anonLabel} ${anonIds.indexOf(id) + 1}`;
+  };
+
+  const memberNicknames = members.map((m) => nameOf(m && m.id));
+
+  const ps = (board && board.pairScores && typeof board.pairScores === 'object') ? board.pairScores : {};
+  const topPairs = Object.keys(ps)
+    .map((k) => {
+      const parts = k.split('-');
+      if (parts.length !== 2) return null; // 예기치 못한 키 형식 방어
+      const score = Number(ps[k]);
+      if (!Number.isFinite(score)) return null;
+      return { a: nameOf(parts[0]), b: nameOf(parts[1]), score, band: toBand(score) };
+    })
+    .filter(Boolean)
+    .sort((x, y) => y.score - x.score)
+    .slice(0, 3);
+
+  return {
+    roomId: room && room.id,
+    date: opts.date,
+    memberNicknames,
+    topPairs,
+    closeFriends: opts.closeFriends === true,
+  };
+}
+
+/**
+ * 스냅샷 저장(roomId dedupe + 최신 앞 + FIFO 20). roomId 없으면 무시.
+ * @param {object} snapshot buildSnapshot 결과
+ */
+export function saveHistory(snapshot) {
+  if (!snapshot || !snapshot.roomId) return;
+  const list = readAll().filter((h) => h && h.roomId !== snapshot.roomId);
+  list.unshift(snapshot);
+  writeAll(list.slice(0, MAX));
+}
+
+/** 최신순 히스토리 목록. @returns {object[]} */
+export function listHistory() {
+  return readAll();
+}
+
+/** 단일 방 스냅샷. @param {string} roomId @returns {object|null} */
+export function getHistory(roomId) {
+  return readAll().find((h) => h && h.roomId === roomId) || null;
+}
+
+/**
+ * 델타 셀 판정: 오늘 점수 vs 그날 점수. 리듬 서사(사람 부정 아님).
+ * @param {number} snapshotScore 그날 점수
+ * @param {number} todayScore 오늘 점수
+ * @param {string} todayBand 오늘 밴드(good/mid/caution)
+ * @returns {'rising'|'falling'|'steadyHigh'|'steadyLow'}
+ */
+export function deltaCell(snapshotScore, todayScore, todayBand) {
+  const d = Number(todayScore) - Number(snapshotScore);
+  if (d > DELTA_THRESHOLD) return 'rising';
+  if (d < -DELTA_THRESHOLD) return 'falling';
+  return todayBand === 'good' ? 'steadyHigh' : 'steadyLow';
+}
+
+/**
+ * delta 팩에서 결정론적으로 한 줄 선택(같은 seed → 같은 줄).
+ * @param {object|null} pack delta.json({rising,falling,steadyHigh,steadyLow})
+ * @param {string} cell deltaCell 결과
+ * @param {number} seed hashSeed 값(비음수 정수)
+ * @returns {string} 라인('' 폴백)
+ */
+export function pickDeltaLine(pack, cell, seed) {
+  const arr = pack && Array.isArray(pack[cell]) ? pack[cell] : [];
+  if (arr.length === 0) return '';
+  const i = ((Number(seed) % arr.length) + arr.length) % arr.length;
+  return arr[i];
+}

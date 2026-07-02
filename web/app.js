@@ -30,7 +30,7 @@ import { RoomCode } from './ui/RoomCode.js';
 import { Roster } from './ui/Roster.js';
 import { SavePersonRow } from './ui/SavePersonRow.js';
 import { PersonCard } from './ui/PersonCard.js';
-import { loadPack, loadEnginePack, loadFortunePack, loadReportPack } from './contentClient.js';
+import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack } from './contentClient.js';
 import { memo } from './engineCache.js';
 import { getSoloUser } from './identity.js';
 import { generateDaily } from '../engine/fortune.js';
@@ -44,7 +44,15 @@ import { computeBoard, BoardView } from './boardView.js';
 import { buildShareData, shareOrDownload, downloadCard } from './share.js';
 import { generatePairwise, generateReport } from '../engine/relationship.js';
 import { personFromRaw } from '../engine/person.js';
-import { pairSeed } from '../engine/seed.js';
+import { pairSeed, hashSeed } from '../engine/seed.js';
+import {
+  buildSnapshot,
+  saveHistory,
+  listHistory,
+  getHistory,
+  deltaCell,
+  pickDeltaLine,
+} from './history.js';
 import {
   createReport,
   getReport,
@@ -180,12 +188,18 @@ function renderHome() {
   }
   wrap.appendChild(grid);
 
-  // 단골 재진입: "지난 모임 / 저장한 사람" — #5 선입력 강요 금지, 빈 seam만.
+  // 지난 모임(T4): 로컬 히스토리 스냅샷 목록(서버 호출 없음 — 방은 TTL 소멸). 없으면 빈 seam.
   const recent = el('section', 'stack--tight stack');
   recent.appendChild(el('h2', 't-h2', t('home.recentSection')));
-  recent.appendChild(el('p', 't-caption t-faint', t('home.emptyRecent')));
+  const history = listHistory();
+  if (history.length === 0) {
+    recent.appendChild(el('p', 't-caption t-faint', t('home.emptyRecent')));
+  } else {
+    const rlist = el('div', 'stack');
+    for (const h of history) rlist.appendChild(historyRow(h));
+    recent.appendChild(rlist);
+  }
   wrap.appendChild(recent);
-  // B3/B4: api/room 히스토리에서 지난 모임 채움.
 
   const saved = el('section', 'stack--tight stack');
   saved.appendChild(el('h2', 't-h2', t('home.savedSection')));
@@ -964,6 +978,15 @@ function mountHostRoom(slot, roomId, code) {
       anonymousLabel: t('party.anonymousMember'),
     });
 
+    // T4: 지난 모임 히스토리 스냅샷(닉네임·점수만 — 생일·원시 id 미저장, villain 미포함).
+    saveHistory(
+      buildSnapshot(latestRoom, board, {
+        date: todayStr(),
+        closeFriends: toggle.checked,
+        anonymousLabel: t('party.anonymousMember'),
+      })
+    );
+
     // ★ 조사 적용: 카드 line 을 화면/공유 직전 로케일 해소(엔진 memo 는 불변).
     const displayBoard = localizeBoard(board, getLanguage());
 
@@ -1118,6 +1141,124 @@ function renderNotFound() {
   return wrap;
 }
 
+/* ── 지난 모임(T4) ──────────────────────────────────────────────── */
+
+/** 홈 지난 모임 목록 행(탭 → 상세). 표시는 닉네임·날짜뿐(당사자 노출 0). */
+function historyRow(h) {
+  const card = el('button', 'card person-card tap');
+  card.type = 'button';
+  const names = Array.isArray(h.memberNicknames) ? h.memberNicknames.join(', ') : '';
+  card.appendChild(el('div', 'person-card__name t-label', names || t('party.rosterTitle')));
+  card.appendChild(el('div', 'person-card__relation t-caption t-muted', h.date || ''));
+  card.addEventListener('click', () => {
+    location.hash = `#/history/${encodeURIComponent(h.roomId)}`;
+  });
+  return card;
+}
+
+/**
+ * 지난 모임 상세 — 저장된 스냅샷 렌더(서버 호출 0, 방은 TTL 소멸).
+ * "오늘 다시 보면"(익일 훅)은 저장된 사람으로 재계산 가능한 페어만 비동기로 채운다.
+ */
+function renderHistory(roomId) {
+  const wrap = el('section', 'stack--loose stack');
+  wrap.appendChild(screenHeader(t('history.detailTitle')));
+
+  const snap = getHistory(roomId ? decodeURIComponent(roomId) : '');
+  if (!snap) {
+    wrap.appendChild(el('p', 't-body-relaxed t-muted', t('home.emptyRecent')));
+    return wrap;
+  }
+
+  wrap.appendChild(el('p', 't-caption t-muted', snap.date || ''));
+
+  const membersSec = el('section', 'stack--tight stack');
+  membersSec.appendChild(el('h2', 't-h2', t('history.membersLabel')));
+  membersSec.appendChild(
+    el('p', 't-body', (Array.isArray(snap.memberNicknames) ? snap.memberNicknames : []).join(', '))
+  );
+  wrap.appendChild(membersSec);
+
+  const pairsSec = el('section', 'stack--tight stack');
+  pairsSec.appendChild(el('h2', 't-h2', t('history.topPairsLabel')));
+  const pairsList = el('div', 'stack');
+  for (const p of Array.isArray(snap.topPairs) ? snap.topPairs : []) {
+    const row = el('article', 'card person-card');
+    row.appendChild(el('div', 'person-card__name t-label', `${p.a} · ${p.b}`));
+    row.appendChild(
+      el(
+        'div',
+        'person-card__relation t-caption t-muted',
+        `${t('history.snapshotOnly')} ${p.score} · ${t('band.' + p.band)}`
+      )
+    );
+    pairsList.appendChild(row);
+  }
+  pairsSec.appendChild(pairsList);
+  wrap.appendChild(pairsSec);
+
+  // 익일 훅: "오늘 다시 보면?" — 비동기 슬롯(저장된 사람 페어만 재계산).
+  const replaySec = el('section', 'stack--tight stack');
+  replaySec.appendChild(el('h2', 't-h2', t('history.replayCta')));
+  const replaySlot = el('div', 'stack');
+  replaySlot.appendChild(el('p', 't-caption t-faint', t('common.loading')));
+  replaySec.appendChild(replaySlot);
+  wrap.appendChild(replaySec);
+  renderHistoryReplay(snap, replaySlot);
+
+  return wrap;
+}
+
+/**
+ * "오늘 다시 보면" 채움: 스냅샷 topPair 중 **양쪽 모두 저장된 사람(닉네임 매칭·생일 보유)** 인
+ * 페어만 generatePairwise(ctx=오늘) 로 오늘 점수 재계산 → 그날 점수와 비교해 delta 라인 표시.
+ * 결정론(memo key=date). 한쪽이라도 저장 안 됨 → 재계산 불가(생일 없음 · 의도), 안내만.
+ * @param {object} snap 스냅샷
+ * @param {HTMLElement} slot 채울 슬롯
+ */
+async function renderHistoryReplay(snap, slot) {
+  const date = todayStr();
+  const language = getLanguage();
+  const byNick = new Map();
+  for (const p of listPeople()) {
+    if (p && p.birth && p.nickname) byNick.set(p.nickname, p);
+  }
+  const recomputable = (Array.isArray(snap.topPairs) ? snap.topPairs : []).filter(
+    (p) => byNick.has(p.a) && byNick.has(p.b)
+  );
+  if (recomputable.length === 0) {
+    slot.replaceChildren(el('p', 't-caption t-faint', t('history.replayEmpty')));
+    return;
+  }
+
+  const deltaPack = await loadDeltaPack(language);
+  const enginePack = { chemistry: [] };
+  const rows = [];
+  for (const p of recomputable) {
+    const pa = personFromRaw(byNick.get(p.a));
+    const pb = personFromRaw(byNick.get(p.b));
+    const key = `history-delta:${snap.roomId}:${date}:${pa.id}:${pb.id}`;
+    const res = memo(key, () => {
+      const pw = generatePairwise(pa, pb, date, enginePack);
+      const cell = deltaCell(p.score, pw.score, pw.band);
+      const seed = hashSeed(`${pa.id}-${pb.id}:${date}`);
+      return { score: pw.score, band: pw.band, line: pickDeltaLine(deltaPack, cell, seed) };
+    });
+    const row = el('article', 'card person-card');
+    row.appendChild(el('div', 'person-card__name t-label', `${p.a} · ${p.b}`));
+    row.appendChild(
+      el(
+        'div',
+        'person-card__relation t-caption t-muted',
+        `${t('history.todayLabel')} ${res.score} · ${t('band.' + res.band)}`
+      )
+    );
+    if (res.line) row.appendChild(el('p', 't-body', res.line));
+    rows.push(row);
+  }
+  slot.replaceChildren(...rows);
+}
+
 /* ── 라우터 ─────────────────────────────────────────────────────── */
 
 /** hash → {render}. /party/:id 파라미터 분해. */
@@ -1137,6 +1278,8 @@ function resolve(hash) {
       return () => renderShare();
     case 'people':
       return () => renderPeople();
+    case 'history':
+      return () => renderHistory(seg[1]); // 지난 모임 상세(:roomId)
     case 'settings':
       return () => renderSettings();
     default:

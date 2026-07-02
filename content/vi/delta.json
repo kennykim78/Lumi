@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "rising": [
+    "[VI-TODO] Hôm nay tốt hơn hôm qua. Nhắn tin ngay đi!",
+    "[VI-TODO] Sự hợp cạ đang lên. Hôm nay tiến một bước nhé",
+    "[VI-TODO] Nhiệt độ hôm qua giờ đã lên đúng lúc",
+    "[VI-TODO] Dòng chảy về phía này rồi. Hôm nay chủ động bắt chuyện",
+    "[VI-TODO] Dư âm hôm qua trở lại thành tín hiệu tốt",
+    "[VI-TODO] Hôm nay đúng thời điểm. Gửi một lời hỏi thăm nhẹ"
+  ],
+  "falling": [
+    "[VI-TODO] Hôm qua là đỉnh rồi. Hôm nay hạ nhiệt chút",
+    "[VI-TODO] Hợp cạ như sóng. Hôm nay cứ để nhẹ nhàng trôi",
+    "[VI-TODO] Hôm qua đủ tốt rồi, hôm nay ai nấy nạp năng lượng",
+    "[VI-TODO] Hôm nay chậm lại cũng được. Dòng chảy sẽ quay lại",
+    "[VI-TODO] Ngày nghỉ lấy hơi. Không cần cố ép lại gần",
+    "[VI-TODO] Hôm nay chừa khoảng trống. Mai lại gần nhau"
+  ],
+  "steadyHigh": [
+    "[VI-TODO] Cặp này hợp đều đặn. Hôm nay vẫn thoải mái",
+    "[VI-TODO] Ổn định và ăn ý. Hôm nay cứ tự nhiên",
+    "[VI-TODO] Hợp cạ cao vẫn tiếp diễn. Hôm nay không áp lực",
+    "[VI-TODO] Tình cảm không đổi. Hôm nay cứ thuận dòng",
+    "[VI-TODO] Nhiệt độ vững vàng. Hôm nay thêm một câu nhé",
+    "[VI-TODO] Hôm nay vẫn hợp. Cứ thư thả tiếp tục"
+  ],
+  "steadyLow": [
+    "[VI-TODO] Không cần vội. Dòng chảy sẽ quay lại",
+    "[VI-TODO] Hôm nay vẫn êm. Chậm rãi cũng không sao",
+    "[VI-TODO] Hợp cạ như sóng, giờ chỉ đang ở đoạn thấp",
+    "[VI-TODO] Đừng ép, ai nấy một ngày. Đúng lúc sẽ lên lại",
+    "[VI-TODO] Hôm nay giữ khoảng cách cho thoải mái. Chờ con sóng sau",
+    "[VI-TODO] Giờ là đoạn nghỉ. Hãy tin vào dòng chảy"
+  ]
+}

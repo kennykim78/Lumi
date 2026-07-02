@@ -332,6 +332,17 @@ export async function loadReportPack(locale) {
 }
 
 /**
+ * "오늘 다시 보면" 델타 라인 풀 로드(T4 지난 모임 훅): delta 도메인({rising,falling,steadyHigh,steadyLow}).
+ * graceful — 404/빈이면 null(호출부가 델타 라인 생략). loadPack 재사용(버전 캐시 공유).
+ * @param {string} locale 콘텐츠 로케일('ko' | 'vi' …)
+ * @returns {Promise<object|null>} delta 풀(셀→라인[]), 실패 시 null
+ */
+export async function loadDeltaPack(locale) {
+  const delta = await loadPack(locale, 'delta');
+  return delta && typeof delta === 'object' && !Array.isArray(delta) ? delta : null;
+}
+
+/**
  * 실제 fetch — 이 모듈(/web/contentClient.js) 기준 상대 해석 → /content/{locale}/{domain}.json.
  * 실패는 전부 null(로그/throw 없음: 콘솔 에러 루프 방지, edit-guard console.log 금지).
  * @param {string} locale 로케일
