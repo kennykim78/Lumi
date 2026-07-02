@@ -11,8 +11,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/cors.php'; // 하이브리드 CORS(Vercel↔Cafe24) — 출력 이전 최상단. content 는 db 미의존.
 
 const ALLOWED_LOCALES = ['ko', 'vi'];
+// 도메인 팩 + 버전 매니페스트(_versions). 클라(contentClient.js)는 매니페스트를
+// Vercel 정적 파일로 직접 받으므로(content.php 경유 X) PHP 변경은 필수 아님 —
+// 다만 content.php 로도 서빙 가능하도록 화이트리스트에 포함(경로 조작은 화이트리스트로 여전히 차단).
 const ALLOWED_DOMAINS = [
     'fortune', 'relationship', 'party', 'chemistry', 'actions', 'lucky', 'push',
+    'report', 'timeline', '_versions',
 ];
 
 $locale = (string) ($_GET['locale'] ?? '');

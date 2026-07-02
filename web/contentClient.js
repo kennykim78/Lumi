@@ -1,20 +1,232 @@
 /**
- * LUMI — 콘텐츠 팩 로더 (빌드리스 ESM)
+ * LUMI — 콘텐츠 팩 로더 (빌드리스 ESM) + 버전 인지 캐시 (Content CMS v0 · T3)
  *
  * content/{locale}/{domain}.json 을 fetch. i18nClient 와 동일한 import.meta.url 규약
  * (문서 위치/깊이 무관 · document root = repo 루트 전제, lumi-plan-v2 §1.3 / B1 gap#1).
  *
- * 불변: 엔진(board.js·relationship.js)은 pack 부재 시 카드 skip 으로 graceful 동작하므로,
- * 로더도 404/네트워크 실패 시 throw 하지 않고 null 을 반환한다(호출부가 skip/폴백).
+ * ── OTA 갱신 (T3) ────────────────────────────────────────────────────────
+ * 팩 JSON 은 shape 이 제각각(fortune/chemistry/actions = Array, 나머지 = Object)이라
+ * 팩 안에 version 키를 넣으면 배열 팩이 깨진다. 그래서 버전은 팩 밖의
+ * content/{locale}/_versions.json 매니페스트({fortune:1, chemistry:1, …})에만 둔다.
+ * 세션당 1회(sessionStorage 플래그) 매니페스트를 받아 localStorage 캐시 버전과 비교 →
+ * 바뀐(또는 캐시 없는) 도메인만 리페치, 그 외엔 localStorage 에서 서빙. 팩 JSON 을
+ * 재배포하며 매니페스트 버전만 올리면 클라가 다음 세션에 새 팩을 집어온다(무재배포 OTA).
+ *
+ * ── graceful (필수) ──────────────────────────────────────────────────────
+ * 캐시 버그가 앱을 절대 백지화하지 않는다: 매니페스트 404/파싱실패·localStorage 차단
+ * (사생활 모드)·JSON 파싱실패는 전부 삼키고 기존 direct-fetch 동작으로 폴백(throw·콘솔 0).
+ * savedPeople/identity 의 safeStorage 폴백 규약을 그대로 재사용.
+ *
+ * 순수 web 모듈: localStorage·fetch 사용은 web/ 레이어라 허용(엔진 아님). DOM 없음.
+ * 엔진(board.js·relationship.js)은 pack 부재 시 카드 skip 으로 graceful 하므로,
+ * 로더도 실패 시 throw 하지 않고 null/빈값을 반환한다(호출부가 skip/폴백).
  *
  * @module web/contentClient
  */
 
-/** 동일 (locale,domain) 재요청 방지용 인메모리 캐시(Promise 캐시). */
+/** 동일 (locale,domain) 재요청 방지용 인메모리 캐시(Promise 캐시). 세션 내 재사용. */
 const _packs = new Map();
 
+/** localStorage 캐시 키 접두. 도메인 팩 본문. */
+const CACHE_PREFIX = 'lumi:pack:';
+/** localStorage 캐시 키 접두. 도메인별 캐시된 버전. */
+const VER_PREFIX = 'lumi:packver:';
+/** sessionStorage: 이 세션에서 이미 매니페스트 확인을 마친 로케일 표식. */
+const SESSION_CHECKED_PREFIX = 'lumi:packchecked:';
+
+/** localStorage 차단(사생활 모드) 시 프로세스 수명 폴백 저장소. */
+const _memoryStore = new Map();
+/** sessionStorage 차단 시 프로세스 수명 세션 플래그 폴백. */
+const _memorySession = new Set();
+/** 로케일별 매니페스트 확인 in-flight/완료 Promise(세션당 1회 보장). */
+const _manifestChecks = new Map();
+
 /**
- * 단일 도메인 콘텐츠 팩 로드.
+ * localStorage 안전 접근(identity/savedPeople.safeStorage 와 동일 규약). 차단 시 null.
+ * @returns {Storage|null}
+ */
+function safeLocal() {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const probe = '__lumi_probe__';
+    localStorage.setItem(probe, '1');
+    localStorage.removeItem(probe);
+    return localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * sessionStorage 안전 접근. 차단 시 null(→ in-memory 세션 플래그 폴백).
+ * @returns {Storage|null}
+ */
+function safeSession() {
+  try {
+    if (typeof sessionStorage === 'undefined') return null;
+    const probe = '__lumi_sprobe__';
+    sessionStorage.setItem(probe, '1');
+    sessionStorage.removeItem(probe);
+    return sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** 이 세션에서 로케일 매니페스트 확인이 끝났는지. @param {string} locale @returns {boolean} */
+function isSessionChecked(locale) {
+  const s = safeSession();
+  if (!s) return _memorySession.has(locale);
+  try {
+    return s.getItem(SESSION_CHECKED_PREFIX + locale) === '1';
+  } catch {
+    return _memorySession.has(locale);
+  }
+}
+
+/** 로케일 매니페스트 확인 완료 표식. @param {string} locale */
+function markSessionChecked(locale) {
+  const s = safeSession();
+  if (!s) {
+    _memorySession.add(locale);
+    return;
+  }
+  try {
+    s.setItem(SESSION_CHECKED_PREFIX + locale, '1');
+  } catch {
+    _memorySession.add(locale);
+  }
+}
+
+/** 캐시된 팩 본문 읽기(파싱 실패/차단 시 null). @param {string} key locale/domain @returns {object|array|null} */
+function readCachedPack(key) {
+  const store = safeLocal();
+  if (!store) {
+    return _memoryStore.has(CACHE_PREFIX + key) ? _memoryStore.get(CACHE_PREFIX + key) : null;
+  }
+  try {
+    const raw = store.getItem(CACHE_PREFIX + key);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+/** 캐시된 팩 버전 읽기(없으면 null). @param {string} key @returns {number|null} */
+function readCachedVersion(key) {
+  const store = safeLocal();
+  if (!store) {
+    return _memoryStore.has(VER_PREFIX + key) ? _memoryStore.get(VER_PREFIX + key) : null;
+  }
+  try {
+    const raw = store.getItem(VER_PREFIX + key);
+    if (raw === null) return null;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 팩 본문+버전 캐시 쓰기(차단/quota 시 in-memory 폴백, throw 0).
+ * @param {string} key locale/domain
+ * @param {object|array} data 팩 본문
+ * @param {number} version 매니페스트 버전
+ */
+function writeCache(key, data, version) {
+  const store = safeLocal();
+  if (!store) {
+    _memoryStore.set(CACHE_PREFIX + key, data);
+    _memoryStore.set(VER_PREFIX + key, version);
+    return;
+  }
+  try {
+    store.setItem(CACHE_PREFIX + key, JSON.stringify(data));
+    store.setItem(VER_PREFIX + key, String(version));
+  } catch {
+    // quota 등 → 메모리 폴백으로 전환(앱 백지화 금지).
+    _memoryStore.set(CACHE_PREFIX + key, data);
+    _memoryStore.set(VER_PREFIX + key, version);
+  }
+}
+
+/**
+ * 로케일 버전 매니페스트 fetch. 정적 파일(Vercel same-origin) → content/{locale}/_versions.json.
+ * 404/파싱/네트워크 실패 시 null(→ 버전 비교 생략, direct-fetch 폴백).
+ * @param {string} locale
+ * @returns {Promise<Record<string,number>|null>}
+ */
+async function _fetchManifest(locale) {
+  try {
+    const url = new URL(`../content/${locale}/_versions.json`, import.meta.url);
+    const res = await fetch(url, { cache: 'no-cache' });
+    if (!res.ok) return null;
+    const json = await res.json();
+    return json && typeof json === 'object' && !Array.isArray(json) ? json : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 이 세션에서 받은 로케일별 매니페스트(버전 기록용). */
+const _sessionManifest = new Map();
+
+/**
+ * 세션당 1회 매니페스트 확인: 버전이 바뀐(또는 캐시 없는) 도메인 캐시를 무효화한다.
+ * 실제 리페치는 loadPack 이 캐시 미스로 수행 → 여기선 stale 캐시만 비운다.
+ * 매니페스트 없음/차단이면 아무것도 안 하고 direct-fetch 폴백으로 진행.
+ * @param {string} locale
+ * @returns {Promise<Record<string,number>|null>} 매니페스트(도메인→최신버전) 또는 null
+ */
+function ensureManifestChecked(locale) {
+  if (_manifestChecks.has(locale)) return _manifestChecks.get(locale);
+
+  const p = (async () => {
+    if (isSessionChecked(locale)) {
+      // 이미 이 세션에서 확인함 → 매니페스트만 재사용(있으면). 없으면 캐시 그대로.
+      return _sessionManifest.get(locale) ?? null;
+    }
+    const manifest = await _fetchManifest(locale);
+    if (manifest) {
+      for (const [domain, ver] of Object.entries(manifest)) {
+        const key = `${locale}/${domain}`;
+        const cachedVer = readCachedVersion(key);
+        if (cachedVer === null || cachedVer !== Number(ver)) {
+          // 버전 변경/캐시 없음 → stale 무효화(loadPack 이 최신 버전으로 리페치+재캐시).
+          _packs.delete(key);
+          _invalidateCachedPack(key);
+        }
+      }
+      _sessionManifest.set(locale, manifest);
+    }
+    // 매니페스트 유무와 무관하게 세션 확인은 표시(매번 재요청 방지 · graceful).
+    markSessionChecked(locale);
+    return manifest;
+  })();
+
+  _manifestChecks.set(locale, p);
+  return p;
+}
+
+/** stale 팩 본문 캐시만 비움(버전 키는 리페치 시 새 값으로 덮임). @param {string} key */
+function _invalidateCachedPack(key) {
+  const store = safeLocal();
+  if (!store) {
+    _memoryStore.delete(CACHE_PREFIX + key);
+    return;
+  }
+  try {
+    store.removeItem(CACHE_PREFIX + key);
+  } catch {
+    _memoryStore.delete(CACHE_PREFIX + key);
+  }
+}
+
+/**
+ * 단일 도메인 콘텐츠 팩 로드. (API 불변 — 호출부 무수정)
+ * 세션 첫 호출에서 매니페스트 확인 → stale 캐시 무효화 → localStorage 서빙/리페치.
  * @param {string} locale 콘텐츠 로케일('ko' | 'vi' …)
  * @param {string} domain 도메인('chemistry' | 'relationship' | 'party' …)
  * @returns {Promise<object|array|null>} 파싱된 JSON, 실패 시 null(throw 금지)
@@ -23,9 +235,40 @@ export function loadPack(locale, domain) {
   const cacheKey = `${locale}/${domain}`;
   if (_packs.has(cacheKey)) return _packs.get(cacheKey);
 
-  const p = _fetchPack(locale, domain);
+  const p = _resolvePack(locale, domain, cacheKey);
   _packs.set(cacheKey, p);
   return p;
+}
+
+/**
+ * 팩 해석: (1) 세션 1회 매니페스트 확인 → (2) localStorage 캐시 히트면 반환 →
+ * (3) 미스면 네트워크 fetch + 캐시. 실패는 전부 null(graceful).
+ * @param {string} locale
+ * @param {string} domain
+ * @param {string} cacheKey locale/domain
+ * @returns {Promise<object|array|null>}
+ */
+async function _resolvePack(locale, domain, cacheKey) {
+  // 세션당 1회 버전 확인(실패해도 throw 안 함 → direct-fetch 로 진행).
+  let manifest = null;
+  try {
+    manifest = await ensureManifestChecked(locale);
+  } catch {
+    manifest = null;
+  }
+
+  // 매니페스트 확인 뒤: stale 이 아니면 localStorage 캐시 서빙(같은 세션 리페치 없음).
+  const cached = readCachedPack(cacheKey);
+  if (cached !== null) return cached;
+
+  // 캐시 미스(또는 무효화됨) → 네트워크 fetch.
+  const data = await _fetchPack(locale, domain);
+  if (data !== null) {
+    // 매니페스트 버전(있으면)으로 캐시 태깅. 없으면 버전 0(다음 매니페스트에서 갱신 유도).
+    const ver = manifest && Number.isFinite(Number(manifest[domain])) ? Number(manifest[domain]) : 0;
+    writeCache(cacheKey, data, ver);
+  }
+  return data;
 }
 
 /**
@@ -107,15 +350,19 @@ async function _fetchPack(locale, domain) {
 }
 
 /**
- * 캐시 무효화(테스트/로케일 전환용).
+ * 캐시 무효화(테스트/로케일 전환용). 인메모리 Promise 캐시 + (선택) localStorage 지속 캐시.
  * @param {string} [locale] 지정 시 해당 로케일 항목만
  */
 export function clearPackCache(locale) {
   if (locale === undefined) {
     _packs.clear();
+    _manifestChecks.clear();
+    _sessionManifest.clear();
     return;
   }
   for (const key of [..._packs.keys()]) {
     if (key.startsWith(`${locale}/`)) _packs.delete(key);
   }
+  _manifestChecks.delete(locale);
+  _sessionManifest.delete(locale);
 }

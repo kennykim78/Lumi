@@ -14,6 +14,14 @@
  * Usage:
  *   node .claude/skills/lumi-contract/contract.mjs
  *   node .claude/skills/lumi-contract/contract.mjs --json
+ *   node .claude/skills/lumi-contract/contract.mjs --content-strict
+ *
+ * --content-strict (used by `npm run content:lint` + the pre-commit hook):
+ *   Ignores i18n t()-key coverage AND ko-only authoring gaps (locale coverage
+ *   warnings). Exits non-zero ONLY on genuine content-pack SCHEMA violations —
+ *   malformed JSON, missing required pack fields, bad enum values, missing
+ *   {A} substitution token, or a malformed content/{locale}/_versions.json
+ *   manifest. Missing _versions.json only warns (frontend may not have landed).
  */
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -21,6 +29,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const JSON_OUT = process.argv.includes("--json");
+const CONTENT_STRICT = process.argv.includes("--content-strict");
 const norm = (p) => p.replace(/\\/g, "/");
 
 function walk(dir, acc = []) {
@@ -42,7 +51,10 @@ const flat = (obj, prefix = "", acc = new Set()) => {
   return acc;
 };
 
-const out = { usedUndefined: [], unused: [], localeParity: [], contentSchema: [], notes: [] };
+// contentSchema  = genuine, BLOCKING schema violations (parse/required/enum/token/manifest)
+// contentCoverage = ko-only authoring gaps — WARN only (expected; must NOT block a commit)
+// contentVersion  = _versions.json manifest notes (missing manifest warns; malformed blocks via contentSchema)
+const out = { usedUndefined: [], unused: [], localeParity: [], contentSchema: [], contentCoverage: [], contentVersion: [], notes: [] };
 
 // ---- 1. i18n key sets -------------------------------------------------
 const i18nDir = join(ROOT, "i18n");
@@ -114,7 +126,7 @@ for (const locale of locales) {
       { domain: DOMAINS, band: BANDS, persona: PERSONAS });
     const have = new Set(fortune.filter((f) => f.persona === "general").map((f) => `${f.domain}|${f.band}`));
     for (const d of DOMAINS) for (const b of BANDS)
-      if (!have.has(`${d}|${b}`)) out.contentSchema.push(`content/${locale}/fortune.json: no general pool for ${d}/${b} (engine fallback gap)`);
+      if (!have.has(`${d}|${b}`)) out.contentCoverage.push(`content/${locale}/fortune.json: no general pool for ${d}/${b} (engine fallback gap)`);
   }
   // chemistry.json — ChemCard[] {id,kind,tone,template} with {A}{B} substitution tokens.
   const chemistry = read("chemistry.json");
@@ -131,11 +143,39 @@ for (const locale of locales) {
     { domain: DOMAINS, persona: PERSONAS });
   const lucky = read("lucky.json");
   if (lucky) for (const k of ["colors", "numbers", "menus"])
-    if (!Array.isArray(lucky[k]) || !lucky[k].length) out.contentSchema.push(`content/${locale}/lucky.json: "${k}" must be a non-empty array`);
-  // relationship/party/push — schema TBD (B3+); just confirm valid JSON if present.
-  for (const f of ["relationship.json", "party.json", "push.json"]) {
+    if (!Array.isArray(lucky[k])) out.contentSchema.push(`content/${locale}/lucky.json: "${k}" must be an array`);
+    else if (!lucky[k].length) out.contentCoverage.push(`content/${locale}/lucky.json: "${k}" is empty (locale not authored yet)`);
+  // relationship/party/push/report/timeline — schema TBD (B3+); confirm valid JSON if present.
+  for (const f of ["relationship.json", "party.json", "push.json", "report.json", "timeline.json"]) {
     const dataFile = join(dir, f);
     if (existsSync(dataFile)) { try { JSON.parse(readFileSync(dataFile, "utf8")); } catch { out.contentSchema.push(`content/${locale}/${f}: JSON parse error`); } }
+  }
+
+  // _versions.json manifest (added by the content-versioning work).
+  //   Shape: { "<domain>": <int>, ... } — one integer version per content pack.
+  //   MISSING → warn only (frontend may not have landed); MALFORMED → block.
+  const packDomains = readdirSync(dir).filter((f) => /\.json$/.test(f) && !f.startsWith("_")).map((f) => f.replace(/\.json$/, ""));
+  const vPath = join(dir, "_versions.json");
+  if (!existsSync(vPath)) {
+    out.contentVersion.push(`content/${locale}/_versions.json: missing (content versioning not landed yet — bump versions here on edit)`);
+  } else {
+    let manifest;
+    try { manifest = JSON.parse(readFileSync(vPath, "utf8")); }
+    catch { out.contentSchema.push(`content/${locale}/_versions.json: JSON parse error`); manifest = null; }
+    if (manifest !== null) {
+      if (typeof manifest !== "object" || Array.isArray(manifest)) {
+        out.contentSchema.push(`content/${locale}/_versions.json: must be an object of {domain: integerVersion}`);
+      } else {
+        for (const [k, v] of Object.entries(manifest))
+          if (!Number.isInteger(v) || v < 1)
+            out.contentSchema.push(`content/${locale}/_versions.json: "${k}"=${JSON.stringify(v)} must be an integer >= 1`);
+        // every present content pack should have a version entry; extra manifest keys → block (typo/stale)
+        for (const d of packDomains)
+          if (manifest[d] === undefined) out.contentSchema.push(`content/${locale}/_versions.json: missing version for pack "${d}"`);
+        for (const k of Object.keys(manifest))
+          if (!packDomains.includes(k)) out.contentSchema.push(`content/${locale}/_versions.json: "${k}" has no matching content/${locale}/${k}.json`);
+      }
+    }
   }
 }
 
@@ -147,7 +187,11 @@ if (!localeFiles.length && !locales.length) {
   process.exit(0);
 }
 
-if (JSON_OUT) { console.log(JSON.stringify(out, null, 2)); process.exit(out.usedUndefined.length ? 1 : 0); }
+// exit code: default gate blocks on used-but-undefined t() keys; --content-strict
+// blocks ONLY on genuine content-pack schema violations (see header).
+const exitCode = CONTENT_STRICT ? (out.contentSchema.length ? 1 : 0) : (out.usedUndefined.length ? 1 : 0);
+
+if (JSON_OUT) { console.log(JSON.stringify(out, null, 2)); process.exit(exitCode); }
 
 const sec = (title, arr, icon, limit = 20) => {
   console.log("─".repeat(46));
@@ -155,13 +199,28 @@ const sec = (title, arr, icon, limit = 20) => {
   arr.slice(0, limit).forEach((x) => console.log(`   ${x}`));
   if (arr.length > limit) console.log(`   …+${arr.length - limit} more`);
 };
+
+if (CONTENT_STRICT) {
+  console.log(`Lumi Contract — content-strict (schema-only, ${locales.length} locale(s))`);
+  sec("content-pack SCHEMA violations (BLOCKING)", out.contentSchema, "✗");
+  sec("content coverage — ko-only authoring gaps (warn)", out.contentCoverage, "·");
+  sec("content version manifest (_versions.json) (warn)", out.contentVersion, "·");
+  console.log("─".repeat(46));
+  console.log(out.contentSchema.length
+    ? `${out.contentSchema.length} content SCHEMA violation(s) — commit blocked. Fix the ✗ section.`
+    : "No content schema violations. ✓ (coverage/version items above are non-blocking warnings)");
+  process.exit(exitCode);
+}
+
 console.log(`Lumi Contract — base locale: ${baseLocale || "(none)"}, ${usedKeys.size} t() key(s) used`);
 sec("used-but-undefined (runtime missing-key risk)", out.usedUndefined, "✗");
-sec("content-pack schema / coverage issues", out.contentSchema, "✗");
+sec("content-pack schema violations", out.contentSchema, "✗");
+sec("content coverage gaps (ko-only authoring)", out.contentCoverage, "·");
+sec("content version manifest (_versions.json)", out.contentVersion, "·");
 sec("locale parity gaps (fill before VN launch)", out.localeParity, "·");
 sec("unused i18n keys (dead/typo candidates)", out.unused, "·");
 if (out.notes.length) { console.log("─".repeat(46)); out.notes.forEach((n) => console.log(`note: ${n}`)); }
 console.log("─".repeat(46));
 const bad = out.usedUndefined.length + out.contentSchema.length;
 console.log(bad ? `${bad} actionable issue(s) — fix the ✗ sections.` : "No missing keys or schema breaks. ✓");
-process.exit(out.usedUndefined.length ? 1 : 0);
+process.exit(exitCode);
