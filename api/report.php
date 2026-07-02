@@ -11,8 +11,9 @@
  *   get/멱등재사용/dev콜백은 claim_token 대조로 소유 검증(order_id ≠ 열람권한).
  * ★ paid 승격: 프로덕션은 실 PG 서명 검증 seam(미배선이면 거부), dev(app_env='dev') 만
  *   mock=1 + claim_token 으로 승격. 프로덕션 기본은 mock 무시(무료해금 차단).
- * ⚠️ 이월(M1·구현 금지): create 레이트리밋(userId/IP 당) — 인프라 필요. 실배포 전 필수.
- *   현재는 seam. 무한 pending 생성 남용은 M2 TTL cleanup 이 부분 완화(paid 만 보존).
+ * ★ M1 해소(T2): create 레이트리밋(IP 고정창) 배선 — api/ratelimit.php rate_limit('report_create').
+ *   무한 pending 생성 남용을 IP·시간창 캡으로 차단(기본 5/시간, config.local.php 'ratelimit' 오버라이드).
+ *   보완: M2 TTL cleanup 이 pending/failed 를 정리(paid 만 보존).
  * 참조: lumi-plan-v2.md §6(수익=관계 리포트 via Cafe24 PG)·§9 B5.
  */
 
@@ -20,6 +21,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/cors.php'; // 하이브리드 CORS(Vercel↔Cafe24) — db·출력 이전 최상단.
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/ratelimit.php'; // T2 DB 고정창 레이트리밋(create 남용 차단).
 
 // ── 서버 정본 가격표 ────────────────────────────────────────────────
 // 클라가 전송한 금액은 절대 신뢰하지 않는다. 이 상수만이 과금 근거.
@@ -108,6 +110,10 @@ function report_create(): void
         // 원시 생년월일 등 비해시 값 유입 차단(프라이버시·형식).
         json_out(['error' => 'invalid_pair_key'], 400);
     }
+
+    // ★ 레이트리밋(T2): 입력 검증 후 · 무거운 DB(멱등 조회/INSERT) 이전. IP 고정창.
+    //   ⚠️ M1 이월(무한 pending 남용) 해소 — create 당 IP 시간창 캡(기본 5/시간, config 오버라이드).
+    rate_limit('report_create', 5, 3600);
 
     // ★ 가격은 서버 정본. 클라가 보낸 amount 는 읽지도 않는다(위조 무시).
     $amount   = REPORT_PRICE_KRW;

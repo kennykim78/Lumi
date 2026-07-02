@@ -213,6 +213,7 @@
   "error": {
     "generic": "Có chút trục trặc",
     "notFound": "Không tìm thấy màn hình",
-    "roomNotFound": "Không tìm thấy phòng"
+    "roomNotFound": "Không tìm thấy phòng",
+    "rateLimited": "[VI-TODO] Khoan đã, bạn thao tác hơi nhanh. Vui lòng thử lại sau giây lát."
   }
 }

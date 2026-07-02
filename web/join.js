@@ -148,6 +148,7 @@ const JOIN_ERROR_KEY = {
   room_expired: 'join.error.expired',
   invalid_birth: 'join.error.invalidBirth',
   network: 'join.error.network',
+  rate_limited: 'error.rateLimited',
 };
 
 /** 에러 응답 → t() 메시지(코드별 분기, 미매핑은 일반 실패). */

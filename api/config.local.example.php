@@ -31,6 +31,17 @@ return [
     //   부하 급증 시 이 값만 올려 즉시 전체 폴링을 늦출 수 있다(재배포 불필요).
     // 'poll_ms' => 2500,
 
+    // ★ ratelimit: DB 고정창 레이트리밋 액션별 튜닝(T2). 미설정 시 코드 기본값 사용.
+    //   api/ratelimit.php 가 액션 단위로 이 배열을 읽어 [limit, window(초)] 를 오버라이드.
+    //   부하/남용 상황에 따라 재배포 없이 이 값만 조정(관용: 부재·타입불량은 무시하고 기본값 폴백).
+    //   기본값: report_create 5/시간, room_create 10/시간, room_join 30/시간.
+    //   한도 초과 시 HTTP 429 {error:"rate_limited"}. IP 는 버킷 키로만 쓰이며 신뢰하지 않음.
+    // 'ratelimit' => [
+    //     'report_create' => ['limit' => 5,  'window' => 3600],
+    //     'room_create'   => ['limit' => 10, 'window' => 3600],
+    //     'room_join'     => ['limit' => 30, 'window' => 3600],
+    // ],
+
     // ★ cors_allowed_origins: 하이브리드(Vercel 프론트 ↔ Cafe24 API) 화이트리스트.
     //   api/cors.php 가 baseline('https://localhost') + 이 배열을 합쳐 요청 Origin 을 검증.
     //   Vercel 프로덕션 도메인만 넣는다(프리뷰 도메인은 매 배포 URL 이 달라 화이트리스트 불가).

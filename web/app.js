@@ -627,6 +627,12 @@ function reportCta(pairKey, pair) {
 
     // 1) 주문 생성 — 재시도 멱등 위해 보관된 claimToken 동반(있으면 기존 pending 재사용).
     const order = await createReport({ pairKey, claimToken }).catch(() => ({ error: 'network' }));
+    // 429 rate-limit → 재시도 안내(failed 로 계측하지 않음 · 성공 진행 금지 · 재시도 가능).
+    if (isReportError(order) && order.error === 'rate_limited') {
+      showStatus('error.rateLimited');
+      btn.disabled = false;
+      return;
+    }
     if (!order || isReportError(order) || !order.orderId || !order.claimToken) {
       showStatus('report.error');
       trackReportPurchase('failed', { pair_key: pairKey });
@@ -849,7 +855,11 @@ function renderParty(roomId) {
 
     if (isError(res) || !res || !res.code || !res.roomId) {
       note.hidden = false;
-      note.textContent = t('party.createFailed');
+      // 429 rate-limit → 재시도 안내(성공 진행 금지). 그 외는 일반 실패 문구.
+      note.textContent =
+        isError(res) && res.error === 'rate_limited'
+          ? t('error.rateLimited')
+          : t('party.createFailed');
       return;
     }
 

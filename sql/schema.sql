@@ -87,3 +87,21 @@ CREATE TABLE IF NOT EXISTS reports (
   KEY idx_pair_status (pair_key, status),              -- pending 재사용(멱등 create) 조회
   KEY idx_status_created (status, created_at)          -- pending/failed TTL cleanup 스캔(M2)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ── lumi_rate_limits: DB 고정창(fixed-window) 레이트리밋 카운터 (T2) ──────
+-- ★ 테이블명 lumi_ 접두어 필수: Lumi 는 Cafe24 공유 MariaDB(wemeetshop)를 edurun 과
+--   공유한다. edurun 에 이미 `rate_limits`·`ip_rate_limits` 가 존재하므로, 같은 이름을
+--   쓰면 CREATE TABLE IF NOT EXISTS 가 edurun 스키마(컬럼 상이)에 무해히 no-op 되어
+--   Lumi 코드가 없는 컬럼을 참조 → 오작동한다. 충돌 회피 위해 lumi_rate_limits 로 격리.
+-- 익명·IP 버킷 전용(PII 미저장 sha256 대신 여기선 rl_key 문자열 "ip:<ip>:<action>";
+--   IP 는 레이트 버킷 키로만 쓰고 다른 어떤 신뢰에도 쓰지 않는다).
+-- 고정창: window_start = floor(now/windowSec)*windowSec (epoch 초). PK(rl_key, window_start)
+--   로 원자적 upsert(INSERT ... ON DUPLICATE KEY UPDATE count=count+1) — TOCTOU-safe.
+-- idx_window: window_start 오래된 행 lazy cleanup(now-2*windowSec 미만) 스캔용.
+CREATE TABLE IF NOT EXISTS lumi_rate_limits (
+  rl_key        VARCHAR(160)  NOT NULL,           -- "ip:<ip>:<action>" (제3자 신뢰 없음, 버킷 키만)
+  window_start  INT UNSIGNED  NOT NULL,           -- 고정창 시작 epoch(초) 버킷
+  count         INT UNSIGNED  NOT NULL DEFAULT 0, -- 해당 창 내 요청 수
+  PRIMARY KEY (rl_key, window_start),             -- 원자적 upsert 대상 + 조회 인덱스
+  KEY idx_window (window_start)                    -- lazy cleanup 스캔용
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

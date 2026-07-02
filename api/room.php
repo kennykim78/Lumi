@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/cors.php'; // 하이브리드 CORS(Vercel↔Cafe24) — db/cleanup·출력 이전 최상단.
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/ratelimit.php'; // T2 DB 고정창 레이트리밋(create/join 남용 차단).
 require_once __DIR__ . '/../cron/cleanup.php';
 
 const ROOM_TTL_SECONDS = 21600; // 6시간 — 모임 1회 수명(프라이버시: 짧게)
@@ -109,8 +110,6 @@ function fresh_code(): string
 /** create: 방 + 6자리 코드 + 호스트 멤버 1명. 반환 {roomId, code}. */
 function room_create(): void
 {
-    cleanup_expired_rooms(); // 만료방 정리 후 신규 발급
-
     $country = strtoupper(substr((string) (input('country') ?? 'KR'), 0, 2));
     $locale  = strtolower(substr((string) (input('locale') ?? 'ko'), 0, 5));
     $birth    = input('birth');    // 호스트 본인(선택)
@@ -120,6 +119,13 @@ function room_create(): void
     if ($birth !== null && $birth !== '' && !valid_birth($birth)) {
         json_out(['error' => 'invalid_birth'], 400);
     }
+
+    // ★ 레이트리밋(T2): 입력 검증 후 · cleanup·INSERT(무거운 DB) 이전.
+    //   (join/report 와 동일 순서 — 잘못된 요청은 슬롯 소모 없이 400.)
+    //   IP 고정창(기본 10/시간, config 오버라이드).
+    rate_limit('room_create', 10, 3600);
+
+    cleanup_expired_rooms(); // 만료방 정리 후 신규 발급
 
     $roomId  = gen_id();
     $hostId  = gen_id();
@@ -163,6 +169,10 @@ function room_join(): void
     if (($code === null || $code === '') && ($roomId === null || $roomId === '')) {
         json_out(['error' => 'missing_fields', 'message' => 'code 또는 roomId 필요'], 400);
     }
+
+    // ★ 레이트리밋(T2): 입력 검증 후 · 방 조회/트랜잭션(무거운 DB·member INSERT) 이전.
+    //   IP 고정창(기본 30/시간, config 오버라이드). code 브루트포스·스팸 join 완화.
+    rate_limit('room_join', 30, 3600);
 
     // code 우선(있으면 code로 조회), 없으면 roomId로 조회. 방 1개만(전체 스캔 금지).
     if ($code !== null && $code !== '') {
