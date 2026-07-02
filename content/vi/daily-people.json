@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "good": {
+    "friend": ["[VI-TODO] Hôm nay hợp để rủ cà phê", "[VI-TODO] Hôm nay trò chuyện rất ăn ý"],
+    "partner": ["[VI-TODO] Hôm nay lời yêu thương dễ chạm tới", "[VI-TODO] Hôm nay hợp để hẹn hò"],
+    "work": ["[VI-TODO] Hôm nay hợp ngồi cạnh trong họp", "[VI-TODO] Hôm nay đề xuất hợp tác sẽ trôi chảy"],
+    "group": ["[VI-TODO] Hôm nay ngồi cạnh người này rất vui", "[VI-TODO] Hôm nay ghép nhóm sẽ ăn ý"]
+  },
+  "mid": {
+    "friend": ["[VI-TODO] Hôm nay một lời hỏi thăm nhẹ là đủ", "[VI-TODO] Hôm nay cứ thoải mái, đừng gượng"],
+    "partner": ["[VI-TODO] Một dòng hỏi thăm là vừa phải hôm nay", "[VI-TODO] Hôm nay nhẹ nhàng gửi tấm lòng"],
+    "work": ["[VI-TODO] Hôm nay chỉ trao đổi điều cần thiết", "[VI-TODO] Hôm nay một tin nhắn xác nhận ngắn là đủ"],
+    "group": ["[VI-TODO] Hôm nay gặp mặt nhẹ cũng tốt", "[VI-TODO] Buổi gặp ngắn là vừa đủ hôm nay"]
+  },
+  "caution": {
+    "friend": ["[VI-TODO] Hôm nay ai nấy một ngày, mai tám chuyện", "[VI-TODO] Hôm nay lệch nhịp, ngày mai sẽ tốt hơn"],
+    "partner": ["[VI-TODO] Hôm nay để mai bình tĩnh bày tỏ", "[VI-TODO] Hôm nay lệch nhịp, ngày mai sẽ tốt hơn"],
+    "work": ["[VI-TODO] Hôm nay nên nói trực tiếp vào ngày mai hơn là nhắn tin", "[VI-TODO] Hôm nay lệch nhịp, ngày mai sẽ tốt hơn"],
+    "group": ["[VI-TODO] Buổi tụ lớn để mai thì tốt hơn", "[VI-TODO] Hôm nay lệch nhịp, ngày mai sẽ tốt hơn"]
+  }
+}

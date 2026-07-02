@@ -19,6 +19,13 @@ import { personFromRaw } from '../engine/person.js';
 
 /** localStorage anon id 키. */
 const ANON_ID_KEY = 'lumi:anonId';
+/**
+ * localStorage 내 "나"의 생일 키(T5 "오늘의 사람").
+ * ★ 불변 #5: 홈에 입력 폼을 추가하지 않는다. 이 값은 오늘의 운세(getSoloUser) 등
+ *   기존 플로우에서 사용자가 이미 입력한 생일을 부산물로 로컬 저장할 뿐이다.
+ *   본인 생일(로컬 전용)이므로 제3자 최소화 원칙과 무관. 서버 전송 없음.
+ */
+const SELF_BIRTH_KEY = 'lumi:selfBirth';
 
 /** localStorage 차단 시 프로세스 수명 폴백(리로드 전까지만 안정). */
 let _memoryId = null;
@@ -135,8 +142,54 @@ export function getSoloUser(birth, opts = {}) {
 
   // birth 가 있으면 zodiac/element 파생(todayChemistry seam). 없으면 파생 스킵.
   if (birth) {
+    // 부산물 저장(불변 #5): 이미 입력한 본인 생일을 로컬에 남겨 "오늘의 사람"(T5)에 재사용.
+    setSelfBirth(birth);
     const person = personFromRaw({ id, nickname: opts.nickname, birth });
     return { ...user, nickname: opts.nickname, zodiac: person.zodiac, element: person.element };
   }
   return user;
+}
+
+/** "나"의 생일 로컬 저장(throw 0, 차단 시 메모리 폴백). @param {string} birth 'YYYY-MM-DD' */
+function setSelfBirth(birth) {
+  if (!birth) return;
+  _memorySelfBirth = birth;
+  const store = safeStorage();
+  if (!store) return;
+  try {
+    store.setItem(SELF_BIRTH_KEY, birth);
+  } catch {
+    /* 메모리 폴백 유지 */
+  }
+}
+
+/** localStorage 차단 시 프로세스 수명 self-birth 폴백. */
+let _memorySelfBirth = null;
+
+/**
+ * 저장된 "나"의 생일 조회(없으면 null). 오늘의 운세 등에서 입력된 값의 부산물.
+ * @returns {string|null} 'YYYY-MM-DD' 또는 null
+ */
+export function getSelfBirth() {
+  const store = safeStorage();
+  if (store) {
+    try {
+      const b = store.getItem(SELF_BIRTH_KEY);
+      if (b) return b;
+    } catch {
+      /* fallthrough */
+    }
+  }
+  return _memorySelfBirth;
+}
+
+/**
+ * "나"를 엔진 Person 으로 조립(생일 저장돼 있을 때만). id 는 anon(안정) → 결정론 페어링.
+ * "오늘의 사람"(T5)이 generatePairwise(self, 저장된 사람) 을 계산하는 데 쓴다.
+ * @returns {(import('../engine/types').Person)|null} self Person 또는 null(생일 없음)
+ */
+export function getSelfPerson() {
+  const birth = getSelfBirth();
+  if (!birth) return null;
+  return personFromRaw({ id: getAnonId(), birth });
 }

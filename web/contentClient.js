@@ -343,6 +343,18 @@ export async function loadDeltaPack(locale) {
 }
 
 /**
+ * "오늘의 사람" 리스트 라인 풀 로드(T5 홈 첫 블록): daily-people 도메인
+ * ({band}{relation} = {good|mid|caution}{friend|partner|work|group} 셀 → 라인[]).
+ * graceful — 404/빈이면 null(호출부가 라인 생략). loadPack 재사용(버전 캐시 공유).
+ * @param {string} locale 콘텐츠 로케일('ko' | 'vi' …)
+ * @returns {Promise<object|null>} daily-people 풀(band→relation→라인[]), 실패 시 null
+ */
+export async function loadDailyPeoplePack(locale) {
+  const pack = await loadPack(locale, 'daily-people');
+  return pack && typeof pack === 'object' && !Array.isArray(pack) ? pack : null;
+}
+
+/**
  * 실제 fetch — 이 모듈(/web/contentClient.js) 기준 상대 해석 → /content/{locale}/{domain}.json.
  * 실패는 전부 null(로그/throw 없음: 콘솔 에러 루프 방지, edit-guard console.log 금지).
  * @param {string} locale 로케일

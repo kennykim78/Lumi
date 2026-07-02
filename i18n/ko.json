@@ -36,6 +36,12 @@
     "snapshotOnly": "그날의 기록",
     "replayEmpty": "저장한 사람이 있으면 오늘 케미도 다시 볼 수 있어요"
   },
+  "dailyPeople": {
+    "title": "오늘의 사람",
+    "subtitle": "오늘 당신과 가장 잘 맞는 사람",
+    "nudgeOne": "한 명 더 저장하면 매일 케미 순위가 열려요",
+    "needSelf": "오늘의 운세를 먼저 보면 매일 케미 순위가 열려요"
+  },
   "situation": {
     "bored": "심심해요",
     "bond": "친목 다지기",

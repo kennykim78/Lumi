@@ -36,6 +36,12 @@
     "snapshotOnly": "[VI-TODO] Ghi chép hôm đó",
     "replayEmpty": "[VI-TODO] Nếu có người đã lưu, bạn có thể xem lại độ hợp hôm nay"
   },
+  "dailyPeople": {
+    "title": "[VI-TODO] Người của hôm nay",
+    "subtitle": "[VI-TODO] Người hợp với bạn nhất hôm nay",
+    "nudgeOne": "[VI-TODO] Lưu thêm một người để mở bảng xếp hạng hợp cạ mỗi ngày",
+    "needSelf": "[VI-TODO] Xem vận hôm nay trước để mở bảng xếp hạng hợp cạ mỗi ngày"
+  },
   "situation": {
     "bored": "Đang chán",
     "bond": "Gắn kết",

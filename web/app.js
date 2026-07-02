@@ -30,9 +30,9 @@ import { RoomCode } from './ui/RoomCode.js';
 import { Roster } from './ui/Roster.js';
 import { SavePersonRow } from './ui/SavePersonRow.js';
 import { PersonCard } from './ui/PersonCard.js';
-import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack } from './contentClient.js';
+import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack } from './contentClient.js';
 import { memo } from './engineCache.js';
-import { getSoloUser } from './identity.js';
+import { getSoloUser, getSelfPerson } from './identity.js';
 import { generateDaily } from '../engine/fortune.js';
 import { listPeople, savePerson, deletePerson } from './savedPeople.js';
 import { applyLocaleText } from './localeText.js';
@@ -170,6 +170,13 @@ function renderHome() {
   head.appendChild(el('p', 't-body t-muted', t('home.subtitle')));
   wrap.appendChild(head);
 
+  // T5 홈 상태기계: 저장 2명+ & 본인 생일(오늘의 운세 플로우에서 입력됨)이 있으면
+  // "오늘의 사람"을 첫 블록으로(상황 카드는 아래로). 그 외엔 현행 순서 유지(불변 #4).
+  const people = listPeople();
+  const self = getSelfPerson();
+  const showDaily = people.length >= 2 && !!self;
+  if (showDaily) wrap.appendChild(dailyPeopleSection(people, self));
+
   const grid = el('div', 'stack');
   for (const s of SITUATIONS) {
     const card = SituationCard({
@@ -204,7 +211,6 @@ function renderHome() {
   const saved = el('section', 'stack--tight stack');
   saved.appendChild(el('h2', 't-h2', t('home.savedSection')));
   // B6: 저장된 사람(결과의 부산물) — 있으면 PersonCard 목록, 비면 빈 안내 유지(불변 #5).
-  const people = listPeople();
   if (people.length === 0) {
     saved.appendChild(el('p', 't-caption t-faint', t('home.emptySaved')));
   } else {
@@ -222,12 +228,88 @@ function renderHome() {
   }
   wrap.appendChild(saved);
 
-  // "오늘 잘 맞는 사람" — 저장된 사람이 있을 때만 노출(비면 seam 자체 생략, 홈 간결).
-  if (people.length > 0) {
-    wrap.appendChild(todayMatchSection());
+  // 오늘의 사람을 이미 첫 블록으로 보였으면 하단 반복 생략.
+  if (!showDaily) {
+    if (people.length === 1) {
+      // 저장 1명: 넛지(강요 아님·예고 — 불변 #5). 한 명 더 저장하면 매일 케미 순위가 열림.
+      wrap.appendChild(el('p', 't-caption t-faint', t('dailyPeople.nudgeOne')));
+    } else if (people.length >= 2) {
+      // 저장 2명+인데 본인 생일 미보유 → 오늘의 운세 먼저 안내 + 기존 among-saved 폴백.
+      wrap.appendChild(el('p', 't-caption t-faint', t('dailyPeople.needSelf')));
+      wrap.appendChild(todayMatchSection());
+    }
   }
 
   return wrap;
+}
+
+/**
+ * "오늘의 사람"(T5 ★핵심) — 저장 2명+ & 본인 생일 보유 시 홈 첫 블록.
+ * 저장 인원 전원에 대해 generatePairwise(나, 상대, ctx=오늘) → 점수순 리스트(닉네임·밴드·A1 라인).
+ * 카피 규칙: 부정 프레임 없음(A1 콘텐츠가 caution 도 시간 한정 중립). 결정론(memo · 하루 고정).
+ * 비동기 슬롯(콘텐츠 팩 로드) — 렌더는 동기, 채움은 async.
+ * @param {object[]} people listPeople()
+ * @param {object} self getSelfPerson() 결과(Person)
+ * @returns {HTMLElement}
+ */
+function dailyPeopleSection(people, self) {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('dailyPeople.title')));
+  section.appendChild(el('p', 't-caption t-muted', t('dailyPeople.subtitle')));
+  const slot = el('div', 'stack');
+  slot.appendChild(el('p', 't-caption t-faint', t('common.loading')));
+  section.appendChild(slot);
+  fillDailyPeople(people, self, slot);
+  return section;
+}
+
+const DAILY_RELATIONS = ['friend', 'partner', 'work', 'group'];
+
+/**
+ * "오늘의 사람" 채움(async): self × 저장된 사람(생일 보유) 각각 오늘 궁합 → A1 라인.
+ * @param {object[]} people 저장된 사람
+ * @param {object} self Person(나)
+ * @param {HTMLElement} slot 채울 슬롯
+ */
+async function fillDailyPeople(people, self, slot) {
+  const date = todayStr();
+  const language = getLanguage();
+  const saved = people.filter((p) => p && p.birth);
+  if (saved.length === 0) {
+    slot.replaceChildren(el('p', 't-caption t-faint', t('dailyPeople.needSelf')));
+    return;
+  }
+  const pack = await loadDailyPeoplePack(language);
+  const enginePack = { chemistry: [] };
+  const sortedIds = saved.map((p) => personFromRaw(p).id).sort().join(',');
+  const ranked = memo(`daily-people:${date}:${self.id}:${sortedIds}`, () => {
+    const rows = saved.map((raw) => {
+      const person = personFromRaw(raw);
+      const pw = generatePairwise(self, person, date, enginePack);
+      const relation = DAILY_RELATIONS.includes(raw.relation) ? raw.relation : 'friend';
+      const cell = pack && pack[pw.band] && Array.isArray(pack[pw.band][relation]) ? pack[pw.band][relation] : [];
+      const seed = hashSeed(`${self.id}-${person.id}:${date}`);
+      const line = cell.length ? cell[((seed % cell.length) + cell.length) % cell.length] : '';
+      return { nickname: raw.nickname || t('people.anonymous'), score: pw.score, band: pw.band, line };
+    });
+    rows.sort((a, b) => b.score - a.score);
+    return rows;
+  });
+  if (ranked.length === 0) {
+    slot.replaceChildren(el('p', 't-caption t-faint', t('dailyPeople.needSelf')));
+    return;
+  }
+  const list = el('div', 'stack');
+  for (const r of ranked) {
+    const card = el('article', 'card person-card');
+    card.appendChild(el('div', 'person-card__name t-label', r.nickname));
+    card.appendChild(
+      el('div', 'person-card__relation t-caption t-muted', `${t('band.' + r.band)} · ${t('people.todayScore', { score: r.score })}`)
+    );
+    if (r.line) card.appendChild(el('p', 't-body', r.line));
+    list.appendChild(card);
+  }
+  slot.replaceChildren(list);
 }
 
 /**
