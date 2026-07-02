@@ -1,0 +1,178 @@
+/**
+ * LUMI — PWA 설치 유도 (web glue · 빌드리스 ESM · T7)
+ *
+ * ① 최소 서비스워커(/sw.js) 등록(정적 셸 캐시만 — OTA 안전).
+ * ② 조건부 설치 배너: 방문 3회 이상 && beforeinstallprompt 수신 시에만 노출.
+ *    닫으면 14일 스누즈. 첫 방문엔 배너 없음(과도한 유도 금지).
+ * 모든 문자열은 t()(하드코딩 0), 스타일은 tokens 클래스(인라인 hex 0).
+ *
+ * 순수 web 모듈: localStorage/DOM 사용은 web/ 레이어라 허용(엔진 아님).
+ * @module web/pwa
+ */
+import { t } from './i18nClient.js';
+
+const VISIT_KEY = 'lumi:visits';
+const SNOOZE_KEY = 'lumi:installSnoozeUntil';
+const MIN_VISITS = 3;
+const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
+
+/** localStorage 안전 접근(차단 시 null → 배너/카운터 조용히 비활성). @returns {Storage|null} */
+function safeStorage() {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const probe = '__lumi_pprobe__';
+    localStorage.setItem(probe, '1');
+    localStorage.removeItem(probe);
+    return localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** 방문 횟수 1 증가 후 현재 값 반환(차단 시 0 → 배너 억제). @returns {number} */
+function bumpVisits() {
+  const store = safeStorage();
+  if (!store) return 0;
+  let n = 0;
+  try {
+    n = parseInt(store.getItem(VISIT_KEY) || '0', 10) || 0;
+  } catch {
+    n = 0;
+  }
+  n += 1;
+  try {
+    store.setItem(VISIT_KEY, String(n));
+  } catch {
+    /* noop */
+  }
+  return n;
+}
+
+/** 스누즈 중인지(닫은 뒤 14일). @param {number} now epoch ms @returns {boolean} */
+function isSnoozed(now) {
+  const store = safeStorage();
+  if (!store) return true; // 저장 불가 → 배너 억제(안전)
+  try {
+    const until = parseInt(store.getItem(SNOOZE_KEY) || '0', 10) || 0;
+    return now < until;
+  } catch {
+    return true;
+  }
+}
+
+/** 스누즈 설정(now+14일). @param {number} now epoch ms */
+function snooze(now) {
+  const store = safeStorage();
+  if (!store) return;
+  try {
+    store.setItem(SNOOZE_KEY, String(now + SNOOZE_MS));
+  } catch {
+    /* noop */
+  }
+}
+
+/**
+ * theme-color meta 를 design 토큰(--color-primary) 값으로 런타임 주입.
+ * ★ 불변: 인라인 hex 금지 → HTML 에 색을 박지 않고 토큰에서 읽어 넣는다("tokens 기반").
+ */
+function injectThemeColor() {
+  if (typeof document === 'undefined' || !document.documentElement) return;
+  try {
+    const c = getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim();
+    if (!c) return;
+    let m = document.querySelector('meta[name="theme-color"]');
+    if (!m) {
+      m = document.createElement('meta');
+      m.setAttribute('name', 'theme-color');
+      document.head.appendChild(m);
+    }
+    m.setAttribute('content', c);
+  } catch {
+    /* noop */
+  }
+}
+
+/** 최소 SW 등록(지원 시). 실패는 무음(설치 유도는 부가기능). */
+function registerServiceWorker() {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+  try {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+  } catch {
+    /* noop */
+  }
+}
+
+/**
+ * 설치 배너 DOM(tokens 클래스만 · 문자열 t()). 닫기=14일 스누즈, 추가=deferredPrompt.prompt().
+ * @param {Event} deferred beforeinstallprompt 이벤트(preventDefault 됨)
+ * @param {number} now epoch ms
+ * @returns {HTMLElement}
+ */
+function installBanner(deferred, now) {
+  const bar = document.createElement('div');
+  bar.className = 'card install-banner stack--tight stack';
+  bar.setAttribute('role', 'dialog');
+  bar.setAttribute('aria-label', t('install.title'));
+
+  const title = document.createElement('p');
+  title.className = 't-label';
+  title.textContent = t('install.title');
+
+  const body = document.createElement('p');
+  body.className = 't-caption t-muted';
+  body.textContent = t('install.body');
+
+  const row = document.createElement('div');
+  row.className = 'install-banner__actions';
+
+  const dismiss = document.createElement('button');
+  dismiss.type = 'button';
+  dismiss.className = 'btn btn--ghost tap';
+  dismiss.textContent = t('install.dismiss');
+
+  const cta = document.createElement('button');
+  cta.type = 'button';
+  cta.className = 'btn btn--primary tap';
+  cta.textContent = t('install.cta');
+
+  const remove = () => {
+    if (bar.parentNode) bar.parentNode.removeChild(bar);
+  };
+  dismiss.addEventListener('click', () => {
+    snooze(now);
+    remove();
+  });
+  cta.addEventListener('click', async () => {
+    remove();
+    try {
+      deferred.prompt();
+      await deferred.userChoice;
+    } catch {
+      /* 사용자 취소/실패 무음 */
+    }
+  });
+
+  row.append(dismiss, cta);
+  bar.append(title, body, row);
+  return bar;
+}
+
+/**
+ * PWA 초기화(app.js boot 에서 1회). SW 등록 + 방문 카운트 + 조건부 배너.
+ * 첫 방문엔 배너 없음(방문 3회 미만 억제). beforeinstallprompt 미수신(이미 설치/미지원)이면 배너 없음.
+ */
+export function initPwa() {
+  injectThemeColor();
+  registerServiceWorker();
+  const visits = bumpVisits();
+  if (typeof window === 'undefined') return;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault(); // 브라우저 기본 미니바 억제 → 우리 조건부 배너로
+    const now = new Date().getTime();
+    if (visits < MIN_VISITS) return; // 3회째부터
+    if (isSnoozed(now)) return; // 14일 스누즈 중
+    if (typeof document === 'undefined' || !document.body) return;
+    document.body.appendChild(installBanner(e, now));
+  });
+}

@@ -38,6 +38,7 @@ import { listPeople, savePerson, deletePerson } from './savedPeople.js';
 import { applyLocaleText } from './localeText.js';
 import { createRoom, getRoom, setRoomFlags, isError } from './roomClient.js';
 import { startPolling } from './poller.js';
+import { initPwa } from './pwa.js';
 import { renderTo as renderQrTo } from './qr.js';
 import { renderShareCard } from './capture.js';
 import { computeBoard, BoardView } from './boardView.js';
@@ -1384,6 +1385,7 @@ export async function boot() {
   await initI18n(); // navigator.language 자동 감지
   document.documentElement.lang = getLanguage();
   trackSessionStart({ language: getLanguage() }); // §8: 부팅 시 1회만
+  initPwa(); // T7: SW 등록 + 방문 카운트 + 조건부 설치 배너(3회+·14일 스누즈)
   window.addEventListener('hashchange', mount);
   mount();
 }

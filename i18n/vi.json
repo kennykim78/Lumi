@@ -42,6 +42,12 @@
     "nudgeOne": "[VI-TODO] Lưu thêm một người để mở bảng xếp hạng hợp cạ mỗi ngày",
     "needSelf": "[VI-TODO] Xem vận hôm nay trước để mở bảng xếp hạng hợp cạ mỗi ngày"
   },
+  "install": {
+    "title": "[VI-TODO] Thêm Lumi vào màn hình chính",
+    "body": "[VI-TODO] Hợp cạ mỗi ngày, nhanh như một ứng dụng",
+    "cta": "[VI-TODO] Thêm",
+    "dismiss": "[VI-TODO] Để sau"
+  },
   "situation": {
     "bored": "Đang chán",
     "bond": "Gắn kết",

@@ -750,3 +750,20 @@ svg {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
+
+/* ── PWA 설치 배너 (T7) — 하단 고정, design 토큰만(인라인 hex 0) ─────── */
+.install-banner {
+  position: fixed;
+  left: var(--space-lg);
+  right: var(--space-lg);
+  bottom: var(--space-lg);
+  max-width: 480px;
+  margin-inline: auto;
+  z-index: 50;
+  box-shadow: var(--elevation-soft);
+}
+.install-banner__actions {
+  display: flex;
+  gap: var(--space-sm);
+  justify-content: flex-end;
+}
