@@ -11,6 +11,7 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/cors.php'; // 하이브리드 CORS(Vercel↔Cafe24) — db/cleanup·출력 이전 최상단.
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/../cron/cleanup.php';
 

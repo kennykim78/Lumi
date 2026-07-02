@@ -18,6 +18,7 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/cors.php'; // 하이브리드 CORS(Vercel↔Cafe24) — db·출력 이전 최상단.
 require_once __DIR__ . '/db.php';
 
 // relation 화이트리스트 = analytics.js trackPersonSave / schema.sql ENUM 과 일치.

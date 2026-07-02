@@ -8,6 +8,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/cors.php'; // 하이브리드 CORS(Vercel↔Cafe24) — 출력 이전 최상단. content 는 db 미의존.
+
 const ALLOWED_LOCALES = ['ko', 'vi'];
 const ALLOWED_DOMAINS = [
     'fortune', 'relationship', 'party', 'chemistry', 'actions', 'lucky', 'push',

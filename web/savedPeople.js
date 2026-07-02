@@ -18,6 +18,7 @@
  */
 
 import { getAnonId } from './identity.js';
+import { apiUrl } from './apiBase.js';
 
 /** localStorage 사람 목록 키. */
 const PEOPLE_KEY = 'lumi:people';
@@ -101,12 +102,13 @@ function makeId() {
 }
 
 /**
- * api/save.php 절대 URL(이 모듈 기준 → /api/save.php, docroot=repo 루트 전제).
+ * api/save.php URL. apiBase(배포 seam) 경유 — 미설정 시 이 모듈 기준 상대 해석
+ * (→ /api/save.php, docroot=repo 루트 전제, 회귀 0).
  * @param {string} action create|list|delete
  * @returns {URL}
  */
 function endpoint(action) {
-  const url = new URL('../api/save.php', import.meta.url);
+  const url = apiUrl('../api/save.php', import.meta.url);
   url.searchParams.set('action', action);
   return url;
 }

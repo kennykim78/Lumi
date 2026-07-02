@@ -1,0 +1,17 @@
+# LUMI — Vercel(정적 프론트) 배포 제외.
+# 아래는 Cafe24(PHP/DB) 전용 — Vercel 에 올리지 않는다.
+# ★ 유지(클라가 fetch): public/ web/ engine/ i18n/ content/ locale/
+api/
+sql/
+cron/
+docker/
+index.php
+Dockerfile
+docker-compose.yml
+_workspace/
+_workspace_prev/
+_bmad/
+docs/
+.Lumi_doc/
+.claude/
+.playwright-mcp/

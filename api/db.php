@@ -36,6 +36,23 @@ register_shutdown_function(static function (): void {
     }
 });
 
+/**
+ * config.local.php 실경로 해석(단일 진실원 — db()·app_env()·cors.php 가 모두 이걸 씀).
+ * 하이브리드(Cafe24) 배포에서 접속정보를 webroot 밖에 두어 웹 노출을 차단한다.
+ *  1) webroot 밖: __DIR__/../../lumi_config/config.local.php  (Cafe24 권장 — B-3)
+ *  2) 폴백:       __DIR__/config.local.php                    (로컬/Docker 개발)
+ * 존재하는 첫 경로를 반환. 둘 다 없으면 폴백 경로(inside)를 반환(호출부가 is_file 로 판정·명확 500).
+ */
+function lumi_config_path(): string
+{
+    $outside = __DIR__ . '/../../lumi_config/config.local.php';
+    $inside  = __DIR__ . '/config.local.php';
+    if (is_file($outside)) {
+        return $outside;
+    }
+    return $inside;
+}
+
 /** 단일 PDO 인스턴스 반환(요청당 1회 연결). */
 function db(): PDO
 {
@@ -44,7 +61,7 @@ function db(): PDO
         return $pdo;
     }
 
-    $configPath = __DIR__ . '/config.local.php';
+    $configPath = lumi_config_path();
     if (!is_file($configPath)) {
         http_response_code(500);
         header('Content-Type: application/json; charset=utf-8');
@@ -149,7 +166,7 @@ function app_env(): string
         return $env;
     }
     $env = 'production';
-    $configPath = __DIR__ . '/config.local.php';
+    $configPath = lumi_config_path();
     if (is_file($configPath)) {
         $cfg = require $configPath;
         if (is_array($cfg) && isset($cfg['app_env']) && $cfg['app_env'] === 'dev') {

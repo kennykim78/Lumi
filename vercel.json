@@ -1,0 +1,29 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "echo no-deps",
+  "buildCommand": "echo \"window.LUMI_CONFIG={apiBase:'${LUMI_API_BASE:-https://wemeetshop.mycafe24.com/lumi}'};\" > public/config.js",
+  "outputDirectory": ".",
+  "redirects": [
+    { "source": "/", "destination": "/public/index.html", "permanent": false }
+  ],
+  "headers": [
+    {
+      "source": "/public/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/public/index.html",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+    },
+    {
+      "source": "/public/join.html",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+    },
+    {
+      "source": "/public/config.js",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+    }
+  ]
+}

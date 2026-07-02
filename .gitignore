@@ -1,6 +1,10 @@
 # --- backend secrets (Cafe24 PHP — DB creds, never commit) ---
 api/config.local.php
 
+# --- deploy runtime config (env-specific: local=empty, prod=Cafe24 URL) ---
+# apiBase 는 비밀이 아니지만 로컬/프로덕션 값을 분리(샘플은 public/config.example.js 로 커밋).
+public/config.js
+
 # --- dependencies / build ---
 node_modules/
 .expo/

@@ -14,6 +14,13 @@
     <link rel="stylesheet" href="./assets/tokens.css" />
     <link rel="stylesheet" href="./assets/base.css" />
 
+    <!--
+      배포 런타임 설정(window.LUMI_CONFIG). ES 모듈(app.js)보다 먼저 동기 로드.
+      부재해도 무해(404) — web/apiBase.js 가 apiBase 빈값으로 폴백(회귀 0). 배포 시
+      config.example.js 를 config.js 로 복사(gitignored, 환경별 apiBase).
+    -->
+    <script src="./config.js"></script>
+
     <!-- GA4 gtag (lumi-plan-v2 §8). 측정 ID는 플레이스홀더(D-3에서 실 ID 주입). -->
     <script
       async

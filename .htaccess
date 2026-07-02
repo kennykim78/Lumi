@@ -1,0 +1,61 @@
+# =====================================================================
+# LUMI — Cafe24 API-only docroot .htaccess (하이브리드 배포)
+# 하이브리드: 프론트는 Vercel(정적), Cafe24 는 얇은 PHP API 전용(api·content·cron·sql).
+# Lumi 는 front controller 가 없다 → 개별 PHP 파일을 직접 호출. front-controller
+# rewrite 를 넣지 않는다(실파일/디렉터리는 as-is, 없는 경로는 기본 404).
+#
+# 로컬 개발(php -S)은 .htaccess 를 무시하므로 이 파일이 로컬 개발을 깨지 않는다.
+# 참조: architect 01_architect_hybrid_plan.md 결정 1·B-3·B-4 (edurun public/.htaccess 이식).
+# =====================================================================
+
+# --- deny dotfiles (.htaccess, .env, .git, .gitignore 등) --------------------
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+
+# --- config.local.php 웹 노출 차단(belt+braces; 권장 경로는 webroot 밖) --------
+# db.php 는 config 를 webroot 밖(../../lumi_config/)에서 우선 로드하지만, 혹시 api/ 안에
+# 남아 있어도 웹으로는 절대 못 읽게 이중 방어.
+<Files "config.local.php">
+  Require all denied
+</Files>
+<Files "config.local.example.php">
+  Require all denied
+</Files>
+
+# --- sql/ 웹 접근 차단(스키마 참조용 — 웹 서빙 금지) --------------------------
+# ★ (^|/) 로 서브폴더 배포(~/www/lumi/) 에서도 /lumi/sql/ 매칭(경로 접두어 무관).
+RedirectMatch 403 (?i)(^|/)sql/
+
+# --- cron 스크립트 직접 웹 호출 차단(cron 경로 전용) --------------------------
+RedirectMatch 403 (?i)(^|/)cron/
+
+# --- 내부 문서/빌드 파일 웹 노출 차단(방어심화; 정상 배포는 api·content만 올림) ----
+# 전체 repo 가 실수로 배포돼도 설계/스키마 문서가 plaintext 로 새지 않게. (security M1)
+# .Lumi_doc 는 디렉터리라 dotfile FilesMatch 로는 안 걸림 → 경로 기반 차단.
+RedirectMatch 403 (?i)(^|/)(docs|\.Lumi_doc|_workspace|_workspace_prev|_bmad)/
+<Files "Dockerfile">
+  Require all denied
+</Files>
+<Files "docker-compose.yml">
+  Require all denied
+</Files>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Force HTTPS (Cafe24 무료 Let's Encrypt). 프록시 헤더도 존중.
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # 실파일 / 디렉터리는 as-is 서빙(api/*.php, content/*.json).
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # ★ front-controller rewrite 없음. 존재하지 않는 경로는 여기서 아무 규칙도 안 타 기본 404.
+</IfModule>
+
+# --- 디렉터리 리스팅 비활성 ---------------------------------------------------
+Options -Indexes

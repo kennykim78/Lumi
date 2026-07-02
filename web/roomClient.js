@@ -16,13 +16,16 @@
  * @module web/roomClient
  */
 
+import { apiUrl } from './apiBase.js';
+
 /**
- * room.php 절대 URL. 이 모듈(/web/roomClient.js) 기준 → /api/room.php (docroot=repo 루트 전제).
+ * room.php URL. apiBase(배포 seam) 경유 — 미설정 시 이 모듈(/web/roomClient.js)
+ * 기준 상대 해석(→ /api/room.php, docroot=repo 루트 전제, 회귀 0).
  * @param {string} action create|join|get
  * @returns {URL}
  */
 function endpoint(action) {
-  const url = new URL('../api/room.php', import.meta.url);
+  const url = apiUrl('../api/room.php', import.meta.url);
   url.searchParams.set('action', action);
   return url;
 }
