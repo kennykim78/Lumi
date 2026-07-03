@@ -53,43 +53,64 @@ function fail(msg) {
   process.exitCode = 1;
 }
 
+const URL = `http://127.0.0.1:${PORT}/public/index.html`;
+// 정적 로컬 실행에서 의도적으로 부재하는 리소스(회귀 아님):
+//  - config.js: Vercel buildCommand 가 생성(로컬 부재 = apiBase/gaId 빈값 폴백, 설계상 정상)
+//  - favicon.ico: 미제공
+const BENIGN_404 = [/\/config\.js(\?|$)/, /favicon\.ico(\?|$)/];
+
+/** 새 페이지 + 에러 수집기(JS오류·비화이트리스트 4xx). */
+async function newPageWithErrors(context, sink) {
+  const page = await context.newPage();
+  page.on('pageerror', (e) => sink.push('pageerror: ' + e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !/Failed to load resource/i.test(m.text())) {
+      sink.push('console: ' + m.text());
+    }
+  });
+  page.on('response', (r) => {
+    const s = r.status();
+    if (s >= 400 && !BENIGN_404.some((re) => re.test(r.url()))) {
+      sink.push(`resource ${s}: ${r.url()}`);
+    }
+  });
+  return page;
+}
+
 const server = await startServer();
 const browser = await chromium.launch();
 const errors = [];
 try {
-  const page = await (await browser.newContext()).newPage();
-  // 정적 로컬 실행에서 의도적으로 부재하는 리소스(회귀 아님):
-  //  - config.js: Vercel buildCommand 가 생성(로컬 부재 = apiBase/gaId 빈값 폴백, 설계상 정상)
-  //  - favicon.ico: 미제공
-  const BENIGN_404 = [/\/config\.js(\?|$)/, /favicon\.ico(\?|$)/];
-  // JS 실행 오류(uncaught) = 하드 실패.
-  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-  // 콘솔 error 중 리소스 로드 실패 문구는 아래 response 리스너가 정밀 판정하므로 제외.
-  page.on('console', (m) => {
-    if (m.type() === 'error' && !/Failed to load resource/i.test(m.text())) {
-      errors.push('console: ' + m.text());
-    }
+  // ── A) 연령 게이트 회귀 가드(T3): 미확인 컨텍스트에서 게이트가 해시 우회를 막는가.
+  //    (과거 버그: hashchange 리스너가 게이트보다 먼저 등록돼 #/couple 이 게이트를 우회.)
+  {
+    const ctx = await browser.newContext(); // 저장소 비어 있음 = 최초 진입
+    const page = await newPageWithErrors(ctx, errors);
+    await page.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('button', { timeout: 10000 }); // 게이트 확인/거절 버튼
+    const dateOnGate = await page.locator('input[type=date]').count();
+    if (dateOnGate !== 0) fail(`age gate must have no date input (consent, not DOB), got ${dateOnGate}`);
+    // 해시 우회 시도 → 게이트가 유지되어야 함(궁합 화면 미노출).
+    await page.evaluate(() => { location.hash = '#/couple'; });
+    await page.waitForTimeout(1200);
+    const bypassed = await page.locator('input[type=date]').count();
+    if (bypassed !== 0) fail(`age gate BYPASSED via hashchange — couple screen rendered (date inputs=${bypassed})`);
+    await ctx.close();
+  }
+
+  // ── B) 핵심 루프: 연령 확인 상태에서 궁합 reveal(게이트와 격리 — 확인 플래그 선주입).
+  const ctx = await browser.newContext();
+  await ctx.addInitScript(() => {
+    try { localStorage.setItem('lumi:ageConfirmed', '1'); } catch {}
   });
-  // 깨진 리소스(4xx/5xx) — 화이트리스트 외 URL 만 실패(누락 엔진 모듈 등 실회귀 포착).
-  page.on('response', (r) => {
-    const s = r.status();
-    const u = r.url();
-    if (s >= 400 && !BENIGN_404.some((re) => re.test(u))) {
-      errors.push(`resource ${s}: ${u}`);
-    }
-  });
+  const page = await newPageWithErrors(ctx, errors);
 
   // 1) 홈 렌더(h1 존재 = app.js 부팅·i18n·라우팅 정상).
-  await page.goto(`http://127.0.0.1:${PORT}/public/index.html`, {
-    waitUntil: 'networkidle',
-    timeout: 30000,
-  });
+  await page.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
   await page.waitForSelector('h1', { timeout: 10000 });
 
   // 2) 2인 궁합 진입(해시 라우팅) → 생일 입력 2개 노출.
-  await page.evaluate(() => {
-    location.hash = '#/couple';
-  });
+  await page.evaluate(() => { location.hash = '#/couple'; });
   await page.waitForSelector('input[type=date]', { timeout: 10000 });
   const dateCount = await page.locator('input[type=date]').count();
   if (dateCount < 2) fail(`expected 2 date inputs, got ${dateCount}`);
@@ -112,7 +133,7 @@ try {
   if (errors.length) fail('console errors: ' + JSON.stringify(errors));
 
   if (!process.exitCode) {
-    console.log(`✓ E2E PASS · home rendered · couple reveal · chemistry score=${score} · console errors=0`);
+    console.log(`✓ E2E PASS · age gate blocks hash-bypass · home rendered · couple reveal · chemistry score=${score} · console errors=0`);
   }
 } catch (e) {
   fail(e && e.message ? e.message : String(e));

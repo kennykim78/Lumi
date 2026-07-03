@@ -1664,7 +1664,13 @@ export async function boot() {
   trackSessionStart({ language: getLanguage() }); // §8: 부팅 시 1회만
   trackReturnIfDue(savedCount, todayStr()); // T6: 저장 보유자 익일+ 재방문
   initPwa(); // T7: SW 등록 + 방문 카운트 + 조건부 설치 배너(3회+·14일 스누즈)
-  window.addEventListener('hashchange', mount);
+
+  // ★ 라우팅 활성화는 연령 게이트 통과 후에만. hashchange 리스너를 게이트 앞에서 걸면
+  //   해시 변경(딥링크·URL 편집)이 mount 를 호출해 게이트를 우회한다 → 통과 후 등록.
+  const proceed = () => {
+    window.addEventListener('hashchange', mount);
+    mount();
+  };
 
   // T3 연령 게이트: 최초 진입 1회 동의(13+ / VN 16+). 확인 후 재노출 안 함.
   // 최소연령은 locale config 기반(하드코딩 금지). config 로드 실패는 폴백(throw 0).
@@ -1672,11 +1678,11 @@ export async function boot() {
     const root = document.getElementById('app');
     const minAge = await getMinAge(getCountry());
     if (root && !isAgeConfirmed()) {
-      renderAgeGate(root, minAge, mount);
+      renderAgeGate(root, minAge, proceed); // 확인 콜백에서 라우팅 활성화 + 첫 mount
       return;
     }
   }
-  mount();
+  proceed();
 }
 
 // 정적 진입(index.html <script type="module">). 테스트 import 시엔 자동 부팅 방지.
