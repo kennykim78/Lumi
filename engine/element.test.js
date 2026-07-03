@@ -3,7 +3,9 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { elementOf, relation, REL_WEIGHT } from './element.js';
+import { elementOf, dayElement, relation, REL_WEIGHT } from './element.js';
+
+const ELEMENTS = ['wood', 'fire', 'earth', 'metal', 'water'];
 
 test('elementOf: heavenly stem -> element (by year)', () => {
   assert.equal(elementOf('1984-01-01'), 'wood'); // 1984 = jia (wood)
@@ -31,4 +33,45 @@ test('REL_WEIGHT: generate/same positive, control negative', () => {
   assert.ok(REL_WEIGHT.same > 0);
   assert.equal(REL_WEIGHT.neutral, 0);
   assert.ok(REL_WEIGHT.control < 0);
+});
+
+test('dayElement: deterministic (same date -> same element) + valid element', () => {
+  for (const date of ['2026-07-01', '2026-07-02', '2000-01-01', '1984-12-31']) {
+    const e = dayElement(date);
+    assert.ok(ELEMENTS.includes(e), `${date}=${e}`);
+    assert.equal(dayElement(date), e); // stable
+  }
+});
+
+test('dayElement: 10 consecutive days cycle through all 5 elements', () => {
+  // 천간 10일 주기 → 10 연속일에 5 오행이 모두 등장(상생/상극이 실제로 발생).
+  const seen = new Set();
+  // 임의 연속 10일(월 경계 없이 안전한 구간).
+  for (let d = 1; d <= 10; d++) {
+    seen.add(dayElement(`2026-03-${String(d).padStart(2, '0')}`));
+  }
+  assert.equal(seen.size, 5, `expected all 5 elements, got ${[...seen].join(',')}`);
+});
+
+test('dayElement: month/year boundary handled by pure arithmetic (no new Date)', () => {
+  // 인접 천간은 같은 오행 쌍(갑을=목 …) → 관계는 same 또는 generate 만 나온다.
+  // 월/연 경계에서도 이 성질이 깨지지 않아야 한다(불연속 없음).
+  const boundaries = [
+    ['2026-02-28', '2026-03-01'], // 평년 2월 끝 → 3월(윤일 없음)
+    ['2024-02-28', '2024-02-29'], // 윤년 2월 29
+    ['2024-02-29', '2024-03-01'],
+    ['2025-12-31', '2026-01-01'], // 연 경계
+  ];
+  for (const [a, b] of boundaries) {
+    const rel = relation(dayElement(a), dayElement(b));
+    assert.ok(rel === 'same' || rel === 'generate', `${a}->${b}=${rel}`);
+  }
+  // 그리고 경계를 가로지르는 10 연속일도 5 오행을 모두 돈다(불연속 없음의 강한 증거).
+  const seen = new Set();
+  const seq = [
+    '2026-02-25', '2026-02-26', '2026-02-27', '2026-02-28', '2026-03-01',
+    '2026-03-02', '2026-03-03', '2026-03-04', '2026-03-05', '2026-03-06',
+  ];
+  for (const d of seq) seen.add(dayElement(d));
+  assert.equal(seen.size, 5);
 });

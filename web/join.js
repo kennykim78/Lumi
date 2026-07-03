@@ -306,6 +306,7 @@ function renderForm(root, roomId) {
     birthHint: t('birth.hint'),
     nicknameLabel: t('birth.nickname'),
     nicknameHint: t('birth.nicknameHint'),
+    max: todayStr(), // 미래 생일 차단(P0-2)
   });
   wrap.appendChild(birth.el);
 
@@ -329,6 +330,11 @@ function renderForm(root, roomId) {
     if (!b) {
       note.hidden = false;
       note.textContent = t('birth.label');
+      return;
+    }
+    if (!birth.isValid()) {
+      note.hidden = false;
+      note.textContent = t('birth.invalid');
       return;
     }
     note.hidden = true;

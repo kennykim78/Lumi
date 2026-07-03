@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateDaily } from './fortune.js';
 import { toBand, clamp } from './score.js';
+import { elementOf, dayElement, relation } from './element.js';
 
 const DOMAINS = ['overall', 'work', 'money', 'love', 'health'];
 
@@ -86,6 +87,72 @@ test('different dates produce different scores (not all identical)', () => {
   const a = generateDaily(user, '2026-07-01', pack);
   const b = generateDaily(user, '2026-07-02', pack);
   assert.notDeepEqual(a.scores, b.scores);
+});
+
+test('determinism: same birth+date -> identical result (birth in seed)', () => {
+  const pack = dummyPack();
+  const u = { ...user, birth: '1988-08-08' };
+  const first = generateDaily(u, '2026-07-01', pack);
+  for (let i = 0; i < 100; i++) {
+    assert.deepEqual(generateDaily({ ...u }, '2026-07-01', pack), first);
+  }
+});
+
+test('VARIATION: different birth (same date) -> at least some scores differ', () => {
+  const pack = dummyPack();
+  const date = '2026-07-01';
+  // 서로 다른 여러 생일 → 적어도 한 쌍은 scores 가 달라야(생일이 실제 영향).
+  const births = ['1988-01-01', '1990-05-05', '1995-11-11', '2001-02-02', '1977-07-07'];
+  const results = births.map((b) => generateDaily({ ...user, birth: b }, date, pack));
+  let anyDiffer = false;
+  for (let i = 1; i < results.length; i++) {
+    try {
+      assert.deepEqual(results[i].scores, results[0].scores);
+    } catch {
+      anyDiffer = true;
+    }
+  }
+  assert.ok(anyDiffer, 'expected different birthdays to change scores');
+});
+
+/**
+ * 특정 date 에서 dayElement 와 generate/control 관계인 연도를 각각 찾는다.
+ * @param {string} date
+ * @returns {{genBirth:string, ctlBirth:string, dayEl:string}}
+ */
+function findRelBirths(date) {
+  const dayEl = dayElement(date);
+  let genBirth = null;
+  let ctlBirth = null;
+  for (let y = 1960; y <= 2010; y++) {
+    const b = `${y}-06-15`;
+    const rel = relation(elementOf(b), dayEl);
+    if (rel === 'generate' && !genBirth) genBirth = b;
+    if (rel === 'control' && !ctlBirth) ctlBirth = b;
+  }
+  return { genBirth, ctlBirth, dayEl };
+}
+
+test('DIRECTIONALITY: generate-birth outscores control-birth (overall + domain sum)', () => {
+  const pack = dummyPack();
+  // 여러 날짜에 걸쳐 평균적으로 상생 생일 총합 > 상극 생일 총합 이어야 한다
+  // (REL_WEIGHT 부호: 상생 +, 상극 - 를 base 에 가산하므로 결정론적으로 우세).
+  const DOMS = DOMAINS;
+  let genWins = 0;
+  let ctlWins = 0;
+  const dates = ['2026-07-01', '2026-07-05', '2026-07-11', '2026-07-19', '2026-07-23'];
+  for (const date of dates) {
+    const { genBirth, ctlBirth } = findRelBirths(date);
+    assert.ok(genBirth && ctlBirth, `need both births for ${date}`);
+    const g = generateDaily({ ...user, birth: genBirth }, date, pack);
+    const c = generateDaily({ ...user, birth: ctlBirth }, date, pack);
+    const gSum = DOMS.reduce((s, d) => s + g.scores[d], 0);
+    const cSum = DOMS.reduce((s, d) => s + c.scores[d], 0);
+    if (gSum > cSum) genWins++;
+    else if (cSum > gSum) ctlWins++;
+  }
+  // 가중폭이 base 난수 편차보다 도메인 합에서 우세 → 상생이 다수 승.
+  assert.ok(genWins > ctlWins, `generate should win more (${genWins} vs ${ctlWins})`);
 });
 
 test('all scores within [1,100]', () => {

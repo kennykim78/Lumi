@@ -13,10 +13,11 @@
  * @typedef {import('./types').SavedPerson} SavedPerson
  */
 
-import { dailySeed, hashSeed, rng } from './seed.js';
+import { hashSeed, rng } from './seed.js';
 import { toBand, clamp } from './score.js';
 import { personFromRaw } from './person.js';
 import { generatePairwise } from './relationship.js';
+import { elementOf, dayElement, relation, REL_WEIGHT } from './element.js';
 
 /** @type {DomainKey[]} */
 const DOMAINS = ['overall', 'work', 'money', 'love', 'health'];
@@ -119,7 +120,13 @@ function highestDomain(scores) {
 }
 
 /**
- * 오늘의 운세를 생성. 결정론(dailySeed(user.id,date)) · 순수함수.
+ * 오늘의 운세를 생성. 결정론(hashSeed(`${user.birth||user.id}:${date}`)) · 순수함수.
+ *
+ * 불변 #3 갱신: 데일리 시드 = hashSeed(생일:date)(생일 있으면 생일, 없으면 anonId 폴백).
+ * → 생일이 바뀌면 결과가 바뀐다(과거엔 anonId 만 써서 생일이 결과에 무영향이었음).
+ * 오행 가중: 사용자 오행(생년 천간)과 그날 오행(일진 근사)의 상생/상극을 점수에 반영
+ * (상생일=전반 가점 · 상극일=감점) → "오행 상생상극" 비전이 실제로 체감된다.
+ *
  * @param {User} user 사용자
  * @param {string} date 'YYYY-MM-DD' (호출자 주입)
  * @param {object} pack 로드된 content/{locale} 콘텐츠 팩
@@ -127,18 +134,28 @@ function highestDomain(scores) {
  * @returns {DailyFortune} 오늘의 운세
  */
 export function generateDaily(user, date, pack, savedPeople) {
-  const seed = dailySeed(user.id, date);
+  // 생일이 결과에 실제로 영향을 주도록 시드에 반영(폴백: anon id).
+  const seed = hashSeed(`${user.birth || user.id}:${date}`);
   const rand = rng(seed);
   const persona = user.mode;
 
+  // 오행 가중치: 사용자 오행 vs 그날 오행(일진 근사)의 관계 → REL_WEIGHT.
+  // birth 없으면 가중 0(neutral) — 폴백 사용자도 안전.
+  const userEl = user.element || (user.birth ? elementOf(user.birth) : null);
+  const dayEl = dayElement(date);
+  const elWeight = userEl ? REL_WEIGHT[relation(userEl, dayEl)] : 0;
+
   // 1) 도메인 점수: 두 난수 평균 → 중앙편향(중간이 잘 나옴). 1~100.
+  //    오행 가중을 base 에 더한 뒤 clamp(상생일=전 도메인 가점 · 상극일=감점).
   /** @type {Record<DomainKey, number>} */
   const scores = /** @type {any} */ ({});
   for (const d of DOMAINS) {
-    scores[d] = clamp(Math.round(((rand() + rand()) / 2) * 99) + 1);
+    const base = Math.round(((rand() + rand()) / 2) * 99) + 1;
+    scores[d] = clamp(base + elWeight);
   }
 
   // 2) 페르소나 보정: office/student 는 총운에 work 가중.
+  //    (오행 가중이 이미 반영된 overall/work 를 블렌드 → 순서상 가중이 유지된다.)
   if (persona !== 'general') {
     scores.overall = clamp(Math.round(scores.overall * 0.6 + scores.work * 0.4));
   }

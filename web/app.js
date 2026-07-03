@@ -469,6 +469,7 @@ function renderToday() {
     birthLabel: t('birth.label'),
     birthHint: t('birth.hint'),
     showNickname: false,
+    max: todayStr(), // 미래 생일 차단(P0-2)
   });
   wrap.appendChild(input.el);
 
@@ -508,6 +509,12 @@ function renderToday() {
       note.textContent = t('today.needBirth');
       return;
     }
+    if (!input.isValid()) {
+      // P0-2: 미래·비정상 연도 차단(엔진에 무의미 입력 전달 방지).
+      note.hidden = false;
+      note.textContent = t('birth.invalid');
+      return;
+    }
     note.hidden = true;
 
     const date = todayStr();
@@ -517,8 +524,8 @@ function renderToday() {
     // 콘텐츠 팩(로케일). 404/빈 → graceful(엔진이 빈 fragment/action 반환 → TodayCard 빈 상태).
     const pack = await loadFortunePack(language);
 
-    // 불변 #3: 하루 고정·1회 생성 후 캐시. anon id·date 로 키 → 리로드 후에도 동일.
-    const daily = memo(`today:${user.id}:${date}`, () => generateDaily(user, date, pack));
+    // 불변 #3(갱신): 데일리 시드 = hashSeed(birth:date) → memo 키도 birth 포함(생일 바뀌면 재계산).
+    const daily = memo(`today:${user.id}:${birth}:${date}`, () => generateDaily(user, date, pack));
 
     resultSlot.replaceChildren(TodayCard({ daily, emphasis, ...todayLabels }));
     trackFortuneReveal(); // fortune_reveal 계측
@@ -608,12 +615,14 @@ function renderCouple() {
   wrap.appendChild(screenHeader(t('couple.title')));
   wrap.appendChild(el('p', 't-body t-muted', t('couple.intro')));
 
+  const coupleMax = todayStr(); // 미래 생일 차단(P0-2)
   const inputA = BirthInput({
     groupLabel: t('couple.personA'),
     birthLabel: t('birth.label'),
     birthHint: t('birth.hint'),
     nicknameLabel: t('birth.nickname'),
     nicknameHint: t('birth.nicknameHint'),
+    max: coupleMax,
   });
   const inputB = BirthInput({
     groupLabel: t('couple.personB'),
@@ -621,6 +630,7 @@ function renderCouple() {
     birthHint: t('birth.hint'),
     nicknameLabel: t('birth.nickname'),
     nicknameHint: t('birth.nicknameHint'),
+    max: coupleMax,
   });
   wrap.append(inputA.el, inputB.el);
 
@@ -642,6 +652,11 @@ function renderCouple() {
     if (!a.birth || !b.birth) {
       note.hidden = false;
       note.textContent = t('couple.needBoth');
+      return;
+    }
+    if (!inputA.isValid() || !inputB.isValid()) {
+      note.hidden = false;
+      note.textContent = t('birth.invalid');
       return;
     }
     note.hidden = true;
@@ -963,6 +978,7 @@ function renderParty(roomId) {
     birthHint: t('birth.hint'),
     nicknameLabel: t('birth.nickname'),
     nicknameHint: t('birth.nicknameHint'),
+    max: todayStr(), // 미래 생일 차단(P0-2)
   });
   wrap.appendChild(hostInput.el);
 
@@ -1003,6 +1019,11 @@ function renderParty(roomId) {
     const host = hostInput.read();
     if (!host.birth) {
       syncGate();
+      return;
+    }
+    if (!hostInput.isValid()) {
+      note.hidden = false;
+      note.textContent = t('birth.invalid');
       return;
     }
     note.hidden = true;

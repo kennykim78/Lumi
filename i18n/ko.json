@@ -105,7 +105,8 @@
     "label": "생년월일",
     "hint": "예) 1996-04-12",
     "nickname": "부를 이름",
-    "nicknameHint": "닉네임 (선택)"
+    "nicknameHint": "닉네임 (선택)",
+    "invalid": "생년월일을 확인해 주세요 (미래 날짜는 넣을 수 없어요)"
   },
   "band": {
     "good": "좋아요",

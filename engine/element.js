@@ -70,6 +70,57 @@ export function elementOf(birth) {
 }
 
 /**
+ * 'YYYY-MM-DD' → 그날 천간의 오행(일진 근사).
+ *
+ * 근사(천간 10일 주기): 정밀 만세력(진짜 일진)은 범위 밖 — Tier3 에서 천문 정밀화.
+ * 진짜 일진 대신 그레고리력 순수 일수(days-from-fixed-epoch)를 10 으로 나눈
+ * 나머지를 천간 인덱스로 삼아 목→화→토→금→수가 실제로 순환하게 한다
+ * (연속 10일이면 천간 5 오행이 모두 등장 → 상생/상극이 실제로 발생).
+ *
+ * 순수·결정론: new Date 금지 → 날짜 문자열을 산술로만 파싱하고, 그레고리력
+ * 규칙(윤년 포함)으로 고정 에폭(0000-03-01)부터의 일수를 직접 계산한다.
+ * 기준 천간 오프셋은 상수(EPOCH_STEM_OFFSET)로 캘리브레이션.
+ *
+ * @param {string} date 'YYYY-MM-DD'
+ * @returns {Element} 그날 천간의 오행
+ */
+export function dayElement(date) {
+  const s = String(date);
+  const y = parseInt(s.slice(0, 4), 10);
+  const m = parseInt(s.slice(5, 7), 10);
+  const d = parseInt(s.slice(8, 10), 10);
+  const days = fixedFromGregorian(y, m, d);
+  const stem = (((days + EPOCH_STEM_OFFSET) % 10) + 10) % 10;
+  return STEM_ELEMENT[stem];
+}
+
+/**
+ * 고정 에폭(0000-03-01 = day 0)부터 (y,m,d)까지의 순수 일수.
+ * 3월을 연초로 옮기는 고전 기법으로 윤년/월 길이를 산술만으로 처리(new Date 불필요).
+ * @param {number} y 연
+ * @param {number} m 월(1~12)
+ * @param {number} d 일
+ * @returns {number} 에폭으로부터의 일수(정수)
+ */
+function fixedFromGregorian(y, m, d) {
+  // 1,2월을 전년도의 13,14월로 취급 → 윤일이 항상 "연말"에 오도록.
+  const a = m <= 2 ? 1 : 0;
+  const yy = y - a;
+  const mm = m + 12 * a; // 3..14
+  // 3월부터의 월 누적일(고전 상수식): (153*(mm-3)+2)/5.
+  const monthDays = Math.floor((153 * (mm - 3) + 2) / 5);
+  const yearDays = 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400);
+  return yearDays + monthDays + (d - 1);
+}
+
+/**
+ * dayElement 캘리브레이션 오프셋(근사 일진의 위상 기준점). 상수.
+ * fixedFromGregorian 은 자체 스케일이므로, 이 값으로 천간 위상만 이동한다.
+ * (근사이므로 절대 위상보다 "5 오행이 매 10일 순환"하는 성질이 계약이다.)
+ */
+const EPOCH_STEM_OFFSET = 0;
+
+/**
  * 두 오행 사이의 관계(상생/상극/비화/중립)를 도출.
  * @param {Element} a 한쪽 오행
  * @param {Element} b 다른쪽 오행

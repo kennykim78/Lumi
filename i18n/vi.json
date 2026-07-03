@@ -105,7 +105,8 @@
     "label": "Ngày sinh",
     "hint": "VD) 1996-04-12",
     "nickname": "Tên gọi",
-    "nicknameHint": "Biệt danh (tùy chọn)"
+    "nicknameHint": "Biệt danh (tùy chọn)",
+    "invalid": "Hãy kiểm tra lại ngày sinh (không dùng ngày trong tương lai)"
   },
   "band": {
     "good": "Tốt",

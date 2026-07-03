@@ -19,7 +19,7 @@
 
 1. **엔진은 국가·로케일 무관 + 포터블 JS.** 콘텐츠 텍스트·PHP 의존성·DOM을 엔진(`engine/`)에 넣지 않는다. 구조(domain/band/persona/element/relation)만. (RN 무손실 포팅 전제)
 2. **UI 텍스트 하드코딩 0.** 모든 노출 문자열은 `t()` 키 또는 콘텐츠 팩(`content/{locale}/*.json`) 경유.
-3. **결정론 시드.** 데일리 = `hashSeed(userId:date)`, 궁합 = `hashSeed(정렬페어:ctx)`(ctx=roomId 또는 date, 정렬로 대칭). 생성 1회 후 캐시.
+3. **결정론 시드.** 데일리 = `hashSeed(birth:date)`(생일 기반·오행 상생상극 가중; 생일 없으면 anonId 폴백), 궁합 = `hashSeed(정렬페어:ctx)`(ctx=roomId 또는 date, 정렬로 대칭). 생성 1회 후 캐시.
 4. **상황(감정)으로 진입.** 첫 화면은 기능 메뉴가 아니라 상황 카드(😊심심 🤝친목 🍺모임 ❤️소개팅 💼회사). 단골 빠른 재진입 병행.
 5. **사람 저장은 결과지 시작이 아니다.** 선입력 강요 금지 — 공유·사용의 부산물로 누적.
 6. **러버블 코어 우선.** 케미 보드 루프(B3) 하나를 끝까지 완성·검증한 뒤 확장. 코어 검증 전 유료 리포트·네트워크 풀빌드 금지. (Phase 0 콘텐츠 검증은 빌드와 병렬.)
@@ -71,3 +71,4 @@ B0(병렬·비개발: 케미카드 SNS 검증) · **B1 스캐폴딩**(Cafe24 PHP
 | 2026-06-30 | 하네스 초기 구성 — 에이전트 6 + lumi-* 스킬 7 | `.claude/` | 하네스 이식 |
 | 2026-06-30 | v2/v4 피벗 정렬 (데일리→관계 플랫폼, 불변 3→6) | `CLAUDE.md` | 기획 v2/v4 진화 |
 | 2026-06-30 | **웹-우선 PHP 스택 확정 정렬** — RN+Expo+Firestore → Cafe24 PHP+MySQL 웹 우선, 포터블 JS 엔진, Firestore→PHP REST 폴링, 폴더 재구성(public/web/engine/api/content/i18n/locale/cron/sql), 광고 검증기 생략. backend-engineer(PHP) 추가 | `CLAUDE.md`·`.claude/agents/*`·edit-guard·lumi-* | lumi-plan-v2 스택 결정 확정 |
+| 2026-07-03 | **P0 운세 엔진 수정** — 솔로 데일리 시드 `userId:date`→`birth:date`(생일 실반영) + `generateDaily` 오행 상생상극 가중(REL_WEIGHT) 배선 + `dayElement(date)` 추가 + 생년월일 검증(min/max·isValid, 미래 차단). 불변 #3 데일리 시드 계약 갱신 | `engine/*`·`web/*`·`i18n/*` | 생일이 운세를 안 바꾸던 결함(솔로 운세 오행 미사용) 수정 |
