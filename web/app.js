@@ -41,7 +41,7 @@ import { RoomCode } from './ui/RoomCode.js';
 import { Roster } from './ui/Roster.js';
 import { SavePersonRow } from './ui/SavePersonRow.js';
 import { PersonCard } from './ui/PersonCard.js';
-import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack } from './contentClient.js';
+import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack } from './contentClient.js';
 import { memo } from './engineCache.js';
 import { getSoloUser, getSelfPerson, getSelfBirth } from './identity.js';
 import { generateDaily } from '../engine/fortune.js';
@@ -1498,6 +1498,67 @@ function renderNotFound() {
   return wrap;
 }
 
+/* ── 개인정보처리방침(T4) ─────────────────────────────────────────
+ * 스코프: 개인정보처리방침만. 화면 크롬은 t('legal.*') 키, 본문은 content legal 팩 경유
+ * (하드코딩 0). renderHistory 처럼 동기 골격 + 비동기 슬롯 채움. 팩 부재 시 graceful 안내.
+ */
+function renderPrivacyPolicy() {
+  const wrap = el('section', 'stack--loose stack');
+
+  const back = el('a', 't-caption t-muted', t('common.back'));
+  back.href = '#/settings';
+  wrap.appendChild(back);
+
+  wrap.appendChild(screenHeader(t('legal.privacyTitle')));
+
+  // 본문 슬롯(비동기 채움).
+  const slot = el('div', 'stack');
+  slot.appendChild(el('p', 't-caption t-faint', t('common.loading')));
+  wrap.appendChild(slot);
+
+  renderPrivacyBody(slot);
+  return wrap;
+}
+
+/**
+ * 개인정보처리방침 본문 비동기 채움: loadLegalPack → intro/최종수정/검토고지/섹션 렌더.
+ * 팩 부재(404·빈)면 graceful 안내 1줄. 본문 문자열은 전부 팩에서(하드코딩 0),
+ * 라벨(최종수정 등)만 t() 키.
+ * @param {HTMLElement} slot 채울 슬롯
+ */
+async function renderPrivacyBody(slot) {
+  const language = getLanguage();
+  const pack = await loadLegalPack(language);
+  const privacy = pack && pack.privacy && typeof pack.privacy === 'object' ? pack.privacy : null;
+
+  if (!privacy) {
+    slot.replaceChildren(el('p', 't-body-relaxed t-muted', t('legal.unavailable')));
+    return;
+  }
+
+  const nodes = [];
+
+  if (privacy.updatedAt) {
+    nodes.push(el('p', 't-caption t-muted', `${t('legal.updatedAt')} ${privacy.updatedAt}`));
+  }
+  if (privacy.reviewNotice) {
+    nodes.push(el('p', 't-caption t-faint', privacy.reviewNotice));
+  }
+  if (privacy.intro) {
+    nodes.push(el('p', 't-body-relaxed', privacy.intro));
+  }
+
+  for (const s of Array.isArray(privacy.sections) ? privacy.sections : []) {
+    if (!s || typeof s !== 'object') continue;
+    const sec = el('section', 'stack--tight stack');
+    if (s.heading) sec.appendChild(el('h2', 't-h2', s.heading));
+    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));
+    nodes.push(sec);
+  }
+
+  slot.replaceChildren(...nodes);
+}
+
 /* ── 지난 모임(T4) ──────────────────────────────────────────────── */
 
 /** 홈 지난 모임 목록 행(탭 → 상세). 표시는 닉네임·날짜뿐(당사자 노출 0). */
@@ -1640,6 +1701,10 @@ function resolve(hash) {
       return () => renderHistory(seg[1]); // 지난 모임 상세(:roomId)
     case 'settings':
       return () => renderSettings();
+    case 'legal':
+      // 스코프: 개인정보처리방침만(seg[1]==='privacy'). 그 외 legal 경로는 미정의.
+      if (seg[1] === 'privacy') return () => renderPrivacyPolicy();
+      return () => renderNotFound();
     default:
       return () => renderNotFound();
   }

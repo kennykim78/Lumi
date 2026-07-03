@@ -43,7 +43,7 @@
     "needSelf": "[VI-TODO] Xem vận hôm nay trước để mở bảng xếp hạng hợp cạ mỗi ngày"
   },
   "install": {
-    "title": "[VI-TODO] Thêm Lumi vào màn hình chính",
+    "title": "[VI-TODO] Thêm Yeona vào màn hình chính",
     "body": "[VI-TODO] Hợp cạ mỗi ngày, nhanh như một ứng dụng",
     "cta": "[VI-TODO] Thêm",
     "dismiss": "[VI-TODO] Để sau"
@@ -218,7 +218,7 @@
     "langKo": "한국어",
     "langVi": "Tiếng Việt",
     "country": "Quốc gia",
-    "about": "Về Lumi",
+    "about": "Về Yeona",
     "placeholder": "Màn hình cài đặt sắp ra mắt",
     "spicyOptOut": "[VI-TODO] Tắt thẻ cay",
     "spicyOptOutHint": "[VI-TODO] Bật để không hiện thẻ trêu đùa cay ở bất kỳ đâu",
@@ -231,9 +231,14 @@
     "deleteConfirmYes": "[VI-TODO] Xóa tất cả",
     "privacy": "[VI-TODO] Chính sách quyền riêng tư"
   },
+  "legal": {
+    "privacyTitle": "[VI-TODO] Chính sách quyền riêng tư",
+    "updatedAt": "[VI-TODO] Cập nhật lần cuối",
+    "unavailable": "[VI-TODO] Hiện chưa tải được nội dung chính sách. Vui lòng thử lại sau"
+  },
   "ageGate": {
     "title": "[VI-TODO] Khoan đã, xác nhận độ tuổi",
-    "body": "[VI-TODO] Lumi chỉ dành cho người từ {age} tuổi trở lên",
+    "body": "[VI-TODO] Yeona chỉ dành cho người từ {age} tuổi trở lên",
     "confirm": "[VI-TODO] Tôi từ {age} tuổi trở lên",
     "decline": "[VI-TODO] Chưa đủ tuổi",
     "blocked": "[VI-TODO] Hẹn gặp lại khi bạn lớn hơn một chút"

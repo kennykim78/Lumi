@@ -43,7 +43,7 @@
     "needSelf": "오늘의 운세를 먼저 보면 매일 케미 순위가 열려요"
   },
   "install": {
-    "title": "홈 화면에 루미 추가",
+    "title": "홈 화면에 Yeona 추가",
     "body": "매일 여는 오늘의 케미, 앱처럼 빠르게",
     "cta": "추가",
     "dismiss": "나중에"
@@ -218,7 +218,7 @@
     "langKo": "한국어",
     "langVi": "Tiếng Việt",
     "country": "국가",
-    "about": "루미 정보",
+    "about": "Yeona 정보",
     "placeholder": "설정 화면은 곧 준비됩니다",
     "spicyOptOut": "매운맛 카드 끄기",
     "spicyOptOutHint": "켜면 장난스러운 매운맛 카드가 어디서도 나오지 않아요",
@@ -231,9 +231,14 @@
     "deleteConfirmYes": "모두 삭제",
     "privacy": "개인정보처리방침"
   },
+  "legal": {
+    "privacyTitle": "개인정보처리방침",
+    "updatedAt": "최종 수정일",
+    "unavailable": "지금은 방침 내용을 불러오지 못했어요. 잠시 후 다시 확인해주세요"
+  },
   "ageGate": {
     "title": "잠깐, 나이를 확인해요",
-    "body": "루미는 만 {age}세 이상만 이용할 수 있어요",
+    "body": "Yeona는 만 {age}세 이상만 이용할 수 있어요",
     "confirm": "만 {age}세 이상이에요",
     "decline": "아직 아니에요",
     "blocked": "조금 더 자란 뒤에 다시 만나요"

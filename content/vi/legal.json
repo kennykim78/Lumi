@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "privacy": {
+    "updatedAt": "2026-07-03",
+    "reviewNotice": "[VI-TODO] Bản thảo này cần được chuyên gia pháp lý rà soát trước khi áp dụng (LEGAL-REVIEW).",
+    "intro": "[VI-TODO] Yeona (sau đây gọi là 'Dịch vụ') trân trọng quyền riêng tư của người dùng và tuân thủ các quy định pháp luật liên quan. Chính sách này giải thích Dịch vụ thu thập, sử dụng, lưu trữ và hủy thông tin nào và như thế nào. Dịch vụ được thiết kế để sử dụng ẩn danh mà không cần đăng nhập hay tài khoản.",
+    "sections": [
+      {
+        "heading": "[VI-TODO] 1. Các mục thông tin cá nhân thu thập",
+        "body": "[VI-TODO] Dịch vụ chỉ thu thập thông tin tối thiểu trong phạm vi người dùng tự nhập. (1) Ngày sinh — dùng để tính vận mệnh, độ hợp và chemistry. (2) Biệt danh (tùy chọn) — chỉ để hiển thị, không nhập vẫn dùng được. (3) Thông tin người đã lưu — nếu người dùng chọn lưu, biệt danh và ngày sinh của người đó được lưu trên thiết bị (thông tin bên thứ ba được thu thập tối thiểu và mặc định giữ riêng tư). (4) Dữ liệu tham gia phòng tiệc — ngày sinh, biệt danh nhập khi vào phòng. (5) Định danh thiết bị ẩn danh — một mã ẩn danh lưu trong bộ nhớ trình duyệt (localStorage). (6) Thống kê sử dụng ẩn danh — các chỉ số tổng hợp ẩn danh để cải thiện dịch vụ."
+      },
+      {
+        "heading": "[VI-TODO] 2. Phương thức thu thập",
+        "body": "[VI-TODO] Dịch vụ không thu thập tài khoản, số điện thoại hay tên thật và không yêu cầu đăng nhập. Mọi thông tin do người dùng tự nhập hoặc được tạo/ghi nhận ẩn danh trong quá trình sử dụng."
+      },
+      {
+        "heading": "[VI-TODO] 3. Mục đích sử dụng",
+        "body": "[VI-TODO] Thông tin thu thập chỉ được dùng để: (1) tính và hiển thị vận mệnh, độ hợp, chemistry theo phương pháp tất định; (2) cung cấp tính năng phòng tiệc (bảng chemistry nhiều người); (3) thống kê sử dụng ẩn danh để cải thiện chất lượng. Không dùng để nhận dạng cá nhân cho quảng cáo, tiếp thị."
+      },
+      {
+        "heading": "[VI-TODO] 4. Lưu trữ và hủy dữ liệu",
+        "body": "[VI-TODO] Dữ liệu phòng tiệc tự động xóa sau một thời gian (hủy tự động khi phòng hết hạn). Dữ liệu lưu trên thiết bị (ngày sinh, biệt danh, người đã lưu, lịch sử) có thể tự xóa qua chức năng 'Xóa dữ liệu của tôi' trong Cài đặt, đồng thời yêu cầu xóa dữ liệu liên quan đã gửi lên máy chủ."
+      },
+      {
+        "heading": "[VI-TODO] 5. Cung cấp cho bên thứ ba",
+        "body": "[VI-TODO] Dịch vụ không bán hay cung cấp thông tin cá nhân ra bên ngoài. Trong phạm vi cần thiết để vận hành, việc xử lý được ủy thác cho: Google (phân tích thống kê ẩn danh qua GA4), Cafe24 (lưu trữ dịch vụ). Bên nhận ủy thác chỉ xử lý trong phạm vi được ủy thác."
+      },
+      {
+        "heading": "[VI-TODO] 6. Quyền của người dùng",
+        "body": "[VI-TODO] Người dùng có thể xem và xóa thông tin của mình bất kỳ lúc nào. Việc xóa thực hiện qua chức năng 'Xóa dữ liệu của tôi' trong Cài đặt, khi đó toàn bộ người đã lưu và lịch sử sử dụng sẽ bị xóa."
+      },
+      {
+        "heading": "[VI-TODO] 7. Độ tuổi sử dụng",
+        "body": "[VI-TODO] Dịch vụ dành cho người từ 13 tuổi trở lên. Tại Việt Nam, dành cho người từ 16 tuổi trở lên."
+      },
+      {
+        "heading": "[VI-TODO] 8. Liên hệ",
+        "body": "[VI-TODO] Mọi thắc mắc về xử lý thông tin cá nhân, vui lòng liên hệ. [LEGAL-REVIEW: cần xác định thông tin doanh nghiệp và người phụ trách bảo vệ dữ liệu cá nhân]"
+      }
+    ]
+  }
+}
