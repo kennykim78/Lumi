@@ -4,8 +4,10 @@
  * lumi-plan-v2 §8 KPI. 웹=GA4, 네이티브 전환 시 Firebase Analytics 로 동일 이벤트명 재사용.
  * 공유율(card_share_tap/share_complete)·저장률(person_save)이 최우선 신호.
  *
- * 측정 ID는 index.html gtag 스니펫의 플레이스홀더(G-PLACEHOLDER). 실 ID 주입은 배선 단계(D-3).
- * session_start 만 부팅 시 1회 발화 — 나머지는 상수 정의 + 발화 헬퍼(seam, 호출은 B3~B5).
+ * 측정 ID는 코드에 박지 않는다(하드코딩 0) — index.html/join.html 이 window.LUMI_CONFIG.gaId
+ * (배포 config, apiBase 와 동일 seam)를 읽어 gtag 를 동적 적재한다. 미설정(로컬/프리뷰)이면
+ * 스니펫 미적재 → 아래 track() 이 무음(회귀 0).
+ * session_start 는 부팅 시 1회 — 나머지는 상수 정의 + 발화 헬퍼(호출은 각 흐름에서 배선).
  */
 
 /** §8 이벤트명 상수(오타·드리프트 방지 단일 출처). */
@@ -20,6 +22,9 @@ export const EVENTS = Object.freeze({
   FORTUNE_REVEAL: 'fortune_reveal',
   REPORT_PURCHASE: 'report_purchase', // (step, pair_key…) ★ 유료 리포트 퍼널
   DROP_OFF: 'drop_off',
+  PARTY_TO_SAVE: 'party_to_save', // (relation) ★ 북극성 퍼널: 파티 → 사람 저장 (T6)
+  SAVE_TO_RETURN: 'save_to_return', // (days_away) ★ 리텐션: 저장 보유자 익일+ 재방문 (T6)
+  HISTORY_VIEW: 'history_view', // 지난 모임 상세 조회 (T6)
 });
 
 /** gtag 존재 여부(스니펫 미적재/CI 환경에서 안전). */
@@ -93,4 +98,55 @@ export function trackFortuneReveal() {
 
 export function trackDropOff(screen) {
   track(EVENTS.DROP_OFF, { screen });
+}
+
+/* ── T6 북극성 퍼널·리텐션 계측 ─────────────────────────────────── */
+
+/**
+ * ★ 북극성 퍼널: 파티(보드) 결과에서 사람 저장이 발생. person_save 와 별개로
+ * "파티 유래 저장" 만 집계해 파티→관계 축적 전환율을 본다.
+ * @param {string} relation saved_people.relation enum('friend'|'partner'|'work'|'group')
+ */
+export function trackPartyToSave(relation) {
+  track(EVENTS.PARTY_TO_SAVE, { relation });
+}
+
+/**
+ * ★ 리텐션: 저장 보유자가 마지막 방문 다음날 이후 재방문(부팅 시 1회).
+ * @param {number} daysAway 마지막 방문일로부터 경과일(정수)
+ */
+export function trackSaveToReturn(daysAway) {
+  track(EVENTS.SAVE_TO_RETURN, { days_away: daysAway });
+}
+
+/** 지난 모임 상세(유효 스냅샷) 조회 1회. */
+export function trackHistoryView() {
+  track(EVENTS.HISTORY_VIEW);
+}
+
+/**
+ * saved_count 를 GA4 사용자 속성 버킷 문자열로(카디널리티 억제).
+ * 버킷: 0 / 1 / 2-3 / 4-7 / 8-15 / 16+. 북극성 KPI 의 유일 계측 지점.
+ * @param {number} n 저장 인원 수
+ * @returns {string}
+ */
+export function bucketSavedCount(n) {
+  const c = Number.isFinite(n) ? n : 0;
+  if (c <= 0) return '0';
+  if (c === 1) return '1';
+  if (c <= 3) return '2-3';
+  if (c <= 7) return '4-7';
+  if (c <= 15) return '8-15';
+  return '16+';
+}
+
+/**
+ * GA4 사용자 속성 `saved_count`(버킷) 설정 — 세션 시작 시 1회.
+ * 스니펫 미적재(로컬/프리뷰)면 무음. 이후 이벤트·세션에 속성이 부착된다.
+ * @param {number} count 저장 인원 수
+ */
+export function setSavedCountProperty(count) {
+  const g = gtag();
+  if (!g) return;
+  g('set', 'user_properties', { saved_count: bucketSavedCount(count) });
 }

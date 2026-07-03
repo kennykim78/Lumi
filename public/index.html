@@ -24,18 +24,26 @@
     -->
     <script src="./config.js"></script>
 
-    <!-- GA4 gtag (lumi-plan-v2 §8). 측정 ID는 플레이스홀더(D-3에서 실 ID 주입). -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-PLACEHOLDER"
-    ></script>
+    <!-- GA4 gtag (lumi-plan-v2 §8). 측정 ID는 config 주입(window.LUMI_CONFIG.gaId,
+         위 config.js) — 코드에 ID 리터럴 없음(하드코딩 0). 미설정(로컬/프리뷰)이면 GA 미적재
+         → web/analytics.js track() 이 무음(회귀 0). -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag() {
         window.dataLayer.push(arguments);
       }
-      gtag('js', new Date());
-      gtag('config', 'G-PLACEHOLDER', { send_page_view: false });
+      (function () {
+        var id = (window.LUMI_CONFIG && window.LUMI_CONFIG.gaId) || '';
+        if (!id) return; // ID 없음 → GA 미적재(로컬/프리뷰 안전)
+        var s = document.createElement('script');
+        s.async = true;
+        s.src =
+          'https://www.googletagmanager.com/gtag/js?id=' +
+          encodeURIComponent(id);
+        document.head.appendChild(s);
+        gtag('js', new Date());
+        gtag('config', id, { send_page_view: false });
+      })();
     </script>
   </head>
   <body>

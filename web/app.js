@@ -19,6 +19,10 @@ import {
   trackDropOff,
   trackReportPurchase,
   trackPersonSave,
+  trackPartyToSave,
+  trackSaveToReturn,
+  trackHistoryView,
+  setSavedCountProperty,
 } from './analytics.js';
 import { SituationCard } from './ui/SituationCard.js';
 import { ChemistryCard } from './ui/ChemistryCard.js';
@@ -142,6 +146,47 @@ function todayStr() {
   const d = new Date();
   const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/** T6 마지막 방문일 저장 키(save_to_return 판정용). */
+const LAST_VISIT_KEY = 'lumi:lastVisitDate';
+
+/** 두 'YYYY-MM-DD' 간 경과일(>=0). save_to_return days_away 파라미터. */
+function daysBetween(fromStr, toStr) {
+  const a = new Date(`${fromStr}T00:00:00`);
+  const b = new Date(`${toStr}T00:00:00`);
+  const ms = b.getTime() - a.getTime();
+  return Number.isFinite(ms) ? Math.max(0, Math.round(ms / 86400000)) : 0;
+}
+
+/**
+ * T6 save_to_return: 저장 보유자(>=1)가 마지막 방문 '다음날 이후' 재방문 시 1회 발화.
+ * 그 뒤 방문일을 오늘로 갱신(멱등). localStorage 차단 시 조용히 무시.
+ * @param {number} savedCount 저장 인원 수
+ * @param {string} today 오늘 'YYYY-MM-DD'
+ */
+function trackReturnIfDue(savedCount, today) {
+  let store = null;
+  try {
+    store = typeof localStorage !== 'undefined' ? localStorage : null;
+  } catch {
+    store = null;
+  }
+  if (!store) return;
+  let last = '';
+  try {
+    last = store.getItem(LAST_VISIT_KEY) || '';
+  } catch {
+    last = '';
+  }
+  if (savedCount >= 1 && last && last < today) {
+    trackSaveToReturn(daysBetween(last, today));
+  }
+  try {
+    store.setItem(LAST_VISIT_KEY, today);
+  } catch {
+    /* noop */
+  }
 }
 
 /** 화면 공통 헤더(타이틀은 t() 값). */
@@ -524,9 +569,10 @@ function personRelationOptions() {
  * 결과(궁합·보드)에서 한 사람을 "저장" 하는 액션 행(부산물 저장 · 강요 아님).
  * 이미 결과가 쓴 birth·nickname 을 재사용 — 선입력 폼 아님(불변 #5).
  * @param {{nickname?:string, birth:string}} person 저장 대상
+ * @param {'result'|'party'} [origin] 저장이 발생한 맥락(파티 유래면 북극성 퍼널 계측)
  * @returns {HTMLElement}
  */
-function saveRowFor(person) {
+function saveRowFor(person, origin = 'result') {
   return SavePersonRow({
     person,
     saveLabel: t('save.person'),
@@ -538,6 +584,7 @@ function saveRowFor(person) {
       // 로컬 우선 저장(부산물). relation 은 서버 enum 화이트리스트와 동일.
       savePerson({ nickname: person.nickname, birth: person.birth, relation });
       trackPersonSave(relation); // ★ 저장률 KPI
+      if (origin === 'party') trackPartyToSave(relation); // ★ 북극성 퍼널: 파티→저장 (T6)
     },
   });
 }
@@ -1081,7 +1128,7 @@ function mountHostRoom(slot, roomId, code) {
     for (const m of latestRoom.members || []) {
       if (m && m.birth) {
         sawSavable = true;
-        savePeopleSection.appendChild(saveRowFor({ nickname: m.nickname, birth: m.birth }));
+        savePeopleSection.appendChild(saveRowFor({ nickname: m.nickname, birth: m.birth }, 'party'));
       }
     }
 
@@ -1252,6 +1299,7 @@ function renderHistory(roomId) {
     wrap.appendChild(el('p', 't-body-relaxed t-muted', t('home.emptyRecent')));
     return wrap;
   }
+  trackHistoryView(); // T6: 지난 모임 상세(유효 스냅샷) 조회 1회
 
   wrap.appendChild(el('p', 't-caption t-muted', snap.date || ''));
 
@@ -1384,7 +1432,10 @@ function mount() {
 export async function boot() {
   await initI18n(); // navigator.language 자동 감지
   document.documentElement.lang = getLanguage();
+  const savedCount = listPeople().length;
+  setSavedCountProperty(savedCount); // T6: 북극성 KPI 사용자 속성(이벤트보다 먼저)
   trackSessionStart({ language: getLanguage() }); // §8: 부팅 시 1회만
+  trackReturnIfDue(savedCount, todayStr()); // T6: 저장 보유자 익일+ 재방문
   initPwa(); // T7: SW 등록 + 방문 카운트 + 조건부 설치 배너(3회+·14일 스누즈)
   window.addEventListener('hashchange', mount);
   mount();

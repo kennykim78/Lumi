@@ -15,5 +15,11 @@
  * 주의: apiBase 는 공개 URL(비밀 아님) 이지만, config.js 를 gitignore 해
  *       로컬(빈값) 과 프로덕션(Cafe24 URL) 을 분리한다. 이 값은 UI 카피가 아닌
  *       배포 설정이므로 i18n t() 대상이 아니다(불변 #2).
+ *
+ * gaId (T6):
+ *   ''(빈 문자열, 기본) = GA4 미적재(로컬/프리뷰) → analytics.js 무음(회귀 0).
+ *   'G-XXXXXXXXXX'      = index.html/join.html 이 gtag 를 동적 적재하고 이 ID로 config.
+ *   GA4 측정 ID 는 공개값(모든 페이지 네트워크에 노출) — 비밀 아님. apiBase 와 동일 seam.
+ *   프로덕션 값은 vercel.json buildCommand 가 주입(env LUMI_GA_ID 로 오버라이드 가능).
  */
-window.LUMI_CONFIG = { apiBase: '' };
+window.LUMI_CONFIG = { apiBase: '', gaId: '' };
