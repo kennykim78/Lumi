@@ -64,6 +64,8 @@
 ## 발견 사항 기록란
 (작업 중 스코프 밖 이슈 append — 코드 TODO 주석 금지)
 - (T1 · 완료 2026-07-03 · 커밋 8e4361a) 방/파티 루프 E2E 는 PHP+MySQL 필요 → CI 경량화 위해 클라 결정론 경로만 1본(홈→2인궁합→ChemistryCard). 백엔드 통합 E2E 는 후속 티켓. CI 3 job(unit·php-lint·e2e) green.
+- (T5 · 완료 2026-07-03) 네이밍 게이트: 2라운드 조사 후 **Yeona**(어원 인연/緣) 확정. 리뷰 후보(Kemi·Lumio·Luvi·Nami·Mivo) 전부 충돌(특히 "Lumi"=VN 스마트홈 1위 브랜드 lumi.vn 직접 충돌). Yeona=관계/소셜 앱 카테고리 동명 앱 미발견 + VN "yên"=평온 긍정 + Past Lives 글로벌 인지. **미해결:** 도메인(.com/.vn 프리미엄 가능성)·상표 정식 등록 확인은 공개 출시 전 필수(웹조사=신호 수준).
+- (T6 · 브랜드 부분 완료 2026-07-03) Lumi/루미→**Yeona** 교체(사용자 노출만: index/join <title>·manifest name·i18n app.name/share.brand ko+vi). ★코드 식별자(window.LUMI_CONFIG·LUMI_API_BASE·LUMI_GA_ID)는 라이브 config seam이라 불변. **관계 우선 카피:** KR 은 이미 관계 프레임(상황 진입·"우리의 케미" 태그라인·케미/사람 섹션 — v2/v4 피벗 시 반영됨), VN 은 운세 풍미 유지(태그라인 "Vận"=운). 심층 운세→관계 문구 감사는 후속(비차단). i18n 패리티 197 유지.
 - (T2 · 이미 완료 — 재작업 불필요) 워크오더 T2 는 review-feedback 스냅샷(커밋 122318a)을 근거로 "report.get 본문 배선"을 미완으로 가정했으나, 이후 **심화 트랙 C(커밋 9409213)** 가 이미 배선함: `reportResult`(app.js) = loadReportPack→`generateReport`→조사 해소(applyLocaleText)→`ReportView`, 결제 게이트(server paid 확인 후에만 본문) + 프로덕션 mock_disabled→pending(fail-closed). content/ko/report.json 실집필(4섹션×3밴드×4라인), vi 는 [VI-TODO] 초벌. 검증: generateReport 엔진 테스트 15 pass(대칭·결정론×100·4섹션 고정순서·{A}{B} 치환·general 폴백). **잔여(스코프 밖):** 실 HTTP mock E2E(report.php+MySQL+app_env=dev)는 백엔드 통합 E2E 후속 티켓과 병합.
 
 ## Tier 3 예고 (착수 금지)

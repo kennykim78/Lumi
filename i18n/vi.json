@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Lumi",
+    "name": "Yeona",
     "tagline": "Vận hôm nay, hợp gu chúng mình"
   },
   "common": {
@@ -168,7 +168,7 @@
   "share": {
     "title": "Thẻ chia sẻ",
     "cta": "Cùng thử nào",
-    "brand": "Lumi",
+    "brand": "Yeona",
     "download": "Lưu ảnh",
     "placeholder": "Thẻ chia sẻ sắp ra mắt"
   },

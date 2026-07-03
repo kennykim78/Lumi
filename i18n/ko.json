@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "루미",
+    "name": "Yeona",
     "tagline": "오늘의 흐름, 우리의 케미"
   },
   "common": {
@@ -168,7 +168,7 @@
   "share": {
     "title": "공유 카드",
     "cta": "우리도 해보기",
-    "brand": "루미",
+    "brand": "Yeona",
     "download": "이미지 저장",
     "placeholder": "공유 카드는 곧 준비됩니다"
   },
