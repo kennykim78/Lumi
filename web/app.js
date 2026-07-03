@@ -978,6 +978,17 @@ function renderParty(roomId) {
   note.hidden = true;
   wrap.appendChild(note);
 
+  // 이미 코드를 받은 게스트 진입점(보조 액션 · primary "방 만들기"와 위계 구분).
+  // ?room 없이 무설치 합류 페이지로 → 코드 입력 폼(renderForm) 노출.
+  const joinPrompt = el('p', 't-caption t-faint', t('party.haveCode'));
+  wrap.appendChild(joinPrompt);
+  const joinLink = el('button', 'btn btn--ghost btn--block tap', t('party.join'));
+  joinLink.type = 'button';
+  joinLink.addEventListener('click', () => {
+    location.href = new URL('join.html', location.href).toString();
+  });
+  wrap.appendChild(joinLink);
+
   const slot = el('div', 'stack--loose stack');
   wrap.appendChild(slot);
 
@@ -1017,10 +1028,12 @@ function renderParty(roomId) {
     // 호스트가 인앱에서 방 생성 → room_join('app') 1회(게스트 web join 은 join.js 가 'web').
     trackRoomJoin('app');
 
-    // 방 생성 후 입력·CTA 숨김(중복 생성 방지 · 호스트는 이미 member #1 로 등록됨).
+    // 방 생성 후 입력·CTA·합류 진입점 숨김(중복 생성 방지 · 호스트는 이미 member #1 로 등록됨).
     hostInput.el.hidden = true;
     hostHint.hidden = true;
     cta.hidden = true;
+    joinPrompt.hidden = true;
+    joinLink.hidden = true;
     mountHostRoom(slot, res.roomId, res.code);
   });
 
@@ -1040,6 +1053,13 @@ function mountHostRoom(slot, roomId, code) {
     codeLabel: t('party.codeLabel'),
     hint: t('party.qrHint'),
     renderQr: (elm, text) => renderQrTo(elm, text),
+    // 공유/복사 UI 라벨 주입(RoomCode 는 표시·navigator 처리 · t() 는 여기서 해소).
+    shareLabels: {
+      share: t('party.shareLink'),
+      copied: t('party.linkCopied'),
+      title: t('party.title'),
+      text: t('party.shareText'),
+    },
   });
 
   const rosterSlot = el('div', 'stack');

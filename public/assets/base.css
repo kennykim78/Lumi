@@ -396,6 +396,19 @@ svg {
   line-height: var(--type-caption-line);
   color: var(--color-text-faint);
 }
+.room-code__link {
+  /* 초대 링크: 읽을 수 있게 노출 · 긴 URL 잘림 방지(줄바꿈 허용). */
+  width: 100%;
+  padding: var(--space-md);
+  background-color: var(--color-surface);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--color-text-muted);
+  word-break: break-all;
+  text-align: center;
+}
 
 /* ── Roster — 대기 로스터(합류 인원) ───────────────────────────── */
 .roster {
