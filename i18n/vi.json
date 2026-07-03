@@ -215,9 +215,28 @@
   "settings": {
     "title": "Cài đặt",
     "language": "Ngôn ngữ",
+    "langKo": "한국어",
+    "langVi": "Tiếng Việt",
     "country": "Quốc gia",
     "about": "Về Lumi",
-    "placeholder": "Màn hình cài đặt sắp ra mắt"
+    "placeholder": "Màn hình cài đặt sắp ra mắt",
+    "spicyOptOut": "[VI-TODO] Tắt thẻ cay",
+    "spicyOptOutHint": "[VI-TODO] Bật để không hiện thẻ trêu đùa cay ở bất kỳ đâu",
+    "selfBirth": "[VI-TODO] Ngày sinh của tôi",
+    "selfBirthHint": "[VI-TODO] Ngày sinh dùng để tính độ hợp hôm nay",
+    "selfBirthSaved": "[VI-TODO] Đã lưu ngày sinh",
+    "deleteData": "[VI-TODO] Xóa dữ liệu của tôi",
+    "deleteHint": "[VI-TODO] Mọi người đã lưu và ghi chép sẽ bị xóa",
+    "deleteConfirm": "[VI-TODO] Bạn chắc chắn muốn xóa? Không thể hoàn tác",
+    "deleteConfirmYes": "[VI-TODO] Xóa tất cả",
+    "privacy": "[VI-TODO] Chính sách quyền riêng tư"
+  },
+  "ageGate": {
+    "title": "[VI-TODO] Khoan đã, xác nhận độ tuổi",
+    "body": "[VI-TODO] Lumi chỉ dành cho người từ {age} tuổi trở lên",
+    "confirm": "[VI-TODO] Tôi từ {age} tuổi trở lên",
+    "decline": "[VI-TODO] Chưa đủ tuổi",
+    "blocked": "[VI-TODO] Hẹn gặp lại khi bạn lớn hơn một chút"
   },
   "card": {
     "bestMatch": "Cặp hợp nhất",

@@ -63,7 +63,8 @@
 
 ## 발견 사항 기록란
 (작업 중 스코프 밖 이슈 append — 코드 TODO 주석 금지)
-- (T1) 방/파티 루프 E2E 는 PHP+MySQL 필요 → CI 경량화 위해 클라 결정론 경로만 1본. 백엔드 통합 E2E 는 후속.
+- (T1 · 완료 2026-07-03 · 커밋 8e4361a) 방/파티 루프 E2E 는 PHP+MySQL 필요 → CI 경량화 위해 클라 결정론 경로만 1본(홈→2인궁합→ChemistryCard). 백엔드 통합 E2E 는 후속 티켓. CI 3 job(unit·php-lint·e2e) green.
+- (T2 · 이미 완료 — 재작업 불필요) 워크오더 T2 는 review-feedback 스냅샷(커밋 122318a)을 근거로 "report.get 본문 배선"을 미완으로 가정했으나, 이후 **심화 트랙 C(커밋 9409213)** 가 이미 배선함: `reportResult`(app.js) = loadReportPack→`generateReport`→조사 해소(applyLocaleText)→`ReportView`, 결제 게이트(server paid 확인 후에만 본문) + 프로덕션 mock_disabled→pending(fail-closed). content/ko/report.json 실집필(4섹션×3밴드×4라인), vi 는 [VI-TODO] 초벌. 검증: generateReport 엔진 테스트 15 pass(대칭·결정론×100·4섹션 고정순서·{A}{B} 치환·general 폴백). **잔여(스코프 밖):** 실 HTTP mock E2E(report.php+MySQL+app_env=dev)는 백엔드 통합 E2E 후속 티켓과 병합.
 
 ## Tier 3 예고 (착수 금지)
 실 PG 개통(KR 유료 노출 시점) · VN 신법(Decree 147/342/356) 구현 · MoMo/ZaloPay · Zalo Mini App · RN 네이티브 전환.

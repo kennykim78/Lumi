@@ -215,9 +215,28 @@
   "settings": {
     "title": "설정",
     "language": "언어",
+    "langKo": "한국어",
+    "langVi": "Tiếng Việt",
     "country": "국가",
     "about": "루미 정보",
-    "placeholder": "설정 화면은 곧 준비됩니다"
+    "placeholder": "설정 화면은 곧 준비됩니다",
+    "spicyOptOut": "매운맛 카드 끄기",
+    "spicyOptOutHint": "켜면 장난스러운 매운맛 카드가 어디서도 나오지 않아요",
+    "selfBirth": "내 생년월일",
+    "selfBirthHint": "오늘의 케미 계산에 쓰는 내 생일이에요",
+    "selfBirthSaved": "생년월일을 저장했어요",
+    "deleteData": "내 데이터 삭제",
+    "deleteHint": "저장한 사람과 기록이 모두 지워져요",
+    "deleteConfirm": "정말 삭제할까요? 되돌릴 수 없어요",
+    "deleteConfirmYes": "모두 삭제",
+    "privacy": "개인정보처리방침"
+  },
+  "ageGate": {
+    "title": "잠깐, 나이를 확인해요",
+    "body": "루미는 만 {age}세 이상만 이용할 수 있어요",
+    "confirm": "만 {age}세 이상이에요",
+    "decline": "아직 아니에요",
+    "blocked": "조금 더 자란 뒤에 다시 만나요"
   },
   "card": {
     "bestMatch": "최고의 케미",

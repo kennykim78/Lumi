@@ -7,7 +7,14 @@
  *
  * 본문은 대부분 t() placeholder + // B3/B4 — 실제 엔진 배선은 후속 트랙.
  */
-import { initI18n, t, getLanguage, getCountry } from './i18nClient.js';
+import { initI18n, t, getLanguage, getCountry, setLanguage } from './i18nClient.js';
+import {
+  isAgeConfirmed,
+  confirmAge,
+  getMinAge,
+  isSpicyOptedOut,
+  setSpicyOptOut,
+} from './settingsStore.js';
 import {
   trackSessionStart,
   trackSituationSelect,
@@ -36,7 +43,7 @@ import { SavePersonRow } from './ui/SavePersonRow.js';
 import { PersonCard } from './ui/PersonCard.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack } from './contentClient.js';
 import { memo } from './engineCache.js';
-import { getSoloUser, getSelfPerson } from './identity.js';
+import { getSoloUser, getSelfPerson, getSelfBirth } from './identity.js';
 import { generateDaily } from '../engine/fortune.js';
 import { listPeople, savePerson, deletePerson } from './savedPeople.js';
 import { applyLocaleText } from './localeText.js';
@@ -1039,6 +1046,9 @@ function mountHostRoom(slot, roomId, code) {
   rosterSlot.replaceChildren(rosterFor([]));
 
   // closeFriends 토글(친한친구 모드 · 기본 off · villain 격리).
+  // ★ T3 매운맛 전역 옵트아웃: 옵트아웃 시 이 토글 UI 자체를 숨겨 villain 진입 차단.
+  //   숨겨도 toggle.checked 는 false 로 유지 → computeBoard(closeFriends:false)가 villain 제외.
+  const spicyOptedOut = isSpicyOptedOut();
   const toggleRow = el('label', 'toggle-row');
   const toggle = document.createElement('input');
   toggle.type = 'checkbox';
@@ -1048,6 +1058,7 @@ function mountHostRoom(slot, roomId, code) {
   const toggleText = el('span', 'stack--tight stack');
   toggleText.append(toggleLabel, toggleHint);
   toggleRow.append(toggle, toggleText);
+  if (spicyOptedOut) toggleRow.hidden = true;
 
   // 토글 변경 즉시 서버 동기화 → 게스트 폴링(get)이 closeFriends 를 읽어 villain 표시.
   // 실패는 무음(호스트 로컬 toggle.checked 가 여전히 진실원 · openBoard 가 재동기화).
@@ -1258,10 +1269,226 @@ function renderPeople() {
   return wrap;
 }
 
-/** S7 설정. */
+/**
+ * S7 설정(T3 실화면) — 언어 전환·매운맛 옵트아웃·내 생일 수정·데이터 삭제·정책 링크.
+ * 불변 #2: 모든 문자열 t(). #5: 생일은 "선입력"이 아니라 기존값 편집(홈 폼 아님).
+ */
 function renderSettings() {
-  return placeholderScreen('settings.title', 'settings.placeholder');
-  // B5+: 언어/국가·정보·정책.
+  const wrap = el('section', 'stack--loose stack');
+  wrap.appendChild(screenHeader(t('settings.title')));
+
+  wrap.appendChild(settingsLanguageSection());
+  wrap.appendChild(settingsSpicySection());
+  wrap.appendChild(settingsSelfBirthSection());
+  wrap.appendChild(settingsDeleteSection());
+  wrap.appendChild(settingsPrivacyLink());
+
+  return wrap;
+}
+
+/** (a) 언어 전환 ko↔vi — 선택 즉시 저장 후 재부팅(location.reload)으로 사전 재적재. */
+function settingsLanguageSection() {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('settings.language')));
+
+  const field = el('label', 'field');
+  field.appendChild(el('span', 'field__label', t('settings.language')));
+  const select = el('select', 'input');
+  const current = getLanguage();
+  for (const lang of [
+    { value: 'ko', labelKey: 'settings.langKo' },
+    { value: 'vi', labelKey: 'settings.langVi' },
+  ]) {
+    const opt = el('option', undefined, t(lang.labelKey));
+    opt.value = lang.value;
+    if (lang.value === current) opt.selected = true;
+    select.appendChild(opt);
+  }
+  select.addEventListener('change', () => {
+    if (select.value === getLanguage()) return;
+    // 선호 저장 → 재부팅해 initI18n 이 저장된 언어로 사전 재적재(즉시 반영).
+    setLanguage(select.value);
+    if (typeof location !== 'undefined' && typeof location.reload === 'function') {
+      location.hash = '#/settings';
+      location.reload();
+    }
+  });
+  field.appendChild(select);
+  section.appendChild(field);
+  return section;
+}
+
+/** (b) 매운맛(closeFriends/villain) 전역 옵트아웃 토글. */
+function settingsSpicySection() {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('settings.spicyOptOut')));
+
+  const toggleRow = el('label', 'toggle-row');
+  const toggle = document.createElement('input');
+  toggle.type = 'checkbox';
+  toggle.className = 'toggle-row__input';
+  toggle.checked = isSpicyOptedOut();
+  const label = el('span', 'toggle-row__label t-label', t('settings.spicyOptOut'));
+  const hint = el('span', 'toggle-row__hint t-caption t-faint', t('settings.spicyOptOutHint'));
+  const text = el('span', 'stack--tight stack');
+  text.append(label, hint);
+  toggleRow.append(toggle, text);
+  toggle.addEventListener('change', () => setSpicyOptOut(toggle.checked));
+  section.appendChild(toggleRow);
+  return section;
+}
+
+/**
+ * (c) 내 생일 수정 — getSelfBirth 현재값 표시 + <input type=date> 편집.
+ * 저장은 getSoloUser(birth) 재사용(SELF_BIRTH_KEY 갱신 부산물). 불변 #5: 기존값 편집.
+ */
+function settingsSelfBirthSection() {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('settings.selfBirth')));
+  section.appendChild(el('p', 't-caption t-muted', t('settings.selfBirthHint')));
+
+  const field = el('label', 'field');
+  field.appendChild(el('span', 'field__label', t('birth.label')));
+  const input = el('input', 'input');
+  input.type = 'date';
+  const current = getSelfBirth();
+  if (current) input.value = current;
+  field.appendChild(input);
+  section.appendChild(field);
+
+  const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
+  saveBtn.type = 'button';
+  section.appendChild(saveBtn);
+
+  const note = el('p', 'form-note');
+  note.hidden = true;
+  section.appendChild(note);
+
+  saveBtn.addEventListener('click', () => {
+    const birth = input.value;
+    if (!birth) {
+      note.hidden = false;
+      note.textContent = t('today.needBirth');
+      return;
+    }
+    // getSoloUser(birth) 가 setSelfBirth 를 부산물로 호출 → SELF_BIRTH_KEY 갱신.
+    getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
+    note.hidden = false;
+    note.textContent = t('settings.selfBirthSaved');
+  });
+
+  return section;
+}
+
+/**
+ * (d) 데이터 삭제 — 확인 스텝 후 로컬 lumi:* 키 전체 삭제 + 저장된 사람은 deletePerson
+ * (서버 전파 포함)로 각각 삭제 → 홈 콜드 복귀. 되돌릴 수 없음 안내(t()).
+ */
+function settingsDeleteSection() {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('settings.deleteData')));
+  section.appendChild(el('p', 't-caption t-muted', t('settings.deleteHint')));
+
+  const btn = el('button', 'btn btn--ghost tap', t('settings.deleteData'));
+  btn.type = 'button';
+  section.appendChild(btn);
+
+  // 확인 스텝(2단계): 첫 탭 → 확인 문구 + 확정/취소 노출.
+  const confirmBox = el('div', 'stack--tight stack');
+  confirmBox.hidden = true;
+  confirmBox.appendChild(el('p', 'form-note', t('settings.deleteConfirm')));
+  const confirmBtn = el('button', 'btn btn--primary btn--block tap', t('settings.deleteConfirmYes'));
+  confirmBtn.type = 'button';
+  const cancelBtn = el('button', 'btn btn--ghost tap', t('common.cancel'));
+  cancelBtn.type = 'button';
+  confirmBox.append(confirmBtn, cancelBtn);
+  section.appendChild(confirmBox);
+
+  btn.addEventListener('click', () => {
+    confirmBox.hidden = false;
+    btn.hidden = true;
+  });
+  cancelBtn.addEventListener('click', () => {
+    confirmBox.hidden = true;
+    btn.hidden = false;
+  });
+  confirmBtn.addEventListener('click', () => {
+    // 저장된 사람은 서버 전파 포함 삭제(deletePerson) → 그 뒤 로컬 lumi:* 전체 제거.
+    for (const p of listPeople()) {
+      if (p && p.id) deletePerson(p.id);
+    }
+    clearAllLocal();
+    // 홈 콜드 복귀(재부팅 없이 라우팅만; 새 anon id 는 다음 접근에서 lazy 재생성).
+    location.hash = '#/';
+  });
+
+  return section;
+}
+
+/** 로컬 'lumi:*' 키 전체 삭제(throw 0). 데이터 삭제 확정 시 호출. */
+function clearAllLocal() {
+  let store = null;
+  try {
+    store = typeof localStorage !== 'undefined' ? localStorage : null;
+  } catch {
+    store = null;
+  }
+  if (!store) return;
+  try {
+    const keys = [];
+    for (let i = 0; i < store.length; i++) {
+      const k = store.key(i);
+      if (k && k.indexOf('lumi:') === 0) keys.push(k);
+    }
+    for (const k of keys) store.removeItem(k);
+  } catch {
+    /* 삭제 실패는 무음(부분 삭제라도 진행) */
+  }
+}
+
+/** (e) 개인정보처리방침 링크(T4 라우트 생성 예정) — href '#/legal/privacy'. */
+function settingsPrivacyLink() {
+  const section = el('section', 'stack--tight stack');
+  const link = el('a', 't-body', t('settings.privacy'));
+  link.href = '#/legal/privacy';
+  section.appendChild(link);
+  return section;
+}
+
+/**
+ * 연령 동의 게이트(T3) — 최초 진입 1회. 불변 #5: 생년월일 수집이 아니라
+ * "만 N세 이상입니까?" 동의(날짜 입력 없음). 최소연령은 locale config(하드코딩 금지).
+ * 확인 시 confirmAge() 저장 후 onPass()로 앱 mount. 거부 시 부드러운 차단 안내.
+ * @param {HTMLElement} root #app
+ * @param {number} minAge 이 country 최소연령
+ * @param {() => void} onPass 통과 콜백(앱 mount)
+ */
+function renderAgeGate(root, minAge, onPass) {
+  const wrap = el('section', 'stack--loose stack');
+  wrap.appendChild(screenHeader(t('ageGate.title')));
+  wrap.appendChild(el('p', 't-body-relaxed', t('ageGate.body', { age: minAge })));
+
+  const confirmBtn = el('button', 'btn btn--primary btn--block tap', t('ageGate.confirm', { age: minAge }));
+  confirmBtn.type = 'button';
+  const declineBtn = el('button', 'btn btn--ghost tap', t('ageGate.decline'));
+  declineBtn.type = 'button';
+
+  const blocked = el('p', 'form-note');
+  blocked.hidden = true;
+
+  confirmBtn.addEventListener('click', () => {
+    confirmAge();
+    onPass();
+  });
+  declineBtn.addEventListener('click', () => {
+    blocked.hidden = false;
+    blocked.textContent = t('ageGate.blocked');
+    confirmBtn.hidden = true;
+    declineBtn.hidden = true;
+  });
+
+  wrap.append(confirmBtn, declineBtn, blocked);
+  root.replaceChildren(wrap);
 }
 
 /** 미정의 라우트. */
@@ -1438,6 +1665,17 @@ export async function boot() {
   trackReturnIfDue(savedCount, todayStr()); // T6: 저장 보유자 익일+ 재방문
   initPwa(); // T7: SW 등록 + 방문 카운트 + 조건부 설치 배너(3회+·14일 스누즈)
   window.addEventListener('hashchange', mount);
+
+  // T3 연령 게이트: 최초 진입 1회 동의(13+ / VN 16+). 확인 후 재노출 안 함.
+  // 최소연령은 locale config 기반(하드코딩 금지). config 로드 실패는 폴백(throw 0).
+  if (!isAgeConfirmed()) {
+    const root = document.getElementById('app');
+    const minAge = await getMinAge(getCountry());
+    if (root && !isAgeConfirmed()) {
+      renderAgeGate(root, minAge, mount);
+      return;
+    }
+  }
   mount();
 }
 

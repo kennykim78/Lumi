@@ -1,0 +1,120 @@
+/**
+ * LUMI — 설정/동의 로컬 스토어 (web glue · 빌드리스 ESM) ★ T3
+ *
+ * 이 모듈이 다루는 로컬 플래그(진실원 = localStorage, throw 0):
+ *  - lumi:ageConfirmed  — 최초 진입 연령 동의(13+ / VN 16+). 1회 확인 후 재노출 안 함.
+ *  - lumi:spicyOptOut   — 매운맛(closeFriends/villain) 전역 옵트아웃(기본 false=허용).
+ *
+ * 최소연령은 하드코딩하지 않는다(불변 #2 정신 · 국가 레이어): locale/{country}/config.json
+ * 의 minAge 를 우선, 없으면 country 폴백(VN 16 · 기본 13). ★ 불변 #5: 연령 게이트는
+ * "만 N세 이상입니까?" 동의일 뿐 생년월일 수집 폼이 아니다(날짜 입력 금지).
+ *
+ * localStorage 차단(사생활 모드) 시 in-memory 폴백(identity/savedPeople 규약 재사용, throw 0).
+ * 순수 web 모듈: localStorage·fetch 사용은 web/ 레이어라 허용(엔진 아님). DOM 없음.
+ *
+ * @module web/settingsStore
+ */
+
+/** 연령 동의 완료 플래그 키. */
+const AGE_KEY = 'lumi:ageConfirmed';
+/** 매운맛 전역 옵트아웃 플래그 키(true=매운맛 숨김). */
+const SPICY_OPT_OUT_KEY = 'lumi:spicyOptOut';
+
+/** country(ISO-2) → locale config 폴더(소문자). getCountry() 는 'KR'/'VN' 반환. */
+const COUNTRY_DIR = { KR: 'kr', VN: 'vn' };
+/** config.minAge 부재 시 country 폴백. VN 16 · 그 외 기본 13. */
+const FALLBACK_MIN_AGE = { VN: 16 };
+const DEFAULT_MIN_AGE = 13;
+
+/** localStorage 차단 시 프로세스 수명 폴백(리로드 전까지만 안정). */
+let _memoryAge = null;
+let _memorySpicy = null;
+
+/**
+ * localStorage 안전 접근(identity.safeStorage 와 동일 규약). 사생활 모드/차단 시 null.
+ * @returns {Storage|null}
+ */
+function safeStorage() {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const probe = '__lumi_settings_probe__';
+    localStorage.setItem(probe, '1');
+    localStorage.removeItem(probe);
+    return localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/* ── 연령 동의 ─────────────────────────────────────────────────────── */
+
+/** 연령 동의를 이미 마쳤는지(재방문 시 게이트 재노출 방지). @returns {boolean} */
+export function isAgeConfirmed() {
+  const store = safeStorage();
+  if (!store) return _memoryAge === true;
+  try {
+    return store.getItem(AGE_KEY) === '1';
+  } catch {
+    return _memoryAge === true;
+  }
+}
+
+/** 연령 동의 저장(1회). 이후 isAgeConfirmed() true. throw 0. */
+export function confirmAge() {
+  _memoryAge = true;
+  const store = safeStorage();
+  if (!store) return;
+  try {
+    store.setItem(AGE_KEY, '1');
+  } catch {
+    /* 메모리 폴백 유지 */
+  }
+}
+
+/**
+ * 이 country 의 최소연령. locale/{country}/config.json 의 minAge 우선,
+ * 없거나 로드 실패 시 country 폴백(VN 16 · 기본 13). fetch 실패는 폴백(throw 0).
+ * @param {string} country ISO-2('KR' | 'VN')
+ * @returns {Promise<number>}
+ */
+export async function getMinAge(country) {
+  const fallback = FALLBACK_MIN_AGE[country] || DEFAULT_MIN_AGE;
+  const dir = COUNTRY_DIR[country];
+  if (!dir || typeof fetch !== 'function') return fallback;
+  try {
+    const url = new URL(`../locale/${dir}/config.json`, import.meta.url);
+    const res = await fetch(url, { cache: 'no-cache' });
+    if (!res.ok) return fallback;
+    const cfg = await res.json();
+    const n = cfg && Number(cfg.minAge);
+    return Number.isFinite(n) && n > 0 ? n : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+/* ── 매운맛 전역 옵트아웃 ──────────────────────────────────────────── */
+
+/** 매운맛(closeFriends/villain) 전역 옵트아웃 여부(기본 false=허용). @returns {boolean} */
+export function isSpicyOptedOut() {
+  const store = safeStorage();
+  if (!store) return _memorySpicy === true;
+  try {
+    return store.getItem(SPICY_OPT_OUT_KEY) === '1';
+  } catch {
+    return _memorySpicy === true;
+  }
+}
+
+/** 매운맛 전역 옵트아웃 설정. @param {boolean} optedOut true=매운맛 숨김. throw 0. */
+export function setSpicyOptOut(optedOut) {
+  _memorySpicy = !!optedOut;
+  const store = safeStorage();
+  if (!store) return;
+  try {
+    if (optedOut) store.setItem(SPICY_OPT_OUT_KEY, '1');
+    else store.removeItem(SPICY_OPT_OUT_KEY);
+  } catch {
+    /* 메모리 폴백 유지 */
+  }
+}

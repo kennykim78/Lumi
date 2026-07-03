@@ -1,6 +1,7 @@
 {
   "timezone": "Asia/Ho_Chi_Minh",
   "calendarDefault": "lunar",
+  "minAge": 16,
   "regFlags": {
     "forceLoginBanned": true,
     "skip5s": true,

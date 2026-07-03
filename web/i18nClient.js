@@ -14,6 +14,37 @@ const FALLBACK_LOCALE = 'ko';
 /** locale → country 기본 매핑(분석/규제 레이어). 추후 명시 선택으로 덮어쓴다. */
 const LOCALE_COUNTRY = { ko: 'KR', vi: 'VN' };
 
+/**
+ * 사용자가 설정에서 고른 언어를 저장하는 localStorage 키(T3 언어 전환).
+ * 저장돼 있으면 navigator.language 자동감지보다 우선(사용자 명시 선택 존중).
+ */
+const LANG_KEY = 'lumi:lang';
+
+/** localStorage 안전 접근(사생활 모드/차단 시 null · throw 0). */
+function safeStorage() {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const probe = '__lumi_i18n_probe__';
+    localStorage.setItem(probe, '1');
+    localStorage.removeItem(probe);
+    return localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** 저장된 언어 선호(없거나 미지원이면 null). @returns {string|null} */
+function readSavedLanguage() {
+  const store = safeStorage();
+  if (!store) return null;
+  try {
+    const v = store.getItem(LANG_KEY);
+    return SUPPORTED_LOCALES.includes(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 let _language = FALLBACK_LOCALE;
 let _country = LOCALE_COUNTRY[FALLBACK_LOCALE];
 let _dict = {};
@@ -38,6 +69,26 @@ export function getLanguage() {
   return _language;
 }
 
+/**
+ * 설정 언어 전환(T3). 지원 로케일이면 localStorage(lumi:lang)에 저장한다.
+ * 실제 사전 재적재는 호출부가 화면을 재부팅(location.reload)해 initI18n 이
+ * 저장된 선호를 다시 읽도록 한다 — 여기서는 선호 저장만(throw 0).
+ * @param {string} lang 'ko' | 'vi'
+ * @returns {boolean} 저장(전환 대상)됐으면 true
+ */
+export function setLanguage(lang) {
+  if (!SUPPORTED_LOCALES.includes(lang)) return false;
+  const store = safeStorage();
+  if (store) {
+    try {
+      store.setItem(LANG_KEY, lang);
+    } catch {
+      /* 저장 실패(사생활 모드) → 이번 세션에선 전환 반영 못 함(무음) */
+    }
+  }
+  return true;
+}
+
 async function loadDict(locale) {
   // 이 모듈(/web/i18nClient.js) 기준으로 해석 → index.html·join.html 의
   // 문서 위치/깊이와 무관하게 항상 /i18n/ 로 귀결(견고).
@@ -49,11 +100,14 @@ async function loadDict(locale) {
 }
 
 /**
- * 사전 적재. language 미지정 시 navigator 감지.
+ * 사전 적재. language 미지정 시: 저장된 선호(lumi:lang) → navigator 감지 순.
+ * 저장된 선호가 navigator.language 보다 우선(사용자 명시 선택 존중 · T3).
  * 폴백 사전(ko)은 항상 적재 → vi 키 누락 시 ko 로 메움.
  */
 export async function initI18n(language) {
-  _language = SUPPORTED_LOCALES.includes(language) ? language : detectLanguage();
+  _language = SUPPORTED_LOCALES.includes(language)
+    ? language
+    : readSavedLanguage() || detectLanguage();
   _country = LOCALE_COUNTRY[_language] || LOCALE_COUNTRY[FALLBACK_LOCALE];
 
   _fallbackDict =
