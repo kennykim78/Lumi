@@ -1,0 +1,58 @@
+# LUMI CI — 회귀 게이트 (Tier 2 T1)
+# 로컬 php 미설치와 무관하게 CI 에서 PHP 파스 + JS 유닛 + 핵심 루프 E2E 를 강제한다.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ① JS 유닛(engine+web) + lumi-qa 게이트 + 콘텐츠 린트 — node 만, 가장 빠름.
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Unit tests (engine + web)
+        run: node --test
+      - name: lumi-qa gate (static scans · engine purity · i18n parity)
+        run: node .claude/skills/lumi-qa/qa-gate.mjs
+      - name: content lint (pack schema · versions)
+        run: npm run content:lint
+
+  # ② PHP 파스 — api/ · cron/ 전 파일 php -l (문법 오류 = 실패).
+  php-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+      - name: php -l (all api/ + cron/)
+        run: |
+          set -e
+          fail=0
+          for f in $(find api cron -name '*.php' 2>/dev/null); do
+            php -l "$f" || fail=1
+          done
+          exit $fail
+
+  # ③ 핵심 루프 E2E(Playwright) — 홈 → 2인 궁합 reveal → ChemistryCard 점수(백엔드 불필요).
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install deps
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Core-loop E2E
+        run: npm run test:e2e
