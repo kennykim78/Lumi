@@ -378,6 +378,16 @@ export async function loadSajuPack(locale) {
 }
 
 /**
+ * 별자리 오늘의 문구 팩(M3). signs[sign] 문자열 풀. 버전 캐시 공유·404 graceful null.
+ * @param {string} locale 콘텐츠 로케일
+ * @returns {Promise<object|null>} starsign 팩 또는 null
+ */
+export async function loadStarsignPack(locale) {
+  const pack = await loadPack(locale, 'starsign');
+  return pack && typeof pack === 'object' && !Array.isArray(pack) ? pack : null;
+}
+
+/**
  * 실제 fetch — 이 모듈(/web/contentClient.js) 기준 상대 해석 → /content/{locale}/{domain}.json.
  * 실패는 전부 null(로그/throw 없음: 콘솔 에러 루프 방지, edit-guard console.log 금지).
  * @param {string} locale 로케일

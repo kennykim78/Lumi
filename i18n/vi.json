@@ -80,6 +80,7 @@
     "sajuStrong": "Hành vượng",
     "sajuWeak": "Hành nên bồi đắp",
     "biorhythm": "Nhịp sinh học",
+    "starsign": "Cung hoàng đạo hôm nay",
     "slot": {
       "morning": "Buổi sáng",
       "afternoon": "Buổi chiều",
@@ -105,6 +106,20 @@
     "physical": "Thể chất",
     "emotional": "Cảm xúc",
     "intellectual": "Trí tuệ"
+  },
+  "sign": {
+    "aries": "Bạch Dương",
+    "taurus": "Kim Ngưu",
+    "gemini": "Song Tử",
+    "cancer": "Cự Giải",
+    "leo": "Sư Tử",
+    "virgo": "Xử Nữ",
+    "libra": "Thiên Bình",
+    "scorpio": "Bọ Cạp",
+    "sagittarius": "Nhân Mã",
+    "capricorn": "Ma Kết",
+    "aquarius": "Bảo Bình",
+    "pisces": "Song Ngư"
   },
   "couple": {
     "title": "Độ hợp đôi",

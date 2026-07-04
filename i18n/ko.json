@@ -80,6 +80,7 @@
     "sajuStrong": "강한 기운",
     "sajuWeak": "채우면 좋은 기운",
     "biorhythm": "바이오리듬",
+    "starsign": "오늘의 별자리",
     "slot": {
       "morning": "아침",
       "afternoon": "오후",
@@ -105,6 +106,20 @@
     "physical": "신체",
     "emotional": "감정",
     "intellectual": "지성"
+  },
+  "sign": {
+    "aries": "양자리",
+    "taurus": "황소자리",
+    "gemini": "쌍둥이자리",
+    "cancer": "게자리",
+    "leo": "사자자리",
+    "virgo": "처녀자리",
+    "libra": "천칭자리",
+    "scorpio": "전갈자리",
+    "sagittarius": "사수자리",
+    "capricorn": "염소자리",
+    "aquarius": "물병자리",
+    "pisces": "물고기자리"
   },
   "couple": {
     "title": "둘의 궁합",

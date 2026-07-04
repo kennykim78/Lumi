@@ -41,12 +41,13 @@ import { RoomCode } from './ui/RoomCode.js';
 import { Roster } from './ui/Roster.js';
 import { SavePersonRow } from './ui/SavePersonRow.js';
 import { PersonCard } from './ui/PersonCard.js';
-import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack } from './contentClient.js';
+import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack } from './contentClient.js';
 import { memo } from './engineCache.js';
 import { getSoloUser, getSelfPerson, getSelfBirth } from './identity.js';
 import { generateDaily } from '../engine/fortune.js';
 import { sajuProfile } from '../engine/saju.js';
 import { biorhythm, biorhythmBand } from '../engine/biorhythm.js';
+import { starSign } from '../engine/starsign.js';
 import { listPeople, savePerson, deletePerson } from './savedPeople.js';
 import { applyLocaleText } from './localeText.js';
 import { createRoom, getRoom, setRoomFlags, isError } from './roomClient.js';
@@ -522,6 +523,17 @@ function biorhythmSection(birth, date) {
   return section;
 }
 
+/* ── 별자리 오늘의 문구 섹션(M3) — 서양 12궁(월/일). 라벨 i18n·문구 content 팩. */
+function starsignSection(birth, date, pack) {
+  const sign = starSign(birth);
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', `${t('today.starsign')} · ${t('sign.' + sign)}`));
+  const pool = pack && pack.signs ? pack.signs[sign] : null;
+  const line = pickSeededLine(pool, hashSeed(`starsign:${sign}:${date}`));
+  if (line) section.appendChild(el('p', 't-body', line));
+  return section;
+}
+
 /**
  * S2 오늘(B4) — 생일 입력 → getSoloUser → loadFortunePack → generateDaily → TodayCard.
  * 결정론(불변 #3): memo('today:'+user.id+':'+date) — 같은 anon id·같은 날 = 동일 결과(리로드 후에도).
@@ -605,11 +617,13 @@ function renderToday() {
 
     // M1 사주 오행 프로필(생일 전체 반영). 팩 404 → 분포만 graceful.
     const sajuPack = await loadSajuPack(language);
+    const starPack = await loadStarsignPack(language);
     const profile = sajuProfile(birth);
     resultSlot.replaceChildren(
       TodayCard({ daily, emphasis, ...todayLabels }),
       sajuSection(profile, sajuPack, birth),
       biorhythmSection(birth, date),
+      starsignSection(birth, date, starPack),
     );
     trackFortuneReveal(); // fortune_reveal 계측
     markCoreComplete(); // 운세 도달 → drop_off 해제

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "signs": {
+    "aries": ["[VI-TODO] Ngày hợp để dẫn đầu. Hãy nhóm lửa cho việc còn dang dở."],
+    "taurus": ["[VI-TODO] Không vội cũng tốt. Sự bền bỉ là vũ khí lớn nhất hôm nay."],
+    "gemini": ["[VI-TODO] Trò chuyện suôn sẻ. Chủ động mở lời sẽ có tin vui."],
+    "cancer": ["[VI-TODO] Tâm hồn tinh tế. Hãy sẻ chia hơi ấm với người thân."],
+    "leo": ["[VI-TODO] Ngày tỏa sáng. Chỉ cần bạn có mặt là không khí bừng lên."],
+    "virgo": ["[VI-TODO] Ngày hợp để sắp xếp. Hãy hoàn tất từng việc một."],
+    "libra": ["[VI-TODO] Ngày cân bằng. Nhẹ nhàng đưa ra quyết định còn treo."],
+    "scorpio": ["[VI-TODO] Sự tập trung sâu. Dồn vào một việc sẽ có thành quả lớn."],
+    "sagittarius": ["[VI-TODO] Ngày nhìn xa. Kế hoạch học tập hay du lịch trôi chảy."],
+    "capricorn": ["[VI-TODO] Ngày tích lũy. Sự chăm chỉ hôm nay là kết quả ngày mai."],
+    "aquarius": ["[VI-TODO] Ý tưởng lóe sáng. Hãy tin vào góc nhìn khác biệt của bạn."],
+    "pisces": ["[VI-TODO] Ngày giàu cảm xúc. Hãy lấp đầy lòng bằng nghệ thuật, âm nhạc."]
+  }
+}
