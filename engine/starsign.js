@@ -34,3 +34,52 @@ export function starSign(birth) {
   if (!(m >= 1 && m <= 12)) return 'aries';
   return SIGNS13[d < CUTOFF[m - 1] ? m - 1 : m];
 }
+
+/**
+ * 별자리(12궁) → 4원소(fire·earth·air·water). 서양 점성 고전 삼원소 배정.
+ * fire=aries·leo·sagittarius · earth=taurus·virgo·capricorn ·
+ * air=gemini·libra·aquarius · water=cancer·scorpio·pisces.
+ * @type {Record<string, 'fire'|'earth'|'air'|'water'>}
+ */
+const SIGN_ELEMENT = {
+  aries: 'fire', leo: 'fire', sagittarius: 'fire',
+  taurus: 'earth', virgo: 'earth', capricorn: 'earth',
+  gemini: 'air', libra: 'air', aquarius: 'air',
+  cancer: 'water', scorpio: 'water', pisces: 'water',
+};
+
+/**
+ * 별자리 키 → 4원소. 미지의 키는 fire 폴백(안전).
+ * @param {string} sign 별자리 키(예 'aries')
+ * @returns {'fire'|'earth'|'air'|'water'} 원소
+ */
+export function signElement(sign) {
+  return SIGN_ELEMENT[sign] || 'fire';
+}
+
+/**
+ * 상성 원소 짝(서로 북돋움): fire↔air, earth↔water.
+ * @type {Record<string, string>}
+ */
+const SYNERGY = { fire: 'air', air: 'fire', earth: 'water', water: 'earth' };
+/**
+ * 대립 원소 짝(긴장): fire↔water, earth↔air.
+ * @type {Record<string, string>}
+ */
+const TENSION = { fire: 'water', water: 'fire', earth: 'air', air: 'earth' };
+
+/**
+ * 두 별자리 원소 사이의 관계 키(R4). 무순서·대칭·결정론.
+ * 같은 원소 → same / 상성 → synergy / 대립 → tension / else neutral.
+ * @param {string} sA 한쪽 별자리 키
+ * @param {string} sB 다른쪽 별자리 키
+ * @returns {{key: 'same'|'synergy'|'tension'|'neutral'}} 관계 키
+ */
+export function starElementRelation(sA, sB) {
+  const eA = signElement(sA);
+  const eB = signElement(sB);
+  if (eA === eB) return { key: 'same' };
+  if (SYNERGY[eA] === eB) return { key: 'synergy' };
+  if (TENSION[eA] === eB) return { key: 'tension' };
+  return { key: 'neutral' };
+}

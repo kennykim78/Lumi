@@ -41,7 +41,7 @@ import { RoomCode } from './ui/RoomCode.js';
 import { Roster } from './ui/Roster.js';
 import { SavePersonRow } from './ui/SavePersonRow.js';
 import { PersonCard } from './ui/PersonCard.js';
-import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack } from './contentClient.js';
+import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack } from './contentClient.js';
 import { memo } from './engineCache.js';
 import { getSoloUser, getSelfPerson, getSelfBirth } from './identity.js';
 import { generateDaily } from '../engine/fortune.js';
@@ -60,6 +60,8 @@ import { renderShareCard } from './capture.js';
 import { computeBoard, BoardView } from './boardView.js';
 import { buildShareData, shareOrDownload, downloadCard } from './share.js';
 import { generatePairwise, generateReport } from '../engine/relationship.js';
+import { relationAxes } from '../engine/relationAxes.js';
+import { tier7 } from '../engine/score.js';
 import { personFromRaw } from '../engine/person.js';
 import { pairSeed, hashSeed } from '../engine/seed.js';
 import {
@@ -560,6 +562,37 @@ function tarotSection(birth, date, pack) {
   return section;
 }
 
+/* ── 관계 다축 섹션(P1 R1~R5) — 궁합 결과 아래 5축 설명(띠·오행·사주·별자리·타로).
+ * 엔진 relationAxes(순수·결정론·대칭) 소비만. 텍스트는 content/{locale}/relation-axes.json,
+ * 라벨은 i18n relaxes 키(하드코딩 0). gradeLabel(7등급·상황별)은 콘텐츠 팩 소유.
+ * text==='' 인 축(팩 부재/풀 없음)은 렌더 스킵(graceful). 조사 마커는 표시 직전 해소. */
+const RELAXES_AXES = ['zodiac', 'element', 'saju', 'star', 'tarot'];
+function relationAxesSection(rax, gradeLabel) {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('relaxes.title')));
+
+  // 7등급 라벨(상황별) — 강조 배지 한 줄(색만 의미전달 금지 → data-emphasis + 텍스트).
+  if (gradeLabel) {
+    const badge = el('div', 'stack--tight');
+    badge.appendChild(el('span', 'today-card__lucky-chip t-label', gradeLabel));
+    badge.firstChild.setAttribute('data-emphasis', 'true');
+    section.appendChild(badge);
+  }
+
+  const byAxis = new Map((rax && Array.isArray(rax.axes) ? rax.axes : []).map((a) => [a.axis, a]));
+  for (const axis of RELAXES_AXES) {
+    const a = byAxis.get(axis);
+    if (!a) continue;
+    const text = applyLocaleText(a.text || '', getLanguage());
+    if (!text) continue; // 팩 부재/풀 없음 → 스킵(graceful)
+    const box = el('div', 'box-alt stack--tight');
+    box.appendChild(el('div', 'today-card__section-label t-label t-muted', t('relaxes.' + axis)));
+    box.appendChild(el('p', 't-body', text));
+    section.appendChild(box);
+  }
+  return section;
+}
+
 /**
  * S2 오늘(B4) — 생일 입력 → getSoloUser → loadFortunePack → generateDaily → TodayCard.
  * 결정론(불변 #3): memo('today:'+user.id+':'+date) — 같은 anon id·같은 날 = 동일 결과(리로드 후에도).
@@ -821,12 +854,23 @@ function renderCouple() {
     const pack = await loadPack(getLanguage(), 'chemistry');
     const enginePack = { chemistry: Array.isArray(pack) ? pack : [] };
 
+    // P1 관계 다축 팩(404 → null → 엔진 text '' → 축 스킵 graceful).
+    const axesPack = await loadRelationAxesPack(getLanguage());
+
     // ctx = 날짜(로컬 자정 기준 YYYY-MM-DD). 캐시 키에 정렬 페어+ctx 반영(불변 #3).
     const ctx = todayStr();
     const sortedKey = [pa.id, pb.id].sort().join('|');
     const pairwise = memo(`couple:${sortedKey}:${ctx}`, () =>
       generatePairwise(pa, pb, ctx, enginePack)
     );
+
+    // P1 관계 5축(결정론 캐시 — 같은 페어+ctx 동일 결과). 팩 없으면 각 text=''.
+    const rax = memo(`relaxes:${sortedKey}:${ctx}`, () =>
+      relationAxes(pa, pb, ctx, { 'relation-axes': axesPack || {} })
+    );
+    // 7등급 라벨(상황별) — 콘텐츠 팩 소유, 엔진 tier7 인덱스만. situation: bond/date/party/work/null.
+    const grades = axesPack && axesPack.grade ? axesPack.grade[situation] || axesPack.grade.default : null;
+    const gradeLabel = grades ? grades[tier7(pairwise.score)] || '' : '';
 
     // ★ 조사 적용: 엔진 line(조사쌍 마커 포함)을 화면 직전 로케일 해소(엔진/콘텐츠 불변).
     const displayPairwise = { ...pairwise, line: applyLocaleText(pairwise.line, getLanguage()) };
@@ -855,6 +899,7 @@ function renderCouple() {
     // 리포트 퍼널: paid 시 실본문 렌더 위해 두 Person·ctx 재사용(원시 생년 재전송 금지 — 이미 클라 보유).
     resultSlot.replaceChildren(
       card,
+      relationAxesSection(rax, applyLocaleText(gradeLabel, getLanguage())),
       savePeopleSection,
       reportCta(pairKey, { a: pa, b: pb, ctx })
     );

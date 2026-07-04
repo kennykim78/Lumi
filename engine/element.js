@@ -147,3 +147,21 @@ export function relation(a, b) {
   if (CONTROLS[a] === b || CONTROLS[b] === a) return 'control';
   return 'neutral';
 }
+
+/**
+ * 방향성 있는 오행 관계(누가 누구를 생/극하는지). relation() 은 무방향(대칭)이지만
+ * 관계 축(R2)은 "A가 B를 밀어준다 / B가 A를 밀어준다"를 구분해야 설명이 산다.
+ * 호출자가 정렬된 first/second 로 A/B 를 고정하므로 결과도 그 규약을 따른다.
+ *
+ * @param {Element} elA 정렬상 A 의 오행
+ * @param {Element} elB 정렬상 B 의 오행
+ * @returns {{key: 'aFeedsB'|'bFeedsA'|'aControlsB'|'bControlsA'|'same'|'neutral'}} 방향 키
+ */
+export function elementDirection(elA, elB) {
+  if (elA === elB) return { key: 'same' };
+  if (GENERATES[elA] === elB) return { key: 'aFeedsB' };
+  if (GENERATES[elB] === elA) return { key: 'bFeedsA' };
+  if (CONTROLS[elA] === elB) return { key: 'aControlsB' };
+  if (CONTROLS[elB] === elA) return { key: 'bControlsA' };
+  return { key: 'neutral' };
+}

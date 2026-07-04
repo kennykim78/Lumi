@@ -1,0 +1,126 @@
+/**
+ * engine/relationAxes unit tests (node --test). English-only (engine locale-purity).
+ * Covers: axis key branches, symmetry (a,b)==(b,a), determinism, graceful no-pack (text=''),
+ * template {A}{B} substitution, tarot upright/reversed pool selection, saju complement.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { relationAxes } from './relationAxes.js';
+
+/** Minimal pack: every pool key present, {A}{B} tokens to prove substitution. */
+function fullPack() {
+  const line = (t) => [`${t} {A} & {B}`];
+  return {
+    'relation-axes': {
+      zodiac: {
+        samhap: line('samhap'), yukhap: line('yukhap'), chung: line('chung'),
+        hyung: line('hyung'), hae: line('hae'), none: line('none'),
+      },
+      element: {
+        aFeedsB: line('aFeedsB'), bFeedsA: line('bFeedsA'),
+        aControlsB: line('aControlsB'), bControlsA: line('bControlsA'),
+        same: line('same'), neutral: line('neutral'),
+      },
+      saju: {
+        complement: line('complement'), partialComplement: line('partial'),
+        amplify: line('amplify'), neutral: line('neutral'),
+      },
+      star: {
+        same: line('starSame'), synergy: line('synergy'),
+        tension: line('tension'), neutral: line('starNeutral'),
+      },
+      tarot: { upright: line('upright'), reversed: line('reversed') },
+    },
+  };
+}
+
+const a = { id: 'alice', nickname: 'A', birth: '1999-03-15' };
+const b = { id: 'bob', nickname: 'B', birth: '1986-06-06' };
+
+test('relationAxes: returns 5 axes in fixed order', () => {
+  const r = relationAxes(a, b, 'ctx', fullPack());
+  assert.deepEqual(r.axes.map((x) => x.axis), ['zodiac', 'element', 'saju', 'star', 'tarot']);
+});
+
+test('relationAxes: every axis has a key and text; tarot has card+reversed', () => {
+  const r = relationAxes(a, b, 'ctx', fullPack());
+  for (const ax of r.axes) {
+    assert.equal(typeof ax.key, 'string');
+    assert.equal(typeof ax.text, 'string');
+  }
+  const tarot = r.axes.find((x) => x.axis === 'tarot');
+  assert.equal(typeof tarot.card, 'string');
+  assert.equal(typeof tarot.reversed, 'boolean');
+  assert.ok(tarot.key === 'upright' || tarot.key === 'reversed');
+});
+
+test('relationAxes: symmetric (a,b)==(b,a) across all axes', () => {
+  const ab = relationAxes(a, b, 'room1', fullPack());
+  const ba = relationAxes(b, a, 'room1', fullPack());
+  assert.deepEqual(ab, ba);
+});
+
+test('relationAxes: deterministic (100x identical)', () => {
+  const first = relationAxes(a, b, 'room1', fullPack());
+  for (let i = 0; i < 100; i++) {
+    assert.deepEqual(relationAxes(a, b, 'room1', fullPack()), first);
+  }
+});
+
+test('relationAxes: template {A}{B} substituted with nicknames', () => {
+  const r = relationAxes(a, b, 'ctx', fullPack());
+  for (const ax of r.axes) {
+    assert.ok(!ax.text.includes('{A}'), `${ax.axis} still has {A}`);
+    assert.ok(!ax.text.includes('{B}'), `${ax.axis} still has {B}`);
+    // sorted order: alice < bob -> first=A, second=B
+    assert.ok(ax.text.includes('A') && ax.text.includes('B'));
+  }
+});
+
+test('relationAxes: no pack -> text="" for every axis (graceful, no crash)', () => {
+  const r = relationAxes(a, b, 'ctx');
+  for (const ax of r.axes) {
+    assert.equal(ax.text, '');
+    assert.equal(typeof ax.key, 'string'); // key still computed
+  }
+});
+
+test('relationAxes: pack present but relation-axes missing -> text=""', () => {
+  const r = relationAxes(a, b, 'ctx', { chemistry: [] });
+  for (const ax of r.axes) assert.equal(ax.text, '');
+});
+
+test('relationAxes: element direction reflects sorted A/B (earth/fire -> fire generates earth = bFeedsA)', () => {
+  // alice 1999 = earth, bob 1986 = fire. sorted: alice(earth)=A, bob(fire)=B.
+  // GENERATES[fire]=earth -> GENERATES[B]===A -> bFeedsA.
+  const r = relationAxes(a, b, 'ctx', fullPack());
+  const el = r.axes.find((x) => x.axis === 'element');
+  assert.equal(el.key, 'bFeedsA');
+});
+
+test('relationAxes: RawMember input is defended (birth-only derives zodiac/element)', () => {
+  const rawA = { id: 'x', birth: '2000-01-01' };
+  const rawB = { id: 'y', birth: '2001-06-06' };
+  const r = relationAxes(rawA, rawB, 'ctx', fullPack());
+  assert.equal(r.axes.length, 5);
+  for (const ax of r.axes) assert.equal(typeof ax.text, 'string');
+});
+
+test('relationAxes: tarot pool key matches drawn orientation', () => {
+  const r = relationAxes(a, b, 'ctx', fullPack());
+  const tarot = r.axes.find((x) => x.axis === 'tarot');
+  const expected = tarot.reversed ? 'reversed' : 'upright';
+  assert.equal(tarot.key, expected);
+  assert.ok(tarot.text.startsWith(expected));
+});
+
+test('relationAxes: independent text stream does not depend on element pack shape of others', () => {
+  // Removing one axis pool leaves others intact + that axis text='' (per-axis fallback).
+  const pack = fullPack();
+  delete pack['relation-axes'].saju;
+  const r = relationAxes(a, b, 'ctx', pack);
+  const saju = r.axes.find((x) => x.axis === 'saju');
+  assert.equal(saju.text, '');
+  const zodiac = r.axes.find((x) => x.axis === 'zodiac');
+  assert.notEqual(zodiac.text, ''); // others unaffected
+});

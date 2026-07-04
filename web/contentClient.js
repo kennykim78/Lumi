@@ -408,6 +408,17 @@ export async function loadTarotPack(locale) {
 }
 
 /**
+ * 관계 다축 팩(P1 R1~R5). grade + zodiac/element/saju/star/tarot 축별 풀.
+ * relationAxes(a,b,ctx,{ 'relation-axes': <이 값> }) 로 넘긴다. 버전 캐시 공유·404 graceful null.
+ * @param {string} locale 콘텐츠 로케일
+ * @returns {Promise<object|null>} relation-axes 팩 또는 null
+ */
+export async function loadRelationAxesPack(locale) {
+  const pack = await loadPack(locale, 'relation-axes');
+  return pack && typeof pack === 'object' && !Array.isArray(pack) ? pack : null;
+}
+
+/**
  * 실제 fetch — 이 모듈(/web/contentClient.js) 기준 상대 해석 → /content/{locale}/{domain}.json.
  * 실패는 전부 null(로그/throw 없음: 콘솔 에러 루프 방지, edit-guard console.log 금지).
  * @param {string} locale 로케일

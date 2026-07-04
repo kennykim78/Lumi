@@ -3,7 +3,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { drawTarot, MAJOR_ARCANA } from './tarot.js';
+import { drawTarot, drawPairTarot, MAJOR_ARCANA } from './tarot.js';
 
 test('drawTarot: deterministic (same birth+date -> same card+orientation)', () => {
   assert.deepEqual(drawTarot('1990-03-15', '2026-07-04'), drawTarot('1990-03-15', '2026-07-04'));
@@ -28,4 +28,24 @@ test('drawTarot: card changes across dates (not stuck on one card)', () => {
 test('drawTarot: MAJOR_ARCANA has 22 unique keys', () => {
   assert.equal(MAJOR_ARCANA.length, 22);
   assert.equal(new Set(MAJOR_ARCANA).size, 22);
+});
+
+test('drawPairTarot: deterministic (same ids+ctx -> same card+orientation)', () => {
+  assert.deepEqual(drawPairTarot('alice', 'bob', 'room1'), drawPairTarot('alice', 'bob', 'room1'));
+});
+
+test('drawPairTarot: symmetric (a,b)==(b,a) via sorted pairSeed', () => {
+  assert.deepEqual(drawPairTarot('alice', 'bob', 'room1'), drawPairTarot('bob', 'alice', 'room1'));
+});
+
+test('drawPairTarot: valid card + boolean orientation', () => {
+  const r = drawPairTarot('x', 'y', 'ctx');
+  assert.ok(MAJOR_ARCANA.includes(r.card));
+  assert.equal(typeof r.reversed, 'boolean');
+});
+
+test('drawPairTarot: card varies across contexts', () => {
+  const cards = new Set();
+  for (let i = 0; i < 40; i++) cards.add(drawPairTarot('alice', 'bob', `ctx${i}`).card);
+  assert.ok(cards.size >= 5, `expected variety, got ${cards.size}`);
 });

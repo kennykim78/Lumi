@@ -158,6 +158,14 @@
     "scoreLabel": "Điểm hợp",
     "noLine": "Hôm nay hãy từ từ cảm nhận dòng chảy của hai người"
   },
+  "relaxes": {
+    "title": "Độ hợp qua năm khía cạnh",
+    "zodiac": "Hợp con giáp",
+    "element": "Dòng chảy ngũ hành",
+    "saju": "Ngũ hành tứ trụ",
+    "star": "Nguyên tố cung hoàng đạo",
+    "tarot": "Tarot mối quan hệ"
+  },
   "birth": {
     "label": "Ngày sinh",
     "hint": "VD) 1996-04-12",

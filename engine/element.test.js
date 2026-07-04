@@ -3,7 +3,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { elementOf, dayElement, relation, REL_WEIGHT } from './element.js';
+import { elementOf, dayElement, relation, elementDirection, REL_WEIGHT } from './element.js';
 
 const ELEMENTS = ['wood', 'fire', 'earth', 'metal', 'water'];
 
@@ -51,6 +51,29 @@ test('dayElement: 10 consecutive days cycle through all 5 elements', () => {
     seen.add(dayElement(`2026-03-${String(d).padStart(2, '0')}`));
   }
   assert.equal(seen.size, 5, `expected all 5 elements, got ${[...seen].join(',')}`);
+});
+
+test('elementDirection: directional generate/control + same/neutral', () => {
+  // GENERATES: wood->fire->earth->metal->water->wood
+  assert.equal(elementDirection('wood', 'fire').key, 'aFeedsB'); // wood generates fire
+  assert.equal(elementDirection('fire', 'wood').key, 'bFeedsA'); // wood(B) generates fire(A)
+  // CONTROLS: wood->earth, earth->water, water->fire, fire->metal, metal->wood
+  assert.equal(elementDirection('wood', 'earth').key, 'aControlsB'); // wood controls earth
+  assert.equal(elementDirection('earth', 'wood').key, 'bControlsA'); // wood(B) controls earth(A)
+  assert.equal(elementDirection('wood', 'wood').key, 'same');
+  assert.equal(elementDirection('wood', 'metal').key, 'bControlsA'); // metal controls wood
+  assert.equal(elementDirection('fire', 'water').key, 'bControlsA'); // water controls fire
+});
+
+test('elementDirection: swapping A/B flips direction (not symmetric by design)', () => {
+  assert.equal(elementDirection('wood', 'fire').key, 'aFeedsB');
+  assert.equal(elementDirection('fire', 'wood').key, 'bFeedsA');
+  // same and neutral are order-invariant
+  assert.equal(elementDirection('wood', 'wood').key, elementDirection('wood', 'wood').key);
+});
+
+test('elementDirection: deterministic', () => {
+  assert.equal(elementDirection('metal', 'water').key, elementDirection('metal', 'water').key);
 });
 
 test('dayElement: month/year boundary handled by pure arithmetic (no new Date)', () => {

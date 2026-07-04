@@ -26,3 +26,20 @@ export function clamp(s) {
 export function toBand(s) {
   return s >= 67 ? 'good' : s >= 34 ? 'mid' : 'caution';
 }
+
+/**
+ * 점수 → 7등급 인덱스(0=최상 .. 6=최하). 3층 출력의 등급 라벨용.
+ * band(3단계)는 내부 유지 — 이 인덱스는 라벨 세분화(pack.grade[situation][tier])만 담당.
+ * 경계: ≥90→0, ≥76→1, ≥61→2, ≥46→3, ≥31→4, ≥16→5, else 6.
+ * @param {number} score 점수(1~100)
+ * @returns {number} 0..6 등급 인덱스
+ */
+export function tier7(score) {
+  if (score >= 90) return 0;
+  if (score >= 76) return 1;
+  if (score >= 61) return 2;
+  if (score >= 46) return 3;
+  if (score >= 31) return 4;
+  if (score >= 16) return 5;
+  return 6;
+}

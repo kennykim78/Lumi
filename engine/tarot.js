@@ -7,7 +7,7 @@
  *
  * @module engine/tarot
  */
-import { hashSeed } from './seed.js';
+import { hashSeed, pairSeed } from './seed.js';
 
 /** 메이저 아르카나 22장 키(0 fool ~ 21 world · 구조 토큰). */
 export const MAJOR_ARCANA = [
@@ -25,6 +25,22 @@ export const MAJOR_ARCANA = [
  */
 export function drawTarot(birth, date) {
   const seed = hashSeed(`tarot:${birth}:${date}`);
+  const idx = seed % MAJOR_ARCANA.length;
+  const reversed = ((seed >>> 8) & 1) === 1;
+  return { card: MAJOR_ARCANA[idx], reversed };
+}
+
+/**
+ * 관계 타로 한 장(R5). 두 사람 id + ctx → 카드·방향(정렬 대칭·결정론).
+ * pairSeed(정렬페어, 'reltarot:'+ctx) 로 기존 데일리 타로/궁합 시드와 스트림 분리.
+ * 카드·방향 도출 로직은 drawTarot 와 동일(인덱스=seed%22, reversed=(seed>>>8)&1).
+ * @param {string} aId 한쪽 id
+ * @param {string} bId 다른쪽 id
+ * @param {string} ctx 컨텍스트(roomId·date 또는 'reltarot')
+ * @returns {{card:string, reversed:boolean}}
+ */
+export function drawPairTarot(aId, bId, ctx) {
+  const seed = pairSeed(aId, bId, `reltarot:${ctx}`);
   const idx = seed % MAJOR_ARCANA.length;
   const reversed = ((seed >>> 8) & 1) === 1;
   return { card: MAJOR_ARCANA[idx], reversed };

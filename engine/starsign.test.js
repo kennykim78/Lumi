@@ -3,7 +3,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { starSign, SIGNS } from './starsign.js';
+import { starSign, signElement, starElementRelation, SIGNS } from './starsign.js';
 
 test('starSign: known boundary dates map to correct signs', () => {
   assert.equal(starSign('1990-03-21'), 'aries'); // Aries starts Mar 21
@@ -31,4 +31,30 @@ test('starSign: always returns a valid one of the 12 signs', () => {
 test('starSign: SIGNS has 12 unique keys', () => {
   assert.equal(SIGNS.length, 12);
   assert.equal(new Set(SIGNS).size, 12);
+});
+
+test('signElement: each sign maps to one of 4 classical elements', () => {
+  const ELS = ['fire', 'earth', 'air', 'water'];
+  for (const s of SIGNS) assert.ok(ELS.includes(signElement(s)), `${s}`);
+  assert.equal(signElement('aries'), 'fire');
+  assert.equal(signElement('taurus'), 'earth');
+  assert.equal(signElement('gemini'), 'air');
+  assert.equal(signElement('cancer'), 'water');
+});
+
+test('starElementRelation: same/synergy/tension/neutral branches', () => {
+  assert.equal(starElementRelation('aries', 'leo').key, 'same'); // both fire
+  assert.equal(starElementRelation('aries', 'gemini').key, 'synergy'); // fire+air
+  assert.equal(starElementRelation('taurus', 'cancer').key, 'synergy'); // earth+water
+  assert.equal(starElementRelation('aries', 'cancer').key, 'tension'); // fire+water
+  assert.equal(starElementRelation('taurus', 'gemini').key, 'tension'); // earth+air
+  assert.equal(starElementRelation('aries', 'taurus').key, 'neutral'); // fire+earth
+});
+
+test('starElementRelation: symmetric (swap -> same key) + deterministic', () => {
+  for (const x of SIGNS) {
+    for (const y of SIGNS) {
+      assert.equal(starElementRelation(x, y).key, starElementRelation(y, x).key, `${x},${y}`);
+    }
+  }
 });

@@ -260,3 +260,44 @@ export interface TimelinePack {
   evening?: Partial<Record<Band | 'general', string[]>>;
   night?: Partial<Record<Band | 'general', string[]>>;
 }
+
+/* ── 관계 다축 (P1 R1~R5) ──────────────────────────────────────────
+ * 가산적 설명 축. 기존 Pairwise/PairwiseReport 는 수정 없음.
+ * relationAxes(a,b,ctx,pack) 의 반환 shape 과 content/{locale}/relation-axes.json 스키마.
+ */
+
+/** 관계 축 식별자. zodiac=띠합 · element=오행방향 · saju=사주합 · star=별자리원소 · tarot=관계타로. */
+export type RelationAxisId = 'zodiac' | 'element' | 'saju' | 'star' | 'tarot';
+
+/**
+ * 한 관계 축의 결과. key 는 그 축의 관계 분류(콘텐츠 풀 키), text 는 시드 픽 후 {A}{B} 치환된 라인.
+ * pack 이 없으면 text=''(하위호환·크래시0). tarot 축만 card·reversed 를 추가로 실는다.
+ */
+export interface RelationAxis {
+  axis: RelationAxisId;
+  key: string;
+  text: string;
+  /** tarot 축 전용 — 뽑힌 메이저 아르카나 키. */
+  card?: string;
+  /** tarot 축 전용 — 역방향 여부. */
+  reversed?: boolean;
+}
+
+/** relationAxes(a,b,ctx,pack) 반환. 축 순서 고정: zodiac→element→saju→star→tarot. */
+export interface RelationAxesResult {
+  axes: RelationAxis[];
+}
+
+/**
+ * content/{locale}/relation-axes.json 구조. 각 풀은 최소 3개 라인.
+ * grade[situation][tier7] 는 7등급 라벨(index 0..6), 나머지는 축별 관계 키 → 라인 풀.
+ * element/tarot 등 템플릿은 {A}{B} 치환 토큰 사용 가능(fillTemplate).
+ */
+export interface RelationAxesPack {
+  grade: Record<'default' | 'date' | 'work' | 'bond', string[]>;
+  zodiac: Record<'samhap' | 'yukhap' | 'chung' | 'hyung' | 'hae' | 'none', string[]>;
+  element: Record<'aFeedsB' | 'bFeedsA' | 'aControlsB' | 'bControlsA' | 'same' | 'neutral', string[]>;
+  saju: Record<'complement' | 'partialComplement' | 'amplify' | 'neutral', string[]>;
+  star: Record<'same' | 'synergy' | 'tension' | 'neutral', string[]>;
+  tarot: Record<'upright' | 'reversed', string[]>;
+}

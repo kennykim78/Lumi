@@ -1,0 +1,72 @@
+{
+  "grade": {
+    "default": [
+      "[VI-TODO] tier 0",
+      "[VI-TODO] tier 1",
+      "[VI-TODO] tier 2",
+      "[VI-TODO] tier 3",
+      "[VI-TODO] tier 4",
+      "[VI-TODO] tier 5",
+      "[VI-TODO] tier 6"
+    ],
+    "date": [
+      "[VI-TODO] date tier 0",
+      "[VI-TODO] date tier 1",
+      "[VI-TODO] date tier 2",
+      "[VI-TODO] date tier 3",
+      "[VI-TODO] date tier 4",
+      "[VI-TODO] date tier 5",
+      "[VI-TODO] date tier 6"
+    ],
+    "work": [
+      "[VI-TODO] work tier 0",
+      "[VI-TODO] work tier 1",
+      "[VI-TODO] work tier 2",
+      "[VI-TODO] work tier 3",
+      "[VI-TODO] work tier 4",
+      "[VI-TODO] work tier 5",
+      "[VI-TODO] work tier 6"
+    ],
+    "bond": [
+      "[VI-TODO] bond tier 0",
+      "[VI-TODO] bond tier 1",
+      "[VI-TODO] bond tier 2",
+      "[VI-TODO] bond tier 3",
+      "[VI-TODO] bond tier 4",
+      "[VI-TODO] bond tier 5",
+      "[VI-TODO] bond tier 6"
+    ]
+  },
+  "zodiac": {
+    "samhap": ["[VI-TODO] samhap 1", "[VI-TODO] samhap 2", "[VI-TODO] samhap 3"],
+    "yukhap": ["[VI-TODO] yukhap 1", "[VI-TODO] yukhap 2", "[VI-TODO] yukhap 3"],
+    "chung": ["[VI-TODO] chung 1", "[VI-TODO] chung 2", "[VI-TODO] chung 3"],
+    "hyung": ["[VI-TODO] hyung 1", "[VI-TODO] hyung 2", "[VI-TODO] hyung 3"],
+    "hae": ["[VI-TODO] hae 1", "[VI-TODO] hae 2", "[VI-TODO] hae 3"],
+    "none": ["[VI-TODO] none 1", "[VI-TODO] none 2", "[VI-TODO] none 3"]
+  },
+  "element": {
+    "aFeedsB": ["[VI-TODO] {A} feeds {B} 1", "[VI-TODO] {A} feeds {B} 2", "[VI-TODO] {A} feeds {B} 3"],
+    "bFeedsA": ["[VI-TODO] {B} feeds {A} 1", "[VI-TODO] {B} feeds {A} 2", "[VI-TODO] {B} feeds {A} 3"],
+    "aControlsB": ["[VI-TODO] {A} controls {B} 1", "[VI-TODO] {A} controls {B} 2", "[VI-TODO] {A} controls {B} 3"],
+    "bControlsA": ["[VI-TODO] {B} controls {A} 1", "[VI-TODO] {B} controls {A} 2", "[VI-TODO] {B} controls {A} 3"],
+    "same": ["[VI-TODO] {A} {B} same 1", "[VI-TODO] {A} {B} same 2", "[VI-TODO] {A} {B} same 3"],
+    "neutral": ["[VI-TODO] {A} {B} neutral 1", "[VI-TODO] {A} {B} neutral 2", "[VI-TODO] {A} {B} neutral 3"]
+  },
+  "saju": {
+    "complement": ["[VI-TODO] {A} {B} complement 1", "[VI-TODO] {A} {B} complement 2", "[VI-TODO] {A} {B} complement 3"],
+    "partialComplement": ["[VI-TODO] {A} {B} partial 1", "[VI-TODO] {A} {B} partial 2", "[VI-TODO] {A} {B} partial 3"],
+    "amplify": ["[VI-TODO] {A} {B} amplify 1", "[VI-TODO] {A} {B} amplify 2", "[VI-TODO] {A} {B} amplify 3"],
+    "neutral": ["[VI-TODO] {A} {B} saju neutral 1", "[VI-TODO] {A} {B} saju neutral 2", "[VI-TODO] {A} {B} saju neutral 3"]
+  },
+  "star": {
+    "same": ["[VI-TODO] {A} {B} star same 1", "[VI-TODO] {A} {B} star same 2", "[VI-TODO] {A} {B} star same 3"],
+    "synergy": ["[VI-TODO] {A} {B} synergy 1", "[VI-TODO] {A} {B} synergy 2", "[VI-TODO] {A} {B} synergy 3"],
+    "tension": ["[VI-TODO] {A} {B} tension 1", "[VI-TODO] {A} {B} tension 2", "[VI-TODO] {A} {B} tension 3"],
+    "neutral": ["[VI-TODO] {A} {B} star neutral 1", "[VI-TODO] {A} {B} star neutral 2", "[VI-TODO] {A} {B} star neutral 3"]
+  },
+  "tarot": {
+    "upright": ["[VI-TODO] {A} {B} upright 1", "[VI-TODO] {A} {B} upright 2", "[VI-TODO] {A} {B} upright 3"],
+    "reversed": ["[VI-TODO] {A} {B} reversed 1", "[VI-TODO] {A} {B} reversed 2", "[VI-TODO] {A} {B} reversed 3"]
+  }
+}
