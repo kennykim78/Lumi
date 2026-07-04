@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "dominant": {
+    "wood": ["[VI-TODO] Hành Mộc (木) mạnh — giàu sức bật và khát khao phát triển."],
+    "fire": ["[VI-TODO] Hành Hỏa (火) mạnh — nhiệt huyết và biểu cảm, làm bừng sáng không khí."],
+    "earth": ["[VI-TODO] Hành Thổ (土) mạnh — vững vàng, ổn định, biết bao dung."],
+    "metal": ["[VI-TODO] Hành Kim (金) mạnh — quyết đoán, nguyên tắc, gọn gàng."],
+    "water": ["[VI-TODO] Hành Thủy (水) mạnh — linh hoạt, sâu sắc, nhạy bén với hoàn cảnh."]
+  },
+  "lacking": {
+    "wood": ["[VI-TODO] Hành Mộc (木) hơi thiếu — hãy chủ động thêm can đảm khởi đầu."],
+    "fire": ["[VI-TODO] Hành Hỏa (火) hơi thiếu — hãy thể hiện lòng mình và thêm sức sống."],
+    "earth": ["[VI-TODO] Hành Thổ (土) hơi thiếu — nếp sinh hoạt đều đặn giúp bạn vững tâm."],
+    "metal": ["[VI-TODO] Hành Kim (金) hơi thiếu — thói quen hoàn tất mọi việc sẽ là sức mạnh."],
+    "water": ["[VI-TODO] Hành Thủy (水) hơi thiếu — nghỉ một nhịp và thêm sự linh hoạt."]
+  }
+}

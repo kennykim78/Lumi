@@ -368,6 +368,16 @@ export async function loadLegalPack(locale) {
 }
 
 /**
+ * 사주 오행 해설 팩(M1). dominant/lacking 오행별 라인. 버전 캐시 공유·404 graceful null.
+ * @param {string} locale 콘텐츠 로케일
+ * @returns {Promise<object|null>} saju 팩 또는 null
+ */
+export async function loadSajuPack(locale) {
+  const saju = await loadPack(locale, 'saju');
+  return saju && typeof saju === 'object' && !Array.isArray(saju) ? saju : null;
+}
+
+/**
  * 실제 fetch — 이 모듈(/web/contentClient.js) 기준 상대 해석 → /content/{locale}/{domain}.json.
  * 실패는 전부 null(로그/throw 없음: 콘솔 에러 루프 방지, edit-guard console.log 금지).
  * @param {string} locale 로케일

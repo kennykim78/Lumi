@@ -76,6 +76,9 @@
     "needBirth": "Hãy nhập ngày sinh",
     "empty": "Chưa chuẩn bị được dòng chảy hôm nay",
     "timeline": "Dòng chảy theo thời điểm",
+    "saju": "Ngũ hành tứ trụ",
+    "sajuStrong": "Hành vượng",
+    "sajuWeak": "Hành nên bồi đắp",
     "slot": {
       "morning": "Buổi sáng",
       "afternoon": "Buổi chiều",
@@ -89,6 +92,13 @@
     "money": "Tài lộc",
     "love": "Tình cảm",
     "health": "Sức khỏe"
+  },
+  "element": {
+    "wood": "Mộc",
+    "fire": "Hỏa",
+    "earth": "Thổ",
+    "metal": "Kim",
+    "water": "Thủy"
   },
   "couple": {
     "title": "Độ hợp đôi",

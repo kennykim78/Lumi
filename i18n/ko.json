@@ -76,6 +76,9 @@
     "needBirth": "생년월일을 넣어주세요",
     "empty": "오늘의 흐름을 준비하지 못했어요",
     "timeline": "시간대별 흐름",
+    "saju": "사주 오행",
+    "sajuStrong": "강한 기운",
+    "sajuWeak": "채우면 좋은 기운",
     "slot": {
       "morning": "아침",
       "afternoon": "오후",
@@ -89,6 +92,13 @@
     "money": "재물",
     "love": "애정",
     "health": "건강"
+  },
+  "element": {
+    "wood": "목",
+    "fire": "화",
+    "earth": "토",
+    "metal": "금",
+    "water": "수"
   },
   "couple": {
     "title": "둘의 궁합",

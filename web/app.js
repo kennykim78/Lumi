@@ -41,10 +41,11 @@ import { RoomCode } from './ui/RoomCode.js';
 import { Roster } from './ui/Roster.js';
 import { SavePersonRow } from './ui/SavePersonRow.js';
 import { PersonCard } from './ui/PersonCard.js';
-import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack } from './contentClient.js';
+import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack } from './contentClient.js';
 import { memo } from './engineCache.js';
 import { getSoloUser, getSelfPerson, getSelfBirth } from './identity.js';
 import { generateDaily } from '../engine/fortune.js';
+import { sajuProfile } from '../engine/saju.js';
 import { listPeople, savePerson, deletePerson } from './savedPeople.js';
 import { applyLocaleText } from './localeText.js';
 import { createRoom, getRoom, setRoomFlags, isError } from './roomClient.js';
@@ -457,6 +458,47 @@ function domainEmoji(domain) {
   return DOMAIN_EMOJI[domain] || '';
 }
 
+/* ── 사주 오행 프로필 섹션(M1) — 생일 전체 반영 오행 분포 + 강/약 해설 ────
+ * 엔진 sajuProfile(순수·결정론) 소비만. 텍스트는 content/{locale}/saju.json,
+ * 라벨은 i18n element·today 키(하드코딩 0). 결정론: 생일+오행 시드로 라인 픽. */
+const SAJU_ELEMENTS = ['wood', 'fire', 'earth', 'metal', 'water'];
+function pickSeededLine(pool, seed) {
+  if (!Array.isArray(pool) || pool.length === 0) return '';
+  return pool[((seed % pool.length) + pool.length) % pool.length];
+}
+function sajuSection(profile, pack, birth) {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('today.saju')));
+
+  // 오행 분포 칩(라벨 + 개수) — dominant 강조(data-emphasis, 색만 의미전달 금지).
+  const chips = el('div', 'today-card__lucky-values');
+  for (const e of SAJU_ELEMENTS) {
+    const chip = el('span', 'today-card__lucky-chip t-label', `${t('element.' + e)} ${profile.counts[e]}`);
+    if (e === profile.dominant) chip.setAttribute('data-emphasis', 'true');
+    chips.appendChild(chip);
+  }
+  section.appendChild(chips);
+
+  // 강한 기운 / 채우면 좋은 기운 해설(팩 있을 때, 없으면 분포만).
+  const domPool = pack && pack.dominant ? pack.dominant[profile.dominant] : null;
+  const lackPool = pack && pack.lacking ? pack.lacking[profile.lacking] : null;
+  const domLine = pickSeededLine(domPool, hashSeed(`saju:d:${birth}:${profile.dominant}`));
+  const lackLine = pickSeededLine(lackPool, hashSeed(`saju:l:${birth}:${profile.lacking}`));
+  if (domLine || lackLine) {
+    const box = el('div', 'box-alt stack--tight');
+    if (domLine) {
+      box.appendChild(el('div', 'today-card__section-label t-label t-muted', t('today.sajuStrong')));
+      box.appendChild(el('p', 't-body', domLine));
+    }
+    if (lackLine) {
+      box.appendChild(el('div', 'today-card__section-label t-label t-muted', t('today.sajuWeak')));
+      box.appendChild(el('p', 't-body t-muted', lackLine));
+    }
+    section.appendChild(box);
+  }
+  return section;
+}
+
 /**
  * S2 오늘(B4) — 생일 입력 → getSoloUser → loadFortunePack → generateDaily → TodayCard.
  * 결정론(불변 #3): memo('today:'+user.id+':'+date) — 같은 anon id·같은 날 = 동일 결과(리로드 후에도).
@@ -538,7 +580,13 @@ function renderToday() {
     // 불변 #3(갱신): 데일리 시드 = hashSeed(birth:date) → memo 키도 birth 포함(생일 바뀌면 재계산).
     const daily = memo(`today:${user.id}:${birth}:${date}`, () => generateDaily(user, date, pack));
 
-    resultSlot.replaceChildren(TodayCard({ daily, emphasis, ...todayLabels }));
+    // M1 사주 오행 프로필(생일 전체 반영). 팩 404 → 분포만 graceful.
+    const sajuPack = await loadSajuPack(language);
+    const profile = sajuProfile(birth);
+    resultSlot.replaceChildren(
+      TodayCard({ daily, emphasis, ...todayLabels }),
+      sajuSection(profile, sajuPack, birth),
+    );
     trackFortuneReveal(); // fortune_reveal 계측
     markCoreComplete(); // 운세 도달 → drop_off 해제
     cta.textContent = t('today.retry');

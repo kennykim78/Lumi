@@ -95,6 +95,21 @@ export function dayElement(date) {
 }
 
 /**
+ * 'YYYY-MM-DD' → 고정 에폭 기준 순수 일수(정수). 순수·결정론(new Date 금지).
+ * 사주 일주(day pillar)·바이오리듬(경과일) 등 여러 축이 공유하는 날짜 산술 seam.
+ * @param {string} date 'YYYY-MM-DD'
+ * @returns {number} 에폭으로부터의 일수
+ */
+export function dayNumber(date) {
+  const s = String(date);
+  return fixedFromGregorian(
+    parseInt(s.slice(0, 4), 10),
+    parseInt(s.slice(5, 7), 10),
+    parseInt(s.slice(8, 10), 10),
+  );
+}
+
+/**
  * 고정 에폭(0000-03-01 = day 0)부터 (y,m,d)까지의 순수 일수.
  * 3월을 연초로 옮기는 고전 기법으로 윤년/월 길이를 산술만으로 처리(new Date 불필요).
  * @param {number} y 연
