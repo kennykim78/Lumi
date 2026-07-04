@@ -1,70 +1,653 @@
 [
-  { "id": "f_overall_good_general_01", "domain": "overall", "band": "good", "persona": "general", "text": "오늘은 흐름이 매끄럽게 풀립니다. 하고 싶던 일을 가볍게 시작해보세요." },
-  { "id": "f_overall_good_general_02", "domain": "overall", "band": "good", "persona": "general", "text": "마음먹은 대로 하루가 흘러갑니다. 작은 용기가 좋은 결과로 이어집니다." },
-  { "id": "f_overall_good_general_03", "domain": "overall", "band": "good", "persona": "general", "text": "기분 좋은 우연이 겹치는 날입니다. 열린 마음으로 하루를 맞아보세요." },
-  { "id": "f_overall_good_general_04", "domain": "overall", "band": "good", "persona": "general", "text": "발걸음이 가벼운 하루입니다. 미뤄둔 연락이나 약속을 오늘 챙겨보세요." },
-  { "id": "f_overall_mid_general_01", "domain": "overall", "band": "mid", "persona": "general", "text": "기복 없이 잔잔한 하루입니다. 무리하지 말고 페이스를 지키세요." },
-  { "id": "f_overall_mid_general_02", "domain": "overall", "band": "mid", "persona": "general", "text": "특별할 것 없는 담담한 날입니다. 익숙한 일에서 작은 만족을 찾아보세요." },
-  { "id": "f_overall_mid_general_03", "domain": "overall", "band": "mid", "persona": "general", "text": "고요하게 흘러가는 하루입니다. 서두르지 않아도 필요한 만큼은 이룹니다." },
-  { "id": "f_overall_mid_general_04", "domain": "overall", "band": "mid", "persona": "general", "text": "큰 변화는 없지만 안정적인 날입니다. 하나에만 집중하면 충분합니다." },
-  { "id": "f_overall_caution_general_01", "domain": "overall", "band": "caution", "persona": "general", "text": "서두르면 어긋나기 쉬운 날입니다. 한 박자 천천히 가세요." },
-  { "id": "f_overall_caution_general_02", "domain": "overall", "band": "caution", "persona": "general", "text": "예상과 다르게 흘러갈 수 있습니다. 계획에 여유를 조금 더 두세요." },
-  { "id": "f_overall_caution_general_03", "domain": "overall", "band": "caution", "persona": "general", "text": "마음이 분주해지기 쉬운 하루입니다. 우선순위 하나만 붙잡아보세요." },
-  { "id": "f_overall_caution_general_04", "domain": "overall", "band": "caution", "persona": "general", "text": "작은 실수가 눈에 띄는 날입니다. 중요한 일은 한 번 더 확인하세요." },
-
-  { "id": "f_work_good_general_01", "domain": "work", "band": "good", "persona": "general", "text": "맡은 일이 술술 풀립니다. 미뤄둔 결정을 내려도 좋습니다." },
-  { "id": "f_work_good_general_02", "domain": "work", "band": "good", "persona": "general", "text": "집중이 잘 되는 하루입니다. 어려운 일부터 먼저 손대보세요." },
-  { "id": "f_work_good_general_03", "domain": "work", "band": "good", "persona": "general", "text": "주변의 도움이 잘 맞물립니다. 협업이 필요한 일을 오늘 진행하세요." },
-  { "id": "f_work_good_general_04", "domain": "work", "band": "good", "persona": "general", "text": "노력한 만큼 인정받는 흐름입니다. 성과를 담담하게 드러내도 좋습니다." },
-  { "id": "f_work_mid_general_01", "domain": "work", "band": "mid", "persona": "general", "text": "큰 변화보다 마무리에 집중하면 깔끔한 하루가 됩니다." },
-  { "id": "f_work_mid_general_02", "domain": "work", "band": "mid", "persona": "general", "text": "무난하게 흘러가는 업무입니다. 벌여둔 일을 하나씩 정리해보세요." },
-  { "id": "f_work_mid_general_03", "domain": "work", "band": "mid", "persona": "general", "text": "속도보다 정확함이 중요한 날입니다. 서둘지 말고 꼼꼼히 챙기세요." },
-  { "id": "f_work_mid_general_04", "domain": "work", "band": "mid", "persona": "general", "text": "잔잔하게 진도가 나가는 하루입니다. 작은 완성이 쌓이는 재미가 있습니다." },
-  { "id": "f_work_caution_general_01", "domain": "work", "band": "caution", "persona": "general", "text": "오전 회의는 결론을 미루세요. 오후에 흐름이 풀립니다." },
-  { "id": "f_work_caution_general_02", "domain": "work", "band": "caution", "persona": "general", "text": "소통이 어긋나기 쉬운 날입니다. 중요한 건 글로 한 번 더 확인하세요." },
-  { "id": "f_work_caution_general_03", "domain": "work", "band": "caution", "persona": "general", "text": "무리한 일정은 화를 부릅니다. 오늘은 할 일을 조금 덜어내세요." },
-  { "id": "f_work_caution_general_04", "domain": "work", "band": "caution", "persona": "general", "text": "작은 실수가 눈에 띌 수 있습니다. 마감 전 한 번 더 검토하세요." },
-
-  { "id": "f_money_good_general_01", "domain": "money", "band": "good", "persona": "general", "text": "작은 기회가 들어옵니다. 챙겨야 할 정산은 오늘 처리하세요." },
-  { "id": "f_money_good_general_02", "domain": "money", "band": "good", "persona": "general", "text": "지갑 사정이 가벼워지는 흐름입니다. 미뤄둔 정리에 손을 대보세요." },
-  { "id": "f_money_good_general_03", "domain": "money", "band": "good", "persona": "general", "text": "뜻밖의 이득이 생길 수 있습니다. 들어온 몫은 절반쯤 남겨두세요." },
-  { "id": "f_money_good_general_04", "domain": "money", "band": "good", "persona": "general", "text": "돈이 도는 흐름이 좋습니다. 필요한 지출은 아끼지 말고 챙기세요." },
-  { "id": "f_money_mid_general_01", "domain": "money", "band": "mid", "persona": "general", "text": "지출과 수입이 균형을 이룹니다. 큰 결정은 내일로 미루세요." },
-  { "id": "f_money_mid_general_02", "domain": "money", "band": "mid", "persona": "general", "text": "무난한 씀씀이의 하루입니다. 자잘한 새는 돈만 한번 살펴보세요." },
-  { "id": "f_money_mid_general_03", "domain": "money", "band": "mid", "persona": "general", "text": "큰 변동 없는 날입니다. 가계부를 가볍게 훑어보면 마음이 편해집니다." },
-  { "id": "f_money_mid_general_04", "domain": "money", "band": "mid", "persona": "general", "text": "돈보다 시간을 아끼는 게 이득인 날입니다. 우선순위를 정해보세요." },
-  { "id": "f_money_caution_general_01", "domain": "money", "band": "caution", "persona": "general", "text": "충동구매를 조심하세요. 장바구니는 하루 묵혔다 결정합니다." },
-  { "id": "f_money_caution_general_02", "domain": "money", "band": "caution", "persona": "general", "text": "새는 돈이 생기기 쉬운 날입니다. 자동결제 목록을 한번 확인하세요." },
-  { "id": "f_money_caution_general_03", "domain": "money", "band": "caution", "persona": "general", "text": "큰 지출 결정은 미루는 게 좋습니다. 오늘은 관망만 하세요." },
-  { "id": "f_money_caution_general_04", "domain": "money", "band": "caution", "persona": "general", "text": "돈 이야기에 감정이 실리기 쉽습니다. 계산은 차분히 나눠서 하세요." },
-
-  { "id": "f_love_good_general_01", "domain": "love", "band": "good", "persona": "general", "text": "대화가 잘 통하는 날입니다. 먼저 연락해보면 좋은 흐름이 옵니다." },
-  { "id": "f_love_good_general_02", "domain": "love", "band": "good", "persona": "general", "text": "마음이 부드럽게 열리는 하루입니다. 솔직한 한마디가 오래 남습니다." },
-  { "id": "f_love_good_general_03", "domain": "love", "band": "good", "persona": "general", "text": "인연의 온도가 따뜻해집니다. 작은 표현을 아끼지 마세요." },
-  { "id": "f_love_good_general_04", "domain": "love", "band": "good", "persona": "general", "text": "함께 있으면 편안한 날입니다. 오래 미뤄둔 만남을 오늘 만들어보세요." },
-  { "id": "f_love_mid_general_01", "domain": "love", "band": "mid", "persona": "general", "text": "잔잔한 안정감이 있는 하루입니다. 작은 배려가 오래 남습니다." },
-  { "id": "f_love_mid_general_02", "domain": "love", "band": "mid", "persona": "general", "text": "특별한 사건 없이 편안한 날입니다. 익숙한 사람에게 안부를 전해보세요." },
-  { "id": "f_love_mid_general_03", "domain": "love", "band": "mid", "persona": "general", "text": "관계가 무리 없이 흘러갑니다. 기대를 조금 내려놓으면 더 편안합니다." },
-  { "id": "f_love_mid_general_04", "domain": "love", "band": "mid", "persona": "general", "text": "은은하게 마음이 오가는 하루입니다. 조용히 곁을 지키는 것으로 충분합니다." },
-  { "id": "f_love_caution_general_01", "domain": "love", "band": "caution", "persona": "general", "text": "말의 온도를 한 번 더 살피세요. 오해는 짧게 풀고 넘어가세요." },
-  { "id": "f_love_caution_general_02", "domain": "love", "band": "caution", "persona": "general", "text": "사소한 말에 마음이 상하기 쉬운 날입니다. 한 박자 쉬고 답하세요." },
-  { "id": "f_love_caution_general_03", "domain": "love", "band": "caution", "persona": "general", "text": "기대가 어긋나기 쉽습니다. 오늘은 듣는 쪽에 서보세요." },
-  { "id": "f_love_caution_general_04", "domain": "love", "band": "caution", "persona": "general", "text": "감정이 앞설 수 있는 날입니다. 중요한 이야기는 내일로 미루세요." },
-
-  { "id": "f_health_good_general_01", "domain": "health", "band": "good", "persona": "general", "text": "몸이 가볍습니다. 가벼운 산책으로 컨디션을 더 끌어올리세요." },
-  { "id": "f_health_good_general_02", "domain": "health", "band": "good", "persona": "general", "text": "활력이 도는 하루입니다. 미뤄둔 운동을 다시 시작하기 좋습니다." },
-  { "id": "f_health_good_general_03", "domain": "health", "band": "good", "persona": "general", "text": "컨디션이 맑게 유지됩니다. 몸이 원하는 대로 리듬을 따라가보세요." },
-  { "id": "f_health_good_general_04", "domain": "health", "band": "good", "persona": "general", "text": "기운이 좋은 날입니다. 신선한 공기를 쐬면 하루가 더 상쾌해집니다." },
-  { "id": "f_health_mid_general_01", "domain": "health", "band": "mid", "persona": "general", "text": "무난한 컨디션입니다. 수분과 휴식만 챙기면 충분합니다." },
-  { "id": "f_health_mid_general_02", "domain": "health", "band": "mid", "persona": "general", "text": "특별히 아프지도 넘치지도 않는 하루입니다. 규칙적인 식사를 지키세요." },
-  { "id": "f_health_mid_general_03", "domain": "health", "band": "mid", "persona": "general", "text": "몸 상태가 잔잔합니다. 무리하지 않는 선에서 가볍게 움직이세요." },
-  { "id": "f_health_mid_general_04", "domain": "health", "band": "mid", "persona": "general", "text": "평온한 컨디션의 날입니다. 눈과 어깨를 자주 풀어주면 좋습니다." },
-  { "id": "f_health_caution_general_01", "domain": "health", "band": "caution", "persona": "general", "text": "피로가 쌓이기 쉬운 날입니다. 일찍 쉬는 편이 좋습니다." },
-  { "id": "f_health_caution_general_02", "domain": "health", "band": "caution", "persona": "general", "text": "몸이 먼저 신호를 보냅니다. 무리한 일정은 오늘 덜어내세요." },
-  { "id": "f_health_caution_general_03", "domain": "health", "band": "caution", "persona": "general", "text": "긴장이 몸에 남기 쉬운 하루입니다. 따뜻한 물과 스트레칭을 챙기세요." },
-  { "id": "f_health_caution_general_04", "domain": "health", "band": "caution", "persona": "general", "text": "잔병치레가 생기기 쉬운 날입니다. 손 씻기와 수면을 넉넉히 챙기세요." },
-
-  { "id": "f_work_good_office_01", "domain": "work", "band": "good", "persona": "office", "text": "보고와 협업이 잘 맞물립니다. 추진하던 안건을 밀어붙여도 좋습니다." },
-  { "id": "f_work_caution_office_01", "domain": "work", "band": "caution", "persona": "office", "text": "메일 회신은 한 번 더 검토하고 보내세요. 사소한 실수가 눈에 띌 수 있습니다." },
-  { "id": "f_work_good_student_01", "domain": "work", "band": "good", "persona": "student", "text": "집중력이 좋은 날입니다. 어려운 단원을 먼저 공략해보세요." }
+  {
+    "id": "f_overall_good_general_01",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "오늘은 흐름이 매끄럽게 풀립니다. 하고 싶던 일을 가볍게 시작해보세요."
+  },
+  {
+    "id": "f_overall_good_general_02",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "마음먹은 대로 하루가 흘러갑니다. 작은 용기가 좋은 결과로 이어집니다."
+  },
+  {
+    "id": "f_overall_good_general_03",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "기분 좋은 우연이 겹치는 날입니다. 열린 마음으로 하루를 맞아보세요."
+  },
+  {
+    "id": "f_overall_good_general_04",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "발걸음이 가벼운 하루입니다. 미뤄둔 연락이나 약속을 오늘 챙겨보세요."
+  },
+  {
+    "id": "f_overall_mid_general_01",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "기복 없이 잔잔한 하루입니다. 무리하지 말고 페이스를 지키세요."
+  },
+  {
+    "id": "f_overall_mid_general_02",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "특별할 것 없는 담담한 날입니다. 익숙한 일에서 작은 만족을 찾아보세요."
+  },
+  {
+    "id": "f_overall_mid_general_03",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "고요하게 흘러가는 하루입니다. 서두르지 않아도 필요한 만큼은 이룹니다."
+  },
+  {
+    "id": "f_overall_mid_general_04",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "큰 변화는 없지만 안정적인 날입니다. 하나에만 집중하면 충분합니다."
+  },
+  {
+    "id": "f_overall_caution_general_01",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "서두르면 어긋나기 쉬운 날입니다. 한 박자 천천히 가세요."
+  },
+  {
+    "id": "f_overall_caution_general_02",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "예상과 다르게 흘러갈 수 있습니다. 계획에 여유를 조금 더 두세요."
+  },
+  {
+    "id": "f_overall_caution_general_03",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "마음이 분주해지기 쉬운 하루입니다. 우선순위 하나만 붙잡아보세요."
+  },
+  {
+    "id": "f_overall_caution_general_04",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "작은 실수가 눈에 띄는 날입니다. 중요한 일은 한 번 더 확인하세요."
+  },
+  {
+    "id": "f_work_good_general_01",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "맡은 일이 술술 풀립니다. 미뤄둔 결정을 내려도 좋습니다."
+  },
+  {
+    "id": "f_work_good_general_02",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "집중이 잘 되는 하루입니다. 어려운 일부터 먼저 손대보세요."
+  },
+  {
+    "id": "f_work_good_general_03",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "주변의 도움이 잘 맞물립니다. 협업이 필요한 일을 오늘 진행하세요."
+  },
+  {
+    "id": "f_work_good_general_04",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "노력한 만큼 인정받는 흐름입니다. 성과를 담담하게 드러내도 좋습니다."
+  },
+  {
+    "id": "f_work_mid_general_01",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "큰 변화보다 마무리에 집중하면 깔끔한 하루가 됩니다."
+  },
+  {
+    "id": "f_work_mid_general_02",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "무난하게 흘러가는 업무입니다. 벌여둔 일을 하나씩 정리해보세요."
+  },
+  {
+    "id": "f_work_mid_general_03",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "속도보다 정확함이 중요한 날입니다. 서둘지 말고 꼼꼼히 챙기세요."
+  },
+  {
+    "id": "f_work_mid_general_04",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "잔잔하게 진도가 나가는 하루입니다. 작은 완성이 쌓이는 재미가 있습니다."
+  },
+  {
+    "id": "f_work_caution_general_01",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "오전 회의는 결론을 미루세요. 오후에 흐름이 풀립니다."
+  },
+  {
+    "id": "f_work_caution_general_02",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "소통이 어긋나기 쉬운 날입니다. 중요한 건 글로 한 번 더 확인하세요."
+  },
+  {
+    "id": "f_work_caution_general_03",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "무리한 일정은 화를 부릅니다. 오늘은 할 일을 조금 덜어내세요."
+  },
+  {
+    "id": "f_work_caution_general_04",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "작은 실수가 눈에 띌 수 있습니다. 마감 전 한 번 더 검토하세요."
+  },
+  {
+    "id": "f_money_good_general_01",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "작은 기회가 들어옵니다. 챙겨야 할 정산은 오늘 처리하세요."
+  },
+  {
+    "id": "f_money_good_general_02",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "지갑 사정이 가벼워지는 흐름입니다. 미뤄둔 정리에 손을 대보세요."
+  },
+  {
+    "id": "f_money_good_general_03",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "뜻밖의 이득이 생길 수 있습니다. 들어온 몫은 절반쯤 남겨두세요."
+  },
+  {
+    "id": "f_money_good_general_04",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "돈이 도는 흐름이 좋습니다. 필요한 지출은 아끼지 말고 챙기세요."
+  },
+  {
+    "id": "f_money_mid_general_01",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "지출과 수입이 균형을 이룹니다. 큰 결정은 내일로 미루세요."
+  },
+  {
+    "id": "f_money_mid_general_02",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "무난한 씀씀이의 하루입니다. 자잘한 새는 돈만 한번 살펴보세요."
+  },
+  {
+    "id": "f_money_mid_general_03",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "큰 변동 없는 날입니다. 가계부를 가볍게 훑어보면 마음이 편해집니다."
+  },
+  {
+    "id": "f_money_mid_general_04",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "돈보다 시간을 아끼는 게 이득인 날입니다. 우선순위를 정해보세요."
+  },
+  {
+    "id": "f_money_caution_general_01",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "충동구매를 조심하세요. 장바구니는 하루 묵혔다 결정합니다."
+  },
+  {
+    "id": "f_money_caution_general_02",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "새는 돈이 생기기 쉬운 날입니다. 자동결제 목록을 한번 확인하세요."
+  },
+  {
+    "id": "f_money_caution_general_03",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "큰 지출 결정은 미루는 게 좋습니다. 오늘은 관망만 하세요."
+  },
+  {
+    "id": "f_money_caution_general_04",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "돈 이야기에 감정이 실리기 쉽습니다. 계산은 차분히 나눠서 하세요."
+  },
+  {
+    "id": "f_love_good_general_01",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "대화가 잘 통하는 날입니다. 먼저 연락해보면 좋은 흐름이 옵니다."
+  },
+  {
+    "id": "f_love_good_general_02",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "마음이 부드럽게 열리는 하루입니다. 솔직한 한마디가 오래 남습니다."
+  },
+  {
+    "id": "f_love_good_general_03",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "인연의 온도가 따뜻해집니다. 작은 표현을 아끼지 마세요."
+  },
+  {
+    "id": "f_love_good_general_04",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "함께 있으면 편안한 날입니다. 오래 미뤄둔 만남을 오늘 만들어보세요."
+  },
+  {
+    "id": "f_love_mid_general_01",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "잔잔한 안정감이 있는 하루입니다. 작은 배려가 오래 남습니다."
+  },
+  {
+    "id": "f_love_mid_general_02",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "특별한 사건 없이 편안한 날입니다. 익숙한 사람에게 안부를 전해보세요."
+  },
+  {
+    "id": "f_love_mid_general_03",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "관계가 무리 없이 흘러갑니다. 기대를 조금 내려놓으면 더 편안합니다."
+  },
+  {
+    "id": "f_love_mid_general_04",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "은은하게 마음이 오가는 하루입니다. 조용히 곁을 지키는 것으로 충분합니다."
+  },
+  {
+    "id": "f_love_caution_general_01",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "말의 온도를 한 번 더 살피세요. 오해는 짧게 풀고 넘어가세요."
+  },
+  {
+    "id": "f_love_caution_general_02",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "사소한 말에 마음이 상하기 쉬운 날입니다. 한 박자 쉬고 답하세요."
+  },
+  {
+    "id": "f_love_caution_general_03",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "기대가 어긋나기 쉽습니다. 오늘은 듣는 쪽에 서보세요."
+  },
+  {
+    "id": "f_love_caution_general_04",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "감정이 앞설 수 있는 날입니다. 중요한 이야기는 내일로 미루세요."
+  },
+  {
+    "id": "f_health_good_general_01",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "몸이 가볍습니다. 가벼운 산책으로 컨디션을 더 끌어올리세요."
+  },
+  {
+    "id": "f_health_good_general_02",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "활력이 도는 하루입니다. 미뤄둔 운동을 다시 시작하기 좋습니다."
+  },
+  {
+    "id": "f_health_good_general_03",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "컨디션이 맑게 유지됩니다. 몸이 원하는 대로 리듬을 따라가보세요."
+  },
+  {
+    "id": "f_health_good_general_04",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "기운이 좋은 날입니다. 신선한 공기를 쐬면 하루가 더 상쾌해집니다."
+  },
+  {
+    "id": "f_health_mid_general_01",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "무난한 컨디션입니다. 수분과 휴식만 챙기면 충분합니다."
+  },
+  {
+    "id": "f_health_mid_general_02",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "특별히 아프지도 넘치지도 않는 하루입니다. 규칙적인 식사를 지키세요."
+  },
+  {
+    "id": "f_health_mid_general_03",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "몸 상태가 잔잔합니다. 무리하지 않는 선에서 가볍게 움직이세요."
+  },
+  {
+    "id": "f_health_mid_general_04",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "평온한 컨디션의 날입니다. 눈과 어깨를 자주 풀어주면 좋습니다."
+  },
+  {
+    "id": "f_health_caution_general_01",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "피로가 쌓이기 쉬운 날입니다. 일찍 쉬는 편이 좋습니다."
+  },
+  {
+    "id": "f_health_caution_general_02",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "몸이 먼저 신호를 보냅니다. 무리한 일정은 오늘 덜어내세요."
+  },
+  {
+    "id": "f_health_caution_general_03",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "긴장이 몸에 남기 쉬운 하루입니다. 따뜻한 물과 스트레칭을 챙기세요."
+  },
+  {
+    "id": "f_health_caution_general_04",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "잔병치레가 생기기 쉬운 날입니다. 손 씻기와 수면을 넉넉히 챙기세요."
+  },
+  {
+    "id": "f_work_good_office_01",
+    "domain": "work",
+    "band": "good",
+    "persona": "office",
+    "text": "보고와 협업이 잘 맞물립니다. 추진하던 안건을 밀어붙여도 좋습니다."
+  },
+  {
+    "id": "f_work_caution_office_01",
+    "domain": "work",
+    "band": "caution",
+    "persona": "office",
+    "text": "메일 회신은 한 번 더 검토하고 보내세요. 사소한 실수가 눈에 띌 수 있습니다."
+  },
+  {
+    "id": "f_work_good_student_01",
+    "domain": "work",
+    "band": "good",
+    "persona": "student",
+    "text": "집중력이 좋은 날입니다. 어려운 단원을 먼저 공략해보세요."
+  },
+  {
+    "id": "f_overall_good_general_05",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "오늘은 곳곳에서 순한 기운이 당신을 돕습니다. 미뤄둔 일을 가볍게 꺼내보세요."
+  },
+  {
+    "id": "f_overall_good_general_06",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "흐름이 당신 편입니다. 서두르지 않아도 좋은 소식이 다가와요."
+  },
+  {
+    "id": "f_overall_mid_general_05",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "특별할 것 없는 하루지만, 그 평온함이 오늘의 선물이에요."
+  },
+  {
+    "id": "f_overall_mid_general_06",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "큰 기복 없이 흘러갑니다. 작은 루틴 하나를 정성껏 지켜보세요."
+  },
+  {
+    "id": "f_overall_caution_general_05",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "오늘은 한 박자 늦춰가는 편이 좋아요. 무리한 결정은 내일로 미뤄두세요."
+  },
+  {
+    "id": "f_overall_caution_general_06",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "결이 조금 엇갈리는 날입니다. 마음이 급할수록 숨을 고르고 천천히."
+  },
+  {
+    "id": "f_work_good_general_05",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "손대는 일마다 매듭이 잘 지어집니다. 집중이 필요한 일을 먼저 잡으세요."
+  },
+  {
+    "id": "f_work_good_general_06",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "동료와의 호흡이 좋은 날이에요. 함께 하는 일에서 성과가 납니다."
+  },
+  {
+    "id": "f_work_mid_general_05",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "무난하게 굴러가는 하루입니다. 벌여둔 일을 하나씩 정리해보세요."
+  },
+  {
+    "id": "f_work_mid_general_06",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "눈에 띄는 진전은 없어도, 꾸준함이 쌓이는 날이에요."
+  },
+  {
+    "id": "f_work_caution_general_05",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "서두른 판단이 실수를 부를 수 있어요. 한 번 더 확인하고 움직이세요."
+  },
+  {
+    "id": "f_work_caution_general_06",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "오늘은 새 일을 벌이기보다 마무리에 힘을 실어보세요."
+  },
+  {
+    "id": "f_money_good_general_05",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "예상 밖의 작은 이득이 생길 수 있어요. 기회가 오면 망설이지 마세요."
+  },
+  {
+    "id": "f_money_good_general_06",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "씀씀이의 균형이 잡히는 날입니다. 필요한 곳에 기분 좋게 쓰세요."
+  },
+  {
+    "id": "f_money_mid_general_05",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "들고 나는 것이 담담한 하루예요. 가계부를 가볍게 살펴보기 좋아요."
+  },
+  {
+    "id": "f_money_mid_general_06",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "큰 변동은 없습니다. 미뤄둔 정리나 구독 점검에 어울리는 날."
+  },
+  {
+    "id": "f_money_caution_general_05",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "충동적인 지출을 조심하세요. 오늘 산 것은 내일 다시 봐도 좋아요."
+  },
+  {
+    "id": "f_money_caution_general_06",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "돈 이야기는 감정이 가라앉은 뒤에. 서두른 약속은 피하세요."
+  },
+  {
+    "id": "f_love_good_general_05",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "마음이 자연스럽게 오가는 날이에요. 먼저 다가가면 더 따뜻해집니다."
+  },
+  {
+    "id": "f_love_good_general_06",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "작은 표현 하나가 관계를 데웁니다. 고마운 마음을 소리 내어 전해보세요."
+  },
+  {
+    "id": "f_love_mid_general_05",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "잔잔하게 이어지는 사이입니다. 오늘은 상대의 이야기를 더 들어보세요."
+  },
+  {
+    "id": "f_love_mid_general_06",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "특별한 이벤트 없이도 곁에 있는 것만으로 충분한 하루예요."
+  },
+  {
+    "id": "f_love_caution_general_05",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "사소한 말이 크게 들릴 수 있는 날이에요. 표현을 한 번 더 부드럽게."
+  },
+  {
+    "id": "f_love_caution_general_06",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "서운함이 쌓이기 쉬워요. 넘겨짚기보다 가볍게 물어보고 넘어가세요."
+  },
+  {
+    "id": "f_health_good_general_05",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "몸이 가뿐한 날이에요. 미뤄둔 산책이나 스트레칭을 즐겨보세요."
+  },
+  {
+    "id": "f_health_good_general_06",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "컨디션이 좋게 유지됩니다. 좋아하는 활동으로 활력을 더하세요."
+  },
+  {
+    "id": "f_health_mid_general_05",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "무리 없는 하루입니다. 물 한 잔, 바른 자세 같은 기본을 챙겨보세요."
+  },
+  {
+    "id": "f_health_mid_general_06",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "큰 이상 없이 흘러갑니다. 규칙적인 식사가 오늘의 컨디션을 지켜줘요."
+  },
+  {
+    "id": "f_health_caution_general_05",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "피로가 쌓이기 쉬운 날이에요. 무리한 일정은 덜어내고 일찍 쉬세요."
+  },
+  {
+    "id": "f_health_caution_general_06",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "몸이 보내는 신호에 귀 기울이세요. 오늘은 회복을 우선으로."
+  }
 ]
