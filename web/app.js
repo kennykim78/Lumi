@@ -35,7 +35,7 @@ import { SituationCard } from './ui/SituationCard.js';
 import { ChemistryCard } from './ui/ChemistryCard.js';
 import { ReportView } from './ui/ReportView.js';
 import { ShareCard } from './ui/ShareCard.js';
-import { BirthInput } from './ui/BirthInput.js';
+import { BirthInput, HourSelect } from './ui/BirthInput.js';
 import { TodayCard } from './ui/TodayCard.js';
 import { RoomCode } from './ui/RoomCode.js';
 import { Roster } from './ui/Roster.js';
@@ -43,7 +43,7 @@ import { SavePersonRow } from './ui/SavePersonRow.js';
 import { PersonCard } from './ui/PersonCard.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack } from './contentClient.js';
 import { memo } from './engineCache.js';
-import { getSoloUser, getSelfPerson, getSelfBirth } from './identity.js';
+import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour } from './identity.js';
 import { generateDaily } from '../engine/fortune.js';
 import { sajuProfile } from '../engine/saju.js';
 import { biorhythm, biorhythmBand } from '../engine/biorhythm.js';
@@ -469,15 +469,37 @@ function domainEmoji(domain) {
  * 엔진 sajuProfile(순수·결정론) 소비만. 텍스트는 content/{locale}/saju.json,
  * 라벨은 i18n element·today 키(하드코딩 0). 결정론: 생일+오행 시드로 라인 픽. */
 const SAJU_ELEMENTS = ['wood', 'fire', 'earth', 'metal', 'water'];
+/**
+ * 12 시진 대표시각(값=엔진 시지 블록 대표 hour). 라벨은 t('saju.hourOptions')[i](12개 배열).
+ * 엔진 시지 = ((hour+1)>>1)%12 이므로 0·2·4…22 가 자축인묘…해에 1:1로 귀결(결정론 근사).
+ */
+const HOUR_BRANCH_VALUES = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22];
+/** t('saju.hourOptions') 배열 라벨 + 고정 대표시각 → HourSelect 옵션 shape. */
+function buildHourOptions() {
+  const labels = t('saju.hourOptions');
+  const arr = Array.isArray(labels) ? labels : [];
+  return HOUR_BRANCH_VALUES.map((value, i) => ({ value, label: arr[i] || '' }));
+}
 function pickSeededLine(pool, seed) {
   if (!Array.isArray(pool) || pool.length === 0) return '';
   return pool[((seed % pool.length) + pool.length) % pool.length];
 }
-function sajuSection(profile, pack, birth) {
+/**
+ * 솔로 사주 오행 카드(P5 · 3주/4주). 생시(로컬 getSelfBirthHour)를 sajuProfile 2번째 인자로 흘려
+ * 숫자면 4주(칩 합 8·dominant 심화), 부재면 3주(freeze). 카드 하단에 생시 인라인 프롬프트/배지.
+ * ★ 시드 문자열 무변경(`saju:d|l:${birth}:${dom/lack}`) — dominant/lacking 이 생시 반영을 흡수.
+ * @param {object} pack loadSajuPack 결과
+ * @param {string} birth 'YYYY-MM-DD'
+ */
+function sajuSection(pack, birth) {
+  const rawHour = getSelfBirthHour(); // number|'unknown'|null
+  const hour = typeof rawHour === 'number' ? rawHour : undefined;
+  const profile = sajuProfile(birth, hour);
+
   const section = el('section', 'stack--tight stack');
   section.appendChild(el('h2', 't-h2', t('today.saju')));
 
-  // 오행 분포 칩(라벨 + 개수) — dominant 강조(data-emphasis, 색만 의미전달 금지).
+  // 오행 분포 칩(라벨 + 개수) — dominant 강조(data-emphasis, 색만 의미전달 금지). 4주면 합 8.
   const chips = el('div', 'today-card__lucky-values');
   for (const e of SAJU_ELEMENTS) {
     const chip = el('span', 'today-card__lucky-chip t-label', `${t('element.' + e)} ${profile.counts[e]}`);
@@ -486,7 +508,7 @@ function sajuSection(profile, pack, birth) {
   }
   section.appendChild(chips);
 
-  // 강한 기운 / 채우면 좋은 기운 해설(팩 있을 때, 없으면 분포만).
+  // 강한 기운 / 채우면 좋은 기운 해설(팩 있을 때, 없으면 분포만). 시드 무변경(생시는 dom/lack 로 흡수).
   const domPool = pack && pack.dominant ? pack.dominant[profile.dominant] : null;
   const lackPool = pack && pack.lacking ? pack.lacking[profile.lacking] : null;
   const domLine = pickSeededLine(domPool, hashSeed(`saju:d:${birth}:${profile.dominant}`));
@@ -503,7 +525,55 @@ function sajuSection(profile, pack, birth) {
     }
     section.appendChild(box);
   }
+
+  // ── 생시 인라인(불변 #5): 4주=배지+수정 · 모름=억제(아무것도 없음) · 부재=프롬프트+시진 select.
+  const footer = sajuHourFooter(section, pack, birth, profile, rawHour);
+  if (footer) section.appendChild(footer);
   return section;
+}
+
+/**
+ * 사주 카드 생시 인라인 영역. 저장 시 setSelfBirthHour 후 카드 전체를 재렌더(칩·dominant 갱신).
+ * @returns {HTMLElement|null} 'unknown'(모름) 상태면 null(프롬프트 억제 · 3주 유지)
+ */
+function sajuHourFooter(section, pack, birth, profile, rawHour) {
+  // 시진 select + 저장(부재/수정 공용). onSaved 로 카드 재렌더.
+  const editor = () => {
+    const wrap = el('div', 'stack--tight stack');
+    wrap.appendChild(el('p', 't-body t-muted', t('saju.hourPrompt')));
+    const hs = HourSelect({
+      label: t('birth.hourLabel'),
+      unknownLabel: t('saju.hourUnknown'),
+      options: buildHourOptions(),
+      value: typeof rawHour === 'number' ? rawHour : null,
+    });
+    wrap.appendChild(hs.el);
+    const save = el('button', 'btn btn--ghost tap', t('common.save'));
+    save.type = 'button';
+    save.addEventListener('click', () => {
+      const v = hs.read(); // number|'unknown'|null
+      if (v === null) return; // 미선택 → no-op(프롬프트 유지)
+      setSelfBirthHour(v);
+      section.replaceWith(sajuSection(pack, birth)); // 즉시 4주/억제 반영(다음 진입도 유지)
+    });
+    wrap.appendChild(save);
+    return wrap;
+  };
+
+  if (profile.pillarCount === 4) {
+    // 4주 완성 배지(색만 의미전달 아님 — 텍스트) + 수정 링크(시진 재선택·모름 전환 가능).
+    const box = el('div', 'stack--tight stack');
+    const badge = el('span', 'today-card__lucky-chip t-label', t('saju.fourPillars'));
+    badge.setAttribute('data-emphasis', 'true');
+    box.appendChild(badge);
+    const edit = el('button', 'btn btn--ghost tap', t('saju.hourEdit'));
+    edit.type = 'button';
+    edit.addEventListener('click', () => box.replaceWith(editor()));
+    box.appendChild(edit);
+    return box;
+  }
+  if (rawHour === 'unknown') return null; // 모름 → 재프롬프트 억제(1급 시민 · 3주 유지)
+  return editor(); // 미질문 → 프롬프트 + 시진 select
 }
 
 /* ── 바이오리듬 섹션(M5) — 신체·감정·지성 리듬(순수 수학·결정론). 라벨/상태어 i18n. */
@@ -640,6 +710,11 @@ function renderToday() {
     birthHint: t('birth.hint'),
     showNickname: false,
     max: todayStr(), // 미래 생일 차단(P0-2)
+    // P5: 생시(선택 · 모름 1급). birth 만 필수 — 생시 없어도 3주로 전 기능 동작(불변 #5).
+    showHour: true,
+    hourLabel: t('birth.hourLabel'),
+    hourUnknownLabel: t('saju.hourUnknown'),
+    hourOptions: buildHourOptions(),
   });
   wrap.appendChild(input.el);
 
@@ -673,6 +748,9 @@ function renderToday() {
 
   cta.addEventListener('click', async () => {
     const { birth } = input.read();
+    // 생시(선택): 폼에서 시진/모름을 골랐으면 로컬 저장(사주 4주·리포트 전용 · 서버 미전송).
+    const hourState = input.readHour(); // number|'unknown'|null
+    if (hourState !== null) setSelfBirthHour(hourState);
     if (!birth) {
       // 불변 #5: 선입력 강요 아님 — 진입 후 부드럽게 요청.
       note.hidden = false;
@@ -702,11 +780,11 @@ function renderToday() {
     const starPack = await loadStarsignPack(language);
     const zodiacPack = await loadZodiacPack(language);
     const tarotPack = await loadTarotPack(language);
-    const profile = sajuProfile(birth);
     // P2-B1 상황별 섹션 레시피: 키 → 팩토리. 존재하는 섹션만 순서대로 append(회귀 0).
+    // 사주 profile 은 sajuSection 내부에서 생시(getSelfBirthHour) 반영해 3주/4주로 생성.
     const sectionFactory = {
       today: () => TodayCard({ daily, emphasis, ...todayLabels }),
-      saju: () => sajuSection(profile, sajuPack, birth),
+      saju: () => sajuSection(sajuPack, birth),
       zodiac: () => zodiacSection(birth, date, zodiacPack),
       star: () => starsignSection(birth, date, starPack),
       tarot: () => tarotSection(birth, date, tarotPack),
@@ -844,6 +922,21 @@ function summonTeaser(person, opts = {}) {
 }
 
 /**
+ * 생시 스레딩(P5 · 불변 #3): raw.birth 가 이 기기의 저장된 self 생일과 같고 로컬 생시가 숫자면
+ * birthHour 를 부착한다 → generateReport/relationAxes 의 R3 사주 축이 self 만 4주로 정밀화.
+ * 상대(제3자)·다른 생일 → 미부착(3주 freeze). 서버로 birthHour 를 보내지 않는다(로컬 판별만).
+ * @param {{birth?:string}} raw personFromRaw 입력 raw
+ * @returns {object} birthHour 가 부착되었거나 원본 그대로
+ */
+function withSelfHour(raw) {
+  const hour = getSelfBirthHour();
+  if (typeof hour === 'number' && raw && raw.birth && raw.birth === getSelfBirth()) {
+    return { ...raw, birthHour: hour };
+  }
+  return raw;
+}
+
+/**
  * F2 2인 소프트 상호 잠금 — 본인 생일만으로 방 생성 → 반쪽 결과 즉시 표시(잠금≠페이월),
  * 상대가 무설치 join.html 로 합류하면 폴링이 감지해 풀버전 해금(반쪽→전체 교체).
  * 익명·무로그인 유지 · 상대 데이터 최소(닉네임만) · api/ 무변경(기존 create/get/폴링 재사용).
@@ -870,11 +963,12 @@ async function startSoftLock(self, resultSlot, situation) {
   const roomId = res.roomId;
 
   // 본인 Person(반쪽 결과 소환 유형용) — 서버 로스터 도착 전 로컬 파생.
-  const selfPerson = personFromRaw({
+  // 생시가 이 기기의 self 생일과 일치하면 birthHour 부착(리포트 사주 축 4주 · 로컬 판별만).
+  const selfPerson = personFromRaw(withSelfHour({
     id: `p:${self.birth}:${self.nickname}`,
     birth: self.birth,
     nickname: self.nickname || t('couple.personA'),
-  });
+  }));
 
   // 반쪽 결과(항상 보임 · 잠금≠페이월): 소환 유형 + 상대 자리 프롬프트("열려요" 톤).
   const half = el('section', 'stack--tight stack');
@@ -922,9 +1016,11 @@ async function startSoftLock(self, resultSlot, situation) {
  */
 async function softRevealFull(room, resultSlot, situation) {
   const people = peopleFromRaw(room.members || []);
-  const selfP = people.find((p) => p.id === room.hostId) || people[0];
+  let selfP = people.find((p) => p.id === room.hostId) || people[0];
   const partnerP = people.find((p) => selfP && p.id !== selfP.id) || people[1];
   if (!selfP || !partnerP) return;
+  // 호스트가 이 기기 소유자면 생시 부착(리포트 사주 축 4주 정밀화 · 상대는 3주 freeze).
+  selfP = personFromRaw(withSelfHour(selfP));
 
   const pack = await loadPack(getLanguage(), 'chemistry');
   const enginePack = { chemistry: Array.isArray(pack) ? pack : [] };
@@ -1069,8 +1165,9 @@ function renderCouple() {
       birth: b.birth,
       nickname: b.nickname || t('couple.personB'),
     };
-    const pa = personFromRaw(rawA);
-    const pb = personFromRaw(rawB);
+    // 생시 스레딩(P5): 입력 생일이 이 기기의 self 생일과 일치하는 쪽만 birthHour 부착(리포트 4주).
+    const pa = personFromRaw(withSelfHour(rawA));
+    const pb = personFromRaw(withSelfHour(rawB));
 
     // 콘텐츠 팩(로케일). 404 → null → 엔진 line '' → noLine 폴백.
     const pack = await loadPack(getLanguage(), 'chemistry');
@@ -1838,6 +1935,15 @@ function settingsSelfBirthSection() {
   field.appendChild(input);
   section.appendChild(field);
 
+  // 생시(선택 · P5) — 현재값 프리셀렉트(모름 포함). 조회·변경·모름 전환 가능(불변 #5).
+  const hourCtl = HourSelect({
+    label: t('settings.selfHour'),
+    unknownLabel: t('saju.hourUnknown'),
+    options: buildHourOptions(),
+    value: getSelfBirthHour(),
+  });
+  section.appendChild(hourCtl.el);
+
   const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
   saveBtn.type = 'button';
   section.appendChild(saveBtn);
@@ -1855,6 +1961,8 @@ function settingsSelfBirthSection() {
     }
     // getSoloUser(birth) 가 setSelfBirth 를 부산물로 호출 → SELF_BIRTH_KEY 갱신.
     getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
+    // 생시 저장(로컬 전용 · 서버 미전송). 시진 → 숫자, 모름 → 'unknown', 미선택 → 초기화.
+    setSelfBirthHour(hourCtl.read());
     note.hidden = false;
     note.textContent = t('settings.selfBirthSaved');
   });

@@ -90,7 +90,8 @@ export function relationAxisKeys(a, b, ctx) {
 
   const zh = zodiacHarmony(first.zodiac, second.zodiac); // R1 띠합
   const ed = elementDirection(first.element, second.element); // R2 오행 방향
-  const sc = sajuComplement(sajuProfile(first.birth), sajuProfile(second.birth)); // R3 사주 합
+  // R3 사주 합 — self 가 생시(birthHour) 보유 시 4주로 정밀화(부재 시 undefined → 3주 동결).
+  const sc = sajuComplement(sajuProfile(first.birth, first.birthHour), sajuProfile(second.birth, second.birthHour));
   const sr = starElementRelation(starSign(first.birth), starSign(second.birth)); // R4 별자리 원소
   const tarot = drawPairTarot(first.id, second.id, ctx); // R5 관계 타로(reltarot: 스트림)
 

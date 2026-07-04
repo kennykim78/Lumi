@@ -15,8 +15,12 @@
  * @param {boolean} [opts.showNickname=true]  닉네임 필드 노출 여부
  * @param {string} [opts.min]  생일 하한 'YYYY-MM-DD'(기본 1900-01-01) — 미래/5자리 연도 차단
  * @param {string} [opts.max]  생일 상한 'YYYY-MM-DD'(호출자가 오늘 주입 — 미래 입력 차단)
- * @returns {{ el: HTMLElement, read: () => {birth:string, nickname:string},
- *            isValid: () => boolean, focus: () => void }}
+ * @param {boolean} [opts.showHour=false]  생시(時) 선택 필드 노출(P5 · 4주 사주). 기본 off = 기존 호출부 회귀 0.
+ * @param {string} [opts.hourLabel]  생시 필드 라벨(t('birth.hourLabel'))
+ * @param {string} [opts.hourUnknownLabel]  "모름" 옵션 라벨(t('saju.hourUnknown') · 1급 시민)
+ * @param {Array<{value:number, label:string}>} [opts.hourOptions]  12 시진(값=대표시각 0..23·라벨=t())
+ * @returns {{ el: HTMLElement, read: () => {birth:string, nickname:string, hour:(number|null)},
+ *            readHour: () => (number|'unknown'|null), isValid: () => boolean, focus: () => void }}
  */
 export function BirthInput({
   groupLabel,
@@ -27,6 +31,10 @@ export function BirthInput({
   showNickname = true,
   min = '1900-01-01',
   max = '',
+  showHour = false,
+  hourLabel = '',
+  hourUnknownLabel = '',
+  hourOptions = [],
 }) {
   const group = document.createElement('div');
   group.className = 'person-group';
@@ -73,14 +81,38 @@ export function BirthInput({
     group.appendChild(nickField);
   }
 
+  // 생시(선택 · P5). 불변 #5: 강요 0 — birth 만 필수, hour 는 자발·"모름" 1급 시민.
+  let hourCtl = null;
+  if (showHour) {
+    hourCtl = HourSelect({
+      label: hourLabel,
+      unknownLabel: hourUnknownLabel,
+      options: hourOptions,
+      value: null,
+    });
+    group.appendChild(hourCtl.el);
+  }
+
   return {
     el: group,
-    /** @returns {{birth:string, nickname:string}} 엔진 personFromRaw 입력 shape. */
+    /**
+     * @returns {{birth:string, nickname:string, hour:(number|null)}} 엔진 personFromRaw 입력 shape.
+     *   hour: 시진 선택 시 대표시각(0..23), 모름/미선택 시 null(엔진 3주 폴백).
+     */
     read() {
+      const h = hourCtl ? hourCtl.read() : null;
       return {
         birth: birthInput.value.trim(),
         nickname: nickInput ? nickInput.value.trim() : '',
+        hour: typeof h === 'number' ? h : null,
       };
+    },
+    /**
+     * 생시 3상태 그대로(재프롬프트 억제 판별용). 숫자(0..23) · 'unknown'(모름) · null(미선택).
+     * @returns {number|'unknown'|null}
+     */
+    readHour() {
+      return hourCtl ? hourCtl.read() : null;
     },
     /**
      * 생일이 비어있지 않고 유효한 날짜이며 min~max 범위 안인지(미래·비정상 연도 차단).
@@ -94,6 +126,52 @@ export function BirthInput({
     },
     focus() {
       birthInput.focus();
+    },
+  };
+}
+
+/**
+ * HourSelect — 생시(時) 선택 셀렉트(12 시진 + "모름"). 사주 카드·설정·BirthInput 공용 프리미티브.
+ * 불변 #2: 라벨 전부 t() 주입(자체 리터럴 0). 불변 #5: "모름"은 1급 시민(선입력 강요 0).
+ *
+ * 값 3상태: 미선택(placeholder → null) · 모름('unknown') · 시진(대표시각 number 0..23).
+ * placeholder 옵션은 라벨 텍스트를 그대로 노출(선택 유도) — 접근성: select aria-label = label.
+ *
+ * @param {object} opts
+ * @param {string} opts.label  필드 라벨(placeholder 옵션 + aria-label)
+ * @param {string} opts.unknownLabel  "모름" 옵션 라벨
+ * @param {Array<{value:number, label:string}>} [opts.options]  12 시진(값=대표시각·라벨=t())
+ * @param {number|'unknown'|null} [opts.value]  초기 선택(설정/수정 프리셀렉트)
+ * @returns {{ el: HTMLElement, read: () => (number|'unknown'|null) }}
+ */
+export function HourSelect({ label, unknownLabel, options = [], value = null }) {
+  const wrap = document.createElement('label');
+  wrap.className = 'field';
+  const select = document.createElement('select');
+  select.className = 'input';
+  select.setAttribute('aria-label', label);
+  // placeholder(미선택) → 값 ''(read 시 null). 라벨 자체를 노출해 선택 유도.
+  select.appendChild(new Option(label, ''));
+  // "모름"(질문했으나 모름) → 재프롬프트 억제 신호. 1급 시민이라 시진보다 앞.
+  select.appendChild(new Option(unknownLabel, 'unknown'));
+  for (const opt of options) {
+    select.appendChild(new Option(opt.label, String(opt.value)));
+  }
+  // 프리셀렉트(설정 편집·수정). 숫자면 해당 시진, 'unknown'이면 모름, 그 외 placeholder.
+  if (value === 'unknown') select.value = 'unknown';
+  else if (Number.isInteger(value)) select.value = String(value);
+  else select.value = '';
+  wrap.appendChild(select);
+
+  return {
+    el: wrap,
+    /** @returns {number|'unknown'|null} */
+    read() {
+      const v = select.value;
+      if (v === '') return null;
+      if (v === 'unknown') return 'unknown';
+      const n = parseInt(v, 10);
+      return Number.isInteger(n) ? n : null;
     },
   };
 }

@@ -186,7 +186,28 @@
     "hint": "VD) 1996-04-12",
     "nickname": "Tên gọi",
     "nicknameHint": "Biệt danh (tùy chọn)",
-    "invalid": "Hãy kiểm tra lại ngày sinh (không dùng ngày trong tương lai)"
+    "invalid": "Hãy kiểm tra lại ngày sinh (không dùng ngày trong tương lai)",
+    "hourLabel": "[VI-TODO] Giờ sinh (tùy chọn)"
+  },
+  "saju": {
+    "hourPrompt": "[VI-TODO] Biết giờ sinh sẽ hoàn thiện tứ trụ",
+    "fourPillars": "[VI-TODO] Tứ trụ có giờ sinh",
+    "hourUnknown": "[VI-TODO] Không rõ",
+    "hourEdit": "[VI-TODO] Sửa giờ sinh",
+    "hourOptions": [
+      "[VI-TODO] Tý (23–01h)",
+      "[VI-TODO] Sửu (01–03h)",
+      "[VI-TODO] Dần (03–05h)",
+      "[VI-TODO] Mão (05–07h)",
+      "[VI-TODO] Thìn (07–09h)",
+      "[VI-TODO] Tỵ (09–11h)",
+      "[VI-TODO] Ngọ (11–13h)",
+      "[VI-TODO] Mùi (13–15h)",
+      "[VI-TODO] Thân (15–17h)",
+      "[VI-TODO] Dậu (17–19h)",
+      "[VI-TODO] Tuất (19–21h)",
+      "[VI-TODO] Hợi (21–23h)"
+    ]
   },
   "band": {
     "good": "Tốt",
@@ -317,6 +338,7 @@
     "spicyOptOutHint": "[VI-TODO] Bật để không hiện thẻ trêu đùa cay ở bất kỳ đâu",
     "selfBirth": "[VI-TODO] Ngày sinh của tôi",
     "selfBirthHint": "[VI-TODO] Ngày sinh dùng để tính độ hợp hôm nay",
+    "selfHour": "[VI-TODO] Giờ sinh (tùy chọn)",
     "selfBirthSaved": "[VI-TODO] Đã lưu ngày sinh",
     "deleteData": "[VI-TODO] Xóa dữ liệu của tôi",
     "deleteHint": "[VI-TODO] Mọi người đã lưu và ghi chép sẽ bị xóa",

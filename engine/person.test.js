@@ -30,6 +30,21 @@ test('isPerson: distinguishes raw vs derived', () => {
   assert.equal(isPerson(personFromRaw({ id: 'x', birth: '2000-01-01' })), true);
 });
 
+test('personFromRaw: passes through optional birthHour when present (P5 A3)', () => {
+  const p = personFromRaw({ id: 'u3', birth: '1990-03-15', birthHour: 14 });
+  assert.equal(p.birthHour, 14);
+});
+
+test('personFromRaw: no birthHour key when raw omits it (shape freeze)', () => {
+  const p = personFromRaw({ id: 'u4', birth: '1990-03-15' });
+  assert.equal('birthHour' in p, false);
+});
+
+test('personFromRaw: idempotent passthrough keeps birthHour on already-derived Person', () => {
+  const derived = { id: 'u5', birth: '1990-03-15', zodiac: 6, element: 'metal', birthHour: 9 };
+  assert.equal(personFromRaw(derived).birthHour, 9);
+});
+
 test('peopleFromRaw: maps a list', () => {
   const list = peopleFromRaw([
     { id: 'a', birth: '1999-03-15' },

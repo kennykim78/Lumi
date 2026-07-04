@@ -57,6 +57,8 @@ export interface User {
   language: Locale;
   mode: Persona;
   birth: string;
+  /** 선택 생시(0..23·시각 정수). 데일리/궁합/보드 시드 미포함 — 사주 축·리포트 정밀화 전용. birth 에 병합 금지. */
+  birthHour?: number;
   ageVerified13plus: boolean;
   createdAt: string;
 }
@@ -66,6 +68,8 @@ export interface Person {
   id: string;
   nickname?: string;
   birth: string;
+  /** 선택 생시(0..23·시각 정수). 데일리/궁합/보드 시드 미포함 — 사주 축·리포트 정밀화 전용. birth 에 병합 금지. */
+  birthHour?: number;
   zodiac: number;
   element: Element;
 }
@@ -79,6 +83,7 @@ export interface RawMember {
   id: string;
   nickname?: string;
   birth: string;
+  // birthHour 없음 — 제3자(저장된 사람/파티 멤버)의 생시는 수집하지 않는다(데이터 최소화·PDPL).
 }
 
 /** 결과의 부산물로 누적되는 저장된 사람(선입력 강요 금지). */

@@ -26,6 +26,14 @@ const ANON_ID_KEY = 'lumi:anonId';
  *   본인 생일(로컬 전용)이므로 제3자 최소화 원칙과 무관. 서버 전송 없음.
  */
 const SELF_BIRTH_KEY = 'lumi:selfBirth';
+/**
+ * localStorage 내 "나"의 생시(時) 키(P5 L1 · 4주 사주 심화).
+ * ★ 불변 #3: 생시는 데일리/궁합/보드 시드에 절대 흐르지 않는다(별도 필드·birth 문자열 병합 금지).
+ *   오직 (a)솔로 사주 카드 4주, (b)유료 리포트 사주 축 정밀화에만 쓰인다. 서버 전송 없음(로컬 전용).
+ * ★ 불변 #5(확장): 생시는 "4주 완성"의 대가로 자발 제공 — 값 3종:
+ *   없음(미질문) · 'unknown'(질문했으나 모름 → 재프롬프트 억제·1급 시민) · '0'..'23'(대표시각).
+ */
+const SELF_HOUR_KEY = 'lumi:selfBirthHour';
 
 /** localStorage 차단 시 프로세스 수명 폴백(리로드 전까지만 안정). */
 let _memoryId = null;
@@ -145,7 +153,10 @@ export function getSoloUser(birth, opts = {}) {
     // 부산물 저장(불변 #5): 이미 입력한 본인 생일을 로컬에 남겨 "오늘의 사람"(T5)에 재사용.
     setSelfBirth(birth);
     const person = personFromRaw({ id, nickname: opts.nickname, birth });
-    return { ...user, nickname: opts.nickname, zodiac: person.zodiac, element: person.element };
+    // 생시가 숫자로 저장돼 있으면 User 에도 통과(사주 4주·리포트 축 전용 · 데일리 시드 미참조).
+    const hour = getSelfBirthHour();
+    const hourPart = typeof hour === 'number' ? { birthHour: hour } : {};
+    return { ...user, nickname: opts.nickname, zodiac: person.zodiac, element: person.element, ...hourPart };
   }
   return user;
 }
@@ -165,6 +176,50 @@ function setSelfBirth(birth) {
 
 /** localStorage 차단 시 프로세스 수명 self-birth 폴백. */
 let _memorySelfBirth = null;
+/** localStorage 차단 시 프로세스 수명 self-hour 폴백('0'..'23'|'unknown'|null). */
+let _memorySelfHour = null;
+
+/**
+ * "나"의 생시 로컬 저장(throw 0, 차단 시 메모리 폴백). 서버 전송 없음(불변 #3).
+ * @param {number|'unknown'|null} v 대표시각 0..23 · 'unknown'(모름·재프롬프트 억제) · null(초기화)
+ */
+export function setSelfBirthHour(v) {
+  let toStore;
+  if (v === 'unknown') toStore = 'unknown';
+  else if (Number.isInteger(v) && v >= 0 && v <= 23) toStore = String(v);
+  else toStore = null; // 그 외(미선택 등) → 저장값 제거
+  _memorySelfHour = toStore;
+  const store = safeStorage();
+  if (!store) return;
+  try {
+    if (toStore == null) store.removeItem(SELF_HOUR_KEY);
+    else store.setItem(SELF_HOUR_KEY, toStore);
+  } catch {
+    /* 메모리 폴백 유지 */
+  }
+}
+
+/**
+ * 저장된 "나"의 생시 조회. 숫자(0..23) · 'unknown'(모름) · null(미질문).
+ * 사주 4주·리포트 정밀화에서 **숫자일 때만** Person/User 에 부착된다.
+ * @returns {number|'unknown'|null}
+ */
+export function getSelfBirthHour() {
+  const store = safeStorage();
+  let raw = null;
+  if (store) {
+    try {
+      raw = store.getItem(SELF_HOUR_KEY);
+    } catch {
+      raw = null;
+    }
+  }
+  if (raw == null) raw = _memorySelfHour;
+  if (raw == null) return null;
+  if (raw === 'unknown') return 'unknown';
+  const n = parseInt(raw, 10);
+  return Number.isInteger(n) && n >= 0 && n <= 23 ? n : null;
+}
 
 /**
  * 저장된 "나"의 생일 조회(없으면 null). 오늘의 운세 등에서 입력된 값의 부산물.
@@ -191,5 +246,9 @@ export function getSelfBirth() {
 export function getSelfPerson() {
   const birth = getSelfBirth();
   if (!birth) return null;
-  return personFromRaw({ id: getAnonId(), birth });
+  // 생시가 숫자면 birthHour 부착(리포트 사주 축 4주 정밀화 · A4 소비). 'unknown'/null → 미부착(3주 freeze).
+  const hour = getSelfBirthHour();
+  const raw = { id: getAnonId(), birth };
+  if (typeof hour === 'number') raw.birthHour = hour;
+  return personFromRaw(raw);
 }

@@ -41,6 +41,8 @@ export function personFromRaw(raw) {
     id: raw.id,
     nickname: raw.nickname,
     birth: raw.birth,
+    // 생시(선택)는 있을 때만 통과 — 없으면 키 부재(기존 shape 동결). 사주 4주 정밀화 전용.
+    ...(raw.birthHour != null ? { birthHour: raw.birthHour } : {}),
     zodiac: zodiacIndex(raw.birth),
     element: elementOf(raw.birth),
   };
