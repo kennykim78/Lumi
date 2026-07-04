@@ -79,6 +79,7 @@
     "saju": "Ngũ hành tứ trụ",
     "sajuStrong": "Hành vượng",
     "sajuWeak": "Hành nên bồi đắp",
+    "biorhythm": "Nhịp sinh học",
     "slot": {
       "morning": "Buổi sáng",
       "afternoon": "Buổi chiều",
@@ -99,6 +100,11 @@
     "earth": "Thổ",
     "metal": "Kim",
     "water": "Thủy"
+  },
+  "biorhythm": {
+    "physical": "Thể chất",
+    "emotional": "Cảm xúc",
+    "intellectual": "Trí tuệ"
   },
   "couple": {
     "title": "Độ hợp đôi",

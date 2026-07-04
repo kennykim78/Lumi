@@ -46,6 +46,7 @@ import { memo } from './engineCache.js';
 import { getSoloUser, getSelfPerson, getSelfBirth } from './identity.js';
 import { generateDaily } from '../engine/fortune.js';
 import { sajuProfile } from '../engine/saju.js';
+import { biorhythm, biorhythmBand } from '../engine/biorhythm.js';
 import { listPeople, savePerson, deletePerson } from './savedPeople.js';
 import { applyLocaleText } from './localeText.js';
 import { createRoom, getRoom, setRoomFlags, isError } from './roomClient.js';
@@ -499,6 +500,28 @@ function sajuSection(profile, pack, birth) {
   return section;
 }
 
+/* ── 바이오리듬 섹션(M5) — 신체·감정·지성 리듬(순수 수학·결정론). 라벨/상태어 i18n. */
+const BIO_KEYS = ['physical', 'emotional', 'intellectual'];
+function biorhythmSection(birth, date) {
+  const r = biorhythm(birth, date);
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('today.biorhythm')));
+  const rows = el('div', 'stack--tight stack');
+  for (const key of BIO_KEYS) {
+    const val = r[key];
+    const band = biorhythmBand(val);
+    const row = el('div', 'today-card__lucky-row');
+    row.appendChild(el('span', 'today-card__lucky-label t-caption t-muted', t('biorhythm.' + key)));
+    const vals = el('span', 'today-card__lucky-values');
+    vals.appendChild(el('span', 'today-card__lucky-chip t-label num', (val > 0 ? '+' : '') + val));
+    vals.appendChild(el('span', `band band--${band}`, t('band.' + band)));
+    row.appendChild(vals);
+    rows.appendChild(row);
+  }
+  section.appendChild(rows);
+  return section;
+}
+
 /**
  * S2 오늘(B4) — 생일 입력 → getSoloUser → loadFortunePack → generateDaily → TodayCard.
  * 결정론(불변 #3): memo('today:'+user.id+':'+date) — 같은 anon id·같은 날 = 동일 결과(리로드 후에도).
@@ -586,6 +609,7 @@ function renderToday() {
     resultSlot.replaceChildren(
       TodayCard({ daily, emphasis, ...todayLabels }),
       sajuSection(profile, sajuPack, birth),
+      biorhythmSection(birth, date),
     );
     trackFortuneReveal(); // fortune_reveal 계측
     markCoreComplete(); // 운세 도달 → drop_off 해제
