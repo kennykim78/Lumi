@@ -139,6 +139,13 @@ const SITUATIONS = [
  */
 let _todayEmphasis = null;
 
+/**
+ * 상황(감정) 진입 렌즈 핸드오프(P1-1) — today·couple 이 상황별로 제목·인트로·포커스를
+ * 바꾼다(표시만·엔진 출력/결정론 불변). 심심≠회사, 친목≠소개팅을 눈에 보이게.
+ * @type {string|null}
+ */
+let _situation = null;
+
 /* ── DOM 헬퍼 (노출 텍스트는 호출부에서 t()로 주입) ─────────────── */
 
 function el(tag, className, text) {
@@ -241,6 +248,7 @@ function renderHome() {
         trackSituationSelect(situation); // situation_select 로깅 seam
         // #/today 진입 시 상황별 도메인 강조 핸드오프(표시만·결정론 불변). 없으면 기본순서.
         _todayEmphasis = s.route === '#/today' && Array.isArray(s.emphasis) ? s.emphasis : null;
+        _situation = s.situation; // 상황 렌즈(today·couple 이 소비)
         location.hash = s.route;
       },
     });
@@ -460,9 +468,12 @@ function renderToday() {
   // 상황 진입 강조 1회 소비(핸드오프). 직접 진입(#/today 북마크)이면 null → 기본순서.
   const emphasis = _todayEmphasis;
   _todayEmphasis = null;
+  const situation = _situation; // P1-1 상황 렌즈(회사=업무 톤)
+  _situation = null;
   const wrap = el('section', 'stack--loose stack');
   wrap.appendChild(screenHeader(t('today.title')));
-  wrap.appendChild(el('p', 't-body t-muted', t('today.intro')));
+  // 상황 렌즈: 회사=업무 흐름 톤, 그 외=기본(work 도메인 강조는 아래 TodayCard emphasis).
+  wrap.appendChild(el('p', 't-body t-muted', t(situation === 'work' ? 'today.introWork' : 'today.intro')));
 
   const input = BirthInput({
     groupLabel: '',
@@ -611,9 +622,20 @@ function saveRowFor(person, origin = 'result') {
  */
 function renderCouple() {
   armDropOff('couple'); // 궁합 결과 도달 전 이탈 시 drop_off
+  // P1-1 상황 렌즈: 친목=친구 톤, 소개팅=설렘 톤(제목·인트로 차등). 직접 진입이면 기본.
+  const situation = _situation;
+  _situation = null;
+  const titleKey =
+    situation === 'date' ? 'couple.titleDate' : situation === 'bond' ? 'couple.titleBond' : 'couple.title';
+  const introKey =
+    situation === 'date' ? 'couple.introDate' : situation === 'bond' ? 'couple.introBond' : 'couple.intro';
   const wrap = el('section', 'stack--loose stack');
-  wrap.appendChild(screenHeader(t('couple.title')));
-  wrap.appendChild(el('p', 't-body t-muted', t('couple.intro')));
+  wrap.appendChild(screenHeader(t(titleKey)));
+  wrap.appendChild(el('p', 't-body t-muted', t(introKey)));
+  if (situation === 'date') {
+    // 소개팅 렌즈: 설렘·대화 팁 한 줄(결과 위 프레이밍).
+    wrap.appendChild(el('p', 't-caption t-faint', t('couple.dateTip')));
+  }
 
   const coupleMax = todayStr(); // 미래 생일 차단(P0-2)
   const inputA = BirthInput({
