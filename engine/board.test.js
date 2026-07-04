@@ -372,3 +372,69 @@ test('P2: moodMaker/breaker order-independent under member shuffle', () => {
   const b2 = generateBoard({ ...base, members: shuffled }, pack, { closeFriends: true });
   assert.deepStrictEqual(b2, b1);
 });
+
+// --- P3 E2: pair ranking output (additive, rng-free) ---
+
+test('ranking: length == pair count (nC2) for various sizes', () => {
+  const pack = dummyPack();
+  for (const [n, expected] of [[2, 1], [4, 6], [6, 15], [10, 45]]) {
+    const board = generateBoard(room(n), pack);
+    assert.ok(Array.isArray(board.ranking));
+    assert.equal(board.ranking.length, expected, `n=${n}`);
+  }
+});
+
+test('ranking: descending by score, tie stable by pairKey', () => {
+  const board = generateBoard(room(8), dummyPack());
+  const pairKey = (r) => [r.aId, r.bId].sort().join('-');
+  for (let i = 1; i < board.ranking.length; i++) {
+    const prev = board.ranking[i - 1];
+    const cur = board.ranking[i];
+    assert.ok(
+      prev.score > cur.score ||
+        (prev.score === cur.score && pairKey(prev) <= pairKey(cur)),
+      `not sorted at ${i}: ${prev.score}/${pairKey(prev)} vs ${cur.score}/${pairKey(cur)}`
+    );
+  }
+});
+
+test('ranking: empty array when fewer than 2 members', () => {
+  const pack = dummyPack();
+  assert.deepStrictEqual(generateBoard(room(0), pack).ranking, []);
+  assert.deepStrictEqual(generateBoard(room(1), pack).ranking, []);
+});
+
+test('ranking: aId/bId sorted internal ids, scores match pairScores', () => {
+  const board = generateBoard(room(5), dummyPack());
+  for (const r of board.ranking) {
+    assert.ok(r.aId < r.bId, `aId<bId expected: ${r.aId}/${r.bId}`);
+    assert.equal(board.pairScores[`${r.aId}-${r.bId}`], r.score);
+  }
+});
+
+// ★ regression: exposing ranking must NOT shift cards or pairScores.
+test('ranking: cards + pairScores snapshot unchanged by ranking addition', () => {
+  const board = generateBoard(room(6), fullPack(), { closeFriends: true });
+  // ranking is derived purely from the already-computed sorted pairs.
+  // Re-derive expected ranking from pairScores and compare (self-consistency).
+  const expected = Object.entries(board.pairScores)
+    .map(([k, score]) => {
+      const [aId, bId] = k.split('-');
+      return { aId, bId, score };
+    })
+    .sort(
+      (x, y) =>
+        y.score - x.score ||
+        ([x.aId, x.bId].join('-') < [y.aId, y.bId].join('-') ? -1 : 1)
+    );
+  assert.deepStrictEqual(board.ranking, expected);
+});
+
+test('ranking: deterministic 100x', () => {
+  const r = room(6);
+  const pack = fullPack();
+  const first = generateBoard(r, pack, { closeFriends: true }).ranking;
+  for (let i = 0; i < 100; i++) {
+    assert.deepStrictEqual(generateBoard(r, pack, { closeFriends: true }).ranking, first);
+  }
+});

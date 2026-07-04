@@ -115,6 +115,15 @@ export function generateBoard(room, pack, opts = {}) {
       (pairKey(x.a.id, x.b.id) < pairKey(y.a.id, y.b.id) ? -1 : 1)
   );
 
+  // 페어 랭킹(가산 출력): 이미 계산된 sorted 를 그대로 노출 — 순수·rng 미소비.
+  // aId/bId 는 정렬된 내부 id(generatePairwise 가 first/second 로 정렬 → pw.a.id<pw.b.id).
+  // 2인 미만이면 sorted=[] → ranking=[] (하위호환). cards/pairScores 산출엔 무영향.
+  const ranking = sorted.map((pw) => ({
+    aId: pw.a.id,
+    bId: pw.b.id,
+    score: pw.score,
+  }));
+
   if (sorted.length > 0) {
     const top = sorted[0];
     const bottom = sorted[sorted.length - 1];
@@ -214,5 +223,6 @@ export function generateBoard(room, pack, opts = {}) {
     seed,
     cards,
     pairScores,
+    ranking,
   };
 }

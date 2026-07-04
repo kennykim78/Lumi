@@ -18,7 +18,7 @@ import {
 import { joinRoom, getRoom, isError } from './roomClient.js';
 import { startPolling } from './poller.js';
 import { loadEnginePack } from './contentClient.js';
-import { computeBoard, BoardView } from './boardView.js';
+import { computeBoard, BoardView, displayPeople } from './boardView.js';
 import { buildSnapshot, saveHistory } from './history.js';
 import { Roster } from './ui/Roster.js';
 import { ShareCard } from './ui/ShareCard.js';
@@ -248,6 +248,11 @@ function renderJoined(root, roomId) {
     // 조사 해소(호스트 localizeBoard 와 동일 표시 처리). 엔진 memo 는 불변.
     const displayBoard = localizeBoard(board, getLanguage());
 
+    // F3 페어 랭킹(모임 레시피) — 게스트도 동일 스냅샷. 표시명은 computeBoard 와 같은 규칙 파생.
+    const rankNames = new Map(
+      displayPeople(latestRoom, t('party.anonymousMember')).map((p) => [p.id, p.nickname])
+    );
+
     boardSlot.replaceChildren(
       BoardView(
         displayBoard,
@@ -256,6 +261,12 @@ function renderJoined(root, roomId) {
           title: t('board.title'),
           shareAll: t('board.shareAll'),
           empty: t('board.empty'),
+          ranking: {
+            title: t('board.ranking.title'),
+            rankLabel: (n) => t('board.ranking.rank', { n }),
+            empty: t('board.ranking.empty'),
+            nameOf: (id) => rankNames.get(id) || t('party.anonymousMember'),
+          },
         },
         // 게스트 공유: 카드/전체 탭 → 9:16 공유카드 섹션으로 스크롤 + 계측(via=web).
         (b, card) => {

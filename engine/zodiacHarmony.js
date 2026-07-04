@@ -112,6 +112,23 @@ function inSameGroup(groups, a, b) {
 }
 
 /**
+ * 육합(六合) 파트너 띠 인덱스. 각 띠는 YUKHAP 에서 정확히 1개의 짝을 가진다
+ * → 유일·대칭(파트너의 파트너는 자기 자신). 순수·결정론(rng 미소비).
+ * 소환(engine/summon.js)의 "최고 케미 띠"가 소비. 라벨은 locale/{country}(불변 #1).
+ * @param {number} index 띠 인덱스(0~11)
+ * @returns {number} 육합 파트너 띠 인덱스(0~11)
+ */
+export function yukhapPartner(index) {
+  const a = ((index % 12) + 12) % 12;
+  for (const [x, y] of YUKHAP) {
+    if (x === a) return y;
+    if (y === a) return x;
+  }
+  // YUKHAP 은 0~11 전수 커버 → 도달 불가. 방어적 폴백.
+  return a;
+}
+
+/**
  * 두 띠(干支) 인덱스 사이의 조화 관계 키.
  * 우선순위: 삼합 > 육합 > 충 > 형 > 해 > none. 무순서·결정론.
  * 같은 띠(zA==zB)는 자형 대상(4,6,9,11)이면 hyung, 아니면 none.

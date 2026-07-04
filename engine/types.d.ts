@@ -215,6 +215,22 @@ export interface ChemistryBoard {
   seed: number;
   cards: BoardCard[];
   pairScores: Record<string, number>;
+  /**
+   * (optional·하위호환) 전체 페어 랭킹. 점수 내림차순, 동점은 pairKey 안정 정렬.
+   * 내부 sorted(카드 추출에 이미 쓰는 정렬)를 그대로 노출 — 순수·rng 미소비.
+   * 2인 미만이면 빈 배열. aId/bId 는 정렬된 내부 id(pw.a.id<pw.b.id).
+   */
+  ranking?: { aId: string; bId: string; score: number }[];
+}
+
+/**
+ * 소환(engine/summon.js bestChemistryType) 출력. 한 사람의 "최고 케미 유형".
+ * 인덱스/키만(텍스트 0) — 순수·결정론(rng 미소비). 라벨은 locale/{country}·i18n.
+ * zodiac = 육합 파트너 띠(0~11) · element = 나를 생(生)해주는 오행.
+ */
+export interface SummonType {
+  zodiac: number;
+  element: Element;
 }
 
 /* ── 콘텐츠 팩 스키마 (로케일 무관 구조) ────────────────────────── */

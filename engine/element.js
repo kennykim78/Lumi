@@ -136,6 +136,22 @@ function fixedFromGregorian(y, m, d) {
 const EPOCH_STEM_OFFSET = 0;
 
 /**
+ * 나를 생(生)해주는 오행 = GENERATES 의 역방향 유일값(elementFeeder).
+ * GENERATES[x]===el 인 x 는 오행 순환에서 정확히 1개 → 결정론 단일값.
+ * 예: fire 를 생하는 것은 wood, wood 를 생하는 것은 water.
+ * 순수·결정론(rng 미소비). 소환(engine/summon.js)의 "최고 케미 원소"가 소비.
+ * @param {Element} el 기준 오행
+ * @returns {Element} el 을 생(生)해주는 오행(유일)
+ */
+export function elementFeeder(el) {
+  for (const src of /** @type {Element[]} */ (Object.keys(GENERATES))) {
+    if (GENERATES[src] === el) return src;
+  }
+  // 오행 5원소는 완전 순환 → 도달 불가. 방어적 폴백.
+  return el;
+}
+
+/**
  * 두 오행 사이의 관계(상생/상극/비화/중립)를 도출.
  * @param {Element} a 한쪽 오행
  * @param {Element} b 다른쪽 오행

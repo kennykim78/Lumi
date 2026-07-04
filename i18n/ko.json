@@ -158,7 +158,20 @@
     "again": "다시 해보기",
     "needBoth": "두 사람의 생년월일을 모두 넣어주세요",
     "scoreLabel": "케미 점수",
-    "noLine": "오늘은 둘만의 흐름을 천천히 느껴보세요"
+    "noLine": "오늘은 둘만의 흐름을 천천히 느껴보세요",
+    "softStart": "혼자 시작하기",
+    "halfResult": "먼저 내 케미부터 볼게요",
+    "locked": "정확한 결과는 상대가 생년월일을 넣으면 열려요",
+    "inviteHint": "이 링크·코드를 상대에게 보내면 함께 완성돼요",
+    "waitingPartner": "상대가 들어오길 기다리는 중…",
+    "unlocked": "둘의 케미가 완성됐어요!"
+  },
+  "summon": {
+    "title": "케미 소환",
+    "line": "너와 최고 케미는 {zodiac}띠 · {element}의 기운",
+    "tailParty": "너네 모임에 있어?",
+    "tailBond": "데려와",
+    "cta": "케미 소환하기"
   },
   "relaxes": {
     "title": "다섯 갈래로 본 케미",
@@ -217,7 +230,12 @@
   "board": {
     "title": "케미 보드",
     "shareAll": "전체 공유하기",
-    "empty": "아직 보여줄 카드가 없어요"
+    "empty": "아직 보여줄 카드가 없어요",
+    "ranking": {
+      "title": "케미 순위",
+      "rank": "{n}위",
+      "empty": "아직 순위를 매길 페어가 없어요"
+    }
   },
   "join": {
     "title": "모임에 합류하기",

@@ -57,12 +57,13 @@ import { startPolling } from './poller.js';
 import { initPwa } from './pwa.js';
 import { renderTo as renderQrTo } from './qr.js';
 import { renderShareCard } from './capture.js';
-import { computeBoard, BoardView } from './boardView.js';
+import { computeBoard, BoardView, displayPeople } from './boardView.js';
 import { buildShareData, shareOrDownload, downloadCard } from './share.js';
 import { generatePairwise, generateReport } from '../engine/relationship.js';
 import { relationAxes } from '../engine/relationAxes.js';
 import { tier7 } from '../engine/score.js';
-import { personFromRaw } from '../engine/person.js';
+import { personFromRaw, peopleFromRaw } from '../engine/person.js';
+import { bestChemistryType } from '../engine/summon.js';
 import { pairSeed, hashSeed } from '../engine/seed.js';
 import {
   buildSnapshot,
@@ -797,6 +798,166 @@ function saveRowFor(person, origin = 'result') {
  * 캐시(불변 #3): couple:${pairSeed} 키로 memo — 동일 페어 재계산 방지.
  * 팩 404 graceful: line '' → noLine 폴백(크래시 0).
  */
+/* ── 소환(최고 케미 유형) helpers (P3 F1) — 엔진 bestChemistryType 소비.
+ * 결정론이라 memo 캐시(재계산 0 · 같은 zodiac·element → 동일 유형). 라벨은 기존
+ * zodiac/element i18n 재사용(신규 값 발명 0 · KR토끼/VN고양이 locale 경로 그대로). */
+function summonTypeOf(person) {
+  return memo(`summon:${person.zodiac}:${person.element}`, () => bestChemistryType(person));
+}
+
+/**
+ * 소환 유형 → 공유카드 headline/sub 문자열(F1a). share.js 가 이 함수를 주입받아 호출 →
+ * 라벨/t() 는 전부 여기(호출부) 소유(share.js 는 문자열 무보유 · 하드코딩 0).
+ * @param {{zodiac:number, element:string}} type
+ * @returns {{headline:string, sub:string}}
+ */
+function summonLabelFor(type) {
+  const zodiac = t('zodiac.' + type.zodiac);
+  const element = t('element.' + type.element);
+  return {
+    headline: t('summon.line', { zodiac, element }),
+    sub: t('summon.tailParty'),
+  };
+}
+
+/**
+ * 소환 teaser 섹션(F1b 친목 · F2 반쪽) — 한 사람의 최고 케미 유형 1줄 + 선택 tail·CTA.
+ * @param {object} person zodiac·element 보유
+ * @param {{tailKey?:string, onCta?:()=>void}} [opts] tail 문구 키·CTA 콜백
+ * @returns {HTMLElement}
+ */
+function summonTeaser(person, opts = {}) {
+  const type = summonTypeOf(person);
+  const zodiac = t('zodiac.' + type.zodiac);
+  const element = t('element.' + type.element);
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('summon.title')));
+  section.appendChild(el('p', 't-body', t('summon.line', { zodiac, element })));
+  if (opts.tailKey) section.appendChild(el('p', 't-body t-muted', t(opts.tailKey)));
+  if (typeof opts.onCta === 'function') {
+    const btn = el('button', 'btn btn--ghost btn--block tap', t('summon.cta'));
+    btn.type = 'button';
+    btn.addEventListener('click', opts.onCta);
+    section.appendChild(btn);
+  }
+  return section;
+}
+
+/**
+ * F2 2인 소프트 상호 잠금 — 본인 생일만으로 방 생성 → 반쪽 결과 즉시 표시(잠금≠페이월),
+ * 상대가 무설치 join.html 로 합류하면 폴링이 감지해 풀버전 해금(반쪽→전체 교체).
+ * 익명·무로그인 유지 · 상대 데이터 최소(닉네임만) · api/ 무변경(기존 create/get/폴링 재사용).
+ * @param {{birth:string, nickname:string}} self 검증된 본인 입력
+ * @param {HTMLElement} resultSlot 렌더 대상
+ * @param {string|null} situation 상황 렌즈(bond/date/null)
+ */
+async function startSoftLock(self, resultSlot, situation) {
+  const res = await createRoom({
+    country: getCountry(),
+    locale: getLanguage(),
+    birth: self.birth,
+    nickname: self.nickname,
+  }).catch(() => ({ error: 'network' }));
+
+  if (isError(res) || !res || !res.roomId || !res.code) {
+    const note = el('p', 'form-note');
+    note.textContent =
+      isError(res) && res.error === 'rate_limited' ? t('error.rateLimited') : t('party.createFailed');
+    resultSlot.replaceChildren(note);
+    return;
+  }
+  trackRoomJoin('app'); // 호스트 방 생성 1회(게스트 web join 은 join.js 가 'web')
+  const roomId = res.roomId;
+
+  // 본인 Person(반쪽 결과 소환 유형용) — 서버 로스터 도착 전 로컬 파생.
+  const selfPerson = personFromRaw({
+    id: `p:${self.birth}:${self.nickname}`,
+    birth: self.birth,
+    nickname: self.nickname || t('couple.personA'),
+  });
+
+  // 반쪽 결과(항상 보임 · 잠금≠페이월): 소환 유형 + 상대 자리 프롬프트("열려요" 톤).
+  const half = el('section', 'stack--tight stack');
+  half.appendChild(el('h2', 't-h2', t('couple.halfResult')));
+  half.appendChild(summonTeaser(selfPerson));
+  half.appendChild(el('p', 't-body t-muted', t('couple.locked')));
+
+  // 상대 초대(기존 RoomCode QR/링크 · 신규 QR 생성 0) + 안내 문구.
+  const codeEl = RoomCode({
+    code: res.code,
+    joinUrl: joinUrlFor(roomId),
+    codeLabel: t('party.codeLabel'),
+    hint: t('couple.inviteHint'),
+    renderQr: (elm, text) => renderQrTo(elm, text),
+    shareLabels: {
+      share: t('party.shareLink'),
+      copied: t('party.linkCopied'),
+      title: t('couple.titleBond'),
+      text: t('party.shareText'),
+    },
+  });
+  const waiting = el('p', 't-caption t-faint', t('couple.waitingPartner'));
+  resultSlot.replaceChildren(half, codeEl, waiting);
+
+  // 상대 합류 폴링(기존 poller). 2인+ 감지 시 풀버전 해금 후 stop(누수 0 · 기존 패턴).
+  const handle = startPolling(() => getRoom(roomId), {
+    intervalMs: POLL_INTERVAL_MS,
+    onUpdate: (room) => {
+      if (!room || isError(room) || !Array.isArray(room.members)) return;
+      if (room.members.length >= MIN_BOARD_MEMBERS) {
+        handle.stop();
+        softRevealFull(room, resultSlot, situation);
+      }
+    },
+  });
+  setCleanup(() => handle.stop()); // 라우트 이탈 시 폴링 확실히 중단
+}
+
+/**
+ * F2 풀버전 해금 — 상대 합류 후 두 사람으로 궁합+관계 5축 계산해 반쪽→전체 교체.
+ * 기존 궁합 엔진(generatePairwise·relationAxes)·시드·캐시 키 그대로 재사용(회귀 0).
+ * @param {object} room getRoom 스냅샷(members·hostId)
+ * @param {HTMLElement} resultSlot
+ * @param {string|null} situation
+ */
+async function softRevealFull(room, resultSlot, situation) {
+  const people = peopleFromRaw(room.members || []);
+  const selfP = people.find((p) => p.id === room.hostId) || people[0];
+  const partnerP = people.find((p) => selfP && p.id !== selfP.id) || people[1];
+  if (!selfP || !partnerP) return;
+
+  const pack = await loadPack(getLanguage(), 'chemistry');
+  const enginePack = { chemistry: Array.isArray(pack) ? pack : [] };
+  const axesPack = await loadRelationAxesPack(getLanguage());
+  const ctx = todayStr();
+  const sortedKey = [selfP.id, partnerP.id].sort().join('|');
+  const pairwise = memo(`couple:${sortedKey}:${ctx}`, () =>
+    generatePairwise(selfP, partnerP, ctx, enginePack)
+  );
+  const rax = memo(`relaxes:${sortedKey}:${ctx}`, () =>
+    relationAxes(selfP, partnerP, ctx, { 'relation-axes': axesPack || {} })
+  );
+  const grades = axesPack && axesPack.grade ? axesPack.grade[situation] || axesPack.grade.default : null;
+  const gradeLabel = grades ? grades[tier7(pairwise.score)] || '' : '';
+  const displayPairwise = { ...pairwise, line: applyLocaleText(pairwise.line, getLanguage()) };
+
+  const card = ChemistryCard({
+    pairwise: displayPairwise,
+    title: t('couple.title'),
+    scoreLabel: t('couple.scoreLabel'),
+    noLine: t('couple.noLine'),
+    bandLabel,
+    relationLabel,
+  });
+
+  resultSlot.replaceChildren(
+    el('p', 't-body', t('couple.unlocked')),
+    card,
+    relationAxesSection(rax, applyLocaleText(gradeLabel, getLanguage()), situation)
+  );
+  markCoreComplete(); // 풀버전 해금 = 궁합 결과 도달 → drop_off 해제
+}
+
 function renderCouple() {
   armDropOff('couple'); // 궁합 결과 도달 전 이탈 시 drop_off
   // P1-1 상황 렌즈: 친목=친구 톤, 소개팅=설렘 톤(제목·인트로 차등). 직접 진입이면 기본.
@@ -841,9 +1002,42 @@ function renderCouple() {
   cta.type = 'button';
   wrap.appendChild(cta);
 
+  // F2 보조 CTA: 소프트잠금("혼자 시작") — A·B 강제 동시입력 대신 본인만으로 시작.
+  //   기존 A·B 직접입력 경로(cta)는 그대로 유지(회귀 0) · 소프트잠금은 별도 진입.
+  const softBtn = el('button', 'btn btn--ghost btn--block tap', t('couple.softStart'));
+  softBtn.type = 'button';
+  softBtn.disabled = true; // 본인 생일 입력 시 활성(선입력 강요 0)
+  wrap.appendChild(softBtn);
+
   // 결과 슬롯(재렌더 자리).
   const resultSlot = el('div', 'stack');
   wrap.appendChild(resultSlot);
+
+  // 소프트잠금 게이트: 첫 번째 사람(본인) 생일이 있으면 활성.
+  // ★ 재진입 가드: 한 번 시작하면(방·poller 생성) softStarted 로 잠가 이후 syncSoft 재활성·
+  //   재클릭을 원천 차단 → startSoftLock 재호출(새 방·고아 poller) 0. 라우트 이탈 시엔
+  //   기존 setCleanup(handle.stop) 이 단일 poller 를 정리(재진입 없으면 handle 덮어쓰기도 없음).
+  let softStarted = false;
+  const syncSoft = () => {
+    if (softStarted) return; // 시작 후 입력 수정으로 재활성 금지(고아 poller 방지)
+    softBtn.disabled = !inputA.read().birth;
+  };
+  inputA.el.addEventListener('input', syncSoft);
+  syncSoft();
+  softBtn.addEventListener('click', async () => {
+    if (softStarted) return; // 중복 시작 차단(멱등)
+    const a = inputA.read();
+    if (!a.birth || !inputA.isValid()) {
+      note.hidden = false;
+      note.textContent = t('birth.invalid');
+      return;
+    }
+    note.hidden = true;
+    softStarted = true; // 이후 syncSoft·재클릭 잠금(단일 방·단일 poller 보장)
+    softBtn.disabled = true;
+    inputB.el.hidden = true; // 소프트잠금은 본인만 — 상대는 무설치 합류로 완성
+    await startSoftLock(a, resultSlot, situation);
+  });
 
   cta.addEventListener('click', async () => {
     const a = inputA.read();
@@ -925,12 +1119,23 @@ function renderCouple() {
     );
 
     // 리포트 퍼널: paid 시 실본문 렌더 위해 두 Person·ctx 재사용(원시 생년 재전송 금지 — 이미 클라 보유).
-    resultSlot.replaceChildren(
+    const resultChildren = [
       card,
       relationAxesSection(rax, applyLocaleText(gradeLabel, getLanguage()), situation),
-      savePeopleSection,
-      reportCta(pairKey, { a: pa, b: pb, ctx })
-    );
+    ];
+    // F1b 친목(bond) 소환 teaser: A 의 최고 케미 유형 1줄 + "데려와" → 모임으로 유도.
+    if (situation === 'bond') {
+      resultChildren.push(
+        summonTeaser(pa, {
+          tailKey: 'summon.tailBond',
+          onCta: () => {
+            location.hash = '#/party';
+          },
+        })
+      );
+    }
+    resultChildren.push(savePeopleSection, reportCta(pairKey, { a: pa, b: pb, ctx }));
+    resultSlot.replaceChildren(...resultChildren);
     markCoreComplete(); // 궁합 결과 도달 → drop_off 해제
     cta.textContent = t('couple.again');
   });
@@ -1395,6 +1600,18 @@ function mountHostRoom(slot, roomId, code) {
       }
     }
 
+    // F3 페어 랭킹(모임 레시피): 표시명은 computeBoard 와 동일 규칙(displayPeople)으로 파생 →
+    //   랭킹 표시명과 카드 표시명 일치. 랭킹은 board.ranking(폴링 파생) 스냅샷 → 별도 폴링 0.
+    const rankNames = new Map(
+      displayPeople(latestRoom, t('party.anonymousMember')).map((p) => [p.id, p.nickname])
+    );
+    const rankingLabels = {
+      title: t('board.ranking.title'),
+      rankLabel: (n) => t('board.ranking.rank', { n }),
+      empty: t('board.ranking.empty'),
+      nameOf: (id) => rankNames.get(id) || t('party.anonymousMember'),
+    };
+
     const children = [
       BoardView(
         displayBoard,
@@ -1403,6 +1620,7 @@ function mountHostRoom(slot, roomId, code) {
           title: t('board.title'),
           shareAll: t('board.shareAll'),
           empty: t('board.empty'),
+          ranking: rankingLabels,
         },
         (b, card) => goShare(b, card, latestRoom)
       ),
@@ -1438,6 +1656,10 @@ function renderShare() {
   const room = ctx.room || { id: ctx.board.roomId };
   const joinUrl = room && room.id ? joinUrlFor(room.id) : '';
 
+  // F1a 소환 카드: 로스터가 있으면 대표 페어 첫 멤버의 최고 케미 유형을 headline/sub 로 주입.
+  //   summonLabel(t()) 은 여기서 소유(share.js 는 문자열 무보유). joinUrl 있으면 방 QR 동반(상시).
+  const people = Array.isArray(room.members) ? peopleFromRaw(room.members) : undefined;
+
   const data = buildShareData({
     board: ctx.board,
     card: ctx.card,
@@ -1446,6 +1668,8 @@ function renderShare() {
     cta: t('share.cta'),
     joinUrl,
     kindLabel: cardKindLabel,
+    people,
+    summonLabel: summonLabelFor,
   });
 
   const canvas = document.createElement('canvas');

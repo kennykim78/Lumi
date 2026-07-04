@@ -9,12 +9,24 @@
  */
 import { toBlob, toDataURL } from './capture.js';
 import { toMatrix as qrToMatrix } from './qr.js';
+import { memo } from './engineCache.js';
+import { bestChemistryType } from '../engine/summon.js';
 
 /** score → band(캡처 색 매핑용). 엔진 score.js 와 동일 경계(good 67+·caution 33-). */
 function bandOf(score) {
   if (score >= 67) return 'good';
   if (score <= 33) return 'caution';
   return 'mid';
+}
+
+/**
+ * 소환(최고 케미) 유형 산출 — 결정론이므로 memo 캐시(같은 zodiac·element → 동일 유형·재계산 0).
+ * 엔진 bestChemistryType 은 순수(rng 미소비)이라 캐시 안전.
+ * @param {import('../engine/types.d.ts').Person} person zodiac·element 보유
+ * @returns {{zodiac:number, element:string}} 인덱스/키만(라벨은 호출부 summonLabel 소유)
+ */
+function summonTypeOf(person) {
+  return memo(`summon:${person.zodiac}:${person.element}`, () => bestChemistryType(person));
 }
 
 /**
@@ -28,9 +40,14 @@ function bandOf(score) {
  * @param {string} params.cta 재초대 CTA(t('share.cta'))
  * @param {string} params.joinUrl 재초대 딥링크(<origin>/join.html?room=<id>)
  * @param {(kind:string)=>string} params.kindLabel kind → 라벨(t())
+ * @param {import('../engine/types.d.ts').Person[]} [params.people] 소환 유형 산출용 로스터
+ *   (peopleFromRaw 결과 · zodiac/element 보유). 대표 페어 첫 멤버로 bestChemistryType 산출.
+ * @param {(type:{zodiac:number,element:string})=>{headline?:string,sub?:string}} [params.summonLabel]
+ *   소환 유형 → 표시 문자열(t('summon.line')·tail). 라벨/t() 는 전부 호출부 소유(하드코딩 0).
+ *   people·summonLabel 이 모두 있고 대표 멤버를 찾으면 headline/sub 를 소환 라인으로 대체(F1a).
  * @returns {object} renderShareCard(canvas, data) 입력
  */
-export function buildShareData({ board, card, brand, title, cta, joinUrl, kindLabel }) {
+export function buildShareData({ board, card, brand, title, cta, joinUrl, kindLabel, people, summonLabel }) {
   const cards = (board && Array.isArray(board.cards)) ? board.cards : [];
   const best = cards.find((c) => c.kind === 'bestMatch');
   const game = cards.find((c) => c.kind === 'game');
@@ -61,6 +78,18 @@ export function buildShareData({ board, card, brand, title, cta, joinUrl, kindLa
     sub,
     cta,
   };
+
+  // F1a 소환 카드 주입: 대표 페어 첫 멤버의 최고 케미 유형 → headline/sub 를 소환 라인으로.
+  // people·summonLabel 이 있고 대표 멤버(zodiac/element)를 찾을 때만(없으면 기존 카드 라인 유지 → 회귀 0).
+  if (Array.isArray(people) && typeof summonLabel === 'function' && primary && Array.isArray(primary.subjectIds) && primary.subjectIds.length) {
+    const rep = people.find((p) => p && p.id === primary.subjectIds[0]);
+    if (rep && typeof rep.zodiac === 'number' && rep.element) {
+      const summon = summonLabel(summonTypeOf(rep));
+      if (summon && summon.headline) data.headline = summon.headline;
+      if (summon && summon.sub) data.sub = summon.sub;
+    }
+  }
+
   if (joinUrl) data.qrMatrix = qrToMatrix(joinUrl);
   return data;
 }

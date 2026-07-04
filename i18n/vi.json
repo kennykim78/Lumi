@@ -158,7 +158,20 @@
     "again": "Thử lại",
     "needBoth": "Hãy nhập ngày sinh của cả hai người",
     "scoreLabel": "Điểm hợp",
-    "noLine": "Hôm nay hãy từ từ cảm nhận dòng chảy của hai người"
+    "noLine": "Hôm nay hãy từ từ cảm nhận dòng chảy của hai người",
+    "softStart": "Bắt đầu một mình",
+    "halfResult": "Xem độ hợp của tôi trước nhé",
+    "locked": "Kết quả chính xác sẽ mở khi người kia nhập ngày sinh",
+    "inviteHint": "Gửi link hoặc mã này cho người kia để cùng hoàn thành",
+    "waitingPartner": "Đang đợi người kia vào…",
+    "unlocked": "Độ hợp của hai người đã hoàn thành!"
+  },
+  "summon": {
+    "title": "Triệu hồi hợp gu",
+    "line": "Hợp gu nhất với bạn là {zodiac} · khí {element}",
+    "tailParty": "Có trong nhóm bạn không?",
+    "tailBond": "Rủ họ đi",
+    "cta": "Triệu hồi hợp gu"
   },
   "relaxes": {
     "title": "Độ hợp qua năm khía cạnh",
@@ -217,7 +230,12 @@
   "board": {
     "title": "Bảng hợp gu",
     "shareAll": "Chia sẻ tất cả",
-    "empty": "Chưa có thẻ nào để hiển thị"
+    "empty": "Chưa có thẻ nào để hiển thị",
+    "ranking": {
+      "title": "Xếp hạng hợp gu",
+      "rank": "Hạng {n}",
+      "empty": "Chưa có cặp nào để xếp hạng"
+    }
   },
   "join": {
     "title": "Tham gia buổi gặp",

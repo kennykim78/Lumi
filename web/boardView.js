@@ -86,6 +86,70 @@ function kindLabeler(t) {
 }
 
 /**
+ * 방 멤버의 표시명 목록(익명 폴백 적용) — computeBoard 와 동일한 규칙(withDisplayNames)으로
+ * 파생해 랭킹(F3)의 id→표시명 매핑에 재사용한다. person.id 는 불변(결정론), nickname 만 폴백.
+ * ★ computeBoard 가 쓰는 것과 같은 로직 → 랭킹 표시명과 카드 표시명이 항상 일치.
+ * @param {object} room Room(members: RawMember[] 또는 Person[])
+ * @param {string} [anonymousLabel] 닉네임 없는 멤버 표시명(t('party.anonymousMember'))
+ * @returns {import('../engine/types.d.ts').Person[]}
+ */
+export function displayPeople(room, anonymousLabel) {
+  return withDisplayNames(peopleFromRaw((room && room.members) || []), anonymousLabel);
+}
+
+/**
+ * 페어 랭킹 리더보드 섹션(F3) — 엔진 board.ranking(점수 내림차순) 소비.
+ * 각 행: 순위 배지 + 두 표시명(익명 폴백) + 점수. 문자열 전부 rl(호출부 t()) 주입(하드코딩 0).
+ * 기존 리스트/칩 클래스 재사용(today-card__lucky-* · 인라인 hex 0).
+ * @param {{aId:string,bId:string,score:number}[]} ranking board.ranking
+ * @param {{title:string, rankLabel:(n:number)=>string, empty:string, nameOf:(id:string)=>string}} rl
+ * @returns {HTMLElement}
+ */
+function rankingSection(ranking, rl) {
+  const section = document.createElement('section');
+  section.className = 'stack--tight stack';
+  const h = document.createElement('h2');
+  h.className = 't-h2';
+  h.textContent = rl.title;
+  section.appendChild(h);
+
+  if (!Array.isArray(ranking) || ranking.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 't-caption t-faint';
+    empty.textContent = rl.empty;
+    section.appendChild(empty);
+    return section;
+  }
+
+  const list = document.createElement('div');
+  list.className = 'stack--tight stack';
+  ranking.forEach((r, i) => {
+    const row = document.createElement('div');
+    row.className = 'today-card__lucky-row';
+
+    const rank = document.createElement('span');
+    rank.className = 'today-card__lucky-chip t-label num';
+    rank.textContent = rl.rankLabel(i + 1);
+
+    const names = document.createElement('span');
+    names.className = 'today-card__lucky-label t-body';
+    names.textContent = `${rl.nameOf(r.aId)} · ${rl.nameOf(r.bId)}`;
+
+    const vals = document.createElement('span');
+    vals.className = 'today-card__lucky-values';
+    const score = document.createElement('span');
+    score.className = 'today-card__lucky-chip t-label num';
+    score.textContent = String(r.score);
+    vals.appendChild(score);
+
+    row.append(rank, names, vals);
+    list.appendChild(row);
+  });
+  section.appendChild(list);
+  return section;
+}
+
+/**
  * 보드 섹션(가로 스와이프 카드 + 전체 공유 버튼) 렌더.
  * @param {object} board ChemistryBoard(computeBoard 결과)
  * @param {object} labels 라벨 묶음(전부 t() 값 — 하드코딩 0)
@@ -93,6 +157,9 @@ function kindLabeler(t) {
  * @param {string} labels.title 보드 제목(t('board.title'))
  * @param {string} labels.shareAll 전체 공유 버튼(t('board.shareAll'))
  * @param {string} labels.empty 카드 0개 폴백(t('board.empty'))
+ * @param {{title:string, rankLabel:(n:number)=>string, empty:string, nameOf:(id:string)=>string}} [labels.ranking]
+ *   페어 랭킹(F3) 라벨·표시명 리졸버(전부 t()/displayPeople 파생 — 하드코딩 0).
+ *   있으면 board.ranking 을 리더보드로 렌더(모임 레시피에서만 주입 → 궁합엔 미노출).
  * @param {(board:object, card?:object)=>void} [onShare] 공유 진입(card 미지정=전체)
  * @returns {HTMLElement}
  */
@@ -139,6 +206,12 @@ export function BoardView(board, labels, onShare) {
     );
   }
   wrap.appendChild(row);
+
+  // 페어 랭킹 리더보드(F3) — labels.ranking 주입 시에만(모임 레시피). 보드 열기 시점 스냅샷
+  // (board.ranking 은 이미 폴링된 computeBoard 파생 → 별도 폴링 불요). 2인 방=1행.
+  if (labels.ranking) {
+    wrap.appendChild(rankingSection((board && board.ranking) || [], labels.ranking));
+  }
 
   // 전체 공유(단일 primary CTA).
   if (typeof onShare === 'function') {
