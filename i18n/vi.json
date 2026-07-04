@@ -82,6 +82,7 @@
     "biorhythm": "Nhịp sinh học",
     "starsign": "Cung hoàng đạo hôm nay",
     "zodiac": "Con giáp hôm nay",
+    "tarot": "Tarot hôm nay",
     "slot": {
       "morning": "Buổi sáng",
       "afternoon": "Buổi chiều",
@@ -135,6 +136,10 @@
     "9": "Gà",
     "10": "Chó",
     "11": "Lợn"
+  },
+  "tarot": {
+    "upright": "Xuôi",
+    "reversed": "Ngược"
   },
   "couple": {
     "title": "Độ hợp đôi",

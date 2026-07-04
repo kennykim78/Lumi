@@ -41,7 +41,7 @@ import { RoomCode } from './ui/RoomCode.js';
 import { Roster } from './ui/Roster.js';
 import { SavePersonRow } from './ui/SavePersonRow.js';
 import { PersonCard } from './ui/PersonCard.js';
-import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack } from './contentClient.js';
+import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack } from './contentClient.js';
 import { memo } from './engineCache.js';
 import { getSoloUser, getSelfPerson, getSelfBirth } from './identity.js';
 import { generateDaily } from '../engine/fortune.js';
@@ -49,6 +49,7 @@ import { sajuProfile } from '../engine/saju.js';
 import { biorhythm, biorhythmBand } from '../engine/biorhythm.js';
 import { starSign } from '../engine/starsign.js';
 import { zodiacIndex } from '../engine/zodiac.js';
+import { drawTarot } from '../engine/tarot.js';
 import { listPeople, savePerson, deletePerson } from './savedPeople.js';
 import { applyLocaleText } from './localeText.js';
 import { createRoom, getRoom, setRoomFlags, isError } from './roomClient.js';
@@ -546,6 +547,19 @@ function zodiacSection(birth, date, pack) {
   return section;
 }
 
+/* ── 타로 오늘의 카드 섹션(M4) — 결정론 draw(생일+날짜). 카드명·의미 content 팩. */
+function tarotSection(birth, date, pack) {
+  const { card, reversed } = drawTarot(birth, date);
+  const info = pack && pack.cards ? pack.cards[card] : null;
+  const section = el('section', 'stack--tight stack');
+  const name = info && info.name ? info.name : '';
+  const orient = t(reversed ? 'tarot.reversed' : 'tarot.upright');
+  section.appendChild(el('h2', 't-h2', name ? `${t('today.tarot')} · ${name} (${orient})` : t('today.tarot')));
+  const meaning = info ? (reversed ? info.reversed : info.upright) : '';
+  if (meaning) section.appendChild(el('p', 't-body', meaning));
+  return section;
+}
+
 /**
  * S2 오늘(B4) — 생일 입력 → getSoloUser → loadFortunePack → generateDaily → TodayCard.
  * 결정론(불변 #3): memo('today:'+user.id+':'+date) — 같은 anon id·같은 날 = 동일 결과(리로드 후에도).
@@ -631,12 +645,14 @@ function renderToday() {
     const sajuPack = await loadSajuPack(language);
     const starPack = await loadStarsignPack(language);
     const zodiacPack = await loadZodiacPack(language);
+    const tarotPack = await loadTarotPack(language);
     const profile = sajuProfile(birth);
     resultSlot.replaceChildren(
       TodayCard({ daily, emphasis, ...todayLabels }),
       sajuSection(profile, sajuPack, birth),
       zodiacSection(birth, date, zodiacPack),
       starsignSection(birth, date, starPack),
+      tarotSection(birth, date, tarotPack),
       biorhythmSection(birth, date),
     );
     trackFortuneReveal(); // fortune_reveal 계측

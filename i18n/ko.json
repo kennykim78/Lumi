@@ -82,6 +82,7 @@
     "biorhythm": "바이오리듬",
     "starsign": "오늘의 별자리",
     "zodiac": "오늘의 띠",
+    "tarot": "오늘의 타로",
     "slot": {
       "morning": "아침",
       "afternoon": "오후",
@@ -135,6 +136,10 @@
     "9": "닭",
     "10": "개",
     "11": "돼지"
+  },
+  "tarot": {
+    "upright": "정방향",
+    "reversed": "역방향"
   },
   "couple": {
     "title": "둘의 궁합",

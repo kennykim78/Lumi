@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "cards": {
+    "fool": { "name": "Gã Khờ", "upright": "[VI-TODO] Khởi đầu mới và cuộc phiêu lưu thuần khiết.", "reversed": "[VI-TODO] Chớ vội vàng. Hãy nhìn trước khi bước." },
+    "magician": { "name": "Nhà Ảo Thuật", "upright": "[VI-TODO] Lúc phát huy tài năng. Ý chí tạo nên hiện thực.", "reversed": "[VI-TODO] Dễ mất tập trung. Hãy dồn sức vào một việc." },
+    "high_priestess": { "name": "Nữ Tư Tế", "upright": "[VI-TODO] Hãy tin vào trực giác. Lắng nghe thì thấy câu trả lời.", "reversed": "[VI-TODO] Đừng làm ngơ tiếng lòng." },
+    "empress": { "name": "Nữ Hoàng", "upright": "[VI-TODO] Sung túc và chở che. Sẻ chia sẽ đầy hơn.", "reversed": "[VI-TODO] Đừng quên chăm sóc chính mình." },
+    "emperor": { "name": "Hoàng Đế", "upright": "[VI-TODO] Trật tự và lãnh đạo. Ngày hợp để tiến theo kế hoạch.", "reversed": "[VI-TODO] Có thể cần mềm dẻo hơn là cứng nhắc." },
+    "hierophant": { "name": "Giáo Hoàng", "upright": "[VI-TODO] Truyền thống và học hỏi. Xin lời khuyên sẽ mở đường.", "reversed": "[VI-TODO] Cách riêng của bạn cũng tốt." },
+    "lovers": { "name": "Tình Nhân", "upright": "[VI-TODO] Quan hệ và lựa chọn. Hãy theo tiếng gọi của tim.", "reversed": "[VI-TODO] Dễ hiểu lầm. Hãy nói thẳng thắn." },
+    "chariot": { "name": "Cỗ Xe", "upright": "[VI-TODO] Chiến thắng của ý chí. Hãy tiến không nao núng.", "reversed": "[VI-TODO] Lúc xem lại hướng đi." },
+    "strength": { "name": "Sức Mạnh", "upright": "[VI-TODO] Lòng can đảm dịu dàng sẽ thắng. Kiên nhẫn là sức mạnh.", "reversed": "[VI-TODO] Đừng ép bản thân quá." },
+    "hermit": { "name": "Ẩn Sĩ", "upright": "[VI-TODO] Thời gian một mình cho ta trí tuệ.", "reversed": "[VI-TODO] Có lẽ hôm nay cần kết nối hơn là cô lập." },
+    "wheel": { "name": "Bánh Xe Số Phận", "upright": "[VI-TODO] Ngày dòng chảy đổi thay. Biến đổi thành cơ hội.", "reversed": "[VI-TODO] Chưa như ý cũng sẽ sớm quay lại." },
+    "justice": { "name": "Công Lý", "upright": "[VI-TODO] Cân bằng và công bằng. Nhân quả rõ ràng.", "reversed": "[VI-TODO] Hoãn phán xét vội vàng." },
+    "hanged_man": { "name": "Người Treo Ngược", "upright": "[VI-TODO] Dừng lại một chút cho góc nhìn mới.", "reversed": "[VI-TODO] Đã đến lúc buông điều đang níu giữ." },
+    "death": { "name": "Cái Chết", "upright": "[VI-TODO] Kết thúc là khởi đầu mới. Hãy đón nhận đổi thay.", "reversed": "[VI-TODO] Có đang trì hoãn vì sợ thay đổi không?" },
+    "temperance": { "name": "Tiết Độ", "upright": "[VI-TODO] Hài hòa và cân bằng. Ngày không vội là tốt.", "reversed": "[VI-TODO] Tham quá sẽ phá vỡ cân bằng." },
+    "devil": { "name": "Ác Quỷ", "upright": "[VI-TODO] Lúc nhận ra ràng buộc. Xem điều gì trói mình.", "reversed": "[VI-TODO] Ngày sinh ra can đảm để thoát ra." },
+    "tower": { "name": "Tòa Tháp", "upright": "[VI-TODO] Đổi thay bất ngờ. Lung lay nhưng vững hơn.", "reversed": "[VI-TODO] Khủng hoảng qua đi, tìm lại ổn định." },
+    "star": { "name": "Ngôi Sao", "upright": "[VI-TODO] Hy vọng và chữa lành. Ngày ánh sáng vào lòng.", "reversed": "[VI-TODO] Hãy chăm sóc tâm hồn mỏi mệt trước." },
+    "moon": { "name": "Mặt Trăng", "upright": "[VI-TODO] Trực giác và tưởng tượng. Tin vào cảm giác.", "reversed": "[VI-TODO] Hiểu lầm được hóa giải, sương tan." },
+    "sun": { "name": "Mặt Trời", "upright": "[VI-TODO] Niềm vui và sức sống. Làm gì cũng hanh thông.", "reversed": "[VI-TODO] Đừng bỏ lỡ niềm vui nhỏ." },
+    "judgement": { "name": "Phán Xét", "upright": "[VI-TODO] Quyết đoán và chỉnh đốn. Lúc tiến một bước.", "reversed": "[VI-TODO] Đừng tự trách chuyện đã qua." },
+    "world": { "name": "Thế Giới", "upright": "[VI-TODO] Hoàn thành và thành tựu. Một chu kỳ khép đẹp.", "reversed": "[VI-TODO] Còn một bước cuối. Cố thêm chút nữa." }
+  }
+}
