@@ -278,6 +278,9 @@
       "strengths": "잘 맞는 결",
       "frictions": "주의할 결",
       "advice": "오늘의 조언"
+    },
+    "reasons": {
+      "title": "다섯 갈래로 짚어본 근거"
     }
   },
   "save": {

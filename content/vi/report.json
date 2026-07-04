@@ -66,5 +66,22 @@
       "[VI-TODO] {A}이/가 {B} — lời khuyên thứ hai cho dải thận trọng.",
       "[VI-TODO] {A}(이)랑 {B} — lời khuyên thứ ba cho dải thận trọng."
     ]
+  },
+  "reasons": {
+    "zodiac": {
+      "samhap": [], "yukhap": [], "chung": [], "hyung": [], "hae": [], "none": []
+    },
+    "element": {
+      "aFeedsB": [], "bFeedsA": [], "aControlsB": [], "bControlsA": [], "same": [], "neutral": []
+    },
+    "saju": {
+      "complement": [], "partialComplement": [], "amplify": [], "neutral": []
+    },
+    "star": {
+      "same": [], "synergy": [], "tension": [], "neutral": []
+    },
+    "tarot": {
+      "upright": [], "reversed": []
+    }
   }
 }

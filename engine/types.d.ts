@@ -144,17 +144,39 @@ export interface ReportSection {
 }
 
 /**
+ * 리포트 R근거 1축(reasons[]). "왜 이 등급인지"를 5개 설명 축으로 심층 서술.
+ * axis/key 는 relationAxisKeys(engine/relationAxes) 가 산출하는 구조 키(국가무관):
+ *   zodiac  : samhap|yukhap|chung|hyung|hae|none
+ *   element : aFeedsB|bFeedsA|aControlsB|bControlsA|same|neutral
+ *   saju    : complement|partialComplement|amplify|neutral
+ *   star    : same|synergy|tension|neutral
+ *   tarot   : upright|reversed (card·reversed 동봉)
+ * text 는 pack.report.reasons[axis][key] 심층 풀에서 시드('reportaxes:'+ctx)로 픽 후
+ * fillTemplate({A}{B}) — 무료 relation-axes 1줄과 분리된 유료 2~4문장 풀. 풀 부재 → text=''.
+ */
+export interface ReportReasonSection {
+  axis: 'zodiac' | 'element' | 'saju' | 'star' | 'tarot';
+  key: string;
+  text: string;
+  card?: string;
+  reversed?: boolean;
+}
+
+/**
  * generateReport 출력. 두 사람의 깊은 페어 분석.
  * score/band 는 generatePairwise 산식 재사용(오행 산식 동결). 정렬페어+ctx 시드 → 대칭.
  * element.aToB/bToA 는 element.js relation(정렬상 a→b, b→a). same/neutral 은 대칭이나
  * generate/control 방향성 표현을 위해 양방향 모두 담는다.
  * pack.report 가 없으면 sections 는 빈 배열(하위호환).
+ * reasons 는 5축 R근거(순수 가산·P4). pack.report.reasons 부재 → reasons 는 빈 배열.
+ * sections 계약(4개·고정 순서)은 불변 — reasons 는 별도 필드로 append.
  */
 export interface PairwiseReport {
   score: number;
   band: Band;
   element: { aToB: Relation; bToA: Relation };
   sections: ReportSection[];
+  reasons: ReportReasonSection[];
 }
 
 /**
@@ -166,14 +188,24 @@ export interface PairwiseReport {
  * shape 예:
  *   pack.report = {
  *     summary:   { good: string[], mid: string[], caution: string[], general?: string[] },
- *     strengths: { ... }, frictions: { ... }, advice: { ... }
+ *     strengths: { ... }, frictions: { ... }, advice: { ... },
+ *     reasons?:  { zodiac:{...}, element:{...}, saju:{...}, star:{...}, tarot:{upright,reversed} }
  *   }
+ * reasons 는 유료 R근거 심층 풀(2~4문장). 축×키는 relationAxisKeys 반환 키셋 전수.
+ * 무료 relation-axes.json(1줄)과 분리된 별도 풀 — 부재 시 generateReport reasons=[].
  */
 export interface ReportPack {
   summary?: Partial<Record<Band | 'general', string[]>>;
   strengths?: Partial<Record<Band | 'general', string[]>>;
   frictions?: Partial<Record<Band | 'general', string[]>>;
   advice?: Partial<Record<Band | 'general', string[]>>;
+  reasons?: {
+    zodiac?: Partial<Record<'samhap' | 'yukhap' | 'chung' | 'hyung' | 'hae' | 'none', string[]>>;
+    element?: Partial<Record<'aFeedsB' | 'bFeedsA' | 'aControlsB' | 'bControlsA' | 'same' | 'neutral', string[]>>;
+    saju?: Partial<Record<'complement' | 'partialComplement' | 'amplify' | 'neutral', string[]>>;
+    star?: Partial<Record<'same' | 'synergy' | 'tension' | 'neutral', string[]>>;
+    tarot?: Partial<Record<'upright' | 'reversed', string[]>>;
+  };
 }
 
 /* ── 파티: 방 / 케미 보드 ───────────────────────────────────────── */

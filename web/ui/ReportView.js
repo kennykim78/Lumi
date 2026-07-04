@@ -12,6 +12,8 @@
  * @param {string} [opts.scoreLabel]  점수 캡션(t('couple.scoreLabel'))
  * @param {(band: string) => string} [opts.bandLabel]  band 라벨 리졸버(호출부 t() 주입)
  * @param {(sectionId: string) => string} [opts.sectionLabel]  섹션 제목 리졸버(호출부가 report.section 키로 t() 주입)
+ * @param {string} [opts.reasonsTitle]  R근거 심층 블록 제목(t('report.reasons.title'))
+ * @param {(axis: string) => string} [opts.reasonLabel]  축 라벨 리졸버(호출부가 relaxes.{axis} 로 t() 주입 — 신규 축 라벨 발명 금지)
  * @param {string} [opts.empty]  섹션 없음 안내(t('report.placeholder')) — 팩 404 graceful
  * @returns {HTMLElement}
  */
@@ -21,6 +23,8 @@ export function ReportView({
   scoreLabel = '',
   bandLabel,
   sectionLabel,
+  reasonsTitle = '',
+  reasonLabel,
   empty = '',
 }) {
   const el = document.createElement('section');
@@ -80,6 +84,38 @@ export function ReportView({
 
     block.append(heading, body);
     el.appendChild(block);
+  }
+
+  // ── R근거(reasons) 심층 블록(P4·순수 append) ─────────────────────
+  // 4섹션 뒤에 5축 근거(zodiac/element/saju/star/tarot 고정 순서·엔진 산출).
+  // text==='' 축은 스킵(빈 축 미표시). reasons 부재/전부 빈 → 블록 자체 미렌더(하위호환).
+  const reasons = Array.isArray(report.reasons) ? report.reasons : [];
+  const shownReasons = reasons.filter((r) => r && r.text);
+  if (shownReasons.length > 0) {
+    const rBlock = document.createElement('section');
+    rBlock.className = 'report-view__reasons stack--loose stack';
+
+    const rTitle = document.createElement('h3');
+    rTitle.className = 'report-view__reasons-title t-h2';
+    rTitle.textContent = reasonsTitle;
+    rBlock.appendChild(rTitle);
+
+    for (const r of shownReasons) {
+      const item = document.createElement('article');
+      item.className = 'report-view__reason stack--tight stack';
+
+      const label = document.createElement('div');
+      label.className = 'report-view__reason-label t-label t-muted';
+      label.textContent = reasonLabel ? reasonLabel(r.axis) : r.axis;
+
+      const body = document.createElement('p');
+      body.className = 'report-view__reason-body t-body-relaxed';
+      body.textContent = r.text;
+
+      item.append(label, body);
+      rBlock.appendChild(item);
+    }
+    el.appendChild(rBlock);
   }
 
   return el;

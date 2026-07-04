@@ -22,7 +22,7 @@ import { zodiacHarmony } from './zodiacHarmony.js';
 import { starSign, starElementRelation } from './starsign.js';
 import { drawPairTarot } from './tarot.js';
 import { sajuProfile } from './saju.js';
-import { fillTemplate } from './relationship.js';
+import { fillTemplate } from './template.js';
 
 /**
  * 두 사주 프로필의 오행 상보성(R3). dominant/lacking 을 맞대어 보완/증폭을 판정.
@@ -69,7 +69,43 @@ function pickAxisText(rand, axesPack, axis, poolKey, a, b) {
 }
 
 /**
+ * 두 사람의 관계 5축 "키"만 산출(텍스트·pack·rng 無). 순수·결정론·정렬대칭.
+ * 축 순서 고정: zodiac·element·saju·star·tarot. tarot 은 card·reversed 도 함께 반환.
+ * 이 키셋이 유료 리포트(generateReport reasons)와 무료(relationAxes text)의 단일 진실원 —
+ * content/{locale}/report.json reasons·relation-axes.json 풀 키가 여기에 의존한다.
+ * leaf 모듈(zodiacHarmony·elementDirection·starElementRelation/starSign·sajuComplement·
+ * drawPairTarot)만 소비 → relationship.js 와 순환 없음(불변 #1·P4 D5).
+ *
+ * @param {Person} a 한쪽 사람(RawMember 도 방어 파생)
+ * @param {Person} b 다른쪽 사람
+ * @param {string} [ctx] 컨텍스트(타로 키 스트림용; 미지정도 결정론)
+ * @returns {Array<{axis:string, key:string, card?:string, reversed?:boolean}>} 축 순서 고정 키 목록
+ */
+export function relationAxisKeys(a, b, ctx) {
+  const pa = personFromRaw(a);
+  const pb = personFromRaw(b);
+
+  // 정렬로 대칭(generatePairwise·relationAxes 와 동일 규약): A/B 순서 고정.
+  const [first, second] = [pa, pb].sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+
+  const zh = zodiacHarmony(first.zodiac, second.zodiac); // R1 띠합
+  const ed = elementDirection(first.element, second.element); // R2 오행 방향
+  const sc = sajuComplement(sajuProfile(first.birth), sajuProfile(second.birth)); // R3 사주 합
+  const sr = starElementRelation(starSign(first.birth), starSign(second.birth)); // R4 별자리 원소
+  const tarot = drawPairTarot(first.id, second.id, ctx); // R5 관계 타로(reltarot: 스트림)
+
+  return [
+    { axis: 'zodiac', key: zh.key },
+    { axis: 'element', key: ed.key },
+    { axis: 'saju', key: sc.key },
+    { axis: 'star', key: sr.key },
+    { axis: 'tarot', key: tarot.reversed ? 'reversed' : 'upright', card: tarot.card, reversed: tarot.reversed },
+  ];
+}
+
+/**
  * 두 사람의 관계 5축 집계. 생년월일만으로 전 축 결정론·대칭.
+ * 축 키는 relationAxisKeys 로 확정(DRY·단일 진실원), 그 위에 pack 텍스트를 얹는다.
  * @param {Person} a 한쪽 사람(RawMember 도 방어 파생)
  * @param {Person} b 다른쪽 사람
  * @param {string} ctx 컨텍스트(roomId·date 또는 임의 문자열)
@@ -84,38 +120,17 @@ export function relationAxes(a, b, ctx, pack) {
   const [first, second] = [pa, pb].sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
 
   // 텍스트 픽 전용 독립 스트림 — 기존 rng 소비(궁합·리포트·보드)에 불간섭.
+  // 축 순서대로 순차 소비하므로 relationAxisKeys 순서와 반드시 일치(출력 불변).
   const rand = rng(pairSeed(first.id, second.id, `relaxes:${ctx}`));
 
   const axesPack = (pack && pack['relation-axes']) || null;
 
-  // R1 띠합.
-  const zh = zodiacHarmony(first.zodiac, second.zodiac);
-  const zodiacText = pickAxisText(rand, axesPack, 'zodiac', zh.key, first, second);
-
-  // R2 오행 방향.
-  const ed = elementDirection(first.element, second.element);
-  const elementText = pickAxisText(rand, axesPack, 'element', ed.key, first, second);
-
-  // R3 사주 프로필 합.
-  const sc = sajuComplement(sajuProfile(first.birth), sajuProfile(second.birth));
-  const sajuText = pickAxisText(rand, axesPack, 'saju', sc.key, first, second);
-
-  // R4 별자리 원소합.
-  const sr = starElementRelation(starSign(first.birth), starSign(second.birth));
-  const starText = pickAxisText(rand, axesPack, 'star', sr.key, first, second);
-
-  // R5 관계 타로(별도 시드 스트림 'reltarot:'+ctx).
-  const tarot = drawPairTarot(first.id, second.id, ctx);
-  const tarotPoolKey = tarot.reversed ? 'reversed' : 'upright';
-  const tarotText = pickAxisText(rand, axesPack, 'tarot', tarotPoolKey, first, second);
-
   return {
-    axes: [
-      { axis: 'zodiac', key: zh.key, text: zodiacText },
-      { axis: 'element', key: ed.key, text: elementText },
-      { axis: 'saju', key: sc.key, text: sajuText },
-      { axis: 'star', key: sr.key, text: starText },
-      { axis: 'tarot', key: tarotPoolKey, card: tarot.card, reversed: tarot.reversed, text: tarotText },
-    ],
+    axes: relationAxisKeys(first, second, ctx).map((k) => {
+      const text = pickAxisText(rand, axesPack, k.axis, k.key, first, second);
+      return k.axis === 'tarot'
+        ? { axis: 'tarot', key: k.key, card: k.card, reversed: k.reversed, text }
+        : { axis: k.axis, key: k.key, text };
+    }),
   };
 }

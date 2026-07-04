@@ -127,7 +127,7 @@ localStorage(`lumi:people`)가 진실원, 결과 화면에서만 부산물로 ap
 |-----------|------|----------|
 | `room.php` | create/join/get/update | 방 TTL 6h·최대 12명. get→`{id,code,hostId,members:[{id,nickname,birth}],country,locale,createdAt,ttl,closeFriends}` (zodiac/element 미저장=클라 파생) |
 | `save.php` | create/list/delete | owner 스코프(IDOR 방어), relation ENUM 화이트리스트, upsert 멱등 |
-| `report.php` | create/callback/get/price | 서버 정본가 3900원, order_id 멱등·claim_token 열람게이트, mock은 dev만 |
+| `report.php` | create/callback/get/price | 서버 정본가 4900원, order_id 멱등·claim_token 열람게이트, mock은 dev만 |
 | `content.php` | locale·domain | 화이트리스트 경로(트래버설 차단), OTA JSON 서빙, no-DB |
 | `cors.php` | (공통 include) | 화이트리스트 CORS(never `*`·no credentials)·OPTIONS preflight |
 

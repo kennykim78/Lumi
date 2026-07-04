@@ -26,7 +26,7 @@ require_once __DIR__ . '/ratelimit.php'; // T2 DB 고정창 레이트리밋(crea
 // ── 서버 정본 가격표 ────────────────────────────────────────────────
 // 클라가 전송한 금액은 절대 신뢰하지 않는다. 이 상수만이 과금 근거.
 // TODO(B8): VND 등 로케일별 정본 가격 — 통화별 상수/테이블로 확장(클라 금액 무시 원칙 유지).
-const REPORT_PRICE_KRW = 3900;   // 유료 관계 리포트 1건(정수 KRW)
+const REPORT_PRICE_KRW = 4900;   // 유료 관계 리포트 1건(정수 KRW)
 const REPORT_CURRENCY  = 'KRW';
 
 $action = $_GET['action'] ?? '';

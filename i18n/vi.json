@@ -278,6 +278,9 @@
       "strengths": "[VI-TODO] Điểm ăn ý",
       "frictions": "[VI-TODO] Điểm cần lưu ý",
       "advice": "[VI-TODO] Lời khuyên hôm nay"
+    },
+    "reasons": {
+      "title": "[VI-TODO] Căn cứ từ năm góc nhìn"
     }
   },
   "save": {

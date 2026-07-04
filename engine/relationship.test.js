@@ -181,3 +181,104 @@ test('generateReport: band pool empty -> general fallback', () => {
   const strengths = r.sections.find((s) => s.id === 'strengths');
   assert.equal(strengths.text, '');
 });
+
+/* ── reasons (P4 B3 — 순수 가산·5축 R근거) ────────────────────────── */
+
+/** reportPack + reasons 심층 풀(모든 축×키 present, {A}{B} 토큰). */
+function reasonPack() {
+  const line = (t) => [`${t} reason for {A} and {B}`];
+  return {
+    ...reportPack(),
+    report: {
+      ...reportPack().report,
+      reasons: {
+        zodiac: {
+          samhap: line('samhap'), yukhap: line('yukhap'), chung: line('chung'),
+          hyung: line('hyung'), hae: line('hae'), none: line('none'),
+        },
+        element: {
+          aFeedsB: line('aFeedsB'), bFeedsA: line('bFeedsA'),
+          aControlsB: line('aControlsB'), bControlsA: line('bControlsA'),
+          same: line('elSame'), neutral: line('elNeutral'),
+        },
+        saju: {
+          complement: line('complement'), partialComplement: line('partial'),
+          amplify: line('amplify'), neutral: line('sajuNeutral'),
+        },
+        star: {
+          same: line('starSame'), synergy: line('synergy'),
+          tension: line('tension'), neutral: line('starNeutral'),
+        },
+        tarot: { upright: line('upright'), reversed: line('reversed') },
+      },
+    },
+  };
+}
+
+test('generateReport: reasons 5 axes non-empty + {A}{B} filled when reasons pack given', () => {
+  const r = generateReport(a, b, 'report', reasonPack());
+  assert.deepEqual(r.reasons.map((x) => x.axis), ['zodiac', 'element', 'saju', 'star', 'tarot']);
+  for (const rs of r.reasons) {
+    assert.ok(rs.text.length > 0, `empty reason ${rs.axis}`);
+    assert.ok(!rs.text.includes('{A}') && !rs.text.includes('{B}'));
+    assert.ok(rs.text.includes('A') && rs.text.includes('B'));
+  }
+  const tarot = r.reasons.find((x) => x.axis === 'tarot');
+  assert.equal(typeof tarot.card, 'string');
+  assert.equal(typeof tarot.reversed, 'boolean');
+});
+
+test('generateReport: reasons symmetric (a,b)==(b,a)', () => {
+  assert.deepEqual(
+    generateReport(a, b, 'report', reasonPack()).reasons,
+    generateReport(b, a, 'report', reasonPack()).reasons
+  );
+});
+
+test('generateReport: reasons deterministic 100x', () => {
+  const first = generateReport(a, b, 'report', reasonPack()).reasons;
+  for (let i = 0; i < 100; i++) {
+    assert.deepEqual(generateReport(a, b, 'report', reasonPack()).reasons, first);
+  }
+});
+
+test('generateReport: no reasons pool -> reasons:[] (graceful)', () => {
+  // reportPack has sections but no report.reasons.
+  assert.deepEqual(generateReport(a, b, 'report', reportPack()).reasons, []);
+  // no pack at all.
+  assert.deepEqual(generateReport(a, b, 'report').reasons, []);
+});
+
+test('generateReport: missing single axis pool -> that axis text="" others intact', () => {
+  const pack = reasonPack();
+  delete pack.report.reasons.saju;
+  const r = generateReport(a, b, 'report', pack);
+  const saju = r.reasons.find((x) => x.axis === 'saju');
+  assert.equal(saju.text, '');
+  assert.equal(typeof saju.key, 'string'); // key still computed
+  const zodiac = r.reasons.find((x) => x.axis === 'zodiac');
+  assert.notEqual(zodiac.text, ''); // others unaffected
+});
+
+test('generateReport: FREEZE — reasons addition does NOT alter sections text', () => {
+  // Same seed/ctx, one pack with reasons, one without. sections must be byte-identical.
+  const withReasons = generateReport(a, b, 'report', reasonPack());
+  const withoutReasons = generateReport(a, b, 'report', reportPack());
+  assert.deepEqual(withReasons.sections, withoutReasons.sections);
+  assert.equal(withReasons.score, withoutReasons.score);
+  assert.equal(withReasons.band, withoutReasons.band);
+  assert.deepEqual(withReasons.element, withoutReasons.element);
+  // reasons present only in the first.
+  assert.equal(withReasons.reasons.length, 5);
+  assert.equal(withoutReasons.reasons.length, 0);
+});
+
+test('generateReport: reasons axis/key match relationAxisKeys (contract with content pool)', async () => {
+  const { relationAxisKeys } = await import('./relationAxes.js');
+  const r = generateReport(a, b, 'report', reasonPack());
+  const keys = relationAxisKeys(a, b, 'report');
+  assert.deepEqual(
+    r.reasons.map((x) => ({ axis: x.axis, key: x.key })),
+    keys.map((k) => ({ axis: k.axis, key: k.key }))
+  );
+});

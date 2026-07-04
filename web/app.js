@@ -1284,7 +1284,11 @@ async function reportResult(pair) {
   const sections = Array.isArray(report.sections)
     ? report.sections.map((s) => ({ ...s, text: applyLocaleText(s.text, language) }))
     : [];
-  const displayReport = { ...report, sections };
+  // R근거(P4): reasons text 도 sections 와 동일 규약(조사쌍 마커) → 표시 직전 로케일 해소.
+  const reasons = Array.isArray(report.reasons)
+    ? report.reasons.map((r) => ({ ...r, text: applyLocaleText(r.text, language) }))
+    : [];
+  const displayReport = { ...report, sections, reasons };
 
   return ReportView({
     report: displayReport,
@@ -1292,6 +1296,8 @@ async function reportResult(pair) {
     scoreLabel: t('couple.scoreLabel'),
     bandLabel,
     sectionLabel: reportSectionLabel,
+    reasonsTitle: t('report.reasons.title'),
+    reasonLabel: (axis) => t('relaxes.' + axis),
     empty: t('report.placeholder'),
   });
 }

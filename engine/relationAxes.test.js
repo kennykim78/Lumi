@@ -5,7 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { relationAxes } from './relationAxes.js';
+import { relationAxes, relationAxisKeys } from './relationAxes.js';
 
 /** Minimal pack: every pool key present, {A}{B} tokens to prove substitution. */
 function fullPack() {
@@ -123,4 +123,42 @@ test('relationAxes: independent text stream does not depend on element pack shap
   assert.equal(saju.text, '');
   const zodiac = r.axes.find((x) => x.axis === 'zodiac');
   assert.notEqual(zodiac.text, ''); // others unaffected
+});
+
+/* ── relationAxisKeys (P4 B2 — pack·rng 無 키 전용 export) ─────────── */
+
+test('relationAxisKeys: 5 axes in fixed order, no pack needed', () => {
+  const keys = relationAxisKeys(a, b, 'ctx');
+  assert.deepEqual(keys.map((k) => k.axis), ['zodiac', 'element', 'saju', 'star', 'tarot']);
+  for (const k of keys) assert.equal(typeof k.key, 'string');
+});
+
+test('relationAxisKeys: symmetric (a,b)==(b,a)', () => {
+  assert.deepEqual(relationAxisKeys(a, b, 'ctx'), relationAxisKeys(b, a, 'ctx'));
+  // also without ctx (default) — B2 done criterion.
+  assert.deepEqual(relationAxisKeys(a, b), relationAxisKeys(b, a));
+});
+
+test('relationAxisKeys: deterministic (100x identical)', () => {
+  const first = relationAxisKeys(a, b, 'room1');
+  for (let i = 0; i < 100; i++) {
+    assert.deepEqual(relationAxisKeys(a, b, 'room1'), first);
+  }
+});
+
+test('relationAxisKeys: tarot entry carries card+reversed matching pool key', () => {
+  const keys = relationAxisKeys(a, b, 'ctx');
+  const tarot = keys.find((k) => k.axis === 'tarot');
+  assert.equal(typeof tarot.card, 'string');
+  assert.equal(typeof tarot.reversed, 'boolean');
+  assert.equal(tarot.key, tarot.reversed ? 'reversed' : 'upright');
+});
+
+test('relationAxisKeys: keys drive relationAxes output (DRY — same axis/key)', () => {
+  const keys = relationAxisKeys(a, b, 'ctx');
+  const axes = relationAxes(a, b, 'ctx', fullPack()).axes;
+  assert.deepEqual(
+    axes.map((x) => ({ axis: x.axis, key: x.key })),
+    keys.map((k) => ({ axis: k.axis, key: k.key }))
+  );
 });

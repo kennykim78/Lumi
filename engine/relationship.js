@@ -17,6 +17,11 @@ import { pairSeed, rng } from './seed.js';
 import { relation, REL_WEIGHT } from './element.js';
 import { toBand, clamp } from './score.js';
 import { personFromRaw } from './person.js';
+import { fillTemplate } from './template.js';
+import { relationAxisKeys } from './relationAxes.js';
+
+// 하위호환 재-export: 기존 테스트/호출부가 relationship.js 에서 fillTemplate 을 import.
+export { fillTemplate };
 
 /**
  * 케미 라인 선택. positive 기본. {A}{B} 치환은 호출자/보드가 수행하지 않고,
@@ -36,19 +41,6 @@ function pickChemLine(rand, pack, a, b) {
   if (pool.length === 0) return '';
   const tpl = pool[Math.floor(rand() * pool.length)].template;
   return fillTemplate(tpl, a, b);
-}
-
-/**
- * 템플릿 {A}{B} → 닉네임 치환. 닉네임 없으면 id.
- * @param {string} tpl 템플릿
- * @param {Person} a A
- * @param {Person} b B
- * @returns {string} 치환된 문자열
- */
-export function fillTemplate(tpl, a, b) {
-  const an = a.nickname || a.id;
-  const bn = b.nickname || b.id;
-  return String(tpl).split('{A}').join(an).split('{B}').join(bn);
 }
 
 /**
@@ -116,6 +108,25 @@ function pickReportText(rand, report, id, band, a, b) {
 }
 
 /**
+ * pack.report.reasons[axis][key] 심층 풀에서 시드로 한 라인을 뽑아 {A}{B} 치환.
+ * 풀이 없거나 비면 '' (하위호환·크래시0). 무료 relation-axes 1줄과 별개인 유료 심층 풀.
+ * @param {() => number} rand reasons 전용 독립 난수(축마다 순차 소비)
+ * @param {object|null} reasons pack.report.reasons
+ * @param {string} axis 축 키('zodiac'|'element'|'saju'|'star'|'tarot')
+ * @param {string} key 그 축의 관계 키(하위 풀 키)
+ * @param {Person} a 정렬상 A
+ * @param {Person} b 정렬상 B
+ * @returns {string} 치환된 라인('' 폴백)
+ */
+function pickReason(rand, reasons, axis, key, a, b) {
+  const byAxis = (reasons && reasons[axis]) || null;
+  const pool = byAxis && Array.isArray(byAxis[key]) ? byAxis[key] : null;
+  if (!pool || pool.length === 0) return '';
+  const tpl = pool[Math.floor(rand() * pool.length)];
+  return fillTemplate(tpl, a, b);
+}
+
+/**
  * 2인 관계 리포트(유료 심화). 두 사람의 깊은 페어 분석.
  * 순수·로케일무관·결정론(정렬페어+ctx 시드 → 대칭). 텍스트 한글 0 — pack.report 에서만.
  * score/band 는 generatePairwise 산식 재사용(오행 산식 동결). 섹션은 pack.report 풀에서
@@ -146,7 +157,26 @@ export function generateReport(a, b, ctx = 'report', pack) {
     }
   }
 
-  return { score, band, element: { aToB, bToA }, sections };
+  // ── R근거(reasons) 증축 — 순수 가산. 4섹션 로직·시드 무변경. ──────────
+  // 축 키(zodiac·element·saju·star·tarot)는 relationAxisKeys 로 확정(pack·rng 無, DRY),
+  // 텍스트는 pack.report.reasons 심층 풀에서 제3의 독립 스트림 'reportaxes:'+ctx 로 픽
+  // → 4섹션(ctx)·relationAxes('relaxes:')·타로('reltarot:') 어느 것도 소비 안 함(회귀0).
+  const reasonsPack = (report && report.reasons) || null;
+  /** @type {import('./types').ReportReasonSection[]} */
+  const reasons = [];
+  if (reasonsPack) {
+    const rand2 = rng(pairSeed(first.id, second.id, `reportaxes:${ctx}`));
+    for (const k of relationAxisKeys(first, second, ctx)) {
+      const entry = { axis: k.axis, key: k.key, text: pickReason(rand2, reasonsPack, k.axis, k.key, first, second) };
+      if (k.axis === 'tarot') {
+        entry.card = k.card;
+        entry.reversed = k.reversed;
+      }
+      reasons.push(entry);
+    }
+  }
+
+  return { score, band, element: { aToB, bToA }, sections, reasons };
 }
 
 /**
