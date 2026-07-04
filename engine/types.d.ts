@@ -44,7 +44,9 @@ export type CardKind =
   | 'seating'
   | 'mvp'
   | 'leader'
-  | 'game';
+  | 'game'
+  | 'moodMaker'
+  | 'breaker';
 
 /* ── 유저 / 사람 ────────────────────────────────────────────────── */
 
@@ -199,6 +201,12 @@ export interface BoardCard {
   title: string;
   line: string;
   shareable: boolean;
+  /**
+   * (optional·bestMatch 전용) top 페어의 구조적 근거 배지. 순수 파생(rng 미소비).
+   * axis=zodiac 은 zodiacHarmony 키(samhap|yukhap|chung|hyung|hae|none),
+   * axis=element 는 relation 키(generate|control|same|neutral). 라벨은 프론트 i18n.
+   */
+  reasons?: { axis: 'zodiac' | 'element'; key: string }[];
 }
 
 /** generateBoard 출력. 전체 페어 점수 + 추출된 카드 목록. */

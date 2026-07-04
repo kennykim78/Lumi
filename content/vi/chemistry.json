@@ -61,5 +61,17 @@
   { "id": "c_villain_spicy_05", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] Người châm lửa cho bàn hôm nay là {A}, {B} quạt thêm thì cười gấp đôi." },
   { "id": "c_villain_spicy_06", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] Khoảnh khắc {B} đỡ được câu đùa của {A} là cảnh đỉnh nhất của bàn hôm nay." },
   { "id": "c_villain_spicy_07", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] Người lật kèo hôm nay là {A}, vẻ mặt ngớ người của {B} đã thấy trước rồi." },
-  { "id": "c_villain_spicy_08", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] Hôm nay {A} không có ý định ngồi yên, {B} giả vờ can rồi cùng cười." }
+  { "id": "c_villain_spicy_08", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] Hôm nay {A} không có ý định ngồi yên, {B} giả vờ can rồi cùng cười." },
+
+  { "id": "c_moodMaker_pos_01", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] Người tạo không khí hôm nay là {A} — cặp ăn ý nhất khiến cả bàn bừng lên." },
+  { "id": "c_moodMaker_pos_02", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} xuất hiện là năng lượng tăng — gặp đúng người hợp thì bàn nóng lên ngay." },
+  { "id": "c_moodMaker_pos_03", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] Công tắc tiếng cười hôm nay là {A} — gặp cặp hợp nhất là khuấy động cả bàn." },
+  { "id": "c_moodMaker_pos_04", "kind": "moodMaker", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] {A} là người nâng nhiệt của bàn — gặp người hợp gu thì buổi gặp sáng hẳn." },
+  { "id": "c_moodMaker_pos_05", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] Khi không khí chùng xuống, cứ gọi {A} — chỉ cần một cặp hợp là cả bàn sống lại." },
+
+  { "id": "c_breaker_pos_01", "kind": "breaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] Nhịp nghỉ hôm nay giao cho {A} — lùi một bước quan sát lại chính là nét duyên." },
+  { "id": "c_breaker_pos_02", "kind": "breaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] Người phụ trách giờ giải lao là {A} — giữ nhịp riêng, làm điểm cân bằng vững cho bàn." },
+  { "id": "c_breaker_pos_03", "kind": "breaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] Khi mọi người sôi lên, {A} chậm một nhịp — tạo khoảng thở cho cả bàn." },
+  { "id": "c_breaker_pos_04", "kind": "breaker", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] Hôm nay {A} thong thả như ly cà phê — thấm dần nên càng về sau càng dễ chịu." },
+  { "id": "c_breaker_pos_05", "kind": "breaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} như dấu phẩy — hôm nay góp sự cân bằng bằng hiện diện lặng lẽ thay vì bùng nổ." }
 ]

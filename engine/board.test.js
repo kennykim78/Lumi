@@ -235,3 +235,140 @@ test('leader: subject differs from mvp when both present (2nd-ranked pick)', () 
   // With >=2 members, leader is the 2nd-ranked (not the mvp).
   assert.notDeepStrictEqual(leader.subjectIds, mvp.subjectIds);
 });
+
+// --- P2 Part A: reason badges (A1) + role set moodMaker/breaker (A2) ---
+
+// Full pack: every legacy kind + moodMaker + breaker. Used to prove the new
+// pure badge and appended role cards do NOT shift the legacy 7-card snapshot.
+function fullPack() {
+  return {
+    chemistry: [
+      { id: 'c_best', kind: 'bestMatch', tone: 'positive', template: 'best {A} {B}' },
+      { id: 'c_seat', kind: 'seating', tone: 'positive', template: 'seat {A} {B}' },
+      { id: 'c_pays', kind: 'whoPays', tone: 'positive', template: 'pays {A} {B}' },
+      { id: 'c_mvp', kind: 'mvp', tone: 'positive', template: 'mvp {A}' },
+      { id: 'c_game', kind: 'game', tone: 'positive', template: 'game {A}' },
+      { id: 'c_leader', kind: 'leader', tone: 'positive', template: 'leader {A}' },
+      { id: 'c_villain', kind: 'villain', tone: 'spicy', template: 'villain {A} {B}' },
+      { id: 'c_mood', kind: 'moodMaker', tone: 'positive', template: 'mood {A}' },
+      { id: 'c_break', kind: 'breaker', tone: 'positive', template: 'break {A}' },
+    ],
+  };
+}
+
+// Same as fullPack but WITHOUT moodMaker/breaker templates — the "before" state
+// against which the legacy 7 cards must be byte-identical.
+function legacy7Pack() {
+  return { chemistry: fullPack().chemistry.filter((c) => c.kind !== 'moodMaker' && c.kind !== 'breaker') };
+}
+
+const LEGACY_KINDS = ['bestMatch', 'seating', 'whoPays', 'mvp', 'game', 'leader', 'villain'];
+
+test('reasons: bestMatch carries reasons with valid zodiac/element axes', () => {
+  const board = generateBoard(room(5), fullPack(), { closeFriends: true });
+  const best = board.cards.find((c) => c.kind === 'bestMatch');
+  assert.ok(best);
+  assert.ok(Array.isArray(best.reasons));
+  assert.equal(best.reasons.length, 2);
+
+  const zodiacKeys = new Set(['samhap', 'yukhap', 'chung', 'hyung', 'hae', 'none']);
+  const elementKeys = new Set(['generate', 'control', 'same', 'neutral']);
+  const z = best.reasons.find((r) => r.axis === 'zodiac');
+  const e = best.reasons.find((r) => r.axis === 'element');
+  assert.ok(z && zodiacKeys.has(z.key), `zodiac key: ${z && z.key}`);
+  assert.ok(e && elementKeys.has(e.key), `element key: ${e && e.key}`);
+});
+
+test('reasons: only bestMatch carries reasons (other cards untouched)', () => {
+  const board = generateBoard(room(5), fullPack(), { closeFriends: true });
+  for (const c of board.cards) {
+    if (c.kind !== 'bestMatch') assert.equal(c.reasons, undefined, `${c.kind} must not have reasons`);
+  }
+});
+
+test('moodMaker: emitted once when pack has template', () => {
+  const board = generateBoard(room(6), fullPack());
+  const mood = board.cards.filter((c) => c.kind === 'moodMaker');
+  assert.equal(mood.length, 1);
+  assert.equal(mood[0].emoji, '🎉');
+  assert.equal(mood[0].subjectIds.length, 1);
+  assert.ok(mood[0].line.length > 0);
+});
+
+test('breaker: emitted once when pack has template, positive tone role', () => {
+  const board = generateBoard(room(6), fullPack());
+  const brk = board.cards.filter((c) => c.kind === 'breaker');
+  assert.equal(brk.length, 1);
+  assert.equal(brk[0].emoji, '☕');
+  assert.equal(brk[0].subjectIds.length, 1);
+  assert.ok(brk[0].line.length > 0);
+});
+
+test('breaker: emitted even when closeFriends=false (distinct from villain)', () => {
+  const off = generateBoard(room(6), fullPack(), { closeFriends: false });
+  assert.ok(off.cards.some((c) => c.kind === 'breaker'));
+  assert.ok(!off.cards.some((c) => c.kind === 'villain'));
+});
+
+test('moodMaker: emitted even when closeFriends=false', () => {
+  const off = generateBoard(room(6), fullPack(), { closeFriends: false });
+  assert.ok(off.cards.some((c) => c.kind === 'moodMaker'));
+});
+
+test('moodMaker/breaker: skipped when pack has no template (rng not consumed, backward compat)', () => {
+  const board = generateBoard(room(6), legacy7Pack());
+  assert.ok(!board.cards.some((c) => c.kind === 'moodMaker'));
+  assert.ok(!board.cards.some((c) => c.kind === 'breaker'));
+});
+
+// ★★★ CRITICAL REGRESSION: adding reason badges (pure) + moodMaker/breaker
+// (appended after villain) MUST NOT shift the legacy 7-card selection snapshot
+// (subjectIds AND relative order). Proves rng-consumption order is preserved.
+test('regression: legacy 7-card subjectIds + order unchanged by P2 additions', () => {
+  const before = generateBoard(room(8), legacy7Pack(), { closeFriends: true });
+  const after = generateBoard(room(8), fullPack(), { closeFriends: true });
+
+  const legacyOf = (board) =>
+    board.cards
+      .filter((c) => LEGACY_KINDS.includes(c.kind))
+      .map((c) => ({ kind: c.kind, subjectIds: c.subjectIds }));
+
+  // subjectIds AND the sequence of legacy cards are byte-identical.
+  assert.deepStrictEqual(legacyOf(after), legacyOf(before));
+  // pair scores untouched.
+  assert.deepStrictEqual(after.pairScores, before.pairScores);
+});
+
+test('regression: legacy 7 cards appear in fixed order before role set', () => {
+  const board = generateBoard(room(8), fullPack(), { closeFriends: true });
+  const kinds = board.cards.map((c) => c.kind);
+  // Legacy 7 in canonical order, then the appended role set.
+  assert.deepStrictEqual(
+    kinds.filter((k) => LEGACY_KINDS.includes(k)),
+    LEGACY_KINDS
+  );
+  // moodMaker/breaker come AFTER villain (board tail).
+  const villainIdx = kinds.indexOf('villain');
+  const moodIdx = kinds.indexOf('moodMaker');
+  const breakIdx = kinds.indexOf('breaker');
+  assert.ok(villainIdx < moodIdx && villainIdx < breakIdx);
+});
+
+test('P2: deterministic 100x with full pack', () => {
+  const r = room(6);
+  const pack = fullPack();
+  const first = generateBoard(r, pack, { closeFriends: true });
+  for (let i = 0; i < 100; i++) {
+    assert.deepEqual(generateBoard(r, pack, { closeFriends: true }), first);
+  }
+});
+
+test('P2: moodMaker/breaker order-independent under member shuffle', () => {
+  const pack = fullPack();
+  const base = room(6);
+  const ms = [...base.members];
+  const shuffled = [ms[4], ms[0], ms[2], ms[5], ms[1], ms[3]];
+  const b1 = generateBoard(base, pack, { closeFriends: true });
+  const b2 = generateBoard({ ...base, members: shuffled }, pack, { closeFriends: true });
+  assert.deepStrictEqual(b2, b1);
+});

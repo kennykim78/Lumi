@@ -15,6 +15,8 @@
 import { hashSeed, rng } from './seed.js';
 import { peopleFromRaw } from './person.js';
 import { allPairs, fillTemplate } from './relationship.js';
+import { relation } from './element.js';
+import { zodiacHarmony } from './zodiacHarmony.js';
 
 /** 카드 종류 → 이모지. 텍스트가 아닌 구조적 토큰(국가무관). */
 const KIND_EMOJI = {
@@ -25,6 +27,8 @@ const KIND_EMOJI = {
   game: '🎲',
   villain: '😂',
   leader: '🧭',
+  moodMaker: '🎉',
+  breaker: '☕',
 };
 
 /** 페어 키(정렬된 두 id). pairScores 인덱스. */
@@ -85,19 +89,23 @@ export function generateBoard(room, pack, opts = {}) {
   const cards = [];
 
   // 카드 추출 헬퍼: kind 템플릿 없으면 skip(throw 금지 — 보드 안전).
-  const addCard = (kind, subjects, allowSpicy = false) => {
+  // extra 는 가산 필드(예: reasons) — 순수 파생값만 담는다(rng 미소비).
+  const addCard = (kind, subjects, allowSpicy = false, extra = null) => {
     const tpl = pickTemplate(rand, pack, kind, allowSpicy);
     if (tpl == null) return; // 콘텐츠 없는 kind → skip
     const a = subjects[0];
     const b = subjects[1] || subjects[0];
-    cards.push({
+    /** @type {BoardCard} */
+    const card = {
       kind,
       subjectIds: subjects.map((p) => p.id),
       emoji: KIND_EMOJI[kind] || '✨',
       title: '',
       line: fillTemplate(tpl, a, b),
       shareable: true,
-    });
+    };
+    if (extra) Object.assign(card, extra);
+    cards.push(card);
   };
 
   // 정렬된 페어(점수 내림차순, 동점은 키 안정). 멤버 2명 미만이면 페어 없음.
@@ -111,8 +119,17 @@ export function generateBoard(room, pack, opts = {}) {
     const top = sorted[0];
     const bottom = sorted[sorted.length - 1];
 
-    // 🔥 bestMatch: 최고 점수 페어.
-    addCard('bestMatch', [byId.get(top.a.id), byId.get(top.b.id)]);
+    // 🔥 bestMatch: 최고 점수 페어. + A1 근거 배지(순수·rng 미소비).
+    //   top 페어의 구조적 근거 키(띠합·오행)를 reasons 로 부착. 팩 불필요 — 키는
+    //   Person 의 zodiac/element 에서 순수 파생. 라벨은 프론트 i18n(불변 #1·#2).
+    //   ★ 순수 계산이므로 pickTemplate(rand) 순서에 영향 0 → 기존 카드 선정 스냅샷 불변.
+    const topA = byId.get(top.a.id);
+    const topB = byId.get(top.b.id);
+    const bestReasons = [
+      { axis: 'zodiac', key: zodiacHarmony(topA.zodiac, topB.zodiac).key },
+      { axis: 'element', key: relation(topA.element, topB.element) },
+    ];
+    addCard('bestMatch', [topA, topB], false, { reasons: bestReasons });
 
     // 🪑 seating: 최고 케미 페어를 마주 앉히기(같은 페어 재사용 가능).
     addCard('seating', [byId.get(top.a.id), byId.get(top.b.id)]);
@@ -163,6 +180,33 @@ export function generateBoard(room, pack, opts = {}) {
     if (closeFriends) {
       addCard('villain', [byId.get(bottom.a.id), byId.get(bottom.b.id)], true);
     }
+
+    // 🎉 moodMaker(분위기메이커): 자기 최고 단일 페어 점수(그 멤버가 낀 페어 중 max)가
+    //   가장 높은 멤버 = "분위기를 띄우는 사람". mvp(pairSum 1위)·leader(2위)와 다른
+    //   축(peak). 순수 선정(rng 미소비), addCard 만 rng 소비.
+    // ☕ breaker(브레이크 타임): pairSum 최저 멤버. villain(최저 페어·spicy·친한친구 한정)과
+    //   달리 개인 역할·상시·positive. closeFriends 무관.
+    // ★ 둘 다 villain 블록 뒤 · return 앞에 append → 기존 whoPays/game/mvp/leader/villain
+    //   의 rng 소비 순서 완전 불변. 팩에 템플릿 없으면 pickTemplate 가 rng 미소비 skip
+    //   (leader 도입 때와 동일 전략 · 하위호환 · 결정론 회귀 0).
+    const peakById = new Map(members.map((m) => [m.id, 0]));
+    for (const pw of pairs) {
+      if (pw.score > peakById.get(pw.a.id)) peakById.set(pw.a.id, pw.score);
+      if (pw.score > peakById.get(pw.b.id)) peakById.set(pw.b.id, pw.score);
+    }
+    // 자기 최고 페어 점수 내림차순, 동점은 id 안정 정렬(멤버 순서 무관 결정론).
+    const moodMaker = [...members].sort((a, b) => {
+      const d = peakById.get(b.id) - peakById.get(a.id);
+      return d !== 0 ? d : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    })[0];
+    addCard('moodMaker', [moodMaker]);
+
+    // pairSum 최저 멤버(동점은 id 안정 정렬). sumById 는 mvp 계산에서 이미 채워짐.
+    const breaker = [...members].sort((a, b) => {
+      const d = sumById.get(a.id) - sumById.get(b.id);
+      return d !== 0 ? d : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    })[0];
+    addCard('breaker', [breaker]);
   }
 
   return {

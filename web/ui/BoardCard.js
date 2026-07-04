@@ -7,10 +7,11 @@
  * @param {object} opts
  * @param {import('../../engine/types.d.ts').BoardCard} [opts.card]
  * @param {string} opts.title  card.<kind> i18n 라벨(t 로 주입 — 하드코딩 금지)
+ * @param {string[]} [opts.reasons]  근거 배지(해소된 t() 문자열 배열 — bestMatch). 없으면 미렌더(하위호환).
  * @param {(card: object) => void} [opts.onShareTap]  card_share_tap 로깅 seam
  * @returns {HTMLElement}
  */
-export function BoardCard({ card, title, onShareTap }) {
+export function BoardCard({ card, title, reasons, onShareTap }) {
   const el = document.createElement('article');
   el.className = 'card board-card';
   el.setAttribute('aria-label', title);
@@ -41,6 +42,20 @@ export function BoardCard({ card, title, onShareTap }) {
     line.className = 'board-card__line t-body';
     line.textContent = card.line;
     el.appendChild(line);
+  }
+
+  // 근거 배지 칩 행(bestMatch). reasons(해소된 문자열 배열) 있을 때만 렌더(하위호환).
+  if (Array.isArray(reasons) && reasons.length > 0) {
+    const chips = document.createElement('div');
+    chips.className = 'board-card__reasons';
+    for (const r of reasons) {
+      if (!r) continue;
+      const chip = document.createElement('span');
+      chip.className = 'today-card__lucky-chip t-label';
+      chip.textContent = r;
+      chips.appendChild(chip);
+    }
+    if (chips.childElementCount > 0) el.appendChild(chips);
   }
 
   // 공유 탭 seam(card_share_tap). 카드 자체 클릭으로 이 카드 공유 진입.

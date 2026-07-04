@@ -83,6 +83,8 @@
     "starsign": "Cung hoàng đạo hôm nay",
     "zodiac": "Con giáp hôm nay",
     "tarot": "Tarot hôm nay",
+    "workTipTitle": "Một lời cho hôm nay",
+    "workTip": "Đừng vội, hãy hoàn tất từng việc một trong hôm nay",
     "slot": {
       "morning": "Buổi sáng",
       "afternoon": "Buổi chiều",
@@ -320,7 +322,25 @@
     "seating": "Sắp chỗ ngồi",
     "mvp": "MVP hôm nay",
     "leader": "Người giữ nhịp",
-    "game": "Trò chơi hôm nay"
+    "game": "Trò chơi hôm nay",
+    "moodMaker": "Người khuấy động",
+    "breaker": "Giờ giải lao"
+  },
+  "badge": {
+    "zodiac": {
+      "samhap": "Tam hợp",
+      "yukhap": "Lục hợp",
+      "chung": "Xung",
+      "hyung": "Hình",
+      "hae": "Hại",
+      "none": "Trung tính"
+    },
+    "element": {
+      "generate": "Tương sinh",
+      "same": "Cùng hành",
+      "control": "Tương khắc",
+      "neutral": "Trung tính"
+    }
   },
   "ad": {
     "label": "Quảng cáo"

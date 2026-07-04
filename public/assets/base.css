@@ -459,6 +459,12 @@ svg {
 .board-card__line {
   color: var(--color-text);
 }
+/* 근거 배지 칩 행(bestMatch). 토큰만 — 칩은 today-card__lucky-chip 재사용. */
+.board-card__reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
 /* 탭 가능 카드(공유 진입): 부드러운 스케일(design.md §6). */
 .board-card--tappable {
   transition: transform 120ms ease;

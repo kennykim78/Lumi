@@ -567,7 +567,12 @@ function tarotSection(birth, date, pack) {
  * 라벨은 i18n relaxes 키(하드코딩 0). gradeLabel(7등급·상황별)은 콘텐츠 팩 소유.
  * text==='' 인 축(팩 부재/풀 없음)은 렌더 스킵(graceful). 조사 마커는 표시 직전 해소. */
 const RELAXES_AXES = ['zodiac', 'element', 'saju', 'star', 'tarot'];
-function relationAxesSection(rax, gradeLabel) {
+/* P2-B2 상황별 축 순서. 친목(bond)=띠·기질 중심, 소개팅(date)=별자리·타로 중심. 기본=현행. */
+const RELAXES_ORDER = {
+  bond: ['zodiac', 'saju', 'element', 'star', 'tarot'],
+  date: ['star', 'tarot', 'element', 'zodiac', 'saju'],
+};
+function relationAxesSection(rax, gradeLabel, situation) {
   const section = el('section', 'stack--tight stack');
   section.appendChild(el('h2', 't-h2', t('relaxes.title')));
 
@@ -580,7 +585,8 @@ function relationAxesSection(rax, gradeLabel) {
   }
 
   const byAxis = new Map((rax && Array.isArray(rax.axes) ? rax.axes : []).map((a) => [a.axis, a]));
-  for (const axis of RELAXES_AXES) {
+  const order = RELAXES_ORDER[situation] || RELAXES_AXES;
+  for (const axis of order) {
     const a = byAxis.get(axis);
     if (!a) continue;
     const text = applyLocaleText(a.text || '', getLanguage());
@@ -592,6 +598,22 @@ function relationAxesSection(rax, gradeLabel) {
   }
   return section;
 }
+
+/* ── 회사(work) 전용 "오늘의 한 마디" 한 줄 섹션(P2-B1).
+ * 결정론: date 시드로 고정(같은 날 동일). i18n 은 단일 문자열(today.workTip) — 하드코딩 0. */
+function workTipSection(date) {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('today.workTipTitle')));
+  section.appendChild(el('p', 't-body', t('today.workTip')));
+  return section;
+}
+
+/* ── 상황별 오늘 레시피(P2-B1) — 섹션 키 순서. 직접진입(default)=현행 순서(회귀 0). */
+const TODAY_RECIPE = {
+  bored: ['tarot', 'today', 'bio', 'zodiac', 'star', 'saju'],
+  work: ['today', 'bio', 'saju', 'workTip', 'zodiac', 'star', 'tarot'],
+};
+const TODAY_RECIPE_DEFAULT = ['today', 'saju', 'zodiac', 'star', 'tarot', 'bio'];
 
 /**
  * S2 오늘(B4) — 생일 입력 → getSoloUser → loadFortunePack → generateDaily → TodayCard.
@@ -680,13 +702,19 @@ function renderToday() {
     const zodiacPack = await loadZodiacPack(language);
     const tarotPack = await loadTarotPack(language);
     const profile = sajuProfile(birth);
+    // P2-B1 상황별 섹션 레시피: 키 → 팩토리. 존재하는 섹션만 순서대로 append(회귀 0).
+    const sectionFactory = {
+      today: () => TodayCard({ daily, emphasis, ...todayLabels }),
+      saju: () => sajuSection(profile, sajuPack, birth),
+      zodiac: () => zodiacSection(birth, date, zodiacPack),
+      star: () => starsignSection(birth, date, starPack),
+      tarot: () => tarotSection(birth, date, tarotPack),
+      bio: () => biorhythmSection(birth, date),
+      workTip: () => workTipSection(date),
+    };
+    const recipe = TODAY_RECIPE[situation] || TODAY_RECIPE_DEFAULT;
     resultSlot.replaceChildren(
-      TodayCard({ daily, emphasis, ...todayLabels }),
-      sajuSection(profile, sajuPack, birth),
-      zodiacSection(birth, date, zodiacPack),
-      starsignSection(birth, date, starPack),
-      tarotSection(birth, date, tarotPack),
-      biorhythmSection(birth, date),
+      ...recipe.map((k) => sectionFactory[k]).filter(Boolean).map((f) => f())
     );
     trackFortuneReveal(); // fortune_reveal 계측
     markCoreComplete(); // 운세 도달 → drop_off 해제
@@ -899,7 +927,7 @@ function renderCouple() {
     // 리포트 퍼널: paid 시 실본문 렌더 위해 두 Person·ctx 재사용(원시 생년 재전송 금지 — 이미 클라 보유).
     resultSlot.replaceChildren(
       card,
-      relationAxesSection(rax, applyLocaleText(gradeLabel, getLanguage())),
+      relationAxesSection(rax, applyLocaleText(gradeLabel, getLanguage()), situation),
       savePeopleSection,
       reportCta(pairKey, { a: pa, b: pb, ctx })
     );

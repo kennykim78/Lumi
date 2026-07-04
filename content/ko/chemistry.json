@@ -61,5 +61,17 @@
   { "id": "c_villain_spicy_05", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "오늘 자리에 불 지르는 역할, {A}. {B}이/가 옆에서 부채질하면 웃음이 두 배." },
   { "id": "c_villain_spicy_06", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "{A}이/가 던진 드립을 {B}이/가 받아치는 순간, 오늘 자리 최고 명장면 탄생." },
   { "id": "c_villain_spicy_07", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "오늘 판을 뒤집는 반전 담당 {A}. {B}이/가 어이없어 웃는 표정이 벌써 그려져요." },
-  { "id": "c_villain_spicy_08", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "{A}은/는 오늘 조용할 생각이 없어 보여요. {B}이/가 말리는 척하며 같이 웃을 예정." }
+  { "id": "c_villain_spicy_08", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "{A}은/는 오늘 조용할 생각이 없어 보여요. {B}이/가 말리는 척하며 같이 웃을 예정." },
+
+  { "id": "c_moodMaker_pos_01", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "오늘의 분위기 메이커는 {A}. 한 사람과의 케미가 유독 강해서, 그 짝만 만나면 자리가 확 살아나요." },
+  { "id": "c_moodMaker_pos_02", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "{A}이/가 뜨면 텐션이 올라가요. 특정 짝과 붙으면 불꽃이 튀듯 자리가 달아오르는 오늘의 분위기 담당." },
+  { "id": "c_moodMaker_pos_03", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "오늘 웃음 스위치는 {A}. 최고의 짝을 만나면 폭발하는 케미로 자리 전체를 들썩이게 만들어요." },
+  { "id": "c_moodMaker_pos_04", "kind": "moodMaker", "tone": "positive", "situation": "meetup", "template": "{A}은/는 오늘 자리의 온도를 올리는 사람. 결이 맞는 짝과 만나면 조용하던 모임도 금세 환해져요." },
+  { "id": "c_moodMaker_pos_05", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "분위기가 처질 때 꺼내는 카드, {A}. 딱 맞는 짝 하나만 있으면 자리를 통째로 살려내는 오늘의 활력소." },
+
+  { "id": "c_breaker_pos_01", "kind": "breaker", "tone": "positive", "situation": "party", "template": "잠깐 쉬어 가는 타이밍은 {A}에게. 오늘은 한 발 물러서서 자리를 관찰하는 여유가 오히려 매력이에요." },
+  { "id": "c_breaker_pos_02", "kind": "breaker", "tone": "positive", "situation": "party", "template": "오늘의 브레이크 타임 담당 {A}. 분위기에 휩쓸리지 않고 자기 페이스를 지키는 든든한 균형추예요." },
+  { "id": "c_breaker_pos_03", "kind": "breaker", "tone": "positive", "situation": "party", "template": "모두가 달아오를 때 한 박자 쉬어 주는 {A}. 자리에 숨 쉴 틈을 만들어 주는 조용한 리듬 조절자." },
+  { "id": "c_breaker_pos_04", "kind": "breaker", "tone": "positive", "situation": "meetup", "template": "오늘은 {A}이/가 커피 한 잔의 여유. 서두르지 않고 천천히 스며드는 스타일이라 뒤로 갈수록 편해져요." },
+  { "id": "c_breaker_pos_05", "kind": "breaker", "tone": "positive", "situation": "party", "template": "쉼표 같은 사람 {A}. 오늘은 큰 케미보다 잔잔한 존재감으로 자리에 균형을 더해 줘요." }
 ]

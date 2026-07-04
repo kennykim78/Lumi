@@ -24,6 +24,8 @@ const KIND_KEY = {
   mvp: 'card.mvp',
   leader: 'card.leader',
   game: 'card.game',
+  moodMaker: 'card.moodMaker',
+  breaker: 'card.breaker',
 };
 
 /**
@@ -122,10 +124,16 @@ export function BoardView(board, labels, onShare) {
   const row = document.createElement('div');
   row.className = 'row-scroll';
   for (const card of cards) {
+    // 근거 배지(bestMatch): 엔진 reasons {axis,key} → t('badge.<axis>.<key>') 해소(하드코딩 0).
+    // BoardCard 는 t() 를 안 쓰므로(props 주입) 여기서 문자열 배열로 만들어 넘긴다.
+    const reasons = Array.isArray(card.reasons)
+      ? card.reasons.map((r) => t('badge.' + r.axis + '.' + r.key))
+      : undefined;
     row.appendChild(
       BoardCard({
         card,
         title: labelOf(card.kind),
+        reasons,
         onShareTap: typeof onShare === 'function' ? (c) => onShare(board, c) : undefined,
       })
     );

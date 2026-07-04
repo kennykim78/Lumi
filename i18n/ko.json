@@ -83,6 +83,8 @@
     "starsign": "오늘의 별자리",
     "zodiac": "오늘의 띠",
     "tarot": "오늘의 타로",
+    "workTipTitle": "오늘의 한 마디",
+    "workTip": "서두르기보다 하나씩 매듭짓는 하루로 두세요",
     "slot": {
       "morning": "아침",
       "afternoon": "오후",
@@ -320,7 +322,25 @@
     "seating": "자리 배치",
     "mvp": "오늘의 MVP",
     "leader": "분위기 메이커",
-    "game": "오늘의 게임"
+    "game": "오늘의 게임",
+    "moodMaker": "흥 담당",
+    "breaker": "브레이크 타임"
+  },
+  "badge": {
+    "zodiac": {
+      "samhap": "삼합",
+      "yukhap": "육합",
+      "chung": "충",
+      "hyung": "형",
+      "hae": "해",
+      "none": "무관"
+    },
+    "element": {
+      "generate": "상생",
+      "same": "같은 기운",
+      "control": "상극",
+      "neutral": "중립"
+    }
   },
   "ad": {
     "label": "광고"
