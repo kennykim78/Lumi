@@ -81,6 +81,7 @@
     "sajuWeak": "Hành nên bồi đắp",
     "biorhythm": "Nhịp sinh học",
     "starsign": "Cung hoàng đạo hôm nay",
+    "zodiac": "Con giáp hôm nay",
     "slot": {
       "morning": "Buổi sáng",
       "afternoon": "Buổi chiều",
@@ -120,6 +121,20 @@
     "capricorn": "Ma Kết",
     "aquarius": "Bảo Bình",
     "pisces": "Song Ngư"
+  },
+  "zodiac": {
+    "0": "Chuột",
+    "1": "Trâu",
+    "2": "Hổ",
+    "3": "Mèo",
+    "4": "Rồng",
+    "5": "Rắn",
+    "6": "Ngựa",
+    "7": "Dê",
+    "8": "Khỉ",
+    "9": "Gà",
+    "10": "Chó",
+    "11": "Lợn"
   },
   "couple": {
     "title": "Độ hợp đôi",

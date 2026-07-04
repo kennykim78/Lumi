@@ -41,13 +41,14 @@ import { RoomCode } from './ui/RoomCode.js';
 import { Roster } from './ui/Roster.js';
 import { SavePersonRow } from './ui/SavePersonRow.js';
 import { PersonCard } from './ui/PersonCard.js';
-import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack } from './contentClient.js';
+import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack } from './contentClient.js';
 import { memo } from './engineCache.js';
 import { getSoloUser, getSelfPerson, getSelfBirth } from './identity.js';
 import { generateDaily } from '../engine/fortune.js';
 import { sajuProfile } from '../engine/saju.js';
 import { biorhythm, biorhythmBand } from '../engine/biorhythm.js';
 import { starSign } from '../engine/starsign.js';
+import { zodiacIndex } from '../engine/zodiac.js';
 import { listPeople, savePerson, deletePerson } from './savedPeople.js';
 import { applyLocaleText } from './localeText.js';
 import { createRoom, getRoom, setRoomFlags, isError } from './roomClient.js';
@@ -534,6 +535,17 @@ function starsignSection(birth, date, pack) {
   return section;
 }
 
+/* ── 띠별 오늘의 문구 섹션(M2) — 계산만 되던 띠(zodiacIndex)를 실활용. 라벨 i18n(KR토끼/VN고양이). */
+function zodiacSection(birth, date, pack) {
+  const idx = zodiacIndex(birth);
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', `${t('today.zodiac')} · ${t('zodiac.' + idx)}`));
+  const pool = pack && pack.animals ? pack.animals[String(idx)] : null;
+  const line = pickSeededLine(pool, hashSeed(`zodiac:${idx}:${date}`));
+  if (line) section.appendChild(el('p', 't-body', line));
+  return section;
+}
+
 /**
  * S2 오늘(B4) — 생일 입력 → getSoloUser → loadFortunePack → generateDaily → TodayCard.
  * 결정론(불변 #3): memo('today:'+user.id+':'+date) — 같은 anon id·같은 날 = 동일 결과(리로드 후에도).
@@ -618,12 +630,14 @@ function renderToday() {
     // M1 사주 오행 프로필(생일 전체 반영). 팩 404 → 분포만 graceful.
     const sajuPack = await loadSajuPack(language);
     const starPack = await loadStarsignPack(language);
+    const zodiacPack = await loadZodiacPack(language);
     const profile = sajuProfile(birth);
     resultSlot.replaceChildren(
       TodayCard({ daily, emphasis, ...todayLabels }),
       sajuSection(profile, sajuPack, birth),
-      biorhythmSection(birth, date),
+      zodiacSection(birth, date, zodiacPack),
       starsignSection(birth, date, starPack),
+      biorhythmSection(birth, date),
     );
     trackFortuneReveal(); // fortune_reveal 계측
     markCoreComplete(); // 운세 도달 → drop_off 해제
