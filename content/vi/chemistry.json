@@ -73,5 +73,23 @@
   { "id": "c_breaker_pos_02", "kind": "breaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] Người phụ trách giờ giải lao là {A} — giữ nhịp riêng, làm điểm cân bằng vững cho bàn." },
   { "id": "c_breaker_pos_03", "kind": "breaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] Khi mọi người sôi lên, {A} chậm một nhịp — tạo khoảng thở cho cả bàn." },
   { "id": "c_breaker_pos_04", "kind": "breaker", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] Hôm nay {A} thong thả như ly cà phê — thấm dần nên càng về sau càng dễ chịu." },
-  { "id": "c_breaker_pos_05", "kind": "breaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} như dấu phẩy — hôm nay góp sự cân bằng bằng hiện diện lặng lẽ thay vì bùng nổ." }
+  { "id": "c_breaker_pos_05", "kind": "breaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} như dấu phẩy — hôm nay góp sự cân bằng bằng hiện diện lặng lẽ thay vì bùng nổ." },
+
+  { "id": "c_missionPair_pos_01", "kind": "missionPair", "tone": "positive", "situation": "party", "template": "[VI-TODO] Nhiệm vụ! {A} và {B} nói một từ về ấn tượng đầu tiên của nhau." },
+  { "id": "c_missionPair_pos_02", "kind": "missionPair", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} và {B}, mỗi người kể một khoảnh khắc biết ơn nhau." },
+  { "id": "c_missionPair_pos_03", "kind": "missionPair", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] {A} đặt cho {B} một câu hỏi tò mò hôm nay, {B} trả lời tùy ý." },
+  { "id": "c_missionPair_pos_04", "kind": "missionPair", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} và {B} cùng nghĩ một câu chúc cụng ly cho lượt tới." },
+
+  { "id": "c_missionPair_spicy_01", "kind": "missionPair", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] Nhiệm vụ! {A} nhấp ngụm đầu tiên từ ly của {B}, {B} cười và nhường." },
+  { "id": "c_missionPair_spicy_02", "kind": "missionPair", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] {A} và {B} nhìn nhau 3 giây, ai cười trước thì chọn dáng chụp ảnh kế tiếp." },
+  { "id": "c_missionPair_spicy_03", "kind": "missionPair", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] {A} đặt biệt danh tại chỗ cho {B}, hôm nay {B} được gọi bằng tên đó." },
+
+  { "id": "c_missionRole_pos_01", "kind": "missionRole", "tone": "positive", "situation": "party", "template": "[VI-TODO] Người chụp ảnh nhóm hôm nay là {A}, mỗi bàn giữ một tấm." },
+  { "id": "c_missionRole_pos_02", "kind": "missionRole", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] {A} là người giữ nhịp thời gian, câu chuyện dài thì khéo chuyển sang chủ đề mới." },
+  { "id": "c_missionRole_pos_03", "kind": "missionRole", "tone": "positive", "situation": "party", "template": "[VI-TODO] Người giữ không khí hôm nay là {A}, chủ động bắt chuyện với người mới đến." },
+  { "id": "c_missionRole_pos_04", "kind": "missionRole", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] {A} phụ trách ghi chép, lưu lại một câu nói hay của buổi gặp." },
+
+  { "id": "c_missionRole_spicy_01", "kind": "missionRole", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] Nhiệm vụ! {A} tự chọn một món ăn kèm (hoặc món) cho lượt tới, không nhận phản đối." },
+  { "id": "c_missionRole_spicy_02", "kind": "missionRole", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] Trong 30 phút, {A} thêm chữ 'sếp' trước tên mọi người khi gọi." },
+  { "id": "c_missionRole_spicy_03", "kind": "missionRole", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] {A} nghĩ ngay tại chỗ một hình phạt cho trò chơi kế tiếp và công bố." }
 ]

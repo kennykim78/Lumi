@@ -73,5 +73,48 @@
   { "id": "c_breaker_pos_02", "kind": "breaker", "tone": "positive", "situation": "party", "template": "오늘의 브레이크 타임 담당 {A}. 분위기에 휩쓸리지 않고 자기 페이스를 지키는 든든한 균형추예요." },
   { "id": "c_breaker_pos_03", "kind": "breaker", "tone": "positive", "situation": "party", "template": "모두가 달아오를 때 한 박자 쉬어 주는 {A}. 자리에 숨 쉴 틈을 만들어 주는 조용한 리듬 조절자." },
   { "id": "c_breaker_pos_04", "kind": "breaker", "tone": "positive", "situation": "meetup", "template": "오늘은 {A}이/가 커피 한 잔의 여유. 서두르지 않고 천천히 스며드는 스타일이라 뒤로 갈수록 편해져요." },
-  { "id": "c_breaker_pos_05", "kind": "breaker", "tone": "positive", "situation": "party", "template": "쉼표 같은 사람 {A}. 오늘은 큰 케미보다 잔잔한 존재감으로 자리에 균형을 더해 줘요." }
+  { "id": "c_breaker_pos_05", "kind": "breaker", "tone": "positive", "situation": "party", "template": "쉼표 같은 사람 {A}. 오늘은 큰 케미보다 잔잔한 존재감으로 자리에 균형을 더해 줘요." },
+
+  { "id": "c_bestMatch_pos_10", "kind": "bestMatch", "tone": "positive", "situation": "meetup", "template": "오늘 이 모임에서 가장 편한 짝은 {A}와/과 {B}. 오래 못 봤어도 어제 만난 듯 대화가 이어져요." },
+  { "id": "c_bestMatch_pos_11", "kind": "bestMatch", "tone": "positive", "situation": "meetup", "template": "{A}이/가 운을 떼면 {B}이/가 자연스레 받는 사이. 오늘 모임의 흐름은 이 둘에게서 시작돼요." },
+
+  { "id": "c_seating_pos_09", "kind": "seating", "tone": "positive", "situation": "meetup", "template": "{A}와/과 {B}을/를 한 테이블로 모아보세요. 이 둘이 붙으면 모임 전체가 편안해져요." },
+  { "id": "c_seating_pos_10", "kind": "seating", "tone": "positive", "situation": "meetup", "template": "{A} 곁에 {B} 자리를 두면 오늘의 대화가 끊기지 않아요. 조용한 사람도 이 근처면 말문이 트여요." },
+
+  { "id": "c_whoPays_pos_09", "kind": "whoPays", "tone": "positive", "situation": "meetup", "template": "오늘 첫 잔값은 {A}이/가, 마무리는 {B}이/가 맡으면 마음이 골고루 남아요." },
+  { "id": "c_whoPays_pos_10", "kind": "whoPays", "tone": "positive", "situation": "meetup", "template": "지갑을 먼저 여는 손은 {A}. {B}은/는 다음 모임 장소를 예약해 균형을 맞춰보세요." },
+
+  { "id": "c_mvp_pos_09", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "오늘 모임의 중심은 {A}. 조용히 오가는 말을 다 챙기며 자리를 데우는 사람이에요." },
+  { "id": "c_mvp_pos_10", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "{A}이/가 있어 오늘 모임이 어색하지 않아요. 사람과 사람 사이를 잇는 오늘의 연결고리." },
+
+  { "id": "c_game_pos_09", "kind": "game", "tone": "positive", "situation": "meetup", "template": "오늘 첫 화제는 {A}이/가 꺼내보세요. 가벼운 질문 하나로 모임의 물꼬를 트는 역할이에요." },
+  { "id": "c_game_pos_10", "kind": "game", "tone": "positive", "situation": "meetup", "template": "이야기가 끊길 때 {A}에게 마이크를. 새 화제를 자연스럽게 던지는 오늘의 분위기 스타터." },
+
+  { "id": "c_leader_pos_09", "kind": "leader", "tone": "positive", "situation": "meetup", "template": "오늘 모임의 방향은 {A}에게 맡겨보세요. 다음 만남 날짜까지 자연스럽게 정리해 주는 사람이에요." },
+
+  { "id": "c_moodMaker_pos_06", "kind": "moodMaker", "tone": "positive", "situation": "meetup", "template": "오늘 모임의 온기 담당은 {A}. 마음 맞는 한 사람만 곁에 있으면 자리가 금세 따뜻해져요." },
+  { "id": "c_moodMaker_pos_07", "kind": "moodMaker", "tone": "positive", "situation": "meetup", "template": "{A}이/가 웃으면 모임도 함께 풀려요. 결이 맞는 짝을 만나면 조용하던 자리에 생기가 돌아요." },
+  { "id": "c_moodMaker_pos_08", "kind": "moodMaker", "tone": "positive", "situation": "meetup", "template": "분위기가 처질 때 {A}을/를 찾으세요. 딱 맞는 짝 하나면 오늘 모임을 통째로 살려내는 활력소예요." },
+
+  { "id": "c_breaker_pos_06", "kind": "breaker", "tone": "positive", "situation": "meetup", "template": "오늘 모임의 쉼표는 {A}. 서두르지 않고 천천히 스며드는 사람이라 뒤로 갈수록 편안해져요." },
+  { "id": "c_breaker_pos_07", "kind": "breaker", "tone": "positive", "situation": "meetup", "template": "모두가 달아오를 때 한 박자 늦추는 {A}. 오늘 자리에 숨 쉴 틈을 만들어 주는 조용한 균형추예요." },
+  { "id": "c_breaker_pos_08", "kind": "breaker", "tone": "positive", "situation": "meetup", "template": "{A}은/는 오늘 잔잔한 존재감으로 모임을 받쳐줘요. 큰 케미보다 은근한 안정감이 매력인 사람." },
+
+  { "id": "c_missionPair_pos_01", "kind": "missionPair", "tone": "positive", "situation": "party", "template": "오늘의 미션! {A}와/과 {B}이/가 서로의 첫인상을 한 단어씩 말해주기." },
+  { "id": "c_missionPair_pos_02", "kind": "missionPair", "tone": "positive", "situation": "party", "template": "{A}와/과 {B}, 서로에게 고마웠던 순간 하나씩 짧게 나눠보기." },
+  { "id": "c_missionPair_pos_03", "kind": "missionPair", "tone": "positive", "situation": "meetup", "template": "{A}이/가 {B}에게 오늘 궁금한 질문 하나 던지기. 대답은 {B} 마음대로." },
+  { "id": "c_missionPair_pos_04", "kind": "missionPair", "tone": "positive", "situation": "party", "template": "{A}와/과 {B}이/가 손발 맞춰 다음 건배사 한 줄 함께 만들기." },
+
+  { "id": "c_missionPair_spicy_01", "kind": "missionPair", "tone": "spicy", "situation": "party", "persona": "general", "template": "미션! {A}이/가 {B}의 음료 첫 모금을 뺏어 마시기. {B}은/는 웃으며 넘겨주기." },
+  { "id": "c_missionPair_spicy_02", "kind": "missionPair", "tone": "spicy", "situation": "party", "persona": "general", "template": "{A}와/과 {B}, 3초 동안 눈싸움. 먼저 웃는 사람이 다음 사진 포즈 정하기." },
+  { "id": "c_missionPair_spicy_03", "kind": "missionPair", "tone": "spicy", "situation": "party", "persona": "general", "template": "{A}이/가 {B}의 별명을 즉석에서 지어주기. {B}은/는 오늘 하루 그 별명으로 불리기." },
+
+  { "id": "c_missionRole_pos_01", "kind": "missionRole", "tone": "positive", "situation": "party", "template": "오늘 단체사진 담당은 {A}. 자리마다 한 컷씩 남겨주기." },
+  { "id": "c_missionRole_pos_02", "kind": "missionRole", "tone": "positive", "situation": "meetup", "template": "{A}이/가 오늘의 타임키퍼. 이야기가 길어지면 슬쩍 다음 화제로 넘겨주기." },
+  { "id": "c_missionRole_pos_03", "kind": "missionRole", "tone": "positive", "situation": "party", "template": "오늘의 분위기 지휘자는 {A}. 처음 온 사람에게 먼저 말 걸어 챙겨주기." },
+  { "id": "c_missionRole_pos_04", "kind": "missionRole", "tone": "positive", "situation": "meetup", "template": "{A}이/가 오늘의 기록 담당. 모임에서 나온 명언 한 줄 메모해두기." },
+
+  { "id": "c_missionRole_spicy_01", "kind": "missionRole", "tone": "spicy", "situation": "party", "persona": "general", "template": "미션! {A}이/가 다음 안주(또는 메뉴) 하나를 혼자 정하기. 반대는 안 받아요." },
+  { "id": "c_missionRole_spicy_02", "kind": "missionRole", "tone": "spicy", "situation": "party", "persona": "general", "template": "{A}이/가 오늘 30분 동안 모두의 이름 뒤에 '님' 붙여 부르기." },
+  { "id": "c_missionRole_spicy_03", "kind": "missionRole", "tone": "spicy", "situation": "party", "persona": "general", "template": "{A}이/가 다음 게임의 벌칙을 즉석에서 하나 만들어 발표하기." }
 ]

@@ -1,4 +1,12 @@
 {
-  "intro": [],
-  "outro": []
+  "intro": [
+    "[VI-TODO] Mọi người đủ chưa? Cùng mở xem độ hợp hôm nay nhé.",
+    "[VI-TODO] Nào, bắt đầu thôi! Hé lộ một chút hóa học của bàn hôm nay.",
+    "[VI-TODO] Những gương mặt thân quen đã tụ họp. Cùng mở từng cặp một nhé."
+  ],
+  "outro": [
+    "[VI-TODO] Hãy lưu lại khoảnh khắc đẹp nhất của buổi gặp bằng thẻ chia sẻ.",
+    "[VI-TODO] Độ hợp hôm nay, kết thúc ở đây thì tiếc lắm — lưu thẻ lại nhé.",
+    "[VI-TODO] Chúc hơi ấm này kéo dài đến buổi gặp sau. Cảm ơn cả nhà hôm nay."
+  ]
 }

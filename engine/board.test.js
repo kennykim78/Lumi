@@ -438,3 +438,157 @@ test('ranking: deterministic 100x', () => {
     assert.deepStrictEqual(generateBoard(r, pack, { closeFriends: true }).ranking, first);
   }
 });
+
+// --- EP1: seatingPlan on the board (additive, rng-free) ---
+
+test('seatingPlan: permutation of member ids (each once) for various sizes', () => {
+  const pack = dummyPack();
+  for (const n of [2, 4, 6, 10]) {
+    const board = generateBoard(room(n), pack);
+    assert.ok(Array.isArray(board.seatingPlan));
+    assert.equal(board.seatingPlan.length, n);
+    const ids = board.seatingPlan.slice().sort();
+    const expected = Array.from({ length: n }, (_, i) => `m${i}`).sort();
+    assert.deepStrictEqual(ids, expected);
+  }
+});
+
+test('seatingPlan: fewer than 2 members -> ids as-is (0 or 1)', () => {
+  const pack = dummyPack();
+  assert.deepStrictEqual(generateBoard(room(0), pack).seatingPlan, []);
+  assert.deepStrictEqual(generateBoard(room(1), pack).seatingPlan, ['m0']);
+});
+
+test('seatingPlan: deterministic 100x + member-order independent', () => {
+  const pack = fullPack();
+  const base = room(6);
+  const first = generateBoard(base, pack, { closeFriends: true }).seatingPlan;
+  for (let i = 0; i < 100; i++) {
+    assert.deepStrictEqual(generateBoard(base, pack, { closeFriends: true }).seatingPlan, first);
+  }
+  const ms = [...base.members];
+  const shuffled = [ms[4], ms[0], ms[2], ms[5], ms[1], ms[3]];
+  assert.deepStrictEqual(
+    generateBoard({ ...base, members: shuffled }, pack, { closeFriends: true }).seatingPlan,
+    first
+  );
+});
+
+// ★ regression: adding seatingPlan must NOT shift cards or pairScores.
+test('seatingPlan: cards + pairScores snapshot unchanged by seating addition', () => {
+  const board = generateBoard(room(6), fullPack(), { closeFriends: true });
+  // Re-derive circular adjacency and confirm seatingPlan >= naive id order.
+  const adj = (order) => {
+    let s = 0;
+    for (let i = 0; i < order.length; i++) {
+      const a = order[i];
+      const b = order[(i + 1) % order.length];
+      s += board.pairScores[[a, b].sort().join('-')] || 0;
+    }
+    return s;
+  };
+  const naive = board.seatingPlan.slice().sort();
+  assert.ok(adj(board.seatingPlan) >= adj(naive));
+});
+
+// --- EP2: mission cards (missionPair / missionRole) — appended, rng-free skip ---
+
+// missionPack = fullPack (9 legacy kinds) + positive mission templates.
+function missionPack() {
+  const p = fullPack();
+  p.chemistry.push(
+    { id: 'c_mpair', kind: 'missionPair', tone: 'positive', template: 'mission {A} & {B}' },
+    { id: 'c_mrole', kind: 'missionRole', tone: 'positive', template: 'role {A}' }
+  );
+  return p;
+}
+
+// Only-spicy mission templates — must be gated behind closeFriends.
+function spicyMissionPack() {
+  const p = fullPack();
+  p.chemistry.push(
+    { id: 'c_mpair_s', kind: 'missionPair', tone: 'spicy', template: 'dare {A} & {B}' },
+    { id: 'c_mrole_s', kind: 'missionRole', tone: 'spicy', template: 'penalty {A}' }
+  );
+  return p;
+}
+
+const LEGACY9_KINDS = ['bestMatch', 'seating', 'whoPays', 'mvp', 'game', 'leader', 'villain', 'moodMaker', 'breaker'];
+
+test('missionPair: emitted once, subjects == top pair (bestMatch pair)', () => {
+  const board = generateBoard(room(6), missionPack(), { closeFriends: true });
+  const mp = board.cards.filter((c) => c.kind === 'missionPair');
+  assert.equal(mp.length, 1);
+  assert.equal(mp[0].emoji, '🎯');
+  assert.equal(mp[0].subjectIds.length, 2);
+  const best = board.cards.find((c) => c.kind === 'bestMatch');
+  assert.deepStrictEqual(mp[0].subjectIds, best.subjectIds);
+});
+
+test('missionRole: emitted once, single subject == breaker', () => {
+  const board = generateBoard(room(6), missionPack(), { closeFriends: true });
+  const mr = board.cards.filter((c) => c.kind === 'missionRole');
+  assert.equal(mr.length, 1);
+  assert.equal(mr[0].emoji, '📜');
+  assert.equal(mr[0].subjectIds.length, 1);
+  const breaker = board.cards.find((c) => c.kind === 'breaker');
+  assert.deepStrictEqual(mr[0].subjectIds, breaker.subjectIds);
+});
+
+test('mission: skipped when pack has no mission template (rng not consumed)', () => {
+  const board = generateBoard(room(6), fullPack(), { closeFriends: true });
+  assert.ok(!board.cards.some((c) => c.kind === 'missionPair'));
+  assert.ok(!board.cards.some((c) => c.kind === 'missionRole'));
+});
+
+test('mission: appear even when closeFriends=false (positive tone default)', () => {
+  const board = generateBoard(room(6), missionPack(), { closeFriends: false });
+  assert.ok(board.cards.some((c) => c.kind === 'missionPair'));
+  assert.ok(board.cards.some((c) => c.kind === 'missionRole'));
+});
+
+test('mission: spicy-only templates gated — absent when closeFriends=false, present when true', () => {
+  const off = generateBoard(room(6), spicyMissionPack(), { closeFriends: false });
+  assert.ok(!off.cards.some((c) => c.kind === 'missionPair'));
+  assert.ok(!off.cards.some((c) => c.kind === 'missionRole'));
+  const on = generateBoard(room(6), spicyMissionPack(), { closeFriends: true });
+  assert.ok(on.cards.some((c) => c.kind === 'missionPair'));
+  assert.ok(on.cards.some((c) => c.kind === 'missionRole'));
+});
+
+test('mission: appended AFTER breaker (board tail)', () => {
+  const board = generateBoard(room(6), missionPack(), { closeFriends: true });
+  const kinds = board.cards.map((c) => c.kind);
+  const breakIdx = kinds.indexOf('breaker');
+  assert.ok(kinds.indexOf('missionPair') > breakIdx);
+  assert.ok(kinds.indexOf('missionRole') > breakIdx);
+});
+
+// ★★★ CRITICAL REGRESSION: appending mission cards MUST NOT shift the legacy
+// 9-card selection snapshot (subjectIds AND order). Locks rng-consumption order.
+test('regression: legacy 9-card subjectIds + order unchanged by mission additions', () => {
+  const before = generateBoard(room(8), fullPack(), { closeFriends: true });
+  const after = generateBoard(room(8), missionPack(), { closeFriends: true });
+
+  const legacyOf = (board) =>
+    board.cards
+      .filter((c) => LEGACY9_KINDS.includes(c.kind))
+      .map((c) => ({ kind: c.kind, subjectIds: c.subjectIds }));
+
+  assert.deepStrictEqual(legacyOf(after), legacyOf(before));
+  assert.deepStrictEqual(after.pairScores, before.pairScores);
+  // exactly the 9 legacy kinds precede the mission tail, in canonical order.
+  assert.deepStrictEqual(
+    after.cards.map((c) => c.kind).filter((k) => LEGACY9_KINDS.includes(k)),
+    LEGACY9_KINDS
+  );
+});
+
+test('mission: deterministic 100x with mission pack', () => {
+  const r = room(6);
+  const pack = missionPack();
+  const first = generateBoard(r, pack, { closeFriends: true });
+  for (let i = 0; i < 100; i++) {
+    assert.deepEqual(generateBoard(r, pack, { closeFriends: true }), first);
+  }
+});

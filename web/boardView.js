@@ -26,6 +26,8 @@ const KIND_KEY = {
   game: 'card.game',
   moodMaker: 'card.moodMaker',
   breaker: 'card.breaker',
+  missionPair: 'card.missionPair',
+  missionRole: 'card.missionRole',
 };
 
 /**
@@ -150,6 +152,53 @@ function rankingSection(ranking, rl) {
 }
 
 /**
+ * 좌석맵 섹션(FP1) — 엔진 board.seatingPlan(원형 인접 궁합 최대화 순서) 소비.
+ * 각 행: 좌석 번호 배지 + 표시명(익명 폴백). 원형이므로 "마지막↔첫번째도 이웃" 힌트 라인.
+ * rankingSection 과 동일 리스트/칩 클래스 재사용(today-card__lucky-* · 인라인 hex 0).
+ * 표시명은 호출부 nameOf(displayPeople 파생 · 내부 id 미노출). 2인 미만이면 null(미렌더).
+ * @param {string[]} plan board.seatingPlan(정렬된 좌석 순서 person id 배열)
+ * @param {{title:string, hint:string, nameOf:(id:string)=>string}} sl
+ *   전부 t()/displayPeople 파생(하드코딩 0). 모임 레시피에서만 주입 → 궁합엔 미노출.
+ * @returns {HTMLElement|null}
+ */
+function seatingSection(plan, sl) {
+  if (!Array.isArray(plan) || plan.length < 2) return null;
+  const section = document.createElement('section');
+  section.className = 'stack--tight stack';
+  const h = document.createElement('h2');
+  h.className = 't-h2';
+  h.textContent = sl.title;
+  section.appendChild(h);
+
+  const list = document.createElement('div');
+  list.className = 'stack--tight stack';
+  plan.forEach((id, i) => {
+    const row = document.createElement('div');
+    row.className = 'today-card__lucky-row';
+
+    const seat = document.createElement('span');
+    seat.className = 'today-card__lucky-chip t-label num';
+    seat.textContent = String(i + 1);
+
+    const name = document.createElement('span');
+    name.className = 'today-card__lucky-label t-body';
+    name.textContent = sl.nameOf(id);
+
+    row.append(seat, name);
+    list.appendChild(row);
+  });
+  section.appendChild(list);
+
+  // 원형 좌석 힌트(마지막↔첫번째도 이웃) — 색만으로 의미전달 금지(텍스트 라인).
+  const hint = document.createElement('p');
+  hint.className = 't-caption t-faint';
+  hint.textContent = sl.hint;
+  section.appendChild(hint);
+
+  return section;
+}
+
+/**
  * 보드 섹션(가로 스와이프 카드 + 전체 공유 버튼) 렌더.
  * @param {object} board ChemistryBoard(computeBoard 결과)
  * @param {object} labels 라벨 묶음(전부 t() 값 — 하드코딩 0)
@@ -160,6 +209,8 @@ function rankingSection(ranking, rl) {
  * @param {{title:string, rankLabel:(n:number)=>string, empty:string, nameOf:(id:string)=>string}} [labels.ranking]
  *   페어 랭킹(F3) 라벨·표시명 리졸버(전부 t()/displayPeople 파생 — 하드코딩 0).
  *   있으면 board.ranking 을 리더보드로 렌더(모임 레시피에서만 주입 → 궁합엔 미노출).
+ * @param {{title:string, hint:string, nameOf:(id:string)=>string}} [labels.seating]
+ *   좌석맵(FP1) 라벨·표시명 리졸버. 있으면 board.seatingPlan 을 좌석 순서로 렌더(모임 한정 → 궁합엔 미노출).
  * @param {(board:object, card?:object)=>void} [onShare] 공유 진입(card 미지정=전체)
  * @returns {HTMLElement}
  */
@@ -211,6 +262,13 @@ export function BoardView(board, labels, onShare) {
   // (board.ranking 은 이미 폴링된 computeBoard 파생 → 별도 폴링 불요). 2인 방=1행.
   if (labels.ranking) {
     wrap.appendChild(rankingSection((board && board.ranking) || [], labels.ranking));
+  }
+
+  // 좌석맵(FP1) — labels.seating 주입 시에만(모임 레시피). board.seatingPlan(폴링 파생 스냅샷).
+  // 2인 미만이면 seatingSection 이 null → 미렌더(궁합/소수 방 무영향).
+  if (labels.seating) {
+    const seatEl = seatingSection((board && board.seatingPlan) || [], labels.seating);
+    if (seatEl) wrap.appendChild(seatEl);
   }
 
   // 전체 공유(단일 primary CTA).

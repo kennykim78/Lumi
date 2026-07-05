@@ -46,7 +46,9 @@ export type CardKind =
   | 'leader'
   | 'game'
   | 'moodMaker'
-  | 'breaker';
+  | 'breaker'
+  | 'missionPair'
+  | 'missionRole';
 
 /* ── 유저 / 사람 ────────────────────────────────────────────────── */
 
@@ -258,6 +260,12 @@ export interface ChemistryBoard {
    * 2인 미만이면 빈 배열. aId/bId 는 정렬된 내부 id(pw.a.id<pw.b.id).
    */
   ranking?: { aId: string; bId: string; score: number }[];
+  /**
+   * (optional·하위호환) 인접 페어 점수 합을 최대화하는 원형 좌석 순서(id 배열).
+   * seatingPlan(members, pairScores) 그리디 산출 — 순수·결정론·rng 미소비.
+   * 전 멤버 정확히 1회 포함하는 순열. 2인 미만이면 id 목록 그대로(0/1개). 라벨·좌석도는 프론트.
+   */
+  seatingPlan?: string[];
 }
 
 /**

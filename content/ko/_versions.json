@@ -1,20 +1,20 @@
 {
   "fortune": 2,
-  "chemistry": 1,
+  "chemistry": 2,
   "actions": 1,
   "lucky": 2,
-  "party": 1,
+  "party": 2,
   "relationship": 1,
   "push": 1,
-  "report": 2,
-  "timeline": 1,
+  "report": 3,
+  "timeline": 2,
   "delta": 1,
   "daily-people": 1,
   "legal": 1,
-  "saju": 1,
+  "saju": 2,
   "starsign": 1,
-  "zodiac": 1,
+  "zodiac": 2,
   "tarot": 1,
   "relation-axes": 1,
-  "numerology": 1
+  "numerology": 2
 }

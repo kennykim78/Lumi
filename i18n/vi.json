@@ -286,6 +286,10 @@
       "empty": "Chưa có cặp nào để xếp hạng"
     }
   },
+  "seat": {
+    "title": "Gợi ý chỗ ngồi",
+    "hint": "Theo bàn tròn · người cuối và người đầu cũng ngồi cạnh nhau"
+  },
   "join": {
     "title": "Tham gia buổi gặp",
     "intro": "Nhập ngày sinh để cùng vào bảng hợp gu",
@@ -395,7 +399,9 @@
     "leader": "Người giữ nhịp",
     "game": "Trò chơi hôm nay",
     "moodMaker": "Người khuấy động",
-    "breaker": "Giờ giải lao"
+    "breaker": "Giờ giải lao",
+    "missionPair": "Nhiệm vụ hôm nay",
+    "missionRole": "Người nhận nhiệm vụ"
   },
   "badge": {
     "zodiac": {

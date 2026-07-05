@@ -97,7 +97,7 @@ if (baseLocale) {
 const DOMAINS = ["overall", "work", "money", "love", "health"];
 const BANDS = ["good", "mid", "caution"];
 const PERSONAS = ["office", "student", "general"];
-const KINDS = ["bestMatch", "villain", "whoPays", "seating", "mvp", "leader", "game", "moodMaker", "breaker"];
+const KINDS = ["bestMatch", "villain", "whoPays", "seating", "mvp", "leader", "game", "moodMaker", "breaker", "missionPair", "missionRole"];
 const TONES = ["positive", "spicy"];
 const contentDir = join(ROOT, "content");
 const locales = existsSync(contentDir)

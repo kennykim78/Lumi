@@ -17,6 +17,7 @@ import { peopleFromRaw } from './person.js';
 import { allPairs, fillTemplate } from './relationship.js';
 import { relation } from './element.js';
 import { zodiacHarmony } from './zodiacHarmony.js';
+import { seatingPlan } from './seating.js';
 
 /** 카드 종류 → 이모지. 텍스트가 아닌 구조적 토큰(국가무관). */
 const KIND_EMOJI = {
@@ -29,6 +30,8 @@ const KIND_EMOJI = {
   leader: '🧭',
   moodMaker: '🎉',
   breaker: '☕',
+  missionPair: '🎯',
+  missionRole: '📜',
 };
 
 /** 페어 키(정렬된 두 id). pairScores 인덱스. */
@@ -216,7 +219,26 @@ export function generateBoard(room, pack, opts = {}) {
       return d !== 0 ? d : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
     })[0];
     addCard('breaker', [breaker]);
+
+    // 🎯 missionPair · 📜 missionRole (모임 플레이 EP2 — 미션 카드 2종).
+    //   대상은 이미 계산된 값을 재사용(rng 추가 소비 최소화·순수):
+    //     missionPair = top 페어(bestMatch 와 동일 페어 재사용).
+    //     missionRole = breaker(항상 계산됨 · sorted.length>0 보장) 재사용
+    //       — 규약상 breaker 없으면 moodMaker 폴백이나, 이 블록에선 둘 다 상시 정의됨.
+    //   ★ breaker 의 addCard 뒤 · return 앞에 append → 기존 9카드(bestMatch..breaker)의
+    //   rng 소비 순서 완전 불변. 팩에 미션 템플릿 없으면 pickTemplate 가 rng 미소비 skip
+    //   (P2 moodMaker/breaker·leader 와 동일 전략 · 하위호환 · 결정론 회귀 0).
+    //   spicy 게이트: villain 과 동일 — allowSpicy=closeFriends. positive 기본,
+    //   closeFriends 에서만 spicy 벌칙 미션 노출(가드레일 · 민감속성 금지).
+    addCard('missionPair', [topA, topB], closeFriends);
+    const missionRoleTarget = breaker || moodMaker;
+    if (missionRoleTarget) addCard('missionRole', [missionRoleTarget], closeFriends);
   }
+
+  // 🪑 seatingPlan (모임 플레이 EP1): 인접 페어 점수 합 최대화 원형 좌석 순서.
+  //   이미 계산된 pairScores 재사용 — 순수·결정론·rng 미소비(카드 흐름 밖·rand 호출 0).
+  //   2인 미만이면 id 목록 그대로(seating.js 방어 규약).
+  const seating = seatingPlan(members, pairScores);
 
   return {
     roomId: room.id,
@@ -224,5 +246,6 @@ export function generateBoard(room, pack, opts = {}) {
     cards,
     pairScores,
     ranking,
+    seatingPlan: seating,
   };
 }

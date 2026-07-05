@@ -1815,6 +1815,10 @@ const CARD_KIND_KEY = {
   mvp: 'card.mvp',
   leader: 'card.leader',
   game: 'card.game',
+  moodMaker: 'card.moodMaker',
+  breaker: 'card.breaker',
+  missionPair: 'card.missionPair',
+  missionRole: 'card.missionRole',
 };
 function cardKindLabel(kind) {
   return t(CARD_KIND_KEY[kind] || 'card.bestMatch');
@@ -2103,6 +2107,12 @@ function mountHostRoom(slot, roomId, code) {
       empty: t('board.ranking.empty'),
       nameOf: (id) => rankNames.get(id) || t('party.anonymousMember'),
     };
+    // FP1 좌석맵(모임 한정): 표시명은 랭킹과 동일 rankNames 파생 → 카드/랭킹/좌석 표시명 일치.
+    const seatingLabels = {
+      title: t('seat.title'),
+      hint: t('seat.hint'),
+      nameOf: (id) => rankNames.get(id) || t('party.anonymousMember'),
+    };
 
     const children = [
       BoardView(
@@ -2113,6 +2123,7 @@ function mountHostRoom(slot, roomId, code) {
           shareAll: t('board.shareAll'),
           empty: t('board.empty'),
           ranking: rankingLabels,
+          seating: seatingLabels,
         },
         (b, card) => goShare(b, card, latestRoom)
       ),

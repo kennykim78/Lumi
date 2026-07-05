@@ -76,6 +76,10 @@ const CARD_KIND_KEY = {
   mvp: 'card.mvp',
   leader: 'card.leader',
   game: 'card.game',
+  moodMaker: 'card.moodMaker',
+  breaker: 'card.breaker',
+  missionPair: 'card.missionPair',
+  missionRole: 'card.missionRole',
 };
 function cardKindLabel(kind) {
   return t(CARD_KIND_KEY[kind] || 'card.bestMatch');
@@ -265,6 +269,12 @@ function renderJoined(root, roomId) {
             title: t('board.ranking.title'),
             rankLabel: (n) => t('board.ranking.rank', { n }),
             empty: t('board.ranking.empty'),
+            nameOf: (id) => rankNames.get(id) || t('party.anonymousMember'),
+          },
+          // FP1 좌석맵(게스트 — 호스트와 대칭). 표시명은 랭킹과 동일 rankNames 파생.
+          seating: {
+            title: t('seat.title'),
+            hint: t('seat.hint'),
             nameOf: (id) => rankNames.get(id) || t('party.anonymousMember'),
           },
         },
