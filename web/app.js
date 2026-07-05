@@ -41,9 +41,10 @@ import { RoomCode } from './ui/RoomCode.js';
 import { Roster } from './ui/Roster.js';
 import { SavePersonRow } from './ui/SavePersonRow.js';
 import { PersonCard } from './ui/PersonCard.js';
-import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack } from './contentClient.js';
+import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack } from './contentClient.js';
 import { memo } from './engineCache.js';
-import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour } from './identity.js';
+import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName } from './identity.js';
+import { computeNumerology } from './numerology.js';
 import { generateDaily } from '../engine/fortune.js';
 import { sajuProfile } from '../engine/saju.js';
 import { biorhythm, biorhythmBand } from '../engine/biorhythm.js';
@@ -576,6 +577,114 @@ function sajuHourFooter(section, pack, birth, profile, rawHour) {
   return editor(); // 미질문 → 프롬프트 + 시진 select
 }
 
+/* ── 수비학 섹션(P6 N1/L2) — 생명수(생일만·무마찰) 항상 + 이름수(영혼수·사명수)는 자발 이름 제공 시.
+ * computeNumerology(순수 배선 · 이름→locale nameMap→digit 배열→엔진)만 소비. 텍스트는
+ * content/{locale}/numerology.json, 라벨은 i18n numer.* (하드코딩 0). 결정론:
+ * pickSeededLine(pool, hashSeed('numer:...:'+birth+':'+n)) — 같은 생일/숫자 = 같은 라인.
+ * ★ 불변 #3(PII): 이름은 로컬 전용(getSelfName) · 서버 미전송 · 엔진 미진입(digit 배열만).
+ * ★ 불변 #5: 이름 미제공/skip 이어도 생명수는 항상 노출(선입력 강요 0 · skip 1급 시민).
+ * @param {object|null} pack loadNumerologyPack 결과(404 → null → 숫자만)
+ * @param {string} birth 'YYYY-MM-DD'
+ */
+function numerologySection(pack, birth) {
+  const language = getLanguage();
+  const nameState = getSelfName(); // null(미질문) | 'skip' | 문자열(이름)
+  const nameStr = typeof nameState === 'string' && nameState !== 'skip' ? nameState : null;
+  const num = computeNumerology(birth, nameStr, language);
+
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('today.numerology')));
+
+  // 생명수 칩(강조) + 마스터넘버(11/22) 배지(색만 의미전달 금지 → 텍스트).
+  const chips = el('div', 'today-card__lucky-values');
+  const lpChip = el('span', 'today-card__lucky-chip t-label num', `${t('numer.lifePath')} ${num.lifePath}`);
+  lpChip.setAttribute('data-emphasis', 'true');
+  chips.appendChild(lpChip);
+  if (num.lifePath === 11 || num.lifePath === 22) {
+    const master = el('span', 'today-card__lucky-chip t-label', t('numer.masterBadge'));
+    master.setAttribute('data-emphasis', 'true');
+    chips.appendChild(master);
+  }
+  section.appendChild(chips);
+
+  // 생명수 해설(결정론). 팩 부재/풀 없음 → 숫자만(graceful).
+  const lpPool = pack && pack.lifePath ? pack.lifePath[String(num.lifePath)] : null;
+  const lpLine = pickSeededLine(lpPool, hashSeed(`numer:lifepath:${birth}:${num.lifePath}`));
+  if (lpLine) section.appendChild(el('p', 't-body', lpLine));
+
+  // 이름 인라인 푸터: supportsName 로케일(vi)에서만. KR(supportsName=false) → 생명수만.
+  if (num.supportsName) {
+    const footer = numerologyNameFooter(section, pack, birth, num, nameState);
+    if (footer) section.appendChild(footer);
+  }
+  return section;
+}
+
+/**
+ * 수비학 이름 인라인 영역(sajuHourFooter 패턴). 저장 시 setSelfName 후 카드 재렌더.
+ * 미질문 → 프롬프트+입력+건너뜀 · 'skip' → null(재프롬프트 억제) · 이름 → 영혼수·사명수+수정.
+ * @returns {HTMLElement|null} 'skip' 상태면 null(억제 · 1급 시민)
+ */
+function numerologyNameFooter(section, pack, birth, num, nameState) {
+  const editor = () => {
+    const wrap = el('div', 'stack--tight stack');
+    wrap.appendChild(el('p', 't-body t-muted', t('numer.namePrompt')));
+    const field = el('input', 'input');
+    field.type = 'text';
+    field.placeholder = t('numer.nameLabel');
+    field.setAttribute('aria-label', t('numer.nameLabel'));
+    if (typeof nameState === 'string' && nameState !== 'skip') field.value = nameState;
+    wrap.appendChild(field);
+    const row = el('div', 'stack--tight');
+    const save = el('button', 'btn btn--primary tap', t('common.save'));
+    save.type = 'button';
+    save.addEventListener('click', () => {
+      const v = field.value.trim();
+      if (!v) return; // 빈 입력 → no-op(프롬프트 유지)
+      setSelfName(v);
+      section.replaceWith(numerologySection(pack, birth)); // 즉시 이름수 반영(다음 진입도 유지)
+    });
+    const skip = el('button', 'btn btn--ghost tap', t('numer.nameSkip'));
+    skip.type = 'button';
+    skip.addEventListener('click', () => {
+      setSelfName('skip'); // 재프롬프트 억제(1급 시민)
+      section.replaceWith(numerologySection(pack, birth));
+    });
+    row.appendChild(save);
+    row.appendChild(skip);
+    wrap.appendChild(row);
+    return wrap;
+  };
+
+  if (typeof nameState === 'string' && nameState !== 'skip') {
+    // 이름 제공 → 영혼수·사명수 섹션 + 수정 링크.
+    const box = el('div', 'stack--tight stack');
+    if (num.soulUrge != null) {
+      const suBox = el('div', 'box-alt stack--tight');
+      suBox.appendChild(el('div', 'today-card__section-label t-label t-muted', `${t('numer.soulUrge')} ${num.soulUrge}`));
+      const suPool = pack && pack.soulUrge ? pack.soulUrge[String(num.soulUrge)] : null;
+      const suLine = pickSeededLine(suPool, hashSeed(`numer:soul:${birth}:${num.soulUrge}`));
+      if (suLine) suBox.appendChild(el('p', 't-body', suLine));
+      box.appendChild(suBox);
+    }
+    if (num.expression != null) {
+      const exBox = el('div', 'box-alt stack--tight');
+      exBox.appendChild(el('div', 'today-card__section-label t-label t-muted', `${t('numer.expression')} ${num.expression}`));
+      const exPool = pack && pack.expression ? pack.expression[String(num.expression)] : null;
+      const exLine = pickSeededLine(exPool, hashSeed(`numer:expr:${birth}:${num.expression}`));
+      if (exLine) exBox.appendChild(el('p', 't-body', exLine));
+      box.appendChild(exBox);
+    }
+    const edit = el('button', 'btn btn--ghost tap', t('numer.nameEdit'));
+    edit.type = 'button';
+    edit.addEventListener('click', () => box.replaceWith(editor()));
+    box.appendChild(edit);
+    return box;
+  }
+  if (nameState === 'skip') return null; // 모름/건너뜀 → 재프롬프트 억제(선입력 강요 0)
+  return editor(); // 미질문 → 프롬프트 + 이름 입력
+}
+
 /* ── 바이오리듬 섹션(M5) — 신체·감정·지성 리듬(순수 수학·결정론). 라벨/상태어 i18n. */
 const BIO_KEYS = ['physical', 'emotional', 'intellectual'];
 function biorhythmSection(birth, date) {
@@ -681,10 +790,10 @@ function workTipSection(date) {
 
 /* ── 상황별 오늘 레시피(P2-B1) — 섹션 키 순서. 직접진입(default)=현행 순서(회귀 0). */
 const TODAY_RECIPE = {
-  bored: ['tarot', 'today', 'bio', 'zodiac', 'star', 'saju'],
-  work: ['today', 'bio', 'saju', 'workTip', 'zodiac', 'star', 'tarot'],
+  bored: ['tarot', 'today', 'bio', 'zodiac', 'star', 'saju', 'numerology'],
+  work: ['today', 'bio', 'saju', 'numerology', 'workTip', 'zodiac', 'star', 'tarot'],
 };
-const TODAY_RECIPE_DEFAULT = ['today', 'saju', 'zodiac', 'star', 'tarot', 'bio'];
+const TODAY_RECIPE_DEFAULT = ['today', 'saju', 'numerology', 'zodiac', 'star', 'tarot', 'bio'];
 
 /**
  * S2 오늘(B4) — 생일 입력 → getSoloUser → loadFortunePack → generateDaily → TodayCard.
@@ -780,11 +889,13 @@ function renderToday() {
     const starPack = await loadStarsignPack(language);
     const zodiacPack = await loadZodiacPack(language);
     const tarotPack = await loadTarotPack(language);
+    const numerologyPack = await loadNumerologyPack(language);
     // P2-B1 상황별 섹션 레시피: 키 → 팩토리. 존재하는 섹션만 순서대로 append(회귀 0).
     // 사주 profile 은 sajuSection 내부에서 생시(getSelfBirthHour) 반영해 3주/4주로 생성.
     const sectionFactory = {
       today: () => TodayCard({ daily, emphasis, ...todayLabels }),
       saju: () => sajuSection(sajuPack, birth),
+      numerology: () => numerologySection(numerologyPack, birth),
       zodiac: () => zodiacSection(birth, date, zodiacPack),
       star: () => starsignSection(birth, date, starPack),
       tarot: () => tarotSection(birth, date, tarotPack),

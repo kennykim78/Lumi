@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "lifePath": {
+    "1": [
+      "Số chủ đạo 1 — Người tiên phong. Bạn có bản lĩnh lãnh đạo, độc lập và dám khởi đầu điều mới.",
+      "Đường đời số 1 mang khát vọng dẫn đầu. Hãy tin vào quyết định của chính mình hôm nay."
+    ],
+    "2": [
+      "Số chủ đạo 2 — Người kết nối. Bạn nhạy cảm, biết lắng nghe và giỏi hòa giải các mối quan hệ.",
+      "Đường đời số 2 nghiêng về hợp tác. Sự tinh tế của bạn giúp mọi người xích lại gần nhau."
+    ],
+    "3": [
+      "Số chủ đạo 3 — Người sáng tạo. Bạn giàu cảm hứng, biểu đạt phong phú và lan toả niềm vui.",
+      "Đường đời số 3 rực rỡ chất nghệ. Hãy để sự lạc quan của bạn toả sáng hôm nay."
+    ],
+    "4": [
+      "Số chủ đạo 4 — Người kiến tạo nền móng. Bạn kỷ luật, thực tế và đáng tin cậy.",
+      "Đường đời số 4 vững như đất. Sự bền bỉ và ngăn nắp là sức mạnh của bạn."
+    ],
+    "5": [
+      "Số chủ đạo 5 — Người tự do. Bạn ưa phiêu lưu, linh hoạt và luôn khát khao trải nghiệm.",
+      "Đường đời số 5 mang tinh thần đổi thay. Hôm nay hợp với một điều mới mẻ."
+    ],
+    "6": [
+      "Số chủ đạo 6 — Người chăm sóc. Bạn ấm áp, có trách nhiệm và luôn nghĩ cho gia đình, bạn bè.",
+      "Đường đời số 6 giàu yêu thương. Sự quan tâm của bạn khiến người khác thấy an toàn."
+    ],
+    "7": [
+      "Số chủ đạo 7 — Người tư duy. Bạn sâu sắc, thích phân tích và tìm ý nghĩa bên trong mọi việc.",
+      "Đường đời số 7 hướng nội và trí tuệ. Một khoảng lặng hôm nay sẽ cho bạn câu trả lời."
+    ],
+    "8": [
+      "Số chủ đạo 8 — Người kiến tạo thành tựu. Bạn tham vọng, quyết đoán và giỏi tổ chức.",
+      "Đường đời số 8 gắn với quyền lực và vật chất. Hãy dùng sức mạnh ấy một cách cân bằng."
+    ],
+    "9": [
+      "Số chủ đạo 9 — Người nhân ái. Bạn giàu lý tưởng, bao dung và muốn cống hiến cho điều lớn lao.",
+      "Đường đời số 9 mang trái tim rộng mở. Cho đi hôm nay sẽ quay lại với bạn."
+    ],
+    "11": [
+      "Số bậc thầy 11 — Nguồn cảm hứng. Trực giác mạnh mẽ giúp bạn soi đường cho người khác.",
+      "Số chủ đạo 11 là một con số bậc thầy: nhạy bén, truyền cảm hứng và đầy trực giác."
+    ],
+    "22": [
+      "Số bậc thầy 22 — Kiến trúc sư của những giấc mơ lớn. Bạn biến tầm nhìn thành hiện thực.",
+      "Số chủ đạo 22 là con số bậc thầy hiếm có: tham vọng lớn đi cùng năng lực hiện thực hoá."
+    ]
+  },
+  "soulUrge": {
+    "1": ["Chỉ số linh hồn 1 — Trong sâu thẳm, bạn khao khát được tự chủ và dẫn dắt."],
+    "2": ["Chỉ số linh hồn 2 — Trái tim bạn tìm kiếm sự hoà hợp và những mối quan hệ chân thành."],
+    "3": ["Chỉ số linh hồn 3 — Bạn khao khát được biểu đạt, sáng tạo và sẻ chia niềm vui."],
+    "4": ["Chỉ số linh hồn 4 — Bạn mong một cuộc sống ổn định, an toàn và có trật tự."],
+    "5": ["Chỉ số linh hồn 5 — Nội tâm bạn thèm khát tự do và những điều mới lạ."],
+    "6": ["Chỉ số linh hồn 6 — Bạn khao khát yêu thương và được chăm sóc người mình quý."],
+    "7": ["Chỉ số linh hồn 7 — Bạn tìm kiếm sự thật, chiều sâu và bình yên nội tại."],
+    "8": ["Chỉ số linh hồn 8 — Bạn khao khát thành tựu và sự công nhận xứng đáng."],
+    "9": ["Chỉ số linh hồn 9 — Trái tim bạn hướng về lòng trắc ẩn và điều tốt đẹp cho mọi người."],
+    "11": ["Chỉ số linh hồn 11 — Nội tâm bạn nhạy cảm, giàu trực giác và khát khao truyền cảm hứng."],
+    "22": ["Chỉ số linh hồn 22 — Bạn mang trong lòng một giấc mơ lớn và mong được kiến tạo."]
+  },
+  "expression": {
+    "1": ["Chỉ số sứ mệnh 1 — Tài năng của bạn là khả năng lãnh đạo và mở đường."],
+    "2": ["Chỉ số sứ mệnh 2 — Thế mạnh của bạn là ngoại giao, kết nối và hợp tác."],
+    "3": ["Chỉ số sứ mệnh 3 — Bạn toả sáng nhờ sự sáng tạo và khả năng truyền đạt."],
+    "4": ["Chỉ số sứ mệnh 4 — Bạn giỏi xây dựng, tổ chức và làm việc bền bỉ."],
+    "5": ["Chỉ số sứ mệnh 5 — Bạn linh hoạt, thích ứng nhanh và giỏi lan toả năng lượng."],
+    "6": ["Chỉ số sứ mệnh 6 — Bạn có sứ mệnh chăm sóc, gắn kết và chữa lành."],
+    "7": ["Chỉ số sứ mệnh 7 — Tài năng của bạn nằm ở tư duy, nghiên cứu và chiều sâu."],
+    "8": ["Chỉ số sứ mệnh 8 — Bạn có năng lực quản lý, kinh doanh và tạo dựng thành quả."],
+    "9": ["Chỉ số sứ mệnh 9 — Sứ mệnh của bạn là phụng sự và truyền cảm hứng nhân văn."],
+    "11": ["Chỉ số sứ mệnh 11 — Bạn được trao khả năng khơi nguồn cảm hứng cho người khác."],
+    "22": ["Chỉ số sứ mệnh 22 — Bạn có năng lực hiếm có để hiện thực hoá những công trình lớn."]
+  }
+}

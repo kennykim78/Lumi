@@ -419,6 +419,16 @@ export async function loadRelationAxesPack(locale) {
 }
 
 /**
+ * 수비학 팩(P6 N1/L2). lifePath/soulUrge/expression 숫자 키별 라인 풀. 버전 캐시 공유·404 graceful null.
+ * @param {string} locale 콘텐츠 로케일
+ * @returns {Promise<object|null>} numerology 팩 또는 null
+ */
+export async function loadNumerologyPack(locale) {
+  const pack = await loadPack(locale, 'numerology');
+  return pack && typeof pack === 'object' && !Array.isArray(pack) ? pack : null;
+}
+
+/**
  * 실제 fetch — 이 모듈(/web/contentClient.js) 기준 상대 해석 → /content/{locale}/{domain}.json.
  * 실패는 전부 null(로그/throw 없음: 콘솔 에러 루프 방지, edit-guard console.log 금지).
  * @param {string} locale 로케일

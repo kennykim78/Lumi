@@ -34,6 +34,15 @@ const SELF_BIRTH_KEY = 'lumi:selfBirth';
  *   없음(미질문) · 'unknown'(질문했으나 모름 → 재프롬프트 억제·1급 시민) · '0'..'23'(대표시각).
  */
 const SELF_HOUR_KEY = 'lumi:selfBirthHour';
+/**
+ * localStorage 내 "나"의 이름 키(P6 L2 · 수비학 영혼수·사명수 심화).
+ * ★ 불변 #3(PII): 이름은 PII → **로컬 전용·서버 미전송**(어떤 API 페이로드에도 유입 금지).
+ *   selfBirth/selfBirthHour 와 동일 계승. 오직 (a)솔로 수비학 카드 이름수 산출에만 쓰인다.
+ * ★ 불변 #1: 이름 문자열은 engine 에 절대 안 간다 — locale/{lang}/nameMap 이 digit 배열로만 변환.
+ * ★ 불변 #5(확장): 이름은 "이름수 완성"의 대가로 자발 제공 — 값 3종:
+ *   없음(미질문·null) · 'skip'(모름/건너뜀 → 재프롬프트 억제·1급 시민) · 문자열(이름).
+ */
+const SELF_NAME_KEY = 'lumi:selfName';
 
 /** localStorage 차단 시 프로세스 수명 폴백(리로드 전까지만 안정). */
 let _memoryId = null;
@@ -178,6 +187,49 @@ function setSelfBirth(birth) {
 let _memorySelfBirth = null;
 /** localStorage 차단 시 프로세스 수명 self-hour 폴백('0'..'23'|'unknown'|null). */
 let _memorySelfHour = null;
+/** localStorage 차단 시 프로세스 수명 self-name 폴백(문자열|'skip'|null). */
+let _memorySelfName = null;
+
+/**
+ * "나"의 이름 로컬 저장(throw 0, 차단 시 메모리 폴백). 서버 전송 없음(불변 #3 PII).
+ * selfBirthHour 3상태 패턴 계승: 'skip'(모름/건너뜀 → 재프롬프트 억제) · 문자열(이름) · null(초기화).
+ * @param {string|'skip'|null} v 이름 문자열 · 'skip'(건너뜀) · null(제거)
+ */
+export function setSelfName(v) {
+  let toStore;
+  if (v === 'skip') toStore = 'skip';
+  else if (typeof v === 'string' && v.trim()) toStore = v.trim();
+  else toStore = null; // 빈 문자열/그 외 → 저장값 제거(미질문 상태로 복귀)
+  _memorySelfName = toStore;
+  const store = safeStorage();
+  if (!store) return;
+  try {
+    if (toStore == null) store.removeItem(SELF_NAME_KEY);
+    else store.setItem(SELF_NAME_KEY, toStore);
+  } catch {
+    /* 메모리 폴백 유지 */
+  }
+}
+
+/**
+ * 저장된 "나"의 이름 조회. 문자열(이름) · 'skip'(건너뜀) · null(미질문).
+ * 오직 솔로 수비학 이름수 산출에만 쓰이며 서버로 나가지 않는다(불변 #3 PII).
+ * @returns {string|'skip'|null}
+ */
+export function getSelfName() {
+  const store = safeStorage();
+  let raw = null;
+  if (store) {
+    try {
+      raw = store.getItem(SELF_NAME_KEY);
+    } catch {
+      raw = null;
+    }
+  }
+  if (raw == null) raw = _memorySelfName;
+  if (raw == null) return null;
+  return raw === 'skip' ? 'skip' : raw;
+}
 
 /**
  * "나"의 생시 로컬 저장(throw 0, 차단 시 메모리 폴백). 서버 전송 없음(불변 #3).

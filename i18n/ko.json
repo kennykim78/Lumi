@@ -83,6 +83,7 @@
     "starsign": "오늘의 별자리",
     "zodiac": "오늘의 띠",
     "tarot": "오늘의 타로",
+    "numerology": "수비학",
     "workTipTitle": "오늘의 한 마디",
     "workTip": "서두르기보다 하나씩 매듭짓는 하루로 두세요",
     "slot": {
@@ -208,6 +209,16 @@
       "술시 (19–21시)",
       "해시 (21–23시)"
     ]
+  },
+  "numer": {
+    "lifePath": "생명수",
+    "soulUrge": "영혼수",
+    "expression": "사명수",
+    "masterBadge": "마스터 넘버",
+    "namePrompt": "이름을 넣으면 영혼수·사명수까지 열려요",
+    "nameLabel": "이름",
+    "nameSkip": "건너뛰기",
+    "nameEdit": "이름 수정"
   },
   "band": {
     "good": "좋아요",

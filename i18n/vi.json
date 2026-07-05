@@ -83,6 +83,7 @@
     "starsign": "Cung hoàng đạo hôm nay",
     "zodiac": "Con giáp hôm nay",
     "tarot": "Tarot hôm nay",
+    "numerology": "Thần số học",
     "workTipTitle": "Một lời cho hôm nay",
     "workTip": "Đừng vội, hãy hoàn tất từng việc một trong hôm nay",
     "slot": {
@@ -208,6 +209,16 @@
       "[VI-TODO] Tuất (19–21h)",
       "[VI-TODO] Hợi (21–23h)"
     ]
+  },
+  "numer": {
+    "lifePath": "Số chủ đạo",
+    "soulUrge": "Chỉ số linh hồn",
+    "expression": "Chỉ số sứ mệnh",
+    "masterBadge": "Số bậc thầy",
+    "namePrompt": "Nhập tên để mở thêm chỉ số linh hồn và sứ mệnh",
+    "nameLabel": "Tên",
+    "nameSkip": "Bỏ qua",
+    "nameEdit": "Sửa tên"
   },
   "band": {
     "good": "Tốt",

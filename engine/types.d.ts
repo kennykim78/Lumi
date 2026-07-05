@@ -349,6 +349,23 @@ export interface RelationAxesResult {
   axes: RelationAxis[];
 }
 
+/* ── 수비학 (P6 N1/L2) ─────────────────────────────────────────────
+ * engine/numerology.js 출력. 순수 숫자만 — 엔진은 이름 문자열을 절대 보지 않는다.
+ * 이름→digit 배열 매핑은 locale/{language}/nameMap.js 소유(불변 #1·PII 격리).
+ * User/Person 에 name 필드는 없다(추가 금지) — birthHour 와 달리 이름은 엔진 미진입.
+ */
+
+/**
+ * 수비학 결과. lifePath(생명수)는 생일만으로 항상 산출. expression(사명수)·soulUrge(영혼수)는
+ * 이름수 — locale nameMap 이 이름을 digit 배열로 매핑해준 경우에만 존재(없으면 undefined).
+ * 값 범위: 1..9 및 마스터넘버 11·22(33 은 6 으로 축약·P6 규약).
+ */
+export interface Numerology {
+  lifePath: number;
+  expression?: number;
+  soulUrge?: number;
+}
+
 /**
  * content/{locale}/relation-axes.json 구조. 각 풀은 최소 3개 라인.
  * grade[situation][tier7] 는 7등급 라벨(index 0..6), 나머지는 축별 관계 키 → 라인 풀.
