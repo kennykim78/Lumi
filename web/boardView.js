@@ -156,8 +156,9 @@ function rankingSection(ranking, rl) {
  * 각 행: 좌석 번호 배지 + 표시명(익명 폴백). 원형이므로 "마지막↔첫번째도 이웃" 힌트 라인.
  * rankingSection 과 동일 리스트/칩 클래스 재사용(today-card__lucky-* · 인라인 hex 0).
  * 표시명은 호출부 nameOf(displayPeople 파생 · 내부 id 미노출). 2인 미만이면 null(미렌더).
+ * FP-V1: sl 에 shareLabel + onShareSeating(plan) 이 있으면 하단에 좌석맵 공유 버튼(하위호환·optional).
  * @param {string[]} plan board.seatingPlan(정렬된 좌석 순서 person id 배열)
- * @param {{title:string, hint:string, nameOf:(id:string)=>string}} sl
+ * @param {{title:string, hint:string, nameOf:(id:string)=>string, shareLabel?:string, onShareSeating?:(plan:string[])=>void}} sl
  *   전부 t()/displayPeople 파생(하드코딩 0). 모임 레시피에서만 주입 → 궁합엔 미노출.
  * @returns {HTMLElement|null}
  */
@@ -194,6 +195,16 @@ function seatingSection(plan, sl) {
   hint.className = 't-caption t-faint';
   hint.textContent = sl.hint;
   section.appendChild(hint);
+
+  // FP-V1 좌석맵 9:16 공유 버튼(shareLabel+onShareSeating 주입 시에만 · 미주입=기존과 동일·회귀 0).
+  if (sl.shareLabel && typeof sl.onShareSeating === 'function') {
+    const shareBtn = document.createElement('button');
+    shareBtn.type = 'button';
+    shareBtn.className = 'btn btn--ghost btn--block tap';
+    shareBtn.textContent = sl.shareLabel;
+    shareBtn.addEventListener('click', () => sl.onShareSeating(plan));
+    section.appendChild(shareBtn);
+  }
 
   return section;
 }

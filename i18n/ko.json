@@ -189,7 +189,8 @@
     "line": "너와 최고 케미는 {zodiac}띠 · {element}의 기운",
     "tailParty": "너네 모임에 있어?",
     "tailBond": "데려와",
-    "cta": "케미 소환하기"
+    "cta": "케미 소환하기",
+    "waitCta": "아직 안 온 친구 소환하기"
   },
   "relaxes": {
     "title": "다섯 갈래로 본 케미",
@@ -274,7 +275,10 @@
     "needTwo": "두 명 이상 모이면 보드를 열 수 있어요",
     "closeFriends": "친한친구 모드",
     "closeFriendsHint": "켜면 장난스러운 매운맛 카드가 추가돼요",
-    "anonymousMember": "이름 없는 친구"
+    "anonymousMember": "이름 없는 친구",
+    "reconvene": "다음에 또 모이기",
+    "reconveneHeadline": "다음에 또 모여요",
+    "reconveneSub": "이 링크로 다음 모임을 시작해요"
   },
   "board": {
     "title": "케미 보드",
@@ -288,7 +292,9 @@
   },
   "seat": {
     "title": "추천 자리 배치",
-    "hint": "원형 테이블 기준이에요 · 맨 끝과 첫 번째도 옆자리랍니다"
+    "hint": "원형 테이블 기준이에요 · 맨 끝과 첫 번째도 옆자리랍니다",
+    "share": "자리 배치 공유하기",
+    "shareHeadline": "궁합으로 앉은 우리 자리"
   },
   "join": {
     "title": "모임에 합류하기",

@@ -60,9 +60,9 @@ import { createRoom, getRoom, setRoomFlags, isError } from './roomClient.js';
 import { startPolling } from './poller.js';
 import { initPwa } from './pwa.js';
 import { renderTo as renderQrTo } from './qr.js';
-import { renderShareCard } from './capture.js';
+import { renderShareCard, renderSeatingCard } from './capture.js';
 import { computeBoard, BoardView, displayPeople } from './boardView.js';
-import { buildShareData, shareOrDownload, downloadCard } from './share.js';
+import { buildShareData, buildSeatingShareData, buildSummonShareData, shareOrDownload, downloadCard } from './share.js';
 import { generatePairwise, generateReport } from '../engine/relationship.js';
 import { relationAxes } from '../engine/relationAxes.js';
 import { tier7 } from '../engine/score.js';
@@ -1983,6 +1983,91 @@ function localizeBoard(board, locale) {
   return { ...board, cards };
 }
 
+/**
+ * FP-V1 좌석맵 9:16 카드 공유 — 궁합 기반 원형 좌석 링을 스크린샷용으로 산출.
+ * 표시명(nameOf 결과)만 캡처(내부 id·생일 유입 0 · 제3자 최소). plan 2 미만이면 무동작.
+ * @param {string[]} plan board.seatingPlan
+ * @param {(id:string)=>string} nameOf id → 표시명(익명 폴백)
+ * @param {string} roomId 재초대 딥링크 ctx
+ * @param {'app'|'web'} surface 계측 표면(호스트=app)
+ * @returns {Promise<void>}
+ */
+async function shareSeatingCard(plan, nameOf, roomId, surface) {
+  const data = buildSeatingShareData({
+    plan,
+    nameOf,
+    brand: t('share.brand'),
+    title: t('seat.title'),
+    headline: t('seat.shareHeadline'),
+    cta: t('share.cta'),
+    joinUrl: roomId ? joinUrlFor(roomId) : '',
+  });
+  if (!data) return;
+  trackCardShareTap('seating', surface);
+  const canvas = document.createElement('canvas');
+  renderSeatingCard(canvas, data);
+  const result = await shareOrDownload(canvas, {
+    fileName: 'lumi-seating.png',
+    shareTitle: t('share.brand'),
+    shareText: t('seat.shareHeadline'),
+  });
+  if (result === 'shared' || result === 'downloaded') trackShareComplete('seating', surface);
+}
+
+/**
+ * FP-V2 미합류 소환 카드 공유 — 대기실에서 방 QR + 소환 라인으로 친구 충원.
+ * @param {object} hostPerson zodiac·element 보유(peopleFromRaw 파생)
+ * @param {string} roomId 방 재초대 딥링크 ctx
+ * @param {string} surface 계측 표면(대기실='wait')
+ * @returns {Promise<void>}
+ */
+async function shareSummonCard(hostPerson, roomId, surface) {
+  const data = buildSummonShareData({
+    summonType: summonTypeOf(hostPerson),
+    summonLabel: summonLabelFor,
+    brand: t('share.brand'),
+    title: t('summon.title'),
+    cta: t('summon.cta'),
+    joinUrl: roomId ? joinUrlFor(roomId) : '',
+  });
+  track('summon_share', { surface });
+  const canvas = document.createElement('canvas');
+  renderShareCard(canvas, data);
+  const result = await shareOrDownload(canvas, {
+    fileName: 'lumi-summon.png',
+    shareTitle: t('share.brand'),
+    shareText: t('summon.cta'),
+  });
+  if (result === 'shared' || result === 'downloaded') track('summon_share_done', { surface });
+}
+
+/**
+ * FP-V3 재소집 훅 공유 — 소환 카드 재사용(방 QR + 재소집 문구). 익명이라 멤버 자동복원 불가 →
+ * 재입장 벡터(방 링크)만 제공(정직). 호스트 전용 액션.
+ * @param {object} hostPerson zodiac·element 보유(peopleFromRaw 파생)
+ * @param {string} roomId 방 재초대 딥링크 ctx
+ * @returns {Promise<void>}
+ */
+async function shareReconveneCard(hostPerson, roomId) {
+  const data = buildSummonShareData({
+    summonType: summonTypeOf(hostPerson),
+    summonLabel: () => ({ headline: t('party.reconveneHeadline'), sub: t('party.reconveneSub') }),
+    brand: t('share.brand'),
+    title: t('party.title'),
+    cta: t('share.cta'),
+    joinUrl: roomId ? joinUrlFor(roomId) : '',
+  });
+  track('reconvene_share', { surface: 'board' });
+  const canvas = document.createElement('canvas');
+  renderShareCard(canvas, data);
+  const result = await shareOrDownload(canvas, {
+    fileName: 'lumi-reconvene.png',
+    shareTitle: t('share.brand'),
+    shareText: t('party.reconveneHeadline'),
+  });
+  if (result === 'shared' || result === 'downloaded') track('reconvene_share_done', { surface: 'board' });
+}
+
 /** Roster 컴포넌트 재구성(폴링 tick 마다 교체). */
 function rosterFor(members) {
   return Roster({
@@ -2159,9 +2244,14 @@ function mountHostRoom(slot, roomId, code) {
   const openNote = el('p', 'form-note');
   openNote.textContent = t('party.needTwo');
 
+  // FP-V2 미합류 소환 CTA(대기실): 아직 안 온 친구를 방 QR 재공유로 소환. host birth 파생 전 숨김.
+  const summonBtn = el('button', 'btn btn--ghost btn--block tap', t('summon.waitCta'));
+  summonBtn.type = 'button';
+  summonBtn.hidden = true;
+
   const boardSlot = el('div', 'stack');
 
-  slot.replaceChildren(codeEl, rosterSlot, toggleRow, openBtn, openNote, boardSlot);
+  slot.replaceChildren(codeEl, rosterSlot, toggleRow, openBtn, openNote, summonBtn, boardSlot);
 
   // 최신 방 스냅샷(보드 열기 시 사용).
   let latestRoom = { id: roomId, members: [] };
@@ -2175,6 +2265,9 @@ function mountHostRoom(slot, roomId, code) {
       latestRoom = room;
       rosterSlot.replaceChildren(rosterFor(room.members));
       const enough = room.members.length >= MIN_BOARD_MEMBERS;
+      // FP-V2: host(첫 멤버) birth 파생 가능할 때만 소환 버튼 노출(방어 · 파생 불가 시 숨김).
+      const host = room.members[0];
+      summonBtn.hidden = !(host && host.birth);
       // 보드가 아직 안 열렸을 때만 게이트 상태 반영.
       if (!boardOpen) {
         openBtn.disabled = !enough;
@@ -2184,6 +2277,13 @@ function mountHostRoom(slot, roomId, code) {
   });
   // 라우트 이탈 시 폴링 확실히 중단.
   setCleanup(() => handle.stop());
+
+  // FP-V2 소환 버튼 핸들러: 첫 멤버(host)를 Person 파생해 최고 케미 유형 소환 카드 공유.
+  summonBtn.addEventListener('click', () => {
+    const first = latestRoom.members && latestRoom.members[0];
+    if (!first || !first.birth) return;
+    shareSummonCard(peopleFromRaw([first])[0], roomId, 'wait');
+  });
 
   const openBoard = async () => {
     if (latestRoom.members.length < MIN_BOARD_MEMBERS) return;
@@ -2240,10 +2340,14 @@ function mountHostRoom(slot, roomId, code) {
       nameOf: (id) => rankNames.get(id) || t('party.anonymousMember'),
     };
     // FP1 좌석맵(모임 한정): 표시명은 랭킹과 동일 rankNames 파생 → 카드/랭킹/좌석 표시명 일치.
+    const seatNameOf = (id) => rankNames.get(id) || t('party.anonymousMember');
     const seatingLabels = {
       title: t('seat.title'),
       hint: t('seat.hint'),
-      nameOf: (id) => rankNames.get(id) || t('party.anonymousMember'),
+      nameOf: seatNameOf,
+      // FP-V1 좌석맵 9:16 공유(host=app 표면). 표시명만 캡처(제3자 최소 · id/생일 유입 0).
+      shareLabel: t('seat.share'),
+      onShareSeating: (plan) => shareSeatingCard(plan, seatNameOf, latestRoom.id, 'app'),
     };
 
     const children = [
@@ -2260,6 +2364,17 @@ function mountHostRoom(slot, roomId, code) {
         (b, card) => goShare(b, card, latestRoom)
       ),
     ];
+    // FP-V3 재소집 훅(호스트 전용 · 공유 섹션 인접): 방 QR + 재소집 문구로 "다음에 또".
+    // 익명이라 멤버 자동복원 불가 → 재입장 벡터(방 링크)만 제공(정직). host birth 없으면 숨김.
+    const hostFirst = latestRoom.members && latestRoom.members[0];
+    if (hostFirst && hostFirst.birth) {
+      const reconveneBtn = el('button', 'btn btn--ghost btn--block tap', t('party.reconvene'));
+      reconveneBtn.type = 'button';
+      reconveneBtn.addEventListener('click', () =>
+        shareReconveneCard(peopleFromRaw([hostFirst])[0], latestRoom.id)
+      );
+      children.push(reconveneBtn);
+    }
     if (sawSavable) children.push(savePeopleSection);
     boardSlot.replaceChildren(...children);
     // 보드 열었으니 CTA 를 "다시 열기"로(closeFriends 토글 변경 후 재생성).

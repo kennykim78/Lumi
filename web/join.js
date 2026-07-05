@@ -22,8 +22,8 @@ import { computeBoard, BoardView, displayPeople } from './boardView.js';
 import { buildSnapshot, saveHistory } from './history.js';
 import { Roster } from './ui/Roster.js';
 import { ShareCard } from './ui/ShareCard.js';
-import { buildShareData, shareOrDownload, downloadCard } from './share.js';
-import { renderShareCard } from './capture.js';
+import { buildShareData, buildSeatingShareData, shareOrDownload, downloadCard } from './share.js';
+import { renderShareCard, renderSeatingCard } from './capture.js';
 import { applyLocaleText } from './localeText.js';
 
 import { BirthInput } from './ui/BirthInput.js';
@@ -153,6 +153,36 @@ function guestShareSection(displayBoard, roomId) {
   });
 }
 
+/**
+ * FP-V1 게스트 좌석맵 9:16 카드 공유 — 궁합 기반 원형 좌석 링을 스크린샷용으로 산출.
+ * 표시명(nameOf 결과)만 캡처(내부 id·생일 유입 0 · 제3자 최소). plan 2 미만이면 무동작.
+ * @param {string[]} plan board.seatingPlan
+ * @param {(id:string)=>string} nameOf id → 표시명(익명 폴백)
+ * @param {string} roomId 재초대 딥링크 ctx
+ * @returns {Promise<void>}
+ */
+async function shareGuestSeating(plan, nameOf, roomId) {
+  const data = buildSeatingShareData({
+    plan,
+    nameOf,
+    brand: t('share.brand'),
+    title: t('seat.title'),
+    headline: t('seat.shareHeadline'),
+    cta: t('share.cta'),
+    joinUrl: roomId ? joinUrlFor(roomId) : '',
+  });
+  if (!data) return;
+  trackCardShareTap('seating', 'web');
+  const canvas = document.createElement('canvas');
+  renderSeatingCard(canvas, data);
+  const result = await shareOrDownload(canvas, {
+    fileName: 'lumi-seating.png',
+    shareTitle: t('share.brand'),
+    shareText: t('seat.shareHeadline'),
+  });
+  if (result === 'shared' || result === 'downloaded') trackShareComplete('seating', 'web');
+}
+
 /** 백엔드 에러코드 → 사용자 메시지 키(러버블 코어 UX: 원인 구분). 그 외 join.failed. */
 const JOIN_ERROR_KEY = {
   room_full: 'join.error.roomFull',
@@ -276,6 +306,14 @@ function renderJoined(root, roomId) {
             title: t('seat.title'),
             hint: t('seat.hint'),
             nameOf: (id) => rankNames.get(id) || t('party.anonymousMember'),
+            // FP-V1 좌석맵 9:16 공유(게스트=web 표면). 표시명만 캡처(제3자 최소 · id/생일 유입 0).
+            shareLabel: t('seat.share'),
+            onShareSeating: (plan) =>
+              shareGuestSeating(
+                plan,
+                (id) => rankNames.get(id) || t('party.anonymousMember'),
+                latestRoom.id
+              ),
           },
         },
         // 게스트 공유: 카드/전체 탭 → 9:16 공유카드 섹션으로 스크롤 + 계측(via=web).

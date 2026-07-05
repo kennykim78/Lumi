@@ -189,7 +189,8 @@
     "line": "Hợp gu nhất với bạn là {zodiac} · khí {element}",
     "tailParty": "Có trong nhóm bạn không?",
     "tailBond": "Rủ họ đi",
-    "cta": "Triệu hồi hợp gu"
+    "cta": "Triệu hồi hợp gu",
+    "waitCta": "Triệu hồi bạn chưa đến"
   },
   "relaxes": {
     "title": "Độ hợp qua năm khía cạnh",
@@ -274,7 +275,10 @@
     "needTwo": "Cần ít nhất hai người để mở bảng",
     "closeFriends": "Chế độ bạn thân",
     "closeFriendsHint": "Bật để thêm thẻ trêu đùa vui nhộn",
-    "anonymousMember": "Người bạn ẩn danh"
+    "anonymousMember": "Người bạn ẩn danh",
+    "reconvene": "Lần sau tụ tập tiếp",
+    "reconveneHeadline": "Lần sau lại tụ họp nhé",
+    "reconveneSub": "Dùng link này để bắt đầu buổi gặp lần sau"
   },
   "board": {
     "title": "Bảng hợp gu",
@@ -288,7 +292,9 @@
   },
   "seat": {
     "title": "Gợi ý chỗ ngồi",
-    "hint": "Theo bàn tròn · người cuối và người đầu cũng ngồi cạnh nhau"
+    "hint": "Theo bàn tròn · người cuối và người đầu cũng ngồi cạnh nhau",
+    "share": "Chia sẻ sơ đồ chỗ ngồi",
+    "shareHeadline": "Chỗ ngồi xếp theo độ hợp gu"
   },
   "join": {
     "title": "Tham gia buổi gặp",

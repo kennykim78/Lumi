@@ -95,6 +95,49 @@ export function buildShareData({ board, card, brand, title, cta, joinUrl, kindLa
 }
 
 /**
+ * FP-V1 좌석맵 공유 데이터 조립(순수) — renderSeatingCard 입력 shape.
+ * names 는 plan(person id 배열)을 표시명으로만 매핑(내부 id·생일 유입 0 · 제3자 최소).
+ * plan 2 미만이면 null(호출부가 미렌더). DOM 미의존(Node 스모크 가능).
+ * @param {object} params
+ * @param {string[]} params.plan board.seatingPlan(정렬된 좌석 순서 person id 배열)
+ * @param {(id:string)=>string} params.nameOf id → 표시명(displayPeople 파생 · 익명 폴백)
+ * @param {string} params.brand 브랜드(t('share.brand'))
+ * @param {string} params.title 제목(t('seat.title'))
+ * @param {string} [params.headline] 핵심 라인(t('seat.shareHeadline'))
+ * @param {string} params.cta 재초대 CTA(t('share.cta'))
+ * @param {string} [params.joinUrl] 재초대 딥링크(join.html?room=<id>)
+ * @returns {object|null} renderSeatingCard(canvas, data) 입력(2인 미만이면 null)
+ */
+export function buildSeatingShareData({ plan, nameOf, brand, title, headline, cta, joinUrl }) {
+  if (!Array.isArray(plan) || plan.length < 2) return null;
+  const names = plan.map((id) => nameOf(id));
+  const data = { brand, title, headline, names, cta };
+  if (joinUrl) data.qrMatrix = qrToMatrix(joinUrl);
+  return data;
+}
+
+/**
+ * FP-V2/V3 소환·재소집 공유 데이터 조립(순수) — renderShareCard 입력 shape(점수 없음).
+ * summonLabel(summonType) → {headline, sub} 로 라인 산출(라벨/t() 는 호출부 소유 · 하드코딩 0).
+ * 제3자 데이터 유입 0(summonType=인덱스/키만 · person 원시 필드 미참조). DOM 미의존.
+ * @param {object} params
+ * @param {{zodiac:number,element:string}} params.summonType summonTypeOf 결과(bestChemistryType)
+ * @param {(type:{zodiac:number,element:string})=>{headline?:string,sub?:string}} params.summonLabel
+ *   소환 유형 → 표시 문자열(t('summon.line')·tail 또는 재소집 문구).
+ * @param {string} params.brand 브랜드(t('share.brand'))
+ * @param {string} params.title 제목(t('summon.title')·t('party.title'))
+ * @param {string} params.cta CTA(t('summon.cta')·t('share.cta'))
+ * @param {string} [params.joinUrl] 재초대 딥링크(join.html?room=<id>)
+ * @returns {object} renderShareCard(canvas, data) 입력
+ */
+export function buildSummonShareData({ summonType, summonLabel, brand, title, cta, joinUrl }) {
+  const label = (typeof summonLabel === 'function' ? summonLabel(summonType) : summonLabel) || {};
+  const data = { brand, title, headline: label.headline || '', sub: label.sub || '', cta };
+  if (joinUrl) data.qrMatrix = qrToMatrix(joinUrl);
+  return data;
+}
+
+/**
  * canvas 이미지를 navigator.share(files) 로 공유, 미지원이면 다운로드 폴백.
  * @param {HTMLCanvasElement} canvas 렌더된 9:16 카드
  * @param {{fileName?:string, shareTitle?:string, shareText?:string}} [opts]
