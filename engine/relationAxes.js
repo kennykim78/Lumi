@@ -15,7 +15,7 @@
  * @typedef {import('./types').RelationAxesPack} RelationAxesPack
  */
 
-import { pairSeed, rng } from './seed.js';
+import { pairSeed, rng, withSituation } from './seed.js';
 import { personFromRaw } from './person.js';
 import { elementDirection } from './element.js';
 import { zodiacHarmony } from './zodiacHarmony.js';
@@ -111,23 +111,30 @@ export function relationAxisKeys(a, b, ctx) {
  * @param {Person} b 다른쪽 사람
  * @param {string} ctx 컨텍스트(roomId·date 또는 임의 문자열)
  * @param {object} [pack] 로드된 content/{locale} 콘텐츠 팩(pack['relation-axes'] 사용)
+ * @param {import('./types').Situation} [situation] (optional) 상황 축 — 텍스트/타로 픽 salt 에만
+ *   반영(withSituation). 구조적 등급(띠합·오행방향·사주합·별자리원소 = birth-fact)은 상황 무관 불변.
+ *   부재 → relaxes:/reltarot: salt 문자열 레거시와 동일(freeze).
  * @returns {RelationAxesResult} 축 목록
  */
-export function relationAxes(a, b, ctx, pack) {
+export function relationAxes(a, b, ctx, pack, situation) {
   const pa = personFromRaw(a);
   const pb = personFromRaw(b);
 
   // 정렬로 대칭(generatePairwise 와 동일 규약): A/B 순서 고정.
   const [first, second] = [pa, pb].sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
 
+  // situation 을 ctx 접미 salt 로 병합 — 부재 → ctx 그대로(freeze).
+  // 텍스트 픽(relaxes:)·타로 픽(reltarot: via relationAxisKeys)만 분기, 구조 키는 birth-fact 불변.
+  const sctx = withSituation(ctx, situation);
+
   // 텍스트 픽 전용 독립 스트림 — 기존 rng 소비(궁합·리포트·보드)에 불간섭.
   // 축 순서대로 순차 소비하므로 relationAxisKeys 순서와 반드시 일치(출력 불변).
-  const rand = rng(pairSeed(first.id, second.id, `relaxes:${ctx}`));
+  const rand = rng(pairSeed(first.id, second.id, `relaxes:${sctx}`));
 
   const axesPack = (pack && pack['relation-axes']) || null;
 
   return {
-    axes: relationAxisKeys(first, second, ctx).map((k) => {
+    axes: relationAxisKeys(first, second, sctx).map((k) => {
       const text = pickAxisText(rand, axesPack, k.axis, k.key, first, second);
       return k.axis === 'tarot'
         ? { axis: 'tarot', key: k.key, card: k.card, reversed: k.reversed, text }

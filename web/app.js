@@ -811,6 +811,19 @@ const TODAY_RECIPE = {
 };
 const TODAY_RECIPE_DEFAULT = ['today', 'saju', 'numerology', 'zodiac', 'star', 'tarot', 'bio'];
 
+/* ── 프리필 발견성 힌트(WAVE B ②) — "내 정보 저장됨 · 수정" 1줄 → #/settings.
+ * 불변 #5: 저장을 건드리지 않는다(표시·링크만). self 생일이 이미 저장돼 있을 때만 노출(없으면 null).
+ * 하드코딩 0 — 라벨은 t(home.selfSaved)·t(home.editSelf), 구분자는 구조 문장부호. */
+function selfSavedHint() {
+  if (!getSelfBirth()) return null;
+  const p = el('p', 't-caption t-faint');
+  p.appendChild(document.createTextNode(t('home.selfSaved') + ' · '));
+  const link = el('a', 't-caption t-muted', t('home.editSelf'));
+  link.href = '#/settings';
+  p.appendChild(link);
+  return p;
+}
+
 /**
  * S2 오늘(B4) — 생일 입력 → getSoloUser → loadFortunePack → generateDaily → TodayCard.
  * 결정론(불변 #3): memo('today:'+user.id+':'+date) — 같은 anon id·같은 날 = 동일 결과(리로드 후에도).
@@ -840,8 +853,14 @@ function renderToday() {
     hourLabel: t('birth.hourLabel'),
     hourUnknownLabel: t('saju.hourUnknown'),
     hourOptions: buildHourOptions(),
+    // WAVE B ②: 저장된 내 생일/생시 프리필(표시만 · reveal 전까지 저장 미트리거 · 불변 #5).
+    value: getSelfBirth() || '',
+    hourValue: getSelfBirthHour(),
   });
   wrap.appendChild(input.el);
+  // 프리필 발견성: 저장돼 있으면 "내 정보 저장됨 · 수정"(#/settings) 1줄.
+  const todaySelfHint = selfSavedHint();
+  if (todaySelfHint) wrap.appendChild(todaySelfHint);
 
   const cta = el('button', 'btn btn--primary btn--block tap', t('today.reveal'));
   cta.type = 'button';
@@ -898,7 +917,10 @@ function renderToday() {
     const pack = await loadFortunePack(language);
 
     // 불변 #3(갱신): 데일리 시드 = hashSeed(birth:date) → memo 키도 birth 포함(생일 바뀌면 재계산).
-    const daily = memo(`today:${user.id}:${birth}:${date}`, () => generateDaily(user, date, pack));
+    // WAVE B: 상황(situation)도 캐시 키·엔진 인자에 반영 → 같은 생일/날짜라도 상황별 완전 차등.
+    const daily = memo(`today:${user.id}:${birth}:${date}:${situation || ''}`, () =>
+      generateDaily(user, date, pack, undefined, situation)
+    );
 
     // M1 사주 오행 프로필(생일 전체 반영). 팩 404 → 분포만 graceful.
     const sajuPack = await loadSajuPack(language);
@@ -1166,11 +1188,12 @@ async function softRevealFull(room, resultSlot, situation) {
   const axesPack = await loadRelationAxesPack(getLanguage());
   const ctx = todayStr();
   const sortedKey = [selfP.id, partnerP.id].sort().join('|');
-  const pairwise = memo(`couple:${sortedKey}:${ctx}`, () =>
-    generatePairwise(selfP, partnerP, ctx, enginePack)
+  // WAVE B: 소프트잠금 해금도 situation 반영(캐시 키·엔진 인자) — renderCouple 과 동일 차등.
+  const pairwise = memo(`couple:${sortedKey}:${ctx}:${situation || ''}`, () =>
+    generatePairwise(selfP, partnerP, ctx, enginePack, situation)
   );
-  const rax = memo(`relaxes:${sortedKey}:${ctx}`, () =>
-    relationAxes(selfP, partnerP, ctx, { 'relation-axes': axesPack || {} })
+  const rax = memo(`relaxes:${sortedKey}:${ctx}:${situation || ''}`, () =>
+    relationAxes(selfP, partnerP, ctx, { 'relation-axes': axesPack || {} }, situation)
   );
   const grades = axesPack && axesPack.grade ? axesPack.grade[situation] || axesPack.grade.default : null;
   const gradeLabel = grades ? grades[tier7(pairwise.score)] || '' : '';
@@ -1218,6 +1241,8 @@ function renderCouple() {
     nicknameLabel: t('birth.nickname'),
     nicknameHint: t('birth.nicknameHint'),
     max: coupleMax,
+    // WAVE B ②: 첫 번째 사람=본인 프리필(표시만 · reveal 시에만 저장 · 불변 #5).
+    value: getSelfBirth() || '',
   });
   const inputB = BirthInput({
     groupLabel: t('couple.personB'),
@@ -1227,7 +1252,28 @@ function renderCouple() {
     nicknameHint: t('birth.nicknameHint'),
     max: coupleMax,
   });
-  wrap.append(inputA.el, inputB.el);
+  wrap.appendChild(inputA.el);
+  // 프리필 발견성: 본인 저장돼 있으면 "내 정보 저장됨 · 수정" 1줄(#/settings).
+  const coupleSelfHint = selfSavedHint();
+  if (coupleSelfHint) wrap.appendChild(coupleSelfHint);
+  wrap.appendChild(inputB.el);
+
+  // WAVE B ②: 저장 지인 빠른선택 칩(두 번째 사람) — 재입력 마찰 제거. 탭 시 inputB 폼 채움(표시만).
+  //   불변 #5: 칩은 폼을 채울 뿐 저장/선택을 확정하지 않는다(reveal 시에만 결과·저장). 생일 있는 사람만.
+  const pickable = listPeople().filter((p) => p && p.birth);
+  if (pickable.length > 0) {
+    const pickRow = el('div', 'stack--tight stack');
+    pickRow.appendChild(el('div', 'today-card__section-label t-label t-muted', t('couple.pickSaved')));
+    const chips = el('div', 'roster__list'); // flex-wrap 칩 행(기존 토큰 재사용 · 신규 CSS 0)
+    for (const p of pickable) {
+      const chip = el('button', 'btn btn--ghost tap', p.nickname || t('people.anonymous'));
+      chip.type = 'button';
+      chip.addEventListener('click', () => inputB.fill({ birth: p.birth, nickname: p.nickname || '' }));
+      chips.appendChild(chip);
+    }
+    pickRow.appendChild(chips);
+    wrap.appendChild(pickRow);
+  }
 
   const note = el('p', 'form-note');
   note.hidden = true;
@@ -1318,13 +1364,14 @@ function renderCouple() {
     // ctx = 날짜(로컬 자정 기준 YYYY-MM-DD). 캐시 키에 정렬 페어+ctx 반영(불변 #3).
     const ctx = todayStr();
     const sortedKey = [pa.id, pb.id].sort().join('|');
-    const pairwise = memo(`couple:${sortedKey}:${ctx}`, () =>
-      generatePairwise(pa, pb, ctx, enginePack)
+    // WAVE B: 캐시 키·엔진 인자에 situation 반영 → 친목≠소개팅 등 상황별 완전 차등(오상황 캐시 방지).
+    const pairwise = memo(`couple:${sortedKey}:${ctx}:${situation || ''}`, () =>
+      generatePairwise(pa, pb, ctx, enginePack, situation)
     );
 
-    // P1 관계 5축(결정론 캐시 — 같은 페어+ctx 동일 결과). 팩 없으면 각 text=''.
-    const rax = memo(`relaxes:${sortedKey}:${ctx}`, () =>
-      relationAxes(pa, pb, ctx, { 'relation-axes': axesPack || {} })
+    // P1 관계 5축(결정론 캐시 — 같은 페어+ctx+situation 동일 결과). 팩 없으면 각 text=''.
+    const rax = memo(`relaxes:${sortedKey}:${ctx}:${situation || ''}`, () =>
+      relationAxes(pa, pb, ctx, { 'relation-axes': axesPack || {} }, situation)
     );
     // 7등급 라벨(상황별) — 콘텐츠 팩 소유, 엔진 tier7 인덱스만. situation: bond/date/party/work/null.
     const grades = axesPack && axesPack.grade ? axesPack.grade[situation] || axesPack.grade.default : null;
@@ -1447,6 +1494,8 @@ function curiousSelfGate(onDone) {
     birthHint: t('birth.hint'),
     showNickname: false,
     max: todayStr(), // 미래 생일 차단(P0-2)
+    // WAVE B ②: 저장된 내 생일 프리필(표시만 · CTA 확정 시에만 getSoloUser→저장 · 불변 #5).
+    value: getSelfBirth() || '',
   });
   box.appendChild(input.el);
   const note = el('p', 'form-note');

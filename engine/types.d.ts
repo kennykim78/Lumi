@@ -121,6 +121,12 @@ export interface DailyFortune {
    * pack.timeline 이 없으면 이 필드 자체가 반환되지 않는다.
    */
   timeline?: TimelineSlot[];
+  /**
+   * (optional·①상황 완전차등) 이 운세를 생성한 상황 축(bored·bond·party·date·work).
+   * situation 을 전달해 생성했을 때만 present — 부재/직접진입(#/today) 경로는 이 필드 자체가
+   * 반환되지 않는다(레거시 deep-equal 동결). 시드는 hashSeed(`birth:date[:sit:<situation>]`).
+   */
+  situation?: Situation;
 }
 
 /* ── 2인 궁합 (엔진 출력) ───────────────────────────────────────── */
@@ -134,6 +140,11 @@ export interface Pairwise {
   elementRelation: Relation;
   band: Band;
   line: string;
+  /**
+   * (optional·①상황 완전차등) 궁합을 생성한 상황 축. situation 전달 시에만 present —
+   * 부재 시 필드 생략(레거시 deep-equal 동결). 시드는 pairSeed(정렬페어, `ctx[:sit:<situation>]`).
+   */
+  situation?: Situation;
 }
 
 /* ── 2인 관계 리포트 (엔진 출력 · 유료 심화) ────────────────────── */

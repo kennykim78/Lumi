@@ -13,7 +13,7 @@
  * @typedef {import('./types').SavedPerson} SavedPerson
  */
 
-import { hashSeed, rng } from './seed.js';
+import { hashSeed, rng, withSituation } from './seed.js';
 import { toBand, clamp } from './score.js';
 import { personFromRaw } from './person.js';
 import { generatePairwise } from './relationship.js';
@@ -21,6 +21,33 @@ import { elementOf, dayElement, relation, REL_WEIGHT } from './element.js';
 
 /** @type {DomainKey[]} */
 const DOMAINS = ['overall', 'work', 'money', 'love', 'health'];
+
+/**
+ * ①상황 완전차등 — 상황 축 → 도메인 점수 가중(모듈 상수·named-only).
+ * 부재/미매칭 상황 → 0(freeze). 명명 상황이면 해당 도메인 base 에 델타 가산(산술만·rand
+ * 추가 소비 0). DOMAINS 실키(overall/work/money/love/health) 기준 — social 도메인 부재라
+ * love 를 관계/사회 proxy 로 사용(minor 부채). band 이동 → fragment/action/lucky 초점까지
+ * semantically 상황쪽으로 이동. 시드는 withSituation salt 로 이미 분기됨(가중은 방향성 강화).
+ * @type {Record<import('./types').Situation, Partial<Record<DomainKey, number>>>}
+ */
+const SITUATION_WEIGHT = {
+  bored: { overall: 4, love: 3 }, // 심심 — 재미/사람 관심
+  bond: { love: 6, health: 3 }, // 친목 — 관계 온기/컨디션
+  party: { overall: 5, love: 4 }, // 모임 — 사회 에너지
+  date: { love: 8, overall: 3 }, // 소개팅 — 애정 최우선
+  work: { work: 8, money: 5 }, // 회사 — 업무/재물
+};
+
+/**
+ * 상황 가중 델타(순수 산술·rng 무관·격리 유닛테스트 대상). export 는 결정론 가중 단위검증용.
+ * @param {import('./types').Situation|undefined} situation 상황 축
+ * @param {DomainKey} domain 도메인
+ * @returns {number} 가중 델타(부재/미매칭 → 0)
+ */
+export function situationDelta(situation, domain) {
+  const w = situation ? SITUATION_WEIGHT[situation] : null;
+  return (w && w[domain]) || 0;
+}
 
 /**
  * 타임라인 슬롯 순서(고정). 구조 토큰만 — 라벨/아이콘은 로케일/ i18n 이 소유.
@@ -151,12 +178,22 @@ function highestDomain(scores) {
  * @param {User} user 사용자
  * @param {string} date 'YYYY-MM-DD' (호출자 주입)
  * @param {object} pack 로드된 content/{locale} 콘텐츠 팩
+ * ①상황 완전차등: situation(bored·bond·party·date·work) 전달 시 시드에 `:sit:<situation>`
+ * salt(withSituation) → 종합점수·전 도메인·fragment·action·lucky·timeline 완전 분기 +
+ * SITUATION_WEIGHT 로 상황 도메인(회사→work/money, 소개팅→love…) 가중. situation **부재/미전달**
+ * → 시드 문자열 레거시와 바이트 동일 + 가중 0 → 출력 deep-equal 동결(freeze).
+ *
+ * @param {User} user 사용자
+ * @param {string} date 'YYYY-MM-DD' (호출자 주입)
+ * @param {object} pack 로드된 content/{locale} 콘텐츠 팩
  * @param {SavedPerson[]} [savedPeople] 저장된 사람(있으면 todayChemistry 산출)
+ * @param {import('./types').Situation} [situation] (optional) 상황 축 — 부재 시 레거시 동결
  * @returns {DailyFortune} 오늘의 운세
  */
-export function generateDaily(user, date, pack, savedPeople) {
+export function generateDaily(user, date, pack, savedPeople, situation) {
   // 생일이 결과에 실제로 영향을 주도록 시드에 반영(폴백: anon id).
-  const seed = hashSeed(`${user.birth || user.id}:${date}`);
+  // situation 부재 → withSituation 이 원본 문자열 그대로 반환 → 시드 바이트 동일(freeze).
+  const seed = hashSeed(withSituation(`${user.birth || user.id}:${date}`, situation));
   const rand = rng(seed);
   const persona = user.mode;
 
@@ -172,7 +209,8 @@ export function generateDaily(user, date, pack, savedPeople) {
   const scores = /** @type {any} */ ({});
   for (const d of DOMAINS) {
     const base = Math.round(((rand() + rand()) / 2) * 99) + 1;
-    scores[d] = clamp(base + elWeight);
+    // 상황 가중은 산술만(rand 추가 소비 0) → 부재 시 델타 0 → 레거시 점수 동일(freeze).
+    scores[d] = clamp(base + elWeight + situationDelta(situation, d));
   }
 
   // 2) 페르소나 보정: office/student 는 총운에 work 가중.
@@ -208,6 +246,8 @@ export function generateDaily(user, date, pack, savedPeople) {
   /** @type {DailyFortune} */
   const result = { userId: user.id, date, seed, scores, fragments, action };
   if (lucky) result.lucky = lucky;
+  // situation truthy 일 때만 세팅 → 부재 경로 출력 deep-equal 동결(freeze).
+  if (situation) result.situation = situation;
 
   // 6) (optional·하위호환) 시간대 타임라인. pack.timeline 있을 때만.
   //    ★결정론 회귀 방지: 위 rand 스트림을 절대 소비하지 않는다 — 별도 시드(rng)에서

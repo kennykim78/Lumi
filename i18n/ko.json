@@ -25,7 +25,9 @@
     "recentSection": "지난 모임",
     "savedSection": "저장한 사람",
     "emptyRecent": "모임이 끝나면 여기 기록이 남아요",
-    "emptySaved": "아직 저장한 사람이 없어요"
+    "emptySaved": "아직 저장한 사람이 없어요",
+    "selfSaved": "내 정보 저장됨",
+    "editSelf": "수정"
   },
   "history": {
     "detailTitle": "지난 모임",
@@ -165,7 +167,8 @@
     "locked": "정확한 결과는 상대가 생년월일을 넣으면 열려요",
     "inviteHint": "이 링크·코드를 상대에게 보내면 함께 완성돼요",
     "waitingPartner": "상대가 들어오길 기다리는 중…",
-    "unlocked": "둘의 케미가 완성됐어요!"
+    "unlocked": "둘의 케미가 완성됐어요!",
+    "pickSaved": "저장한 사람 중에서"
   },
   "curious": {
     "title": "그 사람, 궁금해",

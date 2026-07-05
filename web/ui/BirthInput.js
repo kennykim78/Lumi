@@ -19,8 +19,11 @@
  * @param {string} [opts.hourLabel]  생시 필드 라벨(t('birth.hourLabel'))
  * @param {string} [opts.hourUnknownLabel]  "모름" 옵션 라벨(t('saju.hourUnknown') · 1급 시민)
  * @param {Array<{value:number, label:string}>} [opts.hourOptions]  12 시진(값=대표시각 0..23·라벨=t())
+ * @param {string} [opts.value]  생일 초기 프리필 'YYYY-MM-DD'(불변 #5: 표시만 · 저장 미트리거). 미전달→빈 폼(회귀 0).
+ * @param {number|'unknown'|null} [opts.hourValue]  생시 초기 프리필(showHour 시). 미전달→null(placeholder).
  * @returns {{ el: HTMLElement, read: () => {birth:string, nickname:string, hour:(number|null)},
- *            readHour: () => (number|'unknown'|null), isValid: () => boolean, focus: () => void }}
+ *            readHour: () => (number|'unknown'|null), isValid: () => boolean, focus: () => void,
+ *            fill: (raw:{birth?:string, nickname?:string}) => void }}
  */
 export function BirthInput({
   groupLabel,
@@ -35,6 +38,8 @@ export function BirthInput({
   hourLabel = '',
   hourUnknownLabel = '',
   hourOptions = [],
+  value = '',
+  hourValue = null,
 }) {
   const group = document.createElement('div');
   group.className = 'person-group';
@@ -60,6 +65,8 @@ export function BirthInput({
   // 범위 검증(불변: 미래·비정상 연도 차단). max 는 호출자가 오늘로 주입.
   if (min) birthInput.min = min;
   if (max) birthInput.max = max;
+  // 프리필(불변 #5: 표시만 · 수정/비움 자유 · reveal 전까지 저장 미트리거). 미전달→빈 폼.
+  if (value) birthInput.value = value;
   birthField.append(birthCaption, birthInput);
   group.appendChild(birthField);
 
@@ -88,7 +95,7 @@ export function BirthInput({
       label: hourLabel,
       unknownLabel: hourUnknownLabel,
       options: hourOptions,
-      value: null,
+      value: hourValue, // 프리필(설정 저장된 생시 표시만 · 저장 미트리거)
     });
     group.appendChild(hourCtl.el);
   }
@@ -126,6 +133,15 @@ export function BirthInput({
     },
     focus() {
       birthInput.focus();
+    },
+    /**
+     * 저장 지인 빠른선택 등에서 폼을 채운다(불변 #5: 표시만 · 저장 미트리거 · reveal 시에만 저장).
+     * @param {{birth?:string, nickname?:string}} raw
+     */
+    fill(raw) {
+      if (!raw) return;
+      if (typeof raw.birth === 'string') birthInput.value = raw.birth;
+      if (nickInput && typeof raw.nickname === 'string') nickInput.value = raw.nickname;
     },
   };
 }

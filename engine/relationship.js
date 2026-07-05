@@ -13,7 +13,7 @@
  * @typedef {import('./types').Band} Band
  */
 
-import { pairSeed, rng } from './seed.js';
+import { pairSeed, rng, withSituation } from './seed.js';
 import { relation, REL_WEIGHT, elementDirection, dayNumber } from './element.js';
 import { toBand, clamp } from './score.js';
 import { personFromRaw } from './person.js';
@@ -52,9 +52,12 @@ function pickChemLine(rand, pack, a, b) {
  * @param {Person} b 다른쪽 사람
  * @param {string} ctx 컨텍스트(roomId 또는 date)
  * @param {object} [pack] 로드된 content/{locale} 콘텐츠 팩(line 선택용)
+ * @param {import('./types').Situation} [situation] (optional) 상황 축 — 부재 시 레거시 시드 동결.
+ *   명명 상황이면 pairSeed ctx 에 `:sit:<situation>` salt(withSituation) → 점수/라인 완전 분기.
+ *   정렬 대칭은 id 정렬로 유지(salt 는 ctx 에만 붙음).
  * @returns {Pairwise} 궁합 결과
  */
-export function generatePairwise(a, b, ctx, pack) {
+export function generatePairwise(a, b, ctx, pack, situation) {
   // 방어적: RawMember 가 들어와도 element/zodiac 파생.
   const pa = personFromRaw(a);
   const pb = personFromRaw(b);
@@ -62,7 +65,8 @@ export function generatePairwise(a, b, ctx, pack) {
   // 정렬로 대칭: 출력의 a/b 도 항상 같은 순서가 되도록 id 로 정렬.
   const [first, second] = [pa, pb].sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
 
-  const seed = pairSeed(first.id, second.id, ctx);
+  // situation 부재 → withSituation 이 ctx 그대로 반환 → 시드 바이트 동일(freeze).
+  const seed = pairSeed(first.id, second.id, withSituation(ctx, situation));
   const rand = rng(seed);
 
   const rel = relation(first.element, second.element);
@@ -73,7 +77,8 @@ export function generatePairwise(a, b, ctx, pack) {
   const band = toBand(score);
   const line = pickChemLine(rand, pack, first, second);
 
-  return {
+  /** @type {Pairwise} */
+  const result = {
     a: first,
     b: second,
     seed,
@@ -82,6 +87,9 @@ export function generatePairwise(a, b, ctx, pack) {
     band,
     line,
   };
+  // situation truthy 일 때만 세팅 → 부재 경로 출력 deep-equal 동결(freeze).
+  if (situation) result.situation = situation;
+  return result;
 }
 
 /**

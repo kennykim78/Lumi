@@ -60,3 +60,16 @@ export function pairSeed(aId, bId, ctx) {
   const pair = [aId, bId].sort();
   return hashSeed(`${pair[0]}:${pair[1]}:${ctx}`);
 }
+
+/**
+ * 상황(situation) 축을 시드 컨텍스트에 optional 접미 salt 로 붙인다.
+ * 불변 #3 확장: situation falsy(부재/빈값/neutral 미전달) → ctx 를 **그대로** 반환(레거시
+ * 바이트 동일 · freeze 보존). 명명 상황(bored·bond·party·date·work) → `${ctx}:sit:${situation}`
+ * salt → 시드 완전 분기. 순수·결정론(문자열 연결만·rng 미소비).
+ * @param {string} ctx 기존 시드 컨텍스트 문자열(예: `birth:date` 또는 roomId)
+ * @param {import('./types').Situation} [situation] 상황 축(부재 → salt 없음)
+ * @returns {string} salt 적용된(또는 원본 그대로의) 컨텍스트 문자열
+ */
+export function withSituation(ctx, situation) {
+  return situation ? `${ctx}:sit:${situation}` : ctx;
+}

@@ -25,7 +25,9 @@
     "recentSection": "Buổi gặp trước",
     "savedSection": "Người đã lưu",
     "emptyRecent": "[VI-TODO] Kết thúc buổi gặp, ghi chép sẽ lưu ở đây",
-    "emptySaved": "Chưa lưu người nào"
+    "emptySaved": "Chưa lưu người nào",
+    "selfSaved": "Đã lưu thông tin của bạn",
+    "editSelf": "Sửa"
   },
   "history": {
     "detailTitle": "[VI-TODO] Buổi gặp trước",
@@ -165,7 +167,8 @@
     "locked": "Kết quả chính xác sẽ mở khi người kia nhập ngày sinh",
     "inviteHint": "Gửi link hoặc mã này cho người kia để cùng hoàn thành",
     "waitingPartner": "Đang đợi người kia vào…",
-    "unlocked": "Độ hợp của hai người đã hoàn thành!"
+    "unlocked": "Độ hợp của hai người đã hoàn thành!",
+    "pickSaved": "Trong số người đã lưu"
   },
   "curious": {
     "title": "Tò mò về người ấy",
