@@ -25,6 +25,8 @@ export const EVENTS = Object.freeze({
   PARTY_TO_SAVE: 'party_to_save', // (relation) ★ 북극성 퍼널: 파티 → 사람 저장 (T6)
   SAVE_TO_RETURN: 'save_to_return', // (days_away) ★ 리텐션: 저장 보유자 익일+ 재방문 (T6)
   HISTORY_VIEW: 'history_view', // 지난 모임 상세 조회 (T6)
+  CURIOUS_OPEN: 'curious_open', // (origin: 'today'|'people'|'direct') P7 일방향 관계 카드 진입
+  CURIOUS_RESULT: 'curious_result', // P7 일방향 결과 도달(마운트당 1회)
 });
 
 /** gtag 존재 여부(스니펫 미적재/CI 환경에서 안전). */
@@ -122,6 +124,19 @@ export function trackSaveToReturn(daysAway) {
 /** 지난 모임 상세(유효 스냅샷) 조회 1회. */
 export function trackHistoryView() {
   track(EVENTS.HISTORY_VIEW);
+}
+
+/**
+ * ★ P7 일방향 관계 카드(그 사람, 궁금해) 진입 1회. 상대는 알 수 없는 조회(서버 흔적 0).
+ * @param {'today'|'people'|'direct'} origin 진입 출처(심심 오늘·저장된 사람·직접)
+ */
+export function trackCuriousOpen(origin) {
+  track(EVENTS.CURIOUS_OPEN, { origin });
+}
+
+/** ★ P7 일방향 결과 도달(화면 마운트당 1회 · 중복 가드는 호출부). */
+export function trackCuriousResult() {
+  track(EVENTS.CURIOUS_RESULT);
 }
 
 /**

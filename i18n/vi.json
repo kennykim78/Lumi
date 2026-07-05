@@ -167,6 +167,23 @@
     "waitingPartner": "Đang đợi người kia vào…",
     "unlocked": "Độ hợp của hai người đã hoàn thành!"
   },
+  "curious": {
+    "title": "Tò mò về người ấy",
+    "intro": "Hé nhìn dòng chảy hôm nay của bạn với người bạn đang để tâm",
+    "privacyNote": "Chỉ mình bạn thấy điều này. Người kia không nhận bất kỳ thông báo nào",
+    "needSelf": "Nhập ngày sinh của bạn trước để xem dòng chảy với người ấy",
+    "selfGateCta": "Nhập ngày sinh của tôi",
+    "pickTitle": "Bạn tò mò về ai?",
+    "pickSaved": "Trong số người đã lưu",
+    "pickNew": "Nhập người mới",
+    "reveal": "Xem dòng chảy hôm nay",
+    "selfLabel": "Tôi",
+    "flowHeader": "Dòng chảy hôm nay",
+    "approachHeader": "Cách tiếp cận",
+    "saveNudge": "Lưu người này để xem dòng chảy mỗi ngày",
+    "todayEntry": "Người ấy, hôm nay thế nào?",
+    "peopleEntry": "Dòng chảy hôm nay"
+  },
   "summon": {
     "title": "Triệu hồi hợp gu",
     "line": "Hợp gu nhất với bạn là {zodiac} · khí {element}",

@@ -14,9 +14,11 @@
  * @param {(relation?:string) => string} [opts.relationLabel] relation → 라벨(호출부 t() 주입)
  * @param {string} [opts.deleteLabel] 삭제 버튼 라벨(t('people.delete')) — onDelete 와 함께
  * @param {(id:string) => void} [opts.onDelete] 삭제 실행(호출부가 deletePerson+재렌더)
+ * @param {string} [opts.actionLabel] 부가 액션 라벨(t() 값) — onAction 과 함께(예 P7 "오늘의 흐름")
+ * @param {(id:string) => void} [opts.onAction] 부가 액션 실행(호출부가 라우팅 등). 내부 id 는 호출부만 소비(미표시)
  * @returns {HTMLElement}
  */
-export function PersonCard({ person, anonymousLabel = '', relationLabel, deleteLabel = '', onDelete }) {
+export function PersonCard({ person, anonymousLabel = '', relationLabel, deleteLabel = '', onDelete, actionLabel = '', onAction }) {
   const el = document.createElement('article');
   el.className = 'card person-card';
 
@@ -37,6 +39,16 @@ export function PersonCard({ person, anonymousLabel = '', relationLabel, deleteL
   }
 
   el.appendChild(body);
+
+  // 부가 액션(선택적 — 예 P7 "오늘의 흐름"). 내부 id 는 콜백 인자로만 전달(카드에 미표시).
+  if (typeof onAction === 'function' && actionLabel) {
+    const act = document.createElement('button');
+    act.type = 'button';
+    act.className = 'btn btn--ghost person-card__action tap';
+    act.textContent = actionLabel;
+    act.addEventListener('click', () => onAction(person.id));
+    el.appendChild(act);
+  }
 
   // 삭제(선택적 — 사람 화면 전용). ghost 버튼, 접근성 aria-label.
   if (typeof onDelete === 'function') {

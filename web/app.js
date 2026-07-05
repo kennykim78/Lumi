@@ -29,6 +29,8 @@ import {
   trackPartyToSave,
   trackSaveToReturn,
   trackHistoryView,
+  trackCuriousOpen,
+  trackCuriousResult,
   setSavedCountProperty,
 } from './analytics.js';
 import { SituationCard } from './ui/SituationCard.js';
@@ -154,6 +156,13 @@ let _todayEmphasis = null;
  * @type {string|null}
  */
 let _situation = null;
+
+/**
+ * P7 "그 사람, 궁금해" 진입 출처 핸드오프(curious_open origin 계측용 · _situation 패턴).
+ * 서브 진입(심심 오늘·저장된 사람)이 설정, renderCurious 가 1회 소비. 없으면 'direct'.
+ * @type {('today'|'people')|null}
+ */
+let _curiousOrigin = null;
 
 /* ── DOM 헬퍼 (노출 텍스트는 호출부에서 t()로 주입) ─────────────── */
 
@@ -291,6 +300,12 @@ function renderHome() {
           person: p,
           anonymousLabel: t('people.anonymous'),
           relationLabel: personRelationLabel,
+          // F5(b) P7 서브 진입: 홈 저장 seam 에서도 프리셀렉트 curious 진입(불변 #5 활용처).
+          actionLabel: t('curious.peopleEntry'),
+          onAction: (id) => {
+            _curiousOrigin = 'people';
+            location.hash = `#/curious?p=${encodeURIComponent(id)}`;
+          },
         })
       );
     }
@@ -911,6 +926,18 @@ function renderToday() {
     cta.textContent = t('today.retry');
   });
 
+  // F5(a) P7 서브 진입: 심심(bored) 오늘 화면 하단 "그 사람, 오늘 어때?" 카드형 진입.
+  //   §2.3 1차 권장 경로 — 6번째 상황 카드 신설 없이 서브 진입으로만 curious 도달.
+  if (situation === 'bored') {
+    const entry = el('button', 'btn btn--ghost btn--block tap', t('curious.todayEntry'));
+    entry.type = 'button';
+    entry.addEventListener('click', () => {
+      _curiousOrigin = 'today';
+      location.hash = '#/curious';
+    });
+    wrap.appendChild(entry);
+  }
+
   return wrap;
 }
 
@@ -1349,6 +1376,257 @@ function renderCouple() {
   });
 
   return wrap;
+}
+
+/**
+ * 💭 P7 "그 사람, 궁금해"(일방향 관계 카드) — #/curious·#/curious?p=<저장 id>.
+ *
+ * 일방향 = 상대는 이 조회를 절대 알 수 없다. 전 계산은 클라 엔진(generatePairwise·relationAxes).
+ * ★ 프라이버시(엄수): 이 화면은 api/room.php·api/report.php·roomClient·report·신규 POST 를
+ *   절대 호출하지 않는다(방 생성 0·폴링 0·서버 흔적 0 → 상대 통지 불가). 공유 버튼 없음(당사자
+ *   노출 금지). 내부 id·원시 생년 미표시. daily-people good/mid/caution 만(매운맛·민감 0).
+ * ★ 신규 엔진 0 — 전부 기존 재사용(generatePairwise·relationAxes·tier7·daily-people 픽 로직).
+ * ★ 승격 여지(§2.3): 반응 검증 후 홈 6번째 상황 카드로 승격 가능. 지금은 서브 진입으로만 도달.
+ * 불변 #5(선입력 강요 0): self·타깃 모두 저장 없이 즉석 입력으로 결과 도달 가능.
+ * @param {{p:string|null}} query #/curious?p=<저장 id> 파라미터(타깃 프리셀렉트)
+ * @returns {HTMLElement}
+ */
+function renderCurious(query = {}) {
+  // 진입 계측 1회(origin=today|people|direct). 서브 진입 핸드오프 우선, 없으면 p 유무로 추정.
+  const origin = _curiousOrigin || (query && query.p ? 'people' : 'direct');
+  _curiousOrigin = null;
+  trackCuriousOpen(origin);
+
+  const wrap = el('section', 'stack--loose stack');
+
+  // 결과 도달 계측 마운트당 1회 가드.
+  let resultTracked = false;
+
+  // 화면 전체를 상태에 따라 다시 그린다(self 게이트 통과 후 재호출).
+  const draw = () => {
+    wrap.replaceChildren();
+    wrap.appendChild(screenHeader(t('curious.title')));
+    wrap.appendChild(el('p', 't-body t-muted', t('curious.intro')));
+    // 프라이버시 한 줄 고지(상대 무통지) — 항상 노출.
+    wrap.appendChild(el('p', 't-caption t-faint', t('curious.privacyNote')));
+
+    const self = getSelfPerson();
+    if (!self) {
+      // F3 self 게이트: 내 생일 미보유 → 안내 + 인라인 입력(강요 0). 입력 후 재렌더.
+      wrap.appendChild(curiousSelfGate(() => draw()));
+      return;
+    }
+
+    // F2 타깃 선택 + F4 결과.
+    const resultSlot = el('div', 'stack');
+    const markResult = () => {
+      if (resultTracked) return;
+      resultTracked = true;
+      trackCuriousResult();
+    };
+    wrap.appendChild(curiousTargetPicker(self, query, resultSlot, markResult));
+    wrap.appendChild(resultSlot);
+  };
+  draw();
+  return wrap;
+}
+
+/**
+ * F3 self 게이트 — 내 생년월일 인라인 입력(선입력 강요 0). 저장 시 getSoloUser 로 로컬 저장
+ * (부산물 · 서버 미전송), onDone 콜백으로 화면 재렌더. today 화면 유도가 아니라 인라인 seam.
+ * @param {() => void} onDone 저장 성공 후 재렌더
+ * @returns {HTMLElement}
+ */
+function curiousSelfGate(onDone) {
+  const box = el('section', 'stack--tight stack');
+  box.appendChild(el('p', 't-body-relaxed t-muted', t('curious.needSelf')));
+  const input = BirthInput({
+    groupLabel: '',
+    birthLabel: t('birth.label'),
+    birthHint: t('birth.hint'),
+    showNickname: false,
+    max: todayStr(), // 미래 생일 차단(P0-2)
+  });
+  box.appendChild(input.el);
+  const note = el('p', 'form-note');
+  note.hidden = true;
+  box.appendChild(note);
+  const cta = el('button', 'btn btn--primary btn--block tap', t('curious.selfGateCta'));
+  cta.type = 'button';
+  cta.addEventListener('click', () => {
+    const { birth } = input.read();
+    if (!birth || !input.isValid()) {
+      note.hidden = false;
+      note.textContent = t('birth.invalid');
+      return;
+    }
+    // 내 생일 로컬 저장(부산물 · getSoloUser 가 setSelfBirth 수행). 서버 전송 0.
+    getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
+    onDone();
+  });
+  box.appendChild(cta);
+  return box;
+}
+
+/**
+ * F2 타깃 선택 — (a)저장된 사람 목록(내부 id·생년 미노출) 또는 (b)즉석 생일 입력.
+ * ?p=<저장 id> 프리셀렉트 시 즉시 결과. 저장 0명이어도 즉석 입력으로 결과 도달(불변 #5).
+ * @param {object} self getSelfPerson() Person
+ * @param {{p:string|null}} query
+ * @param {HTMLElement} resultSlot 결과 렌더 슬롯
+ * @param {() => void} markResult 결과 도달 계측(마운트당 1회)
+ * @returns {HTMLElement}
+ */
+function curiousTargetPicker(self, query, resultSlot, markResult) {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('curious.pickTitle')));
+
+  const people = listPeople().filter((p) => p && p.birth);
+
+  // 프리셀렉트: ?p=<저장 id> 가 존재하는 사람이면 즉시 결과(저장된 사람 타깃 → 넛지 생략).
+  const pre = query && query.p ? people.find((p) => p.id === query.p) : null;
+  if (pre) {
+    showCuriousResult(self, pre, true, resultSlot, markResult);
+  }
+
+  // (a) 저장된 사람 목록(있을 때만) — 선택형 카드. 닉네임·relation 라벨만(내부 id·생년 미표시).
+  if (people.length > 0) {
+    section.appendChild(el('div', 'today-card__section-label t-label t-muted', t('curious.pickSaved')));
+    const list = el('div', 'stack');
+    for (const p of people) {
+      list.appendChild(
+        PersonCard({
+          person: p,
+          anonymousLabel: t('people.anonymous'),
+          relationLabel: personRelationLabel,
+          actionLabel: t('curious.peopleEntry'),
+          onAction: () => showCuriousResult(self, p, true, resultSlot, markResult),
+        })
+      );
+    }
+    section.appendChild(list);
+  }
+
+  // (b) 즉석 입력(항상 노출 — 불변 #5: 저장 없어도 진행). 생일+선택 닉네임, 미래 차단.
+  section.appendChild(el('div', 'today-card__section-label t-label t-muted', t('curious.pickNew')));
+  const input = BirthInput({
+    groupLabel: '',
+    birthLabel: t('birth.label'),
+    birthHint: t('birth.hint'),
+    nicknameLabel: t('birth.nickname'),
+    nicknameHint: t('birth.nicknameHint'),
+    max: todayStr(),
+  });
+  section.appendChild(input.el);
+  const note = el('p', 'form-note');
+  note.hidden = true;
+  section.appendChild(note);
+  const cta = el('button', 'btn btn--primary btn--block tap', t('curious.reveal'));
+  cta.type = 'button';
+  cta.addEventListener('click', () => {
+    const { birth, nickname } = input.read();
+    if (!birth || !input.isValid()) {
+      note.hidden = false;
+      note.textContent = t('birth.invalid');
+      return;
+    }
+    note.hidden = true;
+    // 즉석 입력 타깃(저장 안 됨) → 결과 하단 저장 넛지 노출(불변 #5 부산물).
+    showCuriousResult(self, { nickname, birth }, false, resultSlot, markResult);
+  });
+  section.appendChild(cta);
+
+  return section;
+}
+
+/** F4 흐름 픽 — daily-people 셀에서 결정론 라인 1개(fillDailyPeople 로직 재사용). @returns {string} */
+function pickDailyPeopleLine(pack, band, relation, selfId, targetId, date, salt = '') {
+  const cell = pack && pack[band] && Array.isArray(pack[band][relation]) ? pack[band][relation] : [];
+  if (cell.length === 0) return '';
+  const seed = hashSeed(`${selfId}-${targetId}:${date}${salt}`);
+  return cell[((seed % cell.length) + cell.length) % cell.length];
+}
+
+/**
+ * F4 결과 조립(couple 렌더의 축소·일방향판) — 흐름 라인 + 다가가는 법 + 관계 5축 + 등급 라벨.
+ * 결정론·memo(같은 self·target·오늘 = 항상 동일). daily-people·relation-axes 만 사용(신규 콘텐츠 0).
+ * ★ 프라이버시: room/report/신규 POST 호출 0. 저장은 즉석 타깃일 때만 saveRowFor(사용자 클릭).
+ * @param {object} self Person(나)
+ * @param {{id?:string, nickname?:string, birth:string, relation?:string}} targetRaw 타깃
+ * @param {boolean} fromSaved 저장된 사람 타깃 여부(true 면 저장 넛지 생략)
+ * @param {HTMLElement} resultSlot
+ * @param {() => void} markResult 결과 도달 계측
+ */
+async function showCuriousResult(self, targetRaw, fromSaved, resultSlot, markResult) {
+  const date = todayStr();
+  const language = getLanguage();
+
+  // 타깃 Person. 즉석 입력은 couple 규약대로 생년+닉네임에서 id 파생(제3자 · 생시 미부착=3주).
+  const raw = fromSaved
+    ? targetRaw
+    : { id: `p:${targetRaw.birth}:${targetRaw.nickname || ''}`, birth: targetRaw.birth, nickname: targetRaw.nickname || '' };
+  const target = personFromRaw(raw);
+  const displayName = raw.nickname || t('people.anonymous');
+  // relation: 저장된 사람의 relation(friend/partner/work/group), 즉석은 friend 폴백(dailyPeople 규약).
+  const relation = DAILY_RELATIONS.includes(targetRaw.relation) ? targetRaw.relation : 'friend';
+
+  // ★ 표시명 폴백(boardView.withDisplayNames 규약) — 관계 5축 텍스트 {A}{B} 치환 시 닉네임 없는
+  //   self(=self-gate 입력 · 닉네임 0)가 raw 내부 anon id 로 노출되는 결함 차단(불변·PersonCard 규약).
+  //   ★ person.id 는 불변(memo키·hashSeed·pairSeed 계약) — nickname(표시명)만 로케일 라벨로 교체.
+  //   fillTemplate 은 nickname||id 폴백이라, 닉네임을 채워두면 내부 id 가 절대 표시명에 새지 않는다.
+  const selfDisplay = self.nickname ? self : { ...self, nickname: t('curious.selfLabel') };
+  const targetDisplay = target.nickname ? target : { ...target, nickname: t('people.anonymous') };
+
+  const dailyPack = await loadDailyPeoplePack(language);
+  const axesPack = await loadRelationAxesPack(language);
+  const enginePack = { chemistry: [] };
+
+  const sortedKey = [self.id, target.id].sort().join('|');
+  // ★ 궁합 memo — couple 과 동일 키 스킴 재사용(같은 페어+ctx 동일 결과 · 회귀 0). id 불변이라 표시명
+  //   폴백은 score/band/시드에 무영향(닉네임은 line 치환 전용 · 여기 enginePack.chemistry 빈 풀).
+  const pw = memo(`curious:${sortedKey}:${date}`, () => generatePairwise(selfDisplay, targetDisplay, date, enginePack));
+  // 관계 5축(couple 과 동일 relaxes: 스트림 · date ctx → 시드 계약 무변경). 표시명 폴백 person 으로 치환.
+  const rax = memo(`relaxes:${sortedKey}:${date}`, () =>
+    relationAxes(selfDisplay, targetDisplay, date, { 'relation-axes': axesPack || {} })
+  );
+  // 등급 라벨 = grade.default[tier7(score)](상황 null → default 어휘).
+  const grades = axesPack && axesPack.grade ? axesPack.grade.default : null;
+  const gradeLabel = grades ? grades[tier7(pw.score)] || '' : '';
+
+  // 흐름·다가가는 법 = daily-people 풀에서 결정론 픽(신규 콘텐츠 0). 다가가는 법은 salt 로 다른 라인.
+  const flowLine = pickDailyPeopleLine(dailyPack, pw.band, relation, self.id, target.id, date);
+  const approachLine = pickDailyPeopleLine(dailyPack, pw.band, relation, self.id, target.id, date, ':approach');
+
+  const result = el('section', 'stack--tight stack');
+  result.appendChild(el('h2', 't-h2', displayName));
+
+  if (flowLine) {
+    const box = el('div', 'box-alt stack--tight');
+    box.appendChild(el('div', 'today-card__section-label t-label t-muted', t('curious.flowHeader')));
+    box.appendChild(el('p', 't-body', applyLocaleText(flowLine, language)));
+    result.appendChild(box);
+  }
+  // 다가가는 법은 흐름과 다른 라인일 때만(풀 1개면 중복 회피 → 생략, graceful).
+  if (approachLine && approachLine !== flowLine) {
+    const box = el('div', 'box-alt stack--tight');
+    box.appendChild(el('div', 'today-card__section-label t-label t-muted', t('curious.approachHeader')));
+    box.appendChild(el('p', 't-body', applyLocaleText(approachLine, language)));
+    result.appendChild(box);
+  }
+
+  // 관계 5축(상황 null → default 순서·어휘). 팩 부재 축은 스킵(graceful).
+  result.appendChild(relationAxesSection(rax, applyLocaleText(gradeLabel, language), null));
+
+  // 저장 넛지(불변 #5): 즉석 입력 타깃일 때만 — 강요 아님. 저장된 사람은 생략.
+  if (!fromSaved) {
+    const nudge = el('div', 'stack--tight stack');
+    nudge.appendChild(el('p', 't-caption t-faint', t('curious.saveNudge')));
+    nudge.appendChild(saveRowFor({ nickname: raw.nickname, birth: raw.birth }));
+    result.appendChild(nudge);
+  }
+
+  resultSlot.replaceChildren(result);
+  markResult();
 }
 
 /**
@@ -1944,6 +2222,12 @@ function renderPeople() {
           person: p,
           anonymousLabel: t('people.anonymous'),
           relationLabel: personRelationLabel,
+          // F5(b) P7 서브 진입: 저장된 사람 → 프리셀렉트 curious(#/curious?p=<id>). 불변 #5 활용처.
+          actionLabel: t('curious.peopleEntry'),
+          onAction: (id) => {
+            _curiousOrigin = 'people';
+            location.hash = `#/curious?p=${encodeURIComponent(id)}`;
+          },
           deleteLabel: t('people.delete'),
           onDelete: (id) => {
             deletePerson(id);
@@ -2382,8 +2666,26 @@ async function renderHistoryReplay(snap, slot) {
 /* ── 라우터 ─────────────────────────────────────────────────────── */
 
 /** hash → {render}. /party/:id 파라미터 분해. */
+/**
+ * 해시 쿼리 문자열 → { p } (curious 타깃 프리셀렉트). URLSearchParams 실패는 안전 폴백.
+ * @param {string} queryStr 'p=xxx' 형태(선행 '?' 제거된 상태)
+ * @returns {{p:string|null}}
+ */
+function parseQuery(queryStr) {
+  try {
+    const params = new URLSearchParams(queryStr || '');
+    return { p: params.get('p') || null };
+  } catch {
+    return { p: null };
+  }
+}
+
 function resolve(hash) {
-  const path = (hash || '#/').replace(/^#/, '') || '/';
+  const full = (hash || '#/').replace(/^#/, '') || '/';
+  // 쿼리 분리(#/curious?p=<id>) — 다른 라우트는 '?' 없어 회귀 0. path 만 세그먼트 분해.
+  const qIdx = full.indexOf('?');
+  const path = qIdx >= 0 ? full.slice(0, qIdx) : full;
+  const queryStr = qIdx >= 0 ? full.slice(qIdx + 1) : '';
   const seg = path.split('/').filter(Boolean); // ['party','abc'] 등
 
   if (seg.length === 0) return () => renderHome();
@@ -2392,6 +2694,9 @@ function resolve(hash) {
       return () => renderToday();
     case 'couple':
       return () => renderCouple();
+    case 'curious':
+      // 💭 P7 일방향 관계 카드. 홈 상황 그리드 미노출(서브 진입으로만) · ?p=<id> 타깃 프리셀렉트.
+      return () => renderCurious(parseQuery(queryStr));
     case 'party':
       return () => renderParty(seg[1]); // :id (옵션)
     case 'share':
