@@ -111,6 +111,27 @@ function pickTimelineFragment(rand, timelinePack, slot, band) {
   return pool[Math.floor(rand() * pool.length)];
 }
 
+/**
+ * (E5) 총운(overall) 2파트 조립: observe(관찰)+advise(조언)을 각각 픽해 연결.
+ * pack.overallParts[band]({observe,advise}) 또는 general 폴백. 파트 풀 부재 → rng 미소비 skip.
+ * 조립 불가(전 파트 부재)면 '' → 호출부가 기존 단일 픽으로 폴백(하위호환·팩 출력 불변).
+ * ★데일리 시드 계약 유지: 별도 격리 스트림(`${seed}:overall`)만 소비 → scores·타 도메인·
+ * action·lucky·timeline 출력 1비트 불변(freeze).
+ * @param {() => number} rand overall 전용 격리 스트림 난수
+ * @param {object|null} node { observe?:string[], advise?:string[] } band 노드
+ * @returns {string} 조립된 총운('' = 조립 불가)
+ */
+function assembleOverall(rand, node) {
+  if (!node) return '';
+  const out = [];
+  for (const part of ['observe', 'advise']) {
+    const pool = node[part];
+    if (!Array.isArray(pool) || pool.length === 0) continue; // rng 미소비 skip
+    out.push(pool[Math.floor(rand() * pool.length)]);
+  }
+  return out.join(' ');
+}
+
 /** 가장 낮은/높은 도메인. */
 function lowestDomain(scores) {
   return DOMAINS.reduce((lo, d) => (scores[d] < scores[lo] ? d : lo), DOMAINS[0]);
@@ -165,6 +186,16 @@ export function generateDaily(user, date, pack, savedPeople) {
   const fragments = /** @type {any} */ ({});
   for (const d of DOMAINS) {
     fragments[d] = pickFragment(rand, pack, d, toBand(scores[d]), persona);
+  }
+
+  // 3b) (optional·하위호환) 총운 2파트 조립. pack.overallParts 있을 때만 overall 덮어씀.
+  //    ★별도 격리 스트림(`${seed}:overall`) — 위 rand 스트림 미소비 → scores·타 도메인·
+  //    action·lucky·timeline 출력 불변(freeze). 조립 불가('')면 단일 픽 유지(팩 부재 호환).
+  if (pack && pack.overallParts) {
+    const oRand = rng(hashSeed(`${seed}:overall`));
+    const node = pack.overallParts[toBand(scores.overall)] || pack.overallParts.general;
+    const assembled = assembleOverall(oRand, node);
+    if (assembled) fragments.overall = assembled;
   }
 
   // 4) 오늘의 행동: 50% 약점 / 50% 강점 도메인.

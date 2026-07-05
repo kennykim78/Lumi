@@ -330,10 +330,49 @@
       "summary": "우리 관계 한눈에",
       "strengths": "잘 맞는 결",
       "frictions": "주의할 결",
-      "advice": "오늘의 조언"
+      "advice": "오늘의 조언",
+      "hero": "우리 관계 한 줄 정의",
+      "breakdown": "점수는 이렇게 만들어졌어요",
+      "phaseLove": "연애로 본 우리",
+      "phaseFriend": "친구로 본 우리",
+      "phaseWork": "일로 본 우리",
+      "dialog": "대화 처방",
+      "forecastWeek": "이번 주 흐름",
+      "forecastMonth": "이번 달 흐름",
+      "hourHabit": "시주로 본 관계 습관",
+      "numPair": "두 사람의 생명수"
     },
     "reasons": {
       "title": "다섯 갈래로 짚어본 근거"
+    },
+    "dialog": {
+      "recommend": "이런 말을 건네보세요",
+      "avoid": "이런 말은 피하세요"
+    },
+    "breakdown": {
+      "up": "끌어올리는 결",
+      "flat": "무난한 결",
+      "down": "조심할 결"
+    },
+    "elementDir": {
+      "aFeedsB": "서로를 북돋는 흐름",
+      "bFeedsA": "서로를 북돋는 흐름",
+      "aControlsB": "밀고 당기는 흐름",
+      "bControlsA": "밀고 당기는 흐름",
+      "same": "같은 결의 흐름",
+      "neutral": "잔잔한 흐름"
+    },
+    "hourHabit": {
+      "badge": "시주 정밀 분석"
+    },
+    "toc": {
+      "title": "이 리포트 목차"
+    },
+    "preview": {
+      "title": "리포트에 담기는 내용",
+      "hint": "열다섯 갈래로 두 사람 관계를 깊이 있게 풀어드려요",
+      "hourNote": "생시를 입력해 시주 정밀 분석이 포함돼요",
+      "lockedTeaser": "결제하면 전체 내용을 볼 수 있어요"
     }
   },
   "save": {

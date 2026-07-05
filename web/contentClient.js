@@ -315,6 +315,18 @@ export async function loadFortunePack(locale) {
   if (timeline && typeof timeline === 'object' && !Array.isArray(timeline)) {
     pack.timeline = timeline;
   }
+  // (P9) 총운 2파트 조립 어댑터: fortune fragments 의 확장 필드 observe/advise(콘텐츠 스키마)를
+  // 엔진 계약 pack.overallParts[band]={observe[],advise[]} 로 파생. 필드 없는 팩(구팩·vi)이면
+  // 미첨부 → 엔진이 기존 단일 픽 폴백(출력 불변·하위호환).
+  const overallParts = {};
+  for (const f of pack.fragments) {
+    if (f.domain !== 'overall' || (!f.observe && !f.advise)) continue;
+    const band = f.band || 'general';
+    const node = overallParts[band] || (overallParts[band] = { observe: [], advise: [] });
+    if (typeof f.observe === 'string') node.observe.push(f.observe);
+    if (typeof f.advise === 'string') node.advise.push(f.advise);
+  }
+  if (Object.keys(overallParts).length > 0) pack.overallParts = overallParts;
   return pack;
 }
 

@@ -83,3 +83,15 @@ export function sajuProfile(birth, hour) {
   }
   return { pillars, counts, dominant, lacking, pillarCount: hasHour ? 4 : 3 };
 }
+
+/**
+ * 사주 프로필의 시주(時柱) 천간 오행 키. 시주 부재(3주) → null.
+ * sajuProfile 출력을 변형하지 않는 순수 파생자(리포트 시주 문단 키축·P9). rng 미소비.
+ * @param {ReturnType<typeof sajuProfile>} profile sajuProfile 결과
+ * @returns {Element|null} 시주 천간 오행('wood'..'water') 또는 시주 부재 시 null
+ */
+export function hourElement(profile) {
+  const hour = profile && profile.pillars && profile.pillars.hour;
+  if (!Array.isArray(hour)) return null;
+  return STEM_EL[hour[0]];
+}

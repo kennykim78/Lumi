@@ -184,6 +184,56 @@ export interface PairwiseReport {
   element: { aToB: Relation; bToA: Relation };
   sections: ReportSection[];
   reasons: ReportReasonSection[];
+
+  /* ── P9 신규 섹션(전부 optional·하위호환) ────────────────────────────
+   * 전부 pack.report 하위 신규 키가 있을 때만 present(부재 → 필드 자체 생략).
+   * 각 텍스트 섹션은 자기 격리 시드 스트림 1개로 intro/core/action 조립(레버 2) — 레거시
+   * sections/reasons 바이트 동결. 개인화 슬롯({ZODIAC_*} 등)은 web localeText 가 해소(불변 #1). */
+
+  /** 개인화 facts(레버 7) — 순수 인덱스/키만(한글 0). pack.report 있을 때 present. */
+  facts?: ReportFacts;
+  /** 점수 분해(레버 6) — 5축 기여 방향. pack.report 있을 때 present. */
+  breakdown?: ReportBreakdownItem[];
+  /** header 서술(점수 분해 문단). pack.report.breakdown(lead·synth) 풀 있을 때. */
+  header?: string;
+  /** hero 관계 한 줄 정의. pack.report.hero 있을 때. */
+  hero?: string;
+  /** 국면 문단(연애·우정·일). pack.report.phases 있을 때. */
+  phases?: { love: string; friend: string; work: string };
+  /** 대화 처방. pack.report.dialog 있을 때. */
+  dialog?: { recommend: string; avoid: string };
+  /** 관계 흐름 예보(주·달). pack.report.forecast 있을 때(asOf 주면 시간 재생성). */
+  forecast?: { week: string; month: string };
+  /** 시주 관계 습관. self(정렬상 first) 생시 有(pillarCount===4) + pack.report.hourHabit 있을 때만. */
+  hourHabit?: string;
+  /** 생명수 페어 문단. pack.report.numPair 있을 때. */
+  numPair?: string;
+}
+
+/**
+ * 개인화 facts(레버 7) — 순수 데이터(인덱스·키). 한글·로케일 텍스트 0.
+ * web applyLocaleText 가 {ZODIAC_A}(KR토끼/VN고양이)·{ELEMENT_*}·{STAR_*}·{LIFEPATH_*} 슬롯 해소.
+ */
+export interface ReportFacts {
+  zodiacA: number;
+  zodiacB: number;
+  elementA: Element;
+  elementB: Element;
+  elementDir: 'aFeedsB' | 'bFeedsA' | 'aControlsB' | 'bControlsA' | 'same' | 'neutral';
+  starA: string;
+  starB: string;
+  lifePathA: number;
+  lifePathB: number;
+}
+
+/**
+ * 점수 분해(레버 6) 1축. reasons 축키 파생 정성 방향(정확 점수 산식 재구성 아님).
+ * direction: 'up' 상승 기여 · 'flat' 중립 · 'down' 하락 기여. web 가 축 라벨 t() 병기.
+ */
+export interface ReportBreakdownItem {
+  axis: 'zodiac' | 'element' | 'saju' | 'star' | 'tarot';
+  direction: 'up' | 'flat' | 'down';
+  key: string;
 }
 
 /**
@@ -213,6 +263,37 @@ export interface ReportPack {
     star?: Partial<Record<'same' | 'synergy' | 'tension' | 'neutral', string[]>>;
     tarot?: Partial<Record<'upright' | 'reversed', string[]>>;
   };
+
+  /* ── P9 신규 조립 풀(append-only·상호 배타 키). 부재 → 해당 신규 섹션 생략(graceful). ──
+   * 3파트 조립: { intro, core, action } · 2파트: { observe, advise } / { lead, synth }.
+   * band 노드({good|mid|caution|general}) 아래 파트 배열. 각 항목은 {A}{B} 토큰 + 개인화 슬롯. */
+
+  /** header 서술(점수 분해) — band 무관 lead+synth 2파트. */
+  breakdown?: Partial<Record<'lead' | 'synth', string[]>>;
+  /** hero 관계 한 줄 정의 — band × intro/core/action. */
+  hero?: Partial<Record<Band | 'general', AssembledParts3>>;
+  /** 국면 문단 — phase × band × intro/core/action. */
+  phases?: Partial<Record<'love' | 'friend' | 'work', Partial<Record<Band | 'general', AssembledParts3>>>>;
+  /** 대화 처방 — recommend/avoid × band × intro/core/action. */
+  dialog?: Partial<Record<'recommend' | 'avoid', Partial<Record<Band | 'general', AssembledParts3>>>>;
+  /** 흐름 예보 — week/month × band × observe/advise. */
+  forecast?: Partial<Record<'week' | 'month', Partial<Record<Band | 'general', AssembledParts2>>>>;
+  /** 시주 습관 — 시주 오행 키 × intro/core/action(band 무관). */
+  hourHabit?: Partial<Record<Element, AssembledParts3>>;
+  /** 생명수 페어 — 공명키 × intro/core/action. */
+  numPair?: Partial<Record<'resonance' | 'harmony' | 'tension' | 'master', AssembledParts3>>;
+}
+
+/** 3파트 조립 노드. 파트 풀 부재 → 그 파트 skip(rng 미소비). */
+export interface AssembledParts3 {
+  intro?: string[];
+  core?: string[];
+  action?: string[];
+}
+/** 2파트 조립 노드(forecast). */
+export interface AssembledParts2 {
+  observe?: string[];
+  advise?: string[];
 }
 
 /* ── 파티: 방 / 케미 보드 ───────────────────────────────────────── */
@@ -328,6 +409,19 @@ export interface TimelinePack {
   afternoon?: Partial<Record<Band | 'general', string[]>>;
   evening?: Partial<Record<Band | 'general', string[]>>;
   night?: Partial<Record<Band | 'general', string[]>>;
+}
+
+/**
+ * (P9 E5) fortune 팩의 `overallParts` — 총운(overall) 2파트 조립 풀. band × { observe, advise }.
+ * 있으면 generateDaily 가 별도 격리 스트림(`${seed}:overall`)으로 관찰+조언을 조립해 fragments.overall
+ * 을 덮어쓴다(데일리 시드 hashSeed(birth:date) 불변). 부재 시 기존 단일 fragment 픽 폴백(출력 불변).
+ * band 풀 부재 → general 폴백. 파트 풀 부재 → 그 파트 skip. 조립 불가('') → 단일 픽 유지.
+ */
+export interface OverallPartsPack {
+  good?: AssembledParts2;
+  mid?: AssembledParts2;
+  caution?: AssembledParts2;
+  general?: AssembledParts2;
 }
 
 /* ── 관계 다축 (P1 R1~R5) ──────────────────────────────────────────

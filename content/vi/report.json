@@ -83,5 +83,68 @@
     "tarot": {
       "upright": [], "reversed": []
     }
+  },
+  "hero": {
+    "good": { "intro": [], "core": [], "action": [] },
+    "mid": { "intro": [], "core": [], "action": [] },
+    "caution": { "intro": [], "core": [], "action": [] }
+  },
+  "breakdown": {
+    "lead": [],
+    "synth": []
+  },
+  "phases": {
+    "love": {
+      "good": { "intro": [], "core": [], "action": [] },
+      "mid": { "intro": [], "core": [], "action": [] },
+      "caution": { "intro": [], "core": [], "action": [] }
+    },
+    "friend": {
+      "good": { "intro": [], "core": [], "action": [] },
+      "mid": { "intro": [], "core": [], "action": [] },
+      "caution": { "intro": [], "core": [], "action": [] }
+    },
+    "work": {
+      "good": { "intro": [], "core": [], "action": [] },
+      "mid": { "intro": [], "core": [], "action": [] },
+      "caution": { "intro": [], "core": [], "action": [] }
+    }
+  },
+  "dialog": {
+    "recommend": {
+      "good": { "intro": [], "core": [], "action": [] },
+      "mid": { "intro": [], "core": [], "action": [] },
+      "caution": { "intro": [], "core": [], "action": [] }
+    },
+    "avoid": {
+      "good": { "intro": [], "core": [], "action": [] },
+      "mid": { "intro": [], "core": [], "action": [] },
+      "caution": { "intro": [], "core": [], "action": [] }
+    }
+  },
+  "forecast": {
+    "week": {
+      "good": { "observe": [], "advise": [] },
+      "mid": { "observe": [], "advise": [] },
+      "caution": { "observe": [], "advise": [] }
+    },
+    "month": {
+      "good": { "observe": [], "advise": [] },
+      "mid": { "observe": [], "advise": [] },
+      "caution": { "observe": [], "advise": [] }
+    }
+  },
+  "hourHabit": {
+    "wood": { "intro": [], "core": [], "action": [] },
+    "fire": { "intro": [], "core": [], "action": [] },
+    "earth": { "intro": [], "core": [], "action": [] },
+    "metal": { "intro": [], "core": [], "action": [] },
+    "water": { "intro": [], "core": [], "action": [] }
+  },
+  "numPair": {
+    "resonance": { "intro": [], "core": [], "action": [] },
+    "harmony": { "intro": [], "core": [], "action": [] },
+    "tension": { "intro": [], "core": [], "action": [] },
+    "master": { "intro": [], "core": [], "action": [] }
   }
 }

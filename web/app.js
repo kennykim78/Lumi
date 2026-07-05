@@ -32,6 +32,7 @@ import {
   trackCuriousOpen,
   trackCuriousResult,
   setSavedCountProperty,
+  track,
 } from './analytics.js';
 import { SituationCard } from './ui/SituationCard.js';
 import { ChemistryCard } from './ui/ChemistryCard.js';
@@ -54,7 +55,7 @@ import { starSign } from '../engine/starsign.js';
 import { zodiacIndex } from '../engine/zodiac.js';
 import { drawTarot } from '../engine/tarot.js';
 import { listPeople, savePerson, deletePerson } from './savedPeople.js';
-import { applyLocaleText } from './localeText.js';
+import { applyLocaleText, resolveSlots } from './localeText.js';
 import { createRoom, getRoom, setRoomFlags, isError } from './roomClient.js';
 import { startPolling } from './poller.js';
 import { initPwa } from './pwa.js';
@@ -1657,6 +1658,9 @@ function reportCta(pairKey, pair) {
   box.appendChild(el('h2', 't-h2', t('report.title')));
   box.appendChild(el('p', 't-body t-muted', t('report.subtitle')));
 
+  // F3 결제 전 목차 미리보기(값어치 사전 전달) — 실제 본문은 기존 paid 게이트 후에만.
+  box.appendChild(reportPreview(pair));
+
   const btn = el('button', 'btn btn--primary btn--block tap', t('report.cta'));
   btn.type = 'button';
   box.appendChild(btn);
@@ -1741,8 +1745,11 @@ function reportCta(pairKey, pair) {
 
     // 4) paid — 실본문 렌더(결제 게이트 통과 후). 팩 로드 실패 시 graceful(섹션 없이 안내).
     status.hidden = true;
-    resultSlot.replaceChildren(await reportResult(pair));
+    const view = await reportResult(pair);
+    resultSlot.replaceChildren(view);
     trackReportPurchase('completed', { pair_key: pairKey });
+    // F5(선택·기존 seam): 긴 리포트 열람 완료(마지막 섹션 진입) 1회 계측. 미지원 환경은 무음 skip.
+    observeReportRead(view, pairKey);
     btn.hidden = true;
   });
 
@@ -1767,6 +1774,7 @@ async function reportResult(pair) {
     a && b ? generateReport(a, b, pair.ctx, { report: pack }) : { score: 0, band: 'mid', sections: [] };
 
   // ★ 조사 해소: 엔진 섹션 text(조사쌍 마커 포함)를 화면 직전 로케일 처리(엔진/콘텐츠 불변).
+  //   레거시 4섹션·reasons 는 슬롯 미포함(동결 풀) → 기존 처리(applyLocaleText) 유지.
   const sections = Array.isArray(report.sections)
     ? report.sections.map((s) => ({ ...s, text: applyLocaleText(s.text, language) }))
     : [];
@@ -1774,7 +1782,30 @@ async function reportResult(pair) {
   const reasons = Array.isArray(report.reasons)
     ? report.reasons.map((r) => ({ ...r, text: applyLocaleText(r.text, language) }))
     : [];
-  const displayReport = { ...report, sections, reasons };
+
+  // ★ P9 신규 섹션: 개인화 슬롯({ZODIAC_A} 등) 해소 → 조사 해소 순(F1). facts 로 라벨 삽입.
+  const facts = report.facts;
+  const localize = (txt) => applyLocaleText(resolveSlots(txt, facts, t), language);
+  const localizeMap = (obj) => {
+    if (!obj) return obj;
+    const out = {};
+    for (const k of Object.keys(obj)) out[k] = localize(obj[k]);
+    return out;
+  };
+
+  const displayReport = {
+    ...report,
+    sections,
+    reasons,
+    header: report.header ? localize(report.header) : report.header,
+    hero: report.hero ? localize(report.hero) : report.hero,
+    phases: localizeMap(report.phases),
+    dialog: localizeMap(report.dialog),
+    forecast: localizeMap(report.forecast),
+    hourHabit: report.hourHabit ? localize(report.hourHabit) : report.hourHabit,
+    numPair: report.numPair ? localize(report.numPair) : report.numPair,
+    // breakdown/facts 는 데이터(라벨은 ReportView 가 t() 로) → 그대로 통과.
+  };
 
   return ReportView({
     report: displayReport,
@@ -1785,7 +1816,108 @@ async function reportResult(pair) {
     reasonsTitle: t('report.reasons.title'),
     reasonLabel: (axis) => t('relaxes.' + axis),
     empty: t('report.placeholder'),
+    labels: reportSectionLabels(),
+    dialogLabels: { recommend: t('report.dialog.recommend'), avoid: t('report.dialog.avoid') },
+    breakdownDirLabel: (dir) => t(REPORT_BREAKDOWN_DIR_KEY[dir] || REPORT_BREAKDOWN_DIR_KEY.flat),
+    hourBadge: t('report.hourHabit.badge'),
+    tocTitle: t('report.toc.title'),
   });
+}
+
+/**
+ * F5(선택) 리포트 열람 완료 계측 — 마지막 섹션이 뷰포트에 들면 report_read_complete 1회.
+ * IntersectionObserver 미지원/뷰 부재는 무음 skip(오버엔지니어링 금지·기존 track seam 재사용).
+ * @param {HTMLElement} view ReportView 노드
+ * @param {string} pairKey 해시(원시 생년 금지)
+ */
+function observeReportRead(view, pairKey) {
+  if (typeof IntersectionObserver !== 'function' || !view || !view.lastElementChild) return;
+  const last = view.lastElementChild;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) {
+        track('report_read_complete', { pair_key: pairKey });
+        io.disconnect();
+        return;
+      }
+    }
+  });
+  io.observe(last);
+}
+
+/* 신규 섹션 제목 맵 — 정적 리터럴 t() 키(계약 정적 검증 가능). */
+function reportSectionLabels() {
+  return {
+    breakdown: t('report.section.breakdown'),
+    phaseLove: t('report.section.phaseLove'),
+    phaseFriend: t('report.section.phaseFriend'),
+    phaseWork: t('report.section.phaseWork'),
+    dialog: t('report.section.dialog'),
+    forecastWeek: t('report.section.forecastWeek'),
+    forecastMonth: t('report.section.forecastMonth'),
+    hourHabit: t('report.section.hourHabit'),
+    numPair: t('report.section.numPair'),
+  };
+}
+
+/* breakdown 기여 방향 → i18n 키(정적 매핑). up/flat/down. */
+const REPORT_BREAKDOWN_DIR_KEY = {
+  up: 'report.breakdown.up',
+  flat: 'report.breakdown.flat',
+  down: 'report.breakdown.down',
+};
+
+/**
+ * F3 결제 전 리포트 목차 미리보기(값어치 사전 전달) — 렌더 순서와 동일한 15섹션 제목 나열.
+ * 생시 有(self birthHour) 면 "시주 정밀 분석 포함" 강조, 미제공이면 안내 문구.
+ * 실제 본문은 기존 paid 게이트(reportResult) 후에만 — 여기선 목차·분량 힌트만(구조 무변경).
+ * @param {{a?:object, b?:object}} [pair]
+ * @returns {HTMLElement}
+ */
+function reportPreview(pair) {
+  const box = el('section', 'report-preview stack--tight stack');
+  box.appendChild(el('div', 'report-preview__title t-label t-muted', t('report.preview.title')));
+
+  const hasHour =
+    (pair && pair.a && typeof pair.a.birthHour === 'number') ||
+    (pair && pair.b && typeof pair.b.birthHour === 'number');
+
+  // 렌더 순서와 동일. reasons 는 report.reasons.title, 나머지는 report.section.*.
+  const items = [
+    t('report.section.hero'),
+    t('report.section.breakdown'),
+    t('report.section.summary'),
+    t('report.section.strengths'),
+    t('report.section.frictions'),
+    t('report.section.advice'),
+    t('report.section.phaseLove'),
+    t('report.section.phaseFriend'),
+    t('report.section.phaseWork'),
+    t('report.section.dialog'),
+    t('report.reasons.title'),
+    t('report.section.numPair'),
+    t('report.section.forecastWeek'),
+    t('report.section.forecastMonth'),
+  ];
+
+  const list = el('ul', 'report-preview__list');
+  for (const label of items) {
+    const li = el('li', 'report-preview__item t-body', label);
+    list.appendChild(li);
+  }
+  // hourHabit — 생시 정밀 섹션(조건 강조). 색만 의미전달 금지 → 배지 텍스트 병기.
+  const hourLi = el('li', 'report-preview__item report-preview__item--hour t-body', t('report.section.hourHabit'));
+  if (hasHour) {
+    hourLi.appendChild(el('span', 'report-preview__badge t-label', t('report.hourHabit.badge')));
+  } else {
+    hourLi.appendChild(el('span', 'report-preview__note t-label t-muted', t('report.preview.hourNote')));
+  }
+  list.appendChild(hourLi);
+  box.appendChild(list);
+
+  box.appendChild(el('p', 'report-preview__hint t-body t-muted', t('report.preview.hint')));
+  box.appendChild(el('p', 'report-preview__teaser t-label t-muted', t('report.preview.lockedTeaser')));
+  return box;
 }
 
 /* 리포트 섹션 id → i18n 제목(정적 매핑 — contract 정적 검증 가능). 순서는 엔진 REPORT_SECTIONS 고정. */

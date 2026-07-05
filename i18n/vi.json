@@ -330,10 +330,49 @@
       "summary": "[VI-TODO] Quan hệ trong một cái nhìn",
       "strengths": "[VI-TODO] Điểm ăn ý",
       "frictions": "[VI-TODO] Điểm cần lưu ý",
-      "advice": "[VI-TODO] Lời khuyên hôm nay"
+      "advice": "[VI-TODO] Lời khuyên hôm nay",
+      "hero": "[VI-TODO] Định nghĩa quan hệ một dòng",
+      "breakdown": "[VI-TODO] Điểm số được tạo thế này",
+      "phaseLove": "[VI-TODO] Nhìn theo tình yêu",
+      "phaseFriend": "[VI-TODO] Nhìn theo tình bạn",
+      "phaseWork": "[VI-TODO] Nhìn theo công việc",
+      "dialog": "[VI-TODO] Gợi ý hội thoại",
+      "forecastWeek": "[VI-TODO] Dòng chảy tuần này",
+      "forecastMonth": "[VI-TODO] Dòng chảy tháng này",
+      "hourHabit": "[VI-TODO] Thói quen quan hệ theo giờ sinh",
+      "numPair": "[VI-TODO] Con số cuộc đời của hai người"
     },
     "reasons": {
       "title": "[VI-TODO] Căn cứ từ năm góc nhìn"
+    },
+    "dialog": {
+      "recommend": "[VI-TODO] Hãy nói những điều này",
+      "avoid": "[VI-TODO] Hãy tránh những lời này"
+    },
+    "breakdown": {
+      "up": "[VI-TODO] Yếu tố nâng đỡ",
+      "flat": "[VI-TODO] Yếu tố vừa phải",
+      "down": "[VI-TODO] Yếu tố cần lưu ý"
+    },
+    "elementDir": {
+      "aFeedsB": "[VI-TODO] Dòng chảy nâng đỡ nhau",
+      "bFeedsA": "[VI-TODO] Dòng chảy nâng đỡ nhau",
+      "aControlsB": "[VI-TODO] Dòng chảy đẩy kéo",
+      "bControlsA": "[VI-TODO] Dòng chảy đẩy kéo",
+      "same": "[VI-TODO] Dòng chảy cùng nhịp",
+      "neutral": "[VI-TODO] Dòng chảy êm đềm"
+    },
+    "hourHabit": {
+      "badge": "[VI-TODO] Phân tích chính xác theo giờ sinh"
+    },
+    "toc": {
+      "title": "[VI-TODO] Mục lục báo cáo"
+    },
+    "preview": {
+      "title": "[VI-TODO] Nội dung trong báo cáo",
+      "hint": "[VI-TODO] Phân tích sâu quan hệ hai người qua mười lăm góc nhìn",
+      "hourNote": "[VI-TODO] Nhập giờ sinh để có phân tích chính xác theo giờ sinh",
+      "lockedTeaser": "[VI-TODO] Thanh toán để xem toàn bộ nội dung"
     }
   },
   "save": {

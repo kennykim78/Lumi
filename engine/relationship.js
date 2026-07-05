@@ -14,11 +14,14 @@
  */
 
 import { pairSeed, rng } from './seed.js';
-import { relation, REL_WEIGHT } from './element.js';
+import { relation, REL_WEIGHT, elementDirection, dayNumber } from './element.js';
 import { toBand, clamp } from './score.js';
 import { personFromRaw } from './person.js';
 import { fillTemplate } from './template.js';
 import { relationAxisKeys } from './relationAxes.js';
+import { sajuProfile, hourElement } from './saju.js';
+import { lifePathNumber } from './numerology.js';
+import { starSign } from './starsign.js';
 
 // 하위호환 재-export: 기존 테스트/호출부가 relationship.js 에서 fillTemplate 을 import.
 export { fillTemplate };
@@ -126,6 +129,115 @@ function pickReason(rand, reasons, axis, key, a, b) {
   return fillTemplate(tpl, a, b);
 }
 
+/* ── P9 신규 섹션 헬퍼(순수 가산·전부 별도 격리 스트림) ────────────────
+ * 레거시 4섹션(pairSeed ctx)·reasons(reportaxes:ctx) 스트림은 절대 소비하지 않는다.
+ * 신규 조립 섹션은 각자 자기 스트림 rng 1개로 파트를 순차 픽(레버 2 조립 폭발). */
+
+/** 조립 파트 순서(고정 구조 토큰). */
+const PARTS3 = ['intro', 'core', 'action']; // hero·phases·dialog·hourHabit·numPair
+const PARTS_FC = ['observe', 'advise']; // forecast week/month
+const PARTS_HEADER = ['lead', 'synth']; // header(점수 분해) 텍스트
+/** 국면(phase) 순서 고정. */
+const PHASES = ['love', 'friend', 'work'];
+
+/**
+ * 점수 분해(레버 6) 축 기여 방향표. reasons 축키 → 정성 방향('up'|'flat'|'down').
+ * 점수 산식 재구성이 아니라 방향 정성표시(정확 점수 오해 방지). key 미매핑 → 'flat'.
+ * @type {Record<string, Record<string, 'up'|'flat'|'down'>>}
+ */
+const AXIS_DIRECTION = {
+  zodiac: { samhap: 'up', yukhap: 'up', chung: 'down', hyung: 'down', hae: 'down', none: 'flat' },
+  element: { aFeedsB: 'up', bFeedsA: 'up', same: 'up', aControlsB: 'down', bControlsA: 'down', neutral: 'flat' },
+  saju: { complement: 'up', partialComplement: 'up', amplify: 'flat', neutral: 'flat' },
+  star: { same: 'up', synergy: 'up', tension: 'down', neutral: 'flat' },
+  tarot: { upright: 'up', reversed: 'down' },
+};
+
+/**
+ * band 풀 해소: node[band] 우선, 없으면 general 폴백('' 아님·null).
+ * @param {object|null} node { good?, mid?, caution?, general? } 형태의 조립 노드
+ * @param {Band} band 페어 band
+ * @returns {object|null} { intro?, core?, action? } 등 파트 풀 노드
+ */
+function bandPool(node, band) {
+  if (!node) return null;
+  return node[band] || node.general || null;
+}
+
+/**
+ * 조립 섹션(레버 2): 자기 스트림 rand 로 parts 를 순차 픽 → 문장부호(공백)로 연결.
+ * 파트 풀 부재 → 그 파트 rng 미소비 skip(graceful). 전 파트 부재 → '' 반환.
+ * @param {() => number} rand 섹션 전용 격리 스트림 난수
+ * @param {object|null} poolByPart { intro?:string[], core?:string[], action?:string[] } 등
+ * @param {string[]} parts 파트 순서(PARTS3·PARTS_FC·PARTS_HEADER)
+ * @param {Person} a 정렬상 A
+ * @param {Person} b 정렬상 B
+ * @returns {string} 조립·치환된 텍스트('' 폴백)
+ */
+function pickAssembled(rand, poolByPart, parts, a, b) {
+  if (!poolByPart) return '';
+  const out = [];
+  for (const part of parts) {
+    const pool = poolByPart[part];
+    if (!Array.isArray(pool) || pool.length === 0) continue; // rng 미소비 skip
+    const tpl = pool[Math.floor(rand() * pool.length)];
+    out.push(fillTemplate(tpl, a, b));
+  }
+  return out.join(' ');
+}
+
+/**
+ * 두 생명수(P6 lifePathNumber)의 공명 키(레버 5). 순수·대칭.
+ * master(11·22 포함) > resonance(동일) > harmony(동일 홀짝) > tension.
+ * @param {number} na 정렬상 A 생명수
+ * @param {number} nb 정렬상 B 생명수
+ * @returns {'master'|'resonance'|'harmony'|'tension'} 공명 키
+ */
+function numPairKey(na, nb) {
+  const isMaster = (n) => n === 11 || n === 22;
+  if (isMaster(na) || isMaster(nb)) return 'master';
+  if (na === nb) return 'resonance';
+  return na % 2 === nb % 2 ? 'harmony' : 'tension';
+}
+
+/**
+ * forecast 주(week) 스트림 키. asOf('YYYY-MM-DD') 주면 주 버킷(dayNumber/7)로 시간 의존,
+ * 미지정이면 고정 'w'(레거시처럼 비시간 — 캐시 안정). 캐시 키에 이 값 포함 필수(리스크②).
+ * @param {string} [asOf] 기준일
+ * @returns {string} 주 키
+ */
+function weekKey(asOf) {
+  return asOf ? `w${Math.floor(dayNumber(asOf) / 7)}` : 'w';
+}
+/**
+ * forecast 달(month) 스트림 키. asOf 주면 'YYYY-MM', 미지정이면 고정 'm'.
+ * @param {string} [asOf] 기준일
+ * @returns {string} 달 키
+ */
+function monthKey(asOf) {
+  return asOf ? `m${String(asOf).slice(0, 7)}` : 'm';
+}
+
+/**
+ * 개인화 facts(레버 7) — 순수 인덱스/키만(한글 0). 슬롯 해소는 web localeText 몫(불변 #1).
+ * @param {Person} first 정렬상 A
+ * @param {Person} second 정렬상 B
+ * @returns {import('./types').ReportFacts} facts
+ */
+function buildFacts(first, second) {
+  return {
+    zodiacA: first.zodiac,
+    zodiacB: second.zodiac,
+    elementA: first.element,
+    elementB: second.element,
+    elementDir: elementDirection(first.element, second.element).key,
+    starA: starSign(first.birth),
+    starB: starSign(second.birth),
+    lifePathA: lifePathNumber(first.birth),
+    lifePathB: lifePathNumber(second.birth),
+  };
+}
+
 /**
  * 2인 관계 리포트(유료 심화). 두 사람의 깊은 페어 분석.
  * 순수·로케일무관·결정론(정렬페어+ctx 시드 → 대칭). 텍스트 한글 0 — pack.report 에서만.
@@ -136,9 +248,11 @@ function pickReason(rand, reasons, axis, key, a, b) {
  * @param {Person} b 다른쪽 사람
  * @param {string} [ctx='report'] 컨텍스트(roomId·date 또는 기본 'report')
  * @param {object} [pack] 로드된 content/{locale} 콘텐츠 팩(pack.report 사용)
+ * @param {string} [asOf] (선택) forecast 시간축 기준일 'YYYY-MM-DD'. 주면 주/월 흐름이
+ *   시간에 따라 재생성(스트림 키에 주키 포함·리스크②). 미지정 → forecast 비시간 고정.
  * @returns {PairwiseReport} 리포트 결과
  */
-export function generateReport(a, b, ctx = 'report', pack) {
+export function generateReport(a, b, ctx = 'report', pack, asOf) {
   // 산식 재사용(오행 동결): score/band/정렬순서를 generatePairwise 에서 그대로 취한다.
   const pw = generatePairwise(a, b, ctx, pack);
   const { a: first, b: second, score, band } = pw;
@@ -176,7 +290,76 @@ export function generateReport(a, b, ctx = 'report', pack) {
     }
   }
 
-  return { score, band, element: { aToB, bToA }, sections, reasons };
+  /** @type {PairwiseReport} */
+  const result = { score, band, element: { aToB, bToA }, sections, reasons };
+
+  // ── P9 신규 섹션(순수 가산) — 전부 별도 격리 스트림. pack.report 부재 → 전 신규 필드 생략. ──
+  // 위 레거시 스트림(pairSeed ctx · reportaxes:ctx)을 절대 소비하지 않으므로 sections/reasons/
+  // score/band/element 는 신규 팩 유무와 무관하게 바이트 동일(freeze).
+  if (report) {
+    // 레버 7 facts(순수 데이터·한글 0) + 레버 6 breakdown(축 기여 방향).
+    result.facts = buildFacts(first, second);
+    result.breakdown = relationAxisKeys(first, second, ctx).map((k) => ({
+      axis: k.axis,
+      direction: (AXIS_DIRECTION[k.axis] && AXIS_DIRECTION[k.axis][k.key]) || 'flat',
+      key: k.key,
+    }));
+
+    // header(점수 분해 서술) — reportbreakdown: 스트림, lead+synth 2파트.
+    if (report.breakdown) {
+      const r = rng(pairSeed(first.id, second.id, `reportbreakdown:${ctx}`));
+      result.header = pickAssembled(r, report.breakdown, PARTS_HEADER, first, second);
+    }
+    // hero 관계 한 줄 정의 — reporthero: 스트림.
+    if (report.hero) {
+      const r = rng(pairSeed(first.id, second.id, `reporthero:${ctx}`));
+      result.hero = pickAssembled(r, bandPool(report.hero, band), PARTS3, first, second);
+    }
+    // phases 국면(연애·우정·일) — reportphase:{phase}: 스트림(각 독립).
+    if (report.phases) {
+      /** @type {Record<string,string>} */
+      const phases = {};
+      for (const ph of PHASES) {
+        const r = rng(pairSeed(first.id, second.id, `reportphase:${ph}:${ctx}`));
+        phases[ph] = pickAssembled(r, bandPool(report.phases[ph], band), PARTS3, first, second);
+      }
+      result.phases = phases;
+    }
+    // dialog 대화 처방(추천·피해야 할 말) — reportdialog: 단일 스트림 순차(recommend→avoid).
+    if (report.dialog) {
+      const r = rng(pairSeed(first.id, second.id, `reportdialog:${ctx}`));
+      result.dialog = {
+        recommend: pickAssembled(r, bandPool(report.dialog.recommend, band), PARTS3, first, second),
+        avoid: pickAssembled(r, bandPool(report.dialog.avoid, band), PARTS3, first, second),
+      };
+    }
+    // forecast 흐름(주·달) — reportforecast:{ctx}:{주키|달키} 스트림(observe+advise 2파트).
+    if (report.forecast) {
+      const rw = rng(pairSeed(first.id, second.id, `reportforecast:${ctx}:${weekKey(asOf)}`));
+      const rm = rng(pairSeed(first.id, second.id, `reportforecast:${ctx}:${monthKey(asOf)}`));
+      result.forecast = {
+        week: pickAssembled(rw, bandPool(report.forecast.week, band), PARTS_FC, first, second),
+        month: pickAssembled(rm, bandPool(report.forecast.month, band), PARTS_FC, first, second),
+      };
+    }
+    // hourHabit 시주 관계 습관 — self(first) 생시 有(pillarCount===4)만. reporthour: 스트림.
+    if (report.hourHabit) {
+      const prof = sajuProfile(first.birth, first.birthHour);
+      if (prof.pillarCount === 4) {
+        const el = hourElement(prof);
+        const r = rng(pairSeed(first.id, second.id, `reporthour:${ctx}`));
+        result.hourHabit = pickAssembled(r, report.hourHabit[el], PARTS3, first, second);
+      }
+    }
+    // numPair 생명수 페어 — reportnum: 스트림, 공명 키(P6 lifePath 2회).
+    if (report.numPair) {
+      const key = numPairKey(lifePathNumber(first.birth), lifePathNumber(second.birth));
+      const r = rng(pairSeed(first.id, second.id, `reportnum:${ctx}`));
+      result.numPair = pickAssembled(r, report.numPair[key], PARTS3, first, second);
+    }
+  }
+
+  return result;
 }
 
 /**
