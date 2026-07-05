@@ -479,6 +479,37 @@ export interface Numerology {
   soulUrge?: number;
 }
 
+/* ── 한글 성명 수리(數理) — 81수리 ★ WAVE C1 (P10 ③) ────────────────
+ * engine/numerology.js reduce81/sagyeokTiers 출력. 숫자만 — 이름·한글 미진입.
+ * 획수 계산(nameToStrokes·strokeGrids·JAMO_STROKES)은 locale/ko/nameMap.js 소유(불변 #1).
+ * reduce81(n:number)→1..81 ; sagyeokTiers(grids:StrokeGrids)→SagyeokTiers.
+ */
+
+/** 81수리 길흉 등급. content/ko/numerology.json suri 풀이 이 키로 픽된다. */
+export type SuriTier = 'good' | 'mid' | 'caution';
+
+/** locale/ko strokeGrids 출력. 성명 4격의 raw 획수 합(원·형·이·정). sagyeokTiers 입력. */
+export interface StrokeGrids {
+  won: number;
+  hyeong: number;
+  i: number;
+  jeong: number;
+}
+
+/** 격 하나의 81수리 결과: n(1..81) + 길흉 tier. */
+export interface Sagyeok {
+  n: number;
+  tier: SuriTier;
+}
+
+/** sagyeokTiers 반환. 4격(원·형·이·정) 각각의 81수리 수 + tier. */
+export interface SagyeokTiers {
+  won: Sagyeok;
+  hyeong: Sagyeok;
+  i: Sagyeok;
+  jeong: Sagyeok;
+}
+
 /**
  * content/{locale}/relation-axes.json 구조. 각 풀은 최소 3개 라인.
  * grade[situation][tier7] 는 7등급 라벨(index 0..6), 나머지는 축별 관계 키 → 라인 풀.

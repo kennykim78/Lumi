@@ -239,7 +239,18 @@
     "namePrompt": "Nhập tên để mở thêm chỉ số linh hồn và sứ mệnh",
     "nameLabel": "Tên",
     "nameSkip": "Bỏ qua",
-    "nameEdit": "Sửa tên"
+    "nameEdit": "Sửa tên",
+    "suri": {
+      "title": "Số lý họ tên",
+      "namePrompt": "Nhập tên để mở luận giải bốn cách của họ tên",
+      "hint": "Tính số nét của tên theo bốn cách Nguyên·Hanh·Lợi·Trinh rồi luận theo 81 số lý. Chỉ để tham khảo cho vui."
+    },
+    "grid": {
+      "won": "Nguyên cách",
+      "hyeong": "Hanh cách",
+      "i": "Lợi cách",
+      "jeong": "Trinh cách·Tổng vận"
+    }
   },
   "band": {
     "good": "Tốt",

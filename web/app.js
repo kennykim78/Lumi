@@ -47,7 +47,7 @@ import { PersonCard } from './ui/PersonCard.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack } from './contentClient.js';
 import { memo } from './engineCache.js';
 import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName } from './identity.js';
-import { computeNumerology } from './numerology.js';
+import { computeNumerology, computeSuri, nameSchemeOf } from './numerology.js';
 import { generateDaily } from '../engine/fortune.js';
 import { sajuProfile } from '../engine/saju.js';
 import { biorhythm, biorhythmBand } from '../engine/biorhythm.js';
@@ -628,12 +628,90 @@ function numerologySection(pack, birth) {
   const lpLine = pickSeededLine(lpPool, hashSeed(`numer:lifepath:${birth}:${num.lifePath}`));
   if (lpLine) section.appendChild(el('p', 't-body', lpLine));
 
-  // 이름 인라인 푸터: supportsName 로케일(vi)에서만. KR(supportsName=false) → 생명수만.
+  // 이름 인라인 푸터: supportsName 로케일에서만. 스킴 분기 —
+  //   strokes(ko): 성명 4격 수리(원·형·이·정) · pythagorean(vi): 영혼수·사명수.
+  // 이름 미제공/skip → 생명수만(선입력 강요 0 · skip 1급, 각 푸터 내부에서 처리).
   if (num.supportsName) {
-    const footer = numerologyNameFooter(section, pack, birth, num, nameState);
+    const footer =
+      nameSchemeOf(language) === 'strokes'
+        ? numerologySuriFooter(section, pack, birth, nameState, language)
+        : numerologyNameFooter(section, pack, birth, num, nameState);
     if (footer) section.appendChild(footer);
   }
   return section;
+}
+
+/**
+ * 한글 성명 수리 인라인 영역(strokes 로케일=ko). numerologyNameFooter 와 같은 프롬프트/skip 패턴.
+ * 이름 제공 → 4격(원·형·이·정) 카드: 각 격의 81수리 수 n + tier 배지(band 토큰) + suri[tier] 해설.
+ *   해설 결정론 픽: suri[tier][n % pool.length](rng0 · 같은 이름=같은 해설). 정격(총운)=강조.
+ * ★ PII: 이름은 computeSuri 의 locale 함수에만 전달 · 엔진엔 grids(숫자)만 · 서버·GA4 미전송.
+ * @returns {HTMLElement|null} 'skip' 상태면 null(재프롬프트 억제 · 1급 시민)
+ */
+function numerologySuriFooter(section, pack, birth, nameState, language) {
+  const editor = () => {
+    const wrap = el('div', 'stack--tight stack');
+    wrap.appendChild(el('p', 't-body t-muted', t('numer.suri.namePrompt')));
+    const field = el('input', 'input');
+    field.type = 'text';
+    field.placeholder = t('numer.nameLabel');
+    field.setAttribute('aria-label', t('numer.nameLabel'));
+    if (typeof nameState === 'string' && nameState !== 'skip') field.value = nameState;
+    wrap.appendChild(field);
+    const row = el('div', 'stack--tight');
+    const save = el('button', 'btn btn--primary tap', t('common.save'));
+    save.type = 'button';
+    save.addEventListener('click', () => {
+      const v = field.value.trim();
+      if (!v) return; // 빈 입력 → no-op(프롬프트 유지)
+      setSelfName(v);
+      section.replaceWith(numerologySection(pack, birth)); // 즉시 수리 반영
+    });
+    const skip = el('button', 'btn btn--ghost tap', t('numer.nameSkip'));
+    skip.type = 'button';
+    skip.addEventListener('click', () => {
+      setSelfName('skip'); // 재프롬프트 억제(1급 시민)
+      section.replaceWith(numerologySection(pack, birth));
+    });
+    row.appendChild(save);
+    row.appendChild(skip);
+    wrap.appendChild(row);
+    return wrap;
+  };
+
+  if (typeof nameState === 'string' && nameState !== 'skip') {
+    const suri = computeSuri(nameState, language); // 이름 문자열 → locale → 숫자 → engine
+    if (!suri) return editor(); // 비한글 등 → 프롬프트 재노출(다시 입력 유도)
+    const box = el('div', 'stack--tight stack');
+    box.appendChild(el('div', 'today-card__section-label t-label t-muted', t('numer.suri.title')));
+    box.appendChild(el('p', 't-caption t-muted', t('numer.suri.hint')));
+    // 4격(원·형·이·정) — 정격(총운)이 마지막·강조.
+    const GRIDS = ['won', 'hyeong', 'i', 'jeong'];
+    for (const key of GRIDS) {
+      const g = suri[key];
+      const gridBox = el('div', 'box-alt stack--tight');
+      if (key === 'jeong') gridBox.setAttribute('data-emphasis', 'true'); // 총운 강조
+      const head = el('div', 'today-card__lucky-row');
+      head.appendChild(el('span', 'today-card__lucky-label t-caption t-muted', t('numer.grid.' + key)));
+      const vals = el('span', 'today-card__lucky-values');
+      vals.appendChild(el('span', 'today-card__lucky-chip t-label num', String(g.n)));
+      vals.appendChild(el('span', `band band--${g.tier}`, t('band.' + g.tier)));
+      head.appendChild(vals);
+      gridBox.appendChild(head);
+      // 해설: content suri[tier] 풀에서 격 수 n 을 index 로 결정론 픽(rng0).
+      const pool = pack && pack.suri ? pack.suri[g.tier] : null;
+      const line = Array.isArray(pool) && pool.length ? pool[g.n % pool.length] : null;
+      if (line) gridBox.appendChild(el('p', 't-body', line));
+      box.appendChild(gridBox);
+    }
+    const edit = el('button', 'btn btn--ghost tap', t('numer.nameEdit'));
+    edit.type = 'button';
+    edit.addEventListener('click', () => box.replaceWith(editor()));
+    box.appendChild(edit);
+    return box;
+  }
+  if (nameState === 'skip') return null; // 건너뜀 → 재프롬프트 억제(선입력 강요 0)
+  return editor(); // 미질문 → 프롬프트 + 이름 입력
 }
 
 /**

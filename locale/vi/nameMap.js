@@ -30,6 +30,9 @@ const LETTER = {
 /** 모음집합(A,E,I,O,U). Y 는 규약상 자음. */
 const VOWELS = new Set(['A', 'E', 'I', 'O', 'U']);
 
+/** 이 로케일의 이름 스킴(라틴 피타고라스). web 이 ko(strokes) 와 분기하는 플래그. */
+export const nameMode = 'pythagorean';
+
 /** 이 로케일은 이름수(영혼수·사명수)를 지원한다. web glue 의 이름 푸터 게이팅용. */
 export const supportsName = true;
 

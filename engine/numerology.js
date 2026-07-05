@@ -92,3 +92,88 @@ export function nameNumbers(all, vowels) {
 }
 
 export { reduceKeepMaster };
+
+/* ══════════════════════════════════════════════════════════════════════
+ * 한글 성명 수리(數理) — 81수리 순수 계층 ★ WAVE C1 (P10 ③)
+ *
+ * ⚠️ 이 블록도 **숫자만** 다룬다. 한글 자모·이름 문자열·획수표는 전부
+ *    locale/ko/nameMap.js 소유(불변 #1). 여기 진입하는 값은 이미 계산된 획수(정수)뿐.
+ *    → 엔진에는 한글 리터럴 0·이름 문자열 미진입. rng 0·seed.js 미접촉(불변 #3).
+ *
+ * 라틴 피타고라스(lifePath/nameNumbers)와 **다른 스킴**이다: 한글 성명학은
+ *    글자 획수 → 4격(원·형·이·정) → 81수리 길흉. 그래서 위 함수들과 별개.
+ * ══════════════════════════════════════════════════════════════════════ */
+
+/**
+ * 81수리 길수 목록(good). 전통 성명학 길수표의 문서화된 근사 —
+ * 100% 학술 일치보다 **결정론·일관성**을 우선한다(값은 여기 고정·불변).
+ */
+const SURI_GOOD = new Set([
+  1, 3, 5, 6, 7, 8, 11, 13, 15, 16, 17, 18, 21, 23, 24, 25, 29, 31, 32, 33,
+  35, 37, 39, 41, 45, 47, 48, 52, 57, 63, 65, 67, 68, 81,
+]);
+
+/** 81수리 흉수 목록(caution). good 도 caution 도 아니면 mid(보통). */
+const SURI_CAUTION = new Set([
+  2, 4, 9, 10, 12, 14, 19, 20, 22, 26, 27, 28, 30, 34, 36, 40, 42, 43, 44,
+  46, 49, 50, 53, 54, 56, 59, 60, 62, 64, 66, 69, 70, 71, 72, 74, 76, 79, 80,
+]);
+
+/**
+ * 81수리 길흉표: 1..81 → 'good' | 'mid' | 'caution'.
+ * SURI_GOOD/SURI_CAUTION 에서 파생(모듈 로드 시 1회 동결). 나머지 = 'mid'.
+ * 분포(고정): good 34 · caution 38 · mid 9(= 38,51,55,58,61,73,75,77,78).
+ * @type {Readonly<Record<number, ('good'|'mid'|'caution')>>}
+ */
+export const SURI_TIER = Object.freeze(
+  (() => {
+    /** @type {Record<number, ('good'|'mid'|'caution')>} */
+    const t = {};
+    for (let i = 1; i <= 81; i++) {
+      t[i] = SURI_GOOD.has(i) ? 'good' : SURI_CAUTION.has(i) ? 'caution' : 'mid';
+    }
+    return t;
+  })(),
+);
+
+/**
+ * 획수 합 → 81수리(1..81)로 축약한다.
+ *
+ * 규약(단일 확정): `((|trunc(n)| - 1) % 81) + 1`.
+ *   - 81 배수를 포함해 81 로 접힌다: 81→81, 162→81(= 81의 배수는 81).
+ *   - 81 을 넘긴 다음 값이 1 로 감긴다: 82→1, 163→1.
+ *   - 0/빈 입력은 0 방어로 81 을 반환한다(음수·소수는 절댓값·버림).
+ *
+ * 예: 1→1, 80→80, 81→81, 82→1, 161→80, 162→81, 163→1, 0→81.
+ *
+ * @param {number} n 획수 합(정수 가정)
+ * @returns {number} 81수리 수(1..81)
+ */
+export function reduce81(n) {
+  const m = Math.abs(Math.trunc(Number(n) || 0));
+  if (m === 0) return 81; // 0 방어(guard): 획수 0·빈 grid → 81
+  return ((m - 1) % 81) + 1;
+}
+
+/**
+ * 성명 4격(원·형·이·정)의 raw 획수 합 → 각각 81수리 수 + 길흉 tier.
+ * 입력 grids 는 **숫자만**(획수 합) — 이름 문자열·한글 미진입.
+ * grids 는 locale/ko/nameMap.js `strokeGrids` 가 만든다.
+ *
+ * @param {{won:number, hyeong:number, i:number, jeong:number}} grids 4격 raw 획수 합
+ * @returns {{won:{n:number,tier:string}, hyeong:{n:number,tier:string}, i:{n:number,tier:string}, jeong:{n:number,tier:string}}}
+ */
+export function sagyeokTiers(grids) {
+  const g = grids || {};
+  /** @param {number} v */
+  const one = (v) => {
+    const n = reduce81(v);
+    return { n, tier: SURI_TIER[n] };
+  };
+  return {
+    won: one(g.won),
+    hyeong: one(g.hyeong),
+    i: one(g.i),
+    jeong: one(g.jeong),
+  };
+}

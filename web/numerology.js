@@ -14,19 +14,44 @@
  * @typedef {import('../engine/types').Numerology} Numerology
  */
 
-import { lifePathNumber, nameNumbers } from '../engine/numerology.js';
-import nameToDigitsKo, { supportsName as supportsNameKo } from '../locale/ko/nameMap.js';
-import nameToDigitsVi, { supportsName as supportsNameVi } from '../locale/vi/nameMap.js';
+import { lifePathNumber, nameNumbers, sagyeokTiers } from '../engine/numerology.js';
+import nameToDigitsKo, {
+  supportsName as supportsNameKo,
+  nameMode as nameModeKo,
+  nameToStrokes as nameToStrokesKo,
+  strokeGrids as strokeGridsKo,
+} from '../locale/ko/nameMap.js';
+import nameToDigitsVi, {
+  supportsName as supportsNameVi,
+  nameMode as nameModeVi,
+} from '../locale/vi/nameMap.js';
 
 /**
  * 정적 로케일 nameMap 레지스트리(localeText.js 정적 import 패턴).
- * 각 항목: { nameToDigits(name)→{all,vowels}, supportsName:boolean }.
- * @type {Record<string, {nameToDigits: (name:string)=>{all:number[],vowels:number[]}, supportsName: boolean}>}
+ * 각 항목: { nameMode, supportsName, nameToDigits(pythagorean), nameToStrokes/strokeGrids(strokes) }.
+ * ko=strokes(한글 획수→4격→81수리) · vi=pythagorean(라틴 영혼수·사명수). web 이 nameMode 로 분기.
+ * @type {Record<string, {nameMode:string, supportsName:boolean, nameToDigits:(name:string)=>{all:number[],vowels:number[]}, nameToStrokes?:(name:string)=>number[], strokeGrids?:(strokes:number[])=>{won:number,hyeong:number,i:number,jeong:number}}>}
  */
 const NAME_MAPS = {
-  ko: { nameToDigits: nameToDigitsKo, supportsName: supportsNameKo },
-  vi: { nameToDigits: nameToDigitsVi, supportsName: supportsNameVi },
+  ko: {
+    nameMode: nameModeKo,
+    supportsName: supportsNameKo,
+    nameToDigits: nameToDigitsKo,
+    nameToStrokes: nameToStrokesKo,
+    strokeGrids: strokeGridsKo,
+  },
+  vi: { nameMode: nameModeVi, supportsName: supportsNameVi, nameToDigits: nameToDigitsVi },
 };
+
+/**
+ * 로케일의 이름 스킴을 돌려준다(web UI 분기용). 'strokes'(ko) | 'pythagorean'(vi/기타).
+ * @param {string} locale 콘텐츠 로케일
+ * @returns {string}
+ */
+export function nameSchemeOf(locale) {
+  const map = NAME_MAPS[locale] || NAME_MAPS.ko;
+  return map.nameMode || 'pythagorean';
+}
 
 /**
  * 솔로 수비학 계산. 생명수(생일만·무마찰)는 항상, 이름수(영혼수·사명수)는
@@ -46,7 +71,8 @@ export function computeNumerology(birth, name, locale) {
   const supportsName = !!(map && map.supportsName);
   /** @type {{lifePath:number, expression?:number, soulUrge?:number, supportsName:boolean}} */
   const result = { lifePath, supportsName };
-  if (supportsName && name && String(name).trim()) {
+  // 피타고라스(영혼수·사명수)는 pythagorean 로케일(vi)에서만. strokes(ko)는 computeSuri 경로.
+  if (supportsName && map.nameMode === 'pythagorean' && name && String(name).trim()) {
     const { all, vowels } = map.nameToDigits(name);
     const nn = nameNumbers(all, vowels);
     if (nn) {
@@ -55,6 +81,29 @@ export function computeNumerology(birth, name, locale) {
     }
   }
   return result;
+}
+
+/**
+ * 한글 성명 수리(4격) 계산 — strokes 로케일(ko) 전용.
+ * 이름 문자열 → locale nameToStrokes(획수 배열) → strokeGrids(4격 raw 합·숫자) →
+ * engine sagyeokTiers(81수리·길흉). ★ 이름 문자열은 locale 함수에만 전달, 엔진엔 grids(숫자)만.
+ * ★ 불변 #1: 엔진(sagyeokTiers)은 숫자만 본다 · 불변 #3(PII): 이름은 로그·서버 미유출.
+ * graceful: strokes 스킴 아님/이름 없음/비한글(빈 획수) → null.
+ *
+ * @param {string|null} name 이름 문자열(로컬 전용 PII)
+ * @param {string} locale 콘텐츠 로케일
+ * @returns {{won:{n:number,tier:string}, hyeong:{n:number,tier:string}, i:{n:number,tier:string}, jeong:{n:number,tier:string}}|null}
+ */
+export function computeSuri(name, locale) {
+  const map = NAME_MAPS[locale] || NAME_MAPS.ko;
+  if (map.nameMode !== 'strokes' || !map.nameToStrokes || !map.strokeGrids) return null;
+  if (!name || !String(name).trim()) return null;
+  const strokes = map.nameToStrokes(name); // 이름 문자열 → locale 함수(획수 배열)
+  if (!Array.isArray(strokes) || strokes.length === 0) return null; // 비한글 등
+  const grids = map.strokeGrids(strokes); // 획수 배열 → 4격 raw 합(숫자)
+  // 총획(정격)이 0 = 유효 한글 획수 없음(비한글만) → 오표시(reduce81(0)=81 "좋아요") 방지·재프롬프트.
+  if (!grids || !grids.jeong) return null;
+  return sagyeokTiers(grids); // engine: 숫자만 진입
 }
 
 // 이름 로컬 저장/조회는 identity.js 로 위임(self 정보 한 곳). 편의 재수출.
