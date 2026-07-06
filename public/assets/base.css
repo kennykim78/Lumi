@@ -1033,6 +1033,23 @@ svg {
   padding: 0 var(--space-lg);
 }
 
+/* ── W6-4 People 헤더 행 + 수동 추가(+) ───────────────────────────
+ * 타이틀(h1)과 추가 버튼을 한 행에. 버튼은 터치 타깃 ≥48pt(.tap). 색만 의미전달 아님
+ * — aria-label 로 스크린리더에 "추가" 전달, 글리프 '+'는 시각 보조. */
+.people-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.people-add-btn {
+  flex: 0 0 auto;
+  font-size: var(--type-h1-size);
+  line-height: 1;
+  border-radius: var(--radius-pill);
+  padding: 0;
+}
+
 /* ── PersonCard — 저장된 사람(홈 seam·사람 화면) ───────────────── */
 /* 제3자 최소·비공개: 닉네임 + relation 라벨만. 삭제는 사람 화면에서만. */
 .person-card {

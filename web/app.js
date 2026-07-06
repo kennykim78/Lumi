@@ -3635,7 +3635,39 @@ function renderShare() {
 function renderPeople() {
   trackPeopleView(); // W5-4 people 방문율(관계 대시보드 진입 1회)
   const wrap = el('section', 'stack--loose stack');
-  wrap.appendChild(screenHeader(t('people.title')));
+
+  // W6-4 헤더 행: 타이틀 + 수동 추가(+). ★ 불변 #5 재해석(원칙 1): People 수동 추가는
+  //   자발적이라 허용 — 홈(renderHome)에는 폼/추가 버튼을 두지 않는다(강요 금지).
+  const header = el('div', 'people-header');
+  header.appendChild(screenHeader(t('people.title')));
+  const addBtn = el('button', 'btn btn--ghost tap people-add-btn', '+');
+  addBtn.type = 'button';
+  addBtn.setAttribute('aria-label', t('people.addLabel'));
+  addBtn.setAttribute('aria-expanded', 'false');
+  header.appendChild(addBtn);
+  wrap.appendChild(header);
+
+  // 추가 폼 슬롯(토글). W4-2 입력 사다리 폼(BirthInput + 성향 태그) 재사용.
+  const addSlot = el('div', 'stack');
+  addSlot.hidden = true;
+  wrap.appendChild(addSlot);
+  addBtn.addEventListener('click', () => {
+    if (!addSlot.hidden) {
+      addSlot.hidden = true;
+      addSlot.replaceChildren();
+      addBtn.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    addSlot.replaceChildren(
+      peopleAddForm(() => {
+        addSlot.hidden = true;
+        addSlot.replaceChildren();
+        addBtn.setAttribute('aria-expanded', 'false');
+      })
+    );
+    addSlot.hidden = false;
+    addBtn.setAttribute('aria-expanded', 'true');
+  });
 
   const listSection = el('section', 'stack--tight stack');
   wrap.appendChild(listSection);
@@ -3681,6 +3713,122 @@ function renderPeople() {
   pullMergeBirths().then((n) => { if (n > 0) rerender(); }, () => {});
 
   return wrap;
+}
+
+/**
+ * W6-4 People 수동 추가 폼 — W4-2 입력 사다리 폼 재사용(BirthInput + 성향 태그).
+ * 이름(선택)+생년월일(선택)+생시(선택 L4)+성향 태그(L1)+relation. 이름·생일 중 최소 1개면 저장.
+ * ★ 불변 #5 재해석: 자발적 추가라 허용(강요 아님). 홈에는 이 폼을 두지 않는다.
+ * ★ family 미추가(이번 스코프) — relation ENUM 은 기존 friend/partner/work/group 만(save.php 무변경).
+ * ★ 프라이버시: 태그·생시는 setPersonLocalFields(로컬 전용 · 서버/공유/GA4 미유입). 저장 후 상세 진입.
+ * @param {() => void} onDone 취소/저장으로 폼을 닫을 때 호출
+ * @returns {HTMLElement}
+ */
+function peopleAddForm(onDone) {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('people.addTitle')));
+  section.appendChild(el('p', 't-caption t-muted', t('people.addHint')));
+
+  // 사다리 폼: 이름 + (선택)생년월일 + (선택)생시. birth 없어도 이름만으로 저장(L1).
+  const input = BirthInput({
+    groupLabel: '',
+    birthLabel: t('birth.label'),
+    birthHint: t('birth.hint'),
+    nicknameLabel: t('birth.nickname'),
+    nicknameHint: t('birth.nicknameHint'),
+    showNickname: true,
+    max: todayStr(), // 미래 생일 차단
+    showHour: true,
+    hourLabel: t('birth.hourLabel'),
+    hourUnknownLabel: t('saju.hourUnknown'),
+    hourOptions: buildHourOptions(),
+  });
+  section.appendChild(input.el);
+  // 생시 입력 유도(L4 문법 · 설정과 동일 카피).
+  section.appendChild(el('p', 't-caption t-faint', t('saju.hourPrompt')));
+
+  // relation 셀렉트 — ★ family 없음(기존 ENUM 만). 기본 friend.
+  const relField = el('label', 'field');
+  relField.appendChild(el('span', 'field__label', t('save.relationLabel')));
+  const relSelect = el('select', 'input');
+  for (const opt of personRelationOptions()) {
+    const o = el('option', undefined, opt.label);
+    o.value = opt.value;
+    if (opt.value === 'friend') o.selected = true;
+    relSelect.appendChild(o);
+  }
+  relField.appendChild(relSelect);
+  section.appendChild(relField);
+
+  // L1 성향 태그(로컬 전용) — 신규 사람이라 로컬 Set 수집 후 저장 시 setPersonLocalFields.
+  const selectedTags = new Set();
+  const tagsWrap = el('section', 'stack--tight stack');
+  tagsWrap.appendChild(el('span', 'field__label', t('signal.tags.title')));
+  tagsWrap.appendChild(el('p', 't-caption t-faint', t('signal.tags.note')));
+  const chips = el('div', 'roster__list');
+  for (const tag of PERSON_TAGS) {
+    const chip = el('button', 'btn btn--ghost tap', t('signal.tag.' + tag));
+    chip.type = 'button';
+    chip.setAttribute('aria-pressed', 'false');
+    chip.addEventListener('click', () => {
+      if (selectedTags.has(tag)) {
+        selectedTags.delete(tag);
+        chip.classList.remove('is-selected');
+        chip.setAttribute('aria-pressed', 'false');
+      } else {
+        selectedTags.add(tag);
+        chip.classList.add('is-selected');
+        chip.setAttribute('aria-pressed', 'true');
+      }
+    });
+    chips.appendChild(chip);
+  }
+  tagsWrap.appendChild(chips);
+  section.appendChild(tagsWrap);
+
+  const note = el('p', 'form-note');
+  note.hidden = true;
+  section.appendChild(note);
+
+  const saveBtn = el('button', 'btn btn--primary btn--block tap', t('people.addSave'));
+  saveBtn.type = 'button';
+  section.appendChild(saveBtn);
+
+  const cancelBtn = el('button', 'btn btn--ghost tap', t('common.cancel'));
+  cancelBtn.type = 'button';
+  cancelBtn.addEventListener('click', () => { if (typeof onDone === 'function') onDone(); });
+  section.appendChild(cancelBtn);
+
+  saveBtn.addEventListener('click', () => {
+    const { birth, nickname } = input.read();
+    const nm = (nickname || '').trim();
+    // 이름·생일 중 최소 1개(빈 저장 방지).
+    if (!nm && !birth) {
+      note.hidden = false;
+      note.textContent = t('people.addNeedInput');
+      return;
+    }
+    // 생일 입력했으면 유효성 검사(미래·비정상 연도 차단).
+    if (birth && !input.isValid()) {
+      note.hidden = false;
+      note.textContent = t('birth.invalid');
+      return;
+    }
+    note.hidden = true;
+    // 저장(로컬 진실원 + best-effort 서버). relation 은 ENUM 화이트리스트만(family 없음).
+    const saved = savePerson({ nickname: nm, birth: birth || '', relation: relSelect.value });
+    // L1 태그 · L4 생시 = 로컬 전용(setPersonLocalFields · 서버/공유/GA4 미유입).
+    const hourState = input.readHour();
+    const patch = {};
+    if (selectedTags.size > 0) patch.tags = [...selectedTags];
+    if (typeof hourState === 'number') patch.birthHour = hourState;
+    if (Object.keys(patch).length > 0) setPersonLocalFields(saved.id, patch);
+    trackPersonSave(saved.relation || 'friend', ''); // 저장률 KPI(situation 귀속 없음)
+    // 추가 → 관계 대시보드(#/people/:id) 진입.
+    location.hash = `#/people/${encodeURIComponent(saved.id)}`;
+  });
+
+  return section;
 }
 
 /* ── W4-1 사람 상세 대시보드 (#/people/:id) + W4-2 입력 해상도 사다리 ─────────
@@ -4056,10 +4204,17 @@ function renderSettings() {
   const wrap = el('section', 'stack--loose stack');
   wrap.appendChild(screenHeader(t('settings.title')));
 
+  // W6-3 내 정보 그룹(상단 묶음) — 온보딩(renderOnboardingProfile)과 동일한 4필드
+  //   왕복 일관: 생년월일 · 이름 · 성별 · 태어난 시. 전부 로컬 전용(서버 0 · 불변 #3 PII).
+  const myInfo = el('section', 'stack--loose stack');
+  myInfo.appendChild(el('h2', 't-h1', t('settings.myInfo')));
+  myInfo.appendChild(settingsSelfBirthSection());
+  myInfo.appendChild(settingsSelfNameSection());
+  myInfo.appendChild(settingsGenderSection());
+  wrap.appendChild(myInfo);
+
   wrap.appendChild(settingsLanguageSection());
   wrap.appendChild(settingsSpicySection());
-  wrap.appendChild(settingsSelfBirthSection());
-  wrap.appendChild(settingsGenderSection());
   wrap.appendChild(settingsDeleteSection());
   wrap.appendChild(settingsPrivacyLink());
 
@@ -4144,6 +4299,8 @@ function settingsSelfBirthSection() {
     value: getSelfBirthHour(),
   });
   section.appendChild(hourCtl.el);
+  // W6-3 생시 입력 유도 카피(사다리 L4 문법 재사용 · "태어난 시를 알면 4주 사주가 완성돼요").
+  section.appendChild(el('p', 't-caption t-faint', t('saju.hourPrompt')));
 
   const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
   saveBtn.type = 'button';
@@ -4209,6 +4366,47 @@ function settingsGenderSection() {
   field.appendChild(select);
   section.appendChild(field);
   section.appendChild(note);
+  return section;
+}
+
+/**
+ * (c-3) 내 이름 편집(W6-3 필드 일치) — getSelfName 현재값 프리필 + 로컬 저장(불변 #5 강요 0).
+ * ★ PII·불변 #1: 이름은 로컬 전용(setSelfName)·서버 미전송·엔진 미진입(수비학 digit 배열만) —
+ *   표시명/수비학 이름수에만 쓰인다. 온보딩 nameLabel 과 동일 라벨(왕복 일관). 기본 폴백 "나".
+ */
+function settingsSelfNameSection() {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('onboarding.nameLabel')));
+  section.appendChild(el('p', 't-caption t-muted', t('settings.selfNameHint')));
+
+  const field = el('label', 'field');
+  field.appendChild(el('span', 'field__label', t('onboarding.nameLabel')));
+  const input = el('input', 'input');
+  input.type = 'text';
+  input.autocomplete = 'off';
+  input.setAttribute('aria-label', t('onboarding.nameLabel'));
+  input.placeholder = t('me'); // 기본값 "나"(수정 가능)
+  const current = getSelfName(); // null | 'skip' | 문자열
+  if (current && current !== 'skip') input.value = current;
+  field.appendChild(input);
+  section.appendChild(field);
+
+  const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
+  saveBtn.type = 'button';
+  section.appendChild(saveBtn);
+
+  const note = el('p', 'form-note');
+  note.hidden = true;
+  section.appendChild(note);
+
+  saveBtn.addEventListener('click', () => {
+    const v = input.value.trim();
+    // 비우거나 "나" → 저장값 제거(폴백 "나"로 복귀 · 온보딩 규약 일치). 그 외 → 로컬 저장.
+    setSelfName(v && v !== t('me') ? v : null);
+    note.hidden = false;
+    note.textContent = t('settings.selfNameSaved');
+  });
+
   return section;
 }
 
