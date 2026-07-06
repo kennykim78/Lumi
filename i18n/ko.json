@@ -3,6 +3,18 @@
     "name": "Yeona",
     "tagline": "오늘의 흐름, 우리의 케미"
   },
+  "me": "나",
+  "onboarding": {
+    "title": "내 정보",
+    "intro": "매일의 케미를 위해 나를 알려주세요",
+    "nameLabel": "이름",
+    "nameHint": "부르는 이름 (기본 '나')",
+    "genderHint": "친목·소개팅 관계 문구를 고르는 데만 쓰여요 (선택)",
+    "cta": "시작하기",
+    "trust": "입력한 정보는 이 기기에만 저장돼요",
+    "tooYoung": "Yeona는 만 {age}세 이상만 이용할 수 있어요",
+    "birthRequired": "생년월일을 넣어주세요"
+  },
   "common": {
     "next": "다음",
     "back": "뒤로",
@@ -164,6 +176,8 @@
     "needBoth": "두 사람의 생년월일을 모두 넣어주세요",
     "scoreLabel": "케미 점수",
     "noLine": "오늘은 둘만의 흐름을 천천히 느껴보세요",
+    "thirdParty": "다른 두 사람 케미 보기",
+    "thirdPartyHint": "나 대신 다른 두 사람의 케미를 봐요",
     "softStart": "혼자 시작하기",
     "halfResult": "먼저 내 케미부터 볼게요",
     "locked": "정확한 결과는 상대가 생년월일을 넣으면 열려요",
@@ -421,6 +435,7 @@
       "button": "케미 신호 공유하기"
     },
     "moreAxes": "근거 자세히 보기",
+    "selfChipEdit": "탭해서 수정",
     "teaser": {
       "title": "더 깊은 분석이 기다려요",
       "locked": "남은 분석 {n}개 잠김",

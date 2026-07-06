@@ -1287,3 +1287,66 @@ body.has-tabbar .install-banner {
 .more-details[open] > .more-details__summary {
   margin-bottom: var(--space-md);
 }
+
+/* ── Self chip (W6-2) — 나 측 입력 대체(생일 SSOT 요약 + 편집 진입) ─────
+ * 온보딩 1회 저장된 나를 요약 표시(내 생일 재입력 요구 0). 탭 → #/settings.
+ * .card(hairline·radius.lg) 위에 좌측 정렬 세로 배치. 토큰만(인라인 hex 0). */
+.self-chip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  text-align: left;
+  min-height: 48px; /* 접근성: 터치 타깃 하한(계약 5·design §7.4) */
+  transition: transform 120ms ease;
+}
+.self-chip:active {
+  transform: scale(0.98);
+}
+.self-chip__label {
+  display: block;
+}
+.self-chip__row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+.self-chip__name {
+  color: var(--color-text);
+}
+.self-chip__birth {
+  font-variant-numeric: var(--numeric-tabular);
+  font-feature-settings: "tnum";
+}
+.self-chip__edit {
+  color: var(--color-primary);
+}
+
+/* ── Onboarding splash (W6-1) — 명상 앱풍 첫 인사(로고+태그라인) ──────────
+ * 넓은 여백·중앙 정렬. 로고는 텍스트 seam(에셋 교체 가능). fade-in 은 reduced-motion 가드. */
+.onboarding-splash {
+  min-height: 60vh;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-md);
+}
+.onboarding-splash__logo {
+  color: var(--color-text);
+}
+.onboarding-splash__tagline {
+  max-width: 24em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .onboarding-splash {
+    animation: lumi-splash-fade 600ms ease both;
+  }
+}
+@keyframes lumi-splash-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

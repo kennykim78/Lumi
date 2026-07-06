@@ -81,20 +81,45 @@ const server = await startServer();
 const browser = await chromium.launch();
 const errors = [];
 try {
-  // ── A) 연령 게이트 회귀 가드(T3): 미확인 컨텍스트에서 게이트가 해시 우회를 막는가.
-  //    (과거 버그: hashchange 리스너가 게이트보다 먼저 등록돼 #/couple 이 게이트를 우회.)
+  // ── A) 첫 실행 온보딩 회귀 가드(W6-1): 미확인 컨텍스트에서 스플래시→내 정보 온보딩이
+  //    나오고, hashchange 로 우회되지 않는가.
+  //    (과거 버그: hashchange 리스너가 게이트보다 먼저 등록돼 #/couple 이 게이트를 우회.
+  //     이제 게이트는 온보딩(연령 통합)으로 대체 — 내 정보 폼은 생일 입력 1개.)
   {
-    const ctx = await browser.newContext(); // 저장소 비어 있음 = 최초 진입
+    const ctx = await browser.newContext(); // 저장소 비어 있음 = 최초 진입(온보딩)
     const page = await newPageWithErrors(ctx, errors);
     await page.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('button', { timeout: 10000 }); // 게이트 확인/거절 버튼
-    const dateOnGate = await page.locator('input[type=date]').count();
-    if (dateOnGate !== 0) fail(`age gate must have no date input (consent, not DOB), got ${dateOnGate}`);
-    // 해시 우회 시도 → 게이트가 유지되어야 함(궁합 화면 미노출).
+    // 스플래시(≤1.2s) → 내 정보 온보딩(생일 입력 정확히 1개 노출 = 내 정보 화면).
+    await page.waitForSelector('input[type=date]', { timeout: 10000 });
+    const dateOnOnboarding = await page.locator('input[type=date]').count();
+    if (dateOnOnboarding !== 1) fail(`onboarding profile must have exactly 1 date input, got ${dateOnOnboarding}`);
+    // 해시 우회 시도 → 온보딩 유지(hashchange 리스너 미등록 · 궁합=date input 2개 미노출).
     await page.evaluate(() => { location.hash = '#/couple'; });
     await page.waitForTimeout(1200);
-    const bypassed = await page.locator('input[type=date]').count();
-    if (bypassed !== 0) fail(`age gate BYPASSED via hashchange — couple screen rendered (date inputs=${bypassed})`);
+    const afterBypass = await page.locator('input[type=date]').count();
+    if (afterBypass !== 1) fail(`onboarding BYPASSED via hashchange — couple screen rendered (date inputs=${afterBypass})`);
+    await ctx.close();
+  }
+
+  // ── C) 온보딩 완료 → 홈 → 궁합 "나" 칩(W6-1·W6-2): 내 정보 저장 후 재입력 요구 0.
+  {
+    const ctx = await browser.newContext(); // 저장소 비어 있음 = 온보딩
+    const page = await newPageWithErrors(ctx, errors);
+    await page.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('input[type=date]', { timeout: 10000 }); // 내 정보 폼
+    await page.locator('input[type=date]').first().fill('1996-04-12');
+    await page.locator('.btn--primary').first().click(); // 시작하기 → 저장·confirmAge
+    await page.waitForSelector('h1', { timeout: 10000 }); // 홈 렌더(온보딩 종료)
+    // 궁합 진입 → A=나 칩(self-chip), 상대만 폼 → date input 1개(내 생일 재입력 0).
+    await page.evaluate(() => { location.hash = '#/couple'; });
+    await page.waitForSelector('.self-chip', { timeout: 10000 });
+    const coupleDates = await page.locator('input[type=date]').count();
+    if (coupleDates !== 1) fail(`couple with self must show 1 date input (B only), got ${coupleDates}`);
+    // 재방문(리로드) → 온보딩 미재노출(스플래시 0 · 바로 홈).
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForSelector('h1', { timeout: 10000 });
+    const splashAgain = await page.locator('.onboarding-splash').count();
+    if (splashAgain !== 0) fail('returning user must skip onboarding (no splash on reload)');
     await ctx.close();
   }
 

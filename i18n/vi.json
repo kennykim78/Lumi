@@ -3,6 +3,18 @@
     "name": "Yeona",
     "tagline": "Vận hôm nay, hợp gu chúng mình"
   },
+  "me": "Tôi",
+  "onboarding": {
+    "title": "Thông tin của tôi",
+    "intro": "Cho Yeona biết về bạn để xem chemistry mỗi ngày",
+    "nameLabel": "Tên",
+    "nameHint": "Tên gọi (mặc định 'Tôi')",
+    "genderHint": "Chỉ dùng để chọn câu chữ cho quan hệ bạn bè·hẹn hò (tùy chọn)",
+    "cta": "Bắt đầu",
+    "trust": "Thông tin chỉ được lưu trên thiết bị này",
+    "tooYoung": "Yeona chỉ dành cho người từ {age} tuổi trở lên",
+    "birthRequired": "Vui lòng nhập ngày sinh"
+  },
   "common": {
     "next": "Tiếp",
     "back": "Quay lại",
@@ -164,6 +176,8 @@
     "needBoth": "Hãy nhập ngày sinh của cả hai người",
     "scoreLabel": "Điểm hợp",
     "noLine": "Hôm nay hãy từ từ cảm nhận dòng chảy của hai người",
+    "thirdParty": "Xem chemistry của hai người khác",
+    "thirdPartyHint": "Xem chemistry của hai người khác thay vì tôi",
     "softStart": "Bắt đầu một mình",
     "halfResult": "Xem độ hợp của tôi trước nhé",
     "locked": "Kết quả chính xác sẽ mở khi người kia nhập ngày sinh",
@@ -421,6 +435,7 @@
       "button": "[VI-TODO] 케미 신호 공유하기"
     },
     "moreAxes": "[VI-TODO] 근거 자세히 보기",
+    "selfChipEdit": "Chạm để sửa",
     "teaser": {
       "title": "[VI-TODO] Phân tích sâu hơn đang chờ",
       "locked": "[VI-TODO] Còn {n} phân tích đang khóa",

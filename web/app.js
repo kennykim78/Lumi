@@ -1333,6 +1333,43 @@ function selfSavedHint() {
 }
 
 /**
+ * "나"의 표시명(W6-2 ②) — 저장된 이름(로컬 전용) 있으면 그 이름, 없으면 t('me')("나").
+ * ★ 표시/치환 전용 — 절대 페어 id·시드·pair_key·서버 페이로드에 흐르지 않는다(getSelfName PII).
+ * @returns {string}
+ */
+function selfDisplayName() {
+  const n = getSelfName();
+  return n && n !== 'skip' ? n : t('me');
+}
+
+/**
+ * "나" 칩(W6-2 ①) — self 프로필(생일 SSOT)이 있을 때 나 측 입력 폼을 대체한다.
+ * 표시명(selfDisplayName)+생일 요약을 보여주고 탭하면 설정(#/settings)에서 편집.
+ * ★ 순수 표시 — id/시드 무관. 생일은 getSelfBirth() SSOT, 재입력 요구 0(온보딩 1회가 유일 입력).
+ * @param {object} [opts]
+ * @param {string} [opts.label] 그룹 라벨(예: t('couple.personA')) — 칩 상단 캡션
+ * @returns {HTMLElement|null} 생일 없으면 null(호출부가 폼으로 폴백)
+ */
+function selfChip({ label = '' } = {}) {
+  const birth = getSelfBirth();
+  if (!birth) return null;
+  const display = selfDisplayName();
+  const btn = el('button', 'card self-chip tap');
+  btn.type = 'button';
+  btn.setAttribute('aria-label', `${display} · ${birth} · ${t('signal.selfChipEdit')}`);
+  if (label) btn.appendChild(el('span', 'self-chip__label t-caption t-muted', label));
+  const row = el('div', 'self-chip__row');
+  row.appendChild(el('span', 'self-chip__name t-h2', display));
+  row.appendChild(el('span', 'self-chip__birth t-caption t-muted num', birth));
+  btn.appendChild(row);
+  btn.appendChild(el('span', 'self-chip__edit t-caption', t('signal.selfChipEdit')));
+  btn.addEventListener('click', () => {
+    location.hash = '#/settings';
+  });
+  return btn;
+}
+
+/**
  * S2 오늘(B4) — 생일 입력 → getSoloUser → loadFortunePack → generateDaily → TodayCard.
  * 결정론(불변 #3): memo('today:'+user.id+':'+date) — 같은 anon id·같은 날 = 동일 결과(리로드 후에도).
  * 불변 #5(선입력 강요 금지): 진입은 자유, 생일은 진입 후 요청(needBirth 안내).
@@ -1350,25 +1387,28 @@ function renderToday() {
   // 상황 렌즈: 회사=업무 흐름 톤, 그 외=기본(work 도메인 강조는 아래 TodayCard emphasis).
   wrap.appendChild(el('p', 't-body t-muted', t(situation === 'work' ? 'today.introWork' : 'today.intro')));
 
-  const input = BirthInput({
-    groupLabel: '',
-    birthLabel: t('birth.label'),
-    birthHint: t('birth.hint'),
-    showNickname: false,
-    max: todayStr(), // 미래 생일 차단(P0-2)
-    // P5: 생시(선택 · 모름 1급). birth 만 필수 — 생시 없어도 3주로 전 기능 동작(불변 #5).
-    showHour: true,
-    hourLabel: t('birth.hourLabel'),
-    hourUnknownLabel: t('saju.hourUnknown'),
-    hourOptions: buildHourOptions(),
-    // WAVE B ②: 저장된 내 생일/생시 프리필(표시만 · reveal 전까지 저장 미트리거 · 불변 #5).
-    value: getSelfBirth() || '',
-    hourValue: getSelfBirthHour(),
-  });
-  wrap.appendChild(input.el);
-  // 프리필 발견성: 저장돼 있으면 "내 정보 저장됨 · 수정"(#/settings) 1줄.
-  const todaySelfHint = selfSavedHint();
-  if (todaySelfHint) wrap.appendChild(todaySelfHint);
+  // W6-2 ①: self 프로필(생일)이 있으면 나 측 입력을 "나" 칩으로 대체(내 생일 재입력 요구 0).
+  //   생일/생시는 SSOT(getSelfBirth/getSelfBirthHour)에서 읽고, 편집은 칩 탭→#/settings.
+  //   프로필 없으면(데이터삭제·미마이그레이션) 기존 생일 입력 폼 폴백(회귀 0).
+  const hasSelf = !!getSelfBirth();
+  let input = null;
+  if (hasSelf) {
+    wrap.appendChild(selfChip());
+  } else {
+    input = BirthInput({
+      groupLabel: '',
+      birthLabel: t('birth.label'),
+      birthHint: t('birth.hint'),
+      showNickname: false,
+      max: todayStr(), // 미래 생일 차단(P0-2)
+      // P5: 생시(선택 · 모름 1급). birth 만 필수 — 생시 없어도 3주로 전 기능 동작(불변 #5).
+      showHour: true,
+      hourLabel: t('birth.hourLabel'),
+      hourUnknownLabel: t('saju.hourUnknown'),
+      hourOptions: buildHourOptions(),
+    });
+    wrap.appendChild(input.el);
+  }
 
   const cta = el('button', 'btn btn--primary btn--block tap', t('today.reveal'));
   cta.type = 'button';
@@ -1399,18 +1439,21 @@ function renderToday() {
   };
 
   cta.addEventListener('click', async () => {
-    const { birth } = input.read();
-    // 생시(선택): 폼에서 시진/모름을 골랐으면 로컬 저장(사주 4주·리포트 전용 · 서버 미전송).
-    const hourState = input.readHour(); // number|'unknown'|null
-    if (hourState !== null) setSelfBirthHour(hourState);
+    // 칩 모드: 생일/생시는 SSOT(getSelfBirth/getSelfBirthHour) — 재입력 없음. 폼 모드: 폼 값.
+    const birth = input ? input.read().birth : getSelfBirth();
+    if (input) {
+      // 생시(선택): 폼에서 시진/모름을 골랐으면 로컬 저장(사주 4주·리포트 전용 · 서버 미전송).
+      const hourState = input.readHour(); // number|'unknown'|null
+      if (hourState !== null) setSelfBirthHour(hourState);
+    }
     if (!birth) {
       // 불변 #5: 선입력 강요 아님 — 진입 후 부드럽게 요청.
       note.hidden = false;
       note.textContent = t('today.needBirth');
       return;
     }
-    if (!input.isValid()) {
-      // P0-2: 미래·비정상 연도 차단(엔진에 무의미 입력 전달 방지).
+    if (input && !input.isValid()) {
+      // P0-2: 미래·비정상 연도 차단(엔진에 무의미 입력 전달 방지). 칩 모드는 저장 시 검증됨.
       note.hidden = false;
       note.textContent = t('birth.invalid');
       return;
@@ -1696,11 +1739,12 @@ function withSelfHour(raw) {
  * F2 2인 소프트 상호 잠금 — 본인 생일만으로 방 생성 → 반쪽 결과 즉시 표시(잠금≠페이월),
  * 상대가 무설치 join.html 로 합류하면 폴링이 감지해 풀버전 해금(반쪽→전체 교체).
  * 익명·무로그인 유지 · 상대 데이터 최소(닉네임만) · api/ 무변경(기존 create/get/폴링 재사용).
- * @param {{birth:string, nickname:string}} self 검증된 본인 입력
+ * @param {{birth:string, nickname:string}} self 검증된 본인 입력(nickname=id 파생용 원시값)
  * @param {HTMLElement} resultSlot 렌더 대상
  * @param {string|null} situation 상황 렌즈(bond/date/null)
+ * @param {string} [selfDisplay] 표시명(W6-2 ②: getSelfName()||"나"). ★ id 미진입 — 표시 전용.
  */
-async function startSoftLock(self, resultSlot, situation) {
+async function startSoftLock(self, resultSlot, situation, selfDisplay) {
   const res = await createRoom({
     country: getCountry(),
     locale: getLanguage(),
@@ -1720,10 +1764,12 @@ async function startSoftLock(self, resultSlot, situation) {
 
   // 본인 Person(반쪽 결과 소환 유형용) — 서버 로스터 도착 전 로컬 파생.
   // 생시가 이 기기의 self 생일과 일치하면 birthHour 부착(리포트 사주 축 4주 · 로컬 판별만).
+  // ★ id 는 원시 nickname 에서만 파생(불변) — 표시명(selfDisplay)은 nickname 필드에만 얹어
+  //   {A} 치환·헤더에 노출되되 id/시드/pair_key 에는 절대 흐르지 않는다(W6-2 규율).
   const selfPerson = personFromRaw(withSelfHour({
     id: `p:${self.birth}:${self.nickname}`,
     birth: self.birth,
-    nickname: self.nickname || t('couple.personA'),
+    nickname: selfDisplay || self.nickname || t('couple.personA'),
   }));
 
   // 반쪽 결과(항상 보임 · 잠금≠페이월): 소환 유형 + 상대 자리 프롬프트("열려요" 톤).
@@ -1915,8 +1961,6 @@ function renderCouple(query = {}) {
     nicknameLabel: t('birth.nickname'),
     nicknameHint: t('birth.nicknameHint'),
     max: coupleMax,
-    // WAVE B ②: 첫 번째 사람=본인 프리필(표시만 · reveal 시에만 저장 · 불변 #5).
-    value: getSelfBirth() || '',
   });
   const inputB = BirthInput({
     groupLabel: t('couple.personB'),
@@ -1926,10 +1970,43 @@ function renderCouple(query = {}) {
     nicknameHint: t('birth.nicknameHint'),
     max: coupleMax,
   });
-  wrap.appendChild(inputA.el);
-  // 프리필 발견성: 본인 저장돼 있으면 "내 정보 저장됨 · 수정" 1줄(#/settings).
-  const coupleSelfHint = selfSavedHint();
-  if (coupleSelfHint) wrap.appendChild(coupleSelfHint);
+
+  // W6-2 ①④: self 프로필(생일)이 있으면 나(A) 측 입력을 "나" 칩으로 대체(내 생일 재입력 요구 0).
+  //   "다른 두 사람 케미 보기" 스위치(기본 OFF)를 켜면 A 칩이 편집 폼으로 전환돼 타인 둘 궁합 가능
+  //   (현행 편집 폼 기능 보존 — 칩 도입으로 소실 금지). self 없으면 항상 폼(회귀 0).
+  const hasSelf = !!getSelfBirth();
+  let thirdParty = false; // 제3자 페어 스위치(기본 OFF)
+  const selfMode = () => hasSelf && !thirdParty; // A=나(칩) 모드 여부
+
+  // A 영역 컨테이너(칩 ↔ 폼 토글). renderAArea 가 상태에 맞춰 다시 채운다.
+  const aArea = el('div', 'stack');
+  function renderAArea() {
+    if (selfMode()) aArea.replaceChildren(selfChip({ label: t('couple.personA') }));
+    else aArea.replaceChildren(inputA.el);
+  }
+  renderAArea();
+  wrap.appendChild(aArea);
+
+  // 제3자 스위치(self 있을 때만) — OFF=나 vs 상대, ON=타인 둘. renderAArea 로 A측 재구성.
+  if (hasSelf) {
+    const toggleRow = el('label', 'toggle-row');
+    const toggle = document.createElement('input');
+    toggle.type = 'checkbox';
+    toggle.className = 'toggle-row__input';
+    const tl = el('span', 'stack--tight stack');
+    tl.append(
+      el('span', 'toggle-row__label t-label', t('couple.thirdParty')),
+      el('span', 'toggle-row__hint t-caption t-faint', t('couple.thirdPartyHint'))
+    );
+    toggleRow.append(toggle, tl);
+    toggle.addEventListener('change', () => {
+      thirdParty = toggle.checked;
+      renderAArea();
+      syncSoft(); // 소프트잠금 게이트 갱신(제3자 모드에선 "혼자 시작" 숨김)
+    });
+    wrap.appendChild(toggleRow);
+  }
+
   wrap.appendChild(inputB.el);
 
   // W4-1: #/couple?p=<저장 id> 프리셀렉트 — 사람 상세에서 "이 사람과 궁합". 전체 생일 보유자만
@@ -1982,16 +2059,29 @@ function renderCouple(query = {}) {
   //   재클릭을 원천 차단 → startSoftLock 재호출(새 방·고아 poller) 0. 라우트 이탈 시엔
   //   기존 setCleanup(handle.stop) 이 단일 poller 를 정리(재진입 없으면 handle 덮어쓰기도 없음).
   let softStarted = false;
+  // W6-2 ②: 나(A) 측 값·표시명 해소. 칩 모드=SSOT 생일 + 표시명(getSelfName()||"나") + id용 원시닉=''
+  //   (기존 self 페어 id `p:${birth}:` 바이트 동일). 폼 모드(제3자/self없음)=폼 값(회귀 0).
+  //   ★ nickname(id 파생)과 display(표시)를 분리 — 표시명은 절대 id·시드·pair_key 에 안 흐른다.
+  const readA = () => {
+    if (selfMode()) {
+      const birth = getSelfBirth();
+      return { birth, nickname: '', display: selfDisplayName(), valid: !!birth };
+    }
+    const a = inputA.read();
+    return { birth: a.birth, nickname: a.nickname, display: a.nickname || t('couple.personA'), valid: inputA.isValid() };
+  };
   const syncSoft = () => {
     if (softStarted) return; // 시작 후 입력 수정으로 재활성 금지(고아 poller 방지)
-    softBtn.disabled = !inputA.read().birth;
+    if (thirdParty) { softBtn.hidden = true; return; } // 타인 둘 케미엔 "혼자 시작" 무의미
+    softBtn.hidden = false;
+    softBtn.disabled = !readA().birth;
   };
   inputA.el.addEventListener('input', syncSoft);
   syncSoft();
   softBtn.addEventListener('click', async () => {
     if (softStarted) return; // 중복 시작 차단(멱등)
-    const a = inputA.read();
-    if (!a.birth || !inputA.isValid()) {
+    const a = readA();
+    if (!a.birth || !a.valid) {
       note.hidden = false;
       note.textContent = t('birth.invalid');
       return;
@@ -2000,18 +2090,19 @@ function renderCouple(query = {}) {
     softStarted = true; // 이후 syncSoft·재클릭 잠금(단일 방·단일 poller 보장)
     softBtn.disabled = true;
     inputB.el.hidden = true; // 소프트잠금은 본인만 — 상대는 무설치 합류로 완성
-    await startSoftLock(a, resultSlot, situation);
+    // id 파생 = 원시 nickname(a.nickname)만 · 표시명(a.display)은 별도 전달(id 미진입).
+    await startSoftLock({ birth: a.birth, nickname: a.nickname }, resultSlot, situation, a.display);
   });
 
   cta.addEventListener('click', async () => {
-    const a = inputA.read();
+    const a = readA();
     const b = inputB.read();
     if (!a.birth || !b.birth) {
       note.hidden = false;
       note.textContent = t('couple.needBoth');
       return;
     }
-    if (!inputA.isValid() || !inputB.isValid()) {
+    if (!a.valid || !inputB.isValid()) {
       note.hidden = false;
       note.textContent = t('birth.invalid');
       return;
@@ -2026,7 +2117,7 @@ function renderCouple(query = {}) {
     const rawA = {
       id: `p:${a.birth}:${a.nickname}`,
       birth: a.birth,
-      nickname: a.nickname || t('couple.personA'),
+      nickname: a.display, // W6-2 ②: 표시명(self=getSelfName()||"나", 폼=닉||personA) · id 미진입
     };
     const rawB = {
       id: `p:${b.birth}:${b.nickname}`,
@@ -2238,6 +2329,11 @@ function curiousSelfGate(onDone) {
  */
 function curiousTargetPicker(self, query, resultSlot, markResult) {
   const section = el('section', 'stack--tight stack');
+
+  // W6-2 ①: 나 측은 이미 self 게이트를 통과한 상태 — 재입력 대신 "나" 칩으로 누구 관점인지 표시.
+  const chip = selfChip({ label: t('me') });
+  if (chip) section.appendChild(chip);
+
   section.appendChild(el('h2', 't-h2', t('curious.pickTitle')));
 
   const people = listPeople().filter((p) => p && p.birth);
@@ -3143,15 +3239,42 @@ function renderParty(roomId) {
 
   // 호스트 본인도 참가자다(실모임). 방 만들기 전에 호스트 생일을 받아 member #1 로 등록 →
   // 로스터·보드에 호스트 포함(couple/join 과 동일하게 정당한 본인 입력, 저마찰 유지).
-  const hostInput = BirthInput({
-    groupLabel: t('party.hostLabel'),
-    birthLabel: t('party.hostBirthLabel'),
-    birthHint: t('birth.hint'),
-    nicknameLabel: t('birth.nickname'),
-    nicknameHint: t('birth.nicknameHint'),
-    max: todayStr(), // 미래 생일 차단(P0-2)
-  });
-  wrap.appendChild(hostInput.el);
+  // W6-2 ①: self 프로필 있으면 생일 입력을 "나" 칩으로 대체(내 생일 재입력 요구 0). 로스터
+  //   표시명(선택)은 별도 닉네임 필드 유지 — ★ getSelfName(PII·로컬)은 서버로 안 가므로
+  //   자동채움하지 않는다(직접 타이핑한 닉만 createRoom 전송). self 없으면 기존 폼 폴백(회귀 0).
+  const hostArea = el('div', 'stack');
+  const hostHasSelf = !!getSelfBirth();
+  let hostInput = null;
+  let hostNick = null;
+  if (hostHasSelf) {
+    hostArea.appendChild(selfChip({ label: t('party.hostLabel') }));
+    const nickField = el('label', 'field');
+    nickField.appendChild(el('span', 'field__label', t('birth.nickname')));
+    hostNick = document.createElement('input');
+    hostNick.type = 'text';
+    hostNick.className = 'input';
+    hostNick.autocomplete = 'off';
+    hostNick.setAttribute('aria-label', t('birth.nickname'));
+    hostNick.setAttribute('placeholder', t('birth.nicknameHint'));
+    nickField.appendChild(hostNick);
+    hostArea.appendChild(nickField);
+  } else {
+    hostInput = BirthInput({
+      groupLabel: t('party.hostLabel'),
+      birthLabel: t('party.hostBirthLabel'),
+      birthHint: t('birth.hint'),
+      nicknameLabel: t('birth.nickname'),
+      nicknameHint: t('birth.nicknameHint'),
+      max: todayStr(), // 미래 생일 차단(P0-2)
+    });
+    hostArea.appendChild(hostInput.el);
+  }
+  wrap.appendChild(hostArea);
+  // 호스트 값 해소: 칩 모드=SSOT 생일 + 로스터 닉(선택), 폼 모드=폼 값.
+  const readHost = () =>
+    hostInput
+      ? { birth: hostInput.read().birth, nickname: hostInput.read().nickname, valid: hostInput.isValid() }
+      : { birth: getSelfBirth() || '', nickname: hostNick ? hostNick.value.trim() : '', valid: !!getSelfBirth() };
 
   const hostHint = el('p', 't-caption t-faint', t('party.hostBirthHint'));
   wrap.appendChild(hostHint);
@@ -3179,20 +3302,20 @@ function renderParty(roomId) {
   const slot = el('div', 'stack--loose stack');
   wrap.appendChild(slot);
 
-  // 생일 입력 여부로 "방 만들기" soft gate 갱신(저인풋: 닉네임은 선택).
+  // 생일 입력 여부로 "방 만들기" soft gate 갱신(저인풋: 닉네임은 선택). 칩 모드는 SSOT 생일로 항상 활성.
   const syncGate = () => {
-    cta.disabled = !hostInput.read().birth;
+    cta.disabled = !readHost().birth;
   };
-  hostInput.el.addEventListener('input', syncGate);
+  if (hostInput) hostInput.el.addEventListener('input', syncGate);
   syncGate();
 
   cta.addEventListener('click', async () => {
-    const host = hostInput.read();
+    const host = readHost();
     if (!host.birth) {
       syncGate();
       return;
     }
-    if (!hostInput.isValid()) {
+    if (!host.valid) {
       note.hidden = false;
       note.textContent = t('birth.invalid');
       return;
@@ -3221,7 +3344,7 @@ function renderParty(roomId) {
     trackRoomJoin('app');
 
     // 방 생성 후 입력·CTA·합류 진입점 숨김(중복 생성 방지 · 호스트는 이미 member #1 로 등록됨).
-    hostInput.el.hidden = true;
+    hostArea.hidden = true;
     hostHint.hidden = true;
     cta.hidden = true;
     joinPrompt.hidden = true;
@@ -4170,40 +4293,159 @@ function settingsPrivacyLink() {
   return section;
 }
 
+// (W6-1) 구 연령 동의 게이트 renderAgeGate 는 온보딩(renderOnboardingProfile)의 생년 기반
+//   13+ 차단으로 대체돼 제거됨. ageGate.* i18n 키는 잔존(무해·향후 재사용 여지).
+
+/* ── W6-1 첫 실행 온보딩: 스플래시 → 내 정보 → 홈 ──────────────────── */
+
 /**
- * 연령 동의 게이트(T3) — 최초 진입 1회. 불변 #5: 생년월일 수집이 아니라
- * "만 N세 이상입니까?" 동의(날짜 입력 없음). 최소연령은 locale config(하드코딩 금지).
- * 확인 시 confirmAge() 저장 후 onPass()로 앱 mount. 거부 시 부드러운 차단 안내.
+ * 생년월일('YYYY-MM-DD')에서 기준일('YYYY-MM-DD', 기본=오늘) 만 나이 계산(연령 게이트 통합용).
+ * 로케일 무관 순수 산술. asOf 주입으로 단위 테스트에서 경계값 결정론 검증 가능(export).
+ * @param {string} birth 'YYYY-MM-DD'
+ * @param {string} [asOf] 기준일 'YYYY-MM-DD'(미지정=todayStr())
+ * @returns {number} 만 나이(음수 방어 없음 — 호출부가 미래 차단 후 호출)
+ */
+export function ageFromBirth(birth, asOf) {
+  const [by, bm, bd] = String(birth).split('-').map(Number);
+  const [ty, tm, td] = String(asOf || todayStr()).split('-').map(Number);
+  let age = ty - by;
+  if (tm < bm || (tm === bm && td < bd)) age -= 1;
+  return age;
+}
+
+/**
+ * 스플래시 — 로고+태그라인 1.2초(prefers-reduced-motion 시 즉시 전환). 로고는 현 앱명 텍스트
+ * (에셋 교체 가능하게 .onboarding-splash__logo 로 분리). Promise 로 다음 단계와 순차 연결.
+ * @param {HTMLElement} root #app
+ * @returns {Promise<void>}
+ */
+function showSplash(root) {
+  return new Promise((resolve) => {
+    const wrap = el('section', 'onboarding-splash stack');
+    // 로고 seam(현 Lumi/Yeona 텍스트 → 추후 이미지 에셋 교체). 장식이지만 앱명은 읽히게 유지.
+    wrap.appendChild(el('div', 'onboarding-splash__logo t-h1', t('app.name')));
+    wrap.appendChild(el('p', 'onboarding-splash__tagline t-body t-muted', t('app.tagline')));
+    root.replaceChildren(wrap);
+    let reduce = false;
+    try {
+      reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+      reduce = false;
+    }
+    if (reduce) {
+      resolve();
+      return;
+    }
+    setTimeout(resolve, 1200);
+  });
+}
+
+/**
+ * 내 정보(1화면·필수 최소) — 생년월일(필수)·이름(기본 "나")·성별(선택)·태어난 시(선택).
+ * 연령 게이트 통합: 생년 기반 만 나이 < minAge → 차단 안내(별도 동의 화면 없음). 완료 시
+ * 로컬 저장(생일 부산물·생시·이름·성별 전부 로컬 전용·서버 0) + confirmAge() 후 onDone(홈).
+ * ★ 불변 #5: 이 폼은 첫 실행 온보딩 전용 — 홈에는 폼을 두지 않는다(계약 #5).
  * @param {HTMLElement} root #app
  * @param {number} minAge 이 country 최소연령
- * @param {() => void} onPass 통과 콜백(앱 mount)
+ * @param {() => void} onDone 완료 콜백(라우팅 활성화·홈 mount)
  */
-function renderAgeGate(root, minAge, onPass) {
+function renderOnboardingProfile(root, minAge, onDone) {
   const wrap = el('section', 'stack--loose stack');
-  wrap.appendChild(screenHeader(t('ageGate.title')));
-  wrap.appendChild(el('p', 't-body-relaxed', t('ageGate.body', { age: minAge })));
+  wrap.appendChild(screenHeader(t('onboarding.title')));
+  wrap.appendChild(el('p', 't-body t-muted', t('onboarding.intro')));
 
-  const confirmBtn = el('button', 'btn btn--primary btn--block tap', t('ageGate.confirm', { age: minAge }));
-  confirmBtn.type = 'button';
-  const declineBtn = el('button', 'btn btn--ghost tap', t('ageGate.decline'));
-  declineBtn.type = 'button';
-
-  const blocked = el('p', 'form-note');
-  blocked.hidden = true;
-
-  confirmBtn.addEventListener('click', () => {
-    confirmAge();
-    onPass();
+  // 생년월일(필수) + 이름(닉네임 필드 재사용) + 태어난 시(선택). 이름 기본값 "나".
+  const input = BirthInput({
+    groupLabel: '',
+    birthLabel: t('birth.label'),
+    birthHint: t('birth.hint'),
+    nicknameLabel: t('onboarding.nameLabel'),
+    nicknameHint: t('onboarding.nameHint'),
+    showNickname: true,
+    max: todayStr(), // 미래 생일 차단(P0-2)
+    showHour: true,
+    hourLabel: t('birth.hourLabel'),
+    hourUnknownLabel: t('saju.hourUnknown'),
+    hourOptions: buildHourOptions(),
   });
-  declineBtn.addEventListener('click', () => {
-    blocked.hidden = false;
-    blocked.textContent = t('ageGate.blocked');
-    confirmBtn.hidden = true;
-    declineBtn.hidden = true;
+  input.fill({ nickname: t('me') }); // 표시 이름 기본값 "나"(수정 가능)
+  wrap.appendChild(input.el);
+
+  // 성별(선택) — settings 와 동일 옵션(gender.*). 미선택 기본. 로컬 전용(setSelfGender).
+  const genderField = el('label', 'field');
+  genderField.appendChild(el('span', 'field__label', t('settings.gender')));
+  const gsel = el('select', 'input');
+  for (const o of [
+    { value: '', labelKey: 'gender.unset' },
+    { value: 'male', labelKey: 'gender.male' },
+    { value: 'female', labelKey: 'gender.female' },
+    { value: 'other', labelKey: 'gender.other' },
+  ]) {
+    const opt = el('option', undefined, t(o.labelKey));
+    opt.value = o.value;
+    gsel.appendChild(opt);
+  }
+  genderField.appendChild(gsel);
+  wrap.appendChild(genderField);
+  wrap.appendChild(el('p', 't-caption t-faint', t('onboarding.genderHint')));
+
+  const note = el('p', 'form-note');
+  note.hidden = true;
+  wrap.appendChild(note);
+
+  const cta = el('button', 'btn btn--primary btn--block tap', t('onboarding.cta'));
+  cta.type = 'button';
+  wrap.appendChild(cta);
+
+  // 신뢰 카피("기기에만 저장") + 개인정보처리방침 링크(하단).
+  wrap.appendChild(el('p', 't-caption t-faint', t('onboarding.trust')));
+  const privacy = el('a', 't-caption t-muted', t('settings.privacy'));
+  privacy.href = '#/legal/privacy';
+  wrap.appendChild(privacy);
+
+  cta.addEventListener('click', () => {
+    const { birth, nickname } = input.read();
+    if (!birth) {
+      note.hidden = false;
+      note.textContent = t('onboarding.birthRequired');
+      return;
+    }
+    if (!input.isValid()) {
+      note.hidden = false;
+      note.textContent = t('birth.invalid');
+      return;
+    }
+    // 연령 게이트 통합: 만 나이 < minAge → 차단(홈 진입 금지). VN 16세는 config seam(이번 스코프 KR).
+    if (ageFromBirth(birth) < minAge) {
+      note.hidden = false;
+      note.textContent = t('onboarding.tooYoung', { age: minAge });
+      return;
+    }
+    note.hidden = true;
+    // 로컬 저장(서버 0): 생일(getSoloUser 부산물)·생시·이름·성별. 전부 로컬 전용(불변 #3 PII).
+    getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
+    const hourState = input.readHour();
+    if (hourState !== null) setSelfBirthHour(hourState);
+    // 이름: 기본값 "나"거나 비면 미저장(getSelfName()||"나" 폴백 유지) — 바꿨을 때만 저장.
+    const nm = (nickname || '').trim();
+    if (nm && nm !== t('me')) setSelfName(nm);
+    if (gsel.value) setSelfGender(gsel.value);
+    confirmAge(); // 연령 게이트 통합 완료 표식(재방문 시 온보딩 재노출 방지 · 회귀 0)
+    onDone();
   });
 
-  wrap.append(confirmBtn, declineBtn, blocked);
   root.replaceChildren(wrap);
+}
+
+/**
+ * 첫 실행 온보딩 실행(스플래시 → 내 정보). minAge 는 locale config(하드코딩 금지 · 실패 폴백).
+ * @param {HTMLElement} root #app
+ * @returns {Promise<void>} 내 정보 저장 완료 시 resolve
+ */
+async function runOnboarding(root) {
+  const minAge = await getMinAge(getCountry());
+  await showSplash(root);
+  await new Promise((resolve) => renderOnboardingProfile(root, minAge, resolve));
 }
 
 /** 미정의 라우트. */
@@ -4538,21 +4780,30 @@ export async function boot() {
   trackReturnIfDue(savedCount, todayStr()); // T6: 저장 보유자 익일+ 재방문
   initPwa(); // T7: SW 등록 + 방문 카운트 + 조건부 설치 배너(3회+·14일 스누즈)
 
-  // ★ 라우팅 활성화는 연령 게이트 통과 후에만. hashchange 리스너를 게이트 앞에서 걸면
-  //   해시 변경(딥링크·URL 편집)이 mount 를 호출해 게이트를 우회한다 → 통과 후 등록.
+  // ★ 라우팅 활성화는 온보딩/게이트 통과 후에만. hashchange 리스너를 앞에서 걸면
+  //   해시 변경(딥링크·URL 편집)이 mount 를 호출해 온보딩을 우회한다 → 통과 후 등록.
   const proceed = () => {
     window.addEventListener('hashchange', mount);
-    mountTabBar(); // W1-1: 연령 게이트 통과 후 상시 탭바 1회 마운트(게이트 화면엔 미노출)
+    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)
     mount();
   };
 
-  // T3 연령 게이트: 최초 진입 1회 동의(13+ / VN 16+). 확인 후 재노출 안 함.
-  // 최소연령은 locale config 기반(하드코딩 금지). config 로드 실패는 폴백(throw 0).
-  if (!isAgeConfirmed()) {
+  // W6-1 게스트 딥링크 면제(원칙 4): #/party/:id 착지는 온보딩 강제 없이 join 리다이렉트
+  //   (무설치 합류 = 러버블 코어 보호). 게스트 온보딩 강제 금지.
+  const hash0 = (location.hash || '').replace(/^#/, '');
+  const seg0 = hash0.split('?')[0].split('/').filter(Boolean);
+  const isGuestDeepLink = seg0[0] === 'party' && !!seg0[1];
+
+  // W6-1 첫 실행 온보딩(연령 게이트 통합): 스플래시 → 내 정보 → 홈.
+  //   ★ 마이그레이션 회귀 0 — self 프로필(생일 저장) 있거나 이미 연령 동의한 기존 사용자는
+  //     온보딩·게이트를 건너뛰고 바로 홈으로(getSelfBirth || isAgeConfirmed). 신규(생일 없음·
+  //     미동의)이고 게스트 딥링크도 아니면 온보딩 실행. 최소연령은 locale config(하드코딩 금지).
+  const needsOnboarding = !getSelfBirth() && !isAgeConfirmed() && !isGuestDeepLink;
+  if (needsOnboarding) {
     const root = document.getElementById('app');
-    const minAge = await getMinAge(getCountry());
-    if (root && !isAgeConfirmed()) {
-      renderAgeGate(root, minAge, proceed); // 확인 콜백에서 라우팅 활성화 + 첫 mount
+    if (root) {
+      await runOnboarding(root); // 스플래시→내정보(13+ 게이트 통합)→setSelfBirth/confirmAge
+      proceed(); // 완료 후 라우팅 활성화 + 첫 mount(홈)
       return;
     }
   }
