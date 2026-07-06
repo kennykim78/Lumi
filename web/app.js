@@ -61,6 +61,7 @@ import { createRoom, getRoom, setRoomFlags, isError } from './roomClient.js';
 import { startPolling } from './poller.js';
 import { initPwa } from './pwa.js';
 import { renderTo as renderQrTo } from './qr.js';
+import { joinUrlFor } from './urls.js';
 import { renderShareCard, renderSeatingCard } from './capture.js';
 import { computeBoard, BoardView, displayPeople } from './boardView.js';
 import { buildShareData, buildSeatingShareData, buildSummonShareData, shareOrDownload, downloadCard } from './share.js';
@@ -231,6 +232,21 @@ function screenHeader(titleText) {
   return h;
 }
 
+/**
+ * W1-4 로딩 스켈레톤 — 결과 슬롯에 최종 레이아웃과 유사한 크기의 회색 박스(스피너 아님).
+ * 레이아웃 시프트 방지 목적(정확 픽셀 일치 아님·근사). 애니메이션은 CSS에서
+ * prefers-reduced-motion 가드. 순수 장식 → aria-hidden(스크린리더 무음).
+ * @param {number} [rows=3] 히어로 아래 카드형 박스 개수
+ * @returns {HTMLElement}
+ */
+function loadingSkeleton(rows = 3) {
+  const wrap = el('div', 'stack');
+  wrap.setAttribute('aria-hidden', 'true');
+  wrap.appendChild(el('div', 'skeleton skeleton--hero'));
+  for (let i = 0; i < rows; i += 1) wrap.appendChild(el('div', 'skeleton skeleton--card'));
+  return wrap;
+}
+
 /** 단순 placeholder 화면(B3/B4에서 본문 대체). */
 function placeholderScreen(titleKey, bodyKey) {
   const wrap = el('section', 'stack');
@@ -270,7 +286,10 @@ function renderHome() {
         // #/today 진입 시 상황별 도메인 강조 핸드오프(표시만·결정론 불변). 없으면 기본순서.
         _todayEmphasis = s.route === '#/today' && Array.isArray(s.emphasis) ? s.emphasis : null;
         _situation = s.situation; // 상황 렌즈(today·couple 이 소비)
-        location.hash = s.route;
+        // W1-5: today/couple 은 ?s=<situation> 를 주소에 실어 리로드·공유 시 상황 복원.
+        //   그 외(party 등)는 상황을 소비하지 않아 쿼리 미부착(누수 방지).
+        const carries = s.route === '#/today' || s.route === '#/couple';
+        location.hash = carries ? `${s.route}?s=${s.situation}` : s.route;
       },
     });
     grid.appendChild(card);
@@ -1219,8 +1238,22 @@ function renderToday() {
     const language = getLanguage();
     const user = getSoloUser(birth, { language, country: getCountry(), today: date });
 
-    // 콘텐츠 팩(로케일). 404/빈 → graceful(엔진이 빈 fragment/action 반환 → TodayCard 빈 상태).
-    const pack = await loadFortunePack(language);
+    // W1-4: 결과 슬롯 스켈레톤(레이아웃 시프트 방지) — 팩 로드 동안 회색 박스.
+    resultSlot.replaceChildren(loadingSkeleton());
+
+    // W1-4: 콘텐츠 팩을 Promise.all 로 병렬 로드(기존 순차 await 워터폴 제거). 각 도메인
+    // 독립 graceful — 404/빈이면 엔진이 빈 fragment/분포/섹션으로 폴백(회귀 0). scenario 는
+    // bored/work 분기에서만 쓰지만 미리 병렬 로드(캐시 히트 시 무비용·워터폴 0).
+    const [pack, sajuPack, starPack, zodiacPack, tarotPack, numerologyPack, scenarioPack] =
+      await Promise.all([
+        loadFortunePack(language),
+        loadSajuPack(language),
+        loadStarsignPack(language),
+        loadZodiacPack(language),
+        loadTarotPack(language),
+        loadNumerologyPack(language),
+        loadScenarioPack(language),
+      ]);
 
     // 불변 #3(갱신): 데일리 시드 = hashSeed(birth:date) → memo 키도 birth 포함(생일 바뀌면 재계산).
     // WAVE B: 상황(situation)도 캐시 키·엔진 인자에 반영 → 같은 생일/날짜라도 상황별 완전 차등.
@@ -1228,12 +1261,6 @@ function renderToday() {
       generateDaily(user, date, pack, undefined, situation)
     );
 
-    // M1 사주 오행 프로필(생일 전체 반영). 팩 404 → 분포만 graceful.
-    const sajuPack = await loadSajuPack(language);
-    const starPack = await loadStarsignPack(language);
-    const zodiacPack = await loadZodiacPack(language);
-    const tarotPack = await loadTarotPack(language);
-    const numerologyPack = await loadNumerologyPack(language);
     // P2-B1 상황별 섹션 레시피: 키 → 팩토리. 존재하는 섹션만 순서대로 append(회귀 0).
     // 사주 profile 은 sajuSection 내부에서 생시(getSelfBirthHour) 반영해 3주/4주로 생성.
     const sectionFactory = {
@@ -1247,13 +1274,11 @@ function renderToday() {
       workTip: () => workTipSection(date),
     };
     if (situation === 'bored') {
-      // P11 W2: 심심 = 고유 6블록 시나리오(범용 5도메인 카드 미노출). 나머지 상황·북마크는 기존 렌더.
-      const scenarioPack = await loadScenarioPack(language);
+      // P11 W2: 심심 = 고유 6블록 시나리오(범용 5도메인 카드 미노출). scenarioPack 은 병렬 로드분 재사용.
       const person = personFromRaw({ id: user.id, birth });
       resultSlot.replaceChildren(...boredScenarioSections(person, date, daily, scenarioPack));
     } else if (situation === 'work') {
       // P11 W3: 회사 = 업무 시나리오 5블록(연애·건강·범용 5도메인 점수 미노출 — 사용자 핵심 요구).
-      const scenarioPack = await loadScenarioPack(language);
       const person = personFromRaw({ id: user.id, birth });
       resultSlot.replaceChildren(...workScenarioSections(person, date, scenarioPack));
     } else {
@@ -2388,13 +2413,6 @@ function reportSectionLabel(id) {
   return t(REPORT_SECTION_KEY[id] || 'report.section.summary');
 }
 
-/** 무설치 합류 딥링크(QR/공유). join.html 은 party 문서와 동일 폴더(public/). */
-function joinUrlFor(roomId) {
-  const base = new URL('join.html', location.href);
-  base.searchParams.set('room', roomId);
-  return base.toString();
-}
-
 /** 보드 카드 kind → i18n 라벨(정적 매핑 — contract 정적 검증 가능). */
 const CARD_KIND_KEY = {
   bestMatch: 'card.bestMatch',
@@ -2544,15 +2562,19 @@ function rosterFor(members) {
  * :id 딥경로는 무설치 join.html 로 유도(합류 착지).
  */
 function renderParty(roomId) {
-  armDropOff('party'); // 보드 열기 도달 전 이탈 시 drop_off
-  const wrap = el('section', 'stack--loose stack');
-  wrap.appendChild(screenHeader(t('party.title')));
-
+  // W1-2: 게스트 딥링크(#/party/:id · 공유 링크 착지)는 무설치 합류 폼으로 리다이렉트한다.
+  //   room 코드 사전주입(join.html?room=<id>). 호스트 방 생성 흐름은 seg[1] 없이 진입하므로
+  //   여기 걸리지 않는다(회귀 0). armDropOff 를 호출하지 않아 SPA 이탈 시 drop_off 오발화 없음.
   if (roomId) {
-    // /party/:id 진입(딥링크) → 합류 착지는 무설치 join.html 이 담당. 안내만.
-    wrap.appendChild(el('p', 't-body t-muted', t('party.joining')));
+    const wrap = el('section', 'stack');
+    wrap.appendChild(el('p', 't-body t-muted', t('party.redirecting')));
+    location.replace(joinUrlFor(roomId)); // 히스토리 오염 없이 합류 폼으로 이동
     return wrap;
   }
+
+  armDropOff('party'); // 호스트 방 생성 흐름만: 보드 열기 도달 전 이탈 시 drop_off
+  const wrap = el('section', 'stack--loose stack');
+  wrap.appendChild(screenHeader(t('party.title')));
 
   wrap.appendChild(el('p', 't-body t-muted', t('party.intro')));
 
@@ -2854,9 +2876,13 @@ function renderShare() {
   wrap.appendChild(screenHeader(t('share.title')));
 
   if (!ctx || !ctx.board) {
+    // W1-3: 핸드오프 없이 #/share 직접 진입(북마크·리로드) → 막다른 길 방지. 홈 링크 폴백.
     wrap.appendChild(
       ShareCard({ title: t('share.title'), cta: t('share.cta'), placeholder: t('share.placeholder') })
     );
+    const home = el('a', 'btn btn--ghost btn--block tap', t('share.backHome'));
+    home.setAttribute('href', '#/');
+    wrap.appendChild(home);
     return wrap;
   }
 
@@ -3423,20 +3449,78 @@ async function renderHistoryReplay(snap, slot) {
   slot.replaceChildren(...rows);
 }
 
+/* ── 하단 탭바(W1-1) — 상시 크롬(전 화면 탈출구) ──────────────────
+ * 홈·사람·설정 3탭. 라벨은 t() 키(nav.*)만(하드코딩 0). 각 탭은 <a href="#/…"> —
+ * 클릭 = 해시 변경 → hashchange → mount → updateTabBar 로 활성 표시(별도 핸들러 불필요).
+ * 접근성: nav[aria-label], 활성 탭 aria-current="page", 터치 타깃 ≥48pt(base.css .tabbar__item).
+ * 연령 게이트 통과(proceed) 후 1회 마운트 → 게이트 화면엔 미노출. */
+const TABS = [
+  { key: 'home', route: '#/', emoji: '🏠', labelKey: 'nav.home', match: (p) => p === '/' || p === '' },
+  { key: 'people', route: '#/people', emoji: '👥', labelKey: 'nav.people', match: (p) => p === '/people' || p.startsWith('/people/') },
+  { key: 'settings', route: '#/settings', emoji: '⚙️', labelKey: 'nav.settings', match: (p) => p === '/settings' || p.startsWith('/settings/') },
+];
+
+let _tabbarEl = null;
+function mountTabBar() {
+  if (_tabbarEl || typeof document === 'undefined' || !document.body) return;
+  const nav = el('nav', 'tabbar');
+  nav.setAttribute('aria-label', t('nav.label'));
+  for (const tab of TABS) {
+    const a = document.createElement('a');
+    a.className = 'tabbar__item tap';
+    a.href = tab.route;
+    a.dataset.tab = tab.key;
+    // 이모지 아이콘은 장식(라벨이 접근성 이름) → aria-hidden.
+    const icon = el('span', 'tabbar__icon', tab.emoji);
+    icon.setAttribute('aria-hidden', 'true');
+    a.appendChild(icon);
+    a.appendChild(el('span', 'tabbar__label', t(tab.labelKey)));
+    nav.appendChild(a);
+  }
+  document.body.appendChild(nav);
+  document.body.classList.add('has-tabbar');
+  _tabbarEl = nav;
+  updateTabBar();
+}
+
+/** 현재 해시로 활성 탭 표시(aria-current + is-active). path 만 매칭(쿼리 무시). */
+function updateTabBar() {
+  if (!_tabbarEl) return;
+  const path = ((location.hash || '#/').replace(/^#/, '') || '/').split('?')[0];
+  for (const child of _tabbarEl.children) {
+    const tab = TABS.find((x) => x.key === child.dataset.tab);
+    const active = !!(tab && tab.match(path));
+    if (active) child.setAttribute('aria-current', 'page');
+    else child.removeAttribute('aria-current');
+    child.classList.toggle('is-active', active);
+  }
+}
+
 /* ── 라우터 ─────────────────────────────────────────────────────── */
+
+/** 상황 쿼리스트링(?s=)로 복원 가능한 유효 상황 값(불변 #4 진입 축). */
+const VALID_SITUATIONS = new Set(['bored', 'bond', 'party', 'date', 'work']);
+
+/** 상황 → #/today 도메인 강조(SITUATIONS 정의 재사용). today 라우트 항목만 emphasis 보유. */
+function situationEmphasis(situation) {
+  const entry = SITUATIONS.find((s) => s.situation === situation && s.route === '#/today');
+  return entry && Array.isArray(entry.emphasis) ? entry.emphasis : null;
+}
 
 /** hash → {render}. /party/:id 파라미터 분해. */
 /**
- * 해시 쿼리 문자열 → { p } (curious 타깃 프리셀렉트). URLSearchParams 실패는 안전 폴백.
- * @param {string} queryStr 'p=xxx' 형태(선행 '?' 제거된 상태)
- * @returns {{p:string|null}}
+ * 해시 쿼리 문자열 → { p, s } (curious 타깃 프리셀렉트 · W1-5 상황 복원).
+ * URLSearchParams 실패는 안전 폴백. s 는 유효 상황 값만(그 외 null).
+ * @param {string} queryStr 'p=xxx&s=work' 형태(선행 '?' 제거된 상태)
+ * @returns {{p:string|null, s:string|null}}
  */
 function parseQuery(queryStr) {
   try {
     const params = new URLSearchParams(queryStr || '');
-    return { p: params.get('p') || null };
+    const s = params.get('s');
+    return { p: params.get('p') || null, s: VALID_SITUATIONS.has(s) ? s : null };
   } catch {
-    return { p: null };
+    return { p: null, s: null };
   }
 }
 
@@ -3448,15 +3532,27 @@ function resolve(hash) {
   const queryStr = qIdx >= 0 ? full.slice(qIdx + 1) : '';
   const seg = path.split('/').filter(Boolean); // ['party','abc'] 등
 
+  const q = parseQuery(queryStr);
   if (seg.length === 0) return () => renderHome();
   switch (seg[0]) {
     case 'today':
-      return () => renderToday();
+      // W1-5: ?s=<situation> 있으면 상황 복원(리로드·공유). 없으면 홈에서 설정한 모듈 var 유지.
+      return () => {
+        if (q.s) {
+          _situation = q.s;
+          _todayEmphasis = situationEmphasis(q.s);
+        }
+        return renderToday();
+      };
     case 'couple':
-      return () => renderCouple();
+      // W1-5: ?s=<situation> 있으면 상황 복원(친목/소개팅 렌즈). couple 은 emphasis 미사용.
+      return () => {
+        if (q.s) _situation = q.s;
+        return renderCouple();
+      };
     case 'curious':
       // 💭 P7 일방향 관계 카드. 홈 상황 그리드 미노출(서브 진입으로만) · ?p=<id> 타깃 프리셀렉트.
-      return () => renderCurious(parseQuery(queryStr));
+      return () => renderCurious(q);
     case 'party':
       return () => renderParty(seg[1]); // :id (옵션)
     case 'share':
@@ -3483,6 +3579,7 @@ function mount() {
   flushDropOff(); // 직전 핵심 화면을 완료 없이 이탈했으면 drop_off 발화
   const render = resolve(location.hash);
   root.replaceChildren(render());
+  updateTabBar(); // W1-1: 현재 화면으로 활성 탭 갱신
 }
 
 /* ── 부팅 ───────────────────────────────────────────────────────── */
@@ -3500,6 +3597,7 @@ export async function boot() {
   //   해시 변경(딥링크·URL 편집)이 mount 를 호출해 게이트를 우회한다 → 통과 후 등록.
   const proceed = () => {
     window.addEventListener('hashchange', mount);
+    mountTabBar(); // W1-1: 연령 게이트 통과 후 상시 탭바 1회 마운트(게이트 화면엔 미노출)
     mount();
   };
 

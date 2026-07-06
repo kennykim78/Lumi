@@ -15,6 +15,7 @@
     "close": "닫기"
   },
   "nav": {
+    "label": "주요 화면 이동",
     "home": "홈",
     "people": "내 사람들",
     "settings": "설정"
@@ -320,6 +321,7 @@
     "host": "내가 방 만들기",
     "join": "코드로 합류하기",
     "joining": "방에 들어가는 중…",
+    "redirecting": "합류 화면으로 이동 중…",
     "placeholder": "케미 보드는 곧 준비됩니다",
     "intro": "방을 만들고 코드나 QR로 친구들을 불러요",
     "create": "방 만들기",
@@ -385,7 +387,8 @@
     "cta": "우리도 해보기",
     "brand": "Yeona",
     "download": "이미지 저장",
-    "placeholder": "공유 카드는 곧 준비됩니다"
+    "placeholder": "공유 카드는 곧 준비됩니다",
+    "backHome": "홈으로 돌아가기"
   },
   "report": {
     "title": "관계 리포트",

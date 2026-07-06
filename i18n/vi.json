@@ -15,6 +15,7 @@
     "close": "Đóng"
   },
   "nav": {
+    "label": "[VI-TODO] 주요 화면 이동",
     "home": "Trang chủ",
     "people": "Người của tôi",
     "settings": "Cài đặt"
@@ -320,6 +321,7 @@
     "host": "Tạo phòng",
     "join": "Vào bằng mã",
     "joining": "Đang vào phòng…",
+    "redirecting": "[VI-TODO] 합류 화면으로 이동 중…",
     "placeholder": "Bảng hợp gu sắp ra mắt",
     "intro": "Tạo phòng rồi mời bạn bè bằng mã hoặc QR",
     "create": "Tạo phòng",
@@ -385,7 +387,8 @@
     "cta": "Cùng thử nào",
     "brand": "Yeona",
     "download": "Lưu ảnh",
-    "placeholder": "Thẻ chia sẻ sắp ra mắt"
+    "placeholder": "Thẻ chia sẻ sắp ra mắt",
+    "backHome": "[VI-TODO] 홈으로 돌아가기"
   },
   "report": {
     "title": "Báo cáo mối quan hệ",

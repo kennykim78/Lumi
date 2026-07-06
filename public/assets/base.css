@@ -950,3 +950,96 @@ svg {
   gap: var(--space-sm);
   justify-content: flex-end;
 }
+
+/* ── Bottom tab bar (W1-1) — 상시 크롬(전 화면 탈출구) ────────────────
+ * 그림자 대신 상단 hairline + surface 톤차이(§design.md). 색만 의미전달 금지:
+ * 활성 탭은 색(primary) + 라벨 텍스트 병행. 터치 타깃 ≥48pt(min-height 56). */
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  max-width: 480px;
+  margin: 0 auto;
+  background-color: var(--color-surface);
+  border-top: var(--border-hairline);
+  padding-bottom: env(safe-area-inset-bottom); /* iOS 홈 인디케이터 */
+}
+.tabbar__item {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 56px;
+  padding: var(--space-xs) 0;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+.tabbar__icon {
+  font-size: 20px;
+  line-height: 1;
+}
+.tabbar__label {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  font-weight: var(--type-label-weight);
+}
+.tabbar__item.is-active {
+  color: var(--color-primary);
+}
+.tabbar__item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+/* 탭바가 콘텐츠 하단을 가리지 않도록 스크롤 여백 확보(끝까지 접근 가능). */
+body.has-tabbar .app {
+  padding-bottom: calc(var(--space-3xl) + 56px + env(safe-area-inset-bottom));
+}
+/* 설치 배너가 탭바 위로 뜨도록 오프셋(겹침 방지). */
+body.has-tabbar .install-banner {
+  bottom: calc(var(--space-lg) + 56px + env(safe-area-inset-bottom));
+}
+
+/* ── Loading skeleton (W1-4) — 스피너 아님, 레이아웃 시프트 방지 ──────
+ * 최종 레이아웃과 유사 크기의 회색 박스(surface-alt). 은은한 shimmer 는
+ * prefers-reduced-motion 에서 정지(정적 폴백). 인라인 hex 0(토큰만). */
+.skeleton {
+  background-color: var(--color-surface-alt);
+  border-radius: var(--radius-lg);
+  position: relative;
+  overflow: hidden;
+}
+.skeleton--hero {
+  min-height: 140px;
+}
+.skeleton--card {
+  min-height: 88px;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-surface),
+    transparent
+  );
+  opacity: 0.45;
+  transform: translateX(-100%);
+  animation: lumi-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes lumi-skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+}

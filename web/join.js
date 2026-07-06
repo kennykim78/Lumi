@@ -25,6 +25,7 @@ import { ShareCard } from './ui/ShareCard.js';
 import { buildShareData, buildSeatingShareData, shareOrDownload, downloadCard } from './share.js';
 import { renderShareCard, renderSeatingCard } from './capture.js';
 import { applyLocaleText } from './localeText.js';
+import { joinUrlFor } from './urls.js';
 
 import { BirthInput } from './ui/BirthInput.js';
 
@@ -83,13 +84,6 @@ const CARD_KIND_KEY = {
 };
 function cardKindLabel(kind) {
   return t(CARD_KIND_KEY[kind] || 'card.bestMatch');
-}
-
-/** 재초대 딥링크(join.html?room=…) — 게스트 공유카드 QR(바이럴 재초대 루프). */
-function joinUrlFor(roomId) {
-  const base = new URL('join.html', location.href);
-  base.searchParams.set('room', roomId);
-  return base.toString();
 }
 
 /**
