@@ -334,10 +334,14 @@ function renderHome() {
         trackSituationSelect(situation); // situation_select 로깅 seam
         // #/today 진입 시 상황별 도메인 강조 핸드오프(표시만·결정론 불변). 없으면 기본순서.
         _todayEmphasis = s.route === '#/today' && Array.isArray(s.emphasis) ? s.emphasis : null;
-        _situation = s.situation; // 상황 렌즈(today·couple 이 소비)
         // W1-5: today/couple 은 ?s=<situation> 를 주소에 실어 리로드·공유 시 상황 복원.
         //   그 외(party 등)는 상황을 소비하지 않아 쿼리 미부착(누수 방지).
         const carries = s.route === '#/today' || s.route === '#/couple';
+        // ★ W7-2 누수 수정: 상황을 소비하는 라우트(today/couple)에만 _situation 설정.
+        //   party 는 _situation 을 소비하지 않아, 무조건 설정하면 'party' 가 잔존해
+        //   이후 #/couple?p=(?s= 없음) 진입이 stale 'party' 를 읽어 궁합 점수·캐시키·무드가
+        //   오염됐다(결정론 위반). _todayEmphasis(위) 와 동일하게 라우트 가드.
+        _situation = carries ? s.situation : null; // 상황 렌즈(today·couple 이 소비)
         location.hash = carries ? `${s.route}?s=${s.situation}` : s.route;
       },
     });
