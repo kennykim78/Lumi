@@ -54,7 +54,7 @@ const flat = (obj, prefix = "", acc = new Set()) => {
 // contentSchema  = genuine, BLOCKING schema violations (parse/required/enum/token/manifest)
 // contentCoverage = ko-only authoring gaps — WARN only (expected; must NOT block a commit)
 // contentVersion  = _versions.json manifest notes (missing manifest warns; malformed blocks via contentSchema)
-const out = { usedUndefined: [], unused: [], localeParity: [], contentSchema: [], contentCoverage: [], contentVersion: [], notes: [] };
+const out = { usedUndefined: [], unused: [], localeParity: [], contentSchema: [], contentCoverage: [], contentVersion: [], viTodoUnregistered: [], viTodoStale: [], notes: [] };
 
 // ---- 1. i18n key sets -------------------------------------------------
 const i18nDir = join(ROOT, "i18n");
@@ -179,6 +179,58 @@ for (const locale of locales) {
   }
 }
 
+// ---- 4. vi [VI-TODO] debt manifest (W5-3) -----------------------------
+//   Every untranslated vi content cell (a string containing "[VI-TODO]") must be
+//   declared in content/vi/_todo-manifest.json. An unregistered stub is a BLOCKING
+//   violation under --content-strict — this forces accepted translation debt to be
+//   explicit and blocks silent untranslated releases. Granularity is array-level
+//   (a [VI-TODO] anywhere inside an array registers that array's path), so appending
+//   more stubs to an already-registered pool does not churn the manifest.
+const VI_STUB = "[VI-TODO]";
+function collectViTodo(node, path, hits) {
+  if (typeof node === "string") { if (node.includes(VI_STUB)) hits.add(path); return; }
+  if (Array.isArray(node)) { if (JSON.stringify(node).includes(VI_STUB)) hits.add(path); return; }
+  if (node && typeof node === "object")
+    for (const [k, v] of Object.entries(node)) collectViTodo(v, path ? `${path}.${k}` : k, hits);
+}
+if (locales.includes("vi")) {
+  const viDir = join(contentDir, "vi");
+  const manifestPath = join(viDir, "_todo-manifest.json");
+  let manifest = null;
+  if (existsSync(manifestPath)) {
+    try {
+      const raw = JSON.parse(readFileSync(manifestPath, "utf8"));
+      manifest = raw && typeof raw === "object" && raw.cells && typeof raw.cells === "object" ? raw.cells : {};
+      if (!raw || typeof raw !== "object" || !raw.cells)
+        out.contentSchema.push(`content/vi/_todo-manifest.json: must be an object with a "cells" map`);
+    } catch { out.contentSchema.push(`content/vi/_todo-manifest.json: JSON parse error`); manifest = {}; }
+  }
+  const viFiles = readdirSync(viDir).filter((f) => /\.json$/.test(f) && !f.startsWith("_"));
+  const actual = {};
+  for (const f of viFiles) {
+    let data;
+    try { data = JSON.parse(readFileSync(join(viDir, f), "utf8")); } catch { continue; } // parse error already reported above
+    const hits = new Set();
+    collectViTodo(data, "", hits);
+    if (hits.size) actual[f] = hits;
+  }
+  if (manifest === null) {
+    // manifest not landed yet: report every stub as unregistered so it gets created
+    for (const [f, hits] of Object.entries(actual))
+      for (const p of [...hits].sort()) out.viTodoUnregistered.push(`${f}: ${p} (no _todo-manifest.json — create it)`);
+  } else {
+    for (const [f, hits] of Object.entries(actual)) {
+      const declared = new Set(Array.isArray(manifest[f]) ? manifest[f] : []);
+      for (const p of [...hits].sort()) if (!declared.has(p)) out.viTodoUnregistered.push(`${f}: ${p}`);
+    }
+    // stale = declared but no longer a [VI-TODO] (translated or removed) — warn only
+    for (const [f, arr] of Object.entries(manifest)) {
+      const hits = actual[f] || new Set();
+      for (const p of Array.isArray(arr) ? arr : []) if (!hits.has(p)) out.viTodoStale.push(`${f}: ${p}`);
+    }
+  }
+}
+
 // ---- render -----------------------------------------------------------
 if (!localeFiles.length && !locales.length) {
   const msg = "Lumi Contract\n" + "─".repeat(46) + "\nNo i18n/ or content/ yet (greenfield) — nothing to check.";
@@ -188,8 +240,11 @@ if (!localeFiles.length && !locales.length) {
 }
 
 // exit code: default gate blocks on used-but-undefined t() keys; --content-strict
-// blocks ONLY on genuine content-pack schema violations (see header).
-const exitCode = CONTENT_STRICT ? (out.contentSchema.length ? 1 : 0) : (out.usedUndefined.length ? 1 : 0);
+// blocks on genuine content-pack schema violations AND unregistered vi [VI-TODO]
+// debt cells (W5-3). Default mode judgement is unchanged (still only usedUndefined).
+const exitCode = CONTENT_STRICT
+  ? ((out.contentSchema.length + out.viTodoUnregistered.length) ? 1 : 0)
+  : (out.usedUndefined.length ? 1 : 0);
 
 if (JSON_OUT) { console.log(JSON.stringify(out, null, 2)); process.exit(exitCode); }
 
@@ -203,12 +258,15 @@ const sec = (title, arr, icon, limit = 20) => {
 if (CONTENT_STRICT) {
   console.log(`Lumi Contract — content-strict (schema-only, ${locales.length} locale(s))`);
   sec("content-pack SCHEMA violations (BLOCKING)", out.contentSchema, "✗");
+  sec("unregistered vi [VI-TODO] cells (BLOCKING — add to _todo-manifest.json)", out.viTodoUnregistered, "✗");
+  sec("stale vi manifest entries (translated/removed — prune)", out.viTodoStale, "·");
   sec("content coverage — ko-only authoring gaps (warn)", out.contentCoverage, "·");
   sec("content version manifest (_versions.json) (warn)", out.contentVersion, "·");
   console.log("─".repeat(46));
-  console.log(out.contentSchema.length
-    ? `${out.contentSchema.length} content SCHEMA violation(s) — commit blocked. Fix the ✗ section.`
-    : "No content schema violations. ✓ (coverage/version items above are non-blocking warnings)");
+  const strictBad = out.contentSchema.length + out.viTodoUnregistered.length;
+  console.log(strictBad
+    ? `${strictBad} blocking issue(s) (${out.contentSchema.length} schema + ${out.viTodoUnregistered.length} unregistered vi stub) — commit blocked. Fix the ✗ sections.`
+    : "No content schema violations or unregistered vi stubs. ✓ (coverage/version/stale items above are non-blocking warnings)");
   process.exit(exitCode);
 }
 
@@ -217,6 +275,7 @@ sec("used-but-undefined (runtime missing-key risk)", out.usedUndefined, "✗");
 sec("content-pack schema violations", out.contentSchema, "✗");
 sec("content coverage gaps (ko-only authoring)", out.contentCoverage, "·");
 sec("content version manifest (_versions.json)", out.contentVersion, "·");
+sec("unregistered vi [VI-TODO] cells (blocking under --content-strict)", out.viTodoUnregistered, "·");
 sec("locale parity gaps (fill before VN launch)", out.localeParity, "·");
 sec("unused i18n keys (dead/typo candidates)", out.unused, "·");
 if (out.notes.length) { console.log("─".repeat(46)); out.notes.forEach((n) => console.log(`note: ${n}`)); }

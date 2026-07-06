@@ -105,6 +105,20 @@ LUMI는 전통적인 "신비롭고 복잡한 운세앱"의 외형을 **철저히
 - `flat` (■): 모서리가 둥근 사각형 — 색 `color.textMuted`
 - `down` (▼): 아래를 향하는 부드러운 곡선 화살표 — 색 `token.caution.fg`
 
+### 2.7 Situation Accent — 상황 공간색 ★ W5-1
+
+상황(카테고리) 정체성을 **공간**으로 표현하는 저채도 파스텔 5색. **역할은 §9(색 역할 분리)에 종속** — 화면/카드 **배경·보더·헤더 무드·9:16 공유카드 액센트에만** 쓴다. **게이지·차트·막대·수치 등 데이터 색으로는 절대 사용 금지**(데이터는 언제나 band). 검증 기준은 텍스트 대비(§7.4)가 아니라 **인접 배경과의 식별성**(배경 용도).
+
+| 토큰 | 상황 | Light | Dark(참고) | 무드 |
+|------|------|-------|-----------|------|
+| `situation.bored` | 😊 심심/솔로 | `#EDEAF7` | `#23212E` | 라벤더 — 잔잔한 몽상 |
+| `situation.bond` | 🤝 친목/우정 | `#E6F0E2` | `#1E2620` | 세이지 그린 — 따뜻한 성장 |
+| `situation.party` | 🍺 모임 | `#F9E8D6` | `#2A2419` | 피치 앰버 — 들뜬 온기 |
+| `situation.date` | ❤️ 소개팅 | `#F8E3EA` | `#2A1F26` | 로즈 핑크 — 설렘 |
+| `situation.work` | 💼 회사 | `#E5E8F1` | `#202430` | 슬레이트 블루그레이 — 집중 |
+
+> CSS 변수 `--situation-{bored,bond,party,date,work}`(`public/assets/tokens.css`). band `*.bg`(mint/cream/lilac)와 색상환에서 분리(blue·green·orange·pink·slate)해 한 화면 공존 시 혼동 최소화. 적용: ① 9:16 공유카드(`web/capture.js`) → ② 홈 상황 카드 5종(`.situation-card[data-situation]`) → ③ 결과 화면 헤더 무드(`.screen-header--mood`).
+
 ---
 
 ## 3. 에셋 및 일러스트 제작 가이드 (Asset Generation Rules)

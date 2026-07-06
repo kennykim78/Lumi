@@ -31,6 +31,9 @@ import {
   trackHistoryView,
   trackCuriousOpen,
   trackCuriousResult,
+  trackReportScrollDepth,
+  trackSectionExpand,
+  trackPeopleView,
   setSavedCountProperty,
   track,
 } from './analytics.js';
@@ -113,6 +116,17 @@ function runCleanup() {
     }
     _activeCleanup = null;
   }
+}
+/** 기존 정리(폴링 stop 등)를 덮지 않고 뒤에 이어붙인다(리스너 해제 누수 0). */
+function chainCleanup(fn) {
+  if (typeof fn !== 'function') return;
+  const prev = _activeCleanup;
+  _activeCleanup = () => {
+    if (prev) {
+      try { prev(); } catch { /* 무음 */ }
+    }
+    try { fn(); } catch { /* 무음 */ }
+  };
 }
 
 /**
@@ -232,9 +246,14 @@ function trackReturnIfDue(savedCount, today) {
 }
 
 /** 화면 공통 헤더(타이틀은 t() 값). */
-function screenHeader(titleText) {
+function screenHeader(titleText, situation) {
   const h = el('h1', 't-h1');
   h.textContent = titleText;
+  // W5-1 결과 화면 헤더 무드(선택) — 유효 상황이면 언더라인 공간색(§9 공간 역할 · 데이터 아님).
+  if (situation && VALID_SITUATIONS.has(situation)) {
+    h.classList.add('screen-header--mood');
+    h.setAttribute('data-situation', situation);
+  }
   return h;
 }
 
@@ -1327,7 +1346,7 @@ function renderToday() {
   const situation = _situation; // P1-1 상황 렌즈(회사=업무 톤)
   _situation = null;
   const wrap = el('section', 'stack--loose stack');
-  wrap.appendChild(screenHeader(t('today.title')));
+  wrap.appendChild(screenHeader(t('today.title'), situation)); // W5-1 헤더 무드(상황 있으면)
   // 상황 렌즈: 회사=업무 흐름 톤, 그 외=기본(work 도메인 강조는 아래 TodayCard emphasis).
   wrap.appendChild(el('p', 't-body t-muted', t(situation === 'work' ? 'today.introWork' : 'today.intro')));
 
@@ -1534,9 +1553,10 @@ function personRelationOptions() {
  * 이미 결과가 쓴 birth·nickname 을 재사용 — 선입력 폼 아님(불변 #5).
  * @param {{nickname?:string, birth:string}} person 저장 대상
  * @param {'result'|'party'} [origin] 저장이 발생한 맥락(파티 유래면 북극성 퍼널 계측)
+ * @param {string} [situation] W5-4 저장이 발생한 카테고리(귀속 계측 · 구조값만·PII 아님)
  * @returns {HTMLElement}
  */
-function saveRowFor(person, origin = 'result') {
+function saveRowFor(person, origin = 'result', situation = '') {
   return SavePersonRow({
     person,
     saveLabel: t('save.person'),
@@ -1547,7 +1567,7 @@ function saveRowFor(person, origin = 'result') {
     onSave: (relation) => {
       // 로컬 우선 저장(부산물). relation 은 서버 enum 화이트리스트와 동일.
       savePerson({ nickname: person.nickname, birth: person.birth, relation });
-      trackPersonSave(relation); // ★ 저장률 KPI
+      trackPersonSave(relation, situation); // ★ 저장률 KPI + W5-4 카테고리 귀속
       if (origin === 'party') trackPartyToSave(relation); // ★ 북극성 퍼널: 파티→저장 (T6)
     },
   });
@@ -1622,6 +1642,7 @@ async function shareDateSignalCard(person) {
     brand: t('share.brand'),
     title: t('signal.dateShare.title'),
     cta: t('share.cta'),
+    situation: 'date', // W5-1 소개팅 공간색(카드 외곽 무드)
     // joinUrl 미전달 → QR 없음(소개팅=1:1, 방 없음).
   });
   track('date_share', { surface: 'couple' });
@@ -1874,7 +1895,7 @@ function renderCouple(query = {}) {
   const introKey =
     situation === 'date' ? 'couple.introDate' : situation === 'bond' ? 'couple.introBond' : 'couple.intro';
   const wrap = el('section', 'stack--loose stack');
-  wrap.appendChild(screenHeader(t(titleKey)));
+  wrap.appendChild(screenHeader(t(titleKey), situation)); // W5-1 헤더 무드(친목/소개팅)
   wrap.appendChild(el('p', 't-body t-muted', t(introKey)));
   if (situation === 'date') {
     // 소개팅 렌즈: 설렘·대화 팁 한 줄(결과 위 프레이밍).
@@ -2059,8 +2080,8 @@ function renderCouple(query = {}) {
     //   이미 입력한 birth·표시명 재사용(재입력 금지). 내부 id·생년 미노출은 컴포넌트가 보장.
     const savePeopleSection = el('div', 'stack--tight stack');
     savePeopleSection.append(
-      saveRowFor({ nickname: rawA.nickname, birth: rawA.birth }),
-      saveRowFor({ nickname: rawB.nickname, birth: rawB.birth })
+      saveRowFor({ nickname: rawA.nickname, birth: rawA.birth }, 'result', situation || ''),
+      saveRowFor({ nickname: rawB.nickname, birth: rawB.birth }, 'result', situation || '')
     );
 
     // 리포트 퍼널: paid 시 실본문 렌더 위해 두 Person·ctx 재사용(원시 생년 재전송 금지 — 이미 클라 보유).
@@ -2534,12 +2555,16 @@ function reportCta(pairKey, pair) {
     status.hidden = true;
     const view = await reportResult(pair);
     resultSlot.replaceChildren(view);
-    trackReportPurchase('completed', { pair_key: pairKey });
+    // W5-4 구매 카테고리 귀속: lens(진입 상황) 파라미터 부착(구조값 · PII 아님). 부재면 미부착.
+    const lens = (pair && pair.situation) || '';
+    trackReportPurchase('completed', lens ? { pair_key: pairKey, lens } : { pair_key: pairKey });
     // W3-4 로컬 구매 이력 저장(재열람 훅) — claimToken 로컬 전용(서버·GA4·공유 미유입).
     //   pair 최소 정보만 보관 → 홈 재열람 시 generateReport 로컬 재계산(본문=클라 계산).
     saveReport({ pairKey, orderId: order.orderId, claimToken, pair: pairRecordOf(pair) });
     // F5(선택·기존 seam): 긴 리포트 열람 완료(마지막 섹션 진입) 1회 계측. 미지원 환경은 무음 skip.
     observeReportRead(view, pairKey);
+    // W5-4 완독률(25/50/75/100%)·섹션 그룹 펼침 계측(리스너는 라우트 이탈 시 해제).
+    instrumentReportView(view, { pair_key: pairKey });
     btn.hidden = true;
   });
 
@@ -2718,6 +2743,8 @@ function reportReviewSection() {
     slot.replaceChildren(el('p', 't-caption t-faint', t('common.loading')));
     const view = await reportResult(pair);
     slot.replaceChildren(view);
+    // W5-4 재열람 뷰도 완독률·섹션 펼침 계측(pair_key 해시만 · PII 아님).
+    instrumentReportView(view, { pair_key: latest.pairKey || '' });
     btn.disabled = false;
   });
   section.append(btn, slot);
@@ -2791,6 +2818,64 @@ function observeReportRead(view, pairKey) {
     }
   });
   io.observe(last);
+}
+
+/**
+ * W5-4 리포트 참여 계측 — 완독률(스크롤 25/50/75/100%) + 섹션 그룹 펼침(section_expand).
+ * ★ PII 금지: params 는 pair_key(해시)만 — 원시 생년·이름·토큰 미유입. 구조값(depth·group)만 발화.
+ * 스크롤 리스너/토글 리스너는 chainCleanup 으로 라우트 이탈 시 해제(기존 폴링 cleanup 보존).
+ * @param {HTMLElement} view ReportView 노드
+ * @param {{pair_key?:string}} params 귀속 파라미터(pair_key 해시)
+ */
+function instrumentReportView(view, params) {
+  if (!view || typeof window === 'undefined') return;
+
+  // ① 완독률: 뷰가 뷰포트를 지나간 비율(뷰 상단이 위로 올라간 만큼 / 뷰 높이). 임계마다 1회.
+  const thresholds = [25, 50, 75, 100];
+  let idx = 0;
+  const onScroll = () => {
+    if (idx >= thresholds.length) return;
+    const rect = view.getBoundingClientRect();
+    const vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
+    const total = rect.height || 1;
+    const seen = Math.min(total, Math.max(0, vh - rect.top)); // 화면 하단이 뷰 안으로 들어온 픽셀
+    const pct = Math.round((seen / total) * 100);
+    while (idx < thresholds.length && pct >= thresholds[idx]) {
+      trackReportScrollDepth(thresholds[idx], params);
+      idx += 1;
+    }
+    if (idx >= thresholds.length) detach();
+  };
+  const detach = () => {
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('resize', onScroll);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+
+  // ② 섹션 그룹 펼침: <details.report-group> 열림 1회(그룹별). data-group 은 구조 키(PII 아님).
+  const seen = new Set();
+  const groups = view.querySelectorAll('details.report-group');
+  const toggleHandlers = [];
+  groups.forEach((d) => {
+    const group = d.dataset.group || '';
+    const onToggle = () => {
+      if (d.open && group && !seen.has(group)) {
+        seen.add(group);
+        trackSectionExpand(group, params);
+      }
+    };
+    d.addEventListener('toggle', onToggle);
+    toggleHandlers.push([d, onToggle]);
+  });
+
+  // 라우트 이탈 시 리스너 해제(누수 0) — 기존 정리(폴링 등) 위에 이어붙임.
+  chainCleanup(() => {
+    detach();
+    for (const [d, h] of toggleHandlers) d.removeEventListener('toggle', h);
+  });
+
+  onScroll(); // 초기 1회(짧은 리포트는 즉시 상위 임계 도달 가능).
 }
 
 /* 신규 섹션 제목 맵 — 정적 리터럴 t() 키(계약 정적 검증 가능). */
@@ -2951,6 +3036,7 @@ async function shareSeatingCard(plan, nameOf, roomId, surface) {
     headline: t('seat.shareHeadline'),
     cta: t('share.cta'),
     joinUrl: roomId ? joinUrlFor(roomId) : '',
+    situation: 'party', // W5-1 모임 공간색(좌석맵=모임 전속)
   });
   if (!data) return;
   trackCardShareTap('seating', surface);
@@ -2979,6 +3065,7 @@ async function shareSummonCard(hostPerson, roomId, surface) {
     title: t('summon.title'),
     cta: t('summon.cta'),
     joinUrl: roomId ? joinUrlFor(roomId) : '',
+    situation: 'party', // W5-1 모임 공간색(대기실 소환=모임)
   });
   track('summon_share', { surface });
   const canvas = document.createElement('canvas');
@@ -3006,6 +3093,7 @@ async function shareReconveneCard(hostPerson, roomId) {
     title: t('party.title'),
     cta: t('share.cta'),
     joinUrl: roomId ? joinUrlFor(roomId) : '',
+    situation: 'party', // W5-1 모임 공간색(재소집=모임)
   });
   track('reconvene_share', { surface: 'board' });
   const canvas = document.createElement('canvas');
@@ -3049,7 +3137,7 @@ function renderParty(roomId) {
 
   armDropOff('party'); // 호스트 방 생성 흐름만: 보드 열기 도달 전 이탈 시 drop_off
   const wrap = el('section', 'stack--loose stack');
-  wrap.appendChild(screenHeader(t('party.title')));
+  wrap.appendChild(screenHeader(t('party.title'), 'party')); // W5-1 헤더 무드(모임)
 
   wrap.appendChild(el('p', 't-body t-muted', t('party.intro')));
 
@@ -3278,7 +3366,7 @@ function mountHostRoom(slot, roomId, code) {
     for (const m of latestRoom.members || []) {
       if (m && m.birth) {
         sawSavable = true;
-        savePeopleSection.appendChild(saveRowFor({ nickname: m.nickname, birth: m.birth }, 'party'));
+        savePeopleSection.appendChild(saveRowFor({ nickname: m.nickname, birth: m.birth }, 'party', 'party'));
       }
     }
 
@@ -3381,6 +3469,7 @@ function renderShare() {
     kindLabel: cardKindLabel,
     people,
     summonLabel: summonLabelFor,
+    situation: 'party', // W5-1 보드 공유=모임 공간색
   });
 
   const canvas = document.createElement('canvas');
@@ -3421,6 +3510,7 @@ function renderShare() {
  * 삭제는 로컬 진실원(deletePerson) → 즉시 재렌더(간단·안전, 라우트 재진입 없이).
  */
 function renderPeople() {
+  trackPeopleView(); // W5-4 people 방문율(관계 대시보드 진입 1회)
   const wrap = el('section', 'stack--loose stack');
   wrap.appendChild(screenHeader(t('people.title')));
 

@@ -69,6 +69,16 @@
   --trend-up-color: var(--token-good-fg);
   --trend-flat-color: var(--color-text-muted);
   --trend-down-color: var(--token-caution-fg);
+
+  /* ── §2.7 Situation Accent — 상황 공간색 (W5-1) ────────────────── */
+  /* 역할 = 공간(카테고리 정체성): 화면/카드 배경·보더·헤더 무드·9:16 공유카드 액센트 전용.
+     ★ 데이터(게이지·차트·막대·수치)에는 절대 금지 — 데이터 색은 언제나 band(§9 색 역할 분리).
+     저채도 파스텔(MUJI×Finch) · 검증 기준은 텍스트 대비가 아니라 인접 배경 식별성(§7.4·§9). */
+  --situation-bored: #EDEAF7; /* 😊 심심/솔로 — 라벤더(잔잔한 몽상) */
+  --situation-bond:  #E6F0E2; /* 🤝 친목/우정 — 세이지 그린(따뜻한 성장) */
+  --situation-party: #F9E8D6; /* 🍺 모임 — 피치 앰버(들뜬 온기) */
+  --situation-date:  #F8E3EA; /* ❤️ 소개팅 — 로즈 핑크(설렘) */
+  --situation-work:  #E5E8F1; /* 💼 회사 — 슬레이트 블루그레이(집중) */
 }
 
 /**
@@ -96,6 +106,13 @@
     --token-mid-bg: var(--color-surface-alt);
     --token-caution-fg: #D8AFD0;
     --token-caution-bg: var(--color-surface-alt);
+
+    /* §2.7 Situation — 다크 저채도 틴트(surface 위 은은히 · v1 미노출 seam). */
+    --situation-bored: #23212E;
+    --situation-bond:  #1E2620;
+    --situation-party: #2A2419;
+    --situation-date:  #2A1F26;
+    --situation-work:  #202430;
   }
 }
 
@@ -116,4 +133,11 @@
   --token-mid-bg: var(--color-surface-alt);
   --token-caution-fg: #D8AFD0;
   --token-caution-bg: var(--color-surface-alt);
+
+  /* §2.7 Situation — 다크 저채도 틴트. */
+  --situation-bored: #23212E;
+  --situation-bond:  #1E2620;
+  --situation-party: #2A2419;
+  --situation-date:  #2A1F26;
+  --situation-work:  #202430;
 }

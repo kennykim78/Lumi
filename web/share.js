@@ -47,7 +47,7 @@ function summonTypeOf(person) {
  *   people·summonLabel 이 모두 있고 대표 멤버를 찾으면 headline/sub 를 소환 라인으로 대체(F1a).
  * @returns {object} renderShareCard(canvas, data) 입력
  */
-export function buildShareData({ board, card, brand, title, cta, joinUrl, kindLabel, people, summonLabel }) {
+export function buildShareData({ board, card, brand, title, cta, joinUrl, kindLabel, people, summonLabel, situation }) {
   const cards = (board && Array.isArray(board.cards)) ? board.cards : [];
   const best = cards.find((c) => c.kind === 'bestMatch');
   const game = cards.find((c) => c.kind === 'game');
@@ -77,6 +77,7 @@ export function buildShareData({ board, card, brand, title, cta, joinUrl, kindLa
     headline,
     sub,
     cta,
+    situation, // W5-1 카테고리 공간색(카드 외곽 무드 · 데이터 아님)
   };
 
   // F1a 소환 카드 주입: 대표 페어 첫 멤버의 최고 케미 유형 → headline/sub 를 소환 라인으로.
@@ -108,10 +109,10 @@ export function buildShareData({ board, card, brand, title, cta, joinUrl, kindLa
  * @param {string} [params.joinUrl] 재초대 딥링크(join.html?room=<id>)
  * @returns {object|null} renderSeatingCard(canvas, data) 입력(2인 미만이면 null)
  */
-export function buildSeatingShareData({ plan, nameOf, brand, title, headline, cta, joinUrl }) {
+export function buildSeatingShareData({ plan, nameOf, brand, title, headline, cta, joinUrl, situation }) {
   if (!Array.isArray(plan) || plan.length < 2) return null;
   const names = plan.map((id) => nameOf(id));
-  const data = { brand, title, headline, names, cta };
+  const data = { brand, title, headline, names, cta, situation };
   if (joinUrl) data.qrMatrix = qrToMatrix(joinUrl);
   return data;
 }
@@ -130,9 +131,9 @@ export function buildSeatingShareData({ plan, nameOf, brand, title, headline, ct
  * @param {string} [params.joinUrl] 재초대 딥링크(join.html?room=<id>)
  * @returns {object} renderShareCard(canvas, data) 입력
  */
-export function buildSummonShareData({ summonType, summonLabel, brand, title, cta, joinUrl }) {
+export function buildSummonShareData({ summonType, summonLabel, brand, title, cta, joinUrl, situation }) {
   const label = (typeof summonLabel === 'function' ? summonLabel(summonType) : summonLabel) || {};
-  const data = { brand, title, headline: label.headline || '', sub: label.sub || '', cta };
+  const data = { brand, title, headline: label.headline || '', sub: label.sub || '', cta, situation };
   if (joinUrl) data.qrMatrix = qrToMatrix(joinUrl);
   return data;
 }

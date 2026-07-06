@@ -233,6 +233,7 @@ export function ReportView(opts) {
     const d = document.createElement('details');
     d.className = 'report-group';
     d.id = `${uid}-g-${key}`;
+    d.setAttribute('data-group', key); // W5-4 section_expand 계측 키(구조값 · PII 아님 · 브라우저 dataset.group 반영)
     if (openByDefault) d.open = true;
     const s = document.createElement('summary');
     s.className = 'report-group__summary t-h2 tap';

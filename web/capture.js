@@ -51,6 +51,24 @@ function bandColor(tk, band) {
   return tk.midFg;
 }
 
+/**
+ * 상황(카테고리) 공간색 토큰 조회 — `--situation-<situation>`(design.md §2.7·§9).
+ * ★ 역할 = 공간(카드 외곽 프레임/배경 무드) 전용. 데이터(점수·band)에는 미사용.
+ * 유효 상황(bored/bond/party/date/work) 외이거나 미제공이면 '' → 호출부가 기존 bg 폴백(회귀 0).
+ * @param {HTMLElement|undefined} refEl 토큰 참조 엘리먼트
+ * @param {string|undefined} situation 상황 키
+ * @returns {string} 토큰 색 문자열 또는 ''(인라인 hex 발명 0 · tokens.css 가 채움)
+ */
+const VALID_SITUATIONS = new Set(['bored', 'bond', 'party', 'date', 'work']);
+function situationColor(refEl, situation) {
+  if (!situation || !VALID_SITUATIONS.has(situation)) return '';
+  const el =
+    refEl || (typeof document !== 'undefined' ? document.documentElement : null);
+  const cs = el && typeof getComputedStyle !== 'undefined' ? getComputedStyle(el) : null;
+  if (!cs) return '';
+  return cs.getPropertyValue(`--situation-${situation}`).trim();
+}
+
 /** 중앙 정렬 텍스트를 폭 maxW 로 워드랩. 반환: 라인 배열. */
 function wrapLines(ctx, text, maxW) {
   const words = String(text).split(/\s+/);
@@ -81,6 +99,7 @@ function wrapLines(ctx, text, maxW) {
  *   headline?: string,     // bestMatch 등 핵심 라인(콘텐츠)
  *   sub?: string,          // 보조 라인(게임 등, 콘텐츠)
  *   cta?: string,          // "우리도 해보기"(t())
+ *   situation?: string,    // 카테고리 공간색(W5-1 · bored/bond/party/date/work) → 외곽 프레임 무드
  *   qrMatrix?: boolean[][], // qr.js toMatrix 결과(재초대 딥링크)
  *   tokenRef?: HTMLElement  // 토큰 참조 엘리먼트(기본 documentElement)
  * }} data 렌더 데이터(전부 호출부 제공 — 하드코딩 0)
@@ -88,6 +107,7 @@ function wrapLines(ctx, text, maxW) {
  */
 export function renderShareCard(canvas, data = {}) {
   const tk = readTokens(data.tokenRef);
+  const accent = situationColor(data.tokenRef, data.situation); // W5-1 공간색(카테고리 식별)
   canvas.width = CARD_W;
   canvas.height = CARD_H;
   const ctx = canvas.getContext('2d');
@@ -96,11 +116,11 @@ export function renderShareCard(canvas, data = {}) {
   const cx = CARD_W / 2;
   const contentW = CARD_W - pad * 2;
 
-  // 배경.
-  ctx.fillStyle = tk.bg || tk.surface;
+  // 배경(외곽 프레임) — 상황색 있으면 카테고리 무드로 물들인다(공간 역할 · §9). 없으면 기존 bg.
+  ctx.fillStyle = accent || tk.bg || tk.surface;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
 
-  // 표면 카드(hairline 톤차이 — 그림자 대신).
+  // 표면 카드(hairline 톤차이 — 그림자 대신). 내부 흰 표면 유지 → 텍스트 대비/점수 band색 불변.
   const cardX = pad / 2;
   const cardY = pad / 2;
   const cardW = CARD_W - pad;
@@ -206,6 +226,7 @@ function truncateToWidth(ctx, text, maxW) {
  *   headline?: string,       // 하단 핵심 라인(t('seat.shareHeadline'))
  *   names?: string[],        // 좌석 순서 표시명(닉네임/익명 폴백만 · 내부 id·생일 유입 0)
  *   cta?: string,            // 재초대 CTA(t('share.cta'))
+ *   situation?: string,      // 카테고리 공간색(W5-1 · 좌석맵=모임 전속 → 보통 'party')
  *   qrMatrix?: boolean[][],  // qr.js toMatrix 결과(재초대 딥링크)
  *   tokenRef?: HTMLElement   // 토큰 참조 엘리먼트(기본 documentElement)
  * }} data 렌더 데이터(전부 호출부 제공 — 하드코딩 0)
@@ -213,6 +234,7 @@ function truncateToWidth(ctx, text, maxW) {
  */
 export function renderSeatingCard(canvas, data = {}) {
   const tk = readTokens(data.tokenRef);
+  const accent = situationColor(data.tokenRef, data.situation); // W5-1 공간색(카테고리 식별)
   canvas.width = CARD_W;
   canvas.height = CARD_H;
   const ctx = canvas.getContext('2d');
@@ -221,8 +243,8 @@ export function renderSeatingCard(canvas, data = {}) {
   const cx = CARD_W / 2;
   const contentW = CARD_W - pad * 2;
 
-  // 배경 + 표면 카드(renderShareCard 와 동일 구조).
-  ctx.fillStyle = tk.bg || tk.surface;
+  // 배경(외곽 프레임) + 표면 카드(renderShareCard 와 동일 구조 · 상황색 무드).
+  ctx.fillStyle = accent || tk.bg || tk.surface;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
   const cardY = pad / 2;
   const cardH = CARD_H - pad;

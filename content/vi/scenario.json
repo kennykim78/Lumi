@@ -8,7 +8,9 @@
       "[VI-TODO] triển lãm nhỏ",
       "[VI-TODO] chợ hoặc khu phố nhỏ",
       "[VI-TODO] tiệm bánh thơm",
-      "[VI-TODO] đồi ngắm hoàng hôn"
+      "[VI-TODO] đồi ngắm hoàng hôn",
+      "[VI-TODO]",
+      "[VI-TODO]"
     ],
     "direction": {
       "east": "[VI-TODO] hướng đông",
@@ -18,10 +20,38 @@
       "center": "[VI-TODO] trung tâm"
     },
     "ment": [
-      { "line": "[VI-TODO] {A}에게 \"잘 지내?\" 안부 건네기", "copy": "[VI-TODO] Bạn khỏe không?" },
-      { "line": "[VI-TODO] {A}(이)랑 커피 한잔 제안", "copy": "[VI-TODO] đi cà phê không?" },
-      { "line": "[VI-TODO] {A}에게 요즘 근황 묻기", "copy": "[VI-TODO] có gì vui không?" },
-      { "line": "[VI-TODO] {A}와/과 조만간 보자 인사", "copy": "[VI-TODO] sớm gặp nhau nhé" }
+      {
+        "line": "[VI-TODO] {A}에게 \"잘 지내?\" 안부 건네기",
+        "copy": "[VI-TODO] Bạn khỏe không?"
+      },
+      {
+        "line": "[VI-TODO] {A}(이)랑 커피 한잔 제안",
+        "copy": "[VI-TODO] đi cà phê không?"
+      },
+      {
+        "line": "[VI-TODO] {A}에게 요즘 근황 묻기",
+        "copy": "[VI-TODO] có gì vui không?"
+      },
+      {
+        "line": "[VI-TODO] {A}와/과 조만간 보자 인사",
+        "copy": "[VI-TODO] sớm gặp nhau nhé"
+      },
+      {
+        "line": "[VI-TODO]",
+        "copy": "[VI-TODO]"
+      },
+      {
+        "line": "[VI-TODO]",
+        "copy": "[VI-TODO]"
+      },
+      {
+        "line": "[VI-TODO]",
+        "copy": "[VI-TODO]"
+      },
+      {
+        "line": "[VI-TODO]",
+        "copy": "[VI-TODO]"
+      }
     ],
     "mindset": [
       "[VI-TODO] đừng vội có kết quả",
@@ -31,15 +61,45 @@
       "[VI-TODO] chăm sóc bản thân không lãng phí",
       "[VI-TODO] tạm đóng cửa sổ so sánh",
       "[VI-TODO] hãy vận động cơ thể trước",
-      "[VI-TODO] tập trung vào một việc trước mắt"
+      "[VI-TODO] tập trung vào một việc trước mắt",
+      "[VI-TODO]",
+      "[VI-TODO]"
     ]
   },
   "work": {
     "ment": [
-      { "line": "[VI-TODO] {A}에게 진행 방향 정리해 말하기", "copy": "[VI-TODO] Việc này làm thế này nhé" },
-      { "line": "[VI-TODO] {A}(이)랑 우선순위 맞추기", "copy": "[VI-TODO] Cùng chốt thứ tự ưu tiên" },
-      { "line": "[VI-TODO] {A}에게 의견 분명히 밝히기", "copy": "[VI-TODO] Tôi nghĩ cách này đúng" },
-      { "line": "[VI-TODO] {A}와/과 오늘 안에 결론 내기", "copy": "[VI-TODO] Chốt kết luận hôm nay" }
+      {
+        "line": "[VI-TODO] {A}에게 진행 방향 정리해 말하기",
+        "copy": "[VI-TODO] Việc này làm thế này nhé"
+      },
+      {
+        "line": "[VI-TODO] {A}(이)랑 우선순위 맞추기",
+        "copy": "[VI-TODO] Cùng chốt thứ tự ưu tiên"
+      },
+      {
+        "line": "[VI-TODO] {A}에게 의견 분명히 밝히기",
+        "copy": "[VI-TODO] Tôi nghĩ cách này đúng"
+      },
+      {
+        "line": "[VI-TODO] {A}와/과 오늘 안에 결론 내기",
+        "copy": "[VI-TODO] Chốt kết luận hôm nay"
+      },
+      {
+        "line": "[VI-TODO]",
+        "copy": "[VI-TODO]"
+      },
+      {
+        "line": "[VI-TODO]",
+        "copy": "[VI-TODO]"
+      },
+      {
+        "line": "[VI-TODO]",
+        "copy": "[VI-TODO]"
+      },
+      {
+        "line": "[VI-TODO]",
+        "copy": "[VI-TODO]"
+      }
     ],
     "workDo": [
       "[VI-TODO] trả lời email và tin nhắn còn tồn",
@@ -82,19 +142,31 @@
         "[VI-TODO] ăn ý với đồng nghiệp",
         "[VI-TODO] mọi người ủng hộ bạn",
         "[VI-TODO] trò chuyện dẫn tới hợp tác tốt",
-        "[VI-TODO] tinh thần đồng đội tỏa sáng"
+        "[VI-TODO] tinh thần đồng đội tỏa sáng",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
       ],
       "mid": [
         "[VI-TODO] hòa hợp bình thường",
         "[VI-TODO] chủ động thì được đáp lại",
         "[VI-TODO] một ngày êm ả",
-        "[VI-TODO] tôn trọng nhịp của nhau"
+        "[VI-TODO] tôn trọng nhịp của nhau",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
       ],
       "caution": [
         "[VI-TODO] lời nói dễ gây hiểu lầm",
         "[VI-TODO] dễ hao năng lượng vì người khác",
         "[VI-TODO] hợp tác có thể trục trặc",
-        "[VI-TODO] dễ nóng vội, hãy dừng một nhịp"
+        "[VI-TODO] dễ nóng vội, hãy dừng một nhịp",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
       ]
     },
     "workLuckLine": {
@@ -102,66 +174,142 @@
         "[VI-TODO] vận công việc rộng mở",
         "[VI-TODO] thành quả xứng đáng công sức",
         "[VI-TODO] phán đoán và thời điểm khớp nhau",
-        "[VI-TODO] công việc trôi chảy"
+        "[VI-TODO] công việc trôi chảy",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
       ],
       "mid": [
         "[VI-TODO] một ngày suôn sẻ vừa phải",
         "[VI-TODO] hợp với sự bền bỉ",
         "[VI-TODO] nên rà soát hướng đi",
-        "[VI-TODO] vận việc êm, không thăng trầm"
+        "[VI-TODO] vận việc êm, không thăng trầm",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
       ],
       "caution": [
         "[VI-TODO] việc có thể không như ý",
         "[VI-TODO] dễ lộ lỗi nhỏ",
         "[VI-TODO] hoãn thử thách quá sức",
-        "[VI-TODO] tiến độ chậm, chăm sóc sức khỏe"
+        "[VI-TODO] tiến độ chậm, chăm sóc sức khỏe",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
       ]
     }
   },
   "friend": {
     "ment": [
-      { "line": "[VI-TODO] {A}에게 오랜만에 놀자 연락", "copy": "[VI-TODO] Lâu rồi, đi chơi nhé" },
-      { "line": "[VI-TODO] {A}(이)랑 주말 약속 잡기", "copy": "[VI-TODO] Cuối tuần làm gì không?" },
-      { "line": "[VI-TODO] {A}에게 나올래? 툭 던지기", "copy": "[VI-TODO] Rảnh thì ra chơi nhé" },
-      { "line": "[VI-TODO] {A}와/과 맛집 같이 가자", "copy": "[VI-TODO] Tìm được quán ngon, đi cùng nha" }
+      {
+        "line": "[VI-TODO] {A}에게 오랜만에 놀자 연락",
+        "copy": "[VI-TODO] Lâu rồi, đi chơi nhé"
+      },
+      {
+        "line": "[VI-TODO] {A}(이)랑 주말 약속 잡기",
+        "copy": "[VI-TODO] Cuối tuần làm gì không?"
+      },
+      {
+        "line": "[VI-TODO] {A}에게 나올래? 툭 던지기",
+        "copy": "[VI-TODO] Rảnh thì ra chơi nhé"
+      },
+      {
+        "line": "[VI-TODO] {A}와/과 맛집 같이 가자",
+        "copy": "[VI-TODO] Tìm được quán ngon, đi cùng nha"
+      },
+      {
+        "line": "[VI-TODO]",
+        "copy": "[VI-TODO]"
+      },
+      {
+        "line": "[VI-TODO]",
+        "copy": "[VI-TODO]"
+      },
+      {
+        "line": "[VI-TODO]",
+        "copy": "[VI-TODO]"
+      },
+      {
+        "line": "[VI-TODO]",
+        "copy": "[VI-TODO]"
+      }
     ],
     "index": {
       "good": [
         "[VI-TODO] hôm nay rất ăn ý với người bạn này",
         "[VI-TODO] ở bên nhau là tiếp thêm năng lượng",
         "[VI-TODO] đùa vui và chân thành đều thoải mái",
-        "[VI-TODO] hợp gu cười, chuyện trò không dứt"
+        "[VI-TODO] hợp gu cười, chuyện trò không dứt",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
       ],
       "mid": [
         "[VI-TODO] một ngày bạn bè êm ả, dễ chịu",
         "[VI-TODO] tôn trọng khoảng cách của nhau",
         "[VI-TODO] không sóng gió, một lời hỏi thăm cũng đủ ấm",
-        "[VI-TODO] bận rộn nhưng lòng vẫn kết nối"
+        "[VI-TODO] bận rộn nhưng lòng vẫn kết nối",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
       ],
       "caution": [
         "[VI-TODO] lời nhỏ dễ lệch, hãy nói khéo",
         "[VI-TODO] nhịp của hai người có thể lệch nhau",
         "[VI-TODO] càng thân càng nên ý tứ hôm nay",
-        "[VI-TODO] dễ hiểu lầm, đừng giữ trong lòng"
+        "[VI-TODO] dễ hiểu lầm, đừng giữ trong lòng",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
       ]
     },
     "sameGender": [
       "[VI-TODO] bạn cùng giới, dễ đồng cảm",
       "[VI-TODO] sự thoải mái của bạn cùng giới",
       "[VI-TODO] chia sẻ nỗi lo giống nhau",
-      "[VI-TODO] chơi với nhau không khách sáo"
+      "[VI-TODO] chơi với nhau không khách sáo",
+      "[VI-TODO]",
+      "[VI-TODO]",
+      "[VI-TODO]",
+      "[VI-TODO]",
+      "[VI-TODO]",
+      "[VI-TODO]"
     ],
     "diffGender": [
       "[VI-TODO] bạn khác giới, học được góc nhìn khác",
       "[VI-TODO] khác giới nên trò chuyện nhẹ nhàng",
       "[VI-TODO] quan điểm khác giúp câu chuyện mở rộng",
-      "[VI-TODO] chơi với nhau không định kiến"
+      "[VI-TODO] chơi với nhau không định kiến",
+      "[VI-TODO]",
+      "[VI-TODO]",
+      "[VI-TODO]",
+      "[VI-TODO]",
+      "[VI-TODO]",
+      "[VI-TODO]"
     ],
     "neutral": [
       "[VI-TODO] người với người, không phân biệt giới",
       "[VI-TODO] mối quan hệ thoải mái, không khuôn khổ",
       "[VI-TODO] tình bạn tự do vì không gán ghép",
-      "[VI-TODO] hợp gu, ở bên nhau là đủ"
+      "[VI-TODO] hợp gu, ở bên nhau là đủ",
+      "[VI-TODO]",
+      "[VI-TODO]",
+      "[VI-TODO]",
+      "[VI-TODO]",
+      "[VI-TODO]",
+      "[VI-TODO]"
     ],
     "trait": [
       "[VI-TODO] một người dẫn, một người đỡ",
@@ -171,7 +319,9 @@
       "[VI-TODO] ít nói nhưng thấu hiểu sâu",
       "[VI-TODO] cãi nhau rồi vẫn lo cho nhau",
       "[VI-TODO] nhịp sống tương đồng, dễ chịu",
-      "[VI-TODO] cách nghĩ khác, học được nhiều điều"
+      "[VI-TODO] cách nghĩ khác, học được nhiều điều",
+      "[VI-TODO]",
+      "[VI-TODO]"
     ],
     "todo": [
       "[VI-TODO] cùng đi dạo và trò chuyện",
@@ -181,7 +331,9 @@
       "[VI-TODO] chia sẻ chuyện gần đây thật lòng",
       "[VI-TODO] cùng vận động, đổ mồ hôi cho gần nhau",
       "[VI-TODO] tặng một món quà nhỏ",
-      "[VI-TODO] nhắc lại kỷ niệm vui ngày xưa"
+      "[VI-TODO] nhắc lại kỷ niệm vui ngày xưa",
+      "[VI-TODO]",
+      "[VI-TODO]"
     ]
   }
 }

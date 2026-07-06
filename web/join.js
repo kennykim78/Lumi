@@ -137,6 +137,7 @@ function guestShareSection(displayBoard, roomId) {
     cta: t('share.cta'),
     joinUrl,
     kindLabel: cardKindLabel,
+    situation: 'party', // W5-1 보드 공유=모임 공간색
   });
 
   const canvas = document.createElement('canvas');
@@ -186,6 +187,7 @@ async function shareGuestSeating(plan, nameOf, roomId) {
     headline: t('seat.shareHeadline'),
     cta: t('share.cta'),
     joinUrl: roomId ? joinUrlFor(roomId) : '',
+    situation: 'party', // W5-1 모임 공간색(좌석맵=모임 전속)
   });
   if (!data) return;
   trackCardShareTap('seating', 'web');

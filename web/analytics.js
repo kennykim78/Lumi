@@ -27,6 +27,9 @@ export const EVENTS = Object.freeze({
   HISTORY_VIEW: 'history_view', // 지난 모임 상세 조회 (T6)
   CURIOUS_OPEN: 'curious_open', // (origin: 'today'|'people'|'direct') P7 일방향 관계 카드 진입
   CURIOUS_RESULT: 'curious_result', // P7 일방향 결과 도달(마운트당 1회)
+  REPORT_SCROLL_DEPTH: 'report_scroll_depth', // (depth: 25|50|75|100, pair_key) W5-4 완독률
+  SECTION_EXPAND: 'section_expand', // (group, pair_key) W5-4 리포트 그룹 펼침
+  PEOPLE_VIEW: 'people_view', // W5-4 사람(관계 대시보드) 목록 진입율
 });
 
 /** gtag 존재 여부(스니펫 미적재/CI 환경에서 안전). */
@@ -77,8 +80,12 @@ export function trackShareComplete(kind, surface) {
  *   'friend' | 'partner' | 'work' | 'group'.
  * 이 시점 미발화는 의도된 것(호출부 없음). B6 저장 제안 흐름에서만 호출한다.
  */
-export function trackPersonSave(relation) {
-  track(EVENTS.PERSON_SAVE, { relation });
+export function trackPersonSave(relation, situation = '') {
+  // W5-4 카테고리 귀속: 어느 상황(카테고리) 결과에서 저장했는지(situation 부재면 미부착).
+  //   PII 금지 — relation(enum)·situation(구조값)만.
+  const params = { relation };
+  if (situation) params.situation = situation;
+  track(EVENTS.PERSON_SAVE, params);
 }
 
 /**
@@ -137,6 +144,31 @@ export function trackCuriousOpen(origin) {
 /** ★ P7 일방향 결과 도달(화면 마운트당 1회 · 중복 가드는 호출부). */
 export function trackCuriousResult() {
   track(EVENTS.CURIOUS_RESULT);
+}
+
+/* ── W5-4 유료 리포트 참여 계측(완독률·펼침) ─────────────────────── */
+
+/**
+ * ★ 리포트 완독률(스크롤 임계 25/50/75/100% 각 1회). PII 금지 — depth(정수)·pair_key(해시)만.
+ * @param {25|50|75|100} depth 도달 스크롤 비율
+ * @param {{pair_key?:string}} [params] 결정론 페어 해시(원시 생년 금지)
+ */
+export function trackReportScrollDepth(depth, params = {}) {
+  track(EVENTS.REPORT_SCROLL_DEPTH, { depth, ...params });
+}
+
+/**
+ * ★ 리포트 섹션 그룹(<details>) 펼침 1회(그룹별). PII 금지 — group(구조 키)·pair_key(해시)만.
+ * @param {string} group 섹션 그룹 키(overview·strengths·phases·advice·forecast)
+ * @param {{pair_key?:string}} [params]
+ */
+export function trackSectionExpand(group, params = {}) {
+  track(EVENTS.SECTION_EXPAND, { group, ...params });
+}
+
+/** ★ 사람(관계 대시보드) 목록 진입 1회 — people 방문율(§7.5 대시보드 채택률). */
+export function trackPeopleView() {
+  track(EVENTS.PEOPLE_VIEW);
 }
 
 /**
