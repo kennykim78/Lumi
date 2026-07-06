@@ -210,6 +210,23 @@ AI/디자이너가 그래픽 에셋(아이콘·빈 화면 일러스트·카드 �
 - 색만으로 의미 전달 ❌ → Trend는 색 + 기호(▲■▼) 병행(이미 충족), band는 색 + 점수 숫자 병행.
 - 터치 타깃 최소 48×48pt(온보딩 외 전 화면 공통).
 
+### 7.5 접근성 체크리스트 (A11y Checklist) ★ O4
+
+> §7.4(대비 하한)를 확장한 **구현·감사 공통 체크리스트**. 모든 UI 작업(신규 화면·컴포넌트)은 아래 7항목을 통과해야 "done". 전 화면 감사 결과표는 [lumi-a11y-audit.md](lumi-a11y-audit.md)가 SSOT(위반·`file:line` 기록).
+
+| # | 항목 | 하한/규칙 | 검증 방법 |
+|---|------|-----------|-----------|
+| A1 | **터치 타깃** | 인터랙티브 요소(버튼·칩·탭·셀렉트·토글·복사/재시도·링크) **≥44×44px**(design 지향 48). 공용 `.btn`(48)·`.tap`(48)·`.tabbar__item`(56)·`.self-chip`(48) 재사용으로 확보. 개별 `min-height`를 44 미만으로 낮추지 않는다. | CSS `min-height`/`.tap` 부착 여부 grep |
+| A2 | **대비(§7.4)** | 본문 `type.body` 이상 AA **4.5:1**, 큰 텍스트 3:1. band `*.bg` 위 텍스트는 `color.text`. 값은 tokens.css SSOT에서만 파생(인라인 hex 0). | 토큰 대비 계산(§7.4 표) |
+| A3 | **폰트 rem 스케일(OS 글자 크기 반영)** | 브라우저/OS 글자 크기 설정을 반영하려면 type 사이즈가 `rem` 기반이어야 한다(px는 미반영). **현행 tokens.css `--type-*`는 px** → 고정 픽셀 컨테이너(`board-card 240`·`tabbar 56`·차트 폭 등) 다수와 얽혀 **일괄 rem 전환은 오버플로 회귀 위험**. → **권고(미적용)**: rem 전환 시 (a) `html` 기준 16px 유지, (b) type 사이즈+line-height를 rem/unitless로 동시 전환, (c) 고정 px 컨테이너를 `min`/`max`+rem로 동반 감사. 브라우저 확대(Ctrl+/핀치 줌)는 px로도 동작하므로 하한은 충족. | 매뉴얼(브라우저 글자 크기 확대 테스트) |
+| A4 | **포커스 가시성** | 모든 포커스 가능 요소에 `:focus-visible` 아웃라인. 전역 `:focus-visible{outline:2px solid var(--color-primary)}`(base.css)가 button·링크·칩·input 공통 커버. **`outline:none/0` 금지**(제거 시 대체 표시 필수). | grep `outline:none` = 0 확인 |
+| A5 | **차트/캔버스 aria** | 모든 `<svg>` 차트(`charts.js`: sortedBars·elementWheel·sparkline·seatingRing·elementDiagram)에 `role="img"`+`aria-label`(호출자 t() 주입). `ScoreGauge`는 시각 숫자+band 라벨 텍스트 동반(가능 시 `ariaLabel`). 캔버스 공유카드는 다운로드/공유 버튼에 접근명. | svgRoot `role`/`aria-label` 존재 확인 |
+| A6 | **reduced-motion** | 루핑/자동 애니메이션(스켈레톤 shimmer·splash fade)은 `@media (prefers-reduced-motion)` 가드 필수. 사용자 트리거 마이크로 트랜지션(≤240ms `scale 0.98`·게이지 fill)은 허용(비필수·단발). | `@media (prefers-reduced-motion)` 가드 확인 |
+| A7 | **색+숫자/기호 병기** | 색 단독 의미전달 금지 → band=색+숫자, trend=색+기호(▲■▼), 방향/상태는 텍스트 병기(§7.4·§8.1 라벨 병기). 아이콘 전용 버튼은 `aria-label`. | 시각 검수 + aria 확인 |
+
+- **적용 범위:** 온보딩 포함 전 화면. 신규 문자열은 하드코딩 0(§2.5·불변 #2) — aria-label도 `t()` 경유.
+- **도구:** Lighthouse a11y **≥90**(정적 서버 + Chrome 필요). CLI 부재 환경에서는 이 표를 매뉴얼 체크리스트로 대체하고 **배포 검증 항목**으로 승계(W9 품질 게이트).
+
 ---
 
 ## 8. 차트 스타일 가이드 (Chart Style Guide) ★ W0-3

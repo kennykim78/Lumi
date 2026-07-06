@@ -1024,12 +1024,12 @@ svg {
   gap: var(--space-sm);
 }
 .save-person-row__select {
-  min-height: 40px;
+  min-height: 44px; /* 터치 타깃 하한(design §7.5 · WCAG 2.5.5) */
   width: auto;
   padding: 0 var(--space-md);
 }
 .save-person-row__btn {
-  min-height: 40px;
+  min-height: 44px; /* 터치 타깃 하한(design §7.5 · WCAG 2.5.5) */
   padding: 0 var(--space-lg);
 }
 
@@ -1070,7 +1070,7 @@ svg {
   color: var(--color-text-muted);
 }
 .person-card__delete {
-  min-height: 40px;
+  min-height: 44px; /* 터치 타깃 하한(design §7.5 · WCAG 2.5.5) */
   padding: 0 var(--space-lg);
   flex: 0 0 auto;
 }
