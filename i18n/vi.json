@@ -420,7 +420,12 @@
       "sub": "[VI-TODO] 오늘 이 신호를 살려보세요",
       "button": "[VI-TODO] 케미 신호 공유하기"
     },
-    "moreAxes": "[VI-TODO] 근거 자세히 보기"
+    "moreAxes": "[VI-TODO] 근거 자세히 보기",
+    "teaser": {
+      "title": "[VI-TODO] Phân tích sâu hơn đang chờ",
+      "locked": "[VI-TODO] Còn {n} phân tích đang khóa",
+      "cta": "[VI-TODO] Mở tất cả trong báo cáo"
+    }
   },
   "share": {
     "title": "Thẻ chia sẻ",
@@ -492,6 +497,36 @@
       "hint": "[VI-TODO] Phân tích sâu quan hệ hai người qua mười lăm góc nhìn",
       "hourNote": "[VI-TODO] Nhập giờ sinh để có phân tích chính xác theo giờ sinh",
       "lockedTeaser": "[VI-TODO] Thanh toán để xem toàn bộ nội dung"
+    },
+    "coach": {
+      "tldrTitle": "[VI-TODO] Tóm tắt trước",
+      "weekLabel": "[VI-TODO] Hành động tuần này",
+      "summaryTitle": "[VI-TODO] Tóm tắt ba dòng",
+      "actionTitle": "[VI-TODO] Việc nên làm hôm nay"
+    },
+    "group": {
+      "overview": "[VI-TODO] Tổng quan",
+      "strengths": "[VI-TODO] Điểm mạnh và va chạm",
+      "phases": "[VI-TODO] Các mặt quan hệ",
+      "advice": "[VI-TODO] Đối thoại, lời khuyên, thói quen",
+      "forecast": "[VI-TODO] Dự báo dòng chảy"
+    },
+    "chart": {
+      "breakdownAria": "[VI-TODO] Tóm tắt năm hướng đóng góp — lên {up}, đều {flat}, cẩn trọng {down}",
+      "elementTitle": "[VI-TODO] Dòng ngũ hành hai người",
+      "elementAria": "[VI-TODO] Sơ đồ hướng quan hệ ngũ hành giữa A {a} và B {b}",
+      "forecastTitle": "[VI-TODO] Dòng chảy 7 ngày tới",
+      "forecastAria": "[VI-TODO] Đường điểm hợp 7 ngày tới — cao nhất {hi}, thấp nhất {lo}"
+    },
+    "elementRel": {
+      "generate": "[VI-TODO] Nâng đỡ nhau",
+      "control": "[VI-TODO] Đẩy kéo nhau",
+      "same": "[VI-TODO] Cùng một nhịp",
+      "neutral": "[VI-TODO] Êm đềm"
+    },
+    "review": {
+      "title": "[VI-TODO] Báo cáo đã mua",
+      "cta": "[VI-TODO] Xem lại dòng chảy tuần này"
     }
   },
   "save": {

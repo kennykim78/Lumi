@@ -420,7 +420,12 @@
       "sub": "오늘 이 신호를 살려보세요",
       "button": "케미 신호 공유하기"
     },
-    "moreAxes": "근거 자세히 보기"
+    "moreAxes": "근거 자세히 보기",
+    "teaser": {
+      "title": "더 깊은 분석이 기다려요",
+      "locked": "남은 분석 {n}개 잠김",
+      "cta": "리포트에서 전부 열어보기"
+    }
   },
   "share": {
     "title": "공유 카드",
@@ -492,6 +497,36 @@
       "hint": "열다섯 갈래로 두 사람 관계를 깊이 있게 풀어드려요",
       "hourNote": "생시를 입력해 시주 정밀 분석이 포함돼요",
       "lockedTeaser": "결제하면 전체 내용을 볼 수 있어요"
+    },
+    "coach": {
+      "tldrTitle": "핵심만 먼저",
+      "weekLabel": "이번 주 행동",
+      "summaryTitle": "세 줄 요약",
+      "actionTitle": "오늘 할 것"
+    },
+    "group": {
+      "overview": "개요",
+      "strengths": "강점과 마찰",
+      "phases": "관계 국면",
+      "advice": "대화·조언·습관",
+      "forecast": "흐름 예보"
+    },
+    "chart": {
+      "breakdownAria": "다섯 갈래 기여 방향 요약 — 끌어올림 {up}, 무난 {flat}, 조심 {down}",
+      "elementTitle": "두 사람의 오행 흐름",
+      "elementAria": "A {a}와 B {b}의 오행 관계 방향 다이어그램",
+      "forecastTitle": "다가오는 7일 흐름",
+      "forecastAria": "다가오는 7일 케미 점수 곡선 — 최고 {hi}, 최저 {lo}"
+    },
+    "elementRel": {
+      "generate": "북돋는 흐름",
+      "control": "밀고 당기는 흐름",
+      "same": "같은 결의 흐름",
+      "neutral": "잔잔한 흐름"
+    },
+    "review": {
+      "title": "구매한 리포트",
+      "cta": "이번 주 흐름 다시 보기"
     }
   },
   "save": {

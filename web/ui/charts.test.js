@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { sortedBars, elementWheel, sparkline, seatingRing } from './charts.js';
+import { sortedBars, elementWheel, sparkline, seatingRing, elementDiagram } from './charts.js';
 
 /* ── 공통 계약 헬퍼 ── */
 function assertSvgShell(svg, aria, { expectTokens = true } = {}) {
@@ -289,4 +289,74 @@ test('seatingRing: 결정론(같은 입력→같은 출력)', () => {
     seatingRing(a),
     seatingRing({ seats: a.seats.map((s) => ({ ...s })), ariaLabel: 'z' }),
   );
+});
+
+/* ════════════════════════ elementDiagram(리포트 전속) ════════════════════════ */
+
+test('elementDiagram: shell·aria·토큰·hex0', () => {
+  const svg = elementDiagram({
+    aToB: 'generate',
+    bToA: 'generate',
+    labels: { a: '목', b: '화', aToB: '북돋는 흐름', bToA: '북돋는 흐름' },
+    ariaLabel: '오행 관계',
+  });
+  assertSvgShell(svg, '오행 관계');
+});
+
+test('elementDiagram: 2노드 라벨(A·B 원소) 렌더', () => {
+  const svg = elementDiagram({
+    aToB: 'control',
+    bToA: 'control',
+    labels: { a: '수', b: '화', aToB: '밀당', bToA: '밀당' },
+    ariaLabel: 'x',
+  });
+  assert.ok(svg.includes('>수</text>'), 'A 원소 노드 라벨');
+  assert.ok(svg.includes('>화</text>'), 'B 원소 노드 라벨');
+  // 2노드 = 원(circle) 2개 이상(노드 + 화살촉 polygon 은 별개).
+  const circles = svg.match(/<circle /g) || [];
+  assert.equal(circles.length, 2, '노드 원 2개');
+});
+
+test('elementDiagram: 관계 라벨 텍스트 병기(색 단독 금지·계약 5)', () => {
+  const svg = elementDiagram({
+    aToB: 'generate',
+    bToA: 'control',
+    labels: { a: '목', b: '토', aToB: '북돋음', bToA: '누름' },
+    ariaLabel: 'x',
+  });
+  assert.ok(svg.includes('북돋음'), 'aToB 관계 라벨 병기');
+  assert.ok(svg.includes('누름'), 'bToA 관계 라벨 병기');
+  // 방향 화살촉 2개(polygon).
+  const heads = svg.match(/<polygon /g) || [];
+  assert.equal(heads.length, 2, '방향 화살촉 2개(A→B·B→A)');
+});
+
+test('elementDiagram: relation→색 토큰 매핑(generate=good·control=caution·same=primary)', () => {
+  const gen = elementDiagram({ aToB: 'generate', bToA: 'generate', ariaLabel: 'x' });
+  assert.ok(gen.includes('var(--token-good-fg)'), 'generate=good 토큰');
+  const ctl = elementDiagram({ aToB: 'control', bToA: 'control', ariaLabel: 'x' });
+  assert.ok(ctl.includes('var(--token-caution-fg)'), 'control=caution 토큰');
+  const same = elementDiagram({ aToB: 'same', bToA: 'same', ariaLabel: 'x' });
+  assert.ok(same.includes('var(--color-primary)'), 'same=primary 토큰');
+});
+
+test('elementDiagram: neutral/미상 graceful(크래시0·muted)', () => {
+  const svg = elementDiagram({ ariaLabel: 'empty' }); // aToB/bToA 미상 → neutral
+  assertSvgShell(svg, 'empty');
+  assert.ok(svg.includes('var(--color-text-muted)'), '미상 → neutral muted 토큰');
+});
+
+test('elementDiagram: 라벨 XML 이스케이프', () => {
+  const svg = elementDiagram({
+    aToB: 'same', bToA: 'same',
+    labels: { a: 'A&B', b: '<X>', aToB: 'r&r', bToA: 's' },
+    ariaLabel: 'x',
+  });
+  assert.ok(svg.includes('A&amp;B') && svg.includes('&lt;X&gt;'), '노드 라벨 이스케이프');
+  assert.ok(svg.includes('r&amp;r'), '관계 라벨 이스케이프');
+});
+
+test('elementDiagram: 결정론(같은 입력→같은 출력)', () => {
+  const a = { aToB: 'generate', bToA: 'control', labels: { a: '목', b: '금' }, ariaLabel: 'z' };
+  assert.equal(elementDiagram(a), elementDiagram({ ...a, labels: { ...a.labels } }));
 });

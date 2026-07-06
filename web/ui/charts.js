@@ -337,3 +337,73 @@ export function seatingRing({ seats, ariaLabel, size = 240 } = {}) {
 
   return svgRoot({ w: SIZE, h: SIZE, ariaLabel, body: ring + nodes });
 }
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 5) elementDiagram — 유료 리포트 전속(W3-2). 두 사람의 오행 관계 방향 다이어그램.
+ *    2노드(A·B 원소) + 상생/상극 방향 화살표 2개(aToB 위·bToA 아래). aToB/bToA 는
+ *    engine relation() 결과(generate/control/same/neutral) — 색으로 관계 구분 + 관계 라벨
+ *    텍스트 병기(계약 5: 색 단독 의미전달 금지). 노드/관계 라벨은 호출자가 로케일 해소(불변 #2).
+ *    ★ 전속 경계: 리포트에서만 사용(카테고리 화면 흩뿌리기 금지 · 시각화 전속 계약 3-②).
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/** relation → 색 토큰(생=북돋움 good · 극=밀당 caution · 동=primary · 무=muted). */
+const REL_COLOR = {
+  generate: '--token-good-fg',
+  control: '--token-caution-fg',
+  same: '--color-primary',
+  neutral: '--color-text-muted',
+};
+
+/** relation 정규화(미상 → neutral graceful). */
+function normRel(r) {
+  return r === 'generate' || r === 'control' || r === 'same' ? r : 'neutral';
+}
+
+/**
+ * @param {object} o
+ * @param {'generate'|'control'|'same'|'neutral'} o.aToB  A→B 오행 관계(engine relation)
+ * @param {'generate'|'control'|'same'|'neutral'} o.bToA  B→A 오행 관계
+ * @param {{a?:string, b?:string, aToB?:string, bToA?:string}} [o.labels]  노드/관계 라벨(t() 주입)
+ * @param {string} o.ariaLabel  호출자 제공 관계 요약(t())
+ * @returns {string} SVG
+ */
+export function elementDiagram({ aToB, bToA, labels = {}, ariaLabel } = {}) {
+  const W = 280;
+  const H = 160;
+  const rNode = 30;
+  const ax = 46;
+  const bx = W - 46;
+  const cy = H / 2;
+  const relAB = normRel(aToB);
+  const relBA = normRel(bToA);
+
+  // 노드(원소 라벨 중앙). 색 단독 아님 — 라벨 텍스트가 원소를 전달.
+  const node = (x, label) => {
+    const circle = `<circle cx="${x}" cy="${cy}" r="${rNode}" fill="var(--color-surface)" `
+      + `stroke="var(--color-border)" stroke-width="1"/>`;
+    const text = `<text x="${x}" y="${cy}" font-size="14" text-anchor="middle" `
+      + `dominant-baseline="central" fill="var(--color-text)">${esc(label || '')}</text>`;
+    return circle + text;
+  };
+
+  // 방향 화살표(dir='ab' 위쪽 A→B · 'ba' 아래쪽 B→A). 색+관계 라벨 텍스트 병기.
+  const arrow = (dir, rel, label) => {
+    const color = `var(${REL_COLOR[rel]})`;
+    const y = dir === 'ab' ? n(cy - 22) : n(cy + 22);
+    const x1 = dir === 'ab' ? ax + rNode + 4 : bx - rNode - 4;
+    const x2 = dir === 'ab' ? bx - rNode - 4 : ax + rNode + 4;
+    const sign = x2 > x1 ? 1 : -1;
+    const line = `<line x1="${n(x1)}" y1="${y}" x2="${n(x2)}" y2="${y}" stroke="${color}" stroke-width="2"/>`;
+    // 화살촉(삼각형 · 목표 끝점). same/neutral(대칭)도 방향 시각화 유지.
+    const head = `<polygon points="${n(x2)},${y} ${n(x2 - sign * 8)},${n(y - 5)} ${n(x2 - sign * 8)},${n(y + 5)}" fill="${color}"/>`;
+    const labelY = dir === 'ab' ? n(cy - 34) : n(cy + 44);
+    const lab = label
+      ? `<text x="${W / 2}" y="${labelY}" font-size="11" text-anchor="middle" fill="${color}">${esc(label)}</text>`
+      : '';
+    return line + head + lab;
+  };
+
+  const body = node(ax, labels.a) + node(bx, labels.b)
+    + arrow('ab', relAB, labels.aToB) + arrow('ba', relBA, labels.bToA);
+  return svgRoot({ w: W, h: H, ariaLabel, body });
+}

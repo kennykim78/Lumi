@@ -1,0 +1,54 @@
+/**
+ * reportsStore.test.js — 로컬 구매 이력(W3-4) 계약(무DOM · node --test).
+ * localStorage 미존재 환경 → in-memory 폴백 경로를 검증(dedupe·FIFO·최신순·claimToken 보관).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { saveReport, listReports, latestReport, getReportRecord, clearReports } from './reportsStore.js';
+
+// 각 테스트는 순차 실행 — 폴백 배열이 프로세스 전역이라 앞 테스트가 남긴 상태에 유의.
+// 유일 pairKey 로 격리(전역 폴백 오염 회피).
+
+test('saveReport: 저장 후 listReports 최신 앞', () => {
+  saveReport({ pairKey: 'k-a1', orderId: 'o1', claimToken: 't1' });
+  saveReport({ pairKey: 'k-a2', orderId: 'o2', claimToken: 't2' });
+  const list = listReports();
+  assert.equal(list[0].pairKey, 'k-a2', '최신 저장이 앞');
+  assert.equal(list[0].claimToken, 't2', 'claimToken 보관');
+  assert.ok(typeof list[0].ts === 'number', 'ts 기록');
+});
+
+test('saveReport: pairKey dedupe(재구매 갱신·중복 0)', () => {
+  saveReport({ pairKey: 'k-dup', orderId: 'oX', claimToken: 'tX' });
+  saveReport({ pairKey: 'k-dup', orderId: 'oY', claimToken: 'tY' });
+  const same = listReports().filter((r) => r.pairKey === 'k-dup');
+  assert.equal(same.length, 1, 'pairKey 중복 제거');
+  assert.equal(same[0].orderId, 'oY', '최신 orderId 로 갱신');
+});
+
+test('saveReport: pairKey/orderId 없으면 무시', () => {
+  const before = listReports().length;
+  saveReport({ pairKey: '', orderId: 'o' });
+  saveReport({ orderId: 'o' });
+  saveReport(null);
+  assert.equal(listReports().length, before, '무효 입력 저장 안 됨');
+});
+
+test('latestReport / getReportRecord', () => {
+  saveReport({ pairKey: 'k-last', orderId: 'oL', claimToken: 'tL', pair: { a: { birth: '1990-01-01' }, b: { birth: '1992-02-02' }, ctx: '2026-07-06' } });
+  const latest = latestReport();
+  assert.equal(latest.pairKey, 'k-last', 'latestReport = 최신');
+  assert.ok(latest.pair && latest.pair.ctx === '2026-07-06', 'pair 재계산 정보 보관');
+  const rec = getReportRecord('k-last');
+  assert.equal(rec.orderId, 'oL', 'pairKey 로 조회');
+  assert.equal(getReportRecord('nope'), null, '미존재 → null');
+});
+
+test('clearReports: in-memory 폴백까지 비운다(데이터 삭제·claimToken 잔존 0)', () => {
+  saveReport({ pairKey: 'k-clear', orderId: 'oC', claimToken: 'secret', pair: { a: { birth: '1990-01-01' }, b: { birth: '1992-02-02' }, ctx: '2026-07-06' } });
+  assert.ok(listReports().length > 0, '삭제 전 이력 존재');
+  clearReports();
+  assert.equal(listReports().length, 0, 'clearReports 후 이력 0(폴백 _memory 초기화)');
+  assert.equal(latestReport(), null, '최신 레코드도 없음');
+});

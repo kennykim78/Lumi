@@ -33,6 +33,16 @@ class Node {
     this.attrs = {};
     this.children = [];
     this.href = '';
+    this.style = {}; // ScoreGauge fill.style.width 등 안전 대상
+    this.open = false; // <details> open
+    this._html = '';
+  }
+  set innerHTML(v) {
+    // 차트 SVG 문자열 주입(스텁은 파싱 안 함 — 홀더 노드 존재만 검증 대상).
+    this._html = v == null ? '' : String(v);
+  }
+  get innerHTML() {
+    return this._html;
   }
   set textContent(v) {
     this._text = v == null ? '' : String(v);
@@ -119,7 +129,40 @@ const OPTS = {
   hourBadge: tr('report.hourHabit.badge'),
   tocTitle: tr('report.toc.title'),
   focusBadge: tr('report.lens.focusBadge'),
+  // W3-1 코치/그룹 라벨 · W3-2 차트 라벨(app.js reportResult 조립 재현).
+  coachLabels: {
+    tldrTitle: tr('report.coach.tldrTitle'),
+    weekLabel: tr('report.coach.weekLabel'),
+    summaryTitle: tr('report.coach.summaryTitle'),
+    actionTitle: tr('report.coach.actionTitle'),
+  },
+  groupLabels: {
+    overview: tr('report.group.overview'),
+    strengths: tr('report.group.strengths'),
+    phases: tr('report.group.phases'),
+    advice: tr('report.group.advice'),
+    forecast: tr('report.group.forecast'),
+  },
+  chartLabels: {
+    breakdownAria: tr('report.chart.breakdownAria'),
+    elementTitle: tr('report.chart.elementTitle'),
+    elementAria: tr('report.chart.elementAria'),
+    forecastTitle: tr('report.chart.forecastTitle'),
+    forecastAria: tr('report.chart.forecastAria'),
+  },
 };
+
+/** report.element(aToB/bToA) + facts → elementDiagram 라벨(app.js resolveElementLabels 재현). */
+function elementLabelsOf(report) {
+  const f = report.facts;
+  if (!f) return undefined;
+  return {
+    a: tr('element.' + f.elementA),
+    b: tr('element.' + f.elementB),
+    aToB: tr('report.elementRel.' + report.element.aToB),
+    bToA: tr('report.elementRel.' + report.element.bToA),
+  };
+}
 
 // reportResult 의 lens 로컬라이즈 + lensTitle 조립(2b) 재현.
 function buildDisplayLens(report) {
@@ -133,7 +176,7 @@ function buildDisplayLens(report) {
   return { display: { ...base, lens }, lensTitle };
 }
 
-test('F1+F2: 실팩 전 경로 — 15섹션 렌더·슬롯 해소·hourHabit(생시)·TOC 앵커', () => {
+test('W3-1: 실팩 전 경로 — 코치 TL;DR + 5그룹 아카이브 + 차트 3종 + 슬롯 해소', () => {
   // self(정렬 first 가 되도록 id 작은 쪽) 에 birthHour 부여 → hourHabit emit 조건.
   const a = personFromRaw({ id: 'p:a', birth: '1990-03-21', nickname: '민수' });
   a.birthHour = 9;
@@ -142,33 +185,54 @@ test('F1+F2: 실팩 전 경로 — 15섹션 렌더·슬롯 해소·hourHabit(생
   const report = generateReport(a, b, 'smoke', { report: pack }, new Date('2026-07-05'));
   assert.ok(report.facts, 'facts present with pack');
 
-  const view = ReportView({ ...OPTS, report: buildDisplay(report) });
+  const display = buildDisplay(report);
+  const view = ReportView({
+    ...OPTS,
+    report: display,
+    chartLabels: { ...OPTS.chartLabels, elementLabels: elementLabelsOf(display) },
+    forecastPoints: [{ value: 40 }, { value: 55 }, { value: 61 }, { value: 48 }, { value: 66 }, { value: 52 }, { value: 70 }],
+  });
 
-  // 미해소 슬롯 잔존 0(모든 {SLOT} 가 해소되거나 정의 안 된 슬롯만 잔존 — 정의 슬롯은 전부 해소).
+  // 미해소 슬롯 잔존 0(정의 슬롯 전부 해소).
   const text = allText(view);
   assert.equal(/\{(ZODIAC|ELEMENT|STAR|LIFEPATH)_[AB]\}|\{ELEMENT_DIR\}/.test(text), false, '정의 슬롯 잔존 0');
 
-  // hero·breakdown 존재.
-  assert.equal(byClass(view, 'report-view__hero').length, 1, 'hero 1');
-  assert.equal(byClass(view, 'report-view__breakdown').length, 1, 'breakdown 1');
-  // breakdown 5축 기여 아이템.
-  assert.equal(byClass(view, 'report-breakdown__item').length, 5, 'breakdown 5축');
+  // ① 코치 TL;DR 카드 = 최상단(게이지 + 한줄 평결 + 이번 주 행동).
+  assert.equal(byClass(view, 'report-tldr').length, 1, 'TL;DR 카드 1');
+  assert.equal(byClass(view, 'score-gauge').length, 1, 'TL;DR 총점 게이지');
+  assert.equal(byClass(view, 'report-tldr__verdict').length, 1, '한줄 평결(hero) 1');
+  assert.ok(text.includes(tr('report.coach.weekLabel')), '이번 주 행동 라벨 노출');
+  // TL;DR 이 첫 콘텐츠(렌즈 없을 때 el.children[0]).
+  assert.ok(byClass(view, 'report-tldr')[0].id.endsWith('-tldr'), 'TL;DR 카드 id');
 
-  // hourHabit(생시 有) 존재 + 배지.
-  assert.ok(text.includes(tr('report.hourHabit.badge')), 'hourHabit 배지 노출');
+  // ③ 아카이브 5그룹 <details> — 전 섹션 접근. overview·strengths 기본 펼침.
+  const groups = byClass(view, 'report-group');
+  assert.equal(groups.length, 5, '5그룹 접기');
+  const openCount = groups.filter((g) => g.open === true).length;
+  assert.equal(openCount, 2, '기본 2그룹(개요·강약) 펼침');
+  // 아카이브 hero(전문) 정확히 1개(TL;DR 평결과 클래스 분리 → 중복 카운트 0).
+  assert.equal(byClass(view, 'report-view__hero').length, 1, '아카이브 hero 1');
 
-  // TOC 앵커 링크 존재(1개 초과 섹션 → nav).
-  const tocLinks = byClass(view, 'report-toc__link');
-  assert.ok(tocLinks.length > 1, 'TOC 앵커 다수');
-  // 앵커 href 가 실제 섹션 id 를 가리킴.
+  // 전 섹션 접근 가능(레거시 4섹션 id 전부 트리에 존재).
   const ids = new Set(walk(view).map((n) => n.id).filter(Boolean));
-  for (const link of tocLinks) {
-    const target = link.href.replace(/^#/, '');
-    assert.ok(ids.has(target), `TOC 앵커 대상 존재: ${target}`);
+  for (const sid of ['summary', 'strengths', 'frictions', 'advice']) {
+    assert.ok([...ids].some((x) => x.endsWith('-' + sid)), `${sid} 섹션 접근 가능`);
+  }
+  // 국면·예보·hourHabit·numPair·reasons 접근.
+  for (const sid of ['phaseLove', 'phaseFriend', 'phaseWork', 'forecastWeek', 'forecastMonth', 'hourHabit', 'numPair', 'reasons']) {
+    assert.ok([...ids].some((x) => x.endsWith('-' + sid)), `${sid} 접근 가능`);
   }
 
-  // 슬롯이 실제 개인화 라벨로 치환됐는지(띠/오행 라벨 중 하나 등장 — 팩이 슬롯 사용 시).
-  // (팩이 슬롯을 안 쓰면 이 검사는 skip — 구조만 의존, 존재 강제 안 함.)
+  // ② W3-2 차트 3종(sortedBars·elementDiagram·sparkline) 홀더 렌더.
+  assert.equal(byClass(view, 'report-view__breakdown').length, 1, 'breakdown(sortedBars) 1');
+  assert.equal(byClass(view, 'report-view__element').length, 1, 'elementDiagram 1');
+  assert.equal(byClass(view, 'report-view__forecast-chart').length, 1, 'forecast sparkline 1');
+  const holders = byClass(view, 'chart-holder');
+  assert.ok(holders.length >= 3, '차트 홀더 3종+');
+  assert.ok(holders.every((h) => typeof h.innerHTML === 'string' && h.innerHTML.startsWith('<svg')), '홀더에 SVG 문자열 주입');
+
+  // hourHabit(생시 有) 배지.
+  assert.ok(text.includes(tr('report.hourHabit.badge')), 'hourHabit 배지 노출');
 });
 
 test('F2: 생시 미제공 → hourHabit 섹션 미표시(하위호환)', () => {

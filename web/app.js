@@ -90,6 +90,7 @@ import {
   completeMockPayment,
   isError as isReportError,
 } from './reportClient.js';
+import { saveReport, latestReport, clearReports } from './reportsStore.js';
 
 /** 2~3초 폴링 주기(lumi-plan-v2 §1.2 B). */
 const POLL_INTERVAL_MS = 2500;
@@ -276,6 +277,10 @@ function renderHome() {
   const self = getSelfPerson();
   const showDaily = people.length >= 2 && !!self;
   if (showDaily) wrap.appendChild(dailyPeopleSection(people, self));
+
+  // W3-4 재열람 훅(구매자 한정) — 관계 리포트 구매 이력 있으면 홈 상단 관계 영역에 노출.
+  const reviewSection = reportReviewSection();
+  if (reviewSection) wrap.appendChild(reviewSection);
 
   const grid = el('div', 'stack');
   for (const s of SITUATIONS) {
@@ -1719,7 +1724,13 @@ async function startSoftLock(self, resultSlot, situation) {
     },
   });
   const waiting = el('p', 't-caption t-faint', t('couple.waitingPartner'));
-  resultSlot.replaceChildren(half, codeEl, waiting);
+  // W3-3 티저 잠금(소프트잠금 반쪽 결과 포함) — 심층 분석 개수 잠금 프리뷰.
+  //   소프트잠금의 "해금" = 상대 합류이므로 탭 → 초대 코드로 스크롤(리포트 CTA 부재 맥락).
+  const halfTeaser =
+    situation !== 'bond'
+      ? reportTeaserLock({ a: selfPerson, ctx: roomId, situation }, () => scrollToReportCta(codeEl))
+      : null;
+  resultSlot.replaceChildren(...[half, halfTeaser, codeEl, waiting].filter(Boolean));
 
   // 상대 합류 폴링(기존 poller). 2인+ 감지 시 풀버전 해금 후 stop(누수 0 · 기존 패턴).
   const handle = startPolling(() => getRoom(roomId), {
@@ -2075,7 +2086,15 @@ function renderCouple() {
         relationAxesSection(rax, applyLocaleText(gradeLabel, getLanguage()), situation),
       ];
     }
-    resultChildren.push(savePeopleSection, reportCta(pairKey, { a: pa, b: pb, ctx, situation }));
+    // W3-3 티저 잠금(무료 결과 → 유료 퍼널). 리포트 CTA 를 먼저 만들어 스크롤 타깃으로 연결.
+    //   bond(친목)=우정 프레이밍 → 연애/관계 심층 리포트 티저 미노출(프레이밍 일관). date/default 만.
+    const ctaBox = reportCta(pairKey, { a: pa, b: pb, ctx, situation });
+    if (situation !== 'bond') {
+      resultChildren.push(
+        reportTeaserLock({ a: pa, b: pb, ctx, situation }, () => scrollToReportCta(ctaBox)),
+      );
+    }
+    resultChildren.push(savePeopleSection, ctaBox);
     resultSlot.replaceChildren(...resultChildren);
     markCoreComplete(); // 궁합 결과 도달 → drop_off 해제
     cta.textContent = t('couple.again');
@@ -2360,6 +2379,56 @@ function pairKeyHex(aId, bId, ctx) {
  * @param {{a: object, b: object, ctx: string}} pair 궁합 화면의 두 Person·ctx 재사용(결정론 seam)
  * @returns {HTMLElement}
  */
+/* 리포트 심층 분석 미리보기 축(제목만·본문 미노출) — 2개만 노출, 나머지는 잠금(N개). */
+const TEASER_PREVIEW_KEYS = ['report.section.phaseLove', 'report.section.dialog'];
+/** 유료 리포트 심층 섹션 총수(reportPreview 15항목 기준) → 잠금 개수 = TOTAL - 노출 2. */
+const REPORT_DEEP_TOTAL = 15;
+
+/**
+ * W3-3 N2 무료→유료 티저 잠금 — 무료 궁합 결과에 심층 분석 축 2개(제목만) + "남은 분석 N개 🔒"
+ * 잠금 프리뷰. ★ 유료 본문(reasons 5축 전체·15섹션)을 무료로 렌더하지 않는다 — 제목·개수만(흐릿).
+ * 탭 시 onUnlock(리포트 CTA 로 스크롤·포커스) → 결제 퍼널 유도. teaser_unlock_tap 계측.
+ * @param {{a:object, b?:object, ctx:string, situation?:string}} pair 궁합 컨텍스트(계측용 pairKey 파생)
+ * @param {() => void} onUnlock 잠금 탭 콜백(리포트 CTA/초대로 유도)
+ * @returns {HTMLElement}
+ */
+function reportTeaserLock(pair, onUnlock) {
+  const box = el('section', 'report-teaser card stack--tight stack');
+  box.appendChild(el('div', 'report-teaser__title t-h2', t('signal.teaser.title')));
+
+  // 노출 프리뷰 2축(제목만). 색 단독 아님 — 텍스트 제목.
+  const preview = el('ul', 'report-teaser__preview');
+  for (const key of TEASER_PREVIEW_KEYS) {
+    preview.appendChild(el('li', 'report-teaser__item t-body', t(key)));
+  }
+  box.appendChild(preview);
+
+  // 잠금 개수(흐릿 프리뷰 · 🔒 는 CSS ::before content — JS 리터럴 0). 탭 → 퍼널.
+  const n = Math.max(1, REPORT_DEEP_TOTAL - TEASER_PREVIEW_KEYS.length);
+  const locked = el('button', 'report-teaser__locked tap');
+  locked.type = 'button';
+  locked.appendChild(el('span', 'report-teaser__locked-count t-body', t('signal.teaser.locked', { n })));
+  locked.appendChild(el('span', 'report-teaser__locked-cta t-label t-muted', t('signal.teaser.cta')));
+  locked.addEventListener('click', () => {
+    track('teaser_unlock_tap', { situation: (pair && pair.situation) || '' });
+    if (typeof onUnlock === 'function') onUnlock();
+  });
+  box.appendChild(locked);
+  return box;
+}
+
+/** W3-3 티저 탭 → 리포트 CTA(또는 초대) 박스로 스크롤·포커스(퍼널 유도). */
+function scrollToReportCta(box) {
+  if (!box) return;
+  try {
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } catch {
+    /* 스크롤 미지원 환경 무음 */
+  }
+  const btn = box.querySelector && box.querySelector('button.btn--primary, button');
+  if (btn && typeof btn.focus === 'function') btn.focus();
+}
+
 function reportCta(pairKey, pair) {
   const box = el('section', 'stack--tight stack');
   box.appendChild(el('h2', 't-h2', t('report.title')));
@@ -2455,6 +2524,9 @@ function reportCta(pairKey, pair) {
     const view = await reportResult(pair);
     resultSlot.replaceChildren(view);
     trackReportPurchase('completed', { pair_key: pairKey });
+    // W3-4 로컬 구매 이력 저장(재열람 훅) — claimToken 로컬 전용(서버·GA4·공유 미유입).
+    //   pair 최소 정보만 보관 → 홈 재열람 시 generateReport 로컬 재계산(본문=클라 계산).
+    saveReport({ pairKey, orderId: order.orderId, claimToken, pair: pairRecordOf(pair) });
     // F5(선택·기존 seam): 긴 리포트 열람 완료(마지막 섹션 진입) 1회 계측. 미지원 환경은 무음 skip.
     observeReportRead(view, pairKey);
     btn.hidden = true;
@@ -2537,6 +2609,11 @@ async function reportResult(pair) {
       })
     : '';
 
+  // W3-2 오행 관계 다이어그램 라벨(facts 있을 때만) — 노드=원소명·화살표=관계 라벨(t 주입).
+  const elementLabels = reportElementLabels(report);
+  // W3-2 forecast 스파크라인 포인트 — 다가오는 7일 궁합 점수 재계산(무저장·결정론·엔진 순수).
+  const forecastPoints = a && b ? forecastPointsFor(a, b) : [];
+
   return ReportView({
     report: displayReport,
     title: t('report.paid'),
@@ -2550,10 +2627,138 @@ async function reportResult(pair) {
     dialogLabels: { recommend: t('report.dialog.recommend'), avoid: t('report.dialog.avoid') },
     breakdownDirLabel: (dir) => t(REPORT_BREAKDOWN_DIR_KEY[dir] || REPORT_BREAKDOWN_DIR_KEY.flat),
     hourBadge: t('report.hourHabit.badge'),
-    tocTitle: t('report.toc.title'),
     lensTitle,
     focusBadge: t('report.lens.focusBadge'),
+    // W3-1 코치/그룹 라벨.
+    coachLabels: {
+      tldrTitle: t('report.coach.tldrTitle'),
+      weekLabel: t('report.coach.weekLabel'),
+      summaryTitle: t('report.coach.summaryTitle'),
+      actionTitle: t('report.coach.actionTitle'),
+    },
+    groupLabels: {
+      overview: t('report.group.overview'),
+      strengths: t('report.group.strengths'),
+      phases: t('report.group.phases'),
+      advice: t('report.group.advice'),
+      forecast: t('report.group.forecast'),
+    },
+    // W3-2 차트 라벨. aria 는 {up}/{a}/{hi} 등 플레이스홀더를 ReportView 가 실수치로 치환하므로
+    //   여기서는 params 없이 원본 템플릿을 넘긴다(t() 가 미리 소진하지 않도록).
+    chartLabels: {
+      breakdownAria: t('report.chart.breakdownAria'),
+      elementTitle: t('report.chart.elementTitle'),
+      elementAria: t('report.chart.elementAria'),
+      elementLabels,
+      forecastTitle: t('report.chart.forecastTitle'),
+      forecastAria: t('report.chart.forecastAria'),
+    },
+    forecastPoints,
   });
+}
+
+/**
+ * W3-4 재열람용 pair 최소 레코드 — 재계산에 필요한 필드만(id·생일·표시명·생시). 서버 미전송·로컬 전용.
+ * @param {{a:object,b:object,ctx:string,situation?:string}} pair
+ * @returns {{a:object,b:object,ctx:string,situation?:string}}
+ */
+function pairRecordOf(pair) {
+  const min = (p) =>
+    p ? { id: p.id, birth: p.birth, nickname: p.nickname, ...(p.birthHour != null ? { birthHour: p.birthHour } : {}) } : null;
+  return { a: min(pair && pair.a), b: min(pair && pair.b), ctx: pair && pair.ctx, situation: pair && pair.situation };
+}
+
+/**
+ * W3-4 저장 pair 레코드 → 재계산용 pair(Person 재구성). 필드 부재(구 레코드) → null(graceful).
+ * @param {{a:object,b:object,ctx:string,situation?:string}} rawPair
+ * @returns {{a:object,b:object,ctx:string,situation?:string}|null}
+ */
+function rebuildReportPair(rawPair) {
+  if (!rawPair || !rawPair.a || !rawPair.b || !rawPair.a.birth || !rawPair.b.birth) return null;
+  return {
+    a: personFromRaw(rawPair.a),
+    b: personFromRaw(rawPair.b),
+    ctx: rawPair.ctx,
+    situation: rawPair.situation,
+  };
+}
+
+/**
+ * W3-4 재열람 훅(구매자 한정) — 홈 관계 영역에 "이번 주 흐름 다시 보기". 로컬 구매 이력 있으면 노출.
+ * 탭 → 저장 pair 로컬 재계산(generateReport) → ReportView 재오픈(인라인 슬롯). 서버 라운드트립·claimToken 미노출.
+ * @returns {HTMLElement|null} 이력 없으면 null(미노출)
+ */
+function reportReviewSection() {
+  const latest = latestReport();
+  if (!latest) return null;
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('report.review.title')));
+  const btn = el('button', 'btn btn--ghost btn--block tap', t('report.review.cta'));
+  btn.type = 'button';
+  const slot = el('div', 'stack');
+  btn.addEventListener('click', async () => {
+    track('report_reopen', {});
+    const pair = rebuildReportPair(latest.pair);
+    if (!pair) {
+      slot.replaceChildren(el('p', 'form-note', t('report.error')));
+      return;
+    }
+    btn.disabled = true;
+    slot.replaceChildren(el('p', 't-caption t-faint', t('common.loading')));
+    const view = await reportResult(pair);
+    slot.replaceChildren(view);
+    btn.disabled = false;
+  });
+  section.append(btn, slot);
+  return section;
+}
+
+/**
+ * W3-2 오행 관계 다이어그램 라벨(리포트 전속). report.facts(원소 인덱스)·report.element(관계)를
+ * 로케일 해소 — 노드=원소명(element.*)·화살표=관계 라벨(report.elementRel.*). facts 부재(팩 404) → undefined.
+ * @param {object} report generateReport 결과
+ * @returns {{a:string,b:string,aToB:string,bToA:string}|undefined}
+ */
+function reportElementLabels(report) {
+  const f = report && report.facts;
+  const eRel = report && report.element;
+  if (!f || !eRel) return undefined;
+  const relLabel = (rel) => t(REPORT_ELEMENT_REL_KEY[rel] || REPORT_ELEMENT_REL_KEY.neutral);
+  return {
+    a: t('element.' + f.elementA),
+    b: t('element.' + f.elementB),
+    aToB: relLabel(eRel.aToB),
+    bToA: relLabel(eRel.bToA),
+  };
+}
+
+/* 오행 관계(relation) → i18n 키(정적 매핑 · 계약 정적 검증 가능 · 동적 키 회피). */
+const REPORT_ELEMENT_REL_KEY = {
+  generate: 'report.elementRel.generate',
+  control: 'report.elementRel.control',
+  same: 'report.elementRel.same',
+  neutral: 'report.elementRel.neutral',
+};
+
+/**
+ * W3-2 forecast 스파크라인 포인트 — 다가오는 7일 각 날짜를 ctx 로 generatePairwise 재계산(무저장).
+ * ★ 순수 재계산(엔진 소비만·저장 0·상황 미전달 = date 기반 추이). score 결정론 → 같은 페어·주간 동일.
+ * @param {object} a self Person
+ * @param {object} b partner Person
+ * @returns {Array<{value:number}>} 7포인트(오늘→+6일)
+ */
+function forecastPointsFor(a, b) {
+  const enginePack = { chemistry: [] };
+  const base = new Date(`${todayStr()}T00:00:00`);
+  const pts = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(base.getTime() + i * 86400000);
+    const p = (nn) => String(nn).padStart(2, '0');
+    const ctx = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    const pw = generatePairwise(a, b, ctx, enginePack);
+    pts.push({ value: pw.score });
+  }
+  return pts;
 }
 
 /**
@@ -3460,6 +3665,9 @@ function clearAllLocal() {
   // 로컬 PII 메모리 폴백(생일·생시·이름·성별)도 함께 초기화 — localStorage 차단 환경에서
   // 삭제 후 세션 잔존 0(민감속성 성별 포함). resetAnonId 와 유사한 메모리 정리.
   clearSelfMemory();
+  // 구매 이력(claimToken·제3자 생일 포함)도 초기화 — in-memory 폴백까지(사생활 모드 잔존 0).
+  // ★ store 부재(차단) 시 아래 early return 전에 호출해야 _memory 가 확실히 정리된다.
+  clearReports();
   let store = null;
   try {
     store = typeof localStorage !== 'undefined' ? localStorage : null;
