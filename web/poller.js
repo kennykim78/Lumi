@@ -9,9 +9,17 @@
  *   `opts.intervalMs ?? 2500` 유지(구서버 하위호환). 서버가 5000 반환 → 5초 주기로 감속.
  *   → 고정 setInterval 이 아니라 self-scheduling setTimeout 루프(tick 마다 간격 재계산).
  *
+ * ★ 실패 백오프(O5 · VN 불안정망): fn 이 throw(네트워크/파싱 실패)하면 연속 실패 횟수만큼
+ *   지연을 ×BACKOFF_FACTOR(1.5) 씩 늘려 상한 BACKOFF_MAX_MS(20s) 로 감쇠(무한 재시도 폭주
+ *   방지). 성공 tick 은 failCount 를 0 으로 리셋하고 지연을 서버 지시형/baseInterval 로 복원
+ *   (자동 재개). 서버 nextPollMs 와 공존: 성공 시엔 서버 지시가 우선(리셋), 실패 시엔 서버
+ *   응답이 없으므로 백오프가 지연을 결정. onError 는 (err, failCount) 2인자로 실패 횟수를 노출
+ *   (호출부가 N회 연속 실패 시 배너 표시 등에 사용). 폴러 자체는 실패해도 멈추지 않음(계속 재시도).
+ *
  * 계약:
- *   - startPolling(fn, opts) → 핸들 { stop, isRunning }.
+ *   - startPolling(fn, opts) → 핸들 { stop, isRunning, poke }.
  *   - 라우트 이탈/언마운트 시 stop() 필수 — 타이머 clear + 리스너 해제(불변: 클린업, 누수 0).
+ *   - poke() → 대기 타이머 취소 후 즉시 1회 tick(수동 재시도 버튼용 · 이후 self-scheduling 재개).
  *   - document.hidden 시 폴링 일시정지(백그라운드 낭비 방지), 복귀 시 즉시 1회 + 재개.
  *   - fn 은 async 가능. 진행 중이면 다음 tick 을 건너뛴다(중첩/역주행 방지).
  *
@@ -21,6 +29,10 @@
 const DEFAULT_INTERVAL_MS = 2500;
 const MIN_INTERVAL_MS = 1000;
 const MAX_INTERVAL_MS = 60000;
+/** 연속 실패 시 지연 증가 배수(base→×1.5씩). */
+const BACKOFF_FACTOR = 1.5;
+/** 백오프 지연 상한(무한 폭주 방지 · VN 불안정망 감쇠). */
+const BACKOFF_MAX_MS = 20000;
 
 /**
  * @callback PollFn
@@ -33,7 +45,7 @@ const MAX_INTERVAL_MS = 60000;
  * @param {{
  *   intervalMs?: number,
  *   onUpdate?: (result:any)=>void,
- *   onError?: (err:any)=>void,
+ *   onError?: (err:any, failCount:number)=>void,
  *   immediate?: boolean,
  *   pauseWhenHidden?: boolean
  * }} [opts]
@@ -51,6 +63,8 @@ export function startPolling(fn, opts = {}) {
   let inFlight = false;
   // 다음 tick 지연: 매 성공 tick 이 서버 nextPollMs 로 갱신(기본 baseInterval).
   let currentDelay = baseInterval;
+  // 연속 실패 횟수(성공 시 0 리셋). onError 로 노출 + 백오프 지연 산출에 사용.
+  let failCount = 0;
 
   const hasDoc =
     typeof document !== 'undefined' && typeof document.addEventListener === 'function';
@@ -71,6 +85,16 @@ export function startPolling(fn, opts = {}) {
     return baseInterval;
   }
 
+  /**
+   * 연속 실패 n 회에 대한 백오프 지연: baseInterval × 1.5^(n-1), [baseInterval, BACKOFF_MAX_MS] 클램프.
+   * @param {number} n 연속 실패 횟수(≥1)
+   * @returns {number}
+   */
+  function backoffDelay(n) {
+    const raw = baseInterval * Math.pow(BACKOFF_FACTOR, Math.max(0, n - 1));
+    return Math.min(BACKOFF_MAX_MS, Math.max(baseInterval, raw));
+  }
+
   async function tick() {
     if (stopped || inFlight) return; // 중첩 방지
     // 백그라운드면 tick skip(visible 복귀에서 재개). 타이머는 onVisibility 가 이미 멈춤.
@@ -79,12 +103,19 @@ export function startPolling(fn, opts = {}) {
     try {
       const result = await fn();
       if (!stopped) {
+        // 성공: 실패 카운트 리셋 + 서버 지시형/baseInterval 로 지연 복원(백오프 해제·자동 재개).
+        failCount = 0;
         // 서버 지시형 간격 갱신: 결과가 객체이고 numeric nextPollMs 면 채택.
         currentDelay = nextDelayFrom(result);
         if (onUpdate) onUpdate(result);
       }
     } catch (err) {
-      if (!stopped && onError) onError(err);
+      if (!stopped) {
+        // 실패: 연속 실패 횟수 증가 → 백오프로 지연 증가(상한 감쇠). onError 로 횟수 노출.
+        failCount += 1;
+        currentDelay = backoffDelay(failCount);
+        if (onError) onError(err, failCount);
+      }
     } finally {
       inFlight = false;
       // self-scheduling: tick 완료 후 (갱신된) currentDelay 로 다음 tick 예약.
@@ -143,6 +174,16 @@ export function startPolling(fn, opts = {}) {
     /** @returns {boolean} 아직 활성(stop 전) 여부 */
     isRunning() {
       return !stopped;
+    },
+    /**
+     * 즉시 1회 재시도(수동 "다시 시도" 버튼용): 대기 타이머 취소 후 곧바로 tick.
+     * inFlight 면 무시(진행 중 tick 의 finally 가 재예약). 이후 self-scheduling 재개.
+     */
+    poke() {
+      if (stopped) return;
+      if (pauseWhenHidden && hasDoc && document.hidden) return; // 백그라운드면 복귀 시 재개
+      clearPending();
+      tick();
     },
   };
 }

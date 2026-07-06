@@ -730,5 +730,9 @@
     "notFound": "Không tìm thấy màn hình",
     "roomNotFound": "Không tìm thấy phòng",
     "rateLimited": "[VI-TODO] Khoan đã, bạn thao tác hơi nhanh. Vui lòng thử lại sau giây lát."
+  },
+  "offline": {
+    "partyUnstable": "[VI-TODO] Kết nối không ổn định. Đang thử kết nối lại",
+    "retry": "[VI-TODO] Thử lại"
   }
 }

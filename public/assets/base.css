@@ -1156,6 +1156,16 @@ svg {
   justify-content: flex-end;
 }
 
+/* ── 연결 불안정 배너(O5) — 파티 폴링 N회 실패 시 안내+재시도(자동 재개).
+ * caution 톤 배경 + 강조 테두리로 주의 환기. 색만 의미전달 금지 → 안내 문구 항상 동반. */
+.conn-banner {
+  background-color: var(--token-caution-bg);
+  border-color: var(--token-caution-fg);
+}
+.conn-banner__retry {
+  align-self: flex-start;
+}
+
 /* ── Bottom tab bar (W1-1) — 상시 크롬(전 화면 탈출구) ────────────────
  * 그림자 대신 상단 hairline + surface 톤차이(§design.md). 색만 의미전달 금지:
  * 활성 탭은 색(primary) + 라벨 텍스트 병행. 터치 타깃 ≥48pt(min-height 56). */

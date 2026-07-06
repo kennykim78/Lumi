@@ -21,6 +21,7 @@ import { loadEnginePack } from './contentClient.js';
 import { computeBoard, BoardView, displayPeople } from './boardView.js';
 import { buildSnapshot, saveHistory } from './history.js';
 import { Roster } from './ui/Roster.js';
+import { ConnectionBanner } from './ui/ConnectionBanner.js';
 import { ShareCard } from './ui/ShareCard.js';
 import { buildShareData, buildSeatingShareData, shareOrDownload, downloadCard } from './share.js';
 import { renderShareCard, renderSeatingCard } from './capture.js';
@@ -44,6 +45,8 @@ function todayStr() {
 const POLL_INTERVAL_MS = 2500;
 /** 보드 생성 최소 인원(엔진 안전 2~10). */
 const MIN_BOARD_MEMBERS = 2;
+/** 파티 폴링 연속 실패 N회 → "연결 불안정" 배너 노출(O5 · 호스트와 동일 임계값). */
+const OFFLINE_FAIL_THRESHOLD = 3;
 
 /** 게스트 화면의 활성 폴링 정리(언마운트 시 stop — 누수 0). */
 let _guestPoll = null;
@@ -290,6 +293,16 @@ function renderJoinedParty(root, roomId) {
   wrap.appendChild(el('h1', 't-h1', t('join.joined')));
   wrap.appendChild(el('p', 't-body-relaxed t-muted', t('join.waiting')));
 
+  // O5: 연결 불안정 배너(파티=네트워크 필수). 폴링 N회 실패 시 노출·재시도(poke)·복구 시 자동 재개.
+  const connBanner = ConnectionBanner({
+    message: t('offline.partyUnstable'),
+    retryLabel: t('offline.retry'),
+    onRetry: () => {
+      if (_guestPoll) _guestPoll.poke();
+    },
+  });
+  wrap.appendChild(connBanner.el);
+
   const rosterSlot = el('div', 'stack');
   rosterSlot.replaceChildren(guestRoster([]));
   wrap.appendChild(rosterSlot);
@@ -315,10 +328,16 @@ function renderJoinedParty(root, roomId) {
   _guestPoll = startPolling(() => getRoom(roomId), {
     intervalMs: POLL_INTERVAL_MS,
     onUpdate: (room) => {
+      // 폴링 성공 = 네트워크 도달 → 불안정 배너 해제(자동 재개).
+      connBanner.hide();
       if (!room || isError(room) || !Array.isArray(room.members)) return;
       latestRoom = room;
       rosterSlot.replaceChildren(guestRoster(room.members));
       if (!boardOpen) openBtn.disabled = room.members.length < MIN_BOARD_MEMBERS;
+    },
+    // 폴링 throw(오프라인/불안정망) N회 연속 → 안내 배너(폴러는 백오프하며 계속 재시도).
+    onError: (_err, failCount) => {
+      if (failCount >= OFFLINE_FAIL_THRESHOLD) connBanner.show();
     },
   });
 

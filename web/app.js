@@ -46,6 +46,7 @@ import { BirthInput, HourSelect } from './ui/BirthInput.js';
 import { TodayCard } from './ui/TodayCard.js';
 import { RoomCode } from './ui/RoomCode.js';
 import { Roster } from './ui/Roster.js';
+import { ConnectionBanner } from './ui/ConnectionBanner.js';
 import { SavePersonRow } from './ui/SavePersonRow.js';
 import { PersonCard } from './ui/PersonCard.js';
 import { ScoreGauge } from './ui/ScoreGauge.js';
@@ -102,6 +103,8 @@ import { saveReport, latestReport, clearReports } from './reportsStore.js';
 const POLL_INTERVAL_MS = 2500;
 /** 보드 생성 최소 인원(엔진 안전 2~10). */
 const MIN_BOARD_MEMBERS = 2;
+/** 파티 폴링 연속 실패 N회 → "연결 불안정" 배너 노출(O5 · 오프라인 안내). */
+const OFFLINE_FAIL_THRESHOLD = 3;
 
 /** 라우트 이탈/재렌더 시 실행할 정리(폴링 stop 등) — 누수 0. */
 let _activeCleanup = null;
@@ -3510,7 +3513,14 @@ function mountHostRoom(slot, roomId, code) {
 
   const boardSlot = el('div', 'stack');
 
-  slot.replaceChildren(codeEl, rosterSlot, toggleRow, openBtn, openNote, summonBtn, boardSlot);
+  // O5: 연결 불안정 배너(파티=네트워크 필수). 폴링 N회 연속 실패 시 노출·재시도(poke)·복구 시 자동 재개.
+  const connBanner = ConnectionBanner({
+    message: t('offline.partyUnstable'),
+    retryLabel: t('offline.retry'),
+    onRetry: () => handle.poke(),
+  });
+
+  slot.replaceChildren(codeEl, connBanner.el, rosterSlot, toggleRow, openBtn, openNote, summonBtn, boardSlot);
 
   // 최신 방 스냅샷(보드 열기 시 사용).
   let latestRoom = { id: roomId, members: [] };
@@ -3520,6 +3530,8 @@ function mountHostRoom(slot, roomId, code) {
   const handle = startPolling(() => getRoom(roomId), {
     intervalMs: POLL_INTERVAL_MS,
     onUpdate: (room) => {
+      // 폴링 성공 = 네트워크 도달 → 불안정 배너 해제(자동 재개).
+      connBanner.hide();
       if (!room || isError(room) || !Array.isArray(room.members)) return;
       latestRoom = room;
       rosterSlot.replaceChildren(rosterFor(room.members));
@@ -3532,6 +3544,10 @@ function mountHostRoom(slot, roomId, code) {
         openBtn.disabled = !enough;
         openNote.hidden = enough;
       }
+    },
+    // 폴링 throw(오프라인/불안정망) N회 연속 → 안내 배너(폴러는 백오프하며 계속 재시도).
+    onError: (_err, failCount) => {
+      if (failCount >= OFFLINE_FAIL_THRESHOLD) connBanner.show();
     },
   });
   // 라우트 이탈 시 폴링 확실히 중단.
