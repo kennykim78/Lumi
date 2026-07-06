@@ -360,7 +360,11 @@
     "anonymousMember": "Người bạn ẩn danh",
     "reconvene": "Lần sau tụ tập tiếp",
     "reconveneHeadline": "Lần sau lại tụ họp nhé",
-    "reconveneSub": "Dùng link này để bắt đầu buổi gặp lần sau"
+    "reconveneSub": "Dùng link này để bắt đầu buổi gặp lần sau",
+    "resumePrompt": "Bạn đang có một buổi gặp dở dang. Tiếp tục nhé?",
+    "resume": "Tiếp tục buổi gặp đang mở",
+    "newRoom": "Tạo buổi gặp mới",
+    "resumeExpired": "Buổi gặp trước đã hết hạn. Hãy bắt đầu lại"
   },
   "board": {
     "title": "Bảng hợp gu",
@@ -394,6 +398,11 @@
       "expired": "Phòng đã hết hạn. Hãy lấy mã mới",
       "invalidBirth": "Hãy kiểm tra lại ngày sinh",
       "network": "Kết nối không ổn định. Vui lòng thử lại sau"
+    },
+    "pair": {
+      "title": "Đã hoàn thành độ hợp gu!",
+      "body": "Đã cùng {name} hoàn thành độ hợp gu",
+      "note": "Kết quả sẽ hiện trên màn hình của đối phương"
     }
   },
   "signal": {

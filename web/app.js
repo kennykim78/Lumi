@@ -156,6 +156,26 @@ function flushDropOff() {
 let _shareContext = null;
 
 /**
+ * W7-1 ④ 호스트 활성 파티 방 핸들(단일 · party 전용). "암묵 재사용 금지" 규율의 단일 진실원.
+ * ── 소멸(클리어) 규칙(명시) ──
+ *   ① 새 방 생성: setActiveParty 가 이전 핸들을 덮어써 사실상 클리어(고아 방 참조 0).
+ *   ② 명시 종료: "새 모임" 선택(clearActiveParty) — 사용자가 이전 방을 버림.
+ *   ③ TTL 만료: 재진입 "이어하기" 시 getRoom 에러(room_expired/not_found) → clearActiveParty 후 새 폼.
+ *   ④ 새로고침: 모듈 변수(비영속) → 소멸 = 재진입도 명시 재생성(localStorage 미사용 · 유출 표면 0).
+ * 재진입(renderParty, seg 없는 호스트 진입) 시 핸들이 있으면 [이어하기]/[새 모임] 명시 분기.
+ * pair(소프트잠금) 방은 여기에 저장하지 않는다(파티 재개 대상 아님 · couple 흐름 별개).
+ * roomId·code 만(민감정보 아님 · 표시/폴링 재개용).
+ * @type {{roomId:string, code:string}|null}
+ */
+let _activeParty = null;
+function setActiveParty(roomId, code) {
+  _activeParty = roomId && code ? { roomId, code } : null;
+}
+function clearActiveParty() {
+  _activeParty = null;
+}
+
+/**
  * 상황 홈 카드 정의 — 라벨/힌트는 t() 키(텍스트 하드코딩 0). lumi-plan-v2 §5.
  * emphasis: #/today 진입 시 강조할 도메인 키(표시만·결정론 불변). 회사→work·소개팅→love·심심→전체(없음).
  */
@@ -1750,6 +1770,7 @@ async function startSoftLock(self, resultSlot, situation, selfDisplay) {
     locale: getLanguage(),
     birth: self.birth,
     nickname: self.nickname,
+    kind: 'pair', // W7-1 ②: 소프트잠금 방 = 2인 전용(상한 2·게스트가 pair UI로 착지 · 파티 로스터 미노출)
   }).catch(() => ({ error: 'network' }));
 
   if (isError(res) || !res || !res.roomId || !res.code) {
@@ -3232,6 +3253,67 @@ function renderParty(roomId) {
   }
 
   armDropOff('party'); // 호스트 방 생성 흐름만: 보드 열기 도달 전 이탈 시 drop_off
+  // W7-1 ④: 진행 중 활성 파티가 있으면 암묵 재사용 대신 [이어하기]/[새 모임] 명시 분기.
+  if (_activeParty) return renderPartyResume();
+  return renderPartyCreate();
+}
+
+/**
+ * W7-1 ④ 파티 재진입 명시 분기 — 활성 파티 핸들이 있을 때 [이어하기]/[새 모임] 선택.
+ * 이어하기: getRoom 으로 TTL 유효성 확인(만료면 clearActiveParty 후 새 폼) → 유효하면 같은
+ *   roomId·code 로 mountHostRoom(폴링 재개). 새 모임: clearActiveParty 후 생성 폼으로 교체.
+ * @returns {HTMLElement}
+ */
+function renderPartyResume() {
+  const active = _activeParty;
+  const wrap = el('section', 'stack--loose stack');
+  wrap.appendChild(screenHeader(t('party.title'), 'party'));
+  wrap.appendChild(el('p', 't-body t-muted', t('party.resumePrompt')));
+
+  const resumeBtn = el('button', 'btn btn--primary btn--block tap', t('party.resume'));
+  resumeBtn.type = 'button';
+  const newBtn = el('button', 'btn btn--ghost btn--block tap', t('party.newRoom'));
+  newBtn.type = 'button';
+  const note = el('p', 'form-note');
+  note.hidden = true;
+  const slot = el('div', 'stack--loose stack');
+  wrap.append(resumeBtn, newBtn, note, slot);
+
+  resumeBtn.addEventListener('click', async () => {
+    resumeBtn.disabled = true;
+    newBtn.disabled = true;
+    note.hidden = true;
+    // TTL 만료·삭제 확인: getRoom 에러 → 명시 클리어 후 새 폼(암묵 재사용 금지 규율).
+    const room = await getRoom(active.roomId).catch(() => ({ error: 'network' }));
+    if (isError(room) || !room || !Array.isArray(room.members)) {
+      clearActiveParty();
+      note.hidden = false;
+      note.textContent = t('party.resumeExpired');
+      resumeBtn.hidden = true;
+      newBtn.hidden = true;
+      // 만료 → 곧바로 생성 폼으로 교체(막다른 길 방지).
+      wrap.replaceWith(renderPartyCreate());
+      return;
+    }
+    // 유효 → 선택 UI 감추고 같은 방으로 호스트 UI 재마운트(폴링 재개).
+    resumeBtn.hidden = true;
+    newBtn.hidden = true;
+    mountHostRoom(slot, active.roomId, active.code);
+  });
+
+  newBtn.addEventListener('click', () => {
+    clearActiveParty(); // ② 명시 종료: 이전 방을 버리고 새로 시작
+    wrap.replaceWith(renderPartyCreate());
+  });
+
+  return wrap;
+}
+
+/**
+ * S4 파티 방 생성 폼(호스트 · seg 없는 진입 · [새 모임] 선택). 기존 renderParty 본문.
+ * @returns {HTMLElement}
+ */
+function renderPartyCreate() {
   const wrap = el('section', 'stack--loose stack');
   wrap.appendChild(screenHeader(t('party.title'), 'party')); // W5-1 헤더 무드(모임)
 
@@ -3327,6 +3409,7 @@ function renderParty(roomId) {
       locale: getLanguage(),
       birth: host.birth,
       nickname: host.nickname,
+      kind: 'party', // W7-1 ②: 모임 방(상한 12 · 게스트가 파티 로스터/보드 UI 로 착지)
     }).catch(() => ({ error: 'network' }));
     cta.disabled = false;
 
@@ -3339,6 +3422,9 @@ function renderParty(roomId) {
           : t('party.createFailed');
       return;
     }
+
+    // W7-1 ④: 활성 파티 핸들 세팅(이전 핸들 덮어씀 = ① 새 방 생성 시 클리어). 재진입 시 [이어하기].
+    setActiveParty(res.roomId, res.code);
 
     // 호스트가 인앱에서 방 생성 → room_join('app') 1회(게스트 web join 은 join.js 가 'web').
     trackRoomJoin('app');

@@ -229,6 +229,55 @@ function guestRoster(members) {
 }
 
 /**
+ * W7-1 ③ 합류 완료 디스패처 — 착지한 방 kind 로 UI 분기.
+ *   pair(소프트잠금 방) → 2인 완성 전용 UI(파티 로스터/보드 미노출 · couple 어휘 · 프라이버시 폴백).
+ *   party(모임 방) → 현행 파티 로스터·보드 UI(renderJoinedParty · 회귀 0).
+ * getRoom 1회로 kind 판별. 판별 실패(네트워크·미상)면 안전하게 파티 UI 폴백(기존 동작 유지).
+ * @param {HTMLElement} root
+ * @param {string} roomId 합류한 방 id
+ */
+function renderJoined(root, roomId) {
+  // 판별 중 짧은 대기 안내(막다른 길 방지). 판별 후 즉시 적절한 UI 로 교체.
+  const wait = el('section', 'stack--loose stack');
+  wait.appendChild(el('h1', 't-h1', t('join.joined')));
+  wait.appendChild(el('p', 't-body-relaxed t-muted', t('join.waiting')));
+  root.replaceChildren(wait);
+
+  getRoom(roomId)
+    .then((room) => {
+      if (room && !isError(room) && room.kind === 'pair') {
+        renderJoinedPair(root, roomId, room);
+      } else {
+        renderJoinedParty(root, roomId);
+      }
+    })
+    .catch(() => renderJoinedParty(root, roomId));
+}
+
+/**
+ * W7-1 ③ pair(소프트잠금) 방 게스트 완성 UI — 2인 케미를 "완성했다" 확인.
+ * 파티 로스터·보드·폴링 없음(2인 전용). 결과는 상대(호스트) 화면에서 열림(소프트잠금 모델).
+ * ★ 프라이버시: 호스트 실명·태그·기존 데이터 미노출 — 표시명은 호스트 member.nickname(자기기입)
+ *   또는 익명 폴백(people.anonymous)만. 소프트잠금 selfMode 는 nickname 을 서버로 보내지 않아
+ *   대개 익명 폴백으로 귀결(당사자 노출 최소 · 원시 id/생일 미표시).
+ * @param {HTMLElement} root
+ * @param {string} roomId
+ * @param {object} room getRoom 스냅샷(hostId·members·kind='pair')
+ */
+function renderJoinedPair(root, roomId, room) {
+  void roomId; // pair 완성은 폴링/보드 없음 — roomId 미사용(계약 시그니처 유지)
+  const members = Array.isArray(room.members) ? room.members : [];
+  const host = members.find((m) => m && m.id === room.hostId);
+  const hostName = host && host.nickname ? host.nickname : t('people.anonymous');
+
+  const wrap = el('section', 'stack--loose stack');
+  wrap.appendChild(el('h1', 't-h1', t('join.pair.title')));
+  wrap.appendChild(el('p', 't-body-relaxed t-muted', t('join.pair.body', { name: hostName })));
+  wrap.appendChild(el('p', 't-caption t-faint', t('join.pair.note')));
+  root.replaceChildren(wrap);
+}
+
+/**
  * 합류 완료 → 대기 안내 + 2~3초 폴링 로스터 + "보드 열기"(2인+). 게스트도 보드를 본다.
  * 서버 보드 없음 — 게스트/호스트가 같은 로스터로 각자 computeBoard(결정론 동일 결과·불변 #3).
  * closeFriends 는 호스트가 서버(room.php update)로 동기화 → 폴링 room.closeFriends 로 반영
@@ -236,7 +285,7 @@ function guestRoster(members) {
  * @param {HTMLElement} root
  * @param {string} roomId 합류한 방 id(폴링·보드 ctx)
  */
-function renderJoined(root, roomId) {
+function renderJoinedParty(root, roomId) {
   const wrap = el('section', 'stack--loose stack');
   wrap.appendChild(el('h1', 't-h1', t('join.joined')));
   wrap.appendChild(el('p', 't-body-relaxed t-muted', t('join.waiting')));

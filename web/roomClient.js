@@ -7,7 +7,7 @@
  * 계약(api/room.php):
  *   create → { roomId, code }
  *   join   → { roomId, memberId }        (code 또는 roomId 중 하나 필수)
- *   get    → Room: { id, code, hostId, members:[{id,nickname,birth}],
+ *   get    → Room: { id, code, hostId, kind:'pair'|'party', members:[{id,nickname,birth}],
  *                    country, locale, createdAt, ttl, closeFriends:bool }
  *   update → { roomId, closeFriends }     (호스트 방 플래그 동기화)
  *   에러   → { error, message? } + 4xx/5xx status
@@ -102,7 +102,9 @@ async function parseJson(res, action) {
 
 /**
  * 방 생성(호스트). 호스트 본인 birth/nickname 은 선택(불변 #5: 선입력 강요 금지).
- * @param {{country?:string, locale?:string, birth?:string, nickname?:string}} opts
+ * kind(W7-1): 'pair'(2인 소프트잠금·상한 2) | 'party'(모임·상한 12). 미지정/오값 → 서버 'party' 폴백
+ * (기존 파티 호출 회귀 0). pair 는 startSoftLock 만 전송 — 게스트가 착지 UI를 kind 로 분기.
+ * @param {{country?:string, locale?:string, birth?:string, nickname?:string, kind?:'pair'|'party'}} opts
  * @returns {Promise<{roomId:string, code:string}|{error:string, message?:string}>}
  */
 export function createRoom(opts = {}) {
@@ -111,6 +113,7 @@ export function createRoom(opts = {}) {
     locale: opts.locale,
     birth: opts.birth,
     nickname: opts.nickname,
+    kind: opts.kind,
   });
 }
 

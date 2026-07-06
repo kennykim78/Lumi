@@ -17,7 +17,9 @@ require_once __DIR__ . '/ratelimit.php'; // T2 DB 고정창 레이트리밋(crea
 require_once __DIR__ . '/../cron/cleanup.php';
 
 const ROOM_TTL_SECONDS = 21600; // 6시간 — 모임 1회 수명(프라이버시: 짧게)
-const ROOM_MAX_MEMBERS = 12;    // 방당 멤버 상한(호스트 포함). 보드 엔진은 n≤11 게스트 상정 — 안전판.
+const PARTY_MAX_MEMBERS = 12;   // party 방 멤버 상한(호스트 포함). 보드 엔진은 n≤11 게스트 상정 — 안전판.
+const PAIR_MAX_MEMBERS  = 2;    // pair 방(소프트잠금 2인 페어) 상한 — 3번째 join → room_full (W7-1).
+const ROOM_MAX_MEMBERS  = PARTY_MAX_MEMBERS; // 하위호환 별칭(기본 party 상한).
 
 $action = $_GET['action'] ?? '';
 
@@ -115,6 +117,12 @@ function room_create(): void
     $birth    = input('birth');    // 호스트 본인(선택)
     $nickname = input('nickname');
 
+    // 방 종류(W7-1): 화이트리스트 밖/미지정 → 'party' 폴백(기본·현행 회귀 0).
+    $kind = input('kind');
+    if ($kind !== 'pair' && $kind !== 'party') {
+        $kind = 'party';
+    }
+
     // 호스트 birth 는 선택이지만, 제공됐으면 join 과 동일하게 검증.
     if ($birth !== null && $birth !== '' && !valid_birth($birth)) {
         json_out(['error' => 'invalid_birth'], 400);
@@ -132,9 +140,9 @@ function room_create(): void
     $code    = fresh_code();
 
     q(
-        'INSERT INTO rooms (id, code, host_id, country, locale, expires_at)
-         VALUES (?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? SECOND))',
-        [$roomId, $code, $hostId, $country, $locale, ROOM_TTL_SECONDS]
+        'INSERT INTO rooms (id, code, host_id, kind, country, locale, expires_at)
+         VALUES (?, ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? SECOND))',
+        [$roomId, $code, $hostId, $kind, $country, $locale, ROOM_TTL_SECONDS]
     );
 
     // 호스트도 로스터 멤버로 등록(생년월일·닉네임만).
@@ -151,7 +159,7 @@ function room_create(): void
 /**
  * join: code 또는 roomId(QR/딥링크) 로 방 조회 → member append(birth·nickname만).
  * 우선순위: code 있으면 code, 없고 roomId 있으면 roomId. 둘 다 없으면 400.
- * 상한(ROOM_MAX_MEMBERS) 초과 시 409 room_full. 반환 {roomId, memberId}.
+ * 상한 초과 시 409 room_full. 방 kind 로 상한 분기(pair≤2·party≤12, W7-1). 반환 {roomId, memberId}.
  */
 function room_join(): void
 {
@@ -196,20 +204,24 @@ function room_join(): void
     $pdo->beginTransaction();
     try {
         // 방 행 잠금 — 같은 방 동시 join 을 이 지점에서 직렬화.
-        $locked = q('SELECT id FROM rooms WHERE id = ? FOR UPDATE', [$room['id']])->fetch();
+        // kind 도 락 안에서 읽어(TOCTOU) 상한 게이트에 사용.
+        $locked = q('SELECT id, kind FROM rooms WHERE id = ? FOR UPDATE', [$room['id']])->fetch();
         if (!$locked) {
             // 잠금 대기 중 만료 cleanup 등으로 방이 사라진 경우.
             $pdo->rollBack();
             json_out(['error' => 'room_not_found'], 404);
         }
 
+        // 방 kind 로 상한 분기(pair≤2·party≤12). 미지정/알수없는 kind → party 상한 폴백.
+        $cap = ($locked['kind'] === 'pair') ? PAIR_MAX_MEMBERS : PARTY_MAX_MEMBERS;
+
         $count = (int) q(
             'SELECT COUNT(*) AS c FROM members WHERE room_id = ?',
             [$room['id']]
         )->fetch()['c'];
-        if ($count >= ROOM_MAX_MEMBERS) {
+        if ($count >= $cap) {
             $pdo->rollBack();
-            json_out(['error' => 'room_full', 'message' => '방 인원 상한(' . ROOM_MAX_MEMBERS . ') 초과'], 409);
+            json_out(['error' => 'room_full', 'message' => '방 인원 상한(' . $cap . ') 초과'], 409);
         }
 
         q(
@@ -243,7 +255,7 @@ function room_get(): void
 
     // ★ 방 1개만(전체 스캔 금지).
     $room = q(
-        'SELECT id, code, host_id, country, locale, close_friends, created_at, expires_at
+        'SELECT id, code, host_id, kind, country, locale, close_friends, created_at, expires_at
          FROM rooms WHERE id = ?',
         [$roomId]
     )->fetch();
@@ -271,11 +283,13 @@ function room_get(): void
 
     // Room shape(§2): id·code·hostId·members·createdAt·ttl·country·locale.
     // + closeFriends(bool) append(회귀: 기존 8필드 불변). villain 게이트 동기화 — 정책은 클라.
+    // + kind('pair'|'party'): 방 종류(W7-1) — join.js 가 분기 소비(상한·UI). append.
     // + nextPollMs(int): 서버 제어 폴링 간격(스로틀 밸브) — append(get 전용, create/join/update 미포함).
     json_out([
         'id'           => $room['id'],
         'code'         => $room['code'],
         'hostId'       => $room['host_id'],
+        'kind'         => $room['kind'],
         'members'      => $members,
         'country'      => $room['country'],
         'locale'       => $room['locale'],

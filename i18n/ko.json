@@ -360,7 +360,11 @@
     "anonymousMember": "이름 없는 친구",
     "reconvene": "다음에 또 모이기",
     "reconveneHeadline": "다음에 또 모여요",
-    "reconveneSub": "이 링크로 다음 모임을 시작해요"
+    "reconveneSub": "이 링크로 다음 모임을 시작해요",
+    "resumePrompt": "진행 중인 모임이 있어요. 이어서 할까요?",
+    "resume": "진행 중인 모임 이어하기",
+    "newRoom": "새 모임 만들기",
+    "resumeExpired": "이전 모임이 만료됐어요. 새로 시작해요"
   },
   "board": {
     "title": "케미 보드",
@@ -394,6 +398,11 @@
       "expired": "방이 만료됐어요. 새 코드를 받아주세요",
       "invalidBirth": "생년월일을 확인해 주세요",
       "network": "연결이 불안정해요. 잠시 후 다시 시도해주세요"
+    },
+    "pair": {
+      "title": "케미를 완성했어요!",
+      "body": "{name}님과의 케미를 함께 완성했어요",
+      "note": "결과는 상대의 화면에서 열려요"
     }
   },
   "signal": {

@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS rooms (
   id          VARCHAR(32)   NOT NULL,           -- 익명 roomId (랜덤 hex)
   code        CHAR(6)       NOT NULL,           -- 6자리 합류 코드
   host_id     VARCHAR(32)   NOT NULL,           -- 호스트 멤버 id (익명)
+  kind        VARCHAR(8)    NOT NULL DEFAULT 'party',   -- 'pair'|'party' (W7-1): 상한 게이트 분기(pair≤2·party≤12). 방 종류 플래그만·비즈니스 로직 없음.
   country     VARCHAR(2)    NOT NULL DEFAULT 'KR',
   locale      VARCHAR(5)    NOT NULL DEFAULT 'ko',
   close_friends TINYINT(1)  NOT NULL DEFAULT 0,        -- 친한친구 모드(매운맛/villain 게이트). 기본 off·프라이버시. 서버는 플래그만 동기화(정책 게이트는 클라).
@@ -20,6 +21,13 @@ CREATE TABLE IF NOT EXISTS rooms (
   UNIQUE KEY uniq_code (code),                  -- 활성 코드 충돌 방지 + 조회 인덱스
   KEY idx_expires (expires_at)                  -- cleanup 스캔용
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ── 마이그레이션(W7-1): 기존 배포된 rooms 에 kind 추가 ──────────────────────
+-- 신규 배포는 위 CREATE 에 컬럼이 포함되므로 불필요. 이미 rooms 이 존재하는
+-- 기존 배포에서만 아래 ALTER 를 1회 실행(멱등 아님 — 중복 실행 시 에러, 존재 확인 후 실행).
+-- DEFAULT 'party' → 기존 행·미지정 create 모두 12인(현행 party 회귀 0). 인덱스 불요.
+--   ALTER TABLE rooms
+--     ADD COLUMN kind VARCHAR(8) NOT NULL DEFAULT 'party' AFTER host_id;
 
 -- ── members: 방 참가자 (★익명 — 생년월일+닉네임만) ──────────────────
 -- zodiac·element 는 저장하지 않는다(클라 engine 이 birth 에서 파생).
