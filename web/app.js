@@ -67,7 +67,7 @@ import { resolutionOf, levelRank } from './resolution.js';
 import { applyLocaleText, resolveSlots } from './localeText.js';
 import { createRoom, getRoom, setRoomFlags, isError } from './roomClient.js';
 import { startPolling } from './poller.js';
-import { initPwa } from './pwa.js';
+import { initPwa, markOnboardedThisSession } from './pwa.js';
 import { renderTo as renderQrTo } from './qr.js';
 import { joinUrlFor, completeUrlFor } from './urls.js';
 import { renderShareCard, renderSeatingCard } from './capture.js';
@@ -5067,9 +5067,23 @@ function mount() {
 
 /* ── 부팅 ───────────────────────────────────────────────────────── */
 
+/**
+ * W8-1 뷰포트 가드 안내: "모바일에 최적화된 서비스예요" 1줄.
+ * DOM 은 항상 존재하되 표시 여부는 CSS 미디어쿼리(넓은 뷰포트에서만 display:block).
+ * → 모바일에선 미노출(회귀 0). 문자열 t()(하드코딩 0) · tokens 클래스만.
+ */
+function mountViewportNotice() {
+  if (typeof document === 'undefined' || !document.body) return;
+  if (document.querySelector('.viewport-notice')) return; // 1회만
+  const note = el('p', 'viewport-notice t-caption', t('viewport.notice'));
+  note.setAttribute('role', 'note');
+  document.body.appendChild(note);
+}
+
 export async function boot() {
   await initI18n(); // navigator.language 자동 감지
   document.documentElement.lang = getLanguage();
+  mountViewportNotice(); // W8-1: 넓은 뷰포트 안내(모바일 미노출)
   const savedCount = listPeople().length;
   setSavedCountProperty(savedCount); // T6: 북극성 KPI 사용자 속성(이벤트보다 먼저)
   trackSessionStart({ language: getLanguage() }); // §8: 부팅 시 1회만
@@ -5099,6 +5113,7 @@ export async function boot() {
     const root = document.getElementById('app');
     if (root) {
       await runOnboarding(root); // 스플래시→내정보(13+ 게이트 통합)→setSelfBirth/confirmAge
+      markOnboardedThisSession(); // W8-2: 이 세션 설치 유도 억제(첫 경험 보호)
       proceed(); // 완료 후 라우팅 활성화 + 첫 mount(홈)
       return;
     }

@@ -62,7 +62,14 @@
     "title": "[VI-TODO] Thêm Yeona vào màn hình chính",
     "body": "[VI-TODO] Hợp cạ mỗi ngày, nhanh như một ứng dụng",
     "cta": "[VI-TODO] Thêm",
-    "dismiss": "[VI-TODO] Để sau"
+    "dismiss": "[VI-TODO] Để sau",
+    "iosTitle": "[VI-TODO] Thêm vào màn hình chính",
+    "iosStep1": "[VI-TODO] Nhấn nút Chia sẻ ở dưới",
+    "iosStep2": "[VI-TODO] Chọn 'Thêm vào màn hình chính'",
+    "close": "[VI-TODO] Đóng"
+  },
+  "viewport": {
+    "notice": "[VI-TODO] Dịch vụ được tối ưu cho di động"
   },
   "situation": {
     "bored": "Đang chán",

@@ -62,7 +62,14 @@
     "title": "홈 화면에 Yeona 추가",
     "body": "매일 여는 오늘의 케미, 앱처럼 빠르게",
     "cta": "추가",
-    "dismiss": "나중에"
+    "dismiss": "나중에",
+    "iosTitle": "홈 화면에 추가하기",
+    "iosStep1": "하단 공유 버튼을 눌러요",
+    "iosStep2": "'홈 화면에 추가'를 선택해요",
+    "close": "닫기"
+  },
+  "viewport": {
+    "notice": "모바일에 최적화된 서비스예요"
   },
   "situation": {
     "bored": "심심해요",

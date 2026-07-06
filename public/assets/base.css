@@ -1209,6 +1209,86 @@ body.has-tabbar .install-banner {
   bottom: calc(var(--space-lg) + 56px + env(safe-area-inset-bottom));
 }
 
+/* ── W8-2 iOS 홈 화면 추가 가이드 시트 — install-banner 위에 단계 안내 ──── */
+.install-guide__steps {
+  counter-reset: install-step;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.install-guide__step {
+  position: relative;
+  padding-left: calc(var(--space-xl) + var(--space-sm));
+  min-height: var(--space-xl);
+  display: flex;
+  align-items: center;
+  color: var(--color-text-muted);
+}
+/* 단계 번호 = CSS counter(생성 콘텐츠·번역 대상 아님 → 하드코딩 0 유지). */
+.install-guide__step::before {
+  counter-increment: install-step;
+  content: counter(install-step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--space-xl);
+  height: var(--space-xl);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-surface-alt);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-label-weight);
+}
+
+/* ── W8-1 뷰포트 가드 안내 — 넓은 뷰포트에서만 표시(모바일 미노출) ─────── */
+.viewport-notice {
+  display: none; /* 모바일 기본: 미노출. 넓은 뷰포트 미디어쿼리에서만 block. */
+  position: fixed;
+  top: var(--space-md);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: var(--space-xs) var(--space-md);
+  background-color: var(--color-surface);
+  border: var(--border-hairline);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  max-width: calc(100vw - 2 * var(--space-lg));
+  text-align: center;
+}
+
+/* ── W8-1 뷰포트 가드 — 태블릿/PC: 모바일 프레임 중앙 + 주변 배경 ────────
+ * 별도 데스크톱 레이아웃 제작 금지(비목표): 프레임 강조 + 안내 1줄만.
+ * 480px 미만은 전부 모바일(회귀 0) — 이 규칙은 넓은 뷰포트에서만 발화. */
+@media (min-width: 600px) {
+  /* 주변 배경 = surface-alt 톤차이 → 오프화이트 프레임(bg)이 뜬다. */
+  body {
+    background-color: var(--color-surface-alt);
+  }
+  .app {
+    max-width: 430px;
+    background-color: var(--color-bg);
+    border-inline: var(--border-hairline);
+    /* 상단에 안내 pill 공간 확보(겹침 방지). */
+    padding-top: calc(var(--space-2xl) + var(--space-2xl));
+  }
+  /* 하단 크롬(탭바·배너)도 프레임 폭에 정합. */
+  .tabbar {
+    max-width: 430px;
+    border-inline: var(--border-hairline);
+  }
+  .install-banner {
+    max-width: 430px;
+  }
+  .viewport-notice {
+    display: block;
+  }
+}
+
 /* ── Loading skeleton (W1-4) — 스피너 아님, 레이아웃 시프트 방지 ──────
  * 최종 레이아웃과 유사 크기의 회색 박스(surface-alt). 은은한 shimmer 는
  * prefers-reduced-motion 에서 정지(정적 폴백). 인라인 hex 0(토큰만). */

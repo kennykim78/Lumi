@@ -13,6 +13,9 @@ import { t } from './i18nClient.js';
 
 const VISIT_KEY = 'lumi:visits';
 const SNOOZE_KEY = 'lumi:installSnoozeUntil';
+// W8-2: 온보딩 방금 완료(이 세션) — 첫 경험 보호로 설치 유도 억제. sessionStorage 이므로
+// 탭을 닫으면(=다음 세션) 자동 해제 → 이후 조건 충족 시 정상 노출.
+const ONBOARDED_SESSION_KEY = 'lumi:onboardedThisSession';
 const MIN_VISITS = 3;
 const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
 
@@ -27,6 +30,73 @@ function safeStorage() {
   } catch {
     return null;
   }
+}
+
+/** sessionStorage 안전 접근(차단 시 null → 세션 가드 비활성=안전측 억제 아님). @returns {Storage|null} */
+function safeSessionStorage() {
+  try {
+    if (typeof sessionStorage === 'undefined') return null;
+    const probe = '__lumi_sprobe__';
+    sessionStorage.setItem(probe, '1');
+    sessionStorage.removeItem(probe);
+    return sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 온보딩 완료를 이 세션에 표시(설치 유도 억제). app.js boot 의 runOnboarding 직후 호출.
+ * W8-2: 첫 실행 온보딩 직후 세션에는 PWA 프롬프트/iOS 가이드 시트를 띄우지 않는다.
+ */
+export function markOnboardedThisSession() {
+  const store = safeSessionStorage();
+  if (!store) return;
+  try {
+    store.setItem(ONBOARDED_SESSION_KEY, '1');
+  } catch {
+    /* noop */
+  }
+}
+
+/** 이 세션에서 온보딩을 방금 완료했는지(첫 경험 보호 게이트). @returns {boolean} */
+function onboardedThisSession() {
+  const store = safeSessionStorage();
+  if (!store) return false;
+  try {
+    return store.getItem(ONBOARDED_SESSION_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * iOS(홈 화면 추가 폴백 대상)인지 — beforeinstallprompt 미지원 브라우저.
+ * iPadOS 13+ 는 UA 가 Mac 으로 위장하므로 터치 지원으로 보강. @returns {boolean}
+ */
+function isIos() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  if (/iphone|ipad|ipod/i.test(ua)) return true;
+  // iPadOS(데스크톱 UA) 보강: Mac + 터치.
+  return /Macintosh/i.test(ua) && typeof document !== 'undefined' && 'ontouchend' in document;
+}
+
+/** 이미 홈 화면에 설치되어 standalone 으로 실행 중인지 → 유도 불필요. @returns {boolean} */
+function isStandalone() {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.standalone === true) return true;
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(display-mode: standalone)').matches
+    ) {
+      return true;
+    }
+  } catch {
+    /* noop */
+  }
+  return false;
 }
 
 /** 방문 횟수 1 증가 후 현재 값 반환(차단 시 0 → 배너 억제). @returns {number} */
@@ -158,6 +228,51 @@ function installBanner(deferred, now) {
 }
 
 /**
+ * iOS 홈 화면 추가 가이드 시트(beforeinstallprompt 부재 폴백).
+ * 네이티브 prompt 대신 "공유 → 홈 화면에 추가" 2스텝 안내. 닫기=14일 스누즈.
+ * 문자열 t()(하드코딩 0) · 단계 번호는 CSS counter(번역 대상 아님) · tokens 클래스만.
+ * @param {number} now epoch ms
+ * @returns {HTMLElement}
+ */
+function installIosGuide(now) {
+  const bar = document.createElement('div');
+  bar.className = 'card install-banner install-guide stack--tight stack';
+  bar.setAttribute('role', 'dialog');
+  bar.setAttribute('aria-label', t('install.iosTitle'));
+
+  const title = document.createElement('p');
+  title.className = 't-label';
+  title.textContent = t('install.iosTitle');
+
+  const steps = document.createElement('ol');
+  steps.className = 'install-guide__steps';
+  for (const label of [t('install.iosStep1'), t('install.iosStep2')]) {
+    const li = document.createElement('li');
+    li.className = 'install-guide__step t-caption';
+    li.textContent = label;
+    steps.appendChild(li);
+  }
+
+  const row = document.createElement('div');
+  row.className = 'install-banner__actions';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'btn btn--ghost tap';
+  close.textContent = t('install.close');
+  const remove = () => {
+    if (bar.parentNode) bar.parentNode.removeChild(bar);
+  };
+  close.addEventListener('click', () => {
+    snooze(now);
+    remove();
+  });
+  row.append(close);
+
+  bar.append(title, steps, row);
+  return bar;
+}
+
+/**
  * PWA 초기화(app.js boot 에서 1회). SW 등록 + 방문 카운트 + 조건부 배너.
  * 첫 방문엔 배너 없음(방문 3회 미만 억제). beforeinstallprompt 미수신(이미 설치/미지원)이면 배너 없음.
  */
@@ -171,8 +286,24 @@ export function initPwa() {
     e.preventDefault(); // 브라우저 기본 미니바 억제 → 우리 조건부 배너로
     const now = new Date().getTime();
     if (visits < MIN_VISITS) return; // 3회째부터
+    if (onboardedThisSession()) return; // W8-2: 온보딩 직후 세션 억제(첫 경험 보호)
     if (isSnoozed(now)) return; // 14일 스누즈 중
     if (typeof document === 'undefined' || !document.body) return;
     document.body.appendChild(installBanner(e, now));
   });
+
+  // W8-2: iOS 폴백 — beforeinstallprompt 미발화 → 조건 충족 시 "홈 화면 추가" 가이드 시트.
+  //   게이트는 배너와 동일(방문 3회+ · 온보딩 직후 세션 제외 · 스누즈 제외 · 미설치).
+  if (isIos() && !isStandalone()) {
+    const now = new Date().getTime();
+    if (
+      visits >= MIN_VISITS &&
+      !onboardedThisSession() &&
+      !isSnoozed(now) &&
+      typeof document !== 'undefined' &&
+      document.body
+    ) {
+      document.body.appendChild(installIosGuide(now));
+    }
+  }
 }
