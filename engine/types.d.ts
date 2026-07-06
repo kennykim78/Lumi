@@ -370,6 +370,53 @@ export interface SummonType {
   element: Element;
 }
 
+/* ── 카테고리 시나리오 블록 (P11 W1 · engine/scenario.js 출력) ──────
+ * 솔로 카테고리(심심·회사)별 결정론 블록. 순수·격리 시드(가산)·구조 키/인덱스만.
+ * 콘텐츠 텍스트는 반환 안 함 — content/·web 이 인덱스/키로 로케일 텍스트를 픽(불변 #1).
+ * 기존 generateDaily/generatePairwise/board 출력 무접촉(신규 파일·격리 rand 스트림).
+ */
+
+/** 오행 방위(5). ELEMENT_DIRECTION 매핑: wood=east·fire=south·earth=center·metal=west·water=north. */
+export type ScenarioDirection = 'east' | 'west' | 'south' | 'north' | 'center';
+
+/** workTasks 반환. 오늘 하면 좋을 일 / 피하면 좋을 일 인덱스(서로 다른 격리 salt). */
+export interface WorkTasks {
+  doIndex: number;
+  avoidIndex: number;
+}
+
+/**
+ * bossForecast 반환. rel = self 오행 vs 일진(dayElement) 관계 구조 키(Relation),
+ * index = 조언 풀 픽 인덱스(poolSize 유효 시 0..poolSize-1, 무효 시 0).
+ */
+export interface BossForecast {
+  rel: Relation;
+  index: number;
+}
+
+/**
+ * engine/scenario.js 블록 시그니처 요약(타입 전용 참조). 각 함수는 순수·결정론·격리 시드.
+ * - luckyPlace(person,date,poolSize?)  → number 0..poolSize-1 (심심; 오행 편향 salt)
+ * - goodDirection(person,date)         → ScenarioDirection (심심; rng-free)
+ * - personToMeet(person,date)          → SummonType (심심; bestChemistryType 재사용·rng-free)
+ * - mindsetHint(person,date,poolSize?) → number 0..poolSize-1 (심심; 오행관계 편향 salt)
+ * - workTasks(person,date,doSize?,avoidSize?) → WorkTasks (회사; 2 격리 salt)
+ * - bossForecast(person,date,poolSize?) → BossForecast (회사; self↔일진 관계 rel)
+ * - coworkerIndex(person,date)         → number 1..100 (회사; REL_WEIGHT 가중)
+ * - workLuckIndex(person,date)         → number 1..100 (회사; elementDirection 가중)
+ * 지수는 engine score 규약 clamp[1,100] 를 따른다(0 미포함).
+ */
+export interface ScenarioBlocks {
+  luckyPlace: (person: Person, date: string, poolSize?: number) => number;
+  goodDirection: (person: Person, date: string) => ScenarioDirection;
+  personToMeet: (person: Person, date: string) => SummonType;
+  mindsetHint: (person: Person, date: string, poolSize?: number) => number;
+  workTasks: (person: Person, date: string, doSize?: number, avoidSize?: number) => WorkTasks;
+  bossForecast: (person: Person, date: string, poolSize?: number) => BossForecast;
+  coworkerIndex: (person: Person, date: string) => number;
+  workLuckIndex: (person: Person, date: string) => number;
+}
+
 /* ── 콘텐츠 팩 스키마 (로케일 무관 구조) ────────────────────────── */
 
 /** content/{locale}/fortune.json 항목. domain×band×persona 풀. */

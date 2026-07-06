@@ -44,9 +44,10 @@ import { RoomCode } from './ui/RoomCode.js';
 import { Roster } from './ui/Roster.js';
 import { SavePersonRow } from './ui/SavePersonRow.js';
 import { PersonCard } from './ui/PersonCard.js';
-import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack } from './contentClient.js';
+import { ScoreGauge } from './ui/ScoreGauge.js';
+import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack } from './contentClient.js';
 import { memo } from './engineCache.js';
-import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName } from './identity.js';
+import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, getSelfGender, setSelfGender, clearSelfMemory } from './identity.js';
 import { computeNumerology, computeSuri, nameSchemeOf } from './numerology.js';
 import { generateDaily } from '../engine/fortune.js';
 import { sajuProfile } from '../engine/saju.js';
@@ -65,9 +66,10 @@ import { computeBoard, BoardView, displayPeople } from './boardView.js';
 import { buildShareData, buildSeatingShareData, buildSummonShareData, shareOrDownload, downloadCard } from './share.js';
 import { generatePairwise, generateReport } from '../engine/relationship.js';
 import { relationAxes } from '../engine/relationAxes.js';
-import { tier7 } from '../engine/score.js';
+import { tier7, toBand } from '../engine/score.js';
 import { personFromRaw, peopleFromRaw } from '../engine/person.js';
 import { bestChemistryType } from '../engine/summon.js';
+import { luckyPlace, goodDirection, personToMeet, mindsetHint, workTasks, bossForecast, coworkerIndex, workLuckIndex } from '../engine/scenario.js';
 import { pairSeed, hashSeed } from '../engine/seed.js';
 import {
   buildSnapshot,
@@ -873,6 +875,82 @@ function relationAxesSection(rax, gradeLabel, situation) {
   return section;
 }
 
+/* ── P11 W4 친목(bond) 우정 프레이밍 헬퍼 ─────────────────────────────
+ * 소개팅(date)=이성 궁합(기존 generatePairwise+relationAxes 5축 연애 렌즈 유지·회귀 0),
+ * 친목(bond)=우정 프레이밍(연인 궁합·연애 문구 미사용). 두 상황 모두 같은 엔진(generatePairwise)
+ * 을 **읽기만** 하고, 차이는 web 레시피(어떤 블록·어떤 콘텐츠 렌즈)로만 낸다(불변 #1).
+ * ★ 성별(getSelfGender)은 로컬 전용·엔진 미진입 — 오직 동성/이성 친구 문구 선택에만 흐른다.
+ *   상대 성별은 저장하지 않는다(진입 세션 임시 지역 변수만 · 제3자 미수집).
+ * ★ 결정론(시드 계약 무접촉): 우정 콘텐츠 픽은 hashSeed('friend:...:'+정렬페어+':'+ctx) 격리
+ *   인덱스(같은 페어/날 동일). generatePairwise/relationAxes 의 기존 시드는 그대로 재사용. */
+
+/** self·상대(임시) 성별 → 프레이밍 풀 키. 둘 다 male/female 로 알 때만 동성/이성, 그 외 중립. */
+function friendGenderKey(selfG, targetG) {
+  const binary = (g) => g === 'male' || g === 'female';
+  if (binary(selfG) && binary(targetG)) return selfG === targetG ? 'sameGender' : 'diffGender';
+  return 'neutral';
+}
+
+/* 우정 지수 — generatePairwise score 재사용, 라벨은 "우정 지수"(연애 아님) + band별 friend.index 한 줄. */
+function friendIndexSection(score, friend) {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('scenario.sec.friendIndex')));
+  section.appendChild(ScoreGauge({ score, bandLabel, size: 'display', ariaLabel: t('scenario.sec.friendIndex') }));
+  const line = bandLinePick(friend && friend.index, score); // toBand(score) → 밴드 풀 결정론 픽
+  if (line) section.appendChild(el('p', 't-body', line));
+  return section;
+}
+
+/* 동성/이성 친구 프레이밍 — self 성별(getSelfGender·로컬 전용) + 상대 성별(임시 세션·비저장).
+ * self 미질문 → 인라인 프롬프트(강요0·skip 1급·설정 편집)·그동안 중립 문구로 graceful.
+ * ★ targetGender 는 이 함수 지역 변수로만 존재 → localStorage/서버/엔진에 절대 저장·전송 0(제3자 미수집). */
+function friendGenderSection(friend, sortedKey, ctx) {
+  const section = el('section', 'stack--tight stack');
+  let targetGender = null; // 진입 세션 임시 — 제3자 성별 저장 0(로컬/서버/엔진 미유입)
+  const draw = () => {
+    section.replaceChildren();
+    section.appendChild(el('h2', 't-h2', t('scenario.sec.friendGender')));
+    const selfG = getSelfGender(); // 'male'|'female'|'other'|'skip'|null — 로컬 전용
+    if (selfG === null) {
+      // self 성별 미질문 → 인라인 프롬프트(강요0). 답 전엔 중립 문구로 전 기능 동작.
+      section.appendChild(el('p', 't-body t-muted', t('gender.prompt')));
+      const row = el('div', 'stack--tight');
+      for (const g of ['male', 'female', 'other', 'skip']) {
+        const b = el('button', 'btn btn--ghost tap', t('gender.' + g));
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          setSelfGender(g); // 본인 성별만 로컬 저장(setSelfGender) · 서버/엔진 미전송
+          draw();
+        });
+        row.appendChild(b);
+      }
+      section.appendChild(row);
+      const neutralLine = pickSeededLine(friend && friend.neutral, hashSeed('friend:gender:' + sortedKey + ':' + ctx + ':neutral'));
+      if (neutralLine) section.appendChild(el('p', 't-body', neutralLine));
+      return;
+    }
+    // self 응답(값 또는 skip) → 상대 성별 임시 선택 + 동성/이성/중립 문구.
+    section.appendChild(el('p', 't-caption t-faint', t('gender.targetPrompt')));
+    const trow = el('div', 'stack--tight');
+    for (const g of ['male', 'female', 'other']) {
+      const b = el('button', 'btn btn--ghost tap', t('gender.' + g));
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(targetGender === g));
+      b.addEventListener('click', () => {
+        targetGender = targetGender === g ? null : g; // 임시 토글 — 저장 없음
+        draw();
+      });
+      trow.appendChild(b);
+    }
+    section.appendChild(trow);
+    const key = friendGenderKey(selfG, targetGender);
+    const line = pickSeededLine(friend && friend[key], hashSeed('friend:gender:' + sortedKey + ':' + ctx + ':' + key));
+    if (line) section.appendChild(el('p', 't-body', line));
+  };
+  draw();
+  return section;
+}
+
 /* ── 회사(work) 전용 "오늘의 한 마디" 한 줄 섹션(P2-B1).
  * 결정론: date 시드로 고정(같은 날 동일). i18n 은 단일 문자열(today.workTip) — 하드코딩 0. */
 function workTipSection(date) {
@@ -882,7 +960,157 @@ function workTipSection(date) {
   return section;
 }
 
-/* ── 상황별 오늘 레시피(P2-B1) — 섹션 키 순서. 직접진입(default)=현행 순서(회귀 0). */
+/* ── P11 W2 심심(bored) 전용 시나리오 렌더 — 고유 6블록(스펙 §3 심심).
+ * 범용 5도메인 TodayCard 미노출. 엔진 scenario.js(순수·격리 시드)·summon·lucky 재사용.
+ * 텍스트 전부 t()/content 팩(하드코딩 0). 결정론: 블록은 같은 person·date 동일(엔진 순수). */
+function scenarioTextSection(titleKey, bodyText) {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t(titleKey)));
+  if (bodyText) section.appendChild(el('p', 't-body', bodyText));
+  return section;
+}
+
+/* 심심 "오늘의 럭키" — TodayCard lucky 마크업/토큰 재사용(색·숫자·메뉴 행). daily.lucky 소비. */
+function boredLuckySection(daily) {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('scenario.sec.lucky')));
+  const lucky = el('div', 'today-card__lucky stack--tight');
+  const rows = [
+    [t('today.luckyColors'), daily && daily.lucky ? daily.lucky.colors : null, false],
+    [t('today.luckyNumbers'), daily && daily.lucky ? daily.lucky.numbers : null, true],
+    [t('today.luckyMenus'), daily && daily.lucky ? daily.lucky.menus : null, false],
+  ];
+  for (const [label, values, numeric] of rows) {
+    if (!Array.isArray(values) || values.length === 0) continue;
+    const row = el('div', 'today-card__lucky-row');
+    row.appendChild(el('span', 'today-card__lucky-label t-caption t-muted', label));
+    const chips = el('span', 'today-card__lucky-values');
+    for (const v of values) chips.appendChild(el('span', `today-card__lucky-chip t-label${numeric ? ' num' : ''}`, String(v)));
+    row.appendChild(chips);
+    lucky.appendChild(row);
+  }
+  if (lucky.childElementCount > 0) section.appendChild(lucky);
+  return section;
+}
+
+/* 심심 고유 6블록(스펙 §3): 흐름·장소·사람·방향·생각·럭키. person=today birth 파생.
+ * 팩 부재/풀 없음 → 해당 블록 graceful skip(크래시 0). */
+function boredScenarioSections(person, date, daily, scenarioPack) {
+  const bored = scenarioPack && scenarioPack.bored ? scenarioPack.bored : null;
+  const sections = [];
+
+  // 1) 오늘의 흐름 한 줄 — generateDaily overall fragment 재사용(P10 상황 반영·시드 불변).
+  const flow = daily && daily.fragments ? daily.fragments.overall : '';
+  sections.push(scenarioTextSection('scenario.sec.flow', flow));
+
+  // 2) 들르면 좋은 장소 — luckyPlace(격리 시드) → place 풀 인덱스.
+  const placePool = bored && Array.isArray(bored.place) ? bored.place : [];
+  if (placePool.length > 0) {
+    sections.push(scenarioTextSection('scenario.sec.place', placePool[luckyPlace(person, date, placePool.length)]));
+  }
+
+  // 3) 오늘 만나면 좋을 사람 — personToMeet(bestChemistryType) → summon.line 라벨 재사용(KR토끼/VN고양이).
+  const meet = personToMeet(person, date);
+  const meetLine = t('summon.line', { zodiac: t('zodiac.' + meet.zodiac), element: t('element.' + meet.element) });
+  sections.push(scenarioTextSection('scenario.sec.person', meetLine));
+
+  // 4) 나에게 좋은 방향 — goodDirection(오행→방위) → 방위 라벨 칩 + 방위 의미 한 줄.
+  const dirKey = goodDirection(person, date);
+  const dirSection = el('section', 'stack--tight stack');
+  dirSection.appendChild(el('h2', 't-h2', t('scenario.sec.direction')));
+  const dirRow = el('div', 'stack--tight');
+  dirRow.appendChild(el('span', 'today-card__lucky-chip t-label', t('scenario.dir.' + dirKey)));
+  dirSection.appendChild(dirRow);
+  const dirMeaning = bored && bored.direction ? bored.direction[dirKey] : '';
+  if (dirMeaning) dirSection.appendChild(el('p', 't-body', dirMeaning));
+  sections.push(dirSection);
+
+  // 5) 가지면 좋을 생각 — mindsetHint(격리 시드) → mindset 풀 인덱스.
+  const mindPool = bored && Array.isArray(bored.mindset) ? bored.mindset : [];
+  if (mindPool.length > 0) {
+    sections.push(scenarioTextSection('scenario.sec.mindset', mindPool[mindsetHint(person, date, mindPool.length)]));
+  }
+
+  // 6) 오늘의 럭키 — 기존 lucky(색·숫자·메뉴) 재사용.
+  sections.push(boredLuckySection(daily));
+
+  return sections;
+}
+
+/* ── P11 W3 회사(work) 전용 시나리오 렌더 — 업무 항목만(스펙 §3 회사).
+ * ❌ 연애·건강·범용 5도메인 점수 카드 미노출(사용자 핵심 요구). 엔진 scenario.js(순수·격리 시드) 재사용.
+ * bossForecast.rel = relation() 구조 키(generate|control|same|neutral) → 접두 라벨. */
+const BOSS_REL_KEY = {
+  generate: 'scenario.boss.rel.generate',
+  control: 'scenario.boss.rel.control',
+  same: 'scenario.boss.rel.same',
+  neutral: 'scenario.boss.rel.neutral',
+};
+
+/* 지수(1..100) → band 풀 결정론 픽: band=toBand(지수), 밴드 내 픽=index%pool.length(rng0·같은 지수 동일). */
+function bandLinePick(lineObj, index) {
+  if (!lineObj || typeof index !== 'number') return '';
+  const band = toBand(index);
+  const pool = Array.isArray(lineObj[band]) ? lineObj[band] : [];
+  if (pool.length === 0) return '';
+  return pool[index % pool.length];
+}
+
+/* 지수 게이지 섹션 — ScoreGauge(band 파생·색+라벨 병행) + 밴드별 한 줄. 하드코딩 0(라벨 t() 주입). */
+function workIndexSection(titleKey, ariaKey, score, bandLine) {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t(titleKey)));
+  section.appendChild(ScoreGauge({ score, bandLabel, size: 'display', ariaLabel: t(ariaKey) }));
+  if (bandLine) section.appendChild(el('p', 't-body', bandLine));
+  return section;
+}
+
+/* 상사와의 예측 — rel(오행 관계) 접두 라벨 칩 + 조언 한 줄. rel 은 톤 가이드(색만 의미전달 금지 → 라벨 텍스트). */
+function bossSection(rel, line) {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('scenario.sec.boss')));
+  const relRow = el('div', 'stack--tight');
+  relRow.appendChild(el('span', 'today-card__lucky-chip t-label', t(BOSS_REL_KEY[rel] || 'scenario.boss.rel.neutral')));
+  section.appendChild(relRow);
+  if (line) section.appendChild(el('p', 't-body', line));
+  return section;
+}
+
+/* 회사 고유 5블록(스펙 §3 회사): 할 일·피할 일·상사·동료 지수·업무운 지수. person=today birth 파생.
+ * 팩 부재/풀 없음 → 해당 블록 graceful skip(크래시 0). 지수는 항상 노출(엔진 순수 산출). */
+function workScenarioSections(person, date, scenarioPack) {
+  const work = scenarioPack && scenarioPack.work ? scenarioPack.work : null;
+  const sections = [];
+
+  // 1) 오늘 하면 좋을 일 · 2) 피하면 좋을 일 — workTasks(격리 시드 2종) → 각 풀 인덱스.
+  const doPool = work && Array.isArray(work.workDo) ? work.workDo : [];
+  const avoidPool = work && Array.isArray(work.workAvoid) ? work.workAvoid : [];
+  const tasks = workTasks(person, date, doPool.length, avoidPool.length);
+  if (doPool.length > 0) sections.push(scenarioTextSection('scenario.sec.workDo', doPool[tasks.doIndex]));
+  if (avoidPool.length > 0) sections.push(scenarioTextSection('scenario.sec.workAvoid', avoidPool[tasks.avoidIndex]));
+
+  // 3) 상사와의 예측 — bossForecast(self 오행 vs 일진 관계) → rel 접두 + 조언 픽.
+  const bossPool = work && Array.isArray(work.boss) ? work.boss : [];
+  if (bossPool.length > 0) {
+    const bf = bossForecast(person, date, bossPool.length);
+    sections.push(bossSection(bf.rel, bossPool[bf.index]));
+  }
+
+  // 4) 동료 케미 지수 — coworkerIndex(1..100) → 게이지 + 밴드별 한 줄.
+  const coIdx = coworkerIndex(person, date);
+  sections.push(workIndexSection('scenario.sec.coworker', 'scenario.coworkerAria', coIdx, bandLinePick(work && work.coworkerLine, coIdx)));
+
+  // 5) 업무운 지수 — workLuckIndex(1..100) → 게이지 + 밴드별 한 줄.
+  const wlIdx = workLuckIndex(person, date);
+  sections.push(workIndexSection('scenario.sec.workLuck', 'scenario.workLuckAria', wlIdx, bandLinePick(work && work.workLuckLine, wlIdx)));
+
+  return sections;
+}
+
+/* ── 상황별 오늘 레시피(P2-B1) — 섹션 키 순서. 직접진입(default)=현행 순서(회귀 0).
+ * ※ 심심(bored)=P11 W2 고유 6블록(boredScenarioSections), 회사(work)=P11 W3 업무 5블록
+ *   (workScenarioSections)으로 각각 분기 → 아래 bored/work 키는 미사용(default 경로만 사용).
+ *   회귀 방지 위해 키는 보존. */
 const TODAY_RECIPE = {
   bored: ['tarot', 'today', 'bio', 'zodiac', 'star', 'saju', 'numerology'],
   work: ['today', 'bio', 'saju', 'numerology', 'workTip', 'zodiac', 'star', 'tarot'],
@@ -1018,10 +1246,22 @@ function renderToday() {
       bio: () => biorhythmSection(birth, date),
       workTip: () => workTipSection(date),
     };
-    const recipe = TODAY_RECIPE[situation] || TODAY_RECIPE_DEFAULT;
-    resultSlot.replaceChildren(
-      ...recipe.map((k) => sectionFactory[k]).filter(Boolean).map((f) => f())
-    );
+    if (situation === 'bored') {
+      // P11 W2: 심심 = 고유 6블록 시나리오(범용 5도메인 카드 미노출). 나머지 상황·북마크는 기존 렌더.
+      const scenarioPack = await loadScenarioPack(language);
+      const person = personFromRaw({ id: user.id, birth });
+      resultSlot.replaceChildren(...boredScenarioSections(person, date, daily, scenarioPack));
+    } else if (situation === 'work') {
+      // P11 W3: 회사 = 업무 시나리오 5블록(연애·건강·범용 5도메인 점수 미노출 — 사용자 핵심 요구).
+      const scenarioPack = await loadScenarioPack(language);
+      const person = personFromRaw({ id: user.id, birth });
+      resultSlot.replaceChildren(...workScenarioSections(person, date, scenarioPack));
+    } else {
+      const recipe = TODAY_RECIPE[situation] || TODAY_RECIPE_DEFAULT;
+      resultSlot.replaceChildren(
+        ...recipe.map((k) => sectionFactory[k]).filter(Boolean).map((f) => f())
+      );
+    }
     trackFortuneReveal(); // fortune_reveal 계측
     markCoreComplete(); // 운세 도달 → drop_off 해제
     cta.textContent = t('today.retry');
@@ -1309,6 +1549,11 @@ function renderCouple() {
   if (situation === 'date') {
     // 소개팅 렌즈: 설렘·대화 팁 한 줄(결과 위 프레이밍).
     wrap.appendChild(el('p', 't-caption t-faint', t('couple.dateTip')));
+    // P11 W4: self 성별(로컬 전용)을 알면 이성 프레이밍 라벨 한 줄(연애 렌즈 강화). 미상 → 생략(중립 graceful).
+    const dg = getSelfGender();
+    if (dg === 'male' || dg === 'female') {
+      wrap.appendChild(el('p', 't-caption t-faint', t('couple.dateGenderNote')));
+    }
   }
 
   const coupleMax = todayStr(); // 미래 생일 차단(P0-2)
@@ -1480,12 +1725,24 @@ function renderCouple() {
     );
 
     // 리포트 퍼널: paid 시 실본문 렌더 위해 두 Person·ctx 재사용(원시 생년 재전송 금지 — 이미 클라 보유).
-    const resultChildren = [
-      card,
-      relationAxesSection(rax, applyLocaleText(gradeLabel, getLanguage()), situation),
-    ];
-    // F1b 친목(bond) 소환 teaser: A 의 최고 케미 유형 1줄 + "데려와" → 모임으로 유도.
+    let resultChildren;
     if (situation === 'bond') {
+      // P11 W4 친목 = 우정 프레이밍(연인 궁합·연애 문구 미사용). 케미 카드/5축 연애 렌즈 대신
+      //   우정 지수·동성/이성 친구·성향 궁합(우정)·오늘 친구와 하면 좋을 것 블록으로 재구성.
+      //   score 는 이미 계산된 pairwise(generatePairwise) 재사용 → 시드/결정론 무접촉.
+      const scenarioPack = await loadScenarioPack(getLanguage());
+      const friend = scenarioPack && scenarioPack.friend ? scenarioPack.friend : null;
+      resultChildren = [
+        friendIndexSection(pairwise.score, friend), // 1) 우정 지수(라벨=우정, band별 friend.index)
+        friendGenderSection(friend, sortedKey, ctx), // 2) 동성/이성 친구(성별 로컬·상대 임시·비저장)
+      ];
+      // 3) 성향 궁합(우정 관점) — relationAxes 재사용 대신 friend.trait 우정 렌즈 문구(연애 프레이밍 0).
+      const traitLine = pickSeededLine(friend && friend.trait, hashSeed('friend:trait:' + sortedKey + ':' + ctx));
+      if (traitLine) resultChildren.push(scenarioTextSection('scenario.sec.trait', traitLine));
+      // 4) 오늘 친구와 하면 좋을 것 — friend.todo 격리 인덱스 픽.
+      const todoLine = pickSeededLine(friend && friend.todo, hashSeed('friend:todo:' + sortedKey + ':' + ctx));
+      if (todoLine) resultChildren.push(scenarioTextSection('scenario.sec.friendTodo', todoLine));
+      // F1b 친목 소환 teaser: A 의 최고 케미 유형 1줄 + "데려와" → 모임으로 유도(기존 유지).
       resultChildren.push(
         summonTeaser(pa, {
           tailKey: 'summon.tailBond',
@@ -1494,6 +1751,12 @@ function renderCouple() {
           },
         })
       );
+    } else {
+      // 소개팅(date)·직접진입(default) = 기존 이성 궁합(케미 카드 + 5축 연애 렌즈) 유지(회귀 0).
+      resultChildren = [
+        card,
+        relationAxesSection(rax, applyLocaleText(gradeLabel, getLanguage()), situation),
+      ];
     }
     resultChildren.push(savePeopleSection, reportCta(pairKey, { a: pa, b: pb, ctx }));
     resultSlot.replaceChildren(...resultChildren);
@@ -2639,6 +2902,7 @@ function renderSettings() {
   wrap.appendChild(settingsLanguageSection());
   wrap.appendChild(settingsSpicySection());
   wrap.appendChild(settingsSelfBirthSection());
+  wrap.appendChild(settingsGenderSection());
   wrap.appendChild(settingsDeleteSection());
   wrap.appendChild(settingsPrivacyLink());
 
@@ -2751,6 +3015,47 @@ function settingsSelfBirthSection() {
 }
 
 /**
+ * (c-2) 내 성별 편집 — getSelfGender 현재값 프리셀렉트 + 선택/비움(불변 #5 강요 0).
+ * ★ PII·불변 #1: 성별은 로컬 전용(setSelfGender)·서버 미전송·엔진 미진입 — 오직 친목/소개팅
+ *   프레이밍 문구 선택에만 쓰인다. 선택 즉시 로컬 저장(재부팅 불필요).
+ */
+function settingsGenderSection() {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('settings.gender')));
+  section.appendChild(el('p', 't-caption t-muted', t('settings.genderHint')));
+
+  const field = el('label', 'field');
+  field.appendChild(el('span', 'field__label', t('settings.gender')));
+  const select = el('select', 'input');
+  const current = getSelfGender(); // 'male'|'female'|'other'|'skip'|null
+  const options = [
+    { value: '', labelKey: 'gender.unset' },
+    { value: 'male', labelKey: 'gender.male' },
+    { value: 'female', labelKey: 'gender.female' },
+    { value: 'other', labelKey: 'gender.other' },
+    { value: 'skip', labelKey: 'gender.skip' },
+  ];
+  for (const o of options) {
+    const opt = el('option', undefined, t(o.labelKey));
+    opt.value = o.value;
+    if ((current || '') === o.value) opt.selected = true;
+    select.appendChild(opt);
+  }
+  const note = el('p', 'form-note');
+  note.hidden = true;
+  select.addEventListener('change', () => {
+    // 빈 값 → null(미질문 상태로 복귀), 그 외 → 로컬 저장(서버/엔진 미전송).
+    setSelfGender(select.value === '' ? null : select.value);
+    note.hidden = false;
+    note.textContent = t('settings.genderSaved');
+  });
+  field.appendChild(select);
+  section.appendChild(field);
+  section.appendChild(note);
+  return section;
+}
+
+/**
  * (d) 데이터 삭제 — 확인 스텝 후 로컬 lumi:* 키 전체 삭제 + 저장된 사람은 deletePerson
  * (서버 전파 포함)로 각각 삭제 → 홈 콜드 복귀. 되돌릴 수 없음 안내(t()).
  */
@@ -2797,6 +3102,9 @@ function settingsDeleteSection() {
 
 /** 로컬 'lumi:*' 키 전체 삭제(throw 0). 데이터 삭제 확정 시 호출. */
 function clearAllLocal() {
+  // 로컬 PII 메모리 폴백(생일·생시·이름·성별)도 함께 초기화 — localStorage 차단 환경에서
+  // 삭제 후 세션 잔존 0(민감속성 성별 포함). resetAnonId 와 유사한 메모리 정리.
+  clearSelfMemory();
   let store = null;
   try {
     store = typeof localStorage !== 'undefined' ? localStorage : null;

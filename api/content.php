@@ -16,7 +16,7 @@ const ALLOWED_LOCALES = ['ko', 'vi'];
 // 다만 content.php 로도 서빙 가능하도록 화이트리스트에 포함(경로 조작은 화이트리스트로 여전히 차단).
 const ALLOWED_DOMAINS = [
     'fortune', 'relationship', 'party', 'chemistry', 'actions', 'lucky', 'push',
-    'report', 'timeline', 'delta', 'daily-people', 'legal', 'saju', 'starsign', 'zodiac', 'tarot', 'relation-axes', 'numerology', '_versions',
+    'report', 'timeline', 'delta', 'daily-people', 'legal', 'saju', 'starsign', 'zodiac', 'tarot', 'relation-axes', 'numerology', 'scenario', '_versions',
 ];
 
 $locale = (string) ($_GET['locale'] ?? '');

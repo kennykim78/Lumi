@@ -155,6 +155,7 @@
     "introBond": "Cùng xem hôm nay bạn và người ấy hợp nhau đến đâu nhé?",
     "introDate": "Ngày rung động, cùng xem độ hợp của hai người",
     "dateTip": "Xem độ hợp xong, hãy nối tiếp bằng chủ đề trò chuyện hôm nay",
+    "dateGenderNote": "Xem độ hợp với người khác giới qua góc nhìn khác giới",
     "personA": "Người thứ nhất",
     "personB": "Người thứ hai",
     "reveal": "Xem độ hợp",
@@ -202,6 +203,57 @@
     "saju": "Ngũ hành tứ trụ",
     "star": "Nguyên tố cung hoàng đạo",
     "tarot": "Tarot mối quan hệ"
+  },
+  "scenario": {
+    "bored": {
+      "title": "Hôm nay rảnh rỗi, hãy dành thời gian thế này"
+    },
+    "work": {
+      "title": "Công việc hôm nay, hãy làm thế này"
+    },
+    "sec": {
+      "flow": "Dòng chảy hôm nay",
+      "place": "Nơi nên ghé qua",
+      "person": "Người nên gặp hôm nay",
+      "direction": "Hướng tốt cho bạn",
+      "mindset": "Suy nghĩ nên có",
+      "lucky": "May mắn hôm nay",
+      "workDo": "Việc nên làm hôm nay",
+      "workAvoid": "Việc nên tránh",
+      "boss": "Dự báo với cấp trên",
+      "coworker": "Chỉ số hợp đồng nghiệp",
+      "workLuck": "Chỉ số vận công việc",
+      "friendIndex": "Chỉ số tình bạn",
+      "friendGender": "Bạn cùng giới · khác giới",
+      "trait": "Độ hợp tính cách",
+      "friendTodo": "Hôm nay nên làm gì cùng bạn"
+    },
+    "dir": {
+      "east": "Hướng đông",
+      "west": "Hướng tây",
+      "south": "Hướng nam",
+      "north": "Hướng bắc",
+      "center": "Trung tâm"
+    },
+    "coworkerAria": "Chỉ số hợp đồng nghiệp",
+    "workLuckAria": "Chỉ số vận công việc",
+    "boss": {
+      "rel": {
+        "generate": "Ngày tương sinh",
+        "control": "Ngày căng thẳng",
+        "same": "Ngày đồng khí",
+        "neutral": "Ngày bình thường"
+      }
+    }
+  },
+  "gender": {
+    "male": "Nam",
+    "female": "Nữ",
+    "other": "Khác",
+    "skip": "Bỏ qua",
+    "unset": "Không chọn",
+    "prompt": "Cho biết giới tính của bạn để hiểu rõ hơn tình bạn cùng giới · khác giới (tùy chọn)",
+    "targetPrompt": "Giới tính của người kia? (tùy chọn · không lưu lại)"
   },
   "birth": {
     "label": "Ngày sinh",
@@ -431,6 +483,9 @@
     "selfBirthHint": "[VI-TODO] Ngày sinh dùng để tính độ hợp hôm nay",
     "selfHour": "[VI-TODO] Giờ sinh (tùy chọn)",
     "selfBirthSaved": "[VI-TODO] Đã lưu ngày sinh",
+    "gender": "Giới tính của tôi (tùy chọn)",
+    "genderHint": "Chỉ dùng để chọn câu chữ quan hệ cho phần bạn bè · hẹn hò, không gửi đi đâu cả",
+    "genderSaved": "Đã lưu giới tính",
     "deleteData": "[VI-TODO] Xóa dữ liệu của tôi",
     "deleteHint": "[VI-TODO] Mọi người đã lưu và ghi chép sẽ bị xóa",
     "deleteConfirm": "[VI-TODO] Bạn chắc chắn muốn xóa? Không thể hoàn tác",

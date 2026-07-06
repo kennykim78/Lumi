@@ -441,6 +441,17 @@ export async function loadNumerologyPack(locale) {
 }
 
 /**
+ * 카테고리 시나리오 팩(P11). bored/work 등 상황별 블록 텍스트 풀({place[],direction{},mindset[]}).
+ * 버전 캐시 공유·404 graceful null(호출부가 블록 skip). loadPack 재사용.
+ * @param {string} locale 콘텐츠 로케일
+ * @returns {Promise<object|null>} scenario 팩 또는 null
+ */
+export async function loadScenarioPack(locale) {
+  const pack = await loadPack(locale, 'scenario');
+  return pack && typeof pack === 'object' && !Array.isArray(pack) ? pack : null;
+}
+
+/**
  * 실제 fetch — 이 모듈(/web/contentClient.js) 기준 상대 해석 → /content/{locale}/{domain}.json.
  * 실패는 전부 null(로그/throw 없음: 콘솔 에러 루프 방지, edit-guard console.log 금지).
  * @param {string} locale 로케일

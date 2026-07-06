@@ -1,0 +1,169 @@
+{
+  "bored": {
+    "place": [
+      "[VI-TODO] quán cà phê yên tĩnh",
+      "[VI-TODO] hiệu sách hoặc thư viện",
+      "[VI-TODO] công viên để đi dạo",
+      "[VI-TODO] bờ sông hoặc hồ nước",
+      "[VI-TODO] triển lãm nhỏ",
+      "[VI-TODO] chợ hoặc khu phố nhỏ",
+      "[VI-TODO] tiệm bánh thơm",
+      "[VI-TODO] đồi ngắm hoàng hôn"
+    ],
+    "direction": {
+      "east": "[VI-TODO] hướng đông",
+      "west": "[VI-TODO] hướng tây",
+      "south": "[VI-TODO] hướng nam",
+      "north": "[VI-TODO] hướng bắc",
+      "center": "[VI-TODO] trung tâm"
+    },
+    "mindset": [
+      "[VI-TODO] đừng vội có kết quả",
+      "[VI-TODO] buồn chán là khoảng trống để lấp đầy",
+      "[VI-TODO] đi theo một chút tò mò",
+      "[VI-TODO] cứ nhẹ nhàng bắt đầu",
+      "[VI-TODO] chăm sóc bản thân không lãng phí",
+      "[VI-TODO] tạm đóng cửa sổ so sánh",
+      "[VI-TODO] hãy vận động cơ thể trước",
+      "[VI-TODO] tập trung vào một việc trước mắt"
+    ]
+  },
+  "work": {
+    "workDo": [
+      "[VI-TODO] trả lời email và tin nhắn còn tồn",
+      "[VI-TODO] dồn sức cho việc quan trọng nhất buổi sáng",
+      "[VI-TODO] chuẩn bị ba ý chính trước cuộc họp",
+      "[VI-TODO] chủ động nhờ đồng nghiệp hoặc chia sẻ tiến độ",
+      "[VI-TODO] xử lý gọn các việc vặt một lượt",
+      "[VI-TODO] ghi lại tài liệu đã học hôm nay",
+      "[VI-TODO] kiểm tra sớm một hạn chót",
+      "[VI-TODO] trò chuyện nhẹ với mọi người giờ nghỉ",
+      "[VI-TODO] dọn bàn làm việc mười phút",
+      "[VI-TODO] ghi lý do trước khi ra quyết định"
+    ],
+    "workAvoid": [
+      "[VI-TODO] quyết định lớn khi chưa chắc chắn",
+      "[VI-TODO] gửi tin nhắn khi đang bực bội",
+      "[VI-TODO] làm nhiều việc cùng lúc",
+      "[VI-TODO] xen vào tin đồn chưa kiểm chứng",
+      "[VI-TODO] trì hoãn kiểm tra hạn chót",
+      "[VI-TODO] nhận quá nhiều việc của người khác",
+      "[VI-TODO] đưa đề xuất lớn khi chưa chuẩn bị",
+      "[VI-TODO] bỏ qua giờ nghỉ vì mệt",
+      "[VI-TODO] tự suy diễn lời cấp trên",
+      "[VI-TODO] ôm mãi một việc để cầu toàn"
+    ],
+    "boss": [
+      "[VI-TODO] chủ động báo cáo tiến độ trước",
+      "[VI-TODO] xác nhận ý chính trước khi làm",
+      "[VI-TODO] đề xuất kèm lý do khi bất đồng",
+      "[VI-TODO] chọn thời điểm báo cáo phù hợp",
+      "[VI-TODO] làm tốt việc thay vì chờ khen",
+      "[VI-TODO] mang theo giải pháp khi nhờ vả",
+      "[VI-TODO] hiểu ý thật sự sau lời cấp trên",
+      "[VI-TODO] giữ bình tĩnh khi bị hối thúc",
+      "[VI-TODO] nhắc đến những người cùng làm",
+      "[VI-TODO] báo sớm lỗi nhỏ kèm cách xử lý"
+    ],
+    "coworkerLine": {
+      "good": [
+        "[VI-TODO] ăn ý với đồng nghiệp",
+        "[VI-TODO] mọi người ủng hộ bạn",
+        "[VI-TODO] trò chuyện dẫn tới hợp tác tốt",
+        "[VI-TODO] tinh thần đồng đội tỏa sáng"
+      ],
+      "mid": [
+        "[VI-TODO] hòa hợp bình thường",
+        "[VI-TODO] chủ động thì được đáp lại",
+        "[VI-TODO] một ngày êm ả",
+        "[VI-TODO] tôn trọng nhịp của nhau"
+      ],
+      "caution": [
+        "[VI-TODO] lời nói dễ gây hiểu lầm",
+        "[VI-TODO] dễ hao năng lượng vì người khác",
+        "[VI-TODO] hợp tác có thể trục trặc",
+        "[VI-TODO] dễ nóng vội, hãy dừng một nhịp"
+      ]
+    },
+    "workLuckLine": {
+      "good": [
+        "[VI-TODO] vận công việc rộng mở",
+        "[VI-TODO] thành quả xứng đáng công sức",
+        "[VI-TODO] phán đoán và thời điểm khớp nhau",
+        "[VI-TODO] công việc trôi chảy"
+      ],
+      "mid": [
+        "[VI-TODO] một ngày suôn sẻ vừa phải",
+        "[VI-TODO] hợp với sự bền bỉ",
+        "[VI-TODO] nên rà soát hướng đi",
+        "[VI-TODO] vận việc êm, không thăng trầm"
+      ],
+      "caution": [
+        "[VI-TODO] việc có thể không như ý",
+        "[VI-TODO] dễ lộ lỗi nhỏ",
+        "[VI-TODO] hoãn thử thách quá sức",
+        "[VI-TODO] tiến độ chậm, chăm sóc sức khỏe"
+      ]
+    }
+  },
+  "friend": {
+    "index": {
+      "good": [
+        "[VI-TODO] hôm nay rất ăn ý với người bạn này",
+        "[VI-TODO] ở bên nhau là tiếp thêm năng lượng",
+        "[VI-TODO] đùa vui và chân thành đều thoải mái",
+        "[VI-TODO] hợp gu cười, chuyện trò không dứt"
+      ],
+      "mid": [
+        "[VI-TODO] một ngày bạn bè êm ả, dễ chịu",
+        "[VI-TODO] tôn trọng khoảng cách của nhau",
+        "[VI-TODO] không sóng gió, một lời hỏi thăm cũng đủ ấm",
+        "[VI-TODO] bận rộn nhưng lòng vẫn kết nối"
+      ],
+      "caution": [
+        "[VI-TODO] lời nhỏ dễ lệch, hãy nói khéo",
+        "[VI-TODO] nhịp của hai người có thể lệch nhau",
+        "[VI-TODO] càng thân càng nên ý tứ hôm nay",
+        "[VI-TODO] dễ hiểu lầm, đừng giữ trong lòng"
+      ]
+    },
+    "sameGender": [
+      "[VI-TODO] bạn cùng giới, dễ đồng cảm",
+      "[VI-TODO] sự thoải mái của bạn cùng giới",
+      "[VI-TODO] chia sẻ nỗi lo giống nhau",
+      "[VI-TODO] chơi với nhau không khách sáo"
+    ],
+    "diffGender": [
+      "[VI-TODO] bạn khác giới, học được góc nhìn khác",
+      "[VI-TODO] khác giới nên trò chuyện nhẹ nhàng",
+      "[VI-TODO] quan điểm khác giúp câu chuyện mở rộng",
+      "[VI-TODO] chơi với nhau không định kiến"
+    ],
+    "neutral": [
+      "[VI-TODO] người với người, không phân biệt giới",
+      "[VI-TODO] mối quan hệ thoải mái, không khuôn khổ",
+      "[VI-TODO] tình bạn tự do vì không gán ghép",
+      "[VI-TODO] hợp gu, ở bên nhau là đủ"
+    ],
+    "trait": [
+      "[VI-TODO] một người dẫn, một người đỡ",
+      "[VI-TODO] cả hai năng động, năng lượng nhân đôi",
+      "[VI-TODO] một trầm một sôi, bù đắp cho nhau",
+      "[VI-TODO] khác gu nhưng tôn trọng nhau",
+      "[VI-TODO] ít nói nhưng thấu hiểu sâu",
+      "[VI-TODO] cãi nhau rồi vẫn lo cho nhau",
+      "[VI-TODO] nhịp sống tương đồng, dễ chịu",
+      "[VI-TODO] cách nghĩ khác, học được nhiều điều"
+    ],
+    "todo": [
+      "[VI-TODO] cùng đi dạo và trò chuyện",
+      "[VI-TODO] thử một quán mới cùng nhau",
+      "[VI-TODO] chủ động hỏi thăm trước",
+      "[VI-TODO] chọn một phim hay triển lãm cùng xem",
+      "[VI-TODO] chia sẻ chuyện gần đây thật lòng",
+      "[VI-TODO] cùng vận động, đổ mồ hôi cho gần nhau",
+      "[VI-TODO] tặng một món quà nhỏ",
+      "[VI-TODO] nhắc lại kỷ niệm vui ngày xưa"
+    ]
+  }
+}
