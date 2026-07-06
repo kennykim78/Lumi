@@ -24,7 +24,8 @@
     "loading": "Đang tải…",
     "share": "Chia sẻ",
     "save": "Lưu",
-    "close": "Đóng"
+    "close": "Đóng",
+    "goHome": "Về trang chủ"
   },
   "nav": {
     "label": "[VI-TODO] 주요 화면 이동",

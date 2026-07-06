@@ -105,3 +105,61 @@ pair(소프트잠금) 방은 여기 저장 안 됨(`startSoftLock`은 `setActive
 3. **[LOW/설계] `_activeParty`** — 재개 핸들로 의도적 지속, 소비처 단일(renderParty), resume-error로 회수. 누수 아님.
 
 **폴러 누수: 0 (확인).** · **수정 필요 실누수: 1건(§2.1 HIGH).**
+
+---
+
+# W7-3 UX 매트릭스 (진입×상태 스윕)
+
+> 작성: 2026-07-06 · 대상: `web/app.js`·`web/join.js` 화면 ~12개 × 상태(정상/빈/로딩/에러/직접진입/리로드)
+> 근거: 작업지시서 `.Lumi_doc/lumi-workorder-v3.md` §W7-3 · 코드 직접 감사 · 최소 기준: 빈 상태 다음행동 1 · 에러 재시도 · 뒤로가기 자연 · self 재질문 0
+> 판정: **심각(막다른 길) 2건 수정** · self 재질문 잔존 0 · 직접진입 크래시 0 · 에러 재시도 부재 0 · 경미 3건(문서 기록만)
+
+## 1. 전역 완충 장치(공통)
+
+- **상시 탭바**(`app.js:4938 mountTabBar`)는 `document.body`에 append돼 **#app 밖에 상주** → 매 `mount()`의 `replaceChildren`에도 소멸 안 함. 온보딩 통과 후 전 SPA 화면에 홈/사람/설정 3탈출구가 항상 존재(전역 막다른 길 방어). join.html(게스트)은 단일 문서라 탭바 없음(원칙 4 온보딩 면제 · 자체 폼 재시도로 충족).
+- **직접진입/리로드**: `boot()`가 항상 `proceed()` 경유 → 라우터·탭바 정상. 미상 해시는 `renderNotFound`(default). 게스트 딥링크 `#/party/:id`는 온보딩 면제 후 join 리다이렉트.
+
+## 2. 화면 × 상태 매트릭스
+
+| 화면(라우트) | 정상 | 빈 상태(다음행동) | 로딩 | 에러(재시도) | 직접진입/리로드 | self 재질문 | 판정 |
+|---|---|---|---|---|---|---|---|
+| 홈 `#/` | 상황 그리드 | 최근/저장 비어도 **상황 카드=주행동 상시** `:326` | — | — | OK | 없음 | ✓ |
+| 오늘 `#/today` | TodayCard | 미입력 시 폼/칩 + reveal | 결과 슬롯 스켈레톤 `:1492` · 팩 graceful | 팩 404→빈 fragment 폴백(하드에러 없음) | bare 진입=기본순서 OK | **selfChip** `:1420`(재질문 0) | ✓ |
+| 궁합 `#/couple` | 5축 결과 | A=칩·B=폼(항상 입력 가능) | 결과 슬롯 | 소프트잠금 방생성 실패→note+CTA 재활성 | `?p=badid`→프리필 skip(크래시 0) | **selfChip A** `:2009` | ✓ |
+| 궁금 `#/curious` | 일방향 카드 | 저장0명→즉석 생일 입력 picker `:2355` | — | — | bare 진입 OK(self 게이트) | self 게이트는 self 부재 시만(재질문 0) | ✓ |
+| 파티(호스트) `#/party` | 방 코드+QR+로스터 | 로스터 빈→"2명+" 게이트 안내 `:3500` | 폴링 로스터 | createRoom 실패→note(rate/일반)+CTA 재활성 `:3418` | 활성 방 있으면 [이어하기]/[새 모임] `:3261` | **hostChip** `:3336` | ✓ |
+| 파티(게스트) `#/party/:id` | join 리다이렉트 | — | "이동 중" 안내 `:3254` | — | `location.replace(join)` OK | — | ✓ |
+| join.html(게스트) | 코드+생일 폼 | 딥링크 없으면 코드 입력 노출 | — | joinErrorMessage 코드별 분기+CTA 재활성 `:476` | ?room=badid→join 실패 안내+재시도 | 게스트 면제(원칙 4) | ✓ |
+| 완성 초대 `?complete=` | 생일 입력 | — | — | completeErrorMessage+CTA 재활성 `:554` | payload 파싱 실패→일반 폼 폴백 | 당사자 최소입력 | ✓ |
+| 사람 `#/people` | 카드 목록 | `people.empty` + **헤더 (+) 추가** `:3733` | — | pullMerge best-effort(throw 0) `:3803` | OK | — | ✓ |
+| 사람 상세 `#/people/:id` | 대시보드 | — | 비동기 슬롯 | — | 없는 id→안내+**"목록으로" 링크** `:3939` | — | ✓ |
+| 지난 모임 `#/history/:id` | 스냅샷 | 스냅샷 부재→안내+**홈 링크(신규)** | replay 슬롯 loading `:4868` | replay 재계산 불가→안내(replayEmpty) | **badid/TTL 소멸→홈 링크(수정 전 막다른 길)** | — | ✓(수정) |
+| 설정 `#/settings` | 내정보 편집 | — | — | — | OK(로컬 읽기·크래시 0) | 자기 편집(재질문 아님) | ✓ |
+| 공유 `#/share` | 9:16 카드 | 핸드오프 부재→placeholder+**홈 링크(W1-3)** `:3662` | — | — | 직접진입=홈 폴백 OK | — | ✓ |
+| 처방 `#/legal/privacy` | 팩 본문 | 팩 부재→`legal.unavailable` `:4780` | `common.loading` 슬롯 `:4761` | graceful | **"뒤로"(설정) 링크** `:4753` | — | ✓ |
+| 404 `#/*`·`#/legal/foo` | — | 제목만→**홈 링크(신규)** | — | — | **미상 해시→홈 링크(수정 전 막다른 길)** | — | ✓(수정) |
+| 온보딩 | 스플래시→내정보 | — | — | — | self/연령 있으면 skip `:5089` | 최초 1회(유일 입력) | ✓ |
+
+## 3. 발견 심각 항목 (2건 · 전부 수정)
+
+1. **[막다른 길] `renderNotFound`(`app.js:4740`)** — 미상 라우트(직접 URL 편집·`#/legal/foo`·오래된 링크)가 **제목 1줄만** 렌더, 콘텐츠 내 다음 행동 0. 탭바는 있으나 화면 자체가 dead-end.
+   → **수정**: 홈 링크 버튼 추가(`t('common.goHome')`, `href='#/'`). `web/app.js:4744-4747`.
+2. **[막다른 길] `renderHistory` 스냅샷 부재(`app.js:4831`)** — `#/history/badid` 직접진입·리로드·TTL 소멸·localStorage 삭제 시 안내 텍스트만, 다음 행동 0.
+   → **수정**: 안내 아래 홈 링크 버튼 추가. `web/app.js:4834-4839`.
+
+**신규 i18n**: `common.goHome`(ko "홈으로" · vi "Về trang chủ") — `i18n/ko.json:27`·`i18n/vi.json:27`. 패리티 유지(536키 match).
+
+## 4. 경미 항목 (문서 기록만 · 과잉수정 금지)
+
+- **[경미] 호스트/게스트 폴링 지속 실패 무표면** — `getRoom` 반복 에러 시 `onUpdate` early-return(`app.js:3519`·`join.js:318`)만, "연결이 불안정" 표면 없음. 로스터는 마지막 스냅샷 유지·QR 상존이라 막다른 길 아님. 배포 하드닝 후보(문구 추가). 미수정.
+- **[경미] `people.empty` 카피가 (+) 버튼 미언급** — 다음 행동(헤더 + 추가)은 상존하나 빈 텍스트가 버튼을 명시 안내하지 않음. 발견성 minor. 미수정.
+- **[경미] `#/today` bare 직접진입 시 `today.retry` 라벨** — 재-reveal용 라벨이지 에러 재시도 아님(팩 graceful). 오해 소지 낮음. 미수정.
+
+## 5. self 재질문 잔존 = 0 (재확인)
+
+W6-2 selfChip이 오늘(`:1420`)·궁합 A(`:2009`)·파티 호스트(`:3336`)·궁금(self 게이트는 self 부재 시만)에 배선 → self 프로필 보유 시 내 생일 재입력 요구 화면 **0**. curious/report/history/people 상세는 self 입력 표면 자체가 없음(재사용). **재질문 잔존 0 확인.**
+
+## 6. 회귀·검증
+
+- `node --check web/app.js`·`web/join.js` OK · `node --test` **454 pass 0 fail** · `node tests/e2e/run.mjs` PASS(age gate·couple reveal·console 0) · `qa-gate --fast` 5 PASS 0 FAIL(**hex 0**·i18n parity **536 match**) · `contract` parity gap **0**(used-but-undefined 14는 전부 동적 키 prefix 기존 false-positive — `common.goHome` 아님).
+- **engine/·api/·sql/ 미변경**(불변 #1). W1-3(share 홈 폴백)·W1-2(딥링크)·W6(온보딩·나칩) 충돌·회귀 0.

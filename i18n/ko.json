@@ -24,7 +24,8 @@
     "loading": "불러오는 중…",
     "share": "공유하기",
     "save": "저장하기",
-    "close": "닫기"
+    "close": "닫기",
+    "goHome": "홈으로"
   },
   "nav": {
     "label": "주요 화면 이동",

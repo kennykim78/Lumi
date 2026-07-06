@@ -4740,6 +4740,10 @@ async function runOnboarding(root) {
 function renderNotFound() {
   const wrap = el('section', 'stack');
   wrap.appendChild(screenHeader(t('error.notFound')));
+  // W7-3: 미상 라우트(직접 URL 편집·오래된 링크) → 막다른 길 방지. 홈 링크 1개(다음 행동).
+  const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
+  home.setAttribute('href', '#/');
+  wrap.appendChild(home);
   return wrap;
 }
 
@@ -4829,7 +4833,11 @@ function renderHistory(roomId) {
 
   const snap = getHistory(roomId ? decodeURIComponent(roomId) : '');
   if (!snap) {
+    // W7-3: 직접 진입·리로드·TTL 소멸로 스냅샷 부재 → 막다른 길 방지. 홈 링크 1개(다음 행동).
     wrap.appendChild(el('p', 't-body-relaxed t-muted', t('home.emptyRecent')));
+    const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
+    home.setAttribute('href', '#/');
+    wrap.appendChild(home);
     return wrap;
   }
   trackHistoryView(); // T6: 지난 모임 상세(유효 스냅샷) 조회 1회
