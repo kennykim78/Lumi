@@ -14,6 +14,9 @@ import {
   listPeople,
   savePerson,
   deletePerson,
+  setPersonLocalFields,
+  getPerson,
+  PERSON_TAGS,
 } from './savedPeople.js';
 
 /* ── 전역 스텁 ─────────────────────────────────────────────────────── */
@@ -190,6 +193,67 @@ test('fetch 미정의(비-함수)여도 throw 0', () => {
 });
 
 /* ── localStorage 차단 → in-memory 폴백(throw 0) ─────────────────────── */
+
+/* ── W4-2 setPersonLocalFields: 로컬 전용(tags·birthHour) · bestEffortSync 미호출 ─── */
+
+test('setPersonLocalFields tags → 화이트리스트 교집합만 저장 · 로컬 반영', () => {
+  const p = savePerson({ nickname: '태그', birth: '1990-05-05', relation: 'friend' });
+  globalThis.fetch = makeFetchStub(false); // create 호출 기록 리셋
+
+  const updated = setPersonLocalFields(p.id, { tags: ['calm', 'warm', 'evil', 'calm'] });
+  assert.deepEqual(updated.tags, ['calm', 'warm'], '화이트리스트 밖(evil)·중복 제거');
+  assert.equal(getPerson(p.id).tags.length, 2);
+
+  // ★ 프라이버시: tags 갱신은 서버 동기(create/delete)를 절대 발생시키지 않는다.
+  assert.equal(globalThis.fetch.calls.length, 0, 'setPersonLocalFields 는 bestEffortSync 미호출');
+});
+
+test('setPersonLocalFields 빈 tags → 태그 필드 제거', () => {
+  const p = savePerson({ nickname: '빈태그', birth: '1991-01-01', relation: 'friend' });
+  setPersonLocalFields(p.id, { tags: ['active'] });
+  const cleared = setPersonLocalFields(p.id, { tags: [] });
+  assert.equal('tags' in cleared, false, '빈 배열이면 tags 키 삭제');
+});
+
+test('setPersonLocalFields birthHour → 0..23 만 저장, 그 외 제거', () => {
+  const p = savePerson({ nickname: '생시', birth: '1992-02-02', relation: 'friend' });
+  globalThis.fetch = makeFetchStub(false);
+
+  const ok = setPersonLocalFields(p.id, { birthHour: 9 });
+  assert.equal(ok.birthHour, 9);
+  assert.equal(globalThis.fetch.calls.length, 0, '생시 저장도 서버 미전송(로컬 전용)');
+
+  const removed = setPersonLocalFields(p.id, { birthHour: null });
+  assert.equal('birthHour' in removed, false, 'null → 3주 폴백(필드 제거)');
+  const oob = setPersonLocalFields(p.id, { birthHour: 99 });
+  assert.equal('birthHour' in oob, false, '범위 밖 → 제거');
+});
+
+test('setPersonLocalFields — 존재하지 않는 id → null(무변경)', () => {
+  assert.equal(setPersonLocalFields('p_missing', { tags: ['calm'] }), null);
+});
+
+test('savePerson 재저장 시 로컬 전용 tags/birthHour 유지 · 서버 payload 엔 미포함', () => {
+  const p = savePerson({ nickname: '보존', birth: '1993-03-03', relation: 'friend' });
+  setPersonLocalFields(p.id, { tags: ['meticulous'], birthHour: 14 });
+  globalThis.fetch = makeFetchStub(false);
+
+  // 멱등 병합 재저장(relation 변경).
+  savePerson({ nickname: '보존', birth: '1993-03-03', relation: 'work' });
+  const after = getPerson(p.id);
+  assert.deepEqual(after.tags, ['meticulous'], '재저장 후에도 tags 로컬 유지');
+  assert.equal(after.birthHour, 14, '재저장 후에도 birthHour 로컬 유지');
+
+  // ★ create best-effort payload 에 tags·birthHour 가 절대 실리지 않는다(프라이버시).
+  const createCall = globalThis.fetch.calls.find((c) => /action=create/.test(c.url));
+  assert.ok(createCall, 'create 동기 발생');
+  assert.equal('tags' in createCall.body, false, 'sync payload 에 tags 미유입');
+  assert.equal('birthHour' in createCall.body, false, 'sync payload 에 birthHour 미유입');
+});
+
+test('PERSON_TAGS 화이트리스트 고정(자유입력 금지 대상)', () => {
+  assert.deepEqual(PERSON_TAGS, ['cheerful', 'calm', 'meticulous', 'active', 'warm']);
+});
 
 test('localStorage 차단 시 in-memory 폴백으로 save/list/delete 동작', () => {
   globalThis.localStorage = makeBlockedStorage();

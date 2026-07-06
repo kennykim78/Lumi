@@ -26,6 +26,7 @@ import { buildShareData, buildSeatingShareData, shareOrDownload, downloadCard } 
 import { renderShareCard, renderSeatingCard } from './capture.js';
 import { applyLocaleText } from './localeText.js';
 import { joinUrlFor } from './urls.js';
+import { upgradePersonBirth } from './savedPeople.js';
 
 import { BirthInput } from './ui/BirthInput.js';
 
@@ -59,6 +60,27 @@ export function parseRoomId(search) {
     search || (typeof location !== 'undefined' ? location.search : '')
   );
   return qs.get('room');
+}
+
+/**
+ * W4-3 완성 초대 딥링크 파싱. /join.html?complete=<personId>.<token>
+ * → { personId, token } 또는 null(부재·형식 오류).
+ * ★ 페이로드 2요소(모두 '.' 미포함: p_+uuid·hex)만 — 태그·닉네임·birth·**ownerId 없음**(§7.7·
+ *   HIGH 수정: ownerId 링크 유출 시 수신자가 action=list 로 소유자 로스터 열람 가능 → 제거).
+ * @param {string} [search] location.search(테스트 주입)
+ * @returns {{personId:string, token:string}|null}
+ */
+export function parseCompletePayload(search) {
+  const qs = new URLSearchParams(
+    search || (typeof location !== 'undefined' ? location.search : '')
+  );
+  const raw = qs.get('complete');
+  if (!raw) return null;
+  const parts = raw.split('.');
+  if (parts.length !== 2) return null;
+  const [personId, token] = parts;
+  if (!personId || !token) return null;
+  return { personId, token };
 }
 
 function el(tag, className, text) {
@@ -416,12 +438,101 @@ function renderForm(root, roomId) {
   root.replaceChildren(wrap);
 }
 
+/** upgrade 에러코드 → 사용자 메시지 키(원인 구분). 그 외 complete.failed. */
+const COMPLETE_ERROR_KEY = {
+  forbidden: 'complete.forbidden',
+  invalid_birth: 'birth.invalid',
+  invalid_token: 'complete.forbidden',
+  network: 'join.error.network',
+  rate_limited: 'error.rateLimited',
+};
+function completeErrorMessage(res) {
+  const code = res && typeof res.error === 'string' ? res.error : '';
+  return t(COMPLETE_ERROR_KEY[code] || 'complete.failed');
+}
+
+/**
+ * W4-3 완성 랜딩(초대받은 당사자·다른 기기). 소유자 실명·태그·기존 데이터 미노출(당사자 노출 최소).
+ * 생일만 입력 → save.php upgrade(token 인증) → 성공 안내. 실패(403/400) graceful.
+ * ★ payload(personId·token)만 소비 — ownerId 미포함(링크 유출 차단·HIGH 수정)·소유자 PII 미표시.
+ * @param {HTMLElement} root
+ * @param {{personId:string, token:string}} payload
+ */
+function renderComplete(root, payload) {
+  const wrap = el('section', 'stack--loose stack');
+  wrap.appendChild(el('h1', 't-h1', t('complete.title')));
+  wrap.appendChild(el('p', 't-body-relaxed t-muted', t('complete.intro')));
+
+  const birth = BirthInput({
+    groupLabel: '',
+    birthLabel: t('birth.label'),
+    birthHint: t('birth.hint'),
+    showNickname: false, // 당사자 닉네임 미수집(소유자가 표시명 보유 · 최소 수집)
+    max: todayStr(), // 미래 생일 차단
+  });
+  wrap.appendChild(birth.el);
+
+  const note = el('p', 'form-note');
+  note.hidden = true;
+  wrap.appendChild(note);
+
+  const cta = el('button', 'btn btn--primary btn--block tap', t('complete.submit'));
+  cta.type = 'button';
+  wrap.appendChild(cta);
+
+  cta.addEventListener('click', async () => {
+    const { birth: b } = birth.read();
+    if (!b) {
+      note.hidden = false;
+      note.textContent = t('birth.label');
+      return;
+    }
+    if (!birth.isValid()) {
+      note.hidden = false;
+      note.textContent = t('birth.invalid');
+      return;
+    }
+    note.hidden = true;
+    cta.disabled = true;
+
+    const res = await upgradePersonBirth({
+      personId: payload.personId,
+      token: payload.token,
+      birth: b,
+    });
+    cta.disabled = false;
+
+    if (!res || res.error || !res.ok) {
+      note.hidden = false;
+      note.textContent = completeErrorMessage(res);
+      return;
+    }
+    renderCompleteDone(root);
+  });
+
+  root.replaceChildren(wrap);
+}
+
+/** 완성 성공 안내("완성됐어요"). 결과·소유자 PII 미노출(당사자 노출 금지). */
+function renderCompleteDone(root) {
+  const wrap = el('section', 'stack--loose stack');
+  wrap.appendChild(el('h1', 't-h1', t('complete.successTitle')));
+  wrap.appendChild(el('p', 't-body-relaxed t-muted', t('complete.successBody')));
+  root.replaceChildren(wrap);
+}
+
 export async function boot() {
   await initI18n();
   document.documentElement.lang = getLanguage();
   trackSessionStart({ language: getLanguage(), via: 'web_join' });
   const root = document.getElementById('app');
   if (!root) return;
+  // W4-3: 완성 초대 딥링크가 있으면 완성 랜딩(당사자 생일 입력) — room 합류보다 우선.
+  const complete = parseCompletePayload();
+  if (complete) {
+    renderComplete(root, complete);
+    return;
+  }
   renderForm(root, parseRoomId());
 }
 

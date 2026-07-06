@@ -91,6 +91,10 @@
 ## 발견 사항 기록란
 - **[W3 · INFO]** `lumi:reports`(구매 이력)에 제3자 생일이 로컬 at-rest로 저장(재열람 재계산용·savedPeople 동급·`clearAllLocal`+신규 `clearReports`로 삭제됨). 개인정보처리방침에 명시 1줄 + TTL(현재 FIFO 20·시간만료 없음) 고려 권장.
 - **[W3 · INFO]** 유료 리포트 재열람이 로컬 `lumi:reports` 레코드 기반으로 서버 페이월 재검증 없이 재계산 → 로컬 스토리지 위조 시 무결제 재열람 가능. 기존 P4 수용 부채(본문=클라 계산·서버 강제는 네이티브/성장 단계)와 동급 — W3 신규 악화 아님. 서버 강제는 네이티브 단계로 연기 유지.
+- **[W4 · HIGH→해결]** 초대 딥링크가 ownerId 유출 + `list`가 ownerId 단독 인증 → 링크 수신자가 소유자 전체 로스터(제3자 생일) 열람 가능이던 결함을 **수정 완료**(링크·upgrade에서 ownerId 제거·id=PK+token 인증). security-auditor 재감사 CONFIRM-CLOSED.
+- **[W4 · MED]** `api/save.php` 전 액션(create/list/invite/upgrade) **레이트리밋 부재**(room.php·report.php는 rate_limit 보유). 128bit 토큰이라 무차별은 비현실적이나 방어 심도로 `rate_limit()` 배선 권장(follow-up).
+- **[W4 · LOW]** `save_create` upsert가 pending `upgrade_token`을 정리하지 않음(재저장 후에도 이전 초대 토큰 잔존·단발성이라 무해). 필요시 create에서 `upgrade_token=NULL` 리셋 고려.
+- **[W4 · 부채]** api/save.php·sql/schema.sql 변경은 **php 런타임 미검증**(로컬 php 미설치) — 배포 단계 `php -l`+엔드포인트 스모크 필수. invite/upgrade E2E 서버 라운드트립도 배포 검증 대상.
 
 ## 이후 웨이브 예고 (착수 금지)
 N4 대화 스타일 대비 · R8 바이오리듬 관계 축 · R9 app.js 분할 · 케미 네트워크 그래프 · B7 출시 체크리스트 · B8(vi 번역·ASO 3층·lịch âm 게이트).

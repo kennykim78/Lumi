@@ -45,26 +45,28 @@ import { Roster } from './ui/Roster.js';
 import { SavePersonRow } from './ui/SavePersonRow.js';
 import { PersonCard } from './ui/PersonCard.js';
 import { ScoreGauge } from './ui/ScoreGauge.js';
-import { sortedBars, elementWheel } from './ui/charts.js';
+import { sortedBars, elementWheel, sparkline } from './ui/charts.js';
 import { ActionMentCard } from './ui/ActionMentCard.js';
 import { bandDot, axesToBarItems, directionCounts } from './signal.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack } from './contentClient.js';
 import { memo } from './engineCache.js';
-import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, getSelfGender, setSelfGender, clearSelfMemory } from './identity.js';
+import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, getSelfGender, setSelfGender, clearSelfMemory, getAnonId } from './identity.js';
 import { computeNumerology, computeSuri, nameSchemeOf } from './numerology.js';
 import { generateDaily } from '../engine/fortune.js';
 import { sajuProfile } from '../engine/saju.js';
 import { biorhythm, biorhythmBand } from '../engine/biorhythm.js';
 import { starSign } from '../engine/starsign.js';
 import { zodiacIndex } from '../engine/zodiac.js';
+import { zodiacHarmony } from '../engine/zodiacHarmony.js';
 import { drawTarot } from '../engine/tarot.js';
-import { listPeople, savePerson, deletePerson } from './savedPeople.js';
+import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths } from './savedPeople.js';
+import { resolutionOf, levelRank } from './resolution.js';
 import { applyLocaleText, resolveSlots } from './localeText.js';
 import { createRoom, getRoom, setRoomFlags, isError } from './roomClient.js';
 import { startPolling } from './poller.js';
 import { initPwa } from './pwa.js';
 import { renderTo as renderQrTo } from './qr.js';
-import { joinUrlFor } from './urls.js';
+import { joinUrlFor, completeUrlFor } from './urls.js';
 import { renderShareCard, renderSeatingCard } from './capture.js';
 import { computeBoard, BoardView, displayPeople } from './boardView.js';
 import { buildShareData, buildSeatingShareData, buildSummonShareData, shareOrDownload, downloadCard } from './share.js';
@@ -1862,7 +1864,7 @@ async function softRevealFull(room, resultSlot, situation) {
   markCoreComplete(); // 풀버전 해금 = 궁합 결과 도달 → drop_off 해제
 }
 
-function renderCouple() {
+function renderCouple(query = {}) {
   armDropOff('couple'); // 궁합 결과 도달 전 이탈 시 drop_off
   // P1-1 상황 렌즈: 친목=친구 톤, 소개팅=설렘 톤(제목·인트로 차등). 직접 진입이면 기본.
   const situation = _situation;
@@ -1908,6 +1910,15 @@ function renderCouple() {
   const coupleSelfHint = selfSavedHint();
   if (coupleSelfHint) wrap.appendChild(coupleSelfHint);
   wrap.appendChild(inputB.el);
+
+  // W4-1: #/couple?p=<저장 id> 프리셀렉트 — 사람 상세에서 "이 사람과 궁합". 전체 생일 보유자만
+  //   inputB 프리필(표시만 · 불변 #5 저장 미트리거 · reveal 시에만 결과·저장).
+  if (query && query.p) {
+    const preB = listPeople().find((p) => p && p.id === query.p);
+    if (preB && /^\d{4}-\d{2}-\d{2}$/.test(String(preB.birth || ''))) {
+      inputB.fill({ birth: preB.birth, nickname: preB.nickname || '' });
+    }
+  }
 
   // WAVE B ②: 저장 지인 빠른선택 칩(두 번째 사람) — 재입력 마찰 제거. 탭 시 inputB 폼 채움(표시만).
   //   불변 #5: 칩은 폼을 채울 뿐 저장/선택을 확정하지 않는다(reveal 시에만 결과·저장). 생일 있는 사람만.
@@ -3430,6 +3441,11 @@ function renderPeople() {
           person: p,
           anonymousLabel: t('people.anonymous'),
           relationLabel: personRelationLabel,
+          // W4-1: 표시명 탭 → 사람 상세 대시보드(#/people/<id>). 내부 id 는 콜백만 소비(미표시).
+          onOpen: (id) => {
+            location.hash = `#/people/${encodeURIComponent(id)}`;
+          },
+          openAriaLabel: t('personDetail.openLabel'),
           // F5(b) P7 서브 진입: 저장된 사람 → 프리셀렉트 curious(#/curious?p=<id>). 불변 #5 활용처.
           actionLabel: t('curious.peopleEntry'),
           onAction: (id) => {
@@ -3448,7 +3464,375 @@ function renderPeople() {
   };
   rerender();
 
+  // W4-3 pull-merge(best-effort·throw 0): 초대 완성분이 있으면 로컬 birth 갱신 후 목록 재렌더.
+  pullMergeBirths().then((n) => { if (n > 0) rerender(); }, () => {});
+
   return wrap;
+}
+
+/* ── W4-1 사람 상세 대시보드 (#/people/:id) + W4-2 입력 해상도 사다리 ─────────
+ * 4블록: ①오늘 신호(점수+행동 카드) ②7일 스파크라인 ③함께한 모임 ④궁합·리포트 바로가기.
+ * + 해상도 사다리(L1~L4·잠긴 축 🔒)·성향 태그(L1 로컬 전용).
+ * ★ 불변 #1: engine/api 미변경 — generatePairwise·zodiacHarmony·charts.js 재사용(읽기만).
+ * ★ 프라이버시: tags·birthHour 는 setPersonLocalFields(로컬 전용) 경로로만 갱신 →
+ *   bestEffortSync·공유 표면·GA4·URL 미유입(제3자 데이터 최소화·PDPL). */
+function renderPersonDetail(id) {
+  const decodedId = id ? decodeURIComponent(id) : '';
+  const wrap = el('section', 'stack--loose stack');
+
+  const person0 = getPerson(decodedId);
+  if (!person0) {
+    // graceful: 없는 id → 안내 + 목록 복귀(크래시 0).
+    wrap.appendChild(screenHeader(t('personDetail.title')));
+    wrap.appendChild(el('p', 't-body-relaxed t-muted', t('personDetail.notFound')));
+    const back = el('a', 'btn btn--ghost tap', t('personDetail.back'));
+    back.href = '#/people';
+    wrap.appendChild(back);
+    return wrap;
+  }
+
+  const displayName = person0.nickname || t('people.anonymous');
+  // GA4: 카테고리(relation)만 — 닉네임·생일·태그 미유입(PII 0).
+  track('person_detail_view', { relation: person0.relation || 'none' });
+
+  // 화면 전체 재렌더(태그 토글·생시 추가·self 게이트 통과 시 재호출).
+  const draw = () => {
+    const fresh = getPerson(decodedId) || person0; // 로컬 변경(태그·생시) 반영
+    const level = resolutionOf(fresh);
+    const rank = levelRank(level);
+    wrap.replaceChildren();
+    wrap.appendChild(screenHeader(displayName));
+    if (fresh.relation) {
+      wrap.appendChild(el('p', 't-caption t-muted', personRelationLabel(fresh.relation)));
+    }
+
+    // W4-2 해상도 사다리(항상). L3 이면 생시 추가 인라인(→L4).
+    wrap.appendChild(resolutionLadderSection(fresh, level, () => draw()));
+    // W4-3 완성 초대(생일 부재/부분 L1·L2 만) — 상대 당사자가 다른 기기에서 직접 생일 입력.
+    if (rank < 3) wrap.appendChild(personCompleteInviteSection(fresh, displayName));
+    // L1 성향 태그(항상 · 로컬 전용 · 엔진 신호 0 · 콘텐츠 팁).
+    wrap.appendChild(personTagsSection(fresh, () => draw()));
+
+    const self = getSelfPerson();
+    if (!self) {
+      // 신호 블록은 self 필요 → 인라인 게이트(강요 0 · getSoloUser 부산물 저장). 통과 시 재렌더.
+      wrap.appendChild(curiousSelfGate(() => draw()));
+      // self 없어도 ③모임 블록은 노출(닉네임 매칭 · self 불필요).
+      const meet = personMeetupsSection(fresh);
+      if (meet) wrap.appendChild(meet);
+      return;
+    }
+
+    // ① 오늘 신호(레벨별: L1 안내 · L2 띠 케미 · L3+ 궁합 점수+행동). async slot.
+    const signalSlot = el('div', 'stack');
+    wrap.appendChild(signalSlot);
+    fillPersonTodaySignal(self, fresh, level, signalSlot);
+
+    // ② 7일 스파크라인(L3+ · 전체 생일 필요).
+    if (rank >= 3) wrap.appendChild(personSparkSection(self, personFromRaw(fresh)));
+
+    // ③ 함께한 모임(닉네임 매칭 · 없으면 생략).
+    const meet = personMeetupsSection(fresh);
+    if (meet) wrap.appendChild(meet);
+
+    // ④ 궁합·리포트 바로가기(L3+).
+    if (rank >= 3) wrap.appendChild(personLinksSection(self, fresh, decodedId));
+  };
+  draw();
+
+  // W4-3 pull-merge(best-effort·throw 0): 초대 완성으로 서버 birth 가 로컬보다 완전해졌으면
+  // 로컬 birth 만 갱신(태그·birthHour 불변) → 해상도 상승 시 재렌더로 축 해금.
+  pullMergeBirths().then((n) => { if (n > 0) draw(); }, () => {});
+
+  return wrap;
+}
+
+/* W4-2 해상도 사다리 섹션 — 현재 해상도 배지 + 4단계(✓/🔒) + L3→L4 생시 추가.
+ * 색 단독 금지(계약 5): 상태는 아이콘(장식)+텍스트(sr-only)로 병기. 라벨 전부 t()(하드코딩 0). */
+const LADDER_STEPS = [
+  { labelKey: 'signal.ladder.l1' },
+  { labelKey: 'signal.ladder.l2' },
+  { labelKey: 'signal.ladder.l3' },
+  { labelKey: 'signal.ladder.l4' },
+];
+function resolutionLadderSection(person, level, onUpgrade) {
+  const rank = levelRank(level);
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('signal.ladder.title')));
+
+  const badge = el('span', 'today-card__lucky-chip t-label num', t('signal.ladder.badge', { n: rank }));
+  badge.setAttribute('data-emphasis', 'true');
+  section.appendChild(badge);
+  section.appendChild(el('p', 't-caption t-muted', t('signal.ladder.hint')));
+
+  const list = el('ul', 'ladder-steps stack--tight stack');
+  for (let i = 0; i < LADDER_STEPS.length; i++) {
+    const done = rank >= i + 1;
+    const li = el('li', 'ladder-step' + (done ? ' is-done' : ''));
+    const icon = el('span', 'ladder-step__icon', done ? '✓' : '🔒');
+    icon.setAttribute('aria-hidden', 'true');
+    const label = el('span', 'ladder-step__label t-body', t(LADDER_STEPS[i].labelKey));
+    const state = el('span', 'sr-only', done ? t('signal.ladder.unlocked') : t('signal.ladder.locked'));
+    li.append(icon, label, state);
+    list.appendChild(li);
+  }
+  section.appendChild(list);
+
+  // 전체 생일 보유(L3)면 생시 추가로 사주 정밀화(L4). 로컬 전용(setPersonLocalFields).
+  if (rank === 3) section.appendChild(personHourUpgrade(person, onUpgrade));
+  return section;
+}
+
+/* L3→L4 생시 추가(로컬 전용). setPersonLocalFields(birthHour) — 서버·공유·GA4 미유입. */
+function personHourUpgrade(person, onDone) {
+  const box = el('div', 'stack--tight stack');
+  box.appendChild(el('p', 't-caption t-faint', t('signal.ladder.addHour')));
+  const hourCtl = HourSelect({
+    label: t('settings.selfHour'),
+    unknownLabel: t('saju.hourUnknown'),
+    options: buildHourOptions(),
+    value: typeof person.birthHour === 'number' ? person.birthHour : null,
+  });
+  box.appendChild(hourCtl.el);
+  const btn = el('button', 'btn btn--ghost tap', t('signal.ladder.hourSave'));
+  btn.type = 'button';
+  btn.addEventListener('click', () => {
+    const h = hourCtl.read();
+    // 숫자면 저장, 모름/미선택이면 제거(3주 폴백). ★ 로컬 전용 — bestEffortSync 미호출.
+    setPersonLocalFields(person.id, { birthHour: typeof h === 'number' ? h : null });
+    onDone();
+  });
+  box.appendChild(btn);
+  return box;
+}
+
+/* W4-3 완성 초대 딥링크 — 생일 부재/부분(L1·L2) 사람에게 링크를 보내 당사자가 직접 생일 입력.
+ * ★ 프라이버시(§7.7·HIGH 수정): 초대 페이로드 = personId·token 2요소만(completeUrlFor) —
+ *   태그·닉네임·birth·**ownerId 미포함**(ownerId 유출 시 수신자가 action=list 로 소유자 로스터
+ *   열람 가능 → 제거). GA4 에는 relation 만(토큰·birth·태그 미유입). displayName 은 화면 표시만. */
+function personCompleteInviteSection(person, displayName) {
+  void displayName; // 소유자 화면 문맥용(초대 페이로드·공유 텍스트엔 미주입 — PII 격리)
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('signal.invite.title')));
+  section.appendChild(el('p', 't-caption t-muted', t('signal.invite.desc')));
+
+  const note = el('p', 'form-note');
+  note.hidden = true;
+  const linkSlot = el('div', 'stack--tight stack');
+
+  const btn = el('button', 'btn btn--primary btn--block tap', t('signal.invite.button'));
+  btn.type = 'button';
+  btn.addEventListener('click', async () => {
+    note.hidden = true;
+    btn.disabled = true;
+    const res = await requestInviteToken(person.id);
+    btn.disabled = false;
+    if (!res || res.error || !res.token) {
+      note.hidden = false;
+      note.textContent = t('signal.invite.failed');
+      return;
+    }
+    // GA4: relation 만 — token·birth·태그 미유입(프라이버시).
+    track('person_invite_create', { relation: person.relation || 'none' });
+    const link = completeUrlFor(person.id, res.token);
+    mountInviteLink(linkSlot, link);
+    btn.hidden = true; // 발급 후 버튼 숨김(링크·QR 노출)
+  });
+
+  section.append(btn, linkSlot, note);
+  return section;
+}
+
+/* 발급된 완성 링크 표시: 읽을 수 있는 텍스트 + QR(다른 기기 스캔) + 공유/복사(navigator.share→clipboard).
+ * ★ 공유 title/text 는 소유자·상대 PII 무포함 일반 문구(t) — 링크 URL 도 id·token 만(프라이버시). */
+function mountInviteLink(container, link) {
+  const box = el('div', 'room-code');
+  const qrBox = el('div', 'room-code__qr');
+  qrBox.setAttribute('role', 'img');
+  qrBox.setAttribute('aria-label', t('signal.invite.qrHint'));
+  renderQrTo(qrBox, link);
+
+  const linkText = el('div', 'room-code__link', link);
+  linkText.setAttribute('aria-label', link);
+
+  const shareBtn = el('button', 'btn btn--ghost btn--block tap', t('signal.invite.shareLabel'));
+  shareBtn.type = 'button';
+  shareBtn.addEventListener('click', async () => {
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        await navigator.share({
+          title: t('signal.invite.shareTitle'),
+          text: t('signal.invite.shareText'),
+          url: link,
+        });
+        return;
+      }
+    } catch {
+      /* 취소·미지원 → 복사 폴백 */
+    }
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(link);
+        shareBtn.textContent = t('signal.invite.copied');
+        setTimeout(() => { shareBtn.textContent = t('signal.invite.shareLabel'); }, 2000);
+      }
+    } catch {
+      /* 무음 — 링크 텍스트로 수동 복사 가능 */
+    }
+  });
+
+  const hint = el('p', 'room-code__hint', t('signal.invite.qrHint'));
+  box.append(qrBox, linkText, shareBtn, hint);
+  container.replaceChildren(box);
+}
+
+/* W4-2 L1 성향 태그 — 중립 어휘 화이트리스트 칩(PERSON_TAGS→signal.tag.*). 자유입력 금지.
+ * ★ 콘텐츠 팁만·엔진 신호 미생성·로컬 전용(setPersonLocalFields·서버/공유/GA4 미유입). */
+function personTagsSection(person, onChange) {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('signal.tags.title')));
+  section.appendChild(el('p', 't-caption t-faint', t('signal.tags.note')));
+  const current = new Set(Array.isArray(person.tags) ? person.tags : []);
+  const chips = el('div', 'roster__list');
+  for (const tag of PERSON_TAGS) {
+    const on = current.has(tag);
+    const chip = el('button', 'btn btn--ghost tap' + (on ? ' is-selected' : ''), t('signal.tag.' + tag));
+    chip.type = 'button';
+    chip.setAttribute('aria-pressed', String(on));
+    chip.addEventListener('click', () => {
+      const set = new Set(current);
+      if (set.has(tag)) set.delete(tag);
+      else set.add(tag);
+      // ★ 로컬 전용 저장 — 서버/공유/GA4/URL 미유입(제3자 주관 평가 격리).
+      setPersonLocalFields(person.id, { tags: [...set] });
+      onChange();
+    });
+    chips.appendChild(chip);
+  }
+  section.appendChild(chips);
+  return section;
+}
+
+/* ① 오늘 신호(레벨별) — L1 안내(엔진 0) · L2 띠 케미(zodiacHarmony) · L3+ 궁합 점수+행동 카드.
+ * async: L3+ 행동 카드가 scenario 팩 로드. 결정론: memo(persondetail:정렬페어:date). */
+async function fillPersonTodaySignal(self, person, level, slot) {
+  const rank = levelRank(level);
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('personDetail.todaySignal')));
+  const displayName = person.nickname || t('people.anonymous');
+
+  if (rank <= 1) {
+    // L1: 생일 없음 → 엔진 신호 0(생일 추가 안내만).
+    section.appendChild(el('p', 't-body t-muted', t('personDetail.needBirthForSignal')));
+    slot.replaceChildren(section);
+    return;
+  }
+
+  const date = todayStr();
+  const tp = personFromRaw(person);
+
+  if (rank === 2) {
+    // L2: 연도만 → 띠 케미(zodiacHarmony)만. 월일 필요 축(별자리·오행·사주·타로) 잠금.
+    const zh = zodiacHarmony(self.zodiac, tp.zodiac);
+    const box = el('div', 'box-alt stack--tight');
+    box.appendChild(el('div', 'today-card__section-label t-label t-muted', t('signal.zodiacHarmony.title')));
+    box.appendChild(el('p', 't-body', t('signal.zodiacHarmony.' + zh.key)));
+    section.appendChild(box);
+    section.appendChild(el('p', 't-caption t-faint', t('personDetail.lockedMoreSignals')));
+    slot.replaceChildren(section);
+    return;
+  }
+
+  // L3+: 전체 궁합 점수(밴드 도트+숫자) + 행동 카드(relation 톤).
+  const sortedKey = [self.id, tp.id].sort().join('|');
+  const pw = memo(`persondetail:${sortedKey}:${date}`, () =>
+    generatePairwise(self, tp, date, { chemistry: [] })
+  );
+  section.appendChild(personScoreRow(displayName, pw.score));
+
+  // 행동 카드: work→work, 그 외→friend 시나리오 멘트(카테고리 동사 톤). 결정론 seed.
+  const cat = person.relation === 'work' ? 'work' : 'friend';
+  const scenarioPack = await loadScenarioPack(getLanguage());
+  const seed = hashSeed(`persondetail:${sortedKey}:${date}`);
+  const ment = actionMentSection(cat, scenarioPack, displayName, seed);
+  if (ment) section.appendChild(ment);
+
+  slot.replaceChildren(section);
+}
+
+/* ② 7일 스파크라인 — 과거 7일 각 날짜 generatePairwise(무저장·결정론) → charts.sparkline.
+ * 최고/최저 수치 병기(계약 5 · charts 가 hi/lo 만 텍스트). */
+function personSparkSection(self, tp) {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('personDetail.sparkTitle')));
+  const points = historyPointsFor(self, tp);
+  const values = points.map((p) => p.value);
+  const hi = values.length ? Math.max(...values) : 0;
+  const lo = values.length ? Math.min(...values) : 0;
+  const aria = t('personDetail.sparkAria', { hi, lo });
+  const holder = el('div', 'chart-holder');
+  holder.innerHTML = sparkline({ points, ariaLabel: aria, highlightLast: true });
+  section.appendChild(holder);
+  return section;
+}
+
+/* 과거 7일(오늘-6 → 오늘) 각 날짜를 ctx 로 generatePairwise 재계산(무저장).
+ * ★ 순수 재계산(엔진 소비만·저장 0). score 결정론 → 같은 페어·주간 동일(forecastPointsFor 역방향). */
+function historyPointsFor(a, b) {
+  const enginePack = { chemistry: [] };
+  const base = new Date(`${todayStr()}T00:00:00`);
+  const pts = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(base.getTime() - i * 86400000);
+    const p = (nn) => String(nn).padStart(2, '0');
+    const ctx = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    const pw = generatePairwise(a, b, ctx, enginePack);
+    pts.push({ value: pw.score });
+  }
+  return pts;
+}
+
+/* ③ 함께한 모임 — listHistory 에서 이 사람(닉네임) 이 참여한 스냅샷 매칭 → #/history/:roomId 링크.
+ * 스냅샷은 표시명만 저장(생일·id 없음) → 닉네임으로만 매칭. 없으면 null(섹션 생략). */
+function personMeetupsSection(person) {
+  const nick = person.nickname;
+  if (!nick) return null; // 닉네임 없으면 스냅샷 매칭 불가(의도)
+  const matches = listHistory().filter(
+    (h) => h && Array.isArray(h.memberNicknames) && h.memberNicknames.includes(nick)
+  );
+  if (matches.length === 0) return null;
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('personDetail.meetupsTitle')));
+  const list = el('div', 'stack--tight stack');
+  for (const h of matches) {
+    const link = el('a', 'card person-card tap');
+    link.href = `#/history/${encodeURIComponent(h.roomId)}`;
+    link.appendChild(el('div', 'person-card__name t-label', h.date || t('history.detailTitle')));
+    const others = (h.memberNicknames || []).filter((nm) => nm !== nick);
+    if (others.length) {
+      link.appendChild(el('div', 'person-card__relation t-caption t-muted', others.join(', ')));
+    }
+    list.appendChild(link);
+  }
+  section.appendChild(list);
+  return section;
+}
+
+/* ④ 궁합·리포트 바로가기 — #/couple?p=<id>(프리셀렉트) + 리포트 CTA 인라인(퍼널 재사용).
+ * pairKey=hex(원시 생년 미노출). self·상대 full birth 보유(L3+ 게이트) 전제. */
+function personLinksSection(self, personRaw, id) {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('personDetail.linksTitle')));
+
+  const coupleLink = el('a', 'btn btn--primary btn--block tap', t('personDetail.coupleLink'));
+  coupleLink.href = `#/couple?p=${encodeURIComponent(id)}`;
+  section.appendChild(coupleLink);
+
+  const tp = personFromRaw(personRaw);
+  const ctx = todayStr();
+  const pairKey = pairKeyHex(self.id, tp.id, ctx);
+  section.appendChild(reportCta(pairKey, { a: self, b: tp, ctx, situation: null }));
+  return section;
 }
 
 /**
@@ -4018,7 +4402,7 @@ function resolve(hash) {
       // W1-5: ?s=<situation> 있으면 상황 복원(친목/소개팅 렌즈). couple 은 emphasis 미사용.
       return () => {
         if (q.s) _situation = q.s;
-        return renderCouple();
+        return renderCouple(q); // W4-1: ?p=<저장 id> → 상대(B) 프리셀렉트
       };
     case 'curious':
       // 💭 P7 일방향 관계 카드. 홈 상황 그리드 미노출(서브 진입으로만) · ?p=<id> 타깃 프리셀렉트.
@@ -4028,7 +4412,8 @@ function resolve(hash) {
     case 'share':
       return () => renderShare();
     case 'people':
-      return () => renderPeople();
+      // W4-1: #/people/:id → 사람 상세 대시보드. seg[1] 없으면 목록.
+      return seg[1] ? () => renderPersonDetail(seg[1]) : () => renderPeople();
     case 'history':
       return () => renderHistory(seg[1]); // 지난 모임 상세(:roomId)
     case 'settings':

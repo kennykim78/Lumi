@@ -15,3 +15,19 @@ export function joinUrlFor(roomId) {
   base.searchParams.set('room', roomId);
   return base.toString();
 }
+
+/**
+ * W4-3 완성 초대 딥링크(다른 기기에서 당사자가 생일 입력). join.html?complete=<payload>.
+ * ★ 프라이버시(§7.7·HIGH 수정): 페이로드 = personId·token 2요소만 — 태그·닉네임·birth·**ownerId
+ *   미포함**. ownerId(anon id)를 링크에 넣으면 수신자가 그 ownerId 로 action=list 를 호출해
+ *   소유자의 전체 로스터(제3자 생일)를 열람할 수 있어 제거했다. personId 가 서버 PK(전역 유일)라
+ *   token 인증만으로 단일 행 특정. 두 값 모두 '.' 미포함(p_+uuid·hex)이라 '.' 결합(join 측 2분할).
+ * @param {string} personId 완성 대상 SavedPerson id(서버 PK)
+ * @param {string} token invite 액션이 발급한 단발성 토큰(32-hex)
+ * @returns {string} 절대 URL(현재 문서 기준 해석)
+ */
+export function completeUrlFor(personId, token) {
+  const base = new URL('join.html', location.href);
+  base.searchParams.set('complete', `${personId}.${token}`);
+  return base.toString();
+}

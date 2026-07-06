@@ -425,7 +425,60 @@
       "title": "더 깊은 분석이 기다려요",
       "locked": "남은 분석 {n}개 잠김",
       "cta": "리포트에서 전부 열어보기"
+    },
+    "zodiacHarmony": {
+      "title": "띠 케미",
+      "samhap": "삼합 — 결이 자연스럽게 맞는 든든한 조합이에요",
+      "yukhap": "육합 — 서로 은근히 끌어당기는 짝이에요",
+      "chung": "충 — 부딪히는 만큼 서로를 흔들어 깨우는 사이예요",
+      "hyung": "형 — 긴장이 자극이 되기도 하는 관계예요",
+      "hae": "해 — 오해가 생기기 쉬우니 대화로 풀어가요",
+      "none": "담백하게 무난한 띠 케미예요"
+    },
+    "ladder": {
+      "title": "정보 해상도",
+      "badge": "해상도 {n}/4",
+      "hint": "정보를 더할수록 더 깊은 케미가 열려요",
+      "unlocked": "열림",
+      "locked": "잠김",
+      "l1": "이름·성향 메모",
+      "l2": "생년 → 띠 케미",
+      "l3": "월·일 → 다섯 신호",
+      "l4": "생시 → 사주 정밀",
+      "addHour": "생시를 더하면 사주가 정밀해져요",
+      "hourSave": "생시 저장"
+    },
+    "tags": {
+      "title": "성향 메모",
+      "note": "이 기기에만 저장돼요 · 케미 계산에는 쓰이지 않아요"
+    },
+    "tag": {
+      "cheerful": "유쾌한",
+      "calm": "차분한",
+      "meticulous": "꼼꼼한",
+      "active": "활발한",
+      "warm": "따뜻한"
+    },
+    "invite": {
+      "title": "링크 보내 완성하기",
+      "desc": "생일을 몰라도 괜찮아요. 상대가 직접 입력하면 다섯 신호가 열려요.",
+      "button": "완성 링크 만들기",
+      "failed": "링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.",
+      "shareLabel": "링크 공유",
+      "shareTitle": "케미 완성하기",
+      "shareText": "생일을 입력하면 우리 케미가 열려요.",
+      "copied": "복사됨",
+      "qrHint": "상대 기기에서 링크를 열거나 QR을 스캔하면 돼요."
     }
+  },
+  "complete": {
+    "title": "누군가 당신과의 케미를 완성하려 해요",
+    "intro": "생일만 입력하면 완성돼요. 다른 정보는 필요 없어요.",
+    "submit": "생일 입력하고 완성",
+    "successTitle": "완성됐어요",
+    "successBody": "고마워요. 이 화면은 닫아도 돼요.",
+    "forbidden": "링크가 만료되었거나 이미 사용되었어요.",
+    "failed": "완성하지 못했어요. 잠시 후 다시 시도해 주세요."
   },
   "share": {
     "title": "공유 카드",
@@ -550,6 +603,20 @@
     "todayScore": "케미 {score}",
     "todayEmpty": "생년월일을 넣으면 오늘 잘 맞는 사람을 알려드려요",
     "todayNone": "오늘은 함께 볼 사람이 아직 없어요"
+  },
+  "personDetail": {
+    "title": "사람 카드",
+    "notFound": "저장한 사람을 찾을 수 없어요",
+    "back": "사람 목록으로",
+    "openLabel": "자세히 보기",
+    "todaySignal": "오늘 신호",
+    "needBirthForSignal": "생년월일을 더하면 오늘 신호를 볼 수 있어요",
+    "lockedMoreSignals": "월·일을 더하면 다섯 신호가 열려요",
+    "sparkTitle": "지난 7일 흐름",
+    "sparkAria": "지난 7일 케미 추이 · 최고 {hi}, 최저 {lo}",
+    "meetupsTitle": "함께한 모임",
+    "linksTitle": "더 보기",
+    "coupleLink": "이 사람과 궁합 보기"
   },
   "settings": {
     "title": "설정",

@@ -1038,6 +1038,47 @@ svg {
   padding: 0 var(--space-lg);
   flex: 0 0 auto;
 }
+/* W4-1 표시명 = 상세 진입 버튼(링크형). 색 단독 아님 → 밑줄로도 탭 가능 표시. */
+.person-card__open {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  color: var(--color-text);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── W4-2 입력 해상도 사다리 ────────────────────────────────────── */
+.ladder-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ladder-step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--space-2xl);
+  color: var(--color-text-muted);
+}
+.ladder-step.is-done {
+  color: var(--color-text);
+}
+.ladder-step__icon {
+  flex: 0 0 auto;
+  width: var(--space-lg);
+  text-align: center;
+  line-height: 1;
+}
+/* 성향 태그 칩 선택 상태 — 색 단독 아님(aria-pressed 로 스크린리더 전달) + 보더/톤 대비. */
+.btn.is-selected,
+.btn[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
 
 /* ── A11y / utility ────────────────────────────────────────────── */
 .tap {

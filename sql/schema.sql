@@ -55,11 +55,24 @@ CREATE TABLE IF NOT EXISTS saved_people (
   nickname    VARCHAR(40)   DEFAULT NULL,
   relation    ENUM('friend','partner','work','group')
                             NOT NULL DEFAULT 'friend',
+  -- ★ 완성 초대(W4-3): 생일 부재/부분인 사람을, 소유자가 "완성 링크"를 보내
+  --   상대 당사자가 자기 생일을 직접 입력하면 birth 를 업그레이드(크로스 디바이스 seam).
+  --   invite 시 랜덤 hex 토큰 발급·저장(≥128bit), upgrade 시 토큰 일치 → birth 만 UPDATE +
+  --   토큰 NULL 무효화(단발성·재사용 차단). NULL = 초대 없음/이미 소진.
+  --   ★ 프라이버시: 토큰은 응답 외 로그 금지, upgrade 응답에 birth/nickname 에코 금지.
+  upgrade_token VARCHAR(64)  DEFAULT NULL,
   created_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_owner (owner_id),                     -- list(owner) 스코프 조회
   UNIQUE KEY uniq_owner_person (owner_id, nickname, birth)  -- 멱등: owner당 동일인 1행
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ── 마이그레이션(W4-3): 기존 배포된 saved_people 에 upgrade_token 추가 ──────────
+-- 신규 배포는 위 CREATE 에 컬럼이 포함되므로 불필요. 이미 saved_people 이 존재하는
+-- 기존 배포에서만 아래 ALTER 를 1회 실행(멱등 아님 — 중복 실행 시 에러, 존재 확인 후 실행).
+--   ALTER TABLE saved_people
+--     ADD COLUMN upgrade_token VARCHAR(64) DEFAULT NULL AFTER relation;
+-- (인덱스 불필요: upgrade 는 PK(id)+owner_id+token 3중 WHERE 로 단일 행만 조회 — idx 미필요.)
 
 -- ── reports: 유료 관계 리포트 주문 (B5 · Cafe24 PG) ─────────────────
 -- ★ 프라이버시: 원시 생년월일 컬럼 없음 — pair_key 는 정렬 페어의 해시(제3자 최소화).

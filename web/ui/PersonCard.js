@@ -16,18 +16,32 @@
  * @param {(id:string) => void} [opts.onDelete] 삭제 실행(호출부가 deletePerson+재렌더)
  * @param {string} [opts.actionLabel] 부가 액션 라벨(t() 값) — onAction 과 함께(예 P7 "오늘의 흐름")
  * @param {(id:string) => void} [opts.onAction] 부가 액션 실행(호출부가 라우팅 등). 내부 id 는 호출부만 소비(미표시)
+ * @param {(id:string) => void} [opts.onOpen] 카드 열기(W4-1 사람 상세 대시보드 진입). 있으면 표시명이
+ *   버튼이 되어 상세로 라우팅. 내부 id 는 콜백 인자로만 전달(카드에 미표시).
+ * @param {string} [opts.openAriaLabel] onOpen 시 이름 버튼 aria-label(t() 값)
  * @returns {HTMLElement}
  */
-export function PersonCard({ person, anonymousLabel = '', relationLabel, deleteLabel = '', onDelete, actionLabel = '', onAction }) {
+export function PersonCard({ person, anonymousLabel = '', relationLabel, deleteLabel = '', onDelete, actionLabel = '', onAction, onOpen, openAriaLabel = '' }) {
   const el = document.createElement('article');
   el.className = 'card person-card';
 
   const body = document.createElement('div');
   body.className = 'person-card__body';
 
-  const name = document.createElement('span');
-  name.className = 'person-card__name t-label';
-  name.textContent = (person && person.nickname) ? person.nickname : anonymousLabel;
+  const displayName = (person && person.nickname) ? person.nickname : anonymousLabel;
+  // onOpen 있으면 표시명 = 상세 진입 버튼(접근성: aria-label 별도 · 색 단독 아님 → 밑줄/링크 스타일).
+  let name;
+  if (typeof onOpen === 'function') {
+    name = document.createElement('button');
+    name.type = 'button';
+    name.className = 'person-card__name person-card__open t-label tap';
+    if (openAriaLabel) name.setAttribute('aria-label', `${openAriaLabel}: ${displayName}`);
+    name.addEventListener('click', () => onOpen(person.id));
+  } else {
+    name = document.createElement('span');
+    name.className = 'person-card__name t-label';
+  }
+  name.textContent = displayName;
   body.appendChild(name);
 
   // relation 라벨(있을 때만). 색만 의미전달 금지 → 텍스트로.

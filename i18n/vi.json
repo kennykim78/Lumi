@@ -425,7 +425,60 @@
       "title": "[VI-TODO] Phân tích sâu hơn đang chờ",
       "locked": "[VI-TODO] Còn {n} phân tích đang khóa",
       "cta": "[VI-TODO] Mở tất cả trong báo cáo"
+    },
+    "zodiacHarmony": {
+      "title": "[VI-TODO] 띠 케미",
+      "samhap": "[VI-TODO] 삼합 — 결이 자연스럽게 맞는 든든한 조합이에요",
+      "yukhap": "[VI-TODO] 육합 — 서로 은근히 끌어당기는 짝이에요",
+      "chung": "[VI-TODO] 충 — 부딪히는 만큼 서로를 흔들어 깨우는 사이예요",
+      "hyung": "[VI-TODO] 형 — 긴장이 자극이 되기도 하는 관계예요",
+      "hae": "[VI-TODO] 해 — 오해가 생기기 쉬우니 대화로 풀어가요",
+      "none": "[VI-TODO] 담백하게 무난한 띠 케미예요"
+    },
+    "ladder": {
+      "title": "[VI-TODO] 정보 해상도",
+      "badge": "[VI-TODO] 해상도 {n}/4",
+      "hint": "[VI-TODO] 정보를 더할수록 더 깊은 케미가 열려요",
+      "unlocked": "[VI-TODO] 열림",
+      "locked": "[VI-TODO] 잠김",
+      "l1": "[VI-TODO] 이름·성향 메모",
+      "l2": "[VI-TODO] 생년 → 띠 케미",
+      "l3": "[VI-TODO] 월·일 → 다섯 신호",
+      "l4": "[VI-TODO] 생시 → 사주 정밀",
+      "addHour": "[VI-TODO] 생시를 더하면 사주가 정밀해져요",
+      "hourSave": "[VI-TODO] 생시 저장"
+    },
+    "tags": {
+      "title": "[VI-TODO] 성향 메모",
+      "note": "[VI-TODO] 이 기기에만 저장돼요 · 케미 계산에는 쓰이지 않아요"
+    },
+    "tag": {
+      "cheerful": "[VI-TODO] 유쾌한",
+      "calm": "[VI-TODO] 차분한",
+      "meticulous": "[VI-TODO] 꼼꼼한",
+      "active": "[VI-TODO] 활발한",
+      "warm": "[VI-TODO] 따뜻한"
+    },
+    "invite": {
+      "title": "[VI-TODO] 링크 보내 완성하기",
+      "desc": "[VI-TODO] 생일을 몰라도 괜찮아요. 상대가 직접 입력하면 다섯 신호가 열려요.",
+      "button": "[VI-TODO] 완성 링크 만들기",
+      "failed": "[VI-TODO] 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.",
+      "shareLabel": "[VI-TODO] 링크 공유",
+      "shareTitle": "[VI-TODO] 케미 완성하기",
+      "shareText": "[VI-TODO] 생일을 입력하면 우리 케미가 열려요.",
+      "copied": "[VI-TODO] 복사됨",
+      "qrHint": "[VI-TODO] 상대 기기에서 링크를 열거나 QR을 스캔하면 돼요."
     }
+  },
+  "complete": {
+    "title": "[VI-TODO] 누군가 당신과의 케미를 완성하려 해요",
+    "intro": "[VI-TODO] 생일만 입력하면 완성돼요. 다른 정보는 필요 없어요.",
+    "submit": "[VI-TODO] 생일 입력하고 완성",
+    "successTitle": "[VI-TODO] 완성됐어요",
+    "successBody": "[VI-TODO] 고마워요. 이 화면은 닫아도 돼요.",
+    "forbidden": "[VI-TODO] 링크가 만료되었거나 이미 사용되었어요.",
+    "failed": "[VI-TODO] 완성하지 못했어요. 잠시 후 다시 시도해 주세요."
   },
   "share": {
     "title": "Thẻ chia sẻ",
@@ -550,6 +603,20 @@
     "todayScore": "Hợp {score}",
     "todayEmpty": "Nhập ngày sinh để biết ai hợp với bạn hôm nay",
     "todayNone": "Hôm nay chưa có ai để xem cùng"
+  },
+  "personDetail": {
+    "title": "[VI-TODO] 사람 카드",
+    "notFound": "[VI-TODO] 저장한 사람을 찾을 수 없어요",
+    "back": "[VI-TODO] 사람 목록으로",
+    "openLabel": "[VI-TODO] 자세히 보기",
+    "todaySignal": "[VI-TODO] 오늘 신호",
+    "needBirthForSignal": "[VI-TODO] 생년월일을 더하면 오늘 신호를 볼 수 있어요",
+    "lockedMoreSignals": "[VI-TODO] 월·일을 더하면 다섯 신호가 열려요",
+    "sparkTitle": "[VI-TODO] 지난 7일 흐름",
+    "sparkAria": "[VI-TODO] 지난 7일 케미 추이 · 최고 {hi}, 최저 {lo}",
+    "meetupsTitle": "[VI-TODO] 함께한 모임",
+    "linksTitle": "[VI-TODO] 더 보기",
+    "coupleLink": "[VI-TODO] 이 사람과 궁합 보기"
   },
   "settings": {
     "title": "Cài đặt",

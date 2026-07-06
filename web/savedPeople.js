@@ -19,12 +19,21 @@
 
 import { getAnonId } from './identity.js';
 import { apiUrl } from './apiBase.js';
+import { hasFullBirth } from './resolution.js';
 
 /** localStorage 사람 목록 키. */
 const PEOPLE_KEY = 'lumi:people';
 
 /** relation 화이트리스트(서버 enum 과 동일 — 그 외는 저장 시 undefined 로 정규화). */
 const RELATIONS = ['friend', 'partner', 'work', 'group'];
+
+/**
+ * 성향 태그 화이트리스트(W4-2 L1) — 중립 어휘 고정 목록(자유입력 금지). 구조 키만
+ * (라벨은 i18n signal.tag.<key> 소유). ★ 제3자 주관 평가라 로컬 전용 — bestEffortSync·
+ * 공유 표면·GA4·URL 에 절대 유입 금지(엔진 미진입 · 콘텐츠 팁만).
+ * @type {string[]}
+ */
+export const PERSON_TAGS = ['cheerful', 'calm', 'meticulous', 'active', 'warm'];
 
 /** localStorage 차단 시 프로세스 수명 폴백(리로드 전까지만 안정). */
 let _memoryPeople = null;
@@ -104,7 +113,7 @@ function makeId() {
 /**
  * api/save.php URL. apiBase(배포 seam) 경유 — 미설정 시 이 모듈 기준 상대 해석
  * (→ /api/save.php, docroot=repo 루트 전제, 회귀 0).
- * @param {string} action create|list|delete
+ * @param {string} action create|list|delete|invite|upgrade
  * @returns {URL}
  */
 function endpoint(action) {
@@ -184,6 +193,63 @@ export function savePerson(input = {}) {
   return saved;
 }
 
+/** 태그 배열 정규화: 화이트리스트 교집합·중복 제거(입력 순서 보존). @param {*} tags @returns {string[]} */
+function normalizeTags(tags) {
+  if (!Array.isArray(tags)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const tRaw of tags) {
+    const tag = String(tRaw);
+    if (PERSON_TAGS.includes(tag) && !seen.has(tag)) {
+      seen.add(tag);
+      out.push(tag);
+    }
+  }
+  return out;
+}
+
+/**
+ * ★ 로컬 전용 필드 갱신(W4-2 L1 태그 · L4 생시). savePerson 과 달리 **bestEffortSync 를
+ * 절대 부르지 않는다** — tags(제3자 주관 평가)·birthHour(생시)는 서버·공유·GA4 미유입(프라이버시).
+ * 로컬 진실원(localStorage lumi:people)에만 병합한다. id 미존재 시 null(무변경).
+ *
+ * @param {string} id 저장 id
+ * @param {{tags?:string[], birthHour?:(number|null)}} patch 로컬 전용 패치
+ *   - tags: 화이트리스트(PERSON_TAGS) 교집합만 저장. 빈 배열이면 태그 제거.
+ *   - birthHour: 0..23 이면 저장, null 이면 제거(3주 폴백).
+ * @returns {SavedPerson|null} 갱신된 항목(사본) 또는 null
+ */
+export function setPersonLocalFields(id, patch = {}) {
+  const list = readAll();
+  const idx = list.findIndex((p) => p && p.id === id);
+  if (idx < 0) return null;
+
+  const next = { ...list[idx] };
+  if ('tags' in patch) {
+    const tags = normalizeTags(patch.tags);
+    if (tags.length > 0) next.tags = tags;
+    else delete next.tags;
+  }
+  if ('birthHour' in patch) {
+    const h = patch.birthHour;
+    if (typeof h === 'number' && Number.isInteger(h) && h >= 0 && h <= 23) next.birthHour = h;
+    else delete next.birthHour;
+  }
+  list[idx] = next;
+  writeAll(list); // ★ 로컬만 — bestEffortSync 미호출(생시·태그 서버 미전송)
+  return { ...next };
+}
+
+/**
+ * 단일 사람 조회(진실원=로컬). 없으면 null.
+ * @param {string} id 저장 id
+ * @returns {SavedPerson|null}
+ */
+export function getPerson(id) {
+  const found = readAll().find((p) => p && p.id === id);
+  return found ? { ...found } : null;
+}
+
 /**
  * 사람 삭제(로컬 진실원). best-effort 서버 delete(throw 0).
  * @param {string} id 저장 id
@@ -199,4 +265,93 @@ export function deletePerson(id) {
   bestEffortSync('delete', { ownerId: getAnonId(), id });
 
   return removed;
+}
+
+/* ── W4-3 완성 초대 딥링크(소유자↔당사자 다기기) ─────────────────────────────
+ * bestEffortSync 와 달리 응답을 소비한다(토큰·병합 결과 필요). 그러나 계약은 동일 —
+ * 실패(네트워크·파싱)는 throw 하지 않고 { error } 로 반환(호출부가 graceful 처리).
+ * ★ 프라이버시: 초대 페이로드는 ownerId·personId(·token) 만 — 태그·닉네임·birth 미전송. */
+
+/**
+ * 응답을 소비하는 POST(throw 0). 성공/HTTP에러 body 를 그대로 반환, 네트워크/파싱 실패는 { error }.
+ * @param {string} action invite|upgrade|list
+ * @param {object} body
+ * @returns {Promise<object>} 파싱된 JSON 또는 { error }
+ */
+async function postAction(action, body) {
+  if (typeof fetch !== 'function') return { error: 'network' };
+  let res;
+  try {
+    res = await fetch(endpoint(action), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify(body),
+      cache: 'no-cache',
+    });
+  } catch {
+    return { error: 'network' };
+  }
+  try {
+    const data = await res.json();
+    return data && typeof data === 'object' ? data : { error: 'bad_response' };
+  } catch {
+    return { error: 'bad_response' };
+  }
+}
+
+/**
+ * ① 완성 초대 토큰 발급(소유자). 자기 소유 person 에 단발성 토큰을 받아 완성 링크를 만든다.
+ * ★ 요청 = { ownerId(=본인 anonId), personId } 만 — 태그·닉네임·birth 미전송(§7.7 프라이버시).
+ * @param {string} personId 완성 대상 SavedPerson id
+ * @returns {Promise<{token:string}|{error:string, message?:string}>}
+ */
+export function requestInviteToken(personId) {
+  return postAction('invite', { ownerId: getAnonId(), personId });
+}
+
+/**
+ * ② 초대받은 당사자(비-owner)가 자기 생일을 입력해 SavedPerson birth 를 업그레이드.
+ * ★ 인증은 token 일치(서버 upgrade·personId 는 서버 PK). 응답에 제3자 PII 에코 없음({ok:true} 만).
+ * ★ 프라이버시(HIGH 수정): ownerId 를 보내지 않는다 — 초대 링크에서 ownerId 제거(수신자의
+ *   action=list 로스터 열람 벡터 차단). personId(PK)+token 만으로 서버가 단일 행 특정·인증.
+ * @param {{personId:string, token:string, birth:string}} opts
+ * @returns {Promise<{ok:true}|{error:string, message?:string}>}
+ */
+export function upgradePersonBirth({ personId, token, birth } = {}) {
+  return postAction('upgrade', { personId, token, birth });
+}
+
+/**
+ * ③ 소유자 pull-merge — 서버(save.php list)의 birth 가 로컬보다 완전하면(로컬 L1/L2 → 서버 full)
+ * 로컬 savedPeople 의 **birth 만** 갱신한다. 태그·birthHour·relation·nickname 등 로컬 필드는 보존
+ * (초대 완성으로 birth 가 채워졌을 때 대시보드 축을 해금하는 용도). best-effort·throw 0.
+ * ★ 서버 nickname/relation 을 끌어오지 않는다 — birth 해상도 상승만(로컬 우선 원칙).
+ * @returns {Promise<number>} 병합된 사람 수(0=변경 없음)
+ */
+export async function pullMergeBirths() {
+  const data = await postAction('list', { ownerId: getAnonId() });
+  if (!data || data.error || !Array.isArray(data.people)) return 0;
+
+  const serverById = new Map();
+  for (const s of data.people) {
+    if (s && s.id) serverById.set(s.id, s);
+  }
+
+  const list = readAll();
+  let merged = 0;
+  let changed = false;
+  for (let i = 0; i < list.length; i++) {
+    const local = list[i];
+    if (!local || !local.id) continue;
+    const server = serverById.get(local.id);
+    if (!server) continue;
+    // birth 해상도 상승만: 로컬 부분(L1/L2) → 서버 완전 생일. birth 외 필드는 로컬 보존.
+    if (hasFullBirth(server.birth) && !hasFullBirth(local.birth)) {
+      list[i] = { ...local, birth: String(server.birth) };
+      merged++;
+      changed = true;
+    }
+  }
+  if (changed) writeAll(list);
+  return merged;
 }

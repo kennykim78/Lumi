@@ -1,6 +1,6 @@
 <?php
 /**
- * LUMI — 사람 저장 백엔드 (B6-3). ?action=create|list|delete
+ * LUMI — 사람 저장 백엔드 (B6-3). ?action=create|list|delete|invite|upgrade
  * ★ 프라이버시(PDPL·불변 #5): 로컬(localStorage)이 진실원 — 서버는 익명 owner 스코프
  *   백업 seam 일 뿐. best-effort(실패해도 클라 UX 무중단). 타인 조회 API 없음.
  *
@@ -36,8 +36,14 @@ switch ($action) {
     case 'delete':
         save_delete();
         break;
+    case 'invite':
+        save_invite();
+        break;
+    case 'upgrade':
+        save_upgrade();
+        break;
     default:
-        json_out(['error' => 'unknown_action', 'message' => 'action 은 create|list|delete'], 400);
+        json_out(['error' => 'unknown_action', 'message' => 'action 은 create|list|delete|invite|upgrade'], 400);
 }
 
 /** 입력 읽기: JSON body 우선, 없으면 폼/쿼리(room.php 패턴 재사용). */
@@ -100,6 +106,16 @@ function valid_person_id(?string $s): bool
     }
     // 서버 gen_id 폴백(hex 24) 및 구 클라 호환.
     return (bool) preg_match('/^[a-f0-9]{8,32}$/', $s);
+}
+
+/**
+ * 완성 초대 토큰 검증(★ W4-3). invite 가 발급하는 random_bytes(16)→hex(32자·소문자).
+ * 형식·문자셋만 가드(SQL 은 prepared·주입 무관). VARCHAR(64) 여유로 32~64 수용.
+ *   → 미인증/쓰레기 토큰은 여기서 400, 형식은 맞으나 미일치는 upgrade 에서 403.
+ */
+function valid_token(?string $s): bool
+{
+    return $s !== null && (bool) preg_match('/^[a-f0-9]{32,64}$/', $s);
 }
 
 /** nickname 정규화: 트림 + 길이 상한(40, VARCHAR(40) 정합). 빈문자 → null. */
@@ -236,4 +252,91 @@ function save_delete(): void
     );
 
     json_out(['deleted' => $stmt->rowCount() > 0]);
+}
+
+/**
+ * invite: {ownerId, personId} → 그 owner 소유의 person 행에 단발성 완성 토큰 발급·저장.
+ * ★ owner 스코프 강제(IDOR): WHERE 에 owner_id 동반 → 자기 소유 person 에만 토큰 부여.
+ * ★ 엔트로피: random_bytes(16) = 128bit → hex 32자(추측 불가·단발성).
+ * ★ PDPL/데이터 최소화: 응답은 {token} 만 — birth·nickname·relation·제3자 PII 미포함.
+ *   토큰은 응답 바디로만 반환하고 서버 로그에 남기지 않는다(error_log 미호출).
+ * 행 없음(미소유/부재) → 404(존재 여부 누출 최소, 거부와 동일 취급).
+ * 재발급: 같은 person 에 다시 invite → 토큰 회전(이전 토큰 무효). 항상 새 random 이라
+ *   UPDATE affected rows ≥ 1(행 존재 시) → rowCount 로 존재 판정.
+ */
+function save_invite(): void
+{
+    $ownerId  = input('ownerId');
+    $personId = input('personId');
+
+    if (!valid_owner($ownerId)) {
+        json_out(['error' => 'invalid_owner'], 400);
+    }
+    if (!valid_person_id($personId)) {
+        json_out(['error' => 'invalid_id'], 400);
+    }
+
+    $token = bin2hex(random_bytes(16)); // 128-bit 엔트로피, hex 32자(소문자)
+
+    // owner 스코프 UPDATE — 자기 소유 person 행에만 토큰 저장(prepared, 보간 0).
+    // 다른 컬럼(birth/nickname/relation) 불변 — upgrade_token 만 세팅.
+    $stmt = q(
+        'UPDATE saved_people SET upgrade_token = ? WHERE id = ? AND owner_id = ?',
+        [$token, $personId, $ownerId]
+    );
+
+    if ($stmt->rowCount() < 1) {
+        // 미소유/부재 — 토큰은 저장되지 않았다(행 없음). 존재 여부 누출 최소.
+        json_out(['error' => 'not_found'], 404);
+    }
+
+    json_out(['token' => $token]);
+}
+
+/**
+ * upgrade: {personId, token, birth} → 초대받은 당사자(비-owner)가 자기 생일 입력.
+ * ★ 인증 = 토큰 일치(owner 세션 아님). 초대받은 사람은 다른 익명 사용자이므로 owner 스코프
+ *   검증이 아니라, 딥링크 페이로드(personId·token)로 특정된 단일 행을 token 으로 인증.
+ * ★ 프라이버시(HIGH 수정): ownerId 를 받지/요구하지 않는다. 초대 링크에서 ownerId 를 제거해
+ *   링크 수신자가 그 ownerId 로 action=list 로 소유자의 전체 로스터(제3자 생일)를 열람하는
+ *   deanonymization 벡터를 차단. id 가 PK(전역 유일)라 (id, upgrade_token) 만으로 단일 행 특정.
+ * ★ 최소 권한: WHERE (id, upgrade_token) 2중 일치 → 정확히 1행. SET 은 birth + upgrade_token=NULL
+ *   만 → nickname/relation/owner **불변**(birth 외 변조 불가).
+ * ★ 단발성: upgrade_token=NULL 로 무효화 → 재사용 차단. 저장된 토큰이 NULL 이면
+ *   `upgrade_token = ?` 가 NULL 비교(항상 non-true)라 매칭 실패 → 소진 토큰 재사용 방어.
+ * 검증: token 형식(400) → 미일치/소진/부재는 UPDATE 0행 → 403(아무 것도 안 함).
+ * ★ PDPL: 응답 {ok:true} 만 — birth/nickname 등 제3자 PII 에코 0. 로그에 token/birth 미기록.
+ */
+function save_upgrade(): void
+{
+    $personId = input('personId');
+    $token    = input('token');
+    $birth    = input('birth');
+
+    if (!valid_person_id($personId)) {
+        json_out(['error' => 'invalid_id'], 400);
+    }
+    if (!valid_token($token)) {
+        json_out(['error' => 'invalid_token'], 400);
+    }
+    // create 와 동일한 birth 검증 재사용(YYYY-MM-DD·checkdate·합리 연도·미래 차단).
+    if ($birth === null || $birth === '' || !valid_birth($birth)) {
+        json_out(['error' => 'invalid_birth'], 400);
+    }
+
+    // 토큰 일치 시에만 birth 갱신 + 토큰 단발 무효화(prepared, 보간 0). id=PK + token 인증.
+    // affected rows: birth 동일해도 upgrade_token→NULL 변경이 있어 매칭 시 항상 ≥ 1.
+    $stmt = q(
+        'UPDATE saved_people
+            SET birth = ?, upgrade_token = NULL
+          WHERE id = ? AND upgrade_token = ?',
+        [$birth, $personId, $token]
+    );
+
+    if ($stmt->rowCount() < 1) {
+        // 토큰 미일치/소진/행 부재 → 아무 것도 변경 안 됨(권한 없음).
+        json_out(['error' => 'forbidden'], 403);
+    }
+
+    json_out(['ok' => true]);
 }
