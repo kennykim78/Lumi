@@ -15,6 +15,7 @@ import {
   isSpicyOptedOut,
   setSpicyOptOut,
 } from './settingsStore.js';
+import { loadFlags, flag } from './flags.js';
 import {
   trackSessionStart,
   trackSituationSelect,
@@ -1820,8 +1821,9 @@ async function startSoftLock(self, resultSlot, situation, selfDisplay) {
   const waiting = el('p', 't-caption t-faint', t('couple.waitingPartner'));
   // W3-3 티저 잠금(소프트잠금 반쪽 결과 포함) — 심층 분석 개수 잠금 프리뷰.
   //   소프트잠금의 "해금" = 상대 합류이므로 탭 → 초대 코드로 스크롤(리포트 CTA 부재 맥락).
+  // O1: premiumEnabled=false(예: VN) 면 유료 심층 리포트 티저 미노출.
   const halfTeaser =
-    situation !== 'bond'
+    flag('premiumEnabled') && situation !== 'bond'
       ? reportTeaserLock({ a: selfPerson, ctx: roomId, situation }, () => scrollToReportCta(codeEl))
       : null;
   resultSlot.replaceChildren(...[half, halfTeaser, codeEl, waiting].filter(Boolean));
@@ -2236,14 +2238,16 @@ function renderCouple(query = {}) {
     }
     // W3-3 티저 잠금(무료 결과 → 유료 퍼널). 리포트 CTA 를 먼저 만들어 스크롤 타깃으로 연결.
     //   bond(친목)=우정 프레이밍 → 연애/관계 심층 리포트 티저 미노출(프레이밍 일관). date/default 만.
-    const ctaBox = reportCta(pairKey, { a: pa, b: pb, ctx, situation });
-    if (situation !== 'bond') {
+    // O1: premiumEnabled=false(예: VN) 면 리포트 CTA·티저 잠금 전부 미노출(코드 수정 0·config만).
+    const premium = flag('premiumEnabled');
+    const ctaBox = premium ? reportCta(pairKey, { a: pa, b: pb, ctx, situation }) : null;
+    if (premium && situation !== 'bond') {
       resultChildren.push(
         reportTeaserLock({ a: pa, b: pb, ctx, situation }, () => scrollToReportCta(ctaBox)),
       );
     }
     resultChildren.push(savePeopleSection, ctaBox);
-    resultSlot.replaceChildren(...resultChildren);
+    resultSlot.replaceChildren(...resultChildren.filter(Boolean));
     markCoreComplete(); // 궁합 결과 도달 → drop_off 해제
     cta.textContent = t('couple.again');
   });
@@ -4279,10 +4283,13 @@ function personLinksSection(self, personRaw, id) {
   coupleLink.href = `#/couple?p=${encodeURIComponent(id)}`;
   section.appendChild(coupleLink);
 
-  const tp = personFromRaw(personRaw);
-  const ctx = todayStr();
-  const pairKey = pairKeyHex(self.id, tp.id, ctx);
-  section.appendChild(reportCta(pairKey, { a: self, b: tp, ctx, situation: null }));
+  // O1: premiumEnabled=false(예: VN) 면 리포트 CTA 미노출(결제 퍼널 부재 국가).
+  if (flag('premiumEnabled')) {
+    const tp = personFromRaw(personRaw);
+    const ctx = todayStr();
+    const pairKey = pairKeyHex(self.id, tp.id, ctx);
+    section.appendChild(reportCta(pairKey, { a: self, b: tp, ctx, situation: null }));
+  }
   return section;
 }
 
@@ -5082,6 +5089,7 @@ function mountViewportNotice() {
 
 export async function boot() {
   await initI18n(); // navigator.language 자동 감지
+  await loadFlags(getCountry()); // O1: country 기능 플래그 1회 로드·캐시(실패=안전 기본값)
   document.documentElement.lang = getLanguage();
   mountViewportNotice(); // W8-1: 넓은 뷰포트 안내(모바일 미노출)
   const savedCount = listPeople().length;

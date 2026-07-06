@@ -6,5 +6,11 @@
     "forceLoginBanned": false,
     "skip5s": false,
     "dataMinimization": false
+  },
+  "features": {
+    "premiumEnabled": true,
+    "spicyDefault": false,
+    "lunarCalendar": false,
+    "installPrompt": true
   }
 }

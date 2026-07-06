@@ -10,6 +10,7 @@
  * @module web/pwa
  */
 import { t } from './i18nClient.js';
+import { flag } from './flags.js';
 
 const VISIT_KEY = 'lumi:visits';
 const SNOOZE_KEY = 'lumi:installSnoozeUntil';
@@ -281,6 +282,8 @@ export function initPwa() {
   registerServiceWorker();
   const visits = bumpVisits();
   if (typeof window === 'undefined') return;
+  // O1: installPrompt=false 인 country 는 설치 유도 배너/가이드 억제(SW·테마색은 유지).
+  if (!flag('installPrompt')) return;
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault(); // 브라우저 기본 미니바 억제 → 우리 조건부 배너로
