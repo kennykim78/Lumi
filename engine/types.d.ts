@@ -5,6 +5,14 @@
  * 엔진(engine/*.js)·웹(web/)·백엔드(api/) 가 공유하는 단일 진실원.
  * 불변 #1: 엔진은 국가·로케일 무관 — 구조(domain/band/persona/element/relation)만.
  * 텍스트는 content/, 띠 라벨은 locale/ 에만 존재한다.
+ *
+ * ── 신호 명명 계층 (Signal Naming Map · W0-2) ──────────────────────────────
+ * 아래 구조 키(zodiacHarmony·bossForecast·coworkerIndex 등)는 "근거층" — UI 제목에
+ * 직접 노출하지 않는다. UI 제목·섹션·버튼은 관계 "신호층" 어휘(케미·흐름·타이밍)를
+ * 쓰며 i18n 키는 signal.* 아래에 둔다. 매핑 SSOT: .Lumi_doc/lumi-signal-map.md
+ * (예: bossForecast→"충돌/상생 신호" signal.clash.* · zodiacHarmony→"케미 신호"
+ *  signal.chemistry.axis.* · coworkerIndex→"동료 케미 지수" signal.coworker.*).
+ * 제목 키에 fortune. 접두 신설 금지(작업지시서 계약 4).
  */
 
 /* ── 원시 도메인 타입 ───────────────────────────────────────────── */
