@@ -54,7 +54,7 @@ const flat = (obj, prefix = "", acc = new Set()) => {
 // contentSchema  = genuine, BLOCKING schema violations (parse/required/enum/token/manifest)
 // contentCoverage = ko-only authoring gaps — WARN only (expected; must NOT block a commit)
 // contentVersion  = _versions.json manifest notes (missing manifest warns; malformed blocks via contentSchema)
-const out = { usedUndefined: [], unused: [], localeParity: [], contentSchema: [], contentCoverage: [], contentVersion: [], viTodoUnregistered: [], viTodoStale: [], notes: [] };
+const out = { usedUndefined: [], unused: [], localeParity: [], contentSchema: [], contentCoverage: [], contentVersion: [], viTodoUnregistered: [], viTodoStale: [], brandGuard: [], brandSoft: [], poolShallow: [], contentDup: [], notes: [] };
 
 // ---- 1. i18n key sets -------------------------------------------------
 const i18nDir = join(ROOT, "i18n");
@@ -231,6 +231,92 @@ if (locales.includes("vi")) {
   }
 }
 
+// ---- 5. content/ko quality lints (O3 — brand guard · pool depth · dup) --
+//   Deterministic, content-only, ko-scoped. Runtime re-exposure avoidance is
+//   FORBIDDEN (불변 #3), so depth-of-pool is the quality lever, not de-dup at draw.
+//     · brandGuard  → BLOCKING under --content-strict (§5 금칙어 hard fail)
+//     · brandSoft   → advisory (조심하세요 = 사람 대상 한정; 행동/소비 대상은 허용)
+//     · poolShallow → WARN only (never blocks) — shallow cell inventory
+//     · contentDup  → WARN only (never blocks) — exact + normalized-near dups
+//   Forbidden-term SSOT = .Lumi_doc/lumi-brand-bible.md §5 (표가 정본; 여기서 재정의 금지).
+if (locales.includes("ko")) {
+  const KO = join(contentDir, "ko");
+  const koFiles = readdirSync(KO).filter((f) => /\.json$/.test(f) && !f.startsWith("_"));
+  const readKo = (f) => { try { return JSON.parse(readFileSync(join(KO, f), "utf8")); } catch { return null; } };
+
+  // -- (a) Brand Guard — machine check of brand-bible §5 left column ------
+  const BRAND_RULES = [
+    { re: /반드시/, alt: "~할 가능성이 있어요 / ~하기 좋은 날" },
+    { re: /100\s*%/, alt: "가능성 표현으로" },
+    { re: /확실합니다/, alt: "분명해요 / ~한 결" },
+    { re: /절대/, alt: "단정 대신 가능성" },
+    { re: /운명을?\s*바(꿉|꾸)/, alt: "오늘의 흐름 / 타이밍" },
+    { re: /정해져\s*있(습니다|어요|다)/, alt: "오늘의 흐름 / 타이밍" },
+    { re: /불행/, alt: "오늘은 잠시 거리 / 내일이 더 좋아요" },
+    { re: /저주/, alt: "오늘은 잠시 거리 / 내일이 더 좋아요" },
+    { re: /성공\s*확률/, alt: "다가가기 좋은 타이밍" },
+    { re: /안\s*맞는\s*사람/, alt: "오늘은 각자의 하루" },
+    { re: /피해야\s*할\s*사람/, alt: "오늘은 각자의 하루" },
+  ];
+  const SOFT_RE = /조심하세요/; // §5 "(사람 대상)" 한정 — behavior/spend caution is allowed
+  for (const f of koFiles) {
+    const raw = readFileSync(join(KO, f), "utf8");
+    raw.split(/\r?\n/).forEach((line, i) => {
+      for (const rule of BRAND_RULES) {
+        const m = line.match(rule.re);
+        if (m) out.brandGuard.push(`ko/${f}:${i + 1} "${m[0].trim()}" (§5 금지 → ${rule.alt})`);
+      }
+      if (SOFT_RE.test(line)) out.brandSoft.push(`ko/${f}:${i + 1} "조심하세요" (§5 사람 대상 한정 — 행동/소비 대상이면 허용)`);
+    });
+  }
+
+  // -- (b) Pool depth — curated spec (daily ≥10 · low-freq ≥6) ------------
+  //   Only whole-unit draw pools; composed-slot / structural packs are excluded
+  //   (depth guaranteed by composition, not raw pool size). See content/GUIDE.md.
+  const groupCount = (items, keys) => {
+    const c = {};
+    for (const it of items) { const k = keys.map((x) => it[x] ?? "-").join("|"); c[k] = (c[k] || 0) + 1; }
+    return c;
+  };
+  const flagCells = (cells, min, label) => {
+    for (const [k, n] of Object.entries(cells)) if (n < min) out.poolShallow.push(`${label} ${k} = ${n} (<${min})`);
+  };
+  const fortune = readKo("fortune.json");
+  if (Array.isArray(fortune)) flagCells(groupCount(fortune.filter((x) => x.persona === "general"), ["domain", "band"]), 10, "ko/fortune.json[general·daily] domain|band");
+  const chem = readKo("chemistry.json");
+  if (Array.isArray(chem)) flagCells(groupCount(chem, ["kind", "tone", "situation"]), 6, "ko/chemistry.json[board] kind|tone|situation");
+  const actions = readKo("actions.json");
+  if (Array.isArray(actions)) flagCells(groupCount(actions, ["domain", "persona"]), 6, "ko/actions.json[lowfreq] domain|persona");
+  const leafPools = (node, path, acc) => {
+    if (Array.isArray(node)) { if (node.every((x) => typeof x === "string")) acc.push([path, node.length]); else node.forEach((x, i) => leafPools(x, `${path}[${i}]`, acc)); return; }
+    if (node && typeof node === "object") for (const [k, v] of Object.entries(node)) leafPools(v, path ? `${path}.${k}` : k, acc);
+  };
+  for (const [f, min, tier] of [["daily-people.json", 10, "daily"], ["timeline.json", 10, "daily"], ["delta.json", 6, "lowfreq"], ["relationship.json", 6, "lowfreq"]]) {
+    const d = readKo(f); if (!d) continue;
+    const pools = []; leafPools(d, "", pools);
+    for (const [p, n] of pools) if (n < min) out.poolShallow.push(`ko/${f}[${tier}] ${p} = ${n} (<${min})`);
+  }
+
+  // -- (c) Duplicate lint — exact + normalized-near (space/josa/punct) ----
+  const normDup = (s) => s.replace(/\s+/g, "").replace(/[.,!?~…·"'’‘“”()\-]/g, "").replace(/(은|는|이|가|을|를|와|과|의|에|도|만|께|요)$/, "");
+  const collectStr = (node, acc) => {
+    if (typeof node === "string") { if (/[가-힣]/.test(node) && node.length > 8) acc.push(node); return; }
+    if (Array.isArray(node)) { node.forEach((x) => collectStr(x, acc)); return; }
+    if (node && typeof node === "object") for (const v of Object.values(node)) collectStr(v, acc);
+  };
+  for (const f of koFiles) {
+    const d = readKo(f); if (!d) continue;
+    const arr = []; collectStr(d, arr);
+    const exact = new Map(), near = new Map();
+    for (const s of arr) {
+      exact.set(s, (exact.get(s) || 0) + 1);
+      const n = normDup(s); if (!near.has(n)) near.set(n, new Set()); near.get(n).add(s);
+    }
+    for (const [s, n] of exact) if (n > 1) out.contentDup.push(`ko/${f}: exact ×${n} "${s.slice(0, 46)}"`);
+    for (const [, set] of near) if (set.size > 1) out.contentDup.push(`ko/${f}: near-dup "${[...set].map((x) => x.slice(0, 30)).join(" | ")}"`);
+  }
+}
+
 // ---- render -----------------------------------------------------------
 if (!localeFiles.length && !locales.length) {
   const msg = "Lumi Contract\n" + "─".repeat(46) + "\nNo i18n/ or content/ yet (greenfield) — nothing to check.";
@@ -240,10 +326,12 @@ if (!localeFiles.length && !locales.length) {
 }
 
 // exit code: default gate blocks on used-but-undefined t() keys; --content-strict
-// blocks on genuine content-pack schema violations AND unregistered vi [VI-TODO]
-// debt cells (W5-3). Default mode judgement is unchanged (still only usedUndefined).
+// blocks on genuine content-pack schema violations, unregistered vi [VI-TODO]
+// debt cells (W5-3), AND ko Brand-Guard §5 forbidden-term hits (O3). Default mode
+// judgement is UNCHANGED (still only usedUndefined). poolShallow/contentDup/brandSoft
+// are WARN-only in BOTH modes — they never affect the exit code.
 const exitCode = CONTENT_STRICT
-  ? ((out.contentSchema.length + out.viTodoUnregistered.length) ? 1 : 0)
+  ? ((out.contentSchema.length + out.viTodoUnregistered.length + out.brandGuard.length) ? 1 : 0)
   : (out.usedUndefined.length ? 1 : 0);
 
 if (JSON_OUT) { console.log(JSON.stringify(out, null, 2)); process.exit(exitCode); }
@@ -259,20 +347,28 @@ if (CONTENT_STRICT) {
   console.log(`Lumi Contract — content-strict (schema-only, ${locales.length} locale(s))`);
   sec("content-pack SCHEMA violations (BLOCKING)", out.contentSchema, "✗");
   sec("unregistered vi [VI-TODO] cells (BLOCKING — add to _todo-manifest.json)", out.viTodoUnregistered, "✗");
+  sec("ko Brand-Guard §5 금칙어 (BLOCKING — brand-bible §5)", out.brandGuard, "✗");
+  sec("ko brand advisory — 조심하세요 사람 대상 확인 (warn)", out.brandSoft, "·");
+  sec("ko shallow content pools — O3 depth (warn)", out.poolShallow, "·");
+  sec("ko duplicate / near-duplicate lines — O3 (warn)", out.contentDup, "·");
   sec("stale vi manifest entries (translated/removed — prune)", out.viTodoStale, "·");
   sec("content coverage — ko-only authoring gaps (warn)", out.contentCoverage, "·");
   sec("content version manifest (_versions.json) (warn)", out.contentVersion, "·");
   console.log("─".repeat(46));
-  const strictBad = out.contentSchema.length + out.viTodoUnregistered.length;
+  const strictBad = out.contentSchema.length + out.viTodoUnregistered.length + out.brandGuard.length;
   console.log(strictBad
-    ? `${strictBad} blocking issue(s) (${out.contentSchema.length} schema + ${out.viTodoUnregistered.length} unregistered vi stub) — commit blocked. Fix the ✗ sections.`
-    : "No content schema violations or unregistered vi stubs. ✓ (coverage/version/stale items above are non-blocking warnings)");
+    ? `${strictBad} blocking issue(s) (${out.contentSchema.length} schema + ${out.viTodoUnregistered.length} unregistered vi stub + ${out.brandGuard.length} brand §5) — commit blocked. Fix the ✗ sections.`
+    : "No schema / vi-stub / brand-§5 violations. ✓ (advisory·pool·dup·coverage·version·stale items above are non-blocking warnings)");
   process.exit(exitCode);
 }
 
 console.log(`Lumi Contract — base locale: ${baseLocale || "(none)"}, ${usedKeys.size} t() key(s) used`);
 sec("used-but-undefined (runtime missing-key risk)", out.usedUndefined, "✗");
 sec("content-pack schema violations", out.contentSchema, "✗");
+sec("ko Brand-Guard §5 금칙어 (blocking under --content-strict)", out.brandGuard, "·");
+sec("ko brand advisory — 조심하세요 사람 대상 확인", out.brandSoft, "·");
+sec("ko shallow content pools (O3 depth — warn)", out.poolShallow, "·");
+sec("ko duplicate / near-duplicate lines (O3 — warn)", out.contentDup, "·");
 sec("content coverage gaps (ko-only authoring)", out.contentCoverage, "·");
 sec("content version manifest (_versions.json)", out.contentVersion, "·");
 sec("unregistered vi [VI-TODO] cells (blocking under --content-strict)", out.viTodoUnregistered, "·");
