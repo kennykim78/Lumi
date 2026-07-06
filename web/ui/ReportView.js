@@ -26,6 +26,8 @@
  * @param {(direction:string)=>string} [opts.breakdownDirLabel]  기여 방향 라벨(up/flat/down)
  * @param {string} [opts.hourBadge]  시주 정밀 배지(t('report.hourHabit.badge'))
  * @param {string} [opts.tocTitle]  목차 제목(t('report.toc.title'))
+ * @param {string} [opts.lensTitle]  카테고리 렌즈 콜아웃 제목(t('report.lens.title',{category})) — report.lens 있을 때만 렌더
+ * @param {string} [opts.focusBadge]  핵심 국면 배지(t('report.lens.focusBadge')) — lens.focus 매칭 phase 헤더에 1개
  * @returns {HTMLElement}
  */
 export function ReportView(opts) {
@@ -43,6 +45,8 @@ export function ReportView(opts) {
     breakdownDirLabel,
     hourBadge = '',
     tocTitle = '',
+    lensTitle = '',
+    focusBadge = '',
   } = opts || {};
 
   const el = document.createElement('section');
@@ -60,8 +64,11 @@ export function ReportView(opts) {
   const toc = []; // { id, label }
   const body = []; // 순서대로 append 할 섹션 노드
 
-  /** 제목 + 본문 문단 1개짜리 섹션(text 빈 → null). TOC 에 등록. */
-  function textSection(key, labelText, text) {
+  /**
+   * 제목 + 본문 문단 1개짜리 섹션(text 빈 → null). TOC 에 등록.
+   * badgeText 주어지면 제목 옆 배지 1개(핵심 국면 강조 등) — 색만 의미전달 금지(텍스트 병기).
+   */
+  function textSection(key, labelText, text, badgeText) {
     if (!text) return;
     const anchor = `${uid}-${key}`;
     const block = document.createElement('article');
@@ -72,13 +79,48 @@ export function ReportView(opts) {
     heading.className = 'report-view__section-title t-h2';
     heading.textContent = labelText;
 
+    if (badgeText) {
+      // hourHabit 과 동일한 head 래핑 규약(제목 + 배지) 재사용 — 토큰 일관.
+      block.className += ' report-view__section--focus';
+      const head = document.createElement('div');
+      head.className = 'report-view__section-head';
+      head.appendChild(heading);
+      const badge = document.createElement('span');
+      badge.className = 'report-view__badge report-view__badge--focus t-label';
+      badge.textContent = badgeText;
+      head.appendChild(badge);
+      block.appendChild(head);
+    } else {
+      block.appendChild(heading);
+    }
+
     const p = document.createElement('p');
     p.className = 'report-view__section-body t-body-relaxed';
     p.textContent = text;
 
-    block.append(heading, p);
+    block.appendChild(p);
     body.push(block);
     if (labelText) toc.push({ id: anchor, label: labelText });
+  }
+
+  // ── 카테고리 렌즈 콜아웃(2b) — 리포트 최상단. report.lens 있을 때만(부재 → 미렌더·회귀 0).
+  //    상황(bond/date/work…) 프레이밍 제목 + 프레이밍 문장 1개. 기존 카드 토큰 재사용(인라인 hex 0).
+  const lens = report.lens;
+  if (lens && lens.text) {
+    const lensBox = document.createElement('aside');
+    lensBox.className = 'report-view__lens';
+    lensBox.id = `${uid}-lens`;
+    if (lensTitle) {
+      const lTitle = document.createElement('div');
+      lTitle.className = 'report-view__lens-title t-label t-muted';
+      lTitle.textContent = lensTitle;
+      lensBox.appendChild(lTitle);
+    }
+    const lBody = document.createElement('p');
+    lBody.className = 'report-view__lens-body t-body-relaxed';
+    lBody.textContent = lens.text;
+    lensBox.appendChild(lBody);
+    el.appendChild(lensBox);
   }
 
   // ── 헤더: 점수 + band chip ─────────────────────────────────────
@@ -168,10 +210,13 @@ export function ReportView(opts) {
   }
 
   // ── phases(연애/우정/일 국면) ────────────────────────────────────
+  //    렌즈 focus(love/friend/work)에 해당하는 국면 헤더에만 "핵심" 배지 1개(과하지 않게).
+  //    focus 없거나 focusBadge 라벨 없으면 배지 미부착(기존 렌더 동일).
   if (report.phases) {
-    textSection('phaseLove', labels.phaseLove, report.phases.love);
-    textSection('phaseFriend', labels.phaseFriend, report.phases.friend);
-    textSection('phaseWork', labels.phaseWork, report.phases.work);
+    const focus = lens && focusBadge ? lens.focus : '';
+    textSection('phaseLove', labels.phaseLove, report.phases.love, focus === 'love' ? focusBadge : '');
+    textSection('phaseFriend', labels.phaseFriend, report.phases.friend, focus === 'friend' ? focusBadge : '');
+    textSection('phaseWork', labels.phaseWork, report.phases.work, focus === 'work' ? focusBadge : '');
   }
 
   // ── dialog(대화 처방: 추천/피할 말 — 대비 스타일) ────────────────

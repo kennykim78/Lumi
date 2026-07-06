@@ -384,6 +384,23 @@ svg {
   color: var(--token-good-fg);
 }
 
+/* 카테고리 렌즈 콜아웃(2b) — 리포트 최상단 상황 프레이밍(그림자 대신 톤차이+hairline). */
+.report-view__lens {
+  padding: var(--space-lg);
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.report-view__lens-title {
+  text-transform: none;
+}
+.report-view__lens-body {
+  color: var(--color-text);
+}
+
 /* breakdown — 5축 기여(색+기호▲■▼+라벨 병기 · 색만 의미전달 금지). */
 .report-breakdown {
   list-style: none;

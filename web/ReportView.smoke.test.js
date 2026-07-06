@@ -118,7 +118,20 @@ const OPTS = {
   breakdownDirLabel: (d) => tr('report.breakdown.' + d),
   hourBadge: tr('report.hourHabit.badge'),
   tocTitle: tr('report.toc.title'),
+  focusBadge: tr('report.lens.focusBadge'),
 };
+
+// reportResult 의 lens 로컬라이즈 + lensTitle 조립(2b) 재현.
+function buildDisplayLens(report) {
+  const facts = report.facts;
+  const localize = (txt) => applyLocaleText(resolveSlots(txt, facts, tr), 'ko');
+  const base = buildDisplay(report);
+  if (!report.lens) return { display: base, lensTitle: '' };
+  const lens = { ...report.lens, text: report.lens.text ? localize(report.lens.text) : report.lens.text };
+  const CAT = { bored: 'situation.bored', bond: 'situation.bond', party: 'situation.party', date: 'situation.date', work: 'situation.work' };
+  const lensTitle = tr('report.lens.title').replace('{category}', tr(CAT[lens.situation] || CAT.date));
+  return { display: { ...base, lens }, lensTitle };
+}
 
 test('F1+F2: 실팩 전 경로 — 15섹션 렌더·슬롯 해소·hourHabit(생시)·TOC 앵커', () => {
   // self(정렬 first 가 되도록 id 작은 쪽) 에 birthHour 부여 → hourHabit emit 조건.
@@ -178,6 +191,35 @@ test('F2: 구 리포트(신규 필드 전무) 하위호환 — 크래시 0·4섹
   // sections 빈 + 신규 전무 → empty 안내(크래시 없이 반환).
   assert.ok(view.tag === 'section', '크래시 없이 section 반환');
   assert.equal(byClass(view, 'report-view__hero').length, 0, 'hero 없음');
+});
+
+test('2b: 렌즈 콜아웃 — situation 있으면 최상단 렌즈+focus phase 배지, 없으면 미렌더', () => {
+  const a = personFromRaw({ id: 'p:a', birth: '1990-03-21', nickname: '민수' });
+  const b = personFromRaw({ id: 'p:b', birth: '1993-07-11', nickname: '지연' });
+
+  // situation=date → focus:'love'. 팩에 lens 있으면 렌더(없으면 이 assert 스킵).
+  const report = generateReport(a, b, 'smoke', { report: pack }, undefined, 'date');
+  if (report.lens && report.lens.text) {
+    const { display, lensTitle } = buildDisplayLens(report);
+    const view = ReportView({ ...OPTS, report: display, lensTitle });
+    // 렌즈 콜아웃 존재 + 제목/본문.
+    const lensBox = byClass(view, 'report-view__lens');
+    assert.equal(lensBox.length, 1, '렌즈 콜아웃 1');
+    assert.ok(allText(view).includes(lensTitle), '렌즈 제목 노출');
+    assert.ok(allText(view).includes(display.lens.text), '렌즈 본문 노출');
+    // focus=love → phaseLove 헤더에 핵심 배지 1개.
+    if (display.phases && display.phases.love) {
+      assert.ok(allText(view).includes(tr('report.lens.focusBadge')), 'focus phase 배지 노출');
+      assert.equal(byClass(view, 'report-view__badge--focus').length, 1, '핵심 배지 정확히 1개');
+    }
+  }
+
+  // situation 부재 → lens 미세팅 → 콜아웃/포커스 배지 미렌더(회귀 0).
+  const plain = generateReport(a, b, 'smoke', { report: pack });
+  assert.equal(plain.lens, undefined, '엔진: situation 없으면 lens 부재');
+  const plainView = ReportView({ ...OPTS, report: buildDisplay(plain), lensTitle: '' });
+  assert.equal(byClass(plainView, 'report-view__lens').length, 0, '렌즈 콜아웃 미렌더');
+  assert.equal(allText(plainView).includes(tr('report.lens.focusBadge')), false, 'focus 배지 미렌더');
 });
 
 test('F1: resolveSlots — 정의 슬롯 해소·미정의/값부재 graceful', () => {

@@ -146,5 +146,10 @@
     "harmony": { "intro": [], "core": [], "action": [] },
     "tension": { "intro": [], "core": [], "action": [] },
     "master": { "intro": [], "core": [], "action": [] }
+  },
+  "lens": {
+    "bond": { "good": [], "mid": [], "caution": [] },
+    "date": { "good": [], "mid": [], "caution": [] },
+    "work": { "good": [], "mid": [], "caution": [] }
   }
 }

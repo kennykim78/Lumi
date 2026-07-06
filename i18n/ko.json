@@ -417,6 +417,10 @@
     "reasons": {
       "title": "다섯 갈래로 짚어본 근거"
     },
+    "lens": {
+      "title": "'{category}' 관점에서 본 두 사람",
+      "focusBadge": "이 관계의 핵심"
+    },
     "dialog": {
       "recommend": "이런 말을 건네보세요",
       "avoid": "이런 말은 피하세요"

@@ -219,6 +219,13 @@ export interface PairwiseReport {
   hourHabit?: string;
   /** 생명수 페어 문단. pack.report.numPair 있을 때. */
   numPair?: string;
+  /**
+   * 카테고리 렌즈(순수 가산 프레이밍). generateReport 6번째 인자 situation truthy +
+   * pack.report.lens[situation] 존재 시만 present(부재 → 필드 자체 생략·deep-equal freeze).
+   * 본문(sections/reasons/score/전 P9 섹션)을 바꾸지 않고 위에 얹는 상황 관점.
+   * focus = 강조할 phase 키(web 이 phases[focus] 하이라이트).
+   */
+  lens?: { situation: Situation; focus: 'love' | 'friend' | 'work'; text: string };
 }
 
 /**
@@ -293,6 +300,12 @@ export interface ReportPack {
   hourHabit?: Partial<Record<Element, AssembledParts3>>;
   /** 생명수 페어 — 공명키 × intro/core/action. */
   numPair?: Partial<Record<'resonance' | 'harmony' | 'tension' | 'master', AssembledParts3>>;
+  /**
+   * 카테고리 렌즈(순수 가산) — 상황 × band 단순 문자열 풀({A}{B} 토큰 1문단).
+   * situation(bond·date·work…) 아래 good|mid|caution|general 배열에서 단순 시드 픽.
+   * 조립(intro/core/action) 아님 — 렌즈는 1문단이면 충분. 부재 상황 → 렌즈 생략(graceful).
+   */
+  lens?: Partial<Record<Situation, Partial<Record<Band | 'general', string[]>>>>;
 }
 
 /** 3파트 조립 노드. 파트 풀 부재 → 그 파트 skip(rng 미소비). */

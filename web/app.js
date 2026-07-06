@@ -1487,6 +1487,39 @@ async function startSoftLock(self, resultSlot, situation) {
 }
 
 /**
+ * P11 W4 친목(bond) 우정 프레이밍 섹션 조립 — renderCouple 직접입력·softRevealFull 소프트잠금 공유(DRY).
+ * 케미(연애) 카드/5축 대신 우정 지수·동성/이성 친구·성향 궁합(우정)·오늘 할 것·소환 teaser.
+ * ★ 결정론: salt(friend:trait: / friend:todo: + sortedKey + ':' + ctx) 고정 → 같은 페어·날이면
+ *   두 진입(직접입력·소프트잠금 해금)이 동일 문구(엔진/시드 무접촉·generatePairwise score 순수 재사용).
+ * @param {{score:number, sortedKey:string, ctx:string, selfPersonForSummon:object}} args
+ * @returns {Promise<HTMLElement[]>}
+ */
+async function bondFriendshipSections({ score, sortedKey, ctx, selfPersonForSummon }) {
+  const scenarioPack = await loadScenarioPack(getLanguage());
+  const friend = scenarioPack && scenarioPack.friend ? scenarioPack.friend : null;
+  const out = [
+    friendIndexSection(score, friend), // 1) 우정 지수(라벨=우정, band별 friend.index)
+    friendGenderSection(friend, sortedKey, ctx), // 2) 동성/이성 친구(성별 로컬·상대 임시·비저장)
+  ];
+  // 3) 성향 궁합(우정 관점) — friend.trait 우정 렌즈 문구(연애 프레이밍 0).
+  const traitLine = pickSeededLine(friend && friend.trait, hashSeed('friend:trait:' + sortedKey + ':' + ctx));
+  if (traitLine) out.push(scenarioTextSection('scenario.sec.trait', traitLine));
+  // 4) 오늘 친구와 하면 좋을 것 — friend.todo 격리 인덱스 픽.
+  const todoLine = pickSeededLine(friend && friend.todo, hashSeed('friend:todo:' + sortedKey + ':' + ctx));
+  if (todoLine) out.push(scenarioTextSection('scenario.sec.friendTodo', todoLine));
+  // F1b 친목 소환 teaser: 최고 케미 유형 1줄 + "데려와" → 모임으로 유도.
+  out.push(
+    summonTeaser(selfPersonForSummon, {
+      tailKey: 'summon.tailBond',
+      onCta: () => {
+        location.hash = '#/party';
+      },
+    })
+  );
+  return out;
+}
+
+/**
  * F2 풀버전 해금 — 상대 합류 후 두 사람으로 궁합+관계 5축 계산해 반쪽→전체 교체.
  * 기존 궁합 엔진(generatePairwise·relationAxes)·시드·캐시 키 그대로 재사용(회귀 0).
  * @param {object} room getRoom 스냅샷(members·hostId)
@@ -1513,24 +1546,38 @@ async function softRevealFull(room, resultSlot, situation) {
   const rax = memo(`relaxes:${sortedKey}:${ctx}:${situation || ''}`, () =>
     relationAxes(selfP, partnerP, ctx, { 'relation-axes': axesPack || {} }, situation)
   );
-  const grades = axesPack && axesPack.grade ? axesPack.grade[situation] || axesPack.grade.default : null;
-  const gradeLabel = grades ? grades[tier7(pairwise.score)] || '' : '';
-  const displayPairwise = { ...pairwise, line: applyLocaleText(pairwise.line, getLanguage()) };
+  if (situation === 'bond') {
+    // P11 W4 친목 소프트잠금 해금 = renderCouple 직접입력과 동일 우정 프레이밍(케미 카드/5축 연애 렌즈 미사용).
+    //   동일 헬퍼·동일 salt(sortedKey·ctx) → 같은 페어·날이면 두 진입 문구 동일(결정론·시드 무접촉).
+    //   소프트잠금은 리포트 CTA 없음(기존과 동일 — 우정 섹션만) + 상단 해금 안내 유지.
+    const bondSections = await bondFriendshipSections({
+      score: pairwise.score,
+      sortedKey,
+      ctx,
+      selfPersonForSummon: selfP,
+    });
+    resultSlot.replaceChildren(el('p', 't-body', t('couple.unlocked')), ...bondSections);
+  } else {
+    // 소개팅(date)·직접진입(default) = 기존 케미 카드 + 5축 연애 렌즈 유지(회귀 0).
+    const grades = axesPack && axesPack.grade ? axesPack.grade[situation] || axesPack.grade.default : null;
+    const gradeLabel = grades ? grades[tier7(pairwise.score)] || '' : '';
+    const displayPairwise = { ...pairwise, line: applyLocaleText(pairwise.line, getLanguage()) };
 
-  const card = ChemistryCard({
-    pairwise: displayPairwise,
-    title: t('couple.title'),
-    scoreLabel: t('couple.scoreLabel'),
-    noLine: t('couple.noLine'),
-    bandLabel,
-    relationLabel,
-  });
+    const card = ChemistryCard({
+      pairwise: displayPairwise,
+      title: t('couple.title'),
+      scoreLabel: t('couple.scoreLabel'),
+      noLine: t('couple.noLine'),
+      bandLabel,
+      relationLabel,
+    });
 
-  resultSlot.replaceChildren(
-    el('p', 't-body', t('couple.unlocked')),
-    card,
-    relationAxesSection(rax, applyLocaleText(gradeLabel, getLanguage()), situation)
-  );
+    resultSlot.replaceChildren(
+      el('p', 't-body', t('couple.unlocked')),
+      card,
+      relationAxesSection(rax, applyLocaleText(gradeLabel, getLanguage()), situation)
+    );
+  }
   markCoreComplete(); // 풀버전 해금 = 궁합 결과 도달 → drop_off 해제
 }
 
@@ -1728,29 +1775,15 @@ function renderCouple() {
     let resultChildren;
     if (situation === 'bond') {
       // P11 W4 친목 = 우정 프레이밍(연인 궁합·연애 문구 미사용). 케미 카드/5축 연애 렌즈 대신
-      //   우정 지수·동성/이성 친구·성향 궁합(우정)·오늘 친구와 하면 좋을 것 블록으로 재구성.
+      //   우정 지수·동성/이성 친구·성향 궁합(우정)·오늘 친구와 하면 좋을 것·소환 teaser로 재구성.
       //   score 는 이미 계산된 pairwise(generatePairwise) 재사용 → 시드/결정론 무접촉.
-      const scenarioPack = await loadScenarioPack(getLanguage());
-      const friend = scenarioPack && scenarioPack.friend ? scenarioPack.friend : null;
-      resultChildren = [
-        friendIndexSection(pairwise.score, friend), // 1) 우정 지수(라벨=우정, band별 friend.index)
-        friendGenderSection(friend, sortedKey, ctx), // 2) 동성/이성 친구(성별 로컬·상대 임시·비저장)
-      ];
-      // 3) 성향 궁합(우정 관점) — relationAxes 재사용 대신 friend.trait 우정 렌즈 문구(연애 프레이밍 0).
-      const traitLine = pickSeededLine(friend && friend.trait, hashSeed('friend:trait:' + sortedKey + ':' + ctx));
-      if (traitLine) resultChildren.push(scenarioTextSection('scenario.sec.trait', traitLine));
-      // 4) 오늘 친구와 하면 좋을 것 — friend.todo 격리 인덱스 픽.
-      const todoLine = pickSeededLine(friend && friend.todo, hashSeed('friend:todo:' + sortedKey + ':' + ctx));
-      if (todoLine) resultChildren.push(scenarioTextSection('scenario.sec.friendTodo', todoLine));
-      // F1b 친목 소환 teaser: A 의 최고 케미 유형 1줄 + "데려와" → 모임으로 유도(기존 유지).
-      resultChildren.push(
-        summonTeaser(pa, {
-          tailKey: 'summon.tailBond',
-          onCta: () => {
-            location.hash = '#/party';
-          },
-        })
-      );
+      //   softRevealFull(소프트잠금 해금)과 동일 헬퍼·동일 salt → 두 진입 문구 통일(DRY).
+      resultChildren = await bondFriendshipSections({
+        score: pairwise.score,
+        sortedKey,
+        ctx,
+        selfPersonForSummon: pa,
+      });
     } else {
       // 소개팅(date)·직접진입(default) = 기존 이성 궁합(케미 카드 + 5축 연애 렌즈) 유지(회귀 0).
       resultChildren = [
@@ -1758,7 +1791,7 @@ function renderCouple() {
         relationAxesSection(rax, applyLocaleText(gradeLabel, getLanguage()), situation),
       ];
     }
-    resultChildren.push(savePeopleSection, reportCta(pairKey, { a: pa, b: pb, ctx }));
+    resultChildren.push(savePeopleSection, reportCta(pairKey, { a: pa, b: pb, ctx, situation }));
     resultSlot.replaceChildren(...resultChildren);
     markCoreComplete(); // 궁합 결과 도달 → drop_off 해제
     cta.textContent = t('couple.again');
@@ -2160,8 +2193,13 @@ async function reportResult(pair) {
   const a = pair && pair.a;
   const b = pair && pair.b;
   // 입력 부재(비정상 진입) → 빈 리포트로 graceful(크래시 0).
+  //   situation(6번째·optional) = 궁합 진입 상황(bond/date/work/party). 부재(직접진입·북마크)면
+  //   undefined → 엔진 렌즈 미세팅(result.lens 없음) → 기존 15섹션 렌더 그대로(회귀 0).
+  const situation = pair && pair.situation;
   const report =
-    a && b ? generateReport(a, b, pair.ctx, { report: pack }) : { score: 0, band: 'mid', sections: [] };
+    a && b
+      ? generateReport(a, b, pair.ctx, { report: pack }, undefined, situation)
+      : { score: 0, band: 'mid', sections: [] };
 
   // ★ 조사 해소: 엔진 섹션 text(조사쌍 마커 포함)를 화면 직전 로케일 처리(엔진/콘텐츠 불변).
   //   레거시 4섹션·reasons 는 슬롯 미포함(동결 풀) → 기존 처리(applyLocaleText) 유지.
@@ -2183,10 +2221,19 @@ async function reportResult(pair) {
     return out;
   };
 
+  // 카테고리 렌즈(2b): 엔진이 세팅한 report.lens(situation·focus·text) → text 도 sections 와
+  //   동일 규약(슬롯+조사) 해소. 부재(situation 미전달·팩 lens 없음) → report.lens undefined →
+  //   ReportView 렌즈 콜아웃 미렌더(회귀 0).
+  //   ★ text 가 빈 문자열(예 vi 렌즈 스텁)이면 렌즈 전체를 부재로 간주 → 콜아웃·focus 배지 둘 다
+  //     미표시(콜아웃 없이 배지만 남는 불일치 방지). 렌즈는 text 가 실재할 때만 일관 표시.
+  const lensText = report.lens && report.lens.text ? localize(report.lens.text) : '';
+  const lens = report.lens && lensText ? { ...report.lens, text: lensText } : undefined;
+
   const displayReport = {
     ...report,
     sections,
     reasons,
+    lens,
     header: report.header ? localize(report.header) : report.header,
     hero: report.hero ? localize(report.hero) : report.hero,
     phases: localizeMap(report.phases),
@@ -2196,6 +2243,15 @@ async function reportResult(pair) {
     numPair: report.numPair ? localize(report.numPair) : report.numPair,
     // breakdown/facts 는 데이터(라벨은 ReportView 가 t() 로) → 그대로 통과.
   };
+
+  // 렌즈 프레이밍 라벨(있을 때만) — 상황 카테고리 라벨을 t() 로 주입(하드코딩 0).
+  //   정적 키 맵(REPORT_LENS_CATEGORY_KEY)으로 조회 → 계약 정적 검증 가능(동적 키 회피).
+  //   렌즈 부재 시 '' → ReportView 가 콜아웃 자체를 생략.
+  const lensTitle = lens
+    ? t('report.lens.title', {
+        category: t(REPORT_LENS_CATEGORY_KEY[lens.situation] || REPORT_LENS_CATEGORY_KEY.date),
+      })
+    : '';
 
   return ReportView({
     report: displayReport,
@@ -2211,6 +2267,8 @@ async function reportResult(pair) {
     breakdownDirLabel: (dir) => t(REPORT_BREAKDOWN_DIR_KEY[dir] || REPORT_BREAKDOWN_DIR_KEY.flat),
     hourBadge: t('report.hourHabit.badge'),
     tocTitle: t('report.toc.title'),
+    lensTitle,
+    focusBadge: t('report.lens.focusBadge'),
   });
 }
 
@@ -2255,6 +2313,15 @@ const REPORT_BREAKDOWN_DIR_KEY = {
   up: 'report.breakdown.up',
   flat: 'report.breakdown.flat',
   down: 'report.breakdown.down',
+};
+
+/* 렌즈 상황(카테고리) → 라벨 i18n 키(정적 매핑 · 계약 정적 검증 가능). */
+const REPORT_LENS_CATEGORY_KEY = {
+  bored: 'situation.bored',
+  bond: 'situation.bond',
+  party: 'situation.party',
+  date: 'situation.date',
+  work: 'situation.work',
 };
 
 /**

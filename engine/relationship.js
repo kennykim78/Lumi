@@ -149,6 +149,14 @@ const PARTS_HEADER = ['lead', 'synth']; // header(점수 분해) 텍스트
 const PHASES = ['love', 'friend', 'work'];
 
 /**
+ * 카테고리 렌즈 → 강조 phase 키 매핑(순수 상수·한글 0). situation 진입에 맞춰 본문의
+ * 어느 국면(phases[focus])을 하이라이트할지 web 에 전달. love/friend/work 만 phases 에
+ * 존재하므로 focus 는 이 셋 중 하나. 미매핑 상황 → 'love' 폴백.
+ * @type {Record<string, 'love'|'friend'|'work'>}
+ */
+const SITUATION_PHASE = { bond: 'friend', date: 'love', work: 'work', party: 'friend' };
+
+/**
  * 점수 분해(레버 6) 축 기여 방향표. reasons 축키 → 정성 방향('up'|'flat'|'down').
  * 점수 산식 재구성이 아니라 방향 정성표시(정확 점수 오해 방지). key 미매핑 → 'flat'.
  * @type {Record<string, Record<string, 'up'|'flat'|'down'>>}
@@ -258,10 +266,15 @@ function buildFacts(first, second) {
  * @param {object} [pack] 로드된 content/{locale} 콘텐츠 팩(pack.report 사용)
  * @param {string} [asOf] (선택) forecast 시간축 기준일 'YYYY-MM-DD'. 주면 주/월 흐름이
  *   시간에 따라 재생성(스트림 키에 주키 포함·리스크②). 미지정 → forecast 비시간 고정.
+ * @param {import('./types').Situation} [situation] (선택) 진입 상황(카테고리 렌즈). 본문을
+ *   바꾸지 않고 위에 얹는 프레이밍 — situation truthy 이고 pack.report.lens[situation] 존재 시만
+ *   result.lens 세팅(격리 스트림 `reportlens:`). 부재 → result.lens 미세팅(부재 경로 deep-equal
+ *   freeze). 내부 generatePairwise 는 situation 미전달(본문 시드/점수/전 섹션 바이트 동결).
  * @returns {PairwiseReport} 리포트 결과
  */
-export function generateReport(a, b, ctx = 'report', pack, asOf) {
+export function generateReport(a, b, ctx = 'report', pack, asOf, situation) {
   // 산식 재사용(오행 동결): score/band/정렬순서를 generatePairwise 에서 그대로 취한다.
+  // situation 미전달(본문 동결) — 렌즈는 아래에서 순수 가산으로만 얹는다.
   const pw = generatePairwise(a, b, ctx, pack);
   const { a: first, b: second, score, band } = pw;
 
@@ -365,6 +378,20 @@ export function generateReport(a, b, ctx = 'report', pack, asOf) {
       const r = rng(pairSeed(first.id, second.id, `reportnum:${ctx}`));
       result.numPair = pickAssembled(r, report.numPair[key], PARTS3, first, second);
     }
+  }
+
+  // ── 카테고리 렌즈(순수 가산·격리 스트림 `reportlens:`) — 본문을 바꾸지 않고 위에 얹는
+  //    상황 프레이밍. situation truthy 이고 pack.report.lens[situation] 존재 시만 result.lens 세팅.
+  //    부재(situation falsy 또는 pack.report.lens 없음) → result.lens 미세팅 → 부재 경로 deep-equal
+  //    freeze(레거시/전 P9 섹션·score·band·시드 무접촉). lens[situation] = { good|mid|caution: string[] }
+  //    band 배열에서 자기 스트림 rng 1개로 단순 픽 → fillTemplate({A}{B}). 기존 섹션 rng 미영향.
+  if (situation && report && report.lens && report.lens[situation]) {
+    const rl = rng(pairSeed(first.id, second.id, `reportlens:${situation}:${ctx}`));
+    const pool = bandPool(report.lens[situation], band);
+    const text = Array.isArray(pool) && pool.length
+      ? fillTemplate(pool[Math.floor(rl() * pool.length)], first, second)
+      : '';
+    result.lens = { situation, focus: SITUATION_PHASE[situation] || 'love', text };
   }
 
   return result;

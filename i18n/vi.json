@@ -417,6 +417,10 @@
     "reasons": {
       "title": "[VI-TODO] Căn cứ từ năm góc nhìn"
     },
+    "lens": {
+      "title": "Hai người dưới góc nhìn '{category}'",
+      "focusBadge": "Trọng tâm của mối quan hệ"
+    },
     "dialog": {
       "recommend": "[VI-TODO] Hãy nói những điều này",
       "avoid": "[VI-TODO] Hãy tránh những lời này"
