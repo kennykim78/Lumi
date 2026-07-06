@@ -1043,3 +1043,59 @@ body.has-tabbar .install-banner {
     animation: none;
   }
 }
+
+/* ── Action ment card (W2-4) — 실전 멘트 + 원탭 복사 ───────────────
+ * 카드 안: 제목(선택) · 인용 멘트 박스(surface-alt) · 복사 버튼(ghost, ≥48pt).
+ * 토큰만 사용(인라인 hex 0). 복사 버튼은 좌측 정렬(카드 폭 채우지 않음). */
+.action-ment-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.action-ment-card__line {
+  padding: var(--space-md) var(--space-lg);
+  background-color: var(--color-surface-alt);
+  border-radius: var(--radius-md);
+}
+.action-ment-card__copy {
+  align-self: flex-start;
+}
+
+/* ── W2 카테고리 재배선: 리드·차트 홀더·밴드 도트·더보기 접기 ─────
+ * 가드레일 3칙(리드 고유 동사·시각화 전속·1+1 히어로). 토큰만 사용(인라인 hex 0). */
+.signal-lead {
+  color: var(--color-primary);
+  font-weight: var(--type-h2-weight);
+}
+.chart-holder {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.chart-holder > svg {
+  max-width: 100%;
+  height: auto;
+}
+/* 밴드 상태 도트(🟢🟡🔴) — 색 단독 금지: 항상 숫자·밴드 라벨과 병기(호출부 aria-label). */
+.band-dot {
+  font-size: var(--type-body-size);
+  line-height: 1;
+}
+/* 초과 축 "더 보기" 접기 — 네이티브 <details>. hairline 위계·터치 ≥48. */
+.more-details {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-md);
+}
+.more-details__summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: var(--space-3xl);
+  display: flex;
+  align-items: center;
+}
+.more-details__summary::-webkit-details-marker {
+  display: none;
+}
+.more-details[open] > .more-details__summary {
+  margin-bottom: var(--space-md);
+}

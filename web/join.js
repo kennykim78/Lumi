@@ -299,6 +299,7 @@ function renderJoined(root, roomId) {
           seating: {
             title: t('seat.title'),
             hint: t('seat.hint'),
+            ariaLabel: t('signal.seating.aria'), // W2-2 in-app 원형 좌석 맵 aria(계약 5)
             nameOf: (id) => rankNames.get(id) || t('party.anonymousMember'),
             // FP-V1 좌석맵 9:16 공유(게스트=web 표면). 표시명만 캡처(제3자 최소 · id/생일 유입 0).
             shareLabel: t('seat.share'),

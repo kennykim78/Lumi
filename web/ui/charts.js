@@ -1,0 +1,339 @@
+/**
+ * charts.js — 순수 함수 SVG 시각화 프리미티브(라이브러리 0·DOM 미접근).
+ *
+ * 규율(작업지시서 W2-1 · design.md §8 차트 스타일 가이드 · lumi-signal-map.md):
+ *  - 순수: 입력(숫자·키·라벨) → SVG **문자열** 반환. 문서/노드 생성 0, Math.random/Date.now 0(결정론).
+ *  - 불변 #1·#2: 여기엔 한글·t()·엔진 구조 키(samhap 등)를 넣지 않는다. 모든 노출 문자열(라벨·aria)은
+ *    호출자가 로케일 해소해 인자로 전달한다. 방향(up/flat/down)만 구조 신호로 받는다.
+ *  - 색은 design.md 토큰 CSS 변수만(인라인 hex 금지): var(--token-*-fg/bg)·var(--trend-*-color)·
+ *    var(--color-primary)·var(--color-border)·var(--color-text)·var(--color-text-muted).
+ *  - 접근성(계약 5): 모든 <svg> role="img" + aria-label(호출자 제공). 색 단독 의미전달 금지 →
+ *    값마다 수치 또는 방향 기호(▲■▼)를 <text>로 병기.
+ *  - 정적 렌더(애니메이션 없음) → reduced-motion 가드 불필요.
+ *  - 최소 크기(design §8.1): 차트 min-height 96, 정렬막대 1행 ≥28, 스파크라인 ≥40×96.
+ *
+ * 게이지(단일 수치)는 web/ui/ScoreGauge.js 재사용 — 여기서 중복 생성 금지.
+ * 좌석맵 in-app 원형 배치=seatingRing(모임 전속 · capture.js 는 공유 캔버스판), elementDiagram은 W3.
+ */
+
+const NS = 'http://www.w3.org/2000/svg';
+
+/** XML 이스케이프(호출자 라벨은 임의 문자열일 수 있음). */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+
+/** 좌표 결정론 포맷(부동소수 지터 방지). */
+function n(v) {
+  const x = Number(v);
+  return Number.isFinite(x) ? Number(x.toFixed(2)) : 0;
+}
+
+function clamp(v, lo, hi) {
+  return v < lo ? lo : v > hi ? hi : v;
+}
+
+/** 루트 <svg> 래퍼 — role/aria/viewBox 일괄. */
+function svgRoot({ w, h, ariaLabel, body }) {
+  return (
+    `<svg xmlns="${NS}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" `
+    + `role="img" aria-label="${esc(ariaLabel)}" class="lumi-chart">${body}</svg>`
+  );
+}
+
+/** 극좌표 → "x y"(0°=위, 시계방향). */
+function polar(cx, cy, r, angleDeg) {
+  const a = (angleDeg - 90) * Math.PI / 180;
+  return `${n(cx + r * Math.cos(a))} ${n(cy + r * Math.sin(a))}`;
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 1) sortedBars — 소개팅·리포트 전속(레이더 대체·W0-1: 5축 범주형→레이더 불가).
+ *    방향 강→약 정렬(up→flat→down, 안정정렬). 막대 길이=방향 3계단 고정(수치 아님).
+ * ──────────────────────────────────────────────────────────────────────── */
+
+const DIR_RANK = { up: 0, flat: 1, down: 2 };
+const DIR_SYMBOL = { up: '▲', flat: '■', down: '▼' };
+const DIR_LEN = { up: 1, flat: 0.6, down: 0.35 }; // 방향 3계단 고정 비율
+const DIR_BG = { up: '--token-good-bg', flat: '--token-mid-bg', down: '--token-caution-bg' };
+const DIR_FG = { up: '--token-good-fg', flat: '--trend-flat-color', down: '--token-caution-fg' };
+
+function normDir(d) {
+  return d === 'up' || d === 'down' ? d : 'flat';
+}
+
+/**
+ * @param {object} o
+ * @param {Array<{label:string, direction:'up'|'flat'|'down', keyLabel?:string}>} o.items
+ * @param {string} o.ariaLabel  호출자 제공 수치/방향 요약(t()).
+ * @param {number} [o.width=320]
+ * @returns {string} SVG
+ */
+export function sortedBars({ items, ariaLabel, width = 320 } = {}) {
+  const list = Array.isArray(items) ? items : [];
+  const W = Math.max(240, width);
+  const P = 12;            // --space-md 내부 패딩
+  const ROW = 32;          // 1행 높이(≥28)
+  const H = Math.max(96, P * 2 + list.length * ROW); // 최소 높이 96
+  const trackW = Math.round(W * 0.34); // 막대 트랙 폭
+  const barH = 16;
+
+  if (list.length === 0) {
+    return svgRoot({ w: W, h: H, ariaLabel, body: '' });
+  }
+
+  // 방향 강→약 안정정렬(인덱스 타이브레이크).
+  const sorted = list
+    .map((it, i) => ({ it, i, dir: normDir(it && it.direction) }))
+    .sort((a, b) => (DIR_RANK[a.dir] - DIR_RANK[b.dir]) || (a.i - b.i));
+
+  const rows = sorted.map((row, idx) => {
+    const dir = row.dir;
+    const cy = P + idx * ROW + ROW / 2;
+    const barY = n(cy - barH / 2);
+    const barW = n(trackW * DIR_LEN[dir]);
+    const label = (row.it && row.it.label) || '';
+    const keyLabel = row.it && row.it.keyLabel;
+    const symX = P + trackW + 8;
+    const labX = symX + 16;
+
+    // 트랙(중립 외곽) + 방향 막대(band bg 채움).
+    const track = `<rect x="${P}" y="${barY}" width="${trackW}" height="${barH}" rx="${barH / 2}" `
+      + `fill="none" stroke="var(--color-border)" stroke-width="1"/>`;
+    const bar = `<rect x="${P}" y="${barY}" width="${barW}" height="${barH}" rx="${barH / 2}" `
+      + `fill="var(${DIR_BG[dir]})"/>`;
+    // 방향 기호(색+기호 병기).
+    const sym = `<text x="${symX}" y="${n(cy)}" font-size="13" dominant-baseline="middle" `
+      + `fill="var(${DIR_FG[dir]})">${DIR_SYMBOL[dir]}</text>`;
+    // 축 라벨(+ keyLabel 각주 muted).
+    const foot = keyLabel
+      ? `<tspan dx="6" font-size="11" fill="var(--color-text-muted)">${esc(keyLabel)}</tspan>`
+      : '';
+    const lab = `<text x="${labX}" y="${n(cy)}" font-size="14" dominant-baseline="middle" `
+      + `fill="var(--color-text)">${esc(label)}${foot}</text>`;
+
+    return track + bar + sym + lab;
+  }).join('');
+
+  return svgRoot({ w: W, h: H, ariaLabel, body: rows });
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 2) elementWheel — 심심(솔로) 전속. 5분할 도넛, 분할 불투명도=보유 비율,
+ *    각 분할에 라벨(호출자 제공)+수치 병기. 색=primary(가장 강한 원소 강조).
+ * ──────────────────────────────────────────────────────────────────────── */
+
+const ELEMENTS = ['wood', 'fire', 'earth', 'metal', 'water'];
+
+/** 도넛 세그먼트 path(a0→a1, 외/내 반경). 72°<180 → large-arc 0. */
+function donutSeg(cx, cy, rO, rI, a0, a1) {
+  const large = (a1 - a0) % 360 > 180 ? 1 : 0;
+  return (
+    `M ${polar(cx, cy, rO, a0)} A ${rO} ${rO} 0 ${large} 1 ${polar(cx, cy, rO, a1)} `
+    + `L ${polar(cx, cy, rI, a1)} A ${rI} ${rI} 0 ${large} 0 ${polar(cx, cy, rI, a0)} Z`
+  );
+}
+
+/**
+ * @param {object} o
+ * @param {{wood:number,fire:number,earth:number,metal:number,water:number}} o.counts 정수 보유량
+ * @param {string} o.ariaLabel
+ * @param {{wood?:string,fire?:string,earth?:string,metal?:string,water?:string}} [o.labels] 오행 라벨(t()·기호)
+ * @returns {string} SVG
+ */
+export function elementWheel({ counts, ariaLabel, labels } = {}) {
+  const c = counts || {};
+  const vals = ELEMENTS.map((k) => {
+    const v = Number(c[k]);
+    return Number.isFinite(v) && v > 0 ? Math.round(v) : 0;
+  });
+  const total = vals.reduce((s, v) => s + v, 0);
+  const maxV = Math.max(0, ...vals);
+
+  const SIZE = 200;
+  const cx = SIZE / 2;
+  const cy = SIZE / 2;
+  const rO = 82;
+  const rI = 50;
+  const midR = (rO + rI) / 2;
+  const seg = 360 / ELEMENTS.length; // 72
+
+  const parts = ELEMENTS.map((key, i) => {
+    const a0 = i * seg;
+    const a1 = (i + 1) * seg;
+    const v = vals[i];
+    // 불투명도 = 보유 비율(강한 원소=full primary 강조).
+    const op = total > 0 && v > 0 ? n(clamp(0.22 + 0.78 * (v / maxV), 0.22, 1)) : 0.06;
+    const path = donutSeg(cx, cy, rO, rI, a0, a1);
+    const fill = `<path d="${path}" fill="var(--color-primary)" fill-opacity="${op}" `
+      + `stroke="var(--color-surface)" stroke-width="2"/>`;
+
+    // 라벨(호출자) + 수치 병기(라벨 위, 수치 아래). 라벨 없으면 수치만.
+    const mid = polar(cx, cy, midR, a0 + seg / 2).split(' ');
+    const tx = mid[0];
+    const ty = Number(mid[1]);
+    const labelText = labels && labels[key] ? esc(labels[key]) : '';
+    const labelEl = labelText
+      ? `<text x="${tx}" y="${n(ty - 5)}" font-size="11" text-anchor="middle" `
+        + `dominant-baseline="middle" fill="var(--color-text)">${labelText}</text>`
+      : '';
+    const numEl = `<text x="${tx}" y="${n(ty + (labelText ? 9 : 0))}" font-size="12" `
+      + `text-anchor="middle" dominant-baseline="middle" fill="var(--color-text)" `
+      + `style="font-variant-numeric:tabular-nums">${v}</text>`;
+    return fill + labelEl + numEl;
+  }).join('');
+
+  // 중앙 합계(수치 병기·합 반영).
+  const center = `<text x="${cx}" y="${cy}" font-size="16" text-anchor="middle" `
+    + `dominant-baseline="middle" fill="var(--color-text-muted)" `
+    + `style="font-variant-numeric:tabular-nums">${total}</text>`;
+
+  return svgRoot({ w: SIZE, h: SIZE, ariaLabel, body: parts + center });
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 3) sparkline — People 추이·리포트 forecast·심심 대안. Catmull-Rom→cubic
+ *    부드러운 곡선, 현재점(마지막/highlight) primary 노드, 최고/최저만 수치.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/** Catmull-Rom → cubic bezier path 문자열. */
+function catmullRomPath(pts) {
+  if (pts.length < 2) return '';
+  let d = `M ${n(pts[0].x)} ${n(pts[0].y)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[i + 2] || p2;
+    const c1x = p1.x + (p2.x - p0.x) / 6;
+    const c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = p2.x - (p3.x - p1.x) / 6;
+    const c2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${n(c1x)} ${n(c1y)} ${n(c2x)} ${n(c2y)} ${n(p2.x)} ${n(p2.y)}`;
+  }
+  return d;
+}
+
+/**
+ * @param {object} o
+ * @param {Array<{value:number, label?:string}>} o.points  value 0~100
+ * @param {string} o.ariaLabel
+ * @param {boolean} [o.highlightLast=true]  현재점(마지막) primary 노드 강조
+ * @param {number} [o.width=240]  ≥96
+ * @param {number} [o.height=64]  ≥40
+ * @returns {string} SVG
+ */
+export function sparkline({ points, ariaLabel, highlightLast = true, width = 240, height = 64 } = {}) {
+  const list = (Array.isArray(points) ? points : [])
+    .filter((p) => p && Number.isFinite(Number(p.value)));
+  const W = Math.max(96, width);
+  const H = Math.max(40, height);
+  const padX = 12;
+  const padY = 14;
+  const plotW = W - padX * 2;
+  const plotH = H - padY * 2;
+
+  if (list.length === 0) {
+    return svgRoot({ w: W, h: H, ariaLabel, body: '' });
+  }
+
+  const nPts = list.length;
+  const pts = list.map((p, i) => {
+    const v = clamp(Number(p.value), 0, 100);
+    const x = nPts === 1 ? W / 2 : padX + plotW * (i / (nPts - 1));
+    const y = padY + plotH * (1 - v / 100); // 값↑ → 위
+    return { x: n(x), y: n(y), v };
+  });
+
+  // 곡선(2점 이상) 또는 단일 노드.
+  const line = pts.length >= 2
+    ? `<path d="${catmullRomPath(pts)}" fill="none" stroke="var(--color-primary)" `
+      + `stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`
+    : '';
+
+  // 최고/최저 인덱스(첫 도달 우선).
+  let hiIdx = 0;
+  let loIdx = 0;
+  pts.forEach((p, i) => {
+    if (p.v > pts[hiIdx].v) hiIdx = i;
+    if (p.v < pts[loIdx].v) loIdx = i;
+  });
+
+  function valueText(idx) {
+    const p = pts[idx];
+    const above = p.y > H / 2; // 아래쪽 점이면 위에 표기, 위쪽 점이면 아래
+    const ty = above ? n(p.y - 6) : n(p.y + 12);
+    const anchor = p.x < padX + 12 ? 'start' : p.x > W - padX - 12 ? 'end' : 'middle';
+    return `<text x="${p.x}" y="${ty}" font-size="11" text-anchor="${anchor}" `
+      + `fill="var(--color-text-muted)" style="font-variant-numeric:tabular-nums">${p.v}</text>`;
+  }
+  // 최고/최저만 수치(동일 인덱스면 1개).
+  const labels = hiIdx === loIdx ? valueText(hiIdx) : valueText(hiIdx) + valueText(loIdx);
+
+  // 현재점(마지막) primary 노드.
+  const cur = pts[pts.length - 1];
+  const node = highlightLast
+    ? `<circle cx="${cur.x}" cy="${cur.y}" r="3" fill="var(--color-primary)"/>`
+    : '';
+
+  return svgRoot({ w: W, h: H, ariaLabel, body: line + labels + node });
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 4) seatingRing — 모임(파티) 전속. in-app 원형 좌석 배치(등각 cos/sin·rng0·결정론).
+ *    capture.js renderSeatingCard(공유 캔버스)의 원형 로직을 SVG 로 이식 → 화면에 "맵" 렌더.
+ *    좌석 순서 = board.seatingPlan(호출자가 표시명만 전달 · raw id/생일 미유입).
+ *    인접선(원형 폐곡선 · 마지막↔첫번째 포함) + 번호 배지(primary) + 표시명(배지 아래).
+ *    ★ 전속 경계: 소개팅/친목=sortedBars · 심심=elementWheel · 모임=seatingRing(교차 호출 금지).
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * @param {object} o
+ * @param {Array<{label:string}>} o.seats  좌석 순서 표시명(board.seatingPlan 파생 · 내부 id/생일 미유입)
+ * @param {string} o.ariaLabel  호출자 제공 좌석 요약(t())
+ * @param {number} [o.size=240]  정사각 SVG 변(≥200)
+ * @returns {string} SVG
+ */
+export function seatingRing({ seats, ariaLabel, size = 240 } = {}) {
+  const list = (Array.isArray(seats) ? seats : []).filter((s) => s);
+  const SIZE = Math.max(200, size);
+  const cx = SIZE / 2;
+  const cy = SIZE / 2;
+
+  // 2인 미만 graceful(모임 아님 → 빈 셸). boardView 가 <2 를 이미 막지만 방어(빈/1좌석).
+  if (list.length < 2) {
+    return svgRoot({ w: SIZE, h: SIZE, ariaLabel, body: '' });
+  }
+
+  const nSeat = list.length;
+  const rBadge = 18;
+  const R = SIZE / 2 - rBadge - 30; // 라벨 여백 포함 반경(하단 표시명 오버플로 방지)
+
+  // 등각 좌표(12시 시작·시계방향 = polar 0°=위). 결정론(rng0).
+  const pts = list.map((_, i) => {
+    const [x, y] = polar(cx, cy, R, (i * 360) / nSeat).split(' ').map(Number);
+    return { x, y };
+  });
+
+  // 인접선(원형 폐곡선) — 색 단독 아님(번호 배지로도 순서 전달 · 계약 5).
+  const poly = pts.map((p) => `${n(p.x)},${n(p.y)}`).join(' ');
+  const ring = `<polygon points="${poly}" fill="none" stroke="var(--color-border)" stroke-width="1"/>`;
+
+  const nodes = list.map((s, i) => {
+    const { x, y } = pts[i];
+    const badge = `<circle cx="${n(x)}" cy="${n(y)}" r="${rBadge}" fill="var(--color-primary)"/>`;
+    const num = `<text x="${n(x)}" y="${n(y)}" font-size="14" text-anchor="middle" `
+      + `dominant-baseline="central" fill="var(--color-surface)" `
+      + `style="font-variant-numeric:tabular-nums">${i + 1}</text>`;
+    const label = (s && s.label) || '';
+    const lab = label
+      ? `<text x="${n(x)}" y="${n(y + rBadge + 12)}" font-size="11" text-anchor="middle" `
+        + `dominant-baseline="middle" fill="var(--color-text)">${esc(label)}</text>`
+      : '';
+    return badge + num + lab;
+  }).join('');
+
+  return svgRoot({ w: SIZE, h: SIZE, ariaLabel, body: ring + nodes });
+}

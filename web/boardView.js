@@ -14,6 +14,7 @@ import { BoardCard } from './ui/BoardCard.js';
 import { memo } from './engineCache.js';
 import { generateBoard } from '../engine/board.js';
 import { peopleFromRaw } from '../engine/person.js';
+import { seatingRing } from './ui/charts.js';
 
 /** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */
 const KIND_KEY = {
@@ -157,9 +158,11 @@ function rankingSection(ranking, rl) {
  * rankingSection 과 동일 리스트/칩 클래스 재사용(today-card__lucky-* · 인라인 hex 0).
  * 표시명은 호출부 nameOf(displayPeople 파생 · 내부 id 미노출). 2인 미만이면 null(미렌더).
  * FP-V1: sl 에 shareLabel + onShareSeating(plan) 이 있으면 하단에 좌석맵 공유 버튼(하위호환·optional).
+ * ★ W2-2: 리스트 위에 in-app 원형 좌석 "맵"(seatingRing SVG · 모임 전속)을 렌더 —
+ *   화면에 시각 배치가 생김(기존 리스트는 접근성 폴백으로 유지). 표시명만 사용(raw id/생일 미유입).
  * @param {string[]} plan board.seatingPlan(정렬된 좌석 순서 person id 배열)
- * @param {{title:string, hint:string, nameOf:(id:string)=>string, shareLabel?:string, onShareSeating?:(plan:string[])=>void}} sl
- *   전부 t()/displayPeople 파생(하드코딩 0). 모임 레시피에서만 주입 → 궁합엔 미노출.
+ * @param {{title:string, hint:string, nameOf:(id:string)=>string, ariaLabel?:string, shareLabel?:string, onShareSeating?:(plan:string[])=>void}} sl
+ *   전부 t()/displayPeople 파생(하드코딩 0). ariaLabel=원형 맵 aria(미주입 시 title 폴백). 모임 레시피에서만 주입 → 궁합엔 미노출.
  * @returns {HTMLElement|null}
  */
 function seatingSection(plan, sl) {
@@ -170,6 +173,16 @@ function seatingSection(plan, sl) {
   h.className = 't-h2';
   h.textContent = sl.title;
   section.appendChild(h);
+
+  // in-app 원형 좌석 맵(W2-2 · 모임 전속 seatingRing). 표시명만 파생 → raw id/생일 미유입.
+  //   role="img"+aria(계약 5)는 seatingRing 이 내장. 아래 리스트는 접근성/저사양 폴백으로 병존.
+  const ringWrap = document.createElement('div');
+  ringWrap.className = 'seating-ring';
+  ringWrap.innerHTML = seatingRing({
+    seats: plan.map((id) => ({ label: sl.nameOf(id) })),
+    ariaLabel: sl.ariaLabel || sl.title,
+  });
+  section.appendChild(ringWrap);
 
   const list = document.createElement('div');
   list.className = 'stack--tight stack';

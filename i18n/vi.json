@@ -382,6 +382,46 @@
       "network": "Kết nối không ổn định. Vui lòng thử lại sau"
     }
   },
+  "signal": {
+    "action": {
+      "title": "[VI-TODO] 지금 바로 이 한마디",
+      "copy": "[VI-TODO] Sao chép",
+      "copied": "[VI-TODO] Đã sao chép",
+      "copyAria": "[VI-TODO] Sao chép câu này",
+      "subjectBored": "[VI-TODO] 그 사람",
+      "subjectWork": "[VI-TODO] 동료"
+    },
+    "lead": {
+      "work": "[VI-TODO] 오늘은 이렇게 결정한다",
+      "bond": "[VI-TODO] 오늘은 이렇게 논다",
+      "date": "[VI-TODO] 오늘은 이렇게 다가간다",
+      "party": "[VI-TODO] 오늘은 이렇게 함께한다",
+      "bored": "[VI-TODO] 오늘은 이렇게 연결한다"
+    },
+    "bars": {
+      "title": "[VI-TODO] 다섯 신호 한눈에",
+      "aria": "[VI-TODO] 강한 신호 {up}개, 보통 {flat}개, 약한 신호 {down}개"
+    },
+    "friend": {
+      "bars": "[VI-TODO] 티키타카 신호"
+    },
+    "wheel": {
+      "title": "[VI-TODO] 오늘의 기운 밸런스",
+      "aria": "[VI-TODO] 가장 강한 기운은 {element}"
+    },
+    "coworker": {
+      "rankTitle": "[VI-TODO] 오늘 동료 케미"
+    },
+    "seating": {
+      "aria": "[VI-TODO] 원형 좌석 배치도 · 번호 순서대로 옆자리에 앉아요"
+    },
+    "dateShare": {
+      "title": "[VI-TODO] 우리 케미 신호",
+      "sub": "[VI-TODO] 오늘 이 신호를 살려보세요",
+      "button": "[VI-TODO] 케미 신호 공유하기"
+    },
+    "moreAxes": "[VI-TODO] 근거 자세히 보기"
+  },
   "share": {
     "title": "Thẻ chia sẻ",
     "cta": "Cùng thử nào",

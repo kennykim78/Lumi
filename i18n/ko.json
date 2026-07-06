@@ -382,6 +382,46 @@
       "network": "연결이 불안정해요. 잠시 후 다시 시도해주세요"
     }
   },
+  "signal": {
+    "action": {
+      "title": "지금 바로 이 한마디",
+      "copy": "복사",
+      "copied": "복사됐어요",
+      "copyAria": "이 멘트 복사하기",
+      "subjectBored": "그 사람",
+      "subjectWork": "동료"
+    },
+    "lead": {
+      "work": "오늘은 이렇게 결정한다",
+      "bond": "오늘은 이렇게 논다",
+      "date": "오늘은 이렇게 다가간다",
+      "party": "오늘은 이렇게 함께한다",
+      "bored": "오늘은 이렇게 연결한다"
+    },
+    "bars": {
+      "title": "다섯 신호 한눈에",
+      "aria": "강한 신호 {up}개, 보통 {flat}개, 약한 신호 {down}개"
+    },
+    "friend": {
+      "bars": "티키타카 신호"
+    },
+    "wheel": {
+      "title": "오늘의 기운 밸런스",
+      "aria": "가장 강한 기운은 {element}"
+    },
+    "coworker": {
+      "rankTitle": "오늘 동료 케미"
+    },
+    "seating": {
+      "aria": "원형 좌석 배치도 · 번호 순서대로 옆자리에 앉아요"
+    },
+    "dateShare": {
+      "title": "우리 케미 신호",
+      "sub": "오늘 이 신호를 살려보세요",
+      "button": "케미 신호 공유하기"
+    },
+    "moreAxes": "근거 자세히 보기"
+  },
   "share": {
     "title": "공유 카드",
     "cta": "우리도 해보기",

@@ -17,6 +17,12 @@
       "north": "[VI-TODO] hướng bắc",
       "center": "[VI-TODO] trung tâm"
     },
+    "ment": [
+      { "line": "[VI-TODO] {A}에게 \"잘 지내?\" 안부 건네기", "copy": "[VI-TODO] Bạn khỏe không?" },
+      { "line": "[VI-TODO] {A}(이)랑 커피 한잔 제안", "copy": "[VI-TODO] đi cà phê không?" },
+      { "line": "[VI-TODO] {A}에게 요즘 근황 묻기", "copy": "[VI-TODO] có gì vui không?" },
+      { "line": "[VI-TODO] {A}와/과 조만간 보자 인사", "copy": "[VI-TODO] sớm gặp nhau nhé" }
+    ],
     "mindset": [
       "[VI-TODO] đừng vội có kết quả",
       "[VI-TODO] buồn chán là khoảng trống để lấp đầy",
@@ -29,6 +35,12 @@
     ]
   },
   "work": {
+    "ment": [
+      { "line": "[VI-TODO] {A}에게 진행 방향 정리해 말하기", "copy": "[VI-TODO] Việc này làm thế này nhé" },
+      { "line": "[VI-TODO] {A}(이)랑 우선순위 맞추기", "copy": "[VI-TODO] Cùng chốt thứ tự ưu tiên" },
+      { "line": "[VI-TODO] {A}에게 의견 분명히 밝히기", "copy": "[VI-TODO] Tôi nghĩ cách này đúng" },
+      { "line": "[VI-TODO] {A}와/과 오늘 안에 결론 내기", "copy": "[VI-TODO] Chốt kết luận hôm nay" }
+    ],
     "workDo": [
       "[VI-TODO] trả lời email và tin nhắn còn tồn",
       "[VI-TODO] dồn sức cho việc quan trọng nhất buổi sáng",
@@ -107,6 +119,12 @@
     }
   },
   "friend": {
+    "ment": [
+      { "line": "[VI-TODO] {A}에게 오랜만에 놀자 연락", "copy": "[VI-TODO] Lâu rồi, đi chơi nhé" },
+      { "line": "[VI-TODO] {A}(이)랑 주말 약속 잡기", "copy": "[VI-TODO] Cuối tuần làm gì không?" },
+      { "line": "[VI-TODO] {A}에게 나올래? 툭 던지기", "copy": "[VI-TODO] Rảnh thì ra chơi nhé" },
+      { "line": "[VI-TODO] {A}와/과 맛집 같이 가자", "copy": "[VI-TODO] Tìm được quán ngon, đi cùng nha" }
+    ],
     "index": {
       "good": [
         "[VI-TODO] hôm nay rất ăn ý với người bạn này",
