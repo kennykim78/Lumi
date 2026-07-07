@@ -14,6 +14,8 @@
  * @module web/capture
  */
 
+import { mascotForSituation } from './ui/mascot.js';
+
 /** 9:16 논리 해상도(레티나 대비 2x). */
 const CARD_W = 1080;
 const CARD_H = 1920;
@@ -41,6 +43,16 @@ function readTokens(refEl) {
     midFg: v('--token-mid-fg', ''),
     cautionFg: v('--token-caution-fg', ''),
     fontFamily: v('--font-family', 'sans-serif'),
+    // 마스코트 채색 토큰(tokens.css §2.8 · 인라인 hex 0 · getComputedStyle 가 var 체인 해석).
+    // 역할 격리(design.md §9): band(데이터)·situation(배경)과 무관한 제3 역할.
+    mascot: {
+      moon:  { body: v('--mascot-moon-body', ''),  ink: v('--mascot-moon-ink', ''),  cheek: v('--mascot-moon-cheek', '') },
+      cloud: { body: v('--mascot-cloud-body', ''), ink: v('--mascot-cloud-ink', ''), cheek: v('--mascot-cloud-cheek', '') },
+      heart: { body: v('--mascot-heart-body', ''), ink: v('--mascot-heart-ink', ''), cheek: v('--mascot-heart-cheek', '') },
+      block: { body: v('--mascot-block-body', ''), ink: v('--mascot-block-ink', '') },
+      sun:   { body: v('--mascot-sun-body', ''),   ink: v('--mascot-sun-ink', ''),   cheek: v('--mascot-sun-cheek', ''), ray: v('--mascot-sun-ray', '') },
+      star:  v('--mascot-star', ''),
+    },
   };
 }
 
@@ -94,12 +106,12 @@ function wrapLines(ctx, text, maxW) {
  *   brand?: string,        // 로고/브랜드(t())
  *   title?: string,        // 상단 제목(t())
  *   score?: number|string, // 큰 점수(tabular)
- *   band?: 'good'|'mid'|'caution',
- *   bandLabel?: string,    // band 라벨(색+텍스트 병행, t())
- *   headline?: string,     // bestMatch 등 핵심 라인(콘텐츠)
- *   sub?: string,          // 보조 라인(게임 등, 콘텐츠)
+ *   band?: 'good'|'mid'|'caution', // 점수색(band fg 토큰) — comp 4f 는 band 라벨 텍스트 미노출(점수·headline 이 의미 전달)
+ *   bandLabel?: string,    // (contract 유지 · comp 4f 레이아웃에선 미렌더)
+ *   headline?: string,     // 결과 라인(bestMatch 등 · 콘텐츠)
+ *   sub?: string,          // 한 줄(보조 라인 · 콘텐츠)
  *   cta?: string,          // "우리도 해보기"(t())
- *   situation?: string,    // 카테고리 공간색(W5-1 · bored/bond/party/date/work) → 외곽 프레임 무드
+ *   situation?: string,    // 카테고리 공간색·마스코트 선택(W5-1 · bored/bond/party/date/work) → 풀블리드 파스텔 + 히어로 마스코트
  *   qrMatrix?: boolean[][], // qr.js toMatrix 결과(재초대 딥링크)
  *   tokenRef?: HTMLElement  // 토큰 참조 엘리먼트(기본 documentElement)
  * }} data 렌더 데이터(전부 호출부 제공 — 하드코딩 0)
@@ -111,84 +123,73 @@ export function renderShareCard(canvas, data = {}) {
   canvas.width = CARD_W;
   canvas.height = CARD_H;
   const ctx = canvas.getContext('2d');
+  const ff = tk.fontFamily;
 
   const pad = 96; // 넓은 여백
   const cx = CARD_W / 2;
   const contentW = CARD_W - pad * 2;
 
-  // 배경(외곽 프레임) — 상황색 있으면 카테고리 무드로 물들인다(공간 역할 · §9). 없으면 기존 bg.
+  // comp 4f: 카테고리 파스텔 풀블리드(내부 흰 표면 카드 없음). 상황색 없으면 기존 중립 bg 폴백(회귀 0).
   ctx.fillStyle = accent || tk.bg || tk.surface;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
 
-  // 표면 카드(hairline 톤차이 — 그림자 대신). 내부 흰 표면 유지 → 텍스트 대비/점수 band색 불변.
-  const cardX = pad / 2;
-  const cardY = pad / 2;
-  const cardW = CARD_W - pad;
-  const cardH = CARD_H - pad;
-  roundRect(ctx, cardX, cardY, cardW, cardH, 40);
-  ctx.fillStyle = tk.surface;
-  ctx.fill();
-  if (tk.border) {
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = tk.border;
-    ctx.stroke();
-  }
-
   ctx.textAlign = 'center';
-  // P6: 브랜드는 하단 워드마크 서명(drawFooter)으로 고정 — 상단은 콘텐츠에 양보(넓은 여백).
-  let y = pad + 72;
+  ctx.textBaseline = 'alphabetic';
 
-  // 제목.
-  if (data.title) {
-    ctx.fillStyle = tk.text;
-    ctx.font = `600 56px ${tk.fontFamily}`;
-    for (const ln of wrapLines(ctx, data.title, contentW)) {
-      ctx.fillText(ln, cx, y);
-      y += 72;
+  // 히어로 마스코트 종류(상황 → 마스코트 · 상황 부재면 moon 폴백).
+  const kind = mascotForSituation(data.situation);
+
+  // ── 중앙 컬럼 조립(마스코트 · 라벨 · 큰 점수 · 결과 라인 · 한 줄) — comp 리듬 ──
+  const mascotSize = 240;
+  const labelSize = 46, scoreSize = 210, headSize = 58, subSize = 42;
+  const headLH = 74, subLH = 54;
+  const GAP = 40; // 블록 간 균일 간격
+
+  const hasLabel = !!data.title;
+  const hasScore = data.score !== undefined && data.score !== null && data.score !== '';
+  ctx.font = `600 ${headSize}px ${ff}`;
+  const headLines = data.headline ? wrapLines(ctx, data.headline, contentW) : [];
+  ctx.font = `400 ${subSize}px ${ff}`;
+  const subLines = data.sub ? wrapLines(ctx, data.sub, contentW) : [];
+
+  const items = [{ type: 'mascot', h: mascotSize }];
+  if (hasLabel) items.push({ type: 'label', h: labelSize });
+  if (hasScore) items.push({ type: 'score', h: scoreSize });
+  if (headLines.length) items.push({ type: 'head', h: headLines.length * headLH });
+  if (subLines.length) items.push({ type: 'sub', h: subLines.length * subLH });
+  const total = items.reduce((a, it) => a + it.h, 0) + GAP * (items.length - 1);
+
+  // 푸터를 피해 상단 영역에 블록을 수직 중앙 정렬. QR 있으면 푸터가 높아 영역이 짧아진다.
+  const regionTop = pad;
+  const regionBottom = (Array.isArray(data.qrMatrix) && data.qrMatrix.length) ? 1340 : 1640;
+  let cursor = Math.max(regionTop, regionTop + (regionBottom - regionTop - total) / 2);
+
+  for (const it of items) {
+    if (it.type === 'mascot') {
+      drawMascot(ctx, tk, kind, cx, cursor + mascotSize / 2, mascotSize);
+    } else if (it.type === 'label') {
+      ctx.fillStyle = tk.textMuted || tk.text;
+      ctx.font = `400 ${labelSize}px ${ff}`;
+      ctx.fillText(data.title, cx, cursor + labelSize * 0.78);
+    } else if (it.type === 'score') {
+      // 큰 점수(얇게 · comp 66px weight300). canvas 는 tabular-nums 미지원이나 단일 점수라 무관.
+      ctx.fillStyle = bandColor(tk, data.band) || tk.text;
+      ctx.font = `200 ${scoreSize}px ${ff}`;
+      ctx.fillText(String(data.score), cx, cursor + scoreSize * 0.78);
+    } else if (it.type === 'head') {
+      ctx.fillStyle = tk.text;
+      ctx.font = `600 ${headSize}px ${ff}`;
+      headLines.forEach((ln, i) => ctx.fillText(ln, cx, cursor + i * headLH + headSize * 0.75));
+    } else if (it.type === 'sub') {
+      ctx.fillStyle = tk.textMuted || tk.text;
+      ctx.font = `400 ${subSize}px ${ff}`;
+      subLines.forEach((ln, i) => ctx.fillText(ln, cx, cursor + i * subLH + subSize * 0.75));
     }
-    y += 40;
+    cursor += it.h + GAP;
   }
 
-  // 큰 점수(얇게, tabular).
-  if (data.score !== undefined && data.score !== null && data.score !== '') {
-    ctx.fillStyle = bandColor(tk, data.band) || tk.text;
-    ctx.font = `200 220px ${tk.fontFamily}`;
-    // tabular-nums 는 canvas 에서 fontVariant 미지원 → 고정폭 숫자 폰트특성 대신
-    // 문자열 그대로 그린다(단일 점수라 자릿수 떨림 문제 없음).
-    ctx.fillText(String(data.score), cx, y + 160);
-    y += 260;
-
-    if (data.bandLabel) {
-      ctx.fillStyle = bandColor(tk, data.band) || tk.textMuted;
-      ctx.font = `500 40px ${tk.fontFamily}`;
-      ctx.fillText(data.bandLabel, cx, y);
-      y += 80;
-    }
-  }
-
-  // 핵심 라인(headline).
-  if (data.headline) {
-    ctx.fillStyle = tk.text;
-    ctx.font = `400 46px ${tk.fontFamily}`;
-    for (const ln of wrapLines(ctx, data.headline, contentW)) {
-      ctx.fillText(ln, cx, y);
-      y += 66;
-    }
-    y += 40;
-  }
-
-  // 보조 라인.
-  if (data.sub) {
-    ctx.fillStyle = tk.textMuted;
-    ctx.font = `400 38px ${tk.fontFamily}`;
-    for (const ln of wrapLines(ctx, data.sub, contentW)) {
-      ctx.fillText(ln, cx, y);
-      y += 56;
-    }
-  }
-
-  // 하단 고정: QR(재초대) + CTA.
-  drawFooter(ctx, tk, data, { cx, pad, cardY, cardH });
+  // 하단 고정: yeona 워드마크 서명 + QR(재초대) + CTA(drawFooter · 풀블리드 → 카드 전체 기준).
+  drawFooter(ctx, tk, data, { cx, pad, cardY: 0, cardH: CARD_H - 48 });
 
   return canvas;
 }
@@ -236,19 +237,9 @@ export function renderSeatingCard(canvas, data = {}) {
   const cx = CARD_W / 2;
   const contentW = CARD_W - pad * 2;
 
-  // 배경(외곽 프레임) + 표면 카드(renderShareCard 와 동일 구조 · 상황색 무드).
+  // comp 4f 모임: 카테고리 파스텔 풀블리드(renderShareCard 와 동일 · 내부 흰 표면 카드 없음).
   ctx.fillStyle = accent || tk.bg || tk.surface;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
-  const cardY = pad / 2;
-  const cardH = CARD_H - pad;
-  roundRect(ctx, pad / 2, cardY, CARD_W - pad, cardH, 40);
-  ctx.fillStyle = tk.surface;
-  ctx.fill();
-  if (tk.border) {
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = tk.border;
-    ctx.stroke();
-  }
 
   ctx.textAlign = 'center';
   // P6: 브랜드 = 하단 워드마크 서명(drawFooter). 상단은 제목부터.
@@ -315,10 +306,141 @@ export function renderSeatingCard(canvas, data = {}) {
     }
   }
 
-  // 하단 고정: QR(재초대) + CTA(drawFooter 재사용).
-  drawFooter(ctx, tk, data, { cx, pad, cardY, cardH });
+  // 하단 고정: yeona 워드마크 + QR(재초대) + CTA(drawFooter · 풀블리드 → 카드 전체 기준).
+  drawFooter(ctx, tk, data, { cx, pad, cardY: 0, cardH: CARD_H - 48 });
 
   return canvas;
+}
+
+/**
+ * 카테고리 마스코트를 canvas 2D 로 그린다(공유카드 히어로 · comp 4f).
+ * mascot.js 의 SVG 도형(viewBox 0 0 54 54)을 arc/ellipse/quadraticCurveTo/roundRect 로 이식.
+ * 이미지 로드 없이 동기 draw(renderShareCard 동기 계약 유지). 채색은 전부 tk.mascot 토큰(인라인 hex 0).
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {object} tk readTokens 결과(tk.mascot 보유)
+ * @param {string} kind MASCOT_KINDS(moon/cloud/heart/block/sun · 미지 → moon 폴백)
+ * @param {number} cx 중심 x
+ * @param {number} cy 중심 y
+ * @param {number} size 정사각 렌더 크기(px · viewBox 54 → 이 크기로 스케일)
+ */
+function drawMascot(ctx, tk, kind, cx, cy, size) {
+  const m = tk.mascot || {};
+  const k = m[kind] ? kind : 'moon';
+  const c = m[k] || {};
+  const s = size / 54; // viewBox 0..54 → size
+  // viewBox 좌표 → canvas 좌표(중심 27,27 을 cx,cy 로).
+  const X = (px) => cx + (px - 27) * s;
+  const Y = (py) => cy + (py - 27) * s;
+  const L = (len) => len * s; // 길이/반지름 스케일
+
+  const prevAlign = ctx.textAlign;
+  const prevBaseline = ctx.textBaseline;
+  const prevCap = ctx.lineCap;
+  const prevAlpha = ctx.globalAlpha;
+  ctx.lineCap = 'round';
+
+  const disc = (px, py, r, fill) => {
+    if (fill) ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.arc(X(px), Y(py), L(r), 0, 2 * Math.PI);
+    ctx.fill();
+  };
+  const oval = (px, py, rx, ry, fill, alpha) => {
+    if (fill) ctx.fillStyle = fill;
+    if (typeof alpha === 'number') ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.ellipse(X(px), Y(py), L(rx), L(ry), 0, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.globalAlpha = prevAlpha;
+  };
+  const arcStroke = (x1, y1, cxp, cyp, x2, y2, w, stroke) => {
+    if (stroke) ctx.strokeStyle = stroke;
+    ctx.lineWidth = L(w);
+    ctx.beginPath();
+    ctx.moveTo(X(x1), Y(y1));
+    ctx.quadraticCurveTo(X(cxp), Y(cyp), X(x2), Y(y2));
+    ctx.stroke();
+  };
+  // 중심(px,py)·한 변 side 의 45° 회전 사각(다이아몬드) — star/heart 안테나.
+  const diamond = (px, py, side, fill) => {
+    if (fill) ctx.fillStyle = fill;
+    ctx.save();
+    ctx.translate(X(px), Y(py));
+    ctx.rotate(Math.PI / 4);
+    const h = L(side);
+    ctx.fillRect(-h / 2, -h / 2, h, h);
+    ctx.restore();
+  };
+  // 라운드 사각(viewBox 좌표) — cloud/block 본체.
+  const rrect = (px, py, w, h, r, fill) => {
+    if (fill) ctx.fillStyle = fill;
+    roundRect(ctx, X(px), Y(py), L(w), L(h), L(r));
+    ctx.fill();
+  };
+
+  if (k === 'moon') {
+    diamond(50, 4, 8, m.star);                              // gold 별
+    disc(26, 28, 21, c.body);                               // 본체
+    arcStroke(16, 25, 20, 30, 24, 25, 2, c.ink);            // 졸린 왼눈
+    arcStroke(30, 25, 34, 30, 38, 25, 2, c.ink);            // 졸린 오른눈
+    oval(15.5, 33, 3.5, 2, c.cheek);                        // 볼
+    oval(38.5, 33, 3.5, 2, c.cheek);
+    arcStroke(22, 33, 26, 38, 30, 33, 2, c.ink);            // 미소
+  } else if (k === 'cloud') {
+    rrect(4, 20, 46, 24, 12, c.body);                       // 본체 바
+    disc(19, 23, 11, c.body);                               // 왼 엽
+    disc(38, 21, 12, c.body);                               // 오른 엽
+    disc(20.5, 28.5, 2.5, c.ink);                           // 점 눈
+    disc(34.5, 28.5, 2.5, c.ink);
+    arcStroke(23, 31, 27.5, 36, 32, 31, 2, c.ink);          // 미소
+    oval(17, 33, 3, 2, c.cheek, 0.7);                       // 은은한 볼
+    oval(38, 33, 3, 2, c.cheek, 0.7);
+  } else if (k === 'heart') {
+    disc(25, 4, 3, c.body);                                 // 하트 안테나(좌엽)
+    disc(29, 4, 3, c.body);                                 // (우엽)
+    diamond(27, 7, 6, c.body);                              // (꼬리)
+    disc(27, 32, 20, c.body);                               // 얼굴
+    disc(19.5, 30.5, 2.5, c.ink);                           // 점 눈
+    disc(34.5, 30.5, 2.5, c.ink);
+    oval(15, 35.5, 4, 2.5, c.cheek);                        // 볼
+    oval(39, 35.5, 4, 2.5, c.cheek);
+    arcStroke(23, 36, 27, 40, 31, 36, 2, c.ink);            // 미소
+  } else if (k === 'block') {
+    if (c.body) { ctx.fillStyle = c.body; ctx.fillRect(X(26), Y(2), L(2), L(8)); } // 안테나 선
+    disc(27, 4, 4, m.star);                                 // gold 점
+    rrect(8, 11, 38, 38, 13, c.body);                       // 라운드 사각 본체
+    disc(20.5, 27.5, 2.5, c.ink);                           // 점 눈
+    disc(33.5, 27.5, 2.5, c.ink);
+    if (c.ink) { ctx.fillStyle = c.ink; roundRect(ctx, X(22), Y(35), L(10), L(2), L(1)); ctx.fill(); } // 평평한 입
+  } else {
+    // sun — 8방향 방사 광선 + 앰버 본체.
+    if (c.ray) {
+      ctx.strokeStyle = c.ray;
+      ctx.lineWidth = L(2.6);
+      for (let i = 0; i < 8; i++) {
+        const th = (i * 45 * Math.PI) / 180;
+        const sx = 27 + 16.5 * Math.sin(th);
+        const sy = 27 - 16.5 * Math.cos(th);
+        const ex = 27 + 24 * Math.sin(th);
+        const ey = 27 - 24 * Math.cos(th);
+        ctx.beginPath();
+        ctx.moveTo(X(sx), Y(sy));
+        ctx.lineTo(X(ex), Y(ey));
+        ctx.stroke();
+      }
+    }
+    disc(27, 27, 16, c.body);                               // 본체
+    disc(21.25, 24.25, 2.25, c.ink);                        // 점 눈
+    disc(32.25, 24.25, 2.25, c.ink);
+    oval(19, 30, 3, 2, c.cheek);                            // 볼
+    oval(35, 30, 3, 2, c.cheek);
+    arcStroke(22, 27, 27, 33, 32, 27, 2, c.ink);            // 미소
+  }
+
+  ctx.textAlign = prevAlign;
+  ctx.textBaseline = prevBaseline;
+  ctx.lineCap = prevCap;
+  ctx.globalAlpha = prevAlpha;
 }
 
 /**
