@@ -612,6 +612,9 @@
     "review": {
       "title": "구매한 리포트",
       "cta": "이번 주 흐름 다시 보기"
+    },
+    "version": {
+      "stamp": "생성 버전 · engine {engine} · report pack {report}"
     }
   },
   "save": {

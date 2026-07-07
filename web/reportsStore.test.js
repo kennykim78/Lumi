@@ -45,6 +45,16 @@ test('latestReport / getReportRecord', () => {
   assert.equal(getReportRecord('nope'), null, '미존재 → null');
 });
 
+test('saveReport: meta(O7 버전 스탬프) 보관 · 부재 시 null', () => {
+  saveReport({ pairKey: 'k-meta', orderId: 'oM', meta: { engineVersion: '1.0.0', packVersions: { report: 5 } } });
+  const rec = getReportRecord('k-meta');
+  assert.equal(rec.meta.engineVersion, '1.0.0', 'engineVersion 보관');
+  assert.equal(rec.meta.packVersions.report, 5, 'packVersions.report 보관');
+  // meta 미지정(구레코드 경로) → null 로 정규화(재열람 시 graceful 스탬프 생략).
+  saveReport({ pairKey: 'k-nometa', orderId: 'oN' });
+  assert.equal(getReportRecord('k-nometa').meta, null, 'meta 부재 → null');
+});
+
 test('clearReports: in-memory 폴백까지 비운다(데이터 삭제·claimToken 잔존 0)', () => {
   saveReport({ pairKey: 'k-clear', orderId: 'oC', claimToken: 'secret', pair: { a: { birth: '1990-01-01' }, b: { birth: '1992-02-02' }, ctx: '2026-07-06' } });
   assert.ok(listReports().length > 0, '삭제 전 이력 존재');

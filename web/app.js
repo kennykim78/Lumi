@@ -53,7 +53,7 @@ import { ScoreGauge } from './ui/ScoreGauge.js';
 import { sortedBars, elementWheel, sparkline } from './ui/charts.js';
 import { ActionMentCard } from './ui/ActionMentCard.js';
 import { bandDot, axesToBarItems, directionCounts } from './signal.js';
-import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack } from './contentClient.js';
+import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, getPackVersion } from './contentClient.js';
 import { memo } from './engineCache.js';
 import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, getSelfGender, setSelfGender, clearSelfMemory, getAnonId } from './identity.js';
 import { computeNumerology, computeSuri, nameSchemeOf } from './numerology.js';
@@ -77,6 +77,7 @@ import { renderShareCard, renderSeatingCard } from './capture.js';
 import { computeBoard, BoardView, displayPeople } from './boardView.js';
 import { buildShareData, buildSeatingShareData, buildSummonShareData, shareOrDownload, downloadCard } from './share.js';
 import { generatePairwise, generateReport } from '../engine/relationship.js';
+import { ENGINE_VERSION } from '../engine/version.js';
 import { relationAxes, relationAxisKeys } from '../engine/relationAxes.js';
 import { tier7, toBand } from '../engine/score.js';
 import { personFromRaw, peopleFromRaw } from '../engine/person.js';
@@ -2702,7 +2703,8 @@ function reportCta(pairKey, pair) {
     trackReportPurchase('completed', lens ? { pair_key: pairKey, lens } : { pair_key: pairKey });
     // W3-4 로컬 구매 이력 저장(재열람 훅) — claimToken 로컬 전용(서버·GA4·공유 미유입).
     //   pair 최소 정보만 보관 → 홈 재열람 시 generateReport 로컬 재계산(본문=클라 계산).
-    saveReport({ pairKey, orderId: order.orderId, claimToken, pair: pairRecordOf(pair) });
+    //   O7 meta(생성 당시 엔진/팩 버전)도 함께 저장 → 재열람 시 그 버전을 그대로 표시.
+    saveReport({ pairKey, orderId: order.orderId, claimToken, pair: pairRecordOf(pair), meta: view.__reportMeta });
     // F5(선택·기존 seam): 긴 리포트 열람 완료(마지막 섹션 진입) 1회 계측. 미지원 환경은 무음 skip.
     observeReportRead(view, pairKey);
     // W5-4 완독률(25/50/75/100%)·섹션 그룹 펼침 계측(리스너는 라우트 이탈 시 해제).
@@ -2720,10 +2722,14 @@ function reportCta(pairKey, pair) {
  * @param {{a: object, b: object, ctx: string}} [pair]
  * @returns {Promise<HTMLElement>}
  */
-async function reportResult(pair) {
+async function reportResult(pair, metaOverride) {
   const language = getLanguage();
   // pack.report 풀 로드(404/빈 → null → 엔진 sections:[] → ReportView empty 안내).
   const pack = await loadReportPack(language);
+  // O7 결과 버전 스탬프(경량·web 가산 — 엔진 generateReport 출력은 미변경/freeze).
+  //   metaOverride === undefined → 신규 생성(현재 버전 스탬프) · 객체 → 재열람(생성 당시 버전) ·
+  //   null → 재열람인데 저장 meta 없음(구레코드) → 스탬프 생략(graceful).
+  const meta = metaOverride === undefined ? currentReportMeta(language) : metaOverride;
   const a = pair && pair.a;
   const b = pair && pair.b;
   // 입력 부재(비정상 진입) → 빈 리포트로 graceful(크래시 0).
@@ -2792,7 +2798,7 @@ async function reportResult(pair) {
   // W3-2 forecast 스파크라인 포인트 — 다가오는 7일 궁합 점수 재계산(무저장·결정론·엔진 순수).
   const forecastPoints = a && b ? forecastPointsFor(a, b) : [];
 
-  return ReportView({
+  const view = ReportView({
     report: displayReport,
     title: t('report.paid'),
     scoreLabel: t('couple.scoreLabel'),
@@ -2832,7 +2838,35 @@ async function reportResult(pair) {
       forecastAria: t('report.chart.forecastAria'),
     },
     forecastPoints,
+    // O7 아카이브 하단 각주(작게) — 생성 당시 엔진/팩 버전. meta 부재(구레코드 재열람) → '' → 미표시.
+    versionStamp: reportVersionStamp(meta),
   });
+  // 신규 생성 caller(구매 완료)가 saveReport 에 meta 를 그대로 실어 저장 → 재열람 시 재현.
+  view.__reportMeta = meta || null;
+  return view;
+}
+
+/**
+ * O7 현재 스택 기준 결과 버전 meta(신규 생성 시). engineVersion=상수 SSOT,
+ * packVersions.report=contentClient 가 캐시한 report 팩 매니페스트 버전(미확인 → 'unknown').
+ * @param {string} language 콘텐츠 로케일
+ * @returns {{engineVersion:string, packVersions:{report:(number|string)}}}
+ */
+function currentReportMeta(language) {
+  const rv = getPackVersion(language, 'report');
+  return { engineVersion: ENGINE_VERSION, packVersions: { report: rv == null ? 'unknown' : rv } };
+}
+
+/**
+ * O7 버전 스탬프 문자열(t() 경유·하드코딩 0). meta 부재 → ''(ReportView 각주 미표시).
+ * @param {{engineVersion?:string, packVersions?:{report?:(number|string)}}|null} meta
+ * @returns {string}
+ */
+function reportVersionStamp(meta) {
+  if (!meta) return '';
+  const engine = meta.engineVersion || 'unknown';
+  const report = meta.packVersions && meta.packVersions.report != null ? meta.packVersions.report : 'unknown';
+  return t('report.version.stamp', { engine, report });
 }
 
 /**
@@ -2883,7 +2917,9 @@ function reportReviewSection() {
     }
     btn.disabled = true;
     slot.replaceChildren(el('p', 't-caption t-faint', t('common.loading')));
-    const view = await reportResult(pair);
+    // O7 재열람 = 생성 당시 버전 표시(현재 버전 재계산 아님). 저장 meta 없으면(구레코드) null →
+    //   reportResult 가 스탬프 생략(graceful).
+    const view = await reportResult(pair, latest.meta || null);
     slot.replaceChildren(view);
     // W5-4 재열람 뷰도 완독률·섹션 펼침 계측(pair_key 해시만 · PII 아님).
     instrumentReportView(view, { pair_key: latest.pairKey || '' });

@@ -470,6 +470,21 @@ async function _fetchPack(locale, domain) {
 }
 
 /**
+ * (O7) 로드된 도메인 팩의 캐시 버전 조회 — 결과 버전 스탬프(packVersions)용.
+ * loadPack/loadReportPack 이 이미 캐시한 매니페스트 버전(readCachedVersion)을 반환한다.
+ * 세션 매니페스트가 있으면 그 값을 우선(캐시 태깅 이전에도 최신 버전 반영). 둘 다 없으면 null
+ * (스탬프는 'unknown' 폴백). localStorage 차단 시 in-memory 버전으로 graceful.
+ * @param {string} locale 콘텐츠 로케일
+ * @param {string} domain 도메인('report' 등)
+ * @returns {number|null} 버전 번호 또는 null(미확인)
+ */
+export function getPackVersion(locale, domain) {
+  const manifest = _sessionManifest.get(locale);
+  if (manifest && Number.isFinite(Number(manifest[domain]))) return Number(manifest[domain]);
+  return readCachedVersion(`${locale}/${domain}`);
+}
+
+/**
  * 캐시 무효화(테스트/로케일 전환용). 인메모리 Promise 캐시 + (선택) localStorage 지속 캐시.
  * @param {string} [locale] 지정 시 해당 로케일 항목만
  */

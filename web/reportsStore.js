@@ -69,6 +69,7 @@ function writeAll(list) {
  * @param {string} rec.orderId 주문 id
  * @param {string} [rec.claimToken] 소유 토큰(로컬 전용 — 서버 재검증 대비 보관)
  * @param {{a:object,b:object,ctx:string,situation?:string}} [rec.pair] 재계산용 최소 pair
+ * @param {{engineVersion:string,packVersions:object}} [rec.meta] 생성 당시 버전 스탬프(O7) — 재열람 표시용
  */
 export function saveReport(rec) {
   if (!rec || !rec.pairKey || !rec.orderId) return;
@@ -77,6 +78,8 @@ export function saveReport(rec) {
     orderId: rec.orderId,
     claimToken: rec.claimToken || null,
     pair: rec.pair || null,
+    // O7 생성 당시 결과 버전(engine·pack) — 재열람 시 현재 버전이 아닌 이 값을 표시. 부재면 null.
+    meta: rec.meta || null,
     ts: Date.now(),
   };
   const list = readAll().filter((r) => r && r.pairKey !== rec.pairKey);

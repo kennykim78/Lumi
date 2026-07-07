@@ -36,6 +36,7 @@
  * @param {Record<string,string>} [opts.groupLabels]  섹션 그룹 제목(overview·strengths·phases·advice·forecast)
  * @param {object} [opts.chartLabels]  차트 라벨(breakdownAria·elementTitle·elementAria·elementLabels·forecastTitle·forecastAria)
  * @param {Array<{value:number}>} [opts.forecastPoints]  forecast 스파크라인 시리즈(app.js 결정론 재계산)
+ * @param {string} [opts.versionStamp]  O7 결과 버전 각주(하단·작게). 빈 문자열 → 미표시
  * @returns {HTMLElement}
  */
 import { ScoreGauge } from './ScoreGauge.js';
@@ -61,6 +62,7 @@ export function ReportView(opts) {
     groupLabels = {},
     chartLabels = {},
     forecastPoints,
+    versionStamp = '',
   } = opts || {};
 
   const el = document.createElement('section');
@@ -449,6 +451,15 @@ export function ReportView(opts) {
   }
 
   for (const g of groups) el.appendChild(g);
+
+  // O7 결과 버전 스탬프 — 아카이브 하단 각주(작게·faint). 코치 TL;DR 아님. 부재면 미표시.
+  if (versionStamp) {
+    const foot = document.createElement('p');
+    foot.className = 'report-view__version t-caption t-faint';
+    foot.textContent = versionStamp;
+    el.appendChild(foot);
+  }
+
   return el;
 }
 

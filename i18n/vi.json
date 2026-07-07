@@ -612,6 +612,9 @@
     "review": {
       "title": "[VI-TODO] Báo cáo đã mua",
       "cta": "[VI-TODO] Xem lại dòng chảy tuần này"
+    },
+    "version": {
+      "stamp": "[VI-TODO] Phiên bản tạo · engine {engine} · report pack {report}"
     }
   },
   "save": {
