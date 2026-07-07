@@ -79,6 +79,17 @@
   --situation-party: #F9E8D6; /* 🍺 모임 — 피치 앰버(들뜬 온기) */
   --situation-date:  #F8E3EA; /* ❤️ 소개팅 — 로즈 핑크(설렘) */
   --situation-work:  #E5E8F1; /* 💼 회사 — 슬레이트 블루그레이(집중) */
+
+  /* ── §2.8 Mascot — 카테고리 마스코트 일러스트 톤 (Phase 1 리디자인) ─────
+     역할 = 일러스트 전용(제3 역할). ★ band(데이터)·situation(공간) 어디에도 쓰지 않는다
+     (§9 색 역할 분리 유지). 각 상황색의 진한 톤으로 그린 부드러운 캐릭터(2b 캐릭터 시트).
+     다크 모드에서도 동일 파스텔 유지(마스코트는 카드 위 포컬 일러스트 — 어두운 표면서도 판독 OK). */
+  --mascot-moon-body:  #C6BAE7; --mascot-moon-ink:  #5B5570; --mascot-moon-cheek:  #E7ADC3;
+  --mascot-cloud-body: #B7D1AB; --mascot-cloud-ink: #4A5942; --mascot-cloud-cheek: #8FB57F;
+  --mascot-heart-body: #EBACC2; --mascot-heart-ink: #8A4A5C; --mascot-heart-cheek: #DE8AA6;
+  --mascot-block-body: #ABB4CB; --mascot-block-ink: #3E465C;
+  --mascot-sun-body:   #EBB585; --mascot-sun-ray:   #E3A878; --mascot-sun-ink:   #8A5A34; --mascot-sun-cheek: #E39A6A;
+  --mascot-star:       var(--token-mid-fg); /* gold diamond star = 기존 mid 토큰 #C9A14B 재사용 */
 }
 
 /**
@@ -113,6 +124,14 @@
     --situation-party: #2A2419;
     --situation-date:  #2A1F26;
     --situation-work:  #202430;
+
+    /* §2.8 Mascot — 다크에서도 동일 파스텔(포컬 일러스트 · 어두운 표면서도 판독). */
+    --mascot-moon-body:  #C6BAE7; --mascot-moon-ink:  #5B5570; --mascot-moon-cheek:  #E7ADC3;
+    --mascot-cloud-body: #B7D1AB; --mascot-cloud-ink: #4A5942; --mascot-cloud-cheek: #8FB57F;
+    --mascot-heart-body: #EBACC2; --mascot-heart-ink: #8A4A5C; --mascot-heart-cheek: #DE8AA6;
+    --mascot-block-body: #ABB4CB; --mascot-block-ink: #3E465C;
+    --mascot-sun-body:   #EBB585; --mascot-sun-ray:   #E3A878; --mascot-sun-ink:   #8A5A34; --mascot-sun-cheek: #E39A6A;
+    --mascot-star:       var(--token-mid-fg);
   }
 }
 
@@ -140,4 +159,12 @@
   --situation-party: #2A2419;
   --situation-date:  #2A1F26;
   --situation-work:  #202430;
+
+  /* §2.8 Mascot — 다크에서도 동일 파스텔(포컬 일러스트 · 어두운 표면서도 판독). */
+  --mascot-moon-body:  #C6BAE7; --mascot-moon-ink:  #5B5570; --mascot-moon-cheek:  #E7ADC3;
+  --mascot-cloud-body: #B7D1AB; --mascot-cloud-ink: #4A5942; --mascot-cloud-cheek: #8FB57F;
+  --mascot-heart-body: #EBACC2; --mascot-heart-ink: #8A4A5C; --mascot-heart-cheek: #DE8AA6;
+  --mascot-block-body: #ABB4CB; --mascot-block-ink: #3E465C;
+  --mascot-sun-body:   #EBB585; --mascot-sun-ray:   #E3A878; --mascot-sun-ink:   #8A5A34; --mascot-sun-cheek: #E39A6A;
+  --mascot-star:       var(--token-mid-fg);
 }

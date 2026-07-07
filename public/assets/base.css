@@ -1173,6 +1173,13 @@ svg {
   height: auto;
 }
 
+/* ── Mascot — 카테고리 마스코트 SVG(Phase 1 리디자인 · web/ui/mascot.js) ─────
+   width/height 속성으로 크기 결정(viewBox 0 0 54 54 스케일). flex 컨테이너서 수축 방지. */
+.mascot {
+  flex: none;
+  display: block;
+}
+
 /* W4-1 표시명 = 상세 진입 버튼(링크형). 색 단독 아님 → 밑줄로도 탭 가능 표시. */
 .person-card__open {
   appearance: none;

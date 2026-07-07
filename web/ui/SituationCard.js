@@ -7,10 +7,11 @@
  * @param {string} opts.label  t() 로 주입된 라벨(하드코딩 금지)
  * @param {string} opts.hint   t() 로 주입된 보조 설명
  * @param {string} [opts.emoji]
+ * @param {HTMLElement|SVGElement} [opts.mascot]  카테고리 마스코트 SVG(있으면 이모지 대체 · Phase 1)
  * @param {(situation: string) => void} opts.onSelect  situation_select 로깅 seam
  * @returns {HTMLButtonElement}
  */
-export function SituationCard({ situation, label, hint, emoji = '', onSelect }) {
+export function SituationCard({ situation, label, hint, emoji = '', mascot = null, onSelect }) {
   const el = document.createElement('button');
   el.className = 'card situation-card tap';
   el.type = 'button';
@@ -20,7 +21,15 @@ export function SituationCard({ situation, label, hint, emoji = '', onSelect }) 
 
   // B4 폴리시: 이모지·라벨·hint 를 구조화(단일 textContent → 3요소).
   // 라우팅·situation_select 계약 불변 — data-situation·aria-label·onSelect(situation) 그대로.
-  if (emoji) {
+  // Phase 1: 마스코트 SVG 가 있으면 이모지 대신 노출(이모지는 graceful 폴백). 마스코트는 장식
+  // (버튼 aria-label 이 이름 전달) → mascot.js 에서 label 미주입 시 aria-hidden.
+  if (mascot) {
+    const ic = document.createElement('span');
+    ic.className = 'situation-card__emoji situation-card__mascot';
+    ic.setAttribute('aria-hidden', 'true');
+    ic.appendChild(mascot);
+    el.appendChild(ic);
+  } else if (emoji) {
     const ic = document.createElement('span');
     ic.className = 'situation-card__emoji';
     ic.setAttribute('aria-hidden', 'true');

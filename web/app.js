@@ -39,6 +39,7 @@ import {
   track,
 } from './analytics.js';
 import { SituationCard } from './ui/SituationCard.js';
+import { Mascot, mascotForSituation } from './ui/mascot.js';
 import { ChemistryCard } from './ui/ChemistryCard.js';
 import { ReportView } from './ui/ReportView.js';
 import { ShareCard } from './ui/ShareCard.js';
@@ -335,7 +336,9 @@ function renderHome() {
       situation: s.situation,
       label: t(s.labelKey),
       hint: t(s.hintKey),
-      emoji: s.emoji,
+      emoji: s.emoji, // graceful 폴백(마스코트 미주입 시)
+      // Phase 1: 이모지 → 카테고리 마스코트(54px). 장식이므로 label 미주입(카드 aria-label 이 이름 전달).
+      mascot: Mascot({ kind: mascotForSituation(s.situation), size: 54 }),
       onSelect: (situation) => {
         trackSituationSelect(situation); // situation_select 로깅 seam
         // #/today 진입 시 상황별 도메인 강조 핸드오프(표시만·결정론 불변). 없으면 기본순서.
@@ -4787,6 +4790,8 @@ function emptyIllustration() {
 function showSplash(root) {
   return new Promise((resolve) => {
     const wrap = el('section', 'onboarding-splash stack');
+    // Phase 1: 달 마스코트(96px)가 워드마크 위에서 브랜드 모티프를 이룬다(4a 스플래시). 장식(aria-hidden).
+    wrap.appendChild(Mascot({ kind: 'moon', size: 96 }));
     // P1 브랜드 코어: 텍스트 대신 yeona 워드마크(소문자·'o'=보름달·토큰색). 앱명은 aria 로 읽힘.
     wrap.appendChild(yeonaWordmark('yeona-logo--xl onboarding-splash__logo'));
     wrap.appendChild(el('p', 'onboarding-splash__tagline t-body t-muted', t('app.splashTagline')));
