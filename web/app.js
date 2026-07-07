@@ -1129,8 +1129,12 @@ function moreDetails(summaryLabel, children) {
 }
 
 /* 5축 정렬막대 히어로(소개팅·친목 2곳 전속). relationAxes → items(방향) → sortedBars SVG.
- * 방향 매핑은 signal.axesToBarItems(엔진 AXIS_DIRECTION 미러·읽기). ariaLabel=방향 수치 요약(계약 5). */
-function axesBarsSection(rax, titleKey) {
+ * 방향 매핑은 signal.axesToBarItems(엔진 AXIS_DIRECTION 미러·읽기). ariaLabel=방향 수치 요약(계약 5).
+ * @param {object} [opts]
+ * @param {number} [opts.lockedCount] Task B2(comp 3c): >0 이면 하위 축을 시각적으로 블러(프로스트
+ *   스크림)하고 잠금 배지("깊은 신호 {n}개") 오버레이. ★ 표시 전용 — 5축 전부 계산·렌더(데이터 동일),
+ *   점수/티저잠금/리포트 게이트 무접촉. 상호작용 없음(pointer-events:none · 실제 퍼널은 하단 티저). */
+function axesBarsSection(rax, titleKey, opts = {}) {
   const items = axesToBarItems(rax, (axis) => t('relaxes.' + axis));
   const section = el('section', 'stack--tight stack');
   section.appendChild(el('h2', 't-h2', t(titleKey)));
@@ -1139,7 +1143,21 @@ function axesBarsSection(rax, titleKey) {
   const aria = t('signal.bars.aria', { up: counts.up, flat: counts.flat, down: counts.down });
   const holder = el('div', 'chart-holder');
   holder.innerHTML = sortedBars({ items, ariaLabel: aria }); // charts.js 가 라벨/aria esc
-  section.appendChild(holder);
+  if (opts.lockedCount && opts.lockedCount > 0) {
+    // 표시 전용 인라인 잠금: 상위 2축 선명 + 하위 축 프로스트 스크림 + 잠금 배지(comp 3c).
+    const locked = el('div', 'axis-locked');
+    locked.appendChild(holder);
+    const scrim = el('div', 'axis-lock-scrim');
+    scrim.setAttribute('aria-hidden', 'true'); // 의미(5축)는 SVG aria-label 이 이미 전달(중복 낭독 방지)
+    const badge = el('span', 'axis-lock-badge');
+    badge.appendChild(el('span', 'axis-lock-badge__icon')); // 🔒 = CSS ::before(리터럴 0)
+    badge.appendChild(el('span', 'axis-lock-badge__text t-label', t('signal.bars.locked', { n: opts.lockedCount })));
+    scrim.appendChild(badge);
+    locked.appendChild(scrim);
+    section.appendChild(locked);
+  } else {
+    section.appendChild(holder);
+  }
   return section;
 }
 
@@ -1292,27 +1310,45 @@ function personScoreRow(name, score) {
   return row;
 }
 
-/* W2-3 회사 "오늘 동료 케미 랭킹" — 저장된 work relation 사람들의 오늘 케미(ctx=date).
- * 결정론: memo(coworker:정렬id:date) → 같은 날 동일. 2명 미만이면 null(강요 아님 · 저장 유도는 별도).
- * generatePairwise 는 내부 정렬 대칭 → 입력 순서 무관. 신규 엔진 0(전부 재사용). */
+/* W2-3 / Task A 회사 "오늘 동료 케미 랭킹" — 저장된 work relation 사람들의 오늘 케미(ctx=date).
+ * comp 3b: 순위 + 이름 + 한줄(daily-people work 셀) + band 도트 + 점수 행 카드(.work-rank).
+ * 결정론: memo(coworker:정렬id:date)=케미 · A1 한줄은 fillDailyPeople 와 동일 시드/셀 경로(같은 날 동일).
+ * generatePairwise 는 내부 정렬 대칭 → 입력 순서 무관. 신규 엔진 0(전부 재사용).
+ * 저장된 work 사람 0명이면 null(강요 아님·불변 #5 · 저장 유도는 별도). */
 async function coworkerRankingSection(self, date) {
   const workPeople = listPeople().filter((p) => p && p.birth && p.relation === 'work');
-  if (workPeople.length < 2) return null; // 완료판정: work 저장 2명+에서만 노출
-  const pack = await loadPack(getLanguage(), 'chemistry');
-  const enginePack = { chemistry: Array.isArray(pack) ? pack : [] };
+  if (workPeople.length === 0) return null;
+  const language = getLanguage();
+  const dpPack = await loadDailyPeoplePack(language); // A1 한줄(band×work 셀) — fillDailyPeople 와 동일 출처
+  const enginePack = { chemistry: [] };
   const rows = workPeople
     .map((p) => {
       const tp = personFromRaw({ id: `p:${p.birth}:${p.nickname || ''}`, birth: p.birth, nickname: p.nickname });
       const key = [self.id, tp.id].sort().join('|');
       const pw = memo(`coworker:${key}:${date}`, () => generatePairwise(self, tp, date, enginePack));
-      return { name: p.nickname || t('people.anonymous'), score: pw.score };
+      // A1 한줄: daily-people 팩 work relation 셀 결정론 픽(fillDailyPeople 와 동일 시드).
+      const cell = dpPack && dpPack[pw.band] && Array.isArray(dpPack[pw.band].work) ? dpPack[pw.band].work : [];
+      const seed = hashSeed(`${self.id}-${tp.id}:${date}`);
+      const line = cell.length ? cell[((seed % cell.length) + cell.length) % cell.length] : '';
+      return { name: p.nickname || t('people.anonymous'), score: pw.score, band: pw.band, line };
     })
     .sort((a, b) => b.score - a.score); // 케미 내림차순
   const section = el('section', 'stack--tight stack');
   section.appendChild(el('h2', 't-h2', t('signal.coworker.rankTitle')));
-  const list = el('div', 'stack--tight stack');
-  for (const r of rows) list.appendChild(personScoreRow(r.name, r.score));
-  section.appendChild(list);
+  const card = el('div', 'card work-rank');
+  rows.forEach((r, i) => {
+    const row = el('div', 'work-rank__row');
+    row.appendChild(el('span', 'work-rank__rank t-caption t-faint num', String(i + 1)));
+    row.appendChild(el('span', 'work-rank__name t-label', r.name));
+    if (r.line) row.appendChild(el('span', 'work-rank__line t-caption t-muted', r.line));
+    const dot = el('span', 'band-dot-swatch band-dot-swatch--' + r.band); // 색+숫자 병기(§7.4)
+    dot.setAttribute('aria-hidden', 'true');
+    const scoreEl = el('span', 'work-rank__score t-h2 num', String(r.score));
+    scoreEl.setAttribute('aria-label', `${r.name} · ${r.score} · ${bandLabel(r.band)}`);
+    row.append(dot, scoreEl);
+    card.appendChild(row);
+  });
+  section.appendChild(card);
   return section;
 }
 
@@ -1574,34 +1610,65 @@ function bossSection(rel, line) {
   return section;
 }
 
-/* 회사 고유 5블록(스펙 §3 회사): 할 일·피할 일·상사·동료 지수·업무운 지수. person=today birth 파생.
- * 팩 부재/풀 없음 → 해당 블록 graceful skip(크래시 0). 지수는 항상 노출(엔진 순수 산출). */
+/* Task A · comp 3b: 오늘 할 일 / 아껴둘 것 2열 카드 — workTasks(격리 시드 2종) 재사용.
+ * 색+라벨 병기(색 단독 의미전달 금지 · §7.4): 할 일=good(민트)·아껴둘 것=caution(라일락) bg/fg. */
+function workTasksCard(person, date, work) {
+  const doPool = work && Array.isArray(work.workDo) ? work.workDo : [];
+  const avoidPool = work && Array.isArray(work.workAvoid) ? work.workAvoid : [];
+  if (doPool.length === 0 && avoidPool.length === 0) return null;
+  const tasks = workTasks(person, date, doPool.length, avoidPool.length);
+  const card = el('div', 'work-2col');
+  if (doPool.length > 0) {
+    const col = el('div', 'work-2col__col work-2col__col--do');
+    col.appendChild(el('div', 'work-2col__label t-caption', t('scenario.sec.workDo')));
+    col.appendChild(el('p', 'work-2col__body t-body', doPool[tasks.doIndex]));
+    card.appendChild(col);
+  }
+  if (avoidPool.length > 0) {
+    const col = el('div', 'work-2col__col work-2col__col--avoid');
+    col.appendChild(el('div', 'work-2col__label t-caption', t('scenario.sec.workAvoid')));
+    col.appendChild(el('p', 'work-2col__body t-body', avoidPool[tasks.avoidIndex]));
+    card.appendChild(col);
+  }
+  return card;
+}
+
+/* Task A · comp 3b: 상사 시그널 1줄 카드(--color-surface-alt) — bossForecast 조언 픽 재사용.
+ * "상사 시그널 — {조언}" 형태(라벨 강조 + 뮤트 본문). 색 단독 아님(텍스트가 의미 전달). */
+function bossSignalCard(person, date, work) {
+  const bossPool = work && Array.isArray(work.boss) ? work.boss : [];
+  if (bossPool.length === 0) return null;
+  const bf = bossForecast(person, date, bossPool.length);
+  const card = el('div', 'boss-signal');
+  card.appendChild(el('span', 'boss-signal__label t-label', t('scenario.sec.boss')));
+  card.appendChild(el('span', 'boss-signal__text t-body', bossPool[bf.index]));
+  return card;
+}
+
+/* 회사 고유 블록(스펙 §3 회사 · comp 3b 정렬): 할 일/아껴둘 것 2열 → 상사 1줄 → (지수 게이지=더 보기).
+ * person=today birth 파생. 팩 부재/풀 없음 → 해당 블록 graceful skip(크래시 0).
+ * 동료 케미·업무운 지수는 comp 메인 밀도 유지 위해 "더 보기"로 접는다(P6 접기 언어 재사용). */
 function workScenarioSections(person, date, scenarioPack) {
   const work = scenarioPack && scenarioPack.work ? scenarioPack.work : null;
   const sections = [];
 
-  // W2-2 히어로 인접: 상사 상생/상극 배지를 최상단(사주 업무기질 히어로 바로 아래)에 배치.
-  // 1) 상사와의 예측 — bossForecast(self 오행 vs 일진 관계) → rel 접두 배지 + 조언 픽.
-  const bossPool = work && Array.isArray(work.boss) ? work.boss : [];
-  if (bossPool.length > 0) {
-    const bf = bossForecast(person, date, bossPool.length);
-    sections.push(bossSection(bf.rel, bossPool[bf.index]));
-  }
+  // 1) 오늘 할 일 / 아껴둘 것 2열 카드 — workTasks(격리 시드 2종).
+  const tasks2col = workTasksCard(person, date, work);
+  if (tasks2col) sections.push(tasks2col);
 
-  // 2) 오늘 하면 좋을 일 · 3) 피하면 좋을 일 — workTasks(격리 시드 2종) → 각 풀 인덱스.
-  const doPool = work && Array.isArray(work.workDo) ? work.workDo : [];
-  const avoidPool = work && Array.isArray(work.workAvoid) ? work.workAvoid : [];
-  const tasks = workTasks(person, date, doPool.length, avoidPool.length);
-  if (doPool.length > 0) sections.push(scenarioTextSection('scenario.sec.workDo', doPool[tasks.doIndex]));
-  if (avoidPool.length > 0) sections.push(scenarioTextSection('scenario.sec.workAvoid', avoidPool[tasks.avoidIndex]));
+  // 2) 상사 시그널 1줄 카드 — bossForecast(self 오행 vs 일진 관계) 조언 픽.
+  const boss = bossSignalCard(person, date, work);
+  if (boss) sections.push(boss);
 
-  // 4) 동료 케미 지수 — coworkerIndex(1..100) → 게이지 + 밴드별 한 줄.
+  // 3) 동료 케미 지수 · 4) 업무운 지수 — coworkerIndex/workLuckIndex(1..100) 게이지 → 더 보기 접기.
   const coIdx = coworkerIndex(person, date);
-  sections.push(workIndexSection('scenario.sec.coworker', 'scenario.coworkerAria', coIdx, bandLinePick(work && work.coworkerLine, coIdx)));
-
-  // 5) 업무운 지수 — workLuckIndex(1..100) → 게이지 + 밴드별 한 줄.
   const wlIdx = workLuckIndex(person, date);
-  sections.push(workIndexSection('scenario.sec.workLuck', 'scenario.workLuckAria', wlIdx, bandLinePick(work && work.workLuckLine, wlIdx)));
+  const gauges = [
+    workIndexSection('scenario.sec.coworker', 'scenario.coworkerAria', coIdx, bandLinePick(work && work.coworkerLine, coIdx)),
+    workIndexSection('scenario.sec.workLuck', 'scenario.workLuckAria', wlIdx, bandLinePick(work && work.workLuckLine, wlIdx)),
+  ];
+  const more = moreDetails(t('today.more'), gauges);
+  if (more) sections.push(more);
 
   return sections;
 }
@@ -1813,12 +1880,14 @@ function renderToday() {
       //   →동료 케미 랭킹(W2-3)→행동카드→저장. 연애·건강·범용 5도메인 점수 미노출(사용자 핵심 요구).
       const person = personFromRaw({ id: user.id, birth });
       const action = actionMentSection('work', scenarioPack, t(ACTION_SUBJECT_KEY.work), hashSeed(`ment:work:${birth}:${date}`));
-      const ranking = await coworkerRankingSection(person, date); // work 저장 2명+에서만(그 외 null)
+      const ranking = await coworkerRankingSection(person, date); // work 저장 1명+에서 노출(그 외 null)
       const save = soloSaveCta();
+      // comp 3b 순서: 리드→사주 업무기질 히어로→동료 케미 랭킹(히어로 인접)→할일/아껴둘것 2열
+      //   →상사 시그널→(지수 더보기)→행동카드→저장.
       resultSlot.replaceChildren(
-        ...[leadSection('work'), sajuSection(sajuPack, birth)].filter(Boolean),
+        ...[leadSection('work'), sajuSection(sajuPack, birth), ranking].filter(Boolean),
         ...workScenarioSections(person, date, scenarioPack),
-        ...[ranking, action, save].filter(Boolean)
+        ...[action, save].filter(Boolean)
       );
     } else {
       // §B 화면 밀도: 직접 진입(#/today)도 카테고리 진입과 동일한 히어로 1+1 규칙을 따른다.
@@ -2493,6 +2562,8 @@ function renderCouple(query = {}) {
     );
 
     // 리포트 퍼널: paid 시 실본문 렌더 위해 두 Person·ctx 재사용(원시 생년 재전송 금지 — 이미 클라 보유).
+    // O1: premiumEnabled(예: VN=false) — 리포트 CTA·티저·5축 인라인 잠금 노출 게이트(코드 수정 0·config만).
+    const premium = flag('premiumEnabled');
     let resultChildren;
     if (situation === 'bond') {
       // P11 W4 친목 = 우정 프레이밍(연인 궁합·연애 문구 미사용). 케미 카드/5축 연애 렌즈 대신
@@ -2509,15 +2580,33 @@ function renderCouple(query = {}) {
         signals: friendMentSignals(pa, pb, ctx, pairwise.score), // O6: 행동 카드 조건 셀 신호
       });
     } else if (situation === 'date') {
-      // 소개팅 = 리드(다가간다)→케미 카드→5축 정렬막대 히어로(W2-2 레이더 대체)→상세 축 더 보기.
+      // 소개팅 = 리드(다가간다)→케미 카드→5축 정렬막대 히어로(W2-2 레이더 대체)→첫 문장 카드→상세 축 더 보기.
       const details = moreDetails(t('signal.moreAxes'), [
         relationAxesSection(rax, applyLocaleText(gradeLabel, getLanguage()), situation),
       ]);
+      // Task B2(comp 3c): 상위 2축 선명 + 하위 축 인라인 블러 잠금(표시 전용 · premium 일 때만).
+      //   ★ 데이터 동일 — 5축 전부 계산·렌더, 하위만 시각 프로스트. 점수/티저잠금/리포트 게이트 무접촉.
+      const axesLen = rax && Array.isArray(rax.axes) ? rax.axes.length : 0;
+      const lockedCount = premium ? Math.max(1, axesLen - 2) : 0;
+      // Task B1(comp 3c): 첫 문장 추천 복사 카드(ActionMentCard 재사용 · 기존 복사 패턴).
+      //   copyText=couple.dateFirstLine(보낼 문장) · 상황(소개팅) 적합 t() 카피. onCopy=기존 이벤트명 재사용.
+      const dateAction = ActionMentCard({
+        mentText: t('couple.dateFirstLine'),
+        copyText: t('couple.dateFirstLine'),
+        locale: getLanguage(),
+        title: t('couple.dateFirstTitle'),
+        copyLabel: t('signal.action.copy'),
+        copiedLabel: t('signal.action.copied'),
+        copyAriaLabel: t('signal.action.copyAria'),
+        category: 'date',
+        onCopy: () => track('action_ment_copy', { category: 'date' }),
+      });
       resultChildren = [
         ...[leadSection('date')].filter(Boolean),
         card,
-        axesBarsSection(rax, 'signal.bars.title'), // 히어로: 정렬막대(소개팅+친목 2곳 전속)
+        axesBarsSection(rax, 'signal.bars.title', { lockedCount }), // 히어로: 정렬막대(소개팅+친목 2곳 전속)
         ...[details].filter(Boolean),
+        dateAction, // 첫 문장 추천 복사 카드
         dateSignalShareTeaser(pa), // W2-5: 공유 어포던스(케미 신호 · 점수/상대정보 미유입)
       ];
     } else {
@@ -2529,8 +2618,7 @@ function renderCouple(query = {}) {
     }
     // W3-3 티저 잠금(무료 결과 → 유료 퍼널). 리포트 CTA 를 먼저 만들어 스크롤 타깃으로 연결.
     //   bond(친목)=우정 프레이밍 → 연애/관계 심층 리포트 티저 미노출(프레이밍 일관). date/default 만.
-    // O1: premiumEnabled=false(예: VN) 면 리포트 CTA·티저 잠금 전부 미노출(코드 수정 0·config만).
-    const premium = flag('premiumEnabled');
+    //   premium 게이트는 위에서 hoist(동일 flag) — VN=false 면 CTA·티저·인라인 잠금 전부 미노출.
     const ctaBox = premium ? reportCta(pairKey, { a: pa, b: pb, ctx, situation }) : null;
     if (premium && situation !== 'bond') {
       resultChildren.push(

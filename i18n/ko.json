@@ -198,6 +198,8 @@
     "introDate": "설레는 오늘, 두 사람의 케미를 확인해요",
     "dateTip": "케미를 본 뒤 오늘 대화거리로 자연스럽게 이어보세요",
     "dateGenderNote": "이성과의 궁합을 이성의 시선으로 풀어드려요",
+    "dateFirstTitle": "첫 문장 추천",
+    "dateFirstLine": "주말엔 보통 뭐 하면서 쉬세요?",
     "personA": "첫 번째 사람",
     "personB": "두 번째 사람",
     "reveal": "케미 보기",
@@ -454,7 +456,8 @@
     },
     "bars": {
       "title": "다섯 신호 한눈에",
-      "aria": "강한 신호 {up}개, 보통 {flat}개, 약한 신호 {down}개"
+      "aria": "강한 신호 {up}개, 보통 {flat}개, 약한 신호 {down}개",
+      "locked": "깊은 신호 {n}개가 더 있어요"
     },
     "friend": {
       "bars": "티키타카 신호"

@@ -198,6 +198,8 @@
     "introDate": "Ngày rung động, cùng xem độ hợp của hai người",
     "dateTip": "Xem độ hợp xong, hãy nối tiếp bằng chủ đề trò chuyện hôm nay",
     "dateGenderNote": "Xem độ hợp với người khác giới qua góc nhìn khác giới",
+    "dateFirstTitle": "[VI-TODO] 첫 문장 추천",
+    "dateFirstLine": "[VI-TODO] 주말엔 보통 뭐 하면서 쉬세요?",
     "personA": "Người thứ nhất",
     "personB": "Người thứ hai",
     "reveal": "Xem độ hợp",
@@ -454,7 +456,8 @@
     },
     "bars": {
       "title": "[VI-TODO] 다섯 신호 한눈에",
-      "aria": "[VI-TODO] 강한 신호 {up}개, 보통 {flat}개, 약한 신호 {down}개"
+      "aria": "[VI-TODO] 강한 신호 {up}개, 보통 {flat}개, 약한 신호 {down}개",
+      "locked": "[VI-TODO] 깊은 신호 {n}개가 더 있어요"
     },
     "friend": {
       "bars": "[VI-TODO] 티키타카 신호"

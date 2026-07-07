@@ -2012,3 +2012,128 @@ body.has-tabbar .install-banner {
     opacity: 1;
   }
 }
+
+/* ── Task A 회사(work) comp 3b — 동료 랭킹 · 할일/아껴둘것 2열 · 상사 시그널 ──
+ * 표시 계층만 · 색은 design.md 토큰만(인라인 hex 0). 색 단독 의미전달 금지(항상 텍스트 병기). */
+
+/* 동료 케미 랭킹 카드 — 순위 + 이름 + 한줄 + band 도트 + 점수 행(hairline 구분). */
+.work-rank {
+  overflow: hidden;
+  padding: 0;
+}
+.work-rank__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+}
+.work-rank__row + .work-rank__row {
+  border-top: 1px solid var(--color-border);
+}
+.work-rank__rank {
+  flex: 0 0 auto;
+  min-width: 14px;
+}
+.work-rank__name {
+  flex: 0 0 auto;
+  min-width: 44px;
+}
+.work-rank__line {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.work-rank__score {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+/* 오늘 할 일 / 아껴둘 것 2열 카드 — 할일=good(민트)·아껴둘것=caution(라일락). */
+.work-2col {
+  display: flex;
+  gap: var(--space-md);
+}
+.work-2col__col {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+}
+.work-2col__col--do {
+  background-color: var(--token-good-bg);
+}
+.work-2col__col--do .work-2col__label {
+  color: var(--token-good-fg);
+}
+.work-2col__col--avoid {
+  background-color: var(--token-caution-bg);
+}
+.work-2col__col--avoid .work-2col__label {
+  color: var(--token-caution-fg);
+}
+.work-2col__label {
+  font-weight: 600;
+  margin-bottom: var(--space-sm);
+}
+.work-2col__body {
+  margin: 0;
+}
+
+/* 상사 시그널 1줄 카드 — 보조 표면(surface-alt) · "라벨 — 조언" 형태. */
+.boss-signal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs) var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-alt);
+}
+.boss-signal__label {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.boss-signal__text {
+  color: var(--color-text-muted);
+}
+
+/* ── Task B2 소개팅 5축 인라인 잠금(comp 3c) — 표시 전용 ──
+ * 상위 2축 선명 + 하위 축 프로스트 스크림(≈41% 아래) + 잠금 배지. 5축 전부 계산·렌더(데이터 동일),
+ * 하위만 시각적으로 흐림. 상호작용/분석 없음(pointer-events:none · 실제 퍼널=하단 리포트 티저).
+ * 블러는 backdrop-filter(미지원 시 반투명 스크림+배지로 graceful 강등). */
+.axis-locked {
+  position: relative;
+  width: 100%;
+}
+.axis-lock-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 41%; /* 5축 정렬막대 상위 2축(≈41%) 아래부터 하위 축 프로스트 */
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--color-bg) 45%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+.axis-lock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-pill);
+  border: var(--border-hairline);
+  background-color: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  color: var(--token-caution-fg); /* 라일락 '보호' 톤 · 텍스트 병기(색 단독 아님) */
+}
+.axis-lock-badge__icon::before {
+  content: "\1F512"; /* 🔒 구조 글리프(번역 대상 아님) */
+  font-size: var(--type-body-size);
+  line-height: 1;
+}
