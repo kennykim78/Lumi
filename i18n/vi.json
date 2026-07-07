@@ -648,6 +648,9 @@
     "addSave": "[VI-TODO] 추가하기",
     "addNeedInput": "[VI-TODO] 이름이나 생년월일 중 하나는 넣어 주세요",
     "empty": "Chưa lưu người nào",
+    "searchPlaceholder": "Tìm theo tên",
+    "filterAll": "Tất cả",
+    "filterEmpty": "[VI-TODO] 해당하는 사람이 없어요",
     "todayTitle": "Người hợp hôm nay",
     "todayScore": "Hợp {score}",
     "todayEmpty": "Nhập ngày sinh để biết ai hợp với bạn hôm nay",
@@ -667,7 +670,9 @@
     "linksTitle": "[VI-TODO] 더 보기",
     "coupleLink": "[VI-TODO] 이 사람과 궁합 보기",
     "sparkGrowing": "Dạo này nhịp của hai người đang lên",
-    "sparkResting": "Một tuần lắng lại, rồi sẽ ấm lên"
+    "sparkResting": "Một tuần lắng lại, rồi sẽ ấm lên",
+    "deleteConfirm": "[VI-TODO] 이 사람을 삭제할까요? 되돌릴 수 없어요",
+    "deleteConfirmYes": "[VI-TODO] 삭제할게요"
   },
   "settings": {
     "title": "Cài đặt",

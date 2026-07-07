@@ -3915,50 +3915,173 @@ function renderPeople() {
     addBtn.setAttribute('aria-expanded', 'true');
   });
 
+  // P3 comp 4c: 검색 + 관계 필터 컨트롤(사람 있을 때만). 상태는 화면 세션 한정(저장 0·프라이버시).
+  //   컨트롤은 1회 구성 → 재렌더 시 목록만 교체(검색 입력 포커스 유지).
+  const state = { q: '', filter: 'all' };
+  const controlsSlot = el('div', 'stack--tight stack');
+  wrap.appendChild(controlsSlot);
+
   const listSection = el('section', 'stack--tight stack');
   wrap.appendChild(listSection);
 
-  const rerender = () => {
-    const people = listPeople();
+  // 목록만 재렌더(컨트롤 유지). P3: 행 = 상세로 가는 탭 카드(아바타·이름·관계 칩·오늘 케미).
+  //   ★ 삭제는 행에서 제거 → 상세 화면 하단으로 이동(행 클린·오탭 삭제 방지). 아래 personDeleteSection.
+  const drawList = () => {
+    const all = listPeople();
     listSection.replaceChildren();
-    if (people.length === 0) {
+    if (all.length === 0) {
+      controlsSlot.replaceChildren();
+      controlsSlot.hidden = true;
       listSection.appendChild(el('p', 't-body-relaxed t-muted', t('people.empty')));
       return;
     }
-    const list = el('div', 'stack');
-    for (const p of people) {
-      list.appendChild(
-        PersonCard({
-          person: p,
-          anonymousLabel: t('people.anonymous'),
-          relationLabel: personRelationLabel,
-          // W4-1: 표시명 탭 → 사람 상세 대시보드(#/people/<id>). 내부 id 는 콜백만 소비(미표시).
-          onOpen: (id) => {
-            location.hash = `#/people/${encodeURIComponent(id)}`;
-          },
-          openAriaLabel: t('personDetail.openLabel'),
-          // F5(b) P7 서브 진입: 저장된 사람 → 프리셀렉트 curious(#/curious?p=<id>). 불변 #5 활용처.
-          actionLabel: t('curious.peopleEntry'),
-          onAction: (id) => {
-            _curiousOrigin = 'people';
-            location.hash = `#/curious?p=${encodeURIComponent(id)}`;
-          },
-          deleteLabel: t('people.delete'),
-          onDelete: (id) => {
-            deletePerson(id);
-            rerender(); // 로컬 진실원 삭제 후 즉시 반영.
-          },
-        })
-      );
+    // 오늘 케미(self × 저장된 사람) = dailyPeople 와 동일 경로(generatePairwise·memo) 재사용 — 신규 엔진 0.
+    //   self 생일 없으면 빈 맵(관계 칩만 표시). 렌더당 1회 계산·캐시(dailyPeople 규약).
+    const self = getSelfPerson();
+    const date = todayStr();
+    const scores = peopleTodayScores(self, all, date);
+    const filtered = filterPeopleList(all, state);
+    const list = el('div', 'stack--tight stack');
+    if (filtered.length === 0) {
+      list.appendChild(el('p', 't-caption t-faint', t('people.filterEmpty')));
+    } else {
+      for (const p of filtered) list.appendChild(personListRow(p, scores));
     }
     listSection.appendChild(list);
   };
-  rerender();
+
+  // 컨트롤 최초 구성(사람 있을 때만 — 강요 아님·콜드 스타트는 빈 안내만).
+  if (listPeople().length > 0) {
+    controlsSlot.appendChild(peopleControls(state, drawList));
+  } else {
+    controlsSlot.hidden = true;
+  }
+  drawList();
 
   // W4-3 pull-merge(best-effort·throw 0): 초대 완성분이 있으면 로컬 birth 갱신 후 목록 재렌더.
-  pullMergeBirths().then((n) => { if (n > 0) rerender(); }, () => {});
+  pullMergeBirths().then((n) => { if (n > 0) drawList(); }, () => {});
 
   return wrap;
+}
+
+/* P3 People 목록 컨트롤(comp 4c) — 이름 검색 + 관계 필터 칩(전체 + friend/partner/work/group).
+ * 상태(state)는 화면 세션 한정(저장·서버·GA4 미유입). onChange 로 목록만 재렌더(컨트롤 포커스 유지).
+ * 색 단독 금지(계약 5): 활성 칩은 aria-pressed + 클래스 병기. */
+function peopleControls(state, onChange) {
+  const box = el('div', 'stack--tight stack');
+
+  const search = el('input', 'people-search');
+  search.type = 'search';
+  search.placeholder = t('people.searchPlaceholder');
+  search.setAttribute('aria-label', t('people.searchPlaceholder'));
+  search.value = state.q;
+  search.addEventListener('input', () => {
+    state.q = search.value;
+    onChange();
+  });
+  box.appendChild(search);
+
+  const chips = el('div', 'people-filters');
+  const options = [{ value: 'all', label: t('people.filterAll') }, ...personRelationOptions()];
+  for (const opt of options) {
+    const on = state.filter === opt.value;
+    const chip = el('button', 'people-filter-chip tap' + (on ? ' is-selected' : ''), opt.label);
+    chip.type = 'button';
+    chip.setAttribute('aria-pressed', String(on));
+    chip.addEventListener('click', () => {
+      state.filter = opt.value;
+      for (const c of chips.children) {
+        const sel = c.dataset.value === opt.value;
+        c.classList.toggle('is-selected', sel);
+        c.setAttribute('aria-pressed', String(sel));
+      }
+      onChange();
+    });
+    chip.dataset.value = opt.value;
+    chips.appendChild(chip);
+  }
+  box.appendChild(chips);
+  return box;
+}
+
+/* 검색어(이름 부분일치·대소문자무시) + 관계 필터 적용. 원본 불변.
+ * relation 없는 사람은 특정 관계 필터에서 제외(전체에서만 노출 — friend 로 오분류 방지). */
+function filterPeopleList(people, state) {
+  const q = (state.q || '').trim().toLowerCase();
+  return people.filter((p) => {
+    if (state.filter !== 'all' && p.relation !== state.filter) return false;
+    if (q && !(p.nickname || '').toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+/* 오늘 케미(self × 저장된 사람) — dailyPeople 와 동일 경로(generatePairwise·memo). 신규 엔진 0·시드 무접촉.
+ * self 생일 없으면 빈 객체(점수 미표시). 반환: { [personId]: {score, band} }. */
+function peopleTodayScores(self, people, date) {
+  if (!self) return {};
+  const saved = people.filter((p) => p && p.birth);
+  if (saved.length === 0) return {};
+  const sortedIds = saved.map((p) => personFromRaw(p).id).sort().join(',');
+  return memo(`people-list:${date}:${self.id}:${sortedIds}`, () => {
+    const rows = {};
+    for (const raw of saved) {
+      const person = personFromRaw(raw);
+      const pw = generatePairwise(self, person, date, { chemistry: [] });
+      rows[person.id] = { score: pw.score, band: pw.band };
+    }
+    return rows;
+  });
+}
+
+/* P3 People 목록 행(comp 4c) — 전체가 상세로 가는 탭 카드(a[href=#/people/:id]).
+ *   왼쪽 아바타(이름 이니셜·오늘 밴드색 배경) · 가운데 이름 + 관계 칩 · 오른쪽 오늘 케미(밴드 도트+숫자).
+ * ★ 제3자 최소·비공개: 표시는 닉네임·관계·오늘 점수(로컬 계산)뿐 · 내부 id 는 href 라우팅만(미표시).
+ * ★ 삭제는 행에 없음 → 상세 화면 하단(personDeleteSection). */
+function personListRow(p, scores) {
+  const name = p.nickname || t('people.anonymous');
+  const pid = p.birth ? personFromRaw(p).id : null;
+  const sc = pid && scores ? scores[pid] : null;
+  const band = sc ? sc.band : null;
+
+  const link = el('a', 'card person-row tap');
+  link.href = `#/people/${encodeURIComponent(p.id)}`;
+  link.setAttribute('aria-label', `${t('personDetail.openLabel')}: ${name}`);
+
+  link.appendChild(personAvatar(name, band));
+
+  const body = el('div', 'person-row__body');
+  body.appendChild(el('span', 'person-row__name t-label', name));
+  if (p.relation) {
+    body.appendChild(el('span', 'person-row__chip t-caption', personRelationLabel(p.relation)));
+  }
+  link.appendChild(body);
+
+  if (sc) {
+    const scoreBox = el('div', 'person-row__score');
+    const dot = el('span', 'band-dot-swatch band-dot-swatch--' + band);
+    dot.setAttribute('aria-hidden', 'true');
+    const num = el('span', 'person-row__num num', String(sc.score));
+    num.setAttribute('aria-label', `${t('people.todayScore', { score: sc.score })} · ${bandLabel(band)}`);
+    scoreBox.append(dot, num);
+    link.appendChild(scoreBox);
+  }
+  return link;
+}
+
+/* 아바타 원(이름 이니셜) — 오늘 밴드 점수 색 배경(good/mid/caution) · 무점수면 중립(surface-alt).
+ * 장식(aria-hidden): 의미는 인접 이름·점수 텍스트로 전달(색 단독 금지·계약 5). */
+function personAvatar(name, band, extraClass) {
+  const cls =
+    'person-avatar' +
+    (band ? ' person-avatar--' + band : '') +
+    (extraClass ? ' ' + extraClass : '');
+  const av = el('span', cls, personInitial(name));
+  av.setAttribute('aria-hidden', 'true');
+  return av;
+}
+function personInitial(name) {
+  const s = (name || '').trim();
+  return s ? [...s][0] : '·';
 }
 
 /**
@@ -4083,14 +4206,45 @@ function peopleAddForm(onDone) {
  * ★ 불변 #1: engine/api 미변경 — generatePairwise·zodiacHarmony·charts.js 재사용(읽기만).
  * ★ 프라이버시: tags·birthHour 는 setPersonLocalFields(로컬 전용) 경로로만 갱신 →
  *   bestEffortSync·공유 표면·GA4·URL 미유입(제3자 데이터 최소화·PDPL). */
-/* P7 정원 헤더 — 표시명(h1) + 관계 칩(pill). CRM 라벨 대신 관계 일기의 표지. */
-function personDetailHeader(name, relation) {
-  const head = el('div', 'stack--tight stack');
-  head.appendChild(el('h1', 't-h1', name));
+/* P7 정원 헤더 — 아바타(이름 이니셜·오늘 밴드색) + 표시명(h1) + 관계 칩(pill). CRM 라벨 대신 관계 일기의 표지.
+ * P3(comp 4d): 아바타 = 목록 행과 동일 언어(밴드색). band 없으면 중립. 색 단독 금지 → 이름·점수 텍스트 병기. */
+function personDetailHeader(name, relation, band) {
+  const head = el('div', 'person-detail-head');
+  head.appendChild(personAvatar(name, band, 'person-avatar--lg'));
+  const col = el('div', 'stack--tight stack');
+  col.appendChild(el('h1', 't-h1', name));
   if (relation) {
-    head.appendChild(el('span', 'relation-chip t-label', personRelationLabel(relation)));
+    col.appendChild(el('span', 'relation-chip t-label', personRelationLabel(relation)));
   }
+  head.appendChild(col);
   return head;
+}
+
+/* P3 사람 삭제(상세 하단) — 2단계 확인(settingsDeleteSection 패턴 재사용). 되돌릴 수 없음 안내.
+ * 목록 행이 전부 탭 가능해지며 삭제를 여기로 이동(오탭 삭제 방지·행 클린). 확정 시 목록으로 복귀. */
+function personDeleteSection(id) {
+  const section = el('section', 'stack--tight stack');
+  const btn = el('button', 'btn btn--ghost tap person-delete-btn', t('people.delete'));
+  btn.type = 'button';
+  section.appendChild(btn);
+
+  const confirmBox = el('div', 'stack--tight stack');
+  confirmBox.hidden = true;
+  confirmBox.appendChild(el('p', 'form-note', t('personDetail.deleteConfirm')));
+  const confirmBtn = el('button', 'btn btn--primary btn--block tap', t('personDetail.deleteConfirmYes'));
+  confirmBtn.type = 'button';
+  const cancelBtn = el('button', 'btn btn--ghost tap', t('common.cancel'));
+  cancelBtn.type = 'button';
+  confirmBox.append(confirmBtn, cancelBtn);
+  section.appendChild(confirmBox);
+
+  btn.addEventListener('click', () => { confirmBox.hidden = false; btn.hidden = true; });
+  cancelBtn.addEventListener('click', () => { confirmBox.hidden = true; btn.hidden = false; });
+  confirmBtn.addEventListener('click', () => {
+    deletePerson(id); // 로컬 진실원 삭제(서버 전파 포함) → 목록 복귀.
+    location.hash = '#/people';
+  });
+  return section;
 }
 
 function renderPersonDetail(id) {
@@ -4118,10 +4272,22 @@ function renderPersonDetail(id) {
     const level = resolutionOf(fresh);
     const rank = levelRank(level);
     wrap.replaceChildren();
-    // P7 정원 헤더: 표시명 + 관계 칩(CRM 라벨이 아니라 관계 일기의 표지).
-    wrap.appendChild(personDetailHeader(displayName, fresh.relation));
 
     const self = getSelfPerson();
+    // 아바타 밴드색 = 오늘 케미 밴드(self × 사람). fillPersonTodaySignal 과 동일 memo 키로 중복계산 0.
+    //   생일 없으면 중립(무점수). 신규 엔진 0·시드 무접촉.
+    let headBand = null;
+    if (self && fresh.birth) {
+      const tp0 = personFromRaw(fresh);
+      const key0 = [self.id, tp0.id].sort().join('|');
+      const pw0 = memo(`persondetail:${key0}:${todayStr()}`, () =>
+        generatePairwise(self, tp0, todayStr(), { chemistry: [] })
+      );
+      headBand = pw0.band;
+    }
+    // P7 정원 헤더: 아바타 + 표시명 + 관계 칩(CRM 라벨이 아니라 관계 일기의 표지).
+    wrap.appendChild(personDetailHeader(displayName, fresh.relation, headBand));
+
     // ① 오늘 신호 — 최상단(관계 일기의 "오늘": 밴드 도트+숫자+행동 카드). self 있을 때만.
     if (self) {
       const signalSlot = el('div', 'stack');
@@ -4142,6 +4308,8 @@ function renderPersonDetail(id) {
       // self 없어도 ③모임 블록은 노출(닉네임 매칭 · self 불필요).
       const meet0 = personMeetupsSection(fresh);
       if (meet0) wrap.appendChild(meet0);
+      // P3: 삭제는 여기(상세 하단·2단계 확인) — 목록 행에서 이동(행 클린·오탭 삭제 방지).
+      wrap.appendChild(personDeleteSection(decodedId));
       return;
     }
 
@@ -4154,6 +4322,9 @@ function renderPersonDetail(id) {
 
     // ④ 궁합·리포트 바로가기(L3+).
     if (rank >= 3) wrap.appendChild(personLinksSection(self, fresh, decodedId));
+
+    // P3: 삭제(상세 하단·2단계 확인) — 목록 행이 전부 탭 가능해지며 삭제를 여기로 이동.
+    wrap.appendChild(personDeleteSection(decodedId));
   };
   draw();
 

@@ -1179,6 +1179,125 @@ svg {
   background-color: var(--token-caution-fg);
 }
 
+/* ── P3 People 목록(comp 4c) — 검색 + 관계 필터 + 탭 행 카드 ─────────
+ * 행 전체가 상세로 가는 탭 카드(아바타·이름·관계 칩·오늘 케미). 삭제는 상세 하단으로 이동. */
+.people-search {
+  width: 100%;
+  min-height: 44px; /* 터치 타깃 하한(design §7.5) */
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-alt);
+  color: var(--color-text);
+  font: inherit;
+}
+.people-search::placeholder {
+  color: var(--color-text-faint);
+}
+.people-filters {
+  display: flex;
+  gap: var(--space-sm);
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.people-filter-chip {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.people-filter-chip.is-selected {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* 탭 행 카드 — 아바타 + 본문(이름·칩) + 오늘 케미. .card 톤·radius 상속, 가로 행. */
+.person-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  text-decoration: none;
+  color: inherit;
+}
+.person-row__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+}
+.person-row__name {
+  color: var(--color-text);
+}
+.person-row__chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-alt);
+  color: var(--color-text-muted);
+}
+.person-row__score {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.person-row__num {
+  font-size: var(--type-h2-size);
+  font-weight: 300;
+  color: var(--color-text);
+}
+
+/* 아바타 원(이름 이니셜) — 오늘 밴드색 배경(good/mid/caution) · 무점수면 중립. 목록·상세 공용. */
+.person-avatar {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  background-color: var(--color-surface-alt);
+  color: var(--color-text-muted);
+}
+.person-avatar--lg {
+  width: 56px;
+  height: 56px;
+  font-size: var(--type-h2-size);
+}
+.person-avatar--good {
+  background-color: var(--token-good-bg);
+  color: var(--token-good-fg);
+}
+.person-avatar--mid {
+  background-color: var(--token-mid-bg);
+  color: var(--token-mid-fg);
+}
+.person-avatar--caution {
+  background-color: var(--token-caution-bg);
+  color: var(--token-caution-fg);
+}
+
+/* 상세 헤더 행 — 아바타 + (이름·관계 칩) 열. comp 4d. */
+.person-detail-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+/* 상세 하단 삭제 — caution 톤(색 단독 아님·"삭제" 라벨 병기). comp 4e "모든 데이터 삭제" 언어. */
+.person-delete-btn {
+  color: var(--token-caution-fg);
+}
+
 /* 콜드 스타트 빈 상태 — 부드러운 달·구름 일러스트 + 안내(넓은 여백 중앙 · design §5 S1). */
 .empty-state {
   display: flex;
