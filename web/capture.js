@@ -135,15 +135,8 @@ export function renderShareCard(canvas, data = {}) {
   }
 
   ctx.textAlign = 'center';
-  let y = pad + 40;
-
-  // 브랜드/로고.
-  if (data.brand) {
-    ctx.fillStyle = tk.primary;
-    ctx.font = `600 44px ${tk.fontFamily}`;
-    ctx.fillText(data.brand, cx, y);
-    y += 96;
-  }
+  // P6: 브랜드는 하단 워드마크 서명(drawFooter)으로 고정 — 상단은 콘텐츠에 양보(넓은 여백).
+  let y = pad + 72;
 
   // 제목.
   if (data.title) {
@@ -258,14 +251,9 @@ export function renderSeatingCard(canvas, data = {}) {
   }
 
   ctx.textAlign = 'center';
-  let y = pad + 40;
+  // P6: 브랜드 = 하단 워드마크 서명(drawFooter). 상단은 제목부터.
+  let y = pad + 72;
 
-  if (data.brand) {
-    ctx.fillStyle = tk.primary;
-    ctx.font = `600 44px ${tk.fontFamily}`;
-    ctx.fillText(data.brand, cx, y);
-    y += 96;
-  }
   if (data.title) {
     ctx.fillStyle = tk.text;
     ctx.font = `600 56px ${tk.fontFamily}`;
@@ -333,10 +321,46 @@ export function renderSeatingCard(canvas, data = {}) {
   return canvas;
 }
 
-/** 하단 영역: QR 딥링크 + CTA 라벨(바이럴 재초대 루프). */
+/**
+ * yeona 워드마크를 canvas 에 그린다(P6 바이럴 광고판 서명): "ye" + 보름달(primary 원) + "na".
+ * HTML 워드마크(.yeona-logo)와 동형 — 'o'=보름달 disc. 색은 tokens(text·primary · 인라인 hex 0).
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {object} tk readTokens 결과
+ * @param {number} cx 중심 x
+ * @param {number} baselineY 텍스트 베이스라인 y
+ * @param {number} size 폰트 px
+ */
+function drawWordmark(ctx, tk, cx, baselineY, size) {
+  const prevAlign = ctx.textAlign;
+  ctx.font = `600 ${size}px ${tk.fontFamily}`;
+  ctx.textAlign = 'left';
+  const gap = size * 0.08;
+  const moonR = size * 0.28; // 지름 0.56em — HTML 워드마크와 동일 비율
+  const wYe = ctx.measureText('ye').width;
+  const wNa = ctx.measureText('na').width;
+  const total = wYe + gap + moonR * 2 + gap + wNa;
+  let x = cx - total / 2;
+  // 색은 tokens 만(인라인 hex 0). 토큰 부재('')면 canvas 가 직전 fillStyle 유지(기존 폴백 관례).
+  if (tk.text) ctx.fillStyle = tk.text;
+  ctx.fillText('ye', x, baselineY);
+  x += wYe + gap;
+  ctx.beginPath();
+  ctx.arc(x + moonR, baselineY - size * 0.28, moonR, 0, 2 * Math.PI); // x-높이 중앙 근처
+  ctx.fillStyle = tk.primary || tk.text || ctx.fillStyle;
+  ctx.fill();
+  x += moonR * 2 + gap;
+  if (tk.text) ctx.fillStyle = tk.text;
+  ctx.fillText('na', x, baselineY);
+  ctx.textAlign = prevAlign;
+}
+
+/** 하단 영역(바닥부터): yeona 워드마크 서명 → QR 딥링크 → CTA(바이럴 재초대 루프). */
 function drawFooter(ctx, tk, data, geo) {
   const bottom = geo.cardY + geo.cardH;
-  let fy = bottom - geo.pad;
+  // 맨 아래 고정: yeona 워드마크(앱 이름 없이도 식별되는 브랜드 서명 · P6).
+  const markBaseline = bottom - 76;
+  drawWordmark(ctx, tk, geo.cx, markBaseline, 48);
+  let fy = markBaseline - 78; // 워드마크 위
 
   if (Array.isArray(data.qrMatrix) && data.qrMatrix.length) {
     const modules = data.qrMatrix.length;
