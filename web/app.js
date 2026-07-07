@@ -57,6 +57,7 @@ import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPac
 import { memo } from './engineCache.js';
 import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, getSelfGender, setSelfGender, clearSelfMemory, getAnonId } from './identity.js';
 import { computeNumerology, computeSuri, nameSchemeOf } from './numerology.js';
+import { pickActionMentCell } from './actionMent.js';
 import { generateDaily } from '../engine/fortune.js';
 import { sajuProfile } from '../engine/saju.js';
 import { biorhythm, biorhythmBand } from '../engine/biorhythm.js';
@@ -76,7 +77,7 @@ import { renderShareCard, renderSeatingCard } from './capture.js';
 import { computeBoard, BoardView, displayPeople } from './boardView.js';
 import { buildShareData, buildSeatingShareData, buildSummonShareData, shareOrDownload, downloadCard } from './share.js';
 import { generatePairwise, generateReport } from '../engine/relationship.js';
-import { relationAxes } from '../engine/relationAxes.js';
+import { relationAxes, relationAxisKeys } from '../engine/relationAxes.js';
 import { tier7, toBand } from '../engine/score.js';
 import { personFromRaw, peopleFromRaw } from '../engine/person.js';
 import { bestChemistryType } from '../engine/summon.js';
@@ -1064,13 +1065,13 @@ async function coworkerRankingSection(self, date) {
  * @param {object} scenarioPack loadScenarioPack 결과
  * @param {string} displayName {A} 치환값
  * @param {number} seed ment 인덱스 시드
+ * @param {object} [signals] (O6 파일럿) 교차 신호 키맵({zodiac,element,saju,star,tarot}+band).
+ *   주어지고 scenarioPack[cat].mentWhen 이 있으면 격리 스트림으로 조건 셀 픽(pickActionMentCell),
+ *   매치 없음/부재 → 기존 base ment 픽(바이트 동일·freeze). 미전달 → 항상 base(현행).
  */
-function actionMentSection(cat, scenarioPack, displayName, seed) {
-  const block = scenarioPack && scenarioPack[cat] ? scenarioPack[cat] : null;
-  const ment = block && Array.isArray(block.ment) ? block.ment : [];
-  if (ment.length === 0) return null;
-  const idx = ((seed % ment.length) + ment.length) % ment.length;
-  const cell = ment[idx] || {};
+function actionMentSection(cat, scenarioPack, displayName, seed, signals) {
+  const cell = pickActionMentCell(cat, scenarioPack, seed, signals);
+  if (!cell) return null;
   return ActionMentCard({
     displayName,
     mentText: cell.line || '',
@@ -1109,6 +1110,16 @@ function friendGenderKey(selfG, targetG) {
   const binary = (g) => g === 'male' || g === 'female';
   if (binary(selfG) && binary(targetG)) return selfG === targetG ? 'sameGender' : 'diffGender';
   return 'neutral';
+}
+
+/* O6 파일럿 — 친목 행동 카드 조건 신호(signals): relationAxisKeys(엔진·순수·대칭) 5축 키맵 + band.
+ * composer.pickConditional 이 이 signals 로 scenario.friend.mentWhen 조건 셀을 필터한다.
+ * rng 미소비(축 키 파생만)·PII/성별 무관 — 궁합 5축(띠합·오행·사주·별자리·타로) 구조 키만 흐른다. */
+function friendMentSignals(selfP, partnerP, ctx, score) {
+  const sig = {};
+  for (const k of relationAxisKeys(selfP, partnerP, ctx)) sig[k.axis] = k.key;
+  sig.band = toBand(score);
+  return sig;
 }
 
 /* 우정 지수 — generatePairwise score 재사용, 라벨은 "우정 지수"(연애 아님) + band별 friend.index 한 줄. */
@@ -1855,7 +1866,7 @@ async function startSoftLock(self, resultSlot, situation, selfDisplay) {
  * @param {{score:number, sortedKey:string, ctx:string, selfPersonForSummon:object, rax?:object, partnerName?:string}} args
  * @returns {Promise<HTMLElement[]>}
  */
-async function bondFriendshipSections({ score, sortedKey, ctx, selfPersonForSummon, rax, partnerName }) {
+async function bondFriendshipSections({ score, sortedKey, ctx, selfPersonForSummon, rax, partnerName, signals }) {
   const scenarioPack = await loadScenarioPack(getLanguage());
   const friend = scenarioPack && scenarioPack.friend ? scenarioPack.friend : null;
   const out = [];
@@ -1875,7 +1886,8 @@ async function bondFriendshipSections({ score, sortedKey, ctx, selfPersonForSumm
   const todoLine = pickSeededLine(friend && friend.todo, hashSeed('friend:todo:' + sortedKey + ':' + ctx));
   if (todoLine) out.push(scenarioTextSection('scenario.sec.friendTodo', todoLine));
   // 행동 카드(계약 3-③ · 친구=논다): friend.ment 셀 + 상대 표시명(실명은 화면·복사만 · 서버 미전송).
-  const action = actionMentSection('friend', scenarioPack, partnerName || t('people.anonymous'), hashSeed('ment:friend:' + sortedKey + ':' + ctx));
+  //   O6 파일럿: signals 있으면 friend.mentWhen 교차 신호 조건 셀 픽(격리 스트림), 미매치·부재 → base(freeze).
+  const action = actionMentSection('friend', scenarioPack, partnerName || t('people.anonymous'), hashSeed('ment:friend:' + sortedKey + ':' + ctx), signals);
   if (action) out.push(action);
   // F1b 친목 소환 teaser: 최고 케미 유형 1줄 + "데려와" → 모임으로 유도.
   out.push(
@@ -1927,6 +1939,7 @@ async function softRevealFull(room, resultSlot, situation) {
       selfPersonForSummon: selfP,
       rax, // W2-2: 소프트잠금 해금도 5축 우정 렌즈 정렬막대 렌더(직접입력과 동일)
       partnerName: partnerP.nickname,
+      signals: friendMentSignals(selfP, partnerP, ctx, pairwise.score), // O6: 행동 카드 조건 셀 신호
     });
     resultSlot.replaceChildren(el('p', 't-body', t('couple.unlocked')), ...bondSections);
   } else {
@@ -2219,6 +2232,7 @@ function renderCouple(query = {}) {
         selfPersonForSummon: pa,
         rax, // W2-2: 계산된 5축을 우정 렌즈 정렬막대 히어로로 렌더(memo 미렌더 해소)
         partnerName: rawB.nickname,
+        signals: friendMentSignals(pa, pb, ctx, pairwise.score), // O6: 행동 카드 조건 셀 신호
       });
     } else if (situation === 'date') {
       // 소개팅 = 리드(다가간다)→케미 카드→5축 정렬막대 히어로(W2-2 레이더 대체)→상세 축 더 보기.

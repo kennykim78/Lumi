@@ -122,6 +122,33 @@
       "caution": { "intro": [], "core": [], "action": [] }
     }
   },
+  "dialogWhen": [
+    {
+      "when": { "zodiac": "samhap" },
+      "recommend": { "intro": ["[VI-TODO] {A} {B}"], "core": ["[VI-TODO]"], "action": ["[VI-TODO] {A}"] },
+      "avoid": { "intro": ["[VI-TODO] {A} {B}"], "core": ["[VI-TODO]"], "action": ["[VI-TODO] {B}"] }
+    },
+    {
+      "when": { "zodiac": "yukhap" },
+      "recommend": { "intro": ["[VI-TODO] {A} {B}"], "core": ["[VI-TODO]"], "action": ["[VI-TODO] {A}"] },
+      "avoid": { "intro": ["[VI-TODO] {A} {B}"], "core": ["[VI-TODO]"], "action": ["[VI-TODO] {B}"] }
+    },
+    {
+      "when": { "element": "aFeedsB" },
+      "recommend": { "intro": ["[VI-TODO] {A} {B}"], "core": ["[VI-TODO]"], "action": ["[VI-TODO] {A}"] },
+      "avoid": { "intro": ["[VI-TODO] {A} {B}"], "core": ["[VI-TODO]"], "action": ["[VI-TODO] {B}"] }
+    },
+    {
+      "when": { "element": "bFeedsA" },
+      "recommend": { "intro": ["[VI-TODO] {A} {B}"], "core": ["[VI-TODO]"], "action": ["[VI-TODO] {A}"] },
+      "avoid": { "intro": ["[VI-TODO] {A} {B}"], "core": ["[VI-TODO]"], "action": ["[VI-TODO] {B}"] }
+    },
+    {
+      "when": { "star": "tension" },
+      "recommend": { "intro": ["[VI-TODO] {A} {B}"], "core": ["[VI-TODO]"], "action": ["[VI-TODO] {A}"] },
+      "avoid": { "intro": ["[VI-TODO] {A} {B}"], "core": ["[VI-TODO]"], "action": ["[VI-TODO] {B}"] }
+    }
+  ],
   "forecast": {
     "week": {
       "good": { "observe": [], "advise": [] },

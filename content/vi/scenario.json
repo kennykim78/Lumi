@@ -237,6 +237,13 @@
         "copy": "[VI-TODO]"
       }
     ],
+    "mentWhen": [
+      { "when": { "zodiac": "samhap" }, "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
+      { "when": { "zodiac": "yukhap" }, "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
+      { "when": { "element": "same" }, "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
+      { "when": { "star": "synergy" }, "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
+      { "when": { "star": "tension" }, "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" }
+    ],
     "index": {
       "good": [
         "[VI-TODO] hôm nay rất ăn ý với người bạn này",

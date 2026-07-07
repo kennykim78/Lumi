@@ -302,6 +302,11 @@ export interface ReportPack {
   phases?: Partial<Record<'love' | 'friend' | 'work', Partial<Record<Band | 'general', AssembledParts3>>>>;
   /** 대화 처방 — recommend/avoid × band × intro/core/action. */
   dialog?: Partial<Record<'recommend' | 'avoid', Partial<Record<Band | 'general', AssembledParts3>>>>;
+  /**
+   * (O6 대화 스타일 파일럿·append-only) 교차 신호 조건 셀 풀. 부재/미매치 → dialog base 픽 폴백(freeze).
+   * generateReport 가 relationAxisKeys+band → Signals 로 매치 셀을 격리 스트림으로 픽. DialogWhenCell 참조.
+   */
+  dialogWhen?: DialogWhenCell[];
   /** 흐름 예보 — week/month × band × observe/advise. */
   forecast?: Partial<Record<'week' | 'month', Partial<Record<Band | 'general', AssembledParts2>>>>;
   /** 시주 습관 — 시주 오행 키 × intro/core/action(band 무관). */
@@ -590,4 +595,66 @@ export interface RelationAxesPack {
   saju: Record<'complement' | 'partialComplement' | 'amplify' | 'neutral', string[]>;
   star: Record<'same' | 'synergy' | 'tension' | 'neutral', string[]>;
   tarot: Record<'upright' | 'reversed', string[]>;
+}
+
+/* ── Content Composition (Rule Composer 파일럿) ★ O6 · engine/composer.js ──────
+ * 교차 신호 조건 규칙. AI 호출 0 — 순수 매칭만. 파일럿 2곳 한정:
+ *   ① 대화 스타일(report.dialogWhen · generateReport) ② 행동 카드(scenario.friend.mentWhen · web 소비).
+ * freeze-safe: 조건 셀은 기존 base 풀(report.dialog·scenario.friend.ment)과 별개 `*When` 풀.
+ * 매치 셀이 있으면 사용, 없으면 base 픽 폴백(바이트 동일) → `*When` 부재/미매치 시 출력 100% 레거시.
+ */
+
+/**
+ * 조건 메타. 관계 축(또는 band) → 기대 키. 지정한 축만 검사(부분 지정 허용).
+ * 값이 배열이면 그 중 하나만 일치해도 통과. 빈 객체/부재 → 무조건 매치(무조건 셀).
+ *   zodiac : samhap|yukhap|chung|hyung|hae|none
+ *   element: aFeedsB|bFeedsA|aControlsB|bControlsA|same|neutral
+ *   saju   : complement|partialComplement|amplify|neutral
+ *   star   : same|synergy|tension|neutral
+ *   tarot  : upright|reversed
+ *   band   : good|mid|caution
+ */
+export interface WhenMeta {
+  zodiac?: string | string[];
+  element?: string | string[];
+  saju?: string | string[];
+  star?: string | string[];
+  tarot?: string | string[];
+  band?: Band | Band[];
+}
+
+/**
+ * 현재 축 신호값(엔진 산출). matchesWhen/pickConditional 입력.
+ * relationAxisKeys 로 축 키를 채우고 band 를 곁들인다(generateReport 배선).
+ */
+export interface Signals {
+  zodiac?: string;
+  element?: string;
+  saju?: string;
+  star?: string;
+  tarot?: string;
+  band?: Band;
+}
+
+/**
+ * ① 대화 스타일 파일럿 조건 셀(content/{locale}/report.json `dialogWhen[]`).
+ * 기존 dialog 노드(band 해소 후)와 동형 + when. recommend/avoid 는 intro/core/action 3파트 조립 풀.
+ * generateReport 가 relationAxisKeys+band → Signals 로 매치되는 셀을 격리 스트림으로 픽(있으면 사용,
+ * 없으면 report.dialog base 픽 폴백·freeze). dialogWhen 부재 → dialog 출력 레거시 deep-equal.
+ */
+export interface DialogWhenCell {
+  when?: WhenMeta;
+  recommend: AssembledParts3;
+  avoid: AssembledParts3;
+}
+
+/**
+ * ② 행동 카드 파일럿 조건 셀(content/{locale}/scenario.json `friend.mentWhen[]`).
+ * 기존 friend.ment 셀({line,copy})과 동형 + when. web(frontend)이 composer 로 소비 —
+ * 엔진 미배선(이 배치는 스키마·타입만). 미매치/부재 시 friend.ment base 픽 폴백(freeze).
+ */
+export interface MentWhenCell {
+  when?: WhenMeta;
+  line: string;
+  copy?: string;
 }

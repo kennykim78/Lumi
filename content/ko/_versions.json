@@ -6,7 +6,7 @@
   "party": 2,
   "relationship": 1,
   "push": 1,
-  "report": 7,
+  "report": 8,
   "timeline": 3,
   "delta": 1,
   "daily-people": 3,
@@ -17,5 +17,5 @@
   "tarot": 1,
   "relation-axes": 2,
   "numerology": 4,
-  "scenario": 5
+  "scenario": 6
 }

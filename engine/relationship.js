@@ -19,6 +19,7 @@ import { toBand, clamp } from './score.js';
 import { personFromRaw } from './person.js';
 import { fillTemplate } from './template.js';
 import { relationAxisKeys } from './relationAxes.js';
+import { pickConditional } from './composer.js';
 import { sajuProfile, hourElement } from './saju.js';
 import { lifePathNumber } from './numerology.js';
 import { starSign } from './starsign.js';
@@ -347,12 +348,37 @@ export function generateReport(a, b, ctx = 'report', pack, asOf, situation) {
       result.phases = phases;
     }
     // dialog 대화 처방(추천·피해야 할 말) — reportdialog: 단일 스트림 순차(recommend→avoid).
+    // ── O6 대화 스타일 파일럿(Rule Composer·AI 0) ─────────────────────────────
+    // report.dialogWhen(조건 셀 풀)이 있으면, 현재 관계 축 신호(relationAxisKeys)+band 로 매치되는
+    // 셀을 격리 스트림(reportdialogwhen:)으로 먼저 픽 → 매치되면 그 셀의 recommend/avoid 사용.
+    // 매치 없음(또는 dialogWhen 부재) → 아래 기존 base 픽 그대로(reportdialog: 스트림·바이트 동일).
+    // → dialogWhen 부재/미매치 시 출력 100% 레거시와 deep-equal(freeze). 셀 조립은 별도 스트림이라
+    //   base reportdialog: 스트림을 소비하지 않는다(다른 섹션 rng 미영향).
     if (report.dialog) {
-      const r = rng(pairSeed(first.id, second.id, `reportdialog:${ctx}`));
-      result.dialog = {
-        recommend: pickAssembled(r, bandPool(report.dialog.recommend, band), PARTS3, first, second),
-        avoid: pickAssembled(r, bandPool(report.dialog.avoid, band), PARTS3, first, second),
-      };
+      let picked = null;
+      if (Array.isArray(report.dialogWhen) && report.dialogWhen.length) {
+        /** @type {import('./types').Signals} */
+        const signals = { band };
+        for (const k of relationAxisKeys(first, second, ctx)) signals[k.axis] = k.key;
+        const rw = rng(pairSeed(first.id, second.id, `reportdialogwhen:${ctx}`));
+        const cell = pickConditional(rw, report.dialogWhen, signals);
+        if (cell) {
+          const rc = rng(pairSeed(first.id, second.id, `reportdialogwhen:cell:${ctx}`));
+          picked = {
+            recommend: pickAssembled(rc, cell.recommend, PARTS3, first, second),
+            avoid: pickAssembled(rc, cell.avoid, PARTS3, first, second),
+          };
+        }
+      }
+      if (picked) {
+        result.dialog = picked;
+      } else {
+        const r = rng(pairSeed(first.id, second.id, `reportdialog:${ctx}`));
+        result.dialog = {
+          recommend: pickAssembled(r, bandPool(report.dialog.recommend, band), PARTS3, first, second),
+          avoid: pickAssembled(r, bandPool(report.dialog.avoid, band), PARTS3, first, second),
+        };
+      }
     }
     // forecast 흐름(주·달) — reportforecast:{ctx}:{주키|달키} 스트림(observe+advise 2파트).
     if (report.forecast) {
