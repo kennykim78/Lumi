@@ -39,6 +39,10 @@
   "home": {
     "question": "Bây giờ là khoảnh khắc nào?",
     "subtitle": "Chọn thẻ hợp tâm trạng của bạn",
+    "greeting": "Chào {name}, hôm nay là {day}",
+    "greetingAnon": "Chào bạn, hôm nay là {day}",
+    "weekdays": ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"],
+    "moment": "Bây giờ, khoảnh khắc nào đây?",
     "recentSection": "Buổi gặp trước",
     "savedSection": "Người đã lưu",
     "emptyRecent": "[VI-TODO] Kết thúc buổi gặp, ghi chép sẽ lưu ở đây",
@@ -85,7 +89,17 @@
     "bondHint": "Xem hợp gu với bạn bè",
     "partyHint": "Cùng nhau quẩy hết mình",
     "dateHint": "Gửi đến người khiến bạn rung động",
-    "workHint": "Ra quyết định sáng suốt hôm nay"
+    "workHint": "Ra quyết định sáng suốt hôm nay",
+    "boredEyebrow": "Khi rảnh rỗi",
+    "boredVerb": "Dòng chảy hôm nay",
+    "bondEyebrow": "Với bạn bè",
+    "bondVerb": "Ai hợp cạ nhất",
+    "dateEyebrow": "Ngày rung động",
+    "dateVerb": "Chủ động đến gần",
+    "workEyebrow": "Trước cuộc họp",
+    "workVerb": "Chỗ ngồi hôm nay",
+    "partyEyebrow": "Cùng nhau",
+    "partyVerb": "Mở bảng chemi"
   },
   "today": {
     "title": "Hôm nay",

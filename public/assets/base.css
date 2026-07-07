@@ -1195,6 +1195,150 @@ svg {
   background-color: var(--token-caution-fg);
 }
 
+/* ── P5 홈 리디자인(comp 2a) — 인사 헤더 · 오늘의 사람 가로 스크롤 · 상황 그리드 ───
+ * 표시 계층만(엔진/시드/계약 무변경). 색은 토큰만(인라인 hex 0). */
+
+/* WARM 인사 헤더: 왼쪽 인사말 + 오른쪽 워드마크(baseline 정렬). */
+.home-greeting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.home-greeting__hello {
+  color: var(--color-text-muted);
+  min-width: 0;
+}
+
+/* "오늘의 사람" 가로 스크롤 행 — 카드 폭 고정, 좌우 스와이프. */
+.daily-scroll {
+  display: flex;
+  gap: var(--space-md);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: var(--space-xs);
+  /* .app 좌우 거터까지 카드가 흘러 스크롤되도록 살짝 bleed(끝 카드 힌트). */
+  margin-inline: calc(-1 * var(--space-xl));
+  padding-inline: var(--space-xl);
+}
+.daily-card {
+  flex: 0 0 156px;
+  scroll-snap-align: start;
+  padding: 0; /* .card 패딩 상쇄 — 상단 바가 폭 전체를 채우게 */
+  overflow: hidden;
+}
+/* 상단 6px band 컬러 바(색 단독 아님 — 하단 점수/밴드 텍스트 병기). */
+.daily-card__bar {
+  height: 6px;
+  background-color: var(--color-border);
+}
+.daily-card__bar--good { background-color: var(--token-good-fg); }
+.daily-card__bar--mid { background-color: var(--token-mid-fg); }
+.daily-card__bar--caution { background-color: var(--token-caution-fg); }
+.daily-card__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+}
+.daily-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.daily-card__score {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+.daily-card__num {
+  font-size: var(--type-score-size);
+  line-height: 1;
+  font-weight: var(--type-score-weight);
+  color: var(--color-text);
+}
+.daily-card__foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.daily-card__name {
+  color: var(--color-text);
+}
+.daily-card__line {
+  line-height: 1.45;
+}
+
+/* 상황 그리드: 앞 4개=2열 컴팩트 타일, 5번째(모임)=풀폭 행. */
+.situation-grid__eyebrow {
+  padding-left: 2px;
+}
+.situation-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+}
+/* 상황 타일 — 상황 공간색 배경(§9 공간 역할·데이터 아님) + 마스코트 + eyebrow/verb 2줄. */
+.situation-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: 134px;
+  padding: var(--space-lg);
+  border: none;
+  border-radius: var(--radius-xl);
+  text-align: left;
+  color: var(--color-text);
+  transition: transform 120ms ease;
+}
+.situation-tile:active {
+  transform: scale(0.98);
+}
+.situation-tile__mascot {
+  flex: 0 0 auto;
+  line-height: 0;
+}
+.situation-tile__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.situation-tile__eyebrow {
+  color: var(--color-text-muted);
+}
+.situation-tile__verb {
+  font-weight: 600;
+  color: var(--color-text);
+}
+/* 풀폭 행(모임): 두 열 span + 가로 배치(마스코트·본문·chevron). */
+.situation-tile--full {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-lg);
+  min-height: 0;
+}
+.situation-tile--full .situation-tile__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* chevron(›) = 장식 아이콘(CSS content · JS 리터럴 0 · aria 미노출). */
+.situation-tile--full::after {
+  content: "\203A";
+  color: var(--color-text-faint);
+  font-size: var(--type-h2-size);
+  line-height: 1;
+  flex: 0 0 auto;
+}
+/* 상황 공간색 배경(기존 .situation-card 와 동일 토큰 매핑). */
+.situation-tile[data-situation='bored'] { background-color: var(--situation-bored); }
+.situation-tile[data-situation='bond']  { background-color: var(--situation-bond); }
+.situation-tile[data-situation='party'] { background-color: var(--situation-party); }
+.situation-tile[data-situation='date']  { background-color: var(--situation-date); }
+.situation-tile[data-situation='work']  { background-color: var(--situation-work); }
+
 /* ── P3 People 목록(comp 4c) — 검색 + 관계 필터 + 탭 행 카드 ─────────
  * 행 전체가 상세로 가는 탭 카드(아바타·이름·관계 칩·오늘 케미). 삭제는 상세 하단으로 이동. */
 .people-search {

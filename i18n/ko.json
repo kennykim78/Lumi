@@ -39,6 +39,10 @@
   "home": {
     "question": "지금 어떤 순간인가요?",
     "subtitle": "느낌에 맞는 카드를 골라보세요",
+    "greeting": "{name}님, {day}이에요",
+    "greetingAnon": "{day}, 오늘도 반가워요",
+    "weekdays": ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"],
+    "moment": "지금, 어떤 순간인가요?",
     "recentSection": "지난 모임",
     "savedSection": "저장한 사람",
     "emptyRecent": "모임이 끝나면 여기 기록이 남아요",
@@ -85,7 +89,17 @@
     "bondHint": "친구랑 케미 맞춰봐요",
     "partyHint": "다같이 신나게 놀아요",
     "dateHint": "설레는 그 사람에게",
-    "workHint": "오늘 현명하게 결정해요"
+    "workHint": "오늘 현명하게 결정해요",
+    "boredEyebrow": "심심할 때",
+    "boredVerb": "오늘의 흐름",
+    "bondEyebrow": "친구랑",
+    "bondVerb": "누가 잘 맞을까",
+    "dateEyebrow": "설레는 날",
+    "dateVerb": "먼저 다가가기",
+    "workEyebrow": "회의 전",
+    "workVerb": "오늘의 자리",
+    "partyEyebrow": "다같이",
+    "partyVerb": "케미 보드 열기"
   },
   "today": {
     "title": "오늘",
