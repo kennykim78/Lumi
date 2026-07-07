@@ -467,7 +467,9 @@ async function fillDailyPeople(people, self, slot) {
   }
   const list = el('div', 'stack');
   for (const r of ranked) {
-    const card = el('article', 'card person-card');
+    // "오늘의 사람" = 세로 스택 카드(이름·밴드·라인). 로스터 행 레이아웃(.person-card, space-between)을
+    // 재사용하면 3개 자식이 한 행으로 눌려 한글 이름이 음절 단위로 줄바꿈된다(예진→예/진). → 전용 열 카드.
+    const card = el('article', 'card daily-person-card');
     card.appendChild(el('div', 'person-card__name t-label', r.nickname));
     card.appendChild(
       el('div', 'person-card__relation t-caption t-muted', `${t('band.' + r.band)} · ${t('people.todayScore', { score: r.score })}`)
@@ -527,7 +529,7 @@ function todayMatchSection() {
     return section;
   }
 
-  const card = el('article', 'card person-card');
+  const card = el('article', 'card daily-person-card');
   const names = el(
     'div',
     'person-card__name t-label',

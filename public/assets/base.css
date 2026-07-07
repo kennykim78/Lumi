@@ -1074,6 +1074,14 @@ svg {
   padding: 0 var(--space-lg);
   flex: 0 0 auto;
 }
+/* "오늘의 사람"(홈 A1) — 세로 스택 카드(이름·밴드·라인). 로스터 행(.person-card,
+   space-between)과 달리 열 배치라 한글 이름이 음절로 줄바꿈되지 않는다. 톤·radius 는 .card 상속. */
+.daily-person-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
 /* W4-1 표시명 = 상세 진입 버튼(링크형). 색 단독 아님 → 밑줄로도 탭 가능 표시. */
 .person-card__open {
   appearance: none;
