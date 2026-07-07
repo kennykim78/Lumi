@@ -992,16 +992,21 @@ svg {
 .situation-card[data-situation='date']  { background-color: var(--situation-date); }
 .situation-card[data-situation='work']  { background-color: var(--situation-work); }
 
-/* W5-1 결과 화면 헤더 무드: 제목 아래 상황색 언더라인(공간 신호 · 은은). data-situation 있을 때만. */
+/* P4 결과 화면 헤더 무드: 위→투명 상황 그라데이션이 상단을 물들여 "어느 공간"에 있는지
+   전한다(§9 공간 역할 · 데이터 아님). 화면 상단/좌우 거터까지 bleed(음수 마진)해 카테고리마다
+   다른 공간감. 색은 situation 토큰만(그라데이션 = 토큰 조립, 인라인 hex 0). data-situation 있을 때만. */
 .screen-header--mood {
-  padding-bottom: var(--space-sm);
-  border-bottom: 2px solid var(--color-border);
+  --situation-mood: transparent;
+  margin-top: calc(-1 * var(--space-2xl)); /* .app 상단 패딩 상쇄 → 화면 최상단부터 */
+  margin-inline: calc(-1 * var(--space-xl)); /* .app 좌우 거터 상쇄 → 폭 끝까지 */
+  padding: var(--space-2xl) var(--space-xl) var(--space-lg);
+  background-image: linear-gradient(180deg, var(--situation-mood), transparent);
 }
-.screen-header--mood[data-situation='bored'] { border-bottom-color: var(--situation-bored); }
-.screen-header--mood[data-situation='bond']  { border-bottom-color: var(--situation-bond); }
-.screen-header--mood[data-situation='party'] { border-bottom-color: var(--situation-party); }
-.screen-header--mood[data-situation='date']  { border-bottom-color: var(--situation-date); }
-.screen-header--mood[data-situation='work']  { border-bottom-color: var(--situation-work); }
+.screen-header--mood[data-situation='bored'] { --situation-mood: var(--situation-bored); }
+.screen-header--mood[data-situation='bond']  { --situation-mood: var(--situation-bond); }
+.screen-header--mood[data-situation='party'] { --situation-mood: var(--situation-party); }
+.screen-header--mood[data-situation='date']  { --situation-mood: var(--situation-date); }
+.screen-header--mood[data-situation='work']  { --situation-mood: var(--situation-work); }
 
 /* ── SavePersonRow — 결과 하단 저장 액션(불변 #5·부산물) ────────── */
 /* surface-alt 보조 박스. 이름 + relation 셀렉트 + ghost 저장 버튼. 강요 UI 아님. */
