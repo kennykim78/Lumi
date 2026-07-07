@@ -1041,6 +1041,31 @@ svg {
 .screen-header--mood[data-situation='date']  { --situation-mood: var(--situation-date); }
 .screen-header--mood[data-situation='work']  { --situation-mood: var(--situation-work); }
 
+/* P2 리디자인 — 결과 화면 무드 헤더 블록(콤프 1d/3a~3d): 위→투명 상황 그라데이션 블록 안에
+   카테고리 마스코트(64px) + 리드 타이틀. screen-header--mood(언더라인 h1 변형)와 별개 클래스라
+   기존 호출부 회귀 없음. 상단/좌우 거터 bleed(음수 마진)로 카테고리마다 다른 공간감(§9 공간 역할·
+   데이터 아님). 색 = situation 그라데이션 + mascot 토큰(인라인 hex 0). data-situation 있을 때만 그라데이션. */
+.mood-header {
+  --situation-mood: transparent;
+  margin-top: calc(-1 * var(--space-2xl)); /* .app 상단 패딩 상쇄 → 화면 최상단부터 */
+  margin-inline: calc(-1 * var(--space-xl)); /* .app 좌우 거터 상쇄 → 폭 끝까지 */
+  padding: var(--space-2xl) var(--space-xl) var(--space-lg);
+  background-image: linear-gradient(180deg, var(--situation-mood), transparent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  text-align: center;
+}
+.mood-header[data-situation='bored'] { --situation-mood: var(--situation-bored); }
+.mood-header[data-situation='bond']  { --situation-mood: var(--situation-bond); }
+.mood-header[data-situation='party'] { --situation-mood: var(--situation-party); }
+.mood-header[data-situation='date']  { --situation-mood: var(--situation-date); }
+.mood-header[data-situation='work']  { --situation-mood: var(--situation-work); }
+.mood-header__mascot { display: flex; justify-content: center; line-height: 0; }
+.mood-header__eyebrow { margin: 0; }
+.mood-header__title { margin: 0; }
+
 /* ── SavePersonRow — 결과 하단 저장 액션(불변 #5·부산물) ────────── */
 /* surface-alt 보조 박스. 이름 + relation 셀렉트 + ghost 저장 버튼. 강요 UI 아님. */
 .save-person-row {

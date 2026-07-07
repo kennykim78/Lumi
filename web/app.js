@@ -284,6 +284,41 @@ function screenHeader(titleText, situation) {
   return h;
 }
 
+/** 상황 → t() 카테고리 라벨(SITUATIONS SSOT 재사용). 미지 상황 → 빈 문자열. */
+function situationLabel(situation) {
+  const entry = SITUATIONS.find((s) => s.situation === situation);
+  return entry ? t(entry.labelKey) : '';
+}
+
+/**
+ * P2 리디자인 — 결과 화면 무드 헤더 블록(콤프 1d/3a~3d).
+ * 위→투명 상황 그라데이션 블록(§9 공간 역할 · 데이터 아님) 안에 카테고리 마스코트(64px) +
+ * 리드 타이틀. 마스코트 채색=var(--mascot-*), 배경=var(--situation-*) — 인라인 hex 0.
+ * 마스코트는 t() 카테고리 라벨을 aria-label 로 받아 role=img(장식이지만 의미 라벨 제공).
+ * screen-header--mood(언더라인 변형)와 별개 클래스(.mood-header) → 기존 호출부 무영향.
+ * @param {string} situation VALID_SITUATIONS 중 하나(무효 → 마스코트 moon 폴백·그라데이션 없음)
+ * @param {{title:string, eyebrow?:string}} opts
+ * @returns {HTMLElement}
+ */
+function moodHeader(situation, { title, eyebrow } = {}) {
+  const sit = VALID_SITUATIONS.has(situation) ? situation : null;
+  const header = el('header', 'mood-header');
+  if (sit) header.setAttribute('data-situation', sit);
+
+  const mascotWrap = el('div', 'mood-header__mascot');
+  mascotWrap.appendChild(
+    Mascot({ kind: mascotForSituation(sit || 'bored'), size: 64, label: situationLabel(sit) })
+  );
+  header.appendChild(mascotWrap);
+
+  if (eyebrow) header.appendChild(el('p', 'mood-header__eyebrow t-caption t-faint', eyebrow));
+
+  const h = el('h1', 't-h1 mood-header__title');
+  h.textContent = title;
+  header.appendChild(h);
+  return header;
+}
+
 /**
  * W1-4 로딩 스켈레톤 — 결과 슬롯에 최종 레이아웃과 유사한 크기의 회색 박스(스피너 아님).
  * 레이아웃 시프트 방지 목적(정확 픽셀 일치 아님·근사). 애니메이션은 CSS에서
@@ -1443,7 +1478,8 @@ function renderToday() {
   const situation = _situation; // P1-1 상황 렌즈(회사=업무 톤)
   _situation = null;
   const wrap = el('section', 'stack--loose stack');
-  wrap.appendChild(screenHeader(t('today.title'), situation)); // W5-1 헤더 무드(상황 있으면)
+  // P2 리디자인: 무드 헤더 블록(달 마스코트). 직접 진입(situation null)이면 콤프 1d 처럼 bored(라벤더·달).
+  wrap.appendChild(moodHeader(situation || 'bored', { title: t('today.title') }));
   // 상황 렌즈: 회사=업무 흐름 톤, 그 외=기본(work 도메인 강조는 아래 TodayCard emphasis).
   wrap.appendChild(el('p', 't-body t-muted', t(situation === 'work' ? 'today.introWork' : 'today.intro')));
 
@@ -2010,7 +2046,9 @@ function renderCouple(query = {}) {
   const introKey =
     situation === 'date' ? 'couple.introDate' : situation === 'bond' ? 'couple.introBond' : 'couple.intro';
   const wrap = el('section', 'stack--loose stack');
-  wrap.appendChild(screenHeader(t(titleKey), situation)); // W5-1 헤더 무드(친목/소개팅)
+  // P2 리디자인: 무드 헤더 블록(상황별 마스코트 — bond=구름·date=하트·work=블록·party=해).
+  //   직접 진입(situation null)이면 콤프 3c 처럼 date(로즈·하트) 기본.
+  wrap.appendChild(moodHeader(situation || 'date', { title: t(titleKey) }));
   wrap.appendChild(el('p', 't-body t-muted', t(introKey)));
   if (situation === 'date') {
     // 소개팅 렌즈: 설렘·대화 팁 한 줄(결과 위 프레이밍).
