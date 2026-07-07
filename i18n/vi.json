@@ -457,7 +457,7 @@
     "selfChipEdit": "Chạm để sửa",
     "teaser": {
       "title": "[VI-TODO] Phân tích sâu hơn đang chờ",
-      "locked": "[VI-TODO] Còn {n} phân tích đang khóa",
+      "locked": "Còn {n} phân tích đang chờ bạn",
       "cta": "[VI-TODO] Mở tất cả trong báo cáo"
     },
     "zodiacHarmony": {

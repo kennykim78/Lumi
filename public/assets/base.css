@@ -526,14 +526,16 @@ svg {
 }
 
 /* ── W3-1 코치 TL;DR + 아카이브 그룹 ─────────────────────────────── */
-/* 코치 카드 = 구매 직후 첫 화면(총점 게이지 + 한줄 평결 + 이번 주 행동). 넓은 여백·hairline. */
+/* 코치 카드 = 구매 직후 첫 화면(총점 게이지 + 한줄 평결 + 이번 주 행동). "받은 선물"처럼
+   리포트 유일의 elevation.soft 허용(§2.4 "화면당 1곳") — 살짝 떠올라 첫 시선을 잡는다. */
 .report-tldr {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
   align-items: center;
   text-align: center;
-  padding: var(--space-lg);
+  padding: var(--space-xl) var(--space-lg);
+  box-shadow: var(--elevation-soft);
 }
 .report-tldr__title {
   text-transform: none;
@@ -581,6 +583,10 @@ svg {
 .report-group__summary::-webkit-details-marker {
   display: none;
 }
+/* P5 그룹 아이콘(제목 앞·▸ 마커 뒤). 장식 → 텍스트 위계 방해 최소(작은 여백). */
+.report-group__icon {
+  margin-right: var(--space-sm);
+}
 .report-group[open] > .report-group__summary {
   margin-bottom: var(--space-md);
 }
@@ -623,28 +629,55 @@ svg {
   left: 0;
   color: var(--token-good-fg);
 }
-/* 잠금 행 — 개수+CTA. 흐릿한 배경 + 자물쇠 기호(색 단독 아님). 터치 ≥48. */
+/* P5 잠금 티저 — 흐릿한 남은 섹션 프리뷰 위에 자물쇠 배지 + 따뜻한 카운트 + CTA.
+   "안에 더 있다"를 블러로 전하되 공포 카피 금지("남은 분석 N개가 기다려요" 톤). 터치 ≥48. */
 .report-teaser__locked {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-xs);
-  min-height: var(--space-3xl);
-  padding: var(--space-md) var(--space-md) var(--space-md) calc(var(--space-lg) + var(--space-md));
   position: relative;
+  overflow: hidden;
+  display: block;
+  width: 100%;
+  min-height: calc(var(--space-3xl) + var(--space-xl));
+  padding: var(--space-lg) var(--space-md);
   border: var(--border-hairline);
   border-radius: var(--radius-md);
   background-color: var(--color-surface-alt);
-  color: var(--color-text-muted);
-  text-align: left;
   cursor: pointer;
-  width: 100%;
 }
-.report-teaser__locked::before {
-  content: "\1F512"; /* 🔒 */
+/* 흐릿한 남은 섹션 제목(장식·읽히지 않게 blur) — 잠긴 깊이 암시. 스크린리더 무음. */
+.report-teaser__locked-blur {
   position: absolute;
-  left: var(--space-md);
-  top: var(--space-md);
+  inset: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  filter: blur(4px);
+  opacity: 0.4;
+  color: var(--color-text);
+  text-align: left;
+  pointer-events: none;
+}
+/* 전경: 자물쇠 배지 + 카운트 + CTA(블러 위 · 중앙). */
+.report-teaser__locked-fore {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.report-teaser__lock-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  border: var(--border-hairline);
+}
+.report-teaser__lock-badge::before {
+  content: "\1F512"; /* 🔒 (구조 글리프 · 번역 대상 아님) */
+  font-size: var(--type-body-size);
+  line-height: 1;
 }
 .report-teaser__locked-count {
   color: var(--color-text);

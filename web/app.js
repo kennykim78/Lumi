@@ -2572,6 +2572,8 @@ function pairKeyHex(aId, bId, ctx) {
  */
 /* 리포트 심층 분석 미리보기 축(제목만·본문 미노출) — 2개만 노출, 나머지는 잠금(N개). */
 const TEASER_PREVIEW_KEYS = ['report.section.phaseLove', 'report.section.dialog'];
+/* P5 잠금 티저 blur 프리뷰용 실제 섹션 제목(노출 2축과 겹치지 않는 다른 섹션 · 장식·blur). */
+const TEASER_BLUR_KEYS = ['report.section.strengths', 'report.reasons.title', 'report.section.forecastWeek'];
 /** 유료 리포트 심층 섹션 총수(reportPreview 15항목 기준) → 잠금 개수 = TOTAL - 노출 2. */
 const REPORT_DEEP_TOTAL = 15;
 
@@ -2594,12 +2596,20 @@ function reportTeaserLock(pair, onUnlock) {
   }
   box.appendChild(preview);
 
-  // 잠금 개수(흐릿 프리뷰 · 🔒 는 CSS ::before content — JS 리터럴 0). 탭 → 퍼널.
+  // 잠금 티저(P5): 흐릿한 남은 섹션 제목(blur·장식) 위 자물쇠 배지 + 따뜻한 카운트 + CTA.
+  // 🔒 는 CSS ::before content(JS 리터럴 0). 탭 → 퍼널.
   const n = Math.max(1, REPORT_DEEP_TOTAL - TEASER_PREVIEW_KEYS.length);
   const locked = el('button', 'report-teaser__locked tap');
   locked.type = 'button';
-  locked.appendChild(el('span', 'report-teaser__locked-count t-body', t('signal.teaser.locked', { n })));
-  locked.appendChild(el('span', 'report-teaser__locked-cta t-label t-muted', t('signal.teaser.cta')));
+  // 흐릿 프리뷰 = 실제 남은 섹션 제목 3개(blur 로 읽히지 않게 · aria-hidden).
+  const blur = el('div', 'report-teaser__locked-blur');
+  blur.setAttribute('aria-hidden', 'true');
+  for (const key of TEASER_BLUR_KEYS) blur.appendChild(el('span', 't-body', t(key)));
+  const fore = el('div', 'report-teaser__locked-fore');
+  fore.appendChild(el('span', 'report-teaser__lock-badge')); // 🔒 = CSS ::before
+  fore.appendChild(el('span', 'report-teaser__locked-count t-body', t('signal.teaser.locked', { n })));
+  fore.appendChild(el('span', 'report-teaser__locked-cta t-label', t('signal.teaser.cta')));
+  locked.append(blur, fore);
   locked.addEventListener('click', () => {
     track('teaser_unlock_tap', { situation: (pair && pair.situation) || '' });
     if (typeof onUnlock === 'function') onUnlock();

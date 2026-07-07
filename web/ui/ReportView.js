@@ -42,6 +42,15 @@
 import { ScoreGauge } from './ScoreGauge.js';
 import { sortedBars, elementDiagram, sparkline } from './charts.js';
 
+/* P5 코치 접기 그룹 아이콘(구조 글리프 · 번역 대상 아님 · aria-hidden). 국면=달 위상(온양 무드). */
+const GROUP_ICON = {
+  overview: '🌤️',
+  strengths: '🌿',
+  phases: '🌗',
+  advice: '💬',
+  forecast: '🗓️',
+};
+
 export function ReportView(opts) {
   const {
     report,
@@ -239,7 +248,18 @@ export function ReportView(opts) {
     if (openByDefault) d.open = true;
     const s = document.createElement('summary');
     s.className = 'report-group__summary t-h2 tap';
-    s.textContent = titleText || '';
+    const icon = GROUP_ICON[key];
+    if (icon) {
+      const ico = document.createElement('span');
+      ico.className = 'report-group__icon';
+      ico.setAttribute('aria-hidden', 'true');
+      ico.textContent = icon;
+      s.appendChild(ico);
+    }
+    // 제목은 span 으로(텍스트 노드 대신 — DOM 목 호환 · 렌더 동일). aria/텍스트 검사 통과.
+    const titleSpan = document.createElement('span');
+    titleSpan.textContent = titleText || '';
+    s.appendChild(titleSpan);
     d.appendChild(s);
     const body = document.createElement('div');
     body.className = 'report-group__body stack--loose stack';

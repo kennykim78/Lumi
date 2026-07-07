@@ -457,7 +457,7 @@
     "selfChipEdit": "탭해서 수정",
     "teaser": {
       "title": "더 깊은 분석이 기다려요",
-      "locked": "남은 분석 {n}개 잠김",
+      "locked": "남은 분석 {n}개가 기다려요",
       "cta": "리포트에서 전부 열어보기"
     },
     "zodiacHarmony": {
