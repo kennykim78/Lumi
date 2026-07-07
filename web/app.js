@@ -1159,6 +1159,124 @@ function boredWheelHero(birth) {
   return section;
 }
 
+/* ── 오늘 결과 시그니처 3요소(콤프 1d 632-691) — 표시 계층만·엔진/시드 무접촉 ──
+ * 모두 기존 계산 출력을 "읽기만" 한다: sajuProfile.counts(도넛)·personToMeet/generatePairwise
+ * (만나면 좋을 사람)·goodDirection/daily.timeline(방향·시간 칩). 신규 엔진/시드 0. */
+
+/* #1 오행 밸런스 도넛(콤프 644-659) — elementWheel(심심 전속·재사용) + 5행 범례.
+ * counts 는 sajuProfile(birth).counts(접힌 "사주 오행" 섹션과 동일 출처). 범례 도트=primary
+ * 토큰 단색 + 보유 비율 opacity(휠과 동일 언어·§9 데이터=band/primary). 의미는 라벨+수치 텍스트가
+ * 전달(도트 aria-hidden·색 단독 금지). 라벨은 element.*(t()). */
+function todayElementSection(birth) {
+  const profile = sajuProfile(birth);
+  const counts = profile && profile.counts ? profile.counts : {};
+  const labels = {};
+  for (const e of SAJU_ELEMENTS) labels[e] = t('element.' + e);
+  const section = el('section', 'today-element card stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('signal.wheel.title')));
+  section.appendChild(el('p', 't-caption t-muted', t('today.elementBalanceSub')));
+
+  const body = el('div', 'today-element__body');
+  const chartHolder = el('div', 'chart-holder today-element__chart');
+  const aria = t('signal.wheel.aria', { element: t('element.' + (profile.dominant || 'wood')) });
+  chartHolder.innerHTML = elementWheel({ counts, ariaLabel: aria, labels });
+  body.appendChild(chartHolder);
+
+  // 범례: 목/화/토/금/수 라벨 + 수치(휠과 동일 counts). 도트 opacity=보유 비율(휠 산식 echo).
+  const vals = SAJU_ELEMENTS.map((e) => Math.max(0, Math.round(Number(counts[e]) || 0)));
+  const maxV = Math.max(0, ...vals);
+  const legend = el('ul', 'today-element__legend');
+  SAJU_ELEMENTS.forEach((e, i) => {
+    const v = vals[i];
+    const li = el('li', 'today-element__legend-row');
+    const dot = el('span', 'today-element__legend-dot');
+    dot.setAttribute('aria-hidden', 'true'); // 의미는 아래 라벨+수치 텍스트가 전달(색 단독 금지)
+    dot.style.opacity = String(maxV > 0 && v > 0 ? Math.max(0.22, Math.min(1, 0.22 + 0.78 * (v / maxV))) : 0.12);
+    const name = el('span', 'today-element__legend-name t-body', labels[e]);
+    const cnt = el('span', 'today-element__legend-count t-body num', String(v));
+    li.append(dot, name, cnt);
+    legend.appendChild(li);
+  });
+  body.appendChild(legend);
+  section.appendChild(body);
+  return section;
+}
+
+/* #2 오늘 만나면 좋을 사람(콤프 662-670) — 육합 배지(personToMeet=bestChemistryType 재사용) +
+ * (있으면) 오늘 최고 케미 저장 사람 1행(아바타+이름+밴드 도트+점수). self=진입 생일 Person.
+ * 저장 0명/궁합 불가면 배지만(강요 0·불변 #5). 신규 엔진 0(generatePairwise 재사용·score만). */
+function todayMeetSection(self, date) {
+  const meet = personToMeet(self, date); // { zodiac, element } — 육합 파트너 유형(정체성 0)
+  const section = el('section', 'today-meet card stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('scenario.sec.person')));
+  const badgeRow = el('div', 'stack--tight');
+  const badge = el('span', 'today-card__lucky-chip t-label', t('zodiac.' + meet.zodiac));
+  badge.setAttribute('data-emphasis', 'true'); // 색 단독 금지 → 띠명 텍스트 병기
+  badgeRow.appendChild(badge);
+  section.appendChild(badgeRow);
+  section.appendChild(
+    el('p', 't-body', t('summon.line', { zodiac: t('zodiac.' + meet.zodiac), element: t('element.' + meet.element) }))
+  );
+  const row = todayMeetTopPerson(self, date);
+  if (row) section.appendChild(row);
+  return section;
+}
+
+/* 오늘 최고 케미 저장 사람 1행 — daily-people 와 동일 경로(generatePairwise·score). memo(하루 고정).
+ * self=진입 생일 Person. 저장 0명이면 null. 아바타(P3)+이름+밴드 도트+점수(색+숫자 병기). */
+function todayMeetTopPerson(self, date) {
+  const saved = listPeople().filter((p) => p && p.birth);
+  if (saved.length === 0) return null;
+  const enginePack = { chemistry: [] };
+  const sortedIds = saved.map((p) => personFromRaw(p).id).sort().join(',');
+  const top = memo(`today-meet:${date}:${self.id}:${sortedIds}`, () => {
+    let best = null;
+    for (const raw of saved) {
+      const pw = generatePairwise(self, personFromRaw(raw), date, enginePack);
+      if (!best || pw.score > best.score) {
+        best = { nickname: raw.nickname || t('people.anonymous'), score: pw.score, band: pw.band };
+      }
+    }
+    return best;
+  });
+  if (!top) return null;
+  const row = el('div', 'today-meet__person');
+  row.appendChild(personAvatar(top.nickname, top.band)); // P3 아바타(band 배경·이니셜)
+  row.appendChild(el('span', 'today-meet__person-name t-body', top.nickname));
+  const scoreBox = el('div', 'today-meet__person-score');
+  const dot = el('span', 'band-dot-swatch band-dot-swatch--' + top.band);
+  dot.setAttribute('aria-hidden', 'true');
+  const num = el('span', 'today-meet__person-num num', String(top.score));
+  num.setAttribute('aria-label', `${top.nickname} · ${t('people.todayScore', { score: top.score })} · ${bandLabel(top.band)}`);
+  scoreBox.append(dot, num);
+  row.appendChild(scoreBox);
+  return row;
+}
+
+/* #3 방향·시간 칩(콤프 673-681) — goodDirection(오행→방위·재사용) + daily.timeline 최고 슬롯 →
+ * 짧은 pill 칩. scenario "place" 풀은 장문(문단)이라 칩 부적합 → 방향+시간대만 노출(장소 chip 은
+ * 보류·리포트). 캡션은 방향+시간을 정확히 반영. 신규 엔진 0(전부 기존 출력 읽기). */
+function todayDirectionSection(self, date, daily) {
+  const chips = [];
+  const dirKey = goodDirection(self, date); // 'east'|'west'|'south'|'north'|'center'
+  chips.push(t('scenario.dir.' + dirKey));
+  if (daily && Array.isArray(daily.timeline) && daily.timeline.length > 0) {
+    let bestSlot = null;
+    for (const s of daily.timeline) {
+      if (!s || typeof s.score !== 'number') continue;
+      if (!bestSlot || s.score > bestSlot.score) bestSlot = s;
+    }
+    if (bestSlot && typeof bestSlot.slot === 'string') chips.push(slotLabel(bestSlot.slot));
+  }
+  if (chips.length === 0) return null;
+  const section = el('section', 'today-chips-section stack--tight stack');
+  section.appendChild(el('p', 'today-chips-caption t-caption t-muted', t('today.directionPlace')));
+  const wrap = el('div', 'today-chips');
+  for (const c of chips) wrap.appendChild(el('span', 'today-chip t-body', c));
+  section.appendChild(wrap);
+  return section;
+}
+
 /* 사람 점수 행(W2-6): 밴드 도트(🟢🟡🔴·구조 토큰) + 표시명 + 숫자 병기(색 단독 금지·계약 5).
  * 도트는 aria-hidden(장식) — 의미는 숫자 + 밴드 라벨(aria-label)로 전달. */
 function personScoreRow(name, score) {
@@ -1709,8 +1827,16 @@ function renderToday() {
       const recipe = TODAY_RECIPE[situation] || TODAY_RECIPE_DEFAULT;
       const nodes = recipe.map((k) => sectionFactory[k]).filter(Boolean).map((f) => f());
       const [hero, ...rest] = nodes;
+      // 콤프 1d 시그니처 3요소(점수 히어로 직후·"더 보기" 접기 위): 오행 도넛 → 만나면 좋을 사람
+      //   → 방향·시간 칩. 모두 기존 계산 출력 읽기만(엔진/시드 0). 나머지 솔로 모듈은 그대로 접힘.
+      const self = personFromRaw({ id: user.id, birth });
+      const signature = [
+        todayElementSection(birth),
+        todayMeetSection(self, date),
+        todayDirectionSection(self, date, daily),
+      ].filter(Boolean);
       resultSlot.replaceChildren(
-        ...[hero, moreDetails(t('today.more'), rest)].filter(Boolean)
+        ...[hero, ...signature, moreDetails(t('today.more'), rest)].filter(Boolean)
       );
     }
     trackFortuneReveal(); // fortune_reveal 계측

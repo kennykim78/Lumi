@@ -1195,6 +1195,84 @@ svg {
   background-color: var(--token-caution-fg);
 }
 
+/* ── Phase 6 오늘 결과 시그니처 3요소(콤프 1d) — 표시 계층만·색은 토큰만(인라인 hex 0) ──
+ * 오행 도넛 카드 · 오늘 만나면 좋을 사람 카드 · 방향·시간 pill 칩. */
+
+/* #1 오행 밸런스 도넛 + 범례(휠 왼쪽, 범례 오른쪽·좁은 폭이면 세로 폴백). */
+.today-element__body {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  flex-wrap: wrap;
+}
+.today-element__chart {
+  width: 132px;
+  flex: 0 0 auto;
+}
+.today-element__legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1 1 140px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.today-element__legend-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.today-element__legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  flex: 0 0 auto;
+}
+.today-element__legend-name {
+  flex: 1 1 auto;
+}
+.today-element__legend-count {
+  color: var(--color-text-muted);
+  font-variant-numeric: var(--numeric-tabular);
+  font-feature-settings: "tnum";
+}
+
+/* #2 오늘 만나면 좋을 사람 — 배지(재사용 lucky-chip) + 사람 1행(아바타·이름·점수). */
+.today-meet__person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+.today-meet__person-name {
+  flex: 1 1 auto;
+}
+.today-meet__person-score {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.today-meet__person-num {
+  font-variant-numeric: var(--numeric-tabular);
+  font-feature-settings: "tnum";
+}
+
+/* #3 방향·시간 pill 칩(surface-alt 배경·hairline). */
+.today-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.today-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-alt);
+  border: var(--border-hairline);
+}
+
 /* ── P5 홈 리디자인(comp 2a) — 인사 헤더 · 오늘의 사람 가로 스크롤 · 상황 그리드 ───
  * 표시 계층만(엔진/시드/계약 무변경). 색은 토큰만(인라인 hex 0). */
 
