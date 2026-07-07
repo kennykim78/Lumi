@@ -14,7 +14,9 @@
     "cta": "시작하기",
     "trust": "입력한 정보는 이 기기에만 저장돼요",
     "tooYoung": "Yeona는 만 {age}세 이상만 이용할 수 있어요",
-    "birthRequired": "생년월일을 넣어주세요"
+    "birthRequired": "생년월일을 넣어주세요",
+    "moreLabel": "성별·태어난 시 더하기 (선택)",
+    "welcome": "반가워요! 오늘의 결을 준비했어요"
   },
   "common": {
     "next": "다음",

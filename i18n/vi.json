@@ -14,7 +14,9 @@
     "cta": "Bắt đầu",
     "trust": "Thông tin chỉ được lưu trên thiết bị này",
     "tooYoung": "Yeona chỉ dành cho người từ {age} tuổi trở lên",
-    "birthRequired": "Vui lòng nhập ngày sinh"
+    "birthRequired": "Vui lòng nhập ngày sinh",
+    "moreLabel": "Thêm giới tính·giờ sinh (tùy chọn)",
+    "welcome": "Chào bạn! Đã chuẩn bị nhịp hôm nay rồi"
   },
   "common": {
     "next": "Tiếp",

@@ -4797,11 +4797,12 @@ function showSplash(root) {
  * @param {() => void} onDone 완료 콜백(라우팅 활성화·홈 mount)
  */
 function renderOnboardingProfile(root, minAge, onDone) {
-  const wrap = el('section', 'stack--loose stack');
+  // P8: 1화면 완결·생년월일이 주인공(hero). fade-in 은 reduced-motion 가드(CSS).
+  const wrap = el('section', 'onboarding-profile fade-in stack--loose stack');
   wrap.appendChild(screenHeader(t('onboarding.title')));
   wrap.appendChild(el('p', 't-body t-muted', t('onboarding.intro')));
 
-  // 생년월일(필수) + 이름(닉네임 필드 재사용) + 태어난 시(선택). 이름 기본값 "나".
+  // 생년월일(필수·hero) + 이름(기본 "나"). 생시는 아래 접힌 선택으로 이동(주인공=생일).
   const input = BirthInput({
     groupLabel: '',
     birthLabel: t('birth.label'),
@@ -4810,13 +4811,16 @@ function renderOnboardingProfile(root, minAge, onDone) {
     nicknameHint: t('onboarding.nameHint'),
     showNickname: true,
     max: todayStr(), // 미래 생일 차단(P0-2)
-    showHour: true,
-    hourLabel: t('birth.hourLabel'),
-    hourUnknownLabel: t('saju.hourUnknown'),
-    hourOptions: buildHourOptions(),
+    showHour: false,
   });
   input.fill({ nickname: t('me') }); // 표시 이름 기본값 "나"(수정 가능)
   wrap.appendChild(input.el);
+
+  // P8 성별·태어난 시 = 접힌 선택(<details>) — 첫 화면을 생일에 집중시킨다(강요 0·불변 #5).
+  const more = el('details', 'onboarding-more');
+  const moreSummary = el('summary', 'onboarding-more__summary t-label t-muted tap', t('onboarding.moreLabel'));
+  more.appendChild(moreSummary);
+  const moreBody = el('div', 'onboarding-more__body stack');
 
   // 성별(선택) — settings 와 동일 옵션(gender.*). 미선택 기본. 로컬 전용(setSelfGender).
   const genderField = el('label', 'field');
@@ -4833,8 +4837,18 @@ function renderOnboardingProfile(root, minAge, onDone) {
     gsel.appendChild(opt);
   }
   genderField.appendChild(gsel);
-  wrap.appendChild(genderField);
-  wrap.appendChild(el('p', 't-caption t-faint', t('onboarding.genderHint')));
+  moreBody.appendChild(genderField);
+  moreBody.appendChild(el('p', 't-caption t-faint', t('onboarding.genderHint')));
+
+  // 태어난 시(선택 · 4주 사주) — 접힌 영역으로 이동.
+  const hourCtl = HourSelect({
+    label: t('birth.hourLabel'),
+    unknownLabel: t('saju.hourUnknown'),
+    options: buildHourOptions(),
+  });
+  moreBody.appendChild(hourCtl.el);
+  more.appendChild(moreBody);
+  wrap.appendChild(more);
 
   const note = el('p', 'form-note');
   note.hidden = true;
@@ -4871,17 +4885,42 @@ function renderOnboardingProfile(root, minAge, onDone) {
     note.hidden = true;
     // 로컬 저장(서버 0): 생일(getSoloUser 부산물)·생시·이름·성별. 전부 로컬 전용(불변 #3 PII).
     getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
-    const hourState = input.readHour();
+    const hourState = hourCtl.read(); // 접힌 선택의 생시(모름/시진/미선택 3상태)
     if (hourState !== null) setSelfBirthHour(hourState);
     // 이름: 기본값 "나"거나 비면 미저장(getSelfName()||"나" 폴백 유지) — 바꿨을 때만 저장.
     const nm = (nickname || '').trim();
     if (nm && nm !== t('me')) setSelfName(nm);
     if (gsel.value) setSelfGender(gsel.value);
     confirmAge(); // 연령 게이트 통합 완료 표식(재방문 시 온보딩 재노출 방지 · 회귀 0)
-    onDone();
+    // P8 완료: Finch식 환영 마이크로 카피 1줄(부드러운 페이드) → 홈. reduced-motion 시 즉시.
+    showWelcome(root, onDone);
   });
 
   root.replaceChildren(wrap);
+}
+
+/**
+ * P8 온보딩 완료 환영 — 부드러운 달·구름 일러스트 + 환영 한 줄(Finch 톤) 후 홈으로.
+ * prefers-reduced-motion 시 지연 없이 즉시 onDone(진행감은 유지·강제 대기 0).
+ * @param {HTMLElement} root #app
+ * @param {() => void} onDone 완료 콜백(홈 mount)
+ */
+function showWelcome(root, onDone) {
+  const wrap = el('section', 'onboarding-splash fade-in stack');
+  wrap.appendChild(emptyIllustration());
+  wrap.appendChild(el('p', 'onboarding-splash__tagline t-h2', t('onboarding.welcome')));
+  root.replaceChildren(wrap);
+  let reduce = false;
+  try {
+    reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch {
+    reduce = false;
+  }
+  if (reduce) {
+    onDone();
+    return;
+  }
+  setTimeout(onDone, 1300);
 }
 
 /**

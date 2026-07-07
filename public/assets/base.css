@@ -1575,6 +1575,45 @@ body.has-tabbar .install-banner {
   .onboarding-splash {
     animation: lumi-splash-fade 600ms ease both;
   }
+  /* P8 재사용 페이드(스플래시→입력→환영 진행감). reduced-motion 시 정적. */
+  .fade-in {
+    animation: lumi-splash-fade 400ms ease both;
+  }
+}
+
+/* ── P8 온보딩 내 정보 — 생년월일이 주인공(hero) + 선택 정보 접기 ─────────────
+ * person-group 첫 필드(=생년월일)를 크게(높이·글자). 이름/접힌 성별·생시는 기본 크기. */
+.onboarding-profile .person-group > .field:first-of-type .input {
+  min-height: 64px;
+  font-size: var(--type-h2-size);
+  border-radius: var(--radius-lg);
+}
+/* 선택 정보 접기(성별·태어난 시) — 네이티브 <details>. 터치 ≥48·hairline 위계. */
+.onboarding-more {
+  border-top: var(--border-hairline);
+  padding-top: var(--space-md);
+}
+.onboarding-more__summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: var(--space-3xl);
+  display: flex;
+  align-items: center;
+}
+.onboarding-more__summary::-webkit-details-marker {
+  display: none;
+}
+/* 펼침 지시자(색 단독 아님 — ▸/▾ 기호). */
+.onboarding-more__summary::before {
+  content: "\25B8"; /* ▸ */
+  margin-right: var(--space-sm);
+  color: var(--color-text-muted);
+}
+.onboarding-more[open] > .onboarding-more__summary::before {
+  content: "\25BE"; /* ▾ */
+}
+.onboarding-more[open] > .onboarding-more__summary {
+  margin-bottom: var(--space-md);
 }
 @keyframes lumi-splash-fade {
   from {
