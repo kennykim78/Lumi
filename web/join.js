@@ -15,7 +15,14 @@ import {
   trackCardShareTap,
   trackShareComplete,
 } from './analytics.js';
-import { joinRoom, getRoom, isError } from './roomClient.js';
+import {
+  joinRoom,
+  getRoom,
+  isError,
+  rememberMember,
+  recallMember,
+  forgetMember,
+} from './roomClient.js';
 import { startPolling } from './poller.js';
 import { loadEnginePack } from './contentClient.js';
 import { computeBoard, BoardView, displayPeople } from './boardView.js';
@@ -26,7 +33,7 @@ import { ShareCard } from './ui/ShareCard.js';
 import { buildShareData, buildSeatingShareData, shareOrDownload, downloadCard } from './share.js';
 import { renderShareCard, renderSeatingCard } from './capture.js';
 import { applyLocaleText } from './localeText.js';
-import { joinUrlFor } from './urls.js';
+import { joinUrlFor, appUrlFor } from './urls.js';
 import { upgradePersonBirth } from './savedPeople.js';
 
 import { BirthInput } from './ui/BirthInput.js';
@@ -220,6 +227,49 @@ function joinErrorMessage(res) {
   return t(JOIN_ERROR_KEY[code] || 'join.failed');
 }
 
+/**
+ * 폴링이 resolve(throw 아님)한 "방이 사라짐" 종결 에러 코드. 이건 재시도해도 회복 불가
+ * (일시적 네트워크 실패=throw→ConnectionBanner 재시도와 구분) → 폴링 정지·recall 정리·복구 안내.
+ * getRoom(get 액션)은 만료/삭제 방을 lazy cleanup 후 room_not_found(또는 room_expired)로 resolve.
+ */
+const ROOM_GONE_ERRORS = new Set(['room_not_found', 'room_expired', 'notFound', 'expired']);
+
+/** resolve 된 응답이 "방이 사라짐" 종결 에러 shape 인지(만료/삭제). @param {object} res */
+function isRoomGone(res) {
+  return isError(res) && ROOM_GONE_ERRORS.has(res.error);
+}
+
+/**
+ * A3 재입장 dedup 후속(막다른 길 수정) — 폴링이 만료·삭제된 방을 감지하면 무한 대기 대신
+ * "방을 찾을 수 없어요/만료됐어요" 상태로 전환하고 복구 경로(다시 합류 폼·홈)를 제공한다.
+ * 호출 전에 forgetMember 로 stale recall 을 이미 정리 → 새로고침 시 정상 폼 폴백(recall null).
+ * @param {HTMLElement} root
+ * @param {string} roomId 사라진 방 id(다시 합류 폼 딥링크 ctx)
+ * @param {string} errorCode getRoom 이 resolve 한 에러코드(room_not_found|room_expired 등)
+ */
+function renderRoomGone(root, roomId, errorCode) {
+  const expired = errorCode === 'room_expired' || errorCode === 'expired';
+  const wrap = el('section', 'stack--loose stack');
+  wrap.appendChild(
+    el('h1', 't-h1', t(expired ? 'join.error.expired' : 'join.error.notFound'))
+  );
+  // 왜 사라졌는지 맥락(정책 강점: 방은 6시간 뒤 자동 파기).
+  wrap.appendChild(el('p', 't-body-relaxed t-muted', t('party.ttlNotice')));
+
+  // 1차 복구: 다시 합류 폼(딥링크 유지 → 새 코드로 재합류 · join 실패도 폼 note 로 안내됨).
+  const retry = el('button', 'btn btn--primary btn--block tap', t('common.retry'));
+  retry.type = 'button';
+  retry.addEventListener('click', () => renderForm(root, roomId));
+  wrap.appendChild(retry);
+
+  // 2차 복구: 앱 본체 홈(바이럴 종착점이 이탈로 끝나지 않게).
+  const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
+  home.href = appUrlFor('#/');
+  wrap.appendChild(home);
+
+  root.replaceChildren(wrap);
+}
+
 /** 게스트 로스터(폴링 tick 마다 교체). */
 function guestRoster(members) {
   return Roster({
@@ -319,6 +369,10 @@ function renderJoinedParty(root, roomId) {
   const shareSlot = el('div', 'stack');
   wrap.appendChild(shareSlot);
 
+  // C1 게스트→앱 본체 다리 자리(보드 열기 후 채움). 바이럴 종착점이 이탈로 끝나지 않게 1개만.
+  const bridgeSlot = el('div', 'stack');
+  wrap.appendChild(bridgeSlot);
+
   root.replaceChildren(wrap);
 
   let latestRoom = { id: roomId, members: [] };
@@ -330,6 +384,15 @@ function renderJoinedParty(root, roomId) {
     onUpdate: (room) => {
       // 폴링 성공 = 네트워크 도달 → 불안정 배너 해제(자동 재개).
       connBanner.hide();
+      // 방이 만료·삭제됨(resolve 된 종결 에러) → 무한 대기 막다른 길 방지:
+      //   재입장 recall 정리 + 폴링 정지 + "방을 찾을 수 없어요/만료됐어요" 복구 화면.
+      //   (일시적 네트워크 실패는 throw→onError→배너 재시도로 별도 처리 — 여기 도달 안 함.)
+      if (isRoomGone(room)) {
+        forgetMember(roomId);
+        stopGuestPoll();
+        renderRoomGone(root, roomId, room.error);
+        return;
+      }
       if (!room || isError(room) || !Array.isArray(room.members)) return;
       latestRoom = room;
       rosterSlot.replaceChildren(guestRoster(room.members));
@@ -414,6 +477,12 @@ function renderJoinedParty(root, roomId) {
     // 게스트 9:16 공유카드(재초대 QR — 바이럴). join 문서는 라우터 없어 인라인 렌더.
     shareSlot.replaceChildren(guestShareSection(displayBoard, latestRoom.id));
 
+    // C1: 보드 완결 후 yeona 본체(index) 진입 다리 1개(고스트 — 공유 primary 와 이중 primary 회피).
+    //   게스트의 온램프: 무설치 게스트가 "내 오늘 케미"로 앱 본체에 착지(바이럴 종착점 이탈 방지).
+    const bridge = el('a', 'btn btn--ghost btn--block tap', t('join.appBridge'));
+    bridge.href = appUrlFor('#/today');
+    bridgeSlot.replaceChildren(bridge);
+
     openBtn.textContent = t('party.reopen');
     openBtn.disabled = false;
   };
@@ -430,6 +499,8 @@ function renderForm(root, roomId) {
   const wrap = el('section', 'stack--loose stack');
   wrap.appendChild(el('h1', 't-h1', t('join.title')));
   wrap.appendChild(el('p', 't-body t-muted', t('join.intro')));
+  // A3(정책·프라이버시 강점): 방은 6시간 뒤 자동 파기 — 합류 전 1줄 안내(경고 아님).
+  wrap.appendChild(el('p', 't-caption t-faint', t('party.ttlNotice')));
 
   // 코드 수동입력(딥링크 없을 때만).
   let codeInput = null;
@@ -501,6 +572,8 @@ function renderForm(root, roomId) {
       return;
     }
 
+    // A3 dedup(P1): memberId 를 세션에 보존 → 새로고침·재스캔 시 재join 금지(중복 로스터 방지).
+    rememberMember(res.roomId, res.memberId);
     trackRoomJoin('web'); // ★ 저장/합류 신호(via: web 무설치)
     renderJoined(root, res.roomId);
   });
@@ -603,7 +676,14 @@ export async function boot() {
     renderComplete(root, complete);
     return;
   }
-  renderForm(root, parseRoomId());
+  // A3 재입장 dedup(P1): 딥링크(?room=) 재진입 + 이미 이 방에 합류한 기록이 있으면
+  //   join 을 다시 호출하지 않고(중복 member INSERT 방지) 로스터 폴링으로 직행.
+  const roomId = parseRoomId();
+  if (roomId && recallMember(roomId)) {
+    renderJoined(root, roomId);
+    return;
+  }
+  renderForm(root, roomId);
 }
 
 if (typeof document !== 'undefined' && document.getElementById('app')) {

@@ -33,6 +33,7 @@ class Node {
     this.attrs = {};
     this.children = [];
     this.href = '';
+    this.dataset = {}; // ActionMentCard el.dataset.category 등 안전 대상
     this.style = {}; // ScoreGauge fill.style.width 등 안전 대상
     this.open = false; // <details> open
     this._html = '';
@@ -53,6 +54,9 @@ class Node {
   setAttribute(k, v) {
     this.attrs[k] = v;
   }
+  // E-2 발신 CTA(ActionMentCard) 가 생성 시 복사 버튼에 click 리스너를 다는데, 스텁은 이벤트를
+  //   디스패치하지 않으므로 no-op 로 충분(존재만 하면 크래시 없이 생성됨).
+  addEventListener() {}
   append(...nodes) {
     for (const n of nodes) this.children.push(n);
   }
@@ -135,7 +139,12 @@ const OPTS = {
     weekLabel: tr('report.coach.weekLabel'),
     summaryTitle: tr('report.coach.summaryTitle'),
     actionTitle: tr('report.coach.actionTitle'),
+    sendLabel: tr('report.coach.sendLabel'),
+    copyLabel: tr('signal.action.copy'),
+    copiedLabel: tr('signal.action.copied'),
+    copyAriaLabel: tr('signal.action.copyAria'),
   },
+  locale: 'ko',
   groupLabels: {
     overview: tr('report.group.overview'),
     strengths: tr('report.group.strengths'),
@@ -233,6 +242,19 @@ test('W3-1: 실팩 전 경로 — 코치 TL;DR + 5그룹 아카이브 + 차트 3
 
   // hourHabit(생시 有) 배지.
   assert.ok(text.includes(tr('report.hourHabit.badge')), 'hourHabit 배지 노출');
+
+  // E-2 발신 CTA — 코치 리포트가 "행동으로 종결": 최하단 발신 카드 + 복사 버튼.
+  const sendBox = byClass(view, 'report-coach-send');
+  assert.equal(sendBox.length, 1, '발신 CTA 1');
+  // 리포트의 마지막 자식 = 발신 CTA(읽기가 아니라 행동으로 종결).
+  assert.equal(view.children[view.children.length - 1].id, sendBox[0].id, '발신 CTA 가 리포트 최하단 자식');
+  // 복사 어포던스(ActionMentCard button) 존재 + 복사 라벨.
+  const copyBtns = byClass(view, 'action-ment-card__copy');
+  assert.equal(copyBtns.length, 1, '복사 버튼 1');
+  assert.ok(allText(view).includes(tr('report.coach.sendLabel')), '발신 CTA 제목 노출');
+  // 보낼 문장 = 리포트 대화 처방(dialog.recommend) 재사용.
+  assert.ok(sendBox[0].children.length > 0, '발신 카드에 ActionMentCard 포함');
+  assert.ok(allText(sendBox[0]).includes(display.dialog.recommend), '발신 문장 = dialog.recommend');
 });
 
 test('F2: 생시 미제공 → hourHabit 섹션 미표시(하위호환)', () => {

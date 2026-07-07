@@ -1580,9 +1580,14 @@ function renderToday() {
         ...[ranking, action, save].filter(Boolean)
       );
     } else {
+      // §B 화면 밀도: 직접 진입(#/today)도 카테고리 진입과 동일한 히어로 1+1 규칙을 따른다.
+      //   첫 모듈(today 히어로)만 펼쳐 노출하고, 나머지 솔로 모듈(사주·수비학·별자리·타로·바이오)은
+      //   "더 보기"(moreDetails) 로 접는다 — 전면 스택 예외 제거(카테고리 진입과 밀도 패리티).
       const recipe = TODAY_RECIPE[situation] || TODAY_RECIPE_DEFAULT;
+      const nodes = recipe.map((k) => sectionFactory[k]).filter(Boolean).map((f) => f());
+      const [hero, ...rest] = nodes;
       resultSlot.replaceChildren(
-        ...recipe.map((k) => sectionFactory[k]).filter(Boolean).map((f) => f())
+        ...[hero, moreDetails(t('today.more'), rest)].filter(Boolean)
       );
     }
     trackFortuneReveal(); // fortune_reveal 계측
@@ -2643,6 +2648,9 @@ function reportCta(pairKey, pair) {
   btn.type = 'button';
   box.appendChild(btn);
 
+  // A2(정책·비경고 톤): 구매물이 이 기기 로컬에 저장됨 — 기기 변경 시 이전 불가 고지(작게).
+  box.appendChild(el('p', 't-caption t-faint', t('report.deviceNoticeBinding')));
+
   const status = el('p', 'form-note');
   status.hidden = true;
   box.appendChild(status);
@@ -2846,6 +2854,11 @@ async function reportResult(pair, metaOverride) {
       weekLabel: t('report.coach.weekLabel'),
       summaryTitle: t('report.coach.summaryTitle'),
       actionTitle: t('report.coach.actionTitle'),
+      // E-2 최하단 발신 CTA — 무료 플로우와 동일 복사 라벨(signal.action.*) 재사용.
+      sendLabel: t('report.coach.sendLabel'),
+      copyLabel: t('signal.action.copy'),
+      copiedLabel: t('signal.action.copied'),
+      copyAriaLabel: t('signal.action.copyAria'),
     },
     groupLabels: {
       overview: t('report.group.overview'),
@@ -2865,6 +2878,8 @@ async function reportResult(pair, metaOverride) {
       forecastAria: t('report.chart.forecastAria'),
     },
     forecastPoints,
+    // E-2 발신 CTA ActionMentCard 조사 해소 분기(본문은 이미 해소됨 → 사실상 no-op·안전).
+    locale: language,
     // O7 아카이브 하단 각주(작게) — 생성 당시 엔진/팩 버전. meta 부재(구레코드 재열람) → '' → 미표시.
     versionStamp: reportVersionStamp(meta),
   });
@@ -3597,7 +3612,10 @@ function mountHostRoom(slot, roomId, code) {
     onRetry: () => handle.poke(),
   });
 
-  slot.replaceChildren(codeEl, connBanner.el, rosterSlot, toggleRow, openBtn, openNote, summonBtn, boardSlot);
+  // A3(정책·프라이버시 강점): 방은 6시간 뒤 자동 파기됨을 코드/QR 근처에 1줄 안내(경고 아님).
+  const ttlNote = el('p', 't-caption t-faint', t('party.ttlNotice'));
+
+  slot.replaceChildren(codeEl, ttlNote, connBanner.el, rosterSlot, toggleRow, openBtn, openNote, summonBtn, boardSlot);
 
   // 최신 방 스냅샷(보드 열기 시 사용).
   let latestRoom = { id: roomId, members: [] };

@@ -1,4 +1,5 @@
 {
+  "_seam": "네이티브 전용(expo-notifications) 콘텐츠 seam — 웹 소비처 없음. 삭제 금지(CLAUDE.md 폴더 스펙의 push 도메인 팩).",
   "morning": { "up": "오늘 아침 기운이 오르네요.", "down": "차분히 하루를 시작해요." },
   "evening": { "up": "저녁 흐름이 좋아요.", "down": "오늘은 일찍 쉬어가요." }
 }

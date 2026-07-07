@@ -148,3 +148,58 @@ export function getRoom(roomId) {
 export function isError(res) {
   return res != null && typeof res.error === 'string';
 }
+
+/**
+ * A3 재입장 dedup(P1) — 방id→memberId 매핑 sessionStorage 키.
+ * sessionStorage: 새로고침·재스캔은 유지, 탭 종료 시 소멸(6h 방과 수명 정합 · localStorage 는
+ * 방보다 오래 남아 부적합). private mode 등 미가용은 호출부가 try/catch 로 일반 join 폴백.
+ * @param {string} roomId
+ * @returns {string}
+ */
+function memberKey(roomId) {
+  return `lumi:room:${roomId}:member`;
+}
+
+/**
+ * 합류 성공 시 memberId 를 세션에 보존 → 같은 방 재진입 시 join 생략(중복 로스터 방지).
+ * 저장 실패(private mode·quota)는 무음 — dedup 는 최적화이며 실패해도 기능 동작(일반 join 폴백).
+ * @param {string} roomId
+ * @param {string} memberId
+ */
+export function rememberMember(roomId, memberId) {
+  if (!roomId || !memberId) return;
+  try {
+    sessionStorage.setItem(memberKey(roomId), memberId);
+  } catch (_e) {
+    /* sessionStorage 미가용(private mode 등) → 보존 생략(일반 join 폴백 · 회귀 0) */
+  }
+}
+
+/**
+ * 같은 방에 이미 합류했는지 조회. 값이 있으면 "재입장"으로 판정 → 호출부가 join 생략, 로스터 폴링 직행.
+ * @param {string} roomId
+ * @returns {string|null} 저장된 memberId 또는 null(신규 합류)
+ */
+export function recallMember(roomId) {
+  if (!roomId) return null;
+  try {
+    return sessionStorage.getItem(memberKey(roomId)) || null;
+  } catch (_e) {
+    return null; // 미가용 → 신규 합류로 취급(일반 join)
+  }
+}
+
+/**
+ * 재입장 기록 파기. 방이 만료·삭제되어 재입장 dedup 이 무의미해졌을 때 호출 →
+ * 새로고침 시 recallMember 가 null 을 반환해 정상 합류 폼으로 폴백(막다른 길 회복).
+ * 저장 실패(private mode·quota)는 무음(rememberMember 와 동일 스타일).
+ * @param {string} roomId
+ */
+export function forgetMember(roomId) {
+  if (!roomId) return;
+  try {
+    sessionStorage.removeItem(memberKey(roomId));
+  } catch (_e) {
+    /* sessionStorage 미가용 → 정리 생략(다음 접근도 미가용이라 recall null·회귀 0) */
+  }
+}

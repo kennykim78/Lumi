@@ -100,6 +100,7 @@
     "luckyMenus": "행운의 메뉴",
     "chemistry": "오늘 잘 맞는 사람",
     "retry": "다시 보기",
+    "more": "오늘의 다른 흐름 더 보기",
     "needBirth": "생년월일을 넣어주세요",
     "empty": "오늘의 흐름을 준비하지 못했어요",
     "timeline": "시간대별 흐름",
@@ -376,7 +377,8 @@
     "resumePrompt": "진행 중인 모임이 있어요. 이어서 할까요?",
     "resume": "진행 중인 모임 이어하기",
     "newRoom": "새 모임 만들기",
-    "resumeExpired": "이전 모임이 만료됐어요. 새로 시작해요"
+    "resumeExpired": "이전 모임이 만료됐어요. 새로 시작해요",
+    "ttlNotice": "이 방은 6시간 뒤 자동으로 사라져요 · 프라이버시를 위해 짧게만 열려요"
   },
   "board": {
     "title": "케미 보드",
@@ -404,6 +406,7 @@
     "waiting": "곧 케미 보드가 열려요. 잠시만 기다려주세요",
     "needCode": "참여 코드를 입력해주세요",
     "failed": "합류하지 못했어요. 코드를 확인해주세요",
+    "appBridge": "내 오늘 케미 보러 가기",
     "error": {
       "roomFull": "방 인원이 가득 찼어요",
       "notFound": "방을 찾을 수 없어요",
@@ -535,6 +538,7 @@
     "locked": "결제하면 전체 리포트를 볼 수 있어요",
     "error": "결제를 완료하지 못했어요. 잠시 후 다시 시도해주세요",
     "restore": "구매 내역 불러오기",
+    "deviceNoticeBinding": "리포트는 이 기기에 저장돼요 · 기기를 바꾸면 다시 열 수 없어요",
     "section": {
       "summary": "우리 관계 한눈에",
       "strengths": "잘 맞는 결",
@@ -591,7 +595,8 @@
       "tldrTitle": "핵심만 먼저",
       "weekLabel": "이번 주 행동",
       "summaryTitle": "세 줄 요약",
-      "actionTitle": "오늘 할 것"
+      "actionTitle": "오늘 할 것",
+      "sendLabel": "오늘 이 문장 보내기"
     },
     "group": {
       "overview": "개요",

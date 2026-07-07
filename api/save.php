@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/cors.php'; // 하이브리드 CORS(Vercel↔Cafe24) — db·출력 이전 최상단.
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/ratelimit.php'; // 공유 레이트리밋(room/report 와 동일 패턴) — 남용 완화.
 
 // relation 화이트리스트 = analytics.js trackPersonSave / schema.sql ENUM 과 일치.
 const RELATION_WHITELIST = ['friend', 'partner', 'work', 'group'];
@@ -169,6 +170,10 @@ function save_create(): void
         json_out(['error' => 'invalid_relation'], 400);
     }
 
+    // ★ 레이트리밋: 입력 검증 후 · upsert(무거운 DB) 이전(room_create/join 과 동일 순서).
+    //   IP 고정창(기본 60/시간). best-effort seam — 429 여도 클라 localStorage 폴백(관대).
+    rate_limit('save_create', 60, 3600);
+
     // 정본 멱등 = PK(id). 동일 id 재요청은 relation 갱신(및 owner 스코프 방어) — 1행 유지.
     // owner_id 는 UPDATE 시 자기 스코프로만 재확정(다른 owner 의 id 탈취 방어):
     //   PK 충돌인데 owner 가 다르면 이 요청의 owner 로 덮지 않는다(owner_id = VALUES 제외).
@@ -210,6 +215,9 @@ function save_list(): void
         json_out(['error' => 'invalid_owner'], 400);
     }
 
+    // ★ 레이트리밋: 읽기지만 폴링 남용 방지(기본 120/시간, 관대). 검증 후 · 조회 이전.
+    rate_limit('save_list', 120, 3600);
+
     $rows = q(
         'SELECT id, nickname, birth, relation
          FROM saved_people WHERE owner_id = ? ORDER BY created_at DESC',
@@ -246,6 +254,9 @@ function save_delete(): void
         json_out(['error' => 'invalid_id'], 400);
     }
 
+    // ★ 레이트리밋: 검증 후 · DELETE 이전(기본 60/시간). best-effort — 클라 폴백 가능.
+    rate_limit('save_delete', 60, 3600);
+
     $stmt = q(
         'DELETE FROM saved_people WHERE id = ? AND owner_id = ?',
         [$id, $ownerId]
@@ -275,6 +286,9 @@ function save_invite(): void
     if (!valid_person_id($personId)) {
         json_out(['error' => 'invalid_id'], 400);
     }
+
+    // ★ 레이트리밋: 검증 후 · 토큰 발급/UPDATE 이전(기본 20/시간). 초대 스팸 완화.
+    rate_limit('save_invite', 20, 3600);
 
     $token = bin2hex(random_bytes(16)); // 128-bit 엔트로피, hex 32자(소문자)
 
@@ -323,6 +337,9 @@ function save_upgrade(): void
     if ($birth === null || $birth === '' || !valid_birth($birth)) {
         json_out(['error' => 'invalid_birth'], 400);
     }
+
+    // ★ 레이트리밋: 검증 후 · UPDATE 이전(기본 20/시간). 토큰 브루트포스 완화.
+    rate_limit('save_upgrade', 20, 3600);
 
     // 토큰 일치 시에만 birth 갱신 + 토큰 단발 무효화(prepared, 보간 0). id=PK + token 인증.
     // affected rows: birth 동일해도 upgrade_token→NULL 변경이 있어 매칭 시 항상 ≥ 1.

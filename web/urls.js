@@ -31,3 +31,15 @@ export function completeUrlFor(personId, token) {
   base.searchParams.set('complete', `${personId}.${token}`);
   return base.toString();
 }
+
+/**
+ * C1 게스트→앱 본체 다리. join.html(무설치 게스트)에서 yeona 본체(index.html)로 넘어가는 딥링크.
+ * index 는 join 과 동일 폴더(public/) → 현재 문서 기준 상대 해석(배포 seam 무관).
+ * @param {string} [hash] 앱 내 해시 라우트(예: '#/today'). 부재 시 홈.
+ * @returns {string} 절대 URL(현재 문서 기준 해석)
+ */
+export function appUrlFor(hash = '') {
+  const base = new URL('index.html', location.href);
+  base.hash = hash;
+  return base.toString();
+}

@@ -32,7 +32,8 @@
  * @param {string} [opts.hourBadge]  시주 정밀 배지(t('report.hourHabit.badge'))
  * @param {string} [opts.lensTitle]  카테고리 렌즈 콜아웃 제목 — report.lens 있을 때만
  * @param {string} [opts.focusBadge]  핵심 국면 배지 — lens.focus 매칭 phase 헤더에 1개
- * @param {Record<string,string>} [opts.coachLabels]  코치 TL;DR 라벨(tldrTitle·weekLabel·summaryTitle·actionTitle)
+ * @param {Record<string,string>} [opts.coachLabels]  코치 TL;DR 라벨(tldrTitle·weekLabel·summaryTitle·actionTitle) + E-2 발신 CTA 라벨(sendLabel·copyLabel·copiedLabel·copyAriaLabel)
+ * @param {string} [opts.locale]  콘텐츠 로케일(조사 해소 분기용) — 발신 CTA ActionMentCard 로 전달. 본문은 이미 해소됐으므로 사실상 no-op(안전)
  * @param {Record<string,string>} [opts.groupLabels]  섹션 그룹 제목(overview·strengths·phases·advice·forecast)
  * @param {object} [opts.chartLabels]  차트 라벨(breakdownAria·elementTitle·elementAria·elementLabels·forecastTitle·forecastAria)
  * @param {Array<{value:number}>} [opts.forecastPoints]  forecast 스파크라인 시리즈(app.js 결정론 재계산)
@@ -41,6 +42,8 @@
  */
 import { ScoreGauge } from './ScoreGauge.js';
 import { sortedBars, elementDiagram, sparkline } from './charts.js';
+// E-2: 코치 리포트를 "행동으로 종결"시키는 최하단 발신 CTA — 무료 플로우와 동일 복사 어포던스 재사용.
+import { ActionMentCard } from './ActionMentCard.js';
 
 /* P5 코치 접기 그룹 아이콘(구조 글리프 · 번역 대상 아님 · aria-hidden). 국면=달 위상(온양 무드). */
 const GROUP_ICON = {
@@ -72,6 +75,7 @@ export function ReportView(opts) {
     chartLabels = {},
     forecastPoints,
     versionStamp = '',
+    locale = 'ko',
   } = opts || {};
 
   const el = document.createElement('section');
@@ -478,6 +482,35 @@ export function ReportView(opts) {
     foot.className = 'report-view__version t-caption t-faint';
     foot.textContent = versionStamp;
     el.appendChild(foot);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+   * E-2 발신 CTA — 코치 리포트를 "읽기"가 아니라 "행동"으로 종결한다.
+   *   최하단(버전 각주 아래) = 리포트의 마지막 자식. "오늘 이 문장 보내기 [복사]".
+   *   보낼 문장 = 리포트가 이미 담은 대화 처방(dialog.recommend) 그대로 재사용(신규 카피/엔진 호출 0).
+   *   복사 어포던스 = 무료 플로우와 동일한 ActionMentCard(navigator.clipboard + 완료 라벨 토글).
+   *   보낼 문장이 없으면(빈/스텁 · 예 vi) 아무것도 렌더하지 않는다(sectionNode 규약과 동일 graceful).
+   *   유료 코치 리포트에서만 렌더(ReportView = 결제 후 본문 · 무료 티저는 reportTeaserLock 별 컴포넌트).
+   * ══════════════════════════════════════════════════════════════════════ */
+  const sendLine = report.dialog && report.dialog.recommend ? String(report.dialog.recommend).trim() : '';
+  if (sendLine) {
+    const sendBox = document.createElement('section');
+    sendBox.className = 'report-coach-send stack--tight stack';
+    sendBox.id = `${uid}-send`;
+    // ActionMentCard 재사용: mentText/copyText 동일(따옴표 없는 단일 발신 문장) · 본문은 이미 조사/슬롯 해소됨.
+    sendBox.appendChild(
+      ActionMentCard({
+        mentText: sendLine,
+        copyText: sendLine,
+        locale,
+        title: coachLabels.sendLabel || '',
+        copyLabel: coachLabels.copyLabel || '',
+        copiedLabel: coachLabels.copiedLabel || '',
+        copyAriaLabel: coachLabels.copyAriaLabel || '',
+        category: 'report_coach_send',
+      }),
+    );
+    el.appendChild(sendBox);
   }
 
   return el;

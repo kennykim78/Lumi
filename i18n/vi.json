@@ -100,6 +100,7 @@
     "luckyMenus": "Món may mắn",
     "chemistry": "Người hợp hôm nay",
     "retry": "Xem lại",
+    "more": "Xem thêm dòng chảy khác hôm nay",
     "needBirth": "Hãy nhập ngày sinh",
     "empty": "Chưa chuẩn bị được dòng chảy hôm nay",
     "timeline": "Dòng chảy theo thời điểm",
@@ -376,7 +377,8 @@
     "resumePrompt": "Bạn đang có một buổi gặp dở dang. Tiếp tục nhé?",
     "resume": "Tiếp tục buổi gặp đang mở",
     "newRoom": "Tạo buổi gặp mới",
-    "resumeExpired": "Buổi gặp trước đã hết hạn. Hãy bắt đầu lại"
+    "resumeExpired": "Buổi gặp trước đã hết hạn. Hãy bắt đầu lại",
+    "ttlNotice": "Phòng này sẽ tự động biến mất sau 6 giờ · chỉ mở ngắn để bảo vệ quyền riêng tư"
   },
   "board": {
     "title": "Bảng hợp gu",
@@ -404,6 +406,7 @@
     "waiting": "Bảng hợp gu sắp mở. Vui lòng đợi một chút",
     "needCode": "Vui lòng nhập mã tham gia",
     "failed": "Không tham gia được. Hãy kiểm tra lại mã",
+    "appBridge": "Xem độ hợp gu hôm nay của tôi",
     "error": {
       "roomFull": "Phòng đã đầy người",
       "notFound": "Không tìm thấy phòng",
@@ -535,6 +538,7 @@
     "locked": "Thanh toán để xem toàn bộ báo cáo",
     "error": "Chưa hoàn tất thanh toán. Vui lòng thử lại sau",
     "restore": "Khôi phục giao dịch",
+    "deviceNoticeBinding": "Báo cáo được lưu trên thiết bị này · đổi thiết bị sẽ không mở lại được",
     "section": {
       "summary": "[VI-TODO] Quan hệ trong một cái nhìn",
       "strengths": "[VI-TODO] Điểm ăn ý",
@@ -591,7 +595,8 @@
       "tldrTitle": "[VI-TODO] Tóm tắt trước",
       "weekLabel": "[VI-TODO] Hành động tuần này",
       "summaryTitle": "[VI-TODO] Tóm tắt ba dòng",
-      "actionTitle": "[VI-TODO] Việc nên làm hôm nay"
+      "actionTitle": "[VI-TODO] Việc nên làm hôm nay",
+      "sendLabel": "Gửi câu này hôm nay"
     },
     "group": {
       "overview": "[VI-TODO] Tổng quan",

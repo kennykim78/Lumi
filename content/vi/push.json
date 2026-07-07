@@ -1,4 +1,5 @@
 {
+  "_seam": "native-only (expo-notifications) content seam — no web consumer. Do not delete (push domain pack per CLAUDE.md folder spec).",
   "morning": { "up": "", "down": "" },
   "evening": { "up": "", "down": "" }
 }

@@ -215,6 +215,24 @@ function room_join(): void
         // 방 kind 로 상한 분기(pair≤2·party≤12). 미지정/알수없는 kind → party 상한 폴백.
         $cap = ($locked['kind'] === 'pair') ? PAIR_MAX_MEMBERS : PARTY_MAX_MEMBERS;
 
+        // ★ 멱등 재합류 불변(A3): 같은 방에 (birth, nickname) 동일 멤버가 이미 있으면
+        //   새 행을 넣지 않고 기존 memberId 를 되돌린다. 게스트가 새로고침/재스캔해도
+        //   로스터에 같은 사람이 2번 잡히지 않게(케미 보드 멤버십 왜곡 방지).
+        //   ★ 이 조회는 방 행 FOR UPDATE 락 안에 있어 동시 이중 join 이 직렬화된다
+        //     (한쪽이 INSERT 를 커밋하기 전엔 다른 쪽이 이 SELECT 를 지나가지 못함 → 경합 0).
+        //   ★ nickname 은 NULL-safe 비교(<=>): 무명(NULL) 게스트도 NULL 끼리 매칭돼 dedup.
+        //     birth 는 NOT NULL. room_id 스코프(인덱스) — 전체 스캔 아님.
+        $existing = q(
+            'SELECT id FROM members WHERE room_id = ? AND birth = ? AND nickname <=> ? LIMIT 1',
+            [$room['id'], $birth, $nickname]
+        )->fetch();
+        if ($existing) {
+            // 이미 로스터에 있는 멤버 — 상한(cap) 재검사 없이 그대로 반환(중복 카운트 아님).
+            $pdo->commit();
+            json_out(['roomId' => $room['id'], 'memberId' => $existing['id']]);
+        }
+
+        // 여기부터는 진짜 신규 멤버 append — cap 게이트는 이 경로에서만 적용.
         $count = (int) q(
             'SELECT COUNT(*) AS c FROM members WHERE room_id = ?',
             [$room['id']]

@@ -26,9 +26,15 @@ declare(strict_types=1);
  * config.local.php 의 'ratelimit'(assoc) 로 액션 단위 오버라이드 가능.
  */
 const RATELIMIT_DEFAULTS = [
-    'report_create' => ['limit' => 5,  'window' => 3600],
-    'room_create'   => ['limit' => 10, 'window' => 3600],
-    'room_join'     => ['limit' => 30, 'window' => 3600],
+    'report_create' => ['limit' => 5,   'window' => 3600],
+    'room_create'   => ['limit' => 10,  'window' => 3600],
+    'room_join'     => ['limit' => 30,  'window' => 3600],
+    // save.php(best-effort 백업 seam) — 429 여도 클라가 localStorage 폴백. 넉넉한 한도.
+    'save_create'   => ['limit' => 60,  'window' => 3600],
+    'save_invite'   => ['limit' => 20,  'window' => 3600],
+    'save_upgrade'  => ['limit' => 20,  'window' => 3600],
+    'save_delete'   => ['limit' => 60,  'window' => 3600],
+    'save_list'     => ['limit' => 120, 'window' => 3600], // 읽기지만 폴링 남용 방지 — 관대.
 ];
 
 /**
