@@ -1437,6 +1437,34 @@ body.has-tabbar .install-banner {
   color: var(--color-primary);
 }
 
+/* ── yeona 워드마크 (P1 브랜드 코어) ──────────────────────────────────
+ * 소문자 "yeona" · 둥근 저대비 시스템 산세리프 · 'o' = 보름달(primary 단일 포인트,
+ * 10% 동양 무드의 유일한 힌트). 색은 토큰만: 글자 color.text, 달 color.primary(인라인 hex 0).
+ * 스플래시·헤더·공유 등 재사용. 'ye' + 달 + 'na' 구조(달이 'o' 자리). */
+.yeona-logo {
+  font-family: var(--font-family);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--color-text);
+  line-height: 1;
+  white-space: nowrap;
+}
+.yeona-logo__moon {
+  display: inline-block;
+  width: 0.56em;
+  height: 0.56em;
+  margin: 0 0.03em;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  /* 소문자 'o' 자리에 안착(x-높이 중앙). em 기준이라 크기 무관 일관. */
+  vertical-align: -0.02em;
+}
+/* 스플래시 대형 로고(명상 앱풍 큰 여백 속 워드마크). */
+.yeona-logo--xl {
+  font-size: 44px;
+  letter-spacing: -0.02em;
+}
+
 /* ── Onboarding splash (W6-1) — 명상 앱풍 첫 인사(로고+태그라인) ──────────
  * 넓은 여백·중앙 정렬. 로고는 텍스트 seam(에셋 교체 가능). fade-in 은 reduced-motion 가드. */
 .onboarding-splash {

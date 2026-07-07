@@ -4677,7 +4677,24 @@ export function ageFromBirth(birth, asOf) {
 }
 
 /**
- * 스플래시 — 로고+태그라인 1.2초(prefers-reduced-motion 시 즉시 전환). 로고는 현 앱명 텍스트
+ * yeona 워드마크 엘리먼트(P1 브랜드 코어). 소문자 "yeona", 'o' 자리에 보름달 disc(primary).
+ * 색·크기는 CSS 토큰(.yeona-logo). 스크린리더에는 app.name 로 읽히게 role=img+aria-label.
+ * @param {string} [extraClass] 추가 클래스(크기/문맥 modifier)
+ * @returns {HTMLElement}
+ */
+function yeonaWordmark(extraClass) {
+  const logo = el('span', 'yeona-logo' + (extraClass ? ' ' + extraClass : ''));
+  logo.setAttribute('role', 'img');
+  logo.setAttribute('aria-label', t('app.name'));
+  // 'ye' + 보름달('o') + 'na'. 텍스트 노드는 aria-label 이 이름을 대체하므로 시각 전용.
+  logo.appendChild(document.createTextNode('ye'));
+  logo.appendChild(el('span', 'yeona-logo__moon'));
+  logo.appendChild(document.createTextNode('na'));
+  return logo;
+}
+
+/**
+ * 스플래시 — 로고+태그라인 1.2초(prefers-reduced-motion 시 즉시 전환). 로고는 yeona 워드마크
  * (에셋 교체 가능하게 .onboarding-splash__logo 로 분리). Promise 로 다음 단계와 순차 연결.
  * @param {HTMLElement} root #app
  * @returns {Promise<void>}
@@ -4685,9 +4702,9 @@ export function ageFromBirth(birth, asOf) {
 function showSplash(root) {
   return new Promise((resolve) => {
     const wrap = el('section', 'onboarding-splash stack');
-    // 로고 seam(현 Lumi/Yeona 텍스트 → 추후 이미지 에셋 교체). 장식이지만 앱명은 읽히게 유지.
-    wrap.appendChild(el('div', 'onboarding-splash__logo t-h1', t('app.name')));
-    wrap.appendChild(el('p', 'onboarding-splash__tagline t-body t-muted', t('app.tagline')));
+    // P1 브랜드 코어: 텍스트 대신 yeona 워드마크(소문자·'o'=보름달·토큰색). 앱명은 aria 로 읽힘.
+    wrap.appendChild(yeonaWordmark('yeona-logo--xl onboarding-splash__logo'));
+    wrap.appendChild(el('p', 'onboarding-splash__tagline t-body t-muted', t('app.splashTagline')));
     root.replaceChildren(wrap);
     let reduce = false;
     try {

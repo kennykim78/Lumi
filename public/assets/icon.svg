@@ -1,5 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="LUMI">
-  <rect width="512" height="512" rx="112" fill="#FBFAF7"/>
-  <circle cx="256" cy="256" r="150" fill="#5A6BC4"/>
-  <circle cx="316" cy="206" r="54" fill="#FBFAF7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="yeona">
+  <!-- yeona 앱 아이콘 (P1) — 웰니스 무드: 따뜻한 오프화이트 위 초승달 + 작은 별.
+       색은 design 토큰 값 미러(bg #FBFAF7 · primary #5A6BC4). 점술/부적 기호 배제.
+       maskable 안전영역: 콘텐츠는 중앙 80%(가장자리 여백) 안에 배치. -->
+  <defs>
+    <mask id="crescent">
+      <rect width="512" height="512" fill="#000"/>
+      <circle cx="238" cy="266" r="146" fill="#fff"/>
+      <circle cx="330" cy="238" r="140" fill="#000"/>
+    </mask>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="#FBFAF7"/>
+  <!-- 초승달 = primary 원반에서 배경색 원반을 빼서 만든 부드러운 크레센트. -->
+  <rect width="512" height="512" fill="#5A6BC4" mask="url(#crescent)"/>
+  <!-- 작은 별(4각 반짝임) — 10% 동양 무드의 은은한 힌트. -->
+  <path fill="#5A6BC4" d="M356 150c6 22 12 28 34 34-22 6-28 12-34 34-6-22-12-28-34-34 22-6 28-12 34-34z"/>
 </svg>

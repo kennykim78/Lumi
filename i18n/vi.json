@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "Yeona",
-    "tagline": "Vận hôm nay, hợp gu chúng mình"
+    "tagline": "Vận hôm nay, hợp gu chúng mình",
+    "splashTagline": "Hôm nay hợp với ai nhất?"
   },
   "me": "Tôi",
   "onboarding": {

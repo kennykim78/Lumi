@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "Yeona",
-    "tagline": "오늘의 흐름, 우리의 케미"
+    "tagline": "오늘의 흐름, 우리의 케미",
+    "splashTagline": "오늘, 누구와 잘 맞을까"
   },
   "me": "나",
   "onboarding": {
