@@ -2919,6 +2919,16 @@ async function reportResult(pair, metaOverride) {
       forecastAria: t('report.chart.forecastAria'),
     },
     forecastPoints,
+    // P4a 코치 히어로 페어 마스코트(콤프 1e) — self='moon'(나/오늘 브랜드), target=상황 마스코트
+    //   (bond→cloud·date→heart·work→block·party→sun · 부재→bond 폴백). kind 문자열만 전달 →
+    //   ReportView 는 신원/PII 미인지, 마스코트만 렌더. 라벨/캡션은 t()(비PII·하드코딩 0).
+    heroMascots: {
+      self: 'moon',
+      target: mascotForSituation(situation || 'bond'),
+      selfLabel: t('me'),
+      targetLabel: t('report.coach.pairTargetLabel'),
+      caption: t('report.coach.pairCaption'),
+    },
     // E-2 발신 CTA ActionMentCard 조사 해소 분기(본문은 이미 해소됨 → 사실상 no-op·안전).
     locale: language,
     // O7 아카이브 하단 각주(작게) — 생성 당시 엔진/팩 버전. meta 부재(구레코드 재열람) → '' → 미표시.

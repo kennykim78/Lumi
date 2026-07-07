@@ -38,10 +38,15 @@
  * @param {object} [opts.chartLabels]  차트 라벨(breakdownAria·elementTitle·elementAria·elementLabels·forecastTitle·forecastAria)
  * @param {Array<{value:number}>} [opts.forecastPoints]  forecast 스파크라인 시리즈(app.js 결정론 재계산)
  * @param {string} [opts.versionStamp]  O7 결과 버전 각주(하단·작게). 빈 문자열 → 미표시
+ * @param {{self:string, target:string, selfLabel?:string, targetLabel?:string, caption?:string}} [opts.heroMascots]
+ *   P4a 코치 TL;DR 히어로 페어 마스코트 — self/target=MASCOT_KINDS 문자열(신원/PII 미인지·kind만).
+ *   부재(비코치 caller) → 미렌더. 라벨/캡션은 호출부가 t() 로 주입(하드코딩 0·비PII).
  * @returns {HTMLElement}
  */
 import { ScoreGauge } from './ScoreGauge.js';
 import { sortedBars, elementDiagram, sparkline } from './charts.js';
+// P4a 코치 히어로 페어 마스코트(콤프 1e) — kind 문자열만 주입받아 렌더(신원/PII 미인지).
+import { Mascot } from './mascot.js';
 // E-2: 코치 리포트를 "행동으로 종결"시키는 최하단 발신 CTA — 무료 플로우와 동일 복사 어포던스 재사용.
 import { ActionMentCard } from './ActionMentCard.js';
 
@@ -76,6 +81,7 @@ export function ReportView(opts) {
     forecastPoints,
     versionStamp = '',
     locale = 'ko',
+    heroMascots = null,
   } = opts || {};
 
   const el = document.createElement('section');
@@ -163,6 +169,29 @@ export function ReportView(opts) {
   const tldr = document.createElement('section');
   tldr.className = 'report-tldr card';
   tldr.id = `${uid}-tldr`;
+
+  // P4a 페어 마스코트(콤프 1e) — TL;DR 최상단에 self+target 마스코트 + "나 × 상대" 캡션.
+  //   heroMascots 있을 때만(유료 코치 리포트만 주입 · 비코치 caller → 미렌더·빈 블록 0).
+  if (heroMascots && heroMascots.self && heroMascots.target) {
+    const pair = document.createElement('div');
+    pair.className = 'report-tldr__pair';
+    const mascotRow = document.createElement('div');
+    mascotRow.className = 'report-tldr__pair-mascots';
+    mascotRow.appendChild(
+      Mascot({ kind: heroMascots.self, size: 52, label: heroMascots.selfLabel || '' }),
+    );
+    mascotRow.appendChild(
+      Mascot({ kind: heroMascots.target, size: 52, label: heroMascots.targetLabel || '' }),
+    );
+    pair.appendChild(mascotRow);
+    if (heroMascots.caption) {
+      const cap = document.createElement('div');
+      cap.className = 'report-tldr__pair-caption t-label';
+      cap.textContent = heroMascots.caption;
+      pair.appendChild(cap);
+    }
+    tldr.appendChild(pair);
+  }
 
   if (coachLabels.tldrTitle) {
     const tt = document.createElement('div');

@@ -596,7 +596,9 @@
       "weekLabel": "[VI-TODO] Hành động tuần này",
       "summaryTitle": "[VI-TODO] Tóm tắt ba dòng",
       "actionTitle": "[VI-TODO] Việc nên làm hôm nay",
-      "sendLabel": "Gửi câu này hôm nay"
+      "sendLabel": "Gửi câu này hôm nay",
+      "pairCaption": "Tôi × Đối phương",
+      "pairTargetLabel": "Đối phương"
     },
     "group": {
       "overview": "[VI-TODO] Tổng quan",

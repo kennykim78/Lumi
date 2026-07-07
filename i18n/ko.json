@@ -596,7 +596,9 @@
       "weekLabel": "이번 주 행동",
       "summaryTitle": "세 줄 요약",
       "actionTitle": "오늘 할 것",
-      "sendLabel": "오늘 이 문장 보내기"
+      "sendLabel": "오늘 이 문장 보내기",
+      "pairCaption": "나 × 상대",
+      "pairTargetLabel": "상대"
     },
     "group": {
       "overview": "개요",

@@ -540,6 +540,22 @@ svg {
 .report-tldr__title {
   text-transform: none;
 }
+/* P4a 페어 마스코트(콤프 1e) — 코치 히어로 최상단 "나 × 상대" 락업. 카드가 이미 중앙정렬이라
+   여기선 마스코트 가로 나열 + 캡션 세로. 마스코트 톤=제3 역할(band/situation 아님·design.md §9). */
+.report-tldr__pair {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.report-tldr__pair-mascots {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}
+.report-tldr__pair-caption {
+  color: var(--color-text-muted);
+}
 .report-tldr__verdict {
   color: var(--color-text);
 }
