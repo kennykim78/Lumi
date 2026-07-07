@@ -1088,6 +1088,17 @@ svg {
   padding: 0;
 }
 
+/* P7 관계 칩 — 사람 상세 헤더의 관계 라벨(pill). 열 스택 안에서 내용 폭만 차지. */
+.relation-chip {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-alt);
+  color: var(--color-text-muted);
+}
+
 /* ── PersonCard — 저장된 사람(홈 seam·사람 화면) ───────────────── */
 /* 제3자 최소·비공개: 닉네임 + relation 라벨만. 삭제는 사람 화면에서만. */
 .person-card {

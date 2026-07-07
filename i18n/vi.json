@@ -658,7 +658,9 @@
     "sparkAria": "[VI-TODO] 지난 7일 케미 추이 · 최고 {hi}, 최저 {lo}",
     "meetupsTitle": "[VI-TODO] 함께한 모임",
     "linksTitle": "[VI-TODO] 더 보기",
-    "coupleLink": "[VI-TODO] 이 사람과 궁합 보기"
+    "coupleLink": "[VI-TODO] 이 사람과 궁합 보기",
+    "sparkGrowing": "Dạo này nhịp của hai người đang lên",
+    "sparkResting": "Một tuần lắng lại, rồi sẽ ấm lên"
   },
   "settings": {
     "title": "Cài đặt",

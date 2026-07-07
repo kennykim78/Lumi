@@ -1042,7 +1042,8 @@ function boredWheelHero(birth) {
 function personScoreRow(name, score) {
   const band = toBand(score);
   const row = el('div', 'today-card__lucky-row');
-  const dot = el('span', 'band-dot', bandDot(band));
+  // 밴드 컬러 스와치(P3 홈과 동일 언어 · 색+숫자 병기 · §9 데이터=band). 이모지 도트 대신 정제된 원.
+  const dot = el('span', 'band-dot-swatch band-dot-swatch--' + band);
   dot.setAttribute('aria-hidden', 'true');
   const nameEl = el('span', 'today-card__lucky-label t-body', name);
   const scoreEl = el('span', 'today-card__lucky-chip t-label num', String(score));
@@ -4023,6 +4024,16 @@ function peopleAddForm(onDone) {
  * ★ 불변 #1: engine/api 미변경 — generatePairwise·zodiacHarmony·charts.js 재사용(읽기만).
  * ★ 프라이버시: tags·birthHour 는 setPersonLocalFields(로컬 전용) 경로로만 갱신 →
  *   bestEffortSync·공유 표면·GA4·URL 미유입(제3자 데이터 최소화·PDPL). */
+/* P7 정원 헤더 — 표시명(h1) + 관계 칩(pill). CRM 라벨 대신 관계 일기의 표지. */
+function personDetailHeader(name, relation) {
+  const head = el('div', 'stack--tight stack');
+  head.appendChild(el('h1', 't-h1', name));
+  if (relation) {
+    head.appendChild(el('span', 'relation-chip t-label', personRelationLabel(relation)));
+  }
+  return head;
+}
+
 function renderPersonDetail(id) {
   const decodedId = id ? decodeURIComponent(id) : '';
   const wrap = el('section', 'stack--loose stack');
@@ -4048,32 +4059,32 @@ function renderPersonDetail(id) {
     const level = resolutionOf(fresh);
     const rank = levelRank(level);
     wrap.replaceChildren();
-    wrap.appendChild(screenHeader(displayName));
-    if (fresh.relation) {
-      wrap.appendChild(el('p', 't-caption t-muted', personRelationLabel(fresh.relation)));
+    // P7 정원 헤더: 표시명 + 관계 칩(CRM 라벨이 아니라 관계 일기의 표지).
+    wrap.appendChild(personDetailHeader(displayName, fresh.relation));
+
+    const self = getSelfPerson();
+    // ① 오늘 신호 — 최상단(관계 일기의 "오늘": 밴드 도트+숫자+행동 카드). self 있을 때만.
+    if (self) {
+      const signalSlot = el('div', 'stack');
+      wrap.appendChild(signalSlot);
+      fillPersonTodaySignal(self, fresh, level, signalSlot);
     }
 
-    // W4-2 해상도 사다리(항상). L3 이면 생시 추가 인라인(→L4).
+    // W4-2 해상도 사다리(항상) = "이 관계를 키우는" 성장 사다리. L3 이면 생시 추가 인라인(→L4).
     wrap.appendChild(resolutionLadderSection(fresh, level, () => draw()));
     // W4-3 완성 초대(생일 부재/부분 L1·L2 만) — 상대 당사자가 다른 기기에서 직접 생일 입력.
     if (rank < 3) wrap.appendChild(personCompleteInviteSection(fresh, displayName));
     // L1 성향 태그(항상 · 로컬 전용 · 엔진 신호 0 · 콘텐츠 팁).
     wrap.appendChild(personTagsSection(fresh, () => draw()));
 
-    const self = getSelfPerson();
     if (!self) {
       // 신호 블록은 self 필요 → 인라인 게이트(강요 0 · getSoloUser 부산물 저장). 통과 시 재렌더.
       wrap.appendChild(curiousSelfGate(() => draw()));
       // self 없어도 ③모임 블록은 노출(닉네임 매칭 · self 불필요).
-      const meet = personMeetupsSection(fresh);
-      if (meet) wrap.appendChild(meet);
+      const meet0 = personMeetupsSection(fresh);
+      if (meet0) wrap.appendChild(meet0);
       return;
     }
-
-    // ① 오늘 신호(레벨별: L1 안내 · L2 띠 케미 · L3+ 궁합 점수+행동). async slot.
-    const signalSlot = el('div', 'stack');
-    wrap.appendChild(signalSlot);
-    fillPersonTodaySignal(self, fresh, level, signalSlot);
 
     // ② 7일 스파크라인(L3+ · 전체 생일 필요).
     if (rank >= 3) wrap.appendChild(personSparkSection(self, personFromRaw(fresh)));
@@ -4116,7 +4127,8 @@ function resolutionLadderSection(person, level, onUpgrade) {
   for (let i = 0; i < LADDER_STEPS.length; i++) {
     const done = rank >= i + 1;
     const li = el('li', 'ladder-step' + (done ? ' is-done' : ''));
-    const icon = el('span', 'ladder-step__icon', done ? '✓' : '🔒');
+    // P7 정원 은유: 완료=🌸(피었다) · 잠금=🌱(새싹 — 결핍이 아니라 성장 여지). 상태는 sr-only 로 병기.
+    const icon = el('span', 'ladder-step__icon', done ? '🌸' : '🌱');
     icon.setAttribute('aria-hidden', 'true');
     const label = el('span', 'ladder-step__label t-body', t(LADDER_STEPS[i].labelKey));
     const state = el('span', 'sr-only', done ? t('signal.ladder.unlocked') : t('signal.ladder.locked'));
@@ -4320,6 +4332,13 @@ function personSparkSection(self, tp) {
   const holder = el('div', 'chart-holder');
   holder.innerHTML = sparkline({ points, ariaLabel: aria, highlightLast: true });
   section.appendChild(holder);
+  // P7 서사 캡션 1줄(부정 프레임 금지): 오르는 흐름=성장 · 그 외=숨 고르기(둘 다 긍정).
+  if (values.length >= 2) {
+    const rising = values[values.length - 1] >= values[0];
+    section.appendChild(
+      el('p', 't-caption t-muted', t(rising ? 'personDetail.sparkGrowing' : 'personDetail.sparkResting')),
+    );
+  }
   return section;
 }
 
