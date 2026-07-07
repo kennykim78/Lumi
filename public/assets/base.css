@@ -1081,6 +1081,48 @@ svg {
   flex-direction: column;
   gap: var(--space-xs);
 }
+/* 밴드 도트 + 점수 한 줄(색+숫자 병기 · §7.4). 도트=band 컬러, 숫자=케미 점수. */
+.daily-person-card__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+/* 밴드 컬러 스와치(작은 원) — 색 단독 아님(항상 옆에 밴드 라벨·점수 텍스트 병기 · §9 데이터=band). */
+.band-dot-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  flex: 0 0 auto;
+}
+.band-dot-swatch--good {
+  background-color: var(--token-good-fg);
+}
+.band-dot-swatch--mid {
+  background-color: var(--token-mid-fg);
+}
+.band-dot-swatch--caution {
+  background-color: var(--token-caution-fg);
+}
+
+/* 콜드 스타트 빈 상태 — 부드러운 달·구름 일러스트 + 안내(넓은 여백 중앙 · design §5 S1). */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-2xl) 0;
+  text-align: center;
+}
+.empty-state__illus {
+  width: 108px;
+  height: auto;
+  line-height: 0;
+}
+.empty-state__illus svg {
+  width: 100%;
+  height: auto;
+}
 
 /* W4-1 표시명 = 상세 진입 버튼(링크형). 색 단독 아님 → 밑줄로도 탭 가능 표시. */
 .person-card__open {

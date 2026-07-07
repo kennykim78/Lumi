@@ -57,7 +57,8 @@
     "title": "오늘의 사람",
     "subtitle": "오늘 당신과 가장 잘 맞는 사람",
     "nudgeOne": "한 명 더 저장하면 매일 케미 순위가 열려요",
-    "needSelf": "오늘의 운세를 먼저 보면 매일 케미 순위가 열려요"
+    "needSelf": "오늘의 운세를 먼저 보면 매일 케미 순위가 열려요",
+    "cheer": "오늘은 {name}, 결이 좋아요"
   },
   "install": {
     "title": "홈 화면에 Yeona 추가",
@@ -78,11 +79,11 @@
     "party": "모임 중",
     "date": "소개팅",
     "work": "회사에서",
-    "boredHint": "오늘의 운세와 대화거리",
-    "bondHint": "둘의 궁합 보기",
-    "partyHint": "다같이 케미 보드",
-    "dateHint": "오늘 우리 케미는?",
-    "workHint": "오늘의 업무 흐름"
+    "boredHint": "오늘의 나와 연결해요",
+    "bondHint": "친구랑 케미 맞춰봐요",
+    "partyHint": "다같이 신나게 놀아요",
+    "dateHint": "설레는 그 사람에게",
+    "workHint": "오늘 현명하게 결정해요"
   },
   "today": {
     "title": "오늘",

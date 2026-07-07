@@ -57,7 +57,8 @@
     "title": "[VI-TODO] Người của hôm nay",
     "subtitle": "[VI-TODO] Người hợp với bạn nhất hôm nay",
     "nudgeOne": "[VI-TODO] Lưu thêm một người để mở bảng xếp hạng hợp cạ mỗi ngày",
-    "needSelf": "[VI-TODO] Xem vận hôm nay trước để mở bảng xếp hạng hợp cạ mỗi ngày"
+    "needSelf": "[VI-TODO] Xem vận hôm nay trước để mở bảng xếp hạng hợp cạ mỗi ngày",
+    "cheer": "Hôm nay bạn hợp với {name}"
   },
   "install": {
     "title": "[VI-TODO] Thêm Yeona vào màn hình chính",
@@ -78,11 +79,11 @@
     "party": "Đang tụ tập",
     "date": "Hẹn hò",
     "work": "Ở công ty",
-    "boredHint": "Vận hôm nay & chuyện trò",
-    "bondHint": "Xem độ hợp đôi",
-    "partyHint": "Bảng hợp gu cả nhóm",
-    "dateHint": "Hôm nay hợp không?",
-    "workHint": "Dòng chảy công việc hôm nay"
+    "boredHint": "Kết nối với chính mình hôm nay",
+    "bondHint": "Xem hợp gu với bạn bè",
+    "partyHint": "Cùng nhau quẩy hết mình",
+    "dateHint": "Gửi đến người khiến bạn rung động",
+    "workHint": "Ra quyết định sáng suốt hôm nay"
   },
   "today": {
     "title": "Hôm nay",

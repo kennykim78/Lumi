@@ -372,7 +372,11 @@ function renderHome() {
   saved.appendChild(el('h2', 't-h2', t('home.savedSection')));
   // B6: 저장된 사람(결과의 부산물) — 있으면 PersonCard 목록, 비면 빈 안내 유지(불변 #5).
   if (people.length === 0) {
-    saved.appendChild(el('p', 't-caption t-faint', t('home.emptySaved')));
+    // 콜드 스타트: 부드러운 달·구름 일러스트 + 안내(빈 seam 을 따뜻한 여백으로 · 불변 #5 강요 0).
+    const empty = el('div', 'empty-state');
+    empty.appendChild(emptyIllustration());
+    empty.appendChild(el('p', 't-caption t-faint', t('home.emptySaved')));
+    saved.appendChild(empty);
   } else {
     const list = el('div', 'stack');
     for (const p of people) {
@@ -421,11 +425,13 @@ function renderHome() {
 function dailyPeopleSection(people, self) {
   const section = el('section', 'stack--tight stack');
   section.appendChild(el('h2', 't-h2', t('dailyPeople.title')));
-  section.appendChild(el('p', 't-caption t-muted', t('dailyPeople.subtitle')));
+  // 서브타이틀 = 랭킹 후 Finch식 응원 카피로 교체(최고 매치 이름). 로딩 중엔 기본 문구.
+  const subtitle = el('p', 't-caption t-muted', t('dailyPeople.subtitle'));
+  section.appendChild(subtitle);
   const slot = el('div', 'stack');
   slot.appendChild(el('p', 't-caption t-faint', t('common.loading')));
   section.appendChild(slot);
-  fillDailyPeople(people, self, slot);
+  fillDailyPeople(people, self, slot, subtitle);
   return section;
 }
 
@@ -437,7 +443,7 @@ const DAILY_RELATIONS = ['friend', 'partner', 'work', 'group'];
  * @param {object} self Person(나)
  * @param {HTMLElement} slot 채울 슬롯
  */
-async function fillDailyPeople(people, self, slot) {
+async function fillDailyPeople(people, self, slot, subtitle) {
   const date = todayStr();
   const language = getLanguage();
   const saved = people.filter((p) => p && p.birth);
@@ -465,15 +471,23 @@ async function fillDailyPeople(people, self, slot) {
     slot.replaceChildren(el('p', 't-caption t-faint', t('dailyPeople.needSelf')));
     return;
   }
+  // Finch식 응원 카피(최고 매치 이름) — 서브타이틀 교체. 이름 없으면 익명 라벨.
+  if (subtitle && ranked.length) {
+    subtitle.textContent = t('dailyPeople.cheer', { name: ranked[0].nickname });
+  }
   const list = el('div', 'stack');
   for (const r of ranked) {
     // "오늘의 사람" = 세로 스택 카드(이름·밴드·라인). 로스터 행 레이아웃(.person-card, space-between)을
     // 재사용하면 3개 자식이 한 행으로 눌려 한글 이름이 음절 단위로 줄바꿈된다(예진→예/진). → 전용 열 카드.
     const card = el('article', 'card daily-person-card');
     card.appendChild(el('div', 'person-card__name t-label', r.nickname));
-    card.appendChild(
-      el('div', 'person-card__relation t-caption t-muted', `${t('band.' + r.band)} · ${t('people.todayScore', { score: r.score })}`)
+    // 밴드 컬러 도트 + 밴드 라벨 + 케미 점수(색+숫자 병기 · §7.4 · §9 데이터=band 색).
+    const meta = el('div', 'daily-person-card__meta');
+    meta.appendChild(el('span', 'band-dot-swatch band-dot-swatch--' + r.band));
+    meta.appendChild(
+      el('span', 'person-card__relation t-caption t-muted', `${t('band.' + r.band)} · ${t('people.todayScore', { score: r.score })}`)
     );
+    card.appendChild(meta);
     if (r.line) card.appendChild(el('p', 't-body', r.line));
     list.appendChild(card);
   }
@@ -4691,6 +4705,30 @@ function yeonaWordmark(extraClass) {
   logo.appendChild(el('span', 'yeona-logo__moon'));
   logo.appendChild(document.createTextNode('na'));
   return logo;
+}
+
+/**
+ * 콜드 스타트 빈 상태용 부드러운 달·구름 일러스트(P3). 인라인 SVG라 CSS 토큰(var)을 그대로
+ * 상속 — 인라인 hex 0. 장식이므로 aria-hidden(의미는 옆의 텍스트가 전달). 2D 플랫·둥근 마감(design §3).
+ * @returns {HTMLElement}
+ */
+function emptyIllustration() {
+  const wrap = el('div', 'empty-state__illus');
+  wrap.setAttribute('aria-hidden', 'true');
+  wrap.innerHTML =
+    '<svg viewBox="0 0 120 96" xmlns="http://www.w3.org/2000/svg">' +
+    // 초승달(primary 저채도) — 원반에서 배경색 원반을 빼 크레센트.
+    '<circle cx="50" cy="38" r="22" fill="var(--color-primary)" fill-opacity="0.5"/>' +
+    '<circle cx="60" cy="32" r="19" fill="var(--color-bg)"/>' +
+    // 작은 별.
+    '<path d="M84 20c1.6 6 3.4 7.8 9.4 9.4-6 1.6-7.8 3.4-9.4 9.4-1.6-6-3.4-7.8-9.4-9.4 6-1.6 7.8-3.4 9.4-9.4z" fill="var(--color-text-faint)"/>' +
+    // 부드러운 구름(border 톤 · 겹친 원 + 둥근 바닥).
+    '<g fill="var(--color-border)">' +
+    '<circle cx="44" cy="72" r="13"/><circle cx="62" cy="67" r="17"/><circle cx="79" cy="73" r="12"/>' +
+    '<rect x="42" y="72" width="40" height="15" rx="7.5"/>' +
+    '</g>' +
+    '</svg>';
+  return wrap;
 }
 
 /**
