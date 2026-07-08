@@ -41,6 +41,7 @@ import {
 // SituationCard(구 홈 카드 컴포넌트)는 P5 홈 리디자인(situationTile 인라인)으로 미사용 —
 // 컴포넌트 파일은 보존(다른 진입/RN 전환 seam), app.js 에선 import 제거(dead import 방지).
 import { Mascot, mascotForSituation } from './ui/mascot.js';
+import { navIcon } from './ui/navIcon.js';
 import { ChemistryCard } from './ui/ChemistryCard.js';
 import { ReportView } from './ui/ReportView.js';
 import { ShareCard } from './ui/ShareCard.js';
@@ -6301,9 +6302,9 @@ async function renderHistoryReplay(snap, slot) {
  * 접근성: nav[aria-label], 활성 탭 aria-current="page", 터치 타깃 ≥48pt(base.css .tabbar__item).
  * 연령 게이트 통과(proceed) 후 1회 마운트 → 게이트 화면엔 미노출. */
 const TABS = [
-  { key: 'home', route: '#/', emoji: '🏠', labelKey: 'nav.home', match: (p) => p === '/' || p === '' },
-  { key: 'people', route: '#/people', emoji: '👥', labelKey: 'nav.people', match: (p) => p === '/people' || p.startsWith('/people/') },
-  { key: 'settings', route: '#/settings', emoji: '⚙️', labelKey: 'nav.settings', match: (p) => p === '/settings' || p.startsWith('/settings/') },
+  { key: 'home', route: '#/', labelKey: 'nav.home', match: (p) => p === '/' || p === '' },
+  { key: 'people', route: '#/people', labelKey: 'nav.people', match: (p) => p === '/people' || p.startsWith('/people/') },
+  { key: 'settings', route: '#/settings', labelKey: 'nav.settings', match: (p) => p === '/settings' || p.startsWith('/settings/') },
 ];
 
 let _tabbarEl = null;
@@ -6316,9 +6317,10 @@ function mountTabBar() {
     a.className = 'tabbar__item tap';
     a.href = tab.route;
     a.dataset.tab = tab.key;
-    // 이모지 아이콘은 장식(라벨이 접근성 이름) → aria-hidden.
-    const icon = el('span', 'tabbar__icon', tab.emoji);
+    // 라인아트 SVG 아이콘(컴프 4c/4e). 장식(라벨이 접근성 이름) → navIcon 내부 aria-hidden.
+    const icon = el('span', 'tabbar__icon');
     icon.setAttribute('aria-hidden', 'true');
+    icon.appendChild(navIcon(tab.key));
     a.appendChild(icon);
     a.appendChild(el('span', 'tabbar__label', t(tab.labelKey)));
     nav.appendChild(a);

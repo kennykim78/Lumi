@@ -49,9 +49,9 @@
   --elevation-flat: none;
   --elevation-soft: 0 2px 8px rgba(0, 0, 0, 0.06);
 
-  /* ── §2.5 Type Scale — 시스템 산세리프 (별도 폰트 번들 ❌) ──────── */
-  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  /* ── §2.5 Type Scale — Noto Sans KR(충실재현 F1·2026-07-08, 컴프 정렬) + 시스템 폴백 ── */
+  --font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, "Apple SD Gothic Neo", sans-serif;
   /* tabular-nums: 점수·숫자 자릿수 고정(떨림 방지). Android Roboto는 명시 적용. */
   --numeric-tabular: tabular-nums;
 

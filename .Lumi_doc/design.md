@@ -81,9 +81,10 @@ LUMI는 전통적인 "신비롭고 복잡한 운세앱"의 외형을 **철저히
 
 > 원칙: 그림자 대신 **1px hairline + surface 톤 차이**로 위계 표현. `elevation.soft`는 화면당 1곳까지만.
 
-### 2.5 Type Scale — 시스템 산세리프
+### 2.5 Type Scale — Noto Sans KR + 시스템 폴백
 
-폰트 패밀리 = 시스템 기본(iOS SF Pro / Android Roboto). 별도 폰트 번들 ❌(용량 경량화).
+폰트 패밀리 = **Noto Sans KR 로드**(충실재현 F1·2026-07-08, 컴프 `Yeona Redesign.dc.html` 정렬) → 시스템 폴백(iOS SF Pro / Android Roboto). Google Fonts CDN link(`css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap`)로 `public/index.html`에서 로드, `--font-family`에 Noto 우선 배치. `font-display:swap` + 기존 시스템 스택 폴백 유지 → 로드 실패/지연 시 백지화 0(O5 오프라인 계약).
+> 결정 이력: v6까지 "별도 폰트 번들 ❌(시스템 산세리프)"였으나, 사용자 "전면 충실 재현" 승인으로 컴프의 Noto Sans KR CDN 로드를 채택(뒤집음). 웹 검증기 단계 = 무자산 CDN link, 네이티브 전환 시 self-host woff2 재검토.
 
 | 토큰 | size / line-height | weight | 용도 |
 |------|------|------|------|
