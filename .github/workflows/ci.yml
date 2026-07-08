@@ -59,78 +59,85 @@ jobs:
 
   # ④ 배포(Cafe24 백엔드) — main push 에서만, ①②③ 전부 통과 후.
   #    프론트(public·web·engine·i18n·content·locale)는 Vercel 이 git 연동으로 자동배포한다.
-  #    이 잡은 **Cafe24 백엔드(api·content·cron·.htaccess·index.php)** 만 FTP 로 올리고,
-  #    서버측 멱등 마이그레이션(api/migrate.php)을 호출해 DB 컬럼 드리프트를 자동 보정한다.
-  #    (Cafe24 MariaDB 는 localhost 전용이라 원격 SQL 불가 → 마이그레이션은 서버 안에서만 가능.)
+  #    이 잡은 **Cafe24 백엔드**(api·content·cron·index.php·.htaccess)를 **SSH(scp)** 로 올리고,
+  #    **mysql 로 sql/migrate.sql(멱등)** 을 실행해 DB 컬럼 드리프트를 자동 보정한다.
+  #    서버 제약: rsync·php CLI 없음(→ scp + mysql 직접) · MariaDB localhost 전용(→ SSH 안에서 실행).
   #
-  #    필요한 GitHub Secrets (Settings → Secrets and variables → Actions):
-  #      CAFE24_FTP_HOST      FTP 호스트(예: wemeetshop.mycafe24.com 또는 전용 FTP 호스트)
-  #      CAFE24_FTP_USER      FTP 계정
-  #      CAFE24_FTP_PASS      FTP 비밀번호
-  #      CAFE24_FTP_DIR       원격 배포 경로(예: /www/lumi/ — 끝에 / 포함, FTP 루트 기준)
-  #      CAFE24_MIGRATE_URL   https://wemeetshop.mycafe24.com/lumi/api/migrate.php
-  #      CAFE24_MIGRATE_TOKEN 서버 config.local.php 의 migrate_token 과 동일한 값
-  #    ★ 서버 config.local.php 에 'migrate_token' => '<CAFE24_MIGRATE_TOKEN 과 동일>' 을 넣어둘 것.
+  #    필요한 GitHub Secret (Settings → Secrets and variables → Actions):
+  #      CAFE24_SSH_KEY   SSH 개인키 전체 내용(~/.ssh/cafe24_hevoca.pem = edurun 과 동일 키).
+  #    호스트·유저·경로는 비밀이 아니라 아래 job env 에 고정(재질문 없이 동작). 값이 바뀌면 여기만 수정.
   deploy:
     needs: [unit, php-lint, e2e]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
+    env:
+      CAFE24_SSH_HOST: wemeetshop.mycafe24.com
+      CAFE24_SSH_USER: wemeetshop
+      CAFE24_SSH_PORT: '22'
+      CAFE24_DEPLOY_DIR: www/lumi        # 홈 기준 상대경로(~/www/lumi)
     steps:
       - uses: actions/checkout@v4
 
-      # Secrets 미설정이면 배포 단계를 건너뛴다(이 기능 도입 push 가 빨갛게 실패하지 않게).
-      # CAFE24_FTP_HOST 를 설정하면 그때부터 실제 배포된다.
-      - name: Check deploy secrets present
+      # SSH 키 Secret 미설정이면 배포 단계를 건너뛴다(키 등록 전 push 가 빨갛게 실패하지 않게).
+      - name: Check deploy secret present
         id: check
         env:
-          FTP_HOST: ${{ secrets.CAFE24_FTP_HOST }}
+          SSH_KEY: ${{ secrets.CAFE24_SSH_KEY }}
         run: |
-          if [ -n "$FTP_HOST" ]; then
+          if [ -n "$SSH_KEY" ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::CAFE24 배포 Secrets 미설정 — 배포 단계 건너뜀(설정 후 자동 활성)."
+            echo "::notice::CAFE24_SSH_KEY 미설정 — 배포 단계 건너뜀(키 등록 후 자동 활성)."
           fi
 
-      # 백엔드 파일만 스테이징(프론트 제외). config.local.php(로컬 전용)는 절대 올리지 않음.
+      - name: Set up SSH key + known_hosts
+        if: steps.check.outputs.enabled == 'true'
+        env:
+          SSH_KEY: ${{ secrets.CAFE24_SSH_KEY }}
+          HOST: ${{ env.CAFE24_SSH_HOST }}
+          PORT: ${{ env.CAFE24_SSH_PORT }}
+        run: |
+          set -eu
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$PORT" -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      # 백엔드 파일 + 마이그레이션 스크립트/SQL 만 스테이징(프론트·config.local.php 제외).
       - name: Stage backend files
         if: steps.check.outputs.enabled == 'true'
         run: |
-          set -e
-          mkdir -p ._deploy
+          set -eu
+          mkdir -p ._deploy/sql
           cp -r api content cron index.php .htaccess ._deploy/
+          cp sql/migrate.sql sql/apply-migrations.sh ._deploy/sql/
           rm -f ._deploy/api/config.local.php ._deploy/api/config.local.example.php
           find ._deploy -name '*.test.*' -delete 2>/dev/null || true
-          echo "staged:"; find ._deploy -maxdepth 2 -type f | sort | head -40
+          chmod +x ._deploy/sql/apply-migrations.sh
+          echo "staged:"; find ._deploy -maxdepth 2 -type f | sort
 
-      # FTP 동기화(증분). server config.local.php 는 로컬 셋에 없어 삭제 대상 아님(+ 명시 제외).
-      - name: Deploy backend to Cafe24 (FTP)
-        if: steps.check.outputs.enabled == 'true'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.CAFE24_FTP_HOST }}
-          username: ${{ secrets.CAFE24_FTP_USER }}
-          password: ${{ secrets.CAFE24_FTP_PASS }}
-          protocol: ftps            # 보안 우선(TLS). 미지원이면 sftp 우선, 그래도 안 되면 ftp(평문·비권장).
-          local-dir: ./._deploy/
-          server-dir: ${{ secrets.CAFE24_FTP_DIR }}
-          exclude: |
-            **/config.local.php
-            **/config.local.example.php
-            **/.git*
-            **/*.test.*
-
-      # 서버측 멱등 마이그레이션(DB 컬럼 드리프트 보정). 실패 시 -f 로 CI 빨강.
-      - name: Apply DB migrations (idempotent, server-side)
+      # scp 업로드(rsync 부재). config.local.php 는 스테이징에 없어 서버 것 보존(삭제 안 함).
+      - name: Upload backend via scp
         if: steps.check.outputs.enabled == 'true'
         env:
-          MIGRATE_URL: ${{ secrets.CAFE24_MIGRATE_URL }}
-          MIGRATE_TOKEN: ${{ secrets.CAFE24_MIGRATE_TOKEN }}
+          HOST: ${{ env.CAFE24_SSH_HOST }}
+          USER: ${{ env.CAFE24_SSH_USER }}
+          PORT: ${{ env.CAFE24_SSH_PORT }}
+          DIR: ${{ env.CAFE24_DEPLOY_DIR }}
         run: |
           set -eu
-          echo "POST $MIGRATE_URL"
-          # 토큰을 argv 에 노출하지 않도록 body 를 stdin(@-) 으로 전달.
-          resp=$(printf '{"token":"%s"}' "$MIGRATE_TOKEN" \
-            | curl -fsS -X POST "$MIGRATE_URL" -H "Content-Type: application/json" --data @-)
-          echo "migrate response: $resp"
-          echo "$resp" | grep -q '"ok":true' || { echo "migration did not report ok"; exit 1; }
+          ssh -i ~/.ssh/deploy_key -p "$PORT" "$USER@$HOST" "mkdir -p $DIR"
+          scp -i ~/.ssh/deploy_key -P "$PORT" -r ._deploy/. "$USER@$HOST:$DIR/"
+
+      # 서버측 멱등 마이그레이션(mysql < migrate.sql). 실패 시 CI 빨강.
+      - name: Apply DB migrations over SSH (idempotent)
+        if: steps.check.outputs.enabled == 'true'
+        env:
+          HOST: ${{ env.CAFE24_SSH_HOST }}
+          USER: ${{ env.CAFE24_SSH_USER }}
+          PORT: ${{ env.CAFE24_SSH_PORT }}
+          DIR: ${{ env.CAFE24_DEPLOY_DIR }}
+        run: |
+          set -eu
+          ssh -i ~/.ssh/deploy_key -p "$PORT" "$USER@$HOST" "sh $DIR/sql/apply-migrations.sh"

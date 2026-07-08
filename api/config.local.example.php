@@ -25,13 +25,9 @@ return [
     //   'dev' 로 설정할 때만 모의 결제(mock=1) 콜백 seam 이 열린다.
     //   실배포(Cafe24)에서는 이 키를 넣지 말 것(=production). 모의 무료해금 차단.
     // 'app_env' => 'dev',
-
-    // ★ migrate_token: 배포 마이그레이션 러너(api/migrate.php) 게이트.
-    //   CI(GitHub Actions)의 CAFE24_MIGRATE_TOKEN Secret 과 **동일한 값**을 넣는다.
-    //   충분히 긴 랜덤 문자열(예: `openssl rand -hex 24`). 미설정/빈값이면 migrate.php 는
-    //   fail-closed(403) — 자동 마이그레이션이 동작하지 않는다. 유출 시 즉시 교체.
-    //   migrate.php 는 이 토큰이 일치할 때만, Lumi 테이블에 컬럼추가(IF NOT EXISTS)만 실행한다.
-    // 'migrate_token' => 'CHANGE_ME_LONG_RANDOM',
+    //
+    // ※ DB 마이그레이션은 GitHub Actions 배포 잡이 SSH 로 `mysql < sql/migrate.sql`
+    //    (멱등)을 직접 실행한다 — 서버측 토큰/엔드포인트 불필요(docs/DEPLOY-hybrid.md).
 
     // ★ poll_ms: 파티 폴링 간격(ms) 긴급 감속 밸브(T1). 미설정 시 기본 2500.
     //   room.php get 응답 nextPollMs 로 클라 폴링 주기를 서버가 제어. 범위 [1000,60000] 클램프.

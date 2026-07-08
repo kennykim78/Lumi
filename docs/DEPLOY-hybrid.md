@@ -71,42 +71,35 @@ edurun(hevoca)이 쓰는 동일 Cafe24 계정(`wemeetshop`, 뉴아우토반 일�
 - **시크릿:** `config.local.php` 를 Lumi `.htaccess` basename deny(재귀) 로 차단(security-auditor CLEAN).
 - **CORS:** 정확매칭 화이트리스트, `*`/credentials 없음.
 
-## 자동 배포 (GitHub Actions — main push 시 백엔드+DB 자동 반영)
+## 자동 배포 (GitHub Actions — main push 시 백엔드+DB 자동 반영 · SSH)
 
 프론트(Vercel)는 이미 git 연동 자동배포. **Cafe24 백엔드+DB 도 `.github/workflows/ci.yml` 의
-`deploy` 잡이 main push → CI(unit·php-lint·e2e) 통과 후 자동 처리**한다:
-1. 백엔드 파일(`api/`·`content/`·`cron/`·`.htaccess`·`index.php`)만 스테이징 → **FTP(FTPS) 업로드**
-   (`config.local.php` 는 절대 안 올림 · 프론트 파일은 Vercel 담당이라 제외).
-2. **`api/migrate.php` 호출** → 서버 안에서 **멱등 마이그레이션**(누락 컬럼 `ADD COLUMN IF NOT EXISTS`).
-   Cafe24 MariaDB 는 localhost 전용(원격 SQL 불가)이라 마이그레이션은 서버측에서만 가능 →
-   이 엔드포인트가 그 역할. 응답 `{ok:true,...}` 아니면 CI 빨강.
+`deploy` 잡이 main push → CI(unit·php-lint·e2e) 통과 후 SSH 로 자동 처리**한다:
+1. 백엔드(`api/`·`content/`·`cron/`·`.htaccess`·`index.php`) + `sql/migrate.sql`·`sql/apply-migrations.sh`
+   만 스테이징 → **scp 업로드**(`config.local.php` 는 안 올림 · 서버 것 보존 · 프론트는 Vercel 담당).
+2. **`sql/apply-migrations.sh` 를 SSH 로 실행** → 서버에서 `mysql < sql/migrate.sql`(멱등 ·
+   `ADD COLUMN IF NOT EXISTS`). DB 접속정보는 서버 `api/config.local.php` 에서 읽어 CI 에 비번을 두지 않는다.
+
+> **왜 SSH(scp+mysql)인가**: 배포 서버엔 **rsync·php CLI 가 없고 mysql 만 있다**. MariaDB 는 localhost
+> 전용(원격 SQL 불가)이라 마이그레이션은 SSH 세션 안에서만 가능. 그래서 파일=scp, DB=mysql 직접.
 
 ### 최초 1회 설정 (사용자)
-**A. GitHub Secrets** (Settings → Secrets and variables → Actions → New repository secret):
+**GitHub Secret 1개만** (Settings → Secrets and variables → Actions → New repository secret):
 | Secret | 값 |
 |--------|-----|
-| `CAFE24_FTP_HOST` | FTP 호스트(예: `wemeetshop.mycafe24.com`) |
-| `CAFE24_FTP_USER` | FTP 계정 |
-| `CAFE24_FTP_PASS` | FTP 비밀번호 |
-| `CAFE24_FTP_DIR` | 원격 배포 경로(끝 `/` 포함 · 예: `/www/lumi/`) |
-| `CAFE24_MIGRATE_URL` | `https://wemeetshop.mycafe24.com/lumi/api/migrate.php` |
-| `CAFE24_MIGRATE_TOKEN` | 긴 랜덤값(`openssl rand -hex 24`) |
+| `CAFE24_SSH_KEY` | SSH 개인키 **전체 내용**(`~/.ssh/cafe24_hevoca.pem` = edurun 과 동일 키, `-----BEGIN … END-----` 포함) |
 
-**B. 서버 config.local.php** — `~/www/lumi/api/config.local.php` 에 아래 한 줄 추가(값은 위 `CAFE24_MIGRATE_TOKEN` 과 **동일**):
-```php
-'migrate_token' => '<CAFE24_MIGRATE_TOKEN 과 동일한 값>',
-```
+> 호스트·유저·포트·경로(`wemeetshop.mycafe24.com` / `wemeetshop` / `22` / `~/www/lumi`)는 비밀이 아니라
+> `ci.yml` 의 `deploy.env` 에 **고정**돼 있다. 값이 바뀌면 거기만 수정. 키만 넣으면 다음 push 부터 자동 배포.
 
-> **FTPS 미지원 시**: `ci.yml` 의 `protocol: ftps` → **`sftp` 우선**(TLS/SSH 암호화), 그래도 안 되면
-> `ftp`(평문 — 비권장). 평문 ftp 는 FTP 비번·백엔드 소스가 네트워크에 노출된다.
-> **스키마 변경 추가 시**: `sql/migrate.sql` 과 `api/migrate.php` 의 `LUMI_MIGRATIONS` 배열 **양쪽**에
-> 컬럼추가 문장(`ALTER TABLE <lumi표> ADD COLUMN IF NOT EXISTS ...`)을 append 하면 다음 push 때 자동 반영.
+> **스키마 변경 추가 시**: `sql/migrate.sql` 에 컬럼추가 문장(`ALTER TABLE <lumi표> ADD COLUMN IF NOT EXISTS …`)
+> 을 append 하면 다음 push 때 자동 반영(멱등). 별도 서버 작업 불요.
 
-### 보안 (구현·검증)
-- migrate.php 는 **토큰 게이트**(hash_equals 상수시간 · 미설정 시 fail-closed 403).
-- **컬럼추가 전용 화이트리스트**: Lumi 테이블(rooms·members·saved_people·reports·lumi_rate_limits)에
-  `ADD COLUMN IF NOT EXISTS` 만 허용 → edurun 공유 테이블·파괴적 DDL 은 구조적으로 실행 불가.
-- **멱등**: 매 배포 재호출해도 no-op → 안전. 응답에 접속정보·스택 미노출.
+### 보안·안전
+- **SSH 키 인증**(비번 평문 전송 없음). 키는 GitHub Secret 으로만·CI 로그 마스킹.
+- **파괴적 변경 0**: `migrate.sql` 은 컬럼추가(`IF NOT EXISTS`)만 → 멱등·재실행 안전·edurun 테이블 무접촉.
+- **scp 는 삭제 안 함**: 서버 `config.local.php`·기존 파일 보존(스테이징에 없어도 지워지지 않음).
+- DB 비번은 **서버 config 에서만** 읽음(CI 에 미보관).
 
 ## 로컬/단독 하위호환
 `config.js`(또는 apiBase) 없으면 클라는 **기존 상대경로**로 동작(회귀 0). `lumi-run`/Docker 로컬 개발 그대로.

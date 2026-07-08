@@ -176,29 +176,6 @@ function app_env(): string
     return $env;
 }
 
-/**
- * 배포 마이그레이션 토큰(api/migrate.php 게이트). config.local.php 의 'migrate_token'
- * (충분히 긴 랜덤 문자열)로만 설정된다 — 미설정/빈값이면 '' 반환 → migrate.php 는
- * fail-closed(403). 코드에 토큰 리터럴 없음(불변 #2: 배포 설정값은 config 에).
- * app_env()/poll_ms() 와 동일한 관용 로드(부재·타입불량 → '').
- */
-function migrate_token(): string
-{
-    static $tok = null;
-    if ($tok !== null) {
-        return $tok;
-    }
-    $tok = '';
-    $configPath = lumi_config_path();
-    if (is_file($configPath)) {
-        $cfg = require $configPath;
-        if (is_array($cfg) && isset($cfg['migrate_token']) && is_string($cfg['migrate_token'])) {
-            $tok = $cfg['migrate_token'];
-        }
-    }
-    return $tok;
-}
-
 /** 서버 제어 폴링 간격 기본값(ms). 파티 폴링 스로틀 밸브. */
 const ROOM_POLL_MS_DEFAULT = 2500;
 
