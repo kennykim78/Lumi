@@ -27,7 +27,10 @@
     "legal.json": [
       "privacy.intro",
       "privacy.reviewNotice",
-      "privacy.sections"
+      "privacy.sections",
+      "terms.intro",
+      "terms.reviewNotice",
+      "terms.sections"
     ],
     "party.json": [
       "intro",

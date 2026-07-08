@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "privacy": {
     "updatedAt": "2026-07-03",
     "reviewNotice": "[VI-TODO] Bản thảo này cần được chuyên gia pháp lý rà soát trước khi áp dụng (LEGAL-REVIEW).",
@@ -36,6 +36,37 @@
       {
         "heading": "[VI-TODO] 8. Liên hệ",
         "body": "[VI-TODO] Mọi thắc mắc về xử lý thông tin cá nhân, vui lòng liên hệ. [LEGAL-REVIEW: cần xác định thông tin doanh nghiệp và người phụ trách bảo vệ dữ liệu cá nhân]"
+      }
+    ]
+  },
+  "terms": {
+    "updatedAt": "2026-07-08",
+    "reviewNotice": "[VI-TODO] Điều khoản này là bản thảo và cần được chuyên gia pháp lý rà soát trước khi áp dụng (LEGAL-REVIEW).",
+    "intro": "[VI-TODO] Điều khoản này là bản thảo hướng dẫn điều kiện sử dụng Yeona (sau đây gọi là 'Dịch vụ'). Dịch vụ là dịch vụ giải trí quan hệ dùng ẩn danh không cần đăng nhập, và kết quả từ engine vận mệnh chỉ nhằm mục đích giải trí, tham khảo.",
+    "sections": [
+      {
+        "heading": "[VI-TODO] 1. Bản chất dịch vụ",
+        "body": "[VI-TODO] Kết quả vận mệnh, độ hợp, chemistry chỉ nhằm mục đích giải trí và tham khảo, không bảo đảm tương lai và không thay thế tư vấn chuyên môn về y tế, pháp lý, tài chính."
+      },
+      {
+        "heading": "[VI-TODO] 2. Độ tuổi sử dụng",
+        "body": "[VI-TODO] Dịch vụ dành cho người từ 13 tuổi trở lên, tại Việt Nam từ 16 tuổi trở lên. [LEGAL-REVIEW: cần xác nhận lại tiêu chí độ tuổi theo từng quốc gia]"
+      },
+      {
+        "heading": "[VI-TODO] 3. Trách nhiệm người dùng",
+        "body": "[VI-TODO] Khi lưu hay nhập thông tin như ngày sinh của người khác, người dùng phải tôn trọng pháp luật và quyền của người đó. Dịch vụ thu thập thông tin bên thứ ba ở mức tối thiểu và mặc định giữ riêng tư."
+      },
+      {
+        "heading": "[VI-TODO] 4. Dịch vụ trả phí",
+        "body": "[VI-TODO] Dịch vụ có thể cung cấp một số tính năng trả phí như báo cáo chuyên sâu. Điều kiện thanh toán, hoàn tiền sẽ được hướng dẫn riêng. [LEGAL-REVIEW: cần xác định chính sách thanh toán, hoàn tiền]"
+      },
+      {
+        "heading": "[VI-TODO] 5. Miễn trừ trách nhiệm",
+        "body": "[VI-TODO] Trong phạm vi pháp luật cho phép, Dịch vụ không chịu trách nhiệm cho các quyết định hay thiệt hại phát sinh từ việc sử dụng kết quả mang tính giải trí, tham khảo. [LEGAL-REVIEW: cần xác định phạm vi miễn trừ]"
+      },
+      {
+        "heading": "[VI-TODO] 6. Thay đổi điều khoản và liên hệ",
+        "body": "[VI-TODO] Điều khoản có thể được sửa đổi khi cần và sẽ thông báo qua màn hình dịch vụ. Mọi thắc mắc vui lòng liên hệ. [LEGAL-REVIEW: cần xác định thông tin doanh nghiệp và liên hệ]"
       }
     ]
   }

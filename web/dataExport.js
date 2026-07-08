@@ -1,0 +1,99 @@
+/**
+ * LUMI — 로컬 데이터 내보내기 (web glue · 빌드리스 ESM) ★ V6-3 설정 (A)
+ *
+ * 이 기기에 저장된 lumi:* 로컬 데이터(생일·이름·성별·생시·저장한 사람·리포트·설정)를
+ * 클라이언트에서 JSON 파일로 내려받는다.
+ *
+ * ★ 프라이버시(불변 #5 · PII 로컬 전용): **서버로 아무것도 보내지 않는다.**
+ *   fetch/XMLHttpRequest/navigator.sendBeacon 를 이 모듈은 절대 사용하지 않는다 —
+ *   Blob URL + a[download] 로만 동작(순수 클라이언트 다운로드).
+ *
+ * 순수 web 모듈: localStorage 사용은 web/ 레이어라 허용(엔진 아님). 엔진 import 0.
+ * @module web/dataExport
+ */
+
+/** localStorage 안전 접근(identity/settingsStore 규약). 차단 시 null. */
+function safeStorage() {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const probe = '__lumi_export_probe__';
+    localStorage.setItem(probe, '1');
+    localStorage.removeItem(probe);
+    return localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * lumi:* 키 전체를 { key: value } 로 수집(원문 문자열 보존 · 파싱하지 않음).
+ * 서버 미전송 — 반환값은 오직 다운로드 payload 조립에만 쓰인다.
+ * @returns {Record<string,string>}
+ */
+export function collectLocalData() {
+  const store = safeStorage();
+  /** @type {Record<string,string>} */
+  const data = {};
+  if (!store) return data;
+  try {
+    for (let i = 0; i < store.length; i++) {
+      const k = store.key(i);
+      if (k && k.indexOf('lumi:') === 0) {
+        try {
+          const v = store.getItem(k);
+          if (v != null) data[k] = v;
+        } catch {
+          /* 개별 키 읽기 실패는 건너뜀(부분 내보내기라도 진행) */
+        }
+      }
+    }
+  } catch {
+    /* 전체 실패 → 빈 객체(throw 0) */
+  }
+  return data;
+}
+
+/** 파일명용 날짜 YYYYMMDD(표시용 · 결정론 무관 · 로컬 시각). */
+function stampDate() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
+}
+
+/**
+ * 로컬 lumi:* 데이터를 JSON 파일로 다운로드. ★ 서버 전송 0(Blob URL · a[download]).
+ * 파일명 `yeona-data-YYYYMMDD.json`. document/Blob 미가용 환경은 조용히 false.
+ * @returns {boolean} 다운로드 트리거 성공 여부
+ */
+export function exportLocalData() {
+  if (typeof document === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined') {
+    return false;
+  }
+  const payload = {
+    app: 'yeona',
+    exportedAt: new Date().toISOString(),
+    data: collectLocalData(),
+  };
+  const json = JSON.stringify(payload, null, 2);
+  try {
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `yeona-data-${stampDate()}.json`;
+    if (document.body) document.body.appendChild(a);
+    a.click();
+    a.remove();
+    // 다운로드 트리거 후 다음 tick 에 revoke(메모리 정리).
+    setTimeout(() => {
+      try {
+        URL.revokeObjectURL(url);
+      } catch {
+        /* noop */
+      }
+    }, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}

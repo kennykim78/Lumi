@@ -766,10 +766,17 @@
     "deleteHint": "[VI-TODO] Mọi người đã lưu và ghi chép sẽ bị xóa",
     "deleteConfirm": "[VI-TODO] Bạn chắc chắn muốn xóa? Không thể hoàn tác",
     "deleteConfirmYes": "[VI-TODO] Xóa tất cả",
+    "exportData": "[VI-TODO] Xuất dữ liệu",
+    "exportHint": "[VI-TODO] Tải dữ liệu lưu trên thiết bị này thành tệp JSON · không gửi lên máy chủ",
+    "exportDone": "[VI-TODO] Đã tải tệp dữ liệu",
+    "exportFailed": "[VI-TODO] Hiện chưa xuất được. Vui lòng thử lại sau",
+    "terms": "[VI-TODO] Điều khoản sử dụng",
+    "version": "yeona {version}",
     "privacy": "[VI-TODO] Chính sách quyền riêng tư"
   },
   "legal": {
     "privacyTitle": "[VI-TODO] Chính sách quyền riêng tư",
+    "termsTitle": "[VI-TODO] Điều khoản sử dụng",
     "updatedAt": "[VI-TODO] Cập nhật lần cuối",
     "unavailable": "[VI-TODO] Hiện chưa tải được nội dung chính sách. Vui lòng thử lại sau"
   },

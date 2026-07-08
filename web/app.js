@@ -102,6 +102,7 @@ import {
   isError as isReportError,
 } from './reportClient.js';
 import { saveReport, latestReport, clearReports } from './reportsStore.js';
+import { exportLocalData } from './dataExport.js';
 
 /** 2~3초 폴링 주기(lumi-plan-v2 §1.2 B). */
 const POLL_INTERVAL_MS = 2500;
@@ -4981,13 +4982,18 @@ function peopleAddForm(onDone) {
  *   bestEffortSync·공유 표면·GA4·URL 미유입(제3자 데이터 최소화·PDPL). */
 /* P7 정원 헤더 — 아바타(이름 이니셜·오늘 밴드색) + 표시명(h1) + 관계 칩(pill). CRM 라벨 대신 관계 일기의 표지.
  * P3(comp 4d): 아바타 = 목록 행과 동일 언어(밴드색). band 없으면 중립. 색 단독 금지 → 이름·점수 텍스트 병기. */
-function personDetailHeader(name, relation, band) {
+function personDetailHeader(name, relation, band, birth) {
   const head = el('div', 'person-detail-head');
   head.appendChild(personAvatar(name, band, 'person-avatar--lg'));
   const col = el('div', 'stack--tight stack');
   col.appendChild(el('h1', 't-h1', name));
-  if (relation) {
-    col.appendChild(el('span', 'relation-chip t-label', personRelationLabel(relation)));
+  // 부제(comp 4d "친구 · 말띠") = 관계 칩 + (생년 있으면) 띠 칩. 생년 없으면 관계만.
+  //   띠는 zodiacIndex(birth)→t('zodiac.') 표시만(신규 엔진 0 · 기존 헬퍼 재사용).
+  if (relation || birth) {
+    const sub = el('div', 'person-detail-head__sub');
+    if (relation) sub.appendChild(el('span', 'relation-chip t-label', personRelationLabel(relation)));
+    if (birth) sub.appendChild(el('span', 'relation-chip t-label', t('zodiac.' + zodiacIndex(birth))));
+    col.appendChild(sub);
   }
   head.appendChild(col);
   return head;
@@ -5058,8 +5064,8 @@ function renderPersonDetail(id) {
       );
       headBand = pw0.band;
     }
-    // P7 정원 헤더: 아바타 + 표시명 + 관계 칩(CRM 라벨이 아니라 관계 일기의 표지).
-    wrap.appendChild(personDetailHeader(displayName, fresh.relation, headBand));
+    // P7 정원 헤더: 아바타 + 표시명 + 관계·띠 부제(CRM 라벨이 아니라 관계 일기의 표지).
+    wrap.appendChild(personDetailHeader(displayName, fresh.relation, headBand, fresh.birth));
 
     // ① 오늘 신호 — 최상단(관계 일기의 "오늘": 밴드 도트+숫자+행동 카드). self 있을 때만.
     if (self) {
@@ -5068,14 +5074,11 @@ function renderPersonDetail(id) {
       fillPersonTodaySignal(self, fresh, level, signalSlot);
     }
 
-    // W4-2 해상도 사다리(항상) = "이 관계를 키우는" 성장 사다리. L3 이면 생시 추가 인라인(→L4).
-    wrap.appendChild(resolutionLadderSection(fresh, level, () => draw()));
-    // W4-3 완성 초대(생일 부재/부분 L1·L2 만) — 상대 당사자가 다른 기기에서 직접 생일 입력.
-    if (rank < 3) wrap.appendChild(personCompleteInviteSection(fresh, displayName));
-    // L1 성향 태그(항상 · 로컬 전용 · 엔진 신호 0 · 콘텐츠 팁).
-    wrap.appendChild(personTagsSection(fresh, () => draw()));
-
     if (!self) {
+      // self 없음(신호·스파크·CTA 는 self 필요): 사다리 → 초대 → 태그 → 게이트 → 모임 → 삭제.
+      wrap.appendChild(resolutionLadderSection(fresh, level, () => draw()));
+      if (rank < 3) wrap.appendChild(personCompleteInviteSection(fresh, displayName));
+      wrap.appendChild(personTagsSection(fresh, () => draw()));
       // 신호 블록은 self 필요 → 인라인 게이트(강요 0 · getSoloUser 부산물 저장). 통과 시 재렌더.
       wrap.appendChild(curiousSelfGate(() => draw()));
       // self 없어도 ③모임 블록은 노출(닉네임 매칭 · self 불필요).
@@ -5086,6 +5089,10 @@ function renderPersonDetail(id) {
       return;
     }
 
+    // ★ V6-3: self 있을 때 섹션 순서를 comp 4d 에 맞춤 —
+    //   ① 신호(위) → ② 스파크 → ③ 모임 → ④ 사다리/초대/태그 → ⑤ CTA → 삭제.
+    //   (섹션 내용·CTA·삭제 2단계 로직은 무변경 · 재배치만.)
+
     // ② 7일 스파크라인(L3+ · 전체 생일 필요).
     if (rank >= 3) wrap.appendChild(personSparkSection(self, personFromRaw(fresh)));
 
@@ -5093,7 +5100,12 @@ function renderPersonDetail(id) {
     const meet = personMeetupsSection(fresh);
     if (meet) wrap.appendChild(meet);
 
-    // ④ 궁합·리포트 바로가기(L3+).
+    // ④ 해상도 사다리(항상) + 완성 초대(L1·L2) + 성향 태그(항상).
+    wrap.appendChild(resolutionLadderSection(fresh, level, () => draw()));
+    if (rank < 3) wrap.appendChild(personCompleteInviteSection(fresh, displayName));
+    wrap.appendChild(personTagsSection(fresh, () => draw()));
+
+    // ⑤ 궁합·리포트 바로가기(L3+).
     if (rank >= 3) wrap.appendChild(personLinksSection(self, fresh, decodedId));
 
     // P3: 삭제(상세 하단·2단계 확인) — 목록 행이 전부 탭 가능해지며 삭제를 여기로 이동.
@@ -5426,10 +5438,56 @@ function renderSettings() {
 
   wrap.appendChild(settingsLanguageSection());
   wrap.appendChild(settingsSpicySection());
+  // 데이터 그룹(comp 4e): 내보내기 → 모든 데이터 삭제.
+  wrap.appendChild(settingsExportSection()); // (A) V6-3 로컬 데이터 내보내기(서버 미전송)
   wrap.appendChild(settingsDeleteSection());
+  // 정보 그룹(comp 4e): 이용약관 → 개인정보처리방침.
+  wrap.appendChild(settingsTermsLink()); // (B) V6-3 이용약관 라우트
   wrap.appendChild(settingsPrivacyLink());
+  // (C) V6-3 버전 푸터 — "yeona {ENGINE_VERSION}" 중앙 캡션(최하단).
+  wrap.appendChild(settingsVersionFooter());
 
   return wrap;
+}
+
+/**
+ * (A) 데이터 내보내기 — 이 기기의 lumi:* 로컬 데이터를 JSON 파일로 다운로드.
+ * ★ 서버 미전송(불변 #5 PII 로컬): exportLocalData 는 fetch/XHR/sendBeacon 미사용 —
+ *   Blob URL + a[download] 로만 동작. 파일명 yeona-data-YYYYMMDD.json.
+ */
+function settingsExportSection() {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('settings.exportData')));
+  section.appendChild(el('p', 't-caption t-muted', t('settings.exportHint')));
+
+  const btn = el('button', 'btn btn--ghost tap', t('settings.exportData'));
+  btn.type = 'button';
+  section.appendChild(btn);
+
+  const note = el('p', 'form-note');
+  note.hidden = true;
+  section.appendChild(note);
+
+  btn.addEventListener('click', () => {
+    const ok = exportLocalData();
+    note.hidden = false;
+    note.textContent = ok ? t('settings.exportDone') : t('settings.exportFailed');
+  });
+  return section;
+}
+
+/** (B) 이용약관 링크 — 신규 라우트 '#/legal/terms'(renderTerms). */
+function settingsTermsLink() {
+  const section = el('section', 'stack--tight stack');
+  const link = el('a', 't-body', t('settings.terms'));
+  link.href = '#/legal/terms';
+  section.appendChild(link);
+  return section;
+}
+
+/** (C) 버전 푸터 — "yeona {ENGINE_VERSION}" 중앙 캡션. engine/version.js 재사용(신규 엔진 0). */
+function settingsVersionFooter() {
+  return el('p', 't-caption t-faint settings-version', t('settings.version', { version: ENGINE_VERSION }));
 }
 
 /** (a) 언어 전환 ko↔vi — 선택 즉시 저장 후 재부팅(location.reload)으로 사전 재적재. */
@@ -6011,6 +6069,64 @@ async function renderPrivacyBody(slot) {
   slot.replaceChildren(...nodes);
 }
 
+/**
+ * 이용약관(V6-3) — renderPrivacyPolicy 패턴 재사용. 뒤로가기 + 제목 + 비동기 본문.
+ * 본문 = legal.json terms(집필 시) 또는 LEGAL-REVIEW 플레이스홀더(부정확 단정 금지 · B7 게이트).
+ * @returns {HTMLElement}
+ */
+function renderTerms() {
+  const wrap = el('section', 'stack--loose stack');
+
+  const back = el('a', 't-caption t-muted', t('common.back'));
+  back.href = '#/settings';
+  wrap.appendChild(back);
+
+  wrap.appendChild(screenHeader(t('legal.termsTitle')));
+
+  const slot = el('div', 'stack');
+  slot.appendChild(el('p', 't-caption t-faint', t('common.loading')));
+  wrap.appendChild(slot);
+
+  renderTermsBody(slot);
+  return wrap;
+}
+
+/**
+ * 이용약관 본문 비동기 채움(renderPrivacyBody 패턴): loadLegalPack → terms(intro/검토고지/섹션).
+ * ★ B7 게이트: terms 는 법률 검토 전 초안 — 콘텐츠 팩의 reviewNotice(LEGAL-REVIEW)를 상단에
+ *   노출해 부정확 단정을 방지한다. 팩 부재면 graceful 안내 1줄(하드코딩 0 · 라벨만 t()).
+ * @param {HTMLElement} slot 채울 슬롯
+ */
+async function renderTermsBody(slot) {
+  const language = getLanguage();
+  const pack = await loadLegalPack(language);
+  const terms = pack && pack.terms && typeof pack.terms === 'object' ? pack.terms : null;
+
+  if (!terms) {
+    slot.replaceChildren(el('p', 't-body-relaxed t-muted', t('legal.unavailable')));
+    return;
+  }
+
+  const nodes = [];
+  if (terms.updatedAt) {
+    nodes.push(el('p', 't-caption t-muted', `${t('legal.updatedAt')} ${terms.updatedAt}`));
+  }
+  if (terms.reviewNotice) {
+    nodes.push(el('p', 't-caption t-faint', terms.reviewNotice));
+  }
+  if (terms.intro) {
+    nodes.push(el('p', 't-body-relaxed', terms.intro));
+  }
+  for (const s of Array.isArray(terms.sections) ? terms.sections : []) {
+    if (!s || typeof s !== 'object') continue;
+    const sec = el('section', 'stack--tight stack');
+    if (s.heading) sec.appendChild(el('h2', 't-h2', s.heading));
+    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));
+    nodes.push(sec);
+  }
+  slot.replaceChildren(...nodes);
+}
+
 /* ── 지난 모임(T4) ──────────────────────────────────────────────── */
 
 /** 홈 지난 모임 목록 행(탭 → 상세). 표시는 닉네임·날짜뿐(당사자 노출 0). */
@@ -6250,8 +6366,9 @@ function resolve(hash) {
     case 'settings':
       return () => renderSettings();
     case 'legal':
-      // 스코프: 개인정보처리방침만(seg[1]==='privacy'). 그 외 legal 경로는 미정의.
+      // 스코프: 개인정보처리방침(privacy) · 이용약관(terms). 그 외 legal 경로는 미정의.
       if (seg[1] === 'privacy') return () => renderPrivacyPolicy();
+      if (seg[1] === 'terms') return () => renderTerms();
       return () => renderNotFound();
     default:
       return () => renderNotFound();

@@ -766,10 +766,17 @@
     "deleteHint": "저장한 사람과 기록이 모두 지워져요",
     "deleteConfirm": "정말 삭제할까요? 되돌릴 수 없어요",
     "deleteConfirmYes": "모두 삭제",
+    "exportData": "내보내기",
+    "exportHint": "이 기기에 저장된 내 데이터를 JSON 파일로 내려받아요 · 서버로 보내지 않아요",
+    "exportDone": "데이터 파일을 내려받았어요",
+    "exportFailed": "지금은 내보내지 못했어요. 잠시 후 다시 시도해주세요",
+    "terms": "이용약관",
+    "version": "yeona {version}",
     "privacy": "개인정보처리방침"
   },
   "legal": {
     "privacyTitle": "개인정보처리방침",
+    "termsTitle": "이용약관",
     "updatedAt": "최종 수정일",
     "unavailable": "지금은 방침 내용을 불러오지 못했어요. 잠시 후 다시 확인해주세요"
   },

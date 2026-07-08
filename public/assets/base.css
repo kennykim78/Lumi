@@ -1680,6 +1680,19 @@ svg {
   gap: var(--space-md);
 }
 
+/* 상세 헤더 부제(comp 4d "친구 · 말띠") — 관계 칩 + 띠 칩 가로 배열. */
+.person-detail-head__sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* 설정 버전 푸터(comp 4e "yeona 1.0.0") — 중앙 정렬 캡션. */
+.settings-version {
+  text-align: center;
+}
+
 /* 상세 하단 삭제 — caution 톤(색 단독 아님·"삭제" 라벨 병기). comp 4e "모든 데이터 삭제" 언어. */
 .person-delete-btn {
   color: var(--token-caution-fg);
