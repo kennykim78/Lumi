@@ -10,7 +10,10 @@
 set -eu
 
 # 이 스크립트 위치(~/www/lumi/sql/) 기준 lumi 루트 해석.
-DIR="$(cd "$(dirname "$0")/.." && pwd)"
+# Cafe24 서버 셸엔 dirname 이 PATH 에 없다 → POSIX 파라미터 확장으로 스크립트 디렉터리 해석.
+SCRIPT_DIR="${0%/*}"
+[ "$SCRIPT_DIR" = "$0" ] && SCRIPT_DIR="."
+DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 CFG="$DIR/api/config.local.php"
 SQL="$DIR/sql/migrate.sql"
 
