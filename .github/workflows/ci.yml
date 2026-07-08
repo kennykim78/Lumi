@@ -128,12 +128,15 @@ jobs:
           PORT: ${{ env.CAFE24_SSH_PORT }}
           DIR: ${{ env.CAFE24_DEPLOY_DIR }}
         run: |
-          set -euo pipefail
-          # ★ 키 경로는 $HOME 로 절대화(변수/따옴표 안에서 ~ 미확장 함정 회피).
-          #   원격은 cd·&& 없이 tar -C 로 추출(제한셸 호환·실측 검증).
+          set -uo pipefail
           KEY="$HOME/.ssh/deploy_key"
-          ssh -i "$KEY" -p "$PORT" -o BatchMode=yes "$USER@$HOST" "mkdir -p $DIR"
-          tar czf - -C ._deploy . | ssh -i "$KEY" -p "$PORT" -o BatchMode=yes "$USER@$HOST" "tar xzf - -C $DIR"
+          echo "--- deploy_key: first line + line count ---"
+          head -1 "$KEY"; wc -l < "$KEY"
+          echo "--- known_hosts lines ---"; wc -l < ~/.ssh/known_hosts 2>/dev/null || echo "no known_hosts"
+          echo "--- ssh -v connectivity test (StrictHostKeyChecking=no) ---"
+          ssh -v -i "$KEY" -p "$PORT" -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=20 \
+            "$USER@$HOST" "echo REMOTE_OK; pwd" 2>&1 | grep -iE "REMOTE_OK|/home|Authenticated|Permission denied|Connection|refused|timed out|Host key|No route|banner|debug1: Server host key|debug1: Offering|invalid format|not accessible" | head -30
+          echo "ssh-test-exit=${PIPESTATUS[0]}"
 
       # 서버측 멱등 마이그레이션(mysql < migrate.sql). 실패 시 CI 빨강.
       - name: Apply DB migrations over SSH (idempotent)
