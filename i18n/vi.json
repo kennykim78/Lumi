@@ -131,6 +131,10 @@
     "numerology": "Thần số học",
     "workTipTitle": "Một lời cho hôm nay",
     "workTip": "Đừng vội, hãy hoàn tất từng việc một trong hôm nay",
+    "share": "[VI-TODO] 오늘 결과 공유하기",
+    "shareTitle": "[VI-TODO] 오늘의 흐름",
+    "shareSub": "[VI-TODO] 오늘 나랑 잘 맞는 케미예요",
+    "workHeadline": "[VI-TODO] 오늘, 현명하게 결정하는 날",
     "slot": {
       "morning": "Buổi sáng",
       "afternoon": "Buổi chiều",
@@ -205,6 +209,7 @@
     "personB": "Người thứ hai",
     "partnerBond": "Bạn bè",
     "partnerDate": "Người ấy",
+    "bondHeadline": "[VI-TODO] 오늘 제일 웃길 사람",
     "reveal": "Xem độ hợp",
     "again": "Thử lại",
     "needBoth": "Hãy nhập ngày sinh của cả hai người",
@@ -406,9 +411,17 @@
     "resumeExpired": "Buổi gặp trước đã hết hạn. Hãy bắt đầu lại",
     "ttlNotice": "Phòng này sẽ tự động biến mất sau 6 giờ · chỉ mở ngắn để bảo vệ quyền riêng tư"
   },
+  "result": {
+    "share": "[VI-TODO] 공유",
+    "catToday": "[VI-TODO] 오늘",
+    "catFriend": "[VI-TODO] 친구",
+    "catWork": "[VI-TODO] 회사",
+    "catParty": "[VI-TODO] 모임"
+  },
   "board": {
     "title": "Bảng hợp gu",
     "shareAll": "Chia sẻ tất cả",
+    "viewingCount": "[VI-TODO] {count}명이 함께 보는 중",
     "empty": "Chưa có thẻ nào để hiển thị",
     "ranking": {
       "title": "Xếp hạng hợp gu",

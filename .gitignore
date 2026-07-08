@@ -58,3 +58,6 @@ expo-env.d.ts
 # --- ad-hoc visual-QA screenshots (repo root, throwaway) ---
 b3-*.png
 /*.png
+
+# V6-0 컴프 임포트 스테이징(아티팩트 — 병합 대상 아님)
+_comp-import/

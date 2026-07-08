@@ -820,6 +820,17 @@ svg {
   transform: scale(0.98);
 }
 
+/* V6-1 콤프 3d 모임 보드 재배치: bestMatch 상단 강조 카드(풀폭) + 역할 카드 2열 그리드.
+   board-card 는 기본 고정폭(240·row-scroll용)이라 여기선 width:auto 로 풀어 폭에 맞춘다. */
+.board-hero .board-card { width: 100%; }
+.board-roles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+  align-items: start;
+}
+.board-roles .board-card { width: auto; }
+
 /* ── Toggle row — closeFriends(친한친구 모드) ──────────────────── */
 .toggle-row {
   display: flex;
@@ -1117,6 +1128,71 @@ svg {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ── V6-1 결과 무드 헤더(콤프 1d/3a/3b/3d) ──────────────────────────────
+ * 위→투명 상황 그라데이션 블록(§9 공간 역할 · 데이터 아님) 안에 상단행([다시 보기·카테고리·공유])
+ * + 64px 마스코트 + (옵션) eyebrow/타이틀. 상단/좌우 거터 bleed(음수 마진)로 카테고리마다 다른 공간감.
+ * 색 = situation 그라데이션 + primary(공유) — 인라인 hex 0(토큰만). */
+.result-mood-head {
+  --situation-mood: transparent;
+  margin-top: calc(-1 * var(--space-2xl));   /* .app 상단 패딩 상쇄 → 화면 최상단부터 */
+  margin-inline: calc(-1 * var(--space-xl));  /* 좌우 거터 상쇄 → 폭 끝까지 */
+  padding: var(--space-lg) var(--space-xl);
+  background-image: linear-gradient(180deg, var(--situation-mood), transparent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  text-align: center;
+}
+.result-mood-head[data-situation='bored'] { --situation-mood: var(--situation-bored); }
+.result-mood-head[data-situation='bond']  { --situation-mood: var(--situation-bond); }
+.result-mood-head[data-situation='party'] { --situation-mood: var(--situation-party); }
+.result-mood-head[data-situation='date']  { --situation-mood: var(--situation-date); }
+.result-mood-head[data-situation='work']  { --situation-mood: var(--situation-work); }
+.result-mood-head__top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.result-mood-head__back { flex: 0 0 auto; min-height: 44px; }
+.result-mood-head__cat { flex: 1 1 auto; text-align: center; }
+.result-mood-head__share {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-sm);
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+.result-mood-head__spacer { flex: 0 0 auto; width: 2.75rem; } /* 공유 없을 때 카테고리 중앙 정렬용 대칭 여백 */
+.result-mood-head__mascot { display: flex; justify-content: center; line-height: 0; }
+.result-mood-head__eyebrow { margin: 0; }
+.result-mood-head__title { margin: 0; }
+/* horizontal 변형(콤프 3b 회사·3d 모임): 마스코트 + 타이틀 가로 배치 */
+.result-mood-head--horizontal { align-items: stretch; text-align: left; }
+.result-mood-head--horizontal .result-mood-head__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+}
+
+/* ── V6-1 오늘 결과 간결 히어로(콤프 1d): 캡션 + h1 + 큰 점수행 ────────────
+ * 점수 크고 얇게 · tabular-nums(§타입). 밴드 닷은 band-dot-swatch 재사용(데이터 색). */
+.today-hero__caption { margin: 0; }
+.today-hero__title { margin: 0; }
+.today-hero__score-row { display: flex; align-items: baseline; gap: var(--space-sm); }
+.today-hero__score {
+  font-size: 54px;
+  font-weight: 300;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── v5 §C 친목 히어로 — 성향 케미 카드 2장(플레이풀·카드형) ──────────

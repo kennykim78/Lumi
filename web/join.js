@@ -444,6 +444,15 @@ function renderJoinedParty(root, roomId) {
           title: t('board.title'),
           shareAll: t('board.shareAll'),
           empty: t('board.empty'),
+          // V6-1 콤프 3d 무드 헤더(게스트 — 호스트와 대칭). 방 이름 부재 → board.title, 부제=인원.
+          head: {
+            situation: 'party',
+            categoryLabel: t('result.catParty'),
+            mascotLabel: t('result.catParty'),
+            title: t('board.title'),
+            subtitle: t('board.viewingCount', { count: latestRoom.members.length }),
+            shareLabel: t('result.share'),
+          },
           ranking: {
             title: t('board.ranking.title'),
             rankLabel: (n) => t('board.ranking.rank', { n }),

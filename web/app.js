@@ -330,6 +330,71 @@ function scrollToTop() {
 }
 
 /**
+ * V6-1 결과 무드 헤더(콤프 1d/3a/3b/3d) — 결과 뷰 상단에 얹는 그라데이션 무드 블록.
+ * 상단 행([다시 보기 · 카테고리 · 공유]) + 64px 마스코트 + (옵션) eyebrow/타이틀. 표시 계층 전용.
+ * ★ 그라데이션·마스코트·색은 전부 토큰(situation·mascot) — 인라인 hex 0. 마스코트는 mascot.js 재사용.
+ * ★ reveal/back 로직과 독립(이 노드는 결과 뷰 안 장식·데이터 아님). 동적 값(상대 표시명 등)은
+ *   setEyebrow/setTitle 로 reveal 시 주입.
+ * @param {object} opts
+ * @param {string} opts.situation VALID_SITUATIONS 중 하나(그라데이션·마스코트 매핑)
+ * @param {HTMLElement} opts.backBtn 결과 뷰의 back 버튼(재사용 — 로직 불변)
+ * @param {string} [opts.categoryLabel] 상단행 중앙 카테고리 라벨(t())
+ * @param {string} [opts.mascotKind] 마스코트 종류(기본 mascotForSituation)
+ * @param {string} [opts.mascotLabel] 마스코트 aria(t())
+ * @param {'center'|'horizontal'} [opts.layout] center=마스코트 중앙(1d/3a) · horizontal=마스코트+타이틀 가로(3b)
+ * @param {() => void} [opts.onShare] 있으면 상단행 우측 "공유" 버튼(t('result.share'))
+ * @param {string} [opts.shareLabel] 공유 버튼 라벨(t('result.share'))
+ * @returns {{ el: HTMLElement, setEyebrow:(s:string)=>void, setTitle:(s:string)=>void, setMascot:(k:string)=>void }}
+ */
+function buildResultMoodHead({ situation, backBtn, categoryLabel, mascotKind, mascotLabel, layout = 'center', onShare, shareLabel } = {}) {
+  const sit = VALID_SITUATIONS.has(situation) ? situation : null;
+  const head = el('div', 'result-mood-head' + (layout === 'horizontal' ? ' result-mood-head--horizontal' : ''));
+  if (sit) head.setAttribute('data-situation', sit);
+
+  // 상단행: 다시 보기(back) · 카테고리 · 공유.
+  const top = el('div', 'result-mood-head__top');
+  backBtn.classList.add('result-mood-head__back');
+  top.appendChild(backBtn);
+  const cat = el('span', 'result-mood-head__cat t-caption t-muted', categoryLabel || '');
+  top.appendChild(cat);
+  if (typeof onShare === 'function') {
+    const shareBtn = el('button', 'result-mood-head__share tap', shareLabel || t('result.share'));
+    shareBtn.type = 'button';
+    shareBtn.addEventListener('click', onShare);
+    top.appendChild(shareBtn);
+  } else {
+    top.appendChild(el('span', 'result-mood-head__spacer')); // 대칭 여백(카테고리 중앙 정렬)
+  }
+  head.appendChild(top);
+
+  // 본문: 마스코트 + (옵션) eyebrow/타이틀. horizontal 이면 마스코트·타이틀 가로 묶음.
+  const mascotWrap = el('div', 'result-mood-head__mascot');
+  const setMascot = (k) => {
+    mascotWrap.replaceChildren(Mascot({ kind: k || mascotKind || mascotForSituation(sit || 'bored'), size: 64, label: mascotLabel || '' }));
+  };
+  setMascot();
+  const eyebrow = el('p', 'result-mood-head__eyebrow t-caption t-muted');
+  eyebrow.hidden = true;
+  const title = el('h1', 'result-mood-head__title t-h1');
+  title.hidden = true;
+
+  if (layout === 'horizontal') {
+    const row = el('div', 'result-mood-head__row');
+    row.append(mascotWrap, title);
+    head.append(row, eyebrow);
+  } else {
+    head.append(mascotWrap, eyebrow, title);
+  }
+
+  return {
+    el: head,
+    setEyebrow: (s) => { eyebrow.textContent = s || ''; eyebrow.hidden = !s; },
+    setTitle: (s) => { title.textContent = s || ''; title.hidden = !s; },
+    setMascot,
+  };
+}
+
+/**
  * v5 §B: 결과 뷰 스왑 — 입력 뷰(폼·CTA·픽커)를 결과 뷰로 전면 교체(라우트 유지). couple·today·curious
  * 공통. reveal(요약) 성공 시 wrap 의 기존 자식(입력 노드)을 일괄 hidden + 결과 뷰 노출 + scrollTo(0,0)
  * + 페이드 1회(reduced-motion 가드=CSS .fade-in). "← 다시 보기"로 입력 복귀(값 보존 — 폼 DOM 은 파기
@@ -339,22 +404,34 @@ function scrollToTop() {
  * @param {object} [opts]
  * @param {string|null} [opts.situation] 결과 바 무드 틴트(§9 공간색 · 데이터 아님). 무효 → 틴트 없음.
  * @param {() => void} [opts.onBack] 폼 복귀 시 추가 훅(예: CTA 라벨 원복)
- * @returns {{ resultSlot: HTMLElement, reveal: (summary?:string)=>void, back: ()=>void, isRevealed: ()=>boolean }}
+ * @param {object} [opts.head] V6-1 결과 무드 헤더 설정(buildResultMoodHead opts) — 있으면 바 대신 무드 헤더.
+ * @returns {{ resultSlot: HTMLElement, reveal: (summary?:string)=>void, back: ()=>void, isRevealed: ()=>boolean, head: object|null }}
  */
-function createResultView(wrap, { situation, onBack } = {}) {
+function createResultView(wrap, { situation, onBack, head } = {}) {
   const view = el('div', 'result-view stack--loose stack');
   view.hidden = true;
   if (situation && VALID_SITUATIONS.has(situation)) view.setAttribute('data-situation', situation);
 
-  const bar = el('div', 'result-view__bar');
   const backBtn = el('button', 'btn btn--ghost tap result-view__back', t('common.backToForm'));
   backBtn.type = 'button';
   const chip = el('span', 'result-view__chip t-caption t-muted');
   chip.hidden = true;
-  bar.append(backBtn, chip);
+
+  // V6-1: head 설정이 있으면 그라데이션 무드 헤더(마스코트·카테고리·공유), 없으면 기존 컴팩트 바.
+  let headApi = null;
+  const showChip = !head;
+  if (head) {
+    headApi = buildResultMoodHead({ situation, backBtn, ...head });
+    view.appendChild(headApi.el);
+    chip.hidden = true; // 무드 헤더 모드는 카테고리 라벨이 요약을 대신(칩 미표시)
+  } else {
+    const bar = el('div', 'result-view__bar');
+    bar.append(backBtn, chip);
+    view.appendChild(bar);
+  }
 
   const resultSlot = el('div', 'stack--loose stack');
-  view.append(bar, resultSlot);
+  view.appendChild(resultSlot);
   wrap.appendChild(view);
 
   let inputNodes = [];
@@ -366,7 +443,7 @@ function createResultView(wrap, { situation, onBack } = {}) {
     inputNodes.forEach((n) => {
       n.hidden = true;
     });
-    if (summary) {
+    if (summary && showChip) {
       chip.textContent = summary;
       chip.hidden = false;
     } else {
@@ -390,7 +467,7 @@ function createResultView(wrap, { situation, onBack } = {}) {
   };
   backBtn.addEventListener('click', back);
 
-  return { resultSlot, reveal, back, isRevealed: revealed };
+  return { resultSlot, reveal, back, isRevealed: revealed, head: headApi };
 }
 
 /**
@@ -1844,6 +1921,32 @@ function selfChip({ label = '' } = {}) {
 }
 
 /**
+ * V6-1 콤프 1d 간결 히어로 — 캡션(요일·오늘의 흐름) + h1(총운 fragment) + 점수행(밴드 닷·큰 점수·/100).
+ * daily 출력 읽기만(엔진/시드 0). 기존 TodayCard(게이지·도메인·타임라인)는 "더 보기"로 접힘(정보 손실 0).
+ * @param {object} daily generateDaily 결과
+ * @returns {HTMLElement|null}
+ */
+function todayHeroConcise(daily) {
+  if (!daily || !daily.scores) return null;
+  const section = el('div', 'today-hero stack--tight stack');
+  section.appendChild(el('p', 'today-hero__caption t-caption t-muted', `${weekdayLabel()} · ${t('situation.boredVerb')}`));
+  const frag = daily.fragments && daily.fragments.overall ? daily.fragments.overall : '';
+  if (frag) {
+    const h = el('h1', 'today-hero__title t-h1');
+    h.textContent = frag;
+    section.appendChild(h);
+  }
+  const score = daily.scores.overall;
+  const band = toBand(score);
+  const row = el('div', 'today-hero__score-row');
+  row.appendChild(el('span', 'band-dot-swatch band-dot-swatch--' + band));
+  row.appendChild(el('span', 'today-hero__score num', String(score)));
+  row.appendChild(el('span', 't-caption t-muted', `/100 · ${bandLabel(band)}`));
+  section.appendChild(row);
+  return section;
+}
+
+/**
  * S2 오늘(B4) — 생일 입력 → getSoloUser → loadFortunePack → generateDaily → TodayCard.
  * 결정론(불변 #3): memo('today:'+user.id+':'+date) — 같은 anon id·같은 날 = 동일 결과(리로드 후에도).
  * 불변 #5(선입력 강요 금지): 진입은 자유, 생일은 진입 후 요청(needBirth 안내).
@@ -1893,13 +1996,24 @@ function renderToday() {
   note.hidden = true;
   wrap.appendChild(note);
 
-  // 결과 슬롯(v5 §B 뷰 스왑) — reveal 시 입력 뷰 전면 교체. 폼·CTA 는 back 으로 복귀(값 보존).
+  // V6-1 콤프 1d/3b: 결과 무드 헤더(그라데이션+마스코트). 회사=슬레이트 블록·가로 배치+업무 타이틀,
+  //   그 외(심심/직접)=라벤더 달·중앙. 오늘 결과 공유(콤프 상단행 "공유")는 self 최고 케미 유형 카드.
+  let sharePerson = null; // reveal 시점의 self Person(공유 카드용 · birth/id 미유입)
+  const isWork = situation === 'work';
   const rv = createResultView(wrap, {
     situation,
     onBack: () => {
       cta.textContent = t('today.reveal');
     },
+    head: {
+      categoryLabel: t(isWork ? 'result.catWork' : 'result.catToday'),
+      mascotLabel: situationLabel(situation || 'bored') || t('result.catToday'),
+      layout: isWork ? 'horizontal' : 'center',
+      shareLabel: t('result.share'),
+      onShare: () => { if (sharePerson) shareTodayCard(sharePerson); },
+    },
   });
+  if (rv.head && isWork) rv.head.setTitle(t('today.workHeadline'));
   const resultSlot = rv.resultSlot;
 
   const todayLabels = {
@@ -1969,6 +2083,16 @@ function renderToday() {
       generateDaily(user, date, pack, undefined, situation)
     );
 
+    // V6-1: 결과 무드 헤더 "공유"(콤프 상단행) + 하단 "오늘 결과 공유하기" 대상 = self 최고 케미 유형.
+    //   ★ birth/raw id 미유입(summonType=zodiac/element 인덱스만 · buildSummonShareData 규율).
+    sharePerson = personFromRaw({ id: user.id, birth });
+    const todayShareBtn = () => {
+      const b = el('button', 'btn btn--ghost btn--block tap', t('today.share'));
+      b.type = 'button';
+      b.addEventListener('click', () => { if (sharePerson) shareTodayCard(sharePerson); });
+      return b;
+    };
+
     // P2-B1 상황별 섹션 레시피: 키 → 팩토리. 존재하는 섹션만 순서대로 append(회귀 0).
     // 사주 profile 은 sajuSection 내부에서 생시(getSelfBirthHour) 반영해 3주/4주로 생성.
     const sectionFactory = {
@@ -1990,7 +2114,7 @@ function renderToday() {
       resultSlot.replaceChildren(
         ...[leadSection('bored'), boredWheelHero(birth)].filter(Boolean),
         ...boredScenarioSections(person, date, daily, scenarioPack),
-        ...[action, save].filter(Boolean)
+        ...[action, save, todayShareBtn()].filter(Boolean)
       );
     } else if (situation === 'work') {
       // P11 W3 · W2-2/W2-3/W2-5: 회사 = 리드(결정한다)→사주 업무기질 히어로+상사 배지→업무 블록
@@ -1999,12 +2123,12 @@ function renderToday() {
       const action = actionMentSection('work', scenarioPack, t(ACTION_SUBJECT_KEY.work), hashSeed(`ment:work:${birth}:${date}`));
       const ranking = await coworkerRankingSection(person, date); // work 저장 1명+에서 노출(그 외 null)
       const save = soloSaveCta();
-      // comp 3b 순서: 리드→사주 업무기질 히어로→동료 케미 랭킹(히어로 인접)→할일/아껴둘것 2열
-      //   →상사 시그널→(지수 더보기)→행동카드→저장.
+      // V6-1 콤프 3b 순서: (슬레이트 헤더=마스코트+h1)→리드→동료 케미 랭킹→할일/아껴둘것 2열→상사 시그널
+      //   →행동카드→저장. 사주 업무기질은 비중↓ → "더 보기"로 이동(콘텐츠 보존·정보 손실 0).
       resultSlot.replaceChildren(
-        ...[leadSection('work'), sajuSection(sajuPack, birth), ranking].filter(Boolean),
+        ...[leadSection('work'), ranking].filter(Boolean),
         ...workScenarioSections(person, date, scenarioPack),
-        ...[action, save].filter(Boolean)
+        ...[action, moreDetails(t('today.more'), [sajuSection(sajuPack, birth)]), save].filter(Boolean)
       );
     } else {
       // §B 화면 밀도: 직접 진입(#/today)도 카테고리 진입과 동일한 히어로 1+1 규칙을 따른다.
@@ -2012,9 +2136,9 @@ function renderToday() {
       //   "더 보기"(moreDetails) 로 접는다 — 전면 스택 예외 제거(카테고리 진입과 밀도 패리티).
       const recipe = TODAY_RECIPE[situation] || TODAY_RECIPE_DEFAULT;
       const nodes = recipe.map((k) => sectionFactory[k]).filter(Boolean).map((f) => f());
-      const [hero, ...rest] = nodes;
-      // 콤프 1d 시그니처 3요소(점수 히어로 직후·"더 보기" 접기 위): 오행 도넛 → 만나면 좋을 사람
-      //   → 방향·시간 칩. 모두 기존 계산 출력 읽기만(엔진/시드 0). 나머지 솔로 모듈은 그대로 접힘.
+      const [hero, ...rest] = nodes; // hero = TodayCard(게이지+도메인+타임라인+lucky)
+      // V6-1 콤프 1d: 간결 히어로(캡션+h1+점수행)를 상단에, 오행 도넛 → 만나면 좋을 사람 → 방향·시간 칩
+      //   시그니처를 직후에, 기존 풀 TodayCard(hero)와 나머지 솔로 모듈은 "더 보기"로 접는다(정보 손실 0).
       const self = personFromRaw({ id: user.id, birth });
       const signature = [
         todayElementSection(birth),
@@ -2022,7 +2146,12 @@ function renderToday() {
         todayDirectionSection(self, date, daily),
       ].filter(Boolean);
       resultSlot.replaceChildren(
-        ...[hero, ...signature, moreDetails(t('today.more'), rest)].filter(Boolean)
+        ...[
+          todayHeroConcise(daily),
+          ...signature,
+          moreDetails(t('today.more'), [hero, ...rest].filter(Boolean)),
+          todayShareBtn(),
+        ].filter(Boolean)
       );
     }
     trackFortuneReveal(); // fortune_reveal 계측
@@ -2194,6 +2323,37 @@ async function shareDateSignalCard(person) {
     shareText: t('signal.dateShare.sub'),
   });
   if (result === 'shared' || result === 'downloaded') track('date_share_done', { surface: 'couple' });
+}
+
+/**
+ * V6-1 오늘 결과 공유 카드(콤프 1d) — self 의 최고 케미 유형(zodiac/element 인덱스만)으로
+ * "오늘의 흐름" 카드 조립. situation='bored'(라벤더 공간색). 점수/생일/raw id 유입 0(summonType=키만).
+ * 기존 shareDateSignalCard 대칭(공유 어포던스 오늘 칸). 일방향(방/QR 없음).
+ * @param {object} person self Person(zodiac·element)
+ * @returns {Promise<void>}
+ */
+async function shareTodayCard(person) {
+  if (!person || typeof person.zodiac !== 'number' || !person.element) return;
+  const data = buildSummonShareData({
+    summonType: summonTypeOf(person),
+    summonLabel: (ty) => ({
+      headline: t('summon.line', { zodiac: t('zodiac.' + ty.zodiac), element: t('element.' + ty.element) }),
+      sub: t('today.shareSub'),
+    }),
+    brand: t('share.brand'),
+    title: t('today.shareTitle'),
+    cta: t('share.cta'),
+    situation: 'bored', // 오늘 공간색(라벤더)
+  });
+  track('today_share', { surface: 'today' });
+  const canvas = document.createElement('canvas');
+  renderShareCard(canvas, data);
+  const result = await shareOrDownload(canvas, {
+    fileName: 'lumi-today.png',
+    shareTitle: t('share.brand'),
+    shareText: t('today.shareSub'),
+  });
+  if (result === 'shared' || result === 'downloaded') track('today_share_done', { surface: 'today' });
 }
 
 /**
@@ -2562,12 +2722,23 @@ function renderCouple(query = {}) {
   wrap.appendChild(softBtn);
 
   // 결과 슬롯(v5 §B 뷰 스왑) — reveal(직접입력·소프트잠금) 시 입력 폼 전면 교체. back 으로 복귀.
+  // V6-1 콤프 3a: 결과 무드 헤더(세이지 구름·친목) — 상대 주인공(캡션 "오늘 제일 웃길 사람" + 표시명).
+  //   date=로즈 하트·소개팅, default=둘의 궁합. 상대 표시명은 reveal 시 setTitle(표시명 규약·id/시드 무접촉).
+  const coupleCat =
+    situation === 'bond' ? 'result.catFriend' : situation === 'date' ? 'situation.date' : 'couple.title';
   const rv = createResultView(wrap, {
     situation,
     onBack: () => {
       cta.textContent = t(revealKey); // v5 §C: 폼 복귀 시 분리된 CTA 라벨 원복
     },
+    head: {
+      categoryLabel: t(coupleCat),
+      mascotLabel: situationLabel(situation || 'date') || t('couple.title'),
+      layout: 'center',
+    },
   });
+  // 친목(3a): 캡션 "오늘 제일 웃길 사람"(상대 주인공 프레이밍). 표시명은 reveal 시 주입.
+  if (rv.head && situation === 'bond') rv.head.setEyebrow(t('couple.bondHeadline'));
   const resultSlot = rv.resultSlot;
 
   // 소프트잠금 게이트: 첫 번째 사람(본인) 생일이 있으면 활성.
@@ -2760,6 +2931,8 @@ function renderCouple(query = {}) {
     }
     resultChildren.push(savePeopleSection, ctaBox);
     resultSlot.replaceChildren(...resultChildren.filter(Boolean));
+    // V6-1 콤프 3a: 친목 헤더에 상대 표시명 주입(주인공 프레이밍 · 표시명 규약 · id/시드 무접촉).
+    if (rv.head && situation === 'bond') rv.head.setTitle(rawB.nickname);
     // v5 §B: 뷰 스왑 — 입력 폼 전면 교체. 요약 칩 = A × B · 카테고리.
     rv.reveal(`${rawA.nickname} × ${rawB.nickname} · ${situationLabel(situation) || t('couple.title')}`);
     markCoreComplete(); // 궁합 결과 도달 → drop_off 해제
@@ -4253,6 +4426,16 @@ function mountHostRoom(slot, roomId, code) {
           title: t('board.title'),
           shareAll: t('board.shareAll'),
           empty: t('board.empty'),
+          // V6-1 콤프 3d 무드 헤더(피치+해 마스코트+방이름/인원). 방 이름 부재 → board.title,
+          //   부제=인원(N명이 함께 보는 중). 상단행 공유=전체 공유(onShare(board)).
+          head: {
+            situation: 'party',
+            categoryLabel: t('result.catParty'),
+            mascotLabel: t('result.catParty'),
+            title: t('board.title'),
+            subtitle: t('board.viewingCount', { count: latestRoom.members.length }),
+            shareLabel: t('result.share'),
+          },
           ranking: rankingLabels,
           seating: seatingLabels,
         },

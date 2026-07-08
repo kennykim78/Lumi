@@ -15,6 +15,7 @@ import { memo } from './engineCache.js';
 import { generateBoard } from '../engine/board.js';
 import { peopleFromRaw } from '../engine/person.js';
 import { seatingRing } from './ui/charts.js';
+import { Mascot, mascotForSituation } from './ui/mascot.js';
 
 /** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */
 const KIND_KEY = {
@@ -223,16 +224,91 @@ function seatingSection(plan, sl) {
 }
 
 /**
- * 보드 섹션(가로 스와이프 카드 + 전체 공유 버튼) 렌더.
+ * V6-1 콤프 3d 모임 보드 무드 헤더(피치 그라데이션 + 해 마스코트 + 방이름/인원 가로).
+ * 결과 무드 헤더(app.js result-mood-head)와 같은 클래스·역할(§9 공간색 · 데이터 아님) — 재사용.
+ * 뒤로가기 없음(모임 보드=화면 임베드) → 좌측 대칭 여백. 공유는 상단행 우측(onShare(board)).
+ * @param {{situation:string, categoryLabel:string, mascotLabel?:string, title:string, subtitle?:string, shareLabel?:string}} h
+ * @param {object} board 공유 대상(onShare)
+ * @param {(board:object)=>void} [onShare]
+ * @returns {HTMLElement}
+ */
+function boardMoodHead(h, board, onShare) {
+  const head = document.createElement('div');
+  head.className = 'result-mood-head result-mood-head--horizontal';
+  if (h.situation) head.setAttribute('data-situation', h.situation);
+
+  const top = document.createElement('div');
+  top.className = 'result-mood-head__top';
+  const spacer = document.createElement('span');
+  spacer.className = 'result-mood-head__spacer';
+  const cat = document.createElement('span');
+  cat.className = 'result-mood-head__cat t-caption t-muted';
+  cat.textContent = h.categoryLabel || '';
+  top.append(spacer, cat);
+  if (typeof onShare === 'function' && h.shareLabel) {
+    const shareBtn = document.createElement('button');
+    shareBtn.type = 'button';
+    shareBtn.className = 'result-mood-head__share tap';
+    shareBtn.textContent = h.shareLabel;
+    shareBtn.addEventListener('click', () => onShare(board));
+    top.appendChild(shareBtn);
+  } else {
+    const s2 = document.createElement('span');
+    s2.className = 'result-mood-head__spacer';
+    top.appendChild(s2);
+  }
+  head.appendChild(top);
+
+  const row = document.createElement('div');
+  row.className = 'result-mood-head__row';
+  const mascotWrap = document.createElement('div');
+  mascotWrap.className = 'result-mood-head__mascot';
+  mascotWrap.appendChild(
+    Mascot({ kind: mascotForSituation(h.situation || 'party'), size: 64, label: h.mascotLabel || '' })
+  );
+  const titleWrap = document.createElement('div');
+  titleWrap.className = 'stack--tight stack';
+  const title = document.createElement('div');
+  title.className = 't-h1 result-mood-head__title';
+  title.textContent = h.title || '';
+  titleWrap.appendChild(title);
+  if (h.subtitle) {
+    const sub = document.createElement('div');
+    sub.className = 't-caption t-muted';
+    sub.textContent = h.subtitle;
+    titleWrap.appendChild(sub);
+  }
+  row.append(mascotWrap, titleWrap);
+  head.appendChild(row);
+  return head;
+}
+
+/** 카드 하나를 BoardCard 로 렌더(reasons 배지 해소·공유 탭 배선 공통). */
+function renderBoardCard(card, board, labelOf, t, onShare) {
+  const reasons = Array.isArray(card.reasons)
+    ? card.reasons.map((r) => t('badge.' + r.axis + '.' + r.key))
+    : undefined;
+  return BoardCard({
+    card,
+    title: labelOf(card.kind),
+    reasons,
+    onShareTap: typeof onShare === 'function' ? (c) => onShare(board, c) : undefined,
+  });
+}
+
+/**
+ * 보드 섹션 렌더. V6-1 콤프 3d 재배치: (무드 헤더)→오늘의 케미 1위 강조 카드→자리 추천(seating ring)
+ * →나머지 역할 카드→(랭킹)→전체 공유. 카드 kind SSOT·공유 라벨·onShareTap 경로 무변경(표시 재배치만).
  * @param {object} board ChemistryBoard(computeBoard 결과)
  * @param {object} labels 라벨 묶음(전부 t() 값 — 하드코딩 0)
  * @param {(key:string)=>string} labels.t i18n t()(kind 라벨용)
  * @param {string} labels.title 보드 제목(t('board.title'))
  * @param {string} labels.shareAll 전체 공유 버튼(t('board.shareAll'))
  * @param {string} labels.empty 카드 0개 폴백(t('board.empty'))
+ * @param {{situation:string, categoryLabel:string, mascotLabel?:string, title:string, subtitle?:string, shareLabel?:string}} [labels.head]
+ *   V6-1 콤프 3d 무드 헤더(모임 레시피에서만 주입 · 있으면 h2 제목 대신 헤더).
  * @param {{title:string, rankLabel:(n:number)=>string, empty:string, nameOf:(id:string)=>string}} [labels.ranking]
  *   페어 랭킹(F3) 라벨·표시명 리졸버(전부 t()/displayPeople 파생 — 하드코딩 0).
- *   있으면 board.ranking 을 리더보드로 렌더(모임 레시피에서만 주입 → 궁합엔 미노출).
  * @param {{title:string, hint:string, nameOf:(id:string)=>string}} [labels.seating]
  *   좌석맵(FP1) 라벨·표시명 리졸버. 있으면 board.seatingPlan 을 좌석 순서로 렌더(모임 한정 → 궁합엔 미노출).
  * @param {(board:object, card?:object)=>void} [onShare] 공유 진입(card 미지정=전체)
@@ -246,10 +322,15 @@ export function BoardView(board, labels, onShare) {
   wrap.className = 'stack board-view';
   wrap.setAttribute('aria-label', labels.title);
 
-  const head = document.createElement('h2');
-  head.className = 't-h2';
-  head.textContent = labels.title;
-  wrap.appendChild(head);
+  // V6-1: 무드 헤더(콤프 3d) 주입 시 그라데이션+마스코트 헤더, 없으면 기존 h2 제목(하위호환).
+  if (labels.head) {
+    wrap.appendChild(boardMoodHead(labels.head, board, onShare));
+  } else {
+    const head = document.createElement('h2');
+    head.className = 't-h2';
+    head.textContent = labels.title;
+    wrap.appendChild(head);
+  }
 
   const cards = (board && Array.isArray(board.cards)) ? board.cards : [];
 
@@ -262,37 +343,33 @@ export function BoardView(board, labels, onShare) {
     return wrap;
   }
 
-  // 가로 스와이프 행(design.md §4.3 · .row-scroll).
-  const row = document.createElement('div');
-  row.className = 'row-scroll';
-  for (const card of cards) {
-    // 근거 배지(bestMatch): 엔진 reasons {axis,key} → t('badge.<axis>.<key>') 해소(하드코딩 0).
-    // BoardCard 는 t() 를 안 쓰므로(props 주입) 여기서 문자열 배열로 만들어 넘긴다.
-    const reasons = Array.isArray(card.reasons)
-      ? card.reasons.map((r) => t('badge.' + r.axis + '.' + r.key))
-      : undefined;
-    row.appendChild(
-      BoardCard({
-        card,
-        title: labelOf(card.kind),
-        reasons,
-        onShareTap: typeof onShare === 'function' ? (c) => onShare(board, c) : undefined,
-      })
-    );
-  }
-  wrap.appendChild(row);
-
-  // 페어 랭킹 리더보드(F3) — labels.ranking 주입 시에만(모임 레시피). 보드 열기 시점 스냅샷
-  // (board.ranking 은 이미 폴링된 computeBoard 파생 → 별도 폴링 불요). 2인 방=1행.
-  if (labels.ranking) {
-    wrap.appendChild(rankingSection((board && board.ranking) || [], labels.ranking));
+  // V6-1 콤프 3d 재배치: bestMatch(오늘의 케미 1위)를 상단 강조 카드로 분리(있으면).
+  const best = cards.find((c) => c.kind === 'bestMatch');
+  if (best) {
+    const hero = document.createElement('div');
+    hero.className = 'board-hero';
+    hero.appendChild(renderBoardCard(best, board, labelOf, t, onShare));
+    wrap.appendChild(hero);
   }
 
-  // 좌석맵(FP1) — labels.seating 주입 시에만(모임 레시피). board.seatingPlan(폴링 파생 스냅샷).
-  // 2인 미만이면 seatingSection 이 null → 미렌더(궁합/소수 방 무영향).
+  // 자리 추천(seating ring · 모임 전속) — bestMatch 직후(콤프 순서). labels.seating 주입 시에만.
   if (labels.seating) {
     const seatEl = seatingSection((board && board.seatingPlan) || [], labels.seating);
     if (seatEl) wrap.appendChild(seatEl);
+  }
+
+  // 나머지 역할 카드(분위기 메이커·게임 등) — bestMatch 제외 세로 스택(콤프: 역할 카드 세로).
+  const rest = cards.filter((c) => c !== best);
+  if (rest.length > 0) {
+    const grid = document.createElement('div');
+    grid.className = 'board-roles';
+    for (const card of rest) grid.appendChild(renderBoardCard(card, board, labelOf, t, onShare));
+    wrap.appendChild(grid);
+  }
+
+  // 페어 랭킹 리더보드(F3) — labels.ranking 주입 시에만(모임 레시피). 보드 열기 시점 스냅샷.
+  if (labels.ranking) {
+    wrap.appendChild(rankingSection((board && board.ranking) || [], labels.ranking));
   }
 
   // 전체 공유(단일 primary CTA).

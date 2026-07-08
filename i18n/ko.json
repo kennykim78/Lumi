@@ -131,6 +131,10 @@
     "numerology": "수비학",
     "workTipTitle": "오늘의 한 마디",
     "workTip": "서두르기보다 하나씩 매듭짓는 하루로 두세요",
+    "share": "오늘 결과 공유하기",
+    "shareTitle": "오늘의 흐름",
+    "shareSub": "오늘 나랑 잘 맞는 케미예요",
+    "workHeadline": "오늘, 현명하게 결정하는 날",
     "slot": {
       "morning": "아침",
       "afternoon": "오후",
@@ -205,6 +209,7 @@
     "personB": "두 번째 사람",
     "partnerBond": "친구",
     "partnerDate": "그 사람",
+    "bondHeadline": "오늘 제일 웃길 사람",
     "reveal": "케미 보기",
     "again": "다시 해보기",
     "needBoth": "두 사람의 생년월일을 모두 넣어주세요",
@@ -406,9 +411,17 @@
     "resumeExpired": "이전 모임이 만료됐어요. 새로 시작해요",
     "ttlNotice": "이 방은 6시간 뒤 자동으로 사라져요 · 프라이버시를 위해 짧게만 열려요"
   },
+  "result": {
+    "share": "공유",
+    "catToday": "오늘",
+    "catFriend": "친구",
+    "catWork": "회사",
+    "catParty": "모임"
+  },
   "board": {
     "title": "케미 보드",
     "shareAll": "전체 공유하기",
+    "viewingCount": "{count}명이 함께 보는 중",
     "empty": "아직 보여줄 카드가 없어요",
     "ranking": {
       "title": "케미 순위",
