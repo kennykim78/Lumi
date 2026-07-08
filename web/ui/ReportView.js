@@ -51,14 +51,17 @@ import { toBand } from '../../engine/score.js';
 import { Mascot } from './mascot.js';
 // E-2: 코치 리포트를 "행동으로 종결"시키는 최하단 발신 CTA — 무료 플로우와 동일 복사 어포던스 재사용.
 import { ActionMentCard } from './ActionMentCard.js';
+// F2: 접기 그룹 아이콘을 이모지 → 컴프 톤 구조 글리프(인라인 SVG)로 이식(표시 계층만).
+import { sectionIcon } from './sectionIcon.js';
 
-/* P5 코치 접기 그룹 아이콘(구조 글리프 · 번역 대상 아님 · aria-hidden). 국면=달 위상(온양 무드). */
+/* P5→F2 코치 접기 그룹 아이콘(구조 글리프 · 번역 대상 아님 · aria-hidden).
+ * 이모지(🌤🌿🌗💬🗓) → sectionIcon 도형: 총평=문서·강약=다섯신호·국면=시간흐름·대화=말풍선·예보=기록(책갈피). */
 const GROUP_ICON = {
-  overview: '🌤️',
-  strengths: '🌿',
-  phases: '🌗',
-  advice: '💬',
-  forecast: '🗓️',
+  overview: 'report-overview',
+  strengths: 'report-signals',
+  phases: 'report-timeline',
+  advice: 'report-dialog',
+  forecast: 'report-record',
 };
 
 export function ReportView(opts) {
@@ -312,13 +315,10 @@ export function ReportView(opts) {
     if (openByDefault) d.open = true;
     const s = document.createElement('summary');
     s.className = 'report-group__summary t-h2 tap';
-    const icon = GROUP_ICON[key];
-    if (icon) {
-      const ico = document.createElement('span');
-      ico.className = 'report-group__icon';
-      ico.setAttribute('aria-hidden', 'true');
-      ico.textContent = icon;
-      s.appendChild(ico);
+    const iconName = GROUP_ICON[key];
+    if (iconName) {
+      // F2: 이모지 텍스트 노드 → 컴프 톤 구조 글리프(SVG). class 는 setAttribute 로(SVG className 안전).
+      s.appendChild(sectionIcon(iconName, { size: 20, className: 'report-group__icon' }));
     }
     // 제목은 span 으로(텍스트 노드 대신 — DOM 목 호환 · 렌더 동일). aria/텍스트 검사 통과.
     const titleSpan = document.createElement('span');

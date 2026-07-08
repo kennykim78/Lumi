@@ -42,6 +42,8 @@ import {
 // 컴포넌트 파일은 보존(다른 진입/RN 전환 seam), app.js 에선 import 제거(dead import 방지).
 import { Mascot, mascotForSituation } from './ui/mascot.js';
 import { navIcon } from './ui/navIcon.js';
+// F2: 구조 글리프(자물쇠·새싹) 인라인 SVG — 남은 UI 이모지 이식(표시 계층만·엔진 무관).
+import { sectionIcon } from './ui/sectionIcon.js';
 import { ChemistryCard } from './ui/ChemistryCard.js';
 import { ReportView } from './ui/ReportView.js';
 import { ShareCard } from './ui/ShareCard.js';
@@ -188,6 +190,8 @@ function clearActiveParty() {
 /**
  * 상황 홈 카드 정의 — 라벨/힌트는 t() 키(텍스트 하드코딩 0). lumi-plan-v2 §5.
  * emphasis: #/today 진입 시 강조할 도메인 키(표시만·결정론 불변). 회사→work·소개팅→love·심심→전체(없음).
+ * ⚠️ F2: emoji 필드는 vestigial — 현행 홈은 situationTile 이 Mascot(mascotForSituation)로 렌더하므로
+ *   이 이모지는 어디에도 UI 렌더되지 않는다(SituationCard 구컴포넌트 미사용, line 41 참조). SSOT shape 보존 목적만 유지.
  */
 const SITUATIONS = [
   { situation: 'bored', emoji: '😊', labelKey: 'situation.bored', hintKey: 'situation.boredHint', route: '#/today' },
@@ -838,18 +842,20 @@ const DOMAIN_KEY = {
   love: 'domain.love',
   health: 'domain.health',
 };
-const DOMAIN_EMOJI = {
-  overall: '🌤️',
-  work: '💼',
-  money: '💰',
-  love: '❤️',
-  health: '🌿',
+/* F2: 도메인 아이콘 이모지(🌤💼💰❤🌿) → sectionIcon 도형 이름(컴프 톤 SVG). 구조 토큰·국가무관. */
+const DOMAIN_ICON = {
+  overall: 'domain-overall',
+  work: 'domain-work',
+  money: 'domain-money',
+  love: 'domain-love',
+  health: 'domain-health',
 };
 function domainLabel(domain) {
   return t(DOMAIN_KEY[domain] || 'domain.overall');
 }
+/* DomainCard 에 넘길 아이콘 노드(SVG). 이름 유지(호출부 안정) — 반환은 이제 이모지 문자열이 아니라 SVG 노드. */
 function domainEmoji(domain) {
-  return DOMAIN_EMOJI[domain] || '';
+  return sectionIcon(DOMAIN_ICON[domain] || 'domain-overall', { size: 20 });
 }
 
 /* ── 사주 오행 프로필 섹션(M1) — 생일 전체 반영 오행 분포 + 강/약 해설 ────
@@ -1302,7 +1308,7 @@ function axesBarsSection(rax, titleKey, opts = {}) {
     const scrim = el('div', 'axis-lock-scrim');
     scrim.setAttribute('aria-hidden', 'true'); // 의미(5축)는 SVG aria-label 이 이미 전달(중복 낭독 방지)
     const badge = el('span', 'axis-lock-badge');
-    badge.appendChild(el('span', 'axis-lock-badge__icon')); // 🔒 = CSS ::before(리터럴 0)
+    badge.appendChild(sectionIcon('lock', { size: 14, className: 'axis-lock-badge__icon' })); // F2: 자물쇠 SVG(currentColor=라일락)
     badge.appendChild(el('span', 'axis-lock-badge__text t-label', t('signal.bars.locked', { n: opts.lockedCount })));
     scrim.appendChild(badge);
     locked.appendChild(scrim);
@@ -3399,7 +3405,7 @@ function reportTeaserLock(pair, onUnlock) {
   box.appendChild(preview);
 
   // 잠금 티저(P5): 흐릿한 남은 섹션 제목(blur·장식) 위 자물쇠 배지 + 따뜻한 카운트 + CTA.
-  // 🔒 는 CSS ::before content(JS 리터럴 0). 탭 → 퍼널.
+  // F2: 자물쇠 = sectionIcon('lock') SVG(배지 원 안). 탭 → 퍼널.
   const n = Math.max(1, REPORT_DEEP_TOTAL - TEASER_PREVIEW_KEYS.length);
   const locked = el('button', 'report-teaser__locked tap');
   locked.type = 'button';
@@ -3408,7 +3414,9 @@ function reportTeaserLock(pair, onUnlock) {
   blur.setAttribute('aria-hidden', 'true');
   for (const key of TEASER_BLUR_KEYS) blur.appendChild(el('span', 't-body', t(key)));
   const fore = el('div', 'report-teaser__locked-fore');
-  fore.appendChild(el('span', 'report-teaser__lock-badge')); // 🔒 = CSS ::before
+  const lockBadge = el('span', 'report-teaser__lock-badge'); // 40px 원 배지 + 내부 자물쇠 SVG(F2)
+  lockBadge.appendChild(sectionIcon('lock', { size: 18 }));
+  fore.appendChild(lockBadge);
   fore.appendChild(el('span', 'report-teaser__locked-count t-body', t('signal.teaser.locked', { n })));
   fore.appendChild(el('span', 'report-teaser__locked-cta t-label', t('signal.teaser.cta')));
   locked.append(blur, fore);
@@ -5144,8 +5152,9 @@ function resolutionLadderSection(person, level, onUpgrade) {
   for (let i = 0; i < LADDER_STEPS.length; i++) {
     const done = rank >= i + 1;
     const li = el('li', 'ladder-step' + (done ? ' is-done' : ''));
-    // P7 정원 은유: 완료=🌸(피었다) · 잠금=🌱(새싹 — 결핍이 아니라 성장 여지). 상태는 sr-only 로 병기.
-    const icon = el('span', 'ladder-step__icon', done ? '🌸' : '🌱');
+    // P7 정원 은유: 완료=개화(피었다) · 잠금=새싹(결핍이 아니라 성장 여지). 상태는 sr-only 로 병기.
+    // F2: 이모지(🌸🌱) → sectionIcon('sprout') SVG · bloomed 로 성장 단계 표현 유지.
+    const icon = sectionIcon('sprout', { size: 18, bloomed: done, className: 'ladder-step__icon' });
     icon.setAttribute('aria-hidden', 'true');
     const label = el('span', 'ladder-step__label t-body', t(LADDER_STEPS[i].labelKey));
     const state = el('span', 'sr-only', done ? t('signal.ladder.unlocked') : t('signal.ladder.locked'));

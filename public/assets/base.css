@@ -729,12 +729,9 @@ svg {
   border-radius: var(--radius-pill);
   background-color: var(--color-surface);
   border: var(--border-hairline);
+  color: var(--color-text-muted); /* F2: 내부 자물쇠 SVG currentColor */
 }
-.report-teaser__lock-badge::before {
-  content: "\1F512"; /* 🔒 (구조 글리프 · 번역 대상 아님) */
-  font-size: var(--type-body-size);
-  line-height: 1;
-}
+/* F2: 자물쇠 글리프는 sectionIcon('lock') SVG(::before 이모지 제거). */
 .report-teaser__locked-count {
   color: var(--color-text);
 }
@@ -2382,10 +2379,10 @@ body.has-tabbar .install-banner {
   background-color: color-mix(in srgb, var(--color-surface) 85%, transparent);
   color: var(--token-caution-fg); /* 라일락 '보호' 톤 · 텍스트 병기(색 단독 아님) */
 }
-.axis-lock-badge__icon::before {
-  content: "\1F512"; /* 🔒 구조 글리프(번역 대상 아님) */
-  font-size: var(--type-body-size);
-  line-height: 1;
+.axis-lock-badge__icon {
+  /* F2: 자물쇠 글리프는 sectionIcon('lock') SVG(::before 이모지 제거). currentColor=배지 라일락 톤. */
+  display: inline-flex;
+  align-items: center;
 }
 
 /* ── V6-2 소개팅(date) 무료 6블록 + §E-2 티저 압축 (표시 전용·토큰 참조·인라인 hex 0) ── */

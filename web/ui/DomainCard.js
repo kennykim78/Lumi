@@ -12,7 +12,7 @@
  * @param {string} [opts.fragment]   도메인 fragment 텍스트(콘텐츠 팩 산출). 결측 시 라인 생략.
  * @param {string} opts.label        도메인 라벨(t() 주입 — 하드코딩 금지)
  * @param {(band: string) => string} [opts.bandLabel]  band 라벨 리졸버(호출부 t() 주입)
- * @param {string} [opts.emoji]      도메인 아이콘(구조 토큰·국가무관)
+ * @param {string|Node} [opts.emoji]  도메인 아이콘 — 이모지 문자열 또는 SVG 노드(F2 sectionIcon). 구조 토큰·국가무관.
  * @returns {HTMLElement}
  */
 import { toBand } from '../../engine/score.js';
@@ -27,14 +27,15 @@ export function DomainCard({ domain, score, fragment, label, bandLabel, emoji = 
   const band = hasScore ? toBand(score) : null;
   if (band) el.setAttribute('data-band', band);
 
-  // 헤더: 이모지(구조 토큰) + 도메인 라벨(t()).
+  // 헤더: 아이콘(구조 토큰 · 문자열 또는 F2 SVG 노드) + 도메인 라벨(t()).
   const head = document.createElement('div');
   head.className = 'domain-card__head';
   if (emoji) {
     const ic = document.createElement('span');
     ic.className = 'domain-card__emoji';
     ic.setAttribute('aria-hidden', 'true');
-    ic.textContent = emoji;
+    if (typeof emoji === 'string') ic.textContent = emoji;
+    else ic.appendChild(emoji); // F2: sectionIcon SVG 노드
     head.appendChild(ic);
   }
   const name = document.createElement('span');
