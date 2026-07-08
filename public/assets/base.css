@@ -1082,6 +1082,37 @@ svg {
 .mood-header__eyebrow { margin: 0; }
 .mood-header__title { margin: 0; }
 
+/* ── v5 §B 결과 뷰 스왑 — 입력 폼 전면 교체 후 결과 뷰 상단 컴팩트 바 ──────────
+ * "← 다시 보기"(폼 복귀·값 보존) + 대상 요약 칩. data-situation 이면 상단 얇은 무드 틴트
+ * (§9 공간색 — 데이터 아님). 인라인 hex 0(토큰만). 페이드는 .fade-in(reduced-motion 가드). */
+.result-view__bar {
+  --situation-mood: transparent;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  margin-top: calc(-1 * var(--space-2xl)); /* .app 상단 패딩 상쇄 → 바가 화면 최상단부터 */
+  margin-inline: calc(-1 * var(--space-xl)); /* 좌우 거터 상쇄 → 무드 틴트 폭 끝까지 */
+  padding: var(--space-md) var(--space-xl);
+  background-image: linear-gradient(180deg, var(--situation-mood), transparent);
+}
+.result-view[data-situation='bored'] .result-view__bar { --situation-mood: var(--situation-bored); }
+.result-view[data-situation='bond']  .result-view__bar { --situation-mood: var(--situation-bond); }
+.result-view[data-situation='party'] .result-view__bar { --situation-mood: var(--situation-party); }
+.result-view[data-situation='date']  .result-view__bar { --situation-mood: var(--situation-date); }
+.result-view[data-situation='work']  .result-view__bar { --situation-mood: var(--situation-work); }
+.result-view__back {
+  flex: 0 0 auto;
+  min-height: var(--space-3xl); /* 터치 ≥44 */
+}
+.result-view__chip {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* ── SavePersonRow — 결과 하단 저장 액션(불변 #5·부산물) ────────── */
 /* surface-alt 보조 박스. 이름 + relation 셀렉트 + ghost 저장 버튼. 강요 UI 아님. */
 .save-person-row {

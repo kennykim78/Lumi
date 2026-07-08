@@ -28,7 +28,8 @@
     "share": "Chia sẻ",
     "save": "Lưu",
     "close": "Đóng",
-    "goHome": "Về trang chủ"
+    "goHome": "Về trang chủ",
+    "backToForm": "← Xem lại"
   },
   "nav": {
     "label": "[VI-TODO] 주요 화면 이동",

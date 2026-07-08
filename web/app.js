@@ -320,6 +320,79 @@ function moodHeader(situation, { title, eyebrow } = {}) {
   return header;
 }
 
+/** 화면 최상단으로 스크롤(뷰 스왑 직후 결과 첫 화면=리드 블록 보장). window 스크롤(#app=일반 흐름). */
+function scrollToTop() {
+  try {
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+  } catch (_) {
+    /* jsdom/구형 환경 graceful */
+  }
+}
+
+/**
+ * v5 §B: 결과 뷰 스왑 — 입력 뷰(폼·CTA·픽커)를 결과 뷰로 전면 교체(라우트 유지). couple·today·curious
+ * 공통. reveal(요약) 성공 시 wrap 의 기존 자식(입력 노드)을 일괄 hidden + 결과 뷰 노출 + scrollTo(0,0)
+ * + 페이드 1회(reduced-motion 가드=CSS .fade-in). "← 다시 보기"로 입력 복귀(값 보존 — 폼 DOM 은 파기
+ * 0, hidden 토글만) + 대상 요약 칩("나 × 민수 · 소개팅"). 결과는 rv.resultSlot 에 replaceChildren.
+ * ★ 리로드 시 프리필 폼 복귀는 기존 캐시 동작 그대로(뷰 스왑은 표시 상태만 — 시드·캐시·엔진 무접촉).
+ * @param {HTMLElement} wrap 화면 루트(결과 뷰를 여기에 append)
+ * @param {object} [opts]
+ * @param {string|null} [opts.situation] 결과 바 무드 틴트(§9 공간색 · 데이터 아님). 무효 → 틴트 없음.
+ * @param {() => void} [opts.onBack] 폼 복귀 시 추가 훅(예: CTA 라벨 원복)
+ * @returns {{ resultSlot: HTMLElement, reveal: (summary?:string)=>void, back: ()=>void, isRevealed: ()=>boolean }}
+ */
+function createResultView(wrap, { situation, onBack } = {}) {
+  const view = el('div', 'result-view stack--loose stack');
+  view.hidden = true;
+  if (situation && VALID_SITUATIONS.has(situation)) view.setAttribute('data-situation', situation);
+
+  const bar = el('div', 'result-view__bar');
+  const backBtn = el('button', 'btn btn--ghost tap result-view__back', t('common.backToForm'));
+  backBtn.type = 'button';
+  const chip = el('span', 'result-view__chip t-caption t-muted');
+  chip.hidden = true;
+  bar.append(backBtn, chip);
+
+  const resultSlot = el('div', 'stack--loose stack');
+  view.append(bar, resultSlot);
+  wrap.appendChild(view);
+
+  let inputNodes = [];
+  const revealed = () => !view.hidden;
+
+  const reveal = (summary) => {
+    // reveal 시점의 wrap 자식(결과 뷰 제외) = 입력 뷰 → 일괄 숨김(폼·CTA·note·픽커·서브진입 버튼).
+    inputNodes = Array.from(wrap.children).filter((n) => n !== view);
+    inputNodes.forEach((n) => {
+      n.hidden = true;
+    });
+    if (summary) {
+      chip.textContent = summary;
+      chip.hidden = false;
+    } else {
+      chip.hidden = true;
+    }
+    view.hidden = false;
+    // 페이드 1회(재적용 위해 리플로우). reduced-motion 은 CSS @media 가 애니메이션 제거.
+    view.classList.remove('fade-in');
+    void view.offsetWidth;
+    view.classList.add('fade-in');
+    scrollToTop();
+  };
+
+  const back = () => {
+    view.hidden = true;
+    inputNodes.forEach((n) => {
+      n.hidden = false;
+    });
+    if (onBack) onBack();
+    scrollToTop();
+  };
+  backBtn.addEventListener('click', back);
+
+  return { resultSlot, reveal, back, isRevealed: revealed };
+}
+
 /**
  * W1-4 로딩 스켈레톤 — 결과 슬롯에 최종 레이아웃과 유사한 크기의 회색 박스(스피너 아님).
  * 레이아웃 시프트 방지 목적(정확 픽셀 일치 아님·근사). 애니메이션은 CSS에서
@@ -1783,9 +1856,14 @@ function renderToday() {
   note.hidden = true;
   wrap.appendChild(note);
 
-  // 결과 슬롯(재렌더 자리).
-  const resultSlot = el('div', 'stack');
-  wrap.appendChild(resultSlot);
+  // 결과 슬롯(v5 §B 뷰 스왑) — reveal 시 입력 뷰 전면 교체. 폼·CTA 는 back 으로 복귀(값 보존).
+  const rv = createResultView(wrap, {
+    situation,
+    onBack: () => {
+      cta.textContent = t('today.reveal');
+    },
+  });
+  const resultSlot = rv.resultSlot;
 
   const todayLabels = {
     title: t('today.title'),
@@ -1831,6 +1909,8 @@ function renderToday() {
 
     // W1-4: 결과 슬롯 스켈레톤(레이아웃 시프트 방지) — 팩 로드 동안 회색 박스.
     resultSlot.replaceChildren(loadingSkeleton());
+    // v5 §B: 뷰 스왑 — 입력 폼을 결과 뷰로 전면 교체(같은 라우트). 요약 칩 = 나 · 카테고리.
+    rv.reveal(`${selfDisplayName()} · ${situationLabel(situation) || t('today.title')}`);
 
     // W1-4: 콘텐츠 팩을 Promise.all 로 병렬 로드(기존 순차 await 워터폴 제거). 각 도메인
     // 독립 graceful — 404/빈이면 엔진이 빈 fragment/분포/섹션으로 폴백(회귀 0). scenario 는
@@ -2436,9 +2516,14 @@ function renderCouple(query = {}) {
   softBtn.disabled = true; // 본인 생일 입력 시 활성(선입력 강요 0)
   wrap.appendChild(softBtn);
 
-  // 결과 슬롯(재렌더 자리).
-  const resultSlot = el('div', 'stack');
-  wrap.appendChild(resultSlot);
+  // 결과 슬롯(v5 §B 뷰 스왑) — reveal(직접입력·소프트잠금) 시 입력 폼 전면 교체. back 으로 복귀.
+  const rv = createResultView(wrap, {
+    situation,
+    onBack: () => {
+      cta.textContent = t('couple.reveal');
+    },
+  });
+  const resultSlot = rv.resultSlot;
 
   // 소프트잠금 게이트: 첫 번째 사람(본인) 생일이 있으면 활성.
   // ★ 재진입 가드: 한 번 시작하면(방·poller 생성) softStarted 로 잠가 이후 syncSoft 재활성·
@@ -2476,6 +2561,9 @@ function renderCouple(query = {}) {
     softStarted = true; // 이후 syncSoft·재클릭 잠금(단일 방·단일 poller 보장)
     softBtn.disabled = true;
     inputB.el.hidden = true; // 소프트잠금은 본인만 — 상대는 무설치 합류로 완성
+    // v5 §B: 뷰 스왑 — 소프트잠금도 입력 폼을 결과 뷰로 교체(반쪽 결과·대기실이 폼 위에 쌓이지 않게).
+    //   route 이탈 시 setCleanup 가 poller 정지(back 후 재시작은 softStarted 가드로 방지 — 고아 방 0).
+    rv.reveal(`${a.display} · ${situationLabel(situation) || t('couple.title')}`);
     // id 파생 = 원시 nickname(a.nickname)만 · 표시명(a.display)은 별도 전달(id 미진입).
     await startSoftLock({ birth: a.birth, nickname: a.nickname }, resultSlot, situation, a.display);
   });
@@ -2627,6 +2715,8 @@ function renderCouple(query = {}) {
     }
     resultChildren.push(savePeopleSection, ctaBox);
     resultSlot.replaceChildren(...resultChildren.filter(Boolean));
+    // v5 §B: 뷰 스왑 — 입력 폼 전면 교체. 요약 칩 = A × B · 카테고리.
+    rv.reveal(`${rawA.nickname} × ${rawB.nickname} · ${situationLabel(situation) || t('couple.title')}`);
     markCoreComplete(); // 궁합 결과 도달 → drop_off 해제
     cta.textContent = t('couple.again');
   });
@@ -2673,15 +2763,15 @@ function renderCurious(query = {}) {
       return;
     }
 
-    // F2 타깃 선택 + F4 결과.
-    const resultSlot = el('div', 'stack');
+    // F2 타깃 선택 + F4 결과. v5 §B: 뷰 스왑(입력 픽커 → 결과 뷰 전면 교체).
+    const rv = createResultView(wrap, {});
+    const resultSlot = rv.resultSlot;
     const markResult = () => {
       if (resultTracked) return;
       resultTracked = true;
       trackCuriousResult();
     };
-    wrap.appendChild(curiousTargetPicker(self, query, resultSlot, markResult));
-    wrap.appendChild(resultSlot);
+    wrap.appendChild(curiousTargetPicker(self, query, resultSlot, markResult, rv.reveal));
   };
   draw();
   return wrap;
@@ -2735,7 +2825,7 @@ function curiousSelfGate(onDone) {
  * @param {() => void} markResult 결과 도달 계측(마운트당 1회)
  * @returns {HTMLElement}
  */
-function curiousTargetPicker(self, query, resultSlot, markResult) {
+function curiousTargetPicker(self, query, resultSlot, markResult, reveal) {
   const section = el('section', 'stack--tight stack');
 
   // W6-2 ①: 나 측은 이미 self 게이트를 통과한 상태 — 재입력 대신 "나" 칩으로 누구 관점인지 표시.
@@ -2749,7 +2839,7 @@ function curiousTargetPicker(self, query, resultSlot, markResult) {
   // 프리셀렉트: ?p=<저장 id> 가 존재하는 사람이면 즉시 결과(저장된 사람 타깃 → 넛지 생략).
   const pre = query && query.p ? people.find((p) => p.id === query.p) : null;
   if (pre) {
-    showCuriousResult(self, pre, true, resultSlot, markResult);
+    showCuriousResult(self, pre, true, resultSlot, markResult, reveal);
   }
 
   // (a) 저장된 사람 목록(있을 때만) — 선택형 카드. 닉네임·relation 라벨만(내부 id·생년 미표시).
@@ -2763,7 +2853,7 @@ function curiousTargetPicker(self, query, resultSlot, markResult) {
           anonymousLabel: t('people.anonymous'),
           relationLabel: personRelationLabel,
           actionLabel: t('curious.peopleEntry'),
-          onAction: () => showCuriousResult(self, p, true, resultSlot, markResult),
+          onAction: () => showCuriousResult(self, p, true, resultSlot, markResult, reveal),
         })
       );
     }
@@ -2795,7 +2885,7 @@ function curiousTargetPicker(self, query, resultSlot, markResult) {
     }
     note.hidden = true;
     // 즉석 입력 타깃(저장 안 됨) → 결과 하단 저장 넛지 노출(불변 #5 부산물).
-    showCuriousResult(self, { nickname, birth }, false, resultSlot, markResult);
+    showCuriousResult(self, { nickname, birth }, false, resultSlot, markResult, reveal);
   });
   section.appendChild(cta);
 
@@ -2820,7 +2910,7 @@ function pickDailyPeopleLine(pack, band, relation, selfId, targetId, date, salt 
  * @param {HTMLElement} resultSlot
  * @param {() => void} markResult 결과 도달 계측
  */
-async function showCuriousResult(self, targetRaw, fromSaved, resultSlot, markResult) {
+async function showCuriousResult(self, targetRaw, fromSaved, resultSlot, markResult, reveal) {
   const date = todayStr();
   const language = getLanguage();
 
@@ -2889,6 +2979,8 @@ async function showCuriousResult(self, targetRaw, fromSaved, resultSlot, markRes
   }
 
   resultSlot.replaceChildren(result);
+  // v5 §B: 뷰 스왑 — 입력 픽커 전면 교체(상대가 주인공 · §D). 요약 칩 = 대상 표시명.
+  if (typeof reveal === 'function') reveal(displayName);
   markResult();
 }
 

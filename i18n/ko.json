@@ -28,7 +28,8 @@
     "share": "공유하기",
     "save": "저장하기",
     "close": "닫기",
-    "goHome": "홈으로"
+    "goHome": "홈으로",
+    "backToForm": "← 다시 보기"
   },
   "nav": {
     "label": "주요 화면 이동",
