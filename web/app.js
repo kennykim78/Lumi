@@ -87,7 +87,7 @@ import { relationAxes, relationAxisKeys } from '../engine/relationAxes.js';
 import { tier7, toBand } from '../engine/score.js';
 import { personFromRaw, peopleFromRaw } from '../engine/person.js';
 import { bestChemistryType } from '../engine/summon.js';
-import { luckyPlace, goodDirection, personToMeet, mindsetHint, workTasks, bossForecast, coworkerIndex, workLuckIndex } from '../engine/scenario.js';
+import { goodDirection, luckyPlace, personToMeet, mindsetHint, workTasks, bossForecast, coworkerIndex, workLuckIndex } from '../engine/scenario.js';
 import { pairSeed, hashSeed } from '../engine/seed.js';
 import {
   buildSnapshot,
@@ -1428,22 +1428,6 @@ function dateLockSummary(onUnlock) {
   return box;
 }
 
-/* 오행 밸런스 휠 히어로(심심 전속). sajuProfile(birth) counts → elementWheel SVG.
- * 라벨은 element.* (근거층 어휘 · 계약 4 허용). ariaLabel=가장 강한 기운 요약(계약 5). */
-function boredWheelHero(birth) {
-  const profile = sajuProfile(birth);
-  const counts = profile && profile.counts ? profile.counts : {};
-  const labels = {};
-  for (const e of SAJU_ELEMENTS) labels[e] = t('element.' + e);
-  const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('signal.wheel.title')));
-  const aria = t('signal.wheel.aria', { element: t('element.' + (profile.dominant || 'wood')) });
-  const holder = el('div', 'chart-holder');
-  holder.innerHTML = elementWheel({ counts, ariaLabel: aria, labels });
-  section.appendChild(holder);
-  return section;
-}
-
 /* ── 오늘 결과 시그니처 3요소(콤프 1d 632-691) — 표시 계층만·엔진/시드 무접촉 ──
  * 모두 기존 계산 출력을 "읽기만" 한다: sajuProfile.counts(도넛)·personToMeet/generatePairwise
  * (만나면 좋을 사람)·goodDirection/daily.timeline(방향·시간 칩). 신규 엔진/시드 0. */
@@ -1538,13 +1522,33 @@ function todayMeetTopPerson(self, date) {
   return row;
 }
 
-/* #3 방향·시간 칩(콤프 673-681) — goodDirection(오행→방위·재사용) + daily.timeline 최고 슬롯 →
- * 짧은 pill 칩. scenario "place" 풀은 장문(문단)이라 칩 부적합 → 방향+시간대만 노출(장소 chip 은
- * 보류·리포트). 캡션은 방향+시간을 정확히 반영. 신규 엔진 0(전부 기존 출력 읽기). */
-function todayDirectionSection(self, date, daily) {
+/* #3 방향·장소 칩(컴프 1d §6 727-736: "오늘 좋은 방향과 장소" + 4칩 = 방향1·장소2·시간1) —
+ * 방향 = goodDirection(오행→방위·순수·재사용), 장소 2 = scenario bored.place 풀 재사용(dead content 부활)
+ * · luckyPlace(결정론 픽·기존 순수 함수)로 첫 픽 + 격리 web salt 로 distinct 둘째 픽(신규 엔진 0·산식/시드 무변경),
+ * 시간 1 = daily.timeline 최고 슬롯. place 엔트리는 {chip,detail} — 칩은 chip(짧은 pill·긴 detail 은 보존).
+ * @param {object} [scenarioPack] loadScenarioPack 결과(bored.place 풀 소스) */
+function todayDirectionSection(self, date, daily, scenarioPack) {
   const chips = [];
+  // 방향 1
   const dirKey = goodDirection(self, date); // 'east'|'west'|'south'|'north'|'center'
   chips.push(t('scenario.dir.' + dirKey));
+  // 장소 2 (bored.place 풀 재사용 · luckyPlace 결정론 + distinct 둘째 픽)
+  const placePool = scenarioPack && scenarioPack.bored && Array.isArray(scenarioPack.bored.place)
+    ? scenarioPack.bored.place : [];
+  if (placePool.length) {
+    const n = placePool.length;
+    const chipOf = (e) => (e && typeof e === 'object' ? e.chip : e); // {chip,detail} 우선·레거시 string 관용
+    const i1 = luckyPlace(self, date, n); // 기존 순수 픽(엔진 무변경)
+    const c1 = chipOf(placePool[i1]);
+    if (c1) chips.push(c1);
+    if (n > 1) {
+      // 둘째 픽은 i1 과 항상 distinct(격리 web salt·결정론·엔진 미변경): step ∈ [1..n-1]
+      const step = 1 + (hashSeed('today:place2:' + self.id + ':' + date) % (n - 1));
+      const c2 = chipOf(placePool[(i1 + step) % n]);
+      if (c2) chips.push(c2);
+    }
+  }
+  // 시간 1
   if (daily && Array.isArray(daily.timeline) && daily.timeline.length > 0) {
     let bestSlot = null;
     for (const s of daily.timeline) {
@@ -1799,80 +1803,29 @@ function scenarioTextSection(titleKey, bodyText) {
   return section;
 }
 
-/* 심심 "오늘의 럭키" — TodayCard lucky 마크업/토큰 재사용(색·숫자·메뉴 행). daily.lucky 소비. */
-function boredLuckySection(daily) {
+/* V6-2a 컴프 1d "오늘의 럭키" 3열 — 색·숫자·메뉴 파스텔 카드(각 배열 첫 값 1개). daily.lucky 소비.
+ * 컴프 배경색 = 로즈/라벤더/피치 → situation 파스텔 토큰(§9 공간·배경 역할·인라인 hex 0)으로 매핑.
+ * 셀 값 없으면 skip·전부 없으면 null. 신규 엔진 0(generateDaily lucky 읽기만). */
+function todayLuckyGrid(daily) {
+  const lucky = daily && daily.lucky ? daily.lucky : null;
+  const first = (arr) => (Array.isArray(arr) && arr.length > 0 ? arr[0] : null);
+  const cells = [
+    ['color', t('today.luckyColors'), first(lucky && lucky.colors), false],
+    ['number', t('today.luckyNumbers'), first(lucky && lucky.numbers), true],
+    ['menu', t('today.luckyMenus'), first(lucky && lucky.menus), false],
+  ].filter((c) => c[2] !== null && c[2] !== undefined && String(c[2]) !== '');
+  if (cells.length === 0) return null;
   const section = el('section', 'stack--tight stack');
   section.appendChild(el('h2', 't-h2', t('scenario.sec.lucky')));
-  const lucky = el('div', 'today-card__lucky stack--tight');
-  const rows = [
-    [t('today.luckyColors'), daily && daily.lucky ? daily.lucky.colors : null, false],
-    [t('today.luckyNumbers'), daily && daily.lucky ? daily.lucky.numbers : null, true],
-    [t('today.luckyMenus'), daily && daily.lucky ? daily.lucky.menus : null, false],
-  ];
-  for (const [label, values, numeric] of rows) {
-    if (!Array.isArray(values) || values.length === 0) continue;
-    const row = el('div', 'today-card__lucky-row');
-    row.appendChild(el('span', 'today-card__lucky-label t-caption t-muted', label));
-    const chips = el('span', 'today-card__lucky-values');
-    for (const v of values) chips.appendChild(el('span', `today-card__lucky-chip t-label${numeric ? ' num' : ''}`, String(v)));
-    row.appendChild(chips);
-    lucky.appendChild(row);
+  const grid = el('div', 'lucky-grid');
+  for (const [variant, label, value, numeric] of cells) {
+    const cell = el('div', 'lucky-grid__cell lucky-grid__cell--' + variant);
+    cell.appendChild(el('span', 'lucky-grid__label t-caption', label));
+    cell.appendChild(el('span', 'lucky-grid__value t-body' + (numeric ? ' num' : ''), String(value)));
+    grid.appendChild(cell);
   }
-  if (lucky.childElementCount > 0) section.appendChild(lucky);
+  section.appendChild(grid);
   return section;
-}
-
-/* 심심 고유 6블록(스펙 §3): 흐름·장소·사람·방향·생각·럭키. person=today birth 파생.
- * 팩 부재/풀 없음 → 해당 블록 graceful skip(크래시 0). */
-function boredScenarioSections(person, date, daily, scenarioPack) {
-  const bored = scenarioPack && scenarioPack.bored ? scenarioPack.bored : null;
-  const sections = [];
-
-  // 1) 오늘의 흐름 한 줄 — generateDaily overall fragment 재사용(P10 상황 반영·시드 불변).
-  const flow = daily && daily.fragments ? daily.fragments.overall : '';
-  sections.push(scenarioTextSection('scenario.sec.flow', flow));
-
-  // 2) 들르면 좋은 장소 — luckyPlace(격리 시드) → place 풀 인덱스.
-  const placePool = bored && Array.isArray(bored.place) ? bored.place : [];
-  if (placePool.length > 0) {
-    sections.push(scenarioTextSection('scenario.sec.place', placePool[luckyPlace(person, date, placePool.length)]));
-  }
-
-  // 3) 오늘 만나면 좋을 사람 — 육합 배지(계약 3-② 히어로 배지): "오늘 잘 맞는 띠" 칩 + 의미 한 줄.
-  const meet = personToMeet(person, date);
-  const meetSection = el('section', 'stack--tight stack');
-  meetSection.appendChild(el('h2', 't-h2', t('scenario.sec.person')));
-  const meetRow = el('div', 'stack--tight');
-  const meetChip = el('span', 'today-card__lucky-chip t-label', t('zodiac.' + meet.zodiac));
-  meetChip.setAttribute('data-emphasis', 'true'); // 색만 의미전달 금지 → 텍스트(띠명) 병기
-  meetRow.appendChild(meetChip);
-  meetSection.appendChild(meetRow);
-  meetSection.appendChild(
-    el('p', 't-body', t('summon.line', { zodiac: t('zodiac.' + meet.zodiac), element: t('element.' + meet.element) }))
-  );
-  sections.push(meetSection);
-
-  // 4) 나에게 좋은 방향 — goodDirection(오행→방위) → 방위 라벨 칩 + 방위 의미 한 줄.
-  const dirKey = goodDirection(person, date);
-  const dirSection = el('section', 'stack--tight stack');
-  dirSection.appendChild(el('h2', 't-h2', t('scenario.sec.direction')));
-  const dirRow = el('div', 'stack--tight');
-  dirRow.appendChild(el('span', 'today-card__lucky-chip t-label', t('scenario.dir.' + dirKey)));
-  dirSection.appendChild(dirRow);
-  const dirMeaning = bored && bored.direction ? bored.direction[dirKey] : '';
-  if (dirMeaning) dirSection.appendChild(el('p', 't-body', dirMeaning));
-  sections.push(dirSection);
-
-  // 5) 가지면 좋을 생각 — mindsetHint(격리 시드) → mindset 풀 인덱스.
-  const mindPool = bored && Array.isArray(bored.mindset) ? bored.mindset : [];
-  if (mindPool.length > 0) {
-    sections.push(scenarioTextSection('scenario.sec.mindset', mindPool[mindsetHint(person, date, mindPool.length)]));
-  }
-
-  // 6) 오늘의 럭키 — 기존 lucky(색·숫자·메뉴) 재사용.
-  sections.push(boredLuckySection(daily));
-
-  return sections;
 }
 
 /* ── P11 W3 회사(work) 전용 시나리오 렌더 — 업무 항목만(스펙 §3 회사).
@@ -1964,23 +1917,25 @@ function workScenarioSections(person, date, scenarioPack) {
   const boss = bossSignalCard(person, date, work);
   if (boss) sections.push(boss);
 
-  // 3) 동료 케미 지수 · 4) 업무운 지수 — coworkerIndex/workLuckIndex(1..100) 게이지 → 더 보기 접기.
-  const coIdx = coworkerIndex(person, date);
-  const wlIdx = workLuckIndex(person, date);
-  const gauges = [
-    workIndexSection('scenario.sec.coworker', 'scenario.coworkerAria', coIdx, bandLinePick(work && work.coworkerLine, coIdx)),
-    workIndexSection('scenario.sec.workLuck', 'scenario.workLuckAria', wlIdx, bandLinePick(work && work.workLuckLine, wlIdx)),
-  ];
-  const more = moreDetails(t('today.more'), gauges);
-  if (more) sections.push(more);
-
   return sections;
 }
 
-/* ── 상황별 오늘 레시피(P2-B1) — 섹션 키 순서. 직접진입(default)=현행 순서(회귀 0).
- * ※ 심심(bored)=P11 W2 고유 6블록(boredScenarioSections), 회사(work)=P11 W3 업무 5블록
- *   (workScenarioSections)으로 각각 분기 → 아래 bored/work 키는 미사용(default 경로만 사용).
- *   회귀 방지 위해 키는 보존. */
+/* V6-2a 컴프 3b: 동료 케미 지수·업무운 지수 게이지(coworkerIndex/workLuckIndex 1..100) — 사주와 함께
+ * 단일 "더 보기"로 접는다(컴프 3b 메인=랭킹표+2열+상사+행동, 지수·사주 업무기질=접힘). rng0·격리 시드. */
+function workGaugeSections(person, date, scenarioPack) {
+  const work = scenarioPack && scenarioPack.work ? scenarioPack.work : null;
+  const coIdx = coworkerIndex(person, date);
+  const wlIdx = workLuckIndex(person, date);
+  return [
+    workIndexSection('scenario.sec.coworker', 'scenario.coworkerAria', coIdx, bandLinePick(work && work.coworkerLine, coIdx)),
+    workIndexSection('scenario.sec.workLuck', 'scenario.workLuckAria', wlIdx, bandLinePick(work && work.workLuckLine, wlIdx)),
+  ];
+}
+
+/* ── 상황별 오늘 레시피(P2-B1) — "더 보기"(moreDetails)에 접히는 솔로 모듈 순서.
+ * V6-2a(D3): 심심(bored)·직접진입 모두 컴프 1d 통일 레이아웃(else 브랜치)으로 도착 → recipe 는
+ *   메인 1급 섹션이 아니라 "더 보기" 접힘 콘텐츠(풀 TodayCard+사주·수비학·별자리·타로·바이오) 순서만
+ *   결정한다. 회사(work)=workScenarioSections 분기 → work 키는 미사용(회귀 방지 위해 보존). */
 const TODAY_RECIPE = {
   bored: ['tarot', 'today', 'bio', 'zodiac', 'star', 'saju', 'numerology'],
   work: ['today', 'bio', 'saju', 'numerology', 'workTip', 'zodiac', 'star', 'tarot'],
@@ -2222,52 +2177,53 @@ function renderToday() {
       bio: () => biorhythmSection(birth, date),
       workTip: () => workTipSection(date),
     };
-    if (situation === 'bored') {
-      // P11 W2 · W2-2/W2-5: 심심 = 리드(연결한다)→오행휠 히어로→고유 6블록→행동카드→저장.
-      //   히어로 1+1(계약 3-②): 오행휠 1개 + 육합 배지 1개(boredScenarioSections #3). scenarioPack 재사용.
-      const person = personFromRaw({ id: user.id, birth });
-      const action = actionMentSection('bored', scenarioPack, t(ACTION_SUBJECT_KEY.bored), hashSeed(`ment:bored:${birth}:${date}`));
-      const save = soloSaveCta();
-      resultSlot.replaceChildren(
-        ...[leadSection('bored'), boredWheelHero(birth)].filter(Boolean),
-        ...boredScenarioSections(person, date, daily, scenarioPack),
-        ...[action, save, todayShareBtn()].filter(Boolean)
-      );
-    } else if (situation === 'work') {
-      // P11 W3 · W2-2/W2-3/W2-5: 회사 = 리드(결정한다)→사주 업무기질 히어로+상사 배지→업무 블록
-      //   →동료 케미 랭킹(W2-3)→행동카드→저장. 연애·건강·범용 5도메인 점수 미노출(사용자 핵심 요구).
+    if (situation === 'work') {
+      // V6-2a 컴프 3b(회사·슬레이트) 충실 복제: 가로 무드헤더(블록 마스코트+업무 h1=today.workHeadline,
+      //   createResultView head 에서 배선)→ ① 동료 케미 랭킹표 → ② 할일/아껴둘것 2열 → ③ 상사 시그널
+      //   → ④ 행동 카드(복사) → (지수·사주 업무기질=단일 "더 보기"로 접힘). 컴프에 없는 리드(결정한다)는
+      //   무드헤더 h1 이 카테고리 정체성을 이미 담당 → 제거. 연애·건강·범용 5도메인 점수 미노출(핵심 요구).
       const person = personFromRaw({ id: user.id, birth });
       const action = actionMentSection('work', scenarioPack, t(ACTION_SUBJECT_KEY.work), hashSeed(`ment:work:${birth}:${date}`));
       const ranking = await coworkerRankingSection(person, date); // work 저장 1명+에서 노출(그 외 null)
       const save = soloSaveCta();
-      // V6-1 콤프 3b 순서: (슬레이트 헤더=마스코트+h1)→리드→동료 케미 랭킹→할일/아껴둘것 2열→상사 시그널
-      //   →행동카드→저장. 사주 업무기질은 비중↓ → "더 보기"로 이동(콘텐츠 보존·정보 손실 0).
+      const moreKids = [...workGaugeSections(person, date, scenarioPack), sajuSection(sajuPack, birth)];
       resultSlot.replaceChildren(
-        ...[leadSection('work'), ranking].filter(Boolean),
-        ...workScenarioSections(person, date, scenarioPack),
-        ...[action, moreDetails(t('today.more'), [sajuSection(sajuPack, birth)]), save].filter(Boolean)
+        ...[ranking].filter(Boolean),                              // ① 동료 케미 랭킹표(전속 시각화)
+        ...workScenarioSections(person, date, scenarioPack),        // ② 할일/아껴둘것 2열 · ③ 상사 시그널
+        ...[action, moreDetails(t('today.more'), moreKids), save].filter(Boolean) // ④ 행동카드 → 접힘(지수·사주)
       );
     } else {
-      // §B 화면 밀도: 직접 진입(#/today)도 카테고리 진입과 동일한 히어로 1+1 규칙을 따른다.
-      //   첫 모듈(today 히어로)만 펼쳐 노출하고, 나머지 솔로 모듈(사주·수비학·별자리·타로·바이오)은
-      //   "더 보기"(moreDetails) 로 접는다 — 전면 스택 예외 제거(카테고리 진입과 밀도 패리티).
+      // D3(Kenny 승인) + §B: 오늘 진입(홈 "오늘" 타일·탭바·직접 #/today)을 전부 컴프 1d(라벤더) 레이아웃으로
+      //   통일한다. 심심(bored)도 이 경로로 도착 — 기존 bored 고유 분기(리드·오행휠 히어로·6블록)를 정리하고,
+      //   컴프 1d 9섹션(무드헤더=createResultView head + 간결 히어로 → 오행 도넛 → 만나면 → 방향칩 →
+      //   가지면 좋을 생각 → 오늘의 럭키 3열 → 행동 카드(복사) → 공유)으로 재구축. 커리어스 서브진입(하단)·
+      //   저장 CTA(심심)·공유는 보존(불변 #6). 풀 TodayCard+솔로 모듈은 "더 보기"로 접어 정보 손실 0.
       const recipe = TODAY_RECIPE[situation] || TODAY_RECIPE_DEFAULT;
       const nodes = recipe.map((k) => sectionFactory[k]).filter(Boolean).map((f) => f());
-      const [hero, ...rest] = nodes; // hero = TodayCard(게이지+도메인+타임라인+lucky)
-      // V6-1 콤프 1d: 간결 히어로(캡션+h1+점수행)를 상단에, 오행 도넛 → 만나면 좋을 사람 → 방향·시간 칩
-      //   시그니처를 직후에, 기존 풀 TodayCard(hero)와 나머지 솔로 모듈은 "더 보기"로 접는다(정보 손실 0).
+      const [hero, ...rest] = nodes; // hero=풀 TodayCard(게이지+도메인+타임라인+lucky) · rest=솔로 모듈
       const self = personFromRaw({ id: user.id, birth });
-      const signature = [
-        todayElementSection(birth),
-        todayMeetSection(self, date),
-        todayDirectionSection(self, date, daily),
-      ].filter(Boolean);
+      // §C-6 가지면 좋을 생각 — scenario bored mindset 풀(격리 시드 mindsetHint). 팩/풀 없으면 skip.
+      const mindPool = scenarioPack && scenarioPack.bored && Array.isArray(scenarioPack.bored.mindset)
+        ? scenarioPack.bored.mindset : [];
+      const mindNode = mindPool.length
+        ? scenarioTextSection('scenario.sec.mindset', mindPool[mindsetHint(self, date, mindPool.length)])
+        : null;
+      // §C-8 행동 카드(한 문장 복사) — actionMentSection 재사용(ActionMentCard 복사 경로·action_ment_copy GA4).
+      const action = actionMentSection('bored', scenarioPack, t(ACTION_SUBJECT_KEY.bored), hashSeed(`ment:bored:${birth}:${date}`));
+      // 심심 진입만 저장 CTA 보존(직접 #/today 는 컴프 1d 순수 유지 — selfSavedHint 자체가 self 없으면 null).
+      const save = situation === 'bored' ? soloSaveCta() : null;
       resultSlot.replaceChildren(
         ...[
-          todayHeroConcise(daily),
-          ...signature,
-          moreDetails(t('today.more'), [hero, ...rest].filter(Boolean)),
-          todayShareBtn(),
+          todayHeroConcise(daily),                     // §2 간결 히어로(캡션+h1+점수행)
+          todayElementSection(birth),                   // §3 오행 밸런스 도넛(전속 시각화)
+          todayMeetSection(self, date),                 // §4 오늘 만나면 좋을 사람(육합 배지)
+          todayDirectionSection(self, date, daily, scenarioPack), // §5 방향·장소 칩(방향1+장소2+시간1)
+          mindNode,                                     // §6 가지면 좋을 생각(신규 1급)
+          todayLuckyGrid(daily),                        // §7 오늘의 럭키 3열(신규 1급)
+          action,                                       // §8 행동 카드(복사·신규 1급)
+          moreDetails(t('today.more'), [hero, ...rest].filter(Boolean)), // 풀 TodayCard+솔로 모듈 보존
+          save,
+          todayShareBtn(),                              // §9 오늘 결과 공유하기
         ].filter(Boolean)
       );
     }

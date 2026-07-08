@@ -2356,6 +2356,29 @@ body.has-tabbar .install-banner {
   color: var(--color-text-muted);
 }
 
+/* V6-2a 컴프 1d "오늘의 럭키" 3열 — 색·숫자·메뉴 파스텔 카드(각 배열 첫 값 1개).
+ * 배경 = situation 파스텔 토큰(§9 공간·배경 역할 · 로즈/라벤더/피치). 라벨+값 텍스트가 의미 전달. */
+.lucky-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-sm);
+}
+.lucky-grid__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-lg) var(--space-sm);
+  border-radius: var(--radius-row);
+  text-align: center;
+  min-width: 0;
+}
+.lucky-grid__cell--color { background-color: var(--situation-date); }
+.lucky-grid__cell--number { background-color: var(--situation-bored); }
+.lucky-grid__cell--menu { background-color: var(--situation-party); }
+.lucky-grid__label { color: var(--color-text-muted); }
+.lucky-grid__value { font-weight: 600; word-break: break-word; }
+
 /* ── Task B2 소개팅 5축 인라인 잠금(comp 3c) — 표시 전용 ──
  * 상위 2축 선명 + 하위 축 프로스트 스크림(≈41% 아래) + 잠금 배지. 5축 전부 계산·렌더(데이터 동일),
  * 하위만 시각적으로 흐림. 상호작용/분석 없음(pointer-events:none · 실제 퍼널=하단 리포트 티저).

@@ -1,16 +1,16 @@
 {
   "bored": {
     "place": [
-      "[VI-TODO] quán cà phê yên tĩnh",
-      "[VI-TODO] hiệu sách hoặc thư viện",
-      "[VI-TODO] công viên để đi dạo",
-      "[VI-TODO] bờ sông hoặc hồ nước",
-      "[VI-TODO] triển lãm nhỏ",
-      "[VI-TODO] chợ hoặc khu phố nhỏ",
-      "[VI-TODO] tiệm bánh thơm",
-      "[VI-TODO] đồi ngắm hoàng hôn",
-      "[VI-TODO]",
-      "[VI-TODO]"
+      { "chip": "[VI-TODO] quán cà phê yên tĩnh", "detail": "[VI-TODO]" },
+      { "chip": "[VI-TODO] hiệu sách hoặc thư viện", "detail": "[VI-TODO]" },
+      { "chip": "[VI-TODO] công viên để đi dạo", "detail": "[VI-TODO]" },
+      { "chip": "[VI-TODO] bờ sông hoặc hồ nước", "detail": "[VI-TODO]" },
+      { "chip": "[VI-TODO] triển lãm nhỏ", "detail": "[VI-TODO]" },
+      { "chip": "[VI-TODO] chợ hoặc khu phố nhỏ", "detail": "[VI-TODO]" },
+      { "chip": "[VI-TODO] tiệm bánh thơm", "detail": "[VI-TODO]" },
+      { "chip": "[VI-TODO] đồi ngắm hoàng hôn", "detail": "[VI-TODO]" },
+      { "chip": "[VI-TODO]", "detail": "[VI-TODO]" },
+      { "chip": "[VI-TODO]", "detail": "[VI-TODO]" }
     ],
     "direction": {
       "east": "[VI-TODO] hướng đông",
