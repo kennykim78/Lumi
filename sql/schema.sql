@@ -23,11 +23,12 @@ CREATE TABLE IF NOT EXISTS rooms (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ── 마이그레이션(W7-1): 기존 배포된 rooms 에 kind 추가 ──────────────────────
--- 신규 배포는 위 CREATE 에 컬럼이 포함되므로 불필요. 이미 rooms 이 존재하는
--- 기존 배포에서만 아래 ALTER 를 1회 실행(멱등 아님 — 중복 실행 시 에러, 존재 확인 후 실행).
--- DEFAULT 'party' → 기존 행·미지정 create 모두 12인(현행 party 회귀 0). 인덱스 불요.
---   ALTER TABLE rooms
---     ADD COLUMN kind VARCHAR(8) NOT NULL DEFAULT 'party' AFTER host_id;
+-- ★ 신규 배포는 위 CREATE 에 컬럼이 포함되므로 불필요. 그러나 이미 rooms 이
+--   존재하는 기존 배포에서는 위 CREATE TABLE IF NOT EXISTS 가 no-op 이라 kind 가
+--   추가되지 않는다 → room.php INSERT(kind) 가 Unknown column 으로 실패(방 만들기·
+--   혼자 시작하기 둘 다 db_error). 반드시 sql/migrate.sql 을 실행해 보정할 것.
+--   → sql/migrate.sql 은 멱등(ADD COLUMN IF NOT EXISTS)이라 매 배포마다 안전하게
+--     재실행 가능. 이 CREATE 뒤에 항상 migrate.sql 을 실행하는 것을 배포 절차로 삼는다.
 
 -- ── members: 방 참가자 (★익명 — 생년월일+닉네임만) ──────────────────
 -- zodiac·element 는 저장하지 않는다(클라 engine 이 birth 에서 파생).
@@ -76,10 +77,8 @@ CREATE TABLE IF NOT EXISTS saved_people (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ── 마이그레이션(W4-3): 기존 배포된 saved_people 에 upgrade_token 추가 ──────────
--- 신규 배포는 위 CREATE 에 컬럼이 포함되므로 불필요. 이미 saved_people 이 존재하는
--- 기존 배포에서만 아래 ALTER 를 1회 실행(멱등 아님 — 중복 실행 시 에러, 존재 확인 후 실행).
---   ALTER TABLE saved_people
---     ADD COLUMN upgrade_token VARCHAR(64) DEFAULT NULL AFTER relation;
+-- ★ 신규 배포는 위 CREATE 에 컬럼이 포함되므로 불필요. 기존 배포는 rooms.kind 와
+--   동일한 no-op 함정 → sql/migrate.sql 이 upgrade_token 도 멱등 보정한다(같이 실행).
 -- (인덱스 불필요: upgrade 는 PK(id)+owner_id+token 3중 WHERE 로 단일 행만 조회 — idx 미필요.)
 
 -- ── reports: 유료 관계 리포트 주문 (B5 · Cafe24 PG) ─────────────────
