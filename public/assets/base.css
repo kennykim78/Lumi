@@ -138,6 +138,12 @@ svg {
   line-height: var(--type-score-line);
   font-weight: var(--type-score-weight);
 }
+.t-score-hero {
+  font-size: var(--type-score-hero-size);
+  line-height: var(--type-score-hero-line);
+  font-weight: var(--type-score-hero-weight);
+  font-variant-numeric: var(--numeric-tabular);
+}
 .t-h1 {
   font-size: var(--type-h1-size);
   line-height: var(--type-h1-line);
@@ -1220,10 +1226,10 @@ svg {
 .today-hero__title { margin: 0; }
 .today-hero__score-row { display: flex; align-items: baseline; gap: var(--space-sm); }
 .today-hero__score {
-  font-size: 54px;
-  font-weight: 300;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
+  font-size: var(--type-score-hero-size);
+  font-weight: var(--type-score-hero-weight);
+  line-height: var(--type-score-hero-line);
+  font-variant-numeric: var(--numeric-tabular);
 }
 
 /* ── v5 §C 친목 히어로 — 성향 케미 카드 2장(플레이풀·카드형) ──────────
@@ -1641,6 +1647,9 @@ svg {
   gap: var(--space-md);
   text-decoration: none;
   color: inherit;
+  /* F3: 리스트 행 = radius.row(18) — .card 의 radius.lg(20) 대신 컴프 실측 정렬. */
+  border-radius: var(--radius-row);
+  padding: 15px 18px;
 }
 .person-row__body {
   flex: 1 1 auto;

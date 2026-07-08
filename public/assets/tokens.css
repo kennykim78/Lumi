@@ -40,6 +40,7 @@
   /* ── §2.4 Radius / Border / Elevation ──────────────────────────── */
   --radius-sm: 8px;    /* 작은 배지·태그 */
   --radius-md: 16px;   /* 입력 필드·보조 박스 */
+  --radius-row: 18px;  /* 리스트 행·보조 카드 (충실재현 F3·컴프 실측 18) */
   --radius-lg: 20px;   /* 카드 기본 */
   --radius-xl: 28px;   /* 시트/모달 상단 */
   --radius-pill: 999px;
@@ -56,9 +57,10 @@
   --numeric-tabular: tabular-nums;
 
   --type-display-size: 48px;  --type-display-line: 52px;  --type-display-weight: 200;
+  --type-score-hero-size: 54px; --type-score-hero-line: 1; --type-score-hero-weight: 300; /* 히어로 점수(컴프 54~66·얇게) */
   --type-score-size: 34px;    --type-score-line: 38px;    --type-score-weight: 300;
-  --type-h1-size: 24px;       --type-h1-line: 30px;       --type-h1-weight: 600;
-  --type-h2-size: 20px;       --type-h2-line: 26px;       --type-h2-weight: 600;
+  --type-h1-size: 26px;       --type-h1-line: 34px;       --type-h1-weight: 600; /* F3: 24/30→26/34(컴프 정렬) */
+  --type-h2-size: 22px;       --type-h2-line: 28px;       --type-h2-weight: 600; /* F3: 20/26→22/28(컴프 정렬) */
   --type-body-size: 16px;     --type-body-line: 26px;     --type-body-weight: 400; /* 1.6 */
   --type-body-relaxed-size: 16px; --type-body-relaxed-line: 28px; --type-body-relaxed-weight: 400; /* 1.75 */
   --type-label-size: 14px;    --type-label-line: 18px;    --type-label-weight: 500;
