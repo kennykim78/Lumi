@@ -518,6 +518,22 @@
       "title": "[VI-TODO] 지금 잘 통하는 신호",
       "moreTitle": "[VI-TODO] 리포트에서 더 볼 신호"
     },
+    "dateChemi": {
+      "title": "[VI-TODO] 케미 5축",
+      "axis": {
+        "talk": "[VI-TODO] 대화",
+        "taste": "[VI-TODO] 취향",
+        "energy": "[VI-TODO] 에너지",
+        "values": "[VI-TODO] 가치관",
+        "distance": "[VI-TODO] 거리감"
+      }
+    },
+    "bondGender": {
+      "male": "[VI-TODO] 남",
+      "female": "[VI-TODO] 여",
+      "unset": "[VI-TODO] 미선택",
+      "hint": "[VI-TODO] 성별을 고르면 우정 케미를 더 정확히 풀어드려요"
+    },
     "dateApproach": {
       "title": "[VI-TODO] 먼저 다가가기 좋은 순간",
       "sub": "[VI-TODO] 오늘 이 타이밍을 살려보세요"

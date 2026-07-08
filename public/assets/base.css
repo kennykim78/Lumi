@@ -2465,3 +2465,102 @@ body.has-tabbar .install-banner {
 .date-lock__price {
   margin: 0;
 }
+
+/* ── V6-2b 컴프 3c 소개팅 케미 5축 카드(블러형) — 진행바 + 잠금 블러 (표시 전용·토큰 참조·hex 0) ── */
+.date-chemi__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+.date-chemi__label {
+  flex: none;
+  width: 3rem;
+}
+.date-chemi__track {
+  flex: 1;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-alt);
+  overflow: hidden;
+}
+.date-chemi__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  /* width = 인라인 데이터값(%) · 색 = 밴드 토큰(아래) */
+}
+.date-chemi__fill--good { background-color: var(--token-good-fg); }
+.date-chemi__fill--mid { background-color: var(--token-mid-fg); }
+.date-chemi__fill--caution { background-color: var(--token-caution-fg); }
+.date-chemi__val {
+  flex: none;
+  width: 1.6rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* 잠금 3축: 블러 래퍼 + 자물쇠 오버레이(컴프 3c). 실제 퍼널 = 오버레이 탭 → 리포트 CTA. */
+.date-chemi__locked {
+  position: relative;
+}
+.date-chemi__blur {
+  filter: blur(4px);
+  opacity: 0.65;
+  pointer-events: none; /* 블러 축은 상호작용 없음(오버레이가 유일 타깃) */
+}
+.date-chemi__lock-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  border: none;
+  background: transparent;
+  color: var(--token-caution-fg); /* 자물쇠 라일락 '보호' 톤 · 텍스트 병기(색 단독 아님) */
+  cursor: pointer;
+}
+.date-chemi__lock-overlay:not(button) {
+  cursor: default;
+}
+.date-chemi__lock-icon {
+  display: inline-flex;
+  align-items: center;
+}
+.date-chemi__lock-badge {
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-pill);
+  background-color: color-mix(in srgb, var(--color-bg) 85%, transparent);
+  color: var(--color-text-muted);
+}
+
+/* ── V6-2b 컴프 3a 친목 헤더 성별 칩 3개 + 힌트 (표시 전용·토큰 참조·hex 0) ── */
+.bond-gender {
+  align-items: center;
+  margin-top: var(--space-sm);
+}
+.bond-gender__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  justify-content: center;
+}
+.bond-gender__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* 터치 타깃 ≥44px */
+  padding: var(--space-xs) var(--space-lg);
+  border-radius: var(--radius-pill);
+  border: var(--border-hairline);
+  background-color: var(--color-surface);
+  color: var(--color-text-muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+.bond-gender__chip--on {
+  background-color: var(--token-good-fg); /* 활성 = 세이지(친목) 밴드 톤 */
+  border-color: transparent;
+  color: var(--color-bg);
+}
+.bond-gender__hint {
+  text-align: center;
+}

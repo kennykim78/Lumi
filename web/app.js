@@ -57,7 +57,7 @@ import { PersonCard } from './ui/PersonCard.js';
 import { ScoreGauge } from './ui/ScoreGauge.js';
 import { sortedBars, elementWheel, sparkline } from './ui/charts.js';
 import { ActionMentCard } from './ui/ActionMentCard.js';
-import { bandDot, axesToBarItems, directionCounts } from './signal.js';
+import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, getPackVersion } from './contentClient.js';
 import { memo } from './engineCache.js';
 import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, getSelfGender, setSelfGender, clearSelfMemory, getAnonId } from './identity.js';
@@ -1338,45 +1338,77 @@ function dateTempSection(rax, sortedKey, ctx, axesPack) {
   return section;
 }
 
-/* 블록③ + E-2(a): 공개 2축(정렬막대·소개팅 전속) + 근거 1줄/축, 잠긴 3축은 이름 칩만(값·막대 없음).
- * 상위 2축 = RELAXES_ORDER.date 순서의 앞 2개. 데이터는 5축 전부 계산됨 — 여기선 상위 2축만 막대로
- * 노출하고 나머지 3축은 칩으로 압축(§E-2 결정①: 블러 제거). 근거 = 기존 relationAxes text(applyLocaleText). */
-function dateAxesSection(rax) {
+/* V6-2b D2 컴프 3c: 소개팅 케미 5축 카드(블러형·컴프 마스터 복원). 공개 2축(선명 진행바) +
+ * 잠금 3축(블러 + 자물쇠 오버레이 + "남은 분석 N개"). ★ 퍼널 경계 불변: 공개/잠금 축·잠금 개수는
+ * 기존 RELAXES_ORDER.date slice(0,2)/slice(2) 유지, 유료 언락 = onUnlock(리포트 CTA 스크롤·기존
+ * track('teaser_unlock_tap')) 그대로. 표시만 블러. 5축 값·방향 = relationAxes(엔진) 읽기 →
+ * 밴드(good/mid/caution)로 색·진행바. 신규 엔진/시드 0(axisDisplayScore=web 표시값·hashSeed). */
+const DATE_CHEMI_LABEL_KEYS = ['talk', 'taste', 'energy', 'values', 'distance'];
+/* 표시 전용 축 점수(엔진 미변경·시드 무접촉) — 방향(engine AXIS_DIRECTION 미러)을 밴드로,
+ * 밴드 내 결정론 표시값을 web hashSeed 로 뽑는다. 의미는 밴드(방향)가 전달, 숫자는 장식.
+ * up→good(72~90)·flat→mid(58~69)·down→caution(45~57). 같은 페어·날·축이면 동일값. */
+function axisDisplayScore(direction, axis, sortedKey, ctx) {
+  const ranges = { up: [72, 90], flat: [58, 69], down: [45, 57] };
+  const [lo, hi] = ranges[direction] || ranges.flat;
+  const span = hi - lo + 1;
+  const h = hashSeed('dateaxis:' + axis + ':' + sortedKey + ':' + ctx);
+  return lo + (((h % span) + span) % span);
+}
+function dateChemiAxesCard(rax, sortedKey, ctx, { onUnlock } = {}) {
   const order = RELAXES_ORDER.date || RELAXES_AXES;
-  const publicAxes = order.slice(0, 2);
-  const lockedAxes = order.slice(2);
   const byAxis = new Map((rax && Array.isArray(rax.axes) ? rax.axes : []).map((a) => [a.axis, a]));
-  const section = el('section', 'date-axes card stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('signal.dateAxes.title')));
+  const rows = order.map((axis, i) => {
+    const a = byAxis.get(axis);
+    const dir = a ? axisDirection(axis, a.key) : 'flat';
+    const band = dir === 'up' ? 'good' : dir === 'down' ? 'caution' : 'mid';
+    const score = axisDisplayScore(dir, axis, sortedKey, ctx);
+    return { label: t('signal.dateChemi.axis.' + DATE_CHEMI_LABEL_KEYS[i]), band, score };
+  });
+  const publicRows = rows.slice(0, 2); // 공개 2축(퍼널 경계: slice 유지)
+  const lockedRows = rows.slice(2); // 잠금 3축
 
-  // 공개 2축 정렬막대(방향만·값 숫자 없음 — 기존 sortedBars 언어) + 축별 근거 1줄.
-  const pubRax = { axes: publicAxes.map((ax) => byAxis.get(ax)).filter(Boolean) };
-  const items = axesToBarItems(pubRax, (axis) => t('relaxes.' + axis));
-  if (items.length > 0) {
-    const counts = directionCounts(items);
-    const aria = t('signal.bars.aria', { up: counts.up, flat: counts.flat, down: counts.down });
-    const holder = el('div', 'chart-holder');
-    holder.innerHTML = sortedBars({ items, ariaLabel: aria }); // charts.js 가 라벨/aria esc
-    section.appendChild(holder);
-  }
-  // 근거 1줄/축(공개 2축) — 기존 relationAxes text 재사용(신규 콘텐츠 0·조사 해소만).
-  for (const ax of publicAxes) {
-    const a = byAxis.get(ax);
-    const text = a ? applyLocaleText(a.text || '', getLanguage()) : '';
-    if (!text) continue;
-    const box = el('div', 'box-alt stack--tight');
-    box.appendChild(el('div', 'today-card__section-label t-label t-muted', t('relaxes.' + ax)));
-    box.appendChild(el('p', 't-body', text));
-    section.appendChild(box);
-  }
-  // E-2(a): 잠긴 3축 = 이름 칩만(값·막대 없음). 색 단독 금지 → 텍스트 라벨.
-  const chipAxes = lockedAxes.filter((ax) => byAxis.has(ax));
-  if (chipAxes.length > 0) {
-    const lockWrap = el('div', 'date-axes__locked stack--tight');
-    lockWrap.appendChild(el('div', 'today-card__section-label t-label t-muted', t('signal.dateAxes.moreTitle')));
-    const chips = el('div', 'date-axes__chips');
-    for (const ax of chipAxes) chips.appendChild(el('span', 'date-axis-chip t-label', t('relaxes.' + ax)));
-    lockWrap.appendChild(chips);
+  const section = el('section', 'date-chemi card stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('signal.dateChemi.title')));
+
+  const buildRow = (r) => {
+    const row = el('div', 'date-chemi__row');
+    row.appendChild(el('span', 'date-chemi__label t-caption t-muted', r.label));
+    const trackEl = el('div', 'date-chemi__track');
+    trackEl.setAttribute('role', 'img');
+    trackEl.setAttribute('aria-label', r.label + ' ' + r.score); // 값+라벨 병기(색 단독 금지)
+    const fill = el('div', 'date-chemi__fill date-chemi__fill--' + r.band);
+    fill.style.width = r.score + '%'; // 데이터값(hex 아님) — 인라인 hex 0 유지
+    trackEl.appendChild(fill);
+    row.appendChild(trackEl);
+    row.appendChild(el('span', 'date-chemi__val t-body', String(r.score)));
+    return row;
+  };
+
+  for (const r of publicRows) section.appendChild(buildRow(r));
+
+  if (lockedRows.length > 0) {
+    const lockWrap = el('div', 'date-chemi__locked');
+    const blur = el('div', 'date-chemi__blur stack--tight stack');
+    blur.setAttribute('aria-hidden', 'true'); // 블러 축은 스크린리더 무음(공개 2축 aria 로 의미 전달)
+    for (const r of lockedRows) blur.appendChild(buildRow(r));
+    lockWrap.appendChild(blur);
+    // 오버레이: 자물쇠 + "남은 분석 N개". onUnlock 있으면 버튼(리포트 CTA 스크롤·퍼널 이벤트 유지).
+    const overlay =
+      typeof onUnlock === 'function'
+        ? el('button', 'date-chemi__lock-overlay tap')
+        : el('div', 'date-chemi__lock-overlay');
+    if (typeof onUnlock === 'function') {
+      overlay.type = 'button';
+      overlay.addEventListener('click', () => {
+        track('teaser_unlock_tap', { situation: 'date' });
+        onUnlock();
+      });
+    }
+    overlay.appendChild(sectionIcon('lock', { size: 16, className: 'date-chemi__lock-icon' }));
+    overlay.appendChild(
+      el('span', 'date-chemi__lock-badge t-label', t('signal.teaser.locked', { n: lockedRows.length }))
+    );
+    lockWrap.appendChild(overlay);
     section.appendChild(lockWrap);
   }
   return section;
@@ -1392,40 +1424,6 @@ function dateApproachSection(dailyPack, band, aId, bId, ctx) {
   section.appendChild(el('p', 't-caption t-muted', t('signal.dateApproach.sub')));
   section.appendChild(el('p', 't-body', line));
   return section;
-}
-
-/* E-2(b): 잠금 요약 1카드 — 값어치 3줄 + 가격 + 단일 CTA(리포트로 스크롤). reportTeaserLock 의
- * date 전용 압축판(블러/프리뷰 리스트 제거). ★ 퍼널 무변경: track('teaser_unlock_tap') 이벤트·
- * onUnlock(=scrollToReportCta) 경로 동일 유지. 가격은 getPrice 읽기(서버 SSOT·클라 미신뢰). */
-function dateLockSummary(onUnlock) {
-  const box = el('section', 'date-lock card stack--tight stack');
-  box.appendChild(el('div', 'date-lock__title t-h2', t('signal.dateLock.title')));
-  const list = el('ul', 'date-lock__items');
-  for (const key of ['signal.dateLock.item1', 'signal.dateLock.item2', 'signal.dateLock.item3']) {
-    list.appendChild(el('li', 'date-lock__item t-body', t(key)));
-  }
-  box.appendChild(list);
-  const priceLine = el('p', 'date-lock__price t-caption t-muted');
-  box.appendChild(priceLine);
-  const btn = el('button', 'btn btn--primary btn--block tap', t('signal.dateLock.cta'));
-  btn.type = 'button';
-  btn.addEventListener('click', () => {
-    track('teaser_unlock_tap', { situation: 'date' });
-    if (typeof onUnlock === 'function') onUnlock();
-  });
-  box.appendChild(btn);
-  // 서버 정본가(읽기 전용·실패 무음). 클라 amount 미신뢰 유지.
-  getPrice()
-    .then((res) => {
-      if (res && !isReportError(res) && res.amount != null) {
-        const price = `${res.amount} ${res.currency || ''}`.trim();
-        priceLine.textContent = t('signal.dateLock.price', { price });
-      }
-    })
-    .catch(() => {
-      /* 가격 조회 실패 → 가격 라인 비움(무음) */
-    });
-  return box;
 }
 
 /* ── 오늘 결과 시그니처 3요소(콤프 1d 632-691) — 표시 계층만·엔진/시드 무접촉 ──
@@ -1700,7 +1698,11 @@ function friendIndexSection(score, friend) {
 /* 동성/이성 친구 프레이밍 — self 성별(getSelfGender·로컬 전용) + 상대 성별(임시 세션·비저장).
  * self 미질문 → 인라인 프롬프트(강요0·skip 1급·설정 편집)·그동안 중립 문구로 graceful.
  * ★ targetGender 는 이 함수 지역 변수로만 존재 → localStorage/서버/엔진에 절대 저장·전송 0(제3자 미수집). */
-function friendGenderSection(friend, sortedKey, ctx) {
+function friendGenderSection(friend, sortedKey, ctx, { showSelfPrompt = true } = {}) {
+  // V6-2b 컴프 3a: 자기 성별 입력이 헤더 칩(bondGenderChips)으로 이동한 경로(showSelfPrompt=false)에서
+  //   self 미선택이면 이 섹션은 생략(헤더가 단일 진입 — 자기 성별 이중 프롬프트 방지). self 설정 후엔
+  //   상대 성별 토글 + 동성/이성 문구만 렌더(P11 우정 렌즈 보존).
+  if (!showSelfPrompt && getSelfGender() === null) return null;
   const section = el('section', 'stack--tight stack');
   let targetGender = null; // 진입 세션 임시 — 제3자 성별 저장 0(로컬/서버/엔진 미유입)
   const draw = () => {
@@ -1745,6 +1747,43 @@ function friendGenderSection(friend, sortedKey, ctx) {
   };
   draw();
   return section;
+}
+
+/* V6-2b 컴프 3a: 친목 헤더 성별 칩 3개(남/여/미선택) + 힌트. 자기 성별 로컬 seam(setSelfGender·
+ * 서버/엔진/GA4 미유입·불변 #1). 클릭 시 setSelfGender + 활성 상태만 갱신(로컬·재렌더 없음).
+ * 색 단독 금지(텍스트 라벨) · 힌트 = "고르면 우정 케미 더 정확히"(정보성·강요 0). */
+function bondGenderChips() {
+  const wrap = el('div', 'bond-gender stack--tight');
+  const row = el('div', 'bond-gender__chips');
+  const opts = [
+    { g: 'male', key: 'signal.bondGender.male' },
+    { g: 'female', key: 'signal.bondGender.female' },
+    { g: null, key: 'signal.bondGender.unset' }, // 미선택 → skip(opt-out)
+  ];
+  const chips = [];
+  const sync = () => {
+    const cur = getSelfGender();
+    const activeG = cur === 'male' ? 'male' : cur === 'female' ? 'female' : null;
+    for (const c of chips) {
+      const on = c.g === activeG;
+      c.btn.classList.toggle('bond-gender__chip--on', on);
+      c.btn.setAttribute('aria-pressed', String(on));
+    }
+  };
+  for (const o of opts) {
+    const btn = el('button', 'bond-gender__chip tap', t(o.key));
+    btn.type = 'button';
+    btn.addEventListener('click', () => {
+      setSelfGender(o.g === null ? 'skip' : o.g); // 로컬 전용 · 미선택=skip
+      sync();
+    });
+    chips.push({ g: o.g, btn });
+    row.appendChild(btn);
+  }
+  wrap.appendChild(row);
+  wrap.appendChild(el('p', 'bond-gender__hint t-caption t-faint', t('signal.bondGender.hint')));
+  sync();
+  return wrap;
 }
 
 /**
@@ -2568,10 +2607,11 @@ async function bondFriendshipSections({ score, sortedKey, ctx, selfPersonForSumm
   // v5 §C 시각화 분리: 친목 히어로 = 우정 지수 게이지(단일 수치) + 성향 케미 카드 2장(플레이풀·카드형).
   //   5축 정렬막대는 소개팅(date) 전속으로 되돌림 — 두 화면 시각화 상이(가드레일 "같은 시각화 금지").
   //   rax 는 이 경로에서 미사용(전속 회복) · 계산은 순수·결정론이라 부작용 0.
-  out.push(
-    friendIndexSection(score, friend), // 우정 지수 게이지(단일 수치 예외 · 계약 3-②)
-    friendGenderSection(friend, sortedKey, ctx) // 동성/이성 친구(성별 로컬·상대 임시·비저장)
-  );
+  out.push(friendIndexSection(score, friend)); // 우정 지수 게이지(단일 수치 예외 · 계약 3-②)
+  // 동성/이성 친구(성별 로컬·상대 임시·비저장). 자기 성별 진입은 헤더 칩으로 이동 → showSelfPrompt:false
+  //   (self 미선택 시 이 섹션 생략·null). null 은 push 하지 않음(softRevealFull replaceChildren 안전).
+  const genderSection = friendGenderSection(friend, sortedKey, ctx, { showSelfPrompt: false });
+  if (genderSection) out.push(genderSection);
   // 성향 케미 카드 2장(우정 렌즈·연애 프레이밍 0) — friend.trait 결정론 2픽. 소개팅 막대와 텍스처로 구분.
   const traitCards = friendTraitCards(friend, sortedKey, ctx);
   if (traitCards) out.push(traitCards);
@@ -2810,8 +2850,11 @@ function renderCouple(query = {}) {
       layout: 'center',
     },
   });
-  // 친목(3a): 캡션 "오늘 제일 웃길 사람"(상대 주인공 프레이밍). 표시명은 reveal 시 주입.
-  if (rv.head && situation === 'bond') rv.head.setEyebrow(t('couple.bondHeadline'));
+  // 친목(3a): 캡션 "오늘 제일 웃길 사람"(상대 주인공 프레이밍) + 성별 칩(컴프 헤더). 표시명은 reveal 시 주입.
+  if (rv.head && situation === 'bond') {
+    rv.head.setEyebrow(t('couple.bondHeadline'));
+    rv.head.el.appendChild(bondGenderChips()); // 컴프 3a: 헤더 성별 칩 3개 + 힌트(로컬 seam)
+  }
   const resultSlot = rv.resultSlot;
 
   // 소프트잠금 게이트: 첫 번째 사람(본인) 생일이 있으면 활성.
@@ -2941,6 +2984,9 @@ function renderCouple(query = {}) {
     // 리포트 퍼널: paid 시 실본문 렌더 위해 두 Person·ctx 재사용(원시 생년 재전송 금지 — 이미 클라 보유).
     // O1: premiumEnabled(예: VN=false) — 리포트 CTA·티저·5축 인라인 잠금 노출 게이트(코드 수정 0·config만).
     const premium = flag('premiumEnabled');
+    // ★ 유료 언락(퍼널 경계 불변): 리포트 CTA 를 먼저 만들어(스크롤 타깃) date 5축 블러 오버레이의
+    //   onUnlock=scrollToReportCta(ctaBox) 로 연결(hoist — 컴프 3c 블러 카드가 티저 역할).
+    const ctaBox = premium ? reportCta(pairKey, { a: pa, b: pb, ctx, situation }) : null;
     let resultChildren;
     if (situation === 'bond') {
       // P11 W4 친목 = 우정 프레이밍(연인 궁합·연애 문구 미사용). 케미 카드/5축 연애 렌즈 대신
@@ -2957,11 +3003,11 @@ function renderCouple(query = {}) {
         signals: friendMentSignals(pa, pb, ctx, pairwise.score), // O6: 행동 카드 조건 셀 신호
       });
     } else if (situation === 'date') {
-      // V6-2 소개팅 = 무료 6블록(v5 §E-1) — 전부 기존 엔진 출력 읽기(신규 엔진 0·격리 salt·rng 미소비).
-      //   ①리드(다가간다) ②오늘의 온도(오행 관계 렌즈) ③공개 2축 막대+근거 ④다가가기 타이밍
-      //   ⑤첫 문장 복사 카드 ⑥공유/저장. §E-2 티저 압축(블러 3축 → 칩 + 요약 1카드)은 아래 티저 슬롯에서.
-      const dailyPack = await loadDailyPeoplePack(getLanguage()); // 블록④ :approach 픽(신규 salt 아님)
-      // 블록⑤: 첫 문장 추천 복사 카드(ActionMentCard 재사용 · 기존 복사 패턴 · 이벤트명 무변경).
+      // V6-2b 소개팅(컴프 3c 마스터 · 로즈) — 케미 점수 히어로 → 케미 5축(블러형·D2) → 첫 문장 복사 → 리포트 CTA.
+      //   전부 기존 엔진 출력 읽기(신규 엔진 0·격리 salt·rng 미소비). 5축 카드 = dateChemiAxesCard
+      //   (공개 2축 선명 + 잠금 3축 블러 + 자물쇠 오버레이). 온도·다가가기 타이밍은 무료 추가 블록으로 존치.
+      const dailyPack = await loadDailyPeoplePack(getLanguage()); // :approach 픽(신규 salt 아님)
+      // 첫 문장 추천 복사 카드(ActionMentCard 재사용 · 기존 복사 패턴 · 이벤트명 무변경).
       const dateAction = ActionMentCard({
         mentText: t('couple.dateFirstLine'),
         copyText: t('couple.dateFirstLine'),
@@ -2974,13 +3020,14 @@ function renderCouple(query = {}) {
         onCopy: () => track('action_ment_copy', { category: 'date' }),
       });
       resultChildren = [
-        ...[leadSection('date')].filter(Boolean), // ① 리드(다가간다)
-        card, // ① 등급/점수(ChemistryCard)
-        dateTempSection(rax, sortedKey, ctx, axesPack), // ② 오늘의 온도(오행 관계 → 소개팅 렌즈)
-        dateAxesSection(rax), // ③ 공개 2축 정렬막대 + 근거 1줄/축 + 잠긴 3축 이름 칩(§E-2 a·블러 제거)
-        dateApproachSection(dailyPack, pairwise.band, pa.id, pb.id, ctx), // ④ 다가가기 타이밍(:approach)
-        dateAction, // ⑤ 첫 문장 추천 복사 카드
-        dateSignalShareTeaser(pa), // ⑥ 공유 어포던스(케미 신호 · 점수/상대정보 미유입)
+        ...[leadSection('date')].filter(Boolean), // 리드(다가간다)
+        card, // 케미 점수 히어로(ChemistryCard)
+        // ★ D2 컴프 3c 블러 5축(공개 2축 + 잠금 3축 블러 + 자물쇠). onUnlock=리포트 CTA(퍼널 경계 불변).
+        dateChemiAxesCard(rax, sortedKey, ctx, { onUnlock: premium ? () => scrollToReportCta(ctaBox) : undefined }),
+        dateTempSection(rax, sortedKey, ctx, axesPack), // 오늘의 온도(무료 추가)
+        dateApproachSection(dailyPack, pairwise.band, pa.id, pb.id, ctx), // 다가가기 타이밍(:approach)
+        dateAction, // 첫 문장 추천 복사 카드
+        dateSignalShareTeaser(pa), // 공유 어포던스(케미 신호 · 점수/상대정보 미유입)
       ];
     } else {
       // 직접진입(default·상황 없음) = 기존 케미 카드 + 5축 텍스트 렌즈 유지(회귀 0).
@@ -2989,15 +3036,11 @@ function renderCouple(query = {}) {
         relationAxesSection(rax, applyLocaleText(gradeLabel, getLanguage()), situation),
       ];
     }
-    // W3-3 티저 잠금(무료 결과 → 유료 퍼널). 리포트 CTA 를 먼저 만들어 스크롤 타깃으로 연결.
-    //   bond(친목)=우정 프레이밍 → 연애/관계 심층 리포트 티저 미노출(프레이밍 일관). date/default 만.
-    //   premium 게이트는 위에서 hoist(동일 flag) — VN=false 면 CTA·티저·인라인 잠금 전부 미노출.
-    const ctaBox = premium ? reportCta(pairKey, { a: pa, b: pb, ctx, situation }) : null;
-    if (premium && situation === 'date') {
-      // §E-2(b) 티저 압축: 블러 3축 프리뷰 대신 잠금 요약 1카드(값어치 3줄+가격+단일 CTA).
-      //   ★ 퍼널 무변경: onUnlock=scrollToReportCta(ctaBox)·track('teaser_unlock_tap') 동일.
-      resultChildren.push(dateLockSummary(() => scrollToReportCta(ctaBox)));
-    } else if (premium && situation !== 'bond') {
+    // W3-3 티저 잠금(무료 결과 → 유료 퍼널). ctaBox 는 위에서 hoist(date 5축 블러 오버레이가 참조).
+    //   bond(친목)=우정 프레이밍 → 연애/관계 심층 리포트 티저 미노출(프레이밍 일관).
+    //   date = 컴프 3c 블러 5축 카드 자체가 티저(별도 잠금 요약 카드 없음 — dateLockSummary 제거).
+    //   default(상황 없음) = 기존 reportTeaserLock 유지.
+    if (premium && situation !== 'date' && situation !== 'bond') {
       resultChildren.push(
         reportTeaserLock({ a: pa, b: pb, ctx, situation }, () => scrollToReportCta(ctaBox)),
       );

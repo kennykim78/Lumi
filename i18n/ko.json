@@ -518,6 +518,22 @@
       "title": "지금 잘 통하는 신호",
       "moreTitle": "리포트에서 더 볼 신호"
     },
+    "dateChemi": {
+      "title": "케미 5축",
+      "axis": {
+        "talk": "대화",
+        "taste": "취향",
+        "energy": "에너지",
+        "values": "가치관",
+        "distance": "거리감"
+      }
+    },
+    "bondGender": {
+      "male": "남",
+      "female": "여",
+      "unset": "미선택",
+      "hint": "성별을 고르면 우정 케미를 더 정확히 풀어드려요"
+    },
     "dateApproach": {
       "title": "먼저 다가가기 좋은 순간",
       "sub": "오늘 이 타이밍을 살려보세요"
