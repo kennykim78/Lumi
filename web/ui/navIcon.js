@@ -11,16 +11,26 @@
 
 const NS = 'http://www.w3.org/2000/svg';
 
+/* clipPath id 유일성(탭 3개·재렌더 동시 존재 시 id 충돌 방지). */
+let clipSeq = 0;
+
 /* 컴프 도형(html 99-101) → viewBox 정규화 SVG 문자열.
- * home: 원 + 우측 inset 그림자(보름달) = 원 outline + 우측 lune 채움.
+ * home: 원 outline(1.6px) + 우측 세로 밴드 채움(컴프 `box-shadow:inset -5px 0 0` = 원 내부 우측 ~25% 솔리드).
+ *   → 원 clipPath 안에서 우측 밴드 rect fill + 원 stroke outline. clip id 는 호출마다 유일.
  * people: 겹친 두 원(왼쪽 outline · 오른쪽 surface 채움으로 마스킹 overlap).
  * settings: 햄버거 3줄(가운데 짧음). */
 const SHAPES = {
   home: {
     box: '0 0 22 22',
-    svg:
-      '<circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
-      '<path d="M11 2.6 A8.4 8.4 0 0 1 11 19.4 A5.4 5.4 0 0 0 11 2.6 Z" fill="currentColor"/>',
+    /* 함수: 호출 시 유일 clipPath id 를 주입(SHAPES 문자열 공유로 인한 id 중복 회피). */
+    svg() {
+      const id = 'navHomeClip' + clipSeq++;
+      return (
+        '<defs><clipPath id="' + id + '"><circle cx="11" cy="11" r="9"/></clipPath></defs>' +
+        '<circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
+        '<rect x="15.5" y="1" width="7" height="20" fill="currentColor" clip-path="url(#' + id + ')"/>'
+      );
+    },
   },
   people: {
     box: '0 0 22 18',
@@ -53,6 +63,6 @@ export function navIcon(key, active = false) {
   svg.setAttribute('class', 'tabbar__glyph' + (active ? ' is-active' : ''));
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('fill', 'none');
-  svg.innerHTML = shape.svg;
+  svg.innerHTML = typeof shape.svg === 'function' ? shape.svg() : shape.svg;
   return svg;
 }

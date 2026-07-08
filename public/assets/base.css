@@ -1983,14 +1983,15 @@ body.has-tabbar .install-banner {
   .app {
     max-width: 430px;
     background-color: var(--color-bg);
-    border-inline: var(--border-hairline);
+    /* 프레임 외곽 = border-strong(컴프 폰 프레임·카드 hairline 보다 진함). */
+    border-inline: var(--border-hairline-width) solid var(--color-border-strong);
     /* 상단에 안내 pill 공간 확보(겹침 방지). */
     padding-top: calc(var(--space-2xl) + var(--space-2xl));
   }
   /* 하단 크롬(탭바·배너)도 프레임 폭에 정합. */
   .tabbar {
     max-width: 430px;
-    border-inline: var(--border-hairline);
+    border-inline: var(--border-hairline-width) solid var(--color-border-strong);
   }
   .install-banner {
     max-width: 430px;

@@ -13,6 +13,7 @@
   --color-surface: #FFFFFF;     /* 카드/시트 표면 */
   --color-surface-alt: #F3F1EC; /* 보조 박스(행동 팁·광고 컨테이너) */
   --color-border: #ECE8E1;      /* 1px 구분선/카드 외곽 */
+  --color-border-strong: #DED9D0; /* 프레임/강조 외곽 (border 보다 진함·컴프 폰 프레임 34px) */
   --color-text: #2B2A28;        /* 본문(고대비 보장) */
   --color-text-muted: #6E6A63;  /* 보조/캡션 */
   --color-text-faint: #A6A199;  /* 비활성/플레이스홀더 */
@@ -43,12 +44,16 @@
   --radius-row: 18px;  /* 리스트 행·보조 카드 (충실재현 F3·컴프 실측 18) */
   --radius-lg: 20px;   /* 카드 기본 */
   --radius-xl: 28px;   /* 시트/모달 상단 */
+  --radius-card-share: 26px; /* 9:16 공유카드 (컴프 실측 26) */
+  --radius-frame: 34px;      /* 폰 프레임/최상위 컨테이너 (컴프 430px 프레임) */
   --radius-pill: 999px;
   --border-hairline-width: 1px;
   --border-hairline: var(--border-hairline-width) solid var(--color-border);
   /* elevation.flat = 그림자 없음(기본). elevation.soft = 화면당 1곳 한정. */
   --elevation-flat: none;
   --elevation-soft: 0 2px 8px rgba(0, 0, 0, 0.06);
+  /* elevation.float = "떠 있는" 카드/CTA(컴프 0 14px 34px 웜틴트·리포트 TL;DR 등). soft 보다 깊음. */
+  --elevation-float: 0 14px 34px rgba(43, 42, 40, 0.10);
 
   /* ── §2.5 Type Scale — Noto Sans KR(충실재현 F1·2026-07-08, 컴프 정렬) + 시스템 폴백 ── */
   --font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI",
@@ -61,10 +66,10 @@
   --type-score-size: 34px;    --type-score-line: 38px;    --type-score-weight: 300;
   --type-h1-size: 26px;       --type-h1-line: 34px;       --type-h1-weight: 600; /* F3: 24/30→26/34(컴프 정렬) */
   --type-h2-size: 22px;       --type-h2-line: 28px;       --type-h2-weight: 600; /* F3: 20/26→22/28(컴프 정렬) */
-  --type-body-size: 16px;     --type-body-line: 26px;     --type-body-weight: 400; /* 1.6 */
-  --type-body-relaxed-size: 16px; --type-body-relaxed-line: 28px; --type-body-relaxed-weight: 400; /* 1.75 */
+  --type-body-size: 15px;     --type-body-line: 24px;     --type-body-weight: 400; /* 컴프 개정2: 본문 workhorse 15/24(~1.6) */
+  --type-body-relaxed-size: 15px; --type-body-relaxed-line: 26px; --type-body-relaxed-weight: 400; /* body 종속 15/26(~1.73) */
   --type-label-size: 14px;    --type-label-line: 18px;    --type-label-weight: 500;
-  --type-caption-size: 12px;  --type-caption-line: 16px;  --type-caption-weight: 400;
+  --type-caption-size: 13px;  --type-caption-line: 18px;  --type-caption-weight: 400; /* 컴프 개정2: meta 최다 13/18 */
 
   /* ── §2.6 Trend Tokens (흐름 기호 — 색+기호 병행) ──────────────── */
   /* up ▲ = good.fg · flat ■ = text-muted · down ▼ = caution.fg */
@@ -105,11 +110,14 @@
     --color-surface: #1E2125;
     --color-surface-alt: #262A2F;
     --color-border: #2E333A;
+    --color-border-strong: var(--color-border); /* 다크 프레임 보더 폴백(컴프 다크 미제공·발명 금지 seam) */
     --color-text: #ECEAE6;
     --color-text-muted: #9A958C;
     --color-text-faint: #6C6962;
     --color-primary: #9AA8F0;
     --color-on-primary: #15171A;
+    /* elevation.float 다크 = 그림자 약화(어두운 표면 관행). */
+    --elevation-float: 0 14px 34px rgba(0, 0, 0, 0.4);
 
     /* Dark *.fg = design.md §2.2 표 명시값. *.bg 다크값은 표에 미정의 →
        hex 발명 금지(불변): surface-alt로 폴백(P2에서 정식 튜닝). */
@@ -142,11 +150,14 @@
   --color-surface: #1E2125;
   --color-surface-alt: #262A2F;
   --color-border: #2E333A;
+  --color-border-strong: var(--color-border); /* 다크 프레임 보더 폴백(컴프 다크 미제공·발명 금지 seam) */
   --color-text: #ECEAE6;
   --color-text-muted: #9A958C;
   --color-text-faint: #6C6962;
   --color-primary: #9AA8F0;
   --color-on-primary: #15171A;
+  /* elevation.float 다크 = 그림자 약화(어두운 표면 관행). */
+  --elevation-float: 0 14px 34px rgba(0, 0, 0, 0.4);
 
   --token-good-fg: #7FC9B3;
   --token-good-bg: var(--color-surface-alt);

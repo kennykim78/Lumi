@@ -25,6 +25,7 @@ LUMI는 전통적인 "신비롭고 복잡한 운세앱"의 외형을 **철저히
 
 > ⚠️ 아래 값이 **단일 진실**이다. 형용사가 아니라 이 표의 hex/숫자를 그대로 쓴다. 임의 색 생성 금지. 모든 값은 `src/theme/tokens.ts`에 정의하고 전 컴포넌트가 import.
 > **v1 범위:** **라이트 모드 고정**(§2.5). 다크 값은 참고용으로 함께 기재하되 v1에서는 토글을 노출하지 않는다.
+> **개정2(컴프 충실 복제·2026-07-08):** `Yeona Redesign.dc.html` 컴프가 시각 가드레일을 정의한다 — 타입 스케일(body 15·caption 13)·radius/elevation seam(frame·cardShare·float)·border-strong 을 컴프 실측으로 정렬. **색 역할 3분할 유지: `situation`=공간(배경/보더/무드)·`band`=데이터(게이지·차트·수치)·`mascot`=일러스트 전용(§9).**
 
 ### 2.1 Color — Surface & Text
 
@@ -34,6 +35,7 @@ LUMI는 전통적인 "신비롭고 복잡한 운세앱"의 외형을 **철저히
 | `color.surface` | `#FFFFFF` | `#1E2125` | 카드/시트 표면 |
 | `color.surfaceAlt` | `#F3F1EC` | `#262A2F` | 보조 박스(행동 팁 등) |
 | `color.border` | `#ECE8E1` | `#2E333A` | 1px 구분선/카드 외곽 |
+| `color.borderStrong` | `#DED9D0` | `= color.border`(seam) | 프레임/강조 외곽(카드 hairline 보다 진함·개정2 컴프 폰 프레임) |
 | `color.text` | `#2B2A28` | `#ECEAE6` | 본문(고대비 보장) |
 | `color.textMuted` | `#6E6A63` | `#9A958C` | 보조/캡션 |
 | `color.textFaint` | `#A6A199` | `#6C6962` | 비활성/플레이스홀더 |
@@ -74,13 +76,16 @@ LUMI는 전통적인 "신비롭고 복잡한 운세앱"의 외형을 **철저히
 | `radius.md` | 16 | 입력 필드·보조 박스 |
 | `radius.row` | 18 | 리스트 행·보조 카드 (충실재현 F3·컴프 실측) |
 | `radius.lg` | 20 | **카드 기본** |
+| `radius.cardShare` | 26 | 9:16 공유카드 (개정2 컴프 실측) |
 | `radius.xl` | 28 | 시트/모달 상단 |
+| `radius.frame` | 34 | 폰 프레임/최상위 컨테이너 (개정2 컴프 430px 프레임 seam) |
 | `radius.pill` | 999 | 버튼·칩·둥근 점 |
 | `border.hairline` | 1px `color.border` | 카드 외곽(섀도우 대신) |
 | `elevation.flat` | shadow 없음 | **기본값** — 평면 감성 |
 | `elevation.soft` | y2 blur8 opacity 0.06 | 떠 있는 CTA·미생성 카드 한정 |
+| `elevation.float` | y14 blur34 opacity 0.10(웜틴트) | "떠 있는" 카드/CTA(개정2 컴프·리포트 TL;DR 등)·soft 보다 깊음. 다크=그림자 약화 seam |
 
-> 원칙: 그림자 대신 **1px hairline + surface 톤 차이**로 위계 표현. `elevation.soft`는 화면당 1곳까지만.
+> 원칙: 그림자 대신 **1px hairline + surface 톤 차이**로 위계 표현. `elevation.soft`/`elevation.float`는 화면당 1곳까지만.
 
 ### 2.5 Type Scale — Noto Sans KR + 시스템 폴백
 
@@ -94,10 +99,10 @@ LUMI는 전통적인 "신비롭고 복잡한 운세앱"의 외형을 **철저히
 | `type.score` | 34 / 38 | 300 (Light) | 홈 총운 게이지 숫자 |
 | `type.h1` | 26 / 34 | 600 | 화면 타이틀 (F3: 24/30→26/34 컴프 정렬) |
 | `type.h2` | 22 / 28 | 600 | 카드 제목 (F3: 20/26→22/28 컴프 정렬) |
-| `type.body` | 16 / **26 (1.6)** | 400 | 본문·운세 텍스트 |
-| `type.bodyRelaxed` | 16 / 28 (1.75) | 400 | `FragmentBody` 시적 가독성 |
+| `type.body` | 15 / **24 (~1.6)** | 400 | 본문·운세 텍스트 (개정2 컴프 정렬·16→15) |
+| `type.bodyRelaxed` | 15 / 26 (~1.73) | 400 | `FragmentBody` 시적 가독성 (body 종속) |
 | `type.label` | 14 / 18 | 500 | 버튼·라벨 |
-| `type.caption` | 12 / 16 | 400 | 캡션·푸터 |
+| `type.caption` | 13 / 18 | 400 | 캡션·푸터 (개정2 컴프 정렬·12→13) |
 
 - **숫자 표기:** 점수 등 수치는 `font-variant-numeric: tabular-nums`(iOS SF 자동, **Android는 명시 적용**)로 자릿수 고정 → 변동 시 떨림 방지. 별도 monospace 폰트는 쓰지 않는다.
 - **UI 텍스트 하드코딩 절대 금지.** 모든 노출 텍스트는 `t()` 키 사용 (베트남 확장 필수 규칙).
