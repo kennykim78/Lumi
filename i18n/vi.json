@@ -507,6 +507,25 @@
     },
     "moreAxes": "[VI-TODO] 근거 자세히 보기",
     "selfChipEdit": "Chạm để sửa",
+    "dateTemp": {
+      "title": "[VI-TODO] 오늘의 온도"
+    },
+    "dateAxes": {
+      "title": "[VI-TODO] 지금 잘 통하는 신호",
+      "moreTitle": "[VI-TODO] 리포트에서 더 볼 신호"
+    },
+    "dateApproach": {
+      "title": "[VI-TODO] 먼저 다가가기 좋은 순간",
+      "sub": "[VI-TODO] 오늘 이 타이밍을 살려보세요"
+    },
+    "dateLock": {
+      "title": "[VI-TODO] 리포트에서 열리는 것",
+      "item1": "[VI-TODO] 세 가지 신호 심층 풀이",
+      "item2": "[VI-TODO] 먼저 건네기 좋은 대화 가이드",
+      "item3": "[VI-TODO] 이번 주 두 사람의 흐름",
+      "price": "[VI-TODO] {price}에 전부 열려요",
+      "cta": "[VI-TODO] 리포트에서 전부 보기"
+    },
     "teaser": {
       "title": "[VI-TODO] Phân tích sâu hơn đang chờ",
       "locked": "Còn {n} phân tích đang chờ bạn",

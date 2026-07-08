@@ -2286,3 +2286,51 @@ body.has-tabbar .install-banner {
   font-size: var(--type-body-size);
   line-height: 1;
 }
+
+/* ── V6-2 소개팅(date) 무료 6블록 + §E-2 티저 압축 (표시 전용·토큰 참조·인라인 hex 0) ── */
+/* 블록② 오늘의 온도 — 로즈 공간 틴트(situation-date=공간 역할). */
+.date-temp {
+  background-color: var(--situation-date);
+  border-color: transparent;
+}
+/* 블록③ 잠긴 3축 이름 칩(값·막대 없음 · §E-2 a). */
+.date-axes__locked {
+  margin-top: var(--space-sm);
+}
+.date-axes__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.date-axis-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-pill);
+  border: var(--border-hairline);
+  background-color: var(--color-surface-alt);
+  color: var(--color-text-muted);
+}
+/* §E-2 b 잠금 요약 카드 — 값어치 3줄 + 가격 + 단일 CTA. */
+.date-lock__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.date-lock__item {
+  padding-left: var(--space-lg);
+  position: relative;
+  color: var(--color-text);
+}
+.date-lock__item::before {
+  content: "\2713"; /* ✓ 잠금 해제 시 열리는 항목(구조 글리프) */
+  position: absolute;
+  left: 0;
+  color: var(--color-primary);
+}
+.date-lock__price {
+  margin: 0;
+}

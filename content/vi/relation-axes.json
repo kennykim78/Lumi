@@ -68,5 +68,13 @@
   "tarot": {
     "upright": ["[VI-TODO] {A} {B} upright 1", "[VI-TODO] {A} {B} upright 2", "[VI-TODO] {A} {B} upright 3"],
     "reversed": ["[VI-TODO] {A} {B} reversed 1", "[VI-TODO] {A} {B} reversed 2", "[VI-TODO] {A} {B} reversed 3"]
+  },
+  "dateTemp": {
+    "aFeedsB": ["[VI-TODO] date temp aFeedsB 1", "[VI-TODO] date temp aFeedsB 2", "[VI-TODO] date temp aFeedsB 3"],
+    "bFeedsA": ["[VI-TODO] date temp bFeedsA 1", "[VI-TODO] date temp bFeedsA 2", "[VI-TODO] date temp bFeedsA 3"],
+    "aControlsB": ["[VI-TODO] date temp aControlsB 1", "[VI-TODO] date temp aControlsB 2", "[VI-TODO] date temp aControlsB 3"],
+    "bControlsA": ["[VI-TODO] date temp bControlsA 1", "[VI-TODO] date temp bControlsA 2", "[VI-TODO] date temp bControlsA 3"],
+    "same": ["[VI-TODO] date temp same 1", "[VI-TODO] date temp same 2", "[VI-TODO] date temp same 3"],
+    "neutral": ["[VI-TODO] date temp neutral 1", "[VI-TODO] date temp neutral 2", "[VI-TODO] date temp neutral 3"]
   }
 }

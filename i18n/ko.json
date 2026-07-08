@@ -507,6 +507,25 @@
     },
     "moreAxes": "근거 자세히 보기",
     "selfChipEdit": "탭해서 수정",
+    "dateTemp": {
+      "title": "오늘의 온도"
+    },
+    "dateAxes": {
+      "title": "지금 잘 통하는 신호",
+      "moreTitle": "리포트에서 더 볼 신호"
+    },
+    "dateApproach": {
+      "title": "먼저 다가가기 좋은 순간",
+      "sub": "오늘 이 타이밍을 살려보세요"
+    },
+    "dateLock": {
+      "title": "리포트에서 열리는 것",
+      "item1": "세 가지 신호 심층 풀이",
+      "item2": "먼저 건네기 좋은 대화 가이드",
+      "item3": "이번 주 두 사람의 흐름",
+      "price": "{price}에 전부 열려요",
+      "cta": "리포트에서 전부 보기"
+    },
     "teaser": {
       "title": "더 깊은 분석이 기다려요",
       "locked": "남은 분석 {n}개가 기다려요",

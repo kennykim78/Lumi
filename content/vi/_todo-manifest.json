@@ -34,6 +34,12 @@
       "outro"
     ],
     "relation-axes.json": [
+      "dateTemp.aControlsB",
+      "dateTemp.aFeedsB",
+      "dateTemp.bControlsA",
+      "dateTemp.bFeedsA",
+      "dateTemp.neutral",
+      "dateTemp.same",
       "element.aControlsB",
       "element.aFeedsB",
       "element.bControlsA",
