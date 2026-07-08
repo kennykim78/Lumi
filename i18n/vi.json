@@ -48,6 +48,17 @@
     "greetingAnon": "Chào bạn, hôm nay là {day}",
     "weekdays": ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"],
     "moment": "Bây giờ, khoảnh khắc nào đây?",
+    "categoryQuestion": "[VI-TODO] 오늘은 어떤 걸 볼까요?",
+    "board": {
+      "eyebrow": "[VI-TODO] 다같이 · 지금 인기",
+      "enterCode": "[VI-TODO] 코드 입력"
+    },
+    "tile": {
+      "bored": "[VI-TODO] 오늘",
+      "bond": "[VI-TODO] 친구",
+      "date": "[VI-TODO] 소개팅",
+      "work": "[VI-TODO] 회의"
+    },
     "recentSection": "Buổi gặp trước",
     "savedSection": "Người đã lưu",
     "emptyRecent": "[VI-TODO] Kết thúc buổi gặp, ghi chép sẽ lưu ở đây",
@@ -66,6 +77,7 @@
   },
   "dailyPeople": {
     "title": "[VI-TODO] Người của hôm nay",
+    "more": "[VI-TODO] 더보기",
     "subtitle": "[VI-TODO] Người hợp với bạn nhất hôm nay",
     "nudgeOne": "[VI-TODO] Lưu thêm một người để mở bảng xếp hạng hợp cạ mỗi ngày",
     "needSelf": "[VI-TODO] Xem vận hôm nay trước để mở bảng xếp hạng hợp cạ mỗi ngày",

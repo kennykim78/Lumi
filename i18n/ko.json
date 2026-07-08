@@ -48,6 +48,17 @@
     "greetingAnon": "{day}, 오늘도 반가워요",
     "weekdays": ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"],
     "moment": "지금, 어떤 순간인가요?",
+    "categoryQuestion": "오늘은 어떤 걸 볼까요?",
+    "board": {
+      "eyebrow": "다같이 · 지금 인기",
+      "enterCode": "코드 입력"
+    },
+    "tile": {
+      "bored": "오늘",
+      "bond": "친구",
+      "date": "소개팅",
+      "work": "회의"
+    },
     "recentSection": "지난 모임",
     "savedSection": "저장한 사람",
     "emptyRecent": "모임이 끝나면 여기 기록이 남아요",
@@ -66,6 +77,7 @@
   },
   "dailyPeople": {
     "title": "오늘의 사람",
+    "more": "더보기",
     "subtitle": "오늘 당신과 가장 잘 맞는 사람",
     "nudgeOne": "한 명 더 저장하면 매일 케미 순위가 열려요",
     "needSelf": "오늘의 운세를 먼저 보면 매일 케미 순위가 열려요",

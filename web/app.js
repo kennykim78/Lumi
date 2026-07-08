@@ -517,35 +517,31 @@ function renderHome() {
   const self = getSelfPerson();
   const showDaily = people.length >= 2 && !!self;
 
-  if (showDaily) {
-    // WARM: 인사 헤더(인사말 + 워드마크) → 오늘의 사람(가로 스크롤).
-    wrap.appendChild(homeGreeting());
-    wrap.appendChild(dailyPeopleSection(people, self));
-  } else {
-    // COLD/넛지: 질문 헤딩 유지(불변 #4).
-    const head = el('div', 'stack--tight stack');
-    head.appendChild(screenHeader(t('home.question')));
-    head.appendChild(el('p', 't-body t-muted', t('home.subtitle')));
-    wrap.appendChild(head);
-    // 콜드 스타트(0명): 부드러운 달·구름 일러스트 + 안내(첫 진입 가이드 · 불변 #5 강요 0).
-    if (people.length === 0) {
-      const empty = el('div', 'empty-state');
-      empty.appendChild(emptyIllustration());
-      empty.appendChild(el('p', 't-caption t-faint', t('home.emptySaved')));
-      wrap.appendChild(empty);
-    }
-  }
+  // V6-3a comp 2a 순서: 인사 → ★케미보드 히어로 → 카테고리 4타일 → (WARM)오늘의사람 → 지난 모임.
+  // 1. 인사 헤더(WARM/COLD 공통 상시 노출 — 기존 COLD 질문 헤딩 제거, 카테고리 질문이 불변 #4 진입).
+  wrap.appendChild(homeGreeting());
+
+  // 2. ★케미 보드 대표 CTA(최상단·comp 2a §1) — party 진입 재사용([방 만들기]·[코드 입력]).
+  wrap.appendChild(homeBoardHero());
 
   // W3-4 재열람 훅(구매자 한정) — 관계 리포트 구매 이력 있으면 홈 상단 관계 영역에 노출.
   const reviewSection = reportReviewSection();
   if (reviewSection) wrap.appendChild(reviewSection);
 
-  // 상황 카드 = 2열 그리드(심심·친구·소개팅·회사) + 모임 풀폭 행(comp 2a).
-  //   WARM 은 그리드 위에 "지금, 어떤 순간인가요?" eyebrow 로 안내(질문 헤딩이 없으므로).
-  //   COLD 은 이미 home.question 헤딩이 물으니 eyebrow 중복 생략.
-  wrap.appendChild(situationGridSection(showDaily));
+  // 3. 카테고리 4타일(comp 2a §2) — "오늘은 어떤 걸 볼까요?" + 4열 컴팩트 그리드(party 제외).
+  wrap.appendChild(situationGridSection());
 
-  // 지난 모임(T4): 로컬 히스토리 있으면 최근 1건 한 줄 요약(comp 단일 라인). 없으면 빈 seam.
+  // 4. 오늘의 사람(WARM 만·카테고리 아래로 이동 — comp 2a §3). COLD/0명은 콜드 스타트 안내(불변 #5 강요 0).
+  if (showDaily) {
+    wrap.appendChild(dailyPeopleSection(people, self));
+  } else if (people.length === 0) {
+    const empty = el('div', 'empty-state');
+    empty.appendChild(emptyIllustration());
+    empty.appendChild(el('p', 't-caption t-faint', t('home.emptySaved')));
+    wrap.appendChild(empty);
+  }
+
+  // 5. 지난 모임(comp 2a §4): 로컬 히스토리 있으면 최근 1건 한 줄 요약. 없으면 빈 seam.
   wrap.appendChild(recentSummarySection());
 
   // 넛지 seam(WARM 아닐 때만) — 하단 PersonCard 목록은 제거(People 탭 담당).
@@ -579,6 +575,49 @@ function homeGreeting() {
   return row;
 }
 
+/**
+ * ★케미 보드 대표 CTA(comp 2a §1) — 홈 최상단 히어로. party 공간색 그라데이션 카드 +
+ * 해(sun) 마스코트(64px) + eyebrow + 타이틀 + 설명 + 액션행 [방 만들기](primary)·[코드 입력](outline).
+ *  - [방 만들기] = situationOnSelect(party) 재사용 → #/party 호스트 생성 폼(situation_select 계약 보존·신규 라우트 0).
+ *  - [코드 입력] = join.html(무설치 합류 코드 입력 폼) — renderPartyCreate joinLink 와 동일 경로.
+ * 목적지가 둘이라 카드 전체를 링크화하지 않고 독립 액션 버튼 2개(방 생성/조인 로직 신규 0).
+ * @returns {HTMLElement}
+ */
+function homeBoardHero() {
+  const card = el('div', 'home-board');
+  card.setAttribute('data-situation', 'party'); // party 공간색(§9 공간 역할)
+
+  const top = el('div', 'home-board__top');
+  const ic = el('span', 'home-board__mascot');
+  ic.setAttribute('aria-hidden', 'true'); // 장식(버튼 라벨이 의미 전달)
+  ic.appendChild(Mascot({ kind: mascotForSituation('party'), size: 64 }));
+  top.appendChild(ic);
+
+  const body = el('div', 'home-board__body');
+  body.appendChild(el('span', 'home-board__eyebrow t-caption', t('home.board.eyebrow')));
+  body.appendChild(el('h2', 'home-board__title', t('party.title'))); // "케미 보드"(기존 키 재사용)
+  body.appendChild(el('p', 'home-board__desc t-caption t-muted', t('party.intro')));
+  top.appendChild(body);
+  card.appendChild(top);
+
+  const actions = el('div', 'home-board__actions');
+  const partyEntry = SITUATIONS.find((s) => s.situation === 'party');
+  const createBtn = el('button', 'btn btn--primary tap home-board__create', t('party.create'));
+  createBtn.type = 'button';
+  if (partyEntry) createBtn.addEventListener('click', situationOnSelect(partyEntry)); // #/party 재사용
+  actions.appendChild(createBtn);
+
+  const codeBtn = el('button', 'btn btn--ghost tap', t('home.board.enterCode'));
+  codeBtn.type = 'button';
+  codeBtn.addEventListener('click', () => {
+    location.href = new URL('join.html', location.href).toString(); // 무설치 합류 코드 폼
+  });
+  actions.appendChild(codeBtn);
+  card.appendChild(actions);
+
+  return card;
+}
+
 /** 오늘 요일 라벨(t('home.weekdays') 배열, 일=0 기준). 웹 계층이라 new Date() 허용(엔진 아님). */
 function weekdayLabel() {
   const days = t('home.weekdays');
@@ -587,48 +626,40 @@ function weekdayLabel() {
 }
 
 /**
- * 상황 카드 그리드(comp 2a) — 앞 4개(심심·친구·소개팅·회사)는 2열 컴팩트 타일,
- * 5번째(모임/party)는 풀폭 행. 각 타일: 상황 공간색 배경 + 마스코트 + eyebrow/verb 2줄.
- * ★ SITUATIONS SSOT·라우팅·situation_select 계약 불변(shape 미변경 · onSelect 로직 동일).
- * @param {boolean} [showEyebrow] WARM 홈에서만 "지금, 어떤 순간인가요?" eyebrow 노출(COLD 은 질문 헤딩과 중복).
+ * 카테고리 그리드(comp 2a §2) — "오늘은 어떤 걸 볼까요?" 캡션 + 4열 컴팩트 타일(오늘·친구·소개팅·회의).
+ * party(모임)는 상단 케미보드 히어로로 승격 → 그리드에서 제외(표시만). SITUATIONS SSOT·라우팅·
+ * situation_select 계약 불변(party 항목은 SSOT 에 유지·히어로가 onSelect 재사용).
  * @returns {HTMLElement}
  */
-function situationGridSection(showEyebrow) {
+function situationGridSection() {
   const section = el('section', 'stack--tight stack');
-  if (showEyebrow) section.appendChild(el('p', 'situation-grid__eyebrow t-caption t-muted', t('home.moment')));
+  section.appendChild(el('p', 'situation-grid__eyebrow t-caption t-muted', t('home.categoryQuestion')));
   const grid = el('div', 'situation-grid');
-  const compact = SITUATIONS.filter((s) => s.situation !== 'party');
-  const party = SITUATIONS.find((s) => s.situation === 'party');
-  for (const s of compact) grid.appendChild(situationTile(s, false));
-  if (party) grid.appendChild(situationTile(party, true)); // 모임 = 풀폭 행(맨 아래)
+  const compact = SITUATIONS.filter((s) => s.situation !== 'party'); // party = 히어로로 승격
+  for (const s of compact) grid.appendChild(situationTile(s));
   section.appendChild(grid);
   return section;
 }
 
 /**
- * 상황 타일(compact 또는 full). 마스코트(54px) + eyebrow(맥락) + verb(동작).
- * copy 키는 situation.<key>Eyebrow / .<key>Verb (P5 신규 · labelKey/hintKey 와 별개).
- * @param {{situation:string,route:string,emphasis?:string[]}} s SITUATIONS 항목
- * @param {boolean} full 풀폭 행 여부(party)
+ * 카테고리 컴팩트 타일(comp 2a §2) — 상황 공간색 배경 + 마스코트(44px) + 단일 라벨(home.tile.<key>).
+ * aria-label 은 기존 상황 라벨(t(s.labelKey))로 접근성 의미 보존(색 단독 금지).
+ * @param {{situation:string,route:string,emphasis?:string[],labelKey:string}} s SITUATIONS 항목
  * @returns {HTMLButtonElement}
  */
-function situationTile(s, full) {
+function situationTile(s) {
   const card = document.createElement('button');
   card.type = 'button';
-  card.className = 'situation-tile tap' + (full ? ' situation-tile--full' : '');
+  card.className = 'situation-tile situation-tile--compact tap';
   card.setAttribute('data-situation', s.situation);
   card.setAttribute('aria-label', t(s.labelKey)); // 접근성: 라벨은 t() 값(색 단독 금지)
 
   const ic = el('span', 'situation-tile__mascot');
   ic.setAttribute('aria-hidden', 'true'); // 장식(버튼 aria-label 이 이름 전달)
-  ic.appendChild(Mascot({ kind: mascotForSituation(s.situation), size: 54 }));
+  ic.appendChild(Mascot({ kind: mascotForSituation(s.situation), size: 44 }));
   card.appendChild(ic);
 
-  const body = el('div', 'situation-tile__body');
-  body.appendChild(el('span', 'situation-tile__eyebrow t-caption t-muted', t('situation.' + s.situation + 'Eyebrow')));
-  body.appendChild(el('span', 'situation-tile__verb t-label', t('situation.' + s.situation + 'Verb')));
-  card.appendChild(body);
-  // 풀폭 행의 chevron(›)은 .situation-tile--full::after (CSS content) — JS 리터럴 0.
+  card.appendChild(el('span', 'situation-tile__label t-label', t('home.tile.' + s.situation)));
 
   card.addEventListener('click', situationOnSelect(s));
   return card;
@@ -681,7 +712,13 @@ function recentSummarySection() {
  */
 function dailyPeopleSection(people, self) {
   const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h1', 't-h1', t('dailyPeople.title'))); // comp 2a: 큰 h1
+  // comp 2a §3: 헤더 행 "오늘의 사람" + "더보기 ›"(People 탭 재진입).
+  const header = el('div', 'daily-people__head');
+  header.appendChild(el('h2', 't-h2', t('dailyPeople.title')));
+  const more = el('a', 'daily-people__more t-caption t-faint', t('dailyPeople.more'));
+  more.setAttribute('href', '#/people');
+  header.appendChild(more);
+  section.appendChild(header);
   // 서브타이틀 = 랭킹 후 Finch식 응원 카피로 교체(최고 매치 이름). 로딩 중엔 기본 문구.
   const subtitle = el('p', 't-caption t-muted', t('dailyPeople.subtitle'));
   section.appendChild(subtitle);

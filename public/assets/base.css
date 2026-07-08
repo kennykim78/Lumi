@@ -1474,6 +1474,69 @@ svg {
   min-width: 0;
 }
 
+/* ★케미 보드 대표 히어로(comp 2a §1) — party 공간색 그라데이션 카드 + 마스코트 + 2 액션. */
+.home-board {
+  background-color: var(--situation-party);
+  background-image: linear-gradient(140deg, color-mix(in srgb, var(--situation-party) 45%, var(--color-surface)), var(--situation-party));
+  border: var(--border-hairline);
+  border-radius: var(--radius-xl);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+.home-board__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+.home-board__mascot {
+  flex: 0 0 auto;
+  line-height: 0;
+}
+.home-board__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.home-board__eyebrow {
+  color: var(--color-accent-warm);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.home-board__title {
+  margin: 0;
+  font-size: var(--type-h2-size);
+  font-weight: 700;
+  color: var(--color-text);
+}
+.home-board__desc {
+  margin: 0;
+}
+.home-board__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+/* [방 만들기] = primary pill(주 폭), [코드 입력] = ghost pill(내용 폭). */
+.home-board__create {
+  flex: 1 1 auto;
+}
+
+/* "오늘의 사람" 헤더 행(comp 2a §3): 제목 + "더보기 ›" 재진입 링크. */
+.daily-people__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.daily-people__more {
+  flex: 0 0 auto;
+  text-decoration: none;
+}
+
 /* "오늘의 사람" 가로 스크롤 행 — 카드 폭 고정, 좌우 스와이프. */
 .daily-scroll {
   display: flex;
@@ -1534,14 +1597,29 @@ svg {
   line-height: 1.45;
 }
 
-/* 상황 그리드: 앞 4개=2열 컴팩트 타일, 5번째(모임)=풀폭 행. */
+/* 카테고리 그리드(comp 2a §2): 4열 컴팩트 타일(오늘·친구·소개팅·회의). party 는 상단 히어로로 승격. */
 .situation-grid__eyebrow {
   padding-left: 2px;
 }
 .situation-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-md);
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-sm);
+}
+/* 컴팩트 타일: 세로 중앙 정렬(마스코트 + 단일 라벨), 좁은 4열용. */
+.situation-tile--compact {
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-sm);
+  min-height: 0;
+  padding: var(--space-md) var(--space-xs);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+.situation-tile__label {
+  font-weight: 600;
+  color: var(--color-text);
+  font-size: var(--type-caption-size);
 }
 /* 상황 타일 — 상황 공간색 배경(§9 공간 역할·데이터 아님) + 마스코트 + eyebrow/verb 2줄. */
 .situation-tile {

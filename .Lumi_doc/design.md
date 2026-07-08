@@ -41,6 +41,7 @@ LUMI는 전통적인 "신비롭고 복잡한 운세앱"의 외형을 **철저히
 | `color.textFaint` | `#A6A199` | `#6C6962` | 비활성/플레이스홀더 |
 | `color.primary` | `#5A6BC4` | `#9AA8F0` | CTA/포커스 (은은한 인디고-라벤더, 흰 텍스트 AA 충족) |
 | `color.onPrimary` | `#FFFFFF` | `#15171A` | primary 위 텍스트 |
+| `color.accentWarm` | `#B0803F` | `= token.mid.fg`(seam) | 따뜻한 앰버 텍스트 액센트(개정2 컴프 케미보드 eyebrow·피치 카드 위) |
 
 ### 2.2 Color — Band (점수 구간) ★
 
