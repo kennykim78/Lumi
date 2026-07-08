@@ -71,6 +71,43 @@ edurun(hevoca)이 쓰는 동일 Cafe24 계정(`wemeetshop`, 뉴아우토반 일�
 - **시크릿:** `config.local.php` 를 Lumi `.htaccess` basename deny(재귀) 로 차단(security-auditor CLEAN).
 - **CORS:** 정확매칭 화이트리스트, `*`/credentials 없음.
 
+## 자동 배포 (GitHub Actions — main push 시 백엔드+DB 자동 반영)
+
+프론트(Vercel)는 이미 git 연동 자동배포. **Cafe24 백엔드+DB 도 `.github/workflows/ci.yml` 의
+`deploy` 잡이 main push → CI(unit·php-lint·e2e) 통과 후 자동 처리**한다:
+1. 백엔드 파일(`api/`·`content/`·`cron/`·`.htaccess`·`index.php`)만 스테이징 → **FTP(FTPS) 업로드**
+   (`config.local.php` 는 절대 안 올림 · 프론트 파일은 Vercel 담당이라 제외).
+2. **`api/migrate.php` 호출** → 서버 안에서 **멱등 마이그레이션**(누락 컬럼 `ADD COLUMN IF NOT EXISTS`).
+   Cafe24 MariaDB 는 localhost 전용(원격 SQL 불가)이라 마이그레이션은 서버측에서만 가능 →
+   이 엔드포인트가 그 역할. 응답 `{ok:true,...}` 아니면 CI 빨강.
+
+### 최초 1회 설정 (사용자)
+**A. GitHub Secrets** (Settings → Secrets and variables → Actions → New repository secret):
+| Secret | 값 |
+|--------|-----|
+| `CAFE24_FTP_HOST` | FTP 호스트(예: `wemeetshop.mycafe24.com`) |
+| `CAFE24_FTP_USER` | FTP 계정 |
+| `CAFE24_FTP_PASS` | FTP 비밀번호 |
+| `CAFE24_FTP_DIR` | 원격 배포 경로(끝 `/` 포함 · 예: `/www/lumi/`) |
+| `CAFE24_MIGRATE_URL` | `https://wemeetshop.mycafe24.com/lumi/api/migrate.php` |
+| `CAFE24_MIGRATE_TOKEN` | 긴 랜덤값(`openssl rand -hex 24`) |
+
+**B. 서버 config.local.php** — `~/www/lumi/api/config.local.php` 에 아래 한 줄 추가(값은 위 `CAFE24_MIGRATE_TOKEN` 과 **동일**):
+```php
+'migrate_token' => '<CAFE24_MIGRATE_TOKEN 과 동일한 값>',
+```
+
+> **FTPS 미지원 시**: `ci.yml` 의 `protocol: ftps` → **`sftp` 우선**(TLS/SSH 암호화), 그래도 안 되면
+> `ftp`(평문 — 비권장). 평문 ftp 는 FTP 비번·백엔드 소스가 네트워크에 노출된다.
+> **스키마 변경 추가 시**: `sql/migrate.sql` 과 `api/migrate.php` 의 `LUMI_MIGRATIONS` 배열 **양쪽**에
+> 컬럼추가 문장(`ALTER TABLE <lumi표> ADD COLUMN IF NOT EXISTS ...`)을 append 하면 다음 push 때 자동 반영.
+
+### 보안 (구현·검증)
+- migrate.php 는 **토큰 게이트**(hash_equals 상수시간 · 미설정 시 fail-closed 403).
+- **컬럼추가 전용 화이트리스트**: Lumi 테이블(rooms·members·saved_people·reports·lumi_rate_limits)에
+  `ADD COLUMN IF NOT EXISTS` 만 허용 → edurun 공유 테이블·파괴적 DDL 은 구조적으로 실행 불가.
+- **멱등**: 매 배포 재호출해도 no-op → 안전. 응답에 접속정보·스택 미노출.
+
 ## 로컬/단독 하위호환
 `config.js`(또는 apiBase) 없으면 클라는 **기존 상대경로**로 동작(회귀 0). `lumi-run`/Docker 로컬 개발 그대로.
 

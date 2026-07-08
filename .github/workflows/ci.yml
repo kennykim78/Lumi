@@ -56,3 +56,81 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Core-loop E2E
         run: npm run test:e2e
+
+  # ④ 배포(Cafe24 백엔드) — main push 에서만, ①②③ 전부 통과 후.
+  #    프론트(public·web·engine·i18n·content·locale)는 Vercel 이 git 연동으로 자동배포한다.
+  #    이 잡은 **Cafe24 백엔드(api·content·cron·.htaccess·index.php)** 만 FTP 로 올리고,
+  #    서버측 멱등 마이그레이션(api/migrate.php)을 호출해 DB 컬럼 드리프트를 자동 보정한다.
+  #    (Cafe24 MariaDB 는 localhost 전용이라 원격 SQL 불가 → 마이그레이션은 서버 안에서만 가능.)
+  #
+  #    필요한 GitHub Secrets (Settings → Secrets and variables → Actions):
+  #      CAFE24_FTP_HOST      FTP 호스트(예: wemeetshop.mycafe24.com 또는 전용 FTP 호스트)
+  #      CAFE24_FTP_USER      FTP 계정
+  #      CAFE24_FTP_PASS      FTP 비밀번호
+  #      CAFE24_FTP_DIR       원격 배포 경로(예: /www/lumi/ — 끝에 / 포함, FTP 루트 기준)
+  #      CAFE24_MIGRATE_URL   https://wemeetshop.mycafe24.com/lumi/api/migrate.php
+  #      CAFE24_MIGRATE_TOKEN 서버 config.local.php 의 migrate_token 과 동일한 값
+  #    ★ 서버 config.local.php 에 'migrate_token' => '<CAFE24_MIGRATE_TOKEN 과 동일>' 을 넣어둘 것.
+  deploy:
+    needs: [unit, php-lint, e2e]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Secrets 미설정이면 배포 단계를 건너뛴다(이 기능 도입 push 가 빨갛게 실패하지 않게).
+      # CAFE24_FTP_HOST 를 설정하면 그때부터 실제 배포된다.
+      - name: Check deploy secrets present
+        id: check
+        env:
+          FTP_HOST: ${{ secrets.CAFE24_FTP_HOST }}
+        run: |
+          if [ -n "$FTP_HOST" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::CAFE24 배포 Secrets 미설정 — 배포 단계 건너뜀(설정 후 자동 활성)."
+          fi
+
+      # 백엔드 파일만 스테이징(프론트 제외). config.local.php(로컬 전용)는 절대 올리지 않음.
+      - name: Stage backend files
+        if: steps.check.outputs.enabled == 'true'
+        run: |
+          set -e
+          mkdir -p ._deploy
+          cp -r api content cron index.php .htaccess ._deploy/
+          rm -f ._deploy/api/config.local.php ._deploy/api/config.local.example.php
+          find ._deploy -name '*.test.*' -delete 2>/dev/null || true
+          echo "staged:"; find ._deploy -maxdepth 2 -type f | sort | head -40
+
+      # FTP 동기화(증분). server config.local.php 는 로컬 셋에 없어 삭제 대상 아님(+ 명시 제외).
+      - name: Deploy backend to Cafe24 (FTP)
+        if: steps.check.outputs.enabled == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.CAFE24_FTP_HOST }}
+          username: ${{ secrets.CAFE24_FTP_USER }}
+          password: ${{ secrets.CAFE24_FTP_PASS }}
+          protocol: ftps            # 보안 우선(TLS). 미지원이면 sftp 우선, 그래도 안 되면 ftp(평문·비권장).
+          local-dir: ./._deploy/
+          server-dir: ${{ secrets.CAFE24_FTP_DIR }}
+          exclude: |
+            **/config.local.php
+            **/config.local.example.php
+            **/.git*
+            **/*.test.*
+
+      # 서버측 멱등 마이그레이션(DB 컬럼 드리프트 보정). 실패 시 -f 로 CI 빨강.
+      - name: Apply DB migrations (idempotent, server-side)
+        if: steps.check.outputs.enabled == 'true'
+        env:
+          MIGRATE_URL: ${{ secrets.CAFE24_MIGRATE_URL }}
+          MIGRATE_TOKEN: ${{ secrets.CAFE24_MIGRATE_TOKEN }}
+        run: |
+          set -eu
+          echo "POST $MIGRATE_URL"
+          # 토큰을 argv 에 노출하지 않도록 body 를 stdin(@-) 으로 전달.
+          resp=$(printf '{"token":"%s"}' "$MIGRATE_TOKEN" \
+            | curl -fsS -X POST "$MIGRATE_URL" -H "Content-Type: application/json" --data @-)
+          echo "migrate response: $resp"
+          echo "$resp" | grep -q '"ok":true' || { echo "migration did not report ok"; exit 1; }
