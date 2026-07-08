@@ -45,6 +45,8 @@
  */
 import { ScoreGauge } from './ScoreGauge.js';
 import { sortedBars, elementDiagram, sparkline } from './charts.js';
+// 1e 코치 TL;DR progress bar 의 band 색 파생 — 엔진 무접촉(call-only · ScoreGauge 와 동일 파생원).
+import { toBand } from '../../engine/score.js';
 // P4a 코치 히어로 페어 마스코트(콤프 1e) — kind 문자열만 주입받아 렌더(신원/PII 미인지).
 import { Mascot } from './mascot.js';
 // E-2: 코치 리포트를 "행동으로 종결"시키는 최하단 발신 CTA — 무료 플로우와 동일 복사 어포던스 재사용.
@@ -213,7 +215,36 @@ export function ReportView(opts) {
     tldr.appendChild(verdict);
   }
 
-  // ③ 이번 주 행동 1(forecast.week 우선 · 없으면 dialog.recommend).
+  // ③ 점수 progress bar(콤프 1e · 0-100 · band 데이터 색) — ScoreGauge 보완(대체 아님·순수 표시).
+  //    점수 비율 fill + 0/100 눈금 + aria(색만 의미전달 금지 → 위 게이지 숫자·band 라벨 병행).
+  if (typeof report.score === 'number' && Number.isFinite(report.score)) {
+    const band = toBand(report.score);
+    const prog = document.createElement('div');
+    prog.className = 'report-tldr__progress';
+    const scale = document.createElement('div');
+    scale.className = 'report-tldr__progress-scale t-caption t-faint';
+    const lo = document.createElement('span');
+    lo.className = 'num';
+    lo.textContent = '0';
+    const hi = document.createElement('span');
+    hi.className = 'num';
+    hi.textContent = '100';
+    scale.append(lo, hi);
+    const track = document.createElement('div');
+    track.className = 'report-tldr__progress-track';
+    if (coachLabels.progressAria) {
+      track.setAttribute('role', 'img');
+      track.setAttribute('aria-label', coachLabels.progressAria.replace('{score}', String(report.score)));
+    }
+    const fill = document.createElement('div');
+    fill.className = `report-tldr__progress-fill report-tldr__progress-fill--${band}`;
+    fill.style.width = `${report.score}%`;
+    track.appendChild(fill);
+    prog.append(scale, track);
+    tldr.appendChild(prog);
+  }
+
+  // ④ 이번 주 행동 1(forecast.week 우선 · 없으면 dialog.recommend).
   const weekAction = (report.forecast && report.forecast.week)
     || (report.dialog && report.dialog.recommend) || '';
   if (weekAction) {

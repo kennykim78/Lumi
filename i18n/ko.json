@@ -16,6 +16,10 @@
     "tooYoung": "Yeona는 만 {age}세 이상만 이용할 수 있어요",
     "birthRequired": "생년월일을 넣어주세요",
     "moreLabel": "성별·태어난 시 더하기 (선택)",
+    "nameRow": "부르는 이름",
+    "genderRow": "성별",
+    "hourRow": "태어난 시간",
+    "hourUnknownValue": "몰라요",
     "welcome": "반가워요! 오늘의 결을 준비했어요"
   },
   "common": {
@@ -664,7 +668,8 @@
       "actionTitle": "오늘 할 것",
       "sendLabel": "오늘 이 문장 보내기",
       "pairCaption": "나 × 상대",
-      "pairTargetLabel": "상대"
+      "pairTargetLabel": "상대",
+      "progressAria": "관계 점수 {score}점 (100점 만점)"
     },
     "group": {
       "overview": "개요",

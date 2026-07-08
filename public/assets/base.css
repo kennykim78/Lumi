@@ -565,6 +565,40 @@ svg {
 .report-tldr__verdict {
   color: var(--color-text);
 }
+/* 1e 점수 progress bar — 0/100 눈금 + band 데이터 색 fill(ScoreGauge 보완). situation 색 금지. */
+.report-tldr__progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.report-tldr__progress-scale {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: var(--numeric-tabular);
+  font-feature-settings: "tnum";
+}
+.report-tldr__progress-track {
+  width: 100%;
+  height: var(--space-sm);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-alt);
+  overflow: hidden;
+}
+.report-tldr__progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-text-faint);
+  transition: width 240ms ease;
+}
+.report-tldr__progress-fill--good {
+  background-color: var(--token-good-fg);
+}
+.report-tldr__progress-fill--mid {
+  background-color: var(--token-mid-fg);
+}
+.report-tldr__progress-fill--caution {
+  background-color: var(--token-caution-fg);
+}
 .report-tldr__action-row {
   width: 100%;
   padding: var(--space-md);
@@ -2138,6 +2172,49 @@ body.has-tabbar .install-banner {
   min-height: 64px;
   font-size: var(--type-h2-size);
   border-radius: var(--radius-lg);
+}
+/* 컴프 4b 그룹 카드 3행(이름·성별·생시) — 각 행 값 노출 + › · 탭 시 편집 컨트롤(네이티브 <details>). */
+.profile-rows {
+  padding: 0;
+  overflow: hidden;
+}
+.profile-row + .profile-row,
+.profile-rows > .profile-rows__hint {
+  border-top: var(--border-hairline);
+}
+.profile-row__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--space-3xl);
+  padding: var(--space-md);
+  cursor: pointer;
+  list-style: none;
+}
+.profile-row__summary::-webkit-details-marker {
+  display: none;
+}
+.profile-row__label {
+  flex: 1;
+  color: var(--color-text);
+}
+.profile-row__value {
+  text-align: right;
+}
+/* › 회전으로 열림 지시(색 단독 아님 — 기호 방향). */
+.profile-row__chevron {
+  color: var(--color-text-faint);
+  transition: transform 160ms ease;
+}
+.profile-row[open] > .profile-row__summary .profile-row__chevron {
+  transform: rotate(90deg);
+}
+.profile-row__body {
+  padding: 0 var(--space-md) var(--space-md);
+}
+.profile-rows__hint {
+  padding: var(--space-sm) var(--space-md) var(--space-md);
+  margin: 0;
 }
 /* 선택 정보 접기(성별·태어난 시) — 네이티브 <details>. 터치 ≥48·hairline 위계. */
 .onboarding-more {

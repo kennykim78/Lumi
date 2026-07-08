@@ -3649,6 +3649,7 @@ async function reportResult(pair, metaOverride) {
       weekLabel: t('report.coach.weekLabel'),
       summaryTitle: t('report.coach.summaryTitle'),
       actionTitle: t('report.coach.actionTitle'),
+      progressAria: t('report.coach.progressAria'), // 1e TL;DR progress bar aria(색만 의미전달 금지)
       // E-2 최하단 발신 CTA — 무료 플로우와 동일 복사 라벨(signal.action.*) 재사용.
       sendLabel: t('report.coach.sendLabel'),
       copyLabel: t('signal.action.copy'),
@@ -5865,30 +5866,56 @@ function renderOnboardingProfile(root, minAge, onDone) {
   wrap.appendChild(screenHeader(t('onboarding.title')));
   wrap.appendChild(el('p', 't-body t-muted', t('onboarding.intro')));
 
-  // 생년월일(필수·hero) + 이름(기본 "나"). 생시는 아래 접힌 선택으로 이동(주인공=생일).
+  // 생년월일(필수·hero). 이름·성별·생시는 아래 그룹 카드 행으로(컴프 4b · 표시 재배치).
   const input = BirthInput({
     groupLabel: '',
     birthLabel: t('birth.label'),
     birthHint: t('birth.hint'),
-    nicknameLabel: t('onboarding.nameLabel'),
-    nicknameHint: t('onboarding.nameHint'),
-    showNickname: true,
+    showNickname: false, // 이름은 그룹 카드 행으로 이동(아래)
     max: todayStr(), // 미래 생일 차단(P0-2)
     showHour: false,
   });
-  input.fill({ nickname: t('me') }); // 표시 이름 기본값 "나"(수정 가능)
   wrap.appendChild(input.el);
 
-  // P8 성별·태어난 시 = 접힌 선택(<details>) — 첫 화면을 생일에 집중시킨다(강요 0·불변 #5).
-  const more = el('details', 'onboarding-more');
-  const moreSummary = el('summary', 'onboarding-more__summary t-label t-muted tap', t('onboarding.moreLabel'));
-  more.appendChild(moreSummary);
-  const moreBody = el('div', 'onboarding-more__body stack');
+  // 그룹 카드 3행(이름·성별·생시) — 각 행 값 노출 + › 탭 시 편집 컨트롤(기존 재사용·강요 0·불변 #5).
+  const rows = el('div', 'profile-rows card');
 
-  // 성별(선택) — settings 와 동일 옵션(gender.*). 미선택 기본. 로컬 전용(setSelfGender).
-  const genderField = el('label', 'field');
-  genderField.appendChild(el('span', 'field__label', t('settings.gender')));
+  /** 노출 행 헬퍼: 라벨 + 현재 값 + › · 탭 시 controlEl 편집(접힘). readValue()=값 텍스트 리졸버. */
+  function profileRow(labelText, controlEl, readValue) {
+    const row = el('details', 'profile-row');
+    const summary = el('summary', 'profile-row__summary tap');
+    const lab = el('span', 'profile-row__label', labelText);
+    const val = el('span', 'profile-row__value t-muted', readValue());
+    const chev = el('span', 'profile-row__chevron', '›'); // ›
+    chev.setAttribute('aria-hidden', 'true');
+    summary.append(lab, val, chev);
+    const body = el('div', 'profile-row__body');
+    body.appendChild(controlEl);
+    row.append(summary, body);
+    // 값 라이브 갱신(input·change 모두 — 버블링 대상 컨트롤 포함).
+    const update = () => { val.textContent = readValue(); };
+    controlEl.addEventListener('input', update);
+    controlEl.addEventListener('change', update);
+    return row;
+  }
+
+  // ① 부르는 이름(기본 "나"·수정 가능) — 저장 로직 동일(바꿨을 때만 setSelfName).
+  const nameInput = el('input', 'input');
+  nameInput.type = 'text';
+  nameInput.autocomplete = 'off';
+  nameInput.value = t('me');
+  nameInput.setAttribute('aria-label', t('onboarding.nameRow'));
+  nameInput.setAttribute('placeholder', t('onboarding.nameHint'));
+  rows.appendChild(profileRow(
+    t('onboarding.nameRow'),
+    nameInput,
+    () => (nameInput.value.trim() || t('me')),
+  ));
+
+  // ② 성별(선택) — settings 와 동일 옵션(gender.*). 미선택 기본 "선택 안 함". 로컬 전용(setSelfGender).
   const gsel = el('select', 'input');
+  gsel.setAttribute('aria-label', t('onboarding.genderRow'));
+  const genderLabelOf = {};
   for (const o of [
     { value: '', labelKey: 'gender.unset' },
     { value: 'male', labelKey: 'gender.male' },
@@ -5898,20 +5925,37 @@ function renderOnboardingProfile(root, minAge, onDone) {
     const opt = el('option', undefined, t(o.labelKey));
     opt.value = o.value;
     gsel.appendChild(opt);
+    genderLabelOf[o.value] = t(o.labelKey);
   }
-  genderField.appendChild(gsel);
-  moreBody.appendChild(genderField);
-  moreBody.appendChild(el('p', 't-caption t-faint', t('onboarding.genderHint')));
+  rows.appendChild(profileRow(
+    t('onboarding.genderRow'),
+    gsel,
+    () => genderLabelOf[gsel.value] || t('gender.unset'),
+  ));
 
-  // 태어난 시(선택 · 4주 사주) — 접힌 영역으로 이동.
+  // ③ 태어난 시(선택 · 4주 사주) — 기존 HourSelect 재사용. 기본 표시 "몰라요".
   const hourCtl = HourSelect({
     label: t('birth.hourLabel'),
     unknownLabel: t('saju.hourUnknown'),
     options: buildHourOptions(),
   });
-  moreBody.appendChild(hourCtl.el);
-  more.appendChild(moreBody);
-  wrap.appendChild(more);
+  const hourOpts = buildHourOptions();
+  const hourValueText = () => {
+    const v = hourCtl.read();
+    if (v === null) return t('onboarding.hourUnknownValue');
+    if (v === 'unknown') return t('saju.hourUnknown');
+    const o = hourOpts.find((x) => x.value === v);
+    return o ? o.label : t('onboarding.hourUnknownValue');
+  };
+  rows.appendChild(profileRow(
+    t('onboarding.hourRow'),
+    hourCtl.el,
+    hourValueText,
+  ));
+  // 성별 용도 안내(접힘 밖 캡션 — 기존 문구 보존).
+  rows.appendChild(el('p', 'profile-rows__hint t-caption t-faint', t('onboarding.genderHint')));
+
+  wrap.appendChild(rows);
 
   const note = el('p', 'form-note');
   note.hidden = true;
@@ -5928,7 +5972,8 @@ function renderOnboardingProfile(root, minAge, onDone) {
   wrap.appendChild(privacy);
 
   cta.addEventListener('click', () => {
-    const { birth, nickname } = input.read();
+    const { birth } = input.read();
+    const nickname = nameInput.value;
     if (!birth) {
       note.hidden = false;
       note.textContent = t('onboarding.birthRequired');

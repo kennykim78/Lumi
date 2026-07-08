@@ -16,6 +16,10 @@
     "tooYoung": "Yeona chỉ dành cho người từ {age} tuổi trở lên",
     "birthRequired": "Vui lòng nhập ngày sinh",
     "moreLabel": "Thêm giới tính·giờ sinh (tùy chọn)",
+    "nameRow": "[VI-TODO] 부르는 이름",
+    "genderRow": "[VI-TODO] 성별",
+    "hourRow": "[VI-TODO] 태어난 시간",
+    "hourUnknownValue": "[VI-TODO] 몰라요",
     "welcome": "Chào bạn! Đã chuẩn bị nhịp hôm nay rồi"
   },
   "common": {
@@ -664,7 +668,8 @@
       "actionTitle": "[VI-TODO] Việc nên làm hôm nay",
       "sendLabel": "Gửi câu này hôm nay",
       "pairCaption": "Tôi × Đối phương",
-      "pairTargetLabel": "Đối phương"
+      "pairTargetLabel": "Đối phương",
+      "progressAria": "[VI-TODO] 관계 점수 {score}점 (100점 만점)"
     },
     "group": {
       "overview": "[VI-TODO] Tổng quan",
