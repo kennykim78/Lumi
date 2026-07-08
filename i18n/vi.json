@@ -233,6 +233,11 @@
     "selfLabel": "Tôi",
     "flowHeader": "Dòng chảy hôm nay",
     "approachHeader": "Cách tiếp cận",
+    "tempTitle": "[VI-TODO] {name}, 오늘은요",
+    "chemLabel": "[VI-TODO] 오늘의 케미",
+    "timingTitle": "[VI-TODO] 다가가기 좋은 타이밍",
+    "wordTitle": "[VI-TODO] 오늘의 한 마디",
+    "toCouple": "[VI-TODO] 궁합으로 이어보기",
     "saveNudge": "Lưu người này để xem dòng chảy mỗi ngày",
     "todayEntry": "Người ấy, hôm nay thế nào?",
     "peopleEntry": "Dòng chảy hôm nay"

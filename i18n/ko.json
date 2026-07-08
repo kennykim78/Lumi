@@ -233,6 +233,11 @@
     "selfLabel": "나",
     "flowHeader": "오늘의 흐름",
     "approachHeader": "다가가는 법",
+    "tempTitle": "{name}, 오늘은요",
+    "chemLabel": "오늘의 케미",
+    "timingTitle": "다가가기 좋은 타이밍",
+    "wordTitle": "오늘의 한 마디",
+    "toCouple": "궁합으로 이어보기",
     "saveNudge": "이 사람을 저장해두면 매일 흐름을 볼 수 있어요",
     "todayEntry": "그 사람, 오늘 어때?",
     "peopleEntry": "오늘의 흐름"

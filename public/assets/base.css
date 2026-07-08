@@ -1133,6 +1133,22 @@ svg {
   margin: 0;
 }
 
+/* ── v5 §D 그 사람 오늘 어때 — 상대(2인칭)가 주인공 헤더 ──────────
+ * 아바타(P3 재사용)+이름 큰 제목, 점수는 보조 캡션. 오늘(1인칭 무드 히어로)과 다른 표면. 토큰만. */
+.curious-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+.curious-header__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.curious-header__text > h2,
+.curious-header__text > p {
+  margin: 0;
+}
+
 /* ── SavePersonRow — 결과 하단 저장 액션(불변 #5·부산물) ────────── */
 /* surface-alt 보조 박스. 이름 + relation 셀렉트 + ghost 저장 버튼. 강요 UI 아님. */
 .save-person-row {

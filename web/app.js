@@ -2976,44 +2976,80 @@ async function showCuriousResult(self, targetRaw, fromSaved, resultSlot, markRes
   const targetDisplay = target.nickname ? target : { ...target, nickname: t('people.anonymous') };
 
   const dailyPack = await loadDailyPeoplePack(language);
-  const axesPack = await loadRelationAxesPack(language);
   const enginePack = { chemistry: [] };
 
   const sortedKey = [self.id, target.id].sort().join('|');
   // ★ 궁합 memo — couple 과 동일 키 스킴 재사용(같은 페어+ctx 동일 결과 · 회귀 0). id 불변이라 표시명
   //   폴백은 score/band/시드에 무영향(닉네임은 line 치환 전용 · 여기 enginePack.chemistry 빈 풀).
+  //   ★ v5 §D: 시각화 없음(카드 텍스처로 오늘과 구분) → 5축 relationAxes 렌더 제거. 점수/밴드만 사용
+  //     (generatePairwise 재사용 · P7 엔진 경로 무변경). relaxes memo·axesPack 미필요(제거).
   const pw = memo(`curious:${sortedKey}:${date}`, () => generatePairwise(selfDisplay, targetDisplay, date, enginePack));
-  // 관계 5축(couple 과 동일 relaxes: 스트림 · date ctx → 시드 계약 무변경). 표시명 폴백 person 으로 치환.
-  const rax = memo(`relaxes:${sortedKey}:${date}`, () =>
-    relationAxes(selfDisplay, targetDisplay, date, { 'relation-axes': axesPack || {} })
-  );
-  // 등급 라벨 = grade.default[tier7(score)](상황 null → default 어휘).
-  const grades = axesPack && axesPack.grade ? axesPack.grade.default : null;
-  const gradeLabel = grades ? grades[tier7(pw.score)] || '' : '';
 
-  // 흐름·다가가는 법 = daily-people 풀에서 결정론 픽(신규 콘텐츠 0). 다가가는 법은 salt 로 다른 라인.
+  // 흐름·다가가는 법·한 마디 = daily-people 풀에서 결정론 3픽(신규 콘텐츠 0). salt 로 서로 다른 라인.
   const flowLine = pickDailyPeopleLine(dailyPack, pw.band, relation, self.id, target.id, date);
   const approachLine = pickDailyPeopleLine(dailyPack, pw.band, relation, self.id, target.id, date, ':approach');
+  const wordLine = pickDailyPeopleLine(dailyPack, pw.band, relation, self.id, target.id, date, ':word');
 
+  // v5 §D: 시점 분리 — 그 사람(2인칭)이 주인공. 도메인 세로 나열 금지 → 카드 3장 고정 + 시각화 없음.
   const result = el('section', 'stack--tight stack');
-  result.appendChild(el('h2', 't-h2', displayName));
 
-  if (flowLine) {
-    const box = el('div', 'box-alt stack--tight');
-    box.appendChild(el('div', 'today-card__section-label t-label t-muted', t('curious.flowHeader')));
-    box.appendChild(el('p', 't-body', applyLocaleText(flowLine, language)));
-    result.appendChild(box);
-  }
-  // 다가가는 법은 흐름과 다른 라인일 때만(풀 1개면 중복 회피 → 생략, graceful).
-  if (approachLine && approachLine !== flowLine) {
-    const box = el('div', 'box-alt stack--tight');
-    box.appendChild(el('div', 'today-card__section-label t-label t-muted', t('curious.approachHeader')));
-    box.appendChild(el('p', 't-body', applyLocaleText(approachLine, language)));
-    result.appendChild(box);
-  }
+  // 헤더: 상대 아바타+이름이 주인공(P3 personAvatar 재사용) · 점수는 보조(밴드 도트+수치·게이지 아님).
+  const header = el('header', 'curious-header');
+  header.appendChild(personAvatar(displayName, pw.band, 'person-avatar--lg'));
+  const htext = el('div', 'curious-header__text stack--tight');
+  htext.appendChild(el('h2', 't-h2', displayName));
+  htext.appendChild(
+    el('p', 't-caption t-muted', `${t('curious.chemLabel')} · ${bandLabel(pw.band)} ${pw.score}`)
+  );
+  header.appendChild(htext);
+  result.appendChild(header);
 
-  // 관계 5축(상황 null → default 순서·어휘). 팩 부재 축은 스킵(graceful).
-  result.appendChild(relationAxesSection(rax, applyLocaleText(gradeLabel, language), null));
+  // 프라이버시 고지 유지(§D "나만 봐요") — B 뷰 스왑으로 상단 고지가 숨겨지므로 결과 안에 재노출.
+  result.appendChild(el('p', 't-caption t-faint', t('curious.privacyNote')));
+
+  // 카드 3장 고정(추가 섹션 금지). 카피 시점 = 2인칭 관찰. graceful: 라인 부재 시 폴백(카드 유지).
+  const cards = el('div', 'curious-cards stack');
+  // ① 그 사람의 오늘 온도 — 흐름 라인(관찰) + 밴드(헤더 점수와 병기).
+  {
+    const c = el('div', 'curious-card box-alt stack--tight');
+    c.appendChild(el('div', 'today-card__section-label t-label t-muted', t('curious.tempTitle', { name: displayName })));
+    if (flowLine) c.appendChild(el('p', 't-body', applyLocaleText(flowLine, language)));
+    cards.appendChild(c);
+  }
+  // ② 다가가기 좋은 타이밍 — 다가가는 법 라인(흐름과 다른 salt · 충돌 시 흐름 폴백).
+  {
+    const c = el('div', 'curious-card box-alt stack--tight');
+    c.appendChild(el('div', 'today-card__section-label t-label t-muted', t('curious.timingTitle')));
+    c.appendChild(el('p', 't-body', applyLocaleText(approachLine || flowLine, language)));
+    cards.appendChild(c);
+  }
+  // ③ 오늘의 한 마디 — 행동 카드(복사). 복사=로컬 클립보드(상대 무통지·공유 아님 · 프라이버시 유지).
+  //   onCopy 생략 → 일방향 조회는 분석 미귀속(GA4 무접촉).
+  {
+    const wordText = wordLine || approachLine || flowLine || '';
+    cards.appendChild(
+      ActionMentCard({
+        mentText: wordText,
+        copyText: wordText,
+        locale: language,
+        title: t('curious.wordTitle'),
+        copyLabel: t('signal.action.copy'),
+        copiedLabel: t('signal.action.copied'),
+        copyAriaLabel: t('signal.action.copyAria'),
+        category: 'curious',
+      })
+    );
+  }
+  result.appendChild(cards);
+
+  // 푸터: 궁합으로 이어보기(couple 프리필 연결 · 기존 #/couple?p=<id> 규약). 미저장 id 면 프리필 생략(graceful).
+  //   ★ 프라이버시: couple 진입도 reveal 전까지 방/알림 0(직접입력 경로) → 상대 무통지 유지.
+  const toCouple = el('button', 'btn btn--ghost btn--block tap', t('curious.toCouple'));
+  toCouple.type = 'button';
+  toCouple.addEventListener('click', () => {
+    location.hash = `#/couple?p=${encodeURIComponent(target.id)}`;
+  });
+  result.appendChild(toCouple);
 
   // 저장 넛지(불변 #5): 즉석 입력 타깃일 때만 — 강요 아님. 저장된 사람은 생략.
   if (!fromSaved) {
