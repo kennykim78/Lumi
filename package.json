@@ -11,6 +11,7 @@
     "contract": "node .claude/skills/lumi-contract/contract.mjs",
     "content:lint": "node .claude/skills/lumi-contract/contract.mjs --content-strict",
     "handoff": "node tools/handoff.mjs",
+    "deploy": "sh tools/deploy.sh",
     "hooks:install": "node scripts/hooks/install.mjs",
     "serve": "node --eval \"import('node:http')\" || true"
   },

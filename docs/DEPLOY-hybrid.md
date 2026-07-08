@@ -71,35 +71,38 @@ edurun(hevoca)이 쓰는 동일 Cafe24 계정(`wemeetshop`, 뉴아우토반 일�
 - **시크릿:** `config.local.php` 를 Lumi `.htaccess` basename deny(재귀) 로 차단(security-auditor CLEAN).
 - **CORS:** 정확매칭 화이트리스트, `*`/credentials 없음.
 
-## 자동 배포 (GitHub Actions — main push 시 백엔드+DB 자동 반영 · SSH)
+## 백엔드+DB 배포 (`npm run deploy` — 로컬에서 실행)
 
-프론트(Vercel)는 이미 git 연동 자동배포. **Cafe24 백엔드+DB 도 `.github/workflows/ci.yml` 의
-`deploy` 잡이 main push → CI(unit·php-lint·e2e) 통과 후 SSH 로 자동 처리**한다:
-1. 백엔드(`api/`·`content/`·`cron/`·`.htaccess`·`index.php`) + `sql/migrate.sql`·`sql/apply-migrations.sh`
-   만 스테이징 → **scp 업로드**(`config.local.php` 는 안 올림 · 서버 것 보존 · 프론트는 Vercel 담당).
-2. **`sql/apply-migrations.sh` 를 SSH 로 실행** → 서버에서 `mysql < sql/migrate.sql`(멱등 ·
-   `ADD COLUMN IF NOT EXISTS`). DB 접속정보는 서버 `api/config.local.php` 에서 읽어 CI 에 비번을 두지 않는다.
+프론트(Vercel)는 이미 git 연동 자동배포. **Cafe24 백엔드+DB 는 `npm run deploy`(사용자 PC 에서 실행)**:
+1. 백엔드(`api/`·`content/`·`cron/`·`.htaccess`·`index.php`) + `sql/` 를 **tar over SSH** 업로드
+   (`config.local.php` 는 안 올림 · 서버 것 보존 · 프론트는 Vercel 담당).
+2. 서버에서 **`sql/apply-migrations.sh`**(`mysql < sql/migrate.sql`, 멱등 `ADD COLUMN IF NOT EXISTS`).
+   DB 접속정보는 서버 `api/config.local.php` 에서 읽는다(로컬/CI 에 비번 미보관).
 
-> **왜 SSH(scp+mysql)인가**: 배포 서버엔 **rsync·php CLI 가 없고 mysql 만 있다**. MariaDB 는 localhost
-> 전용(원격 SQL 불가)이라 마이그레이션은 SSH 세션 안에서만 가능. 그래서 파일=scp, DB=mysql 직접.
+> **왜 로컬인가 (★핵심 제약)**: **Cafe24 는 SSH 접속 IP 를 화이트리스트**한다. GitHub-hosted 러너
+> (해외/동적 IP)는 **인증은 통과해도 명령 실행이 차단(exit 5)**. 실측: 러너에서 publickey 인증 성공
+> 후 명령이 무출력 exit 5, 동일 명령이 등록된 로컬 IP 에선 exit 0. 따라서 **git push 자동배포는
+> GitHub-hosted 러너로는 불가** — 배포는 등록된 IP(사용자 PC)에서 실행한다.
+> 서버 제약(rsync·php CLI 없음, mysql 만 있음)에 맞춰 파일=tar, DB=mysql 직접.
 
-### 최초 1회 설정 (사용자)
-**GitHub Secret 1개만** (Settings → Secrets and variables → Actions → New repository secret):
-| Secret | 값 |
-|--------|-----|
-| `CAFE24_SSH_KEY` | SSH 개인키 **전체 내용**(`~/.ssh/cafe24_hevoca.pem` = edurun 과 동일 키, `-----BEGIN … END-----` 포함) |
+### 사용법
+```
+npm run deploy
+```
+키는 기본 `~/.ssh/cafe24_hevoca.pem`(edurun 동일). 다른 키는 `LUMI_SSH_KEY=/path npm run deploy`.
+스키마 변경 시 `sql/migrate.sql` 에 컬럼추가 문장을 append 하면 다음 배포에 멱등 반영.
 
-> 호스트·유저·포트·경로(`wemeetshop.mycafe24.com` / `wemeetshop` / `22` / `~/www/lumi`)는 비밀이 아니라
-> `ci.yml` 의 `deploy.env` 에 **고정**돼 있다. 값이 바뀌면 거기만 수정. 키만 넣으면 다음 push 부터 자동 배포.
-
-> **스키마 변경 추가 시**: `sql/migrate.sql` 에 컬럼추가 문장(`ALTER TABLE <lumi표> ADD COLUMN IF NOT EXISTS …`)
-> 을 append 하면 다음 push 때 자동 반영(멱등). 별도 서버 작업 불요.
+### auto-on-push 를 원하면 (선택) — self-hosted 러너
+GitHub Actions 의 `deploy` 잡(`.github/workflows/ci.yml`)은 **기본 꺼짐**. 등록된 IP 의
+**self-hosted 러너**를 쓰면 push 자동배포가 된다:
+1. Cafe24 콘솔에 러너 머신 IP 를 SSH 허용 등록  2) 그 머신에 GitHub self-hosted 러너 등록
+3. `ci.yml` 의 `runs-on: ubuntu-latest` → `self-hosted` 로 변경
+4. 리포지토리 Variable `CAFE24_DEPLOY_ENABLED=true` + Secret `CAFE24_SSH_KEY`
 
 ### 보안·안전
-- **SSH 키 인증**(비번 평문 전송 없음). 키는 GitHub Secret 으로만·CI 로그 마스킹.
+- **SSH 키 인증**(비번 평문 전송 없음). DB 비번은 **서버 config 에서만** 읽음.
 - **파괴적 변경 0**: `migrate.sql` 은 컬럼추가(`IF NOT EXISTS`)만 → 멱등·재실행 안전·edurun 테이블 무접촉.
-- **scp 는 삭제 안 함**: 서버 `config.local.php`·기존 파일 보존(스테이징에 없어도 지워지지 않음).
-- DB 비번은 **서버 config 에서만** 읽음(CI 에 미보관).
+- **tar 는 삭제 안 함**: 서버 `config.local.php`·기존 파일 보존(덮어쓰기만).
 
 ## 로컬/단독 하위호환
 `config.js`(또는 apiBase) 없으면 클라는 **기존 상대경로**로 동작(회귀 0). `lumi-run`/Docker 로컬 개발 그대로.

@@ -57,19 +57,22 @@ jobs:
       - name: Core-loop E2E
         run: npm run test:e2e
 
-  # ④ 배포(Cafe24 백엔드) — main push 에서만, ①②③ 전부 통과 후.
-  #    프론트(public·web·engine·i18n·content·locale)는 Vercel 이 git 연동으로 자동배포한다.
-  #    이 잡은 **Cafe24 백엔드**(api·content·cron·index.php·.htaccess)를 **SSH(scp)** 로 올리고,
-  #    **mysql 로 sql/migrate.sql(멱등)** 을 실행해 DB 컬럼 드리프트를 자동 보정한다.
-  #    서버 제약: rsync·php CLI 없음(→ scp + mysql 직접) · MariaDB localhost 전용(→ SSH 안에서 실행).
+  # ④ 배포(Cafe24 백엔드) — 백엔드(api·content·cron·index.php·.htaccess) tar over SSH 업로드 +
+  #    mysql 로 sql/migrate.sql(멱등) 실행. 서버 제약: rsync·php CLI 없음(→ tar + mysql).
   #
-  #    필요한 GitHub Secret (Settings → Secrets and variables → Actions):
-  #      CAFE24_SSH_KEY   SSH 개인키 전체 내용(~/.ssh/cafe24_hevoca.pem = edurun 과 동일 키).
-  #    호스트·유저·경로는 비밀이 아니라 아래 job env 에 고정(재질문 없이 동작). 값이 바뀌면 여기만 수정.
+  #    ★★ 중요: Cafe24 는 SSH 접속 IP 를 화이트리스트한다 → **GitHub-hosted 러너(해외/동적 IP)는
+  #    인증은 통과해도 명령 실행이 차단(exit 5)** 된다. 따라서 이 잡은 **self-hosted 러너
+  #    (사용자 PC 등 화이트리스트된 IP)** 에서만 동작한다. 기본은 꺼짐 — 아래 조건으로 활성:
+  #      1) Cafe24 콘솔에 러너 IP 를 SSH 허용 등록  2) self-hosted 러너 등록(그 머신)
+  #      3) 리포지토리 Variable  CAFE24_DEPLOY_ENABLED = true  설정  4) runs-on 을 self-hosted 로 변경
+  #      5) Secret CAFE24_SSH_KEY = ~/.ssh/cafe24_hevoca.pem 내용
+  #    (auto-on-push 를 포기하고 로컬에서 배포하려면 `npm run deploy` 스크립트 사용 — docs 참조.)
   deploy:
     needs: [unit, php-lint, e2e]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    runs-on: ubuntu-latest
+    if: >-
+      github.ref == 'refs/heads/main' && github.event_name == 'push'
+      && vars.CAFE24_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest   # self-hosted 러너 사용 시 여기를 [self-hosted, ...] 로 변경
     env:
       CAFE24_SSH_HOST: wemeetshop.mycafe24.com
       CAFE24_SSH_USER: wemeetshop
@@ -128,15 +131,10 @@ jobs:
           PORT: ${{ env.CAFE24_SSH_PORT }}
           DIR: ${{ env.CAFE24_DEPLOY_DIR }}
         run: |
-          set -uo pipefail
+          set -euo pipefail
           KEY="$HOME/.ssh/deploy_key"
-          echo "--- deploy_key: first line + line count ---"
-          head -1 "$KEY"; wc -l < "$KEY"
-          echo "--- known_hosts lines ---"; wc -l < ~/.ssh/known_hosts 2>/dev/null || echo "no known_hosts"
-          echo "--- ssh -v connectivity test (StrictHostKeyChecking=no) ---"
-          ssh -v -i "$KEY" -p "$PORT" -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=20 \
-            "$USER@$HOST" "echo REMOTE_OK; pwd" 2>&1 | grep -iE "REMOTE_OK|/home|Authenticated|Permission denied|Connection|refused|timed out|Host key|No route|banner|debug1: Server host key|debug1: Offering|invalid format|not accessible" | head -30
-          echo "ssh-test-exit=${PIPESTATUS[0]}"
+          ssh -i "$KEY" -p "$PORT" -o BatchMode=yes "$USER@$HOST" "mkdir -p $DIR"
+          tar czf - -C ._deploy . | ssh -i "$KEY" -p "$PORT" -o BatchMode=yes "$USER@$HOST" "tar xzf - -C $DIR"
 
       # 서버측 멱등 마이그레이션(mysql < migrate.sql). 실패 시 CI 빨강.
       - name: Apply DB migrations over SSH (idempotent)
