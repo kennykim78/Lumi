@@ -117,8 +117,10 @@ jobs:
           chmod +x ._deploy/sql/apply-migrations.sh
           echo "staged:"; find ._deploy -maxdepth 2 -type f | sort
 
-      # scp 업로드(rsync 부재). config.local.php 는 스테이징에 없어 서버 것 보존(삭제 안 함).
-      - name: Upload backend via scp
+      # tar over SSH 업로드(rsync 부재 · 재귀 scp 는 서버 SFTP 서브시스템/제한셸에서 exit 5 →
+      # tar 스트림이 가장 견고: SFTP 불필요, 배너는 client stderr 라 데이터 채널 무오염).
+      # config.local.php 는 스테이징에 없어 서버 것 보존(tar 는 삭제 안 함 · 덮어쓰기만).
+      - name: Upload backend via tar over SSH
         if: steps.check.outputs.enabled == 'true'
         env:
           HOST: ${{ env.CAFE24_SSH_HOST }}
@@ -126,9 +128,10 @@ jobs:
           PORT: ${{ env.CAFE24_SSH_PORT }}
           DIR: ${{ env.CAFE24_DEPLOY_DIR }}
         run: |
-          set -eu
-          ssh -i ~/.ssh/deploy_key -p "$PORT" "$USER@$HOST" "mkdir -p $DIR"
-          scp -i ~/.ssh/deploy_key -P "$PORT" -r ._deploy/. "$USER@$HOST:$DIR/"
+          set -euo pipefail
+          SSH="ssh -i ~/.ssh/deploy_key -p $PORT -o BatchMode=yes $USER@$HOST"
+          $SSH "mkdir -p $DIR"
+          tar czf - -C ._deploy . | $SSH "cd $DIR && tar xzf -"
 
       # 서버측 멱등 마이그레이션(mysql < migrate.sql). 실패 시 CI 빨강.
       - name: Apply DB migrations over SSH (idempotent)
