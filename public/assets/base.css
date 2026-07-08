@@ -1811,6 +1811,143 @@ svg {
   text-align: center;
 }
 
+/* ── V6-3b 설정 그룹 카드(comp 4e) — iOS 스타일 소제목 + 흰 카드 + 행 리스트 ──
+ * 그룹 = 회색 소제목 + 카드(행 사이 hairline divider). 행 = 라벨·값·chevron.
+ * 드릴다운 행 탭 → .settings-editor 인라인 편집 슬롯. 색 단독 아님(값 텍스트·aria 병기). */
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.settings-group__title {
+  color: var(--color-text-faint);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 0 var(--space-xs);
+}
+.settings-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-row);
+  overflow: hidden;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: 48px; /* 터치 타깃 하한(design §7.5) */
+  padding: 14px 18px;
+  margin: 0;
+  background: none;
+  border: none;
+  text-align: left;
+  color: var(--color-text);
+  text-decoration: none;
+  font: inherit;
+}
+.settings-row--tap {
+  cursor: pointer;
+}
+/* 행 사이 divider: 앞선 행(또는 열린 편집 슬롯) 다음의 행에만 상단 hairline. 첫 행은 없음. */
+.settings-card > .settings-row + .settings-row,
+.settings-card > .settings-editor + .settings-row {
+  border-top: 1px solid var(--color-border);
+}
+.settings-row__label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.settings-row__value {
+  color: var(--color-text-muted);
+  margin-left: auto;
+  text-align: right;
+}
+.settings-row__value--unset {
+  color: var(--color-text-faint);
+}
+.settings-row__chevron {
+  flex: 0 0 auto;
+  color: var(--color-text-faint);
+  font-size: var(--type-h2-size);
+  line-height: 1;
+}
+/* 위험 행(모든 데이터 삭제) — 라벨 caution 톤(색 단독 아님·"삭제" 라벨 병기). */
+.settings-row--danger .settings-row__label {
+  color: var(--token-caution-fg);
+}
+/* 토글 행 — 라벨(+힌트) 좌 · 스위치 우. */
+.settings-row--toggle {
+  cursor: pointer;
+}
+.settings-row__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.settings-row__hint {
+  color: var(--color-text-faint);
+}
+/* iOS 스타일 스위치(체크박스 재도색) — off=surface-alt, on=primary. knob 흰 원. */
+.settings-switch {
+  flex: 0 0 auto;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 44px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.settings-switch::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  transform: translateY(-50%);
+  transition: left 0.15s ease;
+}
+.settings-switch:checked {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.settings-switch:checked::after {
+  left: 21px;
+}
+.settings-switch:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+/* 드릴다운 편집 슬롯 — 카드 안 톤차 배경. 닫힘=hidden. */
+.settings-editor {
+  padding: var(--space-md) 18px 18px;
+  background-color: var(--color-surface-alt);
+}
+
+/* ── V6-3b People 상세 상단 내비(comp 4d) — ‹ 뒤로 + 중앙 라벨 ── */
+.detail-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  align-self: flex-start;
+}
+.detail-nav__chevron {
+  font-size: var(--type-h1-size);
+  line-height: 1;
+}
+
 /* 상세 하단 삭제 — caution 톤(색 단독 아님·"삭제" 라벨 병기). comp 4e "모든 데이터 삭제" 언어. */
 .person-delete-btn {
   color: var(--token-caution-fg);

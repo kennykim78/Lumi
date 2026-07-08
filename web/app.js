@@ -5028,6 +5028,16 @@ function peopleAddForm(onDone) {
  *   bestEffortSync·공유 표면·GA4·URL 미유입(제3자 데이터 최소화·PDPL). */
 /* P7 정원 헤더 — 아바타(이름 이니셜·오늘 밴드색) + 표시명(h1) + 관계 칩(pill). CRM 라벨 대신 관계 일기의 표지.
  * P3(comp 4d): 아바타 = 목록 행과 동일 언어(밴드색). band 없으면 중립. 색 단독 금지 → 이름·점수 텍스트 병기. */
+/* V6-3b 상세 상단 뒤로 내비(comp 4d "‹ 사람") — 목록(#/people)으로 복귀. 라우팅 무변경. */
+function detailBackNav() {
+  const nav = el('a', 'detail-nav tap');
+  nav.href = '#/people';
+  const chev = el('span', 'detail-nav__chevron', '‹');
+  chev.setAttribute('aria-hidden', 'true');
+  nav.append(chev, el('span', 't-body', t('personDetail.back')));
+  return nav;
+}
+
 function personDetailHeader(name, relation, band, birth) {
   const head = el('div', 'person-detail-head');
   head.appendChild(personAvatar(name, band, 'person-avatar--lg'));
@@ -5045,7 +5055,7 @@ function personDetailHeader(name, relation, band, birth) {
   return head;
 }
 
-/* P3 사람 삭제(상세 하단) — 2단계 확인(settingsDeleteSection 패턴 재사용). 되돌릴 수 없음 안내.
+/* P3 사람 삭제(상세 하단) — 2단계 확인 패턴(설정 데이터 삭제와 동일). 되돌릴 수 없음 안내.
  * 목록 행이 전부 탭 가능해지며 삭제를 여기로 이동(오탭 삭제 방지·행 클린). 확정 시 목록으로 복귀. */
 function personDeleteSection(id) {
   const section = el('section', 'stack--tight stack');
@@ -5097,6 +5107,9 @@ function renderPersonDetail(id) {
     const level = resolutionOf(fresh);
     const rank = levelRank(level);
     wrap.replaceChildren();
+
+    // V6-3b comp 4d: 상단 뒤로 내비(‹ 사람). 상세=스택 푸시 언어(목록으로 복귀).
+    wrap.appendChild(detailBackNav());
 
     const self = getSelfPerson();
     // 아바타 밴드색 = 오늘 케미 밴드(self × 사람). fillPersonTodaySignal 과 동일 memo 키로 중복계산 0.
@@ -5467,308 +5480,372 @@ function personLinksSection(self, personRaw, id) {
 }
 
 /**
- * S7 설정(T3 실화면) — 언어 전환·매운맛 옵트아웃·내 생일 수정·데이터 삭제·정책 링크.
+ * S7 설정(T3 실화면·V6-3b comp 4e 충실 복제) — iOS 스타일 그룹 카드 4개.
+ *   ① 내 정보(생일·이름·성별·생시 행 → 인라인 드릴다운 편집) ② 앱(언어·매운맛 토글)
+ *   ③ 데이터(내보내기·모든 데이터 삭제) ④ 정보(이용약관·개인정보처리방침) + 버전 푸터.
+ * ★ 표시 계층만: 저장 경로·핸들러는 기존 그대로 재사용(getSoloUser·setSelfName·setSelfGender·
+ *   setSelfBirthHour·setLanguage·setSpicyOptOut·exportLocalData·deletePerson·clearAllLocal).
  * 불변 #2: 모든 문자열 t(). #5: 생일은 "선입력"이 아니라 기존값 편집(홈 폼 아님).
+ * ★ PII 로컬 전용(불변 #1/#3): 생일·이름·성별·생시 전부 서버/엔진/GA4 미유입.
  */
 function renderSettings() {
   const wrap = el('section', 'stack--loose stack');
   wrap.appendChild(screenHeader(t('settings.title')));
-
-  // W6-3 내 정보 그룹(상단 묶음) — 온보딩(renderOnboardingProfile)과 동일한 4필드
-  //   왕복 일관: 생년월일 · 이름 · 성별 · 태어난 시. 전부 로컬 전용(서버 0 · 불변 #3 PII).
-  const myInfo = el('section', 'stack--loose stack');
-  myInfo.appendChild(el('h2', 't-h1', t('settings.myInfo')));
-  myInfo.appendChild(settingsSelfBirthSection());
-  myInfo.appendChild(settingsSelfNameSection());
-  myInfo.appendChild(settingsGenderSection());
-  wrap.appendChild(myInfo);
-
-  wrap.appendChild(settingsLanguageSection());
-  wrap.appendChild(settingsSpicySection());
-  // 데이터 그룹(comp 4e): 내보내기 → 모든 데이터 삭제.
-  wrap.appendChild(settingsExportSection()); // (A) V6-3 로컬 데이터 내보내기(서버 미전송)
-  wrap.appendChild(settingsDeleteSection());
-  // 정보 그룹(comp 4e): 이용약관 → 개인정보처리방침.
-  wrap.appendChild(settingsTermsLink()); // (B) V6-3 이용약관 라우트
-  wrap.appendChild(settingsPrivacyLink());
-  // (C) V6-3 버전 푸터 — "yeona {ENGINE_VERSION}" 중앙 캡션(최하단).
+  wrap.appendChild(settingsInfoGroup());
+  wrap.appendChild(settingsAppGroup());
+  wrap.appendChild(settingsDataGroup());
+  wrap.appendChild(settingsInfoLinksGroup());
+  // 버전 푸터 — "yeona {ENGINE_VERSION}" 중앙 캡션(최하단).
   wrap.appendChild(settingsVersionFooter());
-
   return wrap;
 }
 
-/**
- * (A) 데이터 내보내기 — 이 기기의 lumi:* 로컬 데이터를 JSON 파일로 다운로드.
- * ★ 서버 미전송(불변 #5 PII 로컬): exportLocalData 는 fetch/XHR/sendBeacon 미사용 —
- *   Blob URL + a[download] 로만 동작. 파일명 yeona-data-YYYYMMDD.json.
- */
-function settingsExportSection() {
-  const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('settings.exportData')));
-  section.appendChild(el('p', 't-caption t-muted', t('settings.exportHint')));
-
-  const btn = el('button', 'btn btn--ghost tap', t('settings.exportData'));
-  btn.type = 'button';
-  section.appendChild(btn);
-
-  const note = el('p', 'form-note');
-  note.hidden = true;
-  section.appendChild(note);
-
-  btn.addEventListener('click', () => {
-    const ok = exportLocalData();
-    note.hidden = false;
-    note.textContent = ok ? t('settings.exportDone') : t('settings.exportFailed');
-  });
-  return section;
+/* 그룹 컨테이너(comp 4e) — 소제목(회색 캡션) + 흰 카드(행 사이 hairline divider). */
+function settingsGroup(titleKey) {
+  const group = el('div', 'settings-group');
+  group.appendChild(el('div', 'settings-group__title t-caption', t(titleKey)));
+  const card = el('div', 'settings-card');
+  group.appendChild(card);
+  return { group, card };
 }
 
-/** (B) 이용약관 링크 — 신규 라우트 '#/legal/terms'(renderTerms). */
-function settingsTermsLink() {
-  const section = el('section', 'stack--tight stack');
-  const link = el('a', 't-body', t('settings.terms'));
-  link.href = '#/legal/terms';
-  section.appendChild(link);
-  return section;
+/* 드릴다운 행(comp 4e) — 라벨 + 현재 값 + chevron. 탭 → 인라인 편집 슬롯 토글.
+ * getValue()→{text,unset}: 값 표시(미설정이면 faint). buildEditor(refresh): 편집 UI(저장 시 refresh 로 값 갱신). */
+function settingsDrilldownRow(card, { labelKey, getValue, buildEditor }) {
+  const row = el('button', 'settings-row settings-row--tap tap');
+  row.type = 'button';
+  row.setAttribute('aria-expanded', 'false');
+  row.appendChild(el('span', 'settings-row__label t-body', t(labelKey)));
+  const val = el('span', 'settings-row__value t-body');
+  row.appendChild(val);
+  const chev = el('span', 'settings-row__chevron', '›');
+  chev.setAttribute('aria-hidden', 'true');
+  row.appendChild(chev);
+
+  const editor = el('div', 'settings-editor');
+  editor.hidden = true;
+
+  const applyValue = () => {
+    const v = getValue() || { text: '', unset: false };
+    val.textContent = v.text;
+    val.classList.toggle('settings-row__value--unset', !!v.unset);
+  };
+  applyValue();
+
+  row.addEventListener('click', () => {
+    const open = editor.hidden;
+    if (open && !editor.dataset.built) {
+      editor.appendChild(buildEditor(applyValue));
+      editor.dataset.built = '1';
+    }
+    editor.hidden = !open;
+    row.setAttribute('aria-expanded', String(open));
+  });
+  card.append(row, editor);
+}
+
+/* 링크 행(comp 4e 정보 그룹) — a[href] + chevron. danger 옵션(위험 라벨색). */
+function settingsLinkRow(card, { labelKey, href, danger }) {
+  const row = el('a', 'settings-row settings-row--tap tap' + (danger ? ' settings-row--danger' : ''));
+  row.href = href;
+  row.appendChild(el('span', 'settings-row__label t-body', t(labelKey)));
+  const chev = el('span', 'settings-row__chevron', '›');
+  chev.setAttribute('aria-hidden', 'true');
+  row.appendChild(chev);
+  card.appendChild(row);
+}
+
+/* 토글 행(comp 4e 앱 그룹) — 라벨(+힌트) 좌 · iOS 스타일 스위치 우. 색 단독 아님(체크박스 role). */
+function settingsToggleRow(card, { labelKey, hintKey, checked, onChange }) {
+  const row = el('label', 'settings-row settings-row--toggle');
+  const text = el('span', 'settings-row__text');
+  text.appendChild(el('span', 'settings-row__label t-body', t(labelKey)));
+  if (hintKey) text.appendChild(el('span', 'settings-row__hint t-caption t-faint', t(hintKey)));
+  row.appendChild(text);
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.className = 'settings-switch';
+  input.checked = !!checked;
+  input.setAttribute('aria-label', t(labelKey));
+  input.addEventListener('change', () => onChange(input.checked));
+  row.appendChild(input);
+  card.appendChild(row);
+}
+
+/* 태어난 시(0..23) → 시진 라벨(간지 시지 블록). 숫자 아니면 "몰라요". 표시 전용(엔진 무접촉). */
+function settingsHourLabel(h) {
+  if (typeof h === 'number') {
+    const labels = t('saju.hourOptions');
+    const idx = ((h + 1) >> 1) % 12;
+    if (Array.isArray(labels) && labels[idx]) return labels[idx];
+  }
+  return t('saju.hourUnknown');
+}
+/* 'YYYY-MM-DD' → 'YYYY. MM. DD'(comp 4e). 없으면 null. */
+function settingsBirthLabel(b) {
+  if (!b) return null;
+  const [y, m, d] = String(b).split('-');
+  return y && m && d ? `${y}. ${m}. ${d}` : b;
+}
+
+/* ① 내 정보 그룹 — 생일·이름·성별·생시(각 행 드릴다운 편집). 전부 로컬 전용. */
+function settingsInfoGroup() {
+  const { group, card } = settingsGroup('settings.myInfo');
+
+  // 생일 — date input + 저장(getSoloUser 가 setSelfBirth 부산물 저장).
+  settingsDrilldownRow(card, {
+    labelKey: 'settings.rowBirth',
+    getValue: () => {
+      const label = settingsBirthLabel(getSelfBirth());
+      return label ? { text: label } : { text: t('settings.notSet'), unset: true };
+    },
+    buildEditor: (refresh) => {
+      const box = el('div', 'stack--tight stack');
+      box.appendChild(el('p', 't-caption t-muted', t('settings.selfBirthHint')));
+      const input = el('input', 'input');
+      input.type = 'date';
+      const cur = getSelfBirth();
+      if (cur) input.value = cur;
+      box.appendChild(input);
+      const note = el('p', 'form-note');
+      note.hidden = true;
+      const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
+      saveBtn.type = 'button';
+      saveBtn.addEventListener('click', () => {
+        const birth = input.value;
+        if (!birth) { note.hidden = false; note.textContent = t('today.needBirth'); return; }
+        getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
+        note.hidden = false; note.textContent = t('settings.selfBirthSaved');
+        refresh();
+      });
+      box.append(saveBtn, note);
+      return box;
+    },
+  });
+
+  // 부르는 이름 — text input + 저장(setSelfName · 폴백 "나").
+  settingsDrilldownRow(card, {
+    labelKey: 'settings.rowName',
+    getValue: () => {
+      const nm = getSelfName();
+      return nm && nm !== 'skip' ? { text: nm } : { text: t('me'), unset: true };
+    },
+    buildEditor: (refresh) => {
+      const box = el('div', 'stack--tight stack');
+      box.appendChild(el('p', 't-caption t-muted', t('settings.selfNameHint')));
+      const input = el('input', 'input');
+      input.type = 'text';
+      input.autocomplete = 'off';
+      input.setAttribute('aria-label', t('settings.rowName'));
+      input.placeholder = t('me');
+      const cur = getSelfName();
+      if (cur && cur !== 'skip') input.value = cur;
+      box.appendChild(input);
+      const note = el('p', 'form-note');
+      note.hidden = true;
+      const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
+      saveBtn.type = 'button';
+      saveBtn.addEventListener('click', () => {
+        const v = input.value.trim();
+        setSelfName(v && v !== t('me') ? v : null);
+        note.hidden = false; note.textContent = t('settings.selfNameSaved');
+        refresh();
+      });
+      box.append(saveBtn, note);
+      return box;
+    },
+  });
+
+  // 성별 — select(선택 즉시 로컬 저장 · 서버/엔진 미전송).
+  settingsDrilldownRow(card, {
+    labelKey: 'settings.rowGender',
+    getValue: () => {
+      const g = getSelfGender();
+      const map = { male: 'gender.male', female: 'gender.female', other: 'gender.other', skip: 'gender.skip' };
+      return g && map[g] ? { text: t(map[g]) } : { text: t('gender.unset'), unset: true };
+    },
+    buildEditor: (refresh) => {
+      const box = el('div', 'stack--tight stack');
+      box.appendChild(el('p', 't-caption t-muted', t('settings.genderHint')));
+      const field = el('label', 'field');
+      field.appendChild(el('span', 'field__label', t('settings.rowGender')));
+      const select = el('select', 'input');
+      const current = getSelfGender();
+      const options = [
+        { value: '', labelKey: 'gender.unset' },
+        { value: 'male', labelKey: 'gender.male' },
+        { value: 'female', labelKey: 'gender.female' },
+        { value: 'other', labelKey: 'gender.other' },
+        { value: 'skip', labelKey: 'gender.skip' },
+      ];
+      for (const o of options) {
+        const opt = el('option', undefined, t(o.labelKey));
+        opt.value = o.value;
+        if ((current || '') === o.value) opt.selected = true;
+        select.appendChild(opt);
+      }
+      const note = el('p', 'form-note');
+      note.hidden = true;
+      select.addEventListener('change', () => {
+        setSelfGender(select.value === '' ? null : select.value);
+        note.hidden = false; note.textContent = t('settings.genderSaved');
+        refresh();
+      });
+      field.appendChild(select);
+      box.append(field, note);
+      return box;
+    },
+  });
+
+  // 태어난 시간 — HourSelect + 저장(setSelfBirthHour · 로컬 전용).
+  settingsDrilldownRow(card, {
+    labelKey: 'settings.rowHour',
+    getValue: () => {
+      const h = getSelfBirthHour();
+      return typeof h === 'number' ? { text: settingsHourLabel(h) } : { text: t('saju.hourUnknown'), unset: true };
+    },
+    buildEditor: (refresh) => {
+      const box = el('div', 'stack--tight stack');
+      box.appendChild(el('p', 't-caption t-muted', t('saju.hourPrompt')));
+      const hourCtl = HourSelect({
+        label: t('settings.selfHour'),
+        unknownLabel: t('saju.hourUnknown'),
+        options: buildHourOptions(),
+        value: getSelfBirthHour(),
+      });
+      box.appendChild(hourCtl.el);
+      const note = el('p', 'form-note');
+      note.hidden = true;
+      const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
+      saveBtn.type = 'button';
+      saveBtn.addEventListener('click', () => {
+        setSelfBirthHour(hourCtl.read());
+        note.hidden = false; note.textContent = t('settings.selfBirthSaved');
+        refresh();
+      });
+      box.append(saveBtn, note);
+      return box;
+    },
+  });
+
+  return group;
+}
+
+/* ② 앱 그룹 — 언어(드릴다운 select · 변경 시 재부팅) + 매운맛 카드 끄기(토글). */
+function settingsAppGroup() {
+  const { group, card } = settingsGroup('settings.groupApp');
+
+  settingsDrilldownRow(card, {
+    labelKey: 'settings.language',
+    getValue: () => ({ text: t(getLanguage() === 'vi' ? 'settings.langVi' : 'settings.langKo') }),
+    buildEditor: () => {
+      const field = el('label', 'field');
+      field.appendChild(el('span', 'field__label', t('settings.language')));
+      const select = el('select', 'input');
+      const current = getLanguage();
+      for (const lang of [
+        { value: 'ko', labelKey: 'settings.langKo' },
+        { value: 'vi', labelKey: 'settings.langVi' },
+      ]) {
+        const opt = el('option', undefined, t(lang.labelKey));
+        opt.value = lang.value;
+        if (lang.value === current) opt.selected = true;
+        select.appendChild(opt);
+      }
+      select.addEventListener('change', () => {
+        if (select.value === getLanguage()) return;
+        setLanguage(select.value);
+        if (typeof location !== 'undefined' && typeof location.reload === 'function') {
+          location.hash = '#/settings';
+          location.reload();
+        }
+      });
+      field.appendChild(select);
+      return field;
+    },
+  });
+
+  settingsToggleRow(card, {
+    labelKey: 'settings.spicyOptOut',
+    hintKey: 'settings.spicyOptOutHint',
+    checked: isSpicyOptedOut(),
+    onChange: (v) => setSpicyOptOut(v),
+  });
+
+  return group;
+}
+
+/* ③ 데이터 그룹 — 내보내기(로컬 JSON · 서버 미전송) + 모든 데이터 삭제(2단계 확인). */
+function settingsDataGroup() {
+  const { group, card } = settingsGroup('settings.groupData');
+
+  // 내보내기 — 탭 즉시 다운로드 + 결과 문구(값 슬롯 재사용).
+  const exportRow = el('button', 'settings-row settings-row--tap tap');
+  exportRow.type = 'button';
+  exportRow.appendChild(el('span', 'settings-row__label t-body', t('settings.exportData')));
+  const exportNote = el('span', 'settings-row__value t-body settings-row__value--unset', '');
+  exportRow.appendChild(exportNote);
+  const exportChev = el('span', 'settings-row__chevron', '›');
+  exportChev.setAttribute('aria-hidden', 'true');
+  exportRow.appendChild(exportChev);
+  exportRow.addEventListener('click', () => {
+    const ok = exportLocalData();
+    exportNote.textContent = ok ? t('settings.exportDone') : t('settings.exportFailed');
+  });
+  card.appendChild(exportRow);
+
+  // 모든 데이터 삭제 — danger 행 → 인라인 2단계 확인(deletePerson 전파 + clearAllLocal).
+  const delRow = el('button', 'settings-row settings-row--tap settings-row--danger tap');
+  delRow.type = 'button';
+  delRow.setAttribute('aria-expanded', 'false');
+  delRow.appendChild(el('span', 'settings-row__label t-body', t('settings.deleteData')));
+  const delChev = el('span', 'settings-row__chevron', '›');
+  delChev.setAttribute('aria-hidden', 'true');
+  delRow.appendChild(delChev);
+
+  const confirmBox = el('div', 'settings-editor');
+  confirmBox.hidden = true;
+  const inner = el('div', 'stack--tight stack');
+  inner.appendChild(el('p', 'form-note', t('settings.deleteConfirm')));
+  const confirmBtn = el('button', 'btn btn--primary btn--block tap', t('settings.deleteConfirmYes'));
+  confirmBtn.type = 'button';
+  const cancelBtn = el('button', 'btn btn--ghost tap', t('common.cancel'));
+  cancelBtn.type = 'button';
+  inner.append(confirmBtn, cancelBtn);
+  confirmBox.appendChild(inner);
+
+  delRow.addEventListener('click', () => {
+    const open = confirmBox.hidden;
+    confirmBox.hidden = !open;
+    delRow.setAttribute('aria-expanded', String(open));
+  });
+  cancelBtn.addEventListener('click', () => {
+    confirmBox.hidden = true;
+    delRow.setAttribute('aria-expanded', 'false');
+  });
+  confirmBtn.addEventListener('click', () => {
+    for (const p of listPeople()) {
+      if (p && p.id) deletePerson(p.id);
+    }
+    clearAllLocal();
+    location.hash = '#/';
+  });
+  card.append(delRow, confirmBox);
+
+  return group;
+}
+
+/* ④ 정보 그룹 — 이용약관 · 개인정보 처리방침(라우트 링크 행). */
+function settingsInfoLinksGroup() {
+  const { group, card } = settingsGroup('settings.groupInfo');
+  settingsLinkRow(card, { labelKey: 'settings.terms', href: '#/legal/terms' });
+  settingsLinkRow(card, { labelKey: 'settings.privacy', href: '#/legal/privacy' });
+  return group;
 }
 
 /** (C) 버전 푸터 — "yeona {ENGINE_VERSION}" 중앙 캡션. engine/version.js 재사용(신규 엔진 0). */
 function settingsVersionFooter() {
   return el('p', 't-caption t-faint settings-version', t('settings.version', { version: ENGINE_VERSION }));
-}
-
-/** (a) 언어 전환 ko↔vi — 선택 즉시 저장 후 재부팅(location.reload)으로 사전 재적재. */
-function settingsLanguageSection() {
-  const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('settings.language')));
-
-  const field = el('label', 'field');
-  field.appendChild(el('span', 'field__label', t('settings.language')));
-  const select = el('select', 'input');
-  const current = getLanguage();
-  for (const lang of [
-    { value: 'ko', labelKey: 'settings.langKo' },
-    { value: 'vi', labelKey: 'settings.langVi' },
-  ]) {
-    const opt = el('option', undefined, t(lang.labelKey));
-    opt.value = lang.value;
-    if (lang.value === current) opt.selected = true;
-    select.appendChild(opt);
-  }
-  select.addEventListener('change', () => {
-    if (select.value === getLanguage()) return;
-    // 선호 저장 → 재부팅해 initI18n 이 저장된 언어로 사전 재적재(즉시 반영).
-    setLanguage(select.value);
-    if (typeof location !== 'undefined' && typeof location.reload === 'function') {
-      location.hash = '#/settings';
-      location.reload();
-    }
-  });
-  field.appendChild(select);
-  section.appendChild(field);
-  return section;
-}
-
-/** (b) 매운맛(closeFriends/villain) 전역 옵트아웃 토글. */
-function settingsSpicySection() {
-  const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('settings.spicyOptOut')));
-
-  const toggleRow = el('label', 'toggle-row');
-  const toggle = document.createElement('input');
-  toggle.type = 'checkbox';
-  toggle.className = 'toggle-row__input';
-  toggle.checked = isSpicyOptedOut();
-  const label = el('span', 'toggle-row__label t-label', t('settings.spicyOptOut'));
-  const hint = el('span', 'toggle-row__hint t-caption t-faint', t('settings.spicyOptOutHint'));
-  const text = el('span', 'stack--tight stack');
-  text.append(label, hint);
-  toggleRow.append(toggle, text);
-  toggle.addEventListener('change', () => setSpicyOptOut(toggle.checked));
-  section.appendChild(toggleRow);
-  return section;
-}
-
-/**
- * (c) 내 생일 수정 — getSelfBirth 현재값 표시 + <input type=date> 편집.
- * 저장은 getSoloUser(birth) 재사용(SELF_BIRTH_KEY 갱신 부산물). 불변 #5: 기존값 편집.
- */
-function settingsSelfBirthSection() {
-  const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('settings.selfBirth')));
-  section.appendChild(el('p', 't-caption t-muted', t('settings.selfBirthHint')));
-
-  const field = el('label', 'field');
-  field.appendChild(el('span', 'field__label', t('birth.label')));
-  const input = el('input', 'input');
-  input.type = 'date';
-  const current = getSelfBirth();
-  if (current) input.value = current;
-  field.appendChild(input);
-  section.appendChild(field);
-
-  // 생시(선택 · P5) — 현재값 프리셀렉트(모름 포함). 조회·변경·모름 전환 가능(불변 #5).
-  const hourCtl = HourSelect({
-    label: t('settings.selfHour'),
-    unknownLabel: t('saju.hourUnknown'),
-    options: buildHourOptions(),
-    value: getSelfBirthHour(),
-  });
-  section.appendChild(hourCtl.el);
-  // W6-3 생시 입력 유도 카피(사다리 L4 문법 재사용 · "태어난 시를 알면 4주 사주가 완성돼요").
-  section.appendChild(el('p', 't-caption t-faint', t('saju.hourPrompt')));
-
-  const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
-  saveBtn.type = 'button';
-  section.appendChild(saveBtn);
-
-  const note = el('p', 'form-note');
-  note.hidden = true;
-  section.appendChild(note);
-
-  saveBtn.addEventListener('click', () => {
-    const birth = input.value;
-    if (!birth) {
-      note.hidden = false;
-      note.textContent = t('today.needBirth');
-      return;
-    }
-    // getSoloUser(birth) 가 setSelfBirth 를 부산물로 호출 → SELF_BIRTH_KEY 갱신.
-    getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
-    // 생시 저장(로컬 전용 · 서버 미전송). 시진 → 숫자, 모름 → 'unknown', 미선택 → 초기화.
-    setSelfBirthHour(hourCtl.read());
-    note.hidden = false;
-    note.textContent = t('settings.selfBirthSaved');
-  });
-
-  return section;
-}
-
-/**
- * (c-2) 내 성별 편집 — getSelfGender 현재값 프리셀렉트 + 선택/비움(불변 #5 강요 0).
- * ★ PII·불변 #1: 성별은 로컬 전용(setSelfGender)·서버 미전송·엔진 미진입 — 오직 친목/소개팅
- *   프레이밍 문구 선택에만 쓰인다. 선택 즉시 로컬 저장(재부팅 불필요).
- */
-function settingsGenderSection() {
-  const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('settings.gender')));
-  section.appendChild(el('p', 't-caption t-muted', t('settings.genderHint')));
-
-  const field = el('label', 'field');
-  field.appendChild(el('span', 'field__label', t('settings.gender')));
-  const select = el('select', 'input');
-  const current = getSelfGender(); // 'male'|'female'|'other'|'skip'|null
-  const options = [
-    { value: '', labelKey: 'gender.unset' },
-    { value: 'male', labelKey: 'gender.male' },
-    { value: 'female', labelKey: 'gender.female' },
-    { value: 'other', labelKey: 'gender.other' },
-    { value: 'skip', labelKey: 'gender.skip' },
-  ];
-  for (const o of options) {
-    const opt = el('option', undefined, t(o.labelKey));
-    opt.value = o.value;
-    if ((current || '') === o.value) opt.selected = true;
-    select.appendChild(opt);
-  }
-  const note = el('p', 'form-note');
-  note.hidden = true;
-  select.addEventListener('change', () => {
-    // 빈 값 → null(미질문 상태로 복귀), 그 외 → 로컬 저장(서버/엔진 미전송).
-    setSelfGender(select.value === '' ? null : select.value);
-    note.hidden = false;
-    note.textContent = t('settings.genderSaved');
-  });
-  field.appendChild(select);
-  section.appendChild(field);
-  section.appendChild(note);
-  return section;
-}
-
-/**
- * (c-3) 내 이름 편집(W6-3 필드 일치) — getSelfName 현재값 프리필 + 로컬 저장(불변 #5 강요 0).
- * ★ PII·불변 #1: 이름은 로컬 전용(setSelfName)·서버 미전송·엔진 미진입(수비학 digit 배열만) —
- *   표시명/수비학 이름수에만 쓰인다. 온보딩 nameLabel 과 동일 라벨(왕복 일관). 기본 폴백 "나".
- */
-function settingsSelfNameSection() {
-  const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('onboarding.nameLabel')));
-  section.appendChild(el('p', 't-caption t-muted', t('settings.selfNameHint')));
-
-  const field = el('label', 'field');
-  field.appendChild(el('span', 'field__label', t('onboarding.nameLabel')));
-  const input = el('input', 'input');
-  input.type = 'text';
-  input.autocomplete = 'off';
-  input.setAttribute('aria-label', t('onboarding.nameLabel'));
-  input.placeholder = t('me'); // 기본값 "나"(수정 가능)
-  const current = getSelfName(); // null | 'skip' | 문자열
-  if (current && current !== 'skip') input.value = current;
-  field.appendChild(input);
-  section.appendChild(field);
-
-  const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
-  saveBtn.type = 'button';
-  section.appendChild(saveBtn);
-
-  const note = el('p', 'form-note');
-  note.hidden = true;
-  section.appendChild(note);
-
-  saveBtn.addEventListener('click', () => {
-    const v = input.value.trim();
-    // 비우거나 "나" → 저장값 제거(폴백 "나"로 복귀 · 온보딩 규약 일치). 그 외 → 로컬 저장.
-    setSelfName(v && v !== t('me') ? v : null);
-    note.hidden = false;
-    note.textContent = t('settings.selfNameSaved');
-  });
-
-  return section;
-}
-
-/**
- * (d) 데이터 삭제 — 확인 스텝 후 로컬 lumi:* 키 전체 삭제 + 저장된 사람은 deletePerson
- * (서버 전파 포함)로 각각 삭제 → 홈 콜드 복귀. 되돌릴 수 없음 안내(t()).
- */
-function settingsDeleteSection() {
-  const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('settings.deleteData')));
-  section.appendChild(el('p', 't-caption t-muted', t('settings.deleteHint')));
-
-  const btn = el('button', 'btn btn--ghost tap', t('settings.deleteData'));
-  btn.type = 'button';
-  section.appendChild(btn);
-
-  // 확인 스텝(2단계): 첫 탭 → 확인 문구 + 확정/취소 노출.
-  const confirmBox = el('div', 'stack--tight stack');
-  confirmBox.hidden = true;
-  confirmBox.appendChild(el('p', 'form-note', t('settings.deleteConfirm')));
-  const confirmBtn = el('button', 'btn btn--primary btn--block tap', t('settings.deleteConfirmYes'));
-  confirmBtn.type = 'button';
-  const cancelBtn = el('button', 'btn btn--ghost tap', t('common.cancel'));
-  cancelBtn.type = 'button';
-  confirmBox.append(confirmBtn, cancelBtn);
-  section.appendChild(confirmBox);
-
-  btn.addEventListener('click', () => {
-    confirmBox.hidden = false;
-    btn.hidden = true;
-  });
-  cancelBtn.addEventListener('click', () => {
-    confirmBox.hidden = true;
-    btn.hidden = false;
-  });
-  confirmBtn.addEventListener('click', () => {
-    // 저장된 사람은 서버 전파 포함 삭제(deletePerson) → 그 뒤 로컬 lumi:* 전체 제거.
-    for (const p of listPeople()) {
-      if (p && p.id) deletePerson(p.id);
-    }
-    clearAllLocal();
-    // 홈 콜드 복귀(재부팅 없이 라우팅만; 새 anon id 는 다음 접근에서 lazy 재생성).
-    location.hash = '#/';
-  });
-
-  return section;
 }
 
 /** 로컬 'lumi:*' 키 전체 삭제(throw 0). 데이터 삭제 확정 시 호출. */
@@ -5796,15 +5873,6 @@ function clearAllLocal() {
   } catch {
     /* 삭제 실패는 무음(부분 삭제라도 진행) */
   }
-}
-
-/** (e) 개인정보처리방침 링크(T4 라우트 생성 예정) — href '#/legal/privacy'. */
-function settingsPrivacyLink() {
-  const section = el('section', 'stack--tight stack');
-  const link = el('a', 't-body', t('settings.privacy'));
-  link.href = '#/legal/privacy';
-  section.appendChild(link);
-  return section;
 }
 
 // (W6-1) 구 연령 동의 게이트 renderAgeGate 는 온보딩(renderOnboardingProfile)의 생년 기반
