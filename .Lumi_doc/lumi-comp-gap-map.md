@@ -3,14 +3,12 @@
 > 작성: 2026-07-08 · 근거: `lumi-workorder-v6.md` V6-0 · 방식: **diff 기반**(이미 일치분 재작업 금지)
 > 대상 컴프(SSOT): `Yeona Redesign.dc.html` — 14 화면(2b=레퍼런스 제외 시 13)
 
-## ⚠️ 컴프 소스 = 로컬 스냅샷 폴백 (버전 대조 불가)
+## ✅ 컴프 소스 = 라이브 재대조 완료 (로컬 == 라이브 바이트 동일)
 
-- **폴백 사용 기록:** claude-design MCP 라이브 접근이 이 세션 권한 모드에서 **두 인터랙티브 게이트**로 막힘 —
-  ① `.mcp.json` 서버 신뢰 승인 미로드(`hasTrustDialogAccepted:false`, 설정 파일에 `enabledMcpjsonServers` 추가했으나 세션 재시작 필요),
-  ② 디자인 API 접근 동의(`/design consent`) 미승인("can't be approved automatically in this permission mode").
-  → 사용자 결정(2026-07-08): **로컬 폴백 진행**.
-- **SSOT 확정:** `.Lumi_doc/Yeona Claude 디자인 제작-handoff/yeona-claude/project/Yeona Redesign.dc.html` (Jul 7, 785줄). `_comp-import/`에 스테이징 복사.
-- **버전 대조 결과:** ❌ **불가** — 라이브가 더 최신일 가능성 배제 못 함. **추후 라이브 연결 시(재시작+consent) 재대조 필요.** (라이브 turn 인덱스가 로컬보다 많을 수 있음 — 로컬엔 turn-1에 1a/1b/1c가 없고 1d/1e만 존재, 상위 turn 헤더가 `1b`를 참조 → 초기 turn 일부가 이 스냅샷에 누락됐을 수 있음.)
+- **초기 폴백:** claude-design MCP 라이브 접근이 세션 권한 모드 2게이트(서버 신뢰 미로드 + `/design consent` 미승인)로 막혀 로컬 스냅샷 폴백으로 V6 진행(사용자 결정 2026-07-08).
+- **라이브 재대조(2026-07-08 · consent 부여 후):** `mcp__claude_design__read_file`로 라이브 `Yeona Redesign.dc.html`(132042 bytes) 취득 → 로컬 스냅샷과 **md5 diff = 완전 동일**(유일 차이=디코드 트레일링 개행 1바이트 아티팩트). **라이브에 신규 turn/화면·변경 섹션 0 — Jul-7 이후 미변경.**
+- **결론:** 폴백이 라이브 SSOT와 일치 → **V6 정렬 재작업 불필요.** (turn-1에 1a~1c 부재는 이 .dc.html 아티팩트 자체가 1d/1e만 포함한 것 — 라이브도 동일. 이전 디자인 대화 turn 화면은 이 단일 파일에 미저장이며 별도 산출물 아님.)
+- **SSOT:** `_comp-import/Yeona Redesign.dc.html`(= 라이브 = 핸드오프 스냅샷, md5 6770ea10…). 라이브 디코드본 `_comp-import/live-Yeona-Redesign.dc.html`(대조 증거).
 
 ## 색 매핑 상태 (SSOT 위계 3조)
 
@@ -82,7 +80,7 @@
 | V6-5 | (코드 0) | **콘텐츠 감사 완료** — daily-people :approach 12·friend.trait 10·dateTemp 6×3·dateLock·welcome/empty 전부 목표 충족(P8/P9+V6-2/V6-4). **증량 불필요**·vi 스텁 등록·brand §5 린트 통과 |
 
 - **불변 준수:** engine/ diff = `b6831dd..HEAD` **공백**(전 웨이브 무변경) · 퍼널/시드/가격 회귀 0 · 인라인 hex 0 · 시각화 전속 유지 · 각 웨이브 qa-verifier 적대검증 통과.
-- **잔여 부채:** vi [VI-TODO] 신규 셀(B8) · 약관 본문 LEGAL-REVIEW 초안(B7) · 3d 모임보드·리포트·api 픽셀은 배포 스모크(로컬 php 부재) · softRevealFull(멀티 date) 6블록 미적용(후속) · **라이브 컴프 재대조**(MCP 재연결 시).
+- **잔여 부채:** vi [VI-TODO] 신규 셀(B8) · 약관 본문 LEGAL-REVIEW 초안(B7) · 3d 모임보드·리포트·api 픽셀은 배포 스모크(로컬 php 부재) · softRevealFull(멀티 date) 6블록 미적용(후속). ~~라이브 컴프 재대조~~ **✅ 완료(라이브==로컬 바이트 동일)**.
 - **[컴프|구현] 캡처:** `_workspace/v6-1-captures/` — comp/impl 1d·3a·3b·3c·4b·4d·4e (+comp 3d·1e).
 
 ## 완료 판정 (V6-0)
