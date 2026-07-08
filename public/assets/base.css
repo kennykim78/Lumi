@@ -1113,6 +1113,26 @@ svg {
   white-space: nowrap;
 }
 
+/* ── v5 §C 친목 히어로 — 성향 케미 카드 2장(플레이풀·카드형) ──────────
+ * 소개팅 5축 정렬막대와 시각화 텍스처를 분리(가드레일 "같은 시각화 금지"). 알약형 라운드·surface-alt.
+ * 인라인 hex 0(토큰만). 좁은 폭(430)에서 2열, 긴 문구는 자연 줄바꿈. */
+.trait-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm);
+}
+.trait-cards > .trait-card:only-child {
+  grid-column: 1 / -1;
+}
+.trait-card {
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-alt);
+}
+.trait-card > p {
+  margin: 0;
+}
+
 /* ── SavePersonRow — 결과 하단 저장 액션(불변 #5·부산물) ────────── */
 /* surface-alt 보조 박스. 이름 + relation 셀렉트 + ghost 저장 버튼. 강요 UI 아님. */
 .save-person-row {

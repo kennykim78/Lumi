@@ -1549,6 +1549,43 @@ function friendGenderSection(friend, sortedKey, ctx) {
   return section;
 }
 
+/**
+ * v5 §C 친목 히어로 — 성향 케미 카드 2장(플레이풀·카드형). 5축 정렬막대(=소개팅 전속·가드레일)와
+ * 시각화를 분리해 두 화면이 다른 공간으로 읽히게 한다. friend.trait 풀에서 결정론 2줄 픽(중복 회피).
+ * 카드 텍스처(box-alt 그리드)로 소개팅 막대와 구분. 풀 1개면 1장(graceful). 하드코딩 0(scenario.sec.trait).
+ * ★ 시드/결정론: 첫 카드 salt='friend:trait:'(기존 성향줄과 동일 — 문구 일관)·둘째 salt='friend:trait2:'.
+ * @param {object|null} friend scenario.friend 팩
+ * @param {string} sortedKey 정렬 페어 키
+ * @param {string} ctx date
+ * @returns {HTMLElement|null}
+ */
+function friendTraitCards(friend, sortedKey, ctx) {
+  const pool = friend && Array.isArray(friend.trait) ? friend.trait : [];
+  if (pool.length === 0) return null;
+  const first = pickSeededLine(pool, hashSeed('friend:trait:' + sortedKey + ':' + ctx));
+  const lines = [first];
+  if (pool.length > 1) {
+    let second = pickSeededLine(pool, hashSeed('friend:trait2:' + sortedKey + ':' + ctx));
+    if (second === first) {
+      // 충돌 시 첫 인덱스+1로 결정론 회피(다른 카드 보장).
+      const idx = ((hashSeed('friend:trait:' + sortedKey + ':' + ctx) % pool.length) + pool.length) % pool.length;
+      second = pool[(idx + 1) % pool.length];
+    }
+    lines.push(second);
+  }
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('signal.friend.traits')));
+  const grid = el('div', 'trait-cards');
+  const lang = getLanguage();
+  for (const line of lines) {
+    const card = el('div', 'trait-card');
+    card.appendChild(el('p', 't-body', applyLocaleText(line, lang)));
+    grid.appendChild(card);
+  }
+  section.appendChild(grid);
+  return section;
+}
+
 /* ── 회사(work) 전용 "오늘의 한 마디" 한 줄 섹션(P2-B1).
  * 결정론: date 시드로 고정(같은 날 동일). i18n 은 단일 문자열(today.workTip) — 하드코딩 0. */
 function workTipSection(date) {
@@ -2282,8 +2319,9 @@ async function startSoftLock(self, resultSlot, situation, selfDisplay) {
  * 케미(연애) 카드/5축 대신 우정 지수·동성/이성 친구·성향 궁합(우정)·오늘 할 것·소환 teaser.
  * ★ 결정론: salt(friend:trait: / friend:todo: + sortedKey + ':' + ctx) 고정 → 같은 페어·날이면
  *   두 진입(직접입력·소프트잠금 해금)이 동일 문구(엔진/시드 무접촉·generatePairwise score 순수 재사용).
- * ★ W2-2(memo 미렌더 해소): 계산되던 relationAxes(rax)가 bond 경로에서 버려지던 이슈 →
- *   우정 렌즈 5축 정렬막대(sortedBars) 히어로로 렌더. 방향 매핑은 signal.axesToBarItems(엔진 미러).
+ * ★ v5 §C 시각화 분리: 친목 히어로 = 우정 지수 게이지 + 성향 케미 카드 2장(friendTraitCards).
+ *   5축 정렬막대는 소개팅(date) 전속으로 되돌림(가드레일 "같은 시각화 금지"). ⇒ rax 는 이 경로에서
+ *   미사용(dead param — 호출부 시그니처 호환 위해 유지). 계산은 순수·결정론이라 부작용 0.
  * @param {{score:number, sortedKey:string, ctx:string, selfPersonForSummon:object, rax?:object, partnerName?:string}} args
  * @returns {Promise<HTMLElement[]>}
  */
@@ -2294,15 +2332,16 @@ async function bondFriendshipSections({ score, sortedKey, ctx, selfPersonForSumm
   // 리드(계약 3-①): 친구=논다. 리드 블록 고유 동사.
   const lead = leadSection('bond');
   if (lead) out.push(lead);
-  // 히어로(W2-2 · 계약 3-②): 우정 렌즈 5축 정렬막대(친목 전속 2곳 중 하나). rax 부재 시 스킵(graceful).
-  if (rax) out.push(axesBarsSection(rax, 'signal.friend.bars'));
+  // v5 §C 시각화 분리: 친목 히어로 = 우정 지수 게이지(단일 수치) + 성향 케미 카드 2장(플레이풀·카드형).
+  //   5축 정렬막대는 소개팅(date) 전속으로 되돌림 — 두 화면 시각화 상이(가드레일 "같은 시각화 금지").
+  //   rax 는 이 경로에서 미사용(전속 회복) · 계산은 순수·결정론이라 부작용 0.
   out.push(
     friendIndexSection(score, friend), // 우정 지수 게이지(단일 수치 예외 · 계약 3-②)
     friendGenderSection(friend, sortedKey, ctx) // 동성/이성 친구(성별 로컬·상대 임시·비저장)
   );
-  // 성향 궁합(우정 관점) — friend.trait 우정 렌즈 문구(연애 프레이밍 0).
-  const traitLine = pickSeededLine(friend && friend.trait, hashSeed('friend:trait:' + sortedKey + ':' + ctx));
-  if (traitLine) out.push(scenarioTextSection('scenario.sec.trait', traitLine));
+  // 성향 케미 카드 2장(우정 렌즈·연애 프레이밍 0) — friend.trait 결정론 2픽. 소개팅 막대와 텍스처로 구분.
+  const traitCards = friendTraitCards(friend, sortedKey, ctx);
+  if (traitCards) out.push(traitCards);
   // 오늘 친구와 하면 좋을 것 — friend.todo 격리 인덱스 픽.
   const todoLine = pickSeededLine(friend && friend.todo, hashSeed('friend:todo:' + sortedKey + ':' + ctx));
   if (todoLine) out.push(scenarioTextSection('scenario.sec.friendTodo', todoLine));
@@ -2358,7 +2397,7 @@ async function softRevealFull(room, resultSlot, situation) {
       sortedKey,
       ctx,
       selfPersonForSummon: selfP,
-      rax, // W2-2: 소프트잠금 해금도 5축 우정 렌즈 정렬막대 렌더(직접입력과 동일)
+      rax, // v5 §C: dead param(친목 시각화=성향카드2장 · 5축막대는 소개팅 전속). 시그니처 호환 유지.
       partnerName: partnerP.nickname,
       signals: friendMentSignals(selfP, partnerP, ctx, pairwise.score), // O6: 행동 카드 조건 셀 신호
     });
@@ -2404,6 +2443,12 @@ function renderCouple(query = {}) {
     situation === 'date' ? 'couple.titleDate' : situation === 'bond' ? 'couple.titleBond' : 'couple.title';
   const introKey =
     situation === 'date' ? 'couple.introDate' : situation === 'bond' ? 'couple.introBond' : 'couple.intro';
+  // v5 §C: "케미 보기" 통일 해체 — CTA·상대 라벨을 진입부터 어휘 분리(신호 어휘 규칙 signal.*).
+  //   친목=우정 케미(논다)·상대="친구" / 소개팅=설렘 시그널(다가간다)·상대="그 사람".
+  const revealKey =
+    situation === 'bond' ? 'signal.bond.cta' : situation === 'date' ? 'signal.date.cta' : 'couple.reveal';
+  const personBKey =
+    situation === 'bond' ? 'couple.partnerBond' : situation === 'date' ? 'couple.partnerDate' : 'couple.personB';
   const wrap = el('section', 'stack--loose stack');
   // P2 리디자인: 무드 헤더 블록(상황별 마스코트 — bond=구름·date=하트·work=블록·party=해).
   //   직접 진입(situation null)이면 콤프 3c 처럼 date(로즈·하트) 기본.
@@ -2429,7 +2474,7 @@ function renderCouple(query = {}) {
     max: coupleMax,
   });
   const inputB = BirthInput({
-    groupLabel: t('couple.personB'),
+    groupLabel: t(personBKey), // v5 §C: 친목="친구" · 소개팅="그 사람" · 직접="두 번째 사람"
     birthLabel: t('birth.label'),
     birthHint: t('birth.hint'),
     nicknameLabel: t('birth.nickname'),
@@ -2505,7 +2550,7 @@ function renderCouple(query = {}) {
   note.hidden = true;
   wrap.appendChild(note);
 
-  const cta = el('button', 'btn btn--primary btn--block tap', t('couple.reveal'));
+  const cta = el('button', 'btn btn--primary btn--block tap', t(revealKey)); // v5 §C CTA 분리
   cta.type = 'button';
   wrap.appendChild(cta);
 
@@ -2520,7 +2565,7 @@ function renderCouple(query = {}) {
   const rv = createResultView(wrap, {
     situation,
     onBack: () => {
-      cta.textContent = t('couple.reveal');
+      cta.textContent = t(revealKey); // v5 §C: 폼 복귀 시 분리된 CTA 라벨 원복
     },
   });
   const resultSlot = rv.resultSlot;
@@ -2596,7 +2641,7 @@ function renderCouple(query = {}) {
     const rawB = {
       id: `p:${b.birth}:${b.nickname}`,
       birth: b.birth,
-      nickname: b.nickname || t('couple.personB'),
+      nickname: b.nickname || t(personBKey), // v5 §C: 표시명 폴백도 상대 라벨 분리(친구/그 사람)
     };
     // 생시 스레딩(P5): 입력 생일이 이 기기의 self 생일과 일치하는 쪽만 birthHour 부착(리포트 4주).
     const pa = personFromRaw(withSelfHour(rawA));
@@ -2663,7 +2708,7 @@ function renderCouple(query = {}) {
         sortedKey,
         ctx,
         selfPersonForSummon: pa,
-        rax, // W2-2: 계산된 5축을 우정 렌즈 정렬막대 히어로로 렌더(memo 미렌더 해소)
+        rax, // v5 §C: dead param(친목 시각화=성향카드2장 · 5축막대는 소개팅 전속). 시그니처 호환 유지.
         partnerName: rawB.nickname,
         signals: friendMentSignals(pa, pb, ctx, pairwise.score), // O6: 행동 카드 조건 셀 신호
       });

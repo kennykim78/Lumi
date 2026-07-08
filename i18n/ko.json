@@ -203,6 +203,8 @@
     "dateFirstLine": "주말엔 보통 뭐 하면서 쉬세요?",
     "personA": "첫 번째 사람",
     "personB": "두 번째 사람",
+    "partnerBond": "친구",
+    "partnerDate": "그 사람",
     "reveal": "케미 보기",
     "again": "다시 해보기",
     "needBoth": "두 사람의 생년월일을 모두 넣어주세요",
@@ -461,7 +463,14 @@
       "locked": "깊은 신호 {n}개가 더 있어요"
     },
     "friend": {
-      "bars": "티키타카 신호"
+      "bars": "티키타카 신호",
+      "traits": "성향 케미"
+    },
+    "bond": {
+      "cta": "우정 케미 보기"
+    },
+    "date": {
+      "cta": "설렘 시그널 보기"
     },
     "wheel": {
       "title": "오늘의 기운 밸런스",

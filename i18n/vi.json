@@ -203,6 +203,8 @@
     "dateFirstLine": "[VI-TODO] 주말엔 보통 뭐 하면서 쉬세요?",
     "personA": "Người thứ nhất",
     "personB": "Người thứ hai",
+    "partnerBond": "Bạn bè",
+    "partnerDate": "Người ấy",
     "reveal": "Xem độ hợp",
     "again": "Thử lại",
     "needBoth": "Hãy nhập ngày sinh của cả hai người",
@@ -461,7 +463,14 @@
       "locked": "[VI-TODO] 깊은 신호 {n}개가 더 있어요"
     },
     "friend": {
-      "bars": "[VI-TODO] 티키타카 신호"
+      "bars": "[VI-TODO] 티키타카 신호",
+      "traits": "[VI-TODO] 성향 케미"
+    },
+    "bond": {
+      "cta": "[VI-TODO] 우정 케미 보기"
+    },
+    "date": {
+      "cta": "[VI-TODO] 설렘 시그널 보기"
     },
     "wheel": {
       "title": "[VI-TODO] 오늘의 기운 밸런스",
