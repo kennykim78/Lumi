@@ -55,6 +55,12 @@ svg {
   max-width: 100%;
 }
 
+/* [hidden] 강제 — .stack{display:flex} 등 author 규칙이 UA [hidden]{display:none} 을 이기는 문제 차단.
+ * 이게 없으면 el.hidden=true 여도 display 를 가진 요소(결과 뷰·폼)가 계속 보여 화면이 겹친다. */
+[hidden] {
+  display: none !important;
+}
+
 /* 숫자(점수·카운트)는 자릿수 고정 — tabular-nums(Android 명시). */
 .num {
   font-variant-numeric: var(--numeric-tabular);
