@@ -129,9 +129,11 @@ jobs:
           DIR: ${{ env.CAFE24_DEPLOY_DIR }}
         run: |
           set -euo pipefail
-          SSH="ssh -i ~/.ssh/deploy_key -p $PORT -o BatchMode=yes $USER@$HOST"
-          $SSH "mkdir -p $DIR"
-          tar czf - -C ._deploy . | $SSH "cd $DIR && tar xzf -"
+          # ★ 키 경로는 $HOME 로 절대화(변수/따옴표 안에서 ~ 미확장 함정 회피).
+          #   원격은 cd·&& 없이 tar -C 로 추출(제한셸 호환·실측 검증).
+          KEY="$HOME/.ssh/deploy_key"
+          ssh -i "$KEY" -p "$PORT" -o BatchMode=yes "$USER@$HOST" "mkdir -p $DIR"
+          tar czf - -C ._deploy . | ssh -i "$KEY" -p "$PORT" -o BatchMode=yes "$USER@$HOST" "tar xzf - -C $DIR"
 
       # 서버측 멱등 마이그레이션(mysql < migrate.sql). 실패 시 CI 빨강.
       - name: Apply DB migrations over SSH (idempotent)
@@ -143,4 +145,5 @@ jobs:
           DIR: ${{ env.CAFE24_DEPLOY_DIR }}
         run: |
           set -eu
-          ssh -i ~/.ssh/deploy_key -p "$PORT" "$USER@$HOST" "sh $DIR/sql/apply-migrations.sh"
+          KEY="$HOME/.ssh/deploy_key"
+          ssh -i "$KEY" -p "$PORT" -o BatchMode=yes "$USER@$HOST" "sh $DIR/sql/apply-migrations.sh"
