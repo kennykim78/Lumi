@@ -2,12 +2,15 @@
  * ReportView — 유료 관계 리포트(S · 결제 후) 실본문 카드.
  * 엔진 출력(PairwiseReport)을 소비만 한다(engine 로직 재구현 금지).
  *
- * W3-1 코치 모드/아카이브 모드 분리:
- *   ① 코치 TL;DR 카드(최상단) = 총점 게이지(ScoreGauge) + 한 줄 평결(hero) + 이번 주 행동 1
- *   ② 세 줄 요약(summary 발췌 또는 hero) + 행동 카드(advice 또는 dialog.recommend)
- *   ③ 그 아래 15섹션을 5그룹 <details> 접기(기본 overview·strengths 2그룹 펼침) — 전 섹션 접근(아카이브).
- *      그룹: overview(hero·breakdown·오행 다이어그램·summary) · strengths(strengths·frictions·reasons)
- *            · phases(love/friend/work) · advice(advice·dialog·hourHabit·numPair) · forecast(week/month·스파크라인)
+ * V6-4b 코치 모드(콤프 1e "유료 리포트 · 코치 모드" 구조 그대로):
+ *   ① 코치 TL;DR 히어로(최상단·유일 elevation.float) = 페어 마스코트 + "나 × 상대" 캡션 → eyebrow
+ *      "이번 주 코치 · {상대}님" → 점수행(밴드닷+큰숫자+등급) → 요약 문단(hero) → progress →
+ *      이번 주 행동 콜아웃(good bg + [복사]·report_coach_send 복사경로 재사용).
+ *   ② 3줄 요약 = 흰 카드 · 밴드닷 + reasons 상위 3의 첫 문장(발명 0 · reasons 부재 시 단일 문단 폴백).
+ *   ③ 그 아래 15섹션을 5그룹 <details> 접기(총평·시간의 흐름 2그룹 펼침) — 전 섹션 접근(아카이브).
+ *      그룹(콤프 매핑·KEY 보존): overview→총평(hero) · phases→시간의 흐름(스파크라인+주/달) ·
+ *      strengths→다섯 신호(breakdown·오행·근거) · advice→대화 가이드(advice·dialog) ·
+ *      forecast→기록(summary·strengths·frictions·국면·hourHabit·numPair).
  *   콘텐츠 삭제 0 — 기존 15섹션 본문은 그룹에 전량 보존, 재구성/접기만.
  *
  * W3-2 차트 3종(charts.js 순수 SVG · 리포트 전속): breakdown 5축=sortedBars ·
@@ -32,7 +35,7 @@
  * @param {string} [opts.hourBadge]  시주 정밀 배지(t('report.hourHabit.badge'))
  * @param {string} [opts.lensTitle]  카테고리 렌즈 콜아웃 제목 — report.lens 있을 때만
  * @param {string} [opts.focusBadge]  핵심 국면 배지 — lens.focus 매칭 phase 헤더에 1개
- * @param {Record<string,string>} [opts.coachLabels]  코치 TL;DR 라벨(tldrTitle·weekLabel·summaryTitle·actionTitle) + E-2 발신 CTA 라벨(sendLabel·copyLabel·copiedLabel·copyAriaLabel)
+ * @param {Record<string,string>} [opts.coachLabels]  코치 TL;DR 라벨(eyebrow="이번 주 코치 · {상대}님"·weekLabel·progressAria) + 콜아웃 복사 라벨(copyLabel·copiedLabel·copyAriaLabel · category:'report_coach_send' 재사용)
  * @param {string} [opts.locale]  콘텐츠 로케일(조사 해소 분기용) — 발신 CTA ActionMentCard 로 전달. 본문은 이미 해소됐으므로 사실상 no-op(안전)
  * @param {Record<string,string>} [opts.groupLabels]  섹션 그룹 제목(overview·strengths·phases·advice·forecast)
  * @param {object} [opts.chartLabels]  차트 라벨(breakdownAria·elementTitle·elementAria·elementLabels·forecastTitle·forecastAria)
@@ -43,7 +46,6 @@
  *   부재(비코치 caller) → 미렌더. 라벨/캡션은 호출부가 t() 로 주입(하드코딩 0·비PII).
  * @returns {HTMLElement}
  */
-import { ScoreGauge } from './ScoreGauge.js';
 import { sortedBars, elementDiagram, sparkline } from './charts.js';
 // 1e 코치 TL;DR progress bar 의 band 색 파생 — 엔진 무접촉(call-only · ScoreGauge 와 동일 파생원).
 import { toBand } from '../../engine/score.js';
@@ -135,6 +137,14 @@ export function ReportView(opts) {
     return block;
   }
 
+  /* ── 헬퍼: 문장 1개 발췌(3줄 요약용) — 첫 종결부호까지. 부재/무종결 → 원문 그대로(발명 0). ── */
+  function firstSentence(text) {
+    const s = String(text || '').trim();
+    if (!s) return '';
+    const parts = s.split(/(?<=[.!?。])\s+/);
+    return parts[0] || s;
+  }
+
   /* ── 헬퍼: 차트 홀더(순수 SVG 문자열을 innerHTML 로 주입). ─────────────────── */
   function chartHolder(svg) {
     const holder = document.createElement('div');
@@ -169,14 +179,19 @@ export function ReportView(opts) {
   }
 
   /* ══════════════════════════════════════════════════════════════════════
-   * ① 코치 TL;DR 카드 — 총점 게이지 + 한 줄 평결 + 이번 주 행동. 구매 직후 첫 화면.
+   * ① 코치 TL;DR 히어로(콤프 1e) — 리포트 유일의 elevation.float(선물처럼 살짝 떠오름).
+   *   페어 마스코트 + "나 × 상대" 캡션 → eyebrow → 점수행(밴드닷+큰숫자+등급) → 요약 문단
+   *   → progress → 이번 주 행동 콜아웃(good bg + 복사). 게이지(ScoreGauge)는 콤프대로 점수행으로 교체.
    * ══════════════════════════════════════════════════════════════════════ */
   const tldr = document.createElement('section');
   tldr.className = 'report-tldr card';
   tldr.id = `${uid}-tldr`;
 
-  // P4a 페어 마스코트(콤프 1e) — TL;DR 최상단에 self+target 마스코트 + "나 × 상대" 캡션.
-  //   heroMascots 있을 때만(유료 코치 리포트만 주입 · 비코치 caller → 미렌더·빈 블록 0).
+  const hasScore = typeof report.score === 'number' && Number.isFinite(report.score);
+  const band = hasScore ? toBand(report.score) : null;
+
+  // 페어 마스코트(콤프 1e) — self+target 마스코트 + "나 × 상대" 캡션. heroMascots 있을 때만
+  //   (유료 코치 리포트만 주입 · 비코치 caller → 미렌더·빈 블록 0). kind 문자열만·PII 미인지.
   if (heroMascots && heroMascots.self && heroMascots.target) {
     const pair = document.createElement('div');
     pair.className = 'report-tldr__pair';
@@ -198,30 +213,41 @@ export function ReportView(opts) {
     tldr.appendChild(pair);
   }
 
-  if (coachLabels.tldrTitle) {
-    const tt = document.createElement('div');
-    tt.className = 'report-tldr__title t-label t-muted';
-    tt.textContent = coachLabels.tldrTitle;
-    tldr.appendChild(tt);
+  // eyebrow "이번 주 코치 · {상대}님"(primary 700 · 콤프 1e). 호출부가 상대 표시명으로 이미 조립.
+  if (coachLabels.eyebrow) {
+    const eb = document.createElement('div');
+    eb.className = 'report-tldr__eyebrow t-label';
+    eb.textContent = coachLabels.eyebrow;
+    tldr.appendChild(eb);
   }
 
-  // ① 총점 게이지(ScoreGauge 재사용 — band 는 toBand(score) 파생·엔진 무접촉).
-  tldr.appendChild(
-    ScoreGauge({ score: report.score, bandLabel, size: 'display', ariaLabel: scoreLabel }),
-  );
+  // 점수행(콤프 1e) — 밴드 닷 + 큰 점수(t-display) + 등급 라벨. 색만 의미전달 금지(닷 옆 숫자·라벨 병기).
+  if (hasScore) {
+    const row = document.createElement('div');
+    row.className = 'report-tldr__score-row';
+    if (scoreLabel) row.setAttribute('aria-label', `${scoreLabel} ${report.score}`);
+    const dot = document.createElement('span');
+    dot.className = `band-dot-swatch band-dot-swatch--${band}`;
+    const num = document.createElement('span');
+    num.className = 'report-tldr__score num t-display';
+    num.textContent = String(report.score);
+    const tier = document.createElement('span');
+    tier.className = 'report-tldr__tier t-body t-muted';
+    tier.textContent = bandLabel ? bandLabel(band) : band;
+    row.append(dot, num, tier);
+    tldr.appendChild(row);
+  }
 
-  // ② 한 줄 평결(hero 재사용 · TL;DR 프레이밍 — 아카이브 hero 와 클래스 분리).
+  // 요약 문단(콤프 1e · 16px) = hero 총평 첫 문장(한 줄 평결). 아카이브 총평 그룹은 전문 보존.
   if (report.hero) {
-    const verdict = document.createElement('p');
-    verdict.className = 'report-tldr__verdict t-h2';
-    verdict.textContent = report.hero;
-    tldr.appendChild(verdict);
+    const summary = document.createElement('p');
+    summary.className = 'report-tldr__summary t-body-relaxed';
+    summary.textContent = firstSentence(report.hero);
+    tldr.appendChild(summary);
   }
 
-  // ③ 점수 progress bar(콤프 1e · 0-100 · band 데이터 색) — ScoreGauge 보완(대체 아님·순수 표시).
-  //    점수 비율 fill + 0/100 눈금 + aria(색만 의미전달 금지 → 위 게이지 숫자·band 라벨 병행).
-  if (typeof report.score === 'number' && Number.isFinite(report.score)) {
-    const band = toBand(report.score);
+  // progress bar(콤프 1e · 0-100 · 점수% · band 데이터 색) — 눈금 + aria(색만 의미전달 금지 → 점수행 병행).
+  if (hasScore) {
     const prog = document.createElement('div');
     prog.className = 'report-tldr__progress';
     const scale = document.createElement('div');
@@ -247,57 +273,70 @@ export function ReportView(opts) {
     tldr.appendChild(prog);
   }
 
-  // ④ 이번 주 행동 1(forecast.week 우선 · 없으면 dialog.recommend).
+  // 이번 주 행동 콜아웃(콤프 1e · good bg 카드 + 라벨 + 행동문 + [복사]).
+  //   복사 = 기존 report-coach-send/ActionMentCard 복사경로 재사용(category:'report_coach_send' 유지 →
+  //   GA4 계약 무변경). forecast.week 우선 · 없으면 dialog.recommend(레거시 발신 문장과 동일 소스).
   const weekAction = (report.forecast && report.forecast.week)
     || (report.dialog && report.dialog.recommend) || '';
   if (weekAction) {
-    const row = document.createElement('div');
-    row.className = 'report-tldr__action-row stack--tight stack';
-    const lab = document.createElement('div');
-    lab.className = 'report-tldr__action-label t-label';
-    lab.textContent = coachLabels.weekLabel || '';
-    const body = document.createElement('p');
-    body.className = 'report-tldr__action-body t-body-relaxed';
-    body.textContent = weekAction;
-    row.append(lab, body);
-    tldr.appendChild(row);
+    const callout = document.createElement('div');
+    callout.className = 'report-tldr__callout';
+    if (coachLabels.weekLabel) {
+      const lab = document.createElement('div');
+      lab.className = 'report-tldr__callout-label t-label';
+      lab.textContent = coachLabels.weekLabel;
+      callout.appendChild(lab);
+    }
+    callout.appendChild(
+      ActionMentCard({
+        mentText: weekAction,
+        copyText: weekAction,
+        locale,
+        title: '',
+        copyLabel: coachLabels.copyLabel || '',
+        copiedLabel: coachLabels.copiedLabel || '',
+        copyAriaLabel: coachLabels.copyAriaLabel || '',
+        category: 'report_coach_send',
+      }),
+    );
+    tldr.appendChild(callout);
   }
   el.appendChild(tldr);
 
-  // ④ 세 줄 요약(summary 발췌 · 없으면 hero). 코치 요약 레이어(아카이브 summary 는 그룹에 전량 보존).
-  const summaryExcerpt = secMap.summary || report.hero || '';
-  if (summaryExcerpt) {
-    const sm = document.createElement('section');
-    sm.className = 'report-coach-summary stack--tight stack';
-    if (coachLabels.summaryTitle) {
-      const h = document.createElement('h3');
-      h.className = 'report-view__section-title t-h2';
-      h.textContent = coachLabels.summaryTitle;
-      sm.appendChild(h);
+  /* ── 3줄 요약(콤프 1e) — 흰 카드 · 밴드닷 + 문장 3. 원문 = reasons 상위 3의 첫 문장(발명 0).
+   *   닷 색 = 해당 축의 breakdown 방향(up→good·flat→mid·down→caution) 파생(없으면 총 band).
+   *   reasons 부재(구 리포트) → 단일 요약 문단 폴백(하위호환). ─────────────────────── */
+  const summaryReasons = (Array.isArray(report.reasons) ? report.reasons : [])
+    .filter((r) => r && r.text)
+    .slice(0, 3);
+  if (summaryReasons.length) {
+    const axisDir = {};
+    for (const b of Array.isArray(report.breakdown) ? report.breakdown : []) if (b) axisDir[b.axis] = b.direction;
+    const DIR_BAND = { up: 'good', flat: 'mid', down: 'caution' };
+    const card = document.createElement('section');
+    card.className = 'report-coach-summary card stack--tight stack';
+    card.id = `${uid}-summary3`;
+    for (const r of summaryReasons) {
+      const rowBand = DIR_BAND[axisDir[r.axis]] || band || 'mid';
+      const rowEl = document.createElement('div');
+      rowEl.className = 'report-coach-summary__row';
+      const dot = document.createElement('span');
+      dot.className = `band-dot-swatch band-dot-swatch--${rowBand}`;
+      const txt = document.createElement('span');
+      txt.className = 'report-coach-summary__text t-body';
+      txt.textContent = firstSentence(r.text);
+      rowEl.append(dot, txt);
+      card.appendChild(rowEl);
     }
+    el.appendChild(card);
+  } else if (secMap.summary || report.hero) {
+    const sm = document.createElement('section');
+    sm.className = 'report-coach-summary card stack--tight stack';
     const p = document.createElement('p');
     p.className = 'report-view__section-body t-body-relaxed';
-    p.textContent = summaryExcerpt;
+    p.textContent = secMap.summary || report.hero;
     sm.appendChild(p);
     el.appendChild(sm);
-  }
-
-  // ⑤ 행동 카드(advice 우선 · 없으면 dialog.recommend). 강조 스타일(추천 결 톤 재사용).
-  const actionText = secMap.advice || (report.dialog && report.dialog.recommend) || '';
-  if (actionText) {
-    const ac = document.createElement('section');
-    ac.className = 'report-coach-action stack--tight stack';
-    if (coachLabels.actionTitle) {
-      const h = document.createElement('div');
-      h.className = 'report-coach-action__label t-label';
-      h.textContent = coachLabels.actionTitle;
-      ac.appendChild(h);
-    }
-    const p = document.createElement('p');
-    p.className = 'report-view__section-body t-body-relaxed';
-    p.textContent = actionText;
-    ac.appendChild(p);
-    el.appendChild(ac);
   }
 
   /* ══════════════════════════════════════════════════════════════════════
@@ -495,32 +534,41 @@ export function ReportView(opts) {
       ]
     : [];
 
-  // 그룹 조립(개요·강약 기본 펼침 · 나머지 접힘).
+  /* 그룹 조립(콤프 1e 접힌 섹션 그룹) — 5그룹 · 총평·시간의 흐름 기본 펼침 · 나머지 접힘.
+   *   그룹 KEY(=GROUP_ICON/data-group·계측 SSOT)는 보존, LABEL/내용만 콤프 매핑으로 재배치:
+   *     overview → 총평(hero 전문)                        · report-overview(문서)
+   *     phases   → 시간의 흐름(스파크라인 + 주/달 예보)    · report-timeline(오름 점)
+   *     strengths→ 다섯 신호(breakdown 5축 + 오행 + 근거)  · report-signals(점 격자)
+   *     advice   → 대화 가이드(조언 + 추천/피할 말)        · report-dialog(말풍선)
+   *     forecast → 기록(요약·강점·마찰·국면·시주·수비 등)  · report-record(책갈피)
+   *   콘텐츠 삭제 0 — 15섹션 전량 접근 가능(재배치·접기만·발명 0). */
   const groups = [
     group('overview', groupLabels.overview, [
       heroNode(),
-      breakdownNode(),
-      elementNode(),
-      sectionNode('summary', sectionLabel ? sectionLabel('summary') : 'summary', secMap.summary),
+    ], true),
+    group('phases', groupLabels.phases, [
+      forecastChartNode(),
+      report.forecast ? sectionNode('forecastWeek', labels.forecastWeek, report.forecast.week) : null,
+      report.forecast ? sectionNode('forecastMonth', labels.forecastMonth, report.forecast.month) : null,
     ], true),
     group('strengths', groupLabels.strengths, [
-      sectionNode('strengths', sectionLabel ? sectionLabel('strengths') : 'strengths', secMap.strengths),
-      sectionNode('frictions', sectionLabel ? sectionLabel('frictions') : 'frictions', secMap.frictions),
+      breakdownNode(),
+      elementNode(),
       reasonsNode(),
-    ], true),
-    group('phases', groupLabels.phases, phaseNodes, false),
+    ], false),
     group('advice', groupLabels.advice, [
       sectionNode('advice', sectionLabel ? sectionLabel('advice') : 'advice', secMap.advice),
       dialogNode(),
+    ], false),
+    group('forecast', groupLabels.forecast, [
+      sectionNode('summary', sectionLabel ? sectionLabel('summary') : 'summary', secMap.summary),
+      sectionNode('strengths', sectionLabel ? sectionLabel('strengths') : 'strengths', secMap.strengths),
+      sectionNode('frictions', sectionLabel ? sectionLabel('frictions') : 'frictions', secMap.frictions),
+      ...phaseNodes,
       report.hourHabit
         ? sectionNode('hourHabit', labels.hourHabit, report.hourHabit, hourBadge)
         : null,
       report.numPair ? sectionNode('numPair', labels.numPair, report.numPair) : null,
-    ], false),
-    group('forecast', groupLabels.forecast, [
-      report.forecast ? sectionNode('forecastWeek', labels.forecastWeek, report.forecast.week) : null,
-      report.forecast ? sectionNode('forecastMonth', labels.forecastMonth, report.forecast.month) : null,
-      forecastChartNode(),
     ], false),
   ].filter(Boolean);
 
@@ -544,34 +592,9 @@ export function ReportView(opts) {
     el.appendChild(foot);
   }
 
-  /* ══════════════════════════════════════════════════════════════════════
-   * E-2 발신 CTA — 코치 리포트를 "읽기"가 아니라 "행동"으로 종결한다.
-   *   최하단(버전 각주 아래) = 리포트의 마지막 자식. "오늘 이 문장 보내기 [복사]".
-   *   보낼 문장 = 리포트가 이미 담은 대화 처방(dialog.recommend) 그대로 재사용(신규 카피/엔진 호출 0).
-   *   복사 어포던스 = 무료 플로우와 동일한 ActionMentCard(navigator.clipboard + 완료 라벨 토글).
-   *   보낼 문장이 없으면(빈/스텁 · 예 vi) 아무것도 렌더하지 않는다(sectionNode 규약과 동일 graceful).
-   *   유료 코치 리포트에서만 렌더(ReportView = 결제 후 본문 · 무료 티저는 reportTeaserLock 별 컴포넌트).
-   * ══════════════════════════════════════════════════════════════════════ */
-  const sendLine = report.dialog && report.dialog.recommend ? String(report.dialog.recommend).trim() : '';
-  if (sendLine) {
-    const sendBox = document.createElement('section');
-    sendBox.className = 'report-coach-send stack--tight stack';
-    sendBox.id = `${uid}-send`;
-    // ActionMentCard 재사용: mentText/copyText 동일(따옴표 없는 단일 발신 문장) · 본문은 이미 조사/슬롯 해소됨.
-    sendBox.appendChild(
-      ActionMentCard({
-        mentText: sendLine,
-        copyText: sendLine,
-        locale,
-        title: coachLabels.sendLabel || '',
-        copyLabel: coachLabels.copyLabel || '',
-        copiedLabel: coachLabels.copiedLabel || '',
-        copyAriaLabel: coachLabels.copyAriaLabel || '',
-        category: 'report_coach_send',
-      }),
-    );
-    el.appendChild(sendBox);
-  }
+  /* E-2 발신 CTA(코치 리포트를 "행동"으로 종결) = 콤프 1e 에서는 TL;DR 히어로의 "이번 주 행동
+   *   콜아웃"으로 상단 통합됐다(별도 최하단 카드 아님). 복사경로·category:'report_coach_send'·
+   *   ActionMentCard 는 그 콜아웃에서 그대로 재사용(GA4/복사 어포던스 계약 무변경). */
 
   return el;
 }

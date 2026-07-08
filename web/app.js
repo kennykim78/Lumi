@@ -3673,6 +3673,10 @@ async function reportResult(pair, metaOverride) {
   // W3-2 forecast 스파크라인 포인트 — 다가오는 7일 궁합 점수 재계산(무저장·결정론·엔진 순수).
   const forecastPoints = a && b ? forecastPointsFor(a, b) : [];
 
+  // 콤프 1e eyebrow/캡션 상대 표시명 — 온디바이스 자기 데이터(닉네임)만 화면 표시(서버/GA4 미유입).
+  //   부재(비정상 진입) → 익명 라벨 폴백. PII: 표시명은 소유자에게만 노출(People 목록 규약과 동일).
+  const reportTargetName = (b && b.nickname) || t('people.anonymous');
+
   const view = ReportView({
     report: displayReport,
     title: t('report.paid'),
@@ -3688,15 +3692,13 @@ async function reportResult(pair, metaOverride) {
     hourBadge: t('report.hourHabit.badge'),
     lensTitle,
     focusBadge: t('report.lens.focusBadge'),
-    // W3-1 코치/그룹 라벨.
+    // 코치/그룹 라벨(콤프 1e). eyebrow = "이번 주 코치 · {상대}님"(상대 표시명은 온디바이스 자기 데이터 ·
+    //   서버/GA4 미유입). 상대 닉네임 부재 → 익명 라벨 폴백.
     coachLabels: {
-      tldrTitle: t('report.coach.tldrTitle'),
-      weekLabel: t('report.coach.weekLabel'),
-      summaryTitle: t('report.coach.summaryTitle'),
-      actionTitle: t('report.coach.actionTitle'),
+      eyebrow: t('report.coach.eyebrow', { target: reportTargetName }),
+      weekLabel: t('report.coach.weekLabel'), // 콜아웃 라벨("이번 주 행동")
       progressAria: t('report.coach.progressAria'), // 1e TL;DR progress bar aria(색만 의미전달 금지)
-      // E-2 최하단 발신 CTA — 무료 플로우와 동일 복사 라벨(signal.action.*) 재사용.
-      sendLabel: t('report.coach.sendLabel'),
+      // 콜아웃 [복사] — 무료 플로우와 동일 복사 라벨(signal.action.*) 재사용(category:'report_coach_send').
       copyLabel: t('signal.action.copy'),
       copiedLabel: t('signal.action.copied'),
       copyAriaLabel: t('signal.action.copyAria'),
@@ -3726,8 +3728,8 @@ async function reportResult(pair, metaOverride) {
       self: 'moon',
       target: mascotForSituation(situation || 'bond'),
       selfLabel: t('me'),
-      targetLabel: t('report.coach.pairTargetLabel'),
-      caption: t('report.coach.pairCaption'),
+      targetLabel: reportTargetName,
+      caption: t('report.coach.pairCaption', { target: reportTargetName }),
     },
     // E-2 발신 CTA ActionMentCard 조사 해소 분기(본문은 이미 해소됨 → 사실상 no-op·안전).
     locale: language,
@@ -5945,6 +5947,13 @@ function emptyIllustration() {
 function showSplash(root) {
   return new Promise((resolve) => {
     const wrap = el('section', 'onboarding-splash stack');
+    // 배경 장식 별 3개(마름모 · 컴프 4a :39-41). 색=band/token 토큰(gold/mauve/green), 인라인 hex 0.
+    // 장식이므로 aria-hidden. 절대 위치는 CSS(--star-* modifier)로.
+    for (let i = 1; i <= 3; i += 1) {
+      const star = el('span', 'onboarding-splash__star onboarding-splash__star--' + i);
+      star.setAttribute('aria-hidden', 'true');
+      wrap.appendChild(star);
+    }
     // Phase 1: 달 마스코트(96px)가 워드마크 위에서 브랜드 모티프를 이룬다(4a 스플래시). 장식(aria-hidden).
     wrap.appendChild(Mascot({ kind: 'moon', size: 96 }));
     // P1 브랜드 코어: 텍스트 대신 yeona 워드마크(소문자·'o'=보름달·토큰색). 앱명은 aria 로 읽힘.
@@ -5977,8 +5986,8 @@ function showSplash(root) {
 function renderOnboardingProfile(root, minAge, onDone) {
   // P8: 1화면 완결·생년월일이 주인공(hero). fade-in 은 reduced-motion 가드(CSS).
   const wrap = el('section', 'onboarding-profile fade-in stack--loose stack');
+  // 컴프 4b: 타이틀 단독(인라인 서브카피 없음) → 생년월일 hero 로 바로 이어짐.
   wrap.appendChild(screenHeader(t('onboarding.title')));
-  wrap.appendChild(el('p', 't-body t-muted', t('onboarding.intro')));
 
   // 생년월일(필수·hero). 이름·성별·생시는 아래 그룹 카드 행으로(컴프 4b · 표시 재배치).
   const input = BirthInput({

@@ -6,7 +6,7 @@
   },
   "me": "나",
   "onboarding": {
-    "title": "내 정보",
+    "title": "먼저, 당신을 알려주세요",
     "intro": "매일의 케미를 위해 나를 알려주세요",
     "nameLabel": "이름",
     "nameHint": "부르는 이름 (기본 '나')",
@@ -690,21 +690,22 @@
       "lockedTeaser": "결제하면 전체 내용을 볼 수 있어요"
     },
     "coach": {
+      "eyebrow": "이번 주 코치 · {target}님",
       "tldrTitle": "핵심만 먼저",
       "weekLabel": "이번 주 행동",
       "summaryTitle": "세 줄 요약",
       "actionTitle": "오늘 할 것",
       "sendLabel": "오늘 이 문장 보내기",
-      "pairCaption": "나 × 상대",
+      "pairCaption": "나 × {target}",
       "pairTargetLabel": "상대",
       "progressAria": "관계 점수 {score}점 (100점 만점)"
     },
     "group": {
-      "overview": "개요",
-      "strengths": "강점과 마찰",
-      "phases": "관계 국면",
-      "advice": "대화·조언·습관",
-      "forecast": "흐름 예보"
+      "overview": "총평",
+      "strengths": "다섯 신호",
+      "phases": "시간의 흐름",
+      "advice": "대화 가이드",
+      "forecast": "기록"
     },
     "chart": {
       "breakdownAria": "다섯 갈래 기여 방향 요약 — 끌어올림 {up}, 무난 {flat}, 조심 {down}",

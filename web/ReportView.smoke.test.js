@@ -135,11 +135,9 @@ const OPTS = {
   focusBadge: tr('report.lens.focusBadge'),
   // W3-1 코치/그룹 라벨 · W3-2 차트 라벨(app.js reportResult 조립 재현).
   coachLabels: {
-    tldrTitle: tr('report.coach.tldrTitle'),
+    eyebrow: tr('report.coach.eyebrow'),
     weekLabel: tr('report.coach.weekLabel'),
-    summaryTitle: tr('report.coach.summaryTitle'),
-    actionTitle: tr('report.coach.actionTitle'),
-    sendLabel: tr('report.coach.sendLabel'),
+    progressAria: tr('report.coach.progressAria'),
     copyLabel: tr('signal.action.copy'),
     copiedLabel: tr('signal.action.copied'),
     copyAriaLabel: tr('signal.action.copyAria'),
@@ -206,19 +204,23 @@ test('W3-1: 실팩 전 경로 — 코치 TL;DR + 5그룹 아카이브 + 차트 3
   const text = allText(view);
   assert.equal(/\{(ZODIAC|ELEMENT|STAR|LIFEPATH)_[AB]\}|\{ELEMENT_DIR\}/.test(text), false, '정의 슬롯 잔존 0');
 
-  // ① 코치 TL;DR 카드 = 최상단(게이지 + 한줄 평결 + 이번 주 행동).
+  // ① 코치 TL;DR 히어로(콤프 1e) = 최상단(점수행 + 요약 문단 + 이번 주 행동 콜아웃).
   assert.equal(byClass(view, 'report-tldr').length, 1, 'TL;DR 카드 1');
-  assert.equal(byClass(view, 'score-gauge').length, 1, 'TL;DR 총점 게이지');
-  assert.equal(byClass(view, 'report-tldr__verdict').length, 1, '한줄 평결(hero) 1');
+  assert.equal(byClass(view, 'report-tldr__score-row').length, 1, 'TL;DR 점수행(밴드닷+점수+등급)');
+  assert.equal(byClass(view, 'report-tldr__summary').length, 1, '요약 문단(hero) 1');
+  assert.equal(byClass(view, 'report-tldr__callout').length, 1, '이번 주 행동 콜아웃 1');
   assert.ok(text.includes(tr('report.coach.weekLabel')), '이번 주 행동 라벨 노출');
   // TL;DR 이 첫 콘텐츠(렌즈 없을 때 el.children[0]).
   assert.ok(byClass(view, 'report-tldr')[0].id.endsWith('-tldr'), 'TL;DR 카드 id');
+  // 3줄 요약(콤프 1e) — 밴드닷 3 + reasons 상위 3 첫 문장.
+  assert.equal(byClass(view, 'report-coach-summary')[0].id.endsWith('-summary3'), true, '3줄 요약 카드');
+  assert.equal(byClass(view, 'report-coach-summary__row').length, 3, '3줄 요약 행 3');
 
-  // ③ 아카이브 5그룹 <details> — 전 섹션 접근. overview·strengths 기본 펼침.
+  // ③ 아카이브 5그룹 <details> — 전 섹션 접근(콤프 1e). 총평·시간의 흐름 기본 펼침.
   const groups = byClass(view, 'report-group');
   assert.equal(groups.length, 5, '5그룹 접기');
   const openCount = groups.filter((g) => g.open === true).length;
-  assert.equal(openCount, 2, '기본 2그룹(개요·강약) 펼침');
+  assert.equal(openCount, 2, '기본 2그룹(총평·시간의 흐름) 펼침');
   // 아카이브 hero(전문) 정확히 1개(TL;DR 평결과 클래스 분리 → 중복 카운트 0).
   assert.equal(byClass(view, 'report-view__hero').length, 1, '아카이브 hero 1');
 
@@ -243,18 +245,17 @@ test('W3-1: 실팩 전 경로 — 코치 TL;DR + 5그룹 아카이브 + 차트 3
   // hourHabit(생시 有) 배지.
   assert.ok(text.includes(tr('report.hourHabit.badge')), 'hourHabit 배지 노출');
 
-  // E-2 발신 CTA — 코치 리포트가 "행동으로 종결": 최하단 발신 카드 + 복사 버튼.
-  const sendBox = byClass(view, 'report-coach-send');
-  assert.equal(sendBox.length, 1, '발신 CTA 1');
-  // 리포트의 마지막 자식 = 발신 CTA(읽기가 아니라 행동으로 종결).
-  assert.equal(view.children[view.children.length - 1].id, sendBox[0].id, '발신 CTA 가 리포트 최하단 자식');
-  // 복사 어포던스(ActionMentCard button) 존재 + 복사 라벨.
+  // 행동으로 종결(콤프 1e) — TL;DR "이번 주 행동" 콜아웃에 복사 어포던스 1개(별도 최하단 카드 아님).
+  //   복사경로 = ActionMentCard(category:'report_coach_send') 그대로 재사용.
+  const callout = byClass(view, 'report-tldr__callout');
+  assert.equal(callout.length, 1, '이번 주 행동 콜아웃 1');
   const copyBtns = byClass(view, 'action-ment-card__copy');
-  assert.equal(copyBtns.length, 1, '복사 버튼 1');
-  assert.ok(allText(view).includes(tr('report.coach.sendLabel')), '발신 CTA 제목 노출');
-  // 보낼 문장 = 리포트 대화 처방(dialog.recommend) 재사용.
-  assert.ok(sendBox[0].children.length > 0, '발신 카드에 ActionMentCard 포함');
-  assert.ok(allText(sendBox[0]).includes(display.dialog.recommend), '발신 문장 = dialog.recommend');
+  assert.equal(copyBtns.length, 1, '복사 버튼 1(콜아웃 내)');
+  // 콜아웃은 TL;DR 히어로 안(리포트 최상단) — 복사 버튼이 콜아웃 하위트리에 존재.
+  assert.equal(byClass(callout[0], 'action-ment-card__copy').length, 1, '복사 버튼 = 콜아웃 하위');
+  // 복사 문장 = 이번 주 행동(forecast.week 우선 · 없으면 dialog.recommend).
+  const weekAction = (display.forecast && display.forecast.week) || (display.dialog && display.dialog.recommend);
+  assert.ok(allText(callout[0]).includes(weekAction), '콜아웃 복사 문장 = 이번 주 행동');
 });
 
 test('F2: 생시 미제공 → hourHabit 섹션 미표시(하위호환)', () => {

@@ -6,7 +6,7 @@
   },
   "me": "Tôi",
   "onboarding": {
-    "title": "Thông tin của tôi",
+    "title": "Trước tiên, hãy giới thiệu về bạn",
     "intro": "Cho Yeona biết về bạn để xem chemistry mỗi ngày",
     "nameLabel": "Tên",
     "nameHint": "Tên gọi (mặc định 'Tôi')",
@@ -690,21 +690,22 @@
       "lockedTeaser": "[VI-TODO] Thanh toán để xem toàn bộ nội dung"
     },
     "coach": {
+      "eyebrow": "[VI-TODO] Huấn luyện tuần này · {target}",
       "tldrTitle": "[VI-TODO] Tóm tắt trước",
       "weekLabel": "[VI-TODO] Hành động tuần này",
       "summaryTitle": "[VI-TODO] Tóm tắt ba dòng",
       "actionTitle": "[VI-TODO] Việc nên làm hôm nay",
       "sendLabel": "Gửi câu này hôm nay",
-      "pairCaption": "Tôi × Đối phương",
+      "pairCaption": "Tôi × {target}",
       "pairTargetLabel": "Đối phương",
       "progressAria": "[VI-TODO] 관계 점수 {score}점 (100점 만점)"
     },
     "group": {
-      "overview": "[VI-TODO] Tổng quan",
-      "strengths": "[VI-TODO] Điểm mạnh và va chạm",
-      "phases": "[VI-TODO] Các mặt quan hệ",
-      "advice": "[VI-TODO] Đối thoại, lời khuyên, thói quen",
-      "forecast": "[VI-TODO] Dự báo dòng chảy"
+      "overview": "[VI-TODO] Tổng kết",
+      "strengths": "[VI-TODO] Năm tín hiệu",
+      "phases": "[VI-TODO] Dòng thời gian",
+      "advice": "[VI-TODO] Hướng dẫn đối thoại",
+      "forecast": "[VI-TODO] Ghi chép"
     },
     "chart": {
       "breakdownAria": "[VI-TODO] Tóm tắt năm hướng đóng góp — lên {up}, đều {flat}, cẩn trọng {down}",
