@@ -237,16 +237,37 @@ test('seatingRing: shell·aria·토큰·hex0', () => {
   assertSvgShell(svg, '원형 좌석 배치');
 });
 
-test('seatingRing: 번호 배지 = 좌석 수 + 순번 텍스트 병기', () => {
+test('seatingRing: 첫글자 아바타 = 좌석 수 + 표시명 첫글자 병기(콤프 3d)', () => {
   const svg = seatingRing({
-    seats: [{ label: 'A' }, { label: 'B' }, { label: 'C' }, { label: 'D' }],
+    seats: [{ label: '민수' }, { label: '지훈' }, { label: '예나' }, { label: '태호' }],
     ariaLabel: 'x',
   });
-  const badges = svg.match(/<circle[^>]*fill="var\(--color-primary\)"/g) || [];
-  assert.equal(badges.length, 4, '좌석 수만큼 번호 배지');
-  for (const num of ['1', '2', '3', '4']) {
-    assert.ok(svg.includes(`>${num}</text>`), `순번 ${num} 병기`);
+  const badges = svg.match(/<circle[^>]*r="18"/g) || [];
+  assert.equal(badges.length, 4, '좌석 수만큼 아바타 배지');
+  for (const ch of ['민', '지', '예', '태']) {
+    assert.ok(svg.includes(`>${ch}</text>`), `표시명 첫글자 ${ch} 병기`);
   }
+});
+
+test('seatingRing: 강조 페어 = good 톤 아바타 + 강조 간선(highlight.seats)', () => {
+  const svg = seatingRing({
+    seats: [{ label: '민수' }, { label: '지훈' }, { label: '예나' }, { label: '태호' }],
+    ariaLabel: 'x',
+    highlight: { seats: [0, 1] },
+  });
+  // 강조 간선(good-fg line) 1개.
+  assert.match(svg, /<line[^>]*stroke="var\(--token-good-fg\)"/, '강조 인접 간선');
+  // 강조 좌석 = good-bg 아바타(2개), 비강조 = surface-alt.
+  const goodAvatars = svg.match(/<circle[^>]*fill="var\(--token-good-bg\)"/g) || [];
+  assert.equal(goodAvatars.length, 2, '강조 좌석 2개 good 톤');
+});
+
+test('seatingRing: highlight 없으면 강조 간선 없음(하위호환)', () => {
+  const svg = seatingRing({
+    seats: [{ label: 'A' }, { label: 'B' }, { label: 'C' }],
+    ariaLabel: 'x',
+  });
+  assert.ok(!svg.includes('<line'), '강조 간선 없음');
 });
 
 test('seatingRing: 표시명 렌더 · 인접 폐곡선(polygon)', () => {

@@ -436,6 +436,7 @@
   },
   "board": {
     "title": "Bảng hợp gu",
+    "topChemi": "[VI-TODO] 오늘의 케미 1위",
     "shareAll": "Chia sẻ tất cả",
     "viewingCount": "[VI-TODO] {count}명이 함께 보는 중",
     "empty": "Chưa có thẻ nào để hiển thị",
@@ -448,6 +449,7 @@
   "seat": {
     "title": "Gợi ý chỗ ngồi",
     "hint": "Theo bàn tròn · người cuối và người đầu cũng ngồi cạnh nhau",
+    "caption": "[VI-TODO] {a}·{b} 두 사람을 이웃에 두면 분위기가 살아요",
     "share": "Chia sẻ sơ đồ chỗ ngồi",
     "shareHeadline": "Chỗ ngồi xếp theo độ hợp gu"
   },

@@ -4567,6 +4567,8 @@ function mountHostRoom(slot, roomId, code) {
     const seatingLabels = {
       title: t('seat.title'),
       hint: t('seat.hint'),
+      // V6-4c 콤프 3d 동적 캡션(강조 이웃 페어 표시명 주입 · 표시명만 · id/생일 유입 0).
+      caption: (a, b) => t('seat.caption', { a, b }),
       ariaLabel: t('signal.seating.aria'), // W2-2 in-app 원형 좌석 맵 aria(계약 5)
       nameOf: seatNameOf,
       // FP-V1 좌석맵 9:16 공유(host=app 표면). 표시명만 캡처(제3자 최소 · id/생일 유입 0).
@@ -4594,6 +4596,8 @@ function mountHostRoom(slot, roomId, code) {
             subtitle: t('board.viewingCount', { count: latestRoom.members.length }),
             shareLabel: t('result.share'),
           },
+          // V6-4c 콤프 3d "오늘의 케미 1위" 카드(하트+페어+큰 점수). 표시명은 랭킹과 동일 rankNames 파생.
+          topChemi: { label: t('board.topChemi'), nameOf: seatNameOf },
           ranking: rankingLabels,
           seating: seatingLabels,
         },

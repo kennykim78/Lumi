@@ -28,6 +28,7 @@ import { loadEnginePack } from './contentClient.js';
 import { computeBoard, BoardView, displayPeople } from './boardView.js';
 import { buildSnapshot, saveHistory } from './history.js';
 import { Roster } from './ui/Roster.js';
+import { Mascot, mascotForSituation } from './ui/mascot.js';
 import { ConnectionBanner } from './ui/ConnectionBanner.js';
 import { ShareCard } from './ui/ShareCard.js';
 import { buildShareData, buildSeatingShareData, shareOrDownload, downloadCard } from './share.js';
@@ -453,6 +454,11 @@ function renderJoinedParty(root, roomId) {
             subtitle: t('board.viewingCount', { count: latestRoom.members.length }),
             shareLabel: t('result.share'),
           },
+          // V6-4c 콤프 3d "오늘의 케미 1위" 카드(게스트 — 호스트와 대칭). 표시명은 rankNames 파생.
+          topChemi: {
+            label: t('board.topChemi'),
+            nameOf: (id) => rankNames.get(id) || t('party.anonymousMember'),
+          },
           ranking: {
             title: t('board.ranking.title'),
             rankLabel: (n) => t('board.ranking.rank', { n }),
@@ -463,6 +469,8 @@ function renderJoinedParty(root, roomId) {
           seating: {
             title: t('seat.title'),
             hint: t('seat.hint'),
+            // V6-4c 콤프 3d 동적 캡션(강조 이웃 페어 표시명 · 표시명만 · id/생일 유입 0).
+            caption: (a, b) => t('seat.caption', { a, b }),
             ariaLabel: t('signal.seating.aria'), // W2-2 in-app 원형 좌석 맵 aria(계약 5)
             nameOf: (id) => rankNames.get(id) || t('party.anonymousMember'),
             // FP-V1 좌석맵 9:16 공유(게스트=web 표면). 표시명만 캡처(제3자 최소 · id/생일 유입 0).
@@ -506,8 +514,16 @@ function renderJoinedParty(root, roomId) {
 /** 합류 폼: 딥링크(roomId) 있으면 코드 입력 생략, 없으면 코드 필드 노출. */
 function renderForm(root, roomId) {
   const wrap = el('section', 'stack--loose stack');
-  wrap.appendChild(el('h1', 't-h1', t('join.title')));
-  wrap.appendChild(el('p', 't-body t-muted', t('join.intro')));
+  // V6-4c 콤프 어휘 정렬(시안 확인 등재): 모임(party) 해 마스코트 히어로 — 무설치 합류 플로우 로직 불변.
+  const hero = el('div', 'join-hero stack--tight stack');
+  const mascotWrap = el('div', 'result-mood-head__mascot');
+  mascotWrap.appendChild(
+    Mascot({ kind: mascotForSituation('party'), size: 64, label: t('result.catParty') })
+  );
+  hero.appendChild(mascotWrap);
+  hero.appendChild(el('h1', 't-h1', t('join.title')));
+  hero.appendChild(el('p', 't-body t-muted', t('join.intro')));
+  wrap.appendChild(hero);
   // A3(정책·프라이버시 강점): 방은 6시간 뒤 자동 파기 — 합류 전 1줄 안내(경고 아님).
   wrap.appendChild(el('p', 't-caption t-faint', t('party.ttlNotice')));
 

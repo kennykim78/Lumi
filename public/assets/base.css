@@ -922,6 +922,43 @@ svg {
 }
 .board-roles .board-card { width: auto; }
 
+/* V6-4c 콤프 3d "오늘의 케미 1위" 강조 카드: 좌(하트 eyebrow + {A}♥{B}) + 우(큰 점수 + band 도트). */
+.board-chemi-hero {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+.board-chemi-hero__main { flex: 1 1 auto; min-width: 0; }
+.board-chemi-hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.board-chemi-hero__pair {
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+/* 하트=장식(aria-hidden) · §9 일러스트 색역할(mascot 팔레트) — band/situation 과 분리. */
+.board-chemi-hero__heart { color: var(--mascot-heart-cheek); }
+.board-chemi-hero__score {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+.board-chemi-hero__num {
+  font-size: 2.5rem;   /* 콤프 40px */
+  font-weight: 300;
+  line-height: 1;
+}
+.board-chemi-hero__line { margin-top: var(--space-xs); }
+
+/* 좌석 링(모임 전속 seatingRing SVG) — 콤프처럼 카드 폭 중앙 정렬. */
+.seating-ring { display: flex; justify-content: center; }
+
+/* V6-4c 무설치 합류 히어로(콤프 어휘 정렬) — 마스코트+제목 중앙 정렬. */
+.join-hero { align-items: center; text-align: center; }
+
 /* ── Toggle row — closeFriends(친한친구 모드) ──────────────────── */
 .toggle-row {
   display: flex;

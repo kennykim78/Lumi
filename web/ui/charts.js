@@ -290,13 +290,17 @@ export function sparkline({ points, ariaLabel, highlightLast = true, width = 240
  * ──────────────────────────────────────────────────────────────────────── */
 
 /**
+ * V6-4c 콤프 3d 재구축: 펜타곤(원형) 폴리라인 + 인접 최고페어 강조 간선 + 표시명 첫글자 아바타.
+ *   콤프는 좌석 번호가 아니라 "표시명 첫글자" 아바타를 그림(민·지·예·태·수) → 정체성 즉시 인지.
+ *   최고 케미 이웃 페어(highlight.seats)만 good 톤 아바타 + 강조 간선으로 부각(캡션과 이중 신호).
  * @param {object} o
  * @param {Array<{label:string}>} o.seats  좌석 순서 표시명(board.seatingPlan 파생 · 내부 id/생일 미유입)
  * @param {string} o.ariaLabel  호출자 제공 좌석 요약(t())
  * @param {number} [o.size=240]  정사각 SVG 변(≥200)
+ * @param {{seats:[number,number]}} [o.highlight]  강조할 좌석 인덱스 페어(최고 이웃 페어). 색 단독 아님(캡션 병기).
  * @returns {string} SVG
  */
-export function seatingRing({ seats, ariaLabel, size = 240 } = {}) {
+export function seatingRing({ seats, ariaLabel, size = 240, highlight = null } = {}) {
   const list = (Array.isArray(seats) ? seats : []).filter((s) => s);
   const SIZE = Math.max(200, size);
   const cx = SIZE / 2;
@@ -317,25 +321,46 @@ export function seatingRing({ seats, ariaLabel, size = 240 } = {}) {
     return { x, y };
   });
 
-  // 인접선(원형 폐곡선) — 색 단독 아님(번호 배지로도 순서 전달 · 계약 5).
+  // 인접선(원형 폐곡선·펜타곤) — 색 단독 아님(캡션·첫글자로도 정보 전달 · 계약 5).
   const poly = pts.map((p) => `${n(p.x)},${n(p.y)}`).join(' ');
-  const ring = `<polygon points="${poly}" fill="none" stroke="var(--color-border)" stroke-width="1"/>`;
+  const ring = `<polygon points="${poly}" fill="none" stroke="var(--color-border)" stroke-width="1.5"/>`;
+
+  // 강조 인접 간선(최고 케미 이웃 페어) — highlight.seats=[i,j] 유효 시에만(캡션과 이중 신호).
+  const hi = highlight && Array.isArray(highlight.seats) && highlight.seats.length === 2
+    ? highlight.seats
+    : null;
+  const hiSet = new Set(hi || []);
+  let edge = '';
+  if (hi) {
+    const a = pts[hi[0]];
+    const b = pts[hi[1]];
+    if (a && b) {
+      edge = `<line x1="${n(a.x)}" y1="${n(a.y)}" x2="${n(b.x)}" y2="${n(b.y)}" `
+        + `stroke="var(--token-good-fg)" stroke-width="2.5"/>`;
+    }
+  }
 
   const nodes = list.map((s, i) => {
     const { x, y } = pts[i];
-    const badge = `<circle cx="${n(x)}" cy="${n(y)}" r="${rBadge}" fill="var(--color-primary)"/>`;
-    const num = `<text x="${n(x)}" y="${n(y)}" font-size="14" text-anchor="middle" `
-      + `dominant-baseline="central" fill="var(--color-surface)" `
-      + `style="font-variant-numeric:tabular-nums">${i + 1}</text>`;
+    const on = hiSet.has(i);
+    const bg = on ? 'var(--token-good-bg)' : 'var(--color-surface-alt)';
+    const fg = on ? 'var(--token-good-fg)' : 'var(--color-text-muted)';
+    const badge = `<circle cx="${n(x)}" cy="${n(y)}" r="${rBadge}" fill="${bg}"/>`;
     const label = (s && s.label) || '';
+    // 표시명 첫글자(서로게이트 안전) — 콤프 아바타. 내부 id/생일 미유입(라벨만).
+    const initial = Array.from(String(label))[0] || '';
+    const glyph = initial
+      ? `<text x="${n(x)}" y="${n(y)}" font-size="14" text-anchor="middle" `
+        + `dominant-baseline="central" fill="${fg}" font-weight="600">${esc(initial)}</text>`
+      : '';
     const lab = label
       ? `<text x="${n(x)}" y="${n(y + rBadge + 12)}" font-size="11" text-anchor="middle" `
-        + `dominant-baseline="middle" fill="var(--color-text)">${esc(label)}</text>`
+        + `dominant-baseline="middle" fill="var(--color-text-muted)">${esc(label)}</text>`
       : '';
-    return badge + num + lab;
+    return badge + glyph + lab;
   }).join('');
 
-  return svgRoot({ w: SIZE, h: SIZE, ariaLabel, body: ring + nodes });
+  return svgRoot({ w: SIZE, h: SIZE, ariaLabel, body: ring + edge + nodes });
 }
 
 /* ────────────────────────────────────────────────────────────────────────

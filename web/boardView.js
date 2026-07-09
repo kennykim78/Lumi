@@ -162,8 +162,9 @@ function rankingSection(ranking, rl) {
  * ★ W2-2: 리스트 위에 in-app 원형 좌석 "맵"(seatingRing SVG · 모임 전속)을 렌더 —
  *   화면에 시각 배치가 생김(기존 리스트는 접근성 폴백으로 유지). 표시명만 사용(raw id/생일 미유입).
  * @param {string[]} plan board.seatingPlan(정렬된 좌석 순서 person id 배열)
- * @param {{title:string, hint:string, nameOf:(id:string)=>string, ariaLabel?:string, shareLabel?:string, onShareSeating?:(plan:string[])=>void}} sl
+ * @param {{title:string, hint:string, nameOf:(id:string)=>string, ariaLabel?:string, highlight?:{seats:[number,number]}, shareLabel?:string, onShareSeating?:(plan:string[])=>void}} sl
  *   전부 t()/displayPeople 파생(하드코딩 0). ariaLabel=원형 맵 aria(미주입 시 title 폴백). 모임 레시피에서만 주입 → 궁합엔 미노출.
+ *   highlight=BoardView 가 계산한 강조 이웃 페어 좌석 인덱스(V6-4c 콤프 · id/생일 미유입). hint=동적 캡션(caption 적용 시).
  * @returns {HTMLElement|null}
  */
 function seatingSection(plan, sl) {
@@ -182,6 +183,8 @@ function seatingSection(plan, sl) {
   ringWrap.innerHTML = seatingRing({
     seats: plan.map((id) => ({ label: sl.nameOf(id) })),
     ariaLabel: sl.ariaLabel || sl.title,
+    // V6-4c 강조 이웃 페어(BoardView 계산 · 좌석 인덱스만 · id/생일 미유입).
+    highlight: sl.highlight || null,
   });
   section.appendChild(ringWrap);
 
@@ -283,6 +286,96 @@ function boardMoodHead(h, board, onShare) {
   return head;
 }
 
+/** score → band(콤프 band 도트 색). 엔진 score.js·share.js bandOf 와 동일 경계. */
+function bandOf(score) {
+  if (score >= 67) return 'good';
+  if (score <= 33) return 'caution';
+  return 'mid';
+}
+
+/**
+ * V6-4c 콤프 3d "오늘의 케미 1위" 강조 카드. bestMatch(최고 페어)를 콤프 레이아웃으로 재구축:
+ *   하트 eyebrow + "{A} ♥ {B}"(큰 글씨) + 큰 점수 + band 도트. bestMatch 부가정보(line·reasons)는
+ *   정보 손실 0 을 위해 하단에 유지(캡션·근거 칩). 페어/점수는 board.ranking[0]·bestMatch.subjectIds 재사용.
+ * @param {object} best bestMatch 카드(subjectIds·line·reasons)
+ * @param {{aId:string,bId:string,score:number}|undefined} top board.ranking[0](최고 점수 페어)
+ * @param {{label:string, nameOf:(id:string)=>string}} tc labels.topChemi(전부 t()/파생 — 하드코딩 0)
+ * @param {(key:string)=>string} t i18n(reasons 배지 라벨용)
+ * @returns {HTMLElement}
+ */
+function chemiHero(best, top, tc, t) {
+  // 페어 표시 순서 = bestMatch.subjectIds(카드 순서 보존), 없으면 ranking 페어.
+  const ids = Array.isArray(best.subjectIds) && best.subjectIds.length >= 2
+    ? best.subjectIds
+    : top ? [top.aId, top.bId] : [];
+  const nameA = ids[0] ? tc.nameOf(ids[0]) : '';
+  const nameB = ids[1] ? tc.nameOf(ids[1]) : '';
+  const score = top && typeof top.score === 'number' ? top.score : null;
+
+  const card = document.createElement('article');
+  card.className = 'card board-chemi-hero';
+
+  const main = document.createElement('div');
+  main.className = 'board-chemi-hero__main stack--tight stack';
+
+  const eyebrow = document.createElement('div');
+  eyebrow.className = 'board-chemi-hero__eyebrow t-caption t-muted';
+  const heart1 = document.createElement('span');
+  heart1.className = 'board-chemi-hero__heart';
+  heart1.setAttribute('aria-hidden', 'true');
+  heart1.textContent = '♥';
+  const eLabel = document.createElement('span');
+  eLabel.textContent = tc.label;
+  eyebrow.append(heart1, eLabel);
+  main.appendChild(eyebrow);
+
+  const pair = document.createElement('div');
+  pair.className = 'board-chemi-hero__pair t-h2';
+  const heart2 = document.createElement('span');
+  heart2.className = 'board-chemi-hero__heart';
+  heart2.setAttribute('aria-hidden', 'true');
+  heart2.textContent = '♥';
+  pair.append(document.createTextNode(nameA + ' '), heart2, document.createTextNode(' ' + nameB));
+  main.appendChild(pair);
+
+  card.appendChild(main);
+
+  if (score != null) {
+    const scoreWrap = document.createElement('div');
+    scoreWrap.className = 'board-chemi-hero__score';
+    const dot = document.createElement('span');
+    dot.className = 'band-dot-swatch band-dot-swatch--' + bandOf(score);
+    const num = document.createElement('span');
+    num.className = 'board-chemi-hero__num num';
+    num.textContent = String(score);
+    scoreWrap.append(dot, num);
+    card.appendChild(scoreWrap);
+  }
+
+  // 정보 손실 0: bestMatch line(행동형 문장)·reasons(근거 배지) 유지(콤프 미표기이나 보존).
+  if (best.line) {
+    const line = document.createElement('p');
+    line.className = 'board-chemi-hero__line t-caption t-muted';
+    line.textContent = best.line;
+    main.appendChild(line);
+  }
+  if (Array.isArray(best.reasons) && best.reasons.length > 0) {
+    const chips = document.createElement('div');
+    chips.className = 'board-card__reasons';
+    for (const r of best.reasons) {
+      const label = t('badge.' + r.axis + '.' + r.key);
+      if (!label) continue;
+      const chip = document.createElement('span');
+      chip.className = 'today-card__lucky-chip t-label';
+      chip.textContent = label;
+      chips.appendChild(chip);
+    }
+    if (chips.childElementCount > 0) main.appendChild(chips);
+  }
+
+  return card;
+}
+
 /** 카드 하나를 BoardCard 로 렌더(reasons 배지 해소·공유 탭 배선 공통). */
 function renderBoardCard(card, board, labelOf, t, onShare) {
   const reasons = Array.isArray(card.reasons)
@@ -307,10 +400,13 @@ function renderBoardCard(card, board, labelOf, t, onShare) {
  * @param {string} labels.empty 카드 0개 폴백(t('board.empty'))
  * @param {{situation:string, categoryLabel:string, mascotLabel?:string, title:string, subtitle?:string, shareLabel?:string}} [labels.head]
  *   V6-1 콤프 3d 무드 헤더(모임 레시피에서만 주입 · 있으면 h2 제목 대신 헤더).
+ * @param {{label:string, nameOf:(id:string)=>string}} [labels.topChemi]
+ *   V6-4c 콤프 3d "오늘의 케미 1위" 카드 라벨·표시명 리졸버. 있으면 bestMatch 를 콤프 강조 카드로 렌더(모임 한정).
  * @param {{title:string, rankLabel:(n:number)=>string, empty:string, nameOf:(id:string)=>string}} [labels.ranking]
  *   페어 랭킹(F3) 라벨·표시명 리졸버(전부 t()/displayPeople 파생 — 하드코딩 0).
- * @param {{title:string, hint:string, nameOf:(id:string)=>string}} [labels.seating]
+ * @param {{title:string, hint:string, nameOf:(id:string)=>string, caption?:(a:string,b:string)=>string}} [labels.seating]
  *   좌석맵(FP1) 라벨·표시명 리졸버. 있으면 board.seatingPlan 을 좌석 순서로 렌더(모임 한정 → 궁합엔 미노출).
+ *   caption 주입 시 강조 이웃 페어 표시명으로 동적 캡션(콤프 "{A}·{B} 두 사람을 이웃에…").
  * @param {(board:object, card?:object)=>void} [onShare] 공유 진입(card 미지정=전체)
  * @returns {HTMLElement}
  */
@@ -343,23 +439,65 @@ export function BoardView(board, labels, onShare) {
     return wrap;
   }
 
-  // V6-1 콤프 3d 재배치: bestMatch(오늘의 케미 1위)를 상단 강조 카드로 분리(있으면).
+  // V6-4c 콤프 3d 재배치: 오늘의 케미 1위(강조 카드) → 자리 추천 → 역할 2열(분위기메이커·게임 우선).
   const best = cards.find((c) => c.kind === 'bestMatch');
   if (best) {
     const hero = document.createElement('div');
     hero.className = 'board-hero';
-    hero.appendChild(renderBoardCard(best, board, labelOf, t, onShare));
+    // labels.topChemi 주입 시 콤프 케미 1위 카드(하트+페어+큰 점수+도트), 없으면 기존 BoardCard(하위호환).
+    if (labels.topChemi) {
+      const top = board && Array.isArray(board.ranking) ? board.ranking[0] : undefined;
+      hero.appendChild(chemiHero(best, top, labels.topChemi, t));
+    } else {
+      hero.appendChild(renderBoardCard(best, board, labelOf, t, onShare));
+    }
     wrap.appendChild(hero);
   }
 
   // 자리 추천(seating ring · 모임 전속) — bestMatch 직후(콤프 순서). labels.seating 주입 시에만.
+  //   V6-4c: 최고 케미 이웃 페어(seatingPlan 인접 최고 점수)를 강조·동적 캡션(콤프 "{A}·{B} 이웃…").
   if (labels.seating) {
-    const seatEl = seatingSection((board && board.seatingPlan) || [], labels.seating);
+    const plan = (board && board.seatingPlan) || [];
+    const scores = (board && board.pairScores) || {};
+    const seatingLabels = { ...labels.seating };
+    // 원형(마지막↔첫번째 포함) 인접 페어 중 pairScores 최고 = 강조 이웃 페어(순수·결정론).
+    let bi = -1;
+    let bs = -Infinity;
+    for (let i = 0; i < plan.length; i++) {
+      const j = (i + 1) % plan.length;
+      if (plan.length < 2) break;
+      const key = [plan[i], plan[j]].slice().sort().join('-');
+      const s = scores[key];
+      if (typeof s === 'number' && s > bs) {
+        bs = s;
+        bi = i;
+      }
+    }
+    if (bi >= 0) {
+      const j = (bi + 1) % plan.length;
+      seatingLabels.highlight = { seats: [bi, j] };
+      // 동적 캡션(콤프): 강조 페어 표시명. caption 주입 시 hint 대체(미주입 시 기존 hint 유지).
+      if (typeof labels.seating.caption === 'function') {
+        seatingLabels.hint = labels.seating.caption(
+          labels.seating.nameOf(plan[bi]),
+          labels.seating.nameOf(plan[j])
+        );
+      }
+    }
+    const seatEl = seatingSection(plan, seatingLabels);
     if (seatEl) wrap.appendChild(seatEl);
   }
 
-  // 나머지 역할 카드(분위기 메이커·게임 등) — bestMatch 제외 세로 스택(콤프: 역할 카드 세로).
-  const rest = cards.filter((c) => c !== best);
+  // 역할 2열(콤프: 분위기 메이커 · 게임 추천 선두). 나머지 카드(술값·MVP·리더 등)는 하위 유지(정보 손실 0).
+  const ROLE_PRIORITY = ['moodMaker', 'game'];
+  const rest = cards
+    .filter((c) => c !== best)
+    .slice()
+    .sort((a, b) => {
+      const ra = ROLE_PRIORITY.indexOf(a.kind);
+      const rb = ROLE_PRIORITY.indexOf(b.kind);
+      return (ra < 0 ? 99 : ra) - (rb < 0 ? 99 : rb); // 안정정렬 → 우선 kind 선두, 나머지 원순서 보존
+    });
   if (rest.length > 0) {
     const grid = document.createElement('div');
     grid.className = 'board-roles';
