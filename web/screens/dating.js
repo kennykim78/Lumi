@@ -114,7 +114,7 @@ export function datingHtml(ctx) {
     .map((a) => axisRow(t(a.key), a.width, a.score, a.band))
     .join('\n                ');
 
-  return `      <div style="display:flex;flex-direction:column;color:var(--color-text);">
+  return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
         <div style="background:linear-gradient(var(--situation-date),rgba(248,227,234,0));padding:32px 24px 8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${t('situation.date')}</span><span data-act="share" style="font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;">${t('result.share')}</span></div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:10px;">

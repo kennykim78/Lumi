@@ -142,7 +142,7 @@ export function friendHtml(ctx) {
   const c = ctx || {};
   const traits = c.traitCards || [];
 
-  return `      <div style="display:flex;flex-direction:column;color:var(--color-text);">
+  return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
         <div style="background:linear-gradient(var(--situation-bond),rgba(230,240,226,0));padding:32px 24px 6px;">
           <div style="display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${t('result.catFriend')}</span><span data-act="share" style="font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;">${t('result.share')}</span></div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:6px;">

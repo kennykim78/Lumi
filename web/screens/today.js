@@ -120,7 +120,7 @@ export function todayHtml(ctx) {
     (v) => v != null && v !== ''
   );
 
-  return `      <div style="display:flex;flex-direction:column;color:var(--color-text);">
+  return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
         <div style="background:linear-gradient(var(--situation-bored),rgba(237,234,247,0));padding:32px 24px 10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span>
