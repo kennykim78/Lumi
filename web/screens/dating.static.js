@@ -1,0 +1,42 @@
+// R3 step1 정적 이식 — 컴프 3c 아트보드 목업 그대로 (로직 0·기존 코드 참조 0).
+// SOURCE(byte-verbatim): _comp-import/live-Yeona-Redesign.dc.html L989-1024
+// t() 키 추출·엔진 슬롯 바인딩·로직 연결은 R3 step3(승인 후).
+export function datingStaticHtml() {
+  return `      <div style="width:430px;flex:none;background:#FBFAF7;border:1px solid #DED9D0;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;color:#2B2A28;">
+        <div style="background:linear-gradient(#F8E3EA,rgba(248,227,234,0));padding:32px 24px 8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:24px;color:#6E6A63;line-height:1;">‹</span><span style="font-size:13px;color:#6E6A63;">소개팅</span><span style="font-size:13px;color:#5A6BC4;font-weight:600;">공유</span></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:10px;">
+            <span style="position:relative;width:64px;height:64px;flex:none;display:inline-block;"><span style="position:absolute;left:26px;top:2px;width:7px;height:7px;border-radius:50%;background:#D98BA6;"></span><span style="position:absolute;left:31px;top:2px;width:7px;height:7px;border-radius:50%;background:#D98BA6;"></span><span style="position:absolute;left:28px;top:5px;width:7px;height:7px;background:#D98BA6;transform:rotate(45deg);"></span><span style="position:absolute;left:9px;top:14px;width:46px;height:46px;border-radius:50%;background:#EBACC2;"></span><span style="position:absolute;left:21px;top:33px;width:6px;height:6px;border-radius:50%;background:#8A4A5C;"></span><span style="position:absolute;left:38px;top:33px;width:6px;height:6px;border-radius:50%;background:#8A4A5C;"></span><span style="position:absolute;left:14px;top:39px;width:9px;height:6px;border-radius:50%;background:#DE8AA6;"></span><span style="position:absolute;left:42px;top:39px;width:9px;height:6px;border-radius:50%;background:#DE8AA6;"></span><span style="position:absolute;left:28px;top:42px;width:9px;height:5px;border-bottom:2px solid #8A4A5C;border-radius:0 0 10px 10px;"></span></span>
+            <h1 style="font-size:23px;font-weight:600;margin:0;letter-spacing:-0.02em;text-align:center;line-height:1.35;">오늘은 먼저<br>말 걸기 좋은 날</h1>
+          </div>
+        </div>
+        <div style="padding:20px 24px 28px;display:flex;flex-direction:column;gap:26px;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+            <div style="display:flex;align-items:baseline;gap:10px;"><span style="width:10px;height:10px;border-radius:50%;background:#4F9A86;"></span><span style="font-size:56px;font-weight:300;line-height:1;">76</span></div>
+            <div style="font-size:13px;color:#A6A199;">오늘의 케미 점수</div>
+          </div>
+          <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:16px;">
+            <div style="font-size:15px;font-weight:600;">케미 5축</div>
+            <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:#6E6A63;width:44px;">대화</span><div style="flex:1;height:8px;background:#F3F1EC;border-radius:999px;overflow:hidden;"><div style="width:82%;height:100%;background:#4F9A86;border-radius:999px;"></div></div><span style="font-size:14px;width:22px;text-align:right;">82</span></div>
+            <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:#6E6A63;width:44px;">취향</span><div style="flex:1;height:8px;background:#F3F1EC;border-radius:999px;overflow:hidden;"><div style="width:74%;height:100%;background:#4F9A86;border-radius:999px;"></div></div><span style="font-size:14px;width:22px;text-align:right;">74</span></div>
+            <div style="position:relative;">
+              <div style="display:flex;flex-direction:column;gap:14px;filter:blur(4px);opacity:.65;">
+                <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:#6E6A63;width:44px;">에너지</span><div style="flex:1;height:8px;background:#F3F1EC;border-radius:999px;overflow:hidden;"><div style="width:60%;height:100%;background:#C9A14B;border-radius:999px;"></div></div><span style="font-size:14px;width:22px;text-align:right;">63</span></div>
+                <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:#6E6A63;width:44px;">가치관</span><div style="flex:1;height:8px;background:#F3F1EC;border-radius:999px;overflow:hidden;"><div style="width:70%;height:100%;background:#4F9A86;border-radius:999px;"></div></div><span style="font-size:14px;width:22px;text-align:right;">71</span></div>
+                <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:#6E6A63;width:44px;">거리감</span><div style="flex:1;height:8px;background:#F3F1EC;border-radius:999px;overflow:hidden;"><div style="width:55%;height:100%;background:#B98BB0;border-radius:999px;"></div></div><span style="font-size:14px;width:22px;text-align:right;">58</span></div>
+              </div>
+              <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+                <span style="position:relative;width:18px;height:16px;display:inline-block;"><span style="position:absolute;left:3px;top:0;width:12px;height:9px;border:2px solid #B98BB0;border-bottom:none;border-radius:6px 6px 0 0;"></span><span style="position:absolute;left:0;bottom:0;width:18px;height:11px;border-radius:3px;background:#B98BB0;"></span></span>
+                <span style="font-size:13px;color:#8B6E88;font-weight:600;background:rgba(251,250,247,0.85);padding:4px 12px;border-radius:999px;">남은 분석 3개가 기다려요</span>
+              </div>
+            </div>
+          </div>
+          <div style="background:#F8E3EA;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px;">
+            <div style="font-size:12px;color:#6E6A63;font-weight:600;">첫 문장 추천</div>
+            <div style="font-size:16px;line-height:1.5;">"주말엔 보통 뭐 하면서 쉬세요?"</div>
+            <button style="align-self:flex-start;border:1px solid #E6C2CE;background:#FFFFFF;color:#B5738A;font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;cursor:pointer;">한 문장 복사</button>
+          </div>
+          <button style="width:100%;background:#5A6BC4;border:none;color:#fff;font-size:15px;font-weight:600;padding:16px;border-radius:999px;cursor:pointer;">자세한 리포트 보기</button>
+        </div>
+`;
+}

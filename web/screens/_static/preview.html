@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R3 static preview</title>
+<!-- 컴프와 동일한 폰트·리셋. _static/ = R3 step3 바인드 모듈 캡처 하네스(비배포). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- 토큰 SSOT (바인드 모듈 var(--token) 해석에 필수). -->
+<link rel="stylesheet" href="../../../public/assets/tokens.css">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--color-border-strong);-webkit-font-smoothing:antialiased;font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  a{color:var(--color-primary);text-decoration:none;}
+  ::-webkit-scrollbar{height:6px;width:6px;}
+  ::-webkit-scrollbar-thumb{background:var(--color-border-strong);border-radius:99px;}
+  @keyframes yeonaPulse{0%,100%{opacity:.3;transform:scale(.8);}50%{opacity:1;transform:scale(1);}}
+  @keyframes yeonaShimmer{100%{transform:translateX(100%);}}
+  #root{display:flex;justify-content:center;padding:24px;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+  // 4 결과화면 = R3 step3 바인드 모듈 + MOCK ctx(컴프 목업 값 그대로 → 재캡처 시 승인본 픽셀 동일 목표).
+  import { initI18n } from '../../i18nClient.js';
+  import { mountToday } from '../today.js';
+  import { mountFriend } from '../friend.js';
+  import { mountWork } from '../work.js';
+  import { mountDating } from '../dating.js';
+
+  const TODAY_CTX = {
+    wheelTitle: '오행 밸런스', wheelHub: '균형', copyLabel: '한 문장 복사',
+    score: 64, band: 'mid', bandLabel: '보통',
+    fragment: '오늘은 잔잔하게\n흐르는 날', weekdayCaption: '6월 30일 수요일 · 오늘의 흐름',
+    counts: { wood: 24, fire: 18, earth: 28, metal: 14, water: 16 },
+    balanceWord: '안정적', balanceSub: '오늘 기운이 골고루 안정적이에요',
+    meet: { name: '민수', score: 82, band: 'good', zodiacBadge: '🌙 말띠와 결이 좋아요 (육합)', avatarInitial: '민' },
+    directionChip: '동쪽', placeChips: ['남향 창가', '조용한 카페'], timeChip: '오후 2–4시',
+    mindsetBody: '마음이 무거우면 몸을 먼저 움직여 보세요. 작은 산책 한 번이 생각보다 많은 걸 바꿉니다.',
+    lucky: { color: '로즈', number: 18, menu: '카레' },
+    ment: '오후에, 저장한 사람에게 안부 한 줄 어때요?',
+  };
+  const FRIEND_CTX = {
+    partnerName: '민수', score: 88, band: 'good', gender: 'male',
+    indexTitle: '우정 지수', indexLine: '만나면 시간 순삭이에요',
+    traitCards: [
+      { title: '웃음 코드가 비슷해요', body: '같은 포인트에서 동시에 빵 터지는 사이' },
+      { title: '텐션이 잘 붙어요', body: '말 안 해도 합이 척척 맞는 날' },
+    ],
+    todoTitle: '오늘 친구와 함께하면 좋을 것',
+    todoBody: '서로의 요즘 관심사를 하나씩 소개해보세요. 상대의 세계를 엿보는 시간이 오늘의 우정을 한층 넓혀줍니다.',
+    ment: '아껴둔 그 짤, 보낼 타이밍은 바로 지금!',
+    copyLabel: '한 문장 복사', ctaLabel: '민수도 불러서 같이 확인하기',
+    genderHint: '성별을 고르면 우정 케미를 더 정확히 풀어드려요',
+  };
+  const WORK_CTX = {
+    headline: '오늘 회의,\n지훈님 옆이 답이에요',
+    ranking: [
+      { rank: 1, name: '지훈', line: '결론부터 말하면 통해요', band: 'good', score: 82 },
+      { rank: 2, name: '민수', line: '브레인스토밍 파트너', band: 'good', score: 74 },
+      { rank: 3, name: '수진', line: '오후에 얘기 꺼내기', band: 'mid', score: 55 },
+    ],
+    workDo: '오전에 보고\n숫자로 말하기', workAvoid: '긴 사설\n늦은 오후 결정',
+    boss: '오늘은 결론부터 말하면 통해요', ment: '보고는 오전 중에',
+    rankTitle: '동료 케미 랭킹', workDoLabel: '오늘 할 일', workAvoidLabel: '오늘 아껴둘 것', bossLabel: '상사 시그널',
+  };
+  const DATING_CTX = {
+    score: 76, band: 'good', headline: '오늘은 먼저\n말 걸기 좋은 날',
+    publicRows: [ { label: '대화', score: 82, band: 'good' }, { label: '취향', score: 74, band: 'good' } ],
+    lockedCount: 3, firstLine: '주말엔 보통 뭐 하면서 쉬세요?',
+    scoreCaption: '오늘의 케미 점수', copyLabel: '한 문장 복사', reportCtaLabel: '자세한 리포트 보기',
+  };
+
+  const h = new Proxy({}, { get: () => () => {} }); // 모든 핸들러 = noop
+  const mounts = {
+    today:  (r) => mountToday(r, TODAY_CTX, h),
+    friend: (r) => mountFriend(r, FRIEND_CTX, h),
+    work:   (r) => mountWork(r, WORK_CTX, h),
+    dating: (r) => mountDating(r, DATING_CTX, h),
+  };
+  const s = new URLSearchParams(location.search).get('s') || 'today';
+  const root = document.getElementById('root');
+  (async () => { await initI18n('ko'); (mounts[s] || mounts.today)(root); })();
+</script>
+</body>
+</html>

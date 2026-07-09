@@ -1,0 +1,145 @@
+// R3 개정3 step3 — WORK(컴프 3b) 바인드 모듈. today.js(REFERENCE·픽셀 0-diff 통과) 패턴을 그대로 미러.
+//
+// 접근 = Option B(strangler). 이 모듈이 승인된 컴프 마크업(step1 work.static.js의 픽셀 진실)을
+// 소유하고, 평범한 ctx 데이터 객체로 값만 주입한다. 기존 DOM 섹션빌더(coworkerRankingSection,
+// workScenarioSections, bossSignalCard …)는 호출하지 않는다(자체 마크업을 뿜어 레이아웃을 밀어냄
+// → R3 FAIL). step4 라우터가 엔진/콘텐츠 OUTPUT을 읽어 아래 ctx 계약을 채운다(엔진/시드/freeze 무접촉).
+//
+// 변환 규칙(work.static.js → 이 파일):
+//   · 목업 텍스트 → ${ctx.*} (이름/유저텍스트는 esc() HTML 이스케이프, 줄바꿈은 escLines)
+//   · 고정 UI 라벨(정확 일치 키 존재) → ${t(EXISTING_KEY)} (하드코딩 한글 0 · 불변 #2)
+//   · 정확 일치 키 부재 라벨 → ctx.<labelField> 경유(label-GAP, today.js 선례) — 키 발명/하드코딩 금지
+//   · 인라인 hex → var(--token) (tokens.css · 인라인 hex 0)
+//   · 마스코트 → 컴프 3b 인라인 block(로봇) SVG를 verbatim 보유 + hex→--mascot-block-* 토큰화
+//     (공용 Mascot()는 컴프에서 드리프트 → R3 4화면 규칙: 컴프 SVG 그대로 토큰화해 사용)
+//   · 나머지 인라인 style(위치/치수)은 컴프 그대로 보존(픽셀 동일성)
+//
+// ── ctx 계약 (step4 라우터가 엔진/콘텐츠에서 채움) ────────────────────────────
+// [데이터: 엔진/콘텐츠 유래]
+//   headline    string  회사 헤드라인 (today.workHeadline / 콘텐츠) · '\n' → <br>
+//   ranking     Array<{rank,name,line,band,score}> 동료 케미 랭킹 3행
+//                 rank  number|string  순위(1..3)
+//                 name  string         표시명(coworkerRankingSection · PII 로컬)
+//                 line  string         한줄(daily-people[band].work 셀)
+//                 band  'good'|'mid'|'caution'  케미 밴드(toBand(score)) → dot 색
+//                 score number         케미 점수(generatePairwise().score)
+//   workDo      string  오늘 할 일 본문 (scenario.work.workDo[workTasks().doIndex]) · '\n' → <br>
+//   workAvoid   string  오늘 아껴둘 것 본문 (scenario.work.workAvoid[avoidIndex]) · '\n' → <br>
+//   boss        string  상사 시그널 조언 (scenario.work.boss[bossForecast().index])
+//   ment        string  오늘의 행동 멘트 (scenario.work.ment[*])
+// [라벨 GAP: 정확 일치 i18n 키 부재 → 현재 ctx로 공급(step4가 키 결정/신설)]
+//   rankTitle      string  "동료 케미 랭킹"  (근접: signal.coworker.rankTitle="오늘 동료 케미" — 불일치)
+//   workDoLabel    string  "오늘 할 일"      (근접: scenario.sec.workDo="오늘 하면 좋을 일" — 불일치)
+//   workAvoidLabel string  "오늘 아껴둘 것"  (근접: scenario.sec.workAvoid="피하면 좋을 일" — 불일치)
+//   bossLabel      string  "상사 시그널"    (근접: scenario.sec.boss="상사와의 예측" — 불일치)
+//
+// mountWork(container, ctx, handlers): innerHTML=workHtml → 핸들러 배선.
+//   handlers = { onBack, onCopyMent, onShare }
+//   (step4가 실제 구현 주입: createResultView back / ActionMentCard onCopy+GA4 action_ment_copy{category:work} /
+//    shareTodayCard situation=work + GA4. 여기선 호출만.)
+
+import { t } from '../i18nClient.js';
+
+/* ── HTML 이스케이프(이름/유저텍스트 XSS 가드) ── */
+function esc(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/* 줄바꿈 유지 이스케이프('\n' → <br>). 각 조각은 esc → 안전. */
+function escLines(v) {
+  return String(v == null ? '' : v)
+    .split('\n')
+    .map(esc)
+    .join('<br>');
+}
+
+/* ── 밴드 → 토큰(데이터 색 = band·§9 색 역할 분리) ── */
+const BAND_FG = { good: '--token-good-fg', mid: '--token-mid-fg', caution: '--token-caution-fg' };
+function bandFg(b) {
+  return `var(${BAND_FG[b] || BAND_FG.mid})`;
+}
+
+/* 동료 케미 랭킹 한 행(컴프 verbatim 레이아웃: 순위·표시명·한줄·band dot·점수). */
+function rankRow(r) {
+  const row = r || {};
+  return (
+    '<div style="padding:15px 18px;display:flex;align-items:center;gap:12px;">' +
+    `<span style="font-size:14px;color:var(--color-text-faint);width:14px;">${esc(row.rank)}</span>` +
+    `<span style="font-size:15px;font-weight:600;width:44px;">${esc(row.name)}</span>` +
+    `<span style="font-size:13px;color:var(--color-text-muted);flex:1;">${esc(row.line)}</span>` +
+    `<span style="width:8px;height:8px;border-radius:50%;background:${bandFg(row.band)};"></span>` +
+    `<span style="font-size:20px;">${esc(row.score)}</span>` +
+    '</div>'
+  );
+}
+
+/**
+ * 컴프 3b 아트보드 마크업 문자열(block 로봇 마스코트=컴프 인라인 SVG를 이 문자열 안에 verbatim 보유).
+ * @param {object} ctx 상단 ctx 계약 참조
+ * @returns {string}
+ */
+export function workHtml(ctx) {
+  const c = ctx || {};
+  const ranking = Array.isArray(c.ranking) ? c.ranking : [];
+  const rowsHtml = ranking
+    .map(rankRow)
+    .join('\n            <div style="height:1px;background:var(--color-border);"></div>\n            ');
+
+  return `      <div style="display:flex;flex-direction:column;color:var(--color-text);">
+        <div style="background:linear-gradient(var(--situation-work),rgba(229,232,241,0));padding:32px 24px 8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${t('result.catWork')}</span><span data-act="share" style="font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;">${t('result.share')}</span></div>
+          <div style="display:flex;align-items:center;gap:16px;margin-top:12px;">
+            <span style="position:relative;width:64px;height:64px;flex:none;display:inline-block;"><span style="position:absolute;left:31px;top:2px;width:2px;height:10px;background:var(--mascot-block-antenna);"></span><span style="position:absolute;left:27px;top:0;width:9px;height:9px;border-radius:50%;background:var(--mascot-star);"></span><span style="position:absolute;left:10px;top:13px;width:44px;height:44px;border-radius:15px;background:var(--mascot-block-body);"></span><span style="position:absolute;left:22px;top:30px;width:6px;height:6px;border-radius:50%;background:var(--mascot-block-ink);"></span><span style="position:absolute;left:37px;top:30px;width:6px;height:6px;border-radius:50%;background:var(--mascot-block-ink);"></span><span style="position:absolute;left:26px;top:42px;width:12px;height:2.5px;border-radius:2px;background:var(--mascot-block-ink);"></span></span>
+            <h1 style="font-size:21px;font-weight:600;margin:0;letter-spacing:-0.02em;line-height:1.35;">${escLines(c.headline)}</h1>
+          </div>
+        </div>
+        <div style="padding:16px 24px 28px;display:flex;flex-direction:column;gap:20px;">
+          <!-- coworker chemistry ranking -->
+          <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;overflow:hidden;">
+            <div style="padding:14px 18px;font-size:14px;color:var(--color-text-muted);border-bottom:1px solid var(--color-border);">${esc(c.rankTitle)}</div>
+            ${rowsHtml}
+          </div>
+
+          <!-- do / avoid -->
+          <div style="display:flex;gap:12px;">
+            <div style="flex:1;background:var(--token-good-bg);border-radius:18px;padding:16px;"><div style="font-size:12px;color:var(--token-good-fg);font-weight:600;margin-bottom:8px;">${esc(c.workDoLabel)}</div><div style="font-size:14px;line-height:1.5;">${escLines(c.workDo)}</div></div>
+            <div style="flex:1;background:var(--token-caution-bg);border-radius:18px;padding:16px;"><div style="font-size:12px;color:var(--token-caution-fg);font-weight:600;margin-bottom:8px;">${esc(c.workAvoidLabel)}</div><div style="font-size:14px;line-height:1.5;">${escLines(c.workAvoid)}</div></div>
+          </div>
+
+          <!-- boss signal -->
+          <div style="background:var(--color-surface-alt);border-radius:16px;padding:15px 16px;font-size:14px;color:var(--color-text-muted);line-height:1.55;"><b style="color:var(--color-text);">${esc(c.bossLabel)}</b> — ${esc(c.boss)}</div>
+
+          <!-- action card -->
+          <div style="background:var(--situation-work);border-radius:20px;padding:18px;display:flex;align-items:center;gap:12px;">
+            <div style="flex:1;"><div style="font-size:12px;color:var(--color-text-muted);font-weight:600;margin-bottom:3px;">${t('today.action')}</div><div style="font-size:16px;font-weight:600;">${esc(c.ment)}</div></div>
+            <button data-act="copy" style="border:1px solid var(--action-btn-border);background:var(--color-surface);color:var(--color-primary);font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;flex:none;">${t('signal.action.copy')}</button>
+          </div>
+        </div>
+      </div>
+`;
+}
+
+/**
+ * 컨테이너에 렌더 + 핸들러 배선.
+ * (마스코트=컴프 3b 인라인 block 로봇 SVG를 workHtml 안에 verbatim 보유 — 공용 Mascot() 미사용.
+ *  R3 규칙: 공용 컴포넌트는 컴프에서 드리프트하므로 결과 4화면은 컴프 SVG를 토큰화해 그대로 쓴다.)
+ * @param {HTMLElement} container
+ * @param {object} ctx  workHtml ctx 계약
+ * @param {{onBack?:Function,onCopyMent?:Function,onShare?:Function}} [handlers]
+ */
+export function mountWork(container, ctx, handlers = {}) {
+  container.innerHTML = workHtml(ctx);
+
+  const wire = (sel, fn) => {
+    const el = container.querySelector(sel);
+    if (el && typeof fn === 'function') el.addEventListener('click', fn);
+  };
+  wire('[data-act="back"]', handlers.onBack);
+  wire('[data-act="copy"]', handlers.onCopyMent);
+  wire('[data-act="share"]', handlers.onShare);
+}

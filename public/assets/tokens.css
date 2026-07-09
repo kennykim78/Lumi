@@ -98,6 +98,46 @@
   --mascot-block-body: #ABB4CB; --mascot-block-ink: #3E465C;
   --mascot-sun-body:   #EBB585; --mascot-sun-ray:   #E3A878; --mascot-sun-ink:   #8A5A34; --mascot-sun-cheek: #E39A6A;
   --mascot-star:       var(--token-mid-fg); /* gold diamond star = 기존 mid 토큰 #C9A14B 재사용 */
+
+  /* ── §2.9 Element Wheel — 오행 도넛 5색 (컴프 1d 값) ───────────────
+     역할 = 오행 밸런스 도넛/범례 전용(제4 역할). 컴프 5색(wood~water)을 그대로 전사.
+     band/situation/mascot 과 별개 — 오행이라는 고정 5원소 정체성 색(§9 역할 격리).
+     ★ wood/earth 값이 band good/mid 값과 우연히 일치하나(#4F9A86/#C9A14B) 별도 토큰 유지. */
+  --element-wood:  #4F9A86;
+  --element-fire:  #7FB8A4;
+  --element-earth: #C9A14B;
+  --element-metal: #DDBE7C;
+  --element-water: #A9C6BC;
+
+  /* ── §2.10 Illustration — 럭키 3셀 소형 일러스트 색 (컴프 1d 값) ────
+     역할 = 장식 일러스트 전용(마스코트와 동류의 제3 역할). 컴프 목업 hex 전사.
+     rose(행운의 색)·number(행운의 숫자)·curry(행운의 메뉴) 셀 아이콘/라벨 틴트. */
+  --illus-rose-body:     #EBACC2;
+  --illus-rose-light:    #F0CDD9;
+  --illus-rose-label:    #B5738A;
+  --illus-number-frame:  #C9BFE6;
+  --illus-number-mark:   #8B84C4;
+  --illus-number-label:  #7C74A8;
+  --illus-curry-body:    #E3A878;
+  --illus-curry-plate:   #F0E4D2;
+  --illus-curry-steam:   #D8C4A8;
+
+  /* ── §2.11 R3 결과화면 장식/UI seam (컴프 3a·3b·3c 값 전사) ────
+     역할 = 컴프 삽화·칩·버튼 보더 등 토큰 부재 seam. 컴프 목업 hex 그대로. */
+  --mascot-block-antenna:      #9AA3BD; /* 3b 로봇 안테나 스템 */
+  --mascot-heart-antenna:      #D98BA6; /* 3c 하트 안테나 장식 */
+  --action-btn-border:         #C9CFDE; /* 3b 복사 버튼 고스트 보더 */
+  --friend-chip-border:        #D6E4CE; /* 3a 여/미선택 칩 보더 */
+  --friend-gender-female-text: #B5738A; /* 3a 여 칩 텍스트 */
+  --friend-gender-female-icon: #D98BA6; /* 3a 여 비너스 아이콘 */
+  --friend-gender-unset-ring:  #C4BFB6; /* 3a 미선택 링 */
+  --friend-action-btn-border:  #C6DBBC; /* 3a 한 문장 복사 버튼 보더 */
+  --illus-friend-sprout:       #7FB89F; /* 3a 투두 삽화 새싹 */
+  --illus-friend-animal2:      #CFE3C4; /* 3a 투두 삽화 둘째 동물 몸 */
+  --illus-friend-animal2-ink:  #5E7350; /* 3a 투두 삽화 둘째 동물 눈 */
+  --date-firstline-btn-border: #E6C2CE; /* 3c 첫 문장 복사 버튼 보더 */
+  --date-lock-badge-bg:        rgba(251,250,247,0.85); /* 3c 잠금 배지 bg */
+  --date-lock-text:            #8B6E88; /* 3c 잠금 배지 텍스트 */
 }
 
 /**
@@ -144,6 +184,19 @@
     --mascot-block-body: #ABB4CB; --mascot-block-ink: #3E465C;
     --mascot-sun-body:   #EBB585; --mascot-sun-ray:   #E3A878; --mascot-sun-ink:   #8A5A34; --mascot-sun-cheek: #E39A6A;
     --mascot-star:       var(--token-mid-fg);
+
+    /* §2.9 Element Wheel · §2.10 Illustration — 다크에서도 동일(포컬 일러스트). */
+    --element-wood:  #4F9A86; --element-fire:  #7FB8A4; --element-earth: #C9A14B;
+    --element-metal: #DDBE7C; --element-water: #A9C6BC;
+    --illus-rose-body:     #EBACC2; --illus-rose-light:    #F0CDD9; --illus-rose-label:    #B5738A;
+    --illus-number-frame:  #C9BFE6; --illus-number-mark:   #8B84C4; --illus-number-label:  #7C74A8;
+    --illus-curry-body:    #E3A878; --illus-curry-plate:   #F0E4D2; --illus-curry-steam:   #D8C4A8;
+    /* §2.11 R3 결과화면 seam(장식 — 다크에서도 동일) */
+    --mascot-block-antenna: #9AA3BD; --mascot-heart-antenna: #D98BA6; --action-btn-border: #C9CFDE;
+    --friend-chip-border: #D6E4CE; --friend-gender-female-text: #B5738A; --friend-gender-female-icon: #D98BA6;
+    --friend-gender-unset-ring: #C4BFB6; --friend-action-btn-border: #C6DBBC;
+    --illus-friend-sprout: #7FB89F; --illus-friend-animal2: #CFE3C4; --illus-friend-animal2-ink: #5E7350;
+    --date-firstline-btn-border: #E6C2CE; --date-lock-badge-bg: rgba(251,250,247,0.85); --date-lock-text: #8B6E88;
   }
 }
 
@@ -183,4 +236,17 @@
   --mascot-block-body: #ABB4CB; --mascot-block-ink: #3E465C;
   --mascot-sun-body:   #EBB585; --mascot-sun-ray:   #E3A878; --mascot-sun-ink:   #8A5A34; --mascot-sun-cheek: #E39A6A;
   --mascot-star:       var(--token-mid-fg);
+
+  /* §2.9 Element Wheel · §2.10 Illustration — 다크에서도 동일(포컬 일러스트). */
+  --element-wood:  #4F9A86; --element-fire:  #7FB8A4; --element-earth: #C9A14B;
+  --element-metal: #DDBE7C; --element-water: #A9C6BC;
+  --illus-rose-body:     #EBACC2; --illus-rose-light:    #F0CDD9; --illus-rose-label:    #B5738A;
+  --illus-number-frame:  #C9BFE6; --illus-number-mark:   #8B84C4; --illus-number-label:  #7C74A8;
+  --illus-curry-body:    #E3A878; --illus-curry-plate:   #F0E4D2; --illus-curry-steam:   #D8C4A8;
+  /* §2.11 R3 결과화면 seam(장식 — 다크에서도 동일) */
+  --mascot-block-antenna: #9AA3BD; --mascot-heart-antenna: #D98BA6; --action-btn-border: #C9CFDE;
+  --friend-chip-border: #D6E4CE; --friend-gender-female-text: #B5738A; --friend-gender-female-icon: #D98BA6;
+  --friend-gender-unset-ring: #C4BFB6; --friend-action-btn-border: #C6DBBC;
+  --illus-friend-sprout: #7FB89F; --illus-friend-animal2: #CFE3C4; --illus-friend-animal2-ink: #5E7350;
+  --date-firstline-btn-border: #E6C2CE; --date-lock-badge-bg: rgba(251,250,247,0.85); --date-lock-text: #8B6E88;
 }

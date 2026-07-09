@@ -124,7 +124,7 @@ function fillName(text, name) {
  * @param {string} text
  * @returns {Promise<boolean>} 성공 여부
  */
-async function copyToClipboard(text) {
+export async function copyToClipboard(text) {
   if (!text) return false;
   try {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {

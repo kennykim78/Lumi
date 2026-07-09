@@ -56,7 +56,12 @@ import { SavePersonRow } from './ui/SavePersonRow.js';
 import { PersonCard } from './ui/PersonCard.js';
 import { ScoreGauge } from './ui/ScoreGauge.js';
 import { sortedBars, elementWheel, sparkline } from './ui/charts.js';
-import { ActionMentCard } from './ui/ActionMentCard.js';
+import { ActionMentCard, copyToClipboard } from './ui/ActionMentCard.js';
+// R3 개정3 step4 — 결과 4종 바인드 모듈(컴프 1d/3a/3b/3c verbatim·픽셀 0-diff 검증됨).
+import { mountToday } from './screens/today.js';
+import { mountFriend } from './screens/friend.js';
+import { mountWork } from './screens/work.js';
+import { mountDating } from './screens/dating.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, getPackVersion } from './contentClient.js';
 import { memo } from './engineCache.js';
@@ -413,7 +418,7 @@ function buildResultMoodHead({ situation, backBtn, categoryLabel, mascotKind, ma
  * @param {object} [opts.head] V6-1 결과 무드 헤더 설정(buildResultMoodHead opts) — 있으면 바 대신 무드 헤더.
  * @returns {{ resultSlot: HTMLElement, reveal: (summary?:string)=>void, back: ()=>void, isRevealed: ()=>boolean, head: object|null }}
  */
-function createResultView(wrap, { situation, onBack, head } = {}) {
+function createResultView(wrap, { situation, onBack, head, bareResult } = {}) {
   const view = el('div', 'result-view stack--loose stack');
   view.hidden = true;
   if (situation && VALID_SITUATIONS.has(situation)) view.setAttribute('data-situation', situation);
@@ -424,9 +429,14 @@ function createResultView(wrap, { situation, onBack, head } = {}) {
   chip.hidden = true;
 
   // V6-1: head 설정이 있으면 그라데이션 무드 헤더(마스코트·카테고리·공유), 없으면 기존 컴팩트 바.
+  // R3: bareResult=true → 외부 head/bar 렌더 0(결과 4종 바인드 모듈이 뒤로·카테고리·마스코트·공유를
+  //   컴프 verbatim 마크업 안에 전부 소유 · data-act="back" 이 rv.back 을 직접 호출).
+  //   backBtn 은 생성만 되고 미부착 상태(무해) — rv.back()/rv.head 는 그대로 노출.
   let headApi = null;
-  const showChip = !head;
-  if (head) {
+  const showChip = !head && !bareResult;
+  if (bareResult) {
+    // no-op: 모듈이 자체 크롬을 렌더.
+  } else if (head) {
     headApi = buildResultMoodHead({ situation, backBtn, ...head });
     view.appendChild(headApi.el);
     chip.hidden = true; // 무드 헤더 모드는 카테고리 라벨이 요약을 대신(칩 미표시)
@@ -1391,7 +1401,9 @@ function axisDisplayScore(direction, axis, sortedKey, ctx) {
   const h = hashSeed('dateaxis:' + axis + ':' + sortedKey + ':' + ctx);
   return lo + (((h % span) + span) % span);
 }
-function dateChemiAxesCard(rax, sortedKey, ctx, { onUnlock } = {}) {
+/* R3: dateChemiAxesCard(DOM)의 순수 데이터 등가물 — 컴프 3c 블러 5축 카드(dating.js)에 슬롯 바인딩.
+ * 산식·salt·slice 경계 전부 원본과 바이트 동일(퍼널 경계 불변) · DOM 0. */
+function dateChemiRows(rax, sortedKey, ctx) {
   const order = RELAXES_ORDER.date || RELAXES_AXES;
   const byAxis = new Map((rax && Array.isArray(rax.axes) ? rax.axes : []).map((a) => [a.axis, a]));
   const rows = order.map((axis, i) => {
@@ -1401,54 +1413,7 @@ function dateChemiAxesCard(rax, sortedKey, ctx, { onUnlock } = {}) {
     const score = axisDisplayScore(dir, axis, sortedKey, ctx);
     return { label: t('signal.dateChemi.axis.' + DATE_CHEMI_LABEL_KEYS[i]), band, score };
   });
-  const publicRows = rows.slice(0, 2); // 공개 2축(퍼널 경계: slice 유지)
-  const lockedRows = rows.slice(2); // 잠금 3축
-
-  const section = el('section', 'date-chemi card stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('signal.dateChemi.title')));
-
-  const buildRow = (r) => {
-    const row = el('div', 'date-chemi__row');
-    row.appendChild(el('span', 'date-chemi__label t-caption t-muted', r.label));
-    const trackEl = el('div', 'date-chemi__track');
-    trackEl.setAttribute('role', 'img');
-    trackEl.setAttribute('aria-label', r.label + ' ' + r.score); // 값+라벨 병기(색 단독 금지)
-    const fill = el('div', 'date-chemi__fill date-chemi__fill--' + r.band);
-    fill.style.width = r.score + '%'; // 데이터값(hex 아님) — 인라인 hex 0 유지
-    trackEl.appendChild(fill);
-    row.appendChild(trackEl);
-    row.appendChild(el('span', 'date-chemi__val t-body', String(r.score)));
-    return row;
-  };
-
-  for (const r of publicRows) section.appendChild(buildRow(r));
-
-  if (lockedRows.length > 0) {
-    const lockWrap = el('div', 'date-chemi__locked');
-    const blur = el('div', 'date-chemi__blur stack--tight stack');
-    blur.setAttribute('aria-hidden', 'true'); // 블러 축은 스크린리더 무음(공개 2축 aria 로 의미 전달)
-    for (const r of lockedRows) blur.appendChild(buildRow(r));
-    lockWrap.appendChild(blur);
-    // 오버레이: 자물쇠 + "남은 분석 N개". onUnlock 있으면 버튼(리포트 CTA 스크롤·퍼널 이벤트 유지).
-    const overlay =
-      typeof onUnlock === 'function'
-        ? el('button', 'date-chemi__lock-overlay tap')
-        : el('div', 'date-chemi__lock-overlay');
-    if (typeof onUnlock === 'function') {
-      overlay.type = 'button';
-      overlay.addEventListener('click', () => {
-        track('teaser_unlock_tap', { situation: 'date' });
-        onUnlock();
-      });
-    }
-    overlay.appendChild(sectionIcon('lock', { size: 16, className: 'date-chemi__lock-icon' }));
-    overlay.appendChild(
-      el('span', 'date-chemi__lock-badge t-label', t('signal.teaser.locked', { n: lockedRows.length }))
-    );
-    lockWrap.appendChild(overlay);
-    section.appendChild(lockWrap);
-  }
-  return section;
+  return { publicRows: rows.slice(0, 2), lockedCount: Math.max(0, rows.length - 2) }; // 퍼널 경계: slice 유지
 }
 
 /* 블록④: 오늘 다가가기 좋은 순간 — daily-people(partner 셀) 결정론 픽(:approach salt 재사용).
@@ -1485,149 +1450,6 @@ function wheelStatusKey(counts) {
   return 'mixed';
 }
 
-function todayElementSection(birth) {
-  const profile = sajuProfile(birth);
-  const counts = profile && profile.counts ? profile.counts : {};
-  const labels = {};
-  for (const e of SAJU_ELEMENTS) labels[e] = t('element.' + e);
-  const section = el('section', 'today-element card stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('signal.wheel.title')));
-  section.appendChild(el('p', 't-caption t-muted', t('today.elementBalanceSub')));
-
-  // G1(V6-5): 컴프 1d 도넛 중앙 상태어 — counts 분산 기반 결정론 상태(순수·web 계층·엔진 무접촉).
-  //   지배 원소 비율/공(0) 개수로 balanced/mixed/leaning 판정 → 상태 문구 t()(색 단독 아님·텍스트 전달).
-  const statusKey = wheelStatusKey(counts);
-  if (statusKey) {
-    const st = el('p', 'today-element__status t-body', t('signal.wheel.status.' + statusKey));
-    section.appendChild(st);
-  }
-
-  const body = el('div', 'today-element__body');
-  const chartHolder = el('div', 'chart-holder today-element__chart');
-  const aria = t('signal.wheel.aria', { element: t('element.' + (profile.dominant || 'wood')) });
-  chartHolder.innerHTML = elementWheel({ counts, ariaLabel: aria, labels });
-  body.appendChild(chartHolder);
-
-  // 범례: 목/화/토/금/수 라벨 + 수치(휠과 동일 counts). 도트 opacity=보유 비율(휠 산식 echo).
-  const vals = SAJU_ELEMENTS.map((e) => Math.max(0, Math.round(Number(counts[e]) || 0)));
-  const maxV = Math.max(0, ...vals);
-  const legend = el('ul', 'today-element__legend');
-  SAJU_ELEMENTS.forEach((e, i) => {
-    const v = vals[i];
-    const li = el('li', 'today-element__legend-row');
-    const dot = el('span', 'today-element__legend-dot');
-    dot.setAttribute('aria-hidden', 'true'); // 의미는 아래 라벨+수치 텍스트가 전달(색 단독 금지)
-    dot.style.opacity = String(maxV > 0 && v > 0 ? Math.max(0.22, Math.min(1, 0.22 + 0.78 * (v / maxV))) : 0.12);
-    const name = el('span', 'today-element__legend-name t-body', labels[e]);
-    const cnt = el('span', 'today-element__legend-count t-body num', String(v));
-    li.append(dot, name, cnt);
-    legend.appendChild(li);
-  });
-  body.appendChild(legend);
-  section.appendChild(body);
-  return section;
-}
-
-/* #2 오늘 만나면 좋을 사람(콤프 662-670) — 육합 배지(personToMeet=bestChemistryType 재사용) +
- * (있으면) 오늘 최고 케미 저장 사람 1행(아바타+이름+밴드 도트+점수). self=진입 생일 Person.
- * 저장 0명/궁합 불가면 배지만(강요 0·불변 #5). 신규 엔진 0(generatePairwise 재사용·score만). */
-function todayMeetSection(self, date) {
-  const meet = personToMeet(self, date); // { zodiac, element } — 육합 파트너 유형(정체성 0)
-  const section = el('section', 'today-meet card stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('scenario.sec.person')));
-  const badgeRow = el('div', 'stack--tight');
-  const badge = el('span', 'today-card__lucky-chip t-label', t('zodiac.' + meet.zodiac));
-  badge.setAttribute('data-emphasis', 'true'); // 색 단독 금지 → 띠명 텍스트 병기
-  badgeRow.appendChild(badge);
-  section.appendChild(badgeRow);
-  section.appendChild(
-    el('p', 't-body', t('summon.line', { zodiac: t('zodiac.' + meet.zodiac), element: t('element.' + meet.element) }))
-  );
-  const row = todayMeetTopPerson(self, date);
-  if (row) {
-    section.appendChild(row);
-  } else {
-    // G2(V6-5): 저장 0명 빈상태 — 부드러운 안내(강요 0·불변 #5). 육합 배지는 위에 유지.
-    section.appendChild(el('p', 'today-meet__empty t-caption t-muted', t('today.meetEmpty')));
-  }
-  return section;
-}
-
-/* 오늘 최고 케미 저장 사람 1행 — daily-people 와 동일 경로(generatePairwise·score). memo(하루 고정).
- * self=진입 생일 Person. 저장 0명이면 null. 아바타(P3)+이름+밴드 도트+점수(색+숫자 병기). */
-function todayMeetTopPerson(self, date) {
-  const saved = listPeople().filter((p) => p && p.birth);
-  if (saved.length === 0) return null;
-  const enginePack = { chemistry: [] };
-  const sortedIds = saved.map((p) => personFromRaw(p).id).sort().join(',');
-  const top = memo(`today-meet:${date}:${self.id}:${sortedIds}`, () => {
-    let best = null;
-    for (const raw of saved) {
-      const pw = generatePairwise(self, personFromRaw(raw), date, enginePack);
-      if (!best || pw.score > best.score) {
-        best = { nickname: raw.nickname || t('people.anonymous'), score: pw.score, band: pw.band };
-      }
-    }
-    return best;
-  });
-  if (!top) return null;
-  const row = el('div', 'today-meet__person');
-  row.appendChild(personAvatar(top.nickname, top.band)); // P3 아바타(band 배경·이니셜)
-  row.appendChild(el('span', 'today-meet__person-name t-body', top.nickname));
-  const scoreBox = el('div', 'today-meet__person-score');
-  const dot = el('span', 'band-dot-swatch band-dot-swatch--' + top.band);
-  dot.setAttribute('aria-hidden', 'true');
-  const num = el('span', 'today-meet__person-num num', String(top.score));
-  num.setAttribute('aria-label', `${top.nickname} · ${t('people.todayScore', { score: top.score })} · ${bandLabel(top.band)}`);
-  scoreBox.append(dot, num);
-  row.appendChild(scoreBox);
-  return row;
-}
-
-/* #3 방향·장소 칩(컴프 1d §6 727-736: "오늘 좋은 방향과 장소" + 4칩 = 방향1·장소2·시간1) —
- * 방향 = goodDirection(오행→방위·순수·재사용), 장소 2 = scenario bored.place 풀 재사용(dead content 부활)
- * · luckyPlace(결정론 픽·기존 순수 함수)로 첫 픽 + 격리 web salt 로 distinct 둘째 픽(신규 엔진 0·산식/시드 무변경),
- * 시간 1 = daily.timeline 최고 슬롯. place 엔트리는 {chip,detail} — 칩은 chip(짧은 pill·긴 detail 은 보존).
- * @param {object} [scenarioPack] loadScenarioPack 결과(bored.place 풀 소스) */
-function todayDirectionSection(self, date, daily, scenarioPack) {
-  const chips = [];
-  // 방향 1
-  const dirKey = goodDirection(self, date); // 'east'|'west'|'south'|'north'|'center'
-  chips.push(t('scenario.dir.' + dirKey));
-  // 장소 2 (bored.place 풀 재사용 · luckyPlace 결정론 + distinct 둘째 픽)
-  const placePool = scenarioPack && scenarioPack.bored && Array.isArray(scenarioPack.bored.place)
-    ? scenarioPack.bored.place : [];
-  if (placePool.length) {
-    const n = placePool.length;
-    const chipOf = (e) => (e && typeof e === 'object' ? e.chip : e); // {chip,detail} 우선·레거시 string 관용
-    const i1 = luckyPlace(self, date, n); // 기존 순수 픽(엔진 무변경)
-    const c1 = chipOf(placePool[i1]);
-    if (c1) chips.push(c1);
-    if (n > 1) {
-      // 둘째 픽은 i1 과 항상 distinct(격리 web salt·결정론·엔진 미변경): step ∈ [1..n-1]
-      const step = 1 + (hashSeed('today:place2:' + self.id + ':' + date) % (n - 1));
-      const c2 = chipOf(placePool[(i1 + step) % n]);
-      if (c2) chips.push(c2);
-    }
-  }
-  // 시간 1
-  if (daily && Array.isArray(daily.timeline) && daily.timeline.length > 0) {
-    let bestSlot = null;
-    for (const s of daily.timeline) {
-      if (!s || typeof s.score !== 'number') continue;
-      if (!bestSlot || s.score > bestSlot.score) bestSlot = s;
-    }
-    if (bestSlot && typeof bestSlot.slot === 'string') chips.push(slotLabel(bestSlot.slot));
-  }
-  if (chips.length === 0) return null;
-  const section = el('section', 'today-chips-section stack--tight stack');
-  section.appendChild(el('p', 'today-chips-caption t-caption t-muted', t('today.directionPlace')));
-  const wrap = el('div', 'today-chips');
-  for (const c of chips) wrap.appendChild(el('span', 'today-chip t-body', c));
-  section.appendChild(wrap);
-  return section;
-}
-
 /* 사람 점수 행(W2-6): 밴드 도트(🟢🟡🔴·구조 토큰) + 표시명 + 숫자 병기(색 단독 금지·계약 5).
  * 도트는 aria-hidden(장식) — 의미는 숫자 + 밴드 라벨(aria-label)로 전달. */
 function personScoreRow(name, score) {
@@ -1641,58 +1463,6 @@ function personScoreRow(name, score) {
   scoreEl.setAttribute('aria-label', `${name} · ${score} · ${bandLabel(band)}`);
   row.append(dot, nameEl, scoreEl);
   return row;
-}
-
-/* G6(V6-5): 회사 3b 빈 로스터(work 저장 0명) 폴백 — 순위표 대신 부드러운 안내(강요 0·불변 #5). */
-function workRankEmptySection() {
-  const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('signal.coworker.rankTitle')));
-  const card = el('div', 'card empty-state');
-  card.appendChild(el('p', 't-body t-muted', t('signal.coworker.empty')));
-  section.appendChild(card);
-  return section;
-}
-
-/* W2-3 / Task A 회사 "오늘 동료 케미 랭킹" — 저장된 work relation 사람들의 오늘 케미(ctx=date).
- * comp 3b: 순위 + 이름 + 한줄(daily-people work 셀) + band 도트 + 점수 행 카드(.work-rank).
- * 결정론: memo(coworker:정렬id:date)=케미 · A1 한줄은 fillDailyPeople 와 동일 시드/셀 경로(같은 날 동일).
- * generatePairwise 는 내부 정렬 대칭 → 입력 순서 무관. 신규 엔진 0(전부 재사용).
- * 저장된 work 사람 0명이면 빈 로스터 폴백(G6·강요 아님·불변 #5). */
-async function coworkerRankingSection(self, date) {
-  const workPeople = listPeople().filter((p) => p && p.birth && p.relation === 'work');
-  if (workPeople.length === 0) return workRankEmptySection(); // G6(V6-5): 빈 로스터 부드러운 안내
-  const language = getLanguage();
-  const dpPack = await loadDailyPeoplePack(language); // A1 한줄(band×work 셀) — fillDailyPeople 와 동일 출처
-  const enginePack = { chemistry: [] };
-  const rows = workPeople
-    .map((p) => {
-      const tp = personFromRaw({ id: `p:${p.birth}:${p.nickname || ''}`, birth: p.birth, nickname: p.nickname });
-      const key = [self.id, tp.id].sort().join('|');
-      const pw = memo(`coworker:${key}:${date}`, () => generatePairwise(self, tp, date, enginePack));
-      // A1 한줄: daily-people 팩 work relation 셀 결정론 픽(fillDailyPeople 와 동일 시드).
-      const cell = dpPack && dpPack[pw.band] && Array.isArray(dpPack[pw.band].work) ? dpPack[pw.band].work : [];
-      const seed = hashSeed(`${self.id}-${tp.id}:${date}`);
-      const line = cell.length ? cell[((seed % cell.length) + cell.length) % cell.length] : '';
-      return { name: p.nickname || t('people.anonymous'), score: pw.score, band: pw.band, line };
-    })
-    .sort((a, b) => b.score - a.score); // 케미 내림차순
-  const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('signal.coworker.rankTitle')));
-  const card = el('div', 'card work-rank');
-  rows.forEach((r, i) => {
-    const row = el('div', 'work-rank__row');
-    row.appendChild(el('span', 'work-rank__rank t-caption t-faint num', String(i + 1)));
-    row.appendChild(el('span', 'work-rank__name t-label', r.name));
-    if (r.line) row.appendChild(el('span', 'work-rank__line t-caption t-muted', r.line));
-    const dot = el('span', 'band-dot-swatch band-dot-swatch--' + r.band); // 색+숫자 병기(§7.4)
-    dot.setAttribute('aria-hidden', 'true');
-    const scoreEl = el('span', 'work-rank__score t-h2 num', String(r.score));
-    scoreEl.setAttribute('aria-label', `${r.name} · ${r.score} · ${bandLabel(r.band)}`);
-    row.append(dot, scoreEl);
-    card.appendChild(row);
-  });
-  section.appendChild(card);
-  return section;
 }
 
 /* W2-5 행동 카드(계약 3-③): scenario[cat].ment 셀 → ActionMentCard(카테고리 동사 톤 소유).
@@ -1723,8 +1493,6 @@ function actionMentSection(cat, scenarioPack, displayName, seed, signals) {
   });
 }
 
-/* 솔로 카테고리 일반 주어(PII 아님 · t()). 심심="그 사람" · 회사="동료". */
-const ACTION_SUBJECT_KEY = { bored: 'signal.action.subjectBored', work: 'signal.action.subjectWork' };
 
 /* W2-5 솔로(심심·회사) 저장 CTA — 이 생일이 이 기기의 self 로 저장돼 있으면 "저장됨 · 수정" 힌트,
  * 아니면 아무것도(getSoloUser 가 reveal 시 이미 setSelfBirth 부산물 저장 · 불변 #5 강요 아님).
@@ -1823,43 +1591,6 @@ function friendGenderSection(friend, sortedKey, ctx, { showSelfPrompt = true } =
   return section;
 }
 
-/* V6-2b 컴프 3a: 친목 헤더 성별 칩 3개(남/여/미선택) + 힌트. 자기 성별 로컬 seam(setSelfGender·
- * 서버/엔진/GA4 미유입·불변 #1). 클릭 시 setSelfGender + 활성 상태만 갱신(로컬·재렌더 없음).
- * 색 단독 금지(텍스트 라벨) · 힌트 = "고르면 우정 케미 더 정확히"(정보성·강요 0). */
-function bondGenderChips() {
-  const wrap = el('div', 'bond-gender stack--tight');
-  const row = el('div', 'bond-gender__chips');
-  const opts = [
-    { g: 'male', key: 'signal.bondGender.male' },
-    { g: 'female', key: 'signal.bondGender.female' },
-    { g: null, key: 'signal.bondGender.unset' }, // 미선택 → skip(opt-out)
-  ];
-  const chips = [];
-  const sync = () => {
-    const cur = getSelfGender();
-    const activeG = cur === 'male' ? 'male' : cur === 'female' ? 'female' : null;
-    for (const c of chips) {
-      const on = c.g === activeG;
-      c.btn.classList.toggle('bond-gender__chip--on', on);
-      c.btn.setAttribute('aria-pressed', String(on));
-    }
-  };
-  for (const o of opts) {
-    const btn = el('button', 'bond-gender__chip tap', t(o.key));
-    btn.type = 'button';
-    btn.addEventListener('click', () => {
-      setSelfGender(o.g === null ? 'skip' : o.g); // 로컬 전용 · 미선택=skip
-      sync();
-    });
-    chips.push({ g: o.g, btn });
-    row.appendChild(btn);
-  }
-  wrap.appendChild(row);
-  wrap.appendChild(el('p', 'bond-gender__hint t-caption t-faint', t('signal.bondGender.hint')));
-  sync();
-  return wrap;
-}
-
 /**
  * v5 §C 친목 히어로 — 성향 케미 카드 2장(플레이풀·카드형). 5축 정렬막대(=소개팅 전속·가드레일)와
  * 시각화를 분리해 두 화면이 다른 공간으로 읽히게 한다. friend.trait 풀에서 결정론 2줄 픽(중복 회피).
@@ -1916,31 +1647,6 @@ function scenarioTextSection(titleKey, bodyText) {
   return section;
 }
 
-/* V6-2a 컴프 1d "오늘의 럭키" 3열 — 색·숫자·메뉴 파스텔 카드(각 배열 첫 값 1개). daily.lucky 소비.
- * 컴프 배경색 = 로즈/라벤더/피치 → situation 파스텔 토큰(§9 공간·배경 역할·인라인 hex 0)으로 매핑.
- * 셀 값 없으면 skip·전부 없으면 null. 신규 엔진 0(generateDaily lucky 읽기만). */
-function todayLuckyGrid(daily) {
-  const lucky = daily && daily.lucky ? daily.lucky : null;
-  const first = (arr) => (Array.isArray(arr) && arr.length > 0 ? arr[0] : null);
-  const cells = [
-    ['color', t('today.luckyColors'), first(lucky && lucky.colors), false],
-    ['number', t('today.luckyNumbers'), first(lucky && lucky.numbers), true],
-    ['menu', t('today.luckyMenus'), first(lucky && lucky.menus), false],
-  ].filter((c) => c[2] !== null && c[2] !== undefined && String(c[2]) !== '');
-  if (cells.length === 0) return null;
-  const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('scenario.sec.lucky')));
-  const grid = el('div', 'lucky-grid');
-  for (const [variant, label, value, numeric] of cells) {
-    const cell = el('div', 'lucky-grid__cell lucky-grid__cell--' + variant);
-    cell.appendChild(el('span', 'lucky-grid__label t-caption', label));
-    cell.appendChild(el('span', 'lucky-grid__value t-body' + (numeric ? ' num' : ''), String(value)));
-    grid.appendChild(cell);
-  }
-  section.appendChild(grid);
-  return section;
-}
-
 /* ── P11 W3 회사(work) 전용 시나리오 렌더 — 업무 항목만(스펙 §3 회사).
  * ❌ 연애·건강·범용 5도메인 점수 카드 미노출(사용자 핵심 요구). 엔진 scenario.js(순수·격리 시드) 재사용.
  * bossForecast.rel = relation() 구조 키(generate|control|same|neutral) → 접두 라벨. */
@@ -1978,59 +1684,6 @@ function bossSection(rel, line) {
   section.appendChild(relRow);
   if (line) section.appendChild(el('p', 't-body', line));
   return section;
-}
-
-/* Task A · comp 3b: 오늘 할 일 / 아껴둘 것 2열 카드 — workTasks(격리 시드 2종) 재사용.
- * 색+라벨 병기(색 단독 의미전달 금지 · §7.4): 할 일=good(민트)·아껴둘 것=caution(라일락) bg/fg. */
-function workTasksCard(person, date, work) {
-  const doPool = work && Array.isArray(work.workDo) ? work.workDo : [];
-  const avoidPool = work && Array.isArray(work.workAvoid) ? work.workAvoid : [];
-  if (doPool.length === 0 && avoidPool.length === 0) return null;
-  const tasks = workTasks(person, date, doPool.length, avoidPool.length);
-  const card = el('div', 'work-2col');
-  if (doPool.length > 0) {
-    const col = el('div', 'work-2col__col work-2col__col--do');
-    col.appendChild(el('div', 'work-2col__label t-caption', t('scenario.sec.workDo')));
-    col.appendChild(el('p', 'work-2col__body t-body', doPool[tasks.doIndex]));
-    card.appendChild(col);
-  }
-  if (avoidPool.length > 0) {
-    const col = el('div', 'work-2col__col work-2col__col--avoid');
-    col.appendChild(el('div', 'work-2col__label t-caption', t('scenario.sec.workAvoid')));
-    col.appendChild(el('p', 'work-2col__body t-body', avoidPool[tasks.avoidIndex]));
-    card.appendChild(col);
-  }
-  return card;
-}
-
-/* Task A · comp 3b: 상사 시그널 1줄 카드(--color-surface-alt) — bossForecast 조언 픽 재사용.
- * "상사 시그널 — {조언}" 형태(라벨 강조 + 뮤트 본문). 색 단독 아님(텍스트가 의미 전달). */
-function bossSignalCard(person, date, work) {
-  const bossPool = work && Array.isArray(work.boss) ? work.boss : [];
-  if (bossPool.length === 0) return null;
-  const bf = bossForecast(person, date, bossPool.length);
-  const card = el('div', 'boss-signal');
-  card.appendChild(el('span', 'boss-signal__label t-label', t('scenario.sec.boss')));
-  card.appendChild(el('span', 'boss-signal__text t-body', bossPool[bf.index]));
-  return card;
-}
-
-/* 회사 고유 블록(스펙 §3 회사 · comp 3b 정렬): 할 일/아껴둘 것 2열 → 상사 1줄 → (지수 게이지=더 보기).
- * person=today birth 파생. 팩 부재/풀 없음 → 해당 블록 graceful skip(크래시 0).
- * 동료 케미·업무운 지수는 comp 메인 밀도 유지 위해 "더 보기"로 접는다(P6 접기 언어 재사용). */
-function workScenarioSections(person, date, scenarioPack) {
-  const work = scenarioPack && scenarioPack.work ? scenarioPack.work : null;
-  const sections = [];
-
-  // 1) 오늘 할 일 / 아껴둘 것 2열 카드 — workTasks(격리 시드 2종).
-  const tasks2col = workTasksCard(person, date, work);
-  if (tasks2col) sections.push(tasks2col);
-
-  // 2) 상사 시그널 1줄 카드 — bossForecast(self 오행 vs 일진 관계) 조언 픽.
-  const boss = bossSignalCard(person, date, work);
-  if (boss) sections.push(boss);
-
-  return sections;
 }
 
 /* V6-2a 컴프 3b: 동료 케미 지수·업무운 지수 게이지(coworkerIndex/workLuckIndex 1..100) — 사주와 함께
@@ -2105,30 +1758,248 @@ function selfChip({ label = '' } = {}) {
   return btn;
 }
 
-/**
- * V6-1 콤프 1d 간결 히어로 — 캡션(요일·오늘의 흐름) + h1(총운 fragment) + 점수행(밴드 닷·큰 점수·/100).
- * daily 출력 읽기만(엔진/시드 0). 기존 TodayCard(게이지·도메인·타임라인)는 "더 보기"로 접힘(정보 손실 0).
- * @param {object} daily generateDaily 결과
- * @returns {HTMLElement|null}
- */
-function todayHeroConcise(daily) {
-  if (!daily || !daily.scores) return null;
-  const section = el('div', 'today-hero stack--tight stack');
-  section.appendChild(el('p', 'today-hero__caption t-caption t-muted', `${weekdayLabel()} · ${t('situation.boredVerb')}`));
-  const frag = daily.fragments && daily.fragments.overall ? daily.fragments.overall : '';
-  if (frag) {
-    const h = el('h1', 'today-hero__title t-h1');
-    h.textContent = frag;
-    section.appendChild(h);
-  }
-  const score = daily.scores.overall;
+/* ══════════════════════════════════════════════════════════════════════
+ * R3 개정3 step4 — 결과 4종 ctx 빌더(순수 데이터 조립 · DOM 0 · 엔진/시드/freeze 읽기만).
+ * web/screens/{today,friend,work,dating}.js 가 소유한 컴프 마크업에 값만 주입한다.
+ * Option B(R3 §0): 기존 DOM 섹션빌더는 호출하지 않는다 — 동일 엔진/콘텐츠 출력을 데이터로만
+ * 다시 읽는다(로직 중복이 아니라 같은 순수 원천 함수의 또 다른 소비자).
+ * ══════════════════════════════════════════════════════════════════════ */
+
+/* ment 셀의 {A}/{NAME} 슬롯 → 주어 치환(ActionMentCard.js fillName 과 동일 규약). */
+function fillMentName(text, name) {
+  if (text == null) return '';
+  return String(text).replace(/\{(?:A|NAME)\}/g, name || '');
+}
+/* ment 텍스트 완전 해소 — ActionMentCard.js resolveDisplay 와 동일 순서:
+ * 슬롯→이름(받침 확정) → applyLocaleText(조사쌍 은/는·이/가·을/를·와/과 해소). 모듈은 순수 렌더
+ * (치환 없음)이므로 ctx 조립 시점에 미리 완전 해소해 넣는다. */
+function resolveMentText(text, name) {
+  return applyLocaleText(fillMentName(text, name), getLanguage());
+}
+
+/* 오늘 최고 케미 저장 사람(데이터만) — todayMeetTopPerson(DOM)과 동일 산식(memo 키 동일). */
+function todayMeetTopPersonData(self, date) {
+  const saved = listPeople().filter((p) => p && p.birth);
+  if (saved.length === 0) return null;
+  const enginePack = { chemistry: [] };
+  const sortedIds = saved.map((p) => personFromRaw(p).id).sort().join(',');
+  return memo(`today-meet:${date}:${self.id}:${sortedIds}`, () => {
+    let best = null;
+    for (const raw of saved) {
+      const pw = generatePairwise(self, personFromRaw(raw), date, enginePack);
+      if (!best || pw.score > best.score) {
+        best = { nickname: raw.nickname || t('people.anonymous'), score: pw.score, band: pw.band };
+      }
+    }
+    return best;
+  });
+}
+
+/* 오늘(1d) — today.js todayHtml ctx 계약. */
+function buildTodayCtx({ daily, self, date, birth, scenarioPack }) {
+  const score = daily && daily.scores ? daily.scores.overall : 0;
   const band = toBand(score);
-  const row = el('div', 'today-hero__score-row');
-  row.appendChild(el('span', 'band-dot-swatch band-dot-swatch--' + band));
-  row.appendChild(el('span', 'today-hero__score num', String(score)));
-  row.appendChild(el('span', 't-caption t-muted', `/100 · ${bandLabel(band)}`));
-  section.appendChild(row);
-  return section;
+  const fragment = daily && daily.fragments && daily.fragments.overall ? daily.fragments.overall : '';
+  const profile = sajuProfile(birth);
+  const counts = profile && profile.counts ? profile.counts : {};
+  const statusKey = wheelStatusKey(counts);
+  const balanceWord = statusKey ? t('signal.wheel.status.' + statusKey) : '';
+
+  const meet = personToMeet(self, date); // {zodiac,element}
+  const topPerson = todayMeetTopPersonData(self, date);
+
+  const dirKey = goodDirection(self, date);
+  const placeChips = [];
+  const placePool =
+    scenarioPack && scenarioPack.bored && Array.isArray(scenarioPack.bored.place) ? scenarioPack.bored.place : [];
+  if (placePool.length) {
+    const n = placePool.length;
+    const chipOf = (e) => (e && typeof e === 'object' ? e.chip : e);
+    const i1 = luckyPlace(self, date, n);
+    const c1 = chipOf(placePool[i1]);
+    if (c1) placeChips.push(c1);
+    if (n > 1) {
+      const step = 1 + (hashSeed('today:place2:' + self.id + ':' + date) % (n - 1));
+      const c2 = chipOf(placePool[(i1 + step) % n]);
+      if (c2) placeChips.push(c2);
+    }
+  }
+  let timeChip = '';
+  if (daily && Array.isArray(daily.timeline) && daily.timeline.length > 0) {
+    let bestSlot = null;
+    for (const s of daily.timeline) {
+      if (!s || typeof s.score !== 'number') continue;
+      if (!bestSlot || s.score > bestSlot.score) bestSlot = s;
+    }
+    if (bestSlot && typeof bestSlot.slot === 'string') timeChip = slotLabel(bestSlot.slot);
+  }
+
+  const mindPool =
+    scenarioPack && scenarioPack.bored && Array.isArray(scenarioPack.bored.mindset) ? scenarioPack.bored.mindset : [];
+  const mindsetBody = mindPool.length ? mindPool[mindsetHint(self, date, mindPool.length)] : '';
+
+  const lucky = daily && daily.lucky ? daily.lucky : {};
+  const first = (arr) => (Array.isArray(arr) && arr.length > 0 ? arr[0] : '');
+  const mentCell = pickActionMentCell('bored', scenarioPack, hashSeed(`ment:bored:${birth}:${date}`));
+
+  return {
+    wheelTitle: t('result.today.wheelTitle'),
+    wheelHub: t('result.today.wheelHub'),
+    copyLabel: t('signal.action.copyLong'),
+    score,
+    band,
+    bandLabel: bandLabel(band),
+    fragment,
+    weekdayCaption: `${weekdayLabel()} · ${t('situation.boredVerb')}`,
+    counts: {
+      wood: Math.max(0, Math.round(Number(counts.wood) || 0)),
+      fire: Math.max(0, Math.round(Number(counts.fire) || 0)),
+      earth: Math.max(0, Math.round(Number(counts.earth) || 0)),
+      metal: Math.max(0, Math.round(Number(counts.metal) || 0)),
+      water: Math.max(0, Math.round(Number(counts.water) || 0)),
+    },
+    balanceWord,
+    balanceSub: t('today.elementBalanceSub'),
+    meet: {
+      name: topPerson ? topPerson.nickname : '',
+      score: topPerson ? topPerson.score : '',
+      band: topPerson ? topPerson.band : 'good',
+      zodiacBadge: t('summon.line', { zodiac: t('zodiac.' + meet.zodiac), element: t('element.' + meet.element) }),
+      avatarInitial: topPerson && topPerson.nickname ? topPerson.nickname.charAt(0) : '',
+    },
+    directionChip: t('scenario.dir.' + dirKey),
+    placeChips,
+    timeChip,
+    mindsetBody,
+    lucky: { color: first(lucky.colors), number: first(lucky.numbers), menu: first(lucky.menus) },
+    ment: mentCell ? resolveMentText(mentCell.line, t('signal.action.subjectBored')) : '',
+    _mentCopy: mentCell ? resolveMentText(mentCell.copy || mentCell.line, t('signal.action.subjectBored')) : '', // 클립보드 전용(표시 아님)
+  };
+}
+
+/* 회사(3b) — work.js workHtml ctx 계약. G-W2(빈 로스터)는 ranking=[] 로 graceful(타이틀만 노출·
+ * 컴프 전용 빈상태 변형은 후속 웨이브 부채로 기록). */
+async function buildWorkCtx(person, date, scenarioPack) {
+  const workPeople = listPeople().filter((p) => p && p.birth && p.relation === 'work');
+  let ranking = [];
+  if (workPeople.length > 0) {
+    const language = getLanguage();
+    const dpPack = await loadDailyPeoplePack(language);
+    const enginePack = { chemistry: [] };
+    ranking = workPeople
+      .map((p) => {
+        const tp = personFromRaw({ id: `p:${p.birth}:${p.nickname || ''}`, birth: p.birth, nickname: p.nickname });
+        const key = [person.id, tp.id].sort().join('|');
+        const pw = memo(`coworker:${key}:${date}`, () => generatePairwise(person, tp, date, enginePack));
+        const cell = dpPack && dpPack[pw.band] && Array.isArray(dpPack[pw.band].work) ? dpPack[pw.band].work : [];
+        const seed = hashSeed(`${person.id}-${tp.id}:${date}`);
+        const line = cell.length ? cell[((seed % cell.length) + cell.length) % cell.length] : '';
+        return { name: p.nickname || t('people.anonymous'), score: pw.score, band: pw.band, line };
+      })
+      .sort((a, b) => b.score - a.score)
+      .map((r, i) => ({ rank: i + 1, ...r }));
+  }
+
+  const work = scenarioPack && scenarioPack.work ? scenarioPack.work : null;
+  const doPool = work && Array.isArray(work.workDo) ? work.workDo : [];
+  const avoidPool = work && Array.isArray(work.workAvoid) ? work.workAvoid : [];
+  const tasks = workTasks(person, date, doPool.length, avoidPool.length);
+  const bossPool = work && Array.isArray(work.boss) ? work.boss : [];
+  const bf = bossForecast(person, date, bossPool.length);
+  const mentCell = pickActionMentCell('work', scenarioPack, hashSeed(`ment:work:${person.birth}:${date}`));
+
+  const headline =
+    ranking.length > 0
+      ? t('result.work.headline', { name: ranking[0].name })
+      : t('result.work.headlineEmpty');
+
+  return {
+    headline,
+    ranking,
+    workDo: doPool.length ? doPool[tasks.doIndex] : '',
+    workAvoid: avoidPool.length ? avoidPool[tasks.avoidIndex] : '',
+    boss: bossPool.length ? bossPool[bf.index] : '',
+    ment: mentCell ? resolveMentText(mentCell.line, t('signal.action.subjectWork')) : '',
+    _mentCopy: mentCell ? resolveMentText(mentCell.copy || mentCell.line, t('signal.action.subjectWork')) : '',
+    rankTitle: t('result.work.rankTitle'),
+    workDoLabel: t('result.work.doLabel'),
+    workAvoidLabel: t('result.work.avoidLabel'),
+    bossLabel: t('result.work.bossLabel'),
+  };
+}
+
+/* 친구(3a) — friend.js friendHtml ctx 계약. bondFriendshipSections(DOM)과 동일 salt/픽 로직
+ * (softRevealFull 의 소프트잠금 해금 경로와 문구 통일 · DRY 는 salt 재사용으로 보존). */
+function splitTitleBody(line) {
+  if (!line) return { title: '', body: '' };
+  const parts = String(line).split(/(?<=[.!?])\s+/).filter(Boolean);
+  if (parts.length >= 2) return { title: parts[0], body: parts.slice(1).join(' ') };
+  return { title: parts[0] || String(line), body: '' };
+}
+async function buildFriendCtx({ score, sortedKey, ctx, partnerName, signals }) {
+  const scenarioPack = await loadScenarioPack(getLanguage());
+  const friend = scenarioPack && scenarioPack.friend ? scenarioPack.friend : null;
+  const band = toBand(score);
+
+  const indexLine = bandLinePick(friend && friend.index, score);
+
+  const traitPool = friend && Array.isArray(friend.trait) ? friend.trait : [];
+  const traitCards = [];
+  if (traitPool.length > 0) {
+    const first = pickSeededLine(traitPool, hashSeed('friend:trait:' + sortedKey + ':' + ctx));
+    traitCards.push(splitTitleBody(first));
+    if (traitPool.length > 1) {
+      let second = pickSeededLine(traitPool, hashSeed('friend:trait2:' + sortedKey + ':' + ctx));
+      if (second === first) {
+        const idx = ((hashSeed('friend:trait:' + sortedKey + ':' + ctx) % traitPool.length) + traitPool.length) % traitPool.length;
+        second = traitPool[(idx + 1) % traitPool.length];
+      }
+      traitCards.push(splitTitleBody(second));
+    }
+  }
+
+  const todoBody = pickSeededLine(friend && friend.todo, hashSeed('friend:todo:' + sortedKey + ':' + ctx));
+  const mentCell = actionMentCellFor('friend', scenarioPack, hashSeed('ment:friend:' + sortedKey + ':' + ctx), signals);
+
+  const cur = getSelfGender();
+  const gender = cur === 'male' ? 'male' : cur === 'female' ? 'female' : 'unset';
+
+  return {
+    partnerName,
+    score,
+    band,
+    gender,
+    indexTitle: t('scenario.sec.friendIndex'),
+    indexLine,
+    traitCards,
+    todoTitle: t('result.friend.todoTitle'),
+    todoBody,
+    ment: mentCell ? resolveMentText(mentCell.line, partnerName || t('people.anonymous')) : '',
+    _mentCopy: mentCell ? resolveMentText(mentCell.copy || mentCell.line, partnerName || t('people.anonymous')) : '',
+    copyLabel: t('signal.action.copyLong'),
+    ctaLabel: t('result.friend.cta', { name: partnerName }),
+    genderHint: t('signal.bondGender.hint'),
+  };
+}
+/* pickActionMentCell 별칭(가독성 — friend/work/today 공통 호출부 명명 일관). */
+function actionMentCellFor(cat, scenarioPack, seed, signals) {
+  return pickActionMentCell(cat, scenarioPack, seed, signals);
+}
+
+/* 소개팅(3c) — dating.js datingHtml ctx 계약. 퍼널 경계(공개2·잠금3 slice)는 dateChemiRows 그대로. */
+function buildDatingCtx({ pairwise, rax, sortedKey, ctx }) {
+  const { publicRows, lockedCount } = dateChemiRows(rax, sortedKey, ctx);
+  return {
+    score: pairwise.score,
+    band: pairwise.band,
+    headline: t('result.dating.headline'),
+    publicRows,
+    lockedCount,
+    firstLine: t('couple.dateFirstLine'),
+    scoreCaption: t('result.dating.scoreCaption'),
+    copyLabel: t('signal.action.copyLong'),
+    reportCtaLabel: t('result.dating.reportCta'),
+  };
 }
 
 /**
@@ -2181,8 +2052,9 @@ function renderToday() {
   note.hidden = true;
   wrap.appendChild(note);
 
-  // V6-1 콤프 1d/3b: 결과 무드 헤더(그라데이션+마스코트). 회사=슬레이트 블록·가로 배치+업무 타이틀,
-  //   그 외(심심/직접)=라벤더 달·중앙. 오늘 결과 공유(콤프 상단행 "공유")는 self 최고 케미 유형 카드.
+  // R3 개정3: 결과 4종 바인드 모듈(오늘=today.js·회사=work.js)이 뒤로·카테고리·마스코트·공유를
+  //   컴프 verbatim 마크업 안에 전부 소유 → bareResult(외부 head/bar 렌더 0). 오늘 결과 공유(모듈
+  //   하단 "오늘 결과 공유하기"/회사 상단 "공유")는 self 최고 케미 유형 카드.
   let sharePerson = null; // reveal 시점의 self Person(공유 카드용 · birth/id 미유입)
   const isWork = situation === 'work';
   const rv = createResultView(wrap, {
@@ -2190,15 +2062,8 @@ function renderToday() {
     onBack: () => {
       cta.textContent = t('today.reveal');
     },
-    head: {
-      categoryLabel: t(isWork ? 'result.catWork' : 'result.catToday'),
-      mascotLabel: situationLabel(situation || 'bored') || t('result.catToday'),
-      layout: isWork ? 'horizontal' : 'center',
-      shareLabel: t('result.share'),
-      onShare: () => { if (sharePerson) shareTodayCard(sharePerson); },
-    },
+    bareResult: true,
   });
-  if (rv.head && isWork) rv.head.setTitle(t('today.workHeadline'));
   const resultSlot = rv.resultSlot;
 
   const todayLabels = {
@@ -2268,15 +2133,9 @@ function renderToday() {
       generateDaily(user, date, pack, undefined, situation)
     );
 
-    // V6-1: 결과 무드 헤더 "공유"(콤프 상단행) + 하단 "오늘 결과 공유하기" 대상 = self 최고 케미 유형.
-    //   ★ birth/raw id 미유입(summonType=zodiac/element 인덱스만 · buildSummonShareData 규율).
+    // R3 개정3: 결과 4종 모듈이 자체 공유 버튼(하단 "오늘 결과 공유하기"/상단 "공유")을 소유 —
+    //   handlers.onShare 로 배선(아래). 대상 = self 최고 케미 유형(★ birth/raw id 미유입).
     sharePerson = personFromRaw({ id: user.id, birth });
-    const todayShareBtn = () => {
-      const b = el('button', 'btn btn--ghost btn--block tap', t('today.share'));
-      b.type = 'button';
-      b.addEventListener('click', () => { if (sharePerson) shareTodayCard(sharePerson); });
-      return b;
-    };
 
     // P2-B1 상황별 섹션 레시피: 키 → 팩토리. 존재하는 섹션만 순서대로 append(회귀 0).
     // 사주 profile 은 sajuSection 내부에서 생시(getSelfBirthHour) 반영해 3주/4주로 생성.
@@ -2290,55 +2149,45 @@ function renderToday() {
       bio: () => biorhythmSection(birth, date),
       workTip: () => workTipSection(date),
     };
+    const self = personFromRaw({ id: user.id, birth });
     if (situation === 'work') {
-      // V6-2a 컴프 3b(회사·슬레이트) 충실 복제: 가로 무드헤더(블록 마스코트+업무 h1=today.workHeadline,
-      //   createResultView head 에서 배선)→ ① 동료 케미 랭킹표 → ② 할일/아껴둘것 2열 → ③ 상사 시그널
-      //   → ④ 행동 카드(복사) → (지수·사주 업무기질=단일 "더 보기"로 접힘). 컴프에 없는 리드(결정한다)는
-      //   무드헤더 h1 이 카테고리 정체성을 이미 담당 → 제거. 연애·건강·범용 5도메인 점수 미노출(핵심 요구).
-      const person = personFromRaw({ id: user.id, birth });
-      const action = actionMentSection('work', scenarioPack, t(ACTION_SUBJECT_KEY.work), hashSeed(`ment:work:${birth}:${date}`));
-      const ranking = await coworkerRankingSection(person, date); // work 저장 1명+에서 노출(그 외 null)
+      // R3 개정3: work.js(컴프 3b·픽셀 0-diff) 바인드 모듈 — 랭킹표·2열·상사·행동을 모듈이 소유.
+      //   지수·사주 업무기질은 기존과 동일하게 "더 보기"로 접힘(§5.3 MUST SURVIVE).
+      const person = self;
+      const workCtx = await buildWorkCtx(person, date, scenarioPack);
+      const moduleEl = el('div');
+      resultSlot.replaceChildren(moduleEl);
+      mountWork(moduleEl, workCtx, {
+        onBack: rv.back,
+        onCopyMent: () => {
+          copyToClipboard(workCtx._mentCopy);
+          track('action_ment_copy', { category: 'work' });
+        },
+        onShare: () => { if (sharePerson) shareTodayCard(sharePerson); },
+      });
       const save = soloSaveCta();
       const moreKids = [...workGaugeSections(person, date, scenarioPack), sajuSection(sajuPack, birth)];
-      resultSlot.replaceChildren(
-        ...[ranking].filter(Boolean),                              // ① 동료 케미 랭킹표(전속 시각화)
-        ...workScenarioSections(person, date, scenarioPack),        // ② 할일/아껴둘것 2열 · ③ 상사 시그널
-        ...[action, moreDetails(t('today.more'), moreKids), save].filter(Boolean) // ④ 행동카드 → 접힘(지수·사주)
-      );
+      resultSlot.append(...[moreDetails(t('today.more'), moreKids), save].filter(Boolean));
     } else {
-      // D3(Kenny 승인) + §B: 오늘 진입(홈 "오늘" 타일·탭바·직접 #/today)을 전부 컴프 1d(라벤더) 레이아웃으로
-      //   통일한다. 심심(bored)도 이 경로로 도착 — 기존 bored 고유 분기(리드·오행휠 히어로·6블록)를 정리하고,
-      //   컴프 1d 9섹션(무드헤더=createResultView head + 간결 히어로 → 오행 도넛 → 만나면 → 방향칩 →
-      //   가지면 좋을 생각 → 오늘의 럭키 3열 → 행동 카드(복사) → 공유)으로 재구축. 커리어스 서브진입(하단)·
-      //   저장 CTA(심심)·공유는 보존(불변 #6). 풀 TodayCard+솔로 모듈은 "더 보기"로 접어 정보 손실 0.
+      // R3 개정3: today.js(컴프 1d·픽셀 0-diff) 바인드 모듈 — 히어로·오행도넛·만나면·방향칩·
+      //   가지면 좋을 생각·럭키·행동·공유를 모듈이 소유. 풀 TodayCard+솔로 모듈은 여전히 "더 보기"로
+      //   접힘(§5.3 MUST SURVIVE·정보 손실 0). 커리어스 서브진입·저장 CTA(심심)는 wrap 레벨 보존.
       const recipe = TODAY_RECIPE[situation] || TODAY_RECIPE_DEFAULT;
       const nodes = recipe.map((k) => sectionFactory[k]).filter(Boolean).map((f) => f());
-      const [hero, ...rest] = nodes; // hero=풀 TodayCard(게이지+도메인+타임라인+lucky) · rest=솔로 모듈
-      const self = personFromRaw({ id: user.id, birth });
-      // §C-6 가지면 좋을 생각 — scenario bored mindset 풀(격리 시드 mindsetHint). 팩/풀 없으면 skip.
-      const mindPool = scenarioPack && scenarioPack.bored && Array.isArray(scenarioPack.bored.mindset)
-        ? scenarioPack.bored.mindset : [];
-      const mindNode = mindPool.length
-        ? scenarioTextSection('scenario.sec.mindset', mindPool[mindsetHint(self, date, mindPool.length)])
-        : null;
-      // §C-8 행동 카드(한 문장 복사) — actionMentSection 재사용(ActionMentCard 복사 경로·action_ment_copy GA4).
-      const action = actionMentSection('bored', scenarioPack, t(ACTION_SUBJECT_KEY.bored), hashSeed(`ment:bored:${birth}:${date}`));
+      const todayCtx = buildTodayCtx({ daily, self, date, birth, scenarioPack });
+      const moduleEl = el('div');
+      resultSlot.replaceChildren(moduleEl);
+      mountToday(moduleEl, todayCtx, {
+        onBack: rv.back,
+        onCopyMent: () => {
+          copyToClipboard(todayCtx._mentCopy);
+          track('action_ment_copy', { category: 'bored' });
+        },
+        onShare: () => { if (sharePerson) shareTodayCard(sharePerson); },
+      });
       // 심심 진입만 저장 CTA 보존(직접 #/today 는 컴프 1d 순수 유지 — selfSavedHint 자체가 self 없으면 null).
       const save = situation === 'bored' ? soloSaveCta() : null;
-      resultSlot.replaceChildren(
-        ...[
-          todayHeroConcise(daily),                     // §2 간결 히어로(캡션+h1+점수행)
-          todayElementSection(birth),                   // §3 오행 밸런스 도넛(전속 시각화)
-          todayMeetSection(self, date),                 // §4 오늘 만나면 좋을 사람(육합 배지)
-          todayDirectionSection(self, date, daily, scenarioPack), // §5 방향·장소 칩(방향1+장소2+시간1)
-          mindNode,                                     // §6 가지면 좋을 생각(신규 1급)
-          todayLuckyGrid(daily),                        // §7 오늘의 럭키 3열(신규 1급)
-          action,                                       // §8 행동 카드(복사·신규 1급)
-          moreDetails(t('today.more'), [hero, ...rest].filter(Boolean)), // 풀 TodayCard+솔로 모듈 보존
-          save,
-          todayShareBtn(),                              // §9 오늘 결과 공유하기
-        ].filter(Boolean)
-      );
+      resultSlot.append(...[moreDetails(t('today.more'), nodes.filter(Boolean)), save].filter(Boolean));
     }
     trackFortuneReveal(); // fortune_reveal 계측
     markCoreComplete(); // 운세 도달 → drop_off 해제
@@ -2909,8 +2758,10 @@ function renderCouple(query = {}) {
   wrap.appendChild(softBtn);
 
   // 결과 슬롯(v5 §B 뷰 스왑) — reveal(직접입력·소프트잠금) 시 입력 폼 전면 교체. back 으로 복귀.
-  // V6-1 콤프 3a: 결과 무드 헤더(세이지 구름·친목) — 상대 주인공(캡션 "오늘 제일 웃길 사람" + 표시명).
-  //   date=로즈 하트·소개팅, default=둘의 궁합. 상대 표시명은 reveal 시 setTitle(표시명 규약·id/시드 무접촉).
+  // R3 개정3: 친목(3a)·소개팅(3c) 바인드 모듈이 뒤로·카테고리·마스코트·성별칩·공유를 컴프 verbatim
+  //   마크업 안에 전부 소유 → bareResult(외부 head/bar 렌더 0). 직접진입(situation null)은 기존
+  //   ChemistryCard+5축 텍스트 렌즈 경로 유지(R3 범위 밖) → 기존 head 무드 헤더 그대로.
+  const bareResult = situation === 'bond' || situation === 'date';
   const coupleCat =
     situation === 'bond' ? 'result.catFriend' : situation === 'date' ? 'situation.date' : 'couple.title';
   const rv = createResultView(wrap, {
@@ -2918,17 +2769,15 @@ function renderCouple(query = {}) {
     onBack: () => {
       cta.textContent = t(revealKey); // v5 §C: 폼 복귀 시 분리된 CTA 라벨 원복
     },
-    head: {
-      categoryLabel: t(coupleCat),
-      mascotLabel: situationLabel(situation || 'date') || t('couple.title'),
-      layout: 'center',
-    },
+    bareResult,
+    head: bareResult
+      ? undefined
+      : {
+          categoryLabel: t(coupleCat),
+          mascotLabel: situationLabel(situation || 'date') || t('couple.title'),
+          layout: 'center',
+        },
   });
-  // 친목(3a): 캡션 "오늘 제일 웃길 사람"(상대 주인공 프레이밍) + 성별 칩(컴프 헤더). 표시명은 reveal 시 주입.
-  if (rv.head && situation === 'bond') {
-    rv.head.setEyebrow(t('couple.bondHeadline'));
-    rv.head.el.appendChild(bondGenderChips()); // 컴프 3a: 헤더 성별 칩 3개 + 힌트(로컬 seam)
-  }
   const resultSlot = rv.resultSlot;
 
   // 소프트잠금 게이트: 첫 번째 사람(본인) 생일이 있으면 활성.
@@ -3063,48 +2912,73 @@ function renderCouple(query = {}) {
     const ctaBox = premium ? reportCta(pairKey, { a: pa, b: pb, ctx, situation }) : null;
     let resultChildren;
     if (situation === 'bond') {
-      // P11 W4 친목 = 우정 프레이밍(연인 궁합·연애 문구 미사용). 케미 카드/5축 연애 렌즈 대신
-      //   우정 지수·동성/이성 친구·성향 궁합(우정)·오늘 친구와 하면 좋을 것·소환 teaser로 재구성.
-      //   score 는 이미 계산된 pairwise(generatePairwise) 재사용 → 시드/결정론 무접촉.
-      //   softRevealFull(소프트잠금 해금)과 동일 헬퍼·동일 salt → 두 진입 문구 통일(DRY).
-      resultChildren = await bondFriendshipSections({
+      // R3 개정3: friend.js(컴프 3a·픽셀 0-diff) 바인드 모듈. score 는 이미 계산된 pairwise
+      //   (generatePairwise) 재사용 → 시드/결정론 무접촉. softRevealFull(소프트잠금 해금)의
+      //   bondFriendshipSections 와 동일 salt(friend:trait:/friend:trait2:/friend:todo:/ment:friend:)
+      //   → 두 진입 문구 통일(DRY) 유지.
+      const friendCtx = await buildFriendCtx({
         score: pairwise.score,
         sortedKey,
         ctx,
-        selfPersonForSummon: pa,
-        rax, // v5 §C: dead param(친목 시각화=성향카드2장 · 5축막대는 소개팅 전속). 시그니처 호환 유지.
         partnerName: rawB.nickname,
         signals: friendMentSignals(pa, pb, ctx, pairwise.score), // O6: 행동 카드 조건 셀 신호
       });
+      const moduleEl = el('div');
+      const friendHandlers = {
+        onBack: rv.back,
+        onCopyMent: () => {
+          copyToClipboard(friendCtx._mentCopy);
+          track('action_ment_copy', { category: 'friend' });
+        },
+        onSummon: () => { location.hash = '#/party'; },
+        onGender: (kind) => {
+          setSelfGender(kind === 'unset' ? 'skip' : kind); // 로컬 전용 · 미선택=skip
+          mountFriend(moduleEl, { ...friendCtx, gender: kind }, friendHandlers); // active 칩 갱신
+        },
+      };
+      mountFriend(moduleEl, friendCtx, friendHandlers);
+      resultChildren = [moduleEl];
     } else if (situation === 'date') {
-      // V6-2b 소개팅(컴프 3c 마스터 · 로즈) — 케미 점수 히어로 → 케미 5축(블러형·D2) → 첫 문장 복사 → 리포트 CTA.
-      //   전부 기존 엔진 출력 읽기(신규 엔진 0·격리 salt·rng 미소비). 5축 카드 = dateChemiAxesCard
-      //   (공개 2축 선명 + 잠금 3축 블러 + 자물쇠 오버레이). 온도·다가가기 타이밍은 무료 추가 블록으로 존치.
+      // R3 개정3: dating.js(컴프 3c·픽셀 0-diff) 바인드 모듈 — 케미 점수 히어로·블러 5축 티저(D2)·
+      //   첫 문장 복사·리포트 CTA 를 모듈이 소유. 전부 기존 엔진 출력 읽기(신규 엔진 0·rng 미소비).
+      //   온도·다가가기 타이밍·공유 teaser 는 무료 추가 블록으로 모듈 아래 존치(G-D2·funnel value).
       const dailyPack = await loadDailyPeoplePack(getLanguage()); // :approach 픽(신규 salt 아님)
-      // 첫 문장 추천 복사 카드(ActionMentCard 재사용 · 기존 복사 패턴 · 이벤트명 무변경).
-      const dateAction = ActionMentCard({
-        mentText: t('couple.dateFirstLine'),
-        copyText: t('couple.dateFirstLine'),
-        locale: getLanguage(),
-        title: t('couple.dateFirstTitle'),
-        copyLabel: t('signal.action.copy'),
-        copiedLabel: t('signal.action.copied'),
-        copyAriaLabel: t('signal.action.copyAria'),
-        category: 'date',
-        onCopy: () => track('action_ment_copy', { category: 'date' }),
+      const datingCtx = buildDatingCtx({ pairwise, rax, sortedKey, ctx });
+      const moduleEl = el('div');
+      // ★ 퍼널·가격 경계 불변: 기존 reportCta(pairKey,...) 박스를 그대로 재사용하되, 컴프 자체 CTA
+      //   ("자세한 리포트 보기")와 중복 노출을 피하기 위해 초기 숨김 → 모듈 CTA/잠금 탭 시에만 노출+스크롤
+      //   (구매·가격·claimToken 로직은 reportCta 내부 그대로 — 여기선 노출·클릭 위임만).
+      if (ctaBox) ctaBox.hidden = true;
+      const revealReportBox = () => {
+        if (!ctaBox) return;
+        ctaBox.hidden = false;
+        scrollToReportCta(ctaBox);
+      };
+      mountDating(moduleEl, datingCtx, {
+        onBack: rv.back,
+        onCopy: () => {
+          copyToClipboard(t('couple.dateFirstLine'));
+          track('action_ment_copy', { category: 'date' });
+        },
+        onUnlock: () => {
+          track('teaser_unlock_tap', { situation: 'date' });
+          revealReportBox();
+        },
+        onReport: () => {
+          revealReportBox();
+          const btn = ctaBox && ctaBox.querySelector('button.btn--primary, button');
+          if (btn) btn.click();
+        },
+        onShare: () => { shareDateSignalCard(pa); },
       });
       resultChildren = [
-        ...[leadSection('date')].filter(Boolean), // 리드(다가간다)
-        card, // 케미 점수 히어로(ChemistryCard)
-        // ★ D2 컴프 3c 블러 5축(공개 2축 + 잠금 3축 블러 + 자물쇠). onUnlock=리포트 CTA(퍼널 경계 불변).
-        dateChemiAxesCard(rax, sortedKey, ctx, { onUnlock: premium ? () => scrollToReportCta(ctaBox) : undefined }),
-        dateTempSection(rax, sortedKey, ctx, axesPack), // 오늘의 온도(무료 추가)
+        moduleEl,
+        dateTempSection(rax, sortedKey, ctx, axesPack), // 오늘의 온도(무료 추가 · G-D2)
         dateApproachSection(dailyPack, pairwise.band, pa.id, pb.id, ctx), // 다가가기 타이밍(:approach)
-        dateAction, // 첫 문장 추천 복사 카드
         dateSignalShareTeaser(pa), // 공유 어포던스(케미 신호 · 점수/상대정보 미유입)
       ];
     } else {
-      // 직접진입(default·상황 없음) = 기존 케미 카드 + 5축 텍스트 렌즈 유지(회귀 0).
+      // 직접진입(default·상황 없음) = 기존 케미 카드 + 5축 텍스트 렌즈 유지(회귀 0 · R3 범위 밖).
       resultChildren = [
         card,
         relationAxesSection(rax, applyLocaleText(gradeLabel, getLanguage()), situation),
@@ -3121,8 +2995,6 @@ function renderCouple(query = {}) {
     }
     resultChildren.push(savePeopleSection, ctaBox);
     resultSlot.replaceChildren(...resultChildren.filter(Boolean));
-    // V6-1 콤프 3a: 친목 헤더에 상대 표시명 주입(주인공 프레이밍 · 표시명 규약 · id/시드 무접촉).
-    if (rv.head && situation === 'bond') rv.head.setTitle(rawB.nickname);
     // v5 §B: 뷰 스왑 — 입력 폼 전면 교체. 요약 칩 = A × B · 카테고리.
     rv.reveal(`${rawA.nickname} × ${rawB.nickname} · ${situationLabel(situation) || t('couple.title')}`);
     markCoreComplete(); // 궁합 결과 도달 → drop_off 해제

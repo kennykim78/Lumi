@@ -432,7 +432,28 @@
     "catToday": "[VI-TODO] 오늘",
     "catFriend": "[VI-TODO] 친구",
     "catWork": "[VI-TODO] 회사",
-    "catParty": "[VI-TODO] 모임"
+    "catParty": "[VI-TODO] 모임",
+    "today": {
+      "wheelTitle": "[VI-TODO] 오행 밸런스",
+      "wheelHub": "[VI-TODO] 균형"
+    },
+    "friend": {
+      "todoTitle": "[VI-TODO] 오늘 친구와 함께하면 좋을 것",
+      "cta": "[VI-TODO] {name}도 불러서 같이 확인하기"
+    },
+    "work": {
+      "headline": "[VI-TODO] 오늘 회의,\n{name}님 옆이 답이에요",
+      "headlineEmpty": "[VI-TODO] 오늘, 현명하게 결정하는 날",
+      "rankTitle": "[VI-TODO] 동료 케미 랭킹",
+      "doLabel": "[VI-TODO] 오늘 할 일",
+      "avoidLabel": "[VI-TODO] 오늘 아껴둘 것",
+      "bossLabel": "[VI-TODO] 상사 시그널"
+    },
+    "dating": {
+      "headline": "[VI-TODO] 오늘은 먼저\n말 걸기 좋은 날",
+      "scoreCaption": "[VI-TODO] 오늘의 케미 점수",
+      "reportCta": "[VI-TODO] 자세한 리포트 보기"
+    }
   },
   "board": {
     "title": "Bảng hợp gu",
@@ -481,6 +502,7 @@
     "action": {
       "title": "[VI-TODO] 지금 바로 이 한마디",
       "copy": "[VI-TODO] Sao chép",
+      "copyLong": "[VI-TODO] 한 문장 복사",
       "copied": "[VI-TODO] Đã sao chép",
       "copyAria": "[VI-TODO] Sao chép câu này",
       "subjectBored": "[VI-TODO] 그 사람",

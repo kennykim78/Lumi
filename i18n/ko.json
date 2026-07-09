@@ -432,7 +432,28 @@
     "catToday": "오늘",
     "catFriend": "친구",
     "catWork": "회사",
-    "catParty": "모임"
+    "catParty": "모임",
+    "today": {
+      "wheelTitle": "오행 밸런스",
+      "wheelHub": "균형"
+    },
+    "friend": {
+      "todoTitle": "오늘 친구와 함께하면 좋을 것",
+      "cta": "{name}도 불러서 같이 확인하기"
+    },
+    "work": {
+      "headline": "오늘 회의,\n{name}님 옆이 답이에요",
+      "headlineEmpty": "오늘, 현명하게 결정하는 날",
+      "rankTitle": "동료 케미 랭킹",
+      "doLabel": "오늘 할 일",
+      "avoidLabel": "오늘 아껴둘 것",
+      "bossLabel": "상사 시그널"
+    },
+    "dating": {
+      "headline": "오늘은 먼저\n말 걸기 좋은 날",
+      "scoreCaption": "오늘의 케미 점수",
+      "reportCta": "자세한 리포트 보기"
+    }
   },
   "board": {
     "title": "케미 보드",
@@ -481,6 +502,7 @@
     "action": {
       "title": "지금 바로 이 한마디",
       "copy": "복사",
+      "copyLong": "한 문장 복사",
       "copied": "복사됐어요",
       "copyAria": "이 멘트 복사하기",
       "subjectBored": "그 사람",
