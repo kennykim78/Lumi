@@ -1476,6 +1476,11 @@ svg {
  * 오행 도넛 카드 · 오늘 만나면 좋을 사람 카드 · 방향·시간 pill 칩. */
 
 /* #1 오행 밸런스 도넛 + 범례(휠 왼쪽, 범례 오른쪽·좁은 폭이면 세로 폴백). */
+.today-element__status {
+  text-align: center;
+  color: var(--color-text);
+  font-weight: 600;
+}
 .today-element__body {
   display: flex;
   align-items: center;

@@ -1471,6 +1471,20 @@ function dateApproachSection(dailyPack, band, aId, bId, ctx) {
  * counts 는 sajuProfile(birth).counts(접힌 "사주 오행" 섹션과 동일 출처). 범례 도트=primary
  * 토큰 단색 + 보유 비율 opacity(휠과 동일 언어·§9 데이터=band/primary). 의미는 라벨+수치 텍스트가
  * 전달(도트 aria-hidden·색 단독 금지). 라벨은 element.*(t()). */
+/* G1(V6-5): 오행 counts → 결정론 상태어 키(순수·엔진/시드 무접촉). 지배 원소 비율 + 공(0) 원소 수로
+ * balanced(고르게)·leaning(한쪽 강함)·mixed(중간) 판정. 합 0이면 null(상태어 생략). */
+function wheelStatusKey(counts) {
+  const vals = SAJU_ELEMENTS.map((e) => Math.max(0, Number((counts || {})[e]) || 0));
+  const total = vals.reduce((s, v) => s + v, 0);
+  if (total <= 0) return null;
+  const maxV = Math.max(...vals);
+  const zeros = vals.filter((v) => v === 0).length;
+  const ratio = maxV / total;
+  if (ratio >= 0.45 || zeros >= 3) return 'leaning';
+  if (ratio <= 0.3 && zeros <= 1) return 'balanced';
+  return 'mixed';
+}
+
 function todayElementSection(birth) {
   const profile = sajuProfile(birth);
   const counts = profile && profile.counts ? profile.counts : {};
@@ -1479,6 +1493,14 @@ function todayElementSection(birth) {
   const section = el('section', 'today-element card stack--tight stack');
   section.appendChild(el('h2', 't-h2', t('signal.wheel.title')));
   section.appendChild(el('p', 't-caption t-muted', t('today.elementBalanceSub')));
+
+  // G1(V6-5): 컴프 1d 도넛 중앙 상태어 — counts 분산 기반 결정론 상태(순수·web 계층·엔진 무접촉).
+  //   지배 원소 비율/공(0) 개수로 balanced/mixed/leaning 판정 → 상태 문구 t()(색 단독 아님·텍스트 전달).
+  const statusKey = wheelStatusKey(counts);
+  if (statusKey) {
+    const st = el('p', 'today-element__status t-body', t('signal.wheel.status.' + statusKey));
+    section.appendChild(st);
+  }
 
   const body = el('div', 'today-element__body');
   const chartHolder = el('div', 'chart-holder today-element__chart');
@@ -1522,7 +1544,12 @@ function todayMeetSection(self, date) {
     el('p', 't-body', t('summon.line', { zodiac: t('zodiac.' + meet.zodiac), element: t('element.' + meet.element) }))
   );
   const row = todayMeetTopPerson(self, date);
-  if (row) section.appendChild(row);
+  if (row) {
+    section.appendChild(row);
+  } else {
+    // G2(V6-5): 저장 0명 빈상태 — 부드러운 안내(강요 0·불변 #5). 육합 배지는 위에 유지.
+    section.appendChild(el('p', 'today-meet__empty t-caption t-muted', t('today.meetEmpty')));
+  }
   return section;
 }
 
@@ -1616,14 +1643,24 @@ function personScoreRow(name, score) {
   return row;
 }
 
+/* G6(V6-5): 회사 3b 빈 로스터(work 저장 0명) 폴백 — 순위표 대신 부드러운 안내(강요 0·불변 #5). */
+function workRankEmptySection() {
+  const section = el('section', 'stack--tight stack');
+  section.appendChild(el('h2', 't-h2', t('signal.coworker.rankTitle')));
+  const card = el('div', 'card empty-state');
+  card.appendChild(el('p', 't-body t-muted', t('signal.coworker.empty')));
+  section.appendChild(card);
+  return section;
+}
+
 /* W2-3 / Task A 회사 "오늘 동료 케미 랭킹" — 저장된 work relation 사람들의 오늘 케미(ctx=date).
  * comp 3b: 순위 + 이름 + 한줄(daily-people work 셀) + band 도트 + 점수 행 카드(.work-rank).
  * 결정론: memo(coworker:정렬id:date)=케미 · A1 한줄은 fillDailyPeople 와 동일 시드/셀 경로(같은 날 동일).
  * generatePairwise 는 내부 정렬 대칭 → 입력 순서 무관. 신규 엔진 0(전부 재사용).
- * 저장된 work 사람 0명이면 null(강요 아님·불변 #5 · 저장 유도는 별도). */
+ * 저장된 work 사람 0명이면 빈 로스터 폴백(G6·강요 아님·불변 #5). */
 async function coworkerRankingSection(self, date) {
   const workPeople = listPeople().filter((p) => p && p.birth && p.relation === 'work');
-  if (workPeople.length === 0) return null;
+  if (workPeople.length === 0) return workRankEmptySection(); // G6(V6-5): 빈 로스터 부드러운 안내
   const language = getLanguage();
   const dpPack = await loadDailyPeoplePack(language); // A1 한줄(band×work 셀) — fillDailyPeople 와 동일 출처
   const enginePack = { chemistry: [] };
@@ -5447,9 +5484,15 @@ function personMeetupsSection(person) {
   const matches = listHistory().filter(
     (h) => h && Array.isArray(h.memberNicknames) && h.memberNicknames.includes(nick)
   );
-  if (matches.length === 0) return null;
   const section = el('section', 'stack--tight stack');
   section.appendChild(el('h2', 't-h2', t('personDetail.meetupsTitle')));
+  if (matches.length === 0) {
+    // G5(V6-5): 함께한 모임 기록 0건 빈상태(부드러운 안내·발명 금지). per-person 케미점수는 스냅샷 미보존(부채 유지).
+    const card = el('div', 'card empty-state');
+    card.appendChild(el('p', 't-body t-muted', t('personDetail.meetupsEmpty')));
+    section.appendChild(card);
+    return section;
+  }
   const list = el('div', 'stack--tight stack');
   for (const h of matches) {
     const link = el('a', 'card person-card tap');

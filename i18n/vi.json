@@ -7,7 +7,6 @@
   "me": "Tôi",
   "onboarding": {
     "title": "Trước tiên, hãy giới thiệu về bạn",
-    "intro": "Cho Yeona biết về bạn để xem chemistry mỗi ngày",
     "nameLabel": "Tên",
     "nameHint": "Tên gọi (mặc định 'Tôi')",
     "genderHint": "Chỉ dùng để chọn câu chữ cho quan hệ bạn bè·hẹn hò (tùy chọn)",
@@ -133,6 +132,7 @@
     "retry": "Xem lại",
     "more": "Xem thêm dòng chảy khác hôm nay",
     "elementBalanceSub": "Phân bố năng lượng trong bạn hôm nay",
+    "meetEmpty": "[VI-TODO] 사람을 저장하면 오늘 가장 잘 맞는 사람을 알려드려요",
     "directionPlace": "Hướng và địa điểm tốt hôm nay",
     "needBirth": "Hãy nhập ngày sinh",
     "empty": "Chưa chuẩn bị được dòng chảy hôm nay",
@@ -510,10 +510,16 @@
     },
     "wheel": {
       "title": "[VI-TODO] 오늘의 기운 밸런스",
-      "aria": "[VI-TODO] 가장 강한 기운은 {element}"
+      "aria": "[VI-TODO] 가장 강한 기운은 {element}",
+      "status": {
+        "balanced": "[VI-TODO] 오늘은 기운이 고르게 안정적이에요",
+        "mixed": "[VI-TODO] 여러 기운이 적당히 섞여 흐르는 날이에요",
+        "leaning": "[VI-TODO] 한쪽 기운이 강하게 기울어 있어요"
+      }
     },
     "coworker": {
-      "rankTitle": "[VI-TODO] 오늘 동료 케미"
+      "rankTitle": "[VI-TODO] 오늘 동료 케미",
+      "empty": "[VI-TODO] 함께 일하는 사람을 저장하면 오늘의 동료 케미 순위를 볼 수 있어요"
     },
     "seating": {
       "aria": "[VI-TODO] 원형 좌석 배치도 · 번호 순서대로 옆자리에 앉아요"
@@ -527,10 +533,6 @@
     "selfChipEdit": "Chạm để sửa",
     "dateTemp": {
       "title": "[VI-TODO] 오늘의 온도"
-    },
-    "dateAxes": {
-      "title": "[VI-TODO] 지금 잘 통하는 신호",
-      "moreTitle": "[VI-TODO] 리포트에서 더 볼 신호"
     },
     "dateChemi": {
       "title": "[VI-TODO] 케미 5축",
@@ -551,14 +553,6 @@
     "dateApproach": {
       "title": "[VI-TODO] 먼저 다가가기 좋은 순간",
       "sub": "[VI-TODO] 오늘 이 타이밍을 살려보세요"
-    },
-    "dateLock": {
-      "title": "[VI-TODO] 리포트에서 열리는 것",
-      "item1": "[VI-TODO] 세 가지 신호 심층 풀이",
-      "item2": "[VI-TODO] 먼저 건네기 좋은 대화 가이드",
-      "item3": "[VI-TODO] 이번 주 두 사람의 흐름",
-      "price": "[VI-TODO] {price}에 전부 열려요",
-      "cta": "[VI-TODO] 리포트에서 전부 보기"
     },
     "teaser": {
       "title": "[VI-TODO] Phân tích sâu hơn đang chờ",
@@ -693,13 +687,8 @@
     },
     "coach": {
       "eyebrow": "[VI-TODO] Huấn luyện tuần này · {target}",
-      "tldrTitle": "[VI-TODO] Tóm tắt trước",
       "weekLabel": "[VI-TODO] Hành động tuần này",
-      "summaryTitle": "[VI-TODO] Tóm tắt ba dòng",
-      "actionTitle": "[VI-TODO] Việc nên làm hôm nay",
-      "sendLabel": "Gửi câu này hôm nay",
       "pairCaption": "Tôi × {target}",
-      "pairTargetLabel": "Đối phương",
       "progressAria": "[VI-TODO] 관계 점수 {score}점 (100점 만점)"
     },
     "group": {
@@ -771,6 +760,7 @@
     "sparkTitle": "[VI-TODO] 지난 7일 흐름",
     "sparkAria": "[VI-TODO] 지난 7일 케미 추이 · 최고 {hi}, 최저 {lo}",
     "meetupsTitle": "[VI-TODO] 함께한 모임",
+    "meetupsEmpty": "[VI-TODO] 아직 함께한 모임이 없어요 · 케미 보드에서 만나면 여기에 쌓여요",
     "linksTitle": "[VI-TODO] 더 보기",
     "coupleLink": "[VI-TODO] 이 사람과 궁합 보기",
     "sparkGrowing": "Dạo này nhịp của hai người đang lên",

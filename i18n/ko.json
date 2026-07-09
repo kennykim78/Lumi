@@ -7,7 +7,6 @@
   "me": "나",
   "onboarding": {
     "title": "먼저, 당신을 알려주세요",
-    "intro": "매일의 케미를 위해 나를 알려주세요",
     "nameLabel": "이름",
     "nameHint": "부르는 이름 (기본 '나')",
     "genderHint": "친목·소개팅 관계 문구를 고르는 데만 쓰여요 (선택)",
@@ -133,6 +132,7 @@
     "retry": "다시 보기",
     "more": "오늘의 다른 흐름 더 보기",
     "elementBalanceSub": "오늘 내 안의 기운 분포예요",
+    "meetEmpty": "사람을 저장하면 오늘 가장 잘 맞는 사람을 알려드려요",
     "directionPlace": "오늘 좋은 방향과 장소",
     "needBirth": "생년월일을 넣어주세요",
     "empty": "오늘의 흐름을 준비하지 못했어요",
@@ -510,10 +510,16 @@
     },
     "wheel": {
       "title": "오늘의 기운 밸런스",
-      "aria": "가장 강한 기운은 {element}"
+      "aria": "가장 강한 기운은 {element}",
+      "status": {
+        "balanced": "오늘은 기운이 고르게 안정적이에요",
+        "mixed": "여러 기운이 적당히 섞여 흐르는 날이에요",
+        "leaning": "한쪽 기운이 강하게 기울어 있어요"
+      }
     },
     "coworker": {
-      "rankTitle": "오늘 동료 케미"
+      "rankTitle": "오늘 동료 케미",
+      "empty": "함께 일하는 사람을 저장하면 오늘의 동료 케미 순위를 볼 수 있어요"
     },
     "seating": {
       "aria": "원형 좌석 배치도 · 번호 순서대로 옆자리에 앉아요"
@@ -527,10 +533,6 @@
     "selfChipEdit": "탭해서 수정",
     "dateTemp": {
       "title": "오늘의 온도"
-    },
-    "dateAxes": {
-      "title": "지금 잘 통하는 신호",
-      "moreTitle": "리포트에서 더 볼 신호"
     },
     "dateChemi": {
       "title": "케미 5축",
@@ -551,14 +553,6 @@
     "dateApproach": {
       "title": "먼저 다가가기 좋은 순간",
       "sub": "오늘 이 타이밍을 살려보세요"
-    },
-    "dateLock": {
-      "title": "리포트에서 열리는 것",
-      "item1": "세 가지 신호 심층 풀이",
-      "item2": "먼저 건네기 좋은 대화 가이드",
-      "item3": "이번 주 두 사람의 흐름",
-      "price": "{price}에 전부 열려요",
-      "cta": "리포트에서 전부 보기"
     },
     "teaser": {
       "title": "더 깊은 분석이 기다려요",
@@ -693,13 +687,8 @@
     },
     "coach": {
       "eyebrow": "이번 주 코치 · {target}님",
-      "tldrTitle": "핵심만 먼저",
       "weekLabel": "이번 주 행동",
-      "summaryTitle": "세 줄 요약",
-      "actionTitle": "오늘 할 것",
-      "sendLabel": "오늘 이 문장 보내기",
       "pairCaption": "나 × {target}",
-      "pairTargetLabel": "상대",
       "progressAria": "관계 점수 {score}점 (100점 만점)"
     },
     "group": {
@@ -771,6 +760,7 @@
     "sparkTitle": "지난 7일 흐름",
     "sparkAria": "지난 7일 케미 추이 · 최고 {hi}, 최저 {lo}",
     "meetupsTitle": "함께한 모임",
+    "meetupsEmpty": "아직 함께한 모임이 없어요 · 케미 보드에서 만나면 여기에 쌓여요",
     "linksTitle": "더 보기",
     "coupleLink": "이 사람과 궁합 보기",
     "sparkGrowing": "요즘 둘의 결이 차오르는 흐름이에요",
