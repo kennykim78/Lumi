@@ -788,7 +788,9 @@
     "sparkGrowing": "요즘 둘의 결이 차오르는 흐름이에요",
     "sparkResting": "잠시 숨 고르는 한 주, 곧 다시 살아나요",
     "deleteConfirm": "이 사람을 삭제할까요? 되돌릴 수 없어요",
-    "deleteConfirmYes": "삭제할게요"
+    "deleteConfirmYes": "삭제할게요",
+    "zodiacHint": "생년을 알면 띠 케미가 열려요",
+    "sparkToday": "오늘"
   },
   "settings": {
     "title": "설정",

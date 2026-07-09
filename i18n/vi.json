@@ -788,7 +788,9 @@
     "sparkGrowing": "Dạo này nhịp của hai người đang lên",
     "sparkResting": "Một tuần lắng lại, rồi sẽ ấm lên",
     "deleteConfirm": "[VI-TODO] 이 사람을 삭제할까요? 되돌릴 수 없어요",
-    "deleteConfirmYes": "[VI-TODO] 삭제할게요"
+    "deleteConfirmYes": "[VI-TODO] 삭제할게요",
+    "zodiacHint": "[VI-TODO] 생년을 알면 띠 케미가 열려요",
+    "sparkToday": "[VI-TODO] 오늘"
   },
   "settings": {
     "title": "Cài đặt",

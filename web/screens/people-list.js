@@ -1,0 +1,168 @@
+// R3 개정3 묶음2 step3 — PEOPLE LIST(컴프 4c) 바인드 모듈. today.js/friend.js 패턴을 정확히 미러.
+//
+// 접근 = Option B(strangler). 이 모듈이 승인된 컴프 마크업(step1 people-list.static.js의 픽셀 진실)을
+// 소유하고, 평범한 ctx 데이터 객체로 값만 주입한다. 기존 DOM 빌더(peopleControls·personListRow·
+// personAvatar …)는 호출하지 않는다(자체 마크업을 뿜어 레이아웃을 밀어냄 → R3 FAIL). 이 모듈은
+// **표시 전용** — 검색어/필터 선택 상태는 라우터가 소유하고, 필터링된 rows만 매 렌더 주입한다
+// (step3 rebind 분리 원칙: 이 모듈은 "ctx가 주는 rows를 그린다"만 안다).
+//
+// 변환 규칙(people-list.static.js → 이 파일):
+//   · 목업 텍스트(이름/이니셜/점수) → ${ctx.*} (esc() HTML 이스케이프)
+//   · 고정 UI 라벨 → ${t(EXISTING_KEY)} (하드코딩 한글 0 · 불변 #2) — 전부 EXACT 기존 키 존재(GAP 0):
+//     nav.people / people.addLabel / people.searchPlaceholder / people.filterAll /
+//     people.empty / people.filterEmpty
+//   · 인라인 hex → var(--token) (tokens.css) — 컴프 hex 전량이 기존 --color-*/--token-*-fg/bg 와
+//     바이트 일치(신규 토큰 0)
+//   · 프레임(width:430px 카드 보더) + 하단 3탭 목업은 드롭(실 앱 셸이 렌더) — 지시서 §5·§6
+//   · 사람 없음 여부에 따라 3상태: (a) hasAnyPeople=false → 검색/필터 숨김 + emptyLabel
+//     (b) hasAnyPeople=true·rows=0(검색/필터 매치 없음) → 검색/필터 유지 + filterEmptyLabel
+//     (c) rows.length>0 → 목록
+//
+// ── ctx 계약 (step4 라우터가 상태·엔진에서 채움) ────────────────────────────
+// [데이터: 라우터 상태/엔진 유래]
+//   hasAnyPeople   boolean  1명이라도 저장된 적 있음(전체 무관) → 검색/필터 행 표시 여부
+//   filters        [{value,label,active}]  5개(all + friend/partner/work/group,
+//                   기존 personRelationOptions() 순서) · active=현재 선택된 필터
+//   rows           [{id,name,relationLabel,band,score,avatarInitial}]  라우터가 이미
+//                   검색어+필터 적용해 넘긴 목록. score/band 는 self 생일 없거나 해당 사람
+//                   생일 없으면 null(점수 배지 생략).
+// [라벨: 전부 EXACT 기존 i18n 키 — 라벨 GAP 없음]
+//   title              t('nav.people')             "사람" (컴프 h1과 바이트 일치)
+//   addAriaLabel       t('people.addLabel')         "사람 추가" ("+" 버튼 aria-label)
+//   searchPlaceholder  t('people.searchPlaceholder')"이름으로 검색"
+//   emptyLabel         t('people.empty')            "아직 저장한 사람이 없어요" (hasAnyPeople=false)
+//   filterEmptyLabel   t('people.filterEmpty')       "해당하는 사람이 없어요" (검색/필터 매치 0)
+//
+// mountPeopleList(container, ctx, handlers): innerHTML=peopleListHtml → 핸들러 배선.
+//   handlers = { onAdd, onSearchInput, onFilterSelect }
+//   (step4가 실제 구현 주입: peopleAddForm 토글 / state.q=value+재렌더 / state.filter=value+재렌더.
+//    행은 실 <a href="#/people/:id">라우팅 — 핸들러 불필요.) 여기선 호출만.
+
+import { t } from '../i18nClient.js';
+
+/* ── HTML 이스케이프(이름/유저텍스트 XSS 가드) ── */
+function esc(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/* 줄바꿈 유지 이스케이프('\n' → <br>). 각 조각은 esc → 안전. (이 화면엔 다행 텍스트 없지만 패턴 정합 유지) */
+function escLines(v) {
+  return String(v == null ? '' : v)
+    .split('\n')
+    .map(esc)
+    .join('<br>');
+}
+
+/* ── 밴드 → 토큰(데이터 색 = band·§9 색 역할 분리) ── */
+const BAND_FG = { good: '--token-good-fg', mid: '--token-mid-fg', caution: '--token-caution-fg' };
+const BAND_BG = { good: '--token-good-bg', mid: '--token-mid-bg', caution: '--token-caution-bg' };
+function bandFg(b) {
+  return `var(${BAND_FG[b] || '--color-text-muted'})`;
+}
+function bandBg(b) {
+  return `var(${BAND_BG[b] || '--color-surface-alt'})`;
+}
+
+/* ── 필터 칩 한 개(comp: 활성=primary 필/화이트 텍스트, 비활성=surface+border+muted 텍스트). ── */
+function filterChip(f) {
+  const active = !!f.active;
+  const bg = active ? 'var(--color-primary)' : 'var(--color-surface)';
+  const color = active ? 'var(--color-on-primary)' : 'var(--color-text-muted)';
+  const border = active ? '' : 'border:1px solid var(--color-border);';
+  return (
+    `<span data-act="filter" data-value="${esc(f.value)}" aria-pressed="${active ? 'true' : 'false'}" ` +
+    `style="flex:none;background:${bg};${border}color:${color};border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;cursor:pointer;">` +
+    `${esc(f.label)}</span>`
+  );
+}
+
+/* ── 사람 행 한 개(comp: 아바타 원+이름+관계칩 / 우측 밴드도트+점수). score/band null → 점수 배지 생략. ── */
+function personRow(r) {
+  const hasScore = r.score != null;
+  return (
+    `<a href="#/people/${encodeURIComponent(r.id)}" data-act="row" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:15px 18px;display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;">` +
+    `<div style="width:44px;height:44px;border-radius:50%;background:${bandBg(r.band)};color:${bandFg(r.band)};display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;flex:none;">${esc(r.avatarInitial)}</div>` +
+    `<div style="flex:1;min-width:0;"><div style="font-size:16px;font-weight:600;">${esc(r.name)}</div>` +
+    (r.relationLabel
+      ? `<span style="font-size:12px;color:var(--color-text-muted);background:var(--color-surface-alt);padding:2px 8px;border-radius:999px;">${esc(r.relationLabel)}</span>`
+      : '') +
+    `</div>` +
+    (hasScore
+      ? `<div style="display:flex;align-items:center;gap:6px;flex:none;"><span style="width:8px;height:8px;border-radius:50%;background:${bandFg(r.band)};"></span><span style="font-size:22px;font-weight:300;">${esc(r.score)}</span></div>`
+      : '') +
+    `</a>`
+  );
+}
+
+/**
+ * 컴프 4c 아트보드 마크업 문자열.
+ * @param {object} ctx 상단 ctx 계약 참조
+ * @returns {string}
+ */
+export function peopleListHtml(ctx) {
+  const c = ctx || {};
+  const filters = c.filters || [];
+  const rows = c.rows || [];
+  const showControls = !!c.hasAnyPeople;
+  const showEmpty = !c.hasAnyPeople;
+  const showFilterEmpty = c.hasAnyPeople && rows.length === 0;
+
+  const body = showEmpty
+    ? `<div style="padding:40px 24px;text-align:center;color:var(--color-text-faint);font-size:14px;">${esc(c.emptyLabel)}</div>`
+    : showFilterEmpty
+      ? `<div style="padding:18px 24px 24px;text-align:center;color:var(--color-text-faint);font-size:14px;">${esc(c.filterEmptyLabel)}</div>`
+      : `<div style="padding:18px 24px 24px;display:flex;flex-direction:column;gap:10px;">
+            ${rows.map(personRow).join('\n            ')}
+          </div>`;
+
+  return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
+        <div style="padding:34px 24px 0;display:flex;flex-direction:column;gap:18px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <h1 style="font-size:26px;font-weight:600;margin:0;letter-spacing:-0.02em;">${t('nav.people')}</h1>
+            <span data-act="add" aria-label="${esc(t('people.addLabel'))}" role="button" style="width:38px;height:38px;border-radius:50%;background:var(--color-primary);color:var(--color-on-primary);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:300;cursor:pointer;">+</span>
+          </div>
+          ${
+            showControls
+              ? `<input data-act="search" type="search" placeholder="${esc(t('people.searchPlaceholder'))}" aria-label="${esc(t('people.searchPlaceholder'))}" style="background:var(--color-surface-alt);border:none;border-radius:14px;padding:11px 16px;font-size:14px;color:var(--color-text);width:100%;box-sizing:border-box;" />
+          <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;">
+            ${filters.map(filterChip).join('\n            ')}
+          </div>`
+              : ''
+          }
+        </div>
+        ${body}
+      </div>
+`;
+}
+
+/**
+ * 컨테이너에 렌더 + 핸들러 배선.
+ * @param {HTMLElement} container
+ * @param {object} ctx  peopleListHtml ctx 계약
+ * @param {{onAdd?:Function,onSearchInput?:Function,onFilterSelect?:Function}} [handlers]
+ */
+export function mountPeopleList(container, ctx, handlers = {}) {
+  container.innerHTML = peopleListHtml(ctx);
+
+  const wire = (sel, fn) => {
+    const el = container.querySelector(sel);
+    if (el && typeof fn === 'function') el.addEventListener('click', fn);
+  };
+  wire('[data-act="add"]', handlers.onAdd);
+
+  const search = container.querySelector('[data-act="search"]');
+  if (search && typeof handlers.onSearchInput === 'function') {
+    search.addEventListener('input', () => handlers.onSearchInput(search.value));
+  }
+
+  if (typeof handlers.onFilterSelect === 'function') {
+    container.querySelectorAll('[data-act="filter"]').forEach((chip) => {
+      chip.addEventListener('click', () => handlers.onFilterSelect(chip.dataset.value));
+    });
+  }
+}

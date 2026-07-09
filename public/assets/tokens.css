@@ -138,6 +138,12 @@
   --date-firstline-btn-border: #E6C2CE; /* 3c 첫 문장 복사 버튼 보더 */
   --date-lock-badge-bg:        rgba(251,250,247,0.85); /* 3c 잠금 배지 bg */
   --date-lock-text:            #8B6E88; /* 3c 잠금 배지 텍스트 */
+  --people-detail-action-btn-border: #C5E0D5; /* 4d 오늘 신호 멘트 복사 버튼 보더 */
+  --home-hero-grad-start: #FBECD9; /* 2a/7a 히어로 카드 그라데이션 시작 */
+  --home-hero-grad-end:   #F5DCC0; /* 2a/7a 히어로 카드 그라데이션 끝 */
+  --home-hero-border:     #EBD3B4; /* 2a/7a 히어로 카드·코드입력 버튼 보더 */
+  --home-hero-cta-bg:     #C9843F; /* 2a/7a [방 만들기] CTA bg + 장식 다이아 2점 */
+  --home-hero-desc:       #8A6A3C; /* 2a/7a 히어로 설명 텍스트 */
 }
 
 /**
@@ -197,6 +203,10 @@
     --friend-gender-unset-ring: #C4BFB6; --friend-action-btn-border: #C6DBBC;
     --illus-friend-sprout: #7FB89F; --illus-friend-animal2: #CFE3C4; --illus-friend-animal2-ink: #5E7350;
     --date-firstline-btn-border: #E6C2CE; --date-lock-badge-bg: rgba(251,250,247,0.85); --date-lock-text: #8B6E88;
+    --people-detail-action-btn-border: #C5E0D5;
+    /* 2a/7a 히어로 카드 — 다크에서는 파스텔 대신 기존 다크 대응 토큰으로 대체(대형 카드 대비). */
+    --home-hero-grad-start: var(--situation-party); --home-hero-grad-end: var(--situation-party);
+    --home-hero-border: var(--color-border); --home-hero-cta-bg: var(--token-mid-fg); --home-hero-desc: var(--color-text-muted);
   }
 }
 
@@ -249,4 +259,7 @@
   --friend-gender-unset-ring: #C4BFB6; --friend-action-btn-border: #C6DBBC;
   --illus-friend-sprout: #7FB89F; --illus-friend-animal2: #CFE3C4; --illus-friend-animal2-ink: #5E7350;
   --date-firstline-btn-border: #E6C2CE; --date-lock-badge-bg: rgba(251,250,247,0.85); --date-lock-text: #8B6E88;
+  --people-detail-action-btn-border: #C5E0D5;
+  --home-hero-grad-start: var(--situation-party); --home-hero-grad-end: var(--situation-party);
+  --home-hero-border: var(--color-border); --home-hero-cta-bg: var(--token-mid-fg); --home-hero-desc: var(--color-text-muted);
 }

@@ -30,6 +30,11 @@
   import { mountFriend } from '../friend.js';
   import { mountWork } from '../work.js';
   import { mountDating } from '../dating.js';
+  import { homeWarmStaticHtml } from '../home-warm.static.js';
+  import { homeColdStaticHtml } from '../home-cold.static.js';
+  import { peopleListStaticHtml } from '../people-list.static.js';
+  import { peopleDetailStaticHtml } from '../people-detail.static.js';
+  import { settingsStaticHtml } from '../settings.static.js';
 
   const TODAY_CTX = {
     wheelTitle: '오행 밸런스', wheelHub: '균형', copyLabel: '한 문장 복사',
@@ -80,6 +85,12 @@
     friend: (r) => mountFriend(r, FRIEND_CTX, h),
     work:   (r) => mountWork(r, WORK_CTX, h),
     dating: (r) => mountDating(r, DATING_CTX, h),
+    // R3 묶음2 step1 — 정적 이식(로직 0). 목업 HTML 그대로 innerHTML.
+    'home-warm':      (r) => { r.innerHTML = homeWarmStaticHtml(); },
+    'home-cold':      (r) => { r.innerHTML = homeColdStaticHtml(); },
+    'people-list':    (r) => { r.innerHTML = peopleListStaticHtml(); },
+    'people-detail':  (r) => { r.innerHTML = peopleDetailStaticHtml(); },
+    'settings':       (r) => { r.innerHTML = settingsStaticHtml(); },
   };
   const s = new URLSearchParams(location.search).get('s') || 'today';
   const root = document.getElementById('root');

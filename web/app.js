@@ -62,6 +62,11 @@ import { mountToday } from './screens/today.js';
 import { mountFriend } from './screens/friend.js';
 import { mountWork } from './screens/work.js';
 import { mountDating } from './screens/dating.js';
+// R3 개정3 묶음2 step3 — 홈/사람목록/사람상세/설정 바인드 모듈(컴프 2a·7a/4c/4d/4e).
+import { mountHome } from './screens/home.js';
+import { mountPeopleList } from './screens/people-list.js';
+import { mountPeopleDetail } from './screens/people-detail.js';
+import { mountSettings } from './screens/settings.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, getPackVersion } from './contentClient.js';
 import { memo } from './engineCache.js';
@@ -519,113 +524,105 @@ function placeholderScreen(titleKey, bodyKey) {
  * ★ 불변 #4(상황 진입)·#5(사람은 결과의 부산물) 유지. 저장한 사람 로스터는 People 탭 담당 →
  *   홈 하단 PersonCard 목록 제거(오늘의 사람과 중복). 콜드/넛지 안내는 보존.
  */
+/**
+ * R3 개정3 묶음2 step3 — home.js(컴프 2a 웜·7a 콜드) 바인드 모듈이 헤더·케미보드 히어로·
+ * 카테고리 그리드·"오늘의 사람"·"지난 모임"을 전부 소유(ctx.warm 내부 분기 — 두 DOM 빌더로
+ * 쪼개지 않음). ★ 불변 #4(상황 진입)·#5(사람은 결과의 부산물) 유지.
+ */
 function renderHome() {
   const wrap = el('section', 'stack--loose stack');
 
-  // T5 홈 상태기계: 저장 2명+ & 본인 생일(오늘의 운세 플로우에서 입력됨)이 있으면 WARM.
-  const people = listPeople();
-  const self = getSelfPerson();
-  const showDaily = people.length >= 2 && !!self;
+  const moduleEl = el('div');
+  wrap.appendChild(moduleEl);
 
-  // V6-3a comp 2a 순서: 인사 → ★케미보드 히어로 → 카테고리 4타일 → (WARM)오늘의사람 → 지난 모임.
-  // 1. 인사 헤더(WARM/COLD 공통 상시 노출 — 기존 COLD 질문 헤딩 제거, 카테고리 질문이 불변 #4 진입).
-  wrap.appendChild(homeGreeting());
+  // 콜드 상태 "내 생일 넣기" 탭 → curiousSelfGate(기존 폼) 슬롯 토글(모듈 아래·신규 로직 0).
+  const birthSlot = el('div', 'stack');
+  birthSlot.hidden = true;
+  wrap.appendChild(birthSlot);
 
-  // 2. ★케미 보드 대표 CTA(최상단·comp 2a §1) — party 진입 재사용([방 만들기]·[코드 입력]).
-  wrap.appendChild(homeBoardHero());
-
-  // W3-4 재열람 훅(구매자 한정) — 관계 리포트 구매 이력 있으면 홈 상단 관계 영역에 노출.
+  // W3-4 재열람 훅(구매자 한정) — 모듈 아래에 유지(comp에 없는 부가 카드라 모듈 밖).
   const reviewSection = reportReviewSection();
   if (reviewSection) wrap.appendChild(reviewSection);
 
-  // 3. 카테고리 4타일(comp 2a §2) — "오늘은 어떤 걸 볼까요?" + 4열 컴팩트 그리드(party 제외).
-  wrap.appendChild(situationGridSection());
+  const people = listPeople();
+  const self = getSelfPerson();
+  const warm = people.length >= 2 && !!self;
+  const categoryTiles = SITUATIONS.filter((s) => s.situation !== 'party').map((s) => s.situation);
 
-  // 4. 오늘의 사람(WARM 만·카테고리 아래로 이동 — comp 2a §3). COLD/0명은 콜드 스타트 안내(불변 #5 강요 0).
-  if (showDaily) {
-    wrap.appendChild(dailyPeopleSection(people, self));
-  } else if (people.length === 0) {
-    const empty = el('div', 'empty-state');
-    empty.appendChild(emptyIllustration());
-    empty.appendChild(el('p', 't-caption t-faint', t('home.emptySaved')));
-    wrap.appendChild(empty);
-  }
+  const greetingText = () => {
+    const name = getSelfName(); // null(미질문) | 'skip' | 문자열(이름)
+    const day = weekdayLabel();
+    const real = name && name !== 'skip';
+    return real ? t('home.greeting', { name, day }) : t('home.greetingAnon', { day });
+  };
 
-  // 5. 지난 모임(comp 2a §4): 로컬 히스토리 있으면 최근 1건 한 줄 요약. 없으면 빈 seam.
-  wrap.appendChild(recentSummarySection());
+  const recentMeetupCtx = () => {
+    const history = listHistory();
+    if (history.length === 0) return null;
+    const h = history[0];
+    const names = Array.isArray(h.memberNicknames) ? h.memberNicknames.join(', ') : '';
+    const top = Array.isArray(h.topPairs) && h.topPairs.length ? h.topPairs[0] : null;
+    return {
+      title: names || t('party.rosterTitle'),
+      dateLabel: h.date || '',
+      scoreLabel: top ? t('people.todayScore', { score: top.score }) : '',
+    };
+  };
 
-  // 넛지 seam(WARM 아닐 때만) — 하단 PersonCard 목록은 제거(People 탭 담당).
-  if (!showDaily) {
-    if (people.length === 1) {
-      // 저장 1명: 넛지(강요 아님·예고 — 불변 #5). 한 명 더 저장하면 매일 케미 순위가 열림.
-      wrap.appendChild(el('p', 't-caption t-faint', t('dailyPeople.nudgeOne')));
-    } else if (people.length >= 2) {
-      // 저장 2명+인데 본인 생일 미보유 → 오늘의 운세 먼저 안내 + 기존 among-saved 폴백.
-      wrap.appendChild(el('p', 't-caption t-faint', t('dailyPeople.needSelf')));
-      wrap.appendChild(todayMatchSection());
-    }
+  const draw = (dailyPeople) => {
+    mountHome(
+      moduleEl,
+      { warm, greeting: greetingText(), categoryTiles, dailyPeople, recentMeetup: recentMeetupCtx() },
+      {
+        onCreateRoom: () => {
+          const partyEntry = SITUATIONS.find((s) => s.situation === 'party');
+          if (partyEntry) situationOnSelect(partyEntry)(); // #/party 재사용
+        },
+        onEnterCode: () => {
+          location.href = new URL('join.html', location.href).toString(); // 무설치 합류 코드 폼
+        },
+        onSelectCategory: (situation) => {
+          const s = SITUATIONS.find((x) => x.situation === situation);
+          if (s) situationOnSelect(s)();
+        },
+        onAddBirth: () => {
+          birthSlot.replaceChildren(
+            curiousSelfGate(() => {
+              birthSlot.hidden = true;
+              birthSlot.replaceChildren();
+              draw(dailyPeople); // self 생일 갱신(저장 인원 수는 그대로 — 재계산은 다음 방문)
+            })
+          );
+          birthSlot.hidden = false;
+        },
+        onMorePeople: () => { location.hash = '#/people'; },
+        onOpenPerson: (index) => {
+          const p = Array.isArray(dailyPeople) ? dailyPeople[index] : null;
+          if (p && p.id) location.hash = `#/people/${encodeURIComponent(p.id)}`;
+        },
+        onOpenMeetup: () => {
+          const history = listHistory();
+          if (history[0]) location.hash = `#/history/${encodeURIComponent(history[0].roomId)}`;
+        },
+      }
+    );
+  };
+
+  draw(null);
+  if (warm) {
+    buildHomeDailyPeople(people, self).then((ranked) => draw(ranked));
+  } else if (people.length === 1) {
+    // 저장 1명(self 유무 무관): 모듈 콜드 카드는 "저장 0명" 문구라 부정확 — 정정 넛지 보강(강요 아님).
+    //   한 명 더 저장하면 매일 케미 순위(WARM)가 열린다는 안내(comp 미정의 상태 · 기존 카피 재사용).
+    wrap.appendChild(el('p', 't-caption t-faint', t('dailyPeople.nudgeOne')));
+  } else if (people.length >= 2 && !self) {
+    // 저장 2명+인데 본인 생일 미보유: 모듈 콜드 카드의 [내 생일 넣기] CTA 가 이 상태에도 정확히
+    //   맞는 다음 행동이라 그대로 유효 — 다만 "저장 0명" 문구는 부정확하므로 안내 + 기존 폴백 보강.
+    wrap.appendChild(el('p', 't-caption t-faint', t('dailyPeople.needSelf')));
+    wrap.appendChild(todayMatchSection());
   }
 
   return wrap;
-}
-
-/**
- * WARM 홈 인사 헤더(comp 2a) — 왼쪽 인사말(이름+요일) + 오른쪽 yeona 워드마크.
- * 이름은 getSelfName()(로컬 전용 PII) — 실이름 있으면 "{이름}님, {요일}이에요", 없으면 이름 생략.
- * @returns {HTMLElement}
- */
-function homeGreeting() {
-  const row = el('div', 'home-greeting');
-  const name = getSelfName(); // null(미질문) | 'skip' | 문자열(이름)
-  const day = weekdayLabel();
-  const real = name && name !== 'skip';
-  const text = real ? t('home.greeting', { name, day }) : t('home.greetingAnon', { day });
-  row.appendChild(el('span', 'home-greeting__hello t-body', text));
-  row.appendChild(yeonaWordmark());
-  return row;
-}
-
-/**
- * ★케미 보드 대표 CTA(comp 2a §1) — 홈 최상단 히어로. party 공간색 그라데이션 카드 +
- * 해(sun) 마스코트(64px) + eyebrow + 타이틀 + 설명 + 액션행 [방 만들기](primary)·[코드 입력](outline).
- *  - [방 만들기] = situationOnSelect(party) 재사용 → #/party 호스트 생성 폼(situation_select 계약 보존·신규 라우트 0).
- *  - [코드 입력] = join.html(무설치 합류 코드 입력 폼) — renderPartyCreate joinLink 와 동일 경로.
- * 목적지가 둘이라 카드 전체를 링크화하지 않고 독립 액션 버튼 2개(방 생성/조인 로직 신규 0).
- * @returns {HTMLElement}
- */
-function homeBoardHero() {
-  const card = el('div', 'home-board');
-  card.setAttribute('data-situation', 'party'); // party 공간색(§9 공간 역할)
-
-  const top = el('div', 'home-board__top');
-  const ic = el('span', 'home-board__mascot');
-  ic.setAttribute('aria-hidden', 'true'); // 장식(버튼 라벨이 의미 전달)
-  ic.appendChild(Mascot({ kind: mascotForSituation('party'), size: 64 }));
-  top.appendChild(ic);
-
-  const body = el('div', 'home-board__body');
-  body.appendChild(el('span', 'home-board__eyebrow t-caption', t('home.board.eyebrow')));
-  body.appendChild(el('h2', 'home-board__title', t('party.title'))); // "케미 보드"(기존 키 재사용)
-  body.appendChild(el('p', 'home-board__desc t-caption t-muted', t('party.intro')));
-  top.appendChild(body);
-  card.appendChild(top);
-
-  const actions = el('div', 'home-board__actions');
-  const partyEntry = SITUATIONS.find((s) => s.situation === 'party');
-  const createBtn = el('button', 'btn btn--primary tap home-board__create', t('party.create'));
-  createBtn.type = 'button';
-  if (partyEntry) createBtn.addEventListener('click', situationOnSelect(partyEntry)); // #/party 재사용
-  actions.appendChild(createBtn);
-
-  const codeBtn = el('button', 'btn btn--ghost tap', t('home.board.enterCode'));
-  codeBtn.type = 'button';
-  codeBtn.addEventListener('click', () => {
-    location.href = new URL('join.html', location.href).toString(); // 무설치 합류 코드 폼
-  });
-  actions.appendChild(codeBtn);
-  card.appendChild(actions);
-
-  return card;
 }
 
 /** 오늘 요일 라벨(t('home.weekdays') 배열, 일=0 기준). 웹 계층이라 new Date() 허용(엔진 아님). */
@@ -636,47 +633,7 @@ function weekdayLabel() {
 }
 
 /**
- * 카테고리 그리드(comp 2a §2) — "오늘은 어떤 걸 볼까요?" 캡션 + 4열 컴팩트 타일(오늘·친구·소개팅·회의).
- * party(모임)는 상단 케미보드 히어로로 승격 → 그리드에서 제외(표시만). SITUATIONS SSOT·라우팅·
- * situation_select 계약 불변(party 항목은 SSOT 에 유지·히어로가 onSelect 재사용).
- * @returns {HTMLElement}
- */
-function situationGridSection() {
-  const section = el('section', 'stack--tight stack');
-  section.appendChild(el('p', 'situation-grid__eyebrow t-caption t-muted', t('home.categoryQuestion')));
-  const grid = el('div', 'situation-grid');
-  const compact = SITUATIONS.filter((s) => s.situation !== 'party'); // party = 히어로로 승격
-  for (const s of compact) grid.appendChild(situationTile(s));
-  section.appendChild(grid);
-  return section;
-}
-
-/**
- * 카테고리 컴팩트 타일(comp 2a §2) — 상황 공간색 배경 + 마스코트(44px) + 단일 라벨(home.tile.<key>).
- * aria-label 은 기존 상황 라벨(t(s.labelKey))로 접근성 의미 보존(색 단독 금지).
- * @param {{situation:string,route:string,emphasis?:string[],labelKey:string}} s SITUATIONS 항목
- * @returns {HTMLButtonElement}
- */
-function situationTile(s) {
-  const card = document.createElement('button');
-  card.type = 'button';
-  card.className = 'situation-tile situation-tile--compact tap';
-  card.setAttribute('data-situation', s.situation);
-  card.setAttribute('aria-label', t(s.labelKey)); // 접근성: 라벨은 t() 값(색 단독 금지)
-
-  const ic = el('span', 'situation-tile__mascot');
-  ic.setAttribute('aria-hidden', 'true'); // 장식(버튼 aria-label 이 이름 전달)
-  ic.appendChild(Mascot({ kind: mascotForSituation(s.situation), size: 44 }));
-  card.appendChild(ic);
-
-  card.appendChild(el('span', 'situation-tile__label t-label', t('home.tile.' + s.situation)));
-
-  card.addEventListener('click', situationOnSelect(s));
-  return card;
-}
-
-/**
- * 상황 선택 핸들러(기존 renderHome onSelect 로직 그대로 추출 · 계약 불변).
+ * 상황 선택 핸들러(기존 renderHome onSelect 로직 그대로 · 계약 불변).
  * @param {{situation:string,route:string,emphasis?:string[]}} s
  * @returns {() => void}
  */
@@ -694,67 +651,21 @@ function situationOnSelect(s) {
   };
 }
 
-/**
- * 지난 모임 요약(comp 2a 단일 라인). 히스토리 있으면 최근 1건 한 줄, 없으면 빈 seam 문구.
- * (기존 전체 목록은 히스토리 탭/상세 담당 · 홈은 한 줄 재진입 훅.)
- * @returns {HTMLElement}
- */
-function recentSummarySection() {
-  const recent = el('section', 'stack--tight stack');
-  recent.appendChild(el('h2', 't-h2', t('home.recentSection')));
-  const history = listHistory();
-  if (history.length === 0) {
-    recent.appendChild(el('p', 't-caption t-faint', t('home.emptyRecent')));
-  } else {
-    recent.appendChild(historyRow(history[0])); // 최근 1건 재진입 훅
-  }
-  return recent;
-}
-
-/**
- * "오늘의 사람"(T5 ★핵심) — 저장 2명+ & 본인 생일 보유 시 홈 첫 블록.
- * 저장 인원 전원에 대해 generatePairwise(나, 상대, ctx=오늘) → 점수순 리스트(닉네임·밴드·A1 라인).
- * 카피 규칙: 부정 프레임 없음(A1 콘텐츠가 caution 도 시간 한정 중립). 결정론(memo · 하루 고정).
- * 비동기 슬롯(콘텐츠 팩 로드) — 렌더는 동기, 채움은 async.
- * @param {object[]} people listPeople()
- * @param {object} self getSelfPerson() 결과(Person)
- * @returns {HTMLElement}
- */
-function dailyPeopleSection(people, self) {
-  const section = el('section', 'stack--tight stack');
-  // comp 2a §3: 헤더 행 "오늘의 사람" + "더보기 ›"(People 탭 재진입).
-  const header = el('div', 'daily-people__head');
-  header.appendChild(el('h2', 't-h2', t('dailyPeople.title')));
-  const more = el('a', 'daily-people__more t-caption t-faint', t('dailyPeople.more'));
-  more.setAttribute('href', '#/people');
-  header.appendChild(more);
-  section.appendChild(header);
-  // 서브타이틀 = 랭킹 후 Finch식 응원 카피로 교체(최고 매치 이름). 로딩 중엔 기본 문구.
-  const subtitle = el('p', 't-caption t-muted', t('dailyPeople.subtitle'));
-  section.appendChild(subtitle);
-  const slot = el('div', 'stack');
-  slot.appendChild(el('p', 't-caption t-faint', t('common.loading')));
-  section.appendChild(slot);
-  fillDailyPeople(people, self, slot, subtitle);
-  return section;
-}
-
 const DAILY_RELATIONS = ['friend', 'partner', 'work', 'group'];
 
 /**
- * "오늘의 사람" 채움(async): self × 저장된 사람(생일 보유) 각각 오늘 궁합 → A1 라인.
- * @param {object[]} people 저장된 사람
- * @param {object} self Person(나)
- * @param {HTMLElement} slot 채울 슬롯
+ * "오늘의 사람"(T5 ★핵심) 랭킹 데이터(원본 fillDailyPeople 산식 그대로 · DOM 대신 배열 반환).
+ * self × 저장된 사람(생일 보유) 각각 오늘 궁합 → 점수순 리스트(id·닉네임·밴드·A1 라인).
+ * 결정론(memo · 하루 고정). 저장 인원 0(생일 보유 기준)이면 null.
+ * @param {object[]} people listPeople()
+ * @param {object} self getSelfPerson() 결과(Person)
+ * @returns {Promise<null|{id,nickname,score,band,line}[]>}
  */
-async function fillDailyPeople(people, self, slot, subtitle) {
+async function buildHomeDailyPeople(people, self) {
   const date = todayStr();
   const language = getLanguage();
   const saved = people.filter((p) => p && p.birth);
-  if (saved.length === 0) {
-    slot.replaceChildren(el('p', 't-caption t-faint', t('dailyPeople.needSelf')));
-    return;
-  }
+  if (saved.length === 0) return null;
   const pack = await loadDailyPeoplePack(language);
   const enginePack = { chemistry: [] };
   const sortedIds = saved.map((p) => personFromRaw(p).id).sort().join(',');
@@ -766,57 +677,12 @@ async function fillDailyPeople(people, self, slot, subtitle) {
       const cell = pack && pack[pw.band] && Array.isArray(pack[pw.band][relation]) ? pack[pw.band][relation] : [];
       const seed = hashSeed(`${self.id}-${person.id}:${date}`);
       const line = cell.length ? cell[((seed % cell.length) + cell.length) % cell.length] : '';
-      return { nickname: raw.nickname || t('people.anonymous'), score: pw.score, band: pw.band, line };
+      return { id: raw.id, nickname: raw.nickname || t('people.anonymous'), score: pw.score, band: pw.band, line };
     });
     rows.sort((a, b) => b.score - a.score);
     return rows;
   });
-  if (ranked.length === 0) {
-    slot.replaceChildren(el('p', 't-caption t-faint', t('dailyPeople.needSelf')));
-    return;
-  }
-  // Finch식 응원 카피(최고 매치 이름) — 서브타이틀 교체. 이름 없으면 익명 라벨.
-  if (subtitle && ranked.length) {
-    subtitle.textContent = t('dailyPeople.cheer', { name: ranked[0].nickname });
-  }
-  // comp 2a: 가로 스크롤 카드 행. 카드마다 상단 6px band 컬러 바 + (아바타·점수) + 이름·라인.
-  const list = el('div', 'daily-scroll');
-  for (const r of ranked) list.appendChild(dailyPersonCard(r));
-  slot.replaceChildren(list);
-}
-
-/**
- * "오늘의 사람" 가로 스크롤 카드(comp 2a). ~156px 고정폭. 상단 band 컬러 바 →
- * 아바타(P3 personAvatar · band 키) + 큰 얇은 점수(band 도트 병기) → 이름 + A1 라인.
- * ★ 색+숫자 병기(§7.4): 점수엔 밴드 라벨 aria-label, 도트는 aria-hidden(의미는 텍스트 전달).
- * @param {{nickname:string,score:number,band:string,line:string}} r fillDailyPeople 랭킹 행
- * @returns {HTMLElement}
- */
-function dailyPersonCard(r) {
-  const card = el('article', 'card daily-card');
-  const bar = el('div', 'daily-card__bar daily-card__bar--' + r.band);
-  bar.setAttribute('aria-hidden', 'true'); // 색 단독 아님 — 아래 점수/밴드 텍스트가 의미 전달
-  card.appendChild(bar);
-
-  const inner = el('div', 'daily-card__inner');
-  const top = el('div', 'daily-card__top');
-  top.appendChild(personAvatar(r.nickname, r.band)); // P3 아바타(band 배경·이니셜)
-  const scoreBox = el('div', 'daily-card__score');
-  const dot = el('span', 'band-dot-swatch band-dot-swatch--' + r.band);
-  dot.setAttribute('aria-hidden', 'true');
-  const num = el('span', 'daily-card__num num', String(r.score));
-  num.setAttribute('aria-label', `${t('people.todayScore', { score: r.score })} · ${bandLabel(r.band)}`);
-  scoreBox.append(dot, num);
-  top.appendChild(scoreBox);
-  inner.appendChild(top);
-
-  const foot = el('div', 'daily-card__foot');
-  foot.appendChild(el('div', 'daily-card__name t-label', r.nickname));
-  if (r.line) foot.appendChild(el('div', 'daily-card__line t-caption t-muted', r.line));
-  inner.appendChild(foot);
-
-  card.appendChild(inner);
-  return card;
+  return ranked.length ? ranked : null;
 }
 
 /**
@@ -1450,20 +1316,6 @@ function wheelStatusKey(counts) {
   return 'mixed';
 }
 
-/* 사람 점수 행(W2-6): 밴드 도트(🟢🟡🔴·구조 토큰) + 표시명 + 숫자 병기(색 단독 금지·계약 5).
- * 도트는 aria-hidden(장식) — 의미는 숫자 + 밴드 라벨(aria-label)로 전달. */
-function personScoreRow(name, score) {
-  const band = toBand(score);
-  const row = el('div', 'today-card__lucky-row');
-  // 밴드 컬러 스와치(P3 홈과 동일 언어 · 색+숫자 병기 · §9 데이터=band). 이모지 도트 대신 정제된 원.
-  const dot = el('span', 'band-dot-swatch band-dot-swatch--' + band);
-  dot.setAttribute('aria-hidden', 'true');
-  const nameEl = el('span', 'today-card__lucky-label t-body', name);
-  const scoreEl = el('span', 'today-card__lucky-chip t-label num', String(score));
-  scoreEl.setAttribute('aria-label', `${name} · ${score} · ${bandLabel(band)}`);
-  row.append(dot, nameEl, scoreEl);
-  return row;
-}
 
 /* W2-5 행동 카드(계약 3-③): scenario[cat].ment 셀 → ActionMentCard(카테고리 동사 톤 소유).
  * displayName: 친목=상대 표시명(실명) · 심심/회사=카테고리 일반 주어(t()·PII 아님).
@@ -4613,130 +4465,93 @@ function renderShare() {
  * 제3자 데이터 최소·결과 비공개: 표시는 닉네임/관계 라벨뿐(당사자 노출 경로 0).
  * 삭제는 로컬 진실원(deletePerson) → 즉시 재렌더(간단·안전, 라우트 재진입 없이).
  */
+/* R3 개정3 묶음2 step3 — people-list.js(컴프 4c) 바인드 모듈이 헤더·검색·필터·행을 전부 소유.
+ * 검색/필터 상태는 라우터가 소유(모듈은 표시 전용 · people-list.js 헤더 주석 "step3 rebind 분리 원칙").
+ * ★ 검색 입력은 매 keystroke 마다 전체 innerHTML 재마운트되므로(모듈이 마크업 전체를 그린다)
+ *   포커스·캐럿 위치를 직접 보존한다(재마운트 전 selectionStart 캡처 → 재마운트 후 복원). */
 function renderPeople() {
   trackPeopleView(); // W5-4 people 방문율(관계 대시보드 진입 1회)
   const wrap = el('section', 'stack--loose stack');
 
-  // W6-4 헤더 행: 타이틀 + 수동 추가(+). ★ 불변 #5 재해석(원칙 1): People 수동 추가는
-  //   자발적이라 허용 — 홈(renderHome)에는 폼/추가 버튼을 두지 않는다(강요 금지).
-  const header = el('div', 'people-header');
-  header.appendChild(screenHeader(t('people.title')));
-  const addBtn = el('button', 'btn btn--ghost tap people-add-btn', '+');
-  addBtn.type = 'button';
-  addBtn.setAttribute('aria-label', t('people.addLabel'));
-  addBtn.setAttribute('aria-expanded', 'false');
-  header.appendChild(addBtn);
-  wrap.appendChild(header);
+  const moduleEl = el('div');
+  wrap.appendChild(moduleEl);
 
-  // 추가 폼 슬롯(토글). W4-2 입력 사다리 폼(BirthInput + 성향 태그) 재사용.
+  // 추가 폼 슬롯(토글) — 모듈 마운트 지점 "아래"(모듈은 "+" 버튼만 소유·폼 자체는 기존 재사용).
   const addSlot = el('div', 'stack');
   addSlot.hidden = true;
   wrap.appendChild(addSlot);
-  addBtn.addEventListener('click', () => {
-    if (!addSlot.hidden) {
-      addSlot.hidden = true;
-      addSlot.replaceChildren();
-      addBtn.setAttribute('aria-expanded', 'false');
-      return;
-    }
-    addSlot.replaceChildren(
-      peopleAddForm(() => {
-        addSlot.hidden = true;
-        addSlot.replaceChildren();
-        addBtn.setAttribute('aria-expanded', 'false');
-      })
-    );
-    addSlot.hidden = false;
-    addBtn.setAttribute('aria-expanded', 'true');
-  });
+  const closeAddForm = () => {
+    addSlot.hidden = true;
+    addSlot.replaceChildren();
+  };
 
-  // P3 comp 4c: 검색 + 관계 필터 컨트롤(사람 있을 때만). 상태는 화면 세션 한정(저장 0·프라이버시).
-  //   컨트롤은 1회 구성 → 재렌더 시 목록만 교체(검색 입력 포커스 유지).
   const state = { q: '', filter: 'all' };
-  const controlsSlot = el('div', 'stack--tight stack');
-  wrap.appendChild(controlsSlot);
 
-  const listSection = el('section', 'stack--tight stack');
-  wrap.appendChild(listSection);
-
-  // 목록만 재렌더(컨트롤 유지). P3: 행 = 상세로 가는 탭 카드(아바타·이름·관계 칩·오늘 케미).
-  //   ★ 삭제는 행에서 제거 → 상세 화면 하단으로 이동(행 클린·오탭 삭제 방지). 아래 personDeleteSection.
-  const drawList = () => {
+  const buildRows = () => {
     const all = listPeople();
-    listSection.replaceChildren();
-    if (all.length === 0) {
-      controlsSlot.replaceChildren();
-      controlsSlot.hidden = true;
-      listSection.appendChild(el('p', 't-body-relaxed t-muted', t('people.empty')));
-      return;
-    }
-    // 오늘 케미(self × 저장된 사람) = dailyPeople 와 동일 경로(generatePairwise·memo) 재사용 — 신규 엔진 0.
-    //   self 생일 없으면 빈 맵(관계 칩만 표시). 렌더당 1회 계산·캐시(dailyPeople 규약).
     const self = getSelfPerson();
     const date = todayStr();
     const scores = peopleTodayScores(self, all, date);
-    const filtered = filterPeopleList(all, state);
-    const list = el('div', 'stack--tight stack');
-    if (filtered.length === 0) {
-      list.appendChild(el('p', 't-caption t-faint', t('people.filterEmpty')));
-    } else {
-      for (const p of filtered) list.appendChild(personListRow(p, scores));
-    }
-    listSection.appendChild(list);
+    return filterPeopleList(all, state).map((p) => {
+      const pid = p.birth ? personFromRaw(p).id : null;
+      const sc = pid && scores ? scores[pid] : null;
+      const name = p.nickname || t('people.anonymous');
+      return {
+        id: p.id,
+        name,
+        relationLabel: p.relation ? personRelationLabel(p.relation) : '',
+        band: sc ? sc.band : null,
+        score: sc ? sc.score : null,
+        avatarInitial: personInitial(name),
+      };
+    });
   };
 
-  // 컨트롤 최초 구성(사람 있을 때만 — 강요 아님·콜드 스타트는 빈 안내만).
-  if (listPeople().length > 0) {
-    controlsSlot.appendChild(peopleControls(state, drawList));
-  } else {
-    controlsSlot.hidden = true;
-  }
-  drawList();
+  const draw = () => {
+    const all = listPeople();
+    const filters = [
+      { value: 'all', label: t('people.filterAll'), active: state.filter === 'all' },
+      ...personRelationOptions().map((o) => ({ ...o, active: state.filter === o.value })),
+    ];
+    mountPeopleList(
+      moduleEl,
+      { hasAnyPeople: all.length > 0, filters, rows: buildRows() },
+      {
+        onAdd: () => {
+          if (!addSlot.hidden) {
+            closeAddForm();
+            return;
+          }
+          addSlot.replaceChildren(peopleAddForm(closeAddForm));
+          addSlot.hidden = false;
+        },
+        onSearchInput: (v) => {
+          const oldInput = moduleEl.querySelector('[data-act="search"]');
+          const caret = oldInput ? oldInput.selectionStart : v.length;
+          state.q = v;
+          draw();
+          const newInput = moduleEl.querySelector('[data-act="search"]');
+          if (newInput) {
+            // 모듈은 무상태 렌더(ctx 에 검색값 없음) → 재마운트로 초기화된 값을 여기서 복원.
+            newInput.value = v;
+            newInput.focus();
+            const pos = Math.min(caret, v.length);
+            newInput.setSelectionRange(pos, pos);
+          }
+        },
+        onFilterSelect: (v) => {
+          state.filter = v;
+          draw();
+        },
+      }
+    );
+  };
+  draw();
 
   // W4-3 pull-merge(best-effort·throw 0): 초대 완성분이 있으면 로컬 birth 갱신 후 목록 재렌더.
-  pullMergeBirths().then((n) => { if (n > 0) drawList(); }, () => {});
+  pullMergeBirths().then((n) => { if (n > 0) draw(); }, () => {});
 
   return wrap;
-}
-
-/* P3 People 목록 컨트롤(comp 4c) — 이름 검색 + 관계 필터 칩(전체 + friend/partner/work/group).
- * 상태(state)는 화면 세션 한정(저장·서버·GA4 미유입). onChange 로 목록만 재렌더(컨트롤 포커스 유지).
- * 색 단독 금지(계약 5): 활성 칩은 aria-pressed + 클래스 병기. */
-function peopleControls(state, onChange) {
-  const box = el('div', 'stack--tight stack');
-
-  const search = el('input', 'people-search');
-  search.type = 'search';
-  search.placeholder = t('people.searchPlaceholder');
-  search.setAttribute('aria-label', t('people.searchPlaceholder'));
-  search.value = state.q;
-  search.addEventListener('input', () => {
-    state.q = search.value;
-    onChange();
-  });
-  box.appendChild(search);
-
-  const chips = el('div', 'people-filters');
-  const options = [{ value: 'all', label: t('people.filterAll') }, ...personRelationOptions()];
-  for (const opt of options) {
-    const on = state.filter === opt.value;
-    const chip = el('button', 'people-filter-chip tap' + (on ? ' is-selected' : ''), opt.label);
-    chip.type = 'button';
-    chip.setAttribute('aria-pressed', String(on));
-    chip.addEventListener('click', () => {
-      state.filter = opt.value;
-      for (const c of chips.children) {
-        const sel = c.dataset.value === opt.value;
-        c.classList.toggle('is-selected', sel);
-        c.setAttribute('aria-pressed', String(sel));
-      }
-      onChange();
-    });
-    chip.dataset.value = opt.value;
-    chips.appendChild(chip);
-  }
-  box.appendChild(chips);
-  return box;
 }
 
 /* 검색어(이름 부분일치·대소문자무시) + 관계 필터 적용. 원본 불변.
@@ -4772,37 +4587,6 @@ function peopleTodayScores(self, people, date) {
  *   왼쪽 아바타(이름 이니셜·오늘 밴드색 배경) · 가운데 이름 + 관계 칩 · 오른쪽 오늘 케미(밴드 도트+숫자).
  * ★ 제3자 최소·비공개: 표시는 닉네임·관계·오늘 점수(로컬 계산)뿐 · 내부 id 는 href 라우팅만(미표시).
  * ★ 삭제는 행에 없음 → 상세 화면 하단(personDeleteSection). */
-function personListRow(p, scores) {
-  const name = p.nickname || t('people.anonymous');
-  const pid = p.birth ? personFromRaw(p).id : null;
-  const sc = pid && scores ? scores[pid] : null;
-  const band = sc ? sc.band : null;
-
-  const link = el('a', 'card person-row tap');
-  link.href = `#/people/${encodeURIComponent(p.id)}`;
-  link.setAttribute('aria-label', `${t('personDetail.openLabel')}: ${name}`);
-
-  link.appendChild(personAvatar(name, band));
-
-  const body = el('div', 'person-row__body');
-  body.appendChild(el('span', 'person-row__name t-label', name));
-  if (p.relation) {
-    body.appendChild(el('span', 'person-row__chip t-caption', personRelationLabel(p.relation)));
-  }
-  link.appendChild(body);
-
-  if (sc) {
-    const scoreBox = el('div', 'person-row__score');
-    const dot = el('span', 'band-dot-swatch band-dot-swatch--' + band);
-    dot.setAttribute('aria-hidden', 'true');
-    const num = el('span', 'person-row__num num', String(sc.score));
-    num.setAttribute('aria-label', `${t('people.todayScore', { score: sc.score })} · ${bandLabel(band)}`);
-    scoreBox.append(dot, num);
-    link.appendChild(scoreBox);
-  }
-  return link;
-}
-
 /* 아바타 원(이름 이니셜) — 오늘 밴드 점수 색 배경(good/mid/caution) · 무점수면 중립(surface-alt).
  * 장식(aria-hidden): 의미는 인접 이름·점수 텍스트로 전달(색 단독 금지·계약 5). */
 function personAvatar(name, band, extraClass) {
@@ -4997,6 +4781,11 @@ function personDeleteSection(id) {
   return section;
 }
 
+/* R3 개정3 묶음2 step3 — people-detail.js(컴프 4d) 바인드 모듈이 self 있을 때의 해피패스
+ * (헤더·오늘신호·스파크·모임·생년안내·CTA)를 소유. comp 미정의 상태(self 없음)는 100% 기존
+ * 경로 그대로(모듈 미사용) — 사다리 잠금 표시·완성초대·성향태그는 self 유무 무관 모듈 "아래"에
+ * append(today.js "더 보기" 트레일링 콘텐츠 보존 패턴 · 사용자 지시 "사다리 잠금 표시 유지" 충족).
+ */
 function renderPersonDetail(id) {
   const decodedId = id ? decodeURIComponent(id) : '';
   const wrap = el('section', 'stack--loose stack');
@@ -5023,39 +4812,18 @@ function renderPersonDetail(id) {
     const rank = levelRank(level);
     wrap.replaceChildren();
 
-    // V6-3b comp 4d: 상단 뒤로 내비(‹ 사람). 상세=스택 푸시 언어(목록으로 복귀).
-    wrap.appendChild(detailBackNav());
-
     const self = getSelfPerson();
-    // 아바타 밴드색 = 오늘 케미 밴드(self × 사람). fillPersonTodaySignal 과 동일 memo 키로 중복계산 0.
-    //   생일 없으면 중립(무점수). 신규 엔진 0·시드 무접촉.
-    let headBand = null;
-    if (self && fresh.birth) {
-      const tp0 = personFromRaw(fresh);
-      const key0 = [self.id, tp0.id].sort().join('|');
-      const pw0 = memo(`persondetail:${key0}:${todayStr()}`, () =>
-        generatePairwise(self, tp0, todayStr(), { chemistry: [] })
-      );
-      headBand = pw0.band;
-    }
-    // P7 정원 헤더: 아바타 + 표시명 + 관계·띠 부제(CRM 라벨이 아니라 관계 일기의 표지).
-    wrap.appendChild(personDetailHeader(displayName, fresh.relation, headBand, fresh.birth));
-
-    // ① 오늘 신호 — 최상단(관계 일기의 "오늘": 밴드 도트+숫자+행동 카드). self 있을 때만.
-    if (self) {
-      const signalSlot = el('div', 'stack');
-      wrap.appendChild(signalSlot);
-      fillPersonTodaySignal(self, fresh, level, signalSlot);
-    }
 
     if (!self) {
-      // self 없음(신호·스파크·CTA 는 self 필요): 사다리 → 초대 → 태그 → 게이트 → 모임 → 삭제.
+      // comp 4d 는 self 있음 전제 — self 없음은 모듈 미사용(100% 기존 경로 그대로).
+      wrap.appendChild(detailBackNav());
+      wrap.appendChild(personDetailHeader(displayName, fresh.relation, null, fresh.birth));
       wrap.appendChild(resolutionLadderSection(fresh, level, () => draw()));
       if (rank < 3) wrap.appendChild(personCompleteInviteSection(fresh, displayName));
       wrap.appendChild(personTagsSection(fresh, () => draw()));
       // 신호 블록은 self 필요 → 인라인 게이트(강요 0 · getSoloUser 부산물 저장). 통과 시 재렌더.
       wrap.appendChild(curiousSelfGate(() => draw()));
-      // self 없어도 ③모임 블록은 노출(닉네임 매칭 · self 불필요).
+      // self 없어도 함께한 모임 블록은 노출(닉네임 매칭 · self 불필요).
       const meet0 = personMeetupsSection(fresh);
       if (meet0) wrap.appendChild(meet0);
       // P3: 삭제는 여기(상세 하단·2단계 확인) — 목록 행에서 이동(행 클린·오탭 삭제 방지).
@@ -5063,26 +4831,44 @@ function renderPersonDetail(id) {
       return;
     }
 
-    // ★ V6-3: self 있을 때 섹션 순서를 comp 4d 에 맞춤 —
-    //   ① 신호(위) → ② 스파크 → ③ 모임 → ④ 사다리/초대/태그 → ⑤ CTA → 삭제.
-    //   (섹션 내용·CTA·삭제 2단계 로직은 무변경 · 재배치만.)
+    const moduleEl = el('div');
+    wrap.appendChild(moduleEl);
 
-    // ② 7일 스파크라인(L3+ · 전체 생일 필요).
-    if (rank >= 3) wrap.appendChild(personSparkSection(self, personFromRaw(fresh)));
+    // 리포트 CTA 슬롯(퍼널·가격 경계 불변 — dating.js 와 동일 hide→reveal 패턴). rank>=3 만 채워짐.
+    const reportSlot = el('div');
+    reportSlot.hidden = true;
+    wrap.appendChild(reportSlot);
 
-    // ③ 함께한 모임(닉네임 매칭 · 없으면 생략).
-    const meet = personMeetupsSection(fresh);
-    if (meet) wrap.appendChild(meet);
+    buildPersonDetailCtx(self, fresh, decodedId, rank, displayName).then((ctx) => {
+      mountPeopleDetail(moduleEl, ctx, {
+        onBack: () => { location.hash = '#/people'; },
+        onCopyMent: () => {
+          if (ctx.signal && ctx.signal.tier === 'full' && ctx.signal.ment) {
+            copyToClipboard(ctx.signal.ment);
+            track('action_ment_copy', { category: fresh.relation === 'work' ? 'work' : 'friend' });
+          }
+        },
+        onOpenReport: () => {
+          if (reportSlot.hidden) {
+            if (!reportSlot.dataset.built) {
+              const tp = personFromRaw(fresh);
+              const ctxDate = todayStr();
+              const pairKey = pairKeyHex(self.id, tp.id, ctxDate);
+              reportSlot.appendChild(reportCta(pairKey, { a: self, b: tp, ctx: ctxDate, situation: null }));
+              reportSlot.dataset.built = '1';
+            }
+            reportSlot.hidden = false;
+            reportSlot.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        },
+      });
+    });
 
-    // ④ 해상도 사다리(항상) + 완성 초대(L1·L2) + 성향 태그(항상).
+    // 아래는 comp 미정의(사용자 지시로 보존) — 사다리 잠금 표시·완성초대·성향태그·삭제.
+    // ★ V6-3 순서 유지: 모듈(신호·스파크·모임·CTA) → 사다리/초대/태그 → 삭제.
     wrap.appendChild(resolutionLadderSection(fresh, level, () => draw()));
     if (rank < 3) wrap.appendChild(personCompleteInviteSection(fresh, displayName));
     wrap.appendChild(personTagsSection(fresh, () => draw()));
-
-    // ⑤ 궁합·리포트 바로가기(L3+).
-    if (rank >= 3) wrap.appendChild(personLinksSection(self, fresh, decodedId));
-
-    // P3: 삭제(상세 하단·2단계 확인) — 목록 행이 전부 탭 가능해지며 삭제를 여기로 이동.
     wrap.appendChild(personDeleteSection(decodedId));
   };
   draw();
@@ -5092,6 +4878,111 @@ function renderPersonDetail(id) {
   pullMergeBirths().then((n) => { if (n > 0) draw(); }, () => {});
 
   return wrap;
+}
+
+/**
+ * people-detail.js ctx 조립(순수 async · self 있음 전제). rank 별 signal tier 분기는 원본
+ * fillPersonTodaySignal 산식 그대로(같은 memo 키·seed) — DOM 대신 데이터만 반환.
+ * @param {object} self getSelfPerson()
+ * @param {object} fresh getPerson(id) 최신값
+ * @param {string} decodedId
+ * @param {number} rank levelRank(resolutionOf(fresh))
+ * @param {string} displayName
+ * @returns {Promise<object>} people-detail.js ctx 계약
+ */
+async function buildPersonDetailCtx(self, fresh, decodedId, rank, displayName) {
+  const date = todayStr();
+  const tp = personFromRaw(fresh);
+  const sortedKey = [self.id, tp.id].sort().join('|');
+
+  let headBand = null;
+  if (fresh.birth) {
+    const pw0 = memo(`persondetail:${sortedKey}:${date}`, () =>
+      generatePairwise(self, tp, date, { chemistry: [] })
+    );
+    headBand = pw0.band;
+  }
+  const header = {
+    name: displayName,
+    avatarInitial: personInitial(displayName),
+    subLabel: [
+      fresh.relation ? personRelationLabel(fresh.relation) : '',
+      fresh.birth ? t('zodiac.' + zodiacIndex(fresh.birth)) : '',
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  };
+
+  let signal;
+  if (rank <= 1) {
+    signal = { tier: 'needBirth' };
+  } else if (rank === 2) {
+    const zh = zodiacHarmony(self.zodiac, tp.zodiac);
+    signal = { tier: 'zodiacOnly', text: t('signal.zodiacHarmony.' + zh.key) };
+  } else {
+    const pw = memo(`persondetail:${sortedKey}:${date}`, () =>
+      generatePairwise(self, tp, date, { chemistry: [] })
+    );
+    const cat = fresh.relation === 'work' ? 'work' : 'friend';
+    const scenarioPack = await loadScenarioPack(getLanguage());
+    const seed = hashSeed(`persondetail:${sortedKey}:${date}`);
+    const cell = actionMentCellFor(cat, scenarioPack, seed);
+    const ment = cell ? resolveMentText(cell.line, displayName) : '';
+    signal = { tier: 'full', score: pw.score, band: pw.band, ment };
+  }
+
+  let spark = null;
+  if (rank >= 3) {
+    const points = historyPointsFor(self, tp);
+    const values = points.map((p) => p.value);
+    const hi = values.length ? Math.max(...values) : 0;
+    const lo = values.length ? Math.min(...values) : 0;
+    const svgMarkup = sparkline({ points, ariaLabel: t('personDetail.sparkAria', { hi, lo }), highlightLast: true });
+    const days = t('home.weekdays'); // 일=index0 전체 요일명 — 첫 글자만 사용(comp 컴팩트 라벨)
+    const base = new Date(`${date}T00:00:00`);
+    const weekdayLabels = [];
+    for (let i = 6; i >= 1; i--) {
+      const d = new Date(base.getTime() - i * 86400000);
+      const name = Array.isArray(days) ? days[d.getDay()] : '';
+      weekdayLabels.push(name ? name.charAt(0) : '');
+    }
+    const rising = values.length >= 2 && values[values.length - 1] >= values[0];
+    spark = {
+      svgMarkup,
+      trendCaption: values.length >= 2 ? t(rising ? 'personDetail.sparkGrowing' : 'personDetail.sparkResting') : '',
+      weekdayLabels,
+      todayLabel: t('personDetail.sparkToday'),
+      hi,
+      lo,
+    };
+  }
+
+  const nick = fresh.nickname;
+  const matches = nick
+    ? listHistory().filter((h) => h && Array.isArray(h.memberNicknames) && h.memberNicknames.includes(nick))
+    : [];
+  const meetups = !nick
+    ? null
+    : matches.length === 0
+      ? { emptyLabel: t('personDetail.meetupsEmpty'), rows: [] }
+      : {
+          rows: matches.map((h) => ({
+            title: h.date || t('history.detailTitle'),
+            dateLabel: '',
+            scoreLabel: (Array.isArray(h.memberNicknames) ? h.memberNicknames.filter((nm) => nm !== nick) : []).join(', '),
+            band: 'good',
+            href: `#/history/${encodeURIComponent(h.roomId)}`,
+          })),
+        };
+
+  const zodiacHint = rank <= 1 ? t('personDetail.zodiacHint') : null;
+
+  const links =
+    rank >= 3
+      ? { coupleHref: `#/couple?p=${encodeURIComponent(decodedId)}`, reportEnabled: flag('premiumEnabled') }
+      : null;
+
+  return { header, signal, spark, meetups, zodiacHint, links, copyLabel: t('signal.action.copy') };
 }
 
 /* W4-2 해상도 사다리 섹션 — 현재 해상도 배지 + 4단계(✓/🔒) + L3→L4 생시 추가.
@@ -5262,76 +5153,6 @@ function personTagsSection(person, onChange) {
   return section;
 }
 
-/* ① 오늘 신호(레벨별) — L1 안내(엔진 0) · L2 띠 케미(zodiacHarmony) · L3+ 궁합 점수+행동 카드.
- * async: L3+ 행동 카드가 scenario 팩 로드. 결정론: memo(persondetail:정렬페어:date). */
-async function fillPersonTodaySignal(self, person, level, slot) {
-  const rank = levelRank(level);
-  const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('personDetail.todaySignal')));
-  const displayName = person.nickname || t('people.anonymous');
-
-  if (rank <= 1) {
-    // L1: 생일 없음 → 엔진 신호 0(생일 추가 안내만).
-    section.appendChild(el('p', 't-body t-muted', t('personDetail.needBirthForSignal')));
-    slot.replaceChildren(section);
-    return;
-  }
-
-  const date = todayStr();
-  const tp = personFromRaw(person);
-
-  if (rank === 2) {
-    // L2: 연도만 → 띠 케미(zodiacHarmony)만. 월일 필요 축(별자리·오행·사주·타로) 잠금.
-    const zh = zodiacHarmony(self.zodiac, tp.zodiac);
-    const box = el('div', 'box-alt stack--tight');
-    box.appendChild(el('div', 'today-card__section-label t-label t-muted', t('signal.zodiacHarmony.title')));
-    box.appendChild(el('p', 't-body', t('signal.zodiacHarmony.' + zh.key)));
-    section.appendChild(box);
-    section.appendChild(el('p', 't-caption t-faint', t('personDetail.lockedMoreSignals')));
-    slot.replaceChildren(section);
-    return;
-  }
-
-  // L3+: 전체 궁합 점수(밴드 도트+숫자) + 행동 카드(relation 톤).
-  const sortedKey = [self.id, tp.id].sort().join('|');
-  const pw = memo(`persondetail:${sortedKey}:${date}`, () =>
-    generatePairwise(self, tp, date, { chemistry: [] })
-  );
-  section.appendChild(personScoreRow(displayName, pw.score));
-
-  // 행동 카드: work→work, 그 외→friend 시나리오 멘트(카테고리 동사 톤). 결정론 seed.
-  const cat = person.relation === 'work' ? 'work' : 'friend';
-  const scenarioPack = await loadScenarioPack(getLanguage());
-  const seed = hashSeed(`persondetail:${sortedKey}:${date}`);
-  const ment = actionMentSection(cat, scenarioPack, displayName, seed);
-  if (ment) section.appendChild(ment);
-
-  slot.replaceChildren(section);
-}
-
-/* ② 7일 스파크라인 — 과거 7일 각 날짜 generatePairwise(무저장·결정론) → charts.sparkline.
- * 최고/최저 수치 병기(계약 5 · charts 가 hi/lo 만 텍스트). */
-function personSparkSection(self, tp) {
-  const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('personDetail.sparkTitle')));
-  const points = historyPointsFor(self, tp);
-  const values = points.map((p) => p.value);
-  const hi = values.length ? Math.max(...values) : 0;
-  const lo = values.length ? Math.min(...values) : 0;
-  const aria = t('personDetail.sparkAria', { hi, lo });
-  const holder = el('div', 'chart-holder');
-  holder.innerHTML = sparkline({ points, ariaLabel: aria, highlightLast: true });
-  section.appendChild(holder);
-  // P7 서사 캡션 1줄(부정 프레임 금지): 오르는 흐름=성장 · 그 외=숨 고르기(둘 다 긍정).
-  if (values.length >= 2) {
-    const rising = values[values.length - 1] >= values[0];
-    section.appendChild(
-      el('p', 't-caption t-muted', t(rising ? 'personDetail.sparkGrowing' : 'personDetail.sparkResting')),
-    );
-  }
-  return section;
-}
-
 /* 과거 7일(오늘-6 → 오늘) 각 날짜를 ctx 로 generatePairwise 재계산(무저장).
  * ★ 순수 재계산(엔진 소비만·저장 0). score 결정론 → 같은 페어·주간 동일(forecastPointsFor 역방향). */
 function historyPointsFor(a, b) {
@@ -5380,117 +5201,246 @@ function personMeetupsSection(person) {
   return section;
 }
 
-/* ④ 궁합·리포트 바로가기 — #/couple?p=<id>(프리셀렉트) + 리포트 CTA 인라인(퍼널 재사용).
- * pairKey=hex(원시 생년 미노출). self·상대 full birth 보유(L3+ 게이트) 전제. */
-function personLinksSection(self, personRaw, id) {
-  const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('personDetail.linksTitle')));
-
-  const coupleLink = el('a', 'btn btn--primary btn--block tap', t('personDetail.coupleLink'));
-  coupleLink.href = `#/couple?p=${encodeURIComponent(id)}`;
-  section.appendChild(coupleLink);
-
-  // O1: premiumEnabled=false(예: VN) 면 리포트 CTA 미노출(결제 퍼널 부재 국가).
-  if (flag('premiumEnabled')) {
-    const tp = personFromRaw(personRaw);
-    const ctx = todayStr();
-    const pairKey = pairKeyHex(self.id, tp.id, ctx);
-    section.appendChild(reportCta(pairKey, { a: self, b: tp, ctx, situation: null }));
-  }
-  return section;
-}
-
-/**
- * S7 설정(T3 실화면·V6-3b comp 4e 충실 복제) — iOS 스타일 그룹 카드 4개.
- *   ① 내 정보(생일·이름·성별·생시 행 → 인라인 드릴다운 편집) ② 앱(언어·매운맛 토글)
- *   ③ 데이터(내보내기·모든 데이터 삭제) ④ 정보(이용약관·개인정보처리방침) + 버전 푸터.
- * ★ 표시 계층만: 저장 경로·핸들러는 기존 그대로 재사용(getSoloUser·setSelfName·setSelfGender·
- *   setSelfBirthHour·setLanguage·setSpicyOptOut·exportLocalData·deletePerson·clearAllLocal).
- * 불변 #2: 모든 문자열 t(). #5: 생일은 "선입력"이 아니라 기존값 편집(홈 폼 아님).
- * ★ PII 로컬 전용(불변 #1/#3): 생일·이름·성별·생시 전부 서버/엔진/GA4 미유입.
- */
+/* R3 개정3 묶음2 step3 — settings.js(컴프 4e) 바인드 모듈이 4그룹 마크업 전부를 소유.
+ * 모듈은 슬롯(data-slot="<rowKey>")만 비워 두고, 실 인터랙션(생일/이름/성별/생시/언어
+ * 인라인 편집기 · 삭제 2단계 확인)은 이 라우터가 기존 로직 그대로 그 슬롯에 주입한다.
+ * ★ 저장 후 갱신은 부분 갱신(settingsRowRefresh)만 — mountSettings 전체 재마운트를 부르면
+ *   편집기 슬롯(입력 중인 폼)까지 통째로 사라진다(입력값 유실 회귀 방지). */
 function renderSettings() {
   const wrap = el('section', 'stack--loose stack');
-  wrap.appendChild(screenHeader(t('settings.title')));
-  wrap.appendChild(settingsInfoGroup());
-  wrap.appendChild(settingsAppGroup());
-  wrap.appendChild(settingsDataGroup());
-  wrap.appendChild(settingsInfoLinksGroup());
-  // 버전 푸터 — "yeona {ENGINE_VERSION}" 중앙 캡션(최하단).
-  wrap.appendChild(settingsVersionFooter());
+  const moduleEl = el('div');
+  wrap.appendChild(moduleEl);
+
+  const buildCtx = () => ({
+    rows: {
+      birth: settingsRowValue('birth'),
+      name: settingsRowValue('name'),
+      gender: settingsRowValue('gender'),
+      hour: settingsRowValue('hour'),
+      language: settingsRowValue('language'),
+    },
+    spicyOptedOut: isSpicyOptedOut(),
+    version: ENGINE_VERSION,
+  });
+
+  mountSettings(moduleEl, buildCtx(), {
+    onRowTap: (rowKey) => onSettingsRowTap(moduleEl, rowKey),
+    onToggleSpicy: (checked) => setSpicyOptOut(checked),
+    onExport: () => {
+      const note = moduleEl.querySelector('[data-note="export"]');
+      const ok = exportLocalData();
+      if (note) note.textContent = ok ? t('settings.exportDone') : t('settings.exportFailed');
+    },
+  });
+
   return wrap;
 }
 
-/* 그룹 컨테이너(comp 4e) — 소제목(회색 캡션) + 흰 카드(행 사이 hairline divider). */
-function settingsGroup(titleKey) {
-  const group = el('div', 'settings-group');
-  group.appendChild(el('div', 'settings-group__title t-caption', t(titleKey)));
-  const card = el('div', 'settings-card');
-  group.appendChild(card);
-  return { group, card };
+/* 슬롯 행 현재값 조회(comp 4e getValue 로직 그대로 · DOM 미접촉 순수 함수). */
+function settingsRowValue(rowKey) {
+  if (rowKey === 'birth') {
+    const label = settingsBirthLabel(getSelfBirth());
+    return label ? { valueText: label } : { valueText: t('settings.notSet'), unset: true };
+  }
+  if (rowKey === 'name') {
+    const nm = getSelfName();
+    return nm && nm !== 'skip' ? { valueText: nm } : { valueText: t('me'), unset: true };
+  }
+  if (rowKey === 'gender') {
+    const g = getSelfGender();
+    const map = { male: 'gender.male', female: 'gender.female', other: 'gender.other', skip: 'gender.skip' };
+    return g && map[g] ? { valueText: t(map[g]) } : { valueText: t('gender.unset'), unset: true };
+  }
+  if (rowKey === 'hour') {
+    const h = getSelfBirthHour();
+    return typeof h === 'number' ? { valueText: settingsHourLabel(h) } : { valueText: t('saju.hourUnknown'), unset: true };
+  }
+  if (rowKey === 'language') {
+    return { valueText: t(getLanguage() === 'vi' ? 'settings.langVi' : 'settings.langKo') };
+  }
+  return { valueText: '' };
 }
 
-/* 드릴다운 행(comp 4e) — 라벨 + 현재 값 + chevron. 탭 → 인라인 편집 슬롯 토글.
- * getValue()→{text,unset}: 값 표시(미설정이면 faint). buildEditor(refresh): 편집 UI(저장 시 refresh 로 값 갱신). */
-function settingsDrilldownRow(card, { labelKey, getValue, buildEditor }) {
-  const row = el('button', 'settings-row settings-row--tap tap');
-  row.type = 'button';
-  row.setAttribute('aria-expanded', 'false');
-  row.appendChild(el('span', 'settings-row__label t-body', t(labelKey)));
-  const val = el('span', 'settings-row__value t-body');
-  row.appendChild(val);
-  const chev = el('span', 'settings-row__chevron', '›');
-  chev.setAttribute('aria-hidden', 'true');
-  row.appendChild(chev);
+/* 슬롯 행 값 텍스트만 부분 갱신(전체 재마운트 회피 — 다른 열린 편집기 보존). */
+function settingsRowRefresh(moduleEl, rowKey) {
+  const row = moduleEl.querySelector(`[data-row="${rowKey}"]`);
+  if (!row) return;
+  const valueSpan = row.querySelector('.settings-row__value');
+  if (!valueSpan) return;
+  const v = settingsRowValue(rowKey);
+  valueSpan.textContent = v.valueText;
+  valueSpan.classList.toggle('settings-row__value--unset', !!v.unset);
+}
 
-  const editor = el('div', 'settings-editor');
-  editor.hidden = true;
+/* 슬롯 행 탭 → 편집기 여닫기(최초 오픈 시 1회 빌드 · 원본 settingsDrilldownRow 규약 그대로). */
+function onSettingsRowTap(moduleEl, rowKey) {
+  const row = moduleEl.querySelector(`[data-row="${rowKey}"]`);
+  const slot = moduleEl.querySelector(`[data-slot="${rowKey}"]`);
+  if (!slot) return;
+  const open = slot.hidden;
+  if (open && !slot.dataset.built) {
+    slot.appendChild(settingsBuildEditor(rowKey, moduleEl));
+    slot.dataset.built = '1';
+  }
+  slot.hidden = !open;
+  if (row) row.setAttribute('aria-expanded', String(open));
+}
 
-  const applyValue = () => {
-    const v = getValue() || { text: '', unset: false };
-    val.textContent = v.text;
-    val.classList.toggle('settings-row__value--unset', !!v.unset);
-  };
-  applyValue();
+/* 슬롯별 편집기 UI(원본 buildEditor 바디 그대로 · refresh()→settingsRowRefresh 부분 갱신). */
+function settingsBuildEditor(rowKey, moduleEl) {
+  const refresh = () => settingsRowRefresh(moduleEl, rowKey);
 
-  row.addEventListener('click', () => {
-    const open = editor.hidden;
-    if (open && !editor.dataset.built) {
-      editor.appendChild(buildEditor(applyValue));
-      editor.dataset.built = '1';
+  if (rowKey === 'birth') {
+    const box = el('div', 'stack--tight stack');
+    box.appendChild(el('p', 't-caption t-muted', t('settings.selfBirthHint')));
+    const input = el('input', 'input');
+    input.type = 'date';
+    const cur = getSelfBirth();
+    if (cur) input.value = cur;
+    box.appendChild(input);
+    const note = el('p', 'form-note');
+    note.hidden = true;
+    const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
+    saveBtn.type = 'button';
+    saveBtn.addEventListener('click', () => {
+      const birth = input.value;
+      if (!birth) { note.hidden = false; note.textContent = t('today.needBirth'); return; }
+      getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
+      note.hidden = false; note.textContent = t('settings.selfBirthSaved');
+      refresh();
+    });
+    box.append(saveBtn, note);
+    return box;
+  }
+
+  if (rowKey === 'name') {
+    const box = el('div', 'stack--tight stack');
+    box.appendChild(el('p', 't-caption t-muted', t('settings.selfNameHint')));
+    const input = el('input', 'input');
+    input.type = 'text';
+    input.autocomplete = 'off';
+    input.setAttribute('aria-label', t('settings.rowName'));
+    input.placeholder = t('me');
+    const cur = getSelfName();
+    if (cur && cur !== 'skip') input.value = cur;
+    box.appendChild(input);
+    const note = el('p', 'form-note');
+    note.hidden = true;
+    const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
+    saveBtn.type = 'button';
+    saveBtn.addEventListener('click', () => {
+      const v = input.value.trim();
+      setSelfName(v && v !== t('me') ? v : null);
+      note.hidden = false; note.textContent = t('settings.selfNameSaved');
+      refresh();
+    });
+    box.append(saveBtn, note);
+    return box;
+  }
+
+  if (rowKey === 'gender') {
+    const box = el('div', 'stack--tight stack');
+    box.appendChild(el('p', 't-caption t-muted', t('settings.genderHint')));
+    const field = el('label', 'field');
+    field.appendChild(el('span', 'field__label', t('settings.rowGender')));
+    const select = el('select', 'input');
+    const current = getSelfGender();
+    const options = [
+      { value: '', labelKey: 'gender.unset' },
+      { value: 'male', labelKey: 'gender.male' },
+      { value: 'female', labelKey: 'gender.female' },
+      { value: 'other', labelKey: 'gender.other' },
+      { value: 'skip', labelKey: 'gender.skip' },
+    ];
+    for (const o of options) {
+      const opt = el('option', undefined, t(o.labelKey));
+      opt.value = o.value;
+      if ((current || '') === o.value) opt.selected = true;
+      select.appendChild(opt);
     }
-    editor.hidden = !open;
-    row.setAttribute('aria-expanded', String(open));
+    const note = el('p', 'form-note');
+    note.hidden = true;
+    select.addEventListener('change', () => {
+      setSelfGender(select.value === '' ? null : select.value);
+      note.hidden = false; note.textContent = t('settings.genderSaved');
+      refresh();
+    });
+    field.appendChild(select);
+    box.append(field, note);
+    return box;
+  }
+
+  if (rowKey === 'hour') {
+    const box = el('div', 'stack--tight stack');
+    box.appendChild(el('p', 't-caption t-muted', t('saju.hourPrompt')));
+    const hourCtl = HourSelect({
+      label: t('settings.selfHour'),
+      unknownLabel: t('saju.hourUnknown'),
+      options: buildHourOptions(),
+      value: getSelfBirthHour(),
+    });
+    box.appendChild(hourCtl.el);
+    const note = el('p', 'form-note');
+    note.hidden = true;
+    const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
+    saveBtn.type = 'button';
+    saveBtn.addEventListener('click', () => {
+      setSelfBirthHour(hourCtl.read());
+      note.hidden = false; note.textContent = t('settings.selfBirthSaved');
+      refresh();
+    });
+    box.append(saveBtn, note);
+    return box;
+  }
+
+  if (rowKey === 'language') {
+    const field = el('label', 'field');
+    field.appendChild(el('span', 'field__label', t('settings.language')));
+    const select = el('select', 'input');
+    const current = getLanguage();
+    for (const lang of [
+      { value: 'ko', labelKey: 'settings.langKo' },
+      { value: 'vi', labelKey: 'settings.langVi' },
+    ]) {
+      const opt = el('option', undefined, t(lang.labelKey));
+      opt.value = lang.value;
+      if (lang.value === current) opt.selected = true;
+      select.appendChild(opt);
+    }
+    select.addEventListener('change', () => {
+      if (select.value === getLanguage()) return;
+      setLanguage(select.value);
+      if (typeof location !== 'undefined' && typeof location.reload === 'function') {
+        location.hash = '#/settings';
+        location.reload();
+      }
+    });
+    field.appendChild(select);
+    return field;
+  }
+
+  // rowKey === 'delete' — 2단계 확인(원본 confirmBox 그대로).
+  const box = el('div', 'stack--tight stack');
+  box.appendChild(el('p', 'form-note', t('settings.deleteConfirm')));
+  const confirmBtn = el('button', 'btn btn--primary btn--block tap', t('settings.deleteConfirmYes'));
+  confirmBtn.type = 'button';
+  const cancelBtn = el('button', 'btn btn--ghost tap', t('common.cancel'));
+  cancelBtn.type = 'button';
+  box.append(confirmBtn, cancelBtn);
+  cancelBtn.addEventListener('click', () => {
+    const slot = moduleEl.querySelector('[data-slot="delete"]');
+    const row = moduleEl.querySelector('[data-row="delete"]');
+    if (slot) slot.hidden = true;
+    if (row) row.setAttribute('aria-expanded', 'false');
   });
-  card.append(row, editor);
-}
-
-/* 링크 행(comp 4e 정보 그룹) — a[href] + chevron. danger 옵션(위험 라벨색). */
-function settingsLinkRow(card, { labelKey, href, danger }) {
-  const row = el('a', 'settings-row settings-row--tap tap' + (danger ? ' settings-row--danger' : ''));
-  row.href = href;
-  row.appendChild(el('span', 'settings-row__label t-body', t(labelKey)));
-  const chev = el('span', 'settings-row__chevron', '›');
-  chev.setAttribute('aria-hidden', 'true');
-  row.appendChild(chev);
-  card.appendChild(row);
-}
-
-/* 토글 행(comp 4e 앱 그룹) — 라벨(+힌트) 좌 · iOS 스타일 스위치 우. 색 단독 아님(체크박스 role). */
-function settingsToggleRow(card, { labelKey, hintKey, checked, onChange }) {
-  const row = el('label', 'settings-row settings-row--toggle');
-  const text = el('span', 'settings-row__text');
-  text.appendChild(el('span', 'settings-row__label t-body', t(labelKey)));
-  if (hintKey) text.appendChild(el('span', 'settings-row__hint t-caption t-faint', t(hintKey)));
-  row.appendChild(text);
-  const input = document.createElement('input');
-  input.type = 'checkbox';
-  input.className = 'settings-switch';
-  input.checked = !!checked;
-  input.setAttribute('aria-label', t(labelKey));
-  input.addEventListener('change', () => onChange(input.checked));
-  row.appendChild(input);
-  card.appendChild(row);
+  confirmBtn.addEventListener('click', () => {
+    for (const p of listPeople()) {
+      if (p && p.id) deletePerson(p.id);
+    }
+    clearAllLocal();
+    location.hash = '#/';
+  });
+  return box;
 }
 
 /* 태어난 시(0..23) → 시진 라벨(간지 시지 블록). 숫자 아니면 "몰라요". 표시 전용(엔진 무접촉). */
@@ -5507,266 +5457,6 @@ function settingsBirthLabel(b) {
   if (!b) return null;
   const [y, m, d] = String(b).split('-');
   return y && m && d ? `${y}. ${m}. ${d}` : b;
-}
-
-/* ① 내 정보 그룹 — 생일·이름·성별·생시(각 행 드릴다운 편집). 전부 로컬 전용. */
-function settingsInfoGroup() {
-  const { group, card } = settingsGroup('settings.myInfo');
-
-  // 생일 — date input + 저장(getSoloUser 가 setSelfBirth 부산물 저장).
-  settingsDrilldownRow(card, {
-    labelKey: 'settings.rowBirth',
-    getValue: () => {
-      const label = settingsBirthLabel(getSelfBirth());
-      return label ? { text: label } : { text: t('settings.notSet'), unset: true };
-    },
-    buildEditor: (refresh) => {
-      const box = el('div', 'stack--tight stack');
-      box.appendChild(el('p', 't-caption t-muted', t('settings.selfBirthHint')));
-      const input = el('input', 'input');
-      input.type = 'date';
-      const cur = getSelfBirth();
-      if (cur) input.value = cur;
-      box.appendChild(input);
-      const note = el('p', 'form-note');
-      note.hidden = true;
-      const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
-      saveBtn.type = 'button';
-      saveBtn.addEventListener('click', () => {
-        const birth = input.value;
-        if (!birth) { note.hidden = false; note.textContent = t('today.needBirth'); return; }
-        getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
-        note.hidden = false; note.textContent = t('settings.selfBirthSaved');
-        refresh();
-      });
-      box.append(saveBtn, note);
-      return box;
-    },
-  });
-
-  // 부르는 이름 — text input + 저장(setSelfName · 폴백 "나").
-  settingsDrilldownRow(card, {
-    labelKey: 'settings.rowName',
-    getValue: () => {
-      const nm = getSelfName();
-      return nm && nm !== 'skip' ? { text: nm } : { text: t('me'), unset: true };
-    },
-    buildEditor: (refresh) => {
-      const box = el('div', 'stack--tight stack');
-      box.appendChild(el('p', 't-caption t-muted', t('settings.selfNameHint')));
-      const input = el('input', 'input');
-      input.type = 'text';
-      input.autocomplete = 'off';
-      input.setAttribute('aria-label', t('settings.rowName'));
-      input.placeholder = t('me');
-      const cur = getSelfName();
-      if (cur && cur !== 'skip') input.value = cur;
-      box.appendChild(input);
-      const note = el('p', 'form-note');
-      note.hidden = true;
-      const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
-      saveBtn.type = 'button';
-      saveBtn.addEventListener('click', () => {
-        const v = input.value.trim();
-        setSelfName(v && v !== t('me') ? v : null);
-        note.hidden = false; note.textContent = t('settings.selfNameSaved');
-        refresh();
-      });
-      box.append(saveBtn, note);
-      return box;
-    },
-  });
-
-  // 성별 — select(선택 즉시 로컬 저장 · 서버/엔진 미전송).
-  settingsDrilldownRow(card, {
-    labelKey: 'settings.rowGender',
-    getValue: () => {
-      const g = getSelfGender();
-      const map = { male: 'gender.male', female: 'gender.female', other: 'gender.other', skip: 'gender.skip' };
-      return g && map[g] ? { text: t(map[g]) } : { text: t('gender.unset'), unset: true };
-    },
-    buildEditor: (refresh) => {
-      const box = el('div', 'stack--tight stack');
-      box.appendChild(el('p', 't-caption t-muted', t('settings.genderHint')));
-      const field = el('label', 'field');
-      field.appendChild(el('span', 'field__label', t('settings.rowGender')));
-      const select = el('select', 'input');
-      const current = getSelfGender();
-      const options = [
-        { value: '', labelKey: 'gender.unset' },
-        { value: 'male', labelKey: 'gender.male' },
-        { value: 'female', labelKey: 'gender.female' },
-        { value: 'other', labelKey: 'gender.other' },
-        { value: 'skip', labelKey: 'gender.skip' },
-      ];
-      for (const o of options) {
-        const opt = el('option', undefined, t(o.labelKey));
-        opt.value = o.value;
-        if ((current || '') === o.value) opt.selected = true;
-        select.appendChild(opt);
-      }
-      const note = el('p', 'form-note');
-      note.hidden = true;
-      select.addEventListener('change', () => {
-        setSelfGender(select.value === '' ? null : select.value);
-        note.hidden = false; note.textContent = t('settings.genderSaved');
-        refresh();
-      });
-      field.appendChild(select);
-      box.append(field, note);
-      return box;
-    },
-  });
-
-  // 태어난 시간 — HourSelect + 저장(setSelfBirthHour · 로컬 전용).
-  settingsDrilldownRow(card, {
-    labelKey: 'settings.rowHour',
-    getValue: () => {
-      const h = getSelfBirthHour();
-      return typeof h === 'number' ? { text: settingsHourLabel(h) } : { text: t('saju.hourUnknown'), unset: true };
-    },
-    buildEditor: (refresh) => {
-      const box = el('div', 'stack--tight stack');
-      box.appendChild(el('p', 't-caption t-muted', t('saju.hourPrompt')));
-      const hourCtl = HourSelect({
-        label: t('settings.selfHour'),
-        unknownLabel: t('saju.hourUnknown'),
-        options: buildHourOptions(),
-        value: getSelfBirthHour(),
-      });
-      box.appendChild(hourCtl.el);
-      const note = el('p', 'form-note');
-      note.hidden = true;
-      const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
-      saveBtn.type = 'button';
-      saveBtn.addEventListener('click', () => {
-        setSelfBirthHour(hourCtl.read());
-        note.hidden = false; note.textContent = t('settings.selfBirthSaved');
-        refresh();
-      });
-      box.append(saveBtn, note);
-      return box;
-    },
-  });
-
-  return group;
-}
-
-/* ② 앱 그룹 — 언어(드릴다운 select · 변경 시 재부팅) + 매운맛 카드 끄기(토글). */
-function settingsAppGroup() {
-  const { group, card } = settingsGroup('settings.groupApp');
-
-  settingsDrilldownRow(card, {
-    labelKey: 'settings.language',
-    getValue: () => ({ text: t(getLanguage() === 'vi' ? 'settings.langVi' : 'settings.langKo') }),
-    buildEditor: () => {
-      const field = el('label', 'field');
-      field.appendChild(el('span', 'field__label', t('settings.language')));
-      const select = el('select', 'input');
-      const current = getLanguage();
-      for (const lang of [
-        { value: 'ko', labelKey: 'settings.langKo' },
-        { value: 'vi', labelKey: 'settings.langVi' },
-      ]) {
-        const opt = el('option', undefined, t(lang.labelKey));
-        opt.value = lang.value;
-        if (lang.value === current) opt.selected = true;
-        select.appendChild(opt);
-      }
-      select.addEventListener('change', () => {
-        if (select.value === getLanguage()) return;
-        setLanguage(select.value);
-        if (typeof location !== 'undefined' && typeof location.reload === 'function') {
-          location.hash = '#/settings';
-          location.reload();
-        }
-      });
-      field.appendChild(select);
-      return field;
-    },
-  });
-
-  settingsToggleRow(card, {
-    labelKey: 'settings.spicyOptOut',
-    hintKey: 'settings.spicyOptOutHint',
-    checked: isSpicyOptedOut(),
-    onChange: (v) => setSpicyOptOut(v),
-  });
-
-  return group;
-}
-
-/* ③ 데이터 그룹 — 내보내기(로컬 JSON · 서버 미전송) + 모든 데이터 삭제(2단계 확인). */
-function settingsDataGroup() {
-  const { group, card } = settingsGroup('settings.groupData');
-
-  // 내보내기 — 탭 즉시 다운로드 + 결과 문구(값 슬롯 재사용).
-  const exportRow = el('button', 'settings-row settings-row--tap tap');
-  exportRow.type = 'button';
-  exportRow.appendChild(el('span', 'settings-row__label t-body', t('settings.exportData')));
-  const exportNote = el('span', 'settings-row__value t-body settings-row__value--unset', '');
-  exportRow.appendChild(exportNote);
-  const exportChev = el('span', 'settings-row__chevron', '›');
-  exportChev.setAttribute('aria-hidden', 'true');
-  exportRow.appendChild(exportChev);
-  exportRow.addEventListener('click', () => {
-    const ok = exportLocalData();
-    exportNote.textContent = ok ? t('settings.exportDone') : t('settings.exportFailed');
-  });
-  card.appendChild(exportRow);
-
-  // 모든 데이터 삭제 — danger 행 → 인라인 2단계 확인(deletePerson 전파 + clearAllLocal).
-  const delRow = el('button', 'settings-row settings-row--tap settings-row--danger tap');
-  delRow.type = 'button';
-  delRow.setAttribute('aria-expanded', 'false');
-  delRow.appendChild(el('span', 'settings-row__label t-body', t('settings.deleteData')));
-  const delChev = el('span', 'settings-row__chevron', '›');
-  delChev.setAttribute('aria-hidden', 'true');
-  delRow.appendChild(delChev);
-
-  const confirmBox = el('div', 'settings-editor');
-  confirmBox.hidden = true;
-  const inner = el('div', 'stack--tight stack');
-  inner.appendChild(el('p', 'form-note', t('settings.deleteConfirm')));
-  const confirmBtn = el('button', 'btn btn--primary btn--block tap', t('settings.deleteConfirmYes'));
-  confirmBtn.type = 'button';
-  const cancelBtn = el('button', 'btn btn--ghost tap', t('common.cancel'));
-  cancelBtn.type = 'button';
-  inner.append(confirmBtn, cancelBtn);
-  confirmBox.appendChild(inner);
-
-  delRow.addEventListener('click', () => {
-    const open = confirmBox.hidden;
-    confirmBox.hidden = !open;
-    delRow.setAttribute('aria-expanded', String(open));
-  });
-  cancelBtn.addEventListener('click', () => {
-    confirmBox.hidden = true;
-    delRow.setAttribute('aria-expanded', 'false');
-  });
-  confirmBtn.addEventListener('click', () => {
-    for (const p of listPeople()) {
-      if (p && p.id) deletePerson(p.id);
-    }
-    clearAllLocal();
-    location.hash = '#/';
-  });
-  card.append(delRow, confirmBox);
-
-  return group;
-}
-
-/* ④ 정보 그룹 — 이용약관 · 개인정보 처리방침(라우트 링크 행). */
-function settingsInfoLinksGroup() {
-  const { group, card } = settingsGroup('settings.groupInfo');
-  settingsLinkRow(card, { labelKey: 'settings.terms', href: '#/legal/terms' });
-  settingsLinkRow(card, { labelKey: 'settings.privacy', href: '#/legal/privacy' });
-  return group;
-}
-
-/** (C) 버전 푸터 — "yeona {ENGINE_VERSION}" 중앙 캡션. engine/version.js 재사용(신규 엔진 0). */
-function settingsVersionFooter() {
-  return el('p', 't-caption t-faint settings-version', t('settings.version', { version: ENGINE_VERSION }));
 }
 
 /** 로컬 'lumi:*' 키 전체 삭제(throw 0). 데이터 삭제 확정 시 호출. */
@@ -6215,19 +5905,6 @@ async function renderTermsBody(slot) {
 }
 
 /* ── 지난 모임(T4) ──────────────────────────────────────────────── */
-
-/** 홈 지난 모임 목록 행(탭 → 상세). 표시는 닉네임·날짜뿐(당사자 노출 0). */
-function historyRow(h) {
-  const card = el('button', 'card person-card tap');
-  card.type = 'button';
-  const names = Array.isArray(h.memberNicknames) ? h.memberNicknames.join(', ') : '';
-  card.appendChild(el('div', 'person-card__name t-label', names || t('party.rosterTitle')));
-  card.appendChild(el('div', 'person-card__relation t-caption t-muted', h.date || ''));
-  card.addEventListener('click', () => {
-    location.hash = `#/history/${encodeURIComponent(h.roomId)}`;
-  });
-  return card;
-}
 
 /**
  * 지난 모임 상세 — 저장된 스냅샷 렌더(서버 호출 0, 방은 TTL 소멸).
