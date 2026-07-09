@@ -67,6 +67,7 @@
   },
   "history": {
     "detailTitle": "[VI-TODO] Buổi gặp trước",
+    "memberCountTitle": "[VI-TODO] Nhóm {count} người",
     "membersLabel": "[VI-TODO] Những người tham gia",
     "topPairsLabel": "[VI-TODO] Sự hợp cạ hôm đó",
     "replayCta": "[VI-TODO] Xem lại hôm nay?",

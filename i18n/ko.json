@@ -67,6 +67,7 @@
   },
   "history": {
     "detailTitle": "지난 모임",
+    "memberCountTitle": "{count}명 모임",
     "membersLabel": "함께한 사람",
     "topPairsLabel": "그날의 케미",
     "replayCta": "오늘 다시 보면?",

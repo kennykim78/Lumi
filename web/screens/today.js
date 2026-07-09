@@ -23,7 +23,12 @@
 //   counts         {wood,fire,earth,metal,water}  오행 분포 (sajuProfile(birth).counts)
 //   balanceWord    string  도넛 허브 강조어 "안정적" (wheelStatusKey 파생)
 //   balanceSub     string  밸런스 카드 부제 "오늘 기운이 골고루 안정적이에요"
-//   meet           {name,score,band,zodiacBadge,avatarInitial}  오늘 만나면 좋을 사람
+//   meet           {name,score,band,zodiacBadge,avatarInitial}|null  오늘 만나면 좋을 사람
+//                  (null=저장 0명 · 7c 컴프 빈 상태 카드로 대체 · data-act="addPerson")
+//   meetEmptyLabel string  "사람을 저장하면 오늘 가장 잘 맞는 사람을 알려드려요"(t('today.meetEmpty')
+//                  · meet=null 일 때만 사용 · 컴프 문구는 "생년월일을 넣으면"이나 TODAY 진입 시점엔
+//                  self 생일이 이미 있으므로(항상 birth 필요) 실제 갭인 "저장된 사람 0명"에 맞는
+//                  기존 키로 대체 — comp 근사 문구보다 정확한 기존 키 우선 원칙)
 //   directionChip  string  "동쪽" (goodDirection → t(scenario.dir.*))
 //   placeChips     string[] 장소 칩 (scenario.bored.place[i].chip)
 //   timeChip       string  "오후 2–4시" (daily.timeline best → slotLabel)
@@ -161,7 +166,9 @@ export function todayHtml(ctx) {
           </div>
 
           <!-- meet-today person -->
-          <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;">
+          ${
+            c.meet
+              ? `<div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;">
             <div style="font-size:15px;font-weight:600;">${t('scenario.sec.person')}</div>
             <div style="align-self:flex-start;background:${bandBg(meet.band)};color:${bandFg(meet.band)};font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;">${esc(meet.zodiacBadge)}</div>
             <div style="display:flex;align-items:center;gap:12px;">
@@ -169,7 +176,16 @@ export function todayHtml(ctx) {
               <span style="font-size:15px;font-weight:600;flex:1;">${esc(meet.name)}</span>
               <div style="display:flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:${bandFg(meet.band)};"></span><span style="font-size:22px;font-weight:300;">${esc(meet.score)}</span></div>
             </div>
-          </div>
+          </div>`
+              : `<div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:32px 24px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;">
+            <span style="position:relative;width:70px;height:70px;display:inline-block;">
+              <svg viewBox="0 0 54 54" width="70" height="70" aria-hidden="true"><rect x="46" y="0" width="8" height="8" rx="1.5" transform="rotate(45 50 4)" fill="var(--mascot-star)"/><circle cx="26" cy="28" r="21" fill="var(--mascot-moon-body)"/><path d="M16 25 Q20 30 24 25" fill="none" stroke="var(--mascot-moon-ink)" stroke-width="2" stroke-linecap="round"/><path d="M30 25 Q34 30 38 25" fill="none" stroke="var(--mascot-moon-ink)" stroke-width="2" stroke-linecap="round"/><ellipse cx="15.5" cy="33" rx="3.5" ry="2" fill="var(--mascot-moon-cheek)"/><ellipse cx="38.5" cy="33" rx="3.5" ry="2" fill="var(--mascot-moon-cheek)"/><path d="M22 33 Q26 38 30 33" fill="none" stroke="var(--mascot-moon-ink)" stroke-width="2" stroke-linecap="round"/></svg>
+              <span style="position:absolute;right:-4px;bottom:2px;width:22px;height:22px;border-radius:50%;background:var(--color-surface);border:1px solid var(--color-border);display:inline-flex;align-items:center;justify-content:center;color:var(--color-text-faint);font-size:15px;font-weight:300;">+</span>
+            </span>
+            <div style="font-size:15px;color:var(--color-text-muted);line-height:1.55;">${esc(c.meetEmptyLabel)}</div>
+            <span data-act="addPerson" role="button" style="background:var(--color-primary);color:var(--color-on-primary);font-size:15px;font-weight:600;padding:14px 26px;border-radius:999px;cursor:pointer;">${esc(t('people.addLabel'))}</span>
+          </div>`
+          }
 
           <!-- direction / place chips -->
           <div style="display:flex;flex-direction:column;gap:11px;">
@@ -238,7 +254,7 @@ export function todayHtml(ctx) {
  *  R3 규칙: 공용 컴포넌트는 컴프에서 드리프트하므로 결과 4화면은 컴프 SVG를 토큰화해 그대로 쓴다.)
  * @param {HTMLElement} container
  * @param {object} ctx  todayHtml ctx 계약
- * @param {{onBack?:Function,onCopyMent?:Function,onShare?:Function}} [handlers]
+ * @param {{onBack?:Function,onCopyMent?:Function,onShare?:Function,onAddPerson?:Function}} [handlers]
  */
 export function mountToday(container, ctx, handlers = {}) {
   container.innerHTML = todayHtml(ctx);
@@ -250,4 +266,5 @@ export function mountToday(container, ctx, handlers = {}) {
   wire('[data-act="back"]', handlers.onBack);
   wire('[data-act="copy"]', handlers.onCopyMent);
   wire('[data-act="share"]', handlers.onShare);
+  wire('[data-act="addPerson"]', handlers.onAddPerson);
 }

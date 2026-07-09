@@ -67,6 +67,7 @@ import { mountHome } from './screens/home.js';
 import { mountPeopleList } from './screens/people-list.js';
 import { mountPeopleDetail } from './screens/people-detail.js';
 import { mountSettings } from './screens/settings.js';
+import { mountHistory } from './screens/history-detail.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, getPackVersion } from './contentClient.js';
 import { memo } from './engineCache.js';
@@ -503,6 +504,8 @@ function loadingSkeleton(rows = 3) {
   wrap.setAttribute('aria-hidden', 'true');
   wrap.appendChild(el('div', 'skeleton skeleton--hero'));
   for (let i = 0; i < rows; i += 1) wrap.appendChild(el('div', 'skeleton skeleton--card'));
+  // V6-R3 7e 컴프: 스피너가 아님을 문구로 보강("불러오는 중…" — 레이아웃은 이미 유지되고 있음).
+  wrap.appendChild(el('p', 't-caption t-faint skeleton__caption', t('common.loading')));
   return wrap;
 }
 
@@ -1712,13 +1715,16 @@ function buildTodayCtx({ daily, self, date, birth, scenarioPack }) {
     },
     balanceWord,
     balanceSub: t('today.elementBalanceSub'),
-    meet: {
-      name: topPerson ? topPerson.nickname : '',
-      score: topPerson ? topPerson.score : '',
-      band: topPerson ? topPerson.band : 'good',
-      zodiacBadge: t('summon.line', { zodiac: t('zodiac.' + meet.zodiac), element: t('element.' + meet.element) }),
-      avatarInitial: topPerson && topPerson.nickname ? topPerson.nickname.charAt(0) : '',
-    },
+    meet: topPerson
+      ? {
+          name: topPerson.nickname,
+          score: topPerson.score,
+          band: topPerson.band,
+          zodiacBadge: t('summon.line', { zodiac: t('zodiac.' + meet.zodiac), element: t('element.' + meet.element) }),
+          avatarInitial: topPerson.nickname ? topPerson.nickname.charAt(0) : '',
+        }
+      : null,
+    meetEmptyLabel: t('today.meetEmpty'),
     directionChip: t('scenario.dir.' + dirKey),
     placeChips,
     timeChip,
@@ -2036,6 +2042,7 @@ function renderToday() {
           track('action_ment_copy', { category: 'bored' });
         },
         onShare: () => { if (sharePerson) shareTodayCard(sharePerson); },
+        onAddPerson: () => { location.hash = '#/people'; },
       });
       // 심심 진입만 저장 CTA 보존(직접 #/today 는 컴프 1d 순수 유지 — selfSavedHint 자체가 self 없으면 null).
       const save = situation === 'bored' ? soloSaveCta() : null;
@@ -4515,7 +4522,14 @@ function renderPeople() {
     ];
     mountPeopleList(
       moduleEl,
-      { hasAnyPeople: all.length > 0, filters, rows: buildRows() },
+      {
+        hasAnyPeople: all.length > 0,
+        filters,
+        rows: buildRows(),
+        emptyLabel: t('people.empty'),
+        emptyHint: t('people.placeholder'),
+        filterEmptyLabel: t('people.filterEmpty'),
+      },
       {
         onAdd: () => {
           if (!addSlot.hidden) {
@@ -5904,7 +5918,47 @@ async function renderTermsBody(slot) {
   slot.replaceChildren(...nodes);
 }
 
-/* ── 지난 모임(T4) ──────────────────────────────────────────────── */
+/* ── 지난 모임(T4) — R3 개정3 묶음3: history-detail.js(컴프 5c) 바인드 모듈 ─────── */
+
+/** 'YYYY-MM-DD' → "YYYY. M. D · 요일"(스냅샷 날짜 기준 — weekdayLabel()의 오늘 기준과 별개). */
+function historyDateLabel(dateStr) {
+  const parts = String(dateStr || '').split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return dateStr || '';
+  const [y, m, d] = parts;
+  const days = t('home.weekdays');
+  const idx = new Date(y, m - 1, d).getDay();
+  const wd = Array.isArray(days) && days[idx] != null ? days[idx] : '';
+  return `${y}. ${m}. ${d}${wd ? ' · ' + wd : ''}`;
+}
+
+/** 스냅샷 멤버 아바타 색 로테이션(개인별 밴드 데이터 없음 · 순수 장식 · 인덱스 3색). */
+const HISTORY_AVATAR_BANDS = ['mid', 'good', 'caution'];
+
+/** history-detail.js ctx(header/members/pairs) 조립 — 재계산(replay)은 별도(비동기). */
+function buildHistoryCtx(snap) {
+  const nicknames = Array.isArray(snap.memberNicknames) ? snap.memberNicknames : [];
+  const members = nicknames.map((nm, i) => ({
+    initial: (nm || '').charAt(0),
+    name: nm || t('people.anonymous'),
+    band: HISTORY_AVATAR_BANDS[i % HISTORY_AVATAR_BANDS.length],
+  }));
+  const pairs = (Array.isArray(snap.topPairs) ? snap.topPairs : []).map((p, i) => ({
+    rank: i + 1,
+    names: `${p.a} · ${p.b}`,
+    band: p.band,
+    bandLabel: t('band.' + p.band),
+    score: p.score,
+  }));
+  return {
+    header: {
+      title: t('history.memberCountTitle', { count: nicknames.length }),
+      subtitle: historyDateLabel(snap.date),
+    },
+    members,
+    pairs,
+    replayLoadingLabel: t('common.loading'),
+  };
+}
 
 /**
  * 지난 모임 상세 — 저장된 스냅샷 렌더(서버 호출 0, 방은 TTL 소멸).
@@ -5912,11 +5966,11 @@ async function renderTermsBody(slot) {
  */
 function renderHistory(roomId) {
   const wrap = el('section', 'stack--loose stack');
-  wrap.appendChild(screenHeader(t('history.detailTitle')));
 
   const snap = getHistory(roomId ? decodeURIComponent(roomId) : '');
   if (!snap) {
     // W7-3: 직접 진입·리로드·TTL 소멸로 스냅샷 부재 → 막다른 길 방지. 홈 링크 1개(다음 행동).
+    wrap.appendChild(screenHeader(t('history.detailTitle')));
     wrap.appendChild(el('p', 't-body-relaxed t-muted', t('home.emptyRecent')));
     const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
     home.setAttribute('href', '#/');
@@ -5925,53 +5979,27 @@ function renderHistory(roomId) {
   }
   trackHistoryView(); // T6: 지난 모임 상세(유효 스냅샷) 조회 1회
 
-  wrap.appendChild(el('p', 't-caption t-muted', snap.date || ''));
+  const moduleEl = el('div');
+  wrap.appendChild(moduleEl);
 
-  const membersSec = el('section', 'stack--tight stack');
-  membersSec.appendChild(el('h2', 't-h2', t('history.membersLabel')));
-  membersSec.appendChild(
-    el('p', 't-body', (Array.isArray(snap.memberNicknames) ? snap.memberNicknames : []).join(', '))
-  );
-  wrap.appendChild(membersSec);
-
-  const pairsSec = el('section', 'stack--tight stack');
-  pairsSec.appendChild(el('h2', 't-h2', t('history.topPairsLabel')));
-  const pairsList = el('div', 'stack');
-  for (const p of Array.isArray(snap.topPairs) ? snap.topPairs : []) {
-    const row = el('article', 'card person-card');
-    row.appendChild(el('div', 'person-card__name t-label', `${p.a} · ${p.b}`));
-    row.appendChild(
-      el(
-        'div',
-        'person-card__relation t-caption t-muted',
-        `${t('history.snapshotOnly')} ${p.score} · ${t('band.' + p.band)}`
-      )
-    );
-    pairsList.appendChild(row);
-  }
-  pairsSec.appendChild(pairsList);
-  wrap.appendChild(pairsSec);
-
-  // 익일 훅: "오늘 다시 보면?" — 비동기 슬롯(저장된 사람 페어만 재계산).
-  const replaySec = el('section', 'stack--tight stack');
-  replaySec.appendChild(el('h2', 't-h2', t('history.replayCta')));
-  const replaySlot = el('div', 'stack');
-  replaySlot.appendChild(el('p', 't-caption t-faint', t('common.loading')));
-  replaySec.appendChild(replaySlot);
-  wrap.appendChild(replaySec);
-  renderHistoryReplay(snap, replaySlot);
+  const baseCtx = buildHistoryCtx(snap);
+  const draw = (replay) => {
+    mountHistory(moduleEl, { ...baseCtx, replay }, { onBack: () => { location.hash = '#/'; } });
+  };
+  draw(null);
+  buildHistoryReplay(snap).then(draw);
 
   return wrap;
 }
 
 /**
- * "오늘 다시 보면" 채움: 스냅샷 topPair 중 **양쪽 모두 저장된 사람(닉네임 매칭·생일 보유)** 인
+ * "오늘 다시 보면" 데이터 조립: 스냅샷 topPair 중 **양쪽 모두 저장된 사람(닉네임 매칭·생일 보유)** 인
  * 페어만 generatePairwise(ctx=오늘) 로 오늘 점수 재계산 → 그날 점수와 비교해 delta 라인 표시.
- * 결정론(memo key=date). 한쪽이라도 저장 안 됨 → 재계산 불가(생일 없음 · 의도), 안내만.
+ * 결정론(memo key=date). 한쪽이라도 저장 안 됨 → 재계산 불가(생일 없음 · 의도), rows=[].
  * @param {object} snap 스냅샷
- * @param {HTMLElement} slot 채울 슬롯
+ * @returns {Promise<{rows:object[]}>}
  */
-async function renderHistoryReplay(snap, slot) {
+async function buildHistoryReplay(snap) {
   const date = todayStr();
   const language = getLanguage();
   const byNick = new Map();
@@ -5981,15 +6009,12 @@ async function renderHistoryReplay(snap, slot) {
   const recomputable = (Array.isArray(snap.topPairs) ? snap.topPairs : []).filter(
     (p) => byNick.has(p.a) && byNick.has(p.b)
   );
-  if (recomputable.length === 0) {
-    slot.replaceChildren(el('p', 't-caption t-faint', t('history.replayEmpty')));
-    return;
-  }
+  if (recomputable.length === 0) return { rows: [] };
 
   const deltaPack = await loadDeltaPack(language);
   const enginePack = { chemistry: [] };
-  const rows = [];
-  for (const p of recomputable) {
+  const ARROW = { rising: '↑', falling: '↓', steadyHigh: '', steadyLow: '' };
+  const rows = recomputable.map((p) => {
     const pa = personFromRaw(byNick.get(p.a));
     const pb = personFromRaw(byNick.get(p.b));
     const key = `history-delta:${snap.roomId}:${date}:${pa.id}:${pb.id}`;
@@ -5997,21 +6022,18 @@ async function renderHistoryReplay(snap, slot) {
       const pw = generatePairwise(pa, pb, date, enginePack);
       const cell = deltaCell(p.score, pw.score, pw.band);
       const seed = hashSeed(`${pa.id}-${pb.id}:${date}`);
-      return { score: pw.score, band: pw.band, line: pickDeltaLine(deltaPack, cell, seed) };
+      return { score: pw.score, band: pw.band, cell, line: pickDeltaLine(deltaPack, cell, seed) };
     });
-    const row = el('article', 'card person-card');
-    row.appendChild(el('div', 'person-card__name t-label', `${p.a} · ${p.b}`));
-    row.appendChild(
-      el(
-        'div',
-        'person-card__relation t-caption t-muted',
-        `${t('history.todayLabel')} ${res.score} · ${t('band.' + res.band)}`
-      )
-    );
-    if (res.line) row.appendChild(el('p', 't-body', res.line));
-    rows.push(row);
-  }
-  slot.replaceChildren(...rows);
+    return {
+      names: `${p.a} · ${p.b}`,
+      thenLabel: `${t('history.snapshotOnly')} ${p.score}`,
+      nowScore: res.score,
+      band: res.band,
+      arrow: ARROW[res.cell] || '',
+      line: res.line,
+    };
+  });
+  return { rows };
 }
 
 /* ── 하단 탭바(W1-1) — 상시 크롬(전 화면 탈출구) ──────────────────

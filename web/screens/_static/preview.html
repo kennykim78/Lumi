@@ -35,6 +35,23 @@
   import { peopleListStaticHtml } from '../people-list.static.js';
   import { peopleDetailStaticHtml } from '../people-detail.static.js';
   import { settingsStaticHtml } from '../settings.static.js';
+  import { splashStaticHtml } from '../splash.static.js';
+  import { onboardingInfoStaticHtml } from '../onboarding-info.static.js';
+  import { joinFormStaticHtml } from '../join-form.static.js';
+  import { joinWaitingStaticHtml } from '../join-waiting.static.js';
+  import { historyDetailStaticHtml } from '../history-detail.static.js';
+  import { roomCreateStaticHtml } from '../room-create.static.js';
+  import { roomWaitingStaticHtml } from '../room-waiting.static.js';
+  import { roomSoloStaticHtml } from '../room-solo.static.js';
+  import { roomUnlockStaticHtml } from '../room-unlock.static.js';
+  import { joinPairStaticHtml } from '../join-pair.static.js';
+  import { curiousResultStaticHtml } from '../curious-result.static.js';
+  import { reportPreviewStaticHtml } from '../report-preview.static.js';
+  import { reportArchiveStaticHtml } from '../report-archive.static.js';
+  import { peopleEmptyStaticHtml } from '../people-empty.static.js';
+  import { dailyPeopleEmptyStaticHtml } from '../daily-people-empty.static.js';
+  import { connectionBannerStaticHtml } from '../connection-banner.static.js';
+  import { loadingSkeletonStaticHtml } from '../loading-skeleton.static.js';
 
   const TODAY_CTX = {
     wheelTitle: '오행 밸런스', wheelHub: '균형', copyLabel: '한 문장 복사',
@@ -91,6 +108,24 @@
     'people-list':    (r) => { r.innerHTML = peopleListStaticHtml(); },
     'people-detail':  (r) => { r.innerHTML = peopleDetailStaticHtml(); },
     'settings':       (r) => { r.innerHTML = settingsStaticHtml(); },
+    // R3 묶음3 step1 — 정적 이식(로직 0). 목업 HTML 그대로 innerHTML.
+    'splash':               (r) => { r.innerHTML = splashStaticHtml(); },
+    'onboarding-info':      (r) => { r.innerHTML = onboardingInfoStaticHtml(); },
+    'join-form':            (r) => { r.innerHTML = joinFormStaticHtml(); },
+    'join-waiting':         (r) => { r.innerHTML = joinWaitingStaticHtml(); },
+    'history-detail':       (r) => { r.innerHTML = historyDetailStaticHtml(); },
+    'room-create':          (r) => { r.innerHTML = roomCreateStaticHtml(); },
+    'room-waiting':         (r) => { r.innerHTML = roomWaitingStaticHtml(); },
+    'room-solo':            (r) => { r.innerHTML = roomSoloStaticHtml(); },
+    'room-unlock':          (r) => { r.innerHTML = roomUnlockStaticHtml(); },
+    'join-pair':            (r) => { r.innerHTML = joinPairStaticHtml(); },
+    'curious-result':       (r) => { r.innerHTML = curiousResultStaticHtml(); },
+    'report-preview':       (r) => { r.innerHTML = reportPreviewStaticHtml(); },
+    'report-archive':       (r) => { r.innerHTML = reportArchiveStaticHtml(); },
+    'people-empty':         (r) => { r.innerHTML = peopleEmptyStaticHtml(); },
+    'daily-people-empty':   (r) => { r.innerHTML = dailyPeopleEmptyStaticHtml(); },
+    'connection-banner':    (r) => { r.innerHTML = connectionBannerStaticHtml(); },
+    'loading-skeleton':     (r) => { r.innerHTML = loadingSkeletonStaticHtml(); },
   };
   const s = new URLSearchParams(location.search).get('s') || 'today';
   const root = document.getElementById('root');

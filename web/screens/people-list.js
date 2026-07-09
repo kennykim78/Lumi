@@ -31,6 +31,7 @@
 //   addAriaLabel       t('people.addLabel')         "사람 추가" ("+" 버튼 aria-label)
 //   searchPlaceholder  t('people.searchPlaceholder')"이름으로 검색"
 //   emptyLabel         t('people.empty')            "아직 저장한 사람이 없어요" (hasAnyPeople=false)
+//   emptyHint          t('people.placeholder')       "공유하고 나면 여기에 사람이 쌓여요" (7b 삽화 아래 서브카피)
 //   filterEmptyLabel   t('people.filterEmpty')       "해당하는 사람이 없어요" (검색/필터 매치 0)
 //
 // mountPeopleList(container, ctx, handlers): innerHTML=peopleListHtml → 핸들러 배선.
@@ -81,6 +82,20 @@ function filterChip(f) {
   );
 }
 
+/* ── "저장 0명" 삽화(comp 7b: 구름+달 마스코트 페어, home.js coldPeopleIllustration과 동일 토큰 · 배치만 7b 전용). ── */
+function emptyPeopleIllustration() {
+  return (
+    '<span style="position:relative;width:104px;height:72px;display:inline-block;">' +
+    '<span style="position:absolute;left:0;top:8px;width:56px;height:56px;display:inline-block;">' +
+    '<svg viewBox="0 0 54 54" width="56" height="56" aria-hidden="true"><rect x="4" y="20" width="46" height="24" rx="12" fill="var(--mascot-cloud-body)"/><circle cx="19" cy="23" r="11" fill="var(--mascot-cloud-body)"/><circle cx="38" cy="21" r="12" fill="var(--mascot-cloud-body)"/><circle cx="20.5" cy="28.5" r="2.5" fill="var(--mascot-cloud-ink)"/><circle cx="34.5" cy="28.5" r="2.5" fill="var(--mascot-cloud-ink)"/><path d="M23 31 Q27.5 36 32 31" fill="none" stroke="var(--mascot-cloud-ink)" stroke-width="2" stroke-linecap="round"/><ellipse cx="17" cy="33" rx="3" ry="2" fill="var(--mascot-cloud-cheek)" opacity="0.7"/><ellipse cx="38" cy="33" rx="3" ry="2" fill="var(--mascot-cloud-cheek)" opacity="0.7"/></svg>' +
+    '</span>' +
+    '<span style="position:absolute;right:0;top:0;width:56px;height:56px;display:inline-block;">' +
+    '<svg viewBox="0 0 54 54" width="56" height="56" aria-hidden="true"><rect x="46" y="0" width="8" height="8" rx="1.5" transform="rotate(45 50 4)" fill="var(--mascot-star)"/><circle cx="26" cy="28" r="21" fill="var(--mascot-moon-body)"/><path d="M16 25 Q20 30 24 25" fill="none" stroke="var(--mascot-moon-ink)" stroke-width="2" stroke-linecap="round"/><path d="M30 25 Q34 30 38 25" fill="none" stroke="var(--mascot-moon-ink)" stroke-width="2" stroke-linecap="round"/><ellipse cx="15.5" cy="33" rx="3.5" ry="2" fill="var(--mascot-moon-cheek)"/><ellipse cx="38.5" cy="33" rx="3.5" ry="2" fill="var(--mascot-moon-cheek)"/><path d="M22 33 Q26 38 30 33" fill="none" stroke="var(--mascot-moon-ink)" stroke-width="2" stroke-linecap="round"/></svg>' +
+    '</span>' +
+    '</span>'
+  );
+}
+
 /* ── 사람 행 한 개(comp: 아바타 원+이름+관계칩 / 우측 밴드도트+점수). score/band null → 점수 배지 생략. ── */
 function personRow(r) {
   const hasScore = r.score != null;
@@ -113,7 +128,11 @@ export function peopleListHtml(ctx) {
   const showFilterEmpty = c.hasAnyPeople && rows.length === 0;
 
   const body = showEmpty
-    ? `<div style="padding:40px 24px;text-align:center;color:var(--color-text-faint);font-size:14px;">${esc(c.emptyLabel)}</div>`
+    ? `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:60px 40px;text-align:center;">
+            ${emptyPeopleIllustration()}
+            <div style="font-size:15px;color:var(--color-text-muted);line-height:1.5;">${esc(c.emptyLabel)}<br><span style="font-size:13px;color:var(--color-text-faint);">${esc(c.emptyHint)}</span></div>
+            <span data-act="add" role="button" style="background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:15px;font-weight:600;padding:14px 28px;border-radius:999px;cursor:pointer;">${esc(t('people.addLabel'))}</span>
+          </div>`
     : showFilterEmpty
       ? `<div style="padding:18px 24px 24px;text-align:center;color:var(--color-text-faint);font-size:14px;">${esc(c.filterEmptyLabel)}</div>`
       : `<div style="padding:18px 24px 24px;display:flex;flex-direction:column;gap:10px;">
@@ -149,11 +168,12 @@ export function peopleListHtml(ctx) {
 export function mountPeopleList(container, ctx, handlers = {}) {
   container.innerHTML = peopleListHtml(ctx);
 
-  const wire = (sel, fn) => {
-    const el = container.querySelector(sel);
-    if (el && typeof fn === 'function') el.addEventListener('click', fn);
-  };
-  wire('[data-act="add"]', handlers.onAdd);
+  if (typeof handlers.onAdd === 'function') {
+    // 7b 빈 상태에서는 헤더 "+" 아이콘 + CTA 버튼 2곳 모두 data-act="add" (둘 다 같은 동작).
+    container.querySelectorAll('[data-act="add"]').forEach((elx) => {
+      elx.addEventListener('click', handlers.onAdd);
+    });
+  }
 
   const search = container.querySelector('[data-act="search"]');
   if (search && typeof handlers.onSearchInput === 'function') {

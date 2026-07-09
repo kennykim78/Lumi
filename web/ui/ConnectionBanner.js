@@ -21,9 +21,20 @@ export function ConnectionBanner({ message, retryLabel, onRetry }) {
   bar.setAttribute('aria-live', 'polite');
   bar.hidden = true; // 정상 네트워크: 미노출
 
+  // V6-R3 6f 컴프: 색만으로 의미 전달 금지 → "!" 아이콘 배지를 문구와 항상 함께 노출.
+  const row = document.createElement('div');
+  row.className = 'conn-banner__row';
+
+  const icon = document.createElement('span');
+  icon.className = 'conn-banner__icon';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = '!';
+  row.appendChild(icon);
+
   const msg = document.createElement('p');
-  msg.className = 't-body';
+  msg.className = 't-body conn-banner__msg';
   msg.textContent = message;
+  row.appendChild(msg);
 
   const retry = document.createElement('button');
   retry.type = 'button';
@@ -33,7 +44,7 @@ export function ConnectionBanner({ message, retryLabel, onRetry }) {
     if (typeof onRetry === 'function') onRetry();
   });
 
-  bar.append(msg, retry);
+  bar.append(row, retry);
 
   return {
     el: bar,

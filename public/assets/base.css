@@ -2163,6 +2163,29 @@ svg {
   background-color: var(--token-caution-bg);
   border-color: var(--token-caution-fg);
 }
+.conn-banner__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+.conn-banner__icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background-color: var(--token-caution-fg);
+  color: var(--color-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+.conn-banner__msg {
+  flex: 1;
+  color: var(--token-caution-fg);
+}
 .conn-banner__retry {
   align-self: flex-start;
 }
@@ -2350,6 +2373,10 @@ body.has-tabbar .install-banner {
   .skeleton::after {
     animation: none;
   }
+}
+.skeleton__caption {
+  text-align: center;
+  margin-top: 2px;
 }
 
 /* ── Action ment card (W2-4) — 실전 멘트 + 원탭 복사 ───────────────
