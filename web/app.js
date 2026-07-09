@@ -68,6 +68,7 @@ import { mountPeopleList } from './screens/people-list.js';
 import { mountPeopleDetail } from './screens/people-detail.js';
 import { mountSettings } from './screens/settings.js';
 import { mountHistory } from './screens/history-detail.js';
+import { mountCurious } from './screens/curious-result.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, getPackVersion } from './contentClient.js';
 import { memo } from './engineCache.js';
@@ -3084,73 +3085,55 @@ async function showCuriousResult(self, targetRaw, fromSaved, resultSlot, markRes
   const approachLine = pickDailyPeopleLine(dailyPack, pw.band, relation, self.id, target.id, date, ':approach');
   const wordLine = pickDailyPeopleLine(dailyPack, pw.band, relation, self.id, target.id, date, ':word');
 
-  // v5 §D: 시점 분리 — 그 사람(2인칭)이 주인공. 도메인 세로 나열 금지 → 카드 3장 고정 + 시각화 없음.
+  // v5 §D: 시점 분리 — 그 사람(2인칭)이 주인공. R3 개정3: curious-result.js(컴프 6f) 바인드
+  // 모듈이 카드 3장 고정 마크업을 소유(시각화 없음 · 도메인 세로 나열 금지 원칙 유지).
   const result = el('section', 'stack--tight stack');
+  const moduleEl = el('div');
+  result.appendChild(moduleEl);
 
-  // 헤더: 상대 아바타+이름이 주인공(P3 personAvatar 재사용) · 점수는 보조(밴드 도트+수치·게이지 아님).
-  const header = el('header', 'curious-header');
-  header.appendChild(personAvatar(displayName, pw.band, 'person-avatar--lg'));
-  const htext = el('div', 'curious-header__text stack--tight');
-  htext.appendChild(el('h2', 't-h2', displayName));
-  htext.appendChild(
-    el('p', 't-caption t-muted', `${t('curious.chemLabel')} · ${bandLabel(pw.band)} ${pw.score}`)
-  );
-  header.appendChild(htext);
-  result.appendChild(header);
-
-  // 프라이버시 고지 유지(§D "나만 봐요") — B 뷰 스왑으로 상단 고지가 숨겨지므로 결과 안에 재노출.
-  result.appendChild(el('p', 't-caption t-faint', t('curious.privacyNote')));
-
-  // 카드 3장 고정(추가 섹션 금지). 카피 시점 = 2인칭 관찰. graceful: 라인 부재 시 폴백(카드 유지).
-  const cards = el('div', 'curious-cards stack');
-  // ① 그 사람의 오늘 온도 — 흐름 라인(관찰) + 밴드(헤더 점수와 병기).
-  {
-    const c = el('div', 'curious-card box-alt stack--tight');
-    c.appendChild(el('div', 'today-card__section-label t-label t-muted', t('curious.tempTitle', { name: displayName })));
-    if (flowLine) c.appendChild(el('p', 't-body', applyLocaleText(flowLine, language)));
-    cards.appendChild(c);
-  }
-  // ② 다가가기 좋은 타이밍 — 다가가는 법 라인(흐름과 다른 salt · 충돌 시 흐름 폴백).
-  {
-    const c = el('div', 'curious-card box-alt stack--tight');
-    c.appendChild(el('div', 'today-card__section-label t-label t-muted', t('curious.timingTitle')));
-    c.appendChild(el('p', 't-body', applyLocaleText(approachLine || flowLine, language)));
-    cards.appendChild(c);
-  }
-  // ③ 오늘의 한 마디 — 행동 카드(복사). 복사=로컬 클립보드(상대 무통지·공유 아님 · 프라이버시 유지).
-  //   onCopy 생략 → 일방향 조회는 분석 미귀속(GA4 무접촉).
-  {
-    const wordText = wordLine || approachLine || flowLine || '';
-    cards.appendChild(
-      ActionMentCard({
-        mentText: wordText,
-        copyText: wordText,
-        locale: language,
+  const wordText = wordLine || approachLine || flowLine || '';
+  mountCurious(
+    moduleEl,
+    {
+      header: {
+        avatarInitial: personInitial(displayName),
+        name: displayName,
+        band: pw.band,
+        scoreLabel: `${bandLabel(pw.band)} ${pw.score}`,
+      },
+      privacyNote: t('curious.privacyNote'),
+      temp: {
+        title: t('curious.tempTitle', { name: displayName }),
+        body: flowLine ? applyLocaleText(flowLine, language) : '',
+      },
+      timing: {
+        title: t('curious.timingTitle'),
+        body: applyLocaleText(approachLine || flowLine, language),
+      },
+      word: {
         title: t('curious.wordTitle'),
+        body: applyLocaleText(wordText, language),
         copyLabel: t('signal.action.copy'),
-        copiedLabel: t('signal.action.copied'),
-        copyAriaLabel: t('signal.action.copyAria'),
-        category: 'curious',
-      })
-    );
-  }
-  result.appendChild(cards);
+      },
+      toCoupleLabel: t('curious.toCouple'),
+      saveNudgeLabel: fromSaved ? null : t('curious.saveNudge'),
+    },
+    {
+      onCopyWord: () => {
+        copyToClipboard(applyLocaleText(wordText, language));
+      },
+      // 푸터: 궁합으로 이어보기(couple 프리필 연결 · 기존 #/couple?p=<id> 규약). 미저장 id 면 프리필 생략(graceful).
+      //   ★ 프라이버시: couple 진입도 reveal 전까지 방/알림 0(직접입력 경로) → 상대 무통지 유지.
+      onToCouple: () => {
+        location.hash = `#/couple?p=${encodeURIComponent(target.id)}`;
+      },
+    }
+  );
 
-  // 푸터: 궁합으로 이어보기(couple 프리필 연결 · 기존 #/couple?p=<id> 규약). 미저장 id 면 프리필 생략(graceful).
-  //   ★ 프라이버시: couple 진입도 reveal 전까지 방/알림 0(직접입력 경로) → 상대 무통지 유지.
-  const toCouple = el('button', 'btn btn--ghost btn--block tap', t('curious.toCouple'));
-  toCouple.type = 'button';
-  toCouple.addEventListener('click', () => {
-    location.hash = `#/couple?p=${encodeURIComponent(target.id)}`;
-  });
-  result.appendChild(toCouple);
-
-  // 저장 넛지(불변 #5): 즉석 입력 타깃일 때만 — 강요 아님. 저장된 사람은 생략.
+  // 저장 넛지 실 폼(불변 #5): 컴프는 캡션만 보여주나 실제 저장 액션은 필요 — 즉석 입력 타깃일 때만
+  // 모듈 아래 append(comp-absent 복잡 로직 보존 원칙 · people-detail.js 사다리 섹션과 동일 패턴).
   if (!fromSaved) {
-    const nudge = el('div', 'stack--tight stack');
-    nudge.appendChild(el('p', 't-caption t-faint', t('curious.saveNudge')));
-    nudge.appendChild(saveRowFor({ nickname: raw.nickname, birth: raw.birth }));
-    result.appendChild(nudge);
+    result.appendChild(saveRowFor({ nickname: raw.nickname, birth: raw.birth }));
   }
 
   resultSlot.replaceChildren(result);
@@ -3765,30 +3748,24 @@ function reportPreview(pair) {
     (pair && pair.a && typeof pair.a.birthHour === 'number') ||
     (pair && pair.b && typeof pair.b.birthHour === 'number');
 
-  // 렌더 순서와 동일. reasons 는 report.reasons.title, 나머지는 report.section.*.
-  const items = [
+  // R3 개정3 컴프 6g: 15섹션 실 목록 대신 8줄 그룹 요약(마케팅 티저 — reportResult 실 렌더는
+  // 무접촉·15섹션 그대로). 인접 섹션을 " · "로 묶어 comp 그룹핑에 근접(신규 카피 0·기존 키만).
+  const groups = [
     t('report.section.hero'),
     t('report.section.breakdown'),
     t('report.section.summary'),
-    t('report.section.strengths'),
-    t('report.section.frictions'),
-    t('report.section.advice'),
-    t('report.section.phaseLove'),
-    t('report.section.phaseFriend'),
-    t('report.section.phaseWork'),
-    t('report.section.dialog'),
-    t('report.reasons.title'),
-    t('report.section.numPair'),
-    t('report.section.forecastWeek'),
-    t('report.section.forecastMonth'),
+    `${t('report.section.strengths')} · ${t('report.section.frictions')}`,
+    `${t('report.section.phaseLove')} · ${t('report.section.phaseFriend')} · ${t('report.section.phaseWork')}`,
+    `${t('report.section.dialog')} · ${t('report.reasons.title')}`,
+    `${t('report.section.forecastWeek')} · ${t('report.section.forecastMonth')}`,
   ];
 
   const list = el('ul', 'report-preview__list');
-  for (const label of items) {
+  for (const label of groups) {
     const li = el('li', 'report-preview__item t-body', label);
     list.appendChild(li);
   }
-  // hourHabit — 생시 정밀 섹션(조건 강조). 색만 의미전달 금지 → 배지 텍스트 병기.
+  // hourHabit — 생시 정밀 섹션(조건 강조 · comp: 다른 원 색). 색만 의미전달 금지 → 배지 텍스트 병기.
   const hourLi = el('li', 'report-preview__item report-preview__item--hour t-body', t('report.section.hourHabit'));
   if (hasHour) {
     hourLi.appendChild(el('span', 'report-preview__badge t-label', t('report.hourHabit.badge')));
@@ -3797,6 +3774,10 @@ function reportPreview(pair) {
   }
   list.appendChild(hourLi);
   box.appendChild(list);
+  // 하단 페이드(잠금 느낌 · 장식).
+  const fade = el('div', 'report-preview__fade');
+  fade.setAttribute('aria-hidden', 'true');
+  box.appendChild(fade);
 
   box.appendChild(el('p', 'report-preview__hint t-body t-muted', t('report.preview.hint')));
   box.appendChild(el('p', 'report-preview__teaser t-label t-muted', t('report.preview.lockedTeaser')));

@@ -495,12 +495,24 @@ svg {
   font-size: var(--type-label-size);
 }
 
-/* Preview — 결제 전 목차 미리보기(값어치 사전 전달). */
+/* Preview — 결제 전 목차 미리보기(값어치 사전 전달). position:relative = 하단 페이드용(컴프 6g). */
 .report-preview {
   padding: var(--space-lg);
   border: var(--border-hairline);
   border-radius: var(--radius-md);
   background-color: var(--color-surface-alt);
+  position: relative;
+  overflow: hidden;
+}
+/* 하단 페이드(컴프 6g "잠금 느낌" — 장식·정보 손실 없음, aria-hidden). */
+.report-preview__fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  background-image: linear-gradient(transparent, var(--color-surface-alt));
+  pointer-events: none;
 }
 .report-preview__list {
   list-style: none;
@@ -526,6 +538,12 @@ svg {
 }
 .report-preview__item--hour {
   font-weight: var(--type-h2-weight);
+}
+/* 컴프 6g: hourHabit 행만 gold 톤(다른 원 색 — 조건부 강조 섹션 구분). */
+.report-preview__item--hour::before {
+  content: "\25CF"; /* ● */
+  font-size: 0.5em;
+  color: var(--token-mid-fg);
 }
 .report-preview__badge {
   padding: var(--space-xs) var(--space-md);

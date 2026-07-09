@@ -144,6 +144,8 @@
   --home-hero-border:     #EBD3B4; /* 2a/7a 히어로 카드·코드입력 버튼 보더 */
   --home-hero-cta-bg:     #C9843F; /* 2a/7a [방 만들기] CTA bg + 장식 다이아 2점 */
   --home-hero-desc:       #8A6A3C; /* 2a/7a 히어로 설명 텍스트 */
+  --curious-word-bg: #EDEAF7; /* 6f 오늘의 한 마디 카드 bg */
+  --curious-word-fg: #7C74A8; /* 6f 오늘의 한 마디 카드 텍스트·복사버튼 */
 }
 
 /**
@@ -204,6 +206,7 @@
     --illus-friend-sprout: #7FB89F; --illus-friend-animal2: #CFE3C4; --illus-friend-animal2-ink: #5E7350;
     --date-firstline-btn-border: #E6C2CE; --date-lock-badge-bg: rgba(251,250,247,0.85); --date-lock-text: #8B6E88;
     --people-detail-action-btn-border: #C5E0D5;
+    --curious-word-bg: #EDEAF7; --curious-word-fg: #7C74A8;
     /* 2a/7a 히어로 카드 — 다크에서는 파스텔 대신 기존 다크 대응 토큰으로 대체(대형 카드 대비). */
     --home-hero-grad-start: var(--situation-party); --home-hero-grad-end: var(--situation-party);
     --home-hero-border: var(--color-border); --home-hero-cta-bg: var(--token-mid-fg); --home-hero-desc: var(--color-text-muted);
@@ -260,6 +263,7 @@
   --illus-friend-sprout: #7FB89F; --illus-friend-animal2: #CFE3C4; --illus-friend-animal2-ink: #5E7350;
   --date-firstline-btn-border: #E6C2CE; --date-lock-badge-bg: rgba(251,250,247,0.85); --date-lock-text: #8B6E88;
   --people-detail-action-btn-border: #C5E0D5;
+  --curious-word-bg: #EDEAF7; --curious-word-fg: #7C74A8;
   --home-hero-grad-start: var(--situation-party); --home-hero-grad-end: var(--situation-party);
   --home-hero-border: var(--color-border); --home-hero-cta-bg: var(--token-mid-fg); --home-hero-desc: var(--color-text-muted);
 }
