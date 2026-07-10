@@ -407,6 +407,7 @@
     "intro": "방을 만들고 코드나 QR로 친구들을 불러요",
     "create": "방 만들기",
     "hostLabel": "나 (호스트)",
+    "hostBadge": "호스트",
     "hostBirthLabel": "내 생년월일",
     "hostBirthHint": "호스트인 나도 케미 보드에 함께해요",
     "codeLabel": "참여 코드",
@@ -714,7 +715,8 @@
       "title": "리포트에 담기는 내용",
       "hint": "열다섯 갈래로 두 사람 관계를 깊이 있게 풀어드려요",
       "hourNote": "생시를 입력해 시주 정밀 분석이 포함돼요",
-      "lockedTeaser": "결제하면 전체 내용을 볼 수 있어요"
+      "lockedTeaser": "결제하면 전체 내용을 볼 수 있어요",
+      "itemPhases": "연애·친구·일로 본 우리"
     },
     "coach": {
       "eyebrow": "이번 주 코치 · {target}님",
@@ -744,7 +746,8 @@
     },
     "review": {
       "title": "구매한 리포트",
-      "cta": "이번 주 흐름 다시 보기"
+      "cta": "이번 주 흐름 다시 보기",
+      "eyebrow": "이번 주 흐름 다시 보기 · {target}님"
     },
     "version": {
       "stamp": "생성 버전 · engine {engine} · report pack {report}"

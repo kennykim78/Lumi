@@ -407,6 +407,7 @@
     "intro": "Tạo phòng rồi mời bạn bè bằng mã hoặc QR",
     "create": "Tạo phòng",
     "hostLabel": "Tôi (chủ phòng)",
+    "hostBadge": "[VI-TODO] Chủ phòng",
     "hostBirthLabel": "Ngày sinh của tôi",
     "hostBirthHint": "Chủ phòng cũng cùng vào bảng hợp gu",
     "codeLabel": "Mã tham gia",
@@ -714,7 +715,8 @@
       "title": "[VI-TODO] Nội dung trong báo cáo",
       "hint": "[VI-TODO] Phân tích sâu quan hệ hai người qua mười lăm góc nhìn",
       "hourNote": "[VI-TODO] Nhập giờ sinh để có phân tích chính xác theo giờ sinh",
-      "lockedTeaser": "[VI-TODO] Thanh toán để xem toàn bộ nội dung"
+      "lockedTeaser": "[VI-TODO] Thanh toán để xem toàn bộ nội dung",
+      "itemPhases": "[VI-TODO] Chúng ta qua tình yêu · bạn bè · công việc"
     },
     "coach": {
       "eyebrow": "[VI-TODO] Huấn luyện tuần này · {target}",
@@ -744,7 +746,8 @@
     },
     "review": {
       "title": "[VI-TODO] Báo cáo đã mua",
-      "cta": "[VI-TODO] Xem lại dòng chảy tuần này"
+      "cta": "[VI-TODO] Xem lại dòng chảy tuần này",
+      "eyebrow": "[VI-TODO] Xem lại dòng chảy tuần này · {target}"
     },
     "version": {
       "stamp": "[VI-TODO] Phiên bản tạo · engine {engine} · report pack {report}"
