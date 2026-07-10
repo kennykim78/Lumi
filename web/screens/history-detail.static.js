@@ -38,7 +38,7 @@ export function historyDetailStaticHtml() {
               <div style="height:1px;background:var(--color-surface-alt);"></div>
               <div style="font-size:13.5px;color:var(--mascot-cloud-ink);line-height:1.55;background:var(--situation-bond);border-radius:12px;padding:11px 14px;">그때보다 결이 더 차올랐어요 · 오늘 다시 모이기 딱 좋은 사이</div>
             </div>
-            <div style="font-size:12px;color:var(--color-text-muted);margin-top:12px;line-height:1.5;">양쪽 다 저장된 사람만 오늘 케미를 다시 볼 수 있어요</div>
+            <div style="font-size:12px;color:var(--history-note-fg);margin-top:12px;line-height:1.5;">양쪽 다 저장된 사람만 오늘 케미를 다시 볼 수 있어요</div>
           </div>
         </div>
         <div style="margin-top:auto;display:flex;justify-content:space-around;align-items:flex-end;padding:14px 24px 24px;border-top:1px solid var(--color-border);">

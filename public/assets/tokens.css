@@ -146,6 +146,7 @@
   --home-hero-desc:       #8A6A3C; /* 2a/7a 히어로 설명 텍스트 */
   --curious-word-bg: #EDEAF7; /* 6f 오늘의 한 마디 카드 bg */
   --curious-word-fg: #7C74A8; /* 6f 오늘의 한 마디 카드 텍스트·복사버튼 */
+  --history-note-fg: #8B84AB; /* 5c 지난 모임 replay 푸터노트(라벤더 카드 톤온톤 라벤더-그레이) */
 }
 
 /**
@@ -207,6 +208,7 @@
     --date-firstline-btn-border: #E6C2CE; --date-lock-badge-bg: rgba(251,250,247,0.85); --date-lock-text: #8B6E88;
     --people-detail-action-btn-border: #C5E0D5;
     --curious-word-bg: #EDEAF7; --curious-word-fg: #7C74A8;
+    --history-note-fg: var(--color-text-muted); /* 5c 다크 컴프 미제공 seam 폴백(발명 금지) */
     /* 2a/7a 히어로 카드 — 다크에서는 파스텔 대신 기존 다크 대응 토큰으로 대체(대형 카드 대비). */
     --home-hero-grad-start: var(--situation-party); --home-hero-grad-end: var(--situation-party);
     --home-hero-border: var(--color-border); --home-hero-cta-bg: var(--token-mid-fg); --home-hero-desc: var(--color-text-muted);
@@ -264,6 +266,7 @@
   --date-firstline-btn-border: #E6C2CE; --date-lock-badge-bg: rgba(251,250,247,0.85); --date-lock-text: #8B6E88;
   --people-detail-action-btn-border: #C5E0D5;
   --curious-word-bg: #EDEAF7; --curious-word-fg: #7C74A8;
+  --history-note-fg: var(--color-text-muted); /* 5c 다크 컴프 미제공 seam 폴백(발명 금지) */
   --home-hero-grad-start: var(--situation-party); --home-hero-grad-end: var(--situation-party);
   --home-hero-border: var(--color-border); --home-hero-cta-bg: var(--token-mid-fg); --home-hero-desc: var(--color-text-muted);
 }
