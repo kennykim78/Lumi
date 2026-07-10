@@ -65,6 +65,7 @@ import { mountDating } from './screens/dating.js';
 // R3 개정3 묶음2 step3 — 홈/사람목록/사람상세/설정 바인드 모듈(컴프 2a·7a/4c/4d/4e).
 import { mountHome } from './screens/home.js';
 import { mountPeopleList } from './screens/people-list.js';
+import { mountPeopleEmpty } from './screens/people-empty.js';
 import { mountPeopleDetail } from './screens/people-detail.js';
 import { mountSettings } from './screens/settings.js';
 import { mountHistory } from './screens/history-detail.js';
@@ -4495,8 +4496,25 @@ function renderPeople() {
     });
   };
 
+  // 추가 폼 토글(빈 상태·목록 상태 공유). 저장 0명 위임 경로도 동일 핸들러 사용.
+  const onAddToggle = () => {
+    if (!addSlot.hidden) {
+      closeAddForm();
+      return;
+    }
+    addSlot.replaceChildren(peopleAddForm(closeAddForm));
+    addSlot.hidden = false;
+  };
+
   const draw = () => {
     const all = listPeople();
+    // R3 W-E: 저장 0명(컴프 7b)은 dedicated 바인드 모듈(people-empty)에 위임 — 정본 people-list
+    //   빈 상태 브랜치와 바이트 동일(showControls=!!hasAnyPeople → 검색/필터 미노출·filterEmpty 미해당).
+    //   저장 0명일 땐 검색/필터가 무의미하므로 필터 계산·핸들러 배선을 건너뛴다(회귀 0).
+    if (all.length === 0) {
+      mountPeopleEmpty(moduleEl, null, { onAddPerson: onAddToggle });
+      return;
+    }
     const filters = [
       { value: 'all', label: t('people.filterAll'), active: state.filter === 'all' },
       ...personRelationOptions().map((o) => ({ ...o, active: state.filter === o.value })),
@@ -4512,14 +4530,7 @@ function renderPeople() {
         filterEmptyLabel: t('people.filterEmpty'),
       },
       {
-        onAdd: () => {
-          if (!addSlot.hidden) {
-            closeAddForm();
-            return;
-          }
-          addSlot.replaceChildren(peopleAddForm(closeAddForm));
-          addSlot.hidden = false;
-        },
+        onAdd: onAddToggle,
         onSearchInput: (v) => {
           const oldInput = moduleEl.querySelector('[data-act="search"]');
           const caret = oldInput ? oldInput.selectionStart : v.length;
