@@ -19,7 +19,8 @@
     "genderRow": "성별",
     "hourRow": "태어난 시간",
     "hourUnknownValue": "몰라요",
-    "welcome": "반가워요! 오늘의 결을 준비했어요"
+    "welcome": "반가워요! 오늘의 결을 준비했어요",
+    "edit": "수정"
   },
   "common": {
     "next": "다음",
@@ -32,7 +33,8 @@
     "save": "저장하기",
     "close": "닫기",
     "goHome": "홈으로",
-    "backToForm": "← 다시 보기"
+    "backToForm": "← 다시 보기",
+    "optional": "(선택)"
   },
   "nav": {
     "label": "주요 화면 이동",
@@ -270,7 +272,10 @@
     "tailParty": "너네 모임에 있어?",
     "tailBond": "데려와",
     "cta": "케미 소환하기",
-    "waitCta": "아직 안 온 친구 소환하기"
+    "waitCta": "아직 안 온 친구 소환하기",
+    "selfType": "오늘 나의 케미 유형",
+    "selfLead": "너와 최고 케미는",
+    "selfTail": "{zodiac}띠 · {element}의 기운"
   },
   "relaxes": {
     "title": "다섯 갈래로 본 케미",
@@ -337,7 +342,8 @@
     "nickname": "부를 이름",
     "nicknameHint": "닉네임 (선택)",
     "invalid": "생년월일을 확인해 주세요 (미래 날짜는 넣을 수 없어요)",
-    "hourLabel": "태어난 시 (선택)"
+    "hourLabel": "태어난 시 (선택)",
+    "nicknameShort": "닉네임"
   },
   "saju": {
     "hourPrompt": "태어난 시를 알면 4주 사주가 완성돼요",
@@ -426,7 +432,8 @@
     "resume": "진행 중인 모임 이어하기",
     "newRoom": "새 모임 만들기",
     "resumeExpired": "이전 모임이 만료됐어요. 새로 시작해요",
-    "ttlNotice": "이 방은 6시간 뒤 자동으로 사라져요 · 프라이버시를 위해 짧게만 열려요"
+    "ttlNotice": "이 방은 6시간 뒤 자동으로 사라져요 · 프라이버시를 위해 짧게만 열려요",
+    "myBirthBadge": "내 생일"
   },
   "result": {
     "share": "공유",
@@ -486,6 +493,7 @@
     "needCode": "참여 코드를 입력해주세요",
     "failed": "합류하지 못했어요. 코드를 확인해주세요",
     "appBridge": "내 오늘 케미 보러 가기",
+    "privacyNote": "생년월일은 케미 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요",
     "error": {
       "roomFull": "방 인원이 가득 찼어요",
       "notFound": "방을 찾을 수 없어요",

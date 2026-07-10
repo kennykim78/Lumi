@@ -19,7 +19,8 @@
     "genderRow": "[VI-TODO] 성별",
     "hourRow": "[VI-TODO] 태어난 시간",
     "hourUnknownValue": "[VI-TODO] 몰라요",
-    "welcome": "Chào bạn! Đã chuẩn bị nhịp hôm nay rồi"
+    "welcome": "Chào bạn! Đã chuẩn bị nhịp hôm nay rồi",
+    "edit": "Sửa"
   },
   "common": {
     "next": "Tiếp",
@@ -32,7 +33,8 @@
     "save": "Lưu",
     "close": "Đóng",
     "goHome": "Về trang chủ",
-    "backToForm": "← Xem lại"
+    "backToForm": "← Xem lại",
+    "optional": "(tùy chọn)"
   },
   "nav": {
     "label": "[VI-TODO] 주요 화면 이동",
@@ -270,7 +272,10 @@
     "tailParty": "Có trong nhóm bạn không?",
     "tailBond": "Rủ họ đi",
     "cta": "Triệu hồi hợp gu",
-    "waitCta": "Triệu hồi bạn chưa đến"
+    "waitCta": "Triệu hồi bạn chưa đến",
+    "selfType": "Kiểu hợp gu của tôi hôm nay",
+    "selfLead": "Hợp gu nhất với bạn là",
+    "selfTail": "tuổi {zodiac} · khí {element}"
   },
   "relaxes": {
     "title": "Độ hợp qua năm khía cạnh",
@@ -337,7 +342,8 @@
     "nickname": "Tên gọi",
     "nicknameHint": "Biệt danh (tùy chọn)",
     "invalid": "Hãy kiểm tra lại ngày sinh (không dùng ngày trong tương lai)",
-    "hourLabel": "[VI-TODO] Giờ sinh (tùy chọn)"
+    "hourLabel": "[VI-TODO] Giờ sinh (tùy chọn)",
+    "nicknameShort": "Biệt danh"
   },
   "saju": {
     "hourPrompt": "[VI-TODO] Biết giờ sinh sẽ hoàn thiện tứ trụ",
@@ -426,7 +432,8 @@
     "resume": "Tiếp tục buổi gặp đang mở",
     "newRoom": "Tạo buổi gặp mới",
     "resumeExpired": "Buổi gặp trước đã hết hạn. Hãy bắt đầu lại",
-    "ttlNotice": "Phòng này sẽ tự động biến mất sau 6 giờ · chỉ mở ngắn để bảo vệ quyền riêng tư"
+    "ttlNotice": "Phòng này sẽ tự động biến mất sau 6 giờ · chỉ mở ngắn để bảo vệ quyền riêng tư",
+    "myBirthBadge": "Sinh nhật của tôi"
   },
   "result": {
     "share": "[VI-TODO] 공유",
@@ -486,6 +493,7 @@
     "needCode": "Vui lòng nhập mã tham gia",
     "failed": "Không tham gia được. Hãy kiểm tra lại mã",
     "appBridge": "Xem độ hợp gu hôm nay của tôi",
+    "privacyNote": "Ngày sinh chỉ dùng để tính hợp gu; người khác chỉ thấy tên và điểm",
     "error": {
       "roomFull": "Phòng đã đầy người",
       "notFound": "Không tìm thấy phòng",

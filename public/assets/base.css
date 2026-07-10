@@ -2397,6 +2397,32 @@ body.has-tabbar .install-banner {
   margin-top: 2px;
 }
 
+/* 컴프 상태 화면(loading-skeleton·room-solo/join-pair 대기 점) 인라인 애니메이션 키프레임.
+   comp 바인드 모듈이 inline `animation:yeonaShimmer|yeonaPulse` 로 참조 → 프로덕션 CSS 에 정의.
+   prefers-reduced-motion 에서 정지(§design.md 모션 가드 · 인라인 애니 대상은 속성 선택자). */
+@keyframes yeonaShimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes yeonaPulse {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [style*='yeonaShimmer'],
+  [style*='yeonaPulse'] {
+    animation: none !important;
+  }
+}
+
 /* ── Action ment card (W2-4) — 실전 멘트 + 원탭 복사 ───────────────
  * 카드 안: 제목(선택) · 인용 멘트 박스(surface-alt) · 복사 버튼(ghost, ≥48pt).
  * 토큰만 사용(인라인 hex 0). 복사 버튼은 좌측 정렬(카드 폭 채우지 않음). */
