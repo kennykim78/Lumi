@@ -81,7 +81,7 @@ export function todayStaticHtml() {
           <div style="display:flex;flex-direction:column;gap:12px;">
             <div style="font-size:15px;font-weight:600;padding-left:2px;">오늘의 럭키</div>
             <div style="display:flex;gap:10px;">
-              <div style="flex:1;background:#F8E3EA;border-radius:18px;padding:16px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;">
+              <div style="flex:1;background:var(--situation-date);border-radius:18px;padding:16px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;">
                 <span style="position:relative;width:40px;height:34px;display:inline-block;"><span style="position:absolute;left:2px;top:5px;width:24px;height:24px;border-radius:50%;background:var(--illus-rose-body);"></span><span style="position:absolute;left:16px;top:9px;width:20px;height:20px;border-radius:50%;background:var(--illus-rose-light);"></span><span style="position:absolute;left:8px;top:10px;width:6px;height:5px;border-radius:50%;background:var(--color-bg);opacity:.8;"></span></span>
                 <div style="font-size:11px;color:var(--illus-rose-label);">행운의 색</div>
                 <div style="font-size:15px;font-weight:600;">로즈</div>
@@ -91,8 +91,8 @@ export function todayStaticHtml() {
                 <div style="font-size:11px;color:var(--illus-number-label);">행운의 숫자</div>
                 <div style="font-size:15px;font-weight:600;">18</div>
               </div>
-              <div style="flex:1;background:#F9E8D6;border-radius:18px;padding:16px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;">
-                <span style="position:relative;width:40px;height:34px;display:inline-block;"><span style="position:absolute;left:2px;top:20px;width:36px;height:9px;border-radius:50%;background:#F0E4D2;"></span><span style="position:absolute;left:8px;top:8px;width:24px;height:16px;border-radius:14px 14px 4px 4px;background:var(--illus-curry-body);"></span><span style="position:absolute;left:18px;top:2px;width:2px;height:6px;background:var(--illus-curry-steam);border-radius:2px;"></span><span style="position:absolute;left:24px;top:3px;width:2px;height:5px;background:var(--illus-curry-steam);border-radius:2px;"></span></span>
+              <div style="flex:1;background:var(--situation-party);border-radius:18px;padding:16px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;">
+                <span style="position:relative;width:40px;height:34px;display:inline-block;"><span style="position:absolute;left:2px;top:20px;width:36px;height:9px;border-radius:50%;background:var(--illus-curry-plate);"></span><span style="position:absolute;left:8px;top:8px;width:24px;height:16px;border-radius:14px 14px 4px 4px;background:var(--illus-curry-body);"></span><span style="position:absolute;left:18px;top:2px;width:2px;height:6px;background:var(--illus-curry-steam);border-radius:2px;"></span><span style="position:absolute;left:24px;top:3px;width:2px;height:5px;background:var(--illus-curry-steam);border-radius:2px;"></span></span>
                 <div style="font-size:11px;color:var(--color-accent-warm);">행운의 메뉴</div>
                 <div style="font-size:15px;font-weight:600;">카레</div>
               </div>
