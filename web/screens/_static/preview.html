@@ -52,6 +52,12 @@
   import { dailyPeopleEmptyStaticHtml } from '../daily-people-empty.static.js';
   import { connectionBannerStaticHtml } from '../connection-banner.static.js';
   import { loadingSkeletonStaticHtml } from '../loading-skeleton.static.js';
+  import { todayEntryStaticHtml } from '../today-entry.static.js';
+  import { friendEntryStaticHtml, friendEntryPairStaticHtml } from '../friend-entry.static.js';
+  import { datingEntryStaticHtml } from '../dating-entry.static.js';
+  import { workEntryStaticHtml } from '../work-entry.static.js';
+  import { boardStaticHtml } from '../board.static.js';
+  import { reportCoachStaticHtml } from '../report-coach.static.js';
 
   const TODAY_CTX = {
     wheelTitle: '오행 밸런스', wheelHub: '균형', copyLabel: '한 문장 복사',
@@ -126,6 +132,13 @@
     'daily-people-empty':   (r) => { r.innerHTML = dailyPeopleEmptyStaticHtml(); },
     'connection-banner':    (r) => { r.innerHTML = connectionBannerStaticHtml(); },
     'loading-skeleton':     (r) => { r.innerHTML = loadingSkeletonStaticHtml(); },
+    'today-entry':          (r) => { r.innerHTML = todayEntryStaticHtml(); },
+    'friend-entry':         (r) => { r.innerHTML = friendEntryStaticHtml(); },
+    'friend-entry-pair':    (r) => { r.innerHTML = friendEntryPairStaticHtml(); },
+    'dating-entry':         (r) => { r.innerHTML = datingEntryStaticHtml(); },
+    'work-entry':           (r) => { r.innerHTML = workEntryStaticHtml(); },
+    'board':                (r) => { r.innerHTML = boardStaticHtml(); },
+    'report-coach':         (r) => { r.innerHTML = reportCoachStaticHtml(); },
   };
   const s = new URLSearchParams(location.search).get('s') || 'today';
   const root = document.getElementById('root');
