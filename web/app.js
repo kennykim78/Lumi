@@ -70,6 +70,9 @@ import { mountPeopleDetail } from './screens/people-detail.js';
 import { mountSettings } from './screens/settings.js';
 import { mountHistory } from './screens/history-detail.js';
 import { mountCurious } from './screens/curious-result.js';
+// R3 step4 — 온보딩(컴프 4b) 바인드 모듈. host(renderOnboardingProfile)가 컨트롤·값·13+ 게이트를
+//   소유하고, 모듈은 마크업+data-act(display 행 + › 편집) 배선만.
+import { mountOnboarding } from './screens/onboarding.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, getPackVersion } from './contentClient.js';
 import { memo } from './engineCache.js';
@@ -5599,58 +5602,41 @@ function showSplash(root) {
  * @param {() => void} onDone 완료 콜백(라우팅 활성화·홈 mount)
  */
 function renderOnboardingProfile(root, minAge, onDone) {
-  // P8: 1화면 완결·생년월일이 주인공(hero). fade-in 은 reduced-motion 가드(CSS).
+  // R3 step4: 컴프 4b(내 정보) 바인드 모듈에 위임. host 가 컨트롤·값·게이트를 소유하고,
+  //   모듈은 마크업+data-act(display 행 + › 편집) 배선만. 편집=기존 컨트롤을 리빌 슬롯에 노출
+  //   (BirthInput·이름·성별·HourSelect 재사용·강요 0·불변 #5) → 완료 시 재마운트로 display 동기화.
+  //   ★ 게이트·저장 로직(생일 필수·유효·13+ · setSelfBirth/Name/Gender/Hour · confirmAge)은 불변.
   const wrap = el('section', 'onboarding-profile fade-in stack--loose stack');
-  // 컴프 4b: 타이틀 단독(인라인 서브카피 없음) → 생년월일 hero 로 바로 이어짐.
-  wrap.appendChild(screenHeader(t('onboarding.title')));
 
-  // 생년월일(필수·hero). 이름·성별·생시는 아래 그룹 카드 행으로(컴프 4b · 표시 재배치).
+  // (a) 모듈 display 마운트 지점 + (b) 편집 컨트롤 리빌 슬롯 + (c) 검증 노트.
+  const moduleEl = el('div');
+  wrap.appendChild(moduleEl);
+  const editSlot = el('div', 'card stack');
+  editSlot.hidden = true;
+  wrap.appendChild(editSlot);
+  const note = el('p', 'form-note');
+  note.hidden = true;
+  wrap.appendChild(note);
+  // 신뢰 카피는 모듈이 소유(trust) — 개인정보처리방침 링크는 컴프 밖 컴플라이언스 유지(하단).
+  const privacy = el('a', 't-caption t-muted', t('settings.privacy'));
+  privacy.href = '#/legal/privacy';
+  wrap.appendChild(privacy);
+
+  // 값 컨트롤(기존 재사용 · 리빌 시 노출 · 상태 보존). 게이트·저장은 이 컨트롤에서 읽는다.
   const input = BirthInput({
     groupLabel: '',
     birthLabel: t('birth.label'),
     birthHint: t('birth.hint'),
-    showNickname: false, // 이름은 그룹 카드 행으로 이동(아래)
+    showNickname: false,
     max: todayStr(), // 미래 생일 차단(P0-2)
     showHour: false,
   });
-  wrap.appendChild(input.el);
-
-  // 그룹 카드 3행(이름·성별·생시) — 각 행 값 노출 + › 탭 시 편집 컨트롤(기존 재사용·강요 0·불변 #5).
-  const rows = el('div', 'profile-rows card');
-
-  /** 노출 행 헬퍼: 라벨 + 현재 값 + › · 탭 시 controlEl 편집(접힘). readValue()=값 텍스트 리졸버. */
-  function profileRow(labelText, controlEl, readValue) {
-    const row = el('details', 'profile-row');
-    const summary = el('summary', 'profile-row__summary tap');
-    const lab = el('span', 'profile-row__label', labelText);
-    const val = el('span', 'profile-row__value t-muted', readValue());
-    const chev = el('span', 'profile-row__chevron', '›'); // ›
-    chev.setAttribute('aria-hidden', 'true');
-    summary.append(lab, val, chev);
-    const body = el('div', 'profile-row__body');
-    body.appendChild(controlEl);
-    row.append(summary, body);
-    // 값 라이브 갱신(input·change 모두 — 버블링 대상 컨트롤 포함).
-    const update = () => { val.textContent = readValue(); };
-    controlEl.addEventListener('input', update);
-    controlEl.addEventListener('change', update);
-    return row;
-  }
-
-  // ① 부르는 이름(기본 "나"·수정 가능) — 저장 로직 동일(바꿨을 때만 setSelfName).
   const nameInput = el('input', 'input');
   nameInput.type = 'text';
   nameInput.autocomplete = 'off';
   nameInput.value = t('me');
   nameInput.setAttribute('aria-label', t('onboarding.nameRow'));
   nameInput.setAttribute('placeholder', t('onboarding.nameHint'));
-  rows.appendChild(profileRow(
-    t('onboarding.nameRow'),
-    nameInput,
-    () => (nameInput.value.trim() || t('me')),
-  ));
-
-  // ② 성별(선택) — settings 와 동일 옵션(gender.*). 미선택 기본 "선택 안 함". 로컬 전용(setSelfGender).
   const gsel = el('select', 'input');
   gsel.setAttribute('aria-label', t('onboarding.genderRow'));
   const genderLabelOf = {};
@@ -5665,13 +5651,6 @@ function renderOnboardingProfile(root, minAge, onDone) {
     gsel.appendChild(opt);
     genderLabelOf[o.value] = t(o.labelKey);
   }
-  rows.appendChild(profileRow(
-    t('onboarding.genderRow'),
-    gsel,
-    () => genderLabelOf[gsel.value] || t('gender.unset'),
-  ));
-
-  // ③ 태어난 시(선택 · 4주 사주) — 기존 HourSelect 재사용. 기본 표시 "몰라요".
   const hourCtl = HourSelect({
     label: t('birth.hourLabel'),
     unknownLabel: t('saju.hourUnknown'),
@@ -5685,41 +5664,46 @@ function renderOnboardingProfile(root, minAge, onDone) {
     const o = hourOpts.find((x) => x.value === v);
     return o ? o.label : t('onboarding.hourUnknownValue');
   };
-  rows.appendChild(profileRow(
-    t('onboarding.hourRow'),
-    hourCtl.el,
-    hourValueText,
-  ));
-  // 성별 용도 안내(접힘 밖 캡션 — 기존 문구 보존).
-  rows.appendChild(el('p', 'profile-rows__hint t-caption t-faint', t('onboarding.genderHint')));
 
-  wrap.appendChild(rows);
+  // 현재 값 → 모듈 ctx(생일 미입력 = 힌트 대체 · 이름 기본 "나" · 성별/생시 미선택 라벨).
+  const readCtx = () => ({
+    birth: input.read().birth || t('birth.hint'),
+    name: nameInput.value.trim() || t('me'),
+    gender: genderLabelOf[gsel.value] || t('gender.unset'),
+    hour: hourValueText(),
+  });
 
-  const note = el('p', 'form-note');
-  note.hidden = true;
-  wrap.appendChild(note);
+  // 편집 리빌: 해당 컨트롤을 슬롯에 노출 + 완료 → 재마운트로 display 동기화. DOM 이동은 값 보존.
+  const openEditor = (labelText, controlEl) => {
+    const panel = el('div', 'stack');
+    panel.appendChild(el('span', 'field__label', labelText));
+    panel.appendChild(controlEl);
+    const done = el('button', 'btn btn--ghost btn--block tap', t('common.done'));
+    done.type = 'button';
+    done.addEventListener('click', () => {
+      editSlot.hidden = true;
+      editSlot.replaceChildren();
+      draw();
+    });
+    panel.appendChild(done);
+    editSlot.replaceChildren(panel);
+    editSlot.hidden = false;
+    if (typeof editSlot.scrollIntoView === 'function') editSlot.scrollIntoView({ block: 'center' });
+  };
 
-  const cta = el('button', 'btn btn--primary btn--block tap', t('onboarding.cta'));
-  cta.type = 'button';
-  wrap.appendChild(cta);
-
-  // 신뢰 카피("기기에만 저장") + 개인정보처리방침 링크(하단).
-  wrap.appendChild(el('p', 't-caption t-faint', t('onboarding.trust')));
-  const privacy = el('a', 't-caption t-muted', t('settings.privacy'));
-  privacy.href = '#/legal/privacy';
-  wrap.appendChild(privacy);
-
-  cta.addEventListener('click', () => {
+  function onStart() {
     const { birth } = input.read();
     const nickname = nameInput.value;
     if (!birth) {
       note.hidden = false;
       note.textContent = t('onboarding.birthRequired');
+      openEditor(t('birth.label'), input.el); // 필수 생일 미입력 → 즉시 편집 열기(막다른 길 방지)
       return;
     }
     if (!input.isValid()) {
       note.hidden = false;
       note.textContent = t('birth.invalid');
+      openEditor(t('birth.label'), input.el);
       return;
     }
     // 연령 게이트 통합: 만 나이 < minAge → 차단(홈 진입 금지). VN 16세는 config seam(이번 스코프 KR).
@@ -5740,7 +5724,18 @@ function renderOnboardingProfile(root, minAge, onDone) {
     confirmAge(); // 연령 게이트 통합 완료 표식(재방문 시 온보딩 재노출 방지 · 회귀 0)
     // P8 완료: Finch식 환영 마이크로 카피 1줄(부드러운 페이드) → 홈. reduced-motion 시 즉시.
     showWelcome(root, onDone);
-  });
+  }
+
+  function draw() {
+    mountOnboarding(moduleEl, readCtx(), {
+      onEditBirth: () => openEditor(t('birth.label'), input.el),
+      onEditName: () => openEditor(t('onboarding.nameRow'), nameInput),
+      onEditGender: () => openEditor(t('onboarding.genderRow'), gsel),
+      onEditHour: () => openEditor(t('onboarding.hourRow'), hourCtl.el),
+      onStart,
+    });
+  }
+  draw();
 
   root.replaceChildren(wrap);
 }
