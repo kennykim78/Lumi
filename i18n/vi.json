@@ -34,7 +34,10 @@
     "close": "Đóng",
     "goHome": "Về trang chủ",
     "backToForm": "← Xem lại",
-    "optional": "(tùy chọn)"
+    "optional": "(tùy chọn)",
+    "edit": "Sửa",
+    "add": "Thêm",
+    "or": "hoặc"
   },
   "nav": {
     "label": "[VI-TODO] 주요 화면 이동",
@@ -47,7 +50,15 @@
     "subtitle": "Chọn thẻ hợp tâm trạng của bạn",
     "greeting": "Chào {name}, hôm nay là {day}",
     "greetingAnon": "Chào bạn, hôm nay là {day}",
-    "weekdays": ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"],
+    "weekdays": [
+      "Chủ Nhật",
+      "Thứ Hai",
+      "Thứ Ba",
+      "Thứ Tư",
+      "Thứ Năm",
+      "Thứ Sáu",
+      "Thứ Bảy"
+    ],
     "moment": "Bây giờ, khoảnh khắc nào đây?",
     "categoryQuestion": "[VI-TODO] 오늘은 어떤 걸 볼까요?",
     "board": {
@@ -325,6 +336,12 @@
         "same": "Ngày đồng khí",
         "neutral": "Ngày bình thường"
       }
+    },
+    "focus": {
+      "present": "Thuyết trình·báo cáo",
+      "collab": "Hợp tác·họp",
+      "decide": "Quyết định·phán đoán",
+      "focus": "Tập trung làm việc"
     }
   },
   "gender": {
@@ -434,7 +451,12 @@
     "newRoom": "Tạo buổi gặp mới",
     "resumeExpired": "Buổi gặp trước đã hết hạn. Hãy bắt đầu lại",
     "ttlNotice": "Phòng này sẽ tự động biến mất sau 6 giờ · chỉ mở ngắn để bảo vệ quyền riêng tư",
-    "myBirthBadge": "Sinh nhật của tôi"
+    "myBirthBadge": "Sinh nhật của tôi",
+    "boardTitle": "Bảng hợp gu cùng nhau",
+    "roomNickname": "Tên gọi trong phòng này",
+    "defaultNickname": "Tên mặc định",
+    "hostTtlHint": "Chủ phòng cũng cùng vào bảng hợp gu · phòng sẽ biến mất sau 6 giờ",
+    "codeInput": "Nhập mã"
   },
   "result": {
     "share": "[VI-TODO] 공유",
@@ -898,5 +920,49 @@
   "offline": {
     "partyUnstable": "[VI-TODO] Kết nối không ổn định. Đang thử kết nối lại",
     "retry": "[VI-TODO] Thử lại"
+  },
+  "identity": {
+    "gender": {
+      "female": "Nữ",
+      "male": "Nam"
+    }
+  },
+  "entry": {
+    "reveal": "Xem hợp gu cùng nhau",
+    "selfPrefillNote": "Xem ngay với thông tin đã lưu · có thể đổi ở phần Sửa",
+    "hourTitle": "Giờ sinh",
+    "hourNote": "Thêm vào sẽ chính xác hơn tới trụ giờ",
+    "pickSaved": "Chọn từ người đã lưu",
+    "today": {
+      "title": "Dòng chảy hôm nay"
+    },
+    "friend": {
+      "tabSelf": "Tôi và bạn",
+      "tabPair": "Bạn và bạn",
+      "selfBadge": "Tôi",
+      "friendBadge": "Bạn",
+      "friendBirth": "Ngày sinh của bạn",
+      "soloNote": "Bắt đầu một mình để xem hợp gu của tôi trước, mời bạn bằng link sau",
+      "pairTitle": "Hợp gu giữa hai người bạn",
+      "pairSub": "Xem hai người bạn hôm nay hợp nhau đến đâu",
+      "pairBirthA": "Ngày sinh bạn A",
+      "pairBirthB": "Ngày sinh bạn B",
+      "pairReveal": "Xem hợp gu hai người bạn",
+      "pairNote": "Tính hợp gu bằng ngày sinh của hai người bạn thay vì của tôi",
+      "aLabel": "A",
+      "bLabel": "B"
+    },
+    "date": {
+      "tag": "Hẹn hò",
+      "title": "Hợp gu rung động hôm nay",
+      "partnerBirth": "Ngày sinh của người ấy",
+      "soloNote": "Xem hợp gu của tôi trước, mời người ấy bằng link sau"
+    },
+    "work": {
+      "tag": "Cuộc họp",
+      "title": "Dòng chảy công việc hôm nay",
+      "focusLabel": "Điều bạn đang bận tâm hôm nay",
+      "reveal": "Xem dòng chảy công việc"
+    }
   }
 }

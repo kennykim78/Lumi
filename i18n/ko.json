@@ -34,7 +34,10 @@
     "close": "닫기",
     "goHome": "홈으로",
     "backToForm": "← 다시 보기",
-    "optional": "(선택)"
+    "optional": "(선택)",
+    "edit": "수정",
+    "add": "추가",
+    "or": "또는"
   },
   "nav": {
     "label": "주요 화면 이동",
@@ -47,7 +50,15 @@
     "subtitle": "느낌에 맞는 카드를 골라보세요",
     "greeting": "{name}님, {day}이에요",
     "greetingAnon": "{day}, 오늘도 반가워요",
-    "weekdays": ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"],
+    "weekdays": [
+      "일요일",
+      "월요일",
+      "화요일",
+      "수요일",
+      "목요일",
+      "금요일",
+      "토요일"
+    ],
     "moment": "지금, 어떤 순간인가요?",
     "categoryQuestion": "오늘은 어떤 걸 볼까요?",
     "board": {
@@ -325,6 +336,12 @@
         "same": "동기의 날",
         "neutral": "무난한 날"
       }
+    },
+    "focus": {
+      "present": "발표·보고",
+      "collab": "협업·회의",
+      "decide": "결정·판단",
+      "focus": "집중 작업"
     }
   },
   "gender": {
@@ -434,7 +451,12 @@
     "newRoom": "새 모임 만들기",
     "resumeExpired": "이전 모임이 만료됐어요. 새로 시작해요",
     "ttlNotice": "이 방은 6시간 뒤 자동으로 사라져요 · 프라이버시를 위해 짧게만 열려요",
-    "myBirthBadge": "내 생일"
+    "myBirthBadge": "내 생일",
+    "boardTitle": "다같이 케미 보드",
+    "roomNickname": "이 방에서 부를 이름",
+    "defaultNickname": "기본 이름",
+    "hostTtlHint": "호스트인 나도 케미 보드에 함께해요 · 방은 6시간 뒤 사라져요",
+    "codeInput": "코드 입력"
   },
   "result": {
     "share": "공유",
@@ -898,5 +920,49 @@
   "offline": {
     "partyUnstable": "연결이 불안정해요. 다시 연결을 시도하는 중이에요",
     "retry": "다시 시도"
+  },
+  "identity": {
+    "gender": {
+      "female": "여성",
+      "male": "남성"
+    }
+  },
+  "entry": {
+    "reveal": "함께 케미 보기",
+    "selfPrefillNote": "저장된 내 정보로 바로 봐요 · 수정에서 바꿀 수 있어요",
+    "hourTitle": "태어난 시각",
+    "hourNote": "넣으면 시주까지 더 정밀해져요",
+    "pickSaved": "저장된 사람에서 불러오기",
+    "today": {
+      "title": "오늘의 흐름"
+    },
+    "friend": {
+      "tabSelf": "나와 친구",
+      "tabPair": "친구와 친구",
+      "selfBadge": "나",
+      "friendBadge": "친",
+      "friendBirth": "친구 생년월일",
+      "soloNote": "혼자 시작하면 내 케미부터 보고, 친구는 링크로 초대해요",
+      "pairTitle": "친구끼리의 케미",
+      "pairSub": "두 친구가 오늘 얼마나 잘 맞는지 봐드려요",
+      "pairBirthA": "친구 A 생년월일",
+      "pairBirthB": "친구 B 생년월일",
+      "pairReveal": "두 친구 케미 보기",
+      "pairNote": "내 정보 대신 두 친구의 생년월일로 케미를 계산해요",
+      "aLabel": "A",
+      "bLabel": "B"
+    },
+    "date": {
+      "tag": "소개팅",
+      "title": "설레는 오늘의 케미",
+      "partnerBirth": "상대 생년월일",
+      "soloNote": "먼저 내 케미부터 보고, 상대는 링크로 초대할 수 있어요"
+    },
+    "work": {
+      "tag": "회의",
+      "title": "오늘의 업무 흐름",
+      "focusLabel": "오늘 신경 쓰이는 것",
+      "reveal": "업무 흐름 보기"
+    }
   }
 }

@@ -58,6 +58,18 @@
   import { workEntryStaticHtml } from '../work-entry.static.js';
   import { boardStaticHtml } from '../board.static.js';
   import { reportCoachStaticHtml } from '../report-coach.static.js';
+  // R3 step3 — 진입 5모듈 바인드 mount(라우팅 미연결 · 직접 mount 테스트).
+  import { mountRoomCreate } from '../room-create.js';
+  import { mountTodayEntry } from '../today-entry.js';
+  import { mountFriendEntry, mountFriendEntryPair } from '../friend-entry.js';
+  import { mountDatingEntry } from '../dating-entry.js';
+  import { mountWorkEntry } from '../work-entry.js';
+
+  const ENTRY_CTX = {
+    selfInitial: '예', selfName: '예나', selfBirth: '1996. 09. 08', selfGender: 'female',
+  };
+  const ROOM_CREATE_CTX = { hostInitial: '예', hostName: '예나', hostBirth: '1994. 07. 22' };
+  const FRIEND_PAIR_CTX = { birthA: '1994-05-20', savedHint: '태호 · 지훈 …' };
 
   const TODAY_CTX = {
     wheelTitle: '오행 밸런스', wheelHub: '균형', copyLabel: '한 문장 복사',
@@ -139,6 +151,13 @@
     'work-entry':           (r) => { r.innerHTML = workEntryStaticHtml(); },
     'board':                (r) => { r.innerHTML = boardStaticHtml(); },
     'report-coach':         (r) => { r.innerHTML = reportCoachStaticHtml(); },
+    // R3 step3 — 바인드 mount 버전(정적 픽셀 + 값·핸들러 배선). static 은 위 -entry 키로 유지.
+    'room-create-bound':       (r) => mountRoomCreate(r, ROOM_CREATE_CTX, h),
+    'today-entry-bound':       (r) => mountTodayEntry(r, ENTRY_CTX, h),
+    'friend-entry-bound':      (r) => mountFriendEntry(r, ENTRY_CTX, h),
+    'friend-entry-pair-bound': (r) => mountFriendEntryPair(r, FRIEND_PAIR_CTX, h),
+    'dating-entry-bound':      (r) => mountDatingEntry(r, ENTRY_CTX, h),
+    'work-entry-bound':        (r) => mountWorkEntry(r, ENTRY_CTX, h),
   };
   const s = new URLSearchParams(location.search).get('s') || 'today';
   const root = document.getElementById('root');

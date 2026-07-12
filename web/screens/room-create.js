@@ -12,12 +12,14 @@
 //
 // ── ctx 계약 (step4 라우터가 채움) ──────────────────────────────
 //   hostInitial  string  호스트 아바타 이니셜(표시명 첫 글자)
+//   hostName     string  표시명(부를 이름 · 기본 이름)
 //   hostBirth    string  표시용 생년월일 "1994. 07. 22"
-//   nickname     string  부를 이름(선택 · 미입력은 힌트 대체는 step4 소관)
+//   hostHour?    number  생시(선택 · 표시 미사용, 미래 슬롯)
 //
 // mountRoomCreate(container, ctx, handlers): innerHTML → data-act 배선.
-//   handlers = { onBack, onEditNickname, onCreate, onJoinCode }.
+//   handlers = { onBack, onEditInfo, onEditNickname, onCreate, onJoinCode }.
 //   (step4: onCreate = api/room.php create → 대기실 · onJoinCode = 코드 합류 폼.) 여기선 호출만.
+//   onEditInfo = 내 정보 수정(#/settings) · onEditNickname = 방 별명 편집. onEditInfo 는 신규 optional(회귀 0).
 
 import { t } from '../i18nClient.js';
 
@@ -38,28 +40,31 @@ function esc(v) {
  */
 export function roomCreateHtml(ctx) {
   const c = ctx || {};
+  const nickname = c.hostName != null && c.hostName !== '' ? esc(c.hostName) : t('birth.nicknameShort');
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
-        <div style="background:linear-gradient(var(--situation-party),rgba(249,232,214,0));padding:32px 24px 6px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${t('party.title')}</span><span style="width:18px;"></span></div>
-          <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:6px;">
-            <span style="position:relative;width:60px;height:60px;display:inline-block;"><svg viewBox="0 0 54 54" width="60" height="60"><line x1="27" y1="10.5" x2="27" y2="3" stroke="var(--illus-curry-body)" stroke-width="2.6" stroke-linecap="round"/><line x1="38.67" y1="15.33" x2="43.97" y2="10.03" stroke="var(--illus-curry-body)" stroke-width="2.6" stroke-linecap="round"/><line x1="43.5" y1="27" x2="51" y2="27" stroke="var(--illus-curry-body)" stroke-width="2.6" stroke-linecap="round"/><line x1="38.67" y1="38.67" x2="43.97" y2="43.97" stroke="var(--illus-curry-body)" stroke-width="2.6" stroke-linecap="round"/><line x1="27" y1="43.5" x2="27" y2="51" stroke="var(--illus-curry-body)" stroke-width="2.6" stroke-linecap="round"/><line x1="15.33" y1="38.67" x2="10.03" y2="43.97" stroke="var(--illus-curry-body)" stroke-width="2.6" stroke-linecap="round"/><line x1="10.5" y1="27" x2="3" y2="27" stroke="var(--illus-curry-body)" stroke-width="2.6" stroke-linecap="round"/><line x1="15.33" y1="15.33" x2="10.03" y2="10.03" stroke="var(--illus-curry-body)" stroke-width="2.6" stroke-linecap="round"/><circle cx="27" cy="27" r="16" fill="var(--mascot-sun-body)"/><circle cx="21.25" cy="24.25" r="2.25" fill="var(--mascot-sun-ink)"/><circle cx="32.25" cy="24.25" r="2.25" fill="var(--mascot-sun-ink)"/><ellipse cx="19" cy="30" rx="3" ry="2" fill="var(--mascot-sun-cheek)"/><ellipse cx="35" cy="30" rx="3" ry="2" fill="var(--mascot-sun-cheek)"/><path d="M22 27 Q27 33 32 27" fill="none" stroke="var(--mascot-sun-ink)" stroke-width="2" stroke-linecap="round"/></svg></span>
-            <div style="text-align:center;"><h1 style="font-size:24px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">${t('party.title')}</h1><div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${t('party.intro')}</div></div>
+        <div style="background:linear-gradient(var(--situation-party),rgba(249,232,214,0));padding:30px 24px 8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-accent-warm);font-weight:600;">${t('party.title')}</span><span style="width:18px;"></span></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:6px;">
+            <span style="position:relative;width:60px;height:60px;flex:none;display:inline-block;"><svg viewBox="0 0 54 54" width="60" height="60" role="img" aria-hidden="true"><line x1="27" y1="10.5" x2="27" y2="3" stroke="var(--mascot-sun-ray)" stroke-width="2.6" stroke-linecap="round"/><line x1="38.67" y1="15.33" x2="43.97" y2="10.03" stroke="var(--mascot-sun-ray)" stroke-width="2.6" stroke-linecap="round"/><line x1="43.5" y1="27" x2="51" y2="27" stroke="var(--mascot-sun-ray)" stroke-width="2.6" stroke-linecap="round"/><line x1="38.67" y1="38.67" x2="43.97" y2="43.97" stroke="var(--mascot-sun-ray)" stroke-width="2.6" stroke-linecap="round"/><line x1="27" y1="43.5" x2="27" y2="51" stroke="var(--mascot-sun-ray)" stroke-width="2.6" stroke-linecap="round"/><line x1="15.33" y1="38.67" x2="10.03" y2="43.97" stroke="var(--mascot-sun-ray)" stroke-width="2.6" stroke-linecap="round"/><line x1="10.5" y1="27" x2="3" y2="27" stroke="var(--mascot-sun-ray)" stroke-width="2.6" stroke-linecap="round"/><line x1="15.33" y1="15.33" x2="10.03" y2="10.03" stroke="var(--mascot-sun-ray)" stroke-width="2.6" stroke-linecap="round"/><circle cx="27" cy="27" r="16" fill="var(--mascot-sun-body)"/><circle cx="21.25" cy="24.25" r="2.25" fill="var(--mascot-sun-ink)"/><circle cx="32.25" cy="24.25" r="2.25" fill="var(--mascot-sun-ink)"/><ellipse cx="19" cy="30" rx="3" ry="2" fill="var(--mascot-sun-cheek)"/><ellipse cx="35" cy="30" rx="3" ry="2" fill="var(--mascot-sun-cheek)"/><path d="M22 27 Q27 33 32 27" fill="none" stroke="var(--mascot-sun-ink)" stroke-width="2" stroke-linecap="round"/></svg></span>
+            <div style="text-align:center;"><h1 style="font-size:23px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">${t('party.boardTitle')}</h1><div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${t('party.intro')}</div></div>
           </div>
         </div>
-        <div style="padding:22px 24px 26px;display:flex;flex-direction:column;gap:16px;">
-          <div style="background:var(--color-surface);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:12px;">
-            <div style="width:38px;height:38px;border-radius:50%;background:var(--token-mid-bg);color:var(--element-earth);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;">${esc(c.hostInitial)}</div>
-            <div style="flex:1;"><div style="font-size:15px;font-weight:600;">${t('party.hostLabel')}</div><div style="font-size:12px;color:var(--color-text-muted);margin-top:1px;">${esc(c.hostBirth)}</div></div>
-            <span style="font-size:12px;color:var(--element-wood);background:var(--token-good-bg);padding:4px 10px;border-radius:999px;font-weight:600;">${t('party.myBirthBadge')}</span>
+        <div style="padding:20px 24px 26px;display:flex;flex-direction:column;gap:16px;">
+          <div>
+            <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:9px;">${t('settings.myInfo')}</div>
+            <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:13px;">
+              <div style="width:40px;height:40px;border-radius:50%;background:var(--token-mid-bg);color:var(--home-hero-cta-bg);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex:none;">${esc(c.hostInitial)}</div>
+              <div style="flex:1;"><div style="font-size:15px;font-weight:600;">${esc(c.hostName)} <span style="font-size:12px;color:var(--color-accent-warm);background:var(--situation-party);padding:2px 8px;border-radius:999px;font-weight:600;margin-left:2px;">${t('party.hostBadge')}</span></div><div style="font-size:13px;color:var(--color-text-muted);margin-top:1px;">${esc(c.hostBirth)}</div></div>
+              <span data-act="editInfo" role="button" style="font-size:13px;color:var(--home-hero-cta-bg);font-weight:600;cursor:pointer;">${t('common.edit')}</span>
+            </div>
           </div>
           <div>
-            <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:9px;">${t('birth.nickname')} <span style="color:var(--color-text-faint);">${t('common.optional')}</span></div>
-            <div data-act="editNickname" role="button" style="background:var(--color-surface);border-radius:18px;padding:15px 20px;display:flex;align-items:center;cursor:pointer;"><span style="font-size:16px;flex:1;color:var(--color-text-faint);">${esc(c.nickname != null && c.nickname !== '' ? c.nickname : t('birth.nicknameShort'))}</span></div>
+            <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:9px;">${t('party.roomNickname')} <span style="color:var(--color-text-faint);">${t('common.optional')}</span></div>
+            <div data-act="editNickname" role="button" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:15px 20px;display:flex;align-items:center;cursor:pointer;"><span style="font-size:16px;flex:1;">${nickname}</span><span style="font-size:13px;color:var(--color-text-faint);">${t('party.defaultNickname')}</span></div>
           </div>
-          <div style="font-size:12px;color:var(--color-text-faint);text-align:center;">${t('party.hostBirthHint')}</div>
-          <button data-act="create" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('party.create')}</button>
-          <div style="text-align:center;font-size:12px;color:var(--color-text-faint);margin-top:2px;">${t('party.haveCode')}</div>
-          <button data-act="joinCode" style="width:100%;background:var(--color-surface);border:none;color:var(--color-text);font-size:15px;font-weight:600;padding:14px;border-radius:999px;cursor:pointer;">${t('party.join')}</button>
+          <div style="font-size:12px;color:var(--color-text-faint);text-align:center;line-height:1.5;">${t('party.hostTtlHint')}</div>
+          <button data-act="create" style="width:100%;background:var(--home-hero-cta-bg);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('party.create')}</button>
+          <button data-act="joinCode" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:15px;font-weight:600;padding:14px;border-radius:999px;cursor:pointer;">${t('party.codeInput')}</button>
         </div>
       </div>`;
 }
@@ -68,7 +73,7 @@ export function roomCreateHtml(ctx) {
  * 컨테이너에 렌더 + data-act 배선.
  * @param {HTMLElement} container
  * @param {object} ctx roomCreateHtml ctx 계약
- * @param {{onBack?:Function,onEditNickname?:Function,onCreate?:Function,onJoinCode?:Function}} [handlers]
+ * @param {{onBack?:Function,onEditInfo?:Function,onEditNickname?:Function,onCreate?:Function,onJoinCode?:Function}} [handlers]
  */
 export function mountRoomCreate(container, ctx, handlers = {}) {
   container.innerHTML = roomCreateHtml(ctx);
@@ -77,6 +82,7 @@ export function mountRoomCreate(container, ctx, handlers = {}) {
     if (el && typeof fn === 'function') el.addEventListener('click', fn);
   };
   wire('[data-act="back"]', handlers.onBack);
+  wire('[data-act="editInfo"]', handlers.onEditInfo);
   wire('[data-act="editNickname"]', handlers.onEditNickname);
   wire('[data-act="create"]', handlers.onCreate);
   wire('[data-act="joinCode"]', handlers.onJoinCode);
