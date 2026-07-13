@@ -1667,7 +1667,9 @@ function buildTodayCtx({ daily, self, date, birth, scenarioPack }) {
   const profile = sajuProfile(birth);
   const counts = profile && profile.counts ? profile.counts : {};
   const statusKey = wheelStatusKey(counts);
-  const balanceWord = statusKey ? t('signal.wheel.status.' + statusKey) : '';
+  // 도넛 허브 강조어 = 짧은 상태어(컴프 1d "안정적"). 긴 상태 문장은 카드 부제(balanceSub)로.
+  //   (이전엔 긴 문장을 허브에 넣어 84px 홀을 넘쳐 오버플로 — V6-6 A 수정.)
+  const balanceWord = statusKey ? t('signal.wheel.word.' + statusKey) : '';
 
   const meet = personToMeet(self, date); // {zodiac,element}
   const topPerson = todayMeetTopPersonData(self, date);
@@ -1723,7 +1725,7 @@ function buildTodayCtx({ daily, self, date, birth, scenarioPack }) {
       water: Math.max(0, Math.round(Number(counts.water) || 0)),
     },
     balanceWord,
-    balanceSub: t('today.elementBalanceSub'),
+    balanceSub: statusKey ? t('signal.wheel.status.' + statusKey) : t('today.elementBalanceSub'),
     meet: topPerson
       ? {
           name: topPerson.nickname,

@@ -53,7 +53,10 @@ function birthOverlayBox(role, { primaryBorder, prefill } = {}) {
     : '';
   const txt = prefill ? esc(prefill).replace(/-/g, '.') : 'YYYY.MM.DD';
   const color = prefill ? 'var(--color-text)' : 'var(--color-text-faint)';
-  return `<div style="position:relative;background:var(--color-surface);border:${border};border-radius:18px;padding:15px 20px;display:flex;align-items:baseline;gap:6px;"><span data-role="${role}Text" style="font-size:26px;font-weight:300;color:${color};">${txt}</span>${cursor}<input type="date" data-role="${role}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;border:none;cursor:pointer;"></div>`;
+  // 프리필 시 오버레이 표시(txt)뿐 아니라 실제 <input type=date> value 도 세팅해야 read()·검증이 통과한다
+  //   (누락 시 화면엔 날짜가 보이지만 input.value='' → "미래 날짜" 오검증으로 reveal 실패). #/couple?p= 프리셀렉트 계약.
+  const valAttr = prefill ? ` value="${esc(prefill)}"` : '';
+  return `<div style="position:relative;background:var(--color-surface);border:${border};border-radius:18px;padding:15px 20px;display:flex;align-items:baseline;gap:6px;"><span data-role="${role}Text" style="font-size:26px;font-weight:300;color:${color};">${txt}</span>${cursor}<input type="date" data-role="${role}"${valAttr} style="position:absolute;inset:0;width:100%;height:100%;opacity:0;border:none;cursor:pointer;"></div>`;
 }
 
 /* ─────────────────────────  8c · 나와 친구  ───────────────────────── */

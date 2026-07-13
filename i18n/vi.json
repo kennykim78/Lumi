@@ -569,6 +569,11 @@
         "balanced": "[VI-TODO] 오늘은 기운이 고르게 안정적이에요",
         "mixed": "[VI-TODO] 여러 기운이 적당히 섞여 흐르는 날이에요",
         "leaning": "[VI-TODO] 한쪽 기운이 강하게 기울어 있어요"
+      },
+      "word": {
+        "balanced": "[VI-TODO] 안정적",
+        "mixed": "[VI-TODO] 섞임",
+        "leaning": "[VI-TODO] 치우침"
       }
     },
     "coworker": {
