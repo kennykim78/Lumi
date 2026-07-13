@@ -347,7 +347,7 @@ function renderJoinedPair(root, roomId, room) {
   // R3 step4: 승인 컴프(join-pair) 바인드 모듈에 위임 — 순수 대기(핸들러 0). 완성 전이는 host 소유.
   //   프라이버시: 표시명(hostName)만 유입 — 원시 id/생일 미유입(모듈 ctx 계약).
   const wrap = el('section', 'stack--loose stack');
-  const moduleEl = el('div');
+  const moduleEl = el('div', 'screen-bleed'); // 컴프 풀블리드 소프트잠금 합류 → .app 거터 탈출
   wrap.appendChild(moduleEl);
   mountJoinPair(moduleEl, { partnerName: hostName });
   root.replaceChildren(wrap);
@@ -377,7 +377,7 @@ function renderJoinedParty(root, roomId) {
 
   // R3 step4: join-waiting 컴프 바인드 모듈 슬롯(합류 헤더 + 로스터 + 보드 열기 + 본체 다리).
   //   폴링 tick 마다 members ctx 로 재mount(renderPeople draw 위임 패턴). 로직은 host 소유.
-  const moduleEl = el('div');
+  const moduleEl = el('div', 'screen-bleed'); // 컴프 풀블리드 합류 대기 → .app 거터 탈출
   wrap.appendChild(moduleEl);
 
   const boardSlot = el('div', 'stack');
@@ -541,8 +541,10 @@ function renderForm(root, roomId) {
   //   생일 오버레이·닉네임 카드·합류 CTA 를 모듈이 소유. ★ 무설치 합류 로직(검증·joinRoom·재입장 dedup)
   //   은 불변 — onJoin 으로 위임만.
   const wrap = el('section', 'stack');
+  const host = el('div', 'screen-bleed'); // 컴프 풀블리드 합류 폼 → .app 거터 탈출(.stack flex 자식 stretch)
+  wrap.appendChild(host);
   const form = mountJoinForm(
-    wrap,
+    host,
     { showCodeInput: !roomId, max: todayStr() }, // 딥링크(roomId)=코드 생략(roomId 로 join)·수동=코드 input
     {
       onJoin: async ({ code, birth: b, nickname, valid }) => {

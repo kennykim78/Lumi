@@ -77,6 +77,14 @@ svg {
   min-height: 100vh;
 }
 
+/* 컴프 풀블리드 진입 모듈(self-contained bg + 내부 24px 패딩) 호스트: .app 상단/좌우 거터를
+   음수마진으로 탈출해 화면 끝까지 채운다(.mood-header 선례). .stack flex 열의 stretch 가
+   음수 inline 마진만큼 폭을 늘려 430px 풀폭이 된다. 하단 패딩(탭바 여유)은 보존. */
+.screen-bleed {
+  margin-top: calc(-1 * var(--space-2xl));
+  margin-inline: calc(-1 * var(--space-xl));
+}
+
 /* 세로 스택(기본 흐름). */
 .stack {
   display: flex;

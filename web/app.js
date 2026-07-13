@@ -2050,7 +2050,7 @@ function renderToday() {
       selfName: selfDisplay,
       selfBirth: getSelfBirth().replace(/-/g, '. '),
     };
-    const formHost = el('div');
+    const formHost = el('div', 'screen-bleed'); // 컴프 풀블리드 진입 모듈 → .app 거터 탈출
     wrap.appendChild(formHost);
     const goHome = () => { location.hash = '#/'; };
     const goSettings = () => { location.hash = '#/settings'; };
@@ -2686,7 +2686,7 @@ function renderCoupleEntry(situation, query = {}) {
   const rv = createResultView(wrap, { situation, bareResult: true });
   const resultSlot = rv.resultSlot;
 
-  const formHost = el('div');
+  const formHost = el('div', 'screen-bleed'); // 컴프 풀블리드 궁합 진입(friend/dating) → .app 거터 탈출
   wrap.appendChild(formHost);
   const note = el('p', 'form-note');
   note.hidden = true;
@@ -3580,7 +3580,7 @@ function reportCta(pairKey, pair) {
   //   기기고지를 소유. ★ 결제 시퀀스(createReport→mock-pay→getReport→reportResult)는 바이트 불변 —
   //   모듈 pay 버튼(data-act=pay) → onPay(doPay) 로 위임만. 퍼널·가격·claimToken 경계 무변경.
   const box = el('section', 'stack');
-  const previewHost = el('div');
+  const previewHost = el('div', 'screen-bleed'); // 컴프 풀블리드 리포트 프리뷰 → .app 거터 탈출
   box.appendChild(previewHost);
 
   const status = el('p', 'form-note');
@@ -4362,7 +4362,7 @@ function renderPartyResume() {
  */
 function renderPartyCreateComp() {
   const wrap = el('section', 'stack--loose stack');
-  const formHost = el('div');
+  const formHost = el('div', 'screen-bleed'); // 컴프 풀블리드 방 만들기 → .app 거터 탈출
   wrap.appendChild(formHost);
   const note = el('p', 'form-note');
   note.hidden = true;
@@ -4562,7 +4562,7 @@ function mountHostRoom(slot, roomId, code) {
   // R3(6b 재설계) — 컴프 room-waiting 대기실 셸(모듈)로 렌더. 폴링·보드열기·저장 로직은 불변,
   //   셸만 애드혹 el() 구성 → 컴프충실 모듈 배선으로 교체. 반응 영역(로스터·카운트·소환)은
   //   폴링이 roomWaiting.update()로 갱신, spicy 토글은 setSpicy()로 상태 반영.
-  const moduleHost = el('div');
+  const moduleHost = el('div', 'screen-bleed'); // 컴프 풀블리드 대기실 → .app 거터 탈출
 
   // 오케스트레이션 층(컴프 대기실 아트보드 밖): 연결 배너·게이트 안내·보드 슬롯.
   // O5: 연결 불안정 배너(파티=네트워크 필수). 폴링 N회 연속 실패 시 노출·재시도(poke)·복구 시 자동 재개.
@@ -6022,7 +6022,7 @@ function renderOnboardingProfile(root, minAge, onDone) {
   const wrap = el('section', 'onboarding-profile fade-in stack--loose stack');
 
   // (a) 모듈 display 마운트 지점 + (b) 편집 컨트롤 리빌 슬롯 + (c) 검증 노트.
-  const moduleEl = el('div');
+  const moduleEl = el('div', 'screen-bleed'); // 컴프 풀블리드 온보딩 → .app 거터 탈출
   wrap.appendChild(moduleEl);
   const editSlot = el('div', 'card stack');
   editSlot.hidden = true;
