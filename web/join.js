@@ -27,7 +27,6 @@ import { startPolling } from './poller.js';
 import { loadEnginePack } from './contentClient.js';
 import { computeBoard, BoardView, displayPeople } from './boardView.js';
 import { buildSnapshot, saveHistory } from './history.js';
-import { Roster } from './ui/Roster.js';
 import { Mascot, mascotForSituation } from './ui/mascot.js';
 import { ConnectionBanner } from './ui/ConnectionBanner.js';
 import { ShareCard } from './ui/ShareCard.js';
@@ -38,6 +37,12 @@ import { joinUrlFor, appUrlFor } from './urls.js';
 import { upgradePersonBirth } from './savedPeople.js';
 
 import { BirthInput } from './ui/BirthInput.js';
+
+// R3 step4 배선 — 승인된 컴프 바인드 모듈(join-pair/join-waiting). host 가 ctx/handlers·폴링을
+//   소유하고 모듈은 마크업+data-act 배선만(app.js today/people 위임 패턴 정합).
+//   join-form 은 미배선(보류): 모듈 code 필드가 표시 전용(수동 입력·딥링크 단코드 미해결) — 아래 보고.
+import { mountJoinPair } from './screens/join-pair.js';
+import { mountJoinWaiting } from './screens/join-waiting.js';
 
 // 포팅 경계 seam: 합류 후 보드(2b)에서 동일 engine/ 사용. person 파생 계약은 백엔드가 birth 저장.
 void getCountry;
@@ -271,14 +276,29 @@ function renderRoomGone(root, roomId, errorCode) {
   root.replaceChildren(wrap);
 }
 
-/** 게스트 로스터(폴링 tick 마다 교체). */
-function guestRoster(members) {
-  return Roster({
-    members,
-    title: t('party.rosterTitle'),
-    countLabel: (n) => t('party.rosterCount', { count: n }),
-    anonymous: t('party.title'),
-    waiting: t('party.waitingMembers'),
+/** 표시명 첫 글자(아바타 이니셜 · 유니코드 안전 · 빈값 폴백). */
+function memberInitial(name) {
+  const s = String(name == null ? '' : name).trim();
+  return s ? Array.from(s)[0] : '·';
+}
+
+/**
+ * R3 step4: 폴링 로스터 → join-waiting 모듈 ctx.members shape 로 파생.
+ *   name = 닉네임 또는 익명 폴백(party.title · guestRoster 정합) · isHost/isMe = id 대조(표시만).
+ * @param {Array} members 폴링 room.members
+ * @param {string|null} hostId 방장 memberId
+ * @param {string|null} meId 이 게스트의 memberId(recallMember)
+ * @returns {Array<{initial,name,isHost,isMe}>}
+ */
+function toWaitingMembers(members, hostId, meId) {
+  return (Array.isArray(members) ? members : []).map((m) => {
+    const name = (m && m.nickname) || t('party.title');
+    return {
+      initial: memberInitial(name),
+      name,
+      isHost: !!(hostId && m && m.id === hostId),
+      isMe: !!(meId && m && m.id === meId),
+    };
   });
 }
 
@@ -324,10 +344,12 @@ function renderJoinedPair(root, roomId, room) {
   const host = members.find((m) => m && m.id === room.hostId);
   const hostName = host && host.nickname ? host.nickname : t('people.anonymous');
 
+  // R3 step4: 승인 컴프(join-pair) 바인드 모듈에 위임 — 순수 대기(핸들러 0). 완성 전이는 host 소유.
+  //   프라이버시: 표시명(hostName)만 유입 — 원시 id/생일 미유입(모듈 ctx 계약).
   const wrap = el('section', 'stack--loose stack');
-  wrap.appendChild(el('h1', 't-h1', t('join.pair.title')));
-  wrap.appendChild(el('p', 't-body-relaxed t-muted', t('join.pair.body', { name: hostName })));
-  wrap.appendChild(el('p', 't-caption t-faint', t('join.pair.note')));
+  const moduleEl = el('div');
+  wrap.appendChild(moduleEl);
+  mountJoinPair(moduleEl, { partnerName: hostName });
   root.replaceChildren(wrap);
 }
 
@@ -341,10 +363,9 @@ function renderJoinedPair(root, roomId, room) {
  */
 function renderJoinedParty(root, roomId) {
   const wrap = el('section', 'stack--loose stack');
-  wrap.appendChild(el('h1', 't-h1', t('join.joined')));
-  wrap.appendChild(el('p', 't-body-relaxed t-muted', t('join.waiting')));
 
   // O5: 연결 불안정 배너(파티=네트워크 필수). 폴링 N회 실패 시 노출·재시도(poke)·복구 시 자동 재개.
+  //   배너는 모듈 밖 sibling(모듈은 컴프 join-waiting = 로스터·보드열기·본체다리만 소유 · §5 미변경).
   const connBanner = ConnectionBanner({
     message: t('offline.partyUnstable'),
     retryLabel: t('offline.retry'),
@@ -354,14 +375,10 @@ function renderJoinedParty(root, roomId) {
   });
   wrap.appendChild(connBanner.el);
 
-  const rosterSlot = el('div', 'stack');
-  rosterSlot.replaceChildren(guestRoster([]));
-  wrap.appendChild(rosterSlot);
-
-  const openBtn = el('button', 'btn btn--primary btn--block tap', t('party.openBoard'));
-  openBtn.type = 'button';
-  openBtn.disabled = true;
-  wrap.appendChild(openBtn);
+  // R3 step4: join-waiting 컴프 바인드 모듈 슬롯(합류 헤더 + 로스터 + 보드 열기 + 본체 다리).
+  //   폴링 tick 마다 members ctx 로 재mount(renderPeople draw 위임 패턴). 로직은 host 소유.
+  const moduleEl = el('div');
+  wrap.appendChild(moduleEl);
 
   const boardSlot = el('div', 'stack');
   wrap.appendChild(boardSlot);
@@ -370,14 +387,27 @@ function renderJoinedParty(root, roomId) {
   const shareSlot = el('div', 'stack');
   wrap.appendChild(shareSlot);
 
-  // C1 게스트→앱 본체 다리 자리(보드 열기 후 채움). 바이럴 종착점이 이탈로 끝나지 않게 1개만.
-  const bridgeSlot = el('div', 'stack');
-  wrap.appendChild(bridgeSlot);
-
   root.replaceChildren(wrap);
 
   let latestRoom = { id: roomId, members: [] };
   let boardOpen = false;
+  const meId = recallMember(roomId);
+
+  // C1 게스트→앱 본체 다리(모듈 appBridge): "내 오늘 케미 보러 가기" → yeona 본체 착지(이탈 방지).
+  const appBridge = () => { location.href = appUrlFor('#/today'); };
+
+  // 로스터 모듈 재mount(폴링 tick·보드 열기 후 공통). waiting=보드 미개봉 시 펄스 행 노출.
+  const renderWaiting = () => {
+    mountJoinWaiting(
+      moduleEl,
+      {
+        members: toWaitingMembers(latestRoom.members, latestRoom.hostId, meId),
+        count: (latestRoom.members || []).length,
+        waiting: !boardOpen,
+      },
+      { onOpenBoard: openBoard, onAppBridge: appBridge }
+    );
+  };
 
   stopGuestPoll();
   _guestPoll = startPolling(() => getRoom(roomId), {
@@ -396,8 +426,7 @@ function renderJoinedParty(root, roomId) {
       }
       if (!room || isError(room) || !Array.isArray(room.members)) return;
       latestRoom = room;
-      rosterSlot.replaceChildren(guestRoster(room.members));
-      if (!boardOpen) openBtn.disabled = room.members.length < MIN_BOARD_MEMBERS;
+      if (!boardOpen) renderWaiting();
     },
     // 폴링 throw(오프라인/불안정망) N회 연속 → 안내 배너(폴러는 백오프하며 계속 재시도).
     onError: (_err, failCount) => {
@@ -405,11 +434,11 @@ function renderJoinedParty(root, roomId) {
     },
   });
 
-  const openBoard = async () => {
+  async function openBoard() {
     if (latestRoom.members.length < MIN_BOARD_MEMBERS) return;
     boardOpen = true;
     stopGuestPoll(); // reveal 시 폴링 정지(로스터 확정).
-    openBtn.disabled = true;
+    renderWaiting(); // 펄스 행 제거(waiting=false) · 로스터 확정 반영.
     trackBoardGenerate(latestRoom.members.length);
 
     const pack = await loadEnginePack(getLanguage());
@@ -494,16 +523,11 @@ function renderJoinedParty(root, roomId) {
     // 게스트 9:16 공유카드(재초대 QR — 바이럴). join 문서는 라우터 없어 인라인 렌더.
     shareSlot.replaceChildren(guestShareSection(displayBoard, latestRoom.id));
 
-    // C1: 보드 완결 후 yeona 본체(index) 진입 다리 1개(고스트 — 공유 primary 와 이중 primary 회피).
-    //   게스트의 온램프: 무설치 게스트가 "내 오늘 케미"로 앱 본체에 착지(바이럴 종착점 이탈 방지).
-    const bridge = el('a', 'btn btn--ghost btn--block tap', t('join.appBridge'));
-    bridge.href = appUrlFor('#/today');
-    bridgeSlot.replaceChildren(bridge);
+    // C1 게스트→앱 본체 다리 = 모듈 appBridge(항상 노출 · 컴프 join-waiting). 별도 bridgeSlot 불요.
+  }
 
-    openBtn.textContent = t('party.reopen');
-    openBtn.disabled = false;
-  };
-  openBtn.addEventListener('click', openBoard);
+  // 초기 로스터(합류 직후 폴링 전 · 자기 자신만 · 컴프 헤더·본체다리 즉시 노출).
+  renderWaiting();
 
   // 문서 언로드 시 폴링 정리(누수 0).
   if (typeof window !== 'undefined') {

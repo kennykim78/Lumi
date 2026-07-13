@@ -73,6 +73,10 @@ import { mountCurious } from './screens/curious-result.js';
 // R3 step4 — 온보딩(컴프 4b) 바인드 모듈. host(renderOnboardingProfile)가 컨트롤·값·13+ 게이트를
 //   소유하고, 모듈은 마크업+data-act(display 행 + › 편집) 배선만.
 import { mountOnboarding } from './screens/onboarding.js';
+// R3 step4 — 진입 폼(컴프 8c/8c2/8d/room-create) 바인드 모듈. 라우터가 mount + 핸들러 주입.
+import { mountDatingEntry } from './screens/dating-entry.js';
+import { mountFriendEntry, mountFriendEntryPair } from './screens/friend-entry.js';
+import { mountRoomCreate } from './screens/room-create.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, getPackVersion } from './contentClient.js';
 import { memo } from './engineCache.js';
@@ -2494,11 +2498,319 @@ async function softRevealFull(room, resultSlot, situation) {
   markCoreComplete(); // 풀버전 해금 = 궁합 결과 도달 → drop_off 해제
 }
 
+/* ══════════════════════════════════════════════════════════════════════
+ * R3 step4 — 진입 폼(8c/8c2/8d) 라우터 연결. 컴프 엔트리 모듈이 입력 UI를 소유하고,
+ * onSubmit/onSoloStart 핸들러가 기존 reveal 경로(결과 4종 바인드 모듈·저장·리포트·소프트잠금)를
+ * 재사용한다. 기존 renderCouple 기본/폴백 경로는 무접촉(프리즈) — 이 경로는 신규 격리 코드.
+ * ══════════════════════════════════════════════════════════════════════ */
+
+/* 엔트리 모듈은 BirthInput.isValid()를 제공하지 않으므로(투명 date 오버레이) 문자열 검증.
+ * 형식·미래 차단(P0-2)·연도 하한·실재 날짜(윤달 등) 확인. */
+function isPlausibleBirth(v) {
+  const s = String(v || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  if (s > todayStr()) return false; // 미래 생일 차단
+  const [y, m, d] = s.split('-').map(Number);
+  if (y < 1900) return false;
+  const dt = new Date(s + 'T00:00:00');
+  return dt.getFullYear() === y && dt.getMonth() + 1 === m && dt.getDate() === d;
+}
+
+/* 엔트리 오버레이(투명 date) 값 읽기/채우기 — friend-entry.js/dating-entry.js data-role 규약. */
+function readEntryOverlay(host, role) {
+  const i = host.querySelector(`[data-role="${role}"]`);
+  return i ? i.value.trim() : '';
+}
+function setEntryOverlay(host, role, birth) {
+  const i = host.querySelector(`[data-role="${role}"]`);
+  const txt = host.querySelector(`[data-role="${role}Text"]`);
+  if (i && birth) i.value = birth;
+  if (txt && birth) {
+    txt.textContent = String(birth).replace(/-/g, '.');
+    txt.style.color = 'var(--color-text)';
+  }
+}
+
+/**
+ * 엔트리 폼 제출 → 결과. 기존 date/bond reveal 브랜치(L2778~)를 격리 미러 —
+ * 기본 경로(default cta 핸들러) 무접촉(프리즈). displayOnly(8c2 제3자)=저장·리포트·소환·공유 0.
+ * @param {{pa,pb,rawA,rawB,situation,rv,resultSlot,displayOnly?}} args
+ */
+async function revealCoupleEntry({ pa, pb, rawA, rawB, situation, rv, resultSlot, displayOnly = false }) {
+  const pack = await loadPack(getLanguage(), 'chemistry');
+  const enginePack = { chemistry: Array.isArray(pack) ? pack : [] };
+  const axesPack = await loadRelationAxesPack(getLanguage());
+  const ctx = todayStr();
+  const sortedKey = [pa.id, pb.id].sort().join('|');
+  // WAVE B: 캐시 키·엔진 인자에 situation 반영 → 기본 경로와 동일 결정론(오상황 캐시 방지).
+  const pairwise = memo(`couple:${sortedKey}:${ctx}:${situation || ''}`, () =>
+    generatePairwise(pa, pb, ctx, enginePack, situation)
+  );
+  const rax = memo(`relaxes:${sortedKey}:${ctx}:${situation || ''}`, () =>
+    relationAxes(pa, pb, ctx, { 'relation-axes': axesPack || {} }, situation)
+  );
+
+  const premium = flag('premiumEnabled');
+  // 8c2 제3자: 리포트 CTA·저장 억제(프라이버시·불변 #5). date/8c 는 기존과 동일 퍼널.
+  const pairKey = displayOnly ? '' : pairKeyHex(pa.id, pb.id, ctx);
+  const ctaBox = !displayOnly && premium ? reportCta(pairKey, { a: pa, b: pb, ctx, situation }) : null;
+
+  let savePeopleSection = null;
+  if (!displayOnly) {
+    savePeopleSection = el('div', 'stack--tight stack');
+    savePeopleSection.append(
+      saveRowFor({ nickname: rawA.nickname, birth: rawA.birth }, 'result', situation || ''),
+      saveRowFor({ nickname: rawB.nickname, birth: rawB.birth }, 'result', situation || '')
+    );
+  }
+
+  let resultChildren;
+  if (situation === 'bond') {
+    // 친목(3a) 바인드 모듈 — 기본 경로 bond 브랜치와 동일 salt/DRY.
+    const friendCtx = await buildFriendCtx({
+      score: pairwise.score,
+      sortedKey,
+      ctx,
+      partnerName: rawB.nickname,
+      signals: friendMentSignals(pa, pb, ctx, pairwise.score),
+    });
+    const moduleEl = el('div');
+    const friendHandlers = {
+      onBack: rv.back,
+      onCopyMent: () => {
+        copyToClipboard(friendCtx._mentCopy);
+        track('action_ment_copy', { category: 'friend' });
+      },
+    };
+    // 8c(나와 친구)만 소환·성별 활성 — 8c2(제3자)는 friend.js displayOnly가 미출력.
+    if (!displayOnly) {
+      friendHandlers.onSummon = () => {
+        location.hash = '#/party';
+      };
+      friendHandlers.onGender = (kind) => {
+        setSelfGender(kind === 'unset' ? 'skip' : kind);
+        mountFriend(moduleEl, { ...friendCtx, gender: kind }, friendHandlers);
+      };
+    }
+    mountFriend(moduleEl, { ...friendCtx, displayOnly }, friendHandlers);
+    resultChildren = [moduleEl];
+  } else {
+    // 소개팅(3c) 바인드 모듈 — 기본 경로 date 브랜치와 동일(온도·타이밍·공유 teaser 무료 존치).
+    const dailyPack = await loadDailyPeoplePack(getLanguage());
+    const datingCtx = buildDatingCtx({ pairwise, rax, sortedKey, ctx });
+    const moduleEl = el('div');
+    if (ctaBox) ctaBox.hidden = true;
+    const revealReportBox = () => {
+      if (!ctaBox) return;
+      ctaBox.hidden = false;
+      scrollToReportCta(ctaBox);
+    };
+    mountDating(moduleEl, datingCtx, {
+      onBack: rv.back,
+      onCopy: () => {
+        copyToClipboard(t('couple.dateFirstLine'));
+        track('action_ment_copy', { category: 'date' });
+      },
+      onUnlock: () => {
+        track('teaser_unlock_tap', { situation: 'date' });
+        revealReportBox();
+      },
+      onReport: () => {
+        revealReportBox();
+        const btn = ctaBox && ctaBox.querySelector('button.btn--primary, button');
+        if (btn) btn.click();
+      },
+      onShare: () => {
+        shareDateSignalCard(pa);
+      },
+    });
+    resultChildren = [
+      moduleEl,
+      dateTempSection(rax, sortedKey, ctx, axesPack),
+      dateApproachSection(dailyPack, pairwise.band, pa.id, pb.id, ctx),
+      dateSignalShareTeaser(pa),
+    ];
+  }
+  resultChildren.push(savePeopleSection, ctaBox);
+  resultSlot.replaceChildren(...resultChildren.filter(Boolean));
+  markCoreComplete(); // 궁합 결과 도달 → drop_off 해제
+}
+
+/**
+ * S4-1/S4-2 — 소개팅(8d)·친목(8c/8c2) 엔트리 폼 라우팅. self 프로필 보유가 전제(renderCouple 게이트).
+ * bond = 모드 탭(나와 친구 8c ↔ 친구끼리 8c2 · 입력값 보존) · date = 단일 폼(dating-entry).
+ * @param {'bond'|'date'} situation
+ * @param {{p?:string}} query #/couple?p=<저장 id> 프리셀렉트(bond 친구 생일 프리필)
+ * @returns {HTMLElement}
+ */
+function renderCoupleEntry(situation, query = {}) {
+  const selfBirth = getSelfBirth();
+  const selfDisplay = selfDisplayName();
+  const selfInitial = (selfDisplay || '').trim().charAt(0);
+  const selfBirthDisplay = selfBirth ? selfBirth.replace(/-/g, '. ') : '';
+
+  const wrap = el('section', 'stack--loose stack');
+  // bareResult: 결과는 friend.js/dating.js 바인드 모듈이 자체 크롬을 소유(뒤로·카테고리·마스코트·공유).
+  const rv = createResultView(wrap, { situation, bareResult: true });
+  const resultSlot = rv.resultSlot;
+
+  const formHost = el('div');
+  wrap.appendChild(formHost);
+  const note = el('p', 'form-note');
+  note.hidden = true;
+  const showNote = (msg) => {
+    note.hidden = false;
+    note.textContent = msg;
+  };
+
+  const rawSelf = () => ({ id: `p:${selfBirth}:`, birth: selfBirth, nickname: selfDisplay });
+
+  // 혼자 시작(소프트잠금) — 본인만 방 생성, 상대는 링크 합류(기존 startSoftLock 재사용).
+  const startSolo = async () => {
+    note.hidden = true;
+    rv.reveal(`${selfDisplay} · ${situationLabel(situation) || t('couple.title')}`);
+    await startSoftLock({ birth: selfBirth, nickname: '' }, resultSlot, situation, selfDisplay);
+  };
+
+  // 나 × 상대 즉시 결과(직접 입력 · 저장·리포트 유지).
+  const revealWithPartner = async (partnerBirth) => {
+    if (!isPlausibleBirth(partnerBirth)) {
+      showNote(t('birth.invalid'));
+      return;
+    }
+    note.hidden = true;
+    const partnerLabel = situation === 'bond' ? t('couple.partnerBond') : t('couple.partnerDate');
+    const rawA = rawSelf();
+    const rawB = { id: `p:${partnerBirth}:`, birth: partnerBirth, nickname: partnerLabel };
+    const pa = personFromRaw(withSelfHour(rawA));
+    const pb = personFromRaw(withSelfHour(rawB));
+    rv.reveal(`${rawA.nickname} × ${rawB.nickname} · ${situationLabel(situation) || t('couple.title')}`);
+    await revealCoupleEntry({ pa, pb, rawA, rawB, situation, rv, resultSlot, displayOnly: false });
+  };
+
+  // 8c2 — 친구 A × 친구 B(제3자 · displayOnly: 저장·리포트·소환·공유 0 · 프라이버시).
+  const revealPair = async (birthA, birthB) => {
+    if (!isPlausibleBirth(birthA) || !isPlausibleBirth(birthB)) {
+      showNote(t('birth.invalid'));
+      return;
+    }
+    note.hidden = true;
+    const aName = t('entry.friend.aLabel');
+    const bName = t('entry.friend.bLabel');
+    const rawA = { id: `p:${birthA}:`, birth: birthA, nickname: aName };
+    const rawB = { id: `p:${birthB}:`, birth: birthB, nickname: `${aName} × ${bName}` };
+    // 제3자 → 로컬 self 생시 스레딩 없음(둘 다 타인). id는 생년만으로 파생.
+    const pa = personFromRaw(rawA);
+    const pb = personFromRaw(rawB);
+    rv.reveal(`${aName} × ${bName}`);
+    await revealCoupleEntry({ pa, pb, rawA, rawB, situation: 'bond', rv, resultSlot, displayOnly: true });
+  };
+
+  if (situation === 'date') {
+    mountDatingEntry(
+      formHost,
+      { selfInitial, selfName: selfDisplay, selfBirth: selfBirthDisplay, selfGender: getSelfGender() },
+      {
+        onBack: () => {
+          location.hash = '#/';
+        },
+        onEditInfo: () => {
+          location.hash = '#/settings';
+        },
+        onSoloStart: () => {
+          startSolo();
+        },
+        onSubmit: (partnerBirth) => {
+          revealWithPartner(partnerBirth);
+        },
+      }
+    );
+    formHost.appendChild(note);
+    return wrap;
+  }
+
+  // bond: 모드 탭(8c/8c2) — 부모가 모드 상태·입력값 보존 소유.
+  const preserved = { friendBirth: '', birthA: '', birthB: '' };
+  // #/couple?p=<저장 id> 프리셀렉트(친구 생일 프리필 · 표시만 · 불변 #5 저장 미트리거).
+  if (query && query.p) {
+    const preB = listPeople().find((p) => p && p.id === query.p);
+    if (preB && /^\d{4}-\d{2}-\d{2}$/.test(String(preB.birth || ''))) {
+      preserved.friendBirth = preB.birth;
+    }
+  }
+
+  const mountBond = (mode) => {
+    formHost.replaceChildren();
+    const inner = el('div');
+    formHost.appendChild(inner);
+    formHost.appendChild(note);
+    const switchTo = (from, m) => {
+      if (from === 'self') preserved.friendBirth = readEntryOverlay(inner, 'friendBirth');
+      else {
+        preserved.birthA = readEntryOverlay(inner, 'birthA');
+        preserved.birthB = readEntryOverlay(inner, 'birthB');
+      }
+      if (m !== from) mountBond(m);
+    };
+    if (mode === 'pair') {
+      const savable = listPeople().filter((p) => p && p.birth);
+      const savedHint = savable.length
+        ? savable.slice(0, 2).map((p) => p.nickname || t('people.anonymous')).join(' · ')
+        : '';
+      mountFriendEntryPair(
+        inner,
+        { birthA: preserved.birthA, birthB: preserved.birthB, savedHint },
+        {
+          onBack: () => {
+            location.hash = '#/';
+          },
+          onModeSwitch: (m) => switchTo('pair', m),
+          onPickSaved: () => {
+            const s = listPeople().filter((p) => p && p.birth);
+            if (s[0]) setEntryOverlay(inner, 'birthA', s[0].birth);
+            if (s[1]) setEntryOverlay(inner, 'birthB', s[1].birth);
+          },
+          onSubmit: (a, b) => {
+            revealPair(a, b);
+          },
+        }
+      );
+    } else {
+      mountFriendEntry(
+        inner,
+        { selfInitial, selfName: selfDisplay, selfBirth: selfBirthDisplay, friendBirth: preserved.friendBirth },
+        {
+          onBack: () => {
+            location.hash = '#/';
+          },
+          onEditInfo: () => {
+            location.hash = '#/settings';
+          },
+          onModeSwitch: (m) => switchTo('self', m),
+          onSoloStart: () => {
+            startSolo();
+          },
+          onSubmit: (friendBirth) => {
+            revealWithPartner(friendBirth);
+          },
+        }
+      );
+    }
+  };
+  mountBond('self');
+  return wrap;
+}
+
 function renderCouple(query = {}) {
   armDropOff('couple'); // 궁합 결과 도달 전 이탈 시 drop_off
   // P1-1 상황 렌즈: 친목=친구 톤, 소개팅=설렘 톤(제목·인트로 차등). 직접 진입이면 기본.
   const situation = _situation;
   _situation = null;
+  // R3 step4: 소개팅(8d)·친목(8c/8c2) 진입 = 컴프 엔트리 폼 모듈(self 프로필 보유 시).
+  //   self 없으면(온보딩 미완·데이터 삭제) 아래 기존 BirthInput 폼 폴백(회귀 0).
+  if ((situation === 'bond' || situation === 'date') && getSelfBirth()) {
+    return renderCoupleEntry(situation, query);
+  }
   const titleKey =
     situation === 'date' ? 'couple.titleDate' : situation === 'bond' ? 'couple.titleBond' : 'couple.title';
   const introKey =
@@ -4022,7 +4334,77 @@ function renderPartyResume() {
  * S4 파티 방 생성 폼(호스트 · seg 없는 진입 · [새 모임] 선택). 기존 renderParty 본문.
  * @returns {HTMLElement}
  */
+/**
+ * S4-3 — 컴프 room-create 엔트리 모듈 라우팅(호스트 방 생성 · self 프로필 보유 시).
+ * 입력 UI는 모듈이 소유하고, onCreate가 기존 createRoom→mountHostRoom(폴링·QR)을 재사용한다.
+ * ★ getSelfName(PII·로컬)은 서버 미전송 — 명시 입력한 방 별명(roomNickname)만 nickname으로 전송.
+ * @returns {HTMLElement}
+ */
+function renderPartyCreateComp() {
+  const wrap = el('section', 'stack--loose stack');
+  const formHost = el('div');
+  wrap.appendChild(formHost);
+  const note = el('p', 'form-note');
+  note.hidden = true;
+  wrap.appendChild(note);
+  const slot = el('div', 'stack--loose stack');
+  wrap.appendChild(slot);
+
+  const selfBirth = getSelfBirth() || '';
+  const hostName = selfDisplayName();
+  let roomNickname = ''; // 방 별명(선택 · 명시 입력 시에만 전송)
+
+  const create = async () => {
+    note.hidden = true;
+    const res = await createRoom({
+      country: getCountry(),
+      locale: getLanguage(),
+      birth: selfBirth,
+      nickname: roomNickname,
+      kind: 'party', // W7-1 ②: 모임 방(상한 12 · 게스트가 파티 로스터/보드 UI로 착지)
+    }).catch(() => ({ error: 'network' }));
+
+    if (isError(res) || !res || !res.code || !res.roomId) {
+      note.hidden = false;
+      note.textContent =
+        isError(res) && res.error === 'rate_limited' ? t('error.rateLimited') : t('party.createFailed');
+      return;
+    }
+    setActiveParty(res.roomId, res.code); // W7-1 ④: 재진입 [이어하기]
+    trackRoomJoin('app'); // 호스트 방 생성 1회
+    formHost.hidden = true; // 중복 생성 방지(호스트는 이미 member #1)
+    mountHostRoom(slot, res.roomId, res.code);
+  };
+
+  mountRoomCreate(
+    formHost,
+    { hostInitial: (hostName || '').trim().charAt(0), hostName, hostBirth: selfBirth.replace(/-/g, '. ') },
+    {
+      onBack: () => {
+        location.hash = '#/';
+      },
+      onEditInfo: () => {
+        location.hash = '#/settings';
+      },
+      onEditNickname: () => {
+        const v = window.prompt(t('party.roomNickname'), roomNickname);
+        if (v != null) roomNickname = v.trim();
+      },
+      onCreate: () => {
+        create();
+      },
+      onJoinCode: () => {
+        location.href = new URL('join.html', location.href).toString();
+      },
+    }
+  );
+
+  return wrap;
+}
+
 function renderPartyCreate() {
+  // R3 step4: self 프로필 보유 시 컴프 room-create 엔트리 모듈. 없으면(온보딩 미완) 기존 폼 폴백(회귀 0).
+  if (getSelfBirth()) return renderPartyCreateComp();
   const wrap = el('section', 'stack--loose stack');
   wrap.appendChild(screenHeader(t('party.title'), 'party')); // W5-1 헤더 무드(모임)
 

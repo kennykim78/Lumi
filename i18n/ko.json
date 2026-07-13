@@ -948,7 +948,7 @@
       "pairBirthA": "친구 A 생년월일",
       "pairBirthB": "친구 B 생년월일",
       "pairReveal": "두 친구 케미 보기",
-      "pairNote": "내 정보 대신 두 친구의 생년월일로 케미를 계산해요",
+      "pairNote": "두 친구의 생년월일은 저장되지 않아요",
       "aLabel": "A",
       "bLabel": "B"
     },

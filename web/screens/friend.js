@@ -141,21 +141,24 @@ function traitCard(index, card) {
 export function friendHtml(ctx) {
   const c = ctx || {};
   const traits = c.traitCards || [];
+  // 8c2(친구×친구 · 제3자) displayOnly: 소환 버튼·성별 칩 미출력(불변 #5 제3자 최소화).
+  //   공유(share)도 18px 스페이서로 대체(당사자 노출 금지). displayOnly falsy → 아래 마크업 바이트 동일.
+  const displayOnly = c.displayOnly || false;
 
   return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
         <div style="background:linear-gradient(var(--situation-bond),rgba(230,240,226,0));padding:32px 24px 6px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${t('result.catFriend')}</span><span data-act="share" style="font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;">${t('result.share')}</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${t('result.catFriend')}</span>${displayOnly ? '<span style="width:18px;"></span>' : `<span data-act="share" style="font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;">${t('result.share')}</span>`}</div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:6px;">
             <span style="position:relative;width:64px;height:64px;flex:none;display:inline-block;"><span style="position:absolute;left:5px;top:24px;width:54px;height:28px;border-radius:16px;background:var(--mascot-cloud-body);"></span><span style="position:absolute;left:10px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--mascot-cloud-body);"></span><span style="position:absolute;left:31px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--mascot-cloud-body);"></span><span style="position:absolute;left:22px;top:31px;width:6px;height:6px;border-radius:50%;background:var(--mascot-cloud-ink);"></span><span style="position:absolute;left:38px;top:31px;width:6px;height:6px;border-radius:50%;background:var(--mascot-cloud-ink);"></span><span style="position:absolute;left:28px;top:37px;width:10px;height:6px;border-bottom:2px solid var(--mascot-cloud-ink);border-radius:0 0 10px 10px;"></span><span style="position:absolute;left:16px;top:37px;width:7px;height:5px;border-radius:50%;background:var(--mascot-cloud-cheek);opacity:.7;"></span><span style="position:absolute;left:43px;top:37px;width:7px;height:5px;border-radius:50%;background:var(--mascot-cloud-cheek);opacity:.7;"></span></span>
             <div style="text-align:center;"><div style="font-size:13px;color:var(--color-text-muted);margin-bottom:4px;">${t('couple.bondHeadline')}</div><div style="font-size:26px;font-weight:600;letter-spacing:-0.02em;">${esc(c.partnerName)}</div></div>
-            <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+            ${displayOnly ? '' : `<div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
               <div style="display:flex;gap:8px;">
                 ${genderChip('male', c.gender)}
                 ${genderChip('female', c.gender)}
                 ${genderChip('unset', c.gender)}
               </div>
               <div style="display:flex;align-items:center;gap:7px;"><span style="position:relative;width:13px;height:13px;display:inline-block;"><span style="position:absolute;left:5px;top:0;width:3px;height:13px;background:var(--token-mid-fg);border-radius:2px;"></span><span style="position:absolute;left:0;top:5px;width:13px;height:3px;background:var(--token-mid-fg);border-radius:2px;"></span></span><span style="font-size:12px;color:var(--color-text-muted);">${esc(c.genderHint)}</span></div>
-            </div>
+            </div>`}
           </div>
         </div>
         <div style="padding:16px 24px 28px;display:flex;flex-direction:column;gap:20px;">
@@ -198,7 +201,7 @@ export function friendHtml(ctx) {
             <button data-act="copy" style="align-self:flex-start;border:1px solid var(--friend-action-btn-border);background:var(--color-surface);color:var(--token-good-fg);font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;cursor:pointer;">${esc(c.copyLabel)}</button>
           </div>
 
-          <button data-act="summon" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">${esc(c.ctaLabel)}</button>
+          ${displayOnly ? '' : `<button data-act="summon" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">${esc(c.ctaLabel)}</button>`}
         </div>
       </div>
 `;

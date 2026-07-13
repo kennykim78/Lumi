@@ -948,7 +948,7 @@
       "pairBirthA": "Ngày sinh bạn A",
       "pairBirthB": "Ngày sinh bạn B",
       "pairReveal": "Xem hợp gu hai người bạn",
-      "pairNote": "Tính hợp gu bằng ngày sinh của hai người bạn thay vì của tôi",
+      "pairNote": "Ngày sinh của hai người bạn sẽ không được lưu lại",
       "aLabel": "A",
       "bLabel": "B"
     },
