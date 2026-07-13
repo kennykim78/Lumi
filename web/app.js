@@ -50,7 +50,6 @@ import { ShareCard } from './ui/ShareCard.js';
 import { BirthInput, HourSelect } from './ui/BirthInput.js';
 import { TodayCard } from './ui/TodayCard.js';
 import { RoomCode } from './ui/RoomCode.js';
-import { Roster } from './ui/Roster.js';
 import { ConnectionBanner } from './ui/ConnectionBanner.js';
 import { SavePersonRow } from './ui/SavePersonRow.js';
 import { PersonCard } from './ui/PersonCard.js';
@@ -77,6 +76,7 @@ import { mountOnboarding } from './screens/onboarding.js';
 import { mountDatingEntry } from './screens/dating-entry.js';
 import { mountFriendEntry, mountFriendEntryPair } from './screens/friend-entry.js';
 import { mountRoomCreate } from './screens/room-create.js';
+import { mountRoomWaiting } from './screens/room-waiting.js';
 import { mountWorkEntry } from './screens/work-entry.js';
 import { mountTodayEntry } from './screens/today-entry.js';
 import { mountReportPreview } from './screens/report-preview.js';
@@ -4275,17 +4275,6 @@ async function shareReconveneCard(hostPerson, roomId) {
   if (result === 'shared' || result === 'downloaded') track('reconvene_share_done', { surface: 'board' });
 }
 
-/** Roster 컴포넌트 재구성(폴링 tick 마다 교체). */
-function rosterFor(members) {
-  return Roster({
-    members,
-    title: t('party.rosterTitle'),
-    countLabel: (n) => t('party.rosterCount', { count: n }),
-    anonymous: t('party.title'),
-    waiting: t('party.waitingMembers'),
-  });
-}
-
 /**
  * S4 파티/케미 보드(B3-7 호스트) — "방 만들기" → createRoom → 코드+QR+로스터.
  * 2~3초 폴링(startPolling→getRoom)으로 로스터 실시간 갱신. 2인+에서 "보드 열기" 활성.
@@ -4570,75 +4559,84 @@ function renderPartyCreate() {
  * @param {string} code 6자리 참여 코드
  */
 function mountHostRoom(slot, roomId, code) {
-  const codeEl = RoomCode({
-    code,
-    joinUrl: joinUrlFor(roomId),
-    codeLabel: t('party.codeLabel'),
-    hint: t('party.qrHint'),
-    renderQr: (elm, text) => renderQrTo(elm, text),
-    // 공유/복사 UI 라벨 주입(RoomCode 는 표시·navigator 처리 · t() 는 여기서 해소).
-    shareLabels: {
-      share: t('party.shareLink'),
-      copied: t('party.linkCopied'),
-      title: t('party.title'),
-      text: t('party.shareText'),
-    },
-  });
+  // R3(6b 재설계) — 컴프 room-waiting 대기실 셸(모듈)로 렌더. 폴링·보드열기·저장 로직은 불변,
+  //   셸만 애드혹 el() 구성 → 컴프충실 모듈 배선으로 교체. 반응 영역(로스터·카운트·소환)은
+  //   폴링이 roomWaiting.update()로 갱신, spicy 토글은 setSpicy()로 상태 반영.
+  const moduleHost = el('div');
 
-  const rosterSlot = el('div', 'stack');
-  rosterSlot.replaceChildren(rosterFor([]));
-
-  // closeFriends 토글(친한친구 모드 · 기본 off · villain 격리).
-  // ★ T3 매운맛 전역 옵트아웃: 옵트아웃 시 이 토글 UI 자체를 숨겨 villain 진입 차단.
-  //   숨겨도 toggle.checked 는 false 로 유지 → computeBoard(closeFriends:false)가 villain 제외.
-  const spicyOptedOut = isSpicyOptedOut();
-  const toggleRow = el('label', 'toggle-row');
-  const toggle = document.createElement('input');
-  toggle.type = 'checkbox';
-  toggle.className = 'toggle-row__input';
-  const toggleLabel = el('span', 'toggle-row__label t-label', t('party.closeFriends'));
-  const toggleHint = el('span', 'toggle-row__hint t-caption t-faint', t('party.closeFriendsHint'));
-  const toggleText = el('span', 'stack--tight stack');
-  toggleText.append(toggleLabel, toggleHint);
-  toggleRow.append(toggle, toggleText);
-  if (spicyOptedOut) toggleRow.hidden = true;
-
-  // 토글 변경 즉시 서버 동기화 → 게스트 폴링(get)이 closeFriends 를 읽어 villain 표시.
-  // 실패는 무음(호스트 로컬 toggle.checked 가 여전히 진실원 · openBoard 가 재동기화).
-  toggle.addEventListener('change', () => {
-    setRoomFlags({ roomId, closeFriends: toggle.checked }).catch(() => {});
-  });
-
-  // 보드 열기(2인+ 게이트).
-  const openBtn = el('button', 'btn btn--primary btn--block tap', t('party.openBoard'));
-  openBtn.type = 'button';
-  openBtn.disabled = true;
-
-  const openNote = el('p', 'form-note');
-  openNote.textContent = t('party.needTwo');
-
-  // FP-V2 미합류 소환 CTA(대기실): 아직 안 온 친구를 방 QR 재공유로 소환. host birth 파생 전 숨김.
-  const summonBtn = el('button', 'btn btn--ghost btn--block tap', t('summon.waitCta'));
-  summonBtn.type = 'button';
-  summonBtn.hidden = true;
-
-  const boardSlot = el('div', 'stack');
-
+  // 오케스트레이션 층(컴프 대기실 아트보드 밖): 연결 배너·게이트 안내·보드 슬롯.
   // O5: 연결 불안정 배너(파티=네트워크 필수). 폴링 N회 연속 실패 시 노출·재시도(poke)·복구 시 자동 재개.
   const connBanner = ConnectionBanner({
     message: t('offline.partyUnstable'),
     retryLabel: t('offline.retry'),
     onRetry: () => handle.poke(),
   });
+  const openNote = el('p', 'form-note');
+  openNote.textContent = t('party.needTwo');
+  const boardSlot = el('div', 'stack');
 
-  // A3(정책·프라이버시 강점): 방은 6시간 뒤 자동 파기됨을 코드/QR 근처에 1줄 안내(경고 아님).
-  const ttlNote = el('p', 't-caption t-faint', t('party.ttlNotice'));
+  slot.replaceChildren(connBanner.el, moduleHost, openNote, boardSlot);
 
-  slot.replaceChildren(codeEl, ttlNote, connBanner.el, rosterSlot, toggleRow, openBtn, openNote, summonBtn, boardSlot);
-
+  // ★ T3 매운맛 전역 옵트아웃: 토글 UI 자체를 숨겨 villain 진입 차단(spicyOn=false 유지 → villain 제외).
+  const spicyOptedOut = isSpicyOptedOut();
+  let spicyOn = false; // 친한친구 모드(구 toggle.checked) — 컴프 토글 상태·openBoard/setRoomFlags 진실원.
   // 최신 방 스냅샷(보드 열기 시 사용).
   let latestRoom = { id: roomId, members: [] };
   let boardOpen = false;
+
+  // 초대 링크 공유(RoomCode 선례 재현): navigator.share(딥링크) → 미지원/실패 시 clipboard 복사(무음).
+  const shareInviteLink = async () => {
+    const url = joinUrlFor(roomId);
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        await navigator.share({ title: t('party.title'), text: t('party.shareText'), url });
+        return; // 공유 성공/취소 모두 종료(취소는 catch 로 흡수).
+      }
+    } catch {
+      /* 공유 취소·미지원 → 복사 폴백(무음). */
+    }
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(url);
+      }
+    } catch {
+      /* clipboard 실패도 무음(graceful) — 코드/QR 이 화면에 남아 수동 공유 가능. */
+    }
+  };
+
+  // 컴프 대기실 셸(room-waiting 모듈). data-act 는 이벤트 위임 → 소환 재렌더 후에도 핸들러 유지.
+  const roomWaiting = mountRoomWaiting(
+    moduleHost,
+    { code, members: [], count: 0 },
+    {
+      onShareInvite: () => shareInviteLink(),
+      // 친한친구 토글: 상태 반영 + 즉시 서버 동기화(게스트 폴링이 closeFriends 읽어 villain 표시).
+      // 실패는 무음(호스트 로컬 spicyOn 이 진실원 · openBoard 가 재동기화).
+      onToggleSpicy: () => {
+        if (spicyOptedOut) return;
+        spicyOn = !spicyOn;
+        roomWaiting.setSpicy(spicyOn);
+        setRoomFlags({ roomId, closeFriends: spicyOn }).catch(() => {});
+      },
+      onOpenBoard: () => openBoard(),
+      // FP-V2 소환: 첫 멤버(host)를 Person 파생해 최고 케미 유형 소환 카드 공유(host birth 있을 때만 노출).
+      onSummon: () => {
+        const first = latestRoom.members && latestRoom.members[0];
+        if (!first || !first.birth) return;
+        shareSummonCard(peopleFromRaw([first])[0], roomId, 'wait');
+      },
+    }
+  );
+
+  // 실 QR 주입: 모듈 플레이스홀더 SVG 제거 후 canvas 렌더(A3 6시간 TTL 안내는 모듈 셸에 포함).
+  if (roomWaiting.qrHost) {
+    roomWaiting.qrHost.replaceChildren();
+    roomWaiting.qrHost.setAttribute('role', 'img');
+    roomWaiting.qrHost.setAttribute('aria-label', t('party.codeLabel'));
+    renderQrTo(roomWaiting.qrHost, joinUrlFor(roomId));
+  }
+  if (spicyOptedOut && roomWaiting.toggleEl) roomWaiting.toggleEl.hidden = true;
+  roomWaiting.openBtn.disabled = true; // 보드 열기 게이트(2인+ 도달 전 비활성).
 
   // 폴링: 로스터 실시간 갱신. 이탈/reveal 시 stop(누수 0).
   const handle = startPolling(() => getRoom(roomId), {
@@ -4648,14 +4646,23 @@ function mountHostRoom(slot, roomId, code) {
       connBanner.hide();
       if (!room || isError(room) || !Array.isArray(room.members)) return;
       latestRoom = room;
-      rosterSlot.replaceChildren(rosterFor(room.members));
-      const enough = room.members.length >= MIN_BOARD_MEMBERS;
-      // FP-V2: host(첫 멤버) birth 파생 가능할 때만 소환 버튼 노출(방어 · 파생 불가 시 숨김).
+      // 로스터 표시행(아바타 이니셜+표시명+호스트 배지). 표시명=닉네임 또는 익명(Roster 규칙 동일).
+      const rosterMembers = room.members.map((m, i) => {
+        const name = m && m.nickname ? m.nickname : t('party.anonymousMember');
+        return { initial: name.trim().charAt(0), name, isHost: i === 0 };
+      });
+      // 소환 line(호스트 최고 케미 zodiac/element 표시 라벨) — host birth 있을 때만. 없으면 소환 카드 생략.
+      let summon = null;
       const host = room.members[0];
-      summonBtn.hidden = !(host && host.birth);
+      if (host && host.birth) {
+        const type = summonTypeOf(peopleFromRaw([host])[0]);
+        summon = { zodiac: t('zodiac.' + type.zodiac), element: t('element.' + type.element) };
+      }
+      roomWaiting.update({ members: rosterMembers, count: room.members.length, summon });
+      const enough = room.members.length >= MIN_BOARD_MEMBERS;
       // 보드가 아직 안 열렸을 때만 게이트 상태 반영.
       if (!boardOpen) {
-        openBtn.disabled = !enough;
+        roomWaiting.openBtn.disabled = !enough;
         openNote.hidden = enough;
       }
     },
@@ -4667,29 +4674,22 @@ function mountHostRoom(slot, roomId, code) {
   // 라우트 이탈 시 폴링 확실히 중단.
   setCleanup(() => handle.stop());
 
-  // FP-V2 소환 버튼 핸들러: 첫 멤버(host)를 Person 파생해 최고 케미 유형 소환 카드 공유.
-  summonBtn.addEventListener('click', () => {
-    const first = latestRoom.members && latestRoom.members[0];
-    if (!first || !first.birth) return;
-    shareSummonCard(peopleFromRaw([first])[0], roomId, 'wait');
-  });
-
   const openBoard = async () => {
     if (latestRoom.members.length < MIN_BOARD_MEMBERS) return;
     boardOpen = true;
     handle.stop(); // reveal 시 폴링 정지(로스터 확정).
-    openBtn.disabled = true;
+    roomWaiting.openBtn.disabled = true;
     openNote.hidden = true;
     trackBoardGenerate(latestRoom.members.length);
     markCoreComplete(); // 보드 열기 도달 → drop_off 해제
 
     // 보드 열기 직전 closeFriends 최종 동기화(토글 change 를 놓친 경우 대비) →
     // 게스트가 다음 폴링 tick 에서 동일 카드 구성으로 보드를 연다(호스트↔게스트 일치).
-    await setRoomFlags({ roomId, closeFriends: toggle.checked }).catch(() => {});
+    await setRoomFlags({ roomId, closeFriends: spicyOn }).catch(() => {});
 
     const pack = await loadEnginePack(getLanguage());
     const board = computeBoard(latestRoom, pack, {
-      closeFriends: toggle.checked,
+      closeFriends: spicyOn,
       anonymousLabel: t('party.anonymousMember'),
     });
 
@@ -4697,7 +4697,7 @@ function mountHostRoom(slot, roomId, code) {
     saveHistory(
       buildSnapshot(latestRoom, board, {
         date: todayStr(),
-        closeFriends: toggle.checked,
+        closeFriends: spicyOn,
         anonymousLabel: t('party.anonymousMember'),
       })
     );
@@ -4784,10 +4784,10 @@ function mountHostRoom(slot, roomId, code) {
     if (sawSavable) children.push(savePeopleSection);
     boardSlot.replaceChildren(...children);
     // 보드 열었으니 CTA 를 "다시 열기"로(closeFriends 토글 변경 후 재생성).
-    openBtn.disabled = false;
-    openBtn.textContent = t('party.reopen');
+    roomWaiting.openBtn.disabled = false;
+    roomWaiting.openBtn.textContent = t('party.reopen');
   };
-  openBtn.addEventListener('click', openBoard);
+  // 보드 열기 클릭은 모듈 onOpenBoard(이벤트 위임)로 배선됨 — 별도 리스너 불필요.
 }
 
 /**

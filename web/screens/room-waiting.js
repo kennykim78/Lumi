@@ -18,9 +18,15 @@
 //   count    number   합류 인원(미지정 시 members.length)
 //   summon   {zodiac,element}  호스트 최고 케미(summon.line 슬롯 · 미지정 시 소환 카드 생략)
 //
-// mountRoomWaiting(container, ctx, handlers): innerHTML → data-act 배선.
+// mountRoomWaiting(container, ctx, handlers): innerHTML → data-act 배선(이벤트 위임).
 //   handlers = { onShareInvite, onToggleSpicy, onOpenBoard, onSummon }. 여기선 호출만.
 //   (poller/재시도(onPoke)·결제(onPay)는 이 화면 마크업 밖 — ConnectionBanner/별 화면 소관.)
+//   ★ 반환 API(6b 재설계 배선) — 라이브 대기실은 폴링으로 로스터/카운트/소환이 실시간 갱신되고
+//     spicy 토글은 상태(knob)를 반영해야 하므로, 셸은 1회 렌더하되 반응 영역만 패치한다:
+//       update({members,count,summon})  로스터·카운트·소환 영역만 재렌더(셸/토글/QR/버튼 불변)
+//       setSpicy(on)                    친한친구 토글 knob·트랙·aria 상태 반영
+//       { qrHost, openBtn, toggleEl }   실 QR 주입·보드열기 게이트·매운맛 옵트아웃 숨김용 ref
+//     data-act 는 컨테이너 위임 → 소환 영역이 재렌더돼도 핸들러 유실 0.
 //
 // ⚠️ i18n 갭(step4/i18n-agent 가 ko·vi 동시 추가): party.hostBadge = "호스트"
 
@@ -59,8 +65,19 @@ const SUMMON_SUN = `<svg viewBox="0 0 54 54" width="32" height="32"><line x1="27
 /** QR 플레이스홀더(step4 실 QR 주입 · quiet 모듈 = var(--color-surface)). */
 const QR_SVG = `<svg width="116" height="116" viewBox="0 0 116 116" style="display:block;"><g fill="var(--color-text)"><path d="M8 8h30v30h-30z"/><rect x="14" y="14" width="18" height="18" fill="var(--color-surface)"/><rect x="19" y="19" width="8" height="8"/><path d="M78 8h30v30h-30z"/><rect x="84" y="14" width="18" height="18" fill="var(--color-surface)"/><rect x="89" y="19" width="8" height="8"/><path d="M8 78h30v30h-30z"/><rect x="14" y="84" width="18" height="18" fill="var(--color-surface)"/><rect x="19" y="89" width="8" height="8"/><rect x="50" y="10" width="6" height="6"/><rect x="60" y="10" width="6" height="6"/><rect x="50" y="20" width="6" height="6"/><rect x="66" y="24" width="6" height="6"/><rect x="10" y="50" width="6" height="6"/><rect x="20" y="50" width="6" height="6"/><rect x="10" y="62" width="6" height="6"/><rect x="24" y="66" width="6" height="6"/><rect x="50" y="50" width="6" height="6"/><rect x="62" y="50" width="6" height="6"/><rect x="72" y="56" width="6" height="6"/><rect x="88" y="52" width="6" height="6"/><rect x="98" y="60" width="6" height="6"/><rect x="52" y="62" width="6" height="6"/><rect x="60" y="72" width="6" height="6"/><rect x="74" y="72" width="6" height="6"/><rect x="86" y="78" width="6" height="6"/><rect x="98" y="88" width="6" height="6"/><rect x="52" y="86" width="6" height="6"/><rect x="66" y="90" width="6" height="6"/><rect x="78" y="96" width="6" height="6"/><rect x="90" y="98" width="6" height="6"/><rect x="60" y="100" width="6" height="6"/></g></svg>`;
 
+/** 소환 카드 마크업(summon={zodiac,element} 표시 라벨). 없으면 빈 문자열(카드 생략). */
+function summonBlockHtml(summon) {
+  if (!summon || (summon.zodiac == null && summon.element == null)) return '';
+  return `<div data-act="summon" role="button" tabindex="0" style="background:var(--situation-party);border-radius:18px;padding:15px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;">
+            <span style="position:relative;width:32px;height:32px;flex:none;display:inline-block;">${SUMMON_SUN}</span>
+            <div style="flex:1;"><div style="font-size:14px;font-weight:600;color:var(--mascot-sun-ink);">${t('summon.waitCta')}</div><div style="font-size:12px;color:var(--color-text-muted);margin-top:2px;">${t('summon.line', { zodiac: esc(summon.zodiac), element: esc(summon.element) })}</div></div>
+            <span style="color:var(--element-earth);font-size:17px;">›</span>
+          </div>`;
+}
+
 /**
  * 컴프 room-waiting(호스트 대기실) 아트보드 마크업.
+ * 반응 영역은 data-region 표식(roster·count·summon)을 달아 update()가 패치한다.
  * @param {object} ctx ctx 계약 참조
  * @returns {string}
  */
@@ -69,47 +86,76 @@ export function roomWaitingHtml(ctx) {
   const members = Array.isArray(c.members) ? c.members : [];
   const count = c.count != null ? c.count : members.length;
   const roster = members.map(roomRosterRow).join('');
-  const summon = c.summon && (c.summon.zodiac != null || c.summon.element != null)
-    ? `<div data-act="summon" role="button" style="background:var(--situation-party);border-radius:18px;padding:15px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;">
-            <span style="position:relative;width:32px;height:32px;display:inline-block;">${SUMMON_SUN}</span>
-            <div style="flex:1;"><div style="font-size:14px;font-weight:600;color:var(--mascot-sun-ink);">${t('summon.waitCta')}</div><div style="font-size:12px;color:var(--color-text-muted);margin-top:2px;">${t('summon.line', { zodiac: esc(c.summon.zodiac), element: esc(c.summon.element) })}</div></div>
-            <span style="color:var(--element-earth);font-size:17px;">›</span>
-          </div>`
-    : '';
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div style="padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;">
           <div style="background:var(--color-surface);border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;">
             <div style="font-size:13px;color:var(--color-text-muted);">${t('party.codeLabel')}</div>
             <div style="font-family:ui-monospace,Menlo,monospace;font-size:40px;font-weight:500;letter-spacing:0.16em;line-height:1;">${esc(c.code)}</div>
-            <div style="background:var(--color-surface);border-radius:16px;padding:10px;">${QR_SVG}</div>
+            <div data-region="qr" style="background:var(--color-surface);border-radius:16px;padding:10px;">${QR_SVG}</div>
             <button data-act="shareInvite" style="width:100%;background:var(--color-surface);color:var(--color-text);font-size:14px;font-weight:600;padding:12px;border-radius:999px;cursor:pointer;">${t('party.shareLink')}</button>
             <div style="font-size:12px;color:var(--color-text-faint);text-align:center;">${t('party.qrHint')}<br>${t('party.ttlNotice')}</div>
           </div>
           <div style="background:var(--color-surface);border-radius:20px;padding:18px 20px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;"><span style="font-size:15px;font-weight:600;">${t('party.rosterTitle')}</span><span style="font-size:12px;color:var(--color-text-muted);background:var(--situation-party);padding:3px 10px;border-radius:999px;font-weight:600;">${t('party.rosterCount', { count })}</span></div>
-            <div style="display:flex;flex-direction:column;gap:12px;">${roster}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;"><span style="font-size:15px;font-weight:600;">${t('party.rosterTitle')}</span><span data-region="count" style="font-size:12px;color:var(--color-text-muted);background:var(--situation-party);padding:3px 10px;border-radius:999px;font-weight:600;">${t('party.rosterCount', { count })}</span></div>
+            <div data-region="roster" style="display:flex;flex-direction:column;gap:12px;">${roster}</div>
           </div>
-          <div data-act="toggleSpicy" role="button" style="background:var(--color-surface);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;"><div style="flex:1;"><div style="font-size:15px;font-weight:500;">${t('party.closeFriends')}</div><div style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">${t('party.closeFriendsHint')}</div></div><span style="width:44px;height:26px;border-radius:999px;background:var(--color-surface-alt);position:relative;"><span style="position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);box-shadow:0 1px 2px rgba(0,0,0,0.12);"></span></span></div>
+          <div data-act="toggleSpicy" role="switch" aria-checked="false" tabindex="0" style="background:var(--color-surface);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;"><div style="flex:1;"><div style="font-size:15px;font-weight:500;">${t('party.closeFriends')}</div><div style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">${t('party.closeFriendsHint')}</div></div><span data-role="track" style="width:44px;height:26px;border-radius:999px;background:var(--color-surface-alt);position:relative;flex:none;transition:background 0.15s;"><span data-role="knob" style="position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);box-shadow:0 1px 2px rgba(0,0,0,0.12);transition:left 0.15s;"></span></span></div>
           <button data-act="openBoard" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('party.openBoard')}</button>
-          ${summon}
+          <div data-region="summon">${summonBlockHtml(c.summon)}</div>
         </div>
       </div>`;
 }
 
 /**
- * 컨테이너에 렌더 + data-act 배선.
+ * 컨테이너에 렌더 + data-act 배선(이벤트 위임) + 반응 API 반환.
  * @param {HTMLElement} container
  * @param {object} ctx roomWaitingHtml ctx 계약
  * @param {{onShareInvite?:Function,onToggleSpicy?:Function,onOpenBoard?:Function,onSummon?:Function}} [handlers]
+ * @returns {{update:(next?:object)=>void, setSpicy:(on:boolean)=>void, qrHost:HTMLElement, openBtn:HTMLElement, toggleEl:HTMLElement}}
  */
 export function mountRoomWaiting(container, ctx, handlers = {}) {
   container.innerHTML = roomWaitingHtml(ctx);
-  const wire = (sel, fn) => {
-    const el = container.querySelector(sel);
-    if (el && typeof fn === 'function') el.addEventListener('click', fn);
+  const q = (sel) => container.querySelector(sel);
+  const rosterHost = q('[data-region="roster"]');
+  const countBadge = q('[data-region="count"]');
+  const summonHost = q('[data-region="summon"]');
+  const qrHost = q('[data-region="qr"]');
+  const openBtn = q('[data-act="openBoard"]');
+  const toggleEl = q('[data-act="toggleSpicy"]');
+  const knob = toggleEl ? toggleEl.querySelector('[data-role="knob"]') : null;
+  const track = toggleEl ? toggleEl.querySelector('[data-role="track"]') : null;
+
+  // 이벤트 위임: 소환 영역이 update()로 재렌더돼도 핸들러 유실 0.
+  const map = {
+    shareInvite: handlers.onShareInvite,
+    toggleSpicy: handlers.onToggleSpicy,
+    openBoard: handlers.onOpenBoard,
+    summon: handlers.onSummon,
   };
-  wire('[data-act="shareInvite"]', handlers.onShareInvite);
-  wire('[data-act="toggleSpicy"]', handlers.onToggleSpicy);
-  wire('[data-act="openBoard"]', handlers.onOpenBoard);
-  wire('[data-act="summon"]', handlers.onSummon);
+  container.addEventListener('click', (e) => {
+    const act = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!act || !container.contains(act)) return;
+    const fn = map[act.getAttribute('data-act')];
+    if (typeof fn === 'function') fn();
+  });
+
+  return {
+    qrHost,
+    openBtn,
+    toggleEl,
+    /** 반응 영역(로스터·카운트·소환)만 패치 — 셸/토글/QR/버튼 불변. */
+    update(next = {}) {
+      const members = Array.isArray(next.members) ? next.members : [];
+      const count = next.count != null ? next.count : members.length;
+      if (rosterHost) rosterHost.innerHTML = members.map(roomRosterRow).join('');
+      if (countBadge) countBadge.textContent = t('party.rosterCount', { count });
+      if (summonHost) summonHost.innerHTML = summonBlockHtml(next.summon);
+    },
+    /** 친한친구 토글 상태 반영(knob 위치·트랙 색·aria). */
+    setSpicy(on) {
+      if (toggleEl) toggleEl.setAttribute('aria-checked', on ? 'true' : 'false');
+      if (knob) knob.style.left = on ? '21px' : '3px';
+      if (track) track.style.background = on ? 'var(--color-primary)' : 'var(--color-surface-alt)';
+    },
+  };
 }

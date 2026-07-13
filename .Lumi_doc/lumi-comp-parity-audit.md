@@ -215,16 +215,24 @@
 ### ★ 재설계 필요 E항목 (전용 웨이브 · 실백엔드 검증 필수)
 > 컴프충실 모듈은 존재하나 **현행 인라인과 상호작용/구조가 근본적으로 상이** + **파티/방 상태(실 PHP 백엔드) 필요** → 기계적 스왑 불가·블라인드 배선 시 러버블 코어(불변 #6)/멀티플레이 회귀 위험. 각각 설계 확정 + 프로덕션 드라이브 검증 웨이브로 진행.
 
-| E항목 | 컴프 | 현행 | 재설계 포인트 |
-|---|---|---|---|
-| **6b room-waiting** | 대기실(코드·QR·로스터·친한친구 토글·소환·보드열기) | mountHostRoom 대형 인라인(app.js~4541) | 로스터 **2~3초 폴링**·소환 CTA(바이럴)·ConnectionBanner·close-friends 토글 전부 보존하며 모듈로 이관. 실 방 생성 후 프로덕션 드라이브 검증. |
-| **6c room-solo** | 혼자 시작 반쪽결과+상대대기 | startSoftLock(app.js~2435) | 반쪽 결과·프라이버시·상대 대기 폴링 보존. 실 방 필요. |
-| **6d room-unlock** | 상대 합류 순간 해금 | softRevealFull(app.js~2435) | 합류 폴링→풀버전 해금 전이·5축 bars·첫문장. 실 상대 합류 필요. |
+| E항목 | 컴프 | 현행 | 재설계 포인트 | 상태 |
+|---|---|---|---|---|
+| **6b room-waiting** | 대기실(코드·QR·로스터·친한친구 토글·소환·보드열기) | mountHostRoom 대형 인라인(app.js~4541) | 로스터 **2~3초 폴링**·소환 CTA(바이럴)·ConnectionBanner·close-friends 토글 전부 보존하며 모듈로 이관. 실 방 생성 후 프로덕션 드라이브 검증. | **✅ 배선 완료** |
+| **6c room-solo** | 혼자 시작 반쪽결과+상대대기 | startSoftLock(app.js~2435) | 반쪽 결과·프라이버시·상대 대기 폴링 보존. 실 방 필요. | 대기 |
+| **6d room-unlock** | 상대 합류 순간 해금 | softRevealFull(app.js~2435) | 합류 폴링→풀버전 해금 전이·5축 bars·첫문장. 실 상대 합류 필요. | 대기 |
 
 **우선순위 제안:** 6b(대기실=파티 코어·최다 사용) > 6c/6d(소프트잠금=2인 서브플로우). 각 웨이브 = ①모듈 상호작용 스펙 확정 ②배선(폴링/소환/프라이버시 보존) ③프로덕션 실방 드라이브 검증 ④구 인라인 삭제.
+
+#### ✅ 6b room-waiting 재설계 완료 (2026-07-13 · 프론트 전용)
+- **셸 교체**: `mountHostRoom`(app.js)의 애드혹 `RoomCode`/`rosterFor`/`toggleRow`/`openBtn`/`summonBtn` 구성 → **컴프충실 `mountRoomWaiting` 모듈**로 배선. `web/screens/room-waiting.js` 를 반응형(`update({members,count,summon})`)+상호작용 토글(`setSpicy`)+refs(`qrHost`/`openBtn`/`toggleEl`)+이벤트 위임으로 강화(소환 재렌더 후 핸들러 유실 0).
+- **로직 바이트 보존**(qa-verifier 9/9 CONFIRMED): 폴링(`startPolling`→`getRoom`·`setCleanup(handle.stop)` 누수0)·openBoard(`toggle.checked`→`spicyOn` 1:1·setRoomFlags 최종동기화·computeBoard·saveHistory)·매운맛 옵트아웃 3중 격리(UI숨김+early return+false초기값)·소환 가드(host.birth)·ConnectionBanner·저장·랭킹·좌석·재소집 전부 불변. **engine/ diff 0**·505 test.
+- **강화**: 초대 링크 공유(navigator.share→clipboard 폴백)·실 QR canvas 주입(플레이스홀더 SVG 제거)·소환 line(호스트 최고 케미 `bestChemistryType`→zodiac/element 라벨) 실시간.
+- **정리(교살자 ④)**: 구 `rosterFor` 함수 + `Roster` import + `web/ui/Roster.js`(dead·repo 참조 0) 삭제.
+- **의도된 변화**: 구 `Roster` 는 0명일 때 `party.waitingMembers` 안내를 렌더했으나 신규 모듈은 빈 로스터. 호스트는 항상 member#1(createRoom 등록)이라 첫 폴링 즉시 ≥1 → 빈 상태 실질 미도달 + 컴프 6b 자체가 populated 로스터 → **컴프충실 의도**(회귀 아님).
+- **검증**: 로컬 실DOM 스모크 12/12(room API mock·컴프 셸 렌더·폴링→update 로스터/카운트/소환·openBoard 게이트·QR canvas·spicy 토글 aria/knob) `_workspace/smoke-6b.mjs`·`smoke-6b.png`. **부채: 실 방 2기기 폴링 E2E(호스트↔게스트 로스터 동기·closeFriends 전파·보드 동시열기)=프로덕션 드라이브**(로컬 백엔드 부재).
 
 ### D 포트 정리(연기)
 splash.js(tracked)·daily-people-empty/connection-banner/loading-skeleton.js(untracked orphan)·전 `*.static.js`. preview.html(dev 하네스)가 .static 전량 참조 → **E-큐 배선 완료 후 최종 일괄 스윕**(preview 하네스 함께 제거)이 조각 삭제보다 안전. untracked 삭제 비가역이라 보류.
 
 ---
-_다음: 5a 완료 후 → 6b/6c/6d 는 실백엔드 드라이브 웨이브(프로덕션 실방 생성 검증)로 진행._
+_다음: ✅6b 배선 완료(로컬 스모크 12/12·qa 9/9·engine freeze) → 프로덕션 실방 2기기 드라이브(호스트↔게스트 폴링 동기) 검증 후 6c/6d 소프트잠금 웨이브._
