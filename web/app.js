@@ -79,6 +79,7 @@ import { mountFriendEntry, mountFriendEntryPair } from './screens/friend-entry.j
 import { mountRoomCreate } from './screens/room-create.js';
 import { mountWorkEntry } from './screens/work-entry.js';
 import { mountTodayEntry } from './screens/today-entry.js';
+import { mountReportPreview } from './screens/report-preview.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, getPackVersion } from './contentClient.js';
 import { memo } from './engineCache.js';
@@ -3575,49 +3576,32 @@ function scrollToReportCta(box) {
 }
 
 function reportCta(pairKey, pair) {
-  const box = el('section', 'stack--tight stack');
-  box.appendChild(el('h2', 't-h2', t('report.title')));
-  box.appendChild(el('p', 't-body t-muted', t('report.subtitle')));
-
-  // F3 결제 전 목차 미리보기(값어치 사전 전달) — 실제 본문은 기존 paid 게이트 후에만.
-  box.appendChild(reportPreview(pair));
-
-  const btn = el('button', 'btn btn--primary btn--block tap', t('report.cta'));
-  btn.type = 'button';
-  box.appendChild(btn);
-
-  // A2(정책·비경고 톤): 구매물이 이 기기 로컬에 저장됨 — 기기 변경 시 이전 불가 고지(작게).
-  box.appendChild(el('p', 't-caption t-faint', t('report.deviceNoticeBinding')));
+  // R3(V6-6 배선): 컴프충실 6g 결제 전 미리보기 — mountReportPreview(모듈)가 back·목차 카드·가격 CTA·
+  //   기기고지를 소유. ★ 결제 시퀀스(createReport→mock-pay→getReport→reportResult)는 바이트 불변 —
+  //   모듈 pay 버튼(data-act=pay) → onPay(doPay) 로 위임만. 퍼널·가격·claimToken 경계 무변경.
+  const box = el('section', 'stack');
+  const previewHost = el('div');
+  box.appendChild(previewHost);
 
   const status = el('p', 'form-note');
   status.hidden = true;
   box.appendChild(status);
-
-  const resultSlot = el('div', 'stack');
-  box.appendChild(resultSlot);
-
-  // 서버 정본가 표시(비동기 — 실패해도 CTA 는 기본 라벨 유지).
-  getPrice()
-    .then((res) => {
-      if (res && !isReportError(res) && res.amount != null) {
-        const price = `${res.amount} ${res.currency || ''}`.trim();
-        btn.textContent = t('report.price', { price });
-      }
-    })
-    .catch(() => {
-      /* 가격 조회 실패 → 기본 report.cta 라벨 유지(무음) */
-    });
-
   const showStatus = (key) => {
     status.hidden = false;
     status.textContent = t(key);
   };
 
+  const resultSlot = el('div', 'stack');
+  box.appendChild(resultSlot);
+
   // ★ claimToken 은 이 클로저 변수에만 보관(로그·DOM 노출 금지). create 응답이 유일한 출처.
   let claimToken = null;
+  let price = '';
 
-  btn.addEventListener('click', async () => {
-    btn.disabled = true;
+  // 결제 시퀀스(기존 로직 바이트 불변 · 모듈 pay 버튼에서 위임 호출). 버튼 참조만 previewHost 의 pay.
+  const doPay = async () => {
+    const payBtn = previewHost.querySelector('[data-act="pay"]');
+    if (payBtn) payBtn.disabled = true;
     trackReportPurchase('intent', { pair_key: pairKey });
     showStatus('report.pending');
 
@@ -3626,13 +3610,13 @@ function reportCta(pairKey, pair) {
     // 429 rate-limit → 재시도 안내(failed 로 계측하지 않음 · 성공 진행 금지 · 재시도 가능).
     if (isReportError(order) && order.error === 'rate_limited') {
       showStatus('error.rateLimited');
-      btn.disabled = false;
+      if (payBtn) payBtn.disabled = false;
       return;
     }
     if (!order || isReportError(order) || !order.orderId || !order.claimToken) {
       showStatus('report.error');
       trackReportPurchase('failed', { pair_key: pairKey });
-      btn.disabled = false;
+      if (payBtn) payBtn.disabled = false;
       return;
     }
     claimToken = order.claimToken; // 1회성 토큰 보관(get·재시도 필수).
@@ -3646,7 +3630,7 @@ function reportCta(pairKey, pair) {
       // TODO(PG): redirectUrl 로 실 결제창 이동·복귀(order.redirectUrl 로 PG 창 오픈 후 서버 서명 콜백).
       showStatus('report.pending');
       trackReportPurchase('pending', { pair_key: pairKey });
-      btn.disabled = false;
+      if (payBtn) payBtn.disabled = false;
       return;
     }
 
@@ -3654,7 +3638,7 @@ function reportCta(pairKey, pair) {
     if (!cb || isReportError(cb)) {
       showStatus('report.error');
       trackReportPurchase('failed', { pair_key: pairKey });
-      btn.disabled = false;
+      if (payBtn) payBtn.disabled = false;
       return;
     }
 
@@ -3663,27 +3647,43 @@ function reportCta(pairKey, pair) {
     if (!report || isReportError(report) || report.status !== 'paid') {
       showStatus('report.locked');
       trackReportPurchase('failed', { pair_key: pairKey });
-      btn.disabled = false;
+      if (payBtn) payBtn.disabled = false;
       return;
     }
 
-    // 4) paid — 실본문 렌더(결제 게이트 통과 후). 팩 로드 실패 시 graceful(섹션 없이 안내).
+    // 4) paid — 6g 프리뷰 숨기고 실본문(6h/1e) 렌더(결제 게이트 통과 후).
     status.hidden = true;
     const view = await reportResult(pair);
+    previewHost.hidden = true;
     resultSlot.replaceChildren(view);
     // W5-4 구매 카테고리 귀속: lens(진입 상황) 파라미터 부착(구조값 · PII 아님). 부재면 미부착.
     const lens = (pair && pair.situation) || '';
     trackReportPurchase('completed', lens ? { pair_key: pairKey, lens } : { pair_key: pairKey });
     // W3-4 로컬 구매 이력 저장(재열람 훅) — claimToken 로컬 전용(서버·GA4·공유 미유입).
-    //   pair 최소 정보만 보관 → 홈 재열람 시 generateReport 로컬 재계산(본문=클라 계산).
-    //   O7 meta(생성 당시 엔진/팩 버전)도 함께 저장 → 재열람 시 그 버전을 그대로 표시.
     saveReport({ pairKey, orderId: order.orderId, claimToken, pair: pairRecordOf(pair), meta: view.__reportMeta });
-    // F5(선택·기존 seam): 긴 리포트 열람 완료(마지막 섹션 진입) 1회 계측. 미지원 환경은 무음 skip.
     observeReportRead(view, pairKey);
-    // W5-4 완독률(25/50/75/100%)·섹션 그룹 펼침 계측(리스너는 라우트 이탈 시 해제).
     instrumentReportView(view, { pair_key: pairKey });
-    btn.hidden = true;
-  });
+  };
+
+  const mountPreview = () => {
+    mountReportPreview(previewHost, { price }, {
+      onBack: () => { box.hidden = true; }, // 접기(결과로 복귀 · 캘러가 재노출 소유)
+      onPay: doPay,
+    });
+  };
+  mountPreview();
+
+  // 서버 정본가 표시(비동기 — 실패해도 기본 라벨 유지). 확정되면 모듈 재마운트로 가격 라벨 갱신.
+  getPrice()
+    .then((res) => {
+      if (res && !isReportError(res) && res.amount != null) {
+        price = `${res.amount} ${res.currency || ''}`.trim();
+        mountPreview();
+      }
+    })
+    .catch(() => {
+      /* 가격 조회 실패 → 기본 라벨 유지(무음) */
+    });
 
   return box;
 }
