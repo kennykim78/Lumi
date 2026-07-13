@@ -208,9 +208,23 @@
 - **7c(결정 ②)** — "만나면 좋을 사람 0명" 빈상태가 이미 today.js meetEmpty(`today.js:180-187`)에 존재. 별도 라우트 불요. **충족(폴드 이미 반영).**
 - **4f(결정 ④)** — capture.js `renderShareCard` 가 이미 5 상황 파스텔 배경 + 마스코트(mascotForSituation) + **band-색 점수**(gold-고정 아님·`capture.js:176`) + eyebrow(`data.title`) + 헤드라인/서브 + yeona/QR 푸터 렌더(P4b). 실 caller(shareTodayCard·date share·buildShareData) 전부 title 전달. 하네스 렌더 확인 GREEN. **충족.**
 
-### 미착수 (다음 웨이브)
-- **E 백엔드 계열(로컬 PHP 부재→육안검증 불가·블라인드 스왑 금지):** 6b room-waiting·6c/6d room-solo/unlock·6g report-preview·5a join-form. 배포/백엔드 실환경에서 배선·검증.
-- **D 포트 정리(연기):** splash.js(tracked)·daily-people-empty/connection-banner/loading-skeleton.js(untracked orphan)·전 `*.static.js`. preview.html(dev 하네스)가 .static 전량 참조 → **E-큐 배선 완료 후 최종 일괄 스윕**(preview 하네스 함께 제거)이 조각 삭제보다 안전. untracked 삭제는 비가역이라 보류.
+### 배포 후 백엔드 계열 (Kenny 결정: 6g/5a 컴프충실 · 6b/6c/6d 재설계 등재)
+- **✅ 6g report-preview** `8fcc71f` — reportCta 를 mountReportPreview(모듈)로 렌더(컴프충실 페이월). **결제 시퀀스 바이트 불변**(btn.click→doPay·버튼 참조만 모듈 pay). 프리뷰 표시 로컬 검증 GREEN(3a 하단). **pay-success 경로=배포 스모크**(로컬 백엔드 부재).
+- **✅ 5a join-form** `f3890f1` — join-form 모듈 역주입(정적 포트→기능형: 코드 input/딥링크 생략·생일 오버레이·닉네임 카드)+renderForm 배선. **합류 로직(검증·joinRoom·dedup) 불변**. join.html 캡처 컴프충실 GREEN. **submit 경로=배포 스모크**(실 방 필요).
+
+### ★ 재설계 필요 E항목 (전용 웨이브 · 실백엔드 검증 필수)
+> 컴프충실 모듈은 존재하나 **현행 인라인과 상호작용/구조가 근본적으로 상이** + **파티/방 상태(실 PHP 백엔드) 필요** → 기계적 스왑 불가·블라인드 배선 시 러버블 코어(불변 #6)/멀티플레이 회귀 위험. 각각 설계 확정 + 프로덕션 드라이브 검증 웨이브로 진행.
+
+| E항목 | 컴프 | 현행 | 재설계 포인트 |
+|---|---|---|---|
+| **6b room-waiting** | 대기실(코드·QR·로스터·친한친구 토글·소환·보드열기) | mountHostRoom 대형 인라인(app.js~4541) | 로스터 **2~3초 폴링**·소환 CTA(바이럴)·ConnectionBanner·close-friends 토글 전부 보존하며 모듈로 이관. 실 방 생성 후 프로덕션 드라이브 검증. |
+| **6c room-solo** | 혼자 시작 반쪽결과+상대대기 | startSoftLock(app.js~2435) | 반쪽 결과·프라이버시·상대 대기 폴링 보존. 실 방 필요. |
+| **6d room-unlock** | 상대 합류 순간 해금 | softRevealFull(app.js~2435) | 합류 폴링→풀버전 해금 전이·5축 bars·첫문장. 실 상대 합류 필요. |
+
+**우선순위 제안:** 6b(대기실=파티 코어·최다 사용) > 6c/6d(소프트잠금=2인 서브플로우). 각 웨이브 = ①모듈 상호작용 스펙 확정 ②배선(폴링/소환/프라이버시 보존) ③프로덕션 실방 드라이브 검증 ④구 인라인 삭제.
+
+### D 포트 정리(연기)
+splash.js(tracked)·daily-people-empty/connection-banner/loading-skeleton.js(untracked orphan)·전 `*.static.js`. preview.html(dev 하네스)가 .static 전량 참조 → **E-큐 배선 완료 후 최종 일괄 스윕**(preview 하네스 함께 제거)이 조각 삭제보다 안전. untracked 삭제 비가역이라 보류.
 
 ---
-_다음 단계: 배포 웨이브에서 E 백엔드 계열(room/join/report) 배선·실환경 검증 → 최종 포트 스윕(D)._
+_다음: 5a 완료 후 → 6b/6c/6d 는 실백엔드 드라이브 웨이브(프로덕션 실방 생성 검증)로 진행._
