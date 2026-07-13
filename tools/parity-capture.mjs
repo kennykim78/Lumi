@@ -1,0 +1,155 @@
+/**
+ * V6-6 parity audit capture harness (dev tool — read/capture only, no engine/seed/GA4 touch).
+ * (1) Renders each comp artboard (35 screens) from the live snapshot → _workspace/v66-captures/comp-<id>.png
+ * (2) Captures reachable impl routes at 430px with a seeded deterministic profile → impl-<id>.png
+ *
+ *   node tools/parity-capture.mjs comp     # comp artboards only
+ *   node tools/parity-capture.mjs impl     # impl routes only
+ *   node tools/parity-capture.mjs all      # both
+ */
+import { chromium } from 'playwright';
+import { createServer } from 'node:http';
+import { readFile, mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const PORT = 4189;
+const VIEWPORT = { width: 430, height: 932 };
+const OUT = join(ROOT, '_workspace', 'v66-captures');
+const COMP_URL = `http://127.0.0.1:${PORT}/_comp-import/live-Yeona-Redesign.dc.html`;
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
+
+const SCREEN_IDS = ['1d','1e','2a','2b','3a','3b','3c','3d','4a','4b','4c','4d','4e','4f','5a','5b','5c','6a','6b','6c','6d','6e','6f','6g','6h','7a','7b','7c','7d','7e','8a','8b','8c','8d','8e'];
+
+// Deterministic seed profile + saved people (bypasses onboarding; not real user data).
+const SEED = {
+  'lumi:selfBirth': '1993-05-21',
+  'lumi:selfName': '민수',
+  'lumi:selfGender': 'male',
+  'lumi:selfBirthHour': '9',
+  'lumi:ageConfirmed': '1',
+  'lumi:people': JSON.stringify([
+    { id: 'p1', nickname: '지훈', birth: '1995-08-15', relation: 'friend' },
+    { id: 'p2', nickname: '서연', birth: '1994-03-02', relation: 'date' },
+    { id: 'p3', nickname: '팀장님', birth: '1980-11-20', relation: 'work' },
+    { id: 'p4', nickname: '민지', birth: '1996-06-06', relation: 'friend' },
+  ]),
+};
+
+// Impl routes to capture: [id, hash, {clickText? to reveal result}]
+const IMPL_ROUTES = [
+  ['2a', '#/'],
+  ['8b', '#/today'],                                   // today entry form
+  ['1d', '#/today', { reveal: true }],                 // today result
+  ['8e', '#/today?s=work'],                            // work entry form
+  ['3b', '#/today?s=work', { reveal: true }],          // work result
+  ['8c', '#/couple?s=bond'],                           // friend entry form
+  ['8d', '#/couple?s=date'],                           // dating entry form
+  ['3a', '#/couple?s=bond&p=p1', { reveal: true }],    // friend result
+  ['3c', '#/couple?s=date&p=p2', { reveal: true }],    // dating result
+  ['6f', '#/curious?p=p1', { reveal: true }],          // curious result
+  ['4c', '#/people'],
+  ['4d', '#/people/p1'],
+  ['4e', '#/settings'],
+  ['8a', '#/party'],
+];
+// Cold-start / empty variants (no seed people or no profile)
+const IMPL_EMPTY = [
+  ['7a', '#/', { noPeople: true }],
+  ['7b', '#/people', { noPeople: true }],
+];
+
+function startServer() {
+  const server = createServer(async (req, res) => {
+    try {
+      const url = decodeURIComponent((req.url || '/').split('?')[0]);
+      const rel = url === '/' ? '/public/index.html' : url;
+      const abs = normalize(join(ROOT, rel));
+      if (!abs.startsWith(ROOT)) return void res.writeHead(403).end('forbidden');
+      const buf = await readFile(abs);
+      const ext = abs.slice(abs.lastIndexOf('.')).toLowerCase();
+      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+      res.end(buf);
+    } catch { res.writeHead(404).end('not found'); }
+  });
+  return new Promise((r) => server.listen(PORT, '127.0.0.1', () => r(server)));
+}
+
+async function captureComp(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 480, height: 1000 }, deviceScaleFactor: 2 });
+  const page = await ctx.newPage();
+  await page.goto(COMP_URL, { waitUntil: 'networkidle', timeout: 30000 });
+  for (const id of SCREEN_IDS) {
+    // artboard = the .card-like div (border-radius:34px) that follows the id badge's wrapper
+    const handle = await page.evaluateHandle((sid) => {
+      const badge = document.getElementById(sid);
+      if (!badge) return null;
+      const row = badge.closest('div');           // badge-row (flex align-items:center)
+      const sib = row && row.nextElementSibling;   // sibling = the 4x0px artboard card
+      return sib || null;
+    }, id);
+    const el = handle.asElement();
+    if (!el) { console.log(`comp-${id}: artboard NOT found`); continue; }
+    await el.screenshot({ path: join(OUT, `comp-${id}.png`) });
+    console.log(`comp-${id}.png`);
+  }
+  await ctx.close();
+}
+
+async function captureImpl(browser, routes, seedPeople) {
+  const ctx = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
+  await ctx.addInitScript((seed) => {
+    try { for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); } catch {}
+  }, seedPeople);
+  const page = await ctx.newPage();
+  for (const [id, hash, opt = {}] of routes) {
+    await page.goto(`http://127.0.0.1:${PORT}/public/index.html${hash}`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForSelector('h1, h2, .result-view, .mood-header, .screen', { timeout: 8000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    if (opt.reveal) {
+      // Ensure any date/text input carries a valid value (fire real input events), then click
+      // the exact submit CTA by accessible name (avoids segmented tabs). Swaps form → result view.
+      await page.evaluate((b) => {
+        const inp = document.querySelector('#app input[type="date"], #app input[type="text"], #app input:not([type]), #app input[inputmode]');
+        if (inp && !inp.value) {
+          const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+          setter.call(inp, b);
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          inp.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }, opt.birth || '1995-08-15').catch(() => {});
+      const names = ['오늘의 흐름 보기', '함께 케미 보기', '우정 케미 보기', '설렘 시그널 보기', '결과 보기', '오늘의 흐름'];
+      let clicked = false;
+      for (const nm of names) {
+        const b = page.getByRole('button', { name: nm, exact: false });
+        if (await b.count().catch(() => 0)) { await b.first().click({ timeout: 2500 }).catch(() => {}); clicked = true; break; }
+      }
+      if (!clicked) await page.locator('button.btn--primary').last().click({ timeout: 2500 }).catch(() => {});
+      await page.waitForTimeout(1000);
+    }
+    await page.screenshot({ path: join(OUT, `impl-${id}.png`), fullPage: true });
+    console.log(`impl-${id}.png (${hash})`);
+  }
+  await ctx.close();
+}
+
+const mode = (process.argv[2] || 'all').trim();
+const server = await startServer();
+const browser = await chromium.launch();
+try {
+  await mkdir(OUT, { recursive: true });
+  if (mode === 'comp' || mode === 'all') await captureComp(browser);
+  if (mode === 'impl' || mode === 'all') {
+    await captureImpl(browser, IMPL_ROUTES, SEED);
+    const noPeopleSeed = { ...SEED }; delete noPeopleSeed['lumi:people'];
+    await captureImpl(browser, IMPL_EMPTY, noPeopleSeed);
+  }
+  console.log('done →', OUT);
+} catch (e) {
+  console.error('capture failed:', e && e.message ? e.message : String(e));
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+  server.close();
+}
