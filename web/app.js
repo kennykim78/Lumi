@@ -77,6 +77,7 @@ import { mountOnboarding } from './screens/onboarding.js';
 import { mountDatingEntry } from './screens/dating-entry.js';
 import { mountFriendEntry, mountFriendEntryPair } from './screens/friend-entry.js';
 import { mountRoomCreate } from './screens/room-create.js';
+import { mountWorkEntry } from './screens/work-entry.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, getPackVersion } from './contentClient.js';
 import { memo } from './engineCache.js';
@@ -1885,51 +1886,24 @@ function renderToday() {
   const situation = _situation; // P1-1 상황 렌즈(회사=업무 톤)
   _situation = null;
   const wrap = el('section', 'stack--loose stack');
-  // P2 리디자인: 무드 헤더 블록(달 마스코트). 직접 진입(situation null)이면 콤프 1d 처럼 bored(라벤더·달).
-  wrap.appendChild(moodHeader(situation || 'bored', { title: t('today.title') }));
-  // 상황 렌즈: 회사=업무 흐름 톤, 그 외=기본(work 도메인 강조는 아래 TodayCard emphasis).
-  wrap.appendChild(el('p', 't-body t-muted', t(situation === 'work' ? 'today.introWork' : 'today.intro')));
-
-  // W6-2 ①: self 프로필(생일)이 있으면 나 측 입력을 "나" 칩으로 대체(내 생일 재입력 요구 0).
-  //   생일/생시는 SSOT(getSelfBirth/getSelfBirthHour)에서 읽고, 편집은 칩 탭→#/settings.
-  //   프로필 없으면(데이터삭제·미마이그레이션) 기존 생일 입력 폼 폴백(회귀 0).
+  const isWork = situation === 'work';
+  // W6-2 ①: self 프로필(생일)이 있으면 내 생일 재입력 요구 0. 없으면(데이터삭제·미마이그레이션)
+  //   기존 생일 입력 폼 폴백(회귀 0).
   const hasSelf = !!getSelfBirth();
-  let input = null;
-  if (hasSelf) {
-    wrap.appendChild(selfChip());
-  } else {
-    input = BirthInput({
-      groupLabel: '',
-      birthLabel: t('birth.label'),
-      birthHint: t('birth.hint'),
-      showNickname: false,
-      max: todayStr(), // 미래 생일 차단(P0-2)
-      // P5: 생시(선택 · 모름 1급). birth 만 필수 — 생시 없어도 3주로 전 기능 동작(불변 #5).
-      showHour: true,
-      hourLabel: t('birth.hourLabel'),
-      hourUnknownLabel: t('saju.hourUnknown'),
-      hourOptions: buildHourOptions(),
-    });
-    wrap.appendChild(input.el);
-  }
-
-  const cta = el('button', 'btn btn--primary btn--block tap', t('today.reveal'));
-  cta.type = 'button';
-  wrap.appendChild(cta);
+  const selfDisplay = selfDisplayName();
 
   const note = el('p', 'form-note');
   note.hidden = true;
-  wrap.appendChild(note);
 
   // R3 개정3: 결과 4종 바인드 모듈(오늘=today.js·회사=work.js)이 뒤로·카테고리·마스코트·공유를
-  //   컴프 verbatim 마크업 안에 전부 소유 → bareResult(외부 head/bar 렌더 0). 오늘 결과 공유(모듈
-  //   하단 "오늘 결과 공유하기"/회사 상단 "공유")는 self 최고 케미 유형 카드.
+  //   컴프 verbatim 마크업 안에 전부 소유 → bareResult(외부 head/bar 렌더 0).
   let sharePerson = null; // reveal 시점의 self Person(공유 카드용 · birth/id 미유입)
-  const isWork = situation === 'work';
+  let cta = null; // 폼 모드(인라인 진입)에서만 존재 — 모듈 진입(work-entry)은 모듈이 submit 소유
+  let input = null; // no-self 폴백 폼에서만 존재
   const rv = createResultView(wrap, {
     situation,
     onBack: () => {
-      cta.textContent = t('today.reveal');
+      if (cta) cta.textContent = t('today.reveal');
     },
     bareResult: true,
   });
@@ -1951,8 +1925,8 @@ function renderToday() {
     slotLabel,
   };
 
-  cta.addEventListener('click', async () => {
-    // 칩 모드: 생일/생시는 SSOT(getSelfBirth/getSelfBirthHour) — 재입력 없음. 폼 모드: 폼 값.
+  const doReveal = async () => {
+    // 칩/모듈 모드: 생일/생시는 SSOT(getSelfBirth/getSelfBirthHour) — 재입력 없음. 폼 모드: 폼 값.
     const birth = input ? input.read().birth : getSelfBirth();
     if (input) {
       // 생시(선택): 폼에서 시진/모름을 골랐으면 로컬 저장(사주 4주·리포트 전용 · 서버 미전송).
@@ -2061,8 +2035,56 @@ function renderToday() {
     }
     trackFortuneReveal(); // fortune_reveal 계측
     markCoreComplete(); // 운세 도달 → drop_off 해제
-    cta.textContent = t('today.retry');
-  });
+    if (cta) cta.textContent = t('today.retry');
+  };
+
+  // ── 진입 폼 ─────────────────────────────────────────────────
+  // R3(V6-6 배선): 회사(work)+self → 컴프충실 work-entry 모듈(8e) — "오늘 신경 쓰이는 것" focus-chip
+  //   그룹을 모듈이 소유(컴프 대비 E1 갭 해소). 그 외(심심/기본·no-self 폴백)는 기존 인라인 폼 유지.
+  //   focus 칩은 표시·수집 전용(엔진 미소비) — onSubmit 은 라우팅 없이 doReveal 만.
+  if (isWork && hasSelf) {
+    const entryCtx = {
+      selfInitial: (selfDisplay || '').trim().charAt(0),
+      selfName: selfDisplay,
+      selfBirth: getSelfBirth().replace(/-/g, '. '),
+    };
+    const formHost = el('div');
+    wrap.appendChild(formHost);
+    mountWorkEntry(formHost, entryCtx, {
+      onBack: () => { location.hash = '#/'; },
+      onEditInfo: () => { location.hash = '#/settings'; },
+      onSelectFocus: () => {},
+      onSubmit: () => doReveal(),
+    });
+    wrap.appendChild(note);
+  } else {
+    // P2 리디자인: 무드 헤더 블록(달 마스코트). 직접 진입(situation null)이면 컴프 1d 처럼 bored.
+    wrap.appendChild(moodHeader(situation || 'bored', { title: t('today.title') }));
+    wrap.appendChild(el('p', 't-body t-muted', t(isWork ? 'today.introWork' : 'today.intro')));
+    if (hasSelf) {
+      // W6-2 ①: "나" 칩(내 생일 재입력 요구 0). 편집은 칩 탭→#/settings.
+      wrap.appendChild(selfChip());
+    } else {
+      input = BirthInput({
+        groupLabel: '',
+        birthLabel: t('birth.label'),
+        birthHint: t('birth.hint'),
+        showNickname: false,
+        max: todayStr(), // 미래 생일 차단(P0-2)
+        // P5: 생시(선택 · 모름 1급). birth 만 필수 — 생시 없어도 3주로 전 기능 동작(불변 #5).
+        showHour: true,
+        hourLabel: t('birth.hourLabel'),
+        hourUnknownLabel: t('saju.hourUnknown'),
+        hourOptions: buildHourOptions(),
+      });
+      wrap.appendChild(input.el);
+    }
+    cta = el('button', 'btn btn--primary btn--block tap', t('today.reveal'));
+    cta.type = 'button';
+    cta.addEventListener('click', () => doReveal());
+    wrap.appendChild(cta);
+    wrap.appendChild(note);
+  }
 
   // F5(a) P7 서브 진입: 심심(bored) 오늘 화면 하단 "그 사람, 오늘 어때?" 카드형 진입.
   //   §2.3 1차 권장 경로 — 6번째 상황 카드 신설 없이 서브 진입으로만 curious 도달.

@@ -119,7 +119,7 @@ async function captureImpl(browser, routes, seedPeople) {
           inp.dispatchEvent(new Event('change', { bubbles: true }));
         }
       }, opt.birth || '1995-08-15').catch(() => {});
-      const names = ['오늘의 흐름 보기', '함께 케미 보기', '우정 케미 보기', '설렘 시그널 보기', '결과 보기', '오늘의 흐름'];
+      const names = ['오늘의 흐름 보기', '업무 흐름 보기', '함께 케미 보기', '우정 케미 보기', '설렘 시그널 보기', '결과 보기', '오늘의 흐름'];
       let clicked = false;
       for (const nm of names) {
         const b = page.getByRole('button', { name: nm, exact: false });
