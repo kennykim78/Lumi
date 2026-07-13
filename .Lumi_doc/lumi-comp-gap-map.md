@@ -1,5 +1,8 @@
 # lumi-comp-gap-map.md — V6-0 컴프 인벤토리 & 갭 매핑
 
+> ⚠️ **DEPRECATED (2026-07-13):** 14화면 기준 구버전. 라이브 재임포트(35화면)·R3 배선 반영된
+> **통합본 `lumi-comp-gap-report.md`** 로 대체됨. 이 문서는 이력 참고용으로만 보존.
+
 > 작성: 2026-07-08 · 근거: `lumi-workorder-v6.md` V6-0 · 방식: **diff 기반**(이미 일치분 재작업 금지)
 > 대상 컴프(SSOT): `Yeona Redesign.dc.html` — 14 화면(2b=레퍼런스 제외 시 13)
 
