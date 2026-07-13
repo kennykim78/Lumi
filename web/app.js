@@ -78,6 +78,7 @@ import { mountDatingEntry } from './screens/dating-entry.js';
 import { mountFriendEntry, mountFriendEntryPair } from './screens/friend-entry.js';
 import { mountRoomCreate } from './screens/room-create.js';
 import { mountWorkEntry } from './screens/work-entry.js';
+import { mountTodayEntry } from './screens/today-entry.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, getPackVersion } from './contentClient.js';
 import { memo } from './engineCache.js';
@@ -2039,10 +2040,10 @@ function renderToday() {
   };
 
   // ── 진입 폼 ─────────────────────────────────────────────────
-  // R3(V6-6 배선): 회사(work)+self → 컴프충실 work-entry 모듈(8e) — "오늘 신경 쓰이는 것" focus-chip
-  //   그룹을 모듈이 소유(컴프 대비 E1 갭 해소). 그 외(심심/기본·no-self 폴백)는 기존 인라인 폼 유지.
-  //   focus 칩은 표시·수집 전용(엔진 미소비) — onSubmit 은 라우팅 없이 doReveal 만.
-  if (isWork && hasSelf) {
+  // R3(V6-6 배선): self 프로필이 있으면 컴프충실 진입 모듈 사용 — 회사(work)=work-entry(8e·focus-chip),
+  //   그 외(심심/기본)=today-entry(8b·rich 내정보 카드·생시 row). no-self 폴백(데이터삭제·미마이그레이션)만
+  //   기존 인라인 폼 유지. focus/생시 = 표시·수집 전용(엔진 미소비) — onSubmit 은 라우팅 없이 doReveal 만.
+  if (hasSelf) {
     const entryCtx = {
       selfInitial: (selfDisplay || '').trim().charAt(0),
       selfName: selfDisplay,
@@ -2050,35 +2051,41 @@ function renderToday() {
     };
     const formHost = el('div');
     wrap.appendChild(formHost);
-    mountWorkEntry(formHost, entryCtx, {
-      onBack: () => { location.hash = '#/'; },
-      onEditInfo: () => { location.hash = '#/settings'; },
-      onSelectFocus: () => {},
-      onSubmit: () => doReveal(),
-    });
+    const goHome = () => { location.hash = '#/'; };
+    const goSettings = () => { location.hash = '#/settings'; };
+    if (isWork) {
+      mountWorkEntry(formHost, entryCtx, {
+        onBack: goHome,
+        onEditInfo: goSettings,
+        onSelectFocus: () => {},
+        onSubmit: () => doReveal(),
+      });
+    } else {
+      mountTodayEntry(formHost, entryCtx, {
+        onBack: goHome,
+        onEditInfo: goSettings,
+        onAddHour: goSettings, // 생시는 설정에서 편집(SSOT) — 진입 카드는 표시 전용
+        onSubmit: () => doReveal(),
+      });
+    }
     wrap.appendChild(note);
   } else {
-    // P2 리디자인: 무드 헤더 블록(달 마스코트). 직접 진입(situation null)이면 컴프 1d 처럼 bored.
+    // no-self 폴백: 무드 헤더(달)+생일 입력 폼+CTA. 온보딩 통과 시엔 도달 안 함(데이터삭제 등 edge).
     wrap.appendChild(moodHeader(situation || 'bored', { title: t('today.title') }));
     wrap.appendChild(el('p', 't-body t-muted', t(isWork ? 'today.introWork' : 'today.intro')));
-    if (hasSelf) {
-      // W6-2 ①: "나" 칩(내 생일 재입력 요구 0). 편집은 칩 탭→#/settings.
-      wrap.appendChild(selfChip());
-    } else {
-      input = BirthInput({
-        groupLabel: '',
-        birthLabel: t('birth.label'),
-        birthHint: t('birth.hint'),
-        showNickname: false,
-        max: todayStr(), // 미래 생일 차단(P0-2)
-        // P5: 생시(선택 · 모름 1급). birth 만 필수 — 생시 없어도 3주로 전 기능 동작(불변 #5).
-        showHour: true,
-        hourLabel: t('birth.hourLabel'),
-        hourUnknownLabel: t('saju.hourUnknown'),
-        hourOptions: buildHourOptions(),
-      });
-      wrap.appendChild(input.el);
-    }
+    input = BirthInput({
+      groupLabel: '',
+      birthLabel: t('birth.label'),
+      birthHint: t('birth.hint'),
+      showNickname: false,
+      max: todayStr(), // 미래 생일 차단(P0-2)
+      // P5: 생시(선택 · 모름 1급). birth 만 필수 — 생시 없어도 3주로 전 기능 동작(불변 #5).
+      showHour: true,
+      hourLabel: t('birth.hourLabel'),
+      hourUnknownLabel: t('saju.hourUnknown'),
+      hourOptions: buildHourOptions(),
+    });
+    wrap.appendChild(input.el);
     cta = el('button', 'btn btn--primary btn--block tap', t('today.reveal'));
     cta.type = 'button';
     cta.addEventListener('click', () => doReveal());
