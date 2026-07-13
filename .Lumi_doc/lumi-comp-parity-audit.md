@@ -194,4 +194,23 @@
 - ✅ 기존 게이트: engine 505/0 · i18n parity 720/720 · 인라인 hex 0.
 
 ---
-_다음 단계: Kenny가 §5 4건 결정 → 승인 시 B·D 일괄 + E는 승인 우선순위대로 R3 4단계(정적이식→승인→역주입→스위치오버+구코드 삭제)._
+
+## 7. 실행 로그 (Kenny 승인 후 · 2026-07-13)
+
+**Kenny 결정 4건:** ①배선(R3 완성) ②7c=today 폴드 ③8a 마스코트 단일화 ④4f 5종 지금.
+
+### 진입 모듈 배선 (검증 완료·커밋)
+- **E1/P0 회사 진입(8e)** `5e35300` — work-entry.js 배선. "오늘 신경 쓰이는 것" focus-chip 그룹 + "오늘의 업무 흐름" h1 도착(구 제네릭 "오늘" 인라인 대체). renderToday 진입폼을 `doReveal()`+`formHost` 로 리팩터.
+- **E2/P1 오늘 진입(8b)** `d88e745` — today-entry.js 배선. rich 내정보 카드 + "태어난 시각(선택)" row. 검증: 재캡처 GREEN·bored 무회귀·engine 505/0.
+
+### 프론트엔드 웨이브 = 검증 결과 **선행 웨이브서 이미 충족**(신규 코드 0)
+- **8a(결정 ③)** — room-create.js 가 이미 태양 마스코트 그라데이션 헤더 렌더(`web/screens/room-create.js:45-49`). 단일 소스가 8a/6a 양쪽 서빙. **충족.** 캡처 `impl-8a.png`(다같이 케미 보드·해 마스코트·호스트 카드) 컴프 8a 일치.
+- **7c(결정 ②)** — "만나면 좋을 사람 0명" 빈상태가 이미 today.js meetEmpty(`today.js:180-187`)에 존재. 별도 라우트 불요. **충족(폴드 이미 반영).**
+- **4f(결정 ④)** — capture.js `renderShareCard` 가 이미 5 상황 파스텔 배경 + 마스코트(mascotForSituation) + **band-색 점수**(gold-고정 아님·`capture.js:176`) + eyebrow(`data.title`) + 헤드라인/서브 + yeona/QR 푸터 렌더(P4b). 실 caller(shareTodayCard·date share·buildShareData) 전부 title 전달. 하네스 렌더 확인 GREEN. **충족.**
+
+### 미착수 (다음 웨이브)
+- **E 백엔드 계열(로컬 PHP 부재→육안검증 불가·블라인드 스왑 금지):** 6b room-waiting·6c/6d room-solo/unlock·6g report-preview·5a join-form. 배포/백엔드 실환경에서 배선·검증.
+- **D 포트 정리(연기):** splash.js(tracked)·daily-people-empty/connection-banner/loading-skeleton.js(untracked orphan)·전 `*.static.js`. preview.html(dev 하네스)가 .static 전량 참조 → **E-큐 배선 완료 후 최종 일괄 스윕**(preview 하네스 함께 제거)이 조각 삭제보다 안전. untracked 삭제는 비가역이라 보류.
+
+---
+_다음 단계: 배포 웨이브에서 E 백엔드 계열(room/join/report) 배선·실환경 검증 → 최종 포트 스윕(D)._
