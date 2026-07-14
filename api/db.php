@@ -39,18 +39,31 @@ register_shutdown_function(static function (): void {
 /**
  * config.local.php 실경로 해석(단일 진실원 — db()·app_env()·cors.php 가 모두 이걸 씀).
  * 하이브리드(Cafe24) 배포에서 접속정보를 webroot 밖에 두어 웹 노출을 차단한다.
- *  1) webroot 밖: __DIR__/../../lumi_config/config.local.php  (Cafe24 권장 — B-3)
- *  2) 폴백:       __DIR__/config.local.php                    (로컬/Docker 개발)
- * 존재하는 첫 경로를 반환. 둘 다 없으면 폴백 경로(inside)를 반환(호출부가 is_file 로 판정·명확 500).
+ *
+ * ★ 2026-07-14 장애 교훈: 이전 후보 1번은 `__DIR__/../../lumi_config`(= ~/www/lumi_config) 로,
+ *   **여전히 docroot(~/www) 안**이었다. Cafe24 에서 ~/www 가 통째로 로테이션되며 config 가
+ *   유실돼 전 API 가 500 이 됐다(방 생성·저장·리포트 전면 중단). 그래서 **홈 직속
+ *   ~/lumi_config**(docroot 밖·로테이션 무관·웹 접근 불가)를 1순위로 올린다.
+ *
+ * 후보 순서(존재하는 첫 경로):
+ *  1) ~/lumi_config/config.local.php        = __DIR__/../../../lumi_config  ★ 권장(docroot 밖)
+ *  2) ~/www/lumi_config/config.local.php    = __DIR__/../../lumi_config     (레거시 호환)
+ *  3) api/config.local.php                  = __DIR__                       (로컬/Docker 개발)
+ * 전부 없으면 3)을 반환(호출부가 is_file 로 판정 → 명확한 config_missing 500).
  */
 function lumi_config_path(): string
 {
-    $outside = __DIR__ . '/../../lumi_config/config.local.php';
-    $inside  = __DIR__ . '/config.local.php';
-    if (is_file($outside)) {
-        return $outside;
+    $candidates = [
+        __DIR__ . '/../../../lumi_config/config.local.php', // 홈 직속(docroot 밖) — 권장
+        __DIR__ . '/../../lumi_config/config.local.php',    // 레거시(docroot 안) — 호환
+        __DIR__ . '/config.local.php',                      // 로컬/Docker 개발
+    ];
+    foreach ($candidates as $path) {
+        if (is_file($path)) {
+            return $path;
+        }
     }
-    return $inside;
+    return __DIR__ . '/config.local.php';
 }
 
 /** 단일 PDO 인스턴스 반환(요청당 1회 연결). */

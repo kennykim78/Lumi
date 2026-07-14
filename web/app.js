@@ -1808,7 +1808,12 @@ function buildTodayCtx({ daily, self, date, birth, scenarioPack }) {
  * focusKey='' (미선택·no-self 폴백 폼) → 레거시 경로 바이트 동일(★freeze). 랭킹/상사(엔진
  * bossForecast)·memo('coworker:…') 캐시 키는 focus 무관 → 그대로 재사용(회귀 0). */
 async function buildWorkCtx(person, date, scenarioPack, focusKey = '') {
-  const workPeople = listPeople().filter((p) => p && p.birth && p.relation === 'work');
+  // G3: self 중복 인물 제외 — "오늘의 사람" 랭킹과 동일 버그의 다른 표면.
+  //   self 생일과 같은 인물이 relation:'work' 로 저장돼 있으면 동료 케미 랭킹 1위에
+  //   사실상 "나 × 나"(만점급) 행이 떠 랭킹을 오염시킨다. 로스터에서는 지우지 않는다.
+  const workPeople = excludeSelfDuplicates(
+    listPeople().filter((p) => p && p.birth && p.relation === 'work')
+  );
   let ranking = [];
   if (workPeople.length > 0) {
     const language = getLanguage();

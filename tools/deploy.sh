@@ -32,6 +32,26 @@ find ._deploy -name '*.test.*' -delete 2>/dev/null || true
 
 SSH="ssh -i $KEY -p $SSH_PORT -o BatchMode=yes -o StrictHostKeyChecking=accept-new $SSH_USER@$SSH_HOST"
 
+# ── 사전 체크: 서버 config 존재 확인(2026-07-14 장애 재발 방지) ───────────────
+# ~/www 로테이션으로 api/config.local.php 가 사라지면 전 API 가 500 이 된다. config 없이
+# 배포하면 마이그레이션도 실패하고 서비스는 죽은 채로 남으므로, **여기서 중단**한다.
+# 권장 위치 = ~/lumi_config (docroot 밖 · 로테이션 무관). db.php lumi_config_path() 후보와 동일.
+echo "→ pre-check: server config"
+CFG_OK=$($SSH "
+  if [ -f ~/lumi_config/config.local.php ]; then echo outside;
+  elif [ -f $DEPLOY_DIR/api/config.local.php ]; then echo inside;
+  else echo missing; fi")
+case "$CFG_OK" in
+  outside) echo "  ✓ ~/lumi_config/config.local.php (docroot 밖 · 권장)" ;;
+  inside)  echo "  ⚠ $DEPLOY_DIR/api/config.local.php 만 있음 — ~/www 로테이션 시 유실됩니다."
+           echo "    권장: ssh … 'mkdir -p ~/lumi_config && chmod 700 ~/lumi_config &&"
+           echo "           cp ~/$DEPLOY_DIR/api/config.local.php ~/lumi_config/ && chmod 600 ~/lumi_config/config.local.php'" ;;
+  *)       echo "  ✗ 서버에 config.local.php 가 없습니다 — 배포를 중단합니다." >&2
+           echo "    복구: ~/lumi_config/config.local.php 를 만들고 DB 접속정보를 채우세요" >&2
+           echo "    (api/config.local.example.php 참고 · 서버 백업에 남아 있을 수 있음)." >&2
+           exit 1 ;;
+esac
+
 echo "→ uploading via tar over SSH"
 $SSH "mkdir -p $DEPLOY_DIR"
 tar czf - -C ._deploy . | $SSH "tar xzf - -C $DEPLOY_DIR"
@@ -40,4 +60,9 @@ echo "→ applying DB migrations (idempotent)"
 $SSH "sh $DEPLOY_DIR/sql/apply-migrations.sh"
 
 rm -rf ._deploy
+
+# ── 사후 스모크: 실제 200 을 확인해야 "배포 완료"다(겉보기 정상 방지) ───────────
+echo "→ smoke"
+sh "$ROOT/tools/smoke.sh" "https://$SSH_HOST/lumi"
+
 echo "✓ deploy done → https://$SSH_HOST/lumi/"

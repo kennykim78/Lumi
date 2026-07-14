@@ -14,10 +14,16 @@ set -eu
 SCRIPT_DIR="${0%/*}"
 [ "$SCRIPT_DIR" = "$0" ] && SCRIPT_DIR="."
 DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-CFG="$DIR/api/config.local.php"
 SQL="$DIR/sql/migrate.sql"
 
-[ -f "$CFG" ] || { echo "config.local.php not found: $CFG" >&2; exit 1; }
+# config 후보(db.php lumi_config_path() 와 동일 순서 · 동일 이유):
+#   1) ~/lumi_config  = docroot 밖 → ~/www 로테이션에도 살아남음(2026-07-14 장애 재발 방지)
+#   2) api/          = 레거시(docroot 안 · 로테이션 시 유실)
+CFG=""
+for c in "$DIR/../../lumi_config/config.local.php" "$DIR/api/config.local.php"; do
+  [ -f "$c" ] && { CFG="$c"; break; }
+done
+[ -n "$CFG" ] || { echo "config.local.php not found (~/lumi_config or $DIR/api)" >&2; exit 1; }
 [ -f "$SQL" ] || { echo "migrate.sql not found: $SQL" >&2; exit 1; }
 
 # config.local.php(PHP 배열)에서 dbname/user/pass 추출(php 없이 sed 파싱).

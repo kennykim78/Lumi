@@ -1,0 +1,104 @@
+name: health
+
+# 프로덕션 백엔드 헬스체크(15분 간격).
+#
+# 왜: 2026-07-14 에 서버 ~/www 로테이션으로 api/config.local.php 가 유실돼 **전 API 가 500**
+# (방 생성·저장·리포트 전면 중단)이었는데 아무도 몰랐다. 프론트(Vercel)는 멀쩡히 떠 있어
+# 겉보기 정상이었기 때문. 이제 실제 200 을 주기적으로 확인하고, 실패하면 Issue 를 연다.
+#
+# ★ IP 화이트리스트 무관: 이 잡은 SSH 를 쓰지 않는다(HTTP GET/POST 만) — Cafe24 의 SSH IP
+#   화이트리스트가 GitHub-hosted 러너를 막는 것과 별개로 정상 동작한다.
+#   (배포는 여전히 로컬 `npm run deploy` — docs/DEPLOY-hybrid.md)
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch: # 수동 실행(장애 확인용)
+
+permissions:
+  issues: write # 실패 시 Issue 생성/코멘트
+
+concurrency:
+  group: health
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Backend smoke (content.php + room.php create)
+        id: smoke
+        run: |
+          set +e
+          out=$(sh tools/smoke.sh "${{ vars.LUMI_API_ORIGIN || 'https://wemeetshop.mycafe24.com/lumi' }}" 2>&1)
+          code=$?
+          echo "$out"
+          {
+            echo 'output<<SMOKE_EOF'
+            echo "$out"
+            echo 'SMOKE_EOF'
+          } >> "$GITHUB_OUTPUT"
+          exit $code
+
+      # 실패 시에만: 열린 장애 Issue 가 없으면 새로 열고, 있으면 코멘트만(스팸 방지).
+      - name: Open/append production-down issue
+        if: failure()
+        uses: actions/github-script@v7
+        env:
+          SMOKE_OUTPUT: ${{ steps.smoke.outputs.output }}
+        with:
+          script: |
+            const LABEL = 'prod-down';
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = [
+              '프로덕션 백엔드 스모크가 실패했습니다.',
+              '',
+              '```',
+              (process.env.SMOKE_OUTPUT || '(no output)').trim(),
+              '```',
+              '',
+              `실행 로그: ${runUrl}`,
+              '',
+              '**점검 순서**',
+              '1. `config_missing` 이면 → 서버 `~/lumi_config/config.local.php` 유실(www 로테이션). 백업(`~/www.backup.*/lumi/api/config.local.php`)에서 복구.',
+              '2. `Unknown column` / db_error 면 → 스키마 드리프트. 로컬에서 `npm run deploy`(멱등 마이그레이션 동반).',
+              '3. content.php 만 실패면 → 정적 파일 배포 누락.',
+            ].join('\n');
+
+            // 라벨 보장(없으면 생성)
+            try {
+              await github.rest.issues.getLabel({ ...context.repo, name: LABEL });
+            } catch {
+              await github.rest.issues.createLabel({ ...context.repo, name: LABEL, color: 'b60205',
+                description: '프로덕션 백엔드 장애(헬스체크 자동)' });
+            }
+
+            const open = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: LABEL });
+            if (open.data.length > 0) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: open.data[0].number, body });
+              core.notice(`기존 장애 이슈 #${open.data[0].number} 에 코멘트`);
+            } else {
+              const created = await github.rest.issues.create({ ...context.repo,
+                title: '🔴 프로덕션 백엔드 다운 (헬스체크 실패)', body, labels: [LABEL] });
+              core.notice(`장애 이슈 #${created.data.number} 생성`);
+            }
+
+      # 복구되면 열린 장애 Issue 를 자동 종료.
+      - name: Close production-down issue on recovery
+        if: success()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const LABEL = 'prod-down';
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            let open;
+            try {
+              open = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: LABEL });
+            } catch { return; } // 라벨 자체가 없으면 장애 이력 없음
+            for (const issue of open.data) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number,
+                body: `✅ 스모크 복구 확인 — 자동 종료합니다.\n\n실행 로그: ${runUrl}` });
+              await github.rest.issues.update({ ...context.repo, issue_number: issue.number, state: 'closed' });
+            }
