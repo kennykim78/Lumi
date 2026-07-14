@@ -138,12 +138,21 @@ function pdo(): PDO
     return db();
 }
 
-/** JSON 응답 출력 후 종료(UTF-8 보존). */
+/**
+ * JSON 응답 출력 후 종료(UTF-8 보존).
+ * ★ XSS 심층방어(M3): JSON_HEX_TAG|JSON_HEX_AMP 로 `<`·`>`·`&` 를 </>/& 로
+ *   이스케이프 → 응답 바디에 `</script>` 리터럴이 실릴 수 없다(오출력·스니핑 시나리오 방어).
+ *   + X-Content-Type-Options: nosniff(브라우저가 JSON 을 HTML 로 스니핑해 실행하지 못하게).
+ *   ★ 회귀 0: 순수 이스케이프 강화라 JSON 파싱 결과는 바이트 단위로 **동일한 값**이다
+ *     (전 클라 소비처가 res.json() — web/{roomClient,savedPeople,reportClient,contentClient,
+ *     i18nClient,flags,settingsStore}.js). 한글은 JSON_UNESCAPED_UNICODE 로 그대로 유지.
+ */
 function json_out($data, int $status = 200): void
 {
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    header('X-Content-Type-Options: nosniff');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
     exit;
 }
 

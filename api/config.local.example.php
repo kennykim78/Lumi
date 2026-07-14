@@ -45,6 +45,18 @@ return [
     //     'room_join'     => ['limit' => 30, 'window' => 3600],
     // ],
 
+    // ★ trusted_proxies: 레이트리밋 IP 버킷팅에서 **X-Forwarded-For 를 신뢰할 프록시** 대역.
+    //   미설정(기본) → XFF **완전 무시**, REMOTE_ADDR 만 버킷 키로 사용(안전측 fail-closed).
+    //   ※ 이걸 열어두면(무조건 XFF 신뢰) 공격자가 XFF 를 매 요청 회전시켜 버킷을 무한 생성 →
+    //     report_create·room_create·save_*·share_* 전 액션 레이트리밋이 무력화된다(H2).
+    //   Cafe24 리버스프록시의 실제 IP/CIDR 을 확인한 뒤에만 넣을 것. 그때도 채택하는 값은
+    //   신뢰 프록시가 append 한 XFF 의 **오른쪽(right-most) hop** 뿐이다(왼쪽은 위조 가능).
+    //   CIDR·단일 IP 모두 가능(IPv4/IPv6).
+    // 'trusted_proxies' => [
+    //     '10.0.0.0/8',
+    //     '127.0.0.1',
+    // ],
+
     // ★ cors_allowed_origins: 하이브리드(Vercel 프론트 ↔ Cafe24 API) 화이트리스트.
     //   api/cors.php 가 baseline('https://localhost') + 이 배열을 합쳐 요청 Origin 을 검증.
     //   Vercel 프로덕션 도메인만 넣는다(프리뷰 도메인은 매 배포 URL 이 달라 화이트리스트 불가).

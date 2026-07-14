@@ -108,6 +108,35 @@ CREATE TABLE IF NOT EXISTS reports (
   KEY idx_status_created (status, created_at)          -- pending/failed TTL cleanup 스캔(M2)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ── lumi_shares: 공유 코드 (6i "공유 시트" · 딥링크 /c/<code>) ───────────
+-- ★ 테이블명 lumi_ 접두어 **필수**(lumi_rate_limits 와 동일 이유): 이 DB(wemeetshop)는
+--   edurun 과 공유한다. 일반명 `shares` 를 쓰면 edurun 에 동명 테이블이 있을 때
+--   CREATE TABLE IF NOT EXISTS 가 조용히 no-op → Lumi 가 **남의 테이블에 INSERT/SELECT**
+--   → 500 또는 교차 데이터 노출(과거 rooms.kind 드리프트와 동일 클래스의 사고).
+-- ★ 프라이버시 계약(컴프 6i 고지문): "리포트 본문·생년월일·상세 점수는 담기지 않고,
+--   상대는 표시명·점수·등급만 봐요." → 컬럼은 정확히 표시 4필드 + 코드 + TTL.
+--   ★ 생년월일·생시·성별·실명·원시 id(personId/ownerId/anonId)·리포트 본문·축별 상세 점수·
+--     roomId·pair_key 컬럼 **없음** — api/share.php 가 그 키들을 읽지도 않지만, 스키마 층에서도
+--     저장 경로가 존재하지 않는다(방어 2중화).
+-- 익명·무로그인: 소유자 컬럼 없음(수정/삭제 API 없음 — 발급 후 불변, TTL 로만 소멸).
+-- code: 짧은 랜덤 코드(base32 8자 = 32^8 ≈ 1.1e12, random_bytes+rejection sampling·순차 추측 불가)
+--   — UNIQUE = 충돌 방지 + 조회 인덱스. VARCHAR(12) 는 충돌 시 길이 확장(+2) 여유.
+-- expires_at: 30일 TTL(무기한 보관 금지). get 은 lazy 만료 판정, share.php create 의 확률적
+--   lazy DELETE + cron/cleanup.php 가 실삭제(프로덕션은 php CLI/crontab 부재 → lazy 가 1차).
+CREATE TABLE IF NOT EXISTS lumi_shares (
+  id          VARCHAR(32)      NOT NULL,          -- 익명 내부 식별자(gen_id hex24)
+  code        VARCHAR(12)      NOT NULL,          -- 딥링크 코드(base32 소문자, 기본 6자)
+  name_a      VARCHAR(40)      DEFAULT NULL,      -- 표시명(사용자가 이미 화면에 노출한 값) — 실명 요구 안 함
+  name_b      VARCHAR(40)      DEFAULT NULL,      -- 표시명(상대) — 없으면 클라 익명 폴백
+  score       SMALLINT UNSIGNED NOT NULL,         -- 종합 점수 0..100(축별 상세 점수 저장 금지)
+  tier        VARCHAR(24)      NOT NULL,          -- 등급 키(engine tier7 등) — 문자열 키만
+  created_at  DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expires_at  DATETIME         NOT NULL,          -- TTL(30일): 만료 시 cleanup 삭제
+  PRIMARY KEY (id),
+  UNIQUE KEY uniq_share_code (code),              -- 코드 충돌 방지 + get(code) 단건 조회
+  KEY idx_share_expires (expires_at)              -- cleanup 스캔용
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ── lumi_rate_limits: DB 고정창(fixed-window) 레이트리밋 카운터 (T2) ──────
 -- ★ 테이블명 lumi_ 접두어 필수: Lumi 는 Cafe24 공유 MariaDB(wemeetshop)를 edurun 과
 --   공유한다. edurun 에 이미 `rate_limits`·`ip_rate_limits` 가 존재하므로, 같은 이름을

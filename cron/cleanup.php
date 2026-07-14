@@ -38,9 +38,25 @@ function cleanup_stale_reports(): int
     return $stmt->rowCount();
 }
 
+/**
+ * 만료된 공유 링크(6i · lumi_shares.expires_at < NOW) 삭제. TTL 30일(share.php SHARE_TTL_DAYS).
+ *   ★ 테이블명 lumi_shares(NOT shares) — 공유 DB(edurun) 테이블 충돌 회피.
+ *   ★ 정책: 무기한 보관 금지 — 링크는 유한 수명. share.php get 은 lazy 만료 판정(만료 행은
+ *     이미 not_found)이라 여기 삭제는 저장 최소화(PDPL) 목적. idx_share_expires 로 스캔.
+ *   ★ 프로덕션 Cafe24 는 php CLI/crontab 이 없어 이 경로가 안 돌 수 있다 → 실삭제 1차 책임은
+ *     share.php create 의 확률적 lazy DELETE. 이 함수는 백업 경로.
+ * @return int 삭제된 공유 수.
+ */
+function cleanup_expired_shares(): int
+{
+    $stmt = q('DELETE FROM lumi_shares WHERE expires_at < NOW()');
+    return $stmt->rowCount();
+}
+
 // cron 으로 직접 실행될 때만 동작(include 시에는 함수 정의만).
 if (PHP_SAPI === 'cli' && isset($argv) && realpath($argv[0]) === realpath(__FILE__)) {
     $rooms   = cleanup_expired_rooms();
     $reports = cleanup_stale_reports();
-    fwrite(STDOUT, "lumi cleanup: removed {$rooms} expired room(s), {$reports} stale report(s)\n");
+    $shares  = cleanup_expired_shares();
+    fwrite(STDOUT, "lumi cleanup: removed {$rooms} expired room(s), {$reports} stale report(s), {$shares} expired share(s)\n");
 }

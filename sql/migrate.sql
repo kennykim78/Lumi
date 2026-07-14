@@ -29,3 +29,25 @@ ALTER TABLE rooms
 --   NULL = 초대 없음/이미 소진. 기존 행은 NULL 로 채워짐(회귀 0).
 ALTER TABLE saved_people
   ADD COLUMN IF NOT EXISTS upgrade_token VARCHAR(64) DEFAULT NULL AFTER relation;
+
+-- 6i: lumi_shares — 공유 코드(딥링크 /c/<code>). ★신규 테이블이므로 CREATE 로 충분(멱등).
+--   ★ 이름은 반드시 `lumi_` 접두(lumi_rate_limits 와 동일): 이 DB 는 edurun 과 공유하므로
+--     일반명 `shares` 는 edurun 동명 테이블과 충돌 시 CREATE IF NOT EXISTS 가 no-op 되어
+--     Lumi 가 남의 테이블을 읽고 쓰게 된다(교차 데이터 노출·500).
+--   이후 **컬럼 추가 시엔 위와 같이 `ADD COLUMN IF NOT EXISTS` 규칙을 반드시 따를 것**
+--   (CREATE 재실행은 no-op).
+--   ★ 프라이버시: 표시 4필드(name_a·name_b·score·tier)만 — birth/성별/실명/원시 id/리포트 본문/
+--     축별 상세 점수/room_id 컬럼 없음. TTL 30일(무기한 보관 금지 · share.php lazy DELETE + cron).
+CREATE TABLE IF NOT EXISTS lumi_shares (
+  id          VARCHAR(32)       NOT NULL,
+  code        VARCHAR(12)       NOT NULL,
+  name_a      VARCHAR(40)       DEFAULT NULL,
+  name_b      VARCHAR(40)       DEFAULT NULL,
+  score       SMALLINT UNSIGNED NOT NULL,
+  tier        VARCHAR(24)       NOT NULL,
+  created_at  DATETIME          NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expires_at  DATETIME          NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uniq_share_code (code),
+  KEY idx_share_expires (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

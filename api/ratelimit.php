@@ -35,6 +35,9 @@ const RATELIMIT_DEFAULTS = [
     'save_upgrade'  => ['limit' => 20,  'window' => 3600],
     'save_delete'   => ['limit' => 60,  'window' => 3600],
     'save_list'     => ['limit' => 120, 'window' => 3600], // 읽기지만 폴링 남용 방지 — 관대.
+    // share.php(6i 공유 코드) — 생성은 보수적(스팸 레코드 방지), 조회는 넉넉(랜딩 진입).
+    'share_create'  => ['limit' => 20,  'window' => 3600],
+    'share_get'     => ['limit' => 300, 'window' => 3600], // 코드 브루트포스 완화(32^8 공간)
 ];
 
 /**
@@ -81,33 +84,114 @@ function ratelimit_config(string $action, int $defaultLimit, int $defaultWindow)
 }
 
 /**
+ * 신뢰 프록시 목록(CIDR 또는 단일 IP 문자열) 로드.
+ *   config.local.php 의 'trusted_proxies' => ['10.0.0.0/8', '1.2.3.4', ...]
+ * ★ 기본값 = **빈 배열**(안전측). Cafe24 의 실제 프록시 CIDR 을 모르므로, 설정이 없으면
+ *   XFF 를 아예 신뢰하지 않는다(= REMOTE_ADDR only). 나중에 프록시 대역을 알게 되면
+ *   config 한 줄로 주입하면 된다(코드 수정 불요 seam).
+ * ★ 관용 로드(poll_ms()/ratelimit_config() 와 동일): config 부재·타입불량 → 빈 배열, no fatal.
+ *
+ * @return string[]
+ */
+function ratelimit_trusted_proxies(): array
+{
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
+    $cache = [];
+    if (function_exists('lumi_config_path')) {
+        $path = lumi_config_path();
+        if (is_file($path)) {
+            $c = require $path;
+            if (is_array($c) && isset($c['trusted_proxies']) && is_array($c['trusted_proxies'])) {
+                foreach ($c['trusted_proxies'] as $cidr) {
+                    if (is_string($cidr) && $cidr !== '') {
+                        $cache[] = $cidr;
+                    }
+                }
+            }
+        }
+    }
+    return $cache;
+}
+
+/**
+ * IP 가 CIDR(또는 단일 IP)에 속하는지. IPv4/IPv6 모두 inet_pton 비트 비교.
+ * 형식 불량(파싱 실패·패밀리 불일치)은 **불일치**로 취급(fail-closed).
+ */
+function ip_in_cidr(string $ip, string $cidr): bool
+{
+    $slash = strpos($cidr, '/');
+    $net   = $slash === false ? $cidr : substr($cidr, 0, $slash);
+    $bin   = @inet_pton($ip);
+    $netB  = @inet_pton($net);
+    if ($bin === false || $netB === false || strlen($bin) !== strlen($netB)) {
+        return false; // 파싱 실패 또는 IPv4↔IPv6 혼합 → 불일치
+    }
+    $maxBits = strlen($bin) * 8;
+    $bits    = $slash === false ? $maxBits : (int) substr($cidr, $slash + 1);
+    if ($bits < 0 || $bits > $maxBits) {
+        return false;
+    }
+    $fullBytes = intdiv($bits, 8);
+    if ($fullBytes > 0 && strncmp($bin, $netB, $fullBytes) !== 0) {
+        return false;
+    }
+    $remBits = $bits % 8;
+    if ($remBits === 0) {
+        return true;
+    }
+    $mask = ~((1 << (8 - $remBits)) - 1) & 0xFF;
+    return (ord($bin[$fullBytes]) & $mask) === (ord($netB[$fullBytes]) & $mask);
+}
+
+/**
  * 클라이언트 IP 추정(proxy-aware). ★버킷 키 전용 — 신뢰 대상 아님.
- * 가정: Cafe24 는 단일 신뢰 리버스프록시(openresty)가 PHP 를 fronting 한다.
- *   → REMOTE_ADDR 은 클라가 아니라 그 프록시. 실제 클라 IP 는 신뢰 프록시가 XFF 에
- *     append 한 ★오른쪽(right-most) hop 이다. 공격자가 위조한 항목은 그 왼쪽에 쌓이므로
- *     오른쪽 hop 은 prepend 로 위조 불가.
- * ★ 왼쪽(left-most) XFF 는 client-spoofable(요청마다 회전 → 버킷 무한 생성 → 캡 우회) →
- *   무시한다. 여기선 오직 오른쪽 hop 만 채택(단일 신뢰 프록시 전제).
- *   (전체 trusted-proxy CIDR allowlist 는 범위 밖 — right-most-hop 휴리스틱으로 하드닝.)
- * 폴백: XFF 없음/파싱불가 → REMOTE_ADDR. REMOTE_ADDR 도 비면 '0.0.0.0'(공유 버킷·안전측).
+ *
+ * ★ H2 수정(레이트리밋 전면 우회 차단): 예전 구현은 REMOTE_ADDR 이 신뢰 프록시인지 검증
+ *   없이 X-Forwarded-For 의 오른쪽 hop 을 그대로 버킷 키로 썼다. 프록시가 XFF 를 append/
+ *   덮어쓰지 않는 구성(또는 PHP 가 직접 노출된 구성)에서는 공격자가 XFF 를 매 요청 회전시켜
+ *   **버킷을 무한 생성** → share_* 뿐 아니라 report_create·room_create·save_* 전 액션의
+ *   레이트리밋이 무력화된다.
+ *
+ * ★ 새 규칙(fail-closed):
+ *   - REMOTE_ADDR ∈ trusted_proxies(config) 일 때만 XFF 를 본다.
+ *     그때도 신뢰 프록시가 append 한 ★오른쪽(right-most) hop 만 채택(왼쪽은 client-spoofable).
+ *   - trusted_proxies 미설정(=기본) → **XFF 완전 무시, REMOTE_ADDR only.**
+ *     Cafe24 프록시 CIDR 이 확인되면 config.local.php 'trusted_proxies' 로 주입.
+ *   - 정상 트래픽은 그대로 REMOTE_ADDR 로 버킷팅 → 기존 5액션 동작 회귀 0
+ *     (프록시 뒤라면 다수 클라가 한 버킷을 공유해 **더 엄격**해질 뿐, 우회는 불가능).
+ * 폴백: REMOTE_ADDR 이 비면 '0.0.0.0'(공유 버킷·안전측).
  * IPv6 는 /64(앞 8바이트)로 버킷화(한 할당으로 캡을 우회 못 하게). 길이는 rl_key 상한 내로.
  */
 function ratelimit_client_ip(): string
 {
-    // 1) 기본 버킷 IP = REMOTE_ADDR(신뢰 프록시의 주소일 수 있음).
-    $ip  = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    // 1) 버킷 IP = REMOTE_ADDR(위조 불가 — TCP peer 주소).
+    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
 
-    // 2) XFF 있으면 ★오른쪽 hop(신뢰 프록시가 append) 채택 — 왼쪽(위조 가능)은 무시.
-    $xff = (string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '');
-    if ($xff !== '') {
-        $hops = explode(',', $xff);
-        $candidate = trim($hops[count($hops) - 1]); // right-most
-        // 3) 유효 IP 만 채택. 아니면 REMOTE_ADDR 폴백(위 $ip 유지).
-        if ($candidate !== '' && filter_var($candidate, FILTER_VALIDATE_IP) !== false) {
-            $ip = $candidate;
+    // 2) REMOTE_ADDR 이 **신뢰 프록시**일 때만 XFF 오른쪽 hop 채택.
+    $trusted = ratelimit_trusted_proxies();
+    if ($ip !== '' && $trusted !== []) {
+        $isTrusted = false;
+        foreach ($trusted as $cidr) {
+            if (ip_in_cidr($ip, $cidr)) {
+                $isTrusted = true;
+                break;
+            }
+        }
+        if ($isTrusted) {
+            $xff = (string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '');
+            if ($xff !== '') {
+                $hops      = explode(',', $xff);
+                $candidate = trim($hops[count($hops) - 1]); // right-most = 신뢰 프록시가 append
+                if ($candidate !== '' && filter_var($candidate, FILTER_VALIDATE_IP) !== false) {
+                    $ip = $candidate;
+                }
+            }
         }
     }
-    // 3-b) 최종 폴백: 어느 쪽도 유효하지 않으면 '0.0.0.0'(공유 버킷).
+    // 2-b) 최종 폴백: REMOTE_ADDR 부재 → '0.0.0.0'(공유 버킷).
     if ($ip === '') {
         $ip = '0.0.0.0';
     }
