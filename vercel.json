@@ -6,6 +6,9 @@
   "redirects": [
     { "source": "/", "destination": "/public/index.html", "permanent": false }
   ],
+  "rewrites": [
+    { "source": "/c/:code", "destination": "/public/c.html" }
+  ],
   "headers": [
     {
       "source": "/public/assets/(.*)",
@@ -19,6 +22,10 @@
     },
     {
       "source": "/public/join.html",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+    },
+    {
+      "source": "/public/c.html",
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     },
     {

@@ -19,6 +19,7 @@
     "genderRow": "성별",
     "hourRow": "태어난 시간",
     "hourUnknownValue": "몰라요",
+    "namePlaceholder": "예) 나",
     "welcome": "반가워요! 오늘의 결을 준비했어요",
     "edit": "수정"
   },
@@ -356,6 +357,7 @@
   "birth": {
     "label": "생년월일",
     "hint": "예) 1996-04-12",
+    "hintFormat": "YYYY.MM.DD",
     "nickname": "부를 이름",
     "nicknameHint": "닉네임 (선택)",
     "invalid": "생년월일을 확인해 주세요 (미래 날짜는 넣을 수 없어요)",
@@ -470,7 +472,8 @@
     },
     "friend": {
       "todoTitle": "오늘 친구와 함께하면 좋을 것",
-      "cta": "{name}도 불러서 같이 확인하기"
+      "cta": "{name}도 불러서 같이 확인하기",
+      "reportCta": "{name}와/과의 관계 리포트 보기"
     },
     "work": {
       "headline": "오늘 회의,\n{name}님 옆이 답이에요",
@@ -678,11 +681,49 @@
     "brand": "Yeona",
     "download": "이미지 저장",
     "placeholder": "공유 카드는 곧 준비됩니다",
-    "backHome": "홈으로 돌아가기"
+    "backHome": "홈으로 돌아가기",
+    "sheet": {
+      "pair": "{a} × {b}",
+      "linkWith": "{link} · {pair}",
+      "cardCta": "우리 케미가 궁금하다면",
+      "cardCtaAction": "나도 보기 →",
+      "linkPending": "링크를 만드는 중…",
+      "copyLink": "링크 복사",
+      "saveImage": "카드 이미지 저장",
+      "privacy": "링크를 열면 '나도 우리 케미 보기' 화면으로 이어져요. 리포트 본문·생년월일·상세 점수는 담기지 않고, 상대는 표시명·점수·등급만 봐요.",
+      "linkFailed": "링크를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.",
+      "linkRateLimited": "잠시 뒤에 다시 만들어 주세요."
+    },
+    "tier": {
+      "0": "천생연분에 가까운 사이",
+      "1": "아주 잘 맞는 사이",
+      "2": "즐거운 관계",
+      "3": "무난한 사이",
+      "4": "조율이 필요한 사이",
+      "5": "부딪히기 쉬운 사이",
+      "6": "천천히 알아갈 사이"
+    }
+  },
+  "landing": {
+    "fromSender": "친구가 보낸 카드예요. 표시명·점수·등급만 담겨 있어요.",
+    "cta": "나도 우리 케미 보기",
+    "loading": "카드를 여는 중…",
+    "notFoundTitle": "카드를 찾을 수 없어요",
+    "notFoundBody": "링크가 만료됐거나 잘못된 주소예요. 공유 링크는 30일 뒤에 사라져요.",
+    "busyTitle": "잠시만요",
+    "busyBody": "지금은 요청이 많아요. 조금 뒤에 다시 열어주세요.",
+    "errorTitle": "카드를 열지 못했어요",
+    "errorBody": "네트워크 상태를 확인하고 다시 시도해 주세요.",
+    "home": "yeona 시작하기"
   },
   "report": {
     "title": "관계 리포트",
     "subtitle": "두 사람의 흐름을 깊이 있게 풀어드려요",
+    "friend": {
+      "title": "친구와의 관계 리포트",
+      "hero": "{name}와/과 나, 우정 리포트",
+      "subtitle": "오래 볼 사이인지, 어떤 결이 잘 맞는지 친구 관점으로 풀어드려요"
+    },
     "cta": "리포트 받기",
     "price": "리포트 열기 {price}",
     "pending": "결제를 확인하는 중이에요…",
@@ -783,7 +824,8 @@
   "save": {
     "person": "저장하기",
     "saved": "저장됨",
-    "relationLabel": "관계"
+    "relationLabel": "관계",
+    "rowHint": "저장해두면 매일 흐름을 볼 수 있어요"
   },
   "personRelation": {
     "friend": "친구",

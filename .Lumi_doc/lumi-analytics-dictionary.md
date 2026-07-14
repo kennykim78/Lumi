@@ -57,7 +57,7 @@
 
 **파라미터 값 도메인 상세**
 - `report_purchase.step` ∈ `intent`(2505) · `initiated`(2523) · `pending`(2532) · `completed`(2560) · `failed`(2518,2540,2549). `pair_key`=결정론 정렬페어 해시(원시 생년 금지). `lens`=완료 시 상황 렌즈(존재 시만).
-- `card_share_tap`/`share_complete.kind` ∈ `all` · `seating` · chemistry card kind(보드 카드 종류). `.surface` ∈ `web`(게스트/무설치) · `app`(호스트) · 좌석 공유는 호출부가 surface 주입.
+- `card_share_tap`/`share_complete.kind` ∈ `all` · `seating` · chemistry card kind(보드 카드 종류) · **`link`**(6i 공유 시트 딥링크 복사) · **`couple`**(6i 시트 9:16 카드 이미지 저장). `.surface` ∈ `web`(게스트/무설치) · `app`(호스트) · **`share_sheet`**(6i 시트 · 결과 3a/3c 상단 [공유]) · 좌석 공유는 호출부가 surface 주입. ★ 신규 이벤트 없음 — 기존 2 이벤트의 파라미터 값 도메인만 확장(공유율 KPI 동일 집계).
 - `person_save.relation`/`party_to_save.relation` ∈ `friend`·`partner`·`work`·`group`(= `sql/schema.sql saved_people.relation` enum).
 - `section_expand.group` ∈ `overview`·`strengths`·`phases`·`advice`·`forecast`(리포트 그룹 키).
 

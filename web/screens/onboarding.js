@@ -1,26 +1,32 @@
-// W-B step3 역주입 — ONBOARDING 내 정보(컴프 4b·onboarding-info) 바인드 모듈. today.js 패턴 미러.
+// R3(컴프 4b 개정) — ONBOARDING 내 정보 = **직접 입력 폼**(컴프 segments/4b.html 픽셀 진실).
 //
-// 접근 = Option B(strangler). 승인된 컴프 마크업(onboarding-info.static.js 픽셀 진실)을 소유하고,
-// 고정 UI 라벨은 t() 로, 값(생일·이름·성별·생시)은 ${ctx.*}(esc) 로 주입한다. 엔진 호출 0(폼).
+// 변경(구 버전 = 그룹 카드/편집 리빌 행 → 신 버전 = 컴프 직접 입력):
+//   생년월일 text input(placeholder YYYY.MM.DD) · 부를 이름 text input · 성별 3분할 세그먼트 ·
+//   태어난 시간 select(선택) · 신뢰 카피 · [시작하기].
 //
-// 변환 규칙(onboarding-info.static.js → 이 파일):
-//   · 목업 값(1997.03.15·나·선택 안 함·몰라요) → ${ctx.*} (esc HTML 이스케이프)
-//   · 고정 UI 라벨 → ${t(EXISTING_KEY)} (하드코딩 한글 0 · 불변 #2)
-//   · 인라인 hex(#fff CTA) → var(--color-on-primary) (tokens.css · 인라인 hex 0)
+// 역할 경계: 이 모듈은 **입력 UI + 값 읽기(read())** 만 소유한다.
+//   검증(형식·미래 차단·min/max)·13+ 연령 게이트·저장 키(lumi:selfBirth/selfName/selfGender/
+//   selfBirthHour·lumi:ageConfirmed)는 전부 호스트(app.js renderOnboardingProfile)가 그대로 소유 —
+//   기존 계약 불변(회귀 0). 엔진 호출 0.
 //
-// ── ctx 계약 (step4 라우터가 채움) ──────────────────────────────
-//   birth   string  표시용 생년월일 "1997.03.15" (미입력 = 힌트 대체는 step4 소관)
-//   name    string  부르는 이름(기본 t('me') "나")
-//   gender  string  성별 표시 라벨(미선택 = t('gender.unset'))
-//   hour    string  태어난 시 표시 라벨(모름 = t('onboarding.hourUnknownValue'))
+// 변환 규칙:
+//   · 목업 텍스트 → t(EXISTING_KEY) (하드코딩 한글/영문 리터럴 0 · 불변 #2)
+//   · 인라인 hex → var(--token) (tokens.css · 인라인 hex 0)
+//   · 커서 애니메이션(컴프 yeonaPulse)은 실제 caret 으로 대체(실입력 폼이므로 장식 불필요)
 //
-// mountOnboarding(container, ctx, handlers): innerHTML → data-act 배선.
-//   handlers = { onEditBirth, onEditName, onEditGender, onEditHour, onStart }.
-//   (step4 주입: 각 편집 컨트롤 열기 / onStart = setSelfBirth·confirmAge 후 홈.) 여기선 호출만.
+// ── ctx 계약 ────────────────────────────────────────────────
+//   birth        string  프리필 생년월일 표시값 "1997.03.15" (없으면 '')
+//   name         string  프리필 이름 (없으면 '')
+//   gender       string  'male'|'female'|'other'|'' (프리필·미선택 = '')
+//   hour         string  프리필 생시 select 값 ''|'0'..'23'
+//   hourOptions  {value:string,label:string}[]  12 시진(호스트 buildHourOptions 유래)
+//
+// mountOnboarding(container, ctx, handlers) → { read() }
+//   handlers = { onStart }. read() = { birth(정규화 전 원문), name, gender, hour } (호스트가 검증).
 
 import { t } from '../i18nClient.js';
 
-/* ── HTML 이스케이프(값 XSS 가드 · today.js 패턴 정합) ── */
+/* ── HTML 이스케이프(값 XSS 가드) ── */
 function esc(v) {
   return String(v == null ? '' : v)
     .replace(/&/g, '&amp;')
@@ -30,53 +36,147 @@ function esc(v) {
     .replace(/'/g, '&#39;');
 }
 
+const FIELD_LABEL = 'font-size:13px;color:var(--color-text-muted);margin-bottom:9px;';
+const TEXT_INPUT =
+  'width:100%;box-sizing:border-box;background:var(--color-surface);border-radius:18px;' +
+  'color:var(--color-text);outline:none;';
+
+/** 성별 3분할 세그먼트 한 칸(선택 = primary 필드 · 비선택 = 서피스 아웃라인). */
+function genderSeg(value, selected) {
+  const on = value === selected;
+  const style = on
+    ? 'flex:1;text-align:center;background:var(--color-primary);color:var(--color-on-primary);border:1.5px solid var(--color-primary);border-radius:14px;padding:13px 0;font-size:15px;font-weight:600;min-height:48px;cursor:pointer;'
+    : 'flex:1;text-align:center;background:var(--color-surface);color:var(--color-text-muted);border:1px solid var(--color-border);border-radius:14px;padding:13px 0;font-size:15px;min-height:48px;cursor:pointer;';
+  return `<button type="button" data-act="gender" data-gender="${value}" aria-pressed="${on ? 'true' : 'false'}" style="${style}">${t(`gender.${value}`)}</button>`;
+}
+
 /**
- * 컴프 4b(내 정보) 아트보드 마크업.
+ * 컴프 4b(내 정보 · 직접 입력) 아트보드 마크업.
  * @param {object} ctx ctx 계약 참조
  * @returns {string}
  */
 export function onboardingHtml(ctx) {
   const c = ctx || {};
+  const hourOpts = Array.isArray(c.hourOptions) ? c.hourOptions : [];
+  const hourValue = String(c.hour == null ? '' : c.hour);
+  // 생시 3상태 계약(BirthInput 선례 · 뭉개면 안 됨):
+  //   '' = 미선택(placeholder) → 미저장(강요 0 · 불변 #5)
+  //   'unknown' = "몰라요"(질문했으나 모름) → 1급 신호로 저장 → 사주 카드 재프롬프트 억제
+  //   '0'..'23' = 시진
+  const options = [
+    { value: '', label: t('birth.hourLabel') },
+    { value: 'unknown', label: t('onboarding.hourUnknownValue') },
+    ...hourOpts,
+  ]
+    .map(
+      (o) =>
+        `<option value="${esc(o.value)}"${String(o.value) === hourValue ? ' selected' : ''}>${esc(o.label)}</option>`
+    )
+    .join('');
+
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
-        <div style="padding:44px 24px 28px;display:flex;flex-direction:column;gap:28px;">
-          <h1 style="font-size:26px;font-weight:600;margin:0;letter-spacing:-0.02em;line-height:1.35;">${esc(t('onboarding.title'))}</h1>
+        <div style="padding:40px 24px 28px;display:flex;flex-direction:column;gap:22px;">
+          <h1 style="font-size:26px;font-weight:600;margin:0;letter-spacing:-0.02em;line-height:1.35;">${t('onboarding.title')}</h1>
           <div>
-            <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:10px;">${t('birth.label')}</div>
-            <div data-act="editBirth" role="button" style="background:var(--color-surface);border:1.5px solid var(--color-primary);border-radius:18px;padding:22px 20px;display:flex;align-items:baseline;gap:8px;cursor:pointer;">
-              <span style="font-size:34px;font-weight:300;letter-spacing:0.02em;">${esc(c.birth)}</span>
-              <span style="font-size:13px;color:var(--color-text-faint);margin-left:auto;">${t('onboarding.edit')}</span>
+            <label style="${FIELD_LABEL}display:block;" for="onb-birth">${t('birth.label')}</label>
+            <input id="onb-birth" data-role="birth" type="text" inputmode="numeric" autocomplete="bday" maxlength="10"
+              value="${esc(c.birth)}" placeholder="${t('birth.hintFormat')}"
+              style="${TEXT_INPUT}border:1.5px solid var(--color-primary);padding:18px 20px;font-size:30px;font-weight:300;letter-spacing:0.02em;">
+          </div>
+          <div>
+            <label style="${FIELD_LABEL}display:block;" for="onb-name">${t('onboarding.nameRow')}</label>
+            <input id="onb-name" data-role="name" type="text" autocomplete="off" maxlength="20"
+              value="${esc(c.name)}" placeholder="${t('onboarding.namePlaceholder')}"
+              style="${TEXT_INPUT}border:1px solid var(--color-border);padding:16px 18px;font-size:16px;">
+          </div>
+          <div>
+            <div style="${FIELD_LABEL}" id="onb-gender-label">${t('onboarding.genderRow')} <span style="color:var(--color-text-faint);">${t('common.optional')}</span></div>
+            <div role="group" aria-labelledby="onb-gender-label" style="display:flex;gap:8px;">
+              ${genderSeg('female', c.gender)}
+              ${genderSeg('male', c.gender)}
+              ${genderSeg('other', c.gender)}
             </div>
           </div>
-          <div style="background:var(--color-surface);border-radius:20px;">
-            <div data-act="editName" role="button" style="padding:16px 20px;display:flex;align-items:center;cursor:pointer;"><span style="font-size:15px;flex:1;">${t('onboarding.nameRow')}</span><span style="font-size:15px;color:var(--color-text-muted);">${esc(c.name)}</span><span style="color:var(--color-text-faint);font-size:17px;margin-left:12px;">›</span></div>
-            <div style="height:1px;background:var(--color-border);"></div>
-            <div data-act="editGender" role="button" style="padding:16px 20px;display:flex;align-items:center;cursor:pointer;"><span style="font-size:15px;flex:1;">${t('onboarding.genderRow')}</span><span style="font-size:15px;color:var(--color-text-faint);">${esc(c.gender)}</span><span style="color:var(--color-text-faint);font-size:17px;margin-left:12px;">›</span></div>
-            <div style="height:1px;background:var(--color-border);"></div>
-            <div data-act="editHour" role="button" style="padding:16px 20px;display:flex;align-items:center;cursor:pointer;"><span style="font-size:15px;flex:1;">${t('onboarding.hourRow')}</span><span style="font-size:15px;color:var(--color-text-faint);">${esc(c.hour)}</span><span style="color:var(--color-text-faint);font-size:17px;margin-left:12px;">›</span></div>
+          <div>
+            <label style="${FIELD_LABEL}display:block;" for="onb-hour">${t('onboarding.hourRow')} <span style="color:var(--color-text-faint);">${t('common.optional')}</span></label>
+            <select id="onb-hour" data-role="hour"
+              style="${TEXT_INPUT}border:1px solid var(--color-border);padding:16px 18px;font-size:16px;min-height:48px;cursor:pointer;">
+              ${options}
+            </select>
           </div>
-          <div style="display:flex;flex-direction:column;gap:16px;margin-top:8px;">
+          <div style="display:flex;flex-direction:column;gap:14px;margin-top:6px;">
             <div style="font-size:13px;color:var(--color-text-faint);text-align:center;">${t('onboarding.trust')}</div>
-            <button data-act="start" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('onboarding.cta')}</button>
+            <button data-act="start" type="button" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('onboarding.cta')}</button>
           </div>
         </div>
       </div>`;
 }
 
+/** 입력 중 자동 마스킹: 숫자만 → YYYY.MM.DD(표시). 값 파싱/검증은 호스트. */
+function maskBirth(raw) {
+  const d = String(raw || '').replace(/\D/g, '').slice(0, 8);
+  if (d.length <= 4) return d;
+  if (d.length <= 6) return `${d.slice(0, 4)}.${d.slice(4)}`;
+  return `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6)}`;
+}
+
 /**
- * 컨테이너에 렌더 + data-act 배선.
+ * 컨테이너에 렌더 + 배선. 성별 세그먼트는 모듈 내부 상태(aria-pressed)로 관리 —
+ * 재마운트 없이 토글하므로 입력 중인 텍스트가 보존된다(회귀 방지).
  * @param {HTMLElement} container
  * @param {object} ctx onboardingHtml ctx 계약
- * @param {{onEditBirth?:Function,onEditName?:Function,onEditGender?:Function,onEditHour?:Function,onStart?:Function}} [handlers]
+ * @param {{onStart?:Function}} [handlers]
+ * @returns {{read: () => {birth:string, name:string, gender:string, hour:string}, focusBirth: () => void}}
  */
 export function mountOnboarding(container, ctx, handlers = {}) {
   container.innerHTML = onboardingHtml(ctx);
-  const wire = (sel, fn) => {
-    const el = container.querySelector(sel);
-    if (el && typeof fn === 'function') el.addEventListener('click', fn);
+
+  const birthEl = container.querySelector('[data-role="birth"]');
+  const nameEl = container.querySelector('[data-role="name"]');
+  const hourEl = container.querySelector('[data-role="hour"]');
+  const segs = Array.from(container.querySelectorAll('[data-act="gender"]'));
+
+  if (birthEl) {
+    birthEl.addEventListener('input', () => {
+      const masked = maskBirth(birthEl.value);
+      if (masked !== birthEl.value) birthEl.value = masked;
+    });
+  }
+
+  // 성별 세그먼트: 같은 칸 재탭 = 해제(선택 강요 0 · 불변 #5). 값은 read() 시 DOM 에서 읽는다.
+  const paint = () => {
+    for (const b of segs) {
+      const on = b.getAttribute('aria-pressed') === 'true';
+      b.style.background = on ? 'var(--color-primary)' : 'var(--color-surface)';
+      b.style.color = on ? 'var(--color-on-primary)' : 'var(--color-text-muted)';
+      b.style.border = on ? '1.5px solid var(--color-primary)' : '1px solid var(--color-border)';
+      b.style.fontWeight = on ? '600' : '400';
+    }
   };
-  wire('[data-act="editBirth"]', handlers.onEditBirth);
-  wire('[data-act="editName"]', handlers.onEditName);
-  wire('[data-act="editGender"]', handlers.onEditGender);
-  wire('[data-act="editHour"]', handlers.onEditHour);
-  wire('[data-act="start"]', handlers.onStart);
+  for (const b of segs) {
+    b.addEventListener('click', () => {
+      const wasOn = b.getAttribute('aria-pressed') === 'true';
+      for (const other of segs) other.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-pressed', wasOn ? 'false' : 'true');
+      paint();
+    });
+  }
+
+  const start = container.querySelector('[data-act="start"]');
+  if (start && typeof handlers.onStart === 'function') start.addEventListener('click', handlers.onStart);
+
+  return {
+    read() {
+      const on = segs.find((b) => b.getAttribute('aria-pressed') === 'true');
+      return {
+        birth: birthEl ? birthEl.value.trim() : '',
+        name: nameEl ? nameEl.value.trim() : '',
+        gender: on ? on.dataset.gender : '',
+        hour: hourEl ? hourEl.value : '',
+      };
+    },
+    focusBirth() {
+      if (birthEl && typeof birthEl.focus === 'function') birthEl.focus();
+    },
+  };
 }

@@ -31,9 +31,11 @@
 //   todoTitle    string  "오늘 친구와 함께하면 좋을 것" (근접 scenario.sec.friendTodo="오늘 친구와 하면 좋을 것" — 1어절 불일치)
 //   copyLabel    string  "한 문장 복사"     (근접 signal.action.copy="복사" — 불일치)
 //   ctaLabel     string  "민수도 불러서 같이 확인하기" ({name} 보간 · 일치 키 없음 = summon.bringPartner MISSING)
+//   reportCtaLabel string "민수와의 관계 리포트 보기" (t('result.friend.reportCta') · 없으면 CTA 미출력)
 //
 // mountFriend(container, ctx, handlers): innerHTML=friendHtml → 핸들러 배선.
-//   handlers = { onBack, onCopyMent, onSummon, onGender, onShare? }
+//   handlers = { onBack, onCopyMent, onSummon, onGender, onShare?, onReport?, saveCard? }
+//   saveCard = 호스트가 만든 SaveRowCard 노드(저장 로직=savePerson 호스트 소유) → [data-slot=save] 주입.
 //   (step4가 실제 구현 주입: createResultView back / ActionMentCard onCopy+GA4 action_ment_copy(category:friend) /
 //    summonTeaser onCta→#/party / bondGenderChips setSelfGender LOCAL(GA4/서버 미유입). 여기선 호출만.)
 
@@ -201,6 +203,13 @@ export function friendHtml(ctx) {
             <button data-act="copy" style="align-self:flex-start;border:1px solid var(--friend-action-btn-border);background:var(--color-surface);color:var(--token-good-fg);font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;cursor:pointer;">${esc(c.copyLabel)}</button>
           </div>
 
+          <!-- 저장 행 카드 슬롯(컴프 3a) — 호스트(app.js)가 SaveRowCard 를 주입(저장 로직 소유). -->
+          ${displayOnly ? '' : '<div data-slot="save"></div>'}
+
+          <!-- 관계 리포트 CTA(컴프 3a) — 인라인 티저 대신 진입 버튼 1개(3c 패턴 통일).
+               탭 → 호스트가 6g 리포트 프리뷰(mountReportPreview) 노출·스크롤. 결제/가격 로직 무접촉. -->
+          ${displayOnly || !c.reportCtaLabel ? '' : `<button data-act="report" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">${esc(c.reportCtaLabel)}</button>`}
+
           ${displayOnly ? '' : `<button data-act="summon" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">${esc(c.ctaLabel)}</button>`}
         </div>
       </div>
@@ -225,6 +234,11 @@ export function mountFriend(container, ctx, handlers = {}) {
   wire('[data-act="copy"]', handlers.onCopyMent);
   wire('[data-act="summon"]', handlers.onSummon);
   wire('[data-act="share"]', handlers.onShare);
+  wire('[data-act="report"]', handlers.onReport);
+
+  // 저장 행 카드 주입(호스트 소유 노드 — 재마운트(성별 칩) 시에도 동일 노드 재부착).
+  const saveSlot = container.querySelector('[data-slot="save"]');
+  if (saveSlot && handlers.saveCard) saveSlot.replaceChildren(handlers.saveCard);
 
   if (typeof handlers.onGender === 'function') {
     container.querySelectorAll('[data-act="gender"]').forEach((el) => {

@@ -12,7 +12,12 @@
 //   · 목차 8항목 = report.section.* 기존 키 조합(· 구분자) — 본문 미포함
 //
 // ── ctx 계약 (step4 라우터가 채움) ──────────────────────────────
-//   price   string   결제 금액 표시 (예 "₩4,900" · 서버 authoritative SSOT)
+//   price     string   결제 금액 표시 (예 "₩4,900" · 서버 authoritative SSOT)
+//   title     string?  상단바/기본 제목 오버라이드 (친구 진입 = "친구와의 관계 리포트")
+//   eyebrow   string?  히어로 위 소제목(친구 진입 변형 · 부재면 미출력)
+//   hero      string?  히어로 h1 오버라이드 ("민수와 나, 우정 리포트")
+//   subtitle  string?  서브 카피 오버라이드 (우정 관점 문구)
+//   ★ 컴프 6g 주석: 친구 진입 변형은 **헤더/서브만** 교체 — 본문·가격·목차는 완전 동일.
 //
 // mountReportPreview(container, ctx, handlers): innerHTML → data-act 배선.
 //   handlers = { onBack, onPay }. (onPay = 결제 시작 → report.php PG.) 여기선 호출만.
@@ -57,10 +62,17 @@ export function reportPreviewHtml(ctx) {
     tocRow(t('report.preview.itemPhases')) +
     tocRow(`${t(`${sec}.dialog`)} · ${t('report.reasons.title')}`) +
     tocRow(`${t(`${sec}.forecastWeek`)} · ${t(`${sec}.forecastMonth`)}`);
+  // 친구 진입 변형(컴프 6g 우측 패널): 헤더/서브만 우정 맥락으로 교체 — 목차·가격·본문 동일.
+  const title = c.title || t('report.title');
+  const hero = c.hero || t('report.title');
+  const subtitle = c.subtitle || t('report.subtitle');
+  const eyebrow = c.eyebrow
+    ? `<div style="font-size:12px;color:var(--token-good-fg);font-weight:700;letter-spacing:0.02em;margin-bottom:6px;">${esc(c.eyebrow)}</div>`
+    : '';
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
-        <div style="padding:32px 24px 4px;display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${t('report.title')}</span><span style="width:18px;"></span></div>
+        <div style="padding:32px 24px 4px;display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${esc(title)}</span><span style="width:18px;"></span></div>
         <div style="padding:14px 24px 26px;display:flex;flex-direction:column;gap:18px;">
-          <div><h1 style="font-size:24px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">${t('report.title')}</h1><div style="font-size:14px;color:var(--color-text-muted);">${t('report.subtitle')}</div></div>
+          <div>${eyebrow}<h1 style="font-size:24px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">${esc(hero)}</h1><div style="font-size:14px;color:var(--color-text-muted);">${esc(subtitle)}</div></div>
           <div style="background:var(--color-surface);border-radius:20px;padding:20px;position:relative;">
             <div style="font-size:12px;color:var(--color-text-faint);font-weight:600;margin-bottom:14px;letter-spacing:0.02em;">${t('report.preview.title')}</div>
             <div style="display:flex;flex-direction:column;gap:11px;">

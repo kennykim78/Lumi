@@ -153,6 +153,22 @@
   --curious-word-bg: #EDEAF7; /* 6f 오늘의 한 마디 카드 bg */
   --curious-word-fg: #7C74A8; /* 6f 오늘의 한 마디 카드 텍스트·복사버튼 */
   --history-note-fg: #8B84AB; /* 5c 지난 모임 replay 푸터노트(라벤더 카드 톤온톤 라벤더-그레이) */
+  --save-date-accent: #C4718D; /* 3c 저장 행(로즈) 아바타 텍스트 + [저장하기] 버튼 bg */
+
+  /* ── §2.12 6i 공유 시트 · /c/<code> 랜딩 seam (컴프 6i 값 전사) ────
+     역할 = 바텀시트 크롬(스크림·핸들·닫기)·9:16 요약 카드 그라데이션/쌍 마스코트.
+     ★ 카드 그라데이션 시작값이 --situation-bored(#EDEAF7)와 우연히 같으나 별도 토큰 유지
+       (§9 색 역할 분리 — 여긴 공유 카드 표면색이지 카테고리 공간색이 아니다). */
+  --sheet-scrim:        rgba(43, 42, 40, 0.28); /* 6i 시트 뒤 딤 */
+  --sheet-shadow:       0 -10px 40px rgba(43, 42, 40, 0.12); /* 6i 시트 상단 그림자 */
+  --sheet-handle:       #E0DBD1; /* 6i 시트 핸들 바 */
+  --sheet-close-bg:     #F1EEE8; /* 6i [×] 닫기 원형 bg */
+  --sheet-info-dot-bg:  #DED9CF; /* 6i 프라이버시 고지 i 배지 bg */
+  --share-card-grad-start: #EDEAF7; /* 6i 요약 카드 그라데이션 시작(라벤더) */
+  --share-card-grad-end:   #E3F1EC; /* 6i 요약 카드 그라데이션 끝(민트) */
+  --share-card-tier-fg:    #4F5350; /* 6i 등급 라인 텍스트 */
+  --share-mascot-partner-body: #93CBB6; /* 6i 쌍 마스코트 우측(상대) 몸 */
+  --share-mascot-partner-ink:  #2F5A4A; /* 6i 쌍 마스코트 우측(상대) 눈·입 */
 }
 
 /**
@@ -216,11 +232,19 @@
     --illus-friend-sprout: #7FB89F; --illus-friend-animal2: #CFE3C4; --illus-friend-animal2-ink: #5E7350;
     --date-firstline-btn-border: #E6C2CE; --date-lock-badge-bg: rgba(251,250,247,0.85); --date-lock-text: #8B6E88;
     --people-detail-action-btn-border: #C5E0D5;
+    --save-date-accent: #C4718D; /* 3c 저장 행(로즈) 액센트 — 다크에서도 동일(포컬) */
     --curious-word-bg: #EDEAF7; --curious-word-fg: #7C74A8;
     --history-note-fg: var(--color-text-muted); /* 5c 다크 컴프 미제공 seam 폴백(발명 금지) */
     /* 2a/7a 히어로 카드 — 다크에서는 파스텔 대신 기존 다크 대응 토큰으로 대체(대형 카드 대비). */
     --home-hero-grad-start: var(--situation-party); --home-hero-grad-end: var(--situation-party);
     --home-hero-border: var(--color-border); --home-hero-cta-bg: var(--token-mid-fg); --home-hero-desc: var(--color-text-muted);
+    /* §2.12 6i 공유 시트 — 카드/마스코트는 포컬 일러스트(다크에서도 파스텔 유지),
+       시트 크롬만 다크 표면 토큰으로 대체. */
+    --sheet-scrim: rgba(0, 0, 0, 0.5); --sheet-shadow: 0 -10px 40px rgba(0, 0, 0, 0.4);
+    --sheet-handle: var(--color-border); --sheet-close-bg: var(--color-surface-alt);
+    --sheet-info-dot-bg: var(--color-border);
+    --share-card-grad-start: #EDEAF7; --share-card-grad-end: #E3F1EC; --share-card-tier-fg: #4F5350;
+    --share-mascot-partner-body: #93CBB6; --share-mascot-partner-ink: #2F5A4A;
   }
 }
 
@@ -277,8 +301,15 @@
   --illus-friend-sprout: #7FB89F; --illus-friend-animal2: #CFE3C4; --illus-friend-animal2-ink: #5E7350;
   --date-firstline-btn-border: #E6C2CE; --date-lock-badge-bg: rgba(251,250,247,0.85); --date-lock-text: #8B6E88;
   --people-detail-action-btn-border: #C5E0D5;
+  --save-date-accent: #C4718D; /* 3c 저장 행(로즈) 액센트 — 다크에서도 동일(포컬) */
   --curious-word-bg: #EDEAF7; --curious-word-fg: #7C74A8;
   --history-note-fg: var(--color-text-muted); /* 5c 다크 컴프 미제공 seam 폴백(발명 금지) */
   --home-hero-grad-start: var(--situation-party); --home-hero-grad-end: var(--situation-party);
   --home-hero-border: var(--color-border); --home-hero-cta-bg: var(--token-mid-fg); --home-hero-desc: var(--color-text-muted);
+  /* §2.12 6i 공유 시트(다크 수동 토글) — 크롬만 다크, 카드/마스코트는 파스텔 유지. */
+  --sheet-scrim: rgba(0, 0, 0, 0.5); --sheet-shadow: 0 -10px 40px rgba(0, 0, 0, 0.4);
+  --sheet-handle: var(--color-border); --sheet-close-bg: var(--color-surface-alt);
+  --sheet-info-dot-bg: var(--color-border);
+  --share-card-grad-start: #EDEAF7; --share-card-grad-end: #E3F1EC; --share-card-tier-fg: #4F5350;
+  --share-mascot-partner-body: #93CBB6; --share-mascot-partner-ink: #2F5A4A;
 }

@@ -52,6 +52,7 @@ import { TodayCard } from './ui/TodayCard.js';
 import { RoomCode } from './ui/RoomCode.js';
 import { ConnectionBanner } from './ui/ConnectionBanner.js';
 import { SavePersonRow } from './ui/SavePersonRow.js';
+import { SaveRowCard } from './ui/SaveRowCard.js';
 import { PersonCard } from './ui/PersonCard.js';
 import { ScoreGauge } from './ui/ScoreGauge.js';
 import { sortedBars, elementWheel, sparkline } from './ui/charts.js';
@@ -129,6 +130,13 @@ import {
 } from './reportClient.js';
 import { saveReport, latestReport, clearReports } from './reportsStore.js';
 import { exportLocalData } from './dataExport.js';
+import {
+  createShare,
+  isError as isShareError,
+  shareLinkFor,
+  shareLinkDisplay,
+} from './shareClient.js';
+import { mountShareSheet, tierLabel } from './screens/share-sheet.js';
 
 /** 2~3초 폴링 주기(lumi-plan-v2 §1.2 B). */
 const POLL_INTERVAL_MS = 2500;
@@ -645,6 +653,28 @@ function weekdayLabel() {
   const days = t('home.weekdays');
   const idx = new Date().getDay();
   return Array.isArray(days) && days[idx] != null ? days[idx] : '';
+}
+
+/* ── 로케일 안전 날짜 포맷(컴프 1d eyebrow "6월 30일 수요일") ─────────────
+ * 날짜 문자열은 **Intl 로케일 데이터**로 생성(하드코딩 0 · 불변 #2). 언어(콘텐츠 로케일)→BCP47 태그.
+ * 국가(country)는 달력/규제 축이라 여기선 언어만 사용(분리 원칙). Intl 미지원/실패 → 요일 라벨 폴백. */
+const LOCALE_TAG = { ko: 'ko-KR', vi: 'vi-VN' };
+/**
+ * "6월 30일 수요일"(ko) / "Thứ Tư, 30 tháng 6"(vi) — month long · day numeric · weekday long.
+ * @param {Date} [d=new Date()]
+ * @returns {string}
+ */
+function fullDateLabel(d = new Date()) {
+  const lang = getLanguage();
+  try {
+    return new Intl.DateTimeFormat(LOCALE_TAG[lang] || lang, {
+      month: 'long',
+      day: 'numeric',
+      weekday: 'long',
+    }).format(d);
+  } catch {
+    return weekdayLabel(); // Intl 미지원 환경 폴백(크래시 0)
+  }
 }
 
 /**
@@ -1719,7 +1749,8 @@ function buildTodayCtx({ daily, self, date, birth, scenarioPack }) {
     band,
     bandLabel: bandLabel(band),
     fragment,
-    weekdayCaption: `${weekdayLabel()} · ${t('situation.boredVerb')}`,
+    // 컴프 1d eyebrow = 풀 날짜(로케일 안전 Intl) + t() 접미("오늘의 흐름").
+    weekdayCaption: `${fullDateLabel()} · ${t('situation.boredVerb')}`,
     counts: {
       wood: Math.max(0, Math.round(Number(counts.wood) || 0)),
       fire: Math.max(0, Math.round(Number(counts.fire) || 0)),
@@ -1850,6 +1881,11 @@ async function buildFriendCtx({ score, sortedKey, ctx, partnerName, signals }) {
     _mentCopy: mentCell ? resolveMentText(mentCell.copy || mentCell.line, partnerName || t('people.anonymous')) : '',
     copyLabel: t('signal.action.copyLong'),
     ctaLabel: t('result.friend.cta', { name: partnerName }),
+    // 컴프 3a 관계 리포트 CTA(인라인 티저 대체) — 조사 해소(와/과)는 화면 직전 로케일 처리.
+    reportCtaLabel: applyLocaleText(
+      t('result.friend.reportCta', { name: partnerName || t('people.anonymous') }),
+      getLanguage()
+    ),
     genderHint: t('signal.bondGender.hint'),
   };
 }
@@ -2178,6 +2214,33 @@ function saveRowFor(person, origin = 'result', situation = '') {
 }
 
 /**
+ * 컴프 3a/3c 저장 행 카드(결과 하단 1행 = 상대만). saveRowFor 와 **동일 저장 경로**
+ * (savePerson + trackPersonSave) 를 쓰고 UI 만 컴프 카드로 교체 — 신규 저장 API 0(불변 #5).
+ * 상황별 분기는 관계 기본값(bond=친구 · date=연인)과 버튼색(tone)뿐.
+ * @param {{nickname?:string, birth:string}} person 저장 대상(결과가 이미 쓴 값)
+ * @param {'bond'|'date'} situation 진입 상황(톤·기본 관계)
+ * @returns {HTMLElement}
+ */
+function saveCardFor(person, situation) {
+  const tone = situation === 'date' ? 'date' : 'bond';
+  const defaultRelation = situation === 'date' ? 'partner' : 'friend';
+  return SaveRowCard({
+    person,
+    tone,
+    hint: t('save.rowHint'),
+    saveLabel: t('save.person'),
+    savedLabel: t('save.saved'),
+    relationLabel: t('save.relationLabel'),
+    relationOptions: personRelationOptions(),
+    defaultRelation,
+    onSave: (relation) => {
+      savePerson({ nickname: person.nickname, birth: person.birth, relation });
+      trackPersonSave(relation, situation || ''); // 저장률 KPI + 카테고리 귀속(기존 스키마)
+    },
+  });
+}
+
+/**
  * S3 2인 궁합(B3-4) — 두 생년월일 입력 → engine.generatePairwise → ChemistryCard.
  * 결정론·대칭: 동일 두 생일 재입력 = 동일 결과, 입력 순서 무관(엔진 정렬 대칭).
  * 캐시(불변 #3): couple:${pairSeed} 키로 memo — 동일 페어 재계산 방지.
@@ -2310,6 +2373,142 @@ function dateSignalShareTeaser(person) {
   btn.addEventListener('click', () => shareDateSignalCard(person));
   section.appendChild(btn);
   return section;
+}
+
+/* ── 6i 공유 시트(딥링크 /c/<code> + 9:16 카드) ─────────────────────────
+ * 결과 화면(3a 친목·3c 소개팅) 상단 [공유] → 바텀시트. 두 산출:
+ *   [링크 복사]      = api/share.php create → <origin>/c/<code> 클립보드(무설치 랜딩)
+ *   [카드 이미지 저장] = 기존 9:16 캡처 경로 재사용(capture.renderShareCard + share.shareOrDownload)
+ *
+ * ★★ 프라이버시 계약(security-auditor 지정 · 위반 = 불변 위반):
+ *   - 서버로 가는 값은 정확히 4개: nameA·nameB·score·tier.
+ *   - nameA = **익명 라벨 t('me') 고정** — getSelfName()(실명·PII·로컬 전용)·personId·anonId·
+ *     원시 id·생일·생시·성별은 이 경로에 **한 글자도 진입하지 않는다**(이번 스코프 실명 전송 0).
+ *   - nameB = 화면에 이미 노출된 상대 **표시명**(사용자가 직접 입력/저장한 닉네임) 또는 익명 라벨.
+ *   - score/tier = 클라 엔진이 **이미 계산한 값**(신규 계산·rng 소비 0 · tier=t7-N 인덱스 키).
+ *   - 축 상세 점수·리포트 본문·roomId·pairKey 전송 0.
+ */
+
+/** 점수 → 서버 전송용 등급 키(t7-0..6 · 계약 tier 정규식 ^[A-Za-z0-9_.\-]{1,24}$ 충족). */
+function tierKeyOf(score) {
+  return `t7-${tier7(score)}`;
+}
+
+/**
+ * 공유용 표시명 조립(★ 실명 미유입). 상대 표시명이 비면 관계 익명 라벨로 폴백.
+ * @param {string} situation 'bond'|'date'
+ * @param {string} partnerName 화면에 이미 보이는 상대 표시명(원시 id 아님)
+ * @returns {{nameA:string, nameB:string, pairLabel:string}}
+ */
+function shareNamesFor(situation, partnerName) {
+  const nameA = t('me'); // ★ 고정 익명 라벨 — getSelfName() 미참조(실명 전송 0)
+  const nameB =
+    (partnerName || '').trim() ||
+    t(situation === 'date' ? 'couple.partnerDate' : 'couple.partnerBond');
+  return { nameA, nameB, pairLabel: t('share.sheet.pair', { a: nameA, b: nameB }) };
+}
+
+/**
+ * 6i 시트의 [카드 이미지 저장] — 기존 9:16 캡처 경로 재사용(신규 렌더러 0).
+ * 카드에 실리는 값 = 시트 프리뷰와 동일한 4필드(표시명·점수·등급) + 상황 공간색. QR 없음(방 없음).
+ * @param {{pairLabel:string, score:number, band:string, tierLabel:string, situation:string}} card
+ */
+async function saveShareCardImage(card) {
+  const data = {
+    brand: t('share.brand'),
+    title: t(card.situation === 'date' ? 'couple.titleDate' : 'couple.titleBond'),
+    score: card.score,
+    band: card.band,
+    headline: card.pairLabel, // 표시명만("나 × 민수")
+    sub: card.tierLabel,
+    cta: t('share.cta'),
+    situation: card.situation,
+  };
+  trackCardShareTap('couple', 'share_sheet');
+  const canvas = document.createElement('canvas');
+  renderShareCard(canvas, data);
+  const result = await shareOrDownload(canvas, {
+    fileName: 'yeona-couple.png',
+    shareTitle: t('share.brand'),
+    shareText: card.pairLabel,
+  });
+  if (result === 'shared' || result === 'downloaded') trackShareComplete('couple', 'share_sheet');
+}
+
+/**
+ * 6i 공유 시트 열기(결과 3a/3c 상단 [공유]).
+ * @param {{situation:'bond'|'date', partnerName:string, score:number}} opts
+ *   ★ self Person·raw id·birth 는 인자로 받지 않는다(경로 자체에 PII 부재).
+ */
+function openShareSheet({ situation, partnerName, score }) {
+  const { nameA, nameB, pairLabel } = shareNamesFor(situation, partnerName);
+  const tierKey = tierKeyOf(score);
+  const card = {
+    pairLabel,
+    score,
+    band: toBand(score),
+    tierLabel: tierLabel(tierKey), // 화이트리스트 매핑(share-sheet.js) — 서버 문자열 직접 렌더 0
+    situation,
+  };
+
+  const host = el('div', 'share-sheet-host');
+  document.body.appendChild(host);
+
+  let link = ''; // 발급된 딥링크(<origin>/c/<code>)
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    host.remove();
+    document.removeEventListener('keydown', onKey);
+  };
+  const onKey = (e) => {
+    if (e.key === 'Escape') close();
+  };
+  document.addEventListener('keydown', onKey);
+
+  const api = mountShareSheet(
+    host,
+    { ...card, linkText: '', busy: true },
+    {
+      onClose: close,
+      onSaveImage: () => saveShareCardImage(card),
+      onCopyLink: async () => {
+        if (!link) return; // 발급 전/실패 → 무음(버튼 비활성 상태)
+        trackCardShareTap('link', 'share_sheet');
+        const ok = await copyToClipboard(link);
+        if (ok) {
+          api.setCopied(true);
+          trackShareComplete('link', 'share_sheet');
+          setTimeout(() => {
+            if (!closed) api.setCopied(false);
+          }, 1600);
+        }
+      },
+    }
+  );
+  api.setBusy(true);
+
+  // 링크 발급(비동기) — 시트는 즉시 열리고, 코드 수신 후 링크 행이 채워진다.
+  (async () => {
+    let res;
+    try {
+      res = await createShare({ nameA, nameB, score, tier: tierKey });
+    } catch (_e) {
+      res = { error: 'network_error' }; // 네트워크 실패 → 친절 처리(막다른 길 금지)
+    }
+    if (closed) return;
+    if (isShareError(res)) {
+      api.setLink(
+        res.error === 'rate_limited' ? t('share.sheet.linkRateLimited') : t('share.sheet.linkFailed')
+      );
+      api.setBusy(true); // 복사 버튼 비활성 유지(이미지 저장은 계속 가능)
+      return;
+    }
+    link = shareLinkFor(res.code);
+    api.setLink(t('share.sheet.linkWith', { link: shareLinkDisplay(link), pair: pairLabel }));
+    api.setBusy(false);
+  })();
 }
 
 /**
@@ -2585,16 +2784,17 @@ async function revealCoupleEntry({ pa, pb, rawA, rawB, situation, rv, resultSlot
   const premium = flag('premiumEnabled');
   // 8c2 제3자: 리포트 CTA·저장 억제(프라이버시·불변 #5). date/8c 는 기존과 동일 퍼널.
   const pairKey = displayOnly ? '' : pairKeyHex(pa.id, pb.id, ctx);
-  const ctaBox = !displayOnly && premium ? reportCta(pairKey, { a: pa, b: pb, ctx, situation }) : null;
+  const ctaBox =
+    !displayOnly && premium
+      ? reportCta(
+          pairKey,
+          { a: pa, b: pb, ctx, situation },
+          situation === 'bond' ? friendPreviewCtx(rawB.nickname) : undefined
+        )
+      : null;
 
-  let savePeopleSection = null;
-  if (!displayOnly) {
-    savePeopleSection = el('div', 'stack--tight stack');
-    savePeopleSection.append(
-      saveRowFor({ nickname: rawA.nickname, birth: rawA.birth }, 'result', situation || ''),
-      saveRowFor({ nickname: rawB.nickname, birth: rawB.birth }, 'result', situation || '')
-    );
-  }
+  // 컴프 3a/3c 저장 행(상대만 · 모듈 슬롯 주입). 제3자(8c2)는 저장 0(프라이버시).
+  const saveCard = displayOnly ? null : saveCardFor({ nickname: rawB.nickname, birth: rawB.birth }, situation);
 
   let resultChildren;
   if (situation === 'bond') {
@@ -2607,6 +2807,14 @@ async function revealCoupleEntry({ pa, pb, rawA, rawB, situation, rv, resultSlot
       signals: friendMentSignals(pa, pb, ctx, pairwise.score),
     });
     const moduleEl = el('div');
+    // 컴프 3a 하단 = 저장 행 카드 + 관계 리포트 CTA(인라인 티저 대체). 퍼널·가격 로직 무접촉:
+    //   기존 ctaBox(6g 프리뷰+결제)를 초기 숨김 → CTA 탭 시 노출·스크롤(진입 지점만 이동).
+    if (ctaBox) ctaBox.hidden = true;
+    const friendMountCtx = {
+      ...friendCtx,
+      displayOnly,
+      reportCtaLabel: !displayOnly && premium ? friendCtx.reportCtaLabel : '',
+    };
     const friendHandlers = {
       onBack: rv.back,
       onCopyMent: () => {
@@ -2614,17 +2822,26 @@ async function revealCoupleEntry({ pa, pb, rawA, rawB, situation, rv, resultSlot
         track('action_ment_copy', { category: 'friend' });
       },
     };
-    // 8c(나와 친구)만 소환·성별 활성 — 8c2(제3자)는 friend.js displayOnly가 미출력.
+    // 8c(나와 친구)만 소환·성별·저장·리포트 활성 — 8c2(제3자)는 friend.js displayOnly가 미출력.
     if (!displayOnly) {
+      // 6i 공유 시트(딥링크 + 9:16 카드). 제3자(8c2)는 공유 버튼 자체가 미출력(당사자 노출 금지).
+      friendHandlers.onShare = () =>
+        openShareSheet({ situation: 'bond', partnerName: rawB.nickname, score: pairwise.score });
+      friendHandlers.saveCard = saveCard;
+      friendHandlers.onReport = () => {
+        if (!ctaBox) return;
+        ctaBox.hidden = false;
+        scrollToReportCta(ctaBox);
+      };
       friendHandlers.onSummon = () => {
         location.hash = '#/party';
       };
       friendHandlers.onGender = (kind) => {
         setSelfGender(kind === 'unset' ? 'skip' : kind);
-        mountFriend(moduleEl, { ...friendCtx, gender: kind }, friendHandlers);
+        mountFriend(moduleEl, { ...friendMountCtx, gender: kind }, friendHandlers);
       };
     }
-    mountFriend(moduleEl, { ...friendCtx, displayOnly }, friendHandlers);
+    mountFriend(moduleEl, friendMountCtx, friendHandlers);
     resultChildren = [moduleEl];
   } else {
     // 소개팅(3c) 바인드 모듈 — 기본 경로 date 브랜치와 동일(온도·타이밍·공유 teaser 무료 존치).
@@ -2652,9 +2869,11 @@ async function revealCoupleEntry({ pa, pb, rawA, rawB, situation, rv, resultSlot
         const btn = ctaBox && ctaBox.querySelector('button.btn--primary, button');
         if (btn) btn.click();
       },
-      onShare: () => {
-        shareDateSignalCard(pa);
-      },
+      // 6i 공유 시트(딥링크 + 9:16 카드). 제3자(displayOnly)는 공유 0(당사자 노출 금지).
+      onShare: displayOnly
+        ? undefined
+        : () => openShareSheet({ situation: 'date', partnerName: rawB.nickname, score: pairwise.score }),
+      saveCard, // 컴프 3c 저장 행(상대만 · 로즈 · 기본 연인) — displayOnly 면 null
     });
     resultChildren = [
       moduleEl,
@@ -2663,7 +2882,7 @@ async function revealCoupleEntry({ pa, pb, rawA, rawB, situation, rv, resultSlot
       dateSignalShareTeaser(pa),
     ];
   }
-  resultChildren.push(savePeopleSection, ctaBox);
+  resultChildren.push(ctaBox); // 저장 행은 모듈 슬롯이 소유(컴프 3a/3c) — 별도 섹션 없음
   resultSlot.replaceChildren(...resultChildren.filter(Boolean));
   markCoreComplete(); // 궁합 결과 도달 → drop_off 해제
 }
@@ -3104,20 +3323,32 @@ function renderCouple(query = {}) {
     //   궁합 캐시 키와 동일한 정렬 페어+ctx 를 재사용 → 같은 두 사람 = 같은 pair_key(결정론).
     const pairKey = pairKeyHex(pa.id, pb.id, ctx);
 
-    // ★ 저장(불변 #5): 결과의 부산물 — 두 사람 각각 저장 액션(선택적·강요 아님).
-    //   이미 입력한 birth·표시명 재사용(재입력 금지). 내부 id·생년 미노출은 컴포넌트가 보장.
-    const savePeopleSection = el('div', 'stack--tight stack');
-    savePeopleSection.append(
-      saveRowFor({ nickname: rawA.nickname, birth: rawA.birth }, 'result', situation || ''),
-      saveRowFor({ nickname: rawB.nickname, birth: rawB.birth }, 'result', situation || '')
-    );
+    // ★ 저장(불변 #5): 결과의 부산물 — 선택적·강요 아님.
+    //   컴프 결과(3a 친목·3c 소개팅) = 저장 행 카드 1개(상대만·모듈 [data-slot=save] 주입).
+    //   그 외(직접진입 등) = 기존 2행(나·상대) 유지(회귀 0). 저장 경로는 둘 다 savePerson 동일.
+    const compResult = situation === 'bond' || situation === 'date';
+    let savePeopleSection = null;
+    if (!compResult) {
+      savePeopleSection = el('div', 'stack--tight stack');
+      savePeopleSection.append(
+        saveRowFor({ nickname: rawA.nickname, birth: rawA.birth }, 'result', situation || ''),
+        saveRowFor({ nickname: rawB.nickname, birth: rawB.birth }, 'result', situation || '')
+      );
+    }
 
     // 리포트 퍼널: paid 시 실본문 렌더 위해 두 Person·ctx 재사용(원시 생년 재전송 금지 — 이미 클라 보유).
     // O1: premiumEnabled(예: VN=false) — 리포트 CTA·티저·5축 인라인 잠금 노출 게이트(코드 수정 0·config만).
     const premium = flag('premiumEnabled');
     // ★ 유료 언락(퍼널 경계 불변): 리포트 CTA 를 먼저 만들어(스크롤 타깃) date 5축 블러 오버레이의
     //   onUnlock=scrollToReportCta(ctaBox) 로 연결(hoist — 컴프 3c 블러 카드가 티저 역할).
-    const ctaBox = premium ? reportCta(pairKey, { a: pa, b: pb, ctx, situation }) : null;
+    //   bond = 6g 프리뷰 헤더만 우정 맥락(친구 진입 변형 · 본문·가격·목차 동일).
+    const ctaBox = premium
+      ? reportCta(
+          pairKey,
+          { a: pa, b: pb, ctx, situation },
+          situation === 'bond' ? friendPreviewCtx(rawB.nickname) : undefined
+        )
+      : null;
     let resultChildren;
     if (situation === 'bond') {
       // R3 개정3: friend.js(컴프 3a·픽셀 0-diff) 바인드 모듈. score 는 이미 계산된 pairwise
@@ -3132,6 +3363,11 @@ function renderCouple(query = {}) {
         signals: friendMentSignals(pa, pb, ctx, pairwise.score), // O6: 행동 카드 조건 셀 신호
       });
       const moduleEl = el('div');
+      // 컴프 3a 하단: 저장 행 카드(상대만) + 관계 리포트 CTA(인라인 티저 대체 · 3c 패턴 통일).
+      //   ★ 퍼널·가격 경계 불변: 기존 reportCta 박스를 초기 숨김 → CTA 탭 시 노출+스크롤(진입 지점만 변경).
+      const saveCard = saveCardFor({ nickname: rawB.nickname, birth: rawB.birth }, 'bond');
+      if (ctaBox) ctaBox.hidden = true;
+      const friendMountCtx = { ...friendCtx, reportCtaLabel: premium ? friendCtx.reportCtaLabel : '' };
       const friendHandlers = {
         onBack: rv.back,
         onCopyMent: () => {
@@ -3141,10 +3377,19 @@ function renderCouple(query = {}) {
         onSummon: () => { location.hash = '#/party'; },
         onGender: (kind) => {
           setSelfGender(kind === 'unset' ? 'skip' : kind); // 로컬 전용 · 미선택=skip
-          mountFriend(moduleEl, { ...friendCtx, gender: kind }, friendHandlers); // active 칩 갱신
+          mountFriend(moduleEl, { ...friendMountCtx, gender: kind }, friendHandlers); // active 칩 갱신
         },
+        onReport: () => {
+          if (!ctaBox) return;
+          ctaBox.hidden = false;
+          scrollToReportCta(ctaBox);
+        },
+        // 6i 공유 시트(딥링크 + 9:16 카드) — 표시명·점수·등급만 전송(생일·id·실명 0).
+        onShare: () =>
+          openShareSheet({ situation: 'bond', partnerName: rawB.nickname, score: pairwise.score }),
+        saveCard,
       };
-      mountFriend(moduleEl, friendCtx, friendHandlers);
+      mountFriend(moduleEl, friendMountCtx, friendHandlers);
       resultChildren = [moduleEl];
     } else if (situation === 'date') {
       // R3 개정3: dating.js(컴프 3c·픽셀 0-diff) 바인드 모듈 — 케미 점수 히어로·블러 5축 티저(D2)·
@@ -3177,7 +3422,12 @@ function renderCouple(query = {}) {
           const btn = ctaBox && ctaBox.querySelector('button.btn--primary, button');
           if (btn) btn.click();
         },
-        onShare: () => { shareDateSignalCard(pa); },
+        // 6i 공유 시트(딥링크 + 9:16 카드). 무료 하단 "케미 신호" 티저(dateSignalShareTeaser)는
+        //   기존 캡처 공유 경로 그대로 존치 — 상단 [공유]만 시트로 승격(회귀 0).
+        onShare: () =>
+          openShareSheet({ situation: 'date', partnerName: rawB.nickname, score: pairwise.score }),
+        // 컴프 3c 저장 행(상대만 · tone=로즈 · 기본 관계=연인). 저장 경로=savePerson(기존).
+        saveCard: saveCardFor({ nickname: rawB.nickname, birth: rawB.birth }, 'date'),
       });
       resultChildren = [
         moduleEl,
@@ -3575,7 +3825,27 @@ function scrollToReportCta(box) {
   if (btn && typeof btn.focus === 'function') btn.focus();
 }
 
-function reportCta(pairKey, pair) {
+/**
+ * 컴프 6g 친구 진입 변형 ctx — **헤더/서브만** 우정 맥락(본문·가격·목차 동일 · 컴프 주석).
+ * @param {string} partnerName 상대 표시명
+ * @returns {{title:string, eyebrow:string, hero:string, subtitle:string}}
+ */
+function friendPreviewCtx(partnerName) {
+  const name = partnerName || t('people.anonymous');
+  return {
+    title: t('report.friend.title'),
+    eyebrow: t('report.friend.title'),
+    hero: applyLocaleText(t('report.friend.hero', { name }), getLanguage()),
+    subtitle: t('report.friend.subtitle'),
+  };
+}
+
+/**
+ * @param {string} pairKey
+ * @param {object} pair {a,b,ctx,situation}
+ * @param {object} [previewCtx] 6g 프리뷰 헤더 오버라이드(친구 진입 변형 · 표시 전용)
+ */
+function reportCta(pairKey, pair, previewCtx) {
   // R3(V6-6 배선): 컴프충실 6g 결제 전 미리보기 — mountReportPreview(모듈)가 back·목차 카드·가격 CTA·
   //   기기고지를 소유. ★ 결제 시퀀스(createReport→mock-pay→getReport→reportResult)는 바이트 불변 —
   //   모듈 pay 버튼(data-act=pay) → onPay(doPay) 로 위임만. 퍼널·가격·claimToken 경계 무변경.
@@ -3666,7 +3936,7 @@ function reportCta(pairKey, pair) {
   };
 
   const mountPreview = () => {
-    mountReportPreview(previewHost, { price }, {
+    mountReportPreview(previewHost, { price, ...(previewCtx || {}) }, {
       onBack: () => { box.hidden = true; }, // 접기(결과로 복귀 · 캘러가 재노출 소유)
       onPay: doPay,
     });
@@ -6021,12 +6291,9 @@ function renderOnboardingProfile(root, minAge, onDone) {
   //   ★ 게이트·저장 로직(생일 필수·유효·13+ · setSelfBirth/Name/Gender/Hour · confirmAge)은 불변.
   const wrap = el('section', 'onboarding-profile fade-in stack--loose stack');
 
-  // (a) 모듈 display 마운트 지점 + (b) 편집 컨트롤 리빌 슬롯 + (c) 검증 노트.
+  // (a) 컴프 4b 직접 입력 폼(모듈 소유) + (b) 검증 노트.
   const moduleEl = el('div', 'screen-bleed'); // 컴프 풀블리드 온보딩 → .app 거터 탈출
   wrap.appendChild(moduleEl);
-  const editSlot = el('div', 'card stack');
-  editSlot.hidden = true;
-  wrap.appendChild(editSlot);
   const note = el('p', 'form-note');
   note.hidden = true;
   wrap.appendChild(note);
@@ -6035,120 +6302,66 @@ function renderOnboardingProfile(root, minAge, onDone) {
   privacy.href = '#/legal/privacy';
   wrap.appendChild(privacy);
 
-  // 값 컨트롤(기존 재사용 · 리빌 시 노출 · 상태 보존). 게이트·저장은 이 컨트롤에서 읽는다.
-  const input = BirthInput({
-    groupLabel: '',
-    birthLabel: t('birth.label'),
-    birthHint: t('birth.hint'),
-    showNickname: false,
-    max: todayStr(), // 미래 생일 차단(P0-2)
-    showHour: false,
-  });
-  const nameInput = el('input', 'input');
-  nameInput.type = 'text';
-  nameInput.autocomplete = 'off';
-  nameInput.value = t('me');
-  nameInput.setAttribute('aria-label', t('onboarding.nameRow'));
-  nameInput.setAttribute('placeholder', t('onboarding.nameHint'));
-  const gsel = el('select', 'input');
-  gsel.setAttribute('aria-label', t('onboarding.genderRow'));
-  const genderLabelOf = {};
-  for (const o of [
-    { value: '', labelKey: 'gender.unset' },
-    { value: 'male', labelKey: 'gender.male' },
-    { value: 'female', labelKey: 'gender.female' },
-    { value: 'other', labelKey: 'gender.other' },
-  ]) {
-    const opt = el('option', undefined, t(o.labelKey));
-    opt.value = o.value;
-    gsel.appendChild(opt);
-    genderLabelOf[o.value] = t(o.labelKey);
-  }
-  const hourCtl = HourSelect({
-    label: t('birth.hourLabel'),
-    unknownLabel: t('saju.hourUnknown'),
-    options: buildHourOptions(),
-  });
-  const hourOpts = buildHourOptions();
-  const hourValueText = () => {
-    const v = hourCtl.read();
-    if (v === null) return t('onboarding.hourUnknownValue');
-    if (v === 'unknown') return t('saju.hourUnknown');
-    const o = hourOpts.find((x) => x.value === v);
-    return o ? o.label : t('onboarding.hourUnknownValue');
+  /** 입력 원문("1997.03.15"·"1997-03-15"·"19970315") → 'YYYY-MM-DD'(저장 계약 형식). */
+  const normalizeBirth = (raw) => {
+    const d = String(raw || '').replace(/\D/g, '');
+    if (d.length !== 8) return '';
+    return `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
   };
 
-  // 현재 값 → 모듈 ctx(생일 미입력 = 힌트 대체 · 이름 기본 "나" · 성별/생시 미선택 라벨).
-  const readCtx = () => ({
-    birth: input.read().birth || t('birth.hint'),
-    name: nameInput.value.trim() || t('me'),
-    gender: genderLabelOf[gsel.value] || t('gender.unset'),
-    hour: hourValueText(),
-  });
-
-  // 편집 리빌: 해당 컨트롤을 슬롯에 노출 + 완료 → 재마운트로 display 동기화. DOM 이동은 값 보존.
-  const openEditor = (labelText, controlEl) => {
-    const panel = el('div', 'stack');
-    panel.appendChild(el('span', 'field__label', labelText));
-    panel.appendChild(controlEl);
-    const done = el('button', 'btn btn--ghost btn--block tap', t('common.done'));
-    done.type = 'button';
-    done.addEventListener('click', () => {
-      editSlot.hidden = true;
-      editSlot.replaceChildren();
-      draw();
-    });
-    panel.appendChild(done);
-    editSlot.replaceChildren(panel);
-    editSlot.hidden = false;
-    if (typeof editSlot.scrollIntoView === 'function') editSlot.scrollIntoView({ block: 'center' });
+  const showNote = (msg) => {
+    note.hidden = false;
+    note.textContent = msg;
   };
 
   function onStart() {
-    const { birth } = input.read();
-    const nickname = nameInput.value;
-    if (!birth) {
-      note.hidden = false;
-      note.textContent = t('onboarding.birthRequired');
-      openEditor(t('birth.label'), input.el); // 필수 생일 미입력 → 즉시 편집 열기(막다른 길 방지)
+    const v = form.read(); // { birth(원문), name, gender, hour }
+    const raw = (v.birth || '').trim();
+    if (!raw) {
+      showNote(t('onboarding.birthRequired'));
+      form.focusBirth(); // 막다른 길 방지 — 필수 필드로 포커스
       return;
     }
-    if (!input.isValid()) {
-      note.hidden = false;
-      note.textContent = t('birth.invalid');
-      openEditor(t('birth.label'), input.el);
+    const birth = normalizeBirth(raw);
+    // 형식·실재 날짜·미래 차단·연도 하한(기존 규칙 그대로 · isPlausibleBirth 재사용).
+    if (!birth || !isPlausibleBirth(birth)) {
+      showNote(t('birth.invalid'));
+      form.focusBirth();
       return;
     }
     // 연령 게이트 통합: 만 나이 < minAge → 차단(홈 진입 금지). VN 16세는 config seam(이번 스코프 KR).
     if (ageFromBirth(birth) < minAge) {
-      note.hidden = false;
-      note.textContent = t('onboarding.tooYoung', { age: minAge });
+      showNote(t('onboarding.tooYoung', { age: minAge }));
       return;
     }
     note.hidden = true;
     // 로컬 저장(서버 0): 생일(getSoloUser 부산물)·생시·이름·성별. 전부 로컬 전용(불변 #3 PII).
+    //   저장 키 계약 불변: lumi:selfBirth · lumi:selfName · lumi:selfGender · lumi:selfBirthHour.
     getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
-    const hourState = hourCtl.read(); // 접힌 선택의 생시(모름/시진/미선택 3상태)
-    if (hourState !== null) setSelfBirthHour(hourState);
+    // 생시 3상태: 'unknown'("몰라요" 명시 선택)은 1급 신호로 저장 → 사주 카드 재프롬프트 억제
+    //   (구 BirthInput 계약 · 뭉개면 "몰라요" 고른 사용자가 오늘 화면에서 생시를 다시 질문받는다).
+    //   '' = 미선택 → 미저장(강요 0 · 불변 #5).
+    if (v.hour === 'unknown') {
+      setSelfBirthHour('unknown');
+    } else if (v.hour !== '' && v.hour != null) {
+      const h = Number(v.hour);
+      if (Number.isInteger(h)) setSelfBirthHour(h);
+    }
     // 이름: 기본값 "나"거나 비면 미저장(getSelfName()||"나" 폴백 유지) — 바꿨을 때만 저장.
-    const nm = (nickname || '').trim();
+    const nm = (v.name || '').trim();
     if (nm && nm !== t('me')) setSelfName(nm);
-    if (gsel.value) setSelfGender(gsel.value);
+    if (v.gender) setSelfGender(v.gender); // 미선택이면 미저장
     confirmAge(); // 연령 게이트 통합 완료 표식(재방문 시 온보딩 재노출 방지 · 회귀 0)
     // P8 완료: Finch식 환영 마이크로 카피 1줄(부드러운 페이드) → 홈. reduced-motion 시 즉시.
     showWelcome(root, onDone);
   }
 
-  function draw() {
-    mountOnboarding(moduleEl, readCtx(), {
-      onEditBirth: () => openEditor(t('birth.label'), input.el),
-      onEditName: () => openEditor(t('onboarding.nameRow'), nameInput),
-      onEditGender: () => openEditor(t('onboarding.genderRow'), gsel),
-      onEditHour: () => openEditor(t('onboarding.hourRow'), hourCtl.el),
-      onStart,
-    });
-  }
-  draw();
+  // 컴프 4b 직접 입력 폼 마운트(값 읽기 = form.read()). 프리필 0(첫 실행 · 강요 0).
+  const form = mountOnboarding(
+    moduleEl,
+    { birth: '', name: '', gender: '', hour: '', hourOptions: buildHourOptions().map((o) => ({ value: String(o.value), label: o.label })) },
+    { onStart }
+  );
 
   root.replaceChildren(wrap);
 }
