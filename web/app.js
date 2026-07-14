@@ -111,7 +111,9 @@ import { relationAxes, relationAxisKeys } from '../engine/relationAxes.js';
 import { tier7, toBand } from '../engine/score.js';
 import { personFromRaw, peopleFromRaw } from '../engine/person.js';
 import { bestChemistryType } from '../engine/summon.js';
-import { goodDirection, luckyPlace, personToMeet, mindsetHint, workTasks, bossForecast, coworkerIndex, workLuckIndex } from '../engine/scenario.js';
+import { goodDirection, luckyPlace, personToMeet, mindsetHint, bossForecast, coworkerIndex, workLuckIndex } from '../engine/scenario.js';
+// 8e: 진입 focus 칩 소비(순수·엔진 0수정) — 픽 분기(workTasks 레거시 폴백 포함)·섹션 hoist.
+import { workFocusKey, workSectionOrder, pickWorkFocusContent } from './workFocus.js';
 import { pairSeed, hashSeed } from '../engine/seed.js';
 import {
   buildSnapshot,
@@ -699,6 +701,24 @@ function situationOnSelect(s) {
 const DAILY_RELATIONS = ['friend', 'partner', 'work', 'group'];
 
 /**
+ * G3(중복 노출 차단) — "오늘의 사람"/"오늘 만나면 좋을 사람" 랭킹에서 **self 중복 인물 제외**.
+ *
+ * 배경: self 는 identity SSOT(getSelfBirth)가 소유하므로 People 로스터의 "나" 행은 폐기됐다.
+ * 하지만 과거에 저장됐거나 수동 추가된, self 와 **생일이 같은** 인물이 남아 있으면 랭킹에
+ * "나 × 나"(만점급) 행이 최상단에 뜬다 — 랭킹 오염. 궁합 점수는 생일에서 파생되므로 생일 일치가
+ * 곧 동일 결과이며, self 와 같은 날 태어난 실제 지인이라도 그 행은 정보량 0이다.
+ *
+ * ★ 로스터(People 목록)에서는 지우지 않는다 — 저장 데이터 보존, 랭킹 노출만 차단.
+ * @param {object[]} people listPeople()
+ * @returns {object[]} self 생일과 다른 인물만
+ */
+function excludeSelfDuplicates(people) {
+  const selfBirth = getSelfBirth();
+  if (!selfBirth) return people;
+  return people.filter((p) => p && p.birth !== selfBirth);
+}
+
+/**
  * "오늘의 사람"(T5 ★핵심) 랭킹 데이터(원본 fillDailyPeople 산식 그대로 · DOM 대신 배열 반환).
  * self × 저장된 사람(생일 보유) 각각 오늘 궁합 → 점수순 리스트(id·닉네임·밴드·A1 라인).
  * 결정론(memo · 하루 고정). 저장 인원 0(생일 보유 기준)이면 null.
@@ -709,7 +729,7 @@ const DAILY_RELATIONS = ['friend', 'partner', 'work', 'group'];
 async function buildHomeDailyPeople(people, self) {
   const date = todayStr();
   const language = getLanguage();
-  const saved = people.filter((p) => p && p.birth);
+  const saved = excludeSelfDuplicates(people.filter((p) => p && p.birth)); // G3: self 중복 제외
   if (saved.length === 0) return null;
   const pack = await loadDailyPeoplePack(language);
   const enginePack = { chemistry: [] };
@@ -1676,7 +1696,7 @@ function resolveMentText(text, name) {
 
 /* 오늘 최고 케미 저장 사람(데이터만) — todayMeetTopPerson(DOM)과 동일 산식(memo 키 동일). */
 function todayMeetTopPersonData(self, date) {
-  const saved = listPeople().filter((p) => p && p.birth);
+  const saved = excludeSelfDuplicates(listPeople().filter((p) => p && p.birth)); // G3: self 중복 제외
   if (saved.length === 0) return null;
   const enginePack = { chemistry: [] };
   const sortedIds = saved.map((p) => personFromRaw(p).id).sort().join(',');
@@ -1781,8 +1801,13 @@ function buildTodayCtx({ daily, self, date, birth, scenarioPack }) {
 }
 
 /* 회사(3b) — work.js workHtml ctx 계약. G-W2(빈 로스터)는 ranking=[] 로 graceful(타이틀만 노출·
- * 컴프 전용 빈상태 변형은 후속 웨이브 부채로 기록). */
-async function buildWorkCtx(person, date, scenarioPack) {
+ * 컴프 전용 빈상태 변형은 후속 웨이브 부채로 기록).
+ *
+ * 8e focus 배선: focusKey(진입 칩 · workFocusKey) 는 (a) 할일/피할일/행동 멘트 픽을 격리 salt로
+ * 분기시키고(pickWorkFocusContent · 엔진 0수정) (b) 섹션 순서를 hoist 한다(workSectionOrder).
+ * focusKey='' (미선택·no-self 폴백 폼) → 레거시 경로 바이트 동일(★freeze). 랭킹/상사(엔진
+ * bossForecast)·memo('coworker:…') 캐시 키는 focus 무관 → 그대로 재사용(회귀 0). */
+async function buildWorkCtx(person, date, scenarioPack, focusKey = '') {
   const workPeople = listPeople().filter((p) => p && p.birth && p.relation === 'work');
   let ranking = [];
   if (workPeople.length > 0) {
@@ -1804,12 +1829,12 @@ async function buildWorkCtx(person, date, scenarioPack) {
   }
 
   const work = scenarioPack && scenarioPack.work ? scenarioPack.work : null;
-  const doPool = work && Array.isArray(work.workDo) ? work.workDo : [];
-  const avoidPool = work && Array.isArray(work.workAvoid) ? work.workAvoid : [];
-  const tasks = workTasks(person, date, doPool.length, avoidPool.length);
+  // 상사 시그널 = focus 픽 대상 아님(엔진 bossForecast 그대로 · 시드 무접촉).
   const bossPool = work && Array.isArray(work.boss) ? work.boss : [];
   const bf = bossForecast(person, date, bossPool.length);
-  const mentCell = pickActionMentCell('work', scenarioPack, hashSeed(`ment:work:${person.birth}:${date}`));
+  // 할일/피할일/행동 멘트 = focus 별 분기(미선택이면 workTasks + base ment seed = 레거시 동일).
+  const picked = pickWorkFocusContent(person, date, scenarioPack, focusKey);
+  const mentCell = picked.mentCell;
 
   const headline =
     ranking.length > 0
@@ -1819,8 +1844,8 @@ async function buildWorkCtx(person, date, scenarioPack) {
   return {
     headline,
     ranking,
-    workDo: doPool.length ? doPool[tasks.doIndex] : '',
-    workAvoid: avoidPool.length ? avoidPool[tasks.avoidIndex] : '',
+    workDo: picked.workDo,
+    workAvoid: picked.workAvoid,
     boss: bossPool.length ? bossPool[bf.index] : '',
     ment: mentCell ? resolveMentText(mentCell.line, t('signal.action.subjectWork')) : '',
     _mentCopy: mentCell ? resolveMentText(mentCell.copy || mentCell.line, t('signal.action.subjectWork')) : '',
@@ -1828,6 +1853,8 @@ async function buildWorkCtx(person, date, scenarioPack) {
     workDoLabel: t('result.work.doLabel'),
     workAvoidLabel: t('result.work.avoidLabel'),
     bossLabel: t('result.work.bossLabel'),
+    // 8e: 선택 focus 관련 섹션을 상단으로(미선택 → 기본 순서 = 현행 바이트 동일).
+    sectionOrder: workSectionOrder(focusKey),
   };
 }
 
@@ -1963,7 +1990,9 @@ function renderToday() {
     slotLabel,
   };
 
-  const doReveal = async () => {
+  // 8e: 진입 모듈이 넘긴 focus 태그(회사만) → 정규 focusKey. 폼 폴백/기타 카테고리 → ''(레거시).
+  const doReveal = async (focusTags) => {
+    const focusKey = isWork ? workFocusKey(focusTags) : '';
     // 칩/모듈 모드: 생일/생시는 SSOT(getSelfBirth/getSelfBirthHour) — 재입력 없음. 폼 모드: 폼 값.
     const birth = input ? input.read().birth : getSelfBirth();
     if (input) {
@@ -2035,7 +2064,7 @@ function renderToday() {
       // R3 개정3: work.js(컴프 3b·픽셀 0-diff) 바인드 모듈 — 랭킹표·2열·상사·행동을 모듈이 소유.
       //   지수·사주 업무기질은 기존과 동일하게 "더 보기"로 접힘(§5.3 MUST SURVIVE).
       const person = self;
-      const workCtx = await buildWorkCtx(person, date, scenarioPack);
+      const workCtx = await buildWorkCtx(person, date, scenarioPack, focusKey);
       const moduleEl = el('div');
       resultSlot.replaceChildren(moduleEl);
       mountWork(moduleEl, workCtx, {
@@ -2079,7 +2108,8 @@ function renderToday() {
   // ── 진입 폼 ─────────────────────────────────────────────────
   // R3(V6-6 배선): self 프로필이 있으면 컴프충실 진입 모듈 사용 — 회사(work)=work-entry(8e·focus-chip),
   //   그 외(심심/기본)=today-entry(8b·rich 내정보 카드·생시 row). no-self 폴백(데이터삭제·미마이그레이션)만
-  //   기존 인라인 폼 유지. focus/생시 = 표시·수집 전용(엔진 미소비) — onSubmit 은 라우팅 없이 doReveal 만.
+  //   기존 인라인 폼 유지. 생시 = 표시 전용(설정에서 편집). focus 칩(8e) = onSubmit 으로 doReveal 에
+  //   전달돼 결과 픽·섹션 순서에 실제 소비(workFocus.js · 엔진 0수정). 라우팅은 그대로 없음.
   if (hasSelf) {
     const entryCtx = {
       selfInitial: (selfDisplay || '').trim().charAt(0),
@@ -2094,8 +2124,8 @@ function renderToday() {
       mountWorkEntry(formHost, entryCtx, {
         onBack: goHome,
         onEditInfo: goSettings,
-        onSelectFocus: () => {},
-        onSubmit: () => doReveal(),
+        onSelectFocus: () => {}, // 선택 시점엔 결과가 없음(표시 토글은 모듈 소유) — 소비는 onSubmit
+        onSubmit: (tags) => doReveal(tags), // 8e: focus 태그를 결과 픽·섹션 순서로 소비
       });
     } else {
       mountTodayEntry(formHost, entryCtx, {
@@ -3325,13 +3355,23 @@ function renderCouple(query = {}) {
 
     // ★ 저장(불변 #5): 결과의 부산물 — 선택적·강요 아님.
     //   컴프 결과(3a 친목·3c 소개팅) = 저장 행 카드 1개(상대만·모듈 [data-slot=save] 주입).
-    //   그 외(직접진입 등) = 기존 2행(나·상대) 유지(회귀 0). 저장 경로는 둘 다 savePerson 동일.
+    //
+    // G3(확정): **"나" 저장 행은 폐기**한다 — self 는 identity SSOT(getSelfBirth/getSelfName)가
+    //   소유하므로 People 로스터에 "나"를 넣는 건 중복이고, 랭킹까지 오염시킨다
+    //   (excludeSelfDuplicates 로 노출 차단). 따라서 A=나(칩) 모드면 상대(B) 1행만.
+    //   ★ 예외: 제3자 페어 스위치(selfMode()=false · 타인 둘) — 양쪽 다 상대이므로 2행 유지.
+    //   기존 저장 데이터 마이그레이션 불요(로스터는 그대로, 노출 규칙만 변경).
     const compResult = situation === 'bond' || situation === 'date';
     let savePeopleSection = null;
     if (!compResult) {
       savePeopleSection = el('div', 'stack--tight stack');
-      savePeopleSection.append(
-        saveRowFor({ nickname: rawA.nickname, birth: rawA.birth }, 'result', situation || ''),
+      if (!selfMode()) {
+        // 타인 둘(페어 스위치) → A 도 상대 → 저장 행 노출
+        savePeopleSection.appendChild(
+          saveRowFor({ nickname: rawA.nickname, birth: rawA.birth }, 'result', situation || '')
+        );
+      }
+      savePeopleSection.appendChild(
         saveRowFor({ nickname: rawB.nickname, birth: rawB.birth }, 'result', situation || '')
       );
     }

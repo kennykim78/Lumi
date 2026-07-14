@@ -27,6 +27,9 @@
 //   workAvoid   string  오늘 아껴둘 것 본문 (scenario.work.workAvoid[avoidIndex]) · '\n' → <br>
 //   boss        string  상사 시그널 조언 (scenario.work.boss[bossForecast().index])
 //   ment        string  오늘의 행동 멘트 (scenario.work.ment[*])
+//   sectionOrder string[]? optional — 섹션 순서(rank|tasks|boss|action). 8e focus 칩이 선택한
+//                 섹션을 상단 hoist(web/workFocus.js workSectionOrder). 미지정 → 기본 순서
+//                 ['rank','tasks','boss','action'] = 현행 출력과 바이트 동일(freeze).
 // [라벨 GAP: 정확 일치 i18n 키 부재 → 현재 ctx로 공급(step4가 키 결정/신설)]
 //   rankTitle      string  "동료 케미 랭킹"  (근접: signal.coworker.rankTitle="오늘 동료 케미" — 불일치)
 //   workDoLabel    string  "오늘 할 일"      (근접: scenario.sec.workDo="오늘 하면 좋을 일" — 불일치)
@@ -78,17 +81,77 @@ function rankRow(r) {
   );
 }
 
-/**
- * 컴프 3b 아트보드 마크업 문자열(block 로봇 마스코트=컴프 인라인 SVG를 이 문자열 안에 verbatim 보유).
- * @param {object} ctx 상단 ctx 계약 참조
- * @returns {string}
- */
-export function workHtml(ctx) {
-  const c = ctx || {};
+/* ── 섹션 빌더(각 반환 문자열 = 현행 마크업 바이트 그대로) ─────────────────
+ * 8e focus 배선: ctx.sectionOrder 로 순서만 재배치한다(마크업 불변). 미지정 →
+ * DEFAULT_SECTION_ORDER → 기존 출력과 바이트 동일(freeze 테스트로 잠금). */
+
+/** 섹션 기본 순서(= 현행 컴프 3b 배치). */
+const DEFAULT_SECTION_ORDER = ['rank', 'tasks', 'boss', 'action'];
+
+/* ① 동료 케미 랭킹 */
+function rankSection(c) {
   const ranking = Array.isArray(c.ranking) ? c.ranking : [];
   const rowsHtml = ranking
     .map(rankRow)
     .join('\n            <div style="height:1px;background:var(--color-border);"></div>\n            ');
+  return `          <!-- coworker chemistry ranking -->
+          <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;overflow:hidden;">
+            <div style="padding:14px 18px;font-size:14px;color:var(--color-text-muted);border-bottom:1px solid var(--color-border);">${esc(c.rankTitle)}</div>
+            ${rowsHtml}
+          </div>`;
+}
+
+/* ② 오늘 할 일 / 아껴둘 것(2열) */
+function tasksSection(c) {
+  return `          <!-- do / avoid -->
+          <div style="display:flex;gap:12px;">
+            <div style="flex:1;background:var(--token-good-bg);border-radius:18px;padding:16px;"><div style="font-size:12px;color:var(--token-good-fg);font-weight:600;margin-bottom:8px;">${esc(c.workDoLabel)}</div><div style="font-size:14px;line-height:1.5;">${escLines(c.workDo)}</div></div>
+            <div style="flex:1;background:var(--token-caution-bg);border-radius:18px;padding:16px;"><div style="font-size:12px;color:var(--token-caution-fg);font-weight:600;margin-bottom:8px;">${esc(c.workAvoidLabel)}</div><div style="font-size:14px;line-height:1.5;">${escLines(c.workAvoid)}</div></div>
+          </div>`;
+}
+
+/* ③ 상사 시그널 */
+function bossSection(c) {
+  return `          <!-- boss signal -->
+          <div style="background:var(--color-surface-alt);border-radius:16px;padding:15px 16px;font-size:14px;color:var(--color-text-muted);line-height:1.55;"><b style="color:var(--color-text);">${esc(c.bossLabel)}</b> — ${esc(c.boss)}</div>`;
+}
+
+/* ④ 행동 카드(복사) */
+function actionSection(c) {
+  return `          <!-- action card -->
+          <div style="background:var(--situation-work);border-radius:20px;padding:18px;display:flex;align-items:center;gap:12px;">
+            <div style="flex:1;"><div style="font-size:12px;color:var(--color-text-muted);font-weight:600;margin-bottom:3px;">${t('today.action')}</div><div style="font-size:16px;font-weight:600;">${esc(c.ment)}</div></div>
+            <button data-act="copy" style="border:1px solid var(--action-btn-border);background:var(--color-surface);color:var(--color-primary);font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;flex:none;">${t('signal.action.copy')}</button>
+          </div>`;
+}
+
+const SECTION_BUILDERS = {
+  rank: rankSection,
+  tasks: tasksSection,
+  boss: bossSection,
+  action: actionSection,
+};
+
+/* ctx.sectionOrder(부분/중복/미지정 모두 허용) → 유효 순열(누락 섹션은 기본 순서로 뒤에 보존). */
+function resolveOrder(order) {
+  const used = [];
+  for (const k of Array.isArray(order) ? order : []) {
+    if (SECTION_BUILDERS[k] && !used.includes(k)) used.push(k);
+  }
+  for (const k of DEFAULT_SECTION_ORDER) if (!used.includes(k)) used.push(k);
+  return used;
+}
+
+/**
+ * 컴프 3b 아트보드 마크업 문자열(block 로봇 마스코트=컴프 인라인 SVG를 이 문자열 안에 verbatim 보유).
+ * @param {object} ctx 상단 ctx 계약 참조(+ optional sectionOrder: string[])
+ * @returns {string}
+ */
+export function workHtml(ctx) {
+  const c = ctx || {};
+  const body = resolveOrder(c.sectionOrder)
+    .map((k) => SECTION_BUILDERS[k](c))
+    .join('\n\n');
 
   return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
         <div style="background:linear-gradient(var(--situation-work),rgba(229,232,241,0));padding:32px 24px 8px;">
@@ -99,26 +162,7 @@ export function workHtml(ctx) {
           </div>
         </div>
         <div style="padding:16px 24px 28px;display:flex;flex-direction:column;gap:20px;">
-          <!-- coworker chemistry ranking -->
-          <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;overflow:hidden;">
-            <div style="padding:14px 18px;font-size:14px;color:var(--color-text-muted);border-bottom:1px solid var(--color-border);">${esc(c.rankTitle)}</div>
-            ${rowsHtml}
-          </div>
-
-          <!-- do / avoid -->
-          <div style="display:flex;gap:12px;">
-            <div style="flex:1;background:var(--token-good-bg);border-radius:18px;padding:16px;"><div style="font-size:12px;color:var(--token-good-fg);font-weight:600;margin-bottom:8px;">${esc(c.workDoLabel)}</div><div style="font-size:14px;line-height:1.5;">${escLines(c.workDo)}</div></div>
-            <div style="flex:1;background:var(--token-caution-bg);border-radius:18px;padding:16px;"><div style="font-size:12px;color:var(--token-caution-fg);font-weight:600;margin-bottom:8px;">${esc(c.workAvoidLabel)}</div><div style="font-size:14px;line-height:1.5;">${escLines(c.workAvoid)}</div></div>
-          </div>
-
-          <!-- boss signal -->
-          <div style="background:var(--color-surface-alt);border-radius:16px;padding:15px 16px;font-size:14px;color:var(--color-text-muted);line-height:1.55;"><b style="color:var(--color-text);">${esc(c.bossLabel)}</b> — ${esc(c.boss)}</div>
-
-          <!-- action card -->
-          <div style="background:var(--situation-work);border-radius:20px;padding:18px;display:flex;align-items:center;gap:12px;">
-            <div style="flex:1;"><div style="font-size:12px;color:var(--color-text-muted);font-weight:600;margin-bottom:3px;">${t('today.action')}</div><div style="font-size:16px;font-weight:600;">${esc(c.ment)}</div></div>
-            <button data-act="copy" style="border:1px solid var(--action-btn-border);background:var(--color-surface);color:var(--color-primary);font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;flex:none;">${t('signal.action.copy')}</button>
-          </div>
+${body}
         </div>
       </div>
 `;

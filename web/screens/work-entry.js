@@ -5,8 +5,9 @@
 //
 // D2(라우팅 현상유지): mount 함수·i18n 만 산출. app.js 라우터 연결은 step4.
 //
-// ⚠️ focusTags(발표/협업/결정/집중)는 UI 표시·수집 전용 — 현행 scenario.work 엔진 미소비.
-//    엔진 배선은 별도 P. onSubmit 은 focusTags 를 url 에 전달하지 않고 라우팅만(#/today?s=work).
+// focusTags(발표/협업/결정/집중) = 실제 소비되는 컨트롤(8e 배선). onSubmit(tags) → app.js doReveal(tags)
+//    → web/workFocus.js: 격리 salt(work:focus:<focusKey>:…)로 할일/피할일/행동 멘트 픽 분기 +
+//    선택 focus 섹션 상단 hoist(workSectionOrder). ★ 엔진 0수정(engine/ 는 읽기만) · URL 라우팅 없음.
 //
 // ── ctx 계약 (step4 라우터가 채움) ──────────────────────────────
 //   selfInitial  string  내 아바타 이니셜
@@ -46,9 +47,10 @@ const CHIP_OFF = 'background:var(--color-surface);border:1px solid var(--color-b
  */
 export function workEntryHtml(ctx) {
   const c = ctx || {};
+  // 초기 상태 = 전부 비선택(프리셀렉트 없음) → focusKey '' → 결과가 레거시와 바이트 동일(freeze).
   const chips = FOCUS_CHIPS.map(
-    (ch, i) =>
-      `<span data-focus="${ch.key}" role="button" style="${i === 0 ? CHIP_ON : CHIP_OFF}">${t(ch.labelKey)}</span>`
+    (ch) =>
+      `<span data-focus="${ch.key}" role="button" aria-pressed="false" style="${CHIP_OFF}">${t(ch.labelKey)}</span>`
   ).join('');
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div style="background:linear-gradient(var(--situation-work),rgba(229,232,241,0));padding:30px 24px 8px;">
@@ -86,7 +88,13 @@ export function workEntryHtml(ctx) {
  */
 export function mountWorkEntry(container, ctx, handlers = {}) {
   container.innerHTML = workEntryHtml(ctx);
-  const active = new Set(['present']); // 컴프: 첫 칩 프리셀렉트
+  // 8e focus = **단일선택 · 프리셀렉트 없음**(qa 반증 D1~D4 수정).
+  //   · 프리셀렉트('present')를 두면 사용자가 "협업"을 눌러도 primary 가 발표로 고정돼
+  //     협업/결정/집중 풀이 도달 불가였고(죽은 칩), 기본 진입 결과가 조용히 레거시와 달라졌다.
+  //   · 미선택(빈 Set) = focusKey '' = **레거시 바이트 동일**(freeze 계약이 실사용 경로에서 성립).
+  //   · 단일선택이라 focusKey 는 항상 '' 또는 단일 값 → 격리 salt `work:focus:<값>` 문언과 일치.
+  //     같은 칩 재탭 = 해제(선택 강요 0 · 불변 #5).
+  const active = new Set();
 
   const wire = (sel, fn) => {
     const el = container.querySelector(sel);
@@ -100,9 +108,14 @@ export function mountWorkEntry(container, ctx, handlers = {}) {
     chip.addEventListener('click', () => {
       const key = chip.getAttribute('data-focus');
       const nowActive = !active.has(key);
+      // 단일선택: 새 칩을 켜면 나머지는 전부 끈다(같은 칩 재탭 = 해제 → 미선택 복귀).
+      active.clear();
       if (nowActive) active.add(key);
-      else active.delete(key);
-      chip.setAttribute('style', nowActive ? CHIP_ON : CHIP_OFF);
+      chips.forEach((other) => {
+        const on = active.has(other.getAttribute('data-focus'));
+        other.setAttribute('style', on ? CHIP_ON : CHIP_OFF);
+        other.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
       if (typeof handlers.onSelectFocus === 'function') {
         handlers.onSelectFocus(key, nowActive, [...active]);
       }

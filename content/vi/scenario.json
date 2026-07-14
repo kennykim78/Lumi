@@ -137,6 +137,84 @@
       "[VI-TODO] nhắc đến những người cùng làm",
       "[VI-TODO] báo sớm lỗi nhỏ kèm cách xử lý"
     ],
+    "workDoFocus": {
+      "present": [
+        "[VI-TODO] chỉnh lại trang đầu và trang cuối của bài thuyết trình",
+        "[VI-TODO] rút thông điệp chính thành một câu",
+        "[VI-TODO] tập nói to một lượt trước khi trình bày",
+        "[VI-TODO] chuẩn bị trước ba câu hỏi có thể gặp"
+      ],
+      "collab": [
+        "[VI-TODO] chủ động chia sẻ tiến độ với người cùng làm",
+        "[VI-TODO] làm rõ phần việc chồng lấn của mỗi người",
+        "[VI-TODO] hỏi đồng nghiệp khi bị tắc thay vì ôm một mình",
+        "[VI-TODO] nói lời cảm ơn dù chỉ ngắn gọn"
+      ],
+      "decide": [
+        "[VI-TODO] rút danh sách hôm nay còn ba việc và xếp thứ tự",
+        "[VI-TODO] ghi hai dòng lý do trước khi quyết định",
+        "[VI-TODO] quyết nhanh việc có thể đảo ngược, để qua đêm việc khó đảo ngược",
+        "[VI-TODO] hình dung tình huống xấu và ghi cách ứng phó"
+      ],
+      "focus": [
+        "[VI-TODO] tắt thông báo và tập trung năm mươi phút cho một việc",
+        "[VI-TODO] xếp việc khó nhất vào giờ đầu buổi sáng",
+        "[VI-TODO] chỉ để lại trên bàn việc đang làm",
+        "[VI-TODO] rời chỗ năm phút rồi quay lại khi mất tập trung"
+      ]
+    },
+    "workAvoidFocus": {
+      "present": [
+        "[VI-TODO] chốt ngay con số hay lịch khi chưa chuẩn bị",
+        "[VI-TODO] sửa tài liệu mãi mà bỏ qua việc tập nói",
+        "[VI-TODO] phản ứng phòng thủ ngay khi bị hỏi",
+        "[VI-TODO] nói dài phần bối cảnh mà chưa có kết luận"
+      ],
+      "collab": [
+        "[VI-TODO] mặc định người khác đã hiểu mà không nói ra",
+        "[VI-TODO] nhắn vào nhóm khi đang bực bội",
+        "[VI-TODO] ôm luôn phần việc của người khác trong im lặng",
+        "[VI-TODO] lan truyền tin chưa kiểm chứng"
+      ],
+      "decide": [
+        "[VI-TODO] trì hoãn quyết định để chờ đủ mọi thông tin",
+        "[VI-TODO] chọn theo ý người khác dù không thấy hợp",
+        "[VI-TODO] đảo ngược quyết định nhiều lần trong ngày",
+        "[VI-TODO] ngại ghi lại các rủi ro đã thấy"
+      ],
+      "focus": [
+        "[VI-TODO] bắt đầu việc quan trọng khi vẫn mở cửa sổ tin nhắn",
+        "[VI-TODO] làm nhiều việc cùng lúc rồi nhảy qua lại",
+        "[VI-TODO] ngồi lì không nghỉ để tiết kiệm thời gian",
+        "[VI-TODO] dừng việc đang làm mỗi khi nhớ ra việc vặt"
+      ]
+    },
+    "mentFocus": {
+      "present": [
+        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
+        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
+        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
+        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" }
+      ],
+      "collab": [
+        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
+        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
+        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
+        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" }
+      ],
+      "decide": [
+        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
+        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
+        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
+        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" }
+      ],
+      "focus": [
+        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
+        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
+        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
+        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" }
+      ]
+    },
     "coworkerLine": {
       "good": [
         "[VI-TODO] ăn ý với đồng nghiệp",
