@@ -1,0 +1,268 @@
+/**
+ * LUMI — 로컬 개발용 목(mock) 백엔드 (Node · php/MySQL 불필요 · dev 전용)
+ *
+ * 왜: Cafe24 PHP 백엔드(api/*.php)는 로컬에 php+MySQL 설치·연동이 번거로워 방 생성/합류/
+ *   폴링·유료 리포트 퍼널을 로컬에서 확인하기 어렵다. 이 모듈은 api/room.php·report.php·
+ *   save.php 의 **fetch 계약(요청/응답 shape)** 만 인메모리로 재현해, tools/dev-server.mjs 가
+ *   정적 클라이언트와 같은 출처(/api/*)에 마운트한다 → apiBase='' 그대로 로컬 E2E 가능.
+ *
+ * ★ 이건 개발 도구다 — 배포 산출물 아님. 프로덕션 진실은 api/*.php(그대로 불변).
+ *   목은 PHP 로직을 100% 복제하지 않는다(결정론·프라이버시 계약이 아니라 "화면 흐름 확인"용).
+ * ★ dev 규약: report 는 항상 paid 로 승격(개발단계 유료 리포트 확인). 실 PG·서명 검증 없음.
+ * ★ 상태는 프로세스 인메모리(재시작 시 초기화). 방 TTL 6h(실서버와 동일 감각).
+ *
+ * 계약 출처: web/roomClient.js·web/reportClient.js 주석 + api/room.php·api/report.php.
+ */
+import { randomUUID } from 'node:crypto';
+
+const ROOM_TTL_MS = 6 * 60 * 60 * 1000; // 6시간(실서버 ROOM_TTL_SECONDS 감각)
+const PAIR_MAX = 2;
+const PARTY_MAX = 12;
+const NEXT_POLL_MS = 2500; // 서버 제어 폴링 간격(실서버 poll_ms seam)
+const REPORT_PRICE_KRW = 4900;
+const REPORT_CURRENCY = 'KRW';
+
+// ── 인메모리 스토어(프로세스 수명) ─────────────────────────────
+const rooms = new Map(); // roomId -> { id, code, hostId, kind, country, locale, closeFriends, createdAt, expiresAt, members:[{id,nickname,birth,createdAt}] }
+const codeIndex = new Map(); // code -> roomId
+const reports = new Map(); // orderId -> { orderId, pairKey, amount, currency, status }
+
+function genId() {
+  return randomUUID().replace(/-/g, '').slice(0, 24);
+}
+function freshCode() {
+  let code;
+  do {
+    code = String(Math.floor(100000 + Math.random() * 900000)); // 6자리
+  } while (codeIndex.has(code));
+  return code;
+}
+function validBirth(s) {
+  return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+}
+
+/** 요청 바디 읽기(JSON 우선, 폼/쿼리 폴백). */
+async function readInput(req, url) {
+  const q = Object.fromEntries(url.searchParams.entries());
+  if (req.method === 'GET') return q;
+  const chunks = [];
+  for await (const c of req) chunks.push(c);
+  const raw = Buffer.concat(chunks).toString('utf8');
+  let body = {};
+  if (raw) {
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      body = Object.fromEntries(new URLSearchParams(raw).entries());
+    }
+  }
+  return { ...q, ...body };
+}
+
+function send(res, status, obj) {
+  const buf = Buffer.from(JSON.stringify(obj), 'utf8');
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Content-Length': buf.length,
+  });
+  res.end(buf);
+}
+
+/* ─────────────────────────  room.php  ───────────────────────── */
+function roomCreate(inp, res) {
+  const country = String(inp.country || 'KR').slice(0, 2).toUpperCase();
+  const locale = String(inp.locale || 'ko').slice(0, 5).toLowerCase();
+  const birth = inp.birth || null;
+  const nickname = inp.nickname || null;
+  let kind = inp.kind;
+  if (kind !== 'pair' && kind !== 'party') kind = 'party';
+  if (birth && !validBirth(birth)) return send(res, 400, { error: 'invalid_birth' });
+
+  const now = Date.now();
+  const roomId = genId();
+  const hostId = genId();
+  const code = freshCode();
+  const members = [];
+  if (birth) members.push({ id: hostId, nickname, birth, createdAt: now });
+  rooms.set(roomId, {
+    id: roomId, code, hostId, kind, country, locale,
+    closeFriends: false, createdAt: now, expiresAt: now + ROOM_TTL_MS, members,
+  });
+  codeIndex.set(code, roomId);
+  return send(res, 200, { roomId, code });
+}
+
+function findRoom({ code, roomId }) {
+  if (code) {
+    const id = codeIndex.get(String(code));
+    return id ? rooms.get(id) : null;
+  }
+  if (roomId) return rooms.get(String(roomId)) || null;
+  return null;
+}
+
+function roomJoin(inp, res) {
+  const { code, roomId, birth } = inp;
+  const nickname = inp.nickname || null;
+  if (!birth) return send(res, 400, { error: 'missing_fields', message: 'birth 필요' });
+  if (!validBirth(birth)) return send(res, 400, { error: 'invalid_birth' });
+  if (!code && !roomId) return send(res, 400, { error: 'missing_fields', message: 'code 또는 roomId 필요' });
+
+  const room = findRoom({ code, roomId });
+  if (!room) return send(res, 404, { error: 'room_not_found' });
+  if (room.expiresAt < Date.now()) {
+    rooms.delete(room.id);
+    codeIndex.delete(room.code);
+    return send(res, 410, { error: 'room_expired' });
+  }
+  // 멱등 재합류: 같은 (birth, nickname) 멤버가 있으면 기존 memberId 반환.
+  const existing = room.members.find((m) => m.birth === birth && (m.nickname || null) === nickname);
+  if (existing) return send(res, 200, { roomId: room.id, memberId: existing.id });
+
+  const cap = room.kind === 'pair' ? PAIR_MAX : PARTY_MAX;
+  if (room.members.length >= cap) {
+    return send(res, 409, { error: 'room_full', message: `방 인원 상한(${cap}) 초과` });
+  }
+  const memberId = genId();
+  room.members.push({ id: memberId, nickname, birth, createdAt: Date.now() });
+  return send(res, 200, { roomId: room.id, memberId });
+}
+
+function roomGet(inp, res) {
+  const roomId = inp.roomId;
+  if (!roomId) return send(res, 400, { error: 'missing_roomId' });
+  const room = rooms.get(String(roomId));
+  if (!room) return send(res, 404, { error: 'room_not_found' });
+  if (room.expiresAt < Date.now()) {
+    rooms.delete(room.id);
+    codeIndex.delete(room.code);
+    return send(res, 404, { error: 'room_not_found' });
+  }
+  return send(res, 200, {
+    id: room.id,
+    code: room.code,
+    hostId: room.hostId,
+    kind: room.kind,
+    members: room.members.map((m) => ({ id: m.id, nickname: m.nickname, birth: m.birth })),
+    country: room.country,
+    locale: room.locale,
+    createdAt: room.createdAt,
+    ttl: Math.max(0, Math.round((room.expiresAt - Date.now()) / 1000)),
+    closeFriends: !!room.closeFriends,
+    nextPollMs: NEXT_POLL_MS,
+  });
+}
+
+function roomUpdate(inp, res) {
+  const roomId = inp.roomId;
+  if (!roomId) return send(res, 400, { error: 'missing_roomId' });
+  const room = rooms.get(String(roomId));
+  if (!room) return send(res, 404, { error: 'room_not_found' });
+  const cf = inp.closeFriends;
+  const flag = cf === true || cf === 1 || cf === '1' || cf === 'true';
+  room.closeFriends = flag;
+  return send(res, 200, { roomId, closeFriends: flag });
+}
+
+/* ─────────────────────────  report.php (dev = 항상 paid)  ───────────────────────── */
+function validPairKey(s) {
+  return typeof s === 'string' && /^[0-9a-f]{8,64}$/.test(s);
+}
+function reportCreate(inp, res) {
+  const pairKey = inp.pairKey;
+  if (!pairKey) return send(res, 400, { error: 'missing_fields', message: 'pairKey 필요' });
+  if (!validPairKey(pairKey)) return send(res, 400, { error: 'invalid_pair_key' });
+  const orderId = genId();
+  const claimToken = genId() + genId();
+  reports.set(orderId, { orderId, pairKey, amount: REPORT_PRICE_KRW, currency: REPORT_CURRENCY, status: 'pending', claimToken });
+  return send(res, 200, {
+    orderId,
+    claimToken,
+    amount: REPORT_PRICE_KRW,
+    currency: REPORT_CURRENCY,
+    redirectUrl: `report.php?action=callback&order_id=${encodeURIComponent(orderId)}&mock=1`,
+  });
+}
+function reportCallback(inp, res) {
+  const orderId = inp.order_id || inp.orderId;
+  if (!orderId) return send(res, 400, { error: 'missing_order_id' });
+  const row = reports.get(String(orderId));
+  if (!row) return send(res, 404, { error: 'order_not_found' });
+  row.status = 'paid'; // dev mock 승격
+  return send(res, 200, { orderId, status: 'paid' });
+}
+function reportGet(inp, res) {
+  const orderId = inp.order_id || inp.orderId;
+  if (!orderId) return send(res, 400, { error: 'missing_order_id' });
+  const row = reports.get(String(orderId));
+  if (!row) return send(res, 404, { error: 'order_not_found' });
+  // ★ dev: 주문이 존재하면 항상 paid 로 승격해 유료 리포트 확인 가능(개발단계).
+  row.status = 'paid';
+  return send(res, 200, { orderId, status: 'paid' });
+}
+function reportPrice(_inp, res) {
+  return send(res, 200, { amount: REPORT_PRICE_KRW, currency: REPORT_CURRENCY });
+}
+
+/* ─────────────────────────  save.php (관대한 스텁)  ───────────────────────── */
+function saveHandle(action, inp, res) {
+  switch (action) {
+    case 'list':
+      return send(res, 200, { people: [] });
+    case 'create':
+      return send(res, 200, { ok: true, id: genId() });
+    case 'delete':
+      return send(res, 200, { ok: true });
+    case 'invite':
+      return send(res, 200, { ok: true, token: genId() });
+    case 'upgrade':
+      return send(res, 200, { ok: true });
+    default:
+      return send(res, 200, { ok: true });
+  }
+}
+
+/**
+ * /api/*.php 요청을 목 핸들러로 라우팅. 매치 없으면 false 반환(호출부가 정적/404 처리).
+ * @returns {Promise<boolean>} 처리했으면 true.
+ */
+export async function handleMockApi(req, res, url) {
+  const path = url.pathname;
+  if (!path.startsWith('/api/')) return false;
+  const file = path.slice('/api/'.length); // room.php, report.php, save.php ...
+  const action = url.searchParams.get('action') || '';
+  const inp = await readInput(req, url);
+
+  try {
+    if (file === 'room.php') {
+      if (action === 'create') return void roomCreate(inp, res), true;
+      if (action === 'join') return void roomJoin(inp, res), true;
+      if (action === 'get') return void roomGet(inp, res), true;
+      if (action === 'update') return void roomUpdate(inp, res), true;
+      send(res, 400, { error: 'unknown_action', message: 'action 은 create|join|get|update' });
+      return true;
+    }
+    if (file === 'report.php') {
+      if (action === 'create') return void reportCreate(inp, res), true;
+      if (action === 'callback') return void reportCallback(inp, res), true;
+      if (action === 'get') return void reportGet(inp, res), true;
+      if (action === 'price') return void reportPrice(inp, res), true;
+      send(res, 400, { error: 'unknown_action', message: 'action 은 create|callback|get|price' });
+      return true;
+    }
+    if (file === 'save.php') {
+      saveHandle(action, inp, res);
+      return true;
+    }
+    // 그 외 api(share·content 등) — 관대한 성공(로컬 흐름 차단 방지). content 는 정적 서빙이 우선.
+    send(res, 200, { ok: true });
+    return true;
+  } catch (e) {
+    send(res, 500, { error: 'mock_error', message: String(e && e.message) });
+    return true;
+  }
+}
+
+/** 진단용(테스트) — 인메모리 스토어 접근. */
+export const _stores = { rooms, codeIndex, reports };

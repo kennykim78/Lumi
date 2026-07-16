@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
+    "dev": "node tools/dev-server.mjs",
     "test:e2e": "node tests/e2e/run.mjs",
     "qa": "node .claude/skills/lumi-qa/qa-gate.mjs",
     "contract": "node .claude/skills/lumi-contract/contract.mjs",
