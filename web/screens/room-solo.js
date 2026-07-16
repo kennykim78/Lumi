@@ -12,14 +12,28 @@
 //   · 하트 마스코트 = 컴프 인라인 SVG verbatim
 //
 // ── ctx 계약 (step4 라우터가 채움) ──────────────────────────────
-//   zodiac   string  최고 케미 띠 라벨 (summon.selfTail 슬롯)
-//   element  string  최고 케미 오행 라벨 (summon.selfTail 슬롯)
-//   code     string  참여 코드 표시 (예 "371508")
+//   zodiac    string  최고 케미 띠 라벨 (summon.selfTail 슬롯)
+//   element   string  최고 케미 오행 라벨 (summon.selfTail 슬롯)
+//   code      string  참여 코드 표시 (예 "371508")
+//   situation string?  'date'|'bond'|null — 소프트잠금은 소개팅·친목 양쪽에서 진입한다.
+//                      ★ 그라데이션 토큰(--situation-*)과 상단 태그 라벨만 분기(레이아웃·구조는 컴프 그대로).
+//                      미지정 = 컴프 기본(소개팅 로즈) → 회귀 0.
 //
-// mountRoomSolo(container, ctx, handlers): innerHTML → data-act 배선.
-//   handlers = { onBack, onShareInvite }. (step4: onShareInvite = 초대 링크 공유.) 여기선 호출만.
+// mountRoomSolo(container, ctx, handlers): innerHTML → data-act 배선 → refs 반환.
+//   handlers = { onBack, onShareInvite }. (step4: onShareInvite = 초대 링크 공유.)
+//   반환 { qrHost, inviteEl } — step4 라우터가 qrHost 에 실 QR 주입(플레이스홀더 교체·room-waiting 선례),
+//   inviteEl = 초대 카드(코드·QR·공유) 노드 = 티저 잠금 탭의 스크롤 타깃.
 
 import { t } from '../i18nClient.js';
+
+/* 상황별 헤더 그라데이션(--situation-* 토큰 + 컴프 페이드 tail) · 태그 라벨. 컴프 기본 = date. */
+const SITUATION_HEAD = {
+  date: { grad: 'linear-gradient(var(--situation-date),rgba(248,227,234,0))', tagKey: 'couple.titleDate' },
+  bond: { grad: 'linear-gradient(var(--situation-bond),rgba(230,240,226,0))', tagKey: 'couple.titleBond' },
+};
+function headOf(situation) {
+  return SITUATION_HEAD[String(situation || '')] || SITUATION_HEAD.date;
+}
 
 /* ── HTML 이스케이프(값 XSS 가드) ── */
 function esc(v) {
@@ -38,10 +52,11 @@ function esc(v) {
  */
 export function roomSoloHtml(ctx) {
   const c = ctx || {};
+  const head = headOf(c.situation);
   const tail = t('summon.selfTail', { zodiac: esc(c.zodiac), element: esc(c.element) });
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
-        <div style="background:linear-gradient(var(--situation-date),rgba(248,227,234,0));padding:30px 24px 6px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${t('couple.titleDate')}</span><span style="width:18px;"></span></div>
+        <div style="background:${head.grad};padding:30px 24px 6px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${t(head.tagKey)}</span><span style="width:18px;"></span></div>
         </div>
         <div style="padding:14px 24px 26px;display:flex;flex-direction:column;gap:18px;">
           <div style="font-size:18px;font-weight:600;letter-spacing:-0.02em;">${t('couple.halfResult')}</div>
@@ -52,7 +67,7 @@ export function roomSoloHtml(ctx) {
           </div>
           <div style="font-size:13.5px;color:var(--color-text-muted);line-height:1.6;text-align:center;">${t('couple.locked')}</div>
           <!-- partner invite QR/code -->
-          <div style="background:var(--color-surface);border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:12px;">
+          <div data-role="invite" style="background:var(--color-surface);border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:12px;">
             <div style="font-size:13px;color:var(--color-text-muted);">${t('party.codeLabel')}</div>
             <div style="font-family:ui-monospace,Menlo,monospace;font-size:34px;font-weight:500;letter-spacing:0.14em;line-height:1;">${esc(c.code)}</div>
             <div data-act="qr" style="background:var(--color-surface);border-radius:14px;padding:9px;">
@@ -71,6 +86,7 @@ export function roomSoloHtml(ctx) {
  * @param {HTMLElement} container
  * @param {object} ctx roomSoloHtml ctx 계약
  * @param {{onBack?:Function,onShareInvite?:Function}} [handlers]
+ * @returns {{qrHost:HTMLElement|null, inviteEl:HTMLElement|null}} 실 QR 주입·스크롤 타깃 refs
  */
 export function mountRoomSolo(container, ctx, handlers = {}) {
   container.innerHTML = roomSoloHtml(ctx);
@@ -80,4 +96,8 @@ export function mountRoomSolo(container, ctx, handlers = {}) {
   };
   wire('[data-act="back"]', handlers.onBack);
   wire('[data-act="shareInvite"]', handlers.onShareInvite);
+  return {
+    qrHost: container.querySelector('[data-act="qr"]'),
+    inviteEl: container.querySelector('[data-role="invite"]'),
+  };
 }

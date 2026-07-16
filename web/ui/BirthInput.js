@@ -1,9 +1,12 @@
+import { formatBirthDigits, digitsToISO, isEligibleBirth, isoToDisplay } from './birthField.js';
+
 /**
  * BirthInput — 한 사람의 생년월일(+선택 닉네임) 입력 그룹.
  * 불변 #5: 선입력 강요 금지 — 궁합/합류에 필요한 최소 입력만. 저장 없음(2a).
  * 불변 #2: 모든 노출 문자열은 t() 값으로 주입(하드코딩 0).
  *
- * date 는 <input type="date"> — 로케일 무관 value = 'YYYY-MM-DD'(엔진 birth 계약).
+ * 생일은 numeric 텍스트 입력(datepicker 없음 · 숫자 키패드 직접 기입) — 표시 'YYYY.MM.DD',
+ * read().birth = digitsToISO → 'YYYY-MM-DD'(엔진 birth 계약). birthField SSOT 공유.
  * read() 로 { birth, nickname } 를 반환(엔진 personFromRaw 입력 shape).
  *
  * @param {object} opts
@@ -58,15 +61,22 @@ export function BirthInput({
   birthCaption.className = 'field__label';
   birthCaption.textContent = birthLabel;
   const birthInput = document.createElement('input');
-  birthInput.type = 'date';
+  // datepicker 제거(PC·모바일) → 숫자 키패드 직접 기입. 표시 'YYYY.MM.DD' · read 시 ISO 변환.
+  birthInput.type = 'text';
   birthInput.className = 'input';
+  birthInput.setAttribute('inputmode', 'numeric');
+  birthInput.setAttribute('pattern', '[0-9.]*');
+  birthInput.maxLength = 10;
+  birthInput.autocomplete = 'off';
   birthInput.setAttribute('aria-label', birthLabel);
-  if (birthHint) birthInput.setAttribute('placeholder', birthHint);
-  // 범위 검증(불변: 미래·비정상 연도 차단). max 는 호출자가 오늘로 주입.
-  if (min) birthInput.min = min;
-  if (max) birthInput.max = max;
+  // 포맷 자체가 placeholder(비번역) — birthHint 있으면 유지, 없으면 'YYYY.MM.DD'.
+  birthInput.setAttribute('placeholder', birthHint || 'YYYY.MM.DD');
   // 프리필(불변 #5: 표시만 · 수정/비움 자유 · reveal 전까지 저장 미트리거). 미전달→빈 폼.
-  if (value) birthInput.value = value;
+  if (value) birthInput.value = isoToDisplay(value);
+  // 입력 이벤트 자동 포맷('YYYY.MM.DD'). min/max prop 은 하위호환 위해 무시(검증은 isEligibleBirth).
+  birthInput.addEventListener('input', () => {
+    birthInput.value = formatBirthDigits(birthInput.value);
+  });
   birthField.append(birthCaption, birthInput);
   group.appendChild(birthField);
 
@@ -109,7 +119,7 @@ export function BirthInput({
     read() {
       const h = hourCtl ? hourCtl.read() : null;
       return {
-        birth: birthInput.value.trim(),
+        birth: digitsToISO(birthInput.value), // 'YYYY.MM.DD' 표시 → 'YYYY-MM-DD'(엔진 계약)
         nickname: nickInput ? nickInput.value.trim() : '',
         hour: typeof h === 'number' ? h : null,
       };
@@ -122,14 +132,11 @@ export function BirthInput({
       return hourCtl ? hourCtl.read() : null;
     },
     /**
-     * 생일이 비어있지 않고 유효한 날짜이며 min~max 범위 안인지(미래·비정상 연도 차단).
-     * checkValidity 가 min/max(rangeUnderflow/Overflow)·형식을 반영한다.
+     * 생일이 유효한 실재 날짜이며 미래·비정상 연도가 아니고 만 10세 이상인지(birthField SSOT).
      * @returns {boolean}
      */
     isValid() {
-      const v = birthInput.value.trim();
-      if (!v) return false;
-      return typeof birthInput.checkValidity === 'function' ? birthInput.checkValidity() : true;
+      return isEligibleBirth(digitsToISO(birthInput.value), { minAge: 10 });
     },
     focus() {
       birthInput.focus();
@@ -140,7 +147,7 @@ export function BirthInput({
      */
     fill(raw) {
       if (!raw) return;
-      if (typeof raw.birth === 'string') birthInput.value = raw.birth;
+      if (typeof raw.birth === 'string') birthInput.value = isoToDisplay(raw.birth);
       if (nickInput && typeof raw.nickname === 'string') nickInput.value = raw.nickname;
     },
   };

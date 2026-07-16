@@ -288,6 +288,10 @@ svg {
 .input::placeholder {
   color: var(--color-text-faint);
 }
+/* 엔트리 numeric 생일 입력(인라인 스타일 · .input 미사용) placeholder = faint. */
+.app input::placeholder {
+  color: var(--color-text-faint);
+}
 .input:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;

@@ -21,6 +21,7 @@
 // mountFriendEntryPair(container, ctx, { onBack, onModeSwitch, onPickSaved, onSubmit(birthA, birthB) })
 
 import { t } from '../i18nClient.js';
+import { formatBirthDigits, digitsToISO, isoToDisplay } from '../ui/birthField.js';
 
 /* ── HTML 이스케이프(값 XSS 가드) ── */
 function esc(v) {
@@ -45,18 +46,12 @@ function modeTabs(active) {
           </div>`;
 }
 
-/** 투명 date 오버레이 birth 박스(컴프 플레이스홀더 위). role = data-role 값. */
+/** birth 입력 박스(숫자 키패드 직접 기입 · datepicker 없음). role = data-role 값. */
 function birthOverlayBox(role, { primaryBorder, prefill } = {}) {
   const border = primaryBorder ? '1.5px solid var(--color-primary)' : '1px solid var(--color-border)';
-  const cursor = primaryBorder
-    ? '<span style="width:2px;height:24px;background:var(--color-primary);margin-left:auto;animation:yeonaPulse 1.1s ease-in-out infinite;"></span>'
-    : '';
-  const txt = prefill ? esc(prefill).replace(/-/g, '.') : 'YYYY.MM.DD';
-  const color = prefill ? 'var(--color-text)' : 'var(--color-text-faint)';
-  // 프리필 시 오버레이 표시(txt)뿐 아니라 실제 <input type=date> value 도 세팅해야 read()·검증이 통과한다
-  //   (누락 시 화면엔 날짜가 보이지만 input.value='' → "미래 날짜" 오검증으로 reveal 실패). #/couple?p= 프리셀렉트 계약.
-  const valAttr = prefill ? ` value="${esc(prefill)}"` : '';
-  return `<div style="position:relative;background:var(--color-surface);border:${border};border-radius:18px;padding:15px 20px;display:flex;align-items:baseline;gap:6px;"><span data-role="${role}Text" style="font-size:26px;font-weight:300;color:${color};">${txt}</span>${cursor}<input type="date" data-role="${role}"${valAttr} style="position:absolute;inset:0;width:100%;height:100%;opacity:0;border:none;cursor:pointer;"></div>`;
+  // 프리필(#/couple?p= 프리셀렉트 계약) 시 표시문자열 'YYYY.MM.DD' 로 value 세팅 → read()·검증 통과.
+  const valAttr = prefill ? ` value="${esc(isoToDisplay(prefill))}"` : '';
+  return `<div style="background:var(--color-surface);border:${border};border-radius:18px;padding:15px 20px;"><input type="text" inputmode="numeric" pattern="[0-9.]*" maxlength="10" data-role="${role}"${valAttr} placeholder="YYYY.MM.DD" aria-label="${esc(t('entry.friend.friendBirth'))}" style="width:100%;border:none;background:transparent;outline:none;font-size:26px;font-weight:300;color:var(--color-text);padding:0;letter-spacing:0.5px;"></div>`;
 }
 
 /* ─────────────────────────  8c · 나와 친구  ───────────────────────── */
@@ -100,31 +95,13 @@ export function friendEntryHtml(ctx) {
 
 function wireBirthOverlay(container, role) {
   const input = container.querySelector(`[data-role="${role}"]`);
-  const text = container.querySelector(`[data-role="${role}Text"]`);
-  if (input && text) {
-    input.addEventListener('change', () => {
-      const v = input.value.trim();
-      text.textContent = v ? v.replace(/-/g, '.') : 'YYYY.MM.DD';
-      text.style.color = v ? 'var(--color-text)' : 'var(--color-text-faint)';
+  // datepicker 제거(PC·모바일) → 숫자 키패드 직접 기입. input 이벤트에서 'YYYY.MM.DD' 자동 포맷.
+  if (input) {
+    input.addEventListener('input', () => {
+      input.value = formatBirthDigits(input.value);
     });
-    // 오버레이 input 은 opacity:0(컴프 플레이스홀더 픽셀 보존) → 클릭해도 데스크톱/일부 브라우저에서
-    //   네이티브 달력이 안 열려 "입력 자체가 안 된다"로 보인다. 탭 시 showPicker()로 즉시 픽커 오픈
-    //   (사용자 제스처 내 호출 → 정책 OK · 미지원/거부 시 조용히 폴백 = 세그먼트 키입력 유지).
-    openPickerOnTap(input);
   }
-  return () => (input ? input.value.trim() : '');
-}
-
-/** 투명 date 오버레이 탭 → 네이티브 픽커 오픈(showPicker 미지원/거부 시 무해 폴백). */
-function openPickerOnTap(input) {
-  input.addEventListener('click', () => {
-    if (typeof input.showPicker !== 'function') return;
-    try {
-      input.showPicker();
-    } catch {
-      /* NotAllowedError 등 → 폴백(포커스+키입력) */
-    }
-  });
+  return () => (input ? digitsToISO(input.value) : '');
 }
 
 function wireModeTabs(container, handlers) {

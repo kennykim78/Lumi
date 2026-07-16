@@ -7,7 +7,7 @@
 //
 // 상호작용(컴프 탭편집 → 기능형):
 //   · 참여코드: 딥링크(코드 알려짐)=텍스트 표시 · 수동입력(showCodeInput)=input
-//   · 생일: 표시 span + 투명 <input type=date> 오버레이(friend-entry birthOverlay 선례 · 탭=네이티브 피커)
+//   · 생일: 숫자키패드 직접 기입 numeric text 입력(YYYY.MM.DD 자동 포맷 · datepicker 없음 · birthField SSOT)
 //   · 닉네임(선택): 카드형 input
 //
 // ── ctx 계약 ──────────────────────────────────────────────────
@@ -20,6 +20,7 @@
 //   반환 { read: () => ({code, birth, nickname}), showError(msg), busy(bool) }.
 
 import { t } from '../i18nClient.js';
+import { formatBirthDigits, digitsToISO, isEligibleBirth } from '../ui/birthField.js';
 
 /* ── HTML 이스케이프(값 XSS 가드) ── */
 function esc(v) {
@@ -40,7 +41,6 @@ const SUN_SVG = `<svg viewBox="0 0 54 54" width="64" height="64" role="img" aria
  */
 export function joinFormHtml(ctx) {
   const c = ctx || {};
-  const rangeAttr = `${c.min ? ` min="${esc(c.min)}"` : ''}${c.max ? ` max="${esc(c.max)}"` : ''}`;
   // 코드: 수동입력 or 딥링크 표시.
   const codeField = c.showCodeInput
     ? `<div style="background:var(--color-surface);border:1.5px solid var(--color-border);border-radius:18px;padding:16px 20px;">
@@ -69,10 +69,8 @@ export function joinFormHtml(ctx) {
           }
           <div>
             <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:9px;">${t('birth.label')}</div>
-            <div style="position:relative;background:var(--color-surface);border:1.5px solid var(--color-primary);border-radius:18px;padding:18px 20px;display:flex;align-items:baseline;gap:8px;">
-              <span data-role="birthText" style="font-size:30px;font-weight:300;letter-spacing:0.02em;color:var(--color-text-faint);">YYYY.MM.DD</span>
-              <span style="font-size:13px;color:var(--color-text-faint);margin-left:auto;">${t('onboarding.edit')}</span>
-              <input type="date" data-role="birth"${rangeAttr} aria-label="${esc(t('birth.label'))}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;border:none;cursor:pointer;">
+            <div style="background:var(--color-surface);border:1.5px solid var(--color-primary);border-radius:18px;padding:18px 20px;">
+              <input type="text" inputmode="numeric" pattern="[0-9.]*" maxlength="10" data-role="birth" placeholder="YYYY.MM.DD" aria-label="${esc(t('birth.label'))}" style="width:100%;border:none;background:transparent;outline:none;font-size:30px;font-weight:300;letter-spacing:0.02em;color:var(--color-text);padding:0;">
             </div>
           </div>
           <div>
@@ -101,28 +99,28 @@ export function mountJoinForm(container, ctx, handlers = {}) {
   container.innerHTML = joinFormHtml(ctx);
   const q = (sel) => container.querySelector(sel);
   const birthInput = q('[data-role="birth"]');
-  const birthText = q('[data-role="birthText"]');
   const nickInput = q('[data-role="nick"]');
   const codeInput = q('[data-role="code"]'); // 수동입력 모드만 존재
   const note = q('[data-role="note"]');
   const joinBtn = q('[data-act="join"]');
 
-  // 생일 오버레이: 네이티브 date 값 → 표시 갱신(friend-entry 선례).
-  if (birthInput && birthText) {
-    birthInput.addEventListener('change', () => {
-      const v = birthInput.value.trim();
-      birthText.textContent = v ? v.replace(/-/g, '.') : 'YYYY.MM.DD';
-      birthText.style.color = v ? 'var(--color-text)' : 'var(--color-text-faint)';
+  // datepicker 제거(PC·모바일) → 숫자 키패드 직접 기입. input 이벤트에서 'YYYY.MM.DD' 자동 포맷.
+  if (birthInput) {
+    birthInput.addEventListener('input', () => {
+      birthInput.value = formatBirthDigits(birthInput.value);
     });
   }
 
   const api = {
-    read: () => ({
-      code: codeInput ? codeInput.value.trim() : String((ctx && ctx.code) || '').trim(),
-      birth: birthInput ? birthInput.value.trim() : '',
-      nickname: nickInput ? nickInput.value.trim() : '',
-      valid: !!(birthInput && typeof birthInput.checkValidity === 'function' ? birthInput.checkValidity() : true),
-    }),
+    read: () => {
+      const birth = birthInput ? digitsToISO(birthInput.value) : '';
+      return {
+        code: codeInput ? codeInput.value.trim() : String((ctx && ctx.code) || '').trim(),
+        birth, // 'YYYY-MM-DD'(엔진 계약) · 미완성 입력이면 ''
+        nickname: nickInput ? nickInput.value.trim() : '',
+        valid: isEligibleBirth(birth, { minAge: 10 }), // 형식·미래·연도·만10세 하한
+      };
+    },
     showError: (msg) => {
       if (!note) return;
       note.hidden = false;

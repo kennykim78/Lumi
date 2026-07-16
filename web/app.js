@@ -48,8 +48,9 @@ import { ChemistryCard } from './ui/ChemistryCard.js';
 import { ReportView } from './ui/ReportView.js';
 import { ShareCard } from './ui/ShareCard.js';
 import { BirthInput, HourSelect } from './ui/BirthInput.js';
+import { isEligibleBirth, digitsToISO, isoToDisplay } from './ui/birthField.js';
 import { TodayCard } from './ui/TodayCard.js';
-import { RoomCode } from './ui/RoomCode.js';
+// (RoomCode 컴포넌트는 6c/6d 컴프 모듈이 코드·QR·공유를 소유하면서 소비처 0 — import 제거. 파일은 잔존.)
 import { ConnectionBanner } from './ui/ConnectionBanner.js';
 import { SavePersonRow } from './ui/SavePersonRow.js';
 import { SaveRowCard } from './ui/SaveRowCard.js';
@@ -78,6 +79,9 @@ import { mountDatingEntry } from './screens/dating-entry.js';
 import { mountFriendEntry, mountFriendEntryPair } from './screens/friend-entry.js';
 import { mountRoomCreate } from './screens/room-create.js';
 import { mountRoomWaiting } from './screens/room-waiting.js';
+// R3 step4 — 소프트잠금(컴프 6c 반쪽 결과 · 6d 해금 결과) 바인드 모듈. startSoftLock/softRevealFull 이 mount.
+import { mountRoomSolo } from './screens/room-solo.js';
+import { mountRoomUnlock } from './screens/room-unlock.js';
 import { mountWorkEntry } from './screens/work-entry.js';
 import { mountTodayEntry } from './screens/today-entry.js';
 import { mountReportPreview } from './screens/report-preview.js';
@@ -705,8 +709,12 @@ const DAILY_RELATIONS = ['friend', 'partner', 'work', 'group'];
  *
  * 배경: self 는 identity SSOT(getSelfBirth)가 소유하므로 People 로스터의 "나" 행은 폐기됐다.
  * 하지만 과거에 저장됐거나 수동 추가된, self 와 **생일이 같은** 인물이 남아 있으면 랭킹에
- * "나 × 나"(만점급) 행이 최상단에 뜬다 — 랭킹 오염. 궁합 점수는 생일에서 파생되므로 생일 일치가
- * 곧 동일 결과이며, self 와 같은 날 태어난 실제 지인이라도 그 행은 정보량 0이다.
+ * 사실상 자기 자신인 "분신" 행이 함께 뜬다 — 정보량 0인 행이 실제 지인 자리를 잠식.
+ *
+ * ★ 정정(qa 실측): 이 행은 "만점급 1위"가 아니다. self 의 Person id 는 `p:birth:nick` 이 아니라
+ *   anonId(identity.js)이므로 self×dup 페어는 자기페어가 아니라 **임의 시드 페어**다
+ *   (500 샘플 중앙값 55점 · 1위 빈도는 우연 수준). 따라서 제거의 근거는 "점수 오염"이 아니라
+ *   **"같은 사람이 두 번 세어지는 무의미 행 제거 + 타 랭킹 표면과의 일관성"** 이다.
  *
  * ★ 로스터(People 목록)에서는 지우지 않는다 — 저장 데이터 보존, 랭킹 노출만 차단.
  * @param {object[]} people listPeople()
@@ -1344,7 +1352,9 @@ function dateChemiRows(rax, sortedKey, ctx) {
     const score = axisDisplayScore(dir, axis, sortedKey, ctx);
     return { label: t('signal.dateChemi.axis.' + DATE_CHEMI_LABEL_KEYS[i]), band, score };
   });
-  return { publicRows: rows.slice(0, 2), lockedCount: Math.max(0, rows.length - 2) }; // 퍼널 경계: slice 유지
+  // rows(5축 전량)는 가산 반환 — 6d 소프트잠금 해금(room-unlock)이 "동일 표시 산식"으로 5축을 그린다.
+  //   퍼널 경계(공개 2 / 잠금 3)는 publicRows·lockedCount 그대로(무접촉).
+  return { rows, publicRows: rows.slice(0, 2), lockedCount: Math.max(0, rows.length - 2) };
 }
 
 /* 블록④: 오늘 다가가기 좋은 순간 — daily-people(partner 셀) 결정론 픽(:approach salt 재사용).
@@ -1809,8 +1819,9 @@ function buildTodayCtx({ daily, self, date, birth, scenarioPack }) {
  * bossForecast)·memo('coworker:…') 캐시 키는 focus 무관 → 그대로 재사용(회귀 0). */
 async function buildWorkCtx(person, date, scenarioPack, focusKey = '') {
   // G3: self 중복 인물 제외 — "오늘의 사람" 랭킹과 동일 버그의 다른 표면.
-  //   self 생일과 같은 인물이 relation:'work' 로 저장돼 있으면 동료 케미 랭킹 1위에
-  //   사실상 "나 × 나"(만점급) 행이 떠 랭킹을 오염시킨다. 로스터에서는 지우지 않는다.
+  //   self 생일과 같은 인물이 relation:'work' 로 저장돼 있으면 동료 케미 랭킹에 사실상
+  //   자기 자신인 "분신" 행이 낀다(정보량 0). 로스터에서는 지우지 않는다.
+  //   ※ 점수 오염이 아니다 — 근거는 excludeSelfDuplicates 주석의 ★정정 참조.
   const workPeople = excludeSelfDuplicates(
     listPeople().filter((p) => p && p.birth && p.relation === 'work')
   );
@@ -2562,6 +2573,43 @@ function withSelfHour(raw) {
 }
 
 /**
+ * 초대 링크 공유(RoomCode·room-waiting 선례 재현 · 대기실/소프트잠금 공용):
+ * navigator.share(딥링크) → 미지원/실패 시 clipboard 복사(무음). 실패도 무음(코드·QR 이 화면에 남음).
+ * ★ 링크는 joinUrlFor(roomId) 뿐 — birth·원시 id·selfName 미유입.
+ * @param {string} roomId
+ * @param {string} title 공유 시트 제목(호출부 t())
+ */
+async function shareInviteLink(roomId, title) {
+  const url = joinUrlFor(roomId);
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      await navigator.share({ title, text: t('party.shareText'), url });
+      return; // 공유 성공/취소 모두 종료(취소는 catch 로 흡수).
+    }
+  } catch {
+    /* 공유 취소·미지원 → 복사 폴백(무음). */
+  }
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      await navigator.clipboard.writeText(url);
+    }
+  } catch {
+    /* clipboard 실패도 무음(graceful) — 코드/QR 이 화면에 남아 수동 공유 가능. */
+  }
+}
+
+/* 밴드 → 색 토큰 var(표시 전용 · 인라인 hex 0). band-dot-swatch CSS 클래스와 동일 토큰. */
+const BAND_COLOR_VAR = {
+  good: 'var(--token-good-fg)',
+  mid: 'var(--token-mid-fg)',
+  caution: 'var(--token-caution-fg)',
+};
+const bandColorVar = (band) => BAND_COLOR_VAR[String(band || '')] || BAND_COLOR_VAR.mid;
+
+/* 소프트잠금 상단 태그 라벨 키(6c/6d 모듈 situation 분기와 동일 규약). */
+const softTitleKey = (situation) => (situation === 'bond' ? 'couple.titleBond' : 'couple.titleDate');
+
+/**
  * F2 2인 소프트 상호 잠금 — 본인 생일만으로 방 생성 → 반쪽 결과 즉시 표시(잠금≠페이월),
  * 상대가 무설치 join.html 로 합류하면 폴링이 감지해 풀버전 해금(반쪽→전체 교체).
  * 익명·무로그인 유지 · 상대 데이터 최소(닉네임만) · api/ 무변경(기존 create/get/폴링 재사용).
@@ -2569,8 +2617,9 @@ function withSelfHour(raw) {
  * @param {HTMLElement} resultSlot 렌더 대상
  * @param {string|null} situation 상황 렌즈(bond/date/null)
  * @param {string} [selfDisplay] 표시명(W6-2 ②: getSelfName()||"나"). ★ id 미진입 — 표시 전용.
+ * @param {{onBack?:()=>void}} [opts] 6c/6d 컴프 모듈의 '‹' 뒤로(rv.back) 훅
  */
-async function startSoftLock(self, resultSlot, situation, selfDisplay) {
+async function startSoftLock(self, resultSlot, situation, selfDisplay, opts = {}) {
   const res = await createRoom({
     country: getCountry(),
     locale: getLanguage(),
@@ -2599,35 +2648,41 @@ async function startSoftLock(self, resultSlot, situation, selfDisplay) {
     nickname: selfDisplay || self.nickname || t('couple.personA'),
   }));
 
-  // 반쪽 결과(항상 보임 · 잠금≠페이월): 소환 유형 + 상대 자리 프롬프트("열려요" 톤).
-  const half = el('section', 'stack--tight stack');
-  half.appendChild(el('h2', 't-h2', t('couple.halfResult')));
-  half.appendChild(summonTeaser(selfPerson));
-  half.appendChild(el('p', 't-body t-muted', t('couple.locked')));
-
-  // 상대 초대(기존 RoomCode QR/링크 · 신규 QR 생성 0) + 안내 문구.
-  const codeEl = RoomCode({
-    code: res.code,
-    joinUrl: joinUrlFor(roomId),
-    codeLabel: t('party.codeLabel'),
-    hint: t('couple.inviteHint'),
-    renderQr: (elm, text) => renderQrTo(elm, text),
-    shareLabels: {
-      share: t('party.shareLink'),
-      copied: t('party.linkCopied'),
-      title: t('couple.titleBond'),
-      text: t('party.shareText'),
+  // R3 step4 — 반쪽 결과 = 컴프 6c(room-solo) 바인드 모듈. 소환 유형·"열려요" 톤·참여코드·QR·초대 공유·
+  //   대기 표시를 컴프 마크업이 소유(애드혹 DOM 제거). 값(띠·오행·코드)만 ctx 로 주입 · 엔진 호출 0.
+  //   ★ 풀블리드 진입 모듈 → .screen-bleed 호스트가 .stack(resultSlot) 의 flex 자식이어야 거터 탈출.
+  const soloHost = el('div', 'screen-bleed');
+  const summonType = summonTypeOf(selfPerson); // 최고 케미 유형(zodiac/element 인덱스·키만 — PII 0)
+  const solo = mountRoomSolo(
+    soloHost,
+    {
+      zodiac: t('zodiac.' + summonType.zodiac),
+      element: t('element.' + summonType.element),
+      code: res.code,
+      situation, // 그라데이션·태그 라벨만 분기(bond/date) — 레이아웃은 컴프 그대로
     },
-  });
-  const waiting = el('p', 't-caption t-faint', t('couple.waitingPartner'));
-  // W3-3 티저 잠금(소프트잠금 반쪽 결과 포함) — 심층 분석 개수 잠금 프리뷰.
-  //   소프트잠금의 "해금" = 상대 합류이므로 탭 → 초대 코드로 스크롤(리포트 CTA 부재 맥락).
-  // O1: premiumEnabled=false(예: VN) 면 유료 심층 리포트 티저 미노출.
+    {
+      onBack: typeof opts.onBack === 'function' ? opts.onBack : undefined,
+      // 초대 링크 공유(기존 RoomCode 동작 재현): navigator.share → clipboard 폴백(무음).
+      onShareInvite: () => shareInviteLink(roomId, t(softTitleKey(situation))),
+    }
+  );
+
+  // 실 QR 주입: 컴프 플레이스홀더 SVG 제거 후 canvas 렌더(room-waiting 선례 · 신규 QR 엔진 0).
+  if (solo.qrHost) {
+    solo.qrHost.replaceChildren();
+    solo.qrHost.setAttribute('role', 'img');
+    solo.qrHost.setAttribute('aria-label', t('party.codeLabel'));
+    renderQrTo(solo.qrHost, joinUrlFor(roomId));
+  }
+
+  // W3-3 티저 잠금(소프트잠금 반쪽 결과 포함) — 심층 분석 개수 잠금 프리뷰. ★ 퍼널 경계 불변:
+  //   게이트(premiumEnabled && situation!=='bond')·인자·스크롤 타깃(초대 코드 카드) 그대로.
   const halfTeaser =
     flag('premiumEnabled') && situation !== 'bond'
-      ? reportTeaserLock({ a: selfPerson, ctx: roomId, situation }, () => scrollToReportCta(codeEl))
+      ? reportTeaserLock({ a: selfPerson, ctx: roomId, situation }, () => scrollToReportCta(solo.inviteEl))
       : null;
-  resultSlot.replaceChildren(...[half, halfTeaser, codeEl, waiting].filter(Boolean));
+  resultSlot.replaceChildren(...[soloHost, halfTeaser].filter(Boolean));
 
   // 상대 합류 폴링(기존 poller). 2인+ 감지 시 풀버전 해금 후 stop(누수 0 · 기존 패턴).
   const handle = startPolling(() => getRoom(roomId), {
@@ -2636,7 +2691,7 @@ async function startSoftLock(self, resultSlot, situation, selfDisplay) {
       if (!room || isError(room) || !Array.isArray(room.members)) return;
       if (room.members.length >= MIN_BOARD_MEMBERS) {
         handle.stop();
-        softRevealFull(room, resultSlot, situation);
+        softRevealFull(room, resultSlot, situation, opts);
       }
     },
   });
@@ -2697,14 +2752,20 @@ async function bondFriendshipSections({ score, sortedKey, ctx, selfPersonForSumm
  * @param {object} room getRoom 스냅샷(members·hostId)
  * @param {HTMLElement} resultSlot
  * @param {string|null} situation
+ * @param {{onBack?:()=>void}} [opts] 6d 컴프 모듈의 '‹' 뒤로(rv.back) 훅
  */
-async function softRevealFull(room, resultSlot, situation) {
+async function softRevealFull(room, resultSlot, situation, opts = {}) {
   const people = peopleFromRaw(room.members || []);
   let selfP = people.find((p) => p.id === room.hostId) || people[0];
-  const partnerP = people.find((p) => selfP && p.id !== selfP.id) || people[1];
+  let partnerP = people.find((p) => selfP && p.id !== selfP.id) || people[1];
   if (!selfP || !partnerP) return;
   // 호스트가 이 기기 소유자면 생시 부착(리포트 사주 축 4주 정밀화 · 상대는 3주 freeze).
   selfP = personFromRaw(withSelfHour(selfP));
+  // ★ 표시명 폴백(원시 id 노출 차단): 소프트잠금 호스트는 서버 nickname 이 ''(id 파생용 원시값) →
+  //   engine/template.js fillTemplate 이 `nickname || id` 로 폴백해 **서버 memberId 가 본문에 노출**됐다.
+  //   표시명만 채운다(id·시드·캐시 키 무접촉 — sortedKey 는 p.id 로 계산 · 결정론 불변).
+  if (!selfP.nickname) selfP = personFromRaw({ ...selfP, nickname: selfDisplayName() });
+  if (!partnerP.nickname) partnerP = personFromRaw({ ...partnerP, nickname: t('people.anonymous') });
 
   const pack = await loadPack(getLanguage(), 'chemistry');
   const enginePack = { chemistry: Array.isArray(pack) ? pack : [] };
@@ -2733,33 +2794,42 @@ async function softRevealFull(room, resultSlot, situation) {
     });
     resultSlot.replaceChildren(el('p', 't-body', t('couple.unlocked')), ...bondSections);
   } else {
-    // 소개팅(date)·직접진입(default) = 기존 케미 카드 + 5축 연애 렌즈 유지(회귀 0).
+    // R3 step4 — 소개팅(date)·직접진입(default) 해금 = 컴프 6d(room-unlock) 바인드 모듈.
+    //   해금 배지(couple.unlocked)·쌍 마스코트·점수/등급·오늘 한 줄·케미 5축·첫 문장(복사)을 컴프가 소유.
+    //   ★ 값은 전부 기존 엔진 출력 읽기(generatePairwise·relationAxes) + 기존 표시 산식(dateChemiRows)
+    //     재사용 — 신규 산식·시드·엔진 호출 0(결정론 동일). 소프트잠금엔 리포트 CTA 없음(현행 유지).
     const grades = axesPack && axesPack.grade ? axesPack.grade[situation] || axesPack.grade.default : null;
     const gradeLabel = grades ? grades[tier7(pairwise.score)] || '' : '';
-    const displayPairwise = { ...pairwise, line: applyLocaleText(pairwise.line, getLanguage()) };
+    const line = applyLocaleText(pairwise.line, getLanguage()) || t('couple.noLine');
+    const { rows } = dateChemiRows(rax, sortedKey, ctx); // 소개팅 5축과 동일 표시값(밴드·hashSeed)
+    const firstLine = t('couple.dateFirstLine');
 
-    const card = ChemistryCard({
-      pairwise: displayPairwise,
-      title: t('couple.title'),
-      scoreLabel: t('couple.scoreLabel'),
-      noLine: t('couple.noLine'),
-      bandLabel,
-      relationLabel,
-    });
-
-    const axesChild =
-      situation === 'date'
-        ? [
-            axesBarsSection(rax, 'signal.bars.title'), // W2-2 히어로 정렬막대(소개팅)
-            ...[moreDetails(t('signal.moreAxes'), [relationAxesSection(rax, applyLocaleText(gradeLabel, getLanguage()), situation)])].filter(Boolean),
-          ]
-        : [relationAxesSection(rax, applyLocaleText(gradeLabel, getLanguage()), situation)];
-    resultSlot.replaceChildren(
-      el('p', 't-body', t('couple.unlocked')),
-      ...(situation === 'date' ? [leadSection('date')].filter(Boolean) : []),
-      card,
-      ...axesChild
+    const unlockHost = el('div', 'screen-bleed'); // 컴프 풀블리드 해금 결과 → .app 거터 탈출
+    mountRoomUnlock(
+      unlockHost,
+      {
+        partnerName: partnerP.nickname, // 표시명만(생일·원시 id 미노출 · 프라이버시)
+        score: pairwise.score,
+        tierLabel: applyLocaleText(gradeLabel, getLanguage()),
+        bandColor: bandColorVar(pairwise.band),
+        line,
+        axes: rows.map((r) => ({ label: r.label, pct: r.score, colorVar: bandColorVar(r.band) })),
+        firstLine,
+        situation: situation === 'date' ? 'date' : null, // 그라데이션·태그만(기본=컴프 date 톤)
+      },
+      {
+        onBack: typeof opts.onBack === 'function' ? opts.onBack : undefined,
+        // 6i 공유 시트(딥링크 + 9:16 카드) — 기존 date 결과 경로와 동일 호출(표시명·점수만 유입).
+        onShare: () =>
+          openShareSheet({ situation: 'date', partnerName: partnerP.nickname, score: pairwise.score }),
+        // 첫 문장 복사(로컬) — GA4 는 기존 date 경로와 동일(action_ment_copy · category date).
+        onCopy: () => {
+          copyToClipboard(firstLine);
+          track('action_ment_copy', { category: 'date' });
+        },
+      }
     );
+    resultSlot.replaceChildren(unlockHost);
   }
   markCoreComplete(); // 풀버전 해금 = 궁합 결과 도달 → drop_off 해제
 }
@@ -2770,31 +2840,21 @@ async function softRevealFull(room, resultSlot, situation) {
  * 재사용한다. 기존 renderCouple 기본/폴백 경로는 무접촉(프리즈) — 이 경로는 신규 격리 코드.
  * ══════════════════════════════════════════════════════════════════════ */
 
-/* 엔트리 모듈은 BirthInput.isValid()를 제공하지 않으므로(투명 date 오버레이) 문자열 검증.
- * 형식·미래 차단(P0-2)·연도 하한·실재 날짜(윤달 등) 확인. */
+/* 엔트리 모듈은 BirthInput.isValid()를 제공하지 않으므로(numeric 텍스트 입력) 문자열 검증.
+ * 형식·미래 차단(P0-2)·연도 하한·실재 날짜(윤달 등)·만 10세 하한 = birthField SSOT 위임. */
 function isPlausibleBirth(v) {
-  const s = String(v || '');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
-  if (s > todayStr()) return false; // 미래 생일 차단
-  const [y, m, d] = s.split('-').map(Number);
-  if (y < 1900) return false;
-  const dt = new Date(s + 'T00:00:00');
-  return dt.getFullYear() === y && dt.getMonth() + 1 === m && dt.getDate() === d;
+  return isEligibleBirth(v, { minAge: 10 });
 }
 
-/* 엔트리 오버레이(투명 date) 값 읽기/채우기 — friend-entry.js/dating-entry.js data-role 규약. */
+/* 엔트리 입력(numeric 텍스트) 값 읽기/채우기 — friend-entry.js/dating-entry.js data-role 규약.
+ * 입력값은 'YYYY.MM.DD' 표시문자열 → digitsToISO 로 'YYYY-MM-DD'(시드 계약) 산출. */
 function readEntryOverlay(host, role) {
   const i = host.querySelector(`[data-role="${role}"]`);
-  return i ? i.value.trim() : '';
+  return i ? digitsToISO(i.value) : '';
 }
 function setEntryOverlay(host, role, birth) {
   const i = host.querySelector(`[data-role="${role}"]`);
-  const txt = host.querySelector(`[data-role="${role}Text"]`);
-  if (i && birth) i.value = birth;
-  if (txt && birth) {
-    txt.textContent = String(birth).replace(/-/g, '.');
-    txt.style.color = 'var(--color-text)';
-  }
+  if (i && birth) i.value = isoToDisplay(birth);
 }
 
 /**
@@ -2955,7 +3015,9 @@ function renderCoupleEntry(situation, query = {}) {
   const startSolo = async () => {
     note.hidden = true;
     rv.reveal(`${selfDisplay} · ${situationLabel(situation) || t('couple.title')}`);
-    await startSoftLock({ birth: selfBirth, nickname: '' }, resultSlot, situation, selfDisplay);
+    await startSoftLock({ birth: selfBirth, nickname: '' }, resultSlot, situation, selfDisplay, {
+      onBack: rv.back, // 6c/6d 컴프 '‹' → 입력 폼 복귀(값 보존 · softStarted 가드로 재시작 0)
+    });
   };
 
   // 나 × 상대 즉시 결과(직접 입력 · 저장·리포트 유지).
@@ -3282,7 +3344,9 @@ function renderCouple(query = {}) {
     //   route 이탈 시 setCleanup 가 poller 정지(back 후 재시작은 softStarted 가드로 방지 — 고아 방 0).
     rv.reveal(`${a.display} · ${situationLabel(situation) || t('couple.title')}`);
     // id 파생 = 원시 nickname(a.nickname)만 · 표시명(a.display)은 별도 전달(id 미진입).
-    await startSoftLock({ birth: a.birth, nickname: a.nickname }, resultSlot, situation, a.display);
+    await startSoftLock({ birth: a.birth, nickname: a.nickname }, resultSlot, situation, a.display, {
+      onBack: rv.back, // 6c/6d 컴프 '‹' → 입력 폼 복귀(값 보존 · softStarted 가드로 재시작 0)
+    });
   });
 
   cta.addEventListener('click', async () => {
@@ -4899,32 +4963,12 @@ function mountHostRoom(slot, roomId, code) {
   let latestRoom = { id: roomId, members: [] };
   let boardOpen = false;
 
-  // 초대 링크 공유(RoomCode 선례 재현): navigator.share(딥링크) → 미지원/실패 시 clipboard 복사(무음).
-  const shareInviteLink = async () => {
-    const url = joinUrlFor(roomId);
-    try {
-      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-        await navigator.share({ title: t('party.title'), text: t('party.shareText'), url });
-        return; // 공유 성공/취소 모두 종료(취소는 catch 로 흡수).
-      }
-    } catch {
-      /* 공유 취소·미지원 → 복사 폴백(무음). */
-    }
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        await navigator.clipboard.writeText(url);
-      }
-    } catch {
-      /* clipboard 실패도 무음(graceful) — 코드/QR 이 화면에 남아 수동 공유 가능. */
-    }
-  };
-
   // 컴프 대기실 셸(room-waiting 모듈). data-act 는 이벤트 위임 → 소환 재렌더 후에도 핸들러 유지.
   const roomWaiting = mountRoomWaiting(
     moduleHost,
     { code, members: [], count: 0 },
     {
-      onShareInvite: () => shareInviteLink(),
+      onShareInvite: () => shareInviteLink(roomId, t('party.title')),
       // 친한친구 토글: 상태 반영 + 즉시 서버 동기화(게스트 폴링이 closeFriends 읽어 villain 표시).
       // 실패는 무음(호스트 로컬 spicyOn 이 진실원 · openBoard 가 재동기화).
       onToggleSpicy: () => {

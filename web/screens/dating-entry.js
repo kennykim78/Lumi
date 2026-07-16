@@ -20,6 +20,7 @@
 //   partnerBirth = 'YYYY-MM-DD'(빈값 가능 · onSoloStart 은 상대 없이 반쪽 진입).
 
 import { t } from '../i18nClient.js';
+import { formatBirthDigits, digitsToISO } from '../ui/birthField.js';
 
 /* ── HTML 이스케이프(값 XSS 가드) ── */
 function esc(v) {
@@ -65,7 +66,7 @@ export function datingEntryHtml(ctx) {
           </div>
           <div>
             <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:8px;">${t('entry.date.partnerBirth')} <span style="color:var(--color-text-faint);">${t('common.optional')}</span></div>
-            <div style="position:relative;background:var(--color-surface);border:1.5px solid var(--color-primary);border-radius:18px;padding:15px 20px;display:flex;align-items:baseline;gap:6px;"><span data-role="partnerBirthText" style="font-size:26px;font-weight:300;color:var(--color-text-faint);">YYYY.MM.DD</span><span style="width:2px;height:24px;background:var(--color-primary);margin-left:auto;animation:yeonaPulse 1.1s ease-in-out infinite;"></span><input type="date" data-role="partnerBirth" aria-label="${esc(t('entry.date.partnerBirth'))}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;border:none;cursor:pointer;"></div>
+            <div style="background:var(--color-surface);border:1.5px solid var(--color-primary);border-radius:18px;padding:15px 20px;"><input type="text" inputmode="numeric" pattern="[0-9.]*" maxlength="10" data-role="partnerBirth" placeholder="YYYY.MM.DD" aria-label="${esc(t('entry.date.partnerBirth'))}" style="width:100%;border:none;background:transparent;outline:none;font-size:26px;font-weight:300;color:var(--color-text);padding:0;letter-spacing:0.5px;"></div>
           </div>
           <button data-act="submit" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;margin-top:2px;">${t('entry.reveal')}</button>
           <button data-act="soloStart" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:15px;font-weight:600;padding:14px;border-radius:999px;cursor:pointer;">${t('couple.softStart')}</button>
@@ -91,23 +92,11 @@ export function mountDatingEntry(container, ctx, handlers = {}) {
   wire('[data-act="editInfo"]', handlers.onEditInfo);
 
   const birthInput = container.querySelector('[data-role="partnerBirth"]');
-  const birthText = container.querySelector('[data-role="partnerBirthText"]');
-  const readPartnerBirth = () => (birthInput ? birthInput.value.trim() : '');
-  if (birthInput && birthText) {
-    birthInput.addEventListener('change', () => {
-      const v = birthInput.value.trim();
-      birthText.textContent = v ? v.replace(/-/g, '.') : 'YYYY.MM.DD';
-      birthText.style.color = v ? 'var(--color-text)' : 'var(--color-text-faint)';
-    });
-    // 오버레이 input 은 opacity:0(컴프 플레이스홀더 픽셀 보존) → 클릭해도 데스크톱/일부 브라우저에서
-    //   네이티브 달력이 안 열려 "입력 자체가 안 된다"로 보인다. 탭 시 showPicker()로 즉시 픽커 오픈.
-    birthInput.addEventListener('click', () => {
-      if (typeof birthInput.showPicker !== 'function') return;
-      try {
-        birthInput.showPicker();
-      } catch {
-        /* NotAllowedError 등 → 폴백(포커스+키입력) */
-      }
+  // datepicker 제거(PC·모바일) → 숫자 키패드 직접 기입. input 이벤트에서 'YYYY.MM.DD' 자동 포맷.
+  const readPartnerBirth = () => (birthInput ? digitsToISO(birthInput.value) : '');
+  if (birthInput) {
+    birthInput.addEventListener('input', () => {
+      birthInput.value = formatBirthDigits(birthInput.value);
     });
   }
 

@@ -20,11 +20,22 @@
 //   line         string   오늘의 한 줄 (관계 흐름 산문)
 //   axes         Array<{label,pct,colorVar}>  케미 5축(미지정 시 dateChemi.axis 라벨 + 균등)
 //   firstLine    string   첫 문장 추천(미지정 시 couple.dateFirstLine)
+//   situation    string?  'date'|null — 그라데이션 토큰·상단 태그 라벨만 분기(레이아웃 불변).
+//                         ★ 친목(bond) 해금은 우정 프레이밍(bondFriendshipSections) 전속 → 이 모듈 밖.
+//                         미지정 = 컴프 기본(소개팅 로즈) → 회귀 0.
 //
 // mountRoomUnlock(container, ctx, handlers): innerHTML → data-act 배선.
 //   handlers = { onBack, onShare, onCopy }. (onCopy = 첫 문장 복사 · 로컬.) 여기선 호출만.
 
 import { t } from '../i18nClient.js';
+
+/* 상황별 헤더 그라데이션(--situation-* 토큰 + 컴프 페이드 tail) · 태그 라벨. 컴프 기본 = date. */
+const SITUATION_HEAD = {
+  date: { grad: 'linear-gradient(var(--situation-date),rgba(248,227,234,0))', tagKey: 'couple.titleDate' },
+};
+function headOf(situation) {
+  return SITUATION_HEAD[String(situation || '')] || SITUATION_HEAD.date;
+}
 
 /* ── HTML 이스케이프(값 XSS 가드) ── */
 function esc(v) {
@@ -61,12 +72,13 @@ function axisRow(a) {
  */
 export function roomUnlockHtml(ctx) {
   const c = ctx || {};
+  const head = headOf(c.situation);
   const band = c.bandColor || 'var(--element-wood)';
   const axes = (Array.isArray(c.axes) && c.axes.length ? c.axes : defaultAxes()).map(axisRow).join('');
   const firstLine = c.firstLine != null && c.firstLine !== '' ? c.firstLine : t('couple.dateFirstLine');
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
-        <div style="background:linear-gradient(var(--situation-date),rgba(248,227,234,0));padding:30px 24px 6px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${t('couple.titleDate')}</span><span data-act="share" style="font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;">${t('result.share')}</span></div>
+        <div style="background:${head.grad};padding:30px 24px 6px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${t(head.tagKey)}</span><span data-act="share" style="font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;">${t('result.share')}</span></div>
         </div>
         <div style="padding:8px 24px 26px;display:flex;flex-direction:column;gap:18px;">
           <div style="display:inline-flex;align-self:center;align-items:center;gap:8px;background:var(--token-good-bg);color:var(--element-wood);font-size:13px;font-weight:600;padding:8px 16px;border-radius:999px;"><span style="width:16px;height:16px;border-radius:50%;background:var(--element-wood);display:inline-flex;align-items:center;justify-content:center;"><span style="width:6px;height:3px;border-left:2px solid var(--color-on-primary);border-bottom:2px solid var(--color-on-primary);transform:rotate(-45deg);margin-top:-1px;"></span></span>${t('couple.unlocked')}</div>
