@@ -1,6 +1,7 @@
 # LUMI — 개발용 Docker 환경 (B1)
 # web: php:8.2-apache + pdo_mysql, 루트 마운트 → http://localhost:8080
-# db:  mysql:8, schema.sql 로 자동 초기화 → localhost:3306
+# db:  mariadb:10.11 (★프로덕션 Cafe24 = MariaDB 정합 · MySQL 8과 dialect 차이 0),
+#      schema.sql + migrate.sql 자동 초기화 → localhost:3306
 # 검증: docker compose up -d → curl "localhost:8080/api/room.php?action=create"
 # (호스트 8000은 다른 로컬 개발 서버가 점유할 수 있어 8080 사용.)
 
@@ -24,8 +25,12 @@ services:
         condition: service_healthy
 
   db:
-    image: mysql:8
+    # ★ Cafe24 프로덕션은 MariaDB(wemeetshop) — 로컬도 MariaDB 로 맞춰 dialect 차이를 없앤다.
+    #   (migrate.sql 의 `ADD COLUMN IF NOT EXISTS` 는 MariaDB 전용 문법 — MySQL 8 에선 에러라
+    #    과거 mysql:8 로는 배포 절차(schema→migrate)를 로컬에서 그대로 재현할 수 없었다.)
+    image: mariadb:10.11
     environment:
+      # MariaDB 공식 이미지는 MYSQL_* / MARIADB_* 둘 다 인식 — 기존 변수 그대로 유지.
       MYSQL_DATABASE: lumi
       MYSQL_USER: lumi
       MYSQL_PASSWORD: lumi
@@ -33,11 +38,14 @@ services:
     ports:
       - "3306:3306"
     volumes:
-      # 최초 기동 시 schema.sql 자동 적용(컨테이너 초기화 1회).
+      # 최초 기동 시 알파벳 순으로 자동 적용(컨테이너 초기화 1회):
+      #   01 schema(신규 테이블) → 02 migrate(누락 컬럼 멱등 보정) = 배포 절차와 동일.
       - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./sql/migrate.sql:/docker-entrypoint-initdb.d/02-migrate.sql:ro
       - lumi_db_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      # MariaDB 10.11 은 mariadb-admin 제공(mysqladmin 호환 심링크도 있으나 forward-compat 선호).
+      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost", "-uroot", "-proot"]
       interval: 5s
       timeout: 5s
       retries: 10
