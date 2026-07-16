@@ -107,8 +107,24 @@ function wireBirthOverlay(container, role) {
       text.textContent = v ? v.replace(/-/g, '.') : 'YYYY.MM.DD';
       text.style.color = v ? 'var(--color-text)' : 'var(--color-text-faint)';
     });
+    // 오버레이 input 은 opacity:0(컴프 플레이스홀더 픽셀 보존) → 클릭해도 데스크톱/일부 브라우저에서
+    //   네이티브 달력이 안 열려 "입력 자체가 안 된다"로 보인다. 탭 시 showPicker()로 즉시 픽커 오픈
+    //   (사용자 제스처 내 호출 → 정책 OK · 미지원/거부 시 조용히 폴백 = 세그먼트 키입력 유지).
+    openPickerOnTap(input);
   }
   return () => (input ? input.value.trim() : '');
+}
+
+/** 투명 date 오버레이 탭 → 네이티브 픽커 오픈(showPicker 미지원/거부 시 무해 폴백). */
+function openPickerOnTap(input) {
+  input.addEventListener('click', () => {
+    if (typeof input.showPicker !== 'function') return;
+    try {
+      input.showPicker();
+    } catch {
+      /* NotAllowedError 등 → 폴백(포커스+키입력) */
+    }
+  });
 }
 
 function wireModeTabs(container, handlers) {

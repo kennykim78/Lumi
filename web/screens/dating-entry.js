@@ -99,6 +99,16 @@ export function mountDatingEntry(container, ctx, handlers = {}) {
       birthText.textContent = v ? v.replace(/-/g, '.') : 'YYYY.MM.DD';
       birthText.style.color = v ? 'var(--color-text)' : 'var(--color-text-faint)';
     });
+    // 오버레이 input 은 opacity:0(컴프 플레이스홀더 픽셀 보존) → 클릭해도 데스크톱/일부 브라우저에서
+    //   네이티브 달력이 안 열려 "입력 자체가 안 된다"로 보인다. 탭 시 showPicker()로 즉시 픽커 오픈.
+    birthInput.addEventListener('click', () => {
+      if (typeof birthInput.showPicker !== 'function') return;
+      try {
+        birthInput.showPicker();
+      } catch {
+        /* NotAllowedError 등 → 폴백(포커스+키입력) */
+      }
+    });
   }
 
   wire('[data-act="soloStart"]', handlers.onSoloStart);
