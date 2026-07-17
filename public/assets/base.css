@@ -2850,10 +2850,54 @@ body.has-tabbar .install-banner {
 }
 
 /* ── V6-2 소개팅(date) 무료 6블록 + §E-2 티저 압축 (표시 전용·토큰 참조·인라인 hex 0) ── */
-/* 블록② 오늘의 온도 — 로즈 공간 틴트(situation-date=공간 역할). */
+/* 블록② 오늘의 온도 — 로즈 공간 틴트(situation-date=공간 역할).
+   라이브 컴프(2026-07-17 §E 회신) 구조: 제목 + [레벨 라벨(큰 값) · 짧은 캡션] + 무드 게이지. */
 .date-temp {
   background-color: var(--situation-date);
   border-color: transparent;
+  border-radius: 18px;
+  padding: 18px;
+  gap: 12px;
+}
+.date-temp__title {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+}
+/* 값 + 캡션 한 줄(baseline 정렬 — 컴프). 좁은 폭에서는 캡션이 아래로 흐르게 wrap 허용. */
+.date-temp__row {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.date-temp__value {
+  font-size: 30px;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--date-temp-fill-to);
+}
+.date-temp__caption {
+  font-size: 13px;
+  color: var(--color-text-faint);
+}
+/* 무드 게이지 — 단일 지표(비교 차트 아님)라 로즈 전용 토큰 사용(§9 역할 분리: band/mascot 미차용). */
+.date-temp__track {
+  height: 8px;
+  background-color: var(--date-temp-track);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.date-temp__fill {
+  height: 100%;
+  border-radius: 999px;
+  background-image: linear-gradient(90deg, var(--date-temp-fill-from), var(--date-temp-fill-to));
+}
+/* 블록② 먼저 다가가기 좋은 순간 — 화이트 카드(제목/서브/본문) · 컴프 회신 정합. */
+.date-approach {
+  border-radius: 18px;
+  padding: 18px;
+  gap: 6px;
 }
 /* 블록③ 잠긴 3축 이름 칩(값·막대 없음 · §E-2 a). */
 .date-axes__locked {

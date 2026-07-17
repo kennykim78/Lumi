@@ -58,9 +58,19 @@ const server = createServer(async (req, res) => {
     return;
   }
 
-  // 3) 정적 서빙(repo 루트). 경로 이탈 차단.
+  // 3) `/` → `/public/index.html` **리다이렉트**(프로덕션 루트 index.php 와 동일 동작).
+  //    ★ 여기서 내용을 바로 서빙하면 안 된다 — index.html 의 자산 경로가 상대(`./assets/base.css`)라
+  //    `/` 기준으론 `/assets/base.css` 로 풀려 404 → CSS 없이 렌더된다(JS 는 `../web/app.js` 라 우연히 동작해
+  //    증상이 가려짐). 리다이렉트해야 `/public/assets/...` 로 정상 해석된다.
+  if (url.pathname === '/') {
+    res.writeHead(302, { Location: `/public/index.html${url.hash || ''}` });
+    res.end();
+    return;
+  }
+
+  // 4) 정적 서빙(repo 루트). 경로 이탈 차단.
   try {
-    const rel = url.pathname === '/' ? '/public/index.html' : decodeURIComponent(url.pathname);
+    const rel = decodeURIComponent(url.pathname);
     const abs = normalize(join(ROOT, rel));
     if (!abs.startsWith(ROOT)) {
       res.writeHead(403).end('forbidden');

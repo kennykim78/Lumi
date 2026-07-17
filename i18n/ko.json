@@ -590,7 +590,13 @@
     "moreAxes": "근거 자세히 보기",
     "selfChipEdit": "탭해서 수정",
     "dateTemp": {
-      "title": "오늘의 온도"
+      "title": "오늘의 온도",
+      "level": {
+        "warm": "따뜻함",
+        "spark": "설렘",
+        "easy": "편안함",
+        "calm": "잔잔함"
+      }
     },
     "dateChemi": {
       "title": "케미 5축",

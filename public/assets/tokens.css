@@ -142,6 +142,11 @@
   --illus-friend-animal2:      #CFE3C4; /* 3a 투두 삽화 둘째 동물 몸 */
   --illus-friend-animal2-ink:  #5E7350; /* 3a 투두 삽화 둘째 동물 눈 */
   --date-firstline-btn-border: #E6C2CE; /* 3c 첫 문장 복사 버튼 보더 */
+  /* 3c "오늘의 온도" 무드 게이지(라이브 컴프 2026-07-17 회신) — 비교 데이터 차트가 아니라 단일 무드
+     게이지라 로즈 계열 전용 토큰으로 선언(§9 역할 분리: mascot 토큰을 차트에 재사용하지 않는다). */
+  --date-temp-track: #FBEDF1;      /* 게이지 트랙(빈 구간) */
+  --date-temp-fill-from: #EBACC2;  /* 게이지 채움 그라데이션 시작 */
+  --date-temp-fill-to: #C4718D;    /* 게이지 채움 그라데이션 끝 */
   --date-lock-badge-bg:        rgba(251,250,247,0.85); /* 3c 잠금 배지 bg */
   --date-lock-text:            #8B6E88; /* 3c 잠금 배지 텍스트 */
   --people-detail-action-btn-border: #C5E0D5; /* 4d 오늘 신호 멘트 복사 버튼 보더 */
@@ -231,6 +236,8 @@
     --friend-gender-unset-ring: #C4BFB6; --friend-action-btn-border: #C6DBBC;
     --illus-friend-sprout: #7FB89F; --illus-friend-animal2: #CFE3C4; --illus-friend-animal2-ink: #5E7350;
     --date-firstline-btn-border: #E6C2CE; --date-lock-badge-bg: rgba(251,250,247,0.85); --date-lock-text: #8B6E88;
+    /* 3c 온도 게이지 — 채움은 다크에서도 동일(포컬·save-date-accent 선례), 트랙만 어둡게. */
+    --date-temp-track: rgba(235,172,194,0.18); --date-temp-fill-from: #EBACC2; --date-temp-fill-to: #C4718D;
     --people-detail-action-btn-border: #C5E0D5;
     --save-date-accent: #C4718D; /* 3c 저장 행(로즈) 액센트 — 다크에서도 동일(포컬) */
     --curious-word-bg: #EDEAF7; --curious-word-fg: #7C74A8;
@@ -300,6 +307,8 @@
   --friend-gender-unset-ring: #C4BFB6; --friend-action-btn-border: #C6DBBC;
   --illus-friend-sprout: #7FB89F; --illus-friend-animal2: #CFE3C4; --illus-friend-animal2-ink: #5E7350;
   --date-firstline-btn-border: #E6C2CE; --date-lock-badge-bg: rgba(251,250,247,0.85); --date-lock-text: #8B6E88;
+  /* 3c 온도 게이지 — 채움은 다크에서도 동일(포컬·save-date-accent 선례), 트랙만 어둡게. */
+  --date-temp-track: rgba(235,172,194,0.18); --date-temp-fill-from: #EBACC2; --date-temp-fill-to: #C4718D;
   --people-detail-action-btn-border: #C5E0D5;
   --save-date-accent: #C4718D; /* 3c 저장 행(로즈) 액센트 — 다크에서도 동일(포컬) */
   --curious-word-bg: #EDEAF7; --curious-word-fg: #7C74A8;

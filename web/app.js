@@ -1284,17 +1284,63 @@ function axesBarsSection(rax, titleKey, opts = {}) {
 /* 블록②: 오늘의 온도 — 두 사람 오행 관계(relationAxes element 축 key)를 소개팅 렌즈 문장으로.
  * 엔진이 이미 산출한 element 방향 key(aFeedsB/…/neutral)를 읽어, 신규 콘텐츠 풀
  * relation-axes.json dateTemp[key] 에서 결정론 1픽(격리 salt date:temp: · rng 미소비 · 엔진 미변경). */
+/* 오행 관계 키(엔진 element 축) → 온도 레벨. ★순수·key 값에만 의존(같은 페어=같은 레벨=결정론).
+ * 상생(서로 북돋음)=warm · 상극(밀당 긴장)=spark · 동일 결=easy · 그 외/중립=calm. */
+const DATE_TEMP_LEVEL = {
+  aFeedsB: 'warm',
+  bFeedsA: 'warm',
+  aControlsB: 'spark',
+  bControlsA: 'spark',
+  same: 'easy',
+  neutral: 'calm',
+};
+/* 레벨별 게이지 채움 범위(표시 전용·엔진 미변경). 밴드 내 결정론 값 = web hashSeed
+ * (axisDisplayScore 선례와 동일 방식) → 같은 페어·날이면 동일 퍼센트. */
+const DATE_TEMP_RANGE = { warm: [70, 85], spark: [58, 72], easy: [62, 78], calm: [45, 60] };
+function dateTempPercent(level, sortedKey, ctx) {
+  const [lo, hi] = DATE_TEMP_RANGE[level] || DATE_TEMP_RANGE.calm;
+  const span = hi - lo + 1;
+  const h = hashSeed('datetempbar:' + sortedKey + ':' + ctx);
+  return lo + (((h % span) + span) % span);
+}
+/**
+ * 블록③: 오늘의 온도 — 라이브 컴프(2026-07-17 §E 회신) 구조: 레벨 라벨(큰 값) + 짧은 캡션 + 무드 게이지.
+ * ★ 엔진=데이터 공급자(v6 개정2): element 축 key → 레벨(순수 매핑) · 캡션은 콘텐츠 팩 결정론 픽 ·
+ *   퍼센트는 표시 전용 hashSeed. 신규 엔진·시드 0(격리 salt `date:temp:`/`datetempbar:`).
+ * ★ 기존 긴 dateTemp 문단 풀은 컴프에 자리가 없어 미표시(팩엔 보존 — 부채로 문서화).
+ */
 function dateTempSection(rax, sortedKey, ctx, axesPack) {
   const elAxis = rax && Array.isArray(rax.axes) ? rax.axes.find((a) => a.axis === 'element') : null;
   const key = (elAxis && elAxis.key) || 'neutral';
-  const pool = axesPack && axesPack.dateTemp && Array.isArray(axesPack.dateTemp[key]) ? axesPack.dateTemp[key] : [];
-  const line = applyLocaleText(pickSeededLine(pool, hashSeed('date:temp:' + sortedKey + ':' + ctx)), getLanguage());
-  if (!line) return null; // 팩 부재 → graceful 스킵
+  const level = DATE_TEMP_LEVEL[key] || 'calm';
+  const pool =
+    axesPack && axesPack.dateTempCaption && Array.isArray(axesPack.dateTempCaption[level])
+      ? axesPack.dateTempCaption[level]
+      : [];
+  const caption = applyLocaleText(
+    pickSeededLine(pool, hashSeed('date:temp:' + sortedKey + ':' + ctx)),
+    getLanguage()
+  );
+  if (!caption) return null; // 팩 부재 → graceful 스킵(기존 계약)
   const section = el('section', 'date-temp card stack--tight stack');
-  // COMP-PENDING(3c): dating.js 모듈 내부(첫 문장↔저장 행)로 정식 편입 예정 — .Lumi_doc/design-requests.md
+  // COMP-PENDING(3c): 라이브 컴프가 위치(첫 문장↔저장 행)·카드 스타일을 회신 — 정식 편입 확정 전 추적 표기.
+  //   ★ 컴프의 점선 래퍼 + "COMP-PENDING" 배지는 디자인 보드 주석이라 프로덕션 미반영(이 속성이 등가물).
   section.setAttribute('data-comp-pending', '3c');
-  section.appendChild(el('h2', 't-h2', t('signal.dateTemp.title')));
-  section.appendChild(el('p', 't-body', line));
+  section.appendChild(el('h2', 'date-temp__title', t('signal.dateTemp.title')));
+  const row = el('div', 'date-temp__row');
+  row.append(
+    el('span', 'date-temp__value', t('signal.dateTemp.level.' + level)),
+    el('span', 'date-temp__caption', caption)
+  );
+  section.appendChild(row);
+  // 무드 게이지(단일 지표 · 비교 차트 아님) — 폭은 결정론 퍼센트.
+  const track = el('div', 'date-temp__track');
+  const fill = el('div', 'date-temp__fill');
+  fill.style.width = `${dateTempPercent(level, sortedKey, ctx)}%`;
+  track.appendChild(fill);
+  track.setAttribute('role', 'img');
+  track.setAttribute('aria-label', `${t('signal.dateTemp.title')}: ${t('signal.dateTemp.level.' + level)}`);
+  section.appendChild(track);
   return section;
 }
 
