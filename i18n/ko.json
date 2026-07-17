@@ -587,11 +587,6 @@
     "seating": {
       "aria": "원형 좌석 배치도 · 번호 순서대로 옆자리에 앉아요"
     },
-    "dateShare": {
-      "title": "우리 케미 신호",
-      "sub": "오늘 이 신호를 살려보세요",
-      "button": "케미 신호 공유하기"
-    },
     "moreAxes": "근거 자세히 보기",
     "selfChipEdit": "탭해서 수정",
     "dateTemp": {

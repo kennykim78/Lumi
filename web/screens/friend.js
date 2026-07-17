@@ -167,7 +167,7 @@ export function friendHtml(ctx) {
           <!-- friendship index -->
           <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:20px;display:flex;align-items:center;gap:16px;">
             <div style="flex:1;"><div style="font-size:13px;color:var(--color-text-muted);margin-bottom:6px;">${esc(c.indexTitle)}</div><div style="font-size:14px;color:var(--color-text);">${esc(c.indexLine)}</div></div>
-            <div style="display:flex;align-items:baseline;gap:8px;"><span style="width:10px;height:10px;border-radius:50%;background:${bandFg(c.band)};"></span><span style="font-size:52px;font-weight:300;line-height:1;">${esc(c.score)}</span></div>
+            <div style="display:flex;align-items:baseline;gap:8px;"><span style="width:10px;height:10px;border-radius:50%;background:${bandFg(c.band)};"></span><span data-testid="chem-score" style="font-size:52px;font-weight:300;line-height:1;">${esc(c.score)}</span></div>
           </div>
 
           <!-- trait cards (2) -->

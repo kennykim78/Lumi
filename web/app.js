@@ -44,7 +44,6 @@ import { Mascot, mascotForSituation } from './ui/mascot.js';
 import { navIcon } from './ui/navIcon.js';
 // F2: 구조 글리프(자물쇠·새싹) 인라인 SVG — 남은 UI 이모지 이식(표시 계층만·엔진 무관).
 import { sectionIcon } from './ui/sectionIcon.js';
-import { ChemistryCard } from './ui/ChemistryCard.js';
 import { ReportView } from './ui/ReportView.js';
 import { ShareCard } from './ui/ShareCard.js';
 import { BirthInput, HourSelect } from './ui/BirthInput.js';
@@ -1208,33 +1207,6 @@ const RELAXES_ORDER = {
   bond: ['zodiac', 'saju', 'element', 'star', 'tarot'],
   date: ['star', 'tarot', 'element', 'zodiac', 'saju'],
 };
-function relationAxesSection(rax, gradeLabel, situation) {
-  const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('relaxes.title')));
-
-  // 7등급 라벨(상황별) — 강조 배지 한 줄(색만 의미전달 금지 → data-emphasis + 텍스트).
-  if (gradeLabel) {
-    const badge = el('div', 'stack--tight');
-    badge.appendChild(el('span', 'today-card__lucky-chip t-label', gradeLabel));
-    badge.firstChild.setAttribute('data-emphasis', 'true');
-    section.appendChild(badge);
-  }
-
-  const byAxis = new Map((rax && Array.isArray(rax.axes) ? rax.axes : []).map((a) => [a.axis, a]));
-  const order = RELAXES_ORDER[situation] || RELAXES_AXES;
-  for (const axis of order) {
-    const a = byAxis.get(axis);
-    if (!a) continue;
-    const text = applyLocaleText(a.text || '', getLanguage());
-    if (!text) continue; // 팩 부재/풀 없음 → 스킵(graceful)
-    const box = el('div', 'box-alt stack--tight');
-    box.appendChild(el('div', 'today-card__section-label t-label t-muted', t('relaxes.' + axis)));
-    box.appendChild(el('p', 't-body', text));
-    section.appendChild(box);
-  }
-  return section;
-}
-
 /* ── W2 시각화·CTA 재배선 헬퍼(가드레일 3칙) ────────────────────────
  * 순수 시각화(charts.js)·순수 매핑(signal.js) 소비만. 라벨은 전부 t()(하드코딩 0).
  * 시각화 전속(계약 3-②): 정렬막대=소개팅+친목 2곳 · 오행휠=심심 전속 · 좌석맵=모임 전속.
@@ -1319,6 +1291,8 @@ function dateTempSection(rax, sortedKey, ctx, axesPack) {
   const line = applyLocaleText(pickSeededLine(pool, hashSeed('date:temp:' + sortedKey + ':' + ctx)), getLanguage());
   if (!line) return null; // 팩 부재 → graceful 스킵
   const section = el('section', 'date-temp card stack--tight stack');
+  // COMP-PENDING(3c): dating.js 모듈 내부(첫 문장↔저장 행)로 정식 편입 예정 — .Lumi_doc/design-requests.md
+  section.setAttribute('data-comp-pending', '3c');
   section.appendChild(el('h2', 't-h2', t('signal.dateTemp.title')));
   section.appendChild(el('p', 't-body', line));
   return section;
@@ -1363,6 +1337,8 @@ function dateApproachSection(dailyPack, band, aId, bId, ctx) {
   const line = pickDailyPeopleLine(dailyPack, band, 'partner', aId, bId, ctx, ':approach');
   if (!line) return null;
   const section = el('section', 'date-approach card stack--tight stack');
+  // COMP-PENDING(3c): dating.js 모듈 내부(첫 문장↔저장 행)로 정식 편입 예정 — .Lumi_doc/design-requests.md
+  section.setAttribute('data-comp-pending', '3c');
   section.appendChild(el('h2', 't-h2', t('signal.dateApproach.title')));
   section.appendChild(el('p', 't-caption t-muted', t('signal.dateApproach.sub')));
   section.appendChild(el('p', 't-body', line));
@@ -2191,7 +2167,7 @@ function renderToday() {
   return wrap;
 }
 
-/* ── 라벨 헬퍼(t() 값 주입 — ChemistryCard 자체 리터럴 0) ──────────
+/* ── 라벨 헬퍼(t() 값 주입 — 컴포넌트 자체 리터럴 0) ──────────
  * 정적 키 매핑(템플릿 리터럴 키 회피 → contract 정적 검증 가능). */
 const BAND_KEY = { good: 'band.good', mid: 'band.mid', caution: 'band.caution' };
 const RELATION_KEY = {
@@ -2287,7 +2263,7 @@ function saveCardFor(person, situation) {
 }
 
 /**
- * S3 2인 궁합(B3-4) — 두 생년월일 입력 → engine.generatePairwise → ChemistryCard.
+ * S3 2인 궁합(B3-4) — 두 생년월일 입력 → engine.generatePairwise → 바인드 모듈(friend.js/dating.js).
  * 결정론·대칭: 동일 두 생일 재입력 = 동일 결과, 입력 순서 무관(엔진 정렬 대칭).
  * 캐시(불변 #3): couple:${pairSeed} 키로 memo — 동일 페어 재계산 방지.
  * 팩 404 graceful: line '' → noLine 폴백(크래시 0).
@@ -2338,41 +2314,9 @@ function summonTeaser(person, opts = {}) {
 }
 
 /**
- * 소개팅(date) 케미 신호 공유 카드(W2-5 · 공유 어포던스). 점수 없이 "케미 신호" 프레이밍 —
- * self 의 최고 케미 유형(zodiac/element 인덱스만)으로 headline 조립.
- * ★ 프라이버시(기존 summon/좌석 공유 규율 그대로): 카드에 상대 생일·raw id·selfName·본인 생일
- *   유입 0(summonType=인덱스/키만 · 방/QR 없음 → 당사자 노출 0). 일방향 공유(상대 미통지).
- * @param {object} person self Person(zodiac·element 보유)
- * @returns {Promise<void>}
- */
-async function shareDateSignalCard(person) {
-  const data = buildSummonShareData({
-    summonType: summonTypeOf(person),
-    summonLabel: (ty) => ({
-      headline: t('summon.line', { zodiac: t('zodiac.' + ty.zodiac), element: t('element.' + ty.element) }),
-      sub: t('signal.dateShare.sub'),
-    }),
-    brand: t('share.brand'),
-    title: t('signal.dateShare.title'),
-    cta: t('share.cta'),
-    situation: 'date', // W5-1 소개팅 공간색(카드 외곽 무드)
-    // joinUrl 미전달 → QR 없음(소개팅=1:1, 방 없음).
-  });
-  track('date_share', { surface: 'couple' });
-  const canvas = document.createElement('canvas');
-  renderShareCard(canvas, data);
-  const result = await shareOrDownload(canvas, {
-    fileName: 'lumi-signal.png',
-    shareTitle: t('share.brand'),
-    shareText: t('signal.dateShare.sub'),
-  });
-  if (result === 'shared' || result === 'downloaded') track('date_share_done', { surface: 'couple' });
-}
-
-/**
  * V6-1 오늘 결과 공유 카드(콤프 1d) — self 의 최고 케미 유형(zodiac/element 인덱스만)으로
  * "오늘의 흐름" 카드 조립. situation='bored'(라벤더 공간색). 점수/생일/raw id 유입 0(summonType=키만).
- * 기존 shareDateSignalCard 대칭(공유 어포던스 오늘 칸). 일방향(방/QR 없음).
+ * 오늘 칸 공유 어포던스(summon 카드 계열 · 방/QR 없음 · 일방향).
  * @param {object} person self Person(zodiac·element)
  * @returns {Promise<void>}
  */
@@ -2398,27 +2342,6 @@ async function shareTodayCard(person) {
     shareText: t('today.shareSub'),
   });
   if (result === 'shared' || result === 'downloaded') track('today_share_done', { surface: 'today' });
-}
-
-/**
- * 소개팅 결과 공유 티저 섹션(W2-5) — "케미 신호" 1줄 + 공유 버튼 1개(점수 노출 0).
- * bond 의 summonTeaser 와 대칭(공유 어포던스 매트릭스 date 칸 채움).
- * @param {object} person self Person(zodiac·element)
- * @returns {HTMLElement}
- */
-function dateSignalShareTeaser(person) {
-  const type = summonTypeOf(person);
-  const zodiac = t('zodiac.' + type.zodiac);
-  const element = t('element.' + type.element);
-  const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('signal.dateShare.title')));
-  section.appendChild(el('p', 't-body', t('summon.line', { zodiac, element })));
-  section.appendChild(el('p', 't-body t-muted', t('signal.dateShare.sub')));
-  const btn = el('button', 'btn btn--ghost btn--block tap', t('signal.dateShare.button'));
-  btn.type = 'button';
-  btn.addEventListener('click', () => shareDateSignalCard(person));
-  section.appendChild(btn);
-  return section;
 }
 
 /* ── 6i 공유 시트(딥링크 /c/<code> + 9:16 카드) ─────────────────────────
@@ -2969,13 +2892,14 @@ async function revealCoupleEntry({ pa, pb, rawA, rawB, situation, rv, resultSlot
         ? undefined
         : () => openShareSheet({ situation: 'date', partnerName: rawB.nickname, score: pairwise.score }),
       saveCard, // 컴프 3c 저장 행(상대만 · 로즈 · 기본 연인) — displayOnly 면 null
+      // COMP-PENDING(3c): 온도·다가가기를 모듈 [data-slot=pending](첫 문장↔저장 행 사이)에 주입 —
+      //   design-requests.md 요청 위치 선반영. 컴프 회신 시 위치·스타일 재조정.
+      pendingBlocks: [
+        dateTempSection(rax, sortedKey, ctx, axesPack),
+        dateApproachSection(dailyPack, pairwise.band, pa.id, pb.id, ctx),
+      ],
     });
-    resultChildren = [
-      moduleEl,
-      dateTempSection(rax, sortedKey, ctx, axesPack),
-      dateApproachSection(dailyPack, pairwise.band, pa.id, pb.id, ctx),
-      dateSignalShareTeaser(pa),
-    ];
+    resultChildren = [moduleEl];
   }
   resultChildren.push(ctaBox); // 저장 행은 모듈 슬롯이 소유(컴프 3a/3c) — 별도 섹션 없음
   resultSlot.replaceChildren(...resultChildren.filter(Boolean));
@@ -3149,11 +3073,28 @@ function renderCoupleEntry(situation, query = {}) {
   return wrap;
 }
 
+/* 무상황 #/couple 진입 → 렌즈 치환(범용 "둘의 궁합" 폐기). 저장된 상대의 relation 이 partner 면
+ * date(설렘), 그 외(friend/work/group·미저장)면 bond(우정)로 폴백. 순수 함수(부수효과 0)·
+ * renderCouple 진입부 단일 지점(SSOT) → People/curious 링크(#/couple?p=<id>)는 무변경(DRY).
+ * ★ 딥링크(#/couple?s=bond|date)는 _situation truthy 라 이 매핑을 우회(결정론 freeze 보존). */
+function mapRelationToLens(query) {
+  if (query && query.p) {
+    const p = listPeople().find((x) => x && x.id === query.p);
+    if (p && p.relation === 'partner') return 'date';
+  }
+  return 'bond';
+}
+
 function renderCouple(query = {}) {
   armDropOff('couple'); // 궁합 결과 도달 전 이탈 시 drop_off
-  // P1-1 상황 렌즈: 친목=친구 톤, 소개팅=설렘 톤(제목·인트로 차등). 직접 진입이면 기본.
-  const situation = _situation;
+  // P1-1 상황 렌즈: 친목=친구 톤, 소개팅=설렘 톤(제목·인트로 차등).
+  //   딥링크(#/couple?s=…)면 _situation, 무상황 진입이면 mapRelationToLens 로 렌즈 치환(범용 폐기).
+  //   ★ couple 은 bond/date 두 렌즈만 지원 — 그 외 값(무상황 null·조작 URL ?s=work/party/bored·
+  //   구 북마크)은 mapRelationToLens 로 정규화(bond/date 보장). 정규화 없이 비-bond/date 가 통과하면
+  //   reveal 분기(bond/date만)에서 resultChildren 미초기화 → push 크래시(qa 반증). 딥링크 s=bond/date 는 불변.
+  let situation = _situation;
   _situation = null;
+  if (situation !== 'bond' && situation !== 'date') situation = mapRelationToLens(query);
   // R3 step4: 소개팅(8d)·친목(8c/8c2) 진입 = 컴프 엔트리 폼 모듈(self 프로필 보유 시).
   //   self 없으면(온보딩 미완·데이터 삭제) 아래 기존 BirthInput 폼 폴백(회귀 0).
   if ((situation === 'bond' || situation === 'date') && getSelfBirth()) {
@@ -3283,8 +3224,8 @@ function renderCouple(query = {}) {
 
   // 결과 슬롯(v5 §B 뷰 스왑) — reveal(직접입력·소프트잠금) 시 입력 폼 전면 교체. back 으로 복귀.
   // R3 개정3: 친목(3a)·소개팅(3c) 바인드 모듈이 뒤로·카테고리·마스코트·성별칩·공유를 컴프 verbatim
-  //   마크업 안에 전부 소유 → bareResult(외부 head/bar 렌더 0). 직접진입(situation null)은 기존
-  //   ChemistryCard+5축 텍스트 렌즈 경로 유지(R3 범위 밖) → 기존 head 무드 헤더 그대로.
+  //   마크업 안에 전부 소유 → bareResult(외부 head/bar 렌더 0). situation 은 항상 bond/date
+  //   (범용 "둘의 궁합" 폐기 · mapRelationToLens 치환) → bareResult 항상 true.
   const bareResult = situation === 'bond' || situation === 'date';
   const coupleCat =
     situation === 'bond' ? 'result.catFriend' : situation === 'date' ? 'situation.date' : 'couple.title';
@@ -3402,48 +3343,14 @@ function renderCouple(query = {}) {
     const rax = memo(`relaxes:${sortedKey}:${ctx}:${situation || ''}`, () =>
       relationAxes(pa, pb, ctx, { 'relation-axes': axesPack || {} }, situation)
     );
-    // 7등급 라벨(상황별) — 콘텐츠 팩 소유, 엔진 tier7 인덱스만. situation: bond/date/party/work/null.
-    const grades = axesPack && axesPack.grade ? axesPack.grade[situation] || axesPack.grade.default : null;
-    const gradeLabel = grades ? grades[tier7(pairwise.score)] || '' : '';
-
-    // ★ 조사 적용: 엔진 line(조사쌍 마커 포함)을 화면 직전 로케일 해소(엔진/콘텐츠 불변).
-    const displayPairwise = { ...pairwise, line: applyLocaleText(pairwise.line, getLanguage()) };
-
-    const card = ChemistryCard({
-      pairwise: displayPairwise,
-      title: t('couple.title'),
-      scoreLabel: t('couple.scoreLabel'),
-      noLine: t('couple.noLine'),
-      bandLabel,
-      relationLabel,
-    });
 
     // ★ pair_key = 정렬 페어 해시(원시 생년 금지 — report.php 가 hex 8~64 만 허용).
     //   궁합 캐시 키와 동일한 정렬 페어+ctx 를 재사용 → 같은 두 사람 = 같은 pair_key(결정론).
     const pairKey = pairKeyHex(pa.id, pb.id, ctx);
 
-    // ★ 저장(불변 #5): 결과의 부산물 — 선택적·강요 아님.
-    //   컴프 결과(3a 친목·3c 소개팅) = 저장 행 카드 1개(상대만·모듈 [data-slot=save] 주입).
-    //
-    // G3(확정): **"나" 저장 행은 폐기**한다 — self 는 identity SSOT(getSelfBirth/getSelfName)가
-    //   소유하므로 People 로스터에 "나"를 넣는 건 중복이고, 랭킹까지 오염시킨다
-    //   (excludeSelfDuplicates 로 노출 차단). 따라서 A=나(칩) 모드면 상대(B) 1행만.
-    //   ★ 예외: 제3자 페어 스위치(selfMode()=false · 타인 둘) — 양쪽 다 상대이므로 2행 유지.
-    //   기존 저장 데이터 마이그레이션 불요(로스터는 그대로, 노출 규칙만 변경).
-    const compResult = situation === 'bond' || situation === 'date';
-    let savePeopleSection = null;
-    if (!compResult) {
-      savePeopleSection = el('div', 'stack--tight stack');
-      if (!selfMode()) {
-        // 타인 둘(페어 스위치) → A 도 상대 → 저장 행 노출
-        savePeopleSection.appendChild(
-          saveRowFor({ nickname: rawA.nickname, birth: rawA.birth }, 'result', situation || '')
-        );
-      }
-      savePeopleSection.appendChild(
-        saveRowFor({ nickname: rawB.nickname, birth: rawB.birth }, 'result', situation || '')
-      );
-    }
+    // ★ 저장(불변 #5): 결과의 부산물 — 선택적·강요 아님. situation 은 항상 bond/date(컴프 결과)이므로
+    //   저장 행은 각 바인드 모듈(friend.js/dating.js)의 [data-slot=save] 카드가 소유(상대만 1행).
+    //   범용 "둘의 궁합"(situation 무) 경로 폐기 → 별도 savePeopleSection 없음.
 
     // 리포트 퍼널: paid 시 실본문 렌더 위해 두 Person·ctx 재사용(원시 생년 재전송 금지 — 이미 클라 보유).
     // O1: premiumEnabled(예: VN=false) — 리포트 CTA·티저·5축 인라인 잠금 노출 게이트(코드 수정 0·config만).
@@ -3531,36 +3438,23 @@ function renderCouple(query = {}) {
           const btn = ctaBox && ctaBox.querySelector('button.btn--primary, button');
           if (btn) btn.click();
         },
-        // 6i 공유 시트(딥링크 + 9:16 카드). 무료 하단 "케미 신호" 티저(dateSignalShareTeaser)는
-        //   기존 캡처 공유 경로 그대로 존치 — 상단 [공유]만 시트로 승격(회귀 0).
+        // 6i 공유 시트(딥링크 + 9:16 카드) — 상단 [공유]가 유일 공유 어포던스(하단 §E 티저 제거).
         onShare: () =>
           openShareSheet({ situation: 'date', partnerName: rawB.nickname, score: pairwise.score }),
         // 컴프 3c 저장 행(상대만 · tone=로즈 · 기본 관계=연인). 저장 경로=savePerson(기존).
         saveCard: saveCardFor({ nickname: rawB.nickname, birth: rawB.birth }, 'date'),
+        // COMP-PENDING(3c): 온도·다가가기를 모듈 [data-slot=pending](첫 문장↔저장 행 사이)에 주입 —
+        //   design-requests.md 요청 위치 선반영(주경로 revealCoupleEntry 와 동일 · 미러 정합).
+        pendingBlocks: [
+          dateTempSection(rax, sortedKey, ctx, axesPack), // 오늘의 온도(무료 추가 · G-D2)
+          dateApproachSection(dailyPack, pairwise.band, pa.id, pb.id, ctx), // 다가가기 타이밍(:approach)
+        ],
       });
-      resultChildren = [
-        moduleEl,
-        dateTempSection(rax, sortedKey, ctx, axesPack), // 오늘의 온도(무료 추가 · G-D2)
-        dateApproachSection(dailyPack, pairwise.band, pa.id, pb.id, ctx), // 다가가기 타이밍(:approach)
-        dateSignalShareTeaser(pa), // 공유 어포던스(케미 신호 · 점수/상대정보 미유입)
-      ];
-    } else {
-      // 직접진입(default·상황 없음) = 기존 케미 카드 + 5축 텍스트 렌즈 유지(회귀 0 · R3 범위 밖).
-      resultChildren = [
-        card,
-        relationAxesSection(rax, applyLocaleText(gradeLabel, getLanguage()), situation),
-      ];
+      resultChildren = [moduleEl];
     }
-    // W3-3 티저 잠금(무료 결과 → 유료 퍼널). ctaBox 는 위에서 hoist(date 5축 블러 오버레이가 참조).
-    //   bond(친목)=우정 프레이밍 → 연애/관계 심층 리포트 티저 미노출(프레이밍 일관).
-    //   date = 컴프 3c 블러 5축 카드 자체가 티저(별도 잠금 요약 카드 없음 — dateLockSummary 제거).
-    //   default(상황 없음) = 기존 reportTeaserLock 유지.
-    if (premium && situation !== 'date' && situation !== 'bond') {
-      resultChildren.push(
-        reportTeaserLock({ a: pa, b: pb, ctx, situation }, () => scrollToReportCta(ctaBox)),
-      );
-    }
-    resultChildren.push(savePeopleSection, ctaBox);
+    // situation 은 항상 bond/date(범용 "둘의 궁합" 폐기) → 각 모듈이 티저·잠금을 소유
+    //   (bond=우정 프레이밍·티저 미노출 / date=컴프 3c 블러 5축 카드가 티저). 별도 티저 잠금 카드 없음.
+    resultChildren.push(ctaBox);
     resultSlot.replaceChildren(...resultChildren.filter(Boolean));
     // v5 §B: 뷰 스왑 — 입력 폼 전면 교체. 요약 칩 = A × B · 카테고리.
     rv.reveal(`${rawA.nickname} × ${rawB.nickname} · ${situationLabel(situation) || t('couple.title')}`);

@@ -33,7 +33,7 @@
 |------|----------------|-----------------|
 | 9:16 결과 카드 | `renderShare` 조립 `app.js:3462`, 공유 탭 `app.js:3003` | `guestShareSection` `join.js:131` |
 | 좌석맵 | `shareSeatingCard` `app.js:3030` (surface=`app`) | `shareGuestSeating` `join.js:181` (surface=`web`) |
-| 소환 | `shareSummonCard` `app.js:3060` (대기실), `shareDateSignalCard` `app.js:1635` (소개팅) | — |
+| 소환 | `shareSummonCard` `app.js:3060` (대기실) | — |
 | 재소집 | `shareReconveneCard` `app.js:3088` | — |
 | 방 QR | `mountHostRoom` → `RoomCode` `app.js:3241` | 카드 푸터 QR(`buildShareData joinUrl`) |
 

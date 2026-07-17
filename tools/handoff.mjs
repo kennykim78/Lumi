@@ -39,6 +39,8 @@ const MIME = {
 
 // 시드 프로필(온보딩 게이트 우회 · 결정론 예시 데이터). 실제 사용자 데이터 아님.
 const SEED = { birth: '1993-05-21', name: '민수', ageConfirmed: '1' };
+// --reveal 시 폼에 채울 예시 생일(표시 'YYYY.MM.DD' — 숫자 입력 자동포맷 규약). 실제 데이터 아님.
+const REVEAL_BIRTHS = { self: '1993.05.21', target: '1995.08.15', second: '1991.03.09' };
 
 function startServer() {
   const server = createServer(async (req, res) => {
@@ -64,8 +66,11 @@ function safeName(screen) {
 }
 
 const screen = (process.argv[2] || '').trim();
+// --reveal: 진입 폼을 채우고 제출해 **결과 화면**을 캡처한다(컴프 결과 3a/3c 등 핸드오프 필수).
+//   미지정이면 기존 동작(진입 화면 그대로 캡처) — 회귀 0.
+const REVEAL = process.argv.includes('--reveal');
 if (!screen) {
-  console.error("사용법: node tools/handoff.mjs '<screen>'  (예: 'couple?s=date')");
+  console.error("사용법: node tools/handoff.mjs '<screen>' [--reveal]  (예: 'couple?s=date' --reveal)");
   process.exit(1);
 }
 
@@ -92,6 +97,36 @@ try {
   await page.waitForSelector('h1, h2, .result-view, .mood-header', { timeout: 10000 }).catch(() => {});
   await page.waitForTimeout(500); // 팩 병렬 로드/스켈레톤 → 안정화
 
+  // 0) --reveal: 진입 폼 → 결과 화면까지 구동(생일 숫자 기입 + 제출). 컴프 결과 화면 핸드오프용.
+  //    입력 규약: 엔트리 모듈 [data-role=partnerBirth|friendBirth|birthA|birthB](숫자 YYYY.MM.DD 자동포맷)
+  //    또는 폴백 폼 input[inputmode=numeric]. 제출 = [data-act=submit] 또는 .btn--primary.btn--block.
+  if (REVEAL) {
+    await page.evaluate((b) => {
+      const set = (el, v) => {
+        if (!el) return;
+        const proto = Object.getPrototypeOf(el);
+        const d = Object.getOwnPropertyDescriptor(proto, 'value');
+        d.set.call(el, v);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      const roles = ['partnerBirth', 'friendBirth', 'birthA', 'birthB'];
+      const found = roles.map((r) => document.querySelector(`[data-role="${r}"]`)).filter(Boolean);
+      if (found.length) found.forEach((el, i) => set(el, i === 0 ? b.target : b.second));
+      else {
+        const ins = Array.from(document.querySelectorAll('input[inputmode="numeric"]'));
+        if (ins.length >= 2) { set(ins[0], b.self); set(ins[1], b.target); }
+        else if (ins.length === 1) set(ins[0], b.target);
+      }
+    }, REVEAL_BIRTHS);
+    await page.waitForTimeout(150);
+    const submit =
+      (await page.$('[data-act="submit"]')) || (await page.$('.btn--primary.btn--block'));
+    if (submit) await submit.click();
+    // 결과 뷰 스왑(v5 §B) 대기 + 콘텐츠 팩 로드 안정화.
+    await page.waitForSelector('.result-view:not([hidden])', { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(1200);
+  }
+
   // 1) 실캡처(430px · 풀페이지).
   const pngPath = join(outDir, 'current.png');
   await page.screenshot({ path: pngPath, fullPage: true });
@@ -102,20 +137,30 @@ try {
     if (!root) return { title: '', sections: [], ctas: [] };
     const txt = (el) => (el && el.textContent ? el.textContent.trim().replace(/\s+/g, ' ') : '');
     const title = txt(root.querySelector('h1'));
-    // 섹션 = h2/섹션 라벨(순서대로).
-    const sections = Array.from(root.querySelectorAll('h2, .today-card__section-label, .signal-lead'))
+    // 섹션 = 헤딩/섹션 라벨(순서대로). ★컴프 바인드 모듈(dating.js·friend.js 등)은 인라인 스타일
+    //   마크업이라 기존 .today-card__section-label 류에 안 걸린다 → h1~h3 를 포함해 실제 순서를 잡는다.
+    const sections = Array.from(
+      root.querySelectorAll('h1, h2, h3, .today-card__section-label, .signal-lead')
+    )
+      .filter((el) => el.offsetParent !== null) // 숨김 제외(뷰 스왑된 진입 폼 제목 등이 섞이지 않게)
       .map(txt)
       .filter(Boolean)
-      .slice(0, 30);
-    // CTA = 주요 버튼 라벨.
-    const ctas = Array.from(root.querySelectorAll('button.btn--primary, button.btn--block, a.btn--block'))
+      .slice(0, 40);
+    // CTA = 보이는 버튼 라벨(컴프 모듈은 [data-act] 인라인 버튼 → class 셀렉터로는 0건).
+    const ctas = Array.from(root.querySelectorAll('button, [role="button"], a.btn--block'))
+      .filter((el) => el.offsetParent !== null) // 숨김(ctaBox 초기 hidden 등) 제외
       .map(txt)
       .filter(Boolean)
-      .slice(0, 10);
+      .slice(0, 16);
+    // COMP-PENDING(신축 보칙 3) — 정식 컴프 편입 대기 블록(임시 배치). 이 핸드오프의 핵심 요청 대상.
+    const compPending = Array.from(root.querySelectorAll('[data-comp-pending]')).map((el) => ({
+      id: el.getAttribute('data-comp-pending'),
+      heading: txt(el.querySelector('h1, h2, h3')),
+    }));
     // 무드(상황) — mood-header/result-view data-situation.
     const moodEl = root.querySelector('[data-situation]');
     const situation = moodEl ? moodEl.getAttribute('data-situation') : '';
-    return { title, sections, ctas, situation };
+    return { title, sections, ctas, situation, compPending };
   });
 
   // 3) brief.md 스켈레톤 생성(§A 표준 루프 1단계 · 실섹션·실카피·금지사항).
@@ -134,19 +179,38 @@ try {
   server.close();
 }
 
+/**
+ * COMP-PENDING 블록 고지 — 정식 컴프 편입 대기(임시 배치) 블록이 이 화면에 있으면 brief 최상단에
+ * 명시해 디자인 요청의 초점을 고정한다(.Lumi_doc/design-requests.md 신축 로그와 짝).
+ */
+function compPendingBlock(inv) {
+  const cp = (inv && inv.compPending) || [];
+  if (!cp.length) return '';
+  const rows = cp.map((c) => `  - \`${c.id}\` — **${c.heading || '(제목 없음)'}**`).join('\n');
+  return `
+## ★ COMP-PENDING — 이 화면의 디자인 요청 초점
+아래 블록은 **정식 컴프 편입 대기** 상태로, 현재는 모듈 뒤에 **임시 배치**돼 있다(\`data-comp-pending\`).
+${rows}
+
+> **요청**: 이 블록들을 컴프 안의 제자리로 배치해 주세요. 상세 = \`.Lumi_doc/design-requests.md\` 신축 로그.
+`;
+}
+
 /** brief.md 본문 — 실제 섹션 순서·카피 + 편집 요구 슬롯 + 금지 사항(토큰·색역할·불변). */
 function renderBrief(screen, inv) {
   const list = (arr) => (arr.length ? arr.map((s, i) => `${i + 1}. ${s}`).join('\n') : '_(없음)_');
   const chips = (arr) => (arr.length ? arr.map((s) => `\`${s}\``).join(' · ') : '_(없음)_');
   return `# 핸드오프 brief — \`#/${screen}\`
 
-> 자동 생성: \`node tools/handoff.mjs '${screen}'\` · 첨부용(클로드 디자인) — 마스터 프롬프트 + current.png + 이 문서.
+> 자동 생성: \`node tools/handoff.mjs '${screen}'${REVEAL ? ' --reveal' : ''}\` · 첨부용(클로드 디자인) — 마스터 프롬프트 + current.png + 이 문서.
 > 시드 프로필(예시 데이터): 생일 ${SEED.birth} · 이름 "${SEED.name}" · 뷰포트 430px.
 
 ## 화면 정체
 - 라우트: \`#/${screen}\`
+- 상태: **${REVEAL ? '결과 화면(진입 폼 제출 후 · v5 §B 뷰 스왑)' : '진입 화면(폼)'}**
 - 무드(상황): \`${inv.situation || '(없음/직접진입)'}\`  ← 헤더/배경 색 역할(§9 공간 전용)
 - 제목(실 t() 값): **${inv.title || '(제목 없음)'}**
+${compPendingBlock(inv)}
 
 ## 실제 섹션 순서 (렌더된 DOM 인벤토리 — 이 순서를 유지)
 ${list(inv.sections)}

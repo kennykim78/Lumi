@@ -7,7 +7,10 @@
 
 ```
 1. [Claude Code] 실캡처 + brief 스켈레톤 자동 생성:
-     node tools/handoff.mjs '<screen>'        (예: 'couple?s=date' · 'today?s=work' · 'curious')
+     node tools/handoff.mjs '<screen>'           (진입 화면 = 폼 상태)
+     node tools/handoff.mjs '<screen>' --reveal  (★결과 화면 = 폼 자동 기입·제출 후 캡처)
+   ※ 컴프 결과 화면(3a·3c 등)은 반드시 --reveal — 없으면 진입 폼만 찍혀 요청과 무관한 시안이 나온다.
+   ※ brief 는 [data-comp-pending] 블록을 최상단에 "요청 초점"으로 자동 명시한다.
    → .Lumi_doc/design-handoff/<screen>/current.png (430px 풀페이지)
    → .Lumi_doc/design-handoff/<screen>/brief.md    (실섹션 순서·실 t() 카피·금지사항)
 2. [Kenny] 클로드 디자인에 붙여넣기 = 마스터 프롬프트(../yeona-claude-design-prompt.md)

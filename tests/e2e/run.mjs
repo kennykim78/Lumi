@@ -2,8 +2,8 @@
  * LUMI — 핵심 루프 회귀 E2E (Playwright · 백엔드 불필요 · Tier 2 T1)
  *
  * 스코프(review-feedback §1 "Playwright 1본"): PHP+MySQL 없이 돌아가는 **클라 결정론 경로**를
- * 고정한다 — 홈 렌더 → 2인 궁합(#/couple) 생일 2개 입력 → reveal → ChemistryCard 점수 렌더.
- * 이 경로가 엔진(generatePairwise)↔UI(ChemistryCard) 경계의 최대 회귀 표면.
+ * 고정한다 — 홈 렌더 → 2인 궁합(#/couple) 생일 2개 입력 → reveal → 친목 모듈(friend.js) 점수 렌더.
+ * 이 경로가 엔진(generatePairwise)↔UI(friend.js/dating.js) 경계의 최대 회귀 표면.
  * (방/파티 루프 E2E 는 백엔드 필요 → 별도 후속. 워크오더 발견사항 참조.)
  *
  * 의존: playwright(브라우저 포함). 정적 서버는 내장(repo 루트 서빙) — 외부 도구 0.
@@ -84,20 +84,21 @@ try {
   // ── A) 첫 실행 온보딩 회귀 가드(W6-1): 미확인 컨텍스트에서 스플래시→내 정보 온보딩이
   //    나오고, hashchange 로 우회되지 않는가.
   //    (과거 버그: hashchange 리스너가 게이트보다 먼저 등록돼 #/couple 이 게이트를 우회.
-  //     이제 게이트는 온보딩(연령 통합)으로 대체 — 내 정보 폼은 생일 입력 1개.)
+  //     이제 게이트는 온보딩(연령 통합)으로 대체 — 내 정보 폼은 생일 입력 1개(numeric 텍스트).)
   {
     const ctx = await browser.newContext(); // 저장소 비어 있음 = 최초 진입(온보딩)
     const page = await newPageWithErrors(ctx, errors);
     await page.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
     // 스플래시(≤1.2s) → 내 정보 온보딩(생일 입력 정확히 1개 노출 = 내 정보 화면).
-    await page.waitForSelector('input[type=date]', { timeout: 10000 });
-    const dateOnOnboarding = await page.locator('input[type=date]').count();
-    if (dateOnOnboarding !== 1) fail(`onboarding profile must have exactly 1 date input, got ${dateOnOnboarding}`);
-    // 해시 우회 시도 → 온보딩 유지(hashchange 리스너 미등록 · 궁합=date input 2개 미노출).
+    //   BirthInput/온보딩은 datepicker 폐기 → 숫자 텍스트 입력(data-role="birth", 온보딩 전속).
+    await page.waitForSelector('[data-role="birth"]', { timeout: 10000 });
+    const birthOnOnboarding = await page.locator('[data-role="birth"]').count();
+    if (birthOnOnboarding !== 1) fail(`onboarding profile must have exactly 1 birth input, got ${birthOnOnboarding}`);
+    // 해시 우회 시도 → 온보딩 유지(hashchange 리스너 미등록 · 궁합 화면 미노출).
     await page.evaluate(() => { location.hash = '#/couple'; });
     await page.waitForTimeout(1200);
-    const afterBypass = await page.locator('input[type=date]').count();
-    if (afterBypass !== 1) fail(`onboarding BYPASSED via hashchange — couple screen rendered (date inputs=${afterBypass})`);
+    const afterBypass = await page.locator('[data-role="birth"]').count();
+    if (afterBypass !== 1) fail(`onboarding BYPASSED via hashchange — couple screen rendered (onboarding birth inputs=${afterBypass})`);
     await ctx.close();
   }
 
@@ -106,18 +107,27 @@ try {
     const ctx = await browser.newContext(); // 저장소 비어 있음 = 온보딩
     const page = await newPageWithErrors(ctx, errors);
     await page.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('input[type=date]', { timeout: 10000 }); // 내 정보 폼
-    await page.locator('input[type=date]').first().fill('1996-04-12');
-    await page.locator('.btn--primary').first().click(); // 시작하기 → 저장·confirmAge
-    await page.waitForSelector('h1', { timeout: 10000 }); // 홈 렌더(온보딩 종료)
-    // 궁합 진입 → A=나 칩(self-chip), 상대만 폼 → date input 1개(내 생일 재입력 0).
+    await page.waitForSelector('[data-role="birth"]', { timeout: 10000 }); // 내 정보 폼(numeric 텍스트)
+    await page.locator('[data-role="birth"]').first().fill('1996.04.12');
+    await page.locator('[data-act="start"]').first().click(); // 시작하기 → 저장·confirmAge
+    await page.waitForSelector('[data-act="createRoom"]', { timeout: 10000 }); // 홈 렌더(케미 보드 CTA · 온보딩 종료)
+    // 궁합 진입 → 친목(bond) 엔트리 모듈(friend-entry.js): 내 정보 카드(재입력 0) + 친구 생일 단일 입력.
+    //   무상황 #/couple = mapRelationToLens → bond, self 보유 → renderCoupleEntry('bond').
     await page.evaluate(() => { location.hash = '#/couple'; });
-    await page.waitForSelector('.self-chip', { timeout: 10000 });
+    await page.waitForSelector('[data-role="friendBirth"]', { timeout: 10000 });
+    // 내 정보 카드(편집 어포던스) 노출 = self 표시(재입력 강요 0).
+    const selfCard = await page.locator('[data-act="editInfo"]').count();
+    if (selfCard !== 1) fail(`couple entry must show self info card (no re-entry), got editInfo=${selfCard}`);
+    // 내 생일 date 재입력 0(엔트리는 친구 생일 numeric 오버레이만 · self birth 재요청 없음).
     const coupleDates = await page.locator('input[type=date]').count();
-    if (coupleDates !== 1) fail(`couple with self must show 1 date input (B only), got ${coupleDates}`);
-    // 재방문(리로드) → 온보딩 미재노출(스플래시 0 · 바로 홈).
+    if (coupleDates !== 0) fail(`couple entry must not re-request self birth (date inputs=${coupleDates})`);
+    const friendInputs = await page.locator('[data-role="friendBirth"]').count();
+    if (friendInputs !== 1) fail(`couple entry must show exactly 1 friend birth input, got ${friendInputs}`);
+    // 재방문(리로드) → 온보딩 미재노출(스플래시 0 · 바로 홈). 홈 라우트로 되돌린 뒤 리로드
+    //   (직전 #/couple 해시가 리로드에 남으면 홈이 아니라 궁합 엔트리가 뜨므로).
+    await page.evaluate(() => { location.hash = '#/'; });
     await page.reload({ waitUntil: 'networkidle' });
-    await page.waitForSelector('h1', { timeout: 10000 });
+    await page.waitForSelector('[data-act="createRoom"]', { timeout: 10000 });
     const splashAgain = await page.locator('.onboarding-splash').count();
     if (splashAgain !== 0) fail('returning user must skip onboarding (no splash on reload)');
     await ctx.close();
@@ -130,30 +140,29 @@ try {
   });
   const page = await newPageWithErrors(ctx, errors);
 
-  // 1) 홈 렌더(h1 존재 = app.js 부팅·i18n·라우팅 정상).
+  // 1) 홈 렌더(케미 보드 CTA 존재 = app.js 부팅·i18n·라우팅 정상).
   await page.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
-  await page.waitForSelector('h1', { timeout: 10000 });
+  await page.waitForSelector('[data-act="createRoom"]', { timeout: 10000 });
 
-  // 2) 2인 궁합 진입(해시 라우팅) → 생일 입력 2개 노출.
+  // 2) 2인 궁합 진입(해시 라우팅) → self 없음 → A·B 폼(생일 입력 2개, numeric 텍스트) 노출.
   await page.evaluate(() => { location.hash = '#/couple'; });
-  await page.waitForSelector('input[type=date]', { timeout: 10000 });
-  const dateCount = await page.locator('input[type=date]').count();
-  if (dateCount < 2) fail(`expected 2 date inputs, got ${dateCount}`);
+  await page.waitForSelector('input[inputmode="numeric"]', { timeout: 10000 });
+  const birthCount = await page.locator('input[inputmode="numeric"]').count();
+  if (birthCount < 2) fail(`expected 2 birth inputs, got ${birthCount}`);
 
-  // 3) 결정론 입력(고정 생일) → reveal.
-  await page.locator('input[type=date]').nth(0).fill('1996-04-12');
-  await page.locator('input[type=date]').nth(1).fill('1993-11-08');
-  await page.locator('.btn--block').first().click();
+  // 3) 결정론 입력(고정 생일) → reveal(자동 포맷 'YYYY.MM.DD' → read 시 ISO).
+  await page.locator('input[inputmode="numeric"]').nth(0).fill('1996.04.12');
+  await page.locator('input[inputmode="numeric"]').nth(1).fill('1993.11.08');
+  await page.locator('.btn--primary.btn--block').first().click();
 
-  // 4) ChemistryCard 렌더 + 점수 정수[0..100] 어설션(엔진↔UI 경계).
-  await page.waitForSelector('.chemistry-card__score', { timeout: 10000 });
-  const scoreText = (await page.locator('.chemistry-card__score').first().textContent()) || '';
+  // 4) 친목(bond) 바인드 모듈(friend.js) 점수 렌더 + 정수[0..100] 어설션(엔진 generatePairwise↔UI 경계).
+  //    범용 "둘의 궁합"(ChemistryCard) 폐기 → 무상황 #/couple 은 mapRelationToLens 로 bond 렌즈.
+  await page.waitForSelector('[data-testid="chem-score"]', { timeout: 10000 });
+  const scoreText = (await page.locator('[data-testid="chem-score"]').first().textContent()) || '';
   const score = Number(scoreText.trim());
   if (!Number.isInteger(score) || score < 0 || score > 100) {
     fail(`chemistry score not a valid 0..100 integer: "${scoreText}"`);
   }
-  const hasNames = await page.locator('.chemistry-card__names').count();
-  if (hasNames < 1) fail('chemistry-card names not rendered');
 
   if (errors.length) fail('console errors: ' + JSON.stringify(errors));
 

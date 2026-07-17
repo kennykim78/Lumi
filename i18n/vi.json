@@ -586,11 +586,6 @@
     "seating": {
       "aria": "[VI-TODO] 원형 좌석 배치도 · 번호 순서대로 옆자리에 앉아요"
     },
-    "dateShare": {
-      "title": "[VI-TODO] 우리 케미 신호",
-      "sub": "[VI-TODO] 오늘 이 신호를 살려보세요",
-      "button": "[VI-TODO] 케미 신호 공유하기"
-    },
     "moreAxes": "[VI-TODO] 근거 자세히 보기",
     "selfChipEdit": "Chạm để sửa",
     "dateTemp": {

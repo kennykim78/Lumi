@@ -19,7 +19,7 @@
 
 1. **엔진은 국가·로케일 무관 + 포터블 JS.** 콘텐츠 텍스트·PHP 의존성·DOM을 엔진(`engine/`)에 넣지 않는다. 구조(domain/band/persona/element/relation)만. (RN 무손실 포팅 전제)
 2. **UI 텍스트 하드코딩 0.** 모든 노출 문자열은 `t()` 키 또는 콘텐츠 팩(`content/{locale}/*.json`) 경유.
-3. **결정론 시드.** 데일리 = `hashSeed(birth:date)`(생일 기반·오행 상생상극 가중; 생일 없으면 anonId 폴백), 궁합 = `hashSeed(정렬페어:ctx)`(ctx=roomId 또는 date, 정렬로 대칭). 생성 1회 후 캐시. **상황(situation) 축 = optional salt(`seed.withSituation(ctx, situation)` → `ctx:sit:<situation>`): 상황 부재/neutral이면 시드 문자열이 레거시와 바이트 동일(freeze 보존·북마크 진입 동결), 명명 상황이면 salt로 종합점수·전 도메인·내용까지 완전 분기 + 상황→도메인 가중(SITUATION_WEIGHT). 결정론은 (birth·date·situation) 튜플 단위로 유지. 웹 캐시키에 situation 필수 포함.**
+3. **결정론 시드.** 데일리 = `hashSeed(birth:date)`(생일 기반·오행 상생상극 가중; 생일 없으면 anonId 폴백), 궁합 = `hashSeed(정렬페어:ctx)`(ctx=roomId 또는 date, 정렬로 대칭). 생성 1회 후 캐시. **상황(situation) 축 = optional salt(`seed.withSituation(ctx, situation)` → `ctx:sit:<situation>`): 상황 부재/neutral이면 시드 문자열이 레거시와 바이트 동일(freeze 보존·북마크 진입 동결), 명명 상황이면 salt로 종합점수·전 도메인·내용까지 완전 분기 + 상황→도메인 가중(SITUATION_WEIGHT). 결정론은 (birth·date·situation) 튜플 단위로 유지. 웹 캐시키에 situation 필수 포함.** ★각주(무상황 렌즈 매핑): 무상황 `#/couple` 진입은 `mapRelationToLens`(partner→date·그 외/미지정/즉석→bond)로 렌즈 치환 후 시드 결정 — situation 이 시드(`couple:pair:ctx:sit`)·relationAxes salt 에 진입한다. 매핑은 relation 값에만 의존(같은 사람=같은 렌즈=같은 결과). 기존 무상황(빈 situation) 북마크/캐시는 이제 bond 폴백(결과 변동=의도). 딥링크 `?s=bond|date` 는 `_situation` truthy 라 매핑 우회(freeze 보존). `pairKeyHex` 는 situation 미포함 → 리포트 pair_key 안정.
 4. **상황(감정)으로 진입.** 첫 화면은 기능 메뉴가 아니라 상황 카드(😊심심 🤝친목 🍺모임 ❤️소개팅 💼회사). 단골 빠른 재진입 병행.
 5. **사람 저장은 결과지 시작이 아니다.** 선입력 강요 금지 — 공유·사용의 부산물로 누적.
 6. **러버블 코어 우선.** 케미 보드 루프(B3) 하나를 끝까지 완성·검증한 뒤 확장. 코어 검증 전 유료 리포트·네트워크 풀빌드 금지. (Phase 0 콘텐츠 검증은 빌드와 병렬.)

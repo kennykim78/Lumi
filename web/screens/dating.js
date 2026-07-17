@@ -32,11 +32,13 @@
 //                          step4에서 처리, 이 정적 라벨은 유지 — "리포트 열기 {price}"로 덮지 말 것)
 //
 // mountDating(container, ctx, handlers): innerHTML=datingHtml → 핸들러 배선.
-//   handlers = { onBack, onCopy, onUnlock, onReport, onShare, saveCard? }
+//   handlers = { onBack, onCopy, onUnlock, onReport, onShare, saveCard?, pendingBlocks? }
 //   saveCard = 호스트가 만든 SaveRowCard 노드(컴프 3c 저장 행) → [data-slot=save] 주입.
+//   pendingBlocks = COMP-PENDING(3c) 노드 배열(온도·다가가기) → [data-slot=pending] 주입
+//     (첫 문장↔저장 행 사이 · design-requests.md 요청 위치 선반영 · 미전달 시 렌더 영향 0).
 //   (step4가 실제 구현 주입:
 //   createResultView back / ActionMentCard onCopy+GA4 action_ment_copy /
-//   teaser_unlock_tap+scrollToReportCta / reportCta createReport·mock-pay / shareDateSignalCard).
+//   teaser_unlock_tap+scrollToReportCta / reportCta createReport·mock-pay / openShareSheet).
 //   여기선 호출만 — 퍼널·가격·프라이버시 로직 미포함.
 
 import { t } from '../i18nClient.js';
@@ -147,6 +149,10 @@ export function datingHtml(ctx) {
             <div style="font-size:16px;line-height:1.5;">"${esc(c.firstLine)}"</div>
             <button data-act="copy" style="align-self:flex-start;border:1px solid var(--date-firstline-btn-border);background:var(--color-surface);color:var(--illus-rose-label);font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;cursor:pointer;">${esc(c.copyLabel)}</button>
           </div>
+          <!-- COMP-PENDING(3c) 슬롯 — 온도·다가가기 2블록(호스트 app.js 주입)을 **첫 문장↔저장 행 사이**에
+               둔다(.Lumi_doc/design-requests.md 신축 로그 요청 위치 선반영). 컴프 회신 시 이 위치·스타일 재조정.
+               미주입(다른 호출부)이면 빈 div = 렌더 영향 0. -->
+          <div data-slot="pending"></div>
           <!-- 저장 행 카드 슬롯(컴프 3c) — 호스트(app.js)가 SaveRowCard(tone=date·기본 연인) 주입. -->
           <div data-slot="save"></div>
           <button data-act="report" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:15px;font-weight:600;padding:16px;border-radius:999px;cursor:pointer;">${esc(c.reportCtaLabel)}</button>
@@ -180,4 +186,11 @@ export function mountDating(container, ctx, handlers = {}) {
   // 저장 행 카드 주입(호스트 소유 노드 · 저장 로직=savePerson 호스트).
   const saveSlot = container.querySelector('[data-slot="save"]');
   if (saveSlot && handlers.saveCard) saveSlot.replaceChildren(handlers.saveCard);
+
+  // COMP-PENDING(3c): 온도·다가가기 2블록을 첫 문장↔저장 행 사이 슬롯에 주입(호스트 소유 노드).
+  //   미전달이면 슬롯 비움 → 렌더 영향 0(회귀 0).
+  const pendingSlot = container.querySelector('[data-slot="pending"]');
+  if (pendingSlot && Array.isArray(handlers.pendingBlocks) && handlers.pendingBlocks.length) {
+    pendingSlot.replaceChildren(...handlers.pendingBlocks.filter(Boolean));
+  }
 }
