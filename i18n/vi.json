@@ -390,6 +390,23 @@
       "[VI-TODO] Hợi (21–23h)"
     ]
   },
+  "feedback": {
+    "confirm": "Xác nhận",
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "delete": "Xóa",
+    "undo": "Hoàn tác",
+    "retry": "Thử lại",
+    "copied": "Đã sao chép",
+    "saved": "Đã lưu",
+    "shared": "Đã chia sẻ",
+    "reconnected": "Kết nối đã ổn định trở lại",
+    "birthFormat": "Nhập ngày sinh theo dạng YYYY.MM.DD",
+    "birthFuture": "Không thể nhập ngày sau hôm nay",
+    "birthTooYoung": "Chỉ dành cho người từ 10 tuổi trở lên",
+    "nicknameTitle": "Tên hiển thị",
+    "nicknameSave": "Lưu"
+  },
   "numer": {
     "lifePath": "Số chủ đạo",
     "personalDay": "Ngày cá nhân hôm nay",

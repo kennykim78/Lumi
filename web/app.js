@@ -56,6 +56,8 @@ import { SaveRowCard } from './ui/SaveRowCard.js';
 import { PersonCard } from './ui/PersonCard.js';
 import { ScoreGauge } from './ui/ScoreGauge.js';
 import { sortedBars, elementWheel, sparkline } from './ui/charts.js';
+import { bottomSheet } from './ui/feedback/bottomSheet.js';
+import { toast } from './ui/feedback/toast.js';
 import { ActionMentCard, copyToClipboard } from './ui/ActionMentCard.js';
 // R3 개정3 step4 — 결과 4종 바인드 모듈(컴프 1d/3a/3b/3c verbatim·픽셀 0-diff 검증됨).
 import { mountToday } from './screens/today.js';
@@ -4958,8 +4960,31 @@ function renderPartyCreateComp() {
         location.hash = '#/settings';
       },
       onEditNickname: () => {
-        const v = window.prompt(t('party.roomNickname'), roomNickname);
-        if (v != null) roomNickname = v.trim();
+        // §10 계층 3 — 서브 입력은 바텀시트(네이티브 prompt 금지). 저장 시 계층 2 토스트.
+        bottomSheet({
+          title: t('feedback.nicknameTitle'),
+          content: (close) => {
+            const box = el('div', 'stack stack--tight');
+            const input = el('input', 'birth-field');
+            input.type = 'text';
+            input.value = roomNickname || '';
+            input.setAttribute('aria-label', t('feedback.nicknameTitle'));
+            input.maxLength = 20;
+            const save = el('button', 'btn btn--primary btn--block tap', t('feedback.nicknameSave'));
+            save.type = 'button';
+            const commit = () => {
+              const v = input.value.trim();
+              if (v) roomNickname = v;
+              close('save');
+              toast(t('feedback.saved'));
+            };
+            save.addEventListener('click', commit);
+            input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } });
+            box.appendChild(input);
+            box.appendChild(save);
+            return box;
+          },
+        });
       },
       onCreate: () => {
         create();

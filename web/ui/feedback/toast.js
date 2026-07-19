@@ -1,0 +1,65 @@
+/**
+ * yeona feedback 계층 2 — 토스트 (완료 확인·비차단 알림). design.md §10.
+ * 하단 자동 소멸(2.5s)·탭바 위·큐잉(중첩 금지)·aria-live. 문구는 호출부 t() 주입(하드코딩 0).
+ * COMP-PENDING(feedback-toast): 컴프 시안 부재 → 컴프 어휘(surface·radius·elevation) 추론.
+ *
+ * @example toast(t('feedback.copied'))
+ * @example toast(t('feedback.saved'), { action: { label: t('feedback.undo'), onAct: undo } })
+ */
+let host = null;
+const queue = [];
+let showing = false;
+
+function ensureHost() {
+  if (host && document.body.contains(host)) return host;
+  host = document.createElement('div');
+  host.className = 'feedback-toast-host';
+  host.setAttribute('aria-live', 'polite');
+  host.setAttribute('data-comp-pending', 'feedback-toast');
+  document.body.appendChild(host);
+  return host;
+}
+
+function pump() {
+  if (showing || !queue.length) return;
+  showing = true;
+  const { message, opts } = queue.shift();
+  const h = ensureHost();
+  const item = document.createElement('div');
+  item.className = 'feedback-toast';
+  item.setAttribute('role', 'status');
+
+  const msg = document.createElement('span');
+  msg.className = 'feedback-toast__msg t-body';
+  msg.textContent = message;
+  item.appendChild(msg);
+
+  let timer;
+  const dismiss = () => {
+    clearTimeout(timer);
+    item.classList.add('is-leaving');
+    setTimeout(() => { item.remove(); showing = false; pump(); }, 200);
+  };
+
+  if (opts.action && opts.action.label) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'feedback-toast__action tap';
+    b.textContent = opts.action.label;
+    b.addEventListener('click', () => { try { opts.action.onAct && opts.action.onAct(); } finally { dismiss(); } });
+    item.appendChild(b);
+  }
+
+  h.appendChild(item);
+  requestAnimationFrame(() => item.classList.add('is-open'));
+  timer = setTimeout(dismiss, Number(opts.duration) || 2500);
+}
+
+/**
+ * @param {string} message t() 로 해소된 문구
+ * @param {{duration?:number, action?:{label:string,onAct:()=>void}}} [opts]
+ */
+export function toast(message, opts = {}) {
+  queue.push({ message: String(message == null ? '' : message), opts: opts || {} });
+  pump();
+}

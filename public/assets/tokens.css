@@ -11,6 +11,7 @@
   /* ── §2.1 Color — Surface & Text (Light) ───────────────────────── */
   --color-bg: #FBFAF7;          /* 앱 배경 (따뜻한 오프화이트) */
   --color-surface: #FFFFFF;     /* 카드/시트 표면 */
+  --color-scrim: rgba(43, 42, 40, 0.44); /* 바텀시트/다이얼로그 딤 배경 (feedback §10) */
   --color-surface-alt: #F3F1EC; /* 보조 박스(행동 팁·광고 컨테이너) */
   --color-border: #ECE8E1;      /* 1px 구분선/카드 외곽 */
   --color-border-strong: #DED9D0; /* 프레임/강조 외곽 (border 보다 진함·컴프 폰 프레임 34px) */
@@ -185,6 +186,7 @@
   :root:not([data-theme="light"]) {
     --color-bg: #15171A;
     --color-surface: #1E2125;
+  --color-scrim: rgba(0, 0, 0, 0.6); /* 바텀시트/다이얼로그 딤 배경 (feedback §10) */
     --color-surface-alt: #262A2F;
     --color-border: #2E333A;
     --color-border-strong: var(--color-border); /* 다크 프레임 보더 폴백(컴프 다크 미제공·발명 금지 seam) */
@@ -258,6 +260,7 @@
 [data-theme="dark"] {
   --color-bg: #15171A;
   --color-surface: #1E2125;
+  --color-scrim: rgba(0, 0, 0, 0.6); /* 바텀시트/다이얼로그 딤 배경 (feedback §10) */
   --color-surface-alt: #262A2F;
   --color-border: #2E333A;
   --color-border-strong: var(--color-border); /* 다크 프레임 보더 폴백(컴프 다크 미제공·발명 금지 seam) */

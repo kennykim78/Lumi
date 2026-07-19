@@ -3250,3 +3250,152 @@ body.has-tabbar .install-banner {
 .bond-gender__hint {
   text-align: center;
 }
+
+/* ══ 피드백·인터랙션 계층 (design.md §10 · web/ui/feedback) — 토큰만·인라인 hex 0 ══
+   COMP-PENDING(feedback-toast/sheet/dialog): 컴프 시안 부재 → 컴프 어휘(surface·radius·elevation·라일락) 추론. */
+
+/* 계층 2 — 토스트 */
+.feedback-toast-host {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px)); /* 탭바 위 */
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  pointer-events: none;
+}
+.feedback-toast {
+  pointer-events: auto;
+  max-width: 88%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  background-color: var(--color-surface);
+  border: var(--border-hairline);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--elevation-float);
+  padding: var(--space-md) var(--space-lg);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.feedback-toast.is-open { opacity: 1; transform: translateY(0); }
+.feedback-toast.is-leaving { opacity: 0; transform: translateY(8px); }
+.feedback-toast__action {
+  flex: none;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* 계층 3·4 공용 딤 배경 */
+.feedback-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background-color: var(--color-scrim);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.feedback-scrim.is-open { opacity: 1; }
+.feedback-scrim.is-leaving { opacity: 0; }
+.feedback-scrim--center { align-items: center; }
+
+/* 계층 3 — 바텀시트 */
+.feedback-sheet {
+  width: 100%;
+  max-width: 480px;
+  background-color: var(--color-surface);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-shadow: var(--elevation-float);
+  padding: var(--space-md) var(--space-lg) calc(var(--space-lg) + env(safe-area-inset-bottom, 0px));
+  max-height: 86vh;
+  overflow-y: auto;
+  transform: translateY(100%);
+  transition: transform 0.24s ease;
+}
+.feedback-sheet.is-open { transform: translateY(0); }
+.feedback-sheet.is-leaving { transform: translateY(100%); }
+.feedback-sheet__grab {
+  width: 40px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-border-strong);
+  margin: 4px auto var(--space-md);
+}
+.feedback-sheet__title { margin-bottom: var(--space-md); }
+.feedback-sheet__body { display: flex; flex-direction: column; gap: var(--space-md); }
+
+/* 계층 4 — 확인 다이얼로그 */
+.feedback-dialog {
+  width: 100%;
+  max-width: 320px;
+  margin: 0 var(--space-lg);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-float);
+  padding: var(--space-xl) var(--space-lg) var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  transform: scale(0.96);
+  opacity: 0;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+.feedback-dialog.is-open { transform: scale(1); opacity: 1; }
+.feedback-scrim.is-leaving .feedback-dialog { transform: scale(0.96); opacity: 0; }
+.feedback-dialog__body { line-height: 1.5; }
+.feedback-dialog__actions {
+  display: flex;
+  gap: var(--space-md);
+  margin-top: var(--space-sm);
+}
+.feedback-dialog__actions .btn { flex: 1; }
+/* 파괴 주요 버튼 = 라일락(situation-bored 톤 · §10 계층 4) */
+.feedback-dialog__confirm--destructive {
+  background-color: var(--situation-bored);
+  color: var(--color-text);
+  border: none;
+}
+
+/* 계층 1 — 인라인 필드 에러(라일락 톤 캡션) */
+.feedback-field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: var(--space-xs);
+  color: var(--situation-bored-fg, var(--color-text-muted));
+}
+.feedback-field-error__icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background-color: var(--situation-bored);
+  color: var(--color-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feedback-toast,
+  .feedback-scrim,
+  .feedback-sheet,
+  .feedback-dialog { transition: none; }
+  .feedback-toast,
+  .feedback-toast.is-open,
+  .feedback-sheet,
+  .feedback-sheet.is-open,
+  .feedback-dialog,
+  .feedback-dialog.is-open { transform: none; opacity: 1; }
+}

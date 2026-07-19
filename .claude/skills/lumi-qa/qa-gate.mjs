@@ -101,7 +101,11 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
   const jsFiles = ["engine", "web", "public"].flatMap((d) => walk(join(ROOT, d), /\.(jsx?|tsx?)$/));
   const cssFiles = ["web", "public"].flatMap((d) => walk(join(ROOT, d), /\.css$/));
   const TOKEN_FILES = /(theme|tokens|design)/i;
-  let consoleLogs = 0, consoleFiles = 0, todos = 0, hexes = 0, hexFiles = 0, engHangul = 0, engFiles = 0, engLeaks = 0;
+  let consoleLogs = 0, consoleFiles = 0, todos = 0, hexes = 0, hexFiles = 0, engHangul = 0, engFiles = 0, engLeaks = 0, alertBans = 0;
+  const alertBanFiles = [];
+  // §A 전역금지 1칙: 네이티브 alert()/confirm()/prompt()(또는 window.*) 금지. `deferred.prompt()`(PWA
+  //   설치 API·메서드 호출)는 lookbehind(?<![.\w]) 로 제외 — window. 접두 또는 무접두 호출만 위반.
+  const NATIVE_DIALOG = /(?<![.\w])(?:window\.)?(?:alert|confirm|prompt)\s*\(/g;
   for (const f of jsFiles) {
     const nf = norm(f), t = readFileSync(f, "utf8");
     const c = (t.match(/console\.log\(/g) || []).length; if (c) { consoleLogs += c; consoleFiles++; }
@@ -112,6 +116,10 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
     } else if (!TOKEN_FILES.test(nf)) {
       const h = (t.match(/#[0-9a-fA-F]{6}\b/g) || []).length; if (h) { hexes += h; hexFiles++; }
     }
+    if (!/\/engine\//.test(nf)) {
+      const ab = (stripComments(t).match(NATIVE_DIALOG) || []).length;
+      if (ab) { alertBans += ab; alertBanFiles.push(nf.replace(/^.*\/(web|public)\//, "$1/")); }
+    }
     todos += (t.match(/\b(TODO|FIXME|HACK|XXX)\b/g) || []).length;
   }
   for (const f of cssFiles) { if (TOKEN_FILES.test(norm(f))) continue; const h = (readFileSync(f, "utf8").match(/#[0-9a-fA-F]{6}\b/g) || []).length; if (h) { hexes += h; hexFiles++; } }
@@ -121,6 +129,7 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
     add(consoleLogs ? "WARN" : "PASS", "console.log", consoleLogs ? `${consoleLogs} in ${consoleFiles} file(s)` : "none");
     add(engHangul ? "FAIL" : "PASS", "engine hangul", engHangul ? `${engHangul} in ${engFiles} engine file(s) — 불변 #1` : "engine locale-pure");
     add(engLeaks ? "FAIL" : "PASS", "engine purity", engLeaks ? `${engLeaks} engine file(s) leak DOM/net/storage/nondet — 불변 #1·#3` : "no DOM/net/storage/nondet in engine");
+    add(alertBans ? "FAIL" : "PASS", "native dialog", alertBans ? `${alertBans} alert/confirm/prompt in ${alertBanFiles.length} file(s) — §A 전역금지(feedback 계층 대체)` : "no alert/confirm/prompt (§A)", alertBans ? alertBanFiles.join("\n") : "");
     add(todos ? "WARN" : "PASS", "TODO/FIXME", todos ? `${todos} marker(s)` : "none");
   }
 }

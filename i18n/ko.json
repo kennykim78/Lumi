@@ -390,6 +390,23 @@
       "해시 (21–23시)"
     ]
   },
+  "feedback": {
+    "confirm": "확인",
+    "cancel": "취소",
+    "close": "닫기",
+    "delete": "삭제",
+    "undo": "되돌리기",
+    "retry": "다시 시도",
+    "copied": "복사됐어요",
+    "saved": "저장했어요",
+    "shared": "공유했어요",
+    "reconnected": "연결이 다시 안정됐어요",
+    "birthFormat": "생년월일을 YYYY.MM.DD 형식으로 넣어주세요",
+    "birthFuture": "오늘 이후 날짜는 넣을 수 없어요",
+    "birthTooYoung": "만 10세 이상만 이용할 수 있어요",
+    "nicknameTitle": "표시할 이름",
+    "nicknameSave": "저장"
+  },
   "numer": {
     "lifePath": "생명수",
     "personalDay": "오늘의 개인일",

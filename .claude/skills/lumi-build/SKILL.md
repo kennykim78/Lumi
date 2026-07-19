@@ -34,6 +34,8 @@ Lumi 전문 에이전트·도구 스킬을 **생성 → 검증** 파이프라인
 | `lumi-test` | 엔진 JS 유닛테스트(§3.4 최우선) |
 | `lumi-run` | 로컬 웹 실행(`php -S`) + 엔드포인트 스모크 |
 | `lumi-screens` | Playwright로 로컬 웹 모바일 뷰포트 스크린샷 → design.md 리뷰 |
+| `yeona-feedback-kit` | 피드백 계층(design.md §10) 자동 적용 — 입력/에러/완료/선택/파괴 표면에 계층 판정·`web/ui/feedback` 배선·금지패턴(alert·중앙모달·에러단독) 차단 — 화면/피드백 구현·수정 시(frontend 단계) |
+| `yeona-flow-qa` | 전환·피드백 기계 순회(정적 alert/confirm/prompt 금지 + Playwright 전환 매트릭스: 막다른길·스크롤·상태누수·무반응탭·시트규율) → `_workspace/flow-qa-report.md` — **UI/전환/피드백 변경 후 qa-verifier 앞단 상비 게이트** |
 
 ## 워크플로우
 
@@ -48,8 +50,11 @@ Lumi 전문 에이전트·도구 스킬을 **생성 → 검증** 파이프라인
 ### Phase 2 — 구현 (engine / backend / frontend)
 3-트랙 라우팅: `engine-engineer`(engine JS) ∥ `backend-engineer`(api PHP) ∥ `frontend-engineer`(public/web 클라). **독립 단계 병렬**(`run_in_background`), 의존(api 응답 계약 ↔ 클라 fetch ↔ engine 입력 shape)은 순서. UI는 design.md 토큰(인라인 hex 금지), 엔진은 한글·DOM·PHP 누수 금지, PHP는 PDO prepared·얇게. 각자 검증 명령(엔진 node 테스트 / `php -l` / `tsc`) + `file:line` 보고. 빨간 상태는 done 아님. `_workspace/02_{agent}_{step}.md`.
 
-### Phase 3 — 검증 (qa-verifier) — 게이트
-**비협상·점진적**: 각 구현 단계 직후. 재현(테스트/`php -l`/실행 웹) + 실제 `file:line` + **경계면 교차**(엔진 출력↔클라 소비, PHP 응답 JSON↔클라 fetch↔엔진 입력). `{claim,verified,evidence,gaps}`. `verified:false`→Phase 2 복귀(자동 재시도 1회). i18n/콘텐츠/화면 변경 시 `lumi-contract`. `_workspace/03_qa_{step}.md`.
+### Phase 3 — 검증 (yeona-flow-qa → qa-verifier) — 게이트
+
+**3-0. 전환·피드백 상비 게이트 (UI/전환/피드백 변경이면 qa-verifier 앞단 필수).** `yeona-flow-qa` 1회전 실행 → `_workspace/flow-qa-report.md`: 정적 `alert/confirm/prompt` 금지(§A) + 전환 매트릭스(막다른길·스크롤 위치·상태 누수·무반응 탭·시트/다이얼로그 규율). 위반은 **`yeona-feedback-kit`** 처방(계층 판정 → `web/ui/feedback` 배선)으로 수선 후 재순회 0 위반까지. (엔진/시드/퍼널 무접촉 — 전환·표시 계층만. 순수 엔진·백엔드 전용 변경이면 스킵.)
+
+**3-1. 적대적 검증 (qa-verifier).** **비협상·점진적**: 각 구현 단계 직후. 재현(테스트/`php -l`/실행 웹) + 실제 `file:line` + **경계면 교차**(엔진 출력↔클라 소비, PHP 응답 JSON↔클라 fetch↔엔진 입력). `{claim,verified,evidence,gaps}`. `verified:false`→Phase 2 복귀(자동 재시도 1회). i18n/콘텐츠/화면 변경 시 `lumi-contract`. `_workspace/03_qa_{step}.md`.
 
 ### Phase 4 — 전문가 (조건부)
 api/·결제·딥링크·sql 변경 → `security-auditor`(SQL 인젝션·결제 무결성·방 접근·PII·매운맛). 정리 → `refactorer`(한 관심사), 이후 재검증.
