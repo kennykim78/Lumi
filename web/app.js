@@ -1343,8 +1343,8 @@ function starsignFoldCard(birth, date, pack) {
 }
 
 /**
- * fold ④ 타로 카드 — 카드 비주얼 + 이름/방향 + 의미 한 줄. tarotSection 과 동일 draw·팩 소비(재구성만).
- * ★ 키워드 칩은 tarot 콘텐츠 팩에 keyword 필드가 없어 생략(로그 flag) — 이름·방향·의미만.
+ * fold ④ 타로 카드 — 카드 비주얼 + 이름/방향 + 의미 한 줄 + 키워드 칩. tarotSection 과 동일 draw·팩 소비(재구성만).
+ * ★ 키워드 칩 = tarot 팩 `cards.<key>.keywords`(로케일 네이티브·순수 표시) — 없으면 생략(graceful).
  */
 function tarotFoldCard(birth, date, pack) {
   const { card: cardKey, reversed } = drawTarot(birth, date);
@@ -1360,6 +1360,14 @@ function tarotFoldCard(birth, date, pack) {
   body.appendChild(el('div', 'today-fold__tarot-name t-body', name ? `${name} (${orient})` : t('today.tarot')));
   const meaning = info ? (reversed ? info.reversed : info.upright) : '';
   if (meaning) body.appendChild(el('p', 't-caption t-muted', meaning));
+  const kws = info && Array.isArray(info.keywords)
+    ? info.keywords.filter((k) => typeof k === 'string' && k && !k.includes('[VI-TODO]'))
+    : [];
+  if (kws.length) {
+    const chips = el('div', 'today-fold__tarot-chips');
+    for (const kw of kws) chips.appendChild(el('span', 'today-fold__tarot-chip t-caption', kw));
+    body.appendChild(chips);
+  }
   wrap.appendChild(body);
   return wrap;
 }

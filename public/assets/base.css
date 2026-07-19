@@ -2674,6 +2674,18 @@ body.has-tabbar .install-banner {
 .today-fold__tarot-name {
   font-weight: 600;
 }
+.today-fold__tarot-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+}
+.today-fold__tarot-chip {
+  background-color: var(--color-surface-alt);
+  color: var(--color-text-muted);
+  border-radius: var(--radius-pill);
+  padding: 5px 11px;
+}
 .today-fold__note {
   text-align: center;
   line-height: 1.5;

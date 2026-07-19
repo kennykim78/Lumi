@@ -20,7 +20,7 @@
 | REQ-7 1d | 오늘 "더 보기" fold | ✅ 4카드 정식 시안 | ✅ 구현(genericTodayFold·사주 3주↔4주·수비학·별자리·타로·시드 동결) |
 | REQ-7 3b | 회사 fold 제거 | ✅ fold 없음(포커스) | ✅ 제거(workGaugeSections+sajuSection fold 삭제·save 유지) |
 
-**검증:** qa-verifier VERIFIED(결정론 바이트동일·engine/ diff 순수가산·공유 PII 0·리포트 본문 freeze GREEN)·`node --test` 530/0·qa-gate/contract 0 blocking·인라인 hex 0. **후속 완료(2026-07-18):** REQ-7 1d fold 수비학 카드 = 컴프 "오늘의 개인일"로 정합 — 순수 엔진 `personalDayNumber(birth,date)`(1..9·마스터 미보존·유닛4)·`content/{ko,vi}/numerology.json personalDay` 풀(vi [VI-TODO] 등록)·시드 `personalday:` 격리·부분생일 생명수 폴백. **잔여 부채:** 타로 키워드 칩 콘텐츠팩 미보유(22카드 keywords 별도 콘텐츠 웨이브·칩 생략)·구 fold의 bio/full-TodayCard 드롭(컴프 의도)·vi 신규 [VI-TODO](B8)·1d fold 실브라우저 픽셀=배포 스모크.
+**검증:** qa-verifier VERIFIED(결정론 바이트동일·engine/ diff 순수가산·공유 PII 0·리포트 본문 freeze GREEN)·`node --test` 530/0·qa-gate/contract 0 blocking·인라인 hex 0. **후속 완료(2026-07-18):** REQ-7 1d fold 수비학 카드 = 컴프 "오늘의 개인일"로 정합 — 순수 엔진 `personalDayNumber(birth,date)`(1..9·마스터 미보존·유닛4)·`content/{ko,vi}/numerology.json personalDay` 풀(vi [VI-TODO] 등록)·시드 `personalday:` 격리·부분생일 생명수 폴백. **후속2 완료(2026-07-18):** 타로 키워드 칩 = `content/{ko,vi}/tarot.json cards.<key>.keywords`(22카드·ko 실번역·vi [VI-TODO]+manifest 22경로·`_versions` tarot 2) + tarotFoldCard 칩 렌더(vi placeholder 필터). **잔여 부채:** 구 fold의 bio/full-TodayCard 드롭(컴프 의도)·vi 신규 [VI-TODO](B8)·1d fold 실브라우저 픽셀=배포 스모크.
 
 ---
 
