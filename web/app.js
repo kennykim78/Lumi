@@ -88,7 +88,7 @@ import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signa
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, getPackVersion } from './contentClient.js';
 import { memo } from './engineCache.js';
 import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, getSelfGender, setSelfGender, clearSelfMemory, getAnonId } from './identity.js';
-import { computeNumerology, computeSuri, nameSchemeOf } from './numerology.js';
+import { computeNumerology, computeSuri, nameSchemeOf, personalDayNumber } from './numerology.js';
 import { pickActionMentCell } from './actionMent.js';
 import { generateDaily } from '../engine/fortune.js';
 import { sajuProfile } from '../engine/saju.js';
@@ -1197,6 +1197,206 @@ function tarotSection(birth, date, pack) {
   return section;
 }
 
+/* ── REQ-7(1d) 오늘의 다른 흐름 fold ─────────────────────────────────
+ * 컴프 1d "오늘의 다른 흐름 더 보기"(_comp-import/segments/1d-fold-live-2026-07-18.html):
+ * 4카드(상세 사주 오행 → 수비학·별자리 2열 → 타로 → 하단 주석). 범용 운세(사주·수비학·별자리·
+ * 타로)는 카테고리 고유가 아니라 오늘(1d) 전속 — 회사/친구 결과엔 미노출(footer 주석·불변 #4).
+ * ★ 기본 접힘(native <details>·reduced-motion 무관) · data-comp-pending 무시각 추적(3c 규약).
+ * ★ 결정론: sajuProfile 2회(순수·시드 무) + 기존 시드 재사용(saju:d|l:/numer:lifepath:/starsign:)
+ *   → 신규 시드 0(오늘 캐시 바이트 안정). 엔진 미변경(호출만). */
+
+/* 오행 강약 라벨 키(정적 맵 · 동적 키 회피 → 계약 정적 검증). dominant=가장강·lacking=약·count≥2=강·그외=보통. */
+const SAJU_STRENGTH_KEY = {
+  dominant: 'signal.saju.strength.dominant',
+  strong: 'signal.saju.strength.strong',
+  normal: 'signal.saju.strength.normal',
+  weak: 'signal.saju.strength.weak',
+};
+function sajuStrengthOf(e, profile) {
+  if (e === profile.dominant) return 'dominant';
+  if (e === profile.lacking) return 'weak';
+  return profile.counts[e] >= 2 ? 'strong' : 'normal';
+}
+
+/**
+ * fold ① 상세 사주 오행 카드. sajuProfile 2회(3주=sajuProfile(birth) · 효과=sajuProfile(birth,hour)).
+ * 생시 인라인 select(HourSelect 재사용·커서 바 없음·톤 테두리) 변경 시 즉시 3주↔4주 재렌더(칩 합 6↔8).
+ * 강약 해설은 sajuSection 과 동일 시드(saju:d:/saju:l:) 픽 — 표시 문구 일치·결정론 무드리프트.
+ * @returns {HTMLElement}
+ */
+function sajuDetailCard(birth, pack) {
+  const card = el('section', 'today-fold__card stack');
+  const rawHour = getSelfBirthHour(); // number|'unknown'|null
+  const hour = typeof rawHour === 'number' ? rawHour : undefined;
+  // 효과 프로필: 생시 있으면 4주(칩 합 8·dominant 심화) · 없으면 3주(합 6). 범례가 두 상태를 설명.
+  const profile = sajuProfile(birth, hour);
+
+  // 헤더: 상세 사주 오행 + 일주 기준
+  const head = el('div', 'today-fold__card-head');
+  head.appendChild(el('div', 'today-fold__card-title t-body', t('saju.detailTitle')));
+  head.appendChild(el('span', 't-caption t-faint', t('saju.dayPillarBasis')));
+  card.appendChild(head);
+
+  // 생시 인라인(톤 테두리 · 커서 없음) — HourSelect 재사용. 변경 시 setSelfBirthHour → 카드 즉시 재렌더.
+  const hourWrap = el('div', 'saju-hour-select--tone stack--tight');
+  hourWrap.appendChild(el('div', 't-caption t-muted', t('saju.hourPrompt')));
+  const hs = HourSelect({
+    label: t('birth.hourLabel'),
+    unknownLabel: t('saju.hourUnknown'),
+    options: buildHourOptions(),
+    value: typeof rawHour === 'number' ? rawHour : rawHour === 'unknown' ? 'unknown' : null,
+  });
+  hourWrap.appendChild(hs.el);
+  hs.el.addEventListener('change', () => {
+    const v = hs.read(); // number|'unknown'|null
+    if (v === null) return; // placeholder(미선택) → no-op
+    setSelfBirthHour(v);
+    card.replaceWith(sajuDetailCard(birth, pack)); // 3주↔4주 live flip(합 6↔8)
+  });
+  card.appendChild(hourWrap);
+
+  // 3주↔4주 범례 + 5 오행 분포 칩(개수 + 강약 라벨 · dominant 강조).
+  const dist = el('div', 'saju-compare stack--tight');
+  const legend = el('div', 'saju-compare__legend t-caption t-faint');
+  legend.appendChild(el('span', 'saju-compare__swatch saju-compare__swatch--three'));
+  legend.appendChild(document.createTextNode(t('saju.compareNow')));
+  legend.appendChild(el('span', 'saju-compare__swatch saju-compare__swatch--four'));
+  legend.appendChild(document.createTextNode(t('saju.compareWithHour')));
+  dist.appendChild(legend);
+
+  const chips = el('div', 'saju-compare__chips');
+  for (const e of SAJU_ELEMENTS) {
+    const chip = el('div', 'saju-compare__chip');
+    if (e === profile.dominant) chip.setAttribute('data-emphasis', 'true');
+    const elName = el('span', 'saju-compare__el num', t('element.' + e));
+    elName.setAttribute('data-el', e);
+    chip.appendChild(elName);
+    chip.appendChild(el('span', 'saju-compare__count num', String(profile.counts[e])));
+    chip.appendChild(el('span', 'saju-compare__strength t-caption', t(SAJU_STRENGTH_KEY[sajuStrengthOf(e, profile)])));
+    chips.appendChild(chip);
+  }
+  dist.appendChild(chips);
+  card.appendChild(dist);
+
+  // 강약 해설(sajuSection 과 동일 시드·픽 → 문구 일치). 팩 부재 → 분포만(graceful).
+  const domPool = pack && pack.dominant ? pack.dominant[profile.dominant] : null;
+  const lackPool = pack && pack.lacking ? pack.lacking[profile.lacking] : null;
+  const domLine = pickSeededLine(domPool, hashSeed(`saju:d:${birth}:${profile.dominant}`));
+  const lackLine = pickSeededLine(lackPool, hashSeed(`saju:l:${birth}:${profile.lacking}`));
+  if (domLine || lackLine) {
+    const box = el('div', 'today-fold__strength box-alt stack--tight');
+    if (domLine) {
+      box.appendChild(el('div', 'today-card__section-label t-label t-muted', t('today.sajuStrong')));
+      box.appendChild(el('p', 't-body', domLine));
+    }
+    if (lackLine) {
+      box.appendChild(el('div', 'today-card__section-label t-label t-muted', t('today.sajuWeak')));
+      box.appendChild(el('p', 't-body t-muted', lackLine));
+    }
+    card.appendChild(box);
+  }
+  return card;
+}
+
+/**
+ * fold ②③ 미니 카드 — 수비학(오늘의 개인일) | 별자리(궁+한 줄). 컴프 2열.
+ * ★ 개인일 수 = 순수 엔진 personalDayNumber(birth, date)(1..9·마스터 미보존). 라벨·해설은
+ *   content/{locale}/numerology.json `personalDay`. 부분 생일(연도만)이면 개인일 null → 생명수로 폴백.
+ */
+function numerologyFoldCard(birth, date, pack) {
+  const pd = personalDayNumber(birth, date);
+  const card = el('div', 'today-fold__mini today-fold__mini--numer stack--tight');
+  if (pd != null && pack && pack.personalDay && pack.personalDay[String(pd)]) {
+    const entry = pack.personalDay[String(pd)];
+    card.appendChild(el('div', 'today-fold__mini-eyebrow t-caption', `${t('today.numerology')} · ${t('numer.personalDay')}`));
+    const figure = el('div', 'today-fold__mini-figure');
+    figure.appendChild(el('span', 'today-fold__mini-num num', String(pd)));
+    if (entry.label) figure.appendChild(el('span', 't-caption t-muted', entry.label));
+    card.appendChild(figure);
+    const line = pickSeededLine(entry.lines, hashSeed(`personalday:${birth}:${date}`));
+    if (line) card.appendChild(el('p', 'today-fold__mini-line t-caption t-muted', line));
+    return card;
+  }
+  // 폴백(부분 생일·팩 부재) — 생명수(생일 기반, 날짜 무관)로 대체.
+  const language = getLanguage();
+  const nameState = getSelfName();
+  const nameStr = typeof nameState === 'string' && nameState !== 'skip' ? nameState : null;
+  const num = computeNumerology(birth, nameStr, language);
+  card.appendChild(el('div', 'today-fold__mini-eyebrow t-caption', `${t('today.numerology')} · ${t('numer.lifePath')}`));
+  const figure = el('div', 'today-fold__mini-figure');
+  figure.appendChild(el('span', 'today-fold__mini-num num', String(num.lifePath)));
+  if (num.lifePath === 11 || num.lifePath === 22) figure.appendChild(el('span', 't-caption t-muted', t('numer.masterBadge')));
+  card.appendChild(figure);
+  const lpPool = pack && pack.lifePath ? pack.lifePath[String(num.lifePath)] : null;
+  const lpLine = pickSeededLine(lpPool, hashSeed(`numer:lifepath:${birth}:${num.lifePath}`));
+  if (lpLine) card.appendChild(el('p', 'today-fold__mini-line t-caption t-muted', lpLine));
+  return card;
+}
+function starsignFoldCard(birth, date, pack) {
+  const sign = starSign(birth);
+  const card = el('div', 'today-fold__mini today-fold__mini--star stack--tight');
+  card.appendChild(el('div', 'today-fold__mini-eyebrow t-caption', `${t('today.starsign')} · ${t('sign.' + sign)}`));
+  const pool = pack && pack.signs ? pack.signs[sign] : null;
+  const line = pickSeededLine(pool, hashSeed(`starsign:${sign}:${date}`));
+  if (line) card.appendChild(el('p', 'today-fold__mini-line t-caption t-muted', line));
+  return card;
+}
+
+/**
+ * fold ④ 타로 카드 — 카드 비주얼 + 이름/방향 + 의미 한 줄. tarotSection 과 동일 draw·팩 소비(재구성만).
+ * ★ 키워드 칩은 tarot 콘텐츠 팩에 keyword 필드가 없어 생략(로그 flag) — 이름·방향·의미만.
+ */
+function tarotFoldCard(birth, date, pack) {
+  const { card: cardKey, reversed } = drawTarot(birth, date);
+  const info = pack && pack.cards ? pack.cards[cardKey] : null;
+  const wrap = el('div', 'today-fold__tarot');
+  const visual = el('div', 'today-fold__tarot-visual');
+  visual.setAttribute('aria-hidden', 'true');
+  wrap.appendChild(visual);
+  const body = el('div', 'today-fold__tarot-body stack--tight');
+  body.appendChild(el('div', 'today-fold__mini-eyebrow t-caption', t('today.tarot')));
+  const name = info && info.name ? info.name : '';
+  const orient = t(reversed ? 'tarot.reversed' : 'tarot.upright');
+  body.appendChild(el('div', 'today-fold__tarot-name t-body', name ? `${name} (${orient})` : t('today.tarot')));
+  const meaning = info ? (reversed ? info.reversed : info.upright) : '';
+  if (meaning) body.appendChild(el('p', 't-caption t-muted', meaning));
+  wrap.appendChild(body);
+  return wrap;
+}
+
+/**
+ * REQ-7(1d) 오늘의 다른 흐름 fold(컴프 4카드). bored/기본 today 결과에서 mountToday 요약 뒤·공유 앞에 삽입.
+ * @param {string} birth 'YYYY-MM-DD'
+ * @param {string} date  'YYYY-MM-DD'
+ * @param {{sajuPack:object, numerologyPack:object, starPack:object, tarotPack:object}} packs
+ * @returns {HTMLElement} details.today-fold(기본 접힘)
+ */
+function genericTodayFold(birth, date, packs) {
+  const d = document.createElement('details');
+  d.className = 'today-fold';
+  d.setAttribute('data-comp-pending', '1d-fold');
+
+  const summary = document.createElement('summary');
+  summary.className = 'today-fold__summary tap';
+  summary.appendChild(el('span', 'today-fold__summary-title t-body', t('today.more')));
+  summary.appendChild(el('span', 'today-fold__summary-sub t-caption t-faint', t('today.moreSub')));
+  const chev = el('span', 'today-fold__chev');
+  chev.setAttribute('aria-hidden', 'true');
+  summary.appendChild(chev);
+  d.appendChild(summary);
+
+  const body = el('div', 'today-fold__body');
+  body.appendChild(sajuDetailCard(birth, packs.sajuPack));
+  const row2 = el('div', 'today-fold__row2');
+  row2.appendChild(numerologyFoldCard(birth, date, packs.numerologyPack));
+  row2.appendChild(starsignFoldCard(birth, date, packs.starPack));
+  body.appendChild(row2);
+  body.appendChild(tarotFoldCard(birth, date, packs.tarotPack));
+  body.appendChild(el('p', 'today-fold__note t-caption t-faint', t('today.foldNote')));
+  d.appendChild(body);
+  return d;
+}
+
 /* ── 관계 다축 섹션(P1 R1~R5) — 궁합 결과 아래 5축 설명(띠·오행·사주·별자리·타로).
  * 엔진 relationAxes(순수·결정론·대칭) 소비만. 텍스트는 content/{locale}/relation-axes.json,
  * 라벨은 i18n relaxes 키(하드코딩 0). gradeLabel(7등급·상황별)은 콘텐츠 팩 소유.
@@ -2085,22 +2285,13 @@ function renderToday() {
     //   handlers.onShare 로 배선(아래). 대상 = self 최고 케미 유형(★ birth/raw id 미유입).
     sharePerson = personFromRaw({ id: user.id, birth });
 
-    // P2-B1 상황별 섹션 레시피: 키 → 팩토리. 존재하는 섹션만 순서대로 append(회귀 0).
-    // 사주 profile 은 sajuSection 내부에서 생시(getSelfBirthHour) 반영해 3주/4주로 생성.
-    const sectionFactory = {
-      today: () => TodayCard({ daily, emphasis, ...todayLabels }),
-      saju: () => sajuSection(sajuPack, birth),
-      numerology: () => numerologySection(numerologyPack, birth),
-      zodiac: () => zodiacSection(birth, date, zodiacPack),
-      star: () => starsignSection(birth, date, starPack),
-      tarot: () => tarotSection(birth, date, tarotPack),
-      bio: () => biorhythmSection(birth, date),
-      workTip: () => workTipSection(date),
-    };
+    // REQ-7(1d/3b): 애드혹 섹션 레시피(sectionFactory/TODAY_RECIPE) 폐기 — 오늘=컴프 1d fold(genericTodayFold),
+    //   회사=work.js 모듈 전속. self Person 은 두 분기(today/work)가 공유.
     const self = personFromRaw({ id: user.id, birth });
     if (situation === 'work') {
-      // R3 개정3: work.js(컴프 3b·픽셀 0-diff) 바인드 모듈 — 랭킹표·2열·상사·행동을 모듈이 소유.
-      //   지수·사주 업무기질은 기존과 동일하게 "더 보기"로 접힘(§5.3 MUST SURVIVE).
+      // R3 개정3 · REQ-7(3b): work.js(컴프 3b·픽셀 0-diff) 바인드 모듈 — 랭킹표·2열·상사·행동을 모듈이 소유.
+      //   ★ 범용 사주 오행·지수(coworker/workLuck) "더 보기" 제거(디자인 확정: 회사 결과에 범용 운세 금지).
+      //   결과는 랭킹/할일·아껴둘것/상사/행동/저장으로 포커스 종결(§5.3 workGaugeSections MUST-SURVIVE 폐기).
       const person = self;
       const workCtx = await buildWorkCtx(person, date, scenarioPack, focusKey);
       const moduleEl = el('div');
@@ -2113,15 +2304,13 @@ function renderToday() {
         },
         onShare: () => { if (sharePerson) shareTodayCard(sharePerson); },
       });
-      const save = soloSaveCta();
-      const moreKids = [...workGaugeSections(person, date, scenarioPack), sajuSection(sajuPack, birth)];
-      resultSlot.append(...[moreDetails(t('today.more'), moreKids), save].filter(Boolean));
+      const save = soloSaveCta(); // getSelfBirth 없으면 null(선입력 강요 0) → append 가드 필요
+      if (save) resultSlot.append(save);
     } else {
-      // R3 개정3: today.js(컴프 1d·픽셀 0-diff) 바인드 모듈 — 히어로·오행도넛·만나면·방향칩·
-      //   가지면 좋을 생각·럭키·행동·공유를 모듈이 소유. 풀 TodayCard+솔로 모듈은 여전히 "더 보기"로
-      //   접힘(§5.3 MUST SURVIVE·정보 손실 0). 커리어스 서브진입·저장 CTA(심심)는 wrap 레벨 보존.
-      const recipe = TODAY_RECIPE[situation] || TODAY_RECIPE_DEFAULT;
-      const nodes = recipe.map((k) => sectionFactory[k]).filter(Boolean).map((f) => f());
+      // R3 개정3 · REQ-7(1d): today.js(컴프 1d·픽셀 0-diff) 바인드 모듈 — 히어로·오행도넛·만나면·방향칩·
+      //   가지면 좋을 생각·럭키·행동·공유를 모듈이 소유. 그 뒤 "오늘의 다른 흐름 더 보기" fold =
+      //   컴프 4카드(genericTodayFold: 상세 사주 오행·수비학·별자리·타로). ★ 애드혹 레시피(sectionFactory/
+      //   TODAY_RECIPE) 폐기 → fold 는 컴프 고정 구조. 커리어스 서브진입·저장 CTA(심심)는 wrap 레벨 보존.
       const todayCtx = buildTodayCtx({ daily, self, date, birth, scenarioPack });
       const moduleEl = el('div');
       resultSlot.replaceChildren(moduleEl);
@@ -2136,7 +2325,8 @@ function renderToday() {
       });
       // 심심 진입만 저장 CTA 보존(직접 #/today 는 컴프 1d 순수 유지 — selfSavedHint 자체가 self 없으면 null).
       const save = situation === 'bored' ? soloSaveCta() : null;
-      resultSlot.append(...[moreDetails(t('today.more'), nodes.filter(Boolean)), save].filter(Boolean));
+      const fold = genericTodayFold(birth, date, { sajuPack, numerologyPack, starPack, tarotPack });
+      resultSlot.append(...[fold, save].filter(Boolean));
     }
     trackFortuneReveal(); // fortune_reveal 계측
     markCoreComplete(); // 운세 도달 → drop_off 해제
@@ -4208,6 +4398,31 @@ function rebuildReportPair(rawPair) {
 }
 
 /**
+ * REQ-4 아카이브 공유 — 구매 리포트 요약을 9:16 카드 이미지로 공유(saveShareCardImage 재사용·신규 렌더러 0).
+ * ★ 프라이버시: 카드에 실리는 값 = 표시명(나=t('me') 고정·상대=닉네임) · 점수 · 등급 · 상황 공간색 뿐.
+ *   리포트 본문 15섹션·생일·생시·성별·pairKey·claimToken·원시 id 는 한 글자도 진입하지 않는다.
+ *   점수 = generatePairwise(situation 제외) — 리포트 본문 점수와 동일(freeze·본문과 일치).
+ * @param {{a:object,b:object,ctx:string,situation?:string}} rawPair 저장된 최소 pair 레코드
+ */
+async function shareReportSummaryCard(rawPair) {
+  const pair = rebuildReportPair(rawPair);
+  if (!pair) return;
+  // 공유카드 공간색·제목은 bond/date 만 지원(2인 관계 리포트=친목/소개팅) — 그 외는 bond 로 폴백.
+  const situation = pair.situation === 'date' ? 'date' : 'bond';
+  const pw = generatePairwise(pair.a, pair.b, pair.ctx); // situation 제외 → 리포트 본문 점수와 일치
+  const score = pw.score;
+  const partnerName = (rawPair.b && rawPair.b.nickname) || '';
+  const { pairLabel } = shareNamesFor(situation, partnerName);
+  await saveShareCardImage({
+    pairLabel,
+    score,
+    band: toBand(score),
+    tierLabel: tierLabel(tierKeyOf(score)),
+    situation,
+  });
+}
+
+/**
  * W3-4 재열람 훅(구매자 한정) — 홈 관계 영역에 "이번 주 흐름 다시 보기". 로컬 구매 이력 있으면 노출.
  * 탭 → 저장 pair 로컬 재계산(generateReport) → ReportView 재오픈(인라인 슬롯). 서버 라운드트립·claimToken 미노출.
  * @returns {HTMLElement|null} 이력 없으면 null(미노출)
@@ -4216,7 +4431,16 @@ function reportReviewSection() {
   const latest = latestReport();
   if (!latest) return null;
   const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('report.review.title')));
+  // REQ-4: 아카이브 헤더 행 = 아이브로("구매한 리포트") + [공유](9:16 요약 카드 · 본문·PII 미유입).
+  const head = el('div', 'report-review__head');
+  head.appendChild(el('span', 'report-review__eyebrow t-label t-muted', t('report.review.title')));
+  if (rebuildReportPair(latest.pair)) {
+    const shareBtn = el('button', 'report-review__share btn btn--ghost tap', t('result.share'));
+    shareBtn.type = 'button';
+    shareBtn.addEventListener('click', () => shareReportSummaryCard(latest.pair));
+    head.appendChild(shareBtn);
+  }
+  section.appendChild(head);
   const btn = el('button', 'btn btn--ghost btn--block tap', t('report.review.cta'));
   btn.type = 'button';
   const slot = el('div', 'stack');

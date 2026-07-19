@@ -32,6 +32,26 @@
       "terms.reviewNotice",
       "terms.sections"
     ],
+    "numerology.json": [
+      "personalDay.1.label",
+      "personalDay.1.lines",
+      "personalDay.2.label",
+      "personalDay.2.lines",
+      "personalDay.3.label",
+      "personalDay.3.lines",
+      "personalDay.4.label",
+      "personalDay.4.lines",
+      "personalDay.5.label",
+      "personalDay.5.lines",
+      "personalDay.6.label",
+      "personalDay.6.lines",
+      "personalDay.7.label",
+      "personalDay.7.lines",
+      "personalDay.8.label",
+      "personalDay.8.lines",
+      "personalDay.9.label",
+      "personalDay.9.lines"
+    ],
     "party.json": [
       "intro",
       "outro"

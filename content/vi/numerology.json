@@ -71,5 +71,16 @@
     "9": ["Chỉ số sứ mệnh 9 — Sứ mệnh của bạn là phụng sự và truyền cảm hứng nhân văn."],
     "11": ["Chỉ số sứ mệnh 11 — Bạn được trao khả năng khơi nguồn cảm hứng cho người khác."],
     "22": ["Chỉ số sứ mệnh 22 — Bạn có năng lực hiếm có để hiện thực hoá những công trình lớn."]
+  },
+  "personalDay": {
+    "1": { "label": "[VI-TODO]", "lines": ["[VI-TODO]", "[VI-TODO]"] },
+    "2": { "label": "[VI-TODO]", "lines": ["[VI-TODO]", "[VI-TODO]"] },
+    "3": { "label": "[VI-TODO]", "lines": ["[VI-TODO]", "[VI-TODO]"] },
+    "4": { "label": "[VI-TODO]", "lines": ["[VI-TODO]", "[VI-TODO]"] },
+    "5": { "label": "[VI-TODO]", "lines": ["[VI-TODO]", "[VI-TODO]"] },
+    "6": { "label": "[VI-TODO]", "lines": ["[VI-TODO]", "[VI-TODO]"] },
+    "7": { "label": "[VI-TODO]", "lines": ["[VI-TODO]", "[VI-TODO]"] },
+    "8": { "label": "[VI-TODO]", "lines": ["[VI-TODO]", "[VI-TODO]"] },
+    "9": { "label": "[VI-TODO]", "lines": ["[VI-TODO]", "[VI-TODO]"] }
   }
 }

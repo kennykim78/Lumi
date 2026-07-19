@@ -146,6 +146,8 @@
     "chemistry": "Người hợp hôm nay",
     "retry": "Xem lại",
     "more": "Xem thêm dòng chảy khác hôm nay",
+    "moreSub": "[VI-TODO] 사주 · 수비학 · 별자리 · 타로",
+    "foldNote": "[VI-TODO] 사주 오행·수비학·별자리·타로는 카테고리 고유가 아닌 범용 운세예요. 오늘에만 보여드리고 회사·친구 결과엔 넣지 않아요.",
     "elementBalanceSub": "Phân bố năng lượng trong bạn hôm nay",
     "meetEmpty": "[VI-TODO] 사람을 저장하면 오늘 가장 잘 맞는 사람을 알려드려요",
     "directionPlace": "Hướng và địa điểm tốt hôm nay",
@@ -369,6 +371,10 @@
     "fourPillars": "[VI-TODO] Tứ trụ có giờ sinh",
     "hourUnknown": "[VI-TODO] Không rõ",
     "hourEdit": "[VI-TODO] Sửa giờ sinh",
+    "detailTitle": "[VI-TODO] 상세 사주 오행",
+    "dayPillarBasis": "[VI-TODO] 일주 기준",
+    "compareNow": "[VI-TODO] 지금(3주)",
+    "compareWithHour": "[VI-TODO] 생시 넣으면(4주)",
     "hourOptions": [
       "[VI-TODO] Tý (23–01h)",
       "[VI-TODO] Sửu (01–03h)",
@@ -386,6 +392,7 @@
   },
   "numer": {
     "lifePath": "Số chủ đạo",
+    "personalDay": "Ngày cá nhân hôm nay",
     "soulUrge": "Chỉ số linh hồn",
     "expression": "Chỉ số sứ mệnh",
     "masterBadge": "Số bậc thầy",
@@ -542,6 +549,14 @@
       "copyAria": "[VI-TODO] Sao chép câu này",
       "subjectBored": "[VI-TODO] 그 사람",
       "subjectWork": "[VI-TODO] 동료"
+    },
+    "saju": {
+      "strength": {
+        "dominant": "[VI-TODO] 가장 강",
+        "strong": "[VI-TODO] 강",
+        "normal": "[VI-TODO] 보통",
+        "weak": "[VI-TODO] 약"
+      }
     },
     "lead": {
       "work": "[VI-TODO] 오늘은 이렇게 결정한다",

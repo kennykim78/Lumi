@@ -15,6 +15,7 @@
  */
 
 import { lifePathNumber, nameNumbers, sagyeokTiers } from '../engine/numerology.js';
+export { personalDayNumber } from '../engine/numerology.js';
 import nameToDigitsKo, {
   supportsName as supportsNameKo,
   nameMode as nameModeKo,

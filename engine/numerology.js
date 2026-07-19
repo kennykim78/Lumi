@@ -93,6 +93,49 @@ export function nameNumbers(all, vowels) {
 
 export { reduceKeepMaster };
 
+/**
+ * 완전 축약: 자릿수 합을 1..9 가 될 때까지 반복한다(마스터넘버 미채택).
+ * 개인일(Personal Day) 규약 — 하루 단위 리듬 수는 11·22 를 보존하지 않고 한 자리로 접는다.
+ * @param {number} n 축약 대상(양의 정수)
+ * @returns {number} 1..9 (0 입력은 0 방어 후 9 로 감김 없이 0→반복탈출→0 은 caller 가 없음)
+ */
+function reduceToOne(n) {
+  let v = Math.abs(Math.trunc(Number(n) || 0));
+  while (v > 9) v = sumDigits(v);
+  return v;
+}
+
+/**
+ * 오늘의 개인일(Personal Day) — (생일, 날짜) → 1..9. 순수·결정론.
+ *
+ * 규약(단일 확정, 정통 수비학):
+ *   personalYear  = reduceToOne(생월 + 생일 + reduceToOne(해당연도))
+ *   personalMonth = reduceToOne(personalYear + 해당월)
+ *   personalDay   = reduceToOne(personalMonth + 해당일)
+ * 개인일은 마스터넘버(11·22)를 보존하지 않고 1..9 로 완전 축약한다(lifePathNumber 와 다른 스킴).
+ * lifePathNumber/nameNumbers/reduceKeepMaster 는 미접촉(freeze).
+ *
+ * 생일에 월·일이 없으면(연도만·부분) null. 날짜가 불완전해도 null.
+ * @param {string} birth 'YYYY-MM-DD'(부분 허용 → null)
+ * @param {string} date 'YYYY-MM-DD'
+ * @returns {number|null} 1..9 또는 null
+ */
+export function personalDayNumber(birth, date) {
+  const b = String(birth || '');
+  const dt = String(date || '');
+  const bMonth = parseInt(b.slice(5, 7), 10);
+  const bDay = parseInt(b.slice(8, 10), 10);
+  if (!Number.isFinite(bMonth) || !Number.isFinite(bDay) || bMonth < 1 || bDay < 1) return null;
+  const dYear = parseInt(dt.slice(0, 4), 10);
+  const dMonth = parseInt(dt.slice(5, 7), 10);
+  const dDay = parseInt(dt.slice(8, 10), 10);
+  if (!Number.isFinite(dYear) || !Number.isFinite(dMonth) || !Number.isFinite(dDay)) return null;
+  if (dMonth < 1 || dDay < 1) return null;
+  const personalYear = reduceToOne(bMonth + bDay + reduceToOne(dYear));
+  const personalMonth = reduceToOne(personalYear + dMonth);
+  return reduceToOne(personalMonth + dDay);
+}
+
 /* ══════════════════════════════════════════════════════════════════════
  * 한글 성명 수리(數理) — 81수리 순수 계층 ★ WAVE C1 (P10 ③)
  *

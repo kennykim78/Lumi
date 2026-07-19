@@ -146,6 +146,8 @@
     "chemistry": "오늘 잘 맞는 사람",
     "retry": "다시 보기",
     "more": "오늘의 다른 흐름 더 보기",
+    "moreSub": "사주 · 수비학 · 별자리 · 타로",
+    "foldNote": "사주 오행·수비학·별자리·타로는 카테고리 고유가 아닌 범용 운세예요. 오늘에만 보여드리고 회사·친구 결과엔 넣지 않아요.",
     "elementBalanceSub": "오늘 내 안의 기운 분포예요",
     "meetEmpty": "사람을 저장하면 오늘 가장 잘 맞는 사람을 알려드려요",
     "directionPlace": "오늘 좋은 방향과 장소",
@@ -369,6 +371,10 @@
     "fourPillars": "생시까지 반영한 4주 사주",
     "hourUnknown": "모름",
     "hourEdit": "생시 수정",
+    "detailTitle": "상세 사주 오행",
+    "dayPillarBasis": "일주 기준",
+    "compareNow": "지금(3주)",
+    "compareWithHour": "생시 넣으면(4주)",
     "hourOptions": [
       "자시 (23–01시)",
       "축시 (01–03시)",
@@ -386,6 +392,7 @@
   },
   "numer": {
     "lifePath": "생명수",
+    "personalDay": "오늘의 개인일",
     "soulUrge": "영혼수",
     "expression": "사명수",
     "masterBadge": "마스터 넘버",
@@ -543,6 +550,14 @@
       "copyAria": "이 멘트 복사하기",
       "subjectBored": "그 사람",
       "subjectWork": "동료"
+    },
+    "saju": {
+      "strength": {
+        "dominant": "가장 강",
+        "strong": "강",
+        "normal": "보통",
+        "weak": "약"
+      }
     },
     "lead": {
       "work": "오늘은 이렇게 결정한다",
