@@ -10,7 +10,7 @@
  * ── 우선순위(결정론 · 랜덤 0) ────────────────────────────────────────────
  *   1) 셀에 `reason` 이 있으면 **그대로**(GUIDE §6 "엔진 우선순위 = 왜? 접기와 자동 일치")
  *   2) 부재(레거시 셀)면 그날 가장 두드러진 **엔진 신호** 순으로:
- *      Context 칩 선택됨 > 개인일 수 > 시간대(타임라인 슬롯) > 오행
+ *      Context 칩 선택됨 > **추세(C-4 재계산)** > 개인일 수 > 시간대(타임라인 슬롯) > 오행
  *   3) 2인 표면(궁합·그사람)은 relationAxes 5축 중 **중립이 아닌 첫 축**을 근거로 삼는다
  *   4) 모임 보드는 N인 조합 → 'combo' 고정(GUIDE §6 "조합의 결(모임)")
  *
@@ -119,12 +119,24 @@ export function reasonOfText(index, text) {
  * @param {boolean} [opts.hasContext] Context 칩(C-3)이 선택돼 결과에 반영됐는가
  * @param {number|null} [opts.personalDay] 개인일 수(1..9) — 있으면 수비학 근거 성립
  * @param {string|null} [opts.timelineSlot] 두드러진 타임라인 슬롯 — 있으면 시간대 근거 성립
+ * @param {string|null} [opts.recentTrend] C-4 재계산 추세('rising'|'steady'|'falling')
+ *        ★ W-C 승격: 'steady' 는 "달라진 게 없다" 라 근거로 삼을 만한 신호가 아니다 —
+ *        추세가 실제로 **꺾인 날**(rising/falling)에만 근거가 된다. 미전달(기본 null)이면
+ *        W-B 와 동일하게 동작한다(순수 가산 · 기존 호출부 회귀 0).
  * @returns {string} reason 소스(항상 10종 중 하나 — 최종 폴백 'element')
  */
-export function soloReasonSource({ index = null, heroText = '', hasContext = false, personalDay = null, timelineSlot = null } = {}) {
+export function soloReasonSource({
+  index = null,
+  heroText = '',
+  hasContext = false,
+  personalDay = null,
+  timelineSlot = null,
+  recentTrend = null,
+} = {}) {
   const fromCell = reasonOfText(index, heroText);
   if (fromCell) return fromCell;
   if (hasContext) return 'context';
+  if (recentTrend === 'rising' || recentTrend === 'falling') return 'recent';
   if (Number.isFinite(personalDay)) return 'numerology';
   if (timelineSlot) return 'hour';
   return 'element';

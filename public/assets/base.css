@@ -3708,6 +3708,19 @@ body.has-tabbar .install-banner {
 }
 .why-fold__closing { font-weight: 600; }
 
+/* CW-C C-4 재계산 기억 — **그래프보다 문장 먼저**. 차트·숫자·추세 아이콘 없이 한 줄만.
+   추세(rising/falling/steady)를 색으로 구분하지 않는다: 등급이 아니라 기억이고,
+   색 단독 의미전달 금지(§7.5 A5)에도 걸린다. 왼쪽 선 하나로 "이어져 온 흐름"만 암시. */
+.recent-note {
+  border-left: 2px solid var(--discovery-why-rule);
+  padding: 2px 0 2px 14px;
+}
+.recent-note__text {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
 /* 컴프 11d: 결과 최하단 마침표 톤 카드(도트 + 뮤트 1줄) — CTA 아님(링크·버튼 없음). */
 .tomorrow-note {
   display: flex;

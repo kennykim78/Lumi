@@ -131,7 +131,9 @@ import { DATING_CHAPTERS, resolveChapterSituation, reportSituation } from './cha
 // CW-C W-B: 발견 경험 3블록(C-2 왜? 접기 · C-6 내일 예고 · C-6 앵커). 표시 계층 전용 · 엔진 0수정.
 //   ★ 유료 리포트(ui/ReportView.js)·아카이브·history·people 상세·soft-lock 은 호출 대상이 아니다
 //     (계획 §2-2 R5 — 15섹션 freeze + "아카이브에 내일" 의미 붕괴).
-import { whyFoldFor, tomorrowNoteFor, anchorIn } from './discoveryBlocks.js';
+import { whyFoldFor, tomorrowNoteFor, recentNoteFor, anchorIn } from './discoveryBlocks.js';
+// CW-C W-C: C-4 재계산 기억 — 과거 7일 generateDaily **재호출**(저장 0 · 순수).
+import { recentTrend } from './recentMemory.js';
 import {
   buildCellReasonIndex,
   soloReasonSource,
@@ -2321,12 +2323,32 @@ function renderToday() {
       ELEMENT: t(`element.${dayElement(date)}`), // 값의 출처 = 엔진 dayElement(계획 §7)
       PERSONAL_DAY: personalDayNumber(birth, date),
     };
+    // ── CW-C W-C: C-4 재계산 기억 ─────────────────────────────────────
+    // ★ 사과-사과: 과거 7일도 **오늘과 같은 effectiveSituation** 으로 재계산한다. 오늘만 칩을
+    //   끼우고 과거를 무상황으로 계산하면 칩을 바꾸는 행위 자체가 "지난주보다 좋아짐"을
+    //   만들어낸다(칩 = 점수 가중이므로 계통 오차 = 거짓 신호).
+    // ★ 저장 0: 과거 점수를 localStorage/서버에 쓰지 않는다. memo 는 같은 렌더 세션의
+    //   중복 계산만 막는 **인메모리** 캐시다(7일 재계산 실측 0.15ms — 캐시가 없어도 무해).
+    const recent = memo(
+      `recent:${user.id}:${birth}:${date}:${situationCacheKeyPart(effectiveSituation)}`,
+      () =>
+        recentTrend({
+          user,
+          date,
+          todayScore: daily.scores && daily.scores.overall,
+          pack,
+          situation: effectiveSituation,
+        })
+    );
     const discoverySource = soloReasonSource({
       index: memo(`reasonidx:${language}:${getPackVersion(language, 'fortune')}`, () => buildCellReasonIndex(pack)),
       heroText: daily.fragments && daily.fragments.overall,
       hasContext: !!contextChip,
       personalDay: discoverySlots.PERSONAL_DAY,
       timelineSlot: bestTimelineSlot(daily),
+      // ★ W-C 승격: W-B 까지 'recent' 근거는 팩이 선언한 라벨뿐이었다. 이제 실제 재계산이
+      //   근거를 뒷받침한다 — 화면의 "지난주보다…" 문장과 접기의 근거가 같은 계산에서 나온다.
+      recentTrend: recent && recent.trend,
     });
     const whyFold = whyFoldFor({
       pack: discoveryPack,
@@ -2335,6 +2357,12 @@ function renderToday() {
       slots: discoverySlots,
     });
     const tomorrowNote = tomorrowNoteFor({ pack: discoveryPack, date });
+    // C-4 문장(그래프 없음 · 결과 상단 = "문장 먼저"). 추세가 없으면(표본 0) 조용히 생략.
+    const recentNote = recentNoteFor({
+      pack: discoveryPack,
+      trend: recent && recent.trend,
+      seedKey: discoverySeedKey,
+    });
 
     // REQ-7(1d/3b): 애드혹 섹션 레시피(sectionFactory/TODAY_RECIPE) 폐기 — 오늘=컴프 1d fold(genericTodayFold),
     //   회사=work.js 모듈 전속. self Person 은 두 분기(today/work)가 공유.
@@ -2358,8 +2386,9 @@ function renderToday() {
       const save = soloSaveCta(); // getSelfBirth 없으면 null(선입력 강요 0) → append 가드 필요
       // CW-C: 앵커(A안)는 모듈 히어로 [data-anchor] 에 **그 자리에서** 얹는다(문장 복제 0).
       anchorIn(moduleEl);
-      // 왜? 접기 = 히어로 근거 1개(화면당 1) · 내일 예고 = 항상 최하단(컴프 11d).
-      resultSlot.append(...[whyFold, save, tomorrowNote].filter(Boolean));
+      // C-4 기억 = 결과 바로 아래 문장 1줄 · 왜? 접기 = 히어로 근거 1개(화면당 1) ·
+      // 내일 예고 = 항상 최하단(컴프 11d).
+      resultSlot.append(...[recentNote, whyFold, save, tomorrowNote].filter(Boolean));
     } else {
       // R3 개정3 · REQ-7(1d): today.js(컴프 1d·픽셀 0-diff) 바인드 모듈 — 히어로·오행도넛·만나면·방향칩·
       //   가지면 좋을 생각·럭키·행동·공유를 모듈이 소유. 그 뒤 "오늘의 다른 흐름 더 보기" fold =
@@ -2386,8 +2415,9 @@ function renderToday() {
       //   카드(사주·수비학·별자리·타로)가 각자 <details> 를 갖는 건 별개로 허용된다.
       // CW-C C-3 After Context(컴프 11a 소형 변형) — 결과 안에서 칩을 바꾸면 재계산.
       // C-6 내일 예고는 **언제나 마지막**(컴프 11d "모든 결과 화면 최하단").
+      // C-4 재계산 기억은 **차트가 아니라 문장**이라 결과 직후에 둔다("문장 먼저" · 지시서 v7).
       resultSlot.append(
-        ...[whyFold, contextSwitchBlock(), fold, save, tomorrowNote].filter(Boolean)
+        ...[recentNote, whyFold, contextSwitchBlock(), fold, save, tomorrowNote].filter(Boolean)
       );
     }
     trackFortuneReveal(); // fortune_reveal 계측

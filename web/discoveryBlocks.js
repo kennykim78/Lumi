@@ -23,7 +23,7 @@
 import { t } from './i18nClient.js';
 import { hashSeed } from '../engine/seed.js';
 import { dayElement } from '../engine/element.js';
-import { buildWhyFold, buildTomorrowNote, applyAnchor } from './ui/discovery.js';
+import { buildWhyFold, buildTomorrowNote, buildRecentNote, applyAnchor } from './ui/discovery.js';
 import { tomorrowOf } from './dateUtil.js';
 
 /** 슬롯 토큰 → 해소값 키(계획 §7 — 값의 유일 출처는 엔진 출력. 웹 파생 수식 금지). */
@@ -134,6 +134,32 @@ export function tomorrowNoteFor({ pack, date } = {}) {
 }
 
 /**
+ * C-4 재계산 기억 1줄(지시서 v7 C-4) — "지난주보다 …".
+ *
+ * 추세 판정은 web/recentMemory.js 가 **과거 7일 재계산**으로 낸다(저장 0). 이 함수는 그 결과
+ * (`trend`)로 팩 풀을 열어 문장 하나를 결정론으로 뽑는다. 판정과 문장이 분리돼 있어야
+ * 콘텐츠를 늘려도 추세 자체는 흔들리지 않는다(점수는 콘텐츠 팩과 무관 · 계획 §4).
+ *
+ * ★ W-B 대비 승격: W-B 까지 `recent` 는 **팩이 스스로 선언한 라벨**일 뿐 뒷받침하는 계산이
+ * 없었다(왜? 접기의 근거 후보로만 존재). 이제 실제 재계산 결과가 이 블록을 띄우고, 같은
+ * 신호가 `soloReasonSource(recentTrend)` 로 흘러 접기의 근거로도 쓰인다 — 화면의 문장과
+ * 근거가 **같은 계산**에서 나온다.
+ *
+ * @param {object} opts
+ * @param {object|null} opts.pack loadDiscoveryPack 결과(404 → null → 블록 생략)
+ * @param {string} opts.trend recentTrend().trend ('rising'|'steady'|'falling')
+ * @param {string} opts.seedKey 표면 고정 키(`${birth}:${date}:${situation}`) — 결정론 salt
+ * @returns {HTMLElement|null} 블록 또는 null(팩·풀·추세 부재 = graceful 생략)
+ */
+export function recentNoteFor({ pack, trend, seedKey } = {}) {
+  const pool = pack && pack.recent && trend ? pack.recent[trend] : null;
+  if (!pool) return null;
+  const text = pickResolved(pool, hashSeed(`recent:${trend}:${seedKey}`), {});
+  if (!text) return null;
+  return buildRecentNote({ text, trend });
+}
+
+/**
  * C-6 앵커(컴프 11e · A안 in-place) — 결과 루트의 첫 `[data-anchor]` 문장을 종이 톤으로 강조하고
  * 위에 캡션을 얹는다. 문장 복제 0(§I-8 "화면이 기억시킬 한 줄"). 로그·계측 없음(지시 명시).
  *
@@ -147,4 +173,4 @@ export function anchorIn(root) {
   return applyAnchor(root, { caption: t('discovery.anchor.caption') });
 }
 
-export default { fillSlots, whyFoldFor, tomorrowNoteFor, anchorIn, UNRESOLVED_SLOT_RE };
+export default { fillSlots, whyFoldFor, tomorrowNoteFor, recentNoteFor, anchorIn, UNRESOLVED_SLOT_RE };

@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { fillSlots, whyFoldFor, tomorrowNoteFor, UNRESOLVED_SLOT_RE } from './discoveryBlocks.js';
+import { fillSlots, whyFoldFor, tomorrowNoteFor, recentNoteFor, UNRESOLVED_SLOT_RE } from './discoveryBlocks.js';
 import { REASON_SOURCES } from './reasonSource.js';
 import { shiftDate } from './dateUtil.js';
 import { dayElement } from '../engine/element.js';
@@ -94,12 +94,41 @@ test('★스포일러 금지 — 렌더된 내일 예고 문자열까지 스캔(
   }
 });
 
-test('★C-4 톤 — recent 풀에 기간·수치 표현이 없다(GUIDE §14 "감시 톤" 금지)', () => {
+test('★C-4 톤 — recent 풀에 기간 계수·수치 표현이 없다(GUIDE §14)', () => {
+  // ★ W-C 에서 정규식 1곳을 조인다: 구 패턴 `/지난\s*\d*\s*(일|주)/` 은 숫자가 **선택**이라
+  //   "지난주보다"(비교 화법)까지 잡았다. 그런데 지시서 v7 C-4 는 바로 그 "지난주보다~"를
+  //   요구한다(그래프 대신 문장). 금지 대상은 **계수**("지난 7일 동안")이므로 \d+ 로 바꿔
+  //   의도를 좁힌다 — 규칙이 느슨해진 게 아니라, 감시 톤 어휘 스캔이 web/recentMemory.test.js
+  //   ("★감시 톤 금지")에서 훨씬 넓게(관찰 동사·기록·패턴·며칠째) 추가돼 순증했다.
   const cells = Object.values(KO.recent).flat();
   for (const c of cells) {
     assert.ok(!/\d/.test(c.text), `수치 노출: ${c.id} "${c.text}"`);
-    assert.ok(!/지난\s*\d*\s*(일|주|주간|개월)/.test(c.text), `기간 노출: ${c.id}`);
+    assert.ok(!/지난\s*\d+\s*(일|주|주간|개월)/.test(c.text), `기간 계수 노출: ${c.id}`);
   }
+});
+
+test('★C-4 승격 — recentNoteFor 는 추세로 팩을 열고 결정론으로 뽑는다', () => {
+  const seedKey = '1994-03-11:2026-07-20:bored';
+  for (const trend of ['rising', 'steady', 'falling']) {
+    const a = recentNoteFor({ pack: KO, trend, seedKey });
+    const b = recentNoteFor({ pack: KO, trend, seedKey });
+    assert.ok(a, `블록 부재: ${trend}`);
+    assert.equal(textOf(a), textOf(b), '같은 입력 2회 = 같은 문장(결정론)');
+    assert.equal(a.dataset.trend, trend, '추세는 data 속성으로만 기록(비노출)');
+    // 뽑힌 문장이 실제로 그 추세 풀의 셀이어야 한다(풀을 잘못 열면 "좋아졌다/나빠졌다"가 뒤집힌다).
+    assert.ok(KO.recent[trend].some((c) => c.text === textOf(a)), `${trend} 풀 밖 문장`);
+  }
+  // 추세별로 서로 다른 문장(죽은 UI 아님)
+  const texts = ['rising', 'steady', 'falling'].map((tr) => textOf(recentNoteFor({ pack: KO, trend: tr, seedKey })));
+  assert.equal(new Set(texts).size, 3);
+});
+
+test('C-4 graceful — 팩·추세 부재면 블록을 만들지 않는다(빈 자리 0)', () => {
+  const seedKey = 'x:y:z';
+  assert.equal(recentNoteFor({ pack: null, trend: 'rising', seedKey }), null);
+  assert.equal(recentNoteFor({ pack: KO, trend: null, seedKey }), null);
+  assert.equal(recentNoteFor({ pack: KO, trend: 'nope', seedKey }), null);
+  assert.equal(recentNoteFor({ pack: { recent: { rising: [] } }, trend: 'rising', seedKey }), null);
 });
 
 /* ── ★ 근거 일치 — 리졸버가 낼 수 있는 값이 전부 팩을 연다 ─────────────── */

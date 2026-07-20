@@ -1,30 +1,38 @@
 {
-  "_comment": "CW-C 발견 경험 통합 도메인(계획 §5-5). W0 = 뼈대 + 최소 시드 · W-B = why 10소스 · tomorrow 5원소 실집필(풀당 4셀) · 본집필 잔여는 W-C. 세 블록: why(C-2 '왜 이렇게 나왔나요' 3줄 중 saw/read 2줄 · 키 = GUIDE §6 reason 소스 10종) · recent(C-4 재계산 기억) · tomorrow(C-6 내일 방향 힌트). ★ 최상위 키가 계획서의 'reason' 이 아니라 'why' 인 이유: 셀 스키마 필드명 reason 과 충돌해 contract 가 최상위 오브젝트를 '셀'로 오인, reason=[object Object] 스키마 위반을 냈다(실측). 규약 — ① '왜 오늘만' 종결구는 콘텐츠가 아니라 i18n 고정 문구(discovery.why.closing) ② tomorrow 셀은 '오늘은 여기까지' 같은 접두 없이 힌트 문장만(접두는 i18n) — 접두를 셀에 넣으면 풀이 커질 때 L2 시작어 편중으로 즉시 FAIL ③ ★tomorrow 는 방향 힌트만: 내일의 점수·등급·구체 사건 스포일러 금지(숫자·'점'·'등급'·단정 어휘 0 — web/discoveryBlocks.test.js 가 전 셀을 기계 스캔한다) ④ recent 는 수치·기간 금지('지난 7일'·'+12점' X, '최근에는' O — GUIDE §14) ⑤ 사실 슬롯 {ELEMENT}/{HOUR}/{PERSONAL_DAY}/{ZODIAC}/{DIRECTION} 은 엔진 출력만 주입(웹 파생 수식 금지 · 계획 §7), 슬롯 뒤 조사는 피해 쓴다 — 값이 없으면 그 셀은 건너뛰고 다음 셀을 쓴다(fillSlots→null) ⑥ 셀 스키마는 content/GUIDE.md §11(tags 1~2 · reason 10종) ⑦ 풀당 시작어·문말을 서로 다르게 집필한다(§7·§8) — 지금은 풀이 4셀이라 린트 비율 판정 대상이 아니지만, W-C 증량 시 그대로 통과하도록 미리 분산해 둔다.",
+  "_comment": "CW-C 발견 경험 통합 도메인(계획 §5-5). W0 = 뼈대 + 최소 시드 · W-B = why 10소스 · tomorrow 5원소 실집필(풀당 4셀) · 본집필 잔여는 W-C. 세 블록: why(C-2 '왜 이렇게 나왔나요' 3줄 중 saw/read 2줄 · 키 = GUIDE §6 reason 소스 10종) · recent(C-4 재계산 기억) · tomorrow(C-6 내일 방향 힌트). ★ 최상위 키가 계획서의 'reason' 이 아니라 'why' 인 이유: 셀 스키마 필드명 reason 과 충돌해 contract 가 최상위 오브젝트를 '셀'로 오인, reason=[object Object] 스키마 위반을 냈다(실측). 규약 — ① '왜 오늘만' 종결구는 콘텐츠가 아니라 i18n 고정 문구(discovery.why.closing) ② tomorrow 셀은 '오늘은 여기까지' 같은 접두 없이 힌트 문장만(접두는 i18n) — 접두를 셀에 넣으면 풀이 커질 때 L2 시작어 편중으로 즉시 FAIL ③ ★tomorrow 는 방향 힌트만: 내일의 점수·등급·구체 사건 스포일러 금지(숫자·'점'·'등급'·단정 어휘 0 — web/discoveryBlocks.test.js 가 전 셀을 기계 스캔한다) ④ ★recent 는 (a)수치·기간 금지('지난 7일'·'+12점' X) (b)**감시 톤 금지**(지시서 v7 C-4): 사용자를 지켜보다 보고하는 관찰자 어휘 — '최근에는'·'며칠째'·'패턴을 보니'·'기록을 보면'·'지켜보니' — 를 쓰지 않고, 지난주와 오늘을 나란히 두는 **비교 화법**('지난주보다 …')으로 쓴다. why.recent 도 같은 계약이다. 기계 강제 = web/recentMemory.test.js 의 어휘 스캔(전 셀) ⑤ 사실 슬롯 {ELEMENT}/{HOUR}/{PERSONAL_DAY}/{ZODIAC}/{DIRECTION} 은 엔진 출력만 주입(웹 파생 수식 금지 · 계획 §7), 슬롯 뒤 조사는 피해 쓴다 — 값이 없으면 그 셀은 건너뛰고 다음 셀을 쓴다(fillSlots→null) ⑥ 셀 스키마는 content/GUIDE.md §11(tags 1~2 · reason 10종) ⑦ 풀당 시작어·문말을 서로 다르게 집필한다(§7·§8) — 지금은 풀이 4셀이라 린트 비율 판정 대상이 아니지만, W-C 증량 시 그대로 통과하도록 미리 분산해 둔다.",
   "why": {
     "element": {
       "saw": [
         {
           "id": "d-saw-el-1",
           "text": "오늘 날짜의 오행 가운데 {ELEMENT} 쪽 결이 가장 크게 잡혔어요.",
-          "tags": ["energy"],
+          "tags": [
+            "energy"
+          ],
           "reason": "element"
         },
         {
           "id": "d-saw-el-2",
           "text": "태어난 날의 오행과 오늘 날짜의 오행이 서로 맞물리는 자리에 있었어요.",
-          "tags": ["energy"],
+          "tags": [
+            "energy"
+          ],
           "reason": "element"
         },
         {
           "id": "d-saw-el-3",
           "text": "혹시 하루의 결이 한쪽으로 쏠린다고 느꼈다면, {ELEMENT} 쪽이 앞자리에 나와 있었거든요.",
-          "tags": ["energy"],
+          "tags": [
+            "energy"
+          ],
           "reason": "element"
         },
         {
           "id": "d-saw-el-4",
           "text": "평소라면 고르게 퍼져 있을 다섯 결이, 오늘은 {ELEMENT} 쪽으로 모여 있었습니다.",
-          "tags": ["focus"],
+          "tags": [
+            "focus"
+          ],
           "reason": "element"
         }
       ],
@@ -32,25 +40,33 @@
         {
           "id": "d-read-el-1",
           "text": "이 결은 안정과 마무리 쪽에 가까워서, 넓히기보다 다지는 방향으로 읽었어요.",
-          "tags": ["focus"],
+          "tags": [
+            "focus"
+          ],
           "reason": "element"
         },
         {
           "id": "d-read-el-2",
           "text": "서로 밀어주는 배치라, 평소보다 한 걸음 먼저 움직여도 되는 흐름으로 봤어요.",
-          "tags": ["initiative"],
+          "tags": [
+            "initiative"
+          ],
           "reason": "element"
         },
         {
           "id": "d-read-el-3",
           "text": "지금은 한 곳으로 모인 결이라, 여러 갈래보다 하나에 힘이 실리는 하루로 해석했습니다.",
-          "tags": ["focus"],
+          "tags": [
+            "focus"
+          ],
           "reason": "element"
         },
         {
           "id": "d-read-el-4",
           "text": "요즘 흐름과 겹쳐 보면 밀기보다 받아내는 쪽이 편한 배치여서, 속도를 낮춰 잡았어요.",
-          "tags": ["patience"],
+          "tags": [
+            "patience"
+          ],
           "reason": "element"
         }
       ]
@@ -60,25 +76,33 @@
         {
           "id": "d-saw-zo-1",
           "text": "두 사람의 띠가 서로를 끌어당기는 자리에 놓여 있었어요.",
-          "tags": ["connection"],
+          "tags": [
+            "connection"
+          ],
           "reason": "zodiac"
         },
         {
           "id": "d-saw-zo-2",
           "text": "혹시 처음부터 말이 잘 붙는다고 느꼈다면, 띠끼리 맞물리는 배치였거든요.",
-          "tags": ["connection"],
+          "tags": [
+            "connection"
+          ],
           "reason": "zodiac"
         },
         {
           "id": "d-saw-zo-3",
           "text": "가끔은 결이 엇갈리는 조합이 있는데, 오늘 두 사람이 그 자리에 가까웠습니다.",
-          "tags": ["distance"],
+          "tags": [
+            "distance"
+          ],
           "reason": "zodiac"
         },
         {
           "id": "d-saw-zo-4",
           "text": "띠의 배치가 서로를 비추는 쪽으로 겹쳐 있었어요.",
-          "tags": ["connection"],
+          "tags": [
+            "connection"
+          ],
           "reason": "zodiac"
         }
       ],
@@ -86,25 +110,33 @@
         {
           "id": "d-read-zo-1",
           "text": "이런 배치에서는 설명보다 같이 있는 시간이 먼저 통해서, 말수를 덜어내는 쪽으로 봤어요.",
-          "tags": ["connection"],
+          "tags": [
+            "connection"
+          ],
           "reason": "zodiac"
         },
         {
           "id": "d-read-zo-2",
           "text": "서로 다른 속도를 가진 조합이라, 맞추기보다 각자 리듬을 남겨 두는 흐름으로 읽었습니다.",
-          "tags": ["tempo"],
+          "tags": [
+            "tempo"
+          ],
           "reason": "zodiac"
         },
         {
           "id": "d-read-zo-3",
           "text": "지금은 부딪힘이 곧 관심으로 읽히는 자리여서, 거리를 넓히지 않는 쪽으로 해석했어요.",
-          "tags": ["distance"],
+          "tags": [
+            "distance"
+          ],
           "reason": "zodiac"
         },
         {
           "id": "d-read-zo-4",
           "text": "평소라면 조심스러웠을 한마디가 오늘은 가볍게 닿는 배치라, 먼저 꺼내도 되는 결로 봤습니다.",
-          "tags": ["initiative"],
+          "tags": [
+            "initiative"
+          ],
           "reason": "zodiac"
         }
       ]
@@ -114,25 +146,33 @@
         {
           "id": "d-saw-dt-1",
           "text": "오늘 날짜가 한 주 안에서 숨을 고르는 자리에 놓여 있었어요.",
-          "tags": ["timing"],
+          "tags": [
+            "timing"
+          ],
           "reason": "date"
         },
         {
           "id": "d-saw-dt-2",
           "text": "혹시 하루가 유난히 길게 느껴졌다면, 날짜의 결이 천천히 도는 구간이었거든요.",
-          "tags": ["timing"],
+          "tags": [
+            "timing"
+          ],
           "reason": "date"
         },
         {
           "id": "d-saw-dt-3",
           "text": "지금은 한 주의 결이 방향을 한 번 바꾸는 지점에 와 있었습니다.",
-          "tags": ["timing"],
+          "tags": [
+            "timing"
+          ],
           "reason": "date"
         },
         {
           "id": "d-saw-dt-4",
           "text": "하루가 시작되는 자리부터 흐름이 앞쪽으로 기울어 있었어요.",
-          "tags": ["tempo"],
+          "tags": [
+            "tempo"
+          ],
           "reason": "date"
         }
       ],
@@ -140,25 +180,33 @@
         {
           "id": "d-read-dt-1",
           "text": "이런 자리에서는 새로 벌이기보다 벌여둔 것을 살피는 흐름으로 읽었어요.",
-          "tags": ["timing"],
+          "tags": [
+            "timing"
+          ],
           "reason": "date"
         },
         {
           "id": "d-read-dt-2",
           "text": "여기서는 결정을 미루는 게 손해가 아니라서, 하루의 뒤쪽에 무게를 뒀습니다.",
-          "tags": ["patience"],
+          "tags": [
+            "patience"
+          ],
           "reason": "date"
         },
         {
           "id": "d-read-dt-3",
           "text": "평소라면 나눠 했을 일이 오늘은 한 번에 붙는 구간이라, 순서를 앞으로 당겨 봤어요.",
-          "tags": ["decision"],
+          "tags": [
+            "decision"
+          ],
           "reason": "date"
         },
         {
           "id": "d-read-dt-4",
           "text": "가끔은 흐름이 사람보다 먼저 움직이는 날이 있는데, 오늘을 그런 결로 해석했습니다.",
-          "tags": ["tempo"],
+          "tags": [
+            "tempo"
+          ],
           "reason": "date"
         }
       ]
@@ -168,25 +216,33 @@
         {
           "id": "d-saw-nu-1",
           "text": "오늘의 개인일 수가 {PERSONAL_DAY}에 놓여 있었어요.",
-          "tags": ["reflection"],
+          "tags": [
+            "reflection"
+          ],
           "reason": "numerology"
         },
         {
           "id": "d-saw-nu-2",
           "text": "생일에서 이어진 수가 {PERSONAL_DAY} 자리로 넘어오는 날이었거든요.",
-          "tags": ["reflection"],
+          "tags": [
+            "reflection"
+          ],
           "reason": "numerology"
         },
         {
           "id": "d-saw-nu-3",
           "text": "혹시 어제와 결이 달라졌다고 느꼈다면, 개인일 수가 한 칸 이동해 있었습니다.",
-          "tags": ["tempo"],
+          "tags": [
+            "tempo"
+          ],
           "reason": "numerology"
         },
         {
           "id": "d-saw-nu-4",
           "text": "숫자의 자리가 마무리보다 시작 쪽에 가까웠어요.",
-          "tags": ["initiative"],
+          "tags": [
+            "initiative"
+          ],
           "reason": "numerology"
         }
       ],
@@ -194,25 +250,33 @@
         {
           "id": "d-read-nu-1",
           "text": "이 자리는 벌이기보다 고르는 결이라, 선택지를 줄이는 쪽으로 읽었어요.",
-          "tags": ["decision"],
+          "tags": [
+            "decision"
+          ],
           "reason": "numerology"
         },
         {
           "id": "d-read-nu-2",
           "text": "지금은 혼자 정리하는 시간이 더 잘 붙는 수여서, 안쪽으로 방향을 잡았습니다.",
-          "tags": ["reflection"],
+          "tags": [
+            "reflection"
+          ],
           "reason": "numerology"
         },
         {
           "id": "d-read-nu-3",
           "text": "평소라면 뒤로 미뤘을 이야기가 오늘은 열리는 수라, 먼저 꺼내는 흐름으로 봤어요.",
-          "tags": ["openness"],
+          "tags": [
+            "openness"
+          ],
           "reason": "numerology"
         },
         {
           "id": "d-read-nu-4",
           "text": "생각보다 넓게 퍼지는 자리여서, 하나만 붙잡기보다 여러 문을 열어 두는 결로 해석했습니다.",
-          "tags": ["curiosity"],
+          "tags": [
+            "curiosity"
+          ],
           "reason": "numerology"
         }
       ]
@@ -222,25 +286,33 @@
         {
           "id": "d-saw-hr-1",
           "text": "하루 안에서 흐름이 가장 크게 올라오는 시간대가 따로 있었어요.",
-          "tags": ["timing"],
+          "tags": [
+            "timing"
+          ],
           "reason": "hour"
         },
         {
           "id": "d-saw-hr-2",
           "text": "혹시 오전과 오후의 온도가 달랐다면, 시간대마다 결이 갈라져 있었거든요.",
-          "tags": ["timing"],
+          "tags": [
+            "timing"
+          ],
           "reason": "hour"
         },
         {
           "id": "d-saw-hr-3",
           "text": "이른 시간보다 하루의 뒤쪽에 무게가 실려 있었습니다.",
-          "tags": ["tempo"],
+          "tags": [
+            "tempo"
+          ],
           "reason": "hour"
         },
         {
           "id": "d-saw-hr-4",
           "text": "시작하는 구간의 결이 나머지 하루보다 또렷했어요.",
-          "tags": ["initiative"],
+          "tags": [
+            "initiative"
+          ],
           "reason": "hour"
         }
       ],
@@ -248,25 +320,33 @@
         {
           "id": "d-read-hr-1",
           "text": "이렇게 갈라진 하루에서는 중요한 일을 한 시간대에 몰아 두는 쪽으로 읽었어요.",
-          "tags": ["focus"],
+          "tags": [
+            "focus"
+          ],
           "reason": "hour"
         },
         {
           "id": "d-read-hr-2",
           "text": "지금은 서두르는 것보다 좋은 구간을 기다리는 편이 유리해서, 순서를 뒤로 미뤘습니다.",
-          "tags": ["patience"],
+          "tags": [
+            "patience"
+          ],
           "reason": "hour"
         },
         {
           "id": "d-read-hr-3",
           "text": "가끔은 첫 십오 분이 하루 전체를 정하는데, 오늘이 그 결이라 앞쪽에 힘을 실었어요.",
-          "tags": ["initiative"],
+          "tags": [
+            "initiative"
+          ],
           "reason": "hour"
         },
         {
           "id": "d-read-hr-4",
           "text": "평소라면 흩어졌을 집중이 특정 구간에만 모이는 배치여서, 그 시간을 비워 두는 흐름으로 해석했습니다.",
-          "tags": ["focus"],
+          "tags": [
+            "focus"
+          ],
           "reason": "hour"
         }
       ]
@@ -276,25 +356,33 @@
         {
           "id": "d-saw-bi-1",
           "text": "몸과 마음의 곡선이 서로 다른 높이에 있었어요.",
-          "tags": ["energy"],
+          "tags": [
+            "energy"
+          ],
           "reason": "biorhythm"
         },
         {
           "id": "d-saw-bi-2",
           "text": "혹시 이유 없이 처진다고 느꼈다면, 곡선이 아래를 지나는 구간이었거든요.",
-          "tags": ["energy"],
+          "tags": [
+            "energy"
+          ],
           "reason": "biorhythm"
         },
         {
           "id": "d-saw-bi-3",
           "text": "생각보다 감정 쪽이 먼저 올라오는 자리에 와 있었습니다.",
-          "tags": ["emotion"],
+          "tags": [
+            "emotion"
+          ],
           "reason": "biorhythm"
         },
         {
           "id": "d-saw-bi-4",
           "text": "곡선 셋이 오랜만에 비슷한 높이에서 만나는 날이었어요.",
-          "tags": ["energy"],
+          "tags": [
+            "energy"
+          ],
           "reason": "biorhythm"
         }
       ],
@@ -302,25 +390,33 @@
         {
           "id": "d-read-bi-1",
           "text": "이럴 때는 의지보다 몸의 신호가 정확해서, 무리하지 않는 쪽으로 읽었어요.",
-          "tags": ["patience"],
+          "tags": [
+            "patience"
+          ],
           "reason": "biorhythm"
         },
         {
           "id": "d-read-bi-2",
           "text": "지금은 감정이 판단보다 반 박자 앞서는 배치라, 결정을 하루 뒤로 두는 흐름으로 봤습니다.",
-          "tags": ["emotion"],
+          "tags": [
+            "emotion"
+          ],
           "reason": "biorhythm"
         },
         {
           "id": "d-read-bi-3",
           "text": "평소라면 버거웠을 양이 오늘은 가볍게 넘어가는 자리여서, 폭을 조금 넓혀 봤어요.",
-          "tags": ["confidence"],
+          "tags": [
+            "confidence"
+          ],
           "reason": "biorhythm"
         },
         {
           "id": "d-read-bi-4",
           "text": "가끔은 회복이 곧 성과가 되는 구간이 있는데, 오늘을 그 결로 해석했습니다.",
-          "tags": ["reflection"],
+          "tags": [
+            "reflection"
+          ],
           "reason": "biorhythm"
         }
       ]
@@ -330,25 +426,33 @@
         {
           "id": "d-saw-di-1",
           "text": "두 사람 사이의 거리가 어제와 조금 달라져 있었어요.",
-          "tags": ["distance"],
+          "tags": [
+            "distance"
+          ],
           "reason": "distance"
         },
         {
           "id": "d-saw-di-2",
           "text": "혹시 어제보다 편해졌다고 느꼈다면, 사이의 폭이 실제로 좁아져 있었거든요.",
-          "tags": ["distance"],
+          "tags": [
+            "distance"
+          ],
           "reason": "distance"
         },
         {
           "id": "d-saw-di-3",
           "text": "가까움과 멀어짐이 번갈아 오는 구간에 두 사람이 놓여 있었습니다.",
-          "tags": ["connection"],
+          "tags": [
+            "connection"
+          ],
           "reason": "distance"
         },
         {
           "id": "d-saw-di-4",
           "text": "지금은 서로의 자리가 눈에 띄게 움직이지 않는 날이었어요.",
-          "tags": ["patience"],
+          "tags": [
+            "patience"
+          ],
           "reason": "distance"
         }
       ],
@@ -356,25 +460,33 @@
         {
           "id": "d-read-di-1",
           "text": "이런 폭에서는 한 걸음이 크게 느껴져서, 작은 인사부터 놓는 쪽으로 읽었어요.",
-          "tags": ["initiative"],
+          "tags": [
+            "initiative"
+          ],
           "reason": "distance"
         },
         {
           "id": "d-read-di-2",
           "text": "평소라면 부담이었을 연락이 오늘은 자연스럽게 닿는 자리라, 먼저 움직이는 흐름으로 봤습니다.",
-          "tags": ["connection"],
+          "tags": [
+            "connection"
+          ],
           "reason": "distance"
         },
         {
           "id": "d-read-di-3",
           "text": "지금은 좁히려 할수록 튕겨 나오는 배치여서, 있는 거리를 그대로 두는 결로 해석했어요.",
-          "tags": ["patience"],
+          "tags": [
+            "patience"
+          ],
           "reason": "distance"
         },
         {
           "id": "d-read-di-4",
           "text": "가끔은 변화 없음이 가장 좋은 신호인데, 오늘 두 사람이 그 구간에 있었습니다.",
-          "tags": ["closure"],
+          "tags": [
+            "closure"
+          ],
           "reason": "distance"
         }
       ]
@@ -383,26 +495,34 @@
       "saw": [
         {
           "id": "d-saw-re-1",
-          "text": "최근에는 비슷한 결이 며칠째 이어지고 있었어요.",
-          "tags": ["tempo"],
+          "text": "지난주와 오늘 사이에 비슷한 결이 이어지고 있었어요.",
+          "tags": [
+            "tempo"
+          ],
           "reason": "recent"
         },
         {
           "id": "d-saw-re-2",
           "text": "요즘 흐름과 오늘의 결이 같은 방향을 보고 있었거든요.",
-          "tags": ["tempo"],
+          "tags": [
+            "tempo"
+          ],
           "reason": "recent"
         },
         {
           "id": "d-saw-re-3",
           "text": "혹시 어느 순간부터 결이 바뀌었다고 느꼈다면, 그 지점이 이미 지나 있었습니다.",
-          "tags": ["reflection"],
+          "tags": [
+            "reflection"
+          ],
           "reason": "recent"
         },
         {
           "id": "d-saw-re-4",
           "text": "지난 흐름이 오늘 자리로 이어지는 모양이었어요.",
-          "tags": ["closure"],
+          "tags": [
+            "closure"
+          ],
           "reason": "recent"
         }
       ],
@@ -410,25 +530,33 @@
         {
           "id": "d-read-re-1",
           "text": "이어지는 결에서는 새로 시작하기보다 하던 것을 밀어 두는 쪽으로 읽었어요.",
-          "tags": ["focus"],
+          "tags": [
+            "focus"
+          ],
           "reason": "recent"
         },
         {
           "id": "d-read-re-2",
           "text": "지금은 방향이 이미 정해져 있어서, 속도만 손보는 흐름으로 봤습니다.",
-          "tags": ["tempo"],
+          "tags": [
+            "tempo"
+          ],
           "reason": "recent"
         },
         {
           "id": "d-read-re-3",
           "text": "평소라면 초조했을 정체가 오늘은 준비 구간으로 읽혀서, 기다리는 결로 해석했어요.",
-          "tags": ["patience"],
+          "tags": [
+            "patience"
+          ],
           "reason": "recent"
         },
         {
           "id": "d-read-re-4",
           "text": "가끔은 흐름이 바뀐 뒤에야 알아차리게 되는데, 오늘이 그 자리에 가까웠습니다.",
-          "tags": ["reflection"],
+          "tags": [
+            "reflection"
+          ],
           "reason": "recent"
         }
       ]
@@ -438,25 +566,33 @@
         {
           "id": "d-saw-co-1",
           "text": "오늘 고른 상황이 하루의 결을 다시 잡아 줬어요.",
-          "tags": ["focus"],
+          "tags": [
+            "focus"
+          ],
           "reason": "context"
         },
         {
           "id": "d-saw-co-2",
           "text": "같은 날이라도 어디에 서 있느냐에 따라 보이는 자리가 달라지거든요.",
-          "tags": ["curiosity"],
+          "tags": [
+            "curiosity"
+          ],
           "reason": "context"
         },
         {
           "id": "d-saw-co-3",
           "text": "지금 놓인 자리가 하루의 무게를 한쪽으로 옮겨 두고 있었습니다.",
-          "tags": ["focus"],
+          "tags": [
+            "focus"
+          ],
           "reason": "context"
         },
         {
           "id": "d-saw-co-4",
           "text": "혹시 평소와 다른 하루라고 느꼈다면, 시작점 자체가 달랐던 거예요.",
-          "tags": ["openness"],
+          "tags": [
+            "openness"
+          ],
           "reason": "context"
         }
       ],
@@ -464,25 +600,33 @@
         {
           "id": "d-read-co-1",
           "text": "이 자리에서는 사람 쪽 신호를 앞으로 당겨 읽었어요.",
-          "tags": ["connection"],
+          "tags": [
+            "connection"
+          ],
           "reason": "context"
         },
         {
           "id": "d-read-co-2",
           "text": "지금은 혼자 쓰는 시간이 더 크게 잡혀서, 안쪽 흐름에 무게를 뒀습니다.",
-          "tags": ["reflection"],
+          "tags": [
+            "reflection"
+          ],
           "reason": "context"
         },
         {
           "id": "d-read-co-3",
           "text": "평소라면 뒤로 갔을 일 쪽 신호가 오늘은 앞자리로 와서, 순서를 바꿔 봤어요.",
-          "tags": ["decision"],
+          "tags": [
+            "decision"
+          ],
           "reason": "context"
         },
         {
           "id": "d-read-co-4",
           "text": "가끔은 상황이 결과보다 먼저 흐름을 정하는데, 오늘을 그 결로 해석했습니다.",
-          "tags": ["timing"],
+          "tags": [
+            "timing"
+          ],
           "reason": "context"
         }
       ]
@@ -492,25 +636,33 @@
         {
           "id": "d-saw-cb-1",
           "text": "모인 사람들의 결이 서로 다른 방향으로 퍼져 있었어요.",
-          "tags": ["connection"],
+          "tags": [
+            "connection"
+          ],
           "reason": "combo"
         },
         {
           "id": "d-saw-cb-2",
           "text": "혹시 자리마다 온도가 다르다고 느꼈다면, 조합이 실제로 갈라져 있었거든요.",
-          "tags": ["distance"],
+          "tags": [
+            "distance"
+          ],
           "reason": "combo"
         },
         {
           "id": "d-saw-cb-3",
           "text": "몇몇 사이에서 결이 유난히 잘 맞물리는 지점이 있었습니다.",
-          "tags": ["connection"],
+          "tags": [
+            "connection"
+          ],
           "reason": "combo"
         },
         {
           "id": "d-saw-cb-4",
           "text": "가운데를 채우는 결과 가장자리를 여는 결이 같이 있었어요.",
-          "tags": ["openness"],
+          "tags": [
+            "openness"
+          ],
           "reason": "combo"
         }
       ],
@@ -518,25 +670,33 @@
         {
           "id": "d-read-cb-1",
           "text": "이렇게 퍼진 조합에서는 한 사람이 다리를 놓는 쪽으로 읽었어요.",
-          "tags": ["connection"],
+          "tags": [
+            "connection"
+          ],
           "reason": "combo"
         },
         {
           "id": "d-read-cb-2",
           "text": "지금은 자리 배치만 바꿔도 온도가 달라지는 결이라, 순서를 손보는 흐름으로 봤습니다.",
-          "tags": ["tempo"],
+          "tags": [
+            "tempo"
+          ],
           "reason": "combo"
         },
         {
           "id": "d-read-cb-3",
           "text": "평소라면 겉돌았을 사람이 오늘은 가운데로 들어오는 배치여서, 그 자리를 비워 뒀어요.",
-          "tags": ["openness"],
+          "tags": [
+            "openness"
+          ],
           "reason": "combo"
         },
         {
           "id": "d-read-cb-4",
           "text": "가끔은 인원이 늘수록 결이 단순해지는데, 오늘 모임을 그렇게 해석했습니다.",
-          "tags": ["closure"],
+          "tags": [
+            "closure"
+          ],
           "reason": "combo"
         }
       ]
@@ -546,24 +706,351 @@
     "rising": [
       {
         "id": "d-rec-up-1",
-        "text": "최근에는 조금씩 위로 올라오는 결이 이어지고 있어요.",
-        "tags": ["tempo"],
+        "text": "지난주보다 오늘 쪽 온도가 한 칸 위에 있어요.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-2",
+        "text": "며칠 전 자리와 견주면 오늘이 조금 더 열려 있습니다.",
+        "tags": [
+          "openness"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-3",
+        "text": "흐름은 아래에서 위로 방향을 바꾼 참이에요.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-4",
+        "text": "올라오는 결이라 오늘 내딛는 한 걸음이 평소보다 가볍습니다.",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-5",
+        "text": "쌓아둔 것들이 이제야 앞으로 나오는 모양이네요.",
+        "tags": [
+          "closure"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-6",
+        "text": "가끔은 나아지는 쪽이 늦게 보이는데, 지난주와 견주면 오늘은 뚜렷한 편이에요.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-7",
+        "text": "생각보다 회복이 빨랐던 구간을 지나왔어요.",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-up-8",
+        "text": "지금은 지난주 어느 날보다 위에 있어서 새로 벌이기에 나쁘지 않습니다.",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-9",
+        "text": "평소라면 망설였을 일에도 오늘은 손이 먼저 나갈 거예요.",
+        "tags": [
+          "confidence"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-10",
+        "text": "낮았던 구간이 오늘 자리에서 완전히 뒤집혔네요.",
+        "tags": [
+          "decision"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-11",
+        "text": "의외지만 이 오름세는 오늘 하루만의 일이 아니에요.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-up-12",
+        "text": "한동안 눌려 있던 쪽이 이미 풀려 있었다는 걸 알아차리게 될 수도 있어요.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "d-rec-up-13",
+        "text": "오르막이 시작된 지점은 오늘보다 앞에 있었습니다.",
+        "tags": [
+          "timing"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-14",
+        "text": "속도가 붙은 만큼, 지난주에 미뤄둔 일부터 꺼내 보세요.",
+        "tags": [
+          "focus"
+        ],
         "reason": "recent"
       }
     ],
     "steady": [
       {
         "id": "d-rec-mid-1",
-        "text": "최근에는 큰 기복 없이 비슷한 온도가 유지되고 있어요.",
-        "tags": ["tempo"],
+        "text": "지난주와 오늘 사이에 이렇다 할 차이는 없어요.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-2",
+        "text": "비슷한 온도가 오늘까지 그대로 이어집니다.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-3",
+        "text": "흔들림이 적어서 오늘은 예측이 잘 서는 편이에요.",
+        "tags": [
+          "confidence"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-4",
+        "text": "평소라면 지루하게 느껴질 평탄함이 지금은 안정에 가깝습니다.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-5",
+        "text": "오르내림이 크지 않아 계획을 그대로 두어도 괜찮아요.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-6",
+        "text": "생각보다 이 잔잔함이 오래 유지되고 있네요.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-mid-7",
+        "text": "고르게 흐르는 자리라 무리해서 바꿀 이유는 없습니다.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-8",
+        "text": "지금까지의 방향은 그대로 두고 속도만 다듬는 시기예요.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-9",
+        "text": "가끔은 아무 일도 없는 하루가 가장 든든하죠.",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-10",
+        "text": "한결같은 결이 오늘 자리까지 닿아 있습니다.",
+        "tags": [
+          "closure"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-11",
+        "text": "의외지만 이런 구간에서 사람 사이 차이가 벌어져요.",
+        "tags": [
+          "distance"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-mid-12",
+        "text": "큰 변화가 없어 보여도 자리 하나가 이미 바뀌어 있던 걸 알아차릴 수 있어요.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "d-rec-mid-13",
+        "text": "리듬이 일정해서 새로 시작하기에도 부담이 적어요.",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-14",
+        "text": "잔잔한 물살처럼 오늘도 같은 속도로 갑니다.",
+        "tags": [
+          "tempo"
+        ],
         "reason": "recent"
       }
     ],
     "falling": [
       {
         "id": "d-rec-down-1",
-        "text": "최근에는 잠시 속도를 늦추는 결이 보여요.",
-        "tags": ["tempo"],
+        "text": "지난주보다 오늘은 반 칸쯤 아래에 있어요.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-2",
+        "text": "내려가는 결이지만 바닥을 치는 자리는 아닙니다.",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-3",
+        "text": "속도를 줄이는 구간이라 지난주보다 덜어내는 쪽이 편해요.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-4",
+        "text": "며칠 전의 높은 자리에서 조금 물러난 모양이네요.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-5",
+        "text": "가끔은 이런 하강이 다음 오르막의 준비가 되죠.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-6",
+        "text": "생각보다 이 내림은 얕은 편이었어요.",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-down-7",
+        "text": "지금은 새로 벌이기보다 그동안 쌓은 것을 지키는 시기입니다.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-8",
+        "text": "평소라면 밀어붙였을 날인데, 오늘은 쉬어도 괜찮아요.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-9",
+        "text": "힘이 빠지는 자리라 지난주처럼 채우기보다 약속을 하나만 남겨 두세요.",
+        "tags": [
+          "distance"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-10",
+        "text": "높았던 구간을 지나 숨을 고르는 중이에요.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-11",
+        "text": "의외지만 이런 날의 판단이 더 정확할 때가 많습니다.",
+        "tags": [
+          "decision"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-down-12",
+        "text": "떨어진 게 아니라 방향이 달라졌다는 걸 알아차리게 될 수도 있어요.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "d-rec-down-13",
+        "text": "낮은 구간을 지나는 중이라 욕심보다 회복이 먼저입니다.",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-14",
+        "text": "무겁게 느껴진다면 지난주보다 할 일 목록을 줄여 두세요.",
+        "tags": [
+          "focus"
+        ],
         "reason": "recent"
       }
     ]
@@ -573,25 +1060,33 @@
       {
         "id": "d-tmr-wood-1",
         "text": "내일은 지금의 결이 조금 더 넓어지는 쪽일 수 있어요.",
-        "tags": ["openness"],
+        "tags": [
+          "openness"
+        ],
         "reason": "element"
       },
       {
         "id": "d-tmr-wood-2",
         "text": "새로 열리는 방향으로 이어질 수 있어요.",
-        "tags": ["initiative"],
+        "tags": [
+          "initiative"
+        ],
         "reason": "element"
       },
       {
         "id": "d-tmr-wood-3",
         "text": "오늘 접어 둔 이야기가 다시 펼쳐지는 결일 수 있어요.",
-        "tags": ["curiosity"],
+        "tags": [
+          "curiosity"
+        ],
         "reason": "element"
       },
       {
         "id": "d-tmr-wood-4",
         "text": "가지를 하나 더 뻗는 쪽으로 결이 기울 수 있어요.",
-        "tags": ["openness"],
+        "tags": [
+          "openness"
+        ],
         "reason": "element"
       }
     ],
@@ -599,25 +1094,33 @@
       {
         "id": "d-tmr-fire-1",
         "text": "속도가 한 뼘 붙는 쪽으로 이어질 수 있어요.",
-        "tags": ["tempo"],
+        "tags": [
+          "tempo"
+        ],
         "reason": "element"
       },
       {
         "id": "d-tmr-fire-2",
         "text": "내일은 사람 쪽으로 결이 열리는 방향일 수 있어요.",
-        "tags": ["connection"],
+        "tags": [
+          "connection"
+        ],
         "reason": "element"
       },
       {
         "id": "d-tmr-fire-3",
         "text": "말수가 늘어나는 쪽으로 흐름이 움직일 수 있어요.",
-        "tags": ["emotion"],
+        "tags": [
+          "emotion"
+        ],
         "reason": "element"
       },
       {
         "id": "d-tmr-fire-4",
         "text": "오늘보다 먼저 움직이게 되는 결일 수 있어요.",
-        "tags": ["initiative"],
+        "tags": [
+          "initiative"
+        ],
         "reason": "element"
       }
     ],
@@ -625,25 +1128,33 @@
       {
         "id": "d-tmr-earth-1",
         "text": "오늘 다져둔 자리를 그대로 이어가게 될 수 있어요.",
-        "tags": ["closure"],
+        "tags": [
+          "closure"
+        ],
         "reason": "element"
       },
       {
         "id": "d-tmr-earth-2",
         "text": "내일은 자리를 지키는 쪽으로 결이 앉을 수 있어요.",
-        "tags": ["patience"],
+        "tags": [
+          "patience"
+        ],
         "reason": "element"
       },
       {
         "id": "d-tmr-earth-3",
         "text": "속도보다 무게가 앞서는 방향일 수 있어요.",
-        "tags": ["focus"],
+        "tags": [
+          "focus"
+        ],
         "reason": "element"
       },
       {
         "id": "d-tmr-earth-4",
         "text": "넓히기보다 안쪽을 채우는 결로 이어질 수 있어요.",
-        "tags": ["reflection"],
+        "tags": [
+          "reflection"
+        ],
         "reason": "element"
       }
     ],
@@ -651,25 +1162,33 @@
       {
         "id": "d-tmr-metal-1",
         "text": "매듭짓고 정리하는 쪽으로 기울 수 있어요.",
-        "tags": ["closure"],
+        "tags": [
+          "closure"
+        ],
         "reason": "element"
       },
       {
         "id": "d-tmr-metal-2",
         "text": "내일은 골라내는 결이 앞으로 올 수 있어요.",
-        "tags": ["decision"],
+        "tags": [
+          "decision"
+        ],
         "reason": "element"
       },
       {
         "id": "d-tmr-metal-3",
         "text": "덜어내는 방향으로 흐름이 돌아설 수 있어요.",
-        "tags": ["focus"],
+        "tags": [
+          "focus"
+        ],
         "reason": "element"
       },
       {
         "id": "d-tmr-metal-4",
         "text": "경계가 또렷해지는 쪽으로 이어질 수 있어요.",
-        "tags": ["decision"],
+        "tags": [
+          "decision"
+        ],
         "reason": "element"
       }
     ],
@@ -677,25 +1196,33 @@
       {
         "id": "d-tmr-water-1",
         "text": "흐름이 한 번 부드럽게 방향을 바꿀 수 있어요.",
-        "tags": ["emotion"],
+        "tags": [
+          "emotion"
+        ],
         "reason": "element"
       },
       {
         "id": "d-tmr-water-2",
         "text": "내일은 마음 쪽이 먼저 움직이는 결일 수 있어요.",
-        "tags": ["emotion"],
+        "tags": [
+          "emotion"
+        ],
         "reason": "element"
       },
       {
         "id": "d-tmr-water-3",
         "text": "천천히 스며드는 방향으로 이어질 수 있어요.",
-        "tags": ["patience"],
+        "tags": [
+          "patience"
+        ],
         "reason": "element"
       },
       {
         "id": "d-tmr-water-4",
         "text": "가라앉혀 두었던 이야기가 떠오르는 쪽일 수 있어요.",
-        "tags": ["reflection"],
+        "tags": [
+          "reflection"
+        ],
         "reason": "element"
       }
     ]

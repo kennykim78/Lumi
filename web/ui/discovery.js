@@ -29,6 +29,7 @@ const PENDING = {
   chips: '11a-context',
   chapter: '11b-chapter',
   switch: '11a-context-switch',
+  recent: 'c4-recent-note',
 };
 
 /** 앵커가 이미 적용된 요소 표식(중복 적용 방지 · 재렌더 안전). */
@@ -257,6 +258,34 @@ export function buildTomorrowNote({ text = '' } = {}) {
 }
 
 /**
+ * C-4 재계산 기억 1줄 — **그래프보다 문장 먼저**(지시서 v7 C-4).
+ *
+ * 과거 7일을 다시 계산해 얻은 추세를 한 문장으로만 말한다. 스파크라인·막대·숫자를 그리지
+ * 않는다(People 상세의 7일 스파크라인은 그 화면 전속 — 여기서 되풀이하면 결과 화면이
+ * 대시보드가 된다). 점수 차·기간 수치도 노출하지 않는다.
+ *
+ * **감시 톤 금지**가 카피 계약이다(지시서 v7 C-4): 사용자를 지켜보다 보고하는 관찰자 어휘
+ * ("최근에는"·"며칠째"·"패턴을 보니")를 쓰지 않고, 지난주와 오늘을 나란히 두는 비교 화법으로
+ * 쓴다. 기계 강제는 콘텐츠 스캔 테스트(web/recentMemory.test.js)가 한다.
+ *
+ * `trend` 는 화면에 보이지 않는다 — data 속성으로만 남겨 근거 추적/테스트에 쓴다
+ * (색·아이콘으로 등급을 암시하지 않는다 · 색 단독 의미전달 금지).
+ *
+ * @param {object} opts
+ * @param {string} opts.text 문장 1줄(content/{locale}/discovery.json `recent.<trend>` 셀)
+ * @param {string} [opts.trend] 'rising'|'steady'|'falling' — data-trend 로만 기록(비노출)
+ * @returns {HTMLElement|null} 블록 또는 null(DOM 부재·빈 텍스트)
+ */
+export function buildRecentNote({ text = '', trend = '' } = {}) {
+  if (!hasDocument() || !text) return null;
+  const wrap = elm('div', 'recent-note');
+  wrap.dataset.compPending = PENDING.recent;
+  if (trend) wrap.dataset.trend = trend;
+  wrap.appendChild(elm('p', 'recent-note__text t-body', text));
+  return wrap;
+}
+
+/**
  * C-6 앵커 하이라이트(컴프 11e · A안 in-place).
  *
  * `root` 안에서 첫 `[data-anchor]` 요소를 찾아 **그 자리에** 종이 톤 강조 클래스를 얹고,
@@ -305,4 +334,11 @@ function findAnchorTarget(root, selector) {
   return root.querySelector(selector);
 }
 
-export default { buildChipGroup, buildContextSwitch, buildWhyFold, buildTomorrowNote, applyAnchor };
+export default {
+  buildChipGroup,
+  buildContextSwitch,
+  buildWhyFold,
+  buildTomorrowNote,
+  buildRecentNote,
+  applyAnchor,
+};
