@@ -452,6 +452,20 @@ export async function loadScenarioPack(locale) {
 }
 
 /**
+ * 발견 경험 팩(CW-C · 통합 도메인 1개). why(C-2 "왜 이렇게 나왔나요" saw/read · 키는
+ * GUIDE §6 reason 소스 10종. 최상위 키가 'reason' 이 아닌 이유는 팩 _comment 참조) ·
+ * recent(C-4 재계산 기억) · tomorrow(C-6 내일 방향 힌트)를 한 파일에 담는다
+ * (팩을 3개로 쪼개면 whitelist/loader/_versions/vi-manifest 를 3배로 만진다 — 계획 §5-5).
+ * 버전 캐시 공유·404 graceful null(호출부가 블록 skip → 결과 화면은 그대로 뜬다).
+ * @param {string} locale 콘텐츠 로케일('ko' | 'vi' …)
+ * @returns {Promise<object|null>} discovery 팩 또는 null
+ */
+export async function loadDiscoveryPack(locale) {
+  const pack = await loadPack(locale, 'discovery');
+  return pack && typeof pack === 'object' && !Array.isArray(pack) ? pack : null;
+}
+
+/**
  * 실제 fetch — 이 모듈(/web/contentClient.js) 기준 상대 해석 → /content/{locale}/{domain}.json.
  * 실패는 전부 null(로그/throw 없음: 콘솔 에러 루프 방지, edit-guard console.log 금지).
  * @param {string} locale 로케일

@@ -1,0 +1,33 @@
+{
+  "_comment": "CW-C discovery pack (vi) — S안(승인): ko 와 구조 동형(오브젝트 셀 {id,text}) + 미번역 스텁. 모든 스텁 경로는 content/vi/_todo-manifest.json 에 등록됨(contract --content-strict). 실번역은 B8. 배열 단위 등록이라 append 증량은 경로를 늘리지 않는다. ★ ko 는 W-C 에서 190셀로 증량하지만 vi 는 스텁 유지 — 데일리 본문에 스텁 문자열이 실제로 뽑히는 사고를 막기 위해 vi 증량은 실번역과 함께만 한다(계획 §5-6). 셀 shape 을 ko 와 동일하게 둔 이유: 렌더러가 문자열/오브젝트 두 형태를 분기하지 않게 하기 위함. (주석에는 스텁 토큰을 그대로 쓰지 않는다 — contract 가 주석 경로까지 미등록 스텁으로 잡는다.)",
+  "why": {
+    "element": {
+      "saw": [{ "id": "d-saw-el-1", "text": "[VI-TODO]" }],
+      "read": [{ "id": "d-read-el-1", "text": "[VI-TODO]" }]
+    },
+    "date": {
+      "saw": [{ "id": "d-saw-dt-1", "text": "[VI-TODO]" }],
+      "read": [{ "id": "d-read-dt-1", "text": "[VI-TODO]" }]
+    },
+    "zodiac": { "saw": [], "read": [] },
+    "numerology": { "saw": [], "read": [] },
+    "hour": { "saw": [], "read": [] },
+    "biorhythm": { "saw": [], "read": [] },
+    "distance": { "saw": [], "read": [] },
+    "recent": { "saw": [], "read": [] },
+    "context": { "saw": [], "read": [] },
+    "combo": { "saw": [], "read": [] }
+  },
+  "recent": {
+    "rising": [{ "id": "d-rec-up-1", "text": "[VI-TODO]" }],
+    "steady": [{ "id": "d-rec-mid-1", "text": "[VI-TODO]" }],
+    "falling": [{ "id": "d-rec-down-1", "text": "[VI-TODO]" }]
+  },
+  "tomorrow": {
+    "wood": [{ "id": "d-tmr-wood-1", "text": "[VI-TODO]" }],
+    "fire": [{ "id": "d-tmr-fire-1", "text": "[VI-TODO]" }],
+    "earth": [{ "id": "d-tmr-earth-1", "text": "[VI-TODO]" }],
+    "metal": [{ "id": "d-tmr-metal-1", "text": "[VI-TODO]" }],
+    "water": [{ "id": "d-tmr-water-1", "text": "[VI-TODO]" }]
+  }
+}

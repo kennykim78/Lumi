@@ -24,6 +24,20 @@
       "steadyHigh",
       "steadyLow"
     ],
+    "discovery.json": [
+      "recent.falling",
+      "recent.rising",
+      "recent.steady",
+      "tomorrow.earth",
+      "tomorrow.fire",
+      "tomorrow.metal",
+      "tomorrow.water",
+      "tomorrow.wood",
+      "why.date.read",
+      "why.date.saw",
+      "why.element.read",
+      "why.element.saw"
+    ],
     "legal.json": [
       "privacy.intro",
       "privacy.reviewNotice",

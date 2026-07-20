@@ -1315,5 +1315,1418 @@
     "band": "caution",
     "persona": "general",
     "text": "어깨와 목이 뭉치기 쉬운 하루입니다. 자주 일어나 가볍게 풀어주세요."
+  },
+  {
+    "id": "f_overall_good_general_13",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "혹시 아침부터 일이 한 번에 두 개씩 풀리진 않았나요? 오늘 날짜의 흐름이 당신 쪽으로 반 발짝 다가와 있어요. 미뤄 둔 것 중 가장 작은 하나를 먼저 해 보세요.",
+    "observe": "혹시 아침부터 일이 한 번에 두 개씩 풀리진 않았나요? 오늘 날짜의 흐름이 당신 쪽으로 반 발짝 다가와 있어요.",
+    "advise": "미뤄 둔 것 중 가장 작은 하나를 먼저 해 보세요.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_overall_good_general_14",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "가끔은 애쓰지 않은 쪽이 더 잘 굴러가는 날이 있어요. 오늘이 그런 결이라, 힘을 준 곳보다 놓아 둔 곳이 먼저 열립니다. 붙잡고 있던 계획 하나만 그대로 둬 보세요.",
+    "observe": "가끔은 애쓰지 않은 쪽이 더 잘 굴러가는 날이 있어요. 오늘이 그런 결이라, 힘을 준 곳보다 놓아 둔 곳이 먼저 열립니다.",
+    "advise": "붙잡고 있던 계획 하나만 그대로 둬 보세요.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_overall_good_general_15",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "의외지만 오늘의 좋은 소식은 큰 자리가 아니라 스쳐 지나는 자리에서 와요. 하루의 결이 가벼운 접촉 쪽으로 열려 있거든요. 짧은 인사 하나를 먼저 건네 보세요.",
+    "observe": "의외지만 오늘의 좋은 소식은 큰 자리가 아니라 스쳐 지나는 자리에서 와요. 하루의 결이 가벼운 접촉 쪽으로 열려 있거든요.",
+    "advise": "짧은 인사 하나를 먼저 건네 보세요.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_overall_good_general_16",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "지금은 무언가를 시작하기에 딱 좋은 온도예요. 개인 흐름 수가 문을 여는 자리에 와 있어요. 궁금했던 것 하나만 꺼내 보세요.",
+    "observe": "지금은 무언가를 시작하기에 딱 좋은 온도예요. 개인 흐름 수가 문을 여는 자리에 와 있어요.",
+    "advise": "궁금했던 것 하나만 꺼내 보세요.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_overall_good_general_17",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "평소라면 망설였을 제안이 오늘은 가볍게 느껴질 수 있어요. 판단의 리듬이 한 칸 앞서 있거든요. 답을 미루지 말고 오늘 안에 골라 보세요.",
+    "observe": "평소라면 망설였을 제안이 오늘은 가볍게 느껴질 수 있어요. 판단의 리듬이 한 칸 앞서 있거든요.",
+    "advise": "답을 미루지 말고 오늘 안에 골라 보세요.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_good_general_18",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "요즘 잘 안 풀린다고 느꼈다면, 방향이 벌써 바뀌어 있던 걸 오늘 알아차리게 될 수도 있어요. 최근의 흐름이 조용히 올라오는 구간을 지나거든요. 지난주에 접어 둔 메모를 다시 펼쳐 보세요.",
+    "observe": "요즘 잘 안 풀린다고 느꼈다면, 방향이 벌써 바뀌어 있던 걸 오늘 알아차리게 될 수도 있어요. 최근의 흐름이 조용히 올라오는 구간을 지나거든요.",
+    "advise": "지난주에 접어 둔 메모를 다시 펼쳐 보세요.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_overall_good_general_19",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "생각보다 오늘의 하이라이트는 낮이 아니라 해가 기울 무렵일 수 있어요. 좋은 기운이 늦은 시간대에 몰려 있거든요. 중요한 통화 하나를 저녁으로 미뤄 보세요.",
+    "observe": "생각보다 오늘의 하이라이트는 낮이 아니라 해가 기울 무렵일 수 있어요. 좋은 기운이 늦은 시간대에 몰려 있거든요.",
+    "advise": "중요한 통화 하나를 저녁으로 미뤄 보세요.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_overall_good_general_20",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "아침 첫 십오 분이 오늘 하루의 속도를 정합니다. 시작의 결이 앞자리에 와 있는 날이거든요. 눈뜨자마자 할 일 하나만 정해 두세요.",
+    "observe": "아침 첫 십오 분이 오늘 하루의 속도를 정합니다. 시작의 결이 앞자리에 와 있는 날이거든요.",
+    "advise": "눈뜨자마자 할 일 하나만 정해 두세요.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_mid_general_13",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "혹시 오늘, 크게 좋지도 나쁘지도 않은 자리에 머물러 있진 않나요? 하루의 축이 가운데로 모여 있는 구간이에요. 큰 결정 하나는 내일로 미뤄 보세요.",
+    "observe": "혹시 오늘, 크게 좋지도 나쁘지도 않은 자리에 머물러 있진 않나요? 하루의 축이 가운데로 모여 있는 구간이에요.",
+    "advise": "큰 결정 하나는 내일로 미뤄 보세요.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_overall_mid_general_14",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "가끔은 아무 일 없는 하루가 가장 든든해요. 오늘의 리듬이 평평하게 이어지거든요. 미뤄 둔 정리 하나만 꺼내 보세요.",
+    "observe": "가끔은 아무 일 없는 하루가 가장 든든해요. 오늘의 리듬이 평평하게 이어지거든요.",
+    "advise": "미뤄 둔 정리 하나만 꺼내 보세요.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_overall_mid_general_15",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "오히려 계획이 헐거울수록 편한 날이에요. 흐름이 촘촘한 일정보다 여백에 잘 붙거든요. 오후 한 칸은 비워 두세요.",
+    "observe": "오히려 계획이 헐거울수록 편한 날이에요. 흐름이 촘촘한 일정보다 여백에 잘 붙거든요.",
+    "advise": "오후 한 칸은 비워 두세요.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_overall_mid_general_16",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "지금은 속도를 올리는 자리가 아니라 유지하는 자리예요. 개인 흐름 수가 고르게 퍼져 있어요. 어제 하던 방식 그대로 둬 보세요.",
+    "observe": "지금은 속도를 올리는 자리가 아니라 유지하는 자리예요. 개인 흐름 수가 고르게 퍼져 있어요.",
+    "advise": "어제 하던 방식 그대로 둬 보세요.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_overall_mid_general_17",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "평소라면 지나쳤을 작은 신호가 오늘은 눈에 들어와요. 감각의 결이 조금 예민한 쪽으로 이어졌거든요. 마음에 걸린 것 하나만 적어 두세요.",
+    "observe": "평소라면 지나쳤을 작은 신호가 오늘은 눈에 들어와요. 감각의 결이 조금 예민한 쪽으로 이어졌거든요.",
+    "advise": "마음에 걸린 것 하나만 적어 두세요.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_mid_general_18",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "요즘 제자리인 것 같았다면, 반쯤 와 있던 자신을 오늘 알아차릴 수도 있어요. 최근의 흐름이 천천히 쌓이는 구간이거든요. 한 달 전의 나와 지금을 나란히 놓아 보세요.",
+    "observe": "요즘 제자리인 것 같았다면, 반쯤 와 있던 자신을 오늘 알아차릴 수도 있어요. 최근의 흐름이 천천히 쌓이는 구간이거든요.",
+    "advise": "한 달 전의 나와 지금을 나란히 놓아 보세요.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_overall_mid_general_19",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "생각보다 오늘 기억에 남는 건 큰 일정이 아니라 이동하는 십 분일 수 있어요. 흐름이 사이 시간에 머무는 날이거든요. 그 십 분에 들을 음악 하나만 골라 두세요.",
+    "observe": "생각보다 오늘 기억에 남는 건 큰 일정이 아니라 이동하는 십 분일 수 있어요. 흐름이 사이 시간에 머무는 날이거든요.",
+    "advise": "그 십 분에 들을 음악 하나만 골라 두세요.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_overall_mid_general_20",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "점심 이후의 공기가 오늘의 분위기를 정합니다. 기운이 후반에 자리를 잡는 날이거든요. 오후 첫 삼십 분은 가볍게 시작해 보세요.",
+    "observe": "점심 이후의 공기가 오늘의 분위기를 정합니다. 기운이 후반에 자리를 잡는 날이거든요.",
+    "advise": "오후 첫 삼십 분은 가볍게 시작해 보세요.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_caution_general_13",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "혹시 오늘, 하려던 말이 자꾸 목에서 걸리진 않나요? 하루의 결이 조금 뻑뻑한 구간을 지나요. 급한 답장 하나는 한 시간만 묵혀 보세요.",
+    "observe": "혹시 오늘, 하려던 말이 자꾸 목에서 걸리진 않나요? 하루의 결이 조금 뻑뻑한 구간을 지나요.",
+    "advise": "급한 답장 하나는 한 시간만 묵혀 보세요.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_overall_caution_general_14",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "가끔은 멈춰 있는 게 앞으로 가는 방법이에요. 오늘은 속도보다 방향이 흔들리는 결이거든요. 새로 벌이는 일 하나는 내일로 넘겨 보세요.",
+    "observe": "가끔은 멈춰 있는 게 앞으로 가는 방법이에요. 오늘은 속도보다 방향이 흔들리는 결이거든요.",
+    "advise": "새로 벌이는 일 하나는 내일로 넘겨 보세요.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_overall_caution_general_15",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "의외지만 오늘 가장 지치게 하는 건 큰 일이 아니라 사소한 결정들이에요. 판단의 축이 잘게 흩어져 있거든요. 점심 메뉴 같은 건 옆 사람에게 맡겨 보세요.",
+    "observe": "의외지만 오늘 가장 지치게 하는 건 큰 일이 아니라 사소한 결정들이에요. 판단의 축이 잘게 흩어져 있거든요.",
+    "advise": "점심 메뉴 같은 건 옆 사람에게 맡겨 보세요.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_overall_caution_general_16",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "지금은 넓히기보다 좁히기 좋은 자리예요. 개인 흐름 수가 정리 쪽을 가리켜요. 벌려 둔 것 중 하나만 닫고 일어나세요.",
+    "observe": "지금은 넓히기보다 좁히기 좋은 자리예요. 개인 흐름 수가 정리 쪽을 가리켜요.",
+    "advise": "벌려 둔 것 중 하나만 닫고 일어나세요.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_overall_caution_general_17",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "평소라면 웃어넘겼을 말이 오늘은 조금 길게 남아요. 마음의 온도가 평소보다 낮게 흐르거든요. 무거운 대화는 내일로 옮겨 보세요.",
+    "observe": "평소라면 웃어넘겼을 말이 오늘은 조금 길게 남아요. 마음의 온도가 평소보다 낮게 흐르거든요.",
+    "advise": "무거운 대화는 내일로 옮겨 보세요.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_caution_general_18",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "요즘 계속 힘들었다면, 어제부터 흐름이 돌아서 있던 걸 알아차리게 될 수도 있어요. 낮은 구간의 끝자락을 지나는 중이거든요. 오늘은 버티는 것 하나만 남겨 두세요.",
+    "observe": "요즘 계속 힘들었다면, 어제부터 흐름이 돌아서 있던 걸 알아차리게 될 수도 있어요. 낮은 구간의 끝자락을 지나는 중이거든요.",
+    "advise": "오늘은 버티는 것 하나만 남겨 두세요.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_overall_caution_general_19",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "뜻밖에 오늘의 고비는 아침이 아니라 해 질 무렵에 옵니다. 기운이 후반에 얕아지는 날이거든요. 중요한 일은 오전에 끝내 두세요.",
+    "observe": "뜻밖에 오늘의 고비는 아침이 아니라 해 질 무렵에 옵니다. 기운이 후반에 얕아지는 날이거든요.",
+    "advise": "중요한 일은 오전에 끝내 두세요.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_overall_caution_general_20",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "퇴근 직전 십오 분이 오늘의 갈림길이에요. 마무리의 결이 흐려지기 쉬운 날이거든요. 딱 하나만 마무리하고 나머지는 미뤄 보세요.",
+    "observe": "퇴근 직전 십오 분이 오늘의 갈림길이에요. 마무리의 결이 흐려지기 쉬운 날이거든요.",
+    "advise": "딱 하나만 마무리하고 나머지는 미뤄 보세요.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_good_general_13",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "혹시 말을 꺼내기도 전에 상대가 먼저 끄덕이진 않았나요? 판단의 흐름이 서로 맞물리는 날이에요. 미뤄 둔 제안 하나를 먼저 꺼내 보세요.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_work_good_general_14",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "가끔은 준비보다 타이밍이 일을 끝냅니다. 오늘은 결정의 리듬이 앞서 있거든요. 완벽하지 않아도 초안 그대로 넘겨 보세요.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_work_good_general_15",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "의외지만 오늘 가장 큰 성과는 새 일이 아니라 묵혀 둔 일에서 나와요. 흐름이 밀린 쪽을 먼저 훑거든요. 목록 맨 아래 것부터 열어 보세요.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_work_good_general_16",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "지금은 혼자 파고드는 것보다 물어보는 쪽이 빨라요. 개인 흐름 수가 연결을 가리켜요. 막힌 부분 하나만 옆자리에 꺼내 보세요.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_work_good_general_17",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "평소라면 길어졌을 회의가 오늘은 짧게 끝나요. 판단의 축이 또렷하게 서 있거든요. 첫 문장만 결론으로 시작해 보세요.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_good_general_18",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "요즘 성과가 안 보였다면, 쌓여 있던 것이 오늘 한 번에 드러날 수도 있어요. 최근의 흐름이 결과로 넘어가는 구간이거든요. 지난달 기록을 한 장으로 정리해 보세요.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_work_good_general_19",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "생각보다 오늘의 승부처는 오후가 아니라 출근 직후 삼십 분일 수 있어요. 좋은 기운이 이른 시간에 몰려 있거든요. 가장 어려운 일을 아침에 먼저 해 보세요.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_work_good_general_20",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "보고 직전의 삼 분이 오늘 하루를 정합니다. 결단의 결이 앞자리에 와 있는 날이거든요. 말할 순서를 셋만 적어 두세요.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_mid_general_13",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "혹시 일이 줄지도 늘지도 않은 채 그대로인가요? 업무의 축이 가운데 머무는 구간이에요. 새로 벌이기보다 하나만 끝까지 밀어 보세요.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_work_mid_general_14",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "가끔은 티 안 나는 정리가 다음 주를 살립니다. 오늘의 리듬이 잔잔하게 이어지거든요. 어질러 둔 파일 하나만 정리해 두세요.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_work_mid_general_15",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "오히려 바쁘지 않은 날이 실수가 나기 쉬워요. 집중의 결이 느슨하게 풀리는 구간이거든요. 보내기 전에 한 번만 다시 읽어 보세요.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_work_mid_general_16",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "지금은 속도를 겨루는 자리가 아니에요. 개인 흐름 수가 균형 쪽에 서 있어요. 오늘 목표는 셋이 아니라 하나로 줄여 보세요.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_work_mid_general_17",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "평소라면 그냥 넘겼을 문장이 오늘은 다르게 읽혀요. 판단의 온도가 조금 낮게 흐르거든요. 애매한 문장은 되묻고 넘어가세요.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_mid_general_18",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "요즘 제자리걸음 같았다면, 방식이 벌써 바뀌어 있던 걸 오늘 알게 될 수도 있어요. 최근의 흐름이 조용히 자리를 옮기는 중이거든요. 한 달 전 방식과 지금을 견줘 보세요.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_work_mid_general_19",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "생각보다 오늘 시간을 먹는 건 큰 업무가 아니라 회신 몇 줄일 수 있어요. 흐름이 잔손에 오래 붙거든요. 답장은 한 번에 모아서 보내 보세요.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_work_mid_general_20",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "점심 이후 첫 삼십 분이 오늘의 온도를 정합니다. 오후의 결이 천천히 데워지는 날이거든요. 그 시간엔 가벼운 일부터 손대 보세요.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_caution_general_13",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "혹시 한 문장을 여러 번 고쳐 쓰고 있진 않나요? 판단의 결이 매끄럽지 않은 구간이에요. 완성보다 마감 시각을 먼저 정해 두세요.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_work_caution_general_14",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "가끔은 손을 떼는 게 최선입니다. 오늘은 밀어붙일수록 되돌아오는 리듬이거든요. 오늘 안 되는 건 내일로 넘겨 보세요.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_work_caution_general_15",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "의외지만 오늘 발목을 잡는 건 어려운 일이 아니라 익숙한 일이에요. 손에 익은 곳에서 결이 헐거워지거든요. 늘 하던 작업일수록 한 번 더 확인해 보세요.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_work_caution_general_16",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "지금은 새 약속을 늘리기 어려운 자리예요. 개인 흐름 수가 정리를 가리켜요. 새 일정 하나는 다음 주로 미뤄 보세요.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_work_caution_general_17",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "평소라면 가볍게 넘겼을 지적이 오늘은 길게 남아요. 마음의 축이 예민한 쪽으로 기울었거든요. 답은 하루 묵혔다가 해 보세요.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_caution_general_18",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "요즘 계속 부딪혔다면, 방향이 벌써 바뀌어 있던 걸 오늘 알아차릴 수도 있어요. 힘든 구간의 끝을 지나는 중이거든요. 지난 회의록을 한 번만 다시 읽어 보세요.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_work_caution_general_19",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "뜻밖에 오늘의 고비는 마감이 아니라 그 직전의 회신 하나예요. 흐름이 마지막 단계에서 얕아지거든요. 보내기 버튼 앞에서 한 박자만 쉬어 보세요.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_work_caution_general_20",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "회의 시작 오 분이 오늘의 분위기를 정합니다. 말의 결이 초반에 굳는 날이거든요. 첫 발언은 짧게 하나만 남겨 보세요.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_good_general_13",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "혹시 미뤄 둔 정산이나 환급이 떠오르진 않았나요? 돈의 흐름이 되돌아오는 쪽으로 열려 있어요. 잊고 있던 항목 하나를 찾아 보세요.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_money_good_general_14",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "가끔은 아끼는 것보다 정리하는 게 이득입니다. 오늘의 리듬이 흩어진 것을 모으기 좋거든요. 구독 목록을 한 번만 훑어 보세요.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_money_good_general_15",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "의외지만 오늘의 이득은 버는 쪽이 아니라 덜 쓰는 쪽에서 와요. 흐름이 새는 곳을 먼저 비추거든요. 자동 결제 하나만 멈춰 보세요.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_money_good_general_16",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "지금은 계획을 세우기 좋은 온도예요. 개인 흐름 수가 셈이 밝은 자리에 와 있어요. 다음 달 예산을 한 장으로 적어 보세요.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_money_good_general_17",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "평소라면 망설였을 지출이 오늘은 명분이 섭니다. 판단의 축이 또렷하게 서 있거든요. 오래 고민하던 것 하나만 골라 보세요.",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_good_general_18",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "요즘 모이는 게 없다고 느꼈다면, 줄어 있던 지출을 오늘 알아차리게 될 수도 있어요. 최근의 흐름이 조용히 정리되는 구간이거든요. 지난달 내역을 한 번 펼쳐 보세요.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_money_good_general_19",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "생각보다 오늘의 기회는 큰 결정이 아니라 짧은 통화에서 옵니다. 좋은 소식이 사이 시간에 붙거든요. 미뤄 둔 문의 전화를 오전에 걸어 보세요.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_money_good_general_20",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "장바구니를 닫는 순간이 오늘의 갈림길이에요. 셈의 결이 마지막에 또렷해지는 날이거든요. 담아 둔 것 중 하나만 남겨 보세요.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_mid_general_13",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "혹시 큰 지출도 수입도 없이 하루가 지나가고 있진 않나요? 돈의 축이 가운데 머무는 구간이에요. 오늘은 새 계약보다 기록을 남겨 두세요.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_money_mid_general_14",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "가끔은 아무것도 안 하는 게 가장 이득입니다. 오늘의 리듬이 평평하게 이어지거든요. 망설이는 결제 하나는 하루만 미뤄 보세요.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_money_mid_general_15",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "오히려 작은 금액에서 마음이 흔들리는 날이에요. 판단의 결이 잔돈 쪽에 오래 머물거든요. 만 원 이하는 고민 없이 넘겨 보세요.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_money_mid_general_16",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "지금은 늘리기보다 지키기 좋은 자리예요. 개인 흐름 수가 균형을 가리켜요. 잔고를 한 번만 눈으로 확인해 두세요.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_money_mid_general_17",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "평소라면 그냥 샀을 것이 오늘은 한 번 더 생각납니다. 셈의 온도가 차분하게 내려와 있거든요. 그 망설임을 그대로 믿어 보세요.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_mid_general_18",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "요즘 그대로인 것 같았다면, 습관이 벌써 바뀌어 있던 걸 오늘 알아차릴 수도 있어요. 최근의 흐름이 천천히 자리를 잡는 중이거든요. 석 달 치 지출을 나란히 놓아 보세요.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_money_mid_general_19",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "생각보다 오늘 돈이 새는 건 큰 결제가 아니라 반복되는 몇 백 원일 수 있어요. 흐름이 잔손에 오래 붙거든요. 자동 이체 목록을 한 번만 열어 보세요.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_money_mid_general_20",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "월급날 다음 날의 아침이 오늘의 기준선이에요. 셈의 결이 초반에 정해지는 날이거든요. 오늘 쓸 한도를 먼저 정해 두세요.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_caution_general_13",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "혹시 계산이 자꾸 한 번에 맞지 않나요? 셈의 결이 살짝 어긋나는 구간이에요. 큰 금액은 한 번 더 확인하고 넘기세요.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_money_caution_general_14",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "가끔은 사지 않는 게 가장 큰 이득입니다. 오늘은 지출이 마음보다 빨리 나가는 리듬이거든요. 오늘 담은 건 하루만 재워 보세요.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_money_caution_general_15",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "의외지만 오늘 지갑을 여는 건 필요가 아니라 기분이에요. 감정의 축이 소비 쪽으로 기울었거든요. 기분이 올라올 때는 결제창을 닫고 일어나세요.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_money_caution_general_16",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "지금은 빌려주고 빌리기 어려운 자리예요. 개인 흐름 수가 경계를 가리켜요. 돈 이야기는 다음 주로 미뤄 보세요.",
+    "tags": [
+      "distance"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_money_caution_general_17",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "평소라면 넘겼을 조건이 오늘은 눈에 걸립니다. 판단의 온도가 낮게 흐르는 날이거든요. 걸리는 문장이 있으면 서명을 미뤄 보세요.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_caution_general_18",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "요즘 계속 새는 것 같았다면, 한 곳으로 몰려 있던 항목을 오늘 알게 될 수도 있어요. 최근의 흐름이 원인을 드러내는 구간이거든요. 큰 항목 셋만 골라 적어 보세요.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_money_caution_general_19",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "뜻밖에 오늘 부담이 되는 건 큰 결제가 아니라 늦은 밤의 작은 주문이에요. 흐름이 늦은 시간에 헐거워지거든요. 밤에는 장바구니만 담고 그대로 둬 보세요.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_money_caution_general_20",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "결제창 앞의 삼 초가 오늘의 갈림길이에요. 셈의 결이 마지막 순간에 흔들리는 날이거든요. 그 삼 초만 세고 나서 눌러 보세요.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_good_general_13",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "혹시 별것 아닌 말에 마음이 오래 머물진 않았나요? 두 사람 사이의 온도가 한 칸 올라와 있어요. 저녁에 그 말을 한 번만 꺼내 보세요.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_love_good_general_14",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "가끔은 준비한 말보다 툭 나온 말이 잘 닿습니다. 마음의 리듬이 가볍게 열려 있거든요. 다듬지 말고 그대로 보내 보세요.",
+    "tags": [
+      "openness"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_love_good_general_15",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "의외지만 오늘 마음이 움직이는 건 큰 계획이 아니라 사소한 기억이에요. 흐름이 지난 장면에 붙거든요. 예전 사진 하나를 함께 꺼내 보세요.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_love_good_general_16",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "지금은 먼저 다가가기 좋은 온도예요. 개인 흐름 수가 연결을 가리켜요. 망설이던 연락 하나를 오늘 보내 보세요.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_love_good_general_17",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "평소라면 어색했을 칭찬이 오늘은 자연스러워요. 말의 결이 부드럽게 이어지거든요. 고마운 것 하나만 소리 내어 말해 보세요.",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_good_general_18",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "요즘 멀어진 것 같았다면, 벌써 가까워져 있던 거리를 오늘 알아차릴 수도 있어요. 두 사람의 거리가 조용히 줄어드는 구간이거든요. 최근에 주고받은 대화를 다시 읽어 보세요.",
+    "tags": [
+      "distance"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_love_good_general_19",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "생각보다 오늘 기억에 남는 건 만남이 아니라 헤어지기 직전의 몇 초일 수 있어요. 마음의 결이 마지막에 또렷해지거든요. 인사만은 서두르지 말아 보세요.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_love_good_general_20",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "잠들기 전 십 분이 오늘의 온도를 정합니다. 감정의 축이 늦은 시간에 부드러워지는 날이거든요. 자기 전에 한 줄만 남겨 보세요.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_mid_general_13",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "혹시 딱히 나쁘지도 좋지도 않은 거리에 머물러 있진 않나요? 두 사람의 축이 가운데 놓인 구간이에요. 큰 이야기는 다음으로 미뤄 보세요.",
+    "tags": [
+      "distance"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_love_mid_general_14",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "가끔은 아무 말 없이 곁에 있는 게 대화입니다. 마음의 리듬이 잔잔하게 흐르거든요. 오늘은 말을 채우지 말고 그대로 둬 보세요.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_love_mid_general_15",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "오히려 애쓸수록 어색해지는 날이에요. 마음의 결이 자연스러움 쪽에 붙거든요. 계획한 이벤트 하나는 접어 두세요.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_love_mid_general_16",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "지금은 확인하기보다 기다리기 좋은 자리예요. 개인 흐름 수가 여백을 가리켜요. 답장이 늦어도 한 번은 기다려 보세요.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_love_mid_general_17",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "평소라면 웃어넘겼을 말투가 오늘은 조금 길게 남아요. 감정의 온도가 예민하게 흐르거든요. 마음에 걸린 건 오늘 말고 내일 물어 보세요.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_mid_general_18",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "요즘 그대로인 것 같았다면, 벌써 편해져 있던 사이를 오늘 알게 될 수도 있어요. 두 사람의 결이 조용히 익어 가는 중이거든요. 처음 만났을 때와 지금을 나란히 떠올려 보세요.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_love_mid_general_19",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "생각보다 오늘 마음이 움직이는 건 저녁이 아니라 낮의 짧은 연락일 수 있어요. 흐름이 이른 시간에 열려 있거든요. 점심 무렵에 한 줄만 보내 보세요.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_love_mid_general_20",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "함께 걷는 십 분이 오늘의 대화를 정합니다. 말의 결이 나란히 있을 때 풀리는 날이거든요. 마주 앉기보다 옆에서 걸어 보세요.",
+    "tags": [
+      "openness"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_caution_general_13",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "혹시 같은 말을 두 번 설명하고 있진 않나요? 말의 결이 서로 어긋나는 구간이에요. 긴 설명은 내일로 넘겨 보세요.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_love_caution_general_14",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "가끔은 침묵이 가장 안전한 대답입니다. 오늘은 말이 마음보다 빨리 나가는 리듬이거든요. 하고 싶은 말 하나는 접어 두세요.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_love_caution_general_15",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "의외지만 오늘 서운함은 큰 사건이 아니라 답장 속도에서 옵니다. 마음의 축이 사소한 신호에 예민해지거든요. 답이 늦어도 이유를 먼저 묻지 말아 보세요.",
+    "tags": [
+      "distance"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_love_caution_general_16",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "지금은 결론을 내기 어려운 자리예요. 개인 흐름 수가 정리보다 여백을 가리켜요. 관계 이야기는 주말로 미뤄 보세요.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_love_caution_general_17",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "평소라면 아무렇지 않았을 농담이 오늘은 다르게 들려요. 감정의 온도가 낮게 흐르는 날이거든요. 오늘 들은 말은 하루만 재워 보세요.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_caution_general_18",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "요즘 계속 어긋났다면, 결이 벌써 돌아서 있던 걸 오늘 알아차릴 수도 있어요. 두 사람의 구간이 바뀌는 자리를 지나거든요. 최근에 잘 맞았던 순간 하나만 떠올려 보세요.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_love_caution_general_19",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "뜻밖에 오늘 부딪히기 쉬운 시간은 저녁이에요. 마음의 기운이 늦은 시간에 얕아지거든요. 중요한 대화는 낮에 나눠 보세요.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_love_caution_general_20",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "전화를 끊기 직전의 한마디가 오늘 오래 남습니다. 마무리의 결이 또렷한 날이거든요. 마지막 말은 부드러운 것으로 골라 보세요.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_good_general_13",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "혹시 계단이 평소보다 짧게 느껴지진 않았나요? 몸의 리듬이 위쪽으로 올라와 있어요. 미뤄 둔 운동 하나를 가볍게 시작해 보세요.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_health_good_general_14",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "가끔은 몸이 마음보다 먼저 준비됩니다. 오늘의 결이 회복 쪽으로 열려 있거든요. 하고 싶던 것 하나만 몸으로 해 보세요.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_health_good_general_15",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "의외지만 오늘 몸을 살리는 건 운동이 아니라 물 한 잔이에요. 흐름이 작은 습관에 잘 붙거든요. 한 시간에 한 번씩 물을 채워 보세요.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_health_good_general_16",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "지금은 조금 무리해도 잘 회복되는 온도예요. 개인 흐름 수가 활력을 가리켜요. 평소보다 한 정거장 먼저 내려 보세요.",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_health_good_general_17",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "평소라면 귀찮았을 스트레칭이 오늘은 시원해요. 몸의 축이 부드럽게 풀리는 날이거든요. 자기 전에 오 분만 늘려 보세요.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_good_general_18",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "요즘 계속 피곤했다면, 나아지고 있던 몸을 오늘 알아차리게 될 수도 있어요. 회복의 흐름이 조용히 올라오는 구간이거든요. 지난주의 몸과 오늘을 견줘 보세요.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_health_good_general_19",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "생각보다 오늘 컨디션이 좋은 시간은 아침이 아니라 늦은 오후예요. 기운이 후반에 올라오거든요. 운동은 해 질 무렵으로 미뤄 보세요.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_health_good_general_20",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "점심 직후의 십 분이 오늘 몸의 방향을 정합니다. 소화의 결이 초반에 정해지는 날이거든요. 앉기 전에 잠깐만 걸어 보세요.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_mid_general_13",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "혹시 딱히 아프지도 개운하지도 않나요? 몸의 축이 가운데 머무는 구간이에요. 새 운동보다 하던 것만 이어 보세요.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_health_mid_general_14",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "가끔은 쉬는 것도 훈련입니다. 오늘의 리듬이 평평하게 흐르거든요. 예정된 운동 하나는 가볍게 줄여 보세요.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_health_mid_general_15",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "오히려 잘 쉬었는데 더 무거운 날이 있어요. 회복의 결이 천천히 도는 구간이거든요. 눕기보다 십 분만 걸어 보세요.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_health_mid_general_16",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "지금은 늘리기보다 지키기 좋은 자리예요. 개인 흐름 수가 균형을 가리켜요. 자는 시간만 어제와 똑같이 맞춰 보세요.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_health_mid_general_17",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "평소라면 신경 쓰지 않았을 뻐근함이 오늘은 느껴져요. 몸의 온도가 예민하게 흐르거든요. 걸리는 곳 하나만 풀고 넘어가세요.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_mid_general_18",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "요즘 그대로인 것 같았다면, 붙어 있던 체력을 오늘 알아차릴 수도 있어요. 최근의 흐름이 천천히 쌓이는 중이거든요. 한 달 전의 숨과 지금을 견줘 보세요.",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_health_mid_general_19",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "생각보다 오늘 피로가 오는 시간은 밤이 아니라 늦은 오전이에요. 기운이 중반에 한 번 꺼지거든요. 그 무렵에 십 분만 눈을 감아 보세요.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_health_mid_general_20",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "출근길의 십 분이 오늘 몸의 온도를 정합니다. 하루의 결이 이동 중에 정해지는 날이거든요. 한 정거장만 걸어 보세요.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_caution_general_13",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "혹시 눈이 먼저 뻑뻑해지진 않았나요? 몸의 결이 아래쪽으로 내려간 구간이에요. 화면 보는 시간을 한 시간만 줄여 보세요.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_health_caution_general_14",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "가끔은 아무것도 안 하는 게 회복입니다. 오늘은 쓸수록 더 비는 리듬이거든요. 약속 하나는 다음으로 미뤄 보세요.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_health_caution_general_15",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "의외지만 오늘 몸을 무겁게 하는 건 일이 아니라 늦은 밤의 화면이에요. 흐름이 잠 쪽에서 얕아지거든요. 오늘만 삼십 분 먼저 불을 꺼 보세요.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_health_caution_general_16",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "지금은 새로 시작하기 어려운 자리예요. 개인 흐름 수가 회복을 가리켜요. 새 운동 계획은 다음 주로 넘겨 보세요.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_health_caution_general_17",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "평소라면 괜찮았을 카페인이 오늘은 오래 남아요. 몸의 온도가 예민하게 흐르는 날이거든요. 오후 커피 한 잔은 물로 바꿔 보세요.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_caution_general_18",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "요즘 계속 무거웠다면, 벌써 시작돼 있던 회복을 오늘 알게 될 수도 있어요. 낮은 구간의 끝자락을 지나는 중이거든요. 오늘은 버티는 것 하나만 남겨 두세요.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_health_caution_general_19",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "뜻밖에 오늘 지치는 시간은 저녁이 아니라 점심 직후예요. 기운이 중반에 한 번 내려앉거든요. 그 시간엔 무거운 일을 미뤄 보세요.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_health_caution_general_20",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "잠자리에 드는 순간이 오늘의 마무리예요. 회복의 결이 늦은 시간에 정해지는 날이거든요. 머리맡의 화면 하나만 치우고 누우세요.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "element"
   }
 ]

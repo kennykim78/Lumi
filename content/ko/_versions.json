@@ -1,5 +1,5 @@
 {
-  "fortune": 3,
+  "fortune": 4,
   "chemistry": 3,
   "actions": 1,
   "lucky": 2,
@@ -9,7 +9,8 @@
   "report": 8,
   "timeline": 3,
   "delta": 1,
-  "daily-people": 3,
+  "daily-people": 4,
+  "discovery": 1,
   "legal": 2,
   "saju": 4,
   "starsign": 1,

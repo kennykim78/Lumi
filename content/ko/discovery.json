@@ -1,0 +1,129 @@
+{
+  "_comment": "CW-C 발견 경험 통합 도메인(계획 §5-5). W0 = 뼈대 + 최소 시드(본집필 190셀은 W-C C-2b). 세 블록: why(C-2 '왜 이렇게 나왔나요' 3줄 중 saw/read 2줄 · 키 = GUIDE §6 reason 소스 10종) · recent(C-4 재계산 기억) · tomorrow(C-6 내일 방향 힌트). ★ 최상위 키가 계획서의 'reason' 이 아니라 'why' 인 이유: 셀 스키마 필드명 reason 과 충돌해 contract 가 최상위 오브젝트를 '셀'로 오인, reason=[object Object] 스키마 위반을 냈다(실측). 규약 — ① '왜 오늘만' 종결구는 콘텐츠가 아니라 i18n 고정 문구(discovery.why.closing) ② tomorrow 셀은 '오늘은 여기까지' 같은 접두 없이 힌트 문장만(접두는 i18n) — 접두를 셀에 넣으면 풀이 커질 때 L2 시작어 편중으로 즉시 FAIL ③ tomorrow 는 방향 힌트만, 내일의 점수·등급·사건 스포일러 금지 ④ recent 는 수치·기간 금지('지난 7일'·'+12점' X, '최근에는' O — GUIDE §14) ⑤ 사실 슬롯 {ELEMENT}/{HOUR}/{PERSONAL_DAY}/{ZODIAC}/{DIRECTION} 은 엔진 출력만 주입(웹 파생 수식 금지 · 계획 §7), 슬롯 뒤 조사는 피해 쓴다 ⑥ 셀 스키마는 content/GUIDE.md §11(tags 1~2 · reason 10종).",
+  "why": {
+    "element": {
+      "saw": [
+        {
+          "id": "d-saw-el-1",
+          "text": "오늘 날짜의 오행 가운데 {ELEMENT} 쪽 결이 가장 크게 잡혔어요.",
+          "tags": ["energy"],
+          "reason": "element"
+        },
+        {
+          "id": "d-saw-el-2",
+          "text": "태어난 날의 오행과 오늘 날짜의 오행이 서로 맞물리는 자리에 있었어요.",
+          "tags": ["energy"],
+          "reason": "element"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-el-1",
+          "text": "이 결은 안정과 마무리 쪽에 가까워서, 넓히기보다 다지는 방향으로 읽었어요.",
+          "tags": ["focus"],
+          "reason": "element"
+        },
+        {
+          "id": "d-read-el-2",
+          "text": "서로 밀어주는 배치라, 평소보다 한 걸음 먼저 움직여도 되는 흐름으로 봤어요.",
+          "tags": ["initiative"],
+          "reason": "element"
+        }
+      ]
+    },
+    "date": {
+      "saw": [
+        {
+          "id": "d-saw-dt-1",
+          "text": "오늘 날짜가 한 주 안에서 숨을 고르는 자리에 놓여 있었어요.",
+          "tags": ["timing"],
+          "reason": "date"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-dt-1",
+          "text": "이런 자리에서는 새로 벌이기보다 벌여둔 것을 살피는 흐름으로 읽었어요.",
+          "tags": ["timing"],
+          "reason": "date"
+        }
+      ]
+    },
+    "zodiac": { "saw": [], "read": [] },
+    "numerology": { "saw": [], "read": [] },
+    "hour": { "saw": [], "read": [] },
+    "biorhythm": { "saw": [], "read": [] },
+    "distance": { "saw": [], "read": [] },
+    "recent": { "saw": [], "read": [] },
+    "context": { "saw": [], "read": [] },
+    "combo": { "saw": [], "read": [] }
+  },
+  "recent": {
+    "rising": [
+      {
+        "id": "d-rec-up-1",
+        "text": "최근에는 조금씩 위로 올라오는 결이 이어지고 있어요.",
+        "tags": ["tempo"],
+        "reason": "recent"
+      }
+    ],
+    "steady": [
+      {
+        "id": "d-rec-mid-1",
+        "text": "최근에는 큰 기복 없이 비슷한 온도가 유지되고 있어요.",
+        "tags": ["tempo"],
+        "reason": "recent"
+      }
+    ],
+    "falling": [
+      {
+        "id": "d-rec-down-1",
+        "text": "최근에는 잠시 속도를 늦추는 결이 보여요.",
+        "tags": ["tempo"],
+        "reason": "recent"
+      }
+    ]
+  },
+  "tomorrow": {
+    "wood": [
+      {
+        "id": "d-tmr-wood-1",
+        "text": "내일은 지금의 결이 조금 더 넓어지는 쪽일 수 있어요.",
+        "tags": ["openness"],
+        "reason": "element"
+      }
+    ],
+    "fire": [
+      {
+        "id": "d-tmr-fire-1",
+        "text": "속도가 한 뼘 붙는 쪽으로 이어질 수 있어요.",
+        "tags": ["tempo"],
+        "reason": "element"
+      }
+    ],
+    "earth": [
+      {
+        "id": "d-tmr-earth-1",
+        "text": "오늘 다져둔 자리를 그대로 이어가게 될 수 있어요.",
+        "tags": ["closure"],
+        "reason": "element"
+      }
+    ],
+    "metal": [
+      {
+        "id": "d-tmr-metal-1",
+        "text": "매듭짓고 정리하는 쪽으로 기울 수 있어요.",
+        "tags": ["closure"],
+        "reason": "element"
+      }
+    ],
+    "water": [
+      {
+        "id": "d-tmr-water-1",
+        "text": "흐름이 한 번 부드럽게 방향을 바꿀 수 있어요.",
+        "tags": ["emotion"],
+        "reason": "element"
+      }
+    ]
+  }
+}
