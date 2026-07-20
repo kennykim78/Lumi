@@ -3572,3 +3572,87 @@ body.has-tabbar .install-banner {
   .feedback-dialog,
   .feedback-dialog.is-open { transform: none; opacity: 1; }
 }
+
+/* ── CW-C W-A · Context 칩(11a) / 챕터 렌즈(11b) / After Context 소형 변형 ──
+ * 선택형·미선택 허용 · 의미는 aria-pressed + 라벨이 전달(색 단독 금지 · a11y).
+ * 색·치수는 토큰만(인라인 hex 0). 터치 타깃 ≥44px. */
+.discovery-chips__title {
+  font-size: var(--type-label-size);
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0;
+}
+.discovery-chips__hint { margin: 0; }
+.discovery-chips__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.discovery-chips--list .discovery-chips__row {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 9px;
+}
+.discovery-chip {
+  min-height: 44px;
+  padding: 11px var(--space-lg);
+  border: var(--border-hairline);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--type-label-size);
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.discovery-chip.is-on {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+/* 11b 챕터 = 세로 리스트 · 로즈 보더 · 좌측 정렬(번호·진도바 없음) */
+.discovery-chips--list .discovery-chip {
+  width: 100%;
+  text-align: left;
+  white-space: normal;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  border-color: var(--illus-rose-light);
+  color: var(--color-text);
+  font-size: var(--type-body-size);
+}
+.discovery-chips--list .discovery-chip.is-on {
+  background: var(--illus-rose-label);
+  border-color: var(--illus-rose-label);
+  color: var(--color-on-primary);
+}
+/* After Context — 결과 안 소형 변형(현재 칩 + 바꾸기) */
+.context-switch {
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-md);
+  padding: 14px var(--space-lg);
+}
+.context-switch__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+.context-switch__current {
+  flex: 1;
+  font-size: var(--type-caption-size);
+  font-weight: 500;
+  color: var(--color-text);
+}
+.context-switch__change {
+  flex: none;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: var(--type-caption-size);
+  font-weight: 600;
+  cursor: pointer;
+}
+.context-switch__picker { margin-top: var(--space-md); }
+.context-switch .discovery-chips { padding: 0; border: none; background: transparent; }

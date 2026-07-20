@@ -13,7 +13,8 @@
 //   selfHour?    number  생시(선택 · 표시 미사용, 미래 슬롯)
 //
 // mountTodayEntry(container, ctx, handlers): innerHTML → data-act 배선.
-//   handlers = { onBack, onEditInfo, onAddHour, onSubmit }.
+//   handlers = { onBack, onEditInfo, onAddHour, onSubmit, contextBlock? }.
+//   contextBlock = CW-C C-3 Context 칩(11a) 엘리먼트([data-slot=context] 주입 · 선택).
 //   onSubmit = 오늘 흐름 결과로 진입(step4: location.hash='#/today?s=bored'). 여기선 호출만.
 
 import { t } from '../i18nClient.js';
@@ -58,6 +59,7 @@ export function todayEntryHtml(ctx) {
             <div style="flex:1;"><div style="font-size:14px;font-weight:500;">${t('entry.hourTitle')} <span style="color:var(--color-text-faint);font-weight:400;">${t('common.optional')}</span></div><div style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">${t('entry.hourNote')}</div></div>
             <span style="font-size:13px;color:var(--color-primary);font-weight:600;">${t('common.add')}</span>
           </div>
+          <div data-slot="context"></div>
           <button data-act="submit" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('today.reveal')}</button>
           <div style="font-size:12px;color:var(--color-text-faint);text-align:center;">${t('entry.selfPrefillNote')}</div>
         </div>
@@ -72,6 +74,10 @@ export function todayEntryHtml(ctx) {
  */
 export function mountTodayEntry(container, ctx, handlers = {}) {
   container.innerHTML = todayEntryHtml(ctx);
+  // CW-C C-3: Context 칩(11a) 슬롯 주입. 블록은 app.js 가 web/ui/discovery.js 로 만들어 넘긴다
+  //   (컴프 마크업 소유는 이 모듈, 상황 해석·재계산은 호출부 — 모듈은 엔진을 모른다).
+  const contextSlot = container.querySelector('[data-slot="context"]');
+  if (contextSlot && handlers.contextBlock) contextSlot.appendChild(handlers.contextBlock);
   const wire = (sel, fn) => {
     const el = container.querySelector(sel);
     if (el && typeof fn === 'function') el.addEventListener('click', fn);

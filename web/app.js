@@ -119,6 +119,16 @@ import { bestChemistryType } from '../engine/summon.js';
 import { goodDirection, luckyPlace, personToMeet, mindsetHint, bossForecast, coworkerIndex, workLuckIndex } from '../engine/scenario.js';
 // 8e: 진입 focus 칩 소비(순수·엔진 0수정) — 픽 분기(workTasks 레거시 폴백 포함)·섹션 hoist.
 import { workFocusKey, workSectionOrder, pickWorkFocusContent } from './workFocus.js';
+// CW-C W-A: 상황 축의 두 역할 분리(화면 선택 vs 엔진 인자) · 소개팅 챕터 salt. 엔진 0수정.
+import {
+  CONTEXT_CHIPS,
+  contextToSituation,
+  screenSituation,
+  resolveDailySituation,
+  situationCacheKeyPart,
+} from './context.js';
+import { DATING_CHAPTERS, resolveChapterSituation, reportSituation } from './chapter.js';
+import { buildChipGroup, buildContextSwitch } from './ui/discovery.js';
 import { pairSeed, hashSeed } from '../engine/seed.js';
 import {
   buildSnapshot,
@@ -2181,7 +2191,13 @@ function renderToday() {
   const situation = _situation; // P1-1 상황 렌즈(회사=업무 톤)
   _situation = null;
   const wrap = el('section', 'stack--loose stack');
-  const isWork = situation === 'work';
+  // ★ CW-C R2: 화면 모듈 선택은 **라우트 값만** 본다(screenSituation 은 인자가 1개라 칩을 받을 수
+  //   조차 없다). 칩으로 "일이 많아요"(→work)를 골라도 1d 화면이 3b 로 점프하지 않는다.
+  const isWork = screenSituation(situation) === 'work';
+  // ★ CW-C R1: Context 칩은 **지역 상태**로만 산다. `_situation` 전역에 절대 대입하지 않는다
+  //   (과거 "party 지뢰" 재현 방지) → 다음 라우트로 새지 않고 결정론이 유지된다.
+  let contextChip = null; // CONTEXT_CHIPS key('meet'|'alone'|'busy') · 미선택 = null
+  let lastFocusTags = null; // After Context 재계산 시 8e focus 선택 보존
   // W6-2 ①: self 프로필(생일)이 있으면 내 생일 재입력 요구 0. 없으면(데이터삭제·미마이그레이션)
   //   기존 생일 입력 폼 폴백(회귀 0).
   const hasSelf = !!getSelfBirth();
@@ -2222,7 +2238,12 @@ function renderToday() {
 
   // 8e: 진입 모듈이 넘긴 focus 태그(회사만) → 정규 focusKey. 폼 폴백/기타 카테고리 → ''(레거시).
   const doReveal = async (focusTags) => {
+    lastFocusTags = focusTags;
     const focusKey = isWork ? workFocusKey(focusTags) : '';
+    // ★ CW-C C-3: 엔진 인자·캐시 키에 쓸 실효 상황 = 칩이 있으면 칩, 없으면 라우트 렌즈.
+    //   칩 미선택이면 resolveDailySituation 이 situation 을 **가공 없이 그대로** 돌려주므로
+    //   시드·캐시 키 문자열이 레거시와 바이트 동일하다(freeze · 북마크 동결).
+    const effectiveSituation = resolveDailySituation(situation, contextToSituation(contextChip));
     // 칩/모듈 모드: 생일/생시는 SSOT(getSelfBirth/getSelfBirthHour) — 재입력 없음. 폼 모드: 폼 값.
     const birth = input ? input.read().birth : getSelfBirth();
     if (input) {
@@ -2269,8 +2290,10 @@ function renderToday() {
 
     // 불변 #3(갱신): 데일리 시드 = hashSeed(birth:date) → memo 키도 birth 포함(생일 바뀌면 재계산).
     // WAVE B: 상황(situation)도 캐시 키·엔진 인자에 반영 → 같은 생일/날짜라도 상황별 완전 차등.
-    const daily = memo(`today:${user.id}:${birth}:${date}:${situation || ''}`, () =>
-      generateDaily(user, date, pack, undefined, situation)
+    // ★ CW-C R3: 캐시 키에 실효 상황(칩 반영)을 반드시 포함 — 누락하면 칩을 바꿔도 옛 결과가
+    //   돌아와 "죽은 컨트롤"이 된다. 미선택 시 situationCacheKeyPart(effective) === (situation||'').
+    const daily = memo(`today:${user.id}:${birth}:${date}:${situationCacheKeyPart(effectiveSituation)}`, () =>
+      generateDaily(user, date, pack, undefined, effectiveSituation)
     );
 
     // R3 개정3: 결과 4종 모듈이 자체 공유 버튼(하단 "오늘 결과 공유하기"/상단 "공유")을 소유 —
@@ -2318,12 +2341,34 @@ function renderToday() {
       // 심심 진입만 저장 CTA 보존(직접 #/today 는 컴프 1d 순수 유지 — selfSavedHint 자체가 self 없으면 null).
       const save = situation === 'bored' ? soloSaveCta() : null;
       const fold = genericTodayFold(birth, date, { sajuPack, numerologyPack, starPack, tarotPack });
-      resultSlot.append(...[fold, save].filter(Boolean));
+      // CW-C C-3 After Context(컴프 11a 소형 변형) — 결과 안에서 칩을 바꾸면 재계산.
+      resultSlot.append(...[contextSwitchBlock(), fold, save].filter(Boolean));
     }
     trackFortuneReveal(); // fortune_reveal 계측
     markCoreComplete(); // 운세 도달 → drop_off 해제
     if (cta) cta.textContent = t('today.retry');
   };
+
+  // ── CW-C C-3 Context 칩(컴프 11a) ────────────────────────────
+  // 스코프: 오늘(1d) 진입 전속. 회사(8e)는 이미 focus 칩을 갖고 있어 이중 칩 금지(계획 §3-1).
+  const contextChipDefs = () =>
+    CONTEXT_CHIPS.map((c) => ({ key: c.key, label: t(`discovery.context.chip.${c.key}`) }));
+  const contextLabel = (key) => (key ? t(`discovery.context.chip.${key}`) : t('discovery.context.none'));
+  /** After Context: **무언 교체 금지**(§G v1.5) — 전환 문구 → 새 캐시 키로 재계산 → 재마운트+scrollTop. */
+  const changeContext = (key) => {
+    contextChip = key || null;
+    toast(t('discovery.context.changed'));
+    doReveal(lastFocusTags);
+  };
+  const contextSwitchBlock = () =>
+    buildContextSwitch({
+      prefixLabel: t('discovery.context.prefix'),
+      currentLabel: contextLabel(contextChip),
+      changeLabel: t('discovery.context.change'),
+      chips: contextChipDefs(),
+      selected: contextChip || '',
+      onSelect: changeContext,
+    });
 
   // ── 진입 폼 ─────────────────────────────────────────────────
   // R3(V6-6 배선): self 프로필이 있으면 컴프충실 진입 모듈 사용 — 회사(work)=work-entry(8e·focus-chip),
@@ -2353,6 +2398,17 @@ function renderToday() {
         onEditInfo: goSettings,
         onAddHour: goSettings, // 생시는 설정에서 편집(SSOT) — 진입 카드는 표시 전용
         onSubmit: () => doReveal(),
+        // C-3: 칩 선택은 지역 상태만 갱신(결과는 아직 없음) — 소비는 doReveal.
+        contextBlock: buildChipGroup({
+          title: t('discovery.context.title'),
+          hint: t('discovery.context.hint'),
+          chips: contextChipDefs(),
+          selected: contextChip || '',
+          variant: 'pill',
+          onSelect: (key) => {
+            contextChip = key;
+          },
+        }),
       });
     }
     wrap.appendChild(note);
@@ -2993,28 +3049,45 @@ function setEntryOverlay(host, role, birth) {
  * 기본 경로(default cta 핸들러) 무접촉(프리즈). displayOnly(8c2 제3자)=저장·리포트·소환·공유 0.
  * @param {{pa,pb,rawA,rawB,situation,rv,resultSlot,displayOnly?}} args
  */
-async function revealCoupleEntry({ pa, pb, rawA, rawB, situation, rv, resultSlot, displayOnly = false }) {
+async function revealCoupleEntry({
+  pa,
+  pb,
+  rawA,
+  rawB,
+  situation,
+  chapter = null,
+  rv,
+  resultSlot,
+  displayOnly = false,
+}) {
   const pack = await loadPack(getLanguage(), 'chemistry');
   const enginePack = { chemistry: Array.isArray(pack) ? pack : [] };
   const axesPack = await loadRelationAxesPack(getLanguage());
   const ctx = todayStr();
   const sortedKey = [pa.id, pb.id].sort().join('|');
+  // ★ CW-C C-5 챕터 렌즈: 엔진 인자 = `<situation>:ch:<chapter>`(P10 withSituation salt 재사용).
+  //   챕터 미선택이면 situation 원본 그대로 → 시드·캐시 키 바이트 동일(freeze · engine diff 0).
+  const lensSituation = resolveChapterSituation(situation, chapter);
   // WAVE B: 캐시 키·엔진 인자에 situation 반영 → 기본 경로와 동일 결정론(오상황 캐시 방지).
-  const pairwise = memo(`couple:${sortedKey}:${ctx}:${situation || ''}`, () =>
-    generatePairwise(pa, pb, ctx, enginePack, situation)
+  //   ★ R3: 캐시 키에도 챕터가 실린 lensSituation 을 쓴다(누락 시 챕터가 죽은 컨트롤이 된다).
+  const pairwise = memo(`couple:${sortedKey}:${ctx}:${lensSituation || ''}`, () =>
+    generatePairwise(pa, pb, ctx, enginePack, lensSituation)
   );
-  const rax = memo(`relaxes:${sortedKey}:${ctx}:${situation || ''}`, () =>
-    relationAxes(pa, pb, ctx, { 'relation-axes': axesPack || {} }, situation)
+  const rax = memo(`relaxes:${sortedKey}:${ctx}:${lensSituation || ''}`, () =>
+    relationAxes(pa, pb, ctx, { 'relation-axes': axesPack || {} }, lensSituation)
   );
 
   const premium = flag('premiumEnabled');
   // 8c2 제3자: 리포트 CTA·저장 억제(프라이버시·불변 #5). date/8c 는 기존과 동일 퍼널.
+  // ★ CW-C: pairKeyHex 는 situation 을 인자로 받지 않는다 → 챕터를 골라도 리포트 pair_key 안정.
   const pairKey = displayOnly ? '' : pairKeyHex(pa.id, pb.id, ctx);
   const ctaBox =
     !displayOnly && premium
       ? reportCta(
           pairKey,
-          { a: pa, b: pb, ctx, situation },
+          // ★ CW-C R7: 유료 리포트에는 **base 상황 고정**(챕터 토큰 미유입). SITUATION_PHASE 는
+          //   'date:ch:first' 를 모르므로 넘기면 result.lens 가 통째로 소실된다(렌즈 콜아웃 회귀).
+          { a: pa, b: pb, ctx, situation: reportSituation(situation) },
           situation === 'bond' ? friendPreviewCtx(rawB.nickname) : undefined
         )
       : null;
@@ -3143,6 +3216,11 @@ function renderCoupleEntry(situation, query = {}) {
 
   const rawSelf = () => ({ id: `p:${selfBirth}:`, birth: selfBirth, nickname: selfDisplay });
 
+  // ── CW-C C-5 챕터 렌즈(컴프 11b · 소개팅 전용) ────────────────
+  // ★ 지역 상태(세션 임시·비저장). `_situation` 에 대입하지 않는다 — 무드 틴트/VALID_SITUATIONS
+  //   판정은 base('date')로만 이뤄져야 한다(R7).
+  let chapter = null;
+
   // 혼자 시작(소프트잠금) — 본인만 방 생성, 상대는 링크 합류(기존 startSoftLock 재사용).
   const startSolo = async () => {
     note.hidden = true;
@@ -3165,7 +3243,8 @@ function renderCoupleEntry(situation, query = {}) {
     const pa = personFromRaw(withSelfHour(rawA));
     const pb = personFromRaw(withSelfHour(rawB));
     rv.reveal(`${rawA.nickname} × ${rawB.nickname} · ${situationLabel(situation) || t('couple.title')}`);
-    await revealCoupleEntry({ pa, pb, rawA, rawB, situation, rv, resultSlot, displayOnly: false });
+    // C-5: 챕터(소개팅 전용 · 미선택 = null → 레거시 경로). 친목/제3자는 항상 null.
+    await revealCoupleEntry({ pa, pb, rawA, rawB, situation, chapter, rv, resultSlot, displayOnly: false });
   };
 
   // 8c2 — 친구 A × 친구 B(제3자 · displayOnly: 저장·리포트·소환·공유 0 · 프라이버시).
@@ -3203,6 +3282,17 @@ function renderCoupleEntry(situation, query = {}) {
         onSubmit: (partnerBirth) => {
           revealWithPartner(partnerBirth);
         },
+        // C-5: 챕터 칩(11b) — 감성 이름 5단 세로 리스트. 선택은 지역 상태만 갱신(소비는 reveal).
+        chapterBlock: buildChipGroup({
+          title: t('discovery.chapter.title'),
+          hint: t('discovery.chapter.hint'),
+          chips: DATING_CHAPTERS.map((k) => ({ key: k, label: t(`discovery.chapter.${k}`) })),
+          selected: '',
+          variant: 'list',
+          onSelect: (key) => {
+            chapter = key;
+          },
+        }),
       }
     );
     formHost.appendChild(note);

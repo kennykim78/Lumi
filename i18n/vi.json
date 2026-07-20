@@ -1030,6 +1030,30 @@
       "male": "Nam"
     }
   },
+  "discovery": {
+    "context": {
+      "title": "Hôm nay của bạn thế nào?",
+      "hint": "Chọn một điều để đọc dòng chảy hôm nay theo đúng nhịp đó · Không chọn cũng không sao",
+      "chip": {
+        "meet": "Gặp nhiều người",
+        "alone": "Ở một mình",
+        "busy": "Nhiều việc phải làm"
+      },
+      "prefix": "Hôm nay",
+      "none": "Chưa chọn",
+      "change": "Đổi",
+      "changed": "Hoàn cảnh đã đổi rồi, cùng xem lại nhé"
+    },
+    "chapter": {
+      "title": "Hai bạn đang ở đoạn nào?",
+      "hint": "Hãy chọn nhịp hiện tại của hai người",
+      "first": "Khoảnh khắc mới gặp",
+      "ease": "Đã thấy dễ chịu hơn",
+      "curious": "Đang thấy tò mò",
+      "closer": "Khoảnh khắc gần lại",
+      "future": "Cùng vẽ tương lai"
+    }
+  },
   "entry": {
     "reveal": "Xem hợp gu cùng nhau",
     "selfPrefillNote": "Xem ngay với thông tin đã lưu · có thể đổi ở phần Sửa",

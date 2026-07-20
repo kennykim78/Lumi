@@ -16,7 +16,8 @@
 //   selfGender?  'female'|'male'|null  로컬 성별(배지 표시용)
 //
 // mountDatingEntry(container, ctx, handlers): innerHTML → data-act 배선.
-//   handlers = { onBack, onEditInfo, onSoloStart, onSubmit(partnerBirth) }.
+//   handlers = { onBack, onEditInfo, onSoloStart, onSubmit(partnerBirth), chapterBlock? }.
+//   chapterBlock = CW-C C-5 챕터 칩(11b) 엘리먼트([data-slot=chapter] 주입 · 선택).
 //   partnerBirth = 'YYYY-MM-DD'(빈값 가능 · onSoloStart 은 상대 없이 반쪽 진입).
 
 import { t } from '../i18nClient.js';
@@ -87,6 +88,7 @@ export function datingEntryHtml(ctx) {
             <div style="background:var(--color-surface);border:1.5px solid var(--color-primary);border-radius:18px;padding:15px 20px;"><input type="text" inputmode="numeric" pattern="[0-9.]*" maxlength="10" data-role="partnerBirth" placeholder="YYYY.MM.DD" aria-label="${esc(t('entry.date.partnerBirth'))}" style="width:100%;border:none;background:transparent;outline:none;font-size:26px;font-weight:300;color:var(--color-text);padding:0;letter-spacing:0.5px;"></div>
             <div data-birth-picker="partnerBirth"></div>
           </div>
+          <div data-slot="chapter"></div>
           <button data-act="submit" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;margin-top:2px;">${t('entry.reveal')}</button>
           <button data-act="soloStart" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:15px;font-weight:600;padding:14px;border-radius:999px;cursor:pointer;">${t('couple.softStart')}</button>
           <div style="font-size:12px;color:var(--color-text-faint);text-align:center;">${t('entry.date.soloNote')}</div>
@@ -103,6 +105,9 @@ export function datingEntryHtml(ctx) {
  */
 export function mountDatingEntry(container, ctx, handlers = {}) {
   container.innerHTML = datingEntryHtml(ctx);
+  // CW-C C-5: 챕터 렌즈 칩(11b) 슬롯 주입. 블록 생성·salt 해석은 호출부(app.js + web/chapter.js).
+  const chapterSlot = container.querySelector('[data-slot="chapter"]');
+  if (chapterSlot && handlers.chapterBlock) chapterSlot.appendChild(handlers.chapterBlock);
   const wire = (sel, fn) => {
     const el = container.querySelector(sel);
     if (el && typeof fn === 'function') el.addEventListener('click', fn);
