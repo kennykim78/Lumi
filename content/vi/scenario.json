@@ -420,5 +420,123 @@
       "[VI-TODO]",
       "[VI-TODO]"
     ]
+  },
+  "curious": {
+    "temp": {
+      "good": [
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
+      ],
+      "mid": [
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
+      ],
+      "caution": [
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
+      ]
+    },
+    "flow": {
+      "morning": [
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
+      ],
+      "afternoon": [
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
+      ],
+      "evening": [
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
+      ],
+      "night": [
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
+      ]
+    },
+    "approach": {
+      "morning": [
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
+      ],
+      "afternoon": [
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
+      ],
+      "evening": [
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
+      ],
+      "night": [
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]",
+        "[VI-TODO]"
+      ]
+    }
   }
 }

@@ -21,6 +21,24 @@
 
 import { t } from '../i18nClient.js';
 import { formatBirthDigits, digitsToISO, isEligibleBirth } from '../ui/birthField.js';
+import { mountBirthPicker } from '../ui/BirthPicker.js';
+
+/** 생년월일 선택 패널 라벨(불변 #2 — BirthPicker 는 리터럴 0 이라 t() 주입 필수). */
+function birthPickerLabels() {
+  return {
+    year: t('birth.yearLabel'),
+    month: t('birth.monthLabel'),
+    day: t('birth.dayLabel'),
+    yearValue: t('birth.yearValue'),
+    monthValue: t('birth.monthValue'),
+    dayAria: t('birth.dayAria'),
+    weekdays: [0, 1, 2, 3, 4, 5, 6].map((i) => t(`birth.weekday.${i}`)),
+    openCta: t('birth.pickerOpen'),
+    closeCta: t('birth.pickerClose'),
+    panelAria: t('birth.pickerAria'),
+    invalid: t('birth.invalid'),
+  };
+}
 
 /* ── HTML 이스케이프(값 XSS 가드) ── */
 function esc(v) {
@@ -72,6 +90,7 @@ export function joinFormHtml(ctx) {
             <div style="background:var(--color-surface);border:1.5px solid var(--color-primary);border-radius:18px;padding:18px 20px;">
               <input type="text" inputmode="numeric" pattern="[0-9.]*" maxlength="10" data-role="birth" placeholder="YYYY.MM.DD" aria-label="${esc(t('birth.label'))}" style="width:100%;border:none;background:transparent;outline:none;font-size:30px;font-weight:300;letter-spacing:0.02em;color:var(--color-text);padding:0;">
             </div>
+            <div data-birth-picker="birth"></div>
           </div>
           <div>
             <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:9px;">${t('birth.nickname')} <span style="color:var(--color-text-faint);">${t('common.optional')}</span></div>
@@ -108,6 +127,11 @@ export function mountJoinForm(container, ctx, handlers = {}) {
   if (birthInput) {
     birthInput.addEventListener('input', () => {
       birthInput.value = formatBirthDigits(birthInput.value);
+    });
+    // 연·월 select + 일 그리드 패널을 자리표에 주입(컴프 카드 마크업 무수정 · D2).
+    mountBirthPicker(q('[data-birth-picker="birth"]'), {
+      input: birthInput,
+      labels: birthPickerLabels(),
     });
   }
 

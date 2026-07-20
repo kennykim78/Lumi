@@ -12,14 +12,23 @@
   --color-bg: #FBFAF7;          /* 앱 배경 (따뜻한 오프화이트) */
   --color-surface: #FFFFFF;     /* 카드/시트 표면 */
   --color-scrim: rgba(43, 42, 40, 0.44); /* 바텀시트/다이얼로그 딤 배경 (feedback §10) */
+  /* 컴프 9b/9c 실측 딤 2단(시트 45% / 다이얼로그 50%). --color-scrim 은 레거시 호환 유지. */
+  --color-scrim-sheet: rgba(43, 42, 40, 0.45);
+  --color-scrim-dialog: rgba(43, 42, 40, 0.50);
   --color-surface-alt: #F3F1EC; /* 보조 박스(행동 팁·광고 컨테이너) */
+  /* bg(#FBFAF7)와 surface-alt(#F3F1EC) 사이 톤 — 컴프 6f 카드 bg·9b 선택 행 bg (라이브 컴프 확정) */
+  --color-surface-sunken: #F6F4EF;
   --color-border: #ECE8E1;      /* 1px 구분선/카드 외곽 */
   --color-border-strong: #DED9D0; /* 프레임/강조 외곽 (border 보다 진함·컴프 폰 프레임 34px) */
   --color-text: #2B2A28;        /* 본문(고대비 보장) */
   --color-text-muted: #6E6A63;  /* 보조/캡션 */
   --color-text-faint: #A6A199;  /* 비활성/플레이스홀더 */
+  /* faint 아래 4번째 텍스트 계층 — 비활성 날짜 셀·placeholder (라이브 컴프 확정) */
+  --color-text-disabled: #CFC8BC;
   --color-primary: #5A6BC4;     /* 유일 CTA/포커스 색 (인디고-라벤더) */
   --color-on-primary: #FFFFFF;  /* primary 위 텍스트 */
+  /* 파괴(삭제) 액션 fill — 컴프 9c "빨강 금지" 정책의 구현체(라일락). 확인 다이얼로그 전용. */
+  --color-destructive: #8E7FBE;
   --color-accent-warm: #B0803F; /* 따뜻한 앰버 텍스트 액센트 (컴프 케미보드 eyebrow·피치 카드 위) */
 
   /* ── §2.2 Color — Band (점수 구간) ─────────────────────────────── */
@@ -156,8 +165,8 @@
   --home-hero-border:     #EBD3B4; /* 2a/7a 히어로 카드·코드입력 버튼 보더 */
   --home-hero-cta-bg:     #C9843F; /* 2a/7a [방 만들기] CTA bg + 장식 다이아 2점 */
   --home-hero-desc:       #8A6A3C; /* 2a/7a 히어로 설명 텍스트 */
-  --curious-word-bg: #EDEAF7; /* 6f 오늘의 한 마디 카드 bg */
-  --curious-word-fg: #7C74A8; /* 6f 오늘의 한 마디 카드 텍스트·복사버튼 */
+  --curious-accent-bg: #EDEAF7; /* 6f "다가가기 좋은 타이밍" 카드 bg(라벤더 강조) */
+  --curious-accent-fg: #7C74A8; /* 6f "다가가기 좋은 타이밍" 카드 라벨 */
   --history-note-fg: #8B84AB; /* 5c 지난 모임 replay 푸터노트(라벤더 카드 톤온톤 라벤더-그레이) */
   --save-date-accent: #C4718D; /* 3c 저장 행(로즈) 아바타 텍스트 + [저장하기] 버튼 bg */
 
@@ -187,14 +196,23 @@
     --color-bg: #15171A;
     --color-surface: #1E2125;
   --color-scrim: rgba(0, 0, 0, 0.6); /* 바텀시트/다이얼로그 딤 배경 (feedback §10) */
+    /* 다크 딤 2단 = 라이트와 동일 비율차(45/50)를 다크 관례(검정 베이스)에 적용 — ★ 파생값(컴프 다크 미제공) */
+    --color-scrim-sheet: rgba(0, 0, 0, 0.6);
+    --color-scrim-dialog: rgba(0, 0, 0, 0.66);
     --color-surface-alt: #262A2F;
+    /* ★ 파생값(컴프 다크 미제공): bg(#15171A)와 surface-alt(#262A2F) 사이 톤. 시안 회신 시 교체. */
+    --color-surface-sunken: #1A1D21;
     --color-border: #2E333A;
     --color-border-strong: var(--color-border); /* 다크 프레임 보더 폴백(컴프 다크 미제공·발명 금지 seam) */
     --color-text: #ECEAE6;
     --color-text-muted: #9A958C;
     --color-text-faint: #6C6962;
+    /* ★ 파생값(컴프 다크 미제공): faint(#6C6962) 아래 한 단 더 흐린 계층. 시안 회신 시 교체. */
+    --color-text-disabled: #565450;
     --color-primary: #9AA8F0;
     --color-on-primary: #15171A;
+    /* ★ 파생값(컴프 다크 미제공): 라이트 #8E7FBE 를 primary 와 동일 관례로 밝힘. 시안 회신 시 교체. */
+    --color-destructive: #A99AD6;
     --color-accent-warm: var(--token-mid-fg); /* 다크 앰버 액센트=골드 fg 폴백(발명 금지 seam) */
     /* elevation.float 다크 = 그림자 약화(어두운 표면 관행). */
     --elevation-float: 0 14px 34px rgba(0, 0, 0, 0.4);
@@ -242,7 +260,7 @@
     --date-temp-track: rgba(235,172,194,0.18); --date-temp-fill-from: #EBACC2; --date-temp-fill-to: #C4718D;
     --people-detail-action-btn-border: #C5E0D5;
     --save-date-accent: #C4718D; /* 3c 저장 행(로즈) 액센트 — 다크에서도 동일(포컬) */
-    --curious-word-bg: #EDEAF7; --curious-word-fg: #7C74A8;
+    --curious-accent-bg: #EDEAF7; --curious-accent-fg: #7C74A8;
     --history-note-fg: var(--color-text-muted); /* 5c 다크 컴프 미제공 seam 폴백(발명 금지) */
     /* 2a/7a 히어로 카드 — 다크에서는 파스텔 대신 기존 다크 대응 토큰으로 대체(대형 카드 대비). */
     --home-hero-grad-start: var(--situation-party); --home-hero-grad-end: var(--situation-party);
@@ -261,14 +279,23 @@
   --color-bg: #15171A;
   --color-surface: #1E2125;
   --color-scrim: rgba(0, 0, 0, 0.6); /* 바텀시트/다이얼로그 딤 배경 (feedback §10) */
+  /* 다크 딤 2단 — ★ 파생값(컴프 다크 미제공) */
+  --color-scrim-sheet: rgba(0, 0, 0, 0.6);
+  --color-scrim-dialog: rgba(0, 0, 0, 0.66);
   --color-surface-alt: #262A2F;
+  /* ★ 파생값(컴프 다크 미제공): bg 와 surface-alt 사이 톤. 시안 회신 시 교체. */
+  --color-surface-sunken: #1A1D21;
   --color-border: #2E333A;
   --color-border-strong: var(--color-border); /* 다크 프레임 보더 폴백(컴프 다크 미제공·발명 금지 seam) */
   --color-text: #ECEAE6;
   --color-text-muted: #9A958C;
   --color-text-faint: #6C6962;
+  /* ★ 파생값(컴프 다크 미제공): faint 아래 한 단 더 흐린 계층. 시안 회신 시 교체. */
+  --color-text-disabled: #565450;
   --color-primary: #9AA8F0;
   --color-on-primary: #15171A;
+  /* ★ 파생값(컴프 다크 미제공): 라이트 #8E7FBE 를 primary 와 동일 관례로 밝힘. 시안 회신 시 교체. */
+  --color-destructive: #A99AD6;
   --color-accent-warm: var(--token-mid-fg); /* 다크 앰버 액센트=골드 fg 폴백(발명 금지 seam) */
   /* elevation.float 다크 = 그림자 약화(어두운 표면 관행). */
   --elevation-float: 0 14px 34px rgba(0, 0, 0, 0.4);
@@ -314,7 +341,7 @@
   --date-temp-track: rgba(235,172,194,0.18); --date-temp-fill-from: #EBACC2; --date-temp-fill-to: #C4718D;
   --people-detail-action-btn-border: #C5E0D5;
   --save-date-accent: #C4718D; /* 3c 저장 행(로즈) 액센트 — 다크에서도 동일(포컬) */
-  --curious-word-bg: #EDEAF7; --curious-word-fg: #7C74A8;
+  --curious-accent-bg: #EDEAF7; --curious-accent-fg: #7C74A8;
   --history-note-fg: var(--color-text-muted); /* 5c 다크 컴프 미제공 seam 폴백(발명 금지) */
   --home-hero-grad-start: var(--situation-party); --home-hero-grad-end: var(--situation-party);
   --home-hero-border: var(--color-border); --home-hero-cta-bg: var(--token-mid-fg); --home-hero-desc: var(--color-text-muted);

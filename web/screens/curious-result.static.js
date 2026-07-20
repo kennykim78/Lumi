@@ -1,28 +1,36 @@
+// R3 step1 — CURIOUS RESULT(컴프 6f "그 사람의 오늘") **정적 이식본** = 픽셀 진실.
+// 출처: _comp-import/segments/6f-curious-live-2026-07-20.html (라이브 596~634줄)
+// 변환: 인라인 hex → 토큰 변수 / 아트보드 프레임(width·border·radius·overflow) 드롭 / 목업 텍스트 유지.
+//
+// ★ 재정의(v7 CW-A E-2 · lumi-ux-realign-v1 §B): 주어가 "나×상대" → "그 사람(솔로)".
+//   구본 대비 삭제: 관계 점수 배지(오늘의 케미 78) · "오늘의 한 마디" + 복사 버튼 · "궁합으로 이어보기".
+//   구본 대비 신설: "컨디션 흐름" 카드 · 푸터 "나와의 케미 보기" CTA(세이지 fill).
 export function curiousResultStaticHtml() {
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
-        <div style="padding:32px 24px 4px;display:flex;align-items:center;justify-content:space-between;"><span style="font-size:24px;color:var(--color-text-muted);line-height:1;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">그 사람, 궁금해</span><span style="width:18px;"></span></div>
+        <div style="padding:32px 24px 4px;display:flex;align-items:center;justify-content:space-between;"><span style="font-size:24px;color:var(--color-text-muted);line-height:1;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">그 사람의 오늘</span><span style="width:18px;"></span></div>
         <div style="padding:14px 24px 26px;display:flex;flex-direction:column;gap:16px;">
-          <!-- 헤더: 상대가 주인공 -->
+          <!-- 헤더: 상대가 주인공 (2인칭 관찰 · 관계 점수 없음) -->
           <div style="display:flex;align-items:center;gap:14px;">
-            <div style="width:56px;height:56px;border-radius:50%;background:var(--token-good-bg);color:var(--element-wood);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;">서</div>
-            <div><div style="font-size:22px;font-weight:600;">서연</div><div style="font-size:13px;color:var(--color-text-muted);margin-top:2px;">오늘의 케미 · <span style="color:var(--element-wood);font-weight:600;">좋아요 78</span></div></div>
+            <div style="width:56px;height:56px;border-radius:50%;background:var(--token-good-bg);color:var(--token-good-fg);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;">민</div>
+            <div><div style="font-size:22px;font-weight:600;">민수님의 오늘</div><div style="font-size:13px;color:var(--color-text-muted);margin-top:2px;">그 사람의 하루를 살짝 들여다봐요</div></div>
           </div>
           <div style="font-size:12px;color:var(--color-text-faint);">이 조회는 나만 봐요. 상대에겐 아무 알림도 가지 않아요</div>
-          <!-- 카드 3장 -->
-          <div style="background:var(--color-surface-alt);border-radius:18px;padding:18px;">
-            <div style="font-size:12px;color:var(--color-text-faint);font-weight:600;margin-bottom:8px;">서연, 오늘은요</div>
-            <div style="font-size:15px;line-height:1.6;">오늘은 마음이 활짝 열려 있는 하루예요. 가벼운 농담에도 크게 웃어줄 결이에요.</div>
+          <!-- 카드 3장 고정 · 시각화 없음 (1d 도넛과 다른 가벼운 밀도) -->
+          <div style="background:var(--color-surface-sunken);border-radius:18px;padding:18px;">
+            <div style="font-size:12px;color:var(--color-text-faint);font-weight:600;margin-bottom:8px;">오늘 온도</div>
+            <div style="font-size:15px;line-height:1.6;">지금 민수님은 잔잔하게 흐르는 하루예요. 큰 기복 없이 차분하게 채워가는 결이에요.</div>
           </div>
-          <div style="background:var(--color-surface-alt);border-radius:18px;padding:18px;">
-            <div style="font-size:12px;color:var(--color-text-faint);font-weight:600;margin-bottom:8px;">다가가기 좋은 타이밍</div>
-            <div style="font-size:15px;line-height:1.6;">늦은 오후, 하루의 긴장이 풀릴 즈음에 말 걸면 자연스러워요.</div>
+          <div style="background:var(--color-surface-sunken);border-radius:18px;padding:18px;">
+            <div style="font-size:12px;color:var(--color-text-faint);font-weight:600;margin-bottom:8px;">컨디션 흐름</div>
+            <div style="font-size:15px;line-height:1.6;">오후로 갈수록 여유가 생기는 흐름이에요. 아침보다 늦은 시간이 편안해요.</div>
           </div>
-          <div style="background:var(--situation-bored);border-radius:18px;padding:18px;display:flex;align-items:center;gap:12px;">
-            <div style="flex:1;"><div style="font-size:12px;color:var(--illus-number-label);font-weight:600;margin-bottom:6px;">오늘의 한 마디</div><div style="font-size:15px;line-height:1.5;font-weight:500;">"이거 보고 딱 네 생각났어"</div></div>
-            <button style="background:var(--color-surface);color:var(--illus-number-label);font-size:13px;font-weight:600;padding:9px 15px;border-radius:999px;cursor:pointer;">복사</button>
+          <div style="background:var(--curious-accent-bg);border-radius:18px;padding:18px;">
+            <div style="font-size:12px;color:var(--curious-accent-fg);font-weight:600;margin-bottom:8px;">다가가기 좋은 타이밍</div>
+            <div style="font-size:15px;line-height:1.6;">오늘은 짧은 안부가 좋아요. 무겁지 않게, 툭 건네는 한마디면 충분해요.</div>
           </div>
-          <button style="width:100%;background:var(--color-surface);color:var(--color-text);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">궁합으로 이어보기</button>
-          <div style="font-size:12px;color:var(--color-text-faint);text-align:center;">이 사람을 저장해두면 매일 흐름을 볼 수 있어요</div>
+          <!-- 푸터: 관계 화면으로 이어지는 CTA 1개 (관계 내용은 이 화면에 없음) -->
+          <button style="width:100%;box-sizing:border-box;background:var(--token-good-fg);color:var(--color-bg);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;text-align:center;">나와의 케미 보기</button>
+          <div style="font-size:12px;color:var(--color-text-faint);text-align:center;">관계 분석은 우리 사이 화면에서 볼 수 있어요</div>
         </div>
       </div>`;
 }

@@ -1,4 +1,5 @@
 import { formatBirthDigits, digitsToISO, isEligibleBirth, isoToDisplay } from './birthField.js';
+import { BirthPicker } from './BirthPicker.js';
 
 /**
  * BirthInput — 한 사람의 생년월일(+선택 닉네임) 입력 그룹.
@@ -24,6 +25,9 @@ import { formatBirthDigits, digitsToISO, isEligibleBirth, isoToDisplay } from '.
  * @param {Array<{value:number, label:string}>} [opts.hourOptions]  12 시진(값=대표시각 0..23·라벨=t())
  * @param {string} [opts.value]  생일 초기 프리필 'YYYY-MM-DD'(불변 #5: 표시만 · 저장 미트리거). 미전달→빈 폼(회귀 0).
  * @param {number|'unknown'|null} [opts.hourValue]  생시 초기 프리필(showHour 시). 미전달→null(placeholder).
+ * @param {boolean} [opts.showPicker=true]  생년월일 선택 패널(연·월 select + 일 그리드) 노출.
+ *   텍스트 input 이 SoT 이고 패널은 컨트롤러 — read()/isValid()/fill() 계약 불변(회귀 0).
+ * @param {object} [opts.pickerLabels]  패널 라벨 묶음(t() 주입 · 불변 #2). 미전달 시 라벨 없는 패널.
  * @returns {{ el: HTMLElement, read: () => {birth:string, nickname:string, hour:(number|null)},
  *            readHour: () => (number|'unknown'|null), isValid: () => boolean, focus: () => void,
  *            fill: (raw:{birth?:string, nickname?:string}) => void }}
@@ -43,6 +47,8 @@ export function BirthInput({
   hourOptions = [],
   value = '',
   hourValue = null,
+  showPicker = true,
+  pickerLabels = null,
 }) {
   const group = document.createElement('div');
   group.className = 'person-group';
@@ -79,6 +85,14 @@ export function BirthInput({
   });
   birthField.append(birthCaption, birthInput);
   group.appendChild(birthField);
+
+  // 선택 패널(연·월 select + 일 그리드). 텍스트 input 이 SoT — 패널은 값을 쓰고 input 이벤트만 발화하므로
+  // read()/isValid() 읽기 경로는 그대로다(회귀 0). 기본 접힘(open:'auto') — 긴 폼 세로 길이 보호.
+  let picker = null;
+  if (showPicker) {
+    picker = BirthPicker({ input: birthInput, open: 'auto', labels: pickerLabels || {} });
+    group.appendChild(picker.el);
+  }
 
   // 닉네임(선택).
   let nickInput = null;
@@ -149,6 +163,7 @@ export function BirthInput({
       if (!raw) return;
       if (typeof raw.birth === 'string') birthInput.value = isoToDisplay(raw.birth);
       if (nickInput && typeof raw.nickname === 'string') nickInput.value = raw.nickname;
+      if (picker) picker.sync(); // 프리필 값을 연·월 select + 일 그리드에 반영(R3)
     },
   };
 }

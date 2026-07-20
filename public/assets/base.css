@@ -297,6 +297,101 @@ svg {
   outline-offset: 2px;
 }
 
+/* ── 생년월일 피커 패널(BirthPicker) ───────────────────────────────
+   텍스트 input 이 SoT · 패널은 컨트롤러. 토큰만(인라인 hex 0) · 터치 44px(§7.5 A) ·
+   COMP-PENDING(birth-picker): 정식 시안 부재 → 컴프 어휘(surface·hairline·radius) 추론. */
+.birth-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.birth-picker__toggle {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 var(--space-sm);
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  cursor: pointer;
+}
+.birth-picker__toggle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+.birth-picker__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+.birth-picker__panel[hidden] {
+  display: none;
+}
+.birth-picker__selects {
+  display: flex;
+  gap: var(--space-sm);
+}
+.birth-picker__selects .input {
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  flex: 1 1 0;
+}
+.birth-picker__weekdays,
+.birth-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-xs);
+}
+.birth-picker__weekday {
+  text-align: center;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--color-text-faint);
+}
+.birth-picker__spacer {
+  min-height: 44px;
+}
+.birth-picker__day {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--type-body-size);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.birth-picker__day:disabled {
+  color: var(--color-text-faint);
+  cursor: default;
+}
+.birth-picker__day[aria-pressed='true'] {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.birth-picker__day:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+/* 패널 펼침 모션 — reduced-motion 에서 정지(정적 폴백). */
+@media (prefers-reduced-motion: no-preference) {
+  .birth-picker__panel {
+    animation: birth-picker-in 160ms ease-out;
+  }
+  @keyframes birth-picker-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
 /* 그룹(한 사람 = 생년월일 + 닉네임): surface-alt 보조 박스. */
 .person-group {
   display: flex;
@@ -3252,52 +3347,82 @@ body.has-tabbar .install-banner {
 }
 
 /* ══ 피드백·인터랙션 계층 (design.md §10 · web/ui/feedback) — 토큰만·인라인 hex 0 ══
-   COMP-PENDING(feedback-toast/sheet/dialog): 컴프 시안 부재 → 컴프 어휘(surface·radius·elevation·라일락) 추론. */
+   컴프 9a/9b/9c 정식화(2026-07-20 라이브 컴프) — COMP-PENDING 해제. */
 
-/* 계층 2 — 토스트 */
+/* 계층 2 — 토스트 (컴프 9a: 차콜 카드 · radius 16 · 보더 없음 · 탭바 위 16px · 1행 고정) */
 .feedback-toast-host {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: calc(72px + env(safe-area-inset-bottom, 0px)); /* 탭바 위 */
+  /* 컴프 좌우 16px */
+  left: var(--space-lg);
+  right: var(--space-lg);
+  /* 컴프 bottom 88px = 탭바 72px + 여백 16px */
+  bottom: calc(72px + var(--space-lg) + env(safe-area-inset-bottom, 0px));
   z-index: 80;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: var(--space-sm);
   pointer-events: none;
 }
 .feedback-toast {
   pointer-events: auto;
-  max-width: 88%;
   display: flex;
   align-items: center;
   gap: var(--space-md);
-  background-color: var(--color-surface);
-  border: var(--border-hairline);
-  border-radius: var(--radius-pill);
+  background-color: var(--color-text); /* 차콜 */
+  color: var(--color-bg);
+  border: none;
+  border-radius: var(--radius-md);
   box-shadow: var(--elevation-float);
-  padding: var(--space-md) var(--space-lg);
+  padding: 15px var(--space-lg);
   opacity: 0;
   transform: translateY(8px);
   transition: opacity 0.18s ease, transform 0.18s ease;
 }
 .feedback-toast.is-open { opacity: 1; transform: translateY(0); }
 .feedback-toast.is-leaving { opacity: 0; transform: translateY(8px); }
+/* 1행 고정(컴프 캡션) — 넘치면 말줄임 */
+.feedback-toast__msg {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 세이지 체크 원(장식) — 원 + 체크는 의사요소로 구성(컴프 22px) */
+.feedback-toast__icon {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: var(--token-good-fg);
+}
+.feedback-toast__icon::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 9px;
+  width: 5px;
+  height: 3px;
+  border-left: 2px solid var(--color-bg);
+  border-bottom: 2px solid var(--color-bg);
+  transform: rotate(-45deg);
+}
 .feedback-toast__action {
   flex: none;
   border: none;
   background: none;
-  color: var(--color-primary);
+  color: var(--color-bg); /* 차콜 위 = 밝은 텍스트(대비 확보) */
   font-weight: 600;
 }
 
-/* 계층 3·4 공용 딤 배경 */
+/* 계층 3·4 공용 딤 배경 — ★ 컴프는 딤 2단(시트 45% / 다이얼로그 50%) */
 .feedback-scrim {
   position: fixed;
   inset: 0;
   z-index: 90;
-  background-color: var(--color-scrim);
+  background-color: var(--color-scrim-sheet);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -3306,7 +3431,10 @@ body.has-tabbar .install-banner {
 }
 .feedback-scrim.is-open { opacity: 1; }
 .feedback-scrim.is-leaving { opacity: 0; }
-.feedback-scrim--center { align-items: center; }
+.feedback-scrim--center {
+  align-items: center;
+  background-color: var(--color-scrim-dialog); /* 다이얼로그는 한 단 더 짙게(컴프 50%) */
+}
 
 /* 계층 3 — 바텀시트 */
 .feedback-sheet {
@@ -3316,7 +3444,7 @@ body.has-tabbar .install-banner {
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   box-shadow: var(--elevation-float);
   padding: var(--space-md) var(--space-lg) calc(var(--space-lg) + env(safe-area-inset-bottom, 0px));
-  max-height: 86vh;
+  max-height: 80vh; /* 컴프 9b 캡션 "스크롤 시 최대 80% 높이" */
   overflow-y: auto;
   transform: translateY(100%);
   transition: transform 0.24s ease;
@@ -3333,10 +3461,10 @@ body.has-tabbar .install-banner {
 .feedback-sheet__title { margin-bottom: var(--space-md); }
 .feedback-sheet__body { display: flex; flex-direction: column; gap: var(--space-md); }
 
-/* 계층 4 — 확인 다이얼로그 */
+/* 계층 4 — 확인 다이얼로그 (컴프 9c: 중앙 280px 카드 · 중앙 정렬 · 라일락 아이콘 원) */
 .feedback-dialog {
   width: 100%;
-  max-width: 320px;
+  max-width: 280px; /* 컴프 실측 */
   margin: 0 var(--space-lg);
   background-color: var(--color-surface);
   border-radius: var(--radius-xl);
@@ -3344,6 +3472,8 @@ body.has-tabbar .install-banner {
   padding: var(--space-xl) var(--space-lg) var(--space-lg);
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
   gap: var(--space-md);
   transform: scale(0.96);
   opacity: 0;
@@ -3352,16 +3482,59 @@ body.has-tabbar .install-banner {
 .feedback-dialog.is-open { transform: scale(1); opacity: 1; }
 .feedback-scrim.is-leaving .feedback-dialog { transform: scale(0.96); opacity: 0; }
 .feedback-dialog__body { line-height: 1.5; }
+/* 아이콘 원(컴프 9c 52px) — 연라벤더 원 배경 + 라일락 휴지통 선화(의사요소 구성) */
+.feedback-dialog__icon {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background-color: var(--situation-bored);
+}
+.feedback-dialog__icon i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 20px;
+  margin: -10px 0 0 -9px;
+  border: 2px solid var(--color-destructive);
+  border-top: none;
+  border-radius: 0 0 5px 5px;
+}
+.feedback-dialog__icon i::before { /* 뚜껑 가로선 */
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: -4px;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--color-destructive);
+}
+.feedback-dialog__icon i::after { /* 손잡이 */
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: -8px;
+  width: 8px;
+  height: 4px;
+  border: 2px solid var(--color-destructive);
+  border-bottom: none;
+  border-radius: 3px 3px 0 0;
+}
 .feedback-dialog__actions {
   display: flex;
+  width: 100%;
   gap: var(--space-md);
   margin-top: var(--space-sm);
 }
 .feedback-dialog__actions .btn { flex: 1; }
-/* 파괴 주요 버튼 = 라일락(situation-bored 톤 · §10 계층 4) */
+/* 파괴 주요 버튼 = 라일락 fill(--color-destructive · 컴프 "빨강 금지" 정책의 구현체 · §10 계층 4).
+   ★ 아이콘 원 배경(--situation-bored 연라벤더)과는 다른 토큰 — 역할이 다르므로 치환 금지. */
 .feedback-dialog__confirm--destructive {
-  background-color: var(--situation-bored);
-  color: var(--color-text);
+  background-color: var(--color-destructive);
+  color: var(--color-on-primary);
   border: none;
 }
 

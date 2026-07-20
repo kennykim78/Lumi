@@ -602,7 +602,20 @@ function renderHome() {
   const draw = (dailyPeople) => {
     mountHome(
       moduleEl,
-      { warm, greeting: greetingText(), categoryTiles, dailyPeople, recentMeetup: recentMeetupCtx() },
+      {
+        warm,
+        greeting: greetingText(),
+        categoryTiles,
+        dailyPeople,
+        // v7 E-1(§C-1·C-2): 콜드 CTA 분기 — self 생일이 있으면(온보딩 완료 = 기본) "첫 사람 저장하기",
+        //   없을 때만(레거시 온보딩 우회·데이터 삭제 직후) 생일 게이트. 이미 준 생일 재요구 0.
+        coldNeedsSelf: !self,
+        // F1(v7 QA): 저장 1명은 WARM 조건(2명+)에 미달해 콜드 카드로 떨어지는데, 콜드 문구는
+        //   "아직 저장한 사람이 없어요"라 실제 상태와 모순이었다(그 아래 "한 명 더" 넛지와 자기충돌).
+        //   개수를 넘겨 모듈이 1명 전용 문구·CTA 를 고르게 한다(0명 문구는 0명일 때만).
+        coldSavedCount: people.length,
+        recentMeetup: recentMeetupCtx(),
+      },
       {
         onCreateRoom: () => {
           const partyEntry = SITUATIONS.find((s) => s.situation === 'party');
@@ -625,6 +638,8 @@ function renderHome() {
           );
           birthSlot.hidden = false;
         },
+        // v7 E-1(§C-3·§D): 홈에서의 사람 추가 = 바텀시트(홈 문맥 유지). 인라인 폼·화면 이동 없음.
+        onAddPerson: () => { openAddPersonSheet(); },
         onMorePeople: () => { location.hash = '#/people'; },
         onOpenPerson: (index) => {
           const p = Array.isArray(dailyPeople) ? dailyPeople[index] : null;
@@ -641,15 +656,14 @@ function renderHome() {
   draw(null);
   if (warm) {
     buildHomeDailyPeople(people, self).then((ranked) => draw(ranked));
-  } else if (people.length === 1) {
-    // 저장 1명(self 유무 무관): 모듈 콜드 카드는 "저장 0명" 문구라 부정확 — 정정 넛지 보강(강요 아님).
-    //   한 명 더 저장하면 매일 케미 순위(WARM)가 열린다는 안내(comp 미정의 상태 · 기존 카피 재사용).
-    wrap.appendChild(el('p', 't-caption t-faint', t('dailyPeople.nudgeOne')));
   } else if (people.length >= 2 && !self) {
     // 저장 2명+인데 본인 생일 미보유: 모듈 콜드 카드의 [내 생일 넣기] CTA 가 이 상태에도 정확히
     //   맞는 다음 행동이라 그대로 유효 — 다만 "저장 0명" 문구는 부정확하므로 안내 + 기존 폴백 보강.
+    // v7 E-3(§A 주어 격자) 위반 V2 처분: 저장인 **둘 사이**(제3자 A×B) 페어 궁합 카드
+    //   `todayMatchSection()` 삭제. 홈의 규정 주어는 "전체 요약"이고, 관계 분석 본문은 couple 전속.
+    //   ★ 막다른 길 없음: 이 분기는 coldNeedsSelf=true → home.js coldCta 가 [내 생일 넣기](addBirth)
+    //     1급 CTA 를 이미 렌더하고, 위 안내 문구가 그 이유를 설명한다(다음 행동 명확).
     wrap.appendChild(el('p', 't-caption t-faint', t('dailyPeople.needSelf')));
-    wrap.appendChild(todayMatchSection());
   }
 
   return wrap;
@@ -759,66 +773,13 @@ async function buildHomeDailyPeople(people, self) {
   return ranked.length ? ranked : null;
 }
 
-/**
- * "오늘 잘 맞는 사람"(결정론·하루 고정) 섹션. 솔로 user(생일 있으면) + 저장된 사람 →
- * generateDaily 의 todayChemistry(엔진 재사용) 로 오늘 베스트매치 1명.
- * 생일은 저장된 첫 사람 중 하나… 가 아니라 "나"의 생일이 필요하다 — 익명 user 는 생일이 없을 수 있어,
- * 저장된 사람만으로는 "나와의" 궁합을 낼 수 없다. 따라서 solo 생일(getSoloUser 캐시)이 있을 때만 산출.
- *
- * 여기서는 solo 생일을 별도 저장하지 않으므로(오늘 화면에서만 입력), 저장된 사람이 2명 이상이면
- * 그들 사이의 오늘 최고 궁합 페어를 대신 보여준다(결정론 date ctx). 1명뿐이면 안내.
- * @returns {HTMLElement}
- */
-function todayMatchSection() {
-  const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('people.todayTitle')));
-
-  const people = listPeople().filter((p) => p && p.birth);
-  const date = todayStr();
-  const language = getLanguage();
-
-  if (people.length < 2) {
-    section.appendChild(el('p', 't-caption t-faint', t('people.todayNone')));
-    return section;
-  }
-
-  // 결정론(하루 고정): 저장 사람들 사이의 오늘 최고 궁합 페어. memo 키 = 정렬 id + date.
-  const enginePack = { chemistry: [] };
-  const sortedIds = people.map((p) => personFromRaw(p).id).sort().join(',');
-  const best = memo(`todaymatch:${sortedIds}:${date}`, () => {
-    let top = null;
-    for (let i = 0; i < people.length; i++) {
-      for (let j = i + 1; j < people.length; j++) {
-        const pw = generatePairwise(
-          personFromRaw(people[i]),
-          personFromRaw(people[j]),
-          date,
-          enginePack
-        );
-        if (!top || pw.score > top.score) {
-          top = { a: people[i], b: people[j], score: pw.score, band: pw.band };
-        }
-      }
-    }
-    return top;
-  });
-
-  if (!best) {
-    section.appendChild(el('p', 't-caption t-faint', t('people.todayNone')));
-    return section;
-  }
-
-  const card = el('article', 'card daily-person-card');
-  const names = el(
-    'div',
-    'person-card__name t-label',
-    `${best.a.nickname || t('people.anonymous')} · ${best.b.nickname || t('people.anonymous')}`
-  );
-  const score = el('div', 'person-card__relation t-caption t-muted', t('people.todayScore', { score: best.score }));
-  card.append(names, score);
-  section.appendChild(card);
-  return section;
-}
+/* v7 E-3(§A) 위반 V2 처분 — `todayMatchSection()` 삭제(2026-07-20).
+ *   저장인 **둘 사이**(제3자 A×B)의 오늘 최고 궁합 페어 카드였다. 홈(2a)의 규정 주어는 "전체 요약"이고
+ *   관계 분석 본문은 couple(3a/3c) 전속이라 주어 격자 위반. 도달 조건도 `people>=2 && !self` 라
+ *   온보딩 생일 필수화 이후 사실상 죽은 경로였다.
+ *   폐기 캐시 키: `todaymatch:${sortedIds}:${date}`(memo · 세션 한정 · 영속 저장 없음).
+ *   고아 i18n: `people.todayNone`(ko/vi 동시 제거). `people.todayTitle`·`people.todayScore` 는
+ *   daily-people-empty.js·renderHome recentMeetup 이 계속 사용 → 존치. */
 
 /* ── 도메인 라벨/이모지(정적 매핑 — contract 정적 검증 가능·인라인 리터럴 회피) ──
  * 이모지는 구조 토큰(국가무관·번역 대상 아님) → t() 아님. 라벨은 domain.* 키. */
@@ -859,6 +820,27 @@ function buildHourOptions() {
   const labels = t('saju.hourOptions');
   const arr = Array.isArray(labels) ? labels : [];
   return HOUR_BRANCH_VALUES.map((value, i) => ({ value, label: arr[i] || '' }));
+}
+/**
+ * 생년월일 선택 패널 라벨 묶음(BirthPicker/BirthInput 주입 · 불변 #2).
+ * BirthPicker 는 노출 문자열 리터럴 0 이므로 라벨을 전부 t() 로 주입받는다.
+ * yearValue/monthValue/dayAria 는 '{y}년' 류 **템플릿 원문**을 넘긴다(치환은 BirthPicker 소관).
+ * @returns {object} BirthPicker labels
+ */
+function buildBirthPickerLabels() {
+  return {
+    year: t('birth.yearLabel'),
+    month: t('birth.monthLabel'),
+    day: t('birth.dayLabel'),
+    yearValue: t('birth.yearValue'),
+    monthValue: t('birth.monthValue'),
+    dayAria: t('birth.dayAria'),
+    weekdays: [0, 1, 2, 3, 4, 5, 6].map((i) => t(`birth.weekday.${i}`)),
+    openCta: t('birth.pickerOpen'),
+    closeCta: t('birth.pickerClose'),
+    panelAria: t('birth.pickerAria'),
+    invalid: t('birth.invalid'),
+  };
 }
 function pickSeededLine(pool, seed) {
   if (!Array.isArray(pool) || pool.length === 0) return '';
@@ -2389,6 +2371,7 @@ function renderToday() {
       hourLabel: t('birth.hourLabel'),
       hourUnknownLabel: t('saju.hourUnknown'),
       hourOptions: buildHourOptions(),
+      pickerLabels: buildBirthPickerLabels(),
     });
     wrap.appendChild(input.el);
     cta = el('button', 'btn btn--primary btn--block tap', t('today.reveal'));
@@ -2536,28 +2519,13 @@ function summonLabelFor(type) {
   };
 }
 
-/**
- * 소환 teaser 섹션(F1b 친목 · F2 반쪽) — 한 사람의 최고 케미 유형 1줄 + 선택 tail·CTA.
- * @param {object} person zodiac·element 보유
- * @param {{tailKey?:string, onCta?:()=>void}} [opts] tail 문구 키·CTA 콜백
- * @returns {HTMLElement}
+/* v7 E-3(§A) 위반 V3 처분 — `summonTeaser()` 삭제(2026-07-20).
+ *   유일 소비자였던 bondFriendshipSections → softRevealFull(소프트잠금 해금)에서 제거되어 고아가 됐다.
+ *   상대가 합류해 **관계 결과**를 보는 화면에 **내 육합 최고 케미 유형(띠·오행)** = 주어 "나(단독)" 블록이
+ *   섞이던 위반(이미 제거된 "소개팅 육합 self 블록"과 동일 유형).
+ *   ★ summonTypeOf·summonLabelFor·`summon.*` i18n 키는 삭제 금지 — 반쪽 화면(room-solo/room-waiting)·
+ *     공유카드(share.js·shareTodayCard)가 계속 사용. 고아가 된 건 `summon.tailBond` 뿐(ko/vi 동시 제거).
  */
-function summonTeaser(person, opts = {}) {
-  const type = summonTypeOf(person);
-  const zodiac = t('zodiac.' + type.zodiac);
-  const element = t('element.' + type.element);
-  const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('summon.title')));
-  section.appendChild(el('p', 't-body', t('summon.line', { zodiac, element })));
-  if (opts.tailKey) section.appendChild(el('p', 't-body t-muted', t(opts.tailKey)));
-  if (typeof opts.onCta === 'function') {
-    const btn = el('button', 'btn btn--ghost btn--block tap', t('summon.cta'));
-    btn.type = 'button';
-    btn.addEventListener('click', opts.onCta);
-    section.appendChild(btn);
-  }
-  return section;
-}
 
 /**
  * V6-1 오늘 결과 공유 카드(콤프 1d) — self 의 최고 케미 유형(zodiac/element 인덱스만)으로
@@ -2869,16 +2837,16 @@ async function startSoftLock(self, resultSlot, situation, selfDisplay, opts = {}
 
 /**
  * P11 W4 친목(bond) 우정 프레이밍 섹션 조립 — renderCouple 직접입력·softRevealFull 소프트잠금 공유(DRY).
- * 케미(연애) 카드/5축 대신 우정 지수·동성/이성 친구·성향 궁합(우정)·오늘 할 것·소환 teaser.
+ * 케미(연애) 카드/5축 대신 우정 지수·동성/이성 친구·성향 궁합(우정)·오늘 할 것.
  * ★ 결정론: salt(friend:trait: / friend:todo: + sortedKey + ':' + ctx) 고정 → 같은 페어·날이면
  *   두 진입(직접입력·소프트잠금 해금)이 동일 문구(엔진/시드 무접촉·generatePairwise score 순수 재사용).
  * ★ v5 §C 시각화 분리: 친목 히어로 = 우정 지수 게이지 + 성향 케미 카드 2장(friendTraitCards).
  *   5축 정렬막대는 소개팅(date) 전속으로 되돌림(가드레일 "같은 시각화 금지"). ⇒ rax 는 이 경로에서
  *   미사용(dead param — 호출부 시그니처 호환 위해 유지). 계산은 순수·결정론이라 부작용 0.
- * @param {{score:number, sortedKey:string, ctx:string, selfPersonForSummon:object, rax?:object, partnerName?:string}} args
+ * @param {{score:number, sortedKey:string, ctx:string, rax?:object, partnerName?:string}} args
  * @returns {Promise<HTMLElement[]>}
  */
-async function bondFriendshipSections({ score, sortedKey, ctx, selfPersonForSummon, rax, partnerName, signals }) {
+async function bondFriendshipSections({ score, sortedKey, ctx, rax, partnerName, signals }) {
   const scenarioPack = await loadScenarioPack(getLanguage());
   const friend = scenarioPack && scenarioPack.friend ? scenarioPack.friend : null;
   const out = [];
@@ -2903,15 +2871,9 @@ async function bondFriendshipSections({ score, sortedKey, ctx, selfPersonForSumm
   //   O6 파일럿: signals 있으면 friend.mentWhen 교차 신호 조건 셀 픽(격리 스트림), 미매치·부재 → base(freeze).
   const action = actionMentSection('friend', scenarioPack, partnerName || t('people.anonymous'), hashSeed('ment:friend:' + sortedKey + ':' + ctx), signals);
   if (action) out.push(action);
-  // F1b 친목 소환 teaser: 최고 케미 유형 1줄 + "데려와" → 모임으로 유도.
-  out.push(
-    summonTeaser(selfPersonForSummon, {
-      tailKey: 'summon.tailBond',
-      onCta: () => {
-        location.hash = '#/party';
-      },
-    })
-  );
+  // v7 E-3(§A) V3: 소환 teaser(내 육합 최고 케미 유형 = 주어 "나(단독)") 제거. 관계 결과 화면의 주어는
+  //   "나×상대" 하나다. 부수 효과로 직접입력 bond(friend.js)와 소프트잠금 해금 bond 의 블록 구성이 일치.
+  //   모임 유도는 friend.js 의 "OO도 불러서"(#/party 링크·라벨만)가 계속 담당 → 유도 경로 소실 0.
   return out;
 }
 
@@ -2956,7 +2918,6 @@ async function softRevealFull(room, resultSlot, situation, opts = {}) {
       score: pairwise.score,
       sortedKey,
       ctx,
-      selfPersonForSummon: selfP,
       rax, // v5 §C: dead param(친목 시각화=성향카드2장 · 5축막대는 소개팅 전속). 시그니처 호환 유지.
       partnerName: partnerP.nickname,
       signals: friendMentSignals(selfP, partnerP, ctx, pairwise.score), // O6: 행동 카드 조건 셀 신호
@@ -3024,6 +2985,7 @@ function readEntryOverlay(host, role) {
 function setEntryOverlay(host, role, birth) {
   const i = host.querySelector(`[data-role="${role}"]`);
   if (i && birth) i.value = isoToDisplay(birth);
+  if (i && birth) i.dispatchEvent(new Event('input', { bubbles: true })); // 선택 패널 동기화(R3)
 }
 
 /**
@@ -3379,6 +3341,7 @@ function renderCouple(query = {}) {
     nicknameLabel: t('birth.nickname'),
     nicknameHint: t('birth.nicknameHint'),
     max: coupleMax,
+    pickerLabels: buildBirthPickerLabels(),
   });
   const inputB = BirthInput({
     groupLabel: t(personBKey), // v5 §C: 친목="친구" · 소개팅="그 사람" · 직접="두 번째 사람"
@@ -3387,6 +3350,7 @@ function renderCouple(query = {}) {
     nicknameLabel: t('birth.nickname'),
     nicknameHint: t('birth.nicknameHint'),
     max: coupleMax,
+    pickerLabels: buildBirthPickerLabels(),
   });
 
   // W6-2 ①④: self 프로필(생일)이 있으면 나(A) 측 입력을 "나" 칩으로 대체(내 생일 재입력 요구 0).
@@ -3751,14 +3715,15 @@ function renderCurious(query = {}) {
     }
 
     // F2 타깃 선택 + F4 결과. v5 §B: 뷰 스왑(입력 픽커 → 결과 뷰 전면 교체).
-    const rv = createResultView(wrap, {});
+    //   bareResult: 컴프 6f 모듈이 자체 상단바(‹ = data-act="back")를 소유 → 외부 "다시 보기" 바 미렌더.
+    const rv = createResultView(wrap, { bareResult: true });
     const resultSlot = rv.resultSlot;
     const markResult = () => {
       if (resultTracked) return;
       resultTracked = true;
       trackCuriousResult();
     };
-    wrap.appendChild(curiousTargetPicker(self, query, resultSlot, markResult, rv.reveal));
+    wrap.appendChild(curiousTargetPicker(self, query, resultSlot, markResult, rv));
   };
   draw();
   return wrap;
@@ -3781,6 +3746,7 @@ function curiousSelfGate(onDone) {
     max: todayStr(), // 미래 생일 차단(P0-2)
     // WAVE B ②: 저장된 내 생일 프리필(표시만 · CTA 확정 시에만 getSoloUser→저장 · 불변 #5).
     value: getSelfBirth() || '',
+    pickerLabels: buildBirthPickerLabels(),
   });
   box.appendChild(input.el);
   const note = el('p', 'form-note');
@@ -3812,7 +3778,7 @@ function curiousSelfGate(onDone) {
  * @param {() => void} markResult 결과 도달 계측(마운트당 1회)
  * @returns {HTMLElement}
  */
-function curiousTargetPicker(self, query, resultSlot, markResult, reveal) {
+function curiousTargetPicker(self, query, resultSlot, markResult, rv) {
   const section = el('section', 'stack--tight stack');
 
   // W6-2 ①: 나 측은 이미 self 게이트를 통과한 상태 — 재입력 대신 "나" 칩으로 누구 관점인지 표시.
@@ -3826,7 +3792,7 @@ function curiousTargetPicker(self, query, resultSlot, markResult, reveal) {
   // 프리셀렉트: ?p=<저장 id> 가 존재하는 사람이면 즉시 결과(저장된 사람 타깃 → 넛지 생략).
   const pre = query && query.p ? people.find((p) => p.id === query.p) : null;
   if (pre) {
-    showCuriousResult(self, pre, true, resultSlot, markResult, reveal);
+    showCuriousResult(pre, true, resultSlot, markResult, rv);
   }
 
   // (a) 저장된 사람 목록(있을 때만) — 선택형 카드. 닉네임·relation 라벨만(내부 id·생년 미표시).
@@ -3840,7 +3806,7 @@ function curiousTargetPicker(self, query, resultSlot, markResult, reveal) {
           anonymousLabel: t('people.anonymous'),
           relationLabel: personRelationLabel,
           actionLabel: t('curious.peopleEntry'),
-          onAction: () => showCuriousResult(self, p, true, resultSlot, markResult, reveal),
+          onAction: () => showCuriousResult(p, true, resultSlot, markResult, rv),
         })
       );
     }
@@ -3856,6 +3822,7 @@ function curiousTargetPicker(self, query, resultSlot, markResult, reveal) {
     nicknameLabel: t('birth.nickname'),
     nicknameHint: t('birth.nicknameHint'),
     max: todayStr(),
+    pickerLabels: buildBirthPickerLabels(),
   });
   section.appendChild(input.el);
   const note = el('p', 'form-note');
@@ -3872,7 +3839,7 @@ function curiousTargetPicker(self, query, resultSlot, markResult, reveal) {
     }
     note.hidden = true;
     // 즉석 입력 타깃(저장 안 됨) → 결과 하단 저장 넛지 노출(불변 #5 부산물).
-    showCuriousResult(self, { nickname, birth }, false, resultSlot, markResult, reveal);
+    showCuriousResult({ nickname, birth }, false, resultSlot, markResult, rv);
   });
   section.appendChild(cta);
 
@@ -3887,17 +3854,42 @@ function pickDailyPeopleLine(pack, band, relation, selfId, targetId, date, salt 
   return cell[((seed % cell.length) + cell.length) % cell.length];
 }
 
+/* 타깃 타임라인에서 가장 점수 높은 슬롯 키(morning|afternoon|evening|night). 없으면 ''. 순수. */
+function bestTimelineSlot(daily) {
+  if (!daily || !Array.isArray(daily.timeline)) return '';
+  let best = null;
+  for (const s of daily.timeline) {
+    if (!s || typeof s.score !== 'number') continue;
+    if (!best || s.score > best.score) best = s;
+  }
+  return best && typeof best.slot === 'string' ? best.slot : '';
+}
+
+/* curious 관찰 카피 픽 — scenario.curious 풀에서 결정론 1줄.
+ * 시드 = 타깃 솔로 데일리 시드(=hashSeed(target.birth:date)) + 카드 salt → **나(self) 무관**
+ * (같은 사람·같은 날이면 누가 보든 같은 관찰 결과 = 솔로 주어의 정의). 신규 엔진 salt 0(웹 표시 픽). */
+function pickCuriousLine(pool, dailySeed, salt) {
+  if (!Array.isArray(pool) || pool.length === 0) return '';
+  const s = hashSeed(`${dailySeed}:curious:${salt}`);
+  return pool[((s % pool.length) + pool.length) % pool.length];
+}
+
 /**
- * F4 결과 조립(couple 렌더의 축소·일방향판) — 흐름 라인 + 다가가는 법 + 관계 5축 + 등급 라벨.
- * 결정론·memo(같은 self·target·오늘 = 항상 동일). daily-people·relation-axes 만 사용(신규 콘텐츠 0).
- * ★ 프라이버시: room/report/신규 POST 호출 0. 저장은 즉석 타깃일 때만 saveRowFor(사용자 클릭).
- * @param {object} self Person(나)
+ * curious 결과(컴프 6f "그 사람의 오늘") — **타깃 솔로 데일리의 관찰자 축소판**.
+ *
+ * ★ 주어 격자(lumi-ux-realign-v1 §A·§B · v7 CW-A E-2): 이 화면의 주어는 그 사람 1명이다.
+ *   관계(나×상대) 분석 본문은 couple(3a/3c) 전속 → **generatePairwise 호출 0**(self 파라미터조차
+ *   받지 않는다) · 관계 점수/등급 표시 0. 관계로 가는 길은 푸터 "나와의 케미 보기" 링크 1개뿐.
+ * ★ 엔진: 기존 generateDaily(target, date, fortunePack) 재사용 — engine/ diff 0 · 신규 엔진 salt 0.
+ *   savedPeople 미전달 → 엔진 내부 todayChemistry(pairwise) 경로도 미진입.
+ * ★ 프라이버시: room/report/신규 POST 호출 0 · 방 생성 0 · 폴링 0(상대 무통지) · 공유 버튼 없음
+ *   · 타깃 생일/내부 id 미노출. 저장은 즉석 타깃일 때만 saveRowFor(사용자 클릭 · 불변 #5).
  * @param {{id?:string, nickname?:string, birth:string, relation?:string}} targetRaw 타깃
- * @param {boolean} fromSaved 저장된 사람 타깃 여부(true 면 저장 넛지 생략)
+ * @param {boolean} fromSaved 저장된 사람 타깃 여부(true 면 저장 넛지·행 생략)
  * @param {HTMLElement} resultSlot
  * @param {() => void} markResult 결과 도달 계측
  */
-async function showCuriousResult(self, targetRaw, fromSaved, resultSlot, markResult, reveal) {
+async function showCuriousResult(targetRaw, fromSaved, resultSlot, markResult, rv) {
   const date = todayStr();
   const language = getLanguage();
 
@@ -3907,69 +3899,60 @@ async function showCuriousResult(self, targetRaw, fromSaved, resultSlot, markRes
     : { id: `p:${targetRaw.birth}:${targetRaw.nickname || ''}`, birth: targetRaw.birth, nickname: targetRaw.nickname || '' };
   const target = personFromRaw(raw);
   const displayName = raw.nickname || t('people.anonymous');
-  // relation: 저장된 사람의 relation(friend/partner/work/group), 즉석은 friend 폴백(dailyPeople 규약).
-  const relation = DAILY_RELATIONS.includes(targetRaw.relation) ? targetRaw.relation : 'friend';
 
-  // ★ 표시명 폴백(boardView.withDisplayNames 규약) — 관계 5축 텍스트 {A}{B} 치환 시 닉네임 없는
-  //   self(=self-gate 입력 · 닉네임 0)가 raw 내부 anon id 로 노출되는 결함 차단(불변·PersonCard 규약).
-  //   ★ person.id 는 불변(memo키·hashSeed·pairSeed 계약) — nickname(표시명)만 로케일 라벨로 교체.
-  //   fillTemplate 은 nickname||id 폴백이라, 닉네임을 채워두면 내부 id 가 절대 표시명에 새지 않는다.
-  const selfDisplay = self.nickname ? self : { ...self, nickname: t('curious.selfLabel') };
-  const targetDisplay = target.nickname ? target : { ...target, nickname: t('people.anonymous') };
+  const [fortunePack, scenarioPack] = await Promise.all([loadFortunePack(language), loadScenarioPack(language)]);
 
-  const dailyPack = await loadDailyPeoplePack(language);
-  const enginePack = { chemistry: [] };
+  // 타깃 본인의 솔로 데일리(=오늘 1d 와 동일 엔진 경로 · 시드 hashSeed(birth:date)).
+  //   mode:'general' = 솔로 진입(getSoloUser 기본)과 동일 페르소나 → 같은 사람이면 어디서 보든 동일.
+  //   ★ 캐시 키 교체(E-2 게이트): 구 `curious:${sortedKey}:${date}`(페어) → `curious-daily:${target.id}:${date}`(솔로).
+  const daily = memo(`curious-daily:${target.id}:${date}`, () =>
+    generateDaily({ ...target, mode: 'general' }, date, fortunePack)
+  );
 
-  const sortedKey = [self.id, target.id].sort().join('|');
-  // ★ 궁합 memo — couple 과 동일 키 스킴 재사용(같은 페어+ctx 동일 결과 · 회귀 0). id 불변이라 표시명
-  //   폴백은 score/band/시드에 무영향(닉네임은 line 치환 전용 · 여기 enginePack.chemistry 빈 풀).
-  //   ★ v5 §D: 시각화 없음(카드 텍스처로 오늘과 구분) → 5축 relationAxes 렌더 제거. 점수/밴드만 사용
-  //     (generatePairwise 재사용 · P7 엔진 경로 무변경). relaxes memo·axesPack 미필요(제거).
-  const pw = memo(`curious:${sortedKey}:${date}`, () => generatePairwise(selfDisplay, targetDisplay, date, enginePack));
+  const band = toBand(daily.scores.overall);
+  const slot = bestTimelineSlot(daily);
+  const pools = scenarioPack && scenarioPack.curious ? scenarioPack.curious : {};
+  const tempPool = pools.temp && pools.temp[band];
+  const flowPool = slot && pools.flow ? pools.flow[slot] : null;
+  const timingPool = slot && pools.approach ? pools.approach[slot] : null;
 
-  // 흐름·다가가는 법·한 마디 = daily-people 풀에서 결정론 3픽(신규 콘텐츠 0). salt 로 서로 다른 라인.
-  const flowLine = pickDailyPeopleLine(dailyPack, pw.band, relation, self.id, target.id, date);
-  const approachLine = pickDailyPeopleLine(dailyPack, pw.band, relation, self.id, target.id, date, ':approach');
-  const wordLine = pickDailyPeopleLine(dailyPack, pw.band, relation, self.id, target.id, date, ':word');
+  // 폴백(팩 부재·슬롯 부재): 타깃 자신의 솔로 fragment/타임라인 문장 — 관계 계산으로 내려가지 않는다.
+  const slotFragment = slot
+    ? (daily.timeline.find((s) => s && s.slot === slot) || {}).fragment || ''
+    : '';
+  const tempBody = pickCuriousLine(tempPool, daily.seed, 'temp') || daily.fragments.overall || '';
+  const flowBody = pickCuriousLine(flowPool, daily.seed, 'flow') || slotFragment;
+  const timingBody = pickCuriousLine(timingPool, daily.seed, 'timing') || flowBody;
 
-  // v5 §D: 시점 분리 — 그 사람(2인칭)이 주인공. R3 개정3: curious-result.js(컴프 6f) 바인드
-  // 모듈이 카드 3장 고정 마크업을 소유(시각화 없음 · 도메인 세로 나열 금지 원칙 유지).
+  // R3 개정3: curious-result.js(컴프 6f) 바인드 모듈이 카드 3장 고정 마크업을 소유(시각화 없음).
   const result = el('section', 'stack--tight stack');
   const moduleEl = el('div');
   result.appendChild(moduleEl);
 
-  const wordText = wordLine || approachLine || flowLine || '';
   mountCurious(
     moduleEl,
     {
       header: {
         avatarInitial: personInitial(displayName),
-        name: displayName,
-        band: pw.band,
-        scoreLabel: `${bandLabel(pw.band)} ${pw.score}`,
+        // 표시명만 노출(내부 id·생년 미노출 — PersonCard 규약).
+        name: t('curious.headerName', { name: displayName }),
+        sub: t('curious.headerSub'),
+        band, // 타깃 **본인**의 솔로 밴드(관계 밴드 아님) — 아바타 톤 전용(숫자 미표시)
       },
       privacyNote: t('curious.privacyNote'),
-      temp: {
-        title: t('curious.tempTitle', { name: displayName }),
-        body: flowLine ? applyLocaleText(flowLine, language) : '',
-      },
-      timing: {
-        title: t('curious.timingTitle'),
-        body: applyLocaleText(approachLine || flowLine, language),
-      },
-      word: {
-        title: t('curious.wordTitle'),
-        body: applyLocaleText(wordText, language),
-        copyLabel: t('signal.action.copy'),
-      },
-      toCoupleLabel: t('curious.toCouple'),
-      saveNudgeLabel: fromSaved ? null : t('curious.saveNudge'),
+      temp: { title: t('curious.tempTitle'), body: resolveMentText(tempBody, displayName) },
+      flow: { title: t('curious.flowTitle'), body: applyLocaleText(flowBody, language) },
+      timing: { title: t('curious.timingTitle'), body: applyLocaleText(timingBody, language) },
+      ctaLabel: t('curious.toCouple'),
+      footerNote: t('curious.footerNote'),
     },
     {
-      onCopyWord: () => {
-        copyToClipboard(applyLocaleText(wordText, language));
+      // 상단바 ‹ = 결과 뷰 닫기(입력 픽커 복귀 · 입력값 보존 · v5 §B 규약).
+      onBack: () => {
+        if (rv && typeof rv.back === 'function') rv.back();
       },
-      // 푸터: 궁합으로 이어보기(couple 프리필 연결 · 기존 #/couple?p=<id> 규약). 미저장 id 면 프리필 생략(graceful).
+      // 푸터: 나와의 케미 보기 — 관계는 여기서부터(couple 렌즈 라우팅 · 기존 #/couple?p=<id> 규약,
+      //   mapRelationToLens 가 partner→소개팅(3c)·그 외→친목(3a)로 치환). 미저장 id 면 프리필 생략(graceful).
       //   ★ 프라이버시: couple 진입도 reveal 전까지 방/알림 0(직접입력 경로) → 상대 무통지 유지.
       onToCouple: () => {
         location.hash = `#/couple?p=${encodeURIComponent(target.id)}`;
@@ -3977,15 +3960,15 @@ async function showCuriousResult(self, targetRaw, fromSaved, resultSlot, markRes
     }
   );
 
-  // 저장 넛지 실 폼(불변 #5): 컴프는 캡션만 보여주나 실제 저장 액션은 필요 — 즉석 입력 타깃일 때만
-  // 모듈 아래 append(comp-absent 복잡 로직 보존 원칙 · people-detail.js 사다리 섹션과 동일 패턴).
+  // 저장 넛지 + 실 폼(불변 #5): 컴프에 없는 기능 경로라 모듈 밖에 append — 즉석 입력 타깃일 때만.
   if (!fromSaved) {
+    result.appendChild(el('p', 't-caption t-faint', t('curious.saveNudge')));
     result.appendChild(saveRowFor({ nickname: raw.nickname, birth: raw.birth }));
   }
 
   resultSlot.replaceChildren(result);
-  // v5 §B: 뷰 스왑 — 입력 픽커 전면 교체(상대가 주인공 · §D). 요약 칩 = 대상 표시명.
-  if (typeof reveal === 'function') reveal(displayName);
+  // v5 §B: 뷰 스왑 — 입력 픽커 전면 교체(그 사람이 주인공 · §B). 요약 칩 = 대상 표시명.
+  if (rv && typeof rv.reveal === 'function') rv.reveal(displayName);
   markResult();
 }
 
@@ -5035,6 +5018,7 @@ function renderPartyCreate() {
       nicknameLabel: t('birth.nickname'),
       nicknameHint: t('birth.nicknameHint'),
       max: todayStr(), // 미래 생일 차단(P0-2)
+      pickerLabels: buildBirthPickerLabels(),
     });
     hostArea.appendChild(hostInput.el);
   }
@@ -5437,15 +5421,8 @@ function renderPeople() {
   const moduleEl = el('div');
   wrap.appendChild(moduleEl);
 
-  // 추가 폼 슬롯(토글) — 모듈 마운트 지점 "아래"(모듈은 "+" 버튼만 소유·폼 자체는 기존 재사용).
-  const addSlot = el('div', 'stack');
-  addSlot.hidden = true;
-  wrap.appendChild(addSlot);
-  const closeAddForm = () => {
-    addSlot.hidden = true;
-    addSlot.replaceChildren();
-  };
-
+  // v7 E-1(§C-3): 추가 폼은 화면 하단 인라인 슬롯이 아니라 **바텀시트**(계층 3).
+  //   목록 문맥을 유지한 채 서브 입력만 얹는다 — 폼 본체(peopleAddForm)·저장 경로는 그대로.
   const state = { q: '', filter: 'all' };
 
   const buildRows = () => {
@@ -5468,15 +5445,8 @@ function renderPeople() {
     });
   };
 
-  // 추가 폼 토글(빈 상태·목록 상태 공유). 저장 0명 위임 경로도 동일 핸들러 사용.
-  const onAddToggle = () => {
-    if (!addSlot.hidden) {
-      closeAddForm();
-      return;
-    }
-    addSlot.replaceChildren(peopleAddForm(closeAddForm));
-    addSlot.hidden = false;
-  };
+  // 추가 진입(빈 상태·목록 상태 공유). 저장 0명 위임 경로도 동일 핸들러 사용.
+  const onAddToggle = () => { openAddPersonSheet(); };
 
   const draw = () => {
     const all = listPeople();
@@ -5590,9 +5560,10 @@ function personInitial(name) {
  * @param {() => void} onDone 취소/저장으로 폼을 닫을 때 호출
  * @returns {HTMLElement}
  */
-function peopleAddForm(onDone) {
+function peopleAddForm(onDone, opts = {}) {
   const section = el('section', 'stack--tight stack');
-  section.appendChild(el('h2', 't-h2', t('people.addTitle')));
+  // 시트 안에서는 제목을 시트 크롬(feedback-sheet__title)이 소유 → 폼 자체 h2 는 생략(중복 제목 방지).
+  if (!opts.omitHeading) section.appendChild(el('h2', 't-h2', t('people.addTitle')));
   section.appendChild(el('p', 't-caption t-muted', t('people.addHint')));
 
   // 사다리 폼: 이름 + (선택)생년월일 + (선택)생시. birth 없어도 이름만으로 저장(L1).
@@ -5608,6 +5579,7 @@ function peopleAddForm(onDone) {
     hourLabel: t('birth.hourLabel'),
     hourUnknownLabel: t('saju.hourUnknown'),
     hourOptions: buildHourOptions(),
+    pickerLabels: buildBirthPickerLabels(),
   });
   section.appendChild(input.el);
   // 생시 입력 유도(L4 문법 · 설정과 동일 카피).
@@ -5690,11 +5662,38 @@ function peopleAddForm(onDone) {
     if (typeof hourState === 'number') patch.birthHour = hourState;
     if (Object.keys(patch).length > 0) setPersonLocalFields(saved.id, patch);
     trackPersonSave(saved.relation || 'friend', ''); // 저장률 KPI(situation 귀속 없음)
-    // 추가 → 관계 대시보드(#/people/:id) 진입.
-    location.hash = `#/people/${encodeURIComponent(saved.id)}`;
+    // 폼 닫기 → 관계 대시보드(#/people/:id) 진입.
+    //   ★ 시트 호출부(onSaved 주입)는 이동을 "닫힘 완료 후"로 미룬다 — backGuard 가 닫을 때
+    //     history.back() 을 쏘기 때문에, 여기서 바로 hash 를 바꾸면 그 back 이 이동을 되돌린다.
+    if (typeof opts.onSaved === 'function') opts.onSaved(saved);
+    if (typeof onDone === 'function') onDone();
+    if (typeof opts.onSaved !== 'function') {
+      location.hash = `#/people/${encodeURIComponent(saved.id)}`;
+    }
   });
 
   return section;
+}
+
+/**
+ * v7 E-1(§C-3·§D) — 사람 추가 = 바텀시트(계층 3). 홈·People 공용 진입점.
+ * 입력 사다리 폼(peopleAddForm)을 그대로 재사용 → 저장 경로·`lumi:people` 스키마 무변경.
+ * 시트를 쓰는 이유: 홈/목록 문맥을 유지한 채 서브 입력만 얹기 위함(화면 전환·인라인 폼 아님).
+ * @returns {{close:(reason?:string)=>void}}
+ */
+function openAddPersonSheet() {
+  let savedId = null;
+  return bottomSheet({
+    title: t('people.addTitle'),
+    content: (close) =>
+      peopleAddForm(() => close('done'), {
+        omitHeading: true,
+        onSaved: (saved) => { savedId = saved.id; }, // 이동은 onClose 로 연기(backGuard history.back 경합 방지)
+      }),
+    onClose: () => {
+      if (savedId) location.hash = `#/people/${encodeURIComponent(savedId)}`;
+    },
+  });
 }
 
 /* ── W4-1 사람 상세 대시보드 (#/people/:id) + W4-2 입력 해상도 사다리 ─────────

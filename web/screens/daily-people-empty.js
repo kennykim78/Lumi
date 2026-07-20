@@ -8,7 +8,9 @@
 //   · "오늘"(back 헤더) → ${t('result.catToday')}
 //   · "오늘 잘 맞는 사람" → ${t('people.todayTitle')}
 //   · "생년월일을 넣으면 오늘 …" → ${t('people.todayEmpty')}(기존 키 우선 · 컴프 "가장" 근사)
-//   · "내 생일 넣기"(CTA) → ${t('curious.selfGateCta')}
+//   · CTA → ${t('people.addFirstCta')}("첫 사람 저장하기")
+//     ★ v7 E-1(§C-1): 이 CTA 의 동작은 addPerson 인데 라벨 키가 curious.selfGateCta("내 생일 넣기")
+//       였다(도메인 오용 + 온보딩에서 이미 받은 생일 재요구). people.addFirstCta 신설로 교정.
 //   · "한 명 더 저장하면 …"(nudge) → ${t('dailyPeople.nudgeOne')}
 //   · 인라인 hex(#fff CTA) → var(--color-on-primary) · 별 fill var(--element-earth) → var(--mascot-star)
 //     (정본 today.js/people-list.js 마스코트 별 토큰 관례 · light 동일값 · dark 정합)
@@ -54,7 +56,7 @@ export function dailyPeopleEmptyHtml() {
               <span style="position:absolute;right:-4px;bottom:2px;width:22px;height:22px;border-radius:50%;background:var(--color-surface);display:inline-flex;align-items:center;justify-content:center;color:var(--color-text-faint);font-size:15px;font-weight:300;">+</span>
             </span>
             <div style="font-size:15px;color:var(--color-text-muted);line-height:1.55;">${escLines(t('people.todayEmpty'))}</div>
-            <button data-act="addPerson" style="background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:15px;font-weight:600;padding:14px 26px;border-radius:999px;cursor:pointer;">${esc(t('curious.selfGateCta'))}</button>
+            <button data-act="addPerson" style="background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:15px;font-weight:600;padding:14px 26px;border-radius:999px;cursor:pointer;">${esc(t('people.addFirstCta'))}</button>
           </div>
           <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--color-text-faint);justify-content:center;"><span style="width:5px;height:5px;border-radius:50%;background:var(--mascot-moon-body);"></span>${esc(t('dailyPeople.nudgeOne'))}</div>
         </div>

@@ -54,7 +54,7 @@ const flat = (obj, prefix = "", acc = new Set()) => {
 // contentSchema  = genuine, BLOCKING schema violations (parse/required/enum/token/manifest)
 // contentCoverage = ko-only authoring gaps — WARN only (expected; must NOT block a commit)
 // contentVersion  = _versions.json manifest notes (missing manifest warns; malformed blocks via contentSchema)
-const out = { usedUndefined: [], unused: [], localeParity: [], contentSchema: [], contentCoverage: [], contentVersion: [], viTodoUnregistered: [], viTodoStale: [], brandGuard: [], brandSoft: [], poolShallow: [], contentDup: [], notes: [] };
+const out = { usedUndefined: [], unused: [], localeParity: [], contentSchema: [], contentCoverage: [], contentVersion: [], viTodoUnregistered: [], viTodoStale: [], brandGuard: [], brandSoft: [], poolShallow: [], contentDup: [], keyDomainMisuse: [], notes: [] };
 
 // ---- 1. i18n key sets -------------------------------------------------
 const i18nDir = join(ROOT, "i18n");
@@ -178,6 +178,55 @@ for (const locale of locales) {
     }
   }
 }
+
+// ---- 3b. 골든 셀 스키마 (tags[] · reason) — ★OPTIONAL 도입 -------------
+//   content/GUIDE.md §11 스키마 + §12 도입 근거. 기존 팩 셀에는 이 필드가 없고,
+//   그 상태가 정상이다(불변 #3: 풀 인덱스가 시드 결과를 결정하므로 소급 변환 금지).
+//   → 필드가 **존재할 때만** 값을 검증한다. 없으면 무조건 통과 = 기존 팩 blocking 0 유지.
+//   존재하는데 값이 틀리면(15종 외 태그·셀당 3개 이상·10종 외 reason) 위반이며,
+//   contentSchema 로 들어가 --content-strict 에서 차단된다(신규·CW-C 증량분 게이트).
+const GOLDEN_TAGS = ["connection", "timing", "decision", "distance", "energy", "tempo", "emotion", "closure", "focus",
+  "initiative", "patience", "curiosity", "confidence", "openness", "reflection"]; // §11 정본 15종
+const GOLDEN_REASONS = ["element", "zodiac", "date", "numerology", "hour", "biorhythm", "distance", "recent", "context", "combo"]; // §6 10종
+const GOLDEN_SURPRISE = ["lexical", "logic", "scene"];
+const GOLDEN_RHYTHM = ["observe", "question", "contrast", "recall", "twist", "summary", "discovery"];
+const GOLDEN_TAGS_MAX = 2; // §11·§13-2 셀당 1~2개
+let goldenTaggedCells = 0;
+function checkGoldenCell(cell, where) {
+  if (!cell || typeof cell !== "object" || Array.isArray(cell)) return;
+  const hasAny = ["tags", "reason", "surprise", "rhythm"].some((k) => cell[k] !== undefined);
+  if (!hasAny) return; // optional — 미채택 셀은 통과
+  goldenTaggedCells++;
+  if (cell.tags !== undefined) {
+    if (!Array.isArray(cell.tags)) out.contentSchema.push(`${where} tags must be an array (GUIDE §11)`);
+    else {
+      if (cell.tags.length > GOLDEN_TAGS_MAX)
+        out.contentSchema.push(`${where} tags=${cell.tags.length} (max ${GOLDEN_TAGS_MAX} per cell — GUIDE §11·§13-2)`);
+      for (const tg of cell.tags)
+        if (!GOLDEN_TAGS.includes(tg))
+          out.contentSchema.push(`${where} tag "${tg}" not in the 15 (GUIDE §11)`);
+    }
+  }
+  for (const [f, allowed] of [["reason", GOLDEN_REASONS], ["surprise", GOLDEN_SURPRISE], ["rhythm", GOLDEN_RHYTHM]])
+    if (cell[f] !== undefined && !allowed.includes(cell[f]))
+      out.contentSchema.push(`${where} ${f}="${cell[f]}" not in {${allowed.join("|")}} (GUIDE §11)`);
+}
+function walkGoldenCells(node, where) {
+  if (Array.isArray(node)) { node.forEach((x, i) => walkGoldenCells(x, `${where}[${i}]`)); return; }
+  if (node && typeof node === "object") {
+    checkGoldenCell(node, node.id ? `${where}#${node.id}` : where);
+    for (const [k, v] of Object.entries(node))
+      if (v && typeof v === "object") walkGoldenCells(v, `${where}.${k}`);
+  }
+}
+for (const locale of locales) {
+  const dir = join(contentDir, locale);
+  for (const f of readdirSync(dir).filter((x) => /\.json$/.test(x) && !x.startsWith("_"))) {
+    let data; try { data = JSON.parse(readFileSync(join(dir, f), "utf8")); } catch { continue; }
+    walkGoldenCells(data, `content/${locale}/${f}`);
+  }
+}
+out.notes.push(`golden cell schema (tags/reason) is OPTIONAL — ${goldenTaggedCells} cell(s) opted in so far (GUIDE §11·§12)`);
 
 // ---- 4. vi [VI-TODO] debt manifest (W5-3) -----------------------------
 //   Every untranslated vi content cell (a string containing "[VI-TODO]") must be
@@ -317,6 +366,76 @@ if (locales.includes("ko")) {
   }
 }
 
+// ---- 6. E-4 t() 키 도메인 오용 스캔 (WARN 전용) ------------------------
+//   근거: .Lumi_doc/lumi-ux-realign-v1.md §C-4 — "도메인 접두(curious.*·couple.* 등)와
+//   다른 화면에서 재사용된 t() 키 전수 목록 → 의미 일치 확인, 불일치는 신규 키 분리."
+//   실증 선례: daily-people-empty 의 addPerson CTA 가 `curious.selfGateCta`("내 생일 넣기")
+//   를 쓰던 오용(E-1 에서 people.addFirstCta 신설로 교정).
+//
+//   ── 판정 설계 ───────────────────────────────────────────────────────────
+//   1) 스코프 = web/screens/*.js 만. 한 파일 = 한 표면이라 "사용 화면"이 파일명으로
+//      확정된다. web/ui/*(공용 컴포넌트)·web/app.js(다표면 모놀리스)는 화면 귀속이
+//      불가능하므로 스캔 대상에서 제외하고 note 로만 남긴다(오탐 방지).
+//   2) i18n 최상위 접두를 두 부류로 나눈다.
+//      · SURFACE_DOMAINS = 특정 표면이 소유한 접두(home·today·couple·curious·people…).
+//        다른 표면에서 쓰이면 후보.
+//      · 그 외(common·app·nav·band·signal·result·birth·element…) = 횡단 어휘 → 항상 면제.
+//   3) 표면→소유 도메인 매핑은 §A 주어 격자(SSOT)를 따른다. 격자가 "요약+링크만" 을
+//      허용한 표면에는 링크 대상 도메인을 함께 소유로 준다(예: people-detail → report).
+//   4) 판정은 **WARN 전용**(BLOCKING 금지) — 정당한 재사용이 많다(§C-4 "의미 일치 확인").
+const SURFACE_DOMAINS = new Set([
+  "home", "today", "couple", "curious", "people", "personDetail", "dailyPeople",
+  "report", "party", "join", "board", "settings", "onboarding", "history", "share", "landing", "summon",
+]);
+// 표면(파일 basename, `-entry`/`-static` 접미 정규화) → 소유 도메인
+const SURFACE_OWNS = {
+  splash: ["onboarding"], onboarding: ["onboarding"], "onboarding-info": ["onboarding"],
+  home: ["home", "dailyPeople", "people", "party"],          // §A 홈 = 라우터(랭킹 요약 + 케미보드 CTA)
+  "home-cold": ["home", "dailyPeople", "people", "party"], "home-warm": ["home", "dailyPeople", "people", "party"],
+  today: ["today"], work: ["today"],                          // §A-2 3b = 1인칭·직장 렌즈(전용 i18n 도메인 없음 → today 어휘 공유)
+  friend: ["couple"], dating: ["couple"],                      // §A 3a/3c = couple 전속
+  "curious-result": ["curious"],                               // §A 6f = 그 사람(솔로)
+  "people-list": ["people", "dailyPeople"], "people-empty": ["people", "dailyPeople"],
+  "daily-people-empty": ["people", "dailyPeople"],
+  "people-detail": ["people", "personDetail", "report"],       // §A 4d = 요약 + couple/리포트 바로가기
+  "report-archive": ["report"], "report-preview": ["report"], "report-coach": ["report"],
+  "room-create": ["party"], "room-waiting": ["party", "summon"],
+  "room-solo": ["party", "couple", "summon"], "room-unlock": ["party", "couple", "summon"], // §A-2 소프트잠금 = couple 계열
+  "join-form": ["join", "party"], "join-pair": ["join", "party"], "join-waiting": ["join", "party"],
+  board: ["board", "party"],
+  settings: ["settings"], "history-detail": ["history"], "share-sheet": ["share"],
+  "connection-banner": [], "loading-skeleton": [],
+};
+{
+  const screensDir = join(ROOT, "web", "screens");
+  if (existsSync(screensDir)) {
+    const T_STATIC = /\bt\(\s*['"]([^'"]+)['"]/g;
+    let baseTree = null;
+    try { baseTree = baseLocale ? JSON.parse(readFileSync(join(i18nDir, baseLocale), "utf8")) : null; } catch { baseTree = null; }
+    const koVal = (key) => key.split(".").reduce((o, p) => (o && typeof o === "object" ? o[p] : undefined), baseTree);
+    let unmapped = 0;
+    for (const file of readdirSync(screensDir).filter((f) => /\.js$/.test(f) && !/\.test\.js$/.test(f))) {
+      const base = file.replace(/\.static\.js$|\.js$/, "").replace(/-entry$/, "");
+      const owns = SURFACE_OWNS[base];
+      if (!owns) { unmapped++; continue; }
+      const lines = readFileSync(join(screensDir, file), "utf8").split(/\r?\n/);
+      lines.forEach((line, i) => {
+        let m;
+        T_STATIC.lastIndex = 0;
+        while ((m = T_STATIC.exec(line))) {
+          const key = m[1], prefix = key.split(".")[0];
+          if (!SURFACE_DOMAINS.has(prefix) || owns.includes(prefix)) continue;
+          const val = koVal(key);
+          out.keyDomainMisuse.push(
+            `web/screens/${file}:${i + 1} ${key} — "${prefix}.*" 도메인 키를 ${base} 화면에서 사용${typeof val === "string" ? ` (ko: "${val.slice(0, 34)}")` : ""}`);
+        }
+      });
+    }
+    if (unmapped) out.notes.push(`E-4: ${unmapped} screen file(s) have no SURFACE_OWNS entry — add them when new surfaces land`);
+    out.notes.push("E-4 scope: web/screens/*.js only (web/ui/* = shared components, web/app.js = multi-surface monolith → not attributable)");
+  }
+}
+
 // ---- render -----------------------------------------------------------
 if (!localeFiles.length && !locales.length) {
   const msg = "Lumi Contract\n" + "─".repeat(46) + "\nNo i18n/ or content/ yet (greenfield) — nothing to check.";
@@ -351,6 +470,7 @@ if (CONTENT_STRICT) {
   sec("ko brand advisory — 조심하세요 사람 대상 확인 (warn)", out.brandSoft, "·");
   sec("ko shallow content pools — O3 depth (warn)", out.poolShallow, "·");
   sec("ko duplicate / near-duplicate lines — O3 (warn)", out.contentDup, "·");
+  sec("t() key domain misuse candidates — E-4 (warn)", out.keyDomainMisuse, "·");
   sec("stale vi manifest entries (translated/removed — prune)", out.viTodoStale, "·");
   sec("content coverage — ko-only authoring gaps (warn)", out.contentCoverage, "·");
   sec("content version manifest (_versions.json) (warn)", out.contentVersion, "·");
@@ -369,6 +489,7 @@ sec("ko Brand-Guard §5 금칙어 (blocking under --content-strict)", out.brandG
 sec("ko brand advisory — 조심하세요 사람 대상 확인", out.brandSoft, "·");
 sec("ko shallow content pools (O3 depth — warn)", out.poolShallow, "·");
 sec("ko duplicate / near-duplicate lines (O3 — warn)", out.contentDup, "·");
+sec("t() key domain misuse candidates — E-4 §C-4 (warn · 의미 일치 확인 후 신규 키 분리)", out.keyDomainMisuse, "·");
 sec("content coverage gaps (ko-only authoring)", out.contentCoverage, "·");
 sec("content version manifest (_versions.json)", out.contentVersion, "·");
 sec("unregistered vi [VI-TODO] cells (blocking under --content-strict)", out.viTodoUnregistered, "·");

@@ -1,7 +1,8 @@
 /**
  * yeona feedback 계층 3 — 바텀시트 (선택·서브 입력). design.md §10.
  * 하단 슬라이드업(상단 radius-xl)·딤 배경·스와이프/딤 탭/ESC/백버튼 닫기·포커스 트랩·닫힘 시 포커스 복원.
- * ★ 모바일 중앙 모달 대체(§10 계층 3). COMP-PENDING(feedback-sheet): 컴프 어휘 추론.
+ * ★ 모바일 중앙 모달 대체(§10 계층 3).
+ * ★ 컴프 9b 정식화(2026-07-20): radius-xl 28 상단·그랩바 40×5·딤 45%·최대 80% 높이. COMP-PENDING 해제.
  *
  * @param {{title?:string, content:(HTMLElement|((close:(r?:string)=>void)=>HTMLElement)), onClose?:(reason?:string)=>void}} opts
  * @returns {{close:(reason?:string)=>void}}
@@ -16,7 +17,6 @@ export function bottomSheet({ title, content, onClose } = {}) {
   sheet.className = 'feedback-sheet';
   sheet.setAttribute('role', 'dialog');
   sheet.setAttribute('aria-modal', 'true');
-  sheet.setAttribute('data-comp-pending', 'feedback-sheet');
 
   const grab = document.createElement('div');
   grab.className = 'feedback-sheet__grab';

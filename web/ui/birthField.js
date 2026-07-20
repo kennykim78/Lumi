@@ -91,3 +91,110 @@ export function isoToDisplay(iso) {
   if (!s) return '';
   return s.replace(/-/g, '.');
 }
+
+/* ── 피커(BirthPicker) 지원 순수 헬퍼 ────────────────────────────────
+ * 규약: DOM·i18n·저장·네트워크 0. 노출 문자열(요일 라벨 등)은 만들지 않는다(불변 #2 —
+ * UI 가 t('birth.weekday.<idx>') 로 매핑). 전부 결정론(asOf 주입). */
+
+/**
+ * 연도 후보(내림차순 · 최신이 위). 기본 `Y-10 … Y-80`(길이 71) · MIN_BIRTH_YEAR clamp.
+ * 만나이 정밀 재계산 없음(경계는 isEligibleBirth 가 이중 차단).
+ * @param {string} [asOf] 기준일 'YYYY-MM-DD'
+ * @param {{maxAgeSpan?:number, minAgeSpan?:number}} [opts]
+ * @returns {number[]}
+ */
+export function birthYearOptions(asOf, opts = {}) {
+  const y = Number(String(asOf || todayISO()).slice(0, 4));
+  const maxAgeSpan = opts.maxAgeSpan == null ? 80 : opts.maxAgeSpan;
+  const minAgeSpan = opts.minAgeSpan == null ? 10 : opts.minAgeSpan;
+  const top = y - minAgeSpan;
+  const bottom = Math.max(MIN_BIRTH_YEAR, y - maxAgeSpan);
+  const out = [];
+  for (let n = top; n >= bottom; n -= 1) out.push(n);
+  return out;
+}
+
+/**
+ * 해당 월의 일수(윤년 4/100/400).
+ * @param {number} year
+ * @param {number} month 1..12
+ * @returns {number}
+ */
+export function daysInMonth(year, month) {
+  const y = Number(year);
+  const m = Number(month);
+  if (!Number.isFinite(y) || !Number.isFinite(m) || m < 1 || m > 12) return 0;
+  if (m === 2) {
+    const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+    return leap ? 29 : 28;
+  }
+  return [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+}
+
+/**
+ * 'YYYY-MM-DD' · 'YYYY.MM.DD' · 'YYYYMMDD' → `{y,m,d}`. 8자리 아니면 null(실재성 미검증).
+ * @param {string} value
+ * @returns {{y:number,m:number,d:number}|null}
+ */
+export function isoToParts(value) {
+  const digits = String(value == null ? '' : value).replace(/\D/g, '');
+  if (digits.length !== 8) return null;
+  return {
+    y: Number(digits.slice(0, 4)),
+    m: Number(digits.slice(4, 6)),
+    d: Number(digits.slice(6)),
+  };
+}
+
+/**
+ * `{y,m,d}` → 'YYYY-MM-DD'(zero-pad). 하나라도 누락/비수치면 ''.
+ * 실재성 검증은 isEligibleBirth 소관.
+ * @param {{y?:number,m?:number,d?:number}} parts
+ * @returns {string}
+ */
+export function partsToISO(parts) {
+  const p = parts || {};
+  const y = Number(p.y);
+  const m = Number(p.m);
+  const d = Number(p.d);
+  if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return '';
+  if (!p.y || !p.m || !p.d) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${String(y).padStart(4, '0')}-${pad(m)}-${pad(d)}`;
+}
+
+/**
+ * 월 변경 시 일자 보정(1/31 → 2월 29·28 등). 범위 밖은 [1, daysInMonth] 로 clamp.
+ * @param {number} year
+ * @param {number} month 1..12
+ * @param {number} day
+ * @returns {number}
+ */
+export function clampDay(year, month, day) {
+  const max = daysInMonth(year, month);
+  if (!max) return 0;
+  const d = Number(day);
+  if (!Number.isFinite(d) || d < 1) return 1;
+  return Math.min(d, max);
+}
+
+/**
+ * 달력 그리드 셀 배열 — 선행 공백은 null · 길이는 7의 배수.
+ * 요일 라벨 문자열은 만들지 않는다(UI 가 인덱스로 t() 매핑).
+ * @param {number} year
+ * @param {number} month 1..12
+ * @param {{weekStart?:number}} [opts] weekStart 0=일요일(현 스코프 0 고정)
+ * @returns {Array<number|null>}
+ */
+export function monthGrid(year, month, opts = {}) {
+  const total = daysInMonth(year, month);
+  if (!total) return [];
+  const weekStart = opts.weekStart == null ? 0 : Number(opts.weekStart);
+  const firstDow = new Date(Number(year), Number(month) - 1, 1).getDay();
+  const lead = (firstDow - weekStart + 7) % 7;
+  const cells = [];
+  for (let i = 0; i < lead; i += 1) cells.push(null);
+  for (let d = 1; d <= total; d += 1) cells.push(d);
+  while (cells.length % 7 !== 0) cells.push(null);
+  return cells;
+}

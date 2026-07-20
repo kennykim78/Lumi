@@ -25,6 +25,24 @@
 //   handlers = { onStart }. read() = { birth(정규화 전 원문), name, gender, hour } (호스트가 검증).
 
 import { t } from '../i18nClient.js';
+import { mountBirthPicker } from '../ui/BirthPicker.js';
+
+/** 생년월일 선택 패널 라벨(불변 #2 — BirthPicker 는 리터럴 0 이라 t() 주입 필수). */
+function birthPickerLabels() {
+  return {
+    year: t('birth.yearLabel'),
+    month: t('birth.monthLabel'),
+    day: t('birth.dayLabel'),
+    yearValue: t('birth.yearValue'),
+    monthValue: t('birth.monthValue'),
+    dayAria: t('birth.dayAria'),
+    weekdays: [0, 1, 2, 3, 4, 5, 6].map((i) => t(`birth.weekday.${i}`)),
+    openCta: t('birth.pickerOpen'),
+    closeCta: t('birth.pickerClose'),
+    panelAria: t('birth.pickerAria'),
+    invalid: t('birth.invalid'),
+  };
+}
 
 /* ── HTML 이스케이프(값 XSS 가드) ── */
 function esc(v) {
@@ -82,6 +100,7 @@ export function onboardingHtml(ctx) {
             <input id="onb-birth" data-role="birth" type="text" inputmode="numeric" autocomplete="bday" maxlength="10"
               value="${esc(c.birth)}" placeholder="${t('birth.hintFormat')}"
               style="${TEXT_INPUT}border:1.5px solid var(--color-primary);padding:18px 20px;font-size:30px;font-weight:300;letter-spacing:0.02em;">
+            <div data-birth-picker="birth"></div>
           </div>
           <div>
             <label style="${FIELD_LABEL}display:block;" for="onb-name">${t('onboarding.nameRow')}</label>
@@ -140,6 +159,13 @@ export function mountOnboarding(container, ctx, handlers = {}) {
     birthEl.addEventListener('input', () => {
       const masked = maskBirth(birthEl.value);
       if (masked !== birthEl.value) birthEl.value = masked;
+    });
+    // 생일 단독 hero 화면 → 패널 항상 펼침(open:true · D3). 텍스트 input 이 SoT 라
+    // read().birth 는 여전히 **원문 표시문자열**이고 호스트 검증(normalizeBirth·13+ 게이트)은 무접촉.
+    mountBirthPicker(container.querySelector('[data-birth-picker="birth"]'), {
+      input: birthEl,
+      open: true,
+      labels: birthPickerLabels(),
     });
   }
 

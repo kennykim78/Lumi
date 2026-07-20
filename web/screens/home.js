@@ -40,6 +40,9 @@
 //     score     number  케미 점수
 //     band      'good'|'mid'|'caution'  점수 밴드 → 상단 바/아바타/도트 색
 //     line      string  한 줄 요약(daily 콘텐츠)
+//   coldNeedsSelf boolean  콜드 카드 CTA 분기(v7 E-1) — true=self 생일 부재(온보딩 우회·데이터 삭제
+//                          직후)라 "내 생일 넣기"(addBirth) · false/미지정=기본 "첫 사람 저장하기"
+//                          (addPerson → 바텀시트). 온보딩 필수화 이후 기본은 항상 false.
 //   recentMeetup  null | {title,dateLabel,scoreLabel}  "지난 모임" 최근 1건 · null=빈 seam
 //     title       string  모임 제목("홍대 5명 모임")
 //     dateLabel   string  날짜("6월 28일")
@@ -47,12 +50,12 @@
 //                         (이 모듈이 " · "로 dateLabel/scoreLabel 접합 — 순수 구두점, 텍스트 아님)
 // [라벨 GAP: 없음] — 전 라벨이 기존 키 정확 일치(party.title/intro/create, home.board.eyebrow/
 //   enterCode, home.categoryQuestion, home.tile.*, home.recentSection/emptyRecent, dailyPeople.title/
-//   more, people.empty/todayEmpty, curious.selfGateCta, app.name). 신규 i18n 키 0건.
+//   more, people.empty/todayEmpty, people.addFirstCta, curious.selfGateCta, app.name).
 //   (party.intro 는 컴프 원문과 어절 근소 차이 — 기존 app.js homeBoardHero()가 이미 이 키로 채택한
 //   선례를 그대로 따름, 신규 GAP 아님.)
 //
 // mountHome(container, ctx, handlers): innerHTML=homeHtml → 핸들러 배선.
-//   handlers = { onCreateRoom, onEnterCode, onSelectCategory(situation), onAddBirth,
+//   handlers = { onCreateRoom, onEnterCode, onSelectCategory(situation), onAddBirth, onAddPerson,
 //                onMorePeople, onOpenPerson(index), onOpenMeetup }
 //   (호출부가 실제 구현 주입: situationOnSelect('party') 재사용 / join.html 이동 /
 //    situationOnSelect(s) / curious self-gate 오픈 / #/people 이동 / person 상세 이동 /
@@ -68,6 +71,37 @@ function esc(v) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+/* 콜드 카드 CTA — v7 E-1(§C-1·C-2).
+ * 기본(온보딩 완료 = self 생일 보유)은 다음 행동이 "사람 저장"이다 → people.addFirstCta + addPerson.
+ * self 생일이 없는 상태(온보딩 우회 레거시·데이터 삭제 직후 세션)에서만 생일 게이트를 노출한다
+ * → coldNeedsSelf=true 일 때만 curious.selfGateCta + addBirth. "이미 준 생일 재요구" 제거. */
+/* 콜드 카드 문구 — F1(v7 QA · 저장 1명 자기모순 수정).
+ * 저장 1명은 WARM(2명+)에 미달해 이 카드로 떨어지지만 "아직 저장한 사람이 없어요"는 거짓이다.
+ * 0명일 때만 empty 문구, 1명이면 있는 그대로 인정하고 다음 행동(한 명 더)을 제시한다. */
+function coldSavedOne(c) {
+  return c.coldSavedCount === 1;
+}
+function coldHeadline(c) {
+  return coldSavedOne(c) ? t('people.oneSaved') : t('people.empty');
+}
+function coldSubline(c) {
+  return coldSavedOne(c) ? t('dailyPeople.nudgeOne') : t('people.todayEmpty');
+}
+
+function coldCta(c) {
+  const needsSelf = c.coldNeedsSelf === true;
+  const act = needsSelf ? 'addBirth' : 'addPerson';
+  const label = needsSelf
+    ? t('curious.selfGateCta')
+    : coldSavedOne(c)
+      ? t('people.addMoreCta')
+      : t('people.addFirstCta');
+  return (
+    `<span data-act="${act}" style="background:var(--color-primary);color:var(--color-on-primary);` +
+    `font-size:14px;font-weight:600;padding:11px 22px;border-radius:999px;cursor:pointer;">${label}</span>`
+  );
 }
 
 /* ── 밴드 → 토큰(데이터 색 = band·§9 색 역할 분리) ── */
@@ -228,8 +262,8 @@ export function homeHtml(ctx) {
     : `<div style="font-size:16px;font-weight:600;padding:0 2px;">${t('dailyPeople.title')}</div>` +
       '<div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;">' +
       coldPeopleIllustration() +
-      `<div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${t('people.empty')}<br><span style="font-size:12.5px;color:var(--color-text-faint);">${t('people.todayEmpty')}</span></div>` +
-      `<span data-act="addBirth" style="background:var(--color-primary);color:var(--color-on-primary);font-size:14px;font-weight:600;padding:11px 22px;border-radius:999px;cursor:pointer;">${t('curious.selfGateCta')}</span>` +
+      `<div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${coldHeadline(c)}<br><span style="font-size:12.5px;color:var(--color-text-faint);">${coldSubline(c)}</span></div>` +
+      coldCta(c) +
       '</div>';
 
   const recentBody = recent
@@ -297,7 +331,7 @@ export function homeHtml(ctx) {
  * @param {HTMLElement} container
  * @param {object} ctx  homeHtml ctx 계약
  * @param {{onCreateRoom?:Function,onEnterCode?:Function,onSelectCategory?:(situation:string)=>void,
- *   onAddBirth?:Function,onMorePeople?:Function,onOpenPerson?:(index:number)=>void,
+ *   onAddBirth?:Function,onAddPerson?:Function,onMorePeople?:Function,onOpenPerson?:(index:number)=>void,
  *   onOpenMeetup?:Function}} [handlers]
  */
 export function mountHome(container, ctx, handlers = {}) {
@@ -310,6 +344,7 @@ export function mountHome(container, ctx, handlers = {}) {
   wire('[data-act="createRoom"]', handlers.onCreateRoom);
   wire('[data-act="enterCode"]', handlers.onEnterCode);
   wire('[data-act="addBirth"]', handlers.onAddBirth);
+  wire('[data-act="addPerson"]', handlers.onAddPerson);
   wire('[data-act="morePeople"]', handlers.onMorePeople);
   wire('[data-act="openMeetup"]', handlers.onOpenMeetup);
 

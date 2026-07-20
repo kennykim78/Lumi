@@ -80,3 +80,13 @@
   - **현 상태(선반영 완료)**: 요청 위치를 **코드로 이미 반영**했다 — dating.js `[data-slot="pending"]` 슬롯(첫 문장↔저장 행 사이)에 주입. 실렌더 순서 = `첫 문장 복사 → 오늘의 온도 → 먼저 다가가기 좋은 순간 → 저장 행 → [자세한 리포트 보기]`. 양 진입(주경로·폴백) 동일. §E 잔재(공유 티저)는 제거 완료.
   - **디자인에 요청하는 것**: 이 위치의 **정식 컴프**(두 블록의 카드 스타일·간격·리듬·제목 위계). 현재는 기존 섹션 스타일 재사용 = 컴프 미확정(`data-comp-pending="3c"` 로 표기). 컴프 회신 시 위치·스타일 재조정 가능.
   - 첨부: `design-handoff/couple-s-date/{current.png, brief.md}`(결과 화면 실캡처 · `node tools/handoff.mjs 'couple?s=date' --reveal` 로 재생성).
+
+### REQ-BIRTHPICKER 생년월일 선택 패널(연 select + 월 select + 일 그리드) — COMP-PENDING
+- **배경**: 생년월일이 숫자 키패드 수동입력 단독(메모리 확정 정책)이라 8개 호출부에서 오타·이탈이 발생. 텍스트 직접입력은 **그대로 유지**한 채(SoT) 연·월·일 선택 패널을 **병행** 추가했다. 정식 시안 부재 → 컴프 어휘(surface·hairline·`radius-md`·터치 44px) 추론으로 1차 구현.
+- **요청(디자인이 그릴 것)**:
+  1. **접힘 상태**: 텍스트 필드 아래 텍스트 버튼 1개("달력으로 고르기"). 긴 폼(파티 호스트·People 수동추가)에서 기본 접힘.
+  2. **펼침 패널**: 연 select + 월 select 한 줄(각 44px) → 요일 헤더 7열 → 일 그리드 7열. 선택 셀 = `--color-primary` / `--color-on-primary`. 미래 날짜만 비활성(`--color-text-faint`).
+  3. **온보딩 4b 변형**: 생일 단독 hero 화면은 `open: true`(항상 펼침) — 상단 64px 생일 hero 와의 간격·리듬.
+- **가드**: 토큰만(인라인 hex 0) · 셀 ≥44×44 · `aria-pressed` 선택 표시(색만 의미전달 금지 → 그리드 위치+aria 병행) · reduced-motion 가드 · 문구 전량 `t('birth.*')` 주입.
+- **연령 게이트는 패널이 표현하지 않는다**(D5): 만10세/13+ 미달은 셀 비활성이 아니라 기존 인라인 문구(`birth.invalid` · `onboarding.tooYoung`)로 안내 — 설명 없는 비활성=막다른 길 회피(design.md §10).
+- **현 구현(추론·회신 시 재조정)**: `web/ui/BirthPicker.js` + `base.css .birth-picker*` + i18n `birth.{yearLabel..weekday}` 11키. 실렌더에 `data-comp-pending="birth-picker"` 부착.

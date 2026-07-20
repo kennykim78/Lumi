@@ -1,29 +1,35 @@
-// R3 개정3 묶음3 step3 — CURIOUS RESULT(컴프 6f "그 사람 궁금해") 바인드 모듈.
+// R3 step3 — CURIOUS RESULT(컴프 6f "그 사람의 오늘") 바인드 모듈.
 // today.js/people-detail.js 패턴 미러 — Option B(strangler): 이 모듈이 승인된 컴프 마크업
-// (step1 curious-result.static.js 픽셀 진실)을 소유, ctx 데이터만 주입. showCuriousResult의
-// DOM 빌더는 대체(로직·시드·프라이버시는 100% 라우터가 소유 — 이 모듈은 순수 표시).
+// (step1 curious-result.static.js 픽셀 진실)을 소유, ctx 데이터만 주입. 로직·시드·프라이버시는
+// 100% 라우터(showCuriousResult)가 소유 — 이 모듈은 순수 표시.
 //
-// ★ 프라이버시(불변): 이 화면은 room/report/신규 POST 호출 0(일방향 조회). 표시명 폴백·
-//   시드 계약은 라우터(showCuriousResult)가 전담 — 이 모듈은 완성된 텍스트만 받는다.
+// ★ 재정의(v7 CW-A E-2 · lumi-ux-realign-v1 §B "주어 격자"): 이 화면의 주어는 **그 사람(솔로)**.
+//   관계(나×상대) 분석 본문은 couple(3a/3c) 전속 → 이 모듈은 관계 점수·등급·복사 CTA를
+//   **구조적으로 표현할 수 없다**(ctx 계약에 아예 없음). 관계로 가는 길은 푸터 링크 1개뿐.
+//
+// ★ 프라이버시(불변): 이 화면은 room/report/신규 POST 호출 0(일방향 조회) · 공유 버튼 없음
+//   (당사자 노출 금지) · 타깃 생일/내부 id 미노출. 표시명 폴백은 라우터가 전담.
 //
 // 변환 규칙(curious-result.static.js → 이 파일):
 //   · 목업 텍스트 → ${ctx.*} (esc())
-//   · 고정 UI 라벨 → ${t(EXISTING_KEY)}(전부 GAP 0 — curious.* 기존 키 바이트 일치)
+//   · 고정 UI 라벨 → ${t(KEY)}
 //   · 인라인 hex → var(--token)
-//   · 카드3 복사 버튼 = 다른 R3 화면과 동일하게 정적 라벨(토글 상태는 모듈 밖 · today.js 선례)
 //   · 프레임/하단탭 드롭
 //
-// ── ctx 계약 (step4 라우터가 showCuriousResult 로직에서 채움) ──────────────────
-//   header      {avatarInitial,name,band,scoreLabel}  scoreLabel="좋아요 78"(bandLabel+score)
+// ── ctx 계약 (step4 라우터가 showCuriousResult 에서 채움) ──────────────────
+//   header      {avatarInitial, name, sub, band}
+//                 name = t('curious.headerName',{name}) · sub = t('curious.headerSub')
+//                 band = **타깃 본인의 솔로 데일리 밴드**(관계 밴드 아님) — 아바타 톤에만 사용.
+//                 ★ 점수(숫자)는 계약에 없음 — 컴프가 삭제(2인칭 관찰에 관계 점수 금지).
 //   privacyNote string  t('curious.privacyNote')
-//   temp        {title,body}   title=t('curious.tempTitle',{name})·body=flowLine(조사 해소됨)
-//   timing      {title,body}   title=t('curious.timingTitle')·body=approachLine||flowLine
-//   word        {title,body,copyLabel}  body=wordLine||approachLine||flowLine·copyLabel=t(signal.action.copy)
-//   toCoupleLabel string  t('curious.toCouple')
-//   saveNudgeLabel string|null  t('curious.saveNudge')(fromSaved=true면 null — 넛지 생략)
+//   temp        {title,body}  title=t('curious.tempTitle')·body=타깃 overall 관찰 라인
+//   flow        {title,body}  title=t('curious.flowTitle')·body=타깃 타임라인 요약 1줄
+//   timing      {title,body}  title=t('curious.timingTitle')·body=타임라인 기반 관찰 힌트
+//   ctaLabel    string  t('curious.toCouple') "나와의 케미 보기"
+//   footerNote  string  t('curious.footerNote')
 //
 // mountCurious(container, ctx, handlers): innerHTML=curiousResultHtml → 핸들러 배선.
-//   handlers = { onBack, onCopyWord, onToCouple }
+//   handlers = { onBack, onToCouple }
 
 import { t } from '../i18nClient.js';
 
@@ -39,10 +45,10 @@ function esc(v) {
 const BAND_FG = { good: '--token-good-fg', mid: '--token-mid-fg', caution: '--token-caution-fg' };
 const BAND_BG = { good: '--token-good-bg', mid: '--token-mid-bg', caution: '--token-caution-bg' };
 function bandFg(b) {
-  return `var(${BAND_FG[b] || '--color-text-muted'})`;
+  return `var(${BAND_FG[b] || '--token-good-fg'})`;
 }
 function bandBg(b) {
-  return `var(${BAND_BG[b] || '--color-surface-alt'})`;
+  return `var(${BAND_BG[b] || '--token-good-bg'})`;
 }
 
 /**
@@ -54,33 +60,34 @@ export function curiousResultHtml(ctx) {
   const c = ctx || {};
   const h = c.header || {};
   const temp = c.temp || {};
+  const flow = c.flow || {};
   const timing = c.timing || {};
-  const word = c.word || {};
 
   return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
-        <div style="padding:32px 24px 4px;display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${t('curious.title')}</span><span style="width:18px;"></span></div>
+        <div style="padding:32px 24px 4px;display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${t('curious.resultTitle')}</span><span style="width:18px;"></span></div>
         <div style="padding:14px 24px 26px;display:flex;flex-direction:column;gap:16px;">
-          <!-- 헤더: 상대가 주인공 -->
+          <!-- 헤더: 상대가 주인공(2인칭 관찰 · 관계 점수 없음) -->
           <div style="display:flex;align-items:center;gap:14px;">
             <div style="width:56px;height:56px;border-radius:50%;background:${bandBg(h.band)};color:${bandFg(h.band)};display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;">${esc(h.avatarInitial)}</div>
-            <div><div style="font-size:22px;font-weight:600;">${esc(h.name)}</div><div style="font-size:13px;color:var(--color-text-muted);margin-top:2px;">${t('curious.chemLabel')} · <span style="color:${bandFg(h.band)};font-weight:600;">${esc(h.scoreLabel)}</span></div></div>
+            <div><div style="font-size:22px;font-weight:600;">${esc(h.name)}</div><div style="font-size:13px;color:var(--color-text-muted);margin-top:2px;">${esc(h.sub)}</div></div>
           </div>
           <div style="font-size:12px;color:var(--color-text-faint);">${esc(c.privacyNote)}</div>
-          <!-- 카드 3장 -->
-          <div style="background:var(--color-surface-alt);border-radius:18px;padding:18px;">
+          <!-- 카드 3장 고정 · 시각화 없음(1d 도넛과 다른 가벼운 밀도) -->
+          <div style="background:var(--color-surface-sunken);border-radius:18px;padding:18px;">
             <div style="font-size:12px;color:var(--color-text-faint);font-weight:600;margin-bottom:8px;">${esc(temp.title)}</div>
             <div style="font-size:15px;line-height:1.6;">${esc(temp.body)}</div>
           </div>
-          <div style="background:var(--color-surface-alt);border-radius:18px;padding:18px;">
-            <div style="font-size:12px;color:var(--color-text-faint);font-weight:600;margin-bottom:8px;">${esc(timing.title)}</div>
+          <div style="background:var(--color-surface-sunken);border-radius:18px;padding:18px;">
+            <div style="font-size:12px;color:var(--color-text-faint);font-weight:600;margin-bottom:8px;">${esc(flow.title)}</div>
+            <div style="font-size:15px;line-height:1.6;">${esc(flow.body)}</div>
+          </div>
+          <div style="background:var(--curious-accent-bg);border-radius:18px;padding:18px;">
+            <div style="font-size:12px;color:var(--curious-accent-fg);font-weight:600;margin-bottom:8px;">${esc(timing.title)}</div>
             <div style="font-size:15px;line-height:1.6;">${esc(timing.body)}</div>
           </div>
-          <div style="background:var(--curious-word-bg);border-radius:18px;padding:18px;display:flex;align-items:center;gap:12px;">
-            <div style="flex:1;"><div style="font-size:12px;color:var(--curious-word-fg);font-weight:600;margin-bottom:6px;">${esc(word.title)}</div><div style="font-size:15px;line-height:1.5;font-weight:500;">"${esc(word.body)}"</div></div>
-            <button data-act="copy" style="border:1px solid var(--curious-word-fg);background:var(--color-surface);color:var(--curious-word-fg);font-size:13px;font-weight:600;padding:9px 15px;border-radius:999px;cursor:pointer;flex:none;">${esc(word.copyLabel)}</button>
-          </div>
-          <button data-act="toCouple" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">${esc(c.toCoupleLabel)}</button>
-          ${c.saveNudgeLabel ? `<div style="font-size:12px;color:var(--color-text-faint);text-align:center;">${esc(c.saveNudgeLabel)}</div>` : ''}
+          <!-- 푸터: 관계 화면으로 이어지는 CTA 1개(관계 내용은 이 화면에 없음) -->
+          <button data-act="toCouple" type="button" style="width:100%;box-sizing:border-box;background:var(--token-good-fg);border:none;color:var(--color-bg);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;text-align:center;">${esc(c.ctaLabel)}</button>
+          <div style="font-size:12px;color:var(--color-text-faint);text-align:center;">${esc(c.footerNote)}</div>
         </div>
       </div>
 `;
@@ -90,7 +97,7 @@ export function curiousResultHtml(ctx) {
  * 컨테이너에 렌더 + 핸들러 배선.
  * @param {HTMLElement} container
  * @param {object} ctx  curiousResultHtml ctx 계약
- * @param {{onBack?:Function,onCopyWord?:Function,onToCouple?:Function}} [handlers]
+ * @param {{onBack?:Function,onToCouple?:Function}} [handlers]
  */
 export function mountCurious(container, ctx, handlers = {}) {
   container.innerHTML = curiousResultHtml(ctx);
@@ -99,6 +106,5 @@ export function mountCurious(container, ctx, handlers = {}) {
     if (el && typeof fn === 'function') el.addEventListener('click', fn);
   };
   wire('[data-act="back"]', handlers.onBack);
-  wire('[data-act="copy"]', handlers.onCopyWord);
   wire('[data-act="toCouple"]', handlers.onToCouple);
 }

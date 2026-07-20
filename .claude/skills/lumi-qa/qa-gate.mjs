@@ -20,6 +20,7 @@ import { execSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runGoldenLint, summarize as summarizeGolden } from "./golden-lint.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const FAST = process.argv.includes("--fast");
@@ -149,6 +150,23 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
       for (const [lf, s] of Object.entries(sets)) for (const k of union) if (!s.has(k)) missing.push(`${lf}:${k}`);
       add(missing.length ? "WARN" : "PASS", "i18n parity", missing.length ? `${missing.length} missing — ${missing.slice(0, 4).join(", ")}${missing.length > 4 ? " …" : ""}` : `${union.size} keys match`);
     }
+  }
+}
+
+// 7. Golden lint (A-3 · 골든 v1.3 §5~§14) — 요약 1행 ---------------------
+//    상세 리포트: node .claude/skills/lumi-qa/golden-lint.mjs
+//    ★ 판정은 항상 WARN 이하 — 골든 §5·§13-4③ 이 "적용 범위 = 신규·증량 셀부터,
+//      기존 풀 소급 재집필 금지"를 명시하므로 레거시 팩 위반으로 게이트를 빨갛게
+//      만들지 않는다. 신규/증량 팩 차단은 `golden-lint.mjs --strict` 로 건다.
+{
+  if (!existsSync(join(ROOT, "content", "ko"))) add("SKIP", "golden lint", "no content/ko yet");
+  else {
+    const res = runGoldenLint({ locale: "ko" });
+    const s = summarizeGolden(res);
+    const by = Object.entries(s.byLint).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(" · ");
+    if (!s.fail && !s.warn) add("PASS", "golden lint", `${res.stats.cells} ko cells clean (§5~§14)`);
+    else add("WARN", "golden lint",
+      `${s.fail} FAIL-class · ${s.warn} WARN-class (${by}) — advisory: 레거시 소급 금지(§13-4③), 신규 셀은 golden-lint --strict`);
   }
 }
 

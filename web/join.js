@@ -54,6 +54,28 @@ function todayStr() {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
+/**
+ * 생년월일 선택 패널 라벨 묶음(BirthPicker/BirthInput 주입 · 불변 #2 · app.js 와 동일 규약).
+ * BirthPicker 는 노출 문자열 리터럴 0 이므로 라벨을 전부 t() 로 주입받는다.
+ * yearValue/monthValue/dayAria 는 '{y}년' 류 **템플릿 원문**을 넘긴다(치환은 BirthPicker 소관).
+ * @returns {object} BirthPicker labels
+ */
+function buildBirthPickerLabels() {
+  return {
+    year: t('birth.yearLabel'),
+    month: t('birth.monthLabel'),
+    day: t('birth.dayLabel'),
+    yearValue: t('birth.yearValue'),
+    monthValue: t('birth.monthValue'),
+    dayAria: t('birth.dayAria'),
+    weekdays: [0, 1, 2, 3, 4, 5, 6].map((i) => t(`birth.weekday.${i}`)),
+    openCta: t('birth.pickerOpen'),
+    closeCta: t('birth.pickerClose'),
+    panelAria: t('birth.pickerAria'),
+    invalid: t('birth.invalid'),
+  };
+}
+
 /** 2~3초 폴링 주기(호스트와 동일). */
 const POLL_INTERVAL_MS = 2500;
 /** 보드 생성 최소 인원(엔진 안전 2~10). */
@@ -608,6 +630,7 @@ function renderComplete(root, payload) {
     birthHint: t('birth.hint'),
     showNickname: false, // 당사자 닉네임 미수집(소유자가 표시명 보유 · 최소 수집)
     max: todayStr(), // 미래 생일 차단
+    pickerLabels: buildBirthPickerLabels(),
   });
   wrap.appendChild(birth.el);
 

@@ -1,7 +1,8 @@
 /**
  * yeona feedback 계층 2 — 토스트 (완료 확인·비차단 알림). design.md §10.
  * 하단 자동 소멸(2.5s)·탭바 위·큐잉(중첩 금지)·aria-live. 문구는 호출부 t() 주입(하드코딩 0).
- * COMP-PENDING(feedback-toast): 컴프 시안 부재 → 컴프 어휘(surface·radius·elevation) 추론.
+ * ★ 컴프 9a 정식화(2026-07-20): 차콜 카드(--color-text bg / --color-bg 글자)·radius-md·보더 없음·
+ *   탭바 위 16px(bottom 88px)·세이지 체크 아이콘·1행 고정. COMP-PENDING 해제.
  *
  * @example toast(t('feedback.copied'))
  * @example toast(t('feedback.saved'), { action: { label: t('feedback.undo'), onAct: undo } })
@@ -15,7 +16,6 @@ function ensureHost() {
   host = document.createElement('div');
   host.className = 'feedback-toast-host';
   host.setAttribute('aria-live', 'polite');
-  host.setAttribute('data-comp-pending', 'feedback-toast');
   document.body.appendChild(host);
   return host;
 }
@@ -28,6 +28,12 @@ function pump() {
   const item = document.createElement('div');
   item.className = 'feedback-toast';
   item.setAttribute('role', 'status');
+
+  // 컴프 9a 세이지 체크 원(장식 · 의미는 인접 문구가 전달 → aria-hidden · 색 단독 금지 준수).
+  const icon = document.createElement('span');
+  icon.className = 'feedback-toast__icon';
+  icon.setAttribute('aria-hidden', 'true');
+  item.appendChild(icon);
 
   const msg = document.createElement('span');
   msg.className = 'feedback-toast__msg t-body';
