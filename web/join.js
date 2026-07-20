@@ -24,7 +24,13 @@ import {
   forgetMember,
 } from './roomClient.js';
 import { startPolling } from './poller.js';
-import { loadEnginePack } from './contentClient.js';
+import { loadEnginePack, loadDiscoveryPack } from './contentClient.js';
+// CW-C W-B: 발견 경험 블록(C-2 왜? · C-6 내일 예고). 게스트 보드는 host(app.js)와 **대칭**으로
+//   같은 헬퍼·같은 근거(combo)·같은 salt 를 쓴다 — 두 표면의 문구가 갈리지 않게.
+//   ★ 앵커는 보드 미적용(Kenny 확정) → anchorIn 은 import 하지 않는다.
+import { whyFoldFor, tomorrowNoteFor } from './discoveryBlocks.js';
+import { BOARD_REASON_SOURCE } from './reasonSource.js';
+import { dayElement } from '../engine/element.js';
 import { computeBoard, BoardView, displayPeople } from './boardView.js';
 import { buildSnapshot, saveHistory } from './history.js';
 import { ConnectionBanner } from './ui/ConnectionBanner.js';
@@ -540,6 +546,22 @@ function renderJoinedParty(root, roomId) {
           shareSlot.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       )
+    );
+
+    // CW-C W-B(모임 3d · guest) — host 와 동일 근거(combo)·동일 seedKey → 같은 방·같은 날이면
+    //   호스트와 게스트가 **같은 문장**을 본다(표면이 갈리지 않는다). 앵커는 보드 미적용.
+    const boardDiscovery = await loadDiscoveryPack(getLanguage());
+    const boardDate = todayStr();
+    boardSlot.append(
+      ...[
+        whyFoldFor({
+          pack: boardDiscovery,
+          source: BOARD_REASON_SOURCE,
+          seedKey: `board:${latestRoom.id}:${boardDate}`,
+          slots: { ELEMENT: t(`element.${dayElement(boardDate)}`) },
+        }),
+        tomorrowNoteFor({ pack: boardDiscovery, date: boardDate }),
+      ].filter(Boolean)
     );
 
     // 게스트 9:16 공유카드(재초대 QR — 바이럴). join 문서는 라우터 없어 인라인 렌더.

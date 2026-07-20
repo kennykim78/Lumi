@@ -184,6 +184,17 @@
   --share-card-tier-fg:    #4F5350; /* 6i 등급 라인 텍스트 */
   --share-mascot-partner-body: #93CBB6; /* 6i 쌍 마스코트 우측(상대) 몸 */
   --share-mascot-partner-ink:  #2F5A4A; /* 6i 쌍 마스코트 우측(상대) 눈·입 */
+
+  /* ── §2.13 CW-C 발견 경험 seam (컴프 11c/11d/11e 값 전사) ────────────
+     역할 = "왜 이렇게 나왔나요" 디스클로저 · 내일 예고 마침표 도트 · 앵커 종이 톤.
+     ★ §9 색 역할 분리 — band(상태)도 situation(공간)도 mascot(일러스트)도 아닌
+       **메타 계층**(결과를 설명하는 층)이라 별도 이름을 준다. 값이 기존 토큰과
+       우연히 같아도(11d 도트 = --mascot-moon-body #C6BAE7) 재사용하지 않는다. */
+  --discovery-why-fg:    #7C74A8; /* 11c 디스클로저 헤더·종결구 강조(잔잔한 바이올렛) */
+  --discovery-why-rule:  #EDEAF7; /* 11c 펼침 3줄 좌측 세로 rule */
+  --tomorrow-dot:        #C6BAE7; /* 11d 마침표 도트(장식 · 의미는 인접 문구가 전달) */
+  --anchor-paper-bg:     #FBF6EA; /* 11e 앵커 종이 톤 bg(형광펜 아님) */
+  --anchor-paper-border: #EAD9AF; /* 11e 앵커 보더 + 접힌 모서리(dog-ear) */
 }
 
 /**
@@ -272,6 +283,11 @@
     --sheet-info-dot-bg: var(--color-border);
     --share-card-grad-start: #EDEAF7; --share-card-grad-end: #E3F1EC; --share-card-tier-fg: #4F5350;
     --share-mascot-partner-body: #93CBB6; --share-mascot-partner-ink: #2F5A4A;
+    /* §2.13 CW-C 발견 경험 — 다크 seam. 공유 카드(위)와 같은 정책으로 라이트 값 유지:
+       11c/11e 는 "종이"·"연필 메모" 은유라 다크에서 값을 뒤집으면 은유가 깨진다.
+       실제 다크 노출 시(v1 미노출) 대비 튜닝 대상으로 남긴다. */
+    --discovery-why-fg: #7C74A8; --discovery-why-rule: #EDEAF7; --tomorrow-dot: #C6BAE7;
+    --anchor-paper-bg: #FBF6EA; --anchor-paper-border: #EAD9AF;
   }
 }
 
@@ -351,4 +367,7 @@
   --sheet-info-dot-bg: var(--color-border);
   --share-card-grad-start: #EDEAF7; --share-card-grad-end: #E3F1EC; --share-card-tier-fg: #4F5350;
   --share-mascot-partner-body: #93CBB6; --share-mascot-partner-ink: #2F5A4A;
+  /* §2.13 CW-C 발견 경험 — 다크 seam(위 @media 블록과 동일 정책·라이트 값 유지). */
+  --discovery-why-fg: #7C74A8; --discovery-why-rule: #EDEAF7; --tomorrow-dot: #C6BAE7;
+  --anchor-paper-bg: #FBF6EA; --anchor-paper-border: #EAD9AF;
 }

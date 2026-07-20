@@ -1053,6 +1053,20 @@
       "curious": "궁금해지는 사이",
       "closer": "가까워지는 순간",
       "future": "함께 그리는 미래"
+    },
+    "why": {
+      "summary": "왜 이렇게 나왔나요?",
+      "sawLabel": "무엇을 봤나",
+      "readLabel": "어떻게 읽었나",
+      "onlyLabel": "왜 오늘만",
+      "onlyToday": "이 배치는 날마다 달라져요.",
+      "closing": "그래서 오늘만 읽히는 신호예요."
+    },
+    "tomorrow": {
+      "prefix": "오늘은 여기까지."
+    },
+    "anchor": {
+      "caption": "오늘 이 문장을 기억해 두세요"
     }
   },
   "entry": {

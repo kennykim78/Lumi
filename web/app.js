@@ -87,7 +87,7 @@ import { mountWorkEntry } from './screens/work-entry.js';
 import { mountTodayEntry } from './screens/today-entry.js';
 import { mountReportPreview } from './screens/report-preview.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
-import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, getPackVersion } from './contentClient.js';
+import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, getPackVersion } from './contentClient.js';
 import { memo } from './engineCache.js';
 import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, getSelfGender, setSelfGender, clearSelfMemory, getAnonId } from './identity.js';
 import { computeNumerology, computeSuri, nameSchemeOf, personalDayNumber } from './numerology.js';
@@ -128,6 +128,17 @@ import {
   situationCacheKeyPart,
 } from './context.js';
 import { DATING_CHAPTERS, resolveChapterSituation, reportSituation } from './chapter.js';
+// CW-C W-B: 발견 경험 3블록(C-2 왜? 접기 · C-6 내일 예고 · C-6 앵커). 표시 계층 전용 · 엔진 0수정.
+//   ★ 유료 리포트(ui/ReportView.js)·아카이브·history·people 상세·soft-lock 은 호출 대상이 아니다
+//     (계획 §2-2 R5 — 15섹션 freeze + "아카이브에 내일" 의미 붕괴).
+import { whyFoldFor, tomorrowNoteFor, anchorIn } from './discoveryBlocks.js';
+import {
+  buildCellReasonIndex,
+  soloReasonSource,
+  pairReasonSource,
+  BOARD_REASON_SOURCE,
+} from './reasonSource.js';
+import { dayElement } from '../engine/element.js';
 import { buildChipGroup, buildContextSwitch } from './ui/discovery.js';
 import { pairSeed, hashSeed } from '../engine/seed.js';
 import {
@@ -2277,7 +2288,7 @@ function renderToday() {
     // W1-4: 콘텐츠 팩을 Promise.all 로 병렬 로드(기존 순차 await 워터폴 제거). 각 도메인
     // 독립 graceful — 404/빈이면 엔진이 빈 fragment/분포/섹션으로 폴백(회귀 0). scenario 는
     // bored/work 분기에서만 쓰지만 미리 병렬 로드(캐시 히트 시 무비용·워터폴 0).
-    const [pack, sajuPack, starPack, zodiacPack, tarotPack, numerologyPack, scenarioPack] =
+    const [pack, sajuPack, starPack, zodiacPack, tarotPack, numerologyPack, scenarioPack, discoveryPack] =
       await Promise.all([
         loadFortunePack(language),
         loadSajuPack(language),
@@ -2286,6 +2297,7 @@ function renderToday() {
         loadTarotPack(language),
         loadNumerologyPack(language),
         loadScenarioPack(language),
+        loadDiscoveryPack(language), // CW-C W-B: 왜? 접기 · 내일 예고(404 → null → 블록 생략)
       ]);
 
     // 불변 #3(갱신): 데일리 시드 = hashSeed(birth:date) → memo 키도 birth 포함(생일 바뀌면 재계산).
@@ -2299,6 +2311,30 @@ function renderToday() {
     // R3 개정3: 결과 4종 모듈이 자체 공유 버튼(하단 "오늘 결과 공유하기"/상단 "공유")을 소유 —
     //   handlers.onShare 로 배선(아래). 대상 = self 최고 케미 유형(★ birth/raw id 미유입).
     sharePerson = personFromRaw({ id: user.id, birth });
+
+    // ── CW-C W-B: 발견 경험 블록(오늘 1d · 회사 3b 공용) ───────────────
+    // C-2 근거 자동 일치: 엔진이 픽한 셀의 메타데이터를 돌려주지 않으므로(engine diff 0 계약)
+    //   렌더된 히어로 문장을 팩에서 역인덱스로 되찾아 그 셀의 reason 을 쓴다. 미등록(레거시 셀)이면
+    //   그날 두드러진 엔진 신호 순(칩 > 개인일 > 시간대 > 오행)으로 폴백한다.
+    const discoverySeedKey = `${birth}:${date}:${situationCacheKeyPart(effectiveSituation)}`;
+    const discoverySlots = {
+      ELEMENT: t(`element.${dayElement(date)}`), // 값의 출처 = 엔진 dayElement(계획 §7)
+      PERSONAL_DAY: personalDayNumber(birth, date),
+    };
+    const discoverySource = soloReasonSource({
+      index: memo(`reasonidx:${language}:${getPackVersion(language, 'fortune')}`, () => buildCellReasonIndex(pack)),
+      heroText: daily.fragments && daily.fragments.overall,
+      hasContext: !!contextChip,
+      personalDay: discoverySlots.PERSONAL_DAY,
+      timelineSlot: bestTimelineSlot(daily),
+    });
+    const whyFold = whyFoldFor({
+      pack: discoveryPack,
+      source: discoverySource,
+      seedKey: discoverySeedKey,
+      slots: discoverySlots,
+    });
+    const tomorrowNote = tomorrowNoteFor({ pack: discoveryPack, date });
 
     // REQ-7(1d/3b): 애드혹 섹션 레시피(sectionFactory/TODAY_RECIPE) 폐기 — 오늘=컴프 1d fold(genericTodayFold),
     //   회사=work.js 모듈 전속. self Person 은 두 분기(today/work)가 공유.
@@ -2320,7 +2356,10 @@ function renderToday() {
         onShare: () => { if (sharePerson) shareTodayCard(sharePerson); },
       });
       const save = soloSaveCta(); // getSelfBirth 없으면 null(선입력 강요 0) → append 가드 필요
-      if (save) resultSlot.append(save);
+      // CW-C: 앵커(A안)는 모듈 히어로 [data-anchor] 에 **그 자리에서** 얹는다(문장 복제 0).
+      anchorIn(moduleEl);
+      // 왜? 접기 = 히어로 근거 1개(화면당 1) · 내일 예고 = 항상 최하단(컴프 11d).
+      resultSlot.append(...[whyFold, save, tomorrowNote].filter(Boolean));
     } else {
       // R3 개정3 · REQ-7(1d): today.js(컴프 1d·픽셀 0-diff) 바인드 모듈 — 히어로·오행도넛·만나면·방향칩·
       //   가지면 좋을 생각·럭키·행동·공유를 모듈이 소유. 그 뒤 "오늘의 다른 흐름 더 보기" fold =
@@ -2341,8 +2380,15 @@ function renderToday() {
       // 심심 진입만 저장 CTA 보존(직접 #/today 는 컴프 1d 순수 유지 — selfSavedHint 자체가 self 없으면 null).
       const save = situation === 'bored' ? soloSaveCta() : null;
       const fold = genericTodayFold(birth, date, { sajuPack, numerologyPack, starPack, tarotPack });
+      // CW-C: 앵커(A안) — 모듈 히어로 h1[data-anchor] 을 종이 톤으로 강조 + 캡션(문장 복제 0).
+      anchorIn(moduleEl);
+      // C-2 밀도(하이브리드): 히어로 근거 접기는 화면당 **1개**. genericTodayFold 안의 근거성
+      //   카드(사주·수비학·별자리·타로)가 각자 <details> 를 갖는 건 별개로 허용된다.
       // CW-C C-3 After Context(컴프 11a 소형 변형) — 결과 안에서 칩을 바꾸면 재계산.
-      resultSlot.append(...[contextSwitchBlock(), fold, save].filter(Boolean));
+      // C-6 내일 예고는 **언제나 마지막**(컴프 11d "모든 결과 화면 최하단").
+      resultSlot.append(
+        ...[whyFold, contextSwitchBlock(), fold, save, tomorrowNote].filter(Boolean)
+      );
     }
     trackFortuneReveal(); // fortune_reveal 계측
     markCoreComplete(); // 운세 도달 → drop_off 해제
@@ -3182,8 +3228,26 @@ async function revealCoupleEntry({
     });
     resultChildren = [moduleEl];
   }
+  // ── CW-C W-B: 발견 경험 블록(친목 3a · 소개팅 3c) ──────────────────
+  // C-2 근거 자동 일치(2인): relationAxes 5축 중 **중립이 아닌 첫 축**이 근거다(띠합→zodiac,
+  //   오행방향→element, 사주합→hour, 별자리→zodiac). 전 축 중립이면 관계 거리(distance).
+  //   챕터(C-5)를 골랐다면 그 선택이 결과를 실제로 갈랐으므로 context 가 가장 정직한 근거다.
+  const discoveryPack = await loadDiscoveryPack(getLanguage());
+  const pairModule = resultChildren[0];
+  resultChildren.push(
+    whyFoldFor({
+      pack: discoveryPack,
+      source: pairReasonSource(rax, !!chapter),
+      seedKey: `${sortedKey}:${ctx}:${lensSituation || ''}`,
+      slots: { ELEMENT: t(`element.${dayElement(ctx)}`) },
+    })
+  );
   resultChildren.push(ctaBox); // 저장 행은 모듈 슬롯이 소유(컴프 3a/3c) — 별도 섹션 없음
+  // C-6 내일 예고는 유료 CTA 뒤 **최하단**(컴프 11d) — 퍼널 노드·순서 로직 무접촉(append 만).
+  resultChildren.push(tomorrowNoteFor({ pack: discoveryPack, date: ctx }));
   resultSlot.replaceChildren(...resultChildren.filter(Boolean));
+  // 앵커(A안) = 모듈 히어로 [data-anchor](3a 우정 지수 한 줄 · 3c 헤드라인) in-place 강조.
+  anchorIn(pairModule);
   markCoreComplete(); // 궁합 결과 도달 → drop_off 해제
 }
 
@@ -3990,7 +4054,11 @@ async function showCuriousResult(targetRaw, fromSaved, resultSlot, markResult, r
   const target = personFromRaw(raw);
   const displayName = raw.nickname || t('people.anonymous');
 
-  const [fortunePack, scenarioPack] = await Promise.all([loadFortunePack(language), loadScenarioPack(language)]);
+  const [fortunePack, scenarioPack, discoveryPack] = await Promise.all([
+    loadFortunePack(language),
+    loadScenarioPack(language),
+    loadDiscoveryPack(language), // CW-C W-B(404 → null → 블록 생략)
+  ]);
 
   // 타깃 본인의 솔로 데일리(=오늘 1d 와 동일 엔진 경로 · 시드 hashSeed(birth:date)).
   //   mode:'general' = 솔로 진입(getSoloUser 기본)과 동일 페르소나 → 같은 사람이면 어디서 보든 동일.
@@ -4050,11 +4118,29 @@ async function showCuriousResult(targetRaw, fromSaved, resultSlot, markResult, r
     }
   );
 
+  // ── CW-C W-B: 발견 경험 블록(그사람 6f) ────────────────────────────
+  // ★ 프라이버시 유지: 여기서도 room/report/신규 POST 호출 0 · 타깃 생일·내부 id 노출 0.
+  //   근거는 **타깃 본인의 솔로 데일리**에서 나온다(관계 계산으로 내려가지 않음 — 6f 규약).
+  //   제3자의 개인일 수는 수집·계산하지 않으므로 numerology 근거는 성립하지 않는다(폴백이 시간대).
+  const curiousWhy = whyFoldFor({
+    pack: discoveryPack,
+    source: soloReasonSource({ heroText: tempBody, timelineSlot: slot }),
+    seedKey: `curious:${target.id}:${date}`,
+    slots: { ELEMENT: t(`element.${dayElement(date)}`) },
+  });
+  if (curiousWhy) result.appendChild(curiousWhy);
+  // 앵커(A안) = 6f "오늘 온도" 문장([data-anchor]) in-place 강조. 보드(3d)는 미적용.
+  anchorIn(moduleEl);
+
   // 저장 넛지 + 실 폼(불변 #5): 컴프에 없는 기능 경로라 모듈 밖에 append — 즉석 입력 타깃일 때만.
   if (!fromSaved) {
     result.appendChild(el('p', 't-caption t-faint', t('curious.saveNudge')));
     result.appendChild(saveRowFor({ nickname: raw.nickname, birth: raw.birth }));
   }
+
+  // C-6 내일 예고 = 결과 최하단(컴프 11d).
+  const curiousTomorrow = tomorrowNoteFor({ pack: discoveryPack, date });
+  if (curiousTomorrow) result.appendChild(curiousTomorrow);
 
   resultSlot.replaceChildren(result);
   // v5 §B: 뷰 스왑 — 입력 픽커 전면 교체(그 사람이 주인공 · §B). 요약 칩 = 대상 표시명.
@@ -5412,7 +5498,21 @@ function mountHostRoom(slot, roomId, code) {
       children.push(reconveneBtn);
     }
     if (sawSavable) children.push(savePeopleSection);
-    boardSlot.replaceChildren(...children);
+    // ── CW-C W-B: 발견 경험 블록(모임 3d · host) ──────────────────────
+    // 근거 = **조합의 결**(GUIDE §6 combo) 고정: N인 보드엔 "나의 신호"가 성립하지 않는다.
+    // ★ 앵커는 미적용(Kenny 확정) — 같은 이유로 "화면이 기억시킬 한 줄"이 성립하지 않는다.
+    const boardDiscovery = await loadDiscoveryPack(getLanguage());
+    const boardDate = todayStr();
+    children.push(
+      whyFoldFor({
+        pack: boardDiscovery,
+        source: BOARD_REASON_SOURCE,
+        seedKey: `board:${latestRoom.id}:${boardDate}`,
+        slots: { ELEMENT: t(`element.${dayElement(boardDate)}`) },
+      })
+    );
+    children.push(tomorrowNoteFor({ pack: boardDiscovery, date: boardDate }));
+    boardSlot.replaceChildren(...children.filter(Boolean));
     // 보드 열었으니 CTA 를 "다시 열기"로(closeFriends 토글 변경 후 재생성).
     roomWaiting.openBtn.disabled = false;
     roomWaiting.openBtn.textContent = t('party.reopen');

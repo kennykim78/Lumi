@@ -75,7 +75,7 @@ export function curiousResultHtml(ctx) {
           <!-- 카드 3장 고정 · 시각화 없음(1d 도넛과 다른 가벼운 밀도) -->
           <div style="background:var(--color-surface-sunken);border-radius:18px;padding:18px;">
             <div style="font-size:12px;color:var(--color-text-faint);font-weight:600;margin-bottom:8px;">${esc(temp.title)}</div>
-            <div style="font-size:15px;line-height:1.6;">${esc(temp.body)}</div>
+            <div data-anchor="hero" style="font-size:15px;line-height:1.6;">${esc(temp.body)}</div>
           </div>
           <div style="background:var(--color-surface-sunken);border-radius:18px;padding:18px;">
             <div style="font-size:12px;color:var(--color-text-faint);font-weight:600;margin-bottom:8px;">${esc(flow.title)}</div>

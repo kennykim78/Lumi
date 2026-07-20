@@ -3656,3 +3656,120 @@ body.has-tabbar .install-banner {
 }
 .context-switch__picker { margin-top: var(--space-md); }
 .context-switch .discovery-chips { padding: 0; border: none; background: transparent; }
+
+/* ── CW-C W-B · "왜 이렇게 나왔나요"(11c) / 내일 예고(11d) / 앵커(11e) ──────
+ * 셋 다 **메타 계층**(결과를 설명·마무리하는 층)이라 카드가 아니라 결과에 붙는 부속이다.
+ * 색은 §2.13 --discovery-*/--anchor-*/--tomorrow-* 토큰만(인라인 hex 0).
+ * 컴프 11c: 디스클로저 헤더(바이올렛 + ▾) + 펼침 3줄(좌측 세로 rule). */
+.why-fold {
+  margin: 0;
+}
+.why-fold__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  color: var(--discovery-why-fg);
+  font-size: var(--type-caption-size);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+/* 기본 삼각형 마커 제거 → 컴프 ▾(::after 회전) 로 교체 */
+.why-fold__summary::-webkit-details-marker { display: none; }
+.why-fold__summary::after {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--discovery-why-fg);
+  transition: transform 160ms ease;
+}
+.why-fold[open] .why-fold__summary::after { transform: rotate(180deg); }
+.why-fold__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  border-left: 2px solid var(--discovery-why-rule);
+  padding-left: 14px;
+  margin-top: var(--space-md);
+}
+.why-fold__label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+.why-fold__text {
+  margin: 0;
+  font-size: var(--type-label-size);
+  line-height: 1.55;
+  color: var(--color-text);
+}
+.why-fold__closing { font-weight: 600; }
+
+/* 컴프 11d: 결과 최하단 마침표 톤 카드(도트 + 뮤트 1줄) — CTA 아님(링크·버튼 없음). */
+.tomorrow-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg) 18px;
+}
+.tomorrow-note__dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--tomorrow-dot);
+}
+.tomorrow-note__text {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+/* 컴프 11e: 앵커 = 형광펜이 아니라 옅은 종이 톤 + 접힌 모서리(dog-ear).
+ * A안(in-place) — 결과 모듈의 [data-anchor] 문장에 **그 자리에서** 덧입힌다(문장 1회 노출).
+ * 결과 모듈 h1 은 인라인 style 로 font/margin 만 갖고 있어 bg/border 는 여기서 소유한다. */
+.anchor-caption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 var(--space-sm);
+  color: var(--token-mid-fg);
+  font-weight: 600;
+}
+.anchor-caption::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 3px;
+  background: var(--token-mid-bg);
+}
+.anchor-mark {
+  position: relative;
+  background: var(--anchor-paper-bg);
+  border: 1px solid var(--anchor-paper-border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  overflow: hidden;
+}
+/* 접힌 모서리 2겹(컴프: 보더색 삼각 위에 배경색 삼각) */
+.anchor-mark::before,
+.anchor-mark::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-left: 18px solid transparent;
+  border-top: 18px solid var(--anchor-paper-border);
+}
+.anchor-mark::after {
+  border-left-width: 13px;
+  border-top: 13px solid var(--color-bg);
+}

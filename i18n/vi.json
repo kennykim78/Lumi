@@ -1052,6 +1052,20 @@
       "curious": "Đang thấy tò mò",
       "closer": "Khoảnh khắc gần lại",
       "future": "Cùng vẽ tương lai"
+    },
+    "why": {
+      "summary": "Vì sao lại ra kết quả này?",
+      "sawLabel": "Đã nhìn thấy gì",
+      "readLabel": "Đã đọc thế nào",
+      "onlyLabel": "Vì sao chỉ hôm nay",
+      "onlyToday": "Thế sắp xếp này mỗi ngày một khác.",
+      "closing": "Nên đây là tín hiệu chỉ đọc được trong hôm nay."
+    },
+    "tomorrow": {
+      "prefix": "Hôm nay đến đây thôi."
+    },
+    "anchor": {
+      "caption": "Hãy nhớ câu này cho hôm nay nhé"
     }
   },
   "entry": {

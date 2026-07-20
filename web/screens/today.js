@@ -139,7 +139,7 @@ export function todayHtml(ctx) {
         <div style="padding:12px 24px 28px;display:flex;flex-direction:column;gap:24px;">
           <div>
             <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:10px;">${esc(c.weekdayCaption)}</div>
-            <h1 style="font-size:27px;font-weight:600;margin:0 0 18px;letter-spacing:-0.02em;line-height:1.3;">${escLines(c.fragment)}</h1>
+            <h1 data-anchor="hero" style="font-size:27px;font-weight:600;margin:0 0 18px;letter-spacing:-0.02em;line-height:1.3;">${escLines(c.fragment)}</h1>
             <div style="display:flex;align-items:baseline;gap:11px;">
               <span style="width:10px;height:10px;border-radius:50%;background:${bandFg(c.band)};display:inline-block;"></span>
               <span style="font-size:54px;font-weight:300;line-height:1;">${esc(c.score)}</span>

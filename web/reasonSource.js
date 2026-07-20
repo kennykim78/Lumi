@@ -1,0 +1,161 @@
+/**
+ * CW-C C-2 — "왜 이렇게 나왔나요?" 의 **reason 소스 리졸버**(계획 §6 W-B B-2).
+ *
+ * ── 왜 이 모듈이 필요한가 ────────────────────────────────────────────────
+ * 접기 안의 3줄은 "결과를 실제로 만든 근거"를 짚어야 한다. 임의 문장을 뽑으면 죽은 UI 다.
+ * 그런데 **엔진은 픽한 셀의 메타데이터를 돌려주지 않는다**(text 만 반환 · 계획 §1-3).
+ * 엔진에 reason 반환을 추가하면 `engine/` diff 0 계약이 깨진다. → 웹에서 **텍스트 역인덱스**로
+ * 복원한다: 화면에 실제로 렌더된 문장을 콘텐츠 팩에서 되찾아 그 셀의 `reason` 을 읽는다.
+ *
+ * ── 우선순위(결정론 · 랜덤 0) ────────────────────────────────────────────
+ *   1) 셀에 `reason` 이 있으면 **그대로**(GUIDE §6 "엔진 우선순위 = 왜? 접기와 자동 일치")
+ *   2) 부재(레거시 셀)면 그날 가장 두드러진 **엔진 신호** 순으로:
+ *      Context 칩 선택됨 > 개인일 수 > 시간대(타임라인 슬롯) > 오행
+ *   3) 2인 표면(궁합·그사람)은 relationAxes 5축 중 **중립이 아닌 첫 축**을 근거로 삼는다
+ *   4) 모임 보드는 N인 조합 → 'combo' 고정(GUIDE §6 "조합의 결(모임)")
+ *
+ * 순수 · 저장/네트워크/DOM 0 · 한글 리터럴 0(문장은 콘텐츠 팩 소관).
+ * @module web/reasonSource
+ */
+
+/** GUIDE §6 reason 소스 10종(= golden-lint REASONS_10 · discovery.json why 키). */
+export const REASON_SOURCES = Object.freeze([
+  'element', 'zodiac', 'date', 'numerology', 'hour', 'biorhythm', 'distance', 'recent', 'context', 'combo',
+]);
+
+/** 모임 보드(3d)의 근거는 언제나 "조합의 결" — N인 조합엔 개인 신호가 성립하지 않는다. */
+export const BOARD_REASON_SOURCE = 'combo';
+
+/** relationAxes 축 → reason 소스. 'saju'(사주 합)·'star'(별자리 원소)는 10종에 직접 대응이 없어
+ *  가장 가까운 소스로 접는다: saju=생시/사주 구조 → 'hour', star=별자리 = 띠와 같은 상징 축 → 'zodiac'.
+ *  tarot 은 근거가 아니라 해석 장치라 매핑하지 않는다(중립 취급). */
+const AXIS_REASON = Object.freeze({
+  zodiac: 'zodiac',
+  element: 'element',
+  saju: 'hour',
+  star: 'zodiac',
+});
+
+/** 축별 "특징 없음" 키 — 이게 나오면 그 축은 근거가 못 된다(다음 축으로). */
+const AXIS_NEUTRAL_KEYS = Object.freeze({
+  zodiac: ['none'],
+  element: ['neutral'],
+  saju: ['neutral'],
+  star: ['neutral'],
+});
+
+/** 2인 표면 축 탐색 순서(고정 = 결정론). relationAxisKeys 의 선언 순서와 동일. */
+const PAIR_AXIS_ORDER = Object.freeze(['zodiac', 'element', 'saju', 'star']);
+
+/**
+ * 콘텐츠 셀 텍스트 → reason 역인덱스.
+ *
+ * 총운(overall)은 P9 2파트 조립(observe 셀 + advise 셀)이라 화면 문장이 **한 셀의 text 와
+ * 일치하지 않는다.** 그래서 `text`·`observe`·`advise` 세 표면을 모두 색인하고, 조회는
+ * "긴 것부터 포함(includes)" 으로 한다(짧은 조각이 긴 문장을 가로채지 않게).
+ *
+ * ★ 입력 shape 2종을 모두 받는다: 원시 셀 배열(팩 JSON) **과** `loadFortunePack` 결과
+ * (`{fragments:[...], actions, lucky, …}` 래퍼). 배열만 받게 두면 호출부가 래퍼를 넘겼을 때
+ * 조용히 **빈 인덱스**가 되어 근거가 언제나 폴백으로 떨어진다(실측 사고 — 화면 전부 numerology).
+ *
+ * @param {Array<object>|{fragments?:Array<object>}} pack fortune 팩(셀 배열 또는 로더 래퍼)
+ * @returns {{entries: Array<{text:string, reason:string}>}} 조회용 인덱스(길이 내림차순)
+ */
+export function buildCellReasonIndex(pack) {
+  const cells = Array.isArray(pack) ? pack : pack && Array.isArray(pack.fragments) ? pack.fragments : null;
+  const seen = new Map();
+  const add = (text, reason) => {
+    const s = typeof text === 'string' ? text.trim() : '';
+    if (!s || !reason || !REASON_SOURCES.includes(reason)) return;
+    if (!seen.has(s)) seen.set(s, reason);
+  };
+  const observed = new Map(); // tier1: 관찰부·전문
+  const advised = new Map(); // tier2: 행동부
+  const put = (map, text, reason) => {
+    const s = typeof text === 'string' ? text.trim() : '';
+    if (!s || !reason || !REASON_SOURCES.includes(reason)) return;
+    if (!map.has(s)) map.set(s, reason);
+  };
+  if (cells) {
+    for (const cell of cells) {
+      if (!cell || typeof cell !== 'object' || !cell.reason) continue;
+      put(observed, cell.observe, cell.reason);
+      put(observed, cell.text, cell.reason);
+      put(advised, cell.advise, cell.reason);
+    }
+  }
+  const sorted = (map) =>
+    [...map.entries()].map(([text, reason]) => ({ text, reason })).sort((a, b) => b.text.length - a.text.length);
+  // ★ 2계층인 이유: 총운은 observe 셀 + advise 셀이 **다른 셀에서** 조립된다. 근거("무엇을 봤나")는
+  //   관찰 문장에 있으므로 관찰부가 항상 이긴다. 행동부는 관찰부가 하나도 안 맞을 때만 쓴다
+  //   (레거시 관찰부 + 신규 행동부 조합에서 행동의 reason 이 관찰을 참칭하는 걸 막는다).
+  const entries = sorted(observed);
+  return { entries, observed: entries, advised: sorted(advised) };
+}
+
+/**
+ * 렌더된 문장에서 reason 복원. 미등록(레거시 셀·조립 변형)이면 null → 호출부가 폴백.
+ * @param {{entries:Array<{text:string,reason:string}>}|null} index buildCellReasonIndex 결과
+ * @param {string} text 화면에 실제로 렌더된 문장
+ * @returns {string|null} reason 소스 또는 null
+ */
+export function reasonOfText(index, text) {
+  const hay = typeof text === 'string' ? text.trim() : '';
+  if (!hay || !index) return null;
+  const tiers = [index.observed || index.entries, index.advised].filter(Array.isArray);
+  for (const tier of tiers) {
+    for (const e of tier) {
+      if (hay === e.text || hay.includes(e.text)) return e.reason;
+    }
+  }
+  return null;
+}
+
+/**
+ * 솔로 표면(오늘 1d · 회사 3b · 그사람 6f)의 reason 소스.
+ * @param {object} opts
+ * @param {{entries:Array}|null} [opts.index] 셀 역인덱스
+ * @param {string} [opts.heroText] 화면 히어로 문장(1순위 근거)
+ * @param {boolean} [opts.hasContext] Context 칩(C-3)이 선택돼 결과에 반영됐는가
+ * @param {number|null} [opts.personalDay] 개인일 수(1..9) — 있으면 수비학 근거 성립
+ * @param {string|null} [opts.timelineSlot] 두드러진 타임라인 슬롯 — 있으면 시간대 근거 성립
+ * @returns {string} reason 소스(항상 10종 중 하나 — 최종 폴백 'element')
+ */
+export function soloReasonSource({ index = null, heroText = '', hasContext = false, personalDay = null, timelineSlot = null } = {}) {
+  const fromCell = reasonOfText(index, heroText);
+  if (fromCell) return fromCell;
+  if (hasContext) return 'context';
+  if (Number.isFinite(personalDay)) return 'numerology';
+  if (timelineSlot) return 'hour';
+  return 'element';
+}
+
+/**
+ * 2인 표면(친목 3a · 소개팅 3c)의 reason 소스 — relationAxes 5축 중 **중립이 아닌 첫 축**.
+ * 전 축이 중립이면 관계 자체의 결(거리)이 유일한 근거 → 'distance'.
+ * @param {{axes?:Array<{axis:string,key:string}>}|null} rax relationAxes 결과
+ * @param {boolean} [hasChapter] 챕터 렌즈(C-5)가 선택돼 결과에 반영됐는가
+ * @returns {string} reason 소스
+ */
+export function pairReasonSource(rax, hasChapter = false) {
+  // 챕터를 골랐다면 사용자가 준 맥락이 결과를 실제로 갈랐다 → 그게 가장 정직한 근거.
+  if (hasChapter) return 'context';
+  const axes = rax && Array.isArray(rax.axes) ? rax.axes : [];
+  const byAxis = new Map(axes.map((a) => [a && a.axis, a && a.key]));
+  for (const axis of PAIR_AXIS_ORDER) {
+    const key = byAxis.get(axis);
+    if (!key) continue;
+    if ((AXIS_NEUTRAL_KEYS[axis] || []).includes(key)) continue;
+    return AXIS_REASON[axis] || 'element';
+  }
+  return 'distance';
+}
+
+export default {
+  REASON_SOURCES,
+  BOARD_REASON_SOURCE,
+  buildCellReasonIndex,
+  reasonOfText,
+  soloReasonSource,
+  pairReasonSource,
+};
