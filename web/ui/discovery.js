@@ -10,8 +10,8 @@
  * · **불변 #2**: 자체 문자열 리터럴 0 — 라벨·본문은 전부 호출부가 `t()`/콘텐츠 팩 값으로
  *   주입한다(이 파일에 한글·영문 카피가 없어야 한다).
  * · **토큰만**: 클래스명만 부여하고 색/치수는 CSS(토큰)로. 인라인 style·hex 0.
- * · `data-comp-pending` 을 붙인다 — 컴프 11c/11d/11e 와 픽셀 대조가 끝나기 전까지의 표식
- *   (feedback/* 선례). 대조 완료 시 제거.
+ * · 11a~11e(turn-11)·C4 재계산 카드(turn-12 12a/12b) 전부 컴프 확정 시안으로 픽셀 대조 완료 →
+ *   `data-comp-pending` 전량 제거(2026-07-21 정식화).
  *
  * ── 앵커 = A안(Kenny 확정) ────────────────────────────────────────────────
  * 전용 카드를 새로 만들어 문장을 두 번 노출하지 않는다. 결과 모듈이 히어로 문장에
@@ -21,19 +21,11 @@
  * @module web/ui/discovery
  */
 
-/** 컴프 대조 대기 표식(대조 완료 시 이 값들을 제거). */
-const PENDING = {
-  why: '11c-why-fold',
-  tomorrow: '11d-tomorrow',
-  anchor: '11e-anchor',
-  chips: '11a-context',
-  chapter: '11b-chapter',
-  switch: '11a-context-switch',
-  recent: 'c4-recent-note',
-};
-
 /** 앵커가 이미 적용된 요소 표식(중복 적용 방지 · 재렌더 안전). */
 const ANCHORED_FLAG = 'anchored';
+
+/** C4 최근 흐름 점 표시 최대 개수(컴프 turn-12: 7일 = 과거 6 + 오늘 1). */
+const RECENT_DOT_WINDOW = 7;
 
 /** DOM 부재(노드 테스트 등)에서도 throw 하지 않도록. @returns {boolean} */
 function hasDocument() {
@@ -88,7 +80,6 @@ export function buildChipGroup({
   if (!list.length) return null;
 
   const wrap = elm('div', `discovery-chips discovery-chips--${variant === 'list' ? 'list' : 'pill'} card stack--tight stack`);
-  wrap.dataset.compPending = variant === 'list' ? PENDING.chapter : PENDING.chips;
   if (title) wrap.appendChild(elm('p', 'discovery-chips__title', title));
   if (hint) wrap.appendChild(elm('p', 'discovery-chips__hint t-caption t-faint', hint));
 
@@ -150,7 +141,6 @@ export function buildContextSwitch({
 } = {}) {
   if (!hasDocument()) return null;
   const wrap = elm('div', 'context-switch');
-  wrap.dataset.compPending = PENDING.switch;
 
   const row = elm('div', 'context-switch__row');
   if (prefixLabel) row.appendChild(elm('span', 'context-switch__prefix t-caption t-muted', prefixLabel));
@@ -209,7 +199,6 @@ export function buildWhyFold({ summaryLabel = '', rows = [], closing = '', sourc
   if (!shown.length || !summaryLabel) return null;
 
   const wrap = elm('details', 'why-fold');
-  wrap.dataset.compPending = PENDING.why;
   if (source) wrap.dataset.source = source;
   if (open) wrap.open = true;
 
@@ -249,7 +238,6 @@ export function buildWhyFold({ summaryLabel = '', rows = [], closing = '', sourc
 export function buildTomorrowNote({ text = '' } = {}) {
   if (!hasDocument() || !text) return null;
   const wrap = elm('div', 'tomorrow-note');
-  wrap.dataset.compPending = PENDING.tomorrow;
   // 도트는 장식 — 의미는 인접 문구가 전달(색 단독 의미전달 금지 · a11y).
   const dot = elm('span', 'tomorrow-note__dot');
   dot.setAttribute('aria-hidden', 'true');
@@ -271,17 +259,36 @@ export function buildTomorrowNote({ text = '' } = {}) {
  * `trend` 는 화면에 보이지 않는다 — data 속성으로만 남겨 근거 추적/테스트에 쓴다
  * (색·아이콘으로 등급을 암시하지 않는다 · 색 단독 의미전달 금지).
  *
+ * 컴프 turn-12(12a/12b): 뮤트 배경 보조 카드(`--color-surface-sunken`) + 13.5px 관찰 1줄.
+ *   `samples`≥1 이면 12a(아주 작은 점 표시 — 오늘만 진하게·나머지 톤다운·기간 라벨 없음),
+ *   0/미지정이면 12b(도트 1개 미니). 점은 **표시 전용**(W-C recentMemory 가 계산한 표본 수만 사용,
+ *   값·점수·기간 미노출 — 감시 톤 금지·데이터 리포트 아님).
+ *
  * @param {object} opts
  * @param {string} opts.text 문장 1줄(content/{locale}/discovery.json `recent.<trend>` 셀)
  * @param {string} [opts.trend] 'rising'|'steady'|'falling' — data-trend 로만 기록(비노출)
+ * @param {number} [opts.samples] 과거 표본 수(W-C recentTrend().samples) — 점 개수 결정(표시 전용)
  * @returns {HTMLElement|null} 블록 또는 null(DOM 부재·빈 텍스트)
  */
-export function buildRecentNote({ text = '', trend = '' } = {}) {
+export function buildRecentNote({ text = '', trend = '', samples = 0 } = {}) {
   if (!hasDocument() || !text) return null;
   const wrap = elm('div', 'recent-note');
-  wrap.dataset.compPending = PENDING.recent;
   if (trend) wrap.dataset.trend = trend;
-  wrap.appendChild(elm('p', 'recent-note__text t-body', text));
+  const card = elm('div', 'recent-note__card');
+  card.appendChild(elm('p', 'recent-note__text t-caption', text));
+  // 점 표시(12a) — 표본이 있으면 (과거+오늘) 점, 최대 창(7). 오늘만 진하게(위치로 구분·색 단독 의미전달 아님).
+  const dotCount = Math.min(RECENT_DOT_WINDOW, Math.max(0, Math.floor(samples)) + 1);
+  if (dotCount >= 2) {
+    const dots = elm('div', 'recent-note__dots');
+    // 점은 장식 — 스크린리더 비노출(값/기간 정보 없음).
+    dots.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < dotCount; i += 1) {
+      const isToday = i === dotCount - 1;
+      dots.appendChild(elm('span', `recent-note__dot${isToday ? ' recent-note__dot--today' : ''}`));
+    }
+    card.appendChild(dots);
+  }
+  wrap.appendChild(card);
   return wrap;
 }
 
@@ -311,7 +318,6 @@ export function applyAnchor(root, { caption = '', target = null, selector = '[da
 
   node.classList.add('anchor-mark');
   if (node.dataset) node.dataset[ANCHORED_FLAG] = '1';
-  node.dataset.compPending = PENDING.anchor;
 
   let captionPlaced = false;
   const parent = node.parentNode;

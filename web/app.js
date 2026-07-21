@@ -2366,6 +2366,7 @@ function renderToday() {
       pack: discoveryPack,
       trend: recent && recent.trend,
       seedKey: discoverySeedKey,
+      samples: recent && recent.samples, // 표시 전용 점 개수(컴프 turn-12 12a) — 값·기간 미노출
     });
 
     // REQ-7(1d/3b): 애드혹 섹션 레시피(sectionFactory/TODAY_RECIPE) 폐기 — 오늘=컴프 1d fold(genericTodayFold),

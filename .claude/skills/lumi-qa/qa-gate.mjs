@@ -170,6 +170,61 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
   }
 }
 
+// 8. COMP-PENDING commit gate — every emitted data-comp-pending="X" marker must
+//    have a matching request registered in .Lumi_doc/design-requests.md (token X).
+//    커밋 단위 규칙을 **작업본(whole-tree) 부분집합**으로 강제한다: CODE ⊆ DESIGN.
+//    근거(스테이징 diff 대신 whole-tree): qa-gate 의 다른 스캔이 전부 whole-tree 라
+//    일관되고, "모든 마커에 요청서" 는 트리 전역 불변식이라 diff 로는 이전 커밋의
+//    고아 마커를 놓친다. 게이트는 커밋 전 QA/pre-commit 로 돌아 고아 마커가 남는
+//    커밋을 막으므로 "커밋 단위" 의도는 그대로 충족(더 강한 조건).
+{
+  const drPath = join(ROOT, ".Lumi_doc", "design-requests.md");
+  const jsFiles = ["web", "public"].flatMap((d) => walk(join(ROOT, d), /\.jsx?$/))
+    .filter((f) => !/\.test\.jsx?$/.test(f));
+  if (!existsSync(drPath) || !jsFiles.length) add("SKIP", "comp-pending", "no design-requests.md or web js");
+  else {
+    const drText = readFileSync(drPath, "utf8");
+    const codeTokens = new Map(); // token -> "web/..:line" (first site)
+    const litRe = /^['"]([\w-]+)['"]$/;
+    // 방출부(emit): setAttribute('data-comp-pending', EXPR) 또는 .dataset.compPending = EXPR
+    const emitRe = /setAttribute\(\s*['"]data-comp-pending['"]\s*,\s*([^)]+)\)|(?:\.dataset\.compPending|\[\s*['"]data-comp-pending['"]\s*\])\s*=\s*([^;\n]+)/g;
+    for (const f of jsFiles) {
+      const nf = norm(f).replace(/^.*\/(web|public)\//, "$1/");
+      const src = readFileSync(f, "utf8");
+      // 파일 내 단순 const 문자열 맵(예: const PENDING = { recent: 'c4-recent-note' }) → 간접 참조 해소
+      const maps = {};
+      for (const m of src.matchAll(/const\s+([A-Za-z_$][\w$]*)\s*=\s*\{([\s\S]*?)\}/g)) {
+        const entries = {};
+        for (const e of m[2].matchAll(/([A-Za-z_$][\w$]*)\s*:\s*['"]([\w-]+)['"]/g)) entries[e[1]] = e[2];
+        if (Object.keys(entries).length) maps[m[1]] = entries;
+      }
+      const resolve = (raw) => {
+        const expr = raw.trim();
+        const tern = expr.match(/\?([^:?]+):(.+)$/); // cond ? A : B → 양쪽 다 수집
+        if (tern) return [...resolve(tern[1]), ...resolve(tern[2])];
+        const lit = expr.match(litRe); if (lit) return [lit[1]];
+        const ref = expr.match(/^([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)$/);
+        if (ref && maps[ref[1]] && maps[ref[1]][ref[2]]) return [maps[ref[1]][ref[2]]];
+        return [];
+      };
+      let mm;
+      while ((mm = emitRe.exec(src))) {
+        const ln = src.slice(0, mm.index).split("\n").length;
+        for (const tok of resolve(mm[1] || mm[2] || "")) if (!codeTokens.has(tok)) codeTokens.set(tok, `${nf}:${ln}`);
+      }
+    }
+    // 등재 판정: 토큰이 design-requests.md 에 **단어 경계**로 존재( `3c` 가 `#f63c…`/`13c` 에 오탐 안 되게 )
+    const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const registered = (tok) => new RegExp(`(?:^|[^\\w-])${esc(tok)}(?![\\w-])`).test(drText);
+    const orphans = [...codeTokens].filter(([tok]) => !registered(tok));
+    if (!codeTokens.size) add("PASS", "comp-pending", "no data-comp-pending markers");
+    else if (orphans.length) add("FAIL", "comp-pending",
+      `${orphans.length} marker(s) missing design-requests.md request`,
+      orphans.map(([t, loc]) => `${t}  (${loc}) — add REQ token to .Lumi_doc/design-requests.md`).join("\n"));
+    else add("PASS", "comp-pending", `${codeTokens.size} marker(s) all registered (⊆ design-requests.md)`);
+  }
+}
+
 // ---- Render -----------------------------------------------------------
 const counts = results.reduce((a, r) => ((a[r.status] = (a[r.status] || 0) + 1), a), {});
 if (JSON_OUT) console.log(JSON.stringify({ counts, results: results.map(({ log, ...r }) => r) }, null, 2));

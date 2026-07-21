@@ -3711,14 +3711,39 @@ body.has-tabbar .install-banner {
 /* CW-C C-4 재계산 기억 — **그래프보다 문장 먼저**. 차트·숫자·추세 아이콘 없이 한 줄만.
    추세(rising/falling/steady)를 색으로 구분하지 않는다: 등급이 아니라 기억이고,
    색 단독 의미전달 금지(§7.5 A5)에도 걸린다. 왼쪽 선 하나로 "이어져 온 흐름"만 암시. */
+/* 컴프 turn-12(12a/12b): 뮤트 배경 보조 카드 — 메인 문장과 경쟁하지 않는 조용한 위계.
+   데이터 리포트 아님 · 기간 라벨 없음 · 점은 오늘만 진하게(위치로 구분). */
 .recent-note {
-  border-left: 2px solid var(--discovery-why-rule);
-  padding: 2px 0 2px 14px;
+  margin-top: var(--space-md);
+}
+.recent-note__card {
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-md);
+  padding: var(--space-md) var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
 }
 .recent-note__text {
   margin: 0;
   color: var(--color-text-muted);
   line-height: 1.6;
+}
+.recent-note__dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.recent-note__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-border);
+}
+.recent-note__dot--today {
+  width: 6px;
+  height: 6px;
+  background: var(--color-primary);
 }
 
 /* 컴프 11d: 결과 최하단 마침표 톤 카드(도트 + 뮤트 1줄) — CTA 아님(링크·버튼 없음). */

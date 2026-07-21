@@ -151,12 +151,12 @@ export function tomorrowNoteFor({ pack, date } = {}) {
  * @param {string} opts.seedKey 표면 고정 키(`${birth}:${date}:${situation}`) — 결정론 salt
  * @returns {HTMLElement|null} 블록 또는 null(팩·풀·추세 부재 = graceful 생략)
  */
-export function recentNoteFor({ pack, trend, seedKey } = {}) {
+export function recentNoteFor({ pack, trend, seedKey, samples = 0 } = {}) {
   const pool = pack && pack.recent && trend ? pack.recent[trend] : null;
   if (!pool) return null;
   const text = pickResolved(pool, hashSeed(`recent:${trend}:${seedKey}`), {});
   if (!text) return null;
-  return buildRecentNote({ text, trend });
+  return buildRecentNote({ text, trend, samples });
 }
 
 /**

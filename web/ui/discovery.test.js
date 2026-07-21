@@ -5,7 +5,7 @@
  *   · 노출 문자열은 전부 **주입값**(모듈 자체 카피 0 · 불변 #2) — 소스에 한글 0 을 직접 검사
  *   · 인라인 style/hex 0(토큰 규약)
  *   · 앵커 A안: 문장 1회 노출(복제 0) · 멱등 · 대상 없으면 graceful null
- *   · data-comp-pending 부착(컴프 11c/11d/11e 대조 전 표식)
+ *   · 11a~11e 는 컴프 turn-11 확정 정식화 → data-comp-pending 제거(마커 부재를 잠근다)
  *   · 순수 표시: 저장/네트워크/엔진 import 0(정적 검사)
  */
 import { test } from 'node:test';
@@ -104,7 +104,7 @@ function byClass(root, cls) {
   return walk(root).filter((n) => n.className.split(/\s+/).includes(cls));
 }
 
-const { buildWhyFold, buildTomorrowNote, applyAnchor } = await import('./discovery.js');
+const { buildWhyFold, buildTomorrowNote, applyAnchor, buildRecentNote } = await import('./discovery.js');
 
 /* 주입 문자열 — 실제로는 t()/콘텐츠 팩에서 온다(여기선 검출 가능한 마커). */
 const L = {
@@ -148,10 +148,11 @@ test('buildWhyFold — 빈 줄 생략 · 줄 0/라벨 부재면 null(graceful)',
   assert.equal(buildWhyFold(), null);
 });
 
-test('buildWhyFold — 기본 접힘 · open 옵션으로 펼침 · comp-pending 표식', () => {
+test('buildWhyFold — 기본 접힘 · open 옵션으로 펼침 · 정식화(comp-pending 제거)', () => {
   assert.equal(buildWhyFold({ summaryLabel: L.summary, rows: L.rows }).open, false);
   assert.equal(buildWhyFold({ summaryLabel: L.summary, rows: L.rows, open: true }).open, true);
-  assert.equal(buildWhyFold({ summaryLabel: L.summary, rows: L.rows }).dataset.compPending, '11c-why-fold');
+  // 11c 컴프 turn-11 확정 → 마커 제거(정식화). 재부착 회귀를 잠근다.
+  assert.equal(buildWhyFold({ summaryLabel: L.summary, rows: L.rows }).dataset.compPending, undefined);
 });
 
 /* ── buildTomorrowNote (11d) ────────────────────────────────────── */
@@ -159,7 +160,8 @@ test('buildWhyFold — 기본 접힘 · open 옵션으로 펼침 · comp-pending
 test('buildTomorrowNote — 1줄 + 장식 도트(aria-hidden) · CTA 없음', () => {
   const node = buildTomorrowNote({ text: '[TOMORROW]' });
   assert.ok(node);
-  assert.equal(node.dataset.compPending, '11d-tomorrow');
+  // 11d 정식화 → 마커 제거.
+  assert.equal(node.dataset.compPending, undefined);
   assert.equal(byClass(node, 'tomorrow-note__text')[0]._text, '[TOMORROW]');
   assert.equal(byClass(node, 'tomorrow-note__dot')[0].getAttribute('aria-hidden'), 'true');
   // CTA 아님 — 버튼/링크 노드 0.
@@ -198,7 +200,8 @@ test('applyAnchor — in-place 강조 + 캡션 삽입, 문장 복제 0(A안 · �
   const caps = byClass(root, 'anchor-caption');
   assert.equal(caps.length, 1);
   assert.ok(root.children.indexOf(caps[0]) < root.children.indexOf(hero));
-  assert.equal(hero.dataset.compPending, '11e-anchor');
+  // 11e 정식화 → 마커 제거(강조는 anchor-mark 클래스로만).
+  assert.equal(hero.dataset.compPending, undefined);
 });
 
 test('applyAnchor — 멱등: 두 번 호출해도 캡션이 쌓이지 않는다', () => {
@@ -268,7 +271,8 @@ test('buildChipGroup — 칩 3개·미선택 시작·aria-pressed 전부 false',
   assert.equal(btns.length, 3);
   assert.deepEqual(btns.map((b) => b.getAttribute('aria-pressed')), ['false', 'false', 'false']);
   assert.deepEqual(btns.map((b) => b._text), ['[MEET]', '[ALONE]', '[BUSY]']);
-  assert.equal(node.dataset.compPending, '11a-context');
+  // 11a 정식화 → 마커 제거.
+  assert.equal(node.dataset.compPending, undefined);
   // 그룹 시맨틱(a11y)
   assert.equal(byClass(node, 'discovery-chips__row')[0].getAttribute('role'), 'group');
 });
@@ -293,9 +297,9 @@ test('buildChipGroup — 재선택 = 해제(미선택 허용 → freeze 경로 �
   assert.deepEqual(btns.map((b) => b.getAttribute('aria-pressed')), ['false', 'false', 'false']);
 });
 
-test('buildChipGroup — list 변형(11b 챕터)은 별도 pending 표식·클래스', () => {
+test('buildChipGroup — list 변형(11b 챕터)은 별도 클래스(정식화·마커 제거)', () => {
   const node = buildChipGroup({ chips: CHIPS, variant: 'list' });
-  assert.equal(node.dataset.compPending, '11b-chapter');
+  assert.equal(node.dataset.compPending, undefined);
   assert.ok(node.classList.contains('discovery-chips--list'));
 });
 
@@ -328,4 +332,40 @@ test('buildContextSwitch — 피커에서 고르면 onSelect(key) 로 재계산 
   const node = buildContextSwitch({ chips: CHIPS, onSelect: (k) => seen.push(k) });
   byClass(node, 'discovery-chip')[1].click();
   assert.deepEqual(seen, ['alone']);
+});
+
+/* ── C4: buildRecentNote (컴프 turn-12 12a/12b 정식화) ────────────────────── */
+
+test('buildRecentNote — 정식화(comp-pending 제거) · 뮤트 보조 카드 · 텍스트 주입', () => {
+  const node = buildRecentNote({ text: '[RECENT]', trend: 'falling' });
+  assert.ok(node);
+  assert.equal(node.dataset.compPending, undefined, 'turn-12 확정 → 마커 제거');
+  assert.equal(node.dataset.trend, 'falling', 'trend 는 data 속성으로만(비노출)');
+  assert.equal(byClass(node, 'recent-note__card').length, 1, '뮤트 보조 카드 래핑');
+  assert.equal(byClass(node, 'recent-note__text')[0]._text, '[RECENT]');
+});
+
+test('buildRecentNote — 12a: samples≥1 이면 (과거+오늘) 점 · 오늘만 강조 · 창 7 상한', () => {
+  const n3 = buildRecentNote({ text: '[R]', samples: 3 });
+  const dots3 = byClass(n3, 'recent-note__dot');
+  assert.equal(dots3.length, 4, 'samples 3 → 과거 3 + 오늘 1 = 4 점');
+  assert.equal(byClass(n3, 'recent-note__dot--today').length, 1, '오늘 점 1개만 강조');
+  assert.ok(dots3[dots3.length - 1].classList.contains('recent-note__dot--today'), '마지막이 오늘');
+  // 창 상한 7
+  const nBig = buildRecentNote({ text: '[R]', samples: 20 });
+  assert.equal(byClass(nBig, 'recent-note__dot').length, 7, '창 7 상한');
+  // 점은 장식(값·기간 미노출) → aria-hidden
+  assert.equal(byClass(n3, 'recent-note__dots')[0].getAttribute('aria-hidden'), 'true');
+});
+
+test('buildRecentNote — 12b: samples 0/미지정이면 점 없음(미니 변형)', () => {
+  const n0 = buildRecentNote({ text: '[R]', samples: 0 });
+  assert.equal(byClass(n0, 'recent-note__dot').length, 0, 'samples 0 → 점 없음');
+  const nU = buildRecentNote({ text: '[R]' });
+  assert.equal(byClass(nU, 'recent-note__dot').length, 0, '미지정 → 점 없음');
+});
+
+test('buildRecentNote — 빈 텍스트면 null(graceful)', () => {
+  assert.equal(buildRecentNote({ text: '' }), null);
+  assert.equal(buildRecentNote({}), null);
 });
