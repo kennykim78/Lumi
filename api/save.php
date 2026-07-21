@@ -185,7 +185,8 @@ function save_create(): void
          ON DUPLICATE KEY UPDATE
            birth    = IF(owner_id = VALUES(owner_id), VALUES(birth),    birth),
            nickname = IF(owner_id = VALUES(owner_id), VALUES(nickname), nickname),
-           relation = IF(owner_id = VALUES(owner_id), VALUES(relation), relation)',
+           relation = IF(owner_id = VALUES(owner_id), VALUES(relation), relation),
+           upgrade_token = IF(owner_id = VALUES(owner_id), NULL, upgrade_token)',
         [$id, $ownerId, $birth, $nickname, $relation]
     );
 
