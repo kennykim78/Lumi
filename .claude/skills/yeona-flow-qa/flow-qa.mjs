@@ -28,6 +28,27 @@ const NATIVE_DIALOG = /(?<![.\w])(?:window\.)?(?:alert|confirm|prompt)\s*\(/;
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 const SAFE_TAP = /복사|저장|공유|보기|확인|시작|더 보기|열기/;
 const UNSAFE_TAP = /삭제|나가기|초기화|재설정|로그아웃|delete|remove/;
+
+// ── 주어 격자(Subject Grid) 기계 판정 — 안 A(결정론·WARN) ──────────────────
+// SSOT: .Lumi_doc/lumi-ux-realign-v1.md §A + §A-2. 한 표면 = 주어 1개.
+// 바인드 모듈 최상위(또는 처분된 관계 요약 행)에 data-subject="self|pair|target|group|meta|link"
+// 1회 부여 → sweep 중 실제 location.hash 의 베이스 라우트로 허용집합 대조. 미매핑 라우트는
+// 판정 보류(오탐 회피). link = "요약+링크"(관계 본문 아님)라 모든 라우트에서 허용.
+// ★ WARN 등급: subject-mismatch 는 exit 코드를 올리지 않는다(BLOCKING 금지 · 첫 도입 보수).
+const SUBJECT_GRID = {
+  '#/': ['meta', 'link'], // 홈 2a = 라우터/전체 요약
+  '#/today': ['self', 'link'], // 오늘 1d(self) + 회사 3b(self·?s=work)
+  '#/couple': ['pair', 'link'], // 3a 친목 · 3c 소개팅 (유일한 관계 본문 표면)
+  '#/curious': ['target', 'link'], // 6f 그 사람의 오늘(2인칭 관찰)
+  '#/people': ['meta', 'link'], // 4c 명부 · 4d 상세
+  '#/party': ['group', 'link'], // 3d 모임 보드
+  '#/history': ['group', 'link'], // 지난 모임(3d 시간축 연장)
+  '#/settings': ['meta', 'link'],
+  '#/report': ['pair', 'link'],
+  '#/share': ['meta', 'link'],
+};
+const WARN_KINDS = new Set(['subject-mismatch']); // exit 코드 미반영(정보성 회귀 넷)
+const subjectSeen = new Set(); // (route|subject) 중복 위반 억제
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
 const violations = []; // {kind, where, detail, prescription}
@@ -99,6 +120,34 @@ async function sweep(base, page) {
     };
   });
 
+  // 주어 격자 수집: 실제 location.hash → 베이스 라우트 + 가시 [data-subject] 값 목록.
+  const collectSubjects = () => page.evaluate(() => {
+    const hash = location.hash || '#/';
+    const m = hash.split('?')[0].match(/^#\/([^/]*)/);
+    const base = m && m[1] ? '#/' + m[1] : '#/';
+    const subs = Array.from(document.querySelectorAll('[data-subject]'))
+      .filter((e) => e && e.offsetParent !== null)
+      .map((e) => e.getAttribute('data-subject'));
+    return { base, subs };
+  });
+  // Node 측 대조(WARN). 반환 = 이 라우트에서 관찰된 주어 목록(리포트 열용).
+  const judgeSubjects = (info) => {
+    const allowed = SUBJECT_GRID[info.base];
+    for (const s of info.subs) {
+      if (allowed && !allowed.includes(s)) {
+        const key = `${info.base}|${s}`;
+        if (subjectSeen.has(key)) continue;
+        subjectSeen.add(key);
+        violations.push({
+          kind: 'subject-mismatch', warn: true, where: info.base,
+          detail: `data-subject="${s}" ∉ [${allowed.join(',')}]`,
+          prescription: '§A 주어 격자 위반 — B=이동 / C=삭제 / D=요약+링크로 축소',
+        });
+      }
+    }
+    return info.subs;
+  };
+
   for (const route of ROUTES) {
     // normal
     await page.goto(url(route), { waitUntil: 'networkidle', timeout: 40000 }).catch(() => {});
@@ -107,6 +156,7 @@ async function sweep(base, page) {
     const deadEnd = n.actionable === 0;
     if (deadEnd) violations.push({ kind: 'dead-end', where: route, detail: 'actionable=0', prescription: '복구 CTA(돌아가기/홈) 추가 — 계층 1/2' });
     if (n.scrollTop > 4) violations.push({ kind: 'scroll-not-top', where: route, detail: `scrollTop=${n.scrollTop}`, prescription: '전환 직후 scrollTo(0,0)' });
+    const subA = judgeSubjects(await collectSubjects()); // 진입 직후 표면
 
     // feedback-on-tap: safe primary button → mutation within 1s
     let tapVerdict = 'n/a';
@@ -133,6 +183,10 @@ async function sweep(base, page) {
       await page.evaluate(() => { const e = document.querySelector('[data-flowqa-tap]'); if (e) e.removeAttribute('data-flowqa-tap'); });
     }
 
+    // 탭으로 결과 뷰가 열렸을 수 있으므로(리빌) 표면 주어 재수집.
+    const subB = judgeSubjects(await collectSubjects());
+    const subjects = [...new Set([...subA, ...subB])];
+
     // reload state
     await page.reload({ waitUntil: 'networkidle', timeout: 40000 }).catch(() => {});
     await page.waitForTimeout(1000);
@@ -140,7 +194,7 @@ async function sweep(base, page) {
     const leak = r.openLayer; // an open sheet/dialog surviving reload = leak
     if (leak) violations.push({ kind: 'state-leak', where: route, detail: 'open layer after reload', prescription: '전환/리로드 시 열린 시트/다이얼로그 정리' });
 
-    rows.push({ route, actionable: n.actionable, deadEnd, scrollTop: n.scrollTop, tap: tapVerdict, reloadActionable: r.actionable, leak });
+    rows.push({ route, actionable: n.actionable, deadEnd, scrollTop: n.scrollTop, tap: tapVerdict, reloadActionable: r.actionable, leak, subjects });
   }
 }
 
@@ -165,26 +219,38 @@ finally { await browser.close(); if (server) server.close(); }
 const md = [];
 md.push('# flow-qa-report — yeona 전환·피드백 순회', '');
 md.push(`> 생성: yeona-flow-qa · 대상: ${base} · 뷰포트 430px · 시드(생일 ${SEED.birth}).`, '');
+const subjectMismatch = violations.filter((v) => v.kind === 'subject-mismatch');
 md.push('## ① 정적 스캔');
 md.push(`- 네이티브 다이얼로그(alert/confirm/window.prompt) 위반: **${violations.filter((v) => v.kind === 'native-dialog').length}건** (web/ ${staticRes.filesScanned} 파일)`);
 md.push(`- 복구 CTA 부재 후보(advisory·수동 확인): ${staticRes.recoveryCandidates} 파일`, '');
 md.push('## ② 전환 매트릭스 (라우트 × {정상·탭·리로드})');
-md.push('| route | actionable | 막다른길 | scrollTop | 피드백-탭 | reload actionable | 상태누수 |');
-md.push('|---|---|---|---|---|---|---|');
-for (const r of rows) md.push(`| ${r.route} | ${r.actionable} | ${r.deadEnd ? '⛔' : '✓'} | ${r.scrollTop} | ${r.tap} | ${r.reloadActionable} | ${r.leak ? '⛔' : '✓'} |`);
+md.push('| route | actionable | 막다른길 | scrollTop | 피드백-탭 | reload actionable | 상태누수 | 주어(격자) |');
+md.push('|---|---|---|---|---|---|---|---|');
+for (const r of rows) {
+  const subj = Array.isArray(r.subjects) && r.subjects.length ? r.subjects.join('/') : '—';
+  md.push(`| ${r.route} | ${r.actionable} | ${r.deadEnd ? '⛔' : '✓'} | ${r.scrollTop} | ${r.tap} | ${r.reloadActionable} | ${r.leak ? '⛔' : '✓'} | ${subj} |`);
+}
 md.push('', `> 커버리지: 순회 ${ROUTES.length} 라우트 × {정상·탭·리로드}. **미순회(다음 회전): 빈 상태·에러(fetch 차단)·뒤로가기·더블탭·폼보존·시트/다이얼로그 포커스트랩** — 대상 컴포넌트 배선 후 확장.`, '');
-md.push('## ③ 위반 목록 (A 정책 처방)');
+md.push('## ③ 주어 격자 판정 (안 A · WARN · SSOT §A/§A-2)');
+md.push(`- 주어 불일치(subject-mismatch): **${subjectMismatch.length}건** (WARN — exit 코드 미반영)`);
+md.push(`- 라우트별 허용표: ${Object.entries(SUBJECT_GRID).map(([k, v]) => `\`${k}\`=[${v.join('/')}]`).join(' · ')}`);
+md.push('- 매핑 라우트에서 관찰된 \`[data-subject]\` 가 허용집합 밖이면 위반. 처분된 V1(오늘 1d)·3b(회사) 관계 요약 행은 \`link\`(본문 아님)로 표기.', '');
+md.push('## ④ 위반 목록 (A 정책 처방)');
 if (!violations.length) md.push('_위반 0._');
-else { md.push('| # | 유형 | 위치 | 상세 | 처방(계층) |', '|---|---|---|---|---|'); violations.forEach((v, i) => md.push(`| ${i + 1} | ${v.kind} | \`${v.where}\` | ${v.detail} | ${v.prescription} |`)); }
+else { md.push('| # | 등급 | 유형 | 위치 | 상세 | 처방(계층) |', '|---|---|---|---|---|---|'); violations.forEach((v, i) => md.push(`| ${i + 1} | ${v.warn ? 'WARN' : 'BLOCK'} | ${v.kind} | \`${v.where}\` | ${v.detail} | ${v.prescription} |`)); }
 md.push('');
 
 const outDir = join(ROOT, '_workspace');
 await mkdir(outDir, { recursive: true });
 await writeFile(join(outDir, 'flow-qa-report.md'), md.join('\n'), 'utf8');
 
-if (JSON_OUT) console.log(JSON.stringify({ violations, rows, staticRes }, null, 2));
+// ★ subject-mismatch = WARN → exit 코드 미반영(BLOCKING 금지). 블로킹 위반만 게이트를 깬다.
+const blocking = violations.filter((v) => !WARN_KINDS.has(v.kind));
+const warnings = violations.filter((v) => WARN_KINDS.has(v.kind));
+if (JSON_OUT) console.log(JSON.stringify({ violations, blocking, warnings, rows, staticRes }, null, 2));
 else {
-  console.log(`flow-qa: ${violations.length} violation(s) · report → _workspace/flow-qa-report.md`);
-  for (const v of violations) console.log(`  [${v.kind}] ${v.where} — ${v.detail}`);
+  console.log(`flow-qa: ${blocking.length} blocking · ${warnings.length} warn · report → _workspace/flow-qa-report.md`);
+  for (const v of blocking) console.log(`  [${v.kind}] ${v.where} — ${v.detail}`);
+  for (const v of warnings) console.log(`  [WARN ${v.kind}] ${v.where} — ${v.detail}`);
 }
-process.exit(violations.length ? 1 : 0);
+process.exit(blocking.length ? 1 : 0);

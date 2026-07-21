@@ -63,7 +63,7 @@ export function curiousResultHtml(ctx) {
   const flow = c.flow || {};
   const timing = c.timing || {};
 
-  return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
+  return `      <div data-subject="target" style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
         <div style="padding:32px 24px 4px;display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${t('curious.resultTitle')}</span><span style="width:18px;"></span></div>
         <div style="padding:14px 24px 26px;display:flex;flex-direction:column;gap:16px;">
           <!-- 헤더: 상대가 주인공(2인칭 관찰 · 관계 점수 없음) -->

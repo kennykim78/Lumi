@@ -1952,7 +1952,8 @@ function todayMeetTopPersonData(self, date) {
     for (const raw of saved) {
       const pw = generatePairwise(self, personFromRaw(raw), date, enginePack);
       if (!best || pw.score > best.score) {
-        best = { nickname: raw.nickname || t('people.anonymous'), score: pw.score, band: pw.band };
+        // v7 §A 위반 V1 처분(요약+링크): 표시 축소용 raw.id 를 실어 보냄(점수 계산·memo 키 무접촉).
+        best = { id: raw.id, nickname: raw.nickname || t('people.anonymous'), score: pw.score, band: pw.band };
       }
     }
     return best;
@@ -1971,7 +1972,8 @@ function buildTodayCtx({ daily, self, date, birth, scenarioPack }) {
   //   (이전엔 긴 문장을 허브에 넣어 84px 홀을 넘쳐 오버플로 — V6-6 A 수정.)
   const balanceWord = statusKey ? t('signal.wheel.word.' + statusKey) : '';
 
-  const meet = personToMeet(self, date); // {zodiac,element}
+  // v7 §A 위반 V1 처분: "오늘 만나면 좋을 사람" = 요약+링크(4d)만. 육합 유형 배지(personToMeet
+  //   → summon.line)는 관계 근거 문구 블록이라 제거 — 이름·점수 요약과 #/people/:id 링크만 남긴다.
   const topPerson = todayMeetTopPersonData(self, date);
 
   const dirKey = goodDirection(self, date);
@@ -2029,10 +2031,10 @@ function buildTodayCtx({ daily, self, date, birth, scenarioPack }) {
     balanceSub: statusKey ? t('signal.wheel.status.' + statusKey) : t('today.elementBalanceSub'),
     meet: topPerson
       ? {
+          id: topPerson.id,
           name: topPerson.nickname,
           score: topPerson.score,
           band: topPerson.band,
-          zodiacBadge: t('summon.line', { zodiac: t('zodiac.' + meet.zodiac), element: t('element.' + meet.element) }),
           avatarInitial: topPerson.nickname ? topPerson.nickname.charAt(0) : '',
         }
       : null,
@@ -2075,7 +2077,9 @@ async function buildWorkCtx(person, date, scenarioPack, focusKey = '') {
         const cell = dpPack && dpPack[pw.band] && Array.isArray(dpPack[pw.band].work) ? dpPack[pw.band].work : [];
         const seed = hashSeed(`${person.id}-${tp.id}:${date}`);
         const line = cell.length ? cell[((seed % cell.length) + cell.length) % cell.length] : '';
-        return { name: p.nickname || t('people.anonymous'), score: pw.score, band: pw.band, line };
+        // v7 §A 위반 3b 처분(요약+링크): raw.id 를 실어 각 행이 #/people/:id(4d) 링크가 되게 한다
+        //   (점수 계산·memo 키 무접촉 · line 은 더 이상 렌더 안 함 = 관계 문구 블록 제거).
+        return { id: p.id, name: p.nickname || t('people.anonymous'), score: pw.score, band: pw.band, line };
       })
       .sort((a, b) => b.score - a.score)
       .map((r, i) => ({ rank: i + 1, ...r }));

@@ -139,7 +139,7 @@ export function peopleListHtml(ctx) {
             ${rows.map(personRow).join('\n            ')}
           </div>`;
 
-  return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
+  return `      <div data-subject="meta" style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
         <div style="padding:34px 24px 0;display:flex;flex-direction:column;gap:18px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <h1 style="font-size:26px;font-weight:600;margin:0;letter-spacing:-0.02em;">${t('nav.people')}</h1>

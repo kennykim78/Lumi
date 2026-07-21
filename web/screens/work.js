@@ -67,17 +67,18 @@ function bandFg(b) {
   return `var(${BAND_FG[b] || BAND_FG.mid})`;
 }
 
-/* 동료 케미 랭킹 한 행(컴프 verbatim 레이아웃: 순위·표시명·한줄·band dot·점수). */
+/* 동료 케미 랭킹 한 행 — v7 §A 위반 3b 처분: 요약+링크만(관계 문구 블록 제거).
+ * 행 전체가 #/people/:id(4d) 링크(data-subject="link") · 순위·표시명·band dot·점수 요약만. */
 function rankRow(r) {
   const row = r || {};
   return (
-    '<div style="padding:15px 18px;display:flex;align-items:center;gap:12px;">' +
+    `<a href="#/people/${encodeURIComponent(row.id || '')}" data-subject="link" style="padding:15px 18px;display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;">` +
     `<span style="font-size:14px;color:var(--color-text-faint);width:14px;">${esc(row.rank)}</span>` +
-    `<span style="font-size:15px;font-weight:600;width:44px;">${esc(row.name)}</span>` +
-    `<span style="font-size:13px;color:var(--color-text-muted);flex:1;">${esc(row.line)}</span>` +
+    `<span style="font-size:15px;font-weight:600;flex:1;">${esc(row.name)}</span>` +
     `<span style="width:8px;height:8px;border-radius:50%;background:${bandFg(row.band)};"></span>` +
     `<span style="font-size:20px;">${esc(row.score)}</span>` +
-    '</div>'
+    `<span style="font-size:16px;color:var(--color-text-faint);" aria-hidden="true">›</span>` +
+    '</a>'
   );
 }
 
@@ -153,7 +154,7 @@ export function workHtml(ctx) {
     .map((k) => SECTION_BUILDERS[k](c))
     .join('\n\n');
 
-  return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
+  return `      <div data-subject="self" style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
         <div style="background:linear-gradient(var(--situation-work),rgba(229,232,241,0));padding:32px 24px 8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${t('result.catWork')}</span><span data-act="share" style="font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;">${t('result.share')}</span></div>
           <div style="display:flex;align-items:center;gap:16px;margin-top:12px;">

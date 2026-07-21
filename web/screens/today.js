@@ -125,7 +125,7 @@ export function todayHtml(ctx) {
     (v) => v != null && v !== ''
   );
 
-  return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
+  return `      <div data-subject="self" style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
         <div style="background:linear-gradient(var(--situation-bored),rgba(237,234,247,0));padding:32px 24px 10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span>
@@ -165,17 +165,17 @@ export function todayHtml(ctx) {
             </div>
           </div>
 
-          <!-- meet-today person -->
+          <!-- meet-today person — v7 §A 위반 V1 처분: 관계 본문 금지 · 요약 행 전체가 #/people/:id(4d) 링크(data-subject="link") -->
           ${
             c.meet
               ? `<div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;">
             <div style="font-size:15px;font-weight:600;">${t('scenario.sec.person')}</div>
-            <div style="align-self:flex-start;background:${bandBg(meet.band)};color:${bandFg(meet.band)};font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;">${esc(meet.zodiacBadge)}</div>
-            <div style="display:flex;align-items:center;gap:12px;">
+            <a href="#/people/${encodeURIComponent(meet.id || '')}" data-subject="link" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;">
               <div style="width:40px;height:40px;border-radius:50%;background:${bandBg(meet.band)};color:${bandFg(meet.band)};display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;">${esc(meet.avatarInitial)}</div>
               <span style="font-size:15px;font-weight:600;flex:1;">${esc(meet.name)}</span>
               <div style="display:flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:${bandFg(meet.band)};"></span><span style="font-size:22px;font-weight:300;">${esc(meet.score)}</span></div>
-            </div>
+              <span style="font-size:18px;color:var(--color-text-faint);" aria-hidden="true">›</span>
+            </a>
           </div>`
               : `<div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:32px 24px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;">
             <span style="position:relative;width:70px;height:70px;display:inline-block;">

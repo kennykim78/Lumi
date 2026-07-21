@@ -147,7 +147,7 @@ export function friendHtml(ctx) {
   //   공유(share)도 18px 스페이서로 대체(당사자 노출 금지). displayOnly falsy → 아래 마크업 바이트 동일.
   const displayOnly = c.displayOnly || false;
 
-  return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
+  return `      <div data-subject="pair" style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
         <div style="background:linear-gradient(var(--situation-bond),rgba(230,240,226,0));padding:32px 24px 6px;">
           <div style="display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${t('result.catFriend')}</span>${displayOnly ? '<span style="width:18px;"></span>' : `<span data-act="share" style="font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;">${t('result.share')}</span>`}</div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:6px;">
