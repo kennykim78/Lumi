@@ -10,7 +10,7 @@ export function todayEntryStaticHtml() {
           <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:24px;color:var(--color-text-muted);line-height:1;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">오늘</span><span style="width:18px;"></span></div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:6px;">
             <span style="position:relative;width:60px;height:60px;flex:none;display:inline-block;"><svg viewBox="0 0 54 54" width="60" height="60" role="img" aria-hidden="true"><rect x="46" y="0" width="8" height="8" rx="1.5" transform="rotate(45 50 4)" fill="var(--mascot-star)"/><circle cx="26" cy="28" r="21" fill="var(--mascot-moon-body)"/><path d="M16 25 Q20 30 24 25" fill="none" stroke="var(--mascot-moon-ink)" stroke-width="2" stroke-linecap="round"/><path d="M30 25 Q34 30 38 25" fill="none" stroke="var(--mascot-moon-ink)" stroke-width="2" stroke-linecap="round"/><ellipse cx="15.5" cy="33" rx="3.5" ry="2" fill="var(--mascot-moon-cheek)"/><ellipse cx="38.5" cy="33" rx="3.5" ry="2" fill="var(--mascot-moon-cheek)"/><path d="M22 33 Q26 38 30 33" fill="none" stroke="var(--mascot-moon-ink)" stroke-width="2" stroke-linecap="round"/></svg></span>
-            <div style="text-align:center;"><h1 style="font-size:23px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">오늘의 흐름</h1><div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">생년월일을 넣으면 오늘의 흐름을 볼 수 있어요</div></div>
+            <div style="text-align:center;"><h1 style="font-size:23px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">오늘의 나</h1><div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">생년월일을 넣으면 오늘의 흐름을 볼 수 있어요</div></div>
           </div>
         </div>
         <div style="padding:20px 24px 26px;display:flex;flex-direction:column;gap:16px;">
@@ -26,7 +26,7 @@ export function todayEntryStaticHtml() {
             <div style="flex:1;"><div style="font-size:14px;font-weight:500;">태어난 시각 <span style="color:var(--color-text-faint);font-weight:400;">(선택)</span></div><div style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">넣으면 시주까지 더 정밀해져요</div></div>
             <span style="font-size:13px;color:var(--color-primary);font-weight:600;">추가</span>
           </div>
-          <button style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">오늘의 흐름 보기</button>
+          <button style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">오늘의 나 보기</button>
           <div style="font-size:12px;color:var(--color-text-faint);text-align:center;">저장된 내 정보로 바로 봐요 · 수정에서 바꿀 수 있어요</div>
         </div>
       </div>`;

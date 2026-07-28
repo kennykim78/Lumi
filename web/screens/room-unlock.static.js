@@ -16,9 +16,10 @@ export function roomUnlockStaticHtml() {
             <div style="display:flex;align-items:baseline;gap:10px;"><span style="width:10px;height:10px;border-radius:50%;background:var(--element-wood);"></span><span style="font-size:52px;font-weight:300;line-height:1;">86</span><span style="font-size:15px;color:var(--color-text-muted);">설레는 케미</span></div>
           </div>
           <p style="margin:0;font-size:15px;line-height:1.6;text-align:center;color:var(--color-text);">오늘은 먼저 말 걸기 좋은 날 — 취향이 겹치는 대화로 시작해봐요</p>
-          <!-- 케미 5축 -->
+          <!-- 잘 맞는 5가지 -->
           <div style="background:var(--color-surface);border-radius:20px;padding:20px;">
-            <div style="font-size:15px;font-weight:600;margin-bottom:16px;">케미 5축</div>
+            <div style="font-size:15px;font-weight:600;margin-bottom:6px;">잘 맞는 5가지</div>
+            <div style="font-size:12.5px;color:var(--color-text-faint);line-height:1.55;margin-bottom:14px;">대화·취향·에너지·가치관·거리감 다섯 갈래로 봤어요</div>
             <div style="display:flex;flex-direction:column;gap:12px;">
               <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:var(--color-text-muted);width:44px;">대화</span><span style="flex:1;height:7px;background:var(--color-surface-alt);border-radius:999px;position:relative;"><span style="position:absolute;left:0;top:0;bottom:0;width:90%;background:var(--element-wood);border-radius:999px;"></span></span></div>
               <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:var(--color-text-muted);width:44px;">취향</span><span style="flex:1;height:7px;background:var(--color-surface-alt);border-radius:999px;position:relative;"><span style="position:absolute;left:0;top:0;bottom:0;width:82%;background:var(--element-wood);border-radius:999px;"></span></span></div>

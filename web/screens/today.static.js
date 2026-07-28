@@ -15,7 +15,7 @@ export function todayStaticHtml() {
         </div>
         <div style="padding:12px 24px 28px;display:flex;flex-direction:column;gap:24px;">
           <div>
-            <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:10px;">6월 30일 수요일 · 오늘의 흐름</div>
+            <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:10px;">6월 30일 수요일 · 오늘의 나</div>
             <h1 style="font-size:27px;font-weight:600;margin:0 0 18px;letter-spacing:-0.02em;line-height:1.3;">오늘은 잔잔하게<br>흐르는 날</h1>
             <div style="display:flex;align-items:baseline;gap:11px;">
               <span style="width:10px;height:10px;border-radius:50%;background:var(--element-earth);display:inline-block;"></span>

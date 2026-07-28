@@ -16,7 +16,8 @@ export function datingStaticHtml() {
             <div style="font-size:13px;color:var(--color-text-faint);">오늘의 케미 점수</div>
           </div>
           <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:16px;">
-            <div style="font-size:15px;font-weight:600;">케미 5축</div>
+            <div style="font-size:15px;font-weight:600;">잘 맞는 5가지</div>
+            <div style="font-size:12.5px;color:var(--color-text-faint);line-height:1.55;">대화·취향·에너지·가치관·거리감 다섯 갈래로 봤어요</div>
             <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:var(--color-text-muted);width:44px;">대화</span><div style="flex:1;height:8px;background:var(--color-surface-alt);border-radius:999px;overflow:hidden;"><div style="width:82%;height:100%;background:var(--token-good-fg);border-radius:999px;"></div></div><span style="font-size:14px;width:22px;text-align:right;">82</span></div>
             <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:var(--color-text-muted);width:44px;">취향</span><div style="flex:1;height:8px;background:var(--color-surface-alt);border-radius:999px;overflow:hidden;"><div style="width:74%;height:100%;background:var(--token-good-fg);border-radius:999px;"></div></div><span style="font-size:14px;width:22px;text-align:right;">74</span></div>
             <div style="position:relative;">
