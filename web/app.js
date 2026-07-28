@@ -4808,6 +4808,7 @@ function reportSectionLabels() {
     forecastMonth: t('report.section.forecastMonth'),
     hourHabit: t('report.section.hourHabit'),
     numPair: t('report.section.numPair'),
+    numPairCaption: t('report.section.numPairCaption'),
   };
 }
 
@@ -6886,6 +6887,8 @@ function showWelcome(root, onDone) {
   const wrap = el('section', 'onboarding-splash fade-in stack');
   wrap.appendChild(emptyIllustration());
   wrap.appendChild(el('p', 'onboarding-splash__tagline t-h2', t('onboarding.welcome')));
+  // 어휘 직관성(§4): 제목은 일상어, 비유("결")는 캡션 층으로 강등 — 기존 캡션 클래스 재사용.
+  wrap.appendChild(el('p', 't-body t-muted', t('onboarding.welcomeSub')));
   root.replaceChildren(wrap);
   let reduce = false;
   try {

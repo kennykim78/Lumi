@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Golden Lint 자기검증 — 합성 픽스처로 L1~L6 이 실제로 발화하는지 증명한다.
+ * Golden Lint 자기검증 — 합성 픽스처로 L1~L7 이 실제로 발화하는지 증명한다.
  * (기존 ko 팩은 L1/L6 위반이 0이라 "검출력 0"과 "위반 0"이 구분되지 않는다.
  *  이 스크립트가 그 구분을 만든다. content/ 를 건드리지 않는 임시 디렉터리만 사용.)
  *
@@ -71,8 +71,86 @@ put("schema.json", {
   ],
 });
 
-const res = runGoldenLint({ dir, locale: "fixture" });
+// ═══ L7 픽스처 (제목 층 비유 어휘 · brand-bible §4) ═══════════════════════
+// (a) content 제목 슬롯 화이트리스트 — 슬롯 밖(detail·lines·본문 풀)은 절대 판정하면 안 된다.
+put("scenario.json", {
+  bored: {
+    place: [
+      { chip: "물결 벤치", detail: "이 detail 은 본문층이라 '결이 살아나는 흐름'을 써도 잡히면 안 된다." },
+      { chip: "동네 서점", detail: "평범한 설명." },
+    ],
+  },
+  friend: {
+    trait: [
+      // 첫 문장만 제목 슬롯(splitTitleBody) → 첫 문장의 "결이"는 잡히고,
+      "결이 닮은 사이예요. 오늘은 서로의 속도가 잘 맞습니다.",
+      // 두 번째 문장의 "해상도"는 본문이라 잡히면 안 된다(슬롯 경계 증명).
+      "말수는 적어도 잘 통해요. 정보 해상도가 높은 사이예요.",
+    ],
+  },
+});
+put("numerology.json", {
+  personalDay: {
+    1: { label: "시작하는 날", lines: ["여기 lines 는 본문층 — '결이 살아나는 흐름'."] },
+    7: { label: "사색의 날", lines: ["본문."] },
+  },
+});
+// (b) i18n 픽스처 — 제목층(잡혀야 함) / 제목층 음성(형태소 오탐 후보) / 캡션층(면제)
+const i18nPath = join(dir, "fixture-i18n.json");
+writeFileSync(i18nPath, JSON.stringify({
+  // ── 양성: 이번 감사에서 교정된 "옛 값" 들 ──────────────────────────────
+  signal: {
+    ladder: { title: "정보 해상도", badge: "해상도 {n}/4", l3: "월·일 → 다섯 신호" },
+    dateChemi: { title: "케미 5축" },
+    bars: { title: "다섯 신호 한눈에" },
+    dateTemp: { title: "오늘의 온도" },          // ★ 음성: 키 화이트리스트(컴프 3c 승인)
+  },
+  report: {
+    // section.hint = 'hint' 토큰 **단독**으로 면제되는 유일 케이스.
+    // (base `report.section.` 이 L7_TITLE_PATH 에 걸려 title 로 분류되므로,
+    //  CAPTION_SEG 에서 'hint' 를 빼면 곧바로 위반으로 뒤집힌다 → 뮤테이션 검출력 확보)
+    section: { strengths: "잘 맞는 결", frictions: "주의할 결", forecastWeek: "이번 주 흐름", hint: "잘 맞는 결을 보여줘요" },
+    breakdown: { up: "끌어올리는 결" },
+    chart: { breakdownAria: "다섯 갈래로 본 근거", elementTitle: "두 사람의 오행 흐름" },
+    payCta: "결제하고 전체 보기",
+  },
+  // timelineTitle 은 **비유어를 실제로 담은 채** 구체 수식어("시간대별")로 통과해야 한다.
+  // (값을 이미 교정된 "시간대별 컨디션" 으로 두면 어떤 사전 항목과도 매치되지 않아
+  //  pass 규칙을 전혀 검증하지 못하는 공허 단언이 된다 — qa-verifier F5 지적)
+  today: { reveal: "오늘의 흐름 보기", timelineTitle: "시간대별 흐름", resultCta: "오늘 결과 공유하기" },
+  relaxes: { title: "다섯 갈래로 본 케미" },
+  curious: { tempTitle: "오늘 온도" },
+  summon: { cta: "케미 소환하기", waitCta: "아직 안 온 친구 소환하기" },
+  numer: { suri: { title: "성명 수리", hint: "이름 획수를 원·형·이·정 4격으로 풀어 81수리로 봐요" } },
+  home: { dayTitle: "숲의 날", moodLabel: "나무의 기운", decideChip: "결정·판단", celebrateTitle: "생일 축하해요" },
+  badge: { rel: { same: "동기의 날" }, element: { same: "같은 기운" } },
+  party: {
+    board: { eventBadge: "드문 판", progressLabel: "2막", highlightLabel: "가장 웃었던 장" },
+    festivalLabel: "축제 같은 하루",
+  },
+  ritual: { deckTitle: "내일 아침 6시에 새 덱이 열려요" },
+  // ── 음성: 제목층인데 형태소 오탐 후보만 들어있음 ────────────────────────
+  signalLead: {},
+  lead: { work: "오늘은 이렇게 결정한다", bond: "오늘은 이렇게 연결한다" },
+  people: { addFirstCta: "첫 사람 저장하기" },
+  couple: { dateFirstTitle: "첫 문장 추천" },
+  saju: { hourLabel: "축시 (01–03시)", buildTitle: "건축 같은 하루" },
+  entry: { today: { title: "오늘의 나" } },
+  personDetail: { sparkTitle: "지난 7일 케미" },
+  // ── 캡션층 면제: 비유가 있어도 잡히면 안 된다 ───────────────────────────
+  caption: {
+    hint: "해상도가 올라가면 결이 더 선명해져요",
+    sparkCaption: "요즘 둘의 결이 차오르는 흐름이에요",
+    note: "다섯 갈래로 본 근거예요",
+  },
+  personDetailState: { needBirthForSignal: "생년월일을 더하면 오늘 신호를 볼 수 있어요" },
+}, null, 2), "utf8");
+
+const res = runGoldenLint({ dir, locale: "fixture", i18n: i18nPath });
 const ids = (k) => res.findings[k].map((f) => `${f.sev} ${f.where} ${f.why || f.text}`);
+const L7 = res.findings.L7;
+const hit = (keyFrag, id) => L7.some((f) => f.where.includes(keyFrag) && (!id || f.id === id));
+const noHit = (keyFrag) => !L7.some((f) => f.where.includes(keyFrag));
 
 const expect = [
   ["L1 hard 6종", res.findings.L1.filter((f) => f.sev === "FAIL").length >= 6],
@@ -87,6 +165,64 @@ const expect = [
   ["L6 목록 외 tag", res.findings.L6.some((f) => /x-2/.test(f.where) && /15종 목록 외/.test(f.why))],
   ["L6 목록 외 reason", res.findings.L6.some((f) => /x-3/.test(f.where) && /reason/.test(f.why))],
   ["L6 목록 외 surprise/rhythm", res.findings.L6.filter((f) => /x-3/.test(f.where)).length >= 3],
+
+  // ── L7 양성(교정 전 옛 값이 잡혀야 함) ─────────────────────────────────
+  ["L7+ 해상도 (signal.ladder.title)", hit("signal.ladder.title", "resolution")],
+  ["L7+ 해상도 배지 (signal.ladder.badge)", hit("signal.ladder.badge", "resolution")],
+  ["L7+ 케미 5축 (signal.dateChemi.title)", hit("signal.dateChemi.title", "axis")],
+  ["L7+ 잘 맞는 결 (report.section.strengths)", hit("report.section.strengths", "gyeol")],
+  ["L7+ 주의할 결 (report.section.frictions)", hit("report.section.frictions", "gyeol")],
+  ["L7+ 끌어올리는 결 (report.breakdown.up)", hit("report.breakdown.up", "gyeol")],
+  ["L7+ 오늘의 흐름 보기 (today.reveal)", hit("today.reveal", "flow")],
+  ["L7+ 다섯 신호 (signal.ladder.l3)", hit("signal.ladder.l3", "signal-word")],
+  ["L7+ 다섯 갈래 (relaxes.title)", hit("relaxes.title", "branch")],
+  ["L7+ 오늘 온도 (curious.tempTitle)", hit("curious.tempTitle", "temperature")],
+  ["L7+ 케미 소환 (summon.cta)", hit("summon.cta", "summon")],
+  ["L7+ 성명 수리 (numer.suri.title)", hit("numer.suri.title", "numerology-term")],
+  ["L7+ 숲의 날 (home.dayTitle)", hit("home.dayTitle", "worldview")],
+  ["L7+ 나무의 기운 (home.moodLabel)", hit("home.moodLabel", "worldview")],
+  ["L7+ 동기의 날 (badge.rel.same)", hit("badge.rel.same", "ohaeng-chip")],
+  ["L7+ 컴프 '드문 판' (party.board.eventBadge)", hit("party.board.eventBadge", "comp-pan")],
+  ["L7+ 컴프 '2막' (party.board.progressLabel)", hit("party.board.progressLabel", "comp-mak")],
+  ["L7+ 컴프 '덱' (ritual.deckTitle)", hit("ritual.deckTitle", "comp-deck")],
+  ["L7+ 컴프 '웃었던 장' (party.board.highlightLabel)", hit("party.board.highlightLabel", "comp-jang")],
+  // ── L7 음성(형태소 오탐 후보 · 교정 후 값 · 통과 규칙) ──────────────────
+  ["L7− 결정한다 (lead.work)", noHit("lead.work")],
+  ["L7− 연결한다 (lead.bond)", noHit("lead.bond")],
+  ["L7− 오늘 결과 공유하기 (today.resultCta)", noHit("today.resultCta")],
+  ["L7− 결제하고 (report.payCta)", noHit("report.payCta")],
+  ["L7− 결정·판단 (home.decideChip)", noHit("home.decideChip")],
+  ["L7− 저장하기 '장' (people.addFirstCta)", noHit("people.addFirstCta")],
+  ["L7− 첫 문장 '장' (couple.dateFirstTitle)", noHit("couple.dateFirstTitle")],
+  ["L7− 축하 (home.celebrateTitle)", noHit("home.celebrateTitle")],
+  ["L7− 축제 (party.festivalLabel)", noHit("party.festivalLabel")],
+  ["L7− 축시 (saju.hourLabel)", noHit("saju.hourLabel")],
+  ["L7− 건축 (saju.buildTitle)", noHit("saju.buildTitle")],
+  ["L7− 교정 후 '오늘의 나' (entry.today.title)", noHit("entry.today.title")],
+  ["L7− 구체 수식어 통과 (today.timelineTitle)", noHit("today.timelineTitle")],
+  ["L7− 이번 주 흐름 통과 (report.section.forecastWeek)", noHit("forecastWeek")],
+  ["L7− 오행 흐름 통과 (report.chart.elementTitle)", noHit("elementTitle")],
+  ["L7− 지난 7일 케미 (personDetail.sparkTitle)", noHit("personDetail.sparkTitle")],
+  ["L7− 친구 소환 통과 (summon.waitCta)", noHit("summon.waitCta")],
+  ["L7− 오행 기운 면제 (badge.element.same)", noHit("badge.element.same")],
+  ["L7− 컴프 승인 키 화이트리스트 (signal.dateTemp.title)", noHit("signal.dateTemp.title")],
+  // ── L7 캡션층 전면 면제 ────────────────────────────────────────────────
+  ["L7~ 캡션 hint 면제", noHit("caption.hint")],
+  ["L7~ hint 토큰 단독 면제 (report.section.hint — 경로는 제목층)", noHit("report.section.hint")],
+  ["L7~ 캡션 *Caption 면제", noHit("sparkCaption")],
+  ["L7~ 캡션 note 면제", noHit("caption.note")],
+  ["L7~ aria 면제", noHit("breakdownAria")],
+  ["L7~ 상태 안내문(needXxx) 면제", noHit("needBirthForSignal")],
+  ["L7~ numer.suri.hint 면제", noHit("numer.suri.hint")],
+  // ── L7 content 슬롯 (화이트리스트 한정) ────────────────────────────────
+  ["L7c place[].chip 양성 '물결'", hit("bored.place[0].chip", "worldview")],
+  ["L7c place[].chip 음성(평범)", noHit("bored.place[1].chip")],
+  ["L7c friend.trait 첫 문장 양성 '결이'", hit("friend.trait[0]#1", "gyeol")],
+  ["L7c friend.trait 본문(2번째 문장) 미판정", noHit("friend.trait[1]")],
+  ["L7c personalDay.label 양성 '사색의 날'", hit("personalDay.7.label", "abstract-day")],
+  ["L7c personalDay.label 음성 '시작하는 날'", noHit("personalDay.1.label")],
+  ["L7c 슬롯 밖(detail/lines) 미판정", !L7.some((f) => /detail|lines/.test(f.where))],
+  ["L7 전량 WARN-class (FAIL 승격 없음)", L7.every((f) => f.sev === "WARN")],
 ];
 
 let bad = 0;
@@ -94,8 +230,9 @@ console.log("Golden Lint self-test (합성 픽스처)");
 console.log("─".repeat(56));
 for (const [name, ok] of expect) { if (!ok) bad++; console.log(`${ok ? "✓" : "✗"} ${name}`); }
 console.log("─".repeat(56));
-console.log(`L1=${res.findings.L1.length} L2=${res.findings.L2.length} L3=${res.findings.L3.length} L4=${res.findings.L4.length} L5=${res.findings.L5.length} L6=${res.findings.L6.length}`);
-if (bad) { console.log("\n-- 실패 상세 --"); for (const k of ["L1", "L2", "L3", "L4", "L5", "L6"]) ids(k).forEach((s) => console.log(`  ${k} ${s}`)); }
+console.log(`L1=${res.findings.L1.length} L2=${res.findings.L2.length} L3=${res.findings.L3.length} L4=${res.findings.L4.length} L5=${res.findings.L5.length} L6=${res.findings.L6.length} L7=${res.findings.L7.length}`);
+console.log(`L7 분류: 제목층 ${res.l7.title} · 캡션층 ${res.l7.caption} · 미판정 ${res.l7.other} · content 슬롯 ${res.l7.contentSlots}`);
+if (bad) { console.log("\n-- 실패 상세 --"); for (const k of ["L1", "L2", "L3", "L4", "L5", "L6", "L7"]) ids(k).forEach((s) => console.log(`  ${k} ${s}`)); }
 rmSync(dir, { recursive: true, force: true });
-console.log(bad ? `${bad} 검출 실패` : "6종 전부 발화 확인 ✓");
+console.log(bad ? `${bad} 검출 실패` : "7종 전부 발화 확인 ✓");
 process.exit(bad ? 1 : 0);

@@ -20,7 +20,8 @@
     "hourRow": "태어난 시간",
     "hourUnknownValue": "몰라요",
     "namePlaceholder": "예) 나",
-    "welcome": "반가워요! 오늘의 결을 준비했어요",
+    "welcome": "반가워요! 오늘의 이야기를 준비했어요",
+    "welcomeSub": "오늘 나의 결을 하나씩 풀어드릴게요",
     "edit": "수정"
   },
   "common": {
@@ -122,7 +123,7 @@
     "dateHint": "설레는 그 사람에게",
     "workHint": "오늘 현명하게 결정해요",
     "boredEyebrow": "심심할 때",
-    "boredVerb": "오늘의 흐름",
+    "boredVerb": "오늘의 나",
     "bondEyebrow": "친구랑",
     "bondVerb": "누가 잘 맞을까",
     "dateEyebrow": "설레는 날",
@@ -134,7 +135,7 @@
   },
   "today": {
     "title": "오늘",
-    "reveal": "오늘의 흐름 보기",
+    "reveal": "오늘의 나 보기",
     "placeholder": "오늘 화면은 곧 준비됩니다",
     "intro": "생년월일을 넣으면 오늘의 흐름을 볼 수 있어요",
     "introWork": "오늘 업무 흐름을 중심으로 짚어드려요",
@@ -145,7 +146,7 @@
     "luckyMenus": "행운의 메뉴",
     "chemistry": "오늘 잘 맞는 사람",
     "retry": "다시 보기",
-    "more": "오늘의 다른 흐름 더 보기",
+    "more": "오늘의 나, 더 자세히",
     "moreSub": "사주 · 수비학 · 별자리 · 타로",
     "foldNote": "사주 오행·수비학·별자리·타로는 카테고리 고유가 아닌 범용 운세예요. 오늘에만 보여드리고 회사·친구 결과엔 넣지 않아요.",
     "elementBalanceSub": "오늘 내 안의 기운 분포예요",
@@ -153,7 +154,7 @@
     "directionPlace": "오늘 좋은 방향과 장소",
     "needBirth": "생년월일을 넣어주세요",
     "empty": "오늘의 흐름을 준비하지 못했어요",
-    "timeline": "시간대별 흐름",
+    "timeline": "시간대별 컨디션",
     "saju": "사주 오행",
     "sajuStrong": "강한 기운",
     "sajuWeak": "채우면 좋은 기운",
@@ -275,7 +276,7 @@
     "headerName": "{name}의 오늘",
     "headerSub": "그 사람의 하루를 살짝 들여다봐요",
     "tempTitle": "오늘 온도",
-    "flowTitle": "컨디션 흐름",
+    "flowTitle": "오늘 컨디션",
     "timingTitle": "다가가기 좋은 타이밍",
     "toCouple": "나와의 케미 보기",
     "footerNote": "관계 이야기는 우리 사이 화면에서 이어져요",
@@ -284,7 +285,7 @@
     "peopleEntry": "오늘의 흐름"
   },
   "summon": {
-    "title": "케미 소환",
+    "title": "나랑 제일 잘 맞는 사람",
     "line": "너와 최고 케미는 {zodiac}띠 · {element}의 기운",
     "tailParty": "너네 모임에 있어?",
     "cta": "케미 소환하기",
@@ -336,9 +337,9 @@
     "workLuckAria": "업무운 지수",
     "boss": {
       "rel": {
-        "generate": "상생의 날",
+        "generate": "서로 도움 되는 날",
         "control": "긴장의 날",
-        "same": "동기의 날",
+        "same": "말이 잘 통하는 날",
         "neutral": "무난한 날"
       }
     },
@@ -439,7 +440,7 @@
     "nameSkip": "건너뛰기",
     "nameEdit": "이름 수정",
     "suri": {
-      "title": "성명 수리",
+      "title": "이름 풀이",
       "namePrompt": "이름을 넣으면 성명 4격 수리풀이가 열려요",
       "hint": "이름 획수를 원·형·이·정 4격으로 풀어 81수리로 봐요. 재미로만 참고하세요."
     },
@@ -652,7 +653,8 @@
       }
     },
     "dateChemi": {
-      "title": "케미 5축",
+      "title": "잘 맞는 5가지",
+      "caption": "대화·취향·에너지·가치관·거리감 다섯 갈래로 봤어요",
       "axis": {
         "talk": "대화",
         "taste": "취향",
@@ -686,14 +688,14 @@
       "none": "담백하게 무난한 띠 케미예요"
     },
     "ladder": {
-      "title": "정보 해상도",
-      "badge": "해상도 {n}/4",
+      "title": "얼마나 알고 있나요",
+      "badge": "{n}/4 단계",
       "hint": "정보를 더할수록 더 깊은 케미가 열려요",
       "unlocked": "열림",
       "locked": "잠김",
       "l1": "이름·성향 메모",
       "l2": "생년 → 띠 케미",
-      "l3": "월·일 → 다섯 신호",
+      "l3": "월·일 → 잘 맞는 5가지",
       "l4": "생시 → 사주 정밀",
       "addHour": "생시를 더하면 사주가 정밀해져요",
       "hourSave": "생시 저장"
@@ -790,8 +792,8 @@
     "deviceNoticeBinding": "리포트는 이 기기에 저장돼요 · 기기를 바꾸면 다시 열 수 없어요",
     "section": {
       "summary": "우리 관계 한눈에",
-      "strengths": "잘 맞는 결",
-      "frictions": "주의할 결",
+      "strengths": "잘 맞는 점",
+      "frictions": "부딪히기 쉬운 점",
       "advice": "오늘의 조언",
       "hero": "우리 관계 한 줄 정의",
       "breakdown": "점수는 이렇게 만들어졌어요",
@@ -799,13 +801,14 @@
       "phaseFriend": "친구로 본 우리",
       "phaseWork": "일로 본 우리",
       "dialog": "대화 처방",
-      "forecastWeek": "이번 주 흐름",
-      "forecastMonth": "이번 달 흐름",
+      "forecastWeek": "이번 주 예보",
+      "forecastMonth": "이번 달 예보",
       "hourHabit": "시주로 본 관계 습관",
-      "numPair": "두 사람의 생명수"
+      "numPair": "두 사람의 인생 경로 수",
+      "numPairCaption": "생명수(Life Path)로 본 두 사람"
     },
     "reasons": {
-      "title": "다섯 갈래로 짚어본 근거"
+      "title": "왜 이 점수인지, 5가지 이유"
     },
     "lens": {
       "title": "'{category}' 관점에서 본 두 사람",
@@ -816,9 +819,9 @@
       "avoid": "이런 말은 피하세요"
     },
     "breakdown": {
-      "up": "끌어올리는 결",
-      "flat": "무난한 결",
-      "down": "조심할 결"
+      "up": "끌어올리는 점",
+      "flat": "무난한 점",
+      "down": "조심할 점"
     },
     "elementDir": {
       "aFeedsB": "서로를 북돋는 흐름",
@@ -849,16 +852,16 @@
     },
     "group": {
       "overview": "총평",
-      "strengths": "다섯 신호",
-      "phases": "시간의 흐름",
+      "strengths": "점수의 근거",
+      "phases": "이번 주·이번 달 예보",
       "advice": "대화 가이드",
-      "forecast": "기록"
+      "forecast": "더 깊이 읽기"
     },
     "chart": {
       "breakdownAria": "다섯 갈래 기여 방향 요약 — 끌어올림 {up}, 무난 {flat}, 조심 {down}",
       "elementTitle": "두 사람의 오행 흐름",
       "elementAria": "A {a}와 B {b}의 오행 관계 방향 다이어그램",
-      "forecastTitle": "다가오는 7일 흐름",
+      "forecastTitle": "앞으로 7일 케미 점수",
       "forecastAria": "다가오는 7일 케미 점수 곡선 — 최고 {hi}, 최저 {lo}"
     },
     "elementRel": {
@@ -869,8 +872,8 @@
     },
     "review": {
       "title": "구매한 리포트",
-      "cta": "이번 주 흐름 다시 보기",
-      "eyebrow": "이번 주 흐름 다시 보기 · {target}님"
+      "cta": "이번 주 리포트 다시 보기",
+      "eyebrow": "이번 주 리포트 · {target}님"
     },
     "version": {
       "stamp": "생성 버전 · engine {engine} · report pack {report}"
@@ -914,10 +917,10 @@
     "notFound": "저장한 사람을 찾을 수 없어요",
     "back": "사람 목록으로",
     "openLabel": "자세히 보기",
-    "todaySignal": "오늘 신호",
+    "todaySignal": "오늘 이 사람과",
     "needBirthForSignal": "생년월일을 더하면 오늘 신호를 볼 수 있어요",
     "lockedMoreSignals": "월·일을 더하면 다섯 신호가 열려요",
-    "sparkTitle": "지난 7일 흐름",
+    "sparkTitle": "지난 7일 케미",
     "sparkAria": "지난 7일 케미 추이 · 최고 {hi}, 최저 {lo}",
     "meetupsTitle": "함께한 모임",
     "meetupsEmpty": "아직 함께한 모임이 없어요 · 케미 보드에서 만나면 여기에 쌓여요",
@@ -1076,7 +1079,7 @@
     "hourNote": "넣으면 시주까지 더 정밀해져요",
     "pickSaved": "저장된 사람에서 불러오기",
     "today": {
-      "title": "오늘의 흐름"
+      "title": "오늘의 나"
     },
     "friend": {
       "tabSelf": "나와 친구",
@@ -1102,9 +1105,9 @@
     },
     "work": {
       "tag": "회의",
-      "title": "오늘의 업무 흐름",
+      "title": "오늘, 회사에서의 나",
       "focusLabel": "오늘 신경 쓰이는 것",
-      "reveal": "업무 흐름 보기"
+      "reveal": "회사에서의 오늘 보기"
     }
   }
 }

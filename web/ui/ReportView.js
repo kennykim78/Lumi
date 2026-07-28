@@ -105,8 +105,10 @@ export function ReportView(opts) {
   const uid = `r${++ReportView._seq}`;
 
   /* ── 헬퍼: 제목 + 본문 문단 1개짜리 섹션 노드 반환(text 빈 → null). ─────────────
-   * badgeText 주어지면 제목 옆 배지 1개(핵심 국면 강조) — 색만 의미전달 금지(텍스트 병기). */
-  function sectionNode(key, labelText, text, badgeText) {
+   * badgeText 주어지면 제목 옆 배지 1개(핵심 국면 강조) — 색만 의미전달 금지(텍스트 병기).
+   * captionText(선택·가산) = 제목 아래 캡션 1줄. 어휘 직관성(§4): 제목은 일상어,
+   * 비유·정통어(생명수/Life Path 등) 병기는 캡션 층에서. 미전달 시 기존 렌더와 동일. */
+  function sectionNode(key, labelText, text, badgeText, captionText) {
     if (!text) return null;
     const block = document.createElement('article');
     block.className = 'report-view__section stack--tight stack';
@@ -128,6 +130,13 @@ export function ReportView(opts) {
       block.appendChild(head);
     } else {
       block.appendChild(heading);
+    }
+
+    if (captionText) {
+      const cap = document.createElement('p');
+      cap.className = 't-caption t-muted';
+      cap.textContent = captionText;
+      block.appendChild(cap);
     }
 
     const p = document.createElement('p');
@@ -568,7 +577,7 @@ export function ReportView(opts) {
       report.hourHabit
         ? sectionNode('hourHabit', labels.hourHabit, report.hourHabit, hourBadge)
         : null,
-      report.numPair ? sectionNode('numPair', labels.numPair, report.numPair) : null,
+      report.numPair ? sectionNode('numPair', labels.numPair, report.numPair, '', labels.numPairCaption) : null,
     ], false),
   ].filter(Boolean);
 

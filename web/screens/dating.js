@@ -132,7 +132,10 @@ export function datingHtml(ctx) {
             <div style="font-size:13px;color:var(--color-text-faint);">${esc(c.scoreCaption)}</div>
           </div>
           <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:16px;">
-            <div style="font-size:15px;font-weight:600;">${t('signal.dateChemi.title')}</div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <div style="font-size:15px;font-weight:600;">${t('signal.dateChemi.title')}</div>
+              <div class="t-caption t-muted">${t('signal.dateChemi.caption')}</div>
+            </div>
             ${publicRowsHtml}
             <div style="position:relative;">
               <div style="display:flex;flex-direction:column;gap:14px;filter:blur(4px);opacity:.65;">

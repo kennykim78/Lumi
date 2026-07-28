@@ -11,6 +11,7 @@
  *   L4 Surprise 10~15% 이탈 (§9)                    — WARN-class (기계는 ①어휘형만 검출)
  *   L5 발견형 리듬 5~8% 이탈(§10)                   — WARN-class (rhythm 표기 의존)
  *   L6 태그 셀당 ≤2 · 15종 목록 외 (§11)           — FAIL-class ("= 위반")
+ *   L7 제목 층 비유 어휘 (Brand Bible §4 직관성)   — **전부 WARN-class**
  *
  * ── 판정 정책(중요) ─────────────────────────────────────────────────────
  * 기본 실행은 **exit 0**(비차단). 골든 v1.3 은 §5 서두에서 "적용 범위 = 신규·증량 셀부터,
@@ -27,8 +28,9 @@
  *   node .claude/skills/lumi-qa/golden-lint.mjs --json
  *   node .claude/skills/lumi-qa/golden-lint.mjs --strict        # FAIL-class 차단
  *   node .claude/skills/lumi-qa/golden-lint.mjs --file=fortune.json
+ *   node .claude/skills/lumi-qa/golden-lint.mjs --l7            # L7 상세(분류 계수·전체 WARN·orphan 채널)
  */
-import { readdirSync, readFileSync, existsSync } from "node:fs";
+import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -198,15 +200,197 @@ function maxNearClusterRatio(items) {
   return { ...best, ratio: items.length ? best.n / items.length : 0 };
 }
 
+// ═════════════════════════════════════════════════════════════════════════
+// L7 — 제목 층 비유 어휘 (Brand Bible §4 「직관성 원칙」 2026-07-27)
+// ═════════════════════════════════════════════════════════════════════════
+// SSOT: `.Lumi_doc/lumi-brand-bible.md` §4 — "①제목·라벨·이벤트명 층은 처음 보는
+// 사람이 3초 안에 이해하는 일상어 ②비유·세계관 어휘는 그 아래 캡션/각주 층에서만".
+// 사전 초안 근거: `_workspace/27_lexicon_audit_i18n.md` §6 · `_workspace/28_lexicon_audit_content.md` §4
+//               · `_workspace/30_comp_copy_audit.md`(컴프 turn-13/14 신규 카피)
+//
+// ── 등급 정책 ────────────────────────────────────────────────────────────
+// **L7 은 전부 WARN-class.** FAIL 승격 금지 — 레거시/신규를 가르는 기준이 없어
+// exit 1 을 내면 기존 게이트(qa-gate 7 PASS/0 FAIL)가 깨진다. `--strict` 도
+// FAIL-class 만 차단하므로 L7 은 어떤 모드에서도 비차단이다(자문 채널).
+//
+// ── 판정 범위 ────────────────────────────────────────────────────────────
+// (a) i18n/ko.json  → **키 이름 패턴**으로 제목층/캡션층을 가른다(코드 grep 불요).
+// (b) content/ko/*  → **명시 슬롯 화이트리스트만**. 팩 전역 적용은 절대 금지 —
+//     §4 ②가 허용하는 본문 비유("결" 697·"흐름" 328회)를 전부 오탐한다(28 보고서 §4).
+//
+// ── 오탐 방지 ────────────────────────────────────────────────────────────
+// 한국어는 형태소 분석기 없이는 "결/축/판/장"이 합성어 안에 숨는다. 그래서 전 규칙이
+// 한글 경계 lookaround `(?<![가-힣]) … (?![가-힣])` 를 쓰고, 조사 동반형만 예외로 연다.
+// 실측 오탐 후보(27 §6 오탐 방지 1): 결정·결과·연결·해결·결제·결말·결혼·결심·결단·결국·결실
+//                                   축하·축제·축소·축적·건축 / 문장·저장·시장·가장 / 판단·간판
+
+/** 제목층으로 보는 마지막 키 세그먼트 토큰 (27 §6 목록 + 확장 3종). */
+const L7_TITLE_SEG = /(title|cta|reveal|label|headline|eyebrow|badge|tab|chip|verb|welcome|header|signal|locked)/i;
+//  ↑ 27 §6 원안: title·cta·reveal·label·headline·eyebrow·badge·tab·chip·verb·welcome
+//    확장 3종(감사 표에 실린 실키를 원안이 못 잡아 추가 · 근거를 각각 명시):
+//      header  ← `curious.flowHeader`(27 §3)          signal ← `personDetail.todaySignal`(27 §1-D)
+//      locked  ← `signal.bars.locked` 잠금 배지(27 §2-C)
+/** 제목층으로 보는 키 경로(중간 세그먼트/네임스페이스). */
+const L7_TITLE_PATH = /(^|\.)(section|group|lead|breakdown)\.|^(badge|card)\./i;
+//  ↑ `*.section.*`·`*.group.*`·`*.lead.*`(27 §6) + `badge.*`·`card.*`(순수 칩/역할 라벨 네임스페이스)
+//    + `*.breakdown.*` ← 차트 막대 옆 keyLabel(27 §1-E `report.breakdown.up/flat/down`)
+const L7_L1_L4 = /^l[1-4]$/i;                       // `signal.ladder.l1`~`l4`
+/** 캡션층 = 전면 면제(제목층 판정보다 **우선**). */
+const L7_CAPTION_SEG = /(hint|note|caption|aria|desc|placeholder|empty|failed|error|privacy|sub|intro|body|status)/i;
+/** 상태 안내문 세그먼트(`needBirthForSignal`·`lockedMoreSignals`) = 문장이지 라벨이 아님 → 캡션 취급. */
+const L7_STATE_SEG = /^(need|locked|no)[A-Z]/;
+
+/** 키 → 'title' | 'caption' | 'other'(미판정). */
+export function l7Layer(key) {
+  const base = key.replace(/\[\d+\]$/, "");
+  const segs = base.split(".");
+  const last = segs[segs.length - 1];
+  if (segs.some((s) => L7_CAPTION_SEG.test(s)) || L7_STATE_SEG.test(last)) return "caption";
+  if (L7_TITLE_SEG.test(last) || L7_L1_L4.test(last) || L7_TITLE_PATH.test(base)) return "title";
+  return "other";
+}
+
+/**
+ * 어휘 사전 — 전부 WARN.
+ *  re        : 위반 패턴(한글 경계 lookaround 필수)
+ *  pass      : 값 전체에 매치되면 통과(구체 수식어·목적어 동반형)
+ *  exemptKey : 키에 매치되면 통과(정통 어휘 근거층 네임스페이스)
+ */
+export const L7_LEXICON = [
+  // ── 기술어 ──────────────────────────────────────────────────────────
+  { id: "resolution", re: /해상도|레졸루션/,
+    why: "기술 용어(디스플레이 해상도) — 3초 테스트 불통과 (27 §6 L7-1)" },
+  { id: "tech-term", re: /(?<![가-힣])(인덱스|파라미터|밴드)(?![가-힣])/,
+    why: "내부 기술어 노출 (27 §6 L7-13)" },
+  { id: "axis",
+    // "5축"·"다섯 축"·단독 "축". 축하·축제·축소·축적·건축·축의금·가축은 전부 경계로 배제
+    // (뒤 글자가 조사 목록 밖의 한글이면 lookahead 가 막는다).
+    re: /(?<![가-힣])(\d+|다섯|오|세|네)\s*축(이|을|은|는|의|에서|으로)?(?![가-힣])|(?<![가-힣])축(이|을|은|는|의)?(?![가-힣])/,
+    why: "'축(axis)'은 분석·차트 용어 — 제목층 금지 (27 §6 L7-2 · 28 §4-2 D5)" },
+  // ── §4 가 직접 지목한 비유 ──────────────────────────────────────────
+  { id: "gyeol",
+    // "결" 단독 어절 | "결"+조사/서술격. 결정·결과·연결·해결·결제·결말·결혼·결심·결단·결국·결실은
+    // 앞/뒤 한글 경계로 전부 배제된다(2번째 분기의 조사 목록에 정·과·말·혼·심·단·국·실·제 없음).
+    re: /(?<![가-힣])결(?![가-힣])|(?<![가-힣])결(이|을|로|의|은|는|이에요|이예요|이야|입니다|이었어요|이네요)(?![가-힣])/,
+    why: "'결' 단독 비유 — §4 가 직접 지목 (27 §6 L7-3 · 28 §4-2 D2)" },
+  { id: "worldview", re: /(공명|숲의\s*날|나무의\s*기운|물결|파도|여백|템포|(?<![가-힣])숲(?![가-힣]))/,
+    why: "§4 가 직접 지목한 세계관 비유 — **선제 등록**(현재 사용 0 · 재발 방지) (27 §6 L7-11 · 28 §4-2 D7)" },
+  { id: "abstract-day", re: /(조율|사색|성찰|관조|정적|균형)의\s*날/,
+    why: "'~의 날' + 추상명사 — 무엇을 하면 좋은 날인지 라벨만으로 안 잡힘 (28 §4-2 D10) · 선제 등록" },
+  // ── 신호 어휘 과용 ──────────────────────────────────────────────────
+  { id: "flow", re: /흐름/,
+    pass: /(시간대별|컨디션|지난\s*\d+\s*일|이번\s*[주달]|다가오는\s*\d+\s*일|오행|점수)/,
+    why: "'흐름' — 구체 수식어 없이 제목층 사용 (27 §6 L7-4)" },
+  { id: "signal-word", re: /신호/, pass: /시그널/,
+    why: "'신호' — 무엇의 신호인지 화면에 없음(알림·통신으로 오독) (27 §6 L7-5)" },
+  { id: "branch", re: /갈래/,
+    why: "'갈래' — 추상 수식 (27 §6 L7-6)" },
+  { id: "temperature", re: /온도/,
+    pass: /(둘\s*사이|사이의?|우리)\s*온도|\{[^}]*\}(님)?의\s*온도|매너\s*온도/,
+    why: "'온도' — 주어(누구의) 없는 단독 사용 (27 §6 L7-7)" },
+  { id: "energy", re: /기운/, exemptKey: /(saju|element|wheel|zodiac|summon)/i,
+    why: "'기운' — 오행 근거층(saju·element·wheel) 밖의 제목 사용 (27 §6 L7-8)" },
+  { id: "ohaeng-chip", re: /(?<![가-힣])(상생|동기)(?![가-힣])|(상생|동기)의\s*날/,
+    why: "오행 용어(相生·同氣)가 칩·배지 라벨로 노출 — 일상어로 뜻이 **틀리게** 읽힘(동기=motivation) (27 §6 L7-9)" },
+  { id: "summon", re: /소환/, pass: /(친구|사람|멤버)[^\s]*\s*소환|안\s*온/,
+    why: "'소환' — 목적어 없는 게임·밈 어휘 (27 §6 L7-10)" },
+  { id: "numerology-term", re: /(?<![가-힣])(생명수|수리)(?![가-힣])|성명\s*수리/,
+    why: "'생명수'·'수리(數理)' — §4 각주 면제 목록 밖 전문어·동음이의(수리=修理) (27 §6 L7-12)" },
+  // ── 컴프(turn-13/14) 신규 카피 계열 ─────────────────────────────────
+  //    ⚠️ 아래 4종은 **i18n·content 에 아직 없다**(30 보고서 §4 실측: 코드 미존재 [컴프]).
+  //       DW-2R 등 신규 집필이 컴프 카피를 그대로 옮겨 적는 것을 막기 위한 **미래 집필 차단용 선제 등록**이다.
+  //    (조사 동반형까지 열되 목록 밖 한글이 뒤따르면 배제 — 판단·간판·마지막·문장·저장·시장은 불검출)
+  { id: "comp-pan", re: /(?<![가-힣])(이|오늘|우리|어제|그|드문|한)\s*판(이|을|은|는|에|에서|도)?(?![가-힣])|(?<![가-힣])판\s*(닫기|저장|열기)(?![가-힣])/,
+    why: "'판' — 지시대상 불명(모임? 게임 회차?) · 컴프 14a/14d/14e/14f (30 §2)" },
+  { id: "comp-mak", re: /(?<![가-힣])\d\s*막(이|을|은|는|에|에서)?(?![가-힣])/,
+    why: "'막(幕)' — 연극 은유 진행 단계 · 컴프 14a (30 §2)" },
+  { id: "comp-deck", re: /(?<![가-힣])덱(이|을|은|는|의|에|에서)?(?![가-힣])/,
+    why: "'덱' — 카드게임 전문어 · 컴프 13c (30 §2)" },
+  { id: "comp-jang", re: /(?<![가-힣])[가-힣]+[던은른]\s*장(이|을|은|는|도)?(?![가-힣])/,
+    why: "'장' — 章인지 카드 한 장인지 모호 · 컴프 14e (30 §2)" },
+];
+
+/**
+ * 키 단위 하드 화이트리스트 — 컴프/브랜드 승인으로 예외 확정된 제목.
+ * 추가 시 반드시 승인 근거를 주석으로 남긴다(무근거 예외 금지).
+ */
+export const L7_KEY_ALLOW = new Set([
+  // 28 §4-2 D4: 라이브 컴프 3c 정식 시안으로 승인된 카피("오늘의 온도").
+  "signal.dateTemp.title",
+]);
+
+/** content 팩 제목 슬롯 화이트리스트 (28 §4-1 실측 · 코드가 SSOT). */
+const L7_CONTENT_SLOTS = [
+  { file: "scenario.json", label: "*.place[].chip",
+    pick: (d) => Object.entries(d || {}).flatMap(([k, v]) =>
+      (Array.isArray(v?.place) ? v.place : []).map((p, i) => [`${k}.place[${i}].chip`, p?.chip])) },
+  { file: "scenario.json", label: "friend.trait[] 첫 문장",
+    // `web/app.js splitTitleBody` 가 첫 문장을 카드 **제목 슬롯**으로 승격시킨다 → 첫 문장만 제목층.
+    pick: (d) => (Array.isArray(d?.friend?.trait) ? d.friend.trait : [])
+      .map((s, i) => [`friend.trait[${i}]#1`, String(s ?? "").split(/(?<=[.!?])\s+/)[0]]) },
+  { file: "numerology.json", label: "personalDay.*.label",
+    pick: (d) => Object.entries(d?.personalDay || {}).map(([n, v]) => [`personalDay.${n}.label`, v?.label]) },
+];
+
+/** 값 하나를 사전에 걸어 위반 목록을 만든다. */
+function l7Scan(key, value) {
+  const out = [];
+  if (typeof value !== "string" || !hasHangul(value)) return out;
+  if (L7_KEY_ALLOW.has(key.replace(/\[\d+\].*$/, ""))) return out;
+  for (const e of L7_LEXICON) {
+    const m = value.match(e.re);
+    if (!m) continue;
+    if (e.pass && e.pass.test(value)) continue;
+    if (e.exemptKey && e.exemptKey.test(key)) continue;
+    out.push({ id: e.id, hit: m[0], why: e.why });
+  }
+  return out;
+}
+
+/** JSON 트리 → [key, value] 리프(배열은 요소 단위 · 27 §6 오탐 방지 3). */
+function flatLeaves(node, path, acc) {
+  if (Array.isArray(node)) { node.forEach((v, i) => flatLeaves(v, `${path}[${i}]`, acc)); return; }
+  if (node && typeof node === "object") { for (const [k, v] of Object.entries(node)) flatLeaves(v, path ? `${path}.${k}` : k, acc); return; }
+  acc.push([path, node]);
+}
+
+/** web/·public/ 소스의 따옴표 토큰 수집 → i18n 키 사용 여부(orphan) 판정. */
+function collectSourceTokens(root) {
+  const toks = new Set();
+  const walk = (dir) => {
+    if (!existsSync(dir)) return;
+    for (const e of readdirSync(dir)) {
+      if (e === "node_modules" || e === ".git") continue;
+      const p = join(dir, e);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (/\.(m?jsx?|html)$/.test(e)) {
+        const src = readFileSync(p, "utf8");
+        // 여는 따옴표 뒤 점표기 토큰 — 닫는 따옴표를 요구하지 않아 `t(\`signal.tag.${x}\`)` 의
+        // 동적 접두("signal.tag.")까지 잡는다. 느슨한 쪽 = 거짓 orphan 을 만들지 않는 안전한 방향.
+        for (const m of src.matchAll(/['"`]([A-Za-z][\w]*(?:\.[\w]+)*\.?)/g)) toks.add(m[1]);
+      }
+    }
+  };
+  walk(join(root, "web")); walk(join(root, "public"));
+  return toks;
+}
+const l7IsUsed = (toks, key) => {
+  if (toks.has(key)) return true;
+  const p = key.split(".");
+  for (let i = 1; i < p.length; i++) if (toks.has(`${p.slice(0, i).join(".")}.`)) return true;
+  return false;
+};
+
 // ---- 린트 본체 ----------------------------------------------------------
 const pct = (r) => `${(r * 100).toFixed(0)}%`;
 const clip = (s, n = 44) => (s.length > n ? `${s.slice(0, n)}…` : s);
 
-export function runGoldenLint({ locale = "ko", only = null, dir: dirOverride = null } = {}) {
+export function runGoldenLint({ locale = "ko", only = null, dir: dirOverride = null, i18n = undefined } = {}) {
   const dir = dirOverride || join(ROOT, "content", locale);
-  const findings = { L1: [], L2: [], L3: [], L4: [], L5: [], L6: [] };
+  const findings = { L1: [], L2: [], L3: [], L4: [], L5: [], L6: [], L7: [] };
   const stats = { files: 0, pools: 0, cells: 0, taggedCells: 0, objectCells: 0, skippedSmallPools: 0 };
-  if (!existsSync(dir)) return { findings, stats, locale, missing: true };
+  const l7 = { title: 0, caption: 0, other: 0, contentSlots: 0, orphans: [], i18nFile: null };
+  if (!existsSync(dir)) return { findings, stats, l7, locale, missing: true };
 
   const files = readdirSync(dir)
     .filter((f) => /\.json$/.test(f) && !f.startsWith("_"))
@@ -337,7 +521,56 @@ export function runGoldenLint({ locale = "ko", only = null, dir: dirOverride = n
       }
     }
   }
-  return { findings, stats, locale, missing: false };
+
+  // ── L7-a content 제목 슬롯 (화이트리스트 한정) ──────────────────────────
+  for (const slot of L7_CONTENT_SLOTS) {
+    if (only && slot.file !== only) continue;
+    const p = join(dir, slot.file);
+    if (!existsSync(p)) continue;
+    let data; try { data = JSON.parse(readFileSync(p, "utf8")); } catch { continue; }
+    for (const [path, value] of slot.pick(data)) {
+      if (typeof value !== "string" || !hasHangul(value)) continue;
+      l7.contentSlots++;
+      for (const v of l7Scan(path, value))
+        findings.L7.push({ sev: "WARN", where: `${locale}/${slot.file}:${path}`, id: v.id,
+          text: value, why: `${v.why} ⟨"${v.hit}"⟩ · 슬롯 ${slot.label}` });
+    }
+  }
+
+  // ── L7-b i18n 제목 층 (키 이름 패턴) ───────────────────────────────────
+  //    기본은 repo 의 i18n/<locale>.json (ko 전용 — 사전이 한국어 형태소 전제).
+  //    i18n: false 로 끄고, 경로 문자열로 픽스처를 주입한다(셀프테스트).
+  // `--file=<pack>` 은 **콘텐츠 팩** 범위를 좁히는 플래그다. 여기에 i18n 스캔까지 끌려
+  // 생략되면 파일 단위 실행에서 L7 이 조용히 0건이 되어 "위반 없음"으로 오독된다
+  // (qa-verifier F5 INFO). `only` 는 위 L7-a 슬롯 루프에서만 필터로 쓰고, i18n 스캔은
+  // 로케일 기준으로 항상 돈다. dirOverride(픽스처 주입)일 때만 기본 경로를 끈다.
+  const defaultI18n = !dirOverride && locale === "ko" ? join(ROOT, "i18n", `${locale}.json`) : null;
+  const i18nPath = i18n === undefined ? defaultI18n : (i18n || null);
+  if (i18nPath && existsSync(i18nPath)) {
+    l7.i18nFile = i18nPath;
+    let data; try { data = JSON.parse(readFileSync(i18nPath, "utf8")); } catch { data = null; }
+    if (data) {
+      const leaves = []; flatLeaves(data, "", leaves);
+      // orphan 필터는 **기본 경로(repo i18n)** 일 때만 — 픽스처엔 web/ 참조가 없어 전부 orphan 이 된다.
+      const toks = i18nPath === defaultI18n ? collectSourceTokens(ROOT) : null;
+      for (const [key, value] of leaves) {
+        const layer = l7Layer(key);
+        l7[layer]++;
+        if (layer !== "title") continue;
+        const hits = l7Scan(key, value);
+        if (!hits.length) continue;
+        const baseKey = key.replace(/\[\d+\]$/, "");
+        const orphan = toks ? !l7IsUsed(toks, baseKey) : false;
+        for (const v of hits) {
+          const row = { sev: "WARN", where: `i18n/${locale}.json:${key}`, id: v.id,
+            text: value, why: `${v.why} ⟨"${v.hit}"⟩` };
+          // orphan(렌더 사용처 0)은 별도 채널 — WARN 카운트를 부풀리지 않는다(27 §6 오탐 방지 2).
+          if (orphan) l7.orphans.push(row); else findings.L7.push(row);
+        }
+      }
+    }
+  }
+  return { findings, stats, l7, locale, missing: false };
 }
 
 export function summarize(res) {
@@ -370,11 +603,13 @@ if (isMain) {
       L4: "L4 Surprise 10~15% 이탈 (§9)",
       L5: "L5 발견형 리듬 5~8% 이탈 (§10)",
       L6: "L6 태그/스키마 — 셀당 ≤2 · 15종 목록 (§11)",
+      L7: "L7 제목 층 비유 어휘 — 3초 테스트 (brand-bible §4)",
     };
     console.log(`Lumi Golden Lint (A-3) — content/${locale}${only ? `/${only}` : ""} · 골든 v1.3 §5~§14`);
     console.log(`스캔: ${res.stats.files} 파일 · ${res.stats.pools} 풀 · ${res.stats.cells} 셀 (오브젝트 셀 ${res.stats.objectCells} · tags 보유 ${res.stats.taggedCells})`);
     const ALL = process.argv.includes("--all");
-    for (const k of ["L1", "L2", "L3", "L4", "L5", "L6"]) {
+    const L7_DETAIL = process.argv.includes("--l7");
+    for (const k of ["L1", "L2", "L3", "L4", "L5", "L6", "L7"]) {
       const arr = res.findings[k];
       console.log("─".repeat(64));
       const f = arr.filter((x) => x.sev === "FAIL").length, w = arr.length - f;
@@ -383,10 +618,18 @@ if (isMain) {
       // 신규·증량 셀부터" 이므로 레거시 풀의 0% 경고가 신규 위반을 덮으면 안 된다(--all 로 전개).
       const shown = ALL ? arr : arr.filter((x) => !x.unadopted);
       const folded = arr.length - shown.length;
-      shown.slice(0, LIMIT).forEach((x) =>
-        console.log(`   [${x.sev}] ${x.where} — ${x.why || ""}${x.text ? ` ⟨${clip(x.text)}⟩` : ""}`));
-      if (shown.length > LIMIT) console.log(`   …+${shown.length - LIMIT} more`);
+      const cap = k === "L7" && L7_DETAIL ? Infinity : LIMIT;
+      shown.slice(0, cap).forEach((x) =>
+        console.log(`   [${x.sev}] ${x.where} — ${x.why || ""}${x.text && k !== "L7" ? ` ⟨${clip(x.text)}⟩` : ""}`));
+      if (shown.length > cap) console.log(`   …+${shown.length - cap} more (--l7 로 전량)`);
       if (folded) console.log(`   · ${folded} 풀은 스키마 미채택(표기 0)이라 접음 — 레거시 소급 대상 아님(--all 로 전개)`);
+      if (k === "L7") {
+        console.log(`   · 분류: i18n 제목층 ${res.l7.title} · 캡션층(면제) ${res.l7.caption} · 미판정 ${res.l7.other}` +
+          ` / content 제목 슬롯 ${res.l7.contentSlots}${res.l7.i18nFile ? "" : " (i18n 스캔 생략)"}`);
+        console.log(`   · ORPHAN 채널 ${res.l7.orphans.length}건 — 렌더 사용처 0(web/·public/ 참조 없음)이라 WARN 카운트 제외`);
+        if (L7_DETAIL) res.l7.orphans.forEach((x) =>
+          console.log(`     [ORPHAN] ${x.where} — ${x.why}`));
+      }
     }
     console.log("─".repeat(64));
     console.log(`${sum.fail} FAIL-class · ${sum.warn} WARN-class` +

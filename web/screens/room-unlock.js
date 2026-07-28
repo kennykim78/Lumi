@@ -93,7 +93,10 @@ export function roomUnlockHtml(ctx) {
           </div>
           <p style="margin:0;font-size:15px;line-height:1.6;text-align:center;color:var(--color-text);">${esc(c.line)}</p>
           <div style="background:var(--color-surface);border-radius:20px;padding:20px;">
-            <div style="font-size:15px;font-weight:600;margin-bottom:16px;">${t('signal.dateChemi.title')}</div>
+            <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:16px;">
+              <div style="font-size:15px;font-weight:600;">${t('signal.dateChemi.title')}</div>
+              <div class="t-caption t-muted">${t('signal.dateChemi.caption')}</div>
+            </div>
             <div style="display:flex;flex-direction:column;gap:12px;">${axes}</div>
           </div>
           <div style="background:var(--situation-date);border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:12px;">
