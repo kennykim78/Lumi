@@ -268,7 +268,7 @@
     "pickTitle": "누가 궁금해요?",
     "pickSaved": "저장한 사람 중에서",
     "pickNew": "새로 입력하기",
-    "reveal": "오늘의 흐름 보기",
+    "reveal": "그 사람 오늘 보기",
     "selfLabel": "나",
     "flowHeader": "오늘의 흐름",
     "approachHeader": "다가가는 법",
@@ -282,13 +282,13 @@
     "footerNote": "관계 이야기는 우리 사이 화면에서 이어져요",
     "saveNudge": "이 사람을 저장해두면 매일 흐름을 볼 수 있어요",
     "todayEntry": "그 사람, 오늘 어때?",
-    "peopleEntry": "오늘의 흐름"
+    "peopleEntry": "오늘 어떤지 보기"
   },
   "summon": {
     "title": "나랑 제일 잘 맞는 사람",
     "line": "너와 최고 케미는 {zodiac}띠 · {element}의 기운",
     "tailParty": "너네 모임에 있어?",
-    "cta": "케미 소환하기",
+    "cta": "이 사람 찾아보기",
     "waitCta": "아직 안 온 친구 소환하기",
     "selfType": "오늘 나의 케미 유형",
     "selfLead": "너와 최고 케미는",
@@ -1009,9 +1009,9 @@
       "none": "무관"
     },
     "element": {
-      "generate": "상생",
+      "generate": "서로 돕는 기운",
       "same": "같은 기운",
-      "control": "상극",
+      "control": "부딪히는 기운",
       "neutral": "중립"
     }
   },
