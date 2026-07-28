@@ -1009,9 +1009,9 @@
       "none": "무관"
     },
     "element": {
-      "generate": "서로 돕는 기운",
+      "generate": "상생",
       "same": "같은 기운",
-      "control": "부딪히는 기운",
+      "control": "상극",
       "neutral": "중립"
     }
   },

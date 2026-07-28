@@ -250,6 +250,69 @@ export function l7Layer(key) {
   return "other";
 }
 
+/* ── 근거층 자동 분류 — **네임스페이스 단위** (brand-bible §4, 2026-07-27) ────
+ * "어떤 키가 제목층인지 근거층인지는 **형제 키를 보고 판정**한다 — `badge.zodiac`
+ * (삼합·육합·충·형·해)처럼 형제가 전부 정통 어휘면 그 네임스페이스는 **근거층**
+ * 이므로 §4 각주 면제 대상이다. 키 하나만 보고 판정하면 세트가 깨진다."
+ *
+ * 실증 사례: `badge.element` = {상생, 같은 기운, 상극, 중립}. "상생" 1값만 보면
+ * L7-9(오행 칩) 위반처럼 보이지만, 형제 `badge.zodiac` 이 전량 정통 어휘라
+ * `badge.*` 네임스페이스 자체가 근거층이다(교정 철회 근거).
+ */
+/** 정통(근거층) 어휘 — §4 3층 표의 면제 대상: 오행·띠·사주·별자리·타로. */
+const L7_ORTHODOX_MULTI = new RegExp([
+  "상생", "상극", "비화", "삼합", "육합", "오행", "천간", "지지", "간지",
+  "일주", "월주", "년주", "시주", "사주", "대운", "십성", "비겁", "식신", "상관", "편재", "정재",
+  "편관", "정관", "편인", "정인", "생명수", "라이프패스",
+  "양자리", "황소자리", "쌍둥이자리", "게자리", "사자자리", "처녀자리", "천칭자리", "전갈자리",
+  "사수자리", "궁수자리", "염소자리", "물병자리", "물고기자리",
+].join("|"));
+/**
+ * 단일 글자 정통 어휘는 **값 전체가 그 글자일 때만** 인정한다.
+ * 부분 매치를 허용하면 일상어와 충돌해 엉뚱한 네임스페이스가 근거층으로 면제된다 —
+ * 실측 오탐: `error.notFound`="찾을 수 없는 화면이에요"의 "수"(count/way),
+ * `birth.weekday`(일·월·화·수·목·금·토)의 요일 약칭. 둘 다 근거층이 아니다.
+ * (`element.*`="목/화/토/금/수", `badge.zodiac.*`="충/형/해"는 값 전체라 그대로 인정된다.)
+ */
+const L7_ORTHODOX_EXACT = new Set(["목", "화", "토", "금", "수", "충", "형", "해", "파", "원진"]);
+export const l7IsOrthodox = (v) =>
+  L7_ORTHODOX_EXACT.has(String(v).trim()) || L7_ORTHODOX_MULTI.test(v);
+/** 네임스페이스(부모 경로) → 근거층인지. 형제 리프의 정통 어휘 점유율로 판정. */
+export const L7_EVIDENCE_MIN_RATIO = 0.5;   // 형제 절반 이상이 정통 어휘면 근거층
+export const L7_EVIDENCE_MIN_SIBLINGS = 3;  // 표본 3 미만은 판정하지 않는다(1값이 100%가 되는 노이즈 차단)
+/**
+ * leaves([key,value][]) → 근거층으로 판정된 네임스페이스 접두 Set.
+ * 판정 단위는 **조부모**까지 올린다 — `badge.element` 는 자기 형제(4값 중 상생·상극
+ * 2값 = 50%)로도 걸리지만, `badge.zodiac`(6/6 정통)과 함께 묶인 `badge.` 레벨에서
+ * 더 분명하게 근거층으로 잡힌다. 좁은 쪽(직계 부모)이 먼저 걸리면 그대로 채택.
+ */
+export function l7EvidenceNamespaces(leaves) {
+  const groups = new Map();
+  for (const [key, value] of leaves) {
+    if (typeof value !== "string" || !hasHangul(value)) continue;
+    const base = key.replace(/\[\d+\]$/, "");
+    const segs = base.split(".");
+    // 직계 부모 + 조부모 두 레벨을 모두 집계한다.
+    for (const depth of [segs.length - 1, segs.length - 2]) {
+      if (depth < 1) continue;
+      const ns = segs.slice(0, depth).join(".");
+      if (!groups.has(ns)) groups.set(ns, { n: 0, hit: 0 });
+      const g = groups.get(ns);
+      g.n++; if (l7IsOrthodox(value)) g.hit++;
+    }
+  }
+  const out = new Set();
+  for (const [ns, g] of groups)
+    if (g.n >= L7_EVIDENCE_MIN_SIBLINGS && g.hit / g.n >= L7_EVIDENCE_MIN_RATIO) out.add(ns);
+  return out;
+}
+/** key 가 근거층 네임스페이스에 속하나(가장 가까운 조상부터 확인). */
+export function l7InEvidenceNs(key, nsSet) {
+  const segs = key.replace(/\[\d+\]$/, "").split(".");
+  for (let d = segs.length - 1; d >= 1; d--) if (nsSet.has(segs.slice(0, d).join("."))) return true;
+  return false;
+}
+
 /**
  * 어휘 사전 — 전부 WARN.
  *  re        : 위반 패턴(한글 경계 lookaround 필수)
@@ -332,6 +395,47 @@ const L7_CONTENT_SLOTS = [
     pick: (d) => Object.entries(d?.personalDay || {}).map(([n, v]) => [`personalDay.${n}.label`, v?.label]) },
 ];
 
+/* ── L8 공명 프레임 (D-5) ─────────────────────────────────────────────────
+ * SSOT: `.Lumi_doc/lumi-ritual-design-v1.md` §L4 "★프레임 계약 — 적중이 아니라 공명"
+ *       (v1.4 동결 · D-5 승인) + 어휘 개정(2026-07-28 · 어휘 감사 RC2 결정).
+ *
+ * 계약의 본질은 **적중을 묻지 않는다**이지 특정 단어가 아니다:
+ *   허용 축 = 기억·공명 (생각났다 · 남았다 · 자주 공명한)
+ *   금지 축 = 사실·적중 (맞았다 · 있었다 · N% 맞힘)
+ *
+ * ★함정(이 린트의 존재 이유): **"오늘 이런 순간 있었나요?"** 류는 직관적이라
+ * 3초 테스트는 통과하지만 **발생 여부 = 적중 확인**이라 D-5 위반이다. L7(직관성)만
+ * 있으면 오히려 이 함정으로 유도된다 — 두 린트는 서로를 견제한다.
+ *
+ * 전부 WARN-class(L7 과 동일 정책 — FAIL 승격 시 레거시 게이트 파괴).
+ * DW-2R R0 "린트 3종 무장(발동률·%금지·거짓 인과)" 중 **%금지 슬롯**을 이 규칙이 채운다.
+ */
+const SPLIT_LINES = new RegExp("\r?\n");
+export const L8_LEXICON = [
+  { id: "hit-rate",
+    // "73% 맞았습니다"·"적중률 68%"·"정확도 90%" — 서수·빈도 어휘로 대체해야 한다.
+    re: /(적중률|정확도|맞[힌힘춘]\s*확률|명중률)|(\d+\s*%\s*(맞|적중|정확))|((맞았|적중)\S*\s*\d+\s*%)/,
+    why: "적중률 % 표기 — 거울이 예언자가 된다(D-5). 서수·빈도 어휘로(\"자주 공명한 엔진\")" },
+  { id: "hit-question",
+    // "맞았나요?"·"맞혔나요?" — 회수 질문의 적중 프레임.
+    re: /(맞았|맞혔|적중했)(나요|어요|습니까|니)\s*\?*/,
+    why: "적중 확인형 질문 — D-5 금지 축(사실·적중). 허용 축은 기억·공명(\"생각났나요?\")" },
+  { id: "occurrence-question",
+    // ★함정: 발생 여부 확인. "이런 순간 있었나요?"·"그런 일 있었어요?"·"실제로 그랬나요?"
+    re: /((순간|일|적|경우|상황)\s*(이|가)?\s*있었(나요|어요|습니까))|(실제로\s*(그랬|맞았|일어났))|(그런\s*일\s*있었)/,
+    why: "발생 확인형 질문 = 적중 확인(D-5 위반) — 직관적이라 더 위험하다. \"생각났나요?\"(기억)로" },
+];
+/** 값 하나를 L8 사전에 건다. 회수·회고 질문이 사는 표면만 대상(전면 스캔은 오탐). */
+export function l8Scan(value) {
+  const out = [];
+  if (typeof value !== "string" || !hasHangul(value)) return out;
+  for (const e of L8_LEXICON) {
+    const m = value.match(e.re);
+    if (m) out.push({ id: e.id, why: e.why, hit: m[0].trim() });
+  }
+  return out;
+}
+
 /** 값 하나를 사전에 걸어 위반 목록을 만든다. */
 function l7Scan(key, value) {
   const out = [];
@@ -387,9 +491,10 @@ const clip = (s, n = 44) => (s.length > n ? `${s.slice(0, n)}…` : s);
 
 export function runGoldenLint({ locale = "ko", only = null, dir: dirOverride = null, i18n = undefined } = {}) {
   const dir = dirOverride || join(ROOT, "content", locale);
-  const findings = { L1: [], L2: [], L3: [], L4: [], L5: [], L6: [], L7: [] };
+  const findings = { L1: [], L2: [], L3: [], L4: [], L5: [], L6: [], L7: [], L8: [] };
   const stats = { files: 0, pools: 0, cells: 0, taggedCells: 0, objectCells: 0, skippedSmallPools: 0 };
-  const l7 = { title: 0, caption: 0, other: 0, contentSlots: 0, orphans: [], i18nFile: null };
+  const l7 = { title: 0, caption: 0, other: 0, evidence: 0, contentSlots: 0,
+               orphans: [], unclassified: [], evidenceNs: [], i18nFile: null };
   if (!existsSync(dir)) return { findings, stats, l7, locale, missing: true };
 
   const files = readdirSync(dir)
@@ -409,6 +514,13 @@ export function runGoldenLint({ locale = "ko", only = null, dir: dirOverride = n
         if (m) findings.L1.push({ sev: "FAIL", where: `${locale}/${file}:${i + 1}`, id: r.id, text: m[0], why: r.why });
       }
     });
+    // -- L8 공명 프레임 (D-5) — 팩 전량 라인 스캔 --------------------------
+    rawText.split(SPLIT_LINES).forEach((line, i) => {
+      for (const v of l8Scan(line))
+        findings.L8.push({ sev: "WARN", where: `${locale}/${file}:${i + 1}`, id: v.id,
+          text: v.hit, why: v.why });
+    });
+
     for (const r of BLACKLIST_REPEAT) {
       const n = (rawText.match(r.re) || []).length;
       if (n >= r.min)
@@ -553,9 +665,33 @@ export function runGoldenLint({ locale = "ko", only = null, dir: dirOverride = n
       const leaves = []; flatLeaves(data, "", leaves);
       // orphan 필터는 **기본 경로(repo i18n)** 일 때만 — 픽스처엔 web/ 참조가 없어 전부 orphan 이 된다.
       const toks = i18nPath === defaultI18n ? collectSourceTokens(ROOT) : null;
+      // 근거층 네임스페이스(형제 키 정통 어휘 비율) — brand-bible §4 "층 판정 = 네임스페이스 단위".
+      const evidenceNs = l7EvidenceNamespaces(leaves);
+      l7.evidenceNs = [...evidenceNs];
       for (const [key, value] of leaves) {
+        // L8 은 **층 무관** — 적중 프레임은 제목이든 캡션이든 금지다(D-5).
+        for (const v of l8Scan(value))
+          findings.L8.push({ sev: "WARN", where: `i18n/${locale}.json:${key}`, id: v.id,
+            text: v.hit, why: v.why });
         const layer = l7Layer(key);
+        if (layer === "title" && l7InEvidenceNs(key, evidenceNs)) {
+          // 형제가 정통 어휘인 네임스페이스 = 근거층 → §4 각주 면제. 침묵하지 않고 계수는 남긴다.
+          l7.evidence++;
+          continue;
+        }
         l7[layer]++;
+        if (layer === "other") {
+          // ★UNCLASSIFIED 채널 — 미판정 키를 조용히 통과시키지 않는다.
+          //   침묵은 신규 키가 감사망을 빠져나가게 한다(`curious.peopleEntry` 실례:
+          //   PersonCard 액션 라벨인데 세그먼트 사전에 'peopleEntry' 가 없어 미탐).
+          //   차단은 하지 않는다(FAIL 승격 금지) — 리포트 + 세그먼트 사전 등록 요구까지.
+          //   비유어를 실제로 담은 미분류 키만 올린다(전체 456키 나열은 노이즈).
+          const hits = l7Scan(key, value);
+          if (hits.length && (!toks || l7IsUsed(toks, key.replace(/\[\d+\]$/, ""))))
+            l7.unclassified.push({ sev: "WARN", where: `i18n/${locale}.json:${key}`, id: hits[0].id,
+              text: value, why: `미분류 키에 비유어 ⟨"${hits[0].hit}"⟩ — 제목층이면 세그먼트 사전 등록 필요` });
+          continue;
+        }
         if (layer !== "title") continue;
         const hits = l7Scan(key, value);
         if (!hits.length) continue;
@@ -604,12 +740,14 @@ if (isMain) {
       L5: "L5 발견형 리듬 5~8% 이탈 (§10)",
       L6: "L6 태그/스키마 — 셀당 ≤2 · 15종 목록 (§11)",
       L7: "L7 제목 층 비유 어휘 — 3초 테스트 (brand-bible §4)",
+
+      L8: "L8 공명 프레임 — 적중 금지 (ritual D-5)",
     };
     console.log(`Lumi Golden Lint (A-3) — content/${locale}${only ? `/${only}` : ""} · 골든 v1.3 §5~§14`);
     console.log(`스캔: ${res.stats.files} 파일 · ${res.stats.pools} 풀 · ${res.stats.cells} 셀 (오브젝트 셀 ${res.stats.objectCells} · tags 보유 ${res.stats.taggedCells})`);
     const ALL = process.argv.includes("--all");
     const L7_DETAIL = process.argv.includes("--l7");
-    for (const k of ["L1", "L2", "L3", "L4", "L5", "L6", "L7"]) {
+    for (const k of ["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8"]) {
       const arr = res.findings[k];
       console.log("─".repeat(64));
       const f = arr.filter((x) => x.sev === "FAIL").length, w = arr.length - f;
@@ -624,11 +762,21 @@ if (isMain) {
       if (shown.length > cap) console.log(`   …+${shown.length - cap} more (--l7 로 전량)`);
       if (folded) console.log(`   · ${folded} 풀은 스키마 미채택(표기 0)이라 접음 — 레거시 소급 대상 아님(--all 로 전개)`);
       if (k === "L7") {
-        console.log(`   · 분류: i18n 제목층 ${res.l7.title} · 캡션층(면제) ${res.l7.caption} · 미판정 ${res.l7.other}` +
+        console.log(`   · 분류: i18n 제목층 ${res.l7.title} · 캡션층(면제) ${res.l7.caption}` +
+          ` · 근거층(네임스페이스 면제) ${res.l7.evidence} · 미분류 ${res.l7.other}` +
           ` / content 제목 슬롯 ${res.l7.contentSlots}${res.l7.i18nFile ? "" : " (i18n 스캔 생략)"}`);
+        if (res.l7.evidenceNs.length)
+          console.log(`   · 근거층 네임스페이스(형제 정통 어휘 ≥${L7_EVIDENCE_MIN_RATIO * 100}%): ${res.l7.evidenceNs.join(" · ")} — brand-bible §4 "층 판정 = 네임스페이스 단위"`);
         console.log(`   · ORPHAN 채널 ${res.l7.orphans.length}건 — 렌더 사용처 0(web/·public/ 참조 없음)이라 WARN 카운트 제외`);
         if (L7_DETAIL) res.l7.orphans.forEach((x) =>
           console.log(`     [ORPHAN] ${x.where} — ${x.why}`));
+        // ★UNCLASSIFIED — 미분류 키가 조용히 통과하는 것을 막는다(차단은 하지 않는다).
+        const uc = res.l7.unclassified;
+        console.log(`   · UNCLASSIFIED 채널 ${uc.length}건 — 세그먼트 사전에 없는 키에 비유어 존재` +
+          (uc.length ? " → **제목층이면 L7_TITLE_SEG/L7_TITLE_PATH 에 등록 요구**(DW-2R 신규 키 규약)" : ""));
+        (L7_DETAIL ? uc : uc.slice(0, 5)).forEach((x) =>
+          console.log(`     [UNCLASSIFIED] ${x.where} — ${x.why}`));
+        if (!L7_DETAIL && uc.length > 5) console.log(`     …+${uc.length - 5} more (--l7 로 전량)`);
       }
     }
     console.log("─".repeat(64));

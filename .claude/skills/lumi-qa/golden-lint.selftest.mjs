@@ -9,7 +9,7 @@
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { runGoldenLint } from "./golden-lint.mjs";
+import { runGoldenLint, l8Scan } from "./golden-lint.mjs";
 
 const dir = mkdtempSync(join(tmpdir(), "golden-selftest-"));
 const put = (f, o) => writeFileSync(join(dir, f), JSON.stringify(o, null, 2), "utf8");
@@ -223,6 +223,19 @@ const expect = [
   ["L7c personalDay.label 음성 '시작하는 날'", noHit("personalDay.1.label")],
   ["L7c 슬롯 밖(detail/lines) 미판정", !L7.some((f) => /detail|lines/.test(f.where))],
   ["L7 전량 WARN-class (FAIL 승격 없음)", L7.every((f) => f.sev === "WARN")],
+  // ── L8 공명 프레임 (ritual D-5) — 허용 축(기억·공명) vs 금지 축(사실·적중) ─
+  //    ★함정: "있었나요?"는 3초 테스트를 통과하지만 발생 확인 = 적중 확인이라 위반.
+  //    L7(직관성)만 있으면 오히려 이 함정으로 유도되므로 두 린트가 서로를 견제한다.
+  ["L8+ 발생 확인형 '순간 있었나요' (★함정)", l8Scan("오늘 이런 순간 있었나요?").some((v) => v.id === "occurrence-question")],
+  ["L8+ 발생 확인형 '그런 일 있었어요'", l8Scan("그런 일 있었어요?").length > 0],
+  ["L8+ 적중 질문 '맞았나요'", l8Scan("오늘 이 문장, 맞았나요?").some((v) => v.id === "hit-question")],
+  ["L8+ 적중률 % '73% 맞았습니다'", l8Scan("타로는 73% 맞았습니다").some((v) => v.id === "hit-rate")],
+  ["L8+ 적중률 % '적중률 68%'", l8Scan("적중률 68%").length > 0],
+  ["L8− 허용 축 '생각났나요' (D-5 개정 문구)", l8Scan("오늘, 이 말이 생각났나요?").length === 0],
+  ["L8− 허용 축 '생각났어요·조금·오늘은 아니에요'", l8Scan("생각났어요 / 조금 / 오늘은 아니에요").length === 0],
+  ["L8− 빈도 어휘 '자주 공명한 엔진'", l8Scan("자주 공명한 엔진").length === 0],
+  ["L8− 서수 어휘 '가장 오래 남은 문장'", l8Scan("가장 오래 남은 문장").length === 0],
+  ["L8 전량 WARN-class", res.findings.L8.every((f) => f.sev === "WARN")],
 ];
 
 let bad = 0;
@@ -230,9 +243,9 @@ console.log("Golden Lint self-test (합성 픽스처)");
 console.log("─".repeat(56));
 for (const [name, ok] of expect) { if (!ok) bad++; console.log(`${ok ? "✓" : "✗"} ${name}`); }
 console.log("─".repeat(56));
-console.log(`L1=${res.findings.L1.length} L2=${res.findings.L2.length} L3=${res.findings.L3.length} L4=${res.findings.L4.length} L5=${res.findings.L5.length} L6=${res.findings.L6.length} L7=${res.findings.L7.length}`);
+console.log(`L1=${res.findings.L1.length} L2=${res.findings.L2.length} L3=${res.findings.L3.length} L4=${res.findings.L4.length} L5=${res.findings.L5.length} L6=${res.findings.L6.length} L7=${res.findings.L7.length} L8=${res.findings.L8.length}`);
 console.log(`L7 분류: 제목층 ${res.l7.title} · 캡션층 ${res.l7.caption} · 미판정 ${res.l7.other} · content 슬롯 ${res.l7.contentSlots}`);
-if (bad) { console.log("\n-- 실패 상세 --"); for (const k of ["L1", "L2", "L3", "L4", "L5", "L6", "L7"]) ids(k).forEach((s) => console.log(`  ${k} ${s}`)); }
+if (bad) { console.log("\n-- 실패 상세 --"); for (const k of ["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8"]) ids(k).forEach((s) => console.log(`  ${k} ${s}`)); }
 rmSync(dir, { recursive: true, force: true });
-console.log(bad ? `${bad} 검출 실패` : "7종 전부 발화 확인 ✓");
+console.log(bad ? `${bad} 검출 실패` : "8종 전부 발화 확인 ✓");
 process.exit(bad ? 1 : 0);
