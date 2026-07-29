@@ -874,6 +874,11 @@
       "cta": "[VI-TODO] Xem lại dòng chảy tuần này",
       "eyebrow": "[VI-TODO] Xem lại dòng chảy tuần này · {target}"
     },
+    "archive": {
+      "empty": "[VI-TODO] Chưa có báo cáo nào được mở",
+      "stale": "[VI-TODO] Không thể dựng lại báo cáo trên thiết bị này",
+      "emptyHint": "[VI-TODO] Báo cáo mối quan hệ bạn đã mở sẽ được lưu tại đây."
+    },
     "version": {
       "stamp": "[VI-TODO] Phiên bản tạo · engine {engine} · report pack {report}"
     }

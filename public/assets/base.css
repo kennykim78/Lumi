@@ -2793,9 +2793,6 @@ body.has-tabbar .install-banner {
   justify-content: space-between;
   gap: var(--space-md);
 }
-.report-review__share {
-  flex: none;
-}
 
 /* ── Self chip (W6-2) — 나 측 입력 대체(생일 SSOT 요약 + 편집 진입) ─────
  * 온보딩 1회 저장된 나를 요약 표시(내 생일 재입력 요구 0). 탭 → #/settings.

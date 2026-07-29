@@ -875,6 +875,11 @@
       "cta": "이번 주 리포트 다시 보기",
       "eyebrow": "이번 주 리포트 · {target}님"
     },
+    "archive": {
+      "empty": "아직 열어본 리포트가 없어요",
+      "stale": "이 기기에서 리포트를 다시 만들 수 없어요",
+      "emptyHint": "관계 리포트를 열면 여기서 다시 볼 수 있어요. 기기를 바꾸면 이전 기록은 따라오지 않아요."
+    },
     "version": {
       "stamp": "생성 버전 · engine {engine} · report pack {report}"
     }

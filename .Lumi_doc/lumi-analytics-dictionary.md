@@ -51,8 +51,8 @@
 | 13 | `history_view` | `{}` | 지난 모임 상세(스냅샷) 조회 1회 | `app.js:4305` |
 | 14 | `curious_open` | `{origin:'today'\|'people'\|'direct'}` | P7 일방향 관계 카드 진입 | `app.js:2155` |
 | 15 | `curious_result` | `{}` | P7 일방향 결과 도달(마운트당 1회) | `app.js:2182` |
-| 16 | `report_scroll_depth` | `{depth:25\|50\|75\|100, pair_key?}` | W5-4 리포트 완독률(임계당 1회) | `app.js:2844` |
-| 17 | `section_expand` | `{group, pair_key?}` | W5-4 리포트 그룹(<details>) 펼침 | `app.js:2865` |
+| 16 | `report_scroll_depth` | `{depth:25\|50\|75\|100, pair_key?}` | W5-4 리포트 완독률(임계당 1회) | `app.js:4802`(`instrumentReportView`) · 호출 `:4379`(구매 직후)·`:4721`(#/report 재열람) |
+| 17 | `section_expand` | `{group, pair_key?}` | W5-4 리포트 그룹(<details>) 펼침 | `app.js:4802`(`instrumentReportView`) · 호출 `:4379`·`:4721` |
 | 18 | `people_view` | `{}` | W5-4 사람(관계 대시보드) 목록 진입율 | `app.js:3513` |
 
 **파라미터 값 도메인 상세**
@@ -76,7 +76,7 @@
 | # | 이벤트 | 파라미터 | 의미 | 발화 지점 |
 |---|---|---|---|---|
 | 19 | `teaser_unlock_tap` | `{situation}` | W5-4 리포트 티저 잠금해제 탭 → 결제 퍼널 유도 | `app.js:2445` |
-| 20 | `report_reopen` | `{}` | 구매 리포트 재열람(리포트 review CTA) | `app.js:2736` |
+| 20 | `report_reopen` | `{}` | 구매 리포트 재열람 — **홈 재열람 링크 탭에서만 발화**(2026-07-29 `#/report` 승격 후에도 조건 불변). `#/report` 직접·딥링크 진입은 미발화 = 마운트 발화로 바꾸면 링크 탭과 이중 집계 | `app.js:4657` |
 | 21 | `person_detail_view` | `{relation}` | 사람 상세(관계 대시보드) 진입. PII 0(relation만) | `app.js:3586` |
 | 22 | `person_invite_create` | `{relation}` | 저장된 사람 초대 링크 발급. PII 0(relation만) | `app.js:3726` |
 

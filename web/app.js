@@ -86,6 +86,7 @@ import { mountRoomUnlock } from './screens/room-unlock.js';
 import { mountWorkEntry } from './screens/work-entry.js';
 import { mountTodayEntry } from './screens/today-entry.js';
 import { mountReportPreview } from './screens/report-preview.js';
+import { mountReportArchive } from './screens/report-archive.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, getPackVersion } from './contentClient.js';
 import { memo } from './engineCache.js';
@@ -4406,9 +4407,14 @@ function reportCta(pairKey, pair, previewCtx) {
  * loadReportPack(로케일) → generateReport(a, b, ctx, {report: pack}) →
  * 각 섹션 text 조사 해소(applyLocaleText) → ReportView. 팩/입력 부재 시 graceful 안내.
  * @param {{a: object, b: object, ctx: string}} [pair]
+ * @param {object|null} [metaOverride] O7 버전 스탬프(재열람 = 생성 당시 meta · null = 구레코드)
+ * @param {{eyebrow?:string}} [opts] 표시 전용 오버라이드. eyebrow = TL;DR 아이브로 교체
+ *   (아카이브 = `report.review.eyebrow` "이번 주 리포트 · {상대}님" · 1e 구매 직후 = "이번 주 코치 …".
+ *    컴프 6h 원문은 "이번 주 리포트 다시 보기 · 민수님"이나 CTA 문구와 겹쳐 i18n 값을 정본으로 둔다.)
+ *   미전달 시 기존 코치 아이브로 그대로(회귀 0) · 본문 15섹션·점수·시드 무관(표시 라벨 1개).
  * @returns {Promise<HTMLElement>}
  */
-async function reportResult(pair, metaOverride) {
+async function reportResult(pair, metaOverride, opts) {
   const language = getLanguage();
   // pack.report 풀 로드(404/빈 → null → 엔진 sections:[] → ReportView empty 안내).
   const pack = await loadReportPack(language);
@@ -4506,7 +4512,7 @@ async function reportResult(pair, metaOverride) {
     // 코치/그룹 라벨(콤프 1e). eyebrow = "이번 주 코치 · {상대}님"(상대 표시명은 온디바이스 자기 데이터 ·
     //   서버/GA4 미유입). 상대 닉네임 부재 → 익명 라벨 폴백.
     coachLabels: {
-      eyebrow: t('report.coach.eyebrow', { target: reportTargetName }),
+      eyebrow: (opts && opts.eyebrow) || t('report.coach.eyebrow', { target: reportTargetName }),
       weekLabel: t('report.coach.weekLabel'), // 콜아웃 라벨("이번 주 행동")
       progressAria: t('report.coach.progressAria'), // 1e TL;DR progress bar aria(색만 의미전달 금지)
       // 콜아웃 [복사] — 무료 플로우와 동일 복사 라벨(signal.action.*) 재사용(category:'report_coach_send').
@@ -4627,46 +4633,98 @@ async function shareReportSummaryCard(rawPair) {
 }
 
 /**
- * W3-4 재열람 훅(구매자 한정) — 홈 관계 영역에 "이번 주 흐름 다시 보기". 로컬 구매 이력 있으면 노출.
- * 탭 → 저장 pair 로컬 재계산(generateReport) → ReportView 재오픈(인라인 슬롯). 서버 라운드트립·claimToken 미노출.
+ * W3-4 재열람 훅(구매자 한정) — 홈 관계 영역의 **요약 + 링크 행**. 로컬 구매 이력 있으면 노출.
+ *
+ * ★ R6b(승인 D1 = 안 A) 교살자 ④: 홈은 라우터다. 유료 리포트 본문을 인라인으로 펼치던 구 렌더
+ *   (reportResult → ReportView 인라인 슬롯)는 v7 §E-3 의 V1·3b 와 같은 "본문성 블록" 위반이라
+ *   **삭제**하고, 여기서는 아이브로 + `#/report`(컴프 6h 아카이브 화면) 링크만 남긴다.
+ *   → 홈 DOM 에 리포트 본문 0 · data-subject="link"(요약+링크 · 관계 본문 아님).
+ *   공유(9:16 요약 카드)와 본문 열람·계측은 전부 `#/report` 화면 소관으로 이동.
  * @returns {HTMLElement|null} 이력 없으면 null(미노출)
  */
 function reportReviewSection() {
   const latest = latestReport();
   if (!latest) return null;
   const section = el('section', 'stack--tight stack');
-  // REQ-4: 아카이브 헤더 행 = 아이브로("구매한 리포트") + [공유](9:16 요약 카드 · 본문·PII 미유입).
+  section.dataset.subject = 'link';
   const head = el('div', 'report-review__head');
   head.appendChild(el('span', 'report-review__eyebrow t-label t-muted', t('report.review.title')));
-  if (rebuildReportPair(latest.pair)) {
-    const shareBtn = el('button', 'report-review__share btn btn--ghost tap', t('result.share'));
-    shareBtn.type = 'button';
-    shareBtn.addEventListener('click', () => shareReportSummaryCard(latest.pair));
-    head.appendChild(shareBtn);
-  }
   section.appendChild(head);
-  const btn = el('button', 'btn btn--ghost btn--block tap', t('report.review.cta'));
-  btn.type = 'button';
-  const slot = el('div', 'stack');
-  btn.addEventListener('click', async () => {
-    track('report_reopen', {});
-    const pair = rebuildReportPair(latest.pair);
-    if (!pair) {
-      slot.replaceChildren(el('p', 'form-note', t('report.error')));
-      return;
-    }
-    btn.disabled = true;
-    slot.replaceChildren(el('p', 't-caption t-faint', t('common.loading')));
-    // O7 재열람 = 생성 당시 버전 표시(현재 버전 재계산 아님). 저장 meta 없으면(구레코드) null →
-    //   reportResult 가 스탬프 생략(graceful).
-    const view = await reportResult(pair, latest.meta || null);
-    slot.replaceChildren(view);
-    // W5-4 재열람 뷰도 완독률·섹션 펼침 계측(pair_key 해시만 · PII 아님).
-    instrumentReportView(view, { pair_key: latest.pairKey || '' });
-    btn.disabled = false;
-  });
-  section.append(btn, slot);
+  const link = el('a', 'btn btn--ghost btn--block tap', t('report.review.cta'));
+  link.setAttribute('href', '#/report');
+  // GA4 계약 보존: report_reopen 은 **아카이브 뷰 마운트**에서 발화한다(renderReportArchive).
+  //   여기(링크 탭)에서 쏘면 직접·딥링크·앞으로가기 진입이 누락돼, 종속 이벤트
+  //   (report_scroll_depth·section_expand)가 report_reopen 없이 발화한다 —
+  //   구 인라인 확장에서는 불가능했던 상태라 재열람→완독률 퍼널이 끊긴다(qa-verifier C2).
+  section.appendChild(link);
   return section;
+}
+
+/**
+ * R6b `#/report` — 구매 리포트 아카이브 화면(컴프 6h 승격 · 승인 D1 = 안 A).
+ *
+ * 구성 = **껍데기(컴프 6h 셸: ‹ · "구매한 리포트" · 공유) + 본문(기존 ReportView 15섹션 5그룹)**.
+ *   본문 슬롯을 모듈이 소유하면 15섹션 → 5문단 후퇴라, 셸만 모듈에서 취하고 본문은
+ *   `reportResult()`(→ ReportView)를 그대로 재사용한다(freeze 계약 무접촉).
+ * ★ 결정론: 재열람은 저장 pair 로컬 재계산 + 생성 당시 meta(O7) — 시드·캐시키 무접촉.
+ * ★ 프라이버시: claimToken·pairKey 는 URL·DOM 에 유입하지 않는다(계측 파라미터 해시만).
+ * ★ 막다른 길 금지: 구매 이력 없음/구레코드(재계산 불가) → 안내 + 홈 링크 폴백.
+ * @returns {HTMLElement}
+ */
+function renderReportArchive() {
+  const wrap = el('section', 'stack');
+  const latest = latestReport();
+  const pair = latest ? rebuildReportPair(latest.pair) : null;
+
+  // 이력 없음(미구매·기기 변경·저장소 초기화) 또는 재계산 불가(구레코드) → 폴백 화면.
+  if (!latest || !pair) {
+    wrap.appendChild(screenHeader(t('report.review.title')));
+    // 정적 키(계약 검증 가능 · 동적 t() 회피): 이력 없음 vs 구레코드(재계산 불가)를 분기.
+    const note = latest ? t('report.archive.stale') : t('report.archive.empty');
+    wrap.appendChild(el('p', 't-body-relaxed t-muted', note));
+    wrap.appendChild(el('p', 't-caption t-faint', t('report.archive.emptyHint')));
+    const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
+    home.setAttribute('href', '#/');
+    wrap.appendChild(home);
+    return wrap;
+  }
+
+  // 컴프 진입 모듈 = 풀블리드 호스트(.stack 자식이라야 stretch 로 430 풀폭 · 6g 선례).
+  const host = el('div', 'screen-bleed');
+  wrap.appendChild(host);
+  const bodySlot = mountReportArchive(
+    host,
+    { shareable: true },
+    {
+      onBack: () => {
+        location.hash = '#/';
+      },
+      // REQ-4 공유 = 9:16 요약 카드(표시명·점수·등급·공간색만 · 본문·PII·토큰 미유입).
+      onShare: () => shareReportSummaryCard(latest.pair),
+    }
+  );
+  if (!bodySlot) return wrap;
+
+  bodySlot.appendChild(loadingSkeleton(2));
+  // GA4 report_reopen — 이름·파라미터 불변(`{}`), 발화 지점 = 재열람 뷰 진입 1회.
+  //   마운트에 두면 홈 링크 탭·직접 진입·딥링크·앞/뒤로가기가 모두 1:1 로 잡히고,
+  //   종속 이벤트(scroll_depth·section_expand)가 항상 이 뒤에 오는 순서 불변이 복원된다.
+  track('report_reopen', {});
+  // O7 재열람 = 생성 당시 버전 표시(현재 버전 재계산 아님). 저장 meta 없으면(구레코드) null →
+  //   reportResult 가 스탬프 생략(graceful).
+  // 컴프 6h 아카이브 아이브로("이번 주 리포트 다시 보기 · {상대}님") — 표시 라벨 1개만 교체.
+  const archiveEyebrow = t('report.review.eyebrow', {
+    target: (pair.b && pair.b.nickname) || t('people.anonymous'),
+  });
+  reportResult(pair, latest.meta || null, { eyebrow: archiveEyebrow }).then((view) => {
+    bodySlot.replaceChildren(view);
+    // 로드 중 라우트를 떠났으면 계측 배선 생략(스크롤 리스너 누수 0).
+    if (!host.isConnected) return;
+    // W5-4 재열람 뷰도 완독률(report_scroll_depth)·섹션 펼침(section_expand) 계측
+    //   (pair_key 해시만 · PII 아님). 발화 지점 = 아카이브 화면 마운트(구 인라인 확장과 동치).
+    instrumentReportView(view, { pair_key: latest.pairKey || '' });
+  });
+  return wrap;
 }
 
 /**
@@ -7274,6 +7332,10 @@ function resolve(hash) {
     case 'people':
       // W4-1: #/people/:id → 사람 상세 대시보드. seg[1] 없으면 목록.
       return seg[1] ? () => renderPersonDetail(seg[1]) : () => renderPeople();
+    case 'report':
+      // R6b: 구매 리포트 아카이브(컴프 6h) — 홈 인라인 확장에서 승격. 이력 없음/구레코드는
+      //   renderReportArchive 내부 폴백(안내 + 홈 링크)이 막다른 길을 막는다.
+      return () => renderReportArchive();
     case 'history':
       return () => renderHistory(seg[1]); // 지난 모임 상세(:roomId)
     case 'settings':
