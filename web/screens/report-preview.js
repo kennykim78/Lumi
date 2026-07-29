@@ -9,7 +9,8 @@
 //   · 목업 값(₩4,900) → ${ctx.price}(report.price 슬롯)
 //   · 고정 UI 라벨(목차 항목·페이월 카피·기기 고지) → ${t(EXISTING_KEY)} (하드코딩 한글 0 · 불변 #2)
 //   · 인라인 hex 없음(체크·자물쇠는 border/토큰) · fade 그라데이션 rgba = 컴프 verbatim
-//   · 목차 8항목 = report.section.* 기존 키 조합(· 구분자) — 본문 미포함
+//   · 목차 8항목 = report.section.* 기존 키 조합 — 본문 미포함
+//     구분자 규약(컴프 6g): 한 섹션 안의 쌍 = ' · ' / 별개 섹션끼리 = ' / '
 //
 // ── ctx 계약 (step4 라우터가 채움) ──────────────────────────────
 //   price     string   결제 금액 표시 (예 "₩4,900" · 서버 authoritative SSOT)
@@ -38,7 +39,7 @@ function esc(v) {
 }
 
 /* 체크 아이콘(목차 항목 · primary 체크). */
-const CHECK = `<span style="width:16px;height:16px;border-radius:50%;background:var(--color-surface-alt);display:inline-flex;align-items:center;justify-content:center;"><span style="width:6px;height:3px;border-left:1.5px solid var(--color-primary);border-bottom:1.5px solid var(--color-primary);transform:rotate(-45deg);margin-top:-1px;"></span></span>`;
+const CHECK = `<span style="width:16px;height:16px;border-radius:50%;background:var(--report-toc-check-bg);display:inline-flex;align-items:center;justify-content:center;"><span style="width:6px;height:3px;border-left:1.5px solid var(--color-primary);border-bottom:1.5px solid var(--color-primary);transform:rotate(-45deg);margin-top:-1px;"></span></span>`;
 
 /** 체크형 목차 행. */
 function tocRow(label) {
@@ -61,7 +62,7 @@ export function reportPreviewHtml(ctx) {
     tocRow(`${t(`${sec}.strengths`)} · ${t(`${sec}.frictions`)}`) +
     tocRow(t('report.preview.itemPhases')) +
     tocRow(`${t(`${sec}.dialog`)} · ${t('report.reasons.title')}`) +
-    tocRow(`${t(`${sec}.forecastWeek`)} · ${t(`${sec}.forecastMonth`)}`);
+    tocRow(`${t(`${sec}.forecastWeek`)} / ${t(`${sec}.forecastMonth`)}`);
   // 친구 진입 변형(컴프 6g 우측 패널): 헤더/서브만 우정 맥락으로 교체 — 목차·가격·본문 동일.
   const title = c.title || t('report.title');
   const hero = c.hero || t('report.title');
@@ -73,7 +74,7 @@ export function reportPreviewHtml(ctx) {
         <div style="padding:32px 24px 4px;display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${esc(title)}</span><span style="width:18px;"></span></div>
         <div style="padding:14px 24px 26px;display:flex;flex-direction:column;gap:18px;">
           <div>${eyebrow}<h1 style="font-size:24px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">${esc(hero)}</h1><div style="font-size:14px;color:var(--color-text-muted);">${esc(subtitle)}</div></div>
-          <div style="background:var(--color-surface);border-radius:20px;padding:20px;position:relative;">
+          <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:20px;position:relative;overflow:hidden;">
             <div style="font-size:12px;color:var(--color-text-faint);font-weight:600;margin-bottom:14px;letter-spacing:0.02em;">${t('report.preview.title')}</div>
             <div style="display:flex;flex-direction:column;gap:11px;">
               ${toc}
@@ -82,7 +83,7 @@ export function reportPreviewHtml(ctx) {
             <div style="position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(rgba(255,255,255,0),var(--color-surface));"></div>
           </div>
           <div style="font-size:13px;color:var(--color-text-muted);line-height:1.6;text-align:center;">${t('report.preview.hint')}</div>
-          <div style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:var(--color-text-faint);"><span style="position:relative;width:13px;height:14px;display:inline-block;"><span style="position:absolute;left:1px;bottom:0;width:11px;height:8px;border-radius:2px;background:var(--friend-gender-unset-ring);"></span><span style="position:absolute;left:3px;top:0;width:7px;height:8px;border:1.5px solid var(--friend-gender-unset-ring);border-bottom:none;border-radius:5px 5px 0 0;"></span></span>${t('report.preview.lockedTeaser')}</div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:var(--color-text-faint);"><span style="position:relative;width:13px;height:14px;display:inline-block;"><span style="position:absolute;left:1px;bottom:0;width:11px;height:8px;border-radius:2px;background:var(--report-meta-faint);"></span><span style="position:absolute;left:3px;top:0;width:7px;height:8px;border:1.5px solid var(--report-meta-faint);border-bottom:none;border-radius:5px 5px 0 0;"></span></span>${t('report.preview.lockedTeaser')}</div>
           <button data-act="pay" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('report.price', { price: esc(c.price) })}</button>
           <div style="font-size:12px;color:var(--color-text-faint);text-align:center;line-height:1.5;">${t('report.deviceNoticeBinding')}</div>
         </div>

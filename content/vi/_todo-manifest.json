@@ -115,9 +115,9 @@
     ],
     "report.json": [
       "advice.caution",
-      "dialogWhen",
       "advice.good",
       "advice.mid",
+      "dialogWhen",
       "frictions.caution",
       "frictions.good",
       "frictions.mid",
@@ -126,7 +126,10 @@
       "strengths.mid",
       "summary.caution",
       "summary.good",
-      "summary.mid"
+      "summary.mid",
+      "weekAction.caution",
+      "weekAction.good",
+      "weekAction.mid"
     ],
     "saju.json": [
       "dominant.earth",

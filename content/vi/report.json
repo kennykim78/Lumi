@@ -178,5 +178,37 @@
     "bond": { "good": [], "mid": [], "caution": [] },
     "date": { "good": [], "mid": [], "caution": [] },
     "work": { "good": [], "mid": [], "caution": [] }
+  },
+  "weekAction": {
+    "good": [
+      "[VI-TODO] 먼저 안부 묻기",
+      "[VI-TODO] 고맙다고 말하기",
+      "[VI-TODO] 약속 하나 잡기",
+      "[VI-TODO] 사진 한 장 보내기",
+      "[VI-TODO] 짧은 통화 걸기",
+      "[VI-TODO] 좋아하는 것 물어보기",
+      "[VI-TODO] 다음 만남 제안하기",
+      "[VI-TODO] 칭찬 한마디 남기기"
+    ],
+    "mid": [
+      "[VI-TODO] 가벼운 안부 남기기",
+      "[VI-TODO] 답장 미루지 않기",
+      "[VI-TODO] 근황 한 줄 나누기",
+      "[VI-TODO] 관심사 하나 기억하기",
+      "[VI-TODO] 짧게 자주 연락하기",
+      "[VI-TODO] 부담 없는 질문 던지기",
+      "[VI-TODO] 링크 하나 공유하기",
+      "[VI-TODO] 웃긴 얘기 하나 꺼내기"
+    ],
+    "caution": [
+      "[VI-TODO] 한 박자 늦게 답하기",
+      "[VI-TODO] 끝까지 듣고 말하기",
+      "[VI-TODO] 조언 대신 공감하기",
+      "[VI-TODO] 예민한 주제 미루기",
+      "[VI-TODO] 짧게 끊고 마무리하기",
+      "[VI-TODO] 오늘은 연락 쉬어가기",
+      "[VI-TODO] 내 얘기 절반만 하기",
+      "[VI-TODO] 확인 먼저 하고 묻기"
+    ]
   }
 }

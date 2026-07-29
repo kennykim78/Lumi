@@ -393,6 +393,11 @@ const L7_CONTENT_SLOTS = [
       .map((s, i) => [`friend.trait[${i}]#1`, String(s ?? "").split(/(?<=[.!?])\s+/)[0]]) },
   { file: "numerology.json", label: "personalDay.*.label",
     pick: (d) => Object.entries(d?.personalDay || {}).map(([n, v]) => [`personalDay.${n}.label`, v?.label]) },
+  { file: "report.json", label: "weekAction.*[]",
+    // 6h/1e "이번 주 행동" 콜아웃 본문 = 굵은 한 줄 행동 라벨(컴프 "먼저 안부 묻기") → 제목층.
+    // 본문 문단이 아니라 라벨이므로 §4 ② 본문 비유 허용층이 아니다.
+    pick: (d) => Object.entries(d?.weekAction || {}).flatMap(([band, arr]) =>
+      (Array.isArray(arr) ? arr : []).map((s, i) => [`weekAction.${band}[${i}]`, s])) },
 ];
 
 /* ── L8 공명 프레임 (D-5) ─────────────────────────────────────────────────

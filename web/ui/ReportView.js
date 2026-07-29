@@ -35,7 +35,7 @@
  * @param {string} [opts.hourBadge]  시주 정밀 배지(t('report.hourHabit.badge'))
  * @param {string} [opts.lensTitle]  카테고리 렌즈 콜아웃 제목 — report.lens 있을 때만
  * @param {string} [opts.focusBadge]  핵심 국면 배지 — lens.focus 매칭 phase 헤더에 1개
- * @param {Record<string,string>} [opts.coachLabels]  코치 TL;DR 라벨(eyebrow="이번 주 코치 · {상대}님"·weekLabel·progressAria) + 콜아웃 복사 라벨(copyLabel·copiedLabel·copyAriaLabel · category:'report_coach_send' 재사용)
+ * @param {Record<string,string>} [opts.coachLabels]  코치 TL;DR 라벨(eyebrow="이번 주 코치 · {상대}님"·weekLabel·progressAria) + 콜아웃 본문(weekAction = 짧은 명령문) + 콜아웃 복사 라벨(copyLabel·copiedLabel·copyAriaLabel · category:'report_coach_send' 재사용)
  * @param {string} [opts.locale]  콘텐츠 로케일(조사 해소 분기용) — 발신 CTA ActionMentCard 로 전달. 본문은 이미 해소됐으므로 사실상 no-op(안전)
  * @param {Record<string,string>} [opts.groupLabels]  섹션 그룹 제목(overview·strengths·phases·advice·forecast)
  * @param {object} [opts.chartLabels]  차트 라벨(breakdownAria·elementTitle·elementAria·elementLabels·forecastTitle·forecastAria)
@@ -282,10 +282,15 @@ export function ReportView(opts) {
     tldr.appendChild(prog);
   }
 
-  // 이번 주 행동 콜아웃(콤프 1e · good bg 카드 + 라벨 + 행동문 + [복사]).
+  // 이번 주 행동 콜아웃(콤프 1e/6h · good bg 카드 + 라벨 + 행동문 + [복사]).
   //   복사 = 기존 report-coach-send/ActionMentCard 복사경로 재사용(category:'report_coach_send' 유지 →
-  //   GA4 계약 무변경). forecast.week 우선 · 없으면 dialog.recommend(레거시 발신 문장과 동일 소스).
-  const weekAction = (report.forecast && report.forecast.week)
+  //   GA4 계약 무변경).
+  //   ★ 정본 = coachLabels.weekAction(짧은 명령문 셀 · 캘러가 report.weekAction 팩에서 결정론 픽).
+  //     컴프 6h 는 "먼저 안부 묻기" 같은 한 줄 행동이다. forecast.week(4문장 예보 문단)를 쓰면
+  //     아래 "이번 주 예보" 섹션과 글자 그대로 중복되고 [복사]가 문단을 통째로 복사한다.
+  //   폴백 순서는 팩 미보유(구 로케일·오프라인 캐시) 대비로만 유지 — 회귀 0.
+  const weekAction = coachLabels.weekAction
+    || (report.forecast && report.forecast.week)
     || (report.dialog && report.dialog.recommend) || '';
   if (weekAction) {
     const callout = document.createElement('div');

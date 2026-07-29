@@ -475,6 +475,52 @@ function buildResultMoodHead({ situation, backBtn, categoryLabel, mascotKind, ma
  * @param {object} [opts.head] V6-1 결과 무드 헤더 설정(buildResultMoodHead opts) — 있으면 바 대신 무드 헤더.
  * @returns {{ resultSlot: HTMLElement, reveal: (summary?:string)=>void, back: ()=>void, isRevealed: ()=>boolean, head: object|null }}
  */
+/**
+ * R3 6g 뷰 스왑 — 결과 뷰 안에서 "결제 전 목차 미리보기"를 **전면 교체**로 띄운다(§B).
+ *
+ * 왜 스왑인가: 6g 는 컴프상 자기 헤더(‹ 관계 리포트)를 가진 독립 퍼널 단계인데,
+ *   기존처럼 결과 페이지 하단에 인라인으로 펼치면 헤더가 둘(결과 크롬 + 프리뷰 크롬)이 되고
+ *   본문성 블록이 결과 화면에 눌러앉는다(V1·3b·D1 과 같은 유형).
+ *   같은 라우트·같은 resultSlot 안에서 형제 노드만 hidden 토글 → **캐시키·시드·라우팅 무접촉**.
+ *
+ * 결제 성공 시엔 스왑을 빠져나온다(exit) — 실본문이 기존과 동일하게 결과 흐름 안에 남아
+ * 막다른 길이 생기지 않는다(post-payment 동작 회귀 0).
+ *
+ * @param {HTMLElement} resultSlot 결과 노드들이 담긴 슬롯(createResultView 의 resultSlot)
+ * @param {HTMLElement} ctaBox reportCta() 가 만든 박스(프리뷰 호스트 + 결제 후 본문 슬롯)
+ * @returns {{show:Function, exit:Function, isOpen:Function}}
+ */
+function reportPreviewSwap(resultSlot, ctaBox) {
+  let stashed = [];
+  const isOpen = () => stashed.length > 0;
+  const show = () => {
+    if (!ctaBox || isOpen()) return;
+    // ★ 결제 완료 후에는 스왑 금지 — 프리뷰(그 안의 ‹ back)가 이미 소진돼 hidden 이라
+    //   형제를 숨기면 화면 안 복귀 수단이 0이 된다(qa-verifier C2 반증). 이 경우엔 기존 동작대로
+    //   본문이 있는 박스로 스크롤만 한다.
+    if (ctaBox.dataset.paid === '1') {
+      scrollToReportCta(ctaBox);
+      return;
+    }
+    stashed = Array.from(resultSlot.children).filter((n) => n !== ctaBox);
+    stashed.forEach((n) => {
+      n.hidden = true;
+    });
+    ctaBox.hidden = false;
+    scrollToTop();
+  };
+  const exit = ({ keepBox = false } = {}) => {
+    if (!isOpen()) return;
+    stashed.forEach((n) => {
+      n.hidden = false;
+    });
+    stashed = [];
+    if (!keepBox && ctaBox) ctaBox.hidden = true;
+    scrollToTop();
+  };
+  return { show, exit, isOpen };
+}
+
 function createResultView(wrap, { situation, onBack, head, bareResult } = {}) {
   const view = el('div', 'result-view stack--loose stack');
   view.hidden = true;
@@ -3163,6 +3209,13 @@ async function revealCoupleEntry({
   // 8c2 제3자: 리포트 CTA·저장 억제(프라이버시·불변 #5). date/8c 는 기존과 동일 퍼널.
   // ★ CW-C: pairKeyHex 는 situation 을 인자로 받지 않는다 → 챕터를 골라도 리포트 pair_key 안정.
   const pairKey = displayOnly ? '' : pairKeyHex(pa.id, pb.id, ctx);
+  // R3 6g: 프리뷰는 뷰 스왑으로 띄운다(형제 노드 hidden 토글 · 슬롯 확정 후 지연 생성).
+  let previewSwap = null;
+  const openReportPreview = () => {
+    if (!ctaBox) return;
+    if (!previewSwap) previewSwap = reportPreviewSwap(resultSlot, ctaBox);
+    previewSwap.show();
+  };
   const ctaBox =
     !displayOnly && premium
       ? reportCta(
@@ -3170,7 +3223,11 @@ async function revealCoupleEntry({
           // ★ CW-C R7: 유료 리포트에는 **base 상황 고정**(챕터 토큰 미유입). SITUATION_PHASE 는
           //   'date:ch:first' 를 모르므로 넘기면 result.lens 가 통째로 소실된다(렌즈 콜아웃 회귀).
           { a: pa, b: pb, ctx, situation: reportSituation(situation) },
-          situation === 'bond' ? friendPreviewCtx(rawB.nickname) : undefined
+          situation === 'bond' ? friendPreviewCtx(rawB.nickname) : undefined,
+          {
+            onPreviewBack: () => previewSwap && previewSwap.exit(),
+            onPaid: () => previewSwap && previewSwap.exit({ keepBox: true }),
+          }
         )
       : null;
 
@@ -3209,11 +3266,7 @@ async function revealCoupleEntry({
       friendHandlers.onShare = () =>
         openShareSheet({ situation: 'bond', partnerName: rawB.nickname, score: pairwise.score });
       friendHandlers.saveCard = saveCard;
-      friendHandlers.onReport = () => {
-        if (!ctaBox) return;
-        ctaBox.hidden = false;
-        scrollToReportCta(ctaBox);
-      };
+      friendHandlers.onReport = openReportPreview;
       friendHandlers.onSummon = () => {
         location.hash = '#/party';
       };
@@ -3230,11 +3283,6 @@ async function revealCoupleEntry({
     const datingCtx = buildDatingCtx({ pairwise, rax, sortedKey, ctx });
     const moduleEl = el('div');
     if (ctaBox) ctaBox.hidden = true;
-    const revealReportBox = () => {
-      if (!ctaBox) return;
-      ctaBox.hidden = false;
-      scrollToReportCta(ctaBox);
-    };
     mountDating(moduleEl, datingCtx, {
       onBack: rv.back,
       onCopy: () => {
@@ -3243,13 +3291,11 @@ async function revealCoupleEntry({
       },
       onUnlock: () => {
         track('teaser_unlock_tap', { situation: 'date' });
-        revealReportBox();
+        openReportPreview();
       },
-      onReport: () => {
-        revealReportBox();
-        const btn = ctaBox && ctaBox.querySelector('button.btn--primary, button');
-        if (btn) btn.click();
-      },
+      // ★ 결제 시퀀스 자동 발화 금지 — 프리뷰(가격·목차·기기 고지)만 열고 결제는 사용자가 누른다.
+      //   bond 브랜치와 대칭. 이전엔 여기서 프리뷰의 결제 버튼을 대신 click() 해 PG 창이 고지 전에 열렸다.
+      onReport: openReportPreview,
       // 6i 공유 시트(딥링크 + 9:16 카드). 제3자(displayOnly)는 공유 0(당사자 노출 금지).
       onShare: displayOnly
         ? undefined
@@ -3758,11 +3804,22 @@ function renderCouple(query = {}) {
     // ★ 유료 언락(퍼널 경계 불변): 리포트 CTA 를 먼저 만들어(스크롤 타깃) date 5축 블러 오버레이의
     //   onUnlock=scrollToReportCta(ctaBox) 로 연결(hoist — 컴프 3c 블러 카드가 티저 역할).
     //   bond = 6g 프리뷰 헤더만 우정 맥락(친구 진입 변형 · 본문·가격·목차 동일).
+    // R3 6g: 프리뷰 = 뷰 스왑(형제 hidden 토글 · 슬롯 확정 후 지연 생성 · 캐시키/시드 무접촉).
+    let previewSwap = null;
+    const openReportPreview = () => {
+      if (!ctaBox) return;
+      if (!previewSwap) previewSwap = reportPreviewSwap(resultSlot, ctaBox);
+      previewSwap.show();
+    };
     const ctaBox = premium
       ? reportCta(
           pairKey,
           { a: pa, b: pb, ctx, situation },
-          situation === 'bond' ? friendPreviewCtx(rawB.nickname) : undefined
+          situation === 'bond' ? friendPreviewCtx(rawB.nickname) : undefined,
+          {
+            onPreviewBack: () => previewSwap && previewSwap.exit(),
+            onPaid: () => previewSwap && previewSwap.exit({ keepBox: true }),
+          }
         )
       : null;
     let resultChildren;
@@ -3795,11 +3852,7 @@ function renderCouple(query = {}) {
           setSelfGender(kind === 'unset' ? 'skip' : kind); // 로컬 전용 · 미선택=skip
           mountFriend(moduleEl, { ...friendMountCtx, gender: kind }, friendHandlers); // active 칩 갱신
         },
-        onReport: () => {
-          if (!ctaBox) return;
-          ctaBox.hidden = false;
-          scrollToReportCta(ctaBox);
-        },
+        onReport: openReportPreview,
         // 6i 공유 시트(딥링크 + 9:16 카드) — 표시명·점수·등급만 전송(생일·id·실명 0).
         onShare: () =>
           openShareSheet({ situation: 'bond', partnerName: rawB.nickname, score: pairwise.score }),
@@ -3815,14 +3868,9 @@ function renderCouple(query = {}) {
       const datingCtx = buildDatingCtx({ pairwise, rax, sortedKey, ctx });
       const moduleEl = el('div');
       // ★ 퍼널·가격 경계 불변: 기존 reportCta(pairKey,...) 박스를 그대로 재사용하되, 컴프 자체 CTA
-      //   ("자세한 리포트 보기")와 중복 노출을 피하기 위해 초기 숨김 → 모듈 CTA/잠금 탭 시에만 노출+스크롤
+      //   ("자세한 리포트 보기")와 중복 노출을 피하기 위해 초기 숨김 → 모듈 CTA/잠금 탭 시 뷰 스왑으로 교체
       //   (구매·가격·claimToken 로직은 reportCta 내부 그대로 — 여기선 노출·클릭 위임만).
       if (ctaBox) ctaBox.hidden = true;
-      const revealReportBox = () => {
-        if (!ctaBox) return;
-        ctaBox.hidden = false;
-        scrollToReportCta(ctaBox);
-      };
       mountDating(moduleEl, datingCtx, {
         onBack: rv.back,
         onCopy: () => {
@@ -3831,13 +3879,11 @@ function renderCouple(query = {}) {
         },
         onUnlock: () => {
           track('teaser_unlock_tap', { situation: 'date' });
-          revealReportBox();
+          openReportPreview();
         },
-        onReport: () => {
-          revealReportBox();
-          const btn = ctaBox && ctaBox.querySelector('button.btn--primary, button');
-          if (btn) btn.click();
-        },
+        // ★ 결제 시퀀스 자동 발화 금지 — 프리뷰(가격·목차·기기 고지)만 열고 결제는 사용자가 누른다.
+        //   bond 브랜치와 대칭. 이전엔 프리뷰의 결제 버튼을 대신 click() 해 고지 전에 PG 창이 열렸다.
+        onReport: openReportPreview,
         // 6i 공유 시트(딥링크 + 9:16 카드) — 상단 [공유]가 유일 공유 어포던스(하단 §E 티저 제거).
         onShare: () =>
           openShareSheet({ situation: 'date', partnerName: rawB.nickname, score: pairwise.score }),
@@ -4289,7 +4335,27 @@ function friendPreviewCtx(partnerName) {
  * @param {object} pair {a,b,ctx,situation}
  * @param {object} [previewCtx] 6g 프리뷰 헤더 오버라이드(친구 진입 변형 · 표시 전용)
  */
-function reportCta(pairKey, pair, previewCtx) {
+/**
+ * 결제 금액 표시 포맷(표시 계층 전용).
+ *
+ * ★ 가격 SSOT 불변: 정본은 서버 `report.php`(REPORT_PRICE_KRW). 여기서는 서버가 준 amount·currency 를
+ *   **읽어서 보이기만** 한다 — 값 계산·기본가 하드코딩 0(서버가 응답 못 하면 라벨 자체를 안 바꾼다).
+ * 컴프 6g 표기 = `₩4,900`. 이전엔 `${amount} ${currency}` 라 "4900 KRW" 로 나갔다.
+ * KRW 외 통화는 기호 매핑이 없으므로 `1,234 USD` 형태(자릿수 구분만)로 안전 폴백.
+ *
+ * @param {number|string} amount 서버 응답 금액
+ * @param {string} [currency] ISO 통화 코드
+ * @returns {string}
+ */
+function formatPrice(amount, currency) {
+  const n = Number(amount);
+  const grouped = Number.isFinite(n) ? n.toLocaleString('en-US') : String(amount);
+  const code = String(currency || '').toUpperCase();
+  if (code === 'KRW') return `₩${grouped}`;
+  return code ? `${grouped} ${code}` : grouped;
+}
+
+function reportCta(pairKey, pair, previewCtx, hooks) {
   // R3(V6-6 배선): 컴프충실 6g 결제 전 미리보기 — mountReportPreview(모듈)가 back·목차 카드·가격 CTA·
   //   기기고지를 소유. ★ 결제 시퀀스(createReport→mock-pay→getReport→reportResult)는 바이트 불변 —
   //   모듈 pay 버튼(data-act=pay) → onPay(doPay) 로 위임만. 퍼널·가격·claimToken 경계 무변경.
@@ -4369,7 +4435,11 @@ function reportCta(pairKey, pair, previewCtx) {
     status.hidden = true;
     const view = await reportResult(pair);
     previewHost.hidden = true;
+    box.dataset.paid = '1'; // 프리뷰 소진 표식 — 이후 CTA 재탭은 스왑 대신 스크롤(복귀 수단 보존).
     resultSlot.replaceChildren(view);
+    // 뷰 스왑 종료(박스는 유지) — 결과 형제 노드를 되살려 본문이 기존과 동일한 흐름 안에 남는다
+    // (막다른 길 방지 · post-payment 동작 회귀 0).
+    if (hooks && hooks.onPaid) hooks.onPaid();
     // W5-4 구매 카테고리 귀속: lens(진입 상황) 파라미터 부착(구조값 · PII 아님). 부재면 미부착.
     const lens = (pair && pair.situation) || '';
     trackReportPurchase('completed', lens ? { pair_key: pairKey, lens } : { pair_key: pairKey });
@@ -4381,7 +4451,11 @@ function reportCta(pairKey, pair, previewCtx) {
 
   const mountPreview = () => {
     mountReportPreview(previewHost, { price, ...(previewCtx || {}) }, {
-      onBack: () => { box.hidden = true; }, // 접기(결과로 복귀 · 캘러가 재노출 소유)
+      // 뷰 스왑 복귀(§B) — 프리뷰를 닫고 캘러가 결과 형제 노드를 되살린다.
+      onBack: () => {
+        box.hidden = true;
+        if (hooks && hooks.onPreviewBack) hooks.onPreviewBack();
+      },
       onPay: doPay,
     });
   };
@@ -4391,7 +4465,7 @@ function reportCta(pairKey, pair, previewCtx) {
   getPrice()
     .then((res) => {
       if (res && !isReportError(res) && res.amount != null) {
-        price = `${res.amount} ${res.currency || ''}`.trim();
+        price = formatPrice(res.amount, res.currency);
         mountPreview();
       }
     })
@@ -4409,8 +4483,8 @@ function reportCta(pairKey, pair, previewCtx) {
  * @param {{a: object, b: object, ctx: string}} [pair]
  * @param {object|null} [metaOverride] O7 버전 스탬프(재열람 = 생성 당시 meta · null = 구레코드)
  * @param {{eyebrow?:string}} [opts] 표시 전용 오버라이드. eyebrow = TL;DR 아이브로 교체
- *   (아카이브 = `report.review.eyebrow` "이번 주 리포트 · {상대}님" · 1e 구매 직후 = "이번 주 코치 …".
- *    컴프 6h 원문은 "이번 주 리포트 다시 보기 · 민수님"이나 CTA 문구와 겹쳐 i18n 값을 정본으로 둔다.)
+ *   (아카이브 = `report.review.eyebrow` "이번 주 리포트 다시 보기 · {상대}님" · 1e 구매 직후 = "이번 주 코치 …".
+ *    컴프 6h 원문 그대로 — CTA(`report.review.cta`)와 문구가 겹치지만 컴프가 정본이다.)
  *   미전달 시 기존 코치 아이브로 그대로(회귀 0) · 본문 15섹션·점수·시드 무관(표시 라벨 1개).
  * @returns {Promise<HTMLElement>}
  */
@@ -4494,6 +4568,20 @@ async function reportResult(pair, metaOverride, opts) {
   //   부재(비정상 진입) → 익명 라벨 폴백. PII: 표시명은 소유자에게만 노출(People 목록 규약과 동일).
   const reportTargetName = (b && b.nickname) || t('people.anonymous');
 
+  // 6h/1e "이번 주 행동" 콜아웃 문구 — 짧은 명령문 셀(report.weekAction).
+  //   ★ 왜 별도 풀인가: 예전엔 forecast.week(4문장 예보 문단)를 그대로 넣어 (1) 콜아웃이 문단이 되고
+  //     (2) 아래 "이번 주 예보" 섹션과 글자 그대로 중복되고 (3) [복사]가 그 문단을 통째로 복사했다.
+  //     컴프 6h 는 짧은 행동 라벨("먼저 안부 묻기")이다.
+  //   ★ 엔진 무접촉: generateReport 출력에 필드를 더하지 않는다(15섹션 freeze). 표시 계층에서
+  //     팩을 읽어 결정론 픽(격리 salt `reportaction:` · 기존 시드 스트림과 무충돌 · rand 미소비).
+  const weekActionPool = (a && b && pack && pack.weekAction && pack.weekAction[report.band]) || [];
+  const weekActionText = weekActionPool.length
+    ? pickSeededLine(
+        weekActionPool,
+        hashSeed(`reportaction:${[a.id, b.id].sort().join('|')}:${pair.ctx}`)
+      )
+    : '';
+
   const view = ReportView({
     report: displayReport,
     title: t('report.paid'),
@@ -4514,6 +4602,7 @@ async function reportResult(pair, metaOverride, opts) {
     coachLabels: {
       eyebrow: (opts && opts.eyebrow) || t('report.coach.eyebrow', { target: reportTargetName }),
       weekLabel: t('report.coach.weekLabel'), // 콜아웃 라벨("이번 주 행동")
+      weekAction: weekActionText, // 콜아웃 본문 = 짧은 명령문(부재 시 ReportView 가 기존 폴백)
       progressAria: t('report.coach.progressAria'), // 1e TL;DR progress bar aria(색만 의미전달 금지)
       // 콜아웃 [복사] — 무료 플로우와 동일 복사 라벨(signal.action.*) 재사용(category:'report_coach_send').
       copyLabel: t('signal.action.copy'),
