@@ -18,15 +18,15 @@ export function curiousResultStaticHtml() {
           <!-- 카드 3장 고정 · 시각화 없음 (1d 도넛과 다른 가벼운 밀도) -->
           <div style="background:var(--color-surface-sunken);border-radius:18px;padding:18px;">
             <div style="font-size:12px;color:var(--color-text-faint);font-weight:600;margin-bottom:8px;">오늘 온도</div>
-            <div style="font-size:15px;line-height:1.6;">지금 민수님은 잔잔하게 흐르는 하루예요. 큰 기복 없이 차분하게 채워가는 결이에요.</div>
+            <div style="font-size:15px;line-height:1.6;">지금 민수님은 <b style="font-weight:600;">잔잔하게 흐르는 하루</b>예요. 큰 기복 없이 차분하게 채워가는 결이에요.</div>
           </div>
           <div style="background:var(--color-surface-sunken);border-radius:18px;padding:18px;">
             <div style="font-size:12px;color:var(--color-text-faint);font-weight:600;margin-bottom:8px;">오늘 컨디션</div>
-            <div style="font-size:15px;line-height:1.6;">오후로 갈수록 여유가 생기는 흐름이에요. 아침보다 늦은 시간이 편안해요.</div>
+            <div style="font-size:15px;line-height:1.6;">오후로 갈수록 <b style="font-weight:600;">여유가 생기는 흐름</b>이에요. 아침보다 늦은 시간이 편안해요.</div>
           </div>
           <div style="background:var(--curious-accent-bg);border-radius:18px;padding:18px;">
             <div style="font-size:12px;color:var(--curious-accent-fg);font-weight:600;margin-bottom:8px;">다가가기 좋은 타이밍</div>
-            <div style="font-size:15px;line-height:1.6;">오늘은 짧은 안부가 좋아요. 무겁지 않게, 툭 건네는 한마디면 충분해요.</div>
+            <div style="font-size:15px;line-height:1.6;">오늘은 <b style="font-weight:600;">짧은 안부</b>가 좋아요. 무겁지 않게, 툭 건네는 한마디면 충분해요.</div>
           </div>
           <!-- 푸터: 관계 화면으로 이어지는 CTA 1개 (관계 내용은 이 화면에 없음) -->
           <button style="width:100%;box-sizing:border-box;background:var(--token-good-fg);color:var(--color-bg);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;text-align:center;">나와의 케미 보기</button>

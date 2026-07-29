@@ -55,7 +55,7 @@ export function reportArchiveStaticHtml() {
               <div style="background:var(--token-caution-bg);border-radius:12px;padding:11px 14px;"><div style="font-size:11px;color:var(--illus-rose-label);font-weight:600;margin-bottom:3px;">이런 말은 피하세요</div><div style="font-size:13.5px;line-height:1.5;">단정 짓듯 묻는 "왜 연락 안 했어?"</div></div>
             </div>
             <div style="background:var(--color-surface);border-radius:18px;padding:18px 20px;">
-              <div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;"><span style="width:22px;height:22px;border-radius:50%;background:var(--token-caution-bg);display:inline-flex;align-items:center;justify-content:center;"><span style="width:9px;height:11px;border-radius:2px;background:#fff;border-left-width:2px;border-left-color:var(--color-text-muted);"></span></span><span style="font-size:15px;font-weight:600;">기록</span></div>
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;"><span style="width:22px;height:22px;border-radius:50%;background:var(--token-caution-bg);display:inline-flex;align-items:center;justify-content:center;"><span style="width:9px;height:11px;border-radius:2px;background:#fff;border-left-width:2px;border-left-color:var(--color-text-muted);"></span></span><span style="font-size:15px;font-weight:600;">더 깊이 읽기</span></div>
               <p style="margin:0;font-size:13.5px;line-height:1.65;color:var(--color-text-muted);">연애로 보면 설렘보다 안정, 친구로 보면 오래 가는 사이, 일로 보면 서로를 받쳐주는 짝이에요. 시주로 본 관계 습관까지 담겨 있어요.</p>
             </div>
           </div>
