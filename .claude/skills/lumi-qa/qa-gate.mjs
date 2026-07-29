@@ -107,6 +107,13 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
   // §A 전역금지 1칙: 네이티브 alert()/confirm()/prompt()(또는 window.*) 금지. `deferred.prompt()`(PWA
   //   설치 API·메서드 호출)는 lookbehind(?<![.\w]) 로 제외 — window. 접두 또는 무접두 호출만 위반.
   const NATIVE_DIALOG = /(?<![.\w])(?:window\.)?(?:alert|confirm|prompt)\s*\(/g;
+  // 불변 #2(UI 하드코딩 0) — `web/screens/*.js` 노출 리터럴 한글 금지.
+  //   왜 이 경로인가: 화면 모듈은 컴프 마크업을 옮겨오는 자리라 목업 텍스트가 그대로 굳기 쉽다.
+  //   실제로 `*.static.js` 미러가 폐기된 어휘("케미 5축"·"시간의 흐름")를 몇 주간 보존했고,
+  //   golden-lint L7 은 i18n/content 만 스캔해 이 경로를 못 잡았다(어휘 감사 2026-07-28 갭).
+  //   `*.static.js`(컴프 픽셀 진실 미러 · 런타임 import 0)는 **의도적 예외** — 별도 신선도 스윕 대상.
+  let screenLits = 0; const screenLitFiles = [];
+  const HANGUL_LITERAL = /(['"`])(?:\\.|(?!\1)[^\\])*?[가-힣](?:\\.|(?!\1)[^\\])*?\1/g;
   for (const f of jsFiles) {
     const nf = norm(f), t = readFileSync(f, "utf8");
     const c = (t.match(/console\.log\(/g) || []).length; if (c) { consoleLogs += c; consoleFiles++; }
@@ -121,6 +128,18 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
       const ab = (stripComments(t).match(NATIVE_DIALOG) || []).length;
       if (ab) { alertBans += ab; alertBanFiles.push(nf.replace(/^.*\/(web|public)\//, "$1/")); }
     }
+    if (/\/web\/screens\/[^/]+\.js$/.test(nf) && !/\.static\.js$/.test(nf)) {
+      // JS 주석 + **템플릿 리터럴 안의 HTML 주석**을 함께 제거한다. 화면 모듈은 마크업을
+      // 템플릿 문자열로 들고 있어서 `<!-- 헤더 -->` 같은 설계 주석이 리터럴 안에 산다 —
+      // 이걸 안 벗기면 전부 오탐이다(실측: 4파일 40건이 전량 주석이었다).
+      const code = stripComments(t).replace(/<!--[\s\S]*?-->/g, "");
+      const lits = (code.match(HANGUL_LITERAL) || [])
+        .flatMap((lit) => lit.match(/[가-힣][^`'"<>{}]{0,40}/g) || []);
+      if (lits.length) {
+        screenLits += lits.length;
+        screenLitFiles.push(`${nf.replace(/^.*\/(web)\//, "$1/")} — ${lits.slice(0, 3).map((x) => x.trim().slice(0, 30)).join(" · ")}`);
+      }
+    }
     todos += (t.match(/\b(TODO|FIXME|HACK|XXX)\b/g) || []).length;
   }
   for (const f of cssFiles) { if (TOKEN_FILES.test(norm(f))) continue; const h = (readFileSync(f, "utf8").match(/#[0-9a-fA-F]{6}\b/g) || []).length; if (h) { hexes += h; hexFiles++; } }
@@ -131,6 +150,10 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
     add(engHangul ? "FAIL" : "PASS", "engine hangul", engHangul ? `${engHangul} in ${engFiles} engine file(s) — 불변 #1` : "engine locale-pure");
     add(engLeaks ? "FAIL" : "PASS", "engine purity", engLeaks ? `${engLeaks} engine file(s) leak DOM/net/storage/nondet — 불변 #1·#3` : "no DOM/net/storage/nondet in engine");
     add(alertBans ? "FAIL" : "PASS", "native dialog", alertBans ? `${alertBans} alert/confirm/prompt in ${alertBanFiles.length} file(s) — §A 전역금지(feedback 계층 대체)` : "no alert/confirm/prompt (§A)", alertBans ? alertBanFiles.join("\n") : "");
+    add(screenLits ? "FAIL" : "PASS", "screen literal",
+      screenLits ? `${screenLits} 한글 리터럴 in ${screenLitFiles.length} screen module(s) — 불변 #2 t() 경유`
+        : "web/screens 노출 문자열 t() 경유 (.static.js 미러 제외)",
+      screenLits ? screenLitFiles.join("\n") : "");
     add(todos ? "WARN" : "PASS", "TODO/FIXME", todos ? `${todos} marker(s)` : "none");
   }
 }

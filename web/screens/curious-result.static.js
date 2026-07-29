@@ -21,7 +21,7 @@ export function curiousResultStaticHtml() {
             <div style="font-size:15px;line-height:1.6;">지금 민수님은 잔잔하게 흐르는 하루예요. 큰 기복 없이 차분하게 채워가는 결이에요.</div>
           </div>
           <div style="background:var(--color-surface-sunken);border-radius:18px;padding:18px;">
-            <div style="font-size:12px;color:var(--color-text-faint);font-weight:600;margin-bottom:8px;">컨디션 흐름</div>
+            <div style="font-size:12px;color:var(--color-text-faint);font-weight:600;margin-bottom:8px;">오늘 컨디션</div>
             <div style="font-size:15px;line-height:1.6;">오후로 갈수록 여유가 생기는 흐름이에요. 아침보다 늦은 시간이 편안해요.</div>
           </div>
           <div style="background:var(--curious-accent-bg);border-radius:18px;padding:18px;">
