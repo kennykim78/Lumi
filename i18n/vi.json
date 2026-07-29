@@ -279,7 +279,7 @@
     "flowTitle": "Nhịp trong ngày",
     "timingTitle": "Thời điểm dễ bắt chuyện",
     "toCouple": "Xem sự hợp nhau với tôi",
-    "footerNote": "Câu chuyện quan hệ tiếp tục ở màn hình giữa hai người",
+    "footerNote": "Câu chuyện quan hệ tiếp tục ở phần Sự hợp nhau với tôi",
     "saveNudge": "Lưu người này để xem dòng chảy mỗi ngày",
     "todayEntry": "Người ấy, hôm nay thế nào?",
     "peopleEntry": "Dòng chảy hôm nay"
@@ -525,6 +525,7 @@
       "headline": "[VI-TODO] 오늘 회의,\n{name}님 옆이 답이에요",
       "headlineEmpty": "[VI-TODO] 오늘, 현명하게 결정하는 날",
       "rankTitle": "[VI-TODO] 동료 케미 랭킹",
+      "rankEmpty": "[VI-TODO] 함께 일하는 사람을 저장하면 오늘 케미가 여기 쌓여요",
       "doLabel": "[VI-TODO] 오늘 할 일",
       "avoidLabel": "[VI-TODO] 오늘 아껴둘 것",
       "bossLabel": "[VI-TODO] 상사 시그널"
