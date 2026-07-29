@@ -195,6 +195,23 @@
   --tomorrow-dot:        #C6BAE7; /* 11d 마침표 도트(장식 · 의미는 인접 문구가 전달) */
   --anchor-paper-bg:     #FBF6EA; /* 11e 앵커 종이 톤 bg(형광펜 아님) */
   --anchor-paper-border: #EAD9AF; /* 11e 앵커 보더 + 접힌 모서리(dog-ear) */
+
+  /* ── §2.14 6g·6h 관계 리포트 seam (컴프 6g/6h 값 전사) ────────────────
+     역할 = 결제 전 목차 티저 체크 · 아카이브 15섹션 아이콘 칩 · 대화 가이드 2색.
+     ★ §9 색 역할 분리 — 섹션 아이콘 칩은 situation(공간)이 아니라 리포트 내부
+       구획 표식이다. 값이 --situation-bored(#EDEAF7)·--situation-bond(#E6F0E2)와
+       우연히 같아도 재사용하지 않는다(카테고리 공간색이 아님). */
+  --report-toc-check-bg:     #E7EAF3; /* 6g 목차 체크 원형 bg(프라이머리 틴트) */
+  --report-icon-lilac-bg:    #EDEAF7; /* 6h 총평·대화 가이드 아이콘 원형 bg */
+  --report-icon-lilac-line:  #C4B9E4; /* 6h 라벤더 아이콘 실루엣 외곽 */
+  --report-icon-rose-bg:     #F2E8F0; /* 6h 더 깊이 읽기 아이콘 원형 bg */
+  --report-icon-rose-line:   #D9C3D6; /* 6h 로즈 아이콘 실루엣 외곽 */
+  --report-icon-rose-accent: #C9A9C4; /* 6h 로즈 아이콘 좌측 강조선(책등) */
+  --report-dialog-do-bg:     #E6F0E2; /* 6h "이런 말을 건네보세요" bg */
+  --report-dialog-avoid-bg:  #F8ECEF; /* 6h "이런 말은 피하세요" bg */
+  --report-hero-card-border: #F1EEE8; /* 6h TL;DR 히어로 카드 외곽(유일 elevation) */
+  --report-meta-faint:       #C4BFB6; /* 6g 자물쇠 아이콘 · 6h 생성 버전 푸터(메타 층) */
+  --share-mascot-partner-cheek: #5FA98D; /* 6h·6i 쌍 마스코트 우측(상대) 볼 */
 }
 
 /**
@@ -288,6 +305,14 @@
        실제 다크 노출 시(v1 미노출) 대비 튜닝 대상으로 남긴다. */
     --discovery-why-fg: #7C74A8; --discovery-why-rule: #EDEAF7; --tomorrow-dot: #C6BAE7;
     --anchor-paper-bg: #FBF6EA; --anchor-paper-border: #EAD9AF;
+    /* §2.14 6g·6h — 틴트 표면만 다크 표면 토큰으로 대체, 아이콘 실루엣·마스코트는 라이트 값 유지. */
+    --report-toc-check-bg: var(--color-surface-alt);
+    --report-icon-lilac-bg: var(--color-surface-alt); --report-icon-lilac-line: #C4B9E4;
+    --report-icon-rose-bg: var(--color-surface-alt); --report-icon-rose-line: #D9C3D6;
+    --report-icon-rose-accent: #C9A9C4;
+    --report-dialog-do-bg: var(--color-surface-alt); --report-dialog-avoid-bg: var(--color-surface-alt);
+    --report-hero-card-border: var(--color-border); --share-mascot-partner-cheek: #5FA98D;
+  --report-meta-faint: #C4BFB6;
   }
 }
 
@@ -370,4 +395,12 @@
   /* §2.13 CW-C 발견 경험 — 다크 seam(위 @media 블록과 동일 정책·라이트 값 유지). */
   --discovery-why-fg: #7C74A8; --discovery-why-rule: #EDEAF7; --tomorrow-dot: #C6BAE7;
   --anchor-paper-bg: #FBF6EA; --anchor-paper-border: #EAD9AF;
+  /* §2.14 6g·6h 관계 리포트(다크 수동 토글) — @media 블록과 동일 정책. */
+  --report-toc-check-bg: var(--color-surface-alt);
+  --report-icon-lilac-bg: var(--color-surface-alt); --report-icon-lilac-line: #C4B9E4;
+  --report-icon-rose-bg: var(--color-surface-alt); --report-icon-rose-line: #D9C3D6;
+  --report-icon-rose-accent: #C9A9C4;
+  --report-dialog-do-bg: var(--color-surface-alt); --report-dialog-avoid-bg: var(--color-surface-alt);
+  --report-hero-card-border: var(--color-border); --share-mascot-partner-cheek: #5FA98D;
+  --report-meta-faint: #C4BFB6;
 }
