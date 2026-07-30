@@ -56,7 +56,7 @@ export function roomSoloHtml(ctx) {
   const tail = t('summon.selfTail', { zodiac: esc(c.zodiac), element: esc(c.element) });
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div style="background:${head.grad};padding:30px 24px 6px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${t(head.tagKey)}</span><span style="width:18px;"></span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--color-text-muted);">${t(head.tagKey)}</span><span style="width:18px;"></span></div>
         </div>
         <div style="padding:14px 24px 26px;display:flex;flex-direction:column;gap:18px;">
           <div style="font-size:18px;font-weight:600;letter-spacing:-0.02em;">${t('couple.halfResult')}</div>

@@ -71,7 +71,7 @@ export function reportPreviewHtml(ctx) {
     ? `<div style="font-size:12px;color:var(--token-good-fg);font-weight:700;letter-spacing:0.02em;margin-bottom:6px;">${esc(c.eyebrow)}</div>`
     : '';
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
-        <div style="padding:32px 24px 4px;display:flex;align-items:center;justify-content:space-between;"><span data-act="back" style="font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">${esc(title)}</span><span style="width:18px;"></span></div>
+        <div style="padding:32px 24px 4px;display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--color-text-muted);">${esc(title)}</span><span style="width:18px;"></span></div>
         <div style="padding:14px 24px 26px;display:flex;flex-direction:column;gap:18px;">
           <div>${eyebrow}<h1 style="font-size:24px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">${esc(hero)}</h1><div style="font-size:14px;color:var(--color-text-muted);">${esc(subtitle)}</div></div>
           <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:20px;position:relative;overflow:hidden;">

@@ -65,12 +65,26 @@ function row(cta, target, exhaust, backAfterRetap, verdict, note) {
   rows.push({ cta, target, exhaust, backAfterRetap, verdict, note: note || '' });
 }
 
-/** 화면 내 복귀 어포던스 계수(가시 노드만). data-act + 레거시 결과 크롬의 합집합. */
+/** 화면 내 복귀 어포던스 계수 — **2축**. data-act + 레거시 결과 크롬의 합집합.
+ *   visible   = 가시 개수            (마우스로 도달 가능한가)
+ *   focusable = 가시 ∧ 포커스 가능   (**키보드로 도달 가능한가**)
+ * ★두 축을 각각 남기는 이유(2026-07-29): `<span data-act="back">` 은 가시 1 · 포커스가능 0 이라
+ *   한 축만 재면 "back 1 · PASS" 가 키보드 사용자에게는 어포던스 0 인 화면을 통과시킨다.
+ *   실제로 web/screens 의 back 17곳·share 4곳이 그 상태였다(전수 전환 완료). `total` 은
+ *   레거시 호출부 호환으로 visible 을 가리킨다 — 새 판정은 두 축을 각각 본다. */
 const AFFORDANCE = () => {
   const vis = (n) => n.offsetParent !== null;
-  const dataAct = [...document.querySelectorAll('[data-act="back"]')].filter(vis).length;
-  const legacy = [...document.querySelectorAll('.result-view__back')].filter(vis).length;
-  return { dataAct, legacy, total: dataAct + legacy };
+  const canFocus = (n) => {
+    if (n.disabled) return false;
+    if (n.tabIndex >= 0) return true;
+    if (n.tagName === 'A') return !!n.getAttribute('href');
+    return ['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA'].includes(n.tagName);
+  };
+  const nodes = [...document.querySelectorAll('[data-act="back"], .result-view__back')].filter(vis);
+  const dataAct = nodes.filter((n) => n.matches('[data-act="back"]')).length;
+  const legacy = nodes.filter((n) => n.matches('.result-view__back')).length;
+  const focusable = nodes.filter(canFocus).length;
+  return { dataAct, legacy, visible: nodes.length, focusable, total: nodes.length };
 };
 
 async function newPage(browser) {
@@ -123,8 +137,8 @@ async function auditReportCta(browser, { situation, partnerBirth, revealName, ct
     `${label} — "${String(ctaName).replace(/[/\\]/g, '')}"`,
     '6g 프리뷰 호스트(previewHost)',
     `결제 성공 시 previewHost.hidden=true · box.dataset.paid='1'`,
-    `열림중 ${reOpen.total} · 소진후 ${afterPaid.total}`,
-    afterPaid.total >= 1 && reOpen.total >= 1 ? 'PASS' : 'FAIL',
+    `열림중 ${reOpen.visible}/${reOpen.focusable} · 소진후 ${afterPaid.visible}/${afterPaid.focusable}`,
+    afterPaid.visible >= 1 && reOpen.visible >= 1 && afterPaid.focusable >= 1 && reOpen.focusable >= 1 ? 'PASS' : 'FAIL',
     `첫탭 ${first.total}(dataAct ${first.dataAct}/legacy ${first.legacy}) · paid=${paidOk}`,
   );
   await ctx.close();
@@ -169,8 +183,8 @@ async function auditSoftLock(browser, { situation, label }) {
     `${label} 소프트잠금 — 상대 합류 자동 해금`,
     'room-solo(6c) → softRevealFull 이 resultSlot.replaceChildren',
     '해금 시 6c 모듈(back 소유)이 통째로 교체됨',
-    `해금후 ${unlocked.total}`,
-    unlocked.total >= 1 ? 'PASS' : 'FAIL',
+    `해금후 ${unlocked.visible}/${unlocked.focusable}`,
+    unlocked.visible >= 1 && unlocked.focusable >= 1 ? 'PASS' : 'FAIL',
     `반쪽 ${solo.total}(dataAct ${solo.dataAct}/legacy ${solo.legacy}) → 해금 dataAct ${unlocked.dataAct}/legacy ${unlocked.legacy} · roomId=${roomId ? 'ok' : 'none'} · 본문=${unlockedBody}`,
   );
   await ctx.close();
@@ -196,8 +210,14 @@ async function auditRoute(browser, { hash, doc, label, target }) {
     `${label} (${doc || hash})`,
     target,
     '형제 숨김 경로 없음(단독 라우트)',
-    `초기 ${first.total} · 1탭 ${after1.total} · 재탭 ${after2.total}`,
-    after2.total >= 1 || actionable > 0 ? 'PASS' : 'FAIL',
+    `초기 ${first.visible}/${first.focusable} · 1탭 ${after1.visible}/${after1.focusable} · 재탭 ${after2.visible}/${after2.focusable}`,
+    // ★판정 누수 수정(2026-07-29 뮤테이션 대조에서 발견): `|| actionable > 0` 를 무조건 OR 로 두면
+    //   back 이 **가시 1 · 키보드 0** 인 화면(전환 전 span back)이 PASS 로 새어나간다.
+    //   → back 이 보이는데 포커스 불가면 그건 FAIL 이다. actionable 폴백은 **back 자체가 0**일 때만
+    //     복구 CTA(홈으로 등)로 막다른 길이 아님을 인정하는 용도로 남긴다.
+    after2.visible >= 1
+      ? (after2.focusable >= 1 ? 'PASS' : 'FAIL')
+      : (actionable > 0 ? 'PASS' : 'FAIL'),
     `탭대상 ${tapped ? '있음' : '없음'} · actionable ${actionable}`,
   );
   await ctx.close();
@@ -227,7 +247,7 @@ try {
 }
 
 const w = (s, n) => String(s).padEnd(n);
-console.log('\n| CTA | 대상 노드 | 소진 조건 | 재탭 시 back 어포던스 | 판정 |');
+console.log('\n| CTA | 대상 노드 | 소진 조건 | back 어포던스 가시/**키보드** | 판정 |');
 console.log('|---|---|---|---|---|');
 for (const r of rows) console.log(`| ${r.cta} | ${r.target} | ${r.exhaust} | ${r.backAfterRetap} | **${r.verdict}** |`);
 console.log('\n근거 상세');

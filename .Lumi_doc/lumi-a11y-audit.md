@@ -19,6 +19,7 @@ A1 터치≥44px · A2 대비(토큰) · A3 폰트 rem · A4 포커스 가시성
 | A1 공용 사이즈 | ✅ | `.btn min-height:48`(base.css:170) · `.tap 48×48`(base.css:1120) · `.tabbar__item min-height:56`(base.css:1185) · `.self-chip min-height:48`(base.css:1406) · `.report-toc__link min-height:44`(base.css:480) |
 | A2 대비 | ✅ | 전 색 `var(--…)` — tokens.css SSOT, 인라인 hex 0. `color.text #2B2A28` on `bg #FBFAF7` AA 충족(§7.4). band `*.bg` 위 텍스트=`--color-text`(base.css:205-215) |
 | A3 폰트 단위 | ⚠️ | `--type-*-size/line` 전부 px(tokens.css:58-65) → OS 글자 크기 미반영. **권고(미적용)** — 후술 §폰트 rem |
+| **A8 키보드 조작 가능성** (2026-07-29 신설) | ⚠️ | **이 축이 감사에 없었다.** A4 는 "포커스가 갔을 때 보이는가"만 봤고 **애초에 포커스가 가는가**를 재지 않았다. 전수 결과 `web/screens/*.js` 의 `<span data-act="back">` **17곳** · `<span data-act="share">` **4곳**이 `cursor:pointer` 만 있고 `tabindex`·`role` 0 → **WCAG 2.1.1(Keyboard)·4.1.2(Name/Role/Value) 실패**. **21곳 `<button type="button">` 전환 완료**(back 은 `‹` 글리프뿐이라 `aria-label=t('common.back')` 병행 · share 는 이미 `t('result.share')` 텍스트라 이름 있음). **잔존 22곳은 `qa-gate` `data-act keyboard` 린트 베이스라인**(신규는 FAIL · 번다운은 해당 화면 웨이브에서) · `share-sheet scrim` 은 영구 면제(ESC 담당) |
 | A4 포커스 | ✅ | 전역 `:focus-visible{outline:2px solid var(--color-primary)}`(base.css:1137) — button·링크·칩·input 공통. `.input:focus-visible`(271)·`.tabbar__item:focus-visible`(1209) 보강. **`outline:none/0` grep 0** |
 | A6 reduced-motion | ✅ | 스켈레톤 shimmer 가드(base.css:1336) · splash fade는 `no-preference`에서만(1447). 마이크로 트랜지션(scale 0.98·fill 240ms)은 §7.5 A6 허용 범위 |
 
@@ -81,6 +82,25 @@ A1 터치≥44px · A2 대비(토큰) · A3 폰트 rem · A4 포커스 가시성
 - **W9 승계:** 배포(정적 서버 + Chrome) 시 `lighthouse <url> --only-categories=accessibility` 실행하여 ≥90 실측·기록 → [lumi-release-checklist.md] 품질 게이트.
 
 ---
+
+## 하네스 계수축 — 왜 이 축이 안 잡혔나 (2026-07-29)
+
+이 누락은 문서 누락이 아니라 **측정축 누락**이었다. `tools/retap-audit.mjs`·`tools/funnel-proof-6cd.mjs`
+의 복귀 어포던스 계수가 **가시 개수** 한 축이라, `<span data-act="back">` 화면은 "back 1 · PASS" 로
+통과했다. 마우스로는 도달 가능하니 그 판정은 그 축에서는 옳았고, **키보드 축은 아예 재지 않았다.**
+
+→ 두 하네스의 계수를 **2축**으로 바꿨다: `visible`(가시) · `focusable`(가시 ∧ 포커스 가능).
+뮤테이션 대조로 축이 실제로 구분됨을 실증했다 — 전환 전 코드에 새 하네스를 돌리면 같은 행이
+`가시 1 / 키보드 0` 으로 나오고 **4행이 PASS → FAIL 로 뒤집힌다.**
+
+부수로 판정 누수 1건도 이때 드러나 고쳤다: 일반 라우트 행의 `|| actionable > 0` 폴백이 무조건 OR 라
+**가시 1 · 키보드 0** 화면을 통과시켰다 → back 이 보이는데 포커스 불가면 FAIL, 폴백은 **back 자체가
+0**일 때만(복구 CTA 로 막다른 길 아님을 인정) 적용하도록 좁혔다.
+
+**남은 축(미검증):** 터치 타깃 크기. 전환한 back 버튼에 `.tap`(48×48)을 붙이지 않았다 —
+헤더 행의 `‹` 는 24px 글리프이고 `.tap` 을 붙이면 행 높이가 컴프와 달라진다. 시각 동일 유지가
+이번 웨이브 전제라 **크기 축은 별건으로 남긴다**(`report-archive.js` 는 `.tap` 을 쓰고 있어
+같은 표면 안에서도 규격이 갈린다 — 정합 필요).
 
 ## 회귀/검증
 

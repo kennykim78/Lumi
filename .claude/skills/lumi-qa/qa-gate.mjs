@@ -97,6 +97,39 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
   else { const r = run("npm test --silent"); add(r.ok ? "PASS" : "FAIL", "tests", r.ok ? "passed" : "failed", r.ok ? "" : tail(r.out)); }
 }
 
+/* ── data-act 키보드 어포던스 린트 (2026-07-29 신설) ──────────────────────────
+ * WCAG 2.1.1(Keyboard)·4.1.2(Name/Role/Value): 클릭 핸들러가 붙는 요소는 키보드로도
+ * 도달·조작돼야 한다. `<span data-act="back">` 은 cursor:pointer 만 있고 Tab 이 닿지 않는다.
+ *
+ * ★왜 기계로 막는가: 컴프 이식이 반복되면 같은 마크업이 다시 들어온다. 실제로 back 17곳·
+ *   share 4곳이 그렇게 누적됐고, 하네스의 어포던스 계수가 **가시 개수** 축이라 전부 PASS 로
+ *   통과했다(키보드 축은 미검증 상태였다).
+ *
+ * 판정(레거시 소급 금지 원칙):
+ *   · 아래 BASELINE 에 없는 신규 위반 → **FAIL**(커밋 차단)
+ *   · BASELINE 항목 → WARN(번다운 목록 · 소급 재작성 강요 없음)
+ *   · 번다운은 해당 화면을 다루는 웨이브에서 처리하고 BASELINE 에서 지운다(줄어들기만 해야 한다)
+ *
+ * 영구 면제(설계상 키보드 타깃이 아닌 것):
+ *   · share-sheet.js `scrim` — 시트 뒤 배경. 키보드 닫기는 ESC(_overlay.js backGuard)가 담당.
+ */
+const NEWLINE = String.fromCharCode(10);
+const DATA_ACT_FOCUSABLE_TAGS = new Set(["button", "a", "input", "select", "textarea"]);
+const DATA_ACT_EXEMPT = new Set(["share-sheet.js:div:scrim"]);
+const DATA_ACT_BASELINE = new Set([
+  "dating-entry.js:span:editInfo", "dating.js:div:unlock",
+  "friend-entry.js:div:pickSaved", "friend-entry.js:span:editInfo",
+  "friend.js:span:gender",
+  "home.js:div:category", "home.js:div:openMeetup", "home.js:div:person",
+  "home.js:span:${act}", "home.js:span:createRoom", "home.js:span:enterCode", "home.js:span:morePeople",
+  "people-list.js:span:add", "people-list.js:span:filter",
+  "room-create.js:div:editNickname", "room-create.js:span:editInfo",
+  "room-solo.js:div:qr",
+  "today-entry.js:div:addHour", "today-entry.js:span:editInfo",
+  "today.js:span:addPerson", "work-entry.js:span:editInfo",
+]);
+const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
+
 // 5. Static scans (engine/ + web/ + public/) ----------------------------
 {
   const jsFiles = ["engine", "web", "public"].flatMap((d) => walk(join(ROOT, d), /\.(jsx?|tsx?)$/));
@@ -113,6 +146,7 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
   //   golden-lint L7 은 i18n/content 만 스캔해 이 경로를 못 잡았다(어휘 감사 2026-07-28 갭).
   //   `*.static.js`(컴프 픽셀 진실 미러 · 런타임 import 0)는 **의도적 예외** — 별도 신선도 스윕 대상.
   let screenLits = 0; const screenLitFiles = [];
+  const dataActNew = []; const dataActLegacy = [];
   const HANGUL_LITERAL = /(['"`])(?:\\.|(?!\1)[^\\])*?[가-힣](?:\\.|(?!\1)[^\\])*?\1/g;
   for (const f of jsFiles) {
     const nf = norm(f), t = readFileSync(f, "utf8");
@@ -139,6 +173,18 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
         screenLits += lits.length;
         screenLitFiles.push(`${nf.replace(/^.*\/(web)\//, "$1/")} — ${lits.slice(0, 3).map((x) => x.trim().slice(0, 30)).join(" · ")}`);
       }
+      // data-act 키보드 어포던스 — 주석 제거본에서 스캔(설계 주석의 예시 마크업 오탐 방지).
+      const base = nf.split("/").pop();
+      for (const m of code.matchAll(DATA_ACT_RE)) {
+        const tag = m[1].toLowerCase();
+        const attrs = m[2];
+        const act = m[3];
+        if (DATA_ACT_FOCUSABLE_TAGS.has(tag) || /tabindex=/.test(attrs)) continue;
+        const id = `${base}:${tag}:${act}`;
+        if (DATA_ACT_EXEMPT.has(id)) continue;
+        if (DATA_ACT_BASELINE.has(id)) dataActLegacy.push(id);
+        else dataActNew.push(id);
+      }
     }
     todos += (t.match(/\b(TODO|FIXME|HACK|XXX)\b/g) || []).length;
   }
@@ -154,6 +200,16 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
       screenLits ? `${screenLits} 한글 리터럴 in ${screenLitFiles.length} screen module(s) — 불변 #2 t() 경유`
         : "web/screens 노출 문자열 t() 경유 (.static.js 미러 제외)",
       screenLits ? screenLitFiles.join("\n") : "");
+    add(
+      dataActNew.length ? "FAIL" : dataActLegacy.length ? "WARN" : "PASS",
+      "data-act keyboard",
+      dataActNew.length
+        ? `${dataActNew.length} 신규 위반 — data-act 이 비-button/비-a 요소에(WCAG 2.1.1·4.1.2). <button type="button"> 로`
+        : dataActLegacy.length
+          ? `${dataActLegacy.length} 베이스라인 잔존(번다운 대상 · 신규는 FAIL)`
+          : "모든 data-act 요소가 키보드 도달 가능",
+      (dataActNew.length ? dataActNew : dataActLegacy).slice(0, 8).join(NEWLINE)
+    );
     add(todos ? "WARN" : "PASS", "TODO/FIXME", todos ? `${todos} marker(s)` : "none");
   }
 }

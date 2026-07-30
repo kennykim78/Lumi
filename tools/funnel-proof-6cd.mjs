@@ -49,21 +49,41 @@ function note(label, detail) {
   console.log(`INFO  ${label}${detail ? ` — ${detail}` : ''}`);
 }
 
-/** 2번 전수 감사와 **동일** 어포던스 축(합집합). 축이 갈리면 두 보고가 비교 불가가 된다. */
-const AFFORDANCE = () => {
+/* ★계수축 2개(2026-07-29 · 키보드 어포던스 축 신설):
+ *   visible        = 가시 개수            — 마우스로 도달 가능한가
+ *   focusable      = 가시 ∧ 포커스 가능   — **키보드로 도달 가능한가**
+ * 둘을 각각 남기는 이유: `<span data-act="back">` 은 가시 1 · 포커스가능 0 이라 한 축만 재면
+ * "back 1 · PASS" 가 키보드 사용자에게는 어포던스 0 인 화면을 통과시킨다(실제로 17곳 그랬다). */
+const AXES = () => {
   const vis = (n) => n.offsetParent !== null;
+  const canFocus = (n) => {
+    if (n.disabled) return false;
+    if (n.tabIndex >= 0) return true;
+    return ['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA'].includes(n.tagName) && !(n.tagName === 'A' && !n.getAttribute('href'));
+  };
+  const nodes = [...document.querySelectorAll('[data-act="back"], .result-view__back')].filter(vis);
   return {
-    dataAct: [...document.querySelectorAll('[data-act="back"]')].filter(vis).length,
-    legacy: [...document.querySelectorAll('.result-view__back')].filter(vis).length,
-    get total() { return this.dataAct + this.legacy; },
+    dataAct: nodes.filter((n) => n.matches('[data-act="back"]')).length,
+    legacy: nodes.filter((n) => n.matches('.result-view__back')).length,
+    visible: nodes.length,
+    focusable: nodes.filter(canFocus).length,
+    get total() { return this.visible; },
   };
 };
+
 const affordance = (page) =>
   page.evaluate(() => {
     const vis = (n) => n.offsetParent !== null;
-    const dataAct = [...document.querySelectorAll('[data-act="back"]')].filter(vis).length;
-    const legacy = [...document.querySelectorAll('.result-view__back')].filter(vis).length;
-    return { dataAct, legacy, total: dataAct + legacy };
+    const canFocus = (n) => {
+      if (n.disabled) return false;
+      if (n.tabIndex >= 0) return true;
+      return ['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA'].includes(n.tagName) && !(n.tagName === 'A' && !n.getAttribute('href'));
+    };
+    const nodes = [...document.querySelectorAll('[data-act="back"], .result-view__back')].filter(vis);
+    const dataAct = nodes.filter((n) => n.matches('[data-act="back"]')).length;
+    const legacy = nodes.filter((n) => n.matches('.result-view__back')).length;
+    const focusable = nodes.filter(canFocus).length;
+    return { dataAct, legacy, visible: nodes.length, focusable, total: nodes.length };
   });
 
 async function newPage(browser) {
@@ -110,7 +130,7 @@ async function auditHost(browser, situation) {
     `create+${room.create - beforeStart.create} join+${room.join - beforeStart.join} get+${room.get - beforeStart.get}`);
 
   const solo = await affordance(page);
-  check(`[host ${situation}] 6c 반쪽 결과 back 어포던스 ≥1`, solo.total >= 1, JSON.stringify(solo));
+  check(`[host ${situation}] 6c 반쪽 결과 back 어포던스 ≥1(가시∧포커스)`, solo.visible >= 1 && solo.focusable >= 1, JSON.stringify(solo));
 
   // ── ① 동의 없는 화면 전환: 폴러 해금 직전 상태를 사용자 상태로 만들어 둔다.
   //     스크롤을 내리고 포커스를 실제 요소에 준 뒤, 합류를 주입해 자동 전환을 유발.
@@ -160,8 +180,10 @@ async function auditHost(browser, situation) {
     `해금본문=${unlockedBody} · 사용자 탭 0회 · 폴링 get +${room.get - beforePoll.get} · 포커스가능 ${focusSeed.focusableCount}개(시드 ${focusSeed.seed}) · 6c back 포커스가능=${focusSeed.backIsFocusable}`);
 
   // ── ③ 되돌릴 수 있는가 — 2번과 동일 축.
-  check(`[host ${situation}] ③ 해금 후 복귀 어포던스 ≥1`, unlocked.total >= 1,
-    `dataAct ${unlocked.dataAct} · legacy ${unlocked.legacy} (반쪽 ${solo.total} → 해금 ${unlocked.total})`);
+  check(`[host ${situation}] ③ 해금 후 복귀 어포던스 ≥1(가시)`, unlocked.visible >= 1,
+    `가시 ${solo.visible} → ${unlocked.visible} · dataAct ${unlocked.dataAct} · legacy ${unlocked.legacy}`);
+  check(`[host ${situation}] ③ 해금 후 복귀 어포던스 ≥1(**키보드**)`, unlocked.focusable >= 1,
+    `포커스가능 ${solo.focusable} → ${unlocked.focusable}`);
 
   await ctx.close();
   return {
@@ -169,7 +191,8 @@ async function auditHost(browser, situation) {
     scrollBefore: beforeSwap.scrollY, scrollAfter: afterSwap.scrollY,
     focusLost: !afterSwap.bodyFocus ? false : true,
     focusBefore: beforeSwap.active, focusAfter: afterSwap.active,
-    soloBack: solo.total, unlockedBack: unlocked.total, autoSwapped: unlockedBody,
+    soloBack: solo.visible, unlockedBack: unlocked.visible,
+    soloFocus: solo.focusable, unlockedFocus: unlocked.focusable, autoSwapped: unlockedBody,
     focusSeed: focusSeed.seed, focusableCount: focusSeed.focusableCount, backFocusable: focusSeed.backIsFocusable,
   };
 }
@@ -199,11 +222,11 @@ async function auditGuest(browser, situation) {
   const after = await affordance(page);
   const guestBody = await page.evaluate(() => document.body.innerText.slice(0, 400));
   note(`[guest ${situation}] 합류 폼 — 제출 ${submitted ? '성공' : '대상 미발견'} · room join+${room.join - beforeSubmit.join} get+${room.get - beforeSubmit.get}`,
-    `back 어포던스 진입 ${entry.total} → 제출후 ${after.total}`);
+    `back 가시 ${entry.visible}→${after.visible} · 포커스가능 ${entry.focusable}→${after.focusable}`);
 
   await ctx.close();
   await host.ctx.close();
-  return { situation, entryBack: entry.total, afterBack: after.total, joinCalls: room.join - beforeSubmit.join, submitted, sample: guestBody.replace(/\s+/g, ' ').slice(0, 160) };
+  return { situation, entryBack: entry.visible, afterBack: after.visible, entryFocus: entry.focusable, afterFocus: after.focusable, joinCalls: room.join - beforeSubmit.join, submitted, sample: guestBody.replace(/\s+/g, ' ').slice(0, 160) };
 }
 
 const dev = await startDev();
@@ -237,10 +260,10 @@ for (const s of ['bond', 'date']) {
 }
 
 console.log('\n── ③ 되돌릴 수 있는가(2번 전수 감사와 동일 축) ──────────────');
-console.log('| 분기 | 반쪽(6c) | 해금(6d) | 판정 |');
-console.log('|---|---|---|---|');
+console.log('| 분기 | 반쪽 가시/포커스 | 해금 가시/포커스 | 마우스 축 | 키보드 축 |');
+console.log('|---|---|---|---|---|');
 for (const h of hosts.filter(Boolean)) {
-  console.log(`| ${h.situation} | ${h.soloBack} | ${h.unlockedBack} | ${h.unlockedBack >= 1 ? 'PASS' : '**FAIL — 복귀 수단 0**'} |`);
+  console.log(`| ${h.situation} | ${h.soloBack}/${h.soloFocus} | ${h.unlockedBack}/${h.unlockedFocus} | ${h.unlockedBack >= 1 ? 'PASS' : '**FAIL**'} | ${h.unlockedFocus >= 1 ? 'PASS' : '**FAIL**'} |`);
 }
 
 const failed = results.filter((r) => r.ok === false);
