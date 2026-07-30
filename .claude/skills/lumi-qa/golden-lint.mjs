@@ -646,6 +646,9 @@ export function runGoldenLint({ locale = "ko", only = null, dir: dirOverride = n
   }
 
   // ── L7-a content 제목 슬롯 (화이트리스트 한정) ──────────────────────────
+  // ★출력에 **셀 수와 슬롯 정의 수를 함께** 찍는다(2026-07-29): 셀 수만 보면
+  //   "등재했는데 대상 셀이 0" 과 "애초에 등재를 안 함" 이 수치상 구별되지 않는다.
+  //   실제로 work.ment[].copy 미등재를 "위반 0" 으로 오독한 적이 있다.
   for (const slot of L7_CONTENT_SLOTS) {
     if (only && slot.file !== only) continue;
     const p = join(dir, slot.file);
@@ -775,7 +778,8 @@ if (isMain) {
       if (k === "L7") {
         console.log(`   · 분류: i18n 제목층 ${res.l7.title} · 캡션층(면제) ${res.l7.caption}` +
           ` · 근거층(네임스페이스 면제) ${res.l7.evidence} · 미분류 ${res.l7.other}` +
-          ` / content 제목 슬롯 ${res.l7.contentSlots}${res.l7.i18nFile ? "" : " (i18n 스캔 생략)"}`);
+          ` / content 제목 슬롯 ${res.l7.contentSlots}셀(정의 ${L7_CONTENT_SLOTS.length}종)`
+          + `${res.l7.i18nFile ? "" : " (i18n 스캔 생략)"}`);
         if (res.l7.evidenceNs.length)
           console.log(`   · 근거층 네임스페이스(형제 정통 어휘 ≥${L7_EVIDENCE_MIN_RATIO * 100}%): ${res.l7.evidenceNs.join(" · ")} — brand-bible §4 "층 판정 = 네임스페이스 단위"`);
         console.log(`   · ORPHAN 채널 ${res.l7.orphans.length}건 — 렌더 사용처 0(web/·public/ 참조 없음)이라 WARN 카운트 제외`);

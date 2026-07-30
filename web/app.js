@@ -2183,6 +2183,9 @@ async function buildWorkCtx(person, date, scenarioPack, focusKey = '') {
     //   ★신규 셀 집필 불요: 팩이 이미 짧은 구를 `cell.copy` 로 들고 있다(클립보드용). 그걸 **표시**하면
     //   컴프처럼 "보이는 문구 = 복사되는 문구" 가 되고, 시드·풀·셀 무접촉이라 결정론이 그대로다.
     //   1d·3a·3c 는 컴프가 세로(column) + 긴 문장이라 `cell.line` 유지 — 여기만 스코프한다.
+    //   ★ 구조적 상충 주의: `copy` 는 **클립보드 문장이면서 표시 directive를 겸한다**(content/GUIDE.md §14-1).
+    //   두 역할의 톤 요구가 달라 풀을 고칠 때 양쪽을 같이 봐야 하고, 이탈이 2셀을 넘으면
+    //   표시 전용 셀 분리(원 A안)로 되돌리는 게 맞다. 1줄 상한 = 한글 18자(실측 430px).
     //   ★ vi 폴백: `copy` 가 스텁 단독이면 `line`, 둘 다 스텁 단독이면 '' → 카드 자체 미렌더
     //   (work.js SECTION_BUILDERS.action 가드). 마커가 화면에 찍히는 일 0.
     ment: mentCell ? resolveMentText(pickMentField(mentCell, ['copy', 'line']), t('signal.action.subjectWork')) : '',
