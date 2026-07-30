@@ -2151,7 +2151,13 @@ async function buildWorkCtx(person, date, scenarioPack, focusKey = '') {
     workDo: picked.workDo,
     workAvoid: picked.workAvoid,
     boss: bossPool.length ? bossPool[bf.index] : '',
-    ment: mentCell ? resolveMentText(mentCell.line, t('signal.action.subjectWork')) : '',
+    // ★ 3b(회사)는 컴프가 **행(row) 콜아웃**이다 — 라벨 옆 한 줄에 짧은 행동 구가 들어간다
+    //   (컴프 L1924 `오늘의 행동` / `보고는 오전 중에`). 여기에 `cell.line`(문장 2~3개)을 넣으면
+    //   내용과 배치가 어긋난다(6h 콜아웃에서 고친 것과 같은 유형).
+    //   ★신규 셀 집필 불요: 팩이 이미 짧은 구를 `cell.copy` 로 들고 있다(클립보드용). 그걸 **표시**하면
+    //   컴프처럼 "보이는 문구 = 복사되는 문구" 가 되고, 시드·풀·셀 무접촉이라 결정론이 그대로다.
+    //   1d·3a·3c 는 컴프가 세로(column) + 긴 문장이라 `cell.line` 유지 — 여기만 스코프한다.
+    ment: mentCell ? resolveMentText(mentCell.copy || mentCell.line, t('signal.action.subjectWork')) : '',
     _mentCopy: mentCell ? resolveMentText(mentCell.copy || mentCell.line, t('signal.action.subjectWork')) : '',
     rankTitle: t('result.work.rankTitle'),
     workDoLabel: t('result.work.doLabel'),
