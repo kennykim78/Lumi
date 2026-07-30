@@ -3140,7 +3140,34 @@ async function softRevealFull(room, resultSlot, situation, opts = {}) {
       partnerName: partnerP.nickname,
       signals: friendMentSignals(selfP, partnerP, ctx, pairwise.score), // O6: 행동 카드 조건 셀 신호
     });
-    resultSlot.replaceChildren(el('p', 't-body', t('couple.unlocked')), ...bondSections);
+    // ★③ A안(2026-07-29) — bond 도 컴프 6d 크롬(room-unlock)을 쓴다. **크롬만 공유**하고
+    //   본문은 슬롯에 우정 섹션을 주입한다(모듈 안에 bond 전용 분기 0).
+    //   왜: 이전엔 여기서 resultSlot 을 우정 섹션으로 통째 교체해 back 을 소유한 6c 모듈이 사라졌고,
+    //   해금 후 화면 내 복귀 수단이 **0** 이 됐다(date 는 이 크롬을 써서 1 — 분기 비대칭).
+    //   retap-audit·funnel-proof-6cd 두 하네스가 독립적으로 같은 FAIL 을 냈다.
+    const bondGrades = axesPack && axesPack.grade ? axesPack.grade.bond || axesPack.grade.default : null;
+    const bondHost = el('div', 'screen-bleed'); // 컴프 풀블리드 해금 결과 → .app 거터 탈출
+    const bondMount = mountRoomUnlock(
+      bondHost,
+      {
+        partnerName: partnerP.nickname, // 표시명만(생일·원시 id 미노출 · 프라이버시)
+        score: pairwise.score,
+        tierLabel: applyLocaleText(bondGrades ? bondGrades[tier7(pairwise.score)] || '' : '', getLanguage()),
+        bandColor: bandColorVar(pairwise.band),
+        line: applyLocaleText(pairwise.line, getLanguage()) || t('couple.noLine'),
+        situation: 'bond',
+        bodySlot: true, // 기본 본문(5축·첫문장=소개팅 전속) 대신 빈 슬롯 → 우정 섹션 주입
+      },
+      {
+        onBack: typeof opts.onBack === 'function' ? opts.onBack : undefined,
+        onShare: () =>
+          openShareSheet({ situation: 'bond', partnerName: partnerP.nickname, score: pairwise.score }),
+        // onCopy 미주입 — 우정 섹션이 자체 행동 카드(복사)를 소유한다(중복 어포던스 회피).
+      }
+    );
+    if (bondMount && bondMount.bodySlot) bondMount.bodySlot.replaceChildren(...bondSections);
+    else bondHost.append(...bondSections); // 슬롯 부재(비정상) 폴백 — 콘텐츠 유실 0
+    resultSlot.replaceChildren(bondHost);
   } else {
     // R3 step4 — 소개팅(date)·직접진입(default) 해금 = 컴프 6d(room-unlock) 바인드 모듈.
     //   해금 배지(couple.unlocked)·쌍 마스코트·점수/등급·오늘 한 줄·케미 5축·첫 문장(복사)을 컴프가 소유.

@@ -20,9 +20,13 @@
 //   line         string   오늘의 한 줄 (관계 흐름 산문)
 //   axes         Array<{label,pct,colorVar}>  케미 5축(미지정 시 dateChemi.axis 라벨 + 균등)
 //   firstLine    string   첫 문장 추천(미지정 시 couple.dateFirstLine)
-//   situation    string?  'date'|null — 그라데이션 토큰·상단 태그 라벨만 분기(레이아웃 불변).
-//                         ★ 친목(bond) 해금은 우정 프레이밍(bondFriendshipSections) 전속 → 이 모듈 밖.
+//   situation    string?  'date'|'bond'|null — 그라데이션 토큰·상단 태그 라벨만(레이아웃 불변).
 //                         미지정 = 컴프 기본(소개팅 로즈) → 회귀 0.
+//   bodySlot     boolean? true 면 기본 본문(5축 카드 + 첫문장 카드) 대신 **빈 `[data-slot=body]`** 하나만
+//                         렌더한다. 캘러가 그 슬롯을 채운다.
+//                         ★A안 계약: 이 모듈은 **크롬만 공유**한다 — 카테고리 전용 분기를 여기에 넣지 마라.
+//                         (친목 해금은 우정 섹션을 슬롯에 주입 · 소개팅은 기본 본문 사용)
+//   mountRoomUnlock 반환값 `{ bodySlot }` 으로 주입 대상을 받는다.
 //
 // mountRoomUnlock(container, ctx, handlers): innerHTML → data-act 배선.
 //   handlers = { onBack, onShare, onCopy }. (onCopy = 첫 문장 복사 · 로컬.) 여기선 호출만.
@@ -32,6 +36,7 @@ import { t } from '../i18nClient.js';
 /* 상황별 헤더 그라데이션(--situation-* 토큰 + 컴프 페이드 tail) · 태그 라벨. 컴프 기본 = date. */
 const SITUATION_HEAD = {
   date: { grad: 'linear-gradient(var(--situation-date),rgba(248,227,234,0))', tagKey: 'couple.titleDate' },
+  bond: { grad: 'linear-gradient(var(--situation-bond),rgba(230,240,226,0))', tagKey: 'couple.titleBond' },
 };
 function headOf(situation) {
   return SITUATION_HEAD[String(situation || '')] || SITUATION_HEAD.date;
@@ -92,7 +97,9 @@ export function roomUnlockHtml(ctx) {
             <div style="display:flex;align-items:baseline;gap:10px;"><span style="width:10px;height:10px;border-radius:50%;background:${band};"></span><span style="font-size:52px;font-weight:300;line-height:1;">${esc(c.score)}</span><span style="font-size:15px;color:var(--color-text-muted);">${esc(c.tierLabel)}</span></div>
           </div>
           <p style="margin:0;font-size:15px;line-height:1.6;text-align:center;color:var(--color-text);">${esc(c.line)}</p>
-          <div style="background:var(--color-surface);border-radius:20px;padding:20px;">
+${c.bodySlot
+        ? `<div data-slot="body" style="display:flex;flex-direction:column;gap:18px;"></div>`
+        : `          <div style="background:var(--color-surface);border-radius:20px;padding:20px;">
             <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:16px;">
               <div style="font-size:15px;font-weight:600;">${t('signal.dateChemi.title')}</div>
               <div class="t-caption t-muted">${t('signal.dateChemi.caption')}</div>
@@ -102,7 +109,7 @@ export function roomUnlockHtml(ctx) {
           <div style="background:var(--situation-date);border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:12px;">
             <div style="flex:1;"><div style="font-size:12px;color:var(--illus-rose-label);font-weight:600;margin-bottom:3px;">${t('couple.dateFirstTitle')}</div><div style="font-size:14.5px;font-weight:500;line-height:1.4;">${esc(firstLine)}</div></div>
             <button data-act="copy" class="tap-hit" style="background:var(--color-surface);color:var(--illus-rose-label);font-size:13px;font-weight:600;padding:9px 15px;border-radius:999px;cursor:pointer;">${t('signal.action.copy')}</button>
-          </div>
+          </div>`}
         </div>
       </div>`;
 }
@@ -112,6 +119,7 @@ export function roomUnlockHtml(ctx) {
  * @param {HTMLElement} container
  * @param {object} ctx roomUnlockHtml ctx 계약
  * @param {{onBack?:Function,onShare?:Function,onCopy?:Function}} [handlers]
+ * @returns {{bodySlot: HTMLElement|null}} ctx.bodySlot 일 때 주입 대상 슬롯
  */
 export function mountRoomUnlock(container, ctx, handlers = {}) {
   container.innerHTML = roomUnlockHtml(ctx);
@@ -122,4 +130,6 @@ export function mountRoomUnlock(container, ctx, handlers = {}) {
   wire('[data-act="back"]', handlers.onBack);
   wire('[data-act="share"]', handlers.onShare);
   wire('[data-act="copy"]', handlers.onCopy);
+  // 캘러가 본문을 채울 슬롯(ctx.bodySlot 일 때만 존재). 없으면 null → 기본 본문 사용 중.
+  return { bodySlot: container.querySelector('[data-slot="body"]') };
 }
