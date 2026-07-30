@@ -21,6 +21,7 @@ import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runGoldenLint, summarize as summarizeGolden } from "./golden-lint.mjs";
+import { findMismatches, extractMarkupBlocks } from "../../../tools/markup-wellformed.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const FAST = process.argv.includes("--fast");
@@ -147,6 +148,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
   //   `*.static.js`(컴프 픽셀 진실 미러 · 런타임 import 0)는 **의도적 예외** — 별도 신선도 스윕 대상.
   let screenLits = 0; const screenLitFiles = [];
   const dataActNew = []; const dataActLegacy = [];
+  const markupBad = [];
   const HANGUL_LITERAL = /(['"`])(?:\\.|(?!\1)[^\\])*?[가-힣](?:\\.|(?!\1)[^\\])*?\1/g;
   for (const f of jsFiles) {
     const nf = norm(f), t = readFileSync(f, "utf8");
@@ -172,6 +174,15 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       if (lits.length) {
         screenLits += lits.length;
         screenLitFiles.push(`${nf.replace(/^.*\/(web)\//, "$1/")} — ${lits.slice(0, 3).map((x) => x.trim().slice(0, 30)).join(" · ")}`);
+      }
+      const base0 = nf.split("/").pop();
+      // 마크업 정합(닫는 태그 오배치) — 개수 균형으로는 원리적으로 못 잡는 유형.
+      //   실사고: `<span>제목</button>` + `<button>공유</span>` 가 서로 상쇄돼 4화면 통과 →
+      //   파서가 조용히 복구하며 헤더 flex 직계 자식이 3→2 로 줄어 space-between 이 깨졌다.
+      for (const { body } of extractMarkupBlocks(t)) {
+        for (const b of findMismatches(body)) {
+          markupBad.push(`${base0}: </${b.close}> 가 <${b.expected}> 를 닫는다`);
+        }
       }
       // data-act 키보드 어포던스 — 주석 제거본에서 스캔(설계 주석의 예시 마크업 오탐 방지).
       const base = nf.split("/").pop();
@@ -200,6 +211,11 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       screenLits ? `${screenLits} 한글 리터럴 in ${screenLitFiles.length} screen module(s) — 불변 #2 t() 경유`
         : "web/screens 노출 문자열 t() 경유 (.static.js 미러 제외)",
       screenLits ? screenLitFiles.join("\n") : "");
+    add(markupBad.length ? "FAIL" : "PASS", "markup wellformed",
+      markupBad.length
+        ? `${markupBad.length} 닫는 태그 오배치 — 파서가 조용히 복구해 레이아웃이 틀어진다(개수 균형으로는 미검출)`
+        : "web/screens 템플릿 닫는 태그 정합",
+      markupBad.slice(0, 8).join(NEWLINE));
     add(
       dataActNew.length ? "FAIL" : dataActLegacy.length ? "WARN" : "PASS",
       "data-act keyboard",
