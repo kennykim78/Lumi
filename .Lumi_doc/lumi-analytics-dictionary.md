@@ -60,6 +60,9 @@
 - `card_share_tap`/`share_complete.kind` ∈ `all` · `seating` · chemistry card kind(보드 카드 종류) · **`link`**(6i 공유 시트 딥링크 복사) · **`couple`**(6i 시트 9:16 카드 이미지 저장). `.surface` ∈ `web`(게스트/무설치) · `app`(호스트) · **`share_sheet`**(6i 시트 · 결과 3a/3c 상단 [공유]) · 좌석 공유는 호출부가 surface 주입. ★ 신규 이벤트 없음 — 기존 2 이벤트의 파라미터 값 도메인만 확장(공유율 KPI 동일 집계).
 - `person_save.relation`/`party_to_save.relation` ∈ `friend`·`partner`·`work`·`group`(= `sql/schema.sql saved_people.relation` enum).
 - `section_expand.group` ∈ `overview`·`strengths`·`phases`·`advice`·`forecast`(리포트 그룹 키).
+- ★**`section_expand` 는 아카이브 모드(#/report)에서 사실상 미발화한다**(2026-07-29 · 컴프 6h "15섹션 펼침" 정합). 재열람은 5그룹 전부 `openByDefault=true` 로 열려 있어 사용자가 토글할 것이 남지 않는다. **최초 열람(1e · 구매 직후)에서는 현행대로 3그룹이 접혀 있어 지표가 살아 있다.**
+  나중에 이 이벤트 수치가 낮게 보이면 유입 감소가 아니라 **이 모드 정책** 때문일 수 있다 — 모드별로 나눠 볼 것(구매 직후 호출 `:4379` vs 재열람 호출 `:4721`).
+- ★**`report_scroll_depth` 는 모드 간 비교가 깨진다**(같은 개정) — 아카이브는 전면 펼침이라 문서가 길어져 25/50/75/100% 임계의 **물리적 스크롤 거리**가 최초 열람보다 크다. 같은 완독률 수치가 같은 독서량을 뜻하지 않는다. **모드를 섞어 집계하지 말 것**(호출 지점으로 분리 가능).
 
 ### GA4 User Property (이벤트 아님)
 

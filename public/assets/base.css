@@ -735,6 +735,24 @@ svg {
   background: transparent;
   padding: 0;
   box-shadow: none;
+  /* 컴프 1e·6h 행 콜아웃: 문구(flex:1) + [복사] 우측 인라인(align-items:center·gap 12px).
+     ★ 스코프 한정 — 전역 .action-ment-card 는 **바꾸지 않는다.** 컴프 대조 결과 1d·3a·3c 의
+       행동 카드는 `align-self:flex-start`(문구 아래 좌측)가 정본이고 현행 전역 CSS 와 일치한다.
+       두 배치는 사고가 아니라 컴프가 구분해 쓰는 **별개 패턴**이다:
+         · 긴 문장 + `한 문장 복사` → 세로(아래 좌측)  = 1d·3a·3c
+         · 짧은 구 + `복사`        → 가로(우측 인라인) = 1e·6h·3b */
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-md);
+}
+/* 문구가 남는 폭을 먹고 버튼은 줄어들지 않는다(3줄로 늘어나도 버튼 찌그러짐 0). */
+.report-tldr__callout .action-ment-card__line {
+  flex: 1;
+  min-width: 0;
+}
+.report-tldr__callout .action-ment-card__copy {
+  align-self: auto;
+  flex: none;
 }
 /* P4a 페어 마스코트(콤프 1e) — 코치 히어로 최상단 "나 × 상대" 락업. 마스코트 가로 나열 + 캡션 중앙.
    마스코트 톤=제3 역할(band/situation 아님·design.md §9). */

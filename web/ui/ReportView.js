@@ -36,6 +36,9 @@
  * @param {string} [opts.lensTitle]  카테고리 렌즈 콜아웃 제목 — report.lens 있을 때만
  * @param {string} [opts.focusBadge]  핵심 국면 배지 — lens.focus 매칭 phase **헤더**에 1개
  * @param {string} [opts.lensPhaseBadge] 렌즈 콜아웃 안 우측 배지 = 국면 이름(연애·우정·업무 · 컴프 6h)
+ * @param {boolean} [opts.archiveMode] 아카이브(재열람) 모드 — 5그룹 전부 기본 펼침(컴프 6h "15섹션 펼침").
+ *   ★ 기본값 false 유지가 중요하다: openByDefault 가 GA4 `section_expand`(분석사전 #17) 발화 조건을
+ *   직접 결정하므로 전 모드 펼침으로 바꾸면 토글 지표가 소리 없이 사라진다. 최초 열람(1e)은 현행 접힘.
  * @param {Record<string,string>} [opts.coachLabels]  코치 TL;DR 라벨(eyebrow="이번 주 코치 · {상대}님"·weekLabel·progressAria) + 콜아웃 본문(weekAction = 짧은 명령문) + 콜아웃 복사 라벨(copyLabel·copiedLabel·copyAriaLabel · category:'report_coach_send' 재사용)
  * @param {string} [opts.locale]  콘텐츠 로케일(조사 해소 분기용) — 발신 CTA ActionMentCard 로 전달. 본문은 이미 해소됐으므로 사실상 no-op(안전)
  * @param {Record<string,string>} [opts.groupLabels]  섹션 그룹 제목(overview·strengths·phases·advice·forecast)
@@ -84,6 +87,7 @@ export function ReportView(opts) {
     lensTitle = '',
     focusBadge = '',
     lensPhaseBadge = '',
+    archiveMode = false,
     coachLabels = {},
     groupLabels = {},
     chartLabels = {},
@@ -570,6 +574,9 @@ export function ReportView(opts) {
    *     advice   → 대화 가이드(조언 + 추천/피할 말)        · report-dialog(말풍선)
    *     forecast → 기록(요약·강점·마찰·국면·시주·수비 등)  · report-record(책갈피)
    *   콘텐츠 삭제 0 — 15섹션 전량 접근 가능(재배치·접기만·발명 0). */
+  /* ★ 접힘 정책(2026-07-29): overview·phases 는 항상 펼침, 나머지 3그룹은 **아카이브 모드에서만** 펼침.
+   *   컴프 6h 라벨이 "아카이브 모드 · 재열람 (15섹션 펼침)" 이라 재열람은 전면 펼침이 정본이고,
+   *   최초 열람(1e)은 접힘을 유지해야 GA4 section_expand 토글 지표가 살아남는다(분석사전 #17). */
   const groups = [
     group('overview', groupLabels.overview, [
       heroNode(),
@@ -583,11 +590,11 @@ export function ReportView(opts) {
       breakdownNode(),
       elementNode(),
       reasonsNode(),
-    ], false),
+    ], archiveMode),
     group('advice', groupLabels.advice, [
       sectionNode('advice', sectionLabel ? sectionLabel('advice') : 'advice', secMap.advice),
       dialogNode(),
-    ], false),
+    ], archiveMode),
     group('forecast', groupLabels.forecast, [
       sectionNode('summary', sectionLabel ? sectionLabel('summary') : 'summary', secMap.summary),
       sectionNode('strengths', sectionLabel ? sectionLabel('strengths') : 'strengths', secMap.strengths),
@@ -597,7 +604,7 @@ export function ReportView(opts) {
         ? sectionNode('hourHabit', labels.hourHabit, report.hourHabit, hourBadge)
         : null,
       report.numPair ? sectionNode('numPair', labels.numPair, report.numPair, '', labels.numPairCaption) : null,
-    ], false),
+    ], archiveMode),
   ].filter(Boolean);
 
   // 아카이브 내용이 전무(팩 부재·구 리포트) → hero 등도 없으면 empty 안내.

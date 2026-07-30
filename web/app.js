@@ -4482,7 +4482,8 @@ function reportCta(pairKey, pair, previewCtx, hooks) {
  * 각 섹션 text 조사 해소(applyLocaleText) → ReportView. 팩/입력 부재 시 graceful 안내.
  * @param {{a: object, b: object, ctx: string}} [pair]
  * @param {object|null} [metaOverride] O7 버전 스탬프(재열람 = 생성 당시 meta · null = 구레코드)
- * @param {{eyebrow?:string}} [opts] 표시 전용 오버라이드. eyebrow = TL;DR 아이브로 교체
+ * @param {{eyebrow?:string, archiveMode?:boolean}} [opts] 표시 전용 오버라이드. eyebrow = TL;DR 아이브로 교체
+ *   archiveMode = 재열람(#/report) — 5그룹 전면 펼침(컴프 6h). 최초 열람은 미전달 → 현행 접힘.
  *   (아카이브 = `report.review.eyebrow` "이번 주 리포트 다시 보기 · {상대}님" · 1e 구매 직후 = "이번 주 코치 …".
  *    컴프 6h 원문 그대로 — CTA(`report.review.cta`)와 문구가 겹치지만 컴프가 정본이다.)
  *   미전달 시 기존 코치 아이브로 그대로(회귀 0) · 본문 15섹션·점수·시드 무관(표시 라벨 1개).
@@ -4599,6 +4600,9 @@ async function reportResult(pair, metaOverride, opts) {
     focusBadge: t('report.lens.focusBadge'),
     // 컴프 6h 콜아웃 배지 = 국면 이름(연애·우정·업무). 렌즈 부재/미매핑이면 '' → 배지 행 미생성.
     lensPhaseBadge: lens && REPORT_LENS_PHASE_KEY[lens.focus] ? t(REPORT_LENS_PHASE_KEY[lens.focus]) : '',
+    // 아카이브(재열람)만 5그룹 전면 펼침 — 컴프 6h "15섹션 펼침". 최초 열람은 접힘 유지
+    //   (GA4 section_expand 토글 지표 보존 · 분석사전 #17).
+    archiveMode: !!(opts && opts.archiveMode),
     // 코치/그룹 라벨(콤프 1e). eyebrow = "이번 주 코치 · {상대}님"(상대 표시명은 온디바이스 자기 데이터 ·
     //   서버/GA4 미유입). 상대 닉네임 부재 → 익명 라벨 폴백.
     coachLabels: {
@@ -4807,7 +4811,7 @@ function renderReportArchive() {
   const archiveEyebrow = t('report.review.eyebrow', {
     target: (pair.b && pair.b.nickname) || t('people.anonymous'),
   });
-  reportResult(pair, latest.meta || null, { eyebrow: archiveEyebrow }).then((view) => {
+  reportResult(pair, latest.meta || null, { eyebrow: archiveEyebrow, archiveMode: true }).then((view) => {
     bodySlot.replaceChildren(view);
     // 로드 중 라우트를 떠났으면 계측 배선 생략(스크롤 리스너 누수 0).
     if (!host.isConnected) return;
