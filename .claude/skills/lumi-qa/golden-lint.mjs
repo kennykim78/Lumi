@@ -383,7 +383,7 @@ export const L7_KEY_ALLOW = new Set([
 ]);
 
 /** content 팩 제목 슬롯 화이트리스트 (28 §4-1 실측 · 코드가 SSOT). */
-const L7_CONTENT_SLOTS = [
+export const L7_CONTENT_SLOTS = [
   { file: "scenario.json", label: "*.place[].chip",
     pick: (d) => Object.entries(d || {}).flatMap(([k, v]) =>
       (Array.isArray(v?.place) ? v.place : []).map((p, i) => [`${k}.place[${i}].chip`, p?.chip])) },
@@ -393,6 +393,12 @@ const L7_CONTENT_SLOTS = [
       .map((s, i) => [`friend.trait[${i}]#1`, String(s ?? "").split(/(?<=[.!?])\s+/)[0]]) },
   { file: "numerology.json", label: "personalDay.*.label",
     pick: (d) => Object.entries(d?.personalDay || {}).map(([n, v]) => [`personalDay.${n}.label`, v?.label]) },
+  { file: "scenario.json", label: "work.ment[].copy",
+    // 3b(회사)는 컴프가 **행 콜아웃**이라 이 값이 화면에 그대로 뜬다(2026-07-29 표시 승격).
+    // ★규칙: **표시 슬롯이 바뀌면 그 커밋에 린트 슬롯 등재가 같이 들어가야 한다.**
+    //   등재를 빠뜨리면 "위반 0" 이 아니라 **검사 자체가 안 돈 것**인데 수치는 똑같이 불변으로 보인다.
+    pick: (d) => (Array.isArray(d?.work?.ment) ? d.work.ment : [])
+      .map((c, i) => [`work.ment[${i}].copy`, c?.copy]) },
   { file: "report.json", label: "weekAction.*[]",
     // 6h/1e "이번 주 행동" 콜아웃 본문 = 굵은 한 줄 행동 라벨(컴프 "먼저 안부 묻기") → 제목층.
     // 본문 문단이 아니라 라벨이므로 §4 ② 본문 비유 허용층이 아니다.

@@ -1984,6 +1984,32 @@ function fillMentName(text, name) {
 /* ment 텍스트 완전 해소 — ActionMentCard.js resolveDisplay 와 동일 순서:
  * 슬롯→이름(받침 확정) → applyLocaleText(조사쌍 은/는·이/가·을/를·와/과 해소). 모듈은 순수 렌더
  * (치환 없음)이므로 ctx 조립 시점에 미리 완전 해소해 넣는다. */
+/**
+ * 로케일 스텁([VI-TODO]) 판정 — **마커를 걷어내면 아무것도 안 남는** 셀인가.
+ *
+ * ★왜 필요한가(2026-07-29): vi 팩은 미번역 셀을 `[VI-TODO] <ko 텍스트>` 또는 `[VI-TODO]` 단독으로
+ *   둔다(B8 부채·승인된 규약). 앞의 형태는 내용이 있어 기존대로 노출하지만, **단독 마커**는 화면에
+ *   문자 그대로 `[VI-TODO]` 만 찍힌다 — 사용자에게 의미 0인 노이즈다.
+ *   scenario.work.ment 는 `copy`·`line` **양쪽 8셀 전부** 마커이고 5~8번은 단독 마커다.
+ * @param {string} [v]
+ * @returns {boolean} 마커 제거 후 빈 문자열이면 true
+ */
+function isStubOnly(v) {
+  return !String(v == null ? '' : v).replace(/\[VI-TODO\]/g, '').trim();
+}
+
+/**
+ * 표시용 행동 문구 선택 — 우선순위 필드가 스텁 단독이면 다음 필드로, 전부 스텁이면 ''.
+ * @param {{copy?:string, line?:string}|null} cell
+ * @param {string[]} order 필드 우선순위(예: ['copy','line'])
+ * @returns {string}
+ */
+function pickMentField(cell, order) {
+  if (!cell) return '';
+  for (const k of order) if (!isStubOnly(cell[k])) return cell[k];
+  return '';
+}
+
 function resolveMentText(text, name) {
   return applyLocaleText(fillMentName(text, name), getLanguage());
 }
@@ -2091,8 +2117,8 @@ function buildTodayCtx({ daily, self, date, birth, scenarioPack }) {
     timeChip,
     mindsetBody,
     lucky: { color: first(lucky.colors), number: first(lucky.numbers), menu: first(lucky.menus) },
-    ment: mentCell ? resolveMentText(mentCell.line, t('signal.action.subjectBored')) : '',
-    _mentCopy: mentCell ? resolveMentText(mentCell.copy || mentCell.line, t('signal.action.subjectBored')) : '', // 클립보드 전용(표시 아님)
+    ment: mentCell ? resolveMentText(pickMentField(mentCell, ['line', 'copy']), t('signal.action.subjectBored')) : '',
+    _mentCopy: mentCell ? resolveMentText(pickMentField(mentCell, ['copy', 'line']), t('signal.action.subjectBored')) : '', // 클립보드 우선 copy
   };
 }
 
@@ -2157,8 +2183,10 @@ async function buildWorkCtx(person, date, scenarioPack, focusKey = '') {
     //   ★신규 셀 집필 불요: 팩이 이미 짧은 구를 `cell.copy` 로 들고 있다(클립보드용). 그걸 **표시**하면
     //   컴프처럼 "보이는 문구 = 복사되는 문구" 가 되고, 시드·풀·셀 무접촉이라 결정론이 그대로다.
     //   1d·3a·3c 는 컴프가 세로(column) + 긴 문장이라 `cell.line` 유지 — 여기만 스코프한다.
-    ment: mentCell ? resolveMentText(mentCell.copy || mentCell.line, t('signal.action.subjectWork')) : '',
-    _mentCopy: mentCell ? resolveMentText(mentCell.copy || mentCell.line, t('signal.action.subjectWork')) : '',
+    //   ★ vi 폴백: `copy` 가 스텁 단독이면 `line`, 둘 다 스텁 단독이면 '' → 카드 자체 미렌더
+    //   (work.js SECTION_BUILDERS.action 가드). 마커가 화면에 찍히는 일 0.
+    ment: mentCell ? resolveMentText(pickMentField(mentCell, ['copy', 'line']), t('signal.action.subjectWork')) : '',
+    _mentCopy: mentCell ? resolveMentText(pickMentField(mentCell, ['copy', 'line']), t('signal.action.subjectWork')) : '',
     rankTitle: t('result.work.rankTitle'),
     workDoLabel: t('result.work.doLabel'),
     workAvoidLabel: t('result.work.avoidLabel'),
@@ -2214,8 +2242,8 @@ async function buildFriendCtx({ score, sortedKey, ctx, partnerName, signals }) {
     traitCards,
     todoTitle: t('result.friend.todoTitle'),
     todoBody,
-    ment: mentCell ? resolveMentText(mentCell.line, partnerName || t('people.anonymous')) : '',
-    _mentCopy: mentCell ? resolveMentText(mentCell.copy || mentCell.line, partnerName || t('people.anonymous')) : '',
+    ment: mentCell ? resolveMentText(pickMentField(mentCell, ['line', 'copy']), partnerName || t('people.anonymous')) : '',
+    _mentCopy: mentCell ? resolveMentText(pickMentField(mentCell, ['copy', 'line']), partnerName || t('people.anonymous')) : '',
     copyLabel: t('signal.action.copyLong'),
     ctaLabel: t('result.friend.cta', { name: partnerName }),
     // 컴프 3a 관계 리포트 CTA(인라인 티저 대체) — 조사 해소(와/과)는 화면 직전 로케일 처리.

@@ -20,7 +20,7 @@ import { execSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { runGoldenLint, summarize as summarizeGolden } from "./golden-lint.mjs";
+import { runGoldenLint, summarize as summarizeGolden, L7_CONTENT_SLOTS } from "./golden-lint.mjs";
 import { findMismatches, extractMarkupBlocks } from "../../../tools/markup-wellformed.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -203,7 +203,9 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
         else dataActNew.push(id);
       }
     }
-    todos += (t.match(/\b(TODO|FIXME|HACK|XXX)\b/g) || []).length;
+    // `[VI-TODO]` 는 로케일 스텁 **마커**지 코드 TODO 가 아니다 — 제외하지 않으면 스텁을
+    //   다루는 코드·주석이 늘 때마다 이 계수가 부풀어 진짜 TODO 를 덮는다(실측 2 → 8).
+    todos += (t.replace(/\[VI-TODO\]/g, "").match(/\b(TODO|FIXME|HACK|XXX)\b/g) || []).length;
   }
   for (const f of cssFiles) { if (TOKEN_FILES.test(norm(f))) continue; const h = (readFileSync(f, "utf8").match(/#[0-9a-fA-F]{6}\b/g) || []).length; if (h) { hexes += h; hexFiles++; } }
   if (!jsFiles.length && !cssFiles.length) add("SKIP", "static scans", "no engine/ web/ public/ yet");
@@ -251,6 +253,46 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       for (const [lf, s] of Object.entries(sets)) for (const k of union) if (!s.has(k)) missing.push(`${lf}:${k}`);
       add(missing.length ? "WARN" : "PASS", "i18n parity", missing.length ? `${missing.length} missing — ${missing.slice(0, 4).join(", ")}${missing.length > 4 ? " …" : ""}` : `${union.size} keys match`);
     }
+  }
+}
+
+// 9. 표시 슬롯 스텁 마커 — content 의 **화면 노출 슬롯**에 [VI-TODO] 가 남았는가 --
+//    ★왜(2026-07-29 실사고): scenario.work.ment 의 `copy` 는 오래 **클립보드 전용**이었다가
+//      컴프 3b(행 콜아웃) 정합을 위해 **표시로 승격**됐다. 그 순간 vi 의 `[VI-TODO]` 가
+//      화면에 뜨는데, 기존 게이트는 아무도 못 잡았다 —
+//        · qa-gate i18n parity 는 i18n/*.json 만 보고 content 팩을 안 본다
+//        · [VI-TODO] 는 승인된 스텁 규약이라 contract 도 통과한다
+//        · golden L7 은 그 슬롯이 **등재되지 않아** 검사 자체가 안 돌았다
+//      "클립보드 전용이라 괜찮다" 는 전제가 코드에 암묵적으로 깔려 있었고, 깨져도 알 수 없었다.
+//    판정: 표시 슬롯(=L7_CONTENT_SLOTS 등재분)에서
+//      · **ko 에 마커** → FAIL (출시 로케일에 마커는 명백한 결함)
+//      · 그 외 로케일의 **마커 단독**(제거 후 빈 문자열) → WARN + 목록
+//        (마커+내용 형태는 B8 승인 부채라 계수만 · 표시 계층이 마커 단독을 가드해야 한다)
+{
+  const cdir = join(ROOT, "content");
+  if (!existsSync(cdir)) add("SKIP", "display stub", "no content/ yet");
+  else {
+    const locales = readdirSync(cdir).filter((d) => statSync(join(cdir, d)).isDirectory());
+    const koBad = [], stubOnly = [];
+    const strip = (v) => String(v == null ? "" : v).replace(/\[VI-TODO\]/g, "").trim();
+    for (const loc of locales) {
+      for (const slot of L7_CONTENT_SLOTS) {
+        const fp = join(cdir, loc, slot.file);
+        if (!existsSync(fp)) continue;
+        let data; try { data = JSON.parse(readFileSync(fp, "utf8")); } catch { continue; }
+        for (const [path, value] of slot.pick(data)) {
+          if (typeof value !== "string" || !/\[VI-TODO\]/.test(value)) continue;
+          const id = `${loc}/${slot.file}:${path}`;
+          if (loc === "ko") koBad.push(id);
+          else if (!strip(value)) stubOnly.push(id);
+        }
+      }
+    }
+    add(koBad.length ? "FAIL" : stubOnly.length ? "WARN" : "PASS", "display stub",
+      koBad.length ? `${koBad.length} ko 표시 슬롯에 [VI-TODO]`
+        : stubOnly.length ? `${stubOnly.length} 마커 단독 셀(표시 계층 가드 필요 · B8 대기열)`
+          : "표시 슬롯 마커 0",
+      (koBad.length ? koBad : stubOnly).slice(0, 8).join(NEWLINE));
   }
 }
 

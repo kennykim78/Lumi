@@ -130,7 +130,9 @@ const SECTION_BUILDERS = {
   rank: rankSection,
   tasks: tasksSection,
   boss: bossSection,
-  action: actionSection,
+  // ment 가 비면(로케일 스텁 단독 → app.js pickMentField 가 '' 반환) 카드 자체를 렌더하지 않는다.
+  //   빈 카드나 `[VI-TODO]` 문자열이 화면에 남는 것보다 미표시가 옳다.
+  action: (c) => (c && c.ment ? actionSection(c) : ''),
 };
 
 /* ctx.sectionOrder(부분/중복/미지정 모두 허용) → 유효 순열(누락 섹션은 기본 순서로 뒤에 보존). */
