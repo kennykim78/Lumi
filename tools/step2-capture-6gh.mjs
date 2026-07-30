@@ -59,10 +59,14 @@ async function captureComp(browser) {
   const page = await ctx.newPage();
   await page.goto(`${BASE}/_comp-import/live-Yeona-Redesign.dc.html`, { waitUntil: 'networkidle', timeout: 30000 });
   for (const id of ['6g', '6h']) {
+    // ★ nextElementSibling 로 잡지 마라 — 배지 행과 아트보드 사이에 주석 블록이 끼면 그걸 찍는다
+    //   (2026-07-29 RC3-3 변형 주석 삽입으로 실제 발생). 폰 프레임(border-radius:34px)까지 전진한다.
     const h = await page.evaluateHandle((sid) => {
       const badge = document.getElementById(sid);
       const row = badge && badge.closest('div');
-      return (row && row.nextElementSibling) || null;
+      let n = row && row.nextElementSibling;
+      while (n && !/34px/.test(n.getAttribute('style') || '')) n = n.nextElementSibling;
+      return n || null;
     }, id);
     const el = h.asElement();
     if (!el) { console.log(`comp-${id}: NOT FOUND`); continue; }

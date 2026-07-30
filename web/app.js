@@ -4597,6 +4597,8 @@ async function reportResult(pair, metaOverride, opts) {
     hourBadge: t('report.hourHabit.badge'),
     lensTitle,
     focusBadge: t('report.lens.focusBadge'),
+    // 컴프 6h 콜아웃 배지 = 국면 이름(연애·우정·업무). 렌즈 부재/미매핑이면 '' → 배지 행 미생성.
+    lensPhaseBadge: lens && REPORT_LENS_PHASE_KEY[lens.focus] ? t(REPORT_LENS_PHASE_KEY[lens.focus]) : '',
     // 코치/그룹 라벨(콤프 1e). eyebrow = "이번 주 코치 · {상대}님"(상대 표시명은 온디바이스 자기 데이터 ·
     //   서버/GA4 미유입). 상대 닉네임 부재 → 익명 라벨 폴백.
     coachLabels: {
@@ -4964,6 +4966,15 @@ const REPORT_BREAKDOWN_DIR_KEY = {
   up: 'report.breakdown.up',
   flat: 'report.breakdown.flat',
   down: 'report.breakdown.down',
+};
+
+/* 렌즈 국면(SITUATION_PHASE 결과) → 짧은 국면 이름 키 — 컴프 6h 콜아웃 배지(연애·우정·업무).
+   ★ report.lens.focusBadge("이 관계의 핵심")와 자리가 다르다: 그건 본문 phase **헤더** 배지고,
+   이건 상단 콜아웃 안 우측 배지다(컴프 RC3-3). 정적 맵으로 계약 검증 가능하게 둔다. */
+const REPORT_LENS_PHASE_KEY = {
+  love: 'report.lens.phase.love',
+  friend: 'report.lens.phase.friend',
+  work: 'report.lens.phase.work',
 };
 
 /* 렌즈 상황(카테고리) → 라벨 i18n 키(정적 매핑 · 계약 정적 검증 가능). */

@@ -211,6 +211,15 @@
   --report-dialog-avoid-bg:  #F8ECEF; /* 6h "이런 말은 피하세요" bg */
   --report-hero-card-border: #F1EEE8; /* 6h TL;DR 히어로 카드 외곽(유일 elevation) */
   --report-meta-faint:       #C4BFB6; /* 6g 자물쇠 아이콘 · 6h 생성 버전 푸터(메타 층) */
+  /* 6h 렌즈 콜아웃(RC3-3 컴프 편입 · 2026-07-29) — 진입 카테고리 관점 프레이밍 카드.
+     ★ 본문 15섹션과 **별개 층**이라 카드 톤이 다르다(본문=surface 흰색 / 콜아웃=인디고 틴트).
+     situation(공간)색이 아니다 — 진입 카테고리 3종(친목·소개팅·회사)에서 **같은 톤**을 쓰고
+     구분은 문구·배지 텍스트가 한다(§9 색 역할 분리 · 색만 의미전달 금지 §7.4). */
+  --report-lens-bg:          #F2F3FA; /* 6h 렌즈 콜아웃 카드 bg */
+  --report-lens-border:      #DDE1F0; /* 6h 렌즈 콜아웃 카드 외곽 */
+  --report-lens-title:       #4A5490; /* 6h 렌즈 제목("'소개팅' 관점에서 본 두 사람") */
+  --report-lens-body:        #5C5F72; /* 6h 렌즈 본문 1~2줄 */
+  --report-lens-badge-bg:    #E7EAF6; /* 6h 국면 배지 bg(우측 정렬) */
   --share-mascot-partner-cheek: #5FA98D; /* 6h·6i 쌍 마스코트 우측(상대) 볼 */
 }
 
@@ -313,6 +322,9 @@
     --report-dialog-do-bg: var(--color-surface-alt); --report-dialog-avoid-bg: var(--color-surface-alt);
     --report-hero-card-border: var(--color-border); --share-mascot-partner-cheek: #5FA98D;
   --report-meta-faint: #C4BFB6;
+  --report-lens-bg: var(--color-surface-alt); --report-lens-border: var(--color-border);
+  --report-lens-title: #A9B0D8; --report-lens-body: var(--color-text-muted);
+  --report-lens-badge-bg: var(--color-surface-alt);
   }
 }
 
@@ -403,4 +415,7 @@
   --report-dialog-do-bg: var(--color-surface-alt); --report-dialog-avoid-bg: var(--color-surface-alt);
   --report-hero-card-border: var(--color-border); --share-mascot-partner-cheek: #5FA98D;
   --report-meta-faint: #C4BFB6;
+  --report-lens-bg: var(--color-surface-alt); --report-lens-border: var(--color-border);
+  --report-lens-title: #A9B0D8; --report-lens-body: var(--color-text-muted);
+  --report-lens-badge-bg: var(--color-surface-alt);
 }

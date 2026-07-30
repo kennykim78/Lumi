@@ -34,7 +34,8 @@
  * @param {(direction:string)=>string} [opts.breakdownDirLabel]  기여 방향 라벨(up/flat/down)
  * @param {string} [opts.hourBadge]  시주 정밀 배지(t('report.hourHabit.badge'))
  * @param {string} [opts.lensTitle]  카테고리 렌즈 콜아웃 제목 — report.lens 있을 때만
- * @param {string} [opts.focusBadge]  핵심 국면 배지 — lens.focus 매칭 phase 헤더에 1개
+ * @param {string} [opts.focusBadge]  핵심 국면 배지 — lens.focus 매칭 phase **헤더**에 1개
+ * @param {string} [opts.lensPhaseBadge] 렌즈 콜아웃 안 우측 배지 = 국면 이름(연애·우정·업무 · 컴프 6h)
  * @param {Record<string,string>} [opts.coachLabels]  코치 TL;DR 라벨(eyebrow="이번 주 코치 · {상대}님"·weekLabel·progressAria) + 콜아웃 본문(weekAction = 짧은 명령문) + 콜아웃 복사 라벨(copyLabel·copiedLabel·copyAriaLabel · category:'report_coach_send' 재사용)
  * @param {string} [opts.locale]  콘텐츠 로케일(조사 해소 분기용) — 발신 CTA ActionMentCard 로 전달. 본문은 이미 해소됐으므로 사실상 no-op(안전)
  * @param {Record<string,string>} [opts.groupLabels]  섹션 그룹 제목(overview·strengths·phases·advice·forecast)
@@ -82,6 +83,7 @@ export function ReportView(opts) {
     hourBadge = '',
     lensTitle = '',
     focusBadge = '',
+    lensPhaseBadge = '',
     coachLabels = {},
     groupLabels = {},
     chartLabels = {},
@@ -184,6 +186,18 @@ export function ReportView(opts) {
     lBody.className = 'report-view__lens-body t-body-relaxed';
     lBody.textContent = lens.text;
     lensBox.appendChild(lBody);
+    // 컴프 6h(RC3-3): 국면 배지 1개를 콜아웃 **안 우측**에 둔다. 본문 phase 헤더 배지는 그대로 —
+    //   같은 focus 를 두 자리에서 보여주는 게 컴프 의도(상단=관점 요약 / 본문=해당 국면 표시).
+    //   focusBadge 부재(렌즈만 있고 배지 문구 없음) → 배지 행 자체를 만들지 않는다.
+    if (lensPhaseBadge) {
+      const row = document.createElement('div');
+      row.className = 'report-view__lens-badge-row';
+      const badge = document.createElement('span');
+      badge.className = 'report-view__lens-badge';
+      badge.textContent = lensPhaseBadge;
+      row.appendChild(badge);
+      lensBox.appendChild(row);
+    }
     el.appendChild(lensBox);
   }
 

@@ -812,7 +812,12 @@
     },
     "lens": {
       "title": "'{category}' 관점에서 본 두 사람",
-      "focusBadge": "이 관계의 핵심"
+      "focusBadge": "이 관계의 핵심",
+      "phase": {
+        "love": "연애",
+        "friend": "우정",
+        "work": "업무"
+      }
     },
     "dialog": {
       "recommend": "이런 말을 건네보세요",

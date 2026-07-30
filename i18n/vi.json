@@ -812,7 +812,12 @@
     },
     "lens": {
       "title": "Hai người dưới góc nhìn '{category}'",
-      "focusBadge": "Trọng tâm của mối quan hệ"
+      "focusBadge": "Trọng tâm của mối quan hệ",
+      "phase": {
+        "love": "Tình cảm",
+        "friend": "Tình bạn",
+        "work": "Công việc"
+      }
     },
     "dialog": {
       "recommend": "[VI-TODO] Hãy nói những điều này",

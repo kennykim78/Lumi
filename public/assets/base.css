@@ -503,21 +503,39 @@ svg {
   color: var(--token-good-fg);
 }
 
-/* 카테고리 렌즈 콜아웃(2b) — 리포트 최상단 상황 프레이밍(그림자 대신 톤차이+hairline). */
+/* 카테고리 렌즈 콜아웃 — 리포트 상단바 아래·TL;DR 히어로 위(컴프 6h RC3-3 편입 · 2026-07-29).
+   본문 15섹션과 **별개 층**으로 읽혀야 하므로 카드 톤을 달리한다(본문=surface 흰색 / 여긴 인디고 틴트).
+   그림자는 쓰지 않는다 — 리포트의 유일한 elevation 은 TL;DR 히어로다. */
 .report-view__lens {
-  padding: var(--space-lg);
-  border: var(--border-hairline);
+  padding: 16px 18px;
+  border: 1px solid var(--report-lens-border);
   border-radius: var(--radius-lg);
-  background-color: var(--color-surface-alt);
+  background-color: var(--report-lens-bg);
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
 }
 .report-view__lens-title {
   text-transform: none;
+  color: var(--report-lens-title);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 .report-view__lens-body {
-  color: var(--color-text);
+  color: var(--report-lens-body);
+}
+/* 국면 배지 — 컴프는 콜아웃 안 우측 정렬(본문 phase 헤더 배지와 별개 자리). */
+.report-view__lens-badge-row {
+  display: flex;
+  justify-content: flex-end;
+}
+.report-view__lens-badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-primary);
+  background-color: var(--report-lens-badge-bg);
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
 }
 
 /* breakdown — 5축 기여(색+기호▲■▼+라벨 병기 · 색만 의미전달 금지). */

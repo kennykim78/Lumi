@@ -30,7 +30,7 @@ export function curiousResultStaticHtml() {
           </div>
           <!-- 푸터: 관계 화면으로 이어지는 CTA 1개 (관계 내용은 이 화면에 없음) -->
           <button style="width:100%;box-sizing:border-box;background:var(--token-good-fg);color:var(--color-bg);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;text-align:center;">나와의 케미 보기</button>
-          <div style="font-size:12px;color:var(--color-text-faint);text-align:center;">관계 분석은 우리 사이 화면에서 볼 수 있어요</div>
+          <div style="font-size:12px;color:var(--color-text-faint);text-align:center;">관계 이야기는 나와의 케미에서 이어져요</div>
         </div>
       </div>`;
 }
