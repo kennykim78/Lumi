@@ -122,7 +122,7 @@ function actionSection(c) {
   return `          <!-- action card -->
           <div style="background:var(--situation-work);border-radius:20px;padding:18px;display:flex;align-items:center;gap:12px;">
             <div style="flex:1;"><div style="font-size:12px;color:var(--color-text-muted);font-weight:600;margin-bottom:3px;">${t('today.action')}</div><div style="font-size:16px;font-weight:600;">${esc(c.ment)}</div></div>
-            <button data-act="copy" style="border:1px solid var(--action-btn-border);background:var(--color-surface);color:var(--color-primary);font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;flex:none;">${t('signal.action.copy')}</button>
+            <button data-act="copy" class="tap-hit" style="border:1px solid var(--action-btn-border);background:var(--color-surface);color:var(--color-primary);font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;flex:none;">${t('signal.action.copy')}</button>
           </div>`;
 }
 

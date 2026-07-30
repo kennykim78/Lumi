@@ -150,7 +150,7 @@ export function datingHtml(ctx) {
           <div style="background:var(--situation-date);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px;">
             <div style="font-size:12px;color:var(--color-text-muted);font-weight:600;">${t('couple.dateFirstTitle')}</div>
             <div style="font-size:16px;line-height:1.5;">"${esc(c.firstLine)}"</div>
-            <button data-act="copy" style="align-self:flex-start;border:1px solid var(--date-firstline-btn-border);background:var(--color-surface);color:var(--illus-rose-label);font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;cursor:pointer;">${esc(c.copyLabel)}</button>
+            <button data-act="copy" class="tap-hit" style="align-self:flex-start;border:1px solid var(--date-firstline-btn-border);background:var(--color-surface);color:var(--illus-rose-label);font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;cursor:pointer;">${esc(c.copyLabel)}</button>
           </div>
           <!-- COMP-PENDING(3c) 슬롯 — 온도·다가가기 2블록(호스트 app.js 주입)을 **첫 문장↔저장 행 사이**에
                둔다(.Lumi_doc/design-requests.md 신축 로그 요청 위치 선반영). 컴프 회신 시 이 위치·스타일 재조정.

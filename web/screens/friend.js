@@ -200,7 +200,7 @@ export function friendHtml(ctx) {
           <div style="background:var(--situation-bond);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px;">
             <div style="font-size:12px;color:var(--color-text-muted);font-weight:600;">${t('today.action')}</div>
             <div style="font-size:16px;line-height:1.5;">${escLines(c.ment)}</div>
-            <button data-act="copy" style="align-self:flex-start;border:1px solid var(--friend-action-btn-border);background:var(--color-surface);color:var(--token-good-fg);font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;cursor:pointer;">${esc(c.copyLabel)}</button>
+            <button data-act="copy" class="tap-hit" style="align-self:flex-start;border:1px solid var(--friend-action-btn-border);background:var(--color-surface);color:var(--token-good-fg);font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;cursor:pointer;">${esc(c.copyLabel)}</button>
           </div>
 
           <!-- 저장 행 카드 슬롯(컴프 3a) — 호스트(app.js)가 SaveRowCard 를 주입(저장 로직 소유). -->

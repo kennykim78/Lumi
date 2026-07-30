@@ -101,7 +101,7 @@ export function roomUnlockHtml(ctx) {
           </div>
           <div style="background:var(--situation-date);border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:12px;">
             <div style="flex:1;"><div style="font-size:12px;color:var(--illus-rose-label);font-weight:600;margin-bottom:3px;">${t('couple.dateFirstTitle')}</div><div style="font-size:14.5px;font-weight:500;line-height:1.4;">${esc(firstLine)}</div></div>
-            <button data-act="copy" style="background:var(--color-surface);color:var(--illus-rose-label);font-size:13px;font-weight:600;padding:9px 15px;border-radius:999px;cursor:pointer;">${t('signal.action.copy')}</button>
+            <button data-act="copy" class="tap-hit" style="background:var(--color-surface);color:var(--illus-rose-label);font-size:13px;font-weight:600;padding:9px 15px;border-radius:999px;cursor:pointer;">${t('signal.action.copy')}</button>
           </div>
         </div>
       </div>`;
