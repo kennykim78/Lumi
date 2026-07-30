@@ -10,7 +10,8 @@
 // 변환 규칙(report-archive.static.js → 이 파일):
 //   · 고정 UI 라벨 → ${t(EXISTING_KEY)} (하드코딩 한글 0 · 불변 #2)
 //   · 인라인 hex 0 — 색/치수는 토큰 변수만
-//   · ‹ / 공유는 <button>(키보드·터치 44px · §7.5 A) — 컴프 스팬 대비 a11y 상향(시각 동일)
+//   · ‹ / 공유는 <button>(키보드 도달) · 터치 타깃은 **단일 기준 48px** — 텍스트 버튼은 .tap,
+//     글리프 단독(‹)은 .tap-hit(::after 히트 확장 · 행 높이 불변). 인라인 44px 는 제거(숫자 2개 금지)
 //
 // ── ctx 계약 ─────────────────────────────────────────────────────
 //   (없음) 헤더 라벨은 전부 t() 고정. 동적 값(상대 표시명·점수·본문)은 본문 슬롯의
@@ -32,11 +33,11 @@ import { t } from '../i18nClient.js';
 export function reportArchiveShellHtml(ctx) {
   const shareable = !ctx || ctx.shareable !== false;
   const shareBtn = shareable
-    ? `<button type="button" data-act="share" class="tap" style="background:none;border:none;font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;padding:11px 4px;min-height:44px;">${t('result.share')}</button>`
+    ? `<button type="button" data-act="share" class="tap" style="background:none;border:none;font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;padding:11px 4px;">${t('result.share')}</button>`
     : `<span style="width:18px;"></span>`;
   return `<div data-subject="pair" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div style="padding:22px 20px 4px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <button type="button" data-act="back" class="tap" aria-label="${t('common.back')}" style="background:none;border:none;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;padding:6px 12px;min-height:44px;">&lsaquo;</button>
+          <button type="button" data-act="back" class="tap-hit" aria-label="${t('common.back')}" style="background:none;border:none;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">&lsaquo;</button>
           <span style="font-size:13px;color:var(--color-text-muted);">${t('report.review.title')}</span>
           ${shareBtn}
         </div>

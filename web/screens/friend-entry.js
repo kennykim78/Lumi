@@ -83,7 +83,7 @@ export function friendEntryHtml(ctx) {
   const c = ctx || {};
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div style="background:linear-gradient(var(--situation-bond),rgba(230,240,226,0));padding:30px 24px 8px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--color-text-muted);">${t('couple.partnerBond')}</span><span style="width:18px;"></span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" class="tap-hit" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--color-text-muted);">${t('couple.partnerBond')}</span><span style="width:18px;"></span></div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:6px;">
             <span style="position:relative;width:66px;height:56px;flex:none;display:inline-block;">${CLOUD_SVG}</span>
             <div style="text-align:center;"><h1 style="font-size:23px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">${t('couple.titleBond')}</h1><div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${t('couple.introBond')}</div></div>
@@ -185,7 +185,7 @@ export function friendEntryPairHtml(ctx) {
       : '';
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div style="background:linear-gradient(var(--situation-bond),rgba(230,240,226,0));padding:30px 24px 8px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--color-text-muted);">${t('couple.partnerBond')}</span><span style="width:18px;"></span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" class="tap-hit" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--color-text-muted);">${t('couple.partnerBond')}</span><span style="width:18px;"></span></div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:6px;">
             <span style="position:relative;width:78px;height:56px;flex:none;display:inline-block;">
               <span style="position:absolute;left:0;top:4px;width:52px;height:44px;display:inline-block;">${CLOUD_A_SVG}</span>

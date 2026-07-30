@@ -46,7 +46,7 @@ function escLines(v) {
 export function dailyPeopleEmptyHtml() {
   return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
         <div style="background:linear-gradient(var(--situation-bored),rgba(237,234,247,0));padding:32px 24px 6px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--color-text-muted);">${t('result.catToday')}</span><span style="width:18px;"></span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" class="tap-hit" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--color-text-muted);">${t('result.catToday')}</span><span style="width:18px;"></span></div>
         </div>
         <div style="padding:14px 24px 28px;display:flex;flex-direction:column;gap:18px;">
           <div style="font-size:15px;font-weight:600;">${t('people.todayTitle')}</div>

@@ -42,8 +42,32 @@ for (const [id, hash, birth, cta] of CASES) {
     const kids = [...header.children];
     const share = header.querySelector('[data-act="share"]');
     const H = header.getBoundingClientRect();
+    // 히트 어리어(::after 확장) 실측 — elementFromPoint 로 **실제 포인터 타깃**을 잡는다.
+    //   getBoundingClientRect 는 박스 크기라 ::after 확장을 반영하지 않는다.
+    const bb = back.getBoundingClientRect();
+    const cx = bb.left + bb.width / 2, cy = bb.top + bb.height / 2;
+    const probe = (dx, dy) => {
+      const el = document.elementFromPoint(cx + dx, cy + dy);
+      return !!(el && (el === back || back.contains(el) || el.closest('[data-act="back"]') === back));
+    };
+    // 중앙에서 ±23px(48/2 − 1) 네 방향이 모두 back 을 가리켜야 48×48 히트 확보
+    const hit48 = probe(0, 0) && probe(-23, 0) && probe(23, 0) && probe(0, -23) && probe(0, 23);
+    // 이웃 침범: 확장된 타깃이 제목/공유를 가리지 않아야 한다
+    const titleEl = kids.find((n) => n !== back && n.tagName === 'SPAN');
+    const shareEl = header.querySelector('[data-act="share"]');
+    const stillHits = (n) => {
+      if (!n) return true;
+      const r = n.getBoundingClientRect();
+      if (!r.width) return true;
+      const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return !!(el && (el === n || n.contains(el)));
+    };
     return {
       kids: kids.length,
+      backBox: `${Math.round(bb.width)}x${Math.round(bb.height)}`,
+      hit48,
+      titleClickable: stillHits(titleEl),
+      shareClickable: stillHits(shareEl),
       tags: kids.map((n) => n.tagName.toLowerCase()).join('+'),
       shareIsDirectChild: share ? share.parentElement === header : null,
       shareRightAligned: share ? Math.abs(share.getBoundingClientRect().right - (H.right - parseFloat(getComputedStyle(header).paddingRight || 0))) < 3 : null,
@@ -54,15 +78,16 @@ for (const [id, hash, birth, cta] of CASES) {
   rows.push([id, r]);
 }
 await br.close(); dev.kill();
-console.log('| 화면 | flex 직계 자식 | 구성 | share 직계 | share 우측정렬 | 헤더 높이 | 판정 |');
-console.log('|---|---|---|---|---|---|---|');
+console.log('| 화면 | flex 자식 | 구성 | share 직계 | back 박스 | 히트48 | 제목 클릭 | 공유 클릭 | 헤더 높이 | 판정 |');
+console.log('|---|---|---|---|---|---|---|---|---|---|');
 let fail = 0;
 for (const [id, r] of rows) {
   if (!r) { console.log(`| ${id} | (헤더 미발견) | - | - | - | - | SKIP |`); continue; }
   const ok = r.kids >= 3 && (r.shareIsDirectChild === null || r.shareIsDirectChild)
-    && (r.shareRightAligned === null || r.shareRightAligned);
+    && (r.shareRightAligned === null || r.shareRightAligned)
+    && r.hit48 && r.titleClickable && r.shareClickable;
   if (!ok) fail += 1;
-  console.log(`| ${id} | ${r.kids} | ${r.tags} | ${r.shareIsDirectChild} | ${r.shareRightAligned} | ${r.headerH}px | ${ok ? 'PASS' : '**FAIL**'} |`);
+  console.log(`| ${id} | ${r.kids} | ${r.tags} | ${r.shareIsDirectChild} | ${r.backBox} | ${r.hit48} | ${r.titleClickable} | ${r.shareClickable} | ${r.headerH}px | ${ok ? 'PASS' : '**FAIL**'} |`);
 }
 console.log(`\n${rows.length - fail} PASS · ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

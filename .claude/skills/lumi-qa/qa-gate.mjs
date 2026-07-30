@@ -117,15 +117,21 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
 const NEWLINE = String.fromCharCode(10);
 const DATA_ACT_FOCUSABLE_TAGS = new Set(["button", "a", "input", "select", "textarea"]);
 const DATA_ACT_EXEMPT = new Set(["share-sheet.js:div:scrim"]);
+/* 번다운 이력 — 줄어들기만 해야 한다(늘면 정책 위반).
+ *   2026-07-29 (6c·6d 웨이브): 22 → 18
+ *     · room-create.js editNickname·editInfo → <button>(role="button" 만 있고 포커스 불가였다)
+ *     · dating.js unlock(3c 티저 오버레이) → <button>
+ *     · room-solo.js qr → **data-region 으로 정정**. 클릭 타깃이 아니라 QR 주입 슬롯이었다
+ *       (app.js 가 role="img"+aria-label 을 부여) — room-waiting.js 는 이미 data-region 을 쓴다.
+ *       ★교훈: `data-act` 이 "클릭 핸들러"만 뜻하지 않고 **슬롯 선택자**로도 쓰였다.
+ *       린트가 슬롯을 버튼으로 바꾸라고 요구하면 안 되므로, 슬롯은 data-region 으로 분리한다. */
 const DATA_ACT_BASELINE = new Set([
-  "dating-entry.js:span:editInfo", "dating.js:div:unlock",
+  "dating-entry.js:span:editInfo",
   "friend-entry.js:div:pickSaved", "friend-entry.js:span:editInfo",
   "friend.js:span:gender",
   "home.js:div:category", "home.js:div:openMeetup", "home.js:div:person",
   "home.js:span:${act}", "home.js:span:createRoom", "home.js:span:enterCode", "home.js:span:morePeople",
   "people-list.js:span:add", "people-list.js:span:filter",
-  "room-create.js:div:editNickname", "room-create.js:span:editInfo",
-  "room-solo.js:div:qr",
   "today-entry.js:div:addHour", "today-entry.js:span:editInfo",
   "today.js:span:addPerson", "work-entry.js:span:editInfo",
 ]);

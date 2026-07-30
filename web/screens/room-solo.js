@@ -56,7 +56,7 @@ export function roomSoloHtml(ctx) {
   const tail = t('summon.selfTail', { zodiac: esc(c.zodiac), element: esc(c.element) });
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div style="background:${head.grad};padding:30px 24px 6px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--color-text-muted);">${t(head.tagKey)}</span><span style="width:18px;"></span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" class="tap-hit" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--color-text-muted);">${t(head.tagKey)}</span><span style="width:18px;"></span></div>
         </div>
         <div style="padding:14px 24px 26px;display:flex;flex-direction:column;gap:18px;">
           <div style="font-size:18px;font-weight:600;letter-spacing:-0.02em;">${t('couple.halfResult')}</div>
@@ -70,7 +70,7 @@ export function roomSoloHtml(ctx) {
           <div data-role="invite" style="background:var(--color-surface);border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:12px;">
             <div style="font-size:13px;color:var(--color-text-muted);">${t('party.codeLabel')}</div>
             <div style="font-family:ui-monospace,Menlo,monospace;font-size:34px;font-weight:500;letter-spacing:0.14em;line-height:1;">${esc(c.code)}</div>
-            <div data-act="qr" style="background:var(--color-surface);border-radius:14px;padding:9px;">
+            <div data-region="qr" style="background:var(--color-surface);border-radius:14px;padding:9px;">
               <svg width="96" height="96" viewBox="0 0 116 116" style="display:block;"><g fill="var(--color-text)"><path d="M8 8h30v30h-30z"/><rect x="14" y="14" width="18" height="18" fill="var(--color-surface)"/><rect x="19" y="19" width="8" height="8"/><path d="M78 8h30v30h-30z"/><rect x="84" y="14" width="18" height="18" fill="var(--color-surface)"/><rect x="89" y="19" width="8" height="8"/><path d="M8 78h30v30h-30z"/><rect x="14" y="84" width="18" height="18" fill="var(--color-surface)"/><rect x="19" y="89" width="8" height="8"/><rect x="50" y="10" width="6" height="6"/><rect x="60" y="10" width="6" height="6"/><rect x="50" y="20" width="6" height="6"/><rect x="66" y="24" width="6" height="6"/><rect x="10" y="50" width="6" height="6"/><rect x="20" y="50" width="6" height="6"/><rect x="10" y="62" width="6" height="6"/><rect x="24" y="66" width="6" height="6"/><rect x="50" y="50" width="6" height="6"/><rect x="62" y="50" width="6" height="6"/><rect x="72" y="56" width="6" height="6"/><rect x="88" y="52" width="6" height="6"/><rect x="98" y="60" width="6" height="6"/><rect x="52" y="62" width="6" height="6"/><rect x="60" y="72" width="6" height="6"/><rect x="74" y="72" width="6" height="6"/><rect x="86" y="78" width="6" height="6"/><rect x="98" y="88" width="6" height="6"/><rect x="52" y="86" width="6" height="6"/><rect x="66" y="90" width="6" height="6"/><rect x="78" y="96" width="6" height="6"/><rect x="90" y="98" width="6" height="6"/><rect x="60" y="100" width="6" height="6"/></g></svg>
             </div>
             <button data-act="shareInvite" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:15px;font-weight:600;padding:14px;border-radius:999px;cursor:pointer;margin-top:2px;">${t('party.shareLink')}</button>
@@ -97,7 +97,7 @@ export function mountRoomSolo(container, ctx, handlers = {}) {
   wire('[data-act="back"]', handlers.onBack);
   wire('[data-act="shareInvite"]', handlers.onShareInvite);
   return {
-    qrHost: container.querySelector('[data-act="qr"]'),
+    qrHost: container.querySelector('[data-region="qr"]'),
     inviteEl: container.querySelector('[data-role="invite"]'),
   };
 }
