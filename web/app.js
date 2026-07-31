@@ -3106,7 +3106,42 @@ async function bondFriendshipSections({ score, sortedKey, ctx, rax, partnerName,
  * @param {string|null} situation
  * @param {{onBack?:()=>void}} [opts] 6d 컴프 모듈의 '‹' 뒤로(rv.back) 훅
  */
+/**
+ * ①-안2(2026-07-29) — 폴러 자동 전환의 **위치·포커스 보존 + 공지**.
+ *
+ * 문제: 상대 합류를 폴러가 감지하면 사용자 조작 0회로 뷰가 교체된다(해금의 의도된 동작).
+ *   그때 `replaceChildren` 이 포커스 보유 노드를 떼어 `activeElement` 가 BODY 로 떨어지고,
+ *   화면이 길면 스크롤도 0 으로 튄다(실측 date 272 → 0 · bond 는 화면이 짧아 드러나지 않았을 뿐).
+ *
+ * ★순서 고정: **scrollY 복원 → 포커스**. 반대로 하면 브라우저가 포커스 대상으로 스크롤을 다시
+ *   끌어간다. 안전을 위해 `focus({preventScroll:true})` 도 함께 쓴다(두 겹 방어).
+ * ★포커스 대상은 `tabindex="-1"` 을 가진 **실제 헤딩**이어야 한다 — 6c 의 `‹` 같은 비포커스
+ *   요소를 대상으로 쓰면 `focus()` 가 조용히 실패해 "보존됐다" 는 거짓 통과가 난다.
+ * ★공지: 스크롤이 제자리로 복원되면 **위치는 같은데 내용이 바뀌어 있다.** 헤딩 포커스만으로는
+ *   스크린리더에게만 전달되므로 토스트(role=status·aria-live=polite)로 시각 사용자도 알게 한다.
+ *
+ * @param {number} scrollBefore 전환 직전 window.scrollY
+ * @param {HTMLElement|null} heading 포커스 착지 헤딩(tabindex=-1)
+ */
+function restoreAfterAutoSwap(scrollBefore, heading) {
+  const se = document.scrollingElement || document.documentElement;
+  // ★두 번 적용한다(즉시 + 다음 프레임). replaceChildren 직후에는 새 내용의 레이아웃이 아직
+  //   계산되지 않아 문서가 짧게 잡히고, 그 상태에서 복원하면 브라우저가 **0 으로 클램프**한다
+  //   (실측: date 272 → 0 · bond 는 스페이서로 문서가 길어 우연히 통과했다).
+  const apply = () => {
+    se.scrollTop = scrollBefore;                        // ① 위치 먼저
+    if (heading && typeof heading.focus === 'function') {
+      heading.focus({ preventScroll: true });           // ② 그다음 포커스(스크롤 재유발 차단)
+    }
+  };
+  apply();
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(apply);
+  toast(t('couple.unlockedNotice'));                    // ③ 공지 1줄(시각+SR)
+}
+
 async function softRevealFull(room, resultSlot, situation, opts = {}) {
+  // 전환 전 상태 캡처 — replaceChildren 이 일어나기 **전**이어야 한다.
+  const scrollBefore = Math.round(window.scrollY);
   const people = peopleFromRaw(room.members || []);
   let selfP = people.find((p) => p.id === room.hostId) || people[0];
   let partnerP = people.find((p) => selfP && p.id !== selfP.id) || people[1];
@@ -3171,6 +3206,7 @@ async function softRevealFull(room, resultSlot, situation, opts = {}) {
     if (bondMount && bondMount.bodySlot) bondMount.bodySlot.replaceChildren(...bondSections);
     else bondHost.append(...bondSections); // 슬롯 부재(비정상) 폴백 — 콘텐츠 유실 0
     resultSlot.replaceChildren(bondHost);
+    restoreAfterAutoSwap(scrollBefore, bondMount && bondMount.heading);
   } else {
     // R3 step4 — 소개팅(date)·직접진입(default) 해금 = 컴프 6d(room-unlock) 바인드 모듈.
     //   해금 배지(couple.unlocked)·쌍 마스코트·점수/등급·오늘 한 줄·케미 5축·첫 문장(복사)을 컴프가 소유.
@@ -3183,7 +3219,7 @@ async function softRevealFull(room, resultSlot, situation, opts = {}) {
     const firstLine = t('couple.dateFirstLine');
 
     const unlockHost = el('div', 'screen-bleed'); // 컴프 풀블리드 해금 결과 → .app 거터 탈출
-    mountRoomUnlock(
+    const dateMount = mountRoomUnlock(
       unlockHost,
       {
         partnerName: partnerP.nickname, // 표시명만(생일·원시 id 미노출 · 프라이버시)
@@ -3208,6 +3244,7 @@ async function softRevealFull(room, resultSlot, situation, opts = {}) {
       }
     );
     resultSlot.replaceChildren(unlockHost);
+    restoreAfterAutoSwap(scrollBefore, dateMount && dateMount.heading);
   }
   markCoreComplete(); // 풀버전 해금 = 궁합 결과 도달 → drop_off 해제
 }

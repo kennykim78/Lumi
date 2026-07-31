@@ -26,7 +26,9 @@
 //                         렌더한다. 캘러가 그 슬롯을 채운다.
 //                         ★A안 계약: 이 모듈은 **크롬만 공유**한다 — 카테고리 전용 분기를 여기에 넣지 마라.
 //                         (친목 해금은 우정 섹션을 슬롯에 주입 · 소개팅은 기본 본문 사용)
-//   mountRoomUnlock 반환값 `{ bodySlot }` 으로 주입 대상을 받는다.
+//   mountRoomUnlock 반환값 `{ bodySlot, heading }` 으로 주입 대상·포커스 대상을 받는다.
+//   ★ heading = 해금 배지를 **<h2 tabindex="-1">** 로 승격한 것(시각 동일 · margin:0 로 기본값 상쇄).
+//     폴러가 사용자 조작 없이 뷰를 갈아끼울 때 포커스가 BODY 로 떨어지는 걸 막는 착지점이다.
 //
 // mountRoomUnlock(container, ctx, handlers): innerHTML → data-act 배선.
 //   handlers = { onBack, onShare, onCopy }. (onCopy = 첫 문장 복사 · 로컬.) 여기선 호출만.
@@ -86,7 +88,7 @@ export function roomUnlockHtml(ctx) {
           <div style="display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" class="tap-hit" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--color-text-muted);">${t(head.tagKey)}</span><button type="button" data-act="share" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;">${t('result.share')}</button></div>
         </div>
         <div style="padding:8px 24px 26px;display:flex;flex-direction:column;gap:18px;">
-          <div style="display:inline-flex;align-self:center;align-items:center;gap:8px;background:var(--token-good-bg);color:var(--element-wood);font-size:13px;font-weight:600;padding:8px 16px;border-radius:999px;"><span style="width:16px;height:16px;border-radius:50%;background:var(--element-wood);display:inline-flex;align-items:center;justify-content:center;"><span style="width:6px;height:3px;border-left:2px solid var(--color-on-primary);border-bottom:2px solid var(--color-on-primary);transform:rotate(-45deg);margin-top:-1px;"></span></span>${t('couple.unlocked')}</div>
+          <h2 data-region="unlock-heading" tabindex="-1" style="margin:0;font-size:13px;display:inline-flex;align-self:center;align-items:center;gap:8px;background:var(--token-good-bg);color:var(--element-wood);font-size:13px;font-weight:600;padding:8px 16px;border-radius:999px;"><span style="width:16px;height:16px;border-radius:50%;background:var(--element-wood);display:inline-flex;align-items:center;justify-content:center;"><span style="width:6px;height:3px;border-left:2px solid var(--color-on-primary);border-bottom:2px solid var(--color-on-primary);transform:rotate(-45deg);margin-top:-1px;"></span></span>${t('couple.unlocked')}</h2>
           <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
             <span style="position:relative;width:132px;height:74px;display:inline-block;">
               <span style="position:absolute;left:6px;top:12px;width:56px;height:56px;display:inline-block;"><svg viewBox="0 0 54 54" width="56" height="56"><rect x="46" y="0" width="8" height="8" rx="1.5" transform="rotate(45 50 4)" fill="var(--element-earth)"/><circle cx="26" cy="28" r="21" fill="var(--mascot-moon-body)"/><path d="M16 25 Q20 30 24 25" fill="none" stroke="var(--mascot-moon-ink)" stroke-width="2" stroke-linecap="round"/><path d="M30 25 Q34 30 38 25" fill="none" stroke="var(--mascot-moon-ink)" stroke-width="2" stroke-linecap="round"/><ellipse cx="15.5" cy="33" rx="3.5" ry="2" fill="var(--mascot-moon-cheek)"/><ellipse cx="38.5" cy="33" rx="3.5" ry="2" fill="var(--mascot-moon-cheek)"/><path d="M22 33 Q26 38 30 33" fill="none" stroke="var(--mascot-moon-ink)" stroke-width="2" stroke-linecap="round"/></svg></span>
@@ -119,7 +121,7 @@ ${c.bodySlot
  * @param {HTMLElement} container
  * @param {object} ctx roomUnlockHtml ctx 계약
  * @param {{onBack?:Function,onShare?:Function,onCopy?:Function}} [handlers]
- * @returns {{bodySlot: HTMLElement|null}} ctx.bodySlot 일 때 주입 대상 슬롯
+ * @returns {{bodySlot: HTMLElement|null, heading: HTMLElement|null}} 본문 슬롯 · 포커스 착지 헤딩
  */
 export function mountRoomUnlock(container, ctx, handlers = {}) {
   container.innerHTML = roomUnlockHtml(ctx);
@@ -131,5 +133,8 @@ export function mountRoomUnlock(container, ctx, handlers = {}) {
   wire('[data-act="share"]', handlers.onShare);
   wire('[data-act="copy"]', handlers.onCopy);
   // 캘러가 본문을 채울 슬롯(ctx.bodySlot 일 때만 존재). 없으면 null → 기본 본문 사용 중.
-  return { bodySlot: container.querySelector('[data-slot="body"]') };
+  return {
+    bodySlot: container.querySelector('[data-slot="body"]'),
+    heading: container.querySelector('[data-region="unlock-heading"]'),
+  };
 }

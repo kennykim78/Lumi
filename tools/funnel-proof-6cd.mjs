@@ -135,15 +135,36 @@ async function auditHost(browser, situation) {
   // ── ① 동의 없는 화면 전환: 폴러 해금 직전 상태를 사용자 상태로 만들어 둔다.
   //     스크롤을 내리고 포커스를 실제 요소에 준 뒤, 합류를 주입해 자동 전환을 유발.
   const focusSeed = await page.evaluate(() => {
-    window.scrollTo(0, Math.max(0, document.body.scrollHeight - window.innerHeight));
+    // ★bond 는 6c 반쪽 화면이 짧아 스크롤이 0 이라 소실이 **드러나지 않는다**(안전의 증거가 아니라
+    //   측정 불가의 증거). 그래서 스페이서를 넣어 인위적으로 길게 만든 뒤 잰다 — 두 분기를 같은
+    //   조건(스크롤 있음)에서 비교해야 ①축이 닫힌다.
+    // ★스크롤 시딩은 **되읽어 확인될 때까지** 한다. 계산값(scrollHeight-innerHeight)을 한 번 쓰고
+    //   마는 방식은 렌더가 덜 끝난 시점에 0 을 넣고 "스크롤 없음"으로 오독한다(QR 등 비동기 블록).
+    //   1) 큰 값으로 밀어 브라우저가 클램프하게 하고 2) 그래도 0 이면 스페이서를 넣어 강제로 길게 만든다.
+    const se = document.scrollingElement || document.documentElement;
     // ★ 포커스 가능한 요소만 고른다. 6c 모듈의 '‹' 는 <span data-act="back"> 이라 focus() 가
     //   조용히 실패한다(tabindex 없음) → 그걸 시드로 쓰면 "포커스 소실 없음"이 위양성이 된다.
     const focusable = [...document.querySelectorAll('button, input, select, textarea, a[href], [tabindex]')]
       .filter((n) => n.offsetParent !== null);
-    if (focusable[0]) focusable[0].focus();
+    // ★순서 주의(하네스 자신도 같은 함정에 빠졌었다): **포커스 → 스크롤** 이어야 한다.
+    //   스크롤을 먼저 주고 focus() 를 부르면 브라우저가 포커스 대상(상단 back 버튼)을 보이게
+    //   하려고 **스크롤을 0 으로 되끈다** → 시딩이 0 으로 되읽혀 "측정 불가"가 계속 났다.
+    if (focusable[0]) focusable[0].focus({ preventScroll: true });
+    se.scrollTop = 99999;                       // 큰 값 → 브라우저가 클램프
+    if (se.scrollTop === 0) {                   // 그래도 0 이면 강제로 길게
+      const sp = document.createElement('div');
+      sp.id = '__scrollSpacer';
+      sp.style.height = '600px';
+      document.body.appendChild(sp);
+      se.scrollTop = 99999;
+    }
     return {
       focusableCount: focusable.length,
       seed: focusable[0] ? `${focusable[0].tagName}.${(focusable[0].className || '').split(' ')[0]}` : 'none',
+      spacer: !!document.getElementById('__scrollSpacer'),
+      // ★세팅한 스크롤을 **같은 evaluate 안에서 되읽는다.** 안 읽으면 "스크롤이 0인데 보존됐다"가
+      //   PASS 로 새어나간다(측정 불가를 성공으로 오독 — 이 하네스에서 두 번 겪은 유형).
+      seeded: Math.round((document.scrollingElement || document.documentElement).scrollTop),
       backIsFocusable: [...document.querySelectorAll('[data-act="back"]')]
         .filter((n) => n.offsetParent !== null)
         .every((n) => n.tabIndex >= 0 || n.tagName === 'BUTTON' || n.tagName === 'A'),
@@ -151,7 +172,7 @@ async function auditHost(browser, situation) {
   });
   await page.waitForTimeout(200);
   const beforeSwap = await page.evaluate(() => ({
-    scrollY: Math.round(window.scrollY),
+    scrollY: Math.round((document.scrollingElement || document.documentElement).scrollTop),
     active: document.activeElement ? `${document.activeElement.tagName}${document.activeElement.dataset && document.activeElement.dataset.act ? `[data-act=${document.activeElement.dataset.act}]` : ''}` : 'none',
     activeConnected: document.activeElement ? document.activeElement.isConnected : false,
   }));
@@ -166,17 +187,44 @@ async function auditHost(browser, situation) {
       });
     }, [BASE, roomId]);
   }
-  await page.waitForTimeout(6500); // 폴링 간격 + 해금 렌더
+  await page.waitForTimeout(3200); // 폴링 간격 + 해금 렌더(토스트 2.5s 소멸 전에 읽어야 한다)
 
   const afterSwap = await page.evaluate(() => ({
-    scrollY: Math.round(window.scrollY),
+    scrollY: Math.round((document.scrollingElement || document.documentElement).scrollTop),
     active: document.activeElement ? document.activeElement.tagName : 'none',
     bodyFocus: document.activeElement === document.body,
+    activeIsHeading: !!(document.activeElement && document.activeElement.matches('[data-region="unlock-heading"]')),
+    // 전환 후 문서가 짧아지면 브라우저가 클램프한다 — "복원 실패"와 "복원 불가"를 구분하려면
+    // 전환 후 **최대 스크롤**을 함께 봐야 한다.
+    maxScroll: Math.max(0, (document.scrollingElement || document.documentElement).scrollHeight - window.innerHeight),
+    // ③ 공지 — 토스트(role=status · aria-live=polite). 자동 소멸 2.5s 이라 전환 직후에만 잡힌다.
+    notice: (() => {
+      const h = document.querySelector('.feedback-toast-host');
+      const item = h && h.querySelector('.feedback-toast');
+      return { live: h ? h.getAttribute('aria-live') : null, role: item ? item.getAttribute('role') : null,
+        text: item ? item.innerText.trim().slice(0, 40) : '' };
+    })(),
   }));
   const unlocked = await affordance(page);
   const unlockedBody = await page.evaluate(() => /해금|열렸|케미|우정|지수/.test(document.body.innerText));
 
-  note(`[host ${situation}] ① 자동 전환 — scrollY ${beforeSwap.scrollY} → ${afterSwap.scrollY} · focus ${beforeSwap.active} → ${afterSwap.active}(body=${afterSwap.bodyFocus})`,
+  if (focusSeed.seeded === 0) {
+    note(`[host ${situation}] ① scrollY 보존 — **측정 불가**(스크롤 세팅이 0으로 되읽힘)`,
+      `bodySH 대비 뷰포트가 크거나 앱이 상단으로 되돌린다 — 이 조건에선 소실 여부를 알 수 없다`);
+  } else {
+    // 전환 후 문서가 짧아 그만큼 못 내려가는 건 **복원 실패가 아니라 물리적 상한**이다.
+    //   기대값 = min(전환 전 위치, 전환 후 최대 스크롤).
+    const want = Math.min(beforeSwap.scrollY, afterSwap.maxScroll);
+    check(`[host ${situation}] ① 자동 전환 — scrollY 보존(상한 감안)`, afterSwap.scrollY === want,
+      `세팅 ${focusSeed.seeded} · 전환전 ${beforeSwap.scrollY} → 전환후 ${afterSwap.scrollY} `
+      + `(전환후 최대 ${afterSwap.maxScroll} · 기대 ${want})${focusSeed.spacer ? ' · 스페이서' : ''}`);
+  }
+  check(`[host ${situation}] ① 공지 — 토스트(role=status·aria-live=polite)`,
+    afterSwap.notice.live === 'polite' && afterSwap.notice.role === 'status' && !!afterSwap.notice.text,
+    JSON.stringify(afterSwap.notice));
+  check(`[host ${situation}] ① 자동 전환 — 포커스가 BODY 로 떨어지지 않음`, !afterSwap.bodyFocus,
+    `${beforeSwap.active} → ${afterSwap.active}${afterSwap.activeIsHeading ? '(헤딩 ✓)' : ''}`);
+  note(`[host ${situation}] ① 상세 — scrollY ${beforeSwap.scrollY} → ${afterSwap.scrollY} · focus ${beforeSwap.active} → ${afterSwap.active}(body=${afterSwap.bodyFocus})`,
     `해금본문=${unlockedBody} · 사용자 탭 0회 · 폴링 get +${room.get - beforePoll.get} · 포커스가능 ${focusSeed.focusableCount}개(시드 ${focusSeed.seed}) · 6c back 포커스가능=${focusSeed.backIsFocusable}`);
 
   // ── ③ 되돌릴 수 있는가 — 2번과 동일 축.
