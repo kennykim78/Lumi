@@ -4,7 +4,8 @@ export function roomUnlockStaticHtml() {
           <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:24px;color:var(--color-text-muted);line-height:1;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">오늘 소개팅 궁합</span><span style="font-size:13px;color:var(--color-primary);font-weight:600;">공유</span></div>
         </div>
         <div style="padding:8px 24px 26px;display:flex;flex-direction:column;gap:18px;">
-          <div style="display:inline-flex;align-self:center;align-items:center;gap:8px;background:var(--token-good-bg);color:var(--element-wood);font-size:13px;font-weight:600;padding:8px 16px;border-radius:999px;"><span style="width:16px;height:16px;border-radius:50%;background:var(--element-wood);display:inline-flex;align-items:center;justify-content:center;"><span style="width:6px;height:3px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg);margin-top:-1px;"></span></span>둘의 케미가 완성됐어요!</div>
+          <!-- heading(h2) · 해금 배지 — 이 화면의 제목 역할 · 폴링 해금 시 포커스 착지점 (WCAG 2.4.6 / 2.4.3) · 시각 스펙 불변 -->
+          <div data-heading-level="h2" style="display:inline-flex;align-self:center;align-items:center;gap:8px;background:var(--token-good-bg);color:var(--element-wood);font-size:13px;font-weight:600;padding:8px 16px;border-radius:999px;"><span style="width:16px;height:16px;border-radius:50%;background:var(--element-wood);display:inline-flex;align-items:center;justify-content:center;"><span style="width:6px;height:3px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg);margin-top:-1px;"></span></span>둘의 케미가 완성됐어요!</div>
           <!-- 페어 마스코트 + 점수 -->
           <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
             <span style="position:relative;width:132px;height:74px;display:inline-block;">

@@ -92,6 +92,10 @@ export function declarations(html, tokens) {
   for (const m of html.matchAll(/\b(fill|stroke)="([^"]*)"/g)) {
     out.push(normHex(resolve(`${m[1]}:${m[2]}`, tokens)));
   }
+  // ★ data-* = 컴프가 싣는 **의미 표시**(예: RC4-1 data-heading-level="h2").
+  //   style 만 보면 "픽셀 변화 0 요청"으로 들어온 의미 주석이 통째로 눈에 안 보인다 —
+  //   0 불일치가 곧 충실이라는 착각이 여기서 난다. 값까지 포함해 센다.
+  for (const m of html.matchAll(/\b(data-[\w-]+)="([^"]*)"/g)) out.push(`@${m[1]}=${m[2]}`);
   return out;
 }
 
