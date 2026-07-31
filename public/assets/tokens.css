@@ -221,6 +221,7 @@
   --report-lens-body:        #5C5F72; /* 6h 렌즈 본문 1~2줄 */
   --report-lens-badge-bg:    #E7EAF6; /* 6h 국면 배지 bg(우측 정렬) */
   --share-mascot-partner-cheek: #5FA98D; /* 6h·6i 쌍 마스코트 우측(상대) 볼 */
+  --room-qr-box-border:      #F1EEE8; /* 6c 참여 QR 흰 박스 외곽(카드보다 한 단계 옅음) */
 }
 
 /**
@@ -321,6 +322,7 @@
     --report-icon-rose-accent: #C9A9C4;
     --report-dialog-do-bg: var(--color-surface-alt); --report-dialog-avoid-bg: var(--color-surface-alt);
     --report-hero-card-border: var(--color-border); --share-mascot-partner-cheek: #5FA98D;
+  --room-qr-box-border: var(--color-border);
   --report-meta-faint: #C4BFB6;
   --report-lens-bg: var(--color-surface-alt); --report-lens-border: var(--color-border);
   --report-lens-title: #A9B0D8; --report-lens-body: var(--color-text-muted);
@@ -414,6 +416,7 @@
   --report-icon-rose-accent: #C9A9C4;
   --report-dialog-do-bg: var(--color-surface-alt); --report-dialog-avoid-bg: var(--color-surface-alt);
   --report-hero-card-border: var(--color-border); --share-mascot-partner-cheek: #5FA98D;
+  --room-qr-box-border: var(--color-border);
   --report-meta-faint: #C4BFB6;
   --report-lens-bg: var(--color-surface-alt); --report-lens-border: var(--color-border);
   --report-lens-title: #A9B0D8; --report-lens-body: var(--color-text-muted);

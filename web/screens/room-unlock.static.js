@@ -17,21 +17,21 @@ export function roomUnlockStaticHtml() {
           </div>
           <p style="margin:0;font-size:15px;line-height:1.6;text-align:center;color:var(--color-text);">오늘은 먼저 말 걸기 좋은 날 — 취향이 겹치는 대화로 시작해봐요</p>
           <!-- 잘 맞는 5가지 -->
-          <div style="background:var(--color-surface);border-radius:20px;padding:20px;">
+          <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:20px;">
             <div style="font-size:15px;font-weight:600;margin-bottom:6px;">잘 맞는 5가지</div>
             <div style="font-size:12.5px;color:var(--color-text-faint);line-height:1.55;margin-bottom:14px;">대화·취향·에너지·가치관·거리감 다섯 갈래로 봤어요</div>
             <div style="display:flex;flex-direction:column;gap:12px;">
-              <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:var(--color-text-muted);width:44px;">대화</span><span style="flex:1;height:7px;background:var(--color-surface-alt);border-radius:999px;position:relative;"><span style="position:absolute;left:0;top:0;bottom:0;width:90%;background:var(--element-wood);border-radius:999px;"></span></span></div>
-              <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:var(--color-text-muted);width:44px;">취향</span><span style="flex:1;height:7px;background:var(--color-surface-alt);border-radius:999px;position:relative;"><span style="position:absolute;left:0;top:0;bottom:0;width:82%;background:var(--element-wood);border-radius:999px;"></span></span></div>
-              <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:var(--color-text-muted);width:44px;">에너지</span><span style="flex:1;height:7px;background:var(--color-surface-alt);border-radius:999px;position:relative;"><span style="position:absolute;left:0;top:0;bottom:0;width:74%;background:var(--element-earth);border-radius:999px;"></span></span></div>
-              <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:var(--color-text-muted);width:44px;">가치관</span><span style="flex:1;height:7px;background:var(--color-surface-alt);border-radius:999px;position:relative;"><span style="position:absolute;left:0;top:0;bottom:0;width:68%;background:var(--element-earth);border-radius:999px;"></span></span></div>
-              <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:var(--color-text-muted);width:44px;">거리감</span><span style="flex:1;height:7px;background:var(--color-surface-alt);border-radius:999px;position:relative;"><span style="position:absolute;left:0;top:0;bottom:0;width:78%;background:var(--element-wood);border-radius:999px;"></span></span></div>
+              <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:var(--color-text-muted);width:44px;">대화</span><span style="flex:1;height:7px;background:var(--color-surface-alt);border-radius:999px;position:relative;overflow:hidden;"><span style="position:absolute;left:0;top:0;bottom:0;width:90%;background:var(--element-wood);border-radius:999px;"></span></span></div>
+              <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:var(--color-text-muted);width:44px;">취향</span><span style="flex:1;height:7px;background:var(--color-surface-alt);border-radius:999px;position:relative;overflow:hidden;"><span style="position:absolute;left:0;top:0;bottom:0;width:82%;background:var(--element-wood);border-radius:999px;"></span></span></div>
+              <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:var(--color-text-muted);width:44px;">에너지</span><span style="flex:1;height:7px;background:var(--color-surface-alt);border-radius:999px;position:relative;overflow:hidden;"><span style="position:absolute;left:0;top:0;bottom:0;width:74%;background:var(--element-earth);border-radius:999px;"></span></span></div>
+              <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:var(--color-text-muted);width:44px;">가치관</span><span style="flex:1;height:7px;background:var(--color-surface-alt);border-radius:999px;position:relative;overflow:hidden;"><span style="position:absolute;left:0;top:0;bottom:0;width:68%;background:var(--element-earth);border-radius:999px;"></span></span></div>
+              <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:var(--color-text-muted);width:44px;">거리감</span><span style="flex:1;height:7px;background:var(--color-surface-alt);border-radius:999px;position:relative;overflow:hidden;"><span style="position:absolute;left:0;top:0;bottom:0;width:78%;background:var(--element-wood);border-radius:999px;"></span></span></div>
             </div>
           </div>
           <!-- 첫 문장 추천 -->
           <div style="background:var(--situation-date);border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:12px;">
             <div style="flex:1;"><div style="font-size:12px;color:var(--illus-rose-label);font-weight:600;margin-bottom:3px;">첫 문장 추천</div><div style="font-size:14.5px;font-weight:500;line-height:1.4;">주말엔 보통 뭐 하면서 쉬세요?</div></div>
-            <button style="background:var(--color-surface);color:var(--illus-rose-label);font-size:13px;font-weight:600;padding:9px 15px;border-radius:999px;cursor:pointer;">복사</button>
+            <button style="border:1px solid var(--date-firstline-btn-border);background:var(--color-surface);color:var(--illus-rose-label);font-size:13px;font-weight:600;padding:9px 15px;border-radius:999px;cursor:pointer;flex:none;">복사</button>
           </div>
         </div>
       </div>`;
