@@ -296,6 +296,46 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
   }
 }
 
+// 10. ment 셀 내부 정합 — `line` 이 인용한 대사 == `copy`(클립보드 문장) ----
+//    ★왜(2026-07-29 실사고): `scenario.*.ment` 셀은 `line` 이 **"이 말을 보내세요"** 라고 지시하며
+//      따옴표로 대사를 인용하고, `copy` 가 그 대사를 클립보드에 넣는다. 두 값이 갈리면
+//      **읽는 문장과 복사되는 문장이 달라진다.**
+//      실제로 `copy` 2셀을 directive 로 재집필하면서 `line` 의 인용을 안 고쳐 24/24 → 22/24 로 깨졌다.
+//      ko 3b 는 현재 `copy` 를 표시하니 당장 안 보이지만, 폴백·`line` 우선 경로(1d·3a)에서 드러난다.
+//      기존 게이트 어디도 **두 필드의 관계**를 재지 않아 조용히 통과했다.
+//    판정: `line` 에 따옴표 인용이 있는데 그중 어느 것도 `copy` 와 같지 않으면 위반.
+//      · ko → FAIL(출시 로케일 · 원래 24/24 였다) · 그 외 로케일 → 계수만(스텁이라 인용 자체가 드물다)
+{
+  const sdir = join(ROOT, "content");
+  if (!existsSync(sdir)) add("SKIP", "ment pairing", "no content/ yet");
+  else {
+    const bad = [];
+    let checked = 0;
+    for (const loc of readdirSync(sdir).filter((d) => statSync(join(sdir, d)).isDirectory())) {
+      const fp = join(sdir, loc, "scenario.json");
+      if (!existsSync(fp)) continue;
+      let data; try { data = JSON.parse(readFileSync(fp, "utf8")); } catch { continue; }
+      for (const [cat, node] of Object.entries(data)) {
+        const cells = node && node.ment;
+        if (!Array.isArray(cells)) continue;
+        cells.forEach((c, i) => {
+          if (!c || typeof c !== "object") return;
+          const quotes = String(c.line || "").match(/["“]([^"”]+)["”]/g) || [];
+          if (!quotes.length) return;
+          checked += 1;
+          const inner = quotes.map((q) => q.slice(1, -1).trim());
+          if (inner.some((q) => q === String(c.copy || "").trim())) return;
+          if (loc === "ko") bad.push(`ko/scenario.json:${cat}.ment[${i}] line 인용 "${inner[0]}" ≠ copy "${c.copy}"`);
+        });
+      }
+    }
+    add(bad.length ? "FAIL" : "PASS", "ment pairing",
+      bad.length ? `${bad.length} 셀에서 line 인용 ≠ copy(읽는 문장과 복사 문장이 다름)`
+        : `line 인용 ↔ copy 정합 (${checked} 셀 검사)`,
+      bad.slice(0, 6).join(NEWLINE));
+  }
+}
+
 // 7. Golden lint (A-3 · 골든 v1.3 §5~§14) — 요약 1행 ---------------------
 //    상세 리포트: node .claude/skills/lumi-qa/golden-lint.mjs
 //    ★ 판정은 항상 WARN 이하 — 골든 §5·§13-4③ 이 "적용 범위 = 신규·증량 셀부터,
