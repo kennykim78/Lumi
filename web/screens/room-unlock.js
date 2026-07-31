@@ -69,7 +69,7 @@ function defaultAxes() {
 /* 축 막대 한 줄(pct clamp 0..100). */
 function axisRow(a) {
   const pct = Math.max(0, Math.min(100, Number(a && a.pct) || 0));
-  return `<div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:var(--color-text-muted);width:44px;">${esc(a && a.label)}</span><span style="flex:1;height:7px;background:var(--color-surface-alt);border-radius:999px;position:relative;"><span style="position:absolute;left:0;top:0;bottom:0;width:${pct}%;background:${(a && a.colorVar) || 'var(--element-wood)'};border-radius:999px;"></span></span></div>`;
+  return `<div style="display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:var(--color-text-muted);width:44px;">${esc(a && a.label)}</span><span style="flex:1;height:7px;background:var(--color-surface-alt);border-radius:999px;position:relative;overflow:hidden;"><span style="position:absolute;left:0;top:0;bottom:0;width:${pct}%;background:${(a && a.colorVar) || 'var(--element-wood)'};border-radius:999px;"></span></span></div>`;
 }
 
 /**
@@ -101,16 +101,14 @@ export function roomUnlockHtml(ctx) {
           <p style="margin:0;font-size:15px;line-height:1.6;text-align:center;color:var(--color-text);">${esc(c.line)}</p>
 ${c.bodySlot
         ? `<div data-slot="body" style="display:flex;flex-direction:column;gap:18px;"></div>`
-        : `          <div style="background:var(--color-surface);border-radius:20px;padding:20px;">
-            <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:16px;">
-              <div style="font-size:15px;font-weight:600;">${t('signal.dateChemi.title')}</div>
-              <div class="t-caption t-muted">${t('signal.dateChemi.caption')}</div>
-            </div>
+        : `          <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:20px;">
+            <div style="font-size:15px;font-weight:600;margin-bottom:6px;">${t('signal.dateChemi.title')}</div>
+            <div style="font-size:12.5px;color:var(--color-text-faint);line-height:1.55;margin-bottom:14px;">${t('signal.dateChemi.caption')}</div>
             <div style="display:flex;flex-direction:column;gap:12px;">${axes}</div>
           </div>
           <div style="background:var(--situation-date);border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:12px;">
             <div style="flex:1;"><div style="font-size:12px;color:var(--illus-rose-label);font-weight:600;margin-bottom:3px;">${t('couple.dateFirstTitle')}</div><div style="font-size:14.5px;font-weight:500;line-height:1.4;">${esc(firstLine)}</div></div>
-            <button data-act="copy" class="tap-hit" style="background:var(--color-surface);color:var(--illus-rose-label);font-size:13px;font-weight:600;padding:9px 15px;border-radius:999px;cursor:pointer;">${t('signal.action.copy')}</button>
+            <button data-act="copy" class="tap-hit" style="border:1px solid var(--date-firstline-btn-border);background:var(--color-surface);color:var(--illus-rose-label);font-size:13px;font-weight:600;padding:9px 15px;border-radius:999px;cursor:pointer;flex:none;">${t('signal.action.copy')}</button>
           </div>`}
         </div>
       </div>`;

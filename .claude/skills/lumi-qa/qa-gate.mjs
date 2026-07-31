@@ -22,6 +22,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runGoldenLint, summarize as summarizeGolden, L7_CONTENT_SLOTS } from "./golden-lint.mjs";
 import { findMismatches, extractMarkupBlocks } from "../../../tools/markup-wellformed.mjs";
+import { PAIRS as COMP_PAIRS, compareBind, loadTokens as loadCompTokens } from "../../../tools/comp-mirror-diff.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const FAST = process.argv.includes("--fast");
@@ -234,6 +235,25 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
           : "모든 data-act 요소가 키보드 도달 가능",
       (dataActNew.length ? dataActNew : dataActLegacy).slice(0, 8).join(NEWLINE)
     );
+    // 컴프 충실도 — 등록된 (미러 ↔ 바인드) 쌍에서 리터럴 선언 유실/이탈.
+    //   ★ 미러(`*.static.js`)는 런타임 import 0 이라 미러만 고치면 화면은 안 고쳐진다.
+    //   실제 결함은 바인드 모듈에 있고, 6c·6d 에서 카드 외곽선·overflow·flex:none 12건이
+    //   눈으로는 안 보이는 채 빠져 있었다. 재정렬을 끝낸 화면만 PAIRS 에 등록해 회귀를 막는다.
+    let compBind = [];
+    try {
+      const ctok = loadCompTokens(readFileSync(join(ROOT, "public/assets/tokens.css"), "utf8"));
+      for (const [, mirrorPath] of COMP_PAIRS) {
+        const bindPath = mirrorPath.replace(".static.js", ".js");
+        const r = compareBind(mirrorPath, bindPath, ctok);
+        for (const d of r.onlyLive) compBind.push(`${bindPath}: 유실 ${d}`);
+        for (const d of r.onlyMirror) compBind.push(`${bindPath}: 컴프 이탈 ${d}`);
+      }
+    } catch (e) { compBind = [`대조 불가: ${e.message}`]; }
+    add(compBind.length ? "FAIL" : "PASS", "comp fidelity",
+      compBind.length
+        ? `${compBind.length} 선언 불일치 — 등록 화면의 바인드 모듈이 컴프 미러와 다름`
+        : `등록 ${COMP_PAIRS.length} 화면 미러↔바인드 일치`,
+      compBind.slice(0, 8).join(NEWLINE));
     add(todos ? "WARN" : "PASS", "TODO/FIXME", todos ? `${todos} marker(s)` : "none");
   }
 }

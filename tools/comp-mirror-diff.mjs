@@ -24,6 +24,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
+import { extractMarkupBlocks } from './markup-wellformed.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
@@ -140,6 +141,66 @@ export function comparePair(id, mirrorPath, { live, tokens }) {
   const liveDecls = declarations(art, tokens);
   const mirrorDecls = declarations(mir, tokens);
   return { id, mirrorPath, ...diffDecls(liveDecls, mirrorDecls), liveCount: liveDecls.length, mirrorCount: mirrorDecls.length };
+}
+
+/**
+ * 미러 ↔ 바인드 모듈 대조 (③).
+ *
+ * 미러(`*.static.js`)는 **제품에서 import 0건**이다 — 컴프 픽셀 진실을 재는 자일 뿐이라
+ * 미러를 고쳐도 화면은 안 고쳐진다. 실제 결함은 바인드 모듈(`*.js`)에 있고, 그걸 재는 게 이 모드다.
+ *
+ * 바인드는 값을 `${…}` 로 주입하므로 **보간이 든 선언은 양쪽에서 뺀다**(비교 불가).
+ * 남는 것 = 리터럴 선언이고, 보더·overflow·flex 같은 유실은 전부 여기에 있다.
+ */
+const INTERP = /\$\{[^}]*\}/g;
+export function compareBind(mirrorPath, bindPath, tokens) {
+  // ★ 템플릿 리터럴을 **전부** 합친다. 가장 긴 블록 하나만 뽑았더니 바인드가 본문을 별도
+  //   템플릿으로 조립하는 화면(6d)에서 본문 전체가 "제품 유실"로 잡혀 진짜 유실이 묻혔다.
+  // ★ 템플릿 리터럴을 파싱하려던 시도를 **버렸다.** 세 번 연속 틀렸다:
+  //     (1) 가장 긴 블록 하나만 → 별도 템플릿으로 조립되는 본문이 통째로 "유실"
+  //     (2) 백틱 홀짝 split → `${cond ? `A` : `B`}` 중첩에서 파리티가 어긋남
+  //     (3) depth 스캐너 + `${…}` 재귀 → 겹치는 구간을 반복 훑어 중복 계수(398건)
+  //   `style="…"` 는 이 모듈들에서 **언제나 템플릿 안의 리터럴 속성**이라 소스 전체를 그냥
+  //   훑으면 된다. 파싱이 필요 없는 문제에 파서를 붙이면 파서의 버그만 늘어난다.
+  const pick = (p) => readFileSync(join(ROOT, p), 'utf8');
+  // 버튼 리셋 = span→button 키보드 어포던스 전환의 산물(의도된 델타). 컴프 이탈이 아니다.
+  const BTN_RESET = new Set(['background:none', 'border:none', 'padding:0', 'margin:0',
+    'font:inherit', 'color:inherit', 'text-align:inherit', 'cursor:pointer']);
+  // ★ `${…}` 를 소스 전역에서 치환하면 안 된다 — `${cond ? `A` : `B`}` 안에 `${t('…')}` 가 있어
+  //   `[^}]*` 가 첫 `}` 에서 끊기고, 그 사이 마크업(6d 5축 카드 여는 태그들)이 통째로 지워졌다.
+  //   보간 판정은 **style 값 하나 안**에서만 한다(declarations 가 이미 값 단위로 잘라 준다).
+  const strip = (html) => declarations(html, tokens)
+    .filter((d) => !d.startsWith('@data-') && !BTN_RESET.has(d))
+    .map((d) => (d.includes('${') ? `${d.slice(0, d.indexOf(':'))}:⟦⟧` : d));
+  const mirror = strip(pick(mirrorPath));
+  const bindRaw = strip(pick(bindPath));
+  // 값이 보간된 속성(예 `background:${head.grad}`)은 비교 불가 — 그 **속성 이름**을 양쪽에서 뺀다.
+  // 한쪽만 빼면 미러의 리터럴이 "제품 유실"로 둔갑한다(그라데이션 오탐으로 실제 관측).
+  const interpProps = new Set(bindRaw.filter((d) => d.includes('⟦')).map((d) => d.slice(0, d.indexOf(':'))));
+  const keep = (d) => !d.includes('⟦') && !interpProps.has(d.slice(0, d.indexOf(':')));
+  // ★ 개수가 아니라 **집합**으로 비교한다. 미러는 5축 행을 5번 써 놓지만 바인드는 `axisRow()`
+  //   로 생성해 소스에 한 번만 나온다 — 멀티셋으로 재면 반복분 76건이 전부 "제품 유실"로
+  //   둔갑한다(실측). 반복 횟수는 정적 소스로 알 수 없으니 애초에 재지 않는다.
+  //   (개수 축은 라이브↔미러 대조에서만 유효하다 — 양쪽 다 펼쳐 쓴 정적 마크업이므로.)
+  const uniq = (a) => [...new Set(a.filter(keep))];
+  return diffDecls(uniq(mirror), uniq(bindRaw));
+}
+
+if (process.argv[2] === '--bind') {
+  const tokens = loadTokens(readFileSync(TOKENS, 'utf8'));
+  let bad = 0;
+  for (const [, mirrorPath] of PAIRS) {
+    const bindPath = mirrorPath.replace('.static.js', '.js');
+    const r = compareBind(mirrorPath, bindPath, tokens);
+    const n = r.onlyLive.length + r.onlyMirror.length;
+    bad += n;
+    console.log(`\n── ${mirrorPath} (컴프 진실) ↔ ${bindPath} (제품)`);
+    if (!n) { console.log('  일치 ✓'); continue; }
+    for (const d of r.onlyLive) console.log(`  미러에만(= 제품 유실)  ${d}`);
+    for (const d of r.onlyMirror) console.log(`  제품에만(= 컴프 이탈)  ${d}`);
+  }
+  console.log(bad ? `\n${bad} 불일치` : '\n불일치 0 ✓');
+  process.exit(bad ? 1 : 0);
 }
 
 if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
