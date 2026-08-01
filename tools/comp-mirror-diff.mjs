@@ -21,7 +21,7 @@
  *   node tools/comp-mirror-diff.mjs 6c web/screens/room-solo.static.js
  *   node tools/comp-mirror-diff.mjs            # 등록된 쌍 전부
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { extractMarkupBlocks } from './markup-wellformed.mjs';
@@ -34,6 +34,21 @@ const TOKENS = join(ROOT, 'public', 'assets', 'tokens.css');
 export const PAIRS = [
   ['6c', 'web/screens/room-solo.static.js'],
   ['6d', 'web/screens/room-unlock.static.js'],
+  ['6b', 'web/screens/room-waiting.static.js'],
+];
+
+/**
+ * 기계 대조에서 **제외**하는 쌍과 그 사유. 조용히 거르지 않고 여기 적는다.
+ *
+ * 8a ↔ room-create — 컴프는 해 마스코트를 **CSS div**(절대배치 + repeating-conic-gradient)로
+ *   그리고, 구현은 `mascot.js SHAPES.sun` **정식 인라인 SVG** 를 쓴다(미러 헤더에 명시된
+ *   의도적 치환 · V6-6 D버킷). 마스코트를 공용 컴포넌트로 두는 편이 옳으므로 컴프 기법을
+ *   따라가지 않는다. 선언 대조는 이 차이만으로 34건을 뱉어 진짜 드리프트를 덮는다.
+ *   → 색·구조 드리프트는 사람이 별도로 확인한다(2026-08-01 확인: `--color-accent-warm`
+ *      → `--party-muted-text` 2건 교정 완료. 나머지 34건은 전부 마스코트 기법 차이).
+ */
+export const PAIR_EXCEPTIONS = [
+  ['8a', 'web/screens/room-create.static.js', '마스코트 렌더 기법 상이(컴프 CSS div ↔ 구현 mascot.js SVG · 의도된 치환)'],
 ];
 
 /**
@@ -104,8 +119,18 @@ export function declarations(html, tokens) {
 export function extractArtboard(live, id) {
   const anchor = live.indexOf(`id="${id}"`);
   if (anchor < 0) throw new Error(`아트보드 ${id} 없음`);
-  const start = live.indexOf('<div style="width:430px', anchor);
+  // ★ 폭을 430 으로 못박으면 안 된다 — 진입 화면(8a~8e)은 `width:410px` 이라 프레임을 못 찾고
+  //   **다음 아트보드의 프레임까지 27,908자를 건너뛰어** 엉뚱한 마크업을 반환했다. 그 상태로도
+  //   예외 없이 결과가 나와서(=조용한 오답) 8x 대상 측정이 전부 무효였다.
+  const FRAME = /<div style="width:\d+px;[^"]*?flex:none;/g;  // 4a 는 width 와 flex 사이에 height 가 낀다
+  FRAME.lastIndex = anchor;
+  const hit = FRAME.exec(live);
+  const start = hit ? hit.index : -1;
   if (start < 0) throw new Error(`${id} 프레임 div 없음`);
+  // 가드: 프레임보다 **다음 아트보드 배지가 먼저** 나오면 이 id 엔 프레임이 없는 것이다.
+  //   조용히 남의 프레임을 집는 대신 실패시킨다.
+  const nextBadge = live.slice(anchor + 1).search(/<span id="\d+[a-z]"/);
+  if (nextBadge >= 0 && anchor + 1 + nextBadge < start) throw new Error(`${id} 프레임 없음(다음 아트보드 침범)`);
   let i = start, depth = 0;
   const TAG = /<(\/?)div\b[^>]*>/g;
   TAG.lastIndex = start;
@@ -170,7 +195,8 @@ export function compareBind(mirrorPath, bindPath, tokens) {
   //   `[^}]*` 가 첫 `}` 에서 끊기고, 그 사이 마크업(6d 5축 카드 여는 태그들)이 통째로 지워졌다.
   //   보간 판정은 **style 값 하나 안**에서만 한다(declarations 가 이미 값 단위로 잘라 준다).
   const strip = (html) => declarations(html, tokens)
-    .filter((d) => !d.startsWith('@data-') && !BTN_RESET.has(d))
+    // transition = 인터랙션 폴리시. 정적 목업인 컴프엔 **원리적으로** 없으므로 이탈이 아니다.
+    .filter((d) => !d.startsWith('@data-') && !BTN_RESET.has(d) && !d.startsWith('transition:'))
     .map((d) => (d.includes('${') ? `${d.slice(0, d.indexOf(':'))}:⟦⟧` : d));
   const mirror = strip(pick(mirrorPath));
   const bindRaw = strip(pick(bindPath));
@@ -184,6 +210,66 @@ export function compareBind(mirrorPath, bindPath, tokens) {
   //   (개수 축은 라이브↔미러 대조에서만 유효하다 — 양쪽 다 펼쳐 쓴 정적 마크업이므로.)
   const uniq = (a) => [...new Set(a.filter(keep))];
   return diffDecls(uniq(mirror), uniq(bindRaw));
+}
+
+/**
+ * 미러 ↔ 아트보드 **매핑 산출** (`--map`).
+ *
+ * ★왜 필요한가 — 권위 있는 매핑이 없다. 미러 헤더의 `SOURCE(... L37-65 · 8a ...)` 주석은
+ *   32개 중 7개에만 있고, **라인 범위는 재임포트마다 썩는다**(라이브가 262KB→423KB 로 자랐다).
+ *   그 결과 `room-create.static.js` 를 6a 로 짐작해 대조했다가 전면 불일치가 나왔는데,
+ *   실제로는 **8a** 전사본이었다(컴프에 6a·8a 가 둘 다 있고 비슷한 화면이다).
+ *   짐작으로 대조하면 "미러가 통째로 틀렸다"는 가짜 결론이 난다.
+ *
+ * 방식: 선언 **집합** Jaccard 유사도로 전 아트보드를 채점해 최고점을 고른다.
+ *   토큰은 해소 후 비교하므로 hex↔토큰 치환에 영향받지 않는다.
+ *   2위와의 격차가 작으면(<0.05) 모호 표시 — 사람이 확인할 자리다.
+ */
+export function mapMirrors(live, tokens, mirrorPaths) {
+  const ids = [...live.matchAll(/<span id="(\d+[a-z])"/g)].map((m) => m[1]);
+  const artSets = new Map();
+  for (const id of ids) {
+    try { artSets.set(id, new Set(declarations(stripFrameStyle(extractArtboard(live, id)), tokens))); }
+    catch { /* 프레임 없는 아트보드(주석 블록 등) 는 건너뛴다 */ }
+  }
+  const jac = (a, b) => {
+    let inter = 0;
+    for (const x of a) if (b.has(x)) inter += 1;
+    return inter / (a.size + b.size - inter || 1);
+  };
+  // ★ 스타일만으로는 **근접 중복 아트보드**를 못 가른다(실사고): 6a(방 만들기)와 8a(방 만들기 진입)는
+  //   레이아웃이 거의 같아 room-create 미러가 6a 0.688 / 8a 0.621 로 갈렸고, 그대로 믿었으면
+  //   "미러가 통째로 구세대"라는 오판을 했을 것이다. 실제로는 8a 가 신세대였다 — 방 TTL 6시간
+  //   고지(정책 문구)·수정 링크가 8a 에만 있다. **텍스트가 세대를 가르므로 텍스트 축을 같이 잰다.**
+  const words = (html) => new Set((html.replace(/<[^>]*>/g, ' ').match(/[가-힣]{2,}/g) || []));
+  const artWords = new Map();
+  for (const id of artSets.keys()) {
+    try { artWords.set(id, words(extractArtboard(live, id))); } catch { artWords.set(id, new Set()); }
+  }
+  return mirrorPaths.map((p) => {
+    const html = mirrorHtml(readFileSync(join(ROOT, p), 'utf8'));
+    const set = new Set(declarations(html, tokens));
+    const w = words(html);
+    const scored = [...artSets]
+      .map(([id, s]) => [id, 0.6 * jac(set, s) + 0.4 * jac(w, artWords.get(id) || new Set())])
+      .sort((x, y) => y[1] - x[1]);
+    const [best, bs] = scored[0] || ['-', 0];
+    const gap = bs - (scored[1] ? scored[1][1] : 0);
+    return { path: p, best, score: bs, runnerUp: scored[1] ? scored[1][0] : '-', gap };
+  });
+}
+
+if (process.argv[2] === '--map') {
+  const live = readFileSync(LIVE, 'utf8');
+  const tokens = loadTokens(readFileSync(TOKENS, 'utf8'));
+  const files = readdirSync(join(ROOT, 'web', 'screens')).filter((f) => f.endsWith('.static.js'));
+  const rows = mapMirrors(live, tokens, files.map((f) => `web/screens/${f}`));
+  console.log('미러'.padEnd(30), '최적', '점수', '2위', '격차');
+  for (const r of rows.sort((a, b) => b.score - a.score)) {
+    const flag = r.score < 0.5 ? '  ← 낮음(대응 아트보드 없음?)' : r.gap < 0.10 ? '  ← 모호(2위와 근접 · 텍스트로도 안 갈림)' : '';
+    console.log(`${r.path.replace('web/screens/', '').padEnd(30)} ${r.best.padEnd(5)} ${r.score.toFixed(3)}  ${r.runnerUp.padEnd(5)} ${r.gap.toFixed(3)}${flag}`);
+  }
+  process.exit(0);
 }
 
 if (process.argv[2] === '--bind') {
@@ -203,7 +289,7 @@ if (process.argv[2] === '--bind') {
   process.exit(bad ? 1 : 0);
 }
 
-if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
   const live = readFileSync(LIVE, 'utf8');
   const tokens = loadTokens(readFileSync(TOKENS, 'utf8'));
   const args = process.argv.slice(2);

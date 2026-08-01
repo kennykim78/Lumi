@@ -85,7 +85,9 @@ export function extractMarkupBlocks(src) {
 /** 소스 오프셋 → 줄 번호. */
 const lineOf = (src, off) => src.slice(0, off).split('\n').length;
 
-if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+// process.argv[1] 은 `node -e` 로 import 될 때 undefined 다 — 가드 없으면 **모듈 로드 자체가**
+// 터진다(qa-gate 가 이 파일을 import 하므로 게이트까지 같이 죽는다).
+if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
   const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
   const dir = join(ROOT, 'web', 'screens');
   const files = readdirSync(dir).filter((f) => /\.js$/.test(f) && !/\.static\.js$/.test(f) && !/\.test\./.test(f));

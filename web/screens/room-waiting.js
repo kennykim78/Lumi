@@ -88,18 +88,18 @@ export function roomWaitingHtml(ctx) {
   const roster = members.map(roomRosterRow).join('');
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div style="padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;">
-          <div style="background:var(--color-surface);border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;">
+          <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;">
             <div style="font-size:13px;color:var(--color-text-muted);">${t('party.codeLabel')}</div>
             <div style="font-family:ui-monospace,Menlo,monospace;font-size:40px;font-weight:500;letter-spacing:0.16em;line-height:1;">${esc(c.code)}</div>
-            <div data-region="qr" style="background:var(--color-surface);border-radius:16px;padding:10px;">${QR_SVG}</div>
-            <button data-act="shareInvite" style="width:100%;background:var(--color-surface);color:var(--color-text);font-size:14px;font-weight:600;padding:12px;border-radius:999px;cursor:pointer;">${t('party.shareLink')}</button>
+            <div data-region="qr" style="background:var(--color-surface);border:1px solid var(--room-qr-box-border);border-radius:16px;padding:10px;">${QR_SVG}</div>
+            <button data-act="shareInvite" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:14px;font-weight:600;padding:12px;border-radius:999px;cursor:pointer;">${t('party.shareLink')}</button>
             <div style="font-size:12px;color:var(--color-text-faint);text-align:center;">${t('party.qrHint')}<br>${t('party.ttlNotice')}</div>
           </div>
-          <div style="background:var(--color-surface);border-radius:20px;padding:18px 20px;">
+          <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:18px 20px;">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;"><span style="font-size:15px;font-weight:600;">${t('party.rosterTitle')}</span><span data-region="count" style="font-size:12px;color:var(--color-text-muted);background:var(--situation-party);padding:3px 10px;border-radius:999px;font-weight:600;">${t('party.rosterCount', { count })}</span></div>
             <div data-region="roster" style="display:flex;flex-direction:column;gap:12px;">${roster}</div>
           </div>
-          <div data-act="toggleSpicy" role="switch" aria-checked="false" tabindex="0" style="background:var(--color-surface);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;"><div style="flex:1;"><div style="font-size:15px;font-weight:500;">${t('party.closeFriends')}</div><div style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">${t('party.closeFriendsHint')}</div></div><span data-role="track" style="width:44px;height:26px;border-radius:999px;background:var(--color-surface-alt);position:relative;flex:none;transition:background 0.15s;"><span data-role="knob" style="position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);box-shadow:0 1px 2px rgba(0,0,0,0.12);transition:left 0.15s;"></span></span></div>
+          <div data-act="toggleSpicy" role="switch" aria-checked="false" tabindex="0" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;"><div style="flex:1;"><div style="font-size:15px;font-weight:500;">${t('party.closeFriends')}</div><div style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">${t('party.closeFriendsHint')}</div></div><span data-role="track" style="width:44px;height:26px;border-radius:999px;background:var(--color-surface-alt);position:relative;flex:none;transition:background 0.15s;"><span data-role="knob" style="position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);box-shadow:0 1px 2px rgba(0,0,0,0.12);transition:left 0.15s;"></span></span></div>
           <button data-act="openBoard" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('party.openBoard')}</button>
           <div data-region="summon">${summonBlockHtml(c.summon)}</div>
         </div>
