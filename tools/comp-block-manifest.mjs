@@ -26,6 +26,7 @@ export const BLOCKS = [
   { art: '1d', anchor: '오늘', owner: 'bind' },
   { art: '1d', anchor: '오행 밸런스', owner: 'app' },
   { art: '1d', anchor: '오늘 만나면 좋을 사람', owner: 'app' },
+  { art: '1d', anchor: '오늘 좋은 방향과 장소', owner: 'bind' },
   { art: '1d', anchor: '가지면 좋을 생각', owner: 'app' },
   { art: '1d', anchor: '오늘의 럭키', owner: 'app' },
   // REQ-7 — 컴프가 `COMP-PENDING … 정식 편입 대기(기본 접힘)` 라고 스스로 표시한 블록.

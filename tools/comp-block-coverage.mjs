@@ -57,6 +57,10 @@ function buildKeyIndex() {
   return idx;
 }
 const KEY_INDEX = buildKeyIndex();
+/** i18n 에 실재하는 값 목록 — 앵커 선정 규칙(강제)의 기준. */
+const I18N_VALUES = [...KEY_INDEX.keys()];
+
+const allKeysStartingValue = (a) => { const out = []; for (const [v, ks] of KEY_INDEX) if (v === a) out.push(...ks); return out; };
 
 /** 컴프 문구가 이 소스에서 렌더되는가 — 리터럴 · t() 키 · 근사 일치(접두) 순으로. */
 export function renders(src, anchor) {
@@ -67,6 +71,14 @@ export function renders(src, anchor) {
   for (const [v, ks] of KEY_INDEX) {
     if (!v.startsWith(anchor) && !anchor.startsWith(v)) continue;
     for (const k of ks) if (new RegExp(`t\\(\\s*['"\`]${k.replace(/\./g, '\\.')}['"\`]`).test(src)) return true;
+  }
+  // ★ 동적 키 — `t('signal.dateTemp.level.' + level)` 처럼 조립되는 호출은 **정적으로 매칭 불가**다.
+  //   `따뜻함`(signal.dateTemp.level.warm)이 "아무도 안 그린다"로 잡혔던 원인이 이것이다.
+  //   → 마지막 세그먼트를 뗀 **접두 네임스페이스**로 열린 호출을 찾는다.
+  for (const k of [...(KEY_INDEX.get(anchor) || []), ...allKeysStartingValue(anchor)]) {
+    const prefix = k.slice(0, k.lastIndexOf('.') + 1);
+    if (!prefix) continue;
+    if (new RegExp(`t\\(\\s*['"\`]${prefix.replace(/\./g, '\\.')}['"\`]?\\s*\\+`).test(src)) return true;
   }
   return false;
 }
@@ -82,7 +94,17 @@ export function coverage(live) {
       return { ...b, at: i };
     });
     for (const a of anchors) {
+      // ★ 앵커도 썩는다 — SOURCE 라인 범위와 같은 실패다.
+      //   앵커는 컴프 텍스트이고 컴프 텍스트는 재임포트마다 바뀐다(그것도 **우리가** 바꾼다 —
+      //   RC3·RC4·RC5·RC6 이 전부 카피 교정 요청이다). 앵커가 사라지면 그 블록 토큰이
+      //   조용히 앞 블록에 흡수되므로, **미분류와 별개 축**으로 즉시 터뜨린다.
       if (a.at < 0) rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: 'ANCHOR-STALE' });
+      // 앵커는 **i18n 에 실재하는 문자열**에서 고른다(목업 값 금지의 일반형).
+      //   컴프 목업만 있는 문구를 앵커로 삼으면 카피가 바뀔 때마다 썩는다. 현재 24/24 만족이라
+      //   문서 권고가 아니라 강제로 둔다.
+      else if (!I18N_VALUES.some((v) => v === a.anchor || v.includes(a.anchor))) {
+        rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: 'ANCHOR-NOT-IN-I18N' });
+      }
     }
     const found = anchors.filter((a) => a.at >= 0).sort((x, y) => x.at - y.at);
     // 각 토큰을 직전 anchor 에 귀속. anchor 앞의 토큰은 미분류.
@@ -103,6 +125,23 @@ export function coverage(live) {
         if (all.some((b) => has(b, a.anchor))) verdict = 'PENDING-BUT-SHIPPED';
       } else if (!rendered) verdict = 'DECLARED-NOT-RENDERED';
       rows.push({ art, anchor: a.anchor, owner: a.owner, verdict });
+
+      // ★ 블록 내부 100% 규칙 — 앵커만 보면 **중간 앵커 누락**을 못 잡는다.
+      //   앵커를 지워도 토큰이 앞 블록에 흡수돼 미분류 0 으로 통과했다(뮤테이션으로 발견).
+      //   대상은 **i18n 에 실재하는 라벨만**이다. 전체 토큰으로 재면 목업 값(민수·86·남/여)이
+      //   섞여 분수가 25~100% 로 흩어지고 **임계값이 존재하지 않는다**(실측 후 기각).
+      //   라벨로 좁히면 24블록 중 20이 100% 로 갈렸고, 남은 4건은 전부 원인이 규명됐다 →
+      //   "non-pending 블록은 100%" 를 규칙으로 세울 수 있다.
+      if (a.owner === 'pending' || verdict !== 'OK') continue;
+      const end = found[found.indexOf(a) + 1] ? found[found.indexOf(a) + 1].at : Infinity;
+      const labels = toks.filter((x) => x.at >= a.at && x.at < end && KEY_INDEX.has(x.t));
+      const missed = labels.filter((x) => !bodies.some((b) => has(b, x.t)));
+      if (missed.length) {
+        rows.push({
+          art, anchor: a.anchor, owner: a.owner, verdict: 'BLOCK-PARTIAL',
+          sample: `${labels.length - missed.length}/${labels.length} · 미렌더 ${missed.slice(0, 3).map((x) => `"${x.t}"`).join(' ')}`,
+        });
+      }
     }
   }
   return rows;
@@ -116,13 +155,20 @@ export function coverage(live) {
  *         대신 개수를 항상 찍어 잊히지 않게 한다(= 편입 대기열의 반대 방향 불일치).
  */
 export function summarize(rows) {
-  const c = { bind: 0, app: 0, pending: 0, 미분류: 0 };
+  // 앵커소실은 **미분류와 별개 카운터**다 — 두 수치가 섞이면 원인이 안 갈린다.
+  const c = { bind: 0, app: 0, pending: 0, 미분류: 0, 앵커소실: 0, 앵커총수: 0 };
   const fails = [], warns = [];
   for (const r of rows) {
     if (r.verdict === 'UNCLASSIFIED') { c['미분류'] += 1; fails.push(`${r.art} 미분류 텍스트: "${r.sample}"`); continue; }
-    if (r.owner in c) c[r.owner] += 1;
-    if (r.verdict === 'ANCHOR-STALE') fails.push(`${r.art} 앵커 소실: "${r.anchor}" — 컴프가 바뀌었다`);
+    // BLOCK-PARTIAL 은 앵커 행이 아니라 **추가 소견**이라 앵커 카운트에 넣지 않는다(이중 계수 방지).
+    if (r.verdict !== 'BLOCK-PARTIAL') { c['앵커총수'] += 1; if (r.owner in c) c[r.owner] += 1; }
+    if (r.verdict === 'ANCHOR-STALE') {
+      c['앵커소실'] += 1;
+      fails.push(`${r.art} 앵커 소실: "${r.anchor}" — 컴프가 바뀌었다(라인 범위와 같은 부류)`);
+    }
+    if (r.verdict === 'ANCHOR-NOT-IN-I18N') fails.push(`${r.art} 앵커 "${r.anchor}" — i18n 에 없다(컴프 목업만 있는 문구는 앵커 금지)`);
     if (r.verdict === 'DECLARED-NOT-RENDERED') fails.push(`${r.art} "${r.anchor}" — ${r.owner} 선언인데 그 소스에 없다`);
+    if (r.verdict === 'BLOCK-PARTIAL') fails.push(`${r.art} "${r.anchor}" 블록 미완 — ${r.sample}`);
     if (r.verdict === 'PENDING-BUT-SHIPPED') warns.push(`${r.art} "${r.anchor}" — pending 인데 이미 구현됨 → 컴프 라벨 제거 RC 대상`);
   }
   return { counts: c, fails, warns };
@@ -135,7 +181,8 @@ if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\
   for (const r of rows.filter((x) => x.verdict !== 'OK' && x.verdict !== 'UNCLASSIFIED')) {
     console.log(`  ${r.verdict.padEnd(22)} ${r.art} · ${r.anchor} (${r.owner})`);
   }
-  console.log(`\nbind ${counts.bind} / app ${counts.app} / pending ${counts.pending} / 미분류 ${counts['미분류']}`);
+  console.log(`\n앵커 ${counts['앵커총수']} · bind ${counts.bind} / app ${counts.app} / pending ${counts.pending}`
+    + ` / 미분류 ${counts['미분류']} / 앵커소실 ${counts['앵커소실']}`);
   for (const f of fails.slice(0, 12)) console.log(`  FAIL ${f}`);
   for (const w of warns.slice(0, 12)) console.log(`  WARN ${w}`);
   console.log(fails.length ? `\n${fails.length} FAIL · ${warns.length} WARN` : `\n통과 — 미분류 0 · ${warns.length} WARN`);
