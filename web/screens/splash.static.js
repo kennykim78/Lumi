@@ -1,3 +1,5 @@
+// SOURCE: 컴프 아트보드 **4a**. 매핑 단일 출처 = `.Lumi_doc/lumi-comp-mirror-map.md`
+//   (라인 범위는 적지 않는다 — 라이브가 커질 때마다 썩어 다음 오독의 근거가 된다.)
 export function splashStaticHtml() {
   return `<div style="height:820px;background:var(--color-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;color:var(--color-text);position:relative;">
         <span style="position:absolute;left:88px;top:150px;width:6px;height:6px;background:var(--element-earth);transform:rotate(45deg);border-radius:1px;opacity:.45;"></span>

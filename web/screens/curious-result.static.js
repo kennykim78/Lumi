@@ -1,3 +1,5 @@
+// SOURCE: 컴프 아트보드 **6f**. 매핑 단일 출처 = `.Lumi_doc/lumi-comp-mirror-map.md`
+//   (라인 범위는 적지 않는다 — 라이브가 커질 때마다 썩어 다음 오독의 근거가 된다.)
 // R3 step1 — CURIOUS RESULT(컴프 6f "그 사람의 오늘") **정적 이식본** = 픽셀 진실.
 // 출처: _comp-import/segments/6f-curious-live-2026-07-20.html (라이브 596~634줄)
 // 변환: 인라인 hex → 토큰 변수 / 아트보드 프레임(width·border·radius·overflow) 드롭 / 목업 텍스트 유지.

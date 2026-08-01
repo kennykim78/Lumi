@@ -21,7 +21,7 @@
  *   node tools/comp-mirror-diff.mjs 6c web/screens/room-solo.static.js
  *   node tools/comp-mirror-diff.mjs            # 등록된 쌍 전부
  */
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { extractMarkupBlocks } from './markup-wellformed.mjs';
@@ -122,9 +122,13 @@ export function extractArtboard(live, id) {
   // ★ 폭을 430 으로 못박으면 안 된다 — 진입 화면(8a~8e)은 `width:410px` 이라 프레임을 못 찾고
   //   **다음 아트보드의 프레임까지 27,908자를 건너뛰어** 엉뚱한 마크업을 반환했다. 그 상태로도
   //   예외 없이 결과가 나와서(=조용한 오답) 8x 대상 측정이 전부 무효였다.
-  const FRAME = /<div style="width:\d+px;[^"]*?flex:none;/g;  // 4a 는 width 와 flex 사이에 height 가 낀다
+  // ★ 파선 주석 블록을 걸러야 한다 — RC4-2 처럼 아트보드 옆에 붙는 설명 카드도
+  //   `width:430px;flex:none;` 이라, 6h(아카이브)는 **프레임 대신 주석 블록**이 먼저 잡혔다.
+  //   그 상태로도 예외 없이 결과가 나와 6h 대조가 통째로 무의미했다(세 번째 조용한 오답).
+  const FRAME = /<div style="width:\d+px;[^"]*?flex:none;([^"]*)"/g;  // 4a 는 width 와 flex 사이에 height 가 낀다
   FRAME.lastIndex = anchor;
-  const hit = FRAME.exec(live);
+  let hit = FRAME.exec(live);
+  while (hit && /dashed/.test(hit[1])) hit = FRAME.exec(live);
   const start = hit ? hit.index : -1;
   if (start < 0) throw new Error(`${id} 프레임 div 없음`);
   // 가드: 프레임보다 **다음 아트보드 배지가 먼저** 나오면 이 id 엔 프레임이 없는 것이다.
@@ -259,15 +263,47 @@ export function mapMirrors(live, tokens, mirrorPaths) {
   });
 }
 
-if (process.argv[2] === '--map') {
+/** 마진 임계값 — 이보다 좁으면 "짐작하면 틀릴 수 있는 쌍"이다(6a/8a 는 스타일만으로 0.067 이었다). */
+export const MARGIN_WARN = 0.20;
+export const SCORE_WARN = 0.60;
+
+export function mapRows() {
   const live = readFileSync(LIVE, 'utf8');
   const tokens = loadTokens(readFileSync(TOKENS, 'utf8'));
   const files = readdirSync(join(ROOT, 'web', 'screens')).filter((f) => f.endsWith('.static.js'));
-  const rows = mapMirrors(live, tokens, files.map((f) => `web/screens/${f}`));
-  console.log('미러'.padEnd(30), '최적', '점수', '2위', '격차');
-  for (const r of rows.sort((a, b) => b.score - a.score)) {
-    const flag = r.score < 0.5 ? '  ← 낮음(대응 아트보드 없음?)' : r.gap < 0.10 ? '  ← 모호(2위와 근접 · 텍스트로도 안 갈림)' : '';
-    console.log(`${r.path.replace('web/screens/', '').padEnd(30)} ${r.best.padEnd(5)} ${r.score.toFixed(3)}  ${r.runnerUp.padEnd(5)} ${r.gap.toFixed(3)}${flag}`);
+  return mapMirrors(live, tokens, files.map((f) => `web/screens/${f}`)).sort((a, b) => b.score - a.score);
+}
+
+if (process.argv[2] === '--map') {
+  const rows = mapRows();
+  const flagOf = (r) => (r.score < SCORE_WARN ? '낮음(대응 아트보드 없음?)'
+    : r.gap < MARGIN_WARN ? '모호(2위와 근접 · 짐작 금지)' : '');
+  if (process.argv[3] === '--write') {
+    const out = [
+      '# 미러 ↔ 컴프 아트보드 매핑표 (기계 산출)',
+      '',
+      '> **이 표가 단일 출처다.** 미러 헤더의 `SOURCE(... L37-65 ...)` 라인 범위 주석은 쓰지 마라 —',
+      '> 라이브가 커질 때마다 썩는다(262KB→423KB 로 자라 기존 범위는 이미 딴 곳을 가리킨다).',
+      '> 갱신: `node tools/comp-mirror-diff.mjs --map --write` (라이브 재임포트 직후 반드시 재생성).',
+      '',
+      '점수 = 선언 집합 Jaccard 0.6 + 한글 텍스트 집합 Jaccard 0.4.',
+      `**마진**(2위와의 격차)이 핵심이다. ${MARGIN_WARN} 미만이면 짐작으로 고르면 틀린다 —`,
+      '실제로 `room-create` 는 스타일만으로 6a 0.688 / 8a 0.621(마진 0.067)이라 6a 로 짚었고, 정본은 8a 였다.',
+      '',
+      '| 미러 | 아트보드 | 점수 | 2위 | 마진 | 플래그 |',
+      '|---|---|---|---|---|---|',
+      ...rows.map((r) => `| \`${r.path.replace('web/screens/', '')}\` | **${r.best}** | ${r.score.toFixed(3)} | ${r.runnerUp} | ${r.gap.toFixed(3)} | ${flagOf(r) || '—'} |`),
+      '',
+    ].join('\n');
+    const dest = join(ROOT, '.Lumi_doc', 'lumi-comp-mirror-map.md');
+    writeFileSync(dest, out, 'utf8');
+    console.log(`매핑표 기록 → ${dest} (${rows.length} 미러)`);
+    process.exit(0);
+  }
+  console.log('미러'.padEnd(30), '최적', '점수', '2위', '마진');
+  for (const r of rows) {
+    const f = flagOf(r);
+    console.log(`${r.path.replace('web/screens/', '').padEnd(30)} ${r.best.padEnd(5)} ${r.score.toFixed(3)}  ${r.runnerUp.padEnd(5)} ${r.gap.toFixed(3)}${f ? `  ← ${f}` : ''}`);
   }
   process.exit(0);
 }

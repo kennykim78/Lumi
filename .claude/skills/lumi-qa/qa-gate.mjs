@@ -23,6 +23,8 @@ import { fileURLToPath } from "node:url";
 import { runGoldenLint, summarize as summarizeGolden, L7_CONTENT_SLOTS } from "./golden-lint.mjs";
 import { findMismatches, extractMarkupBlocks } from "../../../tools/markup-wellformed.mjs";
 import { PAIRS as COMP_PAIRS, compareBind, loadTokens as loadCompTokens } from "../../../tools/comp-mirror-diff.mjs";
+import { PAIR_EXCEPTIONS as COMP_EXCEPTIONS, mapRows as compMapRows, MARGIN_WARN } from "../../../tools/comp-mirror-diff.mjs";
+import { checkPolicyNotices, POLICY_COUNT } from "./policy-notices.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const FAST = process.argv.includes("--fast");
@@ -252,8 +254,43 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     add(compBind.length ? "FAIL" : "PASS", "comp fidelity",
       compBind.length
         ? `${compBind.length} 선언 불일치 — 등록 화면의 바인드 모듈이 컴프 미러와 다름`
-        : `등록 ${COMP_PAIRS.length} 화면 미러↔바인드 일치`,
+        : `등록 ${COMP_PAIRS.length} 화면 일치 · 예외 ${COMP_EXCEPTIONS.length}건(사유 등재)`,
       compBind.slice(0, 8).join(NEWLINE));
+    // 매핑표 신선도 — 라이브 재임포트로 미러↔아트보드 대응이 바뀌면 **자동으로 드러나야** 한다.
+    //   썩은 표를 읽고 엉뚱한 아트보드를 정본으로 짚는 게 이번 회차의 사고였다(6a vs 8a).
+    //   고치는 비용은 명령 한 줄이라 WARN 이 아니라 FAIL 로 둔다.
+    let mapStale = [];
+    try {
+      const rows = compMapRows();
+      const md = readFileSync(join(ROOT, ".Lumi_doc/lumi-comp-mirror-map.md"), "utf8");
+      // 정규식 대신 표 행을 그대로 쪼갠다 — 파일명에 `.` 이 들어가 이스케이프가 꼬이기 쉽다.
+      const table = new Map();
+      for (const line of md.split("\n")) {
+        const cells = line.split("|").map((c) => c.trim());
+        if (cells.length < 4) continue;
+        const f = cells[1].replace(/`/g, "");
+        const a = cells[2].replace(/\*/g, "");
+        if (f.endsWith(".static.js")) table.set(f, a);
+      }
+      for (const r of rows) {
+        const file = r.path.replace("web/screens/", "");
+        const got = table.get(file);
+        if (!got) mapStale.push(`${file}: 표에 없음 (현재 ${r.best})`);
+        else if (got !== r.best) mapStale.push(`${file}: 표 ${got} ≠ 현재 ${r.best}`);
+      }
+    } catch (e) { mapStale = [`매핑표 확인 불가: ${e.message}`]; }
+    add(mapStale.length ? "FAIL" : "PASS", "comp map",
+      mapStale.length
+        ? `${mapStale.length} 항목이 표와 다름 — \`node tools/comp-mirror-diff.mjs --map --write\` 로 갱신`
+        : `매핑표 최신 (마진 ${MARGIN_WARN} 미만은 표에 플래그)`,
+      mapStale.slice(0, 8).join(NEWLINE));
+    // 정책 문구 보호 — 컴프에 없다는 이유로 지워질 수 있는 유일한 부류다(policy-notices.mjs 참조).
+    const policyFails = checkPolicyNotices(ROOT);
+    add(policyFails.length ? "FAIL" : "PASS", "policy notice",
+      policyFails.length
+        ? `${policyFails.length} 정책 고지 소실 — 삭제되면 사용자가 아니라 회사가 다친다`
+        : `필수 고지 ${POLICY_COUNT}건 렌더 확인(§D P0 A1·A2·A3)`,
+      policyFails.slice(0, 8).join(NEWLINE));
     add(todos ? "WARN" : "PASS", "TODO/FIXME", todos ? `${todos} marker(s)` : "none");
   }
 }
