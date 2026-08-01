@@ -131,7 +131,7 @@ export function summarize(rows) {
 if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
   const live = readFileSync(LIVE, 'utf8');
   const rows = coverage(live);
-  const { counts, fails } = summarize(rows);
+  const { counts, fails, warns } = summarize(rows);
   for (const r of rows.filter((x) => x.verdict !== 'OK' && x.verdict !== 'UNCLASSIFIED')) {
     console.log(`  ${r.verdict.padEnd(22)} ${r.art} · ${r.anchor} (${r.owner})`);
   }
