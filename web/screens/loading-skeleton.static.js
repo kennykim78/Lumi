@@ -1,4 +1,4 @@
-// SOURCE: 컴프 아트보드 **7e**. 매핑 단일 출처 = `.Lumi_doc/lumi-comp-mirror-map.md`
+// SOURCE: 컴프 아트보드 **7e**. 매핑 단일 출처 = .Lumi_doc/lumi-comp-mirror-map.md
 //   (라인 범위는 적지 않는다 — 라이브가 커질 때마다 썩어 다음 오독의 근거가 된다.)
 export function loadingSkeletonStaticHtml() {
   return `<div style="background:var(--color-bg);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:14px;">

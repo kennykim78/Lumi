@@ -1,0 +1,136 @@
+/**
+ * 아트보드 추출기 회귀 잠금 (2026-08-01 신설).
+ *
+ * ★왜 테스트로 두는가 — 이 추출기는 **조용한 오답**을 세 번 냈다(프레임 폭 고정 · 폭 사이 height ·
+ *   파선 주석 블록 오인). 셋 다 예외 없이 결과가 나와서, 그 결과로 닫은 판정이 근거를 잃었다.
+ *   같은 부류가 다시 나면 즉시 빨간불이 켜져야 한다.
+ *
+ * ★특히 주석 블록 위험은 **앞으로 커진다.** RC3·RC4·RC5 를 전부 파선 주석 블록으로 보냈으므로
+ *   요청을 보낼 때마다 컴프의 주석 블록이 는다. 6h 하나에서 확인한 것으로는 부족해서,
+ *   **모든 파선 블록을 각자 아트보드 프레임 바로 앞으로 옮겨 보는** 뮤테이션으로 잠근다.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+import { extractArtboard } from './comp-mirror-diff.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const LIVE_PATH = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
+
+let live = '';
+try { live = readFileSync(LIVE_PATH, 'utf8'); } catch { /* 임포트 미보유 환경(CI)에서는 스킵 */ }
+const ids = live ? [...live.matchAll(/<span id="(\d+[a-z])"/g)].map((m) => m[1]) : [];
+
+/** 균형 잡힌 닫힘까지 잘라 요소 하나를 통째로 얻는다. */
+function sliceElement(src, start) {
+  const TAG = /<(\/?)div\b[^>]*>/g;
+  TAG.lastIndex = start;
+  let depth = 0, m;
+  while ((m = TAG.exec(src))) {
+    depth += m[1] ? -1 : 1;
+    if (depth === 0) return src.slice(start, m.index + m[0].length);
+  }
+  return src.slice(start, start + 400);
+}
+
+/** 아트보드의 프레임 시작 오프셋(주석 블록 건너뛴 값). */
+function frameStart(src, id) {
+  const at = src.indexOf(`id="${id}"`);
+  const RE = /<div style="width:\d+px;[^"]*?flex:none;([^"]*)"/g;
+  RE.lastIndex = at;
+  let h = RE.exec(src);
+  while (h && /dashed/.test(h[1])) h = RE.exec(src);
+  return h ? h.index : -1;
+}
+
+test('아트보드 추출 — 68개 전부 성공(조용한 실패 0)', { skip: !live }, () => {
+  const bad = [];
+  for (const id of ids) { try { extractArtboard(live, id); } catch (e) { bad.push(`${id}: ${e.message}`); } }
+  assert.equal(bad.length, 0, bad.join(' / '));
+  assert.ok(ids.length >= 60, `아트보드 ${ids.length}개 — 임포트가 잘렸는지 확인`);
+});
+
+test('아트보드 추출 — 프레임 폭을 가정하지 않는다(410·430·560·250·202px 공존)', { skip: !live }, () => {
+  const widths = new Set();
+  for (const id of ids) {
+    const w = extractArtboard(live, id).match(/^<div style="width:(\d+)px/);
+    if (w) widths.add(w[1]);
+  }
+  assert.ok(widths.size >= 3, `추출된 프레임 폭 종류 ${widths.size} — 폭 고정 회귀 의심`);
+  assert.ok(widths.has('410'), '410px(진입 화면 8a~8e) 프레임을 못 집고 있다');
+});
+
+test('★파선 블록 전수 — 아트보드 밖(주석)은 프레임 앞에 둬도 오인 0 · 아트보드 안(카드)은 보존', { skip: !live }, () => {
+  const dashedDivs = [...live.matchAll(/<div style="[^"]*dashed[^"]*"/g)];
+  const allDashed = (live.match(/border:[^;"]*dashed/g) || []).length;
+  // div 가 아닌 파선(span·button 등)은 FRAME 정규식이 `<div style="width:` 를 요구하므로 원리적으로 무관.
+  assert.ok(dashedDivs.length >= 9, `파선 div ${dashedDivs.length} — 임포트 확인`);
+  assert.ok(allDashed >= dashedDivs.length, `파선 총 ${allDashed} · div ${dashedDivs.length}`);
+
+  const ownerOf = (pos) => {
+    let o = null;
+    for (const id of ids) { const at = live.indexOf(`id="${id}"`); if (at < pos) o = id; }
+    return o;
+  };
+  let outside = 0, inside = 0;
+  for (const d of dashedDivs) {
+    const owner = ownerOf(d.index);
+    if (!owner) continue;
+    const fs0 = frameStart(live, owner);
+    if (fs0 < 0) continue;
+    const baseline = extractArtboard(live, owner);
+    const isInside = d.index > fs0 && d.index < fs0 + baseline.length;
+    if (isInside) {
+      // 아트보드 **안**의 파선 카드는 화면의 일부다 — 건너뛰기가 이걸 지워버리면 안 된다.
+      assert.ok(baseline.includes(sliceElement(live, d.index)),
+        `${owner}: 아트보드 안의 파선 카드가 추출 결과에서 사라졌다`);
+      inside += 1;
+      continue;
+    }
+    // 아트보드 **밖**의 주석 블록 → 가장 위험한 자리(프레임 바로 앞)로 옮겨도 결과가 같아야 한다.
+    const block = sliceElement(live, d.index);
+    const without = live.slice(0, d.index) + live.slice(d.index + block.length);
+    const fs1 = frameStart(without, owner);
+    if (fs1 < 0) continue;
+    const mutated = without.slice(0, fs1) + block + without.slice(fs1);
+    assert.equal(extractArtboard(mutated, owner), baseline,
+      `${owner}: 주석 블록을 프레임 앞에 두자 추출이 바뀌었다(오인)`);
+    outside += 1;
+  }
+  assert.ok(outside + inside >= 9, `판정한 파선 div ${outside + inside}건`);
+  assert.ok(outside >= 1, '아트보드 밖 주석 블록을 하나도 못 돌렸다 — 통제 미성립');
+});
+
+test('★건너뛰기는 자식까지 넘어간다 — 주석 블록 안의 `flex:none` 자식이 프레임이 되면 안 된다', { skip: !live }, () => {
+  // 14f 의 파선 카드에는 `width:56px;height:74px;…flex:none;` 자식이 들어 있다.
+  // 여는 태그만 건너뛰던 초기 구현은 **그 자식**을 프레임으로 집었다(실측으로 발견).
+  const nested = [...live.matchAll(/<div style="[^"]*dashed[^"]*"/g)]
+    .map((d) => sliceElement(live, d.index))
+    .find((b) => /<div style="width:\d+px;[^"]*?flex:none;/.test(b.slice(b.indexOf('>') + 1)));
+  assert.ok(nested, '중첩 flex:none 자식을 가진 파선 블록이 없다 — 이 테스트가 지키는 게 없어졌다');
+
+  const id = '6c';
+  const baseline = extractArtboard(live, id);
+  const fs = frameStart(live, id);
+  const mutated = live.slice(0, fs) + nested + live.slice(fs);
+  assert.equal(extractArtboard(mutated, id), baseline,
+    '주석 블록 안의 자식이 프레임으로 잡혔다 — 건너뛰기가 서브트리를 안 넘어간다');
+});
+
+test('★뮤테이션 통제 — 주석 건너뛰기를 끄면 위 검증이 실패해야 한다', { skip: !live }, () => {
+  // 건너뛰기 없는 구 로직 재현
+  const naive = (src, id) => {
+    const at = src.indexOf(`id="${id}"`);
+    const RE = /<div style="width:\d+px;[^"]*?flex:none;/g;
+    RE.lastIndex = at;
+    const h = RE.exec(src);
+    return h ? sliceElement(src, h.index) : '';
+  };
+  const at6h = live.indexOf('id="6h"');
+  assert.ok(at6h > 0);
+  const got = naive(live, '6h');
+  assert.ok(/dashed/.test(got), '구 로직이 6h 에서 주석 블록을 집지 않는다 — 통제가 성립 안 함');
+  assert.notEqual(got, extractArtboard(live, '6h'), '신·구 로직 결과가 같다면 이 테스트는 아무것도 안 지킨다');
+});

@@ -115,6 +115,32 @@ export function declarations(html, tokens) {
   return out;
 }
 
+/** `start` 에서 시작하는 div 요소의 균형 잡힌 끝 오프셋. */
+export function elementEnd(src, start) {
+  const TAG = /<(\/?)div\b[^>]*>/g;
+  TAG.lastIndex = start;
+  let depth = 0, m;
+  while ((m = TAG.exec(src))) {
+    depth += m[1] ? -1 : 1;
+    if (depth === 0) return m.index + m[0].length;
+  }
+  return src.length;
+}
+
+/**
+ * 파선 주석 블록(`border:…dashed`)들의 [시작, 끝) 구간. 문서 하나당 한 번만 계산해 캐시한다.
+ * 아트보드 **안**의 파선 카드도 포함되지만, 그건 프레임보다 뒤에 있으므로 프레임 탐색에 무해하다.
+ */
+const _dashedByStr = new Map();
+export function dashedSpans(src) {
+  if (_dashedByStr.has(src)) return _dashedByStr.get(src);
+  const spans = [];
+  for (const m of src.matchAll(/<div style="[^"]*dashed[^"]*"/g)) spans.push([m.index, elementEnd(src, m.index)]);
+  if (_dashedByStr.size > 8) _dashedByStr.clear();  // 뮤테이션 테스트가 문자열을 많이 만든다
+  _dashedByStr.set(src, spans);
+  return spans;
+}
+
 /** 라이브에서 아트보드 하나(프레임 div 부터 균형 닫힘까지)를 잘라낸다. */
 export function extractArtboard(live, id) {
   const anchor = live.indexOf(`id="${id}"`);
@@ -125,10 +151,17 @@ export function extractArtboard(live, id) {
   // ★ 파선 주석 블록을 걸러야 한다 — RC4-2 처럼 아트보드 옆에 붙는 설명 카드도
   //   `width:430px;flex:none;` 이라, 6h(아카이브)는 **프레임 대신 주석 블록**이 먼저 잡혔다.
   //   그 상태로도 예외 없이 결과가 나와 6h 대조가 통째로 무의미했다(세 번째 조용한 오답).
-  const FRAME = /<div style="width:\d+px;[^"]*?flex:none;([^"]*)"/g;  // 4a 는 width 와 flex 사이에 height 가 낀다
+  // ★ "매치된 요소에 dashed 가 있으면 건너뛴다"로는 못 막는다(뮤테이션 테스트로 발견).
+  //   파선은 **부모**에 있고, FRAME 정규식은 그 안쪽의 비파선 `width:56px;…flex:none;` 자식을
+  //   직접 문다 — 14f 파선 카드를 프레임 앞에 두자 그 자식이 프레임으로 잡혔다.
+  //   → **파선 요소의 span 안에 들어가는 후보를 통째로 배제**한다. 서명(overflow:hidden 등)을
+  //     추측하지 않는 이유: 340px 계열(10a~12b)에는 overflow 가 없어 58/68 로 떨어진다.
+  //   주석 블록은 요청을 보낼 때마다 늘어나므로(RC3·RC4·RC5 전부 이 형태) 구멍을 열어두면 안 된다.
+  const spans = dashedSpans(live);
+  const FRAME = /<div style="width:\d+px;[^"]*?flex:none;/g;  // 4a 는 width 와 flex 사이에 height 가 낀다
   FRAME.lastIndex = anchor;
   let hit = FRAME.exec(live);
-  while (hit && /dashed/.test(hit[1])) hit = FRAME.exec(live);
+  while (hit && spans.some(([s, e]) => hit.index >= s && hit.index < e)) hit = FRAME.exec(live);
   const start = hit ? hit.index : -1;
   if (start < 0) throw new Error(`${id} 프레임 div 없음`);
   // 가드: 프레임보다 **다음 아트보드 배지가 먼저** 나오면 이 id 엔 프레임이 없는 것이다.
@@ -146,9 +179,17 @@ export function extractArtboard(live, id) {
   return live.slice(start, i);
 }
 
-/** 미러 소스에서 템플릿 리터럴 본문만. */
+/**
+ * 미러 소스에서 템플릿 리터럴 본문만.
+ *
+ * ★ `indexOf('`') … lastIndexOf('`')` 로 잡으면 안 된다(실사고): 미러 헤더 주석에 백틱이
+ *   들어가자(`SOURCE: … `lumi-comp-mirror-map.md``) **주석 텍스트가 미러 HTML 로 섞여** 들어가
+ *   32개 미러의 유사도 점수가 전부 오염됐다. 매핑표를 그 상태로 한 번 커밋했다.
+ *   → `return \`` 이후부터 잡는다. 주석·import 에 백틱이 몇 개 있든 무관하다.
+ */
 export function mirrorHtml(src) {
-  const a = src.indexOf('`');
+  const r = src.indexOf('return `');
+  const a = r >= 0 ? r + 'return '.length : src.indexOf('`');
   const b = src.lastIndexOf('`');
   if (a < 0 || b <= a) throw new Error('템플릿 리터럴 없음');
   return src.slice(a + 1, b);
@@ -279,12 +320,23 @@ if (process.argv[2] === '--map') {
   const flagOf = (r) => (r.score < SCORE_WARN ? '낮음(대응 아트보드 없음?)'
     : r.gap < MARGIN_WARN ? '모호(2위와 근접 · 짐작 금지)' : '');
   if (process.argv[3] === '--write') {
+    const liveSrc = readFileSync(LIVE, 'utf8');
+    const dashCount = (liveSrc.match(/border:[^;"]*dashed/g) || []).length;
+    const dashDiv = (liveSrc.match(/<div style="[^"]*dashed[^"]*"/g) || []).length;
+    const artCount = (liveSrc.match(/<span id="\d+[a-z]"/g) || []).length;
     const out = [
       '# 미러 ↔ 컴프 아트보드 매핑표 (기계 산출)',
       '',
       '> **이 표가 단일 출처다.** 미러 헤더의 `SOURCE(... L37-65 ...)` 라인 범위 주석은 쓰지 마라 —',
       '> 라이브가 커질 때마다 썩는다(262KB→423KB 로 자라 기존 범위는 이미 딴 곳을 가리킨다).',
       '> 갱신: `node tools/comp-mirror-diff.mjs --map --write` (라이브 재임포트 직후 반드시 재생성).',
+      '> ⚠️ 이 파일은 **생성물**이다 — 손으로 쓴 내용을 여기 적으면 다음 생성 때 지워진다(실제로 한 번 지웠다).',
+      '> 사고·판정 기록은 `.Lumi_doc/lumi-comp-extraction-incidents.md` 에.',
+      '',
+      `**파선 주석 블록 ${dashCount}개**(div ${dashDiv}개 · 그 외 태그 ${dashCount - dashDiv}개) · 아트보드 ${artCount}개.`,
+      '> 주석 블록은 요청(RC3·RC4·RC5…)을 보낼 때마다 는다. **이 수가 늘면 위험군도 는다** —',
+      '> 추출기가 주석 블록을 아트보드로 오인하지 않는다는 것은 `tools/comp-mirror-diff.test.mjs` 가 잠근다',
+      '> (전 블록을 프레임 바로 앞으로 옮겨 보는 뮤테이션).',
       '',
       '점수 = 선언 집합 Jaccard 0.6 + 한글 텍스트 집합 Jaccard 0.4.',
       `**마진**(2위와의 격차)이 핵심이다. ${MARGIN_WARN} 미만이면 짐작으로 고르면 틀린다 —`,
