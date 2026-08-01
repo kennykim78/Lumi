@@ -1,0 +1,143 @@
+/**
+ * 컴프 블록 소유 커버리지 (2026-08-01 신설).
+ *
+ * 매니페스트(`comp-block-manifest.mjs`)가 선언한 소유를 **실제 소스와 대조**한다.
+ *
+ * 재는 것 — 컴프 아트보드의 한글 텍스트를 블록별로 나눠, 각 블록이
+ *   · 선언대로 그려지는가(bind 는 바인드 모듈에, app 은 app.js 에)
+ *   · pending 은 정말 아직 아무 데도 없는가(있으면 편입이 끝난 것 → 상태 갱신 필요)
+ *   · **미분류** 블록이 있는가 ← 이게 진짜 갖고 싶은 신호다.
+ *     지금까지는 bind 도 app 도 pending 도 아닌 블록이 있어도 보이지 않았다.
+ *
+ *   node tools/comp-block-coverage.mjs
+ */
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+import { extractArtboard } from './comp-mirror-diff.mjs';
+import { BLOCKS, OWNER_SOURCE } from './comp-block-manifest.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const LIVE = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
+
+/** 매니페스트가 다루는 (아트보드 → 미러) — comp-mirror-diff 의 PAIRS 와 별개로 여기서 선언. */
+export const ART_MIRROR = {
+  '1d': 'web/screens/today.static.js',
+  '3a': 'web/screens/friend.static.js',
+  '3c': 'web/screens/dating.static.js',
+};
+
+/** 컴프 아트보드에서 (텍스트, 위치) 목록. */
+function textTokens(html) {
+  const out = [];
+  const RE = />([^<>]*[가-힣][^<>]*)</g;
+  let m;
+  while ((m = RE.exec(html))) {
+    const t = m[1].trim();
+    if (t) out.push({ t, at: m.index });
+  }
+  return out;
+}
+
+/**
+ * ★ 소스에서 한글 리터럴을 찾으면 안 된다 — 제품은 불변 #2 로 **전부 `t()` 키**를 쓴다.
+ *   리터럴로 재면 멀쩡히 렌더되는 블록이 전부 "선언인데 없다"로 잡힌다(첫 구현에서 11 FAIL).
+ *   → 컴프 문구 → i18n/content 값 역인덱스 → 키 → 소스가 그 키를 호출하는지.
+ */
+function buildKeyIndex() {
+  const idx = new Map();  // 값 → 키 목록
+  const walk = (obj, path) => {
+    for (const [k, v] of Object.entries(obj || {})) {
+      const p = path ? `${path}.${k}` : k;
+      if (typeof v === 'string') { if (!idx.has(v)) idx.set(v, []); idx.get(v).push(p); }
+      else if (v && typeof v === 'object') walk(v, p);
+    }
+  };
+  walk(JSON.parse(readFileSync(join(ROOT, 'i18n', 'ko.json'), 'utf8')), '');
+  return idx;
+}
+const KEY_INDEX = buildKeyIndex();
+
+/** 컴프 문구가 이 소스에서 렌더되는가 — 리터럴 · t() 키 · 근사 일치(접두) 순으로. */
+export function renders(src, anchor) {
+  if (src.includes(anchor)) return true;
+  const keys = KEY_INDEX.get(anchor) || [];
+  for (const k of keys) if (new RegExp(`t\\(\\s*['"\`]${k.replace(/\./g, '\\.')}['"\`]`).test(src)) return true;
+  // 컴프는 목업 값이라 i18n 과 완전 일치하지 않을 수 있다 → 값이 anchor 로 시작하는 키도 본다.
+  for (const [v, ks] of KEY_INDEX) {
+    if (!v.startsWith(anchor) && !anchor.startsWith(v)) continue;
+    for (const k of ks) if (new RegExp(`t\\(\\s*['"\`]${k.replace(/\./g, '\\.')}['"\`]`).test(src)) return true;
+  }
+  return false;
+}
+const has = (src, t) => renders(src, t);
+
+export function coverage(live) {
+  const rows = [];
+  for (const [art, mirrorPath] of Object.entries(ART_MIRROR)) {
+    const html = extractArtboard(live, art);
+    const toks = textTokens(html);
+    const anchors = BLOCKS.filter((b) => b.art === art).map((b) => {
+      const i = html.indexOf(`>${b.anchor}`) >= 0 ? html.indexOf(`>${b.anchor}`) : html.indexOf(b.anchor);
+      return { ...b, at: i };
+    });
+    for (const a of anchors) {
+      if (a.at < 0) rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: 'ANCHOR-STALE' });
+    }
+    const found = anchors.filter((a) => a.at >= 0).sort((x, y) => x.at - y.at);
+    // 각 토큰을 직전 anchor 에 귀속. anchor 앞의 토큰은 미분류.
+    for (const tk of toks) {
+      let owner = null;
+      for (const a of found) if (a.at <= tk.at) owner = a;
+      if (!owner) { rows.push({ art, anchor: '(앵커 앞)', owner: '미분류', verdict: 'UNCLASSIFIED', sample: tk.t }); continue; }
+    }
+    for (const a of found) {
+      const srcs = OWNER_SOURCE[a.owner](art, mirrorPath);
+      const bodies = srcs.filter((p) => existsSync(join(ROOT, p))).map((p) => readFileSync(join(ROOT, p), 'utf8'));
+      const rendered = bodies.some((b) => has(b, a.anchor));
+      let verdict = 'OK';
+      if (a.owner === 'pending' && bodies.length === 0) {
+        // pending 은 bind·app 어디에도 없어야 한다.
+        const all = ['web/app.js', mirrorPath.replace('.static.js', '.js')]
+          .filter((p) => existsSync(join(ROOT, p))).map((p) => readFileSync(join(ROOT, p), 'utf8'));
+        if (all.some((b) => has(b, a.anchor))) verdict = 'PENDING-BUT-SHIPPED';
+      } else if (!rendered) verdict = 'DECLARED-NOT-RENDERED';
+      rows.push({ art, anchor: a.anchor, owner: a.owner, verdict });
+    }
+  }
+  return rows;
+}
+
+/**
+ * 등급 분리 — **통과 조건은 "미분류 0"**이다.
+ *   FAIL  미분류 · 앵커 소실 · 선언과 소스 불일치 → 매니페스트나 코드가 틀렸다(우리가 고칠 것)
+ *   WARN  pending 인데 이미 구현됨 → **컴프 라벨이 낡은 것**이라 우리 쪽에서 못 닫는다.
+ *         RC 로 라벨 제거를 요청해야 하고, 그때까지 게이트를 영구히 빨갛게 두면 안 된다.
+ *         대신 개수를 항상 찍어 잊히지 않게 한다(= 편입 대기열의 반대 방향 불일치).
+ */
+export function summarize(rows) {
+  const c = { bind: 0, app: 0, pending: 0, 미분류: 0 };
+  const fails = [], warns = [];
+  for (const r of rows) {
+    if (r.verdict === 'UNCLASSIFIED') { c['미분류'] += 1; fails.push(`${r.art} 미분류 텍스트: "${r.sample}"`); continue; }
+    if (r.owner in c) c[r.owner] += 1;
+    if (r.verdict === 'ANCHOR-STALE') fails.push(`${r.art} 앵커 소실: "${r.anchor}" — 컴프가 바뀌었다`);
+    if (r.verdict === 'DECLARED-NOT-RENDERED') fails.push(`${r.art} "${r.anchor}" — ${r.owner} 선언인데 그 소스에 없다`);
+    if (r.verdict === 'PENDING-BUT-SHIPPED') warns.push(`${r.art} "${r.anchor}" — pending 인데 이미 구현됨 → 컴프 라벨 제거 RC 대상`);
+  }
+  return { counts: c, fails, warns };
+}
+
+if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+  const live = readFileSync(LIVE, 'utf8');
+  const rows = coverage(live);
+  const { counts, fails } = summarize(rows);
+  for (const r of rows.filter((x) => x.verdict !== 'OK' && x.verdict !== 'UNCLASSIFIED')) {
+    console.log(`  ${r.verdict.padEnd(22)} ${r.art} · ${r.anchor} (${r.owner})`);
+  }
+  console.log(`\nbind ${counts.bind} / app ${counts.app} / pending ${counts.pending} / 미분류 ${counts['미분류']}`);
+  for (const f of fails.slice(0, 12)) console.log(`  FAIL ${f}`);
+  for (const w of warns.slice(0, 12)) console.log(`  WARN ${w}`);
+  console.log(fails.length ? `\n${fails.length} FAIL · ${warns.length} WARN` : `\n통과 — 미분류 0 · ${warns.length} WARN`);
+  process.exit(fails.length ? 1 : 0);
+}
