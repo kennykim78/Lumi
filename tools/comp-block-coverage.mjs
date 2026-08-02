@@ -22,14 +22,32 @@ const LIVE = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
 
 /** 매니페스트가 다루는 (아트보드 → 미러) — comp-mirror-diff 의 PAIRS 와 별개로 여기서 선언. */
 export const ART_MIRROR = {
-  '1d': 'web/screens/today.static.js',
+  // 매핑표(lumi-comp-mirror-map.md) 기준. 규약 밖 8개(4a·2a·7a·7e·7d·3d·1e·4b)는
+  // bind 소스 경로가 `<x>.static.js → <x>.js` 를 안 따르고 증거도 갈려 **별도 결정 대기**.
+  '6h': 'web/screens/report-archive.static.js',
+  '6g': 'web/screens/report-preview.static.js',
+  '6c': 'web/screens/room-solo.static.js',
+  '6d': 'web/screens/room-unlock.static.js',
+  '6b': 'web/screens/room-waiting.static.js',
+  '3b': 'web/screens/work.static.js',
+  '7b': 'web/screens/people-empty.static.js',
+  '6e': 'web/screens/join-pair.static.js',
+  '4c': 'web/screens/people-list.static.js',
+  '5c': 'web/screens/history-detail.static.js',
+  '5b': 'web/screens/join-waiting.static.js',
+  '7c': 'web/screens/daily-people-empty.static.js',
+  '4e': 'web/screens/settings.static.js',
+  '5a': 'web/screens/join-form.static.js',
+  '6f': 'web/screens/curious-result.static.js',
+  '8d': 'web/screens/dating-entry.static.js',
   '3a': 'web/screens/friend.static.js',
+  '4d': 'web/screens/people-detail.static.js',
+  '8b': 'web/screens/today-entry.static.js',
+  '8a': 'web/screens/room-create.static.js',
+  '8e': 'web/screens/work-entry.static.js',
   '3c': 'web/screens/dating.static.js',
-  // 종류별 표본 — 결과 계열에서 통한 형식이 다른 구조에서도 통하는지 본다.
-  '4c': 'web/screens/people-list.static.js',      // 리스트 렌더(반복 항목)
-  '7b': 'web/screens/people-empty.static.js',     // 빈 상태(조건부 렌더)
-  '5a': 'web/screens/join-form.static.js',        // 별도 문서(join.html)
-  '7d': 'web/screens/connection-banner.static.js',// 오버레이/배너
+  '8c': 'web/screens/friend-entry.static.js',
+  '1d': 'web/screens/today.static.js',
 };
 
 /** 컴프 아트보드에서 (텍스트, 위치) 목록. */
@@ -84,6 +102,15 @@ export function renders(src, anchor) {
     const prefix = k.slice(0, k.lastIndexOf('.') + 1);
     if (!prefix) continue;
     if (new RegExp(`t\\(\\s*['"\`]${prefix.replace(/\./g, '\\.')}['"\`]?\\s*\\+`).test(src)) return true;
+    // ★ 키를 **변수로 조립**하는 경우 — `t(` 안에 키가 아예 없다. 실제로 두 형태를 봤다:
+    //     const ax = 'signal.dateChemi.axis';  …  t(`${ax}.talk`)
+    //     SITUATION_HEAD = { date: { tagKey: 'couple.titleDate' } }  …  t(head.tagKey)
+    //   이걸 못 보면 같은 5축 라벨이 `대화`만 bind, 나머지는 app 으로 **갈려서** 제안된다(실측).
+    //   → 키 전체 또는 **2세그먼트 이상** 접두가 소스에 문자열로 있으면 렌더로 본다.
+    //     (1세그먼트는 `couple` 처럼 너무 흔해 오탐이 난다.)
+    if (src.includes(`'${k}'`) || src.includes(`"${k}"`)) return true;
+    const ns = prefix.replace(/\.$/, '');
+    if (ns.split('.').length >= 2 && (src.includes(`'${ns}'`) || src.includes(`"${ns}"`))) return true;
   }
   return false;
 }

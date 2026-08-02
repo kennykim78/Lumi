@@ -103,6 +103,223 @@ export const BLOCKS = [
   { art: ['4c', '7b'], anchor: '친구', owner: 'app' },
   { art: ['4c', '7b'], anchor: '연인', owner: 'app' },
   { art: ['4c', '7b'], anchor: '회사', owner: 'app' },
+
+  // ── 6h report-archive.static.js
+  { art: '6h', anchor: '구매한 리포트', owner: 'bind' },  // bind app
+  { art: '6h', anchor: '공유', owner: 'bind' },  // bind app join
+  { art: '6h', anchor: '연애', owner: 'app' },  // app join
+  { art: '6h', anchor: '즐거운 관계', owner: 'pending' },  // 어디에도 없음
+  { art: '6h', anchor: '이번 주 행동', owner: 'app' },  // app
+  { art: '6h', anchor: '복사', owner: 'app' },  // app
+  { art: '6h', anchor: '총평', owner: 'app' },  // app
+  { art: '6h', anchor: '이번 주·이번 달 예보', owner: 'app' },  // app
+  { art: '6h', anchor: '점수의 근거', owner: 'app' },  // app
+  { art: '6h', anchor: '대화 가이드', owner: 'app' },  // app
+  { art: '6h', anchor: '이런 말을 건네보세요', owner: 'app' },  // app
+  { art: '6h', anchor: '이런 말은 피하세요', owner: 'app' },  // app
+  { art: '6h', anchor: '더 깊이 읽기', owner: 'app' },  // app
+
+  // ── 6g report-preview.static.js
+  { art: '6g', anchor: '관계 리포트', owner: 'bind' },  // bind app ·2회
+  { art: '6g', anchor: '두 사람의 흐름을 깊이 있게 풀어드려요', owner: 'bind' },  // bind
+  { art: '6g', anchor: '리포트에 담기는 내용', owner: 'bind' },  // bind app
+  { art: '6g', anchor: '우리 관계 한 줄 정의', owner: 'bind' },  // bind app
+  { art: '6g', anchor: '점수는 이렇게 만들어졌어요', owner: 'bind' },  // bind app
+  { art: '6g', anchor: '우리 관계 한눈에', owner: 'bind' },  // bind app
+  { art: '6g', anchor: '연애·친구·일로 본 우리', owner: 'bind' },  // bind app join
+  { art: '6g', anchor: '시주로 본 관계 습관', owner: 'bind' },  // bind app
+  { art: '6g', anchor: '생시 정밀', owner: 'bind' },  // bind app
+  { art: '6g', anchor: '열다섯 갈래로 두 사람 관계를 깊이 있게 풀어드려요', owner: 'bind' },  // bind app
+  { art: '6g', anchor: '결제하면 전체 내용을 볼 수 있어요', owner: 'bind' },  // bind app
+  { art: '6g', anchor: '리포트는 이 기기에 저장돼요 · 기기를 바꾸면 다시 열 수 없어요', owner: 'bind' },  // bind
+
+  // ── 6c room-solo.static.js
+  { art: '6c', anchor: '오늘 소개팅 궁합', owner: 'bind' },  // bind app
+  { art: '6c', anchor: '먼저 내 케미부터 볼게요', owner: 'bind' },  // bind
+  { art: '6c', anchor: '오늘 나의 케미 유형', owner: 'bind' },  // bind app
+  { art: '6c', anchor: '너와 최고 케미는', owner: 'bind' },  // bind app
+  { art: '6c', anchor: '정확한 결과는 상대가 생년월일을 넣으면 열려요', owner: 'bind' },  // bind
+  { art: '6c', anchor: '참여 코드', owner: 'bind' },  // bind app join
+  { art: '6c', anchor: '초대 링크 공유', owner: 'bind' },  // bind app
+  { art: '6c', anchor: '이 링크·코드를 상대에게 보내면 함께 완성돼요', owner: 'bind' },  // bind
+  { art: '6c', anchor: '상대가 들어오길 기다리는 중…', owner: 'bind' },  // bind
+
+  // ── 6d room-unlock.static.js
+  { art: '6d', anchor: '오늘 소개팅 궁합', owner: 'bind' },  // bind app
+  { art: '6d', anchor: '공유', owner: 'bind' },  // bind app join
+  { art: '6d', anchor: '둘의 케미가 완성됐어요!', owner: 'bind' },  // bind
+  { art: '6d', anchor: '나', owner: 'bind' },  // bind app join
+  { art: '6d', anchor: '잘 맞는 5가지', owner: 'bind' },  // bind
+  { art: '6d', anchor: '대화·취향·에너지·가치관·거리감 다섯 갈래로 봤어요', owner: 'bind' },  // bind
+  { art: '6d', anchor: '대화', owner: 'bind' },  // bind app
+  { art: '6d', anchor: '취향', owner: 'bind' },  // bind app
+  { art: '6d', anchor: '에너지', owner: 'bind' },  // bind app
+  { art: '6d', anchor: '가치관', owner: 'bind' },  // bind app
+  { art: '6d', anchor: '거리감', owner: 'bind' },  // bind app
+  { art: '6d', anchor: '첫 문장 추천', owner: 'bind' },  // bind
+  { art: '6d', anchor: '주말엔 보통 뭐 하면서 쉬세요?', owner: 'bind' },  // bind app
+  { art: '6d', anchor: '복사', owner: 'bind' },  // bind app
+
+  // ── 6b room-waiting.static.js
+  { art: '6b', anchor: '참여 코드', owner: 'bind' },  // bind app join
+  { art: '6b', anchor: '초대 링크 공유', owner: 'bind' },  // bind app
+  { art: '6b', anchor: '친구에게 링크·코드·QR을 공유해 초대하세요', owner: 'bind' },  // bind app
+  { art: '6b', anchor: '지금 모인 사람', owner: 'bind' },  // bind app
+  { art: '6b', anchor: '호스트', owner: 'bind' },  // bind app join
+  { art: '6b', anchor: '친한친구 모드', owner: 'bind' },  // bind app
+  { art: '6b', anchor: '켜면 장난스러운 매운맛 카드가 추가돼요', owner: 'bind' },  // bind
+  { art: '6b', anchor: '케미 보드 열기', owner: 'bind' },  // bind app join
+  { art: '6b', anchor: '아직 안 온 친구 소환하기', owner: 'bind' },  // bind
+
+  // ── 3b work.static.js
+  { art: '3b', anchor: '회사', owner: 'bind' },  // bind app
+  { art: '3b', anchor: '공유', owner: 'bind' },  // bind app join
+  { art: '3b', anchor: '동료 케미 랭킹', owner: 'bind' },  // bind app
+  { art: '3b', anchor: '오늘 할 일', owner: 'bind' },  // bind app
+  { art: '3b', anchor: '오늘 아껴둘 것', owner: 'bind' },  // bind app
+  { art: '3b', anchor: '상사 시그널', owner: 'bind' },  // bind app
+  { art: '3b', anchor: '오늘의 행동', owner: 'bind' },  // bind app
+  { art: '3b', anchor: '복사', owner: 'bind' },  // bind app
+
+  // ── 6e join-pair.static.js
+  { art: '6e', anchor: '케미를 완성했어요!', owner: 'bind' },  // bind
+  { art: '6e', anchor: '결과는 상대의 화면에서 열려요', owner: 'bind' },  // bind
+
+  // ── 5c history-detail.static.js
+  { art: '5c', anchor: '지난 모임', owner: 'bind' },  // bind app join
+  { art: '5c', anchor: '함께한 사람', owner: 'bind' },  // bind
+  { art: '5c', anchor: '수', owner: 'bind' },  // bind app join
+  { art: '5c', anchor: '그날의 케미', owner: 'bind' },  // bind
+  { art: '5c', anchor: '좋아요', owner: 'app' },  // app ·2회
+  { art: '5c', anchor: '무난해요', owner: 'app' },  // app
+  { art: '5c', anchor: '오늘 다시 보면?', owner: 'bind' },  // bind app
+
+  // ── 5b join-waiting.static.js
+  { art: '5b', anchor: '합류 완료!', owner: 'bind' },  // bind join
+  { art: '5b', anchor: '지금 모인 사람', owner: 'bind' },  // bind app
+  { art: '5b', anchor: '호스트', owner: 'bind' },  // bind app join
+  { art: '5b', anchor: '나', owner: 'bind' },  // bind app join
+  { art: '5b', anchor: '케미 보드 열기', owner: 'bind' },  // bind app join
+  { art: '5b', anchor: '내 오늘 케미 보러 가기', owner: 'bind' },  // bind join
+
+  // ── 7c daily-people-empty.static.js
+  { art: '7c', anchor: '오늘', owner: 'bind' },  // bind app join
+  { art: '7c', anchor: '오늘 잘 맞는 사람', owner: 'bind' },  // bind app
+  { art: '7c', anchor: '내 생일 넣기', owner: 'bind' },  // bind app
+  { art: '7c', anchor: '한 명 더 저장하면 매일 케미 순위가 열려요', owner: 'bind' },  // bind
+
+  // ── 4e settings.static.js
+  { art: '4e', anchor: '내 정보', owner: 'bind' },  // bind app
+  { art: '4e', anchor: '생일', owner: 'bind' },  // bind app join
+  { art: '4e', anchor: '부르는 이름', owner: 'bind' },  // bind app
+  { art: '4e', anchor: '성별', owner: 'bind' },  // bind app
+  { art: '4e', anchor: '남성', owner: 'app' },  // app
+  { art: '4e', anchor: '태어난 시간', owner: 'bind' },  // bind
+  { art: '4e', anchor: '몰라요', owner: 'bind' },  // bind app
+  { art: '4e', anchor: '앱', owner: 'bind' },  // bind app join
+  { art: '4e', anchor: '언어', owner: 'bind' },  // bind app
+  { art: '4e', anchor: '한국어', owner: 'bind' },  // bind app
+  { art: '4e', anchor: '매운맛 카드 끄기', owner: 'bind' },  // bind
+  { art: '4e', anchor: '데이터', owner: 'bind' },  // bind app join
+  { art: '4e', anchor: '내보내기', owner: 'bind' },  // bind
+  { art: '4e', anchor: '정보', owner: 'bind' },  // bind app
+  { art: '4e', anchor: '이용약관', owner: 'bind' },  // bind app
+
+  // ── 6f curious-result.static.js
+  { art: '6f', anchor: '그 사람의 오늘', owner: 'bind' },  // bind app
+  { art: '6f', anchor: '그 사람의 하루를 살짝 들여다봐요', owner: 'bind' },  // bind app
+  { art: '6f', anchor: '이 조회는 나만 봐요. 상대에겐 아무 알림도 가지 않아요', owner: 'bind' },  // bind app
+  { art: '6f', anchor: '오늘 온도', owner: 'bind' },  // bind app
+  { art: '6f', anchor: '오늘 컨디션', owner: 'bind' },  // bind app
+  { art: '6f', anchor: '다가가기 좋은 타이밍', owner: 'bind' },  // bind app
+  { art: '6f', anchor: '오늘은', owner: 'app' },  // app
+  { art: '6f', anchor: '나와의 케미 보기', owner: 'bind' },  // bind app
+
+  // ── 8d dating-entry.static.js
+  { art: '8d', anchor: '소개팅', owner: 'bind' },  // bind app
+  { art: '8d', anchor: '설레는 오늘의 케미', owner: 'bind' },  // bind
+  { art: '8d', anchor: '설레는 오늘, 두 사람의 케미를 확인해요', owner: 'bind' },  // bind app
+  { art: '8d', anchor: '내 정보', owner: 'bind' },  // bind app
+  { art: '8d', anchor: '여성', owner: 'bind' },  // bind app
+  { art: '8d', anchor: '수정', owner: 'bind' },  // bind app join
+  { art: '8d', anchor: '상대 생년월일', owner: 'bind' },  // bind
+  { art: '8d', anchor: '(선택)', owner: 'bind' },  // bind app
+  { art: '8d', anchor: '함께 케미 보기', owner: 'bind' },  // bind
+  { art: '8d', anchor: '혼자 시작하기', owner: 'bind' },  // bind app
+  { art: '8d', anchor: '먼저 내 케미부터 보고, 상대는 링크로 초대할 수 있어요', owner: 'bind' },  // bind
+
+  // ── 4d people-detail.static.js
+  { art: '4d', anchor: '사람', owner: 'bind' },  // bind app
+  { art: '4d', anchor: '오늘 이 사람과', owner: 'bind' },  // bind app
+  { art: '4d', anchor: '복사', owner: 'bind' },  // bind app
+  { art: '4d', anchor: '지난 7일 케미', owner: 'bind' },  // bind app
+  { art: '4d', anchor: '목', owner: 'bind' },  // bind app
+  { art: '4d', anchor: '금', owner: 'bind' },  // bind app join
+  { art: '4d', anchor: '토', owner: 'bind' },  // bind app join
+  { art: '4d', anchor: '일', owner: 'bind' },  // bind app join
+  { art: '4d', anchor: '월', owner: 'app' },  // app join
+  { art: '4d', anchor: '화', owner: 'bind' },  // bind app join
+  { art: '4d', anchor: '오늘', owner: 'bind' },  // bind app join
+  { art: '4d', anchor: '함께한 모임', owner: 'bind' },  // bind app
+  { art: '4d', anchor: '띠 케미', owner: 'bind' },  // bind app
+
+  // ── 8b today-entry.static.js
+  { art: '8b', anchor: '오늘', owner: 'bind' },  // bind app join
+  { art: '8b', anchor: '오늘의 나', owner: 'bind' },  // bind app
+  { art: '8b', anchor: '생년월일을 넣으면 오늘의 흐름을 볼 수 있어요', owner: 'bind' },  // bind app join
+  { art: '8b', anchor: '내 정보', owner: 'bind' },  // bind app
+  { art: '8b', anchor: '수정', owner: 'bind' },  // bind app join
+  { art: '8b', anchor: '태어난 시각', owner: 'bind' },  // bind
+  { art: '8b', anchor: '(선택)', owner: 'bind' },  // bind app
+  { art: '8b', anchor: '넣으면 시주까지 더 정밀해져요', owner: 'bind' },  // bind
+  { art: '8b', anchor: '추가', owner: 'bind' },  // bind app
+  { art: '8b', anchor: '오늘의 나 보기', owner: 'bind' },  // bind app
+  { art: '8b', anchor: '저장된 내 정보로 바로 봐요 · 수정에서 바꿀 수 있어요', owner: 'bind' },  // bind app
+
+  // ── 8a room-create.static.js
+  { art: '8a', anchor: '케미 보드', owner: 'bind' },  // bind app join
+  { art: '8a', anchor: '다같이 케미 보드', owner: 'bind' },  // bind
+  { art: '8a', anchor: '방을 만들고 코드나 QR로 친구들을 불러요', owner: 'bind' },  // bind app
+  { art: '8a', anchor: '내 정보', owner: 'bind' },  // bind app
+  { art: '8a', anchor: '호스트', owner: 'bind' },  // bind app join
+  { art: '8a', anchor: '수정', owner: 'bind' },  // bind app join
+  { art: '8a', anchor: '이 방에서 부를 이름', owner: 'bind' },  // bind
+  { art: '8a', anchor: '(선택)', owner: 'bind' },  // bind app
+  { art: '8a', anchor: '기본 이름', owner: 'bind' },  // bind
+  { art: '8a', anchor: '호스트인 나도 케미 보드에 함께해요 · 방은 6시간 뒤 사라져요', owner: 'bind' },  // bind app
+  { art: '8a', anchor: '방 만들기', owner: 'bind' },  // bind app
+  { art: '8a', anchor: '코드 입력', owner: 'bind' },  // bind app join
+
+  // ── 8e work-entry.static.js
+  { art: '8e', anchor: '회의', owner: 'bind' },  // bind
+  { art: '8e', anchor: '오늘, 회사에서의 나', owner: 'bind' },  // bind app
+  { art: '8e', anchor: '오늘 업무 흐름을 중심으로 짚어드려요', owner: 'bind' },  // bind app
+  { art: '8e', anchor: '내 정보', owner: 'bind' },  // bind app
+  { art: '8e', anchor: '수정', owner: 'bind' },  // bind app join
+  { art: '8e', anchor: '오늘 신경 쓰이는 것', owner: 'bind' },  // bind app
+  { art: '8e', anchor: '(선택)', owner: 'bind' },  // bind app
+  { art: '8e', anchor: '발표·보고', owner: 'bind' },  // bind
+  { art: '8e', anchor: '협업·회의', owner: 'bind' },  // bind
+  { art: '8e', anchor: '결정·판단', owner: 'bind' },  // bind
+  { art: '8e', anchor: '집중 작업', owner: 'bind' },  // bind
+  { art: '8e', anchor: '회사에서의 오늘 보기', owner: 'bind' },  // bind
+  { art: '8e', anchor: '저장된 내 정보로 바로 봐요 · 수정에서 바꿀 수 있어요', owner: 'bind' },  // bind app
+
+  // ── 8c friend-entry.static.js
+  { art: '8c', anchor: '친구', owner: 'bind' },  // bind app join
+  { art: '8c', anchor: '친구와의 케미', owner: 'bind' },  // bind app
+  { art: '8c', anchor: '친구와 오늘 얼마나 잘 맞는지 함께 볼까요?', owner: 'bind' },  // bind app
+  { art: '8c', anchor: '나와 친구', owner: 'bind' },  // bind app
+  { art: '8c', anchor: '친구와 친구', owner: 'bind' },  // bind app
+  { art: '8c', anchor: '나', owner: 'bind' },  // bind app join
+  { art: '8c', anchor: '내 정보', owner: 'bind' },  // bind app
+  { art: '8c', anchor: '수정', owner: 'bind' },  // bind app join
+  { art: '8c', anchor: '친', owner: 'bind' },  // bind app join
+  { art: '8c', anchor: '친구 생년월일', owner: 'bind' },  // bind app
+  { art: '8c', anchor: '함께 케미 보기', owner: 'bind' },  // bind
+  { art: '8c', anchor: '또는', owner: 'bind' },  // bind app join
+  { art: '8c', anchor: '혼자 시작하기', owner: 'bind' },  // bind app
+  { art: '8c', anchor: '혼자 시작하면 내 케미부터 보고, 친구는 링크로 초대해요', owner: 'bind' },  // bind
 ];
 
 /** 이 블록이 이 아트보드에 적용되는가. art = 문자열 · '*'(+except) · 배열. */
