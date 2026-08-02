@@ -53,6 +53,26 @@ export const BLOCKS = [
   { art: '3c', anchor: '먼저 다가가기 좋은 순간', owner: 'app' },
   { art: '3c', anchor: '저장해두면 매일 흐름을 볼 수 있어요', owner: 'app' },
   { art: '3c', anchor: '자세한 리포트 보기', owner: 'app' },
+
+  // ── 4c People 목록 (리스트 렌더) ─────────────────────────────────────
+  { art: '4c', anchor: '이름으로 검색', owner: 'bind' },
+  { art: '4c', anchor: '전체', owner: 'bind' },
+
+  // ── 7b People 빈 상태 (조건부 렌더) ──────────────────────────────────
+  { art: '7b', anchor: '아직 저장한 사람이 없어요', owner: 'bind' },
+  { art: '7b', anchor: '공유하고 나면 여기에 사람이 쌓여요', owner: 'bind' },
+  { art: '7b', anchor: '사람 추가', owner: 'bind' },
+
+  // ── 5a 무설치 합류 폼 (별도 문서 join.html) ──────────────────────────
+  { art: '5a', anchor: '모임에 합류하기', owner: 'bind' },
+  { art: '5a', anchor: '참여 코드', owner: 'bind' },
+  { art: '5a', anchor: '부를 이름', owner: 'bind' },
+  { art: '5a', anchor: '생년월일은 케미 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요', owner: 'bind' },
+  { art: '5a', anchor: '합류하기', owner: 'bind' },
+
+  // ── 7d 연결 불안정 배너 (오버레이) ───────────────────────────────────
+  { art: '7d', anchor: '연결이 불안정해요. 다시 연결을 시도하는 중이에요', owner: 'bind' },
+  { art: '7d', anchor: '다시 시도', owner: 'bind' },
 ];
 
 /** 소유별 렌더 소스 파일. 'pending' 은 어디에도 없어야 정상이다. */

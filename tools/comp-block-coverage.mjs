@@ -25,6 +25,11 @@ export const ART_MIRROR = {
   '1d': 'web/screens/today.static.js',
   '3a': 'web/screens/friend.static.js',
   '3c': 'web/screens/dating.static.js',
+  // 종류별 표본 — 결과 계열에서 통한 형식이 다른 구조에서도 통하는지 본다.
+  '4c': 'web/screens/people-list.static.js',      // 리스트 렌더(반복 항목)
+  '7b': 'web/screens/people-empty.static.js',     // 빈 상태(조건부 렌더)
+  '5a': 'web/screens/join-form.static.js',        // 별도 문서(join.html)
+  '7d': 'web/screens/connection-banner.static.js',// 오버레이/배너
 };
 
 /** 컴프 아트보드에서 (텍스트, 위치) 목록. */
@@ -172,6 +177,41 @@ export function summarize(rows) {
     if (r.verdict === 'PENDING-BUT-SHIPPED') warns.push(`${r.art} "${r.anchor}" — pending 인데 이미 구현됨 → 컴프 라벨 제거 RC 대상`);
   }
   return { counts: c, fails, warns };
+}
+
+/**
+ * `--suggest <아트보드…>` — 앵커 **후보**를 뽑는다(생성물은 이 목록뿐 · 매니페스트는 손이 쓴다).
+ *
+ * 250개를 손으로 고르는 건 사람이 할 일이 아니지만, `owner` 판단은 사람 몫이다. 그래서 갈랐다.
+ * 후보 = 컴프 텍스트 ∩ i18n 실재 값 → **ANCHOR-NOT-IN-I18N 부류가 집필 시점에 원천 차단**된다
+ * (게이트에서 잡는 것보다 싸다).
+ *
+ * 출현 횟수를 같이 찍는다 — **2회 이상이면 리스트 렌더이거나 앵커로 부적합**하다.
+ */
+export function suggest(live, art) {
+  const html = extractArtboard(live, art);
+  const toks = textTokens(html);
+  const seen = new Map();
+  for (const tk of toks) {
+    if (!KEY_INDEX.has(tk.t)) continue;
+    const e = seen.get(tk.t) || { n: 0, at: tk.at, keys: KEY_INDEX.get(tk.t) };
+    e.n += 1;
+    seen.set(tk.t, e);
+  }
+  return [...seen].map(([t, e]) => ({ text: t, count: e.n, at: e.at, keys: e.keys }))
+    .sort((a, b) => a.at - b.at);
+}
+
+if (process.argv[2] === '--suggest') {
+  const live = readFileSync(LIVE, 'utf8');
+  for (const art of process.argv.slice(3)) {
+    console.log(`\n══ ${art} — 앵커 후보(컴프 텍스트 ∩ i18n)`);
+    for (const s of suggest(live, art)) {
+      const flag = s.count > 1 ? `  ← ${s.count}회(리스트 렌더? 앵커 부적합)` : '';
+      console.log(`  { art: '${art}', anchor: '${s.text}', owner: '?' },  // ${s.keys[0]}${flag}`);
+    }
+  }
+  process.exit(0);
 }
 
 if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
