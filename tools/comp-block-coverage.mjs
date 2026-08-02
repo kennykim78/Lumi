@@ -15,7 +15,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { extractArtboard } from './comp-mirror-diff.mjs';
-import { BLOCKS, OWNER_SOURCE } from './comp-block-manifest.mjs';
+import { BLOCKS, appliesTo } from './comp-block-manifest.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
@@ -89,12 +89,38 @@ export function renders(src, anchor) {
 }
 const has = (src, t) => renders(src, t);
 
+/** owner 별 렌더 소스. bind 는 엔트리의 `src` 가 있으면 그걸 쓰고, 없으면 규약을 쓴다. */
+function sourcesFor(entry, mirrorPath) {
+  if (entry.owner === 'app') return ['web/app.js'];
+  if (entry.owner === 'pending') return [];
+  return [entry.src || mirrorPath.replace('.static.js', '.js')];
+}
+
 export function coverage(live) {
   const rows = [];
   for (const [art, mirrorPath] of Object.entries(ART_MIRROR)) {
+    const declared = BLOCKS.filter((b) => appliesTo(b, art));
+    // ★ SOURCE-MISSING 은 **앵커 유무와 무관**하게 먼저 판정한다.
+    //   web/screens/connection-banner.js 가 없는데 도구가 터지지 않고 0 매치로 조용히 넘어갔다.
+    //   그때는 앵커가 있어서 11 FAIL 로 드러났지만, **앵커가 0개인 화면이었다면 조용히 통과**한다.
+    //   "모르면 터진다" 규율의 적용점이다.
+    // (1) 앵커 0개 화면을 먼저 막는다. 이게 있어야 "앵커 유무와 무관"이 자동으로 성립한다 —
+    //     앵커가 없으면 어떤 축도 판정할 게 없어 무조건 조용히 통과한다.
+    if (!declared.length) {
+      rows.push({ art, anchor: mirrorPath, owner: '-', verdict: 'NO-ANCHOR' });
+      continue;
+    }
+    // (2) bind 소스 실재 — **선언된 경로마다** 본다.
+    //     7d 는 화면 전체가 app 소유(표시 전용 컴포넌트)라 bind 소스가 없는 게 **정상**이다.
+    //     그래서 "규약 경로가 없다"가 아니라 "**bind 앵커가 있는데** 그 소스가 없다"로 판정한다.
+    for (const p of new Set(declared.filter((b) => b.owner === 'bind')
+      .map((b) => b.src || mirrorPath.replace('.static.js', '.js')))) {
+      if (!existsSync(join(ROOT, p))) rows.push({ art, anchor: p, owner: 'bind', verdict: 'SOURCE-MISSING' });
+    }
+
     const html = extractArtboard(live, art);
     const toks = textTokens(html);
-    const anchors = BLOCKS.filter((b) => b.art === art).map((b) => {
+    const anchors = declared.map((b) => {
       const i = html.indexOf(`>${b.anchor}`) >= 0 ? html.indexOf(`>${b.anchor}`) : html.indexOf(b.anchor);
       return { ...b, at: i };
     });
@@ -112,14 +138,27 @@ export function coverage(live) {
       }
     }
     const found = anchors.filter((a) => a.at >= 0).sort((x, y) => x.at - y.at);
-    // 각 토큰을 직전 anchor 에 귀속. anchor 앞의 토큰은 미분류.
-    for (const tk of toks) {
-      let owner = null;
-      for (const a of found) if (a.at <= tk.at) owner = a;
-      if (!owner) { rows.push({ art, anchor: '(앵커 앞)', owner: '미분류', verdict: 'UNCLASSIFIED', sample: tk.t }); continue; }
+    const byText = new Map(found.map((a) => [a.anchor, a]));
+    /**
+     * ★ owner 는 **앵커 단위**다 — 텍스트가 명시 앵커면 그 owner 가 이기고, 아니면 직전 앵커를 따른다.
+     *   `4c "전체" 3/12 · 미렌더 친구·연인·회사` 는 리스트 **항목 라벨을 app.js 가 넘기는데**
+     *   블록 owner(bind)로 뭉뚱그려져 난 것이다. 앵커를 하나 더 두면 풀린다 —
+     *   복합 owner 나 labelOwner 같은 특수 필드가 아니라.
+     */
+    const ownerOf = (text, at) => {
+      if (byText.has(text)) return byText.get(text);
+      let o = null;
+      for (const a of found) if (a.at <= at) o = a;
+      return o;
+    };
+    // ★ 텍스트 기준 **중복 제거** — 앵커는 문서 내 유일할 필요가 없다(반복 항목).
+    const distinct = new Map();
+    for (const tk of toks) if (!distinct.has(tk.t)) distinct.set(tk.t, tk.at);
+    for (const [text, at] of distinct) {
+      if (!ownerOf(text, at)) rows.push({ art, anchor: '(앵커 앞)', owner: '미분류', verdict: 'UNCLASSIFIED', sample: text });
     }
     for (const a of found) {
-      const srcs = OWNER_SOURCE[a.owner](art, mirrorPath);
+      const srcs = sourcesFor(a, mirrorPath);
       const bodies = srcs.filter((p) => existsSync(join(ROOT, p))).map((p) => readFileSync(join(ROOT, p), 'utf8'));
       const rendered = bodies.some((b) => has(b, a.anchor));
       let verdict = 'OK';
@@ -139,7 +178,9 @@ export function coverage(live) {
       //   "non-pending 블록은 100%" 를 규칙으로 세울 수 있다.
       if (a.owner === 'pending' || verdict !== 'OK') continue;
       const end = found[found.indexOf(a) + 1] ? found[found.indexOf(a) + 1].at : Infinity;
-      const labels = toks.filter((x) => x.at >= a.at && x.at < end && KEY_INDEX.has(x.t));
+      // 이 블록에 **귀속된** 라벨만(명시 앵커로 다른 owner 에 넘어간 것은 제외) · 텍스트 중복 제거.
+      const labels = [...distinct].filter(([t, at]) => at >= a.at && at < end && KEY_INDEX.has(t))
+        .filter(([t, at]) => ownerOf(t, at) === a).map(([t]) => ({ t }));
       const missed = labels.filter((x) => !bodies.some((b) => has(b, x.t)));
       if (missed.length) {
         rows.push({
@@ -172,6 +213,8 @@ export function summarize(rows) {
       fails.push(`${r.art} 앵커 소실: "${r.anchor}" — 컴프가 바뀌었다(라인 범위와 같은 부류)`);
     }
     if (r.verdict === 'ANCHOR-NOT-IN-I18N') fails.push(`${r.art} 앵커 "${r.anchor}" — i18n 에 없다(컴프 목업만 있는 문구는 앵커 금지)`);
+    if (r.verdict === 'NO-ANCHOR') fails.push(`${r.art} 앵커 0개(${r.anchor}) — 판정할 게 없어 조용히 통과한다`);
+    if (r.verdict === 'SOURCE-MISSING') fails.push(`${r.art} bind 소스 부재: ${r.anchor} — 규약 경로가 없으면 src 로 명시하거나 owner 를 고쳐라`);
     if (r.verdict === 'DECLARED-NOT-RENDERED') fails.push(`${r.art} "${r.anchor}" — ${r.owner} 선언인데 그 소스에 없다`);
     if (r.verdict === 'BLOCK-PARTIAL') fails.push(`${r.art} "${r.anchor}" 블록 미완 — ${r.sample}`);
     if (r.verdict === 'PENDING-BUT-SHIPPED') warns.push(`${r.art} "${r.anchor}" — pending 인데 이미 구현됨 → 컴프 라벨 제거 RC 대상`);

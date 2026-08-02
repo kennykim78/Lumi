@@ -9,10 +9,28 @@
  * `app.js` 가 그리는 계열(6d bodySlot · 1d fold)에서 미러↔바인드 대조가 구조적으로 깨진다.
  * 그래서 대조를 버리는 대신 **소유를 데이터로 명시해 스코프**한다.
  *
- * owner
- *   'bind'    바인드 모듈(`web/screens/<x>.js`)이 그린다 → 미러↔바인드 대조 대상
+ * owner — **단일 답만 허용한다.** `bind+app` 같은 복합은 두지 않는다:
+ *   "둘 다 관여함"은 "모른다"의 다른 이름이고, 이 파일이 존재하는 이유가
+ *   "누가 그리는가"에 단일 답을 주는 것이다. 복합을 허용하면 그 답이 사라진다.
+ *   같은 이유로 `labelOwner`·`captionOwner` 같은 **특수 필드도 만들지 않는다** — 하나 만들면
+ *   다음이 생긴다. 입도가 모자라면 필드를 늘리는 게 아니라 **앵커를 하나 더 둔다.**
+ *
+ *   'bind'    바인드 모듈이 그린다 → 미러↔바인드 대조 대상
  *   'app'     `web/app.js` 가 그린다 → 대조 제외(누가 그리는지는 기록으로 남는다)
  *   'pending' 컴프에 있으나 아직 편입 안 함 → 대조 제외 · 편입 대기열로 노출
+ *
+ * ★ owner 는 **앵커 단위**다. 블록은 묶음일 뿐이고, 명시된 앵커가 있으면 그 앵커의 owner 가 이긴다.
+ *   앵커가 없는 텍스트만 직전 앵커의 owner 를 따른다(묶음 폴백).
+ *   앵커는 **문서 내 유일할 필요가 없다** — 찾을 수만 있으면 된다. 반복 항목은 계수에서 중복 제거한다.
+ *
+ * src (선택) — bind 소스 경로를 명시한다. 부재 시 `<미러>.static.js → <미러>.js` 규약을 쓴다.
+ *   컴포넌트가 `web/ui/` 에 사는 경우(ConnectionBanner 등) 규약이 깨지므로 여기서 지정한다.
+ *
+ * art — 문자열 하나 · **`'*'`(전역, `except: [...]` 로 제외)** · 또는 아트보드 배열.
+ *   ★ 전역 형태를 만들되 탭바에는 **안 썼다.** 재보니 탭바가 있는 아트보드는 **68개 중 6개**
+ *     (7a·7b·5c·4c·4e·2a)뿐이라, `'*'` + except 로 쓰면 예외가 62개가 된다.
+ *     "모든 화면에 반복되는 크롬"이라는 전제가 데이터와 달랐다 → 배열 형태를 쓴다.
+ *     `'*'` 는 실제로 전 화면 공통인 것이 나올 때를 위해 남겨 둔다.
  *
  * anchor = 그 블록을 여는 **컴프 텍스트**(한글). 블록 경계는 다음 anchor 직전까지다.
  *   주석 마커를 키로 쓰지 않는 이유: 컴프에 불균일하다(1d 14개 · 3c 1개 · **3a 0개**).
@@ -54,10 +72,6 @@ export const BLOCKS = [
   { art: '3c', anchor: '저장해두면 매일 흐름을 볼 수 있어요', owner: 'app' },
   { art: '3c', anchor: '자세한 리포트 보기', owner: 'app' },
 
-  // ── 4c People 목록 (리스트 렌더) ─────────────────────────────────────
-  { art: '4c', anchor: '이름으로 검색', owner: 'bind' },
-  { art: '4c', anchor: '전체', owner: 'bind' },
-
   // ── 7b People 빈 상태 (조건부 렌더) ──────────────────────────────────
   { art: '7b', anchor: '아직 저장한 사람이 없어요', owner: 'bind' },
   { art: '7b', anchor: '공유하고 나면 여기에 사람이 쌓여요', owner: 'bind' },
@@ -71,13 +85,29 @@ export const BLOCKS = [
   { art: '5a', anchor: '합류하기', owner: 'bind' },
 
   // ── 7d 연결 불안정 배너 (오버레이) ───────────────────────────────────
-  { art: '7d', anchor: '연결이 불안정해요. 다시 연결을 시도하는 중이에요', owner: 'bind' },
-  { art: '7d', anchor: '다시 시도', owner: 'bind' },
+  // ★ ConnectionBanner 는 **표시 전용 컴포넌트**다 — 문자열을 caller(app.js·join.js)가 주입하고
+  //   컴포넌트 파일엔 문구가 0개다. 그래서 `src` 로 컴포넌트를 가리키는 게 아니라 owner 가 app 이다.
+  //   ("규약 밖 경로" 문제로 보였지만 실제로는 **소유 자체가 caller** 였다.)
+  { art: '7d', anchor: '연결이 불안정해요. 다시 연결을 시도하는 중이에요', owner: 'app' },
+  { art: '7d', anchor: '다시 시도', owner: 'app' },
+
+  // ── 탭바(전역 크롬) — 68개 중 6개 아트보드에만 있다(측정값). app.js 가 그린다.
+  { art: ['7a', '7b', '5c', '4c', '4e', '2a'], anchor: '홈', owner: 'app' },
+  { art: ['7a', '7b', '5c', '4c', '4e', '2a'], anchor: '사람', owner: 'app' },
+  { art: ['7a', '7b', '5c', '4c', '4e', '2a'], anchor: '설정', owner: 'app' },
+
+  // ── 목록 크롬(4c·7b 공유) · 관계 칩은 app.js 가 라벨을 넘긴다(앵커 단위 owner).
+  // 빈 상태(7b)도 목록 화면의 한 상태라 **크롬은 people-list.js 소유**다 → src 로 명시.
+  { art: ['4c', '7b'], anchor: '이름으로 검색', owner: 'bind', src: 'web/screens/people-list.js' },
+  { art: ['4c', '7b'], anchor: '전체', owner: 'bind', src: 'web/screens/people-list.js' },
+  { art: ['4c', '7b'], anchor: '친구', owner: 'app' },
+  { art: ['4c', '7b'], anchor: '연인', owner: 'app' },
+  { art: ['4c', '7b'], anchor: '회사', owner: 'app' },
 ];
 
-/** 소유별 렌더 소스 파일. 'pending' 은 어디에도 없어야 정상이다. */
-export const OWNER_SOURCE = {
-  bind: (art, mirrorPath) => [mirrorPath.replace('.static.js', '.js')],
-  app: () => ['web/app.js'],
-  pending: () => [],
-};
+/** 이 블록이 이 아트보드에 적용되는가. art = 문자열 · '*'(+except) · 배열. */
+export function appliesTo(block, art) {
+  if (Array.isArray(block.art)) return block.art.includes(art);
+  if (block.art === '*') return !(block.except || []).includes(art);
+  return block.art === art;
+}
