@@ -15,9 +15,19 @@
  *   같은 이유로 `labelOwner`·`captionOwner` 같은 **특수 필드도 만들지 않는다** — 하나 만들면
  *   다음이 생긴다. 입도가 모자라면 필드를 늘리는 게 아니라 **앵커를 하나 더 둔다.**
  *
- *   'bind'    바인드 모듈이 그린다 → 미러↔바인드 대조 대상
- *   'app'     `web/app.js` 가 그린다 → 대조 제외(누가 그리는지는 기록으로 남는다)
+ *   'bind'    **모듈이 그린다** → 미러↔바인드 대조 대상.
+ *             ★ 모듈이 `web/screens/` **밖에 있어도 bind 다**(`web/ui/ReportView.js`·`web/boardView.js`).
+ *               owner 는 "어디 사는가"가 아니라 "누가 그리는가"다. 위치는 `src` 로 지목한다.
+ *               `src` 옵션이 존재하는 이유가 이것이다 — 안 적어두면 `web/ui/*` 를 만날 때마다 다시 고민한다.
+ *   'app'     `web/app.js` 가 **직접** 그린다 → 대조 제외(누가 그리는지는 기록으로 남는다).
+ *             app.js 가 `t()` 로 풀어 **프롭으로 넘기기만** 하면 app 이 아니다 — 노드를 만드는 쪽이 owner다.
  *   'pending' 컴프에 있으나 아직 편입 안 함 → 대조 제외 · 편입 대기열로 노출
+ *
+ * ★★ 이 파일은 **드리프트 검출기**이지 배선 검증기가 아니다.
+ *   owner 를 현재 코드에서 도출했으므로 **지금 잘못 배선된 소유는 구조적으로 못 잡는다.**
+ *   잡는 것은 이 시점 이후의 변화뿐이다. "매니페스트가 통과하니 소유가 옳다"로 읽지 마라 —
+ *   그건 이 웨이브에서 여섯 번 반복된 "검사 안 함을 위반 0으로 읽는" 실패의 최신 버전이 된다.
+ *   (실제로 2026-08-02 말단 규칙을 기계화하자 **선언 14건이 틀렸던 것**이 한꺼번에 드러났다.)
  *
  * ★ owner 는 **앵커 단위**다. 블록은 묶음일 뿐이고, 명시된 앵커가 있으면 그 앵커의 owner 가 이긴다.
  *   앵커가 없는 텍스트만 직전 앵커의 owner 를 따른다(묶음 폴백).
@@ -36,13 +46,16 @@
  *   주석 마커를 키로 쓰지 않는 이유: 컴프에 불균일하다(1d 14개 · 3c 1개 · **3a 0개**).
  *   ★앵커에 컴프 목업 값(민수·예나·86 같은 것)을 넣지 마라 — 실제 카피는 `{name}` 슬롯이라
  *     영원히 안 맞는다. 슬롯을 뺀 불변부만 쓴다(`민수와의 관계 리포트 보기` → `관계 리포트 보기`).
+ *     예외는 **그 문구가 아트보드의 첫 텍스트일 때**뿐이다(2a·7a 인사말) — 앞에 둘 앵커가 없다.
+ *     이때만 채워진 값을 쓰고, 도구가 i18n 템플릿(`{name}님, {day}이에요`)과 **전체 일치**로 푼다.
+ *     목업이 바뀌면 ANCHOR-STALE 로 터진다(= 조용히 넘어가지 않는다는 뜻).
  */
 
 /** @type {Array<{art:string, anchor:string, owner:'bind'|'app'|'pending'}>} */
 export const BLOCKS = [
   // ── 1d 오늘 ──────────────────────────────────────────────────────────
   { art: '1d', anchor: '오늘', owner: 'bind' },
-  { art: '1d', anchor: '오행 밸런스', owner: 'app' },
+  { art: '1d', anchor: '오행 밸런스', owner: 'bind' },
   { art: '1d', anchor: '오늘 만나면 좋을 사람', owner: 'app' },
   { art: '1d', anchor: '오늘 좋은 방향과 장소', owner: 'bind' },
   { art: '1d', anchor: '가지면 좋을 생각', owner: 'app' },
@@ -57,7 +70,7 @@ export const BLOCKS = [
   { art: '3a', anchor: '우정 지수', owner: 'bind' },
   { art: '3a', anchor: '오늘 친구와 함께하면 좋을 것', owner: 'bind' },
   { art: '3a', anchor: '오늘의 행동', owner: 'bind' },
-  { art: '3a', anchor: '저장해두면 매일 흐름을 볼 수 있어요', owner: 'app' },
+  { art: '3a', anchor: '저장해두면 매일 흐름을 볼 수 있어요', owner: 'bind', src: 'web/ui/SaveRowCard.js' },
   { art: '3a', anchor: '관계 리포트 보기', owner: 'app' },
 
   // ── 3c 소개팅 ────────────────────────────────────────────────────────
@@ -69,8 +82,8 @@ export const BLOCKS = [
   { art: '3c', anchor: '첫 문장 추천', owner: 'bind' },
   { art: '3c', anchor: '오늘의 온도', owner: 'app' },
   { art: '3c', anchor: '먼저 다가가기 좋은 순간', owner: 'app' },
-  { art: '3c', anchor: '저장해두면 매일 흐름을 볼 수 있어요', owner: 'app' },
-  { art: '3c', anchor: '자세한 리포트 보기', owner: 'app' },
+  { art: '3c', anchor: '저장해두면 매일 흐름을 볼 수 있어요', owner: 'bind', src: 'web/ui/SaveRowCard.js' },
+  { art: '3c', anchor: '자세한 리포트 보기', owner: 'bind' },
 
   // ── 7b People 빈 상태 (조건부 렌더) ──────────────────────────────────
   { art: '7b', anchor: '아직 저장한 사람이 없어요', owner: 'bind' },
@@ -85,11 +98,11 @@ export const BLOCKS = [
   { art: '5a', anchor: '합류하기', owner: 'bind' },
 
   // ── 7d 연결 불안정 배너 (오버레이) ───────────────────────────────────
-  // ★ ConnectionBanner 는 **표시 전용 컴포넌트**다 — 문자열을 caller(app.js·join.js)가 주입하고
-  //   컴포넌트 파일엔 문구가 0개다. 그래서 `src` 로 컴포넌트를 가리키는 게 아니라 owner 가 app 이다.
-  //   ("규약 밖 경로" 문제로 보였지만 실제로는 **소유 자체가 caller** 였다.)
-  { art: '7d', anchor: '연결이 불안정해요. 다시 연결을 시도하는 중이에요', owner: 'app' },
-  { art: '7d', anchor: '다시 시도', owner: 'app' },
+  // ★ 정정(2026-08-02 · 뮤테이션 귀속) — 전에는 "문구를 caller 가 주입하니 owner 는 app" 이라고
+  //   적었다. 그건 **문자열의 출처**를 소유로 착각한 것이다. app.js 를 바꿔도, ConnectionBanner.js
+  //   를 바꿔도 화면이 바뀐다(둘 다 실측 변함) → 말단 규칙에 따라 **노드를 만드는 쪽**이 owner다.
+  { art: '7d', anchor: '연결이 불안정해요. 다시 연결을 시도하는 중이에요', owner: 'bind', src: 'web/ui/ConnectionBanner.js' },
+  { art: '7d', anchor: '다시 시도', owner: 'bind', src: 'web/ui/ConnectionBanner.js' },
 
   // ── 탭바(전역 크롬) — 68개 중 6개 아트보드에만 있다(측정값). app.js 가 그린다.
   { art: ['7a', '7b', '5c', '4c', '4e', '2a'], anchor: '홈', owner: 'app' },
@@ -100,24 +113,26 @@ export const BLOCKS = [
   // 빈 상태(7b)도 목록 화면의 한 상태라 **크롬은 people-list.js 소유**다 → src 로 명시.
   { art: ['4c', '7b'], anchor: '이름으로 검색', owner: 'bind', src: 'web/screens/people-list.js' },
   { art: ['4c', '7b'], anchor: '전체', owner: 'bind', src: 'web/screens/people-list.js' },
-  { art: ['4c', '7b'], anchor: '친구', owner: 'app' },
-  { art: ['4c', '7b'], anchor: '연인', owner: 'app' },
-  { art: ['4c', '7b'], anchor: '회사', owner: 'app' },
+  // 관계 칩 3종 — 라벨은 app.js 가 풀지만 노드는 목록 모듈이 만든다(말단 규칙).
+  //   셋 중 '친구'만 걸리고 '연인'·'회사'는 안 걸렸다 = 6d 5축과 같은 '같은 것이 갈렸다' 신호 → 셋을 함께 고친다.
+  { art: ['4c', '7b'], anchor: '친구', owner: 'bind', src: 'web/screens/people-list.js' },
+  { art: ['4c', '7b'], anchor: '연인', owner: 'bind', src: 'web/screens/people-list.js' },
+  { art: ['4c', '7b'], anchor: '회사', owner: 'bind', src: 'web/screens/people-list.js' },
 
   // ── 6h report-archive.static.js
   { art: '6h', anchor: '구매한 리포트', owner: 'bind' },  // bind app
   { art: '6h', anchor: '공유', owner: 'bind' },  // bind app join
   { art: '6h', anchor: '연애', owner: 'app' },  // app join
   { art: '6h', anchor: '즐거운 관계', owner: 'pending' },  // 어디에도 없음
-  { art: '6h', anchor: '이번 주 행동', owner: 'app' },  // app
-  { art: '6h', anchor: '복사', owner: 'app' },  // app
-  { art: '6h', anchor: '총평', owner: 'app' },  // app
-  { art: '6h', anchor: '이번 주·이번 달 예보', owner: 'app' },  // app
-  { art: '6h', anchor: '점수의 근거', owner: 'app' },  // app
-  { art: '6h', anchor: '대화 가이드', owner: 'app' },  // app
-  { art: '6h', anchor: '이런 말을 건네보세요', owner: 'app' },  // app
-  { art: '6h', anchor: '이런 말은 피하세요', owner: 'app' },  // app
-  { art: '6h', anchor: '더 깊이 읽기', owner: 'app' },  // app
+  { art: '6h', anchor: '이번 주 행동', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '6h', anchor: '복사', owner: 'bind', src: 'web/ui/ActionMentCard.js' },
+  { art: '6h', anchor: '총평', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '6h', anchor: '이번 주·이번 달 예보', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '6h', anchor: '점수의 근거', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '6h', anchor: '대화 가이드', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '6h', anchor: '이런 말을 건네보세요', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '6h', anchor: '이런 말은 피하세요', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '6h', anchor: '더 깊이 읽기', owner: 'bind', src: 'web/ui/ReportView.js' },
 
   // ── 6g report-preview.static.js
   { art: '6g', anchor: '관계 리포트', owner: 'bind' },  // bind app ·2회
@@ -232,7 +247,7 @@ export const BLOCKS = [
   { art: '6f', anchor: '오늘 온도', owner: 'bind' },  // bind app
   { art: '6f', anchor: '오늘 컨디션', owner: 'bind' },  // bind app
   { art: '6f', anchor: '다가가기 좋은 타이밍', owner: 'bind' },  // bind app
-  { art: '6f', anchor: '오늘은', owner: 'app' },  // app
+  { art: '6f', anchor: '오늘은', owner: 'bind', src: 'web/ui/discovery.js' },
   { art: '6f', anchor: '나와의 케미 보기', owner: 'bind' },  // bind app
 
   // ── 8d dating-entry.static.js
@@ -257,7 +272,7 @@ export const BLOCKS = [
   { art: '4d', anchor: '금', owner: 'bind' },  // bind app join
   { art: '4d', anchor: '토', owner: 'bind' },  // bind app join
   { art: '4d', anchor: '일', owner: 'bind' },  // bind app join
-  { art: '4d', anchor: '월', owner: 'app' },  // app join
+  { art: '4d', anchor: '월', owner: 'bind' },  // ★ 형제 요일(목·금·토·일·화)은 전부 bind 인데 여기만 app 이었다 — 6d 5축과 같은 부류의 데이터 오류
   { art: '4d', anchor: '화', owner: 'bind' },  // bind app join
   { art: '4d', anchor: '오늘', owner: 'bind' },  // bind app join
   { art: '4d', anchor: '함께한 모임', owner: 'bind' },  // bind app
@@ -320,6 +335,73 @@ export const BLOCKS = [
   { art: '8c', anchor: '또는', owner: 'bind' },  // bind app join
   { art: '8c', anchor: '혼자 시작하기', owner: 'bind' },  // bind app
   { art: '8c', anchor: '혼자 시작하면 내 케미부터 보고, 친구는 링크로 초대해요', owner: 'bind' },  // bind
+
+  // ══ 규약 밖 8개(2026-08-02 확정) ══════════════════════════════════════
+  // 2a·7a — 홈(웜/콜드). 정적 증거 명확: 대표 앵커가 home.js 에 13/13 · 15/15.
+  { art: ['2a', '7a'], anchor: '다같이 · 지금 인기', owner: 'bind', src: 'web/screens/home.js' },
+  { art: ['2a', '7a'], anchor: '케미 보드', owner: 'bind', src: 'web/screens/home.js' },
+  { art: ['2a', '7a'], anchor: '방 만들기', owner: 'bind', src: 'web/screens/home.js' },
+  { art: ['2a', '7a'], anchor: '코드 입력', owner: 'bind', src: 'web/screens/home.js' },
+  { art: ['2a', '7a'], anchor: '오늘은 어떤 걸 볼까요?', owner: 'bind', src: 'web/screens/home.js' },
+  { art: ['2a', '7a'], anchor: '오늘', owner: 'bind', src: 'web/screens/home.js' },
+  { art: ['2a', '7a'], anchor: '친구', owner: 'bind', src: 'web/screens/home.js' },
+  { art: ['2a', '7a'], anchor: '소개팅', owner: 'bind', src: 'web/screens/home.js' },
+  { art: ['2a', '7a'], anchor: '회의', owner: 'bind', src: 'web/screens/home.js' },
+  { art: '2a', anchor: '민수님, 수요일이에요', owner: 'bind', src: 'web/screens/home.js' },   // home.greeting 템플릿
+  { art: '7a', anchor: '토요일, 오늘도 반가워요', owner: 'bind', src: 'web/screens/home.js' },  // home.greetingAnon 템플릿
+  { art: '2a', anchor: '수', owner: 'bind', src: 'web/screens/home.js' },  // 요일 칩 — 7a 는 '토'라 공유 불가
+  { art: ['2a', '7a'], anchor: '지난 모임', owner: 'bind', src: 'web/screens/home.js' },
+  { art: ['2a', '7a'], anchor: '사람', owner: 'bind', src: 'web/screens/home.js' },
+  { art: '2a', anchor: '오늘의 사람', owner: 'bind', src: 'web/screens/home.js' },
+  { art: '7a', anchor: '아직 저장한 사람이 없어요', owner: 'bind', src: 'web/screens/home.js' },
+  { art: '7a', anchor: '내 생일 넣기', owner: 'bind', src: 'web/screens/home.js' },
+  { art: '7a', anchor: '모임이 끝나면 여기 기록이 남아요', owner: 'bind', src: 'web/screens/home.js' },
+
+  // 4b 온보딩 — 정적 증거 명확(onboarding.js 8/10). 성별 값 라벨은 app.js 가 넘긴다(앵커 단위).
+  { art: '4b', anchor: '먼저,', owner: 'bind', src: 'web/screens/onboarding.js' },
+  { art: '4b', anchor: '생년월일', owner: 'bind', src: 'web/screens/onboarding.js' },
+  { art: '4b', anchor: '부를 이름', owner: 'bind', src: 'web/screens/onboarding.js' },
+  { art: '4b', anchor: '예) 나', owner: 'bind', src: 'web/screens/onboarding.js' },
+  { art: '4b', anchor: '성별', owner: 'bind', src: 'web/screens/onboarding.js' },
+  { art: '4b', anchor: '여성', owner: 'bind', src: 'web/screens/onboarding.js' },
+  { art: '4b', anchor: '남성', owner: 'bind', src: 'web/screens/onboarding.js' },
+  { art: '4b', anchor: '태어난 시간', owner: 'bind', src: 'web/screens/onboarding.js' },
+  { art: '4b', anchor: '(선택)', owner: 'bind', src: 'web/screens/onboarding.js' },
+  { art: '4b', anchor: '입력한 정보는 이 기기에만 저장돼요', owner: 'bind', src: 'web/screens/onboarding.js' },
+  { art: '4b', anchor: '시작하기', owner: 'bind', src: 'web/screens/onboarding.js' },
+
+  // 4a 스플래시 · 7e 로딩 스켈레톤 — **바인드 모듈이 없다.** 뮤테이션으로 app.js 확정.
+  //   (`loadingSkeleton()` 은 app.js 안에서 정의·호출까지 닫힌다 — 후보가 애초에 하나였다.)
+  { art: '4a', anchor: '오늘, 누구와 잘 맞을까', owner: 'app' },
+  { art: '7e', anchor: '불러오는 중', owner: 'app' },
+
+  // 3d 모임 보드 — app.js·boardView.js 둘 다 변함, join.js 는 **안 변함**(게스트 문서라 별개).
+  //   말단 규칙 → boardView.js. 정적 빈도로는 3파일 동점이었다(뮤테이션이 갈랐다).
+  { art: '3d', anchor: '모임', owner: 'bind', src: 'web/boardView.js' },
+  { art: '3d', anchor: '공유', owner: 'bind', src: 'web/boardView.js' },
+  { art: '3d', anchor: '오늘의 케미 1위', owner: 'bind', src: 'web/boardView.js' },
+  { art: '3d', anchor: '수', owner: 'bind', src: 'web/boardView.js' },
+  { art: '3d', anchor: '분위기 메이커', owner: 'bind', src: 'web/boardView.js' },
+
+  // 1e 유료 리포트 코치 — app.js·ReportView.js 둘 다 변함 → 말단 규칙으로 ReportView.js.
+  //   정적 빈도 1위는 app.js(15) 였다. "수치 1위와 실제 렌더러가 다를 수 있다"가 실제로 그랬다.
+  { art: '1e', anchor: '리포트', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '1e', anchor: '공유', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '1e', anchor: '즐거운 관계', owner: 'pending' },  // 6h 와 동일 — 어디에도 없다
+  { art: '1e', anchor: '이번 주 행동', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '1e', anchor: '복사', owner: 'bind', src: 'web/ui/ActionMentCard.js' },
+  { art: '1e', anchor: '총평', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '1e', anchor: '이번 주·이번 달 예보', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '1e', anchor: '목', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '1e', anchor: '금', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '1e', anchor: '토', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '1e', anchor: '일', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '1e', anchor: '월', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '1e', anchor: '화', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '1e', anchor: '오늘', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '1e', anchor: '점수의 근거', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '1e', anchor: '대화 가이드', owner: 'bind', src: 'web/ui/ReportView.js' },
+  { art: '1e', anchor: '더 깊이 읽기', owner: 'bind', src: 'web/ui/ReportView.js' },
 ];
 
 /** 이 블록이 이 아트보드에 적용되는가. art = 문자열 · '*'(+except) · 배열. */

@@ -24,6 +24,7 @@ import { runGoldenLint, summarize as summarizeGolden, L7_CONTENT_SLOTS } from ".
 import { findMismatches, extractMarkupBlocks } from "../../../tools/markup-wellformed.mjs";
 import { PAIRS as COMP_PAIRS, compareBind, loadTokens as loadCompTokens } from "../../../tools/comp-mirror-diff.mjs";
 import { PAIR_EXCEPTIONS as COMP_EXCEPTIONS, mapRows as compMapRows, MARGIN_WARN } from "../../../tools/comp-mirror-diff.mjs";
+import { coverage as blockCoverage, summarize as blockSummarize } from "../../../tools/comp-block-coverage.mjs";
 import { checkPolicyNotices, POLICY_COUNT } from "./policy-notices.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -284,6 +285,21 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
         ? `${mapStale.length} 항목이 표와 다름 — \`node tools/comp-mirror-diff.mjs --map --write\` 로 갱신`
         : `매핑표 최신 (마진 ${MARGIN_WARN} 미만은 표에 플래그)`,
       mapStale.slice(0, 8).join(NEWLINE));
+    // 블록 소유 커버리지 — 미러↔바인드 대조의 **스코프**가 데이터로 선언돼 있는가.
+    //   통과 조건은 "미분류 0". 상태별 개수를 **항상** 찍는다 — 0 만 보고 넘어가면
+    //   "검사 안 함"과 "위반 없음"이 구별되지 않는다(이 웨이브의 반복 실패).
+    //   ⚠️ 이 축은 **드리프트 검출기**다. owner 를 현재 코드에서 도출했으므로
+    //     지금 잘못 배선된 소유는 못 잡는다 — "통과하니 소유가 옳다"로 읽으면 안 된다.
+    let blockLine = "", blockFails = [];
+    try {
+      const rows = blockCoverage(readFileSync(join(ROOT, "_comp-import/live-Yeona-Redesign.dc.html"), "utf8"));
+      const { counts, fails } = blockSummarize(rows);
+      blockFails = fails;
+      blockLine = `앵커 ${counts["앵커총수"]} · bind ${counts.bind}/app ${counts.app}/pending ${counts.pending}`
+        + ` · 미분류 ${counts["미분류"]} · 앵커소실 ${counts["앵커소실"]}`
+        + ` · 확인 직접 ${counts["직접"]}/간접 ${counts["간접"]}/판정불가 ${counts["판정불가"]}`;
+    } catch (e) { blockFails = [`커버리지 확인 불가: ${e.message}`]; blockLine = e.message; }
+    add(blockFails.length ? "FAIL" : "PASS", "comp block", blockLine, blockFails.slice(0, 8).join(NEWLINE));
     // 정책 문구 보호 — 컴프에 없다는 이유로 지워질 수 있는 유일한 부류다(policy-notices.mjs 참조).
     const policyFails = checkPolicyNotices(ROOT);
     add(policyFails.length ? "FAIL" : "PASS", "policy notice",

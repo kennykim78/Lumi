@@ -11,7 +11,7 @@
  *
  *   node tools/comp-block-coverage.mjs
  */
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { extractArtboard } from './comp-mirror-diff.mjs';
@@ -48,6 +48,17 @@ export const ART_MIRROR = {
   '3c': 'web/screens/dating.static.js',
   '8c': 'web/screens/friend-entry.static.js',
   '1d': 'web/screens/today.static.js',
+  // 규약(`<x>.static.js → <x>.js`) 밖 8개 — 2026-08-02 확정.
+  //   2a·7a·4b 는 정적 증거가 명확(home.js 3/3·6/6 · onboarding.js 2/2)해 src 명시로 확정.
+  //   4a·7e·7d·3d·1e 는 **뮤테이션 귀속**으로 확정(어느 모듈을 바꾸면 화면이 바뀌는가).
+  '2a': 'web/screens/home-warm.static.js',
+  '7a': 'web/screens/home-cold.static.js',
+  '4b': 'web/screens/onboarding-info.static.js',
+  '4a': 'web/screens/splash.static.js',
+  '7e': 'web/screens/loading-skeleton.static.js',
+  '7d': 'web/screens/connection-banner.static.js',
+  '3d': 'web/screens/board.static.js',
+  '1e': 'web/screens/report-coach.static.js',
 };
 
 /** 컴프 아트보드에서 (텍스트, 위치) 목록. */
@@ -85,6 +96,26 @@ const I18N_VALUES = [...KEY_INDEX.keys()];
 
 const allKeysStartingValue = (a) => { const out = []; for (const [v, ks] of KEY_INDEX) if (v === a) out.push(...ks); return out; };
 
+/**
+ * ★ 컴프는 **템플릿이 채워진 값**을 보여준다 — `{name}님, {day}이에요` 가 컴프엔 `민수님, 수요일이에요`.
+ *   앵커에 목업 값을 쓰지 말라고 적어 뒀지만, 그 문구가 **아트보드의 첫 텍스트**면 앞에 둘 앵커가
+ *   아예 없다(2a·7a 인사말이 그랬다 → 미분류로 남았다). 그래서 슬롯을 `.+` 로 두고 **전체 일치**를 본다.
+ *   부분 일치는 안 쓴다 — `이에요` 같은 조각은 수십 개 값에 들어 있어 아무거나 매칭된다.
+ *   목업이 바뀌면 이 앵커는 ANCHOR-STALE 로 **터진다**(조용히 넘어가지 않는다 = 의도).
+ *   슬롯만으로 이뤄진 값(`{a}`)은 전부를 삼키므로 리터럴 조각 2자 이상을 요구한다.
+ */
+function templateKeys(anchor) {
+  const out = [];
+  for (const [v, ks] of KEY_INDEX) {
+    if (!v.includes('{')) continue;
+    const parts = v.split(/\{[^}]*\}/);
+    if (!parts.some((p) => p.trim().length >= 2)) continue;
+    const re = new RegExp(`^${parts.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+')}$`);
+    if (re.test(anchor)) out.push(...ks);
+  }
+  return out;
+}
+
 /** 컴프 문구가 이 소스에서 렌더되는가 — 리터럴 · t() 키 · 근사 일치(접두) 순으로. */
 export function renders(src, anchor) {
   if (src.includes(anchor)) return true;
@@ -98,6 +129,7 @@ export function renders(src, anchor) {
   // ★ 동적 키 — `t('signal.dateTemp.level.' + level)` 처럼 조립되는 호출은 **정적으로 매칭 불가**다.
   //   `따뜻함`(signal.dateTemp.level.warm)이 "아무도 안 그린다"로 잡혔던 원인이 이것이다.
   //   → 마지막 세그먼트를 뗀 **접두 네임스페이스**로 열린 호출을 찾는다.
+  for (const k of templateKeys(anchor)) if (new RegExp(`t\\(\\s*['"\`]${k.replace(/\./g, '\\.')}['"\`]`).test(src)) return true;
   for (const k of [...(KEY_INDEX.get(anchor) || []), ...allKeysStartingValue(anchor)]) {
     const prefix = k.slice(0, k.lastIndexOf('.') + 1);
     if (!prefix) continue;
@@ -115,6 +147,128 @@ export function renders(src, anchor) {
   return false;
 }
 const has = (src, t) => renders(src, t);
+
+/**
+ * ★ 말단 규칙의 부작용 — `web/ui/*` · `boardView.js` 는 **labels-in 컴포넌트**다.
+ *   문구를 caller(app.js)가 `t()` 로 풀어 프롭으로 넘기고, 컴포넌트 파일엔 그 키가 **없다**.
+ *   (실측: ReportView.js·boardView.js 의 `t('…)` 67·59 개는 전부 JSDoc 주석이었다.)
+ *   그래서 owner=bind·src=컴포넌트 로 선언하면 키 존재 검사가 전부 실패한다.
+ *
+ *   → 간접 판정: **그 컴포넌트를 import 하는 모듈**이 그 키를 가지면 렌더로 본다.
+ *   ⚠️ 약점을 명시한다 — app.js 는 그 컴포넌트를 import 하면서 수백 개 키를 갖고 있으므로,
+ *      이 축은 **bind↔app 뒤집기를 못 잡는다**(간접으로 확인된 앵커에 한해). 그래서 직접/간접을
+ *      **따로 센다** — 간접 수가 곧 "이만큼은 약하게 확인됐다"는 뜻이다. 합계에 섞지 않는다.
+ */
+const IMPORTERS = new Map();
+function importersOf(rel) {
+  if (IMPORTERS.has(rel)) return IMPORTERS.get(rel);
+  const base = rel.slice(rel.lastIndexOf('/') + 1);
+  const out = [];
+  for (const p of ['web/app.js', 'web/join.js', ...JS_UNDER_WEB]) {
+    if (p === rel) continue;
+    const b = readSrc(p);
+    if (b && new RegExp(`from\\s+['"][^'"]*${base.replace(/\./g, '\\.')}['"]`).test(b)) out.push(p);
+  }
+  IMPORTERS.set(rel, out);
+  return out;
+}
+const SRC_CACHE = new Map();
+function readSrc(p) {
+  if (!SRC_CACHE.has(p)) SRC_CACHE.set(p, existsSync(join(ROOT, p)) ? readFileSync(join(ROOT, p), 'utf8') : '');
+  return SRC_CACHE.get(p);
+}
+const JS_UNDER_WEB = ['web/boardView.js', ...['screens', 'ui'].flatMap((d) =>
+  readdirSync(join(ROOT, 'web', d)).filter((f) => f.endsWith('.js') && !f.includes('.static.') && !f.includes('.test.'))
+    .map((f) => `web/${d}/${f}`))];
+
+/** 이 모듈이 export 하는 이름들 — 간접 판정에서 "그 컴포넌트를 실제로 호출했는가"의 기준. */
+function exportsOf(rel) {
+  const b = readSrc(rel);
+  return [...b.matchAll(/export\s+(?:async\s+)?(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/g)].map((m) => m[1]);
+}
+
+/** `name(` 의 여는 괄호부터 짝이 맞는 닫는 괄호까지 [start,end). 문자열 안 괄호는 세지 않는다. */
+function callSpans(src, name) {
+  const out = [];
+  const RE = new RegExp(`(?<![\\w$.])${name}\\s*\\(`, 'g');
+  let m;
+  while ((m = RE.exec(src))) {
+    let depth = 0, q = null;
+    let i = m.index + m[0].length - 1;
+    for (; i < src.length; i += 1) {
+      const ch = src[i];
+      if (q) { if (ch === '\\') i += 1; else if (ch === q) q = null; continue; }
+      if (ch === '\'' || ch === '"' || ch === '`') { q = ch; continue; }
+      if (ch === '(') depth += 1;
+      else if (ch === ')') { depth -= 1; if (!depth) break; }
+    }
+    out.push([m.index, i]);
+  }
+  return out;
+}
+
+/**
+ * 'direct' | 'indirect' | false
+ *
+ * ★ 첫 구현의 간접 판정은 **아무것도 재지 않았다**(뮤테이션 M2 로 드러남): src 를
+ *   `ReportView.js` → `mascot.js` 로 바꿔도 통과했다. "app.js 가 그 키를 갖고 있고 app.js 가
+ *   그 모듈을 import 한다"는 조건은 app.js 가 import 하는 **모든 모듈**에 참이기 때문이다.
+ *   → 조건을 죈다: 그 키의 `t()` 호출이 **src 의 export 를 호출하는 인자 안**에 있어야 한다.
+ *   (`ReportView({ … coachLabels: { weekLabel: t('…') } … })` — 중첩은 괄호 짝맞춤으로 처리.)
+ */
+function renderedBy(srcPath, anchor) {
+  if (has(readSrc(srcPath), anchor)) return 'direct';
+  const names = exportsOf(srcPath);
+  if (!names.length) return false;
+  let weak = false;
+  for (const m of importersOf(srcPath)) {
+    const b = readSrc(m);
+    if (!has(b, anchor)) continue;
+    const spans = names.flatMap((n) => callSpans(b, n));
+    if (!spans.length) continue;
+    const keys = [...(KEY_INDEX.get(anchor) || []), ...allKeysStartingValue(anchor), ...templateKeys(anchor)];
+    for (const k of keys) {
+      const at = b.indexOf(`t('${k}'`);
+      if (at >= 0 && spans.some(([s, e]) => at >= s && at < e)) return 'indirect';
+    }
+    weak = true;   // 키도 있고 호출도 하는데 인자 안이 아니다 → 변수로 조립해 넘긴 형태
+  }
+  /**
+   * ★ 세 번째 상태를 만든 이유 — 여기서 `false`(FAIL)로 두거나 `indirect`(통과)로 두는 것 **둘 다 거짓말**이다.
+   *   느슨하게 두면(첫 구현) `src` 를 `mascot.js` 로 바꿔도 통과했다 — 아무것도 안 쟀다.
+   *   죄면(두 번째 구현) `const spark = {…}; renderPeopleDetail({ spark })` 처럼 **변수로 조립해 넘기는**
+   *   정상 코드가 전부 FAIL 로 잡혔다. 정적으로는 데이터 흐름을 못 따라가니 판정할 수 없다.
+   *   → 판정하지 않고 **모른다고 센다.** 이 앵커들의 근거는 뮤테이션 귀속이고, 그 기록은
+   *     `.Lumi_doc/lumi-comp-extraction-incidents.md` 에 있다. 게이트가 검증하는 척하지 않는다.
+   */
+  return weak ? 'unverifiable' : false;
+}
+
+/**
+ * ★ owner:'app' 인데 app.js 가 **넘기기만** 하는가 — 말단 규칙의 기계 판정.
+ *   `weekLabel: t('report.coach.weekLabel')` 처럼 프롭 대입이면 노드를 만드는 건 컴포넌트다.
+ *   app.js 가 직접 그리는 형태는 `el('p', cls, t('…'))` · `x.textContent = t('…')` 라 갈린다.
+ *   현행 매니페스트에서 14/14 정확(전수 수동 추적으로 대조) — 오검 0.
+ */
+function appHandsOff(anchor) {
+  const app = readSrc('web/app.js').split('\n');
+  // ★ "app.js 가 직접 그린다"의 서명 — 노드를 만들거나 붙이는 형태. 이게 없으면 넘기는 것이다.
+  //   처음엔 `ident: t(...)` 프롭 대입만 봤는데 `topChemi: { label: t('board.topChemi') … }`
+  //   같은 **중첩 객체**를 놓쳤다(뮤테이션 M4). 형태를 열거하는 대신 **그리기 서명의 부재**로 뒤집었다.
+  const isProp = (l) => !/\b(el|elm)\(|\.textContent\s*=|\.innerHTML|append(Child)?\(|createTextNode/.test(l);
+  const lines = [];
+  for (const k of [...(KEY_INDEX.get(anchor) || []), ...allKeysStartingValue(anchor)]) {
+    const line = app.find((l) => l.includes(`t('${k}'`));
+    if (line) lines.push([k, line.trim()]);
+  }
+  // ★ 한 문구에 키가 여럿 붙는다(`월` → `birth.monthLabel` · 요일 라벨…). **하나라도 직접 그리는
+  //   형태가 있으면 플래그하지 않는다** — 안 그러면 무관한 키의 프롭 대입에 걸려 오검이 난다.
+  //   (실제로 4d `월` 이 `birth.monthLabel` 에 걸렸다. 소견은 맞았지만 근거가 틀렸다 —
+  //    형제 요일이 전부 bind 인데 `월` 만 app 이던 데이터 오류였다.)
+  if (lines.some(([, l]) => !isProp(l))) return null;
+  const hit = lines.find(([, l]) => isProp(l));
+  return hit ? hit[0] : null;
+}
 
 /** owner 별 렌더 소스. bind 는 엔트리의 `src` 가 있으면 그걸 쓰고, 없으면 규약을 쓴다. */
 function sourcesFor(entry, mirrorPath) {
@@ -160,7 +314,7 @@ export function coverage(live) {
       // 앵커는 **i18n 에 실재하는 문자열**에서 고른다(목업 값 금지의 일반형).
       //   컴프 목업만 있는 문구를 앵커로 삼으면 카피가 바뀔 때마다 썩는다. 현재 24/24 만족이라
       //   문서 권고가 아니라 강제로 둔다.
-      else if (!I18N_VALUES.some((v) => v === a.anchor || v.includes(a.anchor))) {
+      else if (!I18N_VALUES.some((v) => v === a.anchor || v.includes(a.anchor)) && !templateKeys(a.anchor).length) {
         rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: 'ANCHOR-NOT-IN-I18N' });
       }
     }
@@ -187,8 +341,14 @@ export function coverage(live) {
     for (const a of found) {
       const srcs = sourcesFor(a, mirrorPath);
       const bodies = srcs.filter((p) => existsSync(join(ROOT, p))).map((p) => readFileSync(join(ROOT, p), 'utf8'));
-      const rendered = bodies.some((b) => has(b, a.anchor));
+      const how = srcs.filter((p) => existsSync(join(ROOT, p))).map((p) => renderedBy(p, a.anchor)).find(Boolean);
+      const rendered = !!how;
       let verdict = 'OK';
+      if (a.owner === 'app' && rendered) {
+        const k = appHandsOff(a.anchor);
+        if (k) { rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: 'OWNER-IS-CONSUMER', sample: k }); continue; }
+      }
+      if (rendered) rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: '_HOW', sample: how });
       if (a.owner === 'pending' && bodies.length === 0) {
         // pending 은 bind·app 어디에도 없어야 한다.
         const all = ['web/app.js', mirrorPath.replace('.static.js', '.js')]
@@ -208,7 +368,7 @@ export function coverage(live) {
       // 이 블록에 **귀속된** 라벨만(명시 앵커로 다른 owner 에 넘어간 것은 제외) · 텍스트 중복 제거.
       const labels = [...distinct].filter(([t, at]) => at >= a.at && at < end && KEY_INDEX.has(t))
         .filter(([t, at]) => ownerOf(t, at) === a).map(([t]) => ({ t }));
-      const missed = labels.filter((x) => !bodies.some((b) => has(b, x.t)));
+      const missed = labels.filter((x) => !srcs.some((p) => renderedBy(p, x.t)));
       if (missed.length) {
         rows.push({
           art, anchor: a.anchor, owner: a.owner, verdict: 'BLOCK-PARTIAL',
@@ -229,10 +389,12 @@ export function coverage(live) {
  */
 export function summarize(rows) {
   // 앵커소실은 **미분류와 별개 카운터**다 — 두 수치가 섞이면 원인이 안 갈린다.
-  const c = { bind: 0, app: 0, pending: 0, 미분류: 0, 앵커소실: 0, 앵커총수: 0 };
+  const c = { bind: 0, app: 0, pending: 0, 미분류: 0, 앵커소실: 0, 앵커총수: 0, 직접: 0, 간접: 0, 판정불가: 0 };
   const fails = [], warns = [];
   for (const r of rows) {
     if (r.verdict === 'UNCLASSIFIED') { c['미분류'] += 1; fails.push(`${r.art} 미분류 텍스트: "${r.sample}"`); continue; }
+    // 확인 강도는 **따로** 센다 — 간접(=caller 에 키가 있고 src 를 import)은 bind↔app 뒤집기를 못 잡는다.
+    if (r.verdict === '_HOW') { c[{ direct: '직접', indirect: '간접', unverifiable: '판정불가' }[r.sample]] += 1; continue; }
     // BLOCK-PARTIAL 은 앵커 행이 아니라 **추가 소견**이라 앵커 카운트에 넣지 않는다(이중 계수 방지).
     if (r.verdict !== 'BLOCK-PARTIAL') { c['앵커총수'] += 1; if (r.owner in c) c[r.owner] += 1; }
     if (r.verdict === 'ANCHOR-STALE') {
@@ -243,6 +405,7 @@ export function summarize(rows) {
     if (r.verdict === 'NO-ANCHOR') fails.push(`${r.art} 앵커 0개(${r.anchor}) — 판정할 게 없어 조용히 통과한다`);
     if (r.verdict === 'SOURCE-MISSING') fails.push(`${r.art} bind 소스 부재: ${r.anchor} — 규약 경로가 없으면 src 로 명시하거나 owner 를 고쳐라`);
     if (r.verdict === 'DECLARED-NOT-RENDERED') fails.push(`${r.art} "${r.anchor}" — ${r.owner} 선언인데 그 소스에 없다`);
+    if (r.verdict === 'OWNER-IS-CONSUMER') fails.push(`${r.art} "${r.anchor}" — app 선언이지만 app.js 는 \`${r.sample}\` 를 프롭으로 **넘기기만** 한다. 노드를 만드는 컴포넌트를 src 로 지목해라(말단 규칙)`);
     if (r.verdict === 'BLOCK-PARTIAL') fails.push(`${r.art} "${r.anchor}" 블록 미완 — ${r.sample}`);
     if (r.verdict === 'PENDING-BUT-SHIPPED') warns.push(`${r.art} "${r.anchor}" — pending 인데 이미 구현됨 → 컴프 라벨 제거 RC 대상`);
   }
@@ -288,12 +451,14 @@ if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\
   const live = readFileSync(LIVE, 'utf8');
   const rows = coverage(live);
   const { counts, fails, warns } = summarize(rows);
-  for (const r of rows.filter((x) => x.verdict !== 'OK' && x.verdict !== 'UNCLASSIFIED')) {
+  for (const r of rows.filter((x) => !['OK', 'UNCLASSIFIED', '_HOW'].includes(x.verdict))) {
     console.log(`  ${r.verdict.padEnd(22)} ${r.art} · ${r.anchor} (${r.owner})`);
   }
   console.log(`\n앵커 ${counts['앵커총수']} · bind ${counts.bind} / app ${counts.app} / pending ${counts.pending}`
     + ` / 미분류 ${counts['미분류']} / 앵커소실 ${counts['앵커소실']}`);
-  for (const f of fails.slice(0, 12)) console.log(`  FAIL ${f}`);
+  console.log(`확인 강도 — 직접 ${counts['직접']} / 간접 ${counts['간접']}(호출 인자 안에서 확인)`
+    + ` / **판정불가 ${counts['판정불가']}**(변수로 조립해 넘김 — 정적으로 못 따라간다 · 근거는 뮤테이션 귀속)`);
+  for (const f of fails) console.log(`  FAIL ${f}`);
   for (const w of warns.slice(0, 12)) console.log(`  WARN ${w}`);
   console.log(fails.length ? `\n${fails.length} FAIL · ${warns.length} WARN` : `\n통과 — 미분류 0 · ${warns.length} WARN`);
   process.exit(fails.length ? 1 : 0);
