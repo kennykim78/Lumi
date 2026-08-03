@@ -25,6 +25,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { extractMarkupBlocks } from './markup-wellformed.mjs';
+import { BLOCKS, appliesTo } from './comp-block-manifest.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
@@ -223,7 +224,71 @@ export function comparePair(id, mirrorPath, { live, tokens }) {
  * 남는 것 = 리터럴 선언이고, 보더·overflow·flex 같은 유실은 전부 여기에 있다.
  */
 const INTERP = /\$\{[^}]*\}/g;
-export function compareBind(mirrorPath, bindPath, tokens) {
+/**
+ * ★ 미러가 **컴프 전체**가 되면서 생긴 필연 — 미러엔 `app.js` 가 그리는 블록도 들어 있다.
+ *   그대로 바인드와 대조하면 그 블록의 스타일이 전부 "제품 유실"로 둔갑한다
+ *   (실측: `dating` 델타가 재생성 후 4 → 16 으로 불었고 늘어난 12 가 전부 §E app 소유 블록이었다).
+ *   → 소유 매니페스트로 **bind 소유 구간만** 남긴다. 매니페스트를 만든 이유가 이것이다.
+ *
+ * 구간 경계는 앵커 텍스트 위치에서 **직전 `<` 로 스냅**한다 — 그래야 앵커 엘리먼트 자신의
+ * `style` 이 자기 구간에 들어온다(스냅 없이 자르면 자기 스타일은 빠지고 다음 형제 것이 들어와
+ * **한 칸 밀린 귀속**이 된다 — 이 웨이브에서 이미 한 번 밟은 오프바이원이다).
+ * 조각난 HTML 이어도 `declarations()` 는 `style="…"` 를 정규식으로 훑을 뿐이라 파서가 필요 없다.
+ *
+ * @param {string} html 미러 HTML
+ * ★ owner 가 `bind` 인 것만으로는 부족하다 — **어느 bind 모듈이냐**까지 봐야 한다.
+ *   `저장해두면 매일 흐름을 볼 수 있어요` 는 owner=bind 지만 `src` 가 `ui/SaveRowCard.js` 다.
+ *   그걸 `dating.js` 와 대조하면 SaveRowCard 의 캡션 스타일이 `dating.js` 의 유실로 둔갑한다
+ *   (실측으로 잡았다 — 원래 "dating 캡션 층 2건"으로 세던 것 중 하나가 이 오귀속이었다).
+ *
+ * @param {string} html 미러 HTML
+ * @param {Array<{anchor:string, owner:string, src?:string}>} anchors 이 아트보드의 매니페스트 엔트리
+ * @param {string} bindPath 지금 대조 중인 바인드 모듈 — 이 모듈 소유 구간만 남긴다
+ * @returns {string|null} 해당 모듈 소유 구간만 이은 HTML · 앵커를 하나도 못 찾으면 null(스코프 포기)
+ */
+export function bindOwnedHtml(html, anchors, bindPath) {
+  const found = anchors
+    .map((a) => {
+      const i = html.indexOf(`>${a.anchor}`) >= 0 ? html.indexOf(`>${a.anchor}`) : html.indexOf(a.anchor);
+      if (i < 0) return null;
+      // ★ 텍스트 바로 앞의 `<` 하나만 되짚으면 **컨테이너가 앞 블록에 붙는다.**
+      //   `<div …border-radius:18px…><div>먼저 다가가기…` 처럼 카드 컨테이너는 첫 텍스트보다
+      //   앞서 열리므로, 그 카드 스타일이 직전 블록 소유로 잘못 귀속된다(실측 3건).
+      //   → 사이에 텍스트가 없는 **연속된 여는 태그**를 따라 끝까지 되짚는다.
+      //   닫는 태그를 만나면 멈춘다(거기부터는 앞 형제라 내 것이 아니다).
+      let at = html.lastIndexOf('<', i);                            // 앵커 텍스트를 감싼 태그
+      if (at < 0) at = i;
+      for (let guard = 0; guard < 40; guard += 1) {                 // 상한 = 폭주 방지(무한 되짚기 실측)
+        const lt = html.lastIndexOf('<', at - 1);
+        if (lt < 0 || html[lt + 1] === '/') break;                  // 앞 형제의 닫힘 → 정지
+        const gt = html.indexOf('>', lt);
+        if (gt < 0 || gt >= at) break;
+        let onlyWs = true;                                          // 사이가 공백뿐일 때만 '연속된 여는 태그'
+        for (let k = gt + 1; k < at; k += 1) {
+          const c = html[k];
+          if (c !== ' ' && c !== '\n' && c !== '\r' && c !== '\t') { onlyWs = false; break; }
+        }
+        if (!onlyWs) break;
+        at = lt;
+      }
+      return { ...a, at };
+    })
+    .filter(Boolean)
+    .sort((x, y) => x.at - y.at);
+  if (!found.length) return null;
+  const parts = [];
+  const norm = (p) => String(p).split('\\').join('/');
+  const mine = (a) => a.owner === 'bind' && (!bindPath || !a.src || norm(a.src) === norm(bindPath));
+  for (let k = 0; k < found.length; k += 1) {
+    if (!mine(found[k])) continue;
+    parts.push(html.slice(found[k].at, k + 1 < found.length ? found[k + 1].at : html.length));
+  }
+  // 첫 앵커 앞(문서 셸 · 배경 래퍼)은 어느 블록도 아니지만 **bind 가 그리는 껍데기**다 → 포함.
+  parts.unshift(html.slice(0, found[0].at));
+  return parts.join('');
+}
+
+export function compareBind(mirrorPath, bindPath, tokens, anchors) {
   // ★ 템플릿 리터럴을 **전부** 합친다. 가장 긴 블록 하나만 뽑았더니 바인드가 본문을 별도
   //   템플릿으로 조립하는 화면(6d)에서 본문 전체가 "제품 유실"로 잡혀 진짜 유실이 묻혔다.
   // ★ 템플릿 리터럴을 파싱하려던 시도를 **버렸다.** 세 번 연속 틀렸다:
@@ -243,7 +308,9 @@ export function compareBind(mirrorPath, bindPath, tokens) {
     // transition = 인터랙션 폴리시. 정적 목업인 컴프엔 **원리적으로** 없으므로 이탈이 아니다.
     .filter((d) => !d.startsWith('@data-') && !BTN_RESET.has(d) && !d.startsWith('transition:'))
     .map((d) => (d.includes('${') ? `${d.slice(0, d.indexOf(':'))}:⟦⟧` : d));
-  const mirror = strip(pick(mirrorPath));
+  const mirrorSrc = pick(mirrorPath);
+  const scoped = anchors && anchors.length ? bindOwnedHtml(mirrorHtml(mirrorSrc), anchors, bindPath) : null;
+  const mirror = strip(scoped == null ? mirrorSrc : scoped);
   const bindRaw = strip(pick(bindPath));
   // 값이 보간된 속성(예 `background:${head.grad}`)은 비교 불가 — 그 **속성 이름**을 양쪽에서 뺀다.
   // 한쪽만 빼면 미러의 리터럴이 "제품 유실"로 둔갑한다(그라데이션 오탐으로 실제 관측).
@@ -363,9 +430,10 @@ if (process.argv[2] === '--map') {
 if (process.argv[2] === '--bind') {
   const tokens = loadTokens(readFileSync(TOKENS, 'utf8'));
   let bad = 0;
-  for (const [, mirrorPath] of PAIRS) {
+  for (const [art, mirrorPath] of PAIRS) {
     const bindPath = mirrorPath.replace('.static.js', '.js');
-    const r = compareBind(mirrorPath, bindPath, tokens);
+    // 미러가 컴프 전체가 된 뒤로는 **소유 매니페스트로 스코프**해야 의미가 있다(app 소유 블록 제외).
+    const r = compareBind(mirrorPath, bindPath, tokens, BLOCKS.filter((b) => appliesTo(b, art)));
     const n = r.onlyLive.length + r.onlyMirror.length;
     bad += n;
     console.log(`\n── ${mirrorPath} (컴프 진실) ↔ ${bindPath} (제품)`);

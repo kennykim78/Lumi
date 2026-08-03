@@ -25,6 +25,7 @@ import { findMismatches, extractMarkupBlocks } from "../../../tools/markup-wellf
 import { PAIRS as COMP_PAIRS, compareBind, loadTokens as loadCompTokens } from "../../../tools/comp-mirror-diff.mjs";
 import { PAIR_EXCEPTIONS as COMP_EXCEPTIONS, mapRows as compMapRows, MARGIN_WARN } from "../../../tools/comp-mirror-diff.mjs";
 import { coverage as blockCoverage, summarize as blockSummarize } from "../../../tools/comp-block-coverage.mjs";
+import { BLOCKS as COMP_BLOCKS, appliesTo as compApplies } from "../../../tools/comp-block-manifest.mjs";
 import { checkPolicyNotices, POLICY_COUNT } from "./policy-notices.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -251,9 +252,10 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     let compBind = [];
     try {
       const ctok = loadCompTokens(readFileSync(join(ROOT, "public/assets/tokens.css"), "utf8"));
-      for (const [, mirrorPath] of COMP_PAIRS) {
+      for (const [art, mirrorPath] of COMP_PAIRS) {
         const bindPath = mirrorPath.replace(".static.js", ".js");
-        const r = compareBind(mirrorPath, bindPath, ctok);
+        // 미러 = 컴프 전체이므로 **소유 매니페스트로 스코프**한다(app 소유 블록을 유실로 세지 않게).
+        const r = compareBind(mirrorPath, bindPath, ctok, COMP_BLOCKS.filter((b) => compApplies(b, art)));
         for (const d of r.onlyLive) compBind.push(`${bindPath}: 유실 ${d}`);
         for (const d of r.onlyMirror) compBind.push(`${bindPath}: 컴프 이탈 ${d}`);
       }
