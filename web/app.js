@@ -1585,9 +1585,8 @@ function dateTempSection(rax, sortedKey, ctx, axesPack) {
   );
   if (!caption) return null; // 팩 부재 → graceful 스킵(기존 계약)
   const section = el('section', 'date-temp card stack--tight stack');
-  // COMP-PENDING(3c): 라이브 컴프가 위치(첫 문장↔저장 행)·카드 스타일을 회신 — 정식 편입 확정 전 추적 표기.
-  //   ★ 컴프의 점선 래퍼 + "COMP-PENDING" 배지는 디자인 보드 주석이라 프로덕션 미반영(이 속성이 등가물).
-  section.setAttribute('data-comp-pending', '3c');
+  // 정식화(2026-08-02): 라이브 컴프 3c 캡션이 "온도+다가가기 2블록 정식 편입" 으로 바뀌었고
+  //   아트보드 안에 COMP-PENDING 마킹이 0회다 → `data-comp-pending="3c"` 제거(마커가 썩어 있었다).
   section.appendChild(el('h2', 'date-temp__title', t('signal.dateTemp.title')));
   const row = el('div', 'date-temp__row');
   row.append(
@@ -1645,8 +1644,9 @@ function dateApproachSection(dailyPack, band, aId, bId, ctx) {
   const line = pickDailyPeopleLine(dailyPack, band, 'partner', aId, bId, ctx, ':approach');
   if (!line) return null;
   const section = el('section', 'date-approach card stack--tight stack');
-  // COMP-PENDING(3c): dating.js 모듈 내부(첫 문장↔저장 행)로 정식 편입 예정 — .Lumi_doc/design-requests.md
-  section.setAttribute('data-comp-pending', '3c');
+  // 정식화(2026-08-02): 컴프 3c 가 이 블록을 정식 편입했다 → 마커 제거.
+  //   ⚠️ 남은 것은 **컴프 질문이 아니라 코드 배치**다 — 이 섹션은 여전히 app.js 소유이고
+  //     매니페스트도 그렇게 선언한다(`3c 먼저 다가가기 좋은 순간` owner:'app'). dating.js 로 옮기는 건 별건.
   section.appendChild(el('h2', 't-h2', t('signal.dateApproach.title')));
   section.appendChild(el('p', 't-caption t-muted', t('signal.dateApproach.sub')));
   section.appendChild(el('p', 't-body', line));
