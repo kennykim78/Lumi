@@ -17,11 +17,18 @@
 
 | 미러 | 아트보드 | 점수 | 2위 | 마진 | 플래그 |
 |---|---|---|---|---|---|
+| `curious-result.static.js` | **6f** | 1.000 | 4d | 0.777 | — |
+| `dating.static.js` | **3c** | 1.000 | 6d | 0.664 | — |
+| `friend.static.js` | **3a** | 1.000 | 3c | 0.719 | — |
+| `onboarding-info.static.js` | **4b** | 1.000 | 5a | 0.737 | — |
+| `people-detail.static.js` | **4d** | 1.000 | 5c | 0.766 | — |
 | `report-archive.static.js` | **6h** | 1.000 | 1e | 0.485 | — |
+| `report-coach.static.js` | **1e** | 1.000 | 6h | 0.485 | — |
 | `report-preview.static.js` | **6g** | 1.000 | 6d | 0.788 | — |
 | `room-solo.static.js` | **6c** | 1.000 | 6b | 0.707 | — |
 | `room-unlock.static.js` | **6d** | 1.000 | 3c | 0.664 | — |
 | `room-waiting.static.js` | **6b** | 1.000 | 5b | 0.645 | — |
+| `today.static.js` | **1d** | 1.000 | 3a | 0.759 | — |
 | `work.static.js` | **3b** | 1.000 | 8e | 0.767 | — |
 | `people-empty.static.js` | **7b** | 0.993 | 4c | 0.535 | — |
 | `join-pair.static.js` | **6e** | 0.992 | 8d | 0.794 | — |
@@ -35,17 +42,10 @@
 | `settings.static.js` | **4e** | 0.973 | 4c | 0.648 | — |
 | `join-form.static.js` | **5a** | 0.962 | 6a | 0.618 | — |
 | `loading-skeleton.static.js` | **7e** | 0.952 | 14b | 0.842 | — |
-| `curious-result.static.js` | **6f** | 0.927 | 13e | 0.726 | — |
 | `dating-entry.static.js` | **8d** | 0.910 | 8c | 0.473 | — |
 | `connection-banner.static.js` | **7d** | 0.895 | 6a | 0.724 | — |
 | `board.static.js` | **3d** | 0.875 | 5c | 0.643 | — |
-| `friend.static.js` | **3a** | 0.871 | 1d | 0.650 | — |
-| `people-detail.static.js` | **4d** | 0.864 | 5c | 0.628 | — |
 | `today-entry.static.js` | **8b** | 0.828 | 8e | 0.396 | — |
 | `room-create.static.js` | **8a** | 0.783 | 6a | 0.182 | 모호(2위와 근접 · 짐작 금지) |
 | `work-entry.static.js` | **8e** | 0.761 | 8b | 0.334 | — |
-| `dating.static.js` | **3c** | 0.747 | 6d | 0.343 | — |
-| `report-coach.static.js` | **1e** | 0.691 | 6h | 0.322 | — |
 | `friend-entry.static.js` | **8c** | 0.690 | 8d | 0.297 | — |
-| `today.static.js` | **1d** | 0.614 | 3a | 0.358 | — |
-| `onboarding-info.static.js` | **4b** | 0.545 | 5a | 0.314 | 낮음(대응 아트보드 없음?) |

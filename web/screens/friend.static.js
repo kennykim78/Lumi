@@ -3,7 +3,7 @@
 //   (라인 범위는 적지 않는다 — 라이브가 커질 때마다 썩어 다음 오독의 근거가 된다.)
 // t() 키 추출·엔진 슬롯 바인딩·로직 연결은 R3 step3(승인 후).
 export function friendStaticHtml() {
-  return `      <div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
+  return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text)">
         <div style="background:linear-gradient(var(--situation-bond),rgba(230,240,226,0));padding:32px 24px 6px;">
           <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:24px;color:var(--color-text-muted);line-height:1;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">친구</span><span style="font-size:13px;color:var(--color-primary);font-weight:600;">공유</span></div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:6px;">
@@ -11,9 +11,9 @@ export function friendStaticHtml() {
             <div style="text-align:center;"><div style="font-size:13px;color:var(--color-text-muted);margin-bottom:4px;">오늘 제일 웃길 사람</div><div style="font-size:26px;font-weight:600;letter-spacing:-0.02em;">민수</div></div>
             <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
               <div style="display:flex;gap:8px;">
-                <span style="display:inline-flex;align-items:center;gap:6px;background:var(--token-good-fg);color:var(--color-surface);border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;"><span style="position:relative;width:14px;height:13px;display:inline-block;"><span style="position:absolute;left:4px;top:0;width:6px;height:6px;border-radius:50%;background:var(--color-surface);"></span><span style="position:absolute;left:1px;top:6px;width:12px;height:7px;border-radius:6px 6px 0 0;background:var(--color-surface);"></span></span>남</span>
-                <span style="display:inline-flex;align-items:center;gap:6px;background:var(--color-surface);border:1px solid var(--situation-bond-surface);color:var(--mascot-heart-cheek);border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;"><span style="position:relative;width:14px;height:13px;display:inline-block;"><span style="position:absolute;left:4px;top:0;width:6px;height:6px;border-radius:50%;background:var(--mascot-heart-cheek);"></span><span style="position:absolute;left:1px;top:6px;width:12px;height:7px;border-radius:6px 6px 0 0;background:var(--mascot-heart-cheek);"></span></span>여</span>
-                <span style="display:inline-flex;align-items:center;gap:6px;background:var(--color-surface);border:1px solid var(--situation-bond-surface);color:var(--color-text-faint);border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;"><span style="width:14px;height:14px;border-radius:50%;border:1.5px solid var(--color-border);display:inline-flex;align-items:center;justify-content:center;font-size:9px;color:var(--color-text-faint);">?</span>미선택</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;background:var(--token-good-fg);color:#fff;border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;"><span style="position:relative;width:14px;height:13px;display:inline-block;"><span style="position:absolute;left:4px;top:0;width:6px;height:6px;border-radius:50%;background:#fff;"></span><span style="position:absolute;left:1px;top:6px;width:12px;height:7px;border-radius:6px 6px 0 0;background:#fff;"></span></span>남</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;background:var(--color-surface);border:1px solid var(--situation-bond-surface);color:#B5738A;border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;"><span style="position:relative;width:14px;height:13px;display:inline-block;"><span style="position:absolute;left:4px;top:0;width:6px;height:6px;border-radius:50%;background:#D98BA6;"></span><span style="position:absolute;left:1px;top:6px;width:12px;height:7px;border-radius:6px 6px 0 0;background:#D98BA6;"></span></span>여</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;background:var(--color-surface);border:1px solid var(--situation-bond-surface);color:var(--color-text-faint);border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;"><span style="width:14px;height:14px;border-radius:50%;border:1.5px solid #C4BFB6;display:inline-flex;align-items:center;justify-content:center;font-size:9px;color:var(--color-text-faint);">?</span>미선택</span>
               </div>
               <div style="display:flex;align-items:center;gap:7px;"><span style="position:relative;width:13px;height:13px;display:inline-block;"><span style="position:absolute;left:5px;top:0;width:3px;height:13px;background:var(--token-mid-fg);border-radius:2px;"></span><span style="position:absolute;left:0;top:5px;width:13px;height:3px;background:var(--token-mid-fg);border-radius:2px;"></span></span><span style="font-size:12px;color:var(--color-text-muted);">성별을 고르면 우정 케미를 더 정확히 풀어드려요</span></div>
             </div>
@@ -32,8 +32,8 @@ export function friendStaticHtml() {
             <div style="font-size:15px;font-weight:600;padding-left:2px;">오늘 친구와 함께하면 좋을 것</div>
             <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:18px;display:flex;align-items:flex-start;gap:16px;">
               <span style="position:relative;width:52px;height:42px;flex:none;display:inline-block;">
-                <span style="position:absolute;left:20px;top:0;width:11px;height:10px;background:var(--mascot-cloud-cheek);transform:rotate(45deg);border-radius:2px;"></span>
-                <span style="position:absolute;left:22px;top:2px;width:9px;height:9px;background:var(--mascot-cloud-cheek);border-radius:50%;"></span>
+                <span style="position:absolute;left:20px;top:0;width:11px;height:10px;background:var(--illus-friend-sprout);transform:rotate(45deg);border-radius:2px;"></span>
+                <span style="position:absolute;left:22px;top:2px;width:9px;height:9px;background:var(--illus-friend-sprout);border-radius:50%;"></span>
                 <span style="position:absolute;left:0;top:14px;width:26px;height:16px;border-radius:11px;background:var(--mascot-cloud-body);"></span>
                 <span style="position:absolute;left:3px;top:9px;width:13px;height:13px;border-radius:50%;background:var(--mascot-cloud-body);"></span>
                 <span style="position:absolute;left:13px;top:7px;width:14px;height:14px;border-radius:50%;background:var(--mascot-cloud-body);"></span>
@@ -51,6 +51,17 @@ export function friendStaticHtml() {
             <div style="font-size:16px;line-height:1.5;">아껴둔 그 짤, 보낼 타이밍은 바로 지금!</div>
             <button style="align-self:flex-start;border:1px solid var(--situation-bond-border);background:var(--color-surface);color:var(--token-good-fg);font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;cursor:pointer;">한 문장 복사</button>
           </div>
+          <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span style="width:40px;height:40px;border-radius:50%;background:#E3F1EC;color:var(--token-good-fg);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex:none;">민</span>
+              <div style="flex:1;"><div style="font-size:15px;font-weight:600;">민수</div><div style="font-size:12.5px;color:var(--color-text-faint);margin-top:1px;">저장해두면 매일 흐름을 볼 수 있어요</div></div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <div style="flex:1;background:var(--color-surface);border:1px solid var(--color-border);border-radius:14px;padding:12px 14px;display:flex;align-items:center;"><span style="font-size:14px;color:var(--color-text);flex:1;">친구</span><span style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--color-text-faint);"></span></div>
+              <button style="flex:none;background:var(--token-good-fg);border:none;color:#fff;font-size:14px;font-weight:600;padding:0 22px;border-radius:14px;cursor:pointer;">저장하기</button>
+            </div>
+          </div>
+          <a href="#6g" style="text-decoration:none;width:100%;background:var(--color-primary);color:#fff;font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;text-align:center;box-sizing:border-box;">민수와의 관계 리포트 보기</a>
           <button style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">민수도 불러서 같이 확인하기</button>
         </div>
       </div>`;

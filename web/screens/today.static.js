@@ -3,7 +3,7 @@
 //   (라인 범위는 적지 않는다 — 라이브가 커질 때마다 썩어 다음 오독의 근거가 된다.)
 // t() 키 추출·엔진 슬롯 바인딩·로직 연결은 R3 step3(승인 후).
 export function todayStaticHtml() {
-  return `      <div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
+  return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text)">
         <div style="background:linear-gradient(var(--situation-bored),rgba(237,234,247,0));padding:32px 24px 10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <span style="font-size:24px;color:var(--color-text-muted);line-height:1;">‹</span>
@@ -107,8 +107,79 @@ export function todayStaticHtml() {
             <button style="align-self:flex-start;border:none;background:var(--color-primary);color:#fff;font-size:14px;font-weight:600;padding:11px 20px;border-radius:999px;cursor:pointer;">한 문장 복사</button>
           </div>
 
+          <!-- REQ-7 COMP-PENDING: 오늘의 다른 흐름 더 보기 fold (오늘 결과 공유 앞 · 오행 도넛/만나면 좋을 사람 등 상단 요약은 그대로 두고 이 fold만 접힘) · 회사(3b)엔 넣지 않음(카테고리 포커스) -->
+          <div style="border:1px dashed var(--illus-number-frame);border-radius:22px;padding:8px;display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 4px;"><span style="font-size:11px;color:var(--illus-number-label);font-weight:600;">REQ-7 · 정식 편입 대기 (기본 접힘)</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10px;font-weight:700;color:var(--illus-number-label);background:var(--situation-bored);border:1px solid var(--illus-number-frame);padding:2px 7px;border-radius:6px;">COMP-PENDING</span></div>
+
+            <!-- fold 헤더 (탭 시 아래 콘텐츠 펼침 · 여기선 펼친 상태로 시안 제시) -->
+            <button style="width:100%;box-sizing:border-box;background:var(--color-surface);border:1px solid var(--color-border);border-radius:16px;padding:15px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;">
+              <span style="position:relative;width:22px;height:22px;flex:none;display:inline-block;"><span style="position:absolute;inset:0;border-radius:50%;background:var(--situation-bored);"></span><span style="position:absolute;left:7px;top:6px;width:3px;height:3px;border-radius:50%;background:var(--illus-number-label);"></span><span style="position:absolute;left:12px;top:6px;width:3px;height:3px;border-radius:50%;background:var(--illus-number-label);"></span><span style="position:absolute;left:11px;top:10px;width:5px;height:6px;background:var(--element-earth);border-radius:0 0 3px 3px;"></span></span>
+              <span style="font-size:15px;font-weight:600;color:var(--color-text);flex:1;text-align:left;">오늘의 나, 더 자세히</span>
+              <span style="font-size:12px;color:var(--color-text-faint);">사주 · 수비학 · 별자리 · 타로</span>
+              <span style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:6px solid var(--color-text-faint);"></span>
+            </button>
+
+            <!-- 펼침 콘텐츠 -->
+            <div style="display:flex;flex-direction:column;gap:16px;padding:2px;">
+
+              <!-- 상세 사주 오행 -->
+              <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:16px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div style="font-size:15px;font-weight:600;">상세 사주 오행</div>
+                  <span style="font-size:12px;color:var(--color-text-faint);">일주 기준</span>
+                </div>
+                <!-- 생시 인라인 입력 (커서 바 없음 · 톤 테두리로만 활성 표시) -->
+                <div>
+                  <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:8px;">태어난 시각 <span style="color:var(--color-text-faint);">(선택 · 넣으면 4주로 더 정확해져요)</span></div>
+                  <div style="background:var(--color-surface);border:1.5px solid var(--color-primary);border-radius:16px;padding:13px 18px;display:flex;align-items:baseline;gap:6px;"><span style="font-size:22px;font-weight:300;letter-spacing:0.02em;color:var(--color-text-disabled);">--:--</span><span style="font-size:13px;color:var(--color-text-faint);margin-left:auto;">모름</span></div>
+                </div>
+                <!-- 오행 분포 칩 (3주 → 4주 비교) -->
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--color-text-faint);"><span style="width:8px;height:8px;border-radius:2px;background:var(--mascot-moon-body);"></span>지금(3주)<span style="width:14px;"></span><span style="width:8px;height:8px;border-radius:2px;background:var(--illus-number-label);"></span>생시 넣으면(4주)</div>
+                  <div style="display:flex;gap:8px;">
+                    <div style="flex:1;background:var(--color-surface-sunken);border-radius:14px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;"><span style="font-size:15px;font-weight:600;color:var(--element-wood);">목</span><span style="font-size:13px;color:var(--color-text-muted);">2</span><span style="font-size:11px;color:var(--color-text-faint);">강</span></div>
+                    <div style="flex:1;background:var(--color-surface-sunken);border-radius:14px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;"><span style="font-size:15px;font-weight:600;color:#C87F6A;">화</span><span style="font-size:13px;color:var(--color-text-muted);">1</span><span style="font-size:11px;color:var(--color-text-faint);">보통</span></div>
+                    <div style="flex:1;background:var(--situation-bored);border-radius:14px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;"><span style="font-size:15px;font-weight:600;color:var(--element-earth);">토</span><span style="font-size:13px;color:var(--color-text-muted);">3</span><span style="font-size:11px;color:var(--illus-number-label);font-weight:600;">가장 강</span></div>
+                    <div style="flex:1;background:var(--color-surface-sunken);border-radius:14px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;"><span style="font-size:15px;font-weight:600;color:#9AA3BD;">금</span><span style="font-size:13px;color:var(--color-text-muted);">1</span><span style="font-size:11px;color:var(--color-text-faint);">약</span></div>
+                    <div style="flex:1;background:var(--color-surface-sunken);border-radius:14px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;"><span style="font-size:15px;font-weight:600;color:#5F8FA6;">수</span><span style="font-size:13px;color:var(--color-text-muted);">1</span><span style="font-size:11px;color:var(--color-text-faint);">약</span></div>
+                  </div>
+                </div>
+                <div style="background:var(--color-surface-alt);border-radius:14px;padding:13px 15px;font-size:13.5px;color:var(--color-text-muted);line-height:1.6;"><b style="color:var(--color-text);">토 기운이 강한 하루</b> — 안정감·마무리에 좋아요. 금·수가 약해 새 시작보단 <b style="color:var(--color-text);">있던 걸 다지는</b> 쪽이 순합니다.</div>
+              </div>
+
+              <!-- 수비학 · 별자리 (2열) -->
+              <div style="display:flex;gap:10px;">
+                <div style="flex:1;background:var(--situation-bored);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;">
+                  <div style="font-size:12px;color:var(--illus-number-label);font-weight:600;">수비학 · 오늘의 개인일</div>
+                  <div style="display:flex;align-items:baseline;gap:8px;"><span style="font-size:34px;font-weight:300;color:var(--mascot-moon-ink);line-height:1;">7</span><span style="font-size:13px;color:#8B84A8;">혼자 생각하는 날</span></div>
+                  <div style="font-size:12.5px;color:var(--color-text-muted);line-height:1.55;">혼자 정리하는 시간이 답을 줘요</div>
+                </div>
+                <div style="flex:1;background:var(--color-surface-sunken);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;">
+                  <div style="font-size:12px;color:var(--color-accent-warm);font-weight:600;">별자리 · 게자리</div>
+                  <div style="display:flex;align-items:center;gap:8px;"><span style="position:relative;width:26px;height:26px;flex:none;display:inline-block;"><span style="position:absolute;left:3px;top:5px;width:16px;height:16px;border:2px solid var(--element-earth);border-radius:50%;border-right-color:transparent;transform:rotate(-30deg);"></span><span style="position:absolute;left:12px;top:5px;width:11px;height:11px;border:2px solid var(--element-metal);border-radius:50%;border-left-color:transparent;"></span></span><span style="font-size:14px;font-weight:600;color:var(--home-hero-desc);">달이 힘을 줘요</span></div>
+                  <div style="font-size:12.5px;color:var(--color-text-muted);line-height:1.55;">감정이 예민해도 직관은 선명한 날</div>
+                </div>
+              </div>
+
+              <!-- 타로 -->
+              <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:18px;display:flex;align-items:center;gap:16px;">
+                <div style="width:66px;height:96px;flex:none;border-radius:12px;background:linear-gradient(#2E2A4A,#4A4470);border:1.5px solid var(--illus-number-frame);position:relative;display:flex;align-items:center;justify-content:center;">
+                  <span style="position:absolute;left:6px;top:6px;right:6px;bottom:6px;border:1px solid rgba(201,161,75,0.5);border-radius:8px;"></span>
+                  <span style="position:relative;width:26px;height:26px;display:inline-block;"><span style="position:absolute;left:11px;top:0;width:4px;height:26px;background:var(--element-metal);border-radius:2px;"></span><span style="position:absolute;left:0;top:11px;width:26px;height:4px;background:var(--element-metal);border-radius:2px;"></span><span style="position:absolute;left:5px;top:5px;width:16px;height:16px;background:var(--element-metal);border-radius:50%;transform:rotate(45deg);opacity:.4;"></span></span>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+                  <div style="font-size:12px;color:var(--illus-number-label);font-weight:600;">오늘의 타로</div>
+                  <div style="font-size:17px;font-weight:600;">별 (The Star)</div>
+                  <div style="font-size:13px;color:var(--color-text-muted);line-height:1.55;">희망 · 회복 · 조용한 확신. 서두르지 않아도 흐름은 당신 편이에요.</div>
+                  <div style="display:flex;gap:6px;margin-top:2px;"><span style="background:var(--situation-bored);color:var(--illus-number-label);font-size:12px;padding:5px 11px;border-radius:999px;">희망</span><span style="background:var(--color-surface-sunken);color:var(--color-accent-warm);font-size:12px;padding:5px 11px;border-radius:999px;">회복</span></div>
+                </div>
+              </div>
+
+              <div style="font-size:11.5px;color:var(--color-text-faint);text-align:center;line-height:1.5;">사주 오행·수비학·별자리·타로는 카테고리 고유가 아닌 범용 운세 → 오늘(1d)에만 배치 · 회사/친구 결과엔 노출 안 함</div>
+            </div>
+          </div>
+
           <button style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">오늘 결과 공유하기</button>
         </div>
-      </div>
-`;
+      </div>`;
 }

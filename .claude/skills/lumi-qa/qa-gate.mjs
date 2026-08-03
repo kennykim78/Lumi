@@ -146,7 +146,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
   const jsFiles = ["engine", "web", "public"].flatMap((d) => walk(join(ROOT, d), /\.(jsx?|tsx?)$/));
   const cssFiles = ["web", "public"].flatMap((d) => walk(join(ROOT, d), /\.css$/));
   const TOKEN_FILES = /(theme|tokens|design)/i;
-  let consoleLogs = 0, consoleFiles = 0, todos = 0, hexes = 0, hexFiles = 0, engHangul = 0, engFiles = 0, engLeaks = 0, alertBans = 0;
+  let consoleLogs = 0, consoleFiles = 0, todos = 0, hexes = 0, hexFiles = 0, mirrorHex = 0, mirrorHexFiles = 0, engHangul = 0, engFiles = 0, engLeaks = 0, alertBans = 0;
   const alertBanFiles = [];
   // §A 전역금지 1칙: 네이티브 alert()/confirm()/prompt()(또는 window.*) 금지. `deferred.prompt()`(PWA
   //   설치 API·메서드 호출)는 lookbehind(?<![.\w]) 로 제외 — window. 접두 또는 무접두 호출만 위반.
@@ -168,7 +168,12 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       const k = (code.match(/[가-힣]/g) || []).length; if (k) { engHangul += k; engFiles++; }
       if (/\b(document|window)\b/.test(code) || /\bfetch\s*\(|XMLHttpRequest/.test(code) || /\blocalStorage\b/.test(code) || /Math\.random\s*\(|Date\.now\s*\(|new Date\s*\(\s*\)/.test(code)) engLeaks++;
     } else if (!TOKEN_FILES.test(nf)) {
-      const h = (t.match(/#[0-9a-fA-F]{6}\b/g) || []).length; if (h) { hexes += h; hexFiles++; }
+      const h = (t.match(/#[0-9a-fA-F]{6}\b/g) || []).length;
+      // ★ 미러(`*.static.js`)의 hex 는 **제품 위반이 아니라 컴프 진실**이다 — 컴프가 쓴 색에
+      //   토큰이 없거나(일러스트 1회성) 한 값에 토큰이 2~3개 걸려(값에 대해 이름이 단사가 아님)
+      //   생성기가 **추측 대신 원문을 남긴** 것이다. 같은 통에 넣으면 "토큰을 쓰라"는 잘못된
+      //   처방이 붙고, 그 처방을 따르면 조용한 오답이 된다 → 따로 센다(미러는 런타임 import 0).
+      if (h) { if (/\.static\.js$/.test(nf)) { mirrorHex += h; mirrorHexFiles += 1; } else { hexes += h; hexFiles += 1; } }
     }
     if (!/\/engine\//.test(nf)) {
       const ab = (stripComments(t).match(NATIVE_DIALOG) || []).length;
@@ -215,6 +220,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
   if (!jsFiles.length && !cssFiles.length) add("SKIP", "static scans", "no engine/ web/ public/ yet");
   else {
     add(hexes ? "WARN" : "PASS", "inline hex", hexes ? `${hexes} in ${hexFiles} file(s) — use design.md tokens` : "none outside token files");
+    add("PASS", "mirror hex", `${mirrorHex} in ${mirrorHexFiles} 미러 — 컴프 원문 유지(토큰 부재/모호 · 추측 금지)`);
     add(consoleLogs ? "WARN" : "PASS", "console.log", consoleLogs ? `${consoleLogs} in ${consoleFiles} file(s)` : "none");
     add(engHangul ? "FAIL" : "PASS", "engine hangul", engHangul ? `${engHangul} in ${engFiles} engine file(s) — 불변 #1` : "engine locale-pure");
     add(engLeaks ? "FAIL" : "PASS", "engine purity", engLeaks ? `${engLeaks} engine file(s) leak DOM/net/storage/nondet — 불변 #1·#3` : "no DOM/net/storage/nondet in engine");
