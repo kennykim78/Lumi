@@ -387,6 +387,15 @@ export function coverage(live) {
  *         RC 로 라벨 제거를 요청해야 하고, 그때까지 게이트를 영구히 빨갛게 두면 안 된다.
  *         대신 개수를 항상 찍어 잊히지 않게 한다(= 편입 대기열의 반대 방향 불일치).
  */
+/**
+ * ★ 판정불가 상한 — 그대로 두면 **도피처**가 된다(애매하면 판정불가로 미는 경로).
+ *   늘어나면 FAIL · 줄어드는 건 자유. golden 린트의 레거시 베이스라인과 성격이 다르다:
+ *   저건 소급 금지라 상한이 고정이고, 이건 **줄어야 하는 부채**다.
+ *   늘릴 수밖에 없는 코드 패턴을 만나면 숫자만 올리지 말고
+ *   `.Lumi_doc/lumi-comp-extraction-incidents.md` 에 **무엇이 정적 추적을 끊었는지** 한 줄 남겨라.
+ */
+export const UNVERIFIABLE_BASELINE = 12;
+
 export function summarize(rows) {
   // 앵커소실은 **미분류와 별개 카운터**다 — 두 수치가 섞이면 원인이 안 갈린다.
   const c = { bind: 0, app: 0, pending: 0, 미분류: 0, 앵커소실: 0, 앵커총수: 0, 직접: 0, 간접: 0, 판정불가: 0 };
@@ -408,6 +417,10 @@ export function summarize(rows) {
     if (r.verdict === 'OWNER-IS-CONSUMER') fails.push(`${r.art} "${r.anchor}" — app 선언이지만 app.js 는 \`${r.sample}\` 를 프롭으로 **넘기기만** 한다. 노드를 만드는 컴포넌트를 src 로 지목해라(말단 규칙)`);
     if (r.verdict === 'BLOCK-PARTIAL') fails.push(`${r.art} "${r.anchor}" 블록 미완 — ${r.sample}`);
     if (r.verdict === 'PENDING-BUT-SHIPPED') warns.push(`${r.art} "${r.anchor}" — pending 인데 이미 구현됨 → 컴프 라벨 제거 RC 대상`);
+  }
+  if (c['판정불가'] > UNVERIFIABLE_BASELINE) {
+    fails.push(`판정불가 ${c['판정불가']} > 상한 ${UNVERIFIABLE_BASELINE} —`
+      + ' 정적 추적을 끊은 코드 패턴을 incidents.md 에 적고 상한을 올려라(숫자만 올리지 마라)');
   }
   return { counts: c, fails, warns };
 }
@@ -457,7 +470,7 @@ if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\
   console.log(`\n앵커 ${counts['앵커총수']} · bind ${counts.bind} / app ${counts.app} / pending ${counts.pending}`
     + ` / 미분류 ${counts['미분류']} / 앵커소실 ${counts['앵커소실']}`);
   console.log(`확인 강도 — 직접 ${counts['직접']} / 간접 ${counts['간접']}(호출 인자 안에서 확인)`
-    + ` / **판정불가 ${counts['판정불가']}**(변수로 조립해 넘김 — 정적으로 못 따라간다 · 근거는 뮤테이션 귀속)`);
+    + ` / **판정불가 ${counts['판정불가']}/${UNVERIFIABLE_BASELINE}(상한)**(변수로 조립해 넘김 — 정적으로 못 따라간다 · 근거는 뮤테이션 귀속)`);
   for (const f of fails) console.log(`  FAIL ${f}`);
   for (const w of warns.slice(0, 12)) console.log(`  WARN ${w}`);
   console.log(fails.length ? `\n${fails.length} FAIL · ${warns.length} WARN` : `\n통과 — 미분류 0 · ${warns.length} WARN`);
