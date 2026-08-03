@@ -21,11 +21,12 @@
  *   node tools/comp-mirror-diff.mjs 6c web/screens/room-solo.static.js
  *   node tools/comp-mirror-diff.mjs            # 등록된 쌍 전부
  */
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { extractMarkupBlocks } from './markup-wellformed.mjs';
 import { BLOCKS, appliesTo } from './comp-block-manifest.mjs';
+import { ART_MIRROR } from './comp-block-coverage.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
@@ -206,12 +207,28 @@ export function diffDecls(liveDecls, mirrorDecls) {
   return { onlyLive, onlyMirror };
 }
 
+/**
+ * ★ 축의 성질을 못박아 둔다(2026-08-02 · 내가 한 번 오해했다):
+ *   `diffDecls` 는 **집합이 아니라 멀티셋** 비교다(출현 횟수까지 뺀다). 따라서
+ *   `|라이브| ≠ |미러|` 이면 불일치는 **수학적으로 반드시 0 이 아니다** —
+ *   "블록이 통째로 빠졌는데 기존 스타일 재사용이라 집합이 안 변해 통과한다"는 맹점은
+ *   이 함수에 **없다**(합성 뮤테이션으로도 재현 실패: 중복 선언 블록을 잘라도 50 불일치).
+ *   ⚠️ 반대로 `compareBind` 는 `uniq()` 로 **집합** 비교를 쓴다(미러는 5축을 5번 쓰고 바인드는
+ *      `axisRow()` 로 한 번 쓰므로 멀티셋으로 재면 반복분이 전부 유실로 둔갑) — 축이 다르다.
+ *
+ * 여전히 사실인 것 — **이 축은 텍스트를 안 본다.** 미러가 컴프 문구를 담고 있는지는
+ *   `comp-mirror-gen.mjs --check`(텍스트 축)가 판정한다. 두 축은 서로를 대체하지 않는다.
+ */
 export function comparePair(id, mirrorPath, { live, tokens }) {
   const art = stripFrameStyle(extractArtboard(live, id));
   const mir = mirrorHtml(readFileSync(join(ROOT, mirrorPath), 'utf8'));
   const liveDecls = declarations(art, tokens);
   const mirrorDecls = declarations(mir, tokens);
-  return { id, mirrorPath, ...diffDecls(liveDecls, mirrorDecls), liveCount: liveDecls.length, mirrorCount: mirrorDecls.length };
+  return {
+    id, mirrorPath, ...diffDecls(liveDecls, mirrorDecls),
+    liveCount: liveDecls.length, mirrorCount: mirrorDecls.length,
+    countGap: liveDecls.length - mirrorDecls.length,
+  };
 }
 
 /**
@@ -427,6 +444,53 @@ if (process.argv[2] === '--map') {
   process.exit(0);
 }
 
+/**
+ * `--bind-all` — 등록 3쌍이 아니라 **매니페스트 전 범위**로 미러↔바인드를 잰다.
+ *
+ * 왜: "미러를 컴프 전체로 두면 미러↔바인드가 구조적으로 깨지므로 소유로 스코프한다"가
+ *   제3안(A + 소유 매니페스트)을 고른 **핵심 전제**인데, 등록 3쌍만으로는 검증되지 않는다
+ *   (그 셋은 결손 0 이라 재생성 대상이 아니었고 축이 움직일 수가 없었다).
+ *   여기서 **스코프 없음 ↔ 스코프**를 나란히 찍어 전제를 실측한다.
+ *
+ * 바인드 경로 = 그 아트보드에서 bind 소유 앵커들이 가리키는 `src`(최빈) · 없으면 규약 경로.
+ * bind 소유 앵커가 0 이면(4a 스플래시·7e 스켈레톤 = 전부 app.js) **조용히 건너뛰지 않고** 사유를 찍는다.
+ */
+function bindTargets() {
+  const out = [];
+  for (const [art, mirrorPath] of Object.entries(ART_MIRROR)) {
+    const anchors = BLOCKS.filter((b) => appliesTo(b, art));
+    const binds = anchors.filter((b) => b.owner === 'bind');
+    if (!binds.length) { out.push({ art, mirrorPath, anchors, skip: 'bind 소유 앵커 0 — 화면 전체를 app.js 가 그린다' }); continue; }
+    const tally = new Map();
+    for (const b of binds) {
+      const p = b.src || mirrorPath.replace('.static.js', '.js');
+      tally.set(p, (tally.get(p) || 0) + 1);
+    }
+    const bindPath = [...tally].sort((a, b) => b[1] - a[1])[0][0];
+    out.push({ art, mirrorPath, bindPath, anchors });
+  }
+  return out;
+}
+
+if (process.argv[2] === '--bind-all') {
+  const tokens = loadTokens(readFileSync(TOKENS, 'utf8'));
+  let rawSum = 0, scopedSum = 0, skipped = 0;
+  console.log('아트보드  바인드 모듈                        스코프없음   스코프   차이');
+  for (const t of bindTargets()) {
+    if (t.skip) { skipped += 1; console.log(`  ${t.art.padEnd(4)} — SKIP: ${t.skip}`); continue; }
+    if (!existsSync(join(ROOT, t.bindPath))) { skipped += 1; console.log(`  ${t.art.padEnd(4)} — SKIP: 바인드 소스 부재 ${t.bindPath}`); continue; }
+    const raw = compareBind(t.mirrorPath, t.bindPath, tokens);
+    const sc = compareBind(t.mirrorPath, t.bindPath, tokens, t.anchors);
+    const rn = raw.onlyLive.length + raw.onlyMirror.length;
+    const sn = sc.onlyLive.length + sc.onlyMirror.length;
+    rawSum += rn; scopedSum += sn;
+    console.log(`  ${t.art.padEnd(4)} ${t.bindPath.replace('web/', '').padEnd(30)} ${String(rn).padStart(8)} ${String(sn).padStart(8)} ${String(sn - rn).padStart(7)}`);
+  }
+  console.log(`\n합계 — 스코프없음 ${rawSum} · 스코프 ${scopedSum} · 감소 ${rawSum - scopedSum}`
+    + ` (${rawSum ? (100 * (rawSum - scopedSum) / rawSum).toFixed(1) : 0}%) · SKIP ${skipped}`);
+  process.exit(0);
+}
+
 if (process.argv[2] === '--bind') {
   const tokens = loadTokens(readFileSync(TOKENS, 'utf8'));
   let bad = 0;
@@ -456,7 +520,9 @@ if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\
     const n = r.onlyLive.length + r.onlyMirror.length;
     bad += n;
     console.log(`\n── ${id} ↔ ${path}  (라이브 선언 ${r.liveCount} · 미러 ${r.mirrorCount})`);
-    if (!n) { console.log('  일치 ✓'); continue; }
+    // 개수차 경보를 넣었다가 **뺐다**: 멀티셋 비교라 `개수차 ≠ 0 → 불일치 ≠ 0` 이 항상 참이라
+    //   그 분기는 도달 불가능하다. 도달 못 하는 가드는 보호처럼 읽히기만 한다.
+    if (!n) { console.log('  일치 ✓ (선언 축 · 텍스트 축은 comp-mirror-gen --check)'); continue; }
     for (const d of r.onlyLive) console.log(`  LIVE-ONLY   ${d}`);
     for (const d of r.onlyMirror) console.log(`  MIRROR-ONLY ${d}`);
   }
