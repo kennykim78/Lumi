@@ -156,6 +156,43 @@ export function match(compNodes, implNodes) {
   return { pairs, unmatched, implOnly: pool.filter((_, i) => !used.has(i)) };
 }
 
+/**
+ * ★ 분모 재정의 — 매칭률이 낮은 게 아니라 **분모가 틀렸을 수 있다.**
+ *
+ * 컴프의 `민수` 와 제품의 `{name}` 렌더 결과는 **원리적으로 텍스트로 붙을 수 없다.**
+ * 그건 매처의 실패가 아니라 **비교 대상이 아닌 것**이다. 그래서 실패를 성격별로 가른다:
+ *
+ *   (a) 목업 데이터 — i18n 에 없는 문자열(또는 템플릿이 채워진 값). 텍스트 매칭 불가 → **분모에서 뺀다**
+ *   (b) 장식·조각   — 한글 1자 이하 등 라벨로 볼 수 없는 것. 별도 취급
+ *   (c) 진짜 누락   — **i18n 실재 라벨인데 제품에 대응 노드가 없다.** ★이게 진짜 신호다
+ *
+ * (c) 는 지금까지 어디에도 세어지지 않았다.
+ */
+function i18nIndex() {
+  const idx = new Set(); const tpl = [];
+  const walk = (o) => { for (const v of Object.values(o || {})) { if (typeof v === 'string') { idx.add(v); if (v.includes('{')) tpl.push(v); } else if (v && typeof v === 'object') walk(v); } };
+  walk(JSON.parse(readFileSync(join(ROOT, 'i18n', 'ko.json'), 'utf8')));
+  const res = tpl.map((v) => {
+    const parts = v.split(/\{[^}]*\}/);
+    if (!parts.some((p) => p.trim().length >= 2)) return null;
+    return new RegExp(`^${parts.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+')}$`);
+  }).filter(Boolean);
+  return { idx, res };
+}
+
+export function classifyUnmatched(unmatched, { idx, res }) {
+  const a = [], b = [], c = [];
+  for (const n of unmatched) {
+    const t = n.text;
+    if ((t.match(/[가-힣]/g) || []).length <= 1) { b.push(n); continue; }
+    const isLabel = idx.has(t) || [...idx].some((v) => v.includes(t) && t.length >= 4);
+    const isFilledTpl = res.some((r) => r.test(t));
+    if (isLabel && !isFilledTpl) c.push(n);          // 정적 라벨인데 제품에 없다 = 진짜 누락
+    else a.push(n);                                   // 목업 데이터(템플릿 채움 포함)
+  }
+  return { mockup: a, decor: b, missing: c };
+}
+
 if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
   const art = process.argv[2];
   if (!DRIVE[art]) { console.error(`도달 경로 미정의: ${art} (정의된 것: ${Object.keys(DRIVE).join(' ')})`); process.exit(2); }
@@ -190,14 +227,21 @@ if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\
     }
   }
   const compVis = comp.filter((n) => n.visible).length;
+  const cls = classifyUnmatched(unmatched, i18nIndex());
+  const comparable = pairs.length + cls.missing.length;   // 분모 = 비교 가능한 것만(목업·장식 제외)
   console.log(`\n══ ${art}  computed 축`);
   console.log(`  컴프 노드(보임) ${compVis} · 제품 노드(보임) ${impl.filter((n) => n.visible).length}`);
-  console.log(`  매칭 ${pairs.length} · **매칭 실패 ${unmatched.length}** · 제품에만 ${implOnly.length}`
-    + ` · 매칭률 ${compVis ? (100 * pairs.length / compVis).toFixed(1) : 0}%`);
+  console.log(`  매칭 ${pairs.length} · 매칭 실패 ${unmatched.length} · 제품에만 ${implOnly.length}`);
+  console.log(`  매칭 실패 분해 — (a)목업데이터 ${cls.mockup.length} · (b)장식·조각 ${cls.decor.length} · **(c)진짜 누락 ${cls.missing.length}**`);
+  console.log(`  ★분모 재정의 — 비교 가능 ${comparable}(매칭+진짜누락) · **매칭률 ${comparable ? (100 * pairs.length / comparable).toFixed(1) : 0}%**`
+    + ` (원시 ${compVis ? (100 * pairs.length / compVis).toFixed(1) : 0}%)`);
+  if (cls.missing.length) console.log(`     (c) 진짜 누락: ${cls.missing.map((n) => `"${n.text.slice(0, 20)}"`).join(' ')}`);
+  if (cls.mockup.length) console.log(`     (a) 목업: ${cls.mockup.slice(0, 8).map((n) => `"${n.text.slice(0, 16)}"`).join(' ')}`);
+  if (cls.decor.length) console.log(`     (b) 장식: ${cls.decor.slice(0, 8).map((n) => `"${n.text.slice(0, 8)}"`).join(' ')}`);
   console.log(`  비교 속성 ${PROPS.length}종(제외: ${EXCLUDED})`);
-  console.log(`  노드×속성 비교 ${pairs.length * PROPS.length} · **불일치 ${mism}**`);
+  console.log(`  노드×속성 비교 ${pairs.length * PROPS.length} · 불일치 ${mism}`
+    + ` · ★주 지표 **매칭 노드당 불일치 ${pairs.length ? (mism / pairs.length).toFixed(2) : '-'}**`);
   if (byProp.size) console.log(`  속성별: ${[...byProp].sort((a, b) => b[1] - a[1]).map(([p, n]) => `${p} ${n}`).join(' · ')}`);
   for (const s of samples) console.log(`     ${s}`);
-  if (unmatched.length) console.log(`  매칭 실패 표본: ${unmatched.slice(0, 8).map((n) => `"${n.text.slice(0, 16)}"`).join(' ')}`);
   process.exit(0);
 }
