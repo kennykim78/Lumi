@@ -17,7 +17,9 @@ const PORT = 5218, BASE = `http://127.0.0.1:${PORT}`;
 const SEED = { 'lumi:anonId': 'anon_fixed_harness', 'lumi:selfBirth': '1993-05-21', 'lumi:selfName': '민수', 'lumi:selfGender': 'male', 'lumi:ageConfirmed': '1' };
 const pack = JSON.parse(readFileSync(join(ROOT, 'content', 'ko', 'scenario.json'), 'utf8'));
 const cells = pack.work.ment.map((c) => c.copy);
-const dev = spawn(process.execPath, [join(ROOT, 'tools', 'dev-server.mjs'), '--port', String(PORT)], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+const dev = spawn(process.execPath, [join(ROOT, 'tools', 'dev-server.mjs'), '--port', String(PORT)], {
+    // 목 API 결정론 — 멤버 id 가 궁합 시드에 들어가 무작위면 측정값이 실행마다 달라진다(하네스 전용).
+    env: { ...process.env, LUMI_MOCK_DETERMINISTIC: '1' }, cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
 await new Promise((r) => dev.stdout.on('data', (b) => String(b).includes(String(PORT)) && r()));
 const br = await chromium.launch();
 const ctx = await br.newContext({ viewport: { width: 430, height: 932 } });

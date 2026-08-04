@@ -53,6 +53,8 @@ const SEED = {
 
 function startDev() {
   const p = spawn(process.execPath, [join(ROOT, 'tools', 'dev-server.mjs'), '--port', String(PORT)], {
+    // 목 API 결정론 — 멤버 id 가 궁합 시드에 들어가 무작위면 측정값이 실행마다 달라진다(하네스 전용).
+    env: { ...process.env, LUMI_MOCK_DETERMINISTIC: '1' },
     cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'],
   });
   return new Promise((res, rej) => {
