@@ -1,0 +1,203 @@
+/**
+ * 컴프 ↔ 제품 **계산된 스타일(computed style)** 대조 — 표본 실험용 (2026-08-04 신설).
+ *
+ * 왜: 선언 축(`comp-mirror-diff --bind`)은 마크업이 컴프와 같은 형태일 때만 성립하는 **대리 지표**다.
+ *   유틸리티 클래스·공용 컴포넌트·보간을 쓰면 같은 화면이어도 선언이 안 맞는다(실측: 공용 컴포넌트
+ *   4파일이 잔여 836 의 49.8%). computed 축은 **보이는 결과**를 재므로 그 차이에 무관하다.
+ *
+ * ★ 전면 도입용이 아니다. 비용이 크다(실브라우저 2컨텍스트). 표본 실험 도구다.
+ *
+ *   node tools/comp-computed-diff.mjs 3d      # 표본
+ *   node tools/comp-computed-diff.mjs 4c      # 대조군
+ */
+import { chromium } from 'playwright';
+import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+import { extractArtboard } from './comp-mirror-diff.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const PORT = 5247;
+const BASE = `http://127.0.0.1:${PORT}`;
+
+/**
+ * §3 속성 화이트리스트 — **정적 속성만** 비교한다.
+ *
+ * 컴프는 정적 목업이고 제품은 실데이터다. 콘텐츠 길이가 다르면 박스 치수가 다른 게 당연하므로,
+ * 치수를 재면 불일치가 콘텐츠 차이로 가득 차고 **표본이 안 줄어드는 것처럼 보인다**(= 결론이 뒤집힌다).
+ */
+const PROPS = [
+  'color', 'background-color',
+  'font-size', 'font-weight', 'line-height', 'letter-spacing', 'text-align',
+  'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+  'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
+  'row-gap', 'column-gap',
+  'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
+  'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
+  'border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius',
+];
+/**
+ * 제외한 것과 이유 — 적어두지 않으면 다음에 누가 "왜 width 를 안 보나" 하고 다시 넣는다.
+ *   width·height·min/max-*   콘텐츠 길이 의존(컴프 목업 vs 실데이터). 가장 큰 오염원.
+ *   top·left·right·bottom    레이아웃 의존. 절대배치 장식이 대부분이라 의미가 없다.
+ *   flex-basis·flex-grow     위와 같음.
+ *   transform·opacity        상태(애니메이션·reduced-motion) 의존.
+ *   display·position         구조 축이라 markup-wellformed·실렌더 캡처가 본다(중복).
+ */
+export const EXCLUDED = 'width/height/min·max-* · top·left·right·bottom · flex-* · transform·opacity · display·position';
+
+/** §4 실렌더 상태 고정 — 시드·라우트·펼침을 명시한다. */
+const SEED = {
+  'lumi:selfBirth': '1993-05-21', 'lumi:selfName': '민수', 'lumi:selfGender': 'male',
+  'lumi:selfBirthHour': '9', 'lumi:ageConfirmed': '1',
+  'lumi:people': JSON.stringify([
+    { id: 'p1', nickname: '지훈', birth: '1995-08-15', relation: 'friend' },
+    { id: 'p2', nickname: '서연', birth: '1994-03-02', relation: 'date' },
+    { id: 'p3', nickname: '민준', birth: '1992-11-30', relation: 'work' },
+  ]),
+};
+
+const DRIVE = {
+  /** 3d 모임 보드 — 방 생성 → 게스트 2명 합류 → 보드 열기. */
+  async '3d'(page) {
+    await page.goto(`${BASE}/public/index.html#/party`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(600);
+    const mk = page.getByRole('button', { name: /방 만들기|모임 시작/ });
+    if (await mk.count().catch(() => 0)) await mk.first().click({ timeout: 3000 }).catch(() => {});
+    await page.waitForTimeout(1200);
+    const code = await page.evaluate(() => (document.body.innerText.match(/\b[A-Z0-9]{4,8}\b/) || [])[0] || '');
+    await page.evaluate(async (c) => {
+      for (const [n, b] of [['지훈', '1995-08-15'], ['서연', '1994-03-02']]) {
+        await fetch('/api/room.php?action=join', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: c, nickname: n, birth: b }),
+        }).catch(() => {});
+      }
+    }, code);
+    await page.waitForTimeout(4000);
+    const open = page.getByRole('button', { name: /보드 열기|케미 보기|결과 보기/ });
+    if (await open.count().catch(() => 0)) await open.first().click({ timeout: 3000 }).catch(() => {});
+    await page.waitForTimeout(2500);
+  },
+  /** 4c People 목록 — 저장된 사람 3명(시드). */
+  async '4c'(page) {
+    await page.goto(`${BASE}/public/index.html#/people`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(1200);
+  },
+};
+
+/** 텍스트를 직접 가진 노드만 수확한다(매칭 기준이 텍스트라서). 보이지 않는 노드는 제외한다. */
+const HARVEST = (props) => {
+  const out = [];
+  const all = document.querySelectorAll('*');
+  for (const el of all) {
+    let own = '';
+    for (const n of el.childNodes) if (n.nodeType === 3) own += n.nodeValue;
+    own = own.replace(/\s+/g, ' ').trim();
+    if (!own || !/[가-힣]/.test(own)) continue;
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    // ★ 안 보이는 노드의 computed 는 의미가 없다 — 별도로 표시해 계수에서 가른다.
+    const visible = r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none';
+    const style = {};
+    for (const p of props) style[p] = cs.getPropertyValue(p);
+    out.push({ text: own, tag: el.tagName.toLowerCase(), visible, style });
+  }
+  return out;
+};
+
+/** 컴프 아트보드를 실제로 렌더해 computed 를 뽑는다(토큰·base.css 를 같은 오리진에서 로드). */
+async function harvestComp(browser, art) {
+  const live = readFileSync(join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html'), 'utf8');
+  const html = extractArtboard(live, art);
+  const ctx = await browser.newContext({ viewport: { width: 430, height: 932 } });
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}/public/index.html`, { waitUntil: 'domcontentloaded' });
+  await page.setContent(
+    `<link rel="stylesheet" href="${BASE}/public/assets/tokens.css">`
+    + `<link rel="stylesheet" href="${BASE}/public/assets/base.css">`
+    + `<div style="width:430px;margin:0;">${html}</div>`,
+    { waitUntil: 'networkidle' },
+  );
+  await page.waitForTimeout(400);
+  const nodes = await page.evaluate(HARVEST, PROPS);
+  await ctx.close();
+  return nodes;
+}
+
+async function harvestImpl(browser, art) {
+  const ctx = await browser.newContext({ viewport: { width: 430, height: 932 } });
+  await ctx.addInitScript((s) => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, SEED);
+  const page = await ctx.newPage();
+  await DRIVE[art](page);
+  const nodes = await page.evaluate(HARVEST, PROPS);
+  await ctx.close();
+  return nodes;
+}
+
+/**
+ * §2 노드 매칭 — **텍스트 앵커 1차 · 태그 일치 2차**.
+ *   구조 경로(부모 체인)는 쓰지 않는다: 컴프는 목업 마크업이라 래퍼 깊이가 제품과 다르고,
+ *   깊이로 매칭하면 같은 노드가 안 붙는다(선언 축 오귀속과 같은 부류의 오답이 된다).
+ * ★ 매칭 실패는 "일치"로도 "불일치"로도 세지 않는다 — **셋째 칸**으로 센다(판정불가 12 와 같은 논리).
+ */
+export function match(compNodes, implNodes) {
+  const pool = implNodes.filter((n) => n.visible);
+  const used = new Set();
+  const pairs = [], unmatched = [];
+  for (const c of compNodes.filter((n) => n.visible)) {
+    let hit = pool.findIndex((n, i) => !used.has(i) && n.text === c.text && n.tag === c.tag);
+    if (hit < 0) hit = pool.findIndex((n, i) => !used.has(i) && n.text === c.text);
+    if (hit < 0) { unmatched.push(c); continue; }
+    used.add(hit);
+    pairs.push([c, pool[hit]]);
+  }
+  return { pairs, unmatched, implOnly: pool.filter((_, i) => !used.has(i)) };
+}
+
+if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+  const art = process.argv[2];
+  if (!DRIVE[art]) { console.error(`도달 경로 미정의: ${art} (정의된 것: ${Object.keys(DRIVE).join(' ')})`); process.exit(2); }
+  const dev = await new Promise((res, rej) => {
+    const p = spawn(process.execPath, [join(ROOT, 'tools', 'dev-server.mjs'), '--port', String(PORT)], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+    const t = setTimeout(() => rej(new Error('dev timeout')), 20000);
+    p.stdout.on('data', (b) => { if (String(b).includes(String(PORT))) { clearTimeout(t); res(p); } });
+  });
+  const browser = await chromium.launch();
+  let comp = [], impl = [];
+  try {
+    comp = await harvestComp(browser, art);
+    impl = await harvestImpl(browser, art);
+  } finally { await browser.close(); dev.kill(); }
+
+  // ★ 기준선 — 제품 쪽이 안 잡히면 "불일치 0"이 아니라 **측정 불가**다.
+  if (!impl.filter((n) => n.visible).length) {
+    console.log(`${art} — 제품 실렌더에서 보이는 한글 노드 0 → **측정 불가**(도달 실패). 불일치 0 아님.`);
+    process.exit(3);
+  }
+
+  const { pairs, unmatched, implOnly } = match(comp, impl);
+  let mism = 0;
+  const byProp = new Map();
+  const samples = [];
+  for (const [c, i] of pairs) {
+    for (const p of PROPS) {
+      if (c.style[p] === i.style[p]) continue;
+      mism += 1;
+      byProp.set(p, (byProp.get(p) || 0) + 1);
+      if (samples.length < 14) samples.push(`${p}  컴프 ${c.style[p]} ↔ 제품 ${i.style[p]}   "${c.text.slice(0, 18)}"`);
+    }
+  }
+  const compVis = comp.filter((n) => n.visible).length;
+  console.log(`\n══ ${art}  computed 축`);
+  console.log(`  컴프 노드(보임) ${compVis} · 제품 노드(보임) ${impl.filter((n) => n.visible).length}`);
+  console.log(`  매칭 ${pairs.length} · **매칭 실패 ${unmatched.length}** · 제품에만 ${implOnly.length}`
+    + ` · 매칭률 ${compVis ? (100 * pairs.length / compVis).toFixed(1) : 0}%`);
+  console.log(`  비교 속성 ${PROPS.length}종(제외: ${EXCLUDED})`);
+  console.log(`  노드×속성 비교 ${pairs.length * PROPS.length} · **불일치 ${mism}**`);
+  if (byProp.size) console.log(`  속성별: ${[...byProp].sort((a, b) => b[1] - a[1]).map(([p, n]) => `${p} ${n}`).join(' · ')}`);
+  for (const s of samples) console.log(`     ${s}`);
+  if (unmatched.length) console.log(`  매칭 실패 표본: ${unmatched.slice(0, 8).map((n) => `"${n.text.slice(0, 16)}"`).join(' ')}`);
+  process.exit(0);
+}
