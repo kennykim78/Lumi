@@ -85,6 +85,7 @@ try {
   // 온보딩 우회 + 결정론 예시 프로필(모든 네비게이션 전 주입).
   await ctx.addInitScript((seed) => {
     try {
+      localStorage.setItem('lumi:anonId', 'anon_fixed_harness');
       localStorage.setItem('lumi:selfBirth', seed.birth);
       localStorage.setItem('lumi:selfName', seed.name);
       localStorage.setItem('lumi:ageConfirmed', seed.ageConfirmed);

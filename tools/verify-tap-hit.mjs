@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PORT = 5211, BASE = `http://127.0.0.1:${PORT}`;
-const SEED = { 'lumi:selfBirth': '1993-05-21', 'lumi:selfName': '민수', 'lumi:selfGender': 'male', 'lumi:ageConfirmed': '1',
+const SEED = { 'lumi:anonId': 'anon_fixed_harness', 'lumi:selfBirth': '1993-05-21', 'lumi:selfName': '민수', 'lumi:selfGender': 'male', 'lumi:ageConfirmed': '1',
   'lumi:people': JSON.stringify([{ id: 'p1', nickname: '지훈', birth: '1995-08-15', relation: 'friend' }]) };
 const dev = spawn(process.execPath, [join(ROOT, 'tools', 'dev-server.mjs'), '--port', String(PORT)], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
 await new Promise((r) => dev.stdout.on('data', (b) => String(b).includes(String(PORT)) && r()));

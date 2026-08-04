@@ -24,6 +24,9 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PORT = 5199;
 const BASE = `http://127.0.0.1:${PORT}`;
 const SEED = {
+  // ★ anonId 고정 필수 — getSelfPerson() 이 이걸 person id 로 쓰고 궁합 시드는 정렬 페어 id 라,
+  //   안 고정하면 실행마다 점수·밴드색이 달라진다(재현 실패의 실제 원인 · 2026-08-04).
+  'lumi:anonId': 'anon_fixed_harness',
   'lumi:selfBirth': '1993-05-21', 'lumi:selfName': '민수', 'lumi:selfGender': 'male',
   'lumi:selfBirthHour': '9', 'lumi:ageConfirmed': '1',
   'lumi:people': JSON.stringify([

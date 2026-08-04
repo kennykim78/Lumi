@@ -27,13 +27,24 @@ const rooms = new Map(); // roomId -> { id, code, hostId, kind, country, locale,
 const codeIndex = new Map(); // code -> roomId
 const reports = new Map(); // orderId -> { orderId, pairKey, amount, currency, status }
 
+/**
+ * ★ 결정론 모드(`LUMI_MOCK_DETERMINISTIC=1`) — **하네스 전용**이다.
+ *
+ * 왜: 멤버 id 가 궁합 시드(정렬 페어 id)에 들어가므로, 무작위 id 면 방 기반 화면의 점수·밴드색이
+ *   **실행마다 달라진다.** 그 상태로 재면 하네스가 재현되지 않는다(실측: 3d 가 3회 3가지).
+ *   기본값은 그대로 무작위 — `npm run dev` 동작은 안 바뀐다.
+ */
+const DETERMINISTIC = process.env.LUMI_MOCK_DETERMINISTIC === '1';
+let idSeq = 0, codeSeq = 0;
 function genId() {
+  if (DETERMINISTIC) { idSeq += 1; return `det${String(idSeq).padStart(21, '0')}`; }
   return randomUUID().replace(/-/g, '').slice(0, 24);
 }
 function freshCode() {
   let code;
   do {
-    code = String(Math.floor(100000 + Math.random() * 900000)); // 6자리
+    if (DETERMINISTIC) { codeSeq += 1; code = String(100000 + codeSeq); }
+    else code = String(Math.floor(100000 + Math.random() * 900000)); // 6자리
   } while (codeIndex.has(code));
   return code;
 }

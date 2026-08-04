@@ -47,8 +47,19 @@ const PROPS = [
  */
 export const EXCLUDED = 'width/height/min·max-* · top·left·right·bottom · flex-* · transform·opacity · display·position';
 
-/** §4 실렌더 상태 고정 — 시드·라우트·펼침을 명시한다. */
+/**
+ * §4 실렌더 상태 고정 — 시드·라우트·펼침을 명시한다.
+ *
+ * ★ `lumi:anonId` 를 반드시 고정한다. 이걸 빼면 **측정이 재현되지 않는다**(실측: 같은 명령 3회에
+ *   불일치 7·7·13). `identity.getAnonId()` 가 `Math.random()` 으로 만들고,
+ *   `getSelfPerson()` 이 그걸 **person id 로 쓰며**, 궁합 시드는 정렬된 페어 id 라
+ *   → self id 가 시드에 들어간다 → 점수·밴드색이 실행마다 달라진다.
+ *   (제품 결함이 아니다 — anonId 는 localStorage 에 남아 **기기 안에서는 안정**하다.
+ *    브라우저 컨텍스트를 새로 만드는 하네스에서만 매번 새로 생긴다.)
+ *   고정하면 DOM 이 바이트 동일해진다(4회 실측 확인).
+ */
 const SEED = {
+  'lumi:anonId': 'anon_fixed_harness',
   'lumi:selfBirth': '1993-05-21', 'lumi:selfName': '민수', 'lumi:selfGender': 'male',
   'lumi:selfBirthHour': '9', 'lumi:ageConfirmed': '1',
   'lumi:people': JSON.stringify([
@@ -196,17 +207,40 @@ export function classifyUnmatched(unmatched, { idx, res }) {
 if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
   const art = process.argv[2];
   if (!DRIVE[art]) { console.error(`도달 경로 미정의: ${art} (정의된 것: ${Object.keys(DRIVE).join(' ')})`); process.exit(2); }
-  const dev = await new Promise((res, rej) => {
-    const p = spawn(process.execPath, [join(ROOT, 'tools', 'dev-server.mjs'), '--port', String(PORT)], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+  /** 목 API 결정론 모드 — 멤버 id 가 궁합 시드에 들어가 무작위면 방 화면이 재현되지 않는다. */
+  const startDev = () => new Promise((res, rej) => {
+    const p = spawn(process.execPath, [join(ROOT, 'tools', 'dev-server.mjs'), '--port', String(PORT)],
+      { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, LUMI_MOCK_DETERMINISTIC: '1' } });
     const t = setTimeout(() => rej(new Error('dev timeout')), 20000);
     p.stdout.on('data', (b) => { if (String(b).includes(String(PORT))) { clearTimeout(t); res(p); } });
   });
+  /**
+   * ★ 재현성 요구 — 실렌더 하네스는 **N회 동일**해야 한다. 다르면 그 자체가 FAIL 이다.
+   *   지금까지는 1회 실행 결과만 보고했고, 그래서 4c 가 7·7·13 으로 흔들리는 걸 여러 회차 동안 못 봤다.
+   *   ★ 서버를 **반복마다 새로 띄운다** — 방 기반 화면(3d)은 같은 프로세스에서 반복하면 방 id 가
+   *     증가해(det…1 → det…2) 궁합 시드가 달라진다. 결정론 id 만으로는 안 닫힌다.
+   */
+  const REPEAT = Math.max(1, Number((process.argv.find((a) => a.startsWith('--repeat=')) || '--repeat=3').split('=')[1]) || 3);
   const browser = await chromium.launch();
   let comp = [], impl = [];
+  const sigs = [];
   try {
-    comp = await harvestComp(browser, art);
-    impl = await harvestImpl(browser, art);
-  } finally { await browser.close(); dev.kill(); }
+    for (let k = 0; k < REPEAT; k += 1) {
+      const dev = await startDev();
+      try {
+        if (!k) comp = await harvestComp(browser, art);
+        const got = await harvestImpl(browser, art);
+        sigs.push(JSON.stringify(got));
+        if (!k) impl = got;
+      } finally { dev.kill(); }
+    }
+  } finally { await browser.close(); }
+  if (new Set(sigs).size > 1) {
+    console.log(`${art} — ★재현 실패: ${REPEAT}회 중 ${new Set(sigs).size}가지 결과.`
+      + ' 고정하지 않은 상태 변수가 있다(무작위 식별자·시각 등). 수치를 근거로 쓰지 마라.');
+    process.exit(4);
+  }
+  console.log(`  재현성 ${REPEAT}/${REPEAT} 동일 ✓`);
 
   // ★ 기준선 — 제품 쪽이 안 잡히면 "불일치 0"이 아니라 **측정 불가**다.
   if (!impl.filter((n) => n.visible).length) {

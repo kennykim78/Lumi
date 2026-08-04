@@ -207,7 +207,7 @@ if (!base) { server = await startServer(); base = `http://127.0.0.1:${PORT}`; }
 const browser = await chromium.launch();
 try {
   const ctx = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
-  await ctx.addInitScript((s) => { try { localStorage.setItem('lumi:selfBirth', s.birth); localStorage.setItem('lumi:selfName', s.name); localStorage.setItem('lumi:ageConfirmed', s.ageConfirmed); } catch {} }, SEED);
+  await ctx.addInitScript((s) => { try { localStorage.setItem('lumi:anonId', 'anon_fixed_harness'); localStorage.setItem('lumi:selfBirth', s.birth); localStorage.setItem('lumi:selfName', s.name); localStorage.setItem('lumi:ageConfirmed', s.ageConfirmed); } catch {} }, SEED);
   const page = await ctx.newPage();
   const perr = [];
   page.on('pageerror', (e) => perr.push(String(e && e.message)));
