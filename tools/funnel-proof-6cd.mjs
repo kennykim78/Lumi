@@ -230,6 +230,13 @@ async function auditHost(browser, situation) {
   } else {
     // 전환 후 문서가 짧아 그만큼 못 내려가는 건 **복원 실패가 아니라 물리적 상한**이다.
     //   기대값 = min(전환 전 위치, 전환 후 최대 스크롤).
+    //
+    // ★ 판정식을 `max`·평균 등으로 바꾸지 마라 — **`min` 은 큰 쪽 인자의 오차에 둔감하다.**
+    //   그 둔감성이 이 검증을 지켜 줬다: `전환후 최대` 가 한때 1160↔1184 로 흔들렸는데
+    //   bond 는 `min(600, ·) = 600` 이라 결과가 안 변했다(2026-08-04 실측·정정).
+    //   `max`/평균으로 바꾸면 그 둔감성이 사라져 흔들리는 인자가 곧바로 판정에 실린다.
+    //   반대로 date 쪽 `전환후 최대 = 0`(스크롤 불가)은 **측정값이 아니라 구조적 상수**라
+    //   재측정에서도 정확히 0 이다 — 둘을 같은 눈으로 보면 안 된다.
     const want = Math.min(beforeSwap.scrollY, afterSwap.maxScroll);
     check(`[host ${situation}] ① 자동 전환 — scrollY 보존(상한 감안)`, afterSwap.scrollY === want,
       `세팅 ${focusSeed.seeded} · 전환전 ${beforeSwap.scrollY} → 전환후 ${afterSwap.scrollY} `
