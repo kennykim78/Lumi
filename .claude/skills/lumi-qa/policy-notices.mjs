@@ -42,6 +42,11 @@ export const POLICY_NOTICES = [
 export const LEGAL_CLAUSES = [
   { needle: '익명 식별자 기준으로 백업', why: '§D P0 A1 — 저장한 사람 서버 백업 고지(§1↔§4 모순 해소분)' },
   { needle: '새 기기로 이전되지 않습니다', why: '§D P0 A2 — 기기 변경·저장소 초기화 시 미이전 고지' },
+  {
+    needle: '리추얼에서 고른 카드와 저널에 적은 문장은 이 기기에만 저장되며',
+    why: 'DW-2R R0 — lumi:ritual/lumi:journal 로컬 전용·서버 미전송·분석은 여부만. '
+      + '저널은 **사용자가 적은 문장**이라 가장 민감하고, 컴프 정합 작업에 조용히 지워지면 안 된다',
+  },
 ];
 
 const leaf = (obj, path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), obj);

@@ -27,6 +27,7 @@ import { PAIR_EXCEPTIONS as COMP_EXCEPTIONS, mapRows as compMapRows, MARGIN_WARN
 import { coverage as blockCoverage, summarize as blockSummarize } from "../../../tools/comp-block-coverage.mjs";
 import { BLOCKS as COMP_BLOCKS, appliesTo as compApplies } from "../../../tools/comp-block-manifest.mjs";
 import { matrix as compMatrix, counts as compCounts } from "../../../tools/comp-coverage-matrix.mjs";
+import { runRitualLint, summarize as summarizeRitual } from "./ritual-lint.mjs";
 import { checkPolicyNotices, POLICY_COUNT } from "./policy-notices.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -324,6 +325,16 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
         + ` · **미구현(E버킷) ${c["미구현"]}** · superseded ${c["superseded"]} · 비화면 ${c["비화면"]}`;
     } catch (e) { covFails = [`커버리지 매트릭스 확인 불가: ${e.message}`]; covLine = e.message; }
     add(covFails.length ? "FAIL" : "PASS", "comp coverage", covLine, covFails.slice(0, 8).join(NEWLINE));
+    // 리추얼 린트 3종(DW-2R R0) — 발동률 ≤5% · % 금지 · 거짓 인과.
+    //   ★ 슬롯 수를 detail 에 그대로 싣는다. "0 위반"과 "0 슬롯"은 다른 말이고,
+    //     구별이 안 되면 검사 안 한 것을 통과로 읽는다(이 웨이브의 반복 실패).
+    let ritualFails = [], ritualDetail = "";
+    try {
+      const rr = runRitualLint(ROOT);
+      const rs = summarizeRitual(rr);
+      ritualFails = rs.fails; ritualDetail = rs.detail;
+    } catch (e) { ritualFails = [`리추얼 린트 확인 불가: ${e.message}`]; ritualDetail = e.message; }
+    add(ritualFails.length ? "FAIL" : "PASS", "ritual lint", ritualDetail, ritualFails.slice(0, 8).join(NEWLINE));
     // 정책 문구 보호 — 컴프에 없다는 이유로 지워질 수 있는 유일한 부류다(policy-notices.mjs 참조).
     const policyFails = checkPolicyNotices(ROOT);
     add(policyFails.length ? "FAIL" : "PASS", "policy notice",

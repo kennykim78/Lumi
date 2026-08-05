@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "privacy": {
     "updatedAt": "2026-07-03",
     "reviewNotice": "[VI-TODO] Bản thảo này cần được chuyên gia pháp lý rà soát trước khi áp dụng (LEGAL-REVIEW).",
@@ -11,7 +11,7 @@
       },
       {
         "heading": "[VI-TODO] 2. Phương thức thu thập",
-        "body": "[VI-TODO] Dịch vụ không thu thập tài khoản, số điện thoại hay tên thật và không yêu cầu đăng nhập. Mọi thông tin do người dùng tự nhập hoặc được tạo/ghi nhận ẩn danh trong quá trình sử dụng."
+        "body": "[VI-TODO] Dịch vụ không thu thập tài khoản, số điện thoại hay tên thật và không yêu cầu đăng nhập. Mọi thông tin do người dùng tự nhập hoặc được tạo/ghi nhận ẩn danh trong quá trình sử dụng. [VI-TODO] 리추얼에서 고른 카드와 저널에 적은 문장은 이 기기에만 저장되며 서버로 전송되지 않습니다(분석에는 기록 여부만 남고 내용은 남지 않습니다)."
       },
       {
         "heading": "[VI-TODO] 3. Mục đích sử dụng",

@@ -160,6 +160,7 @@ import {
   isError as isReportError,
 } from './reportClient.js';
 import { saveReport, latestReport, clearReports } from './reportsStore.js';
+import { clearRitual } from './ritualStore.js';
 import { exportLocalData } from './dataExport.js';
 import {
   createShare,
@@ -6933,6 +6934,9 @@ function clearAllLocal() {
   // 구매 이력(claimToken·제3자 생일 포함)도 초기화 — in-memory 폴백까지(사생활 모드 잔존 0).
   // ★ store 부재(차단) 시 아래 early return 전에 호출해야 _memory 가 확실히 정리된다.
   clearReports();
+  // 리추얼·저널(사용자가 적은 문장 = 최민감)도 초기화 — 같은 이유로 early return 앞에서 호출한다.
+  //   `lumi:*` 일괄 삭제만으로는 **차단 환경의 인메모리 폴백**이 남는다(clearReports 선례).
+  clearRitual();
   let store = null;
   try {
     store = typeof localStorage !== 'undefined' ? localStorage : null;
