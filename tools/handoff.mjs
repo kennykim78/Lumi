@@ -35,6 +35,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 
+import { fixedContextOptions, fixClock, clockBanner, FIXED_DATE } from './harness-clock.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PORT = 4188;
 const VIEWPORT = { width: 430, height: 932 };
@@ -92,7 +93,8 @@ const server = await startServer();
 const browser = await chromium.launch();
 try {
   await mkdir(outDir, { recursive: true });
-  const ctx = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext(fixedContextOptions({ viewport: VIEWPORT, deviceScaleFactor: 2 }));
+  await fixClock(ctx);
   // 온보딩 우회 + 결정론 예시 프로필(모든 네비게이션 전 주입).
   await ctx.addInitScript((seed) => {
     try {

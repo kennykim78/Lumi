@@ -22,6 +22,7 @@ import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
+import { fixedContextOptions, fixClock, clockBanner, FIXED_DATE } from './harness-clock.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PORT = 5204, BASE = `http://127.0.0.1:${PORT}`;
 const SEED = { 'lumi:anonId': 'anon_fixed_harness', 'lumi:selfBirth': '1993-05-21', 'lumi:selfName': '민수', 'lumi:selfGender': 'male', 'lumi:ageConfirmed': '1',
@@ -31,7 +32,8 @@ const dev = spawn(process.execPath, [join(ROOT, 'tools', 'dev-server.mjs'), '--p
     env: { ...process.env, LUMI_MOCK_DETERMINISTIC: '1' }, cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
 await new Promise((r) => dev.stdout.on('data', (b) => String(b).includes(String(PORT)) && r()));
 const br = await chromium.launch();
-const ctx = await br.newContext({ viewport: { width: 430, height: 932 } });
+const ctx = await br.newContext(fixedContextOptions({ viewport: { width: 430, height: 932 } }));
+await fixClock(ctx);
 await ctx.addInitScript((s) => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, SEED);
 const page = await ctx.newPage();
 const rows = [];

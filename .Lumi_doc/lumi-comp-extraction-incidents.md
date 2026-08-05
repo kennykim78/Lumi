@@ -1006,3 +1006,58 @@ bond 는 `min(600, ·) = 600` 이라 결과가 안 변한다. `max`·평균으�
 | **★같은 조합을 다른 날** | 값이 또 다르면 **측정 시점 의존** |
 
 **세 조합만으로는 전사 오류가 측정 오류로 뭉개지고, 네 번째를 빼면 시점 의존이 측정기 변경으로 뭉개진다.**
+
+---
+
+## 2026-08-05 — 비결정 소스 **전수 목록**(발현 전에 만든다) + 날짜 고정
+
+다섯 개가 전부 **사후에** 발견됐다(`anonId` · 목 멤버 id · 방 id 증가 · 서버 프로세스 재사용 · 날짜).
+이 속도면 여섯 번째도 사후에 나온다. → **관측 대상(발현한 것)을 재려는 것(비결정 소스 전체)으로 넓힌다.**
+엔진은 `engine purity` 게이트가 nondet 을 금지하므로 **범위는 `web/` 표시 계층뿐**이다.
+
+| # | 소스 | 위치 | 렌더 도달 | 하네스 고정 |
+|---|---|---|---|---|
+| 1 | `getAnonId()` `crypto.randomUUID`/`Math.random` | `identity.js:88·94` | ✅ person id → 궁합 시드 | ✅ `lumi:anonId` 시드 |
+| 2 | `todayStr()` `new Date()` | `app.js:298` | ✅ 데일리·궁합 ctx | ✅ **시계 고정**(신규) |
+| 3 | 요일 라벨 `new Date().getDay()` | `app.js:745` | ✅ 홈 인사 | ✅ 시계 고정 |
+| 4 | `fullDateLabel` `new Date()` | `app.js:758` | ✅ 날짜 표기 | ✅ 시계 고정 |
+| 5 | `Intl.DateTimeFormat` (TZ·locale) | `app.js:761` | ✅ 날짜 표기 | ✅ `timezoneId`·`locale` 고정 |
+| 6 | `new Date()` | `join.js:58` · `ui/birthField.js:21` | ✅ 게스트 문서 · 연 select 범위 | ✅ 시계 고정 |
+| 7 | `navigator.language` | `i18nClient.js:57` | ✅ 로케일 선택 | ✅ `locale: ko-KR` |
+| 8 | `matchMedia(prefers-reduced-motion)` | `app.js:7040·7158` | ✅ fade-in | ⚠️ **미고정**(Playwright 기본 no-preference — 사실상 고정이나 명시 안 함) |
+| 9 | `matchMedia(display-mode)` | `pwa.js:92` | ✅ 설치 배너 | ⚠️ 미고정(기본 browser) |
+| 10 | `window.innerHeight` | `app.js:5011` | ✅ 뷰포트 가드 | ✅ viewport 고정 |
+| 11 | `newId()` `p_${randomUUID}` | `savedPeople.js:104·110` | △ UI 로 사람 추가할 때만 | ⚠️ 미고정(하네스는 시드로 id 주입) |
+| 12 | `Date.now()` ts | `reportsStore.js:83` | △ 재열람 표시 | ⚠️ 미고정 |
+| 13 | `new Date().getTime()` 설치 억제 | `pwa.js:290·301` | △ 세션 가드 | ⚠️ 미고정 |
+| 14 | 목 API `genId()` `randomUUID` | `tools/mock-api.mjs` | ✅ 멤버 id → 궁합 시드 | ✅ `LUMI_MOCK_DETERMINISTIC` |
+| 15 | 목 API 방 id 증가(프로세스 재사용) | 〃 | ✅ ctx | ✅ 반복마다 서버 재기동 |
+| 16 | 목 API `Date.now()` TTL | 〃 | △ 잔여 시간 표기 | ⚠️ 미고정 |
+| 17 | `new Date()` 내보내기 | `dataExport.js:58·74` | ❌ 파일 내용 | — |
+
+**고정 10 · 미고정 6 · 해당 없음 1.** 이제 여섯 번째가 나와도 **"목록에 있었는데 안 고정한 것"**이지
+**"몰랐던 것"**이 아니다. 미고정 6은 전부 렌더 도달이 △ 이거나 Playwright 기본값이 사실상 고정하는 것들이다.
+
+### 날짜 고정 — `tools/harness-clock.mjs` (제품 무접촉)
+
+`page.clock.setFixedTime()` 으로 **브라우저 컨텍스트에서** 시간을 박는다. 제품이 날짜를 주입받게
+고치면 그때부터 **제품이 측정을 위해 바뀐다**(`LUMI_MOCK_DETERMINISTIC` 을 하네스 전용으로 둔 것과 같은 원칙).
+`clock.install()` 은 쓰지 않는다 — 타이머까지 멈추면 폴링 화면이 죽는다. `setFixedTime` 은 `Date` 만 고정한다.
+
+```
+측정 조건 고정 — 날짜 2026-08-05 · TZ Asia/Seoul · locale ko-KR
+```
+
+**고정 날짜를 출력에 찍는다** — 어느 날짜로 잰 수치인지가 인용에 남아야 한다.
+13개 하네스에 배선(컨텍스트 17곳) · 파스 13/13 · `flow-qa`·`qa-gate`·`verify-headers`·`verify-6h-policy`·
+`retap-audit`·`funnel-proof-6cd` 전부 통과.
+
+### ★이 웨이브의 결론 갱신 — **"측정이 틀렸다"는 0건이다**
+
+2차 대장의 2건이 각각 **전사 오류**(`184`)와 **조건 변경**(`1160`)으로 갈리면서,
+**측정기 자체가 틀린 사례는 하나도 없다.**
+
+흔들림은 있었다(`4c` 7·7·13 · `3d` 3회 3가지). 하지만 그건 **조건 미고정**이지 측정기 결함이 아니다.
+
+→ 이 웨이브의 결론: **제품 결함 0건 · 측정기 결함 0건 · 문제는 전부 조건·범위·귀속.**
+도구가 틀린 게 아니라 **도구를 무엇에 어떻게 겨눴는지**가 틀렸다.

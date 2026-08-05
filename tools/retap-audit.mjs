@@ -44,6 +44,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 
+import { fixedContextOptions, fixClock, clockBanner, FIXED_DATE } from './harness-clock.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PORT = 5193;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -104,7 +105,8 @@ const AFFORDANCE = () => {
 };
 
 async function newPage(browser) {
-  const ctx = await browser.newContext({ viewport: { width: 430, height: 932 } });
+  const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 430, height: 932 } }));
+  await fixClock(ctx);
   await ctx.addInitScript((s) => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, SEED);
   const page = await ctx.newPage();
   return { ctx, page };

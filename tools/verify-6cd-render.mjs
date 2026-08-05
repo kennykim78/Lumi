@@ -31,6 +31,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 
+import { fixedContextOptions, fixClock, clockBanner, FIXED_DATE } from './harness-clock.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PORT = 5199;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -67,7 +68,8 @@ const check = (label, ok, detail) => {
 
 /** 소프트잠금 6c 진입 → 상대 합류 주입 → 6d 해금. */
 async function reachUnlock(browser, situation) {
-  const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 2 }));
+  await fixClock(ctx);
   await ctx.addInitScript((s) => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, SEED);
   const page = await ctx.newPage();
   const roomIds = [];

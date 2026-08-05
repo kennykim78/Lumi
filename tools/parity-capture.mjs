@@ -24,6 +24,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 
+import { fixedContextOptions, fixClock, clockBanner, FIXED_DATE } from './harness-clock.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PORT = 4189;
 const VIEWPORT = { width: 430, height: 932 };
@@ -91,7 +92,8 @@ function startServer() {
 }
 
 async function captureComp(browser) {
-  const ctx = await browser.newContext({ viewport: { width: 480, height: 1000 }, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 480, height: 1000 }, deviceScaleFactor: 2 }));
+  await fixClock(ctx);
   const page = await ctx.newPage();
   await page.goto(COMP_URL, { waitUntil: 'networkidle', timeout: 30000 });
   for (const id of SCREEN_IDS) {
@@ -112,7 +114,8 @@ async function captureComp(browser) {
 }
 
 async function captureImpl(browser, routes, seedPeople) {
-  const ctx = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext(fixedContextOptions({ viewport: VIEWPORT, deviceScaleFactor: 2 }));
+  await fixClock(ctx);
   await ctx.addInitScript((seed) => {
     try { for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); } catch {}
   }, seedPeople);

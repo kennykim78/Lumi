@@ -28,6 +28,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 
+import { fixedContextOptions, fixClock, clockBanner, FIXED_DATE } from '../../../tools/harness-clock.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..'));
 const PORT = 4199;
 const VIEWPORT = { width: 430, height: 932 };
@@ -217,7 +218,8 @@ let server = null, base = argBase;
 if (!base) { server = await startServer(); base = `http://127.0.0.1:${PORT}`; }
 const browser = await chromium.launch();
 try {
-  const ctx = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext(fixedContextOptions({ viewport: VIEWPORT, deviceScaleFactor: 2 }));
+  await fixClock(ctx);
   await ctx.addInitScript((s) => { try { localStorage.setItem('lumi:anonId', 'anon_fixed_harness'); localStorage.setItem('lumi:selfBirth', s.birth); localStorage.setItem('lumi:selfName', s.name); localStorage.setItem('lumi:ageConfirmed', s.ageConfirmed); } catch {} }, SEED);
   const page = await ctx.newPage();
   const perr = [];
