@@ -26,6 +26,7 @@ import { PAIRS as COMP_PAIRS, compareBind, loadTokens as loadCompTokens } from "
 import { PAIR_EXCEPTIONS as COMP_EXCEPTIONS, mapRows as compMapRows, MARGIN_WARN } from "../../../tools/comp-mirror-diff.mjs";
 import { coverage as blockCoverage, summarize as blockSummarize } from "../../../tools/comp-block-coverage.mjs";
 import { BLOCKS as COMP_BLOCKS, appliesTo as compApplies } from "../../../tools/comp-block-manifest.mjs";
+import { matrix as compMatrix, counts as compCounts } from "../../../tools/comp-coverage-matrix.mjs";
 import { checkPolicyNotices, POLICY_COUNT } from "./policy-notices.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -309,6 +310,20 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
         + ` · 카피동기화대기 ${counts["카피동기화대기"]}`;
     } catch (e) { blockFails = [`커버리지 확인 불가: ${e.message}`]; blockLine = e.message; }
     add(blockFails.length ? "FAIL" : "PASS", "comp block", blockLine, blockFails.slice(0, 8).join(NEWLINE));
+    // 컴프 커버리지 — **아트보드 순회**(comp block 과 방향이 반대다).
+    //   위의 축들은 전부 **미러/코드가 있는 것**에서 출발한다 → 구현이 없으면 행 자체가 없어
+    //   라이브에 아트보드 19개가 도착해 있는데도 어느 표에도 안 나타났고, 이미 있는 시안을
+    //   다시 발주했다(2026-08-05 사고). 그래서 **미구현 개수를 항상 찍는다** — 0 만 보고
+    //   넘어가면 "검사 안 함"과 "미구현 없음"이 구별되지 않는다.
+    let covLine = "", covFails = [];
+    try {
+      const { rows, fails } = compMatrix(readFileSync(join(ROOT, "_comp-import/live-Yeona-Redesign.dc.html"), "utf8"));
+      const c = compCounts(rows);
+      covFails = fails;
+      covLine = `아트보드 ${rows.length} · 구현됨 ${c["구현됨"]} · 미이식 ${c["미이식"]}`
+        + ` · **미구현(E버킷) ${c["미구현"]}** · superseded ${c["superseded"]} · 비화면 ${c["비화면"]}`;
+    } catch (e) { covFails = [`커버리지 매트릭스 확인 불가: ${e.message}`]; covLine = e.message; }
+    add(covFails.length ? "FAIL" : "PASS", "comp coverage", covLine, covFails.slice(0, 8).join(NEWLINE));
     // 정책 문구 보호 — 컴프에 없다는 이유로 지워질 수 있는 유일한 부류다(policy-notices.mjs 참조).
     const policyFails = checkPolicyNotices(ROOT);
     add(policyFails.length ? "FAIL" : "PASS", "policy notice",
