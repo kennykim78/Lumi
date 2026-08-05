@@ -166,7 +166,7 @@
     "workTipTitle": "오늘의 한 마디",
     "workTip": "서두르기보다 하나씩 매듭짓는 하루로 두세요",
     "share": "오늘 결과 공유하기",
-    "shareTitle": "오늘의 흐름",
+    "shareTitle": "오늘의 나",
     "shareSub": "오늘 나랑 잘 맞는 케미예요",
     "workHeadline": "오늘, 현명하게 결정하는 날",
     "slot": {
@@ -276,7 +276,7 @@
     "resultTitle": "그 사람의 오늘",
     "headerName": "{name}의 오늘",
     "headerSub": "그 사람의 하루를 살짝 들여다봐요",
-    "tempTitle": "오늘 온도",
+    "tempTitle": "오늘 이 사람",
     "flowTitle": "오늘 컨디션",
     "timingTitle": "다가가기 좋은 타이밍",
     "toCouple": "나와의 케미 보기",
@@ -296,7 +296,6 @@
     "selfTail": "{zodiac}띠 · {element}의 기운"
   },
   "relaxes": {
-    "title": "다섯 갈래로 본 케미",
     "zodiac": "띠 궁합",
     "element": "오행의 흐름",
     "saju": "사주 오행 합",
@@ -609,7 +608,7 @@
     "bars": {
       "title": "다섯 신호 한눈에",
       "aria": "강한 신호 {up}개, 보통 {flat}개, 약한 신호 {down}개",
-      "locked": "깊은 신호 {n}개가 더 있어요"
+      "locked": "남은 분석 {n}개"
     },
     "friend": {
       "bars": "티키타카 신호",

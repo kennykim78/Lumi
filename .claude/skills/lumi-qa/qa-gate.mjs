@@ -305,7 +305,8 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       blockFails = fails;
       blockLine = `앵커 ${counts["앵커총수"]} · bind ${counts.bind}/app ${counts.app}/pending ${counts.pending}`
         + ` · 미분류 ${counts["미분류"]} · 앵커소실 ${counts["앵커소실"]}`
-        + ` · 확인 직접 ${counts["직접"]}/간접 ${counts["간접"]}/판정불가 ${counts["판정불가"]}`;
+        + ` · 확인 직접 ${counts["직접"]}/간접 ${counts["간접"]}/판정불가 ${counts["판정불가"]}`
+        + ` · 카피동기화대기 ${counts["카피동기화대기"]}`;
     } catch (e) { blockFails = [`커버리지 확인 불가: ${e.message}`]; blockLine = e.message; }
     add(blockFails.length ? "FAIL" : "PASS", "comp block", blockLine, blockFails.slice(0, 8).join(NEWLINE));
     // 정책 문구 보호 — 컴프에 없다는 이유로 지워질 수 있는 유일한 부류다(policy-notices.mjs 참조).

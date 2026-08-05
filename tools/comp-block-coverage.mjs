@@ -94,6 +94,21 @@ const KEY_INDEX = buildKeyIndex();
 /** i18n 에 실재하는 값 목록 — 앵커 선정 규칙(강제)의 기준. */
 const I18N_VALUES = [...KEY_INDEX.keys()];
 
+/**
+ * ★카피 동기화 대기 — **우리가 못 닫는 방향의 불일치**(PENDING-BUT-SHIPPED 와 같은 계열).
+ *
+ * 제품 카피(i18n)를 교정했는데 컴프가 아직 옛 문구면 **어느 문자열도 앵커가 될 수 없다** —
+ * i18n 에 있는 새 값은 컴프에 없고(ANCHOR-STALE), 컴프에 있는 옛 값은 i18n 에 없다(ANCHOR-NOT-IN-I18N).
+ * 그렇다고 FAIL 로 두면 디자인 회신 때까지 게이트가 영구히 빨갛고, 영구 빨강은 신규를 덮는다.
+ *
+ * → **목록으로 적고 개수를 찍는다.** 예외는 세고 적는다(정규화·PAIR_EXCEPTIONS·판정불가와 같은 계열).
+ *   컴프가 동기화되면 이 줄을 지우고 앵커를 새 문구로 바꾼다.
+ */
+export const ANCHOR_COPY_PENDING = [
+  ['6f', '오늘 온도', 'curious.tempTitle 을 "오늘 이 사람"으로 교정(2026-08-05 어휘) · 컴프 미동기화 → RC 대기'],
+];
+const isCopyPending = (art, anchor) => ANCHOR_COPY_PENDING.some(([a, t]) => a === art && t === anchor);
+
 const allKeysStartingValue = (a) => { const out = []; for (const [v, ks] of KEY_INDEX) if (v === a) out.push(...ks); return out; };
 
 /**
@@ -314,7 +329,8 @@ export function coverage(live) {
       // 앵커는 **i18n 에 실재하는 문자열**에서 고른다(목업 값 금지의 일반형).
       //   컴프 목업만 있는 문구를 앵커로 삼으면 카피가 바뀔 때마다 썩는다. 현재 24/24 만족이라
       //   문서 권고가 아니라 강제로 둔다.
-      else if (!I18N_VALUES.some((v) => v === a.anchor || v.includes(a.anchor)) && !templateKeys(a.anchor).length) {
+      else if (!I18N_VALUES.some((v) => v === a.anchor || v.includes(a.anchor)) && !templateKeys(a.anchor).length
+        && !isCopyPending(art, a.anchor)) {
         rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: 'ANCHOR-NOT-IN-I18N' });
       }
     }
@@ -348,7 +364,8 @@ export function coverage(live) {
         const k = appHandsOff(a.anchor);
         if (k) { rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: 'OWNER-IS-CONSUMER', sample: k }); continue; }
       }
-      if (rendered) rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: '_HOW', sample: how });
+      if (isCopyPending(art, a.anchor)) rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: '_COPYPENDING' });
+      else if (rendered) rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: '_HOW', sample: how });
       if (a.owner === 'pending' && bodies.length === 0) {
         // pending 은 bind·app 어디에도 없어야 한다.
         const all = ['web/app.js', mirrorPath.replace('.static.js', '.js')]
@@ -363,7 +380,7 @@ export function coverage(live) {
       //   섞여 분수가 25~100% 로 흩어지고 **임계값이 존재하지 않는다**(실측 후 기각).
       //   라벨로 좁히면 24블록 중 20이 100% 로 갈렸고, 남은 4건은 전부 원인이 규명됐다 →
       //   "non-pending 블록은 100%" 를 규칙으로 세울 수 있다.
-      if (a.owner === 'pending' || verdict !== 'OK') continue;
+      if (a.owner === 'pending' || verdict !== 'OK' || isCopyPending(art, a.anchor)) continue;
       const end = found[found.indexOf(a) + 1] ? found[found.indexOf(a) + 1].at : Infinity;
       // 이 블록에 **귀속된** 라벨만(명시 앵커로 다른 owner 에 넘어간 것은 제외) · 텍스트 중복 제거.
       const labels = [...distinct].filter(([t, at]) => at >= a.at && at < end && KEY_INDEX.has(t))
@@ -398,11 +415,12 @@ export const UNVERIFIABLE_BASELINE = 12;
 
 export function summarize(rows) {
   // 앵커소실은 **미분류와 별개 카운터**다 — 두 수치가 섞이면 원인이 안 갈린다.
-  const c = { bind: 0, app: 0, pending: 0, 미분류: 0, 앵커소실: 0, 앵커총수: 0, 직접: 0, 간접: 0, 판정불가: 0 };
+  const c = { bind: 0, app: 0, pending: 0, 미분류: 0, 앵커소실: 0, 앵커총수: 0, 직접: 0, 간접: 0, 판정불가: 0, 카피동기화대기: 0 };
   const fails = [], warns = [];
   for (const r of rows) {
     if (r.verdict === 'UNCLASSIFIED') { c['미분류'] += 1; fails.push(`${r.art} 미분류 텍스트: "${r.sample}"`); continue; }
     // 확인 강도는 **따로** 센다 — 간접(=caller 에 키가 있고 src 를 import)은 bind↔app 뒤집기를 못 잡는다.
+    if (r.verdict === '_COPYPENDING') { c['카피동기화대기'] += 1; continue; }
     if (r.verdict === '_HOW') { c[{ direct: '직접', indirect: '간접', unverifiable: '판정불가' }[r.sample]] += 1; continue; }
     // BLOCK-PARTIAL 은 앵커 행이 아니라 **추가 소견**이라 앵커 카운트에 넣지 않는다(이중 계수 방지).
     if (r.verdict !== 'BLOCK-PARTIAL') { c['앵커총수'] += 1; if (r.owner in c) c[r.owner] += 1; }
@@ -470,7 +488,8 @@ if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\
   console.log(`\n앵커 ${counts['앵커총수']} · bind ${counts.bind} / app ${counts.app} / pending ${counts.pending}`
     + ` / 미분류 ${counts['미분류']} / 앵커소실 ${counts['앵커소실']}`);
   console.log(`확인 강도 — 직접 ${counts['직접']} / 간접 ${counts['간접']}(호출 인자 안에서 확인)`
-    + ` / **판정불가 ${counts['판정불가']}/${UNVERIFIABLE_BASELINE}(상한)**(변수로 조립해 넘김 — 정적으로 못 따라간다 · 근거는 뮤테이션 귀속)`);
+    + ` / **판정불가 ${counts['판정불가']}/${UNVERIFIABLE_BASELINE}(상한)**(변수로 조립해 넘김 — 정적으로 못 따라간다 · 근거는 뮤테이션 귀속)`
+    + ` · 카피동기화 대기 ${counts['카피동기화대기']}/${ANCHOR_COPY_PENDING.length}(컴프 미동기화 · RC 대기)`);
   for (const f of fails) console.log(`  FAIL ${f}`);
   for (const w of warns.slice(0, 12)) console.log(`  WARN ${w}`);
   console.log(fails.length ? `\n${fails.length} FAIL · ${warns.length} WARN` : `\n통과 — 미분류 0 · ${warns.length} WARN`);

@@ -166,7 +166,7 @@
     "workTipTitle": "Một lời cho hôm nay",
     "workTip": "Đừng vội, hãy hoàn tất từng việc một trong hôm nay",
     "share": "[VI-TODO] 오늘 결과 공유하기",
-    "shareTitle": "[VI-TODO] 오늘의 흐름",
+    "shareTitle": "[VI-TODO] 오늘의 나",
     "shareSub": "[VI-TODO] 오늘 나랑 잘 맞는 케미예요",
     "workHeadline": "[VI-TODO] 오늘, 현명하게 결정하는 날",
     "slot": {
@@ -276,7 +276,7 @@
     "resultTitle": "Hôm nay của người ấy",
     "headerName": "Hôm nay của {name}",
     "headerSub": "Hé nhìn một ngày của người ấy",
-    "tempTitle": "Nhiệt độ hôm nay",
+    "tempTitle": "[VI-TODO] 오늘 이 사람",
     "flowTitle": "Nhịp trong ngày",
     "timingTitle": "Thời điểm dễ bắt chuyện",
     "toCouple": "Xem sự hợp nhau với tôi",
@@ -296,7 +296,6 @@
     "selfTail": "tuổi {zodiac} · khí {element}"
   },
   "relaxes": {
-    "title": "Độ hợp qua năm khía cạnh",
     "zodiac": "Hợp con giáp",
     "element": "Dòng chảy ngũ hành",
     "saju": "Ngũ hành tứ trụ",
@@ -609,7 +608,7 @@
     "bars": {
       "title": "[VI-TODO] 다섯 신호 한눈에",
       "aria": "[VI-TODO] 강한 신호 {up}개, 보통 {flat}개, 약한 신호 {down}개",
-      "locked": "[VI-TODO] 깊은 신호 {n}개가 더 있어요"
+      "locked": "[VI-TODO] 남은 분석 {n}개"
     },
     "friend": {
       "bars": "[VI-TODO] 티키타카 신호",
