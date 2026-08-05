@@ -130,6 +130,23 @@ const HARVEST = (props) => {
   return out;
 };
 
+/**
+ * ★ 제품 쪽에 **텍스트 노드가 아닌 형태로** 존재하는 문자열 — placeholder·aria-label·value·alt·title.
+ *   텍스트만 보는 분류기는 이걸 못 봐서 `이름으로 검색`(input placeholder)을 **"진짜 누락"**으로
+ *   올렸다. `(c)` 는 "컴프에 있는데 제품에 없다" = **기능 누락 주장**이라 가장 비싼 판정이다.
+ *   부풀리면 안 된다.
+ */
+const HARVEST_ATTRS = () => {
+  const out = new Set();
+  for (const el of document.querySelectorAll('*')) {
+    for (const a of ['placeholder', 'aria-label', 'value', 'alt', 'title']) {
+      const v = el.getAttribute && el.getAttribute(a);
+      if (v && /[가-힣]/.test(v)) out.add(v.replace(/\s+/g, ' ').trim());
+    }
+  }
+  return [...out];
+};
+
 /** 컴프 아트보드를 실제로 렌더해 computed 를 뽑는다(토큰·base.css 를 같은 오리진에서 로드). */
 async function harvestComp(browser, art) {
   const live = readFileSync(join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html'), 'utf8');
@@ -157,7 +174,9 @@ async function harvestImpl(browser, art) {
   const page = await ctx.newPage();
   await DRIVE[art](page);
   const nodes = await page.evaluate(HARVEST, PROPS);
+  const attrs = await page.evaluate(HARVEST_ATTRS);
   await ctx.close();
+  nodes.attrStrings = attrs;
   return nodes;
 }
 
@@ -205,17 +224,20 @@ function i18nIndex() {
   return { idx, res };
 }
 
-export function classifyUnmatched(unmatched, { idx, res }) {
-  const a = [], b = [], c = [];
+export function classifyUnmatched(unmatched, { idx, res }, attrStrings = []) {
+  const a = [], b = [], c = [], d = [];
+  const attrs = new Set(attrStrings);
   for (const n of unmatched) {
     const t = n.text;
     if ((t.match(/[가-힣]/g) || []).length <= 1) { b.push(n); continue; }
+    // ★ (c) 판정 전에 **제품 쪽 속성**을 먼저 본다 — 있으면 누락이 아니다.
+    if (attrs.has(t) || [...attrs].some((v) => v.includes(t))) { d.push(n); continue; }
     const isLabel = idx.has(t) || [...idx].some((v) => v.includes(t) && t.length >= 4);
     const isFilledTpl = res.some((r) => r.test(t));
-    if (isLabel && !isFilledTpl) c.push(n);          // 정적 라벨인데 제품에 없다 = 진짜 누락
+    if (isLabel && !isFilledTpl) c.push(n);          // 정적 라벨인데 제품에 텍스트로도 속성으로도 없다
     else a.push(n);                                   // 목업 데이터(템플릿 채움 포함)
   }
-  return { mockup: a, decor: b, missing: c };
+  return { mockup: a, decor: b, missing: c, attrOnly: d };
 }
 
 if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
@@ -276,16 +298,17 @@ if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\
     }
   }
   const compVis = comp.filter((n) => n.visible).length;
-  const cls = classifyUnmatched(unmatched, i18nIndex());
+  const cls = classifyUnmatched(unmatched, i18nIndex(), impl.attrStrings || []);
   const comparable = pairs.length + cls.missing.length;   // 분모 = 비교 가능한 것만(목업·장식 제외)
   console.log(`\n══ ${art}  computed 축`);
   console.log(`  컴프 노드(보임) ${compVis} · 제품 노드(보임) ${impl.filter((n) => n.visible).length}`);
   console.log(`  매칭 ${pairs.length} · 매칭 실패 ${unmatched.length} · 제품에만 ${implOnly.length}`);
-  console.log(`  매칭 실패 분해 — (a)목업데이터 ${cls.mockup.length} · (b)장식·조각 ${cls.decor.length} · **(c)진짜 누락 ${cls.missing.length}**`);
+  console.log(`  매칭 실패 분해 — (a)목업데이터 ${cls.mockup.length} · (b)장식·조각 ${cls.decor.length} · (d)속성으로 존재 ${cls.attrOnly.length} · **(c)진짜 누락 ${cls.missing.length}**`);
   console.log(`  ★분모 재정의 — 비교 가능 ${comparable}(매칭+진짜누락) · **매칭률 ${comparable ? (100 * pairs.length / comparable).toFixed(1) : 0}%**`
     + ` (원시 ${compVis ? (100 * pairs.length / compVis).toFixed(1) : 0}%)`);
   if (cls.missing.length) console.log(`     (c) 진짜 누락: ${cls.missing.map((n) => `"${n.text.slice(0, 20)}"`).join(' ')}`);
   if (cls.mockup.length) console.log(`     (a) 목업: ${cls.mockup.slice(0, 8).map((n) => `"${n.text.slice(0, 16)}"`).join(' ')}`);
+  if (cls.attrOnly.length) console.log(`     (d) 속성 존재(placeholder·aria-label·value·alt·title): ${cls.attrOnly.map((n) => `"${n.text.slice(0, 20)}"`).join(' ')}`);
   if (cls.decor.length) console.log(`     (b) 장식: ${cls.decor.slice(0, 8).map((n) => `"${n.text.slice(0, 8)}"`).join(' ')}`);
   console.log(`  비교 속성 ${PROPS.length}종(제외: ${EXCLUDED})`);
   console.log(`  노드×속성 비교 ${pairs.length * PROPS.length} · 불일치 ${mism}`
