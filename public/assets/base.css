@@ -29,6 +29,20 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
+
+  /* ── 한국어 줄바꿈: 어절 단위(§59) ─────────────────────────────
+   * 브라우저 기본(word-break:normal)은 한글을 **음절 단위**로 끊는다 —
+   * 히어로가 "일정이 오 / 늘은" · 본문이 "가 / 볍게" 처럼 낱말 한가운데서 잘렸다
+   * (실측: _workspace/w3-element.png · w3-saju-*.png).
+   * 집필자가 아무리 잘 써도 렌더가 자르므로 **집필이 아니라 렌더에서** 막는다.
+   * `keep-all` 은 상속 속성이라 body 1곳이 전 표면(제목·히어로·본문·칩)을 덮는다.
+   *
+   * 보조는 `anywhere` 가 아니라 `break-word` — 평문 어절은 지키고,
+   * **자기 줄에 혼자서도 안 들어가는 예외**(긴 URL·공백 없는 문자열)만 쪼갠다.
+   * 문자 단위 분해가 필요한 곳(.room-code__link=초대 URL,
+   * .board-chemi-hero__pair=공백 없는 이름 조합)은 각자 더 구체적인 규칙으로 덮는다. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 button {
