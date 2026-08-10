@@ -51,6 +51,7 @@
  */
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { isMain } from '../../../tools/_is-main.mjs';
 
 /**
  * ★역할 축 레지스트리 — **손으로 등재한다**(소스 데이터).
@@ -335,7 +336,7 @@ export function summarize(r) {
   return { fails: r.fails, detail };
 }
 
-if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+if (isMain(import.meta.url)) {
   const r = runTokenRoleLint(process.cwd());
   const { fails, detail } = summarize(r);
   console.log(detail);

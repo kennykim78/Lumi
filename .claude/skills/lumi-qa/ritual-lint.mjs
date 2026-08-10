@@ -53,6 +53,7 @@
  */
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { isMain } from '../../../tools/_is-main.mjs';
 
 /**
  * 리드 엔진은 **정적 경로**로 한 번 읽는다(이 스킬 → repo 루트는 고정 관계).
@@ -387,7 +388,7 @@ export function summarize({ rare, pct, cause }) {
   return { fails, detail: `${r1} · ${r2} · ${r3}` };
 }
 
-if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+if (isMain(import.meta.url)) {
   const root = join(process.cwd());
   const r = runRitualLint(root);
   const { fails, detail } = summarize(r);
