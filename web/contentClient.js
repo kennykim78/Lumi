@@ -466,6 +466,22 @@ export async function loadDiscoveryPack(locale) {
 }
 
 /**
+ * L1 리드 엔진 팩(DW-2R R1). `hero[engine][]` = 그날 히어로 관찰문 셀(= 결과의 출처) ·
+ * `line.rule[ruleId][]` / `line.identity[engine][]` / `line.identityHour[engine][]`(생시 입력자
+ * 전용 조건 풀) / `line.context[engine][]` = 이유 1줄 풀.
+ *
+ * 서버 화이트리스트는 이미 열려 있다 — `api/content.php:19` `ALLOWED_DOMAINS` 에 `'lead'` 포함
+ * (W2 에서 등재 · 이 커밋은 클라 로더만 붙인다). 버전 캐시 공유·404 graceful null
+ * (호출부가 리드 블록 skip → 1d 는 기존 히어로 경로로 그대로 뜬다).
+ * @param {string} locale 콘텐츠 로케일('ko' | 'vi' …)
+ * @returns {Promise<object|null>} lead 팩 또는 null
+ */
+export async function loadLeadPack(locale) {
+  const pack = await loadPack(locale, 'lead');
+  return pack && typeof pack === 'object' && !Array.isArray(pack) ? pack : null;
+}
+
+/**
  * 실제 fetch — 이 모듈(/web/contentClient.js) 기준 상대 해석 → /content/{locale}/{domain}.json.
  * 실패는 전부 null(로그/throw 없음: 콘솔 에러 루프 방지, edit-guard console.log 금지).
  * @param {string} locale 로케일

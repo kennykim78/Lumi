@@ -17,7 +17,7 @@
     "moreLabel": "성별·태어난 시 더하기 (선택)",
     "nameRow": "부르는 이름",
     "genderRow": "성별",
-    "hourRow": "태어난 시간",
+    "hourRow": "태어난 시",
     "hourUnknownValue": "몰라요",
     "namePlaceholder": "예) 나",
     "welcome": "반가워요! 오늘의 이야기를 준비했어요",
@@ -229,7 +229,7 @@
   },
   "couple": {
     "title": "둘의 궁합",
-    "titleBond": "친구와의 케미",
+    "titleBond": "오늘 친구 케미",
     "titleDate": "오늘 소개팅 궁합",
     "placeholder": "궁합 화면은 곧 준비됩니다",
     "intro": "두 사람의 생년월일을 넣으면 오늘의 케미를 볼 수 있어요",
@@ -603,7 +603,9 @@
       "bond": "오늘은 이렇게 논다",
       "date": "오늘은 이렇게 다가간다",
       "party": "오늘은 이렇게 함께한다",
-      "bored": "오늘은 이렇게 연결한다"
+      "bored": "오늘은 이렇게 연결한다",
+      "badgeSuffix": "먼저",
+      "poolCaption": "그날그날 먼저 말을 거는 쪽이 달라져요"
     },
     "bars": {
       "title": "다섯 신호 한눈에",
@@ -953,7 +955,7 @@
     "rowBirth": "생일",
     "rowName": "부르는 이름",
     "rowGender": "성별",
-    "rowHour": "태어난 시간",
+    "rowHour": "태어난 시",
     "selfNameHint": "화면에 표시되는 이름이에요 · 이 기기에만 저장돼요",
     "selfNameSaved": "이름을 저장했어요",
     "language": "언어",
@@ -1023,6 +1025,12 @@
       "same": "같은 기운",
       "control": "상극",
       "neutral": "중립"
+    },
+    "engine": {
+      "saju": "사주",
+      "numerology": "수비학",
+      "starsign": "별자리",
+      "element": "오행"
     }
   },
   "ad": {
@@ -1072,7 +1080,7 @@
       "sawLabel": "무엇을 봤나",
       "readLabel": "어떻게 읽었나",
       "onlyLabel": "왜 오늘만",
-      "onlyToday": "이 배치는 날마다 달라져요.",
+      "onlyToday": "어제와 오늘은 같은 조건이 아니에요.",
       "closing": "그래서 오늘만 읽히는 신호예요."
     },
     "tomorrow": {
@@ -1085,8 +1093,8 @@
   "entry": {
     "reveal": "함께 케미 보기",
     "selfPrefillNote": "저장된 내 정보로 바로 봐요 · 수정에서 바꿀 수 있어요",
-    "hourTitle": "태어난 시각",
-    "hourNote": "넣으면 시주까지 더 정밀해져요",
+    "hourTitle": "태어난 시",
+    "hourNote": "태어난 시를 알면 4주 사주가 완성돼요",
     "pickSaved": "저장된 사람에서 불러오기",
     "today": {
       "title": "오늘의 나"

@@ -107,16 +107,25 @@ test('★실팩 왕복 — content/ko/fortune.json 의 reason 보유 셀이 전�
 
 /* ── 솔로 폴백 우선순위 ─────────────────────────────────────────────────── */
 
-test('soloReasonSource — 셀 reason 이 있으면 폴백 신호를 전부 무시한다', () => {
+/**
+ * ★ 2026-08-07 계약 변경 — 이 테스트는 **원래 `hasContext: true` 에서도 셀 값이 이긴다**를
+ *   잠그고 있었다. Context 를 셀보다 위로 올리면서 그 단언이 무효가 됐다.
+ *   **지우지 않고 의도를 좁혀 다시 잠근다** — 셀 값은 여전히 `recent`·`personalDay`·
+ *   `timelineSlot`·`element` 를 전부 이긴다. **이제 context 만 예외다.**
+ *   (context 우선 자체는 아래 「context 는 셀 역인덱스보다 우선한다」가 잠근다.)
+ */
+test('soloReasonSource — 셀 reason 이 있으면 폴백 신호를 무시한다(context 제외)', () => {
   const idx = buildCellReasonIndex([{ text: '등록 문장', reason: 'numerology' }]);
   const got = soloReasonSource({
     index: idx,
     heroText: '등록 문장',
-    hasContext: true, // 폴백 1순위 — 그럼에도 셀 값이 이긴다
     personalDay: 7,
     timelineSlot: 'morning',
+    recentTrend: 'rising',
   });
   assert.equal(got, 'numerology');
+  // 예외는 하나뿐 — 칩을 골랐을 때만 셀 값이 진다.
+  assert.equal(soloReasonSource({ index: idx, heroText: '등록 문장', hasContext: true }), 'context');
 });
 
 test('soloReasonSource — 미등록이면 칩 > 개인일 > 시간대 > 오행 순', () => {
@@ -191,4 +200,35 @@ test('모든 리졸버 반환값이 GUIDE §6 10종 안 · 보드는 combo 고�
     pairReasonSource({ axes: [] }, true),
   ];
   for (const c of cases) assert.ok(REASON_SOURCES.includes(c), `10종 밖: ${c}`);
+});
+
+/* ══ Context 우선순위 (2026-08-07) ═══════════════════════════════════════════
+ * 사용자가 Context 칩을 골라 결과가 **실제로 갈렸으면** 그게 가장 정직한 근거다.
+ * 2인(`pairReasonSource`)은 처음부터 그렇게 짜여 있었고 solo 판이 없었다.
+ * ★ R1(L1 리드 로테이션) 후 `fromCell` 이 항상 hit 하므로, 이 순서가 아니면 context 축이 죽는다. */
+
+test('context 는 셀 역인덱스보다 우선한다 — 칩을 골랐으면 그게 근거', () => {
+  const index = buildCellReasonIndex([{ observe: '오늘은 조용한 하루', reason: 'element' }]);
+  assert.equal(
+    soloReasonSource({ index, heroText: '오늘은 조용한 하루', hasContext: true }),
+    'context',
+  );
+  // 반증 — 칩을 안 골랐으면 셀 선언이 이긴다(기존 동작 유지)
+  assert.equal(
+    soloReasonSource({ index, heroText: '오늘은 조용한 하루', hasContext: false }),
+    'element',
+  );
+});
+
+test('context 우선이 나머지 폴백 순서를 바꾸지 않는다', () => {
+  const base = { index: null, heroText: '미등록 문장' };
+  assert.equal(soloReasonSource({ ...base, recentTrend: 'rising' }), 'recent');
+  assert.equal(soloReasonSource({ ...base, personalDay: 5 }), 'numerology');
+  assert.equal(soloReasonSource({ ...base, timelineSlot: 'morning' }), 'hour');
+  assert.equal(soloReasonSource({ ...base }), 'element');
+  // context 는 그 전부를 이긴다
+  assert.equal(
+    soloReasonSource({ ...base, hasContext: true, recentTrend: 'rising', personalDay: 5, timelineSlot: 'morning' }),
+    'context',
+  );
 });

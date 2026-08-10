@@ -19,6 +19,12 @@
 //   band           'good'|'mid'|'caution'  점수 밴드(toBand) → 점수 dot 색
 //   bandLabel      string  밴드 라벨 "보통" (bandLabel())
 //   fragment       string  대표 문장 (daily.fragments.overall) · '\n' → <br>
+//                  ★DW-2R R1 W3 C3: lead 가 있으면 **본문 ④** 로 내려간다(제거 아님 —
+//                  fortune.json 의 reason 보유 120셀이 사장되지 않게). lead 부재(팩 404)면
+//                  종전대로 히어로 h1 이다.
+//   lead           {engine,badgeLabel,badgeSuffix,reasonLine,heroText,poolCaption,
+//                   pool:[{engine,label}]}|null   web/leadBlock.js buildLead() 결과
+//                  · null = 리드 블록 전체 생략(현행 렌더와 동일) · **오늘 1d 전속**(3b 미전달)
 //   weekdayCaption string  "6월 30일 수요일 · 오늘의 흐름" (weekdayLabel()+t(situation.boredVerb))
 //   counts         {wood,fire,earth,metal,water}  오행 분포 (sajuProfile(birth).counts)
 //   balanceWord    string  도넛 허브 강조어 "안정적" (wheelStatusKey 파생)
@@ -45,6 +51,7 @@
 //   ActionMentCard onCopy+GA4 action_ment_copy / shareTodayCard+GA4 today_share). 여기선 호출만.
 
 import { t } from '../i18nClient.js';
+import { leadBadgeHtml, leadBadgePoolHtml } from '../ui/leadBadge.js';
 
 /* ── HTML 이스케이프(이름/유저텍스트 XSS 가드) ── */
 function esc(v) {
@@ -125,6 +132,32 @@ export function todayHtml(ctx) {
     (v) => v != null && v !== ''
   );
 
+  /* ── 리드 블록(컴프 13d 471-488) — 순서 ① 배지 행 ② 이유 1줄 ③ 히어로 ④ 본문 ──
+     하단 풀은 `border-top` 으로 분리된 **별도 섹션**(캡션 + 후보 전체 칩 · 활성 표시 없음).
+     lead 부재(팩 404 등)면 네 조각 전부 빈 문자열 → 기존 렌더와 동일하다. */
+  const lead = c.lead || null;
+  const heroText = lead && lead.heroText ? lead.heroText : c.fragment;
+  const bodyText = lead && lead.heroText ? c.fragment : '';
+  // h1 하단 여백: 본문이 붙으면 본문이 그 여백을 갖는다(컴프 h1 margin:6px 0 0 · 본문 margin-top:8px).
+  const heroMargin = bodyText ? '0' : '0 0 18px';
+  const leadBadgeRow = lead
+    ? `<div class="lead-badge-row" style="margin-bottom:10px;">`
+      + leadBadgeHtml({ engine: lead.engine, label: lead.badgeLabel, emphasis: true })
+      + `<span class="lead-badge-suffix">${esc(lead.badgeSuffix)}</span></div>`
+    : '';
+  const leadReason = lead && lead.reasonLine
+    ? `<div class="lead-reason" style="margin-bottom:16px;">${esc(lead.reasonLine)}</div>`
+    : '';
+  const leadBody = bodyText
+    ? `<div style="font-size:14.5px;color:var(--color-text-muted);line-height:1.7;margin:8px 0 18px;">${escLines(bodyText)}</div>`
+    : '';
+  const leadPool = lead && Array.isArray(lead.pool) && lead.pool.length
+    ? `<div class="lead-pool lead-pool--bleed">`
+      + `<div class="lead-pool__caption">${esc(lead.poolCaption)}</div>`
+      + leadBadgePoolHtml(lead.pool)
+      + `</div>`
+    : '';
+
   return `      <div data-subject="self" style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
         <div style="background:linear-gradient(var(--situation-bored),rgba(237,234,247,0));padding:32px 24px 10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
@@ -139,14 +172,16 @@ export function todayHtml(ctx) {
         <div style="padding:12px 24px 28px;display:flex;flex-direction:column;gap:24px;">
           <div>
             <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:10px;">${esc(c.weekdayCaption)}</div>
-            <h1 data-anchor="hero" style="font-size:27px;font-weight:600;margin:0 0 18px;letter-spacing:-0.02em;line-height:1.3;">${escLines(c.fragment)}</h1>
+            ${leadBadgeRow}${leadReason}
+            <h1 data-anchor="hero" style="font-size:27px;font-weight:600;margin:${heroMargin};letter-spacing:-0.02em;line-height:1.3;">${escLines(heroText)}</h1>
+            ${leadBody}
             <div style="display:flex;align-items:baseline;gap:11px;">
               <span style="width:10px;height:10px;border-radius:50%;background:${bandFg(c.band)};display:inline-block;"></span>
               <span style="font-size:54px;font-weight:300;line-height:1;">${esc(c.score)}</span>
               <span style="font-size:14px;color:var(--color-text-faint);">/100 · ${esc(c.bandLabel)}</span>
             </div>
           </div>
-
+${leadPool}
           <!-- element balance donut -->
           <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:20px;">
             <div style="font-size:15px;font-weight:600;margin-bottom:4px;">${esc(c.wheelTitle)}</div>

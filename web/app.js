@@ -88,7 +88,7 @@ import { mountTodayEntry } from './screens/today-entry.js';
 import { mountReportPreview } from './screens/report-preview.js';
 import { mountReportArchive } from './screens/report-archive.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
-import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, getPackVersion } from './contentClient.js';
+import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, loadLeadPack, getPackVersion } from './contentClient.js';
 import { memo } from './engineCache.js';
 import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, getSelfGender, setSelfGender, clearSelfMemory, getAnonId } from './identity.js';
 import { computeNumerology, computeSuri, nameSchemeOf, personalDayNumber } from './numerology.js';
@@ -141,6 +141,9 @@ import {
   pairReasonSource,
   BOARD_REASON_SOURCE,
 } from './reasonSource.js';
+// DW-2R R1 W3 C3: L1 리드 블록(컴프 13d) — **오늘 1d 전속**. 회사 3b 는 배지가 없어 리드 근거로
+//   설명하면 13d 충돌 ①(배지 ↔ 이유 어긋남)의 재발이다(워크오더 2026-08-10 정정) → else 분기에서만.
+import { buildLead, leadHeroCells } from './leadBlock.js';
 import { dayElement } from '../engine/element.js';
 import { buildChipGroup, buildContextSwitch } from './ui/discovery.js';
 import { pairSeed, hashSeed } from '../engine/seed.js';
@@ -2034,8 +2037,10 @@ function todayMeetTopPersonData(self, date) {
   });
 }
 
-/* 오늘(1d) — today.js todayHtml ctx 계약. */
-function buildTodayCtx({ daily, self, date, birth, scenarioPack }) {
+/* 오늘(1d) — today.js todayHtml ctx 계약.
+   `lead`(R1 W3 C3) = web/leadBlock.js buildLead() 결과 또는 null. null 이면 리드 블록 전체가
+   생략되고 히어로는 종전대로 daily.fragments.overall 이다(팩 404 graceful). **1d 전속**. */
+function buildTodayCtx({ daily, self, date, birth, scenarioPack, lead = null }) {
   const score = daily && daily.scores ? daily.scores.overall : 0;
   const band = toBand(score);
   const fragment = daily && daily.fragments && daily.fragments.overall ? daily.fragments.overall : '';
@@ -2092,6 +2097,7 @@ function buildTodayCtx({ daily, self, date, birth, scenarioPack }) {
     band,
     bandLabel: bandLabel(band),
     fragment,
+    lead, // R1 W3 C3 — 있으면 히어로 h1 = lead.heroText · fragment 는 본문 ④ 로 하강
     // 컴프 1d eyebrow = 풀 날짜(로케일 안전 Intl) + t() 접미("오늘의 흐름").
     weekdayCaption: `${fullDateLabel()} · ${t('situation.boredVerb')}`,
     counts: {
@@ -2379,7 +2385,7 @@ function renderToday() {
     // W1-4: 콘텐츠 팩을 Promise.all 로 병렬 로드(기존 순차 await 워터폴 제거). 각 도메인
     // 독립 graceful — 404/빈이면 엔진이 빈 fragment/분포/섹션으로 폴백(회귀 0). scenario 는
     // bored/work 분기에서만 쓰지만 미리 병렬 로드(캐시 히트 시 무비용·워터폴 0).
-    const [pack, sajuPack, starPack, zodiacPack, tarotPack, numerologyPack, scenarioPack, discoveryPack] =
+    const [pack, sajuPack, starPack, zodiacPack, tarotPack, numerologyPack, scenarioPack, discoveryPack, leadPack] =
       await Promise.all([
         loadFortunePack(language),
         loadSajuPack(language),
@@ -2389,6 +2395,9 @@ function renderToday() {
         loadNumerologyPack(language),
         loadScenarioPack(language),
         loadDiscoveryPack(language), // CW-C W-B: 왜? 접기 · 내일 예고(404 → null → 블록 생략)
+        // R1 W3: L1 리드 팩. **소비는 today 분기 전속**이지만 로드는 여기서 병렬로 한다
+        //   (분기 안에서 await 하면 워터폴). 3b 는 이 값을 읽지 않으므로 렌더 바이트 동일.
+        loadLeadPack(language),
       ]);
 
     // 불변 #3(갱신): 데일리 시드 = hashSeed(birth:date) → memo 키도 birth 포함(생일 바뀌면 재계산).
@@ -2439,12 +2448,6 @@ function renderToday() {
       //   근거를 뒷받침한다 — 화면의 "지난주보다…" 문장과 접기의 근거가 같은 계산에서 나온다.
       recentTrend: recent && recent.trend,
     });
-    const whyFold = whyFoldFor({
-      pack: discoveryPack,
-      source: discoverySource,
-      seedKey: discoverySeedKey,
-      slots: discoverySlots,
-    });
     const tomorrowNote = tomorrowNoteFor({ pack: discoveryPack, date });
     // C-4 문장(그래프 없음 · 결과 상단 = "문장 먼저"). 추세가 없으면(표본 0) 조용히 생략.
     const recentNote = recentNoteFor({
@@ -2474,6 +2477,15 @@ function renderToday() {
         onShare: () => { if (sharePerson) shareTodayCard(sharePerson); },
       });
       const save = soloSaveCta(); // getSelfBirth 없으면 null(선입력 강요 0) → append 가드 필요
+      // ★ 3b 는 **리드 무접촉**이다 — `variant` 미전달 = base 풀(현행 경로 바이트 동일).
+      //   회사 결과의 `hour` 근거는 타임라인 시간대에서 오므로 `hour.solo`(사주 리드가 저자인
+      //   1d 전용)를 넘기면 방향만 반대인 같은 거짓 귀속이 된다(_workspace/55_w3_c4.md §1-2).
+      const whyFold = whyFoldFor({
+        pack: discoveryPack,
+        source: discoverySource,
+        seedKey: discoverySeedKey,
+        slots: discoverySlots,
+      });
       // CW-C: 앵커(A안)는 모듈 히어로 [data-anchor] 에 **그 자리에서** 얹는다(문장 복제 0).
       anchorIn(moduleEl);
       // C-4 기억 = 결과 바로 아래 문장 1줄 · 왜? 접기 = 히어로 근거 1개(화면당 1) ·
@@ -2484,7 +2496,54 @@ function renderToday() {
       //   가지면 좋을 생각·럭키·행동·공유를 모듈이 소유. 그 뒤 "오늘의 다른 흐름 더 보기" fold =
       //   컴프 4카드(genericTodayFold: 상세 사주 오행·수비학·별자리·타로). ★ 애드혹 레시피(sectionFactory/
       //   TODAY_RECIPE) 폐기 → fold 는 컴프 고정 구조. 커리어스 서브진입·저장 CTA(심심)는 wrap 레벨 보존.
-      const todayCtx = buildTodayCtx({ daily, self, date, birth, scenarioPack });
+      // ── DW-2R R1 W3 C3: L1 리드 블록(컴프 13d) — **오늘 1d 전속** ───────────
+      // ★ A1급: 히어로 h1 의 **소스가 바뀐다**(daily.fragments.overall → lead.json hero[engine]).
+      //   기존 사용자의 그날 1d 히어로 문장은 전부 다른 문장이 된다(의도 · 동결 문서 §L1 143행).
+      //   구 총운은 사라지지 않고 **본문 ④** 로 내려간다(today.js) — fortune 팩의 reason 보유
+      //   120셀이 사장되지 않게.
+      // ★ 생시는 **존재 여부만** 넘긴다(값 미유입 · 시드 미진입 · 로컬 전용 PII).
+      const hasHour = typeof getSelfBirthHour() === 'number'; // 'unknown'·null 은 false
+      // memo 키에 **상황 + 생시 유무**를 반드시 넣는다 — 빠뜨리면 상태를 바꿔도 옛 픽이 돌아와
+      //   죽은 컨트롤이 된다(C-3 캐시 키 규약과 같은 이유). 팩 버전·로케일·칩까지 포함.
+      const lead = leadPack
+        ? memo(
+            `lead:${birth}:${date}:${situationCacheKeyPart(effectiveSituation)}:${contextChip ? 'c' : ''}:`
+              + `${hasHour ? 'h' : ''}:${language}:${getPackVersion(language, 'lead')}`,
+            () =>
+              buildLead({
+                pack: leadPack,
+                birth,
+                date,
+                situation: effectiveSituation,
+                hasContext: !!contextChip,
+                hasHour,
+                locale: language,
+                t,
+              })
+          )
+        : null;
+      // 상단 이유 1줄 ↔ 하단 why fold 가 **같은 엔진**을 가리키게 한다: 히어로 텍스트를
+      //   리드 셀 역인덱스로 되짚으면 LEAD_REASON[engine] 이 나온다(reasonSource.js 코드 변경 0 —
+      //   `buildCellReasonIndex` 가 이미 셀 배열 shape 를 받는다). 팩 404 면 현행 경로 그대로.
+      const todaySource = lead
+        ? soloReasonSource({
+            index: memo(`leadreasonidx:${language}:${getPackVersion(language, 'lead')}`, () =>
+              buildCellReasonIndex(leadHeroCells(leadPack))
+            ),
+            heroText: lead.heroText,
+            hasContext: !!contextChip,
+          })
+        : discoverySource;
+      // `variant:'solo'` 는 **1d 에서만** 넘긴다(3b·6f·보드 미전달 = 기존 바이트 동일).
+      //   base `why.zodiac`·`why.hour` 는 2인/타임라인 기준 집필이라 솔로 화면에서 거짓이 된다.
+      const whyFold = whyFoldFor({
+        pack: discoveryPack,
+        source: todaySource,
+        seedKey: discoverySeedKey,
+        slots: discoverySlots,
+        variant: lead ? 'solo' : null,
+      });
+      const todayCtx = buildTodayCtx({ daily, self, date, birth, scenarioPack, lead });
       const moduleEl = el('div');
       resultSlot.replaceChildren(moduleEl);
       mountToday(moduleEl, todayCtx, {

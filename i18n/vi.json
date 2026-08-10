@@ -603,7 +603,9 @@
       "bond": "[VI-TODO] 오늘은 이렇게 논다",
       "date": "[VI-TODO] 오늘은 이렇게 다가간다",
       "party": "[VI-TODO] 오늘은 이렇게 함께한다",
-      "bored": "[VI-TODO] 오늘은 이렇게 연결한다"
+      "bored": "[VI-TODO] 오늘은 이렇게 연결한다",
+      "badgeSuffix": "nói trước",
+      "poolCaption": "Mỗi ngày một bên lên tiếng trước"
     },
     "bars": {
       "title": "[VI-TODO] 다섯 신호 한눈에",
@@ -1023,6 +1025,12 @@
       "same": "Cùng hành",
       "control": "Tương khắc",
       "neutral": "Trung tính"
+    },
+    "engine": {
+      "saju": "Tứ trụ",
+      "numerology": "Thần số học",
+      "starsign": "Cung hoàng đạo",
+      "element": "Ngũ hành"
     }
   },
   "ad": {
@@ -1072,7 +1080,7 @@
       "sawLabel": "Đã nhìn thấy gì",
       "readLabel": "Đã đọc thế nào",
       "onlyLabel": "Vì sao chỉ hôm nay",
-      "onlyToday": "Thế sắp xếp này mỗi ngày một khác.",
+      "onlyToday": "Hôm qua và hôm nay không cùng một điều kiện.",
       "closing": "Nên đây là tín hiệu chỉ đọc được trong hôm nay."
     },
     "tomorrow": {

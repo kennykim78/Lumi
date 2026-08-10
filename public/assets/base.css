@@ -3898,3 +3898,90 @@ body.has-tabbar .install-banner {
   border-left-width: 13px;
   border-top: 13px solid var(--color-bg);
 }
+
+/* ── DW-2R R1 W3 · 리드 엔진 배지 / 풀 칩 (컴프 13d 472-487 전사) ────────────
+   히어로 배지와 풀 칩은 **같은 클래스**다 — 유일한 차이가 `letter-spacing:.02em` 이라
+   `[data-emphasis="true"]` 속성 변형 하나로 낸다(워크오더 :155-156 · 별도 클래스 금지).
+   선례: `.saju-compare__chip[data-emphasis="true"]`.
+
+   ★색은 `--engine-*`(§2.13) **리터럴 4블록**으로만 건다.
+     · `--element-*` 는 **양방향 금지**(워크오더 :169-170). 엔진 오행 칩 색과 `--element-wood` 는
+       **값도 다르다**(`tokens.css` §2.12·§2.13 · design-requests 실측) — 기계 강제 =
+       `token-role-lint` 의 `lead-badge` 소비 스코프.
+     · `var(--engine-${engine}-fg)` 처럼 **조립하지 않는다** — `tools/token-usage.mjs:8-9` 가
+       `var(--x)` 문자열 일치만 봐서 8종이 영원히 미소비로 잡힌다.
+   컴프 하단 `border-top` 색은 `--color-border` 로 **정규화 1건**(델타 (4,4,4)/255 = 1.6% ·
+   신규 토큰 대비 이득 없음 — 눈감지 않고 여기 적는다. 원값은 계획서 §5 표에 있다). */
+.lead-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.lead-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+.lead-badge[data-emphasis="true"] {
+  letter-spacing: .02em;
+}
+.lead-badge__dot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+.lead-badge[data-engine="element"] {
+  color: var(--engine-element-fg);
+  background: var(--engine-element-bg);
+}
+.lead-badge[data-engine="saju"] {
+  color: var(--engine-saju-fg);
+  background: var(--engine-saju-bg);
+}
+.lead-badge[data-engine="numerology"] {
+  color: var(--engine-numerology-fg);
+  background: var(--engine-numerology-bg);
+}
+.lead-badge[data-engine="starsign"] {
+  color: var(--engine-starsign-fg);
+  background: var(--engine-starsign-bg);
+}
+.lead-badge-suffix {
+  font-size: 12px;
+  color: var(--color-text-faint);
+}
+.lead-reason {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--color-text-soft);
+}
+.lead-pool {
+  border-top: 1px solid var(--color-border);
+  padding: 18px 26px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.lead-pool__caption {
+  font-size: 12px;
+  color: var(--color-text-faint);
+}
+.lead-pool__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+/* 1d 삽입 변형(W3 C3) — 컴프 13d 는 **카드**라 border-top 이 카드 폭 전체를 가르지만,
+   오늘 1d 는 컨테이너가 이미 좌우 24px 을 패딩한다. 같은 인상을 내려고 좌우로 bleed 시킨 뒤
+   다시 패딩한다(세로 padding 은 컴프값 18/24 유지). 부모 `gap:24px` 가 위에 더해지는 점은
+   컴프 대비 의도된 차이 — 산출 보고에 '가정'으로 적는다. */
+.lead-pool--bleed {
+  margin-inline: -24px;
+  padding-inline: 24px;
+}

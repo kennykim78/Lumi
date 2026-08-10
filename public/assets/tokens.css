@@ -22,6 +22,10 @@
   --color-border-strong: #DED9D0; /* 프레임/강조 외곽 (border 보다 진함·컴프 폰 프레임 34px) */
   --color-text: #2B2A28;        /* 본문(고대비 보장) */
   --color-text-muted: #6E6A63;  /* 보조/캡션 */
+  /* muted(#6E6A63)와 faint(#A6A199) 사이 3.5번째 계층 — 컴프 13d 이유 1줄(12.5px) 값 전사.
+     근사 대체(muted/faint)는 나란히 놓이는 세 줄(배지 #A6A199 / 이유 #8C877F / 본문 #6E6A63)
+     사이에서 눈에 보인다 → 발명이 아니라 컴프 실측 hex 다. */
+  --color-text-soft: #8C877F;
   --color-text-faint: #A6A199;  /* 비활성/플레이스홀더 */
   /* faint 아래 4번째 텍스트 계층 — 비활성 날짜 셀·placeholder (라이브 컴프 확정) */
   --color-text-disabled: #CFC8BC;
@@ -113,7 +117,10 @@
   --mascot-heart-body: #EBACC2; --mascot-heart-ink: #8A4A5C; --mascot-heart-cheek: #DE8AA6;
   --mascot-block-body: #ABB4CB; --mascot-block-ink: #3E465C; --mascot-block-ray: #9AA3BD;
   --mascot-sun-body:   #EBB585; --mascot-sun-ray:   #E3A878; --mascot-sun-ink:   #8A5A34; --mascot-sun-cheek: #E39A6A;
-  --mascot-star:       var(--token-mid-fg); /* gold diamond star = 기존 mid 토큰 #C9A14B 재사용 */
+  /* gold diamond star. ★band(`--token-mid-fg`)를 **참조하지 않는다** — 값(#C9A14B)은 같아도
+     의미가 다르다(§2.13 의미 → 의미 참조 금지 · `token-role-lint`). 점수 골드가 바뀔 때
+     마스코트 별이 따라가면 안 된다. 값 동일 = 렌더 무변경. */
+  --mascot-star:       #C9A14B;
 
   /* ── §2.9 Element Wheel — 오행 도넛 5색 (컴프 1d 값) ───────────────
      역할 = 오행 밸런스 도넛/범례 전용(제4 역할). 컴프 5색(wood~water)을 그대로 전사.
@@ -124,6 +131,58 @@
   --element-earth: #C9A14B;
   --element-metal: #DDBE7C;
   --element-water: #A9C6BC;
+
+  /* ── §2.9-b Element **텍스트** 5색 (컴프 1d 2461–2465 · 2026-08-06 15:17 도착) ──
+     오행 색은 **2단**이다 — 마크(점·테두리·도넛 구간) ↔ 텍스트(라벨 글자).
+     컴프가 한 줄로 증언한다: `채우면 좋은 기운` 칩이 글자=텍스트색 + 테두리=마크색.
+       금  color:#5C6684  border:1px dashed #9AA3BD
+       수  color:#3E687C  border:1px dashed #5F8FA6
+     ★ 위 §2.9 `--element-*`(마크 층)는 **건드리지 않는다.** 이건 순수 가산이다.
+     ⚠️ 마크 층 화·금·수 값은 컴프 최신본과 어긋나 있다(구세대 전사) — 정정은 별도 회차.
+        `_workspace/42_reimport_verify_2026-08-06b.md` §2 참조.
+     ⚠️ **다크 값 미정 — 지어내지 않는다.** 아래는 `:root` 에만 정의되고 다크는 이 값을
+        상속한다(= 어두운 배경에 어두운 글자). **소비처를 배선하기 전에 다크 값을 받아야 한다.**
+        지금은 소비처 0이라 무해하다. 배선(첫 소비처 = `.saju-compare__el` 5줄)은 별건. */
+  --element-wood-text:  #3A7263;
+  --element-fire-text:  #9E5140;
+  --element-earth-text: #80621C;
+  --element-metal-text: #5C6684;
+  --element-water-text: #3E687C;
+
+  /* ══ §2.12 Palette — **값 축**(의미 없음) · DW-2R 리추얼·보드 팔레트 ═══════════
+     ★ 이 블록은 **색값만** 가진다. 어디에 쓰는지는 아래 §2.13 의미 토큰이 정한다.
+     왜 나누는가 — `--element-earth`(오행 토)가 QR 칩 테두리·TTL 점·별 fill 에 범용 골드로
+     전용돼 있어서, 값을 바꾸면 오행이 아닌 자리가 같이 움직인다. **역할 이름이 실제 쓰임을
+     보증하지 않았다.** 실측(컴프 56회 전수): 엔진 정체성 13 · 오행 의미 1 · 장식 42.
+     장식이 75% 라 `--engine-*` 단독 명명은 같은 함정이다. **지금 나누면 공짜고 나중엔 회귀다.**
+
+     ⚠️ `--palette-indigo` 는 `--color-primary` 와, `--palette-amber` 는 `--color-accent-warm` 과
+     **값이 같지만 별개 토큰이다.** 값 공유는 괜찮고 **의미를 다른 의미에 매다는 것**이 문제다 —
+     브랜드 프라이머리가 바뀔 때 별자리 엔진이 따라가면 안 된다. 기존 토큰은 건드리지 않는다.
+     ⚠️ 다크 값 미정(§2.9-b 와 동일 취급) — `:root` 에만 정의. 소비처 배선 전 확인. */
+  --palette-sage:        #5C8168;  --palette-sage-tint:   #EDF3EE;
+  --palette-amber:       #B0803F;  --palette-amber-tint:  #F6EFDD;
+  --palette-violet:      #6B62A0;  --palette-violet-tint: #F1EEF9;
+  --palette-indigo:      #5A6BC4;  --palette-indigo-tint: #F2F3FA;
+  --palette-rose:        #A9647A;  --palette-rose-tint:   #FAEDEF;
+
+  /* ══ §2.13 의미 축 — 팔레트만 참조한다(의미 → 의미 참조 금지) ═══════════════
+     (a) 리드 엔진 칩 — 컴프 `13d` **4종**. 카드(타로)는 **보류(계약 충돌)**:
+         컴프 주석 "카드는 뽑기라 인과가 없어 제외(4종)" · 제품 `web/reasonSource.js:31`
+         "타로는 근거가 아니라 해석 장치라 매핑하지 않는다" — 둘이 같은 논거다.
+         카드 색은 팔레트(`--palette-rose*`)에만 두고 의미 토큰을 만들지 않는다
+         ("다른 자리용으로 유지" — 컴프 490행). 배지 컴포넌트는 **N종 수용** 구조로 짠다. */
+  --engine-element-fg:    var(--palette-sage);    --engine-element-bg:    var(--palette-sage-tint);
+  --engine-saju-fg:       var(--palette-amber);   --engine-saju-bg:       var(--palette-amber-tint);
+  --engine-numerology-fg: var(--palette-violet);  --engine-numerology-bg: var(--palette-violet-tint);
+  --engine-starsign-fg:   var(--palette-indigo);  --engine-starsign-bg:   var(--palette-indigo-tint);
+
+  /*   (b) 상태 — `#5C8168` 은 21회 중 오행 칩이 2회뿐이고 나머지는 수락·긍정·완료다
+         (`13h` ○ 생각났어요 · `13i` 주간 ○ · `14d` 계속하기 · `14j` 이벤트 배지).
+         값은 같아도 **의미가 다르므로 토큰을 나눈다** — 한쪽이 바뀔 때 다른 쪽이 안 따라가야 한다.
+         ※ `13k` 취향 "초록"은 상태가 아니라 **색 이름 자체**다 → `--palette-sage` 직접 참조. */
+  --state-accept-fg: var(--palette-sage);
+  --state-accept-bg: var(--palette-sage-tint);
 
   /* ── §2.10 Illustration — 럭키 3셀 소형 일러스트 색 (컴프 1d 값) ────
      역할 = 장식 일러스트 전용(마스코트와 동류의 제3 역할). 컴프 목업 hex 전사.
@@ -245,6 +304,8 @@
     --color-border-strong: var(--color-border); /* 다크 프레임 보더 폴백(컴프 다크 미제공·발명 금지 seam) */
     --color-text: #ECEAE6;
     --color-text-muted: #9A958C;
+    /* ★ 파생값(컴프 다크 미제공): muted(#9A958C)와 faint(#6C6962) 중간. 시안 회신 시 교체. */
+    --color-text-soft: #837F77;
     --color-text-faint: #6C6962;
     /* ★ 파생값(컴프 다크 미제공): faint(#6C6962) 아래 한 단 더 흐린 계층. 시안 회신 시 교체. */
     --color-text-disabled: #565450;
@@ -281,7 +342,7 @@
     --mascot-heart-body: #EBACC2; --mascot-heart-ink: #8A4A5C; --mascot-heart-cheek: #DE8AA6;
     --mascot-block-body: #ABB4CB; --mascot-block-ink: #3E465C; --mascot-block-ray: #9AA3BD;
     --mascot-sun-body:   #EBB585; --mascot-sun-ray:   #E3A878; --mascot-sun-ink:   #8A5A34; --mascot-sun-cheek: #E39A6A;
-    --mascot-star:       var(--token-mid-fg);
+    --mascot-star:       #E3C57E; /* = 다크 골드값. band 참조 끊음(§2.13 · 값 동일 = 렌더 무변경) */
 
     /* §2.9 Element Wheel · §2.10 Illustration — 다크에서도 동일(포컬 일러스트). */
     --element-wood:  #4F9A86; --element-fire:  #7FB8A4; --element-earth: #C9A14B;
@@ -346,6 +407,8 @@
   --color-border-strong: var(--color-border); /* 다크 프레임 보더 폴백(컴프 다크 미제공·발명 금지 seam) */
   --color-text: #ECEAE6;
   --color-text-muted: #9A958C;
+  /* ★ 파생값(컴프 다크 미제공): muted 와 faint 중간. 시안 회신 시 교체. */
+  --color-text-soft: #837F77;
   --color-text-faint: #6C6962;
   /* ★ 파생값(컴프 다크 미제공): faint 아래 한 단 더 흐린 계층. 시안 회신 시 교체. */
   --color-text-disabled: #565450;
@@ -380,7 +443,7 @@
   --mascot-heart-body: #EBACC2; --mascot-heart-ink: #8A4A5C; --mascot-heart-cheek: #DE8AA6;
   --mascot-block-body: #ABB4CB; --mascot-block-ink: #3E465C; --mascot-block-ray: #9AA3BD;
   --mascot-sun-body:   #EBB585; --mascot-sun-ray:   #E3A878; --mascot-sun-ink:   #8A5A34; --mascot-sun-cheek: #E39A6A;
-  --mascot-star:       var(--token-mid-fg);
+  --mascot-star:       #E3C57E; /* = 다크 골드값. band 참조 끊음(§2.13 · 값 동일 = 렌더 무변경) */
 
   /* §2.9 Element Wheel · §2.10 Illustration — 다크에서도 동일(포컬 일러스트). */
   --element-wood:  #4F9A86; --element-fire:  #7FB8A4; --element-earth: #C9A14B;
