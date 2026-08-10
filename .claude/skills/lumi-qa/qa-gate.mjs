@@ -52,6 +52,17 @@ function run(cmd, cwd = ROOT) {
 }
 const tail = (s, n = 15) => s.trim().split(/\r?\n/).slice(-n).join("\n");
 const norm = (p) => p.replace(/\\/g, "/");
+/**
+ * 컴프 원자료 부재 판정 — `_comp-import/` 는 **`.gitignore:63`** 이라 CI·타 기계에 없다.
+ *   없으면 comp 계열 축은 `FAIL(확인 불가)` 이 아니라 **SKIP(검사 불가)** 여야 한다 —
+ *   위반이 있는 것과 **원자료가 없는 것**은 다른 사건이다(ritual-lint `검사 불가` 선례).
+ *   실측: 2026-08-10 첫 CI push 에서 이 부재로 테스트 4건이 죽었고,
+ *   `unit` 잡이 거기서 멈춰 **qa-gate 는 아예 실행되지 않았다.**
+ *   즉 comp 5축은 CI 에서 **한 번도 돈 적이 없다** — 로컬 전용 축이다.
+ */
+const COMP_LIVE = join(ROOT, "_comp-import/live-Yeona-Redesign.dc.html");
+const COMP_MISSING = !existsSync(COMP_LIVE);
+const COMP_SKIP = "컴프 스냅샷 부재(_comp-import/ = .gitignore) — **검사 불가**(0 위반 아님)";
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/[^\n]*/g, "$1");
 function walk(dir, exts, acc = []) {
   if (!existsSync(dir)) return acc;
@@ -299,7 +310,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     const mirrorTotal = walk(join(ROOT, "web/screens"), /\.static\.js$/).length;
     const compScope = `등록 ${COMP_PAIRS.length} · 예외 ${COMP_EXCEPTIONS.length}`
       + ` · **미등록 ${mirrorTotal - COMP_PAIRS.length - COMP_EXCEPTIONS.length}/${mirrorTotal}(이 축 밖)**`;
-    add(compBind.length ? "FAIL" : "PASS", "comp fidelity",
+    add(COMP_MISSING ? "SKIP" : compBind.length ? "FAIL" : "PASS", "comp fidelity",
       (compBind.length
         ? `${compBind.length} 선언 불일치 — 등록 화면의 바인드 모듈이 컴프 미러와 다름`
         : "등록 화면 일치") + ` · ${compScope}`,
@@ -327,7 +338,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
         else if (got !== r.best) mapStale.push(`${file}: 표 ${got} ≠ 현재 ${r.best}`);
       }
     } catch (e) { mapStale = [`매핑표 확인 불가: ${e.message}`]; }
-    add(mapStale.length ? "FAIL" : "PASS", "comp map",
+    add(COMP_MISSING ? "SKIP" : mapStale.length ? "FAIL" : "PASS", "comp map",
       mapStale.length
         ? `${mapStale.length} 항목이 표와 다름 — \`node tools/comp-mirror-diff.mjs --map --write\` 로 갱신`
         : `매핑표 최신 (마진 ${MARGIN_WARN} 미만은 표에 플래그)`,
@@ -355,7 +366,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
         + ` · 앵커매칭 정확 ${counts['정확일치']}/정규화 ${counts['정규화일치']}/${NORM_MAX}/느슨 ${counts['느슨일치']}/${LOOSE_MAX}/미일치 ${counts['미일치']}`
         + ` · 축차집합 ${blockDelta}(미일치만/카피대기만 · 정의가 다른 두 축)`;
     } catch (e) { blockFails = [`커버리지 확인 불가: ${e.message}`]; blockLine = e.message; }
-    add(blockFails.length ? "FAIL" : "PASS", "comp block",
+    add(COMP_MISSING ? "SKIP" : blockFails.length ? "FAIL" : "PASS", "comp block",
       blockLine + (blockWarnCount ? ` — WARN ${blockWarnCount}(컴프 라벨 낡음 · RC 로만 닫힌다)` : ""),
       blockFails.slice(0, 8).join(NEWLINE));
     // 컴프 커버리지 — **아트보드 순회**(comp block 과 방향이 반대다).
@@ -382,7 +393,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       covLine += ` · E버킷 도착 ${Object.entries(byDate).sort().map(([d, n]) => `${d} ${n}`).join(" / ")}`
         + `(최고령 **${days}일**)`;
     } catch (e) { covFails = [`커버리지 매트릭스 확인 불가: ${e.message}`]; covLine = e.message; }
-    add(covFails.length ? "FAIL" : "PASS", "comp coverage", covLine, covFails.slice(0, 8).join(NEWLINE));
+    add(COMP_MISSING ? "SKIP" : covFails.length ? "FAIL" : "PASS", "comp coverage", COMP_MISSING ? COMP_SKIP : covLine, covFails.slice(0, 8).join(NEWLINE));
     // 계약 검토 축(2026-08-07) — **구현 상태와 다른 축이다.** "만들었나"가 아니라 "만들어도 되나".
     //   ★ 이 게이트는 **개수만 찍는다.** 웨이브 착수 FAIL 은 `comp-coverage-matrix --wave <R#>` 소관 —
     //     여기서 막으면 R1 착수 전부터 상시 빨강이 돼 게이트가 무의미해진다. **관측 창을 적어 둔다.**
@@ -396,7 +407,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
         + ` · 충돌이력 총 ${cc.total}/닫힘 ${cc.closed}/**열림 ${cc.open}**(직교 축 — 합에 안 섞는다)`
         + ` · 착수 게이트는 이 게이트가 아니다(\`--wave R#\`)`;
     } catch (e) { revLine = e.message; }
-    add("PASS", "contract review", revLine, "");
+    add(COMP_MISSING ? "SKIP" : "PASS", "contract review", COMP_MISSING ? COMP_SKIP : revLine, "");
     // reason 선언 맵(2026-08-07 · 2026-08-10 라벨 정직화) — **허용 목록(REASONS_10)과 실사용은 다른 축이다.**
     //   허용이 실사용보다 큰 건 결함이 아니고 반대가 결함이다. 이 축은 **조용한 감소**를 막는다:
     //   등재되지 않은 소스가 미선언으로 떨어지면 FAIL. 등재분은 사유와 함께 KNOWN_UNREACHABLE 에.

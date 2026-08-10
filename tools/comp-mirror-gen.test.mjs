@@ -9,7 +9,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { missingTexts, generate, svgTechniqueGap } from './comp-mirror-gen.mjs';
@@ -17,6 +17,13 @@ import { loadTokens, extractArtboard as extractFor } from './comp-mirror-diff.mj
 import { ART_MIRROR } from './comp-block-coverage.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+
+/** 컴프 스냅샷은 `_comp-import/` = **`.gitignore:63`** 이라 CI·타 기계에 없다.
+ *  없으면 **보이게 스킵**한다(조용한 통과 아님 · 선례 `comp-mirror-diff.test.mjs:23`).
+ *  ★스냅샷을 **실제로 읽는 T4·T6 에만** 건다 — 안 읽는 테스트까지 스킵하면 그게 조용한 스킵이다.
+ *  실측: 2026-08-10 첫 CI push 에서 이 부재로 4건이 죽었다(`unit` 잡이 거기서 멈춰 qa-gate 미실행). */
+const SKIP_NO_LIVE = !existsSync(join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html'))
+  && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가';
 const mirror = (inner) => `// 헤더\nexport function m() {\n  return \`${inner}\`;\n}\n`;
 
 /** ★ 원래 결함. 부분 문자열 판정이면 `태어난 시` 가 `태어난 시간` 안에 들어 있어 통과한다. */
@@ -36,7 +43,7 @@ test('T3 주석에만 있는 문구는 렌더로 치지 않는다', () => {
 });
 
 /** T4 — 회귀: 등록된 미러 전부 결손 0(컴프와 동기화 상태). 어긋나면 재생성 대상이다. */
-test('T4 전 미러 결손 0 — 32개 절대수', () => {
+test('T4 전 미러 결손 0 — 32개 절대수', { skip: SKIP_NO_LIVE }, () => {
   const live = readFileSync(join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html'), 'utf8');
   const tokens = loadTokens(readFileSync(join(ROOT, 'public', 'assets', 'tokens.css'), 'utf8'));
   const inv = new Map();
@@ -69,7 +76,7 @@ test('T5 svg 기법 차이 → 재생성 보호 신호', () => {
 });
 
 /** T6 — 실제 미러 중 보호 대상 절대수. 줄면(문서화·통합) 자유, 늘면 새 치환이 생긴 것이다. */
-test('T6 보호 대상 미러 5개 — 8b·8a·8e·8c·3d', () => {
+test('T6 보호 대상 미러 5개 — 8b·8a·8e·8c·3d', { skip: SKIP_NO_LIVE }, () => {
   const live = readFileSync(join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html'), 'utf8');
   const guarded = [];
   for (const [art, rel] of Object.entries(ART_MIRROR)) {
