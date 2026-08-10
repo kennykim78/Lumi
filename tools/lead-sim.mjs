@@ -14,7 +14,7 @@
  *   node tools/lead-sim.mjs
  */
 import { leadEngine, firedRules, LEAD_ENGINES, RULES } from '../engine/lead.js';
-import { sep } from 'node:path';
+import { isMain } from './_is-main.mjs';
 
 /** 고정 격자 — 바꾸면 과거 인용 수치가 무효가 된다. 바꿀 땐 사유를 여기 적는다. */
 export const BIRTHS = Object.freeze([
@@ -63,7 +63,7 @@ export function simulate() {
   return { pick, fired, noRule, days, births: BIRTHS.length };
 }
 
-if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replaceAll(sep, '/')}`) {
+if (isMain(import.meta.url)) {
   const s = simulate();
   const pct = (n) => `${((n / s.days) * 100).toFixed(1)}%`;
   console.log(`격자 고정 — 생일 ${s.births} × ${YEAR}년 365일 = ${s.days} 표본 (난수 0)\n`);

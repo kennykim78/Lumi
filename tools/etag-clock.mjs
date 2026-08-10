@@ -16,6 +16,8 @@
  *   node tools/etag-clock.mjs                 # 등재 앵커 대조
  *   node tools/etag-clock.mjs 1785981698778073 …   # 임의 etag 변환
  */
+import { isMain } from './_is-main.mjs';
+
 const KST = 9 * 3600e3;
 export const toKst = (etag) =>
   new Date(Number(etag) / 1000 + KST).toISOString().replace('T', ' ').slice(0, 19);
@@ -40,8 +42,7 @@ export const COMP_HISTORY = [
   ['1785920725487552', '434,182 B', 'turn-16 신규 아트보드 14i·14j'],
   ['1785981698778073', '434,537 B', 'RC5-1·RC6 반영(1d 표식 제거·카피 동기화·채우면 좋은 기운)'],
 ];
-
-if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   if (args.length) {
     for (const a of args) console.log(`${a} → KST ${toKst(a)}`);

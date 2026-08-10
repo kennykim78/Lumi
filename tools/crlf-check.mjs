@@ -23,6 +23,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
+import { isMain } from './_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
@@ -76,7 +77,7 @@ export function summarize(r) {
   return `대상 ${r.checked} 파일(바이너리 제외 ${r.skipped} · 전체 ${r.total}) · CRLF ${r.offenders.length}`;
 }
 
-if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+if (isMain(import.meta.url)) {
   const r = scan();
   console.log(summarize(r));
   for (const f of r.offenders.slice(0, 40)) console.log(`  CRLF ${f}`);

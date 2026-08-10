@@ -17,6 +17,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, sep } from 'node:path';
+import { isMain } from './_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
@@ -92,6 +93,7 @@ export const TOOLS = [
   ['tools/parity-capture.mjs', '생성기'],
   ['tools/handoff.mjs', '생성기'],
   ['tools/comp-block-manifest.mjs', '소스데이터'],
+  ['tools/_is-main.mjs', '인프라'],       // 진입점 판정 헬퍼 — 판정을 내지 않는다(실행 배관)
   ['tools/dev-server.mjs', '인프라'],
   ['tools/mock-api.mjs', '인프라'],
   ['tools/harness-clock.mjs', '인프라'],
@@ -109,7 +111,7 @@ export function inventory() {
   });
 }
 
-if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replaceAll(sep, '/')}`) {
+if (isMain(import.meta.url)) {
   const rows = inventory();
   const missing = rows.filter((r) => !existsSync(join(ROOT, r.path.replaceAll('/', sep))));
   for (const m of missing) console.log(`  ✗ 경로 부재: ${m.path}`);

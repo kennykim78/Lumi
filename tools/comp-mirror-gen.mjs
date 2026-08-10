@@ -28,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { extractArtboard, loadTokens, mirrorHtml } from './comp-mirror-diff.mjs';
 import { ART_MIRROR } from './comp-block-coverage.mjs';
+import { isMain } from './_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
@@ -146,7 +147,7 @@ export function generate(art, mirrorRel, { live, inv }) {
   return { body, path, left, before, after, changed: body !== prior, svgGap: svgTechniqueGap(artHtml, prior) };
 }
 
-if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+if (isMain(import.meta.url)) {
   const live = readFileSync(LIVE, 'utf8');
   const inv = inverseTokens(loadTokens(readFileSync(join(ROOT, 'public/assets/tokens.css'), 'utf8')));
   const check = process.argv.includes('--check');

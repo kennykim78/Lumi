@@ -25,6 +25,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
+import { isMain } from './_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 export const GATE = join(ROOT, '.claude', 'skills', 'lumi-qa', 'qa-gate.mjs');
@@ -151,7 +152,7 @@ export function audit(src = readFileSync(GATE, 'utf8')) {
   };
 }
 
-if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+if (isMain(import.meta.url)) {
   const r = audit();
   // 모집단을 먼저 찍고 쪼갠다 — 부분을 먼저 찍으면 나머지가 부분집합인지 별개인지 안 보인다.
   console.log(`축 ${r.axes} = 항상출력 ${r.always} + 문장째사라짐 ${r.conditional}(등재 ${CONDITIONAL_KNOWN.length}`

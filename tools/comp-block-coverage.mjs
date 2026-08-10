@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { extractArtboard } from './comp-mirror-diff.mjs';
 import { BLOCKS, appliesTo } from './comp-block-manifest.mjs';
+import { isMain } from './_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
@@ -601,7 +602,7 @@ if (process.argv[2] === '--suggest') {
   process.exit(0);
 }
 
-if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+if (isMain(import.meta.url)) {
   const live = readFileSync(LIVE, 'utf8');
   const rows = coverage(live);
   const { counts, fails, warns, axisDelta } = summarize(rows);

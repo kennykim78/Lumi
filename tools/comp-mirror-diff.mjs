@@ -32,6 +32,7 @@ import { dirname, join, normalize } from 'node:path';
 import { extractMarkupBlocks } from './markup-wellformed.mjs';
 import { BLOCKS, appliesTo } from './comp-block-manifest.mjs';
 import { ART_MIRROR } from './comp-block-coverage.mjs';
+import { isMain } from './_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
@@ -595,7 +596,7 @@ if (process.argv[2] === '--bind') {
   process.exit(bad ? 1 : 0);
 }
 
-if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+if (isMain(import.meta.url)) {
   const live = readFileSync(LIVE, 'utf8');
   const tokens = loadTokens(readFileSync(TOKENS, 'utf8'));
   const args = process.argv.slice(2);

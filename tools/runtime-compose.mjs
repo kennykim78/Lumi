@@ -17,6 +17,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, relative, sep } from 'node:path';
+import { isMain } from './_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
@@ -64,7 +65,7 @@ export function scan() {
   return { files: files.length, cats: out };
 }
 
-if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replaceAll(sep, '/')}`) {
+if (isMain(import.meta.url)) {
   const { files, cats } = scan();
   const list = process.argv.includes('--list');
   let total = 0;

@@ -14,7 +14,8 @@
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join, normalize, sep } from 'node:path';
+import { dirname, join, normalize } from 'node:path';
+import { isMain } from './_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const TOKENS = join(ROOT, 'public', 'assets', 'tokens.css');
@@ -61,7 +62,7 @@ export function analyze() {
   return { defs, unused, unregistered };
 }
 
-if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replaceAll(sep, '/')}`) {
+if (isMain(import.meta.url)) {
   const { defs, unused, unregistered } = analyze();
   console.log(`토큰 ${defs.length} · 소비 ${defs.length - unused.length} · **미소비 ${unused.length}**`
     + `(등재 ${unused.length - unregistered.length} · 미등재 ${unregistered.length})`);

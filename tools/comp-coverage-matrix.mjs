@@ -31,6 +31,7 @@ import { dirname, join, normalize } from 'node:path';
 import { extractArtboard, artboardIds, badgeIdentity } from './comp-mirror-diff.mjs';
 import { ART_MIRROR, renders } from './comp-block-coverage.mjs';
 import { BLOCKS, appliesTo } from './comp-block-manifest.mjs';
+import { isMain } from './_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
@@ -426,7 +427,7 @@ function render(rows, c, fails, live, rc, cc) {
   return lines.join('\n');
 }
 
-if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+if (isMain(import.meta.url)) {
   const live = readFileSync(LIVE, 'utf8');
   const { rows, fails } = matrix(live);
   const c = counts(rows);

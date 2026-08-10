@@ -29,6 +29,7 @@ import { dirname, join, normalize } from 'node:path';
 import { extractArtboard } from './comp-mirror-diff.mjs';
 
 import { fixedContextOptions, fixClock, clockBanner, FIXED_DATE } from './harness-clock.mjs';
+import { isMain } from './_is-main.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PORT = 5247;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -240,7 +241,7 @@ export function classifyUnmatched(unmatched, { idx, res }, attrStrings = []) {
   return { mockup: a, decor: b, missing: c, attrOnly: d };
 }
 
-if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+if (isMain(import.meta.url)) {
   const art = process.argv[2];
   if (!DRIVE[art]) { console.error(`도달 경로 미정의: ${art} (정의된 것: ${Object.keys(DRIVE).join(' ')})`); process.exit(2); }
   /** 목 API 결정론 모드 — 멤버 id 가 궁합 시드에 들어가 무작위면 방 화면이 재현되지 않는다. */

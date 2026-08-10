@@ -34,7 +34,9 @@ test('종류는 목록 안 · 분모는 상시검사+일회성검증만', () => 
   assert.deepEqual(REQUIRES_BLINDSPOT, ['상시검사', '일회성검증']);
   // 대상 아닌 셋은 판정을 안 내므로 분모에 들어가면 안 된다(분모 오염 재발 방지)
   const 대상아님 = inventory().filter((r) => !REQUIRES_BLINDSPOT.includes(r.kind));
-  assert.equal(대상아님.length, 6);
+  // 2026-08-10: `tools/_is-main.mjs`(진입점 판정 헬퍼 · 인프라) 등재로 6 → 7.
+  //   판정을 내지 않으므로 분모(상시검사+일회성검증)는 그대로 29 다.
+  assert.equal(대상아님.length, 7);
 });
 
 test('★상한이 실제로 걸린다 — 한계 없는 새 검사를 넣으면 미선언이 상한을 넘는다', () => {
