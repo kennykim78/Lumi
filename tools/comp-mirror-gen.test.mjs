@@ -1,0 +1,80 @@
+/**
+ * 미러 텍스트 축 **뮤테이션 잠금**.
+ *
+ * 원래 결함을 첫 테스트로(조항) — 2026-08-06 컴프가 `태어난 시간` → `태어난 시` 로 **짧아졌는데**
+ * 미러의 옛 문구가 새 문구를 **부분 문자열로 포함**해서 결손이 0으로 잡혔다.
+ * `4b`·`4e` 가 통째로 안 보였고 `8b` 는 보조문 교체 덕에 겨우 1로 잡혔다(실측 결손 합 1 → 4).
+ *
+ * T1·T2 는 **합성 입력**이라 리포지터리 상태와 무관하다 — 미러를 재생성해도 계속 유효하다.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+import { missingTexts, generate, svgTechniqueGap } from './comp-mirror-gen.mjs';
+import { loadTokens, extractArtboard as extractFor } from './comp-mirror-diff.mjs';
+import { ART_MIRROR } from './comp-block-coverage.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const mirror = (inner) => `// 헤더\nexport function m() {\n  return \`${inner}\`;\n}\n`;
+
+/** ★ 원래 결함. 부분 문자열 판정이면 `태어난 시` 가 `태어난 시간` 안에 들어 있어 통과한다. */
+test('T1 짧아진 문구 — 부분 문자열 오통과를 잠근다', () => {
+  const got = missingTexts('<div>태어난 시</div>', mirror('<div>태어난 시간</div>'));
+  assert.deepEqual(got, ['태어난 시']);
+});
+
+test('T2 같은 문구 → 결손 0', () => {
+  assert.deepEqual(missingTexts('<div>태어난 시</div>', mirror('<div>태어난 시</div>')), []);
+});
+
+/** T3 — 파일 **다른 곳**에 우연히 있는 것도 통과시키지 않는다(위치 아닌 집합 판정의 부수 효과 확인). */
+test('T3 주석에만 있는 문구는 렌더로 치지 않는다', () => {
+  const src = `// 태어난 시\nexport function m() {\n  return \`<div>다른 것</div>\`;\n}\n`;
+  assert.deepEqual(missingTexts('<div>태어난 시</div>', src), ['태어난 시']);
+});
+
+/** T4 — 회귀: 등록된 미러 전부 결손 0(컴프와 동기화 상태). 어긋나면 재생성 대상이다. */
+test('T4 전 미러 결손 0 — 32개 절대수', () => {
+  const live = readFileSync(join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html'), 'utf8');
+  const tokens = loadTokens(readFileSync(join(ROOT, 'public', 'assets', 'tokens.css'), 'utf8'));
+  const inv = new Map();
+  for (const [name, value] of tokens) {
+    const v = String(value).trim().toLowerCase();
+    if (!/^#[0-9a-f]{3,8}$/.test(v)) continue;
+    if (!inv.has(v)) inv.set(v, []);
+    inv.get(v).push(name);
+  }
+  const entries = Object.entries(ART_MIRROR);
+  assert.equal(entries.length, 32);
+  const bad = entries.map(([art, rel]) => [art, generate(art, rel, { live, inv }).before])
+    .filter(([, n]) => n > 0);
+  assert.deepEqual(bad, [], `결손 있는 미러: ${bad.map(([a, n]) => `${a}(${n})`).join(', ')}`);
+});
+
+/**
+ * T5 — **의도된 치환 보호.** 재생성이 정식 SVG 마스코트를 컴프의 CSS div 로 되돌리는 것을 막는다.
+ * 실사고: `8b` 텍스트 2줄을 고치려다 마스코트가 통째로 바뀌었고 공백 무시 diff 로 겨우 잡았다.
+ */
+const mirror2 = (inner) => `// 헤더
+export function m() {
+  return \`${inner}\`;
+}
+`;
+
+test('T5 svg 기법 차이 → 재생성 보호 신호', () => {
+  assert.deepEqual(svgTechniqueGap('<div>x</div>', mirror2('<svg viewBox="0 0 1 1"></svg>')), { art: 0, mirror: 1 });
+  assert.equal(svgTechniqueGap('<div>x</div>', mirror2('<div>x</div>')), null);
+});
+
+/** T6 — 실제 미러 중 보호 대상 절대수. 줄면(문서화·통합) 자유, 늘면 새 치환이 생긴 것이다. */
+test('T6 보호 대상 미러 5개 — 8b·8a·8e·8c·3d', () => {
+  const live = readFileSync(join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html'), 'utf8');
+  const guarded = [];
+  for (const [art, rel] of Object.entries(ART_MIRROR)) {
+    const gap = svgTechniqueGap(extractFor(live, art), readFileSync(join(ROOT, rel), 'utf8'));
+    if (gap) guarded.push(art);
+  }
+  assert.deepEqual(guarded.sort(), ['3d', '8a', '8b', '8c', '8e']);
+});

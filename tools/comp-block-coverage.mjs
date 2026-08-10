@@ -106,8 +106,78 @@ const I18N_VALUES = [...KEY_INDEX.keys()];
  */
 export const ANCHOR_COPY_PENDING = [
   ['6f', '오늘 온도', 'curious.tempTitle 을 "오늘 이 사람"으로 교정(2026-08-05 어휘) · 컴프 미동기화 → RC 대기'],
+  // ★ RC5-2 는 **6d 친목 변형 주석**만 `오늘 친구 케미` 로 확정했는데, 같은 문구(`couple.titleBond`)가
+  //   **8c 친구 진입 화면 제목**에도 쓰인다(friend-entry.js L89). 제품을 통일하자 8c 컴프만 옛 문구로 남았다.
+  //   → 요청 범위가 화면 하나였는데 키 사용처는 넷이었다. **RC 를 보낼 때 키 사용처 전수를 먼저 센다.**
+  ['8c', '친구와의 케미', 'couple.titleBond 를 "오늘 친구 케미"로 통일(RC5-2) · 컴프 8c 미동기화 → RC 대기'],
 ];
 const isCopyPending = (art, anchor) => ANCHOR_COPY_PENDING.some(([a, t]) => a === art && t === anchor);
+
+/**
+ * 느슨(부분 문자열) 매칭에 **의존해도 되는** 앵커 — 사유와 함께 등재한다.
+ *
+ * 다섯 건의 공통 성질: **i18n 값에 슬롯·개행·말줄임이 들어 있어 컴프 텍스트 노드와 정확 일치가
+ * 원리적으로 불가능**하다. 앵커 규약("슬롯을 뺀 불변부를 쓴다")이 오히려 이 형태를 요구한다.
+ * → 사유 없는 느슨 매칭은 **정확 일치로 바꿔야 하고**, 목록은 **줄어야 하는 부채**다(늘면 FAIL).
+ */
+/**
+ * ★ **정규화 규칙 목록** (2026-08-06) — 정규화·제외는 목록으로 적고 개수를 찍는다(조항).
+ *
+ * `느슨 5` 를 사유별로 갈라 보니 **성질이 둘**이었다:
+ *   · 넷은 **구조적으로 정확 일치가 불가능**한 형태(슬롯·개행·말줄임·노드 분할) — 정규화하면 정확하다
+ *   · 하나(`1e 리포트`)는 **짧아서 우연히 걸린 것** — 진짜 부채
+ * 정당한 것을 예외 서랍에 담으면 **상한이 부채를 덮는다.** → 통과 축을 따로 만든다.
+ *
+ * ⚠️ 규칙을 세게 잡으면 부채까지 세탁한다. 실측으로 확인했다 —
+ *   "값의 접두이고 다음이 공백" 규칙(`prefix`)을 쓰면 `4b 먼저,` 는 구제되지만 **`1e 리포트` 도 같이 통과**한다.
+ *   → 그 규칙을 **버리고**, 컴프 문맥을 쓰는 `join`(인접 텍스트 노드 결합)으로 대체했다.
+ *     `join` 은 컴프가 실제로 쪼개 놓은 이웃 노드와 이어 붙여 **전체 일치**를 본다 —
+ *     `먼저,` + `당신을 알려주세요` = i18n 값이지만, `리포트` 는 어떤 이웃과 이어도 값이 되지 않는다.
+ */
+export const ANCHOR_NORMALIZERS = [
+  ['slot', '앞 슬롯과 붙은 조사 제거 — `{name}와/과의 관계 리포트 보기` → `관계 리포트 보기`'],
+  ['line', '개행으로 쪼갠 각 줄과 비교 — i18n 값에만 줄바꿈이 있는 경우'],
+  ['ellipsis', '끝 말줄임 제거 — `불러오는 중…` → `불러오는 중`'],
+  ['join', '컴프가 쪼개 놓은 **인접 텍스트 노드 결합** 후 전체 일치 — `먼저,` + `당신을 알려주세요`'],
+];
+
+/**
+ * ★ `정규화-정확` 상한 (2026-08-06).
+ *
+ * 앵커 축이 "컴프와 제품이 **같은 방식으로 노드를 쪼갠다**"에 기대는데,
+ * `join` 규칙이 그 논증의 **절반을 흡수한다** — 컴프가 **더 쪼개는** 방향의 어긋남은 이제
+ * `정규화-정확` 으로 조용히 들어가고, 반대 방향(컴프가 합침)만 `ANCHOR-STALE` 로 터진다.
+ * → 지금 4건은 전부 확인된 것이지만 **5건째는 보고 대상**이다. 통과 축에도 뚜껑을 덮는다.
+ *   (느슨에 `MAX=1` 을 걸면서 바로 옆 축을 무제한으로 두면 부채가 그리로 샌다.)
+ */
+export const NORMALIZED_EXACT_MAX = 4;
+
+/** 정규화해도 정확 일치가 안 되는 **진짜 느슨** — 줄어야 하는 부채. */
+export const LOOSE_ANCHOR_KNOWN = [
+  // ★ 앵커 길이 분포를 재고 **길이 규칙을 세우지 않기로 판정**했다 — 2글자 이하 앵커가 **98건**
+  //   (`오늘`·`친구`·`공유`·`나`·요일…)이라 하한을 걸면 정상 앵커가 무더기로 위반이 된다.
+  //   길이는 판별자가 아니다. 이 건은 규칙이 아니라 **개별 교정**(더 긴 불변부로 교체) 대상이다.
+  ['1e', '리포트', '3글자 내부 조각 — 정규화 넷 어디에도 안 걸린다. 개별 교정 대상(더 긴 불변부로)'],
+];
+export const LOOSE_ANCHOR_MAX = 1;
+
+/**
+ * 정규화 규칙 적용 — 맞으면 규칙 이름, 아니면 null.
+ * @param {string} a 앵커  @param {string[]} neighbors 컴프에서 **바로 뒤에 오는** 텍스트 노드들
+ */
+const NL = String.fromCharCode(10);
+export function normalizedMatch(a, neighbors = [], on = ANCHOR_NORMALIZERS.map(([k]) => k)) {
+  for (const v of I18N_VALUES) {
+    if (on.includes('slot') && v.replace(/^\{[^}]*\}\S*\s*/, '') === a) return 'slot';
+    if (on.includes('line') && v.split(NL).some((x) => x.trim() === a)) return 'line';
+    if (on.includes('ellipsis') && v.replace(/[.…]+$/, '').trim() === a) return 'ellipsis';
+    if (on.includes('join')) {
+      let acc = a;
+      for (const n of neighbors) { acc = `${acc} ${n}`; if (acc === v) return 'join'; }
+    }
+  }
+  return null;
+}
 
 const allKeysStartingValue = (a) => { const out = []; for (const [v, ks] of KEY_INDEX) if (v === a) out.push(...ks); return out; };
 
@@ -333,6 +403,32 @@ export function coverage(live) {
         && !isCopyPending(art, a.anchor)) {
         rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: 'ANCHOR-NOT-IN-I18N' });
       }
+      /**
+       * ★ 매칭 **강도**를 따로 센다(2026-08-06).
+       *   위 검사는 `v === anchor || v.includes(anchor)` 라 **부분 문자열로도 통과**한다.
+       *   즉 앵커가 i18n 의 **다른 키** 안에 우연히 들어 있어도 "있다"가 된다 —
+       *   실제로 `태어난 시` 3건이 `성별·태어난 시 더하기 (선택)` 에 걸려 통과하고 있었다.
+       *   통일 작업은 **새 문구를 옛 문구의 접두사로 만드는 일이 흔해서** 이 구멍이 그때 벌어진다.
+       *   지금 고치면 게이트가 흔들리므로 **세고 적는다**(느슨이 줄어드는 것이 목표다).
+       */
+      if (a.at >= 0) {
+        // 정규화 후 정확 일치 — 통과 축이지 예외가 아니다. `neighbors` 는 **컴프 문맥**(바로 뒤 텍스트 노드).
+        const ti = toks.findIndex((x) => x.t === a.anchor);
+        const neighbors = ti >= 0 ? toks.slice(ti + 1, ti + 3).map((x) => x.t) : [];
+        var normHit = normalizedMatch(a.anchor, neighbors);
+      }
+      if (a.at >= 0) {
+        // ★ 템플릿 앵커(`민수님, 수요일이에요` ↔ `{name}님, {day}이에요`)는 정확·부분 어느 쪽도 아니고
+        //   `templateKeys()` 가 **전체 일치**로 푼다. 그걸 안 세면 "미일치"가 부풀어 오독을 부른다
+        //   (첫 측정에서 3으로 나왔는데 그중 2건이 이 형태였다).
+        const exact = I18N_VALUES.some((v) => v === a.anchor) || templateKeys(a.anchor).length > 0;
+        const loose = !exact && !normHit && I18N_VALUES.some((v) => v.includes(a.anchor));
+        rows.push({
+          art, anchor: a.anchor, owner: a.owner, verdict: '_MATCH',
+          sample: exact ? 'exact' : normHit ? 'norm' : loose ? 'loose' : 'none',
+          note: normHit || '',
+        });
+      }
     }
     const found = anchors.filter((a) => a.at >= 0).sort((x, y) => x.at - y.at);
     const byText = new Map(found.map((a) => [a.anchor, a]));
@@ -415,11 +511,13 @@ export const UNVERIFIABLE_BASELINE = 12;
 
 export function summarize(rows) {
   // 앵커소실은 **미분류와 별개 카운터**다 — 두 수치가 섞이면 원인이 안 갈린다.
-  const c = { bind: 0, app: 0, pending: 0, 미분류: 0, 앵커소실: 0, 앵커총수: 0, 직접: 0, 간접: 0, 판정불가: 0, 카피동기화대기: 0 };
+  const c = { bind: 0, app: 0, pending: 0, 미분류: 0, 앵커소실: 0, 앵커총수: 0, 직접: 0, 간접: 0, 판정불가: 0, 카피동기화대기: 0,
+    정확일치: 0, 정규화일치: 0, 느슨일치: 0, 미일치: 0 };
   const fails = [], warns = [];
   for (const r of rows) {
     if (r.verdict === 'UNCLASSIFIED') { c['미분류'] += 1; fails.push(`${r.art} 미분류 텍스트: "${r.sample}"`); continue; }
     // 확인 강도는 **따로** 센다 — 간접(=caller 에 키가 있고 src 를 import)은 bind↔app 뒤집기를 못 잡는다.
+    if (r.verdict === '_MATCH') { c[{ exact: '정확일치', norm: '정규화일치', loose: '느슨일치', none: '미일치' }[r.sample]] += 1; continue; }
     if (r.verdict === '_COPYPENDING') { c['카피동기화대기'] += 1; continue; }
     if (r.verdict === '_HOW') { c[{ direct: '직접', indirect: '간접', unverifiable: '판정불가' }[r.sample]] += 1; continue; }
     // BLOCK-PARTIAL 은 앵커 행이 아니라 **추가 소견**이라 앵커 카운트에 넣지 않는다(이중 계수 방지).
@@ -436,11 +534,36 @@ export function summarize(rows) {
     if (r.verdict === 'BLOCK-PARTIAL') fails.push(`${r.art} "${r.anchor}" 블록 미완 — ${r.sample}`);
     if (r.verdict === 'PENDING-BUT-SHIPPED') warns.push(`${r.art} "${r.anchor}" — pending 인데 이미 구현됨 → 컴프 라벨 제거 RC 대상`);
   }
+  /**
+   * ★ 두 축은 **지금 같은 집합을 가리키지만 정의가 다르다.**
+   *   · 앵커 미일치      = 앵커 문자열이 **i18n 에 없다**(제품이 앵커를 바꾸면 이쪽만 는다)
+   *   · 카피동기화 대기  = **컴프가 제품을 안 따라왔다**(컴프가 뒤처지면 이쪽만 는다)
+   *   같아 보인다고 합치지 않는다 — 같은 것을 쓰는 두 검사는 하나의 검사다(2026-08-06 조항).
+   *   갈리는 것이 정상이고, **어느 쪽이 늘었는지가 처방을 정한다** → 차집합을 방향과 함께 출력한다.
+   */
+  const noneSet = new Set(rows.filter((r) => r.verdict === '_MATCH' && r.sample === 'none').map((r) => `${r.art}|${r.anchor}`));
+  const pendSet = new Set(ANCHOR_COPY_PENDING.map(([a, t]) => `${a}|${t}`));
+  const onlyNone = [...noneSet].filter((x) => !pendSet.has(x));
+  const onlyPend = [...pendSet].filter((x) => !noneSet.has(x));
+  const loose = rows.filter((r) => r.verdict === '_MATCH' && r.sample === 'loose').map((r) => `${r.art}|${r.anchor}`);
+  const looseKnown = new Set(LOOSE_ANCHOR_KNOWN.map(([a, t]) => `${a}|${t}`));
+  const looseNew = [...new Set(loose)].filter((x) => !looseKnown.has(x));
+  if (looseNew.length) {
+    fails.push(`느슨 매칭 미등재 ${looseNew.length}건 — ${looseNew.join(' · ')}`
+      + ' (부분 문자열로만 통과한다 · 정확 일치로 바꾸거나 사유와 함께 등재해라)');
+  }
+  if (c['정규화일치'] > NORMALIZED_EXACT_MAX) {
+    fails.push(`정규화-정확 ${c['정규화일치']} > 상한 ${NORMALIZED_EXACT_MAX}`
+      + ' — 컴프와 제품의 텍스트 분할이 새로 어긋났다. 통과가 아니라 보고 대상이다(어느 앵커인지 확인해라)');
+  }
+  if (LOOSE_ANCHOR_KNOWN.length > LOOSE_ANCHOR_MAX) {
+    fails.push(`느슨 등재 ${LOOSE_ANCHOR_KNOWN.length} > 상한 ${LOOSE_ANCHOR_MAX} — 예외는 줄어야 하는 부채다`);
+  }
   if (c['판정불가'] > UNVERIFIABLE_BASELINE) {
     fails.push(`판정불가 ${c['판정불가']} > 상한 ${UNVERIFIABLE_BASELINE} —`
       + ' 정적 추적을 끊은 코드 패턴을 incidents.md 에 적고 상한을 올려라(숫자만 올리지 마라)');
   }
-  return { counts: c, fails, warns };
+  return { counts: c, fails, warns, axisDelta: { onlyNone, onlyPend } };
 }
 
 /**
@@ -481,12 +604,19 @@ if (process.argv[2] === '--suggest') {
 if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
   const live = readFileSync(LIVE, 'utf8');
   const rows = coverage(live);
-  const { counts, fails, warns } = summarize(rows);
+  const { counts, fails, warns, axisDelta } = summarize(rows);
   for (const r of rows.filter((x) => !['OK', 'UNCLASSIFIED', '_HOW'].includes(x.verdict))) {
     console.log(`  ${r.verdict.padEnd(22)} ${r.art} · ${r.anchor} (${r.owner})`);
   }
   console.log(`\n앵커 ${counts['앵커총수']} · bind ${counts.bind} / app ${counts.app} / pending ${counts.pending}`
     + ` / 미분류 ${counts['미분류']} / 앵커소실 ${counts['앵커소실']}`);
+  console.log(`앵커 ${counts['앵커총수']} = 정확 ${counts['정확일치']} · 정규화-정확 ${counts['정규화일치']}(규칙 ${ANCHOR_NORMALIZERS.length}종)`
+    + `/${NORMALIZED_EXACT_MAX} · **느슨 ${counts['느슨일치']}/${LOOSE_ANCHOR_MAX}** · 미일치 ${counts['미일치']}`
+    + `  [합 ${counts['정확일치'] + counts['정규화일치'] + counts['느슨일치'] + counts['미일치']}]`);
+  const { onlyNone, onlyPend } = axisDelta;
+  console.log(`축 차집합 — 미일치만 ${onlyNone.length}${onlyNone.length ? ` (${onlyNone.join(' · ')} → 제품이 앵커를 바꿨다)` : ''}`
+    + ` · 카피대기만 ${onlyPend.length}${onlyPend.length ? ` (${onlyPend.join(' · ')} → 앵커는 푸는데 컴프가 뒤처짐)` : ''}`
+    + `  ※ 지금 같은 집합이어도 **정의가 다르다**(합치지 않는다)`);
   console.log(`확인 강도 — 직접 ${counts['직접']} / 간접 ${counts['간접']}(호출 인자 안에서 확인)`
     + ` / **판정불가 ${counts['판정불가']}/${UNVERIFIABLE_BASELINE}(상한)**(변수로 조립해 넘김 — 정적으로 못 따라간다 · 근거는 뮤테이션 귀속)`
     + ` · 카피동기화 대기 ${counts['카피동기화대기']}/${ANCHOR_COPY_PENDING.length}(컴프 미동기화 · RC 대기)`);

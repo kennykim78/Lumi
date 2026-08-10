@@ -21,7 +21,7 @@ export function onboardingInfoStaticHtml() {
             </div>
           </div>
           <div>
-            <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:9px;">태어난 시간 <span style="color:var(--color-text-faint);">(선택)</span></div>
+            <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:9px;">태어난 시 <span style="color:var(--color-text-faint);">(선택)</span></div>
             <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:16px 18px;display:flex;align-items:center;"><span style="font-size:16px;color:var(--color-text-muted);flex:1;">오후 2시 30분</span><span style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--color-text-faint);"></span></div>
           </div>
           <div style="display:flex;flex-direction:column;gap:14px;margin-top:6px;">

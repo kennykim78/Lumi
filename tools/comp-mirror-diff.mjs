@@ -20,6 +20,11 @@
  *
  *   node tools/comp-mirror-diff.mjs 6c web/screens/room-solo.static.js
  *   node tools/comp-mirror-diff.mjs            # 등록된 쌍 전부
+ *
+ * ⚠️ **이 검사가 원리적으로 못 보는 것:** `PAIRS` 에 **하드코딩된 3쌍만** 순회한다
+ *   (`6c`·`6d`·`6b`). `lumi-comp-mirror-map.md` 에 등재된 다른 미러(예 `1d ↔ today.static.js`)는
+ *   **이 도구의 관측 창 밖**이다 — 그 아트보드가 통째로 바뀌어도 `불일치 0` 이 나온다(2026-08-07 실측).
+ *   그리고 **선언 축만** 본다(텍스트 축은 `comp-mirror-gen --check`).
  */
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +36,81 @@ import { ART_MIRROR } from './comp-block-coverage.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
 const TOKENS = join(ROOT, 'public', 'assets', 'tokens.css');
+
+/**
+ * 아트보드 배지 id 의 **문법**. 여기 한 곳에서만 정의한다.
+ *
+ * ★ 2026-08-06 실사고 — 원래 `\d+[a-z]` 였고, 그래서 `id="8c2"`(배지 표시 `8c·2` ·
+ *   "친구 · 친구와 친구 모드")가 **어느 표에도 나타나지 않았다.** 이 아트보드는 최소 07-11
+ *   스냅샷부터 있었으니 **26일 동안 전 축에서 보이지 않은 것**이다(미러 매핑·커버리지·프레임 가드 전부).
+ *   커버리지 매트릭스를 만들 때 잡으려던 결함의 최신판이 매트릭스 **자신의 정규식**에 있었다.
+ *   → 문법을 넓히고(끝자리 숫자 허용) **정의를 한 곳으로 모은다.** 파일마다 따로 쓰면 다시 갈린다.
+ *
+ * 판정 근거(추측 아님): 배지 스팬(`ui-monospace…border-radius:999px`)을 전수로 뽑으면 **71개**이고
+ *   `<span id=…>` 전체도 **71개**다 — 즉 span id 는 전부 배지다. 그중 옛 문법에 안 걸린 것이 8c2 하나.
+ */
+export const ARTBOARD_ID_RE = /<span id="(\d+[a-z]\d*)"/g;
+/** 라이브에서 아트보드 배지 id 전수(등장 순서). */
+export function artboardIds(live) {
+  return [...live.matchAll(new RegExp(ARTBOARD_ID_RE.source, 'g'))].map((m) => m[1]);
+}
+
+/**
+ * ★ 항등 검사 — **문법 밖으로 나가는 것**을 잡는다(M9 는 문법을 도로 **좁히는 것**을 잡는다).
+ *
+ * 8c2 를 규명할 때 문법을 실측으로 정한 근거가 이 항등이었다:
+ *   배지 스팬 전수 **71** = `<span id=…>` 전수 **71** = 문법 일치 **71**.
+ *   세 계수가 같아야 "span id 는 전부 배지이고 배지는 전부 문법에 걸린다"가 선다.
+ *
+ * 이 항등이 깨지면 **어느 쪽이 큰지가 처방을 가른다** — 그래서 방향을 같이 낸다:
+ *   · spanIds > badges  → 배지가 아닌 `<span id>` 가 생겼다(무관한 요소에 id 가 붙음)
+ *   · badges  > spanIds → 배지를 **다른 컨테이너**로 그리기 시작했다(`<div id>` 등) → 수집기를 넓혀야 한다
+ *   · spanIds > matched → **문법이 좁다**(8c2 형태의 재발)
+ *
+ * 배지 서명은 스타일로 잡는다(태그를 안 가린다) — `ui-monospace` + `border-radius:999px`.
+ * ★ 첫 구현은 이 서명만 썼다가 **72 ≠ 71** 로 터졌다. 범인은 결함이 아니라 **하위 상태 칩**
+ *   (`상태` — 14i 의 "빈 상태" 프레임 라벨)이었다. 배지형이지만 `id` 가 없다.
+ *   → `id` 유무로 가르고, **id 없는 배지형은 세되 목록으로 등재**한다(예외는 세고 적는다).
+ *     등재 안 된 것이 나오면 FAIL — 새 배지 방식이 들어온 것일 수 있으니 사람이 본다.
+ */
+const BADGE_RE = /<([a-z]+) ([^>]*style="[^"]*ui-monospace[^"]*border-radius:999px[^"]*")[^>]*>([^<]*)</g;
+/** id 없는 배지형 요소 — 아트보드 배지가 아니라고 **확인된** 것들. 라벨로 등재한다. */
+export const BADGE_NO_ID_KNOWN = [
+  ['상태', '14i 빈 상태 프레임 라벨 — 아트보드가 아니라 한 아트보드 안의 하위 상태 칩'],
+];
+/**
+ * 등재 상한 — 예외는 **줄어야 하는 부채**이지 늘어나는 서랍이 아니다(판정불가 12 상한과 같은 처리).
+ * 늘리려면 사유를 `.Lumi_doc/lumi-comp-extraction-incidents.md` 에 적고 숫자를 올려라.
+ */
+export const BADGE_NO_ID_MAX = 1;
+export function badgeIdentity(live) {
+  const spanIds = (live.match(/<span id="[^"]*"/g) || []).length;
+  const matched = artboardIds(live).length;
+  let withId = 0;
+  const noId = [];
+  for (const m of live.matchAll(new RegExp(BADGE_RE.source, 'g'))) {
+    if (/\bid="/.test(m[2]) || /\bid="/.test(m[0])) withId += 1;
+    else noId.push(m[3].trim());
+  }
+  const problems = [];
+  if (spanIds !== withId) {
+    problems.push(spanIds > withId
+      ? `배지 아닌 <span id> 가 있다 — span id ${spanIds} > id 있는 배지 ${withId}`
+      : `배지를 <span id> 밖에서 그린 것이 있다 — 배지 ${withId} > span id ${spanIds}(수집기를 넓혀라)`);
+  }
+  if (spanIds !== matched) {
+    problems.push(`아트보드 id 문법이 좁다 — span id ${spanIds} > 문법 일치 ${matched}(8c2 형태 재발)`);
+  }
+  if (BADGE_NO_ID_KNOWN.length > BADGE_NO_ID_MAX) {
+    problems.push(`배지형 예외 등재 ${BADGE_NO_ID_KNOWN.length} > 상한 ${BADGE_NO_ID_MAX}`
+      + ' — 예외 서랍이 커지면 이 게이트가 무력해진다');
+  }
+  const known = new Set(BADGE_NO_ID_KNOWN.map(([t]) => t));
+  for (const t of new Set(noId.filter((t) => !known.has(t)))) {
+    problems.push(`미등재 배지형 요소 "${t}" — 아트보드 배지인지 하위 칩인지 사람이 판정해 등재해라`);
+  }
+  return { spanIds, withId, matched, noId, problems };
+}
 
 /** 등록된 (아트보드 id → 미러 경로) 쌍. 화면을 재정렬할 때마다 여기에 추가한다. */
 export const PAIRS = [
@@ -168,7 +248,7 @@ export function extractArtboard(live, id) {
   if (start < 0) throw new Error(`${id} 프레임 div 없음`);
   // 가드: 프레임보다 **다음 아트보드 배지가 먼저** 나오면 이 id 엔 프레임이 없는 것이다.
   //   조용히 남의 프레임을 집는 대신 실패시킨다.
-  const nextBadge = live.slice(anchor + 1).search(/<span id="\d+[a-z]"/);
+  const nextBadge = live.slice(anchor + 1).search(new RegExp(ARTBOARD_ID_RE.source));
   if (nextBadge >= 0 && anchor + 1 + nextBadge < start) throw new Error(`${id} 프레임 없음(다음 아트보드 침범)`);
   let i = start, depth = 0;
   const TAG = /<(\/?)div\b[^>]*>/g;
@@ -355,7 +435,7 @@ export function compareBind(mirrorPath, bindPath, tokens, anchors) {
  *   2위와의 격차가 작으면(<0.05) 모호 표시 — 사람이 확인할 자리다.
  */
 export function mapMirrors(live, tokens, mirrorPaths) {
-  const ids = [...live.matchAll(/<span id="(\d+[a-z])"/g)].map((m) => m[1]);
+  const ids = artboardIds(live);
   const artSets = new Map();
   for (const id of ids) {
     try { artSets.set(id, new Set(declarations(stripFrameStyle(extractArtboard(live, id)), tokens))); }
@@ -407,7 +487,7 @@ if (process.argv[2] === '--map') {
     const liveSrc = readFileSync(LIVE, 'utf8');
     const dashCount = (liveSrc.match(/border:[^;"]*dashed/g) || []).length;
     const dashDiv = (liveSrc.match(/<div style="[^"]*dashed[^"]*"/g) || []).length;
-    const artCount = (liveSrc.match(/<span id="\d+[a-z]"/g) || []).length;
+    const artCount = artboardIds(liveSrc).length;
     const out = [
       '# 미러 ↔ 컴프 아트보드 매핑표 (기계 산출)',
       '',

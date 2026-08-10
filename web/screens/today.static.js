@@ -107,9 +107,9 @@ export function todayStaticHtml() {
             <button style="align-self:flex-start;border:none;background:var(--color-primary);color:#fff;font-size:14px;font-weight:600;padding:11px 20px;border-radius:999px;cursor:pointer;">한 문장 복사</button>
           </div>
 
-          <!-- REQ-7 COMP-PENDING: 오늘의 다른 흐름 더 보기 fold (오늘 결과 공유 앞 · 오행 도넛/만나면 좋을 사람 등 상단 요약은 그대로 두고 이 fold만 접힘) · 회사(3b)엔 넣지 않음(카테고리 포커스) -->
+          <!-- REQ-7: 오늘의 다른 흐름 더 보기 fold (오늘 결과 공유 앞 · 오행 도넛/만나면 좋을 사람 등 상단 요약은 그대로 두고 이 fold만 접힘) · 회사(3b)엔 넣지 않음(카테고리 포커스) -->
           <div style="border:1px dashed var(--illus-number-frame);border-radius:22px;padding:8px;display:flex;flex-direction:column;gap:10px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 4px;"><span style="font-size:11px;color:var(--illus-number-label);font-weight:600;">REQ-7 · 정식 편입 대기 (기본 접힘)</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10px;font-weight:700;color:var(--illus-number-label);background:var(--situation-bored);border:1px solid var(--illus-number-frame);padding:2px 7px;border-radius:6px;">COMP-PENDING</span></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 4px;"><span style="font-size:11px;color:var(--illus-number-label);font-weight:600;">REQ-7 · 기본 접힘</span></div>
 
             <!-- fold 헤더 (탭 시 아래 콘텐츠 펼침 · 여기선 펼친 상태로 시안 제시) -->
             <button style="width:100%;box-sizing:border-box;background:var(--color-surface);border:1px solid var(--color-border);border-radius:16px;padding:15px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;">
@@ -130,7 +130,8 @@ export function todayStaticHtml() {
                 </div>
                 <!-- 생시 인라인 입력 (커서 바 없음 · 톤 테두리로만 활성 표시) -->
                 <div>
-                  <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:8px;">태어난 시각 <span style="color:var(--color-text-faint);">(선택 · 넣으면 4주로 더 정확해져요)</span></div>
+                  <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:8px;">태어난 시 <span style="color:var(--color-text-faint);">(선택)</span></div>
+                  <div style="font-size:12.5px;color:var(--color-text-faint);line-height:1.55;margin-bottom:8px;">태어난 시를 알면 4주 사주가 완성돼요</div>
                   <div style="background:var(--color-surface);border:1.5px solid var(--color-primary);border-radius:16px;padding:13px 18px;display:flex;align-items:baseline;gap:6px;"><span style="font-size:22px;font-weight:300;letter-spacing:0.02em;color:var(--color-text-disabled);">--:--</span><span style="font-size:13px;color:var(--color-text-faint);margin-left:auto;">모름</span></div>
                 </div>
                 <!-- 오행 분포 칩 (3주 → 4주 비교) -->
@@ -144,6 +145,7 @@ export function todayStaticHtml() {
                     <div style="flex:1;background:var(--color-surface-sunken);border-radius:14px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;"><span style="font-size:15px;font-weight:600;color:#5F8FA6;">수</span><span style="font-size:13px;color:var(--color-text-muted);">1</span><span style="font-size:11px;color:var(--color-text-faint);">약</span></div>
                   </div>
                 </div>
+                <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--color-text-faint);line-height:1.55;"><span>채우면 좋은 기운</span><span style="font-size:13px;font-weight:600;color:#9AA3BD;">금</span><span style="font-size:13px;font-weight:600;color:#5F8FA6;">수</span></div>
                 <div style="background:var(--color-surface-alt);border-radius:14px;padding:13px 15px;font-size:13.5px;color:var(--color-text-muted);line-height:1.6;"><b style="color:var(--color-text);">토 기운이 강한 하루</b> — 안정감·마무리에 좋아요. 금·수가 약해 새 시작보단 <b style="color:var(--color-text);">있던 걸 다지는</b> 쪽이 순합니다.</div>
               </div>
 

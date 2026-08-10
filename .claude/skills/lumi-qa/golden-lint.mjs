@@ -29,6 +29,10 @@
  *   node .claude/skills/lumi-qa/golden-lint.mjs --strict        # FAIL-class 차단
  *   node .claude/skills/lumi-qa/golden-lint.mjs --file=fortune.json
  *   node .claude/skills/lumi-qa/golden-lint.mjs --l7            # L7 상세(분류 계수·전체 WARN·orphan 채널)
+ *
+ * ⚠️ **이 검사가 원리적으로 못 보는 것:** **원문**만 본다 — i18n 리프와 명시 등재 슬롯.
+ *   화면에서 조립되는 문자열(`t()`+리터럴 · `t(key,{n})` · 조사 결합 · 슬롯 치환)은
+ *   **한 번도 판정되지 않는다**. 실측 **137줄**(`node tools/runtime-compose.mjs`)이 이 창 밖이다.
  */
 import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -399,6 +403,13 @@ export const L7_CONTENT_SLOTS = [
     //   등재를 빠뜨리면 "위반 0" 이 아니라 **검사 자체가 안 돈 것**인데 수치는 똑같이 불변으로 보인다.
     pick: (d) => (Array.isArray(d?.work?.ment) ? d.work.ment : [])
       .map((c, i) => [`work.ment[${i}].copy`, c?.copy]) },
+  // ★DW-2R R1(2026-08-09) — L1 히어로는 **h1 제목층**이라 L7 대상이다.
+  //   `reason.*` 계열은 **캡션층**이라 여기 등재하지 않는다(3층 모델 · 등재 안 한 것도 결정이다).
+  //   ⚠️ 등재를 빠뜨리면 "위반 0"이 아니라 **검사 자체가 안 돈 것**인데 수치는 똑같이 불변으로 보인다
+  //      — 이 웨이브 첫 사고(`golden 82/54 불변`)가 정확히 그 형태였다.
+  { file: "lead.json", label: "hero.*[].text (h1 제목층)",
+    pick: (d) => Object.entries(d?.hero || {}).flatMap(([eng, arr]) =>
+      (Array.isArray(arr) ? arr : []).map((c, i) => [`hero.${eng}[${i}]`, c?.text])) },
   { file: "report.json", label: "weekAction.*[]",
     // 6h/1e "이번 주 행동" 콜아웃 본문 = 굵은 한 줄 행동 라벨(컴프 "먼저 안부 묻기") → 제목층.
     // 본문 문단이 아니라 라벨이므로 §4 ② 본문 비유 허용층이 아니다.
@@ -511,6 +522,18 @@ export function runGoldenLint({ locale = "ko", only = null, dir: dirOverride = n
   const files = readdirSync(dir)
     .filter((f) => /\.json$/.test(f) && !f.startsWith("_"))
     .filter((f) => !only || f === only);
+
+  // ★"모르면 터진다" — `only` 가 아무것도 안 고르면 **예외**다. 조용히 0 파일을 스캔하면
+  //   전 축이 `✓ 0 FAIL` 을 찍고 exit 0 이 되어 **"위반 없음"과 구별되지 않는다.**
+  //   실측 사고(2026-08-10): `--file=content/ko/lead.json` → `content/ko/content/ko/lead.json`
+  //   → `0 파일 · 0 셀` 스캔 · 전 축 ✓ · exit 0. `--file` 은 **경로가 아니라 파일명**을 받는다.
+  if (only && !files.length) {
+    const avail = readdirSync(dir).filter((f) => /\.json$/.test(f) && !f.startsWith("_"));
+    throw new Error(
+      `--file=${only} 가 ${dir} 에서 하나도 안 잡혔다. 경로가 아니라 파일명이다(예: --file=lead.json). `
+      + `가능: ${avail.join(", ")}`,
+    );
+  }
 
   for (const file of files) {
     let data;

@@ -27,6 +27,7 @@ FAIL이 하나라도 있으면 exit 비0 — 프리커밋 게이트로 안전.
 | **engine hangul** | ★불변 #1 — `engine/`에 한글 리터럴 = 로케일 누수 |
 | **engine purity** | ★불변 #1·#3 — `engine/`에 DOM/fetch/localStorage/`Math.random`/`Date.now` = 포팅/결정론 누수 |
 | i18n parity | ★불변 #2 — `i18n/{ko,vi}.json` 키 불일치 |
+| **token role** | 의미 토큰 **교차 참조** 금지(§2.13 · DW-2R 배지 계약 `--engine-* ↔ --element-*` 양방향). **두 축**: ① **선언** — 의미 토큰 값은 팔레트/리터럴만 참조 · ② **소비(스코프 한정)** — `CONSUMER_SCOPES` 등재 클래스 블록(리드 배지/풀 칩) 안에서는 허용 축(`engine`) 밖 역할 토큰 금지. **전역 금지가 아니다**(오행 도넛은 `--element-*` 를 써야 맞다). 단독 실행 `node .claude/skills/lumi-qa/token-role-lint.mjs [--list]` · 검출력 증명 `…/token-role-lint.selftest.mjs`. **스코프 밖 소비처·JS 조립 토큰명·인라인 style 은 안 본다**(개수만 출력) |
 | TODO/FIXME | 미해결 마커 |
 
 ## How to use

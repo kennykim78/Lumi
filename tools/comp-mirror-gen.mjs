@@ -19,11 +19,14 @@
  *   node tools/comp-mirror-gen.mjs            # 결손 있는 미러만 다시 쓴다
  *   node tools/comp-mirror-gen.mjs --check    # 쓰지 않고 결손만 보고(종료 코드로 판정)
  *   node tools/comp-mirror-gen.mjs 1d 3c      # 지정 아트보드만
+ *
+ * ⚠️ **이 검사가 원리적으로 못 보는 것:** `--check` 는 **결손(미치환 hex) 축만** 센다.
+ *   미러가 컴프와 **다른 값**을 갖고 있어도 결손이 아니면 `결손 합 0` 이다 — 값 일치는 안 본다.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { extractArtboard, loadTokens } from './comp-mirror-diff.mjs';
+import { extractArtboard, loadTokens, mirrorHtml } from './comp-mirror-diff.mjs';
 import { ART_MIRROR } from './comp-block-coverage.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -80,6 +83,52 @@ function shellOf(src) {
 const txt = (h) => [...new Set(h.replace(/<[^>]*>/g, '|').split('|')
   .map((x) => x.trim()).filter((x) => /[가-힣]/.test(x)))];
 
+/**
+ * 컴프 아트보드의 한글 텍스트 중 **미러에 없는 것**.
+ *
+ * ★ 부분 문자열 포함으로 재면 안 된다(2026-08-06 실측) — 컴프가 `태어난 시간` → `태어난 시` 로
+ *   **짧아지자** 미러의 옛 문구가 새 문구를 포함해 `4b`·`4e` 가 결손 0 으로 통과했다.
+ *   **텍스트 노드 집합의 정확 일치**로 잰다. 파일 어딘가에 우연히 들어 있는 것도 안 통한다.
+ */
+export function missingTexts(artHtml, mirrorSrc) {
+  const have = new Set(txt(mirrorHtml(mirrorSrc)));
+  return txt(artHtml).filter((x) => !have.has(x));
+}
+
+/**
+ * ★ **의도된 치환 보호** (2026-08-06 신설 — 실사고 직후).
+ *
+ * 미러 몇 개는 컴프의 CSS-div 마스코트를 **정식 인라인 SVG**(`mascot.js SHAPES.*`)로 바꿔 담는다.
+ * 미러 헤더에 명시된 의도적 치환이고 `PAIR_EXCEPTIONS` 에도 사유가 적혀 있다.
+ * 그런데 재생성은 컴프를 그대로 옮기므로 **그 치환을 조용히 되돌린다** — 실제로 `8b` 에서 되돌렸고
+ * 공백 무시 diff 를 보고서야 잡았다(텍스트 2줄 고치려다 마스코트가 통째로 바뀔 뻔했다).
+ *
+ * 판정은 추측이 아니라 **개수 대조**다: 아트보드와 미러의 `<svg` 개수가 다르면 기법이 다른 것이다.
+ * 실측 5/32 (`8b`·`8a`·`8e`·`8c`·`3d`) — 그중 문서화돼 있던 건 `8a` 하나뿐이었다.
+ * 이 경우 **쓰지 않고 사유를 찍는다.** 카피 동기화는 손으로(그게 이번에 한 일이다).
+ *
+ * ⚠️ **가드의 관측 대상은 `<svg` 하나뿐이다.** 오늘 걸린 사례의 **형태**로 만든 가드라,
+ *   svg 가 아닌 치환(폰트·인라인 이미지·canvas·의도적 단순화)은 **못 본다**.
+ *   `보호 SKIP N` 을 "치환 전수"로 읽으면 안 된다 — 8c2 정규식과 같은 실수가 된다.
+ *   목록 기반(등재된 치환 구간을 덮으려 하면 차단)으로 넓히는 것이 다음 단계다.
+ */
+/**
+ * 의도적 치환 **등재 목록** — 실측 5/32(2026-08-06). 그중 문서화돼 있던 건 `8a` 하나뿐이었다.
+ * 지금은 svg 축이 이 다섯을 전부 덮지만, 축과 목록은 **다른 것**이다(축이 좁아지면 목록이 근거다).
+ */
+export const INTENTIONAL_SUBSTITUTIONS = [
+  ['8a', '마스코트 CSS div → mascot.js SHAPES.sun 정식 SVG'],
+  ['8b', '마스코트 CSS div → mascot.js SHAPES.moon 정식 SVG'],
+  ['8c', '마스코트 CSS div → mascot.js 정식 SVG'],
+  ['8e', '마스코트 CSS div → mascot.js 정식 SVG'],
+  ['3d', '마스코트 CSS div → mascot.js 정식 SVG'],
+];
+export function svgTechniqueGap(artHtml, mirrorSrc) {
+  const n = (s) => (s.match(/<svg/g) || []).length;
+  const a = n(artHtml), m = n(mirrorHtml(mirrorSrc));
+  return a === m ? null : { art: a, mirror: m };
+}
+
 export function generate(art, mirrorRel, { live, inv }) {
   const path = join(ROOT, mirrorRel);
   const prior = readFileSync(path, 'utf8');
@@ -87,9 +136,14 @@ export function generate(art, mirrorRel, { live, inv }) {
   const artHtml = stripFrameStyle(extractArtboard(live, art));
   const { out, left } = tokenize(artHtml, inv, prior);
   const body = `${header}\nexport function ${name}() {\n  return \`${forTemplate(out)}\`;\n}\n`;
-  const before = txt(artHtml).filter((x) => !prior.includes(x)).length;
-  const after = txt(artHtml).filter((x) => !body.includes(x)).length;
-  return { body, path, left, before, after, changed: body !== prior };
+  // ★ 부분 문자열 포함으로 재면 **짧아진 문구가 안 잡힌다**(2026-08-06 실측).
+  //   컴프가 `태어난 시간` → `태어난 시` 로 바뀌었는데 미러의 옛 문구가 새 문구를 **포함**해서
+  //   `prior.includes('태어난 시')` 가 참이 됐다 → 4b·4e 결손 0, 8b 는 보조문 덕에 겨우 1.
+  //   → **텍스트 노드 집합의 정확 일치**로 잰다. 실측: 결손 합 1 → 4, 노이즈 0(32개 중 3개만 변함 =
+  //     정확히 이번에 바뀐 세 아트보드). 파일 어딘가에 우연히 들어 있는 것도 이제 안 통한다.
+  const before = missingTexts(artHtml, prior).length;
+  const after = missingTexts(artHtml, body).length;
+  return { body, path, left, before, after, changed: body !== prior, svgGap: svgTechniqueGap(artHtml, prior) };
 }
 
 if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
@@ -97,13 +151,19 @@ if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\
   const inv = inverseTokens(loadTokens(readFileSync(join(ROOT, 'public/assets/tokens.css'), 'utf8')));
   const check = process.argv.includes('--check');
   const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-  let deficit = 0, wrote = 0, hexLeft = 0;
+  let deficit = 0, wrote = 0, hexLeft = 0, protectedSkips = 0;
   for (const [art, rel] of Object.entries(ART_MIRROR)) {
     if (only.length && !only.includes(art)) continue;
     const r = generate(art, rel, { live, inv });
     deficit += r.before;
     if (!r.before && !check) continue;                   // 결손 0 이면 손대지 않는다(무의미한 diff 방지)
     if (check) { if (r.before) console.log(`  ${art.padEnd(3)} ${rel.replace('web/screens/', '').padEnd(28)} 결손 ${r.before}`); continue; }
+    if (r.svgGap) {
+      protectedSkips += 1;
+      console.log(`  ${art.padEnd(3)} ${rel.replace('web/screens/', '').padEnd(28)} SKIP — 의도된 마스코트 치환`
+        + `(컴프 svg ${r.svgGap.art} ↔ 미러 ${r.svgGap.mirror}) · 결손 ${r.before} 은 **손으로** 동기화해라`);
+      continue;
+    }
     writeFileSync(r.path, r.body);
     wrote += 1; hexLeft += r.left;
     console.log(`  ${art.padEnd(3)} ${rel.replace('web/screens/', '').padEnd(28)} 결손 ${r.before} → ${r.after} · 남긴 hex ${r.left}`);

@@ -60,8 +60,11 @@ export const BLOCKS = [
   { art: '1d', anchor: '오늘 좋은 방향과 장소', owner: 'bind' },
   { art: '1d', anchor: '가지면 좋을 생각', owner: 'app' },
   { art: '1d', anchor: '오늘의 럭키', owner: 'app' },
-  // REQ-7 — 컴프가 `COMP-PENDING … 정식 편입 대기(기본 접힘)` 라고 스스로 표시한 블록.
-  { art: '1d', anchor: '오늘의 나, 더 자세히', owner: 'pending' },
+  // REQ-7 — 컴프가 `COMP-PENDING … 정식 편입 대기(기본 접힘)` 라고 스스로 표시했던 블록.
+  //   ★ 2026-08-06 RC6-1 반영으로 컴프가 그 표식을 지웠다(`REQ-7 · 기본 접힘` 만 남음) →
+  //     `pending` 을 유지할 근거가 사라졌다. 노드를 만드는 쪽은 `app.js genericTodayFold`(L1437) 다.
+  //     (`today.js` 에도 문구가 있으나 fold 를 조립·삽입하는 것은 app.js — 말단 규칙.)
+  { art: '1d', anchor: '오늘의 나, 더 자세히', owner: 'app' },
 
   // ── 3a 친구 ──────────────────────────────────────────────────────────
   { art: '3a', anchor: '친구', owner: 'bind' },
@@ -229,7 +232,7 @@ export const BLOCKS = [
   { art: '4e', anchor: '부르는 이름', owner: 'bind' },  // bind app
   { art: '4e', anchor: '성별', owner: 'bind' },  // bind app
   { art: '4e', anchor: '남성', owner: 'app' },  // app
-  { art: '4e', anchor: '태어난 시간', owner: 'bind' },  // bind
+  { art: '4e', anchor: '태어난 시', owner: 'bind' },  // bind · 2026-08-06 컴프 동기화로 `태어난 시간`→`태어난 시`(어휘 통일)
   { art: '4e', anchor: '몰라요', owner: 'bind' },  // bind app
   { art: '4e', anchor: '앱', owner: 'bind' },  // bind app join
   { art: '4e', anchor: '언어', owner: 'bind' },  // bind app
@@ -284,9 +287,9 @@ export const BLOCKS = [
   { art: '8b', anchor: '생년월일을 넣으면 오늘의 흐름을 볼 수 있어요', owner: 'bind' },  // bind app join
   { art: '8b', anchor: '내 정보', owner: 'bind' },  // bind app
   { art: '8b', anchor: '수정', owner: 'bind' },  // bind app join
-  { art: '8b', anchor: '태어난 시각', owner: 'bind' },  // bind
+  { art: '8b', anchor: '태어난 시', owner: 'bind' },  // bind · 〃 `태어난 시각`→`태어난 시`
   { art: '8b', anchor: '(선택)', owner: 'bind' },  // bind app
-  { art: '8b', anchor: '넣으면 시주까지 더 정밀해져요', owner: 'bind' },  // bind
+  { art: '8b', anchor: '태어난 시를 알면 4주 사주가 완성돼요', owner: 'bind' },  // bind · 〃 보조문 교체
   { art: '8b', anchor: '추가', owner: 'bind' },  // bind app
   { art: '8b', anchor: '오늘의 나 보기', owner: 'bind' },  // bind app
   { art: '8b', anchor: '저장된 내 정보로 바로 봐요 · 수정에서 바꿀 수 있어요', owner: 'bind' },  // bind app
@@ -365,7 +368,7 @@ export const BLOCKS = [
   { art: '4b', anchor: '성별', owner: 'bind', src: 'web/screens/onboarding.js' },
   { art: '4b', anchor: '여성', owner: 'bind', src: 'web/screens/onboarding.js' },
   { art: '4b', anchor: '남성', owner: 'bind', src: 'web/screens/onboarding.js' },
-  { art: '4b', anchor: '태어난 시간', owner: 'bind', src: 'web/screens/onboarding.js' },
+  { art: '4b', anchor: '태어난 시', owner: 'bind', src: 'web/screens/onboarding.js' },  // 2026-08-06 컴프 동기화
   { art: '4b', anchor: '(선택)', owner: 'bind', src: 'web/screens/onboarding.js' },
   { art: '4b', anchor: '입력한 정보는 이 기기에만 저장돼요', owner: 'bind', src: 'web/screens/onboarding.js' },
   { art: '4b', anchor: '시작하기', owner: 'bind', src: 'web/screens/onboarding.js' },

@@ -24,7 +24,7 @@ export function todayEntryStaticHtml() {
             </div>
           </div>
           <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:12px;">
-            <div style="flex:1;"><div style="font-size:14px;font-weight:500;">태어난 시각 <span style="color:var(--color-text-faint);font-weight:400;">(선택)</span></div><div style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">넣으면 시주까지 더 정밀해져요</div></div>
+            <div style="flex:1;"><div style="font-size:14px;font-weight:500;">태어난 시 <span style="color:var(--color-text-faint);font-weight:400;">(선택)</span></div><div style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">태어난 시를 알면 4주 사주가 완성돼요</div></div>
             <span style="font-size:13px;color:var(--color-primary);font-weight:600;">추가</span>
           </div>
           <button style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">오늘의 나 보기</button>

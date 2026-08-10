@@ -17,18 +17,26 @@
  *   node .claude/skills/lumi-qa/qa-gate.mjs --json
  */
 import { execSync } from "node:child_process";
-import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
+import { readdirSync, readFileSync, statSync, existsSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runGoldenLint, summarize as summarizeGolden, L7_CONTENT_SLOTS } from "./golden-lint.mjs";
 import { findMismatches, extractMarkupBlocks } from "../../../tools/markup-wellformed.mjs";
 import { PAIRS as COMP_PAIRS, compareBind, loadTokens as loadCompTokens } from "../../../tools/comp-mirror-diff.mjs";
 import { PAIR_EXCEPTIONS as COMP_EXCEPTIONS, mapRows as compMapRows, MARGIN_WARN } from "../../../tools/comp-mirror-diff.mjs";
-import { coverage as blockCoverage, summarize as blockSummarize } from "../../../tools/comp-block-coverage.mjs";
+import { coverage as blockCoverage, summarize as blockSummarize, NORMALIZED_EXACT_MAX as NORM_MAX, LOOSE_ANCHOR_MAX as LOOSE_MAX } from "../../../tools/comp-block-coverage.mjs";
 import { BLOCKS as COMP_BLOCKS, appliesTo as compApplies } from "../../../tools/comp-block-manifest.mjs";
-import { matrix as compMatrix, counts as compCounts } from "../../../tools/comp-coverage-matrix.mjs";
+import { matrix as compMatrix, counts as compCounts, reviewCounts as compReviewCounts, conflictCounts as compConflictCounts } from "../../../tools/comp-coverage-matrix.mjs";
+import { surfaceMap as reasonSurfaceMap, report as reasonReport, KNOWN_UNREACHABLE as REASON_KNOWN_UNREACHABLE } from "../../../tools/reason-reach.mjs";
+import { REASON_SOURCES } from "../../../web/reasonSource.js";
+import { inventory as checkInventory, REQUIRES_BLINDSPOT, UNDECLARED_MAX, FLIPPED_MAX } from "../../../tools/check-inventory.mjs";
+import { analyze as tokenUsage, INTENTIONAL_UNUSED } from "../../../tools/token-usage.mjs";
+import { badgeIdentity } from "../../../tools/comp-mirror-diff.mjs";
+import { audit as axisAudit, CONDITIONAL_KNOWN as AXIS_KNOWN } from "../../../tools/gate-axis-audit.mjs";
 import { runRitualLint, summarize as summarizeRitual } from "./ritual-lint.mjs";
+import { runTokenRoleLint, summarize as summarizeTokenRole } from "./token-role-lint.mjs";
 import { checkPolicyNotices, POLICY_COUNT } from "./policy-notices.mjs";
+import { stripStrings } from "../../../tools/strip-strings.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const FAST = process.argv.includes("--fast");
@@ -169,7 +177,10 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     if (/\/engine\//.test(nf)) {
       const code = stripComments(t);
       const k = (code.match(/[가-힣]/g) || []).length; if (k) { engHangul += k; engFiles++; }
-      if (/\b(document|window)\b/.test(code) || /\bfetch\s*\(|XMLHttpRequest/.test(code) || /\blocalStorage\b/.test(code) || /Math\.random\s*\(|Date\.now\s*\(|new Date\s*\(\s*\)/.test(code)) engLeaks++;
+      // ★ purity 는 **코드만** 본다 — 문자열 리터럴 제외(2026-08-09 교정).
+      //   hangul 검사는 반대다: 문자열 안의 한글이 곧 위반이라 strip 하지 않는다(위 줄).
+      const pure = stripStrings(code);
+      if (/\b(document|window)\b/.test(pure) || /\bfetch\s*\(|XMLHttpRequest/.test(pure) || /\blocalStorage\b/.test(pure) || /Math\.random\s*\(|Date\.now\s*\(|new Date\s*\(\s*\)/.test(pure)) engLeaks++;
     } else if (!TOKEN_FILES.test(nf)) {
       const h = (t.match(/#[0-9a-fA-F]{6}\b/g) || []).length;
       // ★ 미러(`*.static.js`)의 hex 는 **제품 위반이 아니라 컴프 진실**이다 — 컴프가 쓴 색에
@@ -262,10 +273,15 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
         for (const d of r.onlyMirror) compBind.push(`${bindPath}: 컴프 이탈 ${d}`);
       }
     } catch (e) { compBind = [`대조 불가: ${e.message}`]; }
+    // ★ 미등록 미러 수를 **상시** 찍는다 — 32개 중 3개만 이 축이 본다(상위 조항의 교과서적 사례).
+    //   조사해야만 보이면 다음 회차에 또 놓친다. 값이 28이든 0이든 매 회차 눈에 들어와야 한다.
+    const mirrorTotal = walk(join(ROOT, "web/screens"), /\.static\.js$/).length;
+    const compScope = `등록 ${COMP_PAIRS.length} · 예외 ${COMP_EXCEPTIONS.length}`
+      + ` · **미등록 ${mirrorTotal - COMP_PAIRS.length - COMP_EXCEPTIONS.length}/${mirrorTotal}(이 축 밖)**`;
     add(compBind.length ? "FAIL" : "PASS", "comp fidelity",
-      compBind.length
+      (compBind.length
         ? `${compBind.length} 선언 불일치 — 등록 화면의 바인드 모듈이 컴프 미러와 다름`
-        : `등록 ${COMP_PAIRS.length} 화면 일치 · 예외 ${COMP_EXCEPTIONS.length}건(사유 등재)`,
+        : "등록 화면 일치") + ` · ${compScope}`,
       compBind.slice(0, 8).join(NEWLINE));
     // 매핑표 신선도 — 라이브 재임포트로 미러↔아트보드 대응이 바뀌면 **자동으로 드러나야** 한다.
     //   썩은 표를 읽고 엉뚱한 아트보드를 정본으로 짚는 게 이번 회차의 사고였다(6a vs 8a).
@@ -300,17 +316,27 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     //   "검사 안 함"과 "위반 없음"이 구별되지 않는다(이 웨이브의 반복 실패).
     //   ⚠️ 이 축은 **드리프트 검출기**다. owner 를 현재 코드에서 도출했으므로
     //     지금 잘못 배선된 소유는 못 잡는다 — "통과하니 소유가 옳다"로 읽으면 안 된다.
-    let blockLine = "", blockFails = [];
+    let blockLine = "", blockFails = [], blockWarnCount = 0, blockDelta = "0/0";
     try {
       const rows = blockCoverage(readFileSync(join(ROOT, "_comp-import/live-Yeona-Redesign.dc.html"), "utf8"));
-      const { counts, fails } = blockSummarize(rows);
+      const { counts, fails, warns, axisDelta } = blockSummarize(rows);
+      blockDelta = `${axisDelta.onlyNone.length}/${axisDelta.onlyPend.length}`;
       blockFails = fails;
+      // ★ WARN 개수를 **항상** 찍는다(0 이어도). 이 축은 "컴프 라벨이 낡았다"는 우리가 못 닫는
+      //   방향의 불일치라 RC 로만 닫히는데, 닫히는 순간 출력에서 사라지면 **검사했다는 증거도
+      //   같이 사라진다**(L7 과 같은 건). 값이 0 으로 남아야 다음에 다시 열린 것이 보인다.
+      blockWarnCount = warns.length;
       blockLine = `앵커 ${counts["앵커총수"]} · bind ${counts.bind}/app ${counts.app}/pending ${counts.pending}`
         + ` · 미분류 ${counts["미분류"]} · 앵커소실 ${counts["앵커소실"]}`
         + ` · 확인 직접 ${counts["직접"]}/간접 ${counts["간접"]}/판정불가 ${counts["판정불가"]}`
-        + ` · 카피동기화대기 ${counts["카피동기화대기"]}`;
+        + ` · 카피동기화대기 ${counts["카피동기화대기"]}`
+        + ` · 편입대기미제거 ${warns.length}`
+        + ` · 앵커매칭 정확 ${counts['정확일치']}/정규화 ${counts['정규화일치']}/${NORM_MAX}/느슨 ${counts['느슨일치']}/${LOOSE_MAX}/미일치 ${counts['미일치']}`
+        + ` · 축차집합 ${blockDelta}(미일치만/카피대기만 · 정의가 다른 두 축)`;
     } catch (e) { blockFails = [`커버리지 확인 불가: ${e.message}`]; blockLine = e.message; }
-    add(blockFails.length ? "FAIL" : "PASS", "comp block", blockLine, blockFails.slice(0, 8).join(NEWLINE));
+    add(blockFails.length ? "FAIL" : "PASS", "comp block",
+      blockLine + (blockWarnCount ? ` — WARN ${blockWarnCount}(컴프 라벨 낡음 · RC 로만 닫힌다)` : ""),
+      blockFails.slice(0, 8).join(NEWLINE));
     // 컴프 커버리지 — **아트보드 순회**(comp block 과 방향이 반대다).
     //   위의 축들은 전부 **미러/코드가 있는 것**에서 출발한다 → 구현이 없으면 행 자체가 없어
     //   라이브에 아트보드 19개가 도착해 있는데도 어느 표에도 안 나타났고, 이미 있는 시안을
@@ -321,10 +347,96 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       const { rows, fails } = compMatrix(readFileSync(join(ROOT, "_comp-import/live-Yeona-Redesign.dc.html"), "utf8"));
       const c = compCounts(rows);
       covFails = fails;
+      const bi = badgeIdentity(readFileSync(join(ROOT, "_comp-import/live-Yeona-Redesign.dc.html"), "utf8"));
       covLine = `아트보드 ${rows.length} · 구현됨 ${c["구현됨"]} · 미이식 ${c["미이식"]}`
-        + ` · **미구현(E버킷) ${c["미구현"]}** · superseded ${c["superseded"]} · 비화면 ${c["비화면"]}`;
+        + ` · **미구현(E버킷) ${c["미구현"]}** · superseded ${c["superseded"]} · 비화면 ${c["비화면"]}`
+        + ` · 합 ${Object.values(c).reduce((a, b) => a + b, 0)}/${rows.length}`
+        + ` · 항등 배지 ${bi.withId}=spanid ${bi.spanIds}=문법 ${bi.matched}(id없는 배지형 ${bi.noId.length} 등재)`;
+      // E버킷 **시점 병기**(2026-08-07) — "21개"만 찍으면 어제 온 것과 40일 묵은 것이 같아 보인다.
+      const eArr = rows.filter((r) => r.status === "미구현");
+      const byDate = {};
+      for (const r of eArr) byDate[r.arrived || "(미기재)"] = (byDate[r.arrived || "(미기재)"] || 0) + 1;
+      const oldest = Object.keys(byDate).filter((d) => d !== "(미기재)").sort()[0];
+      const days = oldest ? Math.round((Date.parse("2026-08-07") - Date.parse(oldest)) / 86400000) : 0;
+      covLine += ` · E버킷 도착 ${Object.entries(byDate).sort().map(([d, n]) => `${d} ${n}`).join(" / ")}`
+        + `(최고령 **${days}일**)`;
     } catch (e) { covFails = [`커버리지 매트릭스 확인 불가: ${e.message}`]; covLine = e.message; }
     add(covFails.length ? "FAIL" : "PASS", "comp coverage", covLine, covFails.slice(0, 8).join(NEWLINE));
+    // 계약 검토 축(2026-08-07) — **구현 상태와 다른 축이다.** "만들었나"가 아니라 "만들어도 되나".
+    //   ★ 이 게이트는 **개수만 찍는다.** 웨이브 착수 FAIL 은 `comp-coverage-matrix --wave <R#>` 소관 —
+    //     여기서 막으면 R1 착수 전부터 상시 빨강이 돼 게이트가 무의미해진다. **관측 창을 적어 둔다.**
+    let revLine = "";
+    try {
+      const { rows } = compMatrix(readFileSync(join(ROOT, "_comp-import/live-Yeona-Redesign.dc.html"), "utf8"));
+      const rc = compReviewCounts(rows);
+      const cc = compConflictCounts(rows);
+      const sum = Object.values(rc).reduce((a, b) => a + b, 0);
+      revLine = `미검토 ${rc["미검토"]} · 통과 ${rc["통과"]} · **통과(테스트 고정) ${rc["통과(테스트 고정)"]}** · **충돌 ${rc["충돌"]}** · 합 ${sum}/${rows.length}`
+        + ` · 충돌이력 총 ${cc.total}/닫힘 ${cc.closed}/**열림 ${cc.open}**(직교 축 — 합에 안 섞는다)`
+        + ` · 착수 게이트는 이 게이트가 아니다(\`--wave R#\`)`;
+    } catch (e) { revLine = e.message; }
+    add("PASS", "contract review", revLine, "");
+    // reason 선언 맵(2026-08-07 · 2026-08-10 라벨 정직화) — **허용 목록(REASONS_10)과 실사용은 다른 축이다.**
+    //   허용이 실사용보다 큰 건 결함이 아니고 반대가 결함이다. 이 축은 **조용한 감소**를 막는다:
+    //   등재되지 않은 소스가 미선언으로 떨어지면 FAIL. 등재분은 사유와 함께 KNOWN_UNREACHABLE 에.
+    //   ⚠️ **선언을 센다(실측 아님)** — 이 수는 "N개가 도달한다"가 아니라 "N개가 도달한다고 적혀 있다"다.
+    //      화면 렌더 여부·발동 빈도(행동 의존)는 계측 부재로 수치 없음. 실측 배선 열은 도구 CLI 에만 있다.
+    //      (식별자 KNOWN_UNREACHABLE/unreachable 은 등재 의미 보존을 위해 그대로 · 라벨만 정직해졌다.)
+    let reachLine = "", reachFails = [];
+    try {
+      const { union, unreachable, unregistered } = reasonReport(reasonSurfaceMap());
+      const per = Object.entries(reasonSurfaceMap()).map(([n, s2]) => `${n} ${s2.size}`).join(" · ");
+      reachFails = unregistered.map((r) => `reason "${r}" 가 아무 표면에서도 선언되지 않는데 미등재다`
+        + " — tools/reason-reach.mjs KNOWN_UNREACHABLE 에 사유와 함께 올려라(허용 목록은 줄이지 마라)");
+      reachLine = `선언 합집합 ${union.size}/${REASON_SOURCES.length} · 미선언 ${unreachable.length}`
+        + `(등재 ${REASON_KNOWN_UNREACHABLE.length} · 미등재 ${unregistered.length}) · 표면별 선언 ${per}`
+        + " · ★선언을 센 수다(실측 아님 — 화면 렌더·발동 빈도 미관측)";
+    } catch (e) { reachFails = [`선언 맵 확인 불가: ${e.message}`]; reachLine = e.message; }
+    add(reachFails.length ? "FAIL" : "PASS", "reason 선언", reachLine, reachFails.slice(0, 6).join(NEWLINE));
+    // 검사 도구 인벤토리(2026-08-07) — **"못 보는 것" 선언 커버리지.**
+    //   ★ 분모를 정의로 적는다(생성기·인프라·소스데이터는 판정을 안 내므로 대상 아님).
+    //   상한을 넘으면 FAIL — 새 도구를 한계 없이 만들면 그 자리에서 걸린다.
+    //   ⚠️ 이 축이 못 보는 것: 선언 **유무**만 본다(내용의 쓸모는 안 본다 · 헤더 40줄 밖은 못 본다).
+    //   ⚠️ 잘못 셀 수 있는 것: 같은 낱말이 다른 뜻으로 쓰이면 ✓ 로 잡힌다 → `수동확인` 필드로 교정.
+    let invLine = "", invFails = [];
+    try {
+      const rows = checkInventory();
+      const req = rows.filter((r) => REQUIRES_BLINDSPOT.includes(r.kind));
+      const und = req.filter((r) => !r.선언).length;
+      const flipped = rows.filter((r) => r.뒤집힘).length;
+      if (und > UNDECLARED_MAX) invFails.push(`"못 보는 것" 미선언 ${und} > 상한 ${UNDECLARED_MAX} — 새 검사에 한계를 적어라`);
+      if (flipped > FLIPPED_MAX) invFails.push(`낱말 판정 뒤집힘 ${flipped} > 상한 ${FLIPPED_MAX} — 낱말 기준 자체를 바꿔야 한다는 신호다`);
+      const byKind = [...new Set(req.map((r) => r.kind))]
+        .map((k) => `${k} ${req.filter((r) => r.kind === k && r.선언).length}/${req.filter((r) => r.kind === k).length}`).join(" · ");
+      invLine = `분모 ${req.length}(상시검사+일회성검증) · 선언 ${req.length - und} · 미선언 ${und}/${UNDECLARED_MAX}`
+        + ` · 뒤집힘 ${flipped}/${FLIPPED_MAX} · ${byKind} · 대상 아님 ${rows.length - req.length}(생성기·인프라·소스)`;
+    } catch (e) { invFails = [`인벤토리 확인 불가: ${e.message}`]; invLine = e.message; }
+    add(invFails.length ? "FAIL" : "PASS", "check inventory", invLine, invFails.slice(0, 4).join(NEWLINE));
+    // 미소비 토큰(2026-08-07) — **"만들었는데 안 쓴다"가 조용히 영구화되지 않게.**
+    //   미소비 자체는 결함이 아니다. **사유 없는 미소비**가 결함이다 → 미등재면 FAIL.
+    //   ⚠️ 못 보는 것: `var(--x)` 문자열 일치만 본다(이름 조립 참조는 미소비로 잡힌다).
+    //   ⚠️ 잘못 셀 수 있는 것: 주석 안의 `var(--x)` 도 소비로 센다.
+    let tokLine = "", tokFails = [];
+    try {
+      const { defs, unused, unregistered } = tokenUsage();
+      tokFails = unregistered.map((d) => `미소비 토큰 "${d}" 에 사유가 없다`
+        + " — tools/token-usage.mjs INTENTIONAL_UNUSED 에 등재하거나 배선해라");
+      tokLine = `토큰 ${defs.length} · 소비 ${defs.length - unused.length} · **미소비 ${unused.length}**`
+        + `(등재 ${unused.length - unregistered.length} · 미등재 ${unregistered.length})`;
+    } catch (e) { tokFails = [`토큰 소비 확인 불가: ${e.message}`]; tokLine = e.message; }
+    add(tokFails.length ? "FAIL" : "PASS", "token usage", tokLine, tokFails.slice(0, 6).join(NEWLINE));
+    // 축 감사 — **이 게이트 자신**이 "0이면 사라지는 축"을 갖고 있는가.
+    //   같은 형태를 L7·comp-pending·편입대기미제거 로 세 번 손으로 잡았다 → 구조로 올린다.
+    //   ⚠️ 정적 형태만 본다(실행으로 0 을 넣어보지 않는다) · 산문 갈래는 세지 않는다 — 도구 헤더 참조.
+    let axisLine = "", axisFails = [];
+    try {
+      const a = axisAudit();
+      axisFails = a.unregistered.map((n) => `축 "${n}" — 값이 0이면 문장째 사라진다. 0도 찍게 고치거나 사유와 함께 등재해라`);
+      axisLine = `축 ${a.axes} = 항상 ${a.always} + 문장째사라짐 ${a.conditional}(등재 ${AXIS_KNOWN.length}`
+        + ` · 미등재 ${a.unregistered.length}) + 숫자만사라짐 ${a.prose}(미검사)`
+        + ` · 합 ${a.always + a.conditional + a.prose}/${a.axes}`;
+    } catch (e) { axisFails = [`축 감사 불가: ${e.message}`]; axisLine = e.message; }
+    add(axisFails.length ? "FAIL" : "PASS", "gate axis", axisLine, axisFails.slice(0, 8).join(NEWLINE));
     // 리추얼 린트 3종(DW-2R R0) — 발동률 ≤5% · % 금지 · 거짓 인과.
     //   ★ 슬롯 수를 detail 에 그대로 싣는다. "0 위반"과 "0 슬롯"은 다른 말이고,
     //     구별이 안 되면 검사 안 한 것을 통과로 읽는다(이 웨이브의 반복 실패).
@@ -335,6 +447,18 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       ritualFails = rs.fails; ritualDetail = rs.detail;
     } catch (e) { ritualFails = [`리추얼 린트 확인 불가: ${e.message}`]; ritualDetail = e.message; }
     add(ritualFails.length ? "FAIL" : "PASS", "ritual lint", ritualDetail, ritualFails.slice(0, 8).join(NEWLINE));
+    // 의미 토큰 **교차 참조**(DW-2R 배지 계약 · 2026-08-10) — `--engine-* ↔ --element-*` 금지의 일반형.
+    //   의미 토큰의 값은 팔레트 토큰이나 리터럴만 참조한다(tokens.css §2.13 "의미 → 의미 참조 금지").
+    //   ★ detail 은 **변수 하나**다 — 값이 0이어도 축이 문장째 사라지지 않는다(gate axis 감사 통과 조건).
+    //   ⚠️ 이 축이 못 보는 것: **선언**만 본다. 소비처(어느 자리에 쓰는가)·JS 조립 이름·인라인 style 은
+    //     안 본다 → 미관측 소비처 개수를 detail 에 같이 찍는다(좁힌 범위를 출력에 남긴다).
+    let tokRoleFails = [], tokRoleLine = "";
+    try {
+      const tr = runTokenRoleLint(ROOT);
+      const ts = summarizeTokenRole(tr);
+      tokRoleFails = ts.fails; tokRoleLine = ts.detail;
+    } catch (e) { tokRoleFails = [`토큰 역할 확인 불가: ${e.message}`]; tokRoleLine = e.message; }
+    add(tokRoleFails.length ? "FAIL" : "PASS", "token role", tokRoleLine, tokRoleFails.slice(0, 8).join(NEWLINE));
     // 정책 문구 보호 — 컴프에 없다는 이유로 지워질 수 있는 유일한 부류다(policy-notices.mjs 참조).
     const policyFails = checkPolicyNotices(ROOT);
     add(policyFails.length ? "FAIL" : "PASS", "policy notice",
@@ -518,6 +642,31 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
 
 // ---- Render -----------------------------------------------------------
 const counts = results.reduce((a, r) => ((a[r.status] = (a[r.status] || 0) + 1), a), {});
+/**
+ * ★ **원자료 보존** (2026-08-06 신설) — 게이트 전체 출력을 파일로 남긴다.
+ *
+ * 왜: 한 회차에서 `17 PASS · 2 FAIL` 이 나왔는데 **그 회차에 grep 을 좁게 걸어**
+ *   두 번째 FAIL 의 정체가 출력되지 않았고, 이후 6회 재현 실패로 **영영 미규명**이 됐다.
+ *   "그때 무엇을 grep 할지"는 **미리 알 수 없다** — 그래서 전체를 남긴다.
+ *   (요약이 아니라 원자료를, 그리고 사후에 되짚을 수 있게 — 이 웨이브 조항의 실행형.)
+ *
+ * 최근 N회분만 남긴다(디스크 무한 증가 방지). `_workspace/` 는 gitignore 대상이다.
+ */
+const GATE_LOG_KEEP = 10;
+const _print = console.log;
+const _buf = [];
+console.log = (...a) => { _buf.push(a.join(" ")); _print(...a); };
+process.on("exit", () => {
+  try {
+    const dir = join(ROOT, "_workspace", "gate-log");
+    mkdirSync(dir, { recursive: true });
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+    writeFileSync(join(dir, `gate-${stamp}.txt`), _buf.join(NEWLINE), "utf8");
+    const olds = readdirSync(dir).filter((f) => f.startsWith("gate-")).sort();
+    for (const f of olds.slice(0, Math.max(0, olds.length - GATE_LOG_KEEP))) rmSync(join(dir, f));
+  } catch { /* 로그 보존 실패가 게이트를 죽이면 안 된다 */ }
+});
+
 if (JSON_OUT) console.log(JSON.stringify({ counts, results: results.map(({ log, ...r }) => r) }, null, 2));
 else {
   const icon = { PASS: "✓", FAIL: "✗", WARN: "!", SKIP: "·" };
