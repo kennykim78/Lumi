@@ -69,10 +69,23 @@ test('뮤테이션: 공백+한글 경로에서 옛 문자열 가드는 침묵하
   } finally { rmSync(base, { recursive: true, force: true }); }
 });
 
-test('ASCII 경로에서는 옛 가드도 참 — 판정 결과가 같음(동작 변경 0)', () => {
+test('ASCII 경로 대조군 — 플랫폼마다 뜻이 다르다(리눅스 예행이 잡았다)', () => {
+  // ★2026-08-10 WSL(Ubuntu·node 18) 전체 예행에서 **이 테스트 하나가 실패했다** — 옳은 이유로.
+  //   원래 단언은 `legacy=true isMain=true`("옛 가드도 참 = 동작 변경 0")였는데
+  //   그건 **Windows 전용 사실**이다. POSIX 에서는 ASCII 경로여도 `argv[1]='/mnt/c/…'` 라
+  //   옛 조립이 `file:////mnt/c/…`(슬래시 4)가 되어 **항상 거짓**이다.
+  //   → 내 테스트가 플랫폼 의존 사실을 무조건으로 단언하고 있었다. **예행이 그걸 잡았다.**
   const { base, fx } = makeFixture();
   try {
-    assert.match(runNode(fx), /legacy=true isMain=true/);
+    const out = runNode(fx);
+    if (process.platform === 'win32') {
+      // Windows·ASCII = 옛 가드도 참 → **이 교정은 판정을 안 바꾼다**(동작 변경 0의 근거).
+      assert.match(out, /legacy=true isMain=true/);
+    } else {
+      // POSIX = 옛 가드가 **ASCII 경로에서도** 거짓 → CLI 블록이 원리적으로 안 돈다.
+      // 「그 플랫폼에서 한 번도 참이 아니다」의 **실행 증거**(문자열 시연이 아니다).
+      assert.match(out, /legacy=false isMain=true/);
+    }
   } finally { rmSync(base, { recursive: true, force: true }); }
 });
 

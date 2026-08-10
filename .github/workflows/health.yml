@@ -16,6 +16,15 @@ on:
   workflow_dispatch: # 수동 실행(장애 확인용)
 
 permissions:
+  # ★ 2026-08-10 수정 — **`contents: read` 가 빠져 있었다.**
+  #   `permissions:` 블록을 **선언하면 나머지 전부가 `none` 으로 리셋된다**(기본값 상속이 아니다).
+  #   그래서 `actions/checkout@v4` 가 이 **비공개** 리포를 못 읽고
+  #   `fatal: repository '…/Lumi/' not found` 로 죽었다 — **「없다」가 아니라 「못 본다」**였다.
+  #   대조군: `ci.yml` 은 `permissions:` 블록이 **없어서** 기본값을 상속받고 checkout 이 된다(07-19 초록).
+  #   ⚠️ **실측 피해: run 1,016회 · 성공 0회 · 생성일(2026-07-14)부터 27일.**
+  #   이 워크플로는 "전 API 500 인데 아무도 몰랐다"는 사고 때문에 생겼는데
+  #   **감시자 자신이 첫날부터 조용히 죽어 있었다.** 적색이 배경이 되면 정보를 잃는다.
+  contents: read # ← checkout 이 필요로 한다(이게 빠지면 워크플로 전체가 첫 스텝에서 죽는다)
   issues: write # 실패 시 Issue 생성/코멘트
 
 concurrency:
