@@ -10,7 +10,7 @@
   "timeline": 1,
   "delta": 1,
   "daily-people": 1,
-  "discovery": 1,
+  "discovery": 3,
   "legal": 2,
   "saju": 1,
   "starsign": 1,
@@ -18,5 +18,6 @@
   "tarot": 2,
   "relation-axes": 3,
   "numerology": 2,
-  "scenario": 9
+  "scenario": 9,
+  "lead": 3
 }

@@ -305,6 +305,26 @@
       "animals.7",
       "animals.8",
       "animals.9"
+    ],
+    "lead.json": [
+      "hero.element",
+      "hero.numerology",
+      "hero.saju",
+      "hero.starsign",
+      "line.context.element",
+      "line.context.numerology",
+      "line.context.saju",
+      "line.context.starsign",
+      "line.identity.element",
+      "line.identity.numerology",
+      "line.identity.saju",
+      "line.identity.starsign",
+      "line.identityHour.saju",
+      "line.rule.birthdayNear",
+      "line.rule.elementStrong",
+      "line.rule.monthStart",
+      "line.rule.personalDayPivot",
+      "line.rule.weekend"
     ]
   },
   "_priority": [

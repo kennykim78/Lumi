@@ -1,0 +1,440 @@
+{
+  "_comment": [
+    "L1 리드 엔진 로테이션(DW-2R R1). 엔진 = 그날 히어로 관찰문의 저자.",
+    "★집필량 기준은 발동률이 아니라 **연속 노출 길이**다(tools/lead-sim.mjs 실측 · 3회 md5 동일).",
+    "  hero  saju 16 / numerology 7 / starsign 5 / element 5",
+    "  rule  birthdayNear 15 / monthStart 3 / weekend 2 / personalDayPivot 2 / elementStrong 2",
+    "  identity 엔진당 5",
+    "★리드 엔진 셀은 그 엔진의 reason 만 선언한다(GUIDE §6-1).",
+    "★hero = 제목층(h1) → L7 검사 대상으로 등재. reason 계열은 캡션층이라 등재하지 않았다(3층 모델).",
+    "★rule 문장은 규칙을 정직하게 반영하되 내부 용어를 노출하지 않는다:",
+    "  '월초라서 수비학이' (X · 앱이 자기 작동을 해설) / '달이 막 바뀌었으니까요' (O).",
+    "★context 문장은 포함 관계를 드러낸다 — 상단을 부정하지 않고 그 안의 선택으로 잇는다.",
+    "★집필 자기 점검 3 — (1) 이 문장은 `왜`(엔진이 먼저 말한 까닭)에 답하나 `무엇`(오늘 뭐가 있나)에 답하나. 후자면 hero 로 옮긴다. (2) 용어를 피했어도 **메커니즘을 노출**하면 반려다('숫자가 1부터 다시 시작' = 개인일수 순환 노출). (3) 운명 단정 어미 금지(brand §5)."
+  ],
+  "hero": {
+    "saju": [
+      {
+        "id": "s-1",
+        "text": "태어난 시각이 오늘 유난히 크게 말합니다.",
+        "tags": [
+          "timing"
+        ],
+        "reason": "hour",
+        "rhythm": "observe"
+      },
+      {
+        "id": "s-2",
+        "text": "한 살 더 먹는 자리 앞에서 마음이 먼저 정리됩니다.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "hour",
+        "rhythm": "recall"
+      },
+      {
+        "id": "s-3",
+        "text": "평소보다 자기 자신에 대해 할 말이 많아지는 날입니다.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "hour",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "s-4",
+        "text": "오래 미뤄 둔 결정이 오늘은 가벼워 보입니다.",
+        "tags": [
+          "decision"
+        ],
+        "reason": "hour",
+        "rhythm": "twist"
+      },
+      {
+        "id": "s-5",
+        "text": "지난 일 년이 한 문장으로 정리되는 순간이 옵니다.",
+        "tags": [
+          "closure"
+        ],
+        "reason": "hour",
+        "surprise": "logic",
+        "rhythm": "summary"
+      },
+      {
+        "id": "s-6",
+        "text": "남이 붙여 준 이름표가 오늘따라 헐렁합니다.",
+        "tags": [
+          "openness"
+        ],
+        "reason": "hour",
+        "rhythm": "twist"
+      },
+      {
+        "id": "s-7",
+        "text": "생일 즈음엔 사람들이 먼저 안부를 물어 옵니다.",
+        "tags": [
+          "connection"
+        ],
+        "reason": "hour",
+        "rhythm": "observe"
+      },
+      {
+        "id": "s-8",
+        "text": "축하를 받는 쪽이 되는 게 어색해도 괜찮습니다.",
+        "tags": [
+          "openness"
+        ],
+        "reason": "hour",
+        "rhythm": "question"
+      },
+      {
+        "id": "s-9",
+        "text": "몸이 알아채기 전에 마음이 반 박자 앞섭니다.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "hour",
+        "rhythm": "contrast"
+      },
+      {
+        "id": "s-10",
+        "text": "무엇을 더 할지보다 무엇을 그만둘지가 선명합니다.",
+        "tags": [
+          "closure"
+        ],
+        "reason": "hour",
+        "rhythm": "contrast"
+      },
+      {
+        "id": "s-11",
+        "text": "혼자 있는 시간이 아깝지 않게 느껴집니다.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "hour",
+        "rhythm": "observe"
+      },
+      {
+        "id": "s-12",
+        "text": "새 계획보다 오래된 약속이 먼저 떠오릅니다.",
+        "tags": [
+          "reflection",
+          "connection"
+        ],
+        "reason": "hour",
+        "rhythm": "recall"
+      },
+      {
+        "id": "s-13",
+        "text": "나이를 세는 대신 지나온 자리를 세어 보게 됩니다.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "hour",
+        "surprise": "scene",
+        "rhythm": "recall"
+      },
+      {
+        "id": "s-14",
+        "text": "가까운 사람이 건네는 한마디가 오래 남습니다.",
+        "tags": [
+          "connection"
+        ],
+        "reason": "hour",
+        "rhythm": "observe"
+      },
+      {
+        "id": "s-15",
+        "text": "미루던 연락을 오늘 하면 이상하지 않습니다.",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "hour",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "s-16",
+        "text": "생일 주간의 나는 평소의 나보다 조금 관대합니다.",
+        "tags": [
+          "openness"
+        ],
+        "reason": "hour",
+        "rhythm": "contrast"
+      },
+      {
+        "id": "s-17",
+        "text": "그날이 다가오면 계획보다 회상이 앞섭니다.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "hour",
+        "rhythm": "recall"
+      }
+    ],
+    "numerology": [
+      {
+        "id": "n-1",
+        "text": "숫자가 딱 떨어지는 자리에서 하루가 시작됩니다.",
+        "tags": [
+          "timing"
+        ],
+        "reason": "numerology",
+        "rhythm": "observe"
+      },
+      {
+        "id": "n-2",
+        "text": "새로 여는 일이 이어 가는 일보다 수월합니다.",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "numerology",
+        "rhythm": "contrast"
+      },
+      {
+        "id": "n-3",
+        "text": "새로 시작하기 좋은 날이라 첫 걸음이 가볍습니다.",
+        "tags": [
+          "closure"
+        ],
+        "reason": "numerology",
+        "surprise": "logic",
+        "rhythm": "twist"
+      },
+      {
+        "id": "n-4",
+        "text": "할 일을 세 개로 줄이면 오늘이 정리됩니다.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "numerology",
+        "rhythm": "summary"
+      },
+      {
+        "id": "n-5",
+        "text": "반복해 온 것에서 규칙이 보이기 시작합니다.",
+        "tags": [
+          "curiosity"
+        ],
+        "reason": "numerology",
+        "surprise": "logic",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "n-6",
+        "text": "같은 자리를 다시 지나는데 감상이 다릅니다.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "numerology",
+        "surprise": "scene",
+        "rhythm": "recall"
+      },
+      {
+        "id": "n-7",
+        "text": "정리하고 나면 남는 것이 생각보다 적습니다.",
+        "tags": [
+          "closure"
+        ],
+        "reason": "numerology",
+        "rhythm": "summary"
+      }
+    ],
+    "starsign": [
+      {
+        "id": "z-1",
+        "text": "말보다 눈이 먼저 움직이는 하루입니다.",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "zodiac",
+        "surprise": "scene",
+        "rhythm": "observe"
+      },
+      {
+        "id": "z-2",
+        "text": "설명을 줄일수록 마음이 더 잘 건너갑니다.",
+        "tags": [
+          "connection"
+        ],
+        "reason": "zodiac",
+        "surprise": "logic",
+        "rhythm": "contrast"
+      },
+      {
+        "id": "z-3",
+        "text": "사람과 사람 사이 거리가 오늘은 잘 보입니다.",
+        "tags": [
+          "distance"
+        ],
+        "reason": "zodiac",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "z-4",
+        "text": "가볍게 던진 말이 예상보다 오래 머뭅니다.",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "zodiac",
+        "rhythm": "twist"
+      },
+      {
+        "id": "z-5",
+        "text": "먼저 웃는 쪽이 대화를 가져갑니다.",
+        "tags": [
+          "initiative",
+          "connection"
+        ],
+        "reason": "zodiac",
+        "rhythm": "observe"
+      }
+    ],
+    "element": [
+      {
+        "id": "e-1",
+        "text": "몸이 원하는 속도와 일정이 오늘은 맞아떨어집니다.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "element",
+        "rhythm": "observe"
+      },
+      {
+        "id": "e-2",
+        "text": "잘 되는 쪽으로 조금 더 밀어도 무리가 없습니다.",
+        "tags": [
+          "confidence"
+        ],
+        "reason": "element",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "e-3",
+        "text": "힘을 아껴 두면 오후가 훨씬 수월합니다.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "element",
+        "rhythm": "contrast"
+      },
+      {
+        "id": "e-4",
+        "text": "익숙한 방식이 오늘만큼은 가장 빠릅니다.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "element",
+        "surprise": "logic",
+        "rhythm": "twist"
+      },
+      {
+        "id": "e-5",
+        "text": "무리해서 바꾸지 않아도 될 하루입니다.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "element",
+        "rhythm": "summary"
+      }
+    ]
+  },
+  "line": {
+    "_comment": "이유 1줄(캡션층). ★키 이름이 `reason` 이면 셀 스키마 필드와 충돌해 contract 가 오인한다(discovery.json 선례). 규칙 발동일 = 규칙을 사실대로 · 무규칙일 = 엔진 정체성 문장. 인과를 지어내지 않는다.",
+    "rule": {
+      "birthdayNear": [
+        "생일이 가까운 주간이라서요.",
+        "한 살 더 먹는 자리가 코앞이잖아요.",
+        "태어난 날 근처에는 자기 이야기가 많아져요.",
+        "해마다 이맘때면 비슷한 생각이 돌아와요.",
+        "가까운 사람들이 먼저 연락해 오는 때예요.",
+        "한 해를 세는 자리라 지난 일이 같이 떠올라요.",
+        "오늘이 태어난 날과 가장 가까운 며칠이라서요.",
+        "태어난 때가 가까울수록 자기 이야기가 또렷해져요.",
+        "축하받을 준비를 하는 주간이니까요.",
+        "이맘때는 나에 대해 물어볼 게 많아져요.",
+        "생일 앞뒤로는 마음이 조금 느슨해져요.",
+        "한 살의 경계에 서 있는 며칠이에요.",
+        "태어난 날이 가까우면 시작과 마무리가 겹쳐요.",
+        "생일 주간이라 평소보다 자기 편을 들게 돼요.",
+        "해가 한 바퀴 돌아 제자리에 온 참이에요."
+      ],
+      "monthStart": [
+        "달이 막 바뀌었으니까요.",
+        "새 달의 첫 며칠이잖아요.",
+        "이번 달이 이제 막 시작됐어요."
+      ],
+      "weekend": [
+        "주말이잖아요.",
+        "약속이 생기기 쉬운 요일이라서요."
+      ],
+      "personalDayPivot": [
+        "하나가 끝나고 하나가 시작되는 자리예요.",
+        "매듭이 지어지는 날이라서요."
+      ],
+      "elementStrong": [
+        "오늘 날씨가 당신 쪽으로 기울었어요.",
+        "타고난 성질과 오늘이 같은 방향이에요."
+      ]
+    },
+    "identity": {
+      "_comment": "무규칙일 — 인과 주장 금지. **엔진에 대한** 참인 진술만(동결 §L1 사양 · 괄호 예문은 예시).\n★프레임: `<그 엔진의 **실제 입력**>을 보면/재면 <무엇>이 나온다`.\n  '보는 것'이 아니라 **실제 입력**이다 — 형식만 규정하면 형식만 맞는 문장이 통과한다(실측: '분위기를 읽으면 감정의 거리가…' 는 어순만 바뀌고 별자리가 어디에도 없었다).\n★엔진별 실제 입력(코드에서 확인 · 짐작 금지 · 2026-08-10 재실측으로 둘 정정):\n  saju      sajuProfile(birth, hour) — 태어난 해·달·날. **시각은 입력했을 때만** 더해진다(engine/saju.js:69 hasHour 게이트 · 부재 시 3주 폴백)\n  numerology lifePathNumber(birth) 생년월일 **전부**(:63) · personalDayNumber(birth,date) **생월·생일**(연도 미사용) + **오늘 연·월·일**(:123-137)\n  starsign  starSign(birth) — **태어난 달과 날만**(연도 무관 · engine/starsign.js:30)\n  element   dayElement(date) 그날 천간 · elementOf(birth) **생년 천간** — **둘 다** generateDaily 가 쓴다(engine/fortune.js:202-203)\n★기준선: 사주가 잘 된 이유는 `태어난 때` 가 **사주의 입력 그 자체**이기 때문이다.\n★★내용 조건 2 (2026-08-10 신설 — 프레임을 형식만 규정했더니 20개 중 10개가 통과했다):\n  ①**입력이 둘 이상인 엔진은 한 입력만 주어로 쓴 셀이 풀 전체가 되면 안 된다.** 오행을 그날만 말하면 일진 조회로 읽힌다.\n  ②**그날 쓰지 않은 입력을 주어로 쓰지 않는다.** 생시처럼 선택 입력이면 조건 풀(identityHour)로 가른다 — 안 쓴 것을 이유 자리에 놓으면 birthdayNear 와 같은 거짓 인과다.",
+      "saju": [
+        "태어난 때를 보면 사람의 속도가 보이거든요.",
+        "언제 태어났는지가 성격보다 많은 걸 말할 때가 있어요.",
+        "해와 달과 날을 함께 놓으면 오래 가는 성질이 나와요.",
+        "생년월일을 펼쳐 보면 잘 안 바뀌는 리듬이 보여요.",
+        "생일만 알면 어느 기운이 많고 어느 기운이 모자란지가 잡혀요."
+      ],
+      "numerology": [
+        "생일과 오늘 날짜를 더해 보면 지금이 어디쯤인지 나와요.",
+        "오늘 날짜를 자릿수로 풀면 반복되는 자리가 드러나요.",
+        "태어난 달과 날을 한 자리로 줄이면 시작인지 마무리인지 먼저 보여요.",
+        "올해와 이번 달도 같이 세니까 날마다 답이 달라져요.",
+        "생년월일을 전부 더하면 그 사람 몫의 숫자 하나가 남아요."
+      ],
+      "starsign": [
+        "태어난 달과 날을 보면 사람 사이 거리가 먼저 잡혀요.",
+        "하늘의 어느 자리에서 났는지가 관계의 온기를 말해요.",
+        "생일의 계절을 짚으면 가까운지 먼지가 나와요.",
+        "월과 일만 있어도 사람 사이는 재집니다.",
+        "몇 년생인지는 안 보고 달과 날만으로 거리를 가늠해요."
+      ],
+      "element": [
+        "그날 기운과 태어난 해가 맞는지 재 보면 밀지 말지가 나와요.",
+        "오늘이 어느 쪽으로 기울었는지를 봅니다.",
+        "태어난 해와 오늘이 같은 쪽이면 수월해져요.",
+        "날마다 세기가 달라서 재 보면 갈려요.",
+        "하루의 성질을 헤아리면 속도가 잡혀요."
+      ]
+    },
+    "identityHour": {
+      "_comment": "★조건 풀 — **생시를 입력한 사람에게만** base `identity` 뒤에 append 한다(풀 5→6).\n왜 base 에 두지 않는가: sajuProfile 은 생시가 없으면 시주를 아예 안 더한다(engine/saju.js:69 · 3주 폴백).\n  그 경로에서 '시각까지 알면 같은 날 태어난 사람과도 갈려요' 는 **쓰지 않은 입력을 이유로 대는 것**이고,\n  더구나 3주만 쓰면 같은 날 태어난 사람의 값이 실제로 **동일**하므로 그 사람에겐 본문이 거짓이다.\n왜 지우지 않는가: 사주의 **네 번째 입력을 이름 부르는 유일한 셀**이다. 지우면 4주 경로가 이유 층에서 사라진다.\n규약 선례: report.dialogWhen · scenario.friend.mentWhen(O6 Rule Composer — base 풀 불변 + 조건 풀 별도).\n⚠️ 미입력자에게 **유인용으로 보여 주지 않는다**. 그게 이 조건이 막는 것이다.\n⚠️ 재현성 하네스 상태 변수 +1(생시 유무). 고정하지 않으면 이유 문장이 흔들린다.",
+      "saju": [
+        "시각까지 알면 같은 날 태어난 사람과도 갈려요."
+      ]
+    },
+    "context": {
+      "_comment": "★포함 관계 — 상단(어느 엔진이 먼저 말했나)을 **부정하지 않고** 그 안의 선택으로 잇는다. '맥락 때문' (X) / '…중에서, 고른 자리에 맞춰' (O). ★'자리' 대신 **'상황'** — Context 칩 라벨이 '사람을 많이 만나요/혼자 보내요/일이 많아요'라 사용자가 고른 것은 **상황**이다. 화면에 없는 말로 가리키지 않는다.\n★★엔진 이름은 **`{ENGINE}` 슬롯**이다 — 셀에 직접 쓰지 마라(2026-08-10 W3 C5-a 교정).\n  왜: 하드코딩했더니 받침을 사람이 골랐고 **'수비학가'·'오행가' 6셀이 틀려 있었다**(받침 O → '이').\n  해소 경로 = `web/ui/leadBadge.js fillEngineName()` → 라벨 치환으로 **받침을 확정한 뒤**\n  `web/localeText.js applyLocaleText` → `locale/ko/particles.js resolveParticles` 가 `이/가` 를 고른다.\n  → 조사쌍은 **마커로 적는다**(`{ENGINE}이/가`). 신규 받침 로직 금지.\n★엔진별 3셀이 서로 **바이트 동일하면 안 된다** — 같은 파일 안 exact 중복은 contract 중복 린트가 잡는다.\n  슬롯을 넣어도 동사(본/짚은/살핀/읽은)는 갈라 둔다.",
+      "saju": [
+        "{ENGINE}이/가 본 것 가운데 오늘 고르신 상황에 닿는 쪽만 남겼어요.",
+        "같은 {ENGINE} 이야기를 고르신 상황 쪽으로 좁혔어요.",
+        "{ENGINE}이/가 말한 것 중 지금 상황에 맞는 쪽을 골랐어요."
+      ],
+      "numerology": [
+        "{ENGINE}이/가 짚은 것 가운데 오늘 고르신 상황에 닿는 쪽만 남겼어요.",
+        "같은 {ENGINE} 이야기에서 고르신 상황에 가까운 쪽을 꺼냈어요.",
+        "{ENGINE}이/가 읽은 것 중 지금 상황과 이어지는 쪽을 골랐어요."
+      ],
+      "starsign": [
+        "{ENGINE}이/가 살핀 것 가운데 오늘 고르신 상황에 닿는 쪽만 남겼어요.",
+        "같은 {ENGINE} 이야기를 고르신 상황에 맞춰 추렸어요.",
+        "{ENGINE}이/가 짚은 것 중 지금 상황에 어울리는 쪽을 골랐어요."
+      ],
+      "element": [
+        "{ENGINE}이/가 읽은 것 가운데 오늘 고르신 상황에 닿는 쪽만 남겼어요.",
+        "같은 {ENGINE} 이야기 중에서 고르신 상황 쪽으로 범위를 좁혔어요.",
+        "{ENGINE}이/가 본 것 중 지금 상황에 맞닿은 쪽을 골랐어요."
+      ]
+    }
+  }
+}
