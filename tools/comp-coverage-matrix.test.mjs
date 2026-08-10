@@ -12,20 +12,26 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { matrix, counts, ART_STATUS, E_EVIDENCE_MAX } from './comp-coverage-matrix.mjs';
+import {
+  matrix, counts, ART_STATUS, E_EVIDENCE_MAX,
+  reviewCounts, conflictCounts, REVIEWS, ART_REVIEW, WAVE_ARTBOARDS, waveReviewGate,
+} from './comp-coverage-matrix.mjs';
+import { artboardIds, badgeIdentity } from './comp-mirror-diff.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE = readFileSync(join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html'), 'utf8');
 
 /** 현행 등재본 = 기준선. 여기서 FAIL 이 나면 뮤테이션 결과를 해석할 수 없다. */
-test('베이스라인 — 아트보드 70 · FAIL 0 · 상태 개수 절대수', () => {
+test('베이스라인 — 아트보드 71 · FAIL 0 · 상태 개수 절대수', () => {
   const { rows, fails } = matrix(LIVE);
   assert.equal(fails.length, 0, `기준선 FAIL: ${fails.join(' / ')}`);
-  assert.equal(rows.length, 70);
+  assert.equal(rows.length, 71);
   const c = counts(rows);
+  // 2026-08-10 델타: 13d 가 E버킷 → 미이식(DW-2R R1 W3 C2 — 컴포넌트/토큰/콘텐츠 착지).
+  //   미이식 16→17 · 미구현 21→20. **웨이브가 착지하면 이 두 수가 움직인다** — 갱신 사유를 여기 적는다.
   assert.deepEqual(
     { 구현됨: c['구현됨'], 미이식: c['미이식'], 미구현: c['미구현'], superseded: c['superseded'], 비화면: c['비화면'] },
-    { 구현됨: 32, 미이식: 15, 미구현: 21, superseded: 1, 비화면: 1 },
+    { 구현됨: 32, 미이식: 17, 미구현: 20, superseded: 1, 비화면: 1 },
   );
   assert.equal(rows.filter((r) => r.status === '미등재').length, 0);
 });
@@ -93,11 +99,152 @@ test('M7 아트보드 소실 → 반대 방향 FAIL', () => {
  * M8 — 증거 축의 **맹점을 명시적으로 잠근다.** 흔한 크롬 단어 충돌 때문에 미구현 아트보드도
  * 1~2건이 뜬다. 상한이 이 실측값 위에 있다는 것을 테스트로 못박아 둔다(상한을 낮추면 여기서 터진다).
  */
-test('M8 미구현 21개의 증거 최대치가 상한 이하 — 자동분류 기각의 근거', () => {
+test('M8 미구현 20개의 증거 최대치가 상한 이하 — 자동분류 기각의 근거', () => {
   const { rows } = matrix(LIVE);
   const e = rows.filter((r) => r.status === '미구현');
-  assert.equal(e.length, 21);
+  // 2026-08-10: 21→20(13d 착지). ★이 축이 **실제로 발동해서** 옮긴 것이다 —
+  //   i18n 에 엔진 표시명 4 + 풀 캡션 1 이 들어오자 13d 증거가 5 로 상한 2를 넘어 FAIL 했다.
+  //   즉 이 숫자 갱신은 "테스트를 맞춘 것"이 아니라 **검사가 일을 한 결과**다.
+  assert.equal(e.length, 20);
   const max = Math.max(...e.map((r) => r.hits));
   assert.equal(max, 2);
   assert.ok(max <= E_EVIDENCE_MAX, `실측 최대 ${max} > 상한 ${E_EVIDENCE_MAX}`);
+  // ★ 착지한 13d 는 여전히 상한 위다 — 되돌려 놓으면 다시 터진다(검출력이 살아 있다는 증명).
+  const back = ART_STATUS.map((s) => (s.art === '13d' ? { ...s, status: '미구현', impl: '' } : s));
+  const f = matrix(LIVE, back).fails.filter((x) => x.includes('13d') && x.includes('선언 부패'));
+  assert.equal(f.length, 1, matrix(LIVE, back).fails.join(' / '));
+});
+
+/**
+ * M9 — **id 문법 잠금.** 배지 id 는 `8c2`(표시 `8c·2`)처럼 **끝자리 숫자**를 가질 수 있다.
+ * 원래 문법 `\d+[a-z]` 는 그 하나를 못 봤고, 그 아트보드는 07-11 스냅샷부터 있었는데도
+ * 26일 동안 미러 매핑·커버리지·프레임 가드 어디에도 안 나타났다.
+ * 문법을 도로 좁히면 여기서 터진다.
+ */
+test('M9 배지 id 문법 — 끝자리 숫자를 포함한다(8c2 실사고)', () => {
+  assert.deepEqual(artboardIds('<span id="8c2" style="x">8c·2</span>'), ['8c2']);
+  assert.deepEqual(artboardIds('<span id="14j" style="x">14j</span>'), ['14j']);
+  const { rows } = matrix(LIVE);
+  assert.ok(rows.some((r) => r.art === '8c2'), '8c2 행이 없다 — 문법이 좁아졌다');
+  assert.equal(rows.length, 71);
+});
+
+/** 항등 기준선 — 세 계수가 같고, id 없는 배지형은 등재된 1건뿐. */
+test('항등 베이스라인 — 배지(id) = span id = 문법 = 71 · 미등재 배지형 0', () => {
+  const bi = badgeIdentity(LIVE);
+  assert.deepEqual([bi.withId, bi.spanIds, bi.matched], [71, 71, 71]);
+  assert.deepEqual(bi.noId, ['상태']);          // 14i 빈 상태 칩 1건(등재됨)
+  assert.deepEqual(bi.problems, []);
+});
+
+/** M10 — 배지를 `<span id>` 밖(`<div id>`)에서 그리기 시작하면 잡힌다. M9 와 막는 방향이 다르다. */
+test('M10 배지가 span 밖으로 나감 → 항등 FAIL(방향 표시)', () => {
+  const injected = '<div id="16a" style="font-family:ui-monospace,Menlo,monospace;border-radius:999px;">16a</div>' + LIVE;
+  const bi = badgeIdentity(injected);
+  assert.equal(bi.withId, 72);
+  assert.equal(bi.spanIds, 71);
+  assert.ok(bi.problems.some((p) => p.includes('밖에서 그린')), bi.problems.join(' / '));
+});
+
+/** M11 — 등재되지 않은 id 없는 배지형이 나오면 사람이 판정하도록 터뜨린다. */
+test('M11 미등재 배지형 요소 → FAIL', () => {
+  const injected = '<span style="font-family:ui-monospace,Menlo,monospace;border-radius:999px;">변형</span>' + LIVE;
+  const bi = badgeIdentity(injected);
+  assert.ok(bi.problems.some((p) => p.includes('미등재 배지형')), bi.problems.join(' / '));
+});
+
+/** M12 — 문법이 못 무는 `<span id>` 가 생기면(8c2 재발형) 방향까지 찍는다. */
+test('M12 문법 밖 span id → 문법이 좁다 FAIL', () => {
+  const injected = '<span id="8cx" style="font-family:ui-monospace,Menlo,monospace;border-radius:999px;">8c·x</span>' + LIVE;
+  const bi = badgeIdentity(injected);
+  assert.equal(bi.spanIds, 72);
+  assert.equal(bi.matched, 71);
+  assert.ok(bi.problems.some((p) => p.includes('문법이 좁다')), bi.problems.join(' / '));
+});
+
+/* ══ 계약 검토 축 (2026-08-07 신설) — 뮤테이션 대조 ═══════════════════════════
+ * 이 축은 **선언 데이터**라 파서 결함이 아니라 **선언 부패**가 위험이다.
+ * 그래서 잠그는 것은 ①합 항등 ②기본값 ③웨이브 게이트 발동 ④선언 오타 검출 넷이다. */
+
+test('R1 계약 검토 — 합이 아트보드 수와 같다(항등)', () => {
+  const { rows } = matrix(LIVE);
+  const rc = reviewCounts(rows);
+  const sum = REVIEWS.reduce((n, k) => n + rc[k], 0);
+  assert.equal(sum, rows.length);
+  assert.equal(rows.length, 71);
+});
+
+test('R2 기본값은 미검토 — 선언 없는 아트보드는 전부 미검토', () => {
+  const { rows } = matrix(LIVE);
+  for (const r of rows) {
+    if (ART_REVIEW[r.art]) continue;
+    assert.equal(r.review, '미검토', `${r.art} 가 선언 없이 ${r.review}`);
+  }
+  // 현재 선언은 13d 하나 — 늘어나면 이 수를 같이 올려라(조용히 늘지 않게).
+  assert.deepEqual(Object.keys(ART_REVIEW), ['13d']);
+  assert.equal(reviewCounts(rows)['미검토'], 71 - 1);
+});
+
+test('R3 웨이브 게이트 — 통과가 아니면 전부 막는다(미검토·충돌 둘 다)', () => {
+  const { rows } = matrix(LIVE);
+  const r2 = waveReviewGate('R2', rows);
+  assert.equal(r2.length, 4);                        // 13a·13b·13c·13e = 미검토
+  assert.ok(r2.every((m) => m.includes('착수 불가')));
+  // 13d 는 전 문장 검토 완료 + 충돌 3건 전부 닫힘 → '통과' → R1 열림.
+  assert.deepEqual(waveReviewGate('R1', rows), []);
+  // ★ 뮤테이션 — '통과'가 아닌 어떤 값이어도 막힌다(미검토·충돌 양쪽 방향).
+  for (const bad of ['미검토', '충돌']) {
+    const m = rows.map((r) => (r.art === '13d' ? { ...r, review: bad } : r));
+    const f = waveReviewGate('R1', m);
+    assert.equal(f.length, 1, `review='${bad}' 인데 게이트가 열렸다`);
+    assert.ok(f[0].includes(`'${bad}'`), f[0]);
+  }
+  assert.equal(waveReviewGate('R9', rows).length, 1); // 알 수 없는 웨이브도 통과시키지 않는다
+});
+
+test('R4 이력은 게이트를 열지 않는다 — 닫힌 충돌이 있어도 통과가 아니면 FAIL', () => {
+  const { rows } = matrix(LIVE);
+  const d = rows.find((r) => r.art === '13d');
+  assert.equal(d.conflicts.length, 4, '충돌 이력 4건이 남아 있어야 한다(닫혀도 지우지 않는다 · ④=CW-C 앵커 × 확정2, 시각 그룹으로 해소)');
+  assert.ok(d.conflicts.every((k) => k.closed));
+  assert.equal(d.review, '통과(테스트 고정)');
+  // ★ 직교 실증 — 이력을 그대로 두고 review 만 되돌리면 게이트가 닫힌다(이력이 게이트를 열지 않는다)
+  const back = rows.map((r) => (r.art === '13d' ? { ...r, review: '미검토' } : r));
+  assert.equal(waveReviewGate('R1', back).length, 1);
+});
+
+test('R5 이력 축은 검토 합에 섞이지 않는다(직교 항등)', () => {
+  const { rows } = matrix(LIVE);
+  const rc = reviewCounts(rows), cc = conflictCounts(rows);
+  assert.equal(REVIEWS.reduce((n, k) => n + rc[k], 0), rows.length); // 검토 합 = 71
+  assert.equal(cc.total, cc.closed + cc.open);
+  assert.equal(cc.total, 4);
+  assert.equal(cc.open, 0, '열린 충돌 0 — 닫혔어도 total 은 줄지 않는다');
+  assert.ok(!REVIEWS.includes('해소'), "'해소'는 검토 상태가 아니라 이력이다");
+});
+
+/**
+ * R6 — 웨이브 배정이 E버킷을 전부 덮는가.
+ *
+ * ★2026-08-10 관측 범위 정정: 원안은 **양방향 완전 일치**(배정 ⊆ E ⊇ 배정)를 요구했는데,
+ *   그 불변식은 **웨이브가 하나라도 착지하는 순간 반드시 깨진다**(착지한 아트보드는 E 를 떠난다).
+ *   원안대로 두면 다음 착지 때 "이 테스트를 어떻게 통과시키지"가 되고, 그러면 상태 선언을
+ *   미루는 압력이 된다 — 검사가 진실 대신 자기 자신을 지키게 된다.
+ *   → **강한 방향(미배정 E = 0)은 그대로 두고**, 반대 방향은 "배정됐는데 E 를 떠난 것 = 착지"로
+ *   분류해 **절대수로 찍는다.** 조용히 사라지지 않게 impl 존재까지 같이 확인한다.
+ */
+test('R6 웨이브 배정이 E버킷을 전부 덮는가 — 미배정 0 · 착지분은 절대수로', () => {
+  const { rows } = matrix(LIVE);
+  const assigned = new Set(Object.values(WAVE_ARTBOARDS).flat());
+  const byArt = new Map(rows.map((r) => [r.art, r]));
+  const e = rows.filter((r) => r.status === '미구현').map((r) => r.art);
+  assert.equal(e.length, 20);
+  assert.deepEqual(e.filter((a) => !assigned.has(a)), [], '배정 없는 E버킷 아트보드 = 0');
+  const landed = [...assigned].filter((a) => !e.includes(a));
+  assert.deepEqual(landed, ['13d'], `착지분 ${landed.length}건 — 늘어나면 여기 같이 적는다`);
+  for (const a of landed) {
+    const r = byArt.get(a);
+    assert.ok(r, `${a} 행이 없다`);
+    assert.ok(r.bind, `${a} 는 E 를 떠났는데 impl/바인드가 비었다 — 착지가 아니라 선언 부패다`);
+  }
 });
