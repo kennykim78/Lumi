@@ -29,6 +29,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, isAbsolute } from 'node:path';
 import { REASON_SOURCES } from '../web/reasonSource.js';
+import { isMain } from './_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
@@ -155,15 +156,37 @@ export const KNOWN_NEW_REACH = Object.freeze([
   },
 ]);
 
-/** ko discovery 팩의 `why.<source>.<variant>` 재고(변형 풀만 · 역할별 셀 수). */
+/**
+ * ko discovery 팩의 `why.<source>.<variant>` 재고(변형 풀만 · 역할별 셀 수).
+ *
+ * ★ 2026-08-10 결함 수정(등재: 워크오더 §B) — 변형은 **`{saw,read}` 오브젝트**다.
+ *   옛 판별은 `typeof val !== 'object'` 뿐이라 **`typeof [] === 'object'` 때문에 배열도 걸렸다.**
+ *   `why.<source>` 아래에 배열 하나만 새로 생기면 재고표에 `<이름>(saw 0·read 0)` 이라는
+ *   **존재하지 않는 변형**이 뜨고 "변형 풀 준비됨" 판독이 거짓이 된다.
+ *   → `Array.isArray` 로 배제한다.
+ *
+ * ★★ 이 결함이 실제로 남긴 자국 — 다른 작업자가 3층 "왜 오늘만" 풀을 `why.<source>.only` 가 아니라
+ *   형제 최상위 `whyOnly` 로 뺐다(`web/discoveryBlocks.js:76` 주석이 사유를 도구 결함으로 적어 뒀다).
+ *   **도구는 안 고치고 자료를 피한 것**이다. 도구를 고친 뒤 자리를 다시 판정했고, 결론은
+ *   「형제 유지」인데 **사유가 바뀌었다**(도구 결함 → 설계상 층 구분 · `content/ko/discovery.json`
+ *   `_comment` ⑨ 참조). 자료 이동은 하지 않았다.
+ *
+ * ⚠️ 안 보는 것: 변형 풀 **안의 셀 내용**(그 표면에서 참인지)은 기계가 모른다 · `vi` 등 다른 로케일은
+ *   인자로 줘야 본다 · `saw`/`read` 가 배열이 아닐 때는 길이 0으로 센다.
+ */
 export function whyVariantPools(locale = 'ko') {
   const p = join(ROOT, 'content', locale, 'discovery.json');
   if (!existsSync(p)) return {};
-  const why = (JSON.parse(readFileSync(p, 'utf8')) || {}).why || {};
+  return variantPools((JSON.parse(readFileSync(p, 'utf8')) || {}).why);
+}
+
+/** 위의 순수 코어 — `why` 블록만 받는다(뮤테이션 주입 대상 · `tools/reason-reach.test.mjs`). */
+export function variantPools(why) {
   const out = {};
-  for (const [source, block] of Object.entries(why))
-    for (const [key, val] of Object.entries(block)) {
-      if (key === 'saw' || key === 'read' || !val || typeof val !== 'object') continue;
+  for (const [source, block] of Object.entries(why || {}))
+    for (const [key, val] of Object.entries(block || {})) {
+      // 변형 = 오브젝트만. 배열은 변형이 아니다(셀 풀이거나 새 계열 자료다).
+      if (key === 'saw' || key === 'read' || !val || typeof val !== 'object' || Array.isArray(val)) continue;
       (out[source] ||= {})[key] = { saw: (val.saw || []).length, read: (val.read || []).length };
     }
   return out;
@@ -325,7 +348,7 @@ export function newReach(before, after) {
   return { pairs, unregistered: pairs.filter((p) => !isKnown(p)) };
 }
 
-if (process.argv[1] && import.meta.url === `file:///${process.argv[1].split('\\').join('/')}`) {
+if (isMain(import.meta.url)) {
   const strict = process.argv.includes('--strict');
   const cells = cellReasons();
   console.log(`fortune 셀 reason 선언 — ${[...cells].map(([k, v]) => `${k} ${v}`).join(' · ')}\n`);

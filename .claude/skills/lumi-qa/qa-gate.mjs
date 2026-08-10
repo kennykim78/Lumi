@@ -35,7 +35,7 @@ import { badgeIdentity } from "../../../tools/comp-mirror-diff.mjs";
 import { audit as axisAudit, CONDITIONAL_KNOWN as AXIS_KNOWN } from "../../../tools/gate-axis-audit.mjs";
 import { runRitualLint, summarize as summarizeRitual } from "./ritual-lint.mjs";
 import { runTokenRoleLint, summarize as summarizeTokenRole } from "./token-role-lint.mjs";
-import { checkPolicyNotices, POLICY_COUNT } from "./policy-notices.mjs";
+import { checkPolicyNotices, POLICY_COUNT, POLICY_SCAN } from "./policy-notices.mjs";
 import { stripStrings } from "../../../tools/strip-strings.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -110,7 +110,28 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
   const real = t && !/no test specified|^echo/i.test(t);
   if (!real) add("SKIP", "tests", "no test suite yet (see lumi-test)");
   else if (FAST) add("SKIP", "tests", "--fast");
-  else { const r = run("npm test --silent"); add(r.ok ? "PASS" : "FAIL", "tests", r.ok ? "passed" : "failed", r.ok ? "" : tail(r.out)); }
+  else {
+    const r = run("npm test --silent");
+    /* ★ 대상 N 을 찍는다(2026-08-10) — 그전엔 `passed` 한 낱말뿐이라 **0개를 돌고 exit 0** 인 상태와
+     *   776개가 통과한 상태가 **출력에서 같아 보였다.** 검사의 관측 대상이 판정(exit code)뿐이고
+     *   모집단은 안 봤다는 뜻이다.
+     *   ⚠️ 이 축이 못 보는 것: `node --test` 의 **파일 발견 범위**는 안 본다(파일이 통째로 발견에서
+     *     빠지면 N 이 조용히 줄 뿐 여기서는 실패로 보이지 않는다 · N 의 추이로만 드러난다).
+     *   리포터별 요약 접두가 다르다 — spec `ℹ tests N` · tap `# tests N` → 둘 다 받는다.
+     *   못 뽑으면 **침묵하지 않고** 못 뽑았다고 적는다(형식이 바뀐 것도 신호다). */
+    const num = (k) => { const m = r.out.match(new RegExp(`^[\\u2139#]\\s+${k}\\s+(\\d+)\\s*$`, "m")); return m ? +m[1] : null; };
+    const n = num("tests"), pass = num("pass"), fail = num("fail"), skip = num("skipped"), todo = num("todo");
+    const counted = n !== null && pass !== null && fail !== null;
+    const detail = counted
+      ? `${pass}/${n} pass · fail ${fail} · skip ${skip ?? "?"} · todo ${todo ?? "?"}`
+      : `${r.ok ? "passed" : "failed"} — ★개수 미추출: 요약 줄(\`ℹ|# tests N\`)이 stdout 에 없다`
+        + "(리포터 형식 변경 또는 러너가 요약 없이 종료 — 판정은 종료 코드로만 냈다)";
+    // 0개를 돌고 통과한 것은 통과가 아니다 — 모집단이 비면 판정이 아무것도 보장하지 않는다.
+    const empty = counted && n === 0;
+    add(r.ok && !empty ? "PASS" : "FAIL", "tests",
+      empty ? `${detail} — ★0개 실행: 통과가 아니라 **검사 안 함**이다` : detail,
+      r.ok ? "" : tail(r.out));
+  }
 }
 
 /* ── data-act 키보드 어포던스 린트 (2026-07-29 신설) ──────────────────────────
@@ -461,10 +482,13 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     add(tokRoleFails.length ? "FAIL" : "PASS", "token role", tokRoleLine, tokRoleFails.slice(0, 8).join(NEWLINE));
     // 정책 문구 보호 — 컴프에 없다는 이유로 지워질 수 있는 유일한 부류다(policy-notices.mjs 참조).
     const policyFails = checkPolicyNotices(ROOT);
+    //   ⚠️ **정적**이다 — `t('key')` 호출이 소스에 있는지까지고, 실행/렌더는 안 본다(policy-notices.mjs 헤더).
+    const policyScope = `키 ${POLICY_SCAN.keys}·파일 ${POLICY_SCAN.siteFiles} · 조항 ${POLICY_SCAN.clauses}`
+      + `×legal ${POLICY_SCAN.legalFiles}(문구대조 ${POLICY_SCAN.needleLocales})`;
     add(policyFails.length ? "FAIL" : "PASS", "policy notice",
-      policyFails.length
+      `(정적) ${policyFails.length
         ? `${policyFails.length} 정책 고지 소실 — 삭제되면 사용자가 아니라 회사가 다친다`
-        : `필수 고지 ${POLICY_COUNT}건 렌더 확인(§D P0 A1·A2·A3)`,
+        : `필수 고지 ${POLICY_COUNT}건 선언 확인(§D P0 A1·A2·A3)`} · 스캔 ${policyScope} · 실행/렌더 미관측`,
       policyFails.slice(0, 8).join(NEWLINE));
     add(todos ? "WARN" : "PASS", "TODO/FIXME", todos ? `${todos} marker(s)` : "none");
   }

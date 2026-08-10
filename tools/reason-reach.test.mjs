@@ -23,6 +23,7 @@ import { dirname, normalize } from 'node:path';
 import {
   surfaceMap, newReach, whyVariantPools, variantWiring, KNOWN_NEW_REACH, report,
   whyFoldCalls, wiringBySurface, scanBalanced, SURFACE_NOTES, WIRING_ANCHORS, LEAD_ENGINES,
+  variantPools,
 } from './reason-reach.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -171,7 +172,12 @@ test('배선 실측 — 앵커가 0곳/2곳 매치하면 조용히 통과하지 
 
 test('라벨 정직화 — 선언을 세는 열은 출력에서 `선언` 으로 적힌다(`도달` 이라 부르지 않는다)', () => {
   const src = readFileSync(join(ROOT, 'tools/reason-reach.mjs'), 'utf8');
-  const cli = src.slice(src.indexOf('if (process.argv[1]'));
+  // CLI 블록 시작을 **엔트리 가드 문자열**로 찾는다. 가드 표기가 바뀌면 여기서 터져야 한다 —
+  //   indexOf 가 -1 이면 slice(-1) 이 마지막 한 글자를 돌려주고 아래 단언이 **엉뚱한 이유로**
+  //   실패한다(실제로 `isMain()` 통일 때 그렇게 났다). "모르면 터진다".
+  const at = src.indexOf('if (isMain(import.meta.url))');
+  assert.notEqual(at, -1, 'CLI 엔트리 가드를 못 찾았다 — 가드 표기가 바뀌었으면 이 테스트도 같이 고쳐라');
+  const cli = src.slice(at);
   assert.ok(cli.includes('선언 ${String(s.size)'), '표면 행이 `선언 N/10` 으로 안 찍힌다');
   assert.ok(/선언 \$\{String\(union\.size\)/.test(cli), '합집합이 `선언 N/10` 으로 안 찍힌다');
   // 표면 수치 옆에 `도달` 어휘가 남아 있으면 라벨 정직화가 반쪽이다.
@@ -205,4 +211,73 @@ test('기존 축 무변경 — report() 의 미선언 판정은 그대로다(등
     assert.deepEqual(unreachable, []);
     assert.deepEqual(unregistered, []);
   }
+});
+
+/* ═══════════════════════════════════════════════════════════════════════
+ * 변형 판별 `Array.isArray` 가드 — **뮤테이션 잠금**(2026-08-10 · 워크오더 §B).
+ *
+ * 결함이었던 것: `typeof [] === 'object'` 라 `why.<source>` 아래의 **배열도 변형으로 셌다.**
+ * 그러면 재고표에 `only(saw 0·read 0)` 같은 **존재하지 않는 변형**이 뜨고 "변형 풀 준비됨"
+ * 판독이 거짓이 된다. 양방향으로 잠근다 — ①배열은 안 센다 ②진짜 변형은 여전히 센다.
+ * (한쪽만 잠그면 "아무것도 안 세기"가 통과한다. 그건 교정이 아니라 낮춤이다.)
+ * ⚠️ 안 보는 것: 셀 내용의 옳음 · vi 등 다른 로케일 · 화면 렌더.
+ * ═══════════════════════════════════════════════════════════════════════ */
+
+const KO_DISCOVERY = JSON.parse(readFileSync(join(ROOT, 'content/ko/discovery.json'), 'utf8'));
+/** 2026-08-10 이전 판별. **박제** — 이 술어가 무엇을 잘못 셌는지가 수정의 근거다. */
+const LEGACY_VARIANTS = (why) => {
+  const out = {};
+  for (const [s, b] of Object.entries(why))
+    for (const [k, v] of Object.entries(b)) {
+      if (k === 'saw' || k === 'read' || !v || typeof v !== 'object') continue;
+      (out[s] ||= {})[k] = { saw: (v.saw || []).length, read: (v.read || []).length };
+    }
+  return out;
+};
+
+test('변형 가드 ① 배열은 변형이 아니다 — 옛 술어는 유령 변형을 만들고 가드는 안 만든다', () => {
+  const mutated = JSON.parse(JSON.stringify(KO_DISCOVERY.why));
+  mutated.zodiac.only = [];                        // 결함 재현 입력
+  mutated.element.only = [{ text: 'x' }];          // 비어 있지 않아도 마찬가지
+  // 고치기 전: 결함이 실재한다.
+  assert.ok(LEGACY_VARIANTS(mutated).zodiac.only, '옛 술어가 배열을 안 셌다면 이 뮤테이션은 결함을 못 잡는다');
+  assert.ok(LEGACY_VARIANTS(mutated).element.only);
+  // 고친 뒤: 0 결함(무변형 재고와 완전히 같다).
+  assert.deepEqual(variantPools(mutated), variantPools(KO_DISCOVERY.why));
+  assert.equal(Object.keys(variantPools(mutated).element || {}).length, 0);
+});
+
+test('변형 가드 ② 진짜 변형은 여전히 센다(교정이 낮춤이 아님)', () => {
+  const pools = variantPools(KO_DISCOVERY.why);
+  assert.deepEqual(pools.zodiac.solo, { saw: 5, read: 5 });
+  assert.deepEqual(pools.hour.solo, { saw: 5, read: 5 });
+  const injected = JSON.parse(JSON.stringify(KO_DISCOVERY.why));
+  injected.date.solo = { saw: ['a', 'b'], read: ['c'] };
+  assert.deepEqual(variantPools(injected).date.solo, { saw: 2, read: 1 });
+});
+
+test('변형 가드 ③ 순수 코어와 실팩 로더가 같은 값을 낸다', () => {
+  assert.deepEqual(whyVariantPools('ko'), variantPools(KO_DISCOVERY.why));
+});
+
+/* ── 3층 `whyOnly` 자리 **재판정**(가드를 넣은 뒤 다시 물었다) ─────────────────
+ * 결론은 「형제 유지」인데 **사유가 바뀌었다**: 도구 결함 회피 → **설계상 층 구분**.
+ * 가드는 배열만 배제하고, 3층은 자체 변형(base·solo)을 품어야 해서 오브젝트다 →
+ * `why.<source>.only` 로 되돌리면 가드 뒤에도 유령 변형이 된다. 그 사실 자체를 잠근다. */
+test('3층 자리 — why.<source>.only 는 오브젝트라 가드 뒤에도 변형으로 잡힌다(형제 유지의 진짜 근거)', () => {
+  const mutated = JSON.parse(JSON.stringify(KO_DISCOVERY.why));
+  mutated.zodiac.only = { base: [{ text: 'x' }], solo: [{ text: 'y' }] };
+  const after = variantPools(mutated);
+  assert.ok(after.zodiac.only, '오브젝트 3층이 변형으로 안 잡혔다 — 형제 유지의 근거가 무너졌다');
+  assert.deepEqual(after.zodiac.only, { saw: 0, read: 0 },
+    'why 아래 3층은 saw 0·read 0 인 유령 변형이 된다(층을 슬롯 자리에 넣는 형태 충돌)');
+});
+
+test('3층 자리 — 실팩에서 3층은 형제 최상위 whyOnly 에 산다(자리 계약)', () => {
+  assert.ok(KO_DISCOVERY.whyOnly && Object.keys(KO_DISCOVERY.whyOnly).length >= 10, 'whyOnly 블록이 사라졌다');
+  for (const src of Object.keys(KO_DISCOVERY.whyOnly))
+    assert.ok(!(KO_DISCOVERY.why[src] || {}).only, `why.${src}.only 로 되돌아갔다 — 유령 변형이 생긴다`);
+  // 판정 사유가 콘텐츠 SSOT 에도 남아 있어야 한다(주석이 없으면 다음 회차가 또 도구 결함으로 읽는다).
+  assert.ok(/⑨/.test(KO_DISCOVERY._comment) && /설계상 층 구분/.test(KO_DISCOVERY._comment),
+    'content/ko/discovery.json _comment ⑨(자리 판정 사유)가 없다');
 });
