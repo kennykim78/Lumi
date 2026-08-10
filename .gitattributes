@@ -1,0 +1,32 @@
+# 줄바꿈 = **LF 고정**. 검사로 막지 않고 구조로 막는다 (2026-08-10 신설).
+#
+# ★왜 — CRLF 오염이 **재발**했다.
+#   v7(17b0933): `web/app.js` CRLF 아티팩트를 **한 파일만** LF 정규화(diff 14,339줄→237줄).
+#   v7 마감(b45095d): 검증 목록에 `CRLF 0` 을 **한 회차 확인**.
+#   → 그 둘이 전부다. **구조적 차단 0 · 상시 게이트 0.** 그래서 DW-2R 에서 20파일로 돌아왔다.
+#     (`ritual-lint.mjs` 406/168 → 실제 254/16 · `comp-coverage-matrix.mjs` 441/295 → 176/30)
+#
+# ★교훈: **막을 수 있는 것은 재지 말고 막는다.** 검사는 "들어온 뒤 알려 주고", 이건 "못 들어오게 한다".
+#   그래도 확인은 남긴다 — `tools/crlf-check.mjs` 가 잔존 CR 을 상시 0으로 지킨다(양쪽 다 한다).
+#
+# 리뷰 가능성은 게이트가 안 재는 품질 축이다 — **전 축 PASS 인 채로 diff 가 거짓말을 할 수 있다.**
+
+* text=auto eol=lf
+
+# 바이너리 — 줄바꿈 변환 금지(자동 감지에 맡기지 않고 명시한다).
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.ico  binary
+*.pdf  binary
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.otf   binary
+*.zip   binary
+*.pem   binary
+
+# 셸 스크립트는 서버(Cafe24 · sh)에서 실행된다 — CRLF 가 섞이면 `\r` 이 인자에 붙어 터진다.
+*.sh text eol=lf
