@@ -16,11 +16,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readdirSync, statSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { stripComments, stripStrings } from './strip-strings.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const HELPER = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '_is-main.mjs')).href;
 
@@ -91,4 +94,29 @@ test('POSIX 절대경로 — 문자열 수준 시연(실행 재현 아님)', () 
 /* ※ 실측 메모(가정 하나가 틀렸다): `node --test` 는 각 테스트 파일을 **자식 프로세스의 argv[1]**
  *   로 돌린다 → 이 파일 안에서 `isMain(import.meta.url)` 은 **참**이다("테스트는 import 되니 거짓"
  *   이라고 적었다가 실패로 확인했다). 도구 파일에 CLI 블록과 테스트를 같이 두면 테스트 실행이
- *   CLI 를 발동시킨다는 뜻이다 — 이 리포는 CLI 와 테스트를 다른 파일로 두므로 해당 없음. */
+ *   CLI 를 발동시킨다는 뜻이다. 아래 검사가 그 조건을 **고정한다.** */
+
+test('★테스트 파일에 CLI 블록이 없다 — 재실행 가능한 확인은 문장이 아니라 명령으로', () => {
+  // 근거: 위 메모. `node --test` 가 테스트 파일을 argv[1] 로 돌리므로 테스트 안의
+  // `if (isMain(...))` 은 **참이 되어 CLI 가 발동한다**(부작용·프로세스 종료·중복 출력).
+  // "이 리포는 CLI 와 테스트를 다른 파일로 둔다"는 **지금 참이고 계속 참일 보장이 없다** → 고정한다.
+  const roots = [join(ROOT, 'tools'), join(ROOT, '.claude', 'skills')];
+  const files = [];
+  const walk = (d) => {
+    for (const e of readdirSync(d)) {
+      const p = join(d, e);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (/\.(test|selftest)\.mjs$/.test(e)) files.push(p);
+    }
+  };
+  for (const r of roots) if (existsSync(r)) walk(r);
+  assert.ok(files.length >= 5, `대상 N 을 찍는다 — 테스트 파일 ${files.length}개(0이면 검사 자체가 안 돈 것)`);
+  // ★이 검사 자체가 형태 기반이다 — 첫 판이 **주석 1 + 문자열 리터럴 2** 를 잡았다
+  //   (reason-reach.test.mjs 의 앵커 문자열 · 이 파일의 assert 메시지).
+  //   → **주석과 문자열을 둘 다 지운 뒤** 본다. policy-notices 는 문자열을 **남겨야** 했고
+  //   여기는 **지워야** 한다 — 두 방향이 같은 파일(strip-strings.mjs)에 있는 이유다.
+  const codeOnly = (f) => stripStrings(stripComments(readFileSync(f, 'utf8'), f), f);
+  const bad = files.filter((f) => /if\s*\(\s*isMain\s*\(/.test(codeOnly(f)));
+  assert.deepEqual(bad.map((f) => f.replace(ROOT, '')), [],
+    'test/selftest 파일에 `if (isMain(...))` CLI 블록이 있으면 테스트 실행이 CLI 를 발동시킨다');
+});

@@ -133,6 +133,18 @@ function stripInTemplate(tpl, label) {
 export function stripComments(src, label = "<src>") {
   let out = "";
   let i = 0;
+  // ★shebang — `#!/usr/bin/env node` 의 세 번째 `/`(offset 10)를 **정규식 시작**으로 읽고
+  //   닫는 `/` 가 없어 **거짓 예외**를 던졌다(2026-08-10 실측 · `golden-lint.selftest.mjs`).
+  //   JS 문법이 아니라 **파일 첫 줄에서만** 유효한 형태라 여기서 통째로 넘긴다(길이 보존).
+  //   ⚠️ 이 결함은 "252 파일 클린" 이라는 앞선 검증을 **통과했다** — 그 분모에 `#!` 파일
+  //   6개(`contract`·`impact`·`golden-lint`·`golden-lint.selftest`·`qa-gate`·`flow-qa`)가 없었다.
+  //   **클린 주장에도 분모가 있다.**
+  if (src.startsWith("#!")) {
+    const nl = src.indexOf("\n");
+    const end = nl === -1 ? src.length : nl;
+    out += blankOut(src.slice(0, end));
+    i = end;
+  }
   let tok = "";   // 직전 유의 토큰(식별자 전체 또는 구두점 1자)
   let word = "";  // 누적 중인 식별자
   const flush = (t) => { word = ""; tok = t; };
