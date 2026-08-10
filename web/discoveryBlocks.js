@@ -14,7 +14,7 @@
  * 리포트는 ① 본문 15섹션 freeze ② 이미 유료 `reasons` 로 근거를 제공 ③ 과거 구매분 재열람에
  * "내일"을 붙이면 의미가 붕괴(계획 §2-2 R5). → 이 모듈은 리포트 경로에서 import 되지 않는다.
  *
- * 순수/결정론: 픽은 전부 격리 salt(`why:saw:` · `why:read:` · `tomorrow:`)로 hashSeed 만 쓴다.
+ * 순수/결정론: 픽은 전부 격리 salt(`why:saw:` · `why:read:` · `why:only:` · `tomorrow:`)로 hashSeed 만 쓴다.
  * 저장·네트워크 0 · 엔진 호출은 순수 함수(dayElement) 1개.
  *
  * @module web/discoveryBlocks
@@ -73,36 +73,89 @@ function pickResolved(pool, seed, slots) {
 }
 
 /**
+ * 3층 "왜 오늘만" 풀 조회 — **`why` 가 아니라 형제 블록 `whyOnly` 에 산다.**
+ *
+ * ★위치가 규약이다(도구 파서를 먼저 읽고 정했다 · 「생성/도구가 읽는 파일」 규율 3):
+ *   `tools/reason-reach.mjs whyVariantPools()` 는 `why.<source>` 아래의 **saw·read 가 아닌
+ *   모든 object 키를 변형 풀로 센다**(`typeof [] === 'object'` 라 배열도 걸린다). 3층 풀을
+ *   `why.<source>.only` 로 두면 재고표에 `only(saw 0·read 0)` 라는 **존재하지 않는 변형**이
+ *   생겨 "변형 풀 준비됨" 판독이 거짓이 된다. 그래서 `why` 를 건드리지 않고 형제로 뺐다.
+ *
+ * 폴백 계약(변형 풀과 동일): 풀 부재·빈 풀 → 빈 배열 → 호출부가 i18n 고정 문구로 떨어진다.
+ * vi 는 빈 배열만 미러한다(미번역 스텁을 새 자리에 노출하지 않는다).
+ *
+ * @param {object|null} pack loadDiscoveryPack 결과
+ * @param {string} source reason 소스
+ * @param {string|null} variant 변형 이름(현재 'solo')
+ * @returns {Array<object>} 셀 풀(없으면 빈 배열)
+ */
+function onlyPool(pack, source, variant) {
+  const blk = pack && pack.whyOnly ? pack.whyOnly[source] : null;
+  if (!blk) return [];
+  const v = variant ? blk[variant] : null;
+  if (Array.isArray(v) && v.length) return v;
+  return Array.isArray(blk.base) ? blk.base : [];
+}
+
+/**
  * C-2 "왜 이렇게 나왔나요?" 접기(컴프 11c).
  *
  * 3줄 = 무엇을 봤나(팩 `why.<source>.saw`) / 어떻게 읽었나(`why.<source>.read`) /
- * 왜 오늘만(i18n 고정 문구 + 종결구). **source 는 결과를 실제로 만든 근거**여야 한다 —
+ * 왜 오늘만(팩 `whyOnly.<source>` + 고정 종결구). **source 는 결과를 실제로 만든 근거**여야 한다 —
  * 판정은 reasonSource.js 소관이고 이 함수는 받은 source 로만 팩을 연다(자동 일치의 절반).
  *
  * 밀도(Kenny 확정 · 하이브리드): 결과 화면당 **히어로 문장 하단 1개**. fold 안의 근거성 카드
  * (사주·수비학·별자리)가 각자 접기를 갖는 건 별개로 허용 — 이 함수는 개수를 강제하지 않고,
  * 호출부(app.js)가 히어로 1곳에서만 부른다.
  *
+ * ── `variant` (DW-2R R1 W3 C4 · 2026-08-10) ─────────────────────────────
+ * base 풀은 **2인 표면 기준**으로 집필돼 있었다(`why.zodiac` 8셀 전량이 "두 사람" 서술).
+ * L1 리드 엔진이 1d 히어로의 저자가 되면서 `zodiac`·`hour` 가 **처음으로 솔로 표면에 도달**한다
+ * → 같은 근거 축(reason)을 유지한 채 **서술 주어만 다른 변형 풀**(`why.<source>.<variant>`)을 연다.
+ *
+ *   · `variant` 미전달 = **기존 경로 바이트 동일**(2인 3a/3c · 6f · 보드 3d 회귀 0). 시드 salt 는
+ *     variant 를 타지 않는다 — base 픽이 절대 안 밀리게 하려면 salt 를 그대로 둬야 한다.
+ *   · 변형 풀이 **없거나 비어 있으면 base 로 폴백한다. 이것은 조용한 폴백이 아니라 계약이다** —
+ *     vi 는 변형 풀을 빈 배열로만 미러하고(미번역 스텁을 새 자리에 노출하지 않으려고) base 로
+ *     떨어져 현행과 동일하게 동작해야 한다. 그래서 "키 부재"와 "빈 풀"을 같은 폴백으로 묶는다.
+ *   · **변형 이름이 참인 표면에서만 넘긴다.** `hour.solo` 는 사주 리드가 히어로의 저자인 1d 전용이다
+ *     (3b 회사·6f 그사람의 `hour` 는 타임라인 시간대에서 오므로 base 가 맞다 · 넘기면 거짓 귀속).
+ *     이 조건은 **호출부 계약이라 이 모듈이 강제하지 못한다** — 못 보는 것을 여기 적어 둔다.
+ *
  * @param {object} opts
  * @param {object|null} opts.pack loadDiscoveryPack 결과(404 → null → 블록 생략)
  * @param {string} opts.source reason 소스(GUIDE §6 10종)
  * @param {string} opts.seedKey 표면 고정 키(예 `${birth}:${date}:${situation}`) — 결정론 salt
  * @param {Record<string,any>} [opts.slots] 사실 슬롯 값(엔진 출력만)
+ * @param {string|null} [opts.variant] 변형 풀 이름(현재 `'solo'`) — 미전달이면 base
  * @returns {HTMLElement|null} <details> 또는 null(팩·풀 부재 = graceful 생략)
  */
-export function whyFoldFor({ pack, source, seedKey, slots = {} } = {}) {
+export function whyFoldFor({ pack, source, seedKey, slots = {}, variant = null } = {}) {
   const why = pack && pack.why ? pack.why[source] : null;
   if (!why) return null;
-  const saw = pickResolved(why.saw, hashSeed(`why:saw:${source}:${seedKey}`), slots);
-  const read = pickResolved(why.read, hashSeed(`why:read:${source}:${seedKey}`), slots);
+  // 변형 풀 → 없거나 비면 base(위 계약). 역할(saw/read)별로 따로 판정한다 —
+  // 한쪽만 집필된 변형이 나머지 한 줄까지 지우지 않게.
+  const poolFor = (role) => {
+    const v = variant && why[variant] ? why[variant][role] : null;
+    return Array.isArray(v) && v.length ? v : why[role];
+  };
+  const saw = pickResolved(poolFor('saw'), hashSeed(`why:saw:${source}:${seedKey}`), slots);
+  const read = pickResolved(poolFor('read'), hashSeed(`why:read:${source}:${seedKey}`), slots);
   if (!saw && !read) return null; // 빈 풀(W0 스텁 상태) → 접기 자체를 만들지 않는다
+  // 3층 = **소스별**. 고정 i18n 문구는 **폴백일 뿐**이다(팩 부재·vi 빈 미러).
+  //   왜 고정 문장을 버렸나: 3층이 답하는 질문("왜 오늘만")의 답이 엔진마다 다르다.
+  //   별자리·사주는 태어난 쪽이 **안 바뀌고** 오늘 날짜가 만나는 각도만 바뀌는데, 옛 고정 문구
+  //   "이 배치는 날마다 달라져요" 는 그 표면에서 사실이 아니었다(§4-1). 중립 문장으로 바꿔도
+  //   4엔진 중 어딘가에는 계속 어긋난다 — 층이 하나뿐인 게 원인이라 **구조로** 갈랐다.
+  const only = pickResolved(onlyPool(pack, source, variant), hashSeed(`why:only:${source}:${seedKey}`), slots)
+    || t('discovery.why.onlyToday');
   return buildWhyFold({
     summaryLabel: t('discovery.why.summary'),
     source,
     rows: [
       { label: t('discovery.why.sawLabel'), text: saw },
       { label: t('discovery.why.readLabel'), text: read },
-      { label: t('discovery.why.onlyLabel'), text: t('discovery.why.onlyToday') },
+      { label: t('discovery.why.onlyLabel'), text: only },
     ],
     closing: t('discovery.why.closing'),
   });

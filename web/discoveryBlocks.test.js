@@ -17,7 +17,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 import { fillSlots, whyFoldFor, tomorrowNoteFor, recentNoteFor, UNRESOLVED_SLOT_RE } from './discoveryBlocks.js';
-import { REASON_SOURCES } from './reasonSource.js';
+import { REASON_SOURCES, LEAD_REASON } from './reasonSource.js';
+import { hashSeed } from '../engine/seed.js';
 import { shiftDate } from './dateUtil.js';
 import { dayElement } from '../engine/element.js';
 
@@ -54,6 +55,57 @@ globalThis.document = { createElement: (tag) => new Node(tag) };
 
 const walk = (n, out = []) => { out.push(n); n.children.forEach((c) => walk(c, out)); return out; };
 const textOf = (root) => walk(root).map((n) => n._text).filter(Boolean).join(' ');
+
+/** 접기의 3층을 **행 단위 원자료**로 되꺼낸다(요약 문자열 비교는 층이 섞여 못 가른다). */
+function rowsOfFold(node) {
+  if (!node) return [];
+  const body = node.children.find((c) => c.className.includes('why-fold__body'));
+  if (!body) return [];
+  return body.children.map((row) => {
+    const p = row.children.find((c) => c.className.includes('__text'));
+    return p ? p._text : '';
+  });
+}
+/** whyOnly 실효 풀(변형 → 없거나 비면 base). discoveryBlocks.onlyPool 과 같은 규칙. */
+const onlyPoolOf = (source, variant) => {
+  const blk = (KO.whyOnly || {})[source] || {};
+  const v = variant ? blk[variant] : null;
+  return Array.isArray(v) && v.length ? v : blk.base || [];
+};
+
+/* ── why 팩 순회 — base 와 **변형 풀**(why.<source>.<variant>)을 한 번에 ────────
+ * 역할 배열(`saw`·`read`)만 셀 풀이고, 그 외 키는 변형 이름이다. 이 구분을 한 곳에
+ * 두지 않으면 검사마다 base 만 훑게 되고 변형 셀이 조용히 검사 밖으로 나간다. */
+const WHY_ROLES = ['saw', 'read'];
+function whyCells() {
+  const out = [];
+  for (const [source, block] of Object.entries(KO.why)) {
+    for (const [key, val] of Object.entries(block)) {
+      if (WHY_ROLES.includes(key)) {
+        for (const cell of val) out.push({ source, variant: null, role: key, cell });
+        continue;
+      }
+      for (const role of WHY_ROLES)
+        for (const cell of (val && val[role]) || []) out.push({ source, variant: key, role, cell });
+    }
+  }
+  return out;
+}
+/** 팩에 실제로 존재하는 변형 이름들(등재 대신 실측 — 목록을 손으로 관리하지 않는다). */
+const whyVariants = () => [...new Set(whyCells().filter((c) => c.variant).map((c) => c.variant))];
+
+/* ── whyOnly 팩 순회(3층) ──────────────────────────────────────────────
+ * `why` 형제 블록이다(위치 근거는 web/discoveryBlocks.js onlyPool 주석). **별도 순회가
+ * 필요하다** — whyCells() 는 `why` 만 훑으므로 여기 셀은 그 검사 밖이다. 이 헬퍼가 없으면
+ * 3층 60셀이 2인 지시어 린트·스키마 검사에 한 번도 안 걸린다(상위 조항: 관측 대상 좁힘). */
+function whyOnlyCells() {
+  const out = [];
+  for (const [source, block] of Object.entries(KO.whyOnly || {}))
+    for (const [key, pool] of Object.entries(block))
+      for (const cell of Array.isArray(pool) ? pool : [])
+        out.push({ source, variant: key === 'base' ? null : key, role: 'only', cell });
+  return out;
+}
 
 /* ── ★ 스포일러 금지(C-6 규약) ─────────────────────────────────────────── */
 
@@ -158,9 +210,209 @@ test('★C-2 근거 일치 — 10종 전부로 실제 접기가 렌더된다(빈
   }
 });
 
+/* ── ★C4 변형 풀(why.<source>.<variant>) — DW-2R R1 W3 ────────────────────
+ *
+ * 잠그는 것 셋:
+ *   (a) freeze   `variant` 미전달 = base 픽 **바이트 동일**(2인 3a/3c · 6f · 보드 3d 회귀 0)
+ *   (b) 죽은 컨트롤 반증  `variant:'solo'` 가 실제로 **다른 셀**을 낸다(있으나 마나 아님)
+ *   (c) 뮤테이션 대조     solo 풀에 2인 서술을 되돌려 넣으면 잡는 검사가 있다(아래 2인 지시어 린트)
+ *
+ * ⚠️ **2인 지시어 린트가 못 보는 것(형태 기반)**: 지시어 없이 2인을 전제하는 문장은 못 잡는다.
+ *    실물이 base 에 있다 — `d-read-zo-1` "설명보다 같이 있는 시간이 먼저 통해서" 는 "두 사람"도
+ *    "서로"도 없지만 혼자 보는 화면에서는 성립하지 않는다. 반대로 오탐도 난다 — `d-saw-el-2`
+ *    "오행과 … 오행이 서로 맞물리는" 의 "서로"는 두 **오행**이지 두 사람이 아니다.
+ *    그래서 이 린트는 **변형 풀에만** 걸고(base 는 표면이 다르므로 대상 아님), 의미 판정은
+ *    전수 감사(_workspace/55_w3_c4.md 판정표)가 한다. 린트는 그 감사의 **회귀 방지**용이다.
+ */
+
+/** base 풀에서 직접 다시 계산한 픽 — whyFoldFor 와 **독립 경로**여야 freeze 가 성립한다. */
+function basePick(source, role, seedKey, slots = {}) {
+  const pool = KO.why[source][role];
+  const seed = hashSeed(`why:${role}:${source}:${seedKey}`);
+  const start = ((seed % pool.length) + pool.length) % pool.length;
+  for (let i = 0; i < pool.length; i += 1) {
+    const filled = fillSlots(pool[(start + i) % pool.length].text, slots);
+    if (filled) return filled;
+  }
+  return '';
+}
+
+test('★C4 freeze — variant 미전달이면 base 풀 픽 그대로(2인·6f·보드 경로 바이트 동일)', () => {
+  const slots = { ELEMENT: '토', PERSONAL_DAY: 5, HOUR: '오전', ZODIAC: '토끼', DIRECTION: '동' };
+  for (const source of REASON_SOURCES) {
+    for (const seedKey of ['fixed:2026-07-20', 'a:b:c', '1994-03-11:2026-08-10:date']) {
+      const node = whyFoldFor({ pack: KO, source, seedKey, slots });
+      const rendered = textOf(node);
+      for (const role of ['saw', 'read'])
+        assert.ok(
+          rendered.includes(basePick(source, role, seedKey, slots)),
+          `base 픽이 밀렸다: ${source}.${role} @ ${seedKey}`,
+        );
+      // variant:null / undefined / '' 는 전부 "미전달"과 같아야 한다(호출부 방어).
+      for (const v of [null, undefined, ''])
+        assert.equal(textOf(whyFoldFor({ pack: KO, source, seedKey, slots, variant: v })), rendered);
+    }
+  }
+});
+
+test('★C4 freeze — base 풀 자체가 안 밀렸다(변형 추가가 기존 배열을 건드리지 않았다)', () => {
+  // 픽은 `seed % pool.length` 라 **길이만 바뀌어도** 그날 문장이 통째로 이동한다(A1 표준 각주).
+  // 그래서 변형을 얹은 두 소스의 base 배열 길이·선두 id 를 못 박는다.
+  for (const [source, ids] of [
+    ['zodiac', ['d-saw-zo-1', 'd-read-zo-1']],
+    ['hour', ['d-saw-hr-1', 'd-read-hr-1']],
+  ]) {
+    assert.equal(KO.why[source].saw.length, 4, `${source}.saw 길이 변동 = 기존 픽 이동`);
+    assert.equal(KO.why[source].read.length, 4, `${source}.read 길이 변동 = 기존 픽 이동`);
+    assert.equal(KO.why[source].saw[0].id, ids[0]);
+    assert.equal(KO.why[source].read[0].id, ids[1]);
+  }
+});
+
+test('★C4 죽은 컨트롤 반증 — variant:"solo" 는 실제로 다른 셀을 낸다', () => {
+  const seedKeys = ['fixed:2026-07-20', 'k1', 'k2', 'k3'];
+  for (const source of ['zodiac', 'hour']) {
+    const soloTexts = new Set();
+    for (const seedKey of seedKeys) {
+      const base = textOf(whyFoldFor({ pack: KO, source, seedKey }));
+      const solo = textOf(whyFoldFor({ pack: KO, source, seedKey, variant: 'solo' }));
+      assert.notEqual(solo, base, `${source} @ ${seedKey}: solo 가 base 와 같다(변형이 죽었다)`);
+      const inSolo = (role) => KO.why[source].solo[role].some((c) => solo.includes(c.text));
+      assert.ok(inSolo('saw') && inSolo('read'), `${source} @ ${seedKey}: solo 풀 밖 문장`);
+      // 결정론: 같은 (source, variant, seedKey) 반복 = 같은 문장
+      assert.equal(textOf(whyFoldFor({ pack: KO, source, seedKey, variant: 'solo' })), solo);
+      soloTexts.add(solo);
+    }
+    assert.ok(soloTexts.size > 1, `${source}: 모든 seedKey 가 같은 문장 → 죽은 픽`);
+  }
+});
+
+test('★C4 의도된 폴백 — 변형이 없거나 빈 풀이면 base(조용한 실패 아님 · vi 빈 미러 계약)', () => {
+  const seedKey = 'fallback:2026-08-10';
+  // (1) 변형 풀이 아예 없는 소스 → base 와 동일
+  for (const source of ['date', 'numerology', 'recent'])
+    assert.equal(
+      textOf(whyFoldFor({ pack: KO, source, seedKey, variant: 'solo' })),
+      textOf(whyFoldFor({ pack: KO, source, seedKey })),
+      `${source}: 변형 부재인데 산출이 달라졌다`,
+    );
+  // (2) 변형 풀이 **빈 배열**(vi 미러 shape) → base 로 폴백. 접기가 사라지면 vi 회귀다.
+  //   ★ whyOnly(3층)는 그대로 넘긴다 — 이 검사가 재는 건 **1·2층 변형 폴백**이고,
+  //     3층까지 빼 버리면 폴백 검사가 아니라 "3층 유무 비교"가 된다(관측 대상 어긋남).
+  const emptySolo = { zodiac: { base: KO.whyOnly.zodiac.base, solo: [] } }; // 3층도 같은 빈 미러
+  const viLike = { why: { zodiac: { ...KO.why.zodiac, solo: { saw: [], read: [] } } }, whyOnly: emptySolo };
+  assert.equal(
+    textOf(whyFoldFor({ pack: viLike, source: 'zodiac', seedKey, variant: 'solo' })),
+    textOf(whyFoldFor({ pack: KO, source: 'zodiac', seedKey })),
+  );
+  // (3) 한쪽 역할만 집필된 변형 → 그 역할만 변형, 나머지는 base(반쪽 집필이 한 줄을 지우지 않는다)
+  const halfPack = { why: { zodiac: { ...KO.why.zodiac, solo: { saw: KO.why.zodiac.solo.saw, read: [] } } }, whyOnly: emptySolo };
+  const half = textOf(whyFoldFor({ pack: halfPack, source: 'zodiac', seedKey, variant: 'solo' }));
+  assert.ok(KO.why.zodiac.solo.saw.some((c) => half.includes(c.text)), 'saw 는 변형이어야 한다');
+  assert.ok(half.includes(basePick('zodiac', 'read', seedKey)), 'read 는 base 로 폴백해야 한다');
+  // (4) 존재하지 않는 변형 이름도 크래시 0 · base 폴백
+  assert.equal(
+    textOf(whyFoldFor({ pack: KO, source: 'zodiac', seedKey, variant: 'nope' })),
+    textOf(whyFoldFor({ pack: KO, source: 'zodiac', seedKey })),
+  );
+});
+
+test('★C4 뮤테이션 대조 — solo 풀에 2인 지시어가 있으면 FAIL(형태 기반 · 못 보는 것은 위 주석)', () => {
+  /** 2인/집단 지시어. 되돌려 넣기(base 문장 복사)가 이 목록에 전부 걸리도록 고른다. */
+  const PAIR_DEIXIS = [
+    { id: 'twoPeople', re: /두\s*사람/ },
+    { id: 'eachOther', re: /서로/ },
+    { id: 'counterpart', re: /상대(방)?(?![가-힣])/ },
+    { id: 'between', re: /둘\s*사이|사이의\s*(거리|폭)/ },
+    { id: 'group', re: /모인\s*사람|우리\s*(모임|팀)/ },
+    { id: 'zodiacPair', re: /띠끼리|띠가\s*맞|조합이/ },
+  ];
+  // 3층(whyOnly) solo 풀도 같은 린트에 건다 — 별도 블록이라 whyCells() 로는 안 잡힌다.
+  const soloCells = [...whyCells(), ...whyOnlyCells()].filter((c) => c.variant === 'solo');
+  // 스캔 대상이 0이면 "위반 없음"이 아니라 **검사가 안 돈 것**이다(상위 조항).
+  assert.ok(soloCells.length >= 30, `solo 셀 스캔 수가 너무 적다(${soloCells.length})`);
+  for (const { source, role, cell } of soloCells)
+    for (const p of PAIR_DEIXIS)
+      assert.ok(
+        !p.re.test(cell.text),
+        `2인 지시어(${p.id}) — why.${source}.solo.${role} ${cell.id}: "${cell.text}"`,
+      );
+});
+
+/* ── §4-1 3층 "왜 오늘만" — 소스별 분기 ───────────────────────────────────
+ * 옛 구조는 3층이 **i18n 고정 문구 1개**였다: 10소스·6표면·4리드엔진이 전부 같은 문장
+ * ("이 배치는 날마다 달라져요")을 받았고, `배치` 는 오행·사주 전속 어휘라 수비학·별자리
+ * 리드에서는 거짓이었다(GUIDE §6-1 「리드 엔진 셀은 그 엔진의 근거만 선언한다」와 충돌).
+ * 아래 검사는 그 회귀를 막는다 — **고정 문구로 되돌리면 즉시 FAIL 난다.** */
+
+test('§4-1 3층 — 리드 4엔진의 "왜 오늘만" 이 서로 다르고 고정 문구가 아니다', () => {
+  // 리드 엔진 → source 접기는 web/reasonSource.js LEAD_REASON 이 SSOT(여기서 복사하지 않는다).
+  const seedKey = '1985-02-04:2026-08-05:';
+  const texts = new Map();
+  for (const [engine, source] of Object.entries(LEAD_REASON)) {
+    const node = whyFoldFor({ pack: KO, source, seedKey, variant: 'solo', slots: { ELEMENT: '수', PERSONAL_DAY: 5 } });
+    const rows = rowsOfFold(node);
+    assert.equal(rows.length, 3, `${engine}: 3층이 아니다`);
+    const only = rows[2];
+    assert.ok(only, `${engine}: 3층 부재`);
+    // 팩 풀에서 나왔는가(= i18n 키/고정 문구가 아니다)
+    const pool = onlyPoolOf(source, 'solo');
+    assert.ok(pool.some((c) => only.startsWith(c.text)), `${engine}: 3층이 whyOnly 풀 밖 — "${only}"`);
+    texts.set(engine, only);
+  }
+  // 4엔진이 전부 같은 문장이면 갈린 게 아니다(옛 구조 회귀).
+  assert.equal(new Set(texts.values()).size, 4,
+    `리드 4엔진의 3층이 겹친다: ${JSON.stringify([...texts])}`);
+});
+
+test('§4-1 3층 — 결정론 · whyOnly 부재/빈 풀이면 i18n 고정 문구로 폴백(vi 미러 계약)', () => {
+  const seedKey = 'only:2026-08-05';
+  const once = rowsOfFold(whyFoldFor({ pack: KO, source: 'element', seedKey }))[2];
+  assert.equal(rowsOfFold(whyFoldFor({ pack: KO, source: 'element', seedKey }))[2], once);
+  // (1) whyOnly 자체가 없는 팩(구팩) → 폴백. t() 는 Node 에서 키를 그대로 돌려준다.
+  const noOnly = { why: KO.why };
+  assert.equal(rowsOfFold(whyFoldFor({ pack: noOnly, source: 'element', seedKey }))[2], 'discovery.why.onlyToday');
+  // (2) 빈 배열 미러(vi) → 같은 폴백. 접기가 사라지면 vi 회귀다.
+  const viLike = { why: KO.why, whyOnly: { element: { base: [] } } };
+  const viRows = rowsOfFold(whyFoldFor({ pack: viLike, source: 'element', seedKey }));
+  assert.equal(viRows.length, 3);
+  assert.equal(viRows[2], 'discovery.why.onlyToday');
+  // (3) 변형 풀이 비면 base 로 폴백(변형 계약과 동일)
+  const halfPack = { why: KO.why, whyOnly: { zodiac: { base: KO.whyOnly.zodiac.base, solo: [] } } };
+  const half = rowsOfFold(whyFoldFor({ pack: halfPack, source: 'zodiac', seedKey, variant: 'solo' }))[2];
+  assert.ok(KO.whyOnly.zodiac.base.some((c) => half.startsWith(c.text)), `base 폴백 실패: "${half}"`);
+});
+
+test('§4-2 3층 어휘 계약 — 특정 엔진 전속 어휘·고정 종결구와 겹치는 말을 쓰지 않는다', () => {
+  // `배치` = 오행·사주 계열 어휘(수비학·별자리 리드에서 거짓) · `신호` = 고정 종결구가 이미 쓴다.
+  const BANNED = [
+    { w: '배치', why: '오행·사주 전속 어휘 — 타 엔진 리드에서 거짓' },
+    { w: '신호', why: '고정 종결구("…읽히는 신호예요")와 같은 섹션 안 중복' },
+  ];
+  const cells = whyOnlyCells();
+  assert.ok(cells.length >= 50, `3층 스캔 셀이 너무 적다(${cells.length}) — 검사가 안 돈 것`);
+  for (const { source, variant, cell } of cells)
+    for (const { w, why } of BANNED)
+      assert.ok(!cell.text.includes(w),
+        `whyOnly.${source}.${variant || 'base'} ${cell.id}: "${w}" 금지(${why}) — "${cell.text}"`);
+});
+
+test('★C4 변형 셀도 부모 소스와 같은 reason 을 선언한다(근거 축 이동 금지)', () => {
+  for (const { source, variant, role, cell } of [...whyCells(), ...whyOnlyCells()]) {
+    if (!variant) continue;
+    assert.equal(cell.reason, source,
+      `why.${source}.${variant}.${role} ${cell.id}: reason=${cell.reason} — 변형은 서술만 바꾼다`);
+  }
+  // 지금 팩에 있는 변형 이름을 출력 대신 단언으로 고정(새 변형이 몰래 늘면 여기서 드러난다).
+  assert.deepEqual(whyVariants().sort(), ['solo']);
+});
+
 test('셀 스키마 — 신규 셀의 reason 은 10종 안 · tags 는 1~2개', () => {
   const cells = [
-    ...Object.values(KO.why).flatMap((b) => [...b.saw, ...b.read]),
+    // ★ 변형 풀(why.<source>.<variant>)까지 포함한다 — base 만 훑으면 변형 셀이 스키마 검사를
+    //   통째로 빠져나간다(등재를 빠뜨린 검사는 "위반 0"이 아니라 "안 본 것").
+    ...whyCells().map((c) => c.cell),
+    ...whyOnlyCells().map((c) => c.cell), // 3층 60셀도 스키마 검사 안으로
     ...Object.values(KO.recent).flat(),
     ...Object.values(KO.tomorrow).flat(),
   ];

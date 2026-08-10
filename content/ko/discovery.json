@@ -1,5 +1,5 @@
 {
-  "_comment": "CW-C 발견 경험 통합 도메인(계획 §5-5). W0 = 뼈대 + 최소 시드 · W-B = why 10소스 · tomorrow 5원소 실집필(풀당 4셀) · 본집필 잔여는 W-C. 세 블록: why(C-2 '왜 이렇게 나왔나요' 3줄 중 saw/read 2줄 · 키 = GUIDE §6 reason 소스 10종) · recent(C-4 재계산 기억) · tomorrow(C-6 내일 방향 힌트). ★ 최상위 키가 계획서의 'reason' 이 아니라 'why' 인 이유: 셀 스키마 필드명 reason 과 충돌해 contract 가 최상위 오브젝트를 '셀'로 오인, reason=[object Object] 스키마 위반을 냈다(실측). 규약 — ① '왜 오늘만' 종결구는 콘텐츠가 아니라 i18n 고정 문구(discovery.why.closing) ② tomorrow 셀은 '오늘은 여기까지' 같은 접두 없이 힌트 문장만(접두는 i18n) — 접두를 셀에 넣으면 풀이 커질 때 L2 시작어 편중으로 즉시 FAIL ③ ★tomorrow 는 방향 힌트만: 내일의 점수·등급·구체 사건 스포일러 금지(숫자·'점'·'등급'·단정 어휘 0 — web/discoveryBlocks.test.js 가 전 셀을 기계 스캔한다) ④ ★recent 는 (a)수치·기간 금지('지난 7일'·'+12점' X) (b)**감시 톤 금지**(지시서 v7 C-4): 사용자를 지켜보다 보고하는 관찰자 어휘 — '최근에는'·'며칠째'·'패턴을 보니'·'기록을 보면'·'지켜보니' — 를 쓰지 않고, 지난주와 오늘을 나란히 두는 **비교 화법**('지난주보다 …')으로 쓴다. why.recent 도 같은 계약이다. 기계 강제 = web/recentMemory.test.js 의 어휘 스캔(전 셀) ⑤ 사실 슬롯 {ELEMENT}/{HOUR}/{PERSONAL_DAY}/{ZODIAC}/{DIRECTION} 은 엔진 출력만 주입(웹 파생 수식 금지 · 계획 §7), 슬롯 뒤 조사는 피해 쓴다 — 값이 없으면 그 셀은 건너뛰고 다음 셀을 쓴다(fillSlots→null) ⑥ 셀 스키마는 content/GUIDE.md §11(tags 1~2 · reason 10종) ⑦ 풀당 시작어·문말을 서로 다르게 집필한다(§7·§8) — 지금은 풀이 4셀이라 린트 비율 판정 대상이 아니지만, W-C 증량 시 그대로 통과하도록 미리 분산해 둔다.",
+  "_comment": "CW-C 발견 경험 통합 도메인(계획 §5-5). W0 = 뼈대 + 최소 시드 · W-B = why 10소스 · tomorrow 5원소 실집필(풀당 4셀) · 본집필 잔여는 W-C. 세 블록: why(C-2 '왜 이렇게 나왔나요' 3줄 중 saw/read 2줄 · 키 = GUIDE §6 reason 소스 10종) · recent(C-4 재계산 기억) · tomorrow(C-6 내일 방향 힌트). ★ 최상위 키가 계획서의 'reason' 이 아니라 'why' 인 이유: 셀 스키마 필드명 reason 과 충돌해 contract 가 최상위 오브젝트를 '셀'로 오인, reason=[object Object] 스키마 위반을 냈다(실측). 규약 — ① '왜 오늘만' 종결구는 콘텐츠가 아니라 i18n 고정 문구(discovery.why.closing) ② tomorrow 셀은 '오늘은 여기까지' 같은 접두 없이 힌트 문장만(접두는 i18n) — 접두를 셀에 넣으면 풀이 커질 때 L2 시작어 편중으로 즉시 FAIL ③ ★tomorrow 는 방향 힌트만: 내일의 점수·등급·구체 사건 스포일러 금지(숫자·'점'·'등급'·단정 어휘 0 — web/discoveryBlocks.test.js 가 전 셀을 기계 스캔한다) ④ ★recent 는 (a)수치·기간 금지('지난 7일'·'+12점' X) (b)**감시 톤 금지**(지시서 v7 C-4): 사용자를 지켜보다 보고하는 관찰자 어휘 — '최근에는'·'며칠째'·'패턴을 보니'·'기록을 보면'·'지켜보니' — 를 쓰지 않고, 지난주와 오늘을 나란히 두는 **비교 화법**('지난주보다 …')으로 쓴다. why.recent 도 같은 계약이다. 기계 강제 = web/recentMemory.test.js 의 어휘 스캔(전 셀) ⑤ 사실 슬롯 {ELEMENT}/{HOUR}/{PERSONAL_DAY}/{ZODIAC}/{DIRECTION} 은 엔진 출력만 주입(웹 파생 수식 금지 · 계획 §7), 슬롯 뒤 조사는 피해 쓴다 — 값이 없으면 그 셀은 건너뛰고 다음 셀을 쓴다(fillSlots→null) ⑥ 셀 스키마는 content/GUIDE.md §11(tags 1~2 · reason 10종) ⑧ ★변형 풀 `why.<source>.<variant>`(DW-2R R1 W3 C4 · 2026-08-10): base 는 **2인 표면 기준**으로 집필돼 있었다(why.zodiac 8셀 전량이 2인 서술 · 전수 감사 80셀). 리드 엔진이 1d 히어로의 저자가 되면서 zodiac·hour 가 처음 솔로 표면에 도달한다 → 변형 풀로 가른다. 계약 셋: (a) **variant 미전달 = base 그대로**(2인 3a/3c·6f·보드 3d 산출 바이트 동일 · web/discoveryBlocks.js whyFoldFor) (b) 변형 풀 부재·빈 풀이면 base 로 **의도된 폴백**(조용한 실패가 아니라 계약 · 유닛으로 잠금) (c) **변형 이름이 참인 표면에서만 넘긴다** — `hour.solo` 는 사주 리드가 히어로의 저자인 1d 전용이다(3b 회사·6f 그사람의 hour 는 타임라인 시간대에서 오므로 base 가 맞다 · 넘기면 거짓 귀속). 변형 셀은 base 와 **같은 reason** 을 선언한다(근거 축은 그대로 · 서술 주어만 바뀐다). ⑦ 풀당 시작어·문말을 서로 다르게 집필한다(§7·§8) — 지금은 풀이 4셀이라 린트 비율 판정 대상이 아니지만, W-C 증량 시 그대로 통과하도록 미리 분산해 둔다.",
   "why": {
     "element": {
       "saw": [
@@ -139,7 +139,93 @@
           ],
           "reason": "zodiac"
         }
-      ]
+      ],
+      "solo": {
+        "saw": [
+          {
+            "id": "d-saw-zo-solo-1",
+            "text": "태어난 달과 날이 가리키는 별자리 쪽 성질이 오늘 앞으로 나와 있었어요.",
+            "tags": [
+              "reflection"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-2",
+            "text": "하늘의 어느 자리에서 났는지가 오늘 하루의 태도를 먼저 잡고 있었습니다.",
+            "tags": [
+              "focus"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-3",
+            "text": "혹시 오늘따라 사람을 대하는 방식이 평소와 달랐다면, 태어난 계절 쪽이 먼저 나섰거든요.",
+            "tags": [
+              "connection"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-4",
+            "text": "생일이 놓인 계절의 성질이 오늘 날짜와 나란히 섰어요.",
+            "tags": [
+              "timing"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-5",
+            "text": "타고난 기질 쪽이 오늘 컨디션보다 크게 잡혔습니다.",
+            "tags": [
+              "energy"
+            ],
+            "reason": "zodiac"
+          }
+        ],
+        "read": [
+          {
+            "id": "d-read-zo-solo-1",
+            "text": "이 자리는 말보다 눈이 먼저 움직이는 쪽이라, 서두르지 않는 흐름으로 읽었어요.",
+            "tags": [
+              "patience"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-2",
+            "text": "지금은 낯선 자리에서 오히려 편해지는 성질이어서, 나가는 쪽에 무게를 뒀습니다.",
+            "tags": [
+              "openness"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-3",
+            "text": "평소라면 흘려보냈을 첫인상이 오늘은 오래 남는 편이라, 처음 느낌을 그대로 두고 봤어요.",
+            "tags": [
+              "reflection"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-4",
+            "text": "가끔은 타고난 기질이 하루 계획을 앞서는데, 오늘을 그 자리로 해석했습니다.",
+            "tags": [
+              "confidence"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-5",
+            "text": "여기서는 넓히기보다 익숙한 쪽이 잘 맞아서, 범위를 좁혀 잡았어요.",
+            "tags": [
+              "focus"
+            ],
+            "reason": "zodiac"
+          }
+        ]
+      }
     },
     "date": {
       "saw": [
@@ -349,7 +435,93 @@
           ],
           "reason": "hour"
         }
-      ]
+      ],
+      "solo": {
+        "saw": [
+          {
+            "id": "d-saw-hr-solo-1",
+            "text": "태어난 해와 달과 날이 오늘 날짜와 같은 쪽을 보고 있었어요.",
+            "tags": [
+              "timing"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-2",
+            "text": "생년월일에 들어 있는 잘 안 바뀌는 성질이 오늘 앞자리로 올라왔습니다.",
+            "tags": [
+              "reflection"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-3",
+            "text": "혹시 오늘따라 나답다고 느꼈다면, 타고난 쪽이 하루를 이끌었거든요.",
+            "tags": [
+              "emotion"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-4",
+            "text": "오래 안 바뀌는 성질과 오늘 하루가 같은 자리에서 만났어요.",
+            "tags": [
+              "closure"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-5",
+            "text": "하루치 기분보다 타고난 무게 쪽이 더 크게 실려 있었습니다.",
+            "tags": [
+              "energy"
+            ],
+            "reason": "hour"
+          }
+        ],
+        "read": [
+          {
+            "id": "d-read-hr-solo-1",
+            "text": "이 바탕은 하루보다 길게 가는 쪽이라, 오늘 하나만 손보는 흐름으로 읽었어요.",
+            "tags": [
+              "focus"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-2",
+            "text": "지금은 기분보다 원래 성질 쪽이 정확해서, 하던 방식에 무게를 뒀습니다.",
+            "tags": [
+              "confidence"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-3",
+            "text": "평소라면 미뤘을 판단이 오늘은 제 속도로 붙는 자리여서, 순서를 앞으로 당겨 봤어요.",
+            "tags": [
+              "decision"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-4",
+            "text": "가끔은 타고난 쪽이 하루 계획을 이기는데, 오늘을 그 결로 해석했습니다.",
+            "tags": [
+              "patience"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-5",
+            "text": "여기서는 새로 배우기보다 이미 잘하는 것을 꺼내는 편이 붙어서, 할 일을 줄여 뒀어요.",
+            "tags": [
+              "closure"
+            ],
+            "reason": "hour"
+          }
+        ]
+      }
     },
     "biorhythm": {
       "saw": [
@@ -694,6 +866,532 @@
         {
           "id": "d-read-cb-4",
           "text": "가끔은 인원이 늘수록 결이 단순해지는데, 오늘 모임을 그렇게 해석했습니다.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "combo"
+        }
+      ]
+    }
+  },
+  "whyOnly": {
+    "element": {
+      "base": [
+        {
+          "id": "d-only-el-1",
+          "text": "오늘 위에 얹힌 기운은 자정을 넘기면 다른 것으로 바뀝니다.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-2",
+          "text": "생일은 그대로인데 맞물리는 방향만 어제와 달라져 있어요.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-3",
+          "text": "내일이면 맨 앞에 서는 순서가 한 칸 옮겨 가요.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-4",
+          "text": "하루가 넘어갈 때마다 무엇이 세지는지가 다시 정해져요.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-5",
+          "text": "이 조합은 오늘 하루 위에서만 만들어집니다.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "element"
+        }
+      ]
+    },
+    "zodiac": {
+      "base": [
+        {
+          "id": "d-only-zo-1",
+          "text": "두 사람의 띠는 그대로지만 오늘 날짜가 그 사이를 다르게 비춥니다.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-2",
+          "text": "어제와 오늘은 가까워지는 정도가 다릅니다.",
+          "tags": [
+            "distance"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-3",
+          "text": "내일은 같은 두 사람을 다른 각도에서 보게 돼요.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-4",
+          "text": "하루가 바뀌면 서로를 끌어당기는 힘의 크기도 함께 움직입니다.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-5",
+          "text": "이 각도는 오늘 하루만 유지됩니다.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "zodiac"
+        }
+      ],
+      "solo": [
+        {
+          "id": "d-only-zo-solo-1",
+          "text": "밤하늘에서 잡히는 지점은 바뀌지 않고, 오늘이 그 위를 지나는 각도만 달라집니다.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-2",
+          "text": "어제와 오늘 사이에 겉으로 드러나는 면이 바뀌었어요.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-3",
+          "text": "내일은 같은 성격이 다른 얼굴로 보일 수 있어요.",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-4",
+          "text": "하루가 넘어가면 두드러지는 부분이 다시 정해져요.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-5",
+          "text": "이 겹침은 오늘 하루에만 생깁니다.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "zodiac"
+        }
+      ]
+    },
+    "date": {
+      "base": [
+        {
+          "id": "d-only-dt-1",
+          "text": "오늘이 한 주에서 몇 번째인지는 내일이면 달라집니다.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-2",
+          "text": "요일이 같아도 앞뒤에 붙는 날들이 매번 다릅니다.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-3",
+          "text": "내일은 이 구간의 다음 칸으로 넘어갑니다.",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-4",
+          "text": "하루가 지나면 한 주의 무게중심도 같이 이동해요.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-5",
+          "text": "이 순서는 오늘 하루에만 해당됩니다.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "date"
+        }
+      ]
+    },
+    "numerology": {
+      "base": [
+        {
+          "id": "d-only-nu-1",
+          "text": "자정을 넘기면 이 값은 다음 칸으로 넘어갑니다.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-2",
+          "text": "어제 나온 값과 오늘 값은 서로 다른 칸에 있어요.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-3",
+          "text": "내일이면 오늘 뒤에 오는 값이 앞자리를 맡아요.",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-4",
+          "text": "하루가 지나면 이 칸에 다른 값이 들어섭니다.",
+          "tags": [
+            "decision"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-5",
+          "text": "태어난 날이 같아도 오늘이 바뀌면 결과가 달라집니다.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "numerology"
+        }
+      ]
+    },
+    "hour": {
+      "base": [
+        {
+          "id": "d-only-hr-1",
+          "text": "하루 안에서 무게가 실리는 시간대는 날마다 옮겨 갑니다.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-2",
+          "text": "시각이 같아도 어제와 오늘은 온도가 다릅니다.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-3",
+          "text": "내일은 좋은 구간이 앞쪽으로 당겨질 수도 있어요.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-4",
+          "text": "오늘 비워 둔 시간은 내일 같은 값이 아닙니다.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-5",
+          "text": "이 시간표는 하루가 끝나면 다시 짜입니다.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "hour"
+        }
+      ],
+      "solo": [
+        {
+          "id": "d-only-hr-solo-1",
+          "text": "자정이 지나면 그 위에 얹히는 하루가 새것으로 바뀝니다.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-2",
+          "text": "어제와 오늘이 만드는 짝은 같지 않습니다.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-3",
+          "text": "내일이면 오늘과 다른 짝이 그 위에 놓입니다.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-4",
+          "text": "하루가 넘어가면 무엇이 앞에 설지가 다시 정해져요.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-5",
+          "text": "이 만남은 오늘 하루에만 성립합니다.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "hour"
+        }
+      ]
+    },
+    "biorhythm": {
+      "base": [
+        {
+          "id": "d-only-bi-1",
+          "text": "세 곡선은 매일 조금씩 다른 높이를 지납니다.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-2",
+          "text": "몸이 그대로여도 어제와 오늘은 올라와 있는 쪽이 다릅니다.",
+          "tags": [
+            "emotion"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-3",
+          "text": "내일이면 곡선이 지금과 다른 구간으로 넘어가요.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-4",
+          "text": "하루가 지나면 마음과 몸의 간격이 다시 벌어집니다.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-5",
+          "text": "이 높이는 오늘 하루만 유지돼요.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "biorhythm"
+        }
+      ]
+    },
+    "distance": {
+      "base": [
+        {
+          "id": "d-only-di-1",
+          "text": "두 사람 사이의 폭은 날마다 다시 재집니다.",
+          "tags": [
+            "distance"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-2",
+          "text": "사이가 그대로여도 어제와 오늘은 닿는 느낌이 다릅니다.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-3",
+          "text": "내일은 오늘보다 조금 좁아지거나 넓어져 있을 거예요.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-4",
+          "text": "하루가 지나면 서로의 위치가 또 한 번 움직입니다.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-5",
+          "text": "이 폭은 오늘 잰 값이에요.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "distance"
+        }
+      ]
+    },
+    "recent": {
+      "base": [
+        {
+          "id": "d-only-re-1",
+          "text": "견주는 기준이 하루마다 한 칸씩 밀립니다.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-2",
+          "text": "어제까지와 오늘까지는 셈이 다릅니다.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-3",
+          "text": "내일은 오늘이 지난주 쪽으로 들어갑니다.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-4",
+          "text": "하루가 더해질 때마다 견줄 상대가 바뀝니다.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-5",
+          "text": "이 비교는 오늘 아침에만 성립해요.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "recent"
+        }
+      ]
+    },
+    "context": {
+      "base": [
+        {
+          "id": "d-only-co-1",
+          "text": "오늘 고른 상황과 오늘 날짜가 겹쳐야 나오는 결과예요.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-2",
+          "text": "상황을 똑같이 골라도 날이 바뀌면 다른 답이 나옵니다.",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-3",
+          "text": "내일 같은 곳에 서도 보이는 것은 달라져요.",
+          "tags": [
+            "openness"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-4",
+          "text": "하루가 지나면 이 조합은 다시 만들 수 없어요.",
+          "tags": [
+            "decision"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-5",
+          "text": "이 짝은 오늘 한 번만 맞춰집니다.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "context"
+        }
+      ]
+    },
+    "combo": {
+      "base": [
+        {
+          "id": "d-only-cb-1",
+          "text": "모인 사람이 같아도 날짜가 바뀌면 온도가 달라집니다.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-2",
+          "text": "멤버가 그대로여도 내일 다시 모이면 결과는 새로 나옵니다.",
+          "tags": [
+            "openness"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-3",
+          "text": "내일은 이 조합을 다른 눈으로 보게 됩니다.",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-4",
+          "text": "하루가 지나면 누가 가운데로 올지가 바뀝니다.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-5",
+          "text": "이 배열은 오늘 이 모임에서만 나옵니다.",
           "tags": [
             "closure"
           ],
