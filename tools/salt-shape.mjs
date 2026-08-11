@@ -91,16 +91,65 @@ export function checkShapes(root = ROOT, sites = SALT_SITES) {
 
 export const pct = (x) => `${(100 * x).toFixed(1)}%`;
 
+/**
+ * ★**`Δ` 분포 = 계산기**(2026-08-11 · 참조표를 대체한다).
+ *
+ * 히스토그램이 **4를 중심으로 완전 대칭**이라는 사실(`p3=p5 · p2=p6 · p1=p7`)이
+ * 진술을 바꿨다 — `≈4씩 전진` 이 아니라 **`Δ = 4 + (0 중심 대칭 잡음)`** 이고,
+ * `4` 는 `mod 8` 에서 **`bit2` 만 켜진 값**이다:
+ *   **날짜가 1 늘 때 해시의 `bit2` 는 항상 뒤집히고 `bit0`·`bit1` 은 거의 안 바뀐다**
+ *   = **하위 2비트가 입력의 마지막 자리에 반응하지 않는다.**
+ *
+ * 그러면 임의의 `n` 에 대해 **계산된다**:
+ *   `P(인접일 반복 | n) = Σ_{d ≡ 0 (mod n)} P(Δ = d)`
+ * → **표는 측정한 `n` 만 답하고, 분포는 모든 `n` 에 답한다.**
+ *
+ * ⚠️ 못 보는 것: 이 분포는 **날짜 접미** 입력족 전용이다. salt 모양이 바뀌면 분포부터 다시 재야 한다
+ *   (그리고 **계산값 ↔ 실측 불일치가 곧 모양 변경의 조기 경보**다).
+ */
+const DELTA_MOD = 27720; // lcm(2..12) — 실용 n 전 구간을 나눈다(840 은 9·11 을 못 나눠 '(mod 밖)' 이 났다)
+
+export function deltaHistogram({ births = 300, days = 400, mod = DELTA_MOD } = {}) {
+  const list = [];
+  const t0 = Date.UTC(2026, 0, 1);
+  for (let i = 0; i < days; i += 1) {
+    const x = new Date(t0 + i * 86400000);
+    const p = (v) => String(v).padStart(2, '0');
+    list.push(`${x.getUTCFullYear()}-${p(x.getUTCMonth() + 1)}-${p(x.getUTCDate())}`);
+  }
+  const h = new Array(mod).fill(0);
+  let n = 0;
+  for (let b = 0; b < births; b += 1) {
+    const key = `probe:p:19${70 + (b % 30)}-01-15:n${b}:`;
+    for (let i = 1; i < list.length; i += 1) {
+      const d = hashSeed(key + list[i]) - hashSeed(key + list[i - 1]);
+      h[((d % mod) + mod) % mod] += 1;
+      n += 1;
+    }
+  }
+  return { hist: h, total: n, mod };
+}
+
+/** 계산기 — 측정 없이 임의 `n` 의 인접일 반복률을 낸다(`mod` 가 `n` 의 배수일 때만 정확). */
+export function expectedRepeatRate(n, dist) {
+  if (dist.mod % n !== 0) throw new Error(`n=${n} 은 mod ${dist.mod} 를 나누지 않는다 — 분포를 다시 재라`);
+  let s = 0;
+  for (let d = 0; d < dist.mod; d += n) s += dist.hist[d];
+  return s / dist.total;
+}
+
 if (isMain(import.meta.url)) {
   const { sites, fails } = checkShapes();
   console.log(`salt 모양 등재 ${sites} 자리 · 위반 ${fails.length}`);
   for (const f of fails) console.log(`  FAIL ${f}`);
   console.log('\n`n` 별 인접일 반복률 — **`1/n` 을 가정하지 마라. 그 `n` 에서 재라.**');
-  console.log('  n │ 날짜 접미  │ 비접미(대조) │ 기대 1/n │ 값 분포 편차(접미)');
+  console.log('  n │ 날짜 접미  │ **계산기** │ 비접미(대조) │ 기대 1/n │ 값 분포 편차(접미)');
+  const dist = deltaHistogram();
   for (let n = 2; n <= 12; n += 1) {
     const a = adjacentRepeat(n, { suffix: 'date' });
     const b = adjacentRepeat(n, { suffix: 'other' });
-    console.log(` ${String(n).padStart(2)} │ ${pct(a.repeat).padStart(7)}  │ ${pct(b.repeat).padStart(8)}    │ ${pct(a.expected).padStart(6)}  │ ${pct(a.spread).padStart(5)}`);
+    const calc = dist.mod % n === 0 ? pct(expectedRepeatRate(n, dist)) : '(mod 밖)';
+    console.log(` ${String(n).padStart(2)} │ ${pct(a.repeat).padStart(7)}  │ ${calc.padStart(8)} │ ${pct(b.repeat).padStart(8)}    │ ${pct(a.expected).padStart(6)}  │ ${pct(a.spread).padStart(5)}`);
   }
   console.log('\n※ 값 분포 편차가 작으면 **어떤 값이 더 나오는 편향은 없다** — 인접일 상관만 있다는 뜻이다.');
   console.log('※ 이 표는 등재된 자리만 보지 않는다(순수 계산) — 위 `등재 N 자리` 와 별개 축이다.');
