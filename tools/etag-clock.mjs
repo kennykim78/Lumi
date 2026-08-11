@@ -16,7 +16,10 @@
  *   node tools/etag-clock.mjs                 # 등재 앵커 대조
  *   node tools/etag-clock.mjs 1785981698778073 …   # 임의 etag 변환
  */
+import { createRequire } from 'node:module';
 import { isMain } from './_is-main.mjs';
+
+const require0 = createRequire(import.meta.url);
 
 const KST = 9 * 3600e3;
 export const toKst = (etag) =>
@@ -41,7 +44,35 @@ export const COMP_HISTORY = [
   ['1785501589091876', '423,555 B', 'RC4 반영(발송 07-31 19:56:13 → +1h43m)'],
   ['1785920725487552', '434,182 B', 'turn-16 신규 아트보드 14i·14j'],
   ['1785981698778073', '434,537 B', 'RC5-1·RC6 반영(1d 표식 제거·카피 동기화·채우면 좋은 기운)'],
+  // ★4번째 칸 = **읽은 시각**(2026-08-11 신설). `etag` 는 **대상의 시계**이고 이건 **관측자의 시계**다.
+  //   인과에는 둘 다 필요하다 — 8/11 에 `H5(자기 기록을 라이브로 읽음)` 와
+  //   `H6(읽기가 저장보다 일렀음)` 를 못 가른 이유가 **앞선 읽기의 시각을 안 적어서**였다.
+  //   ⚠️ `RC5–7` 에는 이 칸이 **없다** — 계측기에 필드가 없었으므로 **소급 불가**(추정으로 채우지 않는다).
+  ['1786063467351186', '434,544 B', '08-07 스냅샷(재임포트 기준선)', '2026-08-11T02:00:12Z(직전 읽기는 시각 미기록)'],
+  ['1786412088430036', '434,324 B', 'D-R2-4·D-R2-7 교정 반영 — 회계 −220 B 정확', '2026-08-11T02:00:12Z'],
 ];
+
+/** 읽은 시각이 없는 이력 행 — **거부가 아니라 계수**다(RC5–7 은 원리적으로 못 채운다). */
+export const MISSING_READ_AT = COMP_HISTORY.filter((r) => !r[3]).length;
+
+/**
+ * ★D-4 — **추적 시작으로 새로 생긴 실패 경로**: 재임포트하고 **커밋을 잊으면 CI 가 옛 컴프로 돈다.**
+ * 어제까지 없던 조용한 실패다. 작업 트리 ↔ `HEAD` 의 스냅샷 blob 을 대조한다.
+ * ⚠️ 안 보는 것: 라이브와의 최신성(그건 `etag` 소관) · 추적 밖 백업 파일.
+ */
+export function snapshotDrift(root = '.') {
+  const { execFileSync } = require0('node:child_process');
+  const rel = '_comp-import/live-Yeona-Redesign.dc.html';
+  const run = (a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim();
+  let head, work;
+  try { head = run(['rev-parse', `HEAD:${rel}`]); }
+  catch { return { ok: false, why: `${rel} 이 HEAD 에 없다 — 추적 설정을 확인하라` }; }
+  try { work = run(['hash-object', rel]); }
+  catch { return { ok: false, why: `${rel} 이 작업 트리에 없다` }; }
+  return head === work
+    ? { ok: true, why: `스냅샷 동기(${head.slice(0, 8)})` }
+    : { ok: false, why: `**스냅샷 미커밋** — 작업 ${work.slice(0, 8)} ≠ HEAD ${head.slice(0, 8)} · 재임포트 후 커밋을 잊으면 CI 가 옛 컴프로 돈다` };
+}
 if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   if (args.length) {

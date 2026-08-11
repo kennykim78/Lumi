@@ -36,6 +36,7 @@ import { audit as axisAudit, CONDITIONAL_KNOWN as AXIS_KNOWN } from "../../../to
 import { runRitualLint, summarize as summarizeRitual } from "./ritual-lint.mjs";
 import { runTokenRoleLint, summarize as summarizeTokenRole } from "./token-role-lint.mjs";
 import { checkPolicyNotices, POLICY_COUNT, POLICY_SCAN } from "./policy-notices.mjs";
+import { snapshotDrift, MISSING_READ_AT, COMP_HISTORY } from "../../../tools/etag-clock.mjs";
 import { stripStrings } from "../../../tools/strip-strings.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -625,6 +626,18 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     else add("WARN", "golden lint",
       `${s.fail} FAIL-class · ${s.warn} WARN-class (${by}) — advisory: 레거시 소급 금지(§13-4③), 신규 셀은 golden-lint --strict`);
   }
+}
+
+// 7-b. 컴프 스냅샷 동기 + etag 읽은 시각 (D-4 · #7 · 2026-08-11)
+//   ★추적을 시작한 순간 **새 실패 경로**가 생겼다 — 재임포트하고 커밋을 잊으면 CI 가 옛 컴프로 돈다.
+//   그리고 `etag`(대상의 시계) 옆에 **읽은 시각**(관측자의 시계)이 없으면 인과를 못 가른다.
+//   읽은 시각 미기록은 **FAIL 이 아니라 계수**다 — RC5-7 은 계측기에 필드가 없어 소급 불가.
+{
+  try {
+    const d = snapshotDrift(ROOT);
+    add(d.ok ? "PASS" : "FAIL", "comp snapshot",
+      `${d.why} · etag 이력 ${COMP_HISTORY.length}행(읽은시각 미기록 ${MISSING_READ_AT} — RC5-7 소급 불가)`);
+  } catch (e) { add("FAIL", "comp snapshot", `확인 불가: ${e.message}`); }
 }
 
 // 8. COMP-PENDING commit gate — every emitted data-comp-pending="X" marker must
