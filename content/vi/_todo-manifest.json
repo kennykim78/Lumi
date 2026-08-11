@@ -325,6 +325,9 @@
       "line.rule.monthStart",
       "line.rule.personalDayPivot",
       "line.rule.weekend"
+    ],
+    "ritual.json": [
+      "cards"
     ]
   },
   "_priority": [
