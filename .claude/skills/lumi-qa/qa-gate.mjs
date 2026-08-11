@@ -37,6 +37,7 @@ import { runRitualLint, summarize as summarizeRitual } from "./ritual-lint.mjs";
 import { runTokenRoleLint, summarize as summarizeTokenRole } from "./token-role-lint.mjs";
 import { checkPolicyNotices, POLICY_COUNT, POLICY_SCAN } from "./policy-notices.mjs";
 import { snapshotDrift, MISSING_READ_AT, COMP_HISTORY } from "../../../tools/etag-clock.mjs";
+import { probe as requestProbe, REQUESTS, SNAPSHOT as REQ_SNAPSHOT } from "../../../tools/request-probe.mjs";
 import { stripStrings } from "../../../tools/strip-strings.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -638,6 +639,27 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     add(d.ok ? "PASS" : "FAIL", "comp snapshot",
       `${d.why} · etag 이력 ${COMP_HISTORY.length}행(읽은시각 미기록 ${MISSING_READ_AT} — RC5-7 소급 불가)`);
   } catch (e) { add("FAIL", "comp snapshot", `확인 불가: ${e.message}`); }
+}
+
+// 7-b. 요청 확인 문자열 — **대장이 컴프보다 뒤처졌는지**를 재임포트마다 자동으로 본다.
+//   ★근거: RC1-b·RC2-b 를 14일간 🔴 로 들고 있었는데 둘 다 도착해 있었다. 열린 요청이
+//   사실상 전부 그랬다(REQ-FEEDBACK 은 약 3주). **검사가 없는 선언 문서는 부패해도 초록이다.**
+//   판정이 아니라 **재확인 신호**라 WARN 이다 — 요청이 아직 안 온 것은 정상 상태다.
+//   ⚠️ 보는 것 = 「시안이 도착했나」뿐. **「우리가 그렇게 그렸나」(구현 착지)는 다른 축이고 안 본다.**
+{
+  try {
+    const p = join(ROOT, REQ_SNAPSHOT);
+    if (!existsSync(p)) add("SKIP", "request probe", `스냅샷 부재(${REQ_SNAPSHOT})`);
+    else {
+      const rows = requestProbe(readFileSync(p, "utf8"));
+      const unmet = rows.filter((r) => !r.met);
+      const old = rows.filter((r) => r.met && r.sent < "2026-08-01");
+      add(unmet.length ? "WARN" : "PASS", "request probe",
+        `요청 ${REQUESTS.length} · 반영 ${rows.length - unmet.length} · 미반영 ${unmet.length}`
+        + `${unmet.length ? ` (${unmet.map((r) => r.id).join(", ")})` : ""}`
+        + ` · 소급 등재 ${old.length}건 — **시안 도착만 본다(구현 착지는 다른 축)**`);
+    }
+  } catch (e) { add("FAIL", "request probe", `확인 불가: ${e.message}`); }
 }
 
 // 8. COMP-PENDING commit gate — every emitted data-comp-pending="X" marker must
