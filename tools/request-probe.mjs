@@ -36,6 +36,8 @@ export const SNAPSHOT = '_comp-import/live-Yeona-Redesign.dc.html';
 export const REQUESTS = [
   { id: 'RC8-1', what: '13a 스킵 컨트롤', needle: '카드 없이', expect: 'present', asOf: '2026-08-11', sent: '2026-08-11' },
   { id: 'RC8-2', what: '13b 하단 CTA 2개 유지 여부', needle: '이 카드 저장', expect: 'present', asOf: '2026-08-11', sent: '2026-08-11' },
+  // ★통보(요청 아님) — 시안이 오면 present 로 뒤집힌다. 안 와도 정상이다.
+  { id: 'RC8-3', what: '1d fold 리추얼 진입 카드 시안', needle: '카드 한 장 뽑기', expect: 'present', asOf: '2026-08-11', sent: '2026-08-11' },
   // ── 아래는 **이번에 도착이 확인된 것들**(소급 등재 · 다음 재임포트부터 자동 감시) ──
   { id: 'RC1-b-1', what: '1d fold 라벨', needle: '오늘의 나, 더 자세히', expect: 'present', asOf: '2026-08-11', sent: '2026-07-28' },
   // ★니들이 넓으면 무관한 자리를 센다(형태 기반 표 ② 접두 오통과의 문자열 판). `exclude` 로 좁힌다 —

@@ -1131,19 +1131,21 @@
   "ritual": {
     "cardAria": "[VI-TODO] {n}번째 카드",
     "continue": "[VI-TODO] 이어서 보기",
+    "doneSub": "[VI-TODO] 오늘 고른 카드예요.\n다시 뽑는 건 내일부터 할 수 있어요.",
+    "doneTitle": "[VI-TODO] 오늘은 이미 뽑았어요",
+    "foldEntry": "[VI-TODO] 오늘의 카드 한 장 뽑기",
+    "foldEntrySub": "[VI-TODO] 세 장 중에 마음이 가는 쪽으로",
     "oneCard": "[VI-TODO] 오늘의 한 장",
     "open": "[VI-TODO] 이 카드 열기",
     "pickSub": "[VI-TODO] 고민하지 말고, 지금 눈이 먼저 간 쪽으로",
     "pickTitle": "[VI-TODO] 마음이 가는 카드를 한 장 골라요",
+    "reopen": "[VI-TODO] 오늘 카드 다시 보기",
     "sameBack": "[VI-TODO] 셋 다 같은 뒷면이에요. 고른 순서만 오늘의 것이 돼요",
     "skip": "[VI-TODO] 카드 없이 오늘 보기",
     "thisOne": "[VI-TODO] 이걸로",
     "today": "[VI-TODO] 오늘",
-    "doneTitle": "[VI-TODO] 오늘은 이미 뽑았어요",
-    "doneSub": "[VI-TODO] 오늘 고른 카드예요.\n다시 뽑는 건 내일부터 할 수 있어요.",
-    "tomorrowOpens": "[VI-TODO] 내일 새 카드가 열려요",
-    "reopen": "[VI-TODO] 오늘 카드 다시 보기",
-    "tomorrowAgain": "[VI-TODO] 다시 뽑기는 내일부터"
+    "tomorrowAgain": "[VI-TODO] 다시 뽑기는 내일부터",
+    "tomorrowOpens": "[VI-TODO] 내일 새 카드가 열려요"
   },
   "stage": {
     "title": "[VI-TODO] 오늘 궁금한 건?",

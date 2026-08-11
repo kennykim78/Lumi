@@ -19,7 +19,7 @@
       },
       {
         "heading": "[VI-TODO] 4. Lưu trữ và hủy dữ liệu",
-        "body": "[VI-TODO] Dữ liệu phòng tiệc tự động xóa sau một thời gian (hủy tự động khi phòng hết hạn). Dữ liệu lưu trên thiết bị (ngày sinh, biệt danh, người đã lưu, lịch sử) có thể tự xóa qua chức năng 'Xóa dữ liệu của tôi' trong Cài đặt, đồng thời yêu cầu xóa dữ liệu liên quan đã gửi lên máy chủ. Nếu đổi thiết bị hoặc xóa bộ nhớ trình duyệt, người đã lưu, lịch sử và báo cáo đã mua sẽ không được chuyển sang thiết bị mới (thiết bị mới dùng mã định danh ẩn danh mới nên không có cách khôi phục)."
+        "body": "[VI-TODO] Dữ liệu phòng tiệc tự động xóa sau một thời gian (hủy tự động khi phòng hết hạn). Dữ liệu lưu trên thiết bị (ngày sinh, biệt danh, người đã lưu, lịch sử) có thể tự xóa qua chức năng 'Xóa dữ liệu của tôi' trong Cài đặt, đồng thời yêu cầu xóa dữ liệu liên quan đã gửi lên máy chủ. Nếu đổi thiết bị hoặc xóa bộ nhớ trình duyệt, người đã lưu, lịch sử và báo cáo đã mua sẽ không được chuyển sang thiết bị mới (thiết bị mới dùng mã định danh ẩn danh mới nên không có cách khôi phục). [VI-TODO] 또한 새 익명 식별자가 발급되므로, 같은 날 다시 열어도 궁합·오늘의 카드 결과가 이전과 달라질 수 있습니다."
       },
       {
         "heading": "[VI-TODO] 5. Cung cấp cho bên thứ ba",

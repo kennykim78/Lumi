@@ -13,17 +13,27 @@
  *   그래서 **대상 N 을 찍는다**(「린트 헤더에 대상 N」의 실렌더 판본).
  *
  * ⚠️ **이 검사가 보는 것과 안 보는 것**:
- *   본다   `web/app.js resolve()` 의 `case '<seg>'` 라우트 ↔ 상시 하네스 소스의 `'#/...'` 리터럴.
- *   안 본다 ① 하네스가 그 라우트에서 **무엇을 검사하는지**(도는 것과 재는 것은 다르다)
+ *   본다   ① `web/app.js resolve()` 의 `case '<seg>'` 라우트 ↔ 상시 하네스 소스의 `'#/...'` 리터럴
+ *          ② **진입 링크 수** — 제품 코드(`web/**`)에서 그 라우트로 **가는** 코드가 몇 개인가.
+ *
+ * ★★**표 ㉑ — 라우트가 존재하는 것과 사용자가 도달하는 것은 다른 사건이다** (2026-08-11 신설).
+ *   표 ⑳(검사가 그 실행 경로를 안 탄다)의 **형제가 아니라 별항**이다 — ⑳ 은 **검사 쪽**,
+ *   ㉑ 은 **제품 쪽**이다. **라우트는 URL 을 아는 사람을 위한 것이고, 진입점은 모르는 사람을 위한 것이다.**
+ *   층이 셋이다: ① 라우트가 있다 ② 하네스가 돈다 ③ **사용자가 도달한다**.
+ *   실물(2026-08-11): `#/ritual` 이 ①②는 초록인데 ③이 **0** 이었다 — 언급 2곳이 **전부 주석**이었다.
+ *   그래서 진입 링크를 셀 때 **주석을 지우고 센다**(`stripComments` 재사용) · **제외 개수를 출력한다**.
+ *   안 본다 ⓪ 진입 링크가 **실제로 눌리는가**(조건부 렌더·플래그·죽은 분기는 안 본다 — 개수는 **상한**이다)
+ *          ① 하네스가 그 라우트에서 **무엇을 검사하는지**(도는 것과 재는 것은 다르다)
  *          ② 쿼리·세그먼트 변형(`?s=work` · `/people/:id`)의 개별 커버리지
  *          ③ 변수로 조립한 라우트 ④ 화면 안의 **상태 분기**(뽑기 전/후 같은 것) — 라우트 단위만 본다.
  *
  *   node tools/render-coverage.mjs
  */
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { isMain } from './_is-main.mjs';
+import { stripComments } from './strip-strings.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
@@ -63,12 +73,45 @@ export function harnessRoutes(root = ROOT, files = HARNESSES) {
   return { hit, scanned };
 }
 
+/** 제품 코드(web/**)에서 그 라우트로 **가는** 코드 수. ★주석은 지우고 센다(실물이 전부 주석이었다). */
+export function entryLinks(root = ROOT) {
+  const acc = new Map();
+  let stripped = 0, files = 0;
+  const walk = (d) => {
+    if (!existsSync(d)) return;
+    for (const e of readdirSync(d)) {
+      const q = join(d, e);
+      if (statSync(q).isDirectory()) { walk(q); continue; }
+      if (!/\.js$/.test(e) || /\.test\.js$/.test(e)) continue;
+      files += 1;
+      const raw = readFileSync(q, 'utf8');
+      // ★폴백 금지 — 파서가 못 읽으면 **터진다**(조용한 오답이 거짓 초록을 만든다).
+      const src = stripComments(raw, q);
+      // ★`stripComments` 는 **길이를 보존하며 공백으로 치환**한다 — 길이 차로 세면 항상 0 이다
+      //   (첫 판에 그렇게 재서 `주석 제거 0` 이라 찍혔다). **지워진 참조 수**를 센다.
+      const before = (raw.match(/['"`]#\/[a-z0-9-]*/g) || []).length;
+      const after = (src.match(/['"`]#\/[a-z0-9-]*/g) || []).length;
+      stripped += before - after;
+      for (const m of src.matchAll(/['"`]#\/([a-z0-9-]*)/g)) {
+        const seg = m[1];
+        acc.set(seg, (acc.get(seg) || 0) + 1);
+      }
+    }
+  };
+  walk(join(root, 'web'));
+  return { acc, files, stripped };
+}
+
 export function coverage(root = ROOT) {
   const routes = appRoutes(readFileSync(join(root, 'web/app.js'), 'utf8'));
   const { hit, scanned } = harnessRoutes(root);
   const covered = routes.filter((r) => hit.has(r));
   const uncovered = routes.filter((r) => !hit.has(r));
-  return { routes, covered, uncovered, hit, scanned };
+  const { acc, files, stripped } = entryLinks(root);
+  // 홈('')은 부팅 기본 경로라 링크가 없어도 도달한다 — **예외를 목록으로 적고 센다**.
+  const LINK_EXEMPT = [''];
+  const noEntry = routes.filter((r) => !LINK_EXEMPT.includes(r) && !(acc.get(r) > 0));
+  return { routes, covered, uncovered, hit, scanned, links: acc, noEntry, linkFiles: files, stripped, exempt: LINK_EXEMPT };
 }
 
 if (isMain(import.meta.url)) {
@@ -76,6 +119,9 @@ if (isMain(import.meta.url)) {
   console.log(`실렌더 커버리지 — 라우트 ${c.routes.length} · 상시 하네스 ${c.scanned}개`
     + ` · **도는 것 ${c.covered.length} · 안 도는 것 ${c.uncovered.length}**`);
   for (const r of c.uncovered) console.log(`  ⚑ #/${r} — 어느 상시 하네스도 안 돈다`);
+  console.log(`진입 링크(표 ㉑) — web/ ${c.linkFiles}파일(주석 안 참조 ${c.stripped}건 제외) · 면제 ${c.exempt.length}(홈)`
+    + ` · **진입 0인 라우트 ${c.noEntry.length}**`);
+  for (const r of c.noEntry) console.log(`  ⚑ #/${r} — 라우트는 있는데 **가는 코드가 0**(사용자는 URL 을 쳐야 한다)`);
   console.log('\n※ **도는 것과 재는 것은 다르다** — 이 수는 「진입이 되는가」의 상한이지 검사 품질이 아니다.');
   process.exit(0);   // 재확인 신호 — 빨갛게 만들지 않는다
 }

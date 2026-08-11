@@ -1446,9 +1446,32 @@ function tarotFoldCard(birth, date, pack) {
  * fold ④ 대체 — 그날 뽑은 **리추얼 카드**. 안 뽑았거나 팩이 없으면 `null`(호출부가 타로로 폴백).
  * 표시는 카드 이름 한 줄뿐이다 — 관찰문 전문은 `#/ritual` 소관(같은 문장을 두 곳에 안 쓴다).
  */
-function ritualFoldCard(date, ritualPack) {
+function ritualFoldCard(date, ritualPack, onGo) {
   const done = getRitual(date);
-  if (!done || !done.picked || !ritualPack) return null;
+  // ★D-R2-1 조건 1 이행(2026-08-11) — **「fold 타로가 빠진 자리 처분」**.
+  //   원문은 「대체」였는데 첫 구현이 **덧씌움**(뽑은 날만)이라 **안 뽑은 날 그 자리가 비어 있었다**.
+  //   그래서 `#/ritual` 진입점이 **0** 이었다(라우트만 있고 사용자는 못 갔다 · 표 ㉑).
+  //   → 처분: **안 뽑음 = 리추얼 진입**(비우지 않는다) · **스킵 = 기존 타로**(오늘 리추얼을 안 하기로 한 것).
+  //   새 UI 를 만들지 않는다 — **같은 fold 카드 골격에 상태 하나**만 더한다.
+  if (!ritualPack) return null;
+  if (!done) {
+    const wrap = el('div', 'today-fold__tarot tap');
+    wrap.setAttribute('role', 'button');
+    wrap.setAttribute('tabindex', '0');
+    const visual = el('div', 'today-fold__tarot-visual');
+    visual.setAttribute('aria-hidden', 'true');
+    wrap.appendChild(visual);
+    const body = el('div', 'today-fold__tarot-body stack--tight');
+    body.appendChild(el('div', 'today-fold__mini-eyebrow t-caption', t('ritual.oneCard')));
+    body.appendChild(el('div', 'today-fold__tarot-name t-body', t('ritual.foldEntry')));
+    body.appendChild(el('p', 't-caption t-muted', t('ritual.foldEntrySub')));
+    wrap.appendChild(body);
+    const go = () => onGo && onGo();
+    wrap.addEventListener('click', go);
+    wrap.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    return wrap;
+  }
+  if (!done.picked) return null;   // 스킵한 날 = 기존 타로(폴백)
   const card = ritualPack.cards.find((x) => x && x.id === done.picked);
   if (!card) return null;
   const wrap = el('div', 'today-fold__tarot');
@@ -1484,7 +1507,7 @@ function genericTodayFold(birth, date, packs) {
   body.appendChild(row2);
   // ★충돌 13b① — **같은 날 카드가 둘이면 안 된다.** 리추얼을 뽑은 날은 그 카드가 정본이고,
   //   안 뽑은 날에만 종전 `drawTarot(birth,date)` 가 그린다(뽑기 전 사용자 = 렌더 바이트 동일).
-  const _rit = ritualFoldCard(date, packs.ritualPack);
+  const _rit = ritualFoldCard(date, packs.ritualPack, () => { location.hash = '#/ritual'; });
   body.appendChild(_rit || tarotFoldCard(birth, date, packs.tarotPack));
   body.appendChild(el('p', 'today-fold__note t-caption t-faint', t('today.foldNote')));
   d.appendChild(body);

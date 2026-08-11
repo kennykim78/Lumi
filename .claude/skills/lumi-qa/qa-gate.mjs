@@ -670,9 +670,13 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
 {
   try {
     const c = renderCoverage(ROOT);
-    add(c.uncovered.length ? "FAIL" : "PASS", "render coverage",
-      `라우트 ${c.routes.length} · 상시 하네스 ${c.scanned} · 도는 것 ${c.covered.length}`
-      + ` · **안 도는 것 ${c.uncovered.length}**${c.uncovered.length ? ` (${c.uncovered.map((r) => "#/" + r).join(", ")})` : ""}`);
+    // ★층이 셋이다 — ①라우트가 있다 ②하네스가 돈다 ③**사용자가 도달한다**(표 ㉑).
+    //   ①②만 재던 첫 판이 초록이었는데 `#/ritual` 진입점이 0 이었다(언급 2곳이 전부 주석).
+    const bad = c.uncovered.length + c.noEntry.length;
+    add(bad ? "FAIL" : "PASS", "render coverage",
+      `라우트 ${c.routes.length} · 하네스 ${c.scanned} · 안 도는 것 ${c.uncovered.length}`
+      + ` · **진입 링크 0 인 라우트 ${c.noEntry.length}**(주석 안 참조 ${c.stripped}건 제외 · 홈 면제)`
+      + `${bad ? ` → ${[...c.uncovered, ...c.noEntry].map((r) => "#/" + r).join(", ")}` : ""}`);
   } catch (e) { add("FAIL", "render coverage", `확인 불가: ${e.message}`); }
 }
 
