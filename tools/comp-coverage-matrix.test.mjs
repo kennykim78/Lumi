@@ -184,14 +184,18 @@ test('R2 기본값은 미검토 — 선언 없는 아트보드는 전부 미검�
     assert.equal(r.review, '미검토', `${r.art} 가 선언 없이 ${r.review}`);
   }
   // 현재 선언은 13d 하나 — 늘어나면 이 수를 같이 올려라(조용히 늘지 않게).
-  assert.deepEqual(Object.keys(ART_REVIEW), ['13d']);
-  assert.equal(reviewCounts(rows)['미검토'], 71 - 1);
+  // 2026-08-11 R2 등재 — 13a·13b·13c·13e 계약 검토 '통과'(라이브 재임포트로 재확인 후).
+  assert.deepEqual(Object.keys(ART_REVIEW), ['13d', '13a', '13b', '13c', '13e']);
+  assert.equal(reviewCounts(rows)['미검토'], 71 - 5);   // 13d + R2 4장이 검토됨
 });
 
 test('R3 웨이브 게이트 — 통과가 아니면 전부 막는다(미검토·충돌 둘 다)', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
   const { rows } = matrix(LIVE);
+  // 2026-08-11 — R2 4장이 '통과'가 되어 **게이트가 열렸다**(0 막힘).
+  //   이 수를 0으로 내리면서 아래 뮤테이션이 살아 있는지 같이 본다 —
+  //   게이트가 '열렸다'는 것과 '검사가 죽었다'는 것은 구별돼야 한다.
   const r2 = waveReviewGate('R2', rows);
-  assert.equal(r2.length, 4);                        // 13a·13b·13c·13e = 미검토
+  assert.equal(r2.length, 0);
   assert.ok(r2.every((m) => m.includes('착수 불가')));
   // 13d 는 전 문장 검토 완료 + 충돌 3건 전부 닫힘 → '통과' → R1 열림.
   assert.deepEqual(waveReviewGate('R1', rows), []);
@@ -221,8 +225,11 @@ test('R5 이력 축은 검토 합에 섞이지 않는다(직교 항등)', { skip
   const rc = reviewCounts(rows), cc = conflictCounts(rows);
   assert.equal(REVIEWS.reduce((n, k) => n + rc[k], 0), rows.length); // 검토 합 = 71
   assert.equal(cc.total, cc.closed + cc.open);
-  assert.equal(cc.total, 4);
-  assert.equal(cc.open, 0, '열린 충돌 0 — 닫혔어도 total 은 줄지 않는다');
+  // 4 → 22: R2 4장의 충돌 이력 18건이 등재됐다. **이력은 지워지지 않는다**(닫혀도 total 유지).
+  assert.equal(cc.total, 22);
+  // ★열린 18 = R2 4장의 미판정 충돌. 착수 회차 안에서 판정한다(웨이브당 발견 수에 포함).
+  //   `--wave R2` 게이트는 **review 상태**로 열린다 — 이력은 직교 축이라 게이트를 막지 않는다.
+  assert.equal(cc.open, 18, '열린 충돌은 R2 판정 대기분 — 0이 되면 그때 이 수를 내린다');
   assert.ok(!REVIEWS.includes('해소'), "'해소'는 검토 상태가 아니라 이력이다");
 });
 
