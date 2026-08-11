@@ -88,7 +88,7 @@ import { mountTodayEntry } from './screens/today-entry.js';
 import { mountReportPreview } from './screens/report-preview.js';
 import { mountReportArchive } from './screens/report-archive.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
-import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, loadLeadPack, getPackVersion } from './contentClient.js';
+import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, loadLeadPack, loadRitualPack, getPackVersion } from './contentClient.js';
 import { memo } from './engineCache.js';
 import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, getSelfGender, setSelfGender, clearSelfMemory, getAnonId } from './identity.js';
 import { computeNumerology, computeSuri, nameSchemeOf, personalDayNumber } from './numerology.js';
@@ -163,7 +163,10 @@ import {
   isError as isReportError,
 } from './reportClient.js';
 import { saveReport, latestReport, clearReports } from './reportsStore.js';
-import { clearRitual } from './ritualStore.js';
+import { clearRitual, getRitual, setRitual } from './ritualStore.js';
+import { drawDeck, drawLine } from './ritualDeck.js';
+import { mountRitualPick } from './screens/ritual-pick.js';
+import { mountRitualCard } from './screens/ritual-card.js';
 import { exportLocalData } from './dataExport.js';
 import {
   createShare,
@@ -1437,6 +1440,26 @@ function tarotFoldCard(birth, date, pack) {
  * @param {{sajuPack:object, numerologyPack:object, starPack:object, tarotPack:object}} packs
  * @returns {HTMLElement} details.today-fold(기본 접힘)
  */
+/**
+ * fold ④ 대체 — 그날 뽑은 **리추얼 카드**. 안 뽑았거나 팩이 없으면 `null`(호출부가 타로로 폴백).
+ * 표시는 카드 이름 한 줄뿐이다 — 관찰문 전문은 `#/ritual` 소관(같은 문장을 두 곳에 안 쓴다).
+ */
+function ritualFoldCard(date, ritualPack) {
+  const done = getRitual(date);
+  if (!done || !done.picked || !ritualPack) return null;
+  const card = ritualPack.cards.find((x) => x && x.id === done.picked);
+  if (!card) return null;
+  const wrap = el('div', 'today-fold__tarot');
+  const visual = el('div', 'today-fold__tarot-visual');
+  visual.setAttribute('aria-hidden', 'true');
+  wrap.appendChild(visual);
+  const body = el('div', 'today-fold__tarot-body stack--tight');
+  body.appendChild(el('div', 'today-fold__mini-eyebrow t-caption', t('ritual.oneCard')));
+  body.appendChild(el('div', 'today-fold__tarot-name t-body', card.name));
+  wrap.appendChild(body);
+  return wrap;
+}
+
 function genericTodayFold(birth, date, packs) {
   const d = document.createElement('details');
   d.className = 'today-fold';
@@ -1457,7 +1480,10 @@ function genericTodayFold(birth, date, packs) {
   row2.appendChild(numerologyFoldCard(birth, date, packs.numerologyPack));
   row2.appendChild(starsignFoldCard(birth, date, packs.starPack));
   body.appendChild(row2);
-  body.appendChild(tarotFoldCard(birth, date, packs.tarotPack));
+  // ★충돌 13b① — **같은 날 카드가 둘이면 안 된다.** 리추얼을 뽑은 날은 그 카드가 정본이고,
+  //   안 뽑은 날에만 종전 `drawTarot(birth,date)` 가 그린다(뽑기 전 사용자 = 렌더 바이트 동일).
+  const _rit = ritualFoldCard(date, packs.ritualPack);
+  body.appendChild(_rit || tarotFoldCard(birth, date, packs.tarotPack));
   body.appendChild(el('p', 'today-fold__note t-caption t-faint', t('today.foldNote')));
   d.appendChild(body);
   return d;
@@ -2385,7 +2411,7 @@ function renderToday() {
     // W1-4: 콘텐츠 팩을 Promise.all 로 병렬 로드(기존 순차 await 워터폴 제거). 각 도메인
     // 독립 graceful — 404/빈이면 엔진이 빈 fragment/분포/섹션으로 폴백(회귀 0). scenario 는
     // bored/work 분기에서만 쓰지만 미리 병렬 로드(캐시 히트 시 무비용·워터폴 0).
-    const [pack, sajuPack, starPack, zodiacPack, tarotPack, numerologyPack, scenarioPack, discoveryPack, leadPack] =
+    const [pack, sajuPack, starPack, zodiacPack, tarotPack, numerologyPack, scenarioPack, discoveryPack, ritualPack, leadPack] =
       await Promise.all([
         loadFortunePack(language),
         loadSajuPack(language),
@@ -2395,6 +2421,7 @@ function renderToday() {
         loadNumerologyPack(language),
         loadScenarioPack(language),
         loadDiscoveryPack(language), // CW-C W-B: 왜? 접기 · 내일 예고(404 → null → 블록 생략)
+        loadRitualPack(language), // W3 충돌 13b①: 뽑은 날은 fold 타로를 리추얼 카드로 대체
         // R1 W3: L1 리드 팩. **소비는 today 분기 전속**이지만 로드는 여기서 병렬로 한다
         //   (분기 안에서 await 하면 워터폴). 3b 는 이 값을 읽지 않으므로 렌더 바이트 동일.
         loadLeadPack(language),
@@ -2557,7 +2584,7 @@ function renderToday() {
       });
       // 심심 진입만 저장 CTA 보존(직접 #/today 는 컴프 1d 순수 유지 — selfSavedHint 자체가 self 없으면 null).
       const save = situation === 'bored' ? soloSaveCta() : null;
-      const fold = genericTodayFold(birth, date, { sajuPack, numerologyPack, starPack, tarotPack });
+      const fold = genericTodayFold(birth, date, { sajuPack, numerologyPack, starPack, tarotPack, ritualPack });
       // CW-C: 앵커(A안) — 모듈 히어로 h1[data-anchor] 을 종이 톤으로 강조 + 캡션(문장 복제 0).
       anchorIn(moduleEl);
       // C-2 밀도(하이브리드): 히어로 근거 접기는 화면당 **1개**. genericTodayFold 안의 근거성
@@ -7564,6 +7591,45 @@ function parseQuery(queryStr) {
   }
 }
 
+/**
+ * 리추얼 — 하루 한 장(컴프 13a 고르기 → 13b 결과).
+ *
+ * 충돌 판정 반영: ①스킵 상시(계약 ③) ②비복원 추출 ③별도 라우트 ④CTA 1개(저장은 R5) ⑤이어서 보기→`#/today`.
+ * 하루 고정은 `ritualStore.setRitual` 이 소유한다(이미 있으면 덮어쓰지 않는다 = 재선택 불가).
+ * 팩 404 → `#/today` 로 되돌린다(막다른 길 0).
+ */
+function renderRitual() {
+  const wrap = el('div', 'screen');
+  const date = todayStr();
+  const birth = getSelfBirth() || getAnonId();
+  const toToday = () => { location.hash = '#/today'; };
+
+  loadRitualPack(getLanguage()).then((pack) => {
+    if (!pack) { toToday(); return; }
+    const cards = pack.cards;
+    const showCard = (cardId, slot) => {
+      const card = cards.find((x) => x && x.id === cardId) || cards[0];
+      const lines = Array.isArray(card.lines) && card.lines.length ? card.lines : [''];
+      const line = lines[drawLine(birth, date, card.id, slot, lines.length)];
+      mountRitualCard(wrap, { name: card.name, line }, { onContinue: toToday });
+    };
+    const done = getRitual(date);
+    if (done && done.picked) { showCard(done.picked, done.slot || 0); return; }
+    const deck = drawDeck(birth, date, cards.length);
+    mountRitualPick(wrap, {}, {
+      onBack: toToday,
+      onSkip: () => { setRitual(date, { picked: '', slot: -1, skipped: true }); toToday(); },
+      onOpen: (slot) => {
+        const cardId = cards[deck[slot]].id;
+        setRitual(date, { picked: cardId, slot });
+        showCard(cardId, slot);
+      },
+    });
+  }).catch(toToday);
+
+  return wrap;
+}
+
 function resolve(hash) {
   const full = (hash || '#/').replace(/^#/, '') || '/';
   // 쿼리 분리(#/curious?p=<id>) — 다른 라우트는 '?' 없어 회귀 0. path 만 세그먼트 분해.
@@ -7606,6 +7672,10 @@ function resolve(hash) {
       return () => renderReportArchive();
     case 'history':
       return () => renderHistory(seg[1]); // 지난 모임 상세(:roomId)
+    case 'ritual':
+      // DW-2R W3 · 컴프 13a/13b. **별도 라우트**가 충돌 13a③(선택 2탭) 판정이다 —
+      // 1d 진입 모듈 칩과 같은 표면에 뜨지 않아 계약 ④(표면당 선택 1개)를 지킨다.
+      return () => renderRitual();
     case 'settings':
       return () => renderSettings();
     case 'legal':

@@ -31,10 +31,12 @@ test('베이스라인 — 아트보드 71 · FAIL 0 · 상태 개수 절대수',
   assert.equal(rows.length, 71);
   const c = counts(rows);
   // 2026-08-10 델타: 13d 가 E버킷 → 미이식(DW-2R R1 W3 C2 — 컴포넌트/토큰/콘텐츠 착지).
-  //   미이식 16→17 · 미구현 21→20. **웨이브가 착지하면 이 두 수가 움직인다** — 갱신 사유를 여기 적는다.
+  //   미이식 16→17 · 미구현 21→20.
+  // 2026-08-11 델타: 13a·13b 가 E버킷 → 미이식(DW-2R R2 W3 — `#/ritual` 라우트 착지).
+  //   미이식 17→19 · 미구현 20→18. **웨이브가 착지하면 이 두 수가 움직인다** — 갱신 사유를 여기 적는다.
   assert.deepEqual(
     { 구현됨: c['구현됨'], 미이식: c['미이식'], 미구현: c['미구현'], superseded: c['superseded'], 비화면: c['비화면'] },
-    { 구현됨: 32, 미이식: 17, 미구현: 20, superseded: 1, 비화면: 1 },
+    { 구현됨: 32, 미이식: 19, 미구현: 18, superseded: 1, 비화면: 1 },
   );
   assert.equal(rows.filter((r) => r.status === '미등재').length, 0);
 });
@@ -60,9 +62,12 @@ test('M2 신규 아트보드 도착 → 미등재 FAIL (사고 재현)', { skip:
 
 /** M3 — '미구현' 선언인데 impl 이 붙어 있다(선언 자체가 모순). */
 test('M3 미구현 + impl → 선언 모순 FAIL', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
-  const mutated = ART_STATUS.map((s) => (s.art === '13a' ? { ...s, impl: 'web/app.js' } : s));
+  // ★대상은 **지금 미구현인** 아트보드여야 한다 — 13a 는 W3 에서 미이식으로 올라갔다(고정 id 금지).
+  const target = ART_STATUS.find((x) => x.status === '미구현');
+  assert.ok(target, '미구현이 0 이면 이 뮤테이션은 성립하지 않는다 — 검사를 지워라');
+  const mutated = ART_STATUS.map((s) => (s.art === target.art ? { ...s, impl: 'web/app.js' } : s));
   const { fails } = matrix(LIVE, mutated);
-  assert.equal(fails.filter((f) => f.includes('13a') && f.includes('선언 모순')).length, 1, fails.join(' / '));
+  assert.equal(fails.filter((f) => f.includes(target.art) && f.includes('선언 모순')).length, 1, fails.join(' / '));
 });
 
 /** M4 — impl 경로가 실재하지 않는다("모르면 터진다" — 조용한 0 매치 금지). */
@@ -108,7 +113,7 @@ test('M8 미구현 20개의 증거 최대치가 상한 이하 — 자동분류 �
   // 2026-08-10: 21→20(13d 착지). ★이 축이 **실제로 발동해서** 옮긴 것이다 —
   //   i18n 에 엔진 표시명 4 + 풀 캡션 1 이 들어오자 13d 증거가 5 로 상한 2를 넘어 FAIL 했다.
   //   즉 이 숫자 갱신은 "테스트를 맞춘 것"이 아니라 **검사가 일을 한 결과**다.
-  assert.equal(e.length, 20);
+  assert.equal(e.length, 18);   // W3 에서 13a·13b 착지(20→18)
   const max = Math.max(...e.map((r) => r.hits));
   assert.equal(max, 2);
   assert.ok(max <= E_EVIDENCE_MAX, `실측 최대 ${max} > 상한 ${E_EVIDENCE_MAX}`);
@@ -227,9 +232,12 @@ test('R5 이력 축은 검토 합에 섞이지 않는다(직교 항등)', { skip
   assert.equal(cc.total, cc.closed + cc.open);
   // 4 → 22: R2 4장의 충돌 이력 18건이 등재됐다. **이력은 지워지지 않는다**(닫혀도 total 유지).
   assert.equal(cc.total, 22);
-  // ★열린 18 = R2 4장의 미판정 충돌. 착수 회차 안에서 판정한다(웨이브당 발견 수에 포함).
+  // ★열린 충돌 = R2 미판정분. 착수 회차 안에서 판정한다(웨이브당 발견 수에 포함).
   //   `--wave R2` 게이트는 **review 상태**로 열린다 — 이력은 직교 축이라 게이트를 막지 않는다.
-  assert.equal(cc.open, 18, '열린 충돌은 R2 판정 대기분 — 0이 되면 그때 이 수를 내린다');
+  // 2026-08-11 델타: W3 에서 13a 3건·13b 5건을 **판정하고 구현까지 착지** → 18→10.
+  //   13c·13e 10건은 **판정만 등재**하고 closed 는 유지한다 — 판정과 착지는 다른 축이고,
+  //   닫는 것은 화면이 실제로 그렇게 그려진 뒤다(선언 부패 방지).
+  assert.equal(cc.open, 10, '열린 충돌은 13c·13e 판정 등재분 — 렌더가 착지하면 그때 닫는다');
   assert.ok(!REVIEWS.includes('해소'), "'해소'는 검토 상태가 아니라 이력이다");
 });
 
@@ -248,10 +256,10 @@ test('R6 웨이브 배정이 E버킷을 전부 덮는가 — 미배정 0 · 착�
   const assigned = new Set(Object.values(WAVE_ARTBOARDS).flat());
   const byArt = new Map(rows.map((r) => [r.art, r]));
   const e = rows.filter((r) => r.status === '미구현').map((r) => r.art);
-  assert.equal(e.length, 20);
+  assert.equal(e.length, 18);   // W3 에서 13a·13b 착지(20→18)
   assert.deepEqual(e.filter((a) => !assigned.has(a)), [], '배정 없는 E버킷 아트보드 = 0');
   const landed = [...assigned].filter((a) => !e.includes(a));
-  assert.deepEqual(landed, ['13d'], `착지분 ${landed.length}건 — 늘어나면 여기 같이 적는다`);
+  assert.deepEqual(landed, ['13d', '13a', '13b'], `착지분 ${landed.length}건 — 늘어나면 여기 같이 적는다`);
   for (const a of landed) {
     const r = byArt.get(a);
     assert.ok(r, `${a} 행이 없다`);

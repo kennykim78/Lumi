@@ -282,6 +282,21 @@
   --share-mascot-partner-cheek: #5FA98D; /* 6h·6i 쌍 마스코트 우측(상대) 볼 */
   --room-qr-box-border:      #F1EEE8; /* 6c 참여 QR 흰 박스 외곽(카드보다 한 단계 옅음) */
   --party-muted-text:        #96835F; /* 6b 파티 칩 텍스트·소환 캡션(피치 배경 위 뮤트 톤) */
+
+  /* ── §2.15 리추얼 카드 seam (컴프 13a/13b 값 전사 · DW-2R W3) ──────────
+     역할 = 하루 한 장 카드의 **뒷면/앞면 표면**. §9 색 역할 분리의 **네 번째 역할**이다 —
+     band(상태·차트) / situation(공간·배경) / mascot(일러스트) 어디도 아니다.
+     ★ 값이 --report-icon-lilac-* · --curious-accent-fg(#7C74A8) · --illus-number-label 과
+       겹치는 자리가 있어도 **재사용하지 않는다**(교차 역할 참조 금지 — `--mascot-star` 선례).
+       리추얼 카드는 리포트 구획 표식도 6f 라벨도 아니다. */
+  --ritual-back-from:    #EFEBF8; /* 13a 뒷면 그라데이션 시작(셋 다 동일 — 캡션 계약) */
+  --ritual-back-to:      #DCD5F0; /* 13a 뒷면 그라데이션 끝 */
+  --ritual-back-border:  #D3CBEA; /* 13a 뒷면 1px 외곽 */
+  --ritual-accent:       #7C74A8; /* 13a 선택 2px 보더·"이걸로" 배지·CTA · 13b 라벨 */
+  --ritual-dash:         #CFC7E8; /* 13a 뒷면 안쪽 파선 사각(신비 기호 대체) */
+  --ritual-face-from:    #FBF7FF; /* 13b 앞면 그라데이션 시작 */
+  --ritual-face-to:      #F1ECFB; /* 13b 앞면 그라데이션 끝 */
+  --ritual-face-border:  #DCD5F0; /* 13b 앞면 1px 외곽 */
 }
 
 /**
@@ -384,6 +399,11 @@
     --report-icon-rose-accent: #C9A9C4;
     --report-dialog-do-bg: var(--color-surface-alt); --report-dialog-avoid-bg: var(--color-surface-alt);
     --report-hero-card-border: var(--color-border); --share-mascot-partner-cheek: #5FA98D;
+    /* §2.15 리추얼 카드(다크) — 카드 표면은 **포컬 일러스트**라 §2.12/§2.13 과 같은 정책으로
+       파스텔 라이트 값을 유지한다(카드가 다크로 가면 "같은 뒷면" 대비가 무너진다). */
+    --ritual-back-from: #EFEBF8; --ritual-back-to: #DCD5F0; --ritual-back-border: #D3CBEA;
+    --ritual-accent: #7C74A8; --ritual-dash: #CFC7E8;
+    --ritual-face-from: #FBF7FF; --ritual-face-to: #F1ECFB; --ritual-face-border: #DCD5F0;
   --room-qr-box-border: var(--color-border);
   --party-muted-text: var(--color-text-muted);
   --report-meta-faint: #C4BFB6;
@@ -481,6 +501,11 @@
   --report-icon-rose-accent: #C9A9C4;
   --report-dialog-do-bg: var(--color-surface-alt); --report-dialog-avoid-bg: var(--color-surface-alt);
   --report-hero-card-border: var(--color-border); --share-mascot-partner-cheek: #5FA98D;
+  /* §2.15 리추얼 카드(다크) — 카드 표면은 **포컬 일러스트**라 §2.12/§2.13 과 같은 정책으로
+     파스텔 라이트 값을 유지한다(카드가 다크로 가면 "같은 뒷면" 대비가 무너진다). */
+  --ritual-back-from: #EFEBF8; --ritual-back-to: #DCD5F0; --ritual-back-border: #D3CBEA;
+  --ritual-accent: #7C74A8; --ritual-dash: #CFC7E8;
+  --ritual-face-from: #FBF7FF; --ritual-face-to: #F1ECFB; --ritual-face-border: #DCD5F0;
   --room-qr-box-border: var(--color-border);
   --party-muted-text: var(--color-text-muted);
   --report-meta-faint: #C4BFB6;

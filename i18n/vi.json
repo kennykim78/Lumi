@@ -1127,5 +1127,17 @@
       "focusLabel": "Điều bạn đang bận tâm hôm nay",
       "reveal": "Xem dòng chảy công việc"
     }
+  },
+  "ritual": {
+    "cardAria": "[VI-TODO] {n}번째 카드",
+    "continue": "[VI-TODO] 이어서 보기",
+    "oneCard": "[VI-TODO] 오늘의 한 장",
+    "open": "[VI-TODO] 이 카드 열기",
+    "pickSub": "[VI-TODO] 고민하지 말고, 지금 눈이 먼저 간 쪽으로",
+    "pickTitle": "[VI-TODO] 마음이 가는 카드를 한 장 골라요",
+    "sameBack": "[VI-TODO] 셋 다 같은 뒷면이에요. 고른 순서만 오늘의 것이 돼요",
+    "skip": "[VI-TODO] 카드 없이 오늘 보기",
+    "thisOne": "[VI-TODO] 이걸로",
+    "today": "[VI-TODO] 오늘"
   }
 }

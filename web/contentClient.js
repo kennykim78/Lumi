@@ -531,3 +531,16 @@ export function clearPackCache(locale) {
   _manifestChecks.delete(locale);
   _sessionManifest.delete(locale);
 }
+
+/**
+ * 리추얼 카드 팩(DW-2R W3 · 컴프 13a/13b). `cards[] = {id, orthodox, name, lines[8]}`.
+ * `orthodox`(전통 타로 이름)는 **렌더하지 않는다** — 컴프 13b 가 "카드 이름도 일상어"라고
+ * 명시했고 타로 어휘는 각주 층 전속(리추얼 v1.4 §2)이라 팩에만 남는 집필용 앵커다.
+ * 404 graceful null(호출부가 `#/today` 로 되돌린다 — 막다른 길 0).
+ * @param {string} locale
+ * @returns {Promise<object|null>}
+ */
+export async function loadRitualPack(locale) {
+  const pack = await loadPack(locale, 'ritual');
+  return pack && Array.isArray(pack.cards) && pack.cards.length ? pack : null;
+}

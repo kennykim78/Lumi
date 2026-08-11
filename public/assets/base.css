@@ -3985,3 +3985,14 @@ body.has-tabbar .install-banner {
   margin-inline: -24px;
   padding-inline: 24px;
 }
+
+/* ── 리추얼 카드 앞면(컴프 13b) ─────────────────────────────────────────
+   ★ 컴프가 reduced-motion 을 **명시**했다 — "3D 플립·카드 셔플 없음 → 180ms 크로스페이드만.
+   부상 애니메이션은 보더 색 변화로 대체, 결과 텍스트는 즉시 표시."
+   그래서 여기엔 3D 플립이 없다. 기본 전환도 크로스페이드 하나뿐이고, reduced-motion 에서는
+   그마저 0 이 된다(design.md §7.5 A5). */
+.ritual-face { animation: ritual-face-in 180ms ease-out both; }
+@keyframes ritual-face-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .ritual-face { animation: none; }
+}
