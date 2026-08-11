@@ -63,6 +63,13 @@ const norm = (p) => p.replace(/\\/g, "/");
 const COMP_LIVE = join(ROOT, "_comp-import/live-Yeona-Redesign.dc.html");
 const COMP_MISSING = !existsSync(COMP_LIVE);
 const COMP_SKIP = "컴프 스냅샷 부재(_comp-import/ = .gitignore) — **검사 불가**(0 위반 아님)";
+// ⚠️ **미해소 — 읽는 사람이 옛 수치를 _현재_ 로 오독한다**(형태 ⑬의 출력 판).
+//    `comp fidelity`·`comp map`·`comp block` 은 SKIP 인데 detail 이 **직전 실행의 수치**를 그대로 보인다
+//    (`등록 3 · 예외 1 · 미등록 28/32` 등). 상태만 SKIP 이고 숫자는 그대로다.
+//    ★두 번 고치려다 두 번 다 `gate-axis-audit` 을 깨뜨렸다 — detail 을 교체하든 접두를 붙이든
+//    `callArgs`(이미 "모범 아님"으로 판정한 파서)가 `comp block` 의 조건부 계수 축을 못 보게 된다
+//    (등재 1 → 관측 0). **수치를 지우면 감사가 죽고, 남기면 사람이 오독한다.**
+//    → 해소는 `callArgs` 를 균형 파서로 올린 뒤(파서 대장 상위 항목). 그때까지 **이 위험을 명시한다.**
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/[^\n]*/g, "$1");
 function walk(dir, exts, acc = []) {
   if (!existsSync(dir)) return acc;
