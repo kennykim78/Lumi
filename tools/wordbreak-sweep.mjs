@@ -50,7 +50,7 @@ const SURFACES = [
   { id: 'people', url: '#/people' },
   { id: 'report-archive', url: '#/report' },
   { id: 'history', url: '#/history' },
-  { id: 'settings', url: '#/settings' },
+  { id: 'settings', url: '#/ritual', '#/settings' },
   { id: 'legal-privacy', url: '#/legal/privacy' },
   { id: 'legal-terms', url: '#/legal/terms' },
   { id: 'notfound', url: '#/zzz-no-such-route' },

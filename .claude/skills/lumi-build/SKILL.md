@@ -52,6 +52,16 @@ Lumi 전문 에이전트·도구 스킬을 **생성 → 검증** 파이프라인
 ### Phase 2 — 구현 (engine / backend / frontend)
 3-트랙 라우팅: `engine-engineer`(engine JS) ∥ `backend-engineer`(api PHP) ∥ `frontend-engineer`(public/web 클라). **독립 단계 병렬**(`run_in_background`), 의존(api 응답 계약 ↔ 클라 fetch ↔ engine 입력 shape)은 순서. UI는 design.md 토큰(인라인 hex 금지), 엔진은 한글·DOM·PHP 누수 금지, PHP는 PDO prepared·얇게. 각자 검증 명령(엔진 node 테스트 / `php -l` / `tsc`) + `file:line` 보고. 빨간 상태는 done 아님. `_workspace/02_{agent}_{step}.md`.
 
+> ★**컴프 아트보드를 착지시켰으면 같은 커밋에서 셋을 같이 옮긴다** (2026-08-11 절차 신설):
+> ① `tools/comp-coverage-matrix.mjs` 의 `ART_STATUS` 선언(`미구현 → 미이식` + `impl` 경로)
+> ② `comp-coverage-matrix.test.mjs` 의 **절대수**(미구현/미이식/E버킷/착지분) — **갱신 사유를 주석에**
+> ③ 그 아트보드의 `conflicts[]` — **착지한 것만** `closed: true`(판정만 한 것은 열어 둔다)
+> 그리고 **새 라우트를 만들었으면 상시 하네스 경로에 넣는다**(`render-coverage` FAIL 축).
+>
+> **왜 절차인가** — `13d`·`13a`·`13c·13e` **세 번 연속** 매트릭스가 「선언 부패」로 먼저 잡았다.
+> 지금은 절차가 없어서 **검사가 매번 1번 타자**다. 검사는 그대로 두되,
+> **검사가 잡는 것이 「갱신을 잊은 경우」가 되게** 한다 — 그게 검사의 제자리다.
+
 ### Phase 3 — 검증 (yeona-flow-qa → qa-verifier) — 게이트
 
 **3-0. 전환·피드백 상비 게이트 (UI/전환/피드백 변경이면 qa-verifier 앞단 필수).** `yeona-flow-qa` 1회전 실행 → `_workspace/flow-qa-report.md`: 정적 `alert/confirm/prompt` 금지(§A) + 전환 매트릭스(막다른길·스크롤 위치·상태 누수·무반응 탭·시트/다이얼로그 규율). 위반은 **`yeona-feedback-kit`** 처방(계층 판정 → `web/ui/feedback` 배선)으로 수선 후 재순회 0 위반까지. (엔진/시드/퍼널 무접촉 — 전환·표시 계층만. 순수 엔진·백엔드 전용 변경이면 스킵.)

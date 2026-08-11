@@ -38,6 +38,7 @@ import { runTokenRoleLint, summarize as summarizeTokenRole } from "./token-role-
 import { checkPolicyNotices, POLICY_COUNT, POLICY_SCAN } from "./policy-notices.mjs";
 import { snapshotDrift, MISSING_READ_AT, COMP_HISTORY } from "../../../tools/etag-clock.mjs";
 import { probe as requestProbe, REQUESTS, SNAPSHOT as REQ_SNAPSHOT } from "../../../tools/request-probe.mjs";
+import { coverage as renderCoverage } from "../../../tools/render-coverage.mjs";
 import { stripStrings } from "../../../tools/strip-strings.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -660,6 +661,19 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
         + ` · 소급 등재 ${old.length}건 — **시안 도착만 본다(구현 착지는 다른 축)**`);
     }
   } catch (e) { add("FAIL", "request probe", `확인 불가: ${e.message}`); }
+}
+
+// 7-c. 실렌더 대상 N — **검사가 밟는 경로 ≠ 사용자가 밟는 경로**(형태 기반 표 ⑳).
+//   근거: `formHost is not defined` 가 유닛·게이트 전부 초록인 채로 화면을 죽였다(실렌더로만 잡힘).
+//   처방은 있었는데 **커버리지가 조용히 줄 수 있다** — 새 화면을 하네스 경로에 안 넣으면 아무도 모른다.
+//   ⚠️ **도는 것과 재는 것은 다르다** — 이 수는 「진입이 되는가」의 상한이지 검사 품질이 아니다.
+{
+  try {
+    const c = renderCoverage(ROOT);
+    add(c.uncovered.length ? "FAIL" : "PASS", "render coverage",
+      `라우트 ${c.routes.length} · 상시 하네스 ${c.scanned} · 도는 것 ${c.covered.length}`
+      + ` · **안 도는 것 ${c.uncovered.length}**${c.uncovered.length ? ` (${c.uncovered.map((r) => "#/" + r).join(", ")})` : ""}`);
+  } catch (e) { add("FAIL", "render coverage", `확인 불가: ${e.message}`); }
 }
 
 // 8. COMP-PENDING commit gate — every emitted data-comp-pending="X" marker must

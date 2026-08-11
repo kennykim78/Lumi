@@ -41,7 +41,7 @@ const JSON_OUT = process.argv.includes('--json');
 const SEED = { birth: '1993-05-21', name: '민수', ageConfirmed: '1' };
 // R6b: '#/report'(구매 리포트 아카이브 · 컴프 6h) 추가 — 시드에 구매 이력이 없으므로
 //   이 순회는 **이력 0 폴백**(안내 + 홈 링크) 경로를 검사한다(막다른 길 0 확인).
-const ROUTES = ['#/', '#/today', '#/couple', '#/people', '#/settings', '#/curious', '#/report'];
+const ROUTES = ['#/', '#/today', '#/couple', '#/people', '#/ritual', '#/settings', '#/curious', '#/report'];
 const NATIVE_DIALOG = /(?<![.\w])(?:window\.)?(?:alert|confirm|prompt)\s*\(/;
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 const SAFE_TAP = /복사|저장|공유|보기|확인|시작|더 보기|열기/;
