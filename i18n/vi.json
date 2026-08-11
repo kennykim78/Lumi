@@ -1138,6 +1138,21 @@
     "sameBack": "[VI-TODO] 셋 다 같은 뒷면이에요. 고른 순서만 오늘의 것이 돼요",
     "skip": "[VI-TODO] 카드 없이 오늘 보기",
     "thisOne": "[VI-TODO] 이걸로",
-    "today": "[VI-TODO] 오늘"
+    "today": "[VI-TODO] 오늘",
+    "doneTitle": "[VI-TODO] 오늘은 이미 뽑았어요",
+    "doneSub": "[VI-TODO] 오늘 고른 카드예요.\n다시 뽑는 건 내일부터 할 수 있어요.",
+    "tomorrowOpens": "[VI-TODO] 내일 새 카드가 열려요",
+    "reopen": "[VI-TODO] 오늘 카드 다시 보기",
+    "tomorrowAgain": "[VI-TODO] 다시 뽑기는 내일부터"
+  },
+  "stage": {
+    "title": "[VI-TODO] 오늘 궁금한 건?",
+    "sub": "[VI-TODO] 고른 쪽으로 이야기가 달라져요",
+    "go": "[VI-TODO] 이걸로 볼게요",
+    "skip": "[VI-TODO] 고르지 않고 바로 보기",
+    "chip": {
+      "meet": "[VI-TODO] 사람 사이에서 오늘 어떨까",
+      "busy": "[VI-TODO] 하려던 일, 지금 밀어붙여도 될까"
+    }
   }
 }

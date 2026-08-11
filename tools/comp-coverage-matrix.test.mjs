@@ -50,10 +50,12 @@ test('베이스라인 — 아트보드 71 · FAIL 0 · 상태 개수 절대수',
   // 2026-08-10 델타: 13d 가 E버킷 → 미이식(DW-2R R1 W3 C2 — 컴포넌트/토큰/콘텐츠 착지).
   //   미이식 16→17 · 미구현 21→20.
   // 2026-08-11 델타: 13a·13b 가 E버킷 → 미이식(DW-2R R2 W3 — `#/ritual` 라우트 착지).
-  //   미이식 17→19 · 미구현 20→18. **웨이브가 착지하면 이 두 수가 움직인다** — 갱신 사유를 여기 적는다.
+  //   미이식 17→19 · 미구현 20→18.
+  // 2026-08-11 델타2: 13c·13e 착지(재방문 화면 · 질문 스테이지 승격) → 미이식 19→21 · 미구현 18→16.
+  //   **웨이브가 착지하면 이 두 수가 움직인다** — 갱신 사유를 여기 적는다.
   assert.deepEqual(
     { 구현됨: c['구현됨'], 미이식: c['미이식'], 미구현: c['미구현'], superseded: c['superseded'], 비화면: c['비화면'] },
-    { 구현됨: 32, 미이식: 19, 미구현: 18, superseded: 1, 비화면: 1 },
+    { 구현됨: 32, 미이식: 21, 미구현: 16, superseded: 1, 비화면: 1 },
   );
   assert.equal(rows.filter((r) => r.status === '미등재').length, 0);
 });
@@ -130,7 +132,7 @@ test('M8 미구현 20개의 증거 최대치가 상한 이하 — 자동분류 �
   // 2026-08-10: 21→20(13d 착지). ★이 축이 **실제로 발동해서** 옮긴 것이다 —
   //   i18n 에 엔진 표시명 4 + 풀 캡션 1 이 들어오자 13d 증거가 5 로 상한 2를 넘어 FAIL 했다.
   //   즉 이 숫자 갱신은 "테스트를 맞춘 것"이 아니라 **검사가 일을 한 결과**다.
-  assert.equal(e.length, 18);   // W3 에서 13a·13b 착지(20→18)
+  assert.equal(e.length, 16);   // W3 에서 13a·13b·13c·13e 착지(20→16)
   const max = Math.max(...e.map((r) => r.hits));
   assert.equal(max, 2);
   assert.ok(max <= E_EVIDENCE_MAX, `실측 최대 ${max} > 상한 ${E_EVIDENCE_MAX}`);
@@ -254,7 +256,8 @@ test('R5 이력 축은 검토 합에 섞이지 않는다(직교 항등)', { skip
   // 2026-08-11 델타: W3 에서 13a 3건·13b 5건을 **판정하고 구현까지 착지** → 18→10.
   //   13c·13e 10건은 **판정만 등재**하고 closed 는 유지한다 — 판정과 착지는 다른 축이고,
   //   닫는 것은 화면이 실제로 그렇게 그려진 뒤다(선언 부패 방지).
-  assert.equal(cc.open, 10, '열린 충돌은 13c·13e 판정 등재분 — 렌더가 착지하면 그때 닫는다');
+  // 2026-08-11 델타: 13c·13e 착지로 9건이 닫혔다. 남은 1건 = 13c④ **고지 부채**(legal 1줄 · 화면 아님).
+  assert.equal(cc.open, 1, '남은 열린 충돌 = 13c④ 기기 초기화 고지 — R0 legal 회차 소관');
   assert.ok(!REVIEWS.includes('해소'), "'해소'는 검토 상태가 아니라 이력이다");
 });
 
@@ -273,10 +276,10 @@ test('R6 웨이브 배정이 E버킷을 전부 덮는가 — 미배정 0 · 착�
   const assigned = new Set(Object.values(WAVE_ARTBOARDS).flat());
   const byArt = new Map(rows.map((r) => [r.art, r]));
   const e = rows.filter((r) => r.status === '미구현').map((r) => r.art);
-  assert.equal(e.length, 18);   // W3 에서 13a·13b 착지(20→18)
+  assert.equal(e.length, 16);   // W3 에서 13a·13b·13c·13e 착지(20→16)
   assert.deepEqual(e.filter((a) => !assigned.has(a)), [], '배정 없는 E버킷 아트보드 = 0');
   const landed = [...assigned].filter((a) => !e.includes(a));
-  assert.deepEqual(landed, ['13d', '13a', '13b'], `착지분 ${landed.length}건 — 늘어나면 여기 같이 적는다`);
+  assert.deepEqual(landed, ['13d', '13a', '13b', '13c', '13e'], `착지분 ${landed.length}건 — 늘어나면 여기 같이 적는다`);
   for (const a of landed) {
     const r = byArt.get(a);
     assert.ok(r, `${a} 행이 없다`);

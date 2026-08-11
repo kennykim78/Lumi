@@ -167,6 +167,8 @@ import { clearRitual, getRitual, setRitual } from './ritualStore.js';
 import { drawDeck, drawLine } from './ritualDeck.js';
 import { mountRitualPick } from './screens/ritual-pick.js';
 import { mountRitualCard } from './screens/ritual-card.js';
+import { mountRitualDone } from './screens/ritual-done.js';
+import { mountContextStage } from './screens/context-stage.js';
 import { exportLocalData } from './dataExport.js';
 import {
   createShare,
@@ -2601,6 +2603,25 @@ function renderToday() {
     if (cta) cta.textContent = t('today.retry');
   };
 
+  /**
+   * 컴프 13e — 결과 직전 3~5초 질문 스테이지. 진입 폼을 **교체**하고(§B 뷰 스왑 규약) 결과로 넘긴다.
+   * ★칩은 **2택**이다 — `alone`(혼자 보내요)은 **스킵과 중복**이라 안 그린다
+   *   (컴프 주석: "「전체」는 스킵 버튼이 담당하므로 중복 항목 없음").
+   *   스킵 = 상황 미선택 = 레거시 경로 = `bored` = 배포의 `alone`. **정의(`CONTEXT_CHIPS`)는 보존**한다.
+   * ★지연 없음(충돌⑥) — 계산은 0.1ms 급이라 `읽는 중이에요` 펄스를 인위적으로 끌지 않는다.
+   */
+  const STAGE_CHIP_KEYS = ['meet', 'busy'];
+  //   ★호스트는 **호출 시점에** 주입받는다 — `formHost` 는 이 함수보다 아래 스코프에서 선언된다
+  //     (선언 순서를 바꾸는 대신 인자로 받는다 · 호이스팅에 기대지 않는다).
+  const showContextStage = (host) => {
+    mountContextStage(host, {
+      chips: STAGE_CHIP_KEYS.map((k) => ({ key: k, label: t(`stage.chip.${k}`) })),
+    }, {
+      onPick: (key) => { contextChip = key; doReveal(); },
+      onSkip: () => { contextChip = null; doReveal(); },
+    });
+  };
+
   // ── CW-C C-3 Context 칩(컴프 11a) ────────────────────────────
   // 스코프: 오늘(1d) 진입 전속. 회사(8e)는 이미 focus 칩을 갖고 있어 이중 칩 금지(계획 §3-1).
   const contextChipDefs = () =>
@@ -2650,17 +2671,9 @@ function renderToday() {
         onEditInfo: goSettings,
         onAddHour: goSettings, // 생시는 설정에서 편집(SSOT) — 진입 카드는 표시 전용
         onSubmit: () => doReveal(),
-        // C-3: 칩 선택은 지역 상태만 갱신(결과는 아직 없음) — 소비는 doReveal.
-        contextBlock: buildChipGroup({
-          title: t('discovery.context.title'),
-          hint: t('discovery.context.hint'),
-          chips: contextChipDefs(),
-          selected: contextChip || '',
-          variant: 'pill',
-          onSelect: (key) => {
-            contextChip = key;
-          },
-        }),
+        // ★컴프 13e — 진입 칩을 **결과 직전 스테이지로 승격**한다(충돌② 판정 · 신규 3번째 표면 금지).
+        //   `contextBlock` 을 안 넘기므로 진입 모듈의 칩 자리는 비고, 선택은 스테이지가 받는다.
+        onSubmit: () => showContextStage(formHost),
       });
     }
     wrap.appendChild(note);
@@ -7614,7 +7627,13 @@ function renderRitual() {
       mountRitualCard(wrap, { name: card.name, line }, { onContinue: toToday });
     };
     const done = getRitual(date);
-    if (done && done.picked) { showCard(done.picked, done.slot || 0); return; }
+    if (done && done.picked) {
+      // 컴프 13c — **재시도 버튼 자체가 없다**(설명 없는 비활성이 아니라 안 그린다).
+      const card = cards.find((x) => x && x.id === done.picked) || cards[0];
+      mountRitualDone(wrap, { name: card.name }, { onReopen: () => showCard(done.picked, done.slot || 0) });
+      return;
+    }
+    if (done && done.skipped) { toToday(); return; }   // 스킵한 날은 되돌아온다(막다른 길 0)
     const deck = drawDeck(birth, date, cards.length);
     mountRitualPick(wrap, {}, {
       onBack: toToday,
