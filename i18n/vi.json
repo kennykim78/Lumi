@@ -1148,13 +1148,14 @@
     "tomorrowOpens": "[VI-TODO] 내일 새 카드가 열려요"
   },
   "stage": {
-    "title": "[VI-TODO] 오늘 궁금한 건?",
-    "sub": "[VI-TODO] 고른 쪽으로 이야기가 달라져요",
-    "go": "[VI-TODO] 이걸로 볼게요",
-    "skip": "[VI-TODO] 고르지 않고 바로 보기",
     "chip": {
       "meet": "[VI-TODO] 사람 사이에서 오늘 어떨까",
       "busy": "[VI-TODO] 하려던 일, 지금 밀어붙여도 될까"
-    }
+    },
+    "go": "[VI-TODO] 이걸로 볼게요",
+    "loading": "[VI-TODO] 읽는 중이에요",
+    "skip": "[VI-TODO] 고르지 않고 바로 보기",
+    "sub": "[VI-TODO] 고른 쪽으로 이야기가 달라져요",
+    "title": "[VI-TODO] 오늘 궁금한 건?"
   }
 }

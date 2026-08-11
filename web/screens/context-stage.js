@@ -11,8 +11,12 @@
 //   ⑤ 라벨 형식 → ★**정정.** 앞서 「상태문 하나로」라 적었는데 **컴프가 마스터**이고 컴프는
 //      질문문(`사람 사이에서 오늘 어떨까`)에 h1 도 `오늘 궁금한 건?` 이다. **질문문 채택** —
 //      ②의 승격이라 두 형식이 **공존하지 않으므로** ⑤는 ②의 귀결로 닫힌다.
-//   ⑥ `읽는 중이에요` 펄스 → **인위적 지연 없음**. 계산은 0.1ms 급이라 전환 프레임 1회만
-//      보이고 바로 넘어간다(재현 창에 타이밍 변수를 안 늘린다 · reduced-motion 은 펄스 정지).
+//   ⑥ `읽는 중이에요` → ★**판정 정정(2026-08-11 실측)**. 앞서 「계산은 0.1ms 급이라 표시도 뺀다」로
+//      닫았는데 조건은 **「그 표시가 덮는 것이 계산인가 네트워크 왕복인가를 확인하고」**였고 나는
+//      확인 없이 전제를 단언했다. 실측: 스테이지 제출 후 **콘텐츠 팩 요청 15건 · 렌더까지 136ms**
+//      (로컬 기준 · 실서버는 더 든다). **계산뿐이 아니라 네트워크 왕복이다.**
+//      → **표시를 되살린다.** 단 **인위적 지연은 없다** — 실제 대기 동안만 뜨고 끝나면 사라진다
+//      (있는 대기를 그리는 것은 Silence 위반이 아니다 · reduced-motion 은 펄스 정지·정적 문구만).
 //
 // ctx: { chips: [{key, label}] }   handlers: { onPick(key), onSkip }
 
@@ -44,7 +48,7 @@ export function contextStageHtml(ctx) {
         <div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${esc(t('stage.sub'))}</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;">${chips.map(chip).join('')}</div>
-      <div style="display:flex;flex-direction:column;gap:10px;">
+      <div data-slot="cta" style="display:flex;flex-direction:column;gap:10px;">
         <button type="button" data-act="go" ${sel ? '' : 'disabled'} style="width:100%;
           background:var(--ritual-accent);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;
           padding:17px;border-radius:var(--radius-pill);cursor:pointer;opacity:${sel ? '1' : '.45'};">${esc(t('stage.go'))}</button>
@@ -60,13 +64,23 @@ export function mountContextStage(container, ctx, handlers = {}) {
   const c = ctx || {};
   let picked = null;
   const render = () => { container.innerHTML = contextStageHtml({ ...c, picked }); };
+  /** 컴프 13e 하단 — 점 3 + `읽는 중이에요`. reduced-motion 은 펄스만 멈춘다(문구는 그대로). */
+  const pending = () => {
+    const box = container.querySelector('[data-slot="cta"]');
+    if (!box) return;
+    box.innerHTML = `<div class="stage-pending" role="status" aria-live="polite">`
+      + `<span class="stage-pending__dot"></span><span class="stage-pending__dot"></span>`
+      + `<span class="stage-pending__dot"></span>`
+      + `<span class="stage-pending__label">${esc(t('stage.loading'))}</span></div>`;
+  };
   render();
   container.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('[data-act]');
     if (!b || !container.contains(b) || b.disabled) return;
     const act = b.getAttribute('data-act');
     if (act === 'chip') { picked = b.getAttribute('data-key'); render(); return; }
-    if (act === 'go') { if (picked) handlers.onPick && handlers.onPick(picked); return; }
-    if (act === 'skip') { handlers.onSkip && handlers.onSkip(); }
+    // ★대기 표시는 **실제 대기 직전에** 켠다(인위적 지연 0). 호출부가 끝나면 호스트를 갈아끼운다.
+    if (act === 'go') { if (picked) { pending(); handlers.onPick && handlers.onPick(picked); } return; }
+    if (act === 'skip') { pending(); handlers.onSkip && handlers.onSkip(); }
   });
 }

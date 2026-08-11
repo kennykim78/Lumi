@@ -2640,8 +2640,11 @@ function renderToday() {
     mountContextStage(host, {
       chips: STAGE_CHIP_KEYS.map((k) => ({ key: k, label: t(`stage.chip.${k}`) })),
     }, {
-      onPick: (key) => { contextChip = key; doReveal(); },
-      onSkip: () => { contextChip = null; doReveal(); },
+      // ★대기 표시는 **대기가 끝나면 반드시 사라져야 한다** — 실렌더에서 잔존이 잡혔다
+      //   (`doReveal` 이 결과를 아래에 붙일 뿐 스테이지를 걷어내지 않는다).
+      //   `await` 후 호스트를 비운다 = 폼→결과 뷰 스왑(§B)과 같은 규약.
+      onPick: async (key) => { contextChip = key; await doReveal(); host.replaceChildren(); },
+      onSkip: async () => { contextChip = null; await doReveal(); host.replaceChildren(); },
     });
   };
 
