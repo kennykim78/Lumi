@@ -169,6 +169,7 @@ import { mountRitualPick } from './screens/ritual-pick.js';
 import { mountRitualCard } from './screens/ritual-card.js';
 import { mountRitualDone } from './screens/ritual-done.js';
 import { mountContextStage } from './screens/context-stage.js';
+import { mountRitualWait } from './screens/room-ritual-wait.js';
 import { exportLocalData } from './dataExport.js';
 import {
   createShare,
@@ -7637,7 +7638,7 @@ function parseQuery(queryStr) {
  * 하루 고정은 `ritualStore.setRitual` 이 소유한다(이미 있으면 덮어쓰지 않는다 = 재선택 불가).
  * 팩 404 → `#/today` 로 되돌린다(막다른 길 0).
  */
-function renderRitual() {
+function renderRitual(q) {
   const wrap = el('div', 'screen');
   const date = todayStr();
   const birth = getSelfBirth() || getAnonId();
@@ -7653,6 +7654,14 @@ function renderRitual() {
       mountRitualCard(wrap, { name: card.name, line }, { onContinue: toToday });
     };
     const done = getRitual(date);
+    // ★13f — 두 사람의 카드(상대 대기). **서버 무접촉**(결정 B): 상대 카드를 그리지 않고
+    //   `?with=<표시명>` 이 있을 때만 대기 화면을 그린다(표시명만 · 생일·id 미유입).
+    //   `RC9-1` 회신 전이라 **동시 플립(13g)은 없다** — 이 화면은 「기다린다」까지다.
+    if (q && q.with && done && done.picked) {
+      mountRitualWait(wrap, { selfName: getSelfName() || t('me'), partnerName: q.with },
+        { onResend: () => toast(t('ritual.pairResend')) });
+      return;
+    }
     if (done && done.picked) {
       // 컴프 13c — **재시도 버튼 자체가 없다**(설명 없는 비활성이 아니라 안 그린다).
       const card = cards.find((x) => x && x.id === done.picked) || cards[0];
@@ -7720,7 +7729,8 @@ function resolve(hash) {
     case 'ritual':
       // DW-2R W3 · 컴프 13a/13b. **별도 라우트**가 충돌 13a③(선택 2탭) 판정이다 —
       // 1d 진입 모듈 칩과 같은 표면에 뜨지 않아 계약 ④(표면당 선택 1개)를 지킨다.
-      return () => renderRitual();
+      // R3: `?with=<표시명>` 이면 13f(상대 대기) — 표시명만 받는다(생일·id 미유입).
+      return () => renderRitual(q);
     case 'settings':
       return () => renderSettings();
     case 'legal':

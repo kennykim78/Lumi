@@ -61,9 +61,30 @@ export const BASELINE = {
   size: 434324,
   remoteEtag: '1786412088430036',  // 디자인 서비스 원본 (MCP list_files)
   localMtime: '1786425798194081',  // 우리 로컬 사본 (statSync)
-  path: 'windows',
+  path: 'windows',        // ★기준선을 「잰 때」의 경로 — **관측값**이지 기본값이 아니다
   readAt: '2026-08-12T00:20Z',
 };
+
+/**
+ * ★**경로는 기록해야 할 축이다 — 기본값 상수로 채우면 기록이 아니라 장식이다**(지시 `0014` §3).
+ *
+ * 앞 판은 `pathLabel = 'windows'` 가 **기본값**이라 감독이 마운트에서 돌렸는데도 `경로 windows` 가 찍혔다.
+ * **「잘못 라벨된 계측」 때문에 만든 축이 기본값 때문에 다시 거짓이 됐다** — 이번엔 감독 손에서.
+ *
+ * > **모르면 `unknown` 을 찍는다.** 「모르면 터진다」의 계측 판본이다.
+ *
+ * 자동 감지는 **약한 신호만** 쓴다(확실할 때만 라벨하고, 아니면 `unknown`):
+ *   `CI`/`GITHUB_ACTIONS` → `ci` · 절대경로가 UNC(`//`) 또는 `/mnt/`·`/media/`·`/Volumes/` → `mount`
+ *   그 밖 → **`unknown`**(플랫폼 이름을 지어내지 않는다 — `win32` 라고 해서 마운트가 아닌 건 아니다)
+ */
+export function detectPath(abs, env = process.env) {
+  if (env.CI || env.GITHUB_ACTIONS) return 'ci';
+  // ★정규식을 안 쓴다 — 백슬래시가 도구 체인을 여러 번 통과하며 망가진다(이 함수에서 실제로 겪었다).
+  const p = String(abs).split(String.fromCharCode(92)).join('/');
+  if (p.startsWith('//')) return 'mount';
+  for (const m of ['/mnt/', '/media/', '/Volumes/']) if (p.startsWith(m)) return 'mount';
+  return 'unknown';
+}
 
 /**
  * 도착을 판정할 요청. **앵커·부재·존재 셋을 쌍으로** 건다.
@@ -94,7 +115,7 @@ function countAll(hay, needle) {
  * @param {string} file 검사할 파일(절대 또는 ROOT 기준 상대)
  * @param {string} pathLabel 계측 경로 라벨 — **`etag` 를 적으면 경로도 적는다**(README §2)
  */
-export function inspect(file = DEFAULT_TARGET, pathLabel = 'windows') {
+export function inspect(file = DEFAULT_TARGET, pathLabel = null) {
   const abs = normalize(file.startsWith(ROOT) ? file : join(ROOT, file));
   if (!existsSync(abs)) {
     return { ok: false, fails: [`파일 부재: ${relative(ROOT, abs)}`], file: relative(ROOT, abs) };
@@ -104,7 +125,9 @@ export function inspect(file = DEFAULT_TARGET, pathLabel = 'windows') {
   const st = statSync(abs);
   const m = {
     file: relative(ROOT, abs).replace(/\\/g, '/'),
-    path: pathLabel,
+    // ★인자가 있으면 그 값(관측자가 적은 것) · 없으면 **감지** · 감지도 확실치 않으면 `unknown`.
+    //   **기본값 상수를 두지 않는다** — 기록해야 할 축을 상수로 채우면 기록이 아니라 장식이다.
+    path: pathLabel || detectPath(abs),
     size: buf.length,
     chars: src.length,
     sha256: sha256Of(buf),
@@ -146,12 +169,13 @@ if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   const pathArg = (args.find((a) => a.startsWith('--path=')) || '').slice(7);
   const file = args.find((a) => !a.startsWith('--')) || DEFAULT_TARGET;
-  const r = inspect(file, pathArg || 'windows');
+  const r = inspect(file, pathArg || null);   // ★기본값 상수 없음 — 미지정이면 감지·unknown
   if (r.fails.length && !r.rows) { console.log(`FAIL — ${r.fails.join(' / ')}`); process.exit(1); }
 
   console.log(`컴프 도착 검증 — ${r.file}`);
   console.log(`  계측 3종 + 경로 : sha256 ${r.sha256.slice(0, 16)}… · size ${r.size} B`
-    + ` · **로컬 mtime** ${r.localMtime} · 경로 ${r.path}`);
+    + ` · **로컬 mtime** ${r.localMtime} · 경로 ${r.path}`
+    + `${r.path === 'unknown' ? '  ⚑ **경로 미지정** — `--path=` 로 적어라(기본값을 지어내지 않는다)' : ''}`);
   console.log(`  ※ 디자인 서비스 원본 etag 는 **다른 객체의 시계**다(기준선 ${BASELINE.remoteEtag}) — 두 값을 빼지 않는다.`);
   const same = r.sha256 === BASELINE.sha256;
   console.log(`  기준선 대조     : ${same ? '**동일** — 새 파일이 아니다' : '**다르다** — 내용이 바뀌었다'}`

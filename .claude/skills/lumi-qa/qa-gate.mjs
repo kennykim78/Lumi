@@ -39,6 +39,7 @@ import { checkPolicyNotices, POLICY_COUNT, POLICY_SCAN } from "./policy-notices.
 import { snapshotDrift, MISSING_READ_AT, COMP_HISTORY } from "../../../tools/etag-clock.mjs";
 import { probe as requestProbe, REQUESTS, SNAPSHOT as REQ_SNAPSHOT } from "../../../tools/request-probe.mjs";
 import { coverage as renderCoverage } from "../../../tools/render-coverage.mjs";
+import { unrouted as unroutedScreens, landedScreens } from "../../../tools/screen-route.test.mjs";
 import { stripStrings } from "../../../tools/strip-strings.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -678,6 +679,17 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       + ` · **진입 링크 0 인 라우트 ${c.noEntry.length}**(주석 안 참조 ${c.stripped}건 제외 · 홈 면제)`
       + `${bad ? ` → ${[...c.uncovered, ...c.noEntry].map((r) => "#/" + r).join(", ")}` : ""}`);
   } catch (e) { add("FAIL", "render coverage", `확인 불가: ${e.message}`); }
+}
+
+// 7-d. 층 ④ — **착지한 화면 모듈이 라우터에 닿는가**(표 ㉑ · 지시 0014 조건 2).
+//   ★7-c 는 **라우트 목록**을 돈다 → **라우트가 없는 화면은 셀 대상 자체가 아니다**.
+//   실물: `13f`(`room-ritual-wait.js`)가 착지했는데 7-c 는 초록이었다. 이 축이 그 구멍이다.
+{
+  try {
+    const bad = unroutedScreens();
+    add(bad.length ? "FAIL" : "PASS", "screen route",
+      `착지 화면 ${landedScreens().length} · **라우터 미연결 ${bad.length}**${bad.length ? ` → ${bad.join(", ")}` : ""}`);
+  } catch (e) { add("FAIL", "screen route", `확인 불가: ${e.message}`); }
 }
 
 // 8. COMP-PENDING commit gate — every emitted data-comp-pending="X" marker must

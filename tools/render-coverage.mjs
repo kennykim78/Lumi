@@ -102,16 +102,38 @@ export function entryLinks(root = ROOT) {
   return { acc, files, stripped };
 }
 
+/**
+ * ★**층 ④ — 착지한 화면 모듈이 라우트를 갖는가**(지시 `0014` 조건 2 · 2026-08-12 신설).
+ *
+ * 앞 판은 **라우트 목록**을 돌았다 → **라우트가 없는 화면은 셀 대상 자체가 아니었다.**
+ * 그래서 `13f`(`room-ritual-wait.js`)가 착지했는데 **진입 링크 열이 초록**이었다 —
+ * 도구가 「안 본」 게 아니라 **원리적으로 못 봤다.**
+ *
+ * > **층이 넷이다** — ①라우트가 있다 ②하네스가 돈다 ③사용자가 도달한다 **④화면이 라우트를 갖는다.**
+ * > **④가 없으면 ①③은 그 화면에 대해 아무 말도 안 한다.**
+ *
+ * ⚠️ 안 보는 것: 모듈이 **어떤** 라우트에 붙어야 하는지(그건 설계) · `mount*` 를 다른 화면이
+ *   **부분 재사용**하는 경우(호출부가 있으면 통과 — 라우트 없이 조립되는 컴포넌트는 대상 밖).
+ */
+export function screenRoutes(root = ROOT) {
+  const src = readFileSync(join(root, 'web/app.js'), 'utf8');
+  return { appSrc: src };
+}
+
 export function coverage(root = ROOT) {
   const routes = appRoutes(readFileSync(join(root, 'web/app.js'), 'utf8'));
   const { hit, scanned } = harnessRoutes(root);
   const covered = routes.filter((r) => hit.has(r));
   const uncovered = routes.filter((r) => !hit.has(r));
   const { acc, files, stripped } = entryLinks(root);
+  // 층 ④ — `ART_STATUS.impl` 이 `web/screens/*.js` 인 착지 화면이 **app.js 에서 import 되는가**.
+  //   라우트를 직접 못 세므로 **「라우터 파일이 그 모듈을 아는가」**로 잰다(가장 가까운 관측 가능한 것).
+  const { appSrc } = screenRoutes(root);
   // 홈('')은 부팅 기본 경로라 링크가 없어도 도달한다 — **예외를 목록으로 적고 센다**.
   const LINK_EXEMPT = [''];
   const noEntry = routes.filter((r) => !LINK_EXEMPT.includes(r) && !(acc.get(r) > 0));
-  return { routes, covered, uncovered, hit, scanned, links: acc, noEntry, linkFiles: files, stripped, exempt: LINK_EXEMPT };
+  return { routes, covered, uncovered, hit, scanned, links: acc, noEntry, linkFiles: files, stripped,
+    exempt: LINK_EXEMPT, appSrc };
 }
 
 if (isMain(import.meta.url)) {
