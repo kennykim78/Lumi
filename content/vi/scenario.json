@@ -1,16 +1,46 @@
 {
   "bored": {
     "place": [
-      { "chip": "[VI-TODO] quán cà phê yên tĩnh", "detail": "[VI-TODO]" },
-      { "chip": "[VI-TODO] hiệu sách hoặc thư viện", "detail": "[VI-TODO]" },
-      { "chip": "[VI-TODO] công viên để đi dạo", "detail": "[VI-TODO]" },
-      { "chip": "[VI-TODO] bờ sông hoặc hồ nước", "detail": "[VI-TODO]" },
-      { "chip": "[VI-TODO] triển lãm nhỏ", "detail": "[VI-TODO]" },
-      { "chip": "[VI-TODO] chợ hoặc khu phố nhỏ", "detail": "[VI-TODO]" },
-      { "chip": "[VI-TODO] tiệm bánh thơm", "detail": "[VI-TODO]" },
-      { "chip": "[VI-TODO] đồi ngắm hoàng hôn", "detail": "[VI-TODO]" },
-      { "chip": "[VI-TODO]", "detail": "[VI-TODO]" },
-      { "chip": "[VI-TODO]", "detail": "[VI-TODO]" }
+      {
+        "chip": "[VI-TODO] quán cà phê yên tĩnh",
+        "detail": "[VI-TODO]"
+      },
+      {
+        "chip": "[VI-TODO] hiệu sách hoặc thư viện",
+        "detail": "[VI-TODO]"
+      },
+      {
+        "chip": "[VI-TODO] công viên để đi dạo",
+        "detail": "[VI-TODO]"
+      },
+      {
+        "chip": "[VI-TODO] bờ sông hoặc hồ nước",
+        "detail": "[VI-TODO]"
+      },
+      {
+        "chip": "[VI-TODO] triển lãm nhỏ",
+        "detail": "[VI-TODO]"
+      },
+      {
+        "chip": "[VI-TODO] chợ hoặc khu phố nhỏ",
+        "detail": "[VI-TODO]"
+      },
+      {
+        "chip": "[VI-TODO] tiệm bánh thơm",
+        "detail": "[VI-TODO]"
+      },
+      {
+        "chip": "[VI-TODO] đồi ngắm hoàng hôn",
+        "detail": "[VI-TODO]"
+      },
+      {
+        "chip": "[VI-TODO]",
+        "detail": "[VI-TODO]"
+      },
+      {
+        "chip": "[VI-TODO]",
+        "detail": "[VI-TODO]"
+      }
     ],
     "direction": {
       "east": "[VI-TODO] hướng đông",
@@ -191,28 +221,76 @@
     },
     "mentFocus": {
       "present": [
-        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
-        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
-        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
-        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" }
+        {
+          "line": "[VI-TODO] {A}",
+          "copy": "[VI-TODO]"
+        },
+        {
+          "line": "[VI-TODO] {A}",
+          "copy": "[VI-TODO]"
+        },
+        {
+          "line": "[VI-TODO] {A}",
+          "copy": "[VI-TODO]"
+        },
+        {
+          "line": "[VI-TODO] {A}",
+          "copy": "[VI-TODO]"
+        }
       ],
       "collab": [
-        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
-        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
-        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
-        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" }
+        {
+          "line": "[VI-TODO] {A}",
+          "copy": "[VI-TODO]"
+        },
+        {
+          "line": "[VI-TODO] {A}",
+          "copy": "[VI-TODO]"
+        },
+        {
+          "line": "[VI-TODO] {A}",
+          "copy": "[VI-TODO]"
+        },
+        {
+          "line": "[VI-TODO] {A}",
+          "copy": "[VI-TODO]"
+        }
       ],
       "decide": [
-        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
-        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
-        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
-        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" }
+        {
+          "line": "[VI-TODO] {A}",
+          "copy": "[VI-TODO]"
+        },
+        {
+          "line": "[VI-TODO] {A}",
+          "copy": "[VI-TODO]"
+        },
+        {
+          "line": "[VI-TODO] {A}",
+          "copy": "[VI-TODO]"
+        },
+        {
+          "line": "[VI-TODO] {A}",
+          "copy": "[VI-TODO]"
+        }
       ],
       "focus": [
-        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
-        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
-        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
-        { "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" }
+        {
+          "line": "[VI-TODO] {A}",
+          "copy": "[VI-TODO]"
+        },
+        {
+          "line": "[VI-TODO] {A}",
+          "copy": "[VI-TODO]"
+        },
+        {
+          "line": "[VI-TODO] {A}",
+          "copy": "[VI-TODO]"
+        },
+        {
+          "line": "[VI-TODO] {A}",
+          "copy": "[VI-TODO]"
+        }
       ]
     },
     "coworkerLine": {
@@ -316,11 +394,41 @@
       }
     ],
     "mentWhen": [
-      { "when": { "zodiac": "samhap" }, "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
-      { "when": { "zodiac": "yukhap" }, "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
-      { "when": { "element": "same" }, "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
-      { "when": { "star": "synergy" }, "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" },
-      { "when": { "star": "tension" }, "line": "[VI-TODO] {A}", "copy": "[VI-TODO]" }
+      {
+        "when": {
+          "zodiac": "samhap"
+        },
+        "line": "[VI-TODO] {A}",
+        "copy": "[VI-TODO]"
+      },
+      {
+        "when": {
+          "zodiac": "yukhap"
+        },
+        "line": "[VI-TODO] {A}",
+        "copy": "[VI-TODO]"
+      },
+      {
+        "when": {
+          "element": "same"
+        },
+        "line": "[VI-TODO] {A}",
+        "copy": "[VI-TODO]"
+      },
+      {
+        "when": {
+          "star": "synergy"
+        },
+        "line": "[VI-TODO] {A}",
+        "copy": "[VI-TODO]"
+      },
+      {
+        "when": {
+          "star": "tension"
+        },
+        "line": "[VI-TODO] {A}",
+        "copy": "[VI-TODO]"
+      }
     ],
     "index": {
       "good": [
@@ -397,16 +505,16 @@
       "[VI-TODO]"
     ],
     "trait": [
-      "[VI-TODO] một người dẫn, một người đỡ",
-      "[VI-TODO] cả hai năng động, năng lượng nhân đôi",
-      "[VI-TODO] một trầm một sôi, bù đắp cho nhau",
-      "[VI-TODO] khác gu nhưng tôn trọng nhau",
-      "[VI-TODO] ít nói nhưng thấu hiểu sâu",
-      "[VI-TODO] cãi nhau rồi vẫn lo cho nhau",
-      "[VI-TODO] nhịp sống tương đồng, dễ chịu",
-      "[VI-TODO] cách nghĩ khác, học được nhiều điều",
-      "[VI-TODO]",
-      "[VI-TODO]"
+      "[VI-TODO] 한 명이 앞장서면 잘 굴러가요\n누가 정할지만 먼저 정해 두면 나머지는 알아서 풀려요.",
+      "[VI-TODO] 같이 있으면 소리가 커지는 사이\n실내보다 바깥이 편한 날이에요. 걸으면서 얘기하면 더 잘 풀려요.",
+      "[VI-TODO] 속도가 다른 게 오히려 맞물려요\n급한 쪽이 한 박자 늦추면 둘 다 편해집니다.",
+      "[VI-TODO] 좋아하는 게 달라서 얘깃거리가 많아요\n상대가 요즘 빠진 걸 하나만 물어보세요.",
+      "[VI-TODO] 설명이 짧아도 통하는 편이에요\n길게 말할수록 오히려 어긋나요. 짧게 던지고 기다려요.",
+      "[VI-TODO] 투닥거리는 게 이 사이의 인사예요\n가벼운 시비는 넘겨도 됩니다. 뒤끝이 안 남는 사이예요.",
+      "[VI-TODO] 둘 다 서두르지 않아서 편해요\n약속을 늘리기보다 하나를 길게 하는 쪽이 맞아요.",
+      "[VI-TODO] 생각이 자꾸 다른 데서 배울 게 생겨요\n반대 의견이 나와도 바로 받아치지 말고 끝까지 들어보세요.",
+      "[VI-TODO] 계획은 한 명, 신나는 건 두 명\n짜는 사람과 따라가는 사람을 나누면 노는 게 편해집니다.",
+      "[VI-TODO] 표현은 달라도 아끼는 건 같아요\n평소 안 하던 말을 한 줄만 해보세요."
     ],
     "todo": [
       "[VI-TODO] cùng đi dạo và trò chuyện",

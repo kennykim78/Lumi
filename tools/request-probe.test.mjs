@@ -57,3 +57,25 @@ test('뮤테이션 C — exclude 를 빼면 넓은 니들이 무관한 자리를
   assert.equal(without.met, false, 'exclude 없이도 통과하면 제외가 아무 일도 안 한 것이다');
   assert.equal(withEx.excluded, 1, '제외 적용 개수를 세지 않으면 눈감기와 구별이 안 된다');
 });
+
+test('★absent 니들 전수에 앵커가 걸려 있다 — 표 ㉓(지시 0012 조건 2)', () => {
+  const ab = REQUESTS.filter((r) => r.expect === 'absent');
+  const noAnchor = ab.filter((r) => !r.anchor).map((r) => r.id);
+  assert.deepEqual(noAnchor, [],
+    `absent 니들에 앵커가 없으면 **대상이 통째로 없는 파일도 「반영」으로 읽힌다**: ${noAnchor}`);
+  console.log(`   대상 N = absent ${ab.length}건 · 앵커 보유 ${ab.length}`);
+});
+
+test('뮤테이션 — 앵커가 없는 파일에서 absent 가 「반영」으로 안 읽힌다(실사고 재현)', { skip: MISSING }, () => {
+  const t = REQUESTS.find((r) => r.id === 'RC9-1');
+  assert.ok(t.anchor, 'RC9-1 앵커 필수');
+  // 옛 사본을 합성: 앵커도 없고 옛 문구도 없다 → **앵커 없이는 met=true 가 됐던 상태**
+  const fake = '<html><body>옛 사본이라 13g 가 없다</body></html>';
+  const [row] = probe(fake, [t]);
+  assert.equal(row.count, 0, '옛 문구가 없어야 이 뮤테이션이 성립한다');
+  assert.equal(row.anchored, false);
+  assert.equal(row.met, false, '★앵커가 없는데 「반영」으로 읽히면 이 검사는 무효다');
+  // 대조 — 앵커를 넣으면 같은 입력이 「반영」이 된다(앵커가 실제로 판정을 가른다는 증명)
+  const [row2] = probe(fake + '<span id="13g"></span>', [t]);
+  assert.equal(row2.met, true, '앵커만 넣었는데 판정이 안 바뀌면 앵커가 아무 일도 안 한 것이다');
+});
