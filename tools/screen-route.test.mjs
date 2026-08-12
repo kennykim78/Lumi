@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { ART_STATUS } from './comp-coverage-matrix.mjs';
+import { PATH_CASES, assertCharClassAgnostic, CASE_COUNT } from './_path-fixtures.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
@@ -56,4 +57,16 @@ test('뮤테이션 — 없는 모듈을 착지로 선언하면 잡힌다(두 형
   // 반대 방향 — 라우터가 아는 모듈은 안 잡힌다(오탐 0).
   const real = landedScreens()[0];
   assert.deepEqual(unrouted([real], src), [], `${real.impl} 는 라우터가 아는데 잡히면 오탐이다`);
+});
+
+test('★공용 픽스처 — 글롭이 문자 종류에 무관하다(지시 0016 조건 2)', () => {
+  // `landedScreens` 의 판정부만 떼어 같은 규칙으로 잰다.
+  const isScreen = (file) => {
+    const impl = `web/screens/${file}`;
+    return impl.startsWith('web/screens/') && impl.endsWith('.js')
+      && !impl.slice('web/screens/'.length, -3).includes('/');
+  };
+  const got = assertCharClassAgnostic(isScreen, assert, 'landedScreens 글롭');
+  assert.equal(got.length, CASE_COUNT);
+  console.log(`   공용 픽스처 ${CASE_COUNT}케이스 · 전부 동일 판정 (${PATH_CASES.map((c) => c.name).join(' ')})`);
 });

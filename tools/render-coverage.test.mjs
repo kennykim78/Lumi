@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { coverage, appRoutes, harnessRoutes, entryLinks, HARNESSES } from './render-coverage.mjs';
+import { assertCharClassAgnostic, CASE_COUNT } from './_path-fixtures.mjs';
 
 test('모든 라우트가 상시 하네스 경로에 있다(절대수)', () => {
   const c = coverage();
@@ -42,4 +43,15 @@ test('뮤테이션 D — 주석 제거를 끄면 실물 사고(#/ritual 언급�
   const fake = new Map(acc); fake.set('ritual', 0);
   const noEntry = [...fake.entries()].filter(([, n]) => !(n > 0)).map(([k]) => k);
   assert.ok(noEntry.includes('ritual'), '코드 참조 0 인데 진입 있음으로 읽히면 무효다');
+});
+
+test('★공용 픽스처 — 라우트 세그먼트 글롭이 문자 종류에 무관한가(지시 0016 조건 2)', () => {
+  // `appRoutes` 는 `case '<seg>':` 를 `[a-z][a-z0-9-]*` 로 집는다 — **ASCII 소문자 전제**다.
+  //   라우트는 우리가 정하는 이름이라 전제가 성립하지만, **전제라는 사실을 검사에 남긴다.**
+  const seg = (file) => /^[a-z][a-z0-9-]*$/.test(file.replace(/\.js$/, ''));
+  let threw = false;
+  try { assertCharClassAgnostic(seg, assert, 'appRoutes 세그먼트'); } catch { threw = true; }
+  assert.equal(threw, true,
+    '이 글롭은 **의도적으로** ASCII 소문자 전제다 — 무관해지면 전제가 사라진 것이니 주석을 갱신해라');
+  console.log(`   대조 = ${CASE_COUNT}케이스 · appRoutes 는 **ASCII 소문자 전제**(의도 · 라우트명은 우리가 정한다)`);
 });
