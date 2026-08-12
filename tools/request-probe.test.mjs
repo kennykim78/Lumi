@@ -13,7 +13,7 @@ const P = join(ROOT, SNAPSHOT);
 const MISSING = !existsSync(P) && '컴프 스냅샷 부재 — 검사 불가';
 
 test('등록 위생 — 모든 요청에 확인 문자열이 있다(대상 N 을 찍는다)', () => {
-  assert.ok(REQUESTS.length >= 15);
+  assert.ok(REQUESTS.length >= 16);
   for (const r of REQUESTS) {
     assert.ok(r.needle && r.needle.length >= 2, `${r.id}: 확인 문자열이 없다`);
     // ★짧은 니들은 **위험하다** — 실제로 RC1-b-2(`기록` 2자)가 무관한 빈상태 문구를 셌다.
@@ -27,10 +27,10 @@ test('등록 위생 — 모든 요청에 확인 문자열이 있다(대상 N 을
   console.log(`   대상 N = ${REQUESTS.length} · 8월 이전 발송 ${stale.length}건(나이 감시 대상)`);
 });
 
-test('베이스라인 — 실측 스냅샷에서 반영 13 / 미반영 2(RC8-1·RC8-3 = 방금 보낸 것)', { skip: MISSING }, () => {
+test('베이스라인 — 반영 13 / 미반영 3(RC8-1·RC8-3 발송분 + RC9-1 = 회신 시 뒤집힘)', { skip: MISSING }, () => {
   const rows = probe(readFileSync(P, 'utf8'));
   const unmet = rows.filter((r) => !r.met).map((r) => r.id);
-  assert.deepEqual(unmet, ['RC8-1', 'RC8-3'], `미반영이 바뀌었다 — 재임포트 후라면 대장을 갱신해라: ${unmet}`);
+  assert.deepEqual(unmet, ['RC8-1', 'RC8-3', 'RC9-1'], `미반영이 바뀌었다 — 재임포트 후라면 대장을 갱신해라: ${unmet}`);
 });
 
 test('뮤테이션 A — present 요청의 문자열을 지우면 미반영으로 뒤집힌다', { skip: MISSING }, () => {

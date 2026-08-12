@@ -4007,3 +4007,8 @@ body.has-tabbar .install-banner {
 .stage-pending__label { margin-left: 6px; font-size: 13px; color: var(--color-text-muted); }
 @keyframes stage-pulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .stage-pending__dot { animation: none; opacity: .6; } }
+
+/* 13f 대기 점 — 컴프 `yeonaPulse`. **재촉 문구 없음**이 계약이라 문구 대신 점 하나만 뛴다. */
+.ritual-wait-dot { animation: ritual-wait-pulse 1.6s ease-in-out infinite; }
+@keyframes ritual-wait-pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ritual-wait-dot { animation: none; opacity: .7; } }

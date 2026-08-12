@@ -52,10 +52,12 @@ test('베이스라인 — 아트보드 71 · FAIL 0 · 상태 개수 절대수',
   // 2026-08-11 델타: 13a·13b 가 E버킷 → 미이식(DW-2R R2 W3 — `#/ritual` 라우트 착지).
   //   미이식 17→19 · 미구현 20→18.
   // 2026-08-11 델타2: 13c·13e 착지(재방문 화면 · 질문 스테이지 승격) → 미이식 19→21 · 미구현 18→16.
+  // 2026-08-12 델타3: 13f 착지(`room-ritual-wait.js` · **서버 무접촉**) → 미이식 21→22 · 미구현 16→15.
+  //   ★13g 는 `RC9-1` 회신 대기라 **미구현 유지**(sql/·api/ 무접촉).
   //   **웨이브가 착지하면 이 두 수가 움직인다** — 갱신 사유를 여기 적는다.
   assert.deepEqual(
     { 구현됨: c['구현됨'], 미이식: c['미이식'], 미구현: c['미구현'], superseded: c['superseded'], 비화면: c['비화면'] },
-    { 구현됨: 32, 미이식: 21, 미구현: 16, superseded: 1, 비화면: 1 },
+    { 구현됨: 32, 미이식: 22, 미구현: 15, superseded: 1, 비화면: 1 },
   );
   assert.equal(rows.filter((r) => r.status === '미등재').length, 0);
 });
@@ -132,7 +134,7 @@ test('M8 미구현 20개의 증거 최대치가 상한 이하 — 자동분류 �
   // 2026-08-10: 21→20(13d 착지). ★이 축이 **실제로 발동해서** 옮긴 것이다 —
   //   i18n 에 엔진 표시명 4 + 풀 캡션 1 이 들어오자 13d 증거가 5 로 상한 2를 넘어 FAIL 했다.
   //   즉 이 숫자 갱신은 "테스트를 맞춘 것"이 아니라 **검사가 일을 한 결과**다.
-  assert.equal(e.length, 16);   // W3 에서 13a·13b·13c·13e 착지(20→16)
+  assert.equal(e.length, 15);   // W3 13a·13b·13c·13e + R3 13f 착지(20→15)
   const max = Math.max(...e.map((r) => r.hits));
   assert.equal(max, 2);
   assert.ok(max <= E_EVIDENCE_MAX, `실측 최대 ${max} > 상한 ${E_EVIDENCE_MAX}`);
@@ -285,10 +287,10 @@ test('R6 웨이브 배정이 E버킷을 전부 덮는가 — 미배정 0 · 착�
   const assigned = new Set(Object.values(WAVE_ARTBOARDS).flat());
   const byArt = new Map(rows.map((r) => [r.art, r]));
   const e = rows.filter((r) => r.status === '미구현').map((r) => r.art);
-  assert.equal(e.length, 16);   // W3 에서 13a·13b·13c·13e 착지(20→16)
+  assert.equal(e.length, 15);   // W3 13a·13b·13c·13e + R3 13f 착지(20→15)
   assert.deepEqual(e.filter((a) => !assigned.has(a)), [], '배정 없는 E버킷 아트보드 = 0');
   const landed = [...assigned].filter((a) => !e.includes(a));
-  assert.deepEqual(landed, ['13d', '13a', '13b', '13c', '13e'], `착지분 ${landed.length}건 — 늘어나면 여기 같이 적는다`);
+  assert.deepEqual(landed, ['13d', '13a', '13b', '13c', '13e', '13f'], `착지분 ${landed.length}건 — 늘어나면 여기 같이 적는다`);
   for (const a of landed) {
     const r = byArt.get(a);
     assert.ok(r, `${a} 행이 없다`);

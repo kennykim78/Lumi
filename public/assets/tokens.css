@@ -297,6 +297,14 @@
   --ritual-face-from:    #FBF7FF; /* 13b 앞면 그라데이션 시작 */
   --ritual-face-to:      #F1ECFB; /* 13b 앞면 그라데이션 끝 */
   --ritual-face-border:  #DCD5F0; /* 13b 앞면 1px 외곽 */
+  /* 13f 대기 카드 — **같은 형태, 상태만 다름**(컴프 주석). 내 카드는 §2.15 앞면 토큰을 그대로 쓰고
+     상대 카드만 아래 무채 3종으로 갈린다. ★델타는 **컬러↔무채 · 실선↔대시 · 뜬 눈↔감은 눈 3종뿐**이다. */
+  --ritual-wait-from:    #F2EEF0; /* 13f 상대 카드 그라데이션 시작(무채) */
+  --ritual-wait-to:      #E7DFE2; /* 13f 상대 카드 그라데이션 끝 */
+  --ritual-wait-border:  #D6C6CC; /* 13f 상대 카드 **대시** 외곽 */
+  --ritual-wait-face:    #DCCFD4; /* 13f 감은 눈 마스코트 몸 */
+  --ritual-wait-ink:     #9A8189; /* 13f 감은 눈(가로선) */
+  --ritual-wait-label:   #A18790; /* 13f "기다리는 중" 라벨 */
 }
 
 /**
@@ -404,6 +412,8 @@
     --ritual-back-from: #EFEBF8; --ritual-back-to: #DCD5F0; --ritual-back-border: #D3CBEA;
     --ritual-accent: #7C74A8; --ritual-dash: #CFC7E8;
     --ritual-face-from: #FBF7FF; --ritual-face-to: #F1ECFB; --ritual-face-border: #DCD5F0;
+    --ritual-wait-from: #F2EEF0; --ritual-wait-to: #E7DFE2; --ritual-wait-border: #D6C6CC;
+    --ritual-wait-face: #DCCFD4; --ritual-wait-ink: #9A8189; --ritual-wait-label: #A18790;
   --room-qr-box-border: var(--color-border);
   --party-muted-text: var(--color-text-muted);
   --report-meta-faint: #C4BFB6;
@@ -506,6 +516,8 @@
   --ritual-back-from: #EFEBF8; --ritual-back-to: #DCD5F0; --ritual-back-border: #D3CBEA;
   --ritual-accent: #7C74A8; --ritual-dash: #CFC7E8;
   --ritual-face-from: #FBF7FF; --ritual-face-to: #F1ECFB; --ritual-face-border: #DCD5F0;
+  --ritual-wait-from: #F2EEF0; --ritual-wait-to: #E7DFE2; --ritual-wait-border: #D6C6CC;
+  --ritual-wait-face: #DCCFD4; --ritual-wait-ink: #9A8189; --ritual-wait-label: #A18790;
   --room-qr-box-border: var(--color-border);
   --party-muted-text: var(--color-text-muted);
   --report-meta-faint: #C4BFB6;
