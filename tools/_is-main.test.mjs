@@ -22,6 +22,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { stripComments, stripStrings } from './strip-strings.mjs';
+import { DIR_CASES, DIR_CASE_COUNT } from './_path-fixtures.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -60,8 +61,12 @@ test('import 되면 거짓 (실제 프로세스)', () => {
   } finally { rmSync(base, { recursive: true, force: true }); }
 });
 
+// ★디렉터리 이름은 **공용 목록**에서 온다(지시 0020 조건 5 이관) — 이름은 `_path-fixtures`,
+//   **실프로세스 생성은 여기**가 한다(그쪽은 `node:fs` 를 안 쓰는 순수 목록이다).
+const DIR_HANGUL = DIR_CASES.find((c) => c.name === 'hangul-space').dir;
+
 test('뮤테이션: 공백+한글 경로에서 옛 문자열 가드는 침묵하고 헬퍼는 참', () => {
-  const { base, fx } = makeFixture('공백 있는 한글 경로');
+  const { base, fx } = makeFixture(DIR_HANGUL);
   try {
     const out = runNode(fx);
     assert.match(out, /legacy=false/, '옛 가드가 참이면 이 뮤테이션은 결함을 못 잡는 것이다');
@@ -132,4 +137,14 @@ test('★테스트 파일에 CLI 블록이 없다 — 재실행 가능한 확인
   const bad = files.filter((f) => /if\s*\(\s*isMain\s*\(/.test(codeOnly(f)));
   assert.deepEqual(bad.map((f) => f.replace(ROOT, '')), [],
     'test/selftest 파일에 `if (isMain(...))` CLI 블록이 있으면 테스트 실행이 CLI 를 발동시킨다');
+});
+
+test('★공용 디렉터리 케이스 전건이 여기서 돈다(이관 후 커버리지 유지 · 지시 0020 조건 5)', () => {
+  for (const c of DIR_CASES) {
+    const { base, fx } = makeFixture(c.dir);
+    try {
+      assert.match(runNode(fx), /isMain=true/, `${c.name}(${c.why}) 에서 헬퍼가 거짓이면 이관이 커버리지를 줄인 것이다`);
+    } finally { rmSync(base, { recursive: true, force: true }); }
+  }
+  console.log(`   공용 디렉터리 케이스 ${DIR_CASE_COUNT}종 전건 통과(${DIR_CASES.map((c) => c.name).join(' · ')})`);
 });

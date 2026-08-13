@@ -60,3 +60,20 @@ export function assertCharClassAgnostic(predicate, assert, label = 'glob') {
 
 /** 등재된 케이스 수 — 검사가 「대상 N」을 찍을 때 쓴다. */
 export const CASE_COUNT = PATH_CASES.length;
+
+/**
+ * **디렉터리 이름 케이스** — `_is-main.test.mjs` 가 자체 보유하던 것을 **여기로 이관**했다
+ * (지시 `0020` 조건 5). 그쪽은 **실프로세스 픽스처**(임시 디렉터리를 실제로 만들고 `node` 로 실행)라
+ * 이 파일은 **이름만** 들고 있고 생성은 소비자가 한다 — 이 파일은 `node:fs` 를 안 쓴다(순수 목록).
+ *
+ * ⚠️ `PATH_CASES`(파일명)와 **다른 축**이다: 이건 **경로 중간 디렉터리**의 이름이고,
+ *   실패 방식도 다르다 — 파일명은 **글롭이 못 집고**, 디렉터리는 **경로 조립이 깨진다**
+ *   (`file:///` 조립에서 공백·한글이 인코딩되는 자리).
+ */
+export const DIR_CASES = [
+  { name: 'ascii', dir: null, why: '대조군 — 임시 디렉터리 기본(ASCII)' },
+  { name: 'hangul-space', dir: '공백 있는 한글 경로', why: '★`_is-main` 이 겪은 그 형태(옛 문자열 가드가 침묵)' },
+];
+
+/** 디렉터리 케이스 수. */
+export const DIR_CASE_COUNT = DIR_CASES.length;
