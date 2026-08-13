@@ -71,3 +71,11 @@ b3-*.png
 #   ⚠️ **`dir/` 가 아니라 `dir/*` 여야 한다** — 디렉터리 자체를 무시하면 git 이 안 들어가서 `!` 가 무효다.
 _comp-import/*
 !_comp-import/live-Yeona-Redesign.dc.html
+
+# --- 트랙 다리(.bridge) 실행 상태 ---
+# 기기별 실행 흔적이라 커밋하지 않는다. 규약·스크립트·지시서·보고는 커밋한다.
+.bridge/watch.log
+.bridge/HOLD
+.bridge/INFLIGHT
+.bridge/SINCE
+.bridge/HISTORY.jsonl

@@ -1,0 +1,15 @@
+{
+  "ordersDir": "orders",
+  "reportsDir": "reports",
+  "orderPrefix": "ORDER_",
+  "reportPrefix": "REPORT_",
+  "repoRoot": "..",
+  "pollMs": 30000,
+  "claudeBin": "claude",
+  "claudeArgs": [
+    "-c",
+    "--permission-mode",
+    "acceptEdits"
+  ],
+  "maxAttempts": 1
+}
