@@ -19,6 +19,7 @@ import {
   readdirSync, existsSync, appendFileSync, statSync,
   mkdirSync, writeFileSync, rmSync, readFileSync,
 } from "node:fs";
+import { watch as fsWatch } from "node:fs";
 import { spawn } from "node:child_process";
 import { dirname, join, resolve, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,7 +35,8 @@ const DEFAULTS = {
   orderPrefix: "CC_PROMPT_",
   reportPrefix: "REPORT_",
   repoRoot: "..",
-  pollMs: 30_000,
+  /** ★주 감시는 파일 이벤트다. 이 값은 이벤트 유실 대비 **복구 검사** 주기다. */
+  pollMs: 120_000,
   claudeBin: "claude",
   /** ⚠ 기본은 파일 편집만 자동 승인한다. 작업 트랙이 테스트·커밋까지 하려면 모자란다.
    *  무인으로 돌리려면 ["--dangerously-skip-permissions"] — 그 뜻을 알고 켜라. */
@@ -49,8 +51,13 @@ const DEFAULTS = {
   stream: true,
   promptTemplate:
     "{orderPath} 를 읽고 지시대로 작업해라. " +
-    "보고는 {reportPath}.part 에 쓰고, 다 쓴 뒤 {reportPath} 로 이름을 바꿔라(부분 읽힘 방지). " +
-    "대화에 본문을 붙여넣지 마라.",
+    "검증(타입검사·lint·테스트)은 네 회차 안에서 스크립트로 돌리고 결과만 보고해라. " +
+    "보고는 둘로 나눈다 — 판정에 필요한 것만 {reportPath} 에(60줄 이내), " +
+    "전건 목록·로그·diff 같은 재현 재료는 {reportDetailPath} 에. " +
+    "요약에서 빠지면 안 되는 것: 발견 · 판정을 가르는 수(분자와 분모) · 지시서와 충돌하는 것 · " +
+    "네 판단과 근거 한 줄 · 게이트 결과. " +
+    "각각 .part 로 쓴 뒤 이름을 바꿔라(부분 읽힘 방지). 대화에 본문을 붙여넣지 마라. " +
+    "권한이 거부돼 못 한 일이 있으면 그 명령을 그대로 적어라(조용히 넘어가지 마라).",
 };
 
 const CFG_PATH = join(BRIDGE, "bridge.config.json");
@@ -71,6 +78,7 @@ const INFLIGHT = join(BRIDGE, "INFLIGHT");
 const SINCE    = join(BRIDGE, "SINCE");
 const HISTORY  = join(BRIDGE, "HISTORY.jsonl");
 const RUNS     = join(BRIDGE, "runs");
+const ETA      = join(BRIDGE, "ETA");
 
 const ORDER_RE = new RegExp(`^${cfg.orderPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(.+)\\.md$`);
 
@@ -183,6 +191,32 @@ function record(entry) {
   catch (e) { log(`⚠ 히스토리를 못 적었다 — ${e.message}. 재기동 방지가 이 회차만 헐거워진다.`); }
 }
 
+/**
+ * ★ETA — 판단 트랙이 **한 번만** 깨어나게 한다.
+ *
+ * 판단 트랙(Cowork 세션)의 확인은 LLM 한 턴이라 **감시기 폴링보다 훨씬 비싸다.**
+ * 고정 간격으로 깨우면 회차가 40분일 때 8번 헛깨운다. 지수 백오프도 답이 아니다 —
+ * 헛깨움은 줄지만 **끝난 뒤 놀고 있는 시간**이 늘어 사이클이 느려진다.
+ *
+ * 우리는 이미 답을 갖고 있다: `HISTORY.jsonl` 에 **실제 회차 길이**가 쌓인다.
+ * 그 중앙값으로 도착 예정 시각을 적어 두면 판단 트랙이 **그때 한 번** 깨면 된다.
+ * ⚠ 표본이 적으면 중앙값도 거칠다 — **표본 수를 함께 적어** 읽는 쪽이 알게 한다.
+ */
+function medianDurationMs() {
+  const d = history()
+    .filter((h) => h.report && h.startedAt && h.endedAt)
+    .map((h) => h.endedAt - h.startedAt)
+    .sort((a, b) => a - b);
+  if (d.length === 0) return { ms: 20 * 60_000, n: 0 };   // 표본 없음 — 20분으로 시작한다
+  const mid = Math.floor(d.length / 2);
+  const ms = d.length % 2 ? d[mid] : Math.round((d[mid - 1] + d[mid]) / 2);
+  return { ms, n: d.length };
+}
+
+function writeEta(state) {
+  try { writeFileSync(ETA, JSON.stringify(state, null, 2) + "\n"); } catch {}
+}
+
 function hold(reason) {
   writeFileSync(HOLD, reason.trimEnd() + `\n# ${ts()} 감시기가 걸었다. 확인한 뒤 이 파일을 지우면 이어간다.\n`);
   log(`⏸ HOLD 를 걸었다 — ${reason.split("\n")[0]}`);
@@ -261,7 +295,8 @@ function run(job, minimal = false) {
     const extra = minimal ? [] : cfg.claudeArgs;
     const prompt = cfg.promptTemplate
       .replaceAll("{orderPath}",  rel(orderPath(id)))
-      .replaceAll("{reportPath}", rel(reportPath(id)));
+      .replaceAll("{reportPath}", rel(reportPath(id)))
+      .replaceAll("{reportDetailPath}", rel(join(REPORTS, `${cfg.reportPrefix}${id}.detail.md`)));
 
     const startedAt = Date.now();
     const { bin, kind } = resolveBin(cfg.claudeBin);
@@ -275,6 +310,14 @@ function run(job, minimal = false) {
       ? `  📡 진행을 실시간으로 흘린다 · 원본 JSONL: ${rel(join(RUNS, id + ".jsonl"))}`
       : `  ⏳ ${cfg.claudeBin} -p 는 **끝날 때까지 아무것도 안 찍는다.** 조용한 것이 정상이다.`);
     writeFileSync(INFLIGHT, `${key}\n${ts()}\n`);
+    const { ms: medMs, n: medN } = medianDurationMs();
+    writeEta({
+      state: "running", id, startedAt,
+      etaAt: startedAt + medMs,
+      etaIso: ts(startedAt + medMs),
+      basis: medN ? `지난 ${medN}회차 중앙값 ${Math.round(medMs / 60000)}분` : "표본 없음 — 20분으로 가정",
+      note: "판단 트랙은 etaAt 에 한 번만 깨면 된다. 그때 보고가 없으면 다시 이만큼 뒤로.",
+    });
 
     const child = kind === "cmd"
       // .cmd 셰임은 셸이 있어야 돈다 → 배열 대신 우리가 따옴표를 건 한 줄로 넘긴다.
@@ -343,6 +386,9 @@ function run(job, minimal = false) {
       }
 
       record({ key, id, startedAt, endedAt: Date.now(), exit: code, report: wrote, minimal });
+      writeEta({ state: wrote ? "report-ready" : "ended-no-report", id,
+                 endedAt: Date.now(), endedIso: ts(),
+                 note: wrote ? "보고가 나왔다. 판단 트랙이 지금 깨면 된다." : "보고 없이 끝났다. HOLD 를 봐라." });
 
       if (!wrote) {
         hold(
@@ -356,11 +402,38 @@ function run(job, minimal = false) {
   });
 }
 
+/**
+ * ★대기 — 파일 이벤트가 오면 즉시, 아니면 복구 주기까지.
+ *
+ * 주 감시는 `fs.watch` 이고 폴링은 **이벤트 유실 대비 복구 장치**로 내려간다.
+ * ⚠ 폴링을 없애지 않는다 — `fs.watch` 는 네트워크 드라이브·동기화 폴더·일부 플랫폼에서
+ *   **조용히 아무것도 안 준다.** 그러면 사이클이 멈춘 채 아무도 모른다.
+ */
+function waitForChange(ms, watchDirs) {
+  return new Promise((done) => {
+    let settled = false;
+    const finish = (why) => { if (settled) return; settled = true; clearTimeout(t); ws.forEach((w) => { try { w.close(); } catch {} }); done(why); };
+    const t = setTimeout(() => finish("timer"), ms);
+    const ws = [];
+    for (const d of watchDirs) {
+      try {
+        const w = fsWatch(d, { persistent: false }, (_e, name) => {
+          // `.part` 는 아직 쓰는 중이다. 확정된 `.md` 만 깨운다.
+          if (!name || String(name).endsWith(".part")) return;
+          finish("event");
+        });
+        ws.push(w);
+      } catch { /* 이 디렉터리는 감시 못 한다 — 폴링이 받는다 */ }
+    }
+    if (ws.length === 0) { /* 전부 실패해도 타이머가 살아 있다 */ }
+  });
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function main() {
   log("─".repeat(64));
-  log(`감시 시작 — ${rel(ORDERS)} ↔ ${rel(REPORTS)} · ${cfg.pollMs / 1000}초 간격`);
+  log(`감시 시작 — ${rel(ORDERS)} ↔ ${rel(REPORTS)} · 파일 이벤트 + 복구검사 ${cfg.pollMs / 1000}초`);
   log(`저장소: ${ROOT}`);
   log(`권한: ${cfg.claudeArgs.join(" ") || "(없음)"} · 한 지시서 최대 ${cfg.maxAttempts}회`);
   log(`멈추려면: ${rel(HOLD)} 파일을 만들어라`);
@@ -382,7 +455,7 @@ async function main() {
       const why = (() => { try { return readFileSync(HOLD, "utf8").trim().split("\n")[0]; } catch { return ""; } })();
       if (lastIdle !== "hold") log(`⏸ HOLD — 기동하지 않는다${why ? ` · ${why}` : ""}`);
       lastIdle = "hold";
-      await sleep(cfg.pollMs);
+      await waitForChange(cfg.pollMs, [BRIDGE]);
       continue;
     }
 
@@ -393,7 +466,7 @@ async function main() {
     if (existsSync(join(ROOT, ".git", "index.lock"))) {
       if (lastIdle !== "gitlock") log("⏸ .git/index.lock — 누가 저장소를 쓰고 있다. 이번 폴링은 건너뛴다");
       lastIdle = "gitlock";
-      await sleep(cfg.pollMs);
+      await sleep(Math.min(cfg.pollMs, 15_000));
       continue;
     }
 
@@ -402,13 +475,14 @@ async function main() {
       const msg = `… 안 돌린 지시서 없음 — 대기${notes.length ? ` (${notes.join(" · ")})` : ""}`;
       if (lastIdle !== msg) log(msg);
       lastIdle = msg;
-      await sleep(cfg.pollMs);
+      // ★여기가 이벤트 감시의 자리다 — 새 지시서가 오면 즉시 깬다.
+      await waitForChange(cfg.pollMs, [ORDERS, BRIDGE]);
       continue;
     }
 
     lastIdle = "";
     await run(job);
-    await sleep(cfg.pollMs);
+    await sleep(2_000);   // 방금 끝났다 — 다음 지시서가 이미 있는지 바로 본다
   }
 }
 

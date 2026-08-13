@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "_설명": [
+    "다리 전용 권한. `claude --settings <이 파일>` 로 물린다.",
+    "★deny 가 allow 를 이긴다 — 되돌릴 수 없는 것은 deny 에 넣으면 안전하다.",
+    "★deny 는 이 저장소에서 실제로 위험한 것으로 바꿔라. 아래는 예시다.",
+    "  .claude/settings.local.json 의 허용 목록을 먼저 읽어라 — 대화형으로 쌓인",
+    "  배포·SSH 명령이 그대로 남아 있고, 무인 실행에서는 그게 열린 문이다.",
+    "★allow 는 좁으면 조용히 실패한다. 한 회차가 실제로 쓰는 것을 다 넣어라 —",
+    "  특히 뮤테이션(백업·되돌리기)에 쓰는 cp·git checkout·git stash 를 빠뜨리기 쉽다."
+  ],
+  "permissions": {
+    "deny": [
+      "Bash(scp *)",
+      "Bash(ssh *)",
+      "Bash(git push*)",
+      "Bash(rm -rf *)",
+      "Bash(*keystore*)",
+      "Bash(*credential*)",
+      "Bash(*secret*)"
+    ],
+    "allow": [
+      "Bash(node *)",
+      "Bash(npm run *)",
+      "Bash(npx vitest *)",
+      "Bash(npx tsc *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git restore *)",
+      "Bash(git stash*)",
+      "Bash(git checkout *)",
+      "Bash(git rev-parse*)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(grep *)",
+      "Bash(rg *)",
+      "Bash(find *)",
+      "Bash(sed *)",
+      "Bash(awk *)",
+      "Bash(wc *)",
+      "Bash(sort *)",
+      "Bash(uniq *)",
+      "Bash(diff *)",
+      "Bash(cp *)",
+      "Bash(mv *)",
+      "Bash(rm *)",
+      "Bash(mkdir -p *)",
+      "Bash(cd *)",
+      "Bash(echo *)"
+    ]
+  }
+}

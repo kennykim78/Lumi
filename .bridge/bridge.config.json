@@ -4,7 +4,7 @@
   "orderPrefix": "ORDER_",
   "reportPrefix": "REPORT_",
   "repoRoot": "..",
-  "pollMs": 30000,
+  "pollMs": 120000,
   "claudeBin": "claude",
   "claudeArgs": [
     "-c",
@@ -13,5 +13,6 @@
     "--settings",
     ".bridge/bridge-settings.json"
   ],
-  "maxAttempts": 1
+  "maxAttempts": 1,
+  "stream": true
 }

@@ -79,3 +79,8 @@ _comp-import/*
 .bridge/INFLIGHT
 .bridge/SINCE
 .bridge/HISTORY.jsonl
+
+# --- 트랙 다리(.bridge) 실행 상태 ---
+# 기기별 실행 흔적이라 커밋하지 않는다. 규약·스크립트·지시서·보고는 커밋한다.
+.bridge/runs/
+.bridge/ETA
