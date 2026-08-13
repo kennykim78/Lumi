@@ -24,6 +24,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { isMain } from './_is-main.mjs';
+import { exclusionWarn, formatExclusion } from './_exclusion-warn.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 export const SNAPSHOT = '_comp-import/live-Yeona-Redesign.dc.html';
@@ -97,6 +98,9 @@ if (isMain(import.meta.url)) {
   const ex = rows.reduce((a, r) => a + r.excluded, 0);
   console.log(`요청 확인 문자열 ${rows.length}건 · 스냅샷 ${src.length}자 / ${bytes}바이트`
     + ` · **반영 ${met.length} · 미반영 ${rows.length - met.length}** · 제외 적용 ${ex}건`);
+  // ★형식 4항(지시 0022 조건 2) — 제외 적용 0 이면 WARN. `기록` 니들의 exclude 가 죽으면
+  //   빈상태 문구를 다시 세어 오판한다(「거를 게 없음」 ↔ 「거르는 코드가 죽음」이 같은 0).
+  { const w = exclusionWarn('request-probe 제외', ex); if (w.level === 'warn') console.log(`  ${formatExclusion(w)}`); }
   // ★`absent` 니들은 **앵커 없이는 증거가 아니다**(표 ㉓) — 개수를 같이 찍는다.
   const ab = rows.filter((r) => r.expect === 'absent');
   const abNoAnchor = ab.filter((r) => !r.anchor);

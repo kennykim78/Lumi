@@ -38,6 +38,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { isMain } from './_is-main.mjs';
 import { stripComments } from './strip-strings.mjs';
+import { exclusionWarn, formatExclusion } from './_exclusion-warn.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
@@ -147,6 +148,9 @@ if (isMain(import.meta.url)) {
   for (const r of c.uncovered) console.log(`  ⚑ #/${r} — 어느 상시 하네스도 안 돈다`);
   console.log(`진입 링크(표 ㉑) — web/ ${c.linkFiles}파일(주석 안 참조 ${c.stripped}건 제외) · 면제 ${c.exempt.length}(홈)`
     + ` · **진입 0인 라우트 ${c.noEntry.length}**`);
+  // ★형식 4항(지시 0022 조건 2) — 주석 제외 0 이면 WARN. `stripComments` 가 죽으면 0 을 찍는다
+  //   (길이 보존 함정과 같은 자리) → 「거를 게 없음」과 구별되게.
+  { const w = exclusionWarn('render-coverage 주석 제외', c.stripped); if (w.level === 'warn') console.log(`  ${formatExclusion(w)}`); }
   for (const r of c.noEntry) console.log(`  ⚑ #/${r} — 라우트는 있는데 **가는 코드가 0**(사용자는 URL 을 쳐야 한다)`);
   console.log('\n※ **도는 것과 재는 것은 다르다** — 이 수는 「진입이 되는가」의 상한이지 검사 품질이 아니다.');
   process.exit(0);   // 재확인 신호 — 빨갛게 만들지 않는다

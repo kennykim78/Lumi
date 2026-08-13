@@ -9,7 +9,9 @@
   "claudeArgs": [
     "-c",
     "--permission-mode",
-    "acceptEdits"
+    "acceptEdits",
+    "--settings",
+    ".bridge/bridge-settings.json"
   ],
   "maxAttempts": 1
 }
