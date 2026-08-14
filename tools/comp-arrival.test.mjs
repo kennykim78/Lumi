@@ -20,12 +20,12 @@ test('앵커·부재·존재 3종이 전 요청에 걸려 있다(등록 위생)'
   console.log(`   대상 N = 요청 ${ARRIVALS.length} · 전건 3종 보유`);
 });
 
-test('정본 — 앵커 있음 · sha256 기준선 동일 · RC9-1 미반영(옛 문구 잔존)', { skip: MISSING }, () => {
+test('정본 — 앵커 있음 · sha256 기준선 동일(0026 재기준) · RC9-1 반영', { skip: MISSING }, () => {
   const r = inspect(DEFAULT_TARGET);
   assert.equal(r.sha256, BASELINE.sha256, 'sha256 이 바뀌었으면 재임포트가 일어난 것이다 — 기준선을 갱신해라');
   assert.ok(r.size >= MIN_SIZE);
   assert.equal(r.rows[0].anchored, true);
-  assert.equal(r.rows[0].verdict, '미반영(옛 문구 잔존)');
+  assert.equal(r.rows[0].verdict, '반영');
 });
 
 test('★뮤테이션 A — 옛 사본은 「반영」이 아니라 「대상 부재」로 FAIL 한다(실사고 재현)', { skip: MISSING }, () => {

@@ -2397,3 +2397,51 @@ wc -c  lumi-comp-extraction-incidents.md                                    → 
 | `edit-guard` 범위 | `engine`·`web`·`public` 의 `.jsx?/.tsx?/.css/.html` 만(`:41`). **`_workspace/` 는 범위 밖(exit 0)** | ★지시 조건 4가 `_workspace` 를 제안했으나 **거기선 「미발동」이 「범위 밖」과 안 갈린다** — in-scope 에서 쟀다 |
 | `playwright` | **미접속**(헤드리스) — `browser_navigate` 스키마 로드 실패 · 시스템 「disconnected/connecting」 반복 | **★헤드리스 회차는 「유닛까지만」 본다** — 실렌더(=이 저장소에서 값을 가장 많이 한 도구)가 안 돈다. **자동화가 회차를 늘리며 관측 범위를 줄이면 초록의 뜻이 조용히 바뀐다.** 고치는 것은 다음 판단 |
 | `claude_design` | **접속됨 · 23 도구**(읽기 11 · 쓰기/변경 12) · **호출 안 함**(목록만) | 목록은 보고 0025 §에 · 승인은 감독이 읽기만 골라 넣는다 |
+
+## 지시 0026 — 재임포트 실행 · 시험 설계 조항 · 커밋 명령 형태
+
+### 재임포트 (조건 1) — **다섯 회차 병목 = 권한 한 줄** 이 참으로 판명
+
+읽기 3종(`list_projects`·`list_files`·`read_file`)만으로 재임포트가 **작업 트랙 소관이 됐다.**
+
+```
+list_projects            → 8개 (Yeona = 931f4ef6…)
+list_files (Yeona)       → Yeona Redesign.dc.html = 434,640 B (≥400,000 · 옛 사본 함정 아님)
+read_file (2 윈도우)      → 도구가 토큰 상한 초과분을 tool-results/*.txt 로 디스크 저장
+                            → 스크립트로 wrapper/footer 제거 + 엔티티 디코드(&amp;/&lt;/&gt;) + 병합
+                            → 434,640 B 정확 일치(list_files 크기와 동일 = 바이트 충실)
+로컬 덮어씀 sha256        = 323293efa272cdbc9be50f57882365f32a7706c8dd90d45d816f4abb252ad0d7
+comp-arrival --path=windows → EXIT 0 · 전건 반영 (앵커 id="13g" 있음 · "두 장 동시" 0회 · 3 니들 각 1회)
+reduced-motion 노트 값    = 180 (13b·13d 두 노트 "180ms 크로스페이드" · 200ms 0회)
+```
+
+> ★**손 재입력이 아니라 스크립트 병합으로 바이트 충실을 얻었다.** read_file 이 상한 초과 시
+> `tool-results/*.txt` 로 저장한다는 점을 이용해 원문을 컨텍스트에 넣지 않고 기계적으로 조립했다.
+> **엔티티는 `&amp;`/`&lt;`/`&gt;` 세 종뿐**(도구가 명시) — 디코드 후 크기 = 434,640 = 원본 크기.
+
+### ★시험 설계 조항 (조건 4) — 「갈라라」를 걸 때 그 자리에서 갈리는지 먼저 본다
+
+> **★「A 와 B 를 갈라라」를 걸 때, 지목한 자리에서 실제로 갈리는지 먼저 본다.**
+> **안 갈리는 자리에서 재면 결과가 무슨 값이든 판별력이 `0`이다** — **상위 조항 ②의 시험 설계 판본.**
+> **조건을 거는 사람이 시험 자리까지 정하면, 그 자리가 틀릴 때 측정이 통째로 무효가 된다.**
+
+근거(실물): 지시가 `edit-guard` 시험 자리로 제안한 `_workspace/` 는 **범위 밖이라 무슨 값이든 exit 0**
+(`edit-guard.mjs:41` = `/\/(engine|web|public)\//` && `/\.(jsx?|tsx?|css|html)$/`). 「미발동」과 「범위 밖」이
+안 갈린다. → **in-scope(`web/`)에서 재야 「발동/미발동」이 갈린다.** 관측 대상 조항(CLAUDE.md ★★상위 조항)의
+**시험 자리 판본**이다 — 검사의 관측 대상뿐 아니라 **시험을 놓는 자리**도 재려는 것 전체를 덮어야 한다.
+
+### 커밋 명령 형태 (조건 3) — `git add -A` 중단 · 소유권을 git 층에 반영
+
+`git add -A` 는 감독 소유 파일(`LEDGER.md`·`*-order-*.md`·`supervisor/README.md`·`.bridge/orders/`)까지
+스테이징한다(`0025` §9-6 자기 고지). **이 회차부터 경로를 명시해 스테이징한다:**
+
+```
+git add _comp-import/live-Yeona-Redesign.dc.html \
+        .Lumi_doc/lumi-comp-extraction-incidents.md \
+        .Lumi_doc/lumi-workorder-dw2r.md \
+        .Lumi_doc/supervisor/0027-report-reimport.md \
+        .bridge/reports/REPORT_0026.md .bridge/reports/REPORT_0026.detail.md
+git commit -m "…"        # git push 안 함(deny) · git add -A 안 함 · 감독 소유 파일 제외
+```
+
+**제외(스테이징 금지)**: `LEDGER.md` · `*-order-*.md` · `supervisor/README.md` · `.bridge/orders/` · 이 회차가 만들지 않은 기존 `.bridge/*` 수정.
