@@ -2445,3 +2445,31 @@ git commit -m "…"        # git push 안 함(deny) · git add -A 안 함 · 감
 ```
 
 **제외(스테이징 금지)**: `LEDGER.md` · `*-order-*.md` · `supervisor/README.md` · `.bridge/orders/` · 이 회차가 만들지 않은 기존 `.bridge/*` 수정.
+
+## 판단 등급 규약 등재 (2026-08-14 · Kenny 지시)
+
+**가벼운 판단은 스스로 하고 진행 · 무겁거나 확인이 필요한 판단은 보고서로 남긴다.**
+전문은 `.Lumi_doc/supervisor/README.md` **§6**. 가르는 기준은 **「내가 틀렸을 때 되돌리는 비용」**이다.
+
+★**번호 발급은 감독 소관**이므로(`0012` §0) **지시 없이 `NNNN-report` 를 새로 만들지 않는다.**
+지시 밖에서 남길 것은 **이 대장에 등재**하고, 다음 지시서가 오면 그 조건 표로 올린다.
+
+## 🔴 등재 — **작업 트리에 미커밋 삭제가 있다**(진행 전 확인 필요 · 등급 = 무거움)
+
+`git status --short` 실측(2026-08-14):
+
+| 상태 | 대상 | 건 |
+|---|---|---|
+| **`D`(추적 파일 삭제 · 미커밋)** | `.bridge/**` — `KICKOFF.md`·`README.md`·`STATE.md`·`bridge.config.json`·`scripts/*`·`runs/0022.jsonl`·`runs/0024.jsonl` 등 | **11** |
+| `??`(미추적) | `_to_delete/**` — `bridge_removed/`·`HOLD.*`·`index.lock.*`·`HEAD.lock.*` | **5** |
+| `M` | `.Lumi_doc/supervisor/LEDGER.md`(**감독 소유** — 손대지 않는다) | 1 |
+
+**내가 커밋하지 않았다.** 사유:
+1. **`.bridge/` 는 이 채널의 다리 규약**(`0022`·`0024` 실행 기록 `runs/*.jsonl` 포함)이라
+   **삭제를 확정하는 것은 되돌리기 어려운 쪽**이다(§6 표 1행).
+2. **`git add -A` 는 `0026` 조건 3 으로 중단**됐다 — 감독 소유 파일(`LEDGER.md`)이 같이 담긴다.
+3. `_to_delete/` 의 `index.lock`·`HEAD.lock` 은 **git 잠금 파일 잔해**로 보이는데,
+   **왜 거기 있는지 내가 모른다**(범위: 파일명만 봄 · 내용·생성 경위 미확인).
+
+**필요한 것 하나** — **`.bridge/` 제거가 의도인가.** 의도면 그 커밋은 **경로를 명시해**
+(`git add .bridge _to_delete` 형태) 감독 소유 파일이 안 섞이게 남기겠다.
