@@ -111,10 +111,121 @@ export function buildMerge(seq, now = new Date()) {
     orderBytes: orderRaw.length, reportBytes: reportRaw ? reportRaw.length : 0 };
 }
 
+/* ══ 회차 체인 감사 (2026-08-18 신설 · 지시 0034 조건 3) ═══════════════════════
+ * ★**어긋남을 지금까지 사람이 눈으로 맞춰 왔다.** 그래서 여섯 회차가 어긋난 채 서 있었고 아무도 몰랐다.
+ *   정합은 **문자열·수·존재**다 — `README §6-b` 물음 ①에 「그렇다」가 나오므로 **코드가 든다.**
+ *
+ * 보는 것: `seq` 연속·중복 · `방향` · `선행` 이 실재하나 · `다음보고` 가 가리키는 보고가 있나 ·
+ *          `상태` 3값 · 필수 키 유무(`§2`) · `읽은시각` 미기입(order) · order↔report 짝 · **안 닫힌 회차**.
+ *
+ * ⚠️ **안 보는 것**: 본문 내용 · 조건 이행 여부 · 날짜의 타당성 · 트랙 값의 정합 ·
+ *   `닫힘사유` 의 내용(있나만 본다) · **머리 블록 밖의 어떤 것도**.
+ *
+ * ⚠️ **소급 FAIL 로 만들지 않는다**(ⓒ) — `RETRO_UNTIL` 이하는 지적하되 **FAIL 로 세지 않고**
+ *   「소급 제외 N건」으로 찍는다. 과거가 전부 빨개지면 검사가 아니라 파업이다.
+ */
+export const HEAD_KEYS_COMMON = Object.freeze(['seq', '방향', '트랙', '선행', '발신', '상태']);
+export const STATES = Object.freeze(['열림', '닫힘', '폐기']);
+/** 이 seq 이하는 지적만 하고 FAIL 로 세지 않는다(0033 이하 · 지시 0034 조건 3ⓒ). */
+export const RETRO_UNTIL = 33;
+
+const headOf = (text) => {
+  const m = text.match(/^---\n([\s\S]*?)\n---/);
+  return m ? m[1] : '';
+};
+const kv = (head, key) => {
+  const m = head.match(new RegExp(`^${key}\\s*:\\s*(.*)$`, 'm'));
+  return m ? m[1].trim() : null;
+};
+
+/** `supervisor/` 의 회차 파일 전건을 읽어 머리 블록을 판정한다. */
+export function chainAudit(dirn = DIR) {
+  const files = readdirSync(dirn)
+    .filter((f) => /^\d{4}-(order|report)-.*\.md$/.test(f))
+    .sort();
+  const docs = files.map((f) => {
+    const text = readFileSync(join(dirn, f), 'utf8');
+    const head = headOf(text);
+    const seq = Number(f.slice(0, 4));
+    return { file: f, seq, head,
+      방향: kv(head, '방향'), 트랙: kv(head, '트랙'), 선행: kv(head, '선행'),
+      발신: kv(head, '발신'), 상태: kv(head, '상태'), 닫힘사유: kv(head, '닫힘사유'),
+      다음보고: kv(head, '다음보고'), 읽은시각: kv(head, '읽은시각'),
+      읽은지시서: kv(head, '읽은지시서'),
+      kindFromName: /-order-/.test(f) ? 'order' : 'report' };
+  });
+  const bySeq = new Map(docs.map((d) => [d.seq, d]));
+  const issues = [];
+  const add = (seq, code, msg) => issues.push({ seq, code, msg, retro: seq <= RETRO_UNTIL });
+
+  for (const d of docs) {
+    // ① 필수 키
+    for (const k of HEAD_KEYS_COMMON) {
+      if (!d[k] && k !== 'seq') add(d.seq, '필수키', `\`${d.file}\` 머리에 \`${k}:\` 가 없다`);
+    }
+    // 파일명 네 자리 ↔ 머리 `seq:` 가 같은가. (형식은 위 파일명 정규식이 이미 걸렀다 —
+    //  `String(number)` 로 형식을 다시 보면 **전 파일이 걸린다**. 검사가 전부에 뜨면 그건 신호가 아니다.)
+    const headSeq = kv(d.head, 'seq');
+    if (headSeq !== null && Number(headSeq) !== d.seq) add(d.seq, 'seq', `\`${d.file}\` 머리 seq \`${headSeq}\` ↔ 파일명 \`${String(d.seq).padStart(4, '0')}\``);
+    // ② 방향 ↔ 파일명
+    if (d.방향 && d.방향 !== d.kindFromName) add(d.seq, '방향', `\`${d.file}\` 방향 \`${d.방향}\` ↔ 파일명 \`${d.kindFromName}\``);
+    // ③ 상태 3값
+    if (d.상태 && !STATES.includes(d.상태)) add(d.seq, '상태', `\`${d.file}\` 상태가 3값이 아니다: \`${d.상태.slice(0, 40)}\``);
+    // ④ 닫힘·폐기인데 사유 없음
+    if (d.상태 && d.상태 !== '열림' && (!d.닫힘사유 || d.닫힘사유 === '—')) add(d.seq, '닫힘사유', `\`${d.file}\` 상태 \`${d.상태}\` 인데 닫힘사유가 비었다`);
+    // ⑤ 선행이 실재하나
+    if (d.선행 && d.선행 !== '—') {
+      const p = Number(String(d.선행).match(/\d{4}/)?.[0]);
+      if (!Number.isNaN(p) && !bySeq.has(p)) add(d.seq, '선행', `\`${d.file}\` 선행 \`${d.선행}\` 파일이 없다`);
+    }
+    // ⑥ order 전용 — 다음보고 · 읽은시각
+    if (d.kindFromName === 'order') {
+      if (!d.다음보고) add(d.seq, '다음보고', `\`${d.file}\` order 인데 \`다음보고:\` 가 없다`);
+      else if (!bySeq.has(Number(d.다음보고))) add(d.seq, '다음보고', `\`${d.file}\` 다음보고 \`${d.다음보고}\` 보고가 아직 없다`);
+      if (!d.읽은시각 || /수신자가 채운다/.test(d.읽은시각)) add(d.seq, '읽은시각', `\`${d.file}\` \`읽은시각\` 미기입 — **도착했는지 모르는 상태**다`);
+    } else {
+      // ⑦ report 전용 — 읽은지시서 · 다음보고 금지(order 전용 키)
+      if (!d.읽은지시서) add(d.seq, '읽은지시서', `\`${d.file}\` report 인데 \`읽은지시서:\` 가 없다(경로·바이트·sha256)`);
+      if (d.다음보고) add(d.seq, '키오용', `\`${d.file}\` report 에 \`다음보고:\` 가 있다 — order 전용 키다(§2)`);
+    }
+  }
+  // ⑧ seq 연속·중복
+  const seqs = docs.map((d) => d.seq);
+  for (const s of new Set(seqs)) {
+    const n = seqs.filter((x) => x === s).length;
+    if (n > 1) add(s, 'seq중복', `seq \`${String(s).padStart(4, '0')}\` 가 ${n}개 파일이다`);
+  }
+  const min = Math.min(...seqs), max = Math.max(...seqs);
+  const missing = [];
+  for (let s = min; s <= max; s += 1) if (!seqs.includes(s)) missing.push(String(s).padStart(4, '0'));
+  // ⑨ ★안 닫힌 회차 — 이번 사건의 본체
+  const open = docs.filter((d) => d.상태 === '열림');
+
+  const live = issues.filter((i) => !i.retro);
+  return { files: docs.length, issues, live, retro: issues.length - live.length,
+    missing, open, docs };
+}
+
 if (isMain(import.meta.url)) {
+  if (process.argv.includes('--audit')) {
+    const a = chainAudit();
+    console.log(`회차 체인 감사 — 파일 ${a.files} · 지적 ${a.issues.length}`
+      + ` (**소급 제외 ${a.retro}**(seq ≤ ${RETRO_UNTIL}) · **현행 ${a.live.length}**)`
+      + ` · 결번 ${a.missing.length ? a.missing.join(',') : '없음'}`);
+    // ★ⓑ 안 닫힌 회차 — 이번 사건의 본체. **수와 목록을 항상 찍는다.**
+    console.log(`  **안 닫힌 회차 ${a.open.length}** — ${a.open.length ? a.open.map((d) => d.file.slice(0, 4)).join(' · ') : '없음'}`
+      + '  (닫는 것은 감독이다 · `README §2-d`)');
+    const by = {};
+    for (const i of a.issues) by[i.code] = (by[i.code] || 0) + 1;
+    console.log(`  코드별 — ${Object.entries(by).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${k} ${v}`).join(' · ') || '없음'}`);
+    for (const i of a.live) console.log(`    ✗ [${i.code}] ${i.msg}`);
+    console.log('  ⚠️ 머리 블록만 본다 — 본문·조건 이행·날짜 타당성은 **안 본다**.');
+    process.exit(a.live.length ? 1 : 0);
+  }
+
   const i = process.argv.indexOf('--merge');
   const seq = i >= 0 ? process.argv[i + 1] : (process.argv.find((a) => a.startsWith('--merge=')) || '').split('=')[1];
-  if (!seq) { console.error('사용법: node tools/bridge-round.mjs --merge NNNN'); process.exit(2); }
+  if (!seq) { console.error('사용법: node tools/bridge-round.mjs --merge NNNN  |  --audit'); process.exit(2); }
   const force = process.argv.includes('--force');
   let m;
   try { m = buildMerge(seq); } catch (e) { console.error(`✖ ${e.message}`); process.exit(1); }

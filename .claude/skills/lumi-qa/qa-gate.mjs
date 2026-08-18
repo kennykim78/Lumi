@@ -37,6 +37,7 @@ import { runRitualLint, summarize as summarizeRitual } from "./ritual-lint.mjs";
 import { runTokenRoleLint, summarize as summarizeTokenRole } from "./token-role-lint.mjs";
 import { checkPolicyNotices, POLICY_COUNT, POLICY_SCAN } from "./policy-notices.mjs";
 import { snapshotDrift, MISSING_READ_AT, COMP_HISTORY } from "../../../tools/etag-clock.mjs";
+import { chainAudit } from "../../../tools/bridge-round.mjs";
 import { probe as requestProbe, REQUESTS, SNAPSHOT as REQ_SNAPSHOT, kindCounts, awaitingReimport } from "../../../tools/request-probe.mjs";
 import { coverage as renderCoverage } from "../../../tools/render-coverage.mjs";
 import { unrouted as unroutedScreens, landedScreens } from "../../../tools/screen-route.test.mjs";
@@ -668,6 +669,19 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
         + ` · 소급 등재 ${old.length}건 — **시안 도착만 본다(구현 착지는 다른 축)**`);
     }
   } catch (e) { add("FAIL", "request probe", `확인 불가: ${e.message}`); }
+}
+
+// 7-d. 회차 체인 정합(지시 0034 조건 3) — **머리 블록만** 본다. 어긋남을 사람이 눈으로 맞춰 오던 자리다.
+{
+  try {
+    const a = chainAudit();
+    const open = a.open.map((d) => d.file.slice(0, 4)).join("·");
+    add(a.live.length ? "WARN" : "PASS", "round chain",
+      `회차 파일 ${a.files} · 지적 ${a.issues.length}(**소급 제외 ${a.retro}** · 현행 ${a.live.length})`
+      + ` · 결번 ${a.missing.length ? a.missing.join(",") : 0}`
+      + ` · **안 닫힌 회차 ${a.open.length}**${open ? `(${open})` : ""}`
+      + ` — 머리 블록만 본다(본문·이행 미검사) · 닫는 것은 감독`);
+  } catch (e) { add("FAIL", "round chain", `확인 불가: ${e.message}`); }
 }
 
 // 7-c. 실렌더 대상 N — **검사가 밟는 경로 ≠ 사용자가 밟는 경로**(형태 기반 표 ⑳).

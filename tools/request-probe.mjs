@@ -213,12 +213,139 @@ export function probe(src, requests = REQUESTS) {
     //   앵커 없이 `absent` 만 보면 **13g 가 통째로 없는 파일이 「반영됨」으로 읽힌다.**
     //   → **앵커가 선언됐는데 없으면 판정하지 않는다.**
     const anchored = r.anchor ? src2.includes(r.anchor) : null;
+    // ★★정본은 **구간**이다(지시 0034 조건 1ⓓ · 2026-08-18). 선언이 `anchor + needle` 로 생겼으면
+    //   읽는 사람은 「그 아트보드 안의 니들」로 읽는다 — **판정도 그렇게 해야 이름과 뜻이 같아진다.**
+    //   앵커가 없거나 아트보드 id 형태가 아니면 구간을 **모르므로** 전역으로 센다(추측으로 채우지 않는다).
+    //   ⚠️ **전환 시점 실측: 판정이 뒤집히는 항목 0/18** — 그래서 지금 바꾸는 것이 안전했다.
+    //   계측 경로를 행마다 `meter` 로 들고 다닌다(★계측값에는 계측 경로를 적는다 · README §2-a).
+    const scoped = scopedCountOf(src2, r.anchor, r.needle);
+    const meter = scoped === null ? '전역' : '구간';
+    const effective = scoped === null ? n : scoped;
     const met = anchored === false ? false
-      : (r.expect === 'present' ? n > 0 : n === 0);
+      : (r.expect === 'present' ? effective > 0 : effective === 0);
     const near = first >= 0 ? src2.slice(Math.max(0, first - 60), first + 40).replace(/\s+/g, ' ') : '';
     const presentHits = (r.present || []).map((p) => ({ needle: p, count: src2.includes(p) ? 1 : 0 }));
-    return { ...r, count: n, met, near, excluded, anchored, presentHits };
+    return { ...r, count: n, scopedCount: scoped, effective, meter, met, near, excluded, anchored, presentHits };
   });
+}
+
+/* ══ 앵커의 두 뜻 (2026-08-18 신설 · 지시 0034 조건 1) ═══════════════════════
+ * ★**앵커는 구간을 한정하지 않았다.** `:215` 는 `src.includes(anchor)` 로 **존재만** 보고,
+ *   니들은 **문서 전역**으로 셌다. 그런데 선언은 `anchor: 'id="3c"', needle: '카드'` 처럼 생겨서
+ *   읽는 사람은 **「3c 안의 카드」**로 읽는다. **이름이 반대로 읽히는 것이 결함의 본체다.**
+ *
+ * ★**상위 조항 ①의 반대편이다** — 관측 대상이 **좁으면** 그 통과는 아무것도 보장하지 않고,
+ *   **넓으면 그 통과는 다른 것의 통과다.** `카드` 79회가 **전부 3c 밖이어도** ✅ 가 뜬다.
+ *
+ * 그래서 축을 **둘로 가른다**:
+ *   `anchored`     — 앵커 문자열이 문서에 **있나**(표 ㉓: 대상 부재 ↔ 조건 충족을 안 섞는다)
+ *   `scopedCount`  — 앵커 **아트보드 구간 안**에서 니들이 몇 번인가
+ *
+ * 구간 = 앵커 위치부터 **다음 아트보드 `id`** 직전까지. 컴프는 아트보드가 `<span id="3c">` 배지로
+ * 시작하므로 「다음 배지까지」가 그 아트보드의 몸이다(`comp-mirror-diff.extractArtboard` 와 같은 관념).
+ * ⚠️ **앵커가 아트보드 id 가 아니면 구간을 못 잡는다** → `scopedCount = null`(추측으로 채우지 않는다).
+ */
+export const ANCHOR_ID_RE = /id="(\d+[a-z]+\d*)"/;
+
+/** 앵커 다음에 오는 아트보드 배지의 위치. 없으면 문서 끝. */
+export function anchorSpan(src, anchor) {
+  const at = src.indexOf(anchor);
+  if (at < 0) return null;
+  if (!ANCHOR_ID_RE.test(anchor)) return null;     // 아트보드 id 형태가 아니면 구간을 모른다
+  const rest = src.slice(at + anchor.length);
+  const m = rest.match(/<span id="\d+[a-z]+\d*"/);
+  const end = m ? at + anchor.length + m.index : src.length;
+  return { start: at, end };
+}
+
+/** 구간 안에서 니들 세기. 구간을 못 잡으면 null. */
+export function scopedCountOf(src, anchor, needle) {
+  const span = anchor ? anchorSpan(src, anchor) : null;
+  if (!span) return null;
+  const seg = src.slice(span.start, span.end);
+  let n = 0, i = seg.indexOf(needle);
+  while (i >= 0) { n += 1; i = seg.indexOf(needle, i + needle.length); }
+  return n;
+}
+
+/**
+ * 두 계측기를 나란히 돌려 **갈리는 항목**을 낸다(조건 1ⓑ).
+ * ★두 값이 같아도 계측기가 다르면 같은 것을 잰 게 아니다 — 그래서 **판정까지** 같이 비교한다.
+ */
+export function scopeDivergence(src, requests = REQUESTS) {
+  const rows = [];
+  for (const r of requests) {
+    const global = probe(src, [r])[0];
+    const scoped = scopedCountOf(src, r.anchor, r.needle);
+    const scopedMet = scoped === null ? null
+      : (global.anchored === false ? false : (r.expect === 'present' ? scoped > 0 : scoped === 0));
+    rows.push({ id: r.id, needle: r.needle, anchor: r.anchor || null, expect: r.expect,
+      globalCount: global.count, scopedCount: scoped,
+      globalMet: global.met, scopedMet,
+      countDiffers: scoped !== null && scoped !== global.count,
+      verdictFlips: scopedMet !== null && scopedMet !== global.met,
+      hasExclude: (r.exclude || []).length > 0 });
+  }
+  return {
+    total: rows.length,
+    unscopable: rows.filter((x) => x.scopedCount === null).length,
+    countDiffers: rows.filter((x) => x.countDiffers),
+    verdictFlips: rows.filter((x) => x.verdictFlips),
+    rows,
+  };
+}
+
+/* ══ 니들 등록 위생 (2026-08-18 신설 · 지시 0034 조건 2) ══════════════════════
+ * ★**규율은 있었는데 검사가 등록 경로에 안 걸려 있었다.**
+ *   「3자 미만 니들은 `exclude` 필수」는 `request-probe.test.mjs` 에만 있었고,
+ *   지시서가 `카드`(2자)를 준 순간 **아무것도 안 막았다.** 테스트는 등록을 막지 않는다 —
+ *   등록은 사람이 쓰는 자리이고, 그 자리에서 터져야 한다.
+ *
+ * ★그리고 **흩어 두면 다음 종류가 또 샌다**(ⓒ). 지금까지 세 규율이 세 곳에 있었다:
+ *   ① `absent` + 앵커 없음 = 증거 아님(표 ㉓)  ② 3자 미만 = `exclude` 필수  ③ ??? (다음 것)
+ *   → **한 함수로 묶는다.** 새 종류가 생기면 여기 한 곳에 붙인다.
+ *
+ * ★신설 ④ — **`present` 니들이 등록 시점에 이미 충족이면 FAIL.**
+ *   「도착을 못 보는 초록」이다. 실물: `0032` 가 준 `6c`(전역 5회) · `카드`(전역 79회).
+ *   기준 스냅샷 = `asOf` 시점의 것이어야 하지만 **우리는 그 판본을 안 갖고 있다**(재임포트로 덮인다).
+ *   → **현 스냅샷으로 재고 그 사실을 출력에 적는다**(ⓐ). 그래서 이 축은 **등록 후 도착 전**에만 참이다.
+ *
+ * ⚠️ **소급하지 않는다** — 기존 등록은 통과시키고 **소급 제외 수를 찍는다**(ⓓ · 닫힌 규율의 형태).
+ *   소급하면 과거 18건이 전부 빨개지고 그건 검사가 아니라 파업이다.
+ */
+export const HYGIENE_SINCE = '2026-08-18';   // 이 날짜 이후 `asOf` 인 등록만 강제한다
+
+/**
+ * 등록 위생 감사.
+ * @returns {{problems:string[], grandfathered:number, checked:number, rules:number}}
+ */
+export function needleHygiene(requests = REQUESTS, src = '') {
+  const problems = [];
+  let grandfathered = 0, checked = 0;
+  for (const r of requests) {
+    const old = !r.asOf || r.asOf < HYGIENE_SINCE;
+    if (old) { grandfathered += 1; continue; }
+    checked += 1;
+    // ① 표 ㉓ — `absent` 는 앵커 없이 증거가 아니다(대상 부재 ↔ 조건 충족이 같은 0 이 된다).
+    if (r.expect === 'absent' && !r.anchor) {
+      problems.push(`\`${r.id}\` **absent 니들에 앵커가 없다** — 부재 검사는 앵커 없이 증거가 아니다(표 ㉓)`);
+    }
+    // ② 짧은 니들은 무관한 자리를 센다 — 구간 한정이 없던 시절의 규율이고, 구간이 생겨도 유지한다
+    //    (앵커 없는 등록은 여전히 전역으로 세므로).
+    if (r.needle.length < 3 && !(r.exclude || []).length && !r.anchor) {
+      problems.push(`\`${r.id}\` 니들 \`${r.needle}\` 이 ${r.needle.length}자인데 앵커도 exclude 도 없다 — 무관한 자리를 센다`);
+    }
+    // ③ present 니들이 **등록 시점에 이미 충족** = 도착을 못 보는 초록.
+    if (r.expect === 'present' && src) {
+      const n = scopedCountOf(src, r.anchor, r.needle);
+      const eff = n === null ? (src.split(r.needle).length - 1) : n;
+      if (eff > 0) {
+        problems.push(`\`${r.id}\` **present 니들이 등록 시점에 이미 ${eff}회 있다**(\`${r.needle}\` · ${n === null ? '전역' : '구간'})`
+          + ' — **도착 전부터 초록**이라 아무것도 못 본다. 지금 0회인 구절로 바꿔라');
+      }
+    }
+  }
+  return { problems, grandfathered, checked, rules: 3 };
 }
 
 if (isMain(import.meta.url)) {
@@ -248,6 +375,18 @@ if (isMain(import.meta.url)) {
   //   빈상태 문구를 다시 세어 오판한다(「거를 게 없음」 ↔ 「거르는 코드가 죽음」이 같은 0).
   { const w = exclusionWarn('request-probe 제외', ex); if (w.level === 'warn') console.log(`  ${formatExclusion(w)}`); }
   // ★`absent` 니들은 **앵커 없이는 증거가 아니다**(표 ㉓) — 개수를 같이 찍는다.
+  // ★계측 경로를 출력에 적는다 — 「전역」과 「구간」은 다른 계측기다(지시 0034 조건 1).
+  // ★등록 위생(지시 0034 조건 2) — 규율을 **등록 경로에** 건다. 흩어 두면 다음 종류가 또 샌다.
+  const hy = needleHygiene(REQUESTS, src);
+  console.log(`  등록 위생 — 규율 ${hy.rules}종(absent 앵커 · 짧은 니들 · present 선충족)`
+    + ` · 검사 대상 ${hy.checked}건 · **소급 제외 ${hy.grandfathered}건**(\`asOf\` < ${HYGIENE_SINCE})`
+    + ` · **위반 ${hy.problems.length}**`);
+  for (const p of hy.problems) console.log(`     ✗ ${p}`);
+  console.log('     ↳ ⚠️`present` 선충족은 **현 스냅샷**으로 잰다 — `asOf` 시점 판본은 재임포트로 덮여 남아 있지 않다.');
+  const scopedN = rows.filter((r) => r.meter === '구간').length;
+  console.log(`  계측 경로 — **구간(앵커 아트보드 안) ${scopedN}** · 전역(앵커 없음) ${rows.length - scopedN}`
+    + ` · 두 방식이 갈리는 항목 **${rows.filter((r) => r.scopedCount !== null && r.scopedCount !== r.count).length}**`
+    + ` (앵커는 「있나」만 보고 니들은 문서 전역으로 세던 것을 0034 에서 갈랐다)`);
   const ab = rows.filter((r) => r.expect === 'absent');
   const abNoAnchor = ab.filter((r) => !r.anchor);
   console.log(`  absent 니들 ${ab.length}건 · **앵커 보유 ${ab.length - abNoAnchor.length}**`
