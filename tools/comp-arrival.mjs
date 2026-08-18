@@ -104,6 +104,19 @@ export const ARRIVALS = [
   },
 ];
 
+/**
+ * ★**로컬 검증의 상한**(지시 `0028` 조건 4). **판정과 함께 매번 출력한다** —
+ * 선언 문서에 적으면 **검사가 없어 부패해도 초록**이기 때문이다.
+ *
+ * 원격(디자인 서비스)은 **`sha256` 을 안 준다** — `list_files` 가 주는 것은 `etag`(mtime)·`size` 뿐이다.
+ * 그래서 「우리 로컬 사본 == 디자인 서비스의 그 파일」은 **증명할 수 없다.**
+ * 우리가 실제로 증명하는 것은 **「이 로컬 파일이 기준선과 같은 바이트인가」 + 「크기 하한 · 앵커 · 니들」**까지다.
+ */
+export const LOCAL_VERIFY_CEILING =
+  '※ **검증 상한** — 원격 `sha256` 을 못 얻으므로 「로컬 == 원격」은 **증명 불가**다. '
+  + '여기서 증명되는 것은 ①로컬 바이트가 기준선과 같은가(`sha256`) ②크기 하한 ③앵커 존재 ④니들 횟수 **까지**다. '
+  + '앵커가 있어도 **내용이 딴판인 경우**는 못 본다(앵커는 존재 증명이지 동일성 증명이 아니다).';
+
 export function sha256Of(buf) {
   return createHash('sha256').update(buf).digest('hex');
 }
@@ -201,5 +214,7 @@ if (isMain(import.meta.url)) {
   const unmet = r.rows.filter((x) => x.verdict !== '반영');
   console.log(`\n${unmet.length ? `**미반영 ${unmet.length}** — ${unmet.map((x) => x.id).join(', ')} · 재임포트가 필요하거나 아직 안 왔다` : '**전건 반영**'}`);
   console.log('※ **이 도구는 한 파일의 도착만 본다** — 요청 대장 전체는 `request-probe` 소관이다.');
+  // ★조건 4(지시 0028) — **동일성의 상한을 출력에 적는다.** 선언 문서에 적으면 검사가 없어 부패해도 초록이다.
+  console.log(LOCAL_VERIFY_CEILING);
   process.exit(0);
 }
