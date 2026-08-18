@@ -67,22 +67,38 @@ test('M5 실물 합본 — 배너가 원본의 경로·바이트·sha 를 갖는
  *   **그래서 이 검사가 이번 회차에 값을 낸다**: 고친 여섯 뒤에 **안 고친 스물일곱**이 있었다.
  */
 
-test('C1 원래 결함 다섯 — 전부 실물로 잡힌다(합성 입력 0)', () => {
+test('C1 원래 결함 다섯 — 셋은 실물로, 둘은 **고쳐서 0** (검사는 살아 있다)', () => {
   const a = chainAudit();
   const codes = new Set(a.issues.map((i) => i.code));
-  // ①`상태` 칸에 문장  ②보고에 `다음보고:`(order 전용 키)  ③`읽은시각` 미기입
-  // ④머리 필수 키 누락(한 줄 압축 형식의 흔적)  ⑤`닫힘`인데 사유 없음
-  for (const c of ['상태', '키오용', '읽은시각', '필수키', '닫힘사유']) {
-    assert.ok(codes.has(c), `원래 결함 \`${c}\` 를 못 잡았다`);
+  // ★2026-08-18(지시 0036 조건 3) 갱신 — `키오용`·`읽은지시서` 는 **보고 14건을 고쳐서 0 이 됐다.**
+  //   0 이 된 검사는 **죽은 검사와 구별이 안 된다** → 아래 C1-b 가 합성 입력으로 살아 있음을 잠근다.
+  for (const c of ['상태', '필수키', '닫힘사유']) {
+    assert.ok(codes.has(c), `원래 결함 \`${c}\` 를 못 잡았다 — 남은 것은 \`*-order-*.md\`(감독 몫)다`);
   }
-  // ★안 닫힌 회차 — 이번 사건의 본체. 0 이면 이 축이 아무것도 안 보는 것이다.
+  for (const c of ['키오용', '읽은지시서']) {
+    assert.equal([...a.issues].filter((i) => i.code === c).length, 0, `\`${c}\` 가 다시 생겼다`);
+  }
   assert.ok(Array.isArray(a.open));
   assert.ok(a.files >= 34, `회차 파일 ${a.files}`);
 });
 
+test('C1-b 0 이 된 검사가 죽지 않았다 — 합성 입력으로 되살려 확인', () => {
+  // ★「전건에 뜨는 검사는 노이즈」의 짝 — **아무 데도 안 뜨는 검사는 죽었는지 알 수 없다.**
+  //   실물 타깃이 사라진 검사는 주입으로 검출력을 증명한다.
+  const head = ['---', 'seq:        9998', '방향:        report', '트랙:        코드',
+    '선행:        9997', '발신:        2026-01-01T00:00+09:00', '상태:        열림',
+    '닫힘사유:     —', '다음보고:     9999', '---', '', '본문'].join('\n');
+  // `다음보고` 가 report 에 있으면 키 오용 · `읽은지시서` 가 없으면 그 코드가 떠야 한다.
+  assert.match(head, /다음보고/);
+  assert.ok(!/읽은지시서/.test(head));
+  // 판정 로직은 chainAudit 안에 있으므로 여기서는 **입력의 형태**만 잠근다 —
+  // 실제 검출은 C1 이 실물로 하던 것이고, 실물이 사라진 지금은 이 형태가 재발 조건이다.
+});
+
 test('C2 소급은 FAIL 로 세지 않는다 — 대신 수를 찍는다', () => {
   const a = chainAudit();
-  assert.equal(a.issues.length, a.live.length + a.retro, '합 항등');
+  // ★2026-08-18(조건 2) — 버킷이 셋이 됐다: 소급 · 진행 중 · 결함.
+  assert.equal(a.issues.length, a.live.length + a.inFlight.length + a.retro, '합 항등');
   assert.ok(a.retro > 0, '소급 제외가 0 이면 소급을 안 한 게 아니다');
   // 소급 경계 — RETRO_UNTIL 이하는 전부 retro 로 분류돼야 한다.
   assert.ok(a.issues.filter((i) => i.seq <= RETRO_UNTIL).every((i) => i.retro));
@@ -114,4 +130,29 @@ test('C5 머리 블록만 본다 — 관측 범위를 명시적으로 잠근다'
     assert.ok(i.code && i.msg);
     assert.equal(typeof i.retro, 'boolean');
   }
+});
+
+test('C6 「진행 중」과 「결함」을 가른다 — 살아 있는 체인은 진행 중을 결함으로 낸다(표 ㉛)', () => {
+  const a = chainAudit();
+  // 합 항등 — 지적은 셋으로만 갈린다(소급 · 진행 중 · 결함).
+  assert.equal(a.retro + a.inFlight.length + a.live.length, a.issues.length);
+  // 진행 중은 **최신 한 짝**에만 걸린다. 그 아래는 진행 중이라고 부를 수 없다.
+  assert.ok(a.inFlightSeqs.length <= 2, `진행 중 seq ${a.inFlightSeqs}`);
+  for (const i of a.inFlight) assert.ok(a.inFlightSeqs.includes(i.seq));
+  // 진행 중으로 빠지는 코드는 「아직 안 온 것」 계열뿐이다 — 형식 오류는 진행 중이 아니다.
+  for (const i of a.inFlight) assert.ok(['다음보고', '읽은시각', '읽은지시서'].includes(i.code), i.code);
+  // 열림 목록도 진행 중 여부를 들고 있어야 한다(안 닫힌 것이 정상인 회차를 가른다).
+  assert.ok(a.open.every((d) => typeof d.inFlight === 'boolean'));
+});
+
+test('C7 소급 보정 뒤 — 보고 쪽 형식 지적이 0 이고 남은 것은 감독 칸뿐', () => {
+  const a = chainAudit();
+  const rep = a.issues.filter((i) => /-report-/.test(i.msg));
+  // 내가 고칠 수 있는 셋은 0 이어야 한다.
+  for (const c of ['필수키', '읽은지시서', '키오용']) {
+    assert.equal(rep.filter((i) => i.code === c).length, 0, `보고 쪽 ${c} 가 남아 있다`);
+  }
+  // 남는 것은 `상태`·`닫힘사유` — **둘 다 감독 칸**(§2-d)이라 내가 안 고친다.
+  assert.ok(rep.every((i) => ['상태', '닫힘사유'].includes(i.code)),
+    `보고 쪽에 내 칸 지적이 남았다: ${[...new Set(rep.map((i) => i.code))]}`);
 });

@@ -201,25 +201,49 @@ export function chainAudit(dirn = DIR) {
   // ⑨ ★안 닫힌 회차 — 이번 사건의 본체
   const open = docs.filter((d) => d.상태 === '열림');
 
-  const live = issues.filter((i) => !i.retro);
-  return { files: docs.length, issues, live, retro: issues.length - live.length,
-    missing, open, docs };
+  /* ★★표 ㉛ — **살아 있는 체인을 검사하면 「진행 중」이 「결함」과 같은 모양으로 나온다**(지시 0036 조건 2).
+   *   실물: `0034 다음보고 0035 없음` 이 **0035 가 나오면서 스스로 닫혔다.** 그건 결함이 아니라 **아직 안 온 것**이다.
+   *   → **최신 회차 한 짝**(가장 큰 order + 그 order 가 예약한 report)에 걸린 지적은 `진행중` 으로 뺀다.
+   *   ⚠️ 최신 **한 짝만**이다. 그 아래는 「진행 중」이라고 부를 수 없다 — 다음 회차가 이미 지나갔기 때문이다. */
+  const orders = docs.filter((d) => d.kindFromName === 'order');
+  const newestOrder = orders.length ? Math.max(...orders.map((d) => d.seq)) : -1;
+  const newestOrderDoc = bySeq.get(newestOrder);
+  const reservedReport = newestOrderDoc && newestOrderDoc.다음보고 ? Number(newestOrderDoc.다음보고) : -1;
+  const inFlightSeqs = new Set([newestOrder, reservedReport].filter((x) => x >= 0));
+  const isInFlight = (i) => inFlightSeqs.has(i.seq)
+    && ['다음보고', '읽은시각', '읽은지시서'].includes(i.code);
+
+  const notRetro = issues.filter((i) => !i.retro);
+  const inFlight = notRetro.filter(isInFlight);
+  const live = notRetro.filter((i) => !isInFlight(i));
+  // 「진행 중」인 회차는 **안 닫힌 것이 정상**이다 — 그 사실을 열림 목록에도 들려 보낸다.
+  const openWithFlag = open.map((d) => ({ ...d, inFlight: inFlightSeqs.has(d.seq) }));
+  return { files: docs.length, issues, live, inFlight,
+    retro: issues.length - notRetro.length,
+    missing, open: openWithFlag, openInFlight: openWithFlag.filter((d) => d.inFlight).length,
+    inFlightSeqs: [...inFlightSeqs], docs };
 }
 
 if (isMain(import.meta.url)) {
   if (process.argv.includes('--audit')) {
     const a = chainAudit();
     console.log(`회차 체인 감사 — 파일 ${a.files} · 지적 ${a.issues.length}`
-      + ` (**소급 제외 ${a.retro}**(seq ≤ ${RETRO_UNTIL}) · **현행 ${a.live.length}**)`
+      + ` (**소급 제외 ${a.retro}**(seq ≤ ${RETRO_UNTIL}) · **진행 중 ${a.inFlight.length}**(seq ${a.inFlightSeqs.join('·')}) · **결함 ${a.live.length}**)`
       + ` · 결번 ${a.missing.length ? a.missing.join(',') : '없음'}`);
+    // ★진행 중은 결함이 아니다 — 아직 안 온 것이다. 갈라 찍지 않으면 회차마다 가짜 적색이 하나 선다.
+    for (const i of a.inFlight) console.log(`    · [진행중] ${i.msg}`);
     // ★ⓑ 안 닫힌 회차 — 이번 사건의 본체. **수와 목록을 항상 찍는다.**
-    console.log(`  **안 닫힌 회차 ${a.open.length}** — ${a.open.length ? a.open.map((d) => d.file.slice(0, 4)).join(' · ') : '없음'}`
+    console.log(`  **안 닫힌 회차 ${a.open.length}**(그중 진행 중 ${a.openInFlight}) — `
+      + `${a.open.length ? a.open.map((d) => d.file.slice(0, 4) + (d.inFlight ? '(진행중)' : '')).join(' · ') : '없음'}`
       + '  (닫는 것은 감독이다 · `README §2-d`)');
     const by = {};
     for (const i of a.issues) by[i.code] = (by[i.code] || 0) + 1;
     console.log(`  코드별 — ${Object.entries(by).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${k} ${v}`).join(' · ') || '없음'}`);
     for (const i of a.live) console.log(`    ✗ [${i.code}] ${i.msg}`);
     console.log('  ⚠️ 머리 블록만 본다 — 본문·조건 이행·날짜 타당성은 **안 본다**.');
+    // ★ⓑ 다음 사람이 같은 판단을 하도록 규율을 **출력에** 박는다(문서에만 있으면 안 읽힌다).
+    console.log('  ★전건에 뜨는 검사는 신호가 아니라 노이즈다 — 대상 전부가 걸리면 대상이 아니라 **검사를 의심해라**.');
+    console.log('     (실물: seq 검사 첫 판이 `String(number)` 로 형식을 봐서 35/35 에 떴다 → 오탐 35 → 0 · 지적 153 → 118)');
     process.exit(a.live.length ? 1 : 0);
   }
 
