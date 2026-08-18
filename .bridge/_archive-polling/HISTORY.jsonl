@@ -1,0 +1,5 @@
+{"key":"0022@1786598421297","id":"0022","startedAt":1786598659359,"endedAt":1786599926787,"exit":0,"report":true,"minimal":false}
+{"key":"0024@1786600689296","id":"0024","startedAt":1786600707472,"endedAt":1786600762443,"exit":1,"report":false,"minimal":false}
+{"key":"0024@1786612310000","id":"0024","startedAt":1786612316801,"endedAt":1786612999478,"exit":0,"report":true,"minimal":false}
+{"key":"0026@1786632246956","id":"0026","startedAt":1786633737723,"endedAt":1786633780908,"exit":1,"report":false,"minimal":false,"quota":true,"apiErrorStatus":429,"resultText":"You've hit your session limit · resets 4:20am (Asia/Seoul)"}
+{"key":"0026@1786632246956","id":"0026","startedAt":1786667628383,"endedAt":1786669504406,"exit":0,"report":true,"minimal":false}

@@ -150,7 +150,7 @@ function summarizeStreamLine(obj) {
   }
   if (t === "stream_event") return null;              // 너무 잦다 — 원본 파일에만 남는다
   if (t === "result") {
-    const err = obj.is_error ? "★실패" : "성공";
+    const err = obj.is_error ? (obj.api_error_status ? `★API ${obj.api_error_status}` : "★실패") : "성공";
     const sec = obj.duration_ms ? ` · ${Math.round(obj.duration_ms / 1000)}초` : "";
     const turns = obj.num_turns != null ? ` · ${obj.num_turns}턴` : "";
     return `결과 ${err}${sec}${turns}`;
@@ -183,7 +183,8 @@ function history() {
 }
 
 function attemptsFor(key) {
-  return history().filter((h) => h.key === key).length;
+  // ★일시적 오류는 「돌렸다」로 세지 않는다 — 지시서가 아니라 서버가 문제였다.
+  return history().filter((h) => h.key === key && !h.transient && !h.quota).length;
 }
 
 function record(entry) {
@@ -289,6 +290,31 @@ function pending(since) {
  */
 let downgraded = false;
 
+/**
+ * ★일시적 오류와 진짜 실패를 가른다.
+ *
+ * `429`(서버 혼잡)나 `5xx` 로 죽은 회차를 「이 지시서는 실패했다」로 적으면
+ * **지시서가 멀쩡한데 영영 안 돈다.** 반대로 무한 재시도하면 ③ 함정으로 되돌아간다.
+ * 그래서: 일시적이면 **시도 횟수에 안 세고** 물러났다가 다시, 몇 번 뒤에는 HOLD.
+ *
+ * ⚠ 판별은 추측이 아니라 **스트림이 준 상태 코드**로 한다. 코드가 없으면 일시적이 아니다.
+ */
+const TRANSIENT_MAX = 3;
+const isTransient = (status) => status === 429 || (status >= 500 && status < 600);
+
+/**
+ * ★★한도 429 는 「혼잡 429」와 **다른 것**이다.
+ *
+ * 둘 다 429 로 온다. 그런데 혼잡은 몇 분이면 풀리고, **한도는 몇 시간을 간다.**
+ * 한도를 혼잡으로 다루면 4·8·15분을 물러났다 세 번 더 기동하는데 **세 번 다 죽는다** —
+ * 그리고 그 세 번이 다시 한도를 먹는다. 물러나기가 문제를 키운다.
+ *
+ * ⚠ 그래서 한도는 **물러나지 않고 즉시 HOLD** 다. 풀리는 시각을 사람에게 적어 주고 멈춘다.
+ *   시도 횟수에는 안 센다 — 지시서 탓이 아니므로 HOLD 를 지우면 그대로 다시 돈다.
+ */
+const QUOTA_RE = /session limit|usage limit|rate limit|한도|resets? /i;
+const isQuota = (status, text) => status === 429 && QUOTA_RE.test(text || "");
+
 function run(job, minimal = false) {
   const { id, key, tried } = job;
   return new Promise((done) => {
@@ -327,6 +353,8 @@ function run(job, minimal = false) {
       : spawn(bin, args, { cwd: ROOT, stdio: ["ignore", streamArgs.length ? "pipe" : "inherit", "inherit"] });
 
     // ── 스트림을 사람이 읽는 줄로 줄이고, 원본은 통째로 파일에 남긴다 ──
+    let apiErrorStatus = 0;
+    let resultText = "";
     if (streamArgs.length && child.stdout) {
       mkdirSync(RUNS, { recursive: true });
       const raw = join(RUNS, `${id}.jsonl`);
@@ -344,6 +372,8 @@ function run(job, minimal = false) {
           try { obj = JSON.parse(s); }
           // ⚠ JSON 이 아니면 삼키지 않는다 — 대개 이럴 때가 진짜 오류 메시지다.
           catch { log(`  │ ${s.slice(0, 160)}`); continue; }
+          if (obj?.type === "result" && obj.api_error_status) apiErrorStatus = obj.api_error_status;
+          if (obj?.type === "result" && typeof obj.result === "string") resultText = obj.result;
           const m = summarizeStreamLine(obj);
           if (m) for (const l of m.split("\n")) log(`  │ ${l}`);
         }
@@ -385,10 +415,39 @@ function run(job, minimal = false) {
         return done(await run(job, true));
       }
 
-      record({ key, id, startedAt, endedAt: Date.now(), exit: code, report: wrote, minimal });
-      writeEta({ state: wrote ? "report-ready" : "ended-no-report", id,
+      const quota     = !wrote && isQuota(apiErrorStatus, resultText);
+      const transient = !wrote && !quota && isTransient(apiErrorStatus);
+      record({ key, id, startedAt, endedAt: Date.now(), exit: code, report: wrote, minimal,
+               ...(quota ? { quota: true, apiErrorStatus, resultText } : {}),
+               ...(transient ? { transient: true, apiErrorStatus } : {}) });
+      writeEta({ state: wrote ? "report-ready" : quota ? "quota-hold" : (transient ? "transient-retry" : "ended-no-report"), id,
+                 ...(quota ? { quotaNote: resultText } : {}),
                  endedAt: Date.now(), endedIso: ts(),
                  note: wrote ? "보고가 나왔다. 판단 트랙이 지금 깨면 된다." : "보고 없이 끝났다. HOLD 를 봐라." });
+
+      if (quota) {
+        log(`⏸ 사용 한도다(API 429) — 지시서 탓이 아니다. 시도 횟수에 세지 않는다.`);
+        log(`   ${resultText}`);
+        hold(`${id} — 사용 한도에 걸려 회차가 죽었다(API 429).\n` +
+             `# ${resultText}\n` +
+             `# ★한도 429 는 물러났다 다시 해도 안 된다 — 위 시각이 지난 뒤 이 파일을 지워라.\n` +
+             `# 히스토리에 「한도」로 적었으므로 시도 횟수를 안 먹는다. 지우면 같은 지시서가 그대로 다시 돈다.`);
+        return done(false);
+      }
+
+      if (transient) {
+        const tries = history().filter((h) => h.key === key && h.transient).length;
+        log(`⟳ 일시적 오류(API ${apiErrorStatus}) — 지시서 탓이 아니다. 시도 횟수에 세지 않는다 (${tries}/${TRANSIENT_MAX}).`);
+        if (tries >= TRANSIENT_MAX) {
+          hold(`${id} — 일시적 오류(API ${apiErrorStatus})가 ${tries}번 이어졌다.\n` +
+               `# 서버 혼잡이 길어지고 있다. 잠시 뒤 이 파일을 지우면 다시 시도한다.`);
+        } else {
+          const backoff = Math.min(15, 2 * 2 ** tries);   // 4 · 8 · 15분
+          log(`   ${backoff}분 뒤 같은 지시서를 다시 기동한다.`);
+          await sleep(backoff * 60_000);
+        }
+        return done(false);
+      }
 
       if (!wrote) {
         hold(

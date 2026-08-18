@@ -76,8 +76,6 @@ const DEFAULT_CONFIG = {
  *   - **권한·규약은 어긋난 것을 적어서 보여준다.** 고치는 것은 사람이 정한다.
  */
 const CFG_PATH = join(BRIDGE, "bridge.config.json");
-/** ★첫 설치인가 갱신인가 — 이 한 줄이 아래 HOLD 의 운명을 가른다. */
-const FIRST_INSTALL = !existsSync(CFG_PATH);
 if (existsSync(CFG_PATH)) {
   const cur = JSON.parse(readFileSync(CFG_PATH, "utf8"));
   const added = Object.keys(DEFAULT_CONFIG).filter((k) => !(k in cur));
@@ -132,20 +130,9 @@ put(join(BRIDGE, "SINCE"),
   (orphans.length ? `# 설치 시점에 짝 없는 지시서 ${orphans.length}건이 있었다. 이력이라 기동하지 않는다.\n` : ""));
 
 // ── 첫 HOLD — 켜자마자 도는 것을 막는다 ──────────────────────
-//
-// ★**첫 설치일 때만 만든다.** 갱신 때 만들면 **돌고 있는 사이클을 세운다** —
-//   설치를 안전하게 하려고 둔 장치가 갱신에서는 정확히 반대로 작동한다.
-//   (실제로 살아 있는 다리에 갱신을 돌리기 직전에 잡았다.)
-if (FIRST_INSTALL) {
-  put(join(BRIDGE, "HOLD"),
-    `설치 직후다. 규약(README.md)과 설정(bridge.config.json)을 확인한 뒤 이 파일을 지워라.\n` +
-    `# 지우는 순간부터 감시기가 지시서를 기동한다.\n`);
-} else {
-  say("갱신 모드 — HOLD 를 만들지 않는다(돌고 있는 사이클을 세우지 않는다).");
-  if (existsSync(join(BRIDGE, "INFLIGHT"))) {
-    say("  ⚠ 지금 회차가 진행 중이다. `watch.mjs` 는 시작할 때 읽히므로 **다음 기동부터** 새 판이 붙는다.");
-  }
-}
+put(join(BRIDGE, "HOLD"),
+  `설치 직후다. 규약(README.md)과 설정(bridge.config.json)을 확인한 뒤 이 파일을 지워라.\n` +
+  `# 지우는 순간부터 감시기가 지시서를 기동한다.\n`);
 
 // ── .gitignore ───────────────────────────────────────────────
 const gi = resolve(CWD, ".gitignore");

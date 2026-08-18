@@ -7,12 +7,21 @@
   "pollMs": 120000,
   "claudeBin": "claude",
   "claudeArgs": [
-    "-c",
     "--permission-mode",
     "acceptEdits",
     "--settings",
     ".bridge/bridge-settings.json"
   ],
   "maxAttempts": 1,
-  "stream": true
+  "stream": true,
+  "protocolPath": ".bridge/README.md",
+  "judge": {
+    "enabled": false,
+    "args": [
+      "--permission-mode",
+      "acceptEdits",
+      "--settings",
+      ".bridge/judge-settings.json"
+    ]
+  }
 }
