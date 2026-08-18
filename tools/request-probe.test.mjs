@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
+import { exclusionWarn } from './_exclusion-warn.mjs';
 import { probe, REQUESTS, SNAPSHOT, KINDS, kindCounts, awaitingReimport, kindRuleCoverage, RC2B_EVIDENCE,
   scopedCountOf, anchorSpan, scopeDivergence, needleHygiene } from './request-probe.mjs';
 
@@ -19,8 +20,11 @@ test('등록 위생 — 모든 요청에 확인 문자열이 있다(대상 N 을
     assert.ok(r.needle && r.needle.length >= 2, `${r.id}: 확인 문자열이 없다`);
     // ★짧은 니들은 **위험하다** — 실제로 RC1-b-2(`기록` 2자)가 무관한 빈상태 문구를 셌다.
     //   길이를 낮추는 대신 **조건**을 건다: 3자 미만이면 `exclude` 를 반드시 갖는다.
-    assert.ok(r.needle.length >= 3 || (r.exclude || []).length > 0,
-      `${r.id}: 니들이 ${r.needle.length}자인데 exclude 가 없다 — 무관한 자리를 셀 것이다`);
+    // ★2026-08-18(0038 조건 4) — **앵커도 좁히기 수단이다.** 앵커가 구간을 잡게 된 뒤로는
+    //   짧은 니들을 앵커로도 좁힐 수 있다. 옛 판본은 `exclude` 만 인정했고 그래서 `RC1-b-2` 가
+    //   앵커를 갖고도 exclude 를 달아야 했다 — **그 강제가 땜질을 낳았다.**
+    assert.ok(r.needle.length >= 3 || (r.exclude || []).length > 0 || !!r.anchor,
+      `${r.id}: 니들이 ${r.needle.length}자인데 앵커도 exclude 도 없다 — 무관한 자리를 셀 것이다`);
     assert.ok(['present', 'absent'].includes(r.expect), `${r.id}: expect 값이 잘못됐다`);
     assert.ok(r.sent && r.asOf, `${r.id}: 보낸 날/실측 날이 없으면 **나이를 못 잰다**`);
   }
@@ -59,20 +63,20 @@ test('뮤테이션 B — absent 니들을 **구간 안에** 넣으면 미반영�
   assert.equal(probe(`<div>${t.needle}</div>` + src, [t])[0].met, true);
 });
 
-test('뮤테이션 C — exclude 는 **전역 경로에서만** 일한다 · 구간에서는 이미 불필요하다', { skip: MISSING }, () => {
+test('뮤테이션 C — exclude 는 **전역 경로에서만** 일한다(재구성 등재로 잠근다)', { skip: MISSING }, () => {
   const src = readFileSync(P, 'utf8');
-  const t = REQUESTS.find((r) => r.id === 'RC1-b-2');
-  assert.ok(t.exclude && t.exclude.length, 'RC1-b-2 는 exclude 를 가져야 한다');
-  // ★2026-08-18 갱신 — 옛 판본은 「exclude 를 빼면 판정이 뒤집힌다」를 단언했다. **이제 안 뒤집힌다** —
-  //   정본이 구간이라 무관한 자리(6h 밖)를 애초에 안 센다. 그건 회귀가 아니라 **exclude 가 땜질이었다는 증거**다.
-  assert.equal(probe(src, [t])[0].met, true);
-  assert.equal(probe(src, [{ ...t, exclude: [] }])[0].met, true, '구간 정본에서는 exclude 없이도 통과한다');
-  assert.equal(probe(src, [t])[0].excluded, 1, '제외 적용 개수는 계속 센다 — 눈감기와 구별해야 한다');
-  // 그래도 exclude 자체는 살아 있어야 한다 — **앵커 없는 등록은 여전히 전역**이기 때문이다.
-  const noAnchor = { ...t, anchor: undefined };
-  assert.equal(probe(src, [noAnchor])[0].count, 0, 'exclude 적용 후 전역 0');
-  assert.equal(probe(src, [{ ...noAnchor, exclude: [] }])[0].count, 1, 'exclude 를 빼면 전역이 무관한 자리를 센다');
+  // ★2026-08-18(0038 조건 4) — 실물 `RC1-b-2` 의 exclude 는 **처분됐다.** 대상이 사라졌다고
+  //   규칙의 검출력까지 못 재면 안 된다 → **당시 형태를 재구성**해 잠근다(0037 의 `C1-b` 와 같은 처방).
+  const t = { id: 'RC1-b-2(재구성)', what: '', needle: '기록', expect: 'absent',
+    exclude: ['모임이 끝나면 여기 기록이 남아요'], asOf: '2026-08-11', sent: '2026-07-28',
+    kind: '요청', kindWhy: 'x' };          // ← 앵커 없음 = 전역 경로
+  assert.equal(probe(src, [t])[0].count, 0, 'exclude 적용 후 전역 0');
+  assert.equal(probe(src, [t])[0].excluded, 1, '제외 적용 개수를 세지 않으면 눈감기와 구별이 안 된다');
+  assert.equal(probe(src, [{ ...t, exclude: [] }])[0].count, 1, 'exclude 를 빼면 전역이 무관한 자리를 센다');
+  // 그리고 같은 등재에 앵커를 달면 exclude 없이도 0 이다 — **그게 처분의 근거였다.**
+  assert.equal(probe(src, [{ ...t, exclude: [], anchor: 'id="6h"' }])[0].scopedCount, 0);
 });
+
 
 test('★absent 니들 전수에 앵커가 걸려 있다 — 표 ㉓(지시 0012 조건 2)', () => {
   const ab = REQUESTS.filter((r) => r.expect === 'absent');
@@ -212,26 +216,31 @@ test('N2 구간은 다음 아트보드 배지에서 끊긴다 — 못 잡으면 
   assert.equal(scopedCountOf(src, 'id="없는아트보드"', 'x'), null);
 });
 
-test('N3 `exclude` 는 구간 한정이 없어서 생긴 땜질이었다(RC1-b-2 실물)', { skip: MISSING }, () => {
+test('N3 `exclude` 는 구간 한정이 없어서 생긴 땜질이었다 — 처분 뒤에도 그 사실을 잠근다', { skip: MISSING }, () => {
   const src = readFileSync(P, 'utf8');
-  const r = REQUESTS.find((x) => x.id === 'RC1-b-2');
-  assert.ok((r.exclude || []).length, 'RC1-b-2 는 exclude 를 갖고 있다');
-  // exclude 를 벗기면 전역은 무관한 자리를 세고 판정이 뒤집힌다.
-  assert.equal(probe(src, [{ ...r, exclude: [] }])[0].count, 1);
-  // 구간(6h)은 exclude 없이도 0 이다 — 제외 문구가 6h 밖에 있기 때문이다.
-  assert.equal(scopedCountOf(src, r.anchor, r.needle), 0);
-  const span = anchorSpan(src, r.anchor);
-  const at = src.indexOf(r.exclude[0]);
+  const live = REQUESTS.find((x) => x.id === 'RC1-b-2');
+  assert.equal((live.exclude || []).length, 0, '실물에서는 처분됐다(0038 조건 4)');
+  // ★당시 형태 재구성 — 전역이면 exclude 가 판정을 지켰고, 구간이면 필요 없었다.
+  const then = { ...live, exclude: ['모임이 끝나면 여기 기록이 남아요'] };
+  assert.equal(probe(src, [{ ...then, anchor: undefined }])[0].met, true, '전역 + exclude → 통과');
+  assert.equal(probe(src, [{ ...then, anchor: undefined, exclude: [] }])[0].met, false, '전역 − exclude → 뒤집힌다');
+  assert.equal(scopedCountOf(src, 'id="6h"', '기록'), 0, '구간이면 exclude 없이도 0');
+  // 제외 문구가 6h 구간 **밖**이라는 것이 그 논증의 근거다.
+  const span = anchorSpan(src, 'id="6h"');
+  const at = src.indexOf('모임이 끝나면 여기 기록이 남아요');
   assert.ok(at < span.start || at >= span.end, '제외 문구가 6h 구간 밖이어야 이 논증이 선다');
 });
+
 
 test('N4 전환 안전 — 정본을 구간으로 바꿔도 판정이 뒤집히는 항목 0', { skip: MISSING }, () => {
   const src = readFileSync(P, 'utf8');
   const d = scopeDivergence(src);
   assert.equal(d.total, REQUESTS.length);
-  // ★이 0 이 전환을 안전하게 만든 근거다. 늘어나면 그때 다시 판단해야 한다.
+  // ★**판정** 뒤집힘 0 — 이것이 전환을 안전하게 만든 근거이고 지금도 참이다.
   assert.equal(d.verdictFlips.length, 0, `판정이 뒤집히는 항목: ${d.verdictFlips.map((x) => x.id)}`);
-  assert.equal(d.countDiffers.length, 0);
+  // ★**수**는 이제 1 건 갈린다 — `RC1-b-2` 의 exclude 를 처분해서(0038 조건 4) 전역이 그 1 을 다시 센다.
+  //   전환 시점(0035)엔 0 이었다. **완화를 빼면 두 계측기의 차이가 드러난다** — 그게 처분의 부수 효과다.
+  assert.deepEqual(d.countDiffers.map((x) => x.id), ['RC1-b-2']);
   assert.equal(d.unscopable, 8, '앵커 없는 등록 8건은 전역으로 센다 — meter 가 그 사실을 든다');
 });
 
@@ -252,4 +261,40 @@ test('N5 등록 위생 4종이 실제로 잡는다(뮤테이션) · 소급은 �
   assert.equal(all.problems.length, 0);
   assert.ok(all.grandfathered > 0, '소급 제외 수가 0 이면 소급을 안 한 게 아니다');
   assert.equal(all.checked + all.grandfathered, REQUESTS.length, '합 항등');
+});
+
+/* ══ 만료 처분 · 재도입 조건 (2026-08-18 · 지시 0038 조건 4) ═══════════════════
+ * ★만료의 단위는 「규칙」이 아니라 **「규칙 × 적용 대상」**이다. 규칙은 안 지우고 **적용을 뺐다.** */
+
+test('E1 `RC1-b-2` 에서 exclude 를 빼도 판정 불변 — 구간이 이미 0 이기 때문', { skip: MISSING }, () => {
+  const src = readFileSync(P, 'utf8');
+  const r = REQUESTS.find((x) => x.id === 'RC1-b-2');
+  assert.equal((r.exclude || []).length, 0, 'exclude 가 다시 붙었다');
+  const row = probe(src, [r])[0];
+  assert.equal(row.met, true, '판정이 바뀌면 뺀 근거가 틀린 것이다');
+  assert.equal(row.scopedCount, 0, '구간(6h) 카운트가 0 이라 exclude 가 불필요했다');
+  assert.equal(row.count, 1, '전역은 여전히 1 — exclude 가 막던 그 1 이다(사라진 게 아니다)');
+  assert.equal(row.meter, '구간');
+  // 전체 판정도 불변
+  assert.equal(probe(src, REQUESTS).filter((x) => !x.met).length, 4);
+});
+
+test('E2 재도입 조건 — 앵커 없는 짧은 니들이 오면 검사가 exclude 를 요구한다', { skip: MISSING }, () => {
+  const src = readFileSync(P, 'utf8');
+  const bare = { id: 'T', what: '', needle: '기록', expect: 'absent', asOf: '2026-08-19', sent: '2026-08-19', kind: '요청', kindWhy: 'x' };
+  const ps = needleHygiene([bare], src).problems;
+  assert.ok(ps.some((x) => /exclude. 를 붙이거나 앵커를 달아라|exclude/.test(x)), ps.join(' / '));
+  // 앵커를 달면 그 요구가 사라진다 — **근거가 앵커였다**는 것이 이 대칭으로 증명된다.
+  const anchored = { ...bare, anchor: 'id="6h"' };
+  assert.equal(needleHygiene([anchored], src).problems.filter((x) => /무관한 자리를 센다/.test(x)).length, 0);
+});
+
+test('E3 exclude 보유 등재가 0 이면 「제외 적용 0」은 **선언된 0** 이다', { skip: MISSING }, () => {
+  assert.equal(REQUESTS.filter((r) => (r.exclude || []).length).length, 0);
+  // ★0 을 조용히 지나가지 않는다 — expectZero 면제로 바뀌되 목록에는 남는다.
+  const w = exclusionWarn('t', 0, { expectZero: true });
+  assert.equal(w.level, 'ok');
+  assert.match(w.why, /면제/);
+  // 등재가 다시 exclude 를 가지면 면제가 거짓이 된다(조건부라는 것의 잠금).
+  assert.equal(exclusionWarn('t', 0, { expectZero: false }).level, 'warn');
 });

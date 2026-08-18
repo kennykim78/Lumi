@@ -58,8 +58,13 @@ export function mitigationRules(live, rows) {
         const noAnchor = REQUESTS.map((r) => ({ ...r, anchor: undefined }));
         const curG = probe(live, noAnchor).filter((r) => !r.met).length;
         const offG = probe(live, noAnchor.map((r) => ({ ...r, exclude: [] }))).filter((r) => !r.met).length;
-        return { current: cur, stripped: off,
-          note: `앵커 구간이 정본이 된 뒤 **현행 등재에서는 안 듣는다**. 단 앵커를 지우면 다시 듣는다(전역 ${curG} → ${offG}) — **죽은 것은 규칙이 아니라 이 등재에서의 필요**다` };
+        // ★적용 대상 수를 같이 낸다 — 0 이면 「만료 후보」가 아니라 **이미 처분된 것**이다.
+        //   둘을 안 가르면 다음 사람이 **없는 후보를 또 처분하려 든다.**
+        const applies = REQUESTS.filter((r) => (r.exclude || []).length).length;
+        return { current: cur, stripped: off, applies,
+          note: applies === 0
+            ? `**처분 완료**(2026-08-18 · 0038 조건 4) — exclude 보유 등재 0. 규칙은 살아 있고 재도입 조건은 needleHygiene 규율 ②가 든다(앵커 없는 짧은 니들 → exclude 요구)`
+            : `앵커 구간이 정본이 된 뒤 **현행 등재에서는 안 듣는다**. 단 앵커를 지우면 다시 듣는다(전역 ${curG} → ${offG}) — **죽은 것은 규칙이 아니라 이 등재에서의 필요**다` };
       },
     },
     {
@@ -182,13 +187,16 @@ export function mitigationAudit() {
     const out = r.run();
     return { ...r, ...out,
       differs: !out.unmeasurable && out.current !== out.stripped,
-      expiryCandidate: !out.unmeasurable && out.current === out.stripped };
+      // ★적용 대상 0 = 이미 처분됨. 만료 **후보**로 세면 없는 것을 또 지우러 간다.
+      retired: out.applies === 0,
+      expiryCandidate: !out.unmeasurable && out.applies !== 0 && out.current === out.stripped };
   });
   return {
     total: all.length, measured: results.filter((r) => !r.unmeasurable).length,
     unmeasurable: results.filter((r) => r.unmeasurable),
     overflow: Math.max(0, all.length - RULE_CAP),
     differs: results.filter((r) => r.differs),
+    retired: results.filter((r) => r.retired),
     expiryCandidates: results.filter((r) => r.expiryCandidate),
     results,
   };
@@ -199,12 +207,12 @@ if (isMain(import.meta.url)) {
   if (!a) { console.log(`SKIP — 스냅샷 부재(${SNAPSHOT})`); process.exit(0); }
   console.log(`완화 제거 측정 — 규칙 ${a.total}(상한 ${RULE_CAP} · 넘침 ${a.overflow})`
     + ` · 측정 ${a.measured} · **미측정 ${a.unmeasurable.length}**`
-    + ` · 벗기면 갈림 **${a.differs.length}** · **만료 후보 ${a.expiryCandidates.length}**`);
+    + ` · 벗기면 갈림 **${a.differs.length}** · **만료 후보 ${a.expiryCandidates.length}** · 처분됨 ${a.retired.length}`);
   console.log('');
   console.log('규칙                      단위                  현행   벗김   판정');
   for (const r of a.results) {
     const verdict = r.unmeasurable ? '미측정(이 방식으로 못 벗긴다)'
-      : (r.differs ? '★일한다' : '⚠만료 후보');
+      : (r.retired ? '✔처분됨(적용 0)' : (r.differs ? '★일한다' : '⚠만료 후보'));
     console.log(`${r.id.padEnd(26)}${r.unit.padEnd(22)}${String(r.current).padStart(4)}${String(r.stripped).padStart(7)}   ${verdict}`);
   }
   if (a.expiryCandidates.length) {

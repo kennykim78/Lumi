@@ -73,8 +73,11 @@ export const REQUESTS = [
     kind: '요청', kindWhy: 'design-requests.md:36 — 「**재요청 3건**」' },
   // ★니들이 넓으면 무관한 자리를 센다(형태 기반 표 ② 접두 오통과의 문자열 판). `exclude` 로 좁힌다 —
   //   그리고 **제외는 목록으로 적고 개수를 찍는다**(정규화·제외 규율).
+  // ★`exclude` 제거(2026-08-18 · 지시 0038 조건 4) — **앵커 구간이 정본이 된 뒤 이 등재에서 안 듣는다.**
+  //   실측: 제외 문구(위치 122,360)가 `6h` 구간 [176,715, 189,870) **밖**이라 구간 카운트가 이미 0 이다.
+  //   ★**규칙을 지운 게 아니라 이 등재에서의 필요를 지웠다** — 만료의 단위는 「규칙 × 적용 대상」이다.
+  //   재도입 조건은 아래 `needleHygiene` 규율 ②가 든다(앵커 없는 짧은 니들이 오면 그 자리에서 말한다).
   { id: 'RC1-b-2', what: '6h 그룹 라벨 `기록` 제거', needle: '기록', expect: 'absent', anchor: 'id="6h"', asOf: '2026-08-11', sent: '2026-07-28',
-    exclude: ['모임이 끝나면 여기 기록이 남아요'],
     kind: '요청', kindWhy: 'design-requests.md:36 — 「**재요청 3건**」' },
   { id: 'RC1-b-3', what: '6g 목차 `다섯 갈래 근거`', needle: '다섯 갈래 근거', expect: 'absent', anchor: 'id="6g"', asOf: '2026-08-11', sent: '2026-07-28',
     kind: '요청', kindWhy: 'design-requests.md:36 — 「**재요청 3건**」' },
@@ -332,8 +335,12 @@ export function needleHygiene(requests = REQUESTS, src = '') {
     }
     // ② 짧은 니들은 무관한 자리를 센다 — 구간 한정이 없던 시절의 규율이고, 구간이 생겨도 유지한다
     //    (앵커 없는 등록은 여전히 전역으로 세므로).
+    // ★★**재도입 조건**(지시 0038 조건 4ⓑ) — `RC1-b-2` 에서 `exclude` 를 뺀 근거는
+    //   「**앵커가 있어서** 구간으로 센다」였다. 그러니 **앵커 없는 짧은 니들이 들어오면 그 근거가 사라진다** →
+    //   검사가 그 자리에서 **`exclude` 를 요구한다.** 규칙을 지우지 않고 **조건으로 되살린 자리**다.
     if (r.needle.length < 3 && !(r.exclude || []).length && !r.anchor) {
-      problems.push(`\`${r.id}\` 니들 \`${r.needle}\` 이 ${r.needle.length}자인데 앵커도 exclude 도 없다 — 무관한 자리를 센다`);
+      problems.push(`\`${r.id}\` 니들 \`${r.needle}\` 이 ${r.needle.length}자인데 앵커도 exclude 도 없다 — 무관한 자리를 센다`
+        + ' · **`exclude` 를 붙이거나 앵커를 달아라**(2026-08-18 에 `RC1-b-2` 의 exclude 를 뺀 근거가 앵커였다 — 앵커가 없으면 그 근거가 없다)');
     }
     // ③ present 니들이 **등록 시점에 이미 충족** = 도착을 못 보는 초록.
     if (r.expect === 'present' && src) {
@@ -373,7 +380,13 @@ if (isMain(import.meta.url)) {
   if (kc.unknown) console.log(`     ↳ 미분류: ${rows.filter((r) => !KINDS.includes(r.kind) || r.kind === 'unknown').map((r) => r.id).join(', ')}`
     + ` — **근거 없이 채우지 않는다**(채우면 이 축은 기록이 아니라 장식이다)`);
   //   빈상태 문구를 다시 세어 오판한다(「거를 게 없음」 ↔ 「거르는 코드가 죽음」이 같은 0).
-  { const w = exclusionWarn('request-probe 제외', ex); if (w.level === 'warn') console.log(`  ${formatExclusion(w)}`); }
+  // ★2026-08-18(지시 0038 조건 4) — `RC1-b-2` 의 exclude 를 빼면서 **적용 대상이 0 이 됐다.**
+  //   그러면 이 경고의 전제(「0 은 거를 게 없음인지 코드가 죽음인지 모른다」)가 **더는 안 맞는다** — 우리가 왜 0 인지 안다.
+  //   ★그렇다고 끄지 않는다. `expectZero` 로 **면제하되 목록에 남긴다**(면제도 세어야 눈감기가 아니다).
+  //   등재가 다시 exclude 를 가지면 그 순간 이 면제는 거짓이 되므로 **조건으로 건다.**
+  { const declaredZero = REQUESTS.every((r) => !(r.exclude || []).length);
+    const w = exclusionWarn('request-probe 제외', ex, { expectZero: declaredZero });
+    console.log(`  ${formatExclusion(w)}${declaredZero ? ' · **선언된 0**(exclude 보유 등재 0 · 0038 조건 4)' : ''}`); }
   // ★`absent` 니들은 **앵커 없이는 증거가 아니다**(표 ㉓) — 개수를 같이 찍는다.
   // ★계측 경로를 출력에 적는다 — 「전역」과 「구간」은 다른 계측기다(지시 0034 조건 1).
   // ★등록 위생(지시 0034 조건 2) — 규율을 **등록 경로에** 건다. 흩어 두면 다음 종류가 또 샌다.
