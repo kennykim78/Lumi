@@ -36,8 +36,10 @@ const rel = (p) => relative(ROOT, p).replace(/\\/g, String.fromCharCode(47));
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 
 /** `seq` 로 시작하는 파일 하나를 찾는다. **여럿이면 터진다**(추측으로 고르지 않는다). */
-export function findOne(seq, dirn = DIR, kind = '') {
-  const re = new RegExp(`^${seq}-${kind}`);
+export function findOne(seq, dirn = DIR, kind = '', design = false) {
+  // 디자인 계열은 파일명이 `D0001-order-…` 인데 머리말 `seq:` 는 `D-0001` 이다 — 둘 다 받는다.
+  const stem = design ? String(seq).replace(/^D-?/i, 'D-?') : seq;
+  const re = new RegExp(`^${stem}-${kind}`);
   const hits = readdirSync(dirn).filter((f) => re.test(f) && f.endsWith('.md'));
   if (hits.length === 0) throw new Error(`${seq}${kind ? `-${kind}` : ''}* 파일이 없다 — 폴백으로 채우지 않는다`);
   if (hits.length > 1) throw new Error(`${seq}${kind ? `-${kind}` : ''}* 가 ${hits.length}개다(${hits.join(', ')}) — 어느 것인지 사람이 정해라`);
@@ -51,45 +53,62 @@ export function frontMatter(text, key) {
 }
 
 export function buildMerge(seq, now = new Date()) {
-  // ★ⓔ 디자인 계열(D-NNNN)은 **합본 대상이 아니다** — 짝이 되는 보고가 없다(셋째 트랙은 사람이 옮긴다).
-  //    조용히 건너뛰지 않고 **말한다**. 조용한 skip 은 「없다」와 「안 본다」를 같은 침묵으로 만든다.
-  if (/^D/i.test(String(seq))) {
-    throw new Error(`\`${seq}\` 는 **디자인 계열**이라 합본 대상이 아니다 — 짝이 되는 보고가 없다`
-      + '(발신은 사람이 한다). 코드 계열 번호(`NNNN`)를 넘겨라.');
-  }
-  if (!/^\d{4}$/.test(String(seq))) throw new Error(`번호 형식이 아니다: ${seq} — 네 자리 코드 계열만`);
+  const key = String(seq);
+  if (!/^D?-?\d{4}$/i.test(key)) throw new Error(`번호 형식이 아니다: ${seq} — 코드 계열 \`NNNN\` 또는 디자인 계열 \`D0001\`/\`D-0001\``);
+  const design = /^D/i.test(key);
 
-  const orderPath = findOne(seq, DIR, 'order');
+  const orderPath = findOne(key.replace(/^D-?/i, design ? 'D' : ''), DIR, 'order', design);
   const orderRaw = readFileSync(orderPath);
   const orderTxt = orderRaw.toString('utf8');
-  const next = frontMatter(orderTxt, '다음보고');
-  if (!next || !/^\d{4}$/.test(next)) {
-    throw new Error(`\`${rel(orderPath)}\` 의 머리말에 \`다음보고:\` 가 없거나 번호가 아니다(읽은 값: ${next})`
-      + ' — **추측으로 짝을 고르지 않는다.**');
+  const state = frontMatter(orderTxt, '상태') || '(머리말에 없음)';
+
+  /* ★ⓔ **없는 것과 안 만든 것을 갈라라.** 조용한 skip 은 그 둘을 같은 침묵으로 만든다.
+   *   pair 상태는 셋이다 — ①있다 ②**아직** 없다(대기) ③**원리적으로** 없다(디자인 트랙 · 셋째 트랙은
+   *   사람이 옮기므로 짝 보고가 생길 자리가 없다 · `README §1-d`).
+   *   어느 경우에도 **합본은 만든다** — 만들지 않으면 「없다」가 「안 봤다」와 구별되지 않는다. */
+  let reportPath = null, reportRaw = null, pair;
+  if (design) {
+    pair = { code: '원리적으로 없음', why: '디자인 계열 — 셋째 트랙은 사람이 옮긴다(`README §1-d`: 디자인 트랙에는 지시서를 만들지 않는다). 짝이 되는 보고가 **생길 자리가 없다**.' };
+  } else {
+    const next = frontMatter(orderTxt, '다음보고');
+    if (!next || !/^\d{4}$/.test(next)) {
+      pair = { code: '선언 없음', why: `머리말에 \`다음보고:\` 가 없거나 번호가 아니다(읽은 값: ${next}) — **추측으로 짝을 고르지 않는다.**` };
+    } else {
+      try {
+        reportPath = findOne(next, DIR, 'report');
+        reportRaw = readFileSync(reportPath);
+        pair = { code: '있음', why: '' };
+      } catch {
+        pair = { code: '아직 없음', why: `\`다음보고: ${next}\` 는 선언돼 있는데 \`${next}-report-*.md\` 가 **아직 없다**(작업 트랙 대기). **없는 것이 아니라 안 만들어진 것이다.**` };
+      }
+    }
   }
-  const reportPath = findOne(next, DIR, 'report');
-  const reportRaw = readFileSync(reportPath);
 
   const banner = [
     BANNER_HEAD,
     '',
-    `# 회차 합본 ${seq} — **생성물이다. 손으로 고치지 마라.**`,
+    `# 회차 합본 ${key} — **생성물이다. 손으로 고치지 마라.**`,
     '',
-    '> 고칠 곳은 **원본 둘**이다. 이 파일은 다시 만들면 통째로 덮어써진다.',
+    '> 고칠 곳은 **원본**이다. 이 파일은 다시 만들면 통째로 덮어써진다.',
     '> `round-v2` 는 **쓰기를 갈라 두고 읽기만 합친다** — 한 파일을 둘이 고치면 깨지기 때문이다(`0004`·`0006`).',
     '',
-    `- **만든 명령**: \`node tools/bridge-round.mjs --merge ${seq}\``,
+    `- **만든 명령**: \`node tools/bridge-round.mjs --merge ${key}\``,
     `- **만든 시각**: ${now.toISOString()} (배너에 시각이 들어가므로 **합본 바이트는 실행마다 다르다** — 재현성 비교는 아래 원본 sha256 로 한다)`,
+    `- **지시 상태**(머리말 \`상태:\`): **${state}**`,
     `- **원본 ①(지시 · 감독 소유)**: \`${rel(orderPath)}\` · **${orderRaw.length.toLocaleString('en-US')} B** · \`sha256 ${sha(orderRaw).slice(0, 16)}…\``,
-    `- **원본 ②(보고 · 작업 트랙 소유)**: \`${rel(reportPath)}\` · **${reportRaw.length.toLocaleString('en-US')} B** · \`sha256 ${sha(reportRaw).slice(0, 16)}…\``,
+    reportRaw
+      ? `- **원본 ②(보고 · 작업 트랙 소유)**: \`${rel(reportPath)}\` · **${reportRaw.length.toLocaleString('en-US')} B** · \`sha256 ${sha(reportRaw).slice(0, 16)}…\``
+      : `- **원본 ② 없음 — ⚠️ 보고 없음 · 지시만 합본.** 사유(**${pair.code}**): ${pair.why}`,
     '',
     '---',
     '',
   ].join('\n');
 
-  const body = `${banner}${orderTxt.trimEnd()}\n\n---\n\n${reportRaw.toString('utf8').trimEnd()}\n`;
-  return { body, orderPath, reportPath, out: join(DIR, `${seq}.md`),
-    orderBytes: orderRaw.length, reportBytes: reportRaw.length };
+  const body = reportRaw
+    ? `${banner}${orderTxt.trimEnd()}\n\n---\n\n${reportRaw.toString('utf8').trimEnd()}\n`
+    : `${banner}${orderTxt.trimEnd()}\n`;
+  return { body, orderPath, reportPath, out: join(DIR, `${key}.md`), pair, state,
+    orderBytes: orderRaw.length, reportBytes: reportRaw ? reportRaw.length : 0 };
 }
 
 if (isMain(import.meta.url)) {
@@ -105,8 +124,10 @@ if (isMain(import.meta.url)) {
     process.exit(1);
   }
   writeFileSync(m.out, m.body, 'utf8');
-  console.log(`합본 → ${rel(m.out)} · ${Buffer.byteLength(m.body, 'utf8').toLocaleString('en-US')} B`);
+  console.log(`합본 → ${rel(m.out)} · ${Buffer.byteLength(m.body, 'utf8').toLocaleString('en-US')} B · 지시 상태 ${m.state}`);
   console.log(`  원본 ① ${rel(m.orderPath)} · ${m.orderBytes.toLocaleString('en-US')} B`);
-  console.log(`  원본 ② ${rel(m.reportPath)} · ${m.reportBytes.toLocaleString('en-US')} B`);
-  console.log('  ⚠️ 생성물이다 — 고칠 곳은 원본 둘이다.');
+  if (m.reportPath) console.log(`  원본 ② ${rel(m.reportPath)} · ${m.reportBytes.toLocaleString('en-US')} B`);
+  // ★조용히 건너뛰지 않는다 — **없는 것과 안 만든 것을 갈라 말한다.**
+  else console.log(`  ⚠️ **보고 없음 · 지시만 합본** — 사유(${m.pair.code}): ${m.pair.why}`);
+  console.log('  ⚠️ 생성물이다 — 고칠 곳은 원본이다.');
 }
