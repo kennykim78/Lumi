@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { probe, REQUESTS, SNAPSHOT } from './request-probe.mjs';
+import { probe, REQUESTS, SNAPSHOT, KINDS, kindCounts } from './request-probe.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const P = join(ROOT, SNAPSHOT);
@@ -78,4 +78,38 @@ test('뮤테이션 — 앵커가 없는 파일에서 absent 가 「반영」으�
   // 대조 — 앵커를 넣으면 같은 입력이 「반영」이 된다(앵커가 실제로 판정을 가른다는 증명)
   const [row2] = probe(fake + '<span id="13g"></span>', [t]);
   assert.equal(row2.met, true, '앵커만 넣었는데 판정이 안 바뀌면 앵커가 아무 일도 안 한 것이다');
+});
+
+/* ══ `kind` 축 (2026-08-18 신설 · 지시 0030 조건 3) ══════════════════════════
+ * 「미반영 2」가 **부채 1 + 정상 1** 이었는데 요약이 뭉쳐 찍었다. 갈라 세는지 잠근다. */
+
+test('kind 위생 — 전건이 축을 선언하고 판정 근거를 갖는다(unknown 은 허용하되 센다)', () => {
+  for (const r of REQUESTS) {
+    assert.ok(KINDS.includes(r.kind), `${r.id}: kind 가 ${KINDS.join('|')} 중 하나여야 한다 — 없으면 축이 아니라 공백이다`);
+    assert.ok(r.kindWhy && r.kindWhy.length > 5, `${r.id}: kindWhy(판정 근거)가 없다 — **근거 없는 분류는 장식이다**`);
+  }
+  const unknown = REQUESTS.filter((r) => r.kind === 'unknown');
+  // ★0 을 강제하지 않는다. 강제하면 근거 없이 채우게 되고 그 순간 축이 거짓말을 시작한다.
+  console.log(`   kind — 요청 ${REQUESTS.filter((r) => r.kind === '요청').length}`
+    + ` · 통보 ${REQUESTS.filter((r) => r.kind === '통보').length} · unknown ${unknown.length}`
+    + `${unknown.length ? ` (${unknown.map((r) => r.id).join(', ')})` : ''}`);
+});
+
+test('★원래 결함 — 미반영을 성격으로 가른다(부채 1 · 통보 1)', { skip: MISSING }, () => {
+  const rows = probe(readFileSync(P, 'utf8'));
+  const kc = kindCounts(rows);
+  // 뭉친 수 = 2. **갈라 보면 부채는 1 뿐이다** — 감독이 2 를 부채로 읽고 재요청을 낼 뻔했다.
+  assert.equal(rows.filter((r) => !r.met).length, 2);
+  assert.equal(kc.미반영요청, 1, '요청 미반영(부채)');
+  assert.equal(kc.미반영통보, 1, '통보 미반영(안 와도 정상)');
+  assert.equal(kc.미반영unknown, 0);
+  // 합 항등 — 성격 합이 전체와 같다(어느 하나가 조용히 빠지지 않는다).
+  assert.equal(kc['요청'] + kc['통보'] + kc.unknown, REQUESTS.length);
+});
+
+test('kind 뮤테이션 — 통보를 요청으로 바꾸면 부채 수가 늘어난다(축이 실제로 일한다)', { skip: MISSING }, () => {
+  const src = readFileSync(P, 'utf8');
+  const flipped = REQUESTS.map((r) => (r.id === 'RC8-3' ? { ...r, kind: '요청' } : r));
+  assert.notDeepEqual(flipped, REQUESTS, '고착 — 주입이 입력을 안 바꿨다');
+  assert.equal(kindCounts(probe(src, flipped)).미반영요청, 2, '분류를 바꿨는데 부채 수가 그대로면 축이 죽은 것이다');
 });

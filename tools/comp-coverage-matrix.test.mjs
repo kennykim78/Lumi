@@ -15,6 +15,7 @@ import { dirname, join, normalize } from 'node:path';
 import {
   matrix, counts, ART_STATUS, E_EVIDENCE_MAX,
   reviewCounts, conflictCounts, REVIEWS, ART_REVIEW, WAVE_ARTBOARDS, waveReviewGate,
+  waveOpenConflicts, waveConflictGate, closeWhenAudit, evalCloseWhen,
 } from './comp-coverage-matrix.mjs';
 import { artboardIds, badgeIdentity } from './comp-mirror-diff.mjs';
 
@@ -265,8 +266,14 @@ test('R5 이력 축은 검토 합에 섞이지 않는다(직교 항등)', { skip
   // 지시 0012: total 29→**30**(13c⑤ `vi` 한국어 2셀 신설 · **상시 노출**용) · 열림 1→**2**.
   //   · 13g② = **재임포트 확인 대기**(판단 끝 · 도착 확인만 남음 · `comp-arrival.mjs` 가 판정)
   //   · 13c⑤ = `vi` 처리방침 한국어 2셀 — **만료를 사건에 건다**(다음 legal 회차 ∥ vi 첫 공지 배포)
-  assert.equal(cc.total, 30);
-  assert.equal(cc.open, 2, '열린 충돌 = 13g②(도착 대기) · 13c⑤(vi legal · 사건 결박)');
+  // 지시 0030: total 30→**31** · 열림 2 **유지**(수는 같은데 **내용물이 바뀌었다** — 요약만 보면 안 보인다).
+  //   · `13g②` **닫힘** — 소멸 조건(`closeWhen: 두 장 동시 absent @ id="13g"`)이 기계로 충족.
+  //   · `13g⑥` **신설** — ②가 질문 둘을 묶고 있었고 그중 **개시 시각 동기**는 소멸하지 않았다
+  //     (컴프 신판본이 「지키려는 것은 「같은 순간」」으로 **명시**). 닫은 것과 남은 것을 갈라 적는다.
+  //   · `13c⑤` 유지(면제 · 사건 결박 · `blocking:false`).
+  assert.equal(cc.total, 31);
+  assert.equal(cc.open, 2, '열린 충돌 = 13g⑥(개시 시각 동기 · 차단) · 13c⑤(vi legal · 면제)');
+  assert.equal(cc.closed, 29);
   assert.ok(!REVIEWS.includes('해소'), "'해소'는 검토 상태가 아니라 이력이다");
 });
 
@@ -294,4 +301,101 @@ test('R6 웨이브 배정이 E버킷을 전부 덮는가 — 미배정 0 · 착�
     assert.ok(r, `${a} 행이 없다`);
     assert.ok(r.bind, `${a} 는 E 를 떠났는데 impl/바인드가 비었다 — 착지가 아니라 선언 부패다`);
   }
+});
+
+/* ══ 소멸 조건 축 · 열린 충돌 × 웨이브 게이트 (2026-08-18 신설 · 지시 0030 조건 1·2) ═════
+ * ★**새 검사를 만들면 그 검사를 만들게 한 원래 결함을 첫 테스트 케이스로 넣는다.**
+ *   원래 결함 = 「`review` 전부 통과 **+** 그 웨이브에 열린 충돌 1」인데 게이트가 `exit 0` 을 낸 것.
+ *   그래서 C1 이 **그 합성 입력**을 만들고 주입 **전후를 나란히** 단언한다.
+ */
+
+/** 합성 입력 도우미 — rows 의 한 아트보드에 열린 충돌 하나를 주입한다(review 는 손대지 않는다). */
+function injectOpenConflict(rows, art, extra = {}) {
+  return mutate(rows, (a) => a.map((r) => (r.art === art
+    ? { ...r, conflicts: [...(r.conflicts || []), { closed: false, note: '합성 — 결정 필요', ...extra }] }
+    : r)), `열린 충돌 주입 ${art}`);
+}
+
+test('C1 원래 결함 — review 전부 통과 + 열린 충돌 1 이면 갈린다(주입 전후)', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+  const { rows } = matrix(LIVE);
+  // ── 주입 전: R1(13d) 은 review '통과(테스트 고정)' · 충돌 전건 닫힘 → 두 축 모두 0.
+  assert.equal(rows.find((r) => r.art === '13d').review, '통과(테스트 고정)');
+  assert.deepEqual(waveReviewGate('R1', rows), []);
+  assert.deepEqual(waveConflictGate('R1', rows), []);
+  assert.equal(waveOpenConflicts('R1', rows).open, 0);
+
+  // ── 주입 후: **review 는 그대로 '통과'인데** 충돌 축만 열린다.
+  const inj = injectOpenConflict(rows, '13d', { closeWhenNone: '합성 — 기계가 못 본다' });
+  assert.equal(inj.find((r) => r.art === '13d').review, '통과(테스트 고정)');
+  assert.deepEqual(waveReviewGate('R1', inj), [], '★review 축은 이걸 원리적으로 못 본다 — 그게 원래 결함이다');
+  const g = waveConflictGate('R1', inj);
+  assert.equal(g.length, 1, '충돌 축이 갈라야 한다');
+  assert.match(g[0], /R1 착수 불가/);
+  assert.match(g[0], /13d/);
+  // ⓐ 분모를 같이 낸다 — 「열림 1」만으로는 크기를 모른다.
+  const c = waveOpenConflicts('R1', inj);
+  assert.deepEqual({ open: c.open, blocking: c.blocking, total: c.total }, { open: 1, blocking: 1, total: 5 });
+  assert.match(g[0], /열림 1\/5/);
+});
+
+test('C2 면제(blocking:false)는 막지 않는다 — 다만 `until`·`why` 없으면 그 자체가 FAIL', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+  const { rows } = matrix(LIVE);
+  // 온전한 면제 = 막지 않는다(현행 13c⑤ 가 실물 사례 — R2 가 영구 적색이 되지 않는다).
+  const r2 = waveOpenConflicts('R2', rows);
+  assert.deepEqual({ open: r2.open, blocking: r2.blocking, exempt: r2.exempt }, { open: 1, blocking: 0, exempt: 1 });
+  assert.deepEqual(waveConflictGate('R2', rows), []);
+  assert.deepEqual(r2.problems, []);
+  // ★영구 면제 금지 — `until`(사건 결박) 없는 면제는 FAIL 이다.
+  const bad = injectOpenConflict(rows, '13d', { blocking: false, why: '사유만 있음', closeWhenNone: 'x' });
+  const g = waveConflictGate('R1', bad);
+  assert.equal(g.length, 1, g.join(' / '));
+  assert.match(g[0], /until/);
+  const bad2 = injectOpenConflict(rows, '13d', { blocking: false, until: '사건', closeWhenNone: 'x' });
+  assert.match(waveConflictGate('R1', bad2)[0], /why/);
+});
+
+test('C3 소멸 조건 — 「충족됐는데 closed:false」를 잡는다(13g② 실사고 재현)', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+  const { rows } = matrix(LIVE);
+  // 현행 = 0. **닫은 뒤의 상태**다.
+  const now = closeWhenAudit(rows, LIVE);
+  assert.equal(now.satisfied.length, 0);
+  assert.deepEqual(now.problems, []);
+  assert.equal(now.undeclared, 0, '열린 충돌은 closeWhen 이든 closeWhenNone 이든 반드시 선언한다');
+
+  // ★실사고 재현 — `13g②` 를 도로 열면(=2026-08-18 이전 상태) 이 검사가 **주입 니들 없이** 잡는다.
+  //   니들은 실물(`두 장 동시` absent @ id="13g")이고 컴프도 실물이다. 잡히는 것이 이 회차의 산출물이다.
+  const back = mutate(rows, (a) => a.map((r) => (r.art === '13g'
+    ? { ...r, conflicts: r.conflicts.map((k) => (k.closeWhen ? { ...k, closed: false } : k)) }
+    : r)), 'C3 13g② 되돌리기');
+  const then = closeWhenAudit(back, LIVE);
+  assert.equal(then.satisfied.length, 1, '소멸 조건이 충족됐는데 열려 있는 것을 못 잡았다');
+  assert.equal(then.satisfied[0].art, '13g');
+  assert.equal(then.satisfied[0].needle, '두 장 동시');
+  assert.equal(then.satisfied[0].count, 0);
+  assert.match(then.problems[0], /소멸 조건이 충족됐는데/);
+});
+
+test('C4 absent 니들은 앵커 없이 증거가 아니다(표 ㉓) — 선언 자체를 FAIL', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+  const { rows } = matrix(LIVE);
+  const bad = injectOpenConflict(rows, '13d', { closeWhen: { needle: '있을 리 없는 문자열', expect: 'absent' } });
+  const a = closeWhenAudit(bad, LIVE);
+  assert.equal(a.problems.length, 1, a.problems.join(' / '));
+  assert.match(a.problems[0], /앵커 없이 증거가 아니다/);
+  assert.equal(a.satisfied.length, 0, '앵커 없는 absent 를 「충족」으로 세면 안 된다');
+  // 앵커가 선언됐는데 라이브에 없으면 **판정하지 않는다**(대상 부재 ↔ 조건 충족을 안 섞는다).
+  const gone = evalCloseWhen({ needle: 'x', expect: 'absent', anchor: 'id="없는아트보드"' }, LIVE);
+  assert.equal(gone.ok, false);
+  assert.equal(gone.anchored, false);
+});
+
+test('C5 열린 충돌은 closeWhen / closeWhenNone 중 하나를 반드시 선언한다 — 안 보는 것 ↔ 못 보는 것', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+  const { rows } = matrix(LIVE);
+  const bare = injectOpenConflict(rows, '13d');   // 둘 다 없음
+  const a = closeWhenAudit(bare, LIVE);
+  assert.equal(a.undeclared, 1);
+  assert.match(a.problems[0], /안 보는 것과 못 보는 것이 안 갈린다/);
+  // 닫힌 이력에는 **소급하지 않는다** — 요구하면 과거 29건이 전부 FAIL 이 된다.
+  const closedBare = mutate(rows, (x) => x.map((r) => (r.art === '13d'
+    ? { ...r, conflicts: [...r.conflicts, { closed: true, note: '합성 — 닫힌 이력' }] } : r)), 'C5 닫힌 이력 주입');
+  assert.deepEqual(closeWhenAudit(closedBare, LIVE).problems, []);
 });

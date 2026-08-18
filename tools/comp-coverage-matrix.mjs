@@ -259,12 +259,41 @@ export const ART_REVIEW = {
         + '규정하고 **「게임 시작」 톤은 회피**하라고 적었다. → **판정 필요**: 의식적 지연은 Silence 계약의 '
         + '예외인가, 아니면 13e 와 같은 자로 재서 빼야 하는가. **같은 회차에 두 자를 쓰면 안 된다.**'
         + ' — **판정(지시 0003) = `D-R2-11` 의 예외가 아니라 그 조항이 **미치지 않는 자리**다.** 금지의 핵심은 **대기**가 아니라 **주장**이다 — `읽는 중이에요` 는 「시스템이 무엇을 하고 있다」는 **상태 주장**이라 참이어야 하고, `3·2·1` 은 「사용자가 무엇을 할 차례인지」의 **조율 신호**라 참/거짓의 대상이 아니다. **예외로 적지 않는다**(정당하면 통과 축을 만든다 — 예외로 두면 다음에 「의식이니까」로 늘어난다). 조건 3: **상태 문구 동반 금지**(`13e stage-pending` 재사용 금지 · 컴프 실측 상태 문구 0회) · **0 도달 후 결과 부재 경로에서만 상태 표시가 정당해진다**(폴링 2~3초라 구조적으로 존재하는 정상 경로).' },
-      { closed: false, note: '② **동시성 보장 수단 미정** — "한꺼번에 뒤집혀요"를 **2~3초 폴링**(Cafe24 · WebSocket 없음) '
+      { closed: true,
+        // ★이 한 줄이 산문이었다 — note 마지막의 「「동시」를 안 쓰는 판본이면 소멸한다」.
+        //  `request-probe` 의 `RC9-1` 과 **같은 니들**이다(중복이 아니라 두 대장이 같은 사실을 본다).
+        closeWhen: { needle: '두 장 동시', expect: 'absent', anchor: 'id="13g"' },
+        note: '② **동시성 보장 수단 미정** — "한꺼번에 뒤집혀요"를 **2~3초 폴링**(Cafe24 · WebSocket 없음) '
         + '위에서 어떻게 보장하는가. 폴링 주기가 3초면 **한쪽이 최대 3초 늦게 본다** → 카운트다운이 '
         + '어긋난다. 서버 시각 기준 개시 시각을 쓰는가, 마지막 픽 시각을 쓰는가 — **결정 필요**.'
         + ' — ★**`f-4` 소급 적용(지시 0007 조건 2)**: `13f` 에만 걸었던 「배포 표면 변경이면 A1급 고지·legal 필요 여부」가 **여기가 진짜 자리**다 — 스키마·API·고지가 한꺼번에 움직인다. **조건은 그것을 만든 항목에만 붙는 것이 아니다.** **f-4 판정 = legal 필요 · 승인 보류.** 이유: `members.birth`(서버) + `date`(서버) + `slot`(신규) = **카드**다. **카드 이름을 안 보내는 것은 전송량의 사실이지 지식의 사실이 아니다** — `slot` 을 저장하면 **서버는 그 사람이 오늘 무슨 카드를 뽑았는지 알 수 있다**. 그런데 고지는 `privacy.sections[1].body` 에 **「리추얼에서 고른 카드와 저널에 적은 문장은 이 기기에만 저장되며」**로 박혀 있고 설계 원문은 **「내용 미유입 · 여부 이벤트만」**이다. **`slot` 은 여부가 아니라 좌표**다. → **고지 문언 판단 전에 `sql/`·`api/` 를 건드리지 않는다.** 정보량 델타 `log2(3)≈1.58 bit` 는 **완화 근거이자 악화 근거**다(문언이 원래부터 아슬아슬했다는 뜻이고, `1/3` 이 `1` 이 되는 자리가 정확히 「고른 카드」다).'
         + ' — ★★**결정 B(지시 0009 · Kenny) = 화면을 바꾼다. 고지는 그대로 둔다.** 근거: 아트보드(`2026-07-28`)가 문언(`2026-08-06`)보다 **9일 먼저** 왔지만 **문언을 고치는 것은 「깜빡한 것 보완」이 아니라 사용자에게 한 약속을 좁히는 일**이고, `vi` 는 한국어 문장이 스텁에 그대로 들어 있어 번역까지 따라온다. **약속을 좁히는 것보다 연출을 바꾸는 것이 싸다.** → **`slot` 은 서버로 안 간다**(가는 것 = 「골랐다」 **여부** + 시각 · 고지가 명시적으로 허용). **여부만으로는 `1/3` 이 `1` 이 되지 않으므로 고지 문언이 참으로 남는다.** ★그런데 **상대 카드 앞면이 내 기기에 안 오면 「두 장이 한꺼번에 뒤집혀요」가 성립하지 않는다** → **컴프 핵심 연출이 바뀌므로 우리가 정할 수 없다** → 디자인 요청 **`RC9-1`** 발신(요청 · 통보 아님). **이 충돌은 회신 대기로 열림 유지** — 「동시」를 안 쓰는 판본이면 **소멸**한다. `sql/`·`api/` 무접촉 유지.'
-        + ' — ★**상태(지시 0012 조건 6) = 「재임포트 확인 대기」.** **판단은 끝났다**(결정 B · 서버 무접촉) — 남은 것은 **도착 확인**뿐이다. 검증 도구 `tools/comp-arrival.mjs`(앵커 `id=\"13g\"` + 부재 `두 장 동시` + 존재 3종 · 크기 하한 400,000 B)로 재임포트 즉시 판정한다. **현재 미반영(옛 문구 잔존).** `sql/`·`api/` **무접촉 유지**.' },
+        + ' — ★**상태(지시 0012 조건 6) = 「재임포트 확인 대기」.** **판단은 끝났다**(결정 B · 서버 무접촉) — 남은 것은 **도착 확인**뿐이다. 검증 도구 `tools/comp-arrival.mjs`(앵커 `id=\"13g\"` + 부재 `두 장 동시` + 존재 3종 · 크기 하한 400,000 B)로 재임포트 즉시 판정한다. ~~현재 미반영(옛 문구 잔존).~~ **← 2026-08-18(지시 0030 조건 1ⓔ) 이 문장은 거짓이 됐다 — 재임포트로 반영 확인.** `sql/`·`api/` **무접촉 유지**.'
+        + ' — ★★**도착 판정 · 닫음(지시 0030 조건 1ⓓ) = `closed: true`.** 소멸 조건(`closeWhen`)이 **기계로 충족됐다** — '
+        + '`두 장 동시` 앵커 `id="13g"` 아래 **실측 0**(`node tools/comp-coverage-matrix.mjs` 의 소멸 조건 축이 주입 없이 잡았다: 「충족했는데 열림 **1**」). '
+        + '재임포트(`0027` 도착 · 스냅샷 434,640 B · `sha256 323293ef…`)로 판본이 바뀌었고, **결정 B 와 일치**한다. '
+        + '신규 판본 원문(컴프 556~576행 · 각 **1회**): 「셋 세면 **같은 순간에 열려요** — 내 카드는 앞면으로, 상대 카드 자리는 「열렸어요」로」 · '
+        + '「플립은 **내 카드만** 180ms 크로스페이드(13b와 동일)」 · 「**상대 카드 앞면은 기기 밖으로 나가지 않음**(고지 유지) — 지키려는 것은 「같은 순간」, 「상대 카드 열람」이 아님」. '
+        + '→ **`f-4`(고지·legal) 축과 상대 카드 앞면 전송 축이 닫힌다.** 커밋 = 이 회차(지시 `0030` · 보고 `0031`) 코드 커밋 — '
+        + '★**해시를 이 note 에 못 적는다**(이 파일이 그 커밋의 대상이라 자기참조다) → 해시는 **보고 `0031` §3 계측**에 적는다.'
+        + ' — ★**그런데 이 충돌은 질문 둘을 한 번호에 묶고 있었다.** ①상대 카드 앞면 전송(위에서 닫힘) · ②**개시 시각 동기**(제목 그 자체 · 「서버 시각 기준 개시 시각을 쓰는가, 마지막 픽 시각을 쓰는가 — 결정 필요」). '
+        + '**②는 소멸하지 않았다** — 컴프가 「같은 순간」을 **버린 게 아니라 지킬 것으로 명시**했다(주석 원문: 「지키려는 것은 「같은 순간」」). '
+        + '→ **②를 `⑥` 으로 갈라 신설**했다(아래). **닫힌 것을 닫고 남은 것을 남긴다 — 산문에 묻지 않는다**(§7-2 규칙 3: 보고서에만 있는 판정은 다음 회차의 입력이 아니다).'
+        + ' — ★**소멸 판정을 문자열로만 하면 「전부 소멸」이 나온다.** 「동시」는 13g **본문에서 사라졌고**(잔여 3회 = 목차 `:376` · 배지 라벨 `:556` · 무관 카피 `:1943`) '
+        + '`comp-arrival.mjs` 도 `request-probe.mjs` 도 ✅ 를 낸다. 그런데 컴프는 같은 요구를 **「같은 순간」으로 바꿔 적었을 뿐**이다. '
+        + '**문법적으로 성공하고 의미적으로 틀린다**(★규율 「문자열을 구조로 해석하는 코드」). **니들은 「도착」을 보고 「소멸의 범위」를 못 본다 — 그래서 니들이 닫은 것은 ①뿐이다.** '
+        + '`sql/`·`api/`·`web/poller.js` **무접촉 유지**.' },
+      { closed: false,
+        // ★②에서 갈라 나온 잔여. 소멸 조건이 **컴프 문자열이 아니라 우리 결정**이라 기계가 원리적으로 못 본다.
+        closeWhenNone: '우리 결정 대기 — 개시 시각의 기준(서버 시각 ∥ 마지막 픽 시각)을 정하는 일이라 컴프 스냅샷에 판정 문자열이 없다. `13g` 착수 회차에 판정한다.',
+        note: '⑥ **개시 시각 동기 수단 미정**(2026-08-18 · 지시 0030 조건 1 에서 `②` 로부터 분리 신설). '
+        + '`②` 가 닫힌 것은 **상대 카드 앞면 전송 축**이고, **제목이던 「동시성 보장 수단」은 그대로 남았다.** '
+        + '컴프 신판본이 「지키려는 것은 **「같은 순간」**」이라고 **명시**한다(556~576행 주석) — 즉 연출이 약해진 게 아니라 **불변식으로 승격**됐다. '
+        + '그런데 전송로는 **2~3초 폴링**(Cafe24 · WebSocket 없음)뿐이라 **두 기기가 「같은 순간」을 무엇으로 맞추는지가 미정**이다: '
+        + '**서버 시각 기준 개시 시각**인가, **마지막 픽 시각**인가. 현 `api/room.php` 는 `createdAt`(방 생성 ms) · `ttl` 만 내려주고 **픽 시각을 내려주지 않는다**'
+        + '(`api/room.php:299~300` · **읽기만 했다 · 편집 0**). ★**서버 시각을 쓰려면 `api/` 가 움직인다** → `f-4`(배포 표면 변경 = A1급 고지·legal 필요 여부)가 **다시 걸린다**. '
+        + '**이 회차는 `sql/`·`api/`·`web/poller.js` 무접촉이 지시라 판정하지 않는다** — R3 착수 회차의 입력이다. '
+        + '★**차단성 유지**(`blocking` 기본 true): 「만들어도 되나」에 답이 없는 상태다.' },
       { closed: true, note: '③ **`prefers-reduced-motion` 규정이 셋**(스케일 없음 · rotateY 프리뷰 제거 · 크로스페이드 200ms). '
         + '13b 는 **180ms** 였다. **두 화면의 값이 다르다** — 의도인지 전사 오차인지 확인하고 **한 값으로 굳히거나 사유를 적는다**.'
         + ' — **확인 완료(지시 0003 §2) = 둘 다 유지.** 근거 = **값이 붙은 대상이 다르다** — `13b` 는 **한 장**(180ms), `13g` 는 **두 장 동시**(200ms)이고 컴프가 「두 장 동시」를 **값과 같은 구절에** 묶었다. 전사 오차라면 **같은 대상에 다른 값**이 붙었어야 한다. ⚠️ **왜 더 긴지의 이유는 컴프에 없다** — 대상 차이만 있다.'
@@ -332,7 +361,14 @@ export const ART_REVIEW = {
       + '실효를 봤다) · §5 0 · 주어 self. "차단 문구가 아니라 이미 있다는 안내 톤 · 재시도 버튼 자체 제거"'
       + '(주석)는 v7 CW-A "설명 없는 비활성 = 막다른 길" 규율과 정합. setRitual 의 덮어쓰기 금지는 **기구현**',
     conflicts: [
-      { closed: false, note: '⑤ ⚠️**`vi` 처리방침에 한국어 2셀이 지금 나가고 있다**(지시 0012 조건 8 · **고치지 않는다**). '
+      { closed: false,
+        // 소멸 조건이 **컴프 문자열이 아니라 외부 사건**이라 기계가 원리적으로 못 본다.
+        //  ★그래도 **적는다** — 안 적으면 「안 보는 것」과 「못 보는 것」이 같은 공백이 된다.
+        closeWhenNone: '외부 사건 결박 — 다음 legal 회차 ∥ vi 로케일 첫 공지 배포. 컴프 스냅샷으로 판정할 수 있는 문자열이 없다.',
+        blocking: false,
+        until: '다음 legal 회차 ∥ vi 로케일을 사용자에게 알리는 첫 배포 — 둘 중 먼저 오는 것',
+        why: '**상시 노출용으로 연 것이지 착수를 막으려고 연 것이 아니다.** R2 는 이미 전량 착지했고(13a·13b·13c·13e) 이 항목은 `vi` legal 축이라 R2 화면 구현과 교차하지 않는다. 차단으로 두면 R2 가 사건이 올 때까지 **영구 적색**이 되고, **적색을 방치하면 적색이 정보를 잃는다**.',
+        note: '⑤ ⚠️**`vi` 처리방침에 한국어 2셀이 지금 나가고 있다**(지시 0012 조건 8 · **고치지 않는다**). '
         + '`renderPrivacyBody` → `getLanguage()` → `loadLegalPack(vi)` 이고 설정에 `setLanguage` 스위치가 산다 → '
         + '`content/vi/legal.json` `privacy.sections` **8개 중 2개**가 한국어다. '
         + '★**만료 조건 = 사건**(「없는 날짜에 건 만료는 만료가 아니다」): **① 다음 legal 회차** 또는 '
@@ -417,6 +453,129 @@ export function waveReviewGate(wave, rows) {
     .filter((a) => !REVIEW_PASSING.includes((by.get(a) || {}).review))
     .map((a) => `${wave} 착수 불가 — \`${a}\` 계약 검토가 '${(by.get(a) || {}).review}'다`
       + ` — **'통과' 계열만 착수 가능**(이력 '해소'는 게이트를 열지 않는다 · 전 문장을 읽어라)`);
+}
+
+/* ══ 소멸 조건 축 (2026-08-18 신설 · 지시 0030 조건 1) ═════════════════════
+ * ★**산문으로 적힌 소멸 조건은 아무도 안 본다. 니들로 적으면 게이트가 본다.**
+ *
+ * 실사고: `13g②` 의 소멸 조건은 **이미 문자열이었다** — 「`두 장 동시` 를 안 쓰는 판본이면 소멸」.
+ *   그리고 `tools/request-probe.mjs` 가 그 문자열을 **매번 세고 있었다**(`RC9-1` ✅).
+ *   세고 있었는데 **그 결과가 충돌 항목으로 흐르지 않아서** 정본이 6일간 **부패한 채 초록**이었다.
+ *   결함은 판독을 안 한 게 아니라 **판정을 산문에 담은 것**이다.
+ *
+ * ★그래서 **열린 충돌은 둘 중 하나를 반드시 선언한다** — 없으면 그 자체가 FAIL 이다:
+ *   `closeWhen`     = { needle, expect:'present'|'absent', anchor? } — 컴프 스냅샷으로 **기계가 판정**한다.
+ *   `closeWhenNone` = 사유 문자열 — **원리적으로 못 본다**(우리 결정 대기 · 외부 사건 결박 등).
+ *   ★**안 보는 것과 못 보는 것을 갈라 적는 자리가 이 두 필드다.** 둘 다 없으면 안 갈린다.
+ *
+ * ⚠️ **소급 안 함**(`request-probe` 선례) — 이미 `closed:true` 인 이력에는 요구하지 않는다.
+ *    다만 **개수는 찍는다**(미선언을 조용히 0 으로 보이게 하지 않는다).
+ *
+ * ⚠️ 표 ㉓ — **`absent` 니들은 앵커 없이는 증거가 아니다**(대상 부재 ↔ 조건 충족이 같은 0 이 된다).
+ *    그래서 `expect:'absent'` 인데 `anchor` 가 없으면 **선언 자체를 FAIL** 로 본다.
+ */
+export function evalCloseWhen(cw, live) {
+  if (!cw || !cw.needle) return { ok: false, why: 'needle 없음', count: 0, anchored: null };
+  const anchored = cw.anchor ? live.includes(cw.anchor) : null;
+  let n = 0, i = live.indexOf(cw.needle);
+  while (i >= 0) { n += 1; i = live.indexOf(cw.needle, i + cw.needle.length); }
+  if (anchored === false) return { ok: false, why: '앵커 부재 — 판정하지 않는다', count: n, anchored };
+  const ok = cw.expect === 'absent' ? n === 0 : n > 0;
+  return { ok, why: '', count: n, anchored };
+}
+
+/**
+ * 소멸 조건 감사 — **「충족됐는데 아직 열려 있다」를 잡는다.** 이 회차의 산출물이다.
+ * @returns {{open:number, declared:number, none:number, undeclared:number,
+ *            closedTotal:number, closedDeclared:number, satisfied:object[], problems:string[]}}
+ */
+export function closeWhenAudit(rows, live) {
+  let open = 0, declared = 0, none = 0, undeclared = 0, closedTotal = 0, closedDeclared = 0;
+  const satisfied = [], problems = [];
+  for (const r of rows) {
+    for (const k of (r.conflicts || [])) {
+      const head = String(k.note || '').slice(0, 46).replace(/\s+/g, ' ');
+      if (k.closed) { closedTotal += 1; if (k.closeWhen) closedDeclared += 1; continue; }
+      open += 1;
+      if (k.closeWhen) {
+        declared += 1;
+        if (k.closeWhen.expect === 'absent' && !k.closeWhen.anchor) {
+          problems.push(`\`${r.art}\` 열린 충돌의 \`closeWhen\` 이 \`absent\` 인데 앵커가 없다 — **부재 검사는 앵커 없이 증거가 아니다**(표 ㉓): ${head}`);
+          continue;
+        }
+        const v = evalCloseWhen(k.closeWhen, live);
+        if (v.ok) {
+          satisfied.push({ art: r.art, head, needle: k.closeWhen.needle, expect: k.closeWhen.expect, count: v.count });
+          problems.push(`\`${r.art}\` **소멸 조건이 충족됐는데 \`closed:false\`** — \`${k.closeWhen.needle}\` ${k.closeWhen.expect === 'absent' ? '없어야' : '있어야'} · 실측 ${v.count} — **닫든지, 왜 안 닫는지를 적든지 해라**: ${head}`);
+        }
+      } else if (typeof k.closeWhenNone === 'string' && k.closeWhenNone.trim()) {
+        none += 1;
+      } else {
+        undeclared += 1;
+        problems.push(`\`${r.art}\` 열린 충돌에 \`closeWhen\` 도 \`closeWhenNone\` 도 없다 — **안 보는 것과 못 보는 것이 안 갈린다**: ${head}`);
+      }
+    }
+  }
+  return { open, declared, none, undeclared, closedTotal, closedDeclared, satisfied, problems };
+}
+
+/* ══ 열린 충돌 × 웨이브 게이트 (2026-08-18 신설 · 지시 0030 조건 2) ═════════
+ * ★**이 게이트는 자기가 안 보는 축을 스스로 말해야 한다.**
+ *
+ * 실사고(지시 0030 §2): `--wave R3` 이 같은 화면에 **`열림 2`** 와 **`통과`** 를 나란히 찍었다.
+ *   `waveReviewGate` 는 `review` 축만 본다(직교 설계 · 위 §계약 검토 축).
+ *   **이름은 정직했다 — 부정직한 것은 그 `exit 0` 을 「착수 가능」으로 읽은 우리다.**
+ *
+ * ★왜 `WARN` 이 아니라 `FAIL` 인가:
+ *   열린 충돌은 「만들어도 되나」에 **답이 없는 상태**다 — `미검토` 와 같은 부류지 더 약한 게 아니다.
+ *   `미검토` 를 FAIL 로 두면서 note 에 **「결정 필요」라고 적힌 것**을 WARN 으로 두면 축이 어긋난다.
+ *   ⚠️ 직교 설계와 모순 아님 — 직교가 막은 것은 **닫힌 이력이 게이트를 여는 것**이고
+ *      이것은 **열린 이력이 게이트를 닫는 것**이다. **방향이 반대다.**
+ *
+ * ★**만료 조건** = 그 충돌이 `closed:true` 가 되는 것. 날짜가 아니라 **사건**이다
+ *   (「없는 날짜에 건 만료는 만료의 모양」). 그리고 조건 1 의 `closeWhen` 이 그 사건을 **기계가** 본다.
+ *
+ * ★탈출구는 하나 두되 **조용하지 않게** — `blocking:false` 는 「상시 노출용으로 연 것이지
+ *   착수를 막으려 연 것이 아니다」는 선언이고, **`until`(사건 결박 만료)과 `why` 를 둘 다 요구**한다.
+ *   기본값은 `true`(모르면 터진다). **영구 면제는 면제가 아니라 삭제다.**
+ */
+export const conflictBlocks = (k) => k.blocking !== false;
+
+/**
+ * 웨이브 하나의 충돌 이력 요약. **분모를 같이 돌려준다** — 「열림 1」만으로는 크기를 모른다.
+ * @returns {{total:number, open:number, blocking:number, exempt:number, items:object[], problems:string[]}}
+ */
+export function waveOpenConflicts(wave, rows) {
+  const arts = WAVE_ARTBOARDS[wave];
+  if (!arts) return { total: 0, open: 0, blocking: 0, exempt: 0, items: [], problems: [`알 수 없는 웨이브: ${wave}`] };
+  const by = new Map(rows.map((r) => [r.art, r]));
+  let total = 0, open = 0, blocking = 0, exempt = 0;
+  const items = [], problems = [];
+  for (const a of arts) {
+    for (const k of ((by.get(a) || {}).conflicts || [])) {
+      total += 1;
+      if (k.closed) continue;
+      open += 1;
+      const head = String(k.note || '').slice(0, 56).replace(/\s+/g, ' ');
+      if (conflictBlocks(k)) { blocking += 1; items.push({ art: a, head, blocking: true }); continue; }
+      exempt += 1;
+      items.push({ art: a, head, blocking: false, until: k.until });
+      if (!k.until) problems.push(`${wave} — \`${a}\` 열린 충돌이 \`blocking:false\` 인데 \`until\`(사건 결박 만료)이 없다 — 영구 면제 금지`);
+      if (!k.why) problems.push(`${wave} — \`${a}\` 열린 충돌이 \`blocking:false\` 인데 \`why\`(면제 사유)가 없다`);
+    }
+  }
+  return { total, open, blocking, exempt, items, problems };
+}
+
+/** 열린 충돌 게이트 — **차단성** 열린 충돌 + 부실 면제 선언을 FAIL 사유로 돌려준다. */
+export function waveConflictGate(wave, rows) {
+  const c = waveOpenConflicts(wave, rows);
+  return [
+    ...c.items.filter((i) => i.blocking).map((i) => `${wave} 착수 불가 — \`${i.art}\` 에 **열린 충돌**이 있다`
+      + ` (열림 ${c.open}/${c.total} · 차단성 ${c.blocking}): ${i.head}…`
+      + ` — **\`review\` 축은 이걸 원리적으로 못 본다**(직교) · 만료 = 그 충돌이 \`closed:true\` 가 되는 것`),
+    ...c.problems,
+  ];
 }
 
 /**
@@ -648,16 +807,43 @@ if (isMain(import.meta.url)) {
   const wi = process.argv.indexOf('--wave');
   const waveArg = (process.argv.find((a) => a.startsWith('--wave=')) || '').split('=')[1]
     || (wi >= 0 ? process.argv[wi + 1] : '');
-  if (waveArg) for (const f of waveReviewGate(waveArg, rows)) fails.push(f);
+  // ★소멸 조건 감사는 **웨이브와 무관하게** 상시 돈다 — 정본 부패는 웨이브를 가리지 않는다.
+  const cw = closeWhenAudit(rows, live);
+  for (const f of cw.problems) fails.push(f);
+  if (waveArg) {
+    for (const f of waveReviewGate(waveArg, rows)) fails.push(f);
+    for (const f of waveConflictGate(waveArg, rows)) fails.push(f);
+  }
   const cc = conflictCounts(rows);
   console.log(`
 계약 검토 — 미검토 ${rc['미검토']} · 통과 ${rc['통과']} · **통과(테스트 고정) ${rc['통과(테스트 고정)']}** · 충돌 ${rc['충돌']}`
     + ` · 합 ${REVIEWS.reduce((n, k) => n + rc[k], 0)}/${rows.length}`
     + ` · 충돌이력 총 ${cc.total}/닫힘 ${cc.closed}/열림 ${cc.open}(직교)`
     + (waveArg ? ` · 웨이브 게이트 ${waveArg}` : ' · (웨이브 게이트 미실행 — `--wave R2`)'));
+  if (waveArg) {
+    const wc = waveOpenConflicts(waveArg, rows);
+    // ⓐ **분모를 같이 찍는다** — 「열림 1」만으로는 크기를 모른다. 전체가 아니라 **그 웨이브로 좁힌 수**다.
+    console.log(`웨이브 ${waveArg} 열린 충돌 — **${wc.open}/${wc.total}**`
+      + ` (차단성 ${wc.blocking} · 면제 ${wc.exempt})`
+      + ` · 대상 ${(WAVE_ARTBOARDS[waveArg] || []).map((a) => '`' + a + '`').join('·')}`);
+    for (const i of wc.items) console.log(`    ${i.blocking ? '⛔ 차단' : '⚠ 면제'} ${i.art}  ${i.head}…`);
+  }
+  // 소멸 조건 축 — **선언 개수를 절대수로**. 미선언을 조용히 0 으로 보이게 하지 않는다.
+  console.log(`소멸 조건 — 열린 충돌 ${cw.open}건 중 \`closeWhen\` ${cw.declared}`
+    + ` · \`closeWhenNone\`(원리적으로 못 봄) ${cw.none} · **미선언 ${cw.undeclared}**`
+    + ` · 충족했는데 열림 **${cw.satisfied.length}**`
+    + ` · (소급 안 함: 닫힌 이력 ${cw.closedTotal}건 중 선언 ${cw.closedDeclared})`);
   console.log(`아트보드 ${rows.length} — 구현됨 ${c['구현됨']} · 미이식 ${c['미이식']} · 미구현(E버킷) ${c['미구현']}`
     + ` · superseded ${c['superseded']} · 비화면 ${c['비화면']}`);
   for (const f of fails) console.log(`  FAIL ${f}`);
-  console.log(fails.length ? `\n${fails.length} FAIL` : '\n통과 — 미등재 0');
+  // ★성공 문구는 **검사한 축을 전부 이름으로** 댄다. 「미등재 0」은 여러 축 중 하나였다(표 ⑩ 재발 차단).
+  const axes = ['선언 검사 0(미등재·모순·부패·이중·경로)',
+    `소멸 조건 0(충족했는데 열림 0 · 미선언 ${cw.undeclared})`];
+  if (waveArg) {
+    const wc2 = waveOpenConflicts(waveArg, rows);
+    axes.push(`웨이브 ${waveArg} 계약 검토 0`,
+      `웨이브 ${waveArg} **차단성 열린 충돌 0** (열림 ${wc2.open}/${wc2.total} 중 면제 ${wc2.exempt})`);
+  } else axes.push('웨이브 게이트 **미실행** — `--wave R3`');
+  console.log(fails.length ? `\n${fails.length} FAIL` : `\n통과 — ${axes.join(' · ')}`);
   process.exit(fails.length ? 1 : 0);
 }
