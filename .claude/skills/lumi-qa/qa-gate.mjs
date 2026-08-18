@@ -37,7 +37,7 @@ import { runRitualLint, summarize as summarizeRitual } from "./ritual-lint.mjs";
 import { runTokenRoleLint, summarize as summarizeTokenRole } from "./token-role-lint.mjs";
 import { checkPolicyNotices, POLICY_COUNT, POLICY_SCAN } from "./policy-notices.mjs";
 import { snapshotDrift, MISSING_READ_AT, COMP_HISTORY } from "../../../tools/etag-clock.mjs";
-import { probe as requestProbe, REQUESTS, SNAPSHOT as REQ_SNAPSHOT, kindCounts } from "../../../tools/request-probe.mjs";
+import { probe as requestProbe, REQUESTS, SNAPSHOT as REQ_SNAPSHOT, kindCounts, awaitingReimport } from "../../../tools/request-probe.mjs";
 import { coverage as renderCoverage } from "../../../tools/render-coverage.mjs";
 import { unrouted as unroutedScreens, landedScreens } from "../../../tools/screen-route.test.mjs";
 import { stripStrings } from "../../../tools/strip-strings.mjs";
@@ -656,13 +656,14 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       const rows = requestProbe(readFileSync(p, "utf8"));
       const unmet = rows.filter((r) => !r.met);
       const old = rows.filter((r) => r.met && r.sent < "2026-08-01");
-      // ★미반영을 **성격으로 갈라 찍는다**(지시 0030 조건 3). 뭉치면 **통보가 부채로 읽히고 재요청이 나간다** —
-      //   실제로 감독이 `미반영 2` 를 부채로 읽고 재요청을 낼 뻔했다(발신 전에 잡힘).
       const kc = kindCounts(rows);
+      const wait = awaitingReimport(rows);
+      // ★★도착 축(지시 0032 조건 3ⓔ) — **회신 온 미반영은 부채가 아니라 「재임포트 대기」**다.
+      //   이 수 하나가 없어서 0014~0022 다섯 회차가 막혔다.
       add(unmet.length ? "WARN" : "PASS", "request probe",
         `요청 ${REQUESTS.length} · 반영 ${rows.length - unmet.length} · 미반영 ${unmet.length}`
         + `${unmet.length ? ` (${unmet.map((r) => r.id).join(", ")})` : ""}`
-        + ` ▸ **미반영 = 요청 ${kc.미반영요청}(부채) · 통보 ${kc.미반영통보}(안 와도 정상) · 미분류 ${kc.미반영unknown}**`
+        + ` ▸ **재임포트 대기 ${kc.재임포트대기}${wait.length ? `(${wait.map((r) => r.id).join("·")})` : ""} · 무회신 부채 ${kc.무회신부채} · 통보 ${kc.미반영통보}**`
         + ` · 성격 요청 ${kc["요청"]}/통보 ${kc["통보"]}/미분류 ${kc.unknown}`
         + ` · 소급 등재 ${old.length}건 — **시안 도착만 본다(구현 착지는 다른 축)**`);
     }

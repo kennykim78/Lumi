@@ -16,8 +16,10 @@ import {
   matrix, counts, ART_STATUS, E_EVIDENCE_MAX,
   reviewCounts, conflictCounts, REVIEWS, ART_REVIEW, WAVE_ARTBOARDS, waveReviewGate,
   waveOpenConflicts, waveConflictGate, closeWhenAudit, evalCloseWhen,
+  staleDeclAudit, bundleCandidates,
 } from './comp-coverage-matrix.mjs';
 import { artboardIds, badgeIdentity } from './comp-mirror-diff.mjs';
+import { REQUESTS } from './request-probe.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 let LIVE = '';
@@ -398,4 +400,72 @@ test('C5 열린 충돌은 closeWhen / closeWhenNone 중 하나를 반드시 선�
   const closedBare = mutate(rows, (x) => x.map((r) => (r.art === '13d'
     ? { ...r, conflicts: [...r.conflicts, { closed: true, note: '합성 — 닫힌 이력' }] } : r)), 'C5 닫힌 이력 주입');
   assert.deepEqual(closeWhenAudit(closedBare, LIVE).problems, []);
+});
+
+/* ══ 선언 신선도 · 묶임 후보 (2026-08-18 신설 · 지시 0032 조건 1·2) ═══════════
+ * ★**원래 결함 4건을 첫 테스트 케이스로**(조건 1ⓕ) — `13c`(`6:00`·`아침 8시`) · `13e`(`그냥 오늘
+ *   하루 전체`·`조금 더 자세히`). 이 넷은 `request-probe` 가 **이미 ✅ 반영으로 세고 있는데**
+ *   `ART_REVIEW` 는 아직 인용한다. 두 도구가 같은 문자열을 반대로 알고 있었다.
+ */
+
+test('S1 원래 결함 4건 — 컴프에 없다고 선언한 문자열이 정본에 살아 있다(주입 없음)', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+  const { rows } = matrix(LIVE);
+  const a = staleDeclAudit(rows, REQUESTS, LIVE);
+  // 원래 결함 4건이 전부 잡히는가 — 니들 이름으로 확인한다(항목 수가 바뀌어도 이건 남아야 한다).
+  const live = a.hits.filter((h) => !h.exempt).map((h) => `${h.art}:${h.needle}`);
+  for (const want of ['13c:6:00', '13c:아침 8시', '13e:그냥 오늘 하루 전체', '13e:조금 더 자세히']) {
+    assert.ok(live.includes(want), `원래 결함을 못 잡았다: ${want} — 잡힌 것: ${live.join(' / ')}`);
+  }
+  // ⓒ 갈라 센다 — `note`(review 근거)는 판정의 근거가 썩은 것이다.
+  assert.ok(a.noteRot.length >= 1, 'review 근거 부패가 0 이면 이 검사는 아무것도 안 본 것이다');
+  assert.deepEqual(a.noteItems.sort(), ['13c·note', '13g·note']);
+});
+
+test('S2 이력 인용은 면제 — `13g②` 의 갱신 이력이 실제로 면제된다(조건 1ⓑ)', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+  const { rows } = matrix(LIVE);
+  const a = staleDeclAudit(rows, REQUESTS, LIVE);
+  const g = a.hits.filter((h) => h.art === '13g' && h.needle === '두 장 동시');
+  // ★같은 아트보드 안에서 갈려야 한다 — 이력은 면제되고, review 근거(note)는 안 된다.
+  const hist = g.filter((h) => h.field === 'conflicts[1]');
+  assert.ok(hist.length >= 1, '13g② 안에 갱신 이력 인용이 있어야 한다');
+  assert.ok(hist.every((h) => h.exempt), `13g② 갱신 이력이 면제되지 않았다 — 면제 형식이 틀린 것이다: ${JSON.stringify(hist)}`);
+  const note = g.filter((h) => h.field === 'note');
+  assert.equal(note.length, 1);
+  assert.equal(note[0].exempt, false, 'review 근거까지 면제되면 형식이 너무 넓다 — 정확히 놓치는 자리다');
+});
+
+test('S3 면제 형식의 방향 — 표지가 인용보다 **뒤**에 있으면 면제되지 않는다', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+  const { rows } = matrix(LIVE);
+  const n = [{ id: 'T', needle: '없는문자열zz', expect: 'absent' }];
+  const mk = (text) => [{ art: 'X', reviewNote: text, conflicts: [] }];
+  // 표지가 앞 → 면제
+  assert.equal(staleDeclAudit(mk('★판정 = 이러이러 · 옛 문구 "없는문자열zz"'), n, 'live')[
+    'hits'][0].exempt, true);
+  // 표지가 뒤 → 면제 아님(이력은 덧붙는다 — 앞에 오지 않는다)
+  assert.equal(staleDeclAudit(mk('"없는문자열zz" 를 읽고 통과 · 나중에 ★판정 = 붙음'), n, 'live')
+    .hits[0].exempt, false);
+});
+
+test('S4 니들이 아직 컴프에 남아 있으면 세지 않는다 — 맞는 인용은 부패가 아니다', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+  const { rows } = matrix(LIVE);
+  const a = staleDeclAudit(rows, REQUESTS, LIVE);
+  // `기록`(RC1-b-2)은 라이브에 아직 있다(빈상태 문구) → 부재 니들에서 빠져야 한다.
+  assert.ok(a.needlesSkipped >= 1, '아직 남은 니들을 안 걸러내면 맞는 인용을 부패로 센다');
+  assert.equal(a.hits.filter((h) => h.needle === '기록').length, 0);
+  // live 를 안 주면 아무것도 안 센다(추측으로 세지 않는다).
+  assert.equal(staleDeclAudit(rows, REQUESTS, undefined).total, 0);
+});
+
+test('S5 묶임 **후보** — 닫힌 이력에서 판정 표지 2개 이상 · 13g③ 이 실물로 잡힌다', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+  const { rows } = matrix(LIVE);
+  const b = bundleCandidates(rows);
+  assert.equal(b.closedTotal, 29);
+  assert.ok(b.candidates >= 1, '후보가 0 이면 13g② 는 단발이고 이 축은 값이 없다');
+  // 감독이 지목한 실물 — 「둘 다 유지」로 닫았다가 0012 에서 「180ms 로 통일」로 정정된 13g③.
+  assert.ok(b.shown.some((i) => i.art === '13g' && i.idx === 3), JSON.stringify(b.shown.map((i) => `${i.art}#${i.idx}`)));
+  // ⓒ 상한 5 — 넘치면 수만 남긴다(조용히 자르지 않는다).
+  assert.ok(b.shown.length <= 5);
+  assert.equal(b.candidates, b.shown.length + b.overflow);
+  // 열린 충돌은 대상이 아니다(닫힌 이력만 본다).
+  assert.ok(!b.shown.some((i) => i.art === '13g' && i.idx === 2));
 });

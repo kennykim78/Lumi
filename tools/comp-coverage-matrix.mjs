@@ -32,6 +32,8 @@ import { extractArtboard, artboardIds, badgeIdentity } from './comp-mirror-diff.
 import { ART_MIRROR, renders } from './comp-block-coverage.mjs';
 import { BLOCKS, appliesTo } from './comp-block-manifest.mjs';
 import { isMain } from './_is-main.mjs';
+// ★니들을 새로 만들지 않는다 — 요청 대장의 absent 니들을 **반대 방향으로** 재사용한다(지시 0032 조건 1).
+import { REQUESTS } from './request-probe.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
@@ -519,6 +521,108 @@ export function closeWhenAudit(rows, live) {
   return { open, declared, none, undeclared, closedTotal, closedDeclared, satisfied, problems };
 }
 
+/* ══ 선언 신선도 축 (2026-08-18 신설 · 지시 0032 조건 1) ═══════════════════
+ * ★**두 도구가 같은 문자열을 반대로 알고 있었다.**
+ *   `request-probe` 는 「`6:00` 은 컴프에 **없다**」로 세고(`13c-1` ✅),
+ *   `ART_REVIEW['13c'].note` 는 「461 각주 **"6:00부터"** … 를 읽고 통과시켰다」고 적혀 있다.
+ *   **계측기는 재고 있는데 판정으로 배선이 없었다** — `13g②` 와 같은 형태, 다른 필드.
+ *
+ * ★**니들을 새로 만들지 않는다.** 이미 있는 `absent` 니들을 **반대 방향으로** 한 번 더 쓴다:
+ *   「컴프에 없다고 우리가 선언한 문자열이 **우리 정본 안에** 아직 살아 있나」.
+ *
+ * ⚠️ **니들이 실제로 부재일 때만 센다.** 아직 컴프에 남아 있는 니들(미반영)은 정본이 인용해도
+ *   부패가 아니다 — 그건 **맞는 인용**이다. 그래서 `live` 를 받아 부재를 먼저 확인한다.
+ *
+ * ★**이력 인용은 면제한다**(조건 1ⓑ). 형식 = **이력 표지가 인용보다 앞에 있으면 면제.**
+ *   근거: **이력은 덧붙는다** — 원문 뒤에 `— ★판정/정정/갱신…` 으로 붙는다. 그래서 표지가
+ *   인용보다 **앞**에 있다는 것은 그 인용이 **날짜 붙은 판정 문단 안**에 있다는 뜻이다.
+ *   「note 어딘가에 표지가 있으면 면제」로 하면 **원문 전체가 같이 면제된다** — 그게 정확히 놓치는 자리다.
+ *   실측(§보고 0033): `13g②` 의 갱신 이력 2곳이 **면제되고**, 같은 `13g` 의 `note`(review 근거)는 **안 된다.**
+ */
+export const HISTORY_MARKERS = Object.freeze(['판정', '정정', '갱신', '확인 완료', '옛 컴프', '~~']);
+
+/**
+ * 선언 신선도 감사 — **컴프에 없는 문자열이 정본에 살아 있나.**
+ * @param {object[]} rows      matrix() 의 rows
+ * @param {object[]} needles   `{ id, needle, expect, anchor? }` 배열(`absent` 만 쓴다)
+ * @param {string}   live      컴프 스냅샷(부재 확인용 — **안 주면 안 센다**)
+ */
+export function staleDeclAudit(rows, needles, live) {
+  const hits = [];
+  const used = (needles || []).filter((n) => n && n.expect === 'absent' && n.needle
+    && typeof live === 'string' && !live.includes(n.needle));
+  const skipped = (needles || []).filter((n) => n && n.expect === 'absent').length - used.length;
+  for (const r of rows) {
+    const fields = [['note', r.reviewNote || '', null],
+      ...((r.conflicts || []).map((c, i) => [`conflicts[${i}]`, c.note || '', !!c.closed]))];
+    for (const [field, text, closed] of fields) {
+      for (const n of used) {
+        let i = text.indexOf(n.needle);
+        while (i >= 0) {
+          const before = text.slice(0, i);
+          const marks = HISTORY_MARKERS.filter((m) => before.includes(m));
+          hits.push({ art: r.art, field, closed, needle: n.needle, reqId: n.id, at: i,
+            exempt: marks.length > 0, marks });
+          i = text.indexOf(n.needle, i + n.needle.length);
+        }
+      }
+    }
+  }
+  const live2 = hits.filter((h) => !h.exempt);
+  // ⓒ **갈라 센다** — `note` 는 `review:'통과'` 의 **근거가 썩은 것**이고, `conflicts[].note` 는 이력일 수 있다.
+  const noteRot = live2.filter((h) => h.field === 'note');
+  const confRot = live2.filter((h) => h.field !== 'note');
+  const key = (h) => `${h.art}·${h.field}`;
+  return {
+    needlesUsed: used.length, needlesSkipped: skipped,
+    total: hits.length, exempt: hits.length - live2.length,
+    noteRot, confRot,
+    noteItems: [...new Set(noteRot.map(key))], confItems: [...new Set(confRot.map(key))],
+    hits,
+  };
+}
+
+/* ══ 묶임 후보 축 (2026-08-18 신설 · 지시 0032 조건 2) ═════════════════════
+ * ★**`13g②` 가 단발 사고인지 형태인지**를 묻는다. ②는 질문 둘을 한 번호에 묶고 있었고
+ *   소멸 조건(니들)이 그중 **하나만** 덮었다 — 그래서 「닫혔다」가 절반만 참이 됐다.
+ *
+ * ⚠️ **이 수는 「묶음의 수」가 아니라 「묶임 후보의 수」다.** 대리 지표이기 때문이다.
+ *   대리 지표 = **한 note 안에 붙은 판정 표지의 개수**(`판정 =`·`결정 =`·`확인 완료`·`정정`·`★★`).
+ *   왜 이 지표인가 — **판정이 여러 번 덧붙었다는 것은 그 항목이 여러 번 답해졌다는 뜻**이고,
+ *   여러 번 답해진 항목은 **애초에 여러 개를 묻고 있었을 가능성**이 높다.
+ *   `13g③` 이 실물이다: 「둘 다 유지」로 닫았다가 `0012` 에서 「`180ms` 로 통일」로 **정정**됐다.
+ *
+ * ⚠️ **이 지표가 못 보는 것** ① 한 번에 답해진 묶음(표지 1개인데 질문 둘) — **원리적으로 못 본다**
+ *   ② 표지 없이 이어 붙인 판정 ③ 질문이 실제로 둘인지(**사람이 읽어야 안다**).
+ *   → **후보를 사람에게 보여주는 것까지가 이 축의 일이다. 재판정은 하지 않는다.**
+ */
+export const VERDICT_MARKERS = Object.freeze(['판정 =', '판정(', '결정 =', '결정 B', '확인 완료', '판정 정정', '★★']);
+
+/**
+ * 묶임 **후보** 감사 — 닫힌 이력 중 판정 표지가 둘 이상인 항목.
+ * @param {object[]} rows matrix() 의 rows
+ * @param {number}   cap  보고 상한(넘는 것은 수만 남긴다 · 지시 0032 조건 2ⓒ)
+ */
+export function bundleCandidates(rows, cap = 5) {
+  const items = [];
+  let closedTotal = 0;
+  for (const r of rows) {
+    for (const [i, c] of (r.conflicts || []).entries()) {
+      if (!c.closed) continue;
+      closedTotal += 1;
+      const text = String(c.note || '');
+      const marks = VERDICT_MARKERS.filter((m) => text.includes(m));
+      const n = VERDICT_MARKERS.reduce((a, m) => a + text.split(m).length - 1, 0);
+      if (marks.length >= 2) {
+        items.push({ art: r.art, idx: i, head: text.slice(0, 40).replace(/\s+/g, ' '),
+          markers: marks, count: n, len: text.length });
+      }
+    }
+  }
+  items.sort((a, b) => b.markers.length - a.markers.length || b.len - a.len);
+  return { closedTotal, candidates: items.length, shown: items.slice(0, cap), overflow: Math.max(0, items.length - cap) };
+}
+
 /* ══ 열린 충돌 × 웨이브 게이트 (2026-08-18 신설 · 지시 0030 조건 2) ═════════
  * ★**이 게이트는 자기가 안 보는 축을 스스로 말해야 한다.**
  *
@@ -810,6 +914,15 @@ if (isMain(import.meta.url)) {
   // ★소멸 조건 감사는 **웨이브와 무관하게** 상시 돈다 — 정본 부패는 웨이브를 가리지 않는다.
   const cw = closeWhenAudit(rows, live);
   for (const f of cw.problems) fails.push(f);
+  // ★선언 신선도(지시 0032 조건 1) — **컴프에 없다고 선언한 문자열이 정본에 살아 있나.**
+  //   기본 **WARN**(advisory) · `--strict` 에서만 FAIL. 사유: 올바른 처방이 「텍스트 수정」이 아니라
+  //   **재검토**(그 아트보드의 `review` 를 다시 선언하는 일)라 이 회차에 해소할 경로가 없다 —
+  //   FAIL 로 두면 **해소 불가능한 적색이 상시로 선다**(적색을 방치하면 적색이 정보를 잃는다).
+  //   **만료 = 그 아트보드의 `review` 를 다시 선언하는 회차**(날짜가 아니라 사건).
+  const sd = staleDeclAudit(rows, REQUESTS, live);
+  if (process.argv.includes('--strict')) {
+    for (const h of sd.noteRot) fails.push(`\`${h.art}\` **review 근거가 썩었다** — \`${h.needle}\` 는 컴프에 없다고 선언(\`${h.reqId}\`)했는데 \`note\` 가 아직 인용한다`);
+  }
   if (waveArg) {
     for (const f of waveReviewGate(waveArg, rows)) fails.push(f);
     for (const f of waveConflictGate(waveArg, rows)) fails.push(f);
@@ -829,6 +942,18 @@ if (isMain(import.meta.url)) {
     for (const i of wc.items) console.log(`    ${i.blocking ? '⛔ 차단' : '⚠ 면제'} ${i.art}  ${i.head}…`);
   }
   // 소멸 조건 축 — **선언 개수를 절대수로**. 미선언을 조용히 0 으로 보이게 하지 않는다.
+  // 선언 신선도 — **절대수로**. `note`(review 근거)와 `conflicts[].note`(이력일 수 있다)를 **갈라 찍는다**.
+  // 묶임 **후보**(지시 0032 조건 2) — ⓓ **대리 지표라는 사실을 출력에 적는다.**
+  const bc = bundleCandidates(rows);
+  console.log(`묶임 후보 — 닫힌 이력 ${bc.closedTotal}건 중 **판정 표지 2개 이상 ${bc.candidates}건**`
+    + `${bc.overflow ? ` (상한 5 · 미표시 ${bc.overflow})` : ' (상한 5 · 넘침 0)'}`
+    + ` · ⚠️**이 수는 묶음의 수가 아니라 묶임 후보의 수다**(대리 지표 = 판정이 여러 번 덧붙었나 · 질문이 실제로 둘인지는 사람이 읽어야 안다)`);
+  for (const i of bc.shown) console.log(`    ? ${i.art} #${i.idx}  표지 ${i.markers.join(',')} · ${i.len}자 · ${i.head}…`);
+  console.log(`선언 신선도 — 컴프 부재 니들 ${sd.needlesUsed}종(아직 남은 니들 ${sd.needlesSkipped}종은 안 센다)`
+    + ` · 인용 ${sd.total}회 중 **이력 면제 ${sd.exempt}**`
+    + ` · ⚠️**review 근거 부패 ${sd.noteRot.length}회 / ${sd.noteItems.length}항목**${sd.noteItems.length ? ` (${sd.noteItems.join(' · ')})` : ''}`
+    + ` · 이력 미표지 ${sd.confRot.length}회 / ${sd.confItems.length}항목${sd.confItems.length ? ` (${sd.confItems.join(' · ')})` : ''}`
+    + ` · **WARN**(--strict 에서 FAIL · 만료 = 그 아트보드 review 재선언)`);
   console.log(`소멸 조건 — 열린 충돌 ${cw.open}건 중 \`closeWhen\` ${cw.declared}`
     + ` · \`closeWhenNone\`(원리적으로 못 봄) ${cw.none} · **미선언 ${cw.undeclared}**`
     + ` · 충족했는데 열림 **${cw.satisfied.length}**`
@@ -844,6 +969,8 @@ if (isMain(import.meta.url)) {
     axes.push(`웨이브 ${waveArg} 계약 검토 0`,
       `웨이브 ${waveArg} **차단성 열린 충돌 0** (열림 ${wc2.open}/${wc2.total} 중 면제 ${wc2.exempt})`);
   } else axes.push('웨이브 게이트 **미실행** — `--wave R3`');
+  // ★WARN 축도 성공 문구에 이름을 댄다 — 「통과」가 「부패 0」으로 읽히면 안 된다.
+  axes.push(`선언 신선도 **WARN**(review 근거 부패 ${sd.noteRot.length}회 · 이력 미표지 ${sd.confRot.length}회 — --strict 아니면 안 막는다)`);
   console.log(fails.length ? `\n${fails.length} FAIL` : `\n통과 — ${axes.join(' · ')}`);
   process.exit(fails.length ? 1 : 0);
 }

@@ -43,11 +43,19 @@ export const SNAPSHOT = '_comp-import/live-Yeona-Redesign.dc.html';
  *     같은 병이다 — **성격이 다른 것을 한 칸에 뭉치면 그 칸은 잘못 읽힌다.**
  *   ★**`unknown` 을 남긴다.** 근거 없이 기본값으로 채우면 이 축은 기록이 아니라 **장식**이 된다.
  *     `kindWhy` 에 **판정 근거(문서 문구)**를 적는다 — 없으면 `unknown`.
+ *
+ * ★★**`repliedAt` — 「회신이 왔다」와 「산출물이 도착했다」는 다른 축이다**(2026-08-18 · 지시 0032 조건 3).
+ *   `repliedAt` 이 있는데 미반영이면 그건 **「디자이너가 안 했다」가 아니라 「재임포트 대기」**다.
+ *   ★**이 수 하나가 없어서 `0014`~`0022` 다섯 회차가 막혔다** — 「보냈다」·「답 왔다」·「도착했다」가
+ *   한 칸에 뭉쳐 있으면 **부채가 아닌 것이 부채로 읽히고**, 그러면 상대의 시간을 두 번 쓴다.
+ *   요약이 **「재임포트 대기 N건」**을 따로 찍는다.
  */
 export const KINDS = Object.freeze(['요청', '통보', 'unknown']);
 
 export const REQUESTS = [
-  { id: 'RC8-1', what: '13a 스킵 컨트롤', needle: '카드 없이', expect: 'present', asOf: '2026-08-11', sent: '2026-08-11',
+  // ★회신 도착(2026-08-18) — 「13e 가 정본, 13a 에 같은 폭 아웃라인 버튼을 그렸다」. **산출물은 재임포트 대기.**
+  { id: 'RC8-1', what: '13a 스킵 컨트롤', needle: '카드 없이', expect: 'present', anchor: 'id="13a"',
+    asOf: '2026-08-18', sent: '2026-08-11', repliedAt: '2026-08-18',
     kind: '요청', kindWhy: 'design-requests.md §RC8 표 — 「회신 요청」 · 「통일해 달라」' },
   { id: 'RC8-2', what: '13b 하단 CTA 2개 유지 여부', needle: '이 카드 저장', expect: 'present', asOf: '2026-08-11', sent: '2026-08-11',
     kind: '요청', kindWhy: 'design-requests.md §RC8 표 — 「회신 요청」' },
@@ -83,25 +91,110 @@ export const REQUESTS = [
   { id: '화마크', what: '오행 화 마크 #C87F6A 복구', needle: '#C87F6A', expect: 'present', asOf: '2026-08-11', sent: '2026-08-06',
     kind: '요청', kindWhy: 'design-requests.md:1112 절 제목 — 「🔴 **회신 대상**」' },
   { id: '13c-1', what: '자정 ↔ 06:00', needle: '6:00', expect: 'absent', anchor: 'id="13c"', asOf: '2026-08-11', sent: '2026-08-10',
-    kind: '요청', kindWhy: 'design-requests.md §RC8 정정표 — 「회신 필요」로 적었던 4건 · 「요청 반영 ✅」' },
+    kind: '요청', kindWhy: 'design-requests.md §RC8 정정표 — 앞 회신에 **「회신 필요」로 적었다**(13c①·13e①·13e④)' },
   { id: '13c-2', what: '픽 시각 표시 제거', needle: '아침 8시', expect: 'absent', anchor: 'id="13c"', asOf: '2026-08-11', sent: '2026-08-10',
-    kind: '요청', kindWhy: 'design-requests.md §RC8 정정표 — 「요청 반영 ✅」' },
+    kind: '요청', kindWhy: 'design-requests.md §RC8 정정표 — **「회신 필요」** 계열의 전수 추가분(「3건이 아니라 4건이다」)' },
   { id: '13e-1', what: '3번째 선택지 제거', needle: '그냥 오늘 하루 전체', expect: 'absent', anchor: 'id="13e"', asOf: '2026-08-11', sent: '2026-08-10',
-    kind: '요청', kindWhy: 'design-requests.md §RC8 정정표 — 「요청 반영 ✅」' },
+    kind: '요청', kindWhy: 'design-requests.md §RC8 정정표 — 앞 회신에 **「회신 필요」로 적었다**(13e①)' },
   { id: '13e-4', what: '카피 과소 서술 교체', needle: '조금 더 자세히', expect: 'absent', anchor: 'id="13e"', asOf: '2026-08-11', sent: '2026-08-10',
-    kind: '요청', kindWhy: 'design-requests.md §RC8 정정표 — 「요청 반영 ✅」' },
+    kind: '요청', kindWhy: 'design-requests.md §RC8 정정표 — 앞 회신에 **「회신 필요」로 적었다**(13e④)' },
+  // ── RC10 회신 도착(2026-08-18 · Kenny 발신) — **회신 O · 산출물 X(재임포트 대기)** ──
+  //   ⚠️지시 0032 조건 3ⓑ 는 니들을 `6c`/`카드` 로 지정했는데 **현 스냅샷에 각각 5회·79회 있다** —
+  //   `present` 가 **도착 전부터 충족**돼 버린다(초록인 채로 아무것도 안 보는 상태). 게다가 `카드` 는
+  //   2자라 등록 위생(3자 미만은 `exclude` 필수)도 어긴다. → **회신 원문 중 현재 0회인 구절**로 바꿨다.
+  //   근거·실측은 `design-requests.md` §RC10 「니들 정정」에 적었다.
+  { id: 'RC10-1', what: '6c ↔ 13f 는 별개(13f 주석 블록)', needle: '궁합 대기', expect: 'present', anchor: 'id="13f"',
+    asOf: '2026-08-18', sent: '2026-08-18', repliedAt: '2026-08-18',
+    kind: '요청', kindWhy: 'design-requests.md §RC10 — 「둘이 같은 자리인지·겹치는지·별개인지가 안 그려져 있습니다」(답을 요구한다)' },
+  { id: 'RC10-2', what: '3c 두 사람의 카드 배정 취소', needle: '배정 취소', expect: 'present', anchor: 'id="3c"',
+    asOf: '2026-08-18', sent: '2026-08-18', repliedAt: '2026-08-18',
+    kind: '요청', kindWhy: 'design-requests.md §RC10 — 「:127 이 배정했는데 컴프 3c 본문에 카드 언급 0」(답을 요구한다)' },
 ];
 
-/** `kind` 별 집계. **미반영을 성격으로 갈라 돌려준다** — 뭉치면 통보가 부채로 읽힌다. */
+/**
+ * `kind` 별 집계. **미반영을 성격으로 갈라 돌려준다** — 뭉치면 통보가 부채로 읽힌다.
+ * ★그리고 `repliedAt` 로 한 번 더 가른다 — **회신 온 미반영 = 「재임포트 대기」**이지 부채가 아니다.
+ */
 export function kindCounts(rows) {
-  const out = { 요청: 0, 통보: 0, unknown: 0, 미반영요청: 0, 미반영통보: 0, 미반영unknown: 0 };
+  const out = { 요청: 0, 통보: 0, unknown: 0, 미반영요청: 0, 미반영통보: 0, 미반영unknown: 0,
+    회신옴: 0, 재임포트대기: 0, 무회신부채: 0 };
   for (const r of rows) {
     const k = KINDS.includes(r.kind) ? r.kind : 'unknown';
     out[k] += 1;
-    if (!r.met) out[`미반영${k}`] += 1;
+    if (r.repliedAt) out.회신옴 += 1;
+    if (!r.met) {
+      out[`미반영${k}`] += 1;
+      // ★셋으로 갈린다 — ①회신 O·산출물 X = **재임포트 대기** ②회신 X·요청 = **부채** ③통보 = 정상.
+      if (r.repliedAt) out.재임포트대기 += 1;
+      else if (k === '요청') out.무회신부채 += 1;
+    }
   }
   return out;
 }
+
+/** 재임포트 대기 목록 — 「도착만 하면 닫히는 것들」. 요약이 이 수를 따로 찍는다. */
+export const awaitingReimport = (rows) => rows.filter((r) => !r.met && r.repliedAt);
+
+/* ══ `kind` 판별 기준 — 재료 (2026-08-18 · 지시 0032 조건 7) ═══════════════
+ * ★**판정은 감독이 한다.** 여기 있는 것은 **재료**다 — `RC2-b` 의 `unknown` 은 그대로 둔다.
+ *
+ * 제안 기준(감독이 채택하든 버리든) — **「그 전달에 답을 요구하는 문장이 있었나」.**
+ *   있으면 **요청**, 없으면 **통보**. 「우리가 어느 축에 올려 뒀나」가 아니라
+ *   **「상대가 답을 해야 하나」**로 가른다. 대장 표기는 우리 습관이고 이 물음은 상대의 일이다.
+ *
+ * ⚠️ **이 기준이 다른 건에도 통하는가** — `kindRuleCoverage()` 가 **매번 센다**(수를 여기 적으면 썩는다).
+ *   실측(2026-08-18): **17/18 이 갈리고, 못 가르는 1건이 정확히 지금 `unknown` 인 `RC2-b`** 다.
+ *   ★즉 **기준을 바꿔야 갈리는 게 아니라 원문에 근거가 없다** — 그건 사람이 정할 자리다.
+ */
+/**
+ * 제안 기준의 **판별력을 세어 돌려준다**(하드코딩 금지 — 수를 적으면 그 수가 썩는다).
+ *
+ * ⚠️ **대리 지표다.** 원문을 다시 읽는 게 아니라 **`kindWhy` 에 인용해 둔 구절**에서 표지를 찾는다.
+ *   그래서 이 수는 「기준이 갈랐다」가 아니라 **「우리가 인용해 둔 근거가 요구문인가」**다.
+ *   근거를 인용할 때 요구문을 빠뜨렸으면 여기서도 안 잡힌다 — **못 보는 자리를 적어 둔다.**
+ */
+export const KIND_RULE = Object.freeze({
+  question: '그 전달에 **답을 요구하는 문장**이 있었나 — 있으면 요청, 없으면 통보',
+  why: '「우리가 어느 축에 올려 뒀나」가 아니라 **「상대가 답을 해야 하나」**로 가른다. 대장 표기는 우리 습관이고, 이 물음은 상대의 일이다.',
+  // ★수를 하드코딩하지 않는다 — `kindRuleCoverage()` 가 매번 센다(적어 둔 수는 썩는다).
+  measure: 'kindRuleCoverage()',
+  blindSpot: '원문을 다시 읽지 않고 `kindWhy` 에 인용해 둔 구절만 본다 — 인용에서 요구문을 빠뜨렸으면 여기서도 안 잡힌다.',
+});
+
+export const ASK_MARKERS = Object.freeze(['회신 요청', '회신 필요', '회신 대상', '재요청', '요청서', '통일해 달라', '알려 주세요', '여쭙는', '요청입니다', '시안 요청', '편입 요청', '답을 요구']);
+export const NOASK_MARKERS = Object.freeze(['없어도 진행', '요청 아님', '안 와도 정상']);
+
+export function kindRuleCoverage(requests = REQUESTS) {
+  const ask = [], noask = [], none = [];
+  for (const r of requests) {
+    // ★마크다운 강조를 벗기고 본다 — `편입 **요청**` 이 `편입 요청` 을 깬다(문자열을 구조로 해석하는 코드).
+    const w = String(r.kindWhy || '').split('*').join('');
+    if (ASK_MARKERS.some((m) => w.includes(m))) ask.push(r.id);
+    else if (NOASK_MARKERS.some((m) => w.includes(m))) noask.push(r.id);
+    else none.push(r.id);
+  }
+  return { total: requests.length, ask, noask, none,
+    discriminated: ask.length + noask.length, undecided: none };
+}
+
+/** `RC2-b` 판정 재료 — **양쪽 원문**(지시 0032 조건 7ⓐ). 인용이지 판정이 아니다. */
+export const RC2B_EVIDENCE = Object.freeze({
+  요청측: {
+    where: 'design-requests.md:38 (대장 표)',
+    quote: '**RC2-b** | **13h 저녁 회수 어휘**(2026-07-28 결정 확정 → 미전달분) | **요청 반영 ✅ 1/1**(2026-08-11 실측 `오늘, 이 말이 생각났나요?`) · **구현 착지 ⬜ 미착수**',
+    reading: '대장이 **「요청 반영」 축**에 올려 뒀다 — 우리 장부의 분류다',
+  },
+  통보측: {
+    where: 'design-requests.md:259 (절 제목)',
+    quote: '### ✅ 13h 저녁 회수 — 어휘 교체 확정 (2026-07-28 · Kenny 결정 · RC2-b 전달분)\n\n**결정: 프레임 계약(D-5)은 유지, 어휘만 교체.**',
+    reading: '**「Kenny 결정」·「확정」·「전달분」** — 결정을 **전한 것**이다. 답을 요구하는 문장이 절 안에 **없다**',
+  },
+  질문문: {
+    found: false,
+    note: '그 절에 「회신 요청」·「알려 주세요」·「여쭙는 것」류 **요구문이 0건**이다. 그런데 대장은 요청 축에 올려 뒀다 — **두 근거가 반대를 가리킨다.**',
+  },
+  판정: '★하지 않는다(지시 0032 조건 7ⓒ). `unknown` 유지.',
+});
 
 export function probe(src, requests = REQUESTS) {
   return requests.map((r) => {
@@ -138,11 +231,18 @@ if (isMain(import.meta.url)) {
   const bytes = Buffer.byteLength(src, 'utf8');
   const ex = rows.reduce((a, r) => a + r.excluded, 0);
   const kc = kindCounts(rows);
+  const wait = awaitingReimport(rows);
   console.log(`요청 확인 문자열 ${rows.length}건 · 스냅샷 ${src.length}자 / ${bytes}바이트`
     + ` · **반영 ${met.length} · 미반영 ${rows.length - met.length}** · 제외 적용 ${ex}건`);
   // ★★미반영을 **성격으로 갈라 찍는다**(지시 0030 조건 3). 뭉치면 **통보가 부채로 읽히고 재요청이 나간다**.
   console.log(`  성격 — 요청 ${kc['요청']} · 통보 ${kc['통보']} · **미분류(unknown) ${kc.unknown}**`
-    + `  ▸ 미반영 내역: **요청 ${kc.미반영요청}(부채)** · 통보 ${kc.미반영통보}(안 와도 정상) · 미분류 ${kc.미반영unknown}`);
+    + `  ▸ 미반영 내역: **요청 ${kc.미반영요청}** · 통보 ${kc.미반영통보}(안 와도 정상) · 미분류 ${kc.미반영unknown} — **부채인지는 아래 도착 축이 가른다**`);
+  // ★★★그리고 `repliedAt` 로 한 번 더 가른다(지시 0032 조건 3ⓓ) — **회신 온 미반영은 부채가 아니다.**
+  //   이 수 하나가 없어서 0014~0022 다섯 회차가 막혔다.
+  console.log(`  도착 축 — 회신 옴 ${kc.회신옴}건`
+    + `  ▸ **재임포트 대기 ${kc.재임포트대기}건**(회신 O · 산출물 X — 우리 차례가 아니다)`
+    + ` · **무회신 부채 ${kc.무회신부채}건**(요청인데 답도 없다)`
+    + `${wait.length ? `\n     ↳ 대기: ${wait.map((r) => `${r.id}(${r.repliedAt})`).join(', ')} — **재임포트는 사람 작업이다**` : ''}`);
   if (kc.unknown) console.log(`     ↳ 미분류: ${rows.filter((r) => !KINDS.includes(r.kind) || r.kind === 'unknown').map((r) => r.id).join(', ')}`
     + ` — **근거 없이 채우지 않는다**(채우면 이 축은 기록이 아니라 장식이다)`);
   //   빈상태 문구를 다시 세어 오판한다(「거를 게 없음」 ↔ 「거르는 코드가 죽음」이 같은 0).
