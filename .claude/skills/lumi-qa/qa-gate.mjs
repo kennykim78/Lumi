@@ -39,6 +39,7 @@ import { checkPolicyNotices, POLICY_COUNT, POLICY_SCAN } from "./policy-notices.
 import { snapshotDrift, MISSING_READ_AT, COMP_HISTORY } from "../../../tools/etag-clock.mjs";
 import { chainAudit } from "../../../tools/bridge-round.mjs";
 import { releaseAudit } from "../../../tools/release-gate.mjs";
+import { scan as scanOutput } from "../../../tools/output-hygiene.mjs";
 import { probe as requestProbe, REQUESTS, SNAPSHOT as REQ_SNAPSHOT, kindCounts, awaitingReimport,
   activeOf, pendingOf } from "../../../tools/request-probe.mjs";
 import { coverage as renderCoverage } from "../../../tools/render-coverage.mjs";
@@ -394,7 +395,15 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       const c = compCounts(rows);
       covFails = fails;
       const bi = badgeIdentity(readFileSync(join(ROOT, "_comp-import/live-Yeona-Redesign.dc.html"), "utf8"));
-      covLine = `아트보드 ${rows.length} · 구현됨 ${c["구현됨"]} · 미이식 ${c["미이식"]}`
+      // ★2026-08-20(지시 0052 조건 1) — 여기가 `구현됨 undefined` 를 찍고 있었다.
+      //   `0040` 이 `구현됨` 을 **`구현됨(미러)`(실측) / `구현됨(선언)`(선언만)** 으로 갈랐는데
+      //   **읽는 쪽인 이 줄을 안 고쳤다.** 매 회차 눈앞에 뜨는 줄이었고 여러 회차 동안 못 봤다.
+      // ★**합치지 않고 갈라 찍는다**(조건 1ⓑ 의 사유):
+      //   합쳐서 `구현됨 32` 로 만들면 **`0040` 이 가른 이유가 바로 이 줄에서 사라진다** —
+      //   미러가 실제로 본 것과 선언만 있는 것이 한 수로 뭉치면, `0039` 의 32→33 처럼
+      //   **선언 한 줄로 수가 늘어난 것을 실측 증가로 오독**하게 된다. 합은 따로 찍어 둘을 잇는다.
+      const implMirror = c["구현됨(미러)"], implDecl = c["구현됨(선언)"];
+      covLine = `아트보드 ${rows.length} · 구현됨 ${implMirror + implDecl}(미러 ${implMirror} · **선언 ${implDecl}**) · 미이식 ${c["미이식"]}`
         + ` · **미구현(E버킷) ${c["미구현"]}** · superseded ${c["superseded"]} · 비화면 ${c["비화면"]}`
         + ` · 합 ${Object.values(c).reduce((a, b) => a + b, 0)}/${rows.length}`
         + ` · 항등 배지 ${bi.withId}=spanid ${bi.spanIds}=문법 ${bi.matched}(id없는 배지형 ${bi.noId.length} 등재)`;
@@ -788,6 +797,23 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
 }
 
 // ---- Render -----------------------------------------------------------
+// 7-f. 출력 위생(지시 0052 조건 3) — ★**게이트가 자기 출력을 스캔한다.**
+//   `구현됨 undefined` 가 **여러 회차 동안 이 요약 안에** 떠 있었고 우리가 매번 그 줄을 읽었다.
+//   ★매 회차 보는 출력일수록 안 읽는다 — 눈이 그 자리를 모양으로만 지나간다. 그래서 기계에 맡긴다.
+//   ⚠️ **자기 자신을 본다** — 아래 add() 보다 앞선 결과만 스캔 대상이다(이 줄 자신은 못 본다).
+//     그건 상관없다. 이 줄은 결함을 **인용**할 때 백틱으로 감싸므로 스캔에서 빠진다.
+{
+  const target = results.map((r) => `${r.name} ${r.detail}`).join(NEWLINE);
+  const h = scanOutput(target, "qa-gate");
+  add(h.findings.length ? "FAIL" : "PASS", "output hygiene",
+    h.findings.length
+      ? `**${h.findings.length}건 누출** — ${h.findings.map((f) => `${f.token}@${f.text.split(" ")[0]}`).join(" · ")}`
+        + ` · **템플릿 보간이 실패한 자리다**(축을 갈랐는데 읽는 쪽을 안 고쳤나 먼저 봐라)`
+      : `요약 ${results.length}줄 · **누출 0**(\`undefined\`·\`NaN\`·\`[object Object]\`·\`Infinity\`·\`null\` · 빈 강조/칸/괄호)`
+        + ` · 제외 인라인 코드 ${h.stripped}구간 — **인용이지 출력값이 아니다**`
+        + ` · ⚠️ 자유형 빈 값(라벨만 있고 수가 없는 줄)은 **원리적으로 못 본다**`);
+}
+
 const counts = results.reduce((a, r) => ((a[r.status] = (a[r.status] || 0) + 1), a), {});
 /**
  * ★ **원자료 보존** (2026-08-06 신설) — 게이트 전체 출력을 파일로 남긴다.
