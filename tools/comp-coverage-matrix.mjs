@@ -109,7 +109,7 @@ export const ART_STATUS = [
   { art: '14c', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R4 — Echo 캡션' },
   { art: '14d', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R6 — Event(틀 1 + 내용 교체) · 3종 변형은 14j 로 도착' },
   { art: '14e', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R6 — Replay 홈 버전 · 히스토리 행은 14i 로 도착' },
-  { art: '14f', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R4 — Completion · 봉인' },
+  { art: '14f', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R6 — Completion · 봉인(2026-08-19 지시 0048 §1 감독 판정으로 R4→R6 · 동결 :188 G-3)' },
   { art: '14g', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R4 — 낭독 모드(우상단 "작게 보기" 토글)' },
   { art: '14h', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R6 — 로스터 · 소스 배지' },
   // 2026-08-05 재임포트로 **도착**(turn-16 · +10,627B). 15 계열은 폐기로 결번 — 컴프가 머리말에 명시.
@@ -459,6 +459,98 @@ export const ART_REVIEW = {
         + ' — **판정 = 지연 없음**(권고 채택). 전환 프레임 1회만.' },
     ],
   },
+  /* ══ R4·R6(14f) 계약 검토 (2026-08-19 · 지시 0048 조건 2) ════════════════
+   * ★**계약 판정을 새로 쓰지 않는다 — 정본을 인용한다.**
+   *   동결 `.Lumi_doc/lumi-ritual-design-v1.md:170` · `:165` · `:171` ·
+   *   불변 6·7 (`.Lumi_doc/lumi-plan-v2.md:277`).
+   *   컴프가 동결을 안 따르면 **계약 위반이 아니라 미이행**이다 — 처방은 판정이 아니라 **통보**다.
+   * ⚠️ `review: '충돌'` 은 **판정이 아니라 상태**다(읽었고, 걸리는 게 있다).
+   */
+  '14a': {
+    review: '충돌',
+    note: 'R4 그룹 리추얼 1차(3막·프로그레스·Secret Queue) — 전 문장 검토(2026-08-19 · 텍스트 노드 12). '
+      + '§5 금칙어 0 · %/적중 0 · 당위 어미 0 · 「%숫자 없음」 컴프가 명시. 걸리는 것 2건 ↓',
+    conflicts: [
+      { closed: false, root: 'L7-제목층-비유',
+        note: '① **L7 선제 등록어 `장` 이 화면 문자열에 왔다** — 컴프 원문 「한 장 뒤집기」·「3장 남았어요」(2회). '
+          + '`0028` 이 「컴프 신규 계열(`판`·`막`·`덱`·`장`)은 **사용 0이어도 선제 등록**」으로 박아 둔 것의 **첫 실물**이다. '
+          + 'L7 은 전량 WARN-class 라 게이트를 안 막는다 — **막는 게 아니라 보이는 것이 이 등재의 값**이다',
+        closeWhen: { needle: '한 장 뒤집기', expect: 'absent', anchor: '3막 구조 + 프로그레스 + Secret Queue' } },
+      { closed: false, root: '제3자-지목-낭독',
+        note: '② **제3자 사실을 「비밀」로 프레이밍** — 컴프 원문 「오늘 이 모임에 비밀이 5개 있어요」. '
+          + '동결 `:170` 「그룹 관찰문·봉인 카드 전부 낭독 테스트 통과 + **spicy 게이트 승계**」인데 '
+          + '**네 아트보드(14a·14b·14c·14g) 전 문장에 spicy·친한친구 게이트 언급이 0회**다. '
+          + '불변 7(매운맛 카드 모드 분리·옵트아웃)이 붙는 자리인데 컴프에 그 승계가 안 보인다',
+        closeWhen: { needle: '비밀이 5개 있어요', expect: 'absent', anchor: '3막 구조 + 프로그레스 + Secret Queue' } },
+    ],
+  },
+  '14b': {
+    review: '충돌',
+    note: 'R4 플립 3박자(긴장→뒤집힘→환호 · 모션 사양) — 전 문장 검토(2026-08-19 · 텍스트 노드 17). '
+      + 'L7 0 · §5 0 · %/적중 0 · 당위 어미 0 · reduced-motion 대체 경로 명시(감점 아님). 걸리는 것 2건 ↓',
+    conflicts: [
+      { closed: false, root: '제3자-지목-낭독',
+        note: '③ **당사자 사실의 환호 연출** — 컴프 원문 「민수님이」/「제일 늦게 자요」 + 「터지는 반응」·「색종이 6알만」. '
+          + '불변 6 「제3자 데이터 최소화·결과 비공개 기본·**당사자 노출 금지**」(`lumi-plan-v2.md:277`)를 인용한다. '
+          + '★**수면 패턴은 모임 밖 개인 사실**이다 — 같은 뿌리의 14f 는 모임 현장 사실(「제일 늦게까지 남았어요」)이라 '
+          + '성격이 다르다. **가르는 것은 감독 몫**이라 여기엔 두 사실을 갈라 적기만 한다',
+        closeWhen: { needle: '제일 늦게 자요', expect: 'absent', anchor: '플립 3박자' } },
+      { closed: false, root: '모션-값-불일치',
+        note: '④ **크로스페이드 250ms — 세 번째 값이다.** 컴프 원문 「250ms 크로스페이드」. '
+          + '`13b` 180 · `13g` 200 이었고 지시 0012 가 **180 으로 통일**했다. `13g③` 과 같은 형태가 다른 웨이브에서 재발했다',
+        closeWhen: { needle: '250ms 크로스페이드', expect: 'absent', anchor: '플립 3박자' } },
+    ],
+  },
+  '14c': {
+    review: '충돌',
+    note: 'R4 Echo 캡션(공개 3~5초 뒤 조용히) — 전 문장 검토(2026-08-19 · 텍스트 노드 12). '
+      + 'L7 0 · §5 0 · %/적중 0 · 당위 어미 0 · 「답을 요구하지 않는」 컴프 명시. 걸리는 것 1건 ↓',
+    conflicts: [
+      { closed: false, root: '제3자-지목-낭독',
+        note: '⑤ **당사자 사실의 부연 + 반박 유도** — 컴프 원문 「새벽 2시 넘어 자는 날이 많대요」 · '
+          + '「한 명만 반박해 봐요」 · 「ㅋㅋ 맞지?」. 불변 6(당사자 노출 금지) 인용. '
+          + '「많대요」는 **전해 들은 사실**이라 당사자 동의 경로가 컴프에 없고, 「반박해 봐요」는 당사자를 판 위에 세운다',
+        closeWhen: { needle: '한 명만 반박해 봐요', expect: 'absent', anchor: 'Echo 캡션' } },
+    ],
+  },
+  '14f': {
+    review: '충돌',
+    note: '★**R6**(2026-08-19 지시 0048 §1 감독 판정 — 동결 `:188` G-3 봉인 카드). Completion + 봉인 카드 한 쌍 — '
+      + '전 문장 검토(2026-08-19 · 텍스트 노드 8). L7 0(화면) · §5 0 · %/적중 0 · 당위 어미 0 · '
+      + '「진행률·통계·"참여 100%" 없음」 컴프가 명시. 걸리는 것 2건 ↓',
+    conflicts: [
+      { closed: false, root: '제3자-지목-낭독',
+        note: '⑥ **완성 문장이 특정 멤버를 지목한다** — 컴프 원문 「오늘 모임은 결국」/「민수님 덕분에 완성됐네요」/'
+          + '「제일 많이 웃겼고, 제일 늦게까지 남았어요.」 + 주석 「**사람 이름 하나로 마침**」. '
+          + '★**발주(0048 §1)는 이것을 동결 `:170` 「봉인 카드는 특정 멤버 지목형 금지」 위반으로 적었는데, '
+          + '문장을 갈라 읽으면 지목하는 것은 「마지막 카드」이고 「봉인 카드」(「한 장은 안 열었어요」/「다음 모임에서 열려요」)는 '
+          + '`:165` 가 정의한 판 전체 대상 그대로다.** 인용 가능한 정본은 셋이고 닿는 범위가 다르다 — '
+          + '`:170` 전반(그룹 관찰문·봉인 카드 **전부** 낭독 테스트 + spicy 게이트 승계) · `:171`(중심 지목은 **긍정 프레임 한정** — '
+          + '14f 는 긍정 프레임이다) · 불변 6(당사자 노출 금지). **어느 구절로 볼지는 감독 판단이라 여기선 셋을 나란히 적는다.**',
+        closeWhen: { needle: '민수님 덕분에 완성됐네요', expect: 'absent', anchor: '마지막 카드 + 봉인 카드 한 쌍' } },
+      { closed: false, root: 'L7-제목층-비유',
+        note: '⑦ **L7 선제 등록어 `판` 이 주석층에 왔다** — 컴프 원문 「봉인 카드는 미열람 1장을 다음 **판** 훅으로 연결」. '
+          + '★**주석층이라 화면 문자열이 아니다**(14a ①과 층이 다르다) — 같이 적되 갈라 적는다',
+        closeWhen: { needle: '다음 판 훅으로 연결', expect: 'absent', anchor: '마지막 카드 + 봉인 카드 한 쌍' } },
+    ],
+  },
+  '14g': {
+    review: '충돌',
+    note: 'R4 큰 글씨 낭독 모드(한 화면 한 카드 · 본문 46px) — 전 문장 검토(2026-08-19 · 텍스트 노드 12). '
+      + '§5 0 · %/적중 0 · 당위 어미 0. 걸리는 것 2건 ↓',
+    conflicts: [
+      { closed: false, root: '제3자-지목-낭독',
+        note: '⑧ **같은 사실을 46px 로 낭독한다** — 컴프 원문 「민수」/「제일 늦게」/「자는 사람」/「새벽 2시 넘어 자는 날이」/「많대요」 · '
+          + '주석 「본문 46px … 1.5m 거리 가독 기준 · 어두운 배경으로 **술자리 조명** 반사 감소」. '
+          + '동결 `:170` 의 **낭독 테스트**가 정확히 이 표면을 겨눈다(불변 6 당사자 노출 금지 동반). '
+          + '술자리 전제는 불변 7(매운맛 모드 분리)과 같이 읽히는 자리다',
+        closeWhen: { needle: '자는 사람', expect: 'absent', anchor: '큰 글씨 낭독 모드' } },
+      { closed: false, root: 'L7-제목층-비유',
+        note: '⑨ **L7 선제 등록어 `장` 이 주석층에 왔다** — 컴프 원문 「1회 = 다음 장, 되돌리기는 좌측 가장자리 스와이프」. '
+          + '⑦과 같이 **주석층**이다',
+        closeWhen: { needle: '1회 = 다음 장', expect: 'absent', anchor: '큰 글씨 낭독 모드' } },
+    ],
+  },
 };
 
 /* ══ 웨이브를 묶은 이유 (2026-08-18 · 지시 0038 조건 3) ═══════════════════════
@@ -484,18 +576,23 @@ export const ART_REVIEW = {
  *         `:132` 「소프트잠금 6c/6d — 카드 리추얼을 **대기 연출로** … **합류가 카드를 뒤집는다**」.
  *         ★**「합류가 카드를 뒤집는다」가 13f 와 13g 를 한 문장으로 묶는다** — 뒤집는 쪽(13g)을 떼면
  *         남는 13f 는 **끝나지 않는 대기**다. 쪼개기의 비용이 여기 있다.
- *   R4  = 14a·14b·14c·14f·14g
+ *   R4  = 14a·14b·14c·14g
  *         **동결 문서 배정**(`:186` 「모임 그룹 리추얼 — G-1 그룹 관찰문 + G-2 전원 예측 루프」).
- *         ⚠️**14f 는 근거가 갈린다** — 여기선 R4 인데 동결 `:188`(R6)이 「G-3 **봉인** 카드」를 든다.
- *         14f 의 선언 note 도 「Completion · **봉인**」이다. **불일치를 등재만 한다**(멤버십 무접촉).
+ *         ★**14f 는 2026-08-19(지시 0048 §1) 감독 판정으로 R6 으로 옮겼다** — 불일치가 해소돼 여기선 빠진다.
  *   R5  = 13h·13i
  *         **동결 문서 배정**(`:187` 「L4 Reflection — 저녁 통합 회수 + 주간 "오래 남은 신호" + 30/60/90 변화 서사」).
- *   R6  = 13j·13k·14h·14d·14e·14i·14j
+ *   R6  = 13j·13k·14h·14d·14e·14f·14i·14j
  *         **동결 문서 배정**(`:188` 「컬렉션 + 그룹 서사 — 더보기 모아보기 · G-3 봉인 카드 · G-4 그룹 회고 · G-5 판 구성 진단」).
- *         ⚠️ 일곱 개가 한 덩이인 **세부 근거는 미상** — 문서가 웨이브 주제만 주고 아트보드 배정은 안 적었다.
+ *         ★**14f 만 동결에 아트보드 수준으로 닿는다**(2026-08-19 · 지시 0048 조건 1ⓑ):
+ *         동결 `:165` G-3 = 「모임 끝에 **판 전체 대상** 카드 1장을 봉인 → **다음 모임에서 개봉**」이고
+ *         `14f` 본문이 「마지막 카드 + **봉인 카드** 한 쌍」·「한 장은 안 열었어요」·「**다음 모임에서 열려요**」다.
+ *         **낱말이 아니라 동작이 일치한다**(봉인 → 다음 모임 개봉) — R4 의 `:186`(그룹 관찰문 + 전원 예측 루프)엔 이 동작이 없다.
+ *         ⚠️ **나머지 7 개는 여전히 근거 미상** — 동결이 주제만 주고 배정을 안 적었다. `WAVE_RATIONALE_KNOWN` 참조.
  *
- * ★**정리** — 계약 공유 2(R2·R3) · 동결 배정 3(R1·R5·R6) · **아트보드 인접성 0** ·
- *   **근거 미상 1**(R6 의 아트보드 배정) · **근거 불일치 1**(14f).
+ * ★**정리**(2026-08-19 갱신) — 계약 공유 2(R2·R3) · 동결 배정 3(R1·R5·R6) · **아트보드 인접성 0** ·
+ *   **근거 미상 1**(R6 의 나머지 7 배정) · **근거 불일치 0**(14f 해소) ·
+ *   ★**새로 드러난 것 = 웨이브 누락 1** — 동결 `:189` 에 **R7**(DW-2 잔여 — H-1 거리+속도 · H-6 장면 카드)이 있는데
+ *   `WAVE_ARTBOARDS` 에 **R7 이 없다.** 아트보드가 안 온 것인지 웨이브를 안 적은 것인지는 **여기서 안 정한다**(`WAVE_DECL_GAPS`).
  *   → **R3 를 쪼개려면 「두 사람의 카드」 계약을 어떻게 나눌지부터 정해야 한다.** 그건 범위 변경이다.
  */
 
@@ -504,37 +601,51 @@ export const WAVE_ARTBOARDS = {
   R1: ['13d'],
   R2: ['13a', '13b', '13c', '13e'],
   R3: ['13f', '13g'],
-  R4: ['14a', '14b', '14c', '14f', '14g'],
+  R4: ['14a', '14b', '14c', '14g'],
   R5: ['13h', '13i'],
-  R6: ['13j', '13k', '14h', '14d', '14e', '14i', '14j'],
+  R6: ['13j', '13k', '14h', '14d', '14e', '14f', '14i', '14j'],
 };
 
-/* ══ 웨이브 불일치 등재 (2026-08-19 · 지시 0040 조건 5) ═══════════════════════
- * ★**정본을 정하지 않는다 — 감독 판단이다.** 여기 있는 것은 **양쪽 원문**이다.
- *
- * `14f` — 코드는 **R4**, 동결 문서는 **R6** 로 읽힌다.
- *   코드   `WAVE_ARTBOARDS.R4 = ['14a','14b','14c','14f','14g']` (이 파일)
- *          `ART_STATUS` 의 `14f` note: 「R4 — Completion · **봉인**」
- *   동결   `.Lumi_doc/lumi-ritual-design-v1.md:186` R4 = 「모임 그룹 리추얼 — G-1 그룹 관찰문 + G-2 전원 예측 루프」
- *          `.Lumi_doc/lumi-ritual-design-v1.md:188` R6 = 「컬렉션 + 그룹 서사 — … **G-3 봉인 카드** · G-4 그룹 회고 · G-5 판 구성 진단」
- *   ★갈리는 근거: **「봉인」이라는 낱말이 양쪽에 다 있다** — note 는 R4 라 적고 동결은 봉인을 R6 에 둔다.
- *
- * ⚠️ **멤버십은 안 바꿨다.** 바꾸는 것은 **웨이브 정의 변경 = 범위 변경**이다(`README §6`).
- * ⚠️ **R6 의 아트보드 배정은 여전히 `근거 미상`** — 동결 문서가 주제만 주고 배정은 안 적었다. **지어내지 않는다.**
+/* ══ 웨이브 불일치 등재 (2026-08-19 · 지시 0040 조건 5 → 0048 §1 에서 해소) ══════
+ * ★**정본을 정하지 않는다 — 감독 판단이다.** 그 판단이 `0048 §1` 에 왔다:
+ *   **`14f` 정본 = R6**(동결 `:188` G-3 봉인 카드 · 내용으로 가른 자는 `:132` 로 R3 를 가른 그 자와 같다).
+ *   → 멤버십을 옮겼고 **불일치 목록은 비었다.** 이력은 아래 `WAVE_CONFLICTS_RESOLVED` 에 남는다.
  */
-export const WAVE_CONFLICTS = Object.freeze([
+export const WAVE_CONFLICTS = Object.freeze([]);
+
+/** 해소된 웨이브 불일치 — **수는 0이 됐지만 판단의 근거는 안 지운다.** */
+export const WAVE_CONFLICTS_RESOLVED = Object.freeze([
   {
     art: '14f',
-    code: 'R4',
-    frozen: 'R6(추정)',
-    codeCite: 'WAVE_ARTBOARDS.R4 · ART_STATUS 14f note 「R4 — Completion · 봉인」',
-    frozenCite: 'lumi-ritual-design-v1.md:188 「컬렉션 + 그룹 서사 — … G-3 봉인 카드 …」',
-    verdict: '★하지 않는다 — 감독 판단(지시 0040 조건 5ⓑ)',
+    was: 'R4',
+    now: 'R6',
+    by: '지시 0048 §1 (감독 판정 · 2026-08-19)',
+    frozenCite: 'lumi-ritual-design-v1.md:188 「… G-3 봉인 카드 …」 · :165 「판 전체 대상 카드 1장을 봉인 → 다음 모임에서 개봉」',
+    compCite: '14f 「마지막 카드 + 봉인 카드 한 쌍」·「한 장은 안 열었어요」·「다음 모임에서 열려요」',
+    why: '낱말(「봉인」)이 아니라 **동작**(봉인 → 다음 모임 개봉)이 일치한다 — R4 의 `:186` 엔 그 동작이 없다',
+  },
+]);
+
+/* ══ 선언 공백 (2026-08-19 · 지시 0048 조건 1ⓓ 「아니면 다른 게 있다」) ═════════
+ * ★**불일치를 0 으로 만들었더니 다른 축이 드러났다** — 불일치(둘이 다르게 말함)가 아니라
+ *   **공백**(한쪽에만 있음)이다. 세는 자리가 달라서 지금까지 안 보였다.
+ * ⚠️ **어느 쪽이 맞는지 안 정한다** — 아트보드가 아직 안 온 것일 수도, 웨이브를 안 적은 것일 수도 있다.
+ */
+export const WAVE_DECL_GAPS = Object.freeze([
+  {
+    wave: 'R7',
+    side: '동결에만 있다',
+    frozenCite: 'lumi-ritual-design-v1.md:189 「R7 | DW-2 잔여 | H-1 거리+속도 · H-6 장면 카드」',
+    codeCite: 'WAVE_ARTBOARDS 에 R7 키 없음',
+    note: '아트보드 note 어디에도 「장면 카드」·「거리+속도」가 없다 — **도착 안 한 것으로 보이나 확인은 사람 몫**',
   },
 ]);
 
 /** 근거를 못 찾은 웨이브 — **지어내지 않고 남긴다**(조건 5ⓒ). */
 export const WAVE_RATIONALE_UNKNOWN = Object.freeze(['R6']);
+
+/** 그중 **동결이 아트보드 수준으로 짚은 것** — 미상을 통째로 두면 해소분이 안 보인다(0048 조건 1ⓒ). */
+export const WAVE_RATIONALE_KNOWN = Object.freeze({ R6: ['14f'] });
 
 /** 웨이브 착수 게이트 — 미검토가 하나라도 있으면 사유를 돌려준다(호출부가 FAIL 처리). */
 export function waveReviewGate(wave, rows) {
@@ -592,14 +703,23 @@ export function premiseWatch(rows) {
 export function waveStatus(wave, rows) {
   const arts = WAVE_ARTBOARDS[wave] || [];
   const by = new Map(rows.map((r) => [r.art, r]));
-  const unreviewed = arts.filter((a) => !REVIEW_PASSING.includes((by.get(a) || {}).review));
+  /* ★2026-08-19(지시 0048 조건 2 의 부수 발견) — 옛 판은 **`통과` 계열이 아니면 전부 `미검토`** 로 셌다.
+   *   그래서 `14a` 다섯 장을 **읽고 충돌을 찾아 등재한 직후**에도 화면은 「아직 안 열었다」로 찍혔다.
+   *   ★**「안 읽었다」와 「읽었더니 걸린다」가 같은 칸에 들어가면 이 축을 만든 뜻이 사라진다** —
+   *   0046 조건 3 이 가르려던 바로 그 둘이다. `충돌` 은 **읽은 것**이고 **막는 것**이다. */
+  const unreviewed = arts.filter((a) => {
+    const rv = (by.get(a) || {}).review;
+    return !REVIEW_PASSING.includes(rv) && rv !== '충돌';
+  });
+  const conflicted = arts.filter((a) => (by.get(a) || {}).review === '충돌');
   const conflicts = waveOpenConflicts(wave, rows);
-  const state = unreviewed.length ? '미검토' : (conflicts.blocking ? '막힘' : '착수 가능');
+  const state = unreviewed.length ? '미검토'
+    : (conflicted.length || conflicts.blocking) ? '막힘' : '착수 가능';
   return { wave, arts, state,
-    unreviewed: unreviewed.length, total: arts.length,
+    unreviewed: unreviewed.length, conflicted: conflicted.length, total: arts.length,
     blocking: conflicts.blocking, open: conflicts.open,
-    why: state === '미검토' ? '아직 안 열었다 — 전 문장을 안 읽었다(결정 문제가 아니다)'
-      : state === '막힘' ? '열린 충돌이 막는다 — **결정이 필요하다**'
+    why: state === '미검토' ? `아직 안 열었다 — 전 문장을 안 읽었다(결정 문제가 아니다)${conflicted.length ? ` · 그중 ${conflicted.length}장은 읽었고 충돌` : ''}`
+      : state === '막힘' ? (conflicted.length ? '읽었더니 걸린다 — **결정이 필요하다**' : '열린 충돌이 막는다 — **결정이 필요하다**')
         : '검토 통과 · 차단 0' };
 }
 
@@ -1053,6 +1173,42 @@ export function conflictCounts(rows) {
   return { total, closed, open: total - closed };
 }
 
+/* ══ 뿌리 축 (2026-08-19 · 지시 0048 조건 3) ═════════════════════════════════
+ * ★**충돌은 개수가 아니라 뿌리로 센다.** 7건을 각각 처방하면 일곱 번 고치고, 뿌리를 고치면 한 번이다.
+ * ★**한 뿌리가 두 아트보드 이상에 걸치면 그건 아트보드 결함이 아니라 웨이브 설계 결함이다** —
+ *   같은 문제를 웨이브가 여러 조각으로 나눠 들고 있다는 뜻이라, 고치는 자리도 아트보드가 아니다.
+ * ⚠️ **소급하지 않는다**(`closeWhen` 선례) — 닫힌 이력에는 `root` 를 요구하지 않는다.
+ *    다만 **미선언 개수는 찍는다**(조용히 0 으로 보이게 하지 않는다).
+ */
+export function rootCounts(rows) {
+  const byRoot = new Map();
+  let open = 0, rooted = 0, unrooted = 0, closedTotal = 0, closedRooted = 0;
+  for (const r of rows) {
+    for (const k of (r.conflicts || [])) {
+      if (k.closed) { closedTotal += 1; if (k.root) closedRooted += 1; continue; }
+      open += 1;
+      if (!k.root) { unrooted += 1; continue; }
+      rooted += 1;
+      if (!byRoot.has(k.root)) byRoot.set(k.root, { root: k.root, arts: [], waves: [], count: 0 });
+      const e = byRoot.get(k.root);
+      e.count += 1;
+      if (!e.arts.includes(r.art)) e.arts.push(r.art);
+      const w = waveOf(r.art);
+      if (w && !e.waves.includes(w)) e.waves.push(w);
+    }
+  }
+  const roots = [...byRoot.values()].sort((a, b) => b.arts.length - a.arts.length || a.root.localeCompare(b.root));
+  const spanning = roots.filter((e) => e.arts.length >= 2);
+  const crossWave = roots.filter((e) => e.waves.length >= 2);
+  return { open, rooted, unrooted, roots, rootCount: roots.length, spanning, crossWave, closedTotal, closedRooted };
+}
+
+/** 아트보드 → 웨이브(선언 역방향). 없으면 null — **지어내지 않는다**. */
+export function waveOf(art) {
+  for (const [w, arts] of Object.entries(WAVE_ARTBOARDS)) if (arts.includes(art)) return w;
+  return null;
+}
+
 const ORDER = (a, b) => {
   const n = (s) => [parseInt(s, 10), s.slice(String(parseInt(s, 10)).length)];
   const [an, al] = n(a.art), [bn, bl] = n(b.art);
@@ -1176,8 +1332,27 @@ if (isMain(import.meta.url)) {
   //   안 보이면 「감독이 아직 안 정했다」와 「우리가 잊었다」가 같은 침묵이 된다.
   console.log(`선언 불일치 — 웨이브 배정 **${WAVE_CONFLICTS.length}건**`
     + `${WAVE_CONFLICTS.map((c) => ` (\`${c.art}\`: 코드 ${c.code} ↔ 동결 ${c.frozen})`).join('')}`
-    + ` · 묶음 근거 **미상 ${WAVE_RATIONALE_UNKNOWN.length}건**(${WAVE_RATIONALE_UNKNOWN.join('·')})`
+    + `${WAVE_CONFLICTS.length ? '' : ` (해소 ${WAVE_CONFLICTS_RESOLVED.map((c) => `\`${c.art}\` ${c.was}→${c.now}`).join('·')})`}`
+    + ` · 묶음 근거 **미상 ${WAVE_RATIONALE_UNKNOWN.length}건**(${WAVE_RATIONALE_UNKNOWN
+      .map((w) => `${w}: ${WAVE_ARTBOARDS[w].length}장 중 동결 명시 ${(WAVE_RATIONALE_KNOWN[w] || []).length}`
+        + `(${(WAVE_RATIONALE_KNOWN[w] || []).join('·') || '없음'}) · 미상 ${WAVE_ARTBOARDS[w].length - (WAVE_RATIONALE_KNOWN[w] || []).length}`).join(' · ')})`
     + ' · **정본 판단은 감독 몫 — 고치지 않는다**');
+  // ★불일치를 0 으로 만들었더니 **다른 축**이 드러났다 — 「둘이 다르게 말함」이 아니라 「한쪽에만 있음」이다.
+  console.log(`선언 공백 — **${WAVE_DECL_GAPS.length}건**`
+    + `${WAVE_DECL_GAPS.map((g) => ` (\`${g.wave}\`: ${g.side} — ${g.codeCite})`).join('')}`
+    + ' · ⚠️**불일치와 다른 축이다** — 세는 자리가 달라 지금까지 0 으로 보였다');
+  // ★조건 3 — **개수가 아니라 뿌리.** 일곱을 각각 고치면 일곱 번, 뿌리를 고치면 한 번이다.
+  const rt = rootCounts(rows);
+  console.log(`충돌 뿌리 — 열린 충돌 **${rt.open}건 · 뿌리 ${rt.rootCount}개**`
+    + ` (뿌리 선언 ${rt.rooted} · **미선언 ${rt.unrooted}** · 소급 안 함: 닫힌 이력 ${rt.closedTotal}건 중 선언 ${rt.closedRooted})`);
+  for (const e of rt.roots) {
+    console.log(`    ● ${e.root}  ${e.count}건 · 아트보드 ${e.arts.length}(${e.arts.join('·')}) · 웨이브 ${e.waves.join('·') || '미배정'}`
+      + `${e.waves.length >= 2 ? '  ← ★**웨이브를 가로지른다**' : ''}`);
+  }
+  if (rt.spanning.length) {
+    console.log(`  ★**한 뿌리가 두 아트보드 이상에 걸친 것 ${rt.spanning.length}개** — 그건 아트보드 결함이 아니라 **웨이브 설계 결함**이다`
+      + `${rt.crossWave.length ? ` · 그중 **웨이브까지 가로지르는 것 ${rt.crossWave.length}개**(${rt.crossWave.map((e) => e.root).join('·')}) — 한 웨이브를 고쳐도 안 닫힌다` : ''}`);
+  }
   const ew = expiryWatch(rows);
   console.log(`만료 감시 — 면제 중 ${ew.event.length + ew.date.length + ew.undeclared.length}건`
     + ` (사건형 ${ew.event.length} · 날짜형 ${ew.date.length} · **종류 미선언 ${ew.undeclared.length}**)`
