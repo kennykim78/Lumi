@@ -691,7 +691,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
   try {
     const r = releaseAudit();
     add("PASS", "release gate",
-      `**출시 차단 ${r.total}건**(${Object.entries(r.byLocale).map(([k, v]) => `${k} ${v}`).join(" · ")})`
+      `**출시 차단 ${r.total}건**(출처: 토큰 ${r.token} · Kenny 지목 ${r.kenny})`
       + ` · 자리표시 ${r.placeholder} · 배너 ${r.banner} · 사용자 도달 ${r.reachable}/${r.total}`
       + ` — **지금은 안 막는다(미배포)** · 만기는 **사건 결박**(첫 배포) · 판정은 \`node tools/release-gate.mjs --release\``);
   } catch (e) { add("FAIL", "release gate", `확인 불가: ${e.message}`); }

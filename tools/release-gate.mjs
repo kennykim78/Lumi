@@ -81,6 +81,46 @@ export const OUT_OF_SCOPE = Object.freeze({
   why: '출시에 `vi` 로케일이 포함되는지 우리가 모른다. 모르는 것을 차단으로 세면 게이트가 우리 대신 결정한다.',
 });
 
+/* ══ 보류 선언 (2026-08-19 · 지시 0046 조건 1) ═══════════════════════════════
+ * ★**보류는 일을 멈추는 것이지 장부를 지우는 것이 아니다.**
+ *   Kenny — 「배포에 필요한 정책 부분은 모두 보류. **전체 시스템 및 테스트가 완료 후** 진행.
+ *   과금 및 광고 역시 이후에 지정.」
+ *
+ * → **항목을 지우지 않는다 · FAIL 도 안 푼다.** 출시하려면 여전히 필요하기 때문이다.
+ *   대신 **왜 지금 안 하는가**와 **언제 풀리는가**를 항목이 스스로 들게 한다.
+ *   해제는 **사건 결박**이다(`0041` 축과 같은 어휘) — 날짜가 아니라 「전체 시스템·테스트 완료」.
+ */
+export const HOLD = Object.freeze({
+  by: 'Kenny (2026-08-19T15:00)',
+  reason: '배포에 필요한 정책 부분 전면 보류 — 과금·광고도 이후 지정',
+  untilKind: '사건',
+  until: '전체 시스템 및 테스트 완료',
+  note: '보류는 **항목을 지우는 게 아니다** — 출시 판정(--release)은 그대로 막는다.',
+});
+
+/**
+ * ★**출처 축**(조건 1ⓑ) — 이 게이트가 무엇을 근거로 항목을 들었나.
+ *   `토큰`       = `LEGAL-REVIEW` 가 붙은 자리(코드가 **파생**한다)
+ *   `Kenny 지목` = 토큰이 없지만 **사람이 지목**한 자리(코드가 못 찾는다)
+ * ⚠️ 두 출처를 **한 수로 뭉치면** 「기계가 다 찾았다」로 읽힌다 — 갈라 센다.
+ */
+export const SOURCES = Object.freeze(['토큰', 'Kenny 지목']);
+
+/**
+ * ★**Kenny 지목 항목 — 이 둘만이다**(조건 1ⓒ · 지어내지 않는다).
+ *   토큰이 없어서 `scanBlockers` 가 **원리적으로 못 찾는** 자리이고, 지시가 명시한 둘뿐이다.
+ */
+export const KENNY_ITEMS = Object.freeze([
+  { key: '과금(가격·결제)', source: 'Kenny 지목', kind: '미지정',
+    where: 'api/report.php:29 REPORT_PRICE_KRW = 4900 · 화면 표기 ₩4,900 (6g 미리보기 · 6h 아카이브)',
+    what: '가격·결제 정책이 **미지정**인데 화면과 서버에 값이 이미 있다 — 그 사실이 어디에도 안 적혀 있었다',
+    route: '#/report(미리보기·구매)', entries: ['web/screens/report-preview.js'] },
+  { key: '광고', source: 'Kenny 지목', kind: '미지정',
+    where: '(구현 없음 — 검증기 단계에서 생략)',
+    what: '광고 정책 **미지정**. 지금은 구현이 없어 화면 영향 0 이지만 **출시 전 지정이 필요하다**',
+    route: null, entries: [] },
+]);
+
 /** 문서 → 라우트·진입점. **실측한 것만 적는다**(보고 0043 §A-2 에서 렌더로 확인). */
 export const DOC_ROUTES = Object.freeze({
   privacy: { route: '#/legal/privacy', entries: ['web/screens/settings.js:139', 'web/app.js:7206'] },
@@ -114,6 +154,14 @@ export function scanBlockers() {
     };
     walk(j, '');
   }
+  // ★출처를 붙인다 — 토큰 파생분은 전부 `토큰`.
+  for (const b of out) b.source = '토큰';
+  // ★Kenny 지목 2건을 **같은 목록에 넣되 출처로 갈라 센다**(조건 1ⓑ).
+  //   토큰이 없어 코드가 못 찾는 자리라 **손으로 적는 유일한 예외**이고, 지시가 명시한 둘뿐이다.
+  for (const k of KENNY_ITEMS) {
+    out.push({ locale: '—', key: k.key, doc: null, kind: k.kind, source: k.source,
+      excerpt: k.what, route: k.route, entries: k.entries, where: k.where });
+  }
   return out;
 }
 
@@ -123,8 +171,12 @@ export function releaseAudit() {
   for (const b of blockers) byLocale[b.locale] = (byLocale[b.locale] || 0) + 1;
   // ★사용자가 닿는가 — `13f` 가 가르쳐 준 축(파일에 있다 ≠ 사용자가 닿는다).
   const reachable = blockers.filter((b) => b.route && b.entries.length);
+  const bySource = {};
+  for (const b of blockers) bySource[b.source] = (bySource[b.source] || 0) + 1;
   return {
-    blockers, byLocale,
+    blockers, byLocale, bySource,
+    token: blockers.filter((b) => b.source === '토큰').length,
+    kenny: blockers.filter((b) => b.source === 'Kenny 지목').length,
     total: blockers.length,
     reachable: reachable.length,
     unreachable: blockers.length - reachable.length,
@@ -137,12 +189,16 @@ export function releaseAudit() {
 if (isMain(import.meta.url)) {
   const strict = process.argv.includes('--release');
   const a = releaseAudit();
-  console.log(`출시 게이트 — **출시 차단 ${a.total}건** (로케일 ${a.locales.join('·')} · ${Object.entries(a.byLocale).map(([k, v]) => `${k} ${v}`).join(' · ')})`
+  console.log(`출시 게이트 — **출시 차단 ${a.total}건** — 출처: **토큰 ${a.token} · Kenny 지목 ${a.kenny}**`
+    + ` (토큰분 로케일 ${a.locales.join('·')} · ${Object.entries(a.byLocale).filter(([k]) => k !== '—').map(([k, v]) => `${k} ${v}`).join(' · ')})`
     + ` · 자리표시 ${a.placeholder} · 검토중 배너 ${a.banner}`);
+  // ★두 출처를 뭉치면 「기계가 다 찾았다」로 읽힌다 — 갈라 찍는다.
+  console.log(`  ⛔ **보류 중**(${HOLD.by}) — ${HOLD.reason}`);
+  console.log(`     해제 = **${HOLD.untilKind} 결박**: ${HOLD.until} · ${HOLD.note}`);
   console.log(`  사용자 도달 — **닿는 것 ${a.reachable} / 못 닿는 것 ${a.unreachable}**`
     + '  (파일에 있다 ≠ 사용자가 닿는다 · `13f` 가 가르쳐 준 축)');
   for (const b of a.blockers) {
-    console.log(`    ${b.locale} ${b.key.padEnd(24)} [${b.kind}] ${b.route || '★라우트 미상'}  ${b.excerpt}`);
+    console.log(`    [${b.source}] ${String(b.locale).padEnd(3)} ${b.key.padEnd(24)} [${b.kind}] ${b.route || '★라우트 없음'}  ${String(b.excerpt).slice(0, 58)}`);
   }
   console.log(`  만기 — **${RELEASE_UNTIL.untilKind} 결박**: ${RELEASE_UNTIL.until}`);
   if (!strict) {
