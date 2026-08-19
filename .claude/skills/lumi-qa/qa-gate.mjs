@@ -38,6 +38,7 @@ import { runTokenRoleLint, summarize as summarizeTokenRole } from "./token-role-
 import { checkPolicyNotices, POLICY_COUNT, POLICY_SCAN } from "./policy-notices.mjs";
 import { snapshotDrift, MISSING_READ_AT, COMP_HISTORY } from "../../../tools/etag-clock.mjs";
 import { chainAudit } from "../../../tools/bridge-round.mjs";
+import { releaseAudit } from "../../../tools/release-gate.mjs";
 import { probe as requestProbe, REQUESTS, SNAPSHOT as REQ_SNAPSHOT, kindCounts, awaitingReimport } from "../../../tools/request-probe.mjs";
 import { coverage as renderCoverage } from "../../../tools/render-coverage.mjs";
 import { unrouted as unroutedScreens, landedScreens } from "../../../tools/screen-route.test.mjs";
@@ -682,6 +683,18 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       + ` · **안 닫힌 회차 ${a.open.length}**${open ? `(${open})` : ""}`
       + ` — 머리 블록만 본다(본문·이행 미검사) · 닫는 것은 감독`);
   } catch (e) { add("FAIL", "round chain", `확인 불가: ${e.message}`); }
+}
+
+// 7-e. 출시 게이트(지시 0042 조건 2) — **만기가 안 온 부채는 「없는 부채」가 아니다.**
+//   미배포라 **여기서는 안 막는다**(상시 적색이 되면 적색이 정보를 잃는다). 출시 판정은 `--release`.
+{
+  try {
+    const r = releaseAudit();
+    add("PASS", "release gate",
+      `**출시 차단 ${r.total}건**(${Object.entries(r.byLocale).map(([k, v]) => `${k} ${v}`).join(" · ")})`
+      + ` · 자리표시 ${r.placeholder} · 배너 ${r.banner} · 사용자 도달 ${r.reachable}/${r.total}`
+      + ` — **지금은 안 막는다(미배포)** · 만기는 **사건 결박**(첫 배포) · 판정은 \`node tools/release-gate.mjs --release\``);
+  } catch (e) { add("FAIL", "release gate", `확인 불가: ${e.message}`); }
 }
 
 // 7-c. 실렌더 대상 N — **검사가 밟는 경로 ≠ 사용자가 밟는 경로**(형태 기반 표 ⑳).
