@@ -22,7 +22,10 @@ import { dirname, join, normalize } from 'node:path';
 import { isMain } from './_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
-export const SLOT_CAP = 5;
+// ★2026-08-20(지시 0052 조건 4ⓒ) — **상한을 풀었다.** `0051` 이 상한 5 에 딱 닿았고,
+//   「닿았다 = 더 있을 수 있다」를 확인하러 전수했더니 **실제로 1 건 더 있었다**(`untilKind:날짜`).
+//   ★기제는 남긴다 — 다시 커지면 「닿았다」를 다시 말해야 한다. 지금은 전수 결과가 상한이다.
+export const SLOT_CAP = Infinity;
 
 /**
  * 등재 — **아직 안 온 값**(관측 0) 또는 **집합 밖 값**. 「어디가 틀리나」는 손으로 적는다.
@@ -33,12 +36,13 @@ export const VALUE_SLOTS = Object.freeze([
     id: 'qa-gate:구현됨',
     axis: 'ART_STATUS 집계 키',
     value: '구현됨',
-    state: '이미발현',
+    state: '처분됨',   // ★2026-08-20(지시 0052 조건 1) — 고쳤다. **수가 0이 됐다고 근거를 지우지 않는다.**
     breaks: '`.claude/skills/lumi-qa/qa-gate.mjs:396` 이 `c["구현됨"]` 을 읽는다. 지시 0040 이 '
       + '`구현됨(미러)`/`구현됨(선언)` 으로 **갈랐는데** 게이트 줄은 옛 키를 그대로 읽어 '
       + '**`구현됨 undefined`** 를 찍고 있다 — ★**가정이 아니라 실측이다**(상비 게이트 출력).',
     note: '★조건 3 은 「아직 안 온 값」을 물었는데 **이미 와서 이미 틀린 것**이 나왔다. '
-      + '0050 조건 3ⓒ 가 「고치지 마라 · 등재만」이라 **안 고쳤다** — 고치는 것은 한 줄이다.',
+      + '0050 조건 3ⓒ 가 「고치지 마라」라 그 회차엔 안 고쳤고, **0052 조건 1 이 「고쳐라」로 와서 고쳤다** — '
+      + '`구현됨 32(미러 32 · 선언 0)` 로 **갈라 찍는다**(합치면 0040 이 가른 이유가 그 줄에서 사라진다).',
   },
   {
     id: 'REVIEWS:통과(조건부)',
@@ -81,6 +85,17 @@ export const VALUE_SLOTS = Object.freeze([
       + '값이 오면 **아무것도 안 재고 초록**이다.',
     note: '이번에 만든 필드다 — **만들면서 그 자리를 안 만든 것**이라 같은 형태의 재발이다.',
   },
+  {
+    id: 'untilKind:날짜',
+    axis: 'ART_REVIEW conflicts[].untilKind (만료 회수)',
+    value: '날짜',
+    state: '미도착',
+    breaks: '★**전수(상한 해제)에서 나온 것이다** — `0051` 이 「상한에 딱 닿았다 = 더 있을 수 있다」고 적었고 '
+      + '풀어 보니 **실제로 더 있었다**. 지금 면제 중인 항목이 **0건**이라 `사건`·`날짜` **둘 다 관측 0**이고, '
+      + '그 말은 **`expiryWatch` 의 날짜 비교 경로가 실데이터로 한 번도 안 돌았다**는 뜻이다. '
+      + '날짜형 면제가 처음 들어오는 날 그 경로가 **초행길**이 된다.',
+    note: '유닛 테스트는 있다(합성 입력) — 없는 것은 **실데이터 통과 이력**이다. 둘은 다른 축이다.',
+  },
 ]);
 
 /** 관측 0 주장을 썩지 않게 — 개수는 **기계가 다시 잰다**(0050 조건 3ⓐ). */
@@ -93,6 +108,7 @@ export function observe() {
     out['ART_STATUS:구현됨(선언)'] = m.counts(rows)['구현됨(선언)'];
     out['REVIEWS:통과(조건부)'] = m.REVIEWS.includes('통과(조건부)') ? 1 : 0;
     out['standing:machine=true'] = m.standingAudit(rows, live).machineSeen;
+    out['untilKind:날짜'] = m.expiryWatch(rows).date.length;
     const rg = await import('./release-gate.mjs');
     const a = rg.releaseAudit();
     out['release:셋째 출처'] = a.total - a.token - a.kenny;
@@ -109,6 +125,42 @@ function liveSnapshot() {
   return f ? readFileSync(join(dir, f), 'utf8') : null;
 }
 
+/* ══ 값 전수(상한 해제) — 2026-08-20 · 지시 0052 조건 4 ═══════════════════════
+ * ★**「상한에 딱 닿았다」는 「더 있을 수 있다」는 뜻**이라고 `0051` 에 적었다. 그래서 **풀고 전수한다.**
+ * ★등재(`VALUE_SLOTS`)는 **사람이 고른 것**이고, 아래 `zeroScan()` 은 **기계가 전수한 것**이다.
+ *   둘을 나란히 두면 **「우리가 고른 5」와 「실제로 0인 값 전부」의 차이**가 보인다.
+ * ⚠️ 관측 가능한 축만 본다 — 관측 함수를 못 붙인 축은 `측정불가` 로 남긴다(추측으로 0 이라 하지 않는다).
+ */
+export async function zeroScan() {
+  const m = await import('./comp-coverage-matrix.mjs');
+  const rp = await import('./request-probe.mjs');
+  const rg = await import('./release-gate.mjs');
+  const live = liveSnapshot();
+  if (!live) return { skip: '컴프 스냅샷 부재', axes: [] };
+  const { rows } = m.matrix(live);
+  const tally = (values, counts) => values.map((v) => ({ value: v, n: counts[v] || 0 }));
+
+  const rc = m.reviewCounts(rows), sc = m.counts(rows);
+  const ew = m.expiryWatch(rows);
+  const rt = m.rootCounts(rows);
+  const kc = rp.kindCounts(rp.activeOf(rp.probe(live)));
+  const ra = rg.releaseAudit();
+
+  const axes = [
+    { id: 'STATUSES', values: tally(m.STATUSES, sc) },
+    { id: 'REVIEWS', values: tally(m.REVIEWS, rc) },
+    { id: 'KINDS', values: tally(rp.KINDS, kc) },
+    { id: 'untilKind', values: [{ value: '사건', n: ew.event.length }, { value: '날짜', n: ew.date.length }] },
+    { id: 'release 출처', values: [{ value: '토큰', n: ra.token }, { value: 'Kenny 지목', n: ra.kenny }] },
+    { id: '뿌리 root', values: rt.roots.map((r) => ({ value: r.root, n: r.count })) },
+    { id: '값 자리 state', values: ['미도착', '집합밖', '이미발현', '처분됨']
+      .map((s) => ({ value: s, n: VALUE_SLOTS.filter((x) => x.state === s).length })) },
+    { id: 'pair.code', values: [], note: '측정불가 — `bridge-round` 가 분포를 안 돌려준다(수를 지어내지 않는다)' },
+  ];
+  for (const a of axes) a.zeros = (a.values || []).filter((v) => v.n === 0).map((v) => v.value);
+  return { skip: null, axes };
+}
+
 /** 등재 감사 — **미도착 주장이 실제로 0인지**만 기계가 본다. 나머지는 사람 글이다. */
 export function slotAudit(observed) {
   const problems = [];
@@ -117,6 +169,10 @@ export function slotAudit(observed) {
     if (n === undefined) continue;
     if (s.state === '미도착' && n > 0) {
       problems.push(`\`${s.id}\` 를 **미도착**으로 적었는데 실측 ${n} — **값이 왔다.** 「어디가 틀리나」를 지금 확인해라`);
+    }
+    // ★`처분됨` 은 **0 이어야 한다** — 다시 1 이 되면 재발이다.
+    if (s.state === '처분됨' && n > 0) {
+      problems.push(`\`${s.id}\` 를 **처분됨**으로 적었는데 실측 ${n} — **재발했다.** 고친 자리가 되돌아갔는지 봐라`);
     }
     if (s.state === '이미발현' && n === 0) {
       problems.push(`\`${s.id}\` 를 **이미발현**으로 적었는데 실측 0 — **고쳐졌거나 등재가 낡았다.** 등재를 갱신해라`);
@@ -127,7 +183,7 @@ export function slotAudit(observed) {
 }
 
 if (isMain(import.meta.url)) {
-  observe().then(({ skip, out }) => {
+  observe().then(async ({ skip, out }) => {
     if (skip) { console.log(`SKIP — ${skip}`); return; }
     const a = slotAudit(out);
     const byState = {};
@@ -138,6 +194,23 @@ if (isMain(import.meta.url)) {
       const n = out[s.id];
       console.log(`    ${s.state === '이미발현' ? '⛔' : s.state === '집합밖' ? '◆' : '·'} ${s.id}  [${s.state}]`
         + `${n === undefined ? '' : ` 실측 ${n}`}  — ${s.breaks.replace(/\*\*/g, '').slice(0, 150)}`);
+    }
+    // ★조건 4ⓑ — **상한을 풀고 전수한다.** 등재는 사람이 고른 것이고, 아래는 기계가 전부 센 것이다.
+    const z = await zeroScan();
+    if (!z.skip) {
+      const zerosAll = z.axes.flatMap((a) => (a.zeros || []).map((v) => `${a.id}:${v}`));
+      const unmeasurable = z.axes.filter((a) => a.note);
+      console.log(`  값 전수(상한 해제) — 축 ${z.axes.length} · **관측 0인 값 ${zerosAll.length}개**`
+        + ` · 측정불가 축 ${unmeasurable.length}${unmeasurable.length ? `(${unmeasurable.map((a) => a.id).join('·')})` : ''}`);
+      for (const a of z.axes) {
+        if (a.note) { console.log(`      ? ${a.id}  ${a.note}`); continue; }
+        console.log(`      · ${a.id}  ${a.values.map((v) => `${v.value}=${v.n}`).join(' · ')}`
+          + `${a.zeros.length ? `  ← 0: ${a.zeros.join(', ')}` : ''}`);
+      }
+      const covered = new Set(VALUE_SLOTS.map((s) => s.id));
+      const uncovered = zerosAll.filter((k) => ![...covered].some((c) => c.includes(k.split(':').pop())));
+      console.log(`  ★등재 ${VALUE_SLOTS.length} ↔ 관측 0 ${zerosAll.length} — **등재가 안 덮은 0 값 ${uncovered.length}개**`
+        + `${uncovered.length ? `: ${uncovered.join(', ')}` : ' — 상한에 닿았지만 **더 없었다**(닿음 ≠ 넘침)'}`);
     }
     console.log('  ★**개수는 기계가 재고, 「어디가 틀리나」는 사람이 적었다** — 후자는 자동 검출이 아니다.');
     for (const p of a.problems) console.log(`  ⚑ ${p}`);

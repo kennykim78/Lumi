@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { VALUE_SLOTS, SLOT_CAP, slotAudit, observe } from './value-slots.mjs';
+import { VALUE_SLOTS, SLOT_CAP, slotAudit, observe, zeroScan } from './value-slots.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE_MISSING = !existsSync(join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html'))
@@ -15,13 +15,17 @@ const LIVE_MISSING = !existsSync(join(ROOT, '_comp-import', 'live-Yeona-Redesign
 
 test('V1 등재 위생 — 전건이 축·값·상태·「어디가 틀리나」를 갖는다', () => {
   assert.ok(VALUE_SLOTS.length > 0);
-  assert.equal(VALUE_SLOTS.length, SLOT_CAP, '상한 5 에 정확히 닿았다 — 「더 있다」는 뜻이고 그 사실을 잠근다');
+  // ★2026-08-20(지시 0052 조건 4ⓒ) — **상한을 풀었다.** `0051` 은 「5 에 딱 닿았다」를 잠갔는데,
+  //   전수해 보니 **실제로 하나 더 있었다**(`untilKind:날짜`). 이제 잠글 것은 「상한」이 아니라
+  //   **「전수 결과와 등재가 같다」**이다(`V5` 가 그걸 본다).
+  assert.equal(SLOT_CAP, Infinity, '상한을 풀었다 — 「닿았다」가 아니라 전수가 기준이다');
+  assert.ok(VALUE_SLOTS.length >= 6, `등재 ${VALUE_SLOTS.length}`);
   const ids = new Set();
   for (const s of VALUE_SLOTS) {
     assert.ok(s.id && !ids.has(s.id), `중복 id: ${s.id}`);
     ids.add(s.id);
     assert.ok(s.axis, `${s.id}: 어느 열거 집합인지 없다`);
-    assert.ok(['미도착', '집합밖', '이미발현'].includes(s.state), `${s.id}: 상태 값이 잘못됐다`);
+    assert.ok(['미도착', '집합밖', '이미발현', '처분됨'].includes(s.state), `${s.id}: 상태 값이 잘못됐다`);
     // ★「어디가 틀리나」가 한 줄이라도 없으면 이 등재는 목록일 뿐 판단의 입력이 아니다.
     assert.ok(s.breaks && s.breaks.length > 30, `${s.id}: 「어디가 틀리나」가 없다`);
   }
@@ -33,31 +37,49 @@ test('V2 상태 주장이 실측과 어긋나면 잡는다 — 등재가 썩는 
   const a = slotAudit(out);
   assert.equal(a.problems.length, 0, `등재가 실측과 어긋난다: ${a.problems.join(' / ')}`);
   // 실측이 실제로 왔나 — 빈 객체를 통과시키면 이 검사는 아무것도 안 본다.
-  assert.ok(a.checked >= 5, `실측 항목 ${a.checked}`);
+  assert.ok(a.checked >= 6, `실측 항목 ${a.checked}`);
 });
 
-test('V3 뮤테이션 — 「미도착」인데 값이 오면 FAIL · 「이미발현」인데 0 이면 FAIL', () => {
+test('V3 뮤테이션 — 상태 세 갈래가 각각 어긋남을 잡는다', () => {
   const mid = VALUE_SLOTS.find((s) => s.state === '미도착');
-  const now = VALUE_SLOTS.find((s) => s.state === '이미발현');
-  assert.ok(mid && now, '두 상태가 다 있어야 이 뮤테이션이 성립한다');
+  const done = VALUE_SLOTS.find((s) => s.state === '처분됨');
+  assert.ok(mid && done, '두 상태가 다 있어야 이 뮤테이션이 성립한다');
   const a1 = slotAudit({ [mid.id]: 1 });
   assert.equal(a1.problems.length, 1);
   assert.match(a1.problems[0], /미도착.*값이 왔다/s);
-  const a2 = slotAudit({ [now.id]: 0 });
+  // ★`처분됨` 은 0 이어야 한다 — 1 이 되면 **재발**이다(고친 자리가 되돌아갔다).
+  const a2 = slotAudit({ [done.id]: 1 });
   assert.equal(a2.problems.length, 1);
-  assert.match(a2.problems[0], /이미발현.*등재가 낡았다/s);
+  assert.match(a2.problems[0], /처분됨.*재발했다/s);
   // 고착 확인 — 맞는 값을 주면 0 이다(항상 1 을 내는 검사가 아니다).
-  assert.equal(slotAudit({ [mid.id]: 0, [now.id]: 1 }).problems.length, 0);
+  assert.equal(slotAudit({ [mid.id]: 0, [done.id]: 0 }).problems.length, 0);
 });
 
-test('V4 ★실물 — `qa-gate` 가 옛 키를 읽는다는 주장이 지금도 참이다', { skip: LIVE_MISSING }, async () => {
-  // ★이것이 이 도구를 만든 이유다 — 「값이 오면 틀린다」가 아니라 **이미 와서 이미 틀렸다**.
-  //   0040 이 `구현됨` 을 `구현됨(미러)`/`구현됨(선언)` 으로 갈랐는데 게이트 줄은 옛 키를 그대로 읽는다.
-  //   ⚠️ **고치지 않았다**(지시 0050 조건 3ⓒ 「고치지 마라 · 등재만」) — 고쳐지면 이 테스트가 FAIL 로 알려 준다.
+test('V4 ★실물 — `qa-gate` 옛 키가 **고쳐졌다**(0052 조건 1)', async () => {
+  // ★이 테스트는 지난 회차에 `1` 을 잠갔다(그때는 안 고치는 게 조건이었다).
+  //   이번 회차 조건 1 이 「고쳐라」였고, **고치자 이 단언이 FAIL 로 알려 줬다** — 그게 설계였다.
+  //   이제 잠그는 것은 **되돌아가지 않았나**이다.
   const { skip, out } = await observe();
   if (skip) return;
-  assert.equal(out['qa-gate:구현됨'], 1, '★고쳐졌다면 등재를 「이미발현」에서 내려라 — 낡은 등재가 더 위험하다');
+  assert.equal(out['qa-gate:구현됨'], 0, '★옛 키가 다시 들어왔다 — 재발이다');
   const s = VALUE_SLOTS.find((x) => x.id === 'qa-gate:구현됨');
-  assert.equal(s.state, '이미발현');
-  assert.match(s.breaks, /undefined/);
+  assert.equal(s.state, '처분됨');
+  assert.match(s.breaks, /undefined/, '무엇이 틀렸었는지는 지우지 않는다');
+  assert.match(s.note, /0052/, '언제 어느 지시로 고쳤는지 남는다');
+});
+
+test('V5 ★전수 — 등재가 「관측 0인 값」을 덮는다(상한을 푼 이유)', async () => {
+  const z = await zeroScan();
+  if (z.skip) return;
+  const zeros = z.axes.flatMap((a) => (a.zeros || []).map((v) => `${a.id}:${v}`));
+  // 기계가 센 0 값이 실제로 있다 — 0 이면 이 검사가 아무것도 안 보는 것과 같다.
+  assert.ok(zeros.length >= 3, `관측 0 값 ${zeros.length}`);
+  // ★`untilKind` 는 **둘 다 0** 이다 — 면제가 하나도 없어서다. 그래서 등재로 올렸다.
+  assert.ok(zeros.includes('untilKind:날짜'));
+  assert.ok(VALUE_SLOTS.some((s) => s.id === 'untilKind:날짜'), '전수로 찾은 것을 등재에 안 넣으면 전수가 장식이다');
+  // 측정 못 하는 축은 **0 이라고 하지 않는다**(추측으로 채우지 않는다).
+  const un = z.axes.filter((a) => a.note);
+  assert.equal(un.length, 1);
+  assert.equal(un[0].id, 'pair.code');
+  assert.deepEqual(un[0].values, []);
 });

@@ -647,7 +647,9 @@ export const WAVE_CONFLICTS_RESOLVED = Object.freeze([
  *   「우리가 덜 적었다」와 「우리가 더 적었다」가 같은 침묵이 된다.
  * ⚠️ **채우지 않는다**(조건 2ⓑ·ⓒ) — 이번엔 **세기만** 한다. R7 의 아트보드가 무엇인지 우리는 모른다.
  */
-export const DECL_GAP_CAP = 5;
+// ★2026-08-20(지시 0052 조건 4ⓐ·ⓒ) — **상한을 풀었다.** `0051` 에서 잘린 2건은 `14i`·`14j` 였다.
+//   자르는 기제(`overflow`)는 남긴다 — 유한 상한을 넘겨 부르면 그대로 센다(테스트가 잠근다).
+export const DECL_GAP_CAP = Infinity;
 
 export const WAVE_DECL_GAPS = Object.freeze([
   {

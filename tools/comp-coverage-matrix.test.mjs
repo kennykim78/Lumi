@@ -705,8 +705,15 @@ test('X10 선언 공백은 양방향이다 — 한 방향만 보면 침묵이 �
   assert.ok(!('R7' in WAVE_ARTBOARDS));
   // 코드에만 있다 — R6 의 8장 중 동결이 짚은 것은 14f 하나뿐이다.
   assert.equal(g.codeOnly.total, 7);
-  assert.equal(g.codeOnly.shown.length, DECL_GAP_CAP);
-  assert.equal(g.codeOnly.overflow, 2, '★상한에 닿았으면 넘친 수를 찍는다 — 조용히 자르면 「더 없다」로 읽힌다');
+  // ★2026-08-20(0052 조건 4ⓐ·ⓒ) — **상한을 풀었다.** 잘려 있던 2건은 `14i`·`14j` 였다.
+  assert.equal(DECL_GAP_CAP, Infinity);
+  assert.equal(g.codeOnly.shown.length, 7, '전수다 — 자르지 않는다');
+  assert.equal(g.codeOnly.overflow, 0);
+  assert.ok(g.codeOnly.shown.some((x) => x.art === '14i') && g.codeOnly.shown.some((x) => x.art === '14j'),
+    '★잘려 있던 둘이 이제 보인다 — 상한을 푼 것이 실제로 무언가를 드러냈다');
+  // ★자르는 기제는 **죽이지 않았다** — 유한 상한을 주면 그대로 센다(검출력 보존).
+  assert.equal(codeOnlyGaps(3).shown.length, 3);
+  assert.equal(codeOnlyGaps(3).overflow, 4);
   assert.ok(g.codeOnly.shown.every((x) => x.wave === 'R6'));
   assert.ok(!g.codeOnly.shown.some((x) => x.art === '14f'), '동결이 짚은 14f 는 공백이 아니다');
   assert.equal(g.total, 8);
