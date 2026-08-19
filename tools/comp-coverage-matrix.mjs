@@ -1077,6 +1077,12 @@ if (isMain(import.meta.url)) {
   // 선언 신선도 — **절대수로**. `note`(review 근거)와 `conflicts[].note`(이력일 수 있다)를 **갈라 찍는다**.
   // 묶임 **후보**(지시 0032 조건 2) — ⓓ **대리 지표라는 사실을 출력에 적는다.**
   // ★만료 회수(지시 0040 조건 2ⓑ) — **사건형은 기계가 못 본다. 그래서 매 실행 목록으로 낸다.**
+  // ★선언 불일치는 **매 실행 보이게** 한다(지시 0042 조건 4) — 정본 판단은 감독 몫이라 **고치지 않는다.**
+  //   안 보이면 「감독이 아직 안 정했다」와 「우리가 잊었다」가 같은 침묵이 된다.
+  console.log(`선언 불일치 — 웨이브 배정 **${WAVE_CONFLICTS.length}건**`
+    + `${WAVE_CONFLICTS.map((c) => ` (\`${c.art}\`: 코드 ${c.code} ↔ 동결 ${c.frozen})`).join('')}`
+    + ` · 묶음 근거 **미상 ${WAVE_RATIONALE_UNKNOWN.length}건**(${WAVE_RATIONALE_UNKNOWN.join('·')})`
+    + ' · **정본 판단은 감독 몫 — 고치지 않는다**');
   const ew = expiryWatch(rows);
   console.log(`만료 감시 — 면제 중 ${ew.event.length + ew.date.length + ew.undeclared.length}건`
     + ` (사건형 ${ew.event.length} · 날짜형 ${ew.date.length} · **종류 미선언 ${ew.undeclared.length}**)`
