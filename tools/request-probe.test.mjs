@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { exclusionWarn } from './_exclusion-warn.mjs';
 import { probe, REQUESTS, SNAPSHOT, KINDS, kindCounts, awaitingReimport, kindRuleCoverage, RC2B_EVIDENCE,
-  scopedCountOf, anchorSpan, scopeDivergence, needleHygiene } from './request-probe.mjs';
+  scopedCountOf, anchorSpan, scopeDivergence, needleHygiene,
+  isPending, activeOf, pendingOf } from './request-probe.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const P = join(ROOT, SNAPSHOT);
@@ -26,19 +27,34 @@ test('등록 위생 — 모든 요청에 확인 문자열이 있다(대상 N 을
     assert.ok(r.needle.length >= 3 || (r.exclude || []).length > 0 || !!r.anchor,
       `${r.id}: 니들이 ${r.needle.length}자인데 앵커도 exclude 도 없다 — 무관한 자리를 셀 것이다`);
     assert.ok(['present', 'absent'].includes(r.expect), `${r.id}: expect 값이 잘못됐다`);
-    assert.ok(r.sent && r.asOf, `${r.id}: 보낸 날/실측 날이 없으면 **나이를 못 잰다**`);
+    // ★2026-08-19(0050 조건 4ⓑ) — **발신 전 등재**는 `sent` 가 없다. 그게 정의다.
+    //   그러니 `sent` 를 전건에 강제하면 발신 전 등재 자체가 불가능해진다 —
+    //   **나이를 재는 것은 보낸 것에 대해서다.** 대신 `pending` 이면 `asOf` 는 여전히 요구한다.
+    if (isPending(r)) assert.ok(r.asOf, `${r.id}: 발신 전이라도 등재일은 있어야 한다`);
+    else assert.ok(r.sent && r.asOf, `${r.id}: 보낸 날/실측 날이 없으면 **나이를 못 잰다**`);
   }
-  const stale = REQUESTS.filter((r) => r.sent < '2026-08-01');
-  console.log(`   대상 N = ${REQUESTS.length} · 8월 이전 발송 ${stale.length}건(나이 감시 대상)`);
+  const pend = pendingOf(REQUESTS);
+  assert.equal(pend.length, 6, '발신 전 등재 6건(R4 통보 재료) — 늘거나 줄면 사유와 함께 고쳐라');
+  // ★`pending` 인데 `sent` 가 있으면 **정의가 깨진다**(보냈는데 발신 전이라고 세는 것).
+  for (const r of pend) assert.ok(!r.sent, `${r.id}: sent 가 있는데 pending 이다`);
+  const stale = REQUESTS.filter((r) => r.sent && r.sent < '2026-08-01');
+  console.log(`   대상 N = ${REQUESTS.length}(발신 전 ${pend.length} 포함) · 8월 이전 발송 ${stale.length}건(나이 감시 대상)`);
 });
 
 test('베이스라인 — 반영 14 / 미반영 4 · 그중 3건은 **재임포트 대기**(부채 아님)', { skip: MISSING }, () => {
   const rows = probe(readFileSync(P, 'utf8'));
-  const unmet = rows.filter((r) => !r.met).map((r) => r.id);
+  // ★2026-08-19(0050 조건 4ⓑ) — **발신 전 등재는 미반영 목록에서 뺀다.**
+  //   안 보낸 것을 「미반영」으로 세면 **보내지도 않고 답이 없다고 세는 꼴**이다.
+  //   `probe` 는 전건을 돌려주고(위생 검사가 봐야 한다), 거르는 것은 **세는 쪽**이다.
+  const unmet = activeOf(rows).filter((r) => !r.met).map((r) => r.id);
   // 2026-08-18 델타: RC10-1·RC10-2 신규 등록(회신 도착) + RC8-1 에 repliedAt.
   //   ★수가 2→4 로 늘었지만 **부채는 늘지 않았다** — 셋 다 회신 O · 산출물 X 다.
   //   이 줄을 「미반영이 늘었다」로만 읽으면 정확히 0014~0022 의 그 오독이다.
   assert.deepEqual(unmet, ['RC8-1', 'RC8-3', 'RC10-1', 'RC10-2'], `미반영이 바뀌었다 — 재임포트 후라면 대장을 갱신해라: ${unmet}`);
+  // 발신 전 6건은 **전부 미충족이어야 정상**이다 — 충족이면 요청할 이유가 없다(= 등재가 틀렸다).
+  const pend = pendingOf(rows);
+  assert.equal(pend.length, 6);
+  assert.equal(pend.filter((r) => r.met).length, 0, '발신 전인데 이미 충족이면 요청 재료가 아니다');
 });
 
 test('뮤테이션 A — present 요청의 문자열을 지우면 미반영으로 뒤집힌다', { skip: MISSING }, () => {
@@ -120,13 +136,18 @@ test('★원래 결함 — 미반영을 성격으로 가른다(요청 3 · 통�
   const kc = kindCounts(rows);
   // 뭉친 수 = 4. 성격으로 가르면 요청 3 · 통보 1 이고, **그 요청 3 은 전부 회신이 와 있다**
   //   → 도착 축에서 **무회신 부채 0**. 감독이 뭉친 수를 부채로 읽고 재요청을 낼 뻔했던 자리다.
-  assert.equal(rows.filter((r) => !r.met).length, 4);
+  // ★0050 조건 4ⓑ — 미반영 4 는 **활성 등재** 기준이다(발신 전 6건은 이 칸 밖).
+  assert.equal(activeOf(rows).filter((r) => !r.met).length, 4);
   assert.equal(kc.미반영요청, 3);
   assert.equal(kc.미반영통보, 1, '통보 미반영(안 와도 정상)');
   assert.equal(kc.미반영unknown, 0);
   assert.equal(kc.무회신부채, 0, '★성격만으로는 3 이 부채로 보인다 — 도착 축이 0 으로 가른다');
   // 합 항등 — 성격 합이 전체와 같다(어느 하나가 조용히 빠지지 않는다).
-  assert.equal(kc['요청'] + kc['통보'] + kc.unknown, REQUESTS.length);
+  // ★2026-08-19(0050 조건 4ⓑ) — 항등의 오른쪽이 **활성 등재**로 바뀐다.
+  //   `kindCounts` 가 발신 전을 안 세므로 `REQUESTS.length` 와 맞추면 **발신 전 6건이 「조용히 빠진 것」으로 오독**된다.
+  //   빠진 게 아니라 **다른 칸에 있다** — 그래서 두 수를 같이 단언한다.
+  assert.equal(kc['요청'] + kc['통보'] + kc.unknown, activeOf(REQUESTS).length);
+  assert.equal(activeOf(REQUESTS).length + pendingOf(REQUESTS).length, REQUESTS.length, '합 항등 — 어디로도 안 샌다');
 });
 
 test('kind 뮤테이션 — 통보를 요청으로 바꾸면 부채 수가 늘어난다(축이 실제로 일한다)', { skip: MISSING }, () => {
@@ -148,8 +169,11 @@ test('A1 도착 축 — 회신 온 미반영은 **부채가 아니라 재임포�
   assert.equal(kc.재임포트대기, 3);
   assert.equal(kc.무회신부채, 0, '무회신 부채가 있으면 그건 상대의 차례가 아니라 우리가 안 보낸 것이다');
   // 합 항등 — 미반영은 셋으로만 갈린다(대기 · 무회신 부채 · 통보).
-  const unmet = rows.filter((r) => !r.met).length;
+  // ★2026-08-19(0050 조건 4ⓑ) — **활성 등재의 미반영**만 셋으로 갈린다. 발신 전은 네 칸 어디에도 안 들어간다
+  //   (보내지도 않았으니 대기도 부채도 아니다). **분모를 같이 바꾼다** — 안 바꾸면 항등이 발신 전을 부채로 민다.
+  const unmet = activeOf(rows).filter((r) => !r.met).length;
   assert.equal(kc.재임포트대기 + kc.무회신부채 + kc.미반영통보 + kc.미반영unknown, unmet);
+  assert.equal(pendingOf(rows).length, 6, '발신 전은 이 항등 **밖**에 있다 — 밖에 있다는 사실을 여기서 센다');
 });
 
 test('A2 뮤테이션 — `repliedAt` 을 지우면 대기가 부채로 뒤집힌다(축이 실제로 일한다)', { skip: MISSING }, () => {
@@ -176,7 +200,7 @@ test('A3 회신 3건의 니들은 **지금 0회**여야 한다 — 도착 전부
 
 test('A4 판별 기준 재료 — 수를 세고, 못 가르는 것은 `unknown` 으로 남긴다(조건 7)', () => {
   const c = kindRuleCoverage();
-  assert.equal(c.total, REQUESTS.length);
+  assert.equal(c.total, REQUESTS.length, 'kind 규칙 커버리지는 **전건**을 본다 — 발신 전도 분류 근거를 갖는다');
   assert.equal(c.discriminated + c.undecided.length, c.total, '합 항등');
   // ★기준이 못 가르는 것과 우리가 안 채운 것이 **같은 집합**이어야 한다 — 다르면 둘 중 하나가 거짓말이다.
   assert.deepEqual(c.undecided.sort(), REQUESTS.filter((r) => r.kind === 'unknown').map((r) => r.id).sort());
@@ -235,13 +259,19 @@ test('N3 `exclude` 는 구간 한정이 없어서 생긴 땜질이었다 — 처
 test('N4 전환 안전 — 정본을 구간으로 바꿔도 판정이 뒤집히는 항목 0', { skip: MISSING }, () => {
   const src = readFileSync(P, 'utf8');
   const d = scopeDivergence(src);
-  assert.equal(d.total, REQUESTS.length);
+  assert.equal(d.total, REQUESTS.length, '계측 경로는 **전건**을 본다');
   // ★**판정** 뒤집힘 0 — 이것이 전환을 안전하게 만든 근거이고 지금도 참이다.
   assert.equal(d.verdictFlips.length, 0, `판정이 뒤집히는 항목: ${d.verdictFlips.map((x) => x.id)}`);
   // ★**수**는 이제 1 건 갈린다 — `RC1-b-2` 의 exclude 를 처분해서(0038 조건 4) 전역이 그 1 을 다시 센다.
   //   전환 시점(0035)엔 0 이었다. **완화를 빼면 두 계측기의 차이가 드러난다** — 그게 처분의 부수 효과다.
-  assert.deepEqual(d.countDiffers.map((x) => x.id), ['RC1-b-2']);
+  // ★2026-08-19(0050 조건 4) — `R4-B1` 이 하나 더 갈린다. **전역 3 · 구간(14b) 1** —
+  //   「제일 늦게 자요」가 `14b`·`14c`·`14g` 세 아트보드에 있어서다. **구간이 정본**이라 판정은 안 흔들린다.
+  //   ★이 갈림이 바로 왜 앵커를 `id="14b"` 형태로 달았는가의 답이다 — 본문 텍스트 앵커였으면 전역 3 을 셌다.
+  assert.deepEqual(d.countDiffers.map((x) => x.id), ['RC1-b-2', 'R4-B1']);
+  // ★2026-08-19(0050 조건 4) — 발신 전 6건이 **전부 앵커를 갖고** 들어와서 전역 계측 대상이 안 늘었다.
+  //   `unscopable` 이 8 그대로인 것이 그 증거다 — 늘었으면 새 등재가 앵커를 빠뜨린 것이다.
   assert.equal(d.unscopable, 8, '앵커 없는 등록 8건은 전역으로 센다 — meter 가 그 사실을 든다');
+  assert.equal(d.total - d.unscopable, 16, '구간 계측 16건 — 발신 전 6 이 여기 들어왔다(10 → 16)');
 });
 
 test('N5 등록 위생 4종이 실제로 잡는다(뮤테이션) · 소급은 안 한다', { skip: MISSING }, () => {
@@ -276,7 +306,7 @@ test('E1 `RC1-b-2` 에서 exclude 를 빼도 판정 불변 — 구간이 이미 
   assert.equal(row.count, 1, '전역은 여전히 1 — exclude 가 막던 그 1 이다(사라진 게 아니다)');
   assert.equal(row.meter, '구간');
   // 전체 판정도 불변
-  assert.equal(probe(src, REQUESTS).filter((x) => !x.met).length, 4);
+  assert.equal(activeOf(probe(src, REQUESTS)).filter((x) => !x.met).length, 4);
 });
 
 test('E2 재도입 조건 — 앵커 없는 짧은 니들이 오면 검사가 exclude 를 요구한다', { skip: MISSING }, () => {

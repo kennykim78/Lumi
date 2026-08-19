@@ -112,7 +112,44 @@ export const REQUESTS = [
   { id: 'RC10-2', what: '3c 두 사람의 카드 배정 취소', needle: '배정 취소', expect: 'present', anchor: 'id="3c"',
     asOf: '2026-08-18', sent: '2026-08-18', repliedAt: '2026-08-18',
     kind: '요청', kindWhy: 'design-requests.md §RC10 — 「:127 이 배정했는데 컴프 3c 본문에 카드 언급 0」(답을 요구한다)' },
+  /* ══ R4 통보 재료 니들 (2026-08-19 · 지시 0050 조건 4) ══════════════════════
+   * ★**발신 전이다.** `sent` 도 `repliedAt` 도 비어 있다 — `pending: true` 로 표시하고
+   *   **요약·미반영·부채 집계에서 뺀다.** 「등재는 발신 뒤」 규율과 부딪히지 않게 하는 자리다.
+   * ★**B 뿌리만이다**(0050 §1 감독 판정) — A(`14f` 긍정 프레임 중심 지목)는 **통과(조건부)**라
+   *   요청 대상이 아니다. 여기 넣으면 **통과시킨 것을 고쳐 달라고 보내게 된다.**
+   * ⚠️ 니들은 **컴프 원문 그대로**다(요약하면 못 찾는다). `absent` 는 전부 앵커 동반(표 ㉓).
+   */
+  { id: 'R4-B1', what: '14b 당사자 사실 환호 연출', needle: '제일 늦게 자요', expect: 'absent', anchor: 'id="14b"',
+    asOf: '2026-08-19', pending: true,
+    kind: '요청', kindWhy: '0050 §1 판정 = 충돌(B) — 불변 6 당사자 노출 금지 · 정본 인용이라 답을 요구한다' },
+  { id: 'R4-B2', what: '14c 당사자 사실 부연 + 반박 유도', needle: '한 명만 반박해 봐요', expect: 'absent', anchor: 'id="14c"',
+    asOf: '2026-08-19', pending: true,
+    kind: '요청', kindWhy: '0050 §1 판정 = 충돌(B) — 불변 6 당사자 노출 금지 · 컴프 변경을 물으므로 답을 요구한다' },
+  { id: 'R4-B3', what: '14g 46px 낭독', needle: '자는 사람', expect: 'absent', anchor: 'id="14g"',
+    asOf: '2026-08-19', pending: true,
+    kind: '요청', kindWhy: '0050 §1 판정 = 충돌(B) — 동결 :170 전반 낭독 테스트 + 불변 6 · 컴프 변경을 물으므로 답을 요구한다' },
+  // ★`present` 니들 — **등록 시점에 이미 충족이면 FAIL**(위생 규율 ③). 지금 0회라 통과한다.
+  { id: 'R4-B4', what: '14a spicy 게이트 승계 문구', needle: '친한 친구', expect: 'present', anchor: 'id="14a"',
+    asOf: '2026-08-19', pending: true,
+    kind: '요청', kindWhy: '0050 §1 — spicy 게이트 언급이 네 아트보드에 0회인 것이 B 의 본체(동결 :170 · 불변 7) · 게이트를 그릴지 답을 요구한다' },
+  { id: 'R4-M1', what: '14b 크로스페이드 250ms → 180ms', needle: '250ms 크로스페이드', expect: 'absent', anchor: 'id="14b"',
+    asOf: '2026-08-19', pending: true,
+    kind: '요청', kindWhy: '지시 0012 판정(180ms 통일)과 어긋난다 — 값 불일치라 답을 요구한다' },
+  { id: 'R4-L1', what: '14a L7 제목층 비유 `장`', needle: '한 장 뒤집기', expect: 'absent', anchor: 'id="14a"',
+    asOf: '2026-08-19', pending: true,
+    kind: '요청', kindWhy: '골든 린트 L7 선제 등록어(0028)의 첫 실물 — 화면 문자열 · 어휘 교체 여부로 답을 요구한다' },
 ];
+
+/* ══ 발신 전 등재 (2026-08-19 신설 · 지시 0050 조건 4ⓑ) ═════════════════════
+ * ★**「등재는 발신 뒤」 규율과 부딪히는 자리다.** 니들을 미리 적어 두면 재료를 안 잃는데,
+ *   그대로 세면 **아직 안 보낸 것이 「무회신 부채」로 찍힌다** — 보내지도 않고 답을 안 준다고 세는 꼴이다.
+ * ★그래서 **세는 데서 빼되 목록에는 남긴다**(면제 규율과 같은 형태 — 예외는 세고 적는다).
+ *   `sent` 가 들어오는 순간 자동으로 본 집계에 합류한다. **상태 전환에 사람 손이 필요 없다.**
+ * ⚠️ 위생 검사(`needleHygiene`)는 **빼지 않는다** — 등록 시점에 잡아야 할 결함이고, 그게 목적이다.
+ */
+export const isPending = (r) => !!r.pending && !r.sent;
+export const activeOf = (rows) => rows.filter((r) => !isPending(r));
+export const pendingOf = (rows) => rows.filter((r) => isPending(r));
 
 /**
  * `kind` 별 집계. **미반영을 성격으로 갈라 돌려준다** — 뭉치면 통보가 부채로 읽힌다.
@@ -122,6 +159,7 @@ export function kindCounts(rows) {
   const out = { 요청: 0, 통보: 0, unknown: 0, 미반영요청: 0, 미반영통보: 0, 미반영unknown: 0,
     회신옴: 0, 재임포트대기: 0, 무회신부채: 0 };
   for (const r of rows) {
+    if (isPending(r)) continue;   // ★발신 전은 안 센다(0050 조건 4ⓑ) — 안 보낸 것을 부채로 세면 안 된다
     const k = KINDS.includes(r.kind) ? r.kind : 'unknown';
     out[k] += 1;
     if (r.repliedAt) out.회신옴 += 1;
@@ -359,15 +397,27 @@ if (isMain(import.meta.url)) {
   const p = join(ROOT, SNAPSHOT);
   if (!existsSync(p)) { console.log(`SKIP — 스냅샷 부재(${SNAPSHOT})`); process.exit(0); }
   const src = readFileSync(p, 'utf8');
-  const rows = probe(src);
+  const rowsAll = probe(src);
+  // ★발신 전 등재는 **본 집계에서 뺀다**(0050 조건 4ⓑ) — 위생 검사에는 그대로 넣는다.
+  const rows = activeOf(rowsAll);
+  const pending = pendingOf(rowsAll);
   const met = rows.filter((r) => r.met);
     // ★`src.length` 는 **문자 수**다(바이트 아님 — 한글 1자 = UTF-8 3바이트). 라벨을 정확히 적는다.
   const bytes = Buffer.byteLength(src, 'utf8');
   const ex = rows.reduce((a, r) => a + r.excluded, 0);
   const kc = kindCounts(rows);
   const wait = awaitingReimport(rows);
+  const hyRows = rowsAll;
   console.log(`요청 확인 문자열 ${rows.length}건 · 스냅샷 ${src.length}자 / ${bytes}바이트`
-    + ` · **반영 ${met.length} · 미반영 ${rows.length - met.length}** · 제외 적용 ${ex}건`);
+    + ` · **반영 ${met.length} · 미반영 ${rows.length - met.length}** · 제외 적용 ${ex}건`
+    + `${pending.length ? ` · **발신 전 ${pending.length}건은 안 셌다**(아래 별도 줄)` : ''}`);
+  // ★발신 전 — **세는 데서 빼되 목록에는 남긴다.** 안 보낸 것을 부채로 세면 요청 축이 거짓말을 한다.
+  if (pending.length) {
+    const dir = (r) => (r.expect === 'absent' ? '없어야' : '있어야');
+    console.log(`  발신 전 등재 — **${pending.length}건** (\`sent\` 미기입 · 요약·부채 집계에서 제외 · **위생 검사는 그대로 받는다**)`
+      + `\n     ↳ ${pending.map((r) => `${r.id}("${r.needle}" ${dir(r)} · 실측 ${r.effective})`).join(' · ')}`
+      + `\n     ⚠️ \`sent\` 가 들어오면 **자동으로 본 집계에 합류한다** — 상태 전환에 사람 손이 안 든다`);
+  }
   // ★★미반영을 **성격으로 갈라 찍는다**(지시 0030 조건 3). 뭉치면 **통보가 부채로 읽히고 재요청이 나간다**.
   console.log(`  성격 — 요청 ${kc['요청']} · 통보 ${kc['통보']} · **미분류(unknown) ${kc.unknown}**`
     + `  ▸ 미반영 내역: **요청 ${kc.미반영요청}** · 통보 ${kc.미반영통보}(안 와도 정상) · 미분류 ${kc.미반영unknown} — **부채인지는 아래 도착 축이 가른다**`);
