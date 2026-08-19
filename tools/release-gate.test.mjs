@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { releaseAudit, scanBlockers, TOKEN, RELEASE_UNTIL, BLIND_SPOT, OUT_OF_SCOPE, DOC_ROUTES } from './release-gate.mjs';
+import { releaseAudit, scanBlockers, TOKEN, RELEASE_UNTIL, BLIND_SPOT, RELEASE_SCOPE_CEILING, OUT_OF_SCOPE, DOC_ROUTES } from './release-gate.mjs';
 
 const MISSING = !existsSync('content/ko/legal.json') && 'legal 팩 부재';
 
@@ -59,4 +59,21 @@ test('R5 `vi` 는 출시 범위 미정 — 차단 목록에 **안 들어간다**
   // 차단 목록은 legal 토큰만 — VI-TODO 는 안 섞였다.
   const a = releaseAudit();
   assert.ok(a.blockers.every((b) => !b.excerpt.includes('VI-TODO')));
+});
+
+test('R6 범위 상한이 **판정과 함께** 나온다 · 만기 축과 줄이 다르다', () => {
+  // ★comp-arrival 의 LOCAL_VERIFY_CEILING 선례 — 선언 문서에만 적으면 부패해도 초록이다.
+  assert.ok(RELEASE_SCOPE_CEILING.includes('범위 상한'));
+  assert.ok(RELEASE_SCOPE_CEILING.includes('토큰이 지목한'), '무엇만 보는지 이름을 대야 한다');
+  assert.ok(/안 셌다/.test(RELEASE_SCOPE_CEILING), '「없다」와 「안 셌다」를 갈라야 한다');
+  // ⓒ 만기(언제 막나)와 범위(무엇을 보나)를 **같은 문장에 두지 않는다**.
+  assert.ok(!/미배포|만기/.test(RELEASE_SCOPE_CEILING), '만기 축이 범위 문장에 섞였다');
+  assert.ok(!/토큰이 지목한|범위 상한/.test(RELEASE_UNTIL.why), '범위 축이 만기 문장에 섞였다');
+});
+
+test('R7 안 보는 축은 **이미 적은 3항까지** — 지어내지 않았다', () => {
+  assert.equal(BLIND_SPOT.length, 3, `지어냈거나 지웠다: ${BLIND_SPOT.length}`);
+  assert.ok(BLIND_SPOT.some((s) => /토큰이 안 붙은/.test(s)));
+  assert.ok(BLIND_SPOT.some((s) => /legal\.json` 밖/.test(s)));
+  assert.ok(BLIND_SPOT.some((s) => /법적 필수성/.test(s)));
 });

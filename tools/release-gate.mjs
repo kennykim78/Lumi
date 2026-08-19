@@ -34,6 +34,19 @@ export const RELEASE_UNTIL = Object.freeze({
 });
 
 /**
+ * ★**이 게이트의 상한**(지시 0044 조건 3 · `comp-arrival` 의 `LOCAL_VERIFY_CEILING` 선례).
+ * **판정과 함께 매번 출력한다** — 선언 문서에만 적으면 **검사가 없어 부패해도 초록**이다.
+ *
+ * ⚠️ **만기(언제 막나)와 범위(무엇을 보나)는 다른 말이다**(조건 3ⓒ) — 같은 줄에 두지 않는다.
+ *   만기 = 「미배포라 지금은 안 막는다」 · 범위 = 「애초에 legal 축만 본다」.
+ *   섞으면 **「지금은 괜찮다」가 「전부 봤다」로 읽힌다.**
+ */
+export const RELEASE_SCOPE_CEILING =
+  '※ **범위 상한** — 이 게이트는 `LEGAL-REVIEW` **토큰이 지목한 자리만** 본다. '
+  + '즉 **「출시에 필요한 것」이 아니라 「토큰이 붙은 legal 빈칸」**을 센다 — 이름보다 좁다. '
+  + '★**우리가 안 본 축이 있다**(아래 3항). 여기 없는 축은 「없다」가 아니라 **「안 셌다」**다.';
+
+/**
  * ⚠️ **이 검사가 원리적으로 못 보는 것** — 조건 2ⓑ 가 「지어내지 마라」라 넣지 않았고,
  *    안 넣었다는 사실은 **적는다**(안 보는 것 ↔ 못 보는 것을 가른다).
  */
@@ -133,17 +146,19 @@ if (isMain(import.meta.url)) {
   }
   console.log(`  만기 — **${RELEASE_UNTIL.untilKind} 결박**: ${RELEASE_UNTIL.until}`);
   if (!strict) {
-    // ★조건 2ⓔ — 「미배포라 지금은 안 빨갛다」를 **출력이 말한다.**
+    // ★조건 2ⓔ — 「미배포라 지금은 안 빨갛다」를 **출력이 말한다.** 이건 **만기 축**이다.
     console.log('  ⚠️ **지금은 안 막는다 — 미배포 서비스라서다.** 상시 적색이 되면 적색이 정보를 잃는다.');
     console.log('     **만기가 안 온 부채는 「없는 부채」가 아니다.** 만기는 한꺼번에 온다 — 출시일 하루에 전건 동시.');
     console.log('     출시 판정은 `node tools/release-gate.mjs --release`(그때는 막는다).');
   }
-  console.log('  ⚠️ 이 검사가 **원리적으로 못 보는 것**:');
+  // ── 판정 ────────────────────────────────────────────────
+  const failing = strict && a.total > 0;
+  if (failing) console.log(`\n${a.total} FAIL — 출시 차단. 위 자리를 채우고 토큰을 지워라(값은 Kenny 만 안다).`);
+  else if (strict) console.log('\n출시 가능 — 차단 0');
+  // ★판정 **뒤에** 범위 상한을 찍는다(`comp-arrival:218` 선례) — 만기 축과 **줄을 나눈다**(조건 3ⓒ).
+  //   판정 앞에 두면 「지금은 괜찮다」에 묻힌다. 뒤에 두면 **마지막으로 읽는 것이 상한**이 된다.
+  console.log(`\n${RELEASE_SCOPE_CEILING}`);
+  console.log('  안 보는 축(이미 적은 것):');
   for (const s of BLIND_SPOT) console.log(`     · ${s}`);
-  if (strict && a.total) {
-    console.log(`\n${a.total} FAIL — 출시 차단. 위 자리를 채우고 토큰을 지워라(값은 Kenny 만 안다).`);
-    process.exit(1);
-  }
-  console.log(strict ? '\n출시 가능 — 차단 0' : '');
-  process.exit(0);
+  process.exit(failing ? 1 : 0);
 }
