@@ -112,9 +112,16 @@ test('C3 seq 중복을 잡는다 — 0010 이 둘이었던 실사고', () => {
   assert.match(dup[0].msg, /0010/);
 });
 
-test('C4 결번을 잡는다 — 연속이어야 한다', () => {
+test('C4 결번 ↔ **예약(아직 안 쓴 것)** 을 가른다', () => {
   const a = chainAudit();
-  assert.deepEqual(a.missing, [], `결번: ${a.missing}`);
+  // ★2026-08-19(보고 0045) — `0044` 가 예약한 `0045` 가 아직 없는데 감독이 `0046` 을 먼저 냈다.
+  //   그러면 `0045` 는 min..max 안의 구멍이지만 **결번이 아니라 「아직 안 쓴 것」**이다.
+  assert.deepEqual(a.missing, [], `진짜 결번: ${a.missing}`);
+  // 예약은 **조용히 빼지 않고 수를 찍는다** — 안 그러면 진짜 결번과 구별이 안 된다.
+  assert.ok(Array.isArray(a.reserved));
+  for (const r of a.reserved) assert.match(r, /^\d{4}$/);
+  // 예약과 결번은 서로소여야 한다(한 seq 가 둘 다일 수 없다).
+  assert.deepEqual(a.reserved.filter((x) => a.missing.includes(x)), []);
 });
 
 test('C5 머리 블록만 본다 — 관측 범위를 명시적으로 잠근다', () => {
@@ -136,8 +143,11 @@ test('C6 「진행 중」과 「결함」을 가른다 — 살아 있는 체인�
   const a = chainAudit();
   // 합 항등 — 지적은 셋으로만 갈린다(소급 · 진행 중 · 결함).
   assert.equal(a.retro + a.inFlight.length + a.live.length, a.issues.length);
-  // 진행 중은 **최신 한 짝**에만 걸린다. 그 아래는 진행 중이라고 부를 수 없다.
-  assert.ok(a.inFlightSeqs.length <= 2, `진행 중 seq ${a.inFlightSeqs}`);
+  // ★2026-08-19 갱신 — **회차가 겹쳐 열릴 수 있다**(0044 보고 전에 0046 이 나왔다).
+  //   진행 중 = 「예약 보고가 없고 그 지시가 마지막 완료 보고보다 뒤」인 짝 **전부**.
+  //   ⚠️ 그래서 상한이 2 가 아니다. 대신 **버려진 옛 회차는 여전히 결함**이어야 한다.
+  const maxReport = Math.max(...a.docs.filter((d) => d.kindFromName === 'report').map((d) => d.seq));
+  for (const q of a.inFlightSeqs) assert.ok(q > maxReport, `${q} 가 마지막 보고(${maxReport})보다 앞인데 진행 중이다`);
   for (const i of a.inFlight) assert.ok(a.inFlightSeqs.includes(i.seq));
   // 진행 중으로 빠지는 코드는 「아직 안 온 것」 계열뿐이다 — 형식 오류는 진행 중이 아니다.
   for (const i of a.inFlight) assert.ok(['다음보고', '읽은시각', '읽은지시서'].includes(i.code), i.code);

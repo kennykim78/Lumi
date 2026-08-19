@@ -196,8 +196,21 @@ export function chainAudit(dirn = DIR) {
     if (n > 1) add(s, 'seq중복', `seq \`${String(s).padStart(4, '0')}\` 가 ${n}개 파일이다`);
   }
   const min = Math.min(...seqs), max = Math.max(...seqs);
-  const missing = [];
-  for (let s = min; s <= max; s += 1) if (!seqs.includes(s)) missing.push(String(s).padStart(4, '0'));
+  /* ★★표 ㉛ 의 **결번 판본**(2026-08-19 · 보고 0045 에서 실측).
+   *   `0044` 가 `다음보고: 0045` 를 예약했고 감독이 **그 사이에 `0046` 을 냈다.**
+   *   그러면 `0045` 는 min..max 안의 구멍이 되지만 **결번이 아니라 「아직 안 쓴 것」**이다.
+   *   → **예약됐는데 파일이 없는 seq** 는 `reserved` 로 빼고 결번에서 제외한다.
+   *   ⚠️ 조용히 빼지 않는다 — **수를 따로 찍는다**(안 그러면 진짜 결번과 구별이 안 된다). */
+  const reservedSeqs = new Set(
+    docs.filter((d) => d.kindFromName === 'order' && d.다음보고 && /^\d{4}$/.test(d.다음보고))
+      .map((d) => Number(d.다음보고))
+      .filter((n) => !seqs.includes(n)),
+  );
+  const missing = [], reserved = [];
+  for (let s = min; s <= max; s += 1) {
+    if (seqs.includes(s)) continue;
+    (reservedSeqs.has(s) ? reserved : missing).push(String(s).padStart(4, '0'));
+  }
   // ⑨ ★안 닫힌 회차 — 이번 사건의 본체
   const open = docs.filter((d) => d.상태 === '열림');
 
@@ -205,11 +218,23 @@ export function chainAudit(dirn = DIR) {
    *   실물: `0034 다음보고 0035 없음` 이 **0035 가 나오면서 스스로 닫혔다.** 그건 결함이 아니라 **아직 안 온 것**이다.
    *   → **최신 회차 한 짝**(가장 큰 order + 그 order 가 예약한 report)에 걸린 지적은 `진행중` 으로 뺀다.
    *   ⚠️ 최신 **한 짝만**이다. 그 아래는 「진행 중」이라고 부를 수 없다 — 다음 회차가 이미 지나갔기 때문이다. */
+  /* ★2026-08-19 갱신(보고 0045 실측) — 옛 판은 **최신 한 짝만** 진행 중으로 뺐다.
+   *   그런데 감독이 `0044` 의 보고(`0045`)가 나오기 전에 `0046` 을 냈다 →
+   *   **회차 둘이 동시에 열렸고 아래쪽(`0044`)이 결함으로 떴다.**
+   *   ★`0041` 이 「못 본 것」에 「회차 둘이 동시에 열려 있으면 아래쪽은 결함으로 뜬다 — 아직 안 겪었다」고
+   *   적어 둔 그 상황이 **왔다.**
+   *
+   *   새 규칙 — **예약 보고가 아직 없고, 그 지시가 「마지막으로 완료된 보고」보다 뒤면 진행 중**이다.
+   *   그래야 **버려진 옛 회차**(뒤에 보고가 이미 여럿 지나간 지시)는 계속 결함으로 남는다. */
   const orders = docs.filter((d) => d.kindFromName === 'order');
-  const newestOrder = orders.length ? Math.max(...orders.map((d) => d.seq)) : -1;
-  const newestOrderDoc = bySeq.get(newestOrder);
-  const reservedReport = newestOrderDoc && newestOrderDoc.다음보고 ? Number(newestOrderDoc.다음보고) : -1;
-  const inFlightSeqs = new Set([newestOrder, reservedReport].filter((x) => x >= 0));
+  const reports = docs.filter((d) => d.kindFromName === 'report');
+  const maxReport = reports.length ? Math.max(...reports.map((d) => d.seq)) : -1;
+  const inFlightSeqs = new Set();
+  for (const o of orders) {
+    const rep = o.다음보고 && /^\d{4}$/.test(o.다음보고) ? Number(o.다음보고) : -1;
+    const repMissing = rep >= 0 && !bySeq.has(rep);
+    if (repMissing && o.seq > maxReport) { inFlightSeqs.add(o.seq); inFlightSeqs.add(rep); }
+  }
   const isInFlight = (i) => inFlightSeqs.has(i.seq)
     && ['다음보고', '읽은시각', '읽은지시서'].includes(i.code);
 
@@ -220,7 +245,7 @@ export function chainAudit(dirn = DIR) {
   const openWithFlag = open.map((d) => ({ ...d, inFlight: inFlightSeqs.has(d.seq) }));
   return { files: docs.length, issues, live, inFlight,
     retro: issues.length - notRetro.length,
-    missing, open: openWithFlag, openInFlight: openWithFlag.filter((d) => d.inFlight).length,
+    missing, reserved, open: openWithFlag, openInFlight: openWithFlag.filter((d) => d.inFlight).length,
     inFlightSeqs: [...inFlightSeqs], docs };
 }
 
@@ -229,7 +254,8 @@ if (isMain(import.meta.url)) {
     const a = chainAudit();
     console.log(`회차 체인 감사 — 파일 ${a.files} · 지적 ${a.issues.length}`
       + ` (**소급 제외 ${a.retro}**(seq ≤ ${RETRO_UNTIL}) · **진행 중 ${a.inFlight.length}**(seq ${a.inFlightSeqs.join('·')}) · **결함 ${a.live.length}**)`
-      + ` · 결번 ${a.missing.length ? a.missing.join(',') : '없음'}`);
+      + ` · 결번 ${a.missing.length ? a.missing.join(',') : '없음'}`
+      + ` · **예약(아직 안 쓴 것) ${a.reserved.length ? a.reserved.join(',') : '없음'}**`);
     // ★진행 중은 결함이 아니다 — 아직 안 온 것이다. 갈라 찍지 않으면 회차마다 가짜 적색이 하나 선다.
     for (const i of a.inFlight) console.log(`    · [진행중] ${i.msg}`);
     // ★ⓑ 안 닫힌 회차 — 이번 사건의 본체. **수와 목록을 항상 찍는다.**
