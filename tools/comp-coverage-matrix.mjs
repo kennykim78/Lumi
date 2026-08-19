@@ -300,7 +300,15 @@ export const ART_REVIEW = {
         + '**서버 시각 기준 개시 시각**인가, **마지막 픽 시각**인가. 현 `api/room.php` 는 `createdAt`(방 생성 ms) · `ttl` 만 내려주고 **픽 시각을 내려주지 않는다**'
         + '(`api/room.php:299~300` · **읽기만 했다 · 편집 0**). ★**서버 시각을 쓰려면 `api/` 가 움직인다** → `f-4`(배포 표면 변경 = A1급 고지·legal 필요 여부)가 **다시 걸린다**. '
         + '**이 회차는 `sql/`·`api/`·`web/poller.js` 무접촉이 지시라 판정하지 않는다** — R3 착수 회차의 입력이다. '
-        + '★**차단성 유지**(`blocking` 기본 true): 「만들어도 되나」에 답이 없는 상태다.' },
+        + '★**차단성 유지**(`blocking` 기본 true): 「만들어도 되나」에 답이 없는 상태다.'
+        + ' — ★★**【근거 보류 — 결정 상태를 되돌린다】(2026-08-19 · 지시 0046 조건 2)** `13g⑥` 의 답으로 **C안(여부만 서버 · 시각 미저장)**이 `0038` 에서 **Kenny 결정**으로 났다. '
+        + '그런데 **그 결정은 legal 판독 위에 서 있었다** — 근거는 「고지가 「**기록 여부만 남고**」로 여부를 **명시 허용**한다」였다. '
+        + '`0041` 이 그 독해를 **「허용도 금지도 아닌 공백」**으로 판정했고(두 독해 중 좁은 쪽), 이제 **legal 자체가 보류**다(Kenny 2026-08-19 · 전체 시스템·테스트 완료까지). '
+        + '→ ★**결정 상태 = 「결정됨」이 아니라 「보류(근거 보류)」다.** **결정을 뒤집는 게 아니라 상태를 정직하게 만드는 것**이다 — '
+        + 'C안이 틀렸다는 말이 아니라 **그 결정을 떠받치던 판독이 지금 없다**는 말이다. '
+        + '★**한 결정이 다른 결정 위에 서 있으면 아래가 보류될 때 위도 보류된다 — 그런데 위 결정은 스스로 그걸 모른다.** '
+        + '`closeWhen`/`until` 이 「사건이 오면 열린다」를 재는 축이라면 이건 **「근거가 사라지면 닫힌다」**를 재는 축이다. '
+        + '해제 = **legal 보류 해제**(전체 시스템·테스트 완료) **그 뒤에 f-4 판독 재개**. **이번 회차에 아무것도 안 정했다.**' },
       { closed: true, note: '③ **`prefers-reduced-motion` 규정이 셋**(스케일 없음 · rotateY 프리뷰 제거 · 크로스페이드 200ms). '
         + '13b 는 **180ms** 였다. **두 화면의 값이 다르다** — 의도인지 전사 오차인지 확인하고 **한 값으로 굳히거나 사유를 적는다**.'
         + ' — **확인 완료(지시 0003 §2) = 둘 다 유지.** 근거 = **값이 붙은 대상이 다르다** — `13b` 는 **한 장**(180ms), `13g` 는 **두 장 동시**(200ms)이고 컴프가 「두 장 동시」를 **값과 같은 구절에** 묶었다. 전사 오차라면 **같은 대상에 다른 값**이 붙었어야 한다. ⚠️ **왜 더 긴지의 이유는 컴프에 없다** — 대상 차이만 있다.'
@@ -538,6 +546,73 @@ export function waveReviewGate(wave, rows) {
     .map((a) => `${wave} 착수 불가 — \`${a}\` 계약 검토가 '${(by.get(a) || {}).review}'다`
       + ` — **'통과' 계열만 착수 가능**(이력 '해소'는 게이트를 열지 않는다 · 전 문장을 읽어라)`);
 }
+
+/**
+ * ★**「근거가 사라지면 닫힌다」 축**(2026-08-19 · 지시 0046 조건 2).
+ *
+ * `closeWhen`/`until` 은 **「사건이 오면 열린다」**를 잰다. 이건 그 **반대편**이다 —
+ * **한 결정이 다른 결정 위에 서 있으면, 아래가 보류될 때 위도 보류된다.**
+ * 그런데 **위 결정은 스스로 그걸 모른다** — 문서에 「결정됨」이라 적혀 있고,
+ * **아무도 다시 안 보면 살아 있는 척한다.**
+ *
+ * 선언 = 충돌 note 안의 **`【근거 보류`** 표지. 지금은 `13g⑥` 하나다(실측 §보고 0047).
+ *
+ * ⚠️ **이 축이 못 보는 것**: 선언 안 한 의존 · 문서 밖 결정(채팅 · Kenny 구두) ·
+ *    「근거가 약해졌다」(보류가 아니라 흔들림) — **전부 사람이 본다.**
+ */
+export const PREMISE_HOLD_MARK = '【근거 보류';
+
+/** 근거가 보류된 결정 목록. **닫힌 충돌도 센다** — 닫음이 그 근거에 기댔을 수 있다. */
+export function premiseWatch(rows) {
+  const out = [];
+  for (const r of rows) {
+    for (const [i, k] of (r.conflicts || []).entries()) {
+      const t = String(k.note || '');
+      if (!t.includes(PREMISE_HOLD_MARK)) continue;
+      out.push({ art: r.art, idx: i, closed: !!k.closed,
+        head: t.slice(0, 44).replace(/\s+/g, ' ') });
+    }
+  }
+  return out;
+}
+
+
+/**
+ * ★**「막혔다」와 「아직 안 열었다」는 다르다**(2026-08-19 · 지시 0046 조건 3).
+ *   다섯 회차 동안 우리는 **R3 하나만** 보고 있었다. `계약 검토 — 미검토 64` 는
+ *   **막혀서 못 여는 게 아니라 검토를 안 해서 못 여는 것**이다.
+ *
+ * 상태 셋:
+ *   `착수 가능` — 전건 검토 통과 · 차단성 열린 충돌 0
+ *   `막힘`      — 검토는 됐는데 **열린 충돌이 막는다**(결정이 필요하다)
+ *   `미검토`    — **아직 안 열었다**(우리가 안 읽었다 · 결정 문제가 아니다)
+ *
+ * ⚠️ **게이트 로직은 안 바꾼다**(조건 3ⓓ) — 이건 **출력**이다. 판정은 기존 두 게이트가 그대로 한다.
+ */
+export function waveStatus(wave, rows) {
+  const arts = WAVE_ARTBOARDS[wave] || [];
+  const by = new Map(rows.map((r) => [r.art, r]));
+  const unreviewed = arts.filter((a) => !REVIEW_PASSING.includes((by.get(a) || {}).review));
+  const conflicts = waveOpenConflicts(wave, rows);
+  const state = unreviewed.length ? '미검토' : (conflicts.blocking ? '막힘' : '착수 가능');
+  return { wave, arts, state,
+    unreviewed: unreviewed.length, total: arts.length,
+    blocking: conflicts.blocking, open: conflicts.open,
+    why: state === '미검토' ? '아직 안 열었다 — 전 문장을 안 읽었다(결정 문제가 아니다)'
+      : state === '막힘' ? '열린 충돌이 막는다 — **결정이 필요하다**'
+        : '검토 통과 · 차단 0' };
+}
+
+/** 전 웨이브 요약 + `미검토` 의 **분모**(조건 3ⓒ). */
+export function waveBoard(rows) {
+  const waves = Object.keys(WAVE_ARTBOARDS).map((w) => waveStatus(w, rows));
+  const rc = reviewCounts(rows);
+  return { waves, unreviewedTotal: rc['미검토'], artboardTotal: rows.length,
+    blocked: waves.filter((w) => w.state === '막힘').length,
+    notOpened: waves.filter((w) => w.state === '미검토').length,
+    ready: waves.filter((w) => w.state === '착수 가능').length };
+}
+
 
 /* ══ 소멸 조건 축 (2026-08-18 신설 · 지시 0030 조건 1) ═════════════════════
  * ★**산문으로 적힌 소멸 조건은 아무도 안 본다. 니들로 적으면 게이트가 본다.**
@@ -1083,6 +1158,20 @@ if (isMain(import.meta.url)) {
   // 선언 신선도 — **절대수로**. `note`(review 근거)와 `conflicts[].note`(이력일 수 있다)를 **갈라 찍는다**.
   // 묶임 **후보**(지시 0032 조건 2) — ⓓ **대리 지표라는 사실을 출력에 적는다.**
   // ★만료 회수(지시 0040 조건 2ⓑ) — **사건형은 기계가 못 본다. 그래서 매 실행 목록으로 낸다.**
+  // ★조건 2 — 「근거가 사라지면 닫힌다」 축. **위 결정은 스스로 아래가 보류된 걸 모른다.**
+  const pw = premiseWatch(rows);
+  console.log(`근거 보류 — **결정 ${pw.length}건**${pw.length ? ` (${pw.map((x) => `${x.art}#${x.idx}`).join(' · ')})` : ''}`
+    + ' · 상태 = **보류(근거 보류)** — 결정을 뒤집은 게 아니라 **그 결정을 떠받치던 판독이 지금 없다**');
+  for (const x of pw) console.log(`    ⏸ ${x.art} #${x.idx}  ${x.head}…`);
+  // ★조건 3 — **「막혔다」와 「아직 안 열었다」를 갈라 말한다.** 게이트 로직은 안 바꿨다(출력만).
+  const wb = waveBoard(rows);
+  console.log(`웨이브 판 — **착수 가능 ${wb.ready} · 막힘 ${wb.blocked} · 미검토(아직 안 열었다) ${wb.notOpened}** / ${wb.waves.length}`
+    + `  ·  미검토 아트보드 **${wb.unreviewedTotal}/${wb.artboardTotal}**`);
+  for (const w of wb.waves) {
+    const mark = w.state === '착수 가능' ? '✔' : (w.state === '막힘' ? '⛔' : '·');
+    console.log(`    ${mark} ${w.wave}  ${w.state.padEnd(5)}  미검토 ${w.unreviewed}/${w.total} · 차단성 충돌 ${w.blocking}  — ${w.why}`);
+  }
+  console.log('  ★막힘 = **결정이 필요하다** · 미검토 = **우리가 안 읽었다** — 둘을 뭉치면 「전부 막혀 있다」로 읽힌다.');
   // ★선언 불일치는 **매 실행 보이게** 한다(지시 0042 조건 4) — 정본 판단은 감독 몫이라 **고치지 않는다.**
   //   안 보이면 「감독이 아직 안 정했다」와 「우리가 잊었다」가 같은 침묵이 된다.
   console.log(`선언 불일치 — 웨이브 배정 **${WAVE_CONFLICTS.length}건**`
