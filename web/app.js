@@ -7654,9 +7654,12 @@ function renderRitual(q) {
       mountRitualCard(wrap, { name: card.name, line }, { onContinue: toToday });
     };
     const done = getRitual(date);
-    // ★13f — 두 사람의 카드(상대 대기). **서버 무접촉**(결정 B): 상대 카드를 그리지 않고
-    //   `?with=<표시명>` 이 있을 때만 대기 화면을 그린다(표시명만 · 생일·id 미유입).
-    //   `RC9-1` 회신 전이라 **동시 플립(13g)은 없다** — 이 화면은 「기다린다」까지다.
+    // ★13f — 두 사람의 카드(상대 대기). **서버 무접촉**(결정 B): 상대 카드를 그리지 않는다.
+    //   ⛔**미배선 — 이 가지는 현재 도달할 수 없다**(2026-08-19 · 보고 0039 실측).
+    //   `parseQuery`(아래)가 `{p, s}` 만 만들어 `q.with` 는 **항상 undefined** 다.
+    //   `?with=` 를 만드는 자리가 저장소 전체에 **0** 개 — 이 아래 `mountRitualWait` 는 **죽은 가지**다.
+    //   ★배선은 **R3 착수**이고, `13g`(동시 플립) 없이 배선하면 **끝나지 않는 대기**가 열린다
+    //   (동결 `lumi-ritual-design-v1.md:132` 「합류가 카드를 뒤집는다」). 그래서 **일부러 안 배선했다.**
     if (q && q.with && done && done.picked) {
       mountRitualWait(wrap, { selfName: getSelfName() || t('me'), partnerName: q.with },
         { onResend: () => toast(t('ritual.pairResend')) });
@@ -7729,7 +7732,8 @@ function resolve(hash) {
     case 'ritual':
       // DW-2R W3 · 컴프 13a/13b. **별도 라우트**가 충돌 13a③(선택 2탭) 판정이다 —
       // 1d 진입 모듈 칩과 같은 표면에 뜨지 않아 계약 ④(표면당 선택 1개)를 지킨다.
-      // R3: `?with=<표시명>` 이면 13f(상대 대기) — 표시명만 받는다(생일·id 미유입).
+      // R3: 13f(상대 대기)는 `?with=<표시명>` 을 **받도록 설계됐으나 ⛔미배선**이다 —
+      //   `parseQuery` 가 `with` 를 안 만든다(보고 0039). 배선 = R3 착수 · `13g` 선행 필요.
       return () => renderRitual(q);
     case 'settings':
       return () => renderSettings();
