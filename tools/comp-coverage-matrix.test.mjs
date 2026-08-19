@@ -18,7 +18,7 @@ import {
   waveOpenConflicts, waveConflictGate, closeWhenAudit, evalCloseWhen,
   staleDeclAudit, bundleCandidates, expiryWatch, exemptionExpired,
   WAVE_CONFLICTS, WAVE_CONFLICTS_RESOLVED, WAVE_DECL_GAPS, WAVE_RATIONALE_UNKNOWN, WAVE_RATIONALE_KNOWN,
-  rootCounts, waveStatus,
+  rootCounts, waveStatus, standingAudit, declGaps, codeOnlyGaps, DECL_GAP_CAP,
 } from './comp-coverage-matrix.mjs';
 import { artboardIds, badgeIdentity } from './comp-mirror-diff.mjs';
 import { REQUESTS } from './request-probe.mjs';
@@ -290,8 +290,10 @@ test('R5 이력 축은 검토 합에 섞이지 않는다(직교 항등)', { skip
   //   ★**개수와 뿌리는 다른 축**이다 — 9건은 **뿌리 3개**다(`rootCounts`). 개수만 보면
   //   「아홉 번 고칠 일」로 읽히는데 실제 처방 단위는 셋이다(X5 가 잠근다).
   assert.equal(cc.total, 40);
-  assert.equal(cc.open, 11, '열림 = 13g⑥ · 13c⑤ + R4·14f 9건');
-  assert.equal(cc.closed, 29, '닫힌 이력은 안 움직인다 — 이력은 지워지지 않는다');
+  // 지시 0050: 열림 11→**10** · 닫힘 29→**30** — `14f⑥` 이 **판정으로** 닫혔다(통과(조건부)).
+  //   ★총계 40 은 안 움직인다 — **이력은 지워지지 않고 칸만 옮긴다.**
+  assert.equal(cc.open, 10, '열림 = 13g⑥ · 13c⑤ + R4·14f 8건');
+  assert.equal(cc.closed, 30, '닫힘 = 옛 29 + 14f⑥(판정)');
   assert.ok(!REVIEWS.includes('해소'), "'해소'는 검토 상태가 아니라 이력이다");
 });
 
@@ -481,7 +483,9 @@ test('S4 니들이 아직 컴프에 남아 있으면 세지 않는다 — 맞는
 test('S5 묶임 **후보** — 닫힌 이력에서 판정 표지 2개 이상 · 13g③ 이 실물로 잡힌다', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
   const { rows } = matrix(LIVE);
   const b = bundleCandidates(rows);
-  assert.equal(b.closedTotal, 29);
+  // 지시 0050: 29 → **30** — `14f⑥` 이 판정으로 닫히면서 **묶임 후보의 분모**도 같이 늘었다.
+  //   ★분모를 안 고치면 「후보 비율」이 조용히 틀린다(분자만 보는 검사가 되는 자리).
+  assert.equal(b.closedTotal, 30);
   assert.ok(b.candidates >= 1, '후보가 0 이면 13g② 는 단발이고 이 축은 값이 없다');
   // 감독이 지목한 실물 — 「둘 다 유지」로 닫았다가 0012 에서 「180ms 로 통일」로 정정된 13g③.
   assert.ok(b.shown.some((i) => i.art === '13g' && i.idx === 3), JSON.stringify(b.shown.map((i) => `${i.art}#${i.idx}`)));
@@ -563,24 +567,37 @@ test('X4 웨이브 불일치가 해소돼도 근거는 안 지운다 — 그리�
   assert.ok(!('R7' in WAVE_ARTBOARDS), '코드엔 R7 이 없다 — 그게 공백의 실체다');
 });
 
-test('X5 뿌리 축 — 개수가 아니라 뿌리로 센다', { skip: LIVE_MISSING && '컴프 스냅샷 부재' }, () => {
+test('X5 뿌리 축 — 개수가 아니라 뿌리로 센다 · 판정 난 뿌리도 남는다', { skip: LIVE_MISSING && '컴프 스냅샷 부재' }, () => {
   const { rows } = matrix(LIVE);
   const rt = rootCounts(rows);
-  // ★원래 결함이 첫 테스트 케이스다(조건 3ⓓ) — 제3자 낭독이 **여러 아트보드에 걸친 한 뿌리**다.
-  const third = rt.roots.find((r) => r.root === '제3자-지목-낭독');
-  assert.ok(third, '제3자 낭독 뿌리가 없으면 이 축을 만든 뜻이 없다');
-  assert.deepEqual(third.arts, ['14a', '14b', '14c', '14f', '14g']);
-  assert.ok(third.arts.length >= 4, '0047 이 센 4건이 한 뿌리라는 것이 이 축의 출발점이다');
-  // 걸침·가로지름이 **출력이 말하게** 되어 있나(조건 3ⓑ).
-  assert.ok(rt.spanning.some((r) => r.root === '제3자-지목-낭독'));
-  assert.ok(third.waves.length >= 2, '한 뿌리가 R4·R6 를 가로지른다 — 웨이브 설계 결함 신호');
-  assert.ok(rt.crossWave.some((r) => r.root === '제3자-지목-낭독'));
+  // ★2026-08-19(지시 0050 조건 1) — 감독이 뿌리 「제3자 지목 낭독」을 **둘로 갈랐다**:
+  //   A `지목-긍정프레임`(14f · **통과(조건부)**) ↔ B `사실낭독-민감속성`(14a·14b·14c·14g · 충돌).
+  //   근거 = 동결 `:170` 의 주어가 **봉인 카드**라 마지막 카드에 안 닿고, `:171` 이 **긍정 프레임 중심 지목을 조건부 허용**한다.
+  const b = rt.roots.find((r) => r.root === '사실낭독-민감속성');
+  assert.ok(b, 'B 뿌리가 없으면 이 축을 만든 뜻이 없다');
+  assert.deepEqual(b.arts, ['14a', '14b', '14c', '14g']);
+  assert.equal(b.open, 4);
+  const a = rt.roots.find((r) => r.root === '지목-긍정프레임');
+  assert.ok(a, '★판정이 난 뿌리는 **없어진 뿌리가 아니다** — 사라지면 「갈랐다」는 사실이 안 보인다');
+  assert.deepEqual(a.arts, ['14f']);
+  assert.equal(a.open, 0);
+  assert.equal(a.closed, 1);
+  assert.deepEqual(a.verdicts, ['통과(조건부)']);
+  // 갈랐더니 뿌리가 하나 늘었다(3 → 4) · 열린 뿌리는 3 이다.
+  assert.equal(rt.rootCount, 4);
+  assert.equal(rt.openRootCount, 3);
+  // 걸침·가로지름이 **출력이 말하게** 되어 있나(0048 조건 3ⓑ).
+  assert.ok(rt.spanning.some((r) => r.root === '사실낭독-민감속성'));
+  // ★갈랐더니 **B 는 웨이브를 안 가로지른다**(넷 다 R4) — 가로지름은 **덜 갈라서 생긴 것**이었다.
+  assert.deepEqual(b.waves, ['R4']);
+  assert.ok(!rt.crossWave.some((r) => r.root === '사실낭독-민감속성'));
+  assert.ok(rt.crossWave.some((r) => r.root === 'L7-제목층-비유'), 'L7 은 여전히 R4·R6 를 가로지른다');
   // 개수 ≠ 뿌리. 이 부등호가 깨지면 축이 무의미해진다.
   assert.ok(rt.rootCount < rt.open, `충돌 ${rt.open} · 뿌리 ${rt.rootCount}`);
-  assert.equal(rt.rootCount, 3);
-  // ★소급 안 했다는 것을 **수로** 남긴다(조건 3ⓒ) — 조용히 0 으로 보이면 안 된다.
-  assert.equal(rt.closedRooted, 0, '닫힌 이력엔 root 를 소급하지 않았다');
-  assert.ok(rt.closedTotal > 0, '소급 안 한 분모가 0이면 이 단언이 공허하다');
+  assert.equal(rt.open, 10);
+  // ★소급 안 했다는 것을 **수로** 남긴다 — 옛 이력 29 는 그대로 0 이고, 1 은 **이번에 닫힌 것**이다.
+  assert.equal(rt.closedTotal, 30);
+  assert.equal(rt.closedRooted, 1, '이번 회차에 닫힌 14f⑥ 하나만 root 를 갖는다 — 소급은 여전히 0');
   assert.equal(rt.unrooted, 2, '열린 이력 중 root 미선언 2건(13c⑤·13g⑥) — 세고 있다');
 });
 
@@ -612,8 +629,13 @@ test('X7 R4·14f 충돌은 정본을 인용한다 — 새 계약을 쓰지 않�
     assert.equal(r.review, '충돌', `${a}: 상태가 충돌이 아니다`);
     assert.ok(r.conflicts.length, `${a}: 충돌이 비었다`);
     for (const k of r.conflicts) {
-      assert.equal(k.closed, false);
       assert.ok(k.root, `${a}: root 미선언`);
+      if (k.closed) {
+        // ★판정으로 닫힌 것은 `closeWhen` 이 아니라 **판정 표지와 조건**을 갖는다.
+        assert.ok(k.verdict, `${a}: 닫혔는데 판정이 없다`);
+        assert.ok(k.standing, `${a}: 조건부 통과인데 상시 조건이 없다`);
+        continue;
+      }
       // §4 규율 — 열린 충돌은 closeWhen / closeWhenNone 둘 중 하나 필수.
       assert.ok(k.closeWhen || k.closeWhenNone, `${a}: 소멸 조건 미선언`);
       // 표 ㉓ — absent 니들은 앵커 없이는 증거가 아니다.
@@ -626,7 +648,12 @@ test('X7 R4·14f 충돌은 정본을 인용한다 — 새 계약을 쓰지 않�
   assert.match(all, /불변 6/);
   assert.match(all, /불변 7/);
   assert.match(all, /lumi-plan-v2\.md:277/);
-  // ★컴프 원문을 요약하지 않고 그대로 들고 있나(조건 4ⓑ 의 코드측 잠금).
+  // ★0050 §1 판정의 **세 근거**가 note 에 그대로 있나 — 요약하면 다음 회차가 다시 원문을 연다.
+  assert.match(all, /:165/);
+  assert.match(all, /:171/);
+  assert.match(all, /:167/);
+  assert.match(all, /주어가 봉인 카드/);
+  // ★컴프 원문을 요약하지 않고 그대로 들고 있나(0048 조건 4ⓑ 의 코드측 잠금).
   assert.match(all, /민수님 덕분에 완성됐네요/);
   assert.match(all, /250ms 크로스페이드/);
 });
@@ -646,5 +673,43 @@ test('X8 등재한 소멸 조건이 실제로 컴프를 겨눈다 — 지금은 
       checked += 1;
     }
   }
-  assert.equal(checked, 9, '절대수로 찍는다 — 「전부 통과」는 0건 통과와 구별되지 않는다');
+  // ★8 이다(9 아님) — `14f⑥` 이 **판정으로** 닫혀서 `closeWhen` 이 아니라 `standing` 을 갖는다.
+  assert.equal(checked, 8, '절대수로 찍는다 — 「전부 통과」는 0건 통과와 구별되지 않는다');
+});
+
+test('X9 상시 조건은 `closeWhen` 과 다른 축이다 — 그리고 대리 지표라는 것을 말한다', { skip: LIVE_MISSING && '컴프 스냅샷 부재' }, () => {
+  const { rows } = matrix(LIVE);
+  const sa = standingAudit(rows, LIVE);
+  assert.equal(sa.items.length, 1);
+  const it = sa.items[0];
+  assert.equal(it.art, '14f');
+  assert.equal(it.verdict, '통과(조건부)');
+  assert.equal(it.condition, '긍정 프레임 유지');
+  // ★기계가 조건 자체를 보지 **못한다**는 것을 선언이 말해야 한다 — 안 말하면 초록이 보증으로 읽힌다.
+  assert.equal(it.machine, false, '「긍정이냐」는 뜻이지 문자열이 아니다');
+  assert.equal(it.proxy, true, '대리 지표는 있다 — 판정의 대상이 그대로인가');
+  assert.equal(it.held, true, '지금은 근거 문장이 그대로다');
+  assert.equal(sa.problems.length, 0);
+  // 뮤테이션 — 근거 문장을 지우면 **재검토 신호**가 뜬다(「깨졌다」가 아니라 「근거가 사라졌다」).
+  const gone = standingAudit(rows, LIVE.split('민수님 덕분에 완성됐네요').join('민수님 덕분이었어요'));
+  assert.equal(gone.items[0].held, false);
+  assert.equal(gone.problems.length, 1);
+  assert.match(gone.problems[0], /근거 문장이 바뀌었다/);
+});
+
+test('X10 선언 공백은 양방향이다 — 한 방향만 보면 침묵이 같아진다', () => {
+  const g = declGaps();
+  // 동결에만 있다 — R7(코드에 키가 없다).
+  assert.equal(g.frozenOnly.length, 1);
+  assert.equal(g.frozenOnly[0].wave, 'R7');
+  assert.ok(!('R7' in WAVE_ARTBOARDS));
+  // 코드에만 있다 — R6 의 8장 중 동결이 짚은 것은 14f 하나뿐이다.
+  assert.equal(g.codeOnly.total, 7);
+  assert.equal(g.codeOnly.shown.length, DECL_GAP_CAP);
+  assert.equal(g.codeOnly.overflow, 2, '★상한에 닿았으면 넘친 수를 찍는다 — 조용히 자르면 「더 없다」로 읽힌다');
+  assert.ok(g.codeOnly.shown.every((x) => x.wave === 'R6'));
+  assert.ok(!g.codeOnly.shown.some((x) => x.art === '14f'), '동결이 짚은 14f 는 공백이 아니다');
+  assert.equal(g.total, 8);
+  // ★파생이다 — 손 목록이면 `WAVE_RATIONALE_KNOWN` 을 바꿔도 안 움직인다(그러면 썩는다).
+  assert.equal(codeOnlyGaps(99).total, 7);
 });
