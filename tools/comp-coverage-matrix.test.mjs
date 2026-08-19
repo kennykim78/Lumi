@@ -16,7 +16,8 @@ import {
   matrix, counts, ART_STATUS, E_EVIDENCE_MAX,
   reviewCounts, conflictCounts, REVIEWS, ART_REVIEW, WAVE_ARTBOARDS, waveReviewGate,
   waveOpenConflicts, waveConflictGate, closeWhenAudit, evalCloseWhen,
-  staleDeclAudit, bundleCandidates,
+  staleDeclAudit, bundleCandidates, expiryWatch, exemptionExpired,
+  WAVE_CONFLICTS, WAVE_RATIONALE_UNKNOWN,
 } from './comp-coverage-matrix.mjs';
 import { artboardIds, badgeIdentity } from './comp-mirror-diff.mjs';
 import { REQUESTS } from './request-probe.mjs';
@@ -58,10 +59,15 @@ test('베이스라인 — 아트보드 71 · FAIL 0 · 상태 개수 절대수',
   // 2026-08-12 델타3: 13f 착지(`room-ritual-wait.js` · **서버 무접촉**) → 미이식 21→22 · 미구현 16→15.
   //   ★13g 는 `RC9-1` 회신 대기라 **미구현 유지**(sql/·api/ 무접촉).
   //   **웨이브가 착지하면 이 두 수가 움직인다** — 갱신 사유를 여기 적는다.
+  // 2026-08-19 델타(지시 0040 조건 3): `구현됨` 이 **출처별로 둘**이 됐다 —
+  //   `구현됨(미러)` = 미러 실측(컴프 대조 축 안) · `구현됨(선언)` = ART_STATUS 선언만(축 밖).
+  //   합은 그대로 32 다. **수가 바뀐 게 아니라 두 가지를 세던 한 칸이 갈렸다.**
   assert.deepEqual(
-    { 구현됨: c['구현됨'], 미이식: c['미이식'], 미구현: c['미구현'], superseded: c['superseded'], 비화면: c['비화면'] },
-    { 구현됨: 32, 미이식: 22, 미구현: 15, superseded: 1, 비화면: 1 },
+    { '구현됨(미러)': c['구현됨(미러)'], '구현됨(선언)': c['구현됨(선언)'],
+      미이식: c['미이식'], 미구현: c['미구현'], superseded: c['superseded'], 비화면: c['비화면'] },
+    { '구현됨(미러)': 32, '구현됨(선언)': 0, 미이식: 22, 미구현: 15, superseded: 1, 비화면: 1 },
   );
+  assert.equal(c['구현됨(미러)'] + c['구현됨(선언)'], 32, '합은 옛 수와 같아야 한다');
   assert.equal(rows.filter((r) => r.status === '미등재').length, 0);
 });
 
@@ -342,11 +348,17 @@ test('C1 원래 결함 — review 전부 통과 + 열린 충돌 1 이면 갈린�
 
 test('C2 면제(blocking:false)는 막지 않는다 — 다만 `until`·`why` 없으면 그 자체가 FAIL', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
   const { rows } = matrix(LIVE);
-  // 온전한 면제 = 막지 않는다(현행 13c⑤ 가 실물 사례 — R2 가 영구 적색이 되지 않는다).
+  // ★2026-08-19(지시 0040 조건 2) — `13c⑤` 의 면제는 **만료 회수됐다**(사건: 다음 legal 회차).
+  //   그래서 R2 는 이제 **막힌다.** 「면제가 안 막는다」는 **면제가 살아 있을 때만** 참이다.
+  //   ⚠️이 뒤집힘이 정상이라는 것이 이 회차의 요지다 — 회수하면 초록이 빨개진다.
   const r2 = waveOpenConflicts('R2', rows);
-  assert.deepEqual({ open: r2.open, blocking: r2.blocking, exempt: r2.exempt }, { open: 1, blocking: 0, exempt: 1 });
-  assert.deepEqual(waveConflictGate('R2', rows), []);
+  assert.deepEqual({ open: r2.open, blocking: r2.blocking, exempt: r2.exempt }, { open: 1, blocking: 1, exempt: 0 });
+  assert.equal(waveConflictGate('R2', rows).length, 1);
   assert.deepEqual(r2.problems, []);
+  // 살아 있는 면제는 여전히 안 막는다 — 규칙 자체는 그대로임을 합성 입력으로 잠근다.
+  const alive = rows.map((r) => ({ ...r,
+    conflicts: (r.conflicts || []).map((k) => (k.untilMet ? { ...k, untilMet: undefined } : k)) }));
+  assert.deepEqual(waveConflictGate('R2', alive), []);
   // ★영구 면제 금지 — `until`(사건 결박) 없는 면제는 FAIL 이다.
   const bad = injectOpenConflict(rows, '13d', { blocking: false, why: '사유만 있음', closeWhenNone: 'x' });
   const g = waveConflictGate('R1', bad);
@@ -468,4 +480,61 @@ test('S5 묶임 **후보** — 닫힌 이력에서 판정 표지 2개 이상 · 
   assert.equal(b.candidates, b.shown.length + b.overflow);
   // 열린 충돌은 대상이 아니다(닫힌 이력만 본다).
   assert.ok(!b.shown.some((i) => i.art === '13g' && i.idx === 2));
+});
+
+/* ══ 만료 회수 · 구현됨 분리 · 웨이브 불일치 (2026-08-19 · 지시 0040 조건 2·3·5) ══ */
+
+test('X1 만료 회수 — 사건이 선언되면 면제가 다시 막는다', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+  const { rows } = matrix(LIVE);
+  const w = expiryWatch(rows);
+  // 13c⑤ 의 사건(다음 legal 회차)이 0040 에서 일어났다고 선언됐다.
+  assert.equal(w.expired.length, 1, `회수된 면제: ${JSON.stringify(w.expired)}`);
+  assert.equal(w.expired[0].art, '13c');
+  assert.ok(w.expired[0].met && w.expired[0].met.at === '2026-08-19');
+  // ★그리고 R2 가 빨개진다 — **그게 정상이다**(안 빨개지면 면제가 애초에 아무것도 안 덮고 있었다).
+  const c = waveOpenConflicts('R2', rows);
+  assert.deepEqual({ open: c.open, blocking: c.blocking, exempt: c.exempt }, { open: 1, blocking: 1, exempt: 0 });
+  assert.equal(waveConflictGate('R2', rows).length, 1);
+});
+
+test('X2 회수 규칙 — 사건형/날짜형/미선언을 가른다 · 원 선언은 안 지운다', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+  // 사건 선언이 없으면 면제가 유지된다(회수는 선언으로만).
+  assert.equal(exemptionExpired({ blocking: false, untilKind: '사건', until: 'x' }), false);
+  assert.equal(exemptionExpired({ blocking: false, untilKind: '사건', until: 'x', untilMet: { at: 'y' } }), true);
+  // 날짜형은 기계가 본다.
+  assert.equal(exemptionExpired({ blocking: false, untilKind: '날짜', until: '2026-01-01' }, '2026-08-19'), true);
+  assert.equal(exemptionExpired({ blocking: false, untilKind: '날짜', until: '2099-01-01' }, '2026-08-19'), false);
+  // 면제가 아닌 것은 회수 대상이 아니다.
+  assert.equal(exemptionExpired({ untilMet: { at: 'y' } }), false);
+  // ★원 선언 보존 — `until`·`why` 가 그대로 있어야 만료가 이력이 된다(삭제가 아니라).
+  const { rows } = matrix(LIVE);
+  const k = rows.find((r) => r.art === '13c').conflicts.find((x) => x.untilMet);
+  assert.ok(k.until && k.why, '원 선언을 지우면 만료가 삭제가 된다');
+  assert.equal(k.blocking, false, '`blocking:false` 선언도 남는다 — 회수는 파생 판정이다');
+});
+
+test('X3 `구현됨` 이 두 출처를 갈라 센다(표 ⑩ 재발 처방)', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+  const { rows } = matrix(LIVE);
+  const c = counts(rows);
+  assert.equal(c['구현됨(미러)'], 32);
+  assert.equal(c['구현됨(선언)'], 0, '지금은 선언만으로 구현됨인 행이 없다');
+  assert.ok(!('구현됨' in c), '옛 이름이 남아 있으면 두 출처가 다시 뭉친다');
+  // ★선언으로 `구현됨` 을 적으면 **다른 값**으로 잡힌다(0039 의 32→33 이 이제 갈린다).
+  const mutated = ART_STATUS.map((s) => (s.art === '13f' ? { ...s, status: '구현됨' } : s));
+  const c2 = counts(matrix(LIVE, mutated).rows);
+  assert.equal(c2['구현됨(미러)'], 32, '미러 실측은 안 움직인다');
+  assert.equal(c2['구현됨(선언)'], 1, '선언은 선언 칸으로 간다');
+  // 13f 는 승격 안 함(조건 3ⓓ)
+  assert.equal(rows.find((r) => r.art === '13f').status, '미이식');
+});
+
+test('X4 웨이브 불일치·근거 미상은 등재만 — 정본을 안 정한다', () => {
+  assert.equal(WAVE_CONFLICTS.length, 1);
+  const c = WAVE_CONFLICTS[0];
+  assert.equal(c.art, '14f');
+  assert.ok(c.codeCite && c.frozenCite, '양쪽 원문이 없으면 등재가 아니다');
+  assert.match(c.verdict, /하지 않는다/);
+  assert.deepEqual([...WAVE_RATIONALE_UNKNOWN], ['R6']);
+  // 멤버십은 그대로다 — 등재가 쪼개기가 되면 안 된다.
+  assert.deepEqual(WAVE_ARTBOARDS.R4, ['14a', '14b', '14c', '14f', '14g']);
 });

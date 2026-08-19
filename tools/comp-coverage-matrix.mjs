@@ -117,7 +117,12 @@ export const ART_STATUS = [
   { art: '14j', status: '미구현', impl: '', arrived: '2026-08-05', note: 'R6 — Event 카드 3종(같은 틀 · 문구만 교체) · 14d 의 대기분' },
 ];
 
-export const STATUSES = ['구현됨', '미이식', '미구현', 'superseded', '비화면'];
+// ★행이 가질 수 있는 값. `구현됨` 이 **둘로 갈렸다**(0040 조건 3) — 출처가 다르면 이름도 달라야 한다.
+//   `구현됨(미러)` = 미러 실측(컴프 대조 축 **안**) · `구현됨(선언)` = ART_STATUS 선언만(대조 축 **밖**).
+//   ⚠️ `ART_STATUS` 에 **적는** 값은 여전히 `구현됨` 이다 — 갈라지는 것은 **행의 값**이다(입력 축 ≠ 출력 축).
+export const STATUSES = ['구현됨(미러)', '구현됨(선언)', '미이식', '미구현', 'superseded', '비화면'];
+/** 선언에 적을 수 있는 값(입력 축) — 행의 값(출력 축)과 다르다. */
+export const DECL_STATUSES = ['구현됨', '미이식', '미구현', 'superseded', '비화면'];
 
 /* ══ 계약 검토 축 (2026-08-07 신설 · 08-07 직교화) ═══════════════════════════
  * **구현 상태와 다른 축이다.** 구현 상태는 "만들었나", 이 축은 "만들어도 되나"를 묻는다.
@@ -369,6 +374,12 @@ export const ART_REVIEW = {
         closeWhenNone: '외부 사건 결박 — 다음 legal 회차 ∥ vi 로케일 첫 공지 배포. 컴프 스냅샷으로 판정할 수 있는 문자열이 없다.',
         blocking: false,
         until: '다음 legal 회차 ∥ vi 로케일을 사용자에게 알리는 첫 배포 — 둘 중 먼저 오는 것',
+        untilKind: '사건',
+        // ★★**사건이 일어났다**(2026-08-19 · 지시 0040). 「다음 legal 회차」가 열렸다 —
+        //   조건 1 이 legal·번역 부채를 한 목록으로 모으는 회차이고, 이 셀이 그 목록의 한 줄이다.
+        //   → **면제가 만료된다. 다시 차단성으로 돌아간다.** `--wave R2` 가 빨개지는 것이 정상이다.
+        //   ⚠️ 원 선언(`blocking:false`·`until`·`why`)은 **지우지 않는다** — 만료는 이력이지 삭제가 아니다.
+        untilMet: { at: '2026-08-19', by: '지시 0040 — legal 회차 개시(조건 1 이 부채 목록을 연다)' },
         why: '**상시 노출용으로 연 것이지 착수를 막으려고 연 것이 아니다.** R2 는 이미 전량 착지했고(13a·13b·13c·13e) 이 항목은 `vi` legal 축이라 R2 화면 구현과 교차하지 않는다. 차단으로 두면 R2 가 사건이 올 때까지 **영구 적색**이 되고, **적색을 방치하면 적색이 정보를 잃는다**.',
         note: '⑤ ⚠️**`vi` 처리방침에 한국어 2셀이 지금 나가고 있다**(지시 0012 조건 8 · **고치지 않는다**). '
         + '`renderPrivacyBody` → `getLanguage()` → `loadLegalPack(vi)` 이고 설정에 `setLanguage` 스위치가 산다 → '
@@ -483,6 +494,33 @@ export const WAVE_ARTBOARDS = {
   R5: ['13h', '13i'],
   R6: ['13j', '13k', '14h', '14d', '14e', '14i', '14j'],
 };
+
+/* ══ 웨이브 불일치 등재 (2026-08-19 · 지시 0040 조건 5) ═══════════════════════
+ * ★**정본을 정하지 않는다 — 감독 판단이다.** 여기 있는 것은 **양쪽 원문**이다.
+ *
+ * `14f` — 코드는 **R4**, 동결 문서는 **R6** 로 읽힌다.
+ *   코드   `WAVE_ARTBOARDS.R4 = ['14a','14b','14c','14f','14g']` (이 파일)
+ *          `ART_STATUS` 의 `14f` note: 「R4 — Completion · **봉인**」
+ *   동결   `.Lumi_doc/lumi-ritual-design-v1.md:186` R4 = 「모임 그룹 리추얼 — G-1 그룹 관찰문 + G-2 전원 예측 루프」
+ *          `.Lumi_doc/lumi-ritual-design-v1.md:188` R6 = 「컬렉션 + 그룹 서사 — … **G-3 봉인 카드** · G-4 그룹 회고 · G-5 판 구성 진단」
+ *   ★갈리는 근거: **「봉인」이라는 낱말이 양쪽에 다 있다** — note 는 R4 라 적고 동결은 봉인을 R6 에 둔다.
+ *
+ * ⚠️ **멤버십은 안 바꿨다.** 바꾸는 것은 **웨이브 정의 변경 = 범위 변경**이다(`README §6`).
+ * ⚠️ **R6 의 아트보드 배정은 여전히 `근거 미상`** — 동결 문서가 주제만 주고 배정은 안 적었다. **지어내지 않는다.**
+ */
+export const WAVE_CONFLICTS = Object.freeze([
+  {
+    art: '14f',
+    code: 'R4',
+    frozen: 'R6(추정)',
+    codeCite: 'WAVE_ARTBOARDS.R4 · ART_STATUS 14f note 「R4 — Completion · 봉인」',
+    frozenCite: 'lumi-ritual-design-v1.md:188 「컬렉션 + 그룹 서사 — … G-3 봉인 카드 …」',
+    verdict: '★하지 않는다 — 감독 판단(지시 0040 조건 5ⓑ)',
+  },
+]);
+
+/** 근거를 못 찾은 웨이브 — **지어내지 않고 남긴다**(조건 5ⓒ). */
+export const WAVE_RATIONALE_UNKNOWN = Object.freeze(['R6']);
 
 /** 웨이브 착수 게이트 — 미검토가 하나라도 있으면 사유를 돌려준다(호출부가 FAIL 처리). */
 export function waveReviewGate(wave, rows) {
@@ -681,7 +719,55 @@ export function bundleCandidates(rows, cap = 5) {
  *   착수를 막으려 연 것이 아니다」는 선언이고, **`until`(사건 결박 만료)과 `why` 를 둘 다 요구**한다.
  *   기본값은 `true`(모르면 터진다). **영구 면제는 면제가 아니라 삭제다.**
  */
-export const conflictBlocks = (k) => k.blocking !== false;
+/* ══ 만료 회수 (2026-08-19 신설 · 지시 0040 조건 2) ═══════════════════════════
+ * ★**우리는 「FAIL 에 만료 조건을 붙여라」를 규율화했지 「만료를 회수해라」는 안 했다.**
+ *   `13c⑤` 의 면제에 `until`(「다음 legal 회차 ∥ vi 첫 공지 배포」)이 박혀 있었는데
+ *   **그 사건이 일어났는지 보는 것이 아무것도 없었다.**
+ *   → **거는 쪽만 있고 회수하는 쪽이 없으면 사건형 만료는 날짜 없는 만료와 같다**
+ *     (「없는 날짜에 건 만료는 만료가 아니라 만료의 모양이다」의 **사건 판본**).
+ *
+ * ★**만료가 회수되면 초록이 빨개진다. 그게 정상이다.**
+ *   빨개지는 게 싫어서 안 회수하면 면제가 영구 면제가 되고, **영구 면제는 면제가 아니라 삭제다.**
+ *
+ * 선언 형태:
+ *   `until`      — 만료 조건(문장)
+ *   `untilKind`  — **'사건' | '날짜'**. 사건형은 **기계가 못 본다** → 매 실행 목록으로 내보내 사람이 본다.
+ *   `untilMet`   — 그 사건이 **일어났다는 선언**({ at, by }). 있으면 **면제가 만료돼 다시 차단한다.**
+ *
+ * ⚠️ **이 축이 못 보는 것**: 사건이 **실제로** 일어났는지(선언을 믿는다) · 날짜형의 시계(호출자가 준다).
+ */
+export const UNTIL_KINDS = Object.freeze(['사건', '날짜']);
+
+/** 면제가 만료됐나 — 사건형은 선언(`untilMet`)으로, 날짜형은 날짜 경과로. */
+export function exemptionExpired(k, today = null) {
+  if (k.blocking !== false) return false;          // 애초에 면제가 아니다
+  if (k.untilMet) return true;                     // 사건이 일어났다고 선언됐다
+  if (k.untilKind === '날짜' && k.until && today) return String(k.until) <= String(today);
+  return false;
+}
+
+/** ★만료된 면제는 **다시 막는다.** 이것이 「회수」다. */
+export const conflictBlocks = (k, today = null) => k.blocking !== false || exemptionExpired(k, today);
+
+/**
+ * 만료 감시 — **사건형은 기계가 못 보므로 매 실행 목록으로 낸다.**
+ * @returns {{event:object[], date:object[], expired:object[], undeclared:object[]}}
+ */
+export function expiryWatch(rows, today = null) {
+  const event = [], date = [], expired = [], undeclared = [];
+  for (const r of rows) {
+    for (const k of (r.conflicts || [])) {
+      if (k.closed || k.blocking !== false) continue;
+      const item = { art: r.art, until: k.until || '', kind: k.untilKind || null,
+        met: k.untilMet || null, why: k.why || '' };
+      if (exemptionExpired(k, today)) expired.push(item);
+      else if (k.untilKind === '사건') event.push(item);
+      else if (k.untilKind === '날짜') date.push(item);
+      else undeclared.push(item);
+    }
+  }
+  return { event, date, expired, undeclared };
+}
 
 /**
  * 웨이브 하나의 충돌 이력 요약. **분모를 같이 돌려준다** — 「열림 1」만으로는 크기를 모른다.
@@ -804,7 +890,15 @@ export function matrix(live, statusList = ART_STATUS) {
       // ★ 이 게이트의 존재 이유. 라이브에 새 아트보드가 오면 **여기서 즉시 보인다.**
       fails.push(`${art} 미등재 — 라이브에 있는데 미러도 ART_STATUS 선언도 없다(신규 도착? → E버킷 분류 필요)`);
     }
-    const status = mirror ? '구현됨' : (decl ? decl.status : '미등재');
+    /* ★★표 ⑩ 재발 — **선언을 세는 자리에 실측의 이름**(2026-08-19 · 지시 0040 조건 3).
+     *   옛 판: `mirror ? '구현됨' : decl.status` — 미러가 **없으면 선언으로 폴백**한다.
+     *   그래서 `ART_STATUS` 에 `구현됨` 을 적으면 **미러 실측과 같은 값**이 나온다(0039 실험: 32 → 33).
+     *   ★**한 값이 두 출처를 세면 그 수는 두 가지를 뜻한다** — 「컴프 대조 축 안」과 「우리가 그렇게 적었다」.
+     *   → **이름을 갈랐다.** `구현됨(미러)` = 실측(미러가 있다 = 대조 축 안) ·
+     *     `구현됨(선언)` = 선언만(대조 축 **밖** · 미러 없음).
+     *   ⚠️ **상태를 바꾸는 게 아니라 세는 축을 고치는 것이다** — `13f` 는 그대로 `미이식`(조건 3ⓓ). */
+    const status = mirror ? '구현됨(미러)'
+      : (decl ? (decl.status === '구현됨' ? '구현됨(선언)' : decl.status) : '미등재');
     const impl = mirror ? bindOf(art, mirror) : (decl ? decl.impl : '');
     if (decl) {
       if (decl.status === '미구현') {
@@ -896,7 +990,7 @@ function render(rows, c, fails, live, rc, cc) {
     '> **방향이 반대인 표가 하나 더 있다** — `lumi-comp-mirror-map.md`(미러 → 아트보드).',
     '> 한 방향만으로는 "미러 없는 아트보드"와 "아트보드 없는 미러"가 각각 한쪽에서만 보인다. 둘 다 둔다.',
     '',
-    `**아트보드 ${total}개** — 구현됨 ${c['구현됨']} · 미이식 ${c['미이식']} · **미구현(E버킷) ${c['미구현']}**`
+    `**아트보드 ${total}개** — 구현됨 ${c['구현됨(미러)'] + c['구현됨(선언)']}(미러 ${c['구현됨(미러)']} · 선언 ${c['구현됨(선언)']}) · 미이식 ${c['미이식']} · **미구현(E버킷) ${c['미구현']}**`
       + ` · superseded ${c['superseded']} · 비화면 ${c['비화면']}`,
     '',
     `**계약 검토** — 미검토 ${rc['미검토']} · 통과 ${rc['통과']} · **통과(테스트 고정) ${rc['통과(테스트 고정)']}** · **충돌 ${rc['충돌']}**`
@@ -982,6 +1076,19 @@ if (isMain(import.meta.url)) {
   // 소멸 조건 축 — **선언 개수를 절대수로**. 미선언을 조용히 0 으로 보이게 하지 않는다.
   // 선언 신선도 — **절대수로**. `note`(review 근거)와 `conflicts[].note`(이력일 수 있다)를 **갈라 찍는다**.
   // 묶임 **후보**(지시 0032 조건 2) — ⓓ **대리 지표라는 사실을 출력에 적는다.**
+  // ★만료 회수(지시 0040 조건 2ⓑ) — **사건형은 기계가 못 본다. 그래서 매 실행 목록으로 낸다.**
+  const ew = expiryWatch(rows);
+  console.log(`만료 감시 — 면제 중 ${ew.event.length + ew.date.length + ew.undeclared.length}건`
+    + ` (사건형 ${ew.event.length} · 날짜형 ${ew.date.length} · **종류 미선언 ${ew.undeclared.length}**)`
+    + ` · **회수됨 ${ew.expired.length}**`);
+  if (ew.event.length) {
+    console.log('  ★**아래 사건이 일어났는지는 기계가 못 본다 — 사람이 봐야 한다.** 일어났으면 `untilMet` 을 적어라:');
+    for (const e of ew.event) console.log(`    ? ${e.art}  until: ${e.until}`);
+  }
+  for (const e of ew.date) console.log(`    · ${e.art}  날짜형 until ${e.until} — 기계가 본다`);
+  for (const e of ew.undeclared) console.log(`    ⚑ ${e.art}  \`untilKind\` 미선언 — 사건형인지 날짜형인지 모르면 회수할 수 없다`);
+  for (const e of ew.expired) console.log(`    ⛔ ${e.art}  **만료 회수됨**(${e.met ? `${e.met.at} · ${e.met.by}` : '날짜 경과'}) — 다시 차단한다`);
+  console.log('  ⚠️ **만료가 회수되면 초록이 빨개진다. 그게 정상이다** — 안 회수하면 면제가 영구 면제가 되고, 영구 면제는 삭제다.');
   const bc = bundleCandidates(rows);
   console.log(`묶임 후보 — 닫힌 이력 ${bc.closedTotal}건 중 **판정 표지 2개 이상 ${bc.candidates}건**`
     + `${bc.overflow ? ` (상한 5 · 미표시 ${bc.overflow})` : ' (상한 5 · 넘침 0)'}`
@@ -996,7 +1103,7 @@ if (isMain(import.meta.url)) {
     + ` · \`closeWhenNone\`(원리적으로 못 봄) ${cw.none} · **미선언 ${cw.undeclared}**`
     + ` · 충족했는데 열림 **${cw.satisfied.length}**`
     + ` · (소급 안 함: 닫힌 이력 ${cw.closedTotal}건 중 선언 ${cw.closedDeclared})`);
-  console.log(`아트보드 ${rows.length} — 구현됨 ${c['구현됨']} · 미이식 ${c['미이식']} · 미구현(E버킷) ${c['미구현']}`
+  console.log(`아트보드 ${rows.length} — 구현됨 ${c['구현됨(미러)'] + c['구현됨(선언)']}(미러 ${c['구현됨(미러)']} · 선언 ${c['구현됨(선언)']}) · 미이식 ${c['미이식']} · 미구현(E버킷) ${c['미구현']}`
     + ` · superseded ${c['superseded']} · 비화면 ${c['비화면']}`);
   for (const f of fails) console.log(`  FAIL ${f}`);
   // ★성공 문구는 **검사한 축을 전부 이름으로** 댄다. 「미등재 0」은 여러 축 중 하나였다(표 ⑩ 재발 차단).
