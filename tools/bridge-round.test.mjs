@@ -166,3 +166,51 @@ test('C7 소급 보정 뒤 — 보고 쪽 형식 지적이 0 이고 남은 것�
   assert.ok(rep.every((i) => ['상태', '닫힘사유'].includes(i.code)),
     `보고 쪽에 내 칸 지적이 남았다: ${[...new Set(rep.map((i) => i.code))]}`);
 });
+
+/* ══ 신설 규율 (2026-08-20 · 지시 0060 조건 3) ═══════════════════════════════
+ * ★**사람의 순서로 지키던 것을 게이트로 옮긴 자리다.** 그래서 검사가 **실제로 잡는지**를
+ *   합성 입력으로 보인다 — 실선언이 다 통과하면 「규율이 섰다」와 「검사가 죽었다」가 같은 초록이다. */
+
+test('C8 ★단조성 — `읽은시각` 이 `발신` 보다 앞서면 잡는다(감독이 어긴 자리)', () => {
+  const a = chainAudit();
+  // 실측 — 소급 면제 안에 **3건**이 있다(0034·0036·0038). 「두 번」이 아니라 세 번이었다.
+  assert.equal(a.exempt.단조성, 3, `단조성 면제 ${a.exempt.단조성}`);
+  // 경계 이후는 강제된다 — 현행 결함 0.
+  assert.equal(a.live.filter((i) => i.code === '단조성').length, 0);
+});
+
+test('C9 ★`읽은지시서` 는 키가 아니라 **값**을 본다 — 바이트·해시 둘', () => {
+  const a = chainAudit();
+  // 신설 규율은 **소급 안 한다** — 대신 **세고 적는다**(안 세면 「안 본 것」과 「없는 것」이 같아진다).
+  assert.ok(a.exempt.지시서해시 > 0 && a.exempt.두해시 > 0, JSON.stringify(a.exempt));
+  assert.equal(a.exemptTotal, a.exempt.단조성 + a.exempt.지시서해시 + a.exempt.두해시);
+  assert.equal(a.live.filter((i) => ['지시서해시', '두해시'].includes(i.code)).length, 0);
+});
+
+test('C10 ★뮤테이션 — 규율 셋이 실제로 잡는다(경계를 낮춰 합성 회차를 통과시킨다)', async () => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'chain-'));
+  const head = (o) => ['---', ...Object.entries(o).map(([k, v]) => `${k}:        ${v}`), '---', '', '# x'].join('\n');
+  try {
+    // seq 9998/9999 — `RULE_SINCE` 위라 신설 규율이 **강제**된다.
+    writeFileSync(join(dir, '9998-order-x.md'), head({ seq: 9998, 방향: 'order', 트랙: '코드', 선행: '—',
+      발신: '2026-08-20T10:00+09:00', 상태: '열림', 닫힘사유: '—', 다음보고: 9999,
+      읽은시각: '2026-08-20T09:00+09:00' }));   // ★거꾸로다
+    writeFileSync(join(dir, '9999-report-x.md'), head({ seq: 9999, 방향: 'report', 트랙: '코드', 선행: 9998,
+      발신: '2026-08-20T11:00+09:00', 상태: '열림', 닫힘사유: '—',
+      읽은지시서: '.Lumi_doc/supervisor/9998-order-x.md' }));   // ★바이트·해시 없음
+    const m = chainAudit(dir);
+    const codes = m.issues.map((i) => i.code);
+    assert.ok(codes.includes('단조성'), `단조성을 못 잡았다: ${codes}`);
+    assert.ok(codes.includes('지시서해시'), `지시서해시를 못 잡았다: ${codes}`);
+    assert.ok(codes.includes('두해시'), `두해시를 못 잡았다: ${codes}`);
+    // 해시 둘을 갖춘 판본은 통과한다 — 좁히다 다 죽이지 않았다.
+    writeFileSync(join(dir, '9999-report-x.md'), head({ seq: 9999, 방향: 'report', 트랙: '코드', 선행: 9998,
+      발신: '2026-08-20T11:00+09:00', 상태: '열림', 닫힘사유: '—',
+      읽은지시서: '.Lumi_doc/supervisor/9998-order-x.md · 1,234 B · sha256 abcdef0123\n              ↳ 채운 뒤 sha256 0123abcdef' }));
+    const ok = chainAudit(dir).issues.map((i) => i.code);
+    assert.ok(!ok.includes('지시서해시') && !ok.includes('두해시'), `과잉 검출: ${ok}`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

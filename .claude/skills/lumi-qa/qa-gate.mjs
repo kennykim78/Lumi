@@ -54,9 +54,9 @@ const JSON_OUT = process.argv.includes("--json");
 
 const results = [];
 const add = (status, name, detail, log) => results.push({ status, name, detail, log });
-function run(cmd, cwd = ROOT) {
+function run(cmd, cwd = ROOT, timeout = 240000) {
   try {
-    const out = execSync(cmd, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 240000 });
+    const out = execSync(cmd, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout });
     return { ok: true, out };
   } catch (e) { return { ok: false, out: `${e.stdout || ""}${e.stderr || ""}` }; }
 }
@@ -139,7 +139,11 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
   if (!real) add("SKIP", "tests", "no test suite yet (see lumi-test)");
   else if (FAST) add("SKIP", "tests", "--fast");
   else {
-    const r = run("npm test --silent");
+    /* ★2026-08-20 — 상한을 **240s → 600s**. 스위트가 실측 **283s**(970 테스트)라 옛 상한에 닿아
+     *   **테스트 축이 「개수 미추출」로 빨개졌다**(통과했는데 시간 때문에). ⚠️ 상한을 늘리는 것은
+     *   느림을 가리는 흔한 수라서 근거를 적는다 — **멈춤은 여전히 잡힌다**(600s 를 넘기면 같은 자리에서
+     *   빨개지고, 그 문구가 「실패」와 「개수 미추출」을 갈라 말한다). 수가 늘면 다시 잰다. */
+    const r = run("npm test --silent", ROOT, 600000);
     /* ★ 대상 N 을 찍는다(2026-08-10) — 그전엔 `passed` 한 낱말뿐이라 **0개를 돌고 exit 0** 인 상태와
      *   776개가 통과한 상태가 **출력에서 같아 보였다.** 검사의 관측 대상이 판정(exit code)뿐이고
      *   모집단은 안 봤다는 뜻이다.
@@ -702,6 +706,8 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       `회차 파일 ${a.files} · 지적 ${a.issues.length}(**소급 제외 ${a.retro}** · 현행 ${a.live.length})`
       + ` · 결번 ${a.missing.length ? a.missing.join(",") : 0}`
       + ` · **안 닫힌 회차 ${a.open.length}**${open ? `(${open})` : ""}`
+      + ` · **신설 규율 면제 ${a.exemptTotal}**(단조성 ${a.exempt.단조성} · 지시서해시 ${a.exempt.지시서해시} · 두해시 ${a.exempt.두해시}`
+      + ` — 소급 안 함 · **세고 적는다**)`
       + ` — 머리 블록만 본다(본문·이행 미검사) · 닫는 것은 감독`);
   } catch (e) { add("FAIL", "round chain", `확인 불가: ${e.message}`); }
 }

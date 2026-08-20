@@ -129,6 +129,20 @@ export const STATES = Object.freeze(['열림', '닫힘', '폐기']);
 /** 이 seq 이하는 지적만 하고 FAIL 로 세지 않는다(0033 이하 · 지시 0034 조건 3ⓒ). */
 export const RETRO_UNTIL = 33;
 
+/* ══ 신설 규율의 소급 경계 (2026-08-20 · 지시 0060 조건 3ⓑ·ⓒ·ⓓ) ═════════════
+ * ★**소급하면 옛 회차가 전부 빨개지고 그건 검사가 아니라 파업이다**(`needleHygiene` 선례).
+ *   대신 **면제 수를 규율별로 찍는다** — 안 찍으면 「안 본 것」과 「없는 것」이 같아진다.
+ *
+ * 규율:
+ *   `단조성`   — `발신` ≤ `읽은시각`. **감독이 두 번 어긴 자리**(`0054`·`0056`·`0058` 의 지어낸 `발신`).
+ *                그래서 사람의 주의가 아니라 **게이트**로 옮긴다.
+ *   `지시서해시` — 보고의 `읽은지시서` 에 **바이트와 sha256 이 실제로 있나**(키 존재만으론 모자랐다).
+ *   `두해시`   — ★**채우기 전 · 채운 뒤 해시 둘 다.** `0055` 는 했고 `0059` 는 못 했다 —
+ *                **그 차이가 사람이면 또 샌다**(지시 0060 §2-②). `읽은시각` 을 채우면 파일이 바뀌므로
+ *                **읽은 판본을 가리키려면 두 값이 필요하다.**
+ */
+export const RULE_SINCE = Object.freeze({ 단조성: 60, 지시서해시: 61, 두해시: 61 });
+
 const headOf = (text) => {
   const m = text.match(/^---\n([\s\S]*?)\n---/);
   return m ? m[1] : '';
@@ -136,6 +150,22 @@ const headOf = (text) => {
 const kv = (head, key) => {
   const m = head.match(new RegExp(`^${key}\\s*:\\s*(.*)$`, 'm'));
   return m ? m[1].trim() : null;
+};
+
+/**
+ * ★한 키의 **여러 줄 값**을 모아 준다 — `읽은지시서` 는 이어지는 들여쓴 줄(`↳ …`)에
+ * **두 번째 해시**를 싣는다. `kv` 는 첫 줄만 보므로 그것만으로는 **있는 값을 없다고 말한다.**
+ */
+const readBlockOf = (head, key) => {
+  const lines = head.split(/\r?\n/);
+  const i = lines.findIndex((l) => new RegExp(`^${key}\\s*:`).test(l));
+  if (i < 0) return '';
+  const out = [lines[i]];
+  for (let j = i + 1; j < lines.length; j += 1) {
+    if (/^\S/.test(lines[j])) break;          // 다음 키가 시작되면 끝
+    out.push(lines[j]);
+  }
+  return out.join(' ');
 };
 
 /** `supervisor/` 의 회차 파일 전건을 읽어 머리 블록을 판정한다. */
@@ -156,7 +186,15 @@ export function chainAudit(dirn = DIR) {
   });
   const bySeq = new Map(docs.map((d) => [d.seq, d]));
   const issues = [];
+  const exemptCount = { 단조성: 0, 지시서해시: 0, 두해시: 0 };
   const add = (seq, code, msg) => issues.push({ seq, code, msg, retro: seq <= RETRO_UNTIL });
+  /** 신설 규율은 **경계 이후만** 강제하고, 그 아래는 **면제로 센다**(ⓓ). */
+  const addSince = (seq, code, msg) => {
+    if (seq < RULE_SINCE[code]) { exemptCount[code] += 1; return; }
+    issues.push({ seq, code, msg, retro: false });
+  };
+  /** `2026-08-20T14:55+09:00` 같은 값에서 비교 가능한 문자열만 뽑는다(시간대 표기는 같다고 본다). */
+  const stamp = (v) => (String(v || '').match(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/) || [null])[0];
 
   for (const d of docs) {
     // ① 필수 키
@@ -183,9 +221,30 @@ export function chainAudit(dirn = DIR) {
       if (!d.다음보고) add(d.seq, '다음보고', `\`${d.file}\` order 인데 \`다음보고:\` 가 없다`);
       else if (!bySeq.has(Number(d.다음보고))) add(d.seq, '다음보고', `\`${d.file}\` 다음보고 \`${d.다음보고}\` 보고가 아직 없다`);
       if (!d.읽은시각 || /수신자가 채운다/.test(d.읽은시각)) add(d.seq, '읽은시각', `\`${d.file}\` \`읽은시각\` 미기입 — **도착했는지 모르는 상태**다`);
+      // ★단조성 — 읽은 시각이 보낸 시각보다 앞설 수 없다(지시 0060 조건 3ⓑ).
+      const sent = stamp(d.발신), read = stamp(d.읽은시각);
+      if (sent && read && read < sent) {
+        addSince(d.seq, '단조성', `\`${d.file}\` **\`읽은시각\`(${read}) 이 \`발신\`(${sent}) 보다 앞선다**`
+          + ' — 둘 중 하나가 관측값이 아니다(★`발신` 은 파일 mtime 으로 재서 적는다)');
+      }
     } else {
       // ⑦ report 전용 — 읽은지시서 · 다음보고 금지(order 전용 키)
       if (!d.읽은지시서) add(d.seq, '읽은지시서', `\`${d.file}\` report 인데 \`읽은지시서:\` 가 없다(경로·바이트·sha256)`);
+      else {
+        // ★키가 있는 것과 **값이 있는 것**은 다르다 — 바이트·해시를 실제로 든 것만 센다.
+        const block = readBlockOf(d.head, '읽은지시서');
+        const hashes = block.match(/sha256\s+([0-9a-f]{8,})/g) || [];
+        // ⚠️ `B` 뒤에 낱말 경계를 쓸 때 **`\b` 를 셸 heredoc 으로 써 넣지 마라** — 리터럴 백스페이스(0x08)가 되어
+        //   **조용히 안 맞는다**(실측: 면제가 15 대신 29 로 부풀었다). 이 저장소 **두 번째** 실물이다.
+        if (!/\d[\d,]*\s*B(?![A-Za-z])/.test(block) || !hashes.length) {
+          addSince(d.seq, '지시서해시', `\`${d.file}\` \`읽은지시서\` 에 **바이트나 sha256 이 없다** — 판본을 못 가린다`);
+        }
+        // ★두 해시 — `읽은시각` 을 채우면 파일이 바뀐다. **채우기 전 · 채운 뒤 둘 다** 있어야 판본이 특정된다.
+        if (hashes.length < 2) {
+          addSince(d.seq, '두해시', `\`${d.file}\` \`읽은지시서\` 에 sha256 이 ${hashes.length}개다`
+            + ' — **채우기 전 · 채운 뒤 둘 다** 적어라(0055 는 했고 0059 는 못 했다)');
+        }
+      }
       if (d.다음보고) add(d.seq, '키오용', `\`${d.file}\` report 에 \`다음보고:\` 가 있다 — order 전용 키다(§2)`);
     }
   }
@@ -243,7 +302,8 @@ export function chainAudit(dirn = DIR) {
   const live = notRetro.filter((i) => !isInFlight(i));
   // 「진행 중」인 회차는 **안 닫힌 것이 정상**이다 — 그 사실을 열림 목록에도 들려 보낸다.
   const openWithFlag = open.map((d) => ({ ...d, inFlight: inFlightSeqs.has(d.seq) }));
-  return { files: docs.length, issues, live, inFlight,
+  return { files: docs.length, issues, live, inFlight, exempt: exemptCount,
+    exemptTotal: Object.values(exemptCount).reduce((a, b) => a + b, 0),
     retro: issues.length - notRetro.length,
     missing, reserved, open: openWithFlag, openInFlight: openWithFlag.filter((d) => d.inFlight).length,
     inFlightSeqs: [...inFlightSeqs], docs };
