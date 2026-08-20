@@ -1,11 +1,24 @@
 /**
- * **컴프 재임포트** — 사람은 **파일만 놓는다** (2026-08-20 신설 · 지시 0062 조건 2).
+ * **컴프 재임포트** — ★**Claude Code 가 라이브에서 가져온다. 사람은 확인만 한다.**
+ *   (2026-08-20 신설 · 지시 0062 조건 2 → **전제 정정** · 지시 0064 조건 3)
  *
  * ★**왜** — 재임포트는 지금까지 **사람 손의 절차**였다: 백업 뜨고 · 이름 바꾸고 · 바이트 적고 ·
  *   예측과 대조하고 · 니들 다시 재고 · 게이트 돌리고. **순서가 여섯이면 사람은 언젠가 하나를 뺀다**
  *   (`0059` 의 「해시 먼저」가 그렇게 샜다). ★**사람의 순서로 지키는 절차는 게이트로 옮긴다.**
  *
- * ⓐ 입력 — `_comp-import/` 의 **정본이 아닌 새 `.dc.html`**(인자 우선 · 없으면 자동 탐색).
+ * ⚠️⚠️ **1판의 전제가 틀렸다**(2026-08-20 · 사용자 정정 · 실측으로 뒤집혔다):
+ *   1판은 「**사람은 파일만 놓는다**」였다. 그런데 **라이브 재임포트는 늘 Claude Code 가 해 왔고**,
+ *   실제로 **가져올 수 있었다.** 그날 그 자리에서 이렇게 돌았다:
+ *     ① `mcp__claude_design__list_files` → 라이브 `Yeona Redesign.dc.html` **437,246 B** · etag 확인
+ *     ② `mcp__claude_design__read_file` **4창**(offset/limit · 256 KiB 캡) → 도구 결과가 디스크에 저장됨
+ *     ③ 창을 이어 붙이고 **엔티티 되돌리기**(`&lt;`·`&gt;` → `&amp;` **마지막**)
+ *     ④ ★**바이트가 라이브 값과 일치하는지 검증** — 안 맞으면 **쓰지 않는다**(`verifyAssembly`)
+ *     ⑤ 그 파일을 이 도구에 넘긴다 → 백업·교체·회계·예측 대조·니들·게이트
+ *   ★**「사람 몫」이라고 적어 둔 자리는 도구가 늘면 다시 확인한다** — 그 미확인이 재임포트를 며칠 묶었다.
+ *
+ * **사람이 하는 일** — ①이 가리키는 프로젝트가 맞는지 확인 · 결과를 읽는 것. **파일을 놓지 않아도 된다.**
+ *
+ * ⓐ 입력 — `_comp-import/` 의 **정본보다 새로 놓인 `.dc.html`**(인자 우선 · 없으면 자동 탐색).
  *    ★**없으면 조용히 성공하지 않는다** — `exit 1` + 「새 export 없음」. 이 회차 주제의 사촌이다
  *    (아무 일도 안 하고 초록이면 「했다」와 구별이 안 된다).
  * ⓑ 정본을 `live-Yeona-Redesign.<MMDD>-backup.dc.html` 로 **먼저** 뜬다(같은 이름이면 덮지 않고 접미 `-2`…).
@@ -57,6 +70,34 @@ export const PREDICTIONS = Object.freeze([
     gone: ['민수님이 제일 늦게 자요'], came: ['이 중 한 명은 제일 늦게 자요'] },
 ]);
 
+/**
+ * ★**조립본 검증 — 바이트가 라이브 값과 다르면 쓰지 않는다**(2026-08-20 · 지시 0064 조건 3ⓑ).
+ *
+ * 창을 이어 붙이는 일은 「문자열을 구조로 해석하는 코드」다 — 래퍼 한 줄·엔티티 하나·끝 개행 하나가
+ * 어긋나면 **결과는 나오고 바이트만 틀린다.** ★이 검증이 실제로 그 자리에서 일했다:
+ * 「개행 없이」 437,245 · 「끝 개행 하나」 **437,246** → 뒤를 골랐다.
+ *
+ * @param {string} text 조립본
+ * @param {number} expectBytes 라이브가 말한 바이트(`list_files` 의 `size`)
+ * @param {number} [expectLines] 라이브가 말한 줄수(`read_file` 의 `total_lines`)
+ * @returns {{ok:boolean, bytes:number, lines:number, why?:string}}
+ */
+export function verifyAssembly(text, expectBytes, expectLines = null) {
+  const bytes = Buffer.byteLength(text, 'utf8');
+  const lines = text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
+  if (bytes !== expectBytes) {
+    return { ok: false, bytes, lines, why: `바이트 불일치 — 조립 ${bytes.toLocaleString('en-US')} ≠ 라이브 ${expectBytes.toLocaleString('en-US')}` };
+  }
+  if (expectLines !== null && lines !== expectLines) {
+    return { ok: false, bytes, lines, why: `줄수 불일치 — 조립 ${lines} ≠ 라이브 ${expectLines}` };
+  }
+  return { ok: true, bytes, lines };
+}
+
+/** MCP 창의 엔티티 되돌리기 — ★`&amp;` 를 **마지막에** 푼다(먼저 풀면 `&amp;lt;` 가 `<` 로 잘못 접힌다). */
+export const decodeEntities = (s) => String(s)
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
 /** 스냅샷 한 판본의 회계 — 아트보드별 텍스트를 들고 있어야 「예상 밖 변화」를 셀 수 있다. */
 export function measure(src) {
   const ids = artboardIds(src);
@@ -102,6 +143,29 @@ export function unexpectedChanges(before, after, preds = PREDICTIONS) {
   }
   for (const id of before.byArt.keys()) if (!after.byArt.has(id)) out.removed.push(id);
   return out;
+}
+
+/**
+ * ★**예측표는 「내가 방금 요청한 것」이 아니라 「도착할 수 있는 것 전부」여야 한다**
+ *   (2026-08-20 · 지시 0064 조건 3ⓓ · 실측이 시켰다).
+ *
+ * 2026-08-20 재임포트에서 **예상 밖 3장**(`13a`·`13f`·`3c`)이 나왔다. 셋 다 **§RC10 ①②③·RC8-1** 의
+ * 산출물 — 즉 **재임포트 대기 목록에 있던 것**이었다. 내 예측표는 **직전 회신(R4)만** 덮고 있었다.
+ * → **대기 목록의 모든 앵커가 예측표에 있는지** 기계가 본다. 없으면 「예측 미등재」로 찍는다.
+ *
+ * ⚠️ 이 검사는 **앵커(아트보드)** 단위다 — 「그 장이 바뀔 것」까지만 말하고 **무엇이 바뀔지는 모른다.**
+ */
+export async function predictionCoverage(preds = PREDICTIONS) {
+  const rp = await import('./request-probe.mjs');
+  const live = existsSync(join(IMPORT_DIR, CANON)) ? readFileSync(join(IMPORT_DIR, CANON), 'utf8') : '';
+  const waiting = rp.awaitingReimport(rp.activeOf(rp.probe(live)));
+  const covered = new Set(preds.map((p) => p.art));
+  const rows = waiting.map((r) => {
+    const m = String(r.anchor || '').match(/id="([^"]+)"/);
+    const art = m ? m[1] : null;
+    return { id: r.id, art, covered: art ? covered.has(art) : false };
+  });
+  return { waiting: rows.length, missing: rows.filter((r) => !r.covered), rows };
 }
 
 /** 니들 7건(R4 계열)의 판정 — 재임포트 전후로 나란히 든다. */
@@ -184,9 +248,16 @@ if (isMain(import.meta.url)) {
     }
     if (!fresh) {
       // ★조용히 성공하지 않는다 — 「아무 일도 안 했다」와 「했다」가 같은 초록이면 안 된다.
-      console.error('⛔ **새 export 없음** — `_comp-import/` 에 정본 말고 다른 `.dc.html` 이 없다.');
-      console.error(`   사람이 할 일은 하나다: 새 export 를 \`_comp-import/\` 에 놓는다(이름 아무거나 · \`${CANON}\` 만 피한다).`);
-      console.error('   그다음 `node tools/comp-reimport.mjs` — 백업·교체·회계·예측 대조·니들·게이트는 도구가 한다.');
+      console.error('⛔ **새 export 없음** — `_comp-import/` 에 정본보다 새로 놓인 `.dc.html` 이 없다.');
+      console.error('   ★**라이브에서 가져와라 — 사람이 놓기를 기다리지 마라**(2026-08-20 전제 정정):');
+      console.error('     ① `mcp__claude_design__list_files` 로 라이브 크기·etag 확인');
+      console.error('     ② `read_file` 창(offset/limit)으로 받아 이어 붙이고 엔티티 되돌리기(`&amp;` 는 마지막)');
+      console.error(`     ③ ★\`verifyAssembly(text, size, lines)\` 로 **바이트 일치 확인** — 안 맞으면 쓰지 마라`);
+      console.error(`     ④ \`_comp-import/\` 에 아무 이름으로 저장(\`${CANON}\` 만 피한다) → 이 도구를 다시 돌린다`);
+      const pc = await predictionCoverage();
+      console.error(`   ▸ 재임포트 대기 ${pc.waiting}건 · **예측 미등재 ${pc.missing.length}**`
+        + `${pc.missing.length ? `(${pc.missing.map((r) => `${r.id}→${r.art || '앵커없음'}`).join(' · ')})` : ''}`
+        + ' — ★예측표는 **도착할 수 있는 것 전부**여야 한다');
       process.exit(1);
     }
 

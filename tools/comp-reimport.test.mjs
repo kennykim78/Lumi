@@ -12,6 +12,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { measure, checkPredictions, unexpectedChanges, backupName, findNewExport,
+  verifyAssembly, decodeEntities, predictionCoverage,
   PREDICTIONS, IMPORT_DIR, CANON } from './comp-reimport.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -96,6 +97,56 @@ test('R6 백업 이름은 **덮지 않는다** · 예측 7자리가 실재한다
     assert.ok(p.art && p.what);
     assert.ok(p.gone.length + p.came.length > 0, `${p.id}: 검사할 문자열이 없다 — 그건 예측이 아니라 감상이다`);
   }
+});
+
+test('R8 ★조립본 검증 — 바이트가 라이브와 다르면 **쓰지 않는다**(조건 3ⓑ)', () => {
+  /* ★이 검증이 2026-08-20 재임포트에서 **그 자리에서 일했다**:
+   *   「개행 없이」 437,245 · 「끝 개행 하나」 **437,246** → 뒤를 골랐다. 한 바이트가 갈랐다. */
+  const body = 'a\nb\nc';
+  assert.equal(verifyAssembly(body, 5).ok, true);
+  assert.equal(verifyAssembly(body, 6).ok, false);
+  assert.match(verifyAssembly(body, 6).why, /바이트 불일치/);
+  // 줄수도 같이 본다(라이브가 `total_lines` 를 준다).
+  assert.equal(verifyAssembly(body, 5, 3).ok, true);
+  assert.equal(verifyAssembly(body, 5, 4).ok, false);
+  assert.match(verifyAssembly(body, 5, 4).why, /줄수 불일치/);
+  // 끝 개행이 있어도 줄수는 3 이다(마지막 빈 줄을 세지 않는다).
+  assert.equal(verifyAssembly('a\nb\nc\n', 6, 3).ok, true);
+  // ★엔티티는 `&amp;` 를 **마지막에** 푼다 — 먼저 풀면 `&amp;lt;` 가 `<` 로 잘못 접힌다.
+  assert.equal(decodeEntities('&lt;div&gt;'), '<div>');
+  assert.equal(decodeEntities('&amp;lt;'), '&lt;', '이 한 줄이 순서를 잠근다');
+  assert.equal(decodeEntities('예나 &amp;amp; 지훈'), '예나 &amp; 지훈', '원문의 `&amp;` 가 그대로 살아야 한다');
+});
+
+test('R9 ★예측표는 「도착할 수 있는 것 전부」다(조건 3ⓓ)', { skip: MISSING }, async () => {
+  /* 2026-08-20 재임포트의 **예상 밖 3장**(13a·13f·3c)은 전부 **재임포트 대기 목록**에 있던 것이었다 —
+   * 내 예측표가 「직전 회신」만 덮었기 때문이다. 이제 **대기 목록의 앵커가 예측표에 있는지** 기계가 본다. */
+  const pc = await predictionCoverage();
+  assert.equal(pc.missing.length, 0, `예측 미등재: ${pc.missing.map((r) => `${r.id}→${r.art}`).join(', ')}`);
+  // 뮤테이션 — 예측표를 비우면 대기 항목이 전부 미등재로 떠야 한다(대기가 있을 때만 의미 있는 검사다).
+  const empty = await predictionCoverage([]);
+  assert.equal(empty.missing.length, empty.waiting,
+    '대기 목록이 0 이면 이 뮤테이션은 0 == 0 이라 아무것도 못 본다 — 그 사실을 여기 적어 둔다');
+});
+
+test('R10 ★예측 「맞음」 가지가 실제로 돈 기록(조건 3ⓒ) — 0063 이 초행길이라 적었다', { skip: MISSING }, () => {
+  /* `0063` 은 「예측 대조가 **「맞음」으로 나오는 경로는 한 번도 안 돌아 봤다**」고 적었다.
+   * 2026-08-20 재임포트에서 **7/7 맞음**으로 돌았다. ★그 실행을 **합성으로 고정**한다 —
+   * 실물 전후 스냅샷은 백업이 사라지면 못 만들지만, **판정 함수의 「맞음」 가지**는 여기서 영원히 돈다. */
+  /* ⚠️ **장 하나에 예측이 둘 있다**(`14a` P5·P6 · `14b` P1·P2) — 장별로 **합쳐서** 만들어야 한다.
+   *   1판이 `new Map(...map)` 로 만들어 뒤엣것이 앞엣것을 덮었고, 그래서 「맞음」이 안 나왔다. */
+  const merge = (pick) => {
+    const m = new Map();
+    for (const p of PREDICTIONS) m.set(p.art, `${m.get(p.art) || ''} ${pick(p).join(' ')}`.trim());
+    return { byArt: m };
+  };
+  const before = merge((p) => [...p.gone, '옛 문구']);
+  const after = merge((p) => p.came);
+  const checks = checkPredictions(before, after);
+  assert.equal(checks.length, 7);
+  assert.deepEqual(checks.filter((c) => c.verdict !== '맞음'), [], '전부 맞음이어야 한다');
+  // ★「원래도 없던 것」 칸이 이 경로에서는 비어 있어야 한다(옛 문구를 실제로 넣었으므로).
+  for (const c of checks) assert.ok(!/원래도 없던 것/.test(c.detail || ''), `${c.id}: ${c.detail}`);
 });
 
 test('R7 회계 — 현 정본을 재면 아트보드·노드 수가 실측과 맞는다', { skip: MISSING }, () => {
