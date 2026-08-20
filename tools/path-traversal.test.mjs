@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { traversal, injectDateExemption } from './path-traversal.mjs';
+import { traversal, injectDateExemption, injectEventExemption, injectAnchorFailure, injectStandingMachine,
+  callersOf, BRANCH_KIND } from './path-traversal.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const MISSING = !existsSync(join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html')) && '컴프 스냅샷 부재';
@@ -25,10 +26,64 @@ test('P1 두 축을 나란히 든다 — 유닛 ↔ 실데이터', { skip: MISSI
   const first = t.paths.filter((p) => p.firstTime);
   assert.ok(first.length >= 3, `초행길 ${first.length}`);
   assert.ok(first.some((p) => p.id === 'expiry:날짜 비교'), '0053 이 지목한 그 경로가 목록에 있어야 한다');
-  // ★유닛도 실데이터도 없는 자리가 하나 있다 — 갈라 놓지 않으면 「유닛 있음」에 섞인다.
+  // ★2026-08-20(지시 0056 조건 2ⓐ·ⓓ) — **「유닛 없음」 칸은 유지하되 값이 0 이 됐다.**
+  //   `standing:기계 판정` 에 유닛을 붙였다(P5). ★**칸을 지우지 않는다** — 0 을 찍는 것과
+  //   칸이 없는 것은 다르다(이번 회차에 그 칸이 처음 무엇을 보여줬다).
   const noUnit = t.paths.filter((p) => !p.unit);
-  assert.equal(noUnit.length, 1);
-  assert.equal(noUnit[0].id, 'standing:기계 판정');
+  assert.equal(noUnit.length, 0, `유닛 없는 경로: ${noUnit.map((p) => p.id).join(', ')}`);
+  assert.ok(t.paths.every((p) => typeof p.unit === 'boolean'), '「유닛 없음」 칸 자체는 유지된다');
+});
+
+test('P5 ★`standing.machine` 가지 — 유닛이 없던 자리(조건 2ⓐ)', { skip: MISSING }, async () => {
+  const r = await injectStandingMachine();
+  // 실선언에는 `machine:true` 가 0건이다 — 그래서 초행길이었다.
+  assert.equal(r.before.machineSeen, 0, '실선언에 기계 판정이 있으면 이 테스트의 전제가 바뀐다');
+  assert.equal(r.after.machineSeen, 1, '`machine:true` 가 기계 칸으로 간다');
+  assert.equal(r.after.proxied, r.before.proxied, '대리 지표 칸으로 새면 두 칸이 안 갈린다');
+  assert.equal(r.after.blind, r.before.blind, '「원리적으로 못 봄」 칸으로도 새면 안 된다');
+  // ★★**적기만 하는 결함**(조건 2ⓒ) — 「기계가 본다」는 선언인데 **평가하는 코드가 없다**.
+  //   지금 상태를 **잠근다**: 누가 구현하면 이 단언이 깨지고, 그때 이 주석을 지우면 된다.
+  assert.equal(r.verified, false, '기계 판정이 구현되면 이 줄을 갱신하라 — 지금은 세기만 한다');
+  assert.equal(r.defects.length, 1, `결함은 그 한 건뿐이어야 한다: ${r.defects.join(' / ')}`);
+});
+
+test('P6 합성 대조군 — 사건형 면제와 회수(조건 2ⓒ)', { skip: MISSING }, async () => {
+  const r = await injectEventExemption('2026-08-20');
+  assert.equal(r.after.event.length - r.before.event.length, 1, '미도래 사건형은 감시 목록에 남는다');
+  assert.equal(r.after.expired.length - r.before.expired.length, 1, '`untilMet` 선언은 회수된다');
+  assert.deepEqual(r.defects, [], '결함이 나오면 고치지 말고 적는다 — 실측 0');
+});
+
+test('P7 합성 대조군 — 앵커 실패는 **판정하지 않는다**(표 ㉓ · 조건 2ⓒ)', { skip: MISSING }, async () => {
+  const r = await injectAnchorFailure();
+  const [absentAnchor, noAnchor, absentExpect] = r.rows;
+  assert.equal(absentAnchor.anchored, false);
+  assert.equal(absentAnchor.met, false, '앵커가 없으면 판정하지 않는다(대상 부재 ≠ 조건 미충족)');
+  // ★「앵커를 안 걸었다」와 「앵커가 없다」는 다른 값이다 — 섞이면 표 ㉓ 이 무너진다.
+  assert.equal(noAnchor.anchored, null);
+  assert.equal(noAnchor.met, true, '앵커 없는 전역 계측은 니들만 본다');
+  // ★원 사고의 모양 — `absent` 기대인데 대상이 통째로 없으면 **초록이 되면 안 된다**.
+  assert.equal(absentExpect.met, false);
+  assert.deepEqual(r.defects, []);
+});
+
+test('P8 ★죽음 ↔ 미도달을 가른다 — 잣대 둘(호출자 · 합성 발화)(조건 2ⓑ)', { skip: MISSING }, async () => {
+  // 잣대 자신의 뮤테이션 대조 — **자기 파일 안의 호출과 멤버 호출을 센다**(1판이 둘 다 놓쳐 0 이 나왔다).
+  const cs = callersOf('expiryWatch');
+  assert.ok(cs.length > 0, '호출자 0 이면 잣대를 먼저 연다');
+  assert.ok(cs.some((c) => c.startsWith('tools/comp-coverage-matrix.mjs')), '자기 파일 안의 CLI 호출도 호출이다');
+  assert.ok(cs.some((c) => c.startsWith('tools/path-traversal.mjs')), '`m.expiryWatch(` 멤버 호출도 호출이다');
+  // 없는 이름은 0 — 잣대가 아무거나 세지 않는다.
+  assert.deepEqual(callersOf('이런함수는없다zz9'), []);
+
+  const t = await traversal();
+  const first = t.paths.filter((p) => p.firstTime);
+  assert.ok(first.length >= 4, `초행길 ${first.length}`);
+  for (const p of first) assert.ok(Object.values(BRANCH_KIND).includes(p.kind), `${p.id}: 분류가 없다`);
+  // 실데이터가 지난 경로는 이 분류를 달지 않는다(살아 있는 것을 죽음/미도달로 부르지 않는다).
+  for (const p of t.paths.filter((x) => !x.firstTime)) assert.equal(p.kind, null);
+  // 지금 실측 — 죽음 0 · 미도달 4. **죽음이 생기면 그건 지울 후보다**(그때 이 줄이 깨진다).
+  assert.equal(t.paths.filter((p) => p.kind === BRANCH_KIND.DEAD).length, 0);
 });
 
 test('P2 ★합성 대조군 — 날짜 비교 경로가 실제로 돈다(조건 2ⓐ·ⓑ)', { skip: MISSING }, async () => {
