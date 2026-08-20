@@ -615,10 +615,42 @@ export const WAVE_ARTBOARDS = {
   R1: ['13d'],
   R2: ['13a', '13b', '13c', '13e'],
   R3: ['13f', '13g'],
-  R4: ['14a', '14b', '14c', '14g'],
+  // ★2026-08-20(지시 0058 §1 · 감독 판정) — **합류 3부작을 R6 → R4 로 옮겼다.** 근거는 `WAVE_MOVES_RESOLVED`.
+  R4: ['14a', '14b', '14c', '14g', '13j', '13k', '14h'],
   R5: ['13h', '13i'],
-  R6: ['13j', '13k', '14h', '14d', '14e', '14f', '14i', '14j'],
+  R6: ['14d', '14e', '14f', '14i', '14j'],
 };
+
+/**
+ * ★**웨이브 이동 이력** — 수가 바뀌어도 **근거는 안 지운다**(`WAVE_CONFLICTS_RESOLVED` 선례).
+ *
+ * ★**축이 하나 늘었다** — `14f` 는 **동작**으로 갈렸고(`0048`), 이 셋은 **인용 의존**으로 갈렸다:
+ *   **웨이브 순서를 정하는 것은 동결의 주제어가 아니라 「누가 누구의 산출물을 물고 있나」다.**
+ *
+ * ⚠️ **어림이다**(조건 2ⓑ) — 이름·수 일치는 **강한 정황이지 인용 선언이 아니다.**
+ *   컴프 어디에도 「이 화면은 `14h` 를 받는다」는 표시가 없다. 뒤집을 재료가 오면 다시 연다.
+ */
+export const WAVE_MOVES_RESOLVED = Object.freeze([
+  {
+    arts: ['13j', '13k', '14h'],
+    was: 'R6',
+    now: 'R4',
+    by: '지시 0058 §1 (감독 판정 · 2026-08-20)',
+    axis: '인용 의존',
+    evidence: [
+      '인원수 — `14a` 「케미 보드 · 5명」 ↔ `14h` 「함께 있는 사람 5명」 (**같은 수**)',
+      '이름 — `14b`·`14c` 「민수님이」 · `14g` 「민수」 ↔ `14h` 로스터 「민수」 (**같은 이름**)',
+      'R4 4장(`14a`·`14b`·`14c`·`14g`)에 **로스터 UI 는 0장** — 참여자를 만들지 않고 인용한다(`0057 §2` 실측)',
+    ],
+    approximate: true,
+    caveat: '인용 선언이 아니라 **문자열 일치**다. 그리고 데모 이름은 아트보드 39/71 장에 퍼져 있어 '
+      + '**예시 재사용 습관**과 구별되지 않는다(`tools/citation-deps.mjs` 실측 · 감독 예상 「가」).',
+    counterEvidence: [
+      '`14d`(R6)도 **이름 칩 로스터**를 갖는다 — 예나·민수·지훈·소라·**현우**. 「이름을 만드는 화면은 합류 3부작뿐」이 아니다',
+      '`13f`(R3)가 **예나·지훈**을 예시 인물로 쓴다 — 로스터가 없는 2인 화면인데도 같은 이름이다',
+    ],
+  },
+]);
 
 /* ══ 웨이브 불일치 등재 (2026-08-19 · 지시 0040 조건 5 → 0048 §1 에서 해소) ══════
  * ★**정본을 정하지 않는다 — 감독 판단이다.** 그 판단이 `0048 §1` 에 왔다:
@@ -668,10 +700,17 @@ export const WAVE_DECL_GAPS = Object.freeze([
  */
 export function codeOnlyGaps(cap = DECL_GAP_CAP) {
   const out = [];
-  for (const w of WAVE_RATIONALE_UNKNOWN) {
+  // ★2026-08-20(지시 0058 조건 2ⓓ) — **판정을 받은 자리는 웨이브가 바뀌어도 장부에서 안 사라진다.**
+  //   `13j`·`13k`·`14h` 를 R6 → R4 로 옮기자 파생 규칙(`UNKNOWN` 웨이브만 훑기)이 셋을 **통째로 지웠다**.
+  //   발주는 「자리만 옮김 · **공백은 남는다**」였다 — 파생이 그 말을 어긴 것이라 규칙을 넓혔다.
+  const waves = [...new Set([...WAVE_RATIONALE_UNKNOWN,
+    ...Object.keys(WAVE_GAP_VERDICTS).map((a) => waveOf(a)).filter(Boolean)])];
+  for (const w of waves) {
     const known = WAVE_RATIONALE_KNOWN[w] || [];
     for (const art of (WAVE_ARTBOARDS[w] || [])) {
       if (known.includes(art)) continue;
+      // 판정 이력이 없고 그 웨이브가 「근거 미상」도 아니면 공백이 아니다(옮겨 온 웨이브의 원주민).
+      if (!WAVE_RATIONALE_UNKNOWN.includes(w) && !WAVE_GAP_VERDICTS[art]) continue;
       const v = WAVE_GAP_VERDICTS[art] || null;
       out.push({ wave: w, art, side: '코드에만 있다', verdict: v ? v.verdict : null, judgment: v,
         note: `\`${w}\` 에 선언됐으나 동결 웨이브 표가 이 아트보드를 짚지 않았다(주제만 있다)`
@@ -729,19 +768,24 @@ export const WAVE_GAP_VERDICTS = Object.freeze({
     why: 'Event 3종은 **진행 이벤트**이지 진단이 아니다 — 동결 `:188` 에 그 동작이 없다',
     pairedWith: '14d', pairWhy: '「기존 Event(`14d`) 그린 계열 재사용」 — **`14d` 와 같은 웨이브여야 한다**',
   },
+  // ★2026-08-20(지시 0058 §1) — 보류 3건 **판정 완료**. **자리만 R4 로 옮겼고 공백은 그대로다**
+  //   (동결이 여전히 이 셋을 아트보드 수준으로 안 짚는다 — 옮긴 것은 웨이브지 근거가 아니다).
   '13j': {
-    verdict: '보류', by: '지시 0056 §2 (감독 판정 · 2026-08-20)',
-    why: '★**순서 역전 의심** — 합류 3부작은 **그룹 판이 서는 일**인데, R4 `:186` 「G-2 **전원** 예측 루프」는 '
-      + '**판이 이미 서 있는 것**을 전제한다. R6 선언이 맞다면 R4 가 참여자 없이 도는 셈이다',
-    tension: '⚠️ 컴프의 **「코드 4B2K」·「방」** ↔ 동결 `:186` **「서버 0」** — 같은 자리에 모인 판의 식별자일 수도, 원격 방일 수도 있다. **여기서 정하지 않는다**',
+    verdict: '확정·근거미상', by: '지시 0058 §1 (감독 판정 · 2026-08-20 · 인용 의존 축)',
+    why: '**순서 역전 확정** — R4 는 참여자를 만들지 않고 인용한다(「5명」·「민수」 두 자리 · R4 에 로스터 UI 0장). '
+      + '합류 3부작이 R4 보다 앞이므로 **R6 → R4**. 동결은 여전히 안 짚는다 → **공백은 남는다**',
+    moved: 'R6 → R4', approximate: '인용 선언이 아니라 문자열 일치다(`WAVE_MOVES_RESOLVED.caveat`)',
+    tension: '⚠️ 컴프의 **「코드 4B2K」·「방」** ↔ 동결 `:186` **「서버 0」** ↔ `api/room.php` **6자리 숫자** — **셋이 다르다**. **Kenny 확인 대기**(제품 범위 물음)',
   },
   '13k': {
-    verdict: '보류', by: '지시 0056 §2 (감독 판정 · 2026-08-20)',
-    why: '합류 3부작(4소스 합류 → 취향 시트 → 로스터 배지)의 한 장 — **순서 역전 의심**(위와 같은 사유)',
+    verdict: '확정·근거미상', by: '지시 0058 §1 (감독 판정 · 2026-08-20 · 인용 의존 축)',
+    why: '합류 3부작(4소스 합류 → 취향 시트 → 로스터 배지)의 한 장 — 같은 사유로 **R6 → R4**. 공백은 남는다',
+    moved: 'R6 → R4', approximate: '위와 같다',
   },
   '14h': {
-    verdict: '보류', by: '지시 0056 §2 (감독 판정 · 2026-08-20)',
-    why: '합류 3부작의 한 장 — **순서 역전 의심**(위와 같은 사유)',
+    verdict: '확정·근거미상', by: '지시 0058 §1 (감독 판정 · 2026-08-20 · 인용 의존 축)',
+    why: '합류 3부작의 한 장 — 「5명」·「민수」를 **만드는** 자리다(R4 가 그것을 인용한다) → **R6 → R4**. 공백은 남는다',
+    moved: 'R6 → R4', approximate: '위와 같다',
   },
 });
 
@@ -1338,8 +1382,20 @@ export function standingAudit(rows, live) {
     for (const k of (r.conflicts || [])) {
       if (!k.standing) continue;
       const s = k.standing;
+      // ★★2026-08-20(지시 0058 조건 5 · **ⓑ 를 골랐다**) — 「기계가 본다」는 **선언인데 보는 코드가 없었다.**
+      //   실선언이 0건이라 거짓 초록은 아니었지만 **첫 실선언이 오는 순간 조용히 통과**한다.
+      //   ★**일반 평가기를 지금 만들지 않는다** — 무엇을 볼지 모르는 채 껍데기를 만드는 것이
+      //   바로 이 결함의 재발이다(조건마다 볼 것이 다르다). → **선언을 막는다.**
+      //   `machine: true` 는 **그 조건을 실제로 보는 `check(live)`** 를 동반해야 한다. 없으면 **터진다.**
+      //   「모르면 터진다」가 기본값이고, **터지게 만들면 검사가 필요 없어진다.**
+      if (s.machine && typeof s.check !== 'function') {
+        throw new Error(`standingAudit: \`${r.art}\` 상시 조건이 \`machine: true\` 인데 **보는 코드(\`check\`)가 없다**`
+          + ` — 조건 「${s.condition}」 · 「기계가 본다」는 선언은 **평가기를 동반해야 한다**`
+          + '(대리 지표면 `proxy`, 원리적으로 못 보면 둘 다 비워라)');
+      }
       if (s.machine) machineSeen += 1; else if (s.proxy) proxied += 1; else blind += 1;
       let held = null;
+      if (s.machine) held = !!s.check(live);   // ★이제 실제로 본다
       if (s.proxy && typeof live === 'string') {
         const v = evalCloseWhen(s.proxy, live);
         held = v.anchored === false ? null : v.ok;

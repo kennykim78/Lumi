@@ -19,6 +19,7 @@ import {
   staleDeclAudit, bundleCandidates, expiryWatch, exemptionExpired,
   WAVE_CONFLICTS, WAVE_CONFLICTS_RESOLVED, WAVE_DECL_GAPS, WAVE_RATIONALE_UNKNOWN, WAVE_RATIONALE_KNOWN,
   rootCounts, waveStatus, standingAudit, declGaps, codeOnlyGaps, DECL_GAP_CAP, WAVE_GAP_VERDICTS,
+  WAVE_MOVES_RESOLVED,
 } from './comp-coverage-matrix.mjs';
 import { artboardIds, badgeIdentity } from './comp-mirror-diff.mjs';
 import { REQUESTS } from './request-probe.mjs';
@@ -555,9 +556,18 @@ test('X4 웨이브 불일치가 해소돼도 근거는 안 지운다 — 그리�
   assert.ok(c.frozenCite && c.compCite, '양쪽 원문이 없으면 이력이 아니다');
   assert.match(c.by, /0048/);
   // 멤버십이 실제로 옮겨졌다 — 등재만 하던 옛 규율과 갈리는 지점이다.
-  assert.deepEqual(WAVE_ARTBOARDS.R4, ['14a', '14b', '14c', '14g']);
+  // ★2026-08-20(지시 0058 §1) — 합류 3부작이 **R6 → R4** 로 옮겨 갔다(인용 의존 축).
+  assert.deepEqual(WAVE_ARTBOARDS.R4, ['14a', '14b', '14c', '14g', '13j', '13k', '14h']);
   assert.ok(WAVE_ARTBOARDS.R6.includes('14f'));
-  assert.equal(WAVE_ARTBOARDS.R6.length, 8);
+  assert.equal(WAVE_ARTBOARDS.R6.length, 5);
+  // 이동 이력은 **수가 바뀌어도 근거를 안 지운다**(WAVE_CONFLICTS_RESOLVED 선례).
+  assert.equal(WAVE_MOVES_RESOLVED.length, 1);
+  assert.deepEqual(WAVE_MOVES_RESOLVED[0].arts, ['13j', '13k', '14h']);
+  assert.equal(WAVE_MOVES_RESOLVED[0].was, 'R6');
+  assert.equal(WAVE_MOVES_RESOLVED[0].now, 'R4');
+  assert.equal(WAVE_MOVES_RESOLVED[0].approximate, true, '★어림이라고 적혀 있어야 한다(인용 선언이 아니다)');
+  assert.ok(WAVE_MOVES_RESOLVED[0].evidence.length >= 3, '인용 근거 3줄');
+  assert.ok(WAVE_MOVES_RESOLVED[0].counterEvidence.length >= 2, '★반대 재료도 같이 남긴다(14d 로스터·13f 예시 이름)');
   // 근거 미상은 **안 지워진다** — 14f 하나만 동결이 아트보드 수준으로 짚었다.
   assert.deepEqual([...WAVE_RATIONALE_UNKNOWN], ['R6']);
   // ★2026-08-20(지시 0056 §2) — 감독이 `14d` 의 근거를 확인했다(동결 `:188` 「G-5 판 구성 진단」 ↔
@@ -607,20 +617,23 @@ test('X6 읽고 찾은 충돌은 「미검토」가 아니다 — 막힘으로 �
   // ★0046 조건 3 이 가르려던 둘이 정확히 여기서 뭉칠 뻔했다:
   //   `충돌` 을 `통과 계열이 아님` 으로만 보면 **읽고 등재한 직후에도 「아직 안 열었다」**로 찍힌다.
   const { rows } = matrix(LIVE);
+  // ★2026-08-20(지시 0058 §1 의 부수 효과 · **본문에 적었다**) — 합류 3부작이 R4 로 들어오면서
+  //   **R4 의 착수 상태가 「막힘」 → 「미검토」로 바뀐다**(안 읽은 3장이 생겼다). 웨이브를 옮기면
+  //   막힘의 성격도 바뀐다 — 「결정이 막는다」에서 「아직 안 열었다」로.
   const r4 = waveStatus('R4', rows);
-  assert.equal(r4.state, '막힘');
-  assert.equal(r4.unreviewed, 0, '네 장 다 읽었다');
-  assert.equal(r4.conflicted, 4);
-  assert.match(r4.why, /읽었더니/);
-  // R6 는 섞여 있다 — 14f 만 읽었고 7 장은 안 읽었다. 그 사실이 문구에 남아야 한다.
+  assert.equal(r4.state, '미검토');
+  assert.equal(r4.unreviewed, 3, '옮겨 온 13j·13k·14h 가 미검토다');
+  assert.equal(r4.conflicted, 4, '원래 네 장의 충돌은 그대로다');
+  assert.match(r4.why, /4장은 읽었고 충돌/);
+  // R6 는 5장 — 14f 만 읽었고 4장은 안 읽었다.
   const r6 = waveStatus('R6', rows);
   assert.equal(r6.state, '미검토');
-  assert.equal(r6.unreviewed, 7);
+  assert.equal(r6.unreviewed, 4);
   assert.equal(r6.conflicted, 1);
   assert.match(r6.why, /1장은 읽었고 충돌/);
-  // 뮤테이션 — `충돌` 을 도로 `미검토` 로 바꾸면 R4 가 「미검토」로 돌아간다(검출력 확인).
-  const back = rows.map((r) => (r.art === '14a' ? { ...r, review: '미검토' } : r));
-  assert.equal(waveStatus('R4', back).state, '미검토');
+  // 뮤테이션 — 미검토 3장을 읽은 것으로 치면 R4 가 「막힘」으로 돌아간다(검출력 확인).
+  const read = rows.map((r) => (['13j', '13k', '14h'].includes(r.art) ? { ...r, review: '통과' } : r));
+  assert.equal(waveStatus('R4', read).state, '막힘');
 });
 
 test('X7 R4·14f 충돌은 정본을 인용한다 — 새 계약을 쓰지 않는다', { skip: LIVE_MISSING && '컴프 스냅샷 부재' }, () => {
@@ -706,7 +719,7 @@ test('X10 선언 공백은 양방향이다 — 한 방향만 보면 침묵이 �
   assert.equal(g.frozenOnly[0].wave, 'R7');
   assert.ok(!('R7' in WAVE_ARTBOARDS));
   // 코드에만 있다 — R6 의 8장 중 동결이 짚은 것은 `14f`·`14d` 둘이다(2026-08-20 · 지시 0056 §2 에서 `14d` 해소).
-  assert.equal(g.codeOnly.total, 6);
+  assert.equal(g.codeOnly.total, 6, '★자리를 옮겨도 공백은 남는다(0058 조건 2ⓓ)');
   // ★2026-08-20(0052 조건 4ⓐ·ⓒ) — **상한을 풀었다.** 잘려 있던 2건은 `14i`·`14j` 였다.
   assert.equal(DECL_GAP_CAP, Infinity);
   assert.equal(g.codeOnly.shown.length, 6, '전수다 — 자르지 않는다');
@@ -716,7 +729,8 @@ test('X10 선언 공백은 양방향이다 — 한 방향만 보면 침묵이 �
   // ★자르는 기제는 **죽이지 않았다** — 유한 상한을 주면 그대로 센다(검출력 보존).
   assert.equal(codeOnlyGaps(3).shown.length, 3);
   assert.equal(codeOnlyGaps(3).overflow, 3);
-  assert.ok(g.codeOnly.shown.every((x) => x.wave === 'R6'));
+  // ★웨이브가 둘로 갈렸다 — 판정 이력이 있는 자리는 옮겨 간 웨이브에서도 장부에 남는다.
+  assert.deepEqual([...new Set(g.codeOnly.shown.map((x) => x.wave))].sort(), ['R4', 'R6']);
   assert.ok(!g.codeOnly.shown.some((x) => x.art === '14f'), '동결이 짚은 14f 는 공백이 아니다');
   assert.ok(!g.codeOnly.shown.some((x) => x.art === '14d'), '★근거가 확인된 14d 도 이제 공백이 아니다(0056 §2)');
   assert.equal(g.total, 7);
@@ -727,13 +741,15 @@ test('X10 선언 공백은 양방향이다 — 한 방향만 보면 침묵이 �
 test('X10-b ★감독 판정이 근거 칸에 남는다 — 수는 안 줄고 상태가 갈린다(지시 0056 조건 4)', () => {
   const g = declGaps();
   // 「아직 안 봤다」·「봤고 근거가 없더라」·「보류」가 같은 칸에 있으면 다음 회차가 다시 묻는다.
-  assert.deepEqual(g.judged, { '확정·근거미상': 3, 보류: 3, 미판정: 0 });
+  // ★2026-08-20(지시 0058 §1) — 보류 3건이 **판정 완료**로 닫혔다(자리는 R4 로 · 공백은 남는다).
+  assert.deepEqual(g.judged, { '확정·근거미상': 6, 보류: 0, 미판정: 0 });
   const by = Object.fromEntries(g.codeOnly.shown.map((x) => [x.art, x.verdict]));
-  assert.deepEqual(by, { '13j': '보류', '13k': '보류', '14h': '보류',
+  assert.deepEqual(by, { '13j': '확정·근거미상', '13k': '확정·근거미상', '14h': '확정·근거미상',
     '14e': '확정·근거미상', '14i': '확정·근거미상', '14j': '확정·근거미상' });
+  for (const a of ['13j', '13k', '14h']) assert.equal(WAVE_GAP_VERDICTS[a].moved, 'R6 → R4');
   // 판정마다 **누가·언제** 가 붙는다 — 안 붙으면 다음 회차가 출처를 다시 찾는다.
   for (const x of g.codeOnly.shown) {
-    assert.match(x.judgment.by, /0056/);
+    assert.match(x.judgment.by, /005[68]/);
     assert.ok(x.judgment.why && x.judgment.why.length > 10, `${x.art}: 사유가 없다`);
   }
   // 한 몸으로 묶인 짝은 **짝을 적는다** — `14e`↔`14i`, `14j`→`14d`.
@@ -742,6 +758,6 @@ test('X10-b ★감독 판정이 근거 칸에 남는다 — 수는 안 줄고 �
   assert.equal(WAVE_GAP_VERDICTS['14j'].pairedWith, '14d');
   // ★긴장은 **판정이 아니다** — 적어만 둔다(여기서 정하지 않는다).
   assert.match(WAVE_GAP_VERDICTS['13j'].tension, /서버 0/);
-  // ★웨이브는 안 옮겼다 — 보류는 보류다.
-  assert.deepEqual(WAVE_ARTBOARDS.R6, ['13j', '13k', '14h', '14d', '14e', '14f', '14i', '14j']);
+  // ★이번엔 웨이브를 옮겼다(0058 §1) — 그리고 **옮긴 사실이 판정 칸에 남는다**.
+  assert.deepEqual(WAVE_ARTBOARDS.R6, ['14d', '14e', '14f', '14i', '14j']);
 });
