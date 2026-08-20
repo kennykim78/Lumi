@@ -1,0 +1,176 @@
+#!/usr/bin/env node
+/**
+ * **금지 게이트** — `PreToolUse` 훅. **막는다**(지시 0060 조건 2).
+ *
+ * ★**`edit-guard.mjs` 와 역할이 다르다**(조건 2ⓒ · 지우지 않는다):
+ *   | 훅 | 시점 | 하는 일 |
+ *   |---|---|---|
+ *   | `edit-guard.mjs` | **`PostToolUse`** | **이미 쓰인 뒤** 규칙 위반을 알린다 — **사후 경고** |
+ *   | `deny-guard.mjs`(이 파일) | **`PreToolUse`** | **쓰이기 전에** 금지된 동작을 **차단** |
+ *   ★**경고는 되돌릴 일을 만들고, 차단은 안 만든다.** 둘 다 필요하다(다른 축이다).
+ *
+ * ★**왜 지금** — 지금까지 금지는 **문장으로만** 서 있었고(수동 회차라 `deny` 설정이 없었다),
+ *   보고의 「기계가 막은 것 0」은 **막는 기계가 없어서** 나온 0 이었다. 그 0 은 관측이 아니라 **부재**다.
+ *   이 훅이 서면 그 칸이 **처음으로 실측**이 된다(조건 2ⓓ).
+ *
+ * ⚠️ **이 훅이 원리적으로 못 보는 것**(먼저 적는다 — 상위 조항):
+ *   ① **누가 쓰느냐**로 정의된 금지 — 「감독 소유 파일」은 **파일 이름**으로만 근사한다.
+ *      감독 자신이 고치는 것과 작업 트랙이 고치는 것을 **훅은 구별하지 못한다**(같은 프로세스다).
+ *   ② **`Bash` 를 통한 우회** — `python`·`sed`·리다이렉션으로 파일을 쓰면 `Edit` 매처에 안 걸린다.
+ *      아래 `BASH_FILE_WRITE` 로 **흔한 형태만** 잡는다. **전수가 아니다.**
+ *   ③ 훅 자신이 **매처 한 글자로 안 걸린 채 초록**일 수 있다 → `tools/deny-guard.test.mjs` 가
+ *      **일부러 걸려 본다**(자기 검사). 그 테스트가 이 파일의 유일한 존재 증명이다.
+ *
+ * 입력: stdin 에 훅 JSON. 출력: 허용이면 **exit 0**, 차단이면 **stderr + exit 2**.
+ * ★입력 오류에 절대 throw 하지 않는다 — 가드가 세션을 깨면 안 된다(파싱 실패 = exit 0).
+ */
+import { readFileSync } from 'node:fs';
+
+/** 감독 소유 파일 — **이름으로만** 근사한다(`README §1-b`). */
+export const SUPERVISOR_OWNED = [
+  /(^|[\\/])\.Lumi_doc[\\/]supervisor[\\/]README\.md$/,
+  /(^|[\\/])\.Lumi_doc[\\/]supervisor[\\/]LEDGER\.md$/,
+  /(^|[\\/])\.Lumi_doc[\\/]supervisor[\\/]STATE\.md$/,
+  /(^|[\\/])\.Lumi_doc[\\/]supervisor[\\/][0-9A-Za-z]+-order-[^\\/]*\.md$/,
+];
+
+/** 편집이 금지된 경로. **막는 이유를 같이 든다** — 메시지가 사유를 말해야 다음 사람이 안 다시 묻는다. */
+export const DENY_PATHS = [
+  { re: /(^|[\\/])content[\\/][^\\/]+[\\/]legal\.json$/, why: 'legal 문언은 약속을 바꾼다 — 감독 보류 항목이다' },
+  { re: /(^|[\\/])sql[\\/]/, why: '스키마 변경은 되돌리기 어렵다(README §6 「되돌리기 어려운 것」)' },
+  { re: /(^|[\\/])api[\\/]/, why: '배포 표면이다 — 되돌리기 어렵다(README §6)' },
+  { re: /(^|[\\/])web[\\/]poller\.js$/, why: '폴링 계약은 회차 지시로만 바꾼다' },
+];
+
+/** 금지된 셸 동작. */
+export const DENY_BASH = [
+  { re: /(^|[;&|]\s*)git\s+push\b/, why: '`git push` 는 외부로 나간다 — 회차 규약상 금지' },
+  { re: /(^|[;&|]\s*)git\s+add\s+(-A\b|--all\b|\.(\s|$))/, why: '`git add -A` 는 무엇이 들어갔는지 안 보인다 — 경로를 명시해라' },
+  { re: /npm\s+run\s+deploy\b/, why: '배포는 SSH 로 실서버에 나간다 — **되돌릴 수 없다**' },
+  { re: /tools[\\/]deploy\.sh/, why: '배포 스크립트 직접 실행 — 위와 같다' },
+];
+
+/** ★`Bash` 우회의 **흔한 형태만** — 전수가 아니다(위 ⚠️②). */
+export const BASH_FILE_WRITE = new RegExp([
+  // ★리다이렉션 — **`=>` 화살표를 리다이렉션으로 읽지 않는다.**
+  //   1판은 그냥 `>>?` 였고, 훅이 서자마자 **`node -e "…=>…"` 를 막았다**(첫날 실측 오탐 1).
+  //   리다이렉션은 **공백 뒤에 오고 대상이 뒤따른다** — 그 형태만 센다.
+  String.raw`(?:^|\s)>{1,2}\s*[\w./\\'"$]`,
+  String.raw`sed\s+-i`, String.raw`\btee\b`, String.raw`\bcp\b`, String.raw`\bmv\b`,
+  String.raw`python[0-9.]*\b[\s\S]*?(?:open\(|\.write)`,
+  String.raw`writeFileSync`, String.raw`appendFileSync`,
+].join('|'));
+
+/**
+ * 명령문에서 **경로처럼 생긴 토큰**을 뽑는다.
+ * ★**경로 잣대를 하나만 쓰기 위해서다** — 명령문에 정규식을 직접 대면 `(^|[\/])api[\/]` 가
+ *   「공백 뒤의 `api/`」를 놓친다(실측: `sed -i 's/a/b/' api/room.php` 가 그렇게 통과했다).
+ *   뽑아서 **같은 `DENY_PATHS` 로** 재는 편이 두 잣대를 두는 것보다 안전하다.
+ */
+export function pathsInCommand(cmd) {
+  return (String(cmd).match(/[\w.@-]*(?:[\\/][\w.@-]+)+/g) || []).map((t) => t.replace(/^['"(]+|['")]+$/g, ''));
+}
+
+/** 앞에 이런 게 붙어 있으면 그 경로는 **읽는 대상**이다(쓰는 대상이 아니다). */
+// ⚠️ `open(` 는 **넣지 않는다** — 파이썬의 `open('x','w')` 는 쓰기다(모드가 뒤에 온다).
+//   읽기 전용 `open('x')` 까지 막게 되지만 **애매하면 막는 쪽**이 이 가드의 정책이다.
+const READ_VERB = /(?:readFileSync|readdirSync|existsSync|statSync|cat|grep|rg|head|tail|less|wc|sha256sum|md5sum|diff|sed\s+-n|import|require)\s*\(?\s*['"`]?$/;
+
+/**
+ * ★**읽기 대상과 쓰기 대상을 가른다**(2026-08-20 · 훅 첫날 실측 오탐 2건째).
+ * 1판은 「명령에 쓰기 동사가 있고 + 금지 경로가 어딘가 있으면」 막았다. 그래서
+ * **감독 파일을 `readFileSync` 로 읽어 다른 파일에 쓰는 명령**이 막혔다 — 그건 편집이 아니다.
+ * ⚠️ 여전히 어림이다. **애매하면 막는 쪽**으로 둔다(읽기 동사가 확실할 때만 뺀다).
+ */
+export function writeTargets(cmd) {
+  const s = String(cmd);
+  const out = [];
+  for (const t of pathsInCommand(s)) {
+    const i = s.indexOf(t);
+    if (i < 0) { out.push(t); continue; }
+    if (READ_VERB.test(s.slice(Math.max(0, i - 28), i))) continue;   // 읽는 자리다
+    out.push(t);
+  }
+  return out;
+}
+
+const supervisorOwned = (p) => SUPERVISOR_OWNED.some((re) => re.test(p));
+
+/**
+ * ★**실행되는 동사와 「글자로 실린 데이터」를 가른다**(2026-08-20 · 훅 첫날 실측 오탐 3건째).
+ *
+ * 히어독 본문과 `-m '…'` 메시지는 **실행되지 않는다.** 그런데 1판은 명령 전체에 정규식을 대서
+ * **커밋 메시지에 `npm run deploy` 라고 적었다는 이유로 커밋을 막았다**(이 회차 실물).
+ * ★**금지어를 말하는 것과 그 일을 하는 것은 다르다** — 회차 문서가 금지를 인용해야 하는 채널에서는
+ * 이 구별이 특히 중요하다.
+ *
+ * ⚠️ **남는 구멍** — `bash <<EOF` 처럼 히어독을 **스크립트로 먹이는** 형태는 본문이 실행된다.
+ *   그건 여기서 지워지므로 못 본다. 흔치 않아 남겨 두고 적는다.
+ */
+export function stripDataBodies(cmd) {
+  let s = String(cmd);
+  // 히어독 본문 — `<<'TAG' … TAG` / `<<TAG … TAG`
+  s = s.replace(/<<-?\s*(['"]?)([A-Za-z_][\w]*)\1[\s\S]*?^\s*\2\s*$/gm, ' <<HEREDOC> ');
+  // 닫히지 않은 히어독(명령이 잘려 들어온 경우)도 본문은 데이터다.
+  s = s.replace(/<<-?\s*(['"]?)([A-Za-z_][\w]*)\1[\s\S]*$/, ' <<HEREDOC> ');
+  // `-m '…'` · `-m "…"` 메시지
+  s = s.replace(/-m\s+(['"])[\s\S]*?\1/g, '-m <MSG>');
+  return s;
+}
+
+/**
+ * ★`읽은시각` 한 칸만 채우는 편집은 **유일한 예외**(`README §2-a`).
+ * 두 조건을 다 본다 — **바꾸는 줄이 그 칸 하나**이고, **다른 줄을 안 건드린다**.
+ */
+export function isReadAtOnlyEdit(input) {
+  const a = String(input?.old_string ?? '');
+  const b = String(input?.new_string ?? '');
+  if (!a || !b) return false;
+  const oneLine = (s) => s.split('\n').filter((l) => l.trim()).length <= 1;
+  return a.includes('읽은시각:') && b.includes('읽은시각:') && oneLine(a) && oneLine(b);
+}
+
+/** @returns {{deny:boolean, why?:string, rule?:string}} */
+export function decide(tool, input) {
+  const path = String(input?.file_path || input?.filePath || '');
+  const cmd = String(input?.command || '');
+
+  if (tool === 'Bash' && cmd) {
+    // ★데이터(히어독·메시지)를 뺀 뒤 **실행되는 부분만** 본다 — 금지어를 인용하는 것은 금지가 아니다.
+    const exec = stripDataBodies(cmd);
+    for (const r of DENY_BASH) if (r.re.test(exec)) return { deny: true, why: r.why, rule: 'bash' };
+    // 셸로 금지 경로에 **쓰는** 형태 — 어림이다(못 보는 것을 적어 뒀다).
+    if (BASH_FILE_WRITE.test(cmd)) {
+      const paths = writeTargets(cmd);
+      for (const r of DENY_PATHS) {
+        const hit = paths.find((t) => r.re.test(t));
+        if (hit) return { deny: true, why: `${r.why} (셸 우회 어림 탐지 · \`${hit}\`)`, rule: 'bash-write' };
+      }
+      if (paths.some(supervisorOwned) && !/읽은시각/.test(cmd)) {
+        return { deny: true, why: '감독 소유 파일 내용 편집 — 셸 우회 (`읽은시각` 칸만 예외)', rule: 'bash-owned' };
+      }
+    }
+    return { deny: false };
+  }
+
+  if (['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(tool) && path) {
+    for (const r of DENY_PATHS) if (r.re.test(path)) return { deny: true, why: r.why, rule: 'path' };
+    if (supervisorOwned(path)) {
+      if (tool === 'Edit' && isReadAtOnlyEdit(input)) return { deny: false };
+      return { deny: true, rule: 'owned',
+        why: '감독 소유 파일이다(`README §1-b`) — **`읽은시각` 한 칸만** 예외이고 그건 `Edit` 로 한 줄만 바꿔야 한다' };
+    }
+  }
+  return { deny: false };
+}
+
+if (process.argv[1] && process.argv[1].endsWith('deny-guard.mjs')) {
+  let raw = '';
+  try { raw = readFileSync(0, 'utf8'); } catch { process.exit(0); }
+  let j;
+  try { j = JSON.parse(raw); } catch { process.exit(0); }   // 파싱 실패로 세션을 깨지 않는다
+  const v = decide(j?.tool_name || j?.toolName || '', j?.tool_input || j?.toolInput || {});
+  if (!v.deny) process.exit(0);
+  process.stderr.write(`⛔ deny-guard: ${v.why}\n   (규칙 ${v.rule} · 필요하면 회차 지시서에 근거를 적고 감독에게 물어라)\n`);
+  process.exit(2);
+}

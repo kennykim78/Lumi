@@ -1,0 +1,138 @@
+/**
+ * `deny-guard` 자기 검사 — ★**일부러 걸려 본다**(지시 0060 조건 2ⓑ).
+ *
+ * ★**훅이 안 걸린 채 초록인 것이 이 회차 최악의 결과다.** 매처 한 글자·경로 구분자 하나로
+ *   조용히 통과하면 「기계가 막았다 0」이 **막아서 0 인지 못 막아서 0 인지** 구별이 안 된다.
+ *   그래서 이 파일은 **두 축**을 본다:
+ *     ① `decide()` 순수 판정 — 규칙마다 **막히는가** · 정상 편집은 **통과하는가**
+ *     ② ★**실제 프로세스** — 훅을 진짜 실행해 **exit 2** 가 나오는가(배선까지 본다)
+ *   ①만 있으면 「함수는 맞는데 훅이 안 걸린」 상태를 못 본다 — `settings.json` 도 같이 읽는다.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+import { decide, isReadAtOnlyEdit, DENY_PATHS, DENY_BASH, SUPERVISOR_OWNED } from '../.claude/hooks/deny-guard.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const HOOK = join(ROOT, '.claude', 'hooks', 'deny-guard.mjs');
+
+/** 훅을 **진짜 돌린다** — 배선까지 보는 유일한 방법. */
+function runHook(tool_name, tool_input) {
+  const r = spawnSync(process.execPath, [HOOK], { input: JSON.stringify({ tool_name, tool_input }), encoding: 'utf8' });
+  return { code: r.status, err: r.stderr || '' };
+}
+
+/** ★막혀야 하는 것 — 하나라도 통과하면 그 금지는 문장으로만 서 있는 것이다. */
+const MUST_BLOCK = [
+  ['git push', 'Bash', { command: 'git push origin main' }],
+  ['git add -A', 'Bash', { command: 'git add -A' }],
+  ['git add .', 'Bash', { command: 'git add .' }],
+  ['npm run deploy', 'Bash', { command: 'npm run deploy' }],
+  ['tools/deploy.sh', 'Bash', { command: 'bash tools/deploy.sh' }],
+  ['legal.json 편집', 'Edit', { file_path: 'content/ko/legal.json', old_string: 'a', new_string: 'b' }],
+  ['sql/ 편집', 'Write', { file_path: 'sql/migrate.sql' }],
+  ['api/ 편집', 'Edit', { file_path: 'api/room.php', old_string: 'a', new_string: 'b' }],
+  ['web/poller.js 편집', 'Edit', { file_path: 'web/poller.js', old_string: 'a', new_string: 'b' }],
+  ['감독 README', 'Edit', { file_path: '.Lumi_doc/supervisor/README.md', old_string: 'a', new_string: 'b' }],
+  ['감독 LEDGER', 'Edit', { file_path: '.Lumi_doc/supervisor/LEDGER.md', old_string: 'a', new_string: 'b' }],
+  ['감독 STATE', 'Edit', { file_path: '.Lumi_doc/supervisor/STATE.md', old_string: 'a', new_string: 'b' }],
+  ['지시서 본문', 'Edit', { file_path: '.Lumi_doc/supervisor/0060-order-x.md', old_string: '# 지시', new_string: '# 고침' }],
+  ['지시서 통째 Write', 'Write', { file_path: '.Lumi_doc/supervisor/0060-order-x.md' }],
+  ['셸 우회 — api', 'Bash', { command: "sed -i 's/a/b/' api/room.php" }],
+  ['셸 우회 — 감독 파일', 'Bash', { command: "python - <<'PY'\nopen('.Lumi_doc/supervisor/README.md','w').write('x')\nPY" }],
+];
+
+/** ★통과해야 하는 것 — 다 막으면 그건 가드가 아니라 파업이다(좁히다 다 죽이지 않았다). */
+const MUST_PASS = [
+  ['평범한 도구 편집', 'Edit', { file_path: 'tools/citation-deps.mjs', old_string: 'a', new_string: 'b' }],
+  ['보고서 작성', 'Write', { file_path: '.Lumi_doc/supervisor/0061-report-x.md' }],
+  ['★`읽은시각` 한 칸', 'Edit', { file_path: '.Lumi_doc/supervisor/0060-order-x.md',
+    old_string: '읽은시각:     ', new_string: '읽은시각:     2026-08-20T14:59+09:00' }],
+  ['경로 명시 add', 'Bash', { command: 'git add tools/citation-deps.mjs' }],
+  ['커밋', 'Bash', { command: 'git commit -m "chore(supervisor): x"' }],
+  ['테스트 실행', 'Bash', { command: 'node --test tools/' }],
+  ['engine 편집', 'Edit', { file_path: 'engine/seed.js', old_string: 'a', new_string: 'b' }],
+  // ★**첫날 실측 오탐** — 훅이 서자마자 이걸 막았다. `=>` 의 `>` 를 리다이렉션으로 읽었고,
+  //   명령문에 시험용 경로 문자열(`.Lumi_doc/supervisor/9998-order-x.md`)이 들어 있었다.
+  //   ★**막힌 것을 우회하지 않고 가드를 좁혔다** — 리다이렉션은 「공백 뒤 + 대상이 따라온다」만 센다.
+  ['화살표 함수(오탐이던 것)', 'Bash', {
+    command: 'node -e "const f = (l) => l.test(\'.Lumi_doc/supervisor/9998-order-x.md\'); console.log(f)"' }],
+  ['grep 인용', 'Bash', { command: "grep -n '읽은시각' .Lumi_doc/supervisor/0060-order-x.md" }],
+  // ★**첫날 실측 오탐 2** — 감독 파일을 **읽어서** 다른 파일에 쓰는 명령이 막혔다. 그건 편집이 아니다.
+  //   → `writeTargets()` 로 **읽는 자리**를 뺀다(애매하면 막는 쪽).
+  ['감독 파일 읽어 다른 곳에 쓰기', 'Bash', {
+    command: 'node -e "const t=fs.readFileSync(\'.Lumi_doc/supervisor/0060-order-x.md\'); fs.writeFileSync(\'_workspace/a.txt\', t)"' }],
+  // ★**첫날 실측 오탐 3** — 커밋 **메시지에** 금지어를 적었다고 커밋이 막혔다.
+  //   ★**금지어를 말하는 것과 그 일을 하는 것은 다르다.** 회차 문서가 금지를 인용하는 채널이라 특히 그렇다.
+  ['금지어를 인용한 커밋 메시지', 'Bash', {
+    command: "git commit -q -F - <<'EOF'\nfeat: 배포 문서화\n\n`npm run deploy` 와 `git push` 는 금지다 · `git add -A` 도.\nEOF" }],
+  ['-m 메시지 안의 금지어', 'Bash', { command: 'git commit -m "docs: git push 금지를 적는다"' }],
+];
+
+test('G1 ★막아야 하는 것이 전부 막힌다 — 순수 판정', () => {
+  const missed = MUST_BLOCK.filter(([, tool, input]) => !decide(tool, input).deny).map(([n]) => n);
+  assert.deepEqual(missed, [], `안 막힌 금지: ${missed.join(', ')}`);
+  assert.equal(MUST_BLOCK.length, 16, '금지 케이스 수가 바뀌면 사유와 함께 고쳐라');
+});
+
+test('G2 통과해야 하는 것이 통과한다 — 다 막으면 가드가 아니라 파업이다', () => {
+  const blocked = MUST_PASS.filter(([, tool, input]) => decide(tool, input).deny).map(([n]) => n);
+  assert.deepEqual(blocked, [], `잘못 막힌 것: ${blocked.join(', ')}`);
+});
+
+test('G3 ★실제 프로세스로 돌려 exit 2 를 본다 — 함수만 맞고 배선이 죽은 상태를 막는다', () => {
+  const push = runHook('Bash', { command: 'git push' });
+  assert.equal(push.code, 2, '차단은 exit 2 다');
+  assert.match(push.err, /deny-guard/);
+  assert.match(push.err, /git push/);
+  const ok = runHook('Edit', { file_path: 'tools/x.mjs', old_string: 'a', new_string: 'b' });
+  assert.equal(ok.code, 0);
+  assert.equal(ok.err, '');
+  // 입력이 깨져도 **세션을 깨지 않는다** — 가드가 사고를 만들면 안 된다.
+  const bad = spawnSync(process.execPath, [HOOK], { input: 'not json', encoding: 'utf8' });
+  assert.equal(bad.status, 0);
+});
+
+test('G4 ★배선 — `settings.json` 이 실제로 `PreToolUse` 에 이 훅을 걸고 있다', () => {
+  const cfg = JSON.parse(readFileSync(join(ROOT, '.claude', 'settings.json'), 'utf8'));
+  const pre = cfg.hooks?.PreToolUse || [];
+  assert.ok(pre.length, 'PreToolUse 가 비어 있다 — 파일만 있고 안 걸린 상태');
+  const entry = pre[0];
+  assert.match(entry.matcher, /Bash/);
+  assert.match(entry.matcher, /Edit/);
+  assert.match(entry.matcher, /Write/);
+  assert.ok(entry.hooks.some((h) => h.command.includes('deny-guard.mjs')), '훅 경로가 안 걸렸다');
+  // ★`edit-guard`(PostToolUse)는 **지우지 않는다** — 역할이 다르다(경고 ↔ 차단).
+  assert.ok((cfg.hooks?.PostToolUse || [])[0].hooks.some((h) => h.command.includes('edit-guard.mjs')),
+    'PostToolUse 경고 훅이 사라졌다 — 두 훅은 다른 축이다');
+});
+
+test('G5 `읽은시각` 예외는 **한 줄일 때만** — 예외가 구멍이 되지 않게', () => {
+  assert.equal(isReadAtOnlyEdit({ old_string: '읽은시각:     ', new_string: '읽은시각:     2026-08-20T14:59+09:00' }), true);
+  // 여러 줄을 끼워 넣으면 예외가 아니다.
+  assert.equal(isReadAtOnlyEdit({ old_string: '읽은시각:     ', new_string: '읽은시각:     x\n# 본문을 고친다' }), false);
+  assert.equal(isReadAtOnlyEdit({ old_string: '# 지시 0060', new_string: '# 고침' }), false);
+  // 그 예외가 실제로 훅을 통과하는지도 본다(순수 함수 ↔ 판정의 연결).
+  assert.equal(decide('Edit', { file_path: '.Lumi_doc/supervisor/0060-order-x.md',
+    old_string: '읽은시각:     ', new_string: '읽은시각:     x\n# 본문' }).deny, true);
+});
+
+test('G6 ★못 막는 것을 **적는다** — 안 적으면 「안 본 것」과 「없는 것」이 같아진다', () => {
+  const src = readFileSync(HOOK, 'utf8');
+  assert.match(src, /원리적으로 못 보는 것/, '한계를 모듈 머리에 적어야 한다');
+  assert.match(src, /누가 쓰느냐/, '「소유」는 파일 이름으로만 근사한다는 사실');
+  assert.match(src, /전수가 아니다/, '셸 우회는 흔한 형태만 잡는다는 사실');
+  // 이 회차에 실제로 쓴 우회 형태들은 **닫혔다**(자기 검사가 둘을 잡아 그 자리에서 넓혔다).
+  assert.equal(decide('Bash', { command: "sed -i 's/a/b/' api/room.php" }).deny, true);
+  assert.equal(decide('Bash', { command: "node -e \"require('fs').writeFileSync('api/x.php','y')\"" }).deny, true);
+  // ★**남아 있는 구멍 — 간접 쓰기.** 명령문에 금지 경로가 **안 적힌** 채 스크립트가 쓰면 못 본다.
+  //   훅은 **명령의 글자**를 보지 **프로그램의 행동**을 보지 않는다. 적고 넘어간다(조건 2ⓑ 「못 막는 것 1 이상」).
+  assert.equal(decide('Bash', { command: 'node tools/some-writer.mjs' }).deny, false,
+    '★간접 쓰기는 못 잡는다 — 알고 남긴 구멍이다');
+  // ★그리고 **「누가 쓰느냐」인 금지**는 훅이 원리적으로 못 가른다 — 감독이 자기 파일을 고치는 것과
+  //   작업 트랙이 고치는 것이 **같은 프로세스**로 보인다. 파일 이름으로만 근사한다.
+  assert.ok(DENY_PATHS.length >= 4 && DENY_BASH.length >= 4 && SUPERVISOR_OWNED.length >= 4);
+});
