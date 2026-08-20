@@ -1,0 +1,84 @@
+/**
+ * `silent-read` 테스트 — ★**원래 결함을 첫 케이스로**(지시 0054 조건 1ⓒ).
+ * 실물 둘: ① `qa-gate` 의 `c["구현됨"]`(조용히 `undefined`) ② 템플릿 안 맨 백틱(터짐 — 검사 대상 아님).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { keyIndexReads, dynamicIndexReads, fakeInterpolation, quotedStrings, audit, SILENT_NOTES, FAKE_INTERP_KNOWN } from './silent-read.mjs';
+
+test('S1 ★원래 결함 — 키 색인을 잡는다(조용히 undefined 가 되는 유일한 문법)', () => {
+  const stale = 'covLine = `아트보드 ${n} · 구현됨 ${c["구현됨"]} · 미이식 ${c["미이식"]}`;';
+  const keys = keyIndexReads(stale).map((r) => r.key);
+  assert.deepEqual(keys, ['구현됨', '미이식']);
+  assert.equal(keyIndexReads(stale)[0].recv, 'c');
+  // 점 접근·템플릿은 안 잡는다 — **이름이 바뀌면 터지는 부류**라 검사가 필요 없다.
+  assert.deepEqual(keyIndexReads('const x = a.구현됨 + `${a.미이식}`;'), []);
+});
+
+test('S2 배열 리터럴·인용은 색인이 아니다 — 두 번 좁힌 규칙(axis-readers 선례)', () => {
+  assert.deepEqual(keyIndexReads("const a = ['구현됨'];"), []);
+  assert.deepEqual(keyIndexReads(`x.includes('c["구현됨"]')`), []);
+  assert.deepEqual(keyIndexReads('note: `c["구현됨"]` 을 읽는다'), []);
+  // 진짜 색인은 여전히 잡힌다(좁히다가 다 죽이지 않았다).
+  assert.equal(keyIndexReads('counts["미검토"]').length, 1);
+});
+
+test('S3 동적 키는 갈라 센다 — 원리적으로 못 보는 것을 0 으로 숨기지 않는다', () => {
+  const d = dynamicIndexReads('const v = obj[k] + map[name];');
+  assert.deepEqual(d.map((x) => x.key), ['k', 'name']);
+  // 문자열 키는 동적이 아니다(두 축이 겹치지 않는다).
+  assert.deepEqual(dynamicIndexReads('obj["k"]'), []);
+});
+
+test('S4 ★가짜 보간 — 정규식이 아니라 상태 기계로 센다(오탐 44 → 5 실물)', () => {
+  // 진짜 결함 모양 — 따옴표 문자열 안의 `${}` 는 보간되지 않는다.
+  assert.equal(fakeInterpolation('const s = "값: ${x}";').length, 1);
+  // ★템플릿 안의 따옴표는 그냥 글자다 — 첫 판이 이걸 전부 오탐으로 냈다.
+  assert.equal(fakeInterpolation('const s = `말 "${x}" 끝`;').length, 0);
+  assert.equal(fakeInterpolation('log(`a "${b}" c ' + "'${d}'" + ' e`);').length, 0);
+  // 주석 안도 아니다.
+  assert.equal(fakeInterpolation('// 예: "${x}"').length, 0);
+});
+
+test('S5 quotedStrings — 주석·정규식·템플릿을 건너뛴다', () => {
+  const src = [
+    "const a = 'one';",
+    '// 주석 안의 "two"',
+    'const re = /"three"/;',
+    'const t = `템플릿 "four"`;',
+    'const b = "five";',
+  ].join('\n');
+  assert.deepEqual(quotedStrings(src).map((q) => q.body), ['one', 'five']);
+});
+
+test('S6 전수 — 위험군은 **수입 동반 교차 파일**뿐이다(잣대를 적는다)', () => {
+  const a = audit();
+  assert.ok(a.files > 40, `스캔 ${a.files}`);
+  assert.ok(a.keyReads.length > 50, `키 색인 ${a.keyReads.length}`);
+  // ★실측 — 수입 동반 교차 색인은 전부 `qa-gate` 다(다른 파일의 어휘를 키로 읽는 유일한 소비자).
+  assert.ok(a.crossImported.length >= 15, `수입 동반 교차 ${a.crossImported.length}`);
+  assert.ok(a.crossImported.every((r) => r.file.endsWith('qa-gate.mjs')),
+    `qa-gate 밖: ${[...new Set(a.crossImported.map((r) => r.file))]}`);
+  // 수입 없는 교차는 위험군에서 뺐다 — 뺀 수를 센다.
+  assert.ok(a.cross.length >= a.crossImported.length);
+  // 동적 키는 0 이 아니다 — 0 이면 「못 보는 것」이 없다는 거짓말이 된다.
+  assert.ok(a.dynamic.length > 0);
+});
+
+test('S7 판독 목록 — 가짜 보간은 전부 읽고 갈랐다(제외는 세고 적는다)', () => {
+  const a = audit();
+  const unread = a.fake.filter((r) => !FAKE_INTERP_KNOWN.some((k) => k.at === r.file));
+  assert.deepEqual(unread.map((r) => `${r.file}:${r.line}`), [], '미판독이 남으면 갈라 적어라');
+  assert.ok(FAKE_INTERP_KNOWN.length >= 5);
+  for (const k of FAKE_INTERP_KNOWN) assert.ok(k.why && k.why.length > 10, `${k.at}: 사유가 없다`);
+});
+
+test('S8 못 보는 것에 처방을 붙였다 — ★터지는 부류는 검사를 안 만든다', () => {
+  assert.equal(SILENT_NOTES.length, 3);
+  const ids = SILENT_NOTES.map((n) => n.id);
+  assert.ok(ids.includes('동적 키') && ids.includes('외부 JSON 스키마') && ids.includes('템플릿 안 맨 백틱'));
+  const bt = SILENT_NOTES.find((n) => n.id === '템플릿 안 맨 백틱');
+  assert.match(bt.note, /터진다/);
+  assert.match(bt.note, /검사를 안 만든다/);
+  for (const n of SILENT_NOTES) assert.ok(typeof n.canFix === 'boolean' && n.note.length > 40);
+});
