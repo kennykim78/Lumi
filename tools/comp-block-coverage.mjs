@@ -510,10 +510,18 @@ export function coverage(live) {
  */
 export const UNVERIFIABLE_BASELINE = 12;
 
+/**
+ * `summarize().counts` 의 **키 집합 SSOT**(2026-08-20 · 지시 0056 조건 1ⓑ).
+ * ★**읽는 쪽이 이걸로 검증한다** — `qa-gate` 가 `counts["미분류"]` 처럼 색인으로 읽는데,
+ *   여기서 이름을 바꾸면 저쪽은 **조용히 `undefined`** 가 됐다(`0055` 가 센 19건 중 8건이 이 객체다).
+ * ★그리고 **객체를 이 배열에서 만든다** — 목록과 실물이 갈라지면 계약이 장식이 된다.
+ */
+export const SUMMARY_KEYS = Object.freeze(['bind', 'app', 'pending', '미분류', '앵커소실', '앵커총수',
+  '직접', '간접', '판정불가', '카피동기화대기', '정확일치', '정규화일치', '느슨일치', '미일치']);
+
 export function summarize(rows) {
   // 앵커소실은 **미분류와 별개 카운터**다 — 두 수치가 섞이면 원인이 안 갈린다.
-  const c = { bind: 0, app: 0, pending: 0, 미분류: 0, 앵커소실: 0, 앵커총수: 0, 직접: 0, 간접: 0, 판정불가: 0, 카피동기화대기: 0,
-    정확일치: 0, 정규화일치: 0, 느슨일치: 0, 미일치: 0 };
+  const c = Object.fromEntries(SUMMARY_KEYS.map((k) => [k, 0]));
   const fails = [], warns = [];
   for (const r of rows) {
     if (r.verdict === 'UNCLASSIFIED') { c['미분류'] += 1; fails.push(`${r.art} 미분류 텍스트: "${r.sample}"`); continue; }

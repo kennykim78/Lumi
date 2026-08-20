@@ -24,9 +24,9 @@ import { runGoldenLint, summarize as summarizeGolden, L7_CONTENT_SLOTS } from ".
 import { findMismatches, extractMarkupBlocks } from "../../../tools/markup-wellformed.mjs";
 import { PAIRS as COMP_PAIRS, compareBind, loadTokens as loadCompTokens } from "../../../tools/comp-mirror-diff.mjs";
 import { PAIR_EXCEPTIONS as COMP_EXCEPTIONS, mapRows as compMapRows, MARGIN_WARN } from "../../../tools/comp-mirror-diff.mjs";
-import { coverage as blockCoverage, summarize as blockSummarize, NORMALIZED_EXACT_MAX as NORM_MAX, LOOSE_ANCHOR_MAX as LOOSE_MAX } from "../../../tools/comp-block-coverage.mjs";
+import { coverage as blockCoverage, summarize as blockSummarize, NORMALIZED_EXACT_MAX as NORM_MAX, LOOSE_ANCHOR_MAX as LOOSE_MAX, SUMMARY_KEYS as BLOCK_COUNT_KEYS } from "../../../tools/comp-block-coverage.mjs";
 import { BLOCKS as COMP_BLOCKS, appliesTo as compApplies } from "../../../tools/comp-block-manifest.mjs";
-import { matrix as compMatrix, counts as compCounts, reviewCounts as compReviewCounts, conflictCounts as compConflictCounts } from "../../../tools/comp-coverage-matrix.mjs";
+import { matrix as compMatrix, counts as compCounts, reviewCounts as compReviewCounts, conflictCounts as compConflictCounts, COUNT_KEYS as COV_COUNT_KEYS, REVIEWS as COV_REVIEW_KEYS } from "../../../tools/comp-coverage-matrix.mjs";
 import { surfaceMap as reasonSurfaceMap, report as reasonReport, KNOWN_UNREACHABLE as REASON_KNOWN_UNREACHABLE } from "../../../tools/reason-reach.mjs";
 import { REASON_SOURCES } from "../../../web/reasonSource.js";
 import { inventory as checkInventory, REQUIRES_BLINDSPOT, UNDECLARED_MAX, FLIPPED_MAX } from "../../../tools/check-inventory.mjs";
@@ -41,10 +41,12 @@ import { chainAudit } from "../../../tools/bridge-round.mjs";
 import { releaseAudit } from "../../../tools/release-gate.mjs";
 import { scan as scanOutput } from "../../../tools/output-hygiene.mjs";
 import { probe as requestProbe, REQUESTS, SNAPSHOT as REQ_SNAPSHOT, kindCounts, awaitingReimport,
-  activeOf, pendingOf } from "../../../tools/request-probe.mjs";
+  activeOf, pendingOf, KIND_COUNT_KEYS } from "../../../tools/request-probe.mjs";
 import { coverage as renderCoverage } from "../../../tools/render-coverage.mjs";
 import { unrouted as unroutedScreens, landedScreens } from "../../../tools/screen-route.test.mjs";
 import { stripStrings } from "../../../tools/strip-strings.mjs";
+import { strictKeys } from "../../../tools/_strict-keys.mjs";
+import { audit as silentReadAudit, FAKE_INTERP_KNOWN } from "../../../tools/silent-read.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const FAST = process.argv.includes("--fast");
@@ -366,7 +368,10 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     let blockLine = "", blockFails = [], blockWarnCount = 0, blockDelta = "0/0";
     try {
       const rows = blockCoverage(readFileSync(join(ROOT, "_comp-import/live-Yeona-Redesign.dc.html"), "utf8"));
-      const { counts, fails, warns, axisDelta } = blockSummarize(rows);
+      const { counts: rawBlockCounts, fails, warns, axisDelta } = blockSummarize(rows);
+      // ★키 집합 계약(지시 0056 조건 1ⓑ) — 선언 모듈이 내보낸 키로 검증하고, **없는 키를 읽으면 터진다.**
+      //   옛 판은 `counts["미분류"]` 가 이름이 바뀌면 조용히 `undefined` 를 찍었다(`0055` 가 센 19건 중 8건).
+      const counts = strictKeys(rawBlockCounts, BLOCK_COUNT_KEYS, "comp-block-coverage:summarize().counts");
       blockDelta = `${axisDelta.onlyNone.length}/${axisDelta.onlyPend.length}`;
       blockFails = fails;
       // ★ WARN 개수를 **항상** 찍는다(0 이어도). 이 축은 "컴프 라벨이 낡았다"는 우리가 못 닫는
@@ -392,7 +397,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     let covLine = "", covFails = [];
     try {
       const { rows, fails } = compMatrix(readFileSync(join(ROOT, "_comp-import/live-Yeona-Redesign.dc.html"), "utf8"));
-      const c = compCounts(rows);
+      const c = strictKeys(compCounts(rows), COV_COUNT_KEYS, "comp-coverage-matrix:counts()");
       covFails = fails;
       const bi = badgeIdentity(readFileSync(join(ROOT, "_comp-import/live-Yeona-Redesign.dc.html"), "utf8"));
       // ★2026-08-20(지시 0052 조건 1) — 여기가 `구현됨 undefined` 를 찍고 있었다.
@@ -423,7 +428,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     let revLine = "";
     try {
       const { rows } = compMatrix(readFileSync(join(ROOT, "_comp-import/live-Yeona-Redesign.dc.html"), "utf8"));
-      const rc = compReviewCounts(rows);
+      const rc = strictKeys(compReviewCounts(rows), COV_REVIEW_KEYS, "comp-coverage-matrix:reviewCounts()");
       const cc = compConflictCounts(rows);
       const sum = Object.values(rc).reduce((a, b) => a + b, 0);
       revLine = `미검토 ${rc["미검토"]} · 통과 ${rc["통과"]} · **통과(테스트 고정) ${rc["통과(테스트 고정)"]}** · **충돌 ${rc["충돌"]}** · 합 ${sum}/${rows.length}`
@@ -673,7 +678,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       const pend = pendingOf(rowsAll);
       const unmet = rows.filter((r) => !r.met);
       const old = rows.filter((r) => r.met && r.sent < "2026-08-01");
-      const kc = kindCounts(rows);
+      const kc = strictKeys(kindCounts(rows), KIND_COUNT_KEYS, "request-probe:kindCounts()");
       const wait = awaitingReimport(rows);
       // ★★도착 축(지시 0032 조건 3ⓔ) — **회신 온 미반영은 부채가 아니라 「재임포트 대기」**다.
       //   이 수 하나가 없어서 0014~0022 다섯 회차가 막혔다.
@@ -794,6 +799,25 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       orphans.map(([t, loc]) => `${t}  (${loc}) — add REQ token to .Lumi_doc/design-requests.md`).join("\n"));
     else add("PASS", "comp-pending", `${codeTokens.size} marker(s) all registered (⊆ design-requests.md)`);
   }
+}
+
+// 7-e2. 조용한 읽기 상비(지시 0056 조건 1ⓒ) — ★**다음 개명이 여기서 잡히게.**
+//   `0055` 가 「선언이 다른 파일 + 그 모듈을 수입」인 키 색인을 **19건** 셌고, `구현됨` 은 그중
+//   **이름이 실제로 바뀐 한 건**이었을 뿐이다. ★**위험 = 형태 × 발화 조건** — 형태는 흔하고
+//   발화(개명)가 드물었다. 그래서 **등재만 하던 도구를 게이트로 세운다.**
+//   ⚠️ **이 검사가 보는 것** = `tools/`·`.claude/skills/` 의 `.mjs` 뿐이다(`web/`·`engine/` 은 안 본다).
+//     동적 키·외부 스키마는 **원리적으로 못 본다** — 그 수를 같이 찍어 「안 봄」과 「없음」을 가른다.
+{
+  try {
+    const s = silentReadAudit();
+    add(s.risk.length ? "FAIL" : "PASS", "silent read",
+      `키 색인 ${s.keyReads.length} · 교차 ${s.cross.length} · 수입 동반 ${s.crossImported.length}`
+      + ` · **껍데기 ${s.guarded.length}(없는 키면 터진다)** · ★**남은 조용함 ${s.risk.length}**`
+      + ` · 가짜 보간 ${s.fake.length}(판독 ${s.fake.filter((r) => FAKE_INTERP_KNOWN.some((k) => k.at === r.file)).length})`
+      + ` · 동적 키 ${s.dynamic.length}·외부 스키마 ${s.external.length} **원리적으로 못 본다**`
+      + ` · (범위: \`tools/\`·\`.claude/skills/\` \`.mjs\` — \`web/\`·\`engine/\` 미관측)`,
+      s.risk.map((r) => `${r.file}:${r.line}  ${r.recv}["${r.key}"] — 선언은 ${r.declFiles.join(", ")}`).join(NEWLINE));
+  } catch (e) { add("FAIL", "silent read", `확인 불가: ${e.message}`); }
 }
 
 // ---- Render -----------------------------------------------------------

@@ -18,7 +18,7 @@ import {
   waveOpenConflicts, waveConflictGate, closeWhenAudit, evalCloseWhen,
   staleDeclAudit, bundleCandidates, expiryWatch, exemptionExpired,
   WAVE_CONFLICTS, WAVE_CONFLICTS_RESOLVED, WAVE_DECL_GAPS, WAVE_RATIONALE_UNKNOWN, WAVE_RATIONALE_KNOWN,
-  rootCounts, waveStatus, standingAudit, declGaps, codeOnlyGaps, DECL_GAP_CAP,
+  rootCounts, waveStatus, standingAudit, declGaps, codeOnlyGaps, DECL_GAP_CAP, WAVE_GAP_VERDICTS,
 } from './comp-coverage-matrix.mjs';
 import { artboardIds, badgeIdentity } from './comp-mirror-diff.mjs';
 import { REQUESTS } from './request-probe.mjs';
@@ -560,7 +560,9 @@ test('X4 웨이브 불일치가 해소돼도 근거는 안 지운다 — 그리�
   assert.equal(WAVE_ARTBOARDS.R6.length, 8);
   // 근거 미상은 **안 지워진다** — 14f 하나만 동결이 아트보드 수준으로 짚었다.
   assert.deepEqual([...WAVE_RATIONALE_UNKNOWN], ['R6']);
-  assert.deepEqual(WAVE_RATIONALE_KNOWN.R6, ['14f']);
+  // ★2026-08-20(지시 0056 §2) — 감독이 `14d` 의 근거를 확인했다(동결 `:188` 「G-5 판 구성 진단」 ↔
+  //   컴프 「나무 기운이 4명 — 숲 같은 판이에요」 · **낱말이 아니라 동작**). **공백 1 해소.**
+  assert.deepEqual(WAVE_RATIONALE_KNOWN.R6, ['14f', '14d']);
   // ★불일치를 0 으로 만들었더니 **공백** 축이 드러났다(조건 1ⓓ 「아니면 다른 게 있다」).
   assert.equal(WAVE_DECL_GAPS.length, 1);
   assert.equal(WAVE_DECL_GAPS[0].wave, 'R7');
@@ -703,20 +705,43 @@ test('X10 선언 공백은 양방향이다 — 한 방향만 보면 침묵이 �
   assert.equal(g.frozenOnly.length, 1);
   assert.equal(g.frozenOnly[0].wave, 'R7');
   assert.ok(!('R7' in WAVE_ARTBOARDS));
-  // 코드에만 있다 — R6 의 8장 중 동결이 짚은 것은 14f 하나뿐이다.
-  assert.equal(g.codeOnly.total, 7);
+  // 코드에만 있다 — R6 의 8장 중 동결이 짚은 것은 `14f`·`14d` 둘이다(2026-08-20 · 지시 0056 §2 에서 `14d` 해소).
+  assert.equal(g.codeOnly.total, 6);
   // ★2026-08-20(0052 조건 4ⓐ·ⓒ) — **상한을 풀었다.** 잘려 있던 2건은 `14i`·`14j` 였다.
   assert.equal(DECL_GAP_CAP, Infinity);
-  assert.equal(g.codeOnly.shown.length, 7, '전수다 — 자르지 않는다');
+  assert.equal(g.codeOnly.shown.length, 6, '전수다 — 자르지 않는다');
   assert.equal(g.codeOnly.overflow, 0);
   assert.ok(g.codeOnly.shown.some((x) => x.art === '14i') && g.codeOnly.shown.some((x) => x.art === '14j'),
     '★잘려 있던 둘이 이제 보인다 — 상한을 푼 것이 실제로 무언가를 드러냈다');
   // ★자르는 기제는 **죽이지 않았다** — 유한 상한을 주면 그대로 센다(검출력 보존).
   assert.equal(codeOnlyGaps(3).shown.length, 3);
-  assert.equal(codeOnlyGaps(3).overflow, 4);
+  assert.equal(codeOnlyGaps(3).overflow, 3);
   assert.ok(g.codeOnly.shown.every((x) => x.wave === 'R6'));
   assert.ok(!g.codeOnly.shown.some((x) => x.art === '14f'), '동결이 짚은 14f 는 공백이 아니다');
-  assert.equal(g.total, 8);
+  assert.ok(!g.codeOnly.shown.some((x) => x.art === '14d'), '★근거가 확인된 14d 도 이제 공백이 아니다(0056 §2)');
+  assert.equal(g.total, 7);
   // ★파생이다 — 손 목록이면 `WAVE_RATIONALE_KNOWN` 을 바꿔도 안 움직인다(그러면 썩는다).
-  assert.equal(codeOnlyGaps(99).total, 7);
+  assert.equal(codeOnlyGaps(99).total, 6);
+});
+
+test('X10-b ★감독 판정이 근거 칸에 남는다 — 수는 안 줄고 상태가 갈린다(지시 0056 조건 4)', () => {
+  const g = declGaps();
+  // 「아직 안 봤다」·「봤고 근거가 없더라」·「보류」가 같은 칸에 있으면 다음 회차가 다시 묻는다.
+  assert.deepEqual(g.judged, { '확정·근거미상': 3, 보류: 3, 미판정: 0 });
+  const by = Object.fromEntries(g.codeOnly.shown.map((x) => [x.art, x.verdict]));
+  assert.deepEqual(by, { '13j': '보류', '13k': '보류', '14h': '보류',
+    '14e': '확정·근거미상', '14i': '확정·근거미상', '14j': '확정·근거미상' });
+  // 판정마다 **누가·언제** 가 붙는다 — 안 붙으면 다음 회차가 출처를 다시 찾는다.
+  for (const x of g.codeOnly.shown) {
+    assert.match(x.judgment.by, /0056/);
+    assert.ok(x.judgment.why && x.judgment.why.length > 10, `${x.art}: 사유가 없다`);
+  }
+  // 한 몸으로 묶인 짝은 **짝을 적는다** — `14e`↔`14i`, `14j`→`14d`.
+  assert.equal(WAVE_GAP_VERDICTS['14e'].pairedWith, '14i');
+  assert.equal(WAVE_GAP_VERDICTS['14i'].pairedWith, '14e');
+  assert.equal(WAVE_GAP_VERDICTS['14j'].pairedWith, '14d');
+  // ★긴장은 **판정이 아니다** — 적어만 둔다(여기서 정하지 않는다).
+  assert.match(WAVE_GAP_VERDICTS['13j'].tension, /서버 0/);
+  // ★웨이브는 안 옮겼다 — 보류는 보류다.
+  assert.deepEqual(WAVE_ARTBOARDS.R6, ['13j', '13k', '14h', '14d', '14e', '14f', '14i', '14j']);
 });

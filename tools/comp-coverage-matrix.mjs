@@ -672,8 +672,10 @@ export function codeOnlyGaps(cap = DECL_GAP_CAP) {
     const known = WAVE_RATIONALE_KNOWN[w] || [];
     for (const art of (WAVE_ARTBOARDS[w] || [])) {
       if (known.includes(art)) continue;
-      out.push({ wave: w, art, side: '코드에만 있다',
-        note: `\`${w}\` 에 선언됐으나 동결 웨이브 표가 이 아트보드를 짚지 않았다(주제만 있다)` });
+      const v = WAVE_GAP_VERDICTS[art] || null;
+      out.push({ wave: w, art, side: '코드에만 있다', verdict: v ? v.verdict : null, judgment: v,
+        note: `\`${w}\` 에 선언됐으나 동결 웨이브 표가 이 아트보드를 짚지 않았다(주제만 있다)`
+          + (v ? ` · **${v.verdict}** — ${v.why} [${v.by}]` : ' · **아직 판정 없음**') });
     }
   }
   return { total: out.length, shown: out.slice(0, cap), overflow: Math.max(0, out.length - cap) };
@@ -683,14 +685,65 @@ export function codeOnlyGaps(cap = DECL_GAP_CAP) {
 export function declGaps(cap = DECL_GAP_CAP) {
   const frozenOnly = WAVE_DECL_GAPS.map((g) => ({ ...g }));
   const codeOnly = codeOnlyGaps(cap);
-  return { frozenOnly, codeOnly, total: frozenOnly.length + codeOnly.total };
+  // ★판정 회계(지시 0056 조건 4) — **수는 안 줄고 상태가 갈린다.**
+  //   「아직 안 봤다」와 「봤고 근거가 없더라」와 「보류」가 같은 칸에 있으면 다음 회차가 다시 묻는다.
+  const all = codeOnlyGaps(Infinity).shown;
+  const judged = { '확정·근거미상': 0, 보류: 0, 미판정: 0 };
+  for (const g of all) judged[g.verdict || '미판정'] += 1;
+  return { frozenOnly, codeOnly, judged, total: frozenOnly.length + codeOnly.total };
 }
 
 /** 근거를 못 찾은 웨이브 — **지어내지 않고 남긴다**(조건 5ⓒ). */
 export const WAVE_RATIONALE_UNKNOWN = Object.freeze(['R6']);
 
-/** 그중 **동결이 아트보드 수준으로 짚은 것** — 미상을 통째로 두면 해소분이 안 보인다(0048 조건 1ⓒ). */
-export const WAVE_RATIONALE_KNOWN = Object.freeze({ R6: ['14f'] });
+/**
+ * 그중 **동결이 아트보드 수준으로 짚은 것** — 미상을 통째로 두면 해소분이 안 보인다(0048 조건 1ⓒ).
+ * ★2026-08-20(지시 0056 §2 · 조건 4) — **`14d` 추가**. 감독 판정: 동결 `:188` 「G-5 **판 구성 진단**」 ↔
+ *   컴프 「나무 기운이 4명 — 숲 같은 판이에요」. **낱말이 아니라 동작이 일치한다**(`14f` 선례).
+ */
+export const WAVE_RATIONALE_KNOWN = Object.freeze({ R6: ['14f', '14d'] });
+
+/**
+ * ★**선언 공백에 대한 감독 판정**(2026-08-20 · 지시 0056 §2 · 조건 4).
+ *
+ * ★**수는 줄지 않는다 — 판정했다는 사실이 근거 칸에 남는다.** 「근거를 못 찾았다」와
+ *   **「찾아봤고 없더라, 그래도 여기 둔다」**는 다른 상태인데 지금까지 같은 칸에 있었다.
+ *   (`14d` 만 근거가 확인돼 `WAVE_RATIONALE_KNOWN` 으로 올라갔고 **공백에서 빠진다**.)
+ *
+ * `verdict` 세 값 — **`확정·근거미상` | `보류` | (없음 = 아직 안 봄)**.
+ * ⚠️ **웨이브를 여기서 바꾸지 않는다**(조건 3ⓓ) — 보류는 보류로 둔다.
+ */
+export const WAVE_GAP_VERDICTS = Object.freeze({
+  '14e': {
+    verdict: '확정·근거미상', by: '지시 0056 §2 (감독 판정 · 2026-08-20)',
+    why: '동결 `:188` 「더보기=**엔진별** 모아보기」와 **축이 다르다**(모임·시간 축) — 근거는 못 찾았으나 멤버십은 R6 로 확정',
+    pairedWith: '14i', pairWhy: '`14i` 주석이 「홈(`14e`)은 **권하는** 카드, 여기는 **고르는** 행」으로 짝을 직접 부른다 — **둘은 한 몸**',
+  },
+  '14i': {
+    verdict: '확정·근거미상', by: '지시 0056 §2 (감독 판정 · 2026-08-20)',
+    why: '위와 같다 — 동결 `:188` 과 축이 다르다',
+    pairedWith: '14e', pairWhy: '`14e` 와 한 몸으로 확정(주석이 짝을 직접 부른다)',
+  },
+  '14j': {
+    verdict: '확정·근거미상', by: '지시 0056 §2 (감독 판정 · 2026-08-20)',
+    why: 'Event 3종은 **진행 이벤트**이지 진단이 아니다 — 동결 `:188` 에 그 동작이 없다',
+    pairedWith: '14d', pairWhy: '「기존 Event(`14d`) 그린 계열 재사용」 — **`14d` 와 같은 웨이브여야 한다**',
+  },
+  '13j': {
+    verdict: '보류', by: '지시 0056 §2 (감독 판정 · 2026-08-20)',
+    why: '★**순서 역전 의심** — 합류 3부작은 **그룹 판이 서는 일**인데, R4 `:186` 「G-2 **전원** 예측 루프」는 '
+      + '**판이 이미 서 있는 것**을 전제한다. R6 선언이 맞다면 R4 가 참여자 없이 도는 셈이다',
+    tension: '⚠️ 컴프의 **「코드 4B2K」·「방」** ↔ 동결 `:186` **「서버 0」** — 같은 자리에 모인 판의 식별자일 수도, 원격 방일 수도 있다. **여기서 정하지 않는다**',
+  },
+  '13k': {
+    verdict: '보류', by: '지시 0056 §2 (감독 판정 · 2026-08-20)',
+    why: '합류 3부작(4소스 합류 → 취향 시트 → 로스터 배지)의 한 장 — **순서 역전 의심**(위와 같은 사유)',
+  },
+  '14h': {
+    verdict: '보류', by: '지시 0056 §2 (감독 판정 · 2026-08-20)',
+    why: '합류 3부작의 한 장 — **순서 역전 의심**(위와 같은 사유)',
+  },
+});
 
 /** 웨이브 착수 게이트 — 미검토가 하나라도 있으면 사유를 돌려준다(호출부가 FAIL 처리). */
 export function waveReviewGate(wave, rows) {
@@ -1194,10 +1247,23 @@ export function matrix(live, statusList = ART_STATUS) {
   return { rows, fails };
 }
 
+/**
+ * `counts()` 의 **키 집합 SSOT**(2026-08-20 · 지시 0056 조건 1ⓑ) — 읽는 쪽(`qa-gate`)이 이걸로 검증한다.
+ * ★`0040` 이 `구현됨` 을 둘로 가르고 **읽는 줄을 안 고쳐** `구현됨 undefined` 가 여러 회차 떠 있었다.
+ *   그 자리가 여기다. 이제 **없는 키를 읽으면 터진다**(`tools/_strict-keys.mjs`).
+ */
+export const COUNT_KEYS = Object.freeze([...STATUSES, '미등재']);
+
 export function counts(rows) {
-  const c = Object.fromEntries(STATUSES.map((s) => [s, 0]));
-  c['미등재'] = 0;
-  for (const r of rows) c[r.status] = (c[r.status] || 0) + 1;
+  const c = Object.fromEntries(COUNT_KEYS.map((s) => [s, 0]));
+  // ⚠️ **모르는 상태는 조용히 새 칸을 만들지 않는다** — 옛 판은 `(c[r.status] || 0) + 1` 이라
+  //   `ART_STATUS` 에 없는 값이 들어오면 **선언 밖의 칸**이 생기고 합만 맞았다(같은 부류의 조용함).
+  for (const r of rows) {
+    if (!Object.prototype.hasOwnProperty.call(c, r.status)) {
+      throw new Error(`counts: 선언 밖 상태 "${r.status}"(${r.art}) — \`STATUSES\` 에 없다`);
+    }
+    c[r.status] += 1;
+  }
   return c;
 }
 
@@ -1206,8 +1272,13 @@ export function counts(rows) {
  * ★ 이력(conflicts)은 **검토 상태와 직교**하므로 이 합에 넣지 않는다 — 넣으면 다시 섞인다.
  */
 export function reviewCounts(rows) {
-  const c = Object.fromEntries(REVIEWS.map((s) => [s, 0]));
-  for (const r of rows) c[r.review] = (c[r.review] || 0) + 1;
+  const c = Object.fromEntries(REVIEWS.map((s) => [s, 0]));   // 키 집합 SSOT = `REVIEWS`(이미 export)
+  for (const r of rows) {
+    if (!Object.prototype.hasOwnProperty.call(c, r.review)) {
+      throw new Error(`reviewCounts: 선언 밖 검토 상태 "${r.review}"(${r.art}) — \`REVIEWS\` 에 없다`);
+    }
+    c[r.review] += 1;
+  }
   return c;
 }
 
@@ -1422,8 +1493,14 @@ if (isMain(import.meta.url)) {
   const dg = declGaps();
   console.log(`선언 공백 — **${dg.total}건** (동결에만 ${dg.frozenOnly.length} · **코드에만 ${dg.codeOnly.total}**)`
     + ' · ⚠️**불일치와 다른 축이다** — 세는 자리가 달라 지금까지 0 으로 보였다 · **이번엔 세기만 한다**');
+  console.log(`    판정 회계(지시 0056 §2) — **확정·근거미상 ${dg.judged['확정·근거미상']} · 보류 ${dg.judged['보류']}`
+    + ` · 아직 판정 없음 ${dg.judged['미판정']}** — ★수는 안 줄고 **판정했다는 사실이 남는다**`);
   for (const g of dg.frozenOnly) console.log(`    ◁ ${g.wave}  ${g.side} — ${g.codeCite} · ${g.frozenCite}`);
-  for (const g of dg.codeOnly.shown) console.log(`    ▷ ${g.wave}·${g.art}  ${g.side} — ${g.note}`);
+  for (const g of dg.codeOnly.shown) {
+    console.log(`    ▷ ${g.wave}·${g.art}  ${g.side} — ${g.note}`);
+    if (g.judgment && g.judgment.pairedWith) console.log(`        ↔ ${g.judgment.pairedWith} 와 한 몸 — ${g.judgment.pairWhy}`);
+    if (g.judgment && g.judgment.tension) console.log(`        ${g.judgment.tension}`);
+  }
   if (dg.codeOnly.overflow) console.log(`    … 상한 ${DECL_GAP_CAP} · **미표시 ${dg.codeOnly.overflow}** — 상한에 닿았다는 것은 「더 있다」는 뜻이다`);
   // ★조건 3 — **개수가 아니라 뿌리.** 일곱을 각각 고치면 일곱 번, 뿌리를 고치면 한 번이다.
   const rt = rootCounts(rows);

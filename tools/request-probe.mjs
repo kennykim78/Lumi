@@ -155,9 +155,15 @@ export const pendingOf = (rows) => rows.filter((r) => isPending(r));
  * `kind` 별 집계. **미반영을 성격으로 갈라 돌려준다** — 뭉치면 통보가 부채로 읽힌다.
  * ★그리고 `repliedAt` 로 한 번 더 가른다 — **회신 온 미반영 = 「재임포트 대기」**이지 부채가 아니다.
  */
+/**
+ * `kindCounts()` 의 **키 집합 SSOT**(2026-08-20 · 지시 0056 조건 1ⓑ) — `qa-gate` 가 `kc["요청"]` 으로 읽는다.
+ * ★목록에서 객체를 만든다 — 목록과 실물이 갈라지면 계약이 장식이 된다.
+ */
+export const KIND_COUNT_KEYS = Object.freeze(['요청', '통보', 'unknown', '미반영요청', '미반영통보',
+  '미반영unknown', '회신옴', '재임포트대기', '무회신부채']);
+
 export function kindCounts(rows) {
-  const out = { 요청: 0, 통보: 0, unknown: 0, 미반영요청: 0, 미반영통보: 0, 미반영unknown: 0,
-    회신옴: 0, 재임포트대기: 0, 무회신부채: 0 };
+  const out = Object.fromEntries(KIND_COUNT_KEYS.map((k) => [k, 0]));
   for (const r of rows) {
     if (isPending(r)) continue;   // ★발신 전은 안 센다(0050 조건 4ⓑ) — 안 보낸 것을 부채로 세면 안 된다
     const k = KINDS.includes(r.kind) ? r.kind : 'unknown';

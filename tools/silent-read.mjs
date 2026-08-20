@@ -47,15 +47,61 @@ const listFiles = (dir) => {
 };
 
 /**
+ * 주석을 **공백으로 덮는다**(길이·줄바꿈 보존 → 색인과 줄번호가 그대로다).
+ * ★**왜 필요했나**(2026-08-20 · 지시 0056 조건 1ⓒ) — 잣대를 넓히자 `comp-coverage-matrix.mjs:849`
+ *   의 **블록 주석 산문**이 `ART_REVIEW['13c']` 라는 「조용한 읽기」로 잡혔다. **코드가 아니다.**
+ *   ★「문자열을 구조로 해석하는 코드」 규율대로 **정규식으로 주석을 지우지 않는다** — 문자열 안의
+ *   `//` 를 주석으로 오인하기 때문이다. `quotedStrings` 와 **같은 상태 기계**를 쓴다.
+ */
+export function blankComments(src) {
+  const s = String(src);
+  const out = s.split('');
+  const blank = (from, to) => { for (let k = from; k < to && k < s.length; k += 1) if (s[k] !== '\n') out[k] = ' '; };
+  let i = 0, prevSig = '';
+  const REGEX_PREV = '(,=:[!&|?{};+return';
+  while (i < s.length) {
+    const c = s[i];
+    if (c === '/' && s[i + 1] === '/') { const st = i; while (i < s.length && s[i] !== '\n') i += 1; blank(st, i); continue; }
+    if (c === '/' && s[i + 1] === '*') { const st = i; const e = s.indexOf('*/', i + 2); i = e < 0 ? s.length : e + 2; blank(st, i); continue; }
+    if (c === '/' && REGEX_PREV.includes(prevSig)) {
+      i += 1;
+      while (i < s.length && s[i] !== '/' && s[i] !== '\n') { if (s[i] === '\\') i += 1; i += 1; }
+      i += 1; continue;
+    }
+    if (c === '`') {
+      i += 1; let depth = 0;
+      while (i < s.length) {
+        if (s[i] === '\\') { i += 2; continue; }
+        if (s[i] === '$' && s[i + 1] === '{') { depth += 1; i += 2; continue; }
+        if (depth && s[i] === '}') { depth -= 1; i += 1; continue; }
+        if (!depth && s[i] === '`') { i += 1; break; }
+        i += 1;
+      }
+      continue;
+    }
+    if (c === "'" || c === '"') {
+      const q = c; i += 1;
+      while (i < s.length && s[i] !== q && s[i] !== '\n') { if (s[i] === '\\') i += 1; i += 1; }
+      i += 1; continue;
+    }
+    if (!/\s/.test(c)) prevSig = c;
+    i += 1;
+  }
+  return out.join('');
+}
+
+/**
  * 키 색인 읽기 — `수신자["키"]`. **배열 리터럴과 인용은 뺀다**(`axis-readers` 에서 두 번 좁힌 그 규칙).
+ * ★**주석은 코드가 아니다**(2026-08-20) — 덮고 나서 센다.
  * @returns {{recv:string, key:string, index:number}[]}
  */
 export function keyIndexReads(src) {
   const out = [];
+  const code = blankComments(src);
   const re = /([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\s*\[\s*(["'])((?:(?!\2)[^\\\r\n])*)\2\s*\]/g;
   let m;
-  while ((m = re.exec(src))) {
-    const after = src[m.index + m[0].length] || '';
+  while ((m = re.exec(code))) {
+    const after = code[m.index + m[0].length] || '';
     if (after === '"' || after === "'" || after === '`') continue;   // 문자열/코드스팬 안의 인용
     out.push({ recv: m[1], key: m[3], index: m.index });
   }
@@ -64,10 +110,11 @@ export function keyIndexReads(src) {
 
 /** 동적 키 — `obj[변수]`. **원리적으로 못 본다**는 것을 수로 남긴다. */
 export function dynamicIndexReads(src) {
+  const code = blankComments(src);
   const re = /([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\s*\[\s*([A-Za-z_$][\w$]*)\s*\]/g;
   const out = [];
   let m;
-  while ((m = re.exec(src))) out.push({ recv: m[1], key: m[2], index: m.index });
+  while ((m = re.exec(code))) out.push({ recv: m[1], key: m[2], index: m.index });
   return out;
 }
 
@@ -147,6 +194,19 @@ export const FAKE_INTERP_KNOWN = Object.freeze([
 const lineOf = (src, i) => src.slice(0, i).split('\n').length;
 
 /**
+ * **껍데기 씌운 수신자** — `const x = strictKeys(...)` 로 받은 이름 (2026-08-20 · 지시 0056 조건 1ⓒ).
+ * ★그 수신자는 **없는 키를 읽으면 터진다** → 조용한 부류가 아니다. **위험군에서 빼되 수는 찍는다.**
+ * ⚠️ **이름으로만 안다** — 같은 파일 안의 같은 이름이면 다른 객체라도 껍데기로 본다(어림이고, 그렇게 적는다).
+ */
+export function guardedReceivers(src) {
+  const out = new Set();
+  const re = /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*strictKeys\s*\(/g;
+  let m;
+  while ((m = re.exec(src))) out.add(m[1]);
+  return out;
+}
+
+/**
  * 전수 감사. **상한 없다**(0054 조건 1ⓓ — `0053` 이 상한 풀어 하나 더 찾았다).
  */
 export function audit() {
@@ -155,15 +215,17 @@ export function audit() {
     .filter((f) => !/\.test\.mjs$|\.selftest\.mjs$/.test(f.path));
 
   // 어느 파일이 그 키를 **선언**하나 — 따옴표 리터럴로 가진 파일을 선언처로 본다(형태 기반).
+  // ★**주석 속 인용은 선언이 아니다**(2026-08-20) — 코드만 남기고 센다.
   const declaredIn = new Map();
   for (const f of files) {
+    const code = blankComments(f.src);
     for (const q of ["'", '"']) {
       const re = new RegExp(`${q}((?:(?!${q})[^\\\\\\r\\n])+)${q}`, 'g');
       let m;
-      while ((m = re.exec(f.src))) {
+      while ((m = re.exec(code))) {
         // ★**색인 자리의 리터럴은 선언이 아니다.** 첫 판이 이걸 안 갈라서
         //   읽는 파일이 스스로를 선언처로 세었고 **교차 파일이 0 으로 나왔다**(실측).
-        const prev = f.src.slice(0, m.index).replace(new RegExp(String.fromCharCode(92)+"s+$"), '').slice(-1);
+        const prev = code.slice(0, m.index).replace(new RegExp(String.fromCharCode(92)+"s+$"), '').slice(-1);
         if (prev === '[') continue;
         if (!declaredIn.has(m[1])) declaredIn.set(m[1], new Set());
         declaredIn.get(m[1]).add(f.path);
@@ -173,6 +235,7 @@ export function audit() {
 
   const keyReads = [], dynamic = [], fake = [], external = [];
   for (const f of files) {
+    const guarded = guardedReceivers(f.src);
     for (const r of keyIndexReads(f.src)) {
       const row = { file: f.path, line: lineOf(f.src, r.index), ...r };
       // 외부 스키마 수신자 — 우리가 이름을 못 바꾼다.
@@ -180,28 +243,40 @@ export function audit() {
       const where = declaredIn.get(r.key) || new Set();
       const others = [...where].filter((p) => p !== f.path);
       row.declFiles = others;
-      row.crossFile = others.length > 0 && !where.has(f.path);
+      /* ★★**2026-08-20(지시 0056 조건 1ⓒ) — 잔여 0 을 확인하려니 잣대가 좁았다.**
+       *   옛 판은 `!where.has(f.path)` 를 같이 걸어 **읽는 파일이 그 낱말을 어딘가에서
+       *   한 번만 써도 교차에서 빠졌다** — 실측: `c["미구현"]` 은 `comp-coverage-matrix` 가 선언하는데
+       *   `qa-gate` 안의 `r.status === "미구현"` 비교 한 줄 때문에 **위험군에 안 들어왔다.**
+       *   그 비교문은 **선언이 아니라 또 하나의 소비**다 — 저쪽 이름이 바뀌면 같이 샌다.
+       *   → 교차 판정은 **다른 파일에 선언이 있느냐**만 본다. 자기 파일 언급 여부는 **따로 적는다.** */
+      row.alsoSelf = where.has(f.path);
+      row.crossFile = others.length > 0;
       // ★★**수입 여부가 위험을 가른다**(`axis-readers` 선례). 읽는 쪽이 선언 모듈을 **가져오면**
       //   거기서 이름을 바꿀 때 여기가 조용히 깨진다. 안 가져오면 **같은 낱말을 우연히 쓴 것**일 수 있다.
       row.imported = others.some((p) => f.src.includes(p.split('/').pop()));
+      // ★껍데기가 씌워진 수신자는 **터진다** — 조용한 부류가 아니다(조건 1ⓒ).
+      row.guarded = guarded.has(String(r.recv).split('.')[0]);
       keyReads.push(row);
     }
     for (const r of dynamicIndexReads(f.src)) dynamic.push({ file: f.path, line: lineOf(f.src, r.index), ...r });
     for (const r of fakeInterpolation(f.src)) fake.push({ file: f.path, line: lineOf(f.src, r.index), ...r });
   }
   const cross = keyReads.filter((r) => r.crossFile);
-  const crossImported = cross.filter((r) => r.imported);   // ★진짜 위험군
-  return { files: files.length, keyReads, cross, crossImported, dynamic, external, fake };
+  const crossImported = cross.filter((r) => r.imported);   // 형태상 위험군(껍데기 이전)
+  const guardedRows = crossImported.filter((r) => r.guarded);
+  const risk = crossImported.filter((r) => !r.guarded);    // ★**남은 조용함** — 이게 0 이어야 한다
+  return { files: files.length, keyReads, cross, crossImported, guarded: guardedRows, risk, dynamic, external, fake };
 }
 
 if (isMain(import.meta.url)) {
   const a = audit();
   console.log(`조용한 읽기 — 스캔 ${a.files}파일 · **키 색인 ${a.keyReads.length}건**`
-    + ` (선언이 다른 파일 ${a.cross.length} · 그중 **선언 모듈을 수입 ${a.crossImported.length}건** ← 진짜 위험군)`
+    + ` (선언이 다른 파일 ${a.cross.length} · 그중 **선언 모듈을 수입 ${a.crossImported.length}건** ← 형태상 위험군)`
+    + ` · **껍데기 씌움 ${a.guarded.length}(터진다)** · ★**남은 조용함 ${a.risk.length}**`
     + ` · 외부 스키마 ${a.external.length}(**우리가 못 바꾼다**)`
     + ` · 동적 키 ${a.dynamic.length}(**원리적으로 못 본다**)`
     + ` · **가짜 보간 ${a.fake.length}건**`);
-  for (const r of a.crossImported) {
+  for (const r of a.risk) {
     console.log(`    ⛔ ${r.file}:${r.line}  ${r.recv}["${r.key}"]  — 선언은 ${r.declFiles.join(', ')}`
       + `  ★이름이 바뀌면 **조용히 undefined** 가 된다`);
   }
@@ -212,11 +287,16 @@ if (isMain(import.meta.url)) {
   }
   const unread = a.fake.filter((r) => !FAKE_INTERP_KNOWN.some((k) => k.at === r.file)).length;
   console.log(`  ★가짜 보간 ${a.fake.length}건 중 **판독됨 ${a.fake.length - unread} · 미판독 ${unread}** — **결함 0**(전부 의도·자료).`);
-  if (!a.crossImported.length) console.log('  ★수입 동반 교차 색인 0 — `qa-gate` 는 **단발이었다**(형태 지목이 맞았다).');
+  if (!a.risk.length) {
+    console.log(`  ★**남은 조용함 0** — 형태상 위험군 ${a.crossImported.length}건은 전부 \`strictKeys\` 껍데기 아래다(없는 키를 읽으면 터진다).`);
+  }
   console.log(`  ⚠️ 수입 없는 교차 ${a.cross.length - a.crossImported.length}건은 **같은 낱말을 우연히 쓴 것**일 수 있다 — 위험군에서 뺐다(잣대를 적는다).`);
   console.log('  ⚠️ 동적 키는 못 본다 — **존재 검사를 붙일 수 있나**를 등재에 한 줄로 적는다(`SILENT_NOTES`).');
   console.log('  ⚠️ **템플릿 안 맨 백틱은 여기 없다** — `SyntaxError` 로 **터지므로** 검사가 필요한 부류가 아니다.');
-  process.exit(0);   // ★등재만이다(조건 1ⓓ) — 고치라고 막지 않는다.
+  console.log('  ⚠️ **껍데기 판정은 이름으로만 한다** — 같은 파일 안의 같은 이름은 다른 객체라도 껍데기로 본다(어림).');
+  // ★2026-08-20(지시 0056 조건 1ⓒ) — **등재만 하던 도구를 게이트로 세운다.**
+  //   `0054` 판은 `process.exit(0)` 로 늘 통과였다. 이제 **남은 조용함이 있으면 빨강**이다.
+  process.exit(a.risk.length ? 1 : 0);
 }
 
 
