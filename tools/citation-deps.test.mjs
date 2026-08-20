@@ -1,0 +1,104 @@
+/**
+ * `citation-deps` 테스트 — ★**뮤테이션 대조**(CLAUDE.md 「문자열을 구조로 해석하는 코드」 규율 1).
+ * 첫 케이스는 **발주가 지목한 실물**(`14e` 가 `14b` 의 문구를 물고 있다 · 지시 0058 조건 1ⓒ).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { audit, pairs, markersOf, tokenize, copyCorpus, rootCitationSpan,
+  TOKEN_MIN, SENTENCE_MIN } from './citation-deps.mjs';
+import { loadLive } from './comp-artboard-slice.mjs';
+
+const MISSING = !loadLive() && '컴프 스냅샷 부재';
+
+test('D1 ★첫 케이스 — `14e` ↔ `14b` 「민수님이 제일 늦게 자요」(조건 1ⓒ)', { skip: MISSING }, () => {
+  const a = audit();
+  const p = pairs(a.markers).find((x) => x.pair === '14b↔14e');
+  assert.ok(p, '발주가 지목한 그 쌍이 없다');
+  assert.ok(p.markers.some((m) => m.marker === '민수님이 제일 늦게 자요' && m.kind === '문장'),
+    `표지: ${p.markers.map((m) => m.marker).join(' / ')}`);
+  assert.equal(p.group, '참여자');
+  assert.equal(p.crossWave, true, '`14b`(R4) ↔ `14e`(R6) 는 웨이브를 가로지른다');
+});
+
+test('D2 ★뮤테이션 — 줄바꿈을 넘지 않으면 그 인용을 못 본다', { skip: MISSING }, () => {
+  // `14b` 는 「민수님이」/「제일 늦게 자요」 **두 줄**이고 `14e` 는 한 줄이다.
+  // 노드 단위로만 맞대는 옛 잣대를 여기서 재현해 **못 잡는 것**을 보인다.
+  const corpus = copyCorpus().set;
+  const nodeOnly = (linesA, linesB) => {
+    const A = markersOf(linesA, corpus), B = markersOf(linesB, corpus);
+    return [...A.keys()].filter((k) => B.has(k));
+  };
+  const b = ['민수님이', '제일 늦게 자요'];
+  const e = ['민수님이 제일 늦게 자요'];
+  assert.ok(!nodeOnly(b, e).includes('민수님이 제일 늦게 자요'), '노드 단위로는 안 잡힌다 — 그게 이 판을 다시 짠 이유다');
+  // 전수 감사(이어붙인 본문으로 잇는 판)에서는 잡힌다.
+  const a = audit();
+  const m = a.markers.find((r) => r.marker === '민수님이 제일 늦게 자요');
+  assert.ok(m && m.arts.includes('14b') && m.arts.includes('14e'), '이어붙인 본문으로는 잡혀야 한다');
+  assert.ok(a.bridged > 0, '줄바꿈을 넘어 이은 건수가 0 이면 그 기제가 죽은 것이다');
+});
+
+test('D3 잣대 — 흔한 낱말은 **바깥 코퍼스**로 거르고, 부분 문자열이 아니라 토큰으로 본다', () => {
+  const corpus = copyCorpus().set;
+  assert.ok(corpus.has('카드') && corpus.has('모임'), '제품 카피에 있는 낱말은 흔한 낱말이다');
+  assert.ok(!corpus.has('민수') && !corpus.has('예나'), '데모 이름은 제품 카피에 없다');
+  // ★`소라` 는 **부분 문자열**로 세면 코퍼스에 57회 잡히지만 **토큰으로는 0**이다(형태소 경계).
+  assert.ok(!corpus.has('소라'), '토큰으로는 코퍼스에 없다 — 부분 문자열로 세면 이름이 지워진다');
+  // 토큰 쪼개기가 한글·영숫자 덩어리만 남긴다.
+  assert.deepEqual(tokenize('민수님이 제일 늦게 자요 · 5명 rotateY 0→180'),
+    ['민수님이', '제일', '늦게', '자요', '5명', 'rotateY', '0', '180']);
+});
+
+test('D4 ★2자 예외 — `민수`·`5명` 은 3자 바닥에 걸린다(발주의 가드를 의심한 자리)', { skip: MISSING }, () => {
+  assert.equal(TOKEN_MIN, 3);
+  const full = audit();
+  const strict = audit({ strict3: true });
+  const cw = (a) => pairs(a.markers).filter((p) => p.crossWave).length;
+  assert.ok(cw(full) > cw(strict), `바닥을 전면 적용하면 가로지름이 줄어야 한다 — ${cw(full)} vs ${cw(strict)}`);
+  // 발주 §1 이 근거로 든 두 쌍이 **정확히 그 손실분**이다.
+  const has = (a, key) => pairs(a.markers).some((p) => p.pair === key);
+  assert.ok(has(full, '14a↔14h'), '「5명」으로 묶인 쌍');
+  assert.ok(has(full, '14g↔14h'), '「민수」로 묶인 쌍');
+  assert.ok(!has(strict, '14a↔14h'), '★3자 바닥을 걸면 사라진다');
+  assert.ok(!has(strict, '14g↔14h'), '★3자 바닥을 걸면 사라진다');
+  // 문장으로 묶인 첫 케이스는 **바닥과 무관하게 살아남는다**(둘을 갈라 적는 이유).
+  assert.ok(has(strict, '14b↔14e'), '문장 표지는 2자 예외에 기대지 않는다');
+});
+
+test('D5 고유명은 **한 줄로 선 낱말**만 — 평범한 2자 낱말이 이름이 되지 않는다', { skip: MISSING }, () => {
+  const a = audit();
+  const names = a.markers.filter((r) => r.kind === '고유명').map((r) => r.marker);
+  for (const bad of ['낭독', '가독', '제거', '유지', '캡션', '보더']) {
+    assert.ok(!names.includes(bad), `${bad} 는 이름이 아니다 — 1판이 이걸 다 이름으로 셌다`);
+  }
+  assert.ok(names.includes('민수') && names.includes('예나'), `이름은 남아야 한다: ${names.join(',')}`);
+  assert.ok(a.names.length >= 5 && a.names.length <= 40, `이름 후보 ${a.names.length} — 폭주하면 잣대가 풀린 것이다`);
+});
+
+test('D6 분류 — 스펙 상용구는 「문구」, 이름·인원수는 「참여자」(토큰 경계)', { skip: MISSING }, () => {
+  const ps = pairs(audit().markers);
+  const spec = ps.find((p) => p.pair === '13b↔13g');
+  assert.equal(spec.group, '문구', '`prefers-reduced-motion` 쌍이 참여자로 새면 분류가 부분 문자열로 도는 것이다');
+  assert.equal(ps.find((p) => p.pair === '14b↔14e').group, '참여자');
+  assert.equal(ps.find((p) => p.pair === '14a↔14i').group, '참여자', '「케미 보드 · 5명」 문장 안의 인원수도 참여자다');
+});
+
+test('D7 ★`0051` 재측정 — 인용 자리를 세면 가로지름이 늘어난다(조건 1ⓓ)', { skip: MISSING }, async () => {
+  const rc = await rootCitationSpan();
+  assert.equal(rc.declaredCross, 1, '선언 자리만 보면 1 — `0051` 이 적은 그 수');
+  assert.equal(rc.strictCross, 3, '★참여자 「문장」만 세도 3 — 「2 → 1」은 인용 자리를 안 센 수다');
+  const sa = rc.roots.find((r) => r.root === '사실낭독-민감속성');
+  assert.deepEqual(sa.waves, ['R4'], '선언 자리는 R4 뿐이었다');
+  assert.ok(sa.strictWaves.includes('R6'), '인용 자리를 세면 R6 가 들어온다');
+  assert.ok(sa.strictArts.includes('14e') && sa.strictArts.includes('14i'));
+});
+
+test('D8 상한 없음 · 잘린 것은 수로 남긴다', { skip: MISSING }, () => {
+  const a = audit();
+  const ps = pairs(a.markers);
+  assert.ok(a.markers.length > 100, `표지 ${a.markers.length} — 전수다`);
+  assert.ok(ps.length > a.markers.length, '쌍은 표지보다 많다(한 표지가 여러 쌍을 만든다)');
+  assert.equal(SENTENCE_MIN, 8);
+  // 예외 개수를 **찍는다** — 세지 않으면 예외가 눈감기가 된다.
+  assert.ok(a.exceptions.수치 > 0 && a.exceptions.고유명 > 0);
+});
