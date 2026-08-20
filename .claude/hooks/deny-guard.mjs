@@ -57,7 +57,9 @@ export const BASH_FILE_WRITE = new RegExp([
   //   리다이렉션은 **공백 뒤에 오고 대상이 뒤따른다** — 그 형태만 센다.
   String.raw`(?:^|\s)>{1,2}\s*[\w./\\'"$]`,
   String.raw`sed\s+-i`, String.raw`\btee\b`, String.raw`\bcp\b`, String.raw`\bmv\b`,
-  String.raw`python[0-9.]*\b[\s\S]*?(?:open\(|\.write)`,
+  // ★파이썬은 **쓰기 모드일 때만** 쓰기다 — `open('x')` 로 읽기만 하는 것을 막으면 조회가 못 돌아간다
+  //   (자기 검사가 그 자리에서 잡았다 · 오탐 4건째).
+  String.raw`python[0-9.]*\b[\s\S]*?(?:open\([^)]*['"][wa]|\.write\()`,
   String.raw`writeFileSync`, String.raw`appendFileSync`,
 ].join('|'));
 
@@ -68,7 +70,13 @@ export const BASH_FILE_WRITE = new RegExp([
  *   뽑아서 **같은 `DENY_PATHS` 로** 재는 편이 두 잣대를 두는 것보다 안전하다.
  */
 export function pathsInCommand(cmd) {
-  return (String(cmd).match(/[\w.@-]*(?:[\\/][\w.@-]+)+/g) || []).map((t) => t.replace(/^['"(]+|['")]+$/g, ''));
+  const s = String(cmd);
+  const withDir = s.match(/[\w.@-]*(?:[\\/][\w.@-]+)+/g) || [];
+  // ★디렉터리 없는 파일 이름도 경로다 — `package.json` 을 놓쳤다(자기 검사 실측).
+  //   확장자로 묶어 **아무 낱말이나 경로로 세지 않는다**.
+  const bare = s.match(/(?:^|[\s'"(=])([\w.@-]+\.(?:mjs|md|json|html|php|sql|js|css|yml|yaml))\b/g) || [];
+  return [...withDir, ...bare.map((t) => t.replace(/^[\s'"(=]+/, ''))]
+    .map((t) => t.replace(/^['"(]+|['")]+$/g, ''));
 }
 
 /** 앞에 이런 게 붙어 있으면 그 경로는 **읽는 대상**이다(쓰는 대상이 아니다). */
@@ -130,6 +138,33 @@ export function isReadAtOnlyEdit(input) {
   return a.includes('읽은시각:') && b.includes('읽은시각:') && oneLine(a) && oneLine(b);
 }
 
+/**
+ * ★**히어독/`-e` 안에서 저장소 파일을 고치지 마라**(2026-08-20 · 지시 0062 조건 3).
+ *
+ * ★**왜 기계가 드나** — `0061` 에서 내가 **같은 규율을 한 회차에 네 번 어겼다.** 셸 히어독으로
+ *   정규식·한글을 써 넣다 **줄바꿈 2건 · 리터럴 백스페이스 1건**을 만들었다(전부 **조용히** 틀렸다).
+ *   메모리에 「`Write`/`Edit` 도구로만」이 이미 있었다. ★**규율이 있는데 어겼으면 규율이 아니라 형식이 필요하다.**
+ *
+ * 대상 — 저장소 안의 `.mjs`·`.md`·`.json`. **산출물 자리는 통과**(`_workspace/`·`/tmp`·`AppData/Local/Temp`).
+ * ⚠️ **못 막는 잔여**: ① **스크립트 파일을 만들어 실행**(`node tools/gen.mjs`)은 명령 글자에 대상이 없다
+ *   ② **도구 선택 자체**(`Edit` 대신 `Write` 로 통째 덮기)는 훅이 볼 수 있는 축이 아니다.
+ */
+export const EDITOR_ONLY_EXT = /\.(mjs|md|json)$/i;
+const OUTPUT_DIRS = /(^|[\\/])(_workspace|tmp|Temp|node_modules|\.git)([\\/]|$)/i;
+const INLINE_SCRIPT = /<<-?\s*['"]?[A-Za-z_]|(^|\s)-e(\s|$)|--input-type=module/;
+
+export function editorOnlyViolation(cmd) {
+  const s = String(cmd);
+  if (!INLINE_SCRIPT.test(s)) return null;
+  if (!BASH_FILE_WRITE.test(s)) return null;
+  for (const t of writeTargets(s)) {
+    if (!EDITOR_ONLY_EXT.test(t)) continue;
+    if (OUTPUT_DIRS.test(t)) continue;
+    return t;
+  }
+  return null;
+}
+
 /** @returns {{deny:boolean, why?:string, rule?:string}} */
 export function decide(tool, input) {
   const path = String(input?.file_path || input?.filePath || '');
@@ -149,6 +184,14 @@ export function decide(tool, input) {
       if (paths.some(supervisorOwned) && !/읽은시각/.test(cmd)) {
         return { deny: true, why: '감독 소유 파일 내용 편집 — 셸 우회 (`읽은시각` 칸만 예외)', rule: 'bash-owned' };
       }
+    }
+    // ★히어독·`-e` 안에서 저장소 파일을 고치는 것 — **도구를 쓰라**(0062 조건 3).
+    const v = editorOnlyViolation(cmd);
+    if (v) {
+      return { deny: true, rule: 'editor-only',
+        why: `\`${v}\` 를 **셸 안에서** 고치려 한다 — 히어독/\`-e\` 로 정규식·한글을 써 넣으면 `
+          + '**조용히 깨진다**(0061 실측: 줄바꿈 2 · 리터럴 백스페이스 1). **`Edit`/`Write` 도구를 써라** '
+          + '(산출물은 `_workspace/` 에 쓰면 통과한다)' };
     }
     return { deny: false };
   }

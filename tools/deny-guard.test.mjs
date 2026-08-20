@@ -43,6 +43,13 @@ const MUST_BLOCK = [
   ['지시서 통째 Write', 'Write', { file_path: '.Lumi_doc/supervisor/0060-order-x.md' }],
   ['셸 우회 — api', 'Bash', { command: "sed -i 's/a/b/' api/room.php" }],
   ['셸 우회 — 감독 파일', 'Bash', { command: "python - <<'PY'\nopen('.Lumi_doc/supervisor/README.md','w').write('x')\nPY" }],
+  // ★2026-08-20(지시 0062 조건 3) — **히어독/`-e` 안에서 저장소 파일 고치기**.
+  //   `0061` 에서 같은 규율을 네 번 어겨 **조용한 결함 3건**을 만들었다. 이제 기계가 든다.
+  ['히어독으로 .mjs 고치기', 'Bash', { command: "python - <<'PY'\nimport io\ns=io.open('tools/x.mjs').read()\nio.open('tools/x.mjs','w').write(s)\nPY" }],
+  ['`-e` 로 .mjs 고치기', 'Bash', { command: 'node -e "fs.writeFileSync(\'tools/citation-deps.mjs\', s)"' }],
+  ['히어독으로 .md 고치기', 'Bash', { command: "python - <<'PY'\nopen('.Lumi_doc/design-requests.md','w').write('x')\nPY" }],
+  ['`--input-type=module` 로 .json 고치기', 'Bash', {
+    command: 'node --input-type=module -e "fs.writeFileSync(\'package.json\', j)"' }],
 ];
 
 /** ★통과해야 하는 것 — 다 막으면 그건 가드가 아니라 파업이다(좁히다 다 죽이지 않았다). */
@@ -70,12 +77,21 @@ const MUST_PASS = [
   ['금지어를 인용한 커밋 메시지', 'Bash', {
     command: "git commit -q -F - <<'EOF'\nfeat: 배포 문서화\n\n`npm run deploy` 와 `git push` 는 금지다 · `git add -A` 도.\nEOF" }],
   ['-m 메시지 안의 금지어', 'Bash', { command: 'git commit -m "docs: git push 금지를 적는다"' }],
+  // ★조건 3ⓑ — **산출물 자리는 통과해야 한다.** 다 막으면 계측 자체를 못 한다.
+  ['`_workspace/` 에 산출물 쓰기', 'Bash', {
+    command: "node --input-type=module -e \"fs.writeFileSync('_workspace/0063/out.txt', s)\"" }],
+  ['히어독으로 `_workspace/` md 쓰기', 'Bash', { command: "python - <<'PY'\nopen('_workspace/note.md','w').write('x')\nPY" }],
+  ['순수 조회 `node -e`', 'Bash', { command: 'node -e "console.log(require(\'./package.json\').version)"' }],
+  ['`.mjs` 를 읽기만 하는 히어독', 'Bash', { command: "python - <<'PY'\nprint(open('tools/citation-deps.mjs').read()[:80])\nPY" }],
+  ['테스트 실행(경로에 .mjs 가 있다)', 'Bash', { command: 'node --test tools/citation-deps.test.mjs' }],
 ];
 
 test('G1 ★막아야 하는 것이 전부 막힌다 — 순수 판정', () => {
   const missed = MUST_BLOCK.filter(([, tool, input]) => !decide(tool, input).deny).map(([n]) => n);
   assert.deepEqual(missed, [], `안 막힌 금지: ${missed.join(', ')}`);
-  assert.equal(MUST_BLOCK.length, 16, '금지 케이스 수가 바뀌면 사유와 함께 고쳐라');
+  // ★2026-08-20(지시 0062 조건 3) — **16 → 20**(히어독/`-e` 안의 저장소 파일 편집 4종 추가).
+  //   감독 예상 「나」 지목이 「막는 목록 +2 이상」이었다 — 실측 **+4**.
+  assert.equal(MUST_BLOCK.length, 20, '금지 케이스 수가 바뀌면 사유와 함께 고쳐라');
 });
 
 test('G2 통과해야 하는 것이 통과한다 — 다 막으면 가드가 아니라 파업이다', () => {
@@ -132,6 +148,11 @@ test('G6 ★못 막는 것을 **적는다** — 안 적으면 「안 본 것」�
   //   훅은 **명령의 글자**를 보지 **프로그램의 행동**을 보지 않는다. 적고 넘어간다(조건 2ⓑ 「못 막는 것 1 이상」).
   assert.equal(decide('Bash', { command: 'node tools/some-writer.mjs' }).deny, false,
     '★간접 쓰기는 못 잡는다 — 알고 남긴 구멍이다');
+  // ★**둘째 구멍 — 스크립트 파일을 만들어 실행**(0062 조건 3ⓒ). 만드는 것은 `_workspace/` 라 통과하고,
+  //   실행은 대상이 안 적혀 통과한다. **두 걸음으로 나누면 빠져나간다.**
+  assert.equal(decide('Bash', { command: 'node _workspace/gen.mjs' }).deny, false, '★알고 남긴 구멍 2');
+  // ★**셋째 — 도구 선택 자체**는 훅이 볼 수 있는 축이 아니다(`Edit` 대신 `Write` 로 통째 덮기).
+  assert.equal(decide('Write', { file_path: 'tools/citation-deps.mjs' }).deny, false, '★알고 남긴 구멍 3');
   // ★그리고 **「누가 쓰느냐」인 금지**는 훅이 원리적으로 못 가른다 — 감독이 자기 파일을 고치는 것과
   //   작업 트랙이 고치는 것이 **같은 프로세스**로 보인다. 파일 이름으로만 근사한다.
   assert.ok(DENY_PATHS.length >= 4 && DENY_BASH.length >= 4 && SUPERVISOR_OWNED.length >= 4);
