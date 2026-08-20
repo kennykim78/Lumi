@@ -1,0 +1,176 @@
+/**
+ * **스냅샷 의존 축 등록부** — 컴프 정본이 바뀌면 **다시 세야 하는 것들** (2026-08-20 신설 · 지시 0064 조건 2ⓑ).
+ *
+ * ★**왜 코드가 들어야 하나** — `0063 §3` 에서 같은 표를 **보고서에** 적었다. 보고서에 적은 판정은
+ *   **그 회차에만 산다**(`README §6-b`). 그리고 내가 그 절 끝에 이렇게 적었다:
+ *   「**이 목록 자체가 재계측 대상이다 — 새 축이 생기면 여기 한 줄이 늘어야 한다. 안 늘면
+ *   「안 본 것」이 조용히 생긴다.**」 ★**그 문장을 지키는 방법은 사람의 기억이 아니라 이 파일이다.**
+ *
+ * ⚠️ **이 등록부가 못 하는 것**(먼저 적는다):
+ *   · **축이 옳은지는 모른다** — 「이 축을 다시 세야 한다」는 우리 선언이다. 선언이 틀리면 여기도 틀린다.
+ *   · **값의 의미는 모른다** — 수가 바뀐 것이 좋은지 나쁜지는 사람이 읽는다.
+ *   · 다만 ★**「스냅샷을 읽는데 등록 안 된 도구」는 기계가 찾는다**(`unregisteredReaders`) —
+ *     그게 「조용히 안 보게 되는」 유일한 경로이기 때문이다.
+ *
+ *   node tools/snapshot-axes.mjs
+ */
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+import { isMain } from './_is-main.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+export const SNAPSHOT = '_comp-import/live-Yeona-Redesign.dc.html';
+
+/** 정본을 읽는 것으로 **등록된** 축. `tools` 는 그 축이 기대는 파일들(미등록 탐지의 분모). */
+export const AXES = Object.freeze([
+  {
+    id: '인용', what: '아트보드끼리 같은 문자열을 공유하는 자리(표지·쌍·웨이브 가로지름)',
+    tools: ['tools/citation-deps.mjs', 'tools/_comp-names.mjs'],
+    async measure() {
+      const cd = await import('./citation-deps.mjs');
+      const a = cd.audit();
+      const ps = cd.pairs(a.markers);
+      return { 표지: a.markers.length, 쌍: ps.length, 가로지름: ps.filter((p) => p.crossWave).length,
+        이름후보: a.names.length };
+    },
+  },
+  {
+    id: '도착', what: '합류 산출물(캐릭터명·방 코드·소스 배지)이 어느 장에 도착했나',
+    tools: ['tools/citation-deps.mjs'],
+    async measure() {
+      const cd = await import('./citation-deps.mjs');
+      const v = cd.arrivalSweep();
+      return { R4도착: v.r4Arrival ? '있다' : '없다', 산출처: v.makers.length, 도착: v.arrived.length,
+        이름만: v.nameOnly.length };
+    },
+  },
+  {
+    id: '니들', what: '디자인 요청 확인 문자열의 반영 여부',
+    tools: ['tools/request-probe.mjs'],
+    async measure() {
+      const rp = await import('./request-probe.mjs');
+      const rows = rp.activeOf(rp.probe(readFileSync(join(ROOT, SNAPSHOT), 'utf8')));
+      const kc = rp.kindCounts(rows);
+      return { 요청: rows.length, 미반영: rows.filter((r) => !r.met).length,
+        재임포트대기: kc.재임포트대기, 무회신부채: kc.무회신부채 };
+    },
+  },
+  {
+    id: '컴프 커버리지', what: '아트보드 상태·검토·충돌 회계',
+    tools: ['tools/comp-coverage-matrix.mjs', 'tools/comp-block-coverage.mjs'],
+    async measure() {
+      const m = await import('./comp-coverage-matrix.mjs');
+      const live = readFileSync(join(ROOT, SNAPSHOT), 'utf8');
+      const { rows } = m.matrix(live);
+      const cc = m.conflictCounts(rows);
+      const cw = m.closeWhenAudit(rows, live);
+      return { 아트보드: rows.length, 충돌이력: cc.total, 열림: cc.open, 닫힘: cc.closed,
+        소멸충족: cw.satisfied.length };
+    },
+  },
+  {
+    id: '회계', what: '정본 자체의 크기·아트보드·텍스트 노드',
+    tools: ['tools/comp-reimport.mjs', 'tools/comp-arrival.mjs'],
+    async measure() {
+      const r = await import('./comp-reimport.mjs');
+      const m = r.measure(readFileSync(join(ROOT, SNAPSHOT), 'utf8'));
+      return { 바이트: m.bytes, 아트보드: m.arts, 텍스트노드: m.nodes, sha: m.sha.slice(0, 12) };
+    },
+  },
+  {
+    id: '예측', what: '도착 전에 적어 둔 변경 예측이 맞았나',
+    tools: ['tools/comp-reimport.mjs'],
+    async measure() {
+      const r = await import('./comp-reimport.mjs');
+      return { 등재: r.PREDICTIONS.length, 상태: '직전 재임포트에서 **7/7 맞음**(2026-08-20)' };
+    },
+  },
+  /* ★아래 둘은 **탐지기가 찾아서 추가된 축**이다(2026-08-20) — 등록부를 세우자마자
+   *   「스냅샷을 읽는데 아무 축에도 안 적힌 도구」로 떴다. **그게 이 탐지기의 값이다.** */
+  {
+    id: '미러', what: '컴프 ↔ 우리 미러의 문구 결손·유사도(컴프가 바뀌면 미러가 낡는다)',
+    tools: ['tools/comp-mirror-diff.mjs', 'tools/comp-computed-diff.mjs'],
+    async measure() {
+      const d = await import('./comp-mirror-diff.mjs');
+      const live = readFileSync(join(ROOT, SNAPSHOT), 'utf8');
+      const rows = d.mapRows ? d.mapRows(live) : [];
+      return { 미러쌍: d.PAIRS.length, 매핑행: rows.length, 예외: (d.PAIR_EXCEPTIONS || []).length };
+    },
+  },
+  {
+    id: '값 슬롯', what: '컴프가 값을 말한 자리 ↔ 우리 코드의 값',
+    tools: ['tools/value-slots.mjs'],
+    async measure() {
+      const v = await import('./value-slots.mjs');
+      const a = v.slotAudit(v.observe());
+      return { 슬롯: v.VALUE_SLOTS.length, 문제: (a.problems || []).length,
+        일치: (a.matched || []).length || '—' };
+    },
+  },
+]);
+
+/**
+ * ★**면제 — 스냅샷을 읽지만 「다시 세는 축」이 아닌 것.** 세고 적는다(눈감기가 되지 않게).
+ * ⚠️ 면제는 **사유가 있어야** 한다. 사유 없이 목록에 넣으면 그건 면제가 아니라 은폐다.
+ */
+export const EXEMPT_READERS = Object.freeze([
+  { file: 'tools/comp-artboard-slice.mjs', why: '**잎 모듈** — 축들이 이걸로 자른다(자기 값이 없다)' },
+  { file: 'tools/comp-mirror-gen.mjs', why: '**생성기** — 미러를 만든다(재는 것이 아니다)' },
+  { file: 'tools/parity-capture.mjs', why: '**캡처 하네스** — 브라우저 스크린샷(수를 안 낸다)' },
+  { file: 'tools/step2-capture-6gh.mjs', why: '캡처 하네스(1회성 · 6g·6h)' },
+  { file: 'tools/etag-clock.mjs', why: '스냅샷의 **시계 이력** — 회계 축이 값을 들고, 여긴 이력이다' },
+  { file: 'tools/path-traversal.mjs', why: '**경로 통과 이력** — 컴프를 입력으로 쓸 뿐 컴프를 재지 않는다' },
+  { file: '.claude/skills/lumi-qa/qa-gate.mjs', why: '**게이트 자신** — 축들을 돌리는 쪽이다' },
+]);
+
+/**
+ * ★**등록 안 된 스냅샷 독자** — 정본 파일 이름을 읽는데 `AXES` 어디에도 안 적힌 파일.
+ * 이것이 「축이 조용히 안 보이게 되는」 유일한 기계 탐지 경로다.
+ * ⚠️ **이름으로 찾는다** — 경로를 상수로 조립해 읽는 코드는 못 본다(그 사실을 적어 둔다).
+ */
+export function unregisteredReaders() {
+  const registered = new Set([...AXES.flatMap((a) => a.tools), ...EXEMPT_READERS.map((e) => e.file)]);
+  const out = [];
+  const walk = (d) => {
+    if (!existsSync(d)) return;
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const p = join(d, e.name);
+      if (e.isDirectory()) { walk(p); continue; }
+      if (!/\.mjs$/.test(e.name) || /\.test\.mjs$|\.selftest\.mjs$/.test(e.name)) continue;
+      const rel = p.slice(ROOT.length + 1).split('\\').join('/');
+      if (registered.has(rel) || rel === 'tools/snapshot-axes.mjs') continue;
+      if (readFileSync(p, 'utf8').includes('live-Yeona-Redesign')) out.push(rel);
+    }
+  };
+  walk(join(ROOT, 'tools'));
+  walk(join(ROOT, '.claude', 'skills'));
+  return out;
+}
+
+export async function measureAll() {
+  const rows = [];
+  for (const a of AXES) {
+    try { rows.push({ id: a.id, what: a.what, values: await a.measure() }); }
+    catch (e) { rows.push({ id: a.id, what: a.what, error: e.message }); }
+  }
+  return rows;
+}
+
+if (isMain(import.meta.url)) {
+  (async () => {
+    const rows = await measureAll();
+    const un = unregisteredReaders();
+    console.log(`스냅샷 의존 축 — **${AXES.length}개** · 정본 \`${SNAPSHOT}\``);
+    for (const r of rows) {
+      const v = r.error ? `⛔ ${r.error}`
+        : Object.entries(r.values).map(([k, x]) => `${k} ${x}`).join(' · ');
+      console.log(`    ◆ ${r.id.padEnd(8)} ${v}`);
+      console.log(`      ${r.what}`);
+    }
+    console.log(`  ★**등록 안 된 스냅샷 독자 ${un.length}**${un.length ? `: ${un.join(' · ')}` : ' — 새 축이 생기면 여기 뜬다'}`
+      + ` · **면제 ${EXEMPT_READERS.length}**(잎 모듈·생성기·캡처·게이트 — 사유 등재)`);
+    console.log('  ⚠️ 이름으로 찾는다 — 경로를 조립해 읽는 코드는 **원리적으로 못 본다**(적어 두는 자리).');
+    process.exit(un.length ? 1 : 0);
+  })();
+}
