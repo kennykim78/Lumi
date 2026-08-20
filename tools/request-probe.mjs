@@ -24,6 +24,8 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { isMain } from './_is-main.mjs';
+import { slice as artboardSlice } from './comp-artboard-slice.mjs';
+import { demoNames } from './_comp-names.mjs';
 import { exclusionWarn, formatExclusion } from './_exclusion-warn.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -119,24 +121,34 @@ export const REQUESTS = [
    *   요청 대상이 아니다. 여기 넣으면 **통과시킨 것을 고쳐 달라고 보내게 된다.**
    * ⚠️ 니들은 **컴프 원문 그대로**다(요약하면 못 찾는다). `absent` 는 전부 앵커 동반(표 ㉓).
    */
-  { id: 'R4-B1', what: '14b 당사자 사실 환호 연출', needle: '제일 늦게 자요', expect: 'absent', anchor: 'id="14b"',
-    asOf: '2026-08-19', pending: true,
+  /* ★★2026-08-20(지시 0058 조건 3ⓐ) — **니들 정정.** 회신 최종 문구가 `이 중 한 명은<br>제일 늦게 자요` 라
+   *   옛 니들 `제일 늦게 자요` 는 **도착해도 안 뒤집힌다**(사실은 남고 이름만 빠진다).
+   *   ★**위반은 사실이 아니라 「이름과의 결합」이었다** — 니들은 그 결합을 잡아야 한다.
+   *   `absent` 니들은 **「지우면 사라질 문자열」**이어야 한다(위생 규율 ⑤·⑥ 이 이제 이걸 강제한다). */
+  { id: 'R4-B1', what: '14b 당사자 사실 환호 연출', needle: '민수님이', expect: 'absent', anchor: 'id="14b"',
+    asOf: '2026-08-19', sent: '2026-08-20', repliedAt: '2026-08-20',
+    needleFixed: '2026-08-20 · 지시 0058 조건 3ⓐ · 옛 니들 `제일 늦게 자요`(회신 최종 문구에 그대로 남는다)',
     kind: '요청', kindWhy: '0050 §1 판정 = 충돌(B) — 불변 6 당사자 노출 금지 · 정본 인용이라 답을 요구한다' },
   { id: 'R4-B2', what: '14c 당사자 사실 부연 + 반박 유도', needle: '한 명만 반박해 봐요', expect: 'absent', anchor: 'id="14c"',
-    asOf: '2026-08-19', pending: true,
+    // ★위생 ⑥ 면제 — 이 니들은 **당사자 사실 쪽이 아니라 「반박 유도」 쪽**을 잡는다. Echo 풀의 한 줄이라
+    //   빼면 통째로 사라진다(= 지우면 사라질 문자열). **예외는 세고 적는다.**
+    identityExempt: '니들이 겨누는 것은 이름 결합이 아니라 Echo 풀의 반박 유도 문장이다 — 빼면 사라진다',
+    asOf: '2026-08-19', sent: '2026-08-20', repliedAt: '2026-08-20',
     kind: '요청', kindWhy: '0050 §1 판정 = 충돌(B) — 불변 6 당사자 노출 금지 · 컴프 변경을 물으므로 답을 요구한다' },
-  { id: 'R4-B3', what: '14g 46px 낭독', needle: '자는 사람', expect: 'absent', anchor: 'id="14g"',
-    asOf: '2026-08-19', pending: true,
+  { id: 'R4-B3', what: '14g 46px 낭독', needle: '새벽 2시 넘어 자는 날이', expect: 'absent', anchor: 'id="14g"',
+    present: ['누군지는'],
+    asOf: '2026-08-19', sent: '2026-08-20', repliedAt: '2026-08-20',
+    needleFixed: '2026-08-20 · 지시 0058 조건 3ⓐ · 옛 니들 `자는 사람`(최종 문구에 남는다) → 부연 문장 + `누군지는` present',
     kind: '요청', kindWhy: '0050 §1 판정 = 충돌(B) — 동결 :170 전반 낭독 테스트 + 불변 6 · 컴프 변경을 물으므로 답을 요구한다' },
   // ★`present` 니들 — **등록 시점에 이미 충족이면 FAIL**(위생 규율 ③). 지금 0회라 통과한다.
   { id: 'R4-B4', what: '14a spicy 게이트 승계 문구', needle: '친한 친구', expect: 'present', anchor: 'id="14a"',
-    asOf: '2026-08-19', pending: true,
+    asOf: '2026-08-19', sent: '2026-08-20', repliedAt: '2026-08-20',
     kind: '요청', kindWhy: '0050 §1 — spicy 게이트 언급이 네 아트보드에 0회인 것이 B 의 본체(동결 :170 · 불변 7) · 게이트를 그릴지 답을 요구한다' },
   { id: 'R4-M1', what: '14b 크로스페이드 250ms → 180ms', needle: '250ms 크로스페이드', expect: 'absent', anchor: 'id="14b"',
-    asOf: '2026-08-19', pending: true,
+    asOf: '2026-08-19', sent: '2026-08-20', repliedAt: '2026-08-20',
     kind: '요청', kindWhy: '지시 0012 판정(180ms 통일)과 어긋난다 — 값 불일치라 답을 요구한다' },
   { id: 'R4-L1', what: '14a L7 제목층 비유 `장`', needle: '한 장 뒤집기', expect: 'absent', anchor: 'id="14a"',
-    asOf: '2026-08-19', pending: true,
+    asOf: '2026-08-19', sent: '2026-08-20', repliedAt: '2026-08-20',
     kind: '요청', kindWhy: '골든 린트 L7 선제 등록어(0028)의 첫 실물 — 화면 문자열 · 어휘 교체 여부로 답을 요구한다' },
 ];
 
@@ -299,6 +311,18 @@ export function anchorSpan(src, anchor) {
   const at = src.indexOf(anchor);
   if (at < 0) return null;
   if (!ANCHOR_ID_RE.test(anchor)) return null;     // 아트보드 id 형태가 아니면 구간을 모른다
+  // ★2026-08-20 — **끊는 규칙을 한 곳으로 모았다**(`tools/comp-artboard-slice.mjs`).
+  //   옛 판은 「다음 배지까지」 하나였고, 아트보드가 **그룹의 마지막**이면 다음 배지가 **다음 그룹 안**이라
+  //   구간이 남의 머리말까지 물었다(`0057` 이 `13k`·`14h`·`14j` 에서 실측한 그 누수).
+  //   ⚠️ **바꾸기 전에 쟀다** — 현 니들 18건에서 **구간 값 차이 0 · 판정 뒤집힘 0**(잠복 결함만 닫았다).
+  //   ⚠️ **왼쪽 경계는 안 건드린다** — 구간은 여전히 「앵커 위치부터」다(계약 그대로).
+  //   고친 것은 **오른쪽**뿐이다: 「다음 배지까지」 → 「다음 아트보드 주석 · 그룹 끝 · 다음 배지 중 먼저」.
+  const id = anchor.match(/id="([^"]+)"/);
+  const seg = id ? artboardSlice(src, id[1]) : null;
+  if (seg) {
+    const segAt = src.indexOf(seg.html);
+    if (segAt >= 0) return { start: at, end: segAt + seg.html.length };
+  }
   const rest = src.slice(at + anchor.length);
   const m = rest.match(/<span id="\d+[a-z]+\d*"/);
   const end = m ? at + anchor.length + m.index : src.length;
@@ -357,18 +381,29 @@ export function scopeDivergence(src, requests = REQUESTS) {
  *   기준 스냅샷 = `asOf` 시점의 것이어야 하지만 **우리는 그 판본을 안 갖고 있다**(재임포트로 덮인다).
  *   → **현 스냅샷으로 재고 그 사실을 출력에 적는다**(ⓐ). 그래서 이 축은 **등록 후 도착 전**에만 참이다.
  *
+ * ★신설 ⑤⑥ — **`absent` 니들은 「지우면 사라질 문자열」이어야 한다** (2026-08-20 · 지시 0058 조건 3ⓑ).
+ *   실물: `R4-B1` 이 `제일 늦게 자요` 를 잡았는데 회신 최종 문구가 `이 중 한 명은<br>제일 늦게 자요` 라
+ *   **고쳐도 그 문자열이 남는다** → **영원히 빨갛다.** ★**위반은 사실이 아니라 「이름과의 결합」이었다.**
+ *     ⑤ `absent` 니들이 등록 시점에 **이미 0회**면 FAIL — 도착 전부터 초록이라 아무것도 못 본다(③의 거울).
+ *     ⑥ **당사자·이름·지목** 계열 요청의 `absent` 니들에 **이름 토큰이 없으면** FAIL —
+ *        사실 문장만 잡으면 이름이 빠져도 문자열이 남는다. ⚠️ 이름 목록을 **안 주면 이 규율은 안 돈다** —
+ *        그때는 「검사 안 함」을 출력에 적는다(안 본 것과 없는 것을 가른다).
+ *
  * ⚠️ **소급하지 않는다** — 기존 등록은 통과시키고 **소급 제외 수를 찍는다**(ⓓ · 닫힌 규율의 형태).
  *   소급하면 과거 18건이 전부 빨개지고 그건 검사가 아니라 파업이다.
  */
+
+/** ⑥ 이 반응하는 요청 계열 — **문구가 아니라 결합**이 위반인 부류. */
+export const IDENTITY_MARKERS = Object.freeze(['당사자', '이름', '지목', '노출']);
 export const HYGIENE_SINCE = '2026-08-18';   // 이 날짜 이후 `asOf` 인 등록만 강제한다
 
 /**
  * 등록 위생 감사.
  * @returns {{problems:string[], grandfathered:number, checked:number, rules:number}}
  */
-export function needleHygiene(requests = REQUESTS, src = '') {
+export function needleHygiene(requests = REQUESTS, src = '', { names = null } = {}) {
   const problems = [];
-  let grandfathered = 0, checked = 0;
+  let grandfathered = 0, checked = 0, identityUnchecked = 0, identityExempt = 0;
   for (const r of requests) {
     const old = !r.asOf || r.asOf < HYGIENE_SINCE;
     if (old) { grandfathered += 1; continue; }
@@ -395,8 +430,26 @@ export function needleHygiene(requests = REQUESTS, src = '') {
           + ' — **도착 전부터 초록**이라 아무것도 못 본다. 지금 0회인 구절로 바꿔라');
       }
     }
+    // ⑤ absent 니들이 **등록 시점에 이미 0회** = 도착 전부터 초록(③의 거울).
+    if (r.expect === 'absent' && src) {
+      const n = scopedCountOf(src, r.anchor, r.needle);
+      const eff = n === null ? (src.split(r.needle).length - 1) : n;
+      if (eff === 0) {
+        problems.push(`\`${r.id}\` **absent 니들이 등록 시점에 이미 0회다**(\`${r.needle}\`)`
+          + ' — **지우면 사라질 문자열**이어야 하는데 지울 것이 없다. 지금 있는 구절로 바꿔라');
+      }
+    }
+    // ⑥ 당사자·이름·지목 계열인데 니들에 **이름이 없다** = 사실만 잡았다(고쳐도 남는다).
+    if (r.expect === 'absent' && IDENTITY_MARKERS.some((k) => `${r.what} ${r.kindWhy || ''}`.includes(k))) {
+      if (!names) { identityUnchecked += 1; }
+      else if (r.identityExempt) { identityExempt += 1; }   // ★예외는 **세고 적는다**(눈감기가 되지 않게)
+      else if (![...names].some((nm) => r.needle.includes(nm))) {
+        problems.push(`\`${r.id}\` **당사자 계열인데 니들에 이름이 없다**(\`${r.needle}\`)`
+          + ' — ★위반은 사실이 아니라 **이름과의 결합**이다. 사실 문장만 잡으면 이름이 빠져도 문자열이 남는다');
+      }
+    }
   }
-  return { problems, grandfathered, checked, rules: 3 };
+  return { problems, grandfathered, checked, identityUnchecked, identityExempt, rules: names ? 5 : 4 };
 }
 
 if (isMain(import.meta.url)) {
@@ -446,8 +499,13 @@ if (isMain(import.meta.url)) {
   // ★`absent` 니들은 **앵커 없이는 증거가 아니다**(표 ㉓) — 개수를 같이 찍는다.
   // ★계측 경로를 출력에 적는다 — 「전역」과 「구간」은 다른 계측기다(지시 0034 조건 1).
   // ★등록 위생(지시 0034 조건 2) — 규율을 **등록 경로에** 건다. 흩어 두면 다음 종류가 또 샌다.
-  const hy = needleHygiene(REQUESTS, src);
-  console.log(`  등록 위생 — 규율 ${hy.rules}종(absent 앵커 · 짧은 니들 · present 선충족)`
+  // ★이름 목록을 **줘야** 위생 ⑥(당사자=이름 결합)이 돈다 — 안 주면 「미검사」로 찍힌다.
+  //   ⚠️ `citation-deps` 를 부르면 **순환**이다(`comp-coverage-matrix` → `request-probe`) — 실측으로 멎었다.
+  //   → 목록은 **잎 모듈** `_comp-names.mjs` 한 곳에 둔다.
+  const hy = needleHygiene(REQUESTS, src, { names: demoNames(src) });
+  console.log(`  등록 위생 — 규율 ${hy.rules}종(absent 앵커 · 짧은 니들 · present 선충족 · **absent 선충족 · 당사자=이름 결합**)`
+    + `${hy.identityUnchecked ? ` · ⚠️**이름 목록 없어 ⑥ 미검사 ${hy.identityUnchecked}건**` : ''}`
+    + `${hy.identityExempt ? ` · 면제 ${hy.identityExempt}(사유 등재)` : ''}`
     + ` · 검사 대상 ${hy.checked}건 · **소급 제외 ${hy.grandfathered}건**(\`asOf\` < ${HYGIENE_SINCE})`
     + ` · **위반 ${hy.problems.length}**`);
   for (const p of hy.problems) console.log(`     ✗ ${p}`);
@@ -463,7 +521,10 @@ if (isMain(import.meta.url)) {
     + ` · 앵커 실패 ${rows.filter((r) => r.anchored === false).length}`);
   for (const r of rows) {
     const mark = r.met ? '✅' : '⬜';
-    console.log(`  ${mark} ${r.id.padEnd(13)} ${r.what.padEnd(26)} "${r.needle}" ${r.expect === 'absent' ? '없어야' : '있어야'} · 실측 ${r.count}`);
+    // ★판정에 쓴 수를 찍는다 — 옛 판은 **전역 `count`** 를 찍었는데 판정은 `effective`(구간) 로 했다.
+    //   ★라벨이 내용과 다른 말을 하는 자리였다(실측 4 인데 판정은 1 로 났다).
+    console.log(`  ${mark} ${r.id.padEnd(13)} ${r.what.padEnd(26)} "${r.needle}" ${r.expect === 'absent' ? '없어야' : '있어야'}`
+      + ` · 실측 ${r.effective}(${r.meter})${r.meter === '구간' && r.count !== r.effective ? ` · 전역 ${r.count}` : ''}`);
     if (!r.met && r.near) console.log(`       ↳ ${r.near}`);
     if (r.met && r.expect === 'absent' && r.count > 0) console.log(`       ↳ ${r.near}`);
   }
