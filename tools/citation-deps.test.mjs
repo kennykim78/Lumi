@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { audit, pairs, markersOf, tokenize, copyCorpus, rootCitationSpan,
+import { audit, pairs, markersOf, tokenize, copyCorpus, rootCitationSpan, arrivalSweep, R4_FOUR,
   TOKEN_MIN, SENTENCE_MIN } from './citation-deps.mjs';
 import { loadLive } from './comp-artboard-slice.mjs';
 
@@ -101,4 +101,38 @@ test('D8 상한 없음 · 잘린 것은 수로 남긴다', { skip: MISSING }, ()
   assert.equal(SENTENCE_MIN, 8);
   // 예외 개수를 **찍는다** — 세지 않으면 예외가 눈감기가 된다.
   assert.ok(a.exceptions.수치 > 0 && a.exceptions.고유명 > 0);
+});
+
+/* ══ 합류 산출물의 도착 (2026-08-20 · 지시 0060 조건 1) ═════════════════════ */
+
+test('D9 ★도착 관측 — R4 4장에 합류 산출물이 있나(조건 1ⓐⓑ)', { skip: MISSING }, () => {
+  const a = arrivalSweep();
+  const by = Object.fromEntries(a.markers.map((m) => [m.s, m.arts]));
+  // 캐릭터명은 **만드는 장과 받는 장** 둘뿐이다 — 감독 예상 「가」의 지목 그대로.
+  assert.deepEqual([...by['한여름 불꽃']].sort(), ['13k', '14h']);
+  // 방 코드·소스 배지 4종은 `14h` 한 장뿐.
+  for (const s of ['4B2K', '🔥 생일', '🐯 띠', '🌸 취향', '🎭 캐릭터']) {
+    assert.deepEqual(by[s], ['14h'], `${s}: ${by[s]}`);
+  }
+  // ★결론에 쓰는 수 — R4 네 장에 도착한 것 **0**.
+  assert.deepEqual(a.arrivedInR4, []);
+  assert.equal(a.r4Arrival, false);
+  // 역할어는 **대조군**이다 — 합류 산출물이 아니고, 그래서 R4 판정에 안 쓴다.
+  assert.ok(by['호스트'].length > 1, '역할어는 여러 장에 퍼져 있어야 대조군 구실을 한다');
+  assert.ok(!by['호스트'].some((x) => R4_FOUR.includes(x)), '역할어조차 R4 4장엔 없다');
+});
+
+test('D10 ★「도착」은 동작이다 — 산출처 ↔ 도착 ↔ 이름만(조건 1ⓒ)', { skip: MISSING }, () => {
+  const a = arrivalSweep();
+  const v = Object.fromEntries(a.perArt.map((p) => [p.art, p.verdict]));
+  assert.equal(v['14h'], '도착', '소스 배지·방 코드가 선 유일한 장');
+  assert.equal(v['13k'], '산출처', '캐릭터명을 만드는 장 — 받는 장과 같은 칸에 넣지 않는다');
+  assert.equal(v['13j'], '산출처', '소스를 고르게 하는 장');
+  // `14d` 의 이름 칩은 **소스 없는 이름** — 도착이 아니다(발주 ⓒ 가 든 그 예).
+  assert.equal(v['14d'], '이름만');
+  assert.ok(a.perArt.find((p) => p.art === '14d').names.includes('민수'));
+  for (const x of R4_FOUR) assert.notEqual(v[x], '도착', `${x} 가 도착으로 잡히면 결론이 뒤집힌다`);
+  // ★잣대가 느슨하면 수가 부푼다 — 두 판을 같이 든다(취향 칩까지 이름으로 세면 더 많다).
+  assert.ok(a.nameOnly.length < a.nameOnlyLoose.length, '좁힌 판이 느슨한 판보다 작아야 한다');
+  assert.ok(a.names.length < a.looseNames.length);
 });

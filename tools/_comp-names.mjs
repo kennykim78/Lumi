@@ -39,11 +39,14 @@ const walkJson = (dir, out = []) => {
 };
 
 /** 제품 카피 코퍼스의 **토큰 집합** — 여기 있으면 흔한 낱말이다. */
+let _corpus = null;
 export function copyCorpus() {
+  if (_corpus) return _corpus;   // ★프로세스 안에서 코퍼스는 안 바뀐다(게이트 시간 · citation-deps 주석 참조)
   const files = [...walkJson(join(ROOT, 'content', 'ko')), join(ROOT, 'i18n', 'ko.json')].filter((p) => existsSync(p));
   const set = new Set();
   for (const f of files) for (const t of tokenize(readFileSync(f, 'utf8'))) set.add(t);
-  return { set, files: files.length };
+  _corpus = { set, files: files.length };
+  return _corpus;
 }
 
 /** 한 줄을 통째로 차지한 2자 한글 — 이름의 **자리 조건**(코퍼스 필터 전). */
@@ -62,4 +65,34 @@ export function standaloneWords(live = loadLive()) {
 export function demoNames(live = loadLive()) {
   const corpus = copyCorpus().set;
   return new Set([...standaloneWords(live)].filter((t) => !corpus.has(t)));
+}
+
+/**
+ * ★**좁힌 판 — 사람 이름**(2026-08-20 · 지시 0060 조건 1ⓒ 를 재려다 필요해졌다).
+ *
+ * `demoNames` 는 「한 줄로 선 2자 + 코퍼스 밖」이라 **`빨강`·`수국`·`가을`(13k 취향 옵션 칩)까지** 들어온다.
+ * 어림이라고 적어 뒀지만, 「이름만 있는 장」을 세는 데 쓰면 **수가 부풀어 결론이 흐려진다.**
+ *
+ * ★**로스터의 자리 규칙을 쓴다** — 컴프는 아바타를 **이니셜 1자 + 이름** 두 노드로 그린다
+ * (`예`/`예나` · `민`/`민수` · `한`/`한여름 불꽃`). **직전 노드가 그 첫 글자와 같은 1자**면 사람 이름으로 본다.
+ * ⚠️ 여전히 어림이다 — 컴프에 「이름」 표시는 없다. 다만 **자리가 두 겹**이라 옵션 칩과는 갈린다.
+ */
+export function personNames(live = loadLive()) {
+  const out = new Set();
+  if (!live) return out;
+  const corpus = copyCorpus().set;
+  for (const id of artboardIds(live)) {
+    const s = slice(live, id);
+    if (!s) continue;
+    const ls = s.lines.filter((l) => l !== id).map((l) => l.trim());
+    for (let i = 1; i < ls.length; i += 1) {
+      const init = ls[i - 1], full = ls[i];
+      if (!/^[가-힣]$/.test(init) || full.length < NAME_LEN || full[0] !== init) continue;
+      // ★자리만으로는 모자랐다 — `친`/`친구` · `생`/`생년월일` · `민`/`민수님의 오늘` 이 우연히 걸렸다.
+      //   **이름의 모든 낱말이 제품 카피 코퍼스 밖**이어야 한다(흔한 낱말이 섞이면 이름이 아니다).
+      const toks = tokenize(full);
+      if (toks.length && toks.every((t) => !corpus.has(t))) out.add(full);
+    }
+  }
+  return out;
 }

@@ -43,7 +43,7 @@ import { isMain } from './_is-main.mjs';
 import { slice, loadLive } from './comp-artboard-slice.mjs';
 import { artboardIds } from './comp-mirror-diff.mjs';
 import { WAVE_ARTBOARDS } from './comp-coverage-matrix.mjs';
-import { tokenize, copyCorpus, NAME_LEN as NAME_LEN_SSOT } from './_comp-names.mjs';
+import { tokenize, copyCorpus, personNames, NAME_LEN as NAME_LEN_SSOT } from './_comp-names.mjs';
 
 export { tokenize, copyCorpus };
 
@@ -89,7 +89,17 @@ export const waveOfArt = (art) => {
  * 전수 감사. **상한 없다**(조건 1ⓑ).
  * @returns {{arts:number, corpusFiles:number, common:number, markers:object[], crossWave:object[], exceptions:object}}
  */
+/**
+ * ★**한 프로세스 안에서 같은 값을 다시 만들지 않는다** — 스냅샷은 실행 중에 안 바뀐다.
+ * 이유는 성능이 아니라 **게이트 시간**이다: 테스트가 이 축을 여러 번 부르면서 `npm test` 가
+ * `qa` 의 240s 상한에 닿아 **테스트 축이 「개수 미추출」로 빨개졌다**(실측). 캐시가 그걸 되돌린다.
+ * ⚠️ 캐시 키는 **옵션뿐**이다 — 파일이 도중에 바뀌는 상황(재임포트)은 프로세스를 새로 띄운다.
+ */
+const _auditCache = new Map();
+
 export function audit({ strict3 = false } = {}) {
+  const ck = strict3 ? 'strict3' : 'full';
+  if (_auditCache.has(ck)) return _auditCache.get(ck);
   const live = loadLive();
   if (!live) return { skip: '컴프 스냅샷 부재' };
   const { set: corpus, files: corpusFiles } = copyCorpus();
@@ -159,10 +169,12 @@ export function audit({ strict3 = false } = {}) {
     수치: markers.filter((r) => r.kind === '수치').length,
     고유명: markers.filter((r) => r.kind === '고유명').length,
   };
-  return { arts: ids.length, corpusFiles, common: commonDropped, sentenceN, standalone: standalone.size,
+  const out = { arts: ids.length, corpusFiles, common: commonDropped, sentenceN, standalone: standalone.size,
     names: [...names], bridged, markers, crossWave: markers.filter((r) => r.crossWave), exceptions, strict3,
     groups: { 참여자: markers.filter((r) => r.group === '참여자').length,
       문구: markers.filter((r) => r.group === '문구').length } };
+  _auditCache.set(ck, out);
+  return out;
 }
 
 /** 아트보드 쌍으로 접기 — **어느 두 장이 무엇으로 묶였나**. 방향은 안 정한다. */
@@ -236,6 +248,85 @@ export async function rootCitationSpan() {
   };
 }
 
+/* ══ 합류 산출물의 **도착** (2026-08-20 신설 · 지시 0060 조건 1) ═══════════════
+ * ★**문자열 일치는 예시 재사용과 구별되지 않지만, 「산출물의 도착」은 구별된다.**
+ *   `민수` 는 데모 이름이라 39/71 장에 퍼져 있다(`audit()` 실측) — 그래서 이름만으로는 아무것도 안 갈린다.
+ *   그런데 **합류가 만들어 내는 것**은 다르다: 취향 2픽으로 **생성된 캐릭터명**(`13k`) · **방 코드** ·
+ *   **소스 배지 4종**. 이것들이 R4 화면에 **있으면** R4 는 합류 이후를 그린 것이고, **없으면** 이전이다.
+ *
+ * ★**「도착」은 동작이다**(조건 1ⓒ) — 같은 문자열이 **다른 뜻**으로 쓰인 것은 도착이 아니다:
+ *   · `14d` 의 이름 칩(예나·민수·지훈·소라·현우) = **소스 배지 없는 이름** → **이름만**(도착 아님)
+ *   · `8a`·`6b`·`5b` 의 `호스트` = 방/보드의 **역할어** → **역할어만**(합류 산출물이 아니다)
+ *   기계 잣대: 그 장에 **소스 배지나 방 코드가 같이 있나**(합류 체계가 그 화면에 서 있나).
+ *
+ * ⚠️ **못 보는 것**: 텍스트 노드뿐이다(아이콘·색·배치 안 봄) · 스냅샷 한 판본 · **판정은 안 한다**(조건 1ⓓ).
+ */
+export const ARRIVAL_MARKERS = Object.freeze([
+  { s: '한여름 불꽃', kind: '캐릭터명', why: '`13k` 이 취향 2픽으로 **만들어 내는** 이름 — 「이 이름으로 케미 보드에 올라가요」' },
+  { s: '4B2K', kind: '방 코드', why: '`14h` 로스터 머리의 방 식별자' },
+  { s: '🔥 생일', kind: '소스 배지', why: '`13j` 의 4소스 중 하나가 로스터에 붙은 형태' },
+  { s: '🐯 띠', kind: '소스 배지', why: '위와 같다' },
+  { s: '🌸 취향', kind: '소스 배지', why: '위와 같다' },
+  { s: '🎭 캐릭터', kind: '소스 배지', why: '위와 같다' },
+  { s: '호스트', kind: '역할어', why: '★합류 산출물이 아니라 **역할 이름**이다 — 갈라 세는 대조군' },
+]);
+
+/**
+ * ★**만드는 자리**(산출처) — 도착과 갈라야 한다. `13k` 는 캐릭터명을 **만들고**, `13j` 는 소스를 **고르게** 한다.
+ * 그 두 장을 「이름만 있는 장」에 넣으면 **만드는 쪽과 받는 쪽이 같은 칸에 앉는다.**
+ */
+export const MAKER_MARKERS = Object.freeze([
+  { s: '이 이름으로', art: '13k', why: '「이 이름으로 케미 보드에 올라가요」 — 캐릭터명을 만들어 보드로 보낸다' },
+  { s: '어떻게 참여할래요', art: '13j', why: '「어떻게 참여할래요?」 — 4소스 중 하나를 고르게 한다' },
+]);
+
+/** R4 의 네 장 — 「도착했나」를 묻는 대상. */
+export const R4_FOUR = Object.freeze(['14a', '14b', '14c', '14g']);
+
+export function arrivalSweep() {
+  const live = loadLive();
+  if (!live) return { skip: '컴프 스냅샷 부재' };
+  const ids = artboardIds(live);
+  const linesOf = new Map();
+  for (const id of ids) { const s = slice(live, id); if (s) linesOf.set(id, s.lines.filter((l) => l !== id)); }
+
+  // ★**좁은 판을 쓴다** — `audit().names`(느슨)는 `빨강`·`수국`·`가을`(13k 취향 칩)까지 이름으로 세어
+  //   「이름만 있는 장」이 부풀었다(25 → 아래 수). 로스터 자리 규칙으로 좁힌 `personNames` 가 정본이다.
+  const names = personNames(live);
+  const loose = new Set(audit().names);
+  const has = (id, str) => (linesOf.get(id) || []).some((l) => l.includes(str));
+  const badgeIds = ids.filter((id) => ARRIVAL_MARKERS.filter((m) => m.kind === '소스 배지').some((m) => has(id, m.s)));
+  const codeIds = ids.filter((id) => has(id, '4B2K'));
+  // ★합류 체계가 그 화면에 **서 있나** — 도착 판정의 기계 잣대.
+  const systemIds = new Set([...badgeIds, ...codeIds]);
+
+  const markers = ARRIVAL_MARKERS.map((m) => {
+    const arts = ids.filter((id) => has(id, m.s));
+    return { ...m, arts, waves: arts.map((a) => waveOfArt(a) || '미배정'),
+      inR4: arts.filter((a) => R4_FOUR.includes(a)) };
+  });
+
+  // 아트보드별 — 이름이 있나 · 합류 체계가 서 있나(둘을 갈라 적는다).
+  const perArt = ids.map((id) => {
+    const ls = linesOf.get(id) || [];
+    const nameHits = [...names].filter((n) => ls.some((l) => l.trim() === n));
+    const looseHits = [...loose].filter((n) => ls.some((l) => l.trim() === n));
+    const maker = MAKER_MARKERS.some((m) => ls.some((l) => l.includes(m.s)));
+    return { art: id, wave: waveOfArt(id) || '미배정', names: nameHits, looseNames: looseHits, maker,
+      system: systemIds.has(id),
+      verdict: systemIds.has(id) ? '도착' : (maker ? '산출처' : (nameHits.length ? '이름만' : '—')) };
+  });
+
+  const arrivedInR4 = markers.filter((m) => m.kind !== '역할어').flatMap((m) => m.inR4);
+  return { arts: ids.length, markers, perArt, systemIds: [...systemIds],
+    arrivedInR4, r4Arrival: arrivedInR4.length > 0,
+    names: [...names], looseNames: [...loose],
+    makers: perArt.filter((p) => p.verdict === '산출처'),
+    nameOnly: perArt.filter((p) => p.verdict === '이름만'),
+    nameOnlyLoose: perArt.filter((p) => !p.system && p.looseNames.length),
+    arrived: perArt.filter((p) => p.verdict === '도착') };
+}
+
 if (isMain(import.meta.url)) {
   const strict3 = process.argv.includes('--strict-3');
   const a = audit({ strict3 });
@@ -255,6 +346,23 @@ if (isMain(import.meta.url)) {
   console.log(`  … 웨이브 안에서만 묶인 쌍 **${ps.length - shown.length}** 은 위에 안 찍었다(전수는 \`audit()\` 반환값에 있다 — **자른 수를 적는다**).`);
   console.log('  ⚠️ **방향을 모른다** — 「A 가 B 를 물었다」인지 「둘 다 셋째를 물었다」인지 텍스트만으론 못 가른다. 등재만이다.');
   console.log('  ⚠️ **예시 재사용과 설계 의존을 구별 못 한다** — 같은 사람이 그렸으면 습관일 수 있다(감독 예상 「가」).');
+
+  // ★조건 1(지시 0060) — 합류 산출물의 도착. **판정은 안 한다**(ⓓ).
+  const av = arrivalSweep();
+  console.log('');
+  console.log('합류 산출물의 도착(지시 0060 조건 1) — **문자열 일치가 아니라 동작 축**');
+  for (const m of av.markers) {
+    console.log(`    ${m.kind === '역할어' ? '·' : '◆'} ${m.s.padEnd(8)} [${m.kind}] ${m.arts.length}장: ${m.arts.map((a, i) => `${a}(${m.waves[i]})`).join(' ')}`
+      + `${m.inR4.length ? `  ← ★R4 4장 중 ${m.inR4.join('·')}` : ''}`);
+  }
+  console.log(`  ★**R4 4장(${R4_FOUR.join('·')})에 합류 산출물이 도착했나 — ${av.r4Arrival ? '**있다**' : '**없다**'}**`
+    + `(역할어 \`호스트\` 는 합류 산출물이 아니라 제외)`);
+  console.log(`  ★**도착 ↔ 산출처 ↔ 이름만**(조건 1ⓒ) — **산출처 ${av.makers.length}**(${av.makers.map((p) => p.art).join('·')} — 만드는 쪽)`
+    + ` · 합류 체계가 선 장 **${av.arrived.length}**(${av.arrived.map((p) => p.art).join('·')})`
+    + ` · **이름만 있는 장 ${av.nameOnly.length}**(사람 이름 ${av.names.length}개 기준)`
+    + ` — 느슨한 잣대로는 ${av.nameOnlyLoose.length}장(${av.looseNames.length}개 후보 · 취향 칩까지 이름으로 센다)`);
+  console.log(`      이름만: ${av.nameOnly.map((p) => `${p.art}[${p.names.join(',')}]`).join(' ')}`);
+  console.log('  ⚠️ 기계 잣대 = 「그 장에 소스 배지나 방 코드가 같이 있나」 — **텍스트 노드만** 본다(아이콘·배치 미관측).');
 
   const rc = await rootCitationSpan();
   console.log(`
