@@ -41,10 +41,11 @@ test('P5 ★`standing.machine` 가지 — 유닛이 없던 자리(조건 2ⓐ)',
   assert.equal(r.after.machineSeen, 1, '`machine:true` 가 기계 칸으로 간다');
   assert.equal(r.after.proxied, r.before.proxied, '대리 지표 칸으로 새면 두 칸이 안 갈린다');
   assert.equal(r.after.blind, r.before.blind, '「원리적으로 못 봄」 칸으로도 새면 안 된다');
-  // ★★**적기만 하는 결함**(조건 2ⓒ) — 「기계가 본다」는 선언인데 **평가하는 코드가 없다**.
-  //   지금 상태를 **잠근다**: 누가 구현하면 이 단언이 깨지고, 그때 이 주석을 지우면 된다.
-  assert.equal(r.verified, false, '기계 판정이 구현되면 이 줄을 갱신하라 — 지금은 세기만 한다');
-  assert.equal(r.defects.length, 1, `결함은 그 한 건뿐이어야 한다: ${r.defects.join(' / ')}`);
+  // ★2026-08-20(지시 0058 조건 5 · **ⓑ 선언을 막는다**) — `0057` 이 적어 둔 결함을 감독이 택일로 닫았다.
+  //   ① 평가기(`check`) 없는 `machine: true` 는 **터진다** ② 평가기가 있으면 **실제로 본다**(`held` 가 찬다).
+  assert.equal(r.blocked, true, '★평가기 없는 기계 선언이 안 막히면 첫 실선언이 조용히 통과한다');
+  assert.equal(r.verified, true, '평가기를 준 선언은 `held` 가 찬다');
+  assert.deepEqual(r.defects, [], `결함 0 이어야 한다: ${r.defects.join(' / ')}`);
 });
 
 test('P6 합성 대조군 — 사건형 면제와 회수(조건 2ⓒ)', { skip: MISSING }, async () => {

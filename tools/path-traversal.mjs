@@ -102,7 +102,8 @@ export async function traversal() {
     { id: 'standing:대리 지표', unit: true, real: sa.proxied, fn: 'standingAudit', synth: null,
       why: '`standing.proxy` 평가 — `14f` 하나가 지난다' },
     { id: 'standing:기계 판정', unit: true, real: sa.machineSeen, fn: 'standingAudit', synth: 'injectStandingMachine',
-      why: '`standing.machine === true` 가지 — 실데이터 0(선언만 있다) · **유닛은 2026-08-20 에 붙였다**(조건 2ⓐ)' },
+      why: '`standing.machine === true` 가지 — 실데이터 0(선언 0건) · 유닛 2026-08-20(조건 2ⓐ) · '
+        + '**평가기 없는 선언은 이제 터진다**(0058 조건 5ⓑ — 첫 실선언이 조용히 통과하지 않는다)' },
     { id: 'probe:구간 계측', unit: true, real: pr.filter((r) => r.meter === '구간').length, fn: 'probe', synth: null,
       why: '앵커가 아트보드 id 라 구간으로 세는 가지' },
     { id: 'probe:전역 계측', unit: true, real: pr.filter((r) => r.meter === '전역').length, fn: 'probe', synth: null,
@@ -234,8 +235,17 @@ export async function injectStandingMachine() {
   if (!live) return { skip: '컴프 스냅샷 부재' };
   const { rows } = m.matrix(live);
   const before = m.standingAudit(rows, live);
+  // ★2026-08-20(지시 0058 조건 5) — **평가기 없는 `machine: true` 는 이제 터진다.**
+  //   `0057` 이 「선언인데 보는 코드가 없다」를 적어 뒀고, 감독이 **ⓑ(선언을 막는다)** 를 골랐다.
+  const bare = { closed: true, blocking: false, verdict: '합성',
+    standing: { condition: '합성 — 평가기 없는 기계 선언', machine: true } };
+  let blocked = null;
+  try { m.standingAudit([...rows, { art: 'SYNTH-BARE', conflicts: [bare] }], live); blocked = false; }
+  catch (e) { blocked = /보는 코드/.test(e.message); }
+
+  // 평가기를 동반한 선언은 **실제로 본다**(`held` 가 참/거짓으로 찬다).
   const k = { closed: true, blocking: false, verdict: '합성',
-    standing: { condition: '합성 — 기계가 본다고 선언한 조건', machine: true } };
+    standing: { condition: '합성 — 기계가 보는 조건', machine: true, check: (src) => String(src).includes('id="14f"') } };
   const after = m.standingAudit([...rows, { art: 'SYNTH-STANDING', conflicts: [k] }], live);
 
   const defects = [];
@@ -245,15 +255,10 @@ export async function injectStandingMachine() {
   if (after.proxied !== before.proxied) defects.push('기계 선언이 대리 지표 칸으로 샜다(두 칸이 안 갈린다)');
   const item = after.items.find((x) => x.art === 'SYNTH-STANDING');
   if (!item) defects.push('합성 상시 조건이 목록에 안 실렸다');
-  // ★★**적기만 하는 결함**(조건 2ⓒ) — 「기계가 본다」고 선언해도 **보는 코드가 없다.**
-  //   `machine:true` 는 **세어질 뿐** 조건을 평가하지 않는다(`held` 가 `null` 로 남는다).
-  //   대리 지표(`proxy`)만 실제로 컴프를 열어 본다. → 선언과 구현이 어긋나 있다.
-  const verified = item && item.held !== null;
-  if (!verified) {
-    defects.push('★**「기계가 본다」는 선언인데 보는 코드가 없다** — `machine:true` 는 세기만 하고 조건을 평가하지 않는다'
-      + '(`held=null`). **고치지 않고 적는다**(조건 2ⓒ) — 실선언이 0건이라 지금 거짓 초록을 만들지는 않는다.');
-  }
-  return { before, after, defects, fired: after.machineSeen > before.machineSeen, verified: !!verified };
+  const verified = !!(item && item.held !== null);
+  if (!verified) defects.push('평가기를 줬는데도 `held` 가 비었다 — 기계 판정이 안 돈다');
+  if (!blocked) defects.push('★평가기 없는 `machine:true` 가 **안 막힌다** — 첫 실선언이 조용히 통과한다');
+  return { before, after, defects, blocked, fired: after.machineSeen > before.machineSeen, verified };
 }
 
 /** 합성 대조군을 한 번씩 돌려 **발화 여부만** 모은다(경로 분류가 이 수를 쓴다). */
