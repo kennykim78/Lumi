@@ -10,13 +10,18 @@ import { loadLive } from './comp-artboard-slice.mjs';
 
 const MISSING = !loadLive() && '컴프 스냅샷 부재';
 
-test('D1 ★첫 케이스 — `14e` ↔ `14b` 「민수님이 제일 늦게 자요」(조건 1ⓒ)', { skip: MISSING }, () => {
+test('D1 ★첫 케이스 — `14e` ↔ `14b` 인용은 **살아 있고 분류가 바뀌었다**(조건 1ⓒ)', { skip: MISSING }, () => {
+  /* ★★2026-08-20 재임포트 — 문구가 **익명화**됐다: 「민수님이 제일 늦게 자요」 → 「이 중 한 명은 제일 늦게 자요」.
+   *   ① **인용 자체는 그대로다** — `14e` 가 여전히 `14b` 의 문장을 물고 있다(디자인이 같이 고쳤다).
+   *   ② ★**분류가 「참여자」 → 「문구」로 바뀌었다** — 문장에서 **이름이 빠졌기 때문**이다.
+   *   이 한 줄이 익명화가 실제로 일어났다는 **기계 증거**다(사람 눈이 아니라 분류가 말한다). */
   const a = audit();
   const p = pairs(a.markers).find((x) => x.pair === '14b↔14e');
   assert.ok(p, '발주가 지목한 그 쌍이 없다');
-  assert.ok(p.markers.some((m) => m.marker === '민수님이 제일 늦게 자요' && m.kind === '문장'),
+  assert.ok(p.markers.some((m) => m.marker === '이 중 한 명은 제일 늦게 자요' && m.kind === '문장'),
     `표지: ${p.markers.map((m) => m.marker).join(' / ')}`);
-  assert.equal(p.group, '참여자');
+  assert.ok(!p.markers.some((m) => m.marker.includes('민수')), '★이름이 남아 있으면 익명화가 안 된 것이다');
+  assert.equal(p.group, '문구', '이름이 빠졌으니 참여자 표지가 아니다');
   assert.equal(p.crossWave, true, '`14b`(R4) ↔ `14e`(R6) 는 웨이브를 가로지른다');
 });
 
@@ -28,12 +33,13 @@ test('D2 ★뮤테이션 — 줄바꿈을 넘지 않으면 그 인용을 못 본
     const A = markersOf(linesA, corpus), B = markersOf(linesB, corpus);
     return [...A.keys()].filter((k) => B.has(k));
   };
-  const b = ['민수님이', '제일 늦게 자요'];
-  const e = ['민수님이 제일 늦게 자요'];
-  assert.ok(!nodeOnly(b, e).includes('민수님이 제일 늦게 자요'), '노드 단위로는 안 잡힌다 — 그게 이 판을 다시 짠 이유다');
+  // ★2026-08-20 재임포트 — 같은 구조가 익명 문구로 바뀌었을 뿐이다(`14b` 두 줄 ↔ `14e` 한 줄).
+  const b = ['이 중 한 명은', '제일 늦게 자요'];
+  const e = ['이 중 한 명은 제일 늦게 자요'];
+  assert.ok(!nodeOnly(b, e).includes('이 중 한 명은 제일 늦게 자요'), '노드 단위로는 안 잡힌다 — 그게 이 판을 다시 짠 이유다');
   // 전수 감사(이어붙인 본문으로 잇는 판)에서는 잡힌다.
   const a = audit();
-  const m = a.markers.find((r) => r.marker === '민수님이 제일 늦게 자요');
+  const m = a.markers.find((r) => r.marker === '이 중 한 명은 제일 늦게 자요');
   assert.ok(m && m.arts.includes('14b') && m.arts.includes('14e'), '이어붙인 본문으로는 잡혀야 한다');
   assert.ok(a.bridged > 0, '줄바꿈을 넘어 이은 건수가 0 이면 그 기제가 죽은 것이다');
 });
@@ -55,12 +61,15 @@ test('D4 ★2자 예외 — `민수`·`5명` 은 3자 바닥에 걸린다(발주
   const strict = audit({ strict3: true });
   const cw = (a) => pairs(a.markers).filter((p) => p.crossWave).length;
   assert.ok(cw(full) > cw(strict), `바닥을 전면 적용하면 가로지름이 줄어야 한다 — ${cw(full)} vs ${cw(strict)}`);
-  // 발주 §1 이 근거로 든 두 쌍이 **정확히 그 손실분**이다.
+  // 발주 §1 이 근거로 든 쌍이 **정확히 그 손실분**이다.
+  // ★2026-08-20 재임포트 — `14g` 에서 이름이 빠져 `14g↔14h`(민수) 쌍은 **사라졌다**(익명화의 결과).
+  //   같은 성질의 고유명 쌍 `13f↔14h`(예나·지훈)로 바꿔 든다.
   const has = (a, key) => pairs(a.markers).some((p) => p.pair === key);
   assert.ok(has(full, '14a↔14h'), '「5명」으로 묶인 쌍');
-  assert.ok(has(full, '14g↔14h'), '「민수」로 묶인 쌍');
+  assert.ok(has(full, '13f↔14h'), '「예나」·「지훈」으로 묶인 쌍');
   assert.ok(!has(strict, '14a↔14h'), '★3자 바닥을 걸면 사라진다');
-  assert.ok(!has(strict, '14g↔14h'), '★3자 바닥을 걸면 사라진다');
+  assert.ok(!has(strict, '13f↔14h'), '★3자 바닥을 걸면 사라진다');
+  assert.ok(!has(full, '14g↔14h'), '★익명화로 사라진 쌍 — 없어진 것도 관측이다');
   // 문장으로 묶인 첫 케이스는 **바닥과 무관하게 살아남는다**(둘을 갈라 적는 이유).
   assert.ok(has(strict, '14b↔14e'), '문장 표지는 2자 예외에 기대지 않는다');
 });
@@ -79,18 +88,24 @@ test('D6 분류 — 스펙 상용구는 「문구」, 이름·인원수는 「�
   const ps = pairs(audit().markers);
   const spec = ps.find((p) => p.pair === '13b↔13g');
   assert.equal(spec.group, '문구', '`prefers-reduced-motion` 쌍이 참여자로 새면 분류가 부분 문자열로 도는 것이다');
-  assert.equal(ps.find((p) => p.pair === '14b↔14e').group, '참여자');
+  // ★2026-08-20 — 익명화로 이 쌍은 **문구**가 됐다(D1). 참여자 예는 `13f↔14h`(고유명)로 든다.
+  assert.equal(ps.find((p) => p.pair === '14b↔14e').group, '문구');
+  assert.equal(ps.find((p) => p.pair === '13f↔14h').group, '참여자');
   assert.equal(ps.find((p) => p.pair === '14a↔14i').group, '참여자', '「케미 보드 · 5명」 문장 안의 인원수도 참여자다');
 });
 
 test('D7 ★`0051` 재측정 — 인용 자리를 세면 가로지름이 늘어난다(조건 1ⓓ)', { skip: MISSING }, async () => {
   const rc = await rootCitationSpan();
   assert.equal(rc.declaredCross, 1, '선언 자리만 보면 1 — `0051` 이 적은 그 수');
-  assert.equal(rc.strictCross, 3, '★참여자 「문장」만 세도 3 — 「2 → 1」은 인용 자리를 안 센 수다');
+  /* ★2026-08-20 재임포트 — **3 → 2**. `모션-값-불일치`(14b)가 250ms 문구와 함께 인용이 끊겨
+   *   자기 장 하나로 줄었다. ★**여전히 「1」보다 크다** — 그게 `0051` 정정의 요지다. */
+  assert.equal(rc.strictCross, 2, '★참여자 「문장」만 세도 2 — 「2 → 1」은 인용 자리를 안 센 수다');
   const sa = rc.roots.find((r) => r.root === '사실낭독-민감속성');
   assert.deepEqual(sa.waves, ['R4'], '선언 자리는 R4 뿐이었다');
   assert.ok(sa.strictWaves.includes('R6'), '인용 자리를 세면 R6 가 들어온다');
-  assert.ok(sa.strictArts.includes('14e') && sa.strictArts.includes('14i'));
+  assert.ok(sa.strictArts.includes('14i'), '「케미 보드 · 5명」 문장이 14i 를 끌어온다');
+  const mo = rc.roots.find((r) => r.root === '모션-값-불일치');
+  assert.deepEqual(mo.strictWaves, ['R4'], '★250ms 가 사라져 이 뿌리는 가로지름을 잃었다(줄어든 것도 관측이다)');
 });
 
 test('D8 상한 없음 · 잘린 것은 수로 남긴다', { skip: MISSING }, () => {

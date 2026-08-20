@@ -99,9 +99,10 @@ test('R6 백업 이름은 **덮지 않는다** · 예측 7자리가 실재한다
 });
 
 test('R7 회계 — 현 정본을 재면 아트보드·노드 수가 실측과 맞는다', { skip: MISSING }, () => {
+  // ★2026-08-20 재임포트 — 434,640 → **437,246**(+2,606) · 아트보드 71 불변 · 노드 1407 → **1419**.
   const m = measure(readFileSync(CANON_PATH, 'utf8'));
   assert.equal(m.arts, 71);
-  assert.equal(m.bytes, 434640);
-  assert.ok(m.nodes > 1000, `텍스트 노드 ${m.nodes}`);
+  assert.equal(m.bytes, 437246);
+  assert.equal(m.nodes, 1419);
   assert.match(m.sha, /^[0-9a-f]{64}$/);
 });

@@ -403,7 +403,7 @@ export const HYGIENE_SINCE = '2026-08-18';   // 이 날짜 이후 `asOf` 인 등
  */
 export function needleHygiene(requests = REQUESTS, src = '', { names = null } = {}) {
   const problems = [];
-  let grandfathered = 0, checked = 0, identityUnchecked = 0, identityExempt = 0;
+  let grandfathered = 0, checked = 0, identityUnchecked = 0, identityExempt = 0, arrivedExempt = 0;
   for (const r of requests) {
     const old = !r.asOf || r.asOf < HYGIENE_SINCE;
     if (old) { grandfathered += 1; continue; }
@@ -421,8 +421,15 @@ export function needleHygiene(requests = REQUESTS, src = '', { names = null } = 
       problems.push(`\`${r.id}\` 니들 \`${r.needle}\` 이 ${r.needle.length}자인데 앵커도 exclude 도 없다 — 무관한 자리를 센다`
         + ' · **`exclude` 를 붙이거나 앵커를 달아라**(2026-08-18 에 `RC1-b-2` 의 exclude 를 뺀 근거가 앵커였다 — 앵커가 없으면 그 근거가 없다)');
     }
+    /* ★★**도착한 것은 ③⑤ 에서 뺀다**(2026-08-20 재임포트 실측).
+     *   ③⑤ 는 「**등록 시점에** 이미 충족이면 도착을 못 본다」는 규율인데, 우리는 등록 시점 스냅샷을
+     *   안 갖고 있어 **현 스냅샷으로 잰다**(이 모듈 머리에 그 한계를 적어 뒀다). 그래서 니들이
+     *   **실제로 도착해 충족되면 규율이 전부 빨개진다** — 실측 9건. ★**적어 둔 한계가 발현한 것**이고
+     *   결함은 니들이 아니라 **관측 창**이다. → `repliedAt` 이 있는(=회신이 온) 등록은 면제하고 **센다.** */
+    const arrived = !!r.repliedAt;
+    if (arrived) arrivedExempt += 1;
     // ③ present 니들이 **등록 시점에 이미 충족** = 도착을 못 보는 초록.
-    if (r.expect === 'present' && src) {
+    if (!arrived && r.expect === 'present' && src) {
       const n = scopedCountOf(src, r.anchor, r.needle);
       const eff = n === null ? (src.split(r.needle).length - 1) : n;
       if (eff > 0) {
@@ -431,7 +438,7 @@ export function needleHygiene(requests = REQUESTS, src = '', { names = null } = 
       }
     }
     // ⑤ absent 니들이 **등록 시점에 이미 0회** = 도착 전부터 초록(③의 거울).
-    if (r.expect === 'absent' && src) {
+    if (!arrived && r.expect === 'absent' && src) {
       const n = scopedCountOf(src, r.anchor, r.needle);
       const eff = n === null ? (src.split(r.needle).length - 1) : n;
       if (eff === 0) {
@@ -449,7 +456,7 @@ export function needleHygiene(requests = REQUESTS, src = '', { names = null } = 
       }
     }
   }
-  return { problems, grandfathered, checked, identityUnchecked, identityExempt, rules: names ? 5 : 4 };
+  return { problems, grandfathered, checked, identityUnchecked, identityExempt, arrivedExempt, rules: names ? 5 : 4 };
 }
 
 if (isMain(import.meta.url)) {
@@ -506,6 +513,7 @@ if (isMain(import.meta.url)) {
   console.log(`  등록 위생 — 규율 ${hy.rules}종(absent 앵커 · 짧은 니들 · present 선충족 · **absent 선충족 · 당사자=이름 결합**)`
     + `${hy.identityUnchecked ? ` · ⚠️**이름 목록 없어 ⑥ 미검사 ${hy.identityUnchecked}건**` : ''}`
     + `${hy.identityExempt ? ` · 면제 ${hy.identityExempt}(사유 등재)` : ''}`
+    + `${hy.arrivedExempt ? ` · **도착 면제 ${hy.arrivedExempt}**(회신 온 등록은 ③⑤ 대상이 아니다 — 관측 창)` : ''}`
     + ` · 검사 대상 ${hy.checked}건 · **소급 제외 ${hy.grandfathered}건**(\`asOf\` < ${HYGIENE_SINCE})`
     + ` · **위반 ${hy.problems.length}**`);
   for (const p of hy.problems) console.log(`     ✗ ${p}`);

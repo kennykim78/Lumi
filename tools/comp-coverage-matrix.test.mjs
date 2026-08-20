@@ -383,10 +383,16 @@ test('C2 면제(blocking:false)는 막지 않는다 — 다만 `until`·`why` �
 
 test('C3 소멸 조건 — 「충족됐는데 closed:false」를 잡는다(13g② 실사고 재현)', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
   const { rows } = matrix(LIVE);
-  // 현행 = 0. **닫은 뒤의 상태**다.
+  /* ★★2026-08-20 **재임포트로 소멸 조건 3건이 충족됐다** — `14a`(`한 장 뒤집기`) · `14b`(`250ms 크로스페이드`) ·
+   *   `14c`(`한 명만 반박해 봐요`). ★**이것이 `13g②` 사고의 재발 방지 기제가 실제로 발화한 첫 순간**이다.
+   *   ⚠️ **여기서 닫지 않는다** — 닫는 것은 불변 6·7 에 대한 **판정**이고 감독 몫이다(`14b③` note 가
+   *   「가르는 것은 감독 몫」이라고 적어 뒀다). 검사는 **「닫든지 왜 안 닫는지 적든지」**를 계속 외친다.
+   *   ★그래서 이 단언은 **0 이 아니라 3** 이다 — 초록으로 덮으면 그 외침이 사라진다. */
   const now = closeWhenAudit(rows, LIVE);
-  assert.equal(now.satisfied.length, 0);
-  assert.deepEqual(now.problems, []);
+  assert.deepEqual(now.satisfied.map((s) => s.art).sort(), ['14a', '14b', '14c']);
+  assert.deepEqual(now.satisfied.map((s) => s.needle).sort(),
+    ['250ms 크로스페이드', '한 명만 반박해 봐요', '한 장 뒤집기']);
+  assert.equal(now.problems.length, 3, '충족 3건이 그대로 문제로 뜬다 — 판정 대기다');
   assert.equal(now.undeclared, 0, '열린 충돌은 closeWhen 이든 closeWhenNone 이든 반드시 선언한다');
 
   // ★실사고 재현 — `13g②` 를 도로 열면(=2026-08-18 이전 상태) 이 검사가 **주입 니들 없이** 잡는다.
@@ -395,20 +401,23 @@ test('C3 소멸 조건 — 「충족됐는데 closed:false」를 잡는다(13g�
     ? { ...r, conflicts: r.conflicts.map((k) => (k.closeWhen ? { ...k, closed: false } : k)) }
     : r)), 'C3 13g② 되돌리기');
   const then = closeWhenAudit(back, LIVE);
-  assert.equal(then.satisfied.length, 1, '소멸 조건이 충족됐는데 열려 있는 것을 못 잡았다');
-  assert.equal(then.satisfied[0].art, '13g');
-  assert.equal(then.satisfied[0].needle, '두 장 동시');
-  assert.equal(then.satisfied[0].count, 0);
-  assert.match(then.problems[0], /소멸 조건이 충족됐는데/);
+  // ★현행 3 + 주입 1 = 4. **주입분이 잡히는지**를 보는 것이지 총수를 보는 것이 아니다.
+  assert.equal(then.satisfied.length, 4, '소멸 조건이 충족됐는데 열려 있는 것을 못 잡았다');
+  const g = then.satisfied.find((s) => s.art === '13g');
+  assert.ok(g, '주입한 `13g②` 를 못 잡았다');
+  assert.equal(g.needle, '두 장 동시');
+  assert.equal(g.count, 0);
+  assert.ok(then.problems.some((p) => /13g/.test(p) && /소멸 조건이 충족됐는데/.test(p)));
 });
 
 test('C4 absent 니들은 앵커 없이 증거가 아니다(표 ㉓) — 선언 자체를 FAIL', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
   const { rows } = matrix(LIVE);
   const bad = injectOpenConflict(rows, '13d', { closeWhen: { needle: '있을 리 없는 문자열', expect: 'absent' } });
   const a = closeWhenAudit(bad, LIVE);
-  assert.equal(a.problems.length, 1, a.problems.join(' / '));
-  assert.match(a.problems[0], /앵커 없이 증거가 아니다/);
-  assert.equal(a.satisfied.length, 0, '앵커 없는 absent 를 「충족」으로 세면 안 된다');
+  // ★2026-08-20 — 현행 충족 3건이 이미 문제로 떠 있다(C3). **주입분이 잡히는지**만 본다.
+  assert.equal(a.problems.length, 4, a.problems.join(' / '));
+  assert.ok(a.problems.some((p) => /앵커 없이 증거가 아니다/.test(p)));
+  assert.equal(a.satisfied.length, 3, '앵커 없는 absent 를 「충족」으로 세면 안 된다(현행 3 그대로)');
   // 앵커가 선언됐는데 라이브에 없으면 **판정하지 않는다**(대상 부재 ↔ 조건 충족을 안 섞는다).
   const gone = evalCloseWhen({ needle: 'x', expect: 'absent', anchor: 'id="없는아트보드"' }, LIVE);
   assert.equal(gone.ok, false);
@@ -420,11 +429,14 @@ test('C5 열린 충돌은 closeWhen / closeWhenNone 중 하나를 반드시 선�
   const bare = injectOpenConflict(rows, '13d');   // 둘 다 없음
   const a = closeWhenAudit(bare, LIVE);
   assert.equal(a.undeclared, 1);
-  assert.match(a.problems[0], /안 보는 것과 못 보는 것이 안 갈린다/);
+  assert.ok(a.problems.some((p) => /안 보는 것과 못 보는 것이 안 갈린다/.test(p)));
   // 닫힌 이력에는 **소급하지 않는다** — 요구하면 과거 29건이 전부 FAIL 이 된다.
+  // ★2026-08-20 — 현행 충족 3건은 남는다(그건 소급이 아니라 **지금 열려 있는 것**이다).
   const closedBare = mutate(rows, (x) => x.map((r) => (r.art === '13d'
     ? { ...r, conflicts: [...r.conflicts, { closed: true, note: '합성 — 닫힌 이력' }] } : r)), 'C5 닫힌 이력 주입');
-  assert.deepEqual(closeWhenAudit(closedBare, LIVE).problems, []);
+  const after = closeWhenAudit(closedBare, LIVE);
+  assert.equal(after.undeclared, 0, '닫힌 이력은 선언을 요구하지 않는다');
+  assert.equal(after.problems.length, 3, '남는 셋은 현행 충족분이다 — 소급분이 아니다');
 });
 
 /* ══ 선언 신선도 · 묶임 후보 (2026-08-18 신설 · 지시 0032 조건 1·2) ═══════════
@@ -681,21 +693,31 @@ test('X7 R4·14f 충돌은 정본을 인용한다 — 새 계약을 쓰지 않�
   assert.match(all, /250ms 크로스페이드/);
 });
 
-test('X8 등재한 소멸 조건이 실제로 컴프를 겨눈다 — 지금은 전부 미충족이어야 한다', { skip: LIVE_MISSING && '컴프 스냅샷 부재' }, () => {
-  // ★`closeWhen` 이 오타면 「부재 = 충족」으로 **조용히 닫힌 것처럼** 보인다.
-  //   그래서 앵커가 실제로 컴프에 있고, 니들도 **아직 있다**(=미충족)는 것을 같이 잠근다.
+test('X8 등재한 소멸 조건이 실제로 컴프를 겨눈다 — ★3건이 충족으로 뒤집혔다', { skip: LIVE_MISSING && '컴프 스냅샷 부재' }, () => {
+  /* ★`closeWhen` 이 오타면 「부재 = 충족」으로 **조용히 닫힌 것처럼** 보인다. 그래서 **앵커가 실제로 있는지**를
+   *   먼저 잠근다(그건 재임포트와 무관하게 늘 참이어야 한다).
+   * ★★2026-08-20 재임포트 — 니들 셋이 **실제로 사라졌다**(충족). 「전부 미충족」은 이제 거짓이므로
+   *   **어느 셋이 충족됐는지**를 이름으로 잠근다. 초록으로 덮지 않고 **뒤집힌 자리를 적는다.** */
+  const SATISFIED = new Set(['한 장 뒤집기', '250ms 크로스페이드', '한 명만 반박해 봐요']);
   const { rows } = matrix(LIVE);
-  let checked = 0;
+  let checked = 0, met = 0;
   for (const a of ['14a', '14b', '14c', '14f', '14g']) {
     for (const k of rows.find((x) => x.art === a).conflicts) {
       if (!k.closeWhen) continue;
       const v = evalCloseWhen(k.closeWhen, LIVE);
       assert.equal(v.anchored, true, `${a}: 앵커가 컴프에 없다 — ${k.closeWhen.anchor}`);
-      assert.ok(v.count > 0, `${a}: 니들이 컴프에 없다 — ${k.closeWhen.needle}`);
-      assert.equal(v.ok, false, `${a}: 지금 충족이면 처음부터 닫아야 했다`);
+      if (SATISFIED.has(k.closeWhen.needle)) {
+        assert.equal(v.count, 0, `${a}: 충족으로 등재한 니들이 아직 있다 — ${k.closeWhen.needle}`);
+        assert.equal(v.ok, true);
+        met += 1;
+      } else {
+        assert.ok(v.count > 0, `${a}: 니들이 컴프에 없다 — ${k.closeWhen.needle}`);
+        assert.equal(v.ok, false, `${a}: 지금 충족이면 등재 목록에 넣어야 한다`);
+      }
       checked += 1;
     }
   }
+  assert.equal(met, 3, '충족 3건 — 이 수가 줄면 누가 닫은 것이고, 늘면 컴프가 또 바뀐 것이다');
   // ★8 이다(9 아님) — `14f⑥` 이 **판정으로** 닫혀서 `closeWhen` 이 아니라 `standing` 을 갖는다.
   assert.equal(checked, 8, '절대수로 찍는다 — 「전부 통과」는 0건 통과와 구별되지 않는다');
 });
