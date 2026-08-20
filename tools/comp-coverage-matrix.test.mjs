@@ -556,10 +556,10 @@ test('X4 웨이브 불일치가 해소돼도 근거는 안 지운다 — 그리�
   assert.ok(c.frozenCite && c.compCite, '양쪽 원문이 없으면 이력이 아니다');
   assert.match(c.by, /0048/);
   // 멤버십이 실제로 옮겨졌다 — 등재만 하던 옛 규율과 갈리는 지점이다.
-  // ★2026-08-20(지시 0058 §1) — 합류 3부작이 **R6 → R4** 로 옮겨 갔다(인용 의존 축).
-  assert.deepEqual(WAVE_ARTBOARDS.R4, ['14a', '14b', '14c', '14g', '13j', '13k', '14h']);
+  // ★2026-08-20(지시 0062 §1) — `0058` 이 옮겼던 합류 3부작을 **되돌렸다**(반증: 도착 0). 선언은 원래 자리다.
+  assert.deepEqual(WAVE_ARTBOARDS.R4, ['14a', '14b', '14c', '14g']);
   assert.ok(WAVE_ARTBOARDS.R6.includes('14f'));
-  assert.equal(WAVE_ARTBOARDS.R6.length, 5);
+  assert.equal(WAVE_ARTBOARDS.R6.length, 8);
   // 이동 이력은 **수가 바뀌어도 근거를 안 지운다**(WAVE_CONFLICTS_RESOLVED 선례).
   assert.equal(WAVE_MOVES_RESOLVED.length, 1);
   assert.deepEqual(WAVE_MOVES_RESOLVED[0].arts, ['13j', '13k', '14h']);
@@ -568,6 +568,13 @@ test('X4 웨이브 불일치가 해소돼도 근거는 안 지운다 — 그리�
   assert.equal(WAVE_MOVES_RESOLVED[0].approximate, true, '★어림이라고 적혀 있어야 한다(인용 선언이 아니다)');
   assert.ok(WAVE_MOVES_RESOLVED[0].evidence.length >= 3, '인용 근거 3줄');
   assert.ok(WAVE_MOVES_RESOLVED[0].counterEvidence.length >= 2, '★반대 재료도 같이 남긴다(14d 로스터·13f 예시 이름)');
+  // ★★**이동 → 반증 → 되돌림**이 한 항목이다 — 이동을 지우면 다음 회차가 같은 이동을 또 한다.
+  const rv = WAVE_MOVES_RESOLVED[0].reverted;
+  assert.ok(rv, '되돌림이 기록돼 있어야 한다');
+  assert.equal(rv.to, 'R6');
+  assert.match(rv.by, /0062/);
+  assert.match(rv.refutedBy, /도착 0/, '반증 근거는 0061 의 도착 관측이다');
+  assert.match(rv.why, /자리가 아니라/, '틀린 것이 자리가 아니라 근거였다는 문장');
   // 근거 미상은 **안 지워진다** — 14f 하나만 동결이 아트보드 수준으로 짚었다.
   assert.deepEqual([...WAVE_RATIONALE_UNKNOWN], ['R6']);
   // ★2026-08-20(지시 0056 §2) — 감독이 `14d` 의 근거를 확인했다(동결 `:188` 「G-5 판 구성 진단」 ↔
@@ -617,23 +624,24 @@ test('X6 읽고 찾은 충돌은 「미검토」가 아니다 — 막힘으로 �
   // ★0046 조건 3 이 가르려던 둘이 정확히 여기서 뭉칠 뻔했다:
   //   `충돌` 을 `통과 계열이 아님` 으로만 보면 **읽고 등재한 직후에도 「아직 안 열었다」**로 찍힌다.
   const { rows } = matrix(LIVE);
-  // ★2026-08-20(지시 0058 §1 의 부수 효과 · **본문에 적었다**) — 합류 3부작이 R4 로 들어오면서
-  //   **R4 의 착수 상태가 「막힘」 → 「미검토」로 바뀐다**(안 읽은 3장이 생겼다). 웨이브를 옮기면
-  //   막힘의 성격도 바뀐다 — 「결정이 막는다」에서 「아직 안 열었다」로.
+  /* ★2026-08-20(지시 0062 §1) — **되돌림 뒤 상태가 원래대로 복귀한다.**
+   *   `0058` 이 합류 3부작을 R4 로 옮기자 R4 가 **「막힘」 → 「미검토」**가 됐고(안 읽은 3장),
+   *   `0062` 가 되돌리자 **「막힘」으로 복귀**했다. ★이 왕복이 **되돌림이 완전했다는 증거**다 —
+   *   상태 계산에 흔적이 남았다면 여기서 「미검토」로 남았을 것이다(감독 예상 「가」의 그 자리). */
   const r4 = waveStatus('R4', rows);
-  assert.equal(r4.state, '미검토');
-  assert.equal(r4.unreviewed, 3, '옮겨 온 13j·13k·14h 가 미검토다');
-  assert.equal(r4.conflicted, 4, '원래 네 장의 충돌은 그대로다');
-  assert.match(r4.why, /4장은 읽었고 충돌/);
-  // R6 는 5장 — 14f 만 읽었고 4장은 안 읽었다.
+  assert.equal(r4.state, '막힘');
+  assert.equal(r4.unreviewed, 0, '되돌림 뒤 R4 는 네 장 다 읽은 상태로 복귀한다');
+  assert.equal(r4.conflicted, 4);
+  assert.match(r4.why, /읽었더니/);
+  // R6 는 8장 — 14f 만 읽었고 7장은 안 읽었다(복귀).
   const r6 = waveStatus('R6', rows);
   assert.equal(r6.state, '미검토');
-  assert.equal(r6.unreviewed, 4);
+  assert.equal(r6.unreviewed, 7);
   assert.equal(r6.conflicted, 1);
   assert.match(r6.why, /1장은 읽었고 충돌/);
-  // 뮤테이션 — 미검토 3장을 읽은 것으로 치면 R4 가 「막힘」으로 돌아간다(검출력 확인).
-  const read = rows.map((r) => (['13j', '13k', '14h'].includes(r.art) ? { ...r, review: '통과' } : r));
-  assert.equal(waveStatus('R4', read).state, '막힘');
+  // 뮤테이션 — `충돌` 을 도로 `미검토` 로 바꾸면 R4 가 「미검토」로 간다(검출력 확인).
+  const back = rows.map((r) => (r.art === '14a' ? { ...r, review: '미검토' } : r));
+  assert.equal(waveStatus('R4', back).state, '미검토');
 });
 
 test('X7 R4·14f 충돌은 정본을 인용한다 — 새 계약을 쓰지 않는다', { skip: LIVE_MISSING && '컴프 스냅샷 부재' }, () => {
@@ -718,7 +726,8 @@ test('X10 선언 공백은 양방향이다 — 한 방향만 보면 침묵이 �
   assert.equal(g.frozenOnly.length, 1);
   assert.equal(g.frozenOnly[0].wave, 'R7');
   assert.ok(!('R7' in WAVE_ARTBOARDS));
-  // 코드에만 있다 — R6 의 8장 중 동결이 짚은 것은 `14f`·`14d` 둘이다(2026-08-20 · 지시 0056 §2 에서 `14d` 해소).
+  // 코드에만 있다 — R6 8장 중 동결이 짚은 것은 `14f`·`14d` 둘이다(0056 §2 에서 `14d` 해소).
+  // ★되돌림 뒤에도 **공백 수는 그대로다**(0062 조건 1ⓓ) — 옮긴 것은 자리였지 근거가 아니었다.
   assert.equal(g.codeOnly.total, 6, '★자리를 옮겨도 공백은 남는다(0058 조건 2ⓓ)');
   // ★2026-08-20(0052 조건 4ⓐ·ⓒ) — **상한을 풀었다.** 잘려 있던 2건은 `14i`·`14j` 였다.
   assert.equal(DECL_GAP_CAP, Infinity);
@@ -729,8 +738,8 @@ test('X10 선언 공백은 양방향이다 — 한 방향만 보면 침묵이 �
   // ★자르는 기제는 **죽이지 않았다** — 유한 상한을 주면 그대로 센다(검출력 보존).
   assert.equal(codeOnlyGaps(3).shown.length, 3);
   assert.equal(codeOnlyGaps(3).overflow, 3);
-  // ★웨이브가 둘로 갈렸다 — 판정 이력이 있는 자리는 옮겨 간 웨이브에서도 장부에 남는다.
-  assert.deepEqual([...new Set(g.codeOnly.shown.map((x) => x.wave))].sort(), ['R4', 'R6']);
+  // ★되돌린 뒤엔 여섯이 다시 R6 한 곳이다 — 그래도 **판정 이력은 남는다**(X10-b).
+  assert.deepEqual([...new Set(g.codeOnly.shown.map((x) => x.wave))].sort(), ['R6']);
   assert.ok(!g.codeOnly.shown.some((x) => x.art === '14f'), '동결이 짚은 14f 는 공백이 아니다');
   assert.ok(!g.codeOnly.shown.some((x) => x.art === '14d'), '★근거가 확인된 14d 도 이제 공백이 아니다(0056 §2)');
   assert.equal(g.total, 7);
@@ -746,7 +755,9 @@ test('X10-b ★감독 판정이 근거 칸에 남는다 — 수는 안 줄고 �
   const by = Object.fromEntries(g.codeOnly.shown.map((x) => [x.art, x.verdict]));
   assert.deepEqual(by, { '13j': '확정·근거미상', '13k': '확정·근거미상', '14h': '확정·근거미상',
     '14e': '확정·근거미상', '14i': '확정·근거미상', '14j': '확정·근거미상' });
+  // ★`moved` 표시는 **지우지 않는다** — 한 번 옮겼다 돌아온 사실이 근거 칸에 남아야 한다.
   for (const a of ['13j', '13k', '14h']) assert.equal(WAVE_GAP_VERDICTS[a].moved, 'R6 → R4');
+  assert.ok(WAVE_MOVES_RESOLVED[0].reverted, '되돌림이 같은 자리에 적혀 있다');
   // 판정마다 **누가·언제** 가 붙는다 — 안 붙으면 다음 회차가 출처를 다시 찾는다.
   for (const x of g.codeOnly.shown) {
     assert.match(x.judgment.by, /005[68]/);
@@ -758,6 +769,6 @@ test('X10-b ★감독 판정이 근거 칸에 남는다 — 수는 안 줄고 �
   assert.equal(WAVE_GAP_VERDICTS['14j'].pairedWith, '14d');
   // ★긴장은 **판정이 아니다** — 적어만 둔다(여기서 정하지 않는다).
   assert.match(WAVE_GAP_VERDICTS['13j'].tension, /서버 0/);
-  // ★이번엔 웨이브를 옮겼다(0058 §1) — 그리고 **옮긴 사실이 판정 칸에 남는다**.
-  assert.deepEqual(WAVE_ARTBOARDS.R6, ['14d', '14e', '14f', '14i', '14j']);
+  // ★옮겼다가 되돌렸다(0058 §1 → 0062 §1) — 선언은 원래 자리, **이력은 남는다**.
+  assert.deepEqual(WAVE_ARTBOARDS.R6, ['13j', '13k', '14h', '14d', '14e', '14f', '14i', '14j']);
 });
