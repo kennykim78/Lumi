@@ -855,6 +855,61 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
         + ` · ⚠️ 자유형 빈 값(라벨만 있고 수가 없는 줄)은 **원리적으로 못 본다**`);
 }
 
+/* 7-g. ★**하드코딩 `PASS` 는 좁힌 이유를 같은 줄에 적는다**(2026-08-21 신설 · 지시 0070 조건 4ⓑ).
+ *
+ * ★★규율의 정확한 판(감독 정정 · `0070 §2`③): **개수만 찍는 것이 죄가 아니다.**
+ *   `release gate`·`mirror hex` 는 조건 없이 `PASS` 를 주지만 **왜 안 막는지를 같은 줄에 적는다** —
+ *   그건 **선언된 좁힘**이라 정당하다. `contract review` 는 안 적어서 **신호가 통과할 자리가 없었다**(`0067` 에 배선).
+ *   ⇒ **죄는 「좁힌 이유를 같은 줄에 안 적은 것」**이다.
+ *
+ * ⚠️ **자기 소스를 문자열로 읽는다** — 「문자열을 구조로 해석하는 코드」다. 1판이 **오탐 3건**을 냈고
+ *   그 셋이 정확히 이 부류의 교과서다:
+ *   ① `else add("PASS", …)` **2건** — 조건부인데 `if (` 를 **같은 줄 앞에서만** 찾아서 놓쳤다.
+ *   ② ★★**스캐너가 자기 자신을 물었다 1건** — 이 주석의 `add("PASS"` 와 아래 `indexOf('add("PASS"')` 의
+ *      **인자 문자열**이 매치됐다. 「도구가 읽는 파일에 그 도구의 파서를 오염시키는 것」의 실물이다.
+ *   ⇒ **주석 줄과 따옴표 안은 뺀다**(뺀 수를 찍는다).
+ *
+ * ⚠️ **여전히 못 보는 것**: 변수로 넘어간 상태(`add(revState, …)`)는 **하드코딩이 아니라** 안 본다 ·
+ *   좁힘 문구를 **다른 낱말**로 적으면 `NARROW` 가 못 알아본다(사전식 판정 — 뜻은 안 본다).
+ */
+{
+  const src = readFileSync(fileURLToPath(import.meta.url), "utf8");
+  const NARROW = ["안 막는다", "미배포", "추측 금지", "판정은", "원리적으로", "관측 창", "이 게이트가 아니다", "여기서는"];
+  const CALL = 'add("PASS"';
+  const lines = src.split(/\r?\n/);
+  const bare = [], guarded = [], missing = [], selfRef = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const at = lines[i].indexOf(CALL);
+    if (at < 0) continue;
+    const trimmed = lines[i].trim();
+    // ★주석 줄·따옴표 안은 **호출이 아니다** — 스캐너가 자기 문서와 자기 인자를 물지 않게.
+    if (/^(\*|\/\/|\/\*)/.test(trimmed) || /['"`]$/.test(lines[i].slice(0, at))) { selfRef.push(i + 1); continue; }
+    const before = lines[i].slice(0, at);
+    if (/\bif\s*\(|\belse\b|\?\s*$|\?\s*"/.test(before)) { guarded.push(i + 1); continue; }
+    bare.push(i + 1);
+    // 호출 구간 = 이 줄부터 괄호 균형이 맞을 때까지(문자열 안 괄호는 세지 않는다).
+    let depth = 0, seen = false, body = "";
+    for (let j = i; j < lines.length && !(seen && depth === 0); j += 1) {
+      let q = null;
+      for (const ch of lines[j]) {
+        if (q) { if (ch === q) q = null; continue; }
+        if (ch === '"' || ch === "'" || ch === "`") { q = ch; continue; }
+        if (ch === "(") { depth += 1; seen = true; }
+        if (ch === ")") depth -= 1;
+      }
+      body += lines[j];
+    }
+    if (!NARROW.some((n) => body.includes(n))) missing.push(i + 1);
+  }
+  add(missing.length ? "FAIL" : "PASS", "hardcoded PASS",
+    missing.length
+      ? `**좁힌 이유 없는 하드코딩 \`PASS\` ${missing.length}건** — 줄 ${missing.join(",")}`
+        + ` · ★**개수만 찍는 것이 죄가 아니라 좁힌 이유를 같은 줄에 안 적은 것이 죄다**`
+      : `무조건 \`PASS\` **${bare.length}건 · 전부 좁힌 이유 명시**(줄 ${bare.join(",")})`
+        + ` · 조건부 ${guarded.length} · **자기참조 제외 ${selfRef.length}**(주석·인자 문자열)`
+        + ` · ⚠️ **변수 상태(\`add(revState,…)\`)는 하드코딩이 아니라 안 본다**`);
+}
+
 const counts = results.reduce((a, r) => ((a[r.status] = (a[r.status] || 0) + 1), a), {});
 /**
  * ★ **원자료 보존** (2026-08-06 신설) — 게이트 전체 출력을 파일로 남긴다.
