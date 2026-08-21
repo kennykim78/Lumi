@@ -518,8 +518,17 @@ export const ART_REVIEW = {
         note: '⑪ **소집단 익명화의 잔여 재식별 · 추측 압력**(신규 · 2026-08-20 · 대상 `14b`·`14c`·`14g`) — '
           + '컴프 원문 「이 중 한 명은」/「제일 늦게 자요」 + 「터지는 반응」·「색종이 6알만」. '
           + '회신 1)이 「익명화되면 환호 연출의 대상이 개인이 아니라 **사실 자체**가 됩니다」라고 적었는데, '
-          + '★**5명 판에서는 그 사실이 곧 1/5 지목**이다. 근거 **불변 6**(식별 가능성)',
-        closeWhenNone: '추측 압력은 **문자열로 안 보인다** — RC12(발신 대기 · Kenny)의 답이 있어야 갈린다' },
+          + '★**5명 판에서는 그 사실이 곧 1/5 지목**이다. 근거 **불변 6**(식별 가능성)'
+          + ' — ★**승격**(지시 0066 조건 3 · 2026-08-21): `closeWhenNone` → `closeWhenAll`. '
+          + 'RC12 회신이 도착해 「**판 전체 서술**로 바꾸고 **생성 규칙**을 건다」로 갈렸다 ⇒ **문자열로 보인다**',
+        closeWhenAllWas: '추측 압력은 **문자열로 안 보인다** — RC12(발신 대기 · Kenny)의 답이 있어야 갈린다',
+        closeWhenAllWasWhy: '★**못 본다고 적었던 것이 답 하나로 보이게 됐다.** 그때 못 본 것은 **추측 압력**(사람 머릿속)이었고, '
+          + '지금 보는 것은 **그 압력을 만드는 문구와 규칙**(컴프·코드)이다 — **대상이 바뀐 게 아니라 대리 지표를 얻었다**',
+        closeWhenAll: [
+          { needle: '이 중 한 명', expect: 'absent', anchor: '플립 3박자' },
+          { code: { file: 'tools/aggregate-card-rule.mjs', symbol: 'canShowAggregateCard',
+            testFile: 'tools/aggregate-card-rule.test.mjs', testNeedle: 'ok(3, 4), false' } },
+        ] },
       { closed: true, verdict: '닫음(값 통일 확인)',
         closedBy: '지시 0064 §1 (감독 판정 · 2026-08-20 · 재임포트 뒤)',
         root: '모션-값-불일치',
@@ -554,10 +563,18 @@ export const ART_REVIEW = {
       { closed: false, root: '소집단-잔여재식별',
         note: '⑥ **소집단 익명화의 잔여 재식별 · 추측 압력**(신규 · 2026-08-20 · 대상 `14b`·`14c`·`14g`) — '
           + '근거 **불변 6**(당사자 노출 금지). ★**대상은 「이름」이 아니라 「식별 가능성」이다.** '
-          + '5명 판에서 「이 중 한 명」은 **1/5 로 좁힌 지목**이고, 낭독 모드는 그 좁힘을 **소리 내어** 수행한다',
-        closeWhenNone: '추측 압력은 **문자열로 안 보인다.** 판이 끝날 때 공개하는지 끝까지 비공개인지는 '
+          + '5명 판에서 「이 중 한 명」은 **1/5 로 좁힌 지목**이고, 낭독 모드는 그 좁힘을 **소리 내어** 수행한다'
+          + ' — ★**승격**(지시 0066 조건 3 · 2026-08-21): `closeWhenNone` → `closeWhenAll`',
+        closeWhenAllWas: '추측 압력은 **문자열로 안 보인다.** 판이 끝날 때 공개하는지 끝까지 비공개인지는 '
           + '**디자인 답이 있어야 갈린다**(RC12 · 발신 대기 · Kenny). '
-          + '★그래서 `closeWhen` 을 못 건다 — 못 거는 것을 **못 건다고 적는 것**이 이 칸의 일이다' },
+          + '★그래서 `closeWhen` 을 못 건다 — 못 거는 것을 **못 건다고 적는 것**이 이 칸의 일이다',
+        closeWhenAllWasWhy: '★**「못 건다」가 「영영 못 건다」가 아니었다.** 막고 있던 것은 **답의 부재**였고, '
+          + 'RC12 회신이 오자 **같은 충돌이 두 개의 문자열 조건으로 분해**됐다 — 컴프 문구 하나, 코드 규칙 하나',
+        closeWhenAll: [
+          { needle: '이 중 한 명', expect: 'absent', anchor: 'Echo 캡션' },
+          { code: { file: 'tools/aggregate-card-rule.mjs', symbol: 'canShowAggregateCard',
+            testFile: 'tools/aggregate-card-rule.test.mjs', testNeedle: 'ok(3, 4), false' } },
+        ] },
     ],
   },
   '14f': {
@@ -616,8 +633,19 @@ export const ART_REVIEW = {
         note: '⑩ **소집단 익명화의 잔여 재식별 · 추측 압력**(신규 · 2026-08-20 · 대상 `14b`·`14c`·`14g`) — '
           + '컴프 원문 라벨 「이 모임에 한 명」 · 본문 46px 「제일 늦게 / 자는 사람」 · 부연 「누군지는 / 밝히지 않아요」. '
           + '★**이름은 빠졌지만 「이 모임에 한 명」은 5명 중 1명**이다 — **익명이 아니라 범위 축소**이고, '
-          + '**낭독 모드에서는 그 자리의 시선이 한 사람으로 모인다.** 근거 **불변 6**(대상은 「이름」이 아니라 **식별 가능성**)',
-        closeWhenNone: '추측 압력은 **문자열로 안 보인다** — RC12(발신 대기 · Kenny)의 답이 있어야 갈린다' },
+          + '**낭독 모드에서는 그 자리의 시선이 한 사람으로 모인다.** 근거 **불변 6**(대상은 「이름」이 아니라 **식별 가능성**)'
+          + ' — ★**승격**(지시 0066 조건 3 · 2026-08-21): `closeWhenNone` → `closeWhenAll`',
+        closeWhenAllWas: '추측 압력은 **문자열로 안 보인다** — RC12(발신 대기 · Kenny)의 답이 있어야 갈린다',
+        closeWhenAllWasWhy: '위 둘과 같다 — RC12 회신이 오면서 **컴프 문구 + 코드 규칙** 두 축으로 분해됐다',
+        /* ★★**발주의 니들을 그대로 못 쓴다**(§7-4 · 실측을 버리지 않는다).
+         *   지시 0066 은 「컴프에 **`이 중 한 명`** 부재(3장)」로 조건을 적었는데, **`14g` 는 그 문자열을 안 쓴다** —
+         *   실측 라벨은 **「이 모임에 한 명」**이다(`RC12-3` 이 태어나자마자 초록이던 것과 **같은 원인**).
+         *   ⇒ **아트보드마다 자기 문자열로 건다.** 하나로 통일한 니들은 **한 장을 안 보는 니들**이 된다. */
+        closeWhenAll: [
+          { needle: '이 모임에 한 명', expect: 'absent', anchor: '큰 글씨 낭독 모드' },
+          { code: { file: 'tools/aggregate-card-rule.mjs', symbol: 'canShowAggregateCard',
+            testFile: 'tools/aggregate-card-rule.test.mjs', testNeedle: 'ok(3, 4), false' } },
+        ] },
     ],
   },
 };
@@ -993,19 +1021,91 @@ export function evalCloseWhen(cw, live) {
   return { ok, why: '', count: n, anchored };
 }
 
+/* ── 조건이 **둘 이상**인 소멸 조건 (2026-08-21 신설 · 지시 0066 조건 3ⓐ) ──
+ * ★**왜 필요했나** — `소집단-잔여재식별` 은 「컴프에서 문구가 빠지면」만으로 안 닫힌다.
+ *   문구가 빠져도 **같은 카드를 코드가 다시 만들 수 있으면** 충돌은 살아 있다.
+ *   ⇒ 소멸 조건이 **컴프 축 하나 + 코드 축 하나**다. 그래서 `closeWhenAll` 을 만든다.
+ *
+ * 조건 두 종류:
+ *   · `{ needle, expect, anchor }`  — 지금까지의 컴프 니들(`evalCloseWhen` 그대로 재사용).
+ *   · `{ code: { file, symbol, testFile, testNeedle } }` — **코드가 규칙을 들고 테스트가 잠갔나.**
+ *
+ * ⚠️ **코드 조건이 안 보는 것**(상위 조항 — 좁힌 범위를 출력에 적는다):
+ *   ① **호출부를 안 본다.** 규칙 함수가 있어도 **아무도 안 부르면** 카드는 규칙 없이 나온다.
+ *      지금은 부를 자리 자체가 없어서(집계 카드 종류 부재) 이게 공백이 아니지만,
+ *      **카드가 생기는 순간 이 조건은 좁아진다.** 그때 `callSite` 를 조건에 더해야 한다.
+ *   ② **테스트가 통과하는지 안 본다** — 파일에 그 단언 문자열이 있는지만 본다.
+ *      실행 여부는 `npm run qa` 의 `tests` 축이 잰다(축이 다르다).
+ */
+/** 리포 루트 기준 읽기 — 없으면 **`null`**(빈 문자열 폴백 금지: 「모르면 터진다」 규율 4). */
+export function defaultReadFile(rel) {
+  const p = join(ROOT, rel);
+  return existsSync(p) ? readFileSync(p, 'utf8') : null;
+}
+
+export function evalCodeRule(c, readFile = defaultReadFile) {
+  const miss = (why) => ({ ok: false, why });
+  if (!c || !c.file || !c.symbol) return miss('code 조건에 file/symbol 이 없다');
+  const src = readFile(c.file);
+  if (src == null) return miss(`규칙 파일이 없다 — ${c.file}`);
+  if (!src.includes(`export function ${c.symbol}`) && !src.includes(`export const ${c.symbol}`)) {
+    return miss(`\`${c.symbol}\` 이 ${c.file} 에서 export 되지 않는다`);
+  }
+  if (!c.testFile) return miss('테스트 파일이 선언되지 않았다 — **잠그지 않은 규칙은 주석이다**');
+  const t = readFile(c.testFile);
+  if (t == null) return miss(`테스트 파일이 없다 — ${c.testFile}`);
+  if (!t.includes(c.symbol)) return miss(`${c.testFile} 이 \`${c.symbol}\` 를 부르지 않는다`);
+  if (c.testNeedle && !t.includes(c.testNeedle)) {
+    return miss(`${c.testFile} 에 잠금 단언이 없다 — \`${c.testNeedle}\``);
+  }
+  return { ok: true, why: `${c.file} 의 \`${c.symbol}\` 를 ${c.testFile} 이 잠근다 (호출부·실행은 안 본다)` };
+}
+
+/** `closeWhenAll` 평가 — **전부 충족돼야 ok.** 부분 결과를 그대로 돌려준다(어느 축이 남았는지 보이게). */
+export function evalCloseWhenAll(all, live, readFile = defaultReadFile) {
+  const parts = (all || []).map((c) => {
+    if (c.code) return { kind: '코드', label: `${c.code.file}:${c.code.symbol}`, ...evalCodeRule(c.code, readFile) };
+    const v = evalCloseWhen(c, live);
+    return { kind: '컴프', label: `${c.needle}(${c.expect}${c.anchor ? ` @${c.anchor}` : ''})`,
+      ok: v.ok, why: v.why || `실측 ${v.count}회`, count: v.count };
+  });
+  return { ok: parts.length > 0 && parts.every((p) => p.ok), parts };
+}
+
 /**
  * 소멸 조건 감사 — **「충족됐는데 아직 열려 있다」를 잡는다.** 이 회차의 산출물이다.
  * @returns {{open:number, declared:number, none:number, undeclared:number,
  *            closedTotal:number, closedDeclared:number, satisfied:object[], problems:string[]}}
  */
-export function closeWhenAudit(rows, live) {
+export function closeWhenAudit(rows, live, readFile = defaultReadFile) {
   let open = 0, declared = 0, none = 0, undeclared = 0, closedTotal = 0, closedDeclared = 0;
-  const satisfied = [], problems = [];
+  let multi = 0;                        // ★조건이 둘 이상인 선언(0 이면 그 축이 안 도는 것이다)
+  const satisfied = [], problems = [], partial = [];
   for (const r of rows) {
     for (const k of (r.conflicts || [])) {
       const head = String(k.note || '').slice(0, 46).replace(/\s+/g, ' ');
-      if (k.closed) { closedTotal += 1; if (k.closeWhen) closedDeclared += 1; continue; }
+      if (k.closed) { closedTotal += 1; if (k.closeWhen || k.closeWhenAll) closedDeclared += 1; continue; }
       open += 1;
+      if (k.closeWhenAll) {
+        declared += 1; multi += 1;
+        // ★`absent` 컴프 조건은 여기서도 앵커가 없으면 증거가 아니다(표 ㉓ — 규칙을 새 필드로 새지 않게).
+        const noAnchor = k.closeWhenAll.find((c) => !c.code && c.expect === 'absent' && !c.anchor);
+        if (noAnchor) {
+          problems.push(`\`${r.art}\` \`closeWhenAll\` 의 \`absent\` 조건에 앵커가 없다 — **부재 검사는 앵커 없이 증거가 아니다**(표 ㉓): ${head}`);
+          continue;
+        }
+        const v = evalCloseWhenAll(k.closeWhenAll, live, readFile);
+        const met = v.parts.filter((p) => p.ok).length;
+        if (v.ok) {
+          satisfied.push({ art: r.art, head, needle: `조건 ${v.parts.length}종 전부`, expect: 'all', count: met });
+          problems.push(`\`${r.art}\` **소멸 조건 ${v.parts.length}종이 전부 충족됐는데 \`closed:false\`** — **닫든지, 왜 안 닫는지를 적든지 해라**: ${head}`);
+        } else {
+          // ★부분 충족은 **문제가 아니다**(아직 안 닫힐 뿐). 다만 **어느 축이 남았는지 보이게** 찍는다.
+          partial.push({ art: r.art, head, met, of: v.parts.length,
+            remain: v.parts.filter((p) => !p.ok).map((p) => `${p.kind} ${p.label} — ${p.why}`) });
+        }
+        continue;
+      }
       if (k.closeWhen) {
         declared += 1;
         if (k.closeWhen.expect === 'absent' && !k.closeWhen.anchor) {
@@ -1025,7 +1125,7 @@ export function closeWhenAudit(rows, live) {
       }
     }
   }
-  return { open, declared, none, undeclared, closedTotal, closedDeclared, satisfied, problems };
+  return { open, declared, none, undeclared, closedTotal, closedDeclared, multi, satisfied, partial, problems };
 }
 
 /* ══ 선언 신선도 축 (2026-08-18 신설 · 지시 0032 조건 1) ═══════════════════
@@ -1695,6 +1795,10 @@ if (isMain(import.meta.url)) {
     + ` · \`closeWhenNone\`(원리적으로 못 봄) ${cw.none} · **미선언 ${cw.undeclared}**`
     + ` · 충족했는데 열림 **${cw.satisfied.length}**`
     + ` · (소급 안 함: 닫힌 이력 ${cw.closedTotal}건 중 선언 ${cw.closedDeclared})`);
+  // ★조건이 **둘 이상**인 선언은 따로 센다 — 0 이면 그 축이 안 도는 것이다(합계에 섞이면 안 보인다).
+  console.log(`    복합 조건(\`closeWhenAll\`) ${cw.multi}건 · 부분 충족 ${cw.partial.length}건`
+    + ` · ⚠️**코드 조건은 「호출부·테스트 통과」를 안 본다**(존재와 잠금만 · 지금은 부를 자리 자체가 없다)`);
+  for (const p of cw.partial) console.log(`    · ${p.art} ${p.met}/${p.of} — 남음: ${p.remain.join(' / ')}`);
   console.log(`아트보드 ${rows.length} — 구현됨 ${c['구현됨(미러)'] + c['구현됨(선언)']}(미러 ${c['구현됨(미러)']} · 선언 ${c['구현됨(선언)']}) · 미이식 ${c['미이식']} · 미구현(E버킷) ${c['미구현']}`
     + ` · superseded ${c['superseded']} · 비화면 ${c['비화면']}`);
   for (const f of fails) console.log(`  FAIL ${f}`);
