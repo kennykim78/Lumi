@@ -140,8 +140,14 @@ export const RETRO_UNTIL = 33;
  *   `두해시`   — ★**채우기 전 · 채운 뒤 해시 둘 다.** `0055` 는 했고 `0059` 는 못 했다 —
  *                **그 차이가 사람이면 또 샌다**(지시 0060 §2-②). `읽은시각` 을 채우면 파일이 바뀌므로
  *                **읽은 판본을 가리키려면 두 값이 필요하다.**
+ *   `읽은스냅샷` — ★**어느 세계를 쟀나**(`README §2-b` · 2026-08-21 배선 · 지시 0066 조건 4ⓑ).
+ *                `읽은지시서` 가 **「무슨 지시를 읽었나」**라면 이건 **「무슨 컴프를 쟀나」**다.
+ *                실사고: `0063` 은 **16:49** 판을 재고 저장소는 **17:23** 판이었다 — 보고가
+ *                「재임포트 0」이라고 적은 뒤에 재임포트가 일어났고, **감독이 판정 직전에 다시 열어서** 잡았다.
+ *                ⚠️ **경로만으론 모자란다** — 정본 파일명은 안 바뀌고 내용만 바뀐다. 그래서
+ *                `지시서해시` 와 **같은 형식**(바이트 + sha256)을 요구한다.
  */
-export const RULE_SINCE = Object.freeze({ 단조성: 60, 지시서해시: 61, 두해시: 61 });
+export const RULE_SINCE = Object.freeze({ 단조성: 60, 지시서해시: 61, 두해시: 61, 읽은스냅샷: 67 });
 
 const headOf = (text) => {
   const m = text.match(/^---\n([\s\S]*?)\n---/);
@@ -181,12 +187,12 @@ export function chainAudit(dirn = DIR) {
       방향: kv(head, '방향'), 트랙: kv(head, '트랙'), 선행: kv(head, '선행'),
       발신: kv(head, '발신'), 상태: kv(head, '상태'), 닫힘사유: kv(head, '닫힘사유'),
       다음보고: kv(head, '다음보고'), 읽은시각: kv(head, '읽은시각'),
-      읽은지시서: kv(head, '읽은지시서'),
+      읽은지시서: kv(head, '읽은지시서'), 읽은스냅샷: kv(head, '읽은스냅샷'),
       kindFromName: /-order-/.test(f) ? 'order' : 'report' };
   });
   const bySeq = new Map(docs.map((d) => [d.seq, d]));
   const issues = [];
-  const exemptCount = { 단조성: 0, 지시서해시: 0, 두해시: 0 };
+  const exemptCount = { 단조성: 0, 지시서해시: 0, 두해시: 0, 읽은스냅샷: 0 };
   const add = (seq, code, msg) => issues.push({ seq, code, msg, retro: seq <= RETRO_UNTIL });
   /** 신설 규율은 **경계 이후만** 강제하고, 그 아래는 **면제로 센다**(ⓓ). */
   const addSince = (seq, code, msg) => {
@@ -243,6 +249,20 @@ export function chainAudit(dirn = DIR) {
         if (hashes.length < 2) {
           addSince(d.seq, '두해시', `\`${d.file}\` \`읽은지시서\` 에 sha256 이 ${hashes.length}개다`
             + ' — **채우기 전 · 채운 뒤 둘 다** 적어라(0055 는 했고 0059 는 못 했다)');
+        }
+      }
+      /* ⑨ ★`읽은스냅샷` — **어느 세계를 쟀나**(`README §2-b`). 형식은 `읽은지시서` 와 같다(바이트 + sha256).
+       *   ⚠️ **해시 하나면 된다** — 지시서와 달리 **보고가 컴프를 고치지 않으므로** 「채우기 전/뒤」가 없다.
+       *   ⚠️ **이 검사가 안 보는 것**: 그 해시가 **그 시점의 라이브와 같았는지**는 안 본다(라이브는 과거를 안 준다).
+       *      즉 「무엇을 쟀나」는 잡고 「잰 것이 최신이었나」는 못 잡는다 — 그건 재임포트 축이 잰다. */
+      if (!d.읽은스냅샷) {
+        addSince(d.seq, '읽은스냅샷', `\`${d.file}\` report 인데 \`읽은스냅샷:\` 이 없다`
+          + ' — **보고는 세계의 한 시점을 찍은 것이다**(경로·바이트·sha256 · `README §2-b`)');
+      } else {
+        const snap = readBlockOf(d.head, '읽은스냅샷');
+        if (!/\d[\d,]*\s*B(?![A-Za-z])/.test(snap) || !/sha256\s+[0-9a-f]{8,}/.test(snap)) {
+          addSince(d.seq, '읽은스냅샷', `\`${d.file}\` \`읽은스냅샷\` 에 **바이트나 sha256 이 없다**`
+            + ' — 정본 파일명은 안 바뀌고 내용만 바뀐다(경로만으론 판본을 못 가린다)');
         }
       }
       if (d.다음보고) add(d.seq, '키오용', `\`${d.file}\` report 에 \`다음보고:\` 가 있다 — order 전용 키다(§2)`);
@@ -326,6 +346,11 @@ if (isMain(import.meta.url)) {
     for (const i of a.issues) by[i.code] = (by[i.code] || 0) + 1;
     console.log(`  코드별 — ${Object.entries(by).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${k} ${v}`).join(' · ') || '없음'}`);
     for (const i of a.live) console.log(`    ✗ [${i.code}] ${i.msg}`);
+    /* ★**면제는 세고 적는다**(실행 규칙 5). 2026-08-21 까지 이 수는 **계산만 되고 안 찍혔다** —
+     *   `exemptTotal` 이 반환값에 있었는데 **출력에 없었다.** 「세고 적는다」의 **적는다**가 빠져 있었다. */
+    console.log(`  신설 규율 소급 면제 ${a.exemptTotal}건 — `
+      + Object.entries(a.exempt).map(([k, v]) => `${k} ${v}(seq < ${RULE_SINCE[k]})`).join(' · ')
+      + ' · ⚠️**면제는 통과가 아니라 「안 본 것」이다**');
     console.log('  ⚠️ 머리 블록만 본다 — 본문·조건 이행·날짜 타당성은 **안 본다**.');
     // ★ⓑ 다음 사람이 같은 판단을 하도록 규율을 **출력에** 박는다(문서에만 있으면 안 읽힌다).
     console.log('  ★전건에 뜨는 검사는 신호가 아니라 노이즈다 — 대상 전부가 걸리면 대상이 아니라 **검사를 의심해라**.');

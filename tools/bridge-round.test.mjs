@@ -183,7 +183,11 @@ test('C9 ★`읽은지시서` 는 키가 아니라 **값**을 본다 — 바이�
   const a = chainAudit();
   // 신설 규율은 **소급 안 한다** — 대신 **세고 적는다**(안 세면 「안 본 것」과 「없는 것」이 같아진다).
   assert.ok(a.exempt.지시서해시 > 0 && a.exempt.두해시 > 0, JSON.stringify(a.exempt));
-  assert.equal(a.exemptTotal, a.exempt.단조성 + a.exempt.지시서해시 + a.exempt.두해시);
+  /* ★**합계를 손으로 더하면 규율이 늘 때마다 조용히 틀린다** — `읽은스냅샷`(2026-08-21)이 32건을 들고 들어오자
+   *   36 ≠ 68 로 깨졌다. 세 항목을 이름으로 적은 것이 원인이다. ⇒ **`exempt` 의 값 전부를 더한다.** */
+  assert.equal(a.exemptTotal, Object.values(a.exempt).reduce((x, y) => x + y, 0),
+    '합계는 규율 전건의 합이다 — 이름을 나열하면 새 규율이 빠진다');
+  assert.ok(a.exempt.읽은스냅샷 > 0, '2026-08-21 신설 규율의 소급 면제가 실제로 세어져야 한다');
   assert.equal(a.live.filter((i) => ['지시서해시', '두해시'].includes(i.code)).length, 0);
 });
 
