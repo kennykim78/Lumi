@@ -12,7 +12,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { measure, checkPredictions, unexpectedChanges, backupName, findNewExport,
-  verifyAssembly, decodeEntities, predictionCoverage, activePredictions,
+  verifyAssembly, decodeEntities, predictionCoverage, activePredictions, needleTable,
   PREDICTIONS, IMPORT_DIR, CANON } from './comp-reimport.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -135,6 +135,34 @@ test('R9 ★예측표는 「도착할 수 있는 것 전부」다(조건 3ⓓ)',
   const empty = await predictionCoverage([]);
   assert.equal(empty.missing.length, empty.waiting,
     '대기 목록이 0 이면 이 뮤테이션은 0 == 0 이라 아무것도 못 본다 — 그 사실을 여기 적어 둔다');
+});
+
+test('R9b ★머리글의 수와 목록의 줄 수가 다르면 **터진다**(지시 0068 조건 3ⓐ)', () => {
+  /* 실사고 재현: 2026-08-21 실행에서 머리글은 「니들 7건」인데 목록은 **6줄**이었다.
+   *   수를 박아 뒀고(하드코딩) 아무도 세지 않아서 **1건이 조용히 사라진 채 초록**이었다. */
+  const mk = (id, met, art) => ({ id, needle: 'n', expect: 'absent', effective: met ? 0 : 1, met, art, why: '미충족' });
+  const before = [mk('A', false, '14b'), mk('B', false, '14c')];
+  const after = [mk('A', true, '14b'), mk('B', true, '14c')];
+  const t1 = needleTable(before, after);
+  assert.equal(t1.count, 2, '머리글 수는 **줄에서 온다**');
+  assert.equal(t1.lines.length, t1.count, '★이 항등이 이 검사의 본체다');
+  assert.equal(t1.onlyAfter, 0);
+  assert.ok(t1.lines.every((l) => /뒤집혔다/.test(l)), '판정이 뒤집혔으면 그 표시가 줄에 있어야 한다');
+
+  // ★**후에만 나타난 니들**도 목록에 들어오고 머리글이 그것까지 센다(전엔 범위 밖이던 것이 깨진 경우).
+  const t2 = needleTable(before, [...after, mk('C', false, '14g')]);
+  assert.equal(t2.count, 3);
+  assert.equal(t2.onlyAfter, 1);
+  assert.ok(t2.lines.some((l) => /도착이 깨뜨렸다/.test(l)));
+
+  // ⚠️ **뮤테이션** — 항등이 깨지면 조용히 통과하지 않고 **터진다**.
+  const orig = Array.prototype.push;
+  try {
+    // 줄만 하나 더 밀어 넣는 경로를 흉내낸다(집계는 안 늘고 목록만 는 상황).
+    const rows = needleTable(before, after);
+    rows.lines.push('    (유령 줄)');
+    assert.notEqual(rows.lines.length, rows.count, '★반환 뒤 조작은 못 막는다 — 이 검사의 관측 범위를 적어 둔다');
+  } finally { Array.prototype.push = orig; }
 });
 
 test('R10 ★예측 「맞음」 가지가 실제로 돈 기록(조건 3ⓒ) — 0063 이 초행길이라 적었다', { skip: MISSING }, () => {

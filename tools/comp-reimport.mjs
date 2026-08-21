@@ -36,7 +36,7 @@
  *
  *   node tools/comp-reimport.mjs [새파일.dc.html] [--no-verify] [--dry]
  */
-import { readFileSync, writeFileSync, copyFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, copyFileSync, existsSync, readdirSync, statSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -292,8 +292,67 @@ const gateLine = (out) => {
   return [...t, ...q].join(' · ') || '(요약 줄 없음)';
 };
 
+/**
+ * 니들 전후 표 — **줄을 만들고, 수는 그 줄에서 센다**(2026-08-21 · 지시 0068 조건 3ⓐ).
+ *
+ * ★★실사고: 머리글은 **「니들 7건」**인데 목록은 **6줄**이었다 — 수를 박아 뒀고 아무도 안 셌다.
+ *   ⇒ 머리글이 목록을 **참조**하게 만들면 어긋날 자리 자체가 없어진다.
+ *   그리고 **항등을 단언으로 남긴다** — 줄을 만드는 경로가 나중에 늘어도 여기서 터진다.
+ *
+ * ⚠️ **이 함수가 안 보는 것**: 니들 **선택**이 옳은지는 안 본다(그건 `needleSnapshot` 의 범위 규칙이다).
+ *   여기서 재는 것은 **「머리글이 목록과 같은 것을 말하나」** 하나뿐이다.
+ */
+export function needleTable(before, after) {
+  const lines = [];
+  for (const b of before) {
+    const a = after.find((x) => x.id === b.id) || {};
+    const flip = b.met !== a.met ? (a.met ? '  ← ★**뒤집혔다**' : '  ← ⛔**되돌아갔다**') : '';
+    lines.push(`    ${a.met ? '✅' : '⬜'} ${b.id.padEnd(8)} "${b.needle}" ${b.expect} @${b.art || '앵커없음'}`
+      + ` · 실측 ${b.effective} → ${a.effective ?? '—'} · 든 이유 ${b.why}${flip}`);
+  }
+  /* ★**후 스냅샷에만 있는 니들**도 든다 — 「전엔 충족이라 안 봤는데 후에 깨진 것」이 여기 온다. */
+  let onlyAfter = 0;
+  for (const a of after) {
+    if (before.some((b) => b.id === a.id)) continue;
+    onlyAfter += 1;
+    lines.push(`    ⛔ ${a.id.padEnd(8)} "${a.needle}" ${a.expect} @${a.art || '앵커없음'}`
+      + `  ← ⛔**도착이 깨뜨렸다**(전엔 범위 밖이었다 · 실측 ${a.effective})`);
+  }
+  if (lines.length !== before.length + onlyAfter) {
+    throw new Error(`니들 표 항등 깨짐 — 줄 ${lines.length} ≠ 전 ${before.length} + 후전용 ${onlyAfter}`);
+  }
+  return { lines, count: lines.length, onlyAfter };
+}
+
+/* ★★**출력을 잃지 않는다**(2026-08-21 신설 · 지시 0068 조건 4ⓑ).
+ *
+ * 실사고: `node tools/comp-reimport.mjs | head -60` 이 **백그라운드로 넘어가며 stdout 을 통째로 잃었다.**
+ *   ⚠️ **교체는 이미 일어난 뒤였다** — 되돌려 다시 돌려야 원자료를 얻을 수 있었다.
+ *   ★**이 도구의 출력은 그 자체가 산출물**이다(예측 대조·니들 전후·되돌리기 한 줄).
+ *   파이프 뒤에 무엇이 붙든 **파일 하나는 남는다.**
+ *
+ * ⚠️ **안 하는 것**: 로그를 회전시키지 않는다(같은 이름을 덮는다 — 회차 산출물은 보고서가 든다).
+ */
+const LOG_PATH = join(ROOT, '_workspace', 'comp-reimport-last.log');
+function teeStdout() {
+  const buf = [];
+  const orig = { log: console.log, error: console.error };
+  const cap = (fn) => (...a) => { buf.push(a.join(' ')); fn(...a); };
+  console.log = cap(orig.log);
+  console.error = cap(orig.error);
+  const flush = () => {
+    try {
+      mkdirSync(dirname(LOG_PATH), { recursive: true });
+      writeFileSync(LOG_PATH, `${buf.join('\n')}\n`, 'utf8');
+      orig.log(`\n  ▸ 로그 — \`_workspace/comp-reimport-last.log\` (${buf.length}줄 · 파이프와 무관하게 남는다)`);
+    } catch (e) { orig.error(`  ⚠️ 로그를 못 남겼다: ${e.message}`); }
+  };
+  process.on('exit', flush);
+}
+
 if (isMain(import.meta.url)) {
   (async () => {
+    teeStdout();
     const args = process.argv.slice(2);
     const noVerify = args.includes('--no-verify');
     const dry = args.includes('--dry');
@@ -314,6 +373,11 @@ if (isMain(import.meta.url)) {
       console.error('   ★**라이브에서 가져와라 — 사람이 놓기를 기다리지 마라**(2026-08-20 전제 정정):');
       console.error('     ① `mcp__claude_design__list_files` 로 라이브 크기·etag 확인');
       console.error('     ② `read_file` 창(offset/limit)으로 받아 이어 붙이고 엔티티 되돌리기(`&amp;` 는 마지막)');
+      console.error('        ★★**창을 겹치게 잡아라**(2026-08-21 · 지시 0068 조건 4ⓐ) — 맞닿게 자르면');
+      console.error('          **이음매를 검증할 방법이 없다.** 겹친 줄이 전부 같은지 보고 나서 이어라.');
+      console.error('          실측: 2026-08-21 조립은 `1-1200`·`121-1600`·`1601-2967` 이었고');
+      console.error('          `A∩B` 1,080줄은 대조했지만 **`B|C` 는 맞닿아 대조를 못 했다**.');
+      console.error('          받친 것은 **전체 바이트 일치 하나뿐**이었다(그건 이음매 검증이 아니다).');
       console.error(`     ③ ★\`verifyAssembly(text, size, lines)\` 로 **바이트 일치 확인** — 안 맞으면 쓰지 마라`);
       console.error(`     ④ \`_comp-import/\` 에 아무 이름으로 저장(\`${CANON}\` 만 피한다) → 이 도구를 다시 돌린다`);
       const pc = await predictionCoverage();
@@ -368,20 +432,11 @@ if (isMain(import.meta.url)) {
     // ⓔ 니들 전후
     const afterNeedles = await needleSnapshot(readFileSync(canonPath, 'utf8'), touched);
     /* ★수는 **세서** 적는다 — 「7건」으로 박아 두면 목록이 6줄이 돼도 머리글은 7이다(2026-08-21 실측). */
-    console.log(`\n  니들 ${beforeNeedles.length}건(전 → 후) — 범위 = **미충족 ∪ 바뀐 장(${touched.size})에 앵커**`
-      + ` · 뺀 것 ${beforeNeedles.skipped.length}(충족 + 이번 도착이 못 건드리는 장)`);
-    for (const b of beforeNeedles) {
-      const a = afterNeedles.find((x) => x.id === b.id) || {};
-      const flip = b.met !== a.met ? (a.met ? '  ← ★**뒤집혔다**' : '  ← ⛔**되돌아갔다**') : '';
-      console.log(`    ${a.met ? '✅' : '⬜'} ${b.id.padEnd(8)} "${b.needle}" ${b.expect} @${b.art || '앵커없음'}`
-        + ` · 실측 ${b.effective} → ${a.effective ?? '—'} · 든 이유 ${b.why}${flip}`);
-    }
-    /* ★**후 스냅샷에만 있는 니들**도 든다 — 「전엔 충족이라 안 봤는데 후에 깨진 것」이 여기 온다. */
-    for (const a of afterNeedles) {
-      if (beforeNeedles.some((b) => b.id === a.id)) continue;
-      console.log(`    ⛔ ${a.id.padEnd(8)} "${a.needle}" ${a.expect} @${a.art || '앵커없음'}`
-        + `  ← ⛔**도착이 깨뜨렸다**(전엔 범위 밖이었다 · 실측 ${a.effective})`);
-    }
+    const tbl = needleTable(beforeNeedles, afterNeedles);
+    console.log(`\n  니들 **${tbl.count}건**(전 → 후 · **줄 수에서 센다**) — 범위 = **미충족 ∪ 바뀐 장(${touched.size})에 앵커**`
+      + ` · 뺀 것 ${beforeNeedles.skipped.length}(충족 + 이번 도착이 못 건드리는 장)`
+      + `${tbl.onlyAfter ? ` · **후에만 나타난 것 ${tbl.onlyAfter}**` : ''}`);
+    for (const l of tbl.lines) console.log(l);
 
     if (noVerify) {
       console.log('\n  ⚠️ `--no-verify` — 게이트를 **안 돌렸다**(전후 비교 없음). 손으로 `npm test`·`npm run qa` 를 돌려라.');
