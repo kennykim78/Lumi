@@ -16,6 +16,7 @@ import { generateBoard } from '../engine/board.js';
 import { peopleFromRaw } from '../engine/person.js';
 import { seatingRing } from './ui/charts.js';
 import { Mascot, mascotForSituation } from './ui/mascot.js';
+import { isSpicyOptedOut } from './settingsStore.js';
 
 /** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */
 const KIND_KEY = {
@@ -66,10 +67,26 @@ function withDisplayNames(people, anonymousLabel) {
  * @returns {import('../engine/types.d.ts').ChemistryBoard}
  */
 export function computeBoard(room, pack, opts = {}) {
-  const closeFriends = opts.closeFriends === true;
+  /* ★★**표현된 거부가 여기서 도착한다**(2026-08-21 · 지시 0072 조건 1).
+   *
+   * 실사고: `lumi:spicyOptOut` 을 **`web/app.js` 만** 읽었고 `web/join.js` 는 `settingsStore` 를
+   *   **수입조차 안 했다.** 게스트가 자기 기기에서 껐는데 **게스트 화면의 `villain` 은 안 꺼졌다.**
+   *   설정 카피는 「매운맛 카드가 **어디서도** 나오지 않아요」라고 약속한다.
+   *
+   * ⇒ **화면마다 막지 않고 깔때기에서 막는다.** 호스트(`app.js`)·게스트(`join.js`) 둘 다 여기를 지난다.
+   *   ★그래서 「한 화면이 또 안 읽는」 재발이 원리적으로 안 생긴다.
+   *
+   * ★**거부는 「방 플래그를 못 켜게」가 아니라 「내 화면에 안 뜨게」다** — 옵트아웃은 **기기별**이고,
+   *   호스트가 켠 방에 거부한 게스트가 들어오면 **그 게스트 화면에서만** 꺼진다(서버 왕복 없음).
+   *
+   * ⚠️ **여기서만 막으면 안 되는 것**: 호스트의 `spicyOn` 초기값·토글은 `app.js` 소관이다
+   *   (그쪽은 서버 플래그를 **보내는** 쪽이라 축이 다르다 · 조건 1ⓑ 에서 따로 막았다). */
+  const refused = isSpicyOptedOut();
+  const closeFriends = opts.closeFriends === true && !refused;
   // RawMember → Person 파생 후, 닉네임 없는 멤버에 표시명 폴백(id 는 불변).
   const people = withDisplayNames(peopleFromRaw(room.members || []), opts.anonymousLabel);
   // 멤버 id 정렬로 캐시 키 안정(append 순서 무관). closeFriends 는 카드 구성이 달라지므로 키에 포함.
+  //   ★해소된 `closeFriends` 를 키에 쓴다 — 거부 전/후가 **같은 키를 나눠 쓰면 껐는데 옛 결과가 나온다.**
   const sortedIds = people
     .map((m) => m.id)
     .sort()

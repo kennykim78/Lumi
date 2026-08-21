@@ -183,6 +183,16 @@ import { mountShareSheet, tierLabel } from './screens/share-sheet.js';
 const POLL_INTERVAL_MS = 2500;
 /** 보드 생성 최소 인원(엔진 안전 2~10). */
 const MIN_BOARD_MEMBERS = 2;
+/**
+ * 친한친구(매운맛) 모드 **초기값** — 기본 off(안전).
+ *
+ * ★**게이트가 코드의 한 자리에 없으면 정책을 붙일 자리도 없다**(지시 0070 §1).
+ *   앞 판은 `let spicyOn = false` 로 **리터럴이 대기실 함수 안에 박혀** 있었고,
+ *   그래서 `flags.js` 의 `spicyDefault`(소비처 0 인 죽은 플래그)가 **붙을 자리가 없었다.**
+ *   ⇒ 자리를 하나 만든다. **값은 그대로 `false`** 다 — 배선은 감독 판정 뒤다(`0071 §2-d`).
+ * ⚠️ **여기를 `flag('spicyDefault')` 로 바꿔도 거부는 못 뚫는다** — 호출부가 `spicyOptedOut` 아래 있다.
+ */
+const SPICY_INITIAL = false;
 /** 파티 폴링 연속 실패 N회 → "연결 불안정" 배너 노출(O5 · 오프라인 안내). */
 const OFFLINE_FAIL_THRESHOLD = 3;
 
@@ -5741,7 +5751,12 @@ function mountHostRoom(slot, roomId, code) {
 
   // ★ T3 매운맛 전역 옵트아웃: 토글 UI 자체를 숨겨 villain 진입 차단(spicyOn=false 유지 → villain 제외).
   const spicyOptedOut = isSpicyOptedOut();
-  let spicyOn = false; // 친한친구 모드(구 toggle.checked) — 컴프 토글 상태·openBoard/setRoomFlags 진실원.
+  /* 친한친구 모드(구 toggle.checked) — 컴프 토글 상태·openBoard/setRoomFlags 진실원.
+   * ★**거부가 초기값을 막는다**(2026-08-21 · 지시 0072 조건 1ⓑ). 앞 판은 `spicyOptedOut` 이
+   *   **토글 핸들러(`return`)와 UI 숨김**만 막고 **초기값은 안 막았다** — 지금은 리터럴 `false` 라
+   *   차이가 안 보이지만, `spicyDefault` 플래그를 배선하는 순간 **거부한 호스트도 켜진 채 시작**한다.
+   *   ⇒ 초기값 자체를 거부 아래 둔다. **지금 값은 그대로(false)** 이고 **미래의 구멍만 막는다.** */
+  let spicyOn = spicyOptedOut ? false : SPICY_INITIAL;
   // 최신 방 스냅샷(보드 열기 시 사용).
   let latestRoom = { id: roomId, members: [] };
   let boardOpen = false;
