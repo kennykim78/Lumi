@@ -423,9 +423,15 @@ test('C3 소멸 조건 — 「충족됐는데 closed:false」를 잡는다(13g�
    *   ★게이트가 조용해진 것은 **덮어서가 아니라 판정이 와서**다(0064 때와 같은 형태 · 두 번째).
    *   그리고 **닫지 않은 넷째 축**이 여기 남는다: `14g③`(`자는 사람`)은 **자가 갈려서** 판정을 미뤘다
    *   — 전역 3회(미충족) ↔ 구간 0회(충족). `meterDiverges` 가 그것을 든다(아래 `C3b`). */
+  /* ★★2026-08-21 3차(지시 0072 조건 3) — **선정 축을 실제로 교체했다.**
+   *   `breaker`(합 최저 → 분산 최소) · `villain`(최저 페어 → 시드 배정) ⇒ `notLowestPick` **두 건이 찼다.**
+   *   ⚠️ **여기서 닫지 않는다** — 조건 4ⓐ 가 「찼으면 **적어라** · 닫기는 감독」이다.
+   *   ★그래서 이 단언은 **0 이 아니라 2** 다. 초록으로 덮으면 「닫든지 왜 안 닫는지 적든지」가 사라진다. */
   const now = closeWhenAudit(rows, LIVE);
-  assert.deepEqual(now.satisfied.map((s) => s.art), [], '판정 뒤 충족은 0 이어야 한다');
-  assert.equal(now.problems.length, 0, now.problems.join(' / '));
+  assert.deepEqual(now.satisfied.map((s) => s.art),
+    ['engine/board.js (지목 카드 5종)', 'engine/board.js (지목 카드 5종)'],
+    '선정 축 교체로 충족 2 — 닫는 것은 감독 몫이라 0 으로 덮지 않는다');
+  assert.equal(now.problems.length, 2, now.problems.join(' / '));
   assert.equal(now.undeclared, 0, '열린 충돌은 closeWhen 이든 closeWhenNone 이든 반드시 선언한다');
 
   // ★실사고 재현 — `13g②` 를 도로 열면(=2026-08-18 이전 상태) 이 검사가 **주입 니들 없이** 잡는다.
@@ -436,6 +442,7 @@ test('C3 소멸 조건 — 「충족됐는데 closed:false」를 잡는다(13g�
   const then = closeWhenAudit(back, LIVE);
   // ★현행 + 주입 1. **주입분이 실제로 더해지는지**가 이 뮤테이션의 요지다(현행 수에 묻히면 검출력이 0 이다).
   assert.equal(then.satisfied.length, now.satisfied.length + 1, '소멸 조건이 충족됐는데 열려 있는 것을 못 잡았다');
+  assert.ok(then.satisfied.some((s) => s.art === '13g'), '주입한 `13g②` 가 현행 2건에 묻히면 안 된다');
   const g = then.satisfied.find((s) => s.art === '13g');
   assert.ok(g, '주입한 `13g②` 를 못 잡았다');
   assert.equal(g.needle, '두 장 동시');
@@ -503,8 +510,11 @@ test('C5b ★조건이 둘인 소멸 조건 — **하나만 충족해도 안 닫
   const a = closeWhenAudit(reopened, LIVE);
   assert.equal(a.multi, 3);
   assert.equal(a.partial.length, 0, '현재 컴프에서는 부분 충족이 없다 — 문구가 빠졌다');
-  assert.equal(a.satisfied.length, 3, '되돌린 3건이 전부 「충족했는데 열림」으로 잡혀야 한다');
+  /* ★2026-08-21 3차 — 선정 축 교체로 **코드 충돌 2건이 상시 충족**이 됐다.
+   *   이 뮤테이션이 재는 것은 **되돌린 3건이 더해지는가**이지 총계가 아니다(현행 수에 묻히면 검출력 0). */
   assert.equal(a.problems.filter((p) => /2종이 전부 충족/.test(p)).length, 3, a.problems.join(' / '));
+  assert.equal(a.satisfied.length, 3 + closeWhenAudit(rows, LIVE).satisfied.length,
+    '되돌린 3건이 현행 충족 위에 더해져야 한다');
 
   /* ⓒ **역뮤테이션 — 대조군은 합성이 아니라 실물이다.**
    *   `_comp-import/live-Yeona-Redesign.0821-backup.dc.html` 이 **도착 직전 판본**이다.
@@ -541,28 +551,31 @@ test('C5b ★조건이 둘인 소멸 조건 — **하나만 충족해도 안 닫
 test('C5d ★선정 축 조건 — **문구가 아니라 고르는 자를 본다**(지시 0070 조건 1ⓑ)', { skip: LIVE_MISSING && '컴프 스냅샷 부재' }, () => {
   const eng = defaultReadFile('engine/board.js');
   assert.ok(eng, '`engine/board.js` 를 못 읽었다');
-
-  // ⓐ **지금은 안 닫힌다** — 최저 선정 줄이 그대로 있다.
   const brk = { file: 'engine/board.js', symbol: 'sumById', mode: 'notLowestPick',
     marker: 'const breaker = [...members].sort((a, b) => {\n      const d = sumById.get(a.id) - sumById.get(b.id);' };
+
+  /* ★★2026-08-21 3차(지시 0072 조건 3) — **교체가 끝났다.** 이제 조건이 **찬다**.
+   *   ⚠️ 조건 4ⓐ 는 「찼으면 적어라 · 닫기는 감독」이라 **등재는 아직 열려 있다.** */
   const v = evalCodeRule(brk);
-  assert.equal(v.ok, false, '최저 선정이 그대로면 열려 있어야 한다');
-  assert.match(v.why, /최저를 고른다/);
+  assert.equal(v.ok, true, '최저 선정 줄이 사라졌으니 조건이 찬다');
+  assert.match(v.why, /리팩터로 줄만 바뀐 것일 수 있다/, '★조용한 통과를 막는 경고가 사유에 있어야 한다');
 
-  /* ⓑ ★**뮤테이션 — 문구를 아무리 바꿔도 안 닫힌다.** 이 조건의 요지가 그것이다.
-   *   (`0070 §1`: 결핍은 문구가 아니라 **선정**에 들어 있었다.) */
+  /* ⓑ ★**역뮤테이션 — 옛 규칙을 되돌리면 다시 열린다.** 이것이 이 조건의 검출력이다.
+   *   (교체가 끝난 뒤에도 잠금이 살아 있는지를 여기서 본다.) */
+  const revert = (rel) => (rel === 'engine/board.js'
+    ? eng.split('const d = spreadOf(a.id) - spreadOf(b.id);')
+      .join('const d = sumById.get(a.id) - sumById.get(b.id);')
+      .split('const breaker = [...members].sort((a, b) => {\n      const d = sumById')
+      .join('const breaker = [...members].sort((a, b) => {\n      const d = sumById')
+    : defaultReadFile(rel));
+  const back = evalCodeRule(brk, revert);
+  assert.equal(back.ok, false, '★옛 최저 선정을 되돌리면 다시 열려야 한다 — 안 울면 잠금이 아니다');
+  assert.match(back.why, /최저를 고른다/);
+
+  /* ⓒ ★**문구를 아무리 바꿔도 판정이 안 흔들린다.** 이 조건은 **선정 축**이지 문구 축이 아니다. */
   const copyOnly = (rel) => (rel === 'engine/board.js'
-    ? eng.split('든든한 균형추').join('아주 긍정적인 사람')      // 문구만 바꾼 척
-    : defaultReadFile(rel));
-  assert.equal(evalCodeRule(brk, copyOnly).ok, false, '★문구를 바꿔도 닫히면 이 조건은 선정 축이 아니다');
-
-  // ⓒ **역뮤테이션** — 그 줄이 사라지면 닫힌다(그리고 「줄만 바뀐 것일 수 있다」를 경고한다).
-  const rewired = (rel) => (rel === 'engine/board.js'
-    ? eng.split('sumById.get(a.id) - sumById.get(b.id)').join('varOf(a) - varOf(b)')
-    : defaultReadFile(rel));
-  const w = evalCodeRule(brk, rewired);
-  assert.equal(w.ok, true, '최저 선정 줄이 사라지면 닫힌다');
-  assert.match(w.why, /리팩터로 줄만 바뀐 것일 수 있다/, '★조용한 통과를 막는 경고가 사유에 있어야 한다');
+    ? eng.split('균형추').join('아주 긍정적인 사람') : defaultReadFile(rel));
+  assert.equal(evalCodeRule(brk, copyOnly).ok, true, '★문구를 바꿔도 선정 축 판정은 그대로다');
 
   // ⓓ `marker` 없이 걸면 **거절한다** — 무엇이 사라져야 닫히는지 모르면 조건이 아니다.
   assert.match(evalCodeRule({ file: 'engine/board.js', symbol: 'x', mode: 'notLowestPick' }).why, /marker/);
@@ -579,14 +592,26 @@ test('C5e ★구간 계약은 **한 곳**이 든다(지시 0070 조건 3ⓐ) · 
   const { rows } = matrix(LIVE);
   const pa = proseAnchorCensus(rows, LIVE);
   assert.equal(pa.total, pa.prose + pa.scoped + pa.noAnchor, '합 항등');
-  assert.equal(pa.prose, 12, '★산문 앵커 12건이 전역으로 폴백한다');
-  assert.equal(pa.scoped, 1, 'id 앵커는 1건뿐이다(`14e`)');
+  /* ★★2026-08-21 3차(지시 0072 조건 4ⓑ) — **통일했다.** `0071` 이 「뒤집히는 자리 0」을 실측했고
+   *   그 수가 통일 비용을 말해 줬다(그 1건 `14g③` 은 `0070` 판정으로 **이미 닫혀** 있었다).
+   *   ⇒ 산문 앵커 **12 → 0** · 갈림 **1 → 0**. */
+  assert.equal(pa.prose, 0, '★산문 앵커가 남아 있으면 통일이 덜 된 것이다');
+  assert.equal(pa.scoped, 13, '니들 전건이 id 앵커다');
   assert.equal(pa.noAnchor, 0);
-  /* ★★**폴백 때문에 판정이 갈리는 자리는 1건뿐**(`14g③`)이고 **그건 이번에 닫았다.**
-   *   ⇒ 자를 통일해도 **뒤집히는 자리는 더 없다** — 그 사실이 통일 비용을 말해 준다(판정은 감독). */
-  assert.equal(pa.flips.length, 1, '갈리는 자리 1건 — 통일해도 뒤집히는 것은 이것뿐이다');
-  assert.equal(pa.flips[0].art, '14g');
-  assert.equal(pa.flips[0].closed, true, '★그 한 건은 이미 닫혔다(지시 0070 §1)');
+  assert.equal(pa.flips.length, 0, '★통일 뒤 두 자가 갈리는 자리는 없다');
+
+  /* ★**산문을 지운 게 아니라 옮겼다** — 앵커가 **어디를** 가리키는지는 사람이 읽어야 하는 정보다.
+   *   `anchorNote` 로 보존한다(통일이 뜻을 잃는 교환이 되지 않게). */
+  const anchored = rows.flatMap((r) => (r.conflicts || []).flatMap((k) =>
+    [k.closeWhen, ...(k.closeWhenAll || []), k.closeWhenWas, k.standing && k.standing.proxy]
+      .filter((c) => c && c.needle && c.anchor)));
+  assert.ok(anchored.length >= 13, `앵커를 가진 니들 ${anchored.length}건`);
+  for (const c of anchored) assert.match(c.anchor, /^id="/, `앵커가 id 형태가 아니다 — ${c.anchor}`);
+  /* ⚠️ **`anchorNote` 를 전건에 요구하면 안 된다** — `13g②`(`두 장 동시`)처럼 **처음부터 id 앵커로 태어난** 것은
+   *   옮길 산문이 없다. 요구는 **변환된 것에만** 걸린다. ⇒ 「전부」가 아니라 **개수**로 잠근다.
+   *   (1판이 전건에 요구했다가 그 한 건에 걸렸다 — **없는 것을 잃었다고 말할 뻔했다**.) */
+  const withNote = anchored.filter((c) => c.anchorNote).length;
+  assert.ok(withNote >= 12, `산문에서 옮겨온 앵커 ${withNote}건 — 12건이 변환 대상이었다`);
 });
 
 test('C5c ★`14g` 는 발주의 니들을 안 쓴다 — **아트보드마다 자기 문자열**(§7-4)', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, (t) => {

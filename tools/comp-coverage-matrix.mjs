@@ -498,7 +498,7 @@ export const ART_REVIEW = {
         closedWhy: '회신 6) 「L7 어휘 — 버튼 `하나 열기`, 카운터 `3개 남았어요`, 주석의 「남은 장수」 → 「남은 개수」」 '
           + '· 니들 **`R4-L1`**(`한 장 뒤집기` absent @ `id="14a"`) **충족**(2026-08-20 재임포트 · 구간 실측 0) '
           + '· ★**어휘 규칙은 문자열로 판정되는 유일한 부류다** — 불변 6·7 과 무관한 우리 린트 위반이라 문자열로 닫힌다',
-        closeWhen: { needle: '한 장 뒤집기', expect: 'absent', anchor: '3막 구조 + 프로그레스 + Secret Queue' } },
+        closeWhen: { needle: '한 장 뒤집기', expect: 'absent', anchor: 'id="14a"', anchorNote: '3막 구조 + 프로그레스 + Secret Queue' } },
       { closed: true, verdict: '닫음(게이트 승계 도착)',
         closedBy: '지시 0064 §1 (감독 판정 · 2026-08-20 · **니들 교체 뒤**)',
         root: '사실낭독-민감속성',
@@ -514,9 +514,9 @@ export const ART_REVIEW = {
          *   그 문장은 지금도 있고(:8) **있어도 된다** — 게이트가 생기면 해소되는 우려이기 때문이다.
          *   ⇒ 감독이 니들을 세 번 잘못 골랐다고 적은 자리 중 하나다(`R4-B1`·`R4-B3`·여기).
          *      셋 다 **「무엇이 위반인가」가 아니라 「무슨 글자가 눈에 띄나」로 골랐다.** */
-        closeWhenWas: { needle: '비밀이 5개 있어요', expect: 'absent', anchor: '3막 구조 + 프로그레스 + Secret Queue',
+        closeWhenWas: { needle: '비밀이 5개 있어요', expect: 'absent', anchor: 'id="14a"', anchorNote: '3막 구조 + 프로그레스 + Secret Queue',
           why: '★틀린 니들 — 우려는 「게이트 없음」인데 부재 니들을 걸어 **해소돼도 안 닫히는 모양**이었다' },
-        closeWhen: { needle: '친한 친구', expect: 'present', anchor: '3막 구조 + 프로그레스 + Secret Queue' } },
+        closeWhen: { needle: '친한 친구', expect: 'present', anchor: 'id="14a"', anchorNote: '3막 구조 + 프로그레스 + Secret Queue' } },
     ],
   },
   '14b': {
@@ -538,7 +538,7 @@ export const ART_REVIEW = {
           + '· ★★**우리가 겨눈 자리가 아니었다** — `소집단-잔여재식별` 을 고친 **같은 변경**이 옆 뿌리의 조건까지 채웠다. '
           + '그래서 「조건이 찼다」가 아니라 **「본체가 해소됐나」를 한 번 더 물었고**(감독 · 지시 0068 §1), 답이 예라서 닫았다. '
           + '⚠️ **의도하지 않은 충족은 그 충돌을 위해 설계된 조건이 아니다** — 조건 충족만으로 닫으면 안 되는 부류다',
-        closeWhen: { needle: '제일 늦게 자요', expect: 'absent', anchor: '플립 3박자' } },
+        closeWhen: { needle: '제일 늦게 자요', expect: 'absent', anchor: 'id="14b"', anchorNote: '플립 3박자' } },
       /* ★신규(지시 0064 §1) — 익명화 뒤에도 **환호 연출의 대상이 「이 중 한 명」**이다. */
       { closed: true, verdict: '닫음(1/N 지목 소멸 + 규칙 모듈)',
         closedBy: '지시 0068 §1 (감독 판정 · 2026-08-21)',
@@ -554,7 +554,7 @@ export const ART_REVIEW = {
         closeWhenAllWasWhy: '★**못 본다고 적었던 것이 답 하나로 보이게 됐다.** 그때 못 본 것은 **추측 압력**(사람 머릿속)이었고, '
           + '지금 보는 것은 **그 압력을 만드는 문구와 규칙**(컴프·코드)이다 — **대상이 바뀐 게 아니라 대리 지표를 얻었다**',
         closeWhenAll: [
-          { needle: '이 중 한 명', expect: 'absent', anchor: '플립 3박자' },
+          { needle: '이 중 한 명', expect: 'absent', anchor: 'id="14b"', anchorNote: '플립 3박자' },
           { code: { file: 'tools/aggregate-card-rule.mjs', symbol: 'canShowAggregateCard',
             testFile: 'tools/aggregate-card-rule.test.mjs', testNeedle: 'ok(3, 4), false' } },
         ] },
@@ -566,7 +566,7 @@ export const ART_REVIEW = {
         closedWhy: '회신 5) 「250ms → 180ms. 세 번째 값이어야 할 이유 없습니다. 14b reduced-motion 주석은 `180ms 크로스페이드`」 '
           + '· 니들 **`R4-M1`**(`250ms 크로스페이드` absent @ `id="14b"`) **충족**(구간 실측 0) '
           + '· ★**값 불일치는 값으로 닫힌다** — `0012` 판정(180 통일)과 맞은 것이 확인의 전부다',
-        closeWhen: { needle: '250ms 크로스페이드', expect: 'absent', anchor: '플립 3박자' } },
+        closeWhen: { needle: '250ms 크로스페이드', expect: 'absent', anchor: 'id="14b"', anchorNote: '플립 3박자' } },
     ],
   },
   '14c': {
@@ -584,7 +584,7 @@ export const ART_REVIEW = {
           + '(「새벽 2시」 삭제 — 시각이 남으면 재식별 단서가 됩니다) Echo 문장: `한 명만 반박해 봐요` → `이건 좀 뜻밖이었죠?` '
           + '(반박 유도는 지목 압력이라 뺐습니다)」 · 니들 **`R4-B2`**(`한 명만 반박해 봐요` absent @ `id="14c"`) 충족 '
           + '· ⚠️ **닫는 것은 「반박 유도」뿐이다** — 충돌의 본체(당사자 노출)는 `소집단-잔여재식별` 로 **이어진다**',
-        closeWhen: { needle: '한 명만 반박해 봐요', expect: 'absent', anchor: 'Echo 캡션' } },
+        closeWhen: { needle: '한 명만 반박해 봐요', expect: 'absent', anchor: 'id="14c"', anchorNote: 'Echo 캡션' } },
       /* ★★**새 등재**(지시 0064 §1 · 감독 판정) — 닫으면서 **무엇이 남는지**를 같이 적는다.
        *   이름은 빠졌지만 **「이 중 한 명」은 5명 중 1명**이다. **익명이 아니라 범위 축소**고,
        *   `14g` **낭독 모드 46px** 에서는 **그 자리의 시선이 한 사람으로 모인다** —
@@ -603,7 +603,7 @@ export const ART_REVIEW = {
         closeWhenAllWasWhy: '★**「못 건다」가 「영영 못 건다」가 아니었다.** 막고 있던 것은 **답의 부재**였고, '
           + 'RC12 회신이 오자 **같은 충돌이 두 개의 문자열 조건으로 분해**됐다 — 컴프 문구 하나, 코드 규칙 하나',
         closeWhenAll: [
-          { needle: '이 중 한 명', expect: 'absent', anchor: 'Echo 캡션' },
+          { needle: '이 중 한 명', expect: 'absent', anchor: 'id="14c"', anchorNote: 'Echo 캡션' },
           { code: { file: 'tools/aggregate-card-rule.mjs', symbol: 'canShowAggregateCard',
             testFile: 'tools/aggregate-card-rule.test.mjs', testNeedle: 'ok(3, 4), false' } },
         ] },
@@ -631,7 +631,7 @@ export const ART_REVIEW = {
         closedWhy: RC12_CLOSED_WHY('Q4(예측)', '14e', '요약 인용구 「이 판은 늦게 자는 사람이 많아요」')
           + ' · ⚠️ **니들이 아니라 예측으로 확인했다** — 이 장은 요청 밖이었고 `RC12-*` 니들이 안 걸려 있다. '
           + '`comp-reimport` 의 `Q4`(요청 밖 · 인용 축 예고)가 **맞음**으로 찍혔고 구간 실측이 0 이다',
-        closeWhen: { needle: '이 중 한 명은 제일 늦게 자요', expect: 'absent', anchor: '가장 웃었던 카드' } },
+        closeWhen: { needle: '이 중 한 명은 제일 늦게 자요', expect: 'absent', anchor: 'id="14e"', anchorNote: '가장 웃었던 카드' } },
     ],
   },
   '14f': {
@@ -644,7 +644,7 @@ export const ART_REVIEW = {
         standing: {
           condition: '긍정 프레임 유지',
           machine: false,
-          proxy: { needle: '민수님 덕분에 완성됐네요', expect: 'present', anchor: '마지막 카드 + 봉인 카드 한 쌍' },
+          proxy: { needle: '민수님 덕분에 완성됐네요', expect: 'present', anchor: 'id="14f"', anchorNote: '마지막 카드 + 봉인 카드 한 쌍' },
           why: '★**원리적으로 못 본다** — 「긍정이냐 부정이냐」는 문자열이 아니라 뜻이다. '
             + '대리 지표로 **판정의 대상이던 그 문장이 그대로인가**만 본다(`proxy`). '
             + '문장이 바뀌면 **판정 근거가 사라진 것**이라 재검토 신호이지, 「프레임이 깨졌다」의 검출이 아니다. '
@@ -666,7 +666,7 @@ export const ART_REVIEW = {
       { closed: false, root: 'L7-제목층-비유',
         note: '⑦ **L7 선제 등록어 `판` 이 주석층에 왔다** — 컴프 원문 「봉인 카드는 미열람 1장을 다음 **판** 훅으로 연결」. '
           + '★**주석층이라 화면 문자열이 아니다**(14a ①과 층이 다르다) — 같이 적되 갈라 적는다',
-        closeWhen: { needle: '다음 판 훅으로 연결', expect: 'absent', anchor: '마지막 카드 + 봉인 카드 한 쌍' } },
+        closeWhen: { needle: '다음 판 훅으로 연결', expect: 'absent', anchor: 'id="14f"', anchorNote: '마지막 카드 + 봉인 카드 한 쌍' } },
     ],
   },
   '14g': {
@@ -689,11 +689,11 @@ export const ART_REVIEW = {
           + '⚠️ **이 항목의 앵커는 산문(`큰 글씨 낭독 모드`)이라 등재부의 자동 계측은 전역으로 폴백한다** — '
           + '그래서 `meterCheck`/`proseAnchorCensus` 가 **폴백이라고 같은 줄에 찍는다**. '
           + '본체(46px 낭독의 당사자 사실)는 `RC12-3` 로 사라졌다(라벨 「이 판의 성향」 · 본문 「늦게 자는<br>사람이 많아요」)',
-        closeWhen: { needle: '자는 사람', expect: 'absent', anchor: '큰 글씨 낭독 모드' } },
+        closeWhen: { needle: '자는 사람', expect: 'absent', anchor: 'id="14g"', anchorNote: '큰 글씨 낭독 모드' } },
       { closed: false, root: 'L7-제목층-비유',
         note: '⑨ **L7 선제 등록어 `장` 이 주석층에 왔다** — 컴프 원문 「1회 = 다음 장, 되돌리기는 좌측 가장자리 스와이프」. '
           + '⑦과 같이 **주석층**이다',
-        closeWhen: { needle: '1회 = 다음 장', expect: 'absent', anchor: '큰 글씨 낭독 모드' } },
+        closeWhen: { needle: '1회 = 다음 장', expect: 'absent', anchor: 'id="14g"', anchorNote: '큰 글씨 낭독 모드' } },
       /* ★신규(지시 0064 §1) — **`14g` 가 이 뿌리의 가장 날카로운 자리다.** 46px 낭독은
        *   좁혀진 지목(「이 모임에 한 명」)을 **소리 내어** 수행한다. */
       { closed: true, verdict: '닫음(1/N 지목 소멸 + 규칙 모듈)',
@@ -716,7 +716,7 @@ export const ART_REVIEW = {
          *   실측 라벨은 **「이 모임에 한 명」**이다(`RC12-3` 이 태어나자마자 초록이던 것과 **같은 원인**).
          *   ⇒ **아트보드마다 자기 문자열로 건다.** 하나로 통일한 니들은 **한 장을 안 보는 니들**이 된다. */
         closeWhenAll: [
-          { needle: '이 모임에 한 명', expect: 'absent', anchor: '큰 글씨 낭독 모드' },
+          { needle: '이 모임에 한 명', expect: 'absent', anchor: 'id="14g"', anchorNote: '큰 글씨 낭독 모드' },
           { code: { file: 'tools/aggregate-card-rule.mjs', symbol: 'canShowAggregateCard',
             testFile: 'tools/aggregate-card-rule.test.mjs', testNeedle: 'ok(3, 4), false' } },
         ] },
