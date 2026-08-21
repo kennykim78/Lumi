@@ -26,7 +26,7 @@ import { PAIRS as COMP_PAIRS, compareBind, loadTokens as loadCompTokens } from "
 import { PAIR_EXCEPTIONS as COMP_EXCEPTIONS, mapRows as compMapRows, MARGIN_WARN } from "../../../tools/comp-mirror-diff.mjs";
 import { coverage as blockCoverage, summarize as blockSummarize, NORMALIZED_EXACT_MAX as NORM_MAX, LOOSE_ANCHOR_MAX as LOOSE_MAX, SUMMARY_KEYS as BLOCK_COUNT_KEYS } from "../../../tools/comp-block-coverage.mjs";
 import { BLOCKS as COMP_BLOCKS, appliesTo as compApplies } from "../../../tools/comp-block-manifest.mjs";
-import { matrix as compMatrix, counts as compCounts, reviewCounts as compReviewCounts, conflictCounts as compConflictCounts, COUNT_KEYS as COV_COUNT_KEYS, REVIEWS as COV_REVIEW_KEYS } from "../../../tools/comp-coverage-matrix.mjs";
+import { matrix as compMatrix, counts as compCounts, reviewCounts as compReviewCounts, conflictCounts as compConflictCounts, closeWhenAudit as compCloseWhen, COUNT_KEYS as COV_COUNT_KEYS, REVIEWS as COV_REVIEW_KEYS } from "../../../tools/comp-coverage-matrix.mjs";
 import { surfaceMap as reasonSurfaceMap, report as reasonReport, KNOWN_UNREACHABLE as REASON_KNOWN_UNREACHABLE } from "../../../tools/reason-reach.mjs";
 import { REASON_SOURCES } from "../../../web/reasonSource.js";
 import { inventory as checkInventory, REQUIRES_BLINDSPOT, UNDECLARED_MAX, FLIPPED_MAX } from "../../../tools/check-inventory.mjs";
@@ -429,17 +429,27 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     // 계약 검토 축(2026-08-07) — **구현 상태와 다른 축이다.** "만들었나"가 아니라 "만들어도 되나".
     //   ★ 이 게이트는 **개수만 찍는다.** 웨이브 착수 FAIL 은 `comp-coverage-matrix --wave <R#>` 소관 —
     //     여기서 막으면 R1 착수 전부터 상시 빨강이 돼 게이트가 무의미해진다. **관측 창을 적어 둔다.**
-    let revLine = "";
+    let revLine = "", revState = "PASS", revDetail = "";
     try {
-      const { rows } = compMatrix(readFileSync(join(ROOT, "_comp-import/live-Yeona-Redesign.dc.html"), "utf8"));
+      const live = readFileSync(join(ROOT, "_comp-import/live-Yeona-Redesign.dc.html"), "utf8");
+      const { rows } = compMatrix(live);
       const rc = strictKeys(compReviewCounts(rows), COV_REVIEW_KEYS, "comp-coverage-matrix:reviewCounts()");
       const cc = compConflictCounts(rows);
       const sum = Object.values(rc).reduce((a, b) => a + b, 0);
+      /* ★★**이 게이트가 안 보던 것**(2026-08-21 신설) — `comp-coverage-matrix` CLI 는 「소멸 조건이 충족됐는데
+       *   아직 열려 있다」로 **4 FAIL 을 외치고 있었는데**, 여기서는 초록이었다. **개수만 찍는 축이라
+       *   그 신호가 통과하는 자리가 없었다.** 회차의 가장 큰 발견이 **모두가 돌리는 게이트에는 안 닿았다.**
+       *   ⇒ **WARN 으로 든다**(FAIL 아님 — 닫는 것은 감독 판정이고, FAIL 로 두면 판정이 올 때까지 상시 빨강이다). */
+      const cw = compCloseWhen(rows, live);
+      revState = cw.satisfied.length ? "WARN" : "PASS";
       revLine = `미검토 ${rc["미검토"]} · 통과 ${rc["통과"]} · **통과(테스트 고정) ${rc["통과(테스트 고정)"]}** · **충돌 ${rc["충돌"]}** · 합 ${sum}/${rows.length}`
         + ` · 충돌이력 총 ${cc.total}/닫힘 ${cc.closed}/**열림 ${cc.open}**(직교 축 — 합에 안 섞는다)`
+        + ` · ★**소멸 조건 충족했는데 열림 ${cw.satisfied.length}**(복합 ${cw.multi} · 부분 충족 ${cw.partial.length} · 미선언 ${cw.undeclared})`
+        + `${cw.satisfied.length ? " — **닫든지, 왜 안 닫는지를 적든지**(판정은 감독)" : ""}`
         + ` · 착수 게이트는 이 게이트가 아니다(\`--wave R#\`)`;
-    } catch (e) { revLine = e.message; }
-    add(COMP_MISSING ? "SKIP" : "PASS", "contract review", COMP_MISSING ? COMP_SKIP : revLine, "");
+      revDetail = cw.satisfied.map((s) => `${s.art} ${s.needle} · ${s.head}`).slice(0, 8).join(NEWLINE);
+    } catch (e) { revLine = e.message; revState = "FAIL"; }
+    add(COMP_MISSING ? "SKIP" : revState, "contract review", COMP_MISSING ? COMP_SKIP : revLine, revDetail);
     // reason 선언 맵(2026-08-07 · 2026-08-10 라벨 정직화) — **허용 목록(REASONS_10)과 실사용은 다른 축이다.**
     //   허용이 실사용보다 큰 건 결함이 아니고 반대가 결함이다. 이 축은 **조용한 감소**를 막는다:
     //   등재되지 않은 소스가 미선언으로 떨어지면 FAIL. 등재분은 사유와 함께 KNOWN_UNREACHABLE 에.
@@ -706,7 +716,8 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       `회차 파일 ${a.files} · 지적 ${a.issues.length}(**소급 제외 ${a.retro}** · 현행 ${a.live.length})`
       + ` · 결번 ${a.missing.length ? a.missing.join(",") : 0}`
       + ` · **안 닫힌 회차 ${a.open.length}**${open ? `(${open})` : ""}`
-      + ` · **신설 규율 면제 ${a.exemptTotal}**(단조성 ${a.exempt.단조성} · 지시서해시 ${a.exempt.지시서해시} · 두해시 ${a.exempt.두해시}`
+      // ★규율 이름을 손으로 나열하면 **새 규율이 조용히 빠진다**(2026-08-21 실측: 합계는 68 인데 셋만 적혀 68≠36).
+      + ` · **신설 규율 면제 ${a.exemptTotal}**(${Object.entries(a.exempt).map(([k, v]) => `${k} ${v}`).join(" · ")}`
       + ` — 소급 안 함 · **세고 적는다**)`
       + ` — 머리 블록만 본다(본문·이행 미검사) · 닫는 것은 감독`);
   } catch (e) { add("FAIL", "round chain", `확인 불가: ${e.message}`); }
