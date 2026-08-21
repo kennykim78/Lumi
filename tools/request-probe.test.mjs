@@ -229,8 +229,21 @@ test('A4 판별 기준 재료 — 수를 세고, 못 가르는 것은 `unknown` 
   const c = kindRuleCoverage();
   assert.equal(c.total, REQUESTS.length, 'kind 규칙 커버리지는 **전건**을 본다 — 발신 전도 분류 근거를 갖는다');
   assert.equal(c.discriminated + c.undecided.length, c.total, '합 항등');
-  // ★기준이 못 가르는 것과 우리가 안 채운 것이 **같은 집합**이어야 한다 — 다르면 둘 중 하나가 거짓말이다.
-  assert.deepEqual(c.undecided.sort(), REQUESTS.filter((r) => r.kind === 'unknown').map((r) => r.id).sort());
+  /* ★★**상태가 둘에서 셋이 됐다**(2026-08-21 · `RC12`). 1판 단언은 「기준이 못 가르는 것 = 우리가 안 채운 것」이었고
+   *   그때는 맞았다. `RC12` 에서 셋째가 나왔다 — **`kind` 는 아는데 근거가 우리 손 밖에 있다**
+   *   (원 발신문은 감독이 준비하고 Kenny 가 보냈다 · 우리에겐 회신만 있다).
+   *   ⇒ **단언을 느슨하게 하지 않고 분류를 하나 늘린다**(`X7` 선례). 두 축을 따로 잠근다. */
+  assert.deepEqual(c.trulyUndecided.sort(), REQUESTS.filter((r) => r.kind === 'unknown').map((r) => r.id).sort(),
+    '진짜 미결 = 기준도 못 가르고 밖에 근거가 있다고도 안 적은 것');
+  assert.deepEqual(c.outside.sort(), ['RC12-1', 'RC12-2', 'RC12-3'],
+    '밖에 근거가 있는 것은 **사유를 적은 것만** 센다 — 안 적으면 진짜 미결로 떨어진다');
+  for (const id of c.outside) {
+    const r = REQUESTS.find((x) => x.id === id);
+    assert.notEqual(r.kind, 'unknown', `${id}: 밖에 근거가 있다면서 kind 가 unknown 이면 앞뒤가 안 맞는다`);
+    assert.match(r.kindOutside, /지어내지 않는다|손 밖에/, `${id}: 왜 인용을 못 하는지가 사유에 있어야 한다`);
+  }
+  // ★합 항등은 셋으로 갈려도 유지된다 — 어느 하나가 조용히 빠지지 않는다.
+  assert.equal(c.discriminated + c.trulyUndecided.length + c.outside.length, c.total, '3분할 합 항등');
   // 재료는 양쪽 원문을 다 들고 있다 — 판정은 하지 않는다.
   assert.ok(RC2B_EVIDENCE.요청측.quote.includes('요청 반영'));
   assert.ok(RC2B_EVIDENCE.통보측.quote.includes('Kenny 결정'));
@@ -304,7 +317,8 @@ test('N4 전환 안전 — 정본을 구간으로 바꿔도 판정이 뒤집히�
   // ★2026-08-19(0050 조건 4) — 발신 전 6건이 **전부 앵커를 갖고** 들어와서 전역 계측 대상이 안 늘었다.
   //   `unscopable` 이 8 그대로인 것이 그 증거다 — 늘었으면 새 등재가 앵커를 빠뜨린 것이다.
   assert.equal(d.unscopable, 8, '앵커 없는 등록 8건은 전역으로 센다 — meter 가 그 사실을 든다');
-  assert.equal(d.total - d.unscopable, 16, '구간 계측 16건 — R4 6 이 여기 들어와 있다(10 → 16)');
+  // ★2026-08-21 — `RC12` 3건이 **전부 앵커를 갖고** 들어와 구간 계측이 16 → **19**. 앵커 없는 8 은 그대로다.
+  assert.equal(d.total - d.unscopable, 19, '구간 계측 19건 — RC12 3 이 여기 들어와 있다(16 → 19)');
 });
 
 test('N5 등록 위생 4종이 실제로 잡는다(뮤테이션) · 소급은 안 한다', { skip: MISSING }, () => {

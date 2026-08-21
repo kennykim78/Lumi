@@ -136,12 +136,28 @@ export const REQUESTS = [
     asOf: '2026-08-19', sent: '2026-08-20', repliedAt: '2026-08-20',
     kind: '요청', kindWhy: '0050 §1 판정 = 충돌(B) — 불변 6 당사자 노출 금지 · 컴프 변경을 물으므로 답을 요구한다' },
   { id: 'R4-B3', what: '14g 46px 낭독', needle: '새벽 2시 넘어 자는 날이', expect: 'absent', anchor: 'id="14g"',
-    present: ['누군지는'],
+    /* ★★**`present: ['누군지는']` 을 폐기했다**(2026-08-21 · 지시 0066 조건 2ⓐ).
+     *   RC12 가 ③(「누구」는 등장하지 않는다)을 골라 문구가 **판 전체 서술**로 갔다 —
+     *   `다섯 중 셋이 자정을 넘겨요`. 그러면 `누군지는` 이라는 문자열 **자체가 사라진다.**
+     *   ⇒ 이 니들은 **반영됐다가 도착과 함께 다시 빨개진다.**
+     *   ★**`present` 니들은 「해법의 문구」가 아니라 「위험이 사라졌다는 표지」를 잡아야 한다.**
+     *   「누군지는 밝히지 않아요」는 **②-스타일 해법의 산물**이었고, ③을 고르니 없어진다.
+     *   위험은 **1/N 지목**이고 그 소멸 표지는 **`이 중 한 명` 의 부재**다 → `RC12-*` 로 옮겼다. */
+    presentWas: ['누군지는'],
+    presentWasWhy: '★해법 문구에 결박된 니들 — ②-스타일 해법이 채택됐을 때만 참이었다. '
+      + 'RC12 가 ③ 을 고르자 그 문구가 사라져 **도착과 함께 빨개질** 자리였다(지시 0066 §2)',
     asOf: '2026-08-19', sent: '2026-08-20', repliedAt: '2026-08-20',
-    needleFixed: '2026-08-20 · 지시 0058 조건 3ⓐ · 옛 니들 `자는 사람`(최종 문구에 남는다) → 부연 문장 + `누군지는` present',
+    needleFixed: '2026-08-20 · 지시 0058 조건 3ⓐ · 옛 니들 `자는 사람`(최종 문구에 남는다) → 부연 문장 + `누군지는` present'
+      + ' / 2026-08-21 · 지시 0066 조건 2ⓐ · `누군지는` present **폐기**(해법 결박)',
     kind: '요청', kindWhy: '0050 §1 판정 = 충돌(B) — 동결 :170 전반 낭독 테스트 + 불변 6 · 컴프 변경을 물으므로 답을 요구한다' },
-  // ★`present` 니들 — **등록 시점에 이미 충족이면 FAIL**(위생 규율 ③). 지금 0회라 통과한다.
+  /* ★`present` 니들 — **등록 시점에 이미 충족이면 FAIL**(위생 규율 ③). 지금 0회라 통과한다.
+   * ⚠️⚠️ **이것도 같은 취약성을 갖는다**(2026-08-21 · 지시 0066 조건 2ⓓ · **고치지 않고 등재만**):
+   *   `친한 친구` 는 **게이트 카드의 지금 문구**다. 디자인이 「편한 사이끼리만」 식으로 갈면 **문자열이 사라진다.**
+   *   ★그런데 여기서 재려는 것은 **게이트의 존재**이지 그 문구가 아니다 — `R4-B3` 과 같은 결박이다.
+   *   **지금 고치지 않는 이유**: 게이트 존재를 문자열로 잡는 더 나은 표지가 없다(버튼 두 개·제목 전부 문구다).
+   *   ⇒ **위험을 아는 채로 둔다.** 문구가 바뀌면 이 줄이 빨개지고, 그때 이 주석이 답을 준다. */
   { id: 'R4-B4', what: '14a spicy 게이트 승계 문구', needle: '친한 친구', expect: 'present', anchor: 'id="14a"',
+    fragileNeedle: '해법 문구 결박 — 게이트 존재가 대상인데 그 시점의 문구로 잡았다(지시 0066 조건 2ⓓ · 등재만)',
     asOf: '2026-08-19', sent: '2026-08-20', repliedAt: '2026-08-20',
     kind: '요청', kindWhy: '0050 §1 — spicy 게이트 언급이 네 아트보드에 0회인 것이 B 의 본체(동결 :170 · 불변 7) · 게이트를 그릴지 답을 요구한다' },
   { id: 'R4-M1', what: '14b 크로스페이드 250ms → 180ms', needle: '250ms 크로스페이드', expect: 'absent', anchor: 'id="14b"',
@@ -150,6 +166,38 @@ export const REQUESTS = [
   { id: 'R4-L1', what: '14a L7 제목층 비유 `장`', needle: '한 장 뒤집기', expect: 'absent', anchor: 'id="14a"',
     asOf: '2026-08-19', sent: '2026-08-20', repliedAt: '2026-08-20',
     kind: '요청', kindWhy: '골든 린트 L7 선제 등록어(0028)의 첫 실물 — 화면 문자열 · 어휘 교체 여부로 답을 요구한다' },
+  /* ══ RC12 — 소집단 익명화의 잔여 재식별 (2026-08-21 · 지시 0066 §1 · 회신 원문 §RC12) ═══════
+   * ★디자인이 **③ 「누구」는 등장하지 않는다**를 골랐다 — 공개 단계도 옵트인도 없다.
+   *   문구가 **1/N 지목**(「이 중 한 명」)에서 **판 전체 서술**(「이 판은 늦게 자는 사람이 많아요」)로 간다.
+   * ★**위험의 소멸 표지는 `이 중 한 명` 의 부재**다 — 해법 문구(`다섯 중 셋`·`이 판의 성향`)로 잡지 않는다.
+   *   해법 문구로 잡으면 **다음 해법이 오면 또 깨진다**(`R4-B3` 의 `누군지는` 이 그렇게 깨질 뻔했다). */
+  /* ★**`identityExempt`** — ⑥(당사자 계열이면 니들에 이름이 있어야 한다)이 셋을 다 잡는다. **오탐이다.**
+   *   ⑥은 `0059` 에서 「**위반은 사실이 아니라 이름과의 결합**」으로 세웠는데, RC12 가 다루는 위험은
+   *   **이름이 이미 빠진 뒤의 것**(1/N 범위 축소)이다. ★**위험의 종류가 하나 늘었다** —
+   *   이름 결합 → **범위 축소**. 니들에 이름이 없는 것이 **맞다.** */
+  { id: 'RC12-1', what: '14b 카드면 — 1/N 지목 제거', needle: '이 중 한 명', expect: 'absent', anchor: 'id="14b"',
+    atRegistration: 1,
+    identityExempt: '위험이 **이름 결합이 아니라 범위 축소**다 — 이름은 이미 빠졌고 남은 것은 1/N 지목이다',
+    asOf: '2026-08-21', sent: '2026-08-21', repliedAt: '2026-08-21',
+    kind: '요청', kindWhy: 'RC12 회신 「지목 자체를 뺐습니다」 — 컴프 변경을 물었고 답이 왔다',
+    kindOutside: '★원 발신문(①②③ 선택지)은 **감독이 준비하고 Kenny 가 보냈다** — 우리에겐 회신만 있다. '
+      + '회신이 「③입니다」로 시작하므로 물음이 있었던 것은 확실하지만 **요구문을 인용할 수 없다**(없는 것을 지어내지 않는다)' },
+  { id: 'RC12-2', what: '14c 제목·부연 — 1/N 지목 제거', needle: '이 중 한 명', expect: 'absent', anchor: 'id="14c"',
+    atRegistration: 1,
+    identityExempt: '위 RC12-1 과 같다 — 범위 축소 위험이라 이름이 없는 것이 맞다',
+    asOf: '2026-08-21', sent: '2026-08-21', repliedAt: '2026-08-21',
+    kind: '요청', kindWhy: 'RC12 회신 — 제목/부연을 판 전체 서술로',
+    kindOutside: '위 RC12-1 과 같다 — 원 발신문이 우리 손 밖에 있다' },
+  /* ⚠️ **`14g` 만 문자열이 다르다** — 라벨이 「이 중 한 명」이 아니라 **「이 모임에 한 명」**이다(실측).
+   *   ★1판에서 셋 다 `이 중 한 명` 으로 걸었더니 `14g` 가 **도착 전부터 ✅** 였다 —
+   *   같은 위험(1/N 지목)이 **장마다 다른 문자열**로 있었고, 니들은 **그 장의 문자열**을 잡아야 한다.
+   *   그리고 이 자리는 **위생 ⑤(absent 선충족)가 잡았어야 하는데 「도착 면제」로 빠졌다**(§보고 참조). */
+  { id: 'RC12-3', what: '14g 낭독 — 1/N 지목 제거(가장 날카로운 자리)', needle: '이 모임에 한 명', expect: 'absent', anchor: 'id="14g"',
+    atRegistration: 1,
+    identityExempt: '위 RC12-1 과 같다 — 범위 축소 위험이라 이름이 없는 것이 맞다',
+    asOf: '2026-08-21', sent: '2026-08-21', repliedAt: '2026-08-21',
+    kind: '요청', kindWhy: 'RC12 회신 — 46px 낭독은 좁힘을 소리 내어 수행한다(불변 6)',
+    kindOutside: '위 RC12-1 과 같다 — 원 발신문이 우리 손 밖에 있다' },
 ];
 
 /* ══ 발신 전 등재 (2026-08-19 신설 · 지시 0050 조건 4ⓑ) ═════════════════════
@@ -223,17 +271,32 @@ export const KIND_RULE = Object.freeze({
 export const ASK_MARKERS = Object.freeze(['회신 요청', '회신 필요', '회신 대상', '재요청', '요청서', '통일해 달라', '알려 주세요', '여쭙는', '요청입니다', '시안 요청', '편입 요청', '답을 요구']);
 export const NOASK_MARKERS = Object.freeze(['없어도 진행', '요청 아님', '안 와도 정상']);
 
+/**
+ * ★★**세 번째 상태**(2026-08-21 신설 · `RC12` 가 만들었다).
+ *
+ * 1판은 두 상태만 알았다 — 「기준이 갈랐다」와 「우리도 모른다(`unknown`)」. `A4` 는 그 둘이
+ * **같은 집합**이어야 한다고 잠갔고, 그 단언이 맞았다.
+ *
+ * `RC12` 에서 셋째가 나왔다: **`kind` 는 안다. 그런데 그 근거가 우리 손에 없다.**
+ * 원 발신문(①②③ 선택지)은 **감독이 준비하고 Kenny 가 보냈다** — 회신만 우리에게 왔다.
+ * 회신이 「③입니다」로 시작하니 **물음이 있었다는 것은 확실**한데, `kindWhy` 에 인용할 **요구문 자체가 없다.**
+ *
+ * ⇒ ★**없는 인용을 지어내지 않는다.** 대신 `kindOutside` 로 **밖에 있다는 사실**을 적고 따로 센다.
+ *   그러면 「기준이 못 가른다」와 「근거가 우리 밖에 있다」가 안 뭉갠다.
+ */
 export function kindRuleCoverage(requests = REQUESTS) {
-  const ask = [], noask = [], none = [];
+  const ask = [], noask = [], none = [], outside = [];
   for (const r of requests) {
     // ★마크다운 강조를 벗기고 본다 — `편입 **요청**` 이 `편입 요청` 을 깬다(문자열을 구조로 해석하는 코드).
     const w = String(r.kindWhy || '').split('*').join('');
     if (ASK_MARKERS.some((m) => w.includes(m))) ask.push(r.id);
     else if (NOASK_MARKERS.some((m) => w.includes(m))) noask.push(r.id);
-    else none.push(r.id);
+    else { none.push(r.id); if (r.kindOutside) outside.push(r.id); }
   }
-  return { total: requests.length, ask, noask, none,
-    discriminated: ask.length + noask.length, undecided: none };
+  return { total: requests.length, ask, noask, none, outside,
+    discriminated: ask.length + noask.length, undecided: none,
+    // ★진짜 미결 = 기준도 못 가르고 **밖에 근거가 있다고도 안 적은 것**.
+    trulyUndecided: none.filter((id) => !outside.includes(id)) };
 }
 
 /** `RC2-b` 판정 재료 — **양쪽 원문**(지시 0032 조건 7ⓐ). 인용이지 판정이 아니다. */
@@ -396,6 +459,8 @@ export function scopeDivergence(src, requests = REQUESTS) {
 /** ⑥ 이 반응하는 요청 계열 — **문구가 아니라 결합**이 위반인 부류. */
 export const IDENTITY_MARKERS = Object.freeze(['당사자', '이름', '지목', '노출']);
 export const HYGIENE_SINCE = '2026-08-18';   // 이 날짜 이후 `asOf` 인 등록만 강제한다
+/** ⑦⑧ 은 **2026-08-21 이후 등록만** 강제한다 — 옛 등록에 소급하면 과거가 전부 빨개진다. */
+export const HYGIENE_AT_REG_SINCE = '2026-08-21';
 
 /**
  * 등록 위생 감사.
@@ -403,7 +468,12 @@ export const HYGIENE_SINCE = '2026-08-18';   // 이 날짜 이후 `asOf` 인 등
  */
 export function needleHygiene(requests = REQUESTS, src = '', { names = null } = {}) {
   const problems = [];
-  let grandfathered = 0, checked = 0, identityUnchecked = 0, identityExempt = 0, arrivedExempt = 0;
+  let grandfathered = 0, checked = 0, identityUnchecked = 0, identityExempt = 0, arrivedExempt = 0, atRegExempt = 0;
+  /** ⑦⑧ 전용 — 경계(`HYGIENE_AT_REG_SINCE`) 아래는 **세고 넘긴다**(소급하면 과거가 전부 빨개진다). */
+  const addSinceHygiene = (r, code, msg) => {
+    if (!r.asOf || r.asOf < HYGIENE_AT_REG_SINCE) { atRegExempt += 1; return; }
+    problems.push(`${msg} (규율 ${code})`);
+  };
   for (const r of requests) {
     const old = !r.asOf || r.asOf < HYGIENE_SINCE;
     if (old) { grandfathered += 1; continue; }
@@ -426,7 +496,14 @@ export function needleHygiene(requests = REQUESTS, src = '', { names = null } = 
      *   안 갖고 있어 **현 스냅샷으로 잰다**(이 모듈 머리에 그 한계를 적어 뒀다). 그래서 니들이
      *   **실제로 도착해 충족되면 규율이 전부 빨개진다** — 실측 9건. ★**적어 둔 한계가 발현한 것**이고
      *   결함은 니들이 아니라 **관측 창**이다. → `repliedAt` 이 있는(=회신이 온) 등록은 면제하고 **센다.** */
-    const arrived = !!r.repliedAt;
+    /* ★**면제의 뜻은 「도착해서 충족된 것」이다** — 회신이 있고 **실제로 충족**됐을 때만 ③⑤에서 뺀다.
+     * ⚠️ 그런데 이것만으로는 **「등록 때부터 충족이던 것」과 「도착해서 충족된 것」이 구별되지 않는다.**
+     *   실물: `RC12-3` 을 `이 중 한 명` 으로 걸었더니 `14g` 는 문자열이 애초에 달라(「이 **모임에** 한 명」)
+     *   **등록과 동시에 초록**이었는데 면제로 빠졌다. ★**등록 시점 스냅샷이 없으면 그 둘은 원리적으로 안 갈린다.**
+     *   → 처방은 추측이 아니라 **기록**이다: 새 등록은 `atRegistration`(등록 시점 실측)을 적는다(규율 ⑦). */
+    const eff0 = src ? (scopedCountOf(src, r.anchor, r.needle) ?? (src.split(r.needle).length - 1)) : 0;
+    const metNow = r.expect === 'present' ? eff0 > 0 : eff0 === 0;
+    const arrived = !!r.repliedAt && metNow;
     if (arrived) arrivedExempt += 1;
     // ③ present 니들이 **등록 시점에 이미 충족** = 도착을 못 보는 초록.
     if (!arrived && r.expect === 'present' && src) {
@@ -446,6 +523,29 @@ export function needleHygiene(requests = REQUESTS, src = '', { names = null } = 
           + ' — **지우면 사라질 문자열**이어야 하는데 지울 것이 없다. 지금 있는 구절로 바꿔라');
       }
     }
+    /* ⑦ ★**등록 시점 실측을 적어라**(2026-08-21 신설 · 지시 0066 조건 2ⓒ).
+     *   ③⑤ 는 「**등록 시점에** 이미 충족인가」를 재려는데 우리는 **현 스냅샷**으로 잰다 —
+     *   도착 뒤에는 그 둘이 안 갈린다(위 `arrived` 주석). **추측 대신 기록한다**:
+     *   새 등록은 `atRegistration`(그때의 실측 수)을 적고, 그 값이 **이미 기대를 충족**하면 FAIL.
+     *   ⚠️ **못 보는 것**: 「이 `present` 니들이 해법 문구인가 위험 소멸 표지인가」는 **원리적으로 못 본다** —
+     *   문자열만 보고는 못 가른다. 대신 **`presentWhy` 를 요구**해 사람이 그 답을 적게 한다(아래). */
+    if (r.expect && typeof r.atRegistration === 'number') {
+      const sat = r.expect === 'present' ? r.atRegistration > 0 : r.atRegistration === 0;
+      if (sat) {
+        addSinceHygiene(r, '⑦', `\`${r.id}\` **등록 시점 실측이 이미 기대를 충족했다**(\`${r.needle}\` · ${r.atRegistration}회)`
+          + ' — **도착 전부터 초록**이라 아무것도 못 본다');
+      }
+    } else if (r.asOf && r.asOf >= HYGIENE_AT_REG_SINCE) {
+      addSinceHygiene(r, '⑦', `\`${r.id}\` **\`atRegistration\` 미기록** — 등록 시점 실측을 적지 않으면`
+        + ' ③⑤ 가 도착 뒤에 **원리적으로 못 잰다**(2026-08-21 이후 등록만 강제)');
+    }
+    /* ⑧ `present` 니들은 **위험이 사라졌다는 표지**여야 한다 — 「그때의 해법 문구」면 다음 해법에 깨진다.
+     *   ★**기계는 그 둘을 못 가른다.** 그래서 **사람이 한 줄 적게** 한다(`presentWhy`) —
+     *   적는 순간 「이게 해법 문구인가?」를 스스로 묻게 되는 것이 이 규율의 전부다. */
+    if (r.expect === 'present' && r.asOf && r.asOf >= HYGIENE_AT_REG_SINCE && !r.presentWhy && !r.fragileNeedle) {
+      addSinceHygiene(r, '⑧', `\`${r.id}\` **\`presentWhy\` 없음** — \`present\` 니들은 「해법 문구」가 아니라`
+        + ' **「위험이 사라졌다는 표지」**여야 한다. 왜 이 문자열이 그 표지인지 한 줄 적어라');
+    }
     // ⑥ 당사자·이름·지목 계열인데 니들에 **이름이 없다** = 사실만 잡았다(고쳐도 남는다).
     if (r.expect === 'absent' && IDENTITY_MARKERS.some((k) => `${r.what} ${r.kindWhy || ''}`.includes(k))) {
       if (!names) { identityUnchecked += 1; }
@@ -456,7 +556,8 @@ export function needleHygiene(requests = REQUESTS, src = '', { names = null } = 
       }
     }
   }
-  return { problems, grandfathered, checked, identityUnchecked, identityExempt, arrivedExempt, rules: names ? 5 : 4 };
+  return { problems, grandfathered, checked, identityUnchecked, identityExempt, arrivedExempt, atRegExempt,
+    rules: names ? 7 : 6 };
 }
 
 if (isMain(import.meta.url)) {
@@ -510,7 +611,9 @@ if (isMain(import.meta.url)) {
   //   ⚠️ `citation-deps` 를 부르면 **순환**이다(`comp-coverage-matrix` → `request-probe`) — 실측으로 멎었다.
   //   → 목록은 **잎 모듈** `_comp-names.mjs` 한 곳에 둔다.
   const hy = needleHygiene(REQUESTS, src, { names: demoNames(src) });
-  console.log(`  등록 위생 — 규율 ${hy.rules}종(absent 앵커 · 짧은 니들 · present 선충족 · **absent 선충족 · 당사자=이름 결합**)`
+  console.log(`  등록 위생 — 규율 ${hy.rules}종(absent 앵커 · 짧은 니들 · present 선충족 · absent 선충족 · 당사자=이름 결합`
+    + ` · **등록 시점 실측 기록 · present 사유**)`
+    + `${hy.atRegExempt ? ` · ⑦⑧ 소급 면제 ${hy.atRegExempt}` : ''}`
     + `${hy.identityUnchecked ? ` · ⚠️**이름 목록 없어 ⑥ 미검사 ${hy.identityUnchecked}건**` : ''}`
     + `${hy.identityExempt ? ` · 면제 ${hy.identityExempt}(사유 등재)` : ''}`
     + `${hy.arrivedExempt ? ` · **도착 면제 ${hy.arrivedExempt}**(회신 온 등록은 ③⑤ 대상이 아니다 — 관측 창)` : ''}`
