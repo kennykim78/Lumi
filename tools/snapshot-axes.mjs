@@ -82,8 +82,14 @@ export const AXES = Object.freeze([
     id: '예측', what: '도착 전에 적어 둔 변경 예측이 맞았나',
     tools: ['tools/comp-reimport.mjs'],
     async measure() {
+      /* ★**산문 상태 칸이 썩었다**(2026-08-21) — 「직전 재임포트에서 7/7 맞음(2026-08-20)」이 하드코딩이라
+       *   그 뒤에 재임포트가 한 번 더 일어나도 **그대로 2026-08-20 을 말했다.**
+       *   ⇒ 사람이 쓴 문장을 두지 말고 **은퇴 사유에서 세어 만든다**(이력이 자기를 말하게 한다). */
       const r = await import('./comp-reimport.mjs');
-      return { 등재: r.PREDICTIONS.length, 상태: '직전 재임포트에서 **7/7 맞음**(2026-08-20)' };
+      const retired = r.PREDICTIONS.filter((p) => p.retired);
+      const days = [...new Set(retired.map((p) => (String(p.retired).match(/\d{4}-\d{2}-\d{2}/) || ['?'])[0]))].sort();
+      return { 등재: r.PREDICTIONS.length, 활성: r.activePredictions().length,
+        은퇴: retired.length, 은퇴일자: days.join('·') || '없음' };
     },
   },
   /* ★아래 둘은 **탐지기가 찾아서 추가된 축**이다(2026-08-20) — 등록부를 세우자마자

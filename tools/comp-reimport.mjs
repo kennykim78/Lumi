@@ -23,8 +23,12 @@
  *    (아무 일도 안 하고 초록이면 「했다」와 구별이 안 된다).
  * ⓑ 정본을 `live-Yeona-Redesign.<MMDD>-backup.dc.html` 로 **먼저** 뜬다(같은 이름이면 덮지 않고 접미 `-2`…).
  * ⓒ 회계 — 바이트·sha256 **전후** · 아트보드 수 · 텍스트 노드 수.
- * ⓓ **도착 전 예측 7자리와 대조** → **맞은 것 · 틀린 것 · 예상 밖 변화** 셋으로 가른다.
- * ⓔ 니들 7건 **전후** · `node --test`·`npm run qa` **전후**(`--no-verify` 로 끌 수 있다 · 끄면 그렇게 찍힌다).
+ * ⓓ **도착 전 예측과 대조** → **맞은 것 · 틀린 것 · 예상 밖 변화** 셋으로 가른다.
+ * ⓔ 니들 **전후**(범위 = **미충족 ∪ 이번에 바뀐 장에 앵커** · 뺀 수도 찍는다)
+ *    · `node --test`·`npm run qa` **전후**(`--no-verify` 로 끌 수 있다 · 끄면 그렇게 찍힌다).
+ *    ⚠️ **1판은 「7자리」·「니들 7건」처럼 수를 박아 뒀다** — 2026-08-21 에 목록이 6줄인데 머리글은 7이었고,
+ *      니들 범위를 `/^R4-/` **이름으로** 골라 **그 회차가 만든 `RC12-*` 가 표에서 통째로 빠졌다.**
+ *      ★**수는 세서 적고, 범위는 이름이 아니라 성질로 고른다.**
  * ⓕ **되돌리기 한 줄**을 스스로 찍는다.
  *
  * ⚠️ **이 도구가 안 보는 것**: 그림·색·배치(텍스트 노드만) · 아트보드 **안**에서 어디가 바뀌었는지
@@ -54,21 +58,48 @@ const mmdd = (d = new Date()) => `${String(d.getMonth() + 1).padStart(2, '0')}${
  * 「맞았다」가 감상이 아니라 관측이 된다.
  */
 export const PREDICTIONS = Object.freeze([
-  { id: 'P1', art: '14b', what: '지목어 삭제 + 익명구',
+  /* ══ RC12 — 2026-08-21 등록(**도착 전**) · 회신 원문 `design-requests.md §RC12` ═══════════
+   * ★**「대기 목록 전체로 예측한다」는 규율의 첫 실동**이다(`0064` 조건 3ⓓ → `0066` 조건 1ⓒ).
+   *   직전 재임포트의 예상 밖 3장은 전부 **대기 중이던 회신**이었다 — 예측표가 「내가 방금 요청한 것」만
+   *   덮었기 때문이다. 이번엔 **대기 전건**을 덮는다(`predictionCoverage` 가 그것을 센다). */
+  { id: 'Q1', art: '14b', what: 'RC12 — 카드면 1/N 지목 → 판 전체 서술', retired: '2026-08-21 맞음',
+    gone: ['이 중 한 명'], came: ['이 판은', '늦게 자는 사람이 많아요'] },
+  { id: 'Q2', art: '14c', what: 'RC12 — 제목 + 부연(집계)', retired: '2026-08-21 맞음',
+    gone: ['이 중 한 명', '누군지는'], came: ['이 판은', '늦게 자는 사람이 많아요', '다섯 중 셋이 자정을 넘겨요'] },
+  { id: 'Q3', art: '14g', what: 'RC12 — 라벨·본문·부연·주석 4곳(가장 날카로운 자리)', retired: '2026-08-21 맞음',
+    gone: ['이 모임에 한 명', '누군지는'],
+    came: ['이 판의 성향', '늦게 자는', '사람이 많아요', '다섯 중 셋이', '자정을 넘겨요', '1/N 지목도 올리지 않음'] },
+  /* ★`Q4` 는 **요청 밖**이었다 — 인용 축(`citation-deps`)이 「`14b` 를 고치면 `14e` 도 움직인다」로 예고했고
+   *   **두 회차 연속 맞았다**(`P7` → `Q4`). ★예측표에 **우리가 요청하지 않은 자리**를 넣는 값이 여기 있다. */
+  { id: 'Q4', art: '14e', what: 'RC12 — 요약 인용구 동기화(요청 밖이지만 인용 축이 예고한다)', retired: '2026-08-21 맞음',
+    gone: ['이 중 한 명은 제일 늦게 자요'], came: ['이 판은 늦게 자는 사람이 많아요'] },
+  /* ★`RC8-3` 은 **통보**(안 와도 정상)이고 **앵커가 없다** — 그래도 「도착할 수 있는 것」이라 예측에 넣는다.
+   *   ⚠️ **이 예측은 다른 것들과 성질이 다르다**: 회신이 없으므로 **틀려도 결함이 아니다.**
+   *   `conditional` 로 그 사실을 적어 둔다(안 적으면 다음 회차가 「예측이 틀렸다」로 읽는다). */
+  { id: 'Q5', art: '1d', what: 'RC8-3 — 1d fold 리추얼 진입 카드(★통보 · 안 와도 정상)',
+    conditional: '통보라 회신이 없다 — 안 오는 것이 정상이고, 틀려도 결함이 아니다',
+    gone: [], came: ['카드 한 장 뽑기'] },
+  /* ══ 직전 회차(2026-08-20)에 **맞음으로 닫힌** 예측 — 지우지 않는다 ═══════════════════════
+   * ★**이력이다.** 지우면 「예측이 맞았다」가 사라지고 다음 회차가 같은 자리를 다시 예측한다.
+   *   ⚠️ `retired` 인 항목은 **이번 대조에서 뺀다**(이미 도착한 것을 매번 다시 재지 않는다). */
+  { id: 'P1', art: '14b', what: '지목어 삭제 + 익명구', retired: '2026-08-20 맞음',
     gone: ['민수님이'], came: ['이 중 한 명은'] },
-  { id: 'P2', art: '14b', what: '크로스페이드 250ms → 180ms',
+  { id: 'P2', art: '14b', what: '크로스페이드 250ms → 180ms', retired: '2026-08-20 맞음',
     gone: ['250ms 크로스페이드'], came: ['180ms 크로스페이드'] },
-  { id: 'P3', art: '14c', what: '제목·부연·Echo 3곳',
+  { id: 'P3', art: '14c', what: '제목·부연·Echo 3곳', retired: '2026-08-20 맞음',
     gone: ['한 명만 반박해 봐요', '새벽 2시'], came: ['이 중 한 명은', '누군지는', '이건 좀 뜻밖이었죠?'] },
-  { id: 'P4', art: '14g', what: '라벨·부연·주석 3곳',
+  { id: 'P4', art: '14g', what: '라벨·부연·주석 3곳', retired: '2026-08-20 맞음',
     gone: ['새벽 2시 넘어 자는 날이'], came: ['이 모임에 한 명', '누군지는'] },
-  { id: 'P5', art: '14a', what: 'spicy 게이트 카드 신설',
+  { id: 'P5', art: '14a', what: 'spicy 게이트 카드 신설', retired: '2026-08-20 맞음',
     gone: [], came: ['친한 친구끼리만 열어요', '오늘은 넘길게요', '우리 그런 사이예요'] },
-  { id: 'P6', art: '14a', what: 'L7 어휘 3곳',
+  { id: 'P6', art: '14a', what: 'L7 어휘 3곳', retired: '2026-08-20 맞음',
     gone: ['한 장 뒤집기'], came: ['하나 열기', '3개 남았어요', '남은 개수'] },
-  { id: 'P7', art: '14e', what: '★요청 밖 — 인용구 동기화',
+  { id: 'P7', art: '14e', what: '★요청 밖 — 인용구 동기화', retired: '2026-08-20 맞음',
     gone: ['민수님이 제일 늦게 자요'], came: ['이 중 한 명은 제일 늦게 자요'] },
 ]);
+
+/** 이번 도착에서 **대조할** 예측 — `retired` 는 뺀다(이미 도착한 것을 다시 재지 않는다 · 이력은 남긴다). */
+export const activePredictions = (preds = PREDICTIONS) => preds.filter((p) => !p.retired);
 
 /**
  * ★**조립본 검증 — 바이트가 라이브 값과 다르면 쓰지 않는다**(2026-08-20 · 지시 0064 조건 3ⓑ).
@@ -158,21 +189,52 @@ export function unexpectedChanges(before, after, preds = PREDICTIONS) {
 export async function predictionCoverage(preds = PREDICTIONS) {
   const rp = await import('./request-probe.mjs');
   const live = existsSync(join(IMPORT_DIR, CANON)) ? readFileSync(join(IMPORT_DIR, CANON), 'utf8') : '';
-  const waiting = rp.awaitingReimport(rp.activeOf(rp.probe(live)));
+  /* ★**「대기」가 아니라 「미반영 전건」을 덮는다**(2026-08-21 · 지시 0066 조건 1ⓒ).
+   *   1판은 `awaitingReimport`(= 회신 온 것)만 봤다. 그러면 **회신 없는 미반영**(`RC8-3` 통보)이
+   *   예측 밖에 남는다 — 그것도 **도착할 수 있는 것**이다. ★**「도착할 수 있는 것 전부」에는
+   *   답을 안 준 것도 들어간다**(안 온다고 정해진 게 아니다). */
+  const waiting = rp.activeOf(rp.probe(live)).filter((r) => !r.met);
   const covered = new Set(preds.map((p) => p.art));
   const rows = waiting.map((r) => {
     const m = String(r.anchor || '').match(/id="([^"]+)"/);
     const art = m ? m[1] : null;
-    return { id: r.id, art, covered: art ? covered.has(art) : false };
+    if (art) return { id: r.id, art, covered: covered.has(art), by: '앵커' };
+    /* ★**앵커 없는 등록은 니들 문자열로 잇는다** — 앵커가 없다고 예측 밖에 두면
+     *   「원리적으로 못 덮는 것」과 「안 덮은 것」이 같아진다(`RC8-3` 이 그 실물). */
+    const p = preds.find((x) => x.came.some((s) => s === r.needle) || x.gone.some((s) => s === r.needle));
+    return { id: r.id, art: p ? p.art : null, covered: !!p, by: p ? '니들 문자열' : '—' };
   });
   return { waiting: rows.length, missing: rows.filter((r) => !r.covered), rows };
 }
 
-/** 니들 7건(R4 계열)의 판정 — 재임포트 전후로 나란히 든다. */
-export async function needleSnapshot(src) {
+/**
+ * 재임포트 전후로 나란히 들 니들.
+ *
+ * ★★**1판은 `/^R4-/` 로 골랐다 — 이름으로 고른 것이고, 그래서 좁았다.**
+ *   실측(2026-08-21): 이 회차가 만든 `RC12-1·2·3` 이 **전후 표에 아예 안 나왔다.**
+ *   재임포트가 겨눈 바로 그 니들들이 **보이지 않는 채로** 「니들 전후」가 초록으로 찍혔다.
+ *   같은 실행에서 머리글은 **「니들 7건」으로 하드코딩**돼 있었고 실제 목록은 **6줄**이었다 —
+ *   ★**수를 세지 않고 적으면 목록이 줄어도 머리글은 그대로다.**
+ *
+ * → **이름이 아니라 성질로 고른다**: ⓐ **아직 안 충족**(unmet)이거나 ⓑ **이번에 바뀐 장에 앵커**를 둔 것.
+ *   둘 다 아니면 이번 도착이 **뒤집을 수 없는** 니들이다(그래도 **몇 개를 왜 뺐는지 센다**).
+ *
+ * @param {string} src 컴프 원문
+ * @param {Set<string>|null} touched 이번 도착에서 텍스트가 바뀐 아트보드 id (없으면 unmet 만)
+ */
+export async function needleSnapshot(src, touched = null) {
   const rp = await import('./request-probe.mjs');
-  return rp.probe(src).filter((r) => /^R4-/.test(r.id))
-    .map((r) => ({ id: r.id, needle: r.needle, expect: r.expect, effective: r.effective, met: r.met }));
+  const rows = rp.probe(src);
+  const artOf = (r) => (String(r.anchor || '').match(/id="([^"]+)"/) || [null, null])[1];
+  const kept = [], skipped = [];
+  for (const r of rows) {
+    const art = artOf(r);
+    const why = !r.met ? '미충족' : (touched && art && touched.has(art) ? '바뀐 장' : null);
+    if (why) kept.push({ id: r.id, needle: r.needle, expect: r.expect, effective: r.effective, met: r.met, art, why });
+    else skipped.push(r.id);
+  }
+  kept.sort((a, b) => a.id.localeCompare(b.id));
+  return Object.assign(kept, { skipped });
 }
 
 /**
@@ -264,7 +326,12 @@ if (isMain(import.meta.url)) {
     const beforeSrc = readFileSync(canonPath, 'utf8');
     const afterSrc = readFileSync(fresh, 'utf8');
     const before = measure(beforeSrc), after = measure(afterSrc);
-    const beforeNeedles = await needleSnapshot(beforeSrc);
+    /* ★**바뀐 장 전부**(예측했든 안 했든) — 니들 표의 관측 범위를 이걸로 정한다.
+     *   `unexpectedChanges` 는 **예측한 장을 빼고** 세므로 그것으로 범위를 잡으면
+     *   **정확히 이번에 겨눈 장들이 표에서 빠진다**(2026-08-21 실측 결함). */
+    const touched = new Set([...after.byArt.keys()]
+      .filter((id) => !before.byArt.has(id) || before.byArt.get(id) !== after.byArt.get(id)));
+    const beforeNeedles = await needleSnapshot(beforeSrc, touched);
 
     console.log(`재임포트 — 새 export \`${basename(fresh)}\``);
     console.log(`  회계(전 → 후) — 바이트 **${before.bytes.toLocaleString('en-US')} → ${after.bytes.toLocaleString('en-US')}**`
@@ -273,11 +340,13 @@ if (isMain(import.meta.url)) {
     console.log(`  sha256 전 \`${before.sha.slice(0, 16)}…\` → 후 \`${after.sha.slice(0, 16)}…\``);
 
     // ⓓ 예측 대조 — **맞은 것 · 틀린 것 · 예상 밖 변화**
-    const checks = checkPredictions(before, after);
+    const checks = checkPredictions(before, after, activePredictions());
     const ok = checks.filter((c) => c.verdict === '맞음');
     const bad = checks.filter((c) => c.verdict !== '맞음');
     const un = unexpectedChanges(before, after);
-    console.log(`\n  예측 대조(7자리) — **맞음 ${ok.length} · 틀림 ${bad.length}**`);
+    // ★수는 **세서** 적는다 — 「7자리」로 박아 두면 활성 예측이 5가 돼도 머리글은 7이다(2026-08-21 실측).
+    console.log(`\n  예측 대조(활성 ${checks.length}자리 · 은퇴 ${PREDICTIONS.length - checks.length})`
+      + ` — **맞음 ${ok.length} · 틀림 ${bad.length}**`);
     for (const c of checks) {
       console.log(`    ${c.verdict === '맞음' ? '✔' : '⛔'} ${c.id} ${c.art} ${c.what}${c.detail ? ` — ${c.detail}` : ''}`);
     }
@@ -297,12 +366,21 @@ if (isMain(import.meta.url)) {
     console.log(`  ↩ 되돌리기: \`cp _comp-import/${bname} _comp-import/${CANON}\``);
 
     // ⓔ 니들 전후
-    const afterNeedles = await needleSnapshot(readFileSync(canonPath, 'utf8'));
-    console.log('\n  니들 7건(전 → 후)');
+    const afterNeedles = await needleSnapshot(readFileSync(canonPath, 'utf8'), touched);
+    /* ★수는 **세서** 적는다 — 「7건」으로 박아 두면 목록이 6줄이 돼도 머리글은 7이다(2026-08-21 실측). */
+    console.log(`\n  니들 ${beforeNeedles.length}건(전 → 후) — 범위 = **미충족 ∪ 바뀐 장(${touched.size})에 앵커**`
+      + ` · 뺀 것 ${beforeNeedles.skipped.length}(충족 + 이번 도착이 못 건드리는 장)`);
     for (const b of beforeNeedles) {
       const a = afterNeedles.find((x) => x.id === b.id) || {};
       const flip = b.met !== a.met ? (a.met ? '  ← ★**뒤집혔다**' : '  ← ⛔**되돌아갔다**') : '';
-      console.log(`    ${a.met ? '✅' : '⬜'} ${b.id.padEnd(7)} "${b.needle}" ${b.expect} · 실측 ${b.effective} → ${a.effective}${flip}`);
+      console.log(`    ${a.met ? '✅' : '⬜'} ${b.id.padEnd(8)} "${b.needle}" ${b.expect} @${b.art || '앵커없음'}`
+        + ` · 실측 ${b.effective} → ${a.effective ?? '—'} · 든 이유 ${b.why}${flip}`);
+    }
+    /* ★**후 스냅샷에만 있는 니들**도 든다 — 「전엔 충족이라 안 봤는데 후에 깨진 것」이 여기 온다. */
+    for (const a of afterNeedles) {
+      if (beforeNeedles.some((b) => b.id === a.id)) continue;
+      console.log(`    ⛔ ${a.id.padEnd(8)} "${a.needle}" ${a.expect} @${a.art || '앵커없음'}`
+        + `  ← ⛔**도착이 깨뜨렸다**(전엔 범위 밖이었다 · 실측 ${a.effective})`);
     }
 
     if (noVerify) {

@@ -12,7 +12,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { measure, checkPredictions, unexpectedChanges, backupName, findNewExport,
-  verifyAssembly, decodeEntities, predictionCoverage,
+  verifyAssembly, decodeEntities, predictionCoverage, activePredictions,
   PREDICTIONS, IMPORT_DIR, CANON } from './comp-reimport.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -48,7 +48,8 @@ test('R3 ★있을 때의 경로 — 옛 백업을 새 export 인 척 `--dry`(�
   const before = statSync(CANON_PATH);
   const r = run(OLD, '--dry');
   assert.match(r.stdout, /회계\(전 → 후\)/);
-  assert.match(r.stdout, /예측 대조\(7자리\)/);
+  // ★수는 세서 찍는다 — 「7자리」를 정규식으로 잠그면 활성 예측이 줄어도 이 검사가 그걸 결함이라 부른다.
+  assert.match(r.stdout, /예측 대조\(활성 \d+자리 · 은퇴 \d+\)/);
   assert.match(r.stdout, /예상 밖 변화/);
   assert.match(r.stdout, /--dry.*교체하지 않았다/s);
   // ★정본은 **한 바이트도 안 건드렸다** — dry 가 dry 인지 파일로 확인한다.
@@ -56,7 +57,8 @@ test('R3 ★있을 때의 경로 — 옛 백업을 새 export 인 척 `--dry`(�
   assert.equal(after.size, before.size);
   assert.equal(after.mtimeMs, before.mtimeMs);
   // 옛 백업이니 예측은 당연히 **틀림**이 나온다 — 그게 이 경로가 살아 있다는 증거다.
-  assert.match(r.stdout, /맞음 0 · 틀림 7/);
+  // ★7월 판본에는 예측 자리가 하나도 없다 — **활성 전건이 틀림**이어야 한다(수는 활성 수에서 가져온다).
+  assert.match(r.stdout, new RegExp(`맞음 0 · 틀림 ${activePredictions().length}`));
   assert.equal(r.status, 1, '예측이 틀리면 exit 1');
   // ★그리고 「예상 밖」이 제 구실을 한다 — 옛 판본이라 사라진 장이 많이 잡혀야 한다.
   assert.match(r.stdout, /사라진 장 \d+/);
@@ -87,15 +89,21 @@ test('R5 예상 밖 변화 — **예측이 틀린 것과 예측을 안 한 것�
   assert.deepEqual(u.removed, ['9z']);
 });
 
-test('R6 백업 이름은 **덮지 않는다** · 예측 7자리가 실재한다', { skip: MISSING }, () => {
+test('R6 백업 이름은 **덮지 않는다** · 예측은 **전부 검사 가능한 형태**다', { skip: MISSING }, () => {
   const n = backupName(IMPORT_DIR, 'jul21');   // 이미 있는 날짜
   assert.equal(n, 'live-Yeona-Redesign.jul21-backup-2.dc.html', '같은 이름이면 접미를 붙인다');
   assert.equal(backupName(IMPORT_DIR, '9999'), 'live-Yeona-Redesign.9999-backup.dc.html');
-  // 예측은 7자리이고 **전부 검사 가능한 형태**여야 한다(문자열의 있고 없음).
-  assert.equal(PREDICTIONS.length, 7);
+  /* ★★1판은 `PREDICTIONS.length === 7` 로 잠갔다. **그 수는 이력이 쌓이면 늘어난다** —
+   *   맞은 예측을 `retired` 로 **남기기로 한 순간**(0064) 총계는 단조 증가가 됐고, 7 은 썩었다.
+   *   ⇒ 재는 것은 **총계**가 아니라 **① 활성이 비어 있지 않은가 ② 전부 검사 가능한 형태인가**다. */
+  assert.ok(activePredictions().length > 0, '활성 예측이 0 이면 다음 도착을 아무도 예측하지 않은 것이다');
+  assert.equal(PREDICTIONS.length, activePredictions().length + PREDICTIONS.filter((p) => p.retired).length,
+    '합 항등 — 활성 + 은퇴');
   for (const p of PREDICTIONS) {
     assert.ok(p.art && p.what);
     assert.ok(p.gone.length + p.came.length > 0, `${p.id}: 검사할 문자열이 없다 — 그건 예측이 아니라 감상이다`);
+    // ★은퇴한 것은 **왜 은퇴했는지**를 든다 — 「지우지 않는다」의 값은 사유에 있다.
+    if (p.retired) assert.match(p.retired, /\d{4}-\d{2}-\d{2}/, `${p.id}: 은퇴 사유에 날짜가 없다`);
   }
 });
 
@@ -137,23 +145,31 @@ test('R10 ★예측 「맞음」 가지가 실제로 돈 기록(조건 3ⓒ) —
    *   1판이 `new Map(...map)` 로 만들어 뒤엣것이 앞엣것을 덮었고, 그래서 「맞음」이 안 나왔다. */
   const merge = (pick) => {
     const m = new Map();
-    for (const p of PREDICTIONS) m.set(p.art, `${m.get(p.art) || ''} ${pick(p).join(' ')}`.trim());
+    for (const p of activePredictions()) m.set(p.art, `${m.get(p.art) || ''} ${pick(p).join(' ')}`.trim());
     return { byArt: m };
   };
   const before = merge((p) => [...p.gone, '옛 문구']);
   const after = merge((p) => p.came);
-  const checks = checkPredictions(before, after);
-  assert.equal(checks.length, 7);
+  /* ★★**은퇴분까지 합쳐 돌리려다 배웠다 — 못 합친다.**
+   *   `14b` 의 이력은 `P1`(`민수님이` → `이 중 한 명은`)이고 활성은 `Q1`(`이 중 한 명` → `이 판은…`)이다.
+   *   ★**앞 회차의 「came」가 다음 회차의 「gone」이다** — 한 장의 두 시점을 한 문자열로 합치면
+   *   **자기모순인 합성본**이 나온다(Q1 이 지우라는 것을 P1 이 넣는다).
+   *   ⇒ 합성 대조는 **한 시점**만 든다. 이력은 `retired` 사유로 남기고 여기서 다시 돌리지 않는다. */
+  const checks = checkPredictions(before, after, activePredictions());
+  assert.equal(checks.length, activePredictions().length, '합성 대조는 활성 전건을 돈다 — 수는 세서 적는다');
   assert.deepEqual(checks.filter((c) => c.verdict !== '맞음'), [], '전부 맞음이어야 한다');
   // ★「원래도 없던 것」 칸이 이 경로에서는 비어 있어야 한다(옛 문구를 실제로 넣었으므로).
   for (const c of checks) assert.ok(!/원래도 없던 것/.test(c.detail || ''), `${c.id}: ${c.detail}`);
 });
 
 test('R7 회계 — 현 정본을 재면 아트보드·노드 수가 실측과 맞는다', { skip: MISSING }, () => {
-  // ★2026-08-20 재임포트 — 434,640 → **437,246**(+2,606) · 아트보드 71 불변 · 노드 1407 → **1419**.
+  /* ★2026-08-20 — 434,640 → 437,246(+2,606) · 아트보드 71 불변 · 노드 1407 → 1419.
+   * ★2026-08-21(RC12) — 437,246 → **437,331**(+85) · 아트보드 71 불변 · **노드 1419 불변**.
+   *   ⚠️ **노드 수가 안 움직였다** — 문구를 **갈아 끼우기만** 했고 줄을 더하거나 빼지 않았다는 뜻이다.
+   *   (그래서 「예상 밖 변화 0」과 앞뒤가 맞는다 — 두 수가 서로를 뒷받침한다.) */
   const m = measure(readFileSync(CANON_PATH, 'utf8'));
   assert.equal(m.arts, 71);
-  assert.equal(m.bytes, 437246);
+  assert.equal(m.bytes, 437331);
   assert.equal(m.nodes, 1419);
   assert.match(m.sha, /^[0-9a-f]{64}$/);
 });
