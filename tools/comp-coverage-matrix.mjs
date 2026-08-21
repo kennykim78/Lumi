@@ -33,7 +33,7 @@ import { ART_MIRROR, renders } from './comp-block-coverage.mjs';
 import { BLOCKS, appliesTo } from './comp-block-manifest.mjs';
 import { isMain } from './_is-main.mjs';
 // ★니들을 새로 만들지 않는다 — 요청 대장의 absent 니들을 **반대 방향으로** 재사용한다(지시 0032 조건 1).
-import { REQUESTS } from './request-probe.mjs';
+import { REQUESTS, scopedCountOf } from './request-probe.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
@@ -155,6 +155,22 @@ export const DECL_STATUSES = ['구현됨', '미이식', '미구현', 'superseded
 export const REVIEWS = ['미검토', '통과', '통과(테스트 고정)', '충돌'];
 /** 착수를 여는 값 — 둘 다 '읽었다'는 뜻이고, 뒤는 '계속 지켜진다'까지다. */
 export const REVIEW_PASSING = Object.freeze(['통과', '통과(테스트 고정)']);
+
+/**
+ * ★`소집단-잔여재식별` 네 장이 **같은 회신·같은 니들 형태**로 닫힌다(지시 0068 §1).
+ * 사유를 네 번 베껴 적으면 **한 곳만 고쳤을 때 셋이 낡는다** — 인용 원문은 한 자리에 둔다.
+ * ⚠️ 장마다 다른 것은 **니들 id 와 최종 문구**뿐이라 그 둘만 인자로 받는다.
+ */
+const RC12_CLOSED_WHY = (needleId, art, finalCopy) =>
+  `RC12 회신 원문 「③입니다. 「누군지」는 이 놀이에 등장하지 않습니다 — 공개 단계도, 옵트인도 없습니다. `
+  + `②는 판이 끝날 때까지 추측을 유지시키는 장치라 위험을 늦출 뿐이고, ①은 그 추측을 영구화합니다. `
+  + `재식별 단서를 지운 것과 같은 이유로 지목 자체를 뺐습니다」 `
+  + `· \`${art}\` 최종 문구 ${finalCopy} — **1/N 지목이 판 전체 서술로 바뀌었다** `
+  + `· 니들 **\`${needleId}\`** 충족(**1 → 0** · 재임포트 2026-08-21 437,331 B) `
+  + `· 코드 축 — \`tools/aggregate-card-rule.mjs\` \`canShowAggregateCard\`(\`min(N, 전체−N) ≥ 2\`)를 `
+  + `\`tools/aggregate-card-rule.test.mjs\` 가 잠근다(유닛 7) `
+  + `· ⚠️ **코드 조건은 호출부를 안 본다** — 지금 집계 카드가 0종이라 **부를 자리가 없다**. `
+  + `그 공백은 신규 등재 \`집계카드-규칙-미배선\`(사건 결박)이 든다`;
 
 /** 명시 선언만 적는다. 없는 아트보드는 전부 '미검토' · 이력 없음. */
 export const ART_REVIEW = {
@@ -507,14 +523,26 @@ export const ART_REVIEW = {
     note: 'R4 플립 3박자(긴장→뒤집힘→환호 · 모션 사양) — 전 문장 검토(2026-08-19 · 텍스트 노드 17). '
       + 'L7 0 · §5 0 · %/적중 0 · 당위 어미 0 · reduced-motion 대체 경로 명시(감점 아님). 걸리는 것 2건 ↓',
     conflicts: [
-      { closed: false, root: '사실낭독-민감속성',
+      { closed: true, verdict: '닫음(본체 해소 · 당사자 축 소멸)',
+        closedBy: '지시 0068 §1 (감독 판정 · 2026-08-21 · RC12 재임포트 뒤)',
+        root: '사실낭독-민감속성',
         note: '③ **당사자 사실의 환호 연출** — 컴프 원문 「민수님이」/「제일 늦게 자요」 + 「터지는 반응」·「색종이 6알만」. '
           + '불변 6 「제3자 데이터 최소화·결과 비공개 기본·**당사자 노출 금지**」(`lumi-plan-v2.md:277`)를 인용한다. '
           + '★**수면 패턴은 모임 밖 개인 사실**이다 — 같은 뿌리의 14f 는 모임 현장 사실(「제일 늦게까지 남았어요」)이라 '
           + '성격이 다르다. **가르는 것은 감독 몫**이라 여기엔 두 사실을 갈라 적기만 한다',
+        closedWhy: 'RC12 회신 원문 「③입니다. 「누군지」는 이 놀이에 등장하지 않습니다 — 공개 단계도, 옵트인도 없습니다. … '
+          + '재식별 단서를 지운 것과 같은 이유로 지목 자체를 뺐습니다」 · 최종 문구 「이 판은<br>늦게 자는 사람이 많아요」 '
+          + '— **당사자가 없다** · 니들 **`R4-B1`**(`민수님이` absent) + `RC12-1`(`이 중 한 명` absent · **1 → 0**) 충족 '
+          + '· 민감속성 축은 `14a` **spicy 게이트 신설**로 승계(동결 `:170` 「spicy 게이트 승계」 · 불변 7 모드 분리) '
+          + '· ★★**우리가 겨눈 자리가 아니었다** — `소집단-잔여재식별` 을 고친 **같은 변경**이 옆 뿌리의 조건까지 채웠다. '
+          + '그래서 「조건이 찼다」가 아니라 **「본체가 해소됐나」를 한 번 더 물었고**(감독 · 지시 0068 §1), 답이 예라서 닫았다. '
+          + '⚠️ **의도하지 않은 충족은 그 충돌을 위해 설계된 조건이 아니다** — 조건 충족만으로 닫으면 안 되는 부류다',
         closeWhen: { needle: '제일 늦게 자요', expect: 'absent', anchor: '플립 3박자' } },
       /* ★신규(지시 0064 §1) — 익명화 뒤에도 **환호 연출의 대상이 「이 중 한 명」**이다. */
-      { closed: false, root: '소집단-잔여재식별',
+      { closed: true, verdict: '닫음(1/N 지목 소멸 + 규칙 모듈)',
+        closedBy: '지시 0068 §1 (감독 판정 · 2026-08-21)',
+        closedWhy: RC12_CLOSED_WHY('RC12-1', '14b', '카드면 「이 판은<br>늦게 자는 사람이 많아요」'),
+        root: '소집단-잔여재식별',
         note: '⑪ **소집단 익명화의 잔여 재식별 · 추측 압력**(신규 · 2026-08-20 · 대상 `14b`·`14c`·`14g`) — '
           + '컴프 원문 「이 중 한 명은」/「제일 늦게 자요」 + 「터지는 반응」·「색종이 6알만」. '
           + '회신 1)이 「익명화되면 환호 연출의 대상이 개인이 아니라 **사실 자체**가 됩니다」라고 적었는데, '
@@ -560,7 +588,10 @@ export const ART_REVIEW = {
        *   이름은 빠졌지만 **「이 중 한 명」은 5명 중 1명**이다. **익명이 아니라 범위 축소**고,
        *   `14g` **낭독 모드 46px** 에서는 **그 자리의 시선이 한 사람으로 모인다** —
        *   디자인이 「새벽 2시」를 지운 이유(**재식별 단서**)와 **같은 계열**이다. */
-      { closed: false, root: '소집단-잔여재식별',
+      { closed: true, verdict: '닫음(1/N 지목 소멸 + 규칙 모듈)',
+        closedBy: '지시 0068 §1 (감독 판정 · 2026-08-21)',
+        closedWhy: RC12_CLOSED_WHY('RC12-2', '14c', '제목 「이 판은<br>늦게 자는 사람이 많아요」 · 부연 「다섯 중 셋이 자정을 넘겨요」'),
+        root: '소집단-잔여재식별',
         note: '⑥ **소집단 익명화의 잔여 재식별 · 추측 압력**(신규 · 2026-08-20 · 대상 `14b`·`14c`·`14g`) — '
           + '근거 **불변 6**(당사자 노출 금지). ★**대상은 「이름」이 아니라 「식별 가능성」이다.** '
           + '5명 판에서 「이 중 한 명」은 **1/5 로 좁힌 지목**이고, 낭독 모드는 그 좁힘을 **소리 내어** 수행한다'
@@ -575,6 +606,31 @@ export const ART_REVIEW = {
           { code: { file: 'tools/aggregate-card-rule.mjs', symbol: 'canShowAggregateCard',
             testFile: 'tools/aggregate-card-rule.test.mjs', testNeedle: 'ok(3, 4), false' } },
         ] },
+    ],
+  },
+  /* ★★**뿌리 범위에 넣는다**(지시 0068 조건 1ⓑ · 2026-08-21). `14e` 는 `이 중 한 명은 제일 늦게 자요` 를
+   *   **인용**하고 있었는데 `소집단-잔여재식별` 뿌리는 `14b`·`14c`·`14g` **3장만** 덮었다 —
+   *   ★**뿌리의 관측 대상이 문자열의 도달 범위보다 좁았다.** 회신이 `14e` 까지 고쳐서 **넣자마자 닫히지만**,
+   *   넣는 이유는 닫기 위해서가 아니라 **다음에 같은 계열이 이 장에 오면 누가 보는지**를 정해 두기 위해서다.
+   *   ★**등재는 「어디에」까지가 등재다.**
+   *
+   * ⚠️ **`review` 는 여전히 `미검토`다** — 우리는 이 장의 **한 줄(인용구)만** 읽었지 전 문장 검토를 하지 않았다.
+   *   `충돌` 로 올리면 **읽지 않은 장을 읽었다고 말하는 것**이 된다. 충돌 이력만 달고 검토 상태는 건드리지 않는다. */
+  '14e': {
+    review: '미검토',
+    partialRead: '★한 줄만 읽었다 — `가장 웃었던 카드` 인용구(`14b` 문장의 인용). 전 문장 검토는 R6 착수 때다',
+    conflicts: [
+      { closed: true, verdict: '닫음(1/N 지목 소멸 · 등재와 동시에)',
+        closedBy: '지시 0068 §1 (감독 판정 · 2026-08-21)',
+        root: '소집단-잔여재식별',
+        note: '⑫ **소집단 익명화의 잔여 재식별 — 네 번째 집**(2026-08-21 등재 · `0067` 이 실측으로 냈다). '
+          + '옛 컴프 원문 「이 중 한 명은 제일 늦게 자요」를 `14e` 요약이 **인용**했다. '
+          + '★**뿌리가 3장만 덮는 동안 같은 문장이 네 장에 있었다** — 인용 축(`tools/citation-deps.mjs`)이 '
+          + '`14b↔14e` 결합을 세 판본 연속 맞혔는데도 **충돌 등재부는 그 장을 안 들고 있었다**',
+        closedWhy: RC12_CLOSED_WHY('Q4(예측)', '14e', '요약 인용구 「이 판은 늦게 자는 사람이 많아요」')
+          + ' · ⚠️ **니들이 아니라 예측으로 확인했다** — 이 장은 요청 밖이었고 `RC12-*` 니들이 안 걸려 있다. '
+          + '`comp-reimport` 의 `Q4`(요청 밖 · 인용 축 예고)가 **맞음**으로 찍혔고 구간 실측이 0 이다',
+        closeWhen: { needle: '이 중 한 명은 제일 늦게 자요', expect: 'absent', anchor: '가장 웃었던 카드' } },
     ],
   },
   '14f': {
@@ -629,7 +685,14 @@ export const ART_REVIEW = {
         closeWhen: { needle: '1회 = 다음 장', expect: 'absent', anchor: '큰 글씨 낭독 모드' } },
       /* ★신규(지시 0064 §1) — **`14g` 가 이 뿌리의 가장 날카로운 자리다.** 46px 낭독은
        *   좁혀진 지목(「이 모임에 한 명」)을 **소리 내어** 수행한다. */
-      { closed: false, root: '소집단-잔여재식별',
+      { closed: true, verdict: '닫음(1/N 지목 소멸 + 규칙 모듈)',
+        closedBy: '지시 0068 §1 (감독 판정 · 2026-08-21)',
+        closedWhy: RC12_CLOSED_WHY('RC12-3', '14g',
+          '라벨 「이 판의 성향」 · 본문 46px 「늦게 자는<br>사람이 많아요」 · 부연 「다섯 중 셋이<br>자정을 넘겨요」 '
+          + '· 주석 「낭독 화면은 판 전체 서술만 — 이름도, 1/N 지목도 올리지 않음」')
+          + ' · ★**이 장이 뿌리의 가장 날카로운 자리였다**(46px 낭독은 좁힘을 소리 내어 수행한다) '
+          + '· ⚠️ 니들은 `이 중 한 명` 이 아니라 **`이 모임에 한 명`** 이었다 — **장마다 자기 문자열**(지시 0066 §7-4 정정)',
+        root: '소집단-잔여재식별',
         note: '⑩ **소집단 익명화의 잔여 재식별 · 추측 압력**(신규 · 2026-08-20 · 대상 `14b`·`14c`·`14g`) — '
           + '컴프 원문 라벨 「이 모임에 한 명」 · 본문 46px 「제일 늦게 / 자는 사람」 · 부연 「누군지는 / 밝히지 않아요」. '
           + '★**이름은 빠졌지만 「이 모임에 한 명」은 5명 중 1명**이다 — **익명이 아니라 범위 축소**이고, '
@@ -649,6 +712,63 @@ export const ART_REVIEW = {
     ],
   },
 };
+
+/* ══ ★코드 충돌 등재 (2026-08-21 신설 · 지시 0068 조건 1ⓒ) ═══════════════════
+ * ★★**충돌 등재부가 여섯 회차 동안 컴프만 보고 있었다.**
+ *   `ART_REVIEW` 의 모든 충돌은 **아트보드에 매달려** 있다. 그런데 이 회차의 두 우려는
+ *   **컴프에 없다** — 하나는 「코드에 규칙이 있는데 아무도 안 부른다」이고,
+ *   하나는 「엔진이 이미 다섯 번 한 명을 지목한다」다.
+ *   ⇒ **매달 자리가 없어서 등재가 안 됐을 뿐, 위험이 없었던 게 아니다.**
+ *
+ * ★한 줄로: **우리가 본 자리가 안전해진 것이지 판이 안전해진 것이 아니다.**
+ *
+ * 같은 규율을 그대로 받는다 — `root` · `closeWhen`/`closeWhenNone` 필수 · 닫으면 `closedWhy`.
+ * `art` 자리에는 **코드 경로**를 넣는다(메시지가 그대로 읽히게).
+ */
+export const CODE_CONFLICTS = Object.freeze([
+  {
+    art: 'engine/board.js',
+    conflicts: [
+      /* ⓐ 사건 결박 — **지금은 위반이 없다. 위험만 있다.** */
+      { closed: false, root: '집계카드-규칙-미배선',
+        note: '① **규칙이 있는데 배선이 없다**(2026-08-21 등재 · 지시 0068 §1ⓐ). '
+          + '`tools/aggregate-card-rule.mjs` `canShowAggregateCard`(`min(N, 전체−N) ≥ 2`)는 **섰지만** '
+          + '`engine/board.js` 는 **그것을 안 부른다.** ★**규칙이 있는 것과 규칙이 적용되는 것은 다르다.** '
+          + '지금 집계 카드가 **0종**이라 **위험은 있고 부채는 없다**(`0056` 축) — '
+          + '**첫 집계 카드가 그 순간 발화 조건**이다. RC12 회신이 규칙을 요구한 근거: '
+          + '「5명 중 4~5명이 해당하면 사실상 전원 지목이 되니, 생성 규칙은 N/전체가 2~3일 때만 …」',
+        dormant: '집계 카드 종류 0 — 발화 조건 = 첫 집계 카드',
+        closeWhen: { code: { file: 'engine/board.js', symbol: 'canShowAggregateCard', mode: 'called' } } },
+    ],
+  },
+  {
+    art: 'engine/board.js (지목 카드 5종)',
+    conflicts: [
+      /* ⓑ 프레임 판정 대기 — **판정은 감독**(조건 2 는 재료만 낸다). */
+      { closed: false, root: '엔진-지목카드-프레임미판정',
+        note: '② ★★**엔진이 이미 다섯 번 한 명을 지목한다**(2026-08-21 등재 · 지시 0068 §1ⓑ) — '
+          + '`mvp`·`leader`·`moodMaker`·`breaker`·`villain`. 컴프의 1/N 지목을 여섯 회차 다듬는 동안 '
+          + '**엔진 쪽은 아무 충돌도 안 들고 있었다**(등재부가 아트보드에만 매달려 있었다). '
+          + '근거 후보 — 동결 `:171` 「**중심 지목은 긍정 프레임 한정**」 · `:170` 「낭독 테스트 + spicy 게이트 승계」 · '
+          + '불변 6(당사자 노출 금지) · 불변 7(모드 분리). '
+          + '★**선정 규칙과 문구가 어긋나는 자리가 있다** — `breaker` 는 **페어 점수 합 최저 멤버**를 고르는데 '
+          + '문구는 전 셀이 긍정이다(「든든한 균형추」·「조용한 리듬 조절자」). `villain` 은 **최저 케미 페어**다. '
+          + '⚠️ **재료만 등재한다 — 판정은 감독**(보고 0069 §2 에 문구 전량·도달 경로).',
+        // ★`14f⑥` 선례 — 뜻은 기계가 못 본다. **판정 근거가 된 문자열이 그대로인가**만 대리로 본다.
+        closeWhenNone: '★**원리적으로 못 본다** — 「긍정 프레임인가」는 문자열이 아니라 뜻이다(`14f⑥` 와 같은 벽). '
+          + '판정은 **감독 몫**이고, 그때까지 이 칸은 「못 본다」를 든다. '
+          + '⚠️ **대리 지표조차 못 건다** — `14f` 는 판정 대상 문장이 **한 줄**이라 `proxy` 가 됐지만 '
+          + '여기는 **ko 72셀 · vi 34셀**이고 어느 셀이 판정 근거가 될지 판정 전에는 모른다. '
+          + '판정이 오면 그때 `standing.proxy` 를 건다',
+        material: {
+          cells: { ko: 72, vi: 34 },
+          reach: '**다섯 다 실제 화면에 렌더된다**(`web/boardView.js:493-506` · kind 필터 **없음**). '
+            + '`villain` 만 `closeFriends` 게이트(호스트 토글 · 기본 off = `web/app.js:5744` 리터럴)',
+          share: '**다섯 다 개별 공유 카드 헤드라인이 된다**(`engine/board.js:108` `shareable:true` 무조건 · `web/share.js:57`)',
+        } },
+    ],
+  },
+]);
 
 /* ══ 웨이브를 묶은 이유 (2026-08-18 · 지시 0038 조건 3) ═══════════════════════
  * ★**묶음을 쪼개려면 묶은 이유가 적혀 있어야 한다.** 여기 없으면 쪼개기 판단의 입력이 없다.
@@ -1048,6 +1168,16 @@ export function evalCodeRule(c, readFile = defaultReadFile) {
   if (!c || !c.file || !c.symbol) return miss('code 조건에 file/symbol 이 없다');
   const src = readFile(c.file);
   if (src == null) return miss(`규칙 파일이 없다 — ${c.file}`);
+  /* ★`mode:'called'` — **선언이 아니라 호출**을 본다(2026-08-21 · 지시 0068 조건 1ⓒⓐ).
+   *   ★**규칙이 있는 것과 규칙이 적용되는 것은 다르다.** `export` 를 보는 위 경로로는
+   *   「모듈은 있는데 아무도 안 부른다」를 **영원히 초록으로** 읽는다.
+   *   ⚠️ **문자열로 본다** — 별칭 import(`import { x as y }`)나 동적 호출은 **못 본다**(좁힌 범위를 적어 둔다). */
+  if (c.mode === 'called') {
+    const called = new RegExp(`\\b${c.symbol}\\s*\\(`).test(src);
+    return called
+      ? { ok: true, why: `${c.file} 이 \`${c.symbol}\` 를 부른다 (별칭·동적 호출은 안 본다)` }
+      : miss(`${c.file} 이 \`${c.symbol}\` 를 **안 부른다** — 규칙이 있어도 적용되지 않는다`);
+  }
   if (!src.includes(`export function ${c.symbol}`) && !src.includes(`export const ${c.symbol}`)) {
     return miss(`\`${c.symbol}\` 이 ${c.file} 에서 export 되지 않는다`);
   }
@@ -1072,15 +1202,47 @@ export function evalCloseWhenAll(all, live, readFile = defaultReadFile) {
   return { ok: parts.length > 0 && parts.every((p) => p.ok), parts };
 }
 
+/* ── ★계측 경로 갈림 (2026-08-21 신설 · 지시 0068 조건 1ⓓ 가 실측으로 드러냈다) ──
+ * ★★**같은 모양의 선언을 두 도구가 다른 자로 잰다.**
+ *   `request-probe` 는 `0034 조건 1ⓓ` 로 **구간 계측**으로 옮겼다 — 「선언이 `anchor + needle` 로 생겼으면
+ *   읽는 사람은 「그 아트보드 안의 니들」로 읽는다」. **충돌 등재부는 그 변경을 못 받았다.**
+ *
+ * 실물: `14g` 의 `사실낭독-민감속성` 은 니들 `자는 사람` 이 **미충족(실측 3)** 으로 뜬다.
+ *   그런데 **`14g` 안에는 0회**다 — 세 번은 `14b`·`14c`·`14e` 의 새 문장(「늦게 **자는 사람**이 많아요」)이다.
+ *   ⇒ **다른 장의 글자 때문에 이 장의 조건이 안 찼다고 읽힌다.**
+ *
+ * ⚠️ **왜 전역으로 재고 있었나** — 충돌 등재부의 앵커는 **산문**(「플립 3박자」·「큰 글씨 낭독 모드」)이라
+ *   `anchorSpan` 이 구간을 못 잡는다(아트보드 id 형태가 아니면 **모른다**고 답한다 · 추측 안 한다).
+ *   그래서 폴백이 전역이었고, **폴백인 줄 모른 채 판정에 쓰였다.**
+ *
+ * ★**여기서 고치지 않는다.** 자를 바꾸면 **판정이 뒤집힌다**(닫는 것은 감독 몫). 대신 **두 값을 나란히 낸다** —
+ *   ★**계측값에는 계측 경로를 적는다**(`README §2-a` · `request-probe` 의 `meter` 선례).
+ */
+export function meterCheck(k, art, live) {
+  if (!k.closeWhen || !art) return null;
+  const scoped = scopedCountOf(live, `id="${art}"`, k.closeWhen.needle);
+  if (scoped === null) return null;                       // 그 장을 못 잡으면 모른다고 답한다
+  const g = evalCloseWhen(k.closeWhen, live);
+  const scopedOk = k.closeWhen.expect === 'absent' ? scoped === 0 : scoped > 0;
+  if (scopedOk === g.ok) return null;                     // 두 자가 같은 답이면 갈림이 아니다
+  return { art, needle: k.closeWhen.needle, expect: k.closeWhen.expect,
+    globalCount: g.count, scopedCount: scoped, globalOk: g.ok, scopedOk,
+    anchor: k.closeWhen.anchor || null,
+    why: `앵커가 산문(\`${k.closeWhen.anchor}\`)이라 구간을 못 잡아 **전역으로 폴백**했다 — `
+      + `그 장 안에서는 ${scoped}회(${scopedOk ? '충족' : '미충족'}), 전역은 ${g.count}회(${g.ok ? '충족' : '미충족'})` };
+}
+
 /**
  * 소멸 조건 감사 — **「충족됐는데 아직 열려 있다」를 잡는다.** 이 회차의 산출물이다.
  * @returns {{open:number, declared:number, none:number, undeclared:number,
  *            closedTotal:number, closedDeclared:number, satisfied:object[], problems:string[]}}
  */
-export function closeWhenAudit(rows, live, readFile = defaultReadFile) {
+export function closeWhenAudit(rows, live, readFile = defaultReadFile, codeRows = CODE_CONFLICTS) {
+  // ★코드 충돌도 **같은 규율**을 받는다 — 따로 세는 자리를 만들면 그쪽만 규율이 느슨해진다.
+  rows = [...rows, ...codeRows];
   let open = 0, declared = 0, none = 0, undeclared = 0, closedTotal = 0, closedDeclared = 0;
   let multi = 0;                        // ★조건이 둘 이상인 선언(0 이면 그 축이 안 도는 것이다)
-  const satisfied = [], problems = [], partial = [];
+  const satisfied = [], problems = [], partial = [], meterDiverges = [], dormant = [];
   for (const r of rows) {
     for (const k of (r.conflicts || [])) {
       const head = String(k.note || '').slice(0, 46).replace(/\s+/g, ' ');
@@ -1106,8 +1268,24 @@ export function closeWhenAudit(rows, live, readFile = defaultReadFile) {
         }
         continue;
       }
+      if (k.closeWhen && k.closeWhen.code) {
+        /* ★**코드 단일 조건**(2026-08-21). 컴프 니들이 아니라 코드 사실 하나로 닫히는 충돌.
+         *   `dormant` 가 있으면 **잠복**이다 — 위험은 등재됐고 아직 발화하지 않았다. */
+        declared += 1;
+        const v = evalCodeRule(k.closeWhen.code, readFile);
+        if (v.ok) {
+          satisfied.push({ art: r.art, head, needle: `코드 ${k.closeWhen.code.symbol}`, expect: 'called', count: 1 });
+          problems.push(`\`${r.art}\` **소멸 조건이 충족됐는데 \`closed:false\`** — ${v.why} — **닫든지, 왜 안 닫는지를 적든지 해라**: ${head}`);
+        } else if (k.dormant) {
+          dormant.push({ art: r.art, head, why: k.dormant, blocked: v.why });
+        }
+        continue;
+      }
       if (k.closeWhen) {
         declared += 1;
+        // ★판정 전에 **자가 갈리는지** 본다 — 갈려도 판정은 안 바꾼다(재료만 낸다).
+        const md = meterCheck(k, r.art, live);
+        if (md) meterDiverges.push({ ...md, head });
         if (k.closeWhen.expect === 'absent' && !k.closeWhen.anchor) {
           problems.push(`\`${r.art}\` 열린 충돌의 \`closeWhen\` 이 \`absent\` 인데 앵커가 없다 — **부재 검사는 앵커 없이 증거가 아니다**(표 ㉓): ${head}`);
           continue;
@@ -1125,7 +1303,8 @@ export function closeWhenAudit(rows, live, readFile = defaultReadFile) {
       }
     }
   }
-  return { open, declared, none, undeclared, closedTotal, closedDeclared, multi, satisfied, partial, problems };
+  return { open, declared, none, undeclared, closedTotal, closedDeclared, multi,
+    satisfied, partial, problems, meterDiverges, dormant };
 }
 
 /* ══ 선언 신선도 축 (2026-08-18 신설 · 지시 0032 조건 1) ═══════════════════
@@ -1799,6 +1978,14 @@ if (isMain(import.meta.url)) {
   console.log(`    복합 조건(\`closeWhenAll\`) ${cw.multi}건 · 부분 충족 ${cw.partial.length}건`
     + ` · ⚠️**코드 조건은 「호출부·테스트 통과」를 안 본다**(존재와 잠금만 · 지금은 부를 자리 자체가 없다)`);
   for (const p of cw.partial) console.log(`    · ${p.art} ${p.met}/${p.of} — 남음: ${p.remain.join(' / ')}`);
+  // ★두 자가 다른 답을 내는 자리 — **판정은 안 바꾼다. 보이게만 한다**(닫는 것은 감독).
+  // ★**코드 충돌**은 아트보드에 안 매달린다 — 따로 이름을 대야 「없다」와 「안 센다」가 안 뭉갠다.
+  console.log(`    코드 충돌 ${CODE_CONFLICTS.reduce((n, r) => n + r.conflicts.length, 0)}건`
+    + ` · **잠복 ${cw.dormant.length}**(위험 등재 · 아직 발화 안 함)`);
+  for (const d of cw.dormant) console.log(`    ○ ${d.art} — ${d.why} · 지금: ${d.blocked}`);
+  console.log(`    계측 경로 갈림 ${cw.meterDiverges.length}건`
+    + `${cw.meterDiverges.length ? ' — ★**전역 폴백이 판정에 쓰이고 있다**(앵커가 산문이라 구간을 못 잡는다)' : ''}`);
+  for (const d of cw.meterDiverges) console.log(`    ⚖ ${d.art} "${d.needle}" ${d.expect} · ${d.why}`);
   console.log(`아트보드 ${rows.length} — 구현됨 ${c['구현됨(미러)'] + c['구현됨(선언)']}(미러 ${c['구현됨(미러)']} · 선언 ${c['구현됨(선언)']}) · 미이식 ${c['미이식']} · 미구현(E버킷) ${c['미구현']}`
     + ` · superseded ${c['superseded']} · 비화면 ${c['비화면']}`);
   for (const f of fails) console.log(`  FAIL ${f}`);
