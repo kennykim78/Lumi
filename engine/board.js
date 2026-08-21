@@ -188,23 +188,40 @@ export function generateBoard(room, pack, opts = {}) {
         : leaderRanked[0];
     addCard('leader', [leader]);
 
-    // 😂 villain: 친한친구 모드 한정(가드레일). 최저 케미 페어.
+    /* 😂 villain: 친한친구 모드 한정(가드레일). ★**배정**이지 측정이 아니다.
+     *
+     * ★★**문구가 배역을 말하면 선정도 배정이어야 하고, 문구가 측정을 말하면 선정도 측정이어야 한다**
+     *   (지시 0072 §2). 문구 8/8 의 어휘는 **「담당」·「역할」**이다(「장난꾸러기 **담당**」·「불 지르는 **역할**」).
+     *   앞 판은 **최저 케미 페어**(`bottom`)를 골랐다 — **문구는 배역인데 선정이 측정**이었고,
+     *   그 측정이 **바닥**이라 동결 `:171`② 「결핍을 사람 탓으로 프레이밍 금지」에 닿았다.
+     *   ⇒ **그 판의 시드로 배정한다.** 결핍의 근거가 사라진다(문구는 한 자도 안 고치고).
+     *
+     * ★**격리 시드를 쓴다** — 공유 `rand` 를 소비하면 뒤따르는 `moodMaker`·`breaker` 의
+     *   템플릿 픽이 밀린다. `hashSeed('villain:' + room.id)` 로 **별도 스트림**을 만들어
+     *   기존 카드의 rng 소비 순서를 **바이트 그대로** 둔다(하위호환·결정론 회귀 0).
+     * ⚠️ 같은 방이면 같은 배정이다(재현 가능) — 새로고침으로 사람이 바뀌지 않는다. */
     if (closeFriends) {
-      addCard('villain', [byId.get(bottom.a.id), byId.get(bottom.b.id)], true);
+      const vrand = rng(hashSeed(`villain:${room.id}`));
+      const assigned = sorted[Math.floor(vrand() * sorted.length)];
+      addCard('villain', [byId.get(assigned.a.id), byId.get(assigned.b.id)], true);
     }
 
     // 🎉 moodMaker(분위기메이커): 자기 최고 단일 페어 점수(그 멤버가 낀 페어 중 max)가
     //   가장 높은 멤버 = "분위기를 띄우는 사람". mvp(pairSum 1위)·leader(2위)와 다른
     //   축(peak). 순수 선정(rng 미소비), addCard 만 rng 소비.
-    // ☕ breaker(브레이크 타임): pairSum 최저 멤버. villain(최저 페어·spicy·친한친구 한정)과
-    //   달리 개인 역할·상시·positive. closeFriends 무관.
+    // ☕ breaker(브레이크 타임): ★**분산 최소** 멤버(2026-08-21 교체 · 옛 규칙 pairSum 최저).
+    //   villain(spicy·친한친구 한정)과 달리 개인 역할·상시·positive. closeFriends 무관.
     // ★ 둘 다 villain 블록 뒤 · return 앞에 append → 기존 whoPays/game/mvp/leader/villain
     //   의 rng 소비 순서 완전 불변. 팩에 템플릿 없으면 pickTemplate 가 rng 미소비 skip
     //   (leader 도입 때와 동일 전략 · 하위호환 · 결정론 회귀 0).
     const peakById = new Map(members.map((m) => [m.id, 0]));
+    // ★자기 페어 점수 전량 — `breaker` 의 분산 계산에 쓴다(같은 순회에서 모아 O(n²) 재순회 회피).
+    const ownScores = new Map(members.map((m) => [m.id, []]));
     for (const pw of pairs) {
       if (pw.score > peakById.get(pw.a.id)) peakById.set(pw.a.id, pw.score);
       if (pw.score > peakById.get(pw.b.id)) peakById.set(pw.b.id, pw.score);
+      ownScores.get(pw.a.id).push(pw.score);
+      ownScores.get(pw.b.id).push(pw.score);
     }
     // 자기 최고 페어 점수 내림차순, 동점은 id 안정 정렬(멤버 순서 무관 결정론).
     const moodMaker = [...members].sort((a, b) => {
@@ -213,9 +230,23 @@ export function generateBoard(room, pack, opts = {}) {
     })[0];
     addCard('moodMaker', [moodMaker]);
 
-    // pairSum 최저 멤버(동점은 id 안정 정렬). sumById 는 mvp 계산에서 이미 채워짐.
+    /* ★**분산 최소 멤버** — 「고르게 어울린 사람」(동점은 id 안정 정렬).
+     *
+     * ★★**규칙이 문구를 따라간다**(지시 0072 §2). 문구 16/16 이 가리키는 것은
+     *   「**균형추**」·「**조용한 리듬 조절자**」 = **고른 분포**이지 **최저합**이 아니었다.
+     *   앞 판은 **pairSum 최저**를 골랐고, 그건 문구가 긍정이어도 **고르는 자가 결핍**이라
+     *   동결 `:171`② 에 닿았다(반복하면 같은 사람이 계속 뽑힌다).
+     *
+     * ★순수 계산이다(rng 미소비) — `addCard` 만 rng 를 쓴다. 소비 순서 불변.
+     * ⚠️ 페어가 하나뿐인 멤버(2인 방)는 분산이 0 이라 **전원 동률** → id 안정 정렬로 결정된다. */
+    const spreadOf = (id) => {
+      const xs = ownScores.get(id);
+      if (!xs.length) return Infinity;
+      const mu = xs.reduce((p, q) => p + q, 0) / xs.length;
+      return xs.reduce((s, x) => s + (x - mu) * (x - mu), 0) / xs.length;
+    };
     const breaker = [...members].sort((a, b) => {
-      const d = sumById.get(a.id) - sumById.get(b.id);
+      const d = spreadOf(a.id) - spreadOf(b.id);
       return d !== 0 ? d : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
     })[0];
     addCard('breaker', [breaker]);
