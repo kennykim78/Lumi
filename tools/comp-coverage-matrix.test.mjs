@@ -19,10 +19,11 @@ import {
   staleDeclAudit, bundleCandidates, expiryWatch, exemptionExpired,
   WAVE_CONFLICTS, WAVE_CONFLICTS_RESOLVED, WAVE_DECL_GAPS, WAVE_RATIONALE_UNKNOWN, WAVE_RATIONALE_KNOWN,
   rootCounts, waveStatus, standingAudit, declGaps, codeOnlyGaps, DECL_GAP_CAP, WAVE_GAP_VERDICTS,
-  WAVE_MOVES_RESOLVED, CODE_CONFLICTS,
+  WAVE_MOVES_RESOLVED, CODE_CONFLICTS, proseAnchorCensus,
 } from './comp-coverage-matrix.mjs';
+import { SCOPE_CONTRACT, anchorScopes } from './_scope-contract.mjs';
 import { artboardIds, badgeIdentity, extractArtboard } from './comp-mirror-diff.mjs';
-import { REQUESTS } from './request-probe.mjs';
+import { REQUESTS, scopedCountOf } from './request-probe.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 let LIVE = '';
@@ -303,17 +304,20 @@ test('R5 이력 축은 검토 합에 섞이지 않는다(직교 항등)', { skip
    *   닫은 것 넷(`14b③`·`14b⑪`·`14c⑥`·`14g⑩`) + **새로 넣자마자 닫힌 것 하나**(`14e⑫`).
    *   ★`14e` 는 **닫으려고 넣은 게 아니다** — 뿌리가 3장만 덮던 동안 같은 문장이 **네 장**에 있었고,
    *   다음에 같은 계열이 그 장에 오면 **누가 보는지**를 정해 두려고 넣었다. 그래서 총계가 는다. */
+  /* ★2026-08-21(지시 0070 §1) — `14g③` 을 닫아 **열림 5 → 4 · 닫힘 39 → 40**. 총계는 그대로.
+   *   닫은 근거는 **구간이 정본**이라는 계약(`SCOPE_CONTRACT`)이고, 그 장 안에서 니들은 0회다. */
   assert.equal(cc.total, 44, '총계 = 옛 43 + `14e` 신설 1');
-  assert.equal(cc.open, 5, '열림 = 옛 9 − 닫은 4');
-  assert.equal(cc.closed, 39, '닫힘 = 옛 34 + 판정 4 + 넣자마자 닫힌 1');
+  assert.equal(cc.open, 4, '열림 = 옛 9 − 0068 판정 4 − 0070 판정 1');
+  assert.equal(cc.closed, 40, '닫힘 = 옛 34 + 0068 판정 4 + `14e` 1 + 0070 `14g③` 1');
   assert.ok(!REVIEWS.includes('해소'), "'해소'는 검토 상태가 아니라 이력이다");
 
   /* ★★**코드 충돌은 이 합에 안 섞인다**(2026-08-21 신설) — `conflictCounts(rows)` 는 **아트보드 행만** 센다.
-   *   ⇒ 「열림 5」는 **컴프의 열림**이지 판 전체가 아니다. **관측 대상을 여기 적어 둔다.** */
+   *   ⇒ 「열림 4」는 **컴프의 열림**이지 판 전체가 아니다. **관측 대상을 여기 적어 둔다.**
+   *   ★2026-08-21 2차 — 엔진 5종 판정으로 코드 충돌 **2 → 5**(통과 1 + 선정축 2 + 옵트인 1 + 규칙배선 1). */
   const withCode = conflictCounts([...rows, ...CODE_CONFLICTS]);
-  assert.equal(withCode.total, 46, '컴프 44 + 코드 2');
-  assert.equal(withCode.open, 7, '컴프 열림 5 + 코드 열림 2');
-  assert.equal(withCode.closed, cc.closed, '코드 충돌은 아직 하나도 안 닫혔다');
+  assert.equal(withCode.total, 49, '컴프 44 + 코드 5');
+  assert.equal(withCode.open, 8, '컴프 열림 4 + 코드 열림 4');
+  assert.equal(withCode.closed, cc.closed + 1, '코드 충돌 중 **하나만** 닫혔다(최고값 3종 통과(조건부))');
 });
 
 /**
@@ -534,6 +538,57 @@ test('C5b ★조건이 둘인 소멸 조건 — **하나만 충족해도 안 닫
   assert.ok(defaultReadFile('tools/aggregate-card-rule.mjs'), '규칙 파일 경로가 등재와 다르다');
 });
 
+test('C5d ★선정 축 조건 — **문구가 아니라 고르는 자를 본다**(지시 0070 조건 1ⓑ)', { skip: LIVE_MISSING && '컴프 스냅샷 부재' }, () => {
+  const eng = defaultReadFile('engine/board.js');
+  assert.ok(eng, '`engine/board.js` 를 못 읽었다');
+
+  // ⓐ **지금은 안 닫힌다** — 최저 선정 줄이 그대로 있다.
+  const brk = { file: 'engine/board.js', symbol: 'sumById', mode: 'notLowestPick',
+    marker: 'const breaker = [...members].sort((a, b) => {\n      const d = sumById.get(a.id) - sumById.get(b.id);' };
+  const v = evalCodeRule(brk);
+  assert.equal(v.ok, false, '최저 선정이 그대로면 열려 있어야 한다');
+  assert.match(v.why, /최저를 고른다/);
+
+  /* ⓑ ★**뮤테이션 — 문구를 아무리 바꿔도 안 닫힌다.** 이 조건의 요지가 그것이다.
+   *   (`0070 §1`: 결핍은 문구가 아니라 **선정**에 들어 있었다.) */
+  const copyOnly = (rel) => (rel === 'engine/board.js'
+    ? eng.split('든든한 균형추').join('아주 긍정적인 사람')      // 문구만 바꾼 척
+    : defaultReadFile(rel));
+  assert.equal(evalCodeRule(brk, copyOnly).ok, false, '★문구를 바꿔도 닫히면 이 조건은 선정 축이 아니다');
+
+  // ⓒ **역뮤테이션** — 그 줄이 사라지면 닫힌다(그리고 「줄만 바뀐 것일 수 있다」를 경고한다).
+  const rewired = (rel) => (rel === 'engine/board.js'
+    ? eng.split('sumById.get(a.id) - sumById.get(b.id)').join('varOf(a) - varOf(b)')
+    : defaultReadFile(rel));
+  const w = evalCodeRule(brk, rewired);
+  assert.equal(w.ok, true, '최저 선정 줄이 사라지면 닫힌다');
+  assert.match(w.why, /리팩터로 줄만 바뀐 것일 수 있다/, '★조용한 통과를 막는 경고가 사유에 있어야 한다');
+
+  // ⓓ `marker` 없이 걸면 **거절한다** — 무엇이 사라져야 닫히는지 모르면 조건이 아니다.
+  assert.match(evalCodeRule({ file: 'engine/board.js', symbol: 'x', mode: 'notLowestPick' }).why, /marker/);
+});
+
+test('C5e ★구간 계약은 **한 곳**이 든다(지시 0070 조건 3ⓐ) · 산문 앵커 전수', { skip: LIVE_MISSING && '컴프 스냅샷 부재' }, () => {
+  assert.equal(SCOPE_CONTRACT.canonical, '구간', '★정본은 구간이다');
+  assert.equal(SCOPE_CONTRACT.fallback, '전역');
+  assert.ok(SCOPE_CONTRACT.notObserved.length >= 2, '이 계약이 **안 보는 것**을 적어 둬야 한다');
+  assert.equal(anchorScopes('id="14g"'), true);
+  assert.equal(anchorScopes('큰 글씨 낭독 모드'), false, '산문 앵커는 구간을 특정하지 못한다');
+
+  /* ★**전수 — 몇 개가 전역으로 폴백하나.** ⚠️ 고치지 않는다(고치면 판정이 뒤집힌다) · **목록과 수만** 낸다. */
+  const { rows } = matrix(LIVE);
+  const pa = proseAnchorCensus(rows, LIVE);
+  assert.equal(pa.total, pa.prose + pa.scoped + pa.noAnchor, '합 항등');
+  assert.equal(pa.prose, 12, '★산문 앵커 12건이 전역으로 폴백한다');
+  assert.equal(pa.scoped, 1, 'id 앵커는 1건뿐이다(`14e`)');
+  assert.equal(pa.noAnchor, 0);
+  /* ★★**폴백 때문에 판정이 갈리는 자리는 1건뿐**(`14g③`)이고 **그건 이번에 닫았다.**
+   *   ⇒ 자를 통일해도 **뒤집히는 자리는 더 없다** — 그 사실이 통일 비용을 말해 준다(판정은 감독). */
+  assert.equal(pa.flips.length, 1, '갈리는 자리 1건 — 통일해도 뒤집히는 것은 이것뿐이다');
+  assert.equal(pa.flips[0].art, '14g');
+  assert.equal(pa.flips[0].closed, true, '★그 한 건은 이미 닫혔다(지시 0070 §1)');
+});
+
 test('C5c ★`14g` 는 발주의 니들을 안 쓴다 — **아트보드마다 자기 문자열**(§7-4)', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, (t) => {
   /* 지시 0066 은 소멸 조건 ①을 「컴프에 `이 중 한 명` 부재(3장)」로 적었다. 실측은 다르다:
    *   `이 중 한 명` = `14b`·`14c`·**`14e`** · `14g` 는 **「이 모임에 한 명」**.
@@ -633,7 +688,8 @@ test('S5 묶임 **후보** — 닫힌 이력에서 판정 표지 2개 이상 · 
   //   ★분모를 안 고치면 「후보 비율」이 조용히 틀린다(분자만 보는 검사가 되는 자리).
   // ★2026-08-20(지시 0064 §1) — 넷을 닫아 분모가 30 → **34**.
   // ★2026-08-21(지시 0068 §1) — 넷을 더 닫고 `14e` 를 넣자마자 닫아 **34 → 39**.
-  assert.equal(b.closedTotal, 39);
+  // ★2026-08-21(지시 0070 §1) — `14g③` 을 닫아 **39 → 40**.
+  assert.equal(b.closedTotal, 40);
   assert.ok(b.candidates >= 1, '후보가 0 이면 13g② 는 단발이고 이 축은 값이 없다');
   // 감독이 지목한 실물 — 「둘 다 유지」로 닫았다가 0012 에서 「180ms 로 통일」로 정정된 13g③.
   assert.ok(b.shown.some((i) => i.art === '13g' && i.idx === 3), JSON.stringify(b.shown.map((i) => `${i.art}#${i.idx}`)));
@@ -744,10 +800,11 @@ test('X5 뿌리 축 — 개수가 아니라 뿌리로 센다 · 판정 난 뿌�
   assert.deepEqual(b.arts, ['14a', '14b', '14c', '14g']);
   /* ★2026-08-20(지시 0064 §1) — B 뿌리의 열림 4 → **2**(`14a②`·`14c⑤` 닫힘). **아트보드 목록은 그대로다** —
    *   닫힌 자리도 그 뿌리의 이력이기 때문이다.
-   * ★2026-08-21(지시 0068 §1) — 열림 2 → **1**(`14b③` 닫힘). **남은 하나가 `14g③`**(`자는 사람`)이고,
-   *   그것은 「안 찼다」가 아니라 **자가 갈려서 판정을 미룬 것**이다 — 전역 3회 ↔ 구간 0회(`C3b`). */
-  assert.equal(b.open, 1);
-  assert.equal(b.closed, 3);
+   * ★2026-08-21(지시 0068 §1) — 열림 2 → **1**(`14b③` 닫힘).
+   * ★2026-08-21(지시 0070 §1) — 열림 1 → **0**(`14g③` 닫힘). ★**뿌리 B 가 전건 닫혔다** —
+   *   자가 갈렸던 그 자리를 **「구간이 정본」**으로 판정해서 닫았다(`SCOPE_CONTRACT`). */
+  assert.equal(b.open, 0);
+  assert.equal(b.closed, 4);
   const a = rt.roots.find((r) => r.root === '지목-긍정프레임');
   assert.ok(a, '★판정이 난 뿌리는 **없어진 뿌리가 아니다** — 사라지면 「갈랐다」는 사실이 안 보인다');
   assert.deepEqual(a.arts, ['14f']);
@@ -755,8 +812,9 @@ test('X5 뿌리 축 — 개수가 아니라 뿌리로 센다 · 판정 난 뿌�
   assert.equal(a.closed, 1);
   assert.deepEqual(a.verdicts, ['통과(조건부)']);
   // 갈랐더니 뿌리가 하나 늘었다(3 → 4) · 2026-08-20 에 **신규 뿌리 `소집단-잔여재식별`** 로 **5**.
-  assert.equal(rt.rootCount, 5, '컴프 행만 세면 5 — 코드 뿌리 2는 다른 행에 산다(아래)');
-  assert.equal(rt.openRootCount, 2, '★2026-08-21 — `소집단-잔여재식별` 전건 닫힘으로 열린 뿌리 3 → 2');
+  assert.equal(rt.rootCount, 5, '컴프 행만 세면 5 — 코드 뿌리는 다른 행에 산다(아래)');
+  // ★2026-08-21 2차(지시 0070 §1) — `사실낭독-민감속성` 도 전건 닫혀 열린 뿌리 2 → **1**(`L7-제목층-비유` 만 남는다).
+  assert.equal(rt.openRootCount, 1, '컴프에 열린 뿌리는 `L7-제목층-비유` 하나뿐이다');
   const n = rt.roots.find((r) => r.root === '소집단-잔여재식별');
   assert.ok(n, '★닫힌 뿌리는 **없어진 뿌리가 아니다** — 사라지면 「무엇을 닫았는지」가 안 보인다');
   /* ★**아트보드 목록이 늘었다**(3 → 4) — `14e` 를 뿌리 범위에 넣었다(지시 0068 조건 1ⓑ).
@@ -769,12 +827,19 @@ test('X5 뿌리 축 — 개수가 아니라 뿌리로 센다 · 판정 난 뿌�
    *   ⚠️ **`rootCounts(rows)` 는 이 둘을 못 본다** — 아트보드 행만 받기 때문이다.
    *   ★그 사실이 이 회차의 본체다: **등재부가 컴프에만 매달려 있어서 엔진 쪽 위험을 담을 자리가 없었다.** */
   const withCode = rootCounts([...rows, ...CODE_CONFLICTS]);
-  assert.equal(withCode.rootCount, 7, '컴프 5 + 코드 2');
-  assert.equal(withCode.openRootCount, 4, '컴프 열림 2 + 코드 열림 2');
-  for (const r of ['집계카드-규칙-미배선', '엔진-지목카드-프레임미판정']) {
+  /* ★2026-08-21 2차(지시 0070 §1) — 엔진 판정이 코드 뿌리를 **2 → 4** 로 늘렸다:
+   *   `엔진-지목카드-프레임미판정`(최고값 3종 · **닫힘**) · **`지목-선정축-결핍`**(신규 · `breaker`·`villain`) ·
+   *   **`옵트인-주체가-당사자가-아니다`**(신규 · `villain`) · `집계카드-규칙-미배선`(잠복).
+   *   ★**하나를 닫으면서 둘을 열었다** — 판정이 「닫는 일」이 아니라 **「무엇이 남는지 말하는 일」**인 자리. */
+  assert.equal(withCode.rootCount, 9, '컴프 5 + 코드 4');
+  assert.equal(withCode.openRootCount, 4, '컴프 열림 1 + 코드 열림 3');
+  const closedEngine = withCode.roots.find((x) => x.root === '엔진-지목카드-프레임미판정');
+  assert.ok(closedEngine && closedEngine.open === 0 && closedEngine.closed === 1,
+    '★최고값 3종은 **통과(조건부)로 닫혔다** — 닫힌 뿌리도 장부에 남는다');
+  for (const r of ['집계카드-규칙-미배선', '지목-선정축-결핍', '옵트인-주체가-당사자가-아니다']) {
     const cr = withCode.roots.find((x) => x.root === r);
     assert.ok(cr, `${r} 뿌리가 없다`);
-    assert.equal(cr.open, 1);
+    assert.ok(cr.open >= 1, `${r} 는 열려 있어야 한다`);
     assert.ok(cr.arts.every((a) => a.startsWith('engine/')), `${r} 는 코드에 산다 — ${cr.arts.join(',')}`);
   }
   // 걸침·가로지름이 **출력이 말하게** 되어 있나(0048 조건 3ⓑ).
@@ -787,11 +852,11 @@ test('X5 뿌리 축 — 개수가 아니라 뿌리로 센다 · 판정 난 뿌�
   // ★2026-08-21 — 열림 9 → **5** 로 줄면서 이 부등호가 **아슬아슬해졌다**(뿌리 5 < 열림 5 가 아니다).
   //   ⇒ 부등호가 아니라 **관계를 적는다**: 뿌리는 열림보다 많을 수 없다(한 뿌리에 여러 충돌이 붙으므로).
   assert.ok(rt.openRootCount <= rt.open, `열림 ${rt.open} · 열린 뿌리 ${rt.openRootCount}`);
-  assert.equal(rt.open, 5);
+  assert.equal(rt.open, 4);
   /* ★소급 안 했다는 것을 **수로** 남긴다 — 옛 29 는 그대로 root 없음이고,
-   *   **root 를 가진 닫힘은 5 → 10**(`14f⑥` + 0064 판정 4 + 0068 판정 4 + `14e` 1). 소급분은 여전히 0. */
-  assert.equal(rt.closedTotal, 39);
-  assert.equal(rt.closedRooted, 10, '옛 29 는 root 가 없다 — 소급은 여전히 0');
+   *   **root 를 가진 닫힘은 10 → 11**(+`14g③`). 소급분은 여전히 0. */
+  assert.equal(rt.closedTotal, 40);
+  assert.equal(rt.closedRooted, 11, '옛 29 는 root 가 없다 — 소급은 여전히 0');
   assert.equal(rt.unrooted, 2, '열린 이력 중 root 미선언 2건(13c⑤·13g⑥) — 세고 있다');
 });
 
@@ -891,15 +956,32 @@ test('X8 등재한 소멸 조건이 실제로 컴프를 겨눈다 — ★닫힌 
    *   RC12 도착으로 **열려 있는데 충족된 것**이 생겼다 — 판정이 아직 안 온 자리다.
    *   ★그 셋째를 안 만들면 이 검사는 「니들이 컴프에 없다」로 **정상 상태를 결함이라 부른다.**
    *   (`X7` 이 닫힘 분류를 하나 늘려 살아난 것과 **같은 형태**다.) */
-  let openUnmet = 0, closedMet = 0, openMet = 0;
+  let openUnmet = 0, closedMet = 0, openMet = 0, meterClosed = 0;
   for (const a of ['14a', '14b', '14c', '14f', '14g']) {
     for (const k of rows.find((x) => x.art === a).conflicts) {
       if (!k.closeWhen) continue;
       const v = evalCloseWhen(k.closeWhen, LIVE);
       assert.equal(v.anchored, true, `${a}: 앵커가 컴프에 없다 — ${k.closeWhen.anchor}`);
       if (k.closed) {
+        /* ★★**닫힘에 넷째 경우가 생겼다**(2026-08-21 · 지시 0070 §1). 1판은 「닫혔으면 이 자로도 충족」이었고
+         *   그건 **두 도구가 같은 자를 쓸 때만** 참이다.
+         *   `14g③` 은 **구간 자로 충족**(그 장 안 0회)이라 닫혔는데, 이 감사는 **앵커가 산문이라 전역으로 폴백**해
+         *   3회로 읽는다. ⇒ **닫힘 ≠ 이 자로 충족.**
+         *   ★**느슨하게 하지 않는다** — 그런 닫힘은 **`closedWhy` 가 구간 계약을 인용해야** 통과시킨다.
+         *   (`X7` 이 두 번 쓴 수법과 같다: 분류를 늘리고, 늘린 분류에 **더 무거운 요구**를 붙인다.) */
+        if (!v.ok) {
+          const scoped = scopedCountOf(LIVE, `id="${a}"`, k.closeWhen.needle);
+          const sOk = scoped === null ? null : (k.closeWhen.expect === 'absent' ? scoped === 0 : scoped > 0);
+          assert.equal(sOk, true,
+            `${a}: 닫혔는데 **어느 자로도** 충족이 아니다 — 닫은 근거가 뭔가(전역 ${v.count} · 구간 ${scoped})`);
+          assert.match(k.closedWhy || '', /구간/,
+            `${a}: **자가 갈린 채 닫았으면** \`closedWhy\` 가 「구간이 정본」을 인용해야 한다`);
+          assert.match(k.closedWhy || '', /0034|SCOPE_CONTRACT/,
+            `${a}: 구간이 정본이라는 **근거 출처**(0034/계약 선언)를 사유에 적어라`);
+          meterClosed += 1;
+          continue;
+        }
         // ★닫힌 것은 **충족돼서 닫힌 것**이다 — 니들이 없는 게 정상이고, 그 사실을 여기서 확인한다.
-        assert.equal(v.ok, true, `${a}: 닫혔는데 소멸 조건이 아직 미충족이다 — 닫은 근거가 뭔가`);
         closedMet += 1;
         continue;
       }
@@ -909,11 +991,13 @@ test('X8 등재한 소멸 조건이 실제로 컴프를 겨눈다 — ★닫힌 
     }
   }
   /* ★2026-08-21(지시 0068 §1) — `14b③` 이 **열린 채 충족** → **닫힘**. 닫힌 소멸 조건 4 → **5**.
-   *   ⇒ 열림 4 → 3, 그중 **미충족 3 · 충족 0**. ★게이트가 조용해진 것은 판정이 와서다. */
-  assert.equal(closedMet, 5, '닫힌 소멸 조건 5건 — 전부 실제로 충족돼 있다');
-  assert.equal(openUnmet, 3, '절대수로 찍는다 — 「전부 통과」는 0건 통과와 구별되지 않는다');
+   * ★2026-08-21 2차(지시 0070 §1) — `14g③` 닫힘. **이 자로는 미충족**이라 넷째 칸(`meterClosed`)으로 간다. */
+  assert.equal(closedMet, 5, '이 자로도 충족된 닫힘 5건');
+  assert.equal(meterClosed, 1, '★**자가 갈린 채 닫힌 것 1건**(`14g③`) — 사유가 구간 계약을 인용한다');
+  assert.equal(openUnmet, 2, '절대수로 찍는다 — 「전부 통과」는 0건 통과와 구별되지 않는다');
   assert.equal(openMet, 0, '판정이 와서 「열린 채 충족」이 0 이 됐다');
-  assert.equal(openUnmet + openMet + closedMet, 8, '합 항등 — 열린 3 + 닫힌 5. 어느 하나가 조용히 빠지지 않는다');
+  assert.equal(openUnmet + openMet + closedMet + meterClosed, 8,
+    '합 항등 — 열린 2 + 닫힌 5 + 자갈림 닫힘 1. 어느 하나가 조용히 빠지지 않는다');
 });
 
 test('X9 상시 조건은 `closeWhen` 과 다른 축이다 — 그리고 대리 지표라는 것을 말한다', { skip: LIVE_MISSING && '컴프 스냅샷 부재' }, () => {

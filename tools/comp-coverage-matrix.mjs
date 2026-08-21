@@ -34,6 +34,7 @@ import { BLOCKS, appliesTo } from './comp-block-manifest.mjs';
 import { isMain } from './_is-main.mjs';
 // ★니들을 새로 만들지 않는다 — 요청 대장의 absent 니들을 **반대 방향으로** 재사용한다(지시 0032 조건 1).
 import { REQUESTS, scopedCountOf } from './request-probe.mjs';
+import { SCOPE_CONTRACT, anchorScopes } from './_scope-contract.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
@@ -673,11 +674,21 @@ export const ART_REVIEW = {
     note: 'R4 큰 글씨 낭독 모드(한 화면 한 카드 · 본문 46px) — 전 문장 검토(2026-08-19 · 텍스트 노드 12). '
       + '§5 0 · %/적중 0 · 당위 어미 0. 걸리는 것 2건 ↓',
     conflicts: [
-      { closed: false, root: '사실낭독-민감속성',
+      { closed: true, verdict: '닫음(구간이 정본 · 그 장 안에서 0회)',
+        closedBy: '지시 0070 §1 (감독 판정 · 2026-08-21)',
+        root: '사실낭독-민감속성',
         note: '⑧ **같은 사실을 46px 로 낭독한다** — 컴프 원문 「민수」/「제일 늦게」/「자는 사람」/「새벽 2시 넘어 자는 날이」/「많대요」 · '
           + '주석 「본문 46px … 1.5m 거리 가독 기준 · 어두운 배경으로 **술자리 조명** 반사 감소」. '
           + '동결 `:170` 의 **낭독 테스트**가 정확히 이 표면을 겨눈다(불변 6 당사자 노출 금지 동반). '
           + '술자리 전제는 불변 7(매운맛 모드 분리)과 같이 읽히는 자리다',
+        closedWhy: '★**자가 갈렸고 정본은 구간이다.** 니들 `자는 사람` 은 **`14g` 안에서 0회**(충족)인데 '
+          + '**전역 3회**(미충족)로 읽혔다 — 세 번은 `14b`·`14c`·`14e` 의 **새 문장** 「이 판은 늦게 **자는 사람**이 많아요」다. '
+          + '⇒ ★**다른 장의 글자로 이 장을 판정하지 않는다.** '
+          + '근거: **`0034` 조건 1ⓓ 가 `request-probe` 를 구간 계측으로 옮겼고 `0035` 가 앵커를 구간 한정으로 확정**했다 '
+          + '(계약 선언 = `tools/_scope-contract.mjs` `SCOPE_CONTRACT.canonical = 구간`). '
+          + '⚠️ **이 항목의 앵커는 산문(`큰 글씨 낭독 모드`)이라 등재부의 자동 계측은 전역으로 폴백한다** — '
+          + '그래서 `meterCheck`/`proseAnchorCensus` 가 **폴백이라고 같은 줄에 찍는다**. '
+          + '본체(46px 낭독의 당사자 사실)는 `RC12-3` 로 사라졌다(라벨 「이 판의 성향」 · 본문 「늦게 자는<br>사람이 많아요」)',
         closeWhen: { needle: '자는 사람', expect: 'absent', anchor: '큰 글씨 낭독 모드' } },
       { closed: false, root: 'L7-제목층-비유',
         note: '⑨ **L7 선제 등록어 `장` 이 주석층에 왔다** — 컴프 원문 「1회 = 다음 장, 되돌리기는 좌측 가장자리 스와이프」. '
@@ -744,27 +755,78 @@ export const CODE_CONFLICTS = Object.freeze([
   {
     art: 'engine/board.js (지목 카드 5종)',
     conflicts: [
-      /* ⓑ 프레임 판정 대기 — **판정은 감독**(조건 2 는 재료만 낸다). */
-      { closed: false, root: '엔진-지목카드-프레임미판정',
-        note: '② ★★**엔진이 이미 다섯 번 한 명을 지목한다**(2026-08-21 등재 · 지시 0068 §1ⓑ) — '
-          + '`mvp`·`leader`·`moodMaker`·`breaker`·`villain`. 컴프의 1/N 지목을 여섯 회차 다듬는 동안 '
-          + '**엔진 쪽은 아무 충돌도 안 들고 있었다**(등재부가 아트보드에만 매달려 있었다). '
-          + '근거 후보 — 동결 `:171` 「**중심 지목은 긍정 프레임 한정**」 · `:170` 「낭독 테스트 + spicy 게이트 승계」 · '
-          + '불변 6(당사자 노출 금지) · 불변 7(모드 분리). '
-          + '★**선정 규칙과 문구가 어긋나는 자리가 있다** — `breaker` 는 **페어 점수 합 최저 멤버**를 고르는데 '
-          + '문구는 전 셀이 긍정이다(「든든한 균형추」·「조용한 리듬 조절자」). `villain` 은 **최저 케미 페어**다. '
-          + '⚠️ **재료만 등재한다 — 판정은 감독**(보고 0069 §2 에 문구 전량·도달 경로).',
-        // ★`14f⑥` 선례 — 뜻은 기계가 못 본다. **판정 근거가 된 문자열이 그대로인가**만 대리로 본다.
-        closeWhenNone: '★**원리적으로 못 본다** — 「긍정 프레임인가」는 문자열이 아니라 뜻이다(`14f⑥` 와 같은 벽). '
-          + '판정은 **감독 몫**이고, 그때까지 이 칸은 「못 본다」를 든다. '
-          + '⚠️ **대리 지표조차 못 건다** — `14f` 는 판정 대상 문장이 **한 줄**이라 `proxy` 가 됐지만 '
-          + '여기는 **ko 72셀 · vi 34셀**이고 어느 셀이 판정 근거가 될지 판정 전에는 모른다. '
-          + '판정이 오면 그때 `standing.proxy` 를 건다',
+      /* ── ★감독 판정 도착(지시 0070 §1 · 2026-08-21). **다섯을 셋으로 가른다.** ──
+       *   ★★**물음이 바뀐 것이 이 판정의 본체다** — 「프레임이 부정인가」로 물으면 **다섯 다 통과**하고,
+       *   **「무엇을 근거로 이 사람을 골랐나」**로 물으면 둘이 안 통과한다.
+       *   ⇒ **결핍은 문구가 아니라 선정에 들어 있었다.** */
+      { closed: true, verdict: '통과(조건부)',
+        closedBy: '지시 0070 §1 (감독 판정 · 2026-08-21)',
+        root: '엔진-지목카드-프레임미판정',
+        note: '②-A **최고값 선정 3종 — `mvp`·`leader`·`moodMaker`**(합 최대 · 합 2위 · peak 최고). '
+          + '근거 ①동결 `:167` 의 G-5 ③중심 예시가 **「오늘 대화는 지훈님을 중심으로 흐를 가능성이 높아요」**로 '
+          + '**정본이 스스로 이름을 부른다** — 멤버 지목 자체를 금지하지 않는다. '
+          + '②`:171`①「**중심 지목은 긍정 프레임 한정**」에 닿고 **그 한정을 지킨다**(ko 48셀 전부 `tone: positive` · 실측). '
+          + '③불변 7 무관(`closeFriends` 무관 · 상시 노출).',
+        closedWhy: '지시 0070 §1 표 — 「동결 `:167` 이 긍정 프레임 중심 지목을 **명시 허용** · `:171`① 에 닿고 **한정을 지킨다**」 '
+          + '· 실측 뒷받침: `mvp`·`leader`·`moodMaker` **ko 각 16셀 전부 `tone: positive`**(보고 0069 §2-c 전문) '
+          + '· ★**`14f⑥` 와 같은 형태의 조건부 통과**라 `standing` 이 따라붙는다(아래)',
+        standing: {
+          condition: '최고값 선정 + 긍정 프레임 유지',
+          machine: 'part',
+          why: '★**두 절 중 하나만 기계가 본다.** '
+            + '**선정 축**(최고값인가)은 **코드 문자열로 볼 수 있다** — `sumById.get(m.id) > …` · `peakById` 내림차순. '
+            + '**프레임**(긍정인가)은 **뜻이라 못 본다**(`14f⑥` 와 같은 벽). '
+            + '⇒ 기계는 **선정 축만** 지키고, 프레임은 **대리 지표**(`tone` 값)로 본다. '
+            + '⚠️ `tone: positive` 는 **집필자가 붙인 라벨**이지 문장의 뜻이 아니다 — **좁힌 범위를 여기 적어 둔다**(상위 조항 ①).',
+          proxy: { file: 'content/ko/chemistry.json', rule: '`mvp`·`leader`·`moodMaker` 셀의 `tone` 이 전부 `positive`' },
+          selectionProxy: { file: 'engine/board.js', rule: '세 kind 가 **최대/2위/peak 최고**로 고른다(최저 정렬 금지)' },
+        } },
+
+      /* ── ★**충돌 확정 2종** — `closeWhen` 을 **선정 축**으로 적는다(문구가 아니다). ── */
+      { closed: false, root: '지목-선정축-결핍',
+        note: '②-B ★**`breaker` — 페어합 최저 멤버를 고른다**(`engine/board.js:217-221`). '
+          + '`:171`②「**결핍을 사람 탓으로 프레이밍 금지**」에 닿는다. '
+          + '★**문구는 결핍을 말하지 않는데 고르는 자가 결핍이다** — ko 16셀 전부 `tone: positive` 이고 '
+          + '「든든한 균형추」·「조용한 리듬 조절자」다. **반복하면 같은 사람이 계속 뽑힌다.** '
+          + '★★**문구가 이미 답을 말하고 있다** — 「균형추」·「리듬 조절자」가 가리키는 것은 **최저합이 아니라 고른 분포**다. '
+          + '⇒ **규칙이 문구를 못 따라갔다**(지시 0070 §1). 고칠 방향 = **분산 최소**(설계·측정은 보고 0071 §2).',
+        // ★**선정 축으로 건다** — 문구가 바뀌어도 안 닫히고, 고르는 자가 바뀌어야 닫힌다.
+        closeWhen: { code: { file: 'engine/board.js', symbol: 'sumById', mode: 'notLowestPick',
+          marker: 'const breaker = [...members].sort((a, b) => {\n      const d = sumById.get(a.id) - sumById.get(b.id);' } },
+        selectionAxis: '페어합 **최저** — 오름차순 정렬의 첫 원소',
+        fixDirection: '분산 최소(자기 페어 점수의 분산이 가장 작은 멤버) — 문구 「균형추」와 같은 뜻' },
+
+      { closed: false, root: '지목-선정축-결핍',
+        note: '②-C ★**`villain` — 최저 케미 페어 2명을 고른다**(`engine/board.js:191-194` · `bottom = sorted[끝]`). '
+          + '`breaker` 와 같은 축이고 **더 무겁다**: 이름으로 **「빌런」·「사고(?) 담당」·「불 지르는 역할」** · '
+          + '`tone: spicy` **8/8**(ko) · 대상이 **1명이 아니라 2명**이다.',
+        closeWhen: { code: { file: 'engine/board.js', symbol: 'bottom', mode: 'notLowestPick',
+          marker: "addCard('villain', [byId.get(bottom.a.id), byId.get(bottom.b.id)], true);" } },
+        selectionAxis: '최저 점수 **페어** — 내림차순 정렬의 마지막 원소',
+        fixDirection: '보고 0071 §2ⓑ 에 후보 둘 이상 · **감독이 고른다**' },
+
+      /* ── ★★**축 하나 더 — 동의의 주체**(지시 0070 §1ⓒ · 불변 6·7). ── */
+      { closed: false, root: '옵트인-주체가-당사자가-아니다',
+        note: '②-D ★★**`villain` 의 옵트인을 호스트가 한다.** `closeFriends` 는 **호스트 대기실 토글**이고'
+          + '(`web/app.js:5759` · 기본 off 는 `web/app.js:5744` **리터럴**), '
+          + '**지목당하는 당사자는 그것이 켜졌는지 모른다.** 게스트에겐 토글이 없고 서버 방 플래그를 그대로 상속한다'
+          + '(`web/join.js:475-478`). '
+          + '⇒ 불변 6 「**당사자 노출 금지**」 · 불변 7 「**옵트아웃**」에 닿는다. '
+          + '★**동의의 주체가 대상이 아니면 그것은 게이트가 아니라 남의 결정이다**(지시 0070 §1). '
+          + '⚠️ **더 있다**(보고 0071 §3 실측): 전역 옵트아웃 `lumi:spicyOptOut` 은 **`web/app.js` 에서만 읽힌다** — '
+          + '`web/join.js` 는 `settingsStore` 를 **아예 import 하지 않는다.** '
+          + '**게스트가 자기 기기에서 매운맛을 꺼도 게스트 화면의 `villain` 은 안 꺼진다.**',
+        closeWhenNone: '★**원리적으로 못 본다 — 지금은.** 「당사자가 동의했나」를 재려면 **동의 기록이 있어야** 하는데 '
+          + '참여 경로에 **동의 화면이 0개**다(실측 · 보고 0071 §3). 없는 것을 셀 수는 없다. '
+          + '⇒ 동의 경로가 생기면 그때 `closeWhen` 을 **동의 레코드 존재**로 건다. '
+          + '⚠️ **지금 걸 수 있는 것 하나는 있다** — `web/join.js` 가 `isSpicyOptedOut` 을 **부르는가**. '
+          + '그건 동의가 아니라 **거부의 존중**이라 축이 다르고, 감독 판정 전에 니들로 굳히지 않는다',
         material: {
           cells: { ko: 72, vi: 34 },
           reach: '**다섯 다 실제 화면에 렌더된다**(`web/boardView.js:493-506` · kind 필터 **없음**). '
             + '`villain` 만 `closeFriends` 게이트(호스트 토글 · 기본 off = `web/app.js:5744` 리터럴)',
           share: '**다섯 다 개별 공유 카드 헤드라인이 된다**(`engine/board.js:108` `shareable:true` 무조건 · `web/share.js:57`)',
+          consentPath: '**없다** — `web/screens/join-form.js` 는 `code`·`birth`·`nickname` 만 받는다(동의 문자열 0 · 실측)',
         } },
     ],
   },
@@ -1172,6 +1234,19 @@ export function evalCodeRule(c, readFile = defaultReadFile) {
    *   ★**규칙이 있는 것과 규칙이 적용되는 것은 다르다.** `export` 를 보는 위 경로로는
    *   「모듈은 있는데 아무도 안 부른다」를 **영원히 초록으로** 읽는다.
    *   ⚠️ **문자열로 본다** — 별칭 import(`import { x as y }`)나 동적 호출은 **못 본다**(좁힌 범위를 적어 둔다). */
+  /* ★`mode:'notLowestPick'` — **선정 축**으로 건 조건(2026-08-21 · 지시 0070 조건 1ⓑ).
+   *   ★**문구가 아니라 고르는 자를 본다.** 문구를 아무리 긍정으로 바꿔도 이 조건은 안 닫히고,
+   *   **최저를 고르는 그 줄이 사라져야** 닫힌다.
+   *   ⚠️ **문자열 일치로 본다** — 같은 뜻의 다른 표현으로 다시 쓰면 **닫힌 것으로 오독**한다.
+   *      그래서 `marker` 에 **그 줄을 통째로** 적어 둔다(리팩터로 줄이 바뀌면 여기서 갈린다 →
+   *      「닫혔다」가 아니라 **「선언을 다시 보라」**는 신호로 읽어야 한다). */
+  if (c.mode === 'notLowestPick') {
+    if (!c.marker) return miss('`notLowestPick` 인데 `marker`(그 줄)가 없다 — 무엇이 사라져야 닫히는지 모른다');
+    const still = src.includes(c.marker);
+    return still
+      ? miss(`${c.file} 이 여전히 **최저를 고른다** — 문구가 아니라 그 줄이 사라져야 닫힌다`)
+      : { ok: true, why: `${c.file} 에서 최저 선정 줄이 사라졌다 — ⚠️**리팩터로 줄만 바뀐 것일 수 있다**(선언 재확인)` };
+  }
   if (c.mode === 'called') {
     const called = new RegExp(`\\b${c.symbol}\\s*\\(`).test(src);
     return called
@@ -1203,6 +1278,9 @@ export function evalCloseWhenAll(all, live, readFile = defaultReadFile) {
 }
 
 /* ── ★계측 경로 갈림 (2026-08-21 신설 · 지시 0068 조건 1ⓓ 가 실측으로 드러냈다) ──
+ * ★**계약은 `tools/_scope-contract.mjs` `SCOPE_CONTRACT` 한 곳이 든다**(2026-08-21 · 지시 0070 조건 3ⓐ).
+ *   `canonical: '구간'` · `fallback: '전역'` · **폴백 값을 판정에 쓸 때는 폴백이라고 같은 줄에 적는다.**
+ *
  * ★★**같은 모양의 선언을 두 도구가 다른 자로 잰다.**
  *   `request-probe` 는 `0034 조건 1ⓓ` 로 **구간 계측**으로 옮겼다 — 「선언이 `anchor + needle` 로 생겼으면
  *   읽는 사람은 「그 아트보드 안의 니들」로 읽는다」. **충돌 등재부는 그 변경을 못 받았다.**
@@ -1228,8 +1306,39 @@ export function meterCheck(k, art, live) {
   return { art, needle: k.closeWhen.needle, expect: k.closeWhen.expect,
     globalCount: g.count, scopedCount: scoped, globalOk: g.ok, scopedOk,
     anchor: k.closeWhen.anchor || null,
-    why: `앵커가 산문(\`${k.closeWhen.anchor}\`)이라 구간을 못 잡아 **전역으로 폴백**했다 — `
+    why: `앵커가 산문(\`${k.closeWhen.anchor}\`)이라 구간을 못 잡아 **${SCOPE_CONTRACT.fallback}으로 폴백**했다`
+      + `(정본은 \`${SCOPE_CONTRACT.canonical}\`) — `
       + `그 장 안에서는 ${scoped}회(${scopedOk ? '충족' : '미충족'}), 전역은 ${g.count}회(${g.ok ? '충족' : '미충족'})` };
+}
+
+/**
+ * ★**산문 앵커 전수**(2026-08-21 · 지시 0070 조건 3ⓑ) — **몇 개가 전역으로 폴백하나.**
+ *
+ * ⚠️ **고치지 않는다 — 목록만 낸다.** 산문 앵커를 id 앵커로 바꾸면 **판정이 뒤집히는 자리**가 생기고,
+ *   뒤집는 것은 감독 판정이다. 그래서 `flips`(뒤집히는 수)를 **같이** 낸다.
+ *
+ * ★닫힌 것도 센다 — **닫힌 판정이 폴백 값 위에 서 있었는지**가 물음이기 때문이다.
+ */
+export function proseAnchorCensus(rows, live, codeRows = CODE_CONFLICTS) {
+  const out = { total: 0, prose: 0, scoped: 0, noAnchor: 0, flips: [], items: [] };
+  for (const r of [...rows, ...codeRows]) {
+    for (const [i, k] of (r.conflicts || []).entries()) {
+      for (const cw of [k.closeWhen, ...(k.closeWhenAll || [])].filter((c) => c && c.needle)) {
+        out.total += 1;
+        if (!cw.anchor) { out.noAnchor += 1; continue; }
+        if (anchorScopes(cw.anchor)) { out.scoped += 1; continue; }
+        out.prose += 1;
+        const byArt = scopedCountOf(live, `id="${r.art}"`, cw.needle);
+        const g = evalCloseWhen(cw, live);
+        const sOk = byArt === null ? null : (cw.expect === 'absent' ? byArt === 0 : byArt > 0);
+        const row = { art: r.art, idx: i, closed: !!k.closed, needle: cw.needle, anchor: cw.anchor,
+          globalCount: g.count, globalOk: g.ok, scopedCount: byArt, scopedOk: sOk };
+        out.items.push(row);
+        if (sOk !== null && sOk !== g.ok) out.flips.push(row);
+      }
+    }
+  }
+  return out;
 }
 
 /**
@@ -1983,8 +2092,11 @@ if (isMain(import.meta.url)) {
   console.log(`    코드 충돌 ${CODE_CONFLICTS.reduce((n, r) => n + r.conflicts.length, 0)}건`
     + ` · **잠복 ${cw.dormant.length}**(위험 등재 · 아직 발화 안 함)`);
   for (const d of cw.dormant) console.log(`    ○ ${d.art} — ${d.why} · 지금: ${d.blocked}`);
-  console.log(`    계측 경로 갈림 ${cw.meterDiverges.length}건`
-    + `${cw.meterDiverges.length ? ' — ★**전역 폴백이 판정에 쓰이고 있다**(앵커가 산문이라 구간을 못 잡는다)' : ''}`);
+  // ★**정본은 구간**(`SCOPE_CONTRACT`) — 산문 앵커는 구간을 **모르므로** 전역으로 폴백한다. **폴백을 찍는다.**
+  const pa = proseAnchorCensus(rows, live);
+  console.log(`    계측 구간 — 정본 **${SCOPE_CONTRACT.canonical}** · 니들 ${pa.total}건 중`
+    + ` **산문 앵커 ${pa.prose}**(전역 폴백) · id 앵커 ${pa.scoped} · 앵커 없음 ${pa.noAnchor}`
+    + ` · ★**폴백 때문에 판정이 갈리는 것 ${pa.flips.length}**`);
   for (const d of cw.meterDiverges) console.log(`    ⚖ ${d.art} "${d.needle}" ${d.expect} · ${d.why}`);
   console.log(`아트보드 ${rows.length} — 구현됨 ${c['구현됨(미러)'] + c['구현됨(선언)']}(미러 ${c['구현됨(미러)']} · 선언 ${c['구현됨(선언)']}) · 미이식 ${c['미이식']} · 미구현(E버킷) ${c['미구현']}`
     + ` · superseded ${c['superseded']} · 비화면 ${c['비화면']}`);
