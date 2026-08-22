@@ -27,6 +27,7 @@ import { isMain } from './_is-main.mjs';
 import { slice as artboardSlice } from './comp-artboard-slice.mjs';
 import { demoNames } from './_comp-names.mjs';
 import { exclusionWarn, formatExclusion } from './_exclusion-warn.mjs';
+import { ARTBOARD_ID_BODY, badgeIdentity } from './comp-mirror-diff.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 export const SNAPSHOT = '_comp-import/live-Yeona-Redesign.dc.html';
@@ -369,7 +370,26 @@ export function probe(src, requests = REQUESTS) {
  * 시작하므로 「다음 배지까지」가 그 아트보드의 몸이다(`comp-mirror-diff.extractArtboard` 와 같은 관념).
  * ⚠️ **앵커가 아트보드 id 가 아니면 구간을 못 잡는다** → `scopedCount = null`(추측으로 채우지 않는다).
  */
-export const ANCHOR_ID_RE = /id="(\d+[a-z]+\d*)"/;
+/* ★★**문법을 여기서 만들지 않는다** — `comp-mirror-diff` 의 정본에서 조립한다
+ *   (2026-08-22 · 지시 0078 조건 2ⓑ). 앞 판은 **자기 사본**을 들고 있었고,
+ *   `0077` 이 정본만 넓히자 **이쪽은 좁은 채로 조용히 남았다** — `5b-2` 를 앵커로 주면
+ *   `5b` 까지만 물어 **엉뚱한 구간**을 낸다. ★같은 문법은 **한 곳에서만** 판다. */
+export const ANCHOR_ID_RE = new RegExp(`id="(${ARTBOARD_ID_BODY})"`);
+
+/**
+ * ★★**항등 짝**(2026-08-22 · 지시 0078 조건 2ⓑ) — **문법을 넓히면 대조 축을 같이 둔다.**
+ *
+ * `0077` 의 교훈: 도구 하나는 **「`5b-2` 가 없다」고 단정**했고, 같은 판에서 항등 검사는
+ * **span id 73 ↔ 문법 71** 로 **두 수가 다르다**고 말했다. ★**단정한 축은 틀렸고
+ * 대조한 축은 틀려도 말해 줬다.** 이 파일도 아트보드 문법으로 구간을 자르므로 **같은 짝**을 갖는다.
+ *
+ * ⚠️ 이 함수는 **판정하지 않는다** — 두 수를 나란히 낼 뿐이다. 갈리면 부르는 쪽이 FAIL 을 낸다.
+ * @returns {{spanIds:number, matched:number, ok:boolean}} 배지 span 개수 ↔ 문법이 문 개수
+ */
+export function anchorGrammarIdentity(src) {
+  const b = badgeIdentity(src);
+  return { spanIds: b.spanIds, matched: b.matched, ok: b.spanIds === b.matched };
+}
 
 /** 앵커 다음에 오는 아트보드 배지의 위치. 없으면 문서 끝. */
 export function anchorSpan(src, anchor) {
@@ -389,7 +409,8 @@ export function anchorSpan(src, anchor) {
     if (segAt >= 0) return { start: at, end: segAt + seg.html.length };
   }
   const rest = src.slice(at + anchor.length);
-  const m = rest.match(/<span id="\d+[a-z]+\d*"/);
+  // ★정본 문법에서 조립(위 `ANCHOR_ID_RE` 와 같은 이유 — 사본을 두지 않는다).
+  const m = rest.match(new RegExp(`<span id="${ARTBOARD_ID_BODY}"`));
   const end = m ? at + anchor.length + m.index : src.length;
   return { start: at, end };
 }

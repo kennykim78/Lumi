@@ -9,7 +9,8 @@ import { dirname, join, normalize } from 'node:path';
 import { exclusionWarn } from './_exclusion-warn.mjs';
 import { probe, REQUESTS, SNAPSHOT, KINDS, kindCounts, awaitingReimport, kindRuleCoverage, RC2B_EVIDENCE,
   scopedCountOf, anchorSpan, scopeDivergence, needleHygiene,
-  isPending, activeOf, pendingOf } from './request-probe.mjs';
+  isPending, activeOf, pendingOf, anchorGrammarIdentity, ANCHOR_ID_RE } from './request-probe.mjs';
+import { ARTBOARD_ID_BODY } from './comp-mirror-diff.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const P = join(ROOT, SNAPSHOT);
@@ -277,7 +278,8 @@ test('N2 구간은 다음 아트보드 배지에서 끊긴다 — 못 잡으면 
   const span = anchorSpan(src, 'id="6h"');
   assert.ok(span && span.end > span.start);
   // 구간 안에 다음 아트보드 배지가 없어야 한다(끊는 지점이 맞는지의 반증).
-  assert.equal(/<span id="\d+[a-z]+\d*"/.test(src.slice(span.start + 10, span.end)), false);
+  // ★**정본 문법으로 잰다** — 여기에 사본을 박아 두면 정본이 넓어져도 이 반증만 좁은 채 남는다.
+  assert.equal(new RegExp(`<span id="${ARTBOARD_ID_BODY}"`).test(src.slice(span.start + 10, span.end)), false);
   // 아트보드 id 형태가 아닌 앵커 → 구간을 모른다 → null(전역으로 폴백하되 그 사실을 meter 가 든다).
   assert.equal(anchorSpan(src, 'prefers-reduced-motion'), null);
   assert.equal(scopedCountOf(src, 'prefers-reduced-motion', '없는것'), null);
@@ -378,4 +380,48 @@ test('E3 exclude 보유 등재가 0 이면 「제외 적용 0」은 **선언된 
   assert.match(w.why, /면제/);
   // 등재가 다시 exclude 를 가지면 면제가 거짓이 된다(조건부라는 것의 잠금).
   assert.equal(exclusionWarn('t', 0, { expectZero: false }).level, 'warn');
+});
+
+/* ★★**문법 좁힘 방지**(2026-08-22 · 지시 0078 조건 2ⓒⓓ).
+ *
+ * 이 파일은 앵커에서 **아트보드 구간**을 자른다 — 그 문법이 좁으면 `5b-2` 를 앵커로 준 니들이
+ * **엉뚱한 구간**(`5b` 까지)을 세고, 그 수를 근거로 판정이 선다. ★**조용한 오답**이다.
+ * `0077` 은 정본(`ARTBOARD_ID_RE`)만 넓혔고 **이 파일의 사본은 좁은 채 남아 있었다.** */
+test('G1 ★앵커 문법이 하이픈 파생 id 를 문다 — `5b-2`·`14c-2` 를 직접 단언', () => {
+  for (const id of ['5b-2', '14c-2', '8c2', '3d']) {
+    const m = ANCHOR_ID_RE.exec(`id="${id}"`);
+    assert.ok(m, `${id}: 앵커 문법이 물지 못한다`);
+    assert.equal(m[1], id, `${id}: 부분만 물었다(${m[1]}) — 부분 매치가 정확히 그 결함이었다`);
+  }
+});
+
+test('G2 ★문법은 정본에서 조립한다 — 사본을 박으면 한쪽만 넓어진다', () => {
+  assert.equal(ANCHOR_ID_RE.source, `id="(${ARTBOARD_ID_BODY})"`,
+    '정본에서 조립하지 않으면 정본이 넓어져도 이 파일은 좁은 채 남는다');
+});
+
+test('G3 뮤테이션 — 문법을 도로 좁히면 `5b-2` 를 **아예 못 문다**', { skip: MISSING }, () => {
+  /* 옛 문법 재현(하이픈 미포함). 이것이 **실제로 틀리는지** 보이고서야 위 잠금이 뜻을 갖는다.
+   *
+   * ⚠️★**내가 예상한 실패 모양이 틀렸다.** 「`5b` 까지만 물어 구간이 어긋난다」로 썼는데
+   *   재 보니 **매치 자체가 없다** — 닫는 따옴표가 `-2"` 앞에 안 오기 때문이다.
+   *   ⇒ 실제 증상은 **틀린 수**가 아니라 **「그런 앵커는 없다」**(→ `anchorSpan` null → 전역 폴백).
+   *   ★그리고 그것이 `0077` 에서 도구가 「`5b-2` 가 없다」고 **단정한** 바로 그 경로다.
+   *   **예상한 고장 모양을 검증 없이 적으면 그 자체가 조용한 오답이다.** */
+  const narrow = /id="(\d+[a-z]+\d*)"/;
+  assert.equal(narrow.exec('id="5b-2"'), null, '옛 문법은 하이픈 파생 id 를 아예 못 문다');
+  assert.equal(narrow.exec('id="14c-2"'), null);
+  // 대조 — 하이픈 없는 형태는 옛 문법도 문다(그래서 71 개는 정상으로 보였다).
+  assert.equal((narrow.exec('id="8c2"') || [])[1], '8c2');
+  // 현행 문법은 둘 다 문다.
+  assert.equal(ANCHOR_ID_RE.exec('id="5b-2"')[1], '5b-2');
+});
+
+test('G4 ★항등 짝이 붙어 있다 — 두 수를 대조한다(단정하지 않는다)', { skip: MISSING }, () => {
+  const src = readFileSync(P, 'utf8');
+  const id = anchorGrammarIdentity(src);
+  assert.equal(id.spanIds, id.matched,
+    `배지 span ${id.spanIds} ↔ 문법 일치 ${id.matched} — 갈리면 문법이 좁거나 새 형태가 왔다`);
+  assert.ok(id.spanIds > 0, '표본이 0 이면 이 대조는 아무것도 안 말한다');
+  assert.equal(id.ok, true);
 });

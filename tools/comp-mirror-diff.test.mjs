@@ -14,14 +14,17 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { extractArtboard, mapRows, MARGIN_WARN } from './comp-mirror-diff.mjs';
+import { extractArtboard, mapRows, MARGIN_WARN, artboardIds } from './comp-mirror-diff.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE_PATH = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
 
 let live = '';
 try { live = readFileSync(LIVE_PATH, 'utf8'); } catch { /* 임포트 미보유 환경(CI)에서는 스킵 */ }
-const ids = live ? [...live.matchAll(/<span id="(\d+[a-z])"/g)].map((m) => m[1]) : [];
+/* ★**정본에서 얻는다**(2026-08-22 · 지시 0078 조건 2). 앞 판은 `/<span id="(\d+[a-z])"/` 라는
+ *   **사본**이었고 — 정본보다도 좁아서 `8c2` 조차 못 물었다 — 이 파일의 순회가 **조용히 일부만** 돌았다.
+ *   ★같은 문법의 사본은 **넓힐 때 같이 안 넓혀진다.** 사본을 없앤다. */
+const ids = live ? artboardIds(live) : [];
 
 /** 균형 잡힌 닫힘까지 잘라 요소 하나를 통째로 얻는다. */
 function sliceElement(src, start) {

@@ -1,0 +1,274 @@
+/**
+ * ★★**문법이 좁은 자리 전수** (2026-08-22 · 지시 `0078` 조건 2).
+ *
+ * ★**왜** — 아트보드 id 문법이 **두 번** 좁았다:
+ *   ① `8c2`(끝자리 숫자) ② `5b-2`·`14c-2`(하이픈 파생). 두 번 다 **도착한 것을 못 봤고**,
+ *   두 번 다 **「없다」로 보고**했다. 세 번째를 막으려면 **발현을 기다리지 말고 목록을 먼저 만든다**
+ *   (`CLAUDE.md` 실행 규칙 4 — 「비결정 소스는 전수 목록을 먼저 만든다」의 문법 판본).
+ *
+ * ⚠️ **이 도구가 보는 것 / 안 보는 것** — 관측 대상을 적는다(상위 조항):
+ *   - **본다**: 소스에 리터럴로 쓰인 정규식 중 **식별자를 무는 문자 클래스**가
+ *     하이픈·두 자리 숫자·대문자·밑줄·유니코드를 **무는지**를 **실제로 대 봐서** 판정한다.
+ *   - **안 본다**: 런타임에 조립되는 정규식(`new RegExp(변수)`) · 문자열 `includes`/`split` 파싱 ·
+ *     그 문법이 **실제로 무엇을 만나는지**(만날 일 없는 좁음은 결함이 아니다 — 그래서 **위험도를 안 매긴다**).
+ *   ★**「목록에 없다」와 「안전하다」는 다르다.** 이 파일은 **목록**이지 **판정**이 아니다.
+ */
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize, relative } from 'node:path';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+
+/** 훑는 곳 — 발주가 지목한 셋(`tools/`·`.claude/`·`web/`). */
+export const SCAN_DIRS = Object.freeze(['tools', '.claude', 'web']);
+
+/**
+ * ★★**식별자 종류를 등재한다 — 「아무 정규식」이 아니라 「이 이름을 무는 정규식」을 찾는다.**
+ *
+ * ⚠️ 첫 판은 **너무 넓었다**: 「수량자 붙은 문자 클래스」를 전부 식별자 문법으로 봐서
+ *   `\d{4}`(회차 번호)·`[0-9a-f]{8,}`(sha)·날짜까지 **145건**이 걸렸다. 그것들은
+ *   **하이픈을 못 무는 게 맞다**(고정 형식이라 새 형태가 안 생긴다).
+ *   ★**목록이 넓어도 쓸모를 잃는다** — 좁아서 못 보는 것과 **대칭인 실패**다.
+ *
+ * ⇒ **종류를 이름으로 등재하고 표본을 붙인다.** 판정은 「그 정규식이 **쉬운 표본은 물면서
+ *   까다로운 표본을 못 무는가**」다 — 그러면 **그 종류를 다루려던 문법**이라는 근거가 생긴다.
+ * ★**표본은 실물이다** — 상상한 형태가 아니라 **실제로 존재하거나 도착한 것**만 적는다.
+ */
+export const ID_KINDS = Object.freeze([
+  {
+    id: 'artboard', what: '아트보드 id',
+    easy: ['3d', '8a'],
+    hard: [
+      { v: '8c2', why: '끝자리 숫자 — **2026-08 첫 번째 좁음**' },
+      { v: '5b-2', why: '하이픈 파생 — **두 번째 좁음**(RC13 도착)' },
+      { v: '14c-2', why: '두 자리 + 하이픈(예측 밖 도착)' },
+    ],
+  },
+  {
+    id: 'i18nKey', what: 'i18n 키 경로',
+    easy: ['board', 'title'],
+    hard: [
+      { v: 'board.emptySlot.title', why: '중첩 — 점을 못 물면 최상위만 본다' },
+      { v: 'card.moodMaker', why: '카멜케이스 — 대문자를 못 물면 잘린다' },
+    ],
+  },
+  {
+    id: 'contentId', what: '콘텐츠 셀 id',
+    easy: ['c_best'],
+    hard: [
+      { v: 'c_moodMaker_pos_01', why: '밑줄 + 대문자 + 두 자리' },
+      { v: 'c_villain_spicy_10', why: '두 자리 끝번호' },
+    ],
+  },
+  {
+    id: 'needle', what: '니들/요청 id',
+    easy: ['RC1'],
+    hard: [
+      { v: 'RC8-3', why: '하이픈 파생 — 아트보드와 **같은 형태의 좁음**' },
+      { v: 'RC14', why: '두 자리 — 니들이 10 을 넘긴 뒤로 실물이다' },
+      { v: 'D0001', why: '접두 문자 + 네 자리(감독 발급)' },
+    ],
+  },
+  {
+    id: 'cardKind', what: '보드 카드 kind',
+    easy: ['mvp', 'game'],
+    hard: [
+      { v: 'moodMaker', why: '카멜케이스 — 소문자만 무는 문법이 `mood` 까지만 문다' },
+      { v: 'missionPair', why: '카멜케이스 — 같은 형태(P8 미션 카드)' },
+    ],
+  },
+]);
+
+/** 축 이름만 쓰는 곳을 위한 평면 목록. */
+export const PROBES = Object.freeze(ID_KINDS.map((k) => ({ id: k.id, what: k.what })));
+
+/**
+ * 소스에서 **리터럴 정규식**을 뽑는다.
+ * ⚠️ 이 추출기 자신이 **문자열을 구조로 해석하는 코드**다(`CLAUDE.md` 규율) —
+ *   그래서 **완전 파싱을 시도하지 않고**, 못 읽은 것은 **세어서 보고**한다(추측으로 채우지 않는다).
+ */
+export function literalRegexes(src) {
+  const out = [];
+  let skipped = 0;
+  const lines = src.split('\n');
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    // 주석 줄은 건너뛴다 — 설명 속 정규식은 코드가 아니다.
+    if (/^\s*(\/\/|\*|\/\*)/.test(line)) continue;
+    for (const m of line.matchAll(/\/((?:[^/\\\n[]|\\.|\[(?:[^\]\\]|\\.)*\])+)\/([gimsuyd]*)/g)) {
+      const body = m[1];
+      // 나눗셈·URL 오검출을 최소로 — 문자 클래스나 수량자가 있어야 정규식으로 친다.
+      if (!/[[\\+*{?]/.test(body)) { skipped += 1; continue; }
+      out.push({ line: i + 1, body, flags: m[2] });
+    }
+  }
+  return { out, skipped };
+}
+
+/**
+ * ★**표본을 감싸는 맥락** — 정규식이 주변 문자를 요구하면 **맨 표본으로는 못 잰다.**
+ *   실측: `request-probe.mjs` 의 `/id="(\d+[a-z]+\d*)"/` 는 `id="` 를 요구해서
+ *   첫 판 인구조사가 **그 자리를 통째로 놓쳤다** — ★**재려는 대상보다 잣대가 좁았다**(같은 병).
+ */
+const CONTEXTS = Object.freeze([
+  (s) => s,
+  (s) => `id="${s}"`,
+  (s) => `"${s}"`,
+  (s) => `<span id="${s}">`,
+  (s) => ` ${s} `,
+]);
+
+/** 정규식이 표본을 **어떤 맥락에서든** 무는가. 못 컴파일하면 `null`(모른다 — 추측 금지). */
+export function bites(body, flags, sample) {
+  let re;
+  try { re = new RegExp(body, flags.replace(/[gy]/g, '')); } catch { return null; }
+  for (const wrap of CONTEXTS) {
+    const m = re.exec(wrap(sample));
+    if (!m) continue;
+    // ★**부분만 문 것을 「물었다」로 치지 않는다** — `5b-2` 에서 `5b` 만 무는 것이 정확히 그 결함이었다.
+    //   캡처가 있으면 첫 캡처를, 없으면 매치 전체를 본다.
+    const got = m[1] !== undefined ? m[1] : m[0];
+    if (got === sample || got.includes(sample)) return true;
+  }
+  return false;
+}
+
+/**
+ * 한 정규식이 **어떤 식별자 종류를 다루려던 것인지** 표본으로 추정하고,
+ * 그 종류의 **까다로운 표본을 못 무는지** 본다.
+ *
+ * ★판정 규칙: **쉬운 표본을 하나라도 물면** 그 종류를 다루는 문법으로 본다.
+ *   그중 **까다로운 표본을 못 무는 것**만 목록에 올린다.
+ * ⚠️ 이 추정은 **틀릴 수 있다**(우연히 무는 정규식). 그래서 **위험도를 안 매기고 목록만** 낸다.
+ */
+export function classifyRegex(body, flags = '') {
+  const hits = [];
+  for (const kind of ID_KINDS) {
+    const knowsEasy = kind.easy.some((s) => bites(body, flags, s) === true);
+    if (!knowsEasy) continue;
+    const missed = kind.hard.filter((h) => bites(body, flags, h.v) !== true);
+    if (missed.length) hits.push({ kind: kind.id, what: kind.what, missed });
+  }
+  return hits.length ? hits : null;
+}
+
+const walk = (dir, out = []) => {
+  for (const name of readdirSync(dir)) {
+    if (name === 'node_modules' || name === '.git') continue;
+    const p = join(dir, name);
+    const st = statSync(p);
+    if (st.isDirectory()) walk(p, out);
+    else if (/\.(mjs|js)$/.test(name) && !/\.static\.js$/.test(name)) out.push(p);
+  }
+  return out;
+};
+
+/** 전수. 반환은 **목록**이다 — 위험도를 매기지 않는다(만날 일 없는 좁음은 결함이 아니다). */
+export function census(dirs = SCAN_DIRS) {
+  const rows = [];
+  let files = 0, regexes = 0, unparsed = 0;
+  for (const d of dirs) {
+    let list = [];
+    try { list = walk(join(ROOT, d)); } catch { continue; }
+    for (const f of list) {
+      files += 1;
+      const { out, skipped } = literalRegexes(readFileSync(f, 'utf8'));
+      unparsed += skipped;
+      for (const r of out) {
+        regexes += 1;
+        const hits = classifyRegex(r.body, r.flags);
+        if (hits) {
+          rows.push({ file: relative(ROOT, f).replace(/\\/g, '/'), line: r.line, body: r.body, hits });
+        }
+      }
+    }
+  }
+  return { rows, files, regexes, unparsed };
+}
+
+/**
+ * ★**항등 짝**(조건 2ⓑ) — 문법을 넓히면 **두 수를 대조하는 축**이 같이 있어야 한다.
+ *   `0077` 이 그 실물이다: `badgeIdentity` 가 **span id 73 ↔ 문법 71** 로 차이를 냈고,
+ *   ★**단정한 축은 틀렸고 대조한 축은 틀려도 말해 줬다.**
+ *   ⇒ 식별자 문법마다 **짝이 있는지**를 등재한다. 없으면 **없다고 적는다**(고치는 건 별건).
+ */
+export const IDENTITY_PAIRS = Object.freeze([
+  {
+    grammar: 'tools/comp-mirror-diff.mjs ARTBOARD_ID_RE',
+    pair: 'badgeIdentity() — `<span id=` 개수 ↔ 문법 일치 개수',
+    has: true,
+    note: '★두 수가 갈리면 즉시 FAIL(`comp-coverage-matrix` 가 든다). 이 짝이 `5b-2` 를 잡았다',
+  },
+  {
+    grammar: 'tools/request-probe.mjs ANCHOR_ID_RE (+ anchorSpan 배지 문법)',
+    pair: 'anchorGrammarIdentity() — 같은 두 수를 이 파일에서도 낸다(유닛 `G4`)',
+    has: true,
+    note: '★앞 판엔 짝이 **없었고** 문법도 **사본**이었다 — `0077` 이 정본만 넓히자 '
+      + '이쪽은 좁은 채 조용했다. 이제 `ARTBOARD_ID_BODY` 에서 **조립**한다(사본 0)',
+  },
+]);
+
+/**
+ * ★**오탐 등재** — 목록에 올랐지만 **다른 종류를 다루는 문법**으로 확인된 자리.
+ *   ★**세고 적는다**(면제·예외는 전부 같은 계열이다 — `CLAUDE.md` 실행 규칙 5).
+ *   ⚠️ 자동 추론은 「쉬운 표본을 문다」로 종류를 짐작하므로 **우연히 무는 것**을 못 가른다.
+ *   그 한계를 숨기지 않고 **읽어서 확인한 것만** 여기 적는다.
+ */
+export const CONFIRMED_FALSE_POSITIVES = Object.freeze([
+  { at: 'tools/citation-deps.mjs:57', why: '`isNumeric` — **낱말 토큰**이 숫자로 시작하나(`3명`). 아트보드 문법이 아니다' },
+  { at: 'tools/_comp-names.mjs:28', why: '`tokenize` — 한글·영숫자 **낱말 쪼개기**. id 를 무는 자리가 아니다' },
+  { at: 'tools/render-coverage.test.mjs:51', why: '**라우트 이름** 문법(`#/people` 계열) — i18n 키·카드 kind 가 아니다' },
+  { at: '.claude/skills/lumi-qa/qa-gate.mjs:784', why: '따옴표 리터럴 껍데기 문법 — 니들 id 를 무는 자리가 아니다' },
+  { at: 'web/landing.js:27', why: '**방 코드** 문법 — 혼동 문자(`i·l·o·u`)를 **일부러** 뺐다. 좁은 게 설계다' },
+  { at: '.claude/skills/lumi-qa/golden-lint.mjs:512', why: 'i18n 키 추출 — 니들 id(`RC8-3`)는 여기 올 일이 없다' },
+]);
+
+/**
+ * ★**일부러 좁은 자리** — 뮤테이션 대조군은 **옛 문법을 그대로 들고 있어야** 한다.
+ *   ★**「좁다」와 「좁혀 두었다」를 가른다**(「없다」와 「못 봤다」를 가르는 것과 같은 계열).
+ *   등재하지 않으면 다음 사람이 **대조군을 고쳐 버려** 뮤테이션이 죽는다.
+ */
+export const INTENTIONAL_NARROW = Object.freeze([
+  { at: 'tools/comp-artboard-slice.test.mjs:30', why: '`oldSlice` — `0055 §A-3` 옛 규칙 재현(대조군). **되살리려는 게 아니라 대조하려는 것**' },
+  { at: 'tools/request-probe.test.mjs:411', why: '`G3` 뮤테이션 — 옛 앵커 문법이 `5b-2` 를 **아예 못 문다**는 것을 보이는 대조군' },
+]);
+
+if (process.argv[1] && process.argv[1].endsWith('narrow-grammar.mjs')) {
+  const { rows, files, regexes, unparsed } = census();
+  console.log('\n=== 문법이 좁은 자리 — 전수 목록(지시 0078 조건 2ⓐ) ===\n');
+  console.log(`  훑은 파일 ${files} · 리터럴 정규식 ${regexes} · **정규식으로 안 센 조각 ${unparsed}**`
+    + '(수량자·클래스 없는 것 — 나눗셈/URL 오검출 회피)');
+  console.log(`  식별자 문법 중 **하나 이상의 축을 못 무는 것 ${rows.length}건**\n`);
+  const byKind = new Map(ID_KINDS.map((k) => [k.id, 0]));
+  for (const r of rows) for (const h of r.hits) byKind.set(h.kind, byKind.get(h.kind) + 1);
+  for (const k of ID_KINDS) {
+    const n = byKind.get(k.id);
+    console.log(`  ${k.what.padEnd(14)} 좁은 자리 ${String(n).padStart(2)}건`
+      + `   (표본 쉬움 ${k.easy.length} · 까다로움 ${k.hard.length})`);
+  }
+  console.log('\n  ── 자리별(파일:줄) ──');
+  for (const r of rows) {
+    console.log(`   ${r.file}:${r.line}`);
+    console.log(`      /${r.body.length > 76 ? `${r.body.slice(0, 76)}…` : r.body}/`);
+    for (const h of r.hits) {
+      console.log(`      ← ${h.what} — 못 뭄: ${h.missed.map((m) => `\`${m.v}\``).join(' · ')}`);
+      for (const m of h.missed) console.log(`           ${m.v} — ${m.why}`);
+    }
+  }
+  if (!rows.length) console.log('   (없음)');
+  console.log('\n  ── ★항등 짝(조건 2ⓑ) ──');
+  for (const p of IDENTITY_PAIRS) {
+    console.log(`   ${p.has ? '✔' : '✘'} ${p.grammar}`);
+    console.log(`      짝: ${p.pair}`);
+    console.log(`      ${p.note}`);
+  }
+  const fpAt = new Set([...CONFIRMED_FALSE_POSITIVES, ...INTENTIONAL_NARROW].map((f) => f.at));
+  const real = rows.filter((r) => !fpAt.has(`${r.file}:${r.line}`));
+  console.log(`\n  ── 오탐(읽어서 확인) ${CONFIRMED_FALSE_POSITIVES.length}건 ──`);
+  for (const f of CONFIRMED_FALSE_POSITIVES) console.log(`   ${f.at} — ${f.why}`);
+  console.log(`\n  ── ★일부러 좁은 자리(대조군) ${INTENTIONAL_NARROW.length}건 ──`);
+  for (const f of INTENTIONAL_NARROW) console.log(`   ${f.at} — ${f.why}`);
+  console.log(`\n  ⇒ **남는 진짜 좁음 ${real.length}건**: ${real.map((r) => `${r.file}:${r.line}`).join(' · ') || '없음'}`);
+  console.log('\n⚠️ **이것은 목록이지 판정이 아니다** — 만날 일 없는 좁음은 결함이 아니다.');
+  console.log('   ★그러나 **「목록에 없다」와 「안전하다」는 다르다.** 런타임 조립 정규식·문자열 파싱은 안 본다.\n');
+}

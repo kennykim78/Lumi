@@ -58,6 +58,13 @@ const TOKENS = join(ROOT, 'public', 'assets', 'tokens.css');
  *   (`0075` 의 `comp snapshot` 과 **같은 형태**: 「없다」와 「못 봤다」를 안 갈랐다).
  *   → `<span id=` 로 한정돼 있으므로 `<section id="turn-16">` 은 여전히 안 걸린다(확인함). */
 export const ARTBOARD_ID_RE = /<span id="(\d+[a-z]\d*(?:-\d+)?)"/g;
+/**
+ * ★**id 부분만** 떼어 낸 문법(2026-08-22 · 지시 0078 조건 2ⓑ).
+ *   `request-probe` 가 `<span id=` 없이 `id="…"` 만 보는 자리가 있어 **같은 문법을 따로 들고 있었고**,
+ *   `0077` 에서 `ARTBOARD_ID_RE` 만 넓혔더니 **그쪽은 여전히 좁은 채 조용했다.**
+ *   ★**같은 문법이 두 곳에 있으면 한쪽만 고쳐진다** — 그래서 **한 곳에서 판다.**
+ */
+export const ARTBOARD_ID_BODY = '\\d+[a-z]\\d*(?:-\\d+)?';
 /** 라이브에서 아트보드 배지 id 전수(등장 순서). */
 export function artboardIds(live) {
   return [...live.matchAll(new RegExp(ARTBOARD_ID_RE.source, 'g'))].map((m) => m[1]);
