@@ -50,7 +50,14 @@ const TOKENS = join(ROOT, 'public', 'assets', 'tokens.css');
  * 판정 근거(추측 아님): 배지 스팬(`ui-monospace…border-radius:999px`)을 전수로 뽑으면 **71개**이고
  *   `<span id=…>` 전체도 **71개**다 — 즉 span id 는 전부 배지다. 그중 옛 문법에 안 걸린 것이 8c2 하나.
  */
-export const ARTBOARD_ID_RE = /<span id="(\d+[a-z]\d*)"/g;
+/* ★★**두 번째로 문법이 좁았다**(2026-08-22 · 지시 0076 조건 1ⓒ 를 재다 나왔다).
+ *   앞 판은 `8c2` 의 **끝자리 숫자**를 못 봐서 넓혔다. 이번엔 **하이픈 파생 id** 다 —
+ *   `5b-2`(RC13 ③ 예측 자리)와 **`14c-2`(예측 밖)** 둘이 도착했는데 **문법이 못 봤다.**
+ *   실측: 배지 span id **73** 인데 옛 문법 매치 **71** — ★**항등이 깨진 자리에 새 아트보드가 있었다.**
+ *   ⚠️ 도구는 「`5b-2` 가 새 스냅샷에 없다」고 **단정**했다 — 있는 것을 없다고 말한 것이다
+ *   (`0075` 의 `comp snapshot` 과 **같은 형태**: 「없다」와 「못 봤다」를 안 갈랐다).
+ *   → `<span id=` 로 한정돼 있으므로 `<section id="turn-16">` 은 여전히 안 걸린다(확인함). */
+export const ARTBOARD_ID_RE = /<span id="(\d+[a-z]\d*(?:-\d+)?)"/g;
 /** 라이브에서 아트보드 배지 id 전수(등장 순서). */
 export function artboardIds(live) {
   return [...live.matchAll(new RegExp(ARTBOARD_ID_RE.source, 'g'))].map((m) => m[1]);

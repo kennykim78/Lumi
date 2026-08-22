@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { extractArtboard } from './comp-mirror-diff.mjs';
+import { extractArtboard, mapRows, MARGIN_WARN } from './comp-mirror-diff.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE_PATH = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
@@ -133,4 +133,28 @@ test('★뮤테이션 통제 — 주석 건너뛰기를 끄면 위 검증이 실
   const got = naive(live, '6h');
   assert.ok(/dashed/.test(got), '구 로직이 6h 에서 주석 블록을 집지 않는다 — 통제가 성립 안 함');
   assert.notEqual(got, extractArtboard(live, '6h'), '신·구 로직 결과가 같다면 이 테스트는 아무것도 안 지킨다');
+});
+
+/**
+ * ★★**매핑표의 「최선」은 측정이지 출처가 아니다** (2026-08-22 · RC13 도착이 드러냈다).
+ *
+ * `join-waiting.static.js` 는 **`5b` 에서 생성한 미러**다(출처 = 사실).
+ * 그런데 RC13 이 `5b` 에 블록 2개를 더하자 **미러가 낡아** `5b` 와의 유사도가 0.979 → **0.813** 으로 떨어졌고,
+ * 새로 온 `5b-2` 가 **0.823** 으로 **1% 차이**로 앞질렀다 ⇒ 표가 `5b` → `5b-2` 로 뒤집혔다.
+ *
+ * ★**뒤집힘의 원인은 미러가 낡은 것이지, 미러가 `5b-2` 를 그린 것이 아니다.**
+ *   같은 회차의 `comp-mirror-gen` T4 가 그 결손(`5b` 2건)을 수로 들고 있다 — **두 축이 같은 사실을 가리킨다.**
+ *
+ * ⚠️ 도구 자신이 `gap < MARGIN_WARN(0.20)` 을 **「모호 · 짐작 금지」**로 찍는다.
+ *   ⇒ **이 행을 판정 근거로 쓰지 마라.** 미러를 재생성하면(구현 회차) 뒤집힘은 저절로 풀린다.
+ *   여기서는 **그 사실이 조용히 사라지지 않게** 못 박는다 — 마진이 커지면(= 진짜로 갈렸으면) 여기서 터진다.
+ */
+test('★매핑표 — `5b-2` 뒤집힘은 **모호**하고, 원인은 미러가 낡은 것이다', { skip: !live }, () => {
+  const row = mapRows().find((r) => r.path.endsWith('join-waiting.static.js'));
+  assert.ok(row, '미러가 매핑 대상에서 사라졌다');
+  assert.equal(row.best, '5b-2');
+  assert.equal(row.runnerUp, '5b', '2위가 출처(`5b`)가 아니면 이 해석 자체가 무효다');
+  assert.ok(row.gap < MARGIN_WARN,
+    `마진 ${row.gap.toFixed(4)} 이 ${MARGIN_WARN} 이상이 됐다 — 「모호」가 아니게 됐으니 **해석을 다시 해라**`);
+  assert.ok(row.gap < 0.05, `마진 ${row.gap.toFixed(4)} — 1% 대의 뒤집힘이었다는 사실이 이 수에 걸려 있다`);
 });

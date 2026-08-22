@@ -111,7 +111,7 @@
   <div style="margin-bottom:36px;max-width:940px;">
     <div style="font-size:13px;font-weight:700;color:#C9843F;letter-spacing:0.04em;margin-bottom:10px;">케미 보드 · 여럿이 한 화면 · 낭독 가독성 우선 · 파티 게임 문법 허용</div>
     <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0 0 12px;color:#2B2A28;">판이 흘러가는 구조 — 열고, 뒤집고, 웃고, 접기</h2>
-    <div style="font-size:15px;color:#6E6A63;line-height:1.7;">본문 최소 15px·낭독 모드 44px 이상. 앱은 진행자일 뿐 대화에 끼어들지 않아요. — <a href="#14a">14a 3막·프로그레스·Secret Queue</a> · <a href="#14b">14b 플립 3박자</a> · <a href="#14c">14c Echo 캡션</a> · <a href="#14d">14d Event 카드</a> · <a href="#14e">14e Replay</a> · <a href="#14f">14f Completion·봉인</a> · <a href="#14g">14g 낭독 모드</a> · <a href="#14h">14h 로스터 배지</a></div>
+    <div style="font-size:15px;color:#6E6A63;line-height:1.7;">본문 최소 15px·낭독 모드 44px 이상. 앱은 진행자일 뿐 대화에 끼어들지 않아요. — <a href="#14a">14a 3막·프로그레스·Secret Queue</a> · <a href="#14b">14b 플립 3박자</a> · <a href="#14c">14c Echo 캡션</a> · <a href="#14c-2">14c-2 빈 자리 카드</a> · <a href="#14d">14d Event 카드</a> · <a href="#14e">14e Replay</a> · <a href="#14f">14f Completion·봉인</a> · <a href="#14g">14g 낭독 모드</a> · <a href="#14h">14h 로스터 배지</a></div>
   </div>
 
   <div style="display:flex;gap:52px;align-items:flex-start;flex-wrap:wrap;">
@@ -223,6 +223,26 @@
         </div>
       </div>
       <div style="width:430px;font-size:12px;color:#A6A199;line-height:1.6;">모달·배경 딤·버튼 없음 · 카드 밖 여백에 14px 뮤트 한 줄, 400ms 페이드인 · 다음 카드 넘기면 자동 소멸 · 답을 요구하지 않는 평서/의문 혼용</div>
+    </div>
+
+    <!-- 14c-2 빈 자리 카드 -->
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;"><span id="14c-2" style="font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;background:#C9843F;color:#FBFAF7;padding:3px 9px;border-radius:999px;">14c-2</span><span style="font-size:14px;color:#6E6A63;font-weight:500;">빈 자리 카드 · 후보 부족으로 건너뛴 자리</span></div>
+      <div style="width:430px;flex:none;background:#FBFAF7;border:1px solid #DED9D0;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;color:#2B2A28;">
+        <div style="padding:26px 24px 22px;display:flex;flex-direction:column;gap:18px;">
+          <div style="background:#FFFFFF;border:1.5px solid #C9843F;border-radius:26px;padding:26px 22px;text-align:center;">
+            <div style="font-size:13px;color:#96835F;font-weight:600;margin-bottom:10px;">3번째 카드</div>
+            <div style="font-size:24px;font-weight:600;line-height:1.45;letter-spacing:-0.02em;">오늘은 이 카드가 없어요</div>
+            <div style="font-size:14.5px;color:#6E6A63;margin-top:12px;line-height:1.6;">빠진 사람이 많은 날엔 건너뛰어요</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:9px;padding:0 4px;">
+            <span style="width:5px;height:5px;border-radius:50%;background:#D8D3C9;flex:none;"></span>
+            <span style="font-size:14px;color:#8C877F;flex:1;line-height:1.5;">다음으로 넘어가요</span>
+            <span style="font-size:12px;color:#A6A199;">탭하면 다음</span>
+          </div>
+        </div>
+      </div>
+      <div style="width:430px;font-size:12px;color:#A6A199;line-height:1.6;">14c와 <b style="color:#6E6A63;">완전히 같은 틀</b> — 카드 틀·보더 #C9843F·「n번째 카드」 라벨·제목 24px·부연 14.5px 모두 동일. 전용 색·아이콘·회색 처리 없음(없는 것을 장식하면 그게 다시 신호가 됨) · 탭하면 다음 카드로, 자리를 차지하므로 진행 카운터와 수가 어긋나지 않음</div>
     </div>
 
     <!-- 14d Event 카드 -->
@@ -1550,6 +1570,17 @@
               <span style="font-size:16px;flex:1;">민수</span><span style="font-size:13px;color:#A6A199;">닉네임</span>
             </div>
           </div>
+          <div style="background:#FDF4E9;border:1px solid #EFDCC2;border-radius:20px;padding:17px 19px;display:flex;flex-direction:column;gap:13px;">
+            <div style="display:flex;align-items:center;gap:9px;">
+              <span style="width:7px;height:7px;border-radius:50%;background:#C9843F;flex:none;"></span>
+              <span style="font-size:14.5px;font-weight:700;letter-spacing:-0.01em;">이 방은 매운맛 카드를 씁니다</span>
+            </div>
+            <div style="font-size:13px;color:#6E6A63;line-height:1.6;">조금 짓궂은 질문이 섞여요. 빼 달라고 하면 나에게는 순한 카드만 와요 — 방에는 그대로 들어갑니다.</div>
+            <div style="display:flex;gap:9px;">
+              <button style="flex:1;min-height:44px;background:#F7EBDA;border:1.5px solid #C9843F;color:#8A5A34;font-size:14.5px;font-weight:600;padding:12px;border-radius:999px;cursor:pointer;">좋아요, 같이 할게요</button>
+              <button style="flex:1;min-height:44px;background:#FFFFFF;border:1.5px solid #C9843F;color:#8A5A34;font-size:14.5px;font-weight:600;padding:12px;border-radius:999px;cursor:pointer;">나는 빼 주세요</button>
+            </div>
+          </div>
           <div style="display:flex;flex-direction:column;gap:14px;margin-top:4px;">
             <div style="font-size:12px;color:#A6A199;text-align:center;">생년월일은 케미 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요</div>
             <button style="width:100%;background:#5A6BC4;border:none;color:#fff;font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">합류하기</button>
@@ -1579,6 +1610,49 @@
               </div><span style="font-size:14px;color:#A6A199;flex:1;">친구들이 들어오는 중…</span></div>
             </div>
           </div>
+          <button style="width:100%;min-height:44px;background:#FFFFFF;border:1px solid #EFDCC2;border-radius:20px;padding:15px 18px;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;">
+            <span style="width:7px;height:7px;border-radius:50%;background:#C9843F;flex:none;"></span>
+            <span style="flex:1;display:flex;flex-direction:column;gap:3px;">
+              <span style="font-size:14.5px;font-weight:600;color:#2B2A28;">매운맛 카드 — 같이 하는 중</span>
+              <span style="font-size:12.5px;color:#A6A199;line-height:1.5;">언제든 나만 뺄 수 있어요</span>
+            </span>
+            <span style="font-size:18px;color:#C4BFB6;">›</span>
+          </button>
+          <button style="width:100%;background:#5A6BC4;border:none;color:#fff;font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">케미 보드 열기</button>
+          <button style="width:100%;background:#FFFFFF;border:1px solid #ECE8E1;color:#2B2A28;font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">내 오늘 케미 보러 가기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 5b-2 합류 완료 · 매운맛 거절 상태 ===== -->
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;"><span id="5b-2" style="font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;background:#C9A14B;color:#FBFAF7;padding:3px 9px;border-radius:999px;">5b-2</span><span style="font-size:14px;color:#6E6A63;font-weight:500;">합류 완료 · 대기 로스터 (매운맛 「나는 빼 주세요」 선택 상태)</span></div>
+      <div style="width:430px;flex:none;background:#FBFAF7;border:1px solid #DED9D0;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;color:#2B2A28;">
+        <div style="background:linear-gradient(#F9E8D6,rgba(249,232,214,0));padding:34px 24px 8px;display:flex;flex-direction:column;align-items:center;gap:14px;">
+          <span style="position:relative;width:56px;height:56px;flex:none;display:inline-block;"><svg viewBox="0 0 54 54" width="56" height="56"><line x1="27" y1="10.5" x2="27" y2="3" stroke="#E3A878" stroke-width="2.6" stroke-linecap="round"/><line x1="38.67" y1="15.33" x2="43.97" y2="10.03" stroke="#E3A878" stroke-width="2.6" stroke-linecap="round"/><line x1="43.5" y1="27" x2="51" y2="27" stroke="#E3A878" stroke-width="2.6" stroke-linecap="round"/><line x1="38.67" y1="38.67" x2="43.97" y2="43.97" stroke="#E3A878" stroke-width="2.6" stroke-linecap="round"/><line x1="27" y1="43.5" x2="27" y2="51" stroke="#E3A878" stroke-width="2.6" stroke-linecap="round"/><line x1="15.33" y1="38.67" x2="10.03" y2="43.97" stroke="#E3A878" stroke-width="2.6" stroke-linecap="round"/><line x1="10.5" y1="27" x2="3" y2="27" stroke="#E3A878" stroke-width="2.6" stroke-linecap="round"/><line x1="15.33" y1="15.33" x2="10.03" y2="10.03" stroke="#E3A878" stroke-width="2.6" stroke-linecap="round"/><circle cx="27" cy="27" r="16" fill="#EBB585"/><circle cx="21.25" cy="24.25" r="2.25" fill="#8A5A34"/><circle cx="32.25" cy="24.25" r="2.25" fill="#8A5A34"/><ellipse cx="19" cy="30" rx="3" ry="2" fill="#E39A6A"/><ellipse cx="35" cy="30" rx="3" ry="2" fill="#E39A6A"/><path d="M22 27 Q27 33 32 27" fill="none" stroke="#8A5A34" stroke-width="2" stroke-linecap="round"/></svg></span>
+          <div style="text-align:center;"><div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:6px;"><span style="width:20px;height:20px;border-radius:50%;background:#4F9A86;display:inline-flex;align-items:center;justify-content:center;"><span style="width:8px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg);margin-top:-2px;"></span></span><h1 style="font-size:24px;font-weight:600;margin:0;letter-spacing:-0.02em;">합류 완료!</h1></div><div style="font-size:14px;color:#6E6A63;line-height:1.5;">곧 케미 보드가 열려요<br>잠시만 기다려주세요</div></div>
+        </div>
+        <div style="padding:18px 24px 24px;display:flex;flex-direction:column;gap:16px;">
+          <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:18px 20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;"><span style="font-size:15px;font-weight:600;">지금 모인 사람</span><span style="font-size:12px;color:#96835F;background:#F9E8D6;padding:3px 10px;border-radius:999px;font-weight:600;">4명 합류</span></div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;align-items:center;gap:12px;"><div style="width:40px;height:40px;border-radius:50%;background:#F6EFDD;color:#C9A14B;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;">태</div><span style="font-size:15px;font-weight:500;flex:1;">태호 <span style="font-size:12px;color:#96835F;background:#F9E8D6;padding:2px 8px;border-radius:999px;font-weight:600;margin-left:4px;">호스트</span></span></div>
+              <div style="display:flex;align-items:center;gap:12px;"><div style="width:40px;height:40px;border-radius:50%;background:#E3F1EC;color:#4F9A86;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;">민</div><span style="font-size:15px;font-weight:500;flex:1;">민수 <span style="font-size:12px;color:#4F9A86;font-weight:600;margin-left:2px;">나</span></span></div>
+              <div style="display:flex;align-items:center;gap:12px;"><div style="width:40px;height:40px;border-radius:50%;background:#F2E8F0;color:#B98BB0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;">예</div><span style="font-size:15px;font-weight:500;flex:1;">예나</span></div>
+              <div style="display:flex;align-items:center;gap:12px;"><div style="width:40px;height:40px;border-radius:50%;background:#EDEAF7;color:#7C74A8;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;">지</div><span style="font-size:15px;font-weight:500;flex:1;">지훈</span></div>
+              <div style="display:flex;align-items:center;gap:12px;"><div style="width:40px;height:40px;border-radius:50%;background:#F3F1EC;display:flex;align-items:center;justify-content:center;gap:2.5px;">
+                <span style="width:4px;height:4px;border-radius:50%;background:#C4BFB6;animation:yeonaPulse 1.2s ease-in-out infinite;"></span><span style="width:4px;height:4px;border-radius:50%;background:#C4BFB6;animation:yeonaPulse 1.2s ease-in-out infinite .2s;"></span><span style="width:4px;height:4px;border-radius:50%;background:#C4BFB6;animation:yeonaPulse 1.2s ease-in-out infinite .4s;"></span>
+              </div><span style="font-size:14px;color:#A6A199;flex:1;">친구들이 들어오는 중…</span></div>
+            </div>
+          </div>
+          <button style="width:100%;min-height:44px;background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 18px;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;">
+            <span style="width:7px;height:7px;border-radius:50%;background:#C4BFB6;flex:none;"></span>
+            <span style="flex:1;display:flex;flex-direction:column;gap:3px;">
+              <span style="font-size:14.5px;font-weight:600;color:#2B2A28;">매운맛 카드 — 나는 빠져 있어요</span>
+              <span style="font-size:12.5px;color:#A6A199;line-height:1.5;">다시 참여할 수 있어요</span>
+            </span>
+            <span style="font-size:18px;color:#C4BFB6;">›</span>
+          </button>
           <button style="width:100%;background:#5A6BC4;border:none;color:#fff;font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">케미 보드 열기</button>
           <button style="width:100%;background:#FFFFFF;border:1px solid #ECE8E1;color:#2B2A28;font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">내 오늘 케미 보러 가기</button>
         </div>

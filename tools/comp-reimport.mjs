@@ -79,6 +79,23 @@ export const PREDICTIONS = Object.freeze([
   { id: 'Q5', art: '1d', what: 'RC8-3 — 1d fold 리추얼 진입 카드(★통보 · 안 와도 정상)',
     conditional: '통보라 회신이 없다 — 안 오는 것이 정상이고, 틀려도 결함이 아니다',
     gone: [], came: ['카드 한 장 뽑기'] },
+  /* ══ RC13 — 2026-08-22 등록(**도착 전** · 원문 `STATE.md` §RC13 확정) ═══════════════════════
+   * ★★**이번엔 아트보드 수가 바뀐다 — 71 → 72**(`5b-2` 신규). 재임포트 2회 모두 71 불변이었으니
+   *   **가장 굵은 예측 수치**다(조건 1ⓒ 가 그 수를 명시로 확인하라고 못박았다).
+   * ⚠️ **정정 둘(버튼 위계 · `5b-2` 색)은 여기 안 넣는다** — 색·보더는 **텍스트 노드에 안 잡혀서**
+   *   `gone`/`came` 문자열로는 **원리적으로 못 본다.** 따로 재고 그 사실을 적는다(아래 `RC13_STYLE`). */
+  /* ★**전부 맞았다** — 다만 도구가 처음엔 `R3`·`R4` 를 「장부재」로 찍었다.
+   *   원인은 도착이 아니라 **우리 문법**이었다(`ARTBOARD_ID_RE` 가 하이픈 id 를 못 봤다).
+   *   ★**「없다」로 단정한 자리** — 문법을 넓히니 4/4 맞음이 됐다(보고 0077 §1). */
+  { id: 'R1', art: '5a', what: 'RC13 ① 합류 폼 — 매운맛 동의 블록 신설', retired: '2026-08-22 맞음',
+    gone: [], came: ['이 방은 매운맛 카드를 씁니다', '좋아요, 같이 할게요', '나는 빼 주세요'] },
+  { id: 'R2', art: '5b', what: 'RC13 ② 진입점 행 — 참여 중 표시 신설', retired: '2026-08-22 맞음',
+    gone: [], came: ['매운맛 카드 — 같이 하는 중', '언제든 나만 뺄 수 있어요'] },
+  { id: 'R3', art: '5b-2', what: 'RC13 ③ ★**신규 프레임** — 빠져 있는 상태(아트보드 71 → 73)',
+    retired: '2026-08-22 맞음 — ★단, 문법을 넓히고 나서야 보였다',
+    gone: [], came: ['매운맛 카드 — 나는 빠져 있어요', '다시 참여할 수 있어요'] },
+  { id: 'R4', art: '5b-2', what: 'RC13 ③ 캡션 — 대기 로스터 상태 명시', retired: '2026-08-22 맞음',
+    gone: [], came: ['합류 완료 · 대기 로스터'] },
   /* ══ 직전 회차(2026-08-20)에 **맞음으로 닫힌** 예측 — 지우지 않는다 ═══════════════════════
    * ★**이력이다.** 지우면 「예측이 맞았다」가 사라지고 다음 회차가 같은 자리를 다시 예측한다.
    *   ⚠️ `retired` 인 항목은 **이번 대조에서 뺀다**(이미 도착한 것을 매번 다시 재지 않는다). */
@@ -100,6 +117,34 @@ export const PREDICTIONS = Object.freeze([
 
 /** 이번 도착에서 **대조할** 예측 — `retired` 는 뺀다(이미 도착한 것을 다시 재지 않는다 · 이력은 남긴다). */
 export const activePredictions = (preds = PREDICTIONS) => preds.filter((p) => !p.retired);
+
+/**
+ * ★**예측표가 원리적으로 못 보는 자리**(2026-08-22 신설 · 지시 0076 조건 1ⓑ 의 「정정 2」).
+ *
+ * `PREDICTIONS` 는 `gone`/`came` **텍스트 노드**로만 판정한다. 그런데 RC13 정정 둘은
+ * **보더 굵기·색·텍스트 색**이라 **텍스트 노드에 안 잡힌다** — 예측표에 넣으면 **영원히 「틀림」**이다
+ * (`R4-B1` 계열에서 네 번 겪은 「니들이 대상을 못 겨눈다」의 스타일 판본).
+ *
+ * ⇒ **다른 자로 잰다.** 원시 마크업에서 **값의 등장 횟수**를 세고 **예상과 나란히** 낸다.
+ * ⚠️ **이 검사가 안 보는 것**: 그 값이 **어느 요소**에 붙었는지는 안 본다(구간·선택자 없음).
+ *   「`#C9843F` 가 N회 있다」까지고 「버튼 보더에 있다」는 **사람이 확인**한다.
+ */
+export const RC13_STYLE = Object.freeze([
+  { id: 'S1', what: '버튼 위계 — 보더 1.5px `#C9843F` 통일', find: '1.5px solid #C9843F', expect: '증가' },
+  { id: 'S2', what: '버튼 위계 — 텍스트 `#8A5A34` 통일', find: '#8A5A34', expect: '증가' },
+  { id: 'S3', what: '`5b-2` 점 색 — `#C9843F` → `#C4BFB6`', find: '#C4BFB6', expect: '증가' },
+  { id: 'S4', what: '`5b-2` 보더 — `#EFDCC2` → `#ECE8E1`', find: '#EFDCC2', expect: '감소 또는 유지' },
+]);
+
+/** 스타일 정정 대조 — 전후 등장 횟수. **판정하지 않는다**(사람이 읽는다). */
+export function checkStyle(beforeSrc, afterSrc, rows = RC13_STYLE) {
+  const count = (h, n) => { let c = 0, i = h.indexOf(n); while (i >= 0) { c += 1; i = h.indexOf(n, i + n.length); } return c; };
+  return rows.map((r) => {
+    const b = count(beforeSrc, r.find), a = count(afterSrc, r.find);
+    return { ...r, before: b, after: a, delta: a - b,
+      moved: a !== b ? (a > b ? '증가' : '감소') : '변화 없음' };
+  });
+}
 
 /**
  * ★**조립본 검증 — 바이트가 라이브 값과 다르면 쓰지 않는다**(2026-08-20 · 지시 0064 조건 3ⓑ).
@@ -414,6 +459,16 @@ if (isMain(import.meta.url)) {
     for (const c of checks) {
       console.log(`    ${c.verdict === '맞음' ? '✔' : '⛔'} ${c.id} ${c.art} ${c.what}${c.detail ? ` — ${c.detail}` : ''}`);
     }
+    /* ★**예측표가 못 보는 자리**(스타일 정정)를 **다른 자로** 나란히 낸다 — 안 내면
+     *   「예측 4/4 맞음」이 **정정까지 확인한 것처럼** 읽힌다. */
+    const st = checkStyle(beforeSrc, afterSrc);
+    console.log(`\n  스타일 정정 ${st.length}건(★**텍스트 노드로는 원리적으로 못 본다** — 값 등장 횟수로 잰다)`);
+    for (const s of st) {
+      console.log(`    ${s.moved === '변화 없음' ? '⬜' : '✔'} ${s.id} ${s.what}`
+        + ` — "${s.find}" ${s.before} → ${s.after}(${s.delta >= 0 ? '+' : ''}${s.delta}) · 예상 ${s.expect}`);
+    }
+    console.log('    ⚠️ **어느 요소에 붙었는지는 안 본다** — 「값이 N회 있다」까지고 배치는 사람이 확인한다.');
+
     console.log(`  ★**예상 밖 변화** — 바뀐 장 ${un.changed.length}${un.changed.length ? `(${un.changed.join('·')})` : ''}`
       + ` · 새 장 ${un.added.length}${un.added.length ? `(${un.added.join('·')})` : ''}`
       + ` · 사라진 장 ${un.removed.length}${un.removed.length ? `(${un.removed.join('·')})` : ''}`
