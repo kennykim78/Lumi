@@ -314,10 +314,12 @@ test('R5 이력 축은 검토 합에 섞이지 않는다(직교 항등)', { skip
   /* ★★**코드 충돌은 이 합에 안 섞인다**(2026-08-21 신설) — `conflictCounts(rows)` 는 **아트보드 행만** 센다.
    *   ⇒ 「열림 4」는 **컴프의 열림**이지 판 전체가 아니다. **관측 대상을 여기 적어 둔다.**
    *   ★2026-08-21 2차 — 엔진 5종 판정으로 코드 충돌 **2 → 5**(통과 1 + 선정축 2 + 옵트인 1 + 규칙배선 1). */
+  /* ★2026-08-22(지시 0074 §1) — 코드 충돌 **5 → 7**: 선정 축 2건 **닫힘** · 옵트인 항목이 **둘로 갈리며 +1**
+   *   (거부 도착 **닫힘** / 동의 주체 **열림**) · `독립축이라던-것이-타이브레이크였다` **신규 열림**. */
   const withCode = conflictCounts([...rows, ...CODE_CONFLICTS]);
-  assert.equal(withCode.total, 49, '컴프 44 + 코드 5');
-  assert.equal(withCode.open, 8, '컴프 열림 4 + 코드 열림 4');
-  assert.equal(withCode.closed, cc.closed + 1, '코드 충돌 중 **하나만** 닫혔다(최고값 3종 통과(조건부))');
+  assert.equal(withCode.total, 51, '컴프 44 + 코드 7');
+  assert.equal(withCode.open, 7, '컴프 열림 4 + 코드 열림 3');
+  assert.equal(withCode.closed, cc.closed + 4, '코드 충돌 4건이 닫혔다(통과 1 + 선정 축 2 + 거부 도착 1)');
 });
 
 /**
@@ -427,11 +429,11 @@ test('C3 소멸 조건 — 「충족됐는데 closed:false」를 잡는다(13g�
    *   `breaker`(합 최저 → 분산 최소) · `villain`(최저 페어 → 시드 배정) ⇒ `notLowestPick` **두 건이 찼다.**
    *   ⚠️ **여기서 닫지 않는다** — 조건 4ⓐ 가 「찼으면 **적어라** · 닫기는 감독」이다.
    *   ★그래서 이 단언은 **0 이 아니라 2** 다. 초록으로 덮으면 「닫든지 왜 안 닫는지 적든지」가 사라진다. */
+  /* ★2026-08-22(지시 0074 §1ⓐ) — **판정이 왔다.** 선정 축 2건을 닫아 충족 **2 → 0**.
+   *   ★게이트가 조용해진 것은 **덮어서가 아니라 판정이 와서**다(0064·0068 에 이어 **세 번째**). */
   const now = closeWhenAudit(rows, LIVE);
-  assert.deepEqual(now.satisfied.map((s) => s.art),
-    ['engine/board.js (지목 카드 5종)', 'engine/board.js (지목 카드 5종)'],
-    '선정 축 교체로 충족 2 — 닫는 것은 감독 몫이라 0 으로 덮지 않는다');
-  assert.equal(now.problems.length, 2, now.problems.join(' / '));
+  assert.deepEqual(now.satisfied.map((s) => s.art), [], '판정 뒤 충족은 0 이어야 한다');
+  assert.equal(now.problems.length, 0, now.problems.join(' / '));
   assert.equal(now.undeclared, 0, '열린 충돌은 closeWhen 이든 closeWhenNone 이든 반드시 선언한다');
 
   // ★실사고 재현 — `13g②` 를 도로 열면(=2026-08-18 이전 상태) 이 검사가 **주입 니들 없이** 잡는다.
@@ -856,16 +858,27 @@ test('X5 뿌리 축 — 개수가 아니라 뿌리로 센다 · 판정 난 뿌�
    *   `엔진-지목카드-프레임미판정`(최고값 3종 · **닫힘**) · **`지목-선정축-결핍`**(신규 · `breaker`·`villain`) ·
    *   **`옵트인-주체가-당사자가-아니다`**(신규 · `villain`) · `집계카드-규칙-미배선`(잠복).
    *   ★**하나를 닫으면서 둘을 열었다** — 판정이 「닫는 일」이 아니라 **「무엇이 남는지 말하는 일」**인 자리. */
-  assert.equal(withCode.rootCount, 9, '컴프 5 + 코드 4');
+  /* ★2026-08-22(지시 0074 §1) — 코드 뿌리 **4 → 6**: `거부가-도착하지-않는다`(분할 · 닫힘) ·
+   *   `독립축이라던-것이-타이브레이크였다`(신규 · 열림). ⇒ 전체 뿌리 **9 → 11**. */
+  assert.equal(withCode.rootCount, 11, '컴프 5 + 코드 6');
   assert.equal(withCode.openRootCount, 4, '컴프 열림 1 + 코드 열림 3');
-  const closedEngine = withCode.roots.find((x) => x.root === '엔진-지목카드-프레임미판정');
-  assert.ok(closedEngine && closedEngine.open === 0 && closedEngine.closed === 1,
-    '★최고값 3종은 **통과(조건부)로 닫혔다** — 닫힌 뿌리도 장부에 남는다');
-  for (const r of ['집계카드-규칙-미배선', '지목-선정축-결핍', '옵트인-주체가-당사자가-아니다']) {
+  // ★**닫힌 뿌리도 장부에 남는다** — 사라지면 「무엇을 닫았는지」가 안 보인다.
+  for (const [r, closedN] of [['엔진-지목카드-프레임미판정', 1], ['지목-선정축-결핍', 2], ['거부가-도착하지-않는다', 1]]) {
+    const cr = withCode.roots.find((x) => x.root === r);
+    assert.ok(cr && cr.open === 0 && cr.closed === closedN, `${r}: 닫힘 ${closedN} 이어야 한다`);
+  }
+  /* ★**분할의 흔적** — 「거부」와 「동의」가 **다른 뿌리**로 서 있다. 한 뿌리로 되돌아가면 여기서 터진다.
+   *   ★한 항목이 두 축을 담고 있으면 절반만 닫히고 **그 닫힘은 거짓이다**(지시 0074 §1ⓑ). */
+  assert.ok(withCode.roots.some((x) => x.root === '거부가-도착하지-않는다' && x.open === 0),
+    '거부 축은 닫혔다');
+  assert.ok(withCode.roots.some((x) => x.root === '옵트인-주체가-당사자가-아니다' && x.open === 1),
+    '★동의 축은 **열려 있다** — 거부 수리가 이걸 닫은 것처럼 읽히면 안 된다');
+  for (const r of ['집계카드-규칙-미배선', '옵트인-주체가-당사자가-아니다', '독립축이라던-것이-타이브레이크였다']) {
     const cr = withCode.roots.find((x) => x.root === r);
     assert.ok(cr, `${r} 뿌리가 없다`);
     assert.ok(cr.open >= 1, `${r} 는 열려 있어야 한다`);
-    assert.ok(cr.arts.every((a) => a.startsWith('engine/')), `${r} 는 코드에 산다 — ${cr.arts.join(',')}`);
+    assert.ok(cr.arts.every((a) => a.startsWith('engine/') || a.startsWith('web/')),
+      `${r} 는 코드에 산다 — ${cr.arts.join(',')}`);
   }
   // 걸침·가로지름이 **출력이 말하게** 되어 있나(0048 조건 3ⓑ).
   assert.ok(rt.spanning.some((r) => r.root === '사실낭독-민감속성'));
