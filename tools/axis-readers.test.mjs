@@ -4,7 +4,12 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AXES, AXIS_CAP, bracketKeys, valueMentions, audit } from './axis-readers.mjs';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+import { AXES, AXIS_CAP, bracketKeys, valueMentions, audit, REGISTRY_FILES } from './axis-readers.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
 test('A1 ★뮤테이션 — 옛 키를 읽는 줄을 만들면 잡힌다(원래 결함 재현)', () => {
   // 고치기 전 `qa-gate:396` 의 모양 그대로.
@@ -66,4 +71,20 @@ test('A6 「선언 파일 밖에서 안 읽는다」를 수로 든다 — 0 이�
   assert.deepEqual(a.orphan.map((r) => r.id).sort(), ['pair.code', '값 자리 state', '뿌리 root'].sort());
   // 나머지는 실제로 읽는 파일 이름을 들고 있다(빈 배열이 아니다).
   for (const r of a.rows.filter((x) => x.readerCount)) assert.ok(r.readers.length === r.readerCount);
+});
+
+/* ★★**면제는 세고 적는다**(2026-08-22 · `CLAUDE.md` 실행 규칙 5).
+ *
+ * 실측 사고: `absence-claims.mjs`(등재부)를 새로 만들자 **`값 자리 state` 의 고아 판정이
+ * 조용히 뒤집혔다**(고아 3 → 2). 그 파일은 축 이름을 **인용**했을 뿐 값을 **쓰지** 않는다.
+ * ★**등재부를 하나 늘렸을 뿐인데 다른 축의 수가 움직였다** — 네 원인 중 **측정기 변경**이다.
+ * ⇒ 면제 목록을 **수로 잠근다.** 늘면 여기서 터지고, 그때 「왜 늘었나」를 적게 된다. */
+test('A7 ★등재부 면제가 조용히 늘지 않는다 — 늘면 「읽는 쪽 0」이 그만큼 쉬워진다', () => {
+  assert.deepEqual([...REGISTRY_FILES].sort(),
+    ['tools/absence-claims.mjs', 'tools/axis-readers.mjs'],
+    '면제가 바뀌었다 — 늘렸다면 사유를 `REGISTRY_FILES` 주석에 적고 이 수를 갱신해라');
+  // ★면제 파일이 **실재**하는지도 본다(경로가 밀리면 면제가 아무것도 안 뺀다 = 조용한 무효화).
+  for (const f of REGISTRY_FILES) {
+    assert.ok(existsSync(join(ROOT, f)), `면제 대상이 없다: ${f}`);
+  }
 });

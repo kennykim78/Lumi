@@ -43,7 +43,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, basename, isAbsolute } from 'node:path';
 import { isMain } from './_is-main.mjs';
 import { slice } from './comp-artboard-slice.mjs';
-import { artboardIds } from './comp-mirror-diff.mjs';
+import { artboardIds, badgeIdentity } from './comp-mirror-diff.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 export const IMPORT_DIR = join(ROOT, '_comp-import');
@@ -186,7 +186,13 @@ export function measure(src) {
     nodes += lines.length;
     byArt.set(id, lines.join('\n'));
   }
-  return { bytes: Buffer.byteLength(src, 'utf8'), sha: sha(src), arts: ids.length, nodes, byArt };
+  /* ★**측정에 항등 결과를 실어 보낸다**(2026-08-22 · 조건 3ⓓ) — 「없다」를 말하려는 쪽이
+   *   **자기 잣대가 온전한지** 물어볼 수 있어야 한다. 안 실으면 `checkPredictions` 가
+   *   부재를 **단정**할 수밖에 없고, 그게 `0077` 의 오답이었다. */
+  return {
+    bytes: Buffer.byteLength(src, 'utf8'), sha: sha(src), arts: ids.length, nodes, byArt,
+    identity: badgeIdentity(src),
+  };
 }
 
 /** 예측 판정 — `맞음` | `틀림`(사유와 함께) . 그 장이 아예 없으면 `장부재`. */
@@ -194,7 +200,28 @@ export function checkPredictions(before, after, preds = PREDICTIONS) {
   return preds.map((p) => {
     const b = before.byArt.get(p.art);
     const a = after.byArt.get(p.art);
-    if (a === undefined) return { ...p, verdict: '장부재', detail: `\`${p.art}\` 가 새 스냅샷에 없다` };
+    /* ★★**「없다」로 단정하지 않는다**(2026-08-22 · 지시 0078 조건 3 · `0077` 실물).
+     *
+     * 앞 판은 여기서 `장부재` + 「**새 스냅샷에 없다**」를 냈다. **`5b-2` 는 있었다** —
+     * 없던 것은 그 장이 아니라 **우리 문법**이었다(하이픈을 못 물었다).
+     * 같은 판에서 항등 검사는 **span id 73 ↔ 문법 71** 로 두 수가 다르다고 말했고, **그쪽이 옳았다.**
+     *
+     * ⇒ **문법이 스스로를 못 믿는 상황이면 「미판정」이다.** 판정을 세 갈래로 연다:
+     *   `장부재`(항등이 맞는데 그 장이 없다 — **정말 없다**) ·
+     *   `미판정`(항등이 갈렸다 — **문법이 못 본 것일 수 있다**) · 그 외.
+     * ★**모르면 모른다고 답한다.** 「없다」는 **잣대가 온전할 때만** 할 수 있는 말이다. */
+    if (a === undefined) {
+      const id = after.identity;
+      if (id && id.ok === false) {
+        return {
+          ...p,
+          verdict: '미판정',
+          detail: `\`${p.art}\` 를 **못 찾았다** — 그런데 배지 ${id.spanIds} ↔ 문법 ${id.matched} 로 `
+            + `**두 수가 갈렸다**. 문법이 못 본 것일 수 있으므로 「없다」로 단정하지 않는다`,
+        };
+      }
+      return { ...p, verdict: '장부재', detail: `\`${p.art}\` 가 새 스냅샷에 없다(항등 검사 통과 — 문법 탓이 아니다)` };
+    }
     const missGone = p.gone.filter((s) => a.includes(s));
     const missCame = p.came.filter((s) => !a.includes(s));
     // ★「원래 없던 것이 여전히 없다」를 「사라졌다」로 세지 않는다 — 그건 관측이 아니다.

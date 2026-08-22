@@ -104,14 +104,28 @@ export function valueMentions(src, values) {
   return values.filter((v) => src.includes(v));
 }
 
+/**
+ * ★**등재부 목록** — 축을 **인용**할 뿐 **소비**하지 않는 파일. 읽는 쪽에서 뺀다.
+ *   ⚠️ 늘어나면 「읽는 쪽 0」이 그만큼 쉬워진다 — **개수를 출력에 찍어** 조용히 늘지 않게 한다.
+ */
+export const REGISTRY_FILES = Object.freeze([
+  'tools/axis-readers.mjs',      // 이 파일 자신(축 선언부)
+  'tools/absence-claims.mjs',    // 「없다」 단정 자리 등재(2026-08-22 · 지시 0078 조건 3)
+]);
+
 export function audit(cap = AXIS_CAP) {
   const files = READER_GLOBS.flatMap((g) => listFiles(join(ROOT, g)));
   const perFile = files.map((p) => {
     const src = readFileSync(p, 'utf8');
     return { path: relative(ROOT, p).split(String.fromCharCode(92)).join('/'), keys: bracketKeys(src), src };
   })
-    // ★이 파일 자신은 **등재부**이지 읽는 쪽이 아니다 — 안 빼면 자기 `retired` 목록을 낡은 읽기로 센다.
-    .filter((f) => f.path !== 'tools/axis-readers.mjs');
+    // ★**등재부는 읽는 쪽이 아니다** — 축을 **이름으로 부르는** 파일이지 **값을 쓰는** 파일이 아니다.
+    //   안 빼면 자기 `retired` 목록을 낡은 읽기로 센다.
+    // ⚠️★2026-08-22 실측: `absence-claims.mjs`(신규 등재부)를 넣자 **`값 자리 state` 의 고아 판정이
+    //   조용히 뒤집혔다**(고아 3 → 2). 그 파일은 `value-slots.mjs` 와 `미도착` 을 **인용**했을 뿐이다.
+    //   ★**등재부를 하나 늘렸을 뿐인데 다른 축의 수가 움직였다** — 네 원인 중 **측정기 변경**이다.
+    //   ⇒ 목록으로 세우고 **세어서 적는다**(면제는 숨기지 않는다).
+    .filter((f) => !REGISTRY_FILES.includes(f.path));
   const rows = [];
   for (const ax of AXES) {
     const readers = [], stale = [];
