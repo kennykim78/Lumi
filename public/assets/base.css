@@ -1097,6 +1097,21 @@ svg {
 }
 .board-roles .board-card { width: auto; }
 
+/* 빈 자리 카드(정본 14c-2) — 규칙 때문에 못 낸 카드의 자리를 지킨다.
+   ★있는 카드와 **눈에 띄게 달라야** 한다(뮤트·점선). 같아 보이면 사용자가 결과로 읽는다. */
+.board-card--empty {
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  background: var(--color-surface-sunken);
+}
+.board-card--empty .board-card__line { color: var(--color-text-muted); }
+.board-card__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--type-caption-size);
+}
+
 /* V6-4c 콤프 3d "오늘의 케미 1위" 강조 카드: 좌(하트 eyebrow + {A}♥{B}) + 우(큰 점수 + band 도트). */
 .board-chemi-hero {
   display: flex;

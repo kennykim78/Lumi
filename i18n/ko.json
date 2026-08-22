@@ -542,6 +542,10 @@
     "shareAll": "전체 공유하기",
     "viewingCount": "{count}명이 함께 보는 중",
     "empty": "아직 보여줄 카드가 없어요",
+    "emptySlot": {
+      "title": "오늘은 이 카드가 없어요",
+      "hint": "빠진 사람이 많은 날엔 건너뛰어요"
+    },
     "ranking": {
       "title": "케미 순위",
       "rank": "{n}위",

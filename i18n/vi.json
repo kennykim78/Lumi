@@ -542,6 +542,10 @@
     "shareAll": "Chia sẻ tất cả",
     "viewingCount": "[VI-TODO] {count}명이 함께 보는 중",
     "empty": "Chưa có thẻ nào để hiển thị",
+    "emptySlot": {
+      "title": "[VI-TODO] 오늘은 이 카드가 없어요",
+      "hint": "[VI-TODO] 빠진 사람이 많은 날엔 건너뛰어요"
+    },
     "ranking": {
       "title": "Xếp hạng hợp gu",
       "rank": "Hạng {n}",

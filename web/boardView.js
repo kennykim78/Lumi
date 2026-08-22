@@ -394,6 +394,41 @@ function chemiHero(best, top, tc, t) {
 }
 
 /** 카드 하나를 BoardCard 로 렌더(reasons 배지 해소·공유 탭 배선 공통). */
+/**
+ * ★**빈 자리 카드**(정본 `14c-2` · 2026-08-22 · 지시 0078 조건 1ⓓ).
+ *
+ * 규칙 때문에 못 낸 카드의 자리에 뜬다 — 「오늘은 이 카드가 없어요」.
+ * ★**팩에 템플릿이 없어서 없는 것과는 다르다.** 그건 콘텐츠 부재라 조용히 넘어가는 게 맞고,
+ *   이건 **규칙**이라 사용자에게 말해야 한다. 그 구별은 `board.skipped` 가 들고 온다(엔진 가산).
+ *
+ * ⚠️ 문구는 전량 `t()` 경유(불변 #2) · 공유 버튼 없음(공유할 내용이 없다) · 탭 동작 없음.
+ */
+function renderEmptySlotCard(kind, labelOf, t) {
+  const el = document.createElement('div');
+  el.className = 'board-card board-card--empty';
+  const head = document.createElement('div');
+  head.className = 'board-card__head';
+  const emoji = document.createElement('span');
+  emoji.className = 'board-card__emoji';
+  emoji.textContent = '·';
+  emoji.setAttribute('aria-hidden', 'true');
+  const label = document.createElement('span');
+  label.className = 'board-card__label';
+  label.textContent = labelOf(kind);
+  head.appendChild(emoji);
+  head.appendChild(label);
+  const line = document.createElement('p');
+  line.className = 'board-card__line';
+  line.textContent = t('board.emptySlot.title');
+  const hint = document.createElement('p');
+  hint.className = 'board-card__hint';
+  hint.textContent = t('board.emptySlot.hint');
+  el.appendChild(head);
+  el.appendChild(line);
+  el.appendChild(hint);
+  return el;
+}
+
 function renderBoardCard(card, board, labelOf, t, onShare) {
   const reasons = Array.isArray(card.reasons)
     ? card.reasons.map((r) => t('badge.' + r.axis + '.' + r.key))
@@ -515,10 +550,14 @@ export function BoardView(board, labels, onShare) {
       const rb = ROLE_PRIORITY.indexOf(b.kind);
       return (ra < 0 ? 99 : ra) - (rb < 0 ? 99 : rb); // 안정정렬 → 우선 kind 선두, 나머지 원순서 보존
     });
-  if (rest.length > 0) {
+  /* ★규칙 때문에 못 낸 카드는 **빈 자리 카드**로 자리를 지킨다(정본 `14c-2`).
+   *   ⚠️ `board.skipped` 에 있는 것만이다 — 팩 부재로 skip 된 kind 는 여기 안 들어온다(엔진이 가른다). */
+  const emptySlots = Array.isArray(board && board.skipped) ? board.skipped : [];
+  if (rest.length > 0 || emptySlots.length > 0) {
     const grid = document.createElement('div');
     grid.className = 'board-roles';
     for (const card of rest) grid.appendChild(renderBoardCard(card, board, labelOf, t, onShare));
+    for (const s of emptySlots) grid.appendChild(renderEmptySlotCard(s.kind, labelOf, t));
     wrap.appendChild(grid);
   }
 
