@@ -72,11 +72,30 @@ export function snapshotDrift(root = '.') {
   const { execFileSync } = require0('node:child_process');
   const rel = '_comp-import/live-Yeona-Redesign.dc.html';
   const run = (a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim();
+  /* ★**「없다」와 「못 물어봤다」를 가른다**(2026-08-22 · 실측이 시켰다).
+   *   앞 판은 `git rev-parse` 가 **어떤 이유로든** 실패하면 「HEAD 에 없다 — 추적 설정을 확인하라」로 찍었다.
+   *   실물: 게이트가 **테스트 스위트와 동시에** 돌던 회차에 이 축이 FAIL 을 냈는데,
+   *   같은 명령을 혼자 돌리면 **통과**한다(`81c7bfee` 동기) — **락 경합의 일시 실패**였다.
+   *   ⇒ 「추적이 안 됐다」는 **손대야 하는 결함**이고 「잠깐 못 물어봤다」는 **재시도할 일**이다.
+   *   그 둘을 같은 문장으로 찍으면 **없는 결함을 쫓게 된다.**
+   *   ★**모르면 모른다고 답한다** — 「없다」로 단정하지 않는다. */
   let head, work;
   try { head = run(['rev-parse', `HEAD:${rel}`]); }
-  catch { return { ok: false, why: `${rel} 이 HEAD 에 없다 — 추적 설정을 확인하라` }; }
+  catch (e) {
+    const msg = String(e && e.stderr ? e.stderr : e.message || '');
+    // git 이 「그런 경로 없음」이라고 말할 때만 **없다**고 단정한다.
+    const missing = /does not exist|not a valid object name|unknown revision|exists on disk, but not in/i.test(msg);
+    return missing
+      ? { ok: false, why: `${rel} 이 HEAD 에 없다 — 추적 설정을 확인하라` }
+      : { ok: null, why: `${rel} 의 HEAD blob 을 **못 물어봤다**(추적 여부는 미판정) — git 호출 실패: ${msg.split('\n')[0].slice(0, 80)}` };
+  }
   try { work = run(['hash-object', rel]); }
-  catch { return { ok: false, why: `${rel} 이 작업 트리에 없다` }; }
+  catch (e) {
+    const msg = String(e && e.stderr ? e.stderr : e.message || '');
+    return /No such file|cannot open|does not exist/i.test(msg)
+      ? { ok: false, why: `${rel} 이 작업 트리에 없다` }
+      : { ok: null, why: `${rel} 의 작업 트리 blob 을 **못 물어봤다**(미판정) — ${msg.split('\n')[0].slice(0, 80)}` };
+  }
   return head === work
     ? { ok: true, why: `스냅샷 동기(${head.slice(0, 8)})` }
     : { ok: false, why: `**스냅샷 미커밋** — 작업 ${work.slice(0, 8)} ≠ HEAD ${head.slice(0, 8)} · 재임포트 후 커밋을 잊으면 CI 가 옛 컴프로 돈다` };

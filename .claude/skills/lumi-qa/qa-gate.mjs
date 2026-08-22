@@ -668,8 +668,11 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
 //   읽은 시각 미기록은 **FAIL 이 아니라 계수**다 — RC5-7 은 계측기에 필드가 없어 소급 불가.
 {
   try {
+    /* ★`ok: null` = **미판정**(git 호출 실패 — 락 경합 등). **FAIL 이 아니라 WARN 이다.**
+     *   실물(2026-08-22): 게이트가 테스트 스위트와 동시에 돌 때 이 축이 「HEAD 에 없다」로 FAIL 했는데
+     *   혼자 돌리면 통과했다 — **없는 결함을 쫓게 만드는 자리**였다. ★모르면 모른다고 찍는다. */
     const d = snapshotDrift(ROOT);
-    add(d.ok ? "PASS" : "FAIL", "comp snapshot",
+    add(d.ok === null ? "WARN" : d.ok ? "PASS" : "FAIL", "comp snapshot",
       `${d.why} · etag 이력 ${COMP_HISTORY.length}행(읽은시각 미기록 ${MISSING_READ_AT} — RC5-7 소급 불가)`);
   } catch (e) { add("FAIL", "comp snapshot", `확인 불가: ${e.message}`); }
 }
