@@ -72,8 +72,16 @@ test('V5 ★전수 — 등재가 「관측 0인 값」을 덮는다(상한을 �
   const z = await zeroScan();
   if (z.skip) return;
   const zeros = z.axes.flatMap((a) => (a.zeros || []).map((v) => `${a.id}:${v}`));
-  // 기계가 센 0 값이 실제로 있다 — 0 이면 이 검사가 아무것도 안 보는 것과 같다.
-  assert.ok(zeros.length >= 3, `관측 0 값 ${zeros.length}`);
+  /* 기계가 센 0 값이 실제로 있다 — 0 이면 이 검사가 아무것도 안 보는 것과 같다.
+   *
+   * ★★**2026-08-22 — 3 에서 2 로 줄었다. 줄어든 것이 좋은 일이다**:
+   *   `ART_STATUS:구현됨(선언)` 이 **실제로 도착했다**(`14c-2` 를 미러 없이 선언으로 등재).
+   *   ⇒ 「관측 0」이던 값이 하나 사라진 것이지 **검사가 약해진 게 아니다.**
+   * ⚠️ 그래도 **바닥은 남긴다** — 0 이 되면 이 검사가 죽은 것과 구별이 안 된다.
+   *   ★그리고 **어느 둘인지 이름으로 박는다**: 수만 보면 「하나 줄고 하나 늘어난」 것을 못 본다. */
+  assert.ok(zeros.length >= 2, `관측 0 값 ${zeros.length} — 0 이면 이 스캔이 죽은 것과 같다`);
+  assert.equal(zeros.includes('ART_STATUS:구현됨(선언)'), false,
+    '이 값은 2026-08-22 에 왔다 — 다시 0 이 됐다면 `14c-2` 등재가 되돌려진 것이다');
   // ★`untilKind` 는 **둘 다 0** 이다 — 면제가 하나도 없어서다. 그래서 등재로 올렸다.
   assert.ok(zeros.includes('untilKind:날짜'));
   assert.ok(VALUE_SLOTS.some((s) => s.id === 'untilKind:날짜'), '전수로 찾은 것을 등재에 안 넣으면 전수가 장식이다');
