@@ -32,6 +32,39 @@ import { PACK } from './board-selection-diff.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 export const KINDS = Object.freeze(['mvp', 'leader', 'moodMaker', 'breaker', 'villain']);
 
+/**
+ * ★★**측정 ↔ 배역** — 편중을 **어떻게 읽을지**가 여기서 갈린다(2026-08-22 · 지시 0076 조건 2).
+ *
+ * ★**측정 카드에서 편중은 뜻이고, 배역 카드에서 편중은 병이다**(`0076 §1`).
+ *   `mvp` 는 **실제로 최고인 사람이 뽑혀야** 한다 — 거기에 하한을 걸면 **측정을 거짓말시키는 것**이다.
+ *   `villain` 은 **배역**이니 고르게 돌아야 한다.
+ *   ⇒ 같은 수(최다÷최소)를 보고도 **role 에만 하한을 묻고, measure 는 수만 찍는다.**
+ *
+ * ⚠️ **`breaker` 는 measure 다** — 분산 최소로 바꿨어도 **여전히 재서 고른다**(「고르게 어울린 사람」이라는
+ *   **측정값**이다). 배역으로 바꾼 것은 `villain` 뿐이다(`0072 §2` · 시드 배정).
+ *
+ * ★**`moodMaker` 는 어느 쪽도 아니다** — 조건 2ⓓ 가 「못 넣으면 그 사실을 적어라」라고 했고, **못 넣는다**:
+ *   `bestMatch` 페어의 **id 앞자리**를 300/300 으로 고르므로 **독립 측정이 아니고**(measure 아님),
+ *   그렇다고 **고르게 돌라고 설계된 배역도 아니다**(role 아님). ⇒ `'unclassified'` 로 두고 **사유를 든다.**
+ *   ★**분류가 못 담는다는 것이 「축이 무너졌다」의 다른 표현**이다.
+ */
+export const CARD_AXIS = Object.freeze({
+  mvp: { axis: 'measure', why: '페어합 **최대** — 실제로 최고인 사람이 뽑히는 것이 뜻이다' },
+  leader: { axis: 'measure', why: '페어합 **2위** — 같은 축의 두 번째 자리' },
+  breaker: { axis: 'measure', why: '분산 **최소** — 「고르게 어울린 사람」이라는 **측정값**이다(배정 아님)' },
+  villain: { axis: 'role', why: '판 시드 **배정** — 배역이니 고르게 돌아야 한다(`0072 §2`)' },
+  moodMaker: {
+    axis: 'unclassified',
+    why: '★**분류가 못 담는다.** `bestMatch` 페어의 id 앞자리를 **300/300** 으로 고른다 — '
+      + '독립 측정이 아니고(measure ✗), 고르게 돌라고 설계된 배역도 아니다(role ✗). '
+      + '정본 `3d` 는 `bestMatch` 와 **다른 사람**을 그린다(컴프가 현행 엔진을 반증). '
+      + '⇒ **축이 정해지기 전에는 편중 수를 판정에 쓰지 않는다** — 축이 바뀌면 그 수도 바뀐다',
+  },
+});
+
+/** role 카드만 하한을 묻는다. measure 는 **수만 찍고 판정하지 않는다**. */
+export const askedForFloor = (kind) => (CARD_AXIS[kind] || {}).axis === 'role';
+
 /** 고정 코호트 — **같은 사람들**이 여러 번 모인다. 생일은 결정론 합성. */
 export function cohort(size, tag) {
   return Array.from({ length: size }, (_, j) => ({
@@ -182,7 +215,13 @@ if (isMain(import.meta.url)) {
     say(`  ── ${size}명 코호트 ──`);
     for (const row of r.rows.filter((x) => x.size === size)) {
       const mark = row.changed ? '★' : ' ';
-      say(`   ${mark} ${row.kind.padEnd(10)} 전 ${fmt(row.before)}`);
+      const ax = CARD_AXIS[row.kind] || { axis: '?' };
+      // ★**축을 같은 줄에 찍는다** — 같은 수라도 measure 냐 role 이냐로 **읽는 법이 다르다**.
+      const tag = ax.axis === 'role' ? '[배역 — 하한을 묻는다]'
+        : ax.axis === 'measure' ? '[측정 — 수만 찍는다]'
+          : '[★미분류 — 축이 정해지기 전엔 판정에 안 쓴다]';
+      say(`   ${mark} ${row.kind.padEnd(10)} ${tag}`);
+      say(`     ${' '.repeat(11)}전 ${fmt(row.before)}`);
       say(`     ${' '.repeat(11)}후 ${fmt(row.after)}`
         + `${row.changed ? '' : '   (규칙 무변경 — 전후가 같아야 정상)'}`);
       say(`     ${' '.repeat(11)}전 분포 ${row.beforeCounts.join(',')} → 후 ${row.afterCounts.join(',')}`);
@@ -196,7 +235,22 @@ if (isMain(import.meta.url)) {
     say(`     ${size}명 — 1위 동점: 합 ${t.sumTie}/${t.boards} · peak ${t.peakTie}/${t.boards} · 분산 ${t.varTie}/${t.boards}`);
   }
   say('     ⚠️ 동점이 드물면 **편중의 원인은 타이브레이크가 아니다**(고정 코호트의 구조적 궁합 차이다).');
+  /* ★**하한을 묻는 대상은 role 뿐이다** — 그 재료를 따로 모아 낸다(measure 는 섞지 않는다). */
+  const roleKinds = KINDS.filter(askedForFloor);
+  say(`  ── 하한을 묻는 카드(배역) ${roleKinds.length}종: ${roleKinds.join('·') || '없음'} ──`);
+  for (const k of roleKinds) {
+    const vals = r.rows.filter((x) => x.kind === k)
+      .map((x) => `${x.size}명 ${x.after.ratio === Infinity ? '∞' : x.after.ratio.toFixed(2)}×`);
+    say(`     ${k} — 현행 ${vals.join(' · ')}  ← ★**「얼마면 병인가」의 답은 이 수에만 묻는다**`);
+  }
+  const unc = KINDS.filter((k) => (CARD_AXIS[k] || {}).axis === 'unclassified');
+  if (unc.length) {
+    say(`  ── ★미분류 ${unc.length}종: ${unc.join('·')} ──`);
+    for (const k of unc) say(`     ${k} — ${CARD_AXIS[k].why.split('⇒')[0].trim()}`);
+    say('     ⇒ **축이 정해지기 전에는 편중 수를 판정에 쓰지 않는다**(축이 바뀌면 그 수도 바뀐다).');
+  }
   say('  ⚠️ **판정하지 않는다** — 「얼마면 편중인가」는 감독이 정한다(잣대 = 최다÷최소 · 0회 인원 · skew).');
+  say('  ★**측정 카드에서 편중은 뜻이고, 배역 카드에서 편중은 병이다** — 같은 수를 다르게 읽는다.');
   say('  ⚠️ **안 보는 것**: 실사용 분포(합성 코호트다) · 문구(골든 축) · **한 판 안의 겹침**(`board-selection-diff`).');
   say('  ⚠️ 규칙이 안 바뀐 셋(mvp·leader·moodMaker)도 **독립 재현으로** 전후를 잰다 —');
   say('     「안 바뀌었으니 빌려 오면 되지」가 가장 위험한 지름길이라 **가정하지 않고 다시 구한다**.');
