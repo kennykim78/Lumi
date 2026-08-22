@@ -91,6 +91,18 @@ export function generateBoard(room, pack, opts = {}) {
   /** @type {BoardCard[]} */
   const cards = [];
 
+  /* ★★**왜 없는지를 말한다** — 부재의 이유를 부르는 쪽이 알 수 있게 (2026-08-22 · 지시 0078 조건 1ⓓ).
+   *
+   * 카드가 없는 이유는 **둘**인데 앞 판은 **구별이 안 됐다**:
+   *   ① 팩에 그 kind 템플릿이 없다(**콘텐츠 문제**) — 화면은 조용히 넘어가는 게 맞다.
+   *   ② 후보가 모자라 **낼 수 없다**(**규칙**) — 화면이 「오늘은 이 카드가 없어요」를 띄워야 한다(정본 `14c-2`).
+   * ★**부르는 쪽이 둘을 못 가르면 ②를 ①처럼 조용히 넘긴다** — 그게 이 프로젝트가 반복해 만난 결함이다
+   *   (「없다」와 「못 봤다」를 가른다 · `0076`).
+   *
+   * ⇒ **순수 가산**이다. 기존 소비자는 이 필드를 안 보므로 영향 0(카드 배열·시드·rng 순서 전부 불변). */
+  /** @type {{kind: string, reason: 'no_candidates'}[]} */
+  const skipped = [];
+
   // 카드 추출 헬퍼: kind 템플릿 없으면 skip(throw 금지 — 보드 안전).
   // extra 는 가산 필드(예: reasons) — 순수 파생값만 담는다(rng 미소비).
   const addCard = (kind, subjects, allowSpicy = false, extra = null) => {
@@ -223,12 +235,33 @@ export function generateBoard(room, pack, opts = {}) {
       ownScores.get(pw.a.id).push(pw.score);
       ownScores.get(pw.b.id).push(pw.score);
     }
-    // 자기 최고 페어 점수 내림차순, 동점은 id 안정 정렬(멤버 순서 무관 결정론).
-    const moodMaker = [...members].sort((a, b) => {
-      const d = peakById.get(b.id) - peakById.get(a.id);
-      return d !== 0 ? d : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-    })[0];
-    addCard('moodMaker', [moodMaker]);
+    /* ★★**M1 — `bestMatch` 밖에서 peak 최고** (2026-08-22 · 지시 0078 조건 1 · 판정 §1ⓐ).
+     *
+     * 옛 규칙은 그냥 「peak 최대」였고 **구조적으로 `bestMatch` 페어 안에 갇혔다** —
+     * 최고 페어 (a,b) 의 점수는 **a 의 peak 이자 b 의 peak** 이라 1위가 **항상 둘**이고
+     * 타이브레이크가 그중 하나를 골랐다. 실측 **900판 전부**(동점·페어 안·앞자리 각 300/300).
+     * ⇒ 정본 `3d`(케미 1위 ↔ 분위기 메이커가 **다른 사람**)를 **원리적으로 못 만들었다.**
+     *   실측: 옛 규칙에서 그 조합이 나온 판 **0/100**.
+     *
+     * ★**독립 축이 되려면 겹칠 수 없는 자리에서 골라야 한다.** `mvp`(합 1위)와 `leader`(합 2위)가
+     *   서로를 배제하듯, `moodMaker` 는 **`bestMatch` 를 배제**해야 「또 다른 불꽃」이 된다.
+     * ⇒ 이 교체로 `moodMaker` 는 **`measure`** 축이 된다(`tools/board-fairness.mjs` `CARD_AXIS`).
+     *   ★**측정 카드에서 편중은 병이 아니라 뜻이다** — 8명 6.67× 는 대가가 아니다(판정 §1ⓐ②).
+     *
+     * ⚠️ **순수 계산이다**(rng 미소비) — `addCard` 만 rng 를 쓴다. 앞선 카드의 소비 순서 불변.
+     * ⚠️ **후보가 0 이면 카드를 안 낸다** — 2명 방은 페어가 두 사람을 다 쓴다.
+     *   ★**폴백을 지어내지 않는다**(`0076` 조건 4 후보 풀 하한과 같은 뜻 ·
+     *   그 자리에 사용자가 보는 화면이 컴프 `14c-2` 「오늘은 이 카드가 없어요」다).
+     *   `missionRole` 은 `breaker || moodMaker` 폴백이라 이 부재를 이미 견딘다(아래 참조). */
+    const moodCandidates = members.filter((m) => m.id !== top.a.id && m.id !== top.b.id);
+    const moodMaker = moodCandidates.length
+      ? [...moodCandidates].sort((a, b) => {
+        const d = peakById.get(b.id) - peakById.get(a.id);
+        return d !== 0 ? d : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+      })[0]
+      : null;
+    if (moodMaker) addCard('moodMaker', [moodMaker]);
+    else skipped.push({ kind: 'moodMaker', reason: 'no_candidates' });
 
     /* ★**분산 최소 멤버** — 「고르게 어울린 사람」(동점은 id 안정 정렬).
      *
@@ -278,5 +311,7 @@ export function generateBoard(room, pack, opts = {}) {
     pairScores,
     ranking,
     seatingPlan: seating,
+    // ★가산(2026-08-22) — 규칙 때문에 못 낸 카드. 팩 부재로 skip 된 것은 **여기 안 들어간다**.
+    skipped,
   };
 }

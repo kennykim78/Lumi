@@ -54,13 +54,19 @@ export const CARD_AXIS = Object.freeze({
   breaker: { axis: 'measure', why: '분산 **최소** — 「고르게 어울린 사람」이라는 **측정값**이다(배정 아님)' },
   villain: { axis: 'role', why: '판 시드 **배정** — 배역이니 고르게 돌아야 한다(`0072 §2`)' },
   moodMaker: {
-    axis: 'unclassified',
-    why: '★**분류가 못 담는다.** `bestMatch` 페어의 id 앞자리를 **300/300** 으로 고른다 — '
-      + '독립 측정이 아니고(measure ✗), 고르게 돌라고 설계된 배역도 아니다(role ✗). '
-      + '정본 `3d` 는 `bestMatch` 와 **다른 사람**을 그린다(컴프가 현행 엔진을 반증). '
-      + '⇒ **축이 정해지기 전에는 편중 수를 판정에 쓰지 않는다** — 축이 바뀌면 그 수도 바뀐다',
+    axis: 'measure',
+    why: '`bestMatch` **밖**에서 peak 최고(`M1` · 2026-08-22 교체) — 「또 다른 불꽃」이라는 **측정값**이다. '
+      + '★**분류 불가는 축이 없다는 증상이었고, 축이 서니 분류도 섰다**(`0078 §1ⓐ②`). '
+      + '옛 규칙(전체 peak 최대)은 `bestMatch` 페어 안에 **900/900** 갇혀 정본 `3d` 를 못 만들었다',
   },
 });
+
+/**
+ * ★**분류가 못 담는 카드가 남아 있나** — 값이 0 이어도 **매 회차 찍는다.**
+ *   ★`0076` 은 이 값이 **1**(`moodMaker`)이었고, 그 1 이 **「축이 무너졌다」의 다른 표현**이었다.
+ *   ⇒ 다시 1 이 되면 그것도 같은 뜻이다. **0 을 조용히 넘기지 않으려고 세어서 찍는다.**
+ */
+export const unclassified = () => KINDS.filter((k) => (CARD_AXIS[k] || {}).axis === 'unclassified');
 
 /** role 카드만 하한을 묻는다. measure 는 **수만 찍고 판정하지 않는다**. */
 export const askedForFloor = (kind) => (CARD_AXIS[kind] || {}).axis === 'role';
@@ -115,7 +121,9 @@ export function legacyPicks(members, roomId) {
     mvp: [mvp.id],
     leader: [leader.id],
     moodMaker: [mood.id],
-    // ↓ 이 둘만 2026-08-21 에 바뀌었다(옛: 합 최저 · 최저 페어).
+    // ↑ `moodMaker` 는 **2026-08-22 에 바뀌었다**(옛: 전체 peak 최대 · 새: `bestMatch` **밖**에서 peak 최고).
+    //   ★위 `mood` 는 **옛 규칙**이다 — 여기를 새 규칙으로 고치면 **대조군이 사라진다.**
+    // ↓ 이 둘은 2026-08-21 에 바뀌었다(옛: 합 최저 · 최저 페어).
     breaker: [[...members].sort((a, b) => tie(a, b, m.sum.get(a.id) - m.sum.get(b.id)))[0].id],
     villain: [bottom.a.id, bottom.b.id].sort(),
   };
@@ -193,7 +201,9 @@ export function measure(boards = 300, sizes = [5, 6, 8]) {
         size, kind: k, ids,
         after: spreadOf(cur[k], ids), before: spreadOf(old[k], ids),
         afterCounts: ids.map((i) => cur[k].get(i)), beforeCounts: ids.map((i) => old[k].get(i)),
-        changed: k === 'breaker' || k === 'villain',
+        // 규칙이 바뀐 카드 — `breaker`·`villain`(2026-08-21) + `moodMaker`(2026-08-22 `M1`).
+        // ★남은 둘(`mvp`·`leader`)이 **대조군**이다. 여기에 카드를 더할 때마다 대조군이 줄어든다.
+        changed: k === 'breaker' || k === 'villain' || k === 'moodMaker',
       });
     }
   }
@@ -243,17 +253,22 @@ if (isMain(import.meta.url)) {
       .map((x) => `${x.size}명 ${x.after.ratio === Infinity ? '∞' : x.after.ratio.toFixed(2)}×`);
     say(`     ${k} — 현행 ${vals.join(' · ')}  ← ★**「얼마면 병인가」의 답은 이 수에만 묻는다**`);
   }
-  const unc = KINDS.filter((k) => (CARD_AXIS[k] || {}).axis === 'unclassified');
-  if (unc.length) {
-    say(`  ── ★미분류 ${unc.length}종: ${unc.join('·')} ──`);
-    for (const k of unc) say(`     ${k} — ${CARD_AXIS[k].why.split('⇒')[0].trim()}`);
-    say('     ⇒ **축이 정해지기 전에는 편중 수를 판정에 쓰지 않는다**(축이 바뀌면 그 수도 바뀐다).');
-  }
+  /* ★**0 이어도 찍는다.** `0076` 은 이 값이 **1**(`moodMaker`)이었고 그 1 이
+   *   「축이 무너졌다」의 다른 표현이었다. 조용히 사라지면 다시 1 이 됐을 때도 조용하다. */
+  const unc = unclassified();
+  say(`  ── ★미분류 ${unc.length}종: ${unc.join('·') || '없음'} ──`
+    + (unc.length ? '' : '  ← `0076` 엔 1종(`moodMaker`)이었다 · `M1` 로 축이 서서 0'));
+  for (const k of unc) say(`     ${k} — ${CARD_AXIS[k].why.split('⇒')[0].trim()}`);
+  if (unc.length) say('     ⇒ **축이 정해지기 전에는 편중 수를 판정에 쓰지 않는다**(축이 바뀌면 그 수도 바뀐다).');
   say('  ⚠️ **판정하지 않는다** — 「얼마면 편중인가」는 감독이 정한다(잣대 = 최다÷최소 · 0회 인원 · skew).');
   say('  ★**측정 카드에서 편중은 뜻이고, 배역 카드에서 편중은 병이다** — 같은 수를 다르게 읽는다.');
   say('  ⚠️ **안 보는 것**: 실사용 분포(합성 코호트다) · 문구(골든 축) · **한 판 안의 겹침**(`board-selection-diff`).');
-  say('  ⚠️ 규칙이 안 바뀐 셋(mvp·leader·moodMaker)도 **독립 재현으로** 전후를 잰다 —');
+  const control = KINDS.filter((k) => !r.rows.find((x) => x.kind === k).changed);
+  say(`  ⚠️ **대조군 ${control.length}종**(${control.join('·') || '없음'}) — 규칙이 안 바뀐 카드도`
+    + ' **독립 재현으로** 전후를 잰다.');
   say('     「안 바뀌었으니 빌려 오면 되지」가 가장 위험한 지름길이라 **가정하지 않고 다시 구한다**.');
+  say(`     ★대조군은 ${KINDS.length}종 중 ${control.length}종까지 줄었다(2026-08-21 둘 · 08-22 \`moodMaker\`) —`);
+  say('     **0 이 되면 「줄었다」를 받칠 근거가 사라진다.** 그 수를 여기서 눈에 보이게 둔다.');
 
   if (process.argv.includes('--out')) {
     const dir = join(ROOT, '_workspace');

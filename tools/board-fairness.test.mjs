@@ -10,6 +10,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { measure, tieRate, spreadOf, cohort, KINDS, legacyPicks, currentPicks } from './board-fairness.mjs';
 import { peopleFromRaw } from '../engine/person.js';
+import { allPairs } from '../engine/relationship.js';
+
+/** `allPairs` 는 팩을 받지만 **점수 계산엔 안 쓴다** — 최소 팩으로 점수만 얻는다. */
+const PACK_MIN = { chemistry: [] };
 
 const BOARDS = 120;   // 유닛은 짧게(도구 CLI 가 300판 정본)
 
@@ -34,11 +38,18 @@ test('F2 ★★교체가 편중을 **줄였다** — breaker·villain 전후', (
   }
 });
 
-test('F3 ★규칙이 안 바뀐 셋은 전후가 **같아야** 한다(대조군)', () => {
+test('F3 ★규칙이 안 바뀐 **둘**은 전후가 같아야 한다(대조군)', () => {
   /* ★대조군이 없으면 F2 의 「줄었다」가 **측정 잡음**과 구별되지 않는다.
-   *   `mvp`·`leader`·`moodMaker` 는 규칙이 안 바뀌었으니 **전후가 정확히 같아야** 한다. */
+   *
+   * ⚠️★**2026-08-22 — 대조군이 셋에서 둘로 줄었다.** `moodMaker` 가 `M1` 로 바뀌었기 때문이다.
+   *   ★**이 테스트가 그것을 잡아서 울었다**(교체 직후 전 스위트에서 **빨간 것은 이것 하나**였다).
+   *   대조군이 제 일을 한 것이다 — 「안 바뀐 것」 목록은 **손으로 유지하는 사실**이라 이렇게 울려야 한다.
+   *   ⇒ **대조군이 줄어드는 것 자체를 눈에 보이게 센다**(아래 절대수). 0 이 되면 F2 의 근거가 사라진다. */
   const r = measure(BOARDS, [6]);
-  for (const kind of ['mvp', 'leader', 'moodMaker']) {
+  const control = ['mvp', 'leader'];
+  assert.equal(r.rows.filter((x) => !x.changed).length, control.length,
+    `대조군이 ${control.length}종이어야 한다 — 줄었다면 F2 의 「줄었다」를 받칠 근거가 그만큼 약해진다`);
+  for (const kind of control) {
     const row = r.rows.find((x) => x.kind === kind);
     assert.equal(row.changed, false);
     assert.deepEqual(row.afterCounts, row.beforeCounts,
@@ -46,24 +57,65 @@ test('F3 ★규칙이 안 바뀐 셋은 전후가 **같아야** 한다(대조군
   }
 });
 
-test('F4 ★★`moodMaker` 는 독립 축이 아니다 — peak 1위가 **항상** 동점', () => {
-  /* 전체 최고 페어 (a,b) 는 **둘 다의 peak** 이라 1위가 항상 둘이고 타이브레이크가 고른다.
-   *   ⇒ `engine/board.js` 주석의 「mvp·leader 와 다른 축(peak)」이 **실제와 다르다**.
-   *   ⚠️ **고치지 않았다** — 이번 회차는 측정이고 판정은 감독이다. */
+test('F3b ★★`moodMaker` 는 실제로 **달라졌다** — 바뀐 비율을 수로 낸다', () => {
+  /* ★「깨진 잠금 0」은 **바뀐 비율이 있어야** 공허하지 않다(`CLAUDE.md` 규율 2).
+   *   교체 전후를 **나란히** 낸다 — `legacyPicks` 는 옛 규칙을 독립 재현하고
+   *   `currentPicks` 는 엔진에서 실물을 읽는다. */
+  const raw = cohort(6, 'c6_');
+  const members = peopleFromRaw(raw).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  let diff = 0;
+  for (let i = 0; i < BOARDS; i += 1) {
+    const room = { id: `fair-6-${i}`, members: raw };
+    const before = legacyPicks(members, room.id).moodMaker[0];
+    const after = currentPicks(room).moodMaker[0];
+    if (before !== after) diff += 1;
+  }
+  // ★절대수로 찍는다. 「대부분 바뀌었다」가 아니라 **전부**여야 한다 —
+  //   옛 픽은 정의상 `bestMatch` 안이고 새 픽은 정의상 밖이라 **겹칠 수 없다.**
+  assert.equal(diff, BOARDS, `moodMaker 가 바뀐 판 ${diff}/${BOARDS} — 전부여야 한다(두 규칙은 겹칠 수 없다)`);
+});
+
+test('F4 ★★peak 1위 동점은 **여전히 항상**이다 — 사라진 것은 그 동점의 **효력**이다', () => {
+  /* 전체 최고 페어 (a,b) 는 **둘 다의 peak** 이라 1위가 항상 둘이다. **그 사실은 안 바뀌었다** —
+   *   구조가 그렇게 생겼기 때문이다(수학이지 규칙이 아니다).
+   *
+   * ★★**바뀐 것은 「그 동점이 픽을 정하느냐」다.** `M1` 이 `bestMatch` 두 사람을 **후보에서 빼므로**
+   *   동점 1위 둘은 애초에 후보가 아니고, 타이브레이크가 그들 사이에서 고를 일이 없다.
+   *   ⇒ **같은 수(300/300)가 이제 다른 뜻이다** — 앞 판엔 「이 카드가 종속됐다」의 증거였고
+   *   지금은 「이 카드는 그 둘을 안 본다」의 배경이다.
+   * ★**수를 지우지 않고 뜻을 갱신한다** — 지우면 다음 사람이 왜 M1 이 필요했는지 못 읽는다. */
   for (const size of [5, 6, 8]) {
     const t = tieRate(BOARDS, size);
-    assert.equal(t.peakTie, BOARDS, `${size}명: peak 1위 동점이 ${t.peakTie}/${BOARDS} — 항상이어야 한다`);
+    assert.equal(t.peakTie, BOARDS,
+      `${size}명: peak 1위 동점 ${t.peakTie}/${BOARDS} — 구조라서 여전히 항상이어야 한다`);
     assert.ok(t.sumTie < BOARDS * 0.1, `${size}명: 합 동점은 드물어야 한다(${t.sumTie})`);
     assert.equal(t.varTie, 0, `${size}명: 분산 동점 ${t.varTie}`);
   }
 });
 
+test('F4b ★그 동점이 더는 픽을 정하지 않는다 — 픽은 **항상 페어 밖**이다', () => {
+  /* F4 가 「동점은 그대로」라고만 말하면 **교체가 무의미해 보인다.** 효력이 사라졌다는 것을 따로 잰다. */
+  const raw = cohort(6, 'c6_');
+  const members = peopleFromRaw(raw).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  let outside = 0;
+  for (let i = 0; i < BOARDS; i += 1) {
+    const room = { id: `fair-6-${i}`, members: raw };
+    // ★최고 페어는 **엔진에서 읽지 않고 정의대로 다시 구한다**(베끼면 아무것도 안 잠근다).
+    const best = [...allPairs(members, room.id, PACK_MIN)]
+      .sort((x, y) => y.score - x.score)[0];
+    const mood = currentPicks(room).moodMaker[0];
+    if (mood !== best.a.id && mood !== best.b.id) outside += 1;
+  }
+  assert.equal(outside, BOARDS, `페어 밖 픽 ${outside}/${BOARDS} — 전부여야 한다`);
+});
+
 test('F5 ★편중의 원인이 타이브레이크인 카드와 아닌 카드를 **가른다**', () => {
   /* 감독 예상 「가」는 원인을 **타이브레이크**로 짚었다. 실측은 **카드마다 다르다**:
-   *   `moodMaker` 는 맞고(동점 100%), `mvp`·`breaker` 는 아니다(동점 <10%).
-   *   ★**수는 맞는데 이유가 카드마다 갈린다** — 한 원인으로 뭉개면 처방이 틀린다. */
+   *   `mvp`·`breaker` 는 아니다(동점 <10%). ★`moodMaker` 는 **앞 판엔 맞았고 지금은 아니다** —
+   *   peak 동점은 여전히 100% 지만 그 둘이 후보에서 빠져 **픽을 못 정한다**(F4b).
+   *   ★**수는 맞는데 이유가 카드마다 갈리고, 같은 카드도 회차에 따라 갈린다.** */
   const t = tieRate(BOARDS, 6);
-  assert.equal(t.peakTie, BOARDS, 'moodMaker 축(peak) — 타이브레이크가 원인이다');
+  assert.equal(t.peakTie, BOARDS, 'peak 축 동점은 구조다 — 남아 있어야 한다');
   assert.ok(t.sumTie / BOARDS < 0.1, 'mvp/leader 축(합) — 타이브레이크가 원인이 아니다');
   assert.equal(t.varTie, 0, 'breaker 축(분산) — 타이브레이크가 원인이 아니다');
 });

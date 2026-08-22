@@ -101,14 +101,108 @@ test('L2 leader = SECOND-highest sum (never the mvp)', () => {
   }
 });
 
-test('L3 moodMaker = member with the highest single-pair PEAK', () => {
+/* ★★**M1 — `bestMatch` 밖에서 peak 최고** (2026-08-22 · 지시 `0078` 조건 1 · 감독 판정 §1ⓐ).
+ *
+ * 옛 규칙은 「peak 최대」였고, 그것은 **구조적으로 `bestMatch` 페어 안에 갇혔다** —
+ * 최고 페어 (a,b) 의 점수는 **a 의 peak 이자 b 의 peak** 이라 1위가 **항상 둘**이고
+ * 타이브레이크가 그중 하나를 고른다. 실측 **900/300×3 전부**(동점·페어 안·앞자리 각 300/300).
+ * ⇒ 정본 `3d`(케미 1위 민수·지훈 ↔ 분위기 메이커 **수진**)를 **원리적으로 못 만들었다.**
+ *
+ * ★**후보 축은 세우는 것이 아니라 재는 것이다**(`0078 §1` 표 신설). `M2`(변동폭 최대)는
+ *   그럴듯했지만 재 보니 **70~84% 가 여전히 페어 안**이었고, `M3`(판 시드 타이브레이크)는
+ *   편중만 완화하고 페어 안이 **284~297/300** 이라 정본을 못 만든다. **`M1` 만 푼다.**
+ *
+ * ⚠️ **엔진을 베끼지 않는다** — `pairs` 에서 정의대로 다시 구해 비교한다. */
+test('L3 moodMaker = highest PEAK among members OUTSIDE the bestMatch pair (M1)', () => {
   for (const n of [3, 5, 6, 8]) {
     const r = room(n, `r-mood-${n}`);
     const m = metrics(r);
-    const want = [...m.members].sort((a, b) => tie(a, b, m.peak.get(b.id) - m.peak.get(a.id)))[0];
-    const b = generateBoard(r, pack(), { closeFriends: true });
-    assert.equal(subj(b, 'moodMaker')[0], want.id, `n=${n}: moodMaker must be peak-max`);
+    const top = m.sorted[0];
+    const outside = m.members.filter((x) => x.id !== top.a.id && x.id !== top.b.id);
+    assert.ok(outside.length > 0, `n=${n}: fixture must leave candidates outside the top pair`);
+    const want = [...outside].sort((a, b) => tie(a, b, m.peak.get(b.id) - m.peak.get(a.id)))[0];
+    const got = subj(b0(r), 'moodMaker');
+    assert.equal(got[0], want.id, `n=${n}: moodMaker must be peak-max OUTSIDE the top pair`);
+    assert.ok(got[0] !== top.a.id && got[0] !== top.b.id,
+      `n=${n}: moodMaker must never be a member of the bestMatch pair`);
   }
+});
+
+/** 반복되는 호출을 한 곳으로 — 픽스처가 흔들리면 여기 한 줄만 본다. */
+const b0 = (r) => generateBoard(r, pack(), { closeFriends: true });
+
+/* ★★**정본 재현**(조건 1ⓒ) — 컴프 `3d` 가 그린 **조합**이 실제로 나오는가.
+ *   `3d`: 「오늘의 케미 1위 = 민수·지훈」 · 「분위기 메이커 = **수진**」 — **세 사람이 서로 다르다.**
+ *   ⚠️ 이 잠금이 보는 것은 **조합의 형태**(bestMatch 2인 ∌ moodMaker)이지 **그 이름들**이 아니다.
+ *     이름은 컴프의 예시이고, 우리가 재현할 수 있는 것은 **관계**다. 그 좁힘을 여기 적어 둔다. */
+test('L3b comp 3d shape is reproducible — best pair and moodMaker are three distinct people', () => {
+  let made = 0;
+  for (let i = 0; i < 100; i += 1) {
+    const r = room(5, `r-3d-${i}`);
+    const b = b0(r);
+    const best = subj(b, 'bestMatch');
+    const mood = subj(b, 'moodMaker')[0];
+    assert.equal(best.length, 2, 'bestMatch must name a pair');
+    if (best[0] !== mood && best[1] !== mood) made += 1;
+  }
+  // ★절대수로 찍는다 — 「통과」만으로는 **예외 없이 결과가 나온 상태**와 구별되지 않는다.
+  assert.equal(made, 100, 'comp 3d shape must hold in every board, not merely most');
+});
+
+/* ★★**2명 방 폴백**(조건 1ⓓ) — `bestMatch` 가 두 사람을 다 쓰면 **후보가 0** 이다.
+ *   ★**폴백을 지어내지 않는다** — 카드를 **안 낸다**(후보 풀 하한 `canShowPointingCard` 와 같은 뜻).
+ *   그 자리에 사용자가 보는 것이 컴프 `14c-2`(「오늘은 이 카드가 없어요」)다. */
+test('L3c two-person room — no candidate outside the pair, so the card is NOT shown', () => {
+  const r = room(2, 'r-mood-2');
+  const b = b0(r);
+  assert.equal(subj(b, 'bestMatch').length, 2, 'the pair uses both members');
+  assert.equal(b.cards.find((c) => c.kind === 'moodMaker'), undefined,
+    'with zero candidates the card must be absent, never a made-up fallback');
+  // 다른 카드는 그대로 나온다 — 없어지는 것은 이 한 장뿐이다.
+  for (const kind of ['bestMatch', 'mvp', 'breaker']) {
+    assert.ok(b.cards.some((c) => c.kind === kind), `${kind} must still be present`);
+  }
+});
+
+/* ★**결정론 100회**(조건 1ⓔ) — 같은 방은 같은 결과여야 한다.
+ *   ⚠️ 새 픽은 `bestMatch` 에 **의존**한다(밖에서 고른다). 최고 페어가 흔들리면 이 카드도 흔들린다 —
+ *   그 연쇄를 여기서 잠근다. 다섯 카드를 **한꺼번에** 본다(하나만 보면 나머지가 조용히 흔들린다). */
+test('L3e determinism — 100 runs of the same room give byte-identical picks for all five cards', () => {
+  const r = room(6, 'r-mood-det');
+  const first = ['mvp', 'leader', 'moodMaker', 'breaker', 'villain'].map((k) => [k, subj(b0(r), k)]);
+  for (let i = 0; i < 100; i += 1) {
+    const b = b0(r);
+    for (const [kind, want] of first) {
+      assert.deepEqual(subj(b, kind), want, `run ${i}: ${kind} drifted — the pick is not deterministic`);
+    }
+  }
+});
+
+/* ★★**부재의 이유 둘을 가른다**(조건 1ⓓ). 「팩에 템플릿이 없다」와 「후보가 모자라다」는
+ *   앞 판에서 **같은 모양**(카드가 그냥 없음)이었다. 부르는 쪽이 못 가르면 규칙에 의한 부재를
+ *   콘텐츠 부재처럼 조용히 넘긴다 — 정본 `14c-2` 가 그 자리에 떠야 하는데도. */
+test('L3f absence has a reason — pack-missing and no-candidates must not look alike', () => {
+  // ① 후보 0(2인 방) — 규칙에 의한 부재이므로 이유가 붙는다.
+  const two = generateBoard(room(2, 'r-skip-2'), pack(), { closeFriends: true });
+  assert.deepEqual(two.skipped, [{ kind: 'moodMaker', reason: 'no_candidates' }],
+    'a rule-caused absence must be reported with its reason');
+  // ② 팩에 moodMaker 템플릿이 없다 — 콘텐츠 부재라 **이유가 붙지 않는다**.
+  const noTpl = { chemistry: pack().chemistry.filter((c) => c.kind !== 'moodMaker') };
+  const five = generateBoard(room(5, 'r-skip-5'), noTpl, { closeFriends: true });
+  assert.equal(five.cards.find((c) => c.kind === 'moodMaker'), undefined, 'no template → no card');
+  assert.deepEqual(five.skipped, [],
+    'a content-caused absence must NOT be reported as a rule-caused one');
+  // ③ 정상 판은 둘 다 아니다.
+  assert.deepEqual(generateBoard(room(5, 'r-skip-ok'), pack(), { closeFriends: true }).skipped, []);
+});
+
+test('L3d three-person room — exactly one candidate remains, and it is chosen', () => {
+  const r = room(3, 'r-mood-3');
+  const m = metrics(r);
+  const top = m.sorted[0];
+  const only = m.members.filter((x) => x.id !== top.a.id && x.id !== top.b.id);
+  assert.equal(only.length, 1, 'a 3-person room leaves exactly one outsider');
+  assert.equal(subj(b0(r), 'moodMaker')[0], only[0].id, 'the sole outsider must be chosen');
 });
 
 /* ★★아래 둘이 **이번에 바뀔 자리**다. 바꾸기 전 값을 여기 박아 두고,
