@@ -4,8 +4,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canShowAggregateCard, KENNY_SPECIAL_CASE, WHERE_IT_LIVES, MIN_EITHER_SIDE }
-  from './aggregate-card-rule.mjs';
+import { canShowAggregateCard, KENNY_SPECIAL_CASE, WHERE_IT_LIVES, MIN_EITHER_SIDE,
+  canShowPointingCard, MIN_CANDIDATES } from './aggregate-card-rule.mjs';
 
 const ok = (n, total) => canShowAggregateCard(n, total).ok;
 
@@ -75,4 +75,60 @@ test('A7 ★엔진 실측과 어긋나면 여기서 터진다 — 「없다」�
   assert.ok(!/aggregate|집계/.test(src), '★엔진에 집계 카드가 생겼다 — `WHERE_IT_LIVES.today` 를 갱신해라');
   // 지목형 다섯이 실제로 그 이름으로 있다(등재가 실물을 가리키는지).
   for (const k of WHERE_IT_LIVES.alreadyPointing) assert.ok(src.includes(`'${k}'`), `${k} 가 엔진에 없다`);
+});
+
+/* ══ 후보 풀 하한 (2026-08-22 · 지시 0076 조건 4) ═════════════════════════════
+ * ★**여집합 규칙과 한 자리에 둔다** — 둘 다 「남은 사람이 너무 적으면 지목이 된다」를 막는다.
+ *   떨어뜨려 두면 다음 사람이 한쪽만 보고 다른 쪽을 다시 만든다. */
+
+test('B1 ★1인 지목 카드 — 남은 후보 2명부터 낸다(조건 4ⓑ)', () => {
+  assert.equal(canShowPointingCard(0).ok, false);
+  assert.equal(canShowPointingCard(1).ok, false, '1명 남으면 배정이 아니라 지목이다');
+  assert.equal(canShowPointingCard(2).ok, true);
+  assert.equal(canShowPointingCard(5).ok, true);
+  assert.match(canShowPointingCard(1).why, /지목이다/);
+});
+
+test('B2 ★★`villain` 은 페어라 4명부터 — 5명 중 4명 빠지면 **안 나온다**', () => {
+  /* ★★**발주 안에서 ⓐ 와 ⓑ 가 어긋난다**(지시 0076 조건 4 · `README §7-4` 로 실측을 남긴다).
+   *   ⓐ 규칙: 「`villain` 은 페어라 **< 4**」 ⇒ 남은 후보가 4 미만이면 안 낸다.
+   *   ⓑ 유닛 예: 「5명 중 4명 빠짐 → **안 나온다** · **3명 빠짐 → 나온다**」
+   *     그런데 5명 중 3명이 빠지면 **남은 2명**이고, ⓐ 로는 **2 < 4 라 안 나온다.**
+   *   ⇒ ⓑ 의 「3명 빠짐 → 나온다」는 **ⓐ 의 하한을 4 가 아니라 2 로 읽어야** 성립한다.
+   *
+   * ★**규칙(ⓐ)을 따랐다** — 예시보다 규칙이 상위이고, ⓐ 의 근거가 뜻으로도 맞다:
+   *   **남은 2명이면 그 둘이 유일한 페어**라 「배정」이 아니라 **지목**이 된다(그게 `villain` 을 배정으로
+   *   바꾼 이유다 · `0072 §2`). 하한을 2 로 두면 **바꾼 이유가 그 경계에서 무효가 된다.**
+   *   ⚠️ **어긋남 자체는 보고에 남긴다 — 감독이 ⓑ 를 의도했다면 한 줄로 되돌릴 수 있다**(`MIN_CANDIDATES.pair`). */
+  assert.equal(canShowPointingCard(5 - 4, 'pair').ok, false, '5명 중 4명 빠짐 → 남은 1명 → villain 없음(ⓐⓑ 일치)');
+  assert.equal(canShowPointingCard(5 - 3, 'pair').ok, false,
+    '★남은 2명 — **ⓐ 로는 안 나온다**(그 둘이 유일한 페어라 지목이 된다). ⓑ 예시와 어긋나는 자리');
+  assert.equal(canShowPointingCard(5 - 2, 'pair').ok, false, '남은 3명 — 페어가 3가지지만 아직 4 미만');
+  assert.equal(canShowPointingCard(5 - 1, 'pair').ok, true, '남은 4명 — 낸다');
+  assert.equal(canShowPointingCard(5, 'pair').ok, true, '아무도 안 빠짐 — 낸다');
+  assert.match(canShowPointingCard(2, 'pair').why, /유일한 페어/);
+});
+
+test('B3 ★1인 카드와 페어 카드의 하한이 **다르다**(같게 두면 2명 판에서 지목이 샌다)', () => {
+  assert.equal(MIN_CANDIDATES.single, 2);
+  assert.equal(MIN_CANDIDATES.pair, 4);
+  // ★남은 2명 — 1인 카드는 낼 수 있고 페어 카드는 못 낸다. **그 차이가 이 규칙의 요지다.**
+  assert.equal(canShowPointingCard(2, 'single').ok, true);
+  assert.equal(canShowPointingCard(2, 'pair').ok, false);
+});
+
+test('B4 못 믿을 입력은 **거절**한다 — 추측으로 채우지 않는다', () => {
+  assert.equal(canShowPointingCard(2.5).ok, false);
+  assert.equal(canShowPointingCard(-1).ok, false);
+  assert.equal(canShowPointingCard(5, 'trio').ok, false, '모르는 모양은 통과시키지 않는다');
+  assert.match(canShowPointingCard(5, 'trio').why, /모르는 카드 모양/);
+});
+
+test('B5 ★두 규칙이 **한 파일**에 있다 — 뿌리가 같아서다', () => {
+  /* ⚠️ 이 단언이 이상해 보이지만 요지가 있다: **떨어뜨려 두면 다시 갈라진다.**
+   *   `0066` 의 여집합 규칙과 `0076` 의 후보 하한은 **같은 위험**을 막는다. */
+  assert.equal(typeof canShowAggregateCard, 'function');
+  assert.equal(typeof canShowPointingCard, 'function');
+  // 둘 다 「둘 이상 남아야 한다」를 말한다 — 하한 값이 같은 뿌리에서 나온다.
+  assert.equal(MIN_EITHER_SIDE, MIN_CANDIDATES.single);
 });

@@ -47,6 +47,43 @@ export function canShowAggregateCard(n, total) {
 }
 
 /**
+ * ★★**후보 풀 하한** — 「개인 옵트아웃으로 후보가 줄면 그 카드를 안 낸다」(2026-08-22 · 지시 0076 조건 4).
+ *
+ * ★**같은 자리에 둔다.** 여집합 규칙(`canShowAggregateCard`)과 **뿌리가 같기 때문**이다 —
+ *   둘 다 **「남은 사람이 너무 적으면 지목이 된다」**를 막는다.
+ *     · 여집합 규칙 = **집계 카드**의 N ↔ 전체−N 균형
+ *     · 후보 풀 하한 = **지목 카드**의 후보가 줄어들 때
+ *   떨어뜨려 두면 다음 사람이 **한쪽만 보고** 다른 쪽을 다시 만든다.
+ *
+ * 규칙: **남은 후보 < 2 면 1인 지목 카드를 내지 않는다.** `villain` 은 **페어**라 **< 4** 다.
+ *   ⚠️ **왜 페어가 4인가** — 2명만 남으면 「그 둘」이 **유일한 페어**라 배정이 아니라 **지목**이 된다.
+ *   3명이면 페어가 3가지라 배정에 여지가 생긴다 ⇒ 페어 카드는 **후보 4명부터**.
+ *
+ * ⚠️ **이 규칙이 안 보는 것**: **누가** 빠졌는지 · 빠진 사람이 **다시 들어오는지**(그건 화면 상태) ·
+ *   카드가 **실제로 스킵되는지**(엔진 배선은 조건 4 범위 밖 — 여기서는 **판정 함수와 계약**이다).
+ */
+export const MIN_CANDIDATES = Object.freeze({ single: 2, pair: 4 });
+
+/**
+ * 지목 카드를 낼 수 있나 — **남은 후보 수**로 판정.
+ * @param {number} remaining 옵트아웃을 뺀 **남은 후보 수**
+ * @param {'single'|'pair'} shape 카드가 지목하는 인원(1인 · 페어)
+ */
+export function canShowPointingCard(remaining, shape = 'single') {
+  const need = MIN_CANDIDATES[shape];
+  if (need === undefined) return { ok: false, why: `모르는 카드 모양 — ${shape}(추측으로 채우지 않는다)`, need: null };
+  if (!Number.isInteger(remaining) || remaining < 0) {
+    return { ok: false, why: '정수가 아니거나 음수다 — 추측으로 채우지 않는다', need };
+  }
+  return remaining >= need
+    ? { ok: true, need, why: `남은 후보 ${remaining}명 ≥ ${need} — 낼 수 있다` }
+    : { ok: false, need,
+      why: shape === 'pair'
+        ? `남은 후보 ${remaining}명 — 페어 카드는 **${need}명 미만이면 지목이 된다**(2명이면 그 둘이 유일한 페어다)`
+        : `남은 후보 ${remaining}명 — **${need}명 미만이면 배정이 아니라 지목이다**` };
+}
+
+/**
  * ★**Kenny 가 준 특수해**(전체=5 전제 · 「N/전체가 2~3일 때만」) — **되돌리기용으로 남긴다.**
  * 승인이 특수해로 확정되면 호출부를 이쪽으로 한 줄 바꾸면 된다.
  * ⚠️ **4명 판에서 3/4 을 통과시킨다** — 그것이 감독이 일반해로 간 이유다.
@@ -86,4 +123,15 @@ if (isMain(import.meta.url)) {
   console.log(`  ★규칙이 살 자리 — ${WHERE_IT_LIVES.today}`);
   console.log(`  ⚠️ 그런데 **이미 1명을 지목하는 카드가 ${WHERE_IT_LIVES.alreadyPointing.length}종** 있다`
     + `(${WHERE_IT_LIVES.alreadyPointing.join('·')}) — ${WHERE_IT_LIVES.alreadyPointingNote.slice(0, 60)}…`);
+  // ── 후보 풀 하한(지시 0076 조건 4) — **값이 뭐든 매 회차 눈에 들어오게** 찍는다.
+  console.log(`\n  후보 풀 하한 — 1인 ≥ ${MIN_CANDIDATES.single} · 페어 ≥ ${MIN_CANDIDATES.pair}`);
+  for (const shape of ['single', 'pair']) {
+    const row = [];
+    for (let r = 0; r <= 5; r += 1) row.push(`${r}명 ${canShowPointingCard(r, shape).ok ? '✔' : '✘'}`);
+    console.log(`    ${shape === 'single' ? '1인 카드  ' : '페어 카드 '} — ${row.join(' · ')}`);
+  }
+  console.log('  ⚠️ **발주 안에서 ⓐ 와 ⓑ 가 어긋난다**(`0076` 조건 4) — ⓐ 규칙은 페어 **< 4**,'
+    + ' ⓑ 예시(「5명 중 3명 빠짐 → 나온다」)는 **남은 2명**이라 ⓐ 로는 안 나온다.');
+  console.log('     ⇒ **규칙(ⓐ)을 따랐다** — 남은 2명이면 그 둘이 **유일한 페어**라 배정이 아니라 지목이 된다.'
+    + ` 되돌리기는 한 줄(\`MIN_CANDIDATES.pair\`). 판정은 감독.`);
 }
