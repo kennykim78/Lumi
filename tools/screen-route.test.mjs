@@ -31,9 +31,23 @@ export function landedScreens(status = ART_STATUS) {
     && !a.impl.slice('web/screens/'.length, -3).includes('/'));
 }
 
-export function unrouted(status = ART_STATUS, appSrc = readFileSync(join(ROOT, 'web/app.js'), 'utf8')) {
+/**
+ * ★★**진입점이 하나가 아니다**(2026-08-22 · `5b-2` 도착이 드러냈다).
+ *
+ * 앞 판은 **`web/app.js` 만** 읽었다. 그런데 이 제품의 진입 모듈은 **셋**이다 —
+ *   `web/app.js`(`index.html`) · **`web/join.js`(`join.html` · 게스트)** · `web/landing.js`(`c.html`).
+ * ★게스트 화면(`join-waiting.js` 등)은 **`join.js` 가 라우팅**하므로 `app.js` 만 보면
+ *   **「라우터가 모르는 화면」으로 잘못 뜬다.** 실측: `5b-2` 를 등재하자마자 그 오탐이 났다.
+ *
+ * ⇒ **진입 모듈 전부**를 읽는다. ⚠️ **여기가 또 좁아질 수 있다** — 진입점이 늘면 이 목록에 더해야 하고,
+ *   그래서 **목록을 상수로 두고 이름을 댄다**(조용히 하나만 보는 일이 다시 생기지 않게).
+ */
+export const ROUTER_SOURCES = Object.freeze(['web/app.js', 'web/join.js', 'web/landing.js']);
+
+export function unrouted(status = ART_STATUS, sources = ROUTER_SOURCES) {
+  const src = sources.map((p) => readFileSync(join(ROOT, p), 'utf8')).join('\n');
   return landedScreens(status)
-    .filter((a) => !appSrc.includes(a.impl.replace('web/', './')) && !appSrc.includes(a.impl.split('/').pop()))
+    .filter((a) => !src.includes(a.impl.replace('web/', './')) && !src.includes(a.impl.split('/').pop()))
     .map((a) => `${a.art} → ${a.impl}`);
 }
 
@@ -47,16 +61,25 @@ test('층 ④ — 착지한 화면이 전부 라우터에 닿는다(대상 N)', 
 });
 
 test('뮤테이션 — 없는 모듈을 착지로 선언하면 잡힌다(두 형태)', () => {
-  const src = readFileSync(join(ROOT, 'web/app.js'), 'utf8');
+  // ★2026-08-22 — 두 번째 인자가 **소스 문자열 → 진입 모듈 경로 목록**으로 바뀌었다(진입점이 셋이라서).
   // 두 형태 — ASCII 이름과 **비ASCII 이름**(글롭이 문자 종류를 안 가리는지 같이 본다).
   const fakeA = [{ art: 'XX', impl: 'web/screens/no-such-screen.js' }];
-  assert.deepEqual(unrouted(fakeA, src), ['XX → web/screens/no-such-screen.js']);
+  assert.deepEqual(unrouted(fakeA), ['XX → web/screens/no-such-screen.js']);
   const fakeB = [{ art: 'YY', impl: 'web/screens/없는화면.js' }];
-  assert.deepEqual(unrouted(fakeB, src), ['YY → web/screens/없는화면.js'],
+  assert.deepEqual(unrouted(fakeB), ['YY → web/screens/없는화면.js'],
     '비ASCII 파일명을 글롭이 떨구면 그 화면은 영영 미관측이 된다');
   // 반대 방향 — 라우터가 아는 모듈은 안 잡힌다(오탐 0).
-  const real = landedScreens()[0];
-  assert.deepEqual(unrouted([real], src), [], `${real.impl} 는 라우터가 아는데 잡히면 오탐이다`);
+  for (const real of landedScreens()) {
+    assert.deepEqual(unrouted([real]), [], `${real.impl} 는 라우터가 아는데 잡히면 오탐이다`);
+  }
+  /* ★★**진입점을 하나로 좁히면 게스트 화면이 오탐으로 뜬다** — 이번에 실제로 그랬다.
+   *   그 좁음을 **뮤테이션으로 못 박는다**: `app.js` 만 보면 `5b-2` 가 「라우터가 모르는 화면」이 된다. */
+  const guest = landedScreens().find((a) => a.art === '5b-2');
+  if (guest) {
+    assert.deepEqual(unrouted([guest], ['web/app.js']), ['5b-2 → web/screens/join-waiting.js'],
+      '★`app.js` 만 보면 게스트 화면이 오탐으로 뜬다 — 그래서 진입 모듈 전부를 읽는다');
+    assert.deepEqual(unrouted([guest]), [], '진입 모듈 전부를 읽으면 오탐 0');
+  }
 });
 
 test('★공용 픽스처 — 글롭이 문자 종류에 무관하다(지시 0016 조건 2)', () => {
