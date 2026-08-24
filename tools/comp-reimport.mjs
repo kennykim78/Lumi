@@ -44,6 +44,8 @@ import { dirname, join, normalize, basename, isAbsolute } from 'node:path';
 import { isMain } from './_is-main.mjs';
 import { slice } from './comp-artboard-slice.mjs';
 import { artboardIds, badgeIdentity } from './comp-mirror-diff.mjs';
+// ★자리표시 정규화는 **한 곳에서 판다** — 여기 다시 적으면 그것이 사본이다(`0080 §2ⓑ`).
+import { toTemplate } from './template-literal.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 export const IMPORT_DIR = join(ROOT, '_comp-import');
@@ -222,8 +224,23 @@ export function checkPredictions(before, after, preds = PREDICTIONS) {
       }
       return { ...p, verdict: '장부재', detail: `\`${p.art}\` 가 새 스냅샷에 없다(항등 검사 통과 — 문법 탓이 아니다)` };
     }
+    /* ★★**틀은 틀로 대조한다**(2026-08-24 · 지시 0082 조건 1ⓒ).
+     *
+     * `14c`·`14g`·`14a` 의 니들 중 넷은 **값이 아니라 틀**이다(「다섯 중 셋이 자정을 넘겨요」·
+     * 「3개 남았어요」). 디자인이 같은 자리에 **다른 수**를 그려 보내면 — 예: 「넷 중 둘이」 —
+     * 리터럴 비교는 **「안 생겼다」**고 말한다. ★**틀이 지켜졌는데 틀렸다고 말하는 것**이다.
+     * ⇒ 리터럴로 못 찾으면 **자리표시로 정규화해서 한 번 더** 본다. 그때 맞으면 **맞음(값 이동)**.
+     *
+     * ⚠️ **값 이동을 조용히 넘기지 않는다** — `shifted` 로 **세어서** 돌려준다.
+     *   틀이 같아도 **수가 달라진 것은 사실**이고, 그 사실이 보고에 남아야 한다. */
+    const inTemplate = (s) => {
+      const want = toTemplate(s);
+      return a.split('\n').some((l) => toTemplate(l.trim()) === want);
+    };
     const missGone = p.gone.filter((s) => a.includes(s));
-    const missCame = p.came.filter((s) => !a.includes(s));
+    const rawMissCame = p.came.filter((s) => !a.includes(s));
+    const shifted = rawMissCame.filter((s) => inTemplate(s));
+    const missCame = rawMissCame.filter((s) => !inTemplate(s));
     // ★「원래 없던 것이 여전히 없다」를 「사라졌다」로 세지 않는다 — 그건 관측이 아니다.
     const neverThere = p.gone.filter((s) => b !== undefined && !b.includes(s));
     const verdict = (missGone.length || missCame.length) ? '틀림' : '맞음';
@@ -231,8 +248,10 @@ export function checkPredictions(before, after, preds = PREDICTIONS) {
       missGone.length ? `안 사라진 것: ${missGone.join(' · ')}` : '',
       missCame.length ? `안 생긴 것: ${missCame.join(' · ')}` : '',
       neverThere.length ? `⚠️ 원래도 없던 것(판정 근거 약함): ${neverThere.join(' · ')}` : '',
+      // ★**틀은 맞고 값만 움직인 것** — 판정은 「맞음」이지만 **사실은 남긴다**(조용히 넘기지 않는다).
+      shifted.length ? `★틀은 같고 **값이 바뀐 것** ${shifted.length}: ${shifted.join(' · ')}` : '',
     ].filter(Boolean).join(' / ');
-    return { ...p, verdict, detail };
+    return { ...p, verdict, detail, shifted };
   });
 }
 
