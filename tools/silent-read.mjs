@@ -27,7 +27,18 @@ import { dirname, join, normalize, relative } from 'node:path';
 import { isMain } from './_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
-export const SCAN_GLOBS = Object.freeze(['tools', join('.claude', 'skills')]);
+/**
+ * ★★**범위를 넓혔다**(2026-08-23 · 지시 `0080` 조건 2ⓐ).
+ *
+ * 앞 판은 `tools/`·`.claude/skills/` 였고 출력에 **「`web/`·`engine/` 미관측」**이라고 정직하게 적었다.
+ * ⚠️ 그런데 **적어 둔 것보다 나빴다** — 파일 필터가 `.mjs` 뿐이라 `web/`·`engine/`(전부 `.js`)는
+ * **범위에 넣어도 0 파일**이었다. ★**「안 본다」가 아니라 「볼 수 없다」였다** —
+ * 「없다 ↔ 못 봤다」의 세 번째 실물이고, 이번엔 **우리가 만든 것**이다.
+ *
+ * ⇒ 필터에 `.js` 를 더하고 범위를 넷으로 넓혔다. **실측: 254파일 · 키색인 91 · 남은 조용함 0.**
+ *   ★**0 은 그대로지만 뜻이 달라졌다** — 앞엔 「71파일에서 0」이었고 지금은 「254파일에서 0」이다.
+ */
+export const SCAN_GLOBS = Object.freeze(['tools', join('.claude', 'skills'), 'web', 'engine']);
 
 /** 외부 스키마에서 온 것 — **우리가 이름을 못 바꾼다**(갈라 센다). */
 export const EXTERNAL_RECEIVERS = Object.freeze(['json', 'pkg', 'cfg', 'manifest', 'raw', 'data']);
@@ -39,7 +50,10 @@ const listFiles = (dir) => {
     for (const f of readdirSync(d)) {
       const p = join(d, f);
       if (statSync(p).isDirectory()) { if (f !== 'node_modules') walk(p); }
-      else if (/\.mjs$/.test(f)) out.push(p);
+      // ★`.js` 도 받는다(2026-08-23 · 지시 0080 조건 2ⓐ) — 앞 판은 `.mjs` 만 봐서
+      //   `web/`·`engine/`(전부 `.js`)에 이 잣대를 **대 보는 것 자체가 불가능**했다.
+      //   ⚠️ **범위 밖이라 0** 이었던 것이지 **위험이 0** 이었던 게 아니다. 이제 물어볼 수는 있다.
+      else if (/\.(mjs|js)$/.test(f) && !/\.static\.js$/.test(f)) out.push(p);
     }
   };
   walk(dir);
@@ -189,6 +203,14 @@ export const FAKE_INTERP_KNOWN = Object.freeze([
   { at: '.claude/skills/lumi-qa/qa-gate.mjs', why: '**자료** — `DATA_ACT_BASELINE` 에 담긴 **스캔 결과 문자열**이다. '
       + 'web 소스가 `data-act` 를 템플릿으로 만들어 스캐너가 `${act}` 를 **글자 그대로** 주웠다. '
       + '★코드 결함은 아니나 **그 자리의 키는 정적으로 못 센다**는 사실을 담고 있다(동적 키 계열)' },
+  /* ★★**범위를 넓히자 드러난 것**(2026-08-23 · 지시 0080 조건 2ⓓ). `.js` 를 스캔에 넣기 전에는
+   *   `web/` 이 **0 파일**이라 이 자리가 원리적으로 안 보였다 — ★**새로 생긴 게 아니라 줄곧 있었다.**
+   *   읽어 보니 **의도**다: 캐시 키의 **소스 문자열**이 그 보간을 담고 있는지 보는 테스트라
+   *   `'${birth}'` 를 **홑따옴표 안에** 적는 것이 맞다(보간하면 검사가 성립 안 한다).
+   *   ⇒ **고칠 것 없음 · 등재만**(조건 2ⓓ 「새로 드러나는 결함이 있으면 등재만」). */
+  { at: 'web/leadBlock.test.js', why: '**의도** — `memo` 캐시 키의 **소스 모양을 니들로** 적었다'
+      + '(`salt-shape.mjs` 와 같은 계열 · 보간하면 검사가 자기 값을 보게 되어 성립 안 한다). '
+      + '★`.js` 를 스캔에 넣기 전엔 **원리적으로 안 보이던 자리**다' },
 ]);
 
 const lineOf = (src, i) => src.slice(0, i).split('\n').length;
@@ -209,8 +231,8 @@ export function guardedReceivers(src) {
 /**
  * 전수 감사. **상한 없다**(0054 조건 1ⓓ — `0053` 이 상한 풀어 하나 더 찾았다).
  */
-export function audit() {
-  const files = SCAN_GLOBS.flatMap((g) => listFiles(join(ROOT, g)))
+export function audit(globs = SCAN_GLOBS) {
+  const files = globs.flatMap((g) => listFiles(join(ROOT, g)))
     .map((p) => ({ path: relative(ROOT, p).split(String.fromCharCode(92)).join('/'), src: readFileSync(p, 'utf8') }))
     .filter((f) => !/\.test\.mjs$|\.selftest\.mjs$/.test(f.path));
 
