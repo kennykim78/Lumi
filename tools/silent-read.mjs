@@ -213,7 +213,13 @@ export const FAKE_INTERP_KNOWN = Object.freeze([
       + '★`.js` 를 스캔에 넣기 전엔 **원리적으로 안 보이던 자리**다' },
 ]);
 
-const lineOf = (src, i) => src.slice(0, i).split('\n').length;
+/* 줄 번호 — **자르지 않고 센다.** 앞 판은 `src.slice(0,i).split('\n').length` 라
+ * 행마다 앞부분을 통째로 복사했다(같은 O(n²) 계열). 판정은 한 자도 안 바뀐다. */
+const lineOf = (src, i) => {
+  let n = 1;
+  for (let k = 0; k < i && k < src.length; k += 1) if (src.charCodeAt(k) === 10) n += 1;
+  return n;
+};
 
 /**
  * **껍데기 씌운 수신자** — `const x = strictKeys(...)` 로 받은 이름 (2026-08-20 · 지시 0056 조건 1ⓒ).
@@ -245,10 +251,17 @@ export function audit(globs = SCAN_GLOBS) {
       const re = new RegExp(`${q}((?:(?!${q})[^\\\\\\r\\n])+)${q}`, 'g');
       let m;
       while ((m = re.exec(code))) {
-        // ★**색인 자리의 리터럴은 선언이 아니다.** 첫 판이 이걸 안 갈라서
-        //   읽는 파일이 스스로를 선언처로 세었고 **교차 파일이 0 으로 나왔다**(실측).
-        const prev = code.slice(0, m.index).replace(new RegExp(String.fromCharCode(92)+"s+$"), '').slice(-1);
-        if (prev === '[') continue;
+        /* ★**색인 자리의 리터럴은 선언이 아니다.** 첫 판이 이걸 안 갈라서
+         *   읽는 파일이 스스로를 선언처로 세었고 **교차 파일이 0 으로 나왔다**(실측).
+         *
+         * ⚠️★**앞 판은 `code.slice(0, m.index)` 였다** — 매치마다 앞부분을 통째로 복사해
+         *   파일당 **O(n²)** 이었다. 범위를 71→254파일로 넓히자(지시 0080 조건 2) `web/app.js` 같은
+         *   큰 파일에서 터져 **감사 한 번이 450초**가 됐고, `qa-gate` 의 `npm test` **600초 상한**을
+         *   넘겨 **게이트가 빨개졌다.** ★**정직해지려고 넓힌 것이 게이트를 껐다.**
+         *   ⇒ 뒤로 훑는 것으로 바꾼다(**같은 판정 · 상수 시간**). 결과 동일은 원자료로 대조했다. */
+        let p = m.index - 1;
+        while (p >= 0 && (code[p] === ' ' || code[p] === '\t' || code[p] === '\n' || code[p] === '\r')) p -= 1;
+        if (p >= 0 && code[p] === '[') continue;
         if (!declaredIn.has(m[1])) declaredIn.set(m[1], new Set());
         declaredIn.get(m[1]).add(f.path);
       }
