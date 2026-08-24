@@ -86,6 +86,31 @@ export const CANDIDATES = Object.freeze({
   } },
 });
 
+/**
+ * ★**현행(옛 규칙 = peak 최대)의 같은 지표** — 후보와 **나란히 놓기 위한 기준선**.
+ *   ★비율 하나만 찍으면 크고 작음을 못 읽는다(`0080 §1` — 감독이 6.67× 를 「대가」로 읽은 그 자리).
+ */
+export function baseline(boards = 300, sizes = [5, 6, 8]) {
+  const out = new Map();
+  for (const size of sizes) {
+    const members = peopleFromRaw(cohort(size, `c${size}_`))
+      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const ids = members.map((m) => m.id);
+    const counts = new Map(ids.map((i) => [i, 0]));
+    let inPair = 0;
+    for (let i = 0; i < boards; i += 1) {
+      const m = matrixOf(members, `fair-${size}-${i}`);
+      const pick = argmaxAll(m.peak, ids)[0];          // 옛 규칙: 전체 peak 최대 + id 타이브레이크
+      counts.set(pick, counts.get(pick) + 1);
+      if (pick === m.best.a || pick === m.best.b) inPair += 1;
+    }
+    const vals = ids.map((i) => counts.get(i));
+    const max = Math.max(...vals), min = Math.min(...vals);
+    out.set(size, { inPair, zero: vals.filter((v) => v === 0).length, ratio: min === 0 ? Infinity : max / min });
+  }
+  return out;
+}
+
 export function candidates(boards = 300, sizes = [5, 6, 8]) {
   const rows = [];
   for (const size of sizes) {
@@ -127,11 +152,20 @@ if (import.meta.url === `file://${process.argv[1]?.replace(/\\/g, '/')}`
     console.log(`   ${r.size}명 · ${r.boards}판 — 동점 ${r.tie}/${r.boards}`
       + ` · 페어 안 ${r.inPair}/${r.boards} · 그 페어의 앞자리 ${r.firstOfPair}/${r.boards}`);
   }
-  console.log('\nⓒ 후보 축 — 같은 판에 대고 재본다(엔진 미변경)');
+  /* ★★**「대가」라고 불린 수는 전후를 묻는다**(2026-08-23 · 지시 0080 조건 3ⓐ).
+   *   앞 판은 후보 축의 편중을 **후만** 찍었고, 그 수(6.67×)가 **「대가」로 읽혔다.**
+   *   ★현행(옛 규칙)을 같은 줄에 놓으면 `∞` 라 **나아진 것**임이 바로 보인다. */
+  console.log('\nⓒ 후보 축 — 같은 판에 대고 재본다(엔진 미변경) · ★**현행을 같은 줄에 놓는다**');
+  const cur = new Map(necessity().map((n) => [n.size, n]));
+  const base = baseline();
   for (const r of candidates()) {
     const ratio = r.ratio === Infinity ? '∞' : `${r.ratio.toFixed(2)}×`;
+    const b = base.get(r.size);
+    const bRatio = b.ratio === Infinity ? '∞' : `${b.ratio.toFixed(2)}×`;
     console.log(`   ${r.size}명 ${r.id} ${r.what}`);
-    console.log(`      페어 안 ${r.inPair}/300 · 후보 0 ${r.none} · 한 번도 안 뽑힘 ${r.zero} · 편중 ${ratio}`);
+    console.log(`      페어 안 ${b.inPair}→**${r.inPair}**/300 · 편중 ${bRatio}→**${ratio}**`
+      + ` · 안 뽑힌 사람 ${b.zero}→**${r.zero}** · 후보 0 ${r.none}`
+      + `   (현행 = peak 최대 · 동점 ${cur.get(r.size).tie}/300)`);
   }
   console.log('\n⚠️ 판정하지 않는다 — 어느 축이 옳은지는 감독이 정한다.\n');
 }

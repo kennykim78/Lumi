@@ -24,7 +24,9 @@ import { runGoldenLint, summarize as summarizeGolden, L7_CONTENT_SLOTS } from ".
 import { findMismatches, extractMarkupBlocks } from "../../../tools/markup-wellformed.mjs";
 import { PAIRS as COMP_PAIRS, compareBind, loadTokens as loadCompTokens } from "../../../tools/comp-mirror-diff.mjs";
 import { PAIR_EXCEPTIONS as COMP_EXCEPTIONS, mapRows as compMapRows, MARGIN_WARN } from "../../../tools/comp-mirror-diff.mjs";
-import { coverage as blockCoverage, summarize as blockSummarize, NORMALIZED_EXACT_MAX as NORM_MAX, LOOSE_ANCHOR_MAX as LOOSE_MAX, SUMMARY_KEYS as BLOCK_COUNT_KEYS } from "../../../tools/comp-block-coverage.mjs";
+import { coverage as blockCoverage, summarize as blockSummarize, NORMALIZED_EXACT_MAX as NORM_MAX, LOOSE_ANCHOR_MAX as LOOSE_MAX, SUMMARY_KEYS as BLOCK_COUNT_KEYS, ART_MIRROR as BLOCK_ART_MIRROR } from "../../../tools/comp-block-coverage.mjs";
+// ★분모는 **정본에서 센다** — 아트보드 총수를 손으로 적으면 그 숫자가 또 하나의 사본이 된다(`0080`).
+import { artboardIds as allArtboardIds } from "../../../tools/comp-mirror-diff.mjs";
 import { BLOCKS as COMP_BLOCKS, appliesTo as compApplies } from "../../../tools/comp-block-manifest.mjs";
 import { matrix as compMatrix, counts as compCounts, reviewCounts as compReviewCounts, conflictCounts as compConflictCounts, closeWhenAudit as compCloseWhen, COUNT_KEYS as COV_COUNT_KEYS, REVIEWS as COV_REVIEW_KEYS } from "../../../tools/comp-coverage-matrix.mjs";
 import { surfaceMap as reasonSurfaceMap, report as reasonReport, KNOWN_UNREACHABLE as REASON_KNOWN_UNREACHABLE } from "../../../tools/reason-reach.mjs";
@@ -371,7 +373,9 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     //     지금 잘못 배선된 소유는 못 잡는다 — "통과하니 소유가 옳다"로 읽으면 안 된다.
     let blockLine = "", blockFails = [], blockWarnCount = 0, blockDelta = "0/0";
     try {
-      const rows = blockCoverage(readFileSync(join(ROOT, "_comp-import/live-Yeona-Redesign.dc.html"), "utf8"));
+      const blockLive = readFileSync(join(ROOT, "_comp-import/live-Yeona-Redesign.dc.html"), "utf8");
+      const ART_TOTAL = allArtboardIds(blockLive).length;
+      const rows = blockCoverage(blockLive);
       const { counts: rawBlockCounts, fails, warns, axisDelta } = blockSummarize(rows);
       // ★키 집합 계약(지시 0056 조건 1ⓑ) — 선언 모듈이 내보낸 키로 검증하고, **없는 키를 읽으면 터진다.**
       //   옛 판은 `counts["미분류"]` 가 이름이 바뀌면 조용히 `undefined` 를 찍었다(`0055` 가 센 19건 중 8건).
@@ -382,8 +386,15 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       //   방향의 불일치라 RC 로만 닫히는데, 닫히는 순간 출력에서 사라지면 **검사했다는 증거도
       //   같이 사라진다**(L7 과 같은 건). 값이 0 으로 남아야 다음에 다시 열린 것이 보인다.
       blockWarnCount = warns.length;
+      /* ★★**「미분류 0」은 「전부 분류됐다」가 아니다**(2026-08-23 · 지시 0080 조건 2ⓑⓒ).
+       *   이 축은 **미러가 있는 아트보드만** 돈다 — 실측 **32/73**. 나머지 41장은
+       *   미러가 없어 **블록이 만들어지지 않으므로 미분류가 될 수도 없다.**
+       *   ⇒ 0 을 「없다」로 읽으면 **절반 이상을 안 본 채 안전하다고 읽는 것**이다.
+       *   ★분모를 같은 줄에 찍는다 — **미판정 범위를 수로 든다.** */
+      const mirrored = Object.keys(BLOCK_ART_MIRROR).length;
       blockLine = `앵커 ${counts["앵커총수"]} · bind ${counts.bind}/app ${counts.app}/pending ${counts.pending}`
-        + ` · 미분류 ${counts["미분류"]} · 앵커소실 ${counts["앵커소실"]}`
+        + ` · 미분류 ${counts["미분류"]}/**${mirrored}장만 봄**(미러 없는 ${ART_TOTAL - mirrored}장은 **원리적으로 미판정**)`
+        + ` · 앵커소실 ${counts["앵커소실"]}`
         + ` · 확인 직접 ${counts["직접"]}/간접 ${counts["간접"]}/판정불가 ${counts["판정불가"]}`
         + ` · 카피동기화대기 ${counts["카피동기화대기"]}`
         + ` · 편입대기미제거 ${warns.length}`
@@ -835,7 +846,10 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       + ` · **껍데기 ${s.guarded.length}(없는 키면 터진다)** · ★**남은 조용함 ${s.risk.length}**`
       + ` · 가짜 보간 ${s.fake.length}(판독 ${s.fake.filter((r) => FAKE_INTERP_KNOWN.some((k) => k.at === r.file)).length})`
       + ` · 동적 키 ${s.dynamic.length}·외부 스키마 ${s.external.length} **원리적으로 못 본다**`
-      + ` · (범위: \`tools/\`·\`.claude/skills/\` \`.mjs\` — \`web/\`·\`engine/\` 미관측)`,
+      // ★2026-08-23(지시 0080 조건 2ⓐ) — 범위를 넷으로 넓혔다. 앞엔 `.mjs` 만 봐서
+      //   `web/`·`engine/` 은 **범위에 넣어도 0 파일**이었다(「안 본다」가 아니라 「볼 수 없다」였다).
+      + ` · (범위: \`tools/\`·\`.claude/skills/\`·\`web/\`·\`engine/\` \`.mjs\`+\`.js\``
+      + ` — 남은 한계는 **동적 키**이고 위에 수로 찍는다)`,
       s.risk.map((r) => `${r.file}:${r.line}  ${r.recv}["${r.key}"] — 선언은 ${r.declFiles.join(", ")}`).join(NEWLINE));
   } catch (e) { add("FAIL", "silent read", `확인 불가: ${e.message}`); }
 }
@@ -904,6 +918,35 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     }
     if (!NARROW.some((n) => body.includes(n))) missing.push(i + 1);
   }
+  /* ★★**비율을 찍으면 전을 같이 찍는다**(2026-08-23 · 지시 0080 조건 3ⓒ · `hardcoded PASS` 선례).
+   *
+   * 실사고: `0077` 이 `M1` 의 편중을 **후만** 인용했고 감독이 그 수를 **「대가」로 읽었다.**
+   * 전(`∞` · 0회 인원 1~2명)을 같이 놓았으면 **나아진 것**임이 바로 보였다.
+   * ★**값이 나쁘다는 것은 비교 없이는 말할 수 없다.**
+   *
+   * ⇒ 도구가 **비율(`N.NN×`)을 찍는 줄**에 **전을 나타내는 표시**(`전`·`→`·`기대값`·`비교 없음`)가
+   *   같이 있는지 본다. 없으면 FAIL.
+   * ⚠️ **이 검사가 보는 것**: `tools/` 의 CLI 출력 문자열. **안 보는 것**: 런타임에 조립된 문장 ·
+   *   보고서 산문 · 다른 언어. ★**「목록에 없다」는 「비교 없는 인용이 없다」가 아니다.** */
+  const ratioFiles = ["board-fairness.mjs", "board-selection-diff.mjs", "moodmaker-axis.mjs"];
+  const RATIO_RE = /\}×|\}\s*배|toFixed\(2\)\}×/;
+  const COMPARATOR = ["전 ", "전→", "→**", "기대값", "비교 없음", "before", "이전"];
+  const noBase = [];
+  for (const f of ratioFiles) {
+    let text = "";
+    try { text = readFileSync(join(ROOT, "tools", f), "utf8"); } catch { continue; }
+    text.split(/\r?\n/).forEach((l, i) => {
+      if (/^\s*(\/\/|\*|\/\*)/.test(l)) return;              // 주석은 출력이 아니다
+      if (!/say\(|console\.log\(/.test(l) || !RATIO_RE.test(l)) return;
+      if (!COMPARATOR.some((c) => l.includes(c))) noBase.push(`${f}:${i + 1}`);
+    });
+  }
+  add(noBase.length ? "FAIL" : "PASS", "ratio needs before",
+    noBase.length
+      ? `**전 없이 비율만 찍는 줄 ${noBase.length}건** — ${noBase.join(", ")}`
+        + ` · ★**값이 나쁘다는 것은 비교 없이는 말할 수 없다**(전을 같이 찍거나 「비교 없음」이라고 적어라)`
+      : `비율 출력 파일 ${ratioFiles.length} · **전 없는 줄 0**`
+        + ` · ⚠️ 범위는 \`tools/\` CLI 문자열 — 조립 문장·보고서 산문은 **안 본다**`);
   add(missing.length ? "FAIL" : "PASS", "hardcoded PASS",
     missing.length
       ? `**좁힌 이유 없는 하드코딩 \`PASS\` ${missing.length}건** — 줄 ${missing.join(",")}`
