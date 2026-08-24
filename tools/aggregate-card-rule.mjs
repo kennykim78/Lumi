@@ -23,29 +23,34 @@
 import { isMain } from './_is-main.mjs';
 // ★1인 지목 카드 목록은 `board-fairness.mjs` 가 정본이다 — 손으로 다시 적지 않는다(`0080 §2ⓑ`).
 import { KINDS as POINTING_KINDS } from './board-fairness.mjs';
+// ★수 판정의 정본은 엔진이다 — 여기 다시 적으면 그것이 사본이다(`0080 §2ⓑ`).
+import { aggregateVerdict, MIN_EITHER_SIDE } from '../engine/aggregate.js';
 
-/** 어느 쪽으로 읽어도 남아야 하는 최소 인원. */
-export const MIN_EITHER_SIDE = 2;
+/* ★★**수 판정은 `engine/aggregate.js` 가 정본이다**(2026-08-24 · 지시 0082 조건 2).
+ *
+ * 앞 판은 이 파일에만 있었다. 그런데 **엔진이 이 규칙으로 카드를 내야** 하고
+ * `engine/` 은 **불변 #1 때문에 `tools/` 를 수입할 수 없다** — 그대로 배선하면 **규칙을 베껴야** 했다.
+ * ★**정본은 그것을 쓰는 쪽이 닿을 수 있는 곳에 둔다**(`0080` 사본 축의 다음 걸음).
+ * ⇒ 수는 저기서, **산문·CLI·특수해 대조는 여기서.** 한글 사유는 엔진에 못 둔다(불변 #1).
+ */
+export { MIN_EITHER_SIDE };
 
 /**
- * 집계 카드를 낼 수 있나 — **일반해**.
+ * 집계 카드를 낼 수 있나 — **일반해**(수는 엔진 · 사유 문장은 여기).
  * @param {number} n 해당하는 사람 수
  * @param {number} total 판 전체 인원
  * @returns {{ok:boolean, why:string, n:number, total:number, complement:number}}
  */
 export function canShowAggregateCard(n, total) {
-  const bad = (why) => ({ ok: false, why, n, total, complement: total - n });
-  if (!Number.isInteger(n) || !Number.isInteger(total)) return bad('정수가 아니다 — 추측으로 채우지 않는다');
-  if (total < 0 || n < 0 || n > total) return bad(`범위 밖 — n=${n} · total=${total}`);
-  const complement = total - n;
-  const side = Math.min(n, complement);
-  if (side < MIN_EITHER_SIDE) {
-    return { ok: false, n, total, complement,
-      why: side === complement && complement < n
-        ? `★**여집합 지목** — 해당 ${n}명이면 **나머지 ${complement}명**이 지목된다(둘 이상 남아야 한다)`
-        : `해당 ${n}명은 너무 적다 — 지목이 된다(둘 이상이어야 한다)` };
-  }
-  return { ok: true, n, total, complement, why: `양쪽 다 ${side}명 이상 — 어느 쪽으로 읽어도 지목이 아니다` };
+  const v = aggregateVerdict(n, total);
+  const why = {
+    not_integer: '정수가 아니다 — 추측으로 채우지 않는다',
+    out_of_range: `범위 밖 — n=${n} · total=${total}`,
+    reverse_pointing: `★**여집합 지목** — 해당 ${n}명이면 **나머지 ${v.complement}명**이 지목된다(둘 이상 남아야 한다)`,
+    pointing: `해당 ${n}명은 너무 적다 — 지목이 된다(둘 이상이어야 한다)`,
+    ok: `양쪽 다 ${v.side}명 이상 — 어느 쪽으로 읽어도 지목이 아니다`,
+  }[v.code];
+  return { ok: v.ok, why, n, total, complement: v.complement };
 }
 
 /**
@@ -103,8 +108,13 @@ export const KENNY_SPECIAL_CASE = Object.freeze({
  * **「N명 중 M명」 집계 카드 종류가 없다.** ⇒ 지금은 **부르는 자리가 없다.**
  */
 export const WHERE_IT_LIVES = Object.freeze({
-  today: '없다 — `engine/board.js` 에 집계 카드 종류가 없다(카드 11종 전부 1~2인 지목)',
-  whenItComes: '집계 카드가 생기면 `engine/board.js` 의 `addCard` 앞에서 이 함수를 부른다',
+  /* ★★**2026-08-24(지시 0082 조건 2) — 자리가 생겼다.** 앞 판은 「없다」였고,
+   *   배선하는 순간 그 선언이 **거짓**이 됐다. `A7` 이 그 자리에서 울었다 —
+   *   ★**「없다」는 유통기한이 있는 사실**이고, 등재는 그 사실이 끝나는 날 같이 끝나야 한다. */
+  today: '`engine/aggregate.js` — `board.aggregate` 로 배선됨(정본 `14c`·`14g`). '
+    + '수 판정은 `aggregateVerdict` 가 정본이고 이 파일은 **파생**한다(산문·CLI·특수해 대조만 여기)',
+  whenItComes: '★이미 왔다 — `generateBoard` 가 `aggregateCard(topElementTally(members), members.length)` 를 부른다. '
+    + '⚠️ **카드 배열 밖**이다(`cards` 에 넣으면 rng 소비가 밀린다 · `engine/aggregate.test.js A9` 가 잠근다)',
   // ★같은 실측에서 나온 **다른 발견** — 지금 카드가 이미 1/N 지목을 한다.
   // ★**사본이었다**(2026-08-23 · 지시 0080 조건 1ⓑ) — 같은 다섯을 손으로 다시 적어 뒀다.
   //   정본에서 파생한다. 카드가 늘거나 줄면 **여기가 저절로 따라간다**.

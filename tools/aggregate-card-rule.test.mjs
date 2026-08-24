@@ -59,8 +59,14 @@ test('A5 못 믿을 입력은 **터지지 않고 거절**한다 — 추측으로
 });
 
 test('A6 ★규칙이 살 자리를 **적어 뒀다** — 없으면 「없다」로 등재한다(조건 3ⓓ)', () => {
-  assert.match(WHERE_IT_LIVES.today, /없다/, '지금은 부르는 자리가 없다 — 그 사실이 등재다');
-  assert.ok(WHERE_IT_LIVES.whenItComes.includes('board.js'));
+  /* ★★2026-08-24(지시 0082 조건 2) — **자리가 생겼다.** 앞 판은 `/없다/` 를 단언했다:
+   *   그건 「아직 안 왔다」는 사실의 잠금이었고, **오는 순간 뒤집히는 것이 정상**이다.
+   *   ★**「없다」는 유통기한이 있는 사실**이고, 그 날짜에 잠금도 방향을 바꾼다.
+   *   ⇒ 이제 **실물 경로를 가리키는지**와 **부르는 자리가 실재하는지**를 잠근다. */
+  assert.match(WHERE_IT_LIVES.today, /engine\/aggregate\.js/, '등재가 실물 경로를 가리켜야 한다');
+  assert.equal(/없다/.test(WHERE_IT_LIVES.today), false,
+    '자리가 생겼는데 「없다」로 남아 있으면 등재가 거짓이다');
+  assert.match(WHERE_IT_LIVES.whenItComes, /이미 왔다/);
   /* ★같은 실측에서 나온 **다른 발견** — 지금 카드 다섯이 이미 한 명을 지목한다.
    *   성격이 다르다는 것(현장 역할 ↔ 모임 밖 사실)이 **코드에 선언돼 있지 않다**. 등재만 한다. */
   assert.deepEqual([...WHERE_IT_LIVES.alreadyPointing].sort(),
@@ -71,8 +77,16 @@ test('A6 ★규칙이 살 자리를 **적어 뒀다** — 없으면 「없다」
 test('A7 ★엔진 실측과 어긋나면 여기서 터진다 — 「없다」가 낡으면 등재가 거짓이 된다', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../engine/board.js', import.meta.url), 'utf8');
-  // 집계 카드가 생기면 `addCard('aggregate'…)` 같은 종류가 KINDS 에 들어온다 — 그때 이 줄이 깨진다.
-  assert.ok(!/aggregate|집계/.test(src), '★엔진에 집계 카드가 생겼다 — `WHERE_IT_LIVES.today` 를 갱신해라');
+  /* ★★**2026-08-24 — 이 단언이 제 일을 하고 뒤집혔다.**
+   *   앞 판은 `!/aggregate|집계/` 였다: 「엔진에 집계 카드가 생기면 등재가 낡는다」는 뜻이고,
+   *   지시 `0082` 조건 2 로 **실제로 생기자 그 자리에서 울었다**.
+   *   ⇒ 이제 **반대로 잠근다** — 배선이 **사라지면** 터진다(등재의 「이미 왔다」가 거짓이 된다).
+   *   ★**「없다」는 유통기한이 있는 사실**이고, 잠금도 그 날짜에 방향을 바꾼다. */
+  assert.match(src, /aggregateCard\(topElementTally\(/,
+    '★집계 배선이 사라졌다 — `WHERE_IT_LIVES.today` 의 「이미 왔다」가 거짓이 된다');
+  assert.equal(/addCard\('aggregate'/.test(src), false,
+    '집계가 **카드 배열**에 들어갔다 — rng 소비가 밀린다(`engine/aggregate.test.js A9` 참조)');
+  assert.match(WHERE_IT_LIVES.today, /engine\/aggregate\.js/, '등재가 실물 경로를 가리켜야 한다');
   // 지목형 다섯이 실제로 그 이름으로 있다(등재가 실물을 가리키는지).
   for (const k of WHERE_IT_LIVES.alreadyPointing) assert.ok(src.includes(`'${k}'`), `${k} 가 엔진에 없다`);
 });

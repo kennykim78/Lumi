@@ -18,6 +18,7 @@ import { allPairs, fillTemplate } from './relationship.js';
 import { relation } from './element.js';
 import { zodiacHarmony } from './zodiacHarmony.js';
 import { seatingPlan } from './seating.js';
+import { aggregateCard, topElementTally } from './aggregate.js';
 
 /** 카드 종류 → 이모지. 텍스트가 아닌 구조적 토큰(국가무관). */
 const KIND_EMOJI = {
@@ -313,5 +314,10 @@ export function generateBoard(room, pack, opts = {}) {
     seatingPlan: seating,
     // ★가산(2026-08-22) — 규칙 때문에 못 낸 카드. 팩 부재로 skip 된 것은 **여기 안 들어간다**.
     skipped,
+    /* ★★가산(2026-08-24 · 지시 0082 조건 2) — **집계 카드**(정본 `14c`·`14g`).
+     *   순수·rng 미소비 · 카드 흐름 **밖**이라 기존 시드·소비 순서 무접촉.
+     *   `shown:false` 면 **빈 자리 카드**가 그 자리를 지킨다(`14c-2` · 규칙과 화면은 같은 사건의 두 얼굴).
+     * ⚠️ 구조만 낸다 — **문장은 `web/` 이 `t()` 로 만든다**(불변 #1·#2). */
+    aggregate: aggregateCard(topElementTally(members), members.length),
   };
 }

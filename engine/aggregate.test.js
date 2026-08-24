@@ -1,0 +1,109 @@
+/**
+ * **집계 카드 잠금**(2026-08-24 · 지시 `0082` 조건 2ⓓ · 정본 `14c`·`14g`·`14c-2`).
+ *
+ * ★**컴프의 문장은 값에서 만들어진다** — 「다섯 중 셋이 자정을 넘겨요」는 고정 문안이 아니었다.
+ *   여기서 잠그는 것은 **그 자리를 낼지 말지**와 **낼 때 어떤 값이 나오는지**다.
+ *
+ * ⚠️ **불변 #1** — `engine/` 은 로케일 무관이라 **코드에 한글 문자열을 두지 않는다.**
+ *   ★**테스트 이름도 문자열이다** — `board.selection.test.js` 가 영어를 쓰는 이유가 그것이고,
+ *   나는 첫 판에 한글로 썼다가 `edit-guard` 에 막혔다(설명은 주석에, 이름·메시지는 영어로).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { aggregateVerdict, aggregateCard, topElementTally, MIN_EITHER_SIDE } from './aggregate.js';
+import { generateBoard } from './board.js';
+
+/** 발주가 지목한 세 자리(조건 2ⓓ) — 3/5 통과 · 4/5 대체 · 1/5 대체. */
+test('A1 the three cases the order names: 3/5 shows, 4/5 and 1/5 fall back', () => {
+  const shown = (n, total) => aggregateCard({ traitKey: 'wood', n }, total).shown;
+  assert.equal(shown(3, 5), true, '3 of 5: both sides >= 2, so the card is shown');
+  assert.equal(shown(4, 5), false, '4 of 5: the remaining 1 would be pointed at');
+  assert.equal(shown(1, 5), false, '1 of 5: too few, that one is pointed at');
+});
+
+/* ★여집합도 지목이다 — 디자인 회신의 「2~3」은 전체=5의 특수해라 4명 판의 3/4 를 통과시킨다.
+ *   일반해 `min(N, 전체−N) >= 2` 가 막는다(감독 정정 · `0066 §1`). */
+test('A2 the complement side points too — 3 of 4 must not show', () => {
+  const v = aggregateVerdict(3, 4);
+  assert.equal(v.ok, false);
+  assert.equal(v.code, 'reverse_pointing', 'the complement side is the one being pointed at');
+  assert.equal(v.complement, 1);
+  // 「해당이 적다」와 「나머지가 적다」는 다른 사실이라 코드를 갈라 낸다.
+  assert.equal(aggregateVerdict(1, 5).code, 'pointing');
+});
+
+/* 3명 이하 판은 어떤 N 으로도 못 낸다 — `min` 이 절대 2 를 못 넘는다. */
+test('A3 rooms of 3 or fewer can never show it, for any N', () => {
+  for (const total of [0, 1, 2, 3]) {
+    for (let n = 0; n <= total; n += 1) {
+      assert.equal(aggregateVerdict(n, total).ok, false,
+        `total=${total} n=${n}: min side can never reach ${MIN_EITHER_SIDE}`);
+    }
+  }
+  // 4명 판부터 통과하는 자리가 생긴다 — 경계가 실재하는지 같이 본다.
+  assert.equal(aggregateVerdict(2, 4).ok, true);
+});
+
+/* ★모르면 지어내지 않는다 — 성향이 없으면 폴백을 만들지 않고 안 낸다. */
+test('A4 no trait, no card — never invent a fallback', () => {
+  assert.equal(aggregateCard({ traitKey: '', n: 3 }, 5).code, 'no_trait');
+  assert.equal(aggregateCard(null, 5).code, 'no_trait');
+  assert.equal(aggregateCard({ traitKey: 'wood', n: 2.5 }, 5).shown, false);
+  assert.equal(aggregateCard({ traitKey: 'wood', n: 9 }, 5).code, 'out_of_range');
+});
+
+/* 성향 집계 — 최다 오행과 인원. 동률은 **키 순서**로 갈라 멤버 배열 순서와 무관하게 만든다. */
+test('A5 tally picks the most common element; ties resolve by key, not member order', () => {
+  const t1 = topElementTally([{ element: 'wood' }, { element: 'wood' }, { element: 'fire' }]);
+  assert.deepEqual(t1, { traitKey: 'wood', n: 2 });
+  const tie = [{ element: 'wood' }, { element: 'fire' }];
+  assert.deepEqual(topElementTally(tie), topElementTally([...tie].reverse()));
+  assert.equal(topElementTally(tie).traitKey, 'fire', 'ties resolve by key order, not member order');
+  assert.deepEqual(topElementTally([{}, {}]), { traitKey: '', n: 0 });
+  assert.deepEqual(topElementTally([]), { traitKey: '', n: 0 });
+});
+
+const room = (n, id) => ({
+  id,
+  members: Array.from({ length: n }, (_, i) => ({
+    id: `m${i}`, nickname: `P${i}`, birth: `199${i % 10}-0${(i % 9) + 1}-1${i % 9}`,
+  })),
+});
+const pack = () => ({ chemistry: [{ id: 'b', kind: 'bestMatch', tone: 'positive', template: 'b {A} {B}' }] });
+
+/* ★배선이 실제로 사는지 — 보드가 그 값을 들고 나오고, 규칙과 같은 답인지. */
+test('A6 the board carries the slot and agrees with the rule on the same numbers', () => {
+  const b = generateBoard(room(6, 'r-agg-6'), pack(), { closeFriends: true });
+  assert.ok(b.aggregate, 'the board must carry the aggregate slot');
+  assert.equal(b.aggregate.total, 6);
+  assert.equal(typeof b.aggregate.shown, 'boolean');
+  assert.equal(aggregateCard({ traitKey: b.aggregate.traitKey, n: b.aggregate.n }, 6).shown,
+    b.aggregate.shown, 'the board verdict must match the rule applied to the same numbers');
+});
+
+/* 2인 방은 못 낸다 — 그 자리를 **빈 자리 카드**가 지킨다(`14c-2` · 같은 사건의 두 얼굴). */
+test('A7 a two-person room can never satisfy the rule', () => {
+  const b = generateBoard(room(2, 'r-agg-2'), pack(), { closeFriends: true });
+  assert.equal(b.aggregate.shown, false, 'a 2-person room can never satisfy the rule');
+});
+
+test('A8 determinism — the same room gives the same tally across 100 runs', () => {
+  const r = room(6, 'r-agg-det');
+  const first = JSON.stringify(generateBoard(r, pack(), { closeFriends: true }).aggregate);
+  for (let i = 0; i < 100; i += 1) {
+    assert.equal(JSON.stringify(generateBoard(r, pack(), { closeFriends: true }).aggregate), first,
+      `run ${i}: the aggregate drifted`);
+  }
+});
+
+/* ★★「가산이라 안전하다」를 **값으로** 잠근다 — 말로만 두면 다음에 카드 배열로 들어간다.
+ *   집계가 `cards` 에 들어가면 `pickTemplate` 가 rng 를 더 쓰고 **뒤따르는 카드가 전부 밀린다.** */
+test('A9 the aggregate stays OUT of the card array — seed and rng order untouched', () => {
+  const r = room(6, 'r-agg-freeze');
+  const b = generateBoard(r, pack(), { closeFriends: true });
+  assert.equal(b.seed, generateBoard(r, pack(), { closeFriends: true }).seed);
+  assert.deepEqual(b.cards.map((c) => c.kind), ['bestMatch'],
+    'only the packed kind appears; aggregate is NOT a card');
+  assert.equal(b.cards.some((c) => c.kind === 'aggregate'), false,
+    'the aggregate must not enter the card array (it would shift rng consumption)');
+});
