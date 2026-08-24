@@ -300,15 +300,25 @@ export function kindRuleCoverage(requests = REQUESTS) {
     trulyUndecided: none.filter((id) => !outside.includes(id)) };
 }
 
-/** `RC2-b` 판정 재료 — **양쪽 원문**(지시 0032 조건 7ⓐ). 인용이지 판정이 아니다. */
+/**
+ * `RC2-b` 판정 재료 — **양쪽 원문**(지시 0032 조건 7ⓐ). 인용이지 판정이 아니다.
+ *
+ * ★★**위치 지목을 내용 지목으로 바꿨다**(2026-08-24 · 지시 0082 조건 3ⓑ).
+ *   앞 판은 `where` 에 **`design-requests.md:38`** 처럼 줄 번호를 적어 뒀다. 그 문서 위쪽에
+ *   한 줄만 들어가면 **조용히 어긋난다**(`0081` 의 `:784`→`795` 와 **같은 형태**).
+ *   ⇒ 각 항목에 **`anchor`**(그 줄을 찾는 문자열)를 두고 줄 번호는 **`lineOfAnchor()` 로 구한다.**
+ *   ⚠️ 실측(2026-08-24): 둘 다 **아직 어긋나지 않았다**(38·259 일치) — **고친 것은 결함이 아니라 형태**다.
+ */
 export const RC2B_EVIDENCE = Object.freeze({
   요청측: {
-    where: 'design-requests.md:38 (대장 표)',
+    anchor: '**RC2-b** | **13h 저녁 회수 어휘**',
+    where: 'design-requests.md (대장 표)',
     quote: '**RC2-b** | **13h 저녁 회수 어휘**(2026-07-28 결정 확정 → 미전달분) | **요청 반영 ✅ 1/1**(2026-08-11 실측 `오늘, 이 말이 생각났나요?`) · **구현 착지 ⬜ 미착수**',
     reading: '대장이 **「요청 반영」 축**에 올려 뒀다 — 우리 장부의 분류다',
   },
   통보측: {
-    where: 'design-requests.md:259 (절 제목)',
+    anchor: '### ✅ 13h 저녁 회수 — 어휘 교체 확정',
+    where: 'design-requests.md (절 제목)',
     quote: '### ✅ 13h 저녁 회수 — 어휘 교체 확정 (2026-07-28 · Kenny 결정 · RC2-b 전달분)\n\n**결정: 프레임 계약(D-5)은 유지, 어휘만 교체.**',
     reading: '**「Kenny 결정」·「확정」·「전달분」** — 결정을 **전한 것**이다. 답을 요구하는 문장이 절 안에 **없다**',
   },
@@ -318,6 +328,20 @@ export const RC2B_EVIDENCE = Object.freeze({
   },
   판정: '★하지 않는다(지시 0032 조건 7ⓒ). `unknown` 유지.',
 });
+
+/**
+ * ★**앵커가 지금 몇 줄에 있나** — 줄 번호를 **저장하지 않고 구한다**(지시 0082 조건 3ⓑ).
+ *
+ * ★**모르면 터지지 않고 `null` 을 낸다** — 그리고 그 `null` 자체가 신호다
+ *   (앵커가 사라졌으면 그 문서가 바뀐 것이고, 인용의 근거가 없어진 것이다).
+ * @returns {number|null} 1-기반 줄 번호 · 못 찾으면 `null`
+ */
+export function lineOfAnchor(anchor, docPath = join(ROOT, '.Lumi_doc', 'design-requests.md')) {
+  if (!anchor || !existsSync(docPath)) return null;
+  const lines = readFileSync(docPath, 'utf8').split('\n');
+  const at = lines.findIndex((l) => l.includes(anchor));
+  return at < 0 ? null : at + 1;
+}
 
 export function probe(src, requests = REQUESTS) {
   return requests.map((r) => {

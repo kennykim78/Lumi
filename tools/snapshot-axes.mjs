@@ -114,6 +114,24 @@ export const AXES = Object.freeze([
         일치: (a.matched || []).length || '—' };
     },
   },
+  {
+    /* ★★2026-08-24(지시 0082 조건 1) — **틀 ↔ 값**. `값 슬롯` 축과 **뿌리는 같고 방향이 반대**다:
+     *   저쪽은 「컴프가 말한 값 ↔ 우리 코드의 값」을 맞춰 보고,
+     *   여기는 「우리가 **값으로 읽은 것 중 실은 틀인 것**」을 센다.
+     *   ★핵심 수는 **잠근 것 중 수가 든 것**(`잠근틀`)이다 — 나머지는 아직 안 건드린 것이다. */
+    id: '틀 ↔ 값', what: '컴프 문자열의 틀과 값 · 우리가 리터럴로 잠근 것 중 틀',
+    tools: ['tools/template-literal.mjs'],
+    async measure() {
+      const t = await import('./template-literal.mjs');
+      const live = readFileSync(join(ROOT, SNAPSHOT), 'utf8');
+      // ★분류 어휘를 여기 다시 적지 않는다 — 저쪽이 정본이고 여기서 **만들어 받는다**
+      //   (`silent-read S6` 가 「수입한 파일의 어휘를 키로 읽는다」로 이 자리를 잡았다).
+      const kinds = t.emptyKindCounts();
+      for (const c of t.COMP_STRINGS) kinds[c.kind] += 1;
+      return { 등재: t.COMP_STRINGS.length, ...kinds,
+        수담은문자열: t.numericStrings(live).length, 잠근틀: t.lockedTemplates(live).length };
+    },
+  },
 ]);
 
 /**

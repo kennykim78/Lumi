@@ -16,8 +16,10 @@ import { AXES, EXEMPT_READERS, SNAPSHOT, measureAll, unregisteredReaders } from 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const MISSING = !existsSync(join(ROOT, SNAPSHOT)) && '컴프 스냅샷 부재';
 
-test('S1 축이 여덟이고 **전부 값을 낸다** — 선언만 있는 축은 장식이다', { skip: MISSING }, async () => {
-  assert.equal(AXES.length, 8, '축이 늘거나 줄면 사유와 함께 고쳐라(0064 조건 2ⓑ)');
+test('S1 축이 아홉이고 **전부 값을 낸다** — 선언만 있는 축은 장식이다', { skip: MISSING }, async () => {
+  // ★2026-08-24(지시 0082 조건 1) — **8 → 9**. `틀 ↔ 값` 축 신설(컴프 문자열의 틀과 값을 가른다).
+  //   `값 슬롯` 과 뿌리는 같고 **방향이 반대**다 — 저쪽은 값을 맞춰 보고, 여기는 **틀을 값으로 읽은 것**을 센다.
+  assert.equal(AXES.length, 9, '축이 늘거나 줄면 사유와 함께 고쳐라(0064 조건 2ⓑ)');
   const rows = await measureAll();
   const dead = rows.filter((r) => r.error);
   assert.deepEqual(dead.map((r) => `${r.id}: ${r.error}`), [], '값을 못 내는 축이 있다');
