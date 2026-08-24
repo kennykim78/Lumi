@@ -1,0 +1,81 @@
+/**
+ * **절대수 잠금 규율 잠금**(2026-08-24 · 지시 `0086` 조건 3ⓓ).
+ *
+ * ★★**잠금은 행동을 바꾼다 — 소음이 되는 잠금은 사람에게 나쁜 습관을 가르친다.**
+ *   이 파일은 그 문장을 **기계가 들게** 한다. 주석에만 두면 다음 사람이 안 읽는다.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+import {
+  census, isScanned, COUNT_LOCK_RE, RULE, RELAXED, CONFIRMED_SIGNAL, confirmedSignal,
+} from './count-locks.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+
+test('L1 ★원래 결함 — 주석을 쓰면 늘어나는 수를 잠그면 안 된다', () => {
+  /* `0085` 에서 산문 지목 67건을 절대수로 잠글 뻔했다. 그 게이트는
+   *   「**산문을 쓰지 마라**」를 가르친다 — ★게이트는 사람을 가르친다. */
+  const relaxed = RELAXED.find((r) => r.at.includes('position-refs'));
+  assert.ok(relaxed, '푼 자리 등재가 사라졌다');
+  assert.match(relaxed.now, /바닥만|> 30|ok\(/, '바닥만 남겼다는 사실이 등재에 없다');
+  // 실물 확인 — 그 자리가 정말 **바닥**이지 절대수가 아니어야 한다.
+  const src = readFileSync(join(ROOT, 'tools/position-refs.test.mjs'), 'utf8');
+  assert.match(src, /prose\.length > 30/, '산문 수를 바닥으로 두지 않았다');
+  assert.equal(/assert\.equal\(\s*prose\.length,\s*\d+/.test(src), false,
+    '★산문 수를 절대수로 다시 잠갔다 — 주석 한 줄마다 게이트가 깨진다');
+});
+
+test('L2 ★★규율이 문장으로 잠겨 있다(조건 3ⓓ)', () => {
+  /* ★다음 사람이 절대수를 다시 잠그지 않게 **기준을 기계가 든다.** */
+  assert.equal(RULE.question, '사람이 정상적으로 일할 때 늘어나는 수인가');
+  assert.match(RULE.ifYes, /세되 잠그지 않는다/);
+  assert.match(RULE.ifNo, /잠근다/);
+  assert.match(RULE.zero, /0 은 언제나 신호/);
+  assert.match(RULE.why, /잠금은 행동을 바꾼다/);
+});
+
+test('L3 ★세 갈래로 갈라 센다 — 0 은 언제나 신호다', () => {
+  const { rows, files } = census();
+  assert.ok(files > 30, `훑은 테스트 파일 ${files} — 범위가 줄었다`);
+  assert.ok(rows.length > 100, `절대수 잠금 ${rows.length} — 추출기가 죽으면 여기서 터진다`);
+  const kinds = new Set(rows.map((r) => r.kind));
+  for (const k of kinds) assert.ok(['불변식', '선언목록', '소음위험'].includes(k), `알 수 없는 분류 ${k}`);
+  // ★`0` 은 **훑은 결과라도** 불변식이다 — 정상적으로 일해도 늘지 않는다.
+  for (const r of rows.filter((x) => x.n === 0)) {
+    assert.equal(r.kind, '불변식', `${r.file}:${r.line}: 0 인데 불변식이 아니다`);
+  }
+});
+
+test('L4 ★★남는 소음이 0 이다 — 대리가 문 것은 전부 읽어서 확인했다', () => {
+  const { rows } = census();
+  const risk = rows.filter((r) => r.kind === '소음위험' && !confirmedSignal(r));
+  assert.deepEqual(risk.map((r) => `${r.file}:${r.line} ${r.subject}`), [],
+    '훑은 결과를 절대수로 잠근 자리가 새로 생겼다 — 바닥으로 바꾸거나 신호임을 등재해라');
+  // 대리가 실제로 무언가를 물고 있는지 — 0 이면 이 검사가 죽은 것과 같다.
+  assert.ok(rows.some((r) => r.kind === '소음위험'), '대리가 아무것도 안 문다 — 판정기가 죽었는지 봐라');
+});
+
+test('L5 ★대리는 대리다 — 이름으로 세면 이름에 속는다', () => {
+  /* ⚠️★`narrow-grammar`·`copy-census` 에 이어 **세 번째** 같은 실패다:
+   *   `rows`·`all`·`hits` 는 **선언 목록과 훑은 결과 양쪽**에 쓰인다. */
+  assert.equal(isScanned('rows'), true);
+  assert.equal(isScanned('GAPS'), false, '대문자 등재 이름은 훑은 결과가 아니다');
+  assert.equal(isScanned('COMP_STRINGS'), false);
+  // 그래서 **읽어서 확인한 목록**이 따로 있어야 한다.
+  assert.ok(CONFIRMED_SIGNAL.length >= 5, '읽어서 확인한 등재가 너무 적다 — 대리만 믿는 것이다');
+  for (const c of CONFIRMED_SIGNAL) {
+    assert.ok(c.at && c.subject && c.why.length > 20, `${c.at}: 사유가 없다`);
+  }
+});
+
+test('L6 ★추출기가 바닥·상한을 잠금으로 세지 않는다', () => {
+  /* `assert.ok(x.length > 3)` 는 **애초에 잠금이 아니다** — 물면 목록이 부푼다. */
+  const hit = (s) => [...s.matchAll(new RegExp(COUNT_LOCK_RE.source, 'g'))].length;
+  assert.equal(hit('assert.equal(rows.length, 7);'), 1);
+  assert.equal(hit('assert.ok(rows.length > 7);'), 0, '바닥을 잠금으로 세면 안 된다');
+  assert.equal(hit('assert.ok(rows.length < 7);'), 0);
+  assert.equal(hit('  // assert.equal(rows.length, 7);'), 1, '한 줄만 보면 주석인지 모른다(census 가 거른다)');
+});

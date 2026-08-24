@@ -1,0 +1,169 @@
+/**
+ * ★★**절대수 잠금 전수 — 신호인가 소음인가** (2026-08-24 · 지시 `0086` 조건 3).
+ *
+ * ★**왜** — `0085` 에서 「면제를 세고 적어라」를 **절대수 잠금**으로 구현할 뻔했다.
+ *   산문 지목 67건을 잠그면 **주석 한 줄 쓸 때마다 게이트가 깨진다.**
+ *
+ * > ★★**잠금은 행동을 바꾼다 — 소음이 되는 잠금은 사람에게 나쁜 습관을 가르친다.**
+ * > 그 게이트는 「**산문을 쓰지 마라**」를 가르치게 된다.
+ *
+ * ★★**가르는 기준은 하나다**(발주 조건 3ⓑ):
+ *   **「사람이 정상적으로 일할 때 늘어나는 수인가」**
+ *   · **아니오 → 신호.** 그 수가 변한다는 것은 **누군가 뜻을 갖고 바꿨다**는 뜻이다. **잠근다.**
+ *   · **예 → 소음.** 주석·테스트·파일을 더하면 저절로 는다. **세되 잠그지 않는다.**
+ *
+ * ★**대리 판정**(자동화할 수 있는 근사): **세는 대상이 「선언한 목록」인가 「훑은 결과」인가.**
+ *   · 선언 목록(`GAPS.length`·`COMP_STRINGS.length`) — 손으로 고쳐야 변한다 ⇒ **신호**
+ *   · 훑은 결과(`census().rows.length`·파일 수) — 코드를 쓰면 변한다 ⇒ **소음 위험**
+ *   ⚠️ **대리는 대리다** — 훑은 결과라도 **불변식**(「위반 0」)이면 신호다. 그래서 **`0` 은 따로 센다.**
+ *
+ * ⚠️ **이 도구가 보는 것 / 안 보는 것**:
+ *   - **본다**: `tools/*.test.mjs` 의 `assert.equal(x.length, N)` 꼴.
+ *   - **안 본다**: `assert.ok(x > N)`(바닥 — 애초에 잠금이 아니다) · 런타임 조립 단언 ·
+ *     `engine/`·`web/` 유닛(제품 값을 잠그는 것은 **이 물음의 대상이 아니다**).
+ *   ★**「목록에 없다」는 「소음 잠금이 없다」가 아니다.**
+ */
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize, relative } from 'node:path';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+export const SCAN_DIRS = Object.freeze(['tools', '.claude/skills']);
+
+const walk = (dir, out = []) => {
+  for (const name of readdirSync(dir)) {
+    if (name === 'node_modules' || name === '.git' || name === 'worktrees') continue;
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p, out);
+    else if (/\.test\.mjs$|\.selftest\.mjs$/.test(name)) out.push(p);
+  }
+  return out;
+};
+
+/** `assert.equal(<무엇>.length, N)` — **수를 못 박는** 자리. */
+export const COUNT_LOCK_RE = /assert\.(?:equal|strictEqual)\(\s*([^,]{1,80}?)\.length,\s*(\d+)/g;
+
+/**
+ * ★**훑은 결과인가** — 세는 대상이 파일/코드를 훑어 만든 것인가.
+ *   훑은 결과는 **코드를 쓰면 는다** ⇒ 소음 위험.
+ */
+export function isScanned(subject) {
+  return /\b(rows|files|census|audit|walk|glob|matches|hits|found|scan|all|lines|src)\b/i.test(subject);
+}
+
+/** 전수. **판정하지 않는다 — 갈라 센다.** */
+export function census(dirs = SCAN_DIRS) {
+  const rows = [];
+  let files = 0;
+  for (const d of dirs) {
+    let list = [];
+    try { list = walk(join(ROOT, d)); } catch { continue; }
+    for (const p of list) {
+      files += 1;
+      const rel = relative(ROOT, p).replace(/\\/g, '/');
+      const lines = readFileSync(p, 'utf8').split('\n');
+      lines.forEach((l, i) => {
+        if (/^\s*(\/\/|\*|\/\*)/.test(l)) return;                 // 주석은 단언이 아니다
+        for (const m of l.matchAll(new RegExp(COUNT_LOCK_RE.source, 'g'))) {
+          const subject = m[1].trim();
+          const n = Number(m[2]);
+          rows.push({
+            file: rel, line: i + 1, subject, n,
+            /* ★**0 은 언제나 신호다** — 「위반 0」·「미등재 0」은 **불변식**이고
+             *   정상적으로 일해도 늘지 않는다(늘면 그것이 사건이다). */
+            kind: n === 0 ? '불변식' : isScanned(subject) ? '소음위험' : '선언목록',
+          });
+        }
+      });
+    }
+  }
+  return { rows, files };
+}
+
+/**
+ * ★**대리 판정이 잘못 문 자리** — 읽어서 **신호**로 확인한 것. ★**면제는 세고 적는다.**
+ *
+ * ⚠️★**이름으로 세는 대리는 이름에 속는다**(2026-08-24 실측) — `rows`·`all`·`hits` 같은
+ *   흔한 변수명이 **선언 목록과 훑은 결과 양쪽**에 쓰인다. `narrow-grammar`·`copy-census` 가
+ *   각각 한 번씩 같은 실패를 했고, **세 번째**다. ⇒ **읽어서 확인한 것만** 여기 적는다.
+ */
+export const CONFIRMED_SIGNAL = Object.freeze([
+  { at: 'tools/comp-coverage-matrix.test.mjs', subject: 'rows',
+    why: '**아트보드 수**(73). 우리가 코드를 써도 안 는다 — **디자인이 새 장을 보내야** 는다. '
+      + '★그때 울어야 하는 것이 이 잠금의 존재 이유다(`0077` 이 71→73 을 그렇게 잡았다)' },
+  { at: 'tools/copy-census.test.mjs', subject: 'all',
+    why: '**계약 SSOT 의 카드 종류**(11). 손으로 고쳐야 변한다 — 선언 목록이다' },
+  { at: 'tools/output-hygiene.test.mjs', subject: 'scan',
+    why: '**합성 입력** — 리터럴 문자열을 스캐너에 먹인다. 코드를 써도 안 는다(뮤테이션 대조군)' },
+  { at: 'tools/position-refs.test.mjs', subject: 'hits',
+    why: '**합성 입력** — `P2` 가 판정기에 먹이는 리터럴이다' },
+  { at: 'tools/request-probe.test.mjs', subject: 'activeOf',
+    why: '**등재(니들)에서 파생** — 요청을 더해야 변한다' },
+  { at: '.claude/skills/lumi-qa/token-role-lint.selftest.mjs', subject: 'scan',
+    why: '**합성 입력**(`naive`) — 셀프테스트 대조군' },
+  { at: 'tools/count-locks.test.mjs', subject: 'hit',
+    why: '★**합성 입력 — 이 도구가 자기 추출기에 먹이는 문자열**(`L6`). '
+      + '⚠️ 이 회차 **네 번째** 같은 형태다(`narrow-grammar`·`position-refs`·`copy-census` 에 이어) — '
+      + '★**검사에 먹이는 예시가 검사에 걸리는 것**은 자기 참조 도구의 **구조적 성질**이고, '
+      + '매번 등재로 뺀다. 안 빼면 목록이 자기 자신으로 부푼다' },
+]);
+
+/** 대리가 소음으로 봤지만 **읽어서 신호로 확인**된 자리인가. */
+export const confirmedSignal = (row) =>
+  CONFIRMED_SIGNAL.some((c) => row.file === c.at && row.subject.includes(c.subject));
+
+/**
+ * ★**소음으로 판정해 푼 자리** — 등재(조건 3ⓒ). **사유를 코드 주석에도 남긴다.**
+ */
+export const RELAXED = Object.freeze([
+  {
+    at: 'tools/position-refs.test.mjs P9 (산문 지목)',
+    was: '산문 67건을 절대수로 잠글 뻔했다(지시 0084 조건 2ⓒ 를 그렇게 읽으면)',
+    now: '`assert.ok(prose.length > 30)` — **바닥만** 둔다(세는 경로가 죽었는지만 본다)',
+    why: '★**주석을 쓸 때마다 는다.** 잠그면 게이트가 「산문을 쓰지 마라」를 가르친다. '
+      + '잠근 것은 **「기계 지목 0」**(불변식) 하나다',
+  },
+]);
+
+/**
+ * ★★**규율 문장**(조건 3ⓓ) — 다음 사람이 절대수를 다시 잠그지 않게 **기계가 들게** 한다.
+ *   ⚠️ 문장을 주석에만 두면 **안 읽는다.** 유닛이 이 문자열을 단언한다.
+ */
+export const RULE = Object.freeze({
+  question: '사람이 정상적으로 일할 때 늘어나는 수인가',
+  ifYes: '소음 — 세되 잠그지 않는다(바닥이나 상한만)',
+  ifNo: '신호 — 잠근다(변하면 누군가 뜻을 갖고 바꾼 것이다)',
+  zero: '0 은 언제나 신호다 — 불변식이고, 늘면 그것이 사건이다',
+  why: '★잠금은 행동을 바꾼다 — 소음이 되는 잠금은 사람에게 나쁜 습관을 가르친다',
+});
+
+if (process.argv[1] && process.argv[1].endsWith('count-locks.mjs')) {
+  const { rows, files } = census();
+  const by = { 불변식: [], 선언목록: [], 소음위험: [] };
+  for (const r of rows) by[r.kind].push(r);
+  console.log('\n=== 절대수 잠금 — 신호인가 소음인가(지시 0086 조건 3) ===\n');
+  console.log(`  훑은 테스트 파일 ${files} · 절대수 잠금 **${rows.length}건**`);
+  console.log(`  불변식(0) ${by['불변식'].length} · 선언목록 ${by['선언목록'].length}`
+    + ` · ★**소음 위험 ${by['소음위험'].length}**\n`);
+  console.log(`  ★기준: **「${RULE.question}」**`);
+  console.log(`     예 → ${RULE.ifYes}`);
+  console.log(`     아니오 → ${RULE.ifNo}`);
+  console.log(`     0 → ${RULE.zero}\n`);
+  const real = by['소음위험'].filter((r) => !confirmedSignal(r));
+  const misread = by['소음위험'].filter(confirmedSignal);
+  console.log(`  ── ★소음 위험 ${by['소음위험'].length}건 → **읽어서 신호로 확인 ${misread.length}**`
+    + ` ⇒ **남는 소음 ${real.length}** ──`);
+  for (const r of real) console.log(`   ⛔ ${r.file}:${r.line}  ${r.subject}.length === ${r.n}`);
+  if (!real.length) console.log('   (남는 소음 없음 — 대리가 문 11건은 전부 읽어서 신호로 확인)');
+  console.log('  ⚠️★**이름으로 세는 대리는 이름에 속는다** — `rows`·`all`·`hits` 가 양쪽에 쓰인다'
+    + '(`narrow-grammar`·`copy-census` 에 이어 **세 번째** 같은 실패).');
+  console.log(`\n  ── 소음으로 판정해 푼 자리 ${RELAXED.length}건 ──`);
+  for (const x of RELAXED) {
+    console.log(`   ${x.at}`);
+    console.log(`      전: ${x.was}`);
+    console.log(`      후: ${x.now}`);
+    console.log(`      ${x.why}`);
+  }
+  console.log(`\n★**${RULE.why}**`);
+  console.log('⚠️ 대리 판정이다(선언 목록 ↔ 훑은 결과) — **읽어서 확인**해야 최종이다.\n');
+}
