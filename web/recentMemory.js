@@ -65,6 +65,16 @@ export function recentDates(date, window = RECENT_WINDOW) {
  * @returns {{trend:'rising'|'steady'|'falling', delta:number, average:number, samples:number}|null}
  *          표본이 없으면 null(호출부가 블록을 생략한다)
  */
+/**
+ * ★**추세 어휘 정본**(2026-08-23 · 지시 `0080` 조건 1ⓑ).
+ *
+ * 앞 판은 **정본이 없었다** — `'rising'|'steady'|'falling'` 이 만드는 쪽(이 파일)·읽는 쪽
+ * (`reasonSource.js`·`ui/discovery.js`)·테스트에 **문자열 리터럴로 흩어져** 있었다.
+ * ★**정본이 없으면 전부가 사본이다** — 하나를 고쳐도 나머지가 조용히 옛말을 한다.
+ * ⚠️ 값은 **한 자도 안 바뀐다**(순수 가산) — 이름을 준 것뿐이다.
+ */
+export const TRENDS = Object.freeze(['rising', 'steady', 'falling']);
+
 export function trendOf(todayScore, pastScores, band = STEADY_BAND) {
   const past = (Array.isArray(pastScores) ? pastScores : []).filter((n) => Number.isFinite(n));
   if (!Number.isFinite(todayScore) || !past.length) return null;

@@ -18,6 +18,8 @@ import { dirname, join } from 'node:path';
 
 import { fillSlots, whyFoldFor, tomorrowNoteFor, recentNoteFor, UNRESOLVED_SLOT_RE } from './discoveryBlocks.js';
 import { REASON_SOURCES, LEAD_REASON } from './reasonSource.js';
+// ★추세 어휘는 만드는 쪽이 정본이다 — 여기 손으로 적으면 정본이 움직일 때 조용히 갈린다(`0080 §2ⓑ`).
+import { TRENDS } from './recentMemory.js';
 import { hashSeed } from '../engine/seed.js';
 import { shiftDate } from './dateUtil.js';
 import { dayElement } from '../engine/element.js';
@@ -161,7 +163,7 @@ test('★C-4 톤 — recent 풀에 기간 계수·수치 표현이 없다(GUIDE 
 
 test('★C-4 승격 — recentNoteFor 는 추세로 팩을 열고 결정론으로 뽑는다', () => {
   const seedKey = '1994-03-11:2026-07-20:bored';
-  for (const trend of ['rising', 'steady', 'falling']) {
+  for (const trend of TRENDS) {
     const a = recentNoteFor({ pack: KO, trend, seedKey });
     const b = recentNoteFor({ pack: KO, trend, seedKey });
     assert.ok(a, `블록 부재: ${trend}`);
@@ -171,7 +173,7 @@ test('★C-4 승격 — recentNoteFor 는 추세로 팩을 열고 결정론으�
     assert.ok(KO.recent[trend].some((c) => c.text === textOf(a)), `${trend} 풀 밖 문장`);
   }
   // 추세별로 서로 다른 문장(죽은 UI 아님)
-  const texts = ['rising', 'steady', 'falling'].map((tr) => textOf(recentNoteFor({ pack: KO, trend: tr, seedKey })));
+  const texts = TRENDS.map((tr) => textOf(recentNoteFor({ pack: KO, trend: tr, seedKey })));
   assert.equal(new Set(texts).size, 3);
 });
 

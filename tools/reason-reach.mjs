@@ -28,7 +28,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, isAbsolute } from 'node:path';
-import { REASON_SOURCES } from '../web/reasonSource.js';
+import { REASON_SOURCES, LEAD_REASON } from '../web/reasonSource.js';
 import { isMain } from './_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -47,8 +47,17 @@ export function cellReasons(locale = 'ko') {
   return out;
 }
 
-/** R1 W3 배선 실물 — 1d 히어로 소스 = `lead.json hero` 4엔진(`web/leadBlock.js:66 leadHeroCells`). */
-export const LEAD_ENGINES = Object.freeze(['numerology', 'hour', 'zodiac', 'element']);
+/**
+ * R1 W3 배선 실물 — 1d 히어로 소스 = `lead.json hero` 4엔진(`web/leadBlock.js:66 leadHeroCells`).
+ *
+ * ★★**사본이었다**(2026-08-23 · 지시 0080 조건 1ⓑ). `['numerology','hour','zodiac','element']` 를
+ *   손으로 적어 뒀는데 이것은 **`LEAD_REASON` 의 값들**이다(`Object.values`) — 그리고 이 파일은
+ *   그 모듈을 **이미 수입하고 있었다**. 베낄 이유가 없었다.
+ * ⚠️ **이름이 실물과 어긋난다** — 담긴 값은 **엔진 이름**(`saju`·`starsign`)이 아니라
+ *   **reason 소스**(`hour`·`zodiac`)다. ★**이름이 다른 사본이 가장 안 보인다**(grep 으로도 안 걸린다).
+ *   이름을 바꾸면 부르는 쪽이 전부 흔들리므로 **지금은 사실을 여기 적어 두고 값만 파생**한다.
+ */
+export const LEAD_ENGINES = Object.freeze([...new Set(Object.values(LEAD_REASON))]);
 
 /**
  * 표면별 **선언** 집합 — 호출부 인자에서 정적으로 유도한다(실측 아님 · 위 조항).

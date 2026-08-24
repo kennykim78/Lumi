@@ -24,6 +24,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { fixedContextOptions, fixClock, clockBanner, FIXED_DATE } from './harness-clock.mjs';
+// ★정본에서 수입한다 — 이 표를 손으로 적으면 정본이 움직일 때 조용히 거짓이 된다(`0080 §2ⓑ`).
+import { LEAD_REASON } from '../web/reasonSource.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const OUT = join(ROOT, '_workspace');
@@ -267,7 +269,11 @@ for (const s of SCENARIOS) {
   const ordered = o.badge < o.reason && o.reason < o.hero && o.hero < o.body && o.body < o.score && o.score < o.pool && o.pool < o.donut;
   if (!ordered) fail += 1;
   console.log(`   DOM순서 배지 ${o.badge} < 이유 ${o.reason} < h1 ${o.hero} < 본문 ${o.body} < 점수 ${o.score} < 풀 ${o.pool} < 도넛 ${o.donut}  → ${ordered ? '컴프 13d 일치 ✓' : '**어긋남 ✗**'}`);
-  const wantSource = { saju: 'hour', starsign: 'zodiac', numerology: 'numerology', element: 'element' }[d.badgeEngine];
+  /* ★★**사본이었다**(2026-08-23 · 지시 0080 조건 1). 이 자리에 `LEAD_REASON` 과 **같은 표**를
+   *   손으로 적어 뒀는데, 정본(`web/reasonSource.js`)의 주석은 **「복사 금지 — 두 곳에 두면 드리프트한다」**
+   *   라고 **명시**하고 있었다. ★**금지를 적어 둔 것만으로는 안 막힌다** — 기계가 막아야 한다.
+   *   ⚠️ 미등재 엔진은 `undefined` 로 두고 터지게 한다(정본의 규약 그대로 · 폴백 금지). */
+  const wantSource = LEAD_REASON[d.badgeEngine];
   const srcOk = d.whySource === wantSource;
   const pairLeak = /두 사람|서로를|상대/.test(d.whyText || '');
   if (!srcOk) fail += 1;

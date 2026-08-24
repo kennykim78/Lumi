@@ -280,8 +280,22 @@ export const MAKER_MARKERS = Object.freeze([
   { s: '어떻게 참여할래요', art: '13j', why: '「어떻게 참여할래요?」 — 4소스 중 하나를 고르게 한다' },
 ]);
 
-/** R4 의 네 장 — 「도착했나」를 묻는 대상. */
-export const R4_FOUR = Object.freeze(['14a', '14b', '14c', '14g']);
+/**
+ * R4 의 장들 — 「도착했나」를 묻는 대상.
+ *
+ * ★★**사본이었다**(2026-08-23 · 지시 0080 조건 1ⓑ). `['14a','14b','14c','14g']` 를 **손으로 적어 뒀는데**,
+ *   `WAVE_ARTBOARDS.R4` 는 **이미 이 파일이 수입하고 있었다** — 베낄 이유가 없었다.
+ *   `0077` 이 `14c-2` 를 R4 에 넣자 **정본은 5 장이 됐고 이 사본은 4 장에 머물렀다** ⇒
+ *   합류 산출물 도착 검사가 **`14c-2` 를 안 봤다**(조용히).
+ *   ★**사본은 그 순간의 정본이다 — 정본이 움직이면 거짓이 된다.**
+ *
+ * ⚠️ 이름을 `R4_FOUR` 로 두지 않는다 — **개수를 이름에 박으면 그 이름이 또 사본**이다.
+ *   (실측: 출력이 「R4 **4장**」을 찍고 있었는데 웨이브는 5 장이었다.)
+ * ⚠️ **결론은 안 바뀐다**(실측: `14c-2` 의 판정은 이미 `—` 다) — 넓어진 것은 **관측 범위**다.
+ */
+export const R4_ARTS = Object.freeze([...WAVE_ARTBOARDS.R4]);
+/** @deprecated 옛 이름 — 개수를 이름에 박은 자리. 부르는 쪽이 남아 있어 한동안 둔다. */
+export const R4_FOUR = R4_ARTS;
 
 export function arrivalSweep() {
   const live = loadLive();
@@ -353,9 +367,10 @@ if (isMain(import.meta.url)) {
   console.log('합류 산출물의 도착(지시 0060 조건 1) — **문자열 일치가 아니라 동작 축**');
   for (const m of av.markers) {
     console.log(`    ${m.kind === '역할어' ? '·' : '◆'} ${m.s.padEnd(8)} [${m.kind}] ${m.arts.length}장: ${m.arts.map((a, i) => `${a}(${m.waves[i]})`).join(' ')}`
-      + `${m.inR4.length ? `  ← ★R4 4장 중 ${m.inR4.join('·')}` : ''}`);
+      + `${m.inR4.length ? `  ← ★R4 ${R4_ARTS.length}장 중 ${m.inR4.join('·')}` : ''}`);
   }
-  console.log(`  ★**R4 4장(${R4_FOUR.join('·')})에 합류 산출물이 도착했나 — ${av.r4Arrival ? '**있다**' : '**없다**'}**`
+  // ★개수를 문자열에 박지 않는다 — 박으면 그 숫자가 **또 하나의 사본**이 된다(실측: 「4장」이 5장을 가리켰다).
+  console.log(`  ★**R4 ${R4_ARTS.length}장(${R4_ARTS.join('·')})에 합류 산출물이 도착했나 — ${av.r4Arrival ? '**있다**' : '**없다**'}**`
     + `(역할어 \`호스트\` 는 합류 산출물이 아니라 제외)`);
   console.log(`  ★**도착 ↔ 산출처 ↔ 이름만**(조건 1ⓒ) — **산출처 ${av.makers.length}**(${av.makers.map((p) => p.art).join('·')} — 만드는 쪽)`
     + ` · 합류 체계가 선 장 **${av.arrived.length}**(${av.arrived.map((p) => p.art).join('·')})`

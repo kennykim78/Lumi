@@ -21,6 +21,8 @@
  *     되돌리기가 한 줄이 되게 했다(`KENNY_SPECIAL_CASE`).
  */
 import { isMain } from './_is-main.mjs';
+// ★1인 지목 카드 목록은 `board-fairness.mjs` 가 정본이다 — 손으로 다시 적지 않는다(`0080 §2ⓑ`).
+import { KINDS as POINTING_KINDS } from './board-fairness.mjs';
 
 /** 어느 쪽으로 읽어도 남아야 하는 최소 인원. */
 export const MIN_EITHER_SIDE = 2;
@@ -104,7 +106,9 @@ export const WHERE_IT_LIVES = Object.freeze({
   today: '없다 — `engine/board.js` 에 집계 카드 종류가 없다(카드 11종 전부 1~2인 지목)',
   whenItComes: '집계 카드가 생기면 `engine/board.js` 의 `addCard` 앞에서 이 함수를 부른다',
   // ★같은 실측에서 나온 **다른 발견** — 지금 카드가 이미 1/N 지목을 한다.
-  alreadyPointing: ['mvp', 'leader', 'moodMaker', 'breaker', 'villain'],
+  // ★**사본이었다**(2026-08-23 · 지시 0080 조건 1ⓑ) — 같은 다섯을 손으로 다시 적어 뒀다.
+  //   정본에서 파생한다. 카드가 늘거나 줄면 **여기가 저절로 따라간다**.
+  alreadyPointing: [...POINTING_KINDS],
   alreadyPointingNote: '★이 다섯은 **한 명을 지목한다**(`subjectIds` 1명). RC12 가 컴프에서 뺀 그 형태다. '
     + '다만 성격이 다르다 — **모임 현장의 역할**이지 `14b`·`14c` 처럼 **모임 밖 개인 사실**이 아니다'
     + '(`0050 §1` 이 A/B 로 가른 그 축). ⚠️ **그 구별이 코드에 선언돼 있지 않다** — 등재만 하고 고치지 않는다',
