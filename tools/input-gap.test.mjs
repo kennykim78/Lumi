@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { GAPS, INPUTS_WE_TAKE, inputsSeen, gapsSeen } from './input-gap.mjs';
+import { GAPS, INPUTS_WE_TAKE, inputsSeen, gapsSeen, UNREAD_ON_WIRE } from './input-gap.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE_PATH = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
@@ -40,6 +40,42 @@ test('I2 ★★「받는데 안 씀」은 실물이어야 한다 — 정말 받�
   const api = readFileSync(join(ROOT, 'api/room.php'), 'utf8');
   assert.match(api, /'createdAt'\s*=>/, 'api 가 createdAt 을 안 내보내면 「받는데 안 씀」이 아니다');
   assert.match(readFileSync(join(ROOT, 'web/roomClient.js'), 'utf8'), /createdAt/);
+  /* ★★**절반 배선**(2026-08-24 · 지시 0086 조건 1). 값 → 구조 규칙은 섰다.
+   *   ⚠️ **소비 화면은 없다** — 정본 `14e` 가 **R6** 이고 같은 발주 `§5` 가 R6 착수를 금한다.
+   *   ⇒ 「받는데 안 쓴다」는 **아직 참**이고, 그 사실을 등재가 든다. */
+  assert.equal(g.wired, 'partial', '배선 상태가 바뀌었으면 등재를 고쳐라');
+  assert.match(readFileSync(join(ROOT, 'web/dateUtil.js'), 'utf8'), /approxMeetTime/,
+    '어림 규칙이 사라졌다 — 절반 배선이라는 등재가 거짓이 된다');
+  // ★소비처가 생기면 이 단언이 울고, 그때 `wired` 를 고치게 된다.
+  const app = readFileSync(join(ROOT, 'web/app.js'), 'utf8');
+  assert.equal(/approxMeetTime/.test(app), false,
+    '소비 화면이 생겼다 — `wired` 를 갱신하고 「받는데 안 씀」 분류를 다시 봐라');
+});
+
+test('I2b ★★잣대를 넓히면 1 이 아니었다 — 「무엇이 나가는가」로 세면 넷', () => {
+  /* 지시 `0086` 조건 2ⓒ 가 「**잣대를 넓혀도 1인지**」를 물었다. **아니다.**
+   *   ★`0085` 는 **컴프 쪽**에서 봤다(「문구가 요구하는데 안 쓰는 값」) → 1.
+   *   경계 쪽에서 보면(「서버가 보내는데 아무도 안 읽는 필드」) **4** 다.
+   *   ★**두 축은 다른 것을 센다** — 앞의 수가 틀린 게 아니라 **다른 물음의 답**이었다. */
+  assert.equal(UNREAD_ON_WIRE.length, 4, '안 읽히는 경계 필드가 바뀌었다 — 늘었으면 등재하고 줄었으면 무엇이 배선됐는지 적어라');
+  for (const u of UNREAD_ON_WIRE) {
+    assert.equal(u.reads, 0, `${u.field}: 읽는 곳이 생겼으면 등재에서 빼라`);
+    assert.ok(u.from.startsWith('api/'), `${u.field}: 어디서 나오는지 안 적혀 있다`);
+    assert.ok(u.why && u.why.length > 20, `${u.field}: 사유가 없다`);
+    // ★서버가 정말 그 필드를 내보내는지 — 안 보내면 등재가 거짓이다.
+    assert.match(readFileSync(join(ROOT, u.from), 'utf8'), new RegExp(`'${u.field}'`),
+      `${u.field}: ${u.from} 이 그 필드를 안 내보낸다`);
+  }
+  // ★그리고 정말 **값으로** 안 읽는지 — 주석 언급은 「쓴다」가 아니다(그 착각이 0085 의 결함이었다).
+  const readers = (f) => ['web/app.js', 'web/join.js', 'web/boardView.js', 'web/reportClient.js']
+    .filter((p) => {
+      const src = readFileSync(join(ROOT, p), 'utf8')
+        .replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+      return src.includes(f);
+    });
+  for (const u of UNREAD_ON_WIRE) {
+    assert.deepEqual(readers(u.field), [], `${u.field}: 값으로 읽는 파일이 생겼다 — 등재를 고쳐라`);
+  }
 });
 
 test('I3 ★대체가 없는 자리를 **없다고** 적는다 — 지어내지 않는다', () => {

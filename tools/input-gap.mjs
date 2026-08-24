@@ -60,7 +60,14 @@ export const GAPS = Object.freeze([
     needs: '모임 시각', kind: '받는데안씀',
     alt: '★**대체가 필요 없다 — 이미 있다.** `rooms.created_at` → `api/room.php` 가 `createdAt`(ms epoch)로 '
       + '**내보내고** `web/roomClient.js` 문서에도 적혀 있는데 **쓰는 화면이 0** 이다(grep 실측).',
-    note: '★★감독 예상 「나」의 실물 — **입력을 늘릴 필요 없이 배선만** 하면 된다',
+    /* ★★2026-08-24(지시 0086 조건 1) — **절반 배선.** 값 → 구조 규칙은 만들었고
+     *   (`web/dateUtil.js approxMeetTime` · 유닛 7) **소비 화면은 안 만들었다.**
+     *   ⚠️ 이 값을 쓰는 자리는 정본 `14e` 하나인데 **`14e` 는 R6** 이고
+     *   같은 발주 `§5` 가 **R6 착수를 금한다** — ★**발주가 스스로와 어긋난 자리**다(`§7-4`).
+     *   ⇒ 「받는데 안 쓴다」는 **아직 참**이다. 지어낸 소비처를 만들지 않았다. */
+    wired: 'partial',
+    note: '★★감독 예상 「나」의 실물 — **입력을 늘릴 필요 없이 배선만** 하면 된다. '
+      + '⚠️ **2026-08-24 절반 배선**: 어림 규칙은 섰고(`approxMeetTime`) **소비 화면 `14e` 는 R6 라 못 만든다**',
   },
   {
     id: 'pairHour', arts: ['6h'], quote: '시주로 본 관계 습관까지 담겨 있어요',
@@ -97,6 +104,34 @@ export const GAPS = Object.freeze([
       + '**기간**이 아니다. ⚠️ 「처음 본」은 **오늘 처음**이라는 시점 정보다.',
     note: '⚠️ `saved_people.created_at`(저장 시각)은 **우리가 안 날**이지 **둘이 만난 날**이 아니다',
   },
+]);
+
+/**
+ * ★★**경계를 넘는데 아무도 안 읽는 필드**(2026-08-24 · 지시 `0086` 조건 2).
+ *
+ * ⚠️★**앞 판의 잣대가 좁았다.** `0085` 는 **컴프 쪽에서** 봤다 — 「컴프 문구가 요구하는데 안 쓰는 값」.
+ *   그 자는 `createdAt` 하나를 냈다. **경계 쪽에서** 보면 다르다 —
+ *   **서버가 보내는데 화면이 한 번도 안 읽는 필드**가 더 있다.
+ *   ★**「무엇이 필요한가」로 세는 것과 「무엇이 나가는가」로 세는 것은 다른 축**이다.
+ *
+ * ⚠️ **불변 6(데이터 최소화)과 마주 본다** — 안 읽히는 값이 경계를 넘는 것은
+ *   **그 자체가 물음**이다(「왜 나가나」). ★**판정하지 않는다 · 목록만**(조건 2ⓓ).
+ *
+ * `reads`: `web/` 에서 **값으로 읽는** 파일 수(주석·문서 언급은 안 센다).
+ */
+export const UNREAD_ON_WIRE = Object.freeze([
+  { field: 'createdAt', from: 'api/room.php', reads: 0,
+    why: '★정본 `14e` 「어젯밤 10시쯤」이 쓰는 자리인데 **그 화면이 R6 라 못 만든다**(0086 §5). '
+      + '어림 규칙만 섰다(`web/dateUtil.js approxMeetTime`)' },
+  { field: 'paidAt', from: 'api/report.php', reads: 0,
+    why: '⚠️**결제 시각**이 나가는데 읽는 화면이 0 이다. 아카이브가 「언제 산 리포트인가」를 '
+      + '말할 자리가 있을 법한데 **지금은 없다.** ★불변 6 과 마주 보는 자리 — **판정은 감독**' },
+  { field: 'idempotent', from: 'api/report.php', reads: 0,
+    why: '**멱등 재사용 여부** — 서버 내부 사정이지 화면이 알 일이 아닐 수 있다. '
+      + '★그렇다면 **안 보내는 것이 맞다**(최소화). **판정은 감독**' },
+  { field: 'reused', from: 'api/report.php', reads: 0,
+    why: '`reportClient.js` **주석에만** 있고 값으로 읽는 곳이 0 이다. '
+      + '⚠️★**문서에 적혀 있으면 「쓴다」로 착각하기 쉽다** — `0085` 의 `createdAt` 이 그랬다' },
 ]);
 
 /** 등재가 실재를 가리키는가 — 입력 키가 그 파일에 실제로 있나(선언 부패 방지). */
@@ -143,6 +178,15 @@ if (process.argv[1] && process.argv[1].endsWith('input-gap.mjs')) {
     }
     console.log('');
   }
+  console.log(`  ── ★경계를 넘는데 아무도 안 읽는 필드 ${UNREAD_ON_WIRE.length}건(지시 0086 조건 2) ──`);
+  for (const u of UNREAD_ON_WIRE) {
+    console.log(`   ${u.field}  ← ${u.from}  (읽는 파일 ${u.reads})`);
+    console.log(`      ${u.why}`);
+  }
+  console.log('  ⚠️ **판정하지 않는다** — 「왜 나가나」는 **불변 6(최소화)** 물음이고 감독 자리다.');
+  console.log('  ★**「무엇이 필요한가」로 세는 것과 「무엇이 나가는가」로 세는 것은 다른 축**이다'
+    + '(앞 판은 앞쪽만 봐서 1 이었다).\n');
+
   const noAlt = GAPS.filter((g) => !g.alt);
   console.log(`  ⇒ **갈 수 있는 대체가 없는 자리 ${noAlt.length}건**: ${noAlt.map((g) => g.id).join(' · ') || '없음'}`);
   const seen = inputsSeen();
