@@ -90,6 +90,22 @@ test('P8 ★★선언한 범위가 실제로 파일을 들인다(조건 3ⓔ)', 
   assert.ok(total > 200, `합계 ${total} — 범위가 통째로 좁아졌는지 봐라`);
 });
 
+test('P9 ★★면제는 세되 얼어붙이지 않는다(지시 0084 조건 2ⓑⓒ)', () => {
+  /* ★산문 지목은 **주석을 쓸 때마다 는다.** 절대수를 잠그면 **설명을 쓰는 것이 게이트를 깬다** —
+   *   그건 신호가 아니라 소음이고 다음 사람이 주석을 안 쓰게 만든다.
+   *   ★**세는 것과 잠그는 것은 다르다** — 「면제는 세고 적는다」는 **세라**는 뜻이지 얼리라는 뜻이 아니다.
+   *   ⇒ 잠그는 것은 **「기계 지목 0」** 하나이고, 산문은 **수를 낼 수 있는지**만 본다. */
+  const { rows } = census();
+  const prose = rows.filter((r) => r.kind === 'prose');
+  assert.ok(prose.length > 30, `산문 지목 ${prose.length} — 세는 경로가 죽으면 여기서 터진다`);
+  const kept = KEPT.find((k) => k.what.includes('산문'));
+  assert.ok(kept && kept.counted, '산문 면제에 「어떻게 세는지」가 안 적혀 있다');
+  assert.match(kept.why, /조용히 틀리지 않는다/, '면제 사유가 「왜 안전한가」를 말해야 한다');
+  // 파일별로 셀 수 있어야 한다 — 「67건」만으로는 어디에 몰렸는지 못 읽는다.
+  const byFile = new Set(prose.map((r) => r.file));
+  assert.ok(byFile.size > 5, `산문 지목이 ${byFile.size}개 파일에만 있다 — 집계가 죽었는지 봐라`);
+});
+
 test('P7 ★안 바꾼 것은 사유를 갖는다(조건 3ⓒ)', () => {
   assert.ok(CONVERTED.length >= 1);
   for (const c of CONVERTED) {
