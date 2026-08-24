@@ -60,6 +60,20 @@ test('T4 ★수사 판정이 낱말 안쪽을 물지 않는다(첫 판의 실패
   }
 });
 
+test('T3b ★★미판정은 대기 표시를 갖는다 — 안 보낸 것을 「물어봤다」로 적지 않는다', () => {
+  /* 지시 `0084` 조건 3ⓑⓒ. ★**RC15 발신은 Kenny 자리**이고 **니들 등재는 발신 뒤**다.
+   *   ⇒ 등재에는 **대기 표시만** 두고 `request-probe` 에는 **안 넣는다** —
+   *   안 보낸 것을 물어봤다고 적으면 **그 자체가 거짓**이 된다. */
+  const undecided = COMP_STRINGS.filter((c) => c.kind === '미판정');
+  assert.equal(undecided.length, 1, '미판정이 늘거나 줄면 사유와 함께 고쳐라');
+  assert.equal(undecided[0].pending, 'RC15', '미판정에 무엇을 기다리는지 안 적혀 있다');
+  assert.match(undecided[0].why, /발신 = Kenny/);
+  // ★발신 전이므로 니들 등재에 **없어야** 한다 — 있으면 안 보낸 것을 보냈다고 적은 것이다.
+  const probe = readFileSync(join(ROOT, 'tools', 'request-probe.mjs'), 'utf8');
+  assert.equal(/RC15/.test(probe), false,
+    'RC15 가 니들에 등재됐다 — 발신 뒤에만 넣는다(발신은 Kenny)');
+});
+
 test('T4b ★★수사 목록이 한 곳에서만 판다 — 세 번 적으면 두 번은 틀린다', () => {
   /* ★**이 회차의 축이 이 파일에 그대로 나왔다**(2026-08-24). 첫 판은 수사 목록을 세 번 손으로 적고
    *   한 군데에만 `넷` 을 빠뜨려 「넷 중 둘이」가 정규화되지 않았다 — `T1` 이 잡았다.

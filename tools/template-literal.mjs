@@ -149,8 +149,14 @@ export const COMP_STRINGS = Object.freeze([
   {
     art: '14c', text: '늦게 자는 사람이 많아요', kind: '미판정',
     slots: [],
+    /* ★★**RC15 회신 대기**(2026-08-24 · 지시 0084 조건 3ⓑⓒ). 발신은 **Kenny 자리**이고
+     *   ⚠️ **니들 등재는 발신 뒤**다 — 안 보낸 것을 「물어봤다」로 적으면 그 자체가 거짓이 된다.
+     *   ★그래서 여기에 **대기 표시만** 두고 `request-probe` 에는 **안 넣었다.** */
+    pending: 'RC15',
     why: '★**성향 이름이 값인지 틀인지 모른다** — 「늦게 자는」이 여러 성향 중 하나로 갈리면 틀이고, '
-      + '이 카드 전용 문안이면 값이다. **디자인에 물어야 안다**(RC 대상 · 이 회차에선 안 물었다)',
+      + '이 카드 전용 문안이면 값이다. **디자인에 물어야 안다.** '
+      + '⚠️ **RC15 대기**(발신 = Kenny · 니들 등재는 발신 뒤) — 회신 전까지 `미판정` 을 유지한다. '
+      + '★이 자리는 `input-gap` 의 `sleep` 갭과 **같은 뿌리**다: 성향이 여러 개면 **수면 시각이 필요**해진다',
   },
 ]);
 
@@ -207,6 +213,8 @@ if (process.argv[1] && process.argv[1].endsWith('template-literal.mjs')) {
     for (const c of by[k]) {
       console.log(`   ${c.art}  「${c.text}」`);
       if (c.slots.length) console.log(`      틀: 「${toTemplate(c.text)}」  ${c.slots.join(' · ')}`);
+      // ★무엇을 기다리는지 찍는다 — 「미판정」만 있으면 **언제 풀리는지** 모른다.
+      if (c.pending) console.log(`      ⏳ **${c.pending} 회신 대기**(발신 = Kenny · 니들 등재는 발신 뒤)`);
       if (c.locked && c.locked.length) console.log(`      ⚠️ 리터럴로 못 박은 자리: ${c.locked.join(' · ')}`);
       console.log(`      ${c.why}`);
     }
