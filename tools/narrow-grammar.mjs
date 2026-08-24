@@ -214,14 +214,22 @@ export const IDENTITY_PAIRS = Object.freeze([
  *   ⚠️ 자동 추론은 「쉬운 표본을 문다」로 종류를 짐작하므로 **우연히 무는 것**을 못 가른다.
  *   그 한계를 숨기지 않고 **읽어서 확인한 것만** 여기 적는다.
  */
+/* ★★**줄 번호로 못 박지 않는다**(2026-08-23 · 지시 0080 이 이 결함을 드러냈다).
+ *   앞 판은 `at: 'file:line'` 이었는데, 같은 회차에 `qa-gate.mjs` 위쪽에 줄을 더하자
+ *   `784` 가 **795 로 밀려** 면제가 통째로 빗나갔다(새 좁음으로 잡히고, 옛 면제는 미아가 됐다).
+ *   ★**줄 번호는 그 파일이 소유한 것을 우리가 베낀 값**이다 — 정본이 움직이면 거짓이 된다.
+ *   ⇒ **파일 + 문법 본문 조각**으로 못 박는다. 위아래로 줄이 밀려도 안 흔들린다. */
 export const CONFIRMED_FALSE_POSITIVES = Object.freeze([
-  { at: 'tools/citation-deps.mjs:57', why: '`isNumeric` — **낱말 토큰**이 숫자로 시작하나(`3명`). 아트보드 문법이 아니다' },
-  { at: 'tools/_comp-names.mjs:28', why: '`tokenize` — 한글·영숫자 **낱말 쪼개기**. id 를 무는 자리가 아니다' },
-  { at: 'tools/render-coverage.test.mjs:51', why: '**라우트 이름** 문법(`#/people` 계열) — i18n 키·카드 kind 가 아니다' },
-  { at: '.claude/skills/lumi-qa/qa-gate.mjs:784', why: '따옴표 리터럴 껍데기 문법 — 니들 id 를 무는 자리가 아니다' },
-  { at: 'web/landing.js:27', why: '**방 코드** 문법 — 혼동 문자(`i·l·o·u`)를 **일부러** 뺐다. 좁은 게 설계다' },
-  { at: '.claude/skills/lumi-qa/golden-lint.mjs:512', why: 'i18n 키 추출 — 니들 id(`RC8-3`)는 여기 올 일이 없다' },
+  { file: 'tools/citation-deps.mjs', has: '[가-힣A-Za-z]+$', why: '`isNumeric` — **낱말 토큰**이 숫자로 시작하나(`3명`). 아트보드 문법이 아니다' },
+  { file: 'tools/_comp-names.mjs', has: '[가-힣]+|', why: '`tokenize` — 한글·영숫자 **낱말 쪼개기**. id 를 무는 자리가 아니다' },
+  { file: 'tools/render-coverage.test.mjs', has: '[a-z][a-z0-9-]*$', why: '**라우트 이름** 문법(`#/people` 계열) — i18n 키·카드 kind 가 아니다' },
+  { file: '.claude/skills/lumi-qa/qa-gate.mjs', has: "^['\"]([\\w-]+)['\"]$", why: '따옴표 리터럴 껍데기 문법 — 니들 id 를 무는 자리가 아니다' },
+  { file: 'web/landing.js', has: 'jkmnp-tv-z', why: '**방 코드** 문법 — 혼동 문자(`i·l·o·u`)를 **일부러** 뺐다. 좁은 게 설계다' },
+  { file: '.claude/skills/lumi-qa/golden-lint.mjs', has: '[A-Za-z][\\w]*(?:\\.[\\w]+)*', why: 'i18n 키 추출 — 니들 id(`RC8-3`)는 여기 올 일이 없다' },
 ]);
+
+/** 면제가 이 행을 덮는가 — **파일이 같고 문법 본문에 그 조각이 있으면** 같은 자리로 본다. */
+export const covers = (entry, row) => row.file === entry.file && row.body.includes(entry.has);
 
 /**
  * ★**일부러 좁은 자리** — 뮤테이션 대조군은 **옛 문법을 그대로 들고 있어야** 한다.
@@ -229,8 +237,8 @@ export const CONFIRMED_FALSE_POSITIVES = Object.freeze([
  *   등재하지 않으면 다음 사람이 **대조군을 고쳐 버려** 뮤테이션이 죽는다.
  */
 export const INTENTIONAL_NARROW = Object.freeze([
-  { at: 'tools/comp-artboard-slice.test.mjs:30', why: '`oldSlice` — `0055 §A-3` 옛 규칙 재현(대조군). **되살리려는 게 아니라 대조하려는 것**' },
-  { at: 'tools/request-probe.test.mjs:411', why: '`G3` 뮤테이션 — 옛 앵커 문법이 `5b-2` 를 **아예 못 문다**는 것을 보이는 대조군' },
+  { file: 'tools/comp-artboard-slice.test.mjs', has: '\\d+[a-z]+\\d*', why: '`oldSlice` — `0055 §A-3` 옛 규칙 재현(대조군). **되살리려는 게 아니라 대조하려는 것**' },
+  { file: 'tools/request-probe.test.mjs', has: 'id="(\\d+[a-z]+\\d*)"', why: '`G3` 뮤테이션 — 옛 앵커 문법이 `5b-2` 를 **아예 못 문다**는 것을 보이는 대조군' },
 ]);
 
 if (process.argv[1] && process.argv[1].endsWith('narrow-grammar.mjs')) {
@@ -262,12 +270,12 @@ if (process.argv[1] && process.argv[1].endsWith('narrow-grammar.mjs')) {
     console.log(`      짝: ${p.pair}`);
     console.log(`      ${p.note}`);
   }
-  const fpAt = new Set([...CONFIRMED_FALSE_POSITIVES, ...INTENTIONAL_NARROW].map((f) => f.at));
-  const real = rows.filter((r) => !fpAt.has(`${r.file}:${r.line}`));
+  const exempt = [...CONFIRMED_FALSE_POSITIVES, ...INTENTIONAL_NARROW];
+  const real = rows.filter((r) => !exempt.some((e) => covers(e, r)));
   console.log(`\n  ── 오탐(읽어서 확인) ${CONFIRMED_FALSE_POSITIVES.length}건 ──`);
-  for (const f of CONFIRMED_FALSE_POSITIVES) console.log(`   ${f.at} — ${f.why}`);
+  for (const f of CONFIRMED_FALSE_POSITIVES) console.log(`   ${f.file} — ${f.why}`);
   console.log(`\n  ── ★일부러 좁은 자리(대조군) ${INTENTIONAL_NARROW.length}건 ──`);
-  for (const f of INTENTIONAL_NARROW) console.log(`   ${f.at} — ${f.why}`);
+  for (const f of INTENTIONAL_NARROW) console.log(`   ${f.file} — ${f.why}`);
   console.log(`\n  ⇒ **남는 진짜 좁음 ${real.length}건**: ${real.map((r) => `${r.file}:${r.line}`).join(' · ') || '없음'}`);
   console.log('\n⚠️ **이것은 목록이지 판정이 아니다** — 만날 일 없는 좁음은 결함이 아니다.');
   console.log('   ★그러나 **「목록에 없다」와 「안전하다」는 다르다.** 런타임 조립 정규식·문자열 파싱은 안 본다.\n');

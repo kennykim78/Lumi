@@ -11,7 +11,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   bites, classifyRegex, literalRegexes, census, ID_KINDS,
-  CONFIRMED_FALSE_POSITIVES, INTENTIONAL_NARROW, IDENTITY_PAIRS,
+  CONFIRMED_FALSE_POSITIVES, INTENTIONAL_NARROW, IDENTITY_PAIRS, covers,
 } from './narrow-grammar.mjs';
 import { ARTBOARD_ID_BODY } from './comp-mirror-diff.mjs';
 
@@ -73,25 +73,44 @@ test('W6 ★표본은 실물이다 — 등재된 까다로운 표본이 실제�
 
 test('W7 ★면제는 세고 적는다 — 오탐·의도적 좁음이 사유를 갖는다', () => {
   for (const f of [...CONFIRMED_FALSE_POSITIVES, ...INTENTIONAL_NARROW]) {
-    assert.match(f.at, /^[\w./-]+:\d+$/, `면제 항목에 파일:줄이 없다: ${JSON.stringify(f)}`);
-    assert.ok(f.why && f.why.length > 10, `${f.at}: 사유가 없다 — 사유 없는 면제는 은폐다`);
+    assert.match(f.file, /^[\w./-]+$/, `면제 항목에 파일이 없다: ${JSON.stringify(f)}`);
+    assert.ok(f.has && f.has.length > 3, `${f.file}: 문법 조각이 없다 — 파일만으로는 자리를 못 짚는다`);
+    assert.ok(f.why && f.why.length > 10, `${f.file}: 사유가 없다 — 사유 없는 면제는 은폐다`);
   }
   // 두 목록은 겹치지 않는다 — 겹치면 어느 쪽으로 세는지 모르게 된다.
-  const a = new Set(CONFIRMED_FALSE_POSITIVES.map((f) => f.at));
-  for (const f of INTENTIONAL_NARROW) assert.equal(a.has(f.at), false, `${f.at} 가 양쪽에 있다`);
+  const a = new Set(CONFIRMED_FALSE_POSITIVES.map((f) => `${f.file}|${f.has}`));
+  for (const f of INTENTIONAL_NARROW) {
+    assert.equal(a.has(`${f.file}|${f.has}`), false, `${f.file} 가 양쪽에 있다`);
+  }
+});
+
+test('W7b ★★면제를 **줄 번호로** 못 박지 않는다 — 줄이 밀리면 조용히 빗나간다', () => {
+  /* 실사고(2026-08-23): 같은 회차에 `qa-gate.mjs` 위쪽에 줄을 더하자 면제 `:784` 가 **795 로 밀려**
+   *   ① 그 자리가 **새 좁음**으로 잡히고 ② 옛 면제는 **미아**가 됐다.
+   *   ★**줄 번호는 그 파일이 소유한 것을 우리가 베낀 값**이다 — 정본이 움직이면 거짓이 된다.
+   *   ⇒ 파일 + 문법 본문 조각으로 못 박는다. 이 성질을 기계가 들게 한다. */
+  for (const f of [...CONFIRMED_FALSE_POSITIVES, ...INTENTIONAL_NARROW]) {
+    assert.equal(/:\d+$/.test(f.file), false, `${f.file}: 줄 번호를 키로 쓰면 편집 한 번에 빗나간다`);
+  }
+  // 매칭이 줄 위치와 무관한지 — 같은 행을 줄만 바꿔 대 봐도 덮여야 한다.
+  const e = CONFIRMED_FALSE_POSITIVES[0];
+  assert.equal(covers(e, { file: e.file, line: 1, body: `x${e.has}y` }), true);
+  assert.equal(covers(e, { file: e.file, line: 9999, body: `x${e.has}y` }), true, '줄이 달라도 덮어야 한다');
+  assert.equal(covers(e, { file: 'other.mjs', line: 1, body: e.has }), false, '다른 파일까지 덮으면 안 된다');
 });
 
 test('W8 ★★전수 — 면제를 뺀 **진짜 좁음이 0** 이다(절대수로 찍는다)', () => {
   const { rows, files, regexes } = census();
   assert.ok(files > 100 && regexes > 100, `표본이 너무 작다(파일 ${files} · 정규식 ${regexes})`);
-  const exempt = new Set([...CONFIRMED_FALSE_POSITIVES, ...INTENTIONAL_NARROW].map((f) => f.at));
-  const real = rows.filter((r) => !exempt.has(`${r.file}:${r.line}`));
+  const exempt = [...CONFIRMED_FALSE_POSITIVES, ...INTENTIONAL_NARROW];
+  const real = rows.filter((r) => !exempt.some((e) => covers(e, r)));
   assert.deepEqual(real.map((r) => `${r.file}:${r.line}`), [],
     '면제에 없는 좁은 문법이 새로 생겼다 — 넓히거나, 사유를 붙여 등재해라');
-  // ★면제 목록이 **실재하는 줄**을 가리키는지도 본다(줄이 밀리면 면제가 엉뚱한 곳을 덮는다).
-  const seen = new Set(rows.map((r) => `${r.file}:${r.line}`));
-  for (const f of exempt) {
-    assert.ok(seen.has(f), `면제 ${f} 가 더는 걸리지 않는다 — 줄이 밀렸거나 이미 고쳐졌다(등재를 지워라)`);
+  // ★면제 목록이 **실재하는 자리**를 가리키는지도 본다 — 안 걸리면 이미 고쳐진 것이니 등재를 지운다.
+  //   ⚠️ 앞 판은 이걸 **줄 번호**로 봐서, 위쪽에 줄만 더해도 미아가 됐다(`W7b` 가 그 성질을 잠근다).
+  for (const e of exempt) {
+    assert.ok(rows.some((r) => covers(e, r)),
+      `면제 ${e.file}(${e.has}) 가 더는 걸리지 않는다 — 이미 고쳐졌으면 등재를 지워라`);
   }
 });
 
