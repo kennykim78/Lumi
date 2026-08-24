@@ -74,8 +74,12 @@ test('E1 후보 0(2인 방) — 빈 자리 카드가 뜨고 문구는 `t()` 경�
   assert.deepEqual(board.skipped, [{ kind: 'moodMaker', reason: 'no_candidates' }],
     '전제: 엔진이 규칙에 의한 부재를 보고해야 한다');
   const el = render(board);
-  const empties = byClass(el, 'board-card--empty');
-  assert.equal(empties.length, 1, `빈 자리 카드가 ${empties.length}개 — 1개여야 한다`);
+  /* ★**어느 자리가 비었는지로 본다**(2026-08-24). 앞 판은 「빈 카드 1개」를 셌는데,
+   *   집계 카드가 배선되며 **2인 방에는 빈 자리가 둘**이 됐다(지목 카드 · 집계 카드).
+   *   ★**개수만 세면 무엇이 빠졌는지 못 읽는다** — 새 자리가 생길 때마다 잠금이 흔들린다. */
+  const slots = byClass(el, 'board-card--empty').map((n) => n.dataset.slot).sort();
+  assert.deepEqual(slots, ['aggregate', 'moodMaker'],
+    `빈 자리: ${slots.join('·')} — 2인 방은 지목 카드도 집계 카드도 못 낸다`);
   const text = allText(el);
   assert.ok(text.includes(tr('board.emptySlot.title')), '정본 14c-2 의 제목이 렌더돼야 한다');
   assert.ok(text.includes(tr('board.emptySlot.hint')), '정본 14c-2 의 보조문이 렌더돼야 한다');
@@ -95,8 +99,10 @@ test('E3 ★정상 판에는 빈 자리 카드가 **없다**(오탐 0)', () => {
   for (const n of [3, 5, 6]) {
     const board = generateBoard(room(n, `r-empty-${n}`), pack(), { closeFriends: true });
     assert.deepEqual(board.skipped, [], `n=${n}: 후보가 있으니 skipped 는 비어야 한다`);
-    assert.equal(byClass(render(board), 'board-card--empty').length, 0,
-      `n=${n}: 정상 판에 빈 자리 카드가 뜨면 오탐이다`);
+    // ★**지목 카드 자리**만 본다 — 집계 카드는 별개 규칙이라 이 판에서 비어도 오탐이 아니다.
+    const slots = byClass(render(board), 'board-card--empty').map((x) => x.dataset.slot);
+    assert.equal(slots.includes('moodMaker'), false,
+      `n=${n}: 후보가 있는데 지목 카드 자리가 비면 오탐이다(빈 자리: ${slots.join('·') || '없음'})`);
   }
 });
 
@@ -109,10 +115,68 @@ test('E4 ★★팩 부재는 빈 자리 카드를 만들지 않는다 — 두 �
     '콘텐츠 부재는 사용자에게 알릴 일이 아니다 — 빈 자리 카드가 뜨면 안 된다');
 });
 
+/* ══ 집계 카드(정본 `14c`·`14g`) — 2026-08-24 · 지시 0082 조건 2 ═══════════════════ */
+
+const roomOf = (n, id) => ({
+  id,
+  members: Array.from({ length: n }, (_, i) => ({
+    id: `m${i}`, nickname: `P${i}`, birth: `199${i % 10}-0${(i % 9) + 1}-1${i % 9}`,
+  })),
+});
+
+test('G1 ★문안을 값에서 만든다 — 컴프의 틀이 `N`·`전체` 로 채워진다', () => {
+  const board = generateBoard(roomOf(6, 'r-web-agg'), pack(), { closeFriends: true });
+  const agg = board.aggregate;
+  const el = render(board);
+  if (!agg.shown) { assert.ok(true, '이 판은 규칙을 못 넘겼다 — G3 이 그 자리를 본다'); return; }
+  const text = allText(el);
+  // ★값이 실제로 문장에 들어갔는지 — 틀만 있고 값이 없으면 자리표시가 새어 나온다.
+  assert.ok(text.includes(String(agg.n)), `해당 인원 ${agg.n} 이 문장에 없다`);
+  assert.ok(text.includes(String(agg.total)), `전체 ${agg.total} 이 문장에 없다`);
+  assert.equal(text.includes('{n}'), false, '자리표시가 화면에 노출되면 안 된다');
+  assert.equal(text.includes('{total}'), false);
+  assert.equal(text.includes('{trait}'), false);
+  assert.equal(text.includes('board.aggregate'), false, 'i18n 키가 새어 나오면 안 된다');
+  // 성향 이름은 `element.*` 라벨을 재사용한다(하드코딩 0).
+  assert.ok(text.includes(tr(`element.${agg.traitKey}`)), '성향 라벨이 t() 를 안 거쳤다');
+});
+
+test('G2 ★★문구에 임계값을 박지 않는다(조건 2ⓔ)', () => {
+  /* 규칙은 **낼지 말지**만 정한다. 화면이 「둘 이상이어야 해요」처럼 임계를 말하면
+   *   ★**규칙이 문구가 되어** 규칙을 바꿀 때 문구까지 따라 바뀌어야 한다(사본이 하나 더 생긴다). */
+  for (const key of ['board.aggregate.title', 'board.aggregate.trait',
+    'board.aggregate.detail', 'board.aggregate.ratio']) {
+    const s = tr(key);
+    assert.notEqual(s, key, `${key}: i18n 에 없다`);
+    assert.equal(/\d/.test(s.replace(/\{[a-z]+\}/g, '')), false,
+      `${key}: 문구에 숫자가 박혀 있다 — 값은 자리표시로만 들어와야 한다`);
+    assert.equal(/둘 이상|이상이어야|최소/.test(s), false, `${key}: 문구가 임계값을 말한다`);
+  }
+});
+
+test('G3 ★규칙을 못 넘기면 빈 자리 카드가 그 자리를 지킨다 — 같은 사건의 두 얼굴', () => {
+  const two = generateBoard(roomOf(2, 'r-web-agg-2'), pack(), { closeFriends: true });
+  assert.equal(two.aggregate.shown, false, '전제: 2인 방은 규칙을 못 넘긴다');
+  const el = render(two);
+  assert.ok(byClass(el, 'board-card--empty').length >= 1, '빈 자리 카드가 그 자리를 지켜야 한다');
+  assert.equal(byClass(el, 'board-card--aggregate').length, 0, '못 내는데 집계 카드가 뜨면 안 된다');
+});
+
+test('G4 뮤테이션 — `aggregate` 를 지우면 두 카드 다 안 뜬다(이 배선이 실제로 일한다)', () => {
+  const board = generateBoard(roomOf(6, 'r-web-agg-mut'), pack(), { closeFriends: true });
+  const stripped = { ...board, aggregate: null, skipped: [] };
+  const el = render(stripped);
+  assert.equal(byClass(el, 'board-card--aggregate').length, 0);
+  assert.equal(byClass(el, 'board-card--empty').length, 0,
+    'aggregate 도 skipped 도 없는데 카드가 뜨면 이 잠금은 아무것도 안 지킨다');
+});
+
 test('E5 뮤테이션 — `skipped` 를 지우면 빈 자리 카드가 사라진다(이 배선이 실제로 일한다)', () => {
   const board = generateBoard(room(2, 'r-empty-mut'), pack(), { closeFriends: true });
-  assert.equal(byClass(render(board), 'board-card--empty').length, 1);
+  const slotsOf = (b) => byClass(render(b), 'board-card--empty').map((x) => x.dataset.slot);
+  assert.ok(slotsOf(board).includes('moodMaker'), '전제: 지목 카드 자리가 비어 있다');
+  // ★`skipped` 만 비운다 — 집계 카드는 그대로 두고 **이 배선만** 껐을 때 사라지는지 본다.
   const stripped = { ...board, skipped: [] };
-  assert.equal(byClass(render(stripped), 'board-card--empty').length, 0,
-    'skipped 를 비웠는데도 카드가 뜨면 이 잠금은 아무것도 안 지킨다');
+  assert.equal(slotsOf(stripped).includes('moodMaker'), false,
+    'skipped 를 비웠는데도 그 자리가 뜨면 이 잠금은 아무것도 안 지킨다');
 });

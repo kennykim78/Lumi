@@ -1106,6 +1106,21 @@ svg {
   background: var(--color-surface-sunken);
 }
 .board-card--empty .board-card__line { color: var(--color-text-muted); }
+
+/* 집계 카드(정본 14c·14g) — 판 전체 서술. 개인을 지목하지 않는다.
+   비율은 보조로 작게(컴프 14g 「3 / 5」). 토큰만 — 인라인 색 금지. */
+.board-card--aggregate {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+}
+.board-card__ratio {
+  display: inline-block;
+  margin-top: var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--type-caption-size);
+  font-variant-numeric: tabular-nums;
+}
 .board-card__hint {
   margin: 0;
   color: var(--color-text-muted);

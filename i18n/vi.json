@@ -546,6 +546,12 @@
       "title": "[VI-TODO] 오늘은 이 카드가 없어요",
       "hint": "[VI-TODO] 빠진 사람이 많은 날엔 건너뛰어요"
     },
+    "aggregate": {
+      "title": "[VI-TODO] 이 판은",
+      "trait": "[VI-TODO] {trait} 기운이 많아요",
+      "detail": "[VI-TODO] {total} 중 {n}이 그래요",
+      "ratio": "{n} / {total}"
+    },
     "ranking": {
       "title": "Xếp hạng hợp gu",
       "rank": "Hạng {n}",

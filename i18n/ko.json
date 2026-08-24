@@ -546,6 +546,12 @@
       "title": "오늘은 이 카드가 없어요",
       "hint": "빠진 사람이 많은 날엔 건너뛰어요"
     },
+    "aggregate": {
+      "title": "이 판은",
+      "trait": "{trait} 기운이 많아요",
+      "detail": "{total} 중 {n}이 그래요",
+      "ratio": "{n} / {total}"
+    },
     "ranking": {
       "title": "케미 순위",
       "rank": "{n}위",

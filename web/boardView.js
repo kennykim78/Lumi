@@ -406,6 +406,9 @@ function chemiHero(best, top, tc, t) {
 function renderEmptySlotCard(kind, labelOf, t) {
   const el = document.createElement('div');
   el.className = 'board-card board-card--empty';
+  // ★**어느 자리가 비었는지** 표시한다 — 빈 자리가 둘 이상 생길 수 있고(지목 카드 · 집계 카드)
+  //   그때 「빈 카드 N개」만으로는 **무엇이 빠졌는지 못 읽는다**(잠금도 마찬가지다).
+  el.dataset.slot = kind;
   const head = document.createElement('div');
   head.className = 'board-card__head';
   const emoji = document.createElement('span');
@@ -426,6 +429,39 @@ function renderEmptySlotCard(kind, labelOf, t) {
   el.appendChild(head);
   el.appendChild(line);
   el.appendChild(hint);
+  return el;
+}
+
+/**
+ * ★**집계 카드**(정본 `14c`·`14g` · 2026-08-24 · 지시 0082 조건 2).
+ *
+ * ★**문안을 값에서 만든다.** 컴프의 「다섯 중 셋이 자정을 넘겨요」는 **고정 문안이 아니라
+ *   `N`·`전체` 로 만들어지는 자리**였고, 우리는 그것을 리터럴로 읽고 못 박았다(`0082 §1`).
+ *
+ * ⚠️ **문구에 숫자를 박지 않는다**(조건 2ⓔ) — 임계값(`둘 이상`)도 화면에 안 쓴다.
+ *   규칙은 **낼지 말지**만 정하고, 못 내면 **빈 자리 카드**가 그 자리를 지킨다.
+ * ⚠️ 문구 전량 `t()` 경유(불변 #2) · 성향 이름은 `t('element.*')` 재사용.
+ */
+function renderAggregateCard(agg, t) {
+  const el = document.createElement('div');
+  el.className = 'board-card board-card--aggregate';
+  const title = document.createElement('p');
+  title.className = 'board-card__label';
+  title.textContent = t('board.aggregate.title');
+  const trait = document.createElement('p');
+  trait.className = 'board-card__line';
+  trait.textContent = t('board.aggregate.trait').replace('{trait}', t(`element.${agg.traitKey}`));
+  const detail = document.createElement('p');
+  detail.className = 'board-card__hint';
+  const fill = (s) => String(s).replace('{n}', String(agg.n)).replace('{total}', String(agg.total));
+  detail.textContent = fill(t('board.aggregate.detail'));
+  const ratio = document.createElement('span');
+  ratio.className = 'board-card__ratio';
+  ratio.textContent = fill(t('board.aggregate.ratio'));
+  el.appendChild(title);
+  el.appendChild(trait);
+  el.appendChild(detail);
+  el.appendChild(ratio);
   return el;
 }
 
@@ -553,9 +589,17 @@ export function BoardView(board, labels, onShare) {
   /* ★규칙 때문에 못 낸 카드는 **빈 자리 카드**로 자리를 지킨다(정본 `14c-2`).
    *   ⚠️ `board.skipped` 에 있는 것만이다 — 팩 부재로 skip 된 kind 는 여기 안 들어온다(엔진이 가른다). */
   const emptySlots = Array.isArray(board && board.skipped) ? board.skipped : [];
-  if (rest.length > 0 || emptySlots.length > 0) {
+  /* ★집계 카드(정본 `14c`) — 규칙을 통과하면 문안을 값에서 만들고,
+   *   **못 통과하면 빈 자리 카드**(`14c-2`)가 그 자리를 지킨다(조건 2ⓒ · 같은 사건의 두 얼굴). */
+  const agg = board && board.aggregate;
+  if (rest.length > 0 || emptySlots.length > 0 || agg) {
     const grid = document.createElement('div');
     grid.className = 'board-roles';
+    if (agg) {
+      grid.appendChild(agg.shown
+        ? renderAggregateCard(agg, t)
+        : renderEmptySlotCard('aggregate', labelOf, t));
+    }
     for (const card of rest) grid.appendChild(renderBoardCard(card, board, labelOf, t, onShare));
     for (const s of emptySlots) grid.appendChild(renderEmptySlotCard(s.kind, labelOf, t));
     wrap.appendChild(grid);
