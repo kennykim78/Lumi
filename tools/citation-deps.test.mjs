@@ -23,7 +23,7 @@ test('D1 ★첫 케이스 — `14e` ↔ `14b` 인용은 **살아 있고 분류�
   const a = audit();
   const p = pairs(a.markers).find((x) => x.pair === '14b↔14e');
   assert.ok(p, '발주가 지목한 그 쌍이 없다');
-  assert.ok(p.markers.some((m) => m.marker === '이 판은 늦게 자는 사람이 많아요' && m.kind === '문장'),
+  assert.ok(p.markers.some((m) => m.marker === '이 판은 불 기운이 몰려 있어요' && m.kind === '문장'),
     `표지: ${p.markers.map((m) => m.marker).join(' / ')}`);
   assert.ok(!p.markers.some((m) => m.marker.includes('민수')), '★이름이 남아 있으면 익명화가 안 된 것이다');
   // ★1/N 지목도 사라졌다 — RC12 가 「이 중 한 명」을 **판 전체 서술**로 바꿨다.
@@ -42,12 +42,12 @@ test('D2 ★뮤테이션 — 줄바꿈을 넘지 않으면 그 인용을 못 본
   };
   // ★2026-08-21 재임포트 — **구조는 세 판본 내내 같다**(`14b` 두 줄 `이 판은` / `늦게 자는 사람이 많아요` ↔ `14e` 한 줄).
   //   문구만 갈렸다 — 그래서 이 뮤테이션은 **문구를 갈아 끼우면 그대로 산다.**
-  const b = ['이 판은', '늦게 자는 사람이 많아요'];
-  const e = ['이 판은 늦게 자는 사람이 많아요'];
-  assert.ok(!nodeOnly(b, e).includes('이 판은 늦게 자는 사람이 많아요'), '노드 단위로는 안 잡힌다 — 그게 이 판을 다시 짠 이유다');
+  const b = ['이 판은', '불 기운이 몰려 있어요'];
+  const e = ['이 판은 불 기운이 몰려 있어요'];
+  assert.ok(!nodeOnly(b, e).includes('이 판은 불 기운이 몰려 있어요'), '노드 단위로는 안 잡힌다 — 그게 이 판을 다시 짠 이유다');
   // 전수 감사(이어붙인 본문으로 잇는 판)에서는 잡힌다.
   const a = audit();
-  const m = a.markers.find((r) => r.marker === '이 판은 늦게 자는 사람이 많아요');
+  const m = a.markers.find((r) => r.marker === '이 판은 불 기운이 몰려 있어요');
   assert.ok(m && m.arts.includes('14b') && m.arts.includes('14e'), '이어붙인 본문으로는 잡혀야 한다');
   assert.ok(a.bridged > 0, '줄바꿈을 넘어 이은 건수가 0 이면 그 기제가 죽은 것이다');
 });

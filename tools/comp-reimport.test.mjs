@@ -202,7 +202,8 @@ test('R7 회계 — 현 정본을 재면 아트보드·노드 수가 실측과 �
    *   ★**한 문법이 좁으면 그 문법을 쓰는 모든 수가 같이 틀린다.** */
   const m = measure(readFileSync(CANON_PATH, 'utf8'));
   assert.equal(m.arts, 73);
-  assert.equal(m.bytes, 448448);
+  // ★2026-08-25 RC15 재임포트 — 「늦게 자는」 → 「불 기운」(문구만 · −22 B).
+  assert.equal(m.bytes, 448426);
   assert.equal(m.nodes, 1457);
   assert.match(m.sha, /^[0-9a-f]{64}$/);
 });

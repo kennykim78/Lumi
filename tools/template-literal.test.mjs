@@ -64,14 +64,21 @@ test('T3b ★★미판정은 대기 표시를 갖는다 — 안 보낸 것을 �
   /* 지시 `0084` 조건 3ⓑⓒ. ★**RC15 발신은 Kenny 자리**이고 **니들 등재는 발신 뒤**다.
    *   ⇒ 등재에는 **대기 표시만** 두고 `request-probe` 에는 **안 넣는다** —
    *   안 보낸 것을 물어봤다고 적으면 **그 자체가 거짓**이 된다. */
+  /* ★★**2026-08-25 — RC15 가 답했다.** 「① **성향 이름(틀)**이다」 ⇒ 미판정 **1 → 0**.
+   *   그리고 디자인이 **「늦게 자는」은 채워 넣은 예시였고 우리가 만들 수 없는 입력이었다**며
+   *   **오행으로 바꿔** 재업로드했다 — 문구까지 같이 왔다.
+   *   ★**대기 표시는 답이 오면 지운다** — 남겨 두면 「아직 기다린다」가 거짓이 된다. */
   const undecided = COMP_STRINGS.filter((c) => c.kind === '미판정');
-  assert.equal(undecided.length, 1, '미판정이 늘거나 줄면 사유와 함께 고쳐라');
-  assert.equal(undecided[0].pending, 'RC15', '미판정에 무엇을 기다리는지 안 적혀 있다');
-  assert.match(undecided[0].why, /발신 = Kenny/);
-  // ★발신 전이므로 니들 등재에 **없어야** 한다 — 있으면 안 보낸 것을 보냈다고 적은 것이다.
+  assert.equal(undecided.length, 0, 'RC15 로 미판정이 해소됐다 — 다시 생기면 무엇을 기다리는지 적어라');
+  for (const c of COMP_STRINGS) {
+    assert.equal(c.pending, undefined, `${c.text}: 답이 온 뒤에도 대기 표시가 남아 있다`);
+  }
+  // ★회신이 온 뒤에도 **니들 등재는 감독 소관**이다(발신을 우리가 안 했다).
   const probe = readFileSync(join(ROOT, 'tools', 'request-probe.mjs'), 'utf8');
-  assert.equal(/RC15/.test(probe), false,
-    'RC15 가 니들에 등재됐다 — 발신 뒤에만 넣는다(발신은 Kenny)');
+  assert.equal(/RC15/.test(probe), false, 'RC15 니들 등재는 감독 자리다 — 우리가 넣지 않는다');
+  // 답이 온 자리는 **틀**로 바뀌어 있어야 한다(등재가 회신을 반영했는지).
+  const trait = COMP_STRINGS.find((c) => c.text === '불 기운이 몰려 있어요');
+  assert.ok(trait && trait.kind === '틀', '성향 이름이 틀로 안 바뀌었다 — RC15 답이 등재에 안 들어갔다');
 });
 
 test('T4b ★★수사 목록이 한 곳에서만 판다 — 세 번 적으면 두 번은 틀린다', () => {
@@ -103,10 +110,10 @@ test('T5 ★★뮤테이션 — 값만 바뀐 컴프를 「안 생겼다」로 �
   const after = measure(mutated);
 
   const pred = [{ id: 'X', art: '14c', what: 'test', gone: [],
-    came: ['다섯 중 셋이 자정을 넘겨요', '이 판은'] }];
+    came: ['다섯 중 셋이 화(火)예요', '이 판은'] }];
   const [row] = checkPredictions(before, after, pred);
   assert.equal(row.verdict, '맞음', '틀이 지켜졌는데 「틀림」이면 값 이동을 결함으로 오판한 것이다');
-  assert.deepEqual(row.shifted, ['다섯 중 셋이 자정을 넘겨요'],
+  assert.deepEqual(row.shifted, ['다섯 중 셋이 화(火)예요'],
     '★값이 바뀐 사실은 **세어서 남겨야** 한다 — 조용히 넘기면 그것도 결함이다');
   assert.match(row.detail, /값이 바뀐 것/);
 });
@@ -114,8 +121,8 @@ test('T5 ★★뮤테이션 — 값만 바뀐 컴프를 「안 생겼다」로 �
 test('T6 ★대조군 — 틀까지 바뀌면 여전히 「틀림」이다', { skip: MISSING }, () => {
   const live = readFileSync(LIVE_PATH, 'utf8');
   const before = measure(live);
-  const after = measure(live.split('자정을 넘겨요').join('일찍 잠들어요'));
-  const pred = [{ id: 'Y', art: '14c', what: 'test', gone: [], came: ['다섯 중 셋이 자정을 넘겨요'] }];
+  const after = measure(live.split('화(火)예요').join('물(水)예요'));
+  const pred = [{ id: 'Y', art: '14c', what: 'test', gone: [], came: ['다섯 중 셋이 화(火)예요'] }];
   const [row] = checkPredictions(before, after, pred);
   assert.equal(row.verdict, '틀림', '틀이 달라졌는데 「맞음」이면 정규화가 너무 헐겁다');
   assert.deepEqual(row.shifted, []);
@@ -126,7 +133,7 @@ test('T7 ★★터질 수 있는 자리를 절대수로 든다 — 「잠근 것
    *   그건 안전이 아니라 **아직 안 건드린 것**이다. 위험은 **교집합**에 있다. */
   const lt = lockedTemplates();
   const texts = lt.map((r) => r.text).sort();
-  assert.deepEqual(texts, ['3개 남았어요', '다섯 중 셋이', '다섯 중 셋이 자정을 넘겨요', '하나 열기'],
+  assert.deepEqual(texts, ['3개 남았어요', '다섯 중 셋이', '다섯 중 셋이 화(火)예요', '하나 열기'].sort(),
     '잠근 것 중 수가 든 문자열이 바뀌었다 — 늘었으면 등재하고 틀인지 값인지 갈라라');
   // 그 넷이 전부 등재돼 있다 — 전수가 찾은 것을 등재에 안 넣으면 전수가 장식이다.
   const reg = new Set(COMP_STRINGS.map((c) => c.text));
