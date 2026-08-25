@@ -10,6 +10,23 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { frontMatter, buildMerge, findOne, DIR, BANNER_HEAD, chainAudit, RETRO_UNTIL } from './bridge-round.mjs';
 
+test('M0 ★★파일명의 방향은 **자리**로 읽는다 — 슬러그에 속지 않는다', async () => {
+  /* ★실측(2026-08-25): `0087-report-the-order-collided-with-itself.md` 는 **보고서**인데
+   *   슬러그에 `order` 가 들어 있어 **발주로 잡혔고** 지적 셋이 한꺼번에 떴다
+   *   (방향 불일치 · 다음보고 없음 · 읽은시각 없음). ★**셋 다 오탐이고 원인은 내가 고른 슬러그**다.
+   *   ⇒ 이름의 **구조**(`NNNN-<방향>-`)를 구조로 읽는다. */
+  const kind = (f) => (/^\d{4}-order-/.test(f) ? 'order' : 'report');
+  assert.equal(kind('0086-order-wire-createdat.md'), 'order');
+  assert.equal(kind('0087-report-the-order-collided-with-itself.md'), 'report',
+    '슬러그의 `order` 에 속으면 보고서가 발주로 잡힌다');
+  assert.equal(kind('0089-report-order-and-order.md'), 'report');
+  // 실물에서도 0 이어야 한다 — 이 오탐이 남아 있으면 결함 수가 부푼다.
+  const { chainAudit } = await import('./bridge-round.mjs');
+  const a = chainAudit();
+  const bogus = a.live.filter((i) => /0087-report/.test(i.msg));
+  assert.deepEqual(bogus.map((i) => i.code), [], '보고서가 발주로 잡혀 지적이 났다');
+});
+
 test('M1 frontMatter — 공백 폭이 달라도 읽는다(정규식이 죽으면 여기서 터진다)', () => {
   const t = '---\nseq:       0030\n다음보고:    0031\n상태:       열림\n---\n본문\n';
   assert.equal(frontMatter(t, '다음보고'), '0031');

@@ -188,7 +188,13 @@ export function chainAudit(dirn = DIR) {
       발신: kv(head, '발신'), 상태: kv(head, '상태'), 닫힘사유: kv(head, '닫힘사유'),
       다음보고: kv(head, '다음보고'), 읽은시각: kv(head, '읽은시각'),
       읽은지시서: kv(head, '읽은지시서'), 읽은스냅샷: kv(head, '읽은스냅샷'),
-      kindFromName: /-order-/.test(f) ? 'order' : 'report' };
+      /* ★★**파일명은 구조다 — 아무 데나 찾으면 슬러그에 속는다**(2026-08-25 실측).
+       *   앞 판은 `/-order-/` 라 **이름 어디에든** `-order-` 가 있으면 발주로 봤다.
+       *   `0087-report-the-order-collided-with-itself.md` 는 **보고서인데 슬러그에 `order` 가 있어**
+       *   발주로 잡혔고 지적 셋이 한꺼번에 떴다(방향 불일치 · 다음보고 없음 · 읽은시각 없음).
+       *   ★**세 지적 모두 오탐**이었고, 원인은 **내가 고른 슬러그**다.
+       *   ⇒ **`NNNN-<방향>-` 자리에 고정**한다 — 이름의 구조를 구조로 읽는다. */
+      kindFromName: /^\d{4}-order-/.test(f) ? 'order' : 'report' };
   });
   const bySeq = new Map(docs.map((d) => [d.seq, d]));
   const issues = [];
@@ -353,6 +359,25 @@ if (isMain(import.meta.url)) {
       + ' · ⚠️**면제는 통과가 아니라 「안 본 것」이다**');
     console.log('  ⚠️ 머리 블록만 본다 — 본문·조건 이행·날짜 타당성은 **안 본다**.');
     // ★ⓑ 다음 사람이 같은 판단을 하도록 규율을 **출력에** 박는다(문서에만 있으면 안 읽힌다).
+    /* ★★**발주 자기충돌**(2026-08-25 · 지시 0088 조건 3ⓐ) — 조건이 **같은 발주의 금지**에 걸리나.
+     *   `0072`·`0086` 에서 두 번 났고, 소급을 돌리니 **우리가 넘은 것**도 하나 나왔다(`0082`/`14c-2`).
+     * ⚠️★**경고다 — 종료 코드를 안 바꾼다**(조건 3ⓒ). **발주는 사람이 쓴다** —
+     *   소음이 되는 게이트는 「발주를 짧게 써라」를 가르친다(`0086` 규율). */
+    try {
+      const oc = await import('./order-conflict.mjs');
+      const cm = await import('./comp-coverage-matrix.mjs');
+      const swept = oc.sweep(cm.WAVE_ARTBOARDS);
+      const hits = swept.filter((s) => s.rows.length);
+      const real = oc.CONFIRMED.filter((c) => String(c.verdict).startsWith('실물')).length;
+      console.log(`  ★**발주 자기충돌 경고 ${hits.length}회차**(읽어서 확인: 실물 ${real}`
+        + ` · 오탐 ${oc.CONFIRMED.filter((c) => c.verdict === '오탐').length}`
+        + ` · 미확인 ${oc.CONFIRMED.filter((c) => c.verdict === '미확인').length})`
+        + ` — ${hits.map((h) => h.file.slice(0, 4)).join('·') || '없음'}`);
+      console.log('     ★**금지와 조건이 같은 종이에 있으면, 서로를 읽어야 한다** ·'
+        + ' ⚠️**막지 않는다**(발주는 사람이 쓴다) · 자세히는 `node tools/order-conflict.mjs`');
+    } catch (e) {
+      console.log(`  ⚠️ 발주 자기충돌 검사 **못 돌렸다**(판정 아님): ${String(e.message).slice(0, 60)}`);
+    }
     console.log('  ★전건에 뜨는 검사는 신호가 아니라 노이즈다 — 대상 전부가 걸리면 대상이 아니라 **검사를 의심해라**.');
     console.log('     (실물: seq 검사 첫 판이 `String(number)` 로 형식을 봐서 35/35 에 떴다 → 오탐 35 → 0 · 지적 153 → 118)');
     process.exit(a.live.length ? 1 : 0);
