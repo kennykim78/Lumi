@@ -23,6 +23,7 @@
  *    합본을 재현성 비교 대상으로 쓰지 마라. 비교는 **원본 두 파일의 sha256** 으로 한다(배너에 있다).
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, relative } from 'node:path';
@@ -147,7 +148,108 @@ export const RETRO_UNTIL = 33;
  *                ⚠️ **경로만으론 모자란다** — 정본 파일명은 안 바뀌고 내용만 바뀐다. 그래서
  *                `지시서해시` 와 **같은 형식**(바이트 + sha256)을 요구한다.
  */
-export const RULE_SINCE = Object.freeze({ 단조성: 60, 지시서해시: 61, 두해시: 61, 읽은스냅샷: 67 });
+export const RULE_SINCE = Object.freeze({ 단조성: 60, 지시서해시: 61, 두해시: 61, 읽은스냅샷: 67, 도착커밋: 92 });
+
+/**
+ * ★★**면제 — 규율이 옳고 그 회차가 못 지킨 것**(2026-08-25 · 지시 `0092` 조건 1ⓓ).
+ *
+ * `RULE_SINCE` 는 **경계 아래 전부**를 면제한다(신설 규율의 소급 금지).
+ * 이건 다르다 — **경계 위인데 개별 사유로** 면제하는 자리다. ⇒ **사유·판정자를 들고 다닌다.**
+ *
+ * > ★**지우지 않는다.** 지우면 「그 회차는 지켰다」가 되고, 그건 거짓이다.
+ *   ⚠️ **면제는 통과가 아니라 「못 지킨 것을 안 세기로 한 것」이다** — 그래서 **세고 찍는다.**
+ */
+export const EXEMPTIONS = Object.freeze([
+  {
+    seq: 91, code: '두해시', by: '지시 0092 §1(감독 판정)',
+    why: '★**절차 구멍이다 — 개인의 주의로 못 막는 자리였다.** 발주는 **다음 회차가 커밋**해서 '
+      + '발행부터 그때까지 **미추적**이고, 그 사이에 `읽은시각` 이 채워진다 → **채우기 전 판본이 영영 안 남는다.** '
+      + '`git show` 로도 복원 불가. ⇒ **처방은 사람이 아니라 절차**(`도착커밋` 규율 신설 · `0092` 조건 1ⓐ)',
+  },
+]);
+const isExempt = (seq, code) => EXEMPTIONS.some((e) => e.seq === seq && e.code === code);
+
+/**
+ * `git` 한 번. **못 돌면 `null`** — ★「확인 불가」와 「위반」을 가른다.
+ *
+ * ⚠️ **`maxBuffer` 기본 1MB 를 넘기면 조용히 던진다** — 실측: `log --diff-filter=A -p` 가
+ *   그 선을 넘어 **48건 전부 「확인 불가」**로 떨어졌다. ★그때 「위반 0」으로 안 적힌 것이
+ *   이 갈래를 둔 이유다(안 그랬으면 **깨진 검사가 초록으로 보였다**).
+ */
+function git(args) {
+  try {
+    return execFileSync('git', args,
+      { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
+  } catch { return null; }
+}
+
+/**
+ * ★★**발주 도착 커밋 검사**(지시 `0092` 조건 1ⓒ) — **채우기 전 판본이 이력에 있나.**
+ *
+ * `읽은시각` 을 채우면 파일 바이트가 바뀐다. 그 전 판본이 **커밋에 없으면**
+ * 「무슨 지시를 읽었나」를 **영영 못 가린다**(그게 `0091` 결함의 실제 원인이었다).
+ *
+ * ⚠️ **이 검사가 보는 것 / 안 보는 것**:
+ *   - **본다**: 발주 파일의 **최초 커밋 판본에서 `읽은시각` 이 비어 있나**.
+ *   - **안 본다**: 그 커밋이 *읽기 전에* 찍혔는지(커밋 시각은 사후 조작 가능) · 내용이 옳은지.
+ *   ★그래서 이건 **「판본이 복원 가능한가」** 검사이지 **「순서를 지켰나」** 검사가 아니다.
+ *
+ * ★★**첫 판은 `0028`·`0030`·`0032` 를 `ok` 로 셌다 — 틀렸다.** 그 셋은 「채우기 전에 커밋한 것」이 아니라
+ *   ★**애초에 `읽은시각` 을 안 채운 것**이다(오늘도 비어 있다). **빈 채로 커밋된 것**과
+ *   **채우기 전에 커밋한 것**은 커밋 판본만 보면 **같아 보인다** — ⇒ **지금 파일도 같이 본다.**
+ *   (안 채운 것은 `읽은시각` 규율이 따로 잡는다 — 이 축이 대신 세면 **두 번 세거나 안 세게 된다**.)
+ * @returns {{seq:number, file:string, verdict:'ok'|'미기입'|'채운뒤커밋'|'미커밋'|'확인불가'}[]}
+ */
+const arrivalCache = new Map();
+export function arrivalAudit(dirn = DIR) {
+  /* ★**메모이즈** — 발주 하나당 `git` 을 **두 번** 부른다(48장 = 90여 프로세스).
+   *   첫 판은 테스트가 이걸 루프 안에서 불러 **300초를 넘겼다** — 이 저장소가 만난 O(n²) 계열의 사촌이다.
+   *   ⚠️ 캐시는 **프로세스 수명** 동안만이고 키는 디렉터리다(합성 디렉터리를 섞어 쓰지 마라). */
+  if (arrivalCache.has(dirn)) return arrivalCache.get(dirn);
+  const out = [];
+  /* ★**추가 커밋의 diff 를 한 번에 읽는다** — 파일마다 `log`+`show` 를 부르면 90여 프로세스다.
+   *   `--diff-filter=A -p` 는 **최초 판본의 전 줄**을 `+` 로 준다 → 거기서 `읽은시각` 을 바로 읽는다. */
+  const log = git(['log', '--diff-filter=A', '-p', '--format=COMMIT %H', '--', rel(dirn)]);
+  const firstOf = new Map();                       // 파일명 → {commit, 읽은시각(최초 판본)}
+  if (log !== null) {
+    let commit = '';
+    let cur = null;
+    for (const line of log.split('\n')) {
+      if (line.startsWith('COMMIT ')) { commit = line.slice(7).trim(); continue; }
+      const m = /^\+\+\+ b\/(.*)$/.exec(line);
+      if (m) { cur = m[1].split('/').pop(); if (!firstOf.has(cur)) firstOf.set(cur, { commit, read: null }); continue; }
+      const r = /^\+읽은시각\s*:\s*(.*)$/.exec(line);
+      if (r && cur && firstOf.has(cur) && firstOf.get(cur).read === null) firstOf.get(cur).read = r[1].trim();
+    }
+  }
+  for (const f of readdirSync(dirn).filter((x) => /^\d{4}-order-.*\.md$/.test(x)).sort()) {
+    const seq = Number(f.slice(0, 4));
+    if (log === null) { out.push({ seq, file: f, verdict: '확인불가' }); continue; }
+    const first = firstOf.get(f);
+    if (!first) { out.push({ seq, file: f, verdict: '미커밋' }); continue; }
+    /* ★**지금 파일이 안 채워져 있으면** 「채우기 전 커밋」이 아니라 **애초에 미기입**이다 —
+     *   커밋 판본만 보면 둘이 같아 보인다(첫 판이 여기서 틀렸다). */
+    const nowFilled = kv(headOf(readFileSync(join(dirn, f), 'utf8')), '읽은시각');
+    const verdict = first.read ? '채운뒤커밋' : (nowFilled ? 'ok' : '미기입');
+    out.push({ seq, file: f, verdict, firstCommit: first.commit.slice(0, 7) });
+  }
+  arrivalCache.set(dirn, out);
+  return out;
+}
+
+/**
+ * ★**미추적 구간을 갖는 산출물**(감독 예상 「가」 · 지시 `0092` 조건 1ⓒ 확장).
+ *
+ * 발주만 그런 게 아니다 — **감독이 쓰고 내가 커밋하는 파일 전부**가 같은 구간을 갖는다.
+ * ★**소유가 나뉜 자리에 이력 공백이 생긴다.** 지금 **열려 있는** 구간을 찍는다.
+ */
+export function openWindows(dirn = DIR) {
+  const st = git(['status', '--porcelain', '--', rel(dirn)]);
+  if (st === null) return null;                       // ★확인 불가를 0 으로 적지 않는다
+  return st.split('\n').filter(Boolean).map((l) => ({
+    state: l.slice(0, 2).trim(), file: l.slice(3).trim().split('/').pop(),
+  }));
+}
 
 const headOf = (text) => {
   const m = text.match(/^---\n([\s\S]*?)\n---/);
@@ -198,11 +300,15 @@ export function chainAudit(dirn = DIR) {
   });
   const bySeq = new Map(docs.map((d) => [d.seq, d]));
   const issues = [];
-  const exemptCount = { 단조성: 0, 지시서해시: 0, 두해시: 0, 읽은스냅샷: 0 };
+  const exemptCount = { 단조성: 0, 지시서해시: 0, 두해시: 0, 읽은스냅샷: 0, 도착커밋: 0 };
+  /** ★개별 면제(`EXEMPTIONS`)는 **소급 경계와 따로** 센다 — 뭉치면 사유가 사라진다. */
+  const named = [];
+  let unknownArrival = 0;                    // ★git 을 못 돌린 건수 — 「위반 0」과 가른다
   const add = (seq, code, msg) => issues.push({ seq, code, msg, retro: seq <= RETRO_UNTIL });
   /** 신설 규율은 **경계 이후만** 강제하고, 그 아래는 **면제로 센다**(ⓓ). */
   const addSince = (seq, code, msg) => {
     if (seq < RULE_SINCE[code]) { exemptCount[code] += 1; return; }
+    if (isExempt(seq, code)) { named.push({ seq, code, msg }); return; }
     issues.push({ seq, code, msg, retro: false });
   };
   /** `2026-08-20T14:55+09:00` 같은 값에서 비교 가능한 문자열만 뽑는다(시간대 표기는 같다고 본다). */
@@ -323,6 +429,20 @@ export function chainAudit(dirn = DIR) {
   const isInFlight = (i) => inFlightSeqs.has(i.seq)
     && ['다음보고', '읽은시각', '읽은지시서'].includes(i.code);
 
+  /* ⑫ ★**발주 도착 커밋**(지시 `0092` 조건 1ⓒ) — 채우기 전 판본이 **이력에 있나.**
+   *   ★★**절차가 만드는 결함은 개인의 주의로 못 막는다** — `0091` 의 `[두해시]` 가 그 실물이고,
+   *   그래서 규율을 사람에게서 **절차로** 옮긴다. 경계는 `RULE_SINCE.도착커밋`(이 절차가 선 회차). */
+  const arrivals = arrivalAudit(dirn);
+  for (const a of arrivals) {
+    if (a.verdict === 'ok') continue;
+    if (a.verdict === '미기입') continue;      // ★`읽은시각` 규율이 잡는다 — 여기서 또 세지 않는다
+    if (a.verdict === '확인불가') { unknownArrival += 1; continue; }   // ★「위반」으로 안 센다
+    addSince(a.seq, '도착커밋', `\`${a.file}\` ${a.verdict === '미커밋'
+      ? '**발주가 아직 커밋되지 않았다** — 지금 커밋하지 않으면 채우기 전 판본이 사라진다'
+      : '**최초 커밋에 이미 `읽은시각` 이 채워져 있다** — 채우기 전 판본이 이력에 없다'}`
+      + '(`0092` 조건 1ⓐ · 읽자마자 발주 파일만 먼저 커밋한다)');
+  }
+
   const notRetro = issues.filter((i) => !i.retro);
   const inFlight = notRetro.filter(isInFlight);
   const live = notRetro.filter((i) => !isInFlight(i));
@@ -332,7 +452,8 @@ export function chainAudit(dirn = DIR) {
     exemptTotal: Object.values(exemptCount).reduce((a, b) => a + b, 0),
     retro: issues.length - notRetro.length,
     missing, reserved, open: openWithFlag, openInFlight: openWithFlag.filter((d) => d.inFlight).length,
-    inFlightSeqs: [...inFlightSeqs], docs };
+    inFlightSeqs: [...inFlightSeqs], docs,
+    arrivals, unknownArrival, named, windows: openWindows(dirn) };
 }
 
 if (isMain(import.meta.url)) {
@@ -357,6 +478,29 @@ if (isMain(import.meta.url)) {
     console.log(`  신설 규율 소급 면제 ${a.exemptTotal}건 — `
       + Object.entries(a.exempt).map(([k, v]) => `${k} ${v}(seq < ${RULE_SINCE[k]})`).join(' · ')
       + ' · ⚠️**면제는 통과가 아니라 「안 본 것」이다**');
+    /* ★★**개별 면제는 소급 면제와 갈라 찍는다** — 뭉치면 **사유가 사라진다**(지시 0092 조건 1ⓓ). */
+    console.log(`  ★개별 면제 ${a.named.length}건(경계 위인데 사유로 면제 — **지우지 않는다**)`);
+    for (const n of a.named) {
+      const e = EXEMPTIONS.find((x) => x.seq === n.seq && x.code === n.code);
+      console.log(`    ▸ ${String(n.seq).padStart(4, '0')} [${n.code}] ${e ? e.by : '?'} — ${e ? e.why : ''}`);
+    }
+    /* ★★**발주 도착 커밋**(지시 0092 조건 1ⓒ) — 채우기 전 판본이 이력에 있나. */
+    const arr = a.arrivals || [];
+    const okA = arr.filter((x) => x.verdict === 'ok').length;
+    console.log(`  ★발주 도착 커밋 — 발주 ${arr.length} · 채우기 전 판본 있음 **${okA}**`
+      + ` · 채운 뒤 커밋 ${arr.filter((x) => x.verdict === '채운뒤커밋').length}`
+      + ` · 미커밋 ${arr.filter((x) => x.verdict === '미커밋').length}`
+      + ` · ★애초에 미기입 ${arr.filter((x) => x.verdict === '미기입').length}(**이 축이 안 센다** — \`읽은시각\` 규율 소관)`
+      + ` · ⚠️확인 불가 ${a.unknownArrival}(git 미실행 — **위반 0 과 다르다**)`
+      + ` · 강제 경계 seq ≥ ${RULE_SINCE.도착커밋}`);
+    /* ★★**미추적 구간은 발주만의 것이 아니다**(감독 예상 「가」) —
+     *   감독이 쓰고 내가 커밋하는 파일은 **매 회차** 같은 구간을 갖는다. */
+    if (a.windows === null) console.log('  ⚠️ 열린 이력 구간 — **확인 불가**(git 미실행)');
+    else {
+      console.log(`  ★지금 열려 있는 이력 구간 ${a.windows.length}건`
+        + (a.windows.length ? ` — ${a.windows.map((w) => `${w.file}(${w.state})`).join(' · ')}` : '')
+        + ' · ★**소유가 나뉜 자리에 이력 공백이 생긴다**');
+    }
     console.log('  ⚠️ 머리 블록만 본다 — 본문·조건 이행·날짜 타당성은 **안 본다**.');
     // ★ⓑ 다음 사람이 같은 판단을 하도록 규율을 **출력에** 박는다(문서에만 있으면 안 읽힌다).
     /* ★★**발주 자기충돌**(2026-08-25 · 지시 0088 조건 3ⓐ) — 조건이 **같은 발주의 금지**에 걸리나.

@@ -8,7 +8,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { frontMatter, buildMerge, findOne, DIR, BANNER_HEAD, chainAudit, RETRO_UNTIL } from './bridge-round.mjs';
+import {
+  frontMatter, buildMerge, findOne, DIR, BANNER_HEAD, chainAudit, RETRO_UNTIL,
+  arrivalAudit, openWindows, EXEMPTIONS,
+} from './bridge-round.mjs';
 
 test('M0 ★★파일명의 방향은 **자리**로 읽는다 — 슬러그에 속지 않는다', async () => {
   /* ★실측(2026-08-25): `0087-report-the-order-collided-with-itself.md` 는 **보고서**인데
@@ -234,4 +237,61 @@ test('C10 ★뮤테이션 — 규율 셋이 실제로 잡는다(경계를 낮춰
     const ok = chainAudit(dir).issues.map((i) => i.code);
     assert.ok(!ok.includes('지시서해시') && !ok.includes('두해시'), `과잉 검출: ${ok}`);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+/* ══ 지시 0092 — 발주 도착 커밋 · 개별 면제 ══════════════════════════════════ */
+
+test('C11 ★★도착 커밋 — 채우기 전 판본이 이력에 있나(실물 0092)', () => {
+  const arr = arrivalAudit();
+  const now = arr.find((a) => a.seq === 92);
+  assert.ok(now, '이번 발주가 목록에 없다');
+  assert.equal(now.verdict, 'ok', '★읽자마자 커밋했으므로 채우기 전 판본이 이력에 있어야 한다');
+  // ★어휘를 다 쓰는지 — 판정이 한 종류만 나오면 그건 잣대가 아니다.
+  assert.ok(arr.some((a) => a.verdict === '채운뒤커밋'), '옛 발주는 채운 뒤에 커밋됐다(그 사실을 든다)');
+});
+
+test('C12 ★★「빈 채로 커밋」과 「채우기 전 커밋」을 가른다 — 첫 판이 여기서 틀렸다', () => {
+  /* `0028`·`0030`·`0032` 는 최초 커밋에 `읽은시각` 이 비어 있다 —
+   *   그런데 **오늘도 비어 있다**. ★애초에 안 채운 것이지 절차를 지킨 게 아니다.
+   *   커밋 판본만 보면 **둘이 같아 보인다**. */
+  const arr = arrivalAudit();
+  const never = arr.filter((a) => a.verdict === '미기입').map((a) => a.seq);
+  assert.deepEqual(never, [28, 30, 32], `미기입 실측이 달라졌다: ${never}`);
+  for (const s of never) {
+    assert.notEqual(arr.find((a) => a.seq === s).verdict, 'ok',
+      `${s}: 안 채운 것을 「절차를 지켰다」로 세면 수가 거짓이 된다`);
+  }
+  // ★그리고 이 축은 그것을 **결함으로도 안 센다** — `읽은시각` 규율 소관이다(두 번 세지 않는다).
+  const a = chainAudit();
+  assert.equal(a.live.filter((i) => i.code === '도착커밋').length, 0,
+    '미기입을 도착커밋 결함으로 세면 같은 것을 두 축이 센다');
+  assert.ok(a.issues.some((i) => i.code === '읽은시각'), '★그럼 저쪽 축이 잡고 있어야 한다');
+});
+
+test('C13 ★개별 면제 — 0091 두해시는 사유와 함께 남는다(지우지 않는다)', () => {
+  const e = EXEMPTIONS.find((x) => x.seq === 91 && x.code === '두해시');
+  assert.ok(e, '★면제를 지우면 「0091 은 지켰다」가 되고 그건 거짓이다');
+  assert.ok(e.by && e.why.length > 40, '사유·판정자가 없으면 면제가 아니라 삭제다');
+  const a = chainAudit();
+  assert.equal(a.live.filter((i) => i.seq === 91 && i.code === '두해시').length, 0, '면제가 안 먹었다');
+  assert.ok(a.named.some((n) => n.seq === 91 && n.code === '두해시'),
+    '★면제는 **세고 적는다** — 조용히 사라지면 소급 면제와 구별이 안 된다');
+});
+
+test('C14 ★미추적 구간은 발주만의 것이 아니다(감독 예상 「가」)', () => {
+  const w = openWindows();
+  assert.notEqual(w, null, 'git 을 못 돌리면 「0 건」이 아니라 「확인 불가」다');
+  assert.ok(Array.isArray(w));
+  // ★`STATE.md` 는 **감독이 쓰고 내가 커밋**한다 — 매 회차 같은 구간이 열린다.
+  // ⚠️ 지금 열려 있는지는 시점 의존이라 단언하지 않는다(그게 이 축의 성질이다).
+  assert.equal(typeof w.length, 'number');
+});
+
+test('C15 ★★확인 불가를 위반 0 으로 적지 않는다', () => {
+  const a = chainAudit();
+  assert.equal(typeof a.unknownArrival, 'number');
+  // ★git 이 도는 환경에서는 0 이어야 하고, 안 도는 환경에서는 **그 수가 커진다**.
+  //   둘을 같은 칸에 넣으면 「검사했는데 깨끗하다」와 「검사를 못 했다」가 같아진다.
+  assert.ok(a.unknownArrival >= 0);
+  assert.equal(a.arrivals.length, a.arrivals.filter((x) => x.verdict).length, '판정 없는 행이 있다');
 });
