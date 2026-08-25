@@ -121,6 +121,44 @@ export const KENNY_ITEMS = Object.freeze([
     route: null, entries: [] },
 ]);
 
+/**
+ * ★★**보류 기능의 값이 흐르는 자리**(2026-08-25 · 지시 `0088` 조건 2).
+ *
+ * > ★★**보류는 코드를 멈추지 않는다 — 결정이 보류인 동안에도 값은 이미 흐른다.**
+ *
+ * `KENNY_ITEMS` 는 「**정책이 미지정**이다」를 든다. 이건 다르다 —
+ * **그 미지정 기능의 값이 이미 경계를 넘거나 밖으로 나간다.** 불변 6(최소화)과 마주 본다.
+ * ⇒ **배포 전에 반드시 다시 보게** 여기 등재한다. ⚠️ **판정하지 않는다**(조건 2ⓒ · 감독 자리).
+ *
+ * `reads`: 우리 화면이 **값으로 읽는** 파일 수. `0` 이면 「나가는데 아무도 안 본다」다.
+ */
+export const PENDING_VALUE_FLOWS = Object.freeze([
+  { key: 'paidAt', feature: '과금', flow: 'api/report.php → 클라', reads: 0,
+    why: '결제 시각이 경계를 넘는데 **읽는 화면이 0**. 과금은 보류인데 값은 이미 흐른다' },
+  { key: 'idempotent', feature: '과금', flow: 'api/report.php → 클라', reads: 0,
+    why: '멱등 재사용 여부 — **서버 내부 사정**이 나간다. 화면이 알 일이 아니면 **안 보내는 것이 맞다**' },
+  { key: 'reused', feature: '과금', flow: 'api/report.php → 클라', reads: 0,
+    why: '`reportClient` **주석에만** 있고 값으로 읽는 곳 0. ★문서에 있으면 「쓴다」로 착각하기 쉽다' },
+  /* ★★**감독 예상 「가」의 실물**(2026-08-25) — 「과금만이 아니다」가 맞았다.
+   *   ⚠️ 앞 셋과 **방향이 반대**다: 저쪽은 **들어오는데 안 읽고**, 이건 **나간다.**
+   *   ★**밖으로 나가는 쪽이 불변 6 에 더 가깝다** — 우리 화면이 안 보는 것과 달리 **제3자가 본다.** */
+  { key: 'report_purchase', feature: '과금', flow: 'web/app.js → GA4(외부)', reads: null,
+    why: '★**보류 기능의 퍼널 이벤트가 이미 밖으로 나간다**(`intent`·`initiated`·`failed`·`pending`). '
+      + '가격·결제 정책이 **미지정**인데 그 퍼널은 **측정되고 있다**' },
+  { key: 'report_scroll_depth', feature: '과금', flow: 'web/app.js → GA4(외부)', reads: null,
+    why: '유료 리포트 **완독률**이 나간다 — 같은 보류 기능의 행동 측정' },
+]);
+
+/** 같은 형태를 찾아봤지만 **아니었던 것** — ★「안 찾았다」와 「찾았는데 없다」를 가른다. */
+export const PENDING_FLOW_CHECKED = Object.freeze([
+  { feature: 'legal', verdict: '해당 없음',
+    why: '`legal.json` 값은 **화면이 실제로 읽는다**(`legal.privacyTitle`·`legal.termsTitle` 렌더). '
+      + '보류인 것은 **문안 검토**(`LEGAL-REVIEW` 토큰)이고 그건 이미 `scanBlockers` 가 든다' },
+  { feature: '광고', verdict: '해당 없음',
+    why: '**구현이 0** 이라 흐르는 값이 없다(grep 실측 — 워드마크 주석 한 줄뿐). '
+      + '★**미지정이지만 값이 없다** — `KENNY_ITEMS` 가 이미 그 사실을 든다' },
+]);
+
 /** 문서 → 라우트·진입점. **실측한 것만 적는다**(보고 0043 §A-2 에서 렌더로 확인). */
 export const DOC_ROUTES = Object.freeze({
   privacy: { route: '#/legal/privacy', entries: ['web/screens/settings.js:139', 'web/app.js:7206'] },
@@ -200,6 +238,20 @@ if (isMain(import.meta.url)) {
   for (const b of a.blockers) {
     console.log(`    [${b.source}] ${String(b.locale).padEnd(3)} ${b.key.padEnd(24)} [${b.kind}] ${b.route || '★라우트 없음'}  ${String(b.excerpt).slice(0, 58)}`);
   }
+  /* ★★**보류 기능의 값이 흐르는 자리**(지시 0088 조건 2) — 차단 수와 **따로** 찍는다.
+   *   ⚠️ 섞으면 「출시 차단 N」이 뭘 세는지 흐려진다(두 출처를 가른 것과 같은 이유). */
+  const flowsOut = PENDING_VALUE_FLOWS.filter((f) => f.reads === null);
+  const flowsIn = PENDING_VALUE_FLOWS.filter((f) => f.reads === 0);
+  console.log(`  ★**보류 기능인데 값이 흐른다 ${PENDING_VALUE_FLOWS.length}건**`
+    + ` — 들어오는데 안 읽음 ${flowsIn.length} · **밖으로 나감 ${flowsOut.length}**(★제3자가 본다)`);
+  for (const f of PENDING_VALUE_FLOWS) {
+    console.log(`    [${f.feature}] ${f.key.padEnd(20)} ${f.flow}`);
+    console.log(`        ${f.why}`);
+  }
+  console.log(`  ── 같은 형태를 찾아봤지만 아니었던 것 ${PENDING_FLOW_CHECKED.length}건`
+    + '(★「안 찾았다」와 「찾았는데 없다」를 가른다) ──');
+  for (const c of PENDING_FLOW_CHECKED) console.log(`    ${c.feature}: ${c.verdict} — ${c.why}`);
+  console.log('  ⚠️ **판정하지 않는다** — 불변 6(최소화) 판정은 감독 자리다. 배포 전에 다시 본다.');
   console.log(`  만기 — **${RELEASE_UNTIL.untilKind} 결박**: ${RELEASE_UNTIL.until}`);
   if (!strict) {
     // ★조건 2ⓔ — 「미배포라 지금은 안 빨갛다」를 **출력이 말한다.** 이건 **만기 축**이다.

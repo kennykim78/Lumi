@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { releaseAudit, scanBlockers, TOKEN, RELEASE_UNTIL, BLIND_SPOT, RELEASE_SCOPE_CEILING, KENNY_ITEMS, HOLD, OUT_OF_SCOPE, DOC_ROUTES } from './release-gate.mjs';
+import { releaseAudit, scanBlockers, TOKEN, RELEASE_UNTIL, BLIND_SPOT, RELEASE_SCOPE_CEILING, KENNY_ITEMS, HOLD, OUT_OF_SCOPE, DOC_ROUTES, PENDING_VALUE_FLOWS, PENDING_FLOW_CHECKED } from './release-gate.mjs';
 
 const MISSING = !existsSync('content/ko/legal.json') && 'legal 팩 부재';
 
@@ -104,4 +104,47 @@ test('R7 안 보는 축은 **이미 적은 3항까지** — 지어내지 않았�
   assert.ok(BLIND_SPOT.some((s) => /토큰이 안 붙은/.test(s)));
   assert.ok(BLIND_SPOT.some((s) => /legal\.json` 밖/.test(s)));
   assert.ok(BLIND_SPOT.some((s) => /법적 필수성/.test(s)));
+});
+
+/* ══ 보류 기능의 값이 흐르는 자리 (2026-08-25 · 지시 `0088` 조건 2) ═══════════════ */
+
+test('F1 ★★보류인데 값이 흐르는 자리가 등재돼 있다 — 실물로 확인한다', async () => {
+  /* > ★★**보류는 코드를 멈추지 않는다 — 결정이 보류인 동안에도 값은 이미 흐른다.**
+   *   등재는 손으로 쓰므로 **썩는다** — 서버가 정말 내보내는지 · 이벤트가 정말 발화하는지 본다. */
+  const { readFileSync } = await import('node:fs');
+  assert.equal(PENDING_VALUE_FLOWS.length, 5, '흐르는 자리가 바뀌었다 — 늘었으면 등재하고 줄었으면 무엇이 닫혔는지 적어라');
+  const api = readFileSync('api/report.php', 'utf8');
+  const app = readFileSync('web/app.js', 'utf8');
+  for (const f of PENDING_VALUE_FLOWS) {
+    assert.ok(f.why && f.why.length > 20, `${f.key}: 사유가 없다`);
+    assert.equal(f.feature, '과금', `${f.key}: 지금 등재는 과금 계열뿐이다`);
+    if (f.reads === 0) {
+      assert.match(api, new RegExp(`'${f.key}'`), `${f.key}: api 가 그 필드를 안 내보낸다 — 등재가 거짓이다`);
+    } else {
+      /* ★밖으로 나가는 것은 **발화하는지**를 본다 — 선언만 있고 안 부르면 흐르지 않는다.
+       * ⚠️ 이름이 두 꼴이다: 상수는 `report_purchase` · 호출은 `trackReportPurchase`.
+       *   ★**대소문자를 무시하고 스네이크를 지워** 비교한다(첫 판은 `track` 뒤 대문자를 놓쳤다). */
+      const flat = (s) => s.toLowerCase().replace(/_/g, '');
+      assert.ok(flat(app).includes(flat(f.key)), `${f.key}: 발화하는 자리를 못 찾았다`);
+    }
+  }
+});
+
+test('F2 ★두 방향을 가른다 — 들어오는데 안 읽음 ↔ 밖으로 나감', () => {
+  /* ★**밖으로 나가는 쪽이 불변 6 에 더 가깝다** — 우리 화면이 안 보는 것과 달리 **제3자가 본다.** */
+  const inbound = PENDING_VALUE_FLOWS.filter((f) => f.reads === 0);
+  const outbound = PENDING_VALUE_FLOWS.filter((f) => f.reads === null);
+  assert.equal(inbound.length, 3);
+  assert.equal(outbound.length, 2, '★감독 예상 「가」의 실물 — 「과금만이 아니다」가 아니라 「경계만이 아니다」였다');
+  for (const f of outbound) assert.match(f.flow, /GA4|외부/, `${f.key}: 어디로 나가는지 안 적혀 있다`);
+});
+
+test('F3 ★「안 찾았다」와 「찾았는데 없다」를 가른다(조건 2ⓑ)', () => {
+  assert.ok(PENDING_FLOW_CHECKED.length >= 2, '찾아본 기록이 없으면 「없다」가 「안 봤다」와 구별 안 된다');
+  for (const c of PENDING_FLOW_CHECKED) {
+    assert.equal(c.verdict, '해당 없음');
+    assert.ok(c.why.length > 30, `${c.feature}: 왜 해당 없는지 안 적혀 있다`);
+  }
+  assert.ok(PENDING_FLOW_CHECKED.some((c) => c.feature === 'legal'));
+  assert.ok(PENDING_FLOW_CHECKED.some((c) => c.feature === '광고'));
 });
