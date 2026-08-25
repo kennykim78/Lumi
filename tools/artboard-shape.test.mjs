@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import {
   artboardShape, shapes, textNodes, needleFor, shapeViolations, SPLIT_FONT_PX, OTHER_CONSUMERS,
+  CONSUMER_STATUS,
 } from './artboard-shape.mjs';
 import { needleHygiene } from './request-probe.mjs';
 
@@ -78,12 +79,25 @@ test('S6 ★위생 규율에 한 줄로 들어갔다 — 그리고 현행 니들
 test('S7 ★같은 지식이 필요한 다른 자리를 등재했다(조건 1ⓓ)', () => {
   assert.ok(OTHER_CONSUMERS.length >= 3);
   for (const c of OTHER_CONSUMERS) {
-    assert.ok(['이미 안다', '⚠️미확인'].includes(c.status), `${c.at}: 알 수 없는 상태 ${c.status}`);
+    // ★어휘는 **정본에서 가져온다**(손으로 베낀 목록이 새 상태에서 썩었다 — 이 회차 세 번째다).
+    assert.ok(CONSUMER_STATUS.includes(c.status), `${c.at}: 알 수 없는 상태 ${c.status}`);
     assert.ok(c.needs && c.why.length > 25, `${c.at}: 사유가 없다`);
   }
-  // ★「미확인」을 「이미 안다」로 적지 않는다 — 안 본 것을 봤다고 하면 그게 더 나쁘다.
-  assert.ok(OTHER_CONSUMERS.some((c) => c.status === '⚠️미확인'),
-    '전부 확인했다고 적으면 그게 거짓이다');
+  /* ★★`0092` 조건 3 — 셋을 **읽어서** 답했다. `comp-block-coverage` 는 **이미 알고 있었고**,
+   *   `comp-coverage-matrix` 는 **안 쓴다 → 덜 센다**(실측 15건). ⇒ 「미확인」이 하나도 안 남았다.
+   *   ⚠️ 그러니 여기서는 **「미확인이 있어야 한다」를 요구하지 않는다** — 요구하면
+   *   ★**확인을 끝낸 것에 벌을 주는 검사**가 된다. 대신 **상태 어휘를 다 아는지**만 문다. */
+  const kinds = new Set(OTHER_CONSUMERS.map((c) => c.status));
+  assert.ok(kinds.size >= 2, '전부 같은 상태면 이 등재가 판정을 안 하고 있는 것이다');
+});
+
+test('S9 ★★커버리지 축의 눈먼 자리를 수로 든다(조건 3ⓑ · 고치지 않는다)', () => {
+  const c = OTHER_CONSUMERS.find((x) => /comp-coverage-matrix/.test(x.at));
+  assert.ok(c, '커버리지 축을 등재하지 않았다');
+  assert.match(c.status, /안 쓴다/, '「안 쓴다」를 「이미 안다」로 적으면 눈먼 자리가 사라진다');
+  // ★수가 없으면 「덜 센다」가 크기 없는 걱정이 된다.
+  assert.match(c.why, /실측 15건/, '눈먼 자리의 크기를 적어라');
+  assert.match(c.why, /고치지 않았다/, '고쳤는지 안 고쳤는지가 문장에 있어야 한다');
 });
 
 test('S8 텍스트 노드 추출이 살아 있다 — 0 이면 모든 판정이 공허하다', { skip: MISSING }, () => {
