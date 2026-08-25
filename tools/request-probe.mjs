@@ -28,6 +28,8 @@ import { slice as artboardSlice } from './comp-artboard-slice.mjs';
 import { demoNames } from './_comp-names.mjs';
 import { exclusionWarn, formatExclusion } from './_exclusion-warn.mjs';
 import { ARTBOARD_ID_BODY, badgeIdentity } from './comp-mirror-diff.mjs';
+// ★장별 렌더 형태는 **컴프에서 파생**한다 — 사람이 기억하지 않게(`0090` 조건 1).
+import { shapeViolations } from './artboard-shape.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 export const SNAPSHOT = '_comp-import/live-Yeona-Redesign.dc.html';
@@ -602,9 +604,25 @@ export function needleHygiene(requests = REQUESTS, src = '', { names = null } = 
           + ' — ★위반은 사실이 아니라 **이름과의 결합**이다. 사실 문장만 잡으면 이름이 빠져도 문자열이 남는다');
       }
     }
+    /* ⑨ ★★**장별 렌더 형태를 어겼나**(2026-08-25 신설 · 지시 0090 조건 1ⓒ).
+     *
+     * `0089` 실물: `14g` 는 **낭독 모드라 본문을 두 줄로 나누는데**(「불 기운이」/「몰려 있어요」)
+     *   **붙인 형태**로 니들을 썼다. ⚠️ **직전 판 `Q3` 은 옳게 썼다** —
+     *   ★★**사람의 기억은 사본이다**(그 회차엔 맞고 다음 회차에 조용히 틀린다).
+     * ⇒ **형태를 컴프에서 파생해 등록 시점에 잡는다.** 사람이 기억하지 않게. */
+    if (src && r.anchor && r.needle) {
+      const art = (ANCHOR_ID_RE.exec(r.anchor) || [])[1];
+      if (art) {
+        const [v] = shapeViolations(src, [{ art, needle: r.needle }]);
+        if (v) {
+          addSinceHygiene(r, '⑨', `\`${r.id}\` **장 형태를 어긴 니들** — ${v.why}`
+            + ` · 이 장에서 쓸 형태: ${v.suggest.map((s) => `\`${s}\``).join(' + ')}`);
+        }
+      }
+    }
   }
   return { problems, grandfathered, checked, identityUnchecked, identityExempt, arrivedExempt, atRegExempt,
-    rules: names ? 7 : 6 };
+    rules: names ? 8 : 7 };
 }
 
 if (isMain(import.meta.url)) {
