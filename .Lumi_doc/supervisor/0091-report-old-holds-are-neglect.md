@@ -226,6 +226,7 @@ engine/ · api/ · sql/ diff = 공백
 | `f74efe5` | 장별 렌더 형태를 기계가 든다 | `tools/artboard-shape.mjs` · `.test.mjs` · `tools/request-probe.mjs` |
 | `eb3fb1d` | 승인은 무효화가 아니다 | `tools/order-conflict.mjs` · `.test.mjs` |
 | `8b52f5b` | 보류 18건에 나이를 붙인다 | `tools/pending-audit.mjs` · `.test.mjs` |
+| `024446c` | 이 보고 + 회차 파일(감독 소유 **내용 무수정**) | `.Lumi_doc/supervisor/` 4 |
 
 ---
 
