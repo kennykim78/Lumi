@@ -151,6 +151,13 @@ export function sweep(waveArts, dir = DIR) {
 }
 
 /**
+ * ★**판정 어휘는 한 자리에만 둔다** — `O8` 이 이 목록을 **손으로 베껴** 갖고 있다가
+ *   `실물(미실행)` 을 새로 쓰자 **테스트가 깨졌다**(2026-08-25 실측).
+ *   ★★그건 결함 발견이 아니라 **사본이 썩은 것**이다 — 그래서 여기서 내보내고 저기서 쓴다.
+ */
+export const VERDICTS = Object.freeze(['실물', '실물(넘었다)', '실물(미실행)', '오탐', '미확인']);
+
+/**
  * ★**읽어서 확인한 것** — 자동 판정의 오탐/실물을 가른다. ★**면제는 세고 적는다.**
  */
 export const CONFIRMED = Object.freeze([
@@ -162,10 +169,20 @@ export const CONFIRMED = Object.freeze([
    *   ⇒ `0083` 에서 빈 자리 카드를 배선했고 `14c-2` 가 **미구현 → 구현됨**으로 옮겨졌다.
    *   ★**웨이브 구성원의 상태가 움직였으니 착수의 정의에 걸린다** — 그때는 **아무도 못 봤다.**
    *   ⚠️ 되돌리지 않는다(감독이 `0084` 에서 그 결과를 보고 닫았다) — **사실을 등재한다.** */
-  { seq: 82, target: '14c-2', verdict: '실물(넘었다)',
+  /* ★★**사후 승인**(2026-08-25 · 지시 `0090 §1`) — **되돌리지 않는다.**
+   *   감독 판정 셋: ① **감독이 조건으로 지시했다**(우리가 넘은 게 아니라 **부딪친 발주가 왔다**)
+   *   ② 감독이 `0084`·`0086` 에서 **그 결과를 보고 닫았다** ③ 되돌리면 `14c-2` 가 죽는데
+   *   그건 **여집합 규칙의 화면 절반**이다.
+   *
+   * > ★**금지를 넘은 것을 나중에 승인할 수는 있다. 그러나 그것은 승인이지 무효화가 아니다 — 기록은 남는다.**
+   *
+   * ⇒ `approvedAfter` 로 적는다. ★**지운 것과 승인한 것은 다르다** — 지우면 이력이 사라지고,
+   *   승인은 **넘었다는 사실을 남긴 채** 결과를 유지한다. */
+  { seq: 82, target: '14c-2', verdict: '실물(넘었다)', approvedAfter: '0090 §1', executed: true,
     why: '★조건 2ⓒ 가 배선을 지시했고 §5 가 R4 착수를 금했다. `0083` 이 실제로 배선해 '
       + '`14c-2` 가 **미구현 → 구현됨**으로 이동 — **웨이브 상태가 움직였다.** '
-      + '⚠️ 감독이 `0084`·`0086` 에서 그 결과를 보고 닫았으므로 **되돌리지 않고 등재만** 한다' },
+      + '⇒ **사후 승인**(감독이 결과를 보고 닫았다 · 되돌리면 여집합 규칙의 화면 절반이 죽는다). '
+      + '★**승인이지 무효화가 아니다 — 이 줄이 그 기록이다**' },
   { seq: 82, target: '14c', verdict: '오탐',
     why: '조건 2 가 「`14c`·`14g` 를 집계 카드로 배선하라」였지만 **그 두 장은 안 만들었다** — '
       + '만든 것은 **집계 카드 기전**(engine + boardView)이고 두 장은 **여전히 `미구현`**(실측). '
@@ -174,6 +191,16 @@ export const CONFIRMED = Object.freeze([
   { seq: 78, target: '14c-2', verdict: '오탐',
     why: '조건 4ⓐ 는 **「도착만 등재」**였다 — 상태를 옮기라고 하지 않았다. '
       + '★지시 동사(`등재`)가 배선을 뜻하지 않는데 창(60자)에 다른 동사가 들어와 걸렸다' },
+  /* ★**나머지 둘은 실행되지 않았다**(2026-08-25 · 지시 0090 조건 2ⓑ 실측).
+   *   ⇒ **경고만**이고 사후 승인이 필요 없다. ★**지시가 있었다고 실행된 것은 아니다** —
+   *   그 둘을 가르지 않으면 「우리가 세 번 넘었다」로 읽힌다. */
+  { seq: 38, target: '13f', verdict: '실물(미실행)', executed: false,
+    why: '조건이 `13f` 를 지목했고 §5 가 R3 착수를 금했다. ⚠️**그런데 `13f` 는 `0009` 에 이미 착지했다**'
+      + '(`status: 미이식` · `impl: web/screens/room-ritual-wait.js` · note 가 「지시 0009 조건 1 착지」). '
+      + '★**그 발주가 옮긴 게 아니다** — 경고만이고 승인 대상이 아니다' },
+  { seq: 40, target: '13g', verdict: '실물(미실행)', executed: false,
+    why: '조건이 `13g` 를 지목했고 §5 가 R3 착수를 금했다. **`13g` 는 지금도 `미구현`**(실측) — '
+      + '★지시는 있었지만 **실행되지 않았다.** 경고만' },
   { seq: 46, target: '14a', verdict: '미확인',
     why: '⚠️**읽어서 확인 안 했다** — 오래된 회차라 맥락 복원 비용이 크다. '
       + '★**「오탐이다」로 적지 않는다**(안 본 것을 봤다고 하면 그게 더 나쁘다)' },
@@ -201,8 +228,20 @@ if (process.argv[1] && process.argv[1].endsWith('order-conflict.mjs')) {
     }
   }
   if (!hits.length) console.log('  (충돌 없음)');
-  console.log(`\n  ── 읽어서 확인 ${CONFIRMED.length}건 ──`);
-  for (const c of CONFIRMED) console.log(`   ${c.seq} / ${c.target} — ${c.verdict}: ${c.why}`);
+  /* ★★**「지운 것 ↔ 승인한 것」을 갈라 센다**(조건 2ⓒ) — 섞으면 「우리가 몇 번 넘었나」를 못 읽는다. */
+  const approved = CONFIRMED.filter((c) => c.approvedAfter);
+  const executed = CONFIRMED.filter((c) => c.executed === true);
+  const notRun = CONFIRMED.filter((c) => c.executed === false);
+  console.log(`\n  ── 읽어서 확인 ${CONFIRMED.length}건 — ★**실행됨 ${executed.length}**`
+    + `(그중 사후 승인 ${approved.length}) · 지시만 있고 **미실행 ${notRun.length}** ·`
+    + ` 오탐 ${CONFIRMED.filter((c) => c.verdict === '오탐').length} ·`
+    + ` 미확인 ${CONFIRMED.filter((c) => c.verdict === '미확인').length} ──`);
+  for (const c of CONFIRMED) {
+    console.log(`   ${c.seq} / ${c.target} — ${c.verdict}${c.approvedAfter ? ` [사후 승인 ${c.approvedAfter}]` : ''}`);
+    console.log(`      ${c.why}`);
+  }
+  console.log('  ★**금지를 넘은 것을 나중에 승인할 수는 있다 — 그러나 승인이지 무효화가 아니다.**');
+  console.log('  ★**지시가 있었다고 실행된 것은 아니다** — 안 가르면 「우리가 세 번 넘었다」로 읽힌다.');
   console.log(`\n  ── ★자동으로 못 보는 형태 ${BLIND.length} ──`);
   for (const b of BLIND) console.log(`   · ${b}`);
   console.log('\n★**금지와 조건이 같은 종이에 있으면, 서로를 읽어야 한다.**');

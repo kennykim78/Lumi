@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   conflicts, parseOrder, prohibitedTargets, conditionTargets, isDirected,
-  DIRECTIVE_RE, sweep, CONFIRMED, BLIND,
+  DIRECTIVE_RE, sweep, CONFIRMED, BLIND, VERDICTS,
 } from './order-conflict.mjs';
 import { WAVE_ARTBOARDS } from './comp-coverage-matrix.mjs';
 
@@ -95,7 +95,8 @@ test('O7 ★★소급 — 회차 전건에서 몇 건인가(조건 3ⓑ)', () =>
 test('O8 ★읽어서 확인한 것과 못 본 형태를 둘 다 적는다', () => {
   assert.ok(CONFIRMED.length >= 4);
   for (const c of CONFIRMED) {
-    assert.ok(['실물', '실물(넘었다)', '오탐', '미확인'].includes(c.verdict), `${c.target}: ${c.verdict}`);
+    /* ★어휘는 **정본에서 가져온다**(손으로 베낀 목록이 `실물(미실행)` 에서 썩었다 — 2026-08-25). */
+    assert.ok(VERDICTS.includes(c.verdict), `${c.target}: ${c.verdict}`);
     assert.ok(c.why && c.why.length > 20, `${c.target}: 사유가 없다`);
   }
   // ★**「미확인」을 「오탐」으로 적지 않는다** — 안 본 것을 봤다고 하면 그게 더 나쁘다.
