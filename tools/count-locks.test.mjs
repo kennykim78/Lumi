@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import {
-  census, isScanned, COUNT_LOCK_RE, RULE, RELAXED, CONFIRMED_SIGNAL, confirmedSignal,
+  census, isScanned, COUNT_LOCK_RE, RULE, RELAXED, CONFIRMED_SIGNAL, confirmedSignal, narrowKind, isSelfScan,
 } from './count-locks.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -41,8 +41,12 @@ test('L3 ★세 갈래로 갈라 센다 — 0 은 언제나 신호다', () => {
   const { rows, files } = census();
   assert.ok(files > 30, `훑은 테스트 파일 ${files} — 범위가 줄었다`);
   assert.ok(rows.length > 100, `절대수 잠금 ${rows.length} — 추출기가 죽으면 여기서 터진다`);
+  /* ★2026-08-25(지시 0088 조건 4ⓐ) — **셋 → 다섯**. 좁힌 잣대가 `합성입력`·`자기출력` 을
+   *   **이름 붙은 칸**으로 뺀다(앞 판은 둘 다 `소음위험` 에 섞여 손 목록으로 걸러야 했다). */
   const kinds = new Set(rows.map((r) => r.kind));
-  for (const k of kinds) assert.ok(['불변식', '선언목록', '소음위험'].includes(k), `알 수 없는 분류 ${k}`);
+  for (const k of kinds) {
+    assert.ok(['불변식', '선언목록', '소음위험', '합성입력', '자기출력'].includes(k), `알 수 없는 분류 ${k}`);
+  }
   // ★`0` 은 **훑은 결과라도** 불변식이다 — 정상적으로 일해도 늘지 않는다.
   for (const r of rows.filter((x) => x.n === 0)) {
     assert.equal(r.kind, '불변식', `${r.file}:${r.line}: 0 인데 불변식이 아니다`);
@@ -69,6 +73,48 @@ test('L5 ★대리는 대리다 — 이름으로 세면 이름에 속는다', ()
   for (const c of CONFIRMED_SIGNAL) {
     assert.ok(c.at && c.subject && c.why.length > 20, `${c.at}: 사유가 없다`);
   }
+});
+
+test('L7 ★★잣대를 이름에서 형태·경로로 좁혔다(지시 0088 조건 4ⓐ)', () => {
+  /* ⚠️★이름 잣대가 **11건을 잘못 물었다**(`rows`·`all`·`hits` 가 양쪽에 쓰인다).
+   *   좁힌 잣대는 **리터럴 인자**(합성 입력)와 **자기 출력**을 **따로 이름 붙여** 뺀다. */
+  const { rows } = census();
+  const byNarrow = {}; const byName = {};
+  for (const r of rows) {
+    byNarrow[r.kind] = (byNarrow[r.kind] || 0) + 1;
+    byName[r.kindByName] = (byName[r.kindByName] || 0) + 1;
+  }
+  assert.ok(byNarrow['소음위험'] < byName['소음위험'],
+    `좁힌 잣대 ${byNarrow['소음위험']} ≥ 이름 잣대 ${byName['소음위험']} — 좁히지 못했다`);
+  // ★합성 입력·자기 출력이 **이름 붙은 칸**으로 나온다(손 목록에 숨지 않는다).
+  assert.ok(byNarrow['합성입력'] > 0, '합성 입력을 못 가른다');
+  assert.ok(byNarrow['자기출력'] > 0, '자기 출력을 못 가른다 — 도구가 자기 수를 부풀린다');
+  // 판정 함수 자체 — 형태로 가르는지.
+  assert.equal(narrowKind({ subject: "scan('요약 끝')", n: 1 }), '합성입력');
+  assert.equal(narrowKind({ subject: 'COMP_STRINGS', n: 7 }), '선언목록');
+  assert.equal(narrowKind({ subject: 'rows', n: 0 }), '불변식');
+});
+
+test('L8 ★★잔여 오탐 0 — 좁힌 뒤에도 손 등재가 필요한 만큼만(조건 4ⓒ)', () => {
+  const { rows } = census();
+  const risk = rows.filter((r) => r.kind === '소음위험');
+  const residual = risk.filter((r) => !confirmedSignal(r));
+  assert.deepEqual(residual.map((r) => `${r.file}:${r.line} ${r.subject}`), [],
+    '좁힌 잣대로도 안 갈리는 자리가 새로 생겼다 — 등재하거나 잣대를 더 좁혀라');
+  // ★손 등재가 **줄어야** 좁힌 보람이 있다 — 다만 새 도구가 늘 수도 있으니 바닥이 아니라 **상한**을 둔다.
+  assert.ok(CONFIRMED_SIGNAL.length <= 10,
+    `손 등재 ${CONFIRMED_SIGNAL.length} — 늘기만 하면 잣대가 아니라 목록으로 푸는 것이다`);
+});
+
+test('L9 ★★자기 파일 제외가 규율이다(조건 4ⓑ)', () => {
+  /* ★도구가 **자기 출력을 물면 수가 거짓이 된다.** 우리 반복 실물 넷:
+   *   `narrow-grammar`·`copy-census`·`position-refs`·`count-locks`. */
+  assert.equal(isSelfScan('tools/count-locks.test.mjs', 'const { rows } = census();'), true);
+  assert.equal(isSelfScan('tools/count-locks.mjs', 'census()'), false, '테스트 파일이 아니면 자기 스캔이 아니다');
+  assert.equal(isSelfScan('tools/other.test.mjs', 'const x = [1,2].length'), false);
+  // 반복 실물이 사유에 남아 있어야 한다 — 지우면 다음 사람이 또 만든다.
+  const selfEntries = CONFIRMED_SIGNAL.filter((c) => /합성|자기/.test(c.why));
+  assert.ok(selfEntries.length >= 3, '자기 참조 오탐의 반복 기록이 사라졌다');
 });
 
 test('L6 ★추출기가 바닥·상한을 잠금으로 세지 않는다', () => {

@@ -226,6 +226,9 @@ export const CONFIRMED_FALSE_POSITIVES = Object.freeze([
   { file: '.claude/skills/lumi-qa/qa-gate.mjs', has: "^['\"]([\\w-]+)['\"]$", why: '따옴표 리터럴 껍데기 문법 — 니들 id 를 무는 자리가 아니다' },
   { file: 'web/landing.js', has: 'jkmnp-tv-z', why: '**방 코드** 문법 — 혼동 문자(`i·l·o·u`)를 **일부러** 뺐다. 좁은 게 설계다' },
   { file: '.claude/skills/lumi-qa/golden-lint.mjs', has: '[A-Za-z][\\w]*(?:\\.[\\w]+)*', why: 'i18n 키 추출 — 니들 id(`RC8-3`)는 여기 올 일이 없다' },
+  { file: 'tools/count-locks.mjs', has: '[A-Z][A-Z0-9_]{2,}', why: '**대문자 등재 이름** 판별 — '
+      + '`GAPS`·`COMP_STRINGS` 같은 SCREAMING_CASE 만 무는 것이 **목적**이다. '
+      + '★좁은 게 설계다(하이픈·소문자를 물면 판별이 무너진다 · `web/landing.js` 방 코드와 같은 계열)' },
 ]);
 
 /** 면제가 이 행을 덮는가 — **파일이 같고 문법 본문에 그 조각이 있으면** 같은 자리로 본다. */

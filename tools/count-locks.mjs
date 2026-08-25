@@ -51,6 +51,40 @@ export function isScanned(subject) {
   return /\b(rows|files|census|audit|walk|glob|matches|hits|found|scan|all|lines|src)\b/i.test(subject);
 }
 
+/**
+ * ★★**이름 대신 형태·수입·경로로 본다**(2026-08-25 · 지시 `0088` 조건 4ⓐ).
+ *
+ * ⚠️★`isScanned` 는 **이름**을 봤고 **11건을 잘못 물었다**(`rows`·`all`·`hits` 가 양쪽에 쓰인다).
+ *   ⇒ 좁힌 잣대는 셋을 본다:
+ *     ① **형태** — 그 줄에 **리터럴 인자**가 있으면 **합성 입력**이다(`scan('…')`).
+ *     ② **경로** — 그 파일이 **자기 도구의 테스트**면 자기 출력을 문 것이다(④ⓑ).
+ *     ③ **수입** — 대상이 **대문자 등재 이름**이면 선언 목록이다(`GAPS`·`COMP_STRINGS`).
+ *
+ * ★★**자기 파일 제외를 규율로**(조건 4ⓑ) — 도구가 **자기 출력을 물면 수가 거짓이 된다.**
+ *   우리 반복 실물: `narrow-grammar`·`copy-census`·`position-refs`·`count-locks` **넷** 모두 그랬다.
+ */
+export function narrowKind(row) {
+  if (row.n === 0) return '불변식';
+  // ① 합성 입력 — 리터럴을 스캐너에 먹인 것(코드를 써도 안 는다).
+  if (/\(\s*['"`]/.test(row.subject)) return '합성입력';
+  // ③ 대문자 등재 이름 — 선언 목록.
+  if (/\b[A-Z][A-Z0-9_]{2,}\b/.test(row.subject)) return '선언목록';
+  // ② 자기 도구의 테스트가 자기 인구조사를 부른 것.
+  if (row.selfScan) return '자기출력';
+  return isScanned(row.subject) ? '소음위험' : '선언목록';
+}
+
+/**
+ * ★**자기 파일인가** — `foo.test.mjs` 가 `foo.mjs` 의 인구조사를 부르면 **자기 출력**을 문다.
+ *   ⚠️ 이름 규약(`X.test.mjs` ↔ `X.mjs`)에 기댄다 — 그 규약 밖은 못 본다(적어 둔다).
+ */
+export const isSelfScan = (file, subject) => {
+  const base = file.replace(/\.(test|selftest)\.mjs$/, '');
+  return file !== base && /\b(census|audit|scan)\s*\(/.test(subject) === false
+    ? false
+    : file !== base && /census|audit|scan/i.test(subject);
+};
+
 /** 전수. **판정하지 않는다 — 갈라 센다.** */
 export function census(dirs = SCAN_DIRS) {
   const rows = [];
@@ -67,12 +101,12 @@ export function census(dirs = SCAN_DIRS) {
         for (const m of l.matchAll(new RegExp(COUNT_LOCK_RE.source, 'g'))) {
           const subject = m[1].trim();
           const n = Number(m[2]);
-          rows.push({
-            file: rel, line: i + 1, subject, n,
-            /* ★**0 은 언제나 신호다** — 「위반 0」·「미등재 0」은 **불변식**이고
-             *   정상적으로 일해도 늘지 않는다(늘면 그것이 사건이다). */
-            kind: n === 0 ? '불변식' : isScanned(subject) ? '소음위험' : '선언목록',
-          });
+          /* ★**0 은 언제나 신호다** — 「위반 0」·「미등재 0」은 **불변식**이고
+           *   정상적으로 일해도 늘지 않는다(늘면 그것이 사건이다). */
+          const row = { file: rel, line: i + 1, subject, n, selfScan: isSelfScan(rel, l) };
+          row.kind = narrowKind(row);          // ★이름이 아니라 형태·경로로(조건 4ⓐ)
+          row.kindByName = n === 0 ? '불변식' : isScanned(subject) ? '소음위험' : '선언목록';
+          rows.push(row);
         }
       });
     }
@@ -101,6 +135,9 @@ export const CONFIRMED_SIGNAL = Object.freeze([
     why: '**등재(니들)에서 파생** — 요청을 더해야 변한다' },
   { at: '.claude/skills/lumi-qa/token-role-lint.selftest.mjs', subject: 'scan',
     why: '**합성 입력**(`naive`) — 셀프테스트 대조군' },
+  { at: 'tools/order-conflict.test.mjs', subject: 'r.rows',
+    why: '★**합성 발주**를 검출기에 먹인다(`O1`·`O3`) — 코드를 써도 안 는다. '
+      + '⚠️ 좁힌 잣대가 **리터럴 인자**로는 못 갈랐다(합성 입력이 **변수를 거쳐** 들어온다)' },
   { at: 'tools/count-locks.test.mjs', subject: 'hit',
     why: '★**합성 입력 — 이 도구가 자기 추출기에 먹이는 문자열**(`L6`). '
       + '⚠️ 이 회차 **네 번째** 같은 형태다(`narrow-grammar`·`position-refs`·`copy-census` 에 이어) — '
