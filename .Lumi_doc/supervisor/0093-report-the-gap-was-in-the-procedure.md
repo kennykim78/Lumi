@@ -185,6 +185,7 @@ engine/ · api/ · sql/ diff = 공백
 | `72cf66c` | 도착 커밋 절차 · 면제 · 열린 구간 | `tools/bridge-round.mjs` · `.test.mjs` · `RULES.md` |
 | `85c8af1` | 시작 회차를 이력에서 · 읽어서 확인 | `tools/pending-audit.mjs` · `.test.mjs` |
 | `a737e56` | 형태 지식 잔여 셋 | `tools/artboard-shape.mjs` · `.test.mjs` |
+| `95f7056` | 이 보고 + `0092` 읽은시각(감독 소유 **내용 무수정**) | `.Lumi_doc/supervisor/` 4 |
 
 ---
 
