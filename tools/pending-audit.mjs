@@ -130,8 +130,22 @@ export function readPendings() {
 }
 
 /**
- * ★**세 칸 중 빠진 것**(조건 3ⓐⓑ) — **고치지 않는다. 사유는 감독이 쓴다.**
+ * ★★**이력에서 뽑을 수 있는 것을 사람이 적게 하지 않는다** (2026-08-25 · 지시 `0092` 조건 2ⓓ).
+ *
+ * ★**앞 회차에 내가 틀린 자리다.** `0091` 은 「시작 회차 칸이 18/18 비어 있다」를 **결함으로 세고**
+ *   감독에게 **`sinceSeq` 필드를 만들지** 물었다. 감독의 답은 **아니다** —
+ *   `pending` 이 처음 등장한 회차는 **회차 파일이 안다.**
+ *
+ * > ★사람에게 적게 하면 **틀리고, 썩고, 두 곳이 갈린다**(이 저장소가 사본에서 겪은 그대로).
+ *   ⇒ **사람 칸**과 **기계 칸**을 갈라 둔다. 기계 칸을 「빠졌다」로 세는 것은 **검사의 결함**이다.
+ */
+export const HUMAN_FIELDS = Object.freeze(['사유', '결정자', '권고']);
+export const DERIVED_FIELDS = Object.freeze(['시작회차']);
+
+/**
+ * ★**사람 칸 중 빠진 것**(조건 3ⓐⓑ · `0092` 조건 2ⓒ) — **고치지 않는다. 감독이 쓴다.**
  *   ⚠️ 「사유가 문장 안에 섞여 있다」는 **있다로 안 센다** — 기계가 못 읽으면 없는 것과 같다.
+ *   ⚠️ **`시작회차` 는 여기서 안 센다** — 기계가 뽑는다(`ages().firstMention`).
  */
 export function incomplete(rows = readPendings()) {
   const miss = [];
@@ -140,7 +154,6 @@ export function incomplete(rows = readPendings()) {
     if (!r.why || String(r.why).length < 15) gaps.push('사유');
     if (!r.decider) gaps.push('결정자');
     if (!r.recommend) gaps.push('권고');
-    if (!Number.isInteger(r.since)) gaps.push('시작회차');
     if (gaps.length) miss.push({ registry: r.registry, id: r.id, gaps });
   }
   return miss;
@@ -202,15 +215,53 @@ export function ages(rows = readPendings(), all = docs(), seq = currentSeq()) {
       ageByBlock: firstBlocked === null ? null : seq - firstBlocked,
       docs: hit.length, confidence: probeConfidence(r.probe, hit.length, all.length),
     };
-  }).sort((a, b) => (b.ageByMention ?? -1) - (a.ageByMention ?? -1));
+  }).map((r) => {
+    /* ★**읽어서 확인한 것이 있으면 그 값으로 순위를 매긴다** — 자동값은 지우지 않고 옆에 남긴다
+     *   (지우면 「자가 맞았다」로 읽힌다). 확인 안 한 것은 **확인 안 했다고 표시**한다. */
+    const c = confirmedOf(r.id);
+    const startSeq = c ? c.realFirst : r.firstMention;
+    return { ...r, confirmed: c, startSeq,
+      age: startSeq === null ? null : seq - startSeq };
+  }).sort((a, b) => (b.age ?? -1) - (a.age ?? -1));
 }
+
+/**
+ * ★★**읽어서 확인한 나이** — 자동 탐침의 첫 언급이 **그 보류 이야기였나**를 사람이 확인한 것.
+ *
+ * ★**낱말 일치는 주제 일치가 아니다.** 확인 없이 순위를 발표하면 **오탐이 1등**을 한다
+ *   (실측: `place` 가 `0010` 로 **82회차 1등**이었는데, 그 줄은 **카피 논의**였다).
+ *
+ * ⚠️ **여기 없는 항목은 「확인 안 한 것」이다** — 「맞다」가 아니다. 출력이 그렇게 표시한다.
+ */
+export const AGE_CONFIRMED = Object.freeze([
+  {
+    id: 'gap:place', verdict: '오탐', autoFirst: 10, realFirst: 85,
+    why: '`0010` 은 **카피 논의**(「뭔가를 벌여 보세요를 장소 하나로」)다. '
+      + '입력 갭으로서의 첫 등장은 **`0085`**(「안 받는 입력 5종」 표) — `0086` 이 「모임 장소 · `14i` 행」으로 잇는다',
+  },
+  /* ★**자동값이 맞은 것도 등재한다** — 「확인했더니 맞더라」와 「확인 안 했다」는 다르다.
+   *   근거는 `0044` 의 인용 한 줄이다:
+   *   「배포에 필요한 정책 부분은 모두 보류. 전체 시스템 및 테스트가 완료 후 진행. **과금 및 광고 역시 이후에 지정.**」 */
+  { id: 'hold:policy', verdict: '실물', autoFirst: 44, realFirst: 44,
+    why: '`0044` 에 **Kenny 원문**이 있다 — 그 줄이 이 보류가 선 자리다(자동값과 일치)' },
+  { id: 'kenny:과금(가격·결제)', verdict: '실물', autoFirst: 44, realFirst: 44,
+    why: '같은 `0044` 원문의 「과금 … 이후에 지정」 — 탐침 신뢰는 낮았지만 **읽어 보니 맞았다**' },
+  { id: 'kenny:광고', verdict: '실물', autoFirst: 44, realFirst: 44,
+    why: '같은 `0044` 원문의 「광고 역시 이후에 지정」' },
+  {
+    id: 'tension:13j', verdict: '실물(주제 다름)', autoFirst: 16, realFirst: 69,
+    why: '`0016` 은 **아트보드 `13j` 자체**를 말한 것이고, **「서버 긴장 · Kenny 확인 대기」라는 보류**가 선 것은 '
+      + '`0069` 다(발주 `0092` 도 그렇게 적었다). ★**같은 이름의 다른 것** — 장(章)과 그 장의 보류는 다르다',
+  },
+]);
+const confirmedOf = (id) => AGE_CONFIRMED.find((c) => c.id === id) || null;
 
 /** ★**오래 선 보류** — 문턱은 관측이지 법이 아니다(발주 예상이 「10회차」를 지목했다). */
 export const STALE_ROUNDS = 10;
 
 if (process.argv[1] && process.argv[1].endsWith('pending-audit.mjs')) {
   const rows = ages();
-  const stale = rows.filter((r) => (r.ageByMention ?? 0) >= STALE_ROUNDS);
+  const stale = rows.filter((r) => (r.age ?? 0) >= STALE_ROUNDS);
   const split = rows.filter((r) => r.firstMention !== null && r.firstBlocked !== null
     && r.firstMention !== r.firstBlocked);
   console.log('\n=== 보류 전수 — 사유·결정자·권고·나이(지시 0090 조건 3) ===\n');
@@ -218,17 +269,22 @@ if (process.argv[1] && process.argv[1].endsWith('pending-audit.mjs')) {
     + ` · ★**${STALE_ROUNDS}회차 이상 ${stale.length}건**\n`);
   console.log('   나이(회차)          등재                 보류');
   for (const r of rows) {
-    const mark = (r.ageByMention ?? 0) >= STALE_ROUNDS ? '★' : ' ';
-    const a = (v) => (v === null ? ' —' : String(v).padStart(3));
-    console.log(`  ${mark} 언급${a(r.ageByMention)} 금지${a(r.ageByBlock)}  ${r.registry.padEnd(20)} ${r.what}`);
+    const mark = (r.age ?? 0) >= STALE_ROUNDS ? '★' : ' ';
+    const a = (v) => (v === null || v === undefined ? ' —' : String(v).padStart(3));
+    console.log(`  ${mark} **${a(r.age)}회차**  ${r.registry.padEnd(20)} ${r.what}`
+      + (r.confirmed ? `  [읽어서 확인 · ${r.confirmed.verdict}]` : '  [⚠️확인 안 함]'));
+    if (r.confirmed) {
+      console.log(`        ★자동 첫 언급 ${String(r.confirmed.autoFirst).padStart(4, '0')}`
+        + ` → **읽어서 ${String(r.confirmed.realFirst).padStart(4, '0')}** — ${r.confirmed.why}`);
+    }
     console.log(`        첫 언급 ${r.firstMention === null ? '—' : String(r.firstMention).padStart(4, '0')}`
       + ` · 첫 금지 ${r.firstBlocked === null ? '—' : String(r.firstBlocked).padStart(4, '0')}`
-      + ` · 등재가 적은 시작 ${r.declared ?? '**없음**'} · 회차문서 ${r.docs}건`
+      + ` · ★시작 회차 = **기계가 뽑는다**(사람 칸 아님) · 회차문서 ${r.docs}건`
       + (r.confidence === '낮음' ? ' · ⚠️**탐침 신뢰 낮음**(흔한 낱말 — 시작을 못 짚는다)' : ''));
   }
   const miss = incomplete();
-  console.log(`\n  ── ★세 칸이 빠진 것 **${miss.length}/${rows.length}건** `
-    + '(★고치지 않는다 — 사유는 감독이 쓴다) ──');
+  console.log(`\n  ── ★**사람 칸**(${HUMAN_FIELDS.join('·')})이 빠진 것 **${miss.length}/${rows.length}건** `
+    + '(★고치지 않는다 — 감독이 쓴다) ──');
   const tally = {};
   for (const m of miss) {
     console.log(`   ${m.registry.padEnd(20)} ${m.id.padEnd(26)} ${m.gaps.join(' · ')} 없음`);
@@ -243,7 +299,12 @@ if (process.argv[1] && process.argv[1].endsWith('pending-audit.mjs')) {
   }
   console.log(`\n  ── 이 도구가 못 보는 보류 ${OUTSIDE_REGISTRY.length}건(코드 등재 없음 · 회차 금지 절에만 산다) ──`);
   for (const o of OUTSIDE_REGISTRY) console.log(`   ${o.id} — ${o.why}`);
-  console.log('\n★★**오래 선 보류는 결정이 아니라 방치다.**');
+  console.log(`\n  ── 권고 대기 ${rows.filter((r) => !r.recommend).length}건 —`
+    + ' ★**감독 입력 대기**(`0092` 조건 2ⓒ · Kenny 결정 4건 회신 후 채워진다). 내가 안 채운다 ──');
+  console.log('\n★★**이력에서 뽑을 수 있는 것을 사람이 적게 하지 않는다.**');
+  console.log(`   사람 칸 ${HUMAN_FIELDS.join('·')} / 기계 칸 ${DERIVED_FIELDS.join('·')}`
+    + ' — ★기계 칸을 「빠졌다」로 세면 그건 **검사의 결함**이다(`0091` 이 그랬다).');
+  console.log('★★**오래 선 보류는 결정이 아니라 방치다.**');
   console.log('★**나이는 자에 따라 다르다** — 하나를 골라 적으면 나머지 둘이 조용히 사라진다.');
   console.log('⚠️ **첫 언급은 낱말 일치다** — 같은 낱말이 다른 이야기일 수 있다');
   console.log('   (실측: `place` 의 `0010` 은 **입력 갭이 아니라 카피 논의**였다 · 「저장소」 오탐은 경계로 막았다).');

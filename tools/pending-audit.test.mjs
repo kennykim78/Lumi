@@ -10,6 +10,7 @@ import { execFileSync } from 'node:child_process';
 import {
   readPendings, incomplete, ages, probeOf, hangulBounded, probeConfidence,
   tensionPendings, FIELD_MAP, OUTSIDE_REGISTRY, STALE_ROUNDS, currentSeq,
+  HUMAN_FIELDS, DERIVED_FIELDS, AGE_CONFIRMED,
 } from './pending-audit.mjs';
 import { TRAITS } from '../engine/aggregate.js';
 import { KENNY_ITEMS, PENDING_VALUE_FLOWS } from './release-gate.mjs';
@@ -96,15 +97,59 @@ test('P7 ★★오래 선 보류가 실재한다 — 그리고 자마다 값이 
   assert.equal(j.declared, undefined, '★등재가 시작 회차를 적었으면 세 번째 자가 생긴 것이다');
 });
 
-test('P8 ★사유는 다 있는데 결정자·권고·시작회차가 없다 — 그 비대칭이 요지다', () => {
+test('P8 ★사유는 다 있는데 결정자·권고가 없다 — 그 비대칭이 요지다', () => {
   const rows = readPendings();
   const miss = incomplete(rows);
   const noWhy = miss.filter((m) => m.gaps.includes('사유'));
   assert.deepEqual(noWhy, [], '★사유는 전 등재가 든다 — 없으면 그건 새 결함이다');
-  // 권고·시작회차는 **어느 등재에도 필드가 없다**(그래서 감독이 채울 자리다 · 고치지 않는다).
+  // 권고는 **어느 등재에도 필드가 없다**(그래서 감독이 채울 자리다 · 고치지 않는다).
   assert.ok(miss.every((m) => m.gaps.includes('권고')), '권고 칸이 생겼으면 이 단언을 갱신해라');
-  assert.ok(miss.every((m) => m.gaps.includes('시작회차')), '시작 회차 칸이 생겼으면 갱신해라');
   assert.ok(miss.length >= 1, '★0 이면 내가 채운 것은 아닌지 의심해라(첫 판이 그랬다)');
+});
+
+/* ══ 지시 0092 조건 2 — 이력에서 뽑는다 · 읽어서 확인한다 ══════════════════ */
+
+test('P10 ★★이력에서 뽑을 수 있는 것을 사람이 적게 하지 않는다(조건 2ⓓ)', () => {
+  /* ★`0091` 은 「시작 회차 칸이 18/18 비었다」를 **결함으로 세고** 감독에게 필드 신설을 물었다.
+   *   ★**그게 틀렸다** — 처음 등장한 회차는 **회차 파일이 안다.**
+   *   ⇒ 사람 칸과 기계 칸을 가르고, **기계 칸을 「빠졌다」로 세지 않는다.** */
+  assert.deepEqual([...HUMAN_FIELDS], ['사유', '결정자', '권고']);
+  assert.deepEqual([...DERIVED_FIELDS], ['시작회차']);
+  assert.equal(HUMAN_FIELDS.includes('시작회차'), false,
+    '★기계가 뽑을 수 있는 것을 사람 칸에 두면 그건 검사의 결함이다');
+  const miss = incomplete();
+  assert.equal(miss.some((m) => m.gaps.includes('시작회차')), false,
+    '시작회차를 여전히 「빠진 칸」으로 세고 있다');
+  // ★그리고 기계가 실제로 값을 낸다 — 「안 센다」가 「모른다」가 되면 안 된다.
+  const j = ages().find((r) => r.id === 'tension:13j');
+  assert.equal(typeof j.startSeq, 'number', '기계 칸인데 값이 없다');
+  assert.ok(j.age > 0);
+});
+
+test('P11 ★★낱말 일치는 주제 일치가 아니다 — 읽어서 확인한 값이 순위를 바꾼다', () => {
+  const place = AGE_CONFIRMED.find((c) => c.id === 'gap:place');
+  assert.equal(place.verdict, '오탐');
+  assert.equal(place.autoFirst, 10);
+  assert.equal(place.realFirst, 85, '`0085` 가 입력 갭으로서의 첫 등장이다');
+  const rows = ages();
+  const p = rows.find((r) => r.id === 'gap:place');
+  assert.equal(p.age, p.now - 85, '★확인값이 순위에 안 쓰이면 오탐이 1등을 한다');
+  assert.equal(p.firstMention, 10, '자동값을 지우면 「자가 맞았다」로 읽힌다 — 옆에 남긴다');
+  // ★확인 안 한 것은 **확인 안 했다고** 남는다(전부 확인했다고 적으면 그게 거짓이다).
+  assert.ok(rows.some((r) => !r.confirmed), '전부 확인했다고 적혀 있다');
+});
+
+test('P12 ★★가장 오래 선 보류는 `13j` 가 아니다 — 발주 예상 「나」의 절반', () => {
+  const rows = ages();
+  const top = rows[0];
+  assert.ok(top.age >= STALE_ROUNDS, `최장 ${top.age}회차 — 10 미만이면 예상 「나」가 반증된다`);
+  // ★★발주는 「가장 오래 선 것 = 13j(0069 · 11회차)」라 적었다. 실측은 둘 다 다르다.
+  assert.notEqual(top.id, 'tension:13j',
+    '`13j` 가 최장이면 이 단언을 갱신해라 — 지금은 legal·과금·광고(0044)가 더 오래됐다');
+  assert.equal(top.startSeq, 44, `최장의 시작 회차 ${top.startSeq}`);
+  const j = rows.find((r) => r.id === 'tension:13j');
+  assert.equal(j.age, j.now - 69, '13j 는 `0069` 부터 — 발주의 「11회차」는 지금 회차 기준이 아니다');
+  assert.ok(j.age > 11, `13j 실제 ${j.age}회차 — 발주가 적은 11 보다 오래됐다`);
 });
 
 test('P9 지금 회차를 문서에서 구한다 — 손으로 적지 않는다', () => {
