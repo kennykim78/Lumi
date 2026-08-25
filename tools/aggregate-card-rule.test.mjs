@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { canShowAggregateCard, KENNY_SPECIAL_CASE, WHERE_IT_LIVES, MIN_EITHER_SIDE,
-  canShowPointingCard, MIN_CANDIDATES } from './aggregate-card-rule.mjs';
+  canShowPointingCard, MIN_CANDIDATES, TRAIT_WHY } from './aggregate-card-rule.mjs';
 
 const ok = (n, total) => canShowAggregateCard(n, total).ok;
 
@@ -72,6 +72,21 @@ test('A6 ★규칙이 살 자리를 **적어 뒀다** — 없으면 「없다」
   assert.deepEqual([...WHERE_IT_LIVES.alreadyPointing].sort(),
     ['breaker', 'leader', 'moodMaker', 'mvp', 'villain']);
   assert.match(WHERE_IT_LIVES.alreadyPointingNote, /선언돼 있지 않다/);
+});
+
+test('A14 ★성향 사유가 엔진 목록과 **키로 맞물린다** — 두 곳에 있으면 갈린다', async () => {
+  /* ★한글 사유는 `engine/` 에 못 둔다(불변 #1)라 **어쩔 수 없이 두 곳**이다.
+   *   ⇒ `0080` 사본 축의 처방을 쓴다: **파생할 수 없으면 항등으로 묶는다.**
+   *   키가 어긋나면 **사유 없는 성향**이나 **성향 없는 사유**가 생긴다. */
+  const { TRAITS } = await import('../engine/aggregate.js');
+  const traitKeys = TRAITS.map((t) => t.key).sort();
+  const whyKeys = Object.keys(TRAIT_WHY).sort();
+  assert.deepEqual(whyKeys, traitKeys, '성향 목록과 사유 목록의 키가 갈렸다');
+  for (const [k, v] of Object.entries(TRAIT_WHY)) {
+    assert.ok(v && v.length > 20, `${k}: 사유가 없다 — 근거를 안 적으면 만들 수 없는 성향이 슬쩍 들어온다`);
+  }
+  // ★감독 권고가 사유에 남아 있어야 한다 — 지우면 다음 사람이 그냥 채택한다.
+  assert.match(TRAIT_WHY.zodiacEra, /빼기를 권고|민감속성/, '나이 성향의 권고가 사라졌다');
 });
 
 test('A7 ★엔진 실측과 어긋나면 여기서 터진다 — 「없다」가 낡으면 등재가 거짓이 된다', async () => {

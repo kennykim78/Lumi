@@ -10,7 +10,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aggregateVerdict, aggregateCard, topElementTally, MIN_EITHER_SIDE } from './aggregate.js';
+import {
+  aggregateVerdict, aggregateCard, topElementTally, MIN_EITHER_SIDE,
+  TRAITS, TRAIT_TEMPLATE, unbuildableTraits, activeTraits,
+} from './aggregate.js';
 import { generateBoard } from './board.js';
 
 /** 발주가 지목한 세 자리(조건 2ⓓ) — 3/5 통과 · 4/5 대체 · 1/5 대체. */
@@ -93,6 +96,61 @@ test('A8 determinism — the same room gives the same tally across 100 runs', ()
   for (let i = 0; i < 100; i += 1) {
     assert.equal(JSON.stringify(generateBoard(r, pack(), { closeFriends: true }).aggregate), first,
       `run ${i}: the aggregate drifted`);
+  }
+});
+
+/* ══ 성향 목록 (2026-08-25 · 지시 `0088` 조건 1ⓑ~ⓔ · RC15 확정) ═══════════════════ */
+
+/** 우리가 실제로 받는 입력 이름 — `tools/input-gap.mjs INPUTS_WE_TAKE` 와 같은 어휘. */
+const KNOWN_INPUTS = ['birth', 'nickname', 'code', 'relation', 'closeFriends', 'createdAt', 'element'];
+
+/* ★**틀은 두 줄이다** — 「이 판은 (성향)」 + 「(N)이 (근거)」. RC15 확정. */
+test('A10 the copy template is two lines with named slots', () => {
+  assert.deepEqual(TRAIT_TEMPLATE.line1, ['trait']);
+  assert.deepEqual(TRAIT_TEMPLATE.line2, ['n', 'evidence']);
+  // 슬롯 이름이 성향 등재의 필드와 맞아야 한다 — 어긋나면 문장을 못 만든다.
+  for (const t of TRAITS) {
+    for (const slot of TRAIT_TEMPLATE.line2) {
+      assert.ok(slot === 'n' ? Number.isInteger(t.n) : typeof t[slot] === 'string',
+        `${t.key}: template slot "${slot}" has no value`);
+    }
+  }
+});
+
+/* ★★**만들 수 없는 성향이 들어오면 터진다**(조건 1ⓔ) — `0083` 의 「늦게 자는」이 그 실물이다. */
+test('A11 a trait whose source is not an input we take must fail', () => {
+  assert.deepEqual(unbuildableTraits(KNOWN_INPUTS), [],
+    'every active trait must name an input we actually take');
+  // ★뮤테이션 — 만들 수 없는 성향을 넣으면 **잡혀야** 한다(안 잡히면 이 잠금은 장식이다).
+  const sleepy = [{ key: 'sleepLate', source: 'sleepTime', evidence: 'sleepTime', n: 3 }];
+  assert.deepEqual(unbuildableTraits(KNOWN_INPUTS, sleepy), [{ key: 'sleepLate', source: 'sleepTime' }],
+    'the trait RC15 removed must be caught if it comes back');
+  // 대기 중인 것은 검사 대상이 아니다 — 아직 안 내므로.
+  const pendingOnly = [{ key: 'x', source: 'nope', evidence: 'nope', n: 2, pending: 'input:nope' }];
+  assert.deepEqual(unbuildableTraits(KNOWN_INPUTS, pendingOnly), [],
+    'pending traits are not emitted, so they are not checked');
+});
+
+test('A12 pending traits are listed but never active — and say why they wait', () => {
+  const active = activeTraits();
+  const pending = TRAITS.filter((t) => t.pending);
+  assert.ok(active.length >= 3, `active traits ${active.length}`);
+  assert.ok(pending.length >= 3, `pending traits ${pending.length}`);
+  for (const t of active) assert.equal(t.pending, undefined);
+  // ★대기 이유는 둘뿐이다 — 입력이 없거나(input:) 제품 결정 대기(kenny:). 섞으면 처방이 흐려진다.
+  for (const t of pending) {
+    assert.match(t.pending, /^(input|kenny):/, `${t.key}: unknown pending reason ${t.pending}`);
+  }
+  assert.ok(pending.some((t) => t.pending === 'kenny:ageTrait'),
+    'the age trait must stay listed as a Kenny decision, not silently dropped');
+});
+
+/* ★**여집합 규칙이 어느 성향에도 걸린다**(조건 1ⓓ) — 성향마다 다른 규칙을 두면 갈린다. */
+test('A13 the complement rule applies to every trait alike — 3/5 shows, 4/5 falls back', () => {
+  for (const t of TRAITS) {
+    assert.equal(aggregateCard({ traitKey: t.key, n: 3 }, 5).shown, true, `${t.key}: 3/5 must show`);
+    assert.equal(aggregateCard({ traitKey: t.key, n: 4 }, 5).shown, false, `${t.key}: 4/5 must fall back`);
+    assert.equal(aggregateCard({ traitKey: t.key, n: 1 }, 5).shown, false, `${t.key}: 1/5 must fall back`);
   }
 });
 
