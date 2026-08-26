@@ -199,6 +199,31 @@ export const NEVER_CONDITIONS = Object.freeze([
   },
 ]);
 
+/**
+ * ★**조사해서 안 자리** — 「호출부없음」이 났을 때 **왜 그런지**를 여기 적는다(2026-08-26 · 지시 `0098` 조건 2ⓑ).
+ *
+ * ⚠️★**이 등재는 판정을 안 바꾼다.** 여기 적는다고 `호출부없음` 이 `닿는다` 가 되지 않는다 —
+ *   ★**0 을 만들려고 등재로 밀지 않는다**(조건 2ⓓ 원문). 등재는 **다음 사람이 다시 조사하지 않게**
+ *   하는 것이고, 판정은 **코드가 바뀔 때만** 바뀐다.
+ */
+export const UNWIRED_NOTES = Object.freeze([
+  {
+    art: '7c',
+    module: 'web/screens/daily-people-empty.js',
+    since: '한 번도 배선된 적 없다',
+    /** 이력 — `git log -S "daily-people-empty" -- web/app.js` 는 **`17b0933` 한 건**이고
+     *  그 커밋은 **주석만** 더했다(`todayMatchSection` 삭제 사유 문단). 즉 **끊긴 적이 없다 — 안 이어졌다.** */
+    history: 'git log -S "daily-people-empty" -- web/app.js → 17b0933(2026-07-20) 한 건 · 그것도 **주석 추가**뿐',
+    /** ★컴프 `7c` 가 그리는 화면을 **무엇이 대신하나**(조건 2ⓑ 가 답하라고 한 물음). */
+    drawnBy: 'web/screens/home.js 콜드 분기 — `people.todayEmpty` · `dailyPeople.nudgeOne` · `people.addFirstCta` **3문구를 이미 그린다**',
+    gap: '`people.todayTitle`(「오늘 잘 맞는 사람」 제목)만 **어디서도 안 그려진다** — 그 한 줄이 진짜 공백이다',
+    note: '⚠️`web/app.js` 의 옛 주석은 「`daily-people-empty.js`…이 계속 사용 → 존치」였다. '
+      + '그건 **키가 살아 있다**는 뜻이지 **모듈이 불린다**는 뜻이 아니었다 — 다만 '
+      + '★**안 불리는 모듈이 키를 붙잡고 있는 근거는 공허하다.** 2026-08-26 에 그 주석을 고쳤다. '
+      + '★**배선도 삭제도 안 했다** — 두 모듈이 같은 화면을 주장하는 상태의 처분은 **감독 자리**다',
+  },
+]);
+
 /* ══ ⑤ 아트보드 → 그 화면을 그리는 모듈 ══════════════════════════════════ */
 
 /**
@@ -387,7 +412,20 @@ if (isMain(import.meta.url)) {
     const rs = a.rows.filter((r) => r.verdict === v);
     if (!rs.length) continue;
     console.log(`\n  ── ${v} ${rs.length}장 ──`);
-    for (const r of rs) console.log(`   ▸ ${r.art.padEnd(6)} ${(r.impl || '—').padEnd(38)} ${r.why}`);
+    for (const r of rs) {
+      console.log(`   ▸ ${r.art.padEnd(6)} ${(r.impl || '—').padEnd(38)} ${r.why}`);
+      const n = UNWIRED_NOTES.find((x) => x.art === r.art);
+      if (n) {
+        console.log(`       조사(${n.since}) — ${n.history}`);
+        console.log(`       대신 그리는 것: ${n.drawnBy}`);
+        console.log(`       진짜 공백: ${n.gap}`);
+      }
+    }
+  }
+  // ★조사해 놓고 판정이 안 바뀐 자리를 **수로** 든다 — 「조사했으니 됐다」로 안 읽히게.
+  const noted = a.rows.filter((r) => r.verdict === '호출부없음' && UNWIRED_NOTES.some((n) => n.art === r.art));
+  if (noted.length) {
+    console.log(`\n  ⚠️ 조사 등재 ${noted.length}건 — ★**등재는 판정을 안 바꾼다**(0 을 만들려고 밀지 않는다).`);
   }
 
   console.log('\n  ⚠️ 이 축이 원리적으로 못 보는 것 — 동적 라우팅 · 문자열 호출 · 인라인 이벤트 속성 ·');

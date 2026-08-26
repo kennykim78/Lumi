@@ -58,6 +58,9 @@ import { ScoreGauge } from './ui/ScoreGauge.js';
 import { sortedBars, elementWheel, sparkline } from './ui/charts.js';
 import { bottomSheet } from './ui/feedback/bottomSheet.js';
 import { toast } from './ui/feedback/toast.js';
+// ★2026-08-26(지시 0098 조건 2ⓐ) — 파괴적 액션 확인. `design.md §10` 이 요구하는데
+//   `0097` 도달 축이 **호출부 0**(`9c`)으로 잡았다. 이 수입이 그 자리를 잇는다.
+import { confirmDialog } from './ui/feedback/confirmDialog.js';
 import { ActionMentCard, copyToClipboard } from './ui/ActionMentCard.js';
 // R3 개정3 step4 — 결과 4종 바인드 모듈(컴프 1d/3a/3b/3c verbatim·픽셀 0-diff 검증됨).
 import { mountToday } from './screens/today.js';
@@ -868,8 +871,16 @@ async function buildHomeDailyPeople(people, self) {
  *   관계 분석 본문은 couple(3a/3c) 전속이라 주어 격자 위반. 도달 조건도 `people>=2 && !self` 라
  *   온보딩 생일 필수화 이후 사실상 죽은 경로였다.
  *   폐기 캐시 키: `todaymatch:${sortedIds}:${date}`(memo · 세션 한정 · 영속 저장 없음).
- *   고아 i18n: `people.todayNone`(ko/vi 동시 제거). `people.todayTitle`·`people.todayScore` 는
- *   daily-people-empty.js·renderHome recentMeetup 이 계속 사용 → 존치. */
+ *   고아 i18n: `people.todayNone`(ko/vi 동시 제거).
+ *
+ * ⚠️★**2026-08-26 정정**(지시 `0098` 조건 2ⓑ) — 옛 문장은 「`people.todayTitle`·`people.todayScore` 는
+ *   **daily-people-empty.js**·renderHome recentMeetup 이 계속 사용 → 존치」였다.
+ *   실측: **`web/screens/daily-people-empty.js` 는 어느 진입에서도 수입되지 않는다**
+ *   (`git log -S "daily-people-empty" -- web/app.js` = `17b0933` 한 건이고 그것도 **이 주석**이다 —
+ *   ★**끊긴 적이 없다. 안 이어졌다.**) ⇒ 그 모듈이 키를 「쓴다」는 것은 **렌더가 아니다.**
+ *   · `people.todayScore` — **살아 있다**(`web/app.js:691` `scoreLabel` · `home.js` 가 받는다).
+ *   · `people.todayTitle` — **안 불리는 모듈 하나만 쓴다.** 존치 근거가 공허하다(감독 처분 대기).
+ *   ★**「그 키를 쓰는 파일이 있다」와 「그 키가 화면에 뜬다」는 다른 축이다.** */
 
 /* ── 도메인 라벨/이모지(정적 매핑 — contract 정적 검증 가능·인라인 리터럴 회피) ──
  * 이모지는 구조 토큰(국가무관·번역 대상 아님) → t() 아님. 라벨은 domain.* 키. */
@@ -6362,28 +6373,30 @@ function personDetailHeader(name, relation, band, birth) {
   return head;
 }
 
-/* P3 사람 삭제(상세 하단) — 2단계 확인 패턴(설정 데이터 삭제와 동일). 되돌릴 수 없음 안내.
- * 목록 행이 전부 탭 가능해지며 삭제를 여기로 이동(오탭 삭제 방지·행 클린). 확정 시 목록으로 복귀. */
+/* P3 사람 삭제(상세 하단). 되돌릴 수 없음 안내. 확정 시 목록으로 복귀.
+ * 목록 행이 전부 탭 가능해지며 삭제를 여기로 이동(오탭 삭제 방지·행 클린).
+ *
+ * ★★2026-08-26(지시 `0098` 조건 2ⓐ) — **인라인 2단계 상자 → `confirmDialog`**.
+ *   `design.md §10` 이 **파괴적 액션은 확인 다이얼로그**로 정했는데 그 컴포넌트를
+ *   **아무도 부르지 않고 있었다**(`0097` 도달 축 `9c` = 호출부없음).
+ *   ★**정책·컴포넌트·유닛이 다 있고 호출부만 없던 자리**다 — 이번 회차가 그것을 잇는다.
+ *   ⚠️ 문구는 **그대로**다(`people.delete`·`personDetail.deleteConfirm*`) — 옮긴 것은 **그릇**이다. */
 function personDeleteSection(id) {
   const section = el('section', 'stack--tight stack');
   const btn = el('button', 'btn btn--ghost tap person-delete-btn', t('people.delete'));
   btn.type = 'button';
   section.appendChild(btn);
 
-  const confirmBox = el('div', 'stack--tight stack');
-  confirmBox.hidden = true;
-  confirmBox.appendChild(el('p', 'form-note', t('personDetail.deleteConfirm')));
-  const confirmBtn = el('button', 'btn btn--primary btn--block tap', t('personDetail.deleteConfirmYes'));
-  confirmBtn.type = 'button';
-  const cancelBtn = el('button', 'btn btn--ghost tap', t('common.cancel'));
-  cancelBtn.type = 'button';
-  confirmBox.append(confirmBtn, cancelBtn);
-  section.appendChild(confirmBox);
-
-  btn.addEventListener('click', () => { confirmBox.hidden = false; btn.hidden = true; });
-  cancelBtn.addEventListener('click', () => { confirmBox.hidden = true; btn.hidden = false; });
-  confirmBtn.addEventListener('click', () => {
-    deletePerson(id); // 로컬 진실원 삭제(서버 전파 포함) → 목록 복귀.
+  btn.addEventListener('click', async () => {
+    const ok = await confirmDialog({
+      title: t('people.delete'),
+      body: t('personDetail.deleteConfirm'),
+      confirmLabel: t('personDetail.deleteConfirmYes'),
+      cancelLabel: t('common.cancel'),
+      destructive: true,
+    });
+    if (!ok) return;                 // 취소·ESC·백·딤 — 아무 일도 안 일어난다
+    deletePerson(id);                // 로컬 진실원 삭제(서버 전파 포함) → 목록 복귀.
     location.hash = '#/people';
   });
   return section;
@@ -7027,21 +7040,32 @@ function settingsBuildEditor(rowKey, moduleEl) {
     return field;
   }
 
-  // rowKey === 'delete' — 2단계 확인(원본 confirmBox 그대로).
+  /* rowKey === 'delete' — ★2026-08-26(지시 `0098` 조건 2ⓐ) **인라인 2단계 상자 → `confirmDialog`**.
+   *   `design.md §10` 의 파괴적 액션 규율을 이 자리도 같은 그릇으로 받는다(두 자리 중 둘째).
+   *   ⚠️ 접힘 행은 그대로 둔다 — 행을 열면 **다이얼로그가 뜨고**, 어느 쪽으로 끝나든 행을 닫는다. */
   const box = el('div', 'stack--tight stack');
-  box.appendChild(el('p', 'form-note', t('settings.deleteConfirm')));
-  const confirmBtn = el('button', 'btn btn--primary btn--block tap', t('settings.deleteConfirmYes'));
-  confirmBtn.type = 'button';
-  const cancelBtn = el('button', 'btn btn--ghost tap', t('common.cancel'));
-  cancelBtn.type = 'button';
-  box.append(confirmBtn, cancelBtn);
-  cancelBtn.addEventListener('click', () => {
+  const collapse = () => {
     const slot = moduleEl.querySelector('[data-slot="delete"]');
     const row = moduleEl.querySelector('[data-row="delete"]');
     if (slot) slot.hidden = true;
     if (row) row.setAttribute('aria-expanded', 'false');
-  });
-  confirmBtn.addEventListener('click', () => {
+  };
+  /* ★여는 버튼은 **행 이름**을 쓴다(`settings.deleteData`). 첫 판은 여기에도 `deleteConfirmYes`
+   *   (「모두 삭제」)를 썼는데 그러면 **같은 말이 화면과 다이얼로그에 두 번** 뜨고,
+   *   ★「확정 라벨이 다이얼로그 밖에 있다」가 되어 `D2` 가 울었다 — **잠금이 제 일을 했다.**
+   *   ⚠️ 인라인 안내문도 뺐다 — **다이얼로그 본문이 같은 문장을 든다**(두 번 말하지 않는다). */
+  const openBtn = el('button', 'btn btn--primary btn--block tap', t('settings.deleteData'));
+  openBtn.type = 'button';
+  box.appendChild(openBtn);
+  openBtn.addEventListener('click', async () => {
+    const ok = await confirmDialog({
+      title: t('settings.deleteData'),
+      body: t('settings.deleteConfirm'),
+      confirmLabel: t('settings.deleteConfirmYes'),
+      cancelLabel: t('common.cancel'),
+      destructive: true,
+    });
+    if (!ok) { collapse(); return; }   // 취소·ESC·백·딤 — 아무것도 안 지운다
     for (const p of listPeople()) {
       if (p && p.id) deletePerson(p.id);
     }
