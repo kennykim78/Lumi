@@ -114,7 +114,12 @@ export function joinFormHtml(ctx) {
         </div>
         <div style="padding:22px 24px 26px;display:flex;flex-direction:column;gap:18px;">
           <div style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--color-text-faint);text-align:center;"><span style="width:5px;height:5px;border-radius:50%;background:var(--element-earth);flex:none;"></span>${t('party.ttlNotice')}</div>
-          ${c.showModes || c.mode ? modeSegment(mode) : ''}
+          ${/* ★★2026-08-26 회차 중 수정 — 첫 판은 `c.showModes || c.mode` 였다.
+              `mode` 는 호출부가 **늘 넘긴다**(기본 `'code'`)라 **`showModes` 가 무시됐고**,
+              방을 모르는 상태(코드 수동 입력)에서도 「이 기기를 돌려 쓰기」가 떴다.
+              ★그걸 고르면 **코드 필드가 사라지는데 넣을 방이 없다 — 막다른 길**이다.
+              ⇒ `showModes` **하나로만** 판단한다. `round-walk` 하네스가 이 자리를 잡았다. */
+  c.showModes ? modeSegment(mode) : ''}
           ${
             showCode
               ? `<div>

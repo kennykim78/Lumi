@@ -122,6 +122,20 @@ test('P2 세그먼트 넷이 전부 `t()` 경유다 — 리터럴 0(불변 #2)',
   assert.ok(html.includes('data-role="modes"'));
 });
 
+test('P2b ★★방을 모르면 세그먼트를 안 낸다 — 고르면 넣을 방이 없다(막다른 길)', () => {
+  /* ★★2026-08-26 `round-walk` 가 잡은 결함. 첫 판은 `c.showModes || c.mode` 였고,
+   *   호출부가 `mode` 를 **늘 넘기므로**(기본 `'code'`) `showModes` 가 무시됐다.
+   *   ⇒ 코드 수동 입력 화면(방을 모르는 상태)에도 「이 기기를 돌려 쓰기」가 떴고,
+   *   그걸 고르면 **코드 필드가 사라지는데 넣을 방이 없다.**
+   *   ★한 판을 끝까지 걸어 보기 전에는 **정적 축 어디에도 안 걸렸다.** */
+  const noRoom = joinFormHtml({ showCodeInput: true, mode: 'code' });   // showModes 없음
+  assert.equal(/data-role="modes"/.test(noRoom), false, '방을 모르는데 세그먼트가 떴다');
+  assert.equal(noRoom.includes(tr('join.mode.pass')), false);
+  // 대조군 — 방을 알면(딥링크) 뜬다.
+  const known = joinFormHtml({ mode: 'code', showModes: true });
+  assert.ok(/data-role="modes"/.test(known));
+});
+
 test('P3 ★순번은 **틀**이다 — 리터럴 「2번째」를 박지 않는다', () => {
   const two = joinFormHtml({ mode: 'pass', ordinal: 2 });
   const five = joinFormHtml({ mode: 'pass', ordinal: 5 });
