@@ -805,7 +805,20 @@ export const CODE_CONFLICTS = Object.freeze([
           + '**첫 집계 카드가 그 순간 발화 조건**이다. RC12 회신이 규칙을 요구한 근거: '
           + '「5명 중 4~5명이 해당하면 사실상 전원 지목이 되니, 생성 규칙은 N/전체가 2~3일 때만 …」',
         dormant: '집계 카드 종류 0 — 발화 조건 = 첫 집계 카드',
-        closeWhen: { code: { file: 'engine/board.js', symbol: 'canShowAggregateCard', mode: 'called' } } },
+        /* ★★★2026-08-26 — **니들이 엔진이 쓸 수 없는 이름을 겨누고 있었다**(지시 `0096` 조건 2 실측).
+         *   `canShowAggregateCard` 는 `tools/aggregate-card-rule.mjs` 에 산다. 그런데 `engine/` 은
+         *   **불변 #1 때문에 `tools/` 를 수입할 수 없다** — 즉 이 니들은 **원리적으로 영원히 미충족**이었다.
+         *   ⇒ 실제 배선은 **2026-08-24 에 이미 끝났다**(`0082` 조건 2): `engine/aggregate.js` 로 수를 옮기고
+         *   `engine/board.js:321` 이 `aggregateCard(topElementTally(members), members.length)` 를 부른다.
+         *   `web/boardView.js:594` 가 그것을 받아 `renderAggregateCard` / `renderEmptySlotCard`(정본 `14c-2`)로 그린다.
+         *   ★★**「규칙은 다 섰는데 부르는 자리가 없다」의 진짜 자리는 제품이 아니라 이 검사였다** —
+         *   ★**검사가 겨눈 이름이 대상이 쓸 수 없는 이름이면, 그 미충족은 관측이 아니다.**
+         *   ⚠️**닫지 않는다**(`§2-d` · 지시 0096 조건 2ⓑ) — 니들만 고치고 판정은 감독 자리에 남긴다. */
+        closeWhen: { code: { file: 'engine/board.js', symbol: 'aggregateCard', mode: 'called' } },
+        pendingClose: { since: '0096', why: '★**니들을 고치자 충족으로 뒤집혔다** — 배선은 `0082`(2026-08-24)에 '
+          + '이미 끝나 있었고 니들이 `tools/` 쪽 이름을 겨눠 못 봤다. '
+          + '`engine/board.js:321` → `web/boardView.js:594` → `renderAggregateCard`/`renderEmptySlotCard` 까지 실측. '
+          + '**닫는 것은 감독**(`§2-d` · 지시 0096 조건 2ⓑ 「닫혔다고 자동으로 적지 마라」)이라 재료만 올린다' } },
     ],
   },
   {
@@ -1502,6 +1515,8 @@ export function closeWhenAudit(rows, live, readFile = defaultReadFile, codeRows 
   let open = 0, declared = 0, none = 0, undeclared = 0, closedTotal = 0, closedDeclared = 0;
   let multi = 0;                        // ★조건이 둘 이상인 선언(0 이면 그 축이 안 도는 것이다)
   const satisfied = [], problems = [], partial = [], meterDiverges = [], dormant = [];
+  // ★충족됐으나 **감독 판정 대기** — 조용히 넘기지 않고 세어서 낸다(사유·회차 필수).
+  const pendingClose = [];
   for (const r of rows) {
     for (const k of (r.conflicts || [])) {
       const head = String(k.note || '').slice(0, 46).replace(/\s+/g, ' ');
@@ -1534,7 +1549,18 @@ export function closeWhenAudit(rows, live, readFile = defaultReadFile, codeRows 
         const v = evalCodeRule(k.closeWhen.code, readFile);
         if (v.ok) {
           satisfied.push({ art: r.art, head, needle: `코드 ${k.closeWhen.code.symbol}`, expect: 'called', count: 1 });
-          problems.push(`\`${r.art}\` **소멸 조건이 충족됐는데 \`closed:false\`** — ${v.why} — **닫든지, 왜 안 닫는지를 적든지 해라**: ${head}`);
+          /* ★★**「충족됐다」와 「닫혔다」는 다른 축이다**(2026-08-26 · 지시 `0096` 조건 2ⓑ).
+           *   게이트는 「닫든지, 왜 안 닫는지를 적든지」라고 말하는데 **닫는 것은 감독**(`§2-d`)이라
+           *   작업 트랙은 **둘 다 못 한다** — 그래서 「왜 안 닫는지」를 **적을 자리**를 만든다.
+           *   ⚠️**조용한 통과가 아니다**: `pendingClose` 는 사유·회차가 **둘 다** 있어야 하고,
+           *   없으면 그대로 FAIL 이며, 있어도 **세어서 매번 찍는다**(`EXEMPTIONS` 선례).
+           *   ★안 그러면 이 칸이 **일을 감추는 뚜껑**이 된다. */
+          const pc = k.pendingClose;
+          if (pc && pc.since && pc.why) {
+            pendingClose.push({ art: r.art, head, since: pc.since, why: pc.why, met: v.why });
+          } else {
+            problems.push(`\`${r.art}\` **소멸 조건이 충족됐는데 \`closed:false\`** — ${v.why} — **닫든지, 왜 안 닫는지를 적든지 해라**: ${head}`);
+          }
         } else if (k.dormant) {
           dormant.push({ art: r.art, head, why: k.dormant, blocked: v.why });
         }
@@ -1563,7 +1589,7 @@ export function closeWhenAudit(rows, live, readFile = defaultReadFile, codeRows 
     }
   }
   return { open, declared, none, undeclared, closedTotal, closedDeclared, multi,
-    satisfied, partial, problems, meterDiverges, dormant };
+    satisfied, partial, problems, meterDiverges, dormant, pendingClose };
 }
 
 /* ══ 선언 신선도 축 (2026-08-18 신설 · 지시 0032 조건 1) ═══════════════════
@@ -2297,7 +2323,12 @@ if (isMain(import.meta.url)) {
   console.log(`소멸 조건 — 열린 충돌 ${cw.open}건 중 \`closeWhen\` ${cw.declared}`
     + ` · \`closeWhenNone\`(원리적으로 못 봄) ${cw.none} · **미선언 ${cw.undeclared}**`
     + ` · 충족했는데 열림 **${cw.satisfied.length}**`
+    // ★그중 **감독 판정 대기**로 사유가 적힌 것 — 조용히 통과하지 않게 **매번 이름을 댄다**.
+    + ` · 그중 판정 대기 ${cw.pendingClose.length}`
     + ` · (소급 안 함: 닫힌 이력 ${cw.closedTotal}건 중 선언 ${cw.closedDeclared})`);
+  for (const p of cw.pendingClose) {
+    console.log(`    ⏳ ${p.art} — **충족**(${p.met}) · 판정 대기(${p.since}) — ${p.why}`);
+  }
   // ★조건이 **둘 이상**인 선언은 따로 센다 — 0 이면 그 축이 안 도는 것이다(합계에 섞이면 안 보인다).
   console.log(`    복합 조건(\`closeWhenAll\`) ${cw.multi}건 · 부분 충족 ${cw.partial.length}건`
     + ` · ⚠️**코드 조건은 「호출부·테스트 통과」를 안 본다**(존재와 잠금만 · 지금은 부를 자리 자체가 없다)`);
@@ -2318,7 +2349,11 @@ if (isMain(import.meta.url)) {
   for (const f of fails) console.log(`  FAIL ${f}`);
   // ★성공 문구는 **검사한 축을 전부 이름으로** 댄다. 「미등재 0」은 여러 축 중 하나였다(표 ⑩ 재발 차단).
   const axes = ['선언 검사 0(미등재·모순·부패·이중·경로)',
-    `소멸 조건 0(충족했는데 열림 0 · 미선언 ${cw.undeclared})`];
+    /* ★2026-08-26 — 「충족했는데 열림 **0**」을 **박아 두고 있었다.** `pendingClose` 가 생기자
+     *   감사 줄은 `1`, 성공 줄은 `0` 으로 **한 화면이 두 말**을 했다. ⇒ **세서 적는다.**
+     *   ★수를 박아 두면 그 수가 0 이 아니게 된 날 **성공 문구가 거짓말을 한다.** */
+    `소멸 조건 — 미판정 ${cw.satisfied.length - cw.pendingClose.length}`
+    + `(충족했는데 열림 ${cw.satisfied.length} 중 판정 대기 ${cw.pendingClose.length}) · 미선언 ${cw.undeclared}`];
   if (waveArg) {
     const wc2 = waveOpenConflicts(waveArg, rows);
     axes.push(`웨이브 ${waveArg} 계약 검토 0`,

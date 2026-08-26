@@ -463,8 +463,18 @@ test('C3 소멸 조건 — 「충족됐는데 closed:false」를 잡는다(13g�
    *   ★그래서 이 단언은 **0 이 아니라 2** 다. 초록으로 덮으면 「닫든지 왜 안 닫는지 적든지」가 사라진다. */
   /* ★2026-08-22(지시 0074 §1ⓐ) — **판정이 왔다.** 선정 축 2건을 닫아 충족 **2 → 0**.
    *   ★게이트가 조용해진 것은 **덮어서가 아니라 판정이 와서**다(0064·0068 에 이어 **세 번째**). */
+  /* ★★2026-08-26(지시 0096 조건 2) — **니들을 고치자 하나가 충족으로 뒤집혔다.**
+   *   `engine/board.js` 소멸 조건이 `canShowAggregateCard`(= `tools/` 이름)를 겨누고 있었고,
+   *   `engine/` 은 **불변 #1 로 `tools/` 를 못 수입한다** → **원리적으로 영원히 미충족**이었다.
+   *   실제 배선은 `0082`(2026-08-24)에 끝나 있었다(`engine/board.js:321` `aggregateCard(...)`).
+   *   ⚠️**여기서 닫지 않는다** — 닫는 것은 감독(`§2-d` · 조건 2ⓑ). 대신 `pendingClose` 로
+   *   **사유와 회차를 달아** 세고, 이 단언은 **0 이 아니라 그 하나**를 든다.
+   *   ★초록으로 덮으면 「닫든지 왜 안 닫는지 적든지」가 사라진다(`0072` 때와 같은 판단). */
   const now = closeWhenAudit(rows, LIVE);
-  assert.deepEqual(now.satisfied.map((s) => s.art), [], '판정 뒤 충족은 0 이어야 한다');
+  assert.deepEqual(now.satisfied.map((s) => s.art), ['engine/board.js'],
+    '충족 목록이 달라졌다 — 늘었으면 사유를 달고, 줄었으면 누가 닫은 것이다');
+  assert.deepEqual(now.pendingClose.map((s) => s.art), ['engine/board.js'],
+    '★충족인데 판정 대기 표시가 없으면 게이트가 FAIL 로 낸다(그게 정상이다)');
   assert.equal(now.problems.length, 0, now.problems.join(' / '));
   assert.equal(now.undeclared, 0, '열린 충돌은 closeWhen 이든 closeWhenNone 이든 반드시 선언한다');
 
@@ -1156,6 +1166,55 @@ test('X10-b ★감독 판정이 근거 칸에 남는다 — 수는 안 줄고 �
   assert.match(WAVE_GAP_VERDICTS['13j'].tension, /서버 0/);
   // ★옮겼다가 되돌렸다(0058 §1 → 0062 §1) — 선언은 원래 자리, **이력은 남는다**.
   assert.deepEqual(WAVE_ARTBOARDS.R6, ['13j', '13k', '14h', '14d', '14e', '14f', '14i', '14j']);
+});
+
+/* ══ 니들이 대상을 겨눌 수 있나 (2026-08-26 신설 · 지시 0096 조건 2) ═══════════════
+ *
+ * ★★**실물**: `engine/board.js` 의 소멸 조건이 `canShowAggregateCard` 를 겨누고 있었다.
+ *   그 이름은 `tools/aggregate-card-rule.mjs` 에 살고, **`engine/` 은 불변 #1 때문에 `tools/` 를
+ *   수입할 수 없다** — 즉 그 니들은 **원리적으로 영원히 미충족**이었다.
+ *   배선은 `0082`(2026-08-24)에 끝났는데 축은 두 회차 동안 「안 부른다」고 말했고,
+ *   **발주 하나가 그 읽기 위에 세워졌다.**
+ *
+ * > ★★**검사가 겨눈 이름이 대상이 쓸 수 없는 이름이면, 그 미충족은 관측이 아니다.**
+ */
+test('N1 ★★코드 소멸 조건의 심볼은 대상 파일이 **쓸 수 있는 이름**이어야 한다', () => {
+  const rules = CODE_CONFLICTS.flatMap((r) => r.conflicts
+    .filter((k) => !k.closed && k.closeWhen && k.closeWhen.code)
+    .map((k) => ({ art: r.art, ...k.closeWhen.code })));
+  assert.ok(rules.length >= 1, '코드 소멸 조건이 0 이면 이 잠금이 아무것도 안 지킨다');
+  for (const c of rules) {
+    const src = defaultReadFile(c.file);
+    assert.ok(src != null, `${c.file}: 규칙 파일이 없다`);
+    // 그 심볼이 이 파일에서 **정의되거나 수입되는가** — 둘 다 아니면 부를 방법이 없다.
+    const reachable = new RegExp(`(?:function|const|class)\\s+${c.symbol}\\b`).test(src)
+      || new RegExp(`import[^;]*\\b${c.symbol}\\b[^;]*from`).test(src);
+    assert.ok(reachable,
+      `${c.file} 은 \`${c.symbol}\` 를 정의하지도 수입하지도 않는다 — `
+      + '★대상이 쓸 수 없는 이름을 겨눈 니들은 **영원히 미충족**이고, 그 미충족은 관측이 아니다');
+  }
+});
+
+test('N2 ★판정 대기는 사유와 회차가 **둘 다** 있어야 한다 — 없으면 그냥 FAIL 이다', () => {
+  const pend = CODE_CONFLICTS.flatMap((r) => r.conflicts.filter((k) => k.pendingClose));
+  for (const k of pend) {
+    assert.ok(k.pendingClose.since, '판정 대기에 회차가 없다 — 언제부터 대기인지 모르면 영구 뚜껑이 된다');
+    assert.ok(k.pendingClose.why && k.pendingClose.why.length > 30, '사유가 없으면 면제가 아니라 삭제다');
+  }
+  // ★뮤테이션 — 사유가 없으면 `closeWhenAudit` 이 다시 FAIL 로 낸다(뚜껑이 아니다).
+  const fake = [{ art: 'x', conflicts: [{ closed: false, root: 'r', note: 'n',
+    closeWhen: { code: { file: 'engine/board.js', symbol: 'aggregateCard', mode: 'called' } },
+    pendingClose: { since: '', why: '' } }] }];
+  // 시그니처 = (rows, live, readFile, codeRows) — ★인자 자리를 틀리면 이 뮤테이션이 아무것도 안 지킨다.
+  const a = closeWhenAudit([], '', defaultReadFile, fake);
+  assert.equal(a.pendingClose.length, 0);
+  assert.equal(a.problems.length, 1, '사유 없는 판정 대기가 조용히 통과하면 그건 뚜껑이다');
+  // 대조군 — 사유·회차를 채우면 판정 대기로 넘어간다(문제 0).
+  const good = [{ art: 'x', conflicts: [{ ...fake[0].conflicts[0],
+    pendingClose: { since: '0096', why: '사유가 충분히 길게 적혀 있으면 판정 대기로 센다(뚜껑이 아니다)' } }] }];
+  const b = closeWhenAudit([], '', defaultReadFile, good);
+  assert.equal(b.pendingClose.length, 1);
+  assert.equal(b.problems.length, 0);
 });
 
 /* ══ 노드 경계 ↔ 문구 경계 (2026-08-26 신설 · 지시 0094 조건 2) ═══════════════════

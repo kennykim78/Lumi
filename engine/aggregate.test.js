@@ -90,6 +90,29 @@ test('A7 a two-person room can never satisfy the rule', () => {
   assert.equal(b.aggregate.shown, false, 'a 2-person room can never satisfy the rule');
 });
 
+/**
+ * A7b — ★★**도달의 바닥을 구조로 잠근다**(2026-08-26 · 지시 `0096` 조건 2ⓒ).
+ *
+ * `min(N, total-N) >= 2` 는 `total <= 3` 에서 **어떤 N 으로도** 못 넘는다.
+ * ⇒ 페어 방(`rooms.kind = pair`, 상한 2)에서 이 카드는 **구조적으로 never** 다 —
+ *   ★그건 결함이 아니라 **설계**이고, 그 자리를 `14c-2` 가 지킨다.
+ *   ⚠️ 이 사실을 안 적으면 다음 사람이 「2인 방에서 안 뜬다」를 **버그로 고치려 든다.**
+ *
+ * ★실측 참고(무작위 생일 300판/인원 · `_workspace/0097/aggregate-reach.mjs`):
+ *   2인 0% · 3인 0% · 4인 59.7% · 5인 91.0% · 6인 99.3% · 8인 100%.
+ *   ⚠️ 그 비율은 **표본 통계**라 여기서 잠그지 않는다 — 잠그는 것은 **0% 바닥**뿐이다.
+ */
+test('A7b structural floor — no room of 3 or fewer can ever show the aggregate card', () => {
+  for (let total = 0; total <= 3; total += 1) {
+    for (let n = 0; n <= total; n += 1) {
+      assert.equal(aggregateCard({ traitKey: 'fire', n }, total).shown, false,
+        `total ${total} / n ${n}: a room this small must never show it`);
+    }
+  }
+  // 대조군 — 4인부터는 넘을 수 있다(바닥이 「전부 never」가 아니라는 증거).
+  assert.equal(aggregateCard({ traitKey: 'fire', n: 2 }, 4).shown, true);
+});
+
 test('A8 determinism — the same room gives the same tally across 100 runs', () => {
   const r = room(6, 'r-agg-det');
   const first = JSON.stringify(generateBoard(r, pack(), { closeFriends: true }).aggregate);
