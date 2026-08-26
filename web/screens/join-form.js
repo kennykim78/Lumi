@@ -10,14 +10,23 @@
 //   · 생일: 숫자키패드 직접 기입 numeric text 입력(YYYY.MM.DD 자동 포맷 · datepicker 없음 · birthField SSOT)
 //   · 닉네임(선택): 카드형 input
 //
+// ★★2026-08-26(지시 `0096` 조건 3) — **합류 방식이 둘이 됐다**(Kenny 「둘 다」 · RC16 ①).
+//   `code` = 각자 자기 기기에서(원격 방) · `pass` = 이 기기를 돌려 쓰기(한자리에 같이 · 정본 `5a-2`).
+//   ★**앞 단계를 늘리지 않는다** — 폼 **안의** 세그먼트다(컴프가 그렇게 그렸다). 새 화면·새 라우트 0.
+//   ⚠️ `pass` 는 **코드 필드가 없다** — 이 기기가 이미 그 방에 있다(호스트 기기).
+//
 // ── ctx 계약 ──────────────────────────────────────────────────
 //   code           string   참여 코드 표시(딥링크 · 예 "482619"). showCodeInput 면 무시.
 //   showCodeInput  boolean  코드 수동입력 필드 노출(딥링크 아님)
 //   min / max      string   생일 범위 'YYYY-MM-DD'(미래·비정상 차단 · 호출자 주입)
+//   mode           'code'|'pass'  합류 방식(기본 'code' — ★미지정이면 기존 동작 그대로)
+//   showModes      boolean  세그먼트 노출(기본 = mode 가 주어졌을 때만 · 회귀 0)
+//   ordinal        number   `pass` 순번 — 「(N번째 사람)」의 **틀 값**(리터럴 아님 · `join.pass.ordinal`)
 //
 // mountJoinForm(container, ctx, handlers): innerHTML → 배선.
-//   handlers = { onJoin(read) }. onJoin = api/room.php join(호출자 소관).
-//   반환 { read: () => ({code, birth, nickname}), showError(msg), busy(bool) }.
+//   handlers = { onJoin(read), onMode(mode) }. onJoin = api/room.php join(호출자 소관).
+//   반환 { read, showError(msg), busy(bool), reset() }.
+//   ★`reset()` — **넣은 값을 화면에서 지운다**(「넣은 값은 다음 사람에게 안 보여요」의 실행).
 
 import { t } from '../i18nClient.js';
 import { formatBirthDigits, digitsToISO, isEligibleBirth } from '../ui/birthField.js';
@@ -57,8 +66,36 @@ const SUN_SVG = `<svg viewBox="0 0 54 54" width="64" height="64" role="img" aria
  * @param {object} ctx ctx 계약 참조
  * @returns {string}
  */
+/**
+ * 합류 방식 세그먼트(정본 `5a`·`5a-2` 공통 · 2분할).
+ * ★라벨·부연 **넷 전부 `t()`** — 리터럴 0(불변 #2). 값은 `data-mode` 로만 오간다.
+ */
+function modeSegment(mode) {
+  /* ⚠️★**키를 조립하지 않는다**(2026-08-26 실측). 첫 판은 `t(\`join.mode.${id}\`)` 였는데,
+   *   정적 축(`comp-block-coverage`·`lumi-contract`)은 **리터럴 키만** 본다 →
+   *   멀쩡히 그리는 문구가 **「미렌더」로 잡혔다**(5a 블록 4/6).
+   *   ★**동적 키는 화면에는 보이고 우리 자에는 안 보인다** — 이번 회차의 축과 같은 계열이다
+   *   (「있다」와 「닿는다」의 사촌: **닿는데 우리가 못 본다**). ⇒ 네 키를 **그대로 적는다.** */
+  const cell = (id, on, label, hint) => `<button type="button" data-act="mode" data-mode="${id}" aria-pressed="${on}"
+      style="flex:1;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+      border:none;cursor:pointer;border-radius:14px;padding:8px 6px;background:${on ? 'var(--color-surface)' : 'transparent'};
+      box-shadow:${on ? '0 1px 3px rgba(0,0,0,0.06)' : 'none'};">
+      <span style="font-size:14.5px;font-weight:600;color:${on ? 'var(--color-text)' : 'var(--color-text-faint)'};">${label}</span>
+      <span style="font-size:11.5px;color:var(--color-text-faint);">${hint}</span>
+    </button>`;
+  return `<div data-role="modes" role="group" aria-label="${esc(t('join.mode.aria'))}"
+      style="display:flex;gap:4px;background:var(--color-surface-sunken);border-radius:16px;padding:4px;">
+      ${cell('code', mode !== 'pass', t('join.mode.code'), t('join.mode.codeHint'))}${
+  cell('pass', mode === 'pass', t('join.mode.pass'), t('join.mode.passHint'))}
+    </div>`;
+}
+
 export function joinFormHtml(ctx) {
   const c = ctx || {};
+  const mode = c.mode === 'pass' ? 'pass' : 'code';
+  const pass = mode === 'pass';
+  // ★`pass` 는 코드 필드가 **없다** — 이 기기가 이미 그 방에 있다(정본 `5a-2` · 「코드 입력 없음」).
+  const showCode = !pass && (c.showCodeInput || c.code);
   // 코드: 수동입력 or 딥링크 표시.
   const codeField = c.showCodeInput
     ? `<div style="background:var(--color-surface);border:1.5px solid var(--color-border);border-radius:18px;padding:16px 20px;">
@@ -72,13 +109,14 @@ export function joinFormHtml(ctx) {
           <div style="display:flex;justify-content:center;margin-bottom:8px;"><span style="display:inline-flex;align-items:center;gap:7px;background:var(--color-surface);border-radius:999px;padding:6px 13px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--color-text-muted);"><span style="width:11px;height:6px;border:1.6px solid var(--element-earth);border-radius:99px;transform:rotate(-40deg);display:inline-block;"></span>yeona.app/join</span></div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:6px;">
             <span style="position:relative;width:64px;height:64px;display:inline-block;">${SUN_SVG}</span>
-            <div style="text-align:center;"><h1 style="font-size:24px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">${t('join.title')}</h1><div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${t('join.intro')}</div></div>
+            <div style="text-align:center;"><h1 style="font-size:24px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">${t('join.title')}</h1><div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${pass ? t('join.pass.intro') : t('join.intro')}</div>${pass ? `<div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${t('join.pass.localOnly')}</div>` : ''}</div>
           </div>
         </div>
         <div style="padding:22px 24px 26px;display:flex;flex-direction:column;gap:18px;">
           <div style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--color-text-faint);text-align:center;"><span style="width:5px;height:5px;border-radius:50%;background:var(--element-earth);flex:none;"></span>${t('party.ttlNotice')}</div>
+          ${c.showModes || c.mode ? modeSegment(mode) : ''}
           ${
-            c.showCodeInput || c.code
+            showCode
               ? `<div>
             <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:9px;">${t('join.codeInput')}</div>
             ${codeField}
@@ -93,7 +131,11 @@ export function joinFormHtml(ctx) {
             <div data-birth-picker="birth"></div>
           </div>
           <div>
-            <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:9px;">${t('birth.nickname')} <span style="color:var(--color-text-faint);">${t('common.optional')}</span></div>
+            <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:9px;">${t('birth.nickname')} <span style="color:var(--color-text-faint);">${
+  /* ★**틀이다** — 「(2번째 사람)」의 2 는 **순번**이고 방마다·차례마다 다르다.
+   *   리터럴로 박으면 `template-literal` 축이 말한 그 오독이 된다(컴프의 값을 값으로 읽기). */
+  pass ? t('join.pass.ordinal').replace('{n}', String(c.ordinal || 2)) : t('common.optional')
+}</span></div>
             <div style="background:var(--color-surface);border-radius:18px;padding:15px 20px;">
               <input data-role="nick" autocomplete="off" aria-label="${esc(t('birth.nickname'))}" placeholder="${esc(t('birth.nicknameShort'))}" style="width:100%;border:none;background:transparent;font-size:16px;color:var(--color-text);outline:none;">
             </div>
@@ -101,7 +143,8 @@ export function joinFormHtml(ctx) {
           <div style="display:flex;flex-direction:column;gap:14px;margin-top:4px;">
             <div data-role="note" style="font-size:12px;color:var(--token-caution-fg);text-align:center;" hidden></div>
             <div style="font-size:12px;color:var(--color-text-faint);text-align:center;">${t('join.privacyNote')}</div>
-            <button data-act="join" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('join.submit')}</button>
+            <button data-act="join" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${pass ? t('join.pass.submit') : t('join.submit')}</button>
+            ${pass ? `<button data-act="pass-done" style="width:100%;background:transparent;border:none;color:var(--color-text-muted);font-size:14px;padding:6px;cursor:pointer;">${t('join.pass.done')}</button>` : ''}
           </div>
         </div>
       </div>`;
@@ -153,6 +196,22 @@ export function mountJoinForm(container, ctx, handlers = {}) {
     busy: (b) => {
       if (joinBtn) joinBtn.disabled = !!b;
     },
+    /**
+     * ★★**넣은 값을 화면에서 지운다**(정본 `5a-2` 「넣은 값은 다음 사람에게 안 보여요」).
+     *   ⚠️ **`value` 를 비우는 것만으로는 부족하다** — 생일 피커가 고른 값을 들고 있으면
+     *   패널을 다시 열었을 때 앞사람 값이 보인다. 그래서 `input` 이벤트로 **컨트롤러까지** 동기화한다.
+     *   ★그리고 이 함수는 **로컬 상태를 지우는 것**이지 서버에서 지우는 것이 아니다 —
+     *   합류 자체는 이미 방에 들어갔고, 그 사실은 `join.privacyNote` 가 말한다.
+     */
+    reset: () => {
+      for (const input of [birthInput, nickInput]) {
+        if (!input) continue;
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (note) { note.hidden = true; note.textContent = ''; }
+      if (birthInput) birthInput.focus();
+    },
   };
 
   if (joinBtn && typeof handlers.onJoin === 'function') {
@@ -160,6 +219,16 @@ export function mountJoinForm(container, ctx, handlers = {}) {
       if (note) note.hidden = true;
       handlers.onJoin(api.read());
     });
+  }
+  // 합류 방식 세그먼트 — 값은 `data-mode` 로만 오간다(호출자가 다시 그린다).
+  if (typeof handlers.onMode === 'function') {
+    for (const b of container.querySelectorAll('[data-act="mode"]')) {
+      b.addEventListener('click', () => handlers.onMode(b.getAttribute('data-mode')));
+    }
+  }
+  const doneBtn = q('[data-act="pass-done"]');
+  if (doneBtn && typeof handlers.onPassDone === 'function') {
+    doneBtn.addEventListener('click', () => handlers.onPassDone());
   }
   return api;
 }

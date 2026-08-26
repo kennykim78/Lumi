@@ -579,6 +579,42 @@ function renderJoinedParty(root, roomId) {
   }
 }
 
+/**
+ * ★★**합류 방식 상태 — 메모리에만 산다**(2026-08-26 · 지시 `0096` 조건 3ⓑ).
+ *
+ * 정본 `5a-2` 가 「**이 기기에만 남고, 판이 끝나면 지워져요**」라고 말한다.
+ * ⇒ **`localStorage`·`sessionStorage` 를 안 쓴다.** 탭을 닫으면 이 변수와 함께 사라진다.
+ *   ⚠️ 합류 자체(생일)는 **방으로 간다** — 그건 케미 계산에 필요하고 `join.privacyNote` 가 말한다.
+ *   여기서 「안 남는다」는 것은 **이 기기가 남의 값을 들고 있지 않는다**는 뜻이다.
+ * ★그래서 순번도 **여기 있고**, 앞사람 생일·이름은 **어디에도 안 담는다**(폼이 지워지면 끝).
+ */
+let _passMode = 'code';
+let _passOrdinal = 2;   // 「(N번째 사람)」 — 호스트가 1번이므로 돌려 쓰기의 첫 손님은 2번째다
+
+/** 판이 끝나거나 폼을 떠날 때 — ★잔여 0. 테스트가 이 함수를 부른다. */
+export function resetPassState() {
+  _passMode = 'code';
+  _passOrdinal = 2;
+}
+
+/** 지금 상태(읽기 전용) — 테스트가 「어디에 사는가」를 확인할 수 있게. */
+export const passState = () => ({ mode: _passMode, ordinal: _passOrdinal });
+
+/**
+ * ★**합류 성공 뒤 무엇을 하나** — 순수 판정(모드 하나에만 의존).
+ *
+ * ★**분리한 이유**: 「돌려 쓰기에서는 `rememberMember` 를 **안 부른다**」가 이 배선의
+ *   가장 조용한 계약이다. 세션 키는 「이 기기가 누구인가」인데 돌려 쓰기의 방금 그 사람은
+ *   **이 기기의 정체가 아니다** — 덮어쓰면 재입장 dedup 이 **마지막 사람**을 이 기기로 착각한다.
+ *   ⇒ 산문으로 두면 다음 사람이 한 줄 옮기다 깨뜨린다. **순수 함수로 꺼내 테스트가 들게 한다.**
+ * @param {'code'|'pass'} mode
+ * @returns {{remember:boolean, clearForm:boolean, advance:boolean, goJoined:boolean}}
+ */
+export function afterJoinPlan(mode) {
+  const pass = mode === 'pass';
+  return { remember: !pass, clearForm: pass, advance: pass, goJoined: !pass };
+}
+
 /** 합류 폼: 딥링크(roomId) 있으면 코드 입력 생략, 없으면 코드 필드 노출. */
 function renderForm(root, roomId) {
   // R3(V6-6 배선): 컴프충실 join-form 모듈(5a) — 태양 마스코트 히어로·코드(수동=input/딥링크=생략)·
@@ -587,10 +623,22 @@ function renderForm(root, roomId) {
   const wrap = el('section', 'stack');
   const host = el('div', 'screen-bleed'); // 컴프 풀블리드 합류 폼 → .app 거터 탈출(.stack flex 자식 stretch)
   wrap.appendChild(host);
+  const pass = _passMode === 'pass';
   const form = mountJoinForm(
     host,
-    { showCodeInput: !roomId, max: todayStr() }, // 딥링크(roomId)=코드 생략(roomId 로 join)·수동=코드 input
+    // 딥링크(roomId)=코드 생략(roomId 로 join)·수동=코드 input.
+    // ★`pass` 는 코드 필드 자체가 없다 — 세그먼트는 **딥링크로 방을 아는 때만** 뜬다
+    //   (코드도 모르는데 「이 기기를 돌려 쓰기」를 고르면 넣을 방이 없다).
+    { showCodeInput: !roomId, max: todayStr(),
+      mode: _passMode, showModes: !!roomId, ordinal: _passOrdinal },
     {
+      onMode: (m) => {
+        if (m === _passMode) return;
+        _passMode = m === 'pass' ? 'pass' : 'code';
+        renderForm(root, roomId);   // ★앞 단계를 안 늘린다 — 같은 화면을 다시 그린다
+      },
+      // ★돌려 쓰기를 마쳤다 — 대기/보드로 넘어간다. 순번은 여기서 초기화한다(잔여 0).
+      onPassDone: () => { resetPassState(); renderJoined(root, roomId); },
       onJoin: async ({ code, birth: b, nickname, valid }) => {
         if (!roomId && !code) return void form.showError(t('join.needCode'));
         if (!b) return void form.showError(t('birth.label'));
@@ -610,9 +658,21 @@ function renderForm(root, roomId) {
           return;
         }
 
+        trackRoomJoin('web'); // ★ 저장/합류 신호(via: web 무설치)
+        const plan = afterJoinPlan(pass ? 'pass' : 'code');
+        if (plan.advance) {
+          /* ★★**돌려 쓰기 — 다음 사람에게 넘긴다.**
+           *   ⚠️ `rememberMember` 를 **안 부른다**: 그 세션 키는 「이 기기가 누구인가」이고,
+           *   돌려 쓰기에서 방금 넣은 사람은 **이 기기의 정체가 아니다.** 덮어쓰면
+           *   재입장 dedup 이 **마지막 사람**을 이 기기로 착각한다(A3 계약 위반).
+           *   ★그리고 그것이 「넣은 값이 안 남는다」의 저장소 쪽 실행이기도 하다. */
+          _passOrdinal += 1;
+          form.reset();                 // 화면에서 앞사람 값을 지운다
+          renderForm(root, roomId);     // 순번 라벨 갱신(틀 값만 바뀐다)
+          return;
+        }
         // A3 dedup(P1): memberId 를 세션에 보존 → 새로고침·재스캔 시 재join 금지(중복 로스터 방지).
         rememberMember(res.roomId, res.memberId);
-        trackRoomJoin('web'); // ★ 저장/합류 신호(via: web 무설치)
         renderJoined(root, res.roomId);
       },
     }

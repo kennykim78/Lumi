@@ -584,6 +584,20 @@
       "invalidBirth": "Hãy kiểm tra lại ngày sinh",
       "network": "Kết nối không ổn định. Vui lòng thử lại sau"
     },
+    "mode": {
+      "aria": "Cách tham gia",
+      "code": "Vào bằng mã",
+      "codeHint": "Mỗi người dùng máy của mình",
+      "pass": "Chuyền tay máy này",
+      "passHint": "Đang ngồi cùng một chỗ"
+    },
+    "pass": {
+      "intro": "Lần lượt từng người nhập · Người sau không thấy giá trị đã nhập",
+      "localOnly": "Chỉ lưu trên máy này và sẽ xoá khi ván kết thúc",
+      "ordinal": "(người thứ {n})",
+      "submit": "Chuyền cho người tiếp theo",
+      "done": "Đã nhập xong"
+    },
     "pair": {
       "title": "Đã hoàn thành độ hợp gu!",
       "body": "Đã cùng {name} hoàn thành độ hợp gu",
