@@ -1817,6 +1817,59 @@ function textsOf(html) {
   return [...out];
 }
 
+/**
+ * ★★**노드 경계는 문구 경계가 아니다** (2026-08-26 신설 · 지시 `0094` 조건 2ⓔ).
+ *
+ * `textsOf` 는 **노드 하나**를 문자열 하나로 준다. 그런데 컴프는 **한 문구를 여러 노드로 그린다** —
+ * 굵기 span(`부를 이름` / `(선택)`) · 낭독 모드 줄바꿈(`불 기운이` / `몰려 있어요`) · 강조 조각.
+ * 그때 **어느 조각도 i18n 값과 같지 않다.** 그래서 `labels.filter(values.has)` 는 **덜 센다.**
+ *
+ * > ★★**노드 경계가 문구 경계와 다르다 — 노드 통째 일치만 보는 축은 쪼개진 카피를 원리적으로 못 본다.**
+ * > 「라벨 0」이 「그 장에 카피가 없다」로 읽히는 자리이고, 이것은 **틀/값**(같은 자리를 리터럴로 읽는
+ * > 오류)의 **사촌**이다 — 둘 다 **문자열을 구조로 해석하면서 구조를 안 본 것**이다.
+ *
+ * ⇒ **인접 노드를 창으로 이어 붙여** 한 번 더 본다. 붙이는 방법은 둘이다:
+ *   · **공백** — 낭독 줄바꿈·라벨+부연(`태어난 시` + `(선택)`)
+ *   · **붙임** — 굵기 span 이 문장 중간을 끊은 것(`…같은` + `확률 말투` + `로만,`)
+ *
+ * ⚠️ **이 함수의 관측 상한**(적어 두지 않으면 다음 사람이 「전부 본다」로 읽는다):
+ *   · 창은 **인접 `MAX_JOIN_WINDOW` 노드까지**다. 그보다 멀리 떨어진 조각은 **못 본다.**
+ *   · **인접**의 정의는 `textsOf` 정규식이 내는 **문서 순서**다 — DOM 형제 관계가 아니다.
+ *   · ★**아트보드 전문을 이어 붙여 부분문자열로 보는 판은 일부러 안 쓴다.** 그 잣대는 같은 스냅샷에서
+ *     **339건**을 내는데(창 판은 4건), 대부분 **서로 관계없는 노드 둘이 우연히 이어진 것**이다 —
+ *     ★**넓힌 잣대가 낸 수는 「더 많이 본 것」이 아니라 「더 많이 틀린 것」일 수 있다.**
+ */
+export const MAX_JOIN_WINDOW = 4;
+
+/** ★순서를 지킨 노드 목록 — `textsOf` 는 `Set` 이라 순서를 버린다(경계 대조에는 순서가 필요하다). */
+function orderedTextsOf(html) {
+  const out = [];
+  for (const m of html.matchAll(/>([^<>]*[가-힣][^<>]*)</g)) { const t = m[1].trim(); if (t) out.push(t); }
+  return out;
+}
+
+/**
+ * 인접 노드를 이어 붙였을 때 **비로소** `values` 와 같아지는 문자열들.
+ * @returns {{joined:string[], detail:Array<{value:string,parts:string[],how:string}>}}
+ */
+export function joinedLabels(html, values, maxWindow = MAX_JOIN_WINDOW) {
+  const seq = orderedTextsOf(html);
+  const single = new Set(seq.filter((t) => values.has(t)));
+  const detail = [];
+  const seen = new Set();
+  for (let w = 2; w <= maxWindow; w += 1) {
+    for (let i = 0; i + w <= seq.length; i += 1) {
+      const win = seq.slice(i, i + w);
+      for (const [how, joined] of [['공백', win.join(' ')], ['붙임', win.join('')]]) {
+        if (!values.has(joined) || single.has(joined) || seen.has(joined)) continue;
+        seen.add(joined);
+        detail.push({ value: joined, parts: win, how });
+      }
+    }
+  }
+  return { joined: [...seen], detail };
+}
+
 /** 그 아트보드의 바인드 모듈 — 매니페스트 bind 앵커의 최빈 `src`, 없으면 규약 경로. */
 function bindOf(art, mirrorPath) {
   const binds = BLOCKS.filter((b) => appliesTo(b, art) && b.owner === 'bind');
@@ -1842,11 +1895,18 @@ export function matrix(live, statusList = ART_STATUS) {
   const fails = [];
 
   for (const art of ids) {
-    let texts = [], labels = [], hits = [];
+    let texts = [], labels = [], hits = [], joined = [];
     try {
       const html = extractArtboard(live, art);
       texts = textsOf(html);
-      labels = texts.filter((t) => values.has(t));
+      /* ★★2026-08-26(지시 `0094` 조건 2ⓑ) — **노드 통째 일치만 보던 자리를 넓혔다.**
+       *   쪼개진 카피는 어느 조각도 i18n 값과 안 맞아서 **라벨 0** 이 됐고, 그 0 이
+       *   「그 장에 카피가 없다」로 읽혔다. 이제 **인접 노드 창**을 이어 붙여 한 번 더 본다.
+       *   ⚠️ `joined` 는 **따로 들고 있는다** — 「원래 맞던 것」과 「이어 붙여서 맞은 것」이
+       *   같은 칸에 섞이면 **다음 사람이 넓힌 사실을 못 본다**(수는 늘었는데 이유가 안 보인다). */
+      const jr = joinedLabels(html, values);
+      joined = jr.joined;
+      labels = [...texts.filter((t) => values.has(t)), ...joined];
       hits = labels.filter((t) => bodies.some((b) => renders(b, t)));
     } catch (e) {
       // 프레임을 못 찾으면 **조용히 0 으로 세지 않는다** — 측정 불가를 측정값으로 쓰면 안 된다.
@@ -1885,6 +1945,8 @@ export function matrix(live, statusList = ART_STATUS) {
       art, mirror, bind: impl || '', status,
       anchors: BLOCKS.filter((b) => appliesTo(b, art)).length,
       texts: texts.length, labels: labels.length, hits: hits.length,
+      // ★넓힌 몫을 **따로** 든다 — 합쳐 두면 「왜 늘었나」가 안 보인다(조건 2ⓒ 가 전후를 요구한 이유).
+      joined: joined.length,
       note: decl ? decl.note : '',
       arrived: decl && decl.arrived ? decl.arrived : '',
       review: (ART_REVIEW[art] || {}).review || '미검토',

@@ -20,6 +20,7 @@ import {
   WAVE_CONFLICTS, WAVE_CONFLICTS_RESOLVED, WAVE_DECL_GAPS, WAVE_RATIONALE_UNKNOWN, WAVE_RATIONALE_KNOWN,
   rootCounts, waveStatus, standingAudit, declGaps, codeOnlyGaps, DECL_GAP_CAP, WAVE_GAP_VERDICTS,
   WAVE_MOVES_RESOLVED, CODE_CONFLICTS, proseAnchorCensus,
+  joinedLabels, MAX_JOIN_WINDOW,
 } from './comp-coverage-matrix.mjs';
 import { SCOPE_CONTRACT, anchorScopes } from './_scope-contract.mjs';
 import { artboardIds, badgeIdentity, extractArtboard } from './comp-mirror-diff.mjs';
@@ -1155,4 +1156,64 @@ test('X10-b ★감독 판정이 근거 칸에 남는다 — 수는 안 줄고 �
   assert.match(WAVE_GAP_VERDICTS['13j'].tension, /서버 0/);
   // ★옮겼다가 되돌렸다(0058 §1 → 0062 §1) — 선언은 원래 자리, **이력은 남는다**.
   assert.deepEqual(WAVE_ARTBOARDS.R6, ['13j', '13k', '14h', '14d', '14e', '14f', '14i', '14j']);
+});
+
+/* ══ 노드 경계 ↔ 문구 경계 (2026-08-26 신설 · 지시 0094 조건 2) ═══════════════════
+ *
+ * > ★★**노드 경계가 문구 경계와 다르다.** 컴프는 한 문구를 여러 노드로 그리고(굵기 span ·
+ * > 낭독 줄바꿈 · 라벨+부연), 그때 **어느 조각도 i18n 값과 같지 않다.**
+ * > 노드 통째 일치만 보는 축은 그것을 **원리적으로 못 본다** — 「라벨 0」이 「카피가 없다」로 읽힌다.
+ *
+ * ★이 축은 **틀/값**(`template-literal`)의 사촌이다 — 둘 다 문자열을 구조로 해석하면서
+ *   **구조를 안 본 것**이고, 둘 다 **조용히 통과**한다.
+ */
+
+test('J1 ★원래 결함 재현 — 쪼개면 노드 통째로는 안 맞는다(창을 1 로 좁힌 대조군)', () => {
+  const html = '<div><span>태어난 시</span><span>(선택)</span></div>';
+  const values = new Set(['태어난 시 (선택)']);
+  // 옛 동작(창 1 = 노드 통째만) — **못 본다**. 이 줄이 이 검사의 본체다.
+  assert.deepEqual(joinedLabels(html, values, 1).joined, []);
+  // 새 동작 — 이어 붙여 본다.
+  assert.deepEqual(joinedLabels(html, values).joined, ['태어난 시 (선택)']);
+});
+
+test('J2 붙이는 방법이 둘이다 — 공백(낭독 줄바꿈) · 붙임(굵기 span 이 문장 중간을 끊음)', () => {
+  const sp = joinedLabels('<p><b>불 기운이</b><b>몰려 있어요</b></p>', new Set(['불 기운이 몰려 있어요']));
+  assert.deepEqual(sp.detail.map((d) => d.how), ['공백']);
+  /* ★첫 판은 `<i>확률</i><i> 말투</i>` 로 썼는데 **공백**으로 잡혔다 — 추출기가 노드마다 `trim()` 을
+   *   하므로 앞뒤 공백은 이미 사라진다. ⇒ **붙임이 필요한 자리는 조사·어미가 이어지는 곳**이다
+   *   (컴프 `14d` 주석이 실물: 「…같은」/「확률 말투」/「로만, 등급…」). 실물 형태로 고쳤다. */
+  const no = joinedLabels('<p><b>확률 말투</b><b>로만</b></p>', new Set(['확률 말투로만']));
+  assert.deepEqual(no.detail.map((d) => d.how), ['붙임']);
+});
+
+test('J3 ★이미 통째로 맞는 것은 다시 세지 않는다 — 넓힘이 중복을 만들면 수가 부푼다', () => {
+  const html = '<div><span>오늘의 나</span><span>홈</span></div>';
+  const values = new Set(['오늘의 나', '홈', '오늘의 나 홈']);
+  const r = joinedLabels(html, values);
+  assert.deepEqual(r.joined, ['오늘의 나 홈'], '통째로 맞던 둘이 다시 들어오면 안 된다');
+});
+
+test('J4 ★창은 유한하다 — 그 사실을 수로 든다(상한을 안 적으면 「전부 본다」로 읽힌다)', () => {
+  const html = '<p><b>가</b><b>나</b><b>다</b><b>라</b><b>마</b></p>';
+  // 5조각을 이어야 맞는 값 — 창 4 로는 **못 본다**. 이것이 이 축의 관측 상한이다.
+  assert.equal(MAX_JOIN_WINDOW, 4);
+  assert.deepEqual(joinedLabels(html, new Set(['가나다라마'])).joined, []);
+  assert.deepEqual(joinedLabels(html, new Set(['가나다라마']), 5).joined, ['가나다라마']);
+});
+
+test('J5 ★실측 잠금 — 넓혀서 늘어난 자리는 셋이고 상태 이동은 0 이다', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+  const { rows } = matrix(LIVE);
+  const moved = rows.filter((r) => r.joined > 0).map((r) => [r.art, r.joined]);
+  /* ★2026-08-26 전후 실측(`_workspace/0095/matrix-before.txt` ↔ `matrix-after.txt`):
+   *   `8b` 라벨 11→12 · `4b` 10→12 · `1d` 36→37. 넓힌 넷 = `태어난 시 (선택)` ×3 + `먼저, 당신을 알려주세요`.
+   * ★★**상태는 하나도 안 움직였다** — 셋 다 이미 `구현됨(미러)` 였다.
+   *   ⇒ 감독 예상 「가」(**미이식 → 구현됨 3 이상**)는 **반증**이다. 눈먼 자리는 실재했지만
+   *   **판정을 가를 수 없는 자리에 있었다** — E버킷 장에는 애초에 i18n 값이 없어서(안 만든 화면이라)
+   *   쪼개졌든 아니든 맞을 것이 없다. ★**눈먼 자리의 크기와 그 자리가 판정에 닿는지는 다른 축이다.** */
+  assert.deepEqual(moved.sort(), [['1d', 1], ['4b', 2], ['8b', 1]].sort());
+  for (const [art] of moved) {
+    assert.equal(rows.find((r) => r.art === art).status, '구현됨(미러)',
+      '넓힘이 상태를 움직였다면 전후 표를 다시 내고 사유를 하나씩 적어라');
+  }
 });

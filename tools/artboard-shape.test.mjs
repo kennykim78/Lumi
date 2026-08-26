@@ -14,6 +14,8 @@ import {
   CONSUMER_STATUS,
 } from './artboard-shape.mjs';
 import { needleHygiene } from './request-probe.mjs';
+// ★S9 가 **선언만이 아니라 도구도** 보게 하려고 들여온다(선언 부패를 등재 문장으로 못 막는다).
+import { joinedLabels } from './comp-coverage-matrix.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE_PATH = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
@@ -91,13 +93,25 @@ test('S7 ★같은 지식이 필요한 다른 자리를 등재했다(조건 1ⓓ
   assert.ok(kinds.size >= 2, '전부 같은 상태면 이 등재가 판정을 안 하고 있는 것이다');
 });
 
-test('S9 ★★커버리지 축의 눈먼 자리를 수로 든다(조건 3ⓑ · 고치지 않는다)', () => {
+/**
+ * S9 — **눈먼 자리를 닫았다**(2026-08-26 · 지시 `0094` 조건 2).
+ *
+ * ★★**옛 판은 등재 문장만 봤다.** 그래서 도구를 실제로 고친 뒤에도 **초록인 채로 남았다** —
+ *   상위 조항(관측 대상이 대상보다 좁으면 통과가 아무것도 보장하지 않는다)의 **작은 실물**이다.
+ * ⇒ 이제 **문장과 도구를 같이** 본다. 선언만 고치고 도구를 안 고치면(또는 그 반대면) 여기서 터진다.
+ */
+test('S9 ★★커버리지 축의 눈먼 자리 — 선언과 도구를 **같이** 본다', () => {
   const c = OTHER_CONSUMERS.find((x) => /comp-coverage-matrix/.test(x.at));
   assert.ok(c, '커버리지 축을 등재하지 않았다');
-  assert.match(c.status, /안 쓴다/, '「안 쓴다」를 「이미 안다」로 적으면 눈먼 자리가 사라진다');
-  // ★수가 없으면 「덜 센다」가 크기 없는 걱정이 된다.
-  assert.match(c.why, /실측 15건/, '눈먼 자리의 크기를 적어라');
-  assert.match(c.why, /고치지 않았다/, '고쳤는지 안 고쳤는지가 문장에 있어야 한다');
+  assert.match(c.status, /쓴다/, '고쳤으면 등재도 그렇게 말해야 한다');
+  assert.match(c.why, /인접 노드 창/, '무엇으로 고쳤는지가 문장에 있어야 한다');
+  assert.match(c.why, /상한/, '★넓힌 뒤에도 **못 보는 것**을 적어야 「전부 본다」로 안 읽힌다');
+  // ★★그리고 **도구가 실제로 그렇게 하는지** 본다 — 선언만 고치면 여기서 터진다.
+  const html = '<div><span>부를 이름</span><span>(선택)</span></div>';
+  const values = new Set(['부를 이름 (선택)']);
+  assert.deepEqual(joinedLabels(html, values).joined, ['부를 이름 (선택)']);
+  // 대조군 — 창을 1 로 좁히면(= 옛 동작) 아무것도 안 나온다.
+  assert.deepEqual(joinedLabels(html, values, 1).joined, []);
 });
 
 test('S8 텍스트 노드 추출이 살아 있다 — 0 이면 모든 판정이 공허하다', { skip: MISSING }, () => {
