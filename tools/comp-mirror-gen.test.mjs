@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { missingTexts, generate, svgTechniqueGap } from './comp-mirror-gen.mjs';
+import { missingTexts, generate, svgTechniqueGap, DEFICIT_MEANS } from './comp-mirror-gen.mjs';
 import { loadTokens, extractArtboard as extractFor } from './comp-mirror-diff.mjs';
 import { ART_MIRROR } from './comp-block-coverage.mjs';
 
@@ -37,6 +37,31 @@ test('T2 같은 문구 → 결손 0', () => {
 });
 
 /** T3 — 파일 **다른 곳**에 우연히 있는 것도 통과시키지 않는다(위치 아닌 집합 판정의 부수 효과 확인). */
+/**
+ * ★★**두 자가 다른 것을 잰다 — 그 사실이 출력에 있어야 한다**(2026-08-26 · 지시 `0100` 조건 3ⓑ).
+ *
+ * 감독이 「미러 결손」을 「제품에 없는 것」으로 **세 회차 연속**(`0095`·`0097`·`0098`) 인용했다.
+ * ★**산문 주의로는 네 번째가 온다** — 그래서 문장을 **출력에 박고 여기서 잠근다.**
+ * ★안 그러면 다음 사람이 그 문장을 지워도 **아무것도 안 운다**(`0095` §E `R0` 과 같은 이유).
+ */
+test('T7 ★★「결손」이 무엇인지 매 실행 말한다 — 지우면 여기서 터진다', () => {
+  assert.ok(DEFICIT_MEANS.length >= 4, '설명이 너무 짧다');
+  const all = DEFICIT_MEANS.join('\n');
+  assert.match(all, /제품 렌더가 아니다/, '★이 수가 제품 렌더가 **아니라는** 말이 빠지면 또 오독한다');
+  assert.match(all, /컴프 ↔ 미러/, '무엇과 무엇을 비교하는지 없다');
+  assert.match(all, /comp-block-coverage/, '★제품 렌더의 **정본 자를 이름으로** 대야 갈아탈 수 있다');
+  assert.match(all, /0095|0097|0098/, '★인용 오류의 이력이 없으면 다음 사람이 「왜 이 경고가 있나」를 모른다');
+});
+
+test('T8 ★두 자가 실제로 다른 대상을 읽는다 — 문장만이 아니라 코드로', () => {
+  /* ★문장은 지워질 수 있고 **코드가 그 문장의 근거**다. 여기서 근거를 확인한다:
+   *   `generate` 는 **미러 파일**(`prior`)을 읽고, `comp-block-coverage` 는 **제품 소스**를 읽는다. */
+  const gen = readFileSync(join(ROOT, 'tools', 'comp-mirror-gen.mjs'), 'utf8');
+  assert.match(gen, /missingTexts\(artHtml, prior\)/, '미러 파일과 비교하는 그 줄이 사라졌다');
+  const cov = readFileSync(join(ROOT, 'tools', 'comp-block-coverage.mjs'), 'utf8');
+  assert.match(cov, /productSources|renders\(/, '제품 소스를 읽는 자리가 안 보인다');
+});
+
 test('T3 주석에만 있는 문구는 렌더로 치지 않는다', () => {
   const src = `// 태어난 시\nexport function m() {\n  return \`<div>다른 것</div>\`;\n}\n`;
   assert.deepEqual(missingTexts('<div>태어난 시</div>', src), ['태어난 시']);

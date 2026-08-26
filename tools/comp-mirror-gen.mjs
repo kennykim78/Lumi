@@ -130,6 +130,27 @@ export function svgTechniqueGap(artHtml, mirrorSrc) {
   return a === m ? null : { art: a, mirror: m };
 }
 
+/**
+ * ★★**이 수가 무엇인지 — 매 실행 말한다**(2026-08-26 · 지시 `0100` 조건 3).
+ *
+ * ★**감독이 「미러 결손」을 「제품에 없는 것」으로 세 회차 연속 인용했다**(`0095`·`0097`·`0098`).
+ *   ★**이름으로 골랐다** — 「미러 **결손**」이 「제품에 **없다**」처럼 들린다.
+ *   산문 주의로는 네 번째가 온다. ⇒ **출력에 박는다.**
+ *
+ * > ★★**두 자가 다른 것을 잰다.**
+ * >   · **여기(`comp-mirror-gen`)** — 「**미러가 컴프를 베꼈나**」. 대상은 `prior`(미러 **파일**)다.
+ * >     ⇒ **제품에 그려도 이 수는 안 움직인다.** 미러를 재생성해야 움직인다.
+ * >   · **`comp-block-coverage`** — 「**제품이 컴프를 그리나**」. 대상은 `web/**` 제품 소스다.
+ * >     ⇒ **제품 렌더를 인용하려면 그쪽 수를 써라.**
+ */
+export const DEFICIT_MEANS = Object.freeze([
+  '',
+  '  ⚠️★**이 「결손」은 제품 렌더가 아니다** — **컴프 ↔ 미러 파일** 비교다(`missingTexts(artHtml, prior)`).',
+  '     제품에 그려도 이 수는 **안 움직인다**. 움직이려면 **미러를 재생성**해야 한다.',
+  '  ★**제품이 컴프를 그리나**를 재는 정본 자는 → **`node tools/comp-block-coverage.mjs`** 다.',
+  '     (감독 인용 오류 3회 · `0095`·`0097`·`0098` — ★**이름으로 골랐다**: 「결손」이 「제품에 없다」처럼 들린다)',
+]);
+
 export function generate(art, mirrorRel, { live, inv }) {
   const path = join(ROOT, mirrorRel);
   const prior = readFileSync(path, 'utf8');
@@ -170,5 +191,7 @@ if (isMain(import.meta.url)) {
     console.log(`  ${art.padEnd(3)} ${rel.replace('web/screens/', '').padEnd(28)} 결손 ${r.before} → ${r.after} · 남긴 hex ${r.left}`);
   }
   console.log(check ? `\n결손 합 ${deficit}` : `\n재생성 ${wrote}개 · 결손 합 ${deficit} → 0 · 남긴 hex ${hexLeft}(추측 대신 원문 유지)`);
+  // ★★이 수가 무엇인지 **매 실행** 말한다(지시 `0100` 조건 3ⓐ). 산문 주의로는 네 번째가 온다.
+  for (const line of DEFICIT_MEANS) console.log(line);
   process.exit(check && deficit ? 1 : 0);
 }

@@ -138,6 +138,55 @@ export const AXES = Object.freeze([
  * ★**면제 — 스냅샷을 읽지만 「다시 세는 축」이 아닌 것.** 세고 적는다(눈감기가 되지 않게).
  * ⚠️ 면제는 **사유가 있어야** 한다. 사유 없이 목록에 넣으면 그건 면제가 아니라 은폐다.
  */
+/**
+ * ★★**같은 낱말이 두 자를 가리킨다 — 이름으로 고르지 못하게 등재한다**
+ * (2026-08-26 · 지시 `0100` 조건 3ⓒ).
+ *
+ * ★**실물**: 감독이 「미러 결손」을 「제품에 없는 것」으로 **세 회차 연속** 인용했다
+ *   (`0095`·`0097`·`0098`). 「결손」이 「제품에 없다」처럼 **들려서**다.
+ *   ⇒ 다음 발주가 **수를 고를 때 여기를 본다.** 산문이 아니라 **표**로 둔다.
+ *
+ * ⚠️ **이건 새 축이 아니다**(조건 3ⓓ) — **기존 두 자에 이름표를 다는 것**이다.
+ */
+export const MEASURE_LABELS = Object.freeze([
+  {
+    question: '미러가 컴프를 베꼈나',
+    tool: 'tools/comp-mirror-gen.mjs',
+    命: 'node tools/comp-mirror-gen.mjs --check',
+    reads: '컴프 아트보드 ↔ **미러 파일**(`missingTexts(artHtml, prior)`)',
+    notFor: '★**제품 렌더가 아니다** — 제품에 그려도 이 수는 안 움직인다',
+    misreadCount: 3,
+    misreadWhere: '`0095`·`0097`·`0098` 발주가 「제품에 없는 것」으로 인용',
+  },
+  {
+    question: '제품이 컴프를 그리나',
+    tool: 'tools/comp-block-coverage.mjs',
+    命: 'node tools/comp-block-coverage.mjs',
+    reads: '컴프 앵커 ↔ **제품 소스**(`web/**` · `renders()`)',
+    notFor: '미러가 최신인지는 안 본다 — 그건 위 자의 몫이다',
+    misreadCount: 0,
+    misreadWhere: '',
+  },
+  {
+    question: '그 화면에 **닿나**',
+    tool: 'tools/reachability.mjs',
+    命: 'node tools/reachability.mjs',
+    reads: '진입 → import 그래프 → 호출부(정적)',
+    notFor: '★**한 판이 끝까지 가는지는 안 본다** — 그건 `round-walk` 다',
+    misreadCount: 0,
+    misreadWhere: '',
+  },
+  {
+    question: '한 판이 **끝까지 가나**',
+    tool: 'tools/round-walk.mjs',
+    命: 'node tools/round-walk.mjs',
+    reads: '실제 걸음(헤드리스 · 목 백엔드) · **판 기준은 교차 판만**',
+    notFor: '실브라우저·실서버·사람의 눈은 안 본다',
+    misreadCount: 0,
+    misreadWhere: '',
+  },
+]);
+
 export const EXEMPT_READERS = Object.freeze([
   { file: 'tools/comp-artboard-slice.mjs', why: '**잎 모듈** — 축들이 이걸로 자른다(자기 값이 없다)' },
   { file: 'tools/comp-mirror-gen.mjs', why: '**생성기** — 미러를 만든다(재는 것이 아니다)' },
@@ -219,6 +268,15 @@ if (isMain(import.meta.url)) {
     console.log(`  ★**등록 안 된 스냅샷 독자 ${un.length}**${un.length ? `: ${un.join(' · ')}` : ' — 새 축이 생기면 여기 뜬다'}`
       + ` · **면제 ${EXEMPT_READERS.length}**(잎 모듈·생성기·캡처·게이트 — 사유 등재)`);
     console.log('  ⚠️ 이름으로 찾는다 — 경로를 조립해 읽는 코드는 **원리적으로 못 본다**(적어 두는 자리).');
+    /* ★★**수를 고를 때 보는 표**(지시 `0100` 조건 3ⓒ) — 같은 낱말이 두 자를 가리켜
+     *   감독이 세 회차 연속 잘못 인용했다. **이름으로 고르지 못하게** 매 실행 낸다. */
+    console.log('\n  ── ★어느 자가 무엇을 재나(★이름으로 고르지 마라) ──');
+    for (const m = MEASURE_LABELS, i = { v: 0 }; i.v < m.length; i.v += 1) {
+      const x = m[i.v];
+      console.log(`   · **${x.question}** → \`${x.命}\``);
+      console.log(`       읽는 것: ${x.reads}`);
+      console.log(`       아닌 것: ${x.notFor}${x.misreadCount ? `  ⚠️**오인용 ${x.misreadCount}회**(${x.misreadWhere})` : ''}`);
+    }
     process.exit(un.length ? 1 : 0);
   })();
 }

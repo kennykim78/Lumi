@@ -15,6 +15,8 @@ import {
 import { TRAITS } from '../engine/aggregate.js';
 import { KENNY_ITEMS, PENDING_VALUE_FLOWS } from './release-gate.mjs';
 import { GAPS } from './input-gap.mjs';
+// ★`13j` 긴장이 **닫혔다**는 사실을 `P7` 이 든다(그냥 빼면 「없었다」와 구별이 안 된다).
+import { WAVE_GAP_VERDICTS } from './comp-coverage-matrix.mjs';
 
 test('P1 ★정본을 읽는다 — 손으로 옮긴 목록이 아니다', () => {
   const rows = readPendings();
@@ -88,13 +90,18 @@ test('P7 ★★오래 선 보류가 실재한다 — 그리고 자마다 값이 
   const rows = ages();
   const stale = rows.filter((r) => (r.ageByMention ?? 0) >= STALE_ROUNDS);
   assert.ok(stale.length >= 1, `★${STALE_ROUNDS}회차 이상 선 보류가 0 이면 자를 의심해라`);
-  const j = rows.find((r) => r.id === 'tension:13j');
-  assert.ok(j, '`13j` 는 아트보드 긴장표에 산다(여섯 번째 등재)');
-  assert.ok(j.ageByMention >= STALE_ROUNDS, `13j 나이 ${j.ageByMention}회차`);
-  /* ★★**세 자가 갈린다** — 첫 언급 0016 · 첫 금지 0056 · 발주 0090 은 「0069 부터」.
-   *   ⇒ **하나를 골라 「이게 나이다」로 적으면 나머지 둘이 조용히 사라진다.** */
-  assert.notEqual(j.firstMention, j.firstBlocked, '두 자가 같으면 이 발견이 사라진 것이다');
-  assert.equal(j.declared, undefined, '★등재가 시작 회차를 적었으면 세 번째 자가 생긴 것이다');
+  /* ★★2026-08-26(지시 `0100` §2ⓓ) — **`13j` 긴장이 닫혔다.** 가닥 5 닫힘 + 1 은
+   *   `kenny:spicyOptOut` **게이트형 보류로 이관**. ⇒ 보류 목록에서 **빠진다.**
+   *   > ★**보류로 등재된 것은 열린 긴장이 아니다.**
+   *   ⚠️ 대신 **닫혔다는 사실**을 여기서 든다 — 그냥 빼면 「없었다」와 구별이 안 된다. */
+  assert.equal(rows.find((r) => r.id === 'tension:13j'), undefined,
+    '`13j` 가 아직 보류로 잡힌다 — `tensionClosed` 가 안 붙었거나 필터가 깨졌다');
+  const v = WAVE_GAP_VERDICTS['13j'];
+  assert.ok(v && v.tensionClosed, '★닫힘 표시가 사라졌다 — 그러면 다음 회차가 다시 연다');
+  assert.match(v.tensionClosed, /0100/, '닫은 회차가 없다');
+  assert.ok(v.tension, '★`tension` 문장은 **남아 있어야** 한다(무엇이 어떻게 정리됐는지의 이력)');
+  /* ★★**세 자가 갈리던 발견**은 이력으로 남는다 — 등재가 사라진 게 아니라 **처분됐다.**
+   *   (첫 언급 0016 · 첫 금지 0056 · 발주 0090 은 「0069 부터」) */
 });
 
 test('P8 ★사유는 다 있는데 결정자·권고가 없다 — 그 비대칭이 요지다', () => {
@@ -120,10 +127,15 @@ test('P10 ★★이력에서 뽑을 수 있는 것을 사람이 적게 하지 �
   const miss = incomplete();
   assert.equal(miss.some((m) => m.gaps.includes('시작회차')), false,
     '시작회차를 여전히 「빠진 칸」으로 세고 있다');
-  // ★그리고 기계가 실제로 값을 낸다 — 「안 센다」가 「모른다」가 되면 안 된다.
-  const j = ages().find((r) => r.id === 'tension:13j');
-  assert.equal(typeof j.startSeq, 'number', '기계 칸인데 값이 없다');
-  assert.ok(j.age > 0);
+  /* ★그리고 기계가 실제로 값을 낸다 — 「안 센다」가 「모른다」가 되면 안 된다.
+   *   ⚠️2026-08-26 — 표본을 `tension:13j` 에서 옮겼다(그 긴장이 **닫혀서** 목록에 없다 · `0100` §2ⓓ).
+   *   ★**표본을 고정하면 그 표본이 사라졌을 때 검사가 죽는다** — 남아 있는 것 중 아무거나 잡는다. */
+  const rows = ages();
+  assert.ok(rows.length >= 5, `보류 ${rows.length}건 — 표본이 없으면 이 단언이 공허하다`);
+  for (const r of rows) {
+    assert.equal(typeof r.startSeq, 'number', `${r.id}: 기계 칸인데 값이 없다`);
+    assert.ok(r.age >= 0, `${r.id}: 나이가 음수다`);
+  }
 });
 
 test('P11 ★★낱말 일치는 주제 일치가 아니다 — 읽어서 확인한 값이 순위를 바꾼다', () => {
@@ -147,9 +159,13 @@ test('P12 ★★가장 오래 선 보류는 `13j` 가 아니다 — 발주 예�
   assert.notEqual(top.id, 'tension:13j',
     '`13j` 가 최장이면 이 단언을 갱신해라 — 지금은 legal·과금·광고(0044)가 더 오래됐다');
   assert.equal(top.startSeq, 44, `최장의 시작 회차 ${top.startSeq}`);
-  const j = rows.find((r) => r.id === 'tension:13j');
-  assert.equal(j.age, j.now - 69, '13j 는 `0069` 부터 — 발주의 「11회차」는 지금 회차 기준이 아니다');
-  assert.ok(j.age > 11, `13j 실제 ${j.age}회차 — 발주가 적은 11 보다 오래됐다`);
+  /* ★★2026-08-26 — `13j` 는 **닫혀서 목록에서 빠졌다**(지시 `0100` §2ⓓ · `P7` 참조).
+   *   ⚠️ **그래서 「최장이 13j 가 아니다」는 이제 자동으로 참이다** — 그 단언이 공허해졌다.
+   *   ★**공허해진 단언을 그대로 두면 초록이 아무 말도 안 한다.** ⇒ 대신
+   *   **최장이 여전히 `0044` 계열인지**를 든다(그게 이 검사가 지키려던 것이다). */
+  assert.match(top.id, /^hold:|^kenny:/, `최장이 ${top.id} — legal·과금·광고 계열이 아니면 판이 바뀐 것이다`);
+  assert.equal(rows.find((r) => r.id === 'tension:13j'), undefined,
+    '★`13j` 가 보류로 돌아왔다 — 닫힘이 풀렸는지 확인해라');
 });
 
 test('P9 지금 회차를 문서에서 구한다 — 손으로 적지 않는다', () => {

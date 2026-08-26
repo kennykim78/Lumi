@@ -103,19 +103,23 @@ export async function candidates() {
        *   각주는 **비율 옆에 안 선다** — 읽는 사람은 `1/6` 만 본다.
        *   ⇒ 등재(`WAVE_DECL_GAPS`)에서 **파생**해 「잰 것」 줄에 직접 쓴다.
        *   ★**조용히 작은 분모로 비율을 내지 않는다**(발주 원문). */
-      잰것: `착수 가능 ${started.length} / 웨이브 ${waves.length}`
+      /* ★★2026-08-26(지시 `0100` 조건 2ⓒ · 감독 판정) — **큰 분모가 정본이다.**
+       *   > ★**분모에서 빠진 것을 아는데 작은 분모를 쓰는 것은 선택이 아니라 은폐다.**
+       *   ⇒ `분모 = 웨이브 + 분모 밖`. 작은 분모 값은 **괄호로만** 남긴다(이력). */
+      잰것: `착수 가능 ${started.length} / 웨이브 ${waves.length + missingWaves.length}`
         + (missingWaves.length
-          ? `  ⚠️**분모 밖 ${missingWaves.length}**(${missingWaves.join('·')} — 동결엔 있고 \`WAVE_ARTBOARDS\` 엔 없다)`
+          ? `  (그중 ${missingWaves.join('·')} 는 동결엔 있고 \`WAVE_ARTBOARDS\` 엔 **없다** — `
+            + `아트보드를 안 짚어 등재 불가 · 옛 분모 ${waves.length} 기준이면 `
+            + `${(started.length / waves.length * 100).toFixed(1)}%)`
           : ''),
       명령: 'node tools/comp-coverage-matrix.mjs --wave',
-      분자: started.length, 분모: waves.length,
-      주석: `막힘 ${wstat.filter((s) => s.state === '막힘').length} · 미검토 ${wstat.filter((s) => s.state === '미검토').length}`
-        + ` — ⚠️**「착수 가능」은 「끝났다」가 아니다**(문을 여는 조건이지 완성이 아니다)`
-        + (missingWaves.length
-          ? ` · ★**이 %는 분모가 ${waves.length}일 때의 값**이다 — 빠진 ${missingWaves.length}개를 넣으면 `
-            + `${(started.length / (waves.length + missingWaves.length) * 100).toFixed(1)}% 다. `
-            + '동결이 주제만 짚고 아트보드를 안 짚어 등재할 수가 없다(그 사실이 이 자리의 관측이다)'
-          : ''),
+      분자: started.length, 분모: waves.length + missingWaves.length,
+      /* ⚠️★**A 는 1차 오픈 후보가 아니다**(`OPEN-1 §6` — 웨이브 어휘는 1차 오픈과 무관).
+       *   ★안 적으면 다음 사람이 이 %를 **오픈 진척으로 읽는다.** 그래서 주석 맨 앞에 둔다. */
+      주석: '⛔**1차 오픈 후보 아님**(`OPEN-1 §6` — 웨이브 어휘는 1차 오픈과 무관하다). '
+        + `막힘 ${wstat.filter((s) => s.state === '막힘').length} · 미검토 ${wstat.filter((s) => s.state === '미검토').length}`
+        + ` — ⚠️**「착수 가능」은 「끝났다」가 아니다**(문을 여는 조건이지 완성이 아니다)`,
+      openCandidate: false,
     },
     {
       id: 'B', 후보: '화면이 다 만들어졌다(컴프 아트보드가 전부 `구현됨`)',

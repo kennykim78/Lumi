@@ -11,7 +11,8 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { AXES, EXEMPT_READERS, SNAPSHOT, measureAll, unregisteredReaders } from './snapshot-axes.mjs';
+import { AXES, EXEMPT_READERS, SNAPSHOT, measureAll, unregisteredReaders,
+  MEASURE_LABELS } from './snapshot-axes.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const MISSING = !existsSync(join(ROOT, SNAPSHOT)) && '컴프 스냅샷 부재';
@@ -57,6 +58,26 @@ test('S4 면제는 **사유를 갖는다** — 사유 없는 면제는 은폐다
   // 면제와 축은 **겹치지 않는다** — 겹치면 어느 쪽으로 세는지 모르게 된다.
   const inAxes = new Set(AXES.flatMap((a) => a.tools));
   for (const e of EXEMPT_READERS) assert.ok(!inAxes.has(e.file), `${e.file} 가 축과 면제에 모두 있다`);
+});
+
+/**
+ * ★★**어느 자가 무엇을 재나 — 등재로 든다**(2026-08-26 · 지시 `0100` 조건 3ⓒ).
+ *   ★감독이 「미러 결손」을 「제품에 없는 것」으로 **세 회차 연속** 인용했다.
+ *   ⇒ 표를 지우거나 오인용 이력을 지우면 **여기서 터진다.**
+ */
+test('S9 ★자 넷이 각각 「읽는 것」과 「아닌 것」을 든다 — 이름으로 고르지 못하게', () => {
+  assert.ok(MEASURE_LABELS.length >= 4, `등재 ${MEASURE_LABELS.length}`);
+  for (const m of MEASURE_LABELS) {
+    assert.ok(m.question && m.tool && m.命, `${m.tool}: 물음·도구·명령 중 빠진 것`);
+    assert.ok(m.reads && m.reads.length > 8, `${m.tool}: **무엇을 읽나**가 없다`);
+    assert.ok(m.notFor && m.notFor.length > 8, `${m.tool}: ★**아닌 것**이 없어야 이름으로 고른다`);
+  }
+  // ★오인용 이력이 붙은 자가 하나는 있어야 한다 — 지우면 「왜 이 표가 있나」가 사라진다.
+  const mis = MEASURE_LABELS.filter((m) => m.misreadCount > 0);
+  assert.equal(mis.length, 1, '오인용 이력 등재가 사라졌다');
+  assert.equal(mis[0].tool, 'tools/comp-mirror-gen.mjs');
+  assert.ok(mis[0].misreadCount >= 3, '★세 번이라는 사실이 요점이다 — 한 번은 실수고 세 번은 형태다');
+  assert.match(mis[0].misreadWhere, /0095/);
 });
 
 test('S5 재임포트 뒤 값 — ★`0063 §3` 표를 코드가 든다(보고서가 아니라)', { skip: MISSING }, async () => {

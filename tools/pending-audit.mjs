@@ -77,7 +77,11 @@ export function probeOf(registry, rec) {
  */
 export function tensionPendings(table = WAVE_GAP_VERDICTS) {
   return Object.entries(table)
-    .filter(([, v]) => v && typeof v.tension === 'string' && /Kenny/.test(v.tension))
+    /* ★2026-08-26(지시 `0100` §2ⓓ) — **닫힌 긴장은 보류가 아니다.** `tensionClosed` 가 있으면 뺀다.
+     *   ⚠️ `tension` 문장은 **남아 있다**(무엇이 어떻게 정리됐는지의 이력) — 지우지 않고 **거른다.**
+     *   ★그래야 「닫혔다」와 「없었다」가 안 뭉개진다. */
+    .filter(([, v]) => v && !v.tensionClosed
+      && typeof v.tension === 'string' && /Kenny/.test(v.tension))
     .map(([art, v]) => ({ art, ...v }));
 }
 
