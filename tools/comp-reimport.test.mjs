@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { measure, checkPredictions, unexpectedChanges, backupName, findNewExport,
   verifyAssembly, decodeEntities, predictionCoverage, activePredictions, needleTable,
-  PREDICTIONS, IMPORT_DIR, CANON } from './comp-reimport.mjs';
+  PREDICTIONS, IMPORT_DIR, CANON, checkStyle, RC13_STYLE } from './comp-reimport.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const TOOL = join(ROOT, 'tools', 'comp-reimport.mjs');
@@ -43,6 +43,34 @@ test('R0 ★테스트 실행은 정본 로그를 안 건드린다(자식이 부�
   assert.ok(existsSync(TEST_LOG), '테스트 전용 로그가 안 생겼다 — 경로 갈아끼우기가 안 먹었다');
   const after = existsSync(canonLog) ? statSync(canonLog).mtimeMs : null;
   assert.equal(after, before, '★정본 로그가 움직였다 — 자식이 부모의 원자료를 덮는 그 결함이다');
+});
+
+/**
+ * ★★**은퇴한 기대에 ✔ 를 찍지 않는다**(2026-08-26 · 지시 `0096` 조건 4ⓒ · 감독 판정).
+ *
+ * 실물: `RC13_STYLE` 넷은 **RC13 도착 때의 기대**인데 도구가 **매 도착의 델타**에 대고 찍었다.
+ * RC16 에서 셋이 ✔ 로 나왔고 **그건 우연이었다**(`5a-2` 가 생겨 같은 토큰이 따라 늘었다).
+ * ★**우연한 증감이 성취로 읽히던 자리**라 여기서 잠근다.
+ */
+test('R0b ★기대는 그 도착의 것이다 — 은퇴·기대없음에는 판정을 안 낸다', () => {
+  const before = 'x'.repeat(10);
+  const after = `${before}TOKEN`;
+  // ① 은퇴한 행 — 값이 움직여도 `은퇴` 다(✔ 아님).
+  const retired = checkStyle(before, after,
+    [{ id: 'T', what: 't', find: 'TOKEN', expect: '증가', retired: '2026-08-26 옛 도착의 기대' }]);
+  assert.equal(retired[0].verdict, '은퇴');
+  assert.equal(retired[0].moved, '증가', '관측은 그대로 낸다 — 판정만 안 한다');
+  // ② 이번 도착에 기대를 안 적었으면 **판정 없음**(관측만).
+  const noExpect = checkStyle(before, after, [{ id: 'U', what: 'u', find: 'TOKEN' }]);
+  assert.equal(noExpect[0].verdict, '기대없음');
+  // ③ 대조군 — 이번 도착의 기대를 적으면 판정이 난다(잣대가 죽어 있지 않다).
+  const live = checkStyle(before, after, [{ id: 'V', what: 'v', find: 'TOKEN', expect: '증가' }]);
+  assert.equal(live[0].verdict, '맞음');
+  const missed = checkStyle(after, before, [{ id: 'W', what: 'w', find: 'TOKEN', expect: '증가' }]);
+  assert.equal(missed[0].verdict, '미충족');
+  // ④ 지금 등재는 **넷 다 은퇴** — 지우지 않고 사유와 함께 남긴다.
+  assert.equal(RC13_STYLE.filter((r) => r.retired).length, RC13_STYLE.length);
+  for (const r of RC13_STYLE) assert.ok(r.retired.length > 20, `${r.id}: 은퇴 사유가 없다`);
 });
 
 test('R1 ★새 export 가 없으면 **조용히 성공하지 않는다** — exit 1 + 사유', { skip: MISSING }, () => {

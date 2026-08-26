@@ -203,20 +203,44 @@ export const activePredictions = (preds = PREDICTIONS) => preds.filter((p) => !p
  * ⚠️ **이 검사가 안 보는 것**: 그 값이 **어느 요소**에 붙었는지는 안 본다(구간·선택자 없음).
  *   「`#C9843F` 가 N회 있다」까지고 「버튼 보더에 있다」는 **사람이 확인**한다.
  */
+/* ★★**기대값은 그 도착의 것이다 — 다음 도착의 델타에 대고 찍으면 안 된다**
+ *   (2026-08-26 · 지시 `0096` 조건 4ⓒ · 감독 판정 · `0095 §A-4` 가 연 자리).
+ *
+ * 넷은 전부 **RC13(2026-08-22) 도착 때의 기대**다. 그런데 도구는 그것을 **매 도착의 델타**에
+ * 대고 판정했다. RC16(2026-08-26)에서 `S1`(+2)·`S2`(+5)·`S4`(+1) 이 **✔ 로 찍혔는데
+ * 그건 우연이다** — RC16 은 버튼 위계를 손댄 도착이 아니라 `5a-2` 가 새로 생겨 같은 토큰이
+ * 따라 늘었을 뿐이다. ★**세 개의 ✔ 가 우연이었다는 사실을 지우지 않고 여기 남긴다.**
+ *
+ * ⇒ **`retired` 를 단다.** 은퇴한 행은 **횟수만 찍고 판정(✔/⬜)을 안 낸다.**
+ *   ★그리고 「이번 도착의 기대」 칸(`expect`)이 **비면 ✔ 를 못 찍는다** — 새 도착에 기대를
+ *   달고 싶으면 **그 회차에 적어 넣어야** 한다. 안 적으면 판정이 아니라 **관측**으로만 남는다.
+ */
 export const RC13_STYLE = Object.freeze([
-  { id: 'S1', what: '버튼 위계 — 보더 1.5px `#C9843F` 통일', find: '1.5px solid #C9843F', expect: '증가' },
-  { id: 'S2', what: '버튼 위계 — 텍스트 `#8A5A34` 통일', find: '#8A5A34', expect: '증가' },
-  { id: 'S3', what: '`5b-2` 점 색 — `#C9843F` → `#C4BFB6`', find: '#C4BFB6', expect: '증가' },
-  { id: 'S4', what: '`5b-2` 보더 — `#EFDCC2` → `#ECE8E1`', find: '#EFDCC2', expect: '감소 또는 유지' },
+  { id: 'S1', what: '버튼 위계 — 보더 1.5px `#C9843F` 통일', find: '1.5px solid #C9843F',
+    retired: '2026-08-26 — RC13 도착 때의 기대다(당시 「증가」 충족). 이후 델타에 대고 찍지 않는다' },
+  { id: 'S2', what: '버튼 위계 — 텍스트 `#8A5A34` 통일', find: '#8A5A34',
+    retired: '2026-08-26 — RC13 도착 때의 기대다. RC16 의 +5 는 `5a-2` 가 생겨 따라 는 것이지 성취가 아니다' },
+  { id: 'S3', what: '`5b-2` 점 색 — `#C9843F` → `#C4BFB6`', find: '#C4BFB6',
+    retired: '2026-08-26 — RC13 도착 때의 기대다. RC16 에서는 ±0 이었고 그것도 판정 대상이 아니다' },
+  { id: 'S4', what: '`5b-2` 보더 — `#EFDCC2` → `#ECE8E1`', find: '#EFDCC2',
+    retired: '2026-08-26 — RC13 도착 때의 기대다. 이후 델타에 대고 찍지 않는다' },
 ]);
 
-/** 스타일 정정 대조 — 전후 등장 횟수. **판정하지 않는다**(사람이 읽는다). */
+/**
+ * 스타일 정정 대조 — 전후 등장 횟수. **판정하지 않는다**(사람이 읽는다).
+ *
+ * ★`verdict`: `'맞음'`·`'미충족'`(기대가 있을 때만) · `'은퇴'`(옛 도착의 기대) ·
+ *   `'기대없음'`(이번 도착에 기대를 안 적었다 — **관측만**).
+ *   ⚠️ **은퇴·기대없음에는 ✔ 를 안 준다** — 우연한 증감이 성취로 읽히던 자리다.
+ */
 export function checkStyle(beforeSrc, afterSrc, rows = RC13_STYLE) {
   const count = (h, n) => { let c = 0, i = h.indexOf(n); while (i >= 0) { c += 1; i = h.indexOf(n, i + n.length); } return c; };
   return rows.map((r) => {
     const b = count(beforeSrc, r.find), a = count(afterSrc, r.find);
-    return { ...r, before: b, after: a, delta: a - b,
-      moved: a !== b ? (a > b ? '증가' : '감소') : '변화 없음' };
+    const moved = a !== b ? (a > b ? '증가' : '감소') : '변화 없음';
+    const verdict = r.retired ? '은퇴'
+      : (!r.expect ? '기대없음' : (r.expect.includes(moved) ? '맞음' : '미충족'));
+    return { ...r, before: b, after: a, delta: a - b, moved, verdict };
   });
 }
 
@@ -590,10 +614,18 @@ if (isMain(import.meta.url)) {
      *   「예측 4/4 맞음」이 **정정까지 확인한 것처럼** 읽힌다. */
     const st = checkStyle(beforeSrc, afterSrc);
     console.log(`\n  스타일 정정 ${st.length}건(★**텍스트 노드로는 원리적으로 못 본다** — 값 등장 횟수로 잰다)`);
+    /* ★★2026-08-26(지시 0096 조건 4ⓒ) — **✔ 는 「이번 도착의 기대」가 있을 때만 찍는다.**
+     *   옛 판은 `moved !== '변화 없음'` 이면 ✔ 였다. 그래서 RC13 기대를 RC16 델타에 대고
+     *   **우연한 증감 셋에 ✔ 를 줬다.** 은퇴·기대없음은 **관측 기호(·)** 로만 낸다. */
+    const MARK = { 맞음: '✔', 미충족: '⛔', 은퇴: '·', 기대없음: '·' };
     for (const s of st) {
-      console.log(`    ${s.moved === '변화 없음' ? '⬜' : '✔'} ${s.id} ${s.what}`
-        + ` — "${s.find}" ${s.before} → ${s.after}(${s.delta >= 0 ? '+' : ''}${s.delta}) · 예상 ${s.expect}`);
+      console.log(`    ${MARK[s.verdict]} ${s.id} ${s.what}`
+        + ` — "${s.find}" ${s.before} → ${s.after}(${s.delta >= 0 ? '+' : ''}${s.delta}) · ${s.moved}`
+        + ` · ${s.retired ? `**은퇴** — ${s.retired}` : (s.expect ? `예상 ${s.expect}` : '**이번 도착 기대 없음 — 판정 안 함**')}`);
     }
+    console.log(`    ★판정 대상 ${st.filter((s) => s.verdict === '맞음' || s.verdict === '미충족').length}건`
+      + ` · 은퇴 ${st.filter((s) => s.verdict === '은퇴').length} · 기대없음 ${st.filter((s) => s.verdict === '기대없음').length}`
+      + ' — ★**은퇴한 기대에 ✔ 를 찍으면 우연이 성취로 읽힌다**');
     console.log('    ⚠️ **어느 요소에 붙었는지는 안 본다** — 「값이 N회 있다」까지고 배치는 사람이 확인한다.');
 
     console.log(`  ★**예상 밖 변화** — 바뀐 장 ${un.changed.length}${un.changed.length ? `(${un.changed.join('·')})` : ''}`
