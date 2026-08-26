@@ -226,6 +226,12 @@ export const CONFIRMED_FALSE_POSITIVES = Object.freeze([
   { file: '.claude/skills/lumi-qa/qa-gate.mjs', has: "^['\"]([\\w-]+)['\"]$", why: '따옴표 리터럴 껍데기 문법 — 니들 id 를 무는 자리가 아니다' },
   { file: 'web/landing.js', has: 'jkmnp-tv-z', why: '**방 코드** 문법 — 혼동 문자(`i·l·o·u`)를 **일부러** 뺐다. 좁은 게 설계다' },
   { file: '.claude/skills/lumi-qa/golden-lint.mjs', has: '[A-Za-z][\\w]*(?:\\.[\\w]+)*', why: 'i18n 키 추출 — 니들 id(`RC8-3`)는 여기 올 일이 없다' },
+  /* ★2026-08-26(지시 `0096` 조건 1) — 도달 가능성 축의 **JS 식별자** 문법.
+   *   `export { h, i as j }` 에서 뽑은 이름이 **진짜 식별자인지** 거르는 자리다.
+   *   ★**하이픈을 못 무는 것이 옳다** — JS 식별자에 하이픈은 못 들어간다.
+   *   아트보드 id(`5b-2`)를 무는 자리가 아니다(그건 `implOf` 가 `ART_MIRROR` 키로 받는다). */
+  { file: 'tools/reachability.mjs', has: '^[A-Za-z_$][\\w$]*$', why: '**JS 식별자** 판별 — '
+      + 'export 이름이 식별자 형태인지 거른다. 하이픈을 못 무는 것이 **언어 규칙**이고 설계다' },
   { file: 'tools/count-locks.mjs', has: '[A-Z][A-Z0-9_]{2,}', why: '**대문자 등재 이름** 판별 — '
       + '`GAPS`·`COMP_STRINGS` 같은 SCREAMING_CASE 만 무는 것이 **목적**이다. '
       + '★좁은 게 설계다(하이픈·소문자를 물면 판별이 무너진다 · `web/landing.js` 방 코드와 같은 계열)' },

@@ -1870,8 +1870,11 @@ export function joinedLabels(html, values, maxWindow = MAX_JOIN_WINDOW) {
   return { joined: [...seen], detail };
 }
 
+/* ★2026-08-26 — `export` 로 열었다(지시 `0096` 조건 1). 도달 가능성 축이 **같은 귀속**을 써야 한다.
+ *   ⚠️ 여기서 규약(`<x>.static.js → <x>.js`)만 베끼면 **규약 밖 8개**(`3d`·`2a`·`7a`·`4b`·`4a`·`7e`·`7d`·`1e`)가
+ *   전부 「파일 없음」으로 잡힌다 — ★**사본은 답까지 바꾼다.** */
 /** 그 아트보드의 바인드 모듈 — 매니페스트 bind 앵커의 최빈 `src`, 없으면 규약 경로. */
-function bindOf(art, mirrorPath) {
+export function bindOf(art, mirrorPath) {
   const binds = BLOCKS.filter((b) => appliesTo(b, art) && b.owner === 'bind');
   if (!binds.length) return null;
   const tally = new Map();

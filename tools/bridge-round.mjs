@@ -201,6 +201,18 @@ function git(args) {
  * @returns {{seq:number, file:string, verdict:'ok'|'미기입'|'채운뒤커밋'|'미커밋'|'확인불가'}[]}
  */
 const arrivalCache = new Map();
+/**
+ * ★**`읽은시각` 칸이 무엇인가** — 셋을 가른다(2026-08-26 · 지시 `0096` 회차 실측).
+ *   `값`(관측 시각) · `자리표시`(감독이 남긴 안내문) · `빈칸`.
+ * ⚠️ **`값` 의 잣대는 「시각처럼 생겼나」다** — 형식이 바뀌면 여기가 먼저 터져야 한다.
+ * @returns {'값'|'자리표시'|'빈칸'}
+ */
+export function readAtKind(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '빈칸';
+  return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s) ? '값' : '자리표시';
+}
+
 export function arrivalAudit(dirn = DIR) {
   /* ★**메모이즈** — 발주 하나당 `git` 을 **두 번** 부른다(48장 = 90여 프로세스).
    *   첫 판은 테스트가 이걸 루프 안에서 불러 **300초를 넘겼다** — 이 저장소가 만난 O(n²) 계열의 사촌이다.
@@ -230,8 +242,16 @@ export function arrivalAudit(dirn = DIR) {
     /* ★**지금 파일이 안 채워져 있으면** 「채우기 전 커밋」이 아니라 **애초에 미기입**이다 —
      *   커밋 판본만 보면 둘이 같아 보인다(첫 판이 여기서 틀렸다). */
     const nowFilled = kv(headOf(readFileSync(join(dirn, f), 'utf8')), '읽은시각');
-    const verdict = first.read ? '채운뒤커밋' : (nowFilled ? 'ok' : '미기입');
-    out.push({ seq, file: f, verdict, firstCommit: first.commit.slice(0, 7) });
+    /* ★★2026-08-26 — **자리표시를 값으로 읽고 있었다**(지시 `0096` 회차 실측).
+     *   `0096` 발주는 `읽은시각: (작업 트랙이 채운다 — README §2-a …)` 로 왔다. **비어 있지 않다.**
+     *   그래서 절차를 **정확히 지켰는데도**(도착 커밋 `0dfec49` → 그 뒤 기입) `채운뒤커밋` 으로 잡혔다.
+     *   ⇒ ★**자리표시는 값이 아니다 — 「비었나」로 묻는 검사는 자리표시를 값으로 읽는다.**
+     *   (「`0` 과 `undefined` 를 가른다」·「지어낸 자리를 남기지 마라」와 같은 계열)
+     *   ⚠️ **자리표시였다는 사실은 버리지 않는다** — `placeholder` 로 세어서 남긴다. */
+    const firstKind = readAtKind(first.read);
+    const verdict = firstKind === '값' ? '채운뒤커밋' : (nowFilled ? 'ok' : '미기입');
+    out.push({ seq, file: f, verdict, firstCommit: first.commit.slice(0, 7),
+      placeholder: firstKind === '자리표시' ? first.read : undefined });
   }
   arrivalCache.set(dirn, out);
   return out;
@@ -491,6 +511,8 @@ if (isMain(import.meta.url)) {
       + ` · 채운 뒤 커밋 ${arr.filter((x) => x.verdict === '채운뒤커밋').length}`
       + ` · 미커밋 ${arr.filter((x) => x.verdict === '미커밋').length}`
       + ` · ★애초에 미기입 ${arr.filter((x) => x.verdict === '미기입').length}(**이 축이 안 센다** — \`읽은시각\` 규율 소관)`
+      // ★자리표시로 온 것을 세어 남긴다 — 「빈칸이었다」와 「안내문이 있었다」는 다른 사실이다.
+      + ` · 자리표시로 도착 ${arr.filter((x) => x.placeholder).length}`
       + ` · ⚠️확인 불가 ${a.unknownArrival}(git 미실행 — **위반 0 과 다르다**)`
       + ` · 강제 경계 seq ≥ ${RULE_SINCE.도착커밋}`);
     /* ★★**미추적 구간은 발주만의 것이 아니다**(감독 예상 「가」) —
