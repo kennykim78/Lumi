@@ -67,13 +67,70 @@ export const STEPS = Object.freeze([
  */
 export const STOP_KINDS = Object.freeze(['화면없음', '안이어짐', '환경', '역할밖']);
 
-/** 이번에 걷는 판 넷. */
+/**
+ * ★★**누구의 한 판인가**(2026-08-26 · 지시 `0100` 조건 1).
+ *
+ * `0099` 의 네 판은 **전부 게스트 관점**이었다. 그런데 2인 방의 개시·판·카드·결과는
+ * **호스트**(`web/app.js`)가 쥔다 — 즉 우리는 **반쪽으로 「끝까지 2/4」를 냈다.**
+ *
+ * > ★★**「무엇의 완료인가」를 물었으면 「누구의 완주인가」도 물어야 한다.**
+ *
+ * `role` — `guest`(무설치 합류) · `host`(방을 만들고 개시) · **`cross`**(★한 방에서 둘 다).
+ * ⚠️★**판 기준 완주는 `cross` 로만 잰다** — 반쪽 둘이 각각 끝까지 갔다고 **한 판이 끝난 것이 아니다.**
+ */
 export const ROUNDS = Object.freeze([
-  { id: '2인-코드', people: 2, mode: 'code' },
-  { id: '5인-코드', people: 5, mode: 'code' },
-  { id: '2인-돌려', people: 2, mode: 'pass' },
-  { id: '5인-돌려', people: 5, mode: 'pass' },
+  { id: '2인-코드·게스트', people: 2, mode: 'code', role: 'guest' },
+  { id: '5인-코드·게스트', people: 5, mode: 'code', role: 'guest' },
+  { id: '2인-돌려·게스트', people: 2, mode: 'pass', role: 'guest' },
+  { id: '5인-돌려·게스트', people: 5, mode: 'pass', role: 'guest' },
+  { id: '2인·호스트', people: 2, mode: 'code', role: 'host' },
+  { id: '5인·호스트', people: 5, mode: 'code', role: 'host' },
+  { id: '★2인·교차', people: 2, mode: 'code', role: 'cross' },
+  { id: '★5인·교차', people: 5, mode: 'code', role: 'cross' },
+  // ★돌려 쓰기까지 **교차로** 한 판 — 방식 축이 교차에서도 서는지 본다(코드 축만 재면 반쪽이다).
+  { id: '★5인·교차·돌려', people: 5, mode: 'pass', role: 'cross' },
 ]);
+
+/**
+ * ★★**판 기준 완주**(지시 `0100` 조건 1ⓒ) — **`cross` 판만** 센다.
+ *
+ * ★**게스트 기준 `2/4` 는 반쪽이었다.** 한 판이 끝났다는 것은 **그 판의 모든 역할이
+ *   설계가 배정한 끝에 닿았다**는 뜻이다. 반쪽 둘이 각각 끝까지 갔다고 한 판이 끝난 게 아니다.
+ *
+ * ⚠️⚠️★**이 수가 광고·과금 보류의 방아쇠다**(Kenny 조건 = 「최종 기능 및 플로우 완료」 · `OPEN-1 §2-b`).
+ *   ⇒ **재는 사람에게 느슨하게 잴 유인이 있다.** 그래서 이 함수는 **`cross` 만** 세고,
+ *   **안 걸은 것을 이름으로** 같이 낸다. ★**산문으로 「완료됐다」라고 적지 않는다.**
+ */
+export const NOT_WALKED = Object.freeze([
+  '2인 교차의 **돌려 쓰기** 방식(소프트잠금은 `#/couple` 이 호스트라 join 쪽 방식 축이 안 걸린다)',
+  '호스트 **재진입**([이어하기]·[새 모임] · `_activeParty`)',
+  '**공유·저장이 실제로 되는가** — 컨트롤이 있는지까지만 본다(캔버스·클립보드·다운로드 미확인)',
+  '**오프라인·에러 경로**(연결 배너·방 만료·room_full 복구)',
+  '**폴링의 실제 간격** — 하네스는 고정 시간을 기다린다(`POLL_WAIT_MS`·`GUEST_FOLLOW_MS`)',
+  '**실브라우저·실서버·사람의 눈** — `0099` 상한 그대로',
+  '`vi` 로케일 — **1차 오픈 범위 밖**(`OPEN-1 §3ⓒ`)',
+]);
+
+export function roundLevel(rows) {
+  const cross = rows.filter((r) => r.role === 'cross');
+  const full = cross.filter((r) => !r.stopAt);
+  /* ★★**「완주」 안에서 한 번 더 가른다** — 게스트가 **스스로 따라왔나**, **직접 열었나**.
+   *   실측: 호스트가 보드를 열어도 게스트 화면은 **자동으로 안 바뀐다**(각 기기가 각자 연다).
+   *   ⚠️★그 사실을 완주 수 안에 숨기면 **「전부 저절로 흘러간다」로 읽힌다** — 갈라서 낸다. */
+  const auto = full.filter((r) => r.guestOpenedSelf === false).length;
+  const bySelf = full.filter((r) => r.guestOpenedSelf === true).length;
+  const roleEnd = full.filter((r) => r.guestRoleEnd).length;
+  return { total: cross.length, full: full.length, rows: cross, auto, bySelf, roleEnd };
+}
+
+/**
+ * ★**폴링의 시간축**(지시 `0100` 조건 1ⓖ) — 하네스가 **기다리는 시간**을 상수로 둔다.
+ *   실제 폴링은 2~3초 간격(`web/poller.js` · 서버 `nextPollMs` 2,500ms)이다.
+ *   ⚠️★**이 상수가 곧 「따라온다」의 뜻을 정한다** — 늘리면 더 많은 판이 초록이 된다.
+ *   그래서 **수를 인용할 때 이 값을 같이 적는다.**
+ */
+export const POLL_WAIT_MS = 3500;      // 로스터가 폴링으로 차기를 기다리는 시간
+export const GUEST_FOLLOW_MS = 12000;  // 호스트 개시 뒤 게스트가 따라오기를 기다리는 시간
 
 /** 결정론 생일 — `Math.random` 0(하네스는 재현돼야 인용할 수 있다). */
 const BIRTHS = ['1993-05-21', '1990-11-03', '1988-02-17', '1995-08-09', '1991-04-25', '1997-03-15'];
@@ -129,8 +186,16 @@ async function sees(page, text, ms = 2500) {
  *   ★**「안 보인다」는 「없다」가 아니다** — 이 저장소가 다른 축에서 반복해 만난 그 형태다.
  */
 const snap = async (page) => {
-  try { return (await page.locator('#app').innerText()).replace(/\s+/g, ' ').slice(0, 200); }
-  catch { return '(화면을 못 읽었다)'; }
+  /* ⚠️★`locator(...).innerText()` 는 **가시성을 기다린다** — 폴링으로 계속 재렌더되는 화면에서는
+   *   타임아웃이 나고 스냅이 빈다(실측: 소프트잠금 호스트에서 `#app`·`body` 둘 다 실패).
+   *   ⇒ **기다리지 않는 `evaluate`** 로 읽는다. ★스냅은 **판정 재료**라 비면 그만큼 못 가른다. */
+  try {
+    const txt = await page.evaluate(() => {
+      const n = document.getElementById('app') || document.body;
+      return n ? n.innerText : '';
+    });
+    return String(txt || '').replace(/\s+/g, ' ').slice(0, 220) || '(빈 화면)';
+  } catch { return '(화면을 못 읽었다)'; }
 };
 
 const clickIf = async (page, sel, ms = 1500) => {
@@ -159,6 +224,9 @@ async function createRoom(request, kind, closeFriends) {
  *   이 구멍이 없으면 「안이어짐 0」이 **잣대가 없어서인지 정말 이어져서인지** 못 가른다.
  */
 async function walk(browser, round, opt = {}) {
+  /* ★★호스트 관점은 **방을 UI 로 만든다**(지시 `0100` 조건 1ⓐ). 게스트 관점은 종전대로
+   *   서버에 직접 만든다 — 그쪽이 재는 것은 **합류 이후**이기 때문이다(`0099` §A-6 상한). */
+  if (round.role === 'host' || round.role === 'cross') return walkHost(browser, round, opt);
   const openBoardSelector = opt.openBoardSelector || '[data-act="openBoard"]';
   const ctx = await browser.newContext(fixedContextOptions({ viewport: VIEWPORT }));
   await fixClock(ctx);
@@ -299,6 +367,225 @@ async function walk(browser, round, opt = {}) {
   }
 }
 
+/**
+ * ★★**호스트 관점 — 그리고 `cross` 면 한 방에서 게스트까지**(지시 `0100` 조건 1ⓐⓑ).
+ *
+ * 호스트 걸음 매핑(게스트와 **같은 이름**을 쓴다 — 그래야 판 기준으로 합칠 수 있다):
+ *   진입 = 홈이 뜬다 · 합류 = **방을 만든다**(UI) · 대기 = 대기실 · 개시 = 보드 열기
+ *   판/카드 = 보드·카드 · 결과·보관 = 공유/저장
+ * ⚠️★**「합류」의 뜻이 역할마다 다르다** — 호스트에겐 **방 생성**이다. 같은 칸에 다른 동작이
+ *   들어가므로 **그 사실을 여기 적어 둔다**(안 적으면 판 기준 합계가 무엇을 셌는지 모른다).
+ */
+async function walkHost(browser, round, opt = {}) {
+  const openBoardSelector = opt.openBoardSelector || '[data-act="openBoard"]';
+  const ctx = await browser.newContext(fixedContextOptions({ viewport: VIEWPORT }));
+  await fixClock(ctx);
+  const errors = [];
+  const done = [];
+  let stopAt = null, stopKind = null, stopWhy = '';
+  const stop = (s, k, w) => { stopAt = s; stopKind = k; stopWhy = w; };
+  let page = null;
+  const out = async (extra = {}) => ({ ...round, done, stopAt, stopKind, stopWhy, errors,
+    at: page ? await snap(page) : '(페이지 이전)', ...extra });
+
+  try {
+    page = await ctx.newPage();
+    page.on('pageerror', (e) => errors.push(String(e && e.message)));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    await seed(page, 0);
+
+    /* ★★**2인과 5인은 호스트 경로가 다르다**(2026-08-26 실측으로 갈랐다).
+     *   · 5인 = 홈 「방 만들기」 → `mountRoomCreate` → `kind:'party'` → 대기실 → 보드 열기
+     *   · 2인 = **`#/couple` 「혼자 시작하기」** → `startSoftLock` → `kind:'pair'` → 반쪽 결과 →
+     *          상대 합류를 폴링이 감지하면 **해금**(`room-unlock`)
+     *   ⚠️★첫 판은 둘 다 홈 경로로 걸었고 **2인도 `party` 방이 만들어졌다**(카드 10장이 그 증거다).
+     *   그러면 게스트 쪽이 `renderJoinedPair` 가 아니라 파티 UI 로 착지해 **다른 판을 잰다.**
+     *   ★**같은 이름의 다른 판을 재고 초록을 얻을 뻔했다.** */
+    const kind = round.people <= 2 ? 'pair' : 'party';
+    const soft = kind === 'pair';
+
+    /* ── ① 진입 ── */
+    await page.goto(`${base()}/public/index.html#${soft ? '/couple?s=date' : '/'}`,
+      { waitUntil: 'domcontentloaded' });
+    const entered = soft ? await sees(page, '혼자 시작하기', 6000) : await sees(page, '방 만들기', 6000);
+    if (!entered) {
+      stop('진입', '화면없음', soft ? '`#/couple` 에 「혼자 시작하기」가 없다' : '홈에 「방 만들기」가 없다');
+      return out();
+    }
+    done.push('진입');
+
+    /* ── ② 합류 = **방 생성**(호스트에겐 이것이 합류다) ── */
+    if (soft) {
+      // 소프트잠금은 **본인 생일**만 받는다 — 넣어야 「혼자 시작하기」가 열린다.
+      await page.locator('[data-role="birth"], input[inputmode="numeric"]').first()
+        .fill(BIRTHS[0].replace(/-/g, '.')).catch(() => {});
+      if (!(await clickIf(page, 'text=혼자 시작하기', 4000))) {
+        stop('합류', '안이어짐', '본인 생일을 넣어도 「혼자 시작하기」를 못 눌렀다');
+        return out();
+      }
+    } else {
+      if (!(await clickIf(page, '[data-act="createRoom"]', 3000))) {
+        stop('합류', '안이어짐', '홈의 「방 만들기」를 못 눌렀다');
+        return out();
+      }
+      if (!(await clickIf(page, '[data-act="create"]', 4000))) {
+        stop('합류', '안이어짐', '방 생성 화면의 만들기 버튼이 없다');
+        return out();
+      }
+    }
+    done.push('합류');
+
+    /* ── ③ 대기 — 대기실(파티) 또는 반쪽 결과(소프트잠금) ── */
+    if (!(await sees(page, '참여 코드', 8000))) {
+      stop('대기', '안이어짐', soft ? '반쪽 결과에 참여 코드가 안 뜬다' : '방을 만들었는데 대기실이 안 뜬다');
+      return out();
+    }
+    done.push('대기');
+
+    /* ── ★교차: 게스트를 **같은 방**에 넣는다 ── */
+    let guest = null;
+    if (round.role === 'cross') {
+      const code = await page.locator('text=/^\\d{6}$/').first().innerText().catch(() => '');
+      if (!/^\d{6}$/.test(code.trim())) {
+        stop('대기', '안이어짐', `대기실에서 6자리 코드를 못 읽었다(읽은 값: ${JSON.stringify(code)})`);
+        return out();
+      }
+      const gctx = await browser.newContext(fixedContextOptions({ viewport: VIEWPORT }));
+      await fixClock(gctx);
+      guest = await gctx.newPage();
+      guest.on('pageerror', (e) => errors.push(`[guest] ${String(e && e.message)}`));
+      await seed(guest, 1);
+      await guest.goto(`${base()}/public/join.html`, { waitUntil: 'domcontentloaded' });
+      if (!(await sees(guest, '모임에 합류하기', 5000))) {
+        stop('합류', '안이어짐', '[교차] 게스트 합류 폼이 안 뜬다');
+        return out({ guestAt: await snap(guest) });
+      }
+      await guest.fill('[data-role="code"]', code.trim());
+      await guest.fill('[data-role="birth"]', BIRTHS[1].replace(/-/g, '.'));
+      await guest.fill('[data-role="nick"]', NAMES[1]);
+      if (!(await clickIf(guest, '[data-act="join"]', 3000))) {
+        stop('합류', '안이어짐', '[교차] 게스트가 합류 버튼을 못 눌렀다');
+        return out({ guestAt: await snap(guest) });
+      }
+      const ok = await sees(guest, '합류 완료', 6000) || await sees(guest, '케미를 완성했어요', 4000);
+      if (!ok) {
+        stop('대기', '안이어짐', '[교차] 게스트가 합류 뒤 대기/완성 화면에 못 닿는다');
+        return out({ guestAt: await snap(guest) });
+      }
+      // 나머지 인원은 서버로(다른 사람들의 기기를 흉내낸다).
+      for (let i = 2; i < round.people; i += 1) {
+        await ctx.request.post(`${base()}/api/room.php?action=join`, {
+          data: { roomId: undefined, code: code.trim(), birth: BIRTHS[i], nickname: NAMES[i] },
+        });
+      }
+    } else {
+      // 호스트 단독 판 — 나머지 인원을 서버로 채운다(개시 하한 2명).
+      const code = await page.locator('text=/^\\d{6}$/').first().innerText().catch(() => '');
+      for (let i = 1; i < round.people; i += 1) {
+        await ctx.request.post(`${base()}/api/room.php?action=join`, {
+          data: { code: code.trim(), birth: BIRTHS[i], nickname: NAMES[i] },
+        });
+      }
+    }
+
+    /* ── ④ 개시 ──
+     *   · 파티 = 호스트가 **보드 열기**를 누른다(폴링이 로스터를 채운 뒤)
+     *   · 소프트잠금 = ★**누르는 것이 없다.** 상대가 합류하면 **폴링이 스스로 해금**한다
+     *     (`web/app.js` `softRevealFull`). ⇒ 여기서 개시는 **기다림**이다. */
+    await page.waitForTimeout(POLL_WAIT_MS);
+    if (soft) {
+      /* ⚠️★**클래스로 찾지 않는다** — 해금 뷰는 `.board-card` 가 아니라 `.result-view` 다.
+       *   ★이 회차의 **다섯 번째** 셀렉터 실수가 그 자리였다. ⇒ **화면에 뜨는 말**로 본다:
+       *   해금되면 「둘의 케미가 완성됐어요!」가 뜨고, 잠겨 있으면 「…열려요」가 남는다. */
+      const unlocked = await sees(page, '완성됐어요', GUEST_FOLLOW_MS);
+      if (!unlocked) {
+        stop('개시', '안이어짐',
+          `[소프트잠금] 상대가 합류했는데 ${Math.round(GUEST_FOLLOW_MS / 1000)}초 안에 해금이 안 된다`);
+        return out();
+      }
+    } else if (!(await clickIf(page, openBoardSelector, 6000))) {
+      stop('개시', '안이어짐', `호스트 대기실에 보드 여는 컨트롤(\`${openBoardSelector}\`)이 없다`);
+      return out();
+    }
+    done.push('개시');
+
+    /* ── ⑤⑥ 판·카드 ──
+     *   ⚠️ 소프트잠금은 **보드 카드가 아니다** — 2인 궁합 결과(축 막대·점수)다.
+     *   ★같은 걸음 이름 아래 **다른 산출물**을 센다. 그 사실을 여기 적는다. */
+    const boardSel = soft ? '.result-view' : '.board-card, .board-roles';
+    const board = await page.locator(boardSel).first()
+      .waitFor({ state: 'visible', timeout: 8000 }).then(() => true).catch(() => false);
+    if (!board) { stop('판', '안이어짐', '호스트 화면에 결과가 안 그려진다'); return out(); }
+    done.push('판');
+    /* ⚠️ 소프트잠금 결과는 **카드 클래스가 한 가지가 아니다**(`card`·`discovery-chips`·섹션).
+     *   ⇒ `evaluate` 로 **결과 뷰의 블록 자식 수**를 센다(기다리지 않는다 · 위 `snap` 과 같은 이유). */
+    const cards = soft
+      ? await page.evaluate(() => {
+        const rv = document.querySelector('.result-view');
+        return rv ? rv.querySelectorAll(':scope > *').length : 0;
+      })
+      : await page.locator('.board-card').count();
+    if (cards < 1) { stop('카드', '안이어짐', '결과는 떴는데 내용이 0개다'); return out({ cards }); }
+    done.push('카드');
+
+    /* ── ⑦ 결과·보관 ── */
+    const keep = await page.locator('button', { hasText: /공유|저장/ })
+      .first().waitFor({ state: 'visible', timeout: 4000 }).then(() => true).catch(() => false);
+    if (!keep) { stop('결과·보관', '안이어짐', '판 뒤에 남길 자리가 없다'); return out({ cards }); }
+    done.push('결과·보관');
+
+    /* ── ★교차: **게스트도 자기 몫의 끝에 닿나** ──
+     *   ⚠️★**「둘 다 결과를 본다」가 두 역할에 같은 뜻이 아니다.**
+     *   파티는 게스트도 **보드**를 본다. 소프트잠금은 게스트가 **「완성」까지**이고
+     *   결과는 **상대(호스트) 화면에서** 열린다 — 그게 설계다(`join-pair.js`).
+     *   ⇒ **완주 = 각 역할이 「설계가 배정한 끝」에 닿는 것**으로 잰다. 파티의 잣대를
+     *   소프트잠금에 대면 **설계를 결함으로 세게 된다**(`0099` 가 배운 그 자리). */
+    if (round.role === 'cross' && soft) {
+      const guestDone = await sees(guest, '케미를 완성했어요', 4000);
+      if (!guestDone) {
+        stop('결과·보관', '안이어짐', '[교차·소프트잠금] 게스트가 「완성」 화면에 못 닿는다');
+        return out({ cards, guestAt: await snap(guest) });
+      }
+      return { ...round, done, stopAt: null, stopKind: null, stopWhy: '', errors, cards,
+        guestRoleEnd: '완성(설계상 게스트의 끝 — 결과는 호스트 화면에서 열린다)',
+        at: await snap(page) };
+    }
+    if (round.role === 'cross') {
+      /* ⚠️★**폴링의 시간축이 여기서 커진다**(지시 `0100` 조건 1ⓖ). 게스트 화면은
+       *   호스트가 개시한 뒤 **폴링으로만** 갱신된다. 하네스는 폴링을 **기다린다** —
+       *   기다린 시간을 수로 남긴다(안 남기면 「따라온다」가 몇 초짜리인지 모른다). */
+      const t0 = Date.now();
+      const guestSees = await guest.locator('.board-card, .board-roles').first()
+        .waitFor({ state: 'visible', timeout: GUEST_FOLLOW_MS }).then(() => true).catch(() => false);
+      const waited = Date.now() - t0;
+      if (!guestSees) {
+        const opened = await clickIf(guest, openBoardSelector, 3000);
+        if (!opened) {
+          stop('결과·보관', '안이어짐',
+            `[교차] 호스트가 열었는데 게스트가 ${Math.round(GUEST_FOLLOW_MS / 1000)}초 안에 결과에 못 닿는다`);
+          return out({ cards, guestWaitedMs: waited, guestAt: await snap(guest) });
+        }
+        const after = await guest.locator('.board-card').first()
+          .waitFor({ state: 'visible', timeout: 6000 }).then(() => true).catch(() => false);
+        if (!after) {
+          stop('결과·보관', '안이어짐', '[교차] 게스트가 직접 열어도 보드가 안 그려진다');
+          return out({ cards, guestWaitedMs: waited, guestAt: await snap(guest) });
+        }
+        return { ...round, done, stopAt: null, stopKind: null, stopWhy: '', errors, cards,
+          guestWaitedMs: waited, guestOpenedSelf: true, at: await snap(page) };
+      }
+      return { ...round, done, stopAt: null, stopKind: null, stopWhy: '', errors, cards,
+        guestWaitedMs: waited, guestOpenedSelf: false, at: await snap(page) };
+    }
+    return { ...round, done, stopAt: null, stopKind: null, stopWhy: '', errors, cards, at: await snap(page) };
+  } catch (e) {
+    stop(STEPS[done.length] || '진입', '환경', `하네스 예외: ${String(e && e.message).slice(0, 120)}`);
+    return out();
+  } finally {
+    await ctx.close().catch(() => {});
+  }
+}
+
 export async function runAll() {
   process.env.LUMI_MOCK_DETERMINISTIC = '1';   // ★멤버 id 고정 — 시드가 흔들리면 재현이 안 된다
   const server = await startServer();
@@ -340,7 +627,29 @@ if (process.argv[1] && process.argv[1].endsWith('round-walk.mjs')) {
     }
     const full = rows.filter((r) => !r.stopAt).length;
     const byKind = Object.fromEntries(STOP_KINDS.map((k) => [k, rows.filter((r) => r.stopKind === k).length]));
-    console.log(`\n  ★끝까지 간 판 **${full} / ${rows.length}**`);
+    /* ★★**판 기준을 먼저 낸다** — 관점 기준(아래)보다 위에 둔다. 아래 수가 먼저 보이면
+     *   **반쪽이 판으로 읽힌다**(`0099` 가 정확히 그렇게 읽혔다). */
+    const rl = roundLevel(rows);
+    console.log(`\n  ★★**판 기준 완주 ${rl.full} / ${rl.total}**  (교차 판만 — 두 역할이 다 제 끝에 닿아야 한 판이다)`);
+    for (const r of rl.rows) {
+      const tail = r.guestRoleEnd ? ` · 게스트의 끝 = ${r.guestRoleEnd}`
+        : (r.guestWaitedMs != null ? ` · 게스트가 ${(r.guestWaitedMs / 1000).toFixed(1)}초 만에 따라옴${r.guestOpenedSelf ? '(직접 열어서)' : ''}` : '');
+      console.log(`     ${r.stopAt ? '⛔' : '✅'} ${r.id}${r.stopAt ? ` — ${r.stopAt}·${r.stopKind}` : ''}${tail}`);
+    }
+    console.log(`     ★그중 — 게스트 **자동 추종 ${rl.auto}** · **직접 열어야 함 ${rl.bySelf}**`
+      + ` · 역할상 결과를 안 봄 ${rl.roleEnd}`);
+    if (rl.bySelf) {
+      console.log('     ⚠️★**호스트가 열어도 게스트 화면은 자동으로 안 바뀐다** — 게스트가 「케미 보드 열기」를 '
+        + '직접 누른다(각 기기가 각자 계산해 연다 · 서버에 보드 상태가 없다). '
+        + '★완주 수 안에 숨기지 않는다 — 「저절로 흘러간다」로 읽히면 안 된다.');
+    }
+    console.log(`     ⚠️ 대기 상수 — 로스터 ${POLL_WAIT_MS}ms · 게스트 추종 ${GUEST_FOLLOW_MS}ms`
+      + ' (★**이 값이 「따라온다」의 뜻을 정한다** — 늘리면 더 많은 판이 초록이 된다)');
+    console.log('     ── ★안 걸은 것(이름으로) ──');
+    for (const n of NOT_WALKED) console.log(`        · ${n}`);
+
+    console.log(`\n  ── 관점 기준(반쪽 포함) ──`);
+    console.log(`  끝까지 간 판 **${full} / ${rows.length}**`);
     console.log(`  멈춘 이유 — ${STOP_KINDS.map((k) => `${k} ${byKind[k]}`).join(' · ')}`);
     console.log('  ⚠️ **환경은 결함이 아니다** — 섞으면 「환경 탓」이 결함을 덮는다.');
     console.log('  ⚠️ **역할밖도 초록이 아니다** — 그 걸음을 걷는 역할이 따로 있고,'
