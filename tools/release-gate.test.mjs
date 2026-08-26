@@ -53,10 +53,17 @@ test('R3 목록을 지어내지 않는다 — 토큰에서 **파생**한다', { 
   // ★파생분만 토큰을 갖는다. `Kenny 지목` 은 **코드가 원리적으로 못 찾는** 자리라 손으로 적는 유일한 예외다.
   assert.ok(all.filter((b) => b.source === '토큰').every((b) => b.excerpt.includes(TOKEN)),
     '토큰 출처인데 토큰이 없으면 파생이 아니다');
-  assert.equal(all.filter((b) => b.source === 'Kenny 지목').length, KENNY_ITEMS.length);
-  // ★지어내지 않았다 — Kenny 지목은 **지시가 명시한 둘뿐**이다.
-  assert.equal(KENNY_ITEMS.length, 2);
-  assert.deepEqual(KENNY_ITEMS.map((k) => k.key), ['과금(가격·결제)', '광고']);
+  /* ★★2026-08-26(지시 `0098` 조건 4ⓔ) — **등재 2 → 3 인데 차단은 2 그대로다.**
+   *   `kenny:spicyOptOut`(Kenny 「보류 유지」)은 **정책 미지정이 아니라 일부러 미룬 기능**이라
+   *   `blocking: false` 다. ⇒ ★**차단과 보류는 다른 축이다** — 등재가 늘었다고 차단이 늘지 않는다.
+   *   ⚠️ 이 구별이 없으면 「출시 차단 N건이 전부 보류 범위 안」이라는 **순환 근거의 수가 흐려진다**. */
+  const blocking = KENNY_ITEMS.filter((k) => k.blocking !== false);
+  assert.equal(all.filter((b) => b.source === 'Kenny 지목').length, blocking.length);
+  // ★지어내지 않았다 — 차단하는 Kenny 지목은 **지시가 명시한 둘뿐**이다.
+  assert.equal(blocking.length, 2);
+  assert.deepEqual(blocking.map((k) => k.key), ['과금(가격·결제)', '광고']);
+  // 그리고 **차단 안 하는 등재**가 장부에는 남는다(보류 19건의 한 자리).
+  assert.deepEqual(KENNY_ITEMS.filter((k) => k.blocking === false).map((k) => k.key), ['spicyOptOut']);
   // 못 보는 것을 **적어 뒀다**(안 보는 것 ↔ 못 보는 것).
   assert.ok(BLIND_SPOT.length >= 3);
   assert.ok(BLIND_SPOT.some((s) => /토큰이 안 붙은/.test(s)));

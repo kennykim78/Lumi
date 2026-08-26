@@ -803,7 +803,10 @@ export const CODE_CONFLICTS = Object.freeze([
     art: 'engine/board.js',
     conflicts: [
       /* ⓐ 사건 결박 — **지금은 위반이 없다. 위험만 있다.** */
-      { closed: false, root: '집계카드-규칙-미배선',
+      { closed: '닫음(2026-08-26 · 지시 `0098` §2ⓐ 감독 판정) — ★★**부르는 자리가 없던 것은 규칙이 아니라 검사였다.** '
+        + '새 니들(`aggregateCard`)이 **대상이 쓸 수 있는 이름**을 겨누고 충족했다. '
+        + '실제 배선은 `0082`(2026-08-24)에 끝나 있었고 두 회차 동안 **니들이 `tools/` 쪽 이름을 겨눠** 못 봤다',
+        root: '집계카드-규칙-미배선',
         note: '① **규칙이 있는데 배선이 없다**(2026-08-21 등재 · 지시 0068 §1ⓐ). '
           + '`tools/aggregate-card-rule.mjs` `canShowAggregateCard`(`min(N, 전체−N) ≥ 2`)는 **섰지만** '
           + '`engine/board.js` 는 **그것을 안 부른다.** ★**규칙이 있는 것과 규칙이 적용되는 것은 다르다.** '
@@ -820,11 +823,9 @@ export const CODE_CONFLICTS = Object.freeze([
          *   ★★**「규칙은 다 섰는데 부르는 자리가 없다」의 진짜 자리는 제품이 아니라 이 검사였다** —
          *   ★**검사가 겨눈 이름이 대상이 쓸 수 없는 이름이면, 그 미충족은 관측이 아니다.**
          *   ⚠️**닫지 않는다**(`§2-d` · 지시 0096 조건 2ⓑ) — 니들만 고치고 판정은 감독 자리에 남긴다. */
-        closeWhen: { code: { file: 'engine/board.js', symbol: 'aggregateCard', mode: 'called' } },
-        pendingClose: { since: '0096', why: '★**니들을 고치자 충족으로 뒤집혔다** — 배선은 `0082`(2026-08-24)에 '
-          + '이미 끝나 있었고 니들이 `tools/` 쪽 이름을 겨눠 못 봤다. '
-          + '`engine/board.js:321` → `web/boardView.js:594` → `renderAggregateCard`/`renderEmptySlotCard` 까지 실측. '
-          + '**닫는 것은 감독**(`§2-d` · 지시 0096 조건 2ⓑ 「닫혔다고 자동으로 적지 마라」)이라 재료만 올린다' } },
+        /* ⚠️★`pendingClose` 는 **지웠다** — 판정이 왔으므로 대기가 아니다.
+         *   그 칸은 「닫든지, 왜 안 닫는지를 적든지」의 **뒤쪽**이었고, 이제 **앞쪽**으로 갔다. */
+        closeWhen: { code: { file: 'engine/board.js', symbol: 'aggregateCard', mode: 'called' } } },
     ],
   },
   {
@@ -1248,8 +1249,11 @@ export const WAVE_GAP_VERDICTS = Object.freeze({
       + '`.Lumi_doc/lumi-ritual-design-v1.md` R4 행 — **지우지 않고 정정 표시**). '
       + '④ **배선 완료**(지시 0096 조건 3 · `web/screens/join-form.js` `mode:"code"|"pass"` · '
       + '`web/joinPass.test.js` P1~P9 · `5a-2` 미이식 → 구현됨). '
-      + '⚠️**남은 것 하나** — 매운맛 개인 옵트아웃은 **멤버 단위 상태**가 필요하고(`sql/`·`api/`) '
-      + '`0076` 이 「옵트아웃이 지목을 만든다」를 **감독 미결**로 세워 뒀다',
+      + '⑤ **매운맛 고지 완료**(2026-08-26 · 지시 0098 조건 3 — 두 방식 모두 · `join.spicy.*`). '
+      + '⚠️**남은 가닥 1/6** — 매운맛 **개인 옵트아웃**. ★2026-08-26 Kenny 결정 = **「보류 유지」**이고 '
+      + '★**조건을 달아 등재했다**(`KENNY_ITEMS kenny:spicyOptOut` · `untilKind:"게이트"` · '
+      + '`untilGate()` 가 「후보 풀 하한이 엔진에 서고 `engine/board.js` 가 부르나」를 **기계로 문다** · '
+      + '오늘 **미충족**). ⇒ ★**이 가닥은 더 이상 무기한이 아니다** — 게이트가 차면 스스로 풀린다',
   },
   '13k': {
     verdict: '확정·근거미상', by: '지시 0058 §1 (감독 판정 · 2026-08-20 · 인용 의존 축)',

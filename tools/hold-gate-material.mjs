@@ -28,7 +28,7 @@ import { TRAITS } from '../engine/aggregate.js';
 import { readPendings } from './pending-audit.mjs';
 import {
   matrix, counts, COUNT_KEYS, conflictCounts, waveStatus, WAVE_ARTBOARDS, WAVE_GAP_VERDICTS,
-  CODE_CONFLICTS,
+  CODE_CONFLICTS, WAVE_DECL_GAPS,
 } from './comp-coverage-matrix.mjs';
 // ★없는 키를 읽으면 **터지는** 껍데기 — 다른 파일의 어휘를 리터럴로 색인하는 자리에 씌운다.
 import { strictKeys } from './_strict-keys.mjs';
@@ -85,6 +85,11 @@ export async function candidates() {
   const started = wstat.filter((s) => s.state === '착수 가능');
   const screens = rows.filter((r) => !['superseded', '비화면'].includes(r.status));
   const shipped = screens.filter((r) => String(r.status).startsWith('구현됨'));
+  /* ★분모에서 빠진 웨이브 — **등재에서 파생한다**(손으로 적으면 그게 사본이다).
+   *   `side === '동결에만 있다'` = 동결 문서가 짚는데 `WAVE_ARTBOARDS` 에 없는 것. */
+  const missingWaves = WAVE_DECL_GAPS
+    .filter((g) => g.side === '동결에만 있다' && !waves.includes(g.wave))
+    .map((g) => g.wave);
   const blockers = await scanBlockers();
   const held = await heldScopeCoverage();
   const openCode = CODE_CONFLICTS.filter((x) => !x.closed).length;
@@ -93,12 +98,24 @@ export async function candidates() {
   const rows_ = [
     {
       id: 'A', 후보: '웨이브 전건이 **착수 가능**이다(미검토 0 · 막는 충돌 0)',
-      잰것: `착수 가능 ${started.length} / 웨이브 ${waves.length}`,
+      /* ★★2026-08-26(지시 `0098` 조건 4ⓒ · 감독 판정) — **분모에서 빠진 웨이브를 잰 값에 박는다.**
+       *   `0095`·`0097` 이 두 회차 연속 「R7 이 `WAVE_ARTBOARDS` 에 없다」를 각주로만 적었다.
+       *   각주는 **비율 옆에 안 선다** — 읽는 사람은 `1/6` 만 본다.
+       *   ⇒ 등재(`WAVE_DECL_GAPS`)에서 **파생**해 「잰 것」 줄에 직접 쓴다.
+       *   ★**조용히 작은 분모로 비율을 내지 않는다**(발주 원문). */
+      잰것: `착수 가능 ${started.length} / 웨이브 ${waves.length}`
+        + (missingWaves.length
+          ? `  ⚠️**분모 밖 ${missingWaves.length}**(${missingWaves.join('·')} — 동결엔 있고 \`WAVE_ARTBOARDS\` 엔 없다)`
+          : ''),
       명령: 'node tools/comp-coverage-matrix.mjs --wave',
       분자: started.length, 분모: waves.length,
       주석: `막힘 ${wstat.filter((s) => s.state === '막힘').length} · 미검토 ${wstat.filter((s) => s.state === '미검토').length}`
         + ` — ⚠️**「착수 가능」은 「끝났다」가 아니다**(문을 여는 조건이지 완성이 아니다)`
-        + ` · ⚠️동결 \`:189\` 의 **R7 은 \`WAVE_ARTBOARDS\` 에 없다** → 분모가 실제보다 작을 수 있다`,
+        + (missingWaves.length
+          ? ` · ★**이 %는 분모가 ${waves.length}일 때의 값**이다 — 빠진 ${missingWaves.length}개를 넣으면 `
+            + `${(started.length / (waves.length + missingWaves.length) * 100).toFixed(1)}% 다. `
+            + '동결이 주제만 짚고 아트보드를 안 짚어 등재할 수가 없다(그 사실이 이 자리의 관측이다)'
+          : ''),
     },
     {
       id: 'B', 후보: '화면이 다 만들어졌다(컴프 아트보드가 전부 `구현됨`)',
@@ -158,7 +175,10 @@ export async function candidates() {
  */
 export const CONDITION_FIELD = Object.freeze({
   HOLD: { field: 'until', of: (r) => r.until, where: (r) => `\`HOLD.until\`(${r.untilKind}형)` },
-  KENNY_ITEMS: { field: null },
+  /* ★2026-08-26 — `KENNY_ITEMS` 도 조건을 가질 수 있게 열었다(지시 `0098` 조건 4ⓔ).
+   *   ⚠️ **셋 중 하나만** 가진다(`spicyOptOut`) — 나머지 둘(과금·광고)은 여전히 **조건 없음**이고,
+   *   그 사실이 「조건 있음 2 / 없음 16」 으로 남는다. ★칸을 열었다고 전부 채워지지 않는다. */
+  KENNY_ITEMS: { field: 'until', of: (r) => r.until, where: (r) => `\`KENNY_ITEMS.until\`(${r.untilKind || '?'}형)` },
   PENDING_VALUE_FLOWS: { field: null },
   TRAITS: { field: null },
   GAPS: { field: 'resolved', of: (r) => r.resolved, where: () => '`GAPS.resolved`' },
@@ -176,12 +196,26 @@ export function conditionSplit(rows = readPendings()) {
     const spec = CONDITION_FIELD[p.registry];
     const raw = RAW_BY_ID.get(p.id);
     const cond = spec.field && raw ? spec.of(raw) : null;
+    /* ★★**조건이 「사건」이면 사람이 판정하고, 「게이트」면 기계가 문다.**
+     *   ⚠️ 사건형은 여기서 못 잰다 — 그 사실을 `gate: null` 로 남긴다(안 재는 것과 못 재는 것을 가른다). */
+    let gate = null;
+    if (cond && raw && typeof raw.untilGate === 'function') {
+      try { gate = raw.untilGate(defaultReadFile); }
+      catch (e) { gate = { ok: false, why: `조건 평가가 터졌다: ${String(e && e.message).slice(0, 80)}` }; }
+    }
     return {
       registry: p.registry, key: p.id, label: p.what,
       hasCondition: Boolean(cond), condition: cond || null,
+      kind: raw && raw.untilKind ? raw.untilKind : null,
+      gate,
       where: cond ? spec.where(raw) : '해제 조건 칸 없음',
     };
   });
+}
+
+/** 파일 읽기 — 조건 평가가 쓴다. 없으면 `null`(★「모르면 터진다」가 아니라 「못 읽었다」를 돌려준다). */
+export function defaultReadFile(rel) {
+  try { return readFileSync(join(ROOT, rel), 'utf8'); } catch { return null; }
 }
 
 /** 등재 원본을 id 로 되찾는다 — `readPendings` 는 원본을 안 실어 준다. */
@@ -213,8 +247,14 @@ if (isMain(import.meta.url)) {
     const withC = split.filter((s) => s.hasCondition);
     console.log(`\n  ── 조건 3ⓓ — 보류 ${split.length}건: **조건이 적힌 것 ${withC.length} · 안 적힌 것 ${split.length - withC.length}** ──`);
     for (const s of split) {
-      console.log(`   ${s.hasCondition ? '✅' : '⬜'} ${s.key.padEnd(26)} ${s.hasCondition ? `조건 「${s.condition}」` : '조건 없음'}  (${s.where})`);
+      console.log(`   ${s.hasCondition ? '✅' : '⬜'} ${s.key.padEnd(26)} ${s.hasCondition ? `조건 「${String(s.condition).slice(0, 90)}」` : '조건 없음'}  (${s.where})`);
+      if (s.gate) {
+        console.log(`        ${s.gate.ok ? '🔓 **충족**' : '🔒 미충족'} — ${s.gate.why}`);
+      }
     }
+    const gated = split.filter((s) => s.gate);
+    console.log(`   ★**기계가 물 수 있는 보류 ${gated.length}건**`
+      + `(그중 충족 ${gated.filter((s) => s.gate.ok).length}) — 나머지는 조건이 **사건**이라 사람이 판정한다.`);
     console.log('\n  ★**조건이 적힌 것도 조건이 「사건」이면 그 사건의 정의가 또 필요하다** — `HOLD` 가 정확히 그 자리다.');
     console.log('  ⚠️ **사유는 조건이 아니다** — 「왜 보류인가」와 「언제 풀리나」는 다른 축이고, 섞으면 사유만 적힌 보류가 조건 있음으로 둔갑한다.\n');
     console.log('  ── 이 재료가 못 보는 것 ──');

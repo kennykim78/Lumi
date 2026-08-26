@@ -347,8 +347,11 @@ test('R5 이력 축은 검토 합에 섞이지 않는다(직교 항등)', { skip
    *   (거부 도착 **닫힘** / 동의 주체 **열림**) · `독립축이라던-것이-타이브레이크였다` **신규 열림**. */
   const withCode = conflictCounts([...rows, ...CODE_CONFLICTS]);
   assert.equal(withCode.total, 51, '컴프 44 + 코드 7');
-  assert.equal(withCode.open, 7, '컴프 열림 4 + 코드 열림 3');
-  assert.equal(withCode.closed, cc.closed + 4, '코드 충돌 4건이 닫혔다(통과 1 + 선정 축 2 + 거부 도착 1)');
+  /* ★2026-08-26(지시 `0098` §2ⓐ) — `집계카드-규칙-미배선` **닫힘** ⇒ 코드 열림 3 → 2, 합 7 → **6**.
+   *   ⚠️ `total` 은 안 준다(51 그대로) — ★**이력은 안 줄어든다**. 닫혀도 칸만 옮긴다. */
+  assert.equal(withCode.open, 6, '컴프 열림 4 + 코드 열림 2');
+  // ★2026-08-26 — `집계카드-규칙-미배선` 이 닫혀 **4 → 5**(통과 1 + 선정 축 2 + 거부 도착 1 + 규칙배선 1).
+  assert.equal(withCode.closed, cc.closed + 5, '코드 충돌 5건이 닫혔다(통과 1 + 선정 축 2 + 거부 도착 1 + 규칙배선 1)');
 });
 
 /**
@@ -472,11 +475,15 @@ test('C3 소멸 조건 — 「충족됐는데 closed:false」를 잡는다(13g�
    *   ⚠️**여기서 닫지 않는다** — 닫는 것은 감독(`§2-d` · 조건 2ⓑ). 대신 `pendingClose` 로
    *   **사유와 회차를 달아** 세고, 이 단언은 **0 이 아니라 그 하나**를 든다.
    *   ★초록으로 덮으면 「닫든지 왜 안 닫는지 적든지」가 사라진다(`0072` 때와 같은 판단). */
+  /* ★★2026-08-26(지시 `0098` §2ⓐ) — **판정이 왔다. 감독이 닫았다** ⇒ 충족 **1 → 0**.
+   *   ★게이트가 조용해진 것은 **덮어서가 아니라 판정이 와서**다
+   *   (`0064`·`0068`·`0072`·`0074` 에 이어 **다섯 번째** 왕복이고, 이번엔 왕복이 **두 회차** 걸렸다:
+   *   `0096` 이 니들을 고쳐 충족을 드러내고 `0098` 이 닫았다). */
   const now = closeWhenAudit(rows, LIVE);
-  assert.deepEqual(now.satisfied.map((s) => s.art), ['engine/board.js'],
+  assert.deepEqual(now.satisfied.map((s) => s.art), [],
     '충족 목록이 달라졌다 — 늘었으면 사유를 달고, 줄었으면 누가 닫은 것이다');
-  assert.deepEqual(now.pendingClose.map((s) => s.art), ['engine/board.js'],
-    '★충족인데 판정 대기 표시가 없으면 게이트가 FAIL 로 낸다(그게 정상이다)');
+  assert.deepEqual(now.pendingClose.map((s) => s.art), [],
+    '★판정이 왔으면 판정 대기도 비어야 한다(대기 칸이 남으면 그게 뚜껑이다)');
   assert.equal(now.problems.length, 0, now.problems.join(' / '));
   assert.equal(now.undeclared, 0, '열린 충돌은 closeWhen 이든 closeWhenNone 이든 반드시 선언한다');
 
@@ -915,9 +922,13 @@ test('X5 뿌리 축 — 개수가 아니라 뿌리로 센다 · 판정 난 뿌�
   /* ★2026-08-22(지시 0074 §1) — 코드 뿌리 **4 → 6**: `거부가-도착하지-않는다`(분할 · 닫힘) ·
    *   `독립축이라던-것이-타이브레이크였다`(신규 · 열림). ⇒ 전체 뿌리 **9 → 11**. */
   assert.equal(withCode.rootCount, 11, '컴프 5 + 코드 6');
-  assert.equal(withCode.openRootCount, 4, '컴프 열림 1 + 코드 열림 3');
+  /* ★2026-08-26 — `집계카드-규칙-미배선` 뿌리가 닫혀 열린 뿌리 4 → **3**.
+   *   ⚠️ `rootCount` 는 11 그대로 — **판정 난 뿌리도 남는다**(이 검사 이름이 그 말이다). */
+  assert.equal(withCode.openRootCount, 3, '컴프 열림 1 + 코드 열림 2');
   // ★**닫힌 뿌리도 장부에 남는다** — 사라지면 「무엇을 닫았는지」가 안 보인다.
-  for (const [r, closedN] of [['엔진-지목카드-프레임미판정', 1], ['지목-선정축-결핍', 2], ['거부가-도착하지-않는다', 1]]) {
+  // ★2026-08-26 — `집계카드-규칙-미배선` 이 **닫힌 뿌리 쪽으로** 옮겨 왔다(지시 0098 §2ⓐ).
+  for (const [r, closedN] of [['엔진-지목카드-프레임미판정', 1], ['지목-선정축-결핍', 2],
+    ['거부가-도착하지-않는다', 1], ['집계카드-규칙-미배선', 1]]) {
     const cr = withCode.roots.find((x) => x.root === r);
     assert.ok(cr && cr.open === 0 && cr.closed === closedN, `${r}: 닫힘 ${closedN} 이어야 한다`);
   }
@@ -927,7 +938,8 @@ test('X5 뿌리 축 — 개수가 아니라 뿌리로 센다 · 판정 난 뿌�
     '거부 축은 닫혔다');
   assert.ok(withCode.roots.some((x) => x.root === '옵트인-주체가-당사자가-아니다' && x.open === 1),
     '★동의 축은 **열려 있다** — 거부 수리가 이걸 닫은 것처럼 읽히면 안 된다');
-  for (const r of ['집계카드-규칙-미배선', '옵트인-주체가-당사자가-아니다', '독립축이라던-것이-타이브레이크였다']) {
+  // ★`집계카드-규칙-미배선` 은 **여기서 뺐다** — 2026-08-26 에 닫혔고 위 닫힘 목록으로 옮겼다.
+  for (const r of ['옵트인-주체가-당사자가-아니다', '독립축이라던-것이-타이브레이크였다']) {
     const cr = withCode.roots.find((x) => x.root === r);
     assert.ok(cr, `${r} 뿌리가 없다`);
     assert.ok(cr.open >= 1, `${r} 는 열려 있어야 한다`);
@@ -1185,9 +1197,12 @@ test('X10-b ★감독 판정이 근거 칸에 남는다 — 수는 안 줄고 �
  * > ★★**검사가 겨눈 이름이 대상이 쓸 수 없는 이름이면, 그 미충족은 관측이 아니다.**
  */
 test('N1 ★★코드 소멸 조건의 심볼은 대상 파일이 **쓸 수 있는 이름**이어야 한다', () => {
+  /* ★2026-08-26 — **닫힌 것도 본다.** 처음엔 `!k.closed` 로 열린 것만 봤는데,
+   *   그 하나를 닫자 **대상이 0 이 되어 이 잠금이 아무것도 안 지키게** 됐다.
+   *   ★**닫힌 니들도 이력으로 남고 다음 사람이 그것을 본뜬다** — 겨눔이 틀린 채로 남으면 안 된다. */
   const rules = CODE_CONFLICTS.flatMap((r) => r.conflicts
-    .filter((k) => !k.closed && k.closeWhen && k.closeWhen.code)
-    .map((k) => ({ art: r.art, ...k.closeWhen.code })));
+    .filter((k) => k.closeWhen && k.closeWhen.code)
+    .map((k) => ({ art: r.art, closed: Boolean(k.closed), ...k.closeWhen.code })));
   assert.ok(rules.length >= 1, '코드 소멸 조건이 0 이면 이 잠금이 아무것도 안 지킨다');
   for (const c of rules) {
     const src = defaultReadFile(c.file);

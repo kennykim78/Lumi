@@ -119,6 +119,53 @@ export const KENNY_ITEMS = Object.freeze([
     where: '(구현 없음 — 검증기 단계에서 생략)',
     what: '광고 정책 **미지정**. 지금은 구현이 없어 화면 영향 0 이지만 **출시 전 지정이 필요하다**',
     route: null, entries: [] },
+  /* ★★2026-08-26 — **조건을 달고 등재한 첫 보류**(지시 `0098` 조건 4ⓔ · Kenny 결정 「보류 유지」).
+   *
+   * `0095` 가 「보류 18건 중 **조건이 적힌 것은 1건뿐**」을 실측으로 냈고 `0091` 이
+   * 「오래 선 보류는 방치다」를 세웠다. ⇒ 이 보류는 **언제 풀리는지**를 달고 들어온다.
+   *
+   * ★★**`until` 이 사건이 아니라 게이트다.** `HOLD` 의 「전체 시스템 및 테스트 완료」는
+   *   **사건**이라 그 사건의 정의가 또 필요했다(그래서 `0095`·`0097` 이 후보를 재고 있다).
+   *   이건 다르다 — **코드가 물 수 있다.** `untilGate()` 가 매 실행 그것을 확인한다.
+   *   ⇒ ★**조건을 게이트로 번역하면 보류가 스스로 풀린다**(`0094 §1` 의 문장이 여기서 실물이 된다).
+   *
+   * ⚠️★**`what`(사유)과 `until`(조건)은 다른 칸이다.** 사유만 두툼하게 적고 조건 칸을 비우면
+   *   그건 **조건 없는 보류**다(`0095 §D-2` · `hold-gate-material` `H5` 가 뮤테이션으로 잡는다). */
+  { key: 'spicyOptOut', source: 'Kenny 지목', kind: '보류 유지',
+    /* ★**출시를 막지 않는다** — 「정책 미지정」이 아니라 **일부러 미룬 기능**이다.
+     *   ⚠️ 보류 장부(`pending-audit`)에는 그대로 있다 — **차단과 보류는 다른 축이다.** */
+    blocking: false,
+    where: '컴프 `5a`·`5a-2` 매운맛 블록의 버튼 둘(「좋아요, 같이 할게요」·「나는 빼 주세요」) — **미구현**',
+    what: '개인 옵트아웃이 **후보 풀을 줄여 사실상 지목을 만든다**(`0076`). '
+      + '5명 중 4명이 빼면 **남은 1명만 대상**이 되고 그건 지목이다 — 여집합 규칙의 사촌이다. '
+      + '⚠️ **고지(말)는 2026-08-26 에 그렸다**(지시 0098 조건 3) — 보류인 것은 **옵트아웃(상태)** 뿐이다',
+    untilKind: '게이트',
+    until: '여집합 하한이 **후보 풀에도** 설 때 — 남은 후보 < 2 면 1인 지목 카드를 안 내고, '
+      + '`villain` 은 페어라 남은 후보 < 4 면 안 낸다. 그 규칙이 **엔진에 서고**(`engine/`), '
+      + '`engine/board.js` 가 **부르고**, 잠금이 있을 것',
+    /**
+     * ★**기계가 무는 조건.** 오늘은 **미충족**이고, 그 사실이 매 실행 찍힌다.
+     * ⚠️ 지금 규칙은 `tools/aggregate-card-rule.mjs canShowPointingCard` 에 있다 —
+     *   **`engine/` 은 불변 #1 로 `tools/` 를 못 수입한다.** 즉 지금 자리로는 **부를 수 없다.**
+     *   ★이 회차가 닫은 집계 카드와 **똑같은 형태**다(`0082` 가 수 판정을 `engine/aggregate.js` 로
+     *   옮겨서 풀었다). ⇒ 같은 처방이 이 자리에도 남아 있다.
+     * @param {(p:string)=>(string|null)} readFile
+     */
+    untilGate(readFile) {
+      const eng = readFile('engine/aggregate.js');
+      const board = readFile('engine/board.js');
+      if (eng == null || board == null) return { ok: false, why: '엔진 파일을 못 읽었다 — 판정 불가' };
+      const hasRule = /export function pointingVerdict\b/.test(eng);
+      const called = /\bpointingVerdict\s*\(/.test(board);
+      if (!hasRule) {
+        return { ok: false,
+          why: '`engine/aggregate.js` 에 후보 풀 하한(`pointingVerdict`)이 **없다** — '
+            + '규칙은 `tools/aggregate-card-rule.mjs canShowPointingCard` 에 있고 `engine/` 이 그것을 못 수입한다' };
+      }
+      if (!called) return { ok: false, why: '`engine/board.js` 가 `pointingVerdict` 를 **안 부른다**' };
+      return { ok: true, why: '엔진에 규칙이 서고 `engine/board.js` 가 부른다' };
+    },
+  },
 ]);
 
 /**
@@ -196,7 +243,14 @@ export function scanBlockers() {
   for (const b of out) b.source = '토큰';
   // ★Kenny 지목 2건을 **같은 목록에 넣되 출처로 갈라 센다**(조건 1ⓑ).
   //   토큰이 없어 코드가 못 찾는 자리라 **손으로 적는 유일한 예외**이고, 지시가 명시한 둘뿐이다.
+  /* ★★2026-08-26(지시 `0098` 조건 4ⓔ) — **등재는 늘었는데 차단은 안 늘린다.**
+   *   `kenny:spicyOptOut` 은 **정책 미지정**이 아니라 **일부러 미룬 기능**이다(Kenny 「보류 유지」).
+   *   ⇒ `blocking: false` 인 항목은 출시 차단 목록에 **안 넣는다.**
+   *   ★안 그러면 「출시 차단 N건이 전부 보류 범위 안」이라는 **순환 근거의 수가 흐려진다**
+   *   (`0097` 발견 ③ — 그 수는 `heldScopeCoverage` 가 든다).
+   *   ⚠️ **보류 장부에는 그대로 있다** — `pending-audit` 는 `KENNY_ITEMS` 전건을 센다(19건). */
   for (const k of KENNY_ITEMS) {
+    if (k.blocking === false) continue;
     out.push({ locale: '—', key: k.key, doc: null, kind: k.kind, source: k.source,
       excerpt: k.what, route: k.route, entries: k.entries, where: k.where });
   }

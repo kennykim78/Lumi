@@ -78,9 +78,40 @@ test('H7 ★구조는 절대수로 든다 — 퍼센트는 일부러 안 잠근�
   assert.equal(cs.length, 5, '후보가 늘거나 줄면 보고의 표와 어긋난다 — 사유를 적고 이 수를 옮겨라');
   assert.equal(cs.filter((c) => c.circular).length, 1, '순환은 하나다(`--release`)');
   const split = conditionSplit();
-  assert.equal(split.length, 18, '2026-08-26 실측 — 보류 18건');
-  assert.equal(split.filter((s) => s.hasCondition).length, 1,
-    '★조건이 적힌 보류는 `HOLD` 하나다 — 늘었으면 그게 이 회차의 성과이고, 줄었으면 누가 지운 것이다');
+  /* ★2026-08-26(지시 `0098` 조건 4ⓔ) — **18 → 19**(Kenny 「보류 유지」 결정을 등재했다) ·
+   *   **조건 있음 1 → 2**. ★그게 이 회차의 성과다 — `0091`(오래 선 보류는 방치다)과
+   *   `0095`(조건이 적힌 것은 1건뿐)가 가리키던 자리를 하나 메웠다. */
+  assert.equal(split.length, 19, '2026-08-26 실측 — 보류 19건(`kenny:spicyOptOut` 추가)');
+  assert.equal(split.filter((s) => s.hasCondition).length, 2,
+    '★조건이 적힌 보류 — `HOLD`(사건) + `kenny:spicyOptOut`(게이트)');
+});
+
+test('H9 ★★조건이 **게이트**인 보류 — 기계가 문다(사건형과 다른 축)', () => {
+  const s = conditionSplit().find((x) => x.key === 'kenny:spicyOptOut');
+  assert.ok(s, '★Kenny 결정(보류 유지)을 등재 안 했다 — 결정이 회차 문서에만 살면 다음 회차가 못 본다');
+  assert.equal(s.kind, '게이트', '`until` 이 사건이면 기계가 못 문다');
+  assert.ok(s.gate, '게이트형인데 평가가 없다');
+  assert.equal(typeof s.gate.ok, 'boolean');
+  assert.ok(s.gate.why && s.gate.why.length > 10, '★미충족이면 **무엇이 없어서**인지가 있어야 다음 사람이 안다');
+  // 오늘은 **미충족**이다 — 충족으로 뒤집히면 그건 일이 끝났다는 뜻이고, 그때 이 단언을 옮긴다.
+  assert.equal(s.gate.ok, false,
+    '★게이트가 충족됐다 — 후보 풀 하한이 엔진에 섰다는 뜻이니 이 보류를 감독에게 올려라');
+  // 대조군 — `HOLD` 는 **사건형**이라 게이트가 없다(둘을 같은 칸에 넣지 않는다).
+  const hold = conditionSplit().find((x) => x.key === 'hold:policy');
+  assert.equal(hold.kind, '사건');
+  assert.equal(hold.gate, null, '사건형을 기계가 문 것처럼 적으면 그게 거짓이다');
+});
+
+test('H10 ★★사유를 조건으로 세지 않는다 — 뮤테이션(조건 4ⓔ 가 확인하라고 한 것)', () => {
+  /* 사유(`what`)만 아주 길게 적고 `until` 을 비운 가짜 Kenny 항목을 넣어 본다.
+   *   ★「조건 있음」으로 세면 **사유만 적힌 보류가 조건 있음으로 둔갑**한다(`0095 §D-2`). */
+  const fake = [{ registry: 'KENNY_ITEMS', id: 'kenny:가짜', what: 'x'.repeat(300) }];
+  const [r] = conditionSplit(fake);
+  assert.equal(r.hasCondition, false, '사유를 조건으로 셌다');
+  assert.equal(r.gate, null);
+  // 대조군 — `until` 을 채우면 조건 있음이 된다(잣대가 죽어 있지 않다).
+  const real = conditionSplit().find((x) => x.key === 'kenny:spicyOptOut');
+  assert.equal(real.hasCondition, true);
 });
 
 test('H8 ★★새 등재가 늘면 조용히 「조건 없음」이 되지 않는다 — 터진다', () => {
