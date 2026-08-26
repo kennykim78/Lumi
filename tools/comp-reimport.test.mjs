@@ -200,10 +200,11 @@ test('R7 회계 — 현 정본을 재면 아트보드·노드 수가 실측과 �
    *   ⚠️ 첫 판정은 **71 → 71 · 노드 1426** 이었다 — `ARTBOARD_ID_RE` 가 하이픈 id 를 못 봤고,
    *   `measure()` 가 **아트보드를 순회하며** 노드를 세므로 **두 수가 같이 틀렸다.**
    *   ★**한 문법이 좁으면 그 문법을 쓰는 모든 수가 같이 틀린다.** */
+  /* ★2026-08-26(RC16+RC17) — 448,426 → **456,841**(+8,415) · ★**아트보드 73 → 74**(`5a-2` 신규) ·
+   *   노드 1457 → **1484**. 아트보드가 움직인 **두 번째** 도착이다(71→73 이 첫 번째). */
   const m = measure(readFileSync(CANON_PATH, 'utf8'));
-  assert.equal(m.arts, 73);
-  // ★2026-08-25 RC15 재임포트 — 「늦게 자는」 → 「불 기운」(문구만 · −22 B).
-  assert.equal(m.bytes, 448426);
-  assert.equal(m.nodes, 1457);
+  assert.equal(m.arts, 74);
+  assert.equal(m.bytes, 456841);
+  assert.equal(m.nodes, 1484);
   assert.match(m.sha, /^[0-9a-f]{64}$/);
 });

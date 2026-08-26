@@ -52,10 +52,10 @@ function mutate(src, fn, why) {
 /* ★★2026-08-22 — **아트보드 수가 처음 움직였다: 71 → 73**(RC13 재임포트 · `5b-2` 예측 · **`14c-2` 예측 밖**).
  *   ⚠️ 첫 판정은 **71 → 71** 이었다 — `ARTBOARD_ID_RE` 가 **하이픈 id 를 못 봤다**(문법이 두 번째로 좁았다).
  *   ★그래서 아래 절대수들이 한꺼번에 움직인다. **수를 박아 둔 자리가 이렇게 드러난다.** */
-test('베이스라인 — 아트보드 73 · FAIL 0 · 상태 개수 절대수', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+test('베이스라인 — 아트보드 74 · FAIL 0 · 상태 개수 절대수', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
   const { rows, fails } = matrix(LIVE);
   assert.equal(fails.length, 0, `기준선 FAIL: ${fails.join(' / ')}`);
-  assert.equal(rows.length, 73);
+  assert.equal(rows.length, 74);   // ★2026-08-26 — 73 → 74(`5a-2` 도착 · RC16 ①)
   const c = counts(rows);
   // 2026-08-10 델타: 13d 가 E버킷 → 미이식(DW-2R R1 W3 C2 — 컴포넌트/토큰/콘텐츠 착지).
   //   미이식 16→17 · 미구현 21→20.
@@ -77,7 +77,10 @@ test('베이스라인 — 아트보드 73 · FAIL 0 · 상태 개수 절대수',
      *   ⇒ **미구현 16→15 · 구현됨(선언) 0→1.** ★**미러가 아니라 선언으로 `구현됨` 이 된 첫 행**이다
      *   (`0040` 이 이 칸을 가른 뒤 **처음으로 오른쪽에 값이 들어왔다** — `value-slots` 의
      *   `ART_STATUS:구현됨(선언)` 이 「미도착」이던 자리이고, 도착하자 `V2` 가 울었다). */
-    { '구현됨(미러)': 32, '구현됨(선언)': 1, 미이식: 23, 미구현: 15, superseded: 1, 비화면: 1 },
+    /* ★2026-08-26 도착 1장(RC16 ①) — `5a-2` **미이식**(기반 7/21 · 돌려쓰기 고유 4가 미구현 본체).
+     *   ⇒ 미이식 23→24 · 아트보드 73→74. ★**`미구현` 으로 적었다가 선언 부패 FAIL 이 강제로 고쳤다**
+     *   (제품이 이 장 문구 6건을 그린다 · 상한 2) — `5b-2`·E버킷에 이어 **세 번째 같은 경로**다. */
+    { '구현됨(미러)': 32, '구현됨(선언)': 1, 미이식: 24, 미구현: 15, superseded: 1, 비화면: 1 },
   );
   assert.equal(c['구현됨(미러)'] + c['구현됨(선언)'], 33,
     '★합이 32 → 33 — 갈린 칸이 아니라 **새 구현이 하나 늘어서**다(`14c-2`)');
@@ -182,16 +185,18 @@ test('M9 배지 id 문법 — 끝자리 숫자를 포함한다(8c2 실사고)', 
   // ★2026-08-22 — **하이픈 파생 id** 도 같은 이유로 잡아야 한다(문법이 좁았던 **두 번째** 실물).
   assert.ok(rows.some((r) => r.art === '5b-2'), '5b-2 행이 없다 — 하이픈 문법이 좁아졌다');
   assert.ok(rows.some((r) => r.art === '14c-2'), '14c-2 행이 없다 — 하이픈 문법이 좁아졌다');
-  assert.equal(rows.length, 73);
+  // ★2026-08-26 — `5a-2` 가 **세 번째 하이픈 파생 id** 다. 같은 문법이 세 번 쓰였다.
+  assert.ok(rows.some((r) => r.art === '5a-2'), '5a-2 행이 없다 — 하이픈 문법이 좁아졌다');
+  assert.equal(rows.length, 74);
 });
 
 /** 항등 기준선 — 세 계수가 같고, id 없는 배지형은 등재된 1건뿐. */
-test('항등 베이스라인 — 배지(id) = span id = 문법 = 73 · 미등재 배지형 0', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+test('항등 베이스라인 — 배지(id) = span id = 문법 = 74 · 미등재 배지형 0', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
   const bi = badgeIdentity(LIVE);
   /* ★★**항등이 깨진 자리에 새 아트보드가 있었다.** 문법을 넓히기 전엔 span id **73** ↔ 문법 **71** 이었고,
    *   그 **2 의 차이가 곧 `5b-2`·`14c-2`** 다. 이 항등 검사가 **이번에도 제 일을 했다** —
    *   도구는 「`5b-2` 가 없다」고 단정했지만 **이 축은 「두 수가 다르다」고 정확히 말했다.** */
-  assert.deepEqual([bi.withId, bi.spanIds, bi.matched], [73, 73, 73]);
+  assert.deepEqual([bi.withId, bi.spanIds, bi.matched], [74, 74, 74]);   // ★2026-08-26 73 → 74
   assert.deepEqual(bi.noId, ['상태']);          // 14i 빈 상태 칩 1건(등재됨)
   assert.deepEqual(bi.problems, []);
 });
@@ -200,8 +205,8 @@ test('항등 베이스라인 — 배지(id) = span id = 문법 = 73 · 미등재
 test('M10 배지가 span 밖으로 나감 → 항등 FAIL(방향 표시)', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
   const injected = '<div id="16a" style="font-family:ui-monospace,Menlo,monospace;border-radius:999px;">16a</div>' + LIVE;
   const bi = badgeIdentity(injected);
-  assert.equal(bi.withId, 74);      // 73 + 주입 1
-  assert.equal(bi.spanIds, 73);
+  assert.equal(bi.withId, 75);      // 74 + 주입 1
+  assert.equal(bi.spanIds, 74);
   assert.ok(bi.problems.some((p) => p.includes('밖에서 그린')), bi.problems.join(' / '));
 });
 
@@ -216,8 +221,8 @@ test('M11 미등재 배지형 요소 → FAIL', { skip: LIVE_MISSING && '컴프 
 test('M12 문법 밖 span id → 문법이 좁다 FAIL', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
   const injected = '<span id="8cx" style="font-family:ui-monospace,Menlo,monospace;border-radius:999px;">8c·x</span>' + LIVE;
   const bi = badgeIdentity(injected);
-  assert.equal(bi.spanIds, 74);     // 73 + 주입 1
-  assert.equal(bi.matched, 73);     // 주입한 것은 문법 밖이라 안 잡힌다 — 그게 이 검사의 요지다
+  assert.equal(bi.spanIds, 75);     // 74 + 주입 1
+  assert.equal(bi.matched, 74);     // 주입한 것은 문법 밖이라 안 잡힌다 — 그게 이 검사의 요지다
   assert.ok(bi.problems.some((p) => p.includes('문법이 좁다')), bi.problems.join(' / '));
 });
 
@@ -230,7 +235,7 @@ test('R1 계약 검토 — 합이 아트보드 수와 같다(항등)', { skip: L
   const rc = reviewCounts(rows);
   const sum = REVIEWS.reduce((n, k) => n + rc[k], 0);
   assert.equal(sum, rows.length);
-  assert.equal(rows.length, 73);   // ★2026-08-22 — 71 → 73(`5b-2`·`14c-2` 도착)
+  assert.equal(rows.length, 74);   // ★2026-08-26 — 73 → 74(`5a-2`) · 앞서 71 → 73(`5b-2`·`14c-2`)
 });
 
 test('R2 기본값은 미검토 — 선언 없는 아트보드는 전부 미검토', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
@@ -251,7 +256,9 @@ test('R2 기본값은 미검토 — 선언 없는 아트보드는 전부 미검�
   assert.deepEqual(Object.keys(ART_REVIEW),
     ['13d', '13f', '13g', '13a', '13b', '13c', '13e', '14a', '14b', '14c', '14e', '14f', '14g']);
   // ★2026-08-22 — 73장 중 검토됨 12 는 그대로(`5b-2`·`14c-2` 는 도착만 했고 **읽지 않았다**) ⇒ 미검토 61.
-  assert.equal(reviewCounts(rows)['미검토'], 73 - 12, '선언 13 중 `14e` 는 미검토라 검토됨은 여전히 12');
+  // ★2026-08-26 — `5a-2` 도 **도착만 했고 계약 검토는 안 했다** ⇒ 74 − 12 = 미검토 62.
+  //   ⚠️ 「도착했으니 읽은 것」으로 자동 승격하지 않는다 — 읽지 않은 것을 읽었다고 적으면 그게 거짓말이다.
+  assert.equal(reviewCounts(rows)['미검토'], 74 - 12, '선언 13 중 `14e` 는 미검토라 검토됨은 여전히 12');
   assert.equal(ART_REVIEW['14e'].review, '미검토');
   assert.ok(ART_REVIEW['14e'].partialRead, '★부분 판독은 **무엇을 읽었는지** 적어야 등재가 정직해진다');
   assert.equal(reviewCounts(rows)['충돌'], 5, '검토됨 중 5장이 충돌 — 통과와 갈라 센다');

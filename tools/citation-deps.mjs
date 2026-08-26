@@ -263,7 +263,11 @@ export async function rootCitationSpan() {
  */
 export const ARRIVAL_MARKERS = Object.freeze([
   { s: '한여름 불꽃', kind: '캐릭터명', why: '`13k` 이 취향 2픽으로 **만들어 내는** 이름 — 「이 이름으로 케미 보드에 올라가요」' },
-  { s: '4B2K', kind: '방 코드', why: '`14h` 로스터 머리의 방 식별자' },
+  /* ★★2026-08-26(RC16 ②) — **컴프의 방 코드가 `4B2K` → `482619` 로 바뀌었다**(6자리 통일 ·
+   *   `5a` 입력 필드는 **원래부터 6자리**였고 `api/room.php` 도 6자리 숫자였다 — 어긋나 있던 것은 `14h` 뿐).
+   *   ⚠️ 이 니들은 **컴프 값의 사본**이라 값이 바뀌면 썩는다 — 이번에 `D9` 가 그것을 잡았다.
+   *   ★**사본이 썩는 것은 결함 발견이 아니라 잣대가 낡은 것이다** — 값을 옮겨 적고 사유를 남긴다. */
+  { s: '482619', kind: '방 코드', why: '`14h` 로스터 머리의 방 식별자(RC16 ②로 6자리 통일 · 옛 값 `4B2K`)' },
   { s: '🔥 생일', kind: '소스 배지', why: '`13j` 의 4소스 중 하나가 로스터에 붙은 형태' },
   { s: '🐯 띠', kind: '소스 배지', why: '위와 같다' },
   { s: '🌸 취향', kind: '소스 배지', why: '위와 같다' },
@@ -310,7 +314,10 @@ export function arrivalSweep() {
   const loose = new Set(audit().names);
   const has = (id, str) => (linesOf.get(id) || []).some((l) => l.includes(str));
   const badgeIds = ids.filter((id) => ARRIVAL_MARKERS.filter((m) => m.kind === '소스 배지').some((m) => has(id, m.s)));
-  const codeIds = ids.filter((id) => has(id, '4B2K'));
+  /* ★★2026-08-26 — 여기 `'4B2K'` 가 **리터럴로 한 번 더** 박혀 있었다(`ARRIVAL_MARKERS` 와 **같은 값 두 곳**).
+   *   RC16 이 값을 바꾸자 등재는 고쳐도 **이 줄이 조용히 0 을 냈다** — ★**사본은 한 곳에서 판다.**
+   *   ⇒ 배지와 같은 방식으로 **등재에서 파생**한다. 값이 또 바뀌어도 여기는 안 고친다. */
+  const codeIds = ids.filter((id) => ARRIVAL_MARKERS.filter((m) => m.kind === '방 코드').some((m) => has(id, m.s)));
   // ★합류 체계가 그 화면에 **서 있나** — 도착 판정의 기계 잣대.
   const systemIds = new Set([...badgeIds, ...codeIds]);
 
