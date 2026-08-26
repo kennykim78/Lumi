@@ -591,6 +591,10 @@
       "pass": "Chuyền tay máy này",
       "passHint": "Đang ngồi cùng một chỗ"
     },
+    "spicy": {
+      "title": "Phòng này dùng thẻ vị cay",
+      "body": "Có xen vài câu hỏi hơi tinh nghịch. Nếu bạn xin rút thì riêng bạn chỉ nhận thẻ nhẹ nhàng — phòng vẫn giữ nguyên."
+    },
     "pass": {
       "intro": "Lần lượt từng người nhập · Người sau không thấy giá trị đã nhập",
       "localOnly": "Chỉ lưu trên máy này và sẽ xoá khi ván kết thúc",

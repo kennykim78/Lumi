@@ -590,11 +590,18 @@ function renderJoinedParty(root, roomId) {
  */
 let _passMode = 'code';
 let _passOrdinal = 2;   // 「(N번째 사람)」 — 호스트가 1번이므로 돌려 쓰기의 첫 손님은 2번째다
+/**
+ * ★**방이 매운맛인가** — 고지를 낼지 정하는 유일한 입력(2026-08-26 · 지시 `0098` 조건 3).
+ *   ⚠️ **모듈 변수**다(저장소 0 · 판이 끝나면 같이 사라진다 · `resetPassState` 가 함께 지운다).
+ *   ⚠️ 서버에 **보내는 것이 없다** — `getRoom` 한 번 **읽을** 뿐이다(조건 3ⓒ 「서버 0」의 뜻).
+ */
+let _roomSpicy = false;
 
 /** 판이 끝나거나 폼을 떠날 때 — ★잔여 0. 테스트가 이 함수를 부른다. */
 export function resetPassState() {
   _passMode = 'code';
   _passOrdinal = 2;
+  _roomSpicy = false;   // ★고지 상태도 판과 함께 사라진다(잔여 0)
 }
 
 /** 지금 상태(읽기 전용) — 테스트가 「어디에 사는가」를 확인할 수 있게. */
@@ -630,7 +637,7 @@ function renderForm(root, roomId) {
     // ★`pass` 는 코드 필드 자체가 없다 — 세그먼트는 **딥링크로 방을 아는 때만** 뜬다
     //   (코드도 모르는데 「이 기기를 돌려 쓰기」를 고르면 넣을 방이 없다).
     { showCodeInput: !roomId, max: todayStr(),
-      mode: _passMode, showModes: !!roomId, ordinal: _passOrdinal },
+      mode: _passMode, showModes: !!roomId, ordinal: _passOrdinal, spicy: _roomSpicy },
     {
       onMode: (m) => {
         if (m === _passMode) return;
@@ -679,6 +686,18 @@ function renderForm(root, roomId) {
   );
   void form;
   root.replaceChildren(wrap);
+
+  /* ★매운맛 고지 — 방 상태를 **한 번 읽어** 참이면 다시 그린다(조건 3).
+   *   ⚠️ 폼을 **먼저 띄우고** 나서 읽는다 — 앞 단계를 늘리지 않기 위해서다(빈 화면 대기 0).
+   *   ⚠️ 이미 참이면 다시 안 그린다(무한 재렌더 가드). 실패하면 **조용히 그대로**다 — 고지를
+   *   못 낸 것이 합류를 막을 이유는 없다(그 판단을 여기 적어 둔다). */
+  if (roomId && !_roomSpicy) {
+    getRoom(roomId).then((room) => {
+      if (!room || isError(room) || room.closeFriends !== true) return;
+      _roomSpicy = true;
+      renderForm(root, roomId);
+    }).catch(() => {});
+  }
 }
 
 /** upgrade 에러코드 → 사용자 메시지 키(원인 구분). 그 외 complete.failed. */

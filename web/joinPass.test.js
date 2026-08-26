@@ -136,6 +136,22 @@ test('P2b ★★방을 모르면 세그먼트를 안 낸다 — 고르면 넣을
   assert.ok(/data-role="modes"/.test(known));
 });
 
+test('P2c ★★매운맛 고지 — **두 방식 모두**에 뜨고, 옵트아웃 버튼은 **안 그린다**', () => {
+  /* 지시 0098 조건 3. ★고지는 **말**이고 옵트아웃은 **상태**다 — 이번 것은 말뿐이다.
+   *   Kenny 결정(2026-08-26) = 개인 옵트아웃 **보류 유지** ⇒ 버튼 둘은 안 만든다.
+   *   ⚠️**죽은 버튼도 안 그린다**(`design.md §10` 무반응 탭 금지) — 그래서 4문구가 아니라 **2문구**다. */
+  for (const mode of ['code', 'pass']) {
+    const on = joinFormHtml({ mode, showModes: true, spicy: true, ordinal: 2 });
+    assert.ok(on.includes(tr('join.spicy.title')), `${mode}: 고지 제목이 없다`);
+    assert.ok(on.includes(tr('join.spicy.body')), `${mode}: 고지 본문이 없다`);
+    assert.equal(on.includes('좋아요, 같이 할게요'), false, `${mode}: ★옵트아웃 버튼을 그렸다`);
+    assert.equal(on.includes('나는 빼 주세요'), false, `${mode}: ★옵트아웃 버튼을 그렸다`);
+  }
+  // 매운맛이 아닌 방에는 안 뜬다 — 「이 방은 …」이라 방을 알아야 참이 된다.
+  const off = joinFormHtml({ mode: 'code', showModes: true });
+  assert.equal(off.includes(tr('join.spicy.title')), false);
+});
+
 test('P3 ★순번은 **틀**이다 — 리터럴 「2번째」를 박지 않는다', () => {
   const two = joinFormHtml({ mode: 'pass', ordinal: 2 });
   const five = joinFormHtml({ mode: 'pass', ordinal: 5 });

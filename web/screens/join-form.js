@@ -145,6 +145,20 @@ export function joinFormHtml(ctx) {
               <input data-role="nick" autocomplete="off" aria-label="${esc(t('birth.nickname'))}" placeholder="${esc(t('birth.nicknameShort'))}" style="width:100%;border:none;background:transparent;font-size:16px;color:var(--color-text);outline:none;">
             </div>
           </div>
+          ${
+  /* ★★2026-08-26(지시 `0098` 조건 3) — **매운맛 고지**. 정본 `5a`·`5a-2` 둘 다에 있다.
+   *   ⚠️★**고지만이다.** 컴프의 블록에는 「좋아요, 같이 할게요」·「나는 빼 주세요」 **버튼 둘**이
+   *   더 있는데, 그건 **개인 옵트아웃 컨트롤**이고 Kenny 가 **「보류 유지」로 결정**했다(2026-08-26).
+   *   ★**말은 렌더링뿐이고 옵트아웃은 멤버 단위 상태다** — 발주 `0098 §2②` 가 가른 그 둘이다.
+   *   ⇒ 안 만든다. 그리고 **죽은 버튼도 안 그린다**(`design.md §10` 무반응 탭 금지).
+   * ⚠️ 방이 매운맛일 때만 뜬다(`ctx.spicy`) — 「이 방은 …」이라 **방을 알아야** 참이 된다. */
+  c.spicy
+    ? `<div style="background:var(--color-surface);border-radius:18px;padding:16px 20px;display:flex;flex-direction:column;gap:8px;">
+            <span style="font-size:14.5px;font-weight:700;letter-spacing:-0.01em;">${t('join.spicy.title')}</span>
+            <div style="font-size:13px;color:var(--color-text-muted);line-height:1.6;">${t('join.spicy.body')}</div>
+          </div>`
+    : ''
+}
           <div style="display:flex;flex-direction:column;gap:14px;margin-top:4px;">
             <div data-role="note" style="font-size:12px;color:var(--token-caution-fg);text-align:center;" hidden></div>
             <div style="font-size:12px;color:var(--color-text-faint);text-align:center;">${t('join.privacyNote')}</div>

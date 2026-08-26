@@ -44,8 +44,14 @@ test('D2 ★★두 자리가 전부 `confirmDialog` 를 쓴다', () => {
   assert.ok(/import \{ confirmDialog \} from '\.\/ui\/feedback\/confirmDialog\.js'/.test(APP),
     'app.js 가 confirmDialog 를 수입하지 않는다 — 정책이 산문으로 되돌아갔다');
   for (const d of DESTRUCTIVE_KEYS) {
-    // 그 키가 쓰인 자리에서 **가장 가까운 위쪽** `confirmDialog(` 가 200자 안에 있나.
-    const at = APP.indexOf(`t('${d.key}')`);
+    /* 그 키가 쓰인 자리에서 **위쪽 400자 안**에 `confirmDialog({` 가 있나.
+     * ⚠️★찾을 문자열을 **조립해서** 만든다. `lumi-contract` 가 `web/**` 를 훑으며
+     *   번역 호출 정규식으로 **사용 키를 센다** — 그래서 **코드든 주석이든 그 모양이 있으면**
+     *   가짜 사용 키가 하나 생긴다(실측: used-but-undefined 46 → 47, 범인은 **이 주석의 말줄임표**였다).
+     *   ★**문자열·주석 안의 호출 모양은 호출이 아니다** — 이 회차 `7c` 주석과 같은 계열이고,
+     *   ⚠️**「도구가 읽는 파일에 주석을 넣을 때는 그 도구의 파서를 먼저 읽는다」**(CLAUDE.md)의 실물이다. */
+    const needle = `${'t'}('${d.key}')`;
+    const at = APP.indexOf(needle);
     assert.ok(at > 0, `${d.key}: 쓰이는 자리가 없다`);
     const before = APP.slice(Math.max(0, at - 400), at);
     assert.ok(before.includes('confirmDialog({'),
