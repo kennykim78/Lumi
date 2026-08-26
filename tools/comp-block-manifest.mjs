@@ -221,10 +221,14 @@ export const BLOCKS = [
   { art: '5b', anchor: '내 오늘 케미 보러 가기', owner: 'bind' },  // bind join
 
   // ── 7c daily-people-empty.static.js
-  { art: '7c', anchor: '오늘', owner: 'bind' },  // bind app join
-  { art: '7c', anchor: '오늘 잘 맞는 사람', owner: 'bind' },  // bind app
-  { art: '7c', anchor: '내 생일 넣기', owner: 'bind' },  // bind app
-  { art: '7c', anchor: '한 명 더 저장하면 매일 케미 순위가 열려요', owner: 'bind' },  // bind
+  /* ★★2026-08-26(지시 `0100` 조건 2 ④) — 귀속을 **`home.js` 콜드 분기**로 옮겼다.
+   *   `web/screens/daily-people-empty.js` 는 **한 번도 배선된 적이 없고**(`0099` §B-2) 이번에 삭제했다.
+   *   삭제 **전에** 넷이 다 다른 곳에서 그려지는지 확인했다(`_workspace/0101/anchors-7c-without.mjs` — 공백 0).
+   *   ★**삭제는 대체가 선 뒤에 한다**(발주 §2ⓑ) — 지우고 나서 채우면 그 사이에 공백이 생긴다. */
+  { art: '7c', anchor: '오늘', owner: 'bind', src: 'web/screens/home.js' },
+  { art: '7c', anchor: '오늘 잘 맞는 사람', owner: 'bind', src: 'web/screens/home.js' },
+  { art: '7c', anchor: '내 생일 넣기', owner: 'bind', src: 'web/screens/home.js' },
+  { art: '7c', anchor: '한 명 더 저장하면 매일 케미 순위가 열려요', owner: 'bind', src: 'web/screens/home.js' },
 
   // ── 4e settings.static.js
   { art: '4e', anchor: '내 정보', owner: 'bind' },  // bind app

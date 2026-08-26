@@ -259,7 +259,14 @@ export function homeHtml(ctx) {
       `<div style="display:flex;gap:12px;overflow-x:auto;padding:2px 0 6px;">${people
         .map(dailyCard)
         .join('')}</div>`
-    : `<div style="font-size:16px;font-weight:600;padding:0 2px;">${t('dailyPeople.title')}</div>` +
+    /* ★★2026-08-26(지시 `0100` 조건 2 ①) — **콜드일 때의 제목은 컴프 `7c` 것을 쓴다.**
+     *   따뜻할 때는 `dailyPeople.title`(「오늘의 사람」)이고, 콜드(저장 0~1명)일 때 컴프 `7c` 는
+     *   **「오늘 잘 맞는 사람」**(`people.todayTitle`)이라 적었다 — 아직 사람이 없으니 「오늘의 사람」이
+     *   가리킬 것이 없고, 컴프는 **무엇이 열릴지**를 말한다.
+     *   ⚠️★**줄을 더하지 않고 바꿨다.** 발주는 「넣어라」였지만 이 자리엔 이미 제목이 있어서
+     *   더하면 **한 카드에 제목이 둘**이 된다(`오늘의 사람` + `오늘 잘 맞는 사람`).
+     *   ⇒ 콜드 분기 **한 줄만** 바뀐다(조건 2ⓒ 「넓게 건드리지 마라」). */
+    : `<div style="font-size:16px;font-weight:600;padding:0 2px;">${t('people.todayTitle')}</div>` +
       '<div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;">' +
       coldPeopleIllustration() +
       `<div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${coldHeadline(c)}<br><span style="font-size:12.5px;color:var(--color-text-faint);">${coldSubline(c)}</span></div>` +

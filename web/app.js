@@ -873,13 +873,13 @@ async function buildHomeDailyPeople(people, self) {
  *   폐기 캐시 키: `todaymatch:${sortedIds}:${date}`(memo · 세션 한정 · 영속 저장 없음).
  *   고아 i18n: `people.todayNone`(ko/vi 동시 제거).
  *
- * ⚠️★**2026-08-26 정정**(지시 `0098` 조건 2ⓑ) — 옛 문장은 「`people.todayTitle`·`people.todayScore` 는
- *   **daily-people-empty.js**·renderHome recentMeetup 이 계속 사용 → 존치」였다.
- *   실측: **`web/screens/daily-people-empty.js` 는 어느 진입에서도 수입되지 않는다**
+ * ⚠️★**2026-08-26 정정 → 처분 완료**(지시 `0098` 조건 2ⓑ → `0100` 조건 2).
+ *   옛 문장은 「`people.todayTitle`·`people.todayScore` 는 **daily-people-empty.js**·renderHome
+ *   recentMeetup 이 계속 사용 → 존치」였다. 실측: 그 모듈은 **어느 진입에서도 수입되지 않았고**
  *   (`git log -S "daily-people-empty" -- web/app.js` = `17b0933` 한 건이고 그것도 **이 주석**이다 —
- *   ★**끊긴 적이 없다. 안 이어졌다.**) ⇒ 그 모듈이 키를 「쓴다」는 것은 **렌더가 아니다.**
- *   · `people.todayScore` — **살아 있다**(`web/app.js:691` `scoreLabel` · `home.js` 가 받는다).
- *   · `people.todayTitle` — **안 불리는 모듈 하나만 쓴다.** 존치 근거가 공허하다(감독 처분 대기).
+ *   ★**끊긴 적이 없다. 안 이어졌다.**) 2026-08-26 에 **삭제**했다.
+ *   · `people.todayScore` — **살아 있다**(`scoreLabel` · `home.js` 가 받는다).
+ *   · `people.todayTitle` — 이제 **`home.js` 콜드 분기의 제목**이다(컴프 `7c` 것).
  *   ★**「그 키를 쓰는 파일이 있다」와 「그 키가 화면에 뜬다」는 다른 축이다.** */
 
 /* ── 도메인 라벨/이모지(정적 매핑 — contract 정적 검증 가능·인라인 리터럴 회피) ──

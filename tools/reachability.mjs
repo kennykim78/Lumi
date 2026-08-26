@@ -219,8 +219,14 @@ export const UNWIRED_NOTES = Object.freeze([
     gap: '`people.todayTitle`(「오늘 잘 맞는 사람」 제목)만 **어디서도 안 그려진다** — 그 한 줄이 진짜 공백이다',
     note: '⚠️`web/app.js` 의 옛 주석은 「`daily-people-empty.js`…이 계속 사용 → 존치」였다. '
       + '그건 **키가 살아 있다**는 뜻이지 **모듈이 불린다**는 뜻이 아니었다 — 다만 '
-      + '★**안 불리는 모듈이 키를 붙잡고 있는 근거는 공허하다.** 2026-08-26 에 그 주석을 고쳤다. '
-      + '★**배선도 삭제도 안 했다** — 두 모듈이 같은 화면을 주장하는 상태의 처분은 **감독 자리**다',
+      + '★**안 불리는 모듈이 키를 붙잡고 있는 근거는 공허하다.** 2026-08-26 에 그 주석을 고쳤다.',
+    /* ★★**처분됨 — 지우지 않고 표시한다**(`GAPS.resolved` 선례 · 지시 `0100` 조건 2).
+     *   지우면 「그런 자리는 없었다」가 되고, **왜 우리가 도달 축을 만들었는지의 실물**이 사라진다. */
+    resolved: '2026-08-26 · 지시 `0100` §2ⓑ 감독 판정(ⓐ안) — **네 걸음 순서대로**: '
+      + '① `home.js` 콜드 제목을 `people.todayTitle` 로(컴프 `7c` 것) '
+      + '② **삭제 전** 앵커 넷이 다른 곳에서 그려지는지 확인(`_workspace/0101/anchors-7c-without.mjs` · 공백 **0**) '
+      + '③ 모듈 삭제 ④ `comp-block-manifest` 귀속을 `web/screens/home.js` 로. '
+      + '⇒ 도달 축 **호출부없음 1 → 0**. ★**삭제는 대체가 선 뒤에 했다.**',
   },
 ]);
 
@@ -414,7 +420,7 @@ if (isMain(import.meta.url)) {
     console.log(`\n  ── ${v} ${rs.length}장 ──`);
     for (const r of rs) {
       console.log(`   ▸ ${r.art.padEnd(6)} ${(r.impl || '—').padEnd(38)} ${r.why}`);
-      const n = UNWIRED_NOTES.find((x) => x.art === r.art);
+      const n = UNWIRED_NOTES.find((x) => x.art === r.art && !x.resolved);
       if (n) {
         console.log(`       조사(${n.since}) — ${n.history}`);
         console.log(`       대신 그리는 것: ${n.drawnBy}`);
@@ -423,9 +429,17 @@ if (isMain(import.meta.url)) {
     }
   }
   // ★조사해 놓고 판정이 안 바뀐 자리를 **수로** 든다 — 「조사했으니 됐다」로 안 읽히게.
-  const noted = a.rows.filter((r) => r.verdict === '호출부없음' && UNWIRED_NOTES.some((n) => n.art === r.art));
+  const noted = a.rows.filter((r) => r.verdict === '호출부없음'
+    && UNWIRED_NOTES.some((n) => n.art === r.art && !n.resolved));
   if (noted.length) {
     console.log(`\n  ⚠️ 조사 등재 ${noted.length}건 — ★**등재는 판정을 안 바꾼다**(0 을 만들려고 밀지 않는다).`);
+  }
+  /* ★처분된 등재는 **지우지 않고 세어서** 낸다 — 「그런 자리는 없었다」가 되지 않게.
+   *   ⚠️ 이 수는 **판정에 안 들어간다**(네 갈래 밖이다). 이력이다. */
+  const done = UNWIRED_NOTES.filter((n) => n.resolved);
+  if (done.length) {
+    console.log(`\n  ── 처분된 조사 ${done.length}건(이력 · 판정 밖) ──`);
+    for (const n of done) console.log(`   ✔ ${n.art.padEnd(6)} ${n.resolved.slice(0, 150)}`);
   }
 
   console.log('\n  ⚠️ 이 축이 원리적으로 못 보는 것 — 동적 라우팅 · 문자열 호출 · 인라인 이벤트 속성 ·');
