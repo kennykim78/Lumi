@@ -55,10 +55,19 @@ test('S6 전수 — 위험군은 **수입 동반 교차 파일**뿐이다(잣대
   const a = audit();
   assert.ok(a.files > 40, `스캔 ${a.files}`);
   assert.ok(a.keyReads.length > 50, `키 색인 ${a.keyReads.length}`);
-  // ★실측 — 수입 동반 교차 색인은 전부 `qa-gate` 다(다른 파일의 어휘를 키로 읽는 유일한 소비자).
   assert.ok(a.crossImported.length >= 15, `수입 동반 교차 ${a.crossImported.length}`);
-  assert.ok(a.crossImported.every((r) => r.file.endsWith('qa-gate.mjs')),
-    `qa-gate 밖: ${[...new Set(a.crossImported.map((r) => r.file))]}`);
+  /* ★★2026-08-26 — **단언을 갈랐다.** 옛 판은 「전부 `qa-gate` 다」였는데, 그건 **그때의 실측을
+   *   신원으로 박아 둔 것**이지 이 축이 지키려는 성질이 아니다. `hold-gate-material` 이 같은 형태를
+   *   쓰자(그리고 **껍데기를 씌워 안전하게** 만들었는데도) 빨개졌다.
+   *   ⇒ ★**지켜야 할 것은 「누가 하나」가 아니라 「조용한 것이 남았나」다.**
+   *   신원 목록은 **등재**로 옮겨 늘어난 사실을 보이게 하고, 불변식은 `risk === 0` 으로 든다. */
+  assert.equal(a.risk.length, 0,
+    `★남은 조용함: ${a.risk.map((r) => `${r.file}:${r.line} ${r.key}`).join(' / ')}`
+    + ' — `strictKeys()` 껍데기를 씌워 터지게 해라');
+  const owners = [...new Set(a.crossImported.map((r) => r.file))].sort();
+  assert.deepEqual(owners,
+    ['.claude/skills/lumi-qa/qa-gate.mjs', 'tools/hold-gate-material.mjs'].sort(),
+    '★교차 색인을 하는 파일이 늘었다 — 늘어난 것 자체는 결함이 아니지만 **보이게** 두고 껍데기를 확인해라');
   // 수입 없는 교차는 위험군에서 뺐다 — 뺀 수를 센다.
   assert.ok(a.cross.length >= a.crossImported.length);
   // 동적 키는 0 이 아니다 — 0 이면 「못 보는 것」이 없다는 거짓말이 된다.

@@ -21,7 +21,29 @@ const CANON_PATH = join(IMPORT_DIR, CANON);
 const MISSING = !existsSync(CANON_PATH) && '컴프 스냅샷 부재';
 const OLD = join(IMPORT_DIR, 'live-Yeona-Redesign.jul21-backup.dc.html');
 
-const run = (...args) => spawnSync(process.execPath, [TOOL, ...args], { encoding: 'utf8', cwd: ROOT });
+/* ★★2026-08-26 — **자식 프로세스가 부모의 로그를 덮고 있었다.**
+ *   이 도구는 교체 뒤 게이트로 `node --test` 를 돌고, 그 안에서 `R3` 이 **이 도구를 다시 실행**한다
+ *   → 같은 `_workspace/comp-reimport-last.log` 를 덮어써서 **진짜 재임포트의 원자료가 사라진다**
+ *   (실측: 진짜 실행 대신 `456,841 → 337,796 · --dry` 라는 엉뚱한 로그만 남았다).
+ *   ⇒ 테스트 실행은 **자기 로그 경로**를 쓴다. ★로그를 지우는 것이 **그 로그를 만든 규율**이었다. */
+const TEST_LOG = join(ROOT, '_workspace', 'comp-reimport-test.log');
+const run = (...args) => spawnSync(process.execPath, [TOOL, ...args],
+  { encoding: 'utf8', cwd: ROOT, env: { ...process.env, COMP_REIMPORT_LOG: TEST_LOG } });
+
+/**
+ * R0 — ★★**자기 게이트가 자기 로그를 덮지 않는다**(2026-08-26 · 자기 결함 수정).
+ *
+ * 이 검사가 없으면 `COMP_REIMPORT_LOG` 를 되돌려도 **아무것도 안 울린다** —
+ * ★**바꿔서 아무것도 안 울면 안전한 게 아니라 잣대가 없는 것이다.**
+ */
+test('R0 ★테스트 실행은 정본 로그를 안 건드린다(자식이 부모 로그를 덮던 자리)', { skip: MISSING }, () => {
+  const canonLog = join(ROOT, '_workspace', 'comp-reimport-last.log');
+  const before = existsSync(canonLog) ? statSync(canonLog).mtimeMs : null;
+  run();                                   // 어떤 경로든 한 번 돌린다(로그를 남긴다)
+  assert.ok(existsSync(TEST_LOG), '테스트 전용 로그가 안 생겼다 — 경로 갈아끼우기가 안 먹었다');
+  const after = existsSync(canonLog) ? statSync(canonLog).mtimeMs : null;
+  assert.equal(after, before, '★정본 로그가 움직였다 — 자식이 부모의 원자료를 덮는 그 결함이다');
+});
 
 test('R1 ★새 export 가 없으면 **조용히 성공하지 않는다** — exit 1 + 사유', { skip: MISSING }, () => {
   const r = run();

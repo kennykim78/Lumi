@@ -495,8 +495,17 @@ export function needleTable(before, after) {
  *   파이프 뒤에 무엇이 붙든 **파일 하나는 남는다.**
  *
  * ⚠️ **안 하는 것**: 로그를 회전시키지 않는다(같은 이름을 덮는다 — 회차 산출물은 보고서가 든다).
+ *
+ * ⚠️⚠️ **2026-08-26 실측 — 이 보증이 자기 자신에게 깨져 있었다.**
+ *   이 도구는 교체 뒤 게이트로 `node --test` 를 돈다. 그런데 `comp-reimport.test.mjs R3` 이
+ *   **이 도구를 옛 백업으로 `--dry` 실행**한다 → 그 자식 프로세스가 **같은 경로에 로그를 덮는다.**
+ *   ⇒ **진짜 재임포트의 로그는 자기 게이트가 지운다**(실측: `456,841 → 337,796 · --dry` 라는
+ *   엉뚱한 로그만 남아 있었다. 원자료는 백그라운드 태스크 출력에서 겨우 건졌다).
+ *   ★**「파이프와 무관하게 남는다」가 「무엇과도 무관하게 남는다」는 아니다** — 자식 프로세스는 예외였다.
+ *   ⇒ `COMP_REIMPORT_LOG` 로 **경로를 갈아끼울 수 있게** 하고, 테스트가 자기 경로를 쓴다.
  */
-const LOG_PATH = join(ROOT, '_workspace', 'comp-reimport-last.log');
+const LOG_PATH = process.env.COMP_REIMPORT_LOG
+  || join(ROOT, '_workspace', 'comp-reimport-last.log');
 function teeStdout() {
   const buf = [];
   const orig = { log: console.log, error: console.error };
