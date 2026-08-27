@@ -769,6 +769,7 @@
     "download": "Lưu ảnh",
     "placeholder": "Thẻ chia sẻ sắp ra mắt",
     "backHome": "[VI-TODO] 홈으로 돌아가기",
+    "failed": "Không tạo được ảnh. Vui lòng thử lại sau giây lát.",
     "sheet": {
       "pair": "{a} × {b}",
       "linkWith": "{link} · {pair}",

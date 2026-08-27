@@ -6019,18 +6019,29 @@ function renderShare() {
   renderShareCard(canvas, data);
 
   const shareKind = ctx.card ? ctx.card.kind : 'all';
+  /* ★★2026-08-27(지시 `0102` 조건 2ⓒ) — **실패하면 사람이 아무 말도 못 들었다.**
+   *   실측: `toBlob` 과 `toDataURL` 을 **둘 다** 막으면 다운로드도 안 되고 **화면 변화도 0** 이다
+   *   (`_workspace/0103/share-probe.mjs` ②). 버튼을 눌렀는데 **아무 일도 안 일어난 것으로 보인다.**
+   *   ⚠️★`toBlob` **하나만** 막았을 땐 `toDataURL` 폴백으로 **그냥 됐다** — 그걸 결함으로 적었으면
+   *   **성공을 결함으로** 보고할 뻔했다. 둘 다 막고서야 진짜 실패가 드러났다.
+   *   ⇒ 실패를 **삼키지 않고** 토스트로 말한다(`design.md §10` 계층 2). 성공 경로는 무접촉. */
+  const shareFailed = () => toast(t('share.failed'));
   const onShare = async () => {
-    const result = await shareOrDownload(canvas, {
-      fileName: 'lumi-card.png',
-      shareTitle: t('share.brand'),
-      shareText: t('share.cta'),
-    });
+    let result = null;
+    try {
+      result = await shareOrDownload(canvas, {
+        fileName: 'lumi-card.png',
+        shareTitle: t('share.brand'),
+        shareText: t('share.cta'),
+      });
+    } catch { return void shareFailed(); }
     if (result === 'shared' || result === 'downloaded') {
       trackShareComplete(shareKind, 'web');
     }
+    // ★`cancelled`(사용자가 공유 시트를 닫음)는 실패가 아니다 — 아무 말도 안 하는 것이 맞다.
   };
   const onDownload = () => {
-    downloadCard(canvas, 'lumi-card.png');
+    try { downloadCard(canvas, 'lumi-card.png'); } catch { return void shareFailed(); }
     trackShareComplete(shareKind, 'web');
   };
 
