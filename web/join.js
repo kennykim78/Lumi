@@ -667,7 +667,16 @@ function renderForm(root, roomId) {
         if (isRoomGone(res)) return void renderRoomGone(root, roomId, res.error);
         if (isError(res) || !res || !res.roomId) {
           // 에러코드별 구분 메시지(room_full/room_not_found/room_expired/invalid_birth/network).
-          form.showError(isError(res) ? joinErrorMessage(res) : t('join.failed'));
+          /* ★★0104 조건 2 — **방은 살아 있는데 갈 데가 없었다.**
+           *   `room_full` 은 「가득 찼어요」라고 말하고 **거기서 끝났다**(코드칸도 홈도 없다).
+           *   딥링크로 들어온 사람에겐 **다른 방으로 갈 방법이 화면에 없다** = 막다른 길.
+           *   ⇒ 폼은 그대로 두고(방이 사라진 게 아니므로) **홈으로 가는 길만** 낸다.
+           *   문구는 이미 있는 `common.goHome` 를 쓴다 — 지어내지 않는다. */
+          const full = isError(res) && res.error === 'room_full';
+          form.showError(
+            isError(res) ? joinErrorMessage(res) : t('join.failed'),
+            full ? { href: appUrlFor('#/'), label: t('common.goHome') } : null
+          );
           return;
         }
 

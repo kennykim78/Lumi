@@ -23,9 +23,23 @@ const ROOT = pjoin(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = readFileSync(pjoin(ROOT, 'web/join.js'), 'utf8');
 const KO = JSON.parse(readFileSync(pjoin(ROOT, 'i18n/ko.json'), 'utf8'));
 
+/* ★★**구간을 자르는 자를 먼저 잠근다**(2026-08-27 · `0104` 조건 2ⓑ 를 하다 발견).
+ *   `0103` 의 `JG4` 는 `SRC.slice(indexOf('onJoin: async'), indexOf('trackRoomJoin'))` 로 잘랐는데
+ *   `trackRoomJoin` 은 **파일 맨 위 import 줄(404)** 에 먼저 나온다 → 시작(23,125)보다 앞이라
+ *   **자른 구간이 빈 문자열**이었다. 그런데 단언이 **부정형**(`!regex`)이라 빈 문자열에서 **늘 통과**했다.
+ *   ⇒ ★**공허한 단언을, 공허한 단언을 다루는 회차에 내가 직접 만들었다.**
+ *   ⇒ 구간을 자를 때는 **시작 뒤에서** 끝을 찾고, **구간이 비면 그 자체로 터뜨린다.** */
+function onJoinSegment() {
+  const from = SRC.indexOf('onJoin: async');
+  assert.ok(from > 0, 'onJoin 핸들러를 못 찾았다 — 이 잠금의 좌표가 깨졌다');
+  const to = SRC.indexOf('trackRoomJoin(', from);          // ★반드시 `from` **뒤에서** 찾는다
+  assert.ok(to > from, '구간 끝을 시작 뒤에서 못 찾았다 — 빈 구간은 무엇이든 통과시킨다');
+  return SRC.slice(from, to);
+}
+
 test('JG1 — 사라짐 분기가 폼 안내보다 먼저 온다(순서가 곧 동작이다)', () => {
   const gone = SRC.indexOf('if (isRoomGone(res)) return void renderRoomGone(root, roomId, res.error);');
-  const note = SRC.indexOf("form.showError(isError(res) ? joinErrorMessage(res)");
+  const note = SRC.indexOf('isError(res) ? joinErrorMessage(res) : t(\'join.failed\')');
   assert.ok(gone > 0, '합류 실패에서 renderRoomGone 으로 가는 길이 없다 — 만료 방이 막다른 길로 돌아간다');
   assert.ok(note > 0, '폼 안내 경로가 사라졌다 — 이 잠금의 전제가 깨졌다');
   assert.ok(gone < note, '사라짐 분기가 폼 안내 **뒤**에 있으면 영영 안 닿는다(return 이 앞서 먹는다)');
@@ -55,12 +69,26 @@ test('JG3 — 복구 화면은 「다시 시도」와 「홈으로」를 내놓�
   }
 });
 
-/* ★**아직 막다른 길인 것을 테스트가 들고 있는다** — 고친 척하지 않기 위해서다.
- *   `room_full` 은 폼 안 한 줄로 끝나고, 딥링크 폼에는 코드 입력칸도 홈 링크도 없다.
- *   이 단언은 **현 상태를 잠그는 것이 아니라 빚을 들고 있는 것**이다 — 길을 내면 여기가 울고,
- *   그때 이 테스트를 「길이 있다」로 뒤집어라. */
-test('JG4 — 빚: `room_full` 에는 아직 되돌아갈 길이 없다', () => {
-  const seg = SRC.slice(SRC.indexOf('onJoin: async'), SRC.indexOf('trackRoomJoin'));
-  assert.ok(!/room_full[\s\S]{0,200}(goHome|renderRoomGone)/.test(seg),
-    '`room_full` 에 길을 냈다면 축하한다 — 이 단언을 뒤집어 「길이 있다」로 고쳐라(0103 §목록 3-2)');
+/* ★★**빚을 갚았다 — 그래서 단언을 뒤집는다**(2026-08-27 · 지시 `0104` 조건 2ⓑ).
+ *   `0103` 은 이 자리를 **「아직 길이 없다」로 잠가** 두었다. 길을 내면 울도록 세운 형태였고,
+ *   실제로 울었다. ⇒ 이제는 **길이 있다**를 잠근다.
+ *   ⚠️★**사라짐 화면으로 보내는 것은 답이 아니다** — 방은 살아 있다. 그 구별을 같이 든다. */
+test('JG4 — `room_full` 에는 되돌아갈 길이 있다(그리고 사라짐 화면이 아니다)', () => {
+  const seg = onJoinSegment();
+  assert.match(seg, /room_full/, '`room_full` 분기가 사라졌다');
+  assert.match(seg, /common\.goHome/, '★`room_full` 에서 갈 수 있는 곳이 없다 — 막다른 길로 되돌아갔다');
+  /* ⚠️★**주석을 코드로 읽지 않는다.** 첫 판은 원문에 그대로 정규식을 댔고, 바로 위 주석의
+   *   「`room_full` 은 여기 안 든다 … 사라짐 화면으로 보내면 거짓말이다」가 걸려 **가짜 위반**이 났다.
+   *   (이 리포의 단골 함정 — 문자열을 구조로 읽는 코드.) ⇒ 주석을 걷고 잰다. */
+  const code = seg.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ');
+  assert.ok(!/room_full[\s\S]{0,200}renderRoomGone/.test(code),
+    '★`room_full` 을 사라짐 화면으로 보내면 **거짓말**이다 — 방은 있고 자리가 없을 뿐이다');
+});
+
+/* ★폼 모듈이 그 길을 **실제로 낼 수 있나** — 문구 슬롯만 있고 링크 슬롯이 없으면 위 단언은 공허하다. */
+test('JG5 — 폼에 빠져나갈 길 슬롯이 있고, 안 주면 안 보인다(회귀 0)', () => {
+  const form = readFileSync(pjoin(ROOT, 'web/screens/join-form.js'), 'utf8');
+  assert.match(form, /data-role="note-escape"/, '빠져나갈 길 슬롯이 없다');
+  assert.match(form, /if \(!escape[^\n]*\{ slot\.hidden = true; return; \}/,
+    '★안 넘겼을 때 숨기지 않으면 **모든 에러 화면에 빈 칸**이 생긴다(회귀)');
 });

@@ -161,6 +161,7 @@ export function joinFormHtml(ctx) {
 }
           <div style="display:flex;flex-direction:column;gap:14px;margin-top:4px;">
             <div data-role="note" style="font-size:12px;color:var(--token-caution-fg);text-align:center;" hidden></div>
+            <div data-role="note-escape" style="text-align:center;" hidden></div>
             <div style="font-size:12px;color:var(--color-text-faint);text-align:center;">${t('join.privacyNote')}</div>
             <button data-act="join" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${pass ? t('join.pass.submit') : t('join.submit')}</button>
             ${pass ? `<button data-act="pass-done" style="width:100%;background:transparent;border:none;color:var(--color-text-muted);font-size:14px;padding:6px;cursor:pointer;">${t('join.pass.done')}</button>` : ''}
@@ -207,10 +208,35 @@ export function mountJoinForm(container, ctx, handlers = {}) {
         valid: isEligibleBirth(birth, { minAge: 10 }), // 형식·미래·연도·만10세 하한
       };
     },
-    showError: (msg) => {
+    /**
+     * 폼 안 안내 문구.
+     *
+     * ★**빠져나갈 길 자리**(`[data-role="note-escape"]`) — 실측(`0103`): `room_full` 은
+     *   「가득 찼어요」라고 말하지만 딥링크 폼에는 **코드 입력칸도 홈 링크도 없어서**
+     *   거기서 갈 데가 없었다(갈 수 있는 곳 **0개**). ⚠️사라짐 화면으로 보내면 **거짓말**이다 —
+     *   방은 살아 있다. 그래서 **폼은 그대로 두고 빠져나갈 길만** 연다.
+     *   ⚠️★그 설명을 **마크업 안 HTML 주석**으로 적었다가 템플릿 리터럴이 백틱에서 끊겼다
+     *   (`Unexpected identifier 'room_full'` · 폼이 통째로 안 떴다). ⇒ 설명은 **JS 주석 자리**에.
+     *
+     * ★두 번째 인자는 **빠져나갈 길**(0104 조건 2) — 있으면 문구 아래
+     *   링크 하나를 낸다. 안 주면 **지금까지와 바이트 동일**(회귀 0).
+     * @param {string} msg
+     * @param {{href:string,label:string}} [escape] 갈 수 있는 곳(예: 홈)
+     */
+    showError: (msg, escape) => {
       if (!note) return;
       note.hidden = false;
       note.textContent = msg;
+      const slot = q('[data-role="note-escape"]');
+      if (!slot) return;
+      slot.replaceChildren();
+      if (!escape || !escape.href || !escape.label) { slot.hidden = true; return; }
+      const a = document.createElement('a');
+      a.className = 'btn btn--ghost btn--block tap';
+      a.href = escape.href;
+      a.textContent = escape.label;
+      slot.appendChild(a);
+      slot.hidden = false;
     },
     busy: (b) => {
       if (joinBtn) joinBtn.disabled = !!b;
@@ -229,6 +255,8 @@ export function mountJoinForm(container, ctx, handlers = {}) {
         input.dispatchEvent(new Event('input', { bubbles: true }));
       }
       if (note) { note.hidden = true; note.textContent = ''; }
+      const slot = q('[data-role="note-escape"]');
+      if (slot) { slot.replaceChildren(); slot.hidden = true; }   // 앞사람의 빠져나갈 길도 같이 지운다
       if (birthInput) birthInput.focus();
     },
   };
