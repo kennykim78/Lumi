@@ -258,18 +258,62 @@ let _shareContext = null;
  *   ① 새 방 생성: setActiveParty 가 이전 핸들을 덮어써 사실상 클리어(고아 방 참조 0).
  *   ② 명시 종료: "새 모임" 선택(clearActiveParty) — 사용자가 이전 방을 버림.
  *   ③ TTL 만료: 재진입 "이어하기" 시 getRoom 에러(room_expired/not_found) → clearActiveParty 후 새 폼.
- *   ④ 새로고침: 모듈 변수(비영속) → 소멸 = 재진입도 명시 재생성(localStorage 미사용 · 유출 표면 0).
+ *   ④ 탭 종료: `sessionStorage` 수명 = 탭 — 닫으면 사라진다(기기에 이력이 안 쌓인다).
+ *   ⑤ 만료: 핸들에 `expiresAt`(방 TTL 6h)을 동봉 — 지나면 **읽는 쪽에서 버린다.**
  * 재진입(renderParty, seg 없는 호스트 진입) 시 핸들이 있으면 [이어하기]/[새 모임] 명시 분기.
  * pair(소프트잠금) 방은 여기에 저장하지 않는다(파티 재개 대상 아님 · couple 흐름 별개).
  * roomId·code 만(민감정보 아님 · 표시/폴링 재개용).
- * @type {{roomId:string, code:string}|null}
+ *
+ * ★★**2026-08-27(지시 `0106` 조건 3) — 리로드를 견딘다.**
+ *   실측(`0105` §C 3-2): 호스트가 앱을 껐다 켜면 **자기 방에 못 돌아갔다.** 방은 서버에 살아 있는데
+ *   화면에 호스트로 들어갈 길이 없었다. 모임 자리에서 앱을 껐다 켜는 것은 **흔한 일**이다.
+ *
+ *   ⚠️★**프라이버시 결정은 그대로다** — 감독 판정(조건 3ⓐ): 그 결정이 금지한 것은
+ *   **기기에 이력이 쌓이는 것**이지 **한 판이 리로드를 견디는 것**이 아니다.
+ *   ⇒ `sessionStorage` 만 쓴다(**`localStorage` 금지**). 게스트 재입장 dedup(`web/roomClient.js`)이
+ *     이미 같은 이유로 같은 것을 쓴다 — **대칭**이다.
+ * @type {{roomId:string, code:string, expiresAt:number}|null}
  */
 let _activeParty = null;
+/** 방 TTL 과 같은 수명(`api/room.php` `ROOM_TTL_SECONDS` = 6h) — 핸들이 방보다 오래 살지 않게. */
+const ACTIVE_PARTY_TTL_MS = 6 * 60 * 60 * 1000;
+const ACTIVE_PARTY_KEY = 'lumi:activeParty';
+
 function setActiveParty(roomId, code) {
-  _activeParty = roomId && code ? { roomId, code } : null;
+  _activeParty = roomId && code
+    ? { roomId, code, expiresAt: Date.now() + ACTIVE_PARTY_TTL_MS }
+    : null;
+  try {
+    if (_activeParty) sessionStorage.setItem(ACTIVE_PARTY_KEY, JSON.stringify(_activeParty));
+    else sessionStorage.removeItem(ACTIVE_PARTY_KEY);
+  } catch { /* sessionStorage 미가용(private mode 등) → 모듈 변수만 — 옛 동작 그대로(회귀 0) */ }
 }
 function clearActiveParty() {
   _activeParty = null;
+  try { sessionStorage.removeItem(ACTIVE_PARTY_KEY); } catch { /* 위와 같다 */ }
+}
+
+/**
+ * ★활성 파티 핸들을 **읽는 유일한 자리** — 없으면 세션에서 되살린다.
+ *
+ * ⚠️★**만료는 읽는 쪽에서 버린다** — 쓰는 쪽만 믿으면 탭이 6시간 넘게 열려 있을 때
+ *   죽은 방으로 [이어하기]를 권하게 된다(그건 막다른 길이다).
+ * ⚠️모양이 깨진 값도 버린다 — 세션에 아무 글자나 들어 있어도 화면이 안 깨지게.
+ * @returns {{roomId:string, code:string, expiresAt:number}|null}
+ */
+function activeParty() {
+  if (_activeParty && _activeParty.expiresAt > Date.now()) return _activeParty;
+  if (_activeParty) { clearActiveParty(); return null; }   // 만료된 인메모리 핸들
+  let raw = null;
+  try { raw = sessionStorage.getItem(ACTIVE_PARTY_KEY); } catch { return null; }
+  if (!raw) return null;
+  let saved = null;
+  try { saved = JSON.parse(raw); } catch { saved = null; }
+  const ok = saved && typeof saved.roomId === 'string' && typeof saved.code === 'string'
+    && typeof saved.expiresAt === 'number' && saved.expiresAt > Date.now();
+  if (!ok) { clearActiveParty(); return null; }
+  _activeParty = saved;
+  return _activeParty;
 }
 
 /**
@@ -5454,7 +5498,8 @@ function renderParty(roomId) {
 
   armDropOff('party'); // 호스트 방 생성 흐름만: 보드 열기 도달 전 이탈 시 drop_off
   // W7-1 ④: 진행 중 활성 파티가 있으면 암묵 재사용 대신 [이어하기]/[새 모임] 명시 분기.
-  if (_activeParty) return renderPartyResume();
+  // ★`activeParty()` 로 읽는다 — 리로드 뒤에는 세션에서 되살아나고, 만료면 스스로 버린다.
+  if (activeParty()) return renderPartyResume();
   return renderPartyCreate();
 }
 
@@ -5465,7 +5510,7 @@ function renderParty(roomId) {
  * @returns {HTMLElement}
  */
 function renderPartyResume() {
-  const active = _activeParty;
+  const active = activeParty();
   const wrap = el('section', 'stack--loose stack');
   wrap.appendChild(screenHeader(t('party.title'), 'party'));
   wrap.appendChild(el('p', 't-body t-muted', t('party.resumePrompt')));
