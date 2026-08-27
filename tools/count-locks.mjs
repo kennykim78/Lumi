@@ -143,6 +143,13 @@ export const CONFIRMED_SIGNAL = Object.freeze([
       + '⚠️ 이 회차 **네 번째** 같은 형태다(`narrow-grammar`·`position-refs`·`copy-census` 에 이어) — '
       + '★**검사에 먹이는 예시가 검사에 걸리는 것**은 자기 참조 도구의 **구조적 성질**이고, '
       + '매번 등재로 뺀다. 안 빼면 목록이 자기 자신으로 부푼다' },
+  { at: 'tools/hollow-assert.test.mjs', subject: 'hits',
+    why: '★**합성 입력 — 한 줄짜리 리터럴을 `findClosedSample` 에 먹인다**(`HA8`). '
+      + '입력이 **글자 하나로 고정**이라 결과 1 은 움직이는 수가 아니라 **정의**다. '
+      + '⚠️★**다섯 번째** 같은 형태다(`narrow-grammar`·`position-refs`·`copy-census`·`count-locks` 에 이어) — '
+      + '자기 참조 도구의 구조적 성질이 또 확인됐다. '
+      + '★그리고 이 등재를 **`hollow-assert` 를 만든 그 회차에** 하게 됐다는 것이 요점이다: '
+      + '**공허한 단언을 찾는 자를 만들자 기존 자가 그 자의 단언을 물었다** — 두 자가 같은 축을 다르게 본다' },
 ]);
 
 /** 대리가 소음으로 봤지만 **읽어서 신호로 확인**된 자리인가. */
