@@ -659,6 +659,12 @@ function renderForm(root, roomId) {
         }).catch(() => ({ error: 'network' }));
         form.busy(false);
 
+        /* ★★**방이 사라진 것은 폼 안의 빨간 줄로 끝날 일이 아니다**(0103 조건 3ⓑ).
+         *   실측: 만료된 딥링크로 들어오면 폼이 **정상으로 보이고**, 생일을 넣고 누른 뒤에야
+         *   「방을 찾을 수 없어요」가 한 줄 뜬다 — 그런데 딥링크 폼에는 **코드 입력칸도 홈 링크도 없어서**
+         *   거기서 갈 데가 없다(막다른 길). `renderRoomGone` 은 이미 있다(재입장 경로용) — **이어만 준다.**
+         *   ⚠️`room_full` 은 여기 안 든다. 방은 **살아 있다** — 사라짐 화면으로 보내면 거짓말이다. */
+        if (isRoomGone(res)) return void renderRoomGone(root, roomId, res.error);
         if (isError(res) || !res || !res.roomId) {
           // 에러코드별 구분 메시지(room_full/room_not_found/room_expired/invalid_birth/network).
           form.showError(isError(res) ? joinErrorMessage(res) : t('join.failed'));
