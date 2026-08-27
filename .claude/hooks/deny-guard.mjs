@@ -42,6 +42,29 @@ export const DENY_PATHS = [
   { re: /(^|[\\/])web[\\/]poller\.js$/, why: '폴링 계약은 회차 지시로만 바꾼다' },
 ];
 
+/** ★★**감독이 직접 넣은 한시 예외** — 지시 `0104 §2ⓐ`(문을 **한 필드만큼** 연다).
+ *
+ *  ★**가드를 푸는 손은 가드가 막는 손과 달라야 한다.** 그래서 이 목록은 **감독이** 넣었다.
+ *  `0105` 에서 작업 트랙이 이 표를 스스로 고치려다 안전 게이트에 거부당했고, **그 거부는 옳았다.**
+ *
+ *  범위 — `rooms.opened_at` **한 필드**뿐이다. 표 밖은 그대로 `DENY_PATHS` 가 막는다.
+ *  ⚠️「어차피 파일을 열었으니」로 옆줄을 고치지 마라 — 그 한 줄이 문을 다시 못 닫게 만든다.
+ *
+ *  ★**소멸 조건(`closeWhen`)** — `api/room.php` 가 `opened_at` 을 담는 순간 이 예외는 값을 다한다.
+ *    그때 **감독이 지운다**. 지우기 전까지 열려 있으면 그건 **영구 면제**이고,
+ *    ★**영구 면제는 면제가 아니라 삭제다**(`README` 만료 조항).
+ *  ⇒ `deny-guard.test.mjs` 가 「예외가 살아 있는데 이미 반영됐다」를 **FAIL 로 든다**(지시 `0106` 조건 4).
+ */
+export const ROUND_ALLOW = [
+  { re: /(^|[\\/])api[\\/]room\.php$/, why: '0104 §2ⓐ — opened_at 쓰기 1 · 읽기 1', since: '0104' },
+  { re: /(^|[\\/])sql[\\/][^\\/]*opened_at[^\\/]*\.sql$/, why: '0104 §2ⓐ — 마이그레이션 덧붙이기만(파일명에 opened_at 을 넣어라)', since: '0104' },
+];
+
+/** 이 경로가 한시 예외에 드는가. **`DENY_PATHS` 보다 먼저** 본다. */
+export function roundAllowed(path) {
+  return !!path && ROUND_ALLOW.some((r) => r.re.test(path));
+}
+
 /** 금지된 셸 동작. */
 export const DENY_BASH = [
   { re: /(^|[;&|]\s*)git\s+push\b/, why: '`git push` 는 외부로 나간다 — 회차 규약상 금지' },
@@ -176,7 +199,8 @@ export function decide(tool, input) {
     for (const r of DENY_BASH) if (r.re.test(exec)) return { deny: true, why: r.why, rule: 'bash' };
     // 셸로 금지 경로에 **쓰는** 형태 — 어림이다(못 보는 것을 적어 뒀다).
     if (BASH_FILE_WRITE.test(cmd)) {
-      const paths = writeTargets(cmd);
+      // ★0104 §2ⓐ 한시 예외에 든 경로는 금지 판정에서 뺀다(표 밖은 그대로 막는다).
+      const paths = writeTargets(cmd).filter((t) => !roundAllowed(t));
       for (const r of DENY_PATHS) {
         const hit = paths.find((t) => r.re.test(t));
         if (hit) return { deny: true, why: `${r.why} (셸 우회 어림 탐지 · \`${hit}\`)`, rule: 'bash-write' };
@@ -197,7 +221,8 @@ export function decide(tool, input) {
   }
 
   if (['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(tool) && path) {
-    for (const r of DENY_PATHS) if (r.re.test(path)) return { deny: true, why: r.why, rule: 'path' };
+    if (!roundAllowed(path))
+      for (const r of DENY_PATHS) if (r.re.test(path)) return { deny: true, why: r.why, rule: 'path' };
     if (supervisorOwned(path)) {
       if (tool === 'Edit' && isReadAtOnlyEdit(input)) return { deny: false };
       return { deny: true, rule: 'owned',
