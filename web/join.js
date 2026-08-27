@@ -455,6 +455,19 @@ function renderJoinedParty(root, roomId) {
       if (!room || isError(room) || !Array.isArray(room.members)) return;
       latestRoom = room;
       if (!boardOpen) renderWaiting();
+      /* ★★★0104 조건 1 — **게스트가 스스로 따라온다.**
+       *   `0103` 실측: 호스트의 개시는 방 상태에 흔적을 **하나도** 안 남겼다(11 필드 전수) →
+       *   게스트는 12초를 기다려도 안 따라왔고 **「케미 보드 열기」를 직접 눌러야** 했다.
+       *   원격 방에는 「열었어!」라고 말해 줄 사람이 없다 ⇒ 감독 판정 = **결함**(`0102 §2`).
+       *
+       *   ⚠️★**앞뒤 호환이 이 두 줄의 전부다.**
+       *   · 응답에 `openedAt` 이 **없으면**(옛 서버 · 마이그레이션 전) 아무 일도 안 일어난다 —
+       *     지금과 **바이트 동일**하게 게스트가 직접 연다. **깨지지 않는다.**
+       *   · **있으면** 다음 폴링 한 주기 안에 `openBoard()` 가 스스로 돈다.
+       *   ★상수(12초)가 아니라 **폴링 주기**가 판정한다 — 기다림을 늘려서 초록을 만들지 않는다. */
+      if (!boardOpen && room.openedAt && latestRoom.members.length >= MIN_BOARD_MEMBERS) {
+        openBoard();
+      }
     },
     // 폴링 throw(오프라인/불안정망) N회 연속 → 안내 배너(폴러는 백오프하며 계속 재시도).
     onError: (_err, failCount) => {

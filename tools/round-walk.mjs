@@ -154,6 +154,18 @@ export const NEEDS_SERVER_FIELD = Object.freeze({
   cost: '컬럼 1 · `update` 입력 1 · `get` 출력 1 · 마이그레이션 1줄(`ADD COLUMN IF NOT EXISTS`)',
   blockedBy: '`sql/`·`api/` 편집 금지(지시 `0102` 조건 5) — ★조건 1ⓒ 는 **문을 두드리는 조건**이지 여는 조건이 아니다',
   evidence: '_workspace/0103/open-signal.mjs — 11 필드 전수 · 개시 전후 실질 변화 0(ttl 제외)',
+  /* ★★★**어디까지 갔나 — 이 줄이 없으면 초록이 거짓말을 한다**(2026-08-27 · 지시 `0104`).
+   *   자동 추종 **2** 는 **목 백엔드**에서 난 수다. 실서버(`api/room.php`)는 이 필드를 **아직 모른다.**
+   *   ⇒ 지금 배포하면 게스트는 **예전대로 직접 연다**(앞뒤 호환이라 안 깨지지만 **좋아지지도 않는다**).
+   *   ⚠️**이 문장을 지우면 「됐다」로 읽힌다.** 서버 쪽이 들어갈 때 같이 고쳐라. */
+  landed: Object.freeze({
+    '클라이언트(web/)': '✅ 들어감 — 호스트가 `opened:true` 를 얹고, 게스트가 `openedAt` 을 보고 스스로 연다',
+    '목 백엔드(tools/mock-api.mjs)': '✅ 들어감 — `update` 가 받고 `get` 이 돌려준다',
+    '실서버(api/room.php)': '⛔ **안 들어감**',
+    '스키마(sql/)': '⛔ **안 들어감**',
+  }),
+  landedWhy: '★감독은 `0104 §2ⓐ` 로 문을 열었는데 **작업 환경의 안전 게이트가 그 편집을 막았다**'
+    + '(가드를 손대는 것이 금지 우회로 판정) — ⚠️**금지를 어긴 것이 아니라 도구에 막힌 것**이다. 사람 판정이 필요하다',
 });
 
 /**
@@ -701,21 +713,36 @@ if (process.argv[1] && process.argv[1].endsWith('round-walk.mjs')) {
         : (r.guestWaitedMs != null ? ` · 게스트가 ${(r.guestWaitedMs / 1000).toFixed(1)}초 만에 따라옴${r.guestOpenedSelf ? '(직접 열어서)' : ''}` : '');
       console.log(`     ${r.stopAt ? '⛔' : '✅'} ${r.id}${r.stopAt ? ` — ${r.stopAt}·${r.stopKind}` : ''}${tail}`);
     }
+    const n = NEEDS_SERVER_FIELD;
     if (rl.bySelf) {
       console.log('     ⚠️★**호스트가 열어도 게스트 화면은 자동으로 안 바뀐다** — 게스트가 「케미 보드 열기」를 '
         + '직접 누른다. ★**감독 판정(0102 §2) = 결함**(원격 방에는 「열었어」라고 말해 줄 사람이 없다).');
-      const n = NEEDS_SERVER_FIELD;
       console.log(`     ⛔**금지 안에서 못 넘었다** — 필요한 것: \`${n.field}\`(${n.shape})`);
       console.log(`        왜: ${n.why}`);
       console.log(`        비용: ${n.cost} · 막힌 것: ${n.blockedBy}`);
       console.log(`        근거: ${n.evidence}`);
     }
-    /* ⚠️ 대기 상수 — ★2026-08-27 실험(지시 `0102` 조건 1ⓔ): **12초 → 24초로 두 배** 늘려도
-     *   자동 추종은 **0 그대로**였다(`_workspace/0103/walk-24s.txt`).
-     *   ⇒ ★**여기서는 상수가 판정을 만들지 않는다** — 안 오는 것을 더 오래 기다린 것뿐이다.
-     *   `LUMI_GUEST_FOLLOW_MS` 로 다시 재 볼 수 있다(그 사실을 적어 둔다). */
-    console.log(`     ⚠️ 대기 상수 — 로스터 ${POLL_WAIT_MS}ms · 게스트 추종 ${GUEST_FOLLOW_MS}ms`
-      + ' (`LUMI_GUEST_FOLLOW_MS` 로 조정 · ★**24,000ms 로 두 배 늘려도 자동 추종 0** — 상수 탓이 아니다)');
+    /* ★★**자동 추종이 0 이 아니어도 이 표는 찍는다** — 오히려 그때가 더 필요하다.
+     *   초록이 **어느 서버에서 난 수인지** 안 적으면 「실서버에서도 된다」로 읽힌다. */
+    console.log(`     ── ★\`${n.field}\` 가 **어디까지 들어갔나**(초록의 사정거리) ──`);
+    for (const [where, state] of Object.entries(n.landed)) console.log(`        · ${where} — ${state}`);
+    console.log(`        ⚠️ ${n.landedWhy}`);
+    /* ⚠️ 대기 상수 — ★두 회차의 실험을 **둘 다** 남긴다(하나만 남기면 왜 이 상수를 믿는지 사라진다).
+     *   · `0103`(필드 **없을 때**): 12초 → **24초로 두 배** 늘려도 자동 추종 **0 그대로**
+     *     (`_workspace/0103/walk-24s.txt`) ⇒ 안 오는 것을 더 오래 기다린 것뿐이었다.
+     *   · `0104`(필드 **있을 때**): 게스트가 **1.4~1.5초** 만에 따라온다 —
+     *     기본 폴링 주기(2.5s) **한 주기 안**이다. 상한 12초와는 **한 자릿수** 떨어져 있다.
+     *   ⇒ ★**상수가 판정을 만들지 않는다**를 이제 **양쪽에서** 말할 수 있다.
+     *     (0 일 때는 늘려도 0 이었고, 될 때는 상한 근처가 아니라 한 주기 안에 온다.) */
+    const follows = rl.rows.filter((r) => r.guestWaitedMs != null && !r.guestOpenedSelf)
+      .map((r) => r.guestWaitedMs);
+    const worst = follows.length ? Math.max(...follows) : null;
+    console.log(`     ⚠️ 대기 상수 — 로스터 ${POLL_WAIT_MS}ms · 게스트 추종 상한 ${GUEST_FOLLOW_MS}ms`
+      + (worst == null
+        ? ' (★자동 추종 0 — `0103` 에서 24,000ms 로 두 배 늘려도 0 이었다. 상수 탓이 아니다)'
+        : ` · ★**실제 도착 최대 ${(worst / 1000).toFixed(1)}초**`
+          + ` = 상한의 ${Math.round((worst / GUEST_FOLLOW_MS) * 100)}% — **폴링 한 주기 안**이다`
+          + '(상수를 늘려 초록을 만든 것이 아니다)'));
     console.log('     ── ★안 걸은 것(이름으로) ──');
     for (const n of NOT_WALKED) console.log(`        · ${n}`);
 

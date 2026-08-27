@@ -161,6 +161,16 @@ function roomGet(inp, res) {
     createdAt: room.createdAt,
     ttl: Math.max(0, Math.round((room.expiresAt - Date.now()) / 1000)),
     closeFriends: !!room.closeFriends,
+    /* ★★0104 — **호스트가 판을 연 시각.** `null` = 아직 안 열림.
+     *   실측(`0103`): 개시는 방 상태에 흔적을 **하나도** 안 남겨서(11 필드 전수 대조)
+     *   게스트가 폴링으로 알 방법이 **원리적으로** 없었다. 이 한 필드가 그 구멍이다.
+     *   ⚠️★**응답에 이 키가 없어도 클라는 지금처럼 동작해야 한다**(앞뒤 호환) —
+     *     실서버(`api/room.php`)에 아직 안 갔기 때문이다. 그 두 경우를 잠금이 둘 다 든다. */
+    /* ★★**옛 서버 흉내 스위치** — `LUMI_MOCK_NO_OPENED=1` 이면 이 키를 **아예 안 싣는다.**
+     *   `api/room.php` 에 마이그레이션이 안 간 상태가 정확히 이 모양이다.
+     *   ⚠️★뮤테이션을 **파일을 고쳤다 되돌리는 식으로** 하면 되돌리기를 잊는다(그리고 그 사이 커밋이 난다).
+     *     ⇒ **음성 대조군을 스위치로 고정**한다 — 아무 때나 다시 돌릴 수 있어야 대조군이다. */
+    ...(process.env.LUMI_MOCK_NO_OPENED === '1' ? {} : { openedAt: room.openedAt || null }),
     nextPollMs: NEXT_POLL_MS,
   });
 }
@@ -173,7 +183,14 @@ function roomUpdate(inp, res) {
   const cf = inp.closeFriends;
   const flag = cf === true || cf === 1 || cf === '1' || cf === 'true';
   room.closeFriends = flag;
-  return send(res, 200, { roomId, closeFriends: flag });
+  /* ★개시 표시 — **한 번 열리면 그 시각이 고정된다**(다시 눌러도 안 바뀐다).
+   *   호스트는 보드를 열 때 이미 `update` 를 한 번 부른다(closeFriends 최종 동기화) →
+   *   **새 요청을 안 만들고** 그 한 번에 얹는다. */
+  const op = inp.opened;
+  if (op === true || op === 1 || op === '1' || op === 'true') {
+    room.openedAt = room.openedAt || Date.now();
+  }
+  return send(res, 200, { roomId, closeFriends: flag, openedAt: room.openedAt || null });
 }
 
 /* ─────────────────────────  report.php (dev = 항상 paid)  ───────────────────────── */

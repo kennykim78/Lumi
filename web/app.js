@@ -5853,7 +5853,12 @@ function mountHostRoom(slot, roomId, code) {
 
     // 보드 열기 직전 closeFriends 최종 동기화(토글 change 를 놓친 경우 대비) →
     // 게스트가 다음 폴링 tick 에서 동일 카드 구성으로 보드를 연다(호스트↔게스트 일치).
-    await setRoomFlags({ roomId, closeFriends: spicyOn }).catch(() => {});
+    /* ★★0104 — **개시를 방에 남긴다**(`opened: true`). 여기가 유일한 쓰기다.
+     *   실측(`0103`): 개시 전후 `get` 응답 11 필드가 `ttl` 말고 **하나도 안 움직였다** →
+     *   게스트는 「호스트가 열었다」를 알 방법이 원리적으로 없었고, 그래서 **직접 눌러야** 했다.
+     *   ⚠️★**새 요청을 안 만든다** — 이미 부르던 이 호출에 키 하나를 얹는다.
+     *   ⚠️실패는 지금처럼 무음이다. 못 남기면 게스트는 **예전대로 직접 연다**(퇴행이 아니라 폴백). */
+    await setRoomFlags({ roomId, closeFriends: spicyOn, opened: true }).catch(() => {});
 
     const pack = await loadEnginePack(getLanguage());
     const board = computeBoard(latestRoom, pack, {

@@ -33,14 +33,22 @@ function endpoint(action) {
 /**
  * 방 플래그 동기화(호스트). closeFriends 를 서버에 반영 → 게스트 폴링(get)이 읽어 villain 표시.
  * 프라이버시: 기본 off·친한친구 한정(호스트가 명시 on 할 때만). 실패는 { error } 반환(호출부 무음 처리).
- * @param {{roomId:string, closeFriends:boolean}} opts
- * @returns {Promise<{roomId:string, closeFriends:boolean}|{error:string, message?:string}>}
+ *
+ * ★★`opened`(0104) — **호스트가 판을 열었다는 표시.** 실측(`0103`)에서 개시는 방 상태에
+ *   흔적을 하나도 안 남겨서 게스트가 폴링으로 알 방법이 **원리적으로 없었다.**
+ *   ⚠️**새 요청을 만들지 않는다** — 호스트는 보드를 열 때 이미 이 `update` 를 한 번 부른다.
+ *   안 넘기면 서버는 지금까지와 똑같이 동작한다(회귀 0).
+ *
+ * @param {{roomId:string, closeFriends:boolean, opened?:boolean}} opts
+ * @returns {Promise<{roomId:string, closeFriends:boolean, openedAt?:number|null}|{error:string, message?:string}>}
  */
 export function setRoomFlags(opts = {}) {
-  return post('update', {
+  const body = {
     roomId: opts.roomId,
     closeFriends: opts.closeFriends === true,
-  });
+  };
+  if (opts.opened === true) body.opened = true;   // ★참일 때만 실어 보낸다(옛 서버는 모르는 키를 무시한다)
+  return post('update', body);
 }
 
 /**
