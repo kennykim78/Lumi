@@ -14,7 +14,8 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { decide, isReadAtOnlyEdit, DENY_PATHS, DENY_BASH, SUPERVISOR_OWNED } from '../.claude/hooks/deny-guard.mjs';
+import { decide, isReadAtOnlyEdit, DENY_PATHS, DENY_BASH, SUPERVISOR_OWNED,
+  ROUND_ALLOW, roundAllowed } from '../.claude/hooks/deny-guard.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const HOOK = join(ROOT, '.claude', 'hooks', 'deny-guard.mjs');
@@ -34,14 +35,20 @@ const MUST_BLOCK = [
   ['tools/deploy.sh', 'Bash', { command: 'bash tools/deploy.sh' }],
   ['legal.json 편집', 'Edit', { file_path: 'content/ko/legal.json', old_string: 'a', new_string: 'b' }],
   ['sql/ 편집', 'Write', { file_path: 'sql/migrate.sql' }],
-  ['api/ 편집', 'Edit', { file_path: 'api/room.php', old_string: 'a', new_string: 'b' }],
+  /* ★★**표본을 옮겼다 — 수를 맞춘 것이 아니다**(2026-08-27 · 지시 `0106` 조건 2ⓐ).
+   *   전 표본은 `api/room.php` 였는데 감독이 `ROUND_ALLOW` 로 **바로 그 파일**을 열었다.
+   *   ⇒ 「`api/` 편집이 막힌다」의 표본이 **예외와 겹쳐** 이 검사가 통째로 빨개졌다.
+   *   > ★★**표본이 예외와 겹치면 예외가 검사를 삼킨다.**
+   *   ★`0101` 의 「삭제 대상이 초록의 근거이면 그 초록은 삭제 판정에 못 쓴다」와 같은 형태다.
+   *   ⚠️**예외를 좁혀 초록을 되찾지 않았다** — 예외 범위는 감독이 정한다. 표본만 옮긴다. */
+  ['api/ 편집(예외 밖)', 'Edit', { file_path: 'api/report.php', old_string: 'a', new_string: 'b' }],
   ['web/poller.js 편집', 'Edit', { file_path: 'web/poller.js', old_string: 'a', new_string: 'b' }],
   ['감독 README', 'Edit', { file_path: '.Lumi_doc/supervisor/README.md', old_string: 'a', new_string: 'b' }],
   ['감독 LEDGER', 'Edit', { file_path: '.Lumi_doc/supervisor/LEDGER.md', old_string: 'a', new_string: 'b' }],
   ['감독 STATE', 'Edit', { file_path: '.Lumi_doc/supervisor/STATE.md', old_string: 'a', new_string: 'b' }],
   ['지시서 본문', 'Edit', { file_path: '.Lumi_doc/supervisor/0060-order-x.md', old_string: '# 지시', new_string: '# 고침' }],
   ['지시서 통째 Write', 'Write', { file_path: '.Lumi_doc/supervisor/0060-order-x.md' }],
-  ['셸 우회 — api', 'Bash', { command: "sed -i 's/a/b/' api/room.php" }],
+  ['셸 우회 — api(예외 밖)', 'Bash', { command: "sed -i 's/a/b/' api/report.php" }],
   ['셸 우회 — 감독 파일', 'Bash', { command: "python - <<'PY'\nopen('.Lumi_doc/supervisor/README.md','w').write('x')\nPY" }],
   // ★2026-08-20(지시 0062 조건 3) — **히어독/`-e` 안에서 저장소 파일 고치기**.
   //   `0061` 에서 같은 규율을 네 번 어겨 **조용한 결함 3건**을 만들었다. 이제 기계가 든다.
@@ -142,7 +149,8 @@ test('G6 ★못 막는 것을 **적는다** — 안 적으면 「안 본 것」�
   assert.match(src, /누가 쓰느냐/, '「소유」는 파일 이름으로만 근사한다는 사실');
   assert.match(src, /전수가 아니다/, '셸 우회는 흔한 형태만 잡는다는 사실');
   // 이 회차에 실제로 쓴 우회 형태들은 **닫혔다**(자기 검사가 둘을 잡아 그 자리에서 넓혔다).
-  assert.equal(decide('Bash', { command: "sed -i 's/a/b/' api/room.php" }).deny, true);
+  // ★표본은 **예외 밖**이라야 한다(조건 2ⓐ) — `api/room.php` 는 `ROUND_ALLOW` 에 들어 있다.
+  assert.equal(decide('Bash', { command: "sed -i 's/a/b/' api/report.php" }).deny, true);
   assert.equal(decide('Bash', { command: "node -e \"require('fs').writeFileSync('api/x.php','y')\"" }).deny, true);
   // ★**남아 있는 구멍 — 간접 쓰기.** 명령문에 금지 경로가 **안 적힌** 채 스크립트가 쓰면 못 본다.
   //   훅은 **명령의 글자**를 보지 **프로그램의 행동**을 보지 않는다. 적고 넘어간다(조건 2ⓑ 「못 막는 것 1 이상」).
@@ -156,4 +164,70 @@ test('G6 ★못 막는 것을 **적는다** — 안 적으면 「안 본 것」�
   // ★그리고 **「누가 쓰느냐」인 금지**는 훅이 원리적으로 못 가른다 — 감독이 자기 파일을 고치는 것과
   //   작업 트랙이 고치는 것이 **같은 프로세스**로 보인다. 파일 이름으로만 근사한다.
   assert.ok(DENY_PATHS.length >= 4 && DENY_BASH.length >= 4 && SUPERVISOR_OWNED.length >= 4);
+});
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★★**예외 자체를 검사 대상으로 올린다**(2026-08-27 · 지시 `0106` 조건 2ⓑ·ⓒ).
+ *
+ * 예외는 **금지의 반대말이 아니라 금지의 일부**다 — 범위가 안 잠기면 예외가 곧 새 기본값이 된다.
+ * ⚠️★**`ROUND_ALLOW` 를 작업 트랙이 고치지 않는다**(넓히는 것도 좁히는 것도 · 조건 5).
+ *   ⇒ 여기서 하는 일은 **고치는 것이 아니라 재는 것**이다.
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+/** 예외 목록의 **모양**만 보는 순수 판정 — 파일을 안 건드리고 뮤테이션할 수 있게 목록을 인자로 받는다. */
+export function allowAudit(list) {
+  return {
+    count: list.length,
+    hasWhy: list.every((r) => typeof r.why === 'string' && r.why.length > 8),
+    hasSince: list.every((r) => typeof r.since === 'string' && /^\d{4}$/.test(r.since)),
+  };
+}
+
+test('G7 ★예외는 **딱 두 줄**이고, 줄마다 사유와 회차를 든다', () => {
+  const a = allowAudit(ROUND_ALLOW);
+  assert.equal(a.count, 2,
+    `예외가 ${a.count} 줄 — ★넓어졌으면 그건 다른 결정이다. 감독이 넣고 감독이 지운다(조건 5)`);
+  assert.ok(a.hasWhy, '★사유 없는 예외는 다음 사람이 못 지운다');
+  assert.ok(a.hasSince, '★어느 회차가 연 것인지 없으면 만료를 못 잰다');
+  // ⓓ 뮤테이션 — 한 줄 늘리면 여기가 운다(파일을 안 고치고 확인한다).
+  assert.notEqual(allowAudit([...ROUND_ALLOW, { re: /x/, why: 'xxxxxxxxx', since: '0106' }]).count, 2,
+    '★예외를 늘려도 안 울면 이 검사는 아무것도 안 잠근다');
+});
+
+test('G8 ★열린 것만 열렸다 — 이웃 파일은 여전히 막힌다(도구·셸 양쪽)', () => {
+  // 열린 둘
+  assert.equal(roundAllowed('api/room.php'), true);
+  assert.equal(roundAllowed('sql/migrate-opened_at.sql'), true);
+  assert.equal(decide('Edit', { file_path: 'api/room.php', old_string: 'a', new_string: 'b' }).deny, false);
+  assert.equal(decide('Write', { file_path: 'sql/migrate-opened_at.sql' }).deny, false);
+  // ★막힌 이웃 — 여기가 뚫리면 「한 필드만큼」이 「api 전체」가 된다
+  for (const p of ['api/report.php', 'api/save.php', 'api/db.php',
+    'sql/schema.sql', 'sql/migrate.sql', 'sql/apply-migrations.sh', 'web/poller.js']) {
+    assert.equal(roundAllowed(p), false, `${p} 가 예외에 들었다`);
+    assert.equal(decide('Edit', { file_path: p, old_string: 'a', new_string: 'b' }).deny, true,
+      `★${p} 가 안 막힌다 — 표 밖이 열렸다`);
+  }
+  // ★**셸 형태에서도 같아야 한다** — 한쪽만 열리면 그 비대칭이 곧 구멍이다.
+  assert.equal(decide('Bash', { command: "sed -i 's/a/b/' api/room.php" }).deny, false, '열린 파일이 셸에서 막힌다');
+  assert.equal(decide('Bash', { command: "sed -i 's/a/b/' api/report.php" }).deny, true, '★셸로는 이웃이 열린다');
+  assert.equal(decide('Bash', { command: "sed -i 's/a/b/' sql/schema.sql" }).deny, true, '★셸로는 스키마가 열린다');
+  // ★`web/poller.js` 는 `0104` 가 열어 뒀지만 **감독이 안 열었다** — 안 쓰고도 됐기 때문이다.
+  assert.equal(decide('Edit', { file_path: 'web/poller.js', old_string: 'a', new_string: 'b' }).deny, true);
+});
+
+/* ★★★**나를 향해 우는 검사가 아니라 — 감독을 향해 우는 검사다**(조건 2ⓒ).
+ *
+ * 예외의 값은 `api/room.php` 가 `opened_at` 을 담는 순간 **다한다.** 그 뒤로도 살아 있으면
+ * 그건 한시 예외가 아니라 **영구 면제**이고, ★**영구 면제는 면제가 아니라 삭제다.**
+ * ⇒ 반영이 끝났는데 목록이 남아 있으면 **FAIL** 로 든다. 지우는 손은 감독이다(조건 5).
+ * ⚠️이 FAIL 은 **결함이 아니다** — 예정된 인수인계 신호다. 보고서가 그렇게 적는다.
+ */
+test('G9 ★★소멸 조건 — 반영이 끝났으면 예외는 지워져야 한다(감독이 지울 차례다)', () => {
+  const php = readFileSync(join(ROOT, 'api', 'room.php'), 'utf8');
+  const landed = /opened_at/.test(php);
+  const alive = ROUND_ALLOW.length > 0;
+  assert.ok(!(landed && alive),
+    '★**감독이 지울 차례다** — `api/room.php` 가 `opened_at` 을 담았고 예외는 값을 다했다. '
+    + '`.claude/hooks/deny-guard.mjs` 의 `ROUND_ALLOW` 를 지워라(작업 트랙은 이 목록을 안 고친다 · 0106 조건 5). '
+    + '지우면 이 검사가 초록이 되고, 그때 `api/`·`sql/` 은 **다시 완전히 잠긴다**.');
 });
