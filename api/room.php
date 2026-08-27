@@ -272,11 +272,24 @@ function room_get(): void
     }
 
     // ★ 방 1개만(전체 스캔 금지).
-    $room = q(
-        'SELECT id, code, host_id, kind, country, locale, close_friends, created_at, expires_at
-         FROM rooms WHERE id = ?',
-        [$roomId]
-    )->fetch();
+    /* ★★**앞뒤 호환 — 컬럼이 없는 DB 에서도 안 터진다**(지시 `0106` 조건 1ⓓ).
+     *   `opened_at` 은 `sql/migrate-opened_at.sql` 로 들어가는데, **마이그레이션이 안 간 서버**가
+     *   반드시 있다(실서버가 지금 그 상태다). 그런 DB 에 `SELECT … opened_at` 을 그냥 던지면
+     *   `Unknown column`(42S22) → `q()` 가 **500 으로 끝낸다** → 폴링이 통째로 죽는다.
+     *   ★그 사고가 이 리포에 이미 한 번 있었다(`rooms.kind` 미반영 → 방 만들기 전면 실패).
+     *   ⇒ **`q()` 를 안 쓰고** PDO 로 직접 쳐서 예외를 여기서 받는다(`q()` 는 예외를 500 으로 바꾼다).
+     *     정상 서버에서는 **질의 1회 그대로**다(폴링 hot path 라 질의를 늘리지 않는다). */
+    $COLS = 'id, code, host_id, kind, country, locale, close_friends, created_at, expires_at';
+    $room = false;
+    $hasOpenedAt = true;
+    try {
+        $st = db()->prepare("SELECT $COLS, opened_at FROM rooms WHERE id = ?");
+        $st->execute([$roomId]);
+        $room = $st->fetch();
+    } catch (PDOException $e) {
+        $hasOpenedAt = false; // 마이그레이션 전 서버 — 아래에서 옛 컬럼만 다시 읽는다.
+        $room = q("SELECT $COLS FROM rooms WHERE id = ?", [$roomId])->fetch();
+    }
 
     if (!$room) {
         json_out(['error' => 'room_not_found'], 404);
@@ -314,6 +327,12 @@ function room_get(): void
         'createdAt'    => $createdAt,
         'ttl'          => $ttl,
         'closeFriends' => (bool) $room['close_friends'],
+        /* ★★`openedAt`(0104 §2ⓐ) — 호스트가 판을 연 시각(ms epoch) 또는 `null`.
+         *   게스트 폴링이 이걸 보고 **스스로** 보드를 연다(`web/join.js`).
+         *   ⚠️컬럼이 없는 서버에서는 `null` — 클라는 **지금까지와 똑같이** 동작한다(직접 연다). */
+        'openedAt'     => ($hasOpenedAt && !empty($room['opened_at']))
+            ? strtotime((string) $room['opened_at']) * 1000
+            : null,
         'nextPollMs'   => poll_ms(),
     ]);
 }
@@ -348,5 +367,29 @@ function room_update(): void
         }
     }
 
-    json_out(['roomId' => $roomId, 'closeFriends' => (bool) $flag]);
+    /* ★★**개시 표시**(0104 §2ⓐ · 쓰기 1) — 호스트가 보드를 열 때 `opened: true` 로 온다.
+     *   ⚠️**새 엔드포인트를 안 만든다** — 호스트는 개시 직전에 이미 이 `update` 를 한 번 부른다
+     *     (closeFriends 최종 동기화). 그 한 번에 얹는다 → 폴링 판에서 요청이 안 는다.
+     *   ★`COALESCE` — **첫 개시가 정본**이다. 다시 눌러도 시각이 안 바뀐다(게스트가 같은 판을 연다).
+     *   ★앞뒤 호환 — 컬럼이 없는 서버에서는 **조용히 넘어간다**(예외를 여기서 받는다).
+     *     못 남기면 게스트는 예전대로 직접 연다 — **퇴행이 아니라 폴백**이다. */
+    $openedAtMs = null;
+    if (input_bool('opened') === true) {
+        try {
+            db()->prepare('UPDATE rooms SET opened_at = COALESCE(opened_at, NOW()) WHERE id = ?')
+                ->execute([$roomId]);
+        } catch (PDOException $e) {
+            error_log('[lumi] opened_at 미반영(마이그레이션 전 스키마로 보인다): ' . $e->getMessage());
+        }
+    }
+    try {
+        $st = db()->prepare('SELECT opened_at FROM rooms WHERE id = ?');
+        $st->execute([$roomId]);
+        $v = $st->fetchColumn();
+        $openedAtMs = $v ? strtotime((string) $v) * 1000 : null;
+    } catch (PDOException $e) {
+        $openedAtMs = null; // 컬럼 없음 = 옛 서버 — 응답도 옛 모양(null)
+    }
+
+    json_out(['roomId' => $roomId, 'closeFriends' => (bool) $flag, 'openedAt' => $openedAtMs]);
 }

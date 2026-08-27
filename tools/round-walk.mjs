@@ -161,11 +161,16 @@ export const NEEDS_SERVER_FIELD = Object.freeze({
   landed: Object.freeze({
     '클라이언트(web/)': '✅ 들어감 — 호스트가 `opened:true` 를 얹고, 게스트가 `openedAt` 을 보고 스스로 연다',
     '목 백엔드(tools/mock-api.mjs)': '✅ 들어감 — `update` 가 받고 `get` 이 돌려준다',
-    '실서버(api/room.php)': '⛔ **안 들어감**',
-    '스키마(sql/)': '⛔ **안 들어감**',
+    '실서버 코드(api/room.php)': '✅ 들어감(`0106`) — 쓰기 1(`COALESCE` 로 첫 개시 고정) · 읽기 1 ·'
+      + ' **컬럼 없는 DB 에서도 안 터진다**(예외를 받아 `null`)',
+    '스키마 파일(sql/migrate-opened_at.sql)': '✅ 있다 — 멱등(`ADD COLUMN IF NOT EXISTS`) ·'
+      + ' ⚠️`sql/migrate.sql`·`apply-migrations.sh` 에 **안 엮였다**(표 밖이라 안 건드렸다)',
+    '실서버 DB 반영': '⛔ **아직** — ★**Kenny 자리**(배포·마이그레이션 실행 0 · `0106` 조건 1ⓕ)',
   }),
-  landedWhy: '★감독은 `0104 §2ⓐ` 로 문을 열었는데 **작업 환경의 안전 게이트가 그 편집을 막았다**'
-    + '(가드를 손대는 것이 금지 우회로 판정) — ⚠️**금지를 어긴 것이 아니라 도구에 막힌 것**이다. 사람 판정이 필요하다',
+  landedWhy: '★자동 추종 수는 **목에서 걸은 판**이다. PHP 는 **응답 대조로** 확인했다 —'
+    + ' 마이그레이션 후 목 ↔ PHP **어긋난 항목 0**(`_workspace/0106/php-after-migrate.txt`),'
+    + ' 마이그레이션 전에도 **500 이 0**이고 `openedAt: null`(`php-before-migrate.txt`).'
+    + ' ⚠️**실서버 DB 에 컬럼이 들어가기 전까지 사용자에게는 아무 변화도 없다**(앞뒤 호환이라 안 깨질 뿐이다)',
 });
 
 /**

@@ -106,14 +106,33 @@ test('GF5 목 백엔드가 받고 돌려준다 — 그리고 **다시 눌러도 
   _stores.rooms.delete(made.roomId); _stores.rooms.delete(other.roomId);
 });
 
-/* ★★**실서버는 아직 이 필드를 모른다** — 그 사실을 테스트가 들고 있는다.
- *   ⚠️초록만 보면 「됐다」로 읽힌다. `api/room.php` 에 들어가는 날 이 단언이 울고,
- *   그때 **「들어갔다」로 뒤집어라**(그리고 `NEEDS_SERVER_FIELD.landed` 도 같이 고쳐라). */
-test('GF6 빚: `api/room.php` 와 `sql/` 에는 아직 안 들어갔다(목에서만 초록이다)', () => {
+/* ★★**빚을 갚았다 — 단언을 뒤집는다**(2026-08-27 · 지시 `0106` 조건 1).
+ *   `0105` 는 「아직 서버에 없다」를 잠가 뒀다. 감독이 `ROUND_ALLOW` 로 문을 열었고 들어갔다.
+ *   ⇒ 이제 잠글 것은 **들어갔다는 사실**과 ★**들어간 방식**이다 — 앞뒤 호환이 그 방식의 전부다. */
+test('GF6 서버 코드에 들어갔다 — 그리고 **컬럼 없는 DB 를 견디는 모양**으로 들어갔다', () => {
   const php = readFileSync(pjoin(ROOT, 'api/room.php'), 'utf8');
-  const schema = readFileSync(pjoin(ROOT, 'sql/schema.sql'), 'utf8');
-  const inPhp = /opened_at|openedAt/.test(php);
-  const inSql = /opened_at/.test(schema);
-  assert.ok(!inPhp && !inSql,
-    '★서버 쪽에 들어갔다 — 이 단언을 「들어갔다」로 뒤집고 `NEEDS_SERVER_FIELD.landed` 를 같이 고쳐라(0104 §F)');
+  assert.match(php, /opened_at/, '★`api/room.php` 에서 개시 필드가 사라졌다');
+  assert.match(php, /'openedAt'\s*=>/, '`get`·`update` 응답에 `openedAt` 이 없다');
+  assert.match(php, /COALESCE\(opened_at, NOW\(\)\)/,
+    '★첫 개시가 정본이어야 한다 — 덮어쓰면 게스트가 다른 판을 연다');
+  /* ★★**앞뒤 호환이 이 파일의 목숨이다.** `q()` 는 PDO 예외를 **500 으로 바꿔 끝낸다** —
+   *   마이그레이션 안 간 서버에서 그대로 던지면 **폴링이 통째로 죽는다**(이 리포에 전례가 있다:
+   *   `rooms.kind` 미반영 → 방 만들기 전면 실패). 그래서 개시 필드는 `q()` 를 안 쓰고
+   *   PDO 로 직접 쳐서 **예외를 여기서 받는다**. 그 구조가 사라지면 여기가 운다. */
+  const seg = php.slice(php.indexOf('function room_get'), php.indexOf('function room_update'));
+  assert.match(seg, /catch \(PDOException/, '★`get` 이 컬럼 결측을 안 받는다 — 옛 서버에서 500 이 난다');
+  assert.ok(!/q\(\s*["'][^"']*opened_at/.test(php),
+    '★`opened_at` 을 `q()` 로 던지면 컬럼 없는 서버에서 500 이다(예외가 아니라 종료다)');
+});
+
+/* ★**남은 빚은 「코드」가 아니라 「실서버 DB」다** — 그 구별을 테스트가 들고 있는다.
+ *   ⚠️`sql/migrate-opened_at.sql` 은 **배포 경로에 안 엮여 있다**(`migrate.sql`·`apply-migrations.sh`
+ *   는 이번 회차에 열린 표 밖이라 안 건드렸다). 사람이 직접 돌려야 한다 — 그게 Kenny 자리다. */
+test('GF7 빚: 마이그레이션이 배포 경로에 안 엮였다(사람이 돌린다)', () => {
+  const mig = readFileSync(pjoin(ROOT, 'sql/migrate-opened_at.sql'), 'utf8');
+  assert.match(mig, /ADD COLUMN IF NOT EXISTS opened_at/, '멱등 컬럼 추가가 아니다');
+  assert.match(mig, /DEFAULT NULL/, '★nullable·기본값 없음이라야 옛 행이 안 다친다');
+  const runner = readFileSync(pjoin(ROOT, 'sql/apply-migrations.sh'), 'utf8');
+  assert.ok(!/opened_at/.test(runner),
+    '★배포 러너에 엮였다 — 그러면 이 빚은 갚힌 것이니 이 단언을 「엮였다」로 뒤집어라(0107 §F)');
 });
