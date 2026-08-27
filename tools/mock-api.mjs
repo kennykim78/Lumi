@@ -190,7 +190,12 @@ function roomUpdate(inp, res) {
   if (op === true || op === 1 || op === '1' || op === 'true') {
     room.openedAt = room.openedAt || Date.now();
   }
-  return send(res, 200, { roomId, closeFriends: flag, openedAt: room.openedAt || null });
+  /* ★옛 서버 흉내는 **응답 두 곳 다** 덮어야 한다 — `get` 만 껐더니 `update` 응답에서 갈라져
+   *   대조군이 「어긋남 2」로 나왔다(0 이 아니면 대조군이 아니다 · 0104 실측). */
+  return send(res, 200, {
+    roomId, closeFriends: flag,
+    ...(process.env.LUMI_MOCK_NO_OPENED === '1' ? {} : { openedAt: room.openedAt || null }),
+  });
 }
 
 /* ─────────────────────────  report.php (dev = 항상 paid)  ───────────────────────── */
