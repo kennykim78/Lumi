@@ -72,12 +72,20 @@ test('S9 ★자 넷이 각각 「읽는 것」과 「아닌 것」을 든다 —
     assert.ok(m.reads && m.reads.length > 8, `${m.tool}: **무엇을 읽나**가 없다`);
     assert.ok(m.notFor && m.notFor.length > 8, `${m.tool}: ★**아닌 것**이 없어야 이름으로 고른다`);
   }
-  // ★오인용 이력이 붙은 자가 하나는 있어야 한다 — 지우면 「왜 이 표가 있나」가 사라진다.
+  /* ★오인용 이력이 붙은 자가 있어야 한다 — 지우면 「왜 이 표가 있나」가 사라진다.
+   * ⚠️**처음엔 `mis.length === 1` 로 못 박아 뒀다**(지시 `0100`). 그건 「이력이 산다」가 아니라
+   *   **「이력이 딱 하나뿐이다」**를 잠근 것이라, 이력을 **더 적으면 오히려 터진다** —
+   *   기록을 늘리는 쪽을 벌주는 단언이었다(`0102` 조건 4ⓒ 가 찾으라던 형태다).
+   *   ⇒ **지키려던 것**으로 다시 쓴다: 미러-gen 의 세 번은 그대로 살아 있어야 하고,
+   *      이력이 붙은 행은 **하나 이상**이면 된다. */
   const mis = MEASURE_LABELS.filter((m) => m.misreadCount > 0);
-  assert.equal(mis.length, 1, '오인용 이력 등재가 사라졌다');
-  assert.equal(mis[0].tool, 'tools/comp-mirror-gen.mjs');
-  assert.ok(mis[0].misreadCount >= 3, '★세 번이라는 사실이 요점이다 — 한 번은 실수고 세 번은 형태다');
-  assert.match(mis[0].misreadWhere, /0095/);
+  assert.ok(mis.length >= 1, '오인용 이력 등재가 사라졌다');
+  const mirror = mis.find((m) => m.tool === 'tools/comp-mirror-gen.mjs');
+  assert.ok(mirror, '★미러-gen 오인용 이력이 사라졌다 — 이 표가 생긴 이유가 그것이다');
+  assert.ok(mirror.misreadCount >= 3, '★세 번이라는 사실이 요점이다 — 한 번은 실수고 세 번은 형태다');
+  assert.match(mirror.misreadWhere, /0095/);
+  for (const m of mis) assert.ok(m.misreadWhere && m.misreadWhere.length > 8,
+    `${m.tool}: 오인용 수만 있고 **어디서 그랬나**가 없다`);
 });
 
 test('S5 재임포트 뒤 값 — ★`0063 §3` 표를 코드가 든다(보고서가 아니라)', { skip: MISSING }, async () => {
