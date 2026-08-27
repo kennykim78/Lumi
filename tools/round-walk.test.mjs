@@ -15,7 +15,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { STEPS, STOP_KINDS, ROUNDS, walkOne, roundLevel, NOT_WALKED,
-  POLL_WAIT_MS, GUEST_FOLLOW_MS } from './round-walk.mjs';
+  POLL_WAIT_MS, GUEST_FOLLOW_MS, NEEDS_SERVER_FIELD, roundHeadline } from './round-walk.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 // Playwright 브라우저가 없으면 이 파일 전체를 건너뛴다 — ★건너뛴 사실은 러너가 찍는다.
@@ -48,6 +48,31 @@ test('RW3 ★★판 기준은 **교차만** 센다 — 반쪽을 판으로 세�
   // ★완주 안에서 「자동 추종」과 「직접 열어야 함」을 가른다 — 숨기면 「저절로 흘러간다」로 읽힌다.
   assert.equal(rl.bySelf, 1);
   assert.equal(rl.auto, 0);
+});
+
+test('RW6 ★★자동 추종 갈래는 완주 수와 **같은 줄**에 있어야 한다(지시 0102 조건 1ⓖ)', () => {
+  /* ★**하네스가 대신 눌러 준 것은 완주가 아니다.** `0101` 은 갈래를 다음 줄에 뒀고
+   *   그러면 「3/3」만 잘라 인용할 수 있다. ⇒ 도구가 **한 줄로 묶는지** 소스로 확인한다. */
+  const head = roundHeadline({ full: 3, total: 3, auto: 0, bySelf: 2, roleEnd: 1 });
+  assert.equal(head.includes('\n'), false, '★머리글이 여러 줄이면 앞줄만 잘라 인용된다');
+  assert.match(head, /완주 3 \/ 3/);
+  assert.match(head, /자동 추종 \*\*0\*\*/, '★완주 수와 자동 추종이 같은 줄에 있어야 한다');
+  assert.match(head, /직접 열어야 함 \*\*2\*\*/);
+  // ★뮤테이션 — 갈래를 빼면(0 이 아니라 **없으면**) 이 잠금이 운다.
+  assert.throws(() => {
+    const bad = `★★판 기준 완주 3 / 3`;
+    assert.match(bad, /자동 추종/);
+  });
+});
+
+test('RW7 ★★못 넘은 자리를 **필드 이름과 사유로** 든다(지시 0102 조건 1ⓒ)', () => {
+  const n = NEEDS_SERVER_FIELD;
+  assert.match(n.field, /^rooms\./, '어느 테이블의 무슨 칸인지가 이름에 있어야 한다');
+  assert.ok(n.why && n.why.length > 20, '한 줄 사유가 없다');
+  assert.ok(n.evidence && /_workspace/.test(n.evidence), '★실측 근거 경로가 없으면 「해 봤다」가 아니라 「그럴 것 같다」다');
+  assert.match(n.blockedBy, /금지/, '무엇이 막았는지가 없다');
+  // ★「필요하다」와 「해 봤다」를 가른다 — 비용까지 적혀야 감독이 열지 말지 정한다.
+  assert.ok(n.cost && n.cost.length > 10, '비용이 없으면 여는 판정을 할 수 없다');
 });
 
 test('RW4 ★안 걸은 것을 이름으로 든다 — 빈 목록이면 「전부 걸었다」가 된다', () => {

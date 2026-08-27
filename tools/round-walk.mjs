@@ -111,6 +111,53 @@ export const NOT_WALKED = Object.freeze([
   '`vi` 로케일 — **1차 오픈 범위 밖**(`OPEN-1 §3ⓒ`)',
 ]);
 
+/**
+ * ★★**게스트 자동 추종 — 금지 안에서 못 넘은 자리**(2026-08-27 · 지시 `0102` 조건 1ⓐⓑⓒ).
+ *
+ * ★**실측으로 답했다**(추론이 아니다 · `_workspace/0103/open-signal.mjs`):
+ *   호스트가 「케미 보드 열기」를 누른 **전후로 방 상태의 실질 변화가 0** 이다.
+ *   게스트가 받는 것은 `getRoom` 응답 **11 필드**뿐이고, 그중 「열었다」를 뜻하는 것은 **없다**.
+ *   (움직인 것은 `ttl` 하나이고 그건 **시간이 흐르면 항상** 준다 — 개시와 무관하다.)
+ *
+ * ⇒ ★**감독 예상 「가」(서버 변경 0 으로 된다) 반증.** 왜 다른 후보도 안 되는지:
+ *   · **「전원이 값을 넣었다」** — `join` 이 `birth` 를 **요구**하므로 로스터에 있으면 항상 참이다.
+ *     ★**항상 참인 것은 신호가 아니다.**
+ *   · **「로스터가 다 찼다」** — party 상한 12 는 **정원이 아니라 안전판**이고(`api/room.php:20`),
+ *     방에 「몇 명이 올 예정인가」가 **아예 없다.** pair 는 상한 2 라 「찼다」가 서지만
+ *     **pair 게스트는 보드를 안 연다**(소프트잠금 — 결과는 호스트 화면).
+ *   · **`closeFriends` 재활용** — 호스트가 개시 직전에 쓰긴 한다(`web/app.js` `openBoard`).
+ *     그러나 그건 **매운맛 플래그**이고 값이 대개 안 바뀐다. ★**뜻이 다른 칸에 신호를 얹으면 거짓말이다.**
+ *   · **빈 칸 재활용** — `rooms` 스키마에 **남는 칸이 없다**(id·code·host_id·kind·country·locale·
+ *     close_friends·created_at·expires_at · `sql/schema.sql:10`).
+ *
+ * ★**해 본 것 ↔ 필요한 것**(조건 1ⓒ 가 가르라고 한 둘):
+ *   **해 본 것** — 위 넷을 전부 확인했고, 상수 의존도 반증했다(12초 → 24초 · 자동 추종 0 그대로).
+ *   **필요한 것** — ⚠️**아래 한 필드.** `sql/`·`api/` 는 **편집 금지라 손 안 댔다.** 여는 것은 감독 판정이다.
+ */
+export const NEEDS_SERVER_FIELD = Object.freeze({
+  field: 'rooms.opened_at',
+  shape: 'DATETIME NULL — `get` 응답에 `openedAt`(ms epoch 또는 null) 로 append',
+  writtenBy: '기존 `room.php?action=update` 가 `openedAt` 을 받게(지금은 `closeFriends` 만 받는다)',
+  why: '호스트의 개시는 **방 상태에 흔적을 안 남긴다**(실측 실질 변화 0) — 게스트가 폴링으로 알 방법이 원리적으로 없다',
+  cost: '컬럼 1 · `update` 입력 1 · `get` 출력 1 · 마이그레이션 1줄(`ADD COLUMN IF NOT EXISTS`)',
+  blockedBy: '`sql/`·`api/` 편집 금지(지시 `0102` 조건 5) — ★조건 1ⓒ 는 **문을 두드리는 조건**이지 여는 조건이 아니다',
+  evidence: '_workspace/0103/open-signal.mjs — 11 필드 전수 · 개시 전후 실질 변화 0(ttl 제외)',
+});
+
+/**
+ * ★★**완주 수와 갈래를 한 줄로 묶는다**(2026-08-27 · 지시 `0102` 조건 1ⓖ · **도구가 강제한다**).
+ *
+ * ★**하네스가 대신 눌러 준 것은 완주가 아니다.** `0101` 은 갈래를 **다음 줄에** 뒀고,
+ *   그러면 「3/3」만 잘라 인용할 수 있다. ⇒ **한 줄에 붙여** 잘라도 같이 딸려 오게 한다.
+ * ⚠️ 함수로 뺀 이유 — **테스트가 문자열을 직접 볼 수 있어야** 이 규율이 잠긴다
+ *   (소스 줄을 grep 하면 템플릿 줄바꿈에 걸려 헛돈다 · 실측).
+ */
+export function roundHeadline(rl) {
+  return `★★**판 기준 완주 ${rl.full} / ${rl.total}** — 자동 추종 **${rl.auto}**`
+    + ` · 직접 열어야 함 **${rl.bySelf}** · 역할상 결과 안 봄 **${rl.roleEnd}**`
+    + '  (교차 판만 — 두 역할이 다 제 끝에 닿아야 한 판이다)';
+}
+
 export function roundLevel(rows) {
   const cross = rows.filter((r) => r.role === 'cross');
   const full = cross.filter((r) => !r.stopAt);
@@ -130,7 +177,13 @@ export function roundLevel(rows) {
  *   그래서 **수를 인용할 때 이 값을 같이 적는다.**
  */
 export const POLL_WAIT_MS = 3500;      // 로스터가 폴링으로 차기를 기다리는 시간
-export const GUEST_FOLLOW_MS = 12000;  // 호스트 개시 뒤 게스트가 따라오기를 기다리는 시간
+/**
+ * 호스트 개시 뒤 게스트가 따라오기를 기다리는 시간.
+ * ★**환경변수로 열어 둔다**(지시 `0102` 조건 1ⓔ) — 「12초를 두 배로 늘리면 달라지나」를
+ *   **재 볼 수 있어야** 「상수가 판정을 만든다」를 반증하거나 확인할 수 있다.
+ *   ⚠️기본값은 그대로다 — 실험은 `LUMI_GUEST_FOLLOW_MS=24000` 처럼 **명시로** 한다.
+ */
+export const GUEST_FOLLOW_MS = Number(process.env.LUMI_GUEST_FOLLOW_MS || 12000);
 
 /** 결정론 생일 — `Math.random` 0(하네스는 재현돼야 인용할 수 있다). */
 const BIRTHS = ['1993-05-21', '1990-11-03', '1988-02-17', '1995-08-09', '1991-04-25', '1997-03-15'];
@@ -630,21 +683,27 @@ if (process.argv[1] && process.argv[1].endsWith('round-walk.mjs')) {
     /* ★★**판 기준을 먼저 낸다** — 관점 기준(아래)보다 위에 둔다. 아래 수가 먼저 보이면
      *   **반쪽이 판으로 읽힌다**(`0099` 가 정확히 그렇게 읽혔다). */
     const rl = roundLevel(rows);
-    console.log(`\n  ★★**판 기준 완주 ${rl.full} / ${rl.total}**  (교차 판만 — 두 역할이 다 제 끝에 닿아야 한 판이다)`);
+    console.log(`\n  ${roundHeadline(rl)}`);
     for (const r of rl.rows) {
       const tail = r.guestRoleEnd ? ` · 게스트의 끝 = ${r.guestRoleEnd}`
         : (r.guestWaitedMs != null ? ` · 게스트가 ${(r.guestWaitedMs / 1000).toFixed(1)}초 만에 따라옴${r.guestOpenedSelf ? '(직접 열어서)' : ''}` : '');
       console.log(`     ${r.stopAt ? '⛔' : '✅'} ${r.id}${r.stopAt ? ` — ${r.stopAt}·${r.stopKind}` : ''}${tail}`);
     }
-    console.log(`     ★그중 — 게스트 **자동 추종 ${rl.auto}** · **직접 열어야 함 ${rl.bySelf}**`
-      + ` · 역할상 결과를 안 봄 ${rl.roleEnd}`);
     if (rl.bySelf) {
       console.log('     ⚠️★**호스트가 열어도 게스트 화면은 자동으로 안 바뀐다** — 게스트가 「케미 보드 열기」를 '
-        + '직접 누른다(각 기기가 각자 계산해 연다 · 서버에 보드 상태가 없다). '
-        + '★완주 수 안에 숨기지 않는다 — 「저절로 흘러간다」로 읽히면 안 된다.');
+        + '직접 누른다. ★**감독 판정(0102 §2) = 결함**(원격 방에는 「열었어」라고 말해 줄 사람이 없다).');
+      const n = NEEDS_SERVER_FIELD;
+      console.log(`     ⛔**금지 안에서 못 넘었다** — 필요한 것: \`${n.field}\`(${n.shape})`);
+      console.log(`        왜: ${n.why}`);
+      console.log(`        비용: ${n.cost} · 막힌 것: ${n.blockedBy}`);
+      console.log(`        근거: ${n.evidence}`);
     }
+    /* ⚠️ 대기 상수 — ★2026-08-27 실험(지시 `0102` 조건 1ⓔ): **12초 → 24초로 두 배** 늘려도
+     *   자동 추종은 **0 그대로**였다(`_workspace/0103/walk-24s.txt`).
+     *   ⇒ ★**여기서는 상수가 판정을 만들지 않는다** — 안 오는 것을 더 오래 기다린 것뿐이다.
+     *   `LUMI_GUEST_FOLLOW_MS` 로 다시 재 볼 수 있다(그 사실을 적어 둔다). */
     console.log(`     ⚠️ 대기 상수 — 로스터 ${POLL_WAIT_MS}ms · 게스트 추종 ${GUEST_FOLLOW_MS}ms`
-      + ' (★**이 값이 「따라온다」의 뜻을 정한다** — 늘리면 더 많은 판이 초록이 된다)');
+      + ' (`LUMI_GUEST_FOLLOW_MS` 로 조정 · ★**24,000ms 로 두 배 늘려도 자동 추종 0** — 상수 탓이 아니다)');
     console.log('     ── ★안 걸은 것(이름으로) ──');
     for (const n of NOT_WALKED) console.log(`        · ${n}`);
 
