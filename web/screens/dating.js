@@ -118,6 +118,24 @@ export function datingHtml(ctx) {
     .map((a) => axisRow(t(a.key), a.width, a.score, a.band))
     .join('\n                ');
 
+  /* ★★0114 조건 1ⓒ — **잠금 축이 0 이면 자물쇠도 카운터도 안 그린다.**
+   *   과금이 꺼지면 돈 낼 방법이 없다 ⇒ 「남은 분석 N개」는 **열 수 없는 자물쇠**다.
+   *   이때 호스트가 다섯 축을 전부 `publicRows` 로 넘기므로 위에서 이미 다 그려졌다.
+   *   ⚠️★**중첩 템플릿을 안 쓴다** — 본문 템플릿 안에 백틱을 또 열었더니 `silent-read` 의
+   *     문자열 추적기가 그 뒤를 잘못 읽어 **멀쩡한 보간을 「가짜 보간」으로** 물었다.
+   *     ⇒ 블록을 **밖에서 만들고** 한 번만 꽂는다(도구가 읽는 파일은 도구의 파서를 생각한다). */
+  const lockBlockHtml = lockedN > 0
+    ? `<div style="position:relative;">
+              <div style="display:flex;flex-direction:column;gap:14px;filter:blur(4px);opacity:.65;">
+                ${lockedRowsHtml}
+              </div>
+              <button type="button" data-act="unlock" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;position:absolute;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;">
+                <span style="position:relative;width:18px;height:16px;display:inline-block;"><span style="position:absolute;left:3px;top:0;width:12px;height:9px;border:2px solid var(--token-caution-fg);border-bottom:none;border-radius:6px 6px 0 0;"></span><span style="position:absolute;left:0;bottom:0;width:18px;height:11px;border-radius:3px;background:var(--token-caution-fg);"></span></span>
+                <span style="font-size:13px;color:var(--date-lock-text);font-weight:600;background:var(--date-lock-badge-bg);padding:4px 12px;border-radius:999px;">${t('signal.teaser.locked', { n: lockedN })}</span>
+              </button>
+            </div>`
+    : '';
+
   return `      <div data-subject="pair" style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
         <div style="background:linear-gradient(var(--situation-date),rgba(248,227,234,0));padding:32px 24px 8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" class="tap-hit" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--color-text-muted);">${t('situation.date')}</span><button type="button" data-act="share" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;">${t('result.share')}</button></div>
@@ -137,15 +155,7 @@ export function datingHtml(ctx) {
               <div class="t-caption t-muted">${t('signal.dateChemi.caption')}</div>
             </div>
             ${publicRowsHtml}
-            <div style="position:relative;">
-              <div style="display:flex;flex-direction:column;gap:14px;filter:blur(4px);opacity:.65;">
-                ${lockedRowsHtml}
-              </div>
-              <button type="button" data-act="unlock" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;position:absolute;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;">
-                <span style="position:relative;width:18px;height:16px;display:inline-block;"><span style="position:absolute;left:3px;top:0;width:12px;height:9px;border:2px solid var(--token-caution-fg);border-bottom:none;border-radius:6px 6px 0 0;"></span><span style="position:absolute;left:0;bottom:0;width:18px;height:11px;border-radius:3px;background:var(--token-caution-fg);"></span></span>
-                <span style="font-size:13px;color:var(--date-lock-text);font-weight:600;background:var(--date-lock-badge-bg);padding:4px 12px;border-radius:999px;">${t('signal.teaser.locked', { n: lockedN })}</span>
-              </button>
-            </div>
+            ${lockBlockHtml}
           </div>
           <div style="background:var(--situation-date);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px;">
             <div style="font-size:12px;color:var(--color-text-muted);font-weight:600;">${t('couple.dateFirstTitle')}</div>

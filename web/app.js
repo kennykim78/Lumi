@@ -2390,13 +2390,22 @@ function actionMentCellFor(cat, scenarioPack, seed, signals) {
 
 /* 소개팅(3c) — dating.js datingHtml ctx 계약. 퍼널 경계(공개2·잠금3 slice)는 dateChemiRows 그대로. */
 function buildDatingCtx({ pairwise, rax, sortedKey, ctx }) {
-  const { publicRows, lockedCount } = dateChemiRows(rax, sortedKey, ctx);
+  const { rows, publicRows, lockedCount } = dateChemiRows(rax, sortedKey, ctx);
+  /* ★★2026-08-28(지시 `0114` 조건 1ⓒ) — **열 수 없는 자물쇠는 거짓말이다.**
+   *   과금이 꺼지면 돈 낼 방법이 없는데 「남은 분석 3개」를 보여 주고 있었다.
+   *   ⇒ 잠금을 **걷고 다섯 축을 다 보여 준다**(광고 모델에서 값은 **보게 하는 것**이다).
+   *
+   *   ⚠️★**걷기 전에 뒤를 쟀다**(발주 조건): 블러 뒤에 **글자는 있었지만**
+   *     그 값은 `dating.js` 의 `LOCKED_AXES` **컴프 상수**(에너지 63·가치관 71·거리감 58)였다 —
+   *     ★**진짜 계산값이 아니었다.** 그대로 블러만 벗기면 **가짜 숫자를 진짜처럼** 보여 주게 된다.
+   *   ⇒ 그래서 `rows`(실제 계산된 다섯 축)를 통째로 넘긴다. **새 문구 0 · 새 값 0** — 이미 있던 계산이다. */
+  const showAll = !flag('premiumEnabled');
   return {
     score: pairwise.score,
     band: pairwise.band,
     headline: t('result.dating.headline'),
-    publicRows,
-    lockedCount,
+    publicRows: showAll ? rows : publicRows,
+    lockedCount: showAll ? 0 : lockedCount,
     firstLine: t('couple.dateFirstLine'),
     scoreCaption: t('result.dating.scoreCaption'),
     copyLabel: t('signal.action.copyLong'),
@@ -7188,6 +7197,24 @@ function clearAllLocal() {
     for (const k of keys) store.removeItem(k);
   } catch {
     /* 삭제 실패는 무음(부분 삭제라도 진행) */
+  }
+  /* ★★2026-08-28(지시 `0114` 조건 2) — **세션 저장소도 지운다.**
+   *   실측: 「내 데이터 삭제」 뒤 `localStorage` 는 8키 → **0** 인데
+   *   `sessionStorage` 의 `lumi:activeParty` 가 **남아 있었다**(방 id·참여 코드).
+   *   ★그 키들은 `0106`·`0108` 에서 **내가 넣은 것**이고, 그때 삭제 경로에 안 물었다 —
+   *     ★★**저장소를 늘리면 지우는 자리도 같이 늘어야 한다.**
+   *   ⚠️`lumi:room:<id>:member`(재입장 dedup)도 같은 접두라 함께 지워진다. */
+  try {
+    const sess = typeof sessionStorage !== 'undefined' ? sessionStorage : null;
+    if (!sess) return;
+    const skeys = [];
+    for (let i = 0; i < sess.length; i++) {
+      const k = sess.key(i);
+      if (k && k.indexOf('lumi:') === 0) skeys.push(k);
+    }
+    for (const k of skeys) sess.removeItem(k);
+  } catch {
+    /* 위와 같다 — 부분 삭제라도 진행 */
   }
 }
 
