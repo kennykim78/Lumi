@@ -148,6 +148,37 @@ test('HA8 ★닫힌 항목 표본 — **한정 키**로만 문다(이름이 같�
     '★한정자 없는 이름이 등재에 들어왔다 — 그러면 이름이 같은 것까지 문다');
 });
 
+/* ══ ★★**오탐 12건을 첫 케이스로 넣는다**(2026-08-28 · 지시 `0112` 조건 3ⓒ) ══════════
+ * 우리 조항: **새 검사를 만들면 그것을 만들게 한 원래 결함을 첫 케이스로 넣는다.**
+ * 여기서 「원래 결함」은 **탐지기 자신의 오탐**이다 — 맨이름 `'13j'` 를 물어 12건을 냈고
+ * 뮤테이션으로 재니 **12건 다 살아 있었다**(`0111` §D). ⇒ 그 12자리를 **표본으로 박아 둔다.**
+ * ══════════════════════════════════════════════════════════════════════ */
+
+/** `0110` 판본 탐지기가 물었던 자리들 — **다시 물면 안 된다**(살아 있는 잠금이다). */
+export const FALSE_POSITIVES_0111 = Object.freeze([
+  { file: 'tools/citation-deps.test.mjs', n: 3, why: '라이브 컴프의 아트보드 id(`arrivalSweep`)' },
+  { file: 'tools/comp-artboard-slice.test.mjs', n: 1, why: '컴프에서 잘라 낸 값' },
+  { file: 'tools/comp-coverage-matrix.test.mjs', n: 5, why: '웨이브 선언 잠금(이력)' },
+  { file: 'tools/comp-mirror-gen.test.mjs', n: 1, why: '라이브 컴프에서 계산한 보호 대상' },
+  { file: 'tools/order-conflict.test.mjs', n: 1, why: '합성 입력(파서에 먹이는 리터럴)' },
+  { file: 'tools/pending-audit.test.mjs', n: 1, why: '닫힘을 드는 단언(다시 열리면 운다)' },
+]);
+
+test('HA13 ★★오탐 12건 — 다시 물지 않는다(탐지기를 만들게 한 그 결함)', () => {
+  const total = FALSE_POSITIVES_0111.reduce((s, r) => s + r.n, 0);
+  // ⚠️백틱을 문자열 안에 쓰지 않는다 — 템플릿 리터럴이 끊긴다(이 리포 단골 함정 · 이번 회차 2회째).
+  assert.equal(total, 12, `표본이 ${total} — 0111 실측은 12자리였다`);
+  const r = scan();
+  for (const row of FALSE_POSITIVES_0111) {
+    const hit = r.findings.filter((f) => f.file === row.file && f.kind === '닫힌표본');
+    assert.deepEqual(hit.map((h) => h.line), [],
+      `★${row.file} 를 다시 문다 — ${row.why}. 이 자리는 **살아 있다**(뮤테이션에서 울었다)`);
+  }
+  // ★그리고 **맨이름을 등재에 다시 넣으면** 이 시험이 운다(뿌리를 막는다).
+  assert.ok(CLOSED_NAMES.every((n) => n.includes(':')),
+    '★한정자 없는 이름이 등재에 들어왔다 — 12건이 다시 살아난다');
+});
+
 test('HA9 ★면제는 사유를 들고, 약한 채널은 **세어서** 남는다(눈감기가 아니다)', () => {
   for (const e of EXEMPT) {
     assert.ok(e.why && e.why.length > 10, '사유 없는 면제는 면제가 아니라 은폐다');
