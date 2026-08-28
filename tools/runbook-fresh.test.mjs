@@ -1,0 +1,81 @@
+/**
+ * ★**절차서가 낡는지 본다**(2026-08-28 · 지시 `0108` 조건 3ⓔ).
+ *
+ * ★**왜** — 우리 조항: 「보관과 삭제를 가르는 것은 **되살리는 법이 같이 적혀 있는가**」(`2-0-c`).
+ *   그런데 ★**되살리는 절차 자체가 낡는다.** 파일 이름이 바뀌거나 컬럼 이름이 바뀌면
+ *   절차서는 **그대로 그럴듯하게** 남아 있고, 사람은 그걸 그대로 따라 하다 실패한다.
+ *   ⇒ 절차서가 **가리키는 것들이 실재하는지** 기계가 문다.
+ *
+ * ⚠️★**이 검사가 보는 것 / 안 보는 것**:
+ *   · **본다** — 절차서가 이름 대는 **파일이 있나** · **SQL 문이 실제 파일과 같나** ·
+ *     확인 명령의 **컬럼 이름이 코드와 같나** · 되돌리는 법이 **적혀 있나**.
+ *   · ⛔**안 본다** — 그 절차가 **실서버에서 통하는가**(안 돌려 봤다 · 배포 0) ·
+ *     문장이 사람에게 **읽히는가**. ★그건 사람이 읽어야 한다.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const DOC = join(ROOT, 'docs', 'RUNBOOK-opened_at.md');
+
+test('RB1 절차서가 실재한다 — 그리고 다섯 절을 다 든다', () => {
+  assert.ok(existsSync(DOC), '★절차서가 사라졌다 — 사람이 손으로 돌릴 일에 문서가 없다');
+  const md = readFileSync(DOC, 'utf8');
+  for (const [what, re] of [
+    ['순서', /## 1\. 순서/],
+    ['명령', /## 2\. 명령/],
+    ['확인하는 법', /## 3\. 확인하는 법/],
+    ['★되돌리는 법', /## 4\. ★?되돌리는 법/],
+    ['안 돌렸을 때', /안 돌려도 아무것도 안 망가진다|안 돌림/],
+    ['실측 기록', /## 5\. 실측 기록/],
+  ]) assert.match(md, re, `절차서에 「${what}」 절이 없다`);
+});
+
+test('RB2 ★가리키는 파일이 실재한다 — 이름이 바뀌면 여기서 운다', () => {
+  const md = readFileSync(DOC, 'utf8');
+  /* 절차서 본문에서 저장소 경로처럼 생긴 것을 뽑아 **실재를 확인**한다.
+   * ⚠️`_workspace/` 는 산출물이라 지워질 수 있다 — **증거 인용**이지 절차의 일부가 아니므로 뺀다. */
+  const paths = [...new Set((md.match(/\b(?:sql|api|web|tools|docs)\/[\w./-]+/g) || []))]
+    .filter((p) => !p.startsWith('_workspace'));
+  assert.ok(paths.length >= 3, `절차서가 파일을 ${paths.length}개만 가리킨다 — 너무 얇다`);
+  const missing = paths.filter((p) => !existsSync(join(ROOT, p)));
+  assert.deepEqual(missing, [], '★절차서가 없는 파일을 가리킨다 — 그대로 따라 하면 실패한다');
+});
+
+test('RB3 ★SQL 이 실제 마이그레이션과 같다 — 컬럼 이름이 갈리면 운다', () => {
+  const md = readFileSync(DOC, 'utf8');
+  const sql = readFileSync(join(ROOT, 'sql', 'migrate-opened_at.sql'), 'utf8');
+  const col = (sql.match(/ADD COLUMN IF NOT EXISTS (\w+)/) || [])[1];
+  assert.equal(col, 'opened_at', '마이그레이션의 컬럼 이름이 바뀌었다');
+  assert.ok(md.includes(col), `★절차서가 컬럼 \`${col}\` 을 안 말한다`);
+  assert.match(md, new RegExp(`SHOW COLUMNS FROM rooms LIKE '${col}'`), '확인 명령이 없다');
+  assert.match(md, new RegExp(`DROP COLUMN ${col}`), '되돌리는 명령이 없다');
+  // 서버 코드도 같은 이름을 쓰나 — 셋이 갈리면 절차서만 맞는 척한다.
+  const php = readFileSync(join(ROOT, 'api', 'room.php'), 'utf8');
+  assert.ok(php.includes(col), `★\`api/room.php\` 가 ${col} 을 안 쓴다 — 절차서가 유령을 가리킨다`);
+});
+
+test('RB4 ★배포 명령을 절차서가 **묶지 않는다**(감독 판정 §2ⓐ)', () => {
+  const md = readFileSync(DOC, 'utf8');
+  const runner = readFileSync(join(ROOT, 'sql', 'apply-migrations.sh'), 'utf8');
+  assert.ok(!/opened_at/.test(runner),
+    '★배포 러너에 엮였다 — 되돌릴 수 없는 것 둘이 한 명령에 묶였다(0108 §2ⓐ 판정 위반)');
+  /* 절차서는 둘을 **다른 절**에 둔다 — 같은 줄에 붙어 있으면 한 번에 하라는 뜻이 된다. */
+  const lines = md.split('\n').filter((l) => /npm run deploy/.test(l));
+  assert.ok(lines.length >= 1, '배포 명령이 절차서에 없다');
+  for (const l of lines) {
+    assert.ok(!/mysql|migrate/.test(l), `★배포와 마이그레이션이 한 줄에 있다: ${l.trim().slice(0, 60)}`);
+  }
+});
+
+test('RB5 ★비밀을 안 적는다 — 절차서는 공개 파일이다', () => {
+  const md = readFileSync(DOC, 'utf8');
+  assert.ok(!/-p[A-Za-z0-9!@#$%^&*]{4,}/.test(md.replace(/<password>/g, '')),
+    '★DB 비밀번호가 절차서에 적혀 있다');
+  assert.match(md, /config\.local\.php/, '비밀을 어디서 읽는지 안 적혀 있다');
+  assert.ok(!/BEGIN (RSA |OPENSSH )?PRIVATE KEY/.test(md), '키 본문이 붙어 있다');
+  assert.match(md, /\.pem/, '키는 **경로만** 적는다 — 그 규약을 절차서가 따르는지 본다');
+});
