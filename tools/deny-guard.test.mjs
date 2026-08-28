@@ -183,36 +183,87 @@ export function allowAudit(list) {
   };
 }
 
-test('G7 ★예외는 **딱 두 줄**이고, 줄마다 사유와 회차를 든다', () => {
+/**
+ * ★**절대 안 열리는 자리** — 예외 목록이 무엇이든 **여기는 늘 막힌다.**
+ * ⚠️★`G8` 이 예전엔 `api/room.php` 가 **열렸음**을 표본으로 들었다. 그건 **닫힐 것이 정해진 대상**이었고,
+ *   감독이 지우자 그대로 빨개졌다. ⇒ **생애주기와 무관한 자리**를 따로 든다.
+ */
+const NEVER_OPEN = Object.freeze([
+  'api/report.php', 'api/save.php', 'api/db.php',
+  'sql/schema.sql', 'sql/apply-migrations.sh', 'web/poller.js',
+  'content/ko/legal.json',
+]);
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★★★**생애주기를 아는 검사**(2026-08-28 · 지시 `0108` 조건 2ⓐ).
+ *
+ * 앞 판은 예외가 **있는 상태**만 잠갔다 — 「딱 두 줄」·「`api/room.php` 는 열려 있다」.
+ * 그래서 감독이 **약속대로 지우자 그 둘이 빨개졌다.**
+ * > ★★**소멸 조건을 든 검사와, 그 대상이 살아 있음을 든 검사가 같은 파일에 있으면,
+ * >   소멸은 언제나 빨강을 낳는다.**
+ *
+ * ⇒ **두 상태를 다 든다.** 비었을 때도 **무언가를 실제로** 든다 —
+ *   「비었으면 통과」로 두면 그건 공허한 초록이다(이 회차가 만든 탐지기의 첫째 형태 그대로).
+ * ⚠️★초록을 되찾으려고 `ROUND_ALLOW` 를 되살리지 않는다. **비어 있는 것이 정상 상태다.**
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+test('G7 ★예외 목록의 **모양** — 있으면 사유·회차를 들고, 없으면 없는 것이 정상이다', () => {
   const a = allowAudit(ROUND_ALLOW);
-  assert.equal(a.count, 2,
+  /* ★상한만 든다(하한 아님) — **줄어드는 것은 성과**다(0104 §2ⓒ 「단언은 방향을 들고 출력은 수를 든다」).
+   *   늘어나는 것은 **다른 결정**이라 그때 울어야 한다. */
+  assert.ok(a.count <= 2,
     `예외가 ${a.count} 줄 — ★넓어졌으면 그건 다른 결정이다. 감독이 넣고 감독이 지운다(조건 5)`);
   assert.ok(a.hasWhy, '★사유 없는 예외는 다음 사람이 못 지운다');
   assert.ok(a.hasSince, '★어느 회차가 연 것인지 없으면 만료를 못 잰다');
-  // ⓓ 뮤테이션 — 한 줄 늘리면 여기가 운다(파일을 안 고치고 확인한다).
-  assert.notEqual(allowAudit([...ROUND_ALLOW, { re: /x/, why: 'xxxxxxxxx', since: '0106' }]).count, 2,
-    '★예외를 늘려도 안 울면 이 검사는 아무것도 안 잠근다');
+
+  if (a.count === 0) {
+    /* ★★**비었을 때도 무언가를 든다** — 안 그러면 「예외가 없다」가 이 검사를 공허하게 만든다.
+     *   ① 아무 경로도 안 열린다 ② **지운 이력이 남아 있다**(「닫혔다」와 「없었다」를 안 뭉갠다). */
+    for (const p of [...NEVER_OPEN, 'api/room.php', 'sql/migrate-opened_at.sql', 'anything.txt']) {
+      assert.equal(roundAllowed(p), false, `★예외가 비었는데 ${p} 가 열렸다`);
+    }
+    const src = readFileSync(HOOK, 'utf8');
+    const decl = src.slice(src.indexOf('export const ROUND_ALLOW'), src.indexOf('export function roundAllowed'));
+    assert.ok(decl.length > 100, '선언 구간을 못 잘랐다 — 빈 구간은 무엇이든 통과시킨다');
+    assert.match(decl, /0104|0106|0108/, '★지운 이력이 없다 — 「닫혔다」와 「없었다」가 같아진다');
+  } else {
+    // 있을 때 — 줄마다 실제로 무언가를 열어야 한다(죽은 정규식이 목록만 채우지 않게).
+    for (const r of ROUND_ALLOW) {
+      assert.ok(r.re instanceof RegExp, '예외 줄에 정규식이 없다');
+    }
+  }
+  // ⓓ 뮤테이션 — 한 줄 늘리면 상한이 운다(파일을 안 고치고 목록만 늘려 확인한다).
+  const grown = Array.from({ length: 3 }, (_, i) => ({ re: /x/, why: 'xxxxxxxxx', since: '0108' }));
+  assert.ok(!(allowAudit(grown).count <= 2), '★예외를 늘려도 안 울면 이 검사는 아무것도 안 잠근다');
 });
 
-test('G8 ★열린 것만 열렸다 — 이웃 파일은 여전히 막힌다(도구·셸 양쪽)', () => {
-  // 열린 둘
-  assert.equal(roundAllowed('api/room.php'), true);
-  assert.equal(roundAllowed('sql/migrate-opened_at.sql'), true);
-  assert.equal(decide('Edit', { file_path: 'api/room.php', old_string: 'a', new_string: 'b' }).deny, false);
-  assert.equal(decide('Write', { file_path: 'sql/migrate-opened_at.sql' }).deny, false);
-  // ★막힌 이웃 — 여기가 뚫리면 「한 필드만큼」이 「api 전체」가 된다
-  for (const p of ['api/report.php', 'api/save.php', 'api/db.php',
-    'sql/schema.sql', 'sql/migrate.sql', 'sql/apply-migrations.sh', 'web/poller.js']) {
+test('G8 ★**목록이 판정이다** — 든 것만 열리고 나머지는 막힌다(도구·셸 양쪽)', () => {
+  /* ★★표본을 **손으로 적지 않고 목록에서 뽑는다.** 앞 판은 `api/room.php` 가 **열려 있음**을
+   *   손으로 박아서, 감독이 지우자 그대로 빨개졌다 — **닫힐 것이 정해진 대상에 결박된 표본**이다.
+   *   ⇒ 이제 「목록에 든 것은 열린다」를 **목록을 돌며** 확인한다. 비면 이 루프가 0바퀴인데,
+   *     그 경우는 아래 `NEVER_OPEN` 과 `G7` 의 빈 상태 분기가 든다. */
+  const opened = [];
+  for (const r of ROUND_ALLOW) {
+    // 정규식에서 표본 경로를 만들지 않는다 — 대신 **막히는 자리 중 이 규칙에 걸리는 것**을 찾는다.
+    const sample = ['api/room.php', 'sql/migrate-opened_at.sql', ...NEVER_OPEN].find((p) => r.re.test(p));
+    assert.ok(sample, `예외 줄이 아무 경로에도 안 걸린다(죽은 정규식): ${r.re}`);
+    opened.push(sample);
+    assert.equal(roundAllowed(sample), true, `${sample} 이 목록에 있는데 안 열린다`);
+    assert.equal(decide('Edit', { file_path: sample, old_string: 'a', new_string: 'b' }).deny, false);
+    assert.equal(decide('Bash', { command: `sed -i 's/a/b/' ${sample}` }).deny, false,
+      '★도구로는 열리고 셸로는 막힌다 — 그 비대칭이 곧 구멍이다');
+  }
+
+  /* ★**절대 안 열리는 자리** — 예외가 무엇이든 여기는 늘 막힌다. 이 단언은 **두 상태 다** 든다. */
+  for (const p of NEVER_OPEN) {
+    assert.ok(!opened.includes(p), `★${p} 가 예외에 들었다 — 이 자리는 회차 예외의 대상이 아니다`);
     assert.equal(roundAllowed(p), false, `${p} 가 예외에 들었다`);
     assert.equal(decide('Edit', { file_path: p, old_string: 'a', new_string: 'b' }).deny, true,
       `★${p} 가 안 막힌다 — 표 밖이 열렸다`);
+    assert.equal(decide('Bash', { command: `sed -i 's/a/b/' ${p}` }).deny, true,
+      `★셸로는 ${p} 가 열린다`);
   }
-  // ★**셸 형태에서도 같아야 한다** — 한쪽만 열리면 그 비대칭이 곧 구멍이다.
-  assert.equal(decide('Bash', { command: "sed -i 's/a/b/' api/room.php" }).deny, false, '열린 파일이 셸에서 막힌다');
-  assert.equal(decide('Bash', { command: "sed -i 's/a/b/' api/report.php" }).deny, true, '★셸로는 이웃이 열린다');
-  assert.equal(decide('Bash', { command: "sed -i 's/a/b/' sql/schema.sql" }).deny, true, '★셸로는 스키마가 열린다');
-  // ★`web/poller.js` 는 `0104` 가 열어 뒀지만 **감독이 안 열었다** — 안 쓰고도 됐기 때문이다.
-  assert.equal(decide('Edit', { file_path: 'web/poller.js', old_string: 'a', new_string: 'b' }).deny, true);
+  assert.ok(NEVER_OPEN.length >= 5, '★절대 안 열리는 표본이 너무 적으면 이 검사가 얇아진다');
 });
 
 /* ★★★**나를 향해 우는 검사가 아니라 — 감독을 향해 우는 검사다**(조건 2ⓒ).

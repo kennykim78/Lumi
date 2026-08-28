@@ -12,8 +12,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
-import { findAlwaysTrue, findFrozenCount, findClosedSample,
-  hasTwoArgIndexOfSlice, slicedNames, scan, EXEMPT, CLOSED_NAMES } from './hollow-assert.mjs';
+import { findAlwaysTrue, findFrozenCount, findClosedSample, findLifecycleBound,
+  hasTwoArgIndexOfSlice, slicedNames, scan, EXEMPT, CLOSED_NAMES, LIFECYCLE_NAMES }
+  from './hollow-assert.mjs';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join as pjoin } from 'node:path';
+
+const ROOT = pjoin(dirname(fileURLToPath(import.meta.url)), '..');
 
 const show = (ref) => execSync(`git show ${ref}`, { encoding: 'utf8', maxBuffer: 1e8 });
 
@@ -84,6 +90,44 @@ test('HA7 ★빈 구간을 막는 가드가 있으면 후보가 아니다(그 �
     'assert.ok(!/x/.test(chips));',
   ].join('\n');
   assert.equal(findAlwaysTrue(guardedByPositive, 'x').length, 0);
+});
+
+/* ══ 형태 4 — ★**넷째가 왔다**(2026-08-28 · 지시 `0108` 조건 2) ═══════════════
+ * `G7`·`G8` 이 「예외가 **살아 있음**」을 들다가, 감독이 약속대로 지우자 빨개졌다.
+ * ★**원인이 둘 다 달랐다**(`0107` 에서 셋의 원인이 달랐던 것과 같은 형태):
+ *   · `G7` — 절대수 규칙이 **있었는데 내가 넣은 면제가 껐다**(「한시」를 「고정」으로 적었다)
+ *   · `G8` — 규칙이 **없었다**. 「닫힌 이름」이 아니라 **닫힐 것이 정해진 대상**이라 셋째와 다른 축이다
+ * ══════════════════════════════════════════════════════════════════════ */
+
+test('HA11 ★`G7`·`G8`(0107 판본)을 잡는다 — 넷째 형태의 첫 실전 시험', () => {
+  const src = show('43133bd:tools/deny-guard.test.mjs');
+  const life = findLifecycleBound(src, 'x');
+  assert.ok(life.some((h) => /roundAllowed\('api\/room\.php'\), true/.test(h.text)),
+    '★`G8`(예외가 살아 있음을 든 단언)을 못 잡는다');
+  assert.ok(life.some((h) => /a\.count, 2/.test(h.text)) || findFrozenCount(src, 'x').some((h) => /a\.count/.test(h.text)),
+    '★`G7`(한시 목록의 절대수)을 못 잡는다 — 면제가 다시 껐는지 봐라');
+  // ★고친 뒤에는 안 잡힌다(처방이 실제로 형태를 바꿨나 · `HA4` 와 같은 규율).
+  const now = readFileSync(pjoin(ROOT, 'tools/deny-guard.test.mjs'), 'utf8');
+  assert.deepEqual(findLifecycleBound(now, 'x').map((h) => h.line), [],
+    '★생애주기 인식으로 다시 썼는데 아직 잡힌다');
+});
+
+test('HA12 ★넷째 형태의 경계 — 목록을 도는 안쪽과 따옴표 안 이름은 후보가 아니다', () => {
+  // ① 「없다」를 드는 단언은 소멸 뒤에도 참이다 — 후보가 아니다.
+  assert.equal(findLifecycleBound('assert.equal(ROUND_ALLOW.length, 0);', 'x').length, 0);
+  assert.equal(findLifecycleBound('assert.ok(ROUND_ALLOW.length <= 2);', 'x').length, 0);
+  // ② 살아 있음을 드는 단언은 후보다.
+  assert.equal(findLifecycleBound('assert.equal(ROUND_ALLOW.length, 2);', 'x').length, 1);
+  // ③ 목록을 도는 안쪽 — 비면 0바퀴라 안 돈다(오탐 2).
+  const inLoop = ['for (const r of ROUND_ALLOW) {', '  assert.equal(roundAllowed(s), true);', '}'].join('\n');
+  assert.equal(findLifecycleBound(inLoop, 'x').length, 0, '★목록을 도는 안쪽까지 잡으면 못 고친다');
+  // ④ 따옴표 안의 이름은 이름이 아니다(오탐 1).
+  const inString = ['const d = src.slice(src.indexOf("export const ROUND_ALLOW"));',
+    'assert.ok(d.length > 100);'].join('\n');
+  assert.equal(findLifecycleBound(inString, 'x').length, 0, '★글자 찾기를 목록 사용으로 읽었다');
+  // ⑤ 등재가 비면 이 형태는 **아무것도 안 본다** — 그 사실을 든다.
+  assert.ok(LIFECYCLE_NAMES.length >= 1, '★생애주기 등재가 비면 넷째 형태는 죽은 규칙이다');
+  for (const n of LIFECYCLE_NAMES) assert.ok(n.why && n.why.length > 20, `${n.name}: 사유가 없다`);
 });
 
 test('HA8 ★닫힌 이름 표본 — 그 항목이 닫히면 죽는 단언', () => {

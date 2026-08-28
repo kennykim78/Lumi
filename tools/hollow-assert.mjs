@@ -40,11 +40,64 @@ export const EXEMPT = Object.freeze([
   { re: /ROUNDS\.length/, why: '판 9개는 **정의**다(무엇을 걷는지의 목록)' },
   { re: /VERDICTS|STOP_KINDS/, why: '갈래 이름 수는 어휘 계약이다' },
   { re: /MUST_BLOCK\.length/, why: '금지 케이스 수는 **줄면 안 되는 쪽**이라 절대수가 맞다' },
-  { re: /ROUND_ALLOW\.length|allowAudit|a\.count/, why: '한시 예외는 **딱 그만큼**이라야 한다(넓어지면 다른 결정이다)' },
+  /* ⚠️★**여기 있던 `ROUND_ALLOW` 면제를 뺐다**(2026-08-28 · 지시 `0108` 조건 2ⓒ).
+   *   `0106` 에 「한시 예외는 딱 그만큼이라야 한다」는 사유로 면제했는데, ★**「한시」와 「고정」은 반대말이다.**
+   *   그 면제 때문에 `G7`(예외 === 2)이 **이 자에 안 걸렸고**, 감독이 예외를 지우자 그대로 빨개졌다.
+   *   ⇒ ★**면제가 탐지기를 껐다.** 면제 목록은 「정의상 고정된 수」만 든다 — 소멸이 예정된 것은 아니다. */
 ]);
 
 /** 닫힌 항목 이름 — 표본으로 쓰이면 그 항목이 닫힐 때 단언이 죽는다. */
 export const CLOSED_NAMES = Object.freeze(['13j', '13k', '7c', '8e']);
+
+/**
+ * ★★**형태 4 — 소멸이 예정된 대상이 「살아 있음」을 든 단언**(2026-08-28 신설 · 지시 `0108` 조건 2ⓒ).
+ *
+ * ★**왜 셋으로 모자랐나** — `G8` 이 `roundAllowed('api/room.php') === true` 로 **예외가 살아 있음**을
+ *   들고 있었다. 수도 아니고 부정형도 아니고 **닫힌 이름**도 아니다(그때는 아직 안 닫혔다).
+ *   ⇒ 셋째 형태는 **이미 닫힌 이름**을 보는데, 이건 **닫힐 것이 정해진 대상**이다. 다른 축이다.
+ *
+ * > ★★**소멸 조건을 든 검사와, 그 대상이 살아 있음을 든 검사가 같은 파일에 있으면,
+ * >   소멸은 언제나 빨강을 낳는다.**
+ *
+ * ⚠️★**이름을 손으로 등재한다** — 「소멸이 예정됨」은 소스에서 자동으로 못 읽는다(주석의 뜻이다).
+ *   그래서 **등재이고, 등재는 세고 적는다.** 등재가 비면 이 형태는 아무것도 안 본다.
+ */
+export const LIFECYCLE_NAMES = Object.freeze([
+  { name: 'ROUND_ALLOW',
+    why: '회차 한시 예외 — `closeWhen` 이 소스에 적혀 있고 감독이 지운다(`0104` 열림 → `0108` 닫힘). '
+      + '★실물: `G7`·`G8` 이 이것이 **살아 있음**을 들다가 지워지자 빨개졌다' },
+]);
+
+/**
+ * 형태 4 판정 — 등재된 이름을 **긍정형**으로 든 단언.
+ * ⚠️「없다/비었다」를 든 단언은 **후보가 아니다** — 그건 소멸 뒤에도 성립한다(오히려 그쪽이 옳다).
+ */
+export function findLifecycleBound(src, file) {
+  const lines = src.split('\n');
+  const out = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const L = lines[i];
+    if (!/assert\./.test(L)) continue;
+    // 위 6줄을 같이 본다 — `const a = allowAudit(ROUND_ALLOW)` 처럼 한 걸음 건너 오는 형태가 있다.
+    const ctx = lines.slice(Math.max(0, i - 6), i + 1).join('\n');
+    /* ⚠️★**따옴표 안의 이름은 이름이 아니다.** `src.indexOf('export const ROUND_ALLOW')` 는
+     *   **글자를 찾는 것**이지 그 목록을 쓰는 것이 아니다 — 첫 판이 그걸 후보로 올렸다(오탐 1). */
+    const code = ctx.replace(/'[^']*'|"[^"]*"|`[^`]*`/g, "''");
+    const hit = LIFECYCLE_NAMES.find((n) => new RegExp(`\\b${n.name}\\b`).test(code));
+    if (!hit) continue;
+    /* ⚠️★**목록을 도는 안쪽은 안전하다.** `for (const r of ROUND_ALLOW)` 안의 단언은
+     *   목록이 비면 **0바퀴**라 아예 안 돈다 — 「살아 있음을 든다」가 아니다(오탐 2). */
+    if (new RegExp(`for\\s*\\([^)]*\\bof\\s+${hit.name}\\b`).test(code)) continue;
+    /* ★**긍정형만** — 「살아 있다」를 드는 것이 위험이다.
+     *   `=== true` · `=== N`(N≥1) · `.length >= 1` 계열. 「0」·「false」·「<=」는 소멸 뒤에도 참이다. */
+    const positive = /,\s*true\s*[,)]/.test(L)
+      || /assert\.equal\([^,]*,\s*[1-9]\d*\s*[,)]/.test(L)
+      || /\.length\s*>=?\s*[1-9]/.test(L);
+    if (!positive) continue;
+    out.push({ kind: '생애주기', file, line: i + 1, subject: hit.name, text: L.trim().slice(0, 110) });
+  }
+  return out;
+}
 
 const isExempt = (line) => EXEMPT.some((e) => e.re.test(line));
 
@@ -233,11 +286,12 @@ export function scan() {
   for (const f of files) {
     let src = '';
     try { src = readFileSync(join(ROOT, f), 'utf8'); } catch { continue; }
-    findings.push(...findAlwaysTrue(src, f), ...findFrozenCount(src, f), ...findClosedSample(src, f));
+    findings.push(...findAlwaysTrue(src, f), ...findFrozenCount(src, f),
+      ...findClosedSample(src, f), ...findLifecycleBound(src, f));
   }
   const strong = findings.filter((x) => !x.weak);
   const weak = findings.filter((x) => x.weak);
-  const byKind = { 늘참: 0, 절대수: 0, 닫힌표본: 0 };
+  const byKind = { 늘참: 0, 절대수: 0, 닫힌표본: 0, 생애주기: 0 };
   for (const x of strong) byKind[x.kind] += 1;
   return { files: files.length, skipped: all.length - files.length,
     findings: strong, weak, byKind, all: findings.length };
@@ -250,7 +304,10 @@ if (process.argv[1] && normalize(process.argv[1]).endsWith(normalize('tools/holl
   } else {
     console.log('=== 닫으면 공허해지는 단언 — 후보 ===');
     console.log(`  훑은 테스트 파일 **${r.files}** · 강한 후보 **${r.findings.length}**`
-      + `  (늘참 ${r.byKind.늘참} · 절대수 ${r.byKind.절대수} · 닫힌표본 ${r.byKind.닫힌표본})`);
+      + `  (늘참 ${r.byKind.늘참} · 절대수 ${r.byKind.절대수} · 닫힌표본 ${r.byKind.닫힌표본}`
+      + ` · 생애주기 ${r.byKind.생애주기})`);
+    console.log(`  생애주기 등재 ${LIFECYCLE_NAMES.length}개 — **손으로 적는다**(소스에서 자동으로 못 읽는다).`
+      + ' ★등재가 비면 이 형태는 아무것도 안 본다');
     console.log(`  ⚠️ 약한 채널 **${r.weak.length}** — 「=== 1」 절대수(정의상 하나가 대부분이지만 \`S9\` 가 그 모양으로 틀렸다).`
       + ' **정적으로는 못 가른다** → 지우지 않고 **센다**. 강한 후보만 인용하면 이만큼이 「안 본 것」이 된다');
     console.log(`  면제 ${EXEMPT.length}종 — 「정의상 고정된 수」만 · 사유는 소스에 적혀 있다`
