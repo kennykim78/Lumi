@@ -225,6 +225,20 @@ export const MEASURE_LABELS = Object.freeze([
     misreadCount: 1,
     misreadWhere: '`0113` 조건 1 — `signal.bars.locked`(「남은 분석 {n}개」)가 화면에 떠 있는데 **0 으로** 셌다',
   },
+  /* ★★**컴프 상수가 제품 값으로 굳었다**(2026-08-28 · 지시 `0116` 조건 3ⓐ).
+   *   실물: `web/screens/dating.js` `LOCKED_AXES` — 블러 뒤 세 축이 **63·71·58 고정**이었다.
+   *   컴프를 옮겨 심을 때 **그림값이 값으로** 굳었고, 블러가 그것을 **가려서 아무도 안 봤다.**
+   *   ★**틀↔값 축의 또 다른 얼굴** — 이번엔 「틀」이 **컴프 그림**이고 「값」이 **계산 결과**다. */
+  {
+    question: '그 숫자는 **계산된 값**인가 컴프 그림값인가',
+    tool: '(도구 아님 · 값 축) _workspace/0116/comp-constants.mjs 로 한 번 훑었다',
+    命: 'node _workspace/0116/comp-constants.mjs   ← 그리고 화면에서 **상대를 바꿔 두 판**을 잰다',
+    reads: '★**같은 화면을 입력만 바꿔 두 번** 연다 — 값이 그대로면 상수, 갈리면 계산값',
+    notFor: '★**소스만 봐서는 못 가른다**(상수처럼 생긴 것이 장식일 수도, 계산이 우연히 같을 수도 있다) · '
+      + '흩어진 한 개짜리 숫자는 훑기가 못 본다',
+    misreadCount: 1,
+    misreadWhere: '`0114` 발주가 「실제 문장이냐 자리표시냐」로 **이분법**으로 물었고, 답은 **그 사이**였다',
+  },
   {
     question: '그 이름은 **어느 세계의** 것인가',
     tool: '(도구 아님 · 이름 축) tools/hollow-assert.mjs CLOSED_ITEMS',
