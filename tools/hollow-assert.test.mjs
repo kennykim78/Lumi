@@ -130,11 +130,22 @@ test('HA12 ★넷째 형태의 경계 — 목록을 도는 안쪽과 따옴표 �
   for (const n of LIFECYCLE_NAMES) assert.ok(n.why && n.why.length > 20, `${n.name}: 사유가 없다`);
 });
 
-test('HA8 ★닫힌 이름 표본 — 그 항목이 닫히면 죽는 단언', () => {
-  const hits = findClosedSample("assert.equal(v['13j'], '산출처');", 'x');
-  assert.equal(hits.length, 1);
-  assert.equal(hits[0].name, '13j');
-  assert.ok(CLOSED_NAMES.length >= 3, '닫힌 이름 목록이 비면 이 형태를 못 본다');
+test('HA8 ★닫힌 항목 표본 — **한정 키**로만 문다(이름이 같은 것은 그것이 아니다)', () => {
+  /* ⚠️★첫 판은 맨이름 `['13j','13k','7c','8e']` 을 물어 **12건을 냈고 12건 다 살아 있었다**
+   *   (`0110` 실측 · 뮤테이션으로 11건이 울었다). 닫힌 것은 **`tension:13j`**(보류 한 가닥)이고
+   *   `'13j'` 는 **살아 있는 아트보드 id** 다 — ★**같은 낱말이 두 자를 가리켰다.** */
+  assert.equal(findClosedSample("assert.equal(v['tension:13j'], '산출처');", 'x').length, 1);
+  assert.equal(findClosedSample("assert.equal(v['13j'], '산출처');", 'x').length, 0,
+    '★맨 아트보드 이름을 물면 살아 있는 잠금을 흔든다');
+  // ★**닫힘을 드는 단언은 후보가 아니다** — 다시 열리면 우는, 지켜야 할 쪽이다.
+  assert.equal(findClosedSample(
+    "assert.equal(rows.find((r) => r.id === 'tension:13j'), undefined, '돌아왔다');", 'x').length, 0,
+  '★「닫힌 채로 있다」를 드는 단언까지 물면 「없었다」와 「닫혔다」를 가를 수 없게 된다');
+  // ★반대는 문다 — 닫힌 것을 **살아 있는 표본으로** 쓰는 형태.
+  assert.equal(findClosedSample("assert.equal(byId['tension:13j'].state, '열림');", 'x').length, 1);
+  assert.ok(CLOSED_NAMES.length >= 1, '닫힌 항목 등재가 비면 이 형태를 못 본다');
+  assert.ok(CLOSED_NAMES.every((n) => n.includes(':')),
+    '★한정자 없는 이름이 등재에 들어왔다 — 그러면 이름이 같은 것까지 문다');
 });
 
 test('HA9 ★면제는 사유를 들고, 약한 채널은 **세어서** 남는다(눈감기가 아니다)', () => {

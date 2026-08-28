@@ -46,8 +46,29 @@ export const EXEMPT = Object.freeze([
    *   ⇒ ★**면제가 탐지기를 껐다.** 면제 목록은 「정의상 고정된 수」만 든다 — 소멸이 예정된 것은 아니다. */
 ]);
 
-/** 닫힌 항목 이름 — 표본으로 쓰이면 그 항목이 닫힐 때 단언이 죽는다. */
-export const CLOSED_NAMES = Object.freeze(['13j', '13k', '7c', '8e']);
+/**
+ * ★★**닫힌 항목의 이름 — 「이름이 같은 것」이 아니라 「닫힌 그것」이어야 한다**
+ * (2026-08-28 개정 · 지시 `0110` 조건 2).
+ *
+ * ⚠️★**첫 판은 `['13j','13k','7c','8e']` 였고 12건을 물었는데 실측 결과 12건 다 살아 있었다.**
+ *   뮤테이션으로 갈랐다 — 사본에서 그 이름을 없는 이름으로 바꾸니 **11건이 울었다**
+ *   (`_workspace/0110/closed-sample-triage.mjs`). 나머지 1건도 라이브 컴프에서 계산한 값이었다.
+ *
+ * ★**왜 틀렸나** — 닫힌 것은 **`tension:13j`**(보류 등재의 한 가닥)이고,
+ *   테스트가 쓰는 `'13j'` 는 **살아 있는 아트보드 id** 다(라이브 스냅샷에 3회 실재).
+ *   ⇒ ★★**같은 낱말이 두 자를 가리켰다** — 이 저장소가 `MEASURE_LABELS` 를 만든 바로 그 이유이고,
+ *     그 함정에 **내가 만든 탐지기가 빠졌다.**
+ *
+ * ⇒ **한정된 키**(`tension:13j` 처럼 `<종류>:<이름>`)로만 문다. 맨이름은 **안 문다** —
+ *   그건 「닫힌 항목」이 아니라 「이름이 같은 무엇」일 수 있다.
+ * ⚠️맨이름으로 죽은 표본은 이 자가 **원리적으로 못 본다**(한정자가 없으면 구별할 근거가 없다).
+ */
+export const CLOSED_ITEMS = Object.freeze([
+  { id: 'tension:13j', why: '`0100 §2ⓓ` 에서 닫힘 — `kenny:spicyOptOut` 로 이관(`WAVE_GAP_VERDICTS.tensionClosed`)' },
+]);
+
+/** 한정 키만 든다. ★맨 아트보드 이름(`13j` 등)은 **여기 없다** — 위 주석의 이유. */
+export const CLOSED_NAMES = Object.freeze(CLOSED_ITEMS.map((c) => c.id));
 
 /**
  * ★★**형태 4 — 소멸이 예정된 대상이 「살아 있음」을 든 단언**(2026-08-28 신설 · 지시 `0108` 조건 2ⓒ).
@@ -264,8 +285,20 @@ export function findClosedSample(src, file) {
   for (let i = 0; i < lines.length; i += 1) {
     const L = lines[i];
     if (!/assert\./.test(L)) continue;
-    const hit = CLOSED_NAMES.find((n) => new RegExp(`['"\`]${n}['"\`]`).test(L));
+    /* ★한정 키를 **글자 그대로** 찾는다(`tension:13j`). 따옴표 안이든 밖이든 그 이름은 하나뿐이다.
+     *   ⚠️맨이름(`'13j'`)은 **안 문다** — 살아 있는 아트보드 id 와 구별할 근거가 없다(위 `CLOSED_ITEMS` 주석). */
+    const hit = CLOSED_NAMES.find((n) => L.includes(n));
     if (!hit) continue;
+    /* ★★**닫힘을 드는 단언은 후보가 아니다**(2026-08-28 · 지시 `0110` 조건 2 실측).
+     *   `assert.equal(rows.find(r => r.id === 'tension:13j'), undefined)` 는
+     *   **「닫힌 것이 닫힌 채로 있다」**를 든다 — 닫히면 오히려 그게 지켜야 할 것이고,
+     *   다시 열리면 **운다**(뮤테이션에서 실제로 울었다). ★「없었다」와 「닫혔다」를 가르는 그 단언이다.
+     *   ⇒ **닫힌 id 를 찾아서 없음을 확인하는 형태**는 뺀다.
+     *   ⚠️위험한 것은 그 반대다 — 닫힌 것을 **살아 있는 표본으로** 쓰는 것. */
+    const assertsClosure = new RegExp(
+      `(find|filter|get|\\[)[^\\n]*${hit.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`
+    ).test(L) && /undefined|null|,\s*0\s*[,)]|=== *undefined/.test(L);
+    if (assertsClosure) continue;
     out.push({ kind: '닫힌표본', file, line: i + 1, name: hit, text: L.trim().slice(0, 110) });
   }
   return out;
