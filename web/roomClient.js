@@ -197,6 +197,61 @@ export function recallMember(roomId) {
   }
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★★**게스트가 어느 방에 있었나**(2026-08-28 · 지시 `0108` 조건 1).
+ *
+ * ★**왜** — `memberKey` 는 **방을 알 때만** 쓸 수 있다(키에 `roomId` 가 들어간다).
+ *   그런데 **코드로** 들어온 게스트는 URL 에 방이 없어서, 리로드하면 **어느 방이었는지조차 모른다.**
+ *   실측(`0107` §D): 코드 게스트는 **못 돌아오고** 딥링크 게스트는 **남는다.**
+ *   ⇒ ★**같은 사람이 어떤 문으로 들어왔느냐로 다르게 대접받는다** — 그건 설계가 아니다.
+ *
+ * ★**호스트와 같은 형태다**(`web/app.js` `activeParty`): **세션 범위 + 만료 동봉.**
+ *   ⚠️프라이버시 결정은 그대로 — 금지된 것은 **기기에 이력이 쌓이는 것**이지
+ *   **한 판이 리로드를 견디는 것**이 아니다(`0106 §3ⓐ` 감독 판정). **`localStorage` 는 안 쓴다.**
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+/** 방 TTL 과 같은 수명(`api/room.php` `ROOM_TTL_SECONDS` = 6h) — 핸들이 방보다 오래 살지 않게. */
+const ACTIVE_ROOM_TTL_MS = 6 * 60 * 60 * 1000;
+const ACTIVE_ROOM_KEY = 'lumi:activeRoom';
+
+/**
+ * 내가 지금 있는 방을 세션에 적는다(코드로 들어와도 리로드에서 찾아오게).
+ * ⚠️**돌려 쓰기에서는 부르지 않는다** — `rememberMember` 와 같은 이유다(그 사람은 이 기기의 정체가 아니다).
+ * @param {string} roomId
+ */
+export function rememberActiveRoom(roomId) {
+  if (!roomId) return;
+  try {
+    sessionStorage.setItem(ACTIVE_ROOM_KEY,
+      JSON.stringify({ roomId, expiresAt: Date.now() + ACTIVE_ROOM_TTL_MS }));
+  } catch (_e) {
+    /* 미가용(private mode 등) → 보존 생략. 딥링크 경로는 그대로 동작(회귀 0) */
+  }
+}
+
+/**
+ * 마지막으로 있던 방(세션·만료 지나면 없음).
+ * ⚠️★**만료는 읽는 쪽에서 버린다** — 쓰는 쪽만 믿으면 탭이 6시간 넘게 열려 있을 때
+ *   **죽은 방으로 데려간다**(그건 막다른 길이다). 모양이 깨진 값도 같이 버린다.
+ * @returns {string|null}
+ */
+export function recallActiveRoom() {
+  let raw = null;
+  try { raw = sessionStorage.getItem(ACTIVE_ROOM_KEY); } catch (_e) { return null; }
+  if (!raw) return null;
+  let saved = null;
+  try { saved = JSON.parse(raw); } catch (_e) { saved = null; }
+  const ok = saved && typeof saved.roomId === 'string' && saved.roomId
+    && typeof saved.expiresAt === 'number' && saved.expiresAt > Date.now();
+  if (!ok) { forgetActiveRoom(); return null; }
+  return saved.roomId;
+}
+
+/** 방이 사라졌거나 판이 끝났을 때 — 잔여 0. */
+export function forgetActiveRoom() {
+  try { sessionStorage.removeItem(ACTIVE_ROOM_KEY); } catch (_e) { /* 위와 같다 */ }
+}
+
 /**
  * 재입장 기록 파기. 방이 만료·삭제되어 재입장 dedup 이 무의미해졌을 때 호출 →
  * 새로고침 시 recallMember 가 null 을 반환해 정상 합류 폼으로 폴백(막다른 길 회복).

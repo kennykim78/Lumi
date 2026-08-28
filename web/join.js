@@ -22,6 +22,9 @@ import {
   rememberMember,
   recallMember,
   forgetMember,
+  rememberActiveRoom,
+  recallActiveRoom,
+  forgetActiveRoom,
 } from './roomClient.js';
 import { startPolling } from './poller.js';
 import { loadEnginePack, loadDiscoveryPack } from './contentClient.js';
@@ -448,6 +451,7 @@ function renderJoinedParty(root, roomId) {
       //   (일시적 네트워크 실패는 throw→onError→배너 재시도로 별도 처리 — 여기 도달 안 함.)
       if (isRoomGone(room)) {
         forgetMember(roomId);
+        forgetActiveRoom();   // ★방이 사라졌다 — 다음 리로드가 죽은 방으로 안 데려가게(잔여 0)
         stopGuestPoll();
         renderRoomGone(root, roomId, room.error);
         return;
@@ -708,6 +712,10 @@ function renderForm(root, roomId) {
         }
         // A3 dedup(P1): memberId 를 세션에 보존 → 새로고침·재스캔 시 재join 금지(중복 로스터 방지).
         rememberMember(res.roomId, res.memberId);
+        /* ★0108 조건 1 — **어느 방이었는지도 적는다.** `memberKey` 는 방을 알아야 쓸 수 있어서,
+         *   코드로 들어온 게스트는 리로드 뒤 **방을 못 찾았다**(`0107` §D 실측).
+         *   ⚠️돌려 쓰기(`plan.advance`)는 위에서 이미 `return` 해 여기 안 온다 — `rememberMember` 와 같은 게이트다. */
+        rememberActiveRoom(res.roomId);
         renderJoined(root, res.roomId);
       },
     }
@@ -830,6 +838,19 @@ export async function boot() {
   if (roomId && recallMember(roomId)) {
     renderJoined(root, roomId);
     return;
+  }
+  /* ★★0108 조건 1 — **코드로 들어온 게스트도 돌아온다.**
+   *   딥링크는 URL 이 방을 들고 있어 위에서 걸린다. 코드로 들어오면 URL 에 방이 없어서
+   *   **어느 방이었는지조차 몰랐다** — 그래서 리로드가 빈 합류 폼이었다(`0107` §D).
+   *   ⇒ 세션에 적어 둔 방을 꺼낸다. **두 조건을 다 본다** —
+   *     ① 만료 안 된 방 핸들이 있고 ② 그 방의 `memberId` 도 있어야 한다.
+   *     ②가 없으면 **다시 합류시켜야** 하고(그건 폼이다), 그때 딥링크 ctx 로 넘겨 준다. */
+  if (!roomId) {
+    const last = recallActiveRoom();
+    if (last && recallMember(last)) {
+      renderJoined(root, last);
+      return;
+    }
   }
   renderForm(root, roomId);
 }
