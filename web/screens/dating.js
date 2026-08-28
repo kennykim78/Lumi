@@ -158,7 +158,15 @@ export function datingHtml(ctx) {
           <div data-slot="pending"></div>
           <!-- 저장 행 카드 슬롯(컴프 3c) — 호스트(app.js)가 SaveRowCard(tone=date·기본 연인) 주입. -->
           <div data-slot="save"></div>
-          <button data-act="report" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:15px;font-weight:600;padding:16px;border-radius:999px;cursor:pointer;">${esc(c.reportCtaLabel)}</button>
+          ${/* ★★2026-08-28(지시 `0112` 조건 1) — **결제가 없으면 결제 버튼도 없다.**
+               실측: `premiumEnabled` 를 꺼도 이 버튼은 그대로 떴다(VN 은 이미 false 인데도 1개).
+               게이트는 `ctaBox`·친목 라벨에만 걸려 있었고 **이 자리는 플래그를 안 봤다.**
+               ⇒ 라벨이 비면(호스트가 !premium 일 때 빈 문자열을 준다) **버튼 자체를 안 그린다.**
+               ⚠️빈 라벨로 두면 **글자 없는 원색 버튼**이 남는다 — 그게 「빈 자리」다.
+               ★새 결제 코드 0 · 가격 0 — 이미 있는 결정을 이 자리에 적용할 뿐이다. */ ''}
+          ${String(c.reportCtaLabel || '').trim()
+    ? `<button data-act="report" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:15px;font-weight:600;padding:16px;border-radius:999px;cursor:pointer;">${esc(c.reportCtaLabel)}</button>`
+    : ''}
         </div>
       </div>
 `;

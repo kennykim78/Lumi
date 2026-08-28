@@ -18,6 +18,7 @@ import {
 import { loadFlags, flag } from './flags.js';
 import {
   trackSessionStart,
+  // (아래 installErrorReporting 은 별도 모듈 — 계측 사전 이벤트 하나만 쓴다)
   trackSituationSelect,
   trackBoardGenerate,
   trackCardShareTap,
@@ -38,6 +39,7 @@ import {
   setSavedCountProperty,
   track,
 } from './analytics.js';
+import { installErrorReporting } from './errorReport.js';
 // SituationCard(구 홈 카드 컴포넌트)는 P5 홈 리디자인(situationTile 인라인)으로 미사용 —
 // 컴포넌트 파일은 보존(다른 진입/RN 전환 seam), app.js 에선 import 제거(dead import 방지).
 import { Mascot, mascotForSituation } from './ui/mascot.js';
@@ -3573,7 +3575,9 @@ async function revealCoupleEntry({
   } else {
     // 소개팅(3c) 바인드 모듈 — 기본 경로 date 브랜치와 동일(온도·타이밍·공유 teaser 무료 존치).
     const dailyPack = await loadDailyPeoplePack(getLanguage());
-    const datingCtx = buildDatingCtx({ pairwise, rax, sortedKey, ctx });
+    // ★0112 조건 1 — 두 번째 소개팅 마운트 자리에도 같은 게이트를 건다(한쪽만 걸면 경로에 따라 갈린다).
+    const baseDatingCtx = buildDatingCtx({ pairwise, rax, sortedKey, ctx });
+    const datingCtx = premium ? baseDatingCtx : { ...baseDatingCtx, reportCtaLabel: '' };
     const moduleEl = el('div');
     if (ctaBox) ctaBox.hidden = true;
     mountDating(moduleEl, datingCtx, {
@@ -4158,7 +4162,12 @@ function renderCouple(query = {}) {
       //   첫 문장 복사·리포트 CTA 를 모듈이 소유. 전부 기존 엔진 출력 읽기(신규 엔진 0·rng 미소비).
       //   온도·다가가기 타이밍·공유 teaser 는 무료 추가 블록으로 모듈 아래 존치(G-D2·funnel value).
       const dailyPack = await loadDailyPeoplePack(getLanguage()); // :approach 픽(신규 salt 아님)
-      const datingCtx = buildDatingCtx({ pairwise, rax, sortedKey, ctx });
+      /* ★★2026-08-28(지시 `0112` 조건 1) — **결정을 이 자리에도 적용한다.**
+       *   `premium` 은 바로 위 `ctaBox` 와 친목 라벨에만 걸려 있었고, 소개팅 모듈의
+       *   자체 CTA 는 **플래그를 안 봤다**(실측: 꺼도 1개 · VN 도 1개).
+       *   ⇒ 라벨을 비우면 모듈이 **버튼을 안 그린다**(빈 원색 버튼을 남기지 않는다). */
+      const baseDatingCtx = buildDatingCtx({ pairwise, rax, sortedKey, ctx });
+      const datingCtx = premium ? baseDatingCtx : { ...baseDatingCtx, reportCtaLabel: '' };
       const moduleEl = el('div');
       // ★ 퍼널·가격 경계 불변: 기존 reportCta(pairKey,...) 박스를 그대로 재사용하되, 컴프 자체 CTA
       //   ("자세한 리포트 보기")와 중복 노출을 피하기 위해 초기 숨김 → 모듈 CTA/잠금 탭 시 뷰 스왑으로 교체
@@ -7880,6 +7889,10 @@ export async function boot() {
   const savedCount = listPeople().length;
   setSavedCountProperty(savedCount); // T6: 북극성 KPI 사용자 속성(이벤트보다 먼저)
   trackSessionStart({ language: getLanguage() }); // §8: 부팅 시 1회만
+  /* ★0112 조건 2 — **사용자가 막히면 우리가 아는 길.** 실측(`0111`)에서 이 훅이 0건이었다.
+   *   보내는 곳은 **이미 있는 GA4** 뿐이고(새 제3자 0), 생년월일·이름·방 코드는 **안 나간다**
+   *   (`web/errorReport.js` `sanitize` · `web/errorReport.test.js` 가 그 계약을 든다). */
+  installErrorReporting();
   trackReturnIfDue(savedCount, todayStr()); // T6: 저장 보유자 익일+ 재방문
   initPwa(); // T7: SW 등록 + 방문 카운트 + 조건부 설치 배너(3회+·14일 스누즈)
 
