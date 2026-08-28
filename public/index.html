@@ -31,14 +31,17 @@
     <meta name="twitter:description" content="오늘, 누구와 잘 맞을까 — 매일 여는 관계 웰니스" />
     <meta name="twitter:image" content="./assets/og.png" />
 
-    <!-- 충실 재현 F1(2026-07-08): 컴프(Yeona Redesign.dc.html head 12-14)와 동일한
-         Noto Sans KR 로드. font-display:swap → 로드 실패/지연 시 시스템 폴백(백지화 0·O5 오프라인 계약). -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <!-- 충실 재현 F1(2026-07-08): 컴프와 동일한 Noto Sans KR.
+         font-display:swap → 로드 실패/지연 시 시스템 폴백(백지화 0·O5 오프라인 계약).
+
+         ★2026-08-28(지시 0118 조건 2) — 구글에서 받던 것을 **자체 호스팅**으로 바꿨다.
+           실측(0117): 한 바퀴에서 나간 요청 4건 중 1건이 fonts.googleapis.com 이었고,
+           그 요청에는 이용자 IP·User-Agent 가 실린다 — 방침의 제3자 목록에 없던 자리다.
+         ⇒ 제3자 하나를 줄인다. 카톡 인앱 브라우저에서 외부 폰트가 깨지는 위험도 같이 준다.
+         ★@font-face·unicode-range 는 구글 CSS 원본 그대로라 브라우저는 **필요한 서브셋만** 받는다
+           (저장소 3.36MB · 사용자 다운로드는 몇 십 KB).
+         라이선스: SIL Open Font License 1.1 — assets/fonts/OFL.txt -->
+    <link href="./assets/fonts.css" rel="stylesheet" />
 
     <!-- design.md 토큰 → base. 인라인 hex 0(전부 CSS 변수).
          ★ ?v= 캐시버스터: /public/assets/* 는 과거 immutable(1년) 로 서빙돼 base.css 변경(예: .screen-bleed

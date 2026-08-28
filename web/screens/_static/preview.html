@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>R3 static preview</title>
-<!-- 컴프와 동일한 폰트·리셋. _static/ = R3 step3 바인드 모듈 캡처 하네스(비배포). -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- 컴프와 동일한 폰트·리셋. _static/ = R3 step3 바인드 모듈 캡처 하네스(비배포).
+     ★2026-08-28(지시 0118 조건 2) — 여기도 로컬 폰트로 바꿨다.
+     비배포 하네스라 사용자에겐 안 나가지만, **여는 사람의 IP 는 나간다.**
+     ⇒ 「우리 도메인 밖 요청 0」은 배포본만의 규칙이 아니다. -->
+<link href="../../../public/assets/fonts.css" rel="stylesheet">
 <!-- 토큰 SSOT (바인드 모듈 var(--token) 해석에 필수). -->
 <link rel="stylesheet" href="../../../public/assets/tokens.css">
 <style>
