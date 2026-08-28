@@ -17,15 +17,19 @@
     <title>yeona</title>
     <meta name="description" content="오늘, 누구와 잘 맞을까 — 매일 여는 관계 웰니스 앱 yeona" />
 
-    <!-- P1 OG/소셜 카드(공유 표시명 = yeona). og:image 는 배포 시 PNG 래스터 권장(W9). -->
+    <!-- P1 OG/소셜 카드(공유 표시명 = yeona).
+         ★2026-08-28(지시 0112 조건 2) — SVG → PNG. 카카오·페이스북·트위터 크롤러는
+         og:image 로 SVG 를 안 그린다 → 공유율이 최우선 KPI 인데 썸네일 없는 링크가 나갔다.
+         public/assets/og.png = og.svg 를 1200x630 으로 래스터한 것(_workspace/0112/raster-og.mjs).
+         SVG 가 원본이고 PNG 가 배포본이다 — 원본을 고치면 다시 래스터한다. -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="yeona" />
     <meta property="og:description" content="오늘, 누구와 잘 맞을까 — 매일 여는 관계 웰니스" />
-    <meta property="og:image" content="./assets/og.svg" />
+    <meta property="og:image" content="./assets/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="yeona" />
     <meta name="twitter:description" content="오늘, 누구와 잘 맞을까 — 매일 여는 관계 웰니스" />
-    <meta name="twitter:image" content="./assets/og.svg" />
+    <meta name="twitter:image" content="./assets/og.png" />
 
     <!-- 충실 재현 F1(2026-07-08): 컴프(Yeona Redesign.dc.html head 12-14)와 동일한
          Noto Sans KR 로드. font-display:swap → 로드 실패/지연 시 시스템 폴백(백지화 0·O5 오프라인 계약). -->
