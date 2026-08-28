@@ -51,11 +51,18 @@ test('RB3 ★SQL 이 실제 마이그레이션과 같다 — 컬럼 이름이 �
   const col = (sql.match(/ADD COLUMN IF NOT EXISTS (\w+)/) || [])[1];
   assert.equal(col, 'opened_at', '마이그레이션의 컬럼 이름이 바뀌었다');
   assert.ok(md.includes(col), `★절차서가 컬럼 \`${col}\` 을 안 말한다`);
-  assert.match(md, new RegExp(`SHOW COLUMNS FROM rooms LIKE '${col}'`), '확인 명령이 없다');
   assert.match(md, new RegExp(`DROP COLUMN ${col}`), '되돌리는 명령이 없다');
-  // 서버 코드도 같은 이름을 쓰나 — 셋이 갈리면 절차서만 맞는 척한다.
-  const php = readFileSync(join(ROOT, 'api', 'room.php'), 'utf8');
-  assert.ok(php.includes(col), `★\`api/room.php\` 가 ${col} 을 안 쓴다 — 절차서가 유령을 가리킨다`);
+  /* ★2026-08-28(지시 `0110` 조건 3ⓔ) — **확인 절차가 스모크로 옮겨졌다.**
+   *   앞 판은 `SHOW COLUMNS …` 문장이 절차서에 **있는지**를 봤는데, 이제 그 확인은
+   *   `tools/smoke-opened_at.mjs` 가 한다. ⚠️★**절차를 두 곳에 두지 않는다**(중복의 값은
+   *   자리가 아니라 갱신 비용이다) ⇒ 문서는 **가리키고**, 도구가 **한다**. 그 이음매를 잠근다. */
+  assert.match(md, /node tools\/smoke-opened_at\.mjs/, '★절차서가 스모크를 안 가리킨다');
+  assert.ok(existsSync(join(ROOT, 'tools', 'smoke-opened_at.mjs')), '가리키는 스모크가 없다');
+  // 셋(마이그레이션·서버·스모크)이 같은 이름을 쓰나 — 갈리면 절차서만 맞는 척한다.
+  for (const p of [['api', 'room.php'], ['tools', 'smoke-opened_at.mjs']]) {
+    assert.ok(readFileSync(join(ROOT, ...p), 'utf8').includes(col),
+      `★\`${p.join('/')}\` 가 ${col} 을 안 쓴다 — 절차서가 유령을 가리킨다`);
+  }
 });
 
 test('RB4 ★배포 명령을 절차서가 **묶지 않는다**(감독 판정 §2ⓐ)', () => {
