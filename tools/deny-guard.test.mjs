@@ -11,7 +11,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { decide, isReadAtOnlyEdit, DENY_PATHS, DENY_BASH, SUPERVISOR_OWNED,
@@ -188,6 +188,22 @@ export function allowAudit(list) {
  * ⚠️★`G8` 이 예전엔 `api/room.php` 가 **열렸음**을 표본으로 들었다. 그건 **닫힐 것이 정해진 대상**이었고,
  *   감독이 지우자 그대로 빨개졌다. ⇒ **생애주기와 무관한 자리**를 따로 든다.
  */
+/**
+ * ★**잠긴 디렉터리의 실제 파일 전부** — 예외 표본을 여기서 고른다(손으로 안 적는다).
+ * ⚠️읽기만 한다 · 없으면 빈 배열(가드 검사가 환경 때문에 죽지 않게).
+ */
+function lockedRepoFiles() {
+  const out = [];
+  for (const dir of ['api', 'sql']) {
+    try {
+      for (const f of readdirSync(join(ROOT, dir))) {
+        if (/\.(php|sql|sh)$/.test(f)) out.push(`${dir}/${f}`);
+      }
+    } catch { /* 없으면 넘어간다 */ }
+  }
+  return out;
+}
+
 const NEVER_OPEN = Object.freeze([
   'api/report.php', 'api/save.php', 'api/db.php',
   'sql/schema.sql', 'sql/apply-migrations.sh', 'web/poller.js',
@@ -242,10 +258,14 @@ test('G8 ★**목록이 판정이다** — 든 것만 열리고 나머지는 막
    *   손으로 박아서, 감독이 지우자 그대로 빨개졌다 — **닫힐 것이 정해진 대상에 결박된 표본**이다.
    *   ⇒ 이제 「목록에 든 것은 열린다」를 **목록을 돌며** 확인한다. 비면 이 루프가 0바퀴인데,
    *     그 경우는 아래 `NEVER_OPEN` 과 `G7` 의 빈 상태 분기가 든다. */
+  /* ⚠️★**표본 못이 또 한 회차에 묶여 있었다.** 앞 판의 후보 풀은 `['api/room.php','sql/migrate-opened_at.sql']`
+   *   였고, 감독이 예외를 **`api/share.php`** 로 바꾸자 「죽은 정규식」이라며 빨개졌다 —
+   *   ★규칙은 살아 있었고 **내 표본 풀이 낡은 것**이었다(`0106` 에서 `G1`·`G8` 이 겪은 그 형태의 재발).
+   *   ⇒ 후보 풀을 **저장소에서 만든다** — 잠긴 디렉터리의 실제 파일 전부. 그러면 감독이 어떤 파일을
+   *     열든 표본이 있다. ★**목록은 낡고 규칙은 안 낡는다.** */
   const opened = [];
   for (const r of ROUND_ALLOW) {
-    // 정규식에서 표본 경로를 만들지 않는다 — 대신 **막히는 자리 중 이 규칙에 걸리는 것**을 찾는다.
-    const sample = ['api/room.php', 'sql/migrate-opened_at.sql', ...NEVER_OPEN].find((p) => r.re.test(p));
+    const sample = [...lockedRepoFiles(), ...NEVER_OPEN].find((p) => r.re.test(p));
     assert.ok(sample, `예외 줄이 아무 경로에도 안 걸린다(죽은 정규식): ${r.re}`);
     opened.push(sample);
     assert.equal(roundAllowed(sample), true, `${sample} 이 목록에 있는데 안 열린다`);
@@ -273,12 +293,33 @@ test('G8 ★**목록이 판정이다** — 든 것만 열리고 나머지는 막
  * ⇒ 반영이 끝났는데 목록이 남아 있으면 **FAIL** 로 든다. 지우는 손은 감독이다(조건 5).
  * ⚠️이 FAIL 은 **결함이 아니다** — 예정된 인수인계 신호다. 보고서가 그렇게 적는다.
  */
-test('G9 ★★소멸 조건 — 반영이 끝났으면 예외는 지워져야 한다(감독이 지울 차례다)', () => {
-  const php = readFileSync(join(ROOT, 'api', 'room.php'), 'utf8');
-  const landed = /opened_at/.test(php);
-  const alive = ROUND_ALLOW.length > 0;
-  assert.ok(!(landed && alive),
-    '★**감독이 지울 차례다** — `api/room.php` 가 `opened_at` 을 담았고 예외는 값을 다했다. '
-    + '`.claude/hooks/deny-guard.mjs` 의 `ROUND_ALLOW` 를 지워라(작업 트랙은 이 목록을 안 고친다 · 0106 조건 5). '
-    + '지우면 이 검사가 초록이 되고, 그때 `api/`·`sql/` 은 **다시 완전히 잠긴다**.');
+/** 지금 회차 번호 — 감독 폴더의 가장 큰 seq(손으로 안 적는다). */
+function currentSeq() {
+  try {
+    const seqs = readdirSync(join(ROOT, '.Lumi_doc', 'supervisor'))
+      .filter((f) => /^\d{4}.*\.md$/.test(f)).map((f) => Number(f.slice(0, 4)));
+    return seqs.length ? Math.max(...seqs) : 0;
+  } catch { return 0; }
+}
+
+/** 예외가 열린 채 넘길 수 있는 회차 수 — 한 회차 안에 쓰고 닫는 것이 계약이다. */
+export const ALLOW_MAX_AGE = 2;
+
+test('G9 ★★소멸 조건 — 예외가 제 회차를 넘겨 살면 감독이 지울 차례다', () => {
+  /* ⚠️★**앞 판은 「`api/room.php` 가 `opened_at` 을 담았나」를 물었다** — 그건 `0104` **한 예외의**
+   *   소멸 조건이었고, 감독이 `0122` 에서 **다른 예외**(`share.php` TTL)를 넣자 **엉뚱하게 울었다.**
+   *   ★규칙이 아니라 **그 인스턴스**에 묶여 있었다 — 이 저장소가 반복해 만나는 그 형태다.
+   *   ⇒ **일반 규칙으로** 다시 쓴다: 예외는 **자기 회차 안에서** 쓰이고 닫힌다.
+   *     어느 예외든, 몇 번째든, **오래 살면 운다.** 소멸 조건의 내용을 몰라도 든다. */
+  const now = currentSeq();
+  assert.ok(now > 0, '회차 번호를 못 읽었다 — 이 검사의 좌표가 깨졌다');
+  for (const r of ROUND_ALLOW) {
+    const age = now - Number(r.since);
+    assert.ok(age <= ALLOW_MAX_AGE,
+      `★**감독이 지울 차례다** — 예외(\`${r.why}\`)가 \`${r.since}\` 에 열려 지금 \`${String(now).padStart(4, '0')}\` 이다`
+      + `(${age}회차째). \`.claude/hooks/deny-guard.mjs\` 의 \`ROUND_ALLOW\` 를 지워라`
+      + '(작업 트랙은 이 목록을 안 고친다 · 0106 조건 5). ★**영구 면제는 면제가 아니라 삭제다.**');
+  }
+  // 비어 있는 것이 정상 상태다 — 그때는 들 것이 없고, 그 사실 자체는 `G7` 이 든다.
+  assert.ok(ROUND_ALLOW.length <= 2, '예외가 셋 이상이면 그건 한시가 아니다');
 });
