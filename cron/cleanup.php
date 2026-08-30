@@ -39,7 +39,7 @@ function cleanup_stale_reports(): int
 }
 
 /**
- * 만료된 공유 링크(6i · lumi_shares.expires_at < NOW) 삭제. TTL 30일(share.php SHARE_TTL_DAYS).
+ * 만료된 공유 링크(6i · lumi_shares.expires_at < NOW) 삭제. TTL 7일(share.php SHARE_TTL_DAYS).
  *   ★ 테이블명 lumi_shares(NOT shares) — 공유 DB(edurun) 테이블 충돌 회피.
  *   ★ 정책: 무기한 보관 금지 — 링크는 유한 수명. share.php get 은 lazy 만료 판정(만료 행은
  *     이미 not_found)이라 여기 삭제는 저장 최소화(PDPL) 목적. idx_share_expires 로 스캔.

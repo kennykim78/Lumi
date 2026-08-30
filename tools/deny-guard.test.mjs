@@ -323,3 +323,98 @@ test('G9 ★★소멸 조건 — 예외가 제 회차를 넘겨 살면 감독이
   // 비어 있는 것이 정상 상태다 — 그때는 들 것이 없고, 그 사실 자체는 `G7` 이 든다.
   assert.ok(ROUND_ALLOW.length <= 2, '예외가 셋 이상이면 그건 한시가 아니다');
 });
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★★**잠긴 파일 안에서 코드를 반증하는 주석** — 등재부(2026-08-30 · 지시 `0124` 조건 3).
+ *
+ * `0122` 가 `SHARE_TTL_DAYS` 를 30 → 7 로 내렸다. 그런데 `sql/` 은 **잠겨 있어** 거기 적힌
+ * 「TTL 30일」 셋을 못 고쳤다. ⇒ 지금 **주석이 코드를 반증한다.**
+ * > ★`0097` 이 가르쳐 준 그대로다 — **다음 사람이 주석을 근거로 되돌린다.**
+ *
+ * 고칠 수 없으면 **적어 두고 기계가 물게** 한다. 만료는 **날짜가 아니라 사건**이다 —
+ * ★**그 디렉터리가 `ROUND_ALLOW` 로 열리는 회차**에 같이 고쳐야 하고, 안 고치면 `G11` 이 운다.
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+/**
+ * 등재부. 각 항목은 **손으로 적은 주장이 아니라** 두 쪽을 맞대 검증된다 —
+ * 주석이 말하는 수(`saysPattern`) ↔ 코드가 쓰는 수(`codeFile`/`codePattern`).
+ */
+export const LOCKED_CONTRADICTIONS = Object.freeze([
+  { file: 'sql/migrate.sql', saysPattern: /TTL (\d+)일/,
+    codeFile: 'api/share.php', codePattern: /const SHARE_TTL_DAYS = (\d+);/,
+    what: '공유 링크 TTL' },
+  { file: 'sql/schema.sql', saysPattern: /expires_at: (\d+)일 TTL/,
+    codeFile: 'api/share.php', codePattern: /const SHARE_TTL_DAYS = (\d+);/,
+    what: '공유 링크 TTL(컬럼 설명)' },
+  { file: 'sql/schema.sql', saysPattern: /TTL\((\d+)일\): 만료 시/,
+    codeFile: 'api/share.php', codePattern: /const SHARE_TTL_DAYS = (\d+);/,
+    what: '공유 링크 TTL(컬럼 꼬리주석)' },
+]);
+
+/** 파일을 읽는다(없으면 null — 검사가 환경 때문에 죽지 않게). */
+function readOrNull(rel) {
+  try { return readFileSync(join(ROOT, rel), 'utf8'); } catch { return null; }
+}
+
+/**
+ * ★**지금 고쳐야 할 항목** — 순수 판정(방아쇠를 **주입받는다**).
+ *
+ * ⚠️★주입으로 만든 이유: 방아쇠가 `ROUND_ALLOW` 인데 **작업 트랙은 그 목록을 못 고친다**
+ *   (`0106` 규율 · `0124` 조건 5). 판정을 함수 밖에서 못 흔들면 이 잠금은 **한 번도 울어 본 적 없는
+ *   초록**으로 남는다 — 그건 잠금이 아니다. ⇒ 방아쇠를 인자로 받아 **양성 대조**를 세운다(`G12`).
+ * @param {(file:string)=>boolean} isOpen 그 파일이 지금 열려 있나
+ * @returns {Array<{file:string, what:string, said:string, used:string}>} 아직 반증하는 주석들
+ */
+export function contradictionsDue(isOpen) {
+  const due = [];
+  for (const c of LOCKED_CONTRADICTIONS) {
+    if (!isOpen(c.file)) continue;
+    const src = readOrNull(c.file);
+    const code = readOrNull(c.codeFile);
+    const said = src && src.match(c.saysPattern);
+    const used = code && code.match(c.codePattern);
+    if (said && used && said[1] !== used[1]) {
+      due.push({ file: c.file, what: c.what, said: said[1], used: used[1] });
+    }
+  }
+  return due;
+}
+
+test('G10 ★등재부가 **살아 있다** — 이미 고쳐진 것을 계속 들고 있으면 그건 거짓 경보다', () => {
+  assert.ok(LOCKED_CONTRADICTIONS.length > 0, '등재부가 비었다 — 비웠으면 이 검사도 같이 지워라');
+  for (const c of LOCKED_CONTRADICTIONS) {
+    const src = readOrNull(c.file);
+    const code = readOrNull(c.codeFile);
+    assert.ok(src && code, `${c.file} 또는 ${c.codeFile} 를 못 읽었다 — 등재부의 좌표가 깨졌다`);
+    const said = src.match(c.saysPattern);
+    const used = code.match(c.codePattern);
+    assert.ok(used, `${c.codeFile} 에서 값을 못 읽었다 — 상수 이름이 바뀌었으면 등재부를 같이 고쳐라`);
+    /* ★어긋남이 **실재하는지**를 여기서 확인한다(손으로 「어긋났다」고 적지 않는다).
+       주석이 사라졌거나 수가 같아졌으면 → 항목이 낡았다 → **지워라**. */
+    assert.ok(said,
+      `★등재부가 낡았다 — \`${c.file}\` 에 「${c.what}」 주석이 이제 없다. 이 항목을 지워라`);
+    assert.notEqual(said[1], used[1],
+      `★등재부가 낡았다 — \`${c.file}\` 주석(${said[1]})과 코드(${used[1]})가 이제 **같다**. 이 항목을 지워라`);
+  }
+});
+
+test('G11 ★★사건 만료 — 그 파일이 열리는 회차에 이 주석들도 같이 고친다', () => {
+  /* 실제 방아쇠 — 지금 `ROUND_ALLOW` 가 그 파일을 열어 놓았나(비어 있으면 아무것도 안 걸린다). */
+  const due = contradictionsDue((f) => roundAllowed(f));
+  assert.equal(due.length, 0,
+    `★**지금이 그 회차다** — 잠금이 풀린 파일에 코드를 반증하는 주석이 ${due.length}개 남아 있다: `
+    + due.map((d) => `${d.file}「${d.what}」 주석 ${d.said} ≠ 코드 ${d.used}`).join(' · ')
+    + '. **같은 커밋에서 같이 고쳐라**(지시 `0124` 조건 3ⓑ).');
+});
+
+test('G12 ★양성 대조 — 그 파일이 열렸다고 가정하면 **실제로 운다**', () => {
+  /* ★이게 없으면 `G11` 은 「한 번도 울어 본 적 없는 초록」이다.
+     방아쇠만 참으로 바꿔 본다(파일도 `ROUND_ALLOW` 도 안 건드린다). */
+  const all = contradictionsDue(() => true);
+  assert.equal(all.length, LOCKED_CONTRADICTIONS.length,
+    `방아쇠를 켰는데 ${all.length}개만 걸렸다(등재 ${LOCKED_CONTRADICTIONS.length}개) — `
+    + '걸리지 않는 항목은 **낡았거나 정규식이 안 맞는다**(G10 이 그 이유를 말한다)');
+  for (const d of all) {
+    assert.notEqual(d.said, d.used, '어긋남이 없는데 걸렸다 — 판정이 잘못됐다');
+  }
+});

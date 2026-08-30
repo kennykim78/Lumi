@@ -614,6 +614,15 @@ let _passOrdinal = 2;   // 「(N번째 사람)」 — 호스트가 1번이므로
  */
 let _roomSpicy = false;
 
+/**
+ * ★**딥링크 방을 부팅에서 이미 읽었나**(0124 조건 2).
+ *   `renderForm` 은 매운맛 고지를 위해 `getRoom` 을 한 번 읽는다. 부팅 선확인이 **같은 응답**을
+ *   이미 읽었으면 폼이 다시 읽지 않는다 — ⇒ **요청 수가 안 는다**(앞당길 뿐이다).
+ *   ⚠️ 이 판의 상태가 아니라 **이 페이지 로드**의 상태다 → `resetPassState` 가 안 지운다
+ *   (판을 리셋해도 방을 다시 읽을 이유는 없다).
+ */
+let _roomProbed = false;
+
 /** 판이 끝나거나 폼을 떠날 때 — ★잔여 0. 테스트가 이 함수를 부른다. */
 export function resetPassState() {
   _passMode = 'code';
@@ -727,7 +736,7 @@ function renderForm(root, roomId) {
    *   ⚠️ 폼을 **먼저 띄우고** 나서 읽는다 — 앞 단계를 늘리지 않기 위해서다(빈 화면 대기 0).
    *   ⚠️ 이미 참이면 다시 안 그린다(무한 재렌더 가드). 실패하면 **조용히 그대로**다 — 고지를
    *   못 낸 것이 합류를 막을 이유는 없다(그 판단을 여기 적어 둔다). */
-  if (roomId && !_roomSpicy) {
+  if (roomId && !_roomSpicy && !_roomProbed) {
     getRoom(roomId).then((room) => {
       if (!room || isError(room) || room.closeFriends !== true) return;
       _roomSpicy = true;
@@ -820,6 +829,69 @@ function renderCompleteDone(root) {
   root.replaceChildren(wrap);
 }
 
+/**
+ * ★**부팅 선확인의 판정만** — 순수 함수(DOM·네트워크 0 · 테스트가 든다).
+ *
+ * ★**꺼낸 이유**: 「없는 방이면 폼을 안 띄운다」는 이 회차가 고친 결함 그 자체인데, 그 판정이
+ *   `async` 렌더 함수 안에 산문으로 있으면 **테스트가 못 든다**(브라우저를 띄워야 보인다).
+ *   ⇒ 판정을 꺼내 **정의대로 다시 계산해 비교**할 수 있게 한다.
+ *
+ * 계약 — 세 갈래이고, 셋째가 이 함수의 핵심이다:
+ *   ① 서버가 **사라졌다고 말했을 때만** `gone`(`room_not_found`·`room_expired`).
+ *   ② 살아 있으면 `form` + 매운맛 여부.
+ *   ③ ★**못 읽었으면**(`null`·네트워크 실패·다른 에러) `form` — 「못 읽음」은 「없음」이 아니다.
+ *      ⚠️ 여기서 `gone` 을 내면 **네트워크가 흔들릴 때마다 멀쩡한 방을 죽었다고** 말한다.
+ * @param {object|null} room `getRoom` 이 resolve 한 것(에러 shape 포함) 또는 읽기 실패 시 null
+ * @returns {{screen:'gone'|'form', spicy:boolean}}
+ */
+export function probeVerdict(room) {
+  if (isRoomGone(room)) return { screen: 'gone', spicy: false };
+  return { screen: 'form', spicy: !!(room && !isError(room) && room.closeFriends === true) };
+}
+
+/**
+ * ★**확인하는 동안 보이는 것**(0124 조건 2ⓔ) — 빈 화면 0.
+ *   `web/app.js loadingSkeleton` 과 같은 뼈대(스피너 아님·레이아웃 시프트 방지)를 쓴다.
+ *   ⚠️ **새 문구 0** — 문장은 이미 있는 `common.loading` 하나뿐이다.
+ *   ⚠️ 회색 박스만 `aria-hidden`(순수 장식) 하고 **문장은 남긴다** — `#app` 이 `aria-live` 라
+ *   전부 숨기면 스크린리더가 기다리는 동안 **아무 말도 못 듣는다**(그게 이 회차가 고치는 결함이다).
+ * @param {HTMLElement} root
+ */
+function renderProbing(root) {
+  const wrap = el('section', 'stack');
+  const boxes = el('div', 'stack');
+  boxes.setAttribute('aria-hidden', 'true');
+  boxes.appendChild(el('div', 'skeleton skeleton--hero'));
+  boxes.appendChild(el('div', 'skeleton skeleton--card'));
+  wrap.appendChild(boxes);
+  wrap.appendChild(el('p', 't-caption t-faint skeleton__caption', t('common.loading')));
+  root.replaceChildren(wrap);
+}
+
+/**
+ * ★★**없는 방은 폼을 띄우기 전에 말한다**(0124 조건 2 · `0103` 이 「누른 뒤」만 이었다).
+ *
+ *   실측(고치기 전): 없는/만료된 방 딥링크로 들어오면 폼이 **정상으로 뜨고**, 생일을 넣고
+ *   누른 뒤에야 「방을 찾을 수 없어요」가 떴다. ⇒ **헛수고 + 필요 없는 생년월일 입력**.
+ *
+ *   ⚠️**요청을 늘리지 않는다** — `renderForm` 이 매운맛 고지 때문에 이미 `getRoom` 을 한 번
+ *   읽고 있었다(와이어 실측: 딥링크 부팅 `get` 1건). 그 읽기를 **앞으로 당겨** 여기서 하고,
+ *   `_roomProbed` 로 폼 쪽 읽기를 끈다 ⇒ 부팅 요청 수 **1 → 1**.
+ *   ⚠️ 읽기가 **실패하면**(네트워크·파싱 throw) 폼으로 간다 — 못 읽은 것이 합류를 막을 이유는
+ *   없다(`renderForm` 의 기존 판단과 같은 방향). 「사라짐」은 서버가 그렇게 **말했을 때만**이다.
+ * @param {HTMLElement} root
+ * @param {string} roomId 딥링크가 들고 온 방 id
+ */
+async function probeRoomThenRender(root, roomId) {
+  renderProbing(root);
+  const room = await getRoom(roomId).catch(() => null);
+  _roomProbed = true;
+  const plan = probeVerdict(room);
+  if (plan.screen === 'gone') return void renderRoomGone(root, roomId, room.error);
+  if (plan.spicy) _roomSpicy = true;
+  renderForm(root, roomId);
+}
+
 export async function boot() {
   await initI18n();
   document.documentElement.lang = getLanguage();
@@ -852,6 +924,9 @@ export async function boot() {
       return;
     }
   }
+  // ★딥링크는 **방을 먼저 확인한다**(조건 2ⓐ) — 없는 방에 생일을 넣게 두지 않는다.
+  //   방을 모르고 들어온 사람(코드 입력)은 확인할 대상이 없으므로 그대로 폼이다(요청 0 유지).
+  if (roomId) return void (await probeRoomThenRender(root, roomId));
   renderForm(root, roomId);
 }
 

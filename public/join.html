@@ -13,6 +13,21 @@
     <link rel="stylesheet" href="./assets/tokens.css?v=20260720c" />
     <link rel="stylesheet" href="./assets/base.css?v=20260810a" />
 
+    <!-- ★게스트의 **첫 화면**도 앱과 같은 글꼴로 뜬다(지시 0124 조건 1).
+         여기는 원래 **시스템 폰트**였다 — 제3자 축은 안전했지만 기기마다 다르게 보였다.
+         ★`index.html` 과 **글자 그대로 같은 href** 다(`?v=` 없이) — 캐시를 나눠 쓰려면 같아야 한다.
+           ⇒ 파티에서 합류한 사람이 앱으로 넘어갈 때 이 파일을 **다시 안 받는다.**
+         실측(0124 · 430px · gzip 켠 로컬 · 목 백엔드):
+           · woff2 는 **어느 굵기를 선언하든 9개 154,544B** — 굵기 다섯이 **같은 가변폰트 서브셋**을
+             가리킨다. ⇒ 차이는 **CSS 글자 수뿐**이다(gzip 119,322B).
+           · 첫 글자까지 — 빠른 회선 665→790ms · **400kbps 7,642→10,089ms**(중앙 3회).
+           · 이 화면이 쓰는 굵기는 **400·600 둘**이다. 400 만 실으면 그림이 **달라진다**(600 이 폴백).
+           · 400+600 만 실으면 그림은 **같고** gzip 47,387B(−72KB · 400kbps 에서 −1,388ms) —
+             ★안 고른 이유: **두 번째 파일이 조용히 낡는다**(join 이 500 을 쓰기 시작해도 아무도 안 운다)
+             + href 가 달라 앱과 캐시를 **못 나눈다**. 근거는 `_workspace/0124/font-cost5.txt`.
+         라이선스: SIL Open Font License 1.1 — assets/fonts/OFL.txt -->
+    <link href="./assets/fonts.css" rel="stylesheet" />
+
     <!--
       배포 런타임 설정(window.LUMI_CONFIG). ES 모듈(join.js)보다 먼저 동기 로드.
       부재해도 무해(404) — web/apiBase.js 가 apiBase 빈값으로 폴백(회귀 0).
