@@ -16,7 +16,7 @@
  *     body 에 다른 키가 오더라도 읽지도, 바인딩하지도, INSERT 하지도 않는다(DB 컬럼도 없음).
  *
  * ★ 익명·무로그인: 소유자 개념 없음(수정/삭제 API 없음 — 링크는 발급 후 불변, TTL 로만 소멸).
- * ★ TTL: SHARE_TTL_DAYS(30일) — 무기한 보관 금지. get 은 lazy 만료(만료 행 = not_found),
+ * ★ TTL: SHARE_TTL_DAYS(7일 · 0122 에서 30 → 7) — 무기한 보관 금지. get 은 lazy 만료(만료 행 = not_found),
  *   create 경로의 확률적 lazy DELETE + cron/cleanup.php cleanup_expired_shares() 가 실제 삭제.
  *   (프로덕션 Cafe24 는 php CLI/crontab 부재 → cron 에만 의존하면 만료 행이 잔존한다.)
  * ★ 테이블은 lumi_shares (NOT shares) — 공유 MariaDB 의 edurun 테이블과 충돌 회피(lumi_ 접두 규칙).
@@ -46,8 +46,19 @@ require_once __DIR__ . '/cors.php'; // 하이브리드 CORS(Vercel↔Cafe24) —
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/ratelimit.php';
 
-/** 공유 링크 수명(일). 정책상 무기한 보관 금지 — 방 TTL(6h)보다 길되 유한. */
-const SHARE_TTL_DAYS = 30;
+/**
+ * 공유 링크 수명(일). 정책상 무기한 보관 금지 — 방 TTL(6h)보다 길되 유한.
+ *
+ * ★2026-08-30(지시 `0122 §2ⓐ`) — **30 → 7.**
+ *   실측(`0121`): 「내 데이터 삭제」는 이 링크를 **못 지운다**(`action` 은 `create|get` 뿐).
+ *   ⇒ ★★**지울 수 없는 것은 짧게 살게 한다.** 삭제 API 를 만들면 **먼저 기억해야** 하고,
+ *     그건 「기기에 이력을 안 남긴다」는 결정을 깬다(`0106 §3ⓐ`) — 그래서 수명을 줄인다.
+ *   ⚠️30 에는 「무기한 금지」라는 근거가 있었지만 **왜 30인지의 근거는 없었다.**
+ *     용도는 「보내고 상대가 본다」 — 한 주면 충분하다. 방(6h)과의 간극도 120배 → 28배로 준다.
+ *   ⚠️★**이미 만든 행은 안 줄어든다** — `expires_at` 이 INSERT 시점에 박힌다(아래 create).
+ *     실서버 미배포라 지금은 무해하다.
+ */
+const SHARE_TTL_DAYS = 7;
 
 /**
  * 코드 알파벳 = Crockford 유사 base32 소문자(혼동 문자 i·l·o·u 제외).
