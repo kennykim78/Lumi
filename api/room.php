@@ -183,15 +183,24 @@ function room_join(): void
     rate_limit('room_join', 30, 3600);
 
     // code 우선(있으면 code로 조회), 없으면 roomId로 조회. 방 1개만(전체 스캔 금지).
+    //
+    // ★★만료 판정은 **DB 시계 하나로** 한다(지시 `0126` 조건 1 · 실측이 시켰다).
+    //   전에는 `strtotime($room['expires_at']) < time()` 이었다 — `expires_at` 은 **MySQL 벽시계**로
+    //   적히는데 `strtotime` 은 **PHP 시간대**로 읽는다. 두 시간대가 다르면 그 차이만큼 **방이 더 산다**.
+    //   실측(로컬 XAMPP · PHP `Europe/Berlin` ↔ MariaDB `Asia/Seoul`): **7시간 더 살았다** —
+    //   만료 1분·2시간·6시간 지난 방에 **합류가 됐다**(8시간에야 막혔다).
+    //   「이 방은 6시간 뒤 자동으로 사라져요」는 **화면 약속이자 방침 3-b 의 문장**이라 이건 **약속 위반**이다.
+    //   ⇒ 비교를 **SQL 안에서** 한다. 이제 두 값이 **같은 시계**라 시간대 설정과 무관하다.
+    //   ★같은 뿌리의 다른 자리(`createdAt`·`ttl` 의 `strtotime`)는 **이 회차 범위 밖**이다 — 보고에 수로 올렸다.
     if ($code !== null && $code !== '') {
-        $room = q('SELECT id, expires_at FROM rooms WHERE code = ?', [$code])->fetch();
+        $room = q('SELECT id, (expires_at < NOW()) AS is_expired FROM rooms WHERE code = ?', [$code])->fetch();
     } else {
-        $room = q('SELECT id, expires_at FROM rooms WHERE id = ?', [$roomId])->fetch();
+        $room = q('SELECT id, (expires_at < NOW()) AS is_expired FROM rooms WHERE id = ?', [$roomId])->fetch();
     }
     if (!$room) {
         json_out(['error' => 'room_not_found'], 404);
     }
-    if (strtotime($room['expires_at']) < time()) {
+    if ((int) $room['is_expired'] === 1) {
         cleanup_expired_rooms();
         json_out(['error' => 'room_expired'], 410);
     }

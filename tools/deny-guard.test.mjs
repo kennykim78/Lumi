@@ -407,6 +407,140 @@ test('G11 ★★사건 만료 — 그 파일이 열리는 회차에 이 주석�
     + '. **같은 커밋에서 같이 고쳐라**(지시 `0124` 조건 3ⓑ).');
 });
 
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★★**막는 목록 ↔ 위험한 목록** — 관측 범위 검사(2026-08-30 · 지시 `0126` 조건 3).
+ *
+ * `0125 §F 13` — `cron/` 이 **배포되는데 안 막히고 있었다.** 감독이 셋을 더했지만
+ * **손으로 읽어서** 더한 것이다. ⇒ 다음에 `deploy.sh` 가 바뀌면 **또 벌어진다.**
+ * > ★★**막는 목록이 위험한 목록보다 좁으면, 안 막힌 것이 안전한 것으로 읽힌다.**
+ *
+ * ⚠️★**두 축을 뭉개지 않는다** — 「배포된다」와 「막아야 한다」는 다르다.
+ *   막는 기준은 **배포 여부가 아니라 되돌리기 어려움**이다. `content/*.json` 은 전부 배포되지만
+ *   안 막는다(텍스트고 다음 배포로 덮인다). ⇒ **안 막는 칸에는 사유를 요구**하고, 사유가 없으면 FAIL.
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+/**
+ * ★**`tools/deploy.sh` 가 무엇을 올리는지 그 파일에서 뽑는다**(손 목록 아님 · 조건 3ⓐ).
+ * @param {string} sh deploy.sh 소스
+ * @returns {{roots:string[], files:string[], drop:string[], dropGlobs:string[]}}
+ */
+export function deploySurface(sh) {
+  const roots = []; const files = []; const drop = []; const dropGlobs = [];
+  for (const m of sh.matchAll(/^\s*cp\s+(?:-r\s+)?(.+?)\s+\._deploy\/(\S*)\s*$/gm)) {
+    const dest = m[2];
+    for (const item of m[1].trim().split(/\s+/)) {
+      if (dest) files.push(item);            // 목적지가 하위 디렉터리 = 개별 파일 복사
+      else if (/\.\w+$/.test(item)) files.push(item);
+      else roots.push(item);
+    }
+  }
+  for (const m of sh.matchAll(/^\s*rm\s+-f\s+(.+?)\s*$/gm)) {
+    for (const t of m[1].trim().split(/\s+/)) drop.push(t.replace(/^\._deploy\//, ''));
+  }
+  for (const m of sh.matchAll(/find\s+\._deploy\s+-name\s+'([^']+)'\s+-delete/g)) dropGlobs.push(m[1]);
+  return { roots, files, drop, dropGlobs };
+}
+
+/** 배포되는 **리포 파일 전부** — 위 파생에서 실제 경로로 편다. */
+function deployedFiles() {
+  const sh = readFileSync(join(ROOT, 'tools', 'deploy.sh'), 'utf8');
+  const { roots, files, drop, dropGlobs } = deploySurface(sh);
+  const out = [];
+  const walk = (rel) => {
+    let entries = [];
+    try { entries = readdirSync(join(ROOT, rel), { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      const p = `${rel}/${e.name}`;
+      if (e.isDirectory()) walk(p); else out.push(p);
+    }
+  };
+  for (const r of roots) walk(r);
+  for (const f of files) out.push(f);
+  const globRe = dropGlobs.map((g) => new RegExp(`^${g.replace(/[.]/g, '\\.').replace(/\*/g, '.*')}$`));
+  return out.filter((p) => !drop.includes(p) && !globRe.some((re) => re.test(p.split('/').pop())));
+}
+
+/**
+ * ★**배포되는데 안 막히는 것** — 각각 **사유가 있어야 한다**(조건 3ⓒ).
+ * ★「되돌리기 쉽다」가 사유가 될 수 있다 — 그게 막는 기준이기 때문이다.
+ */
+export const DEPLOYED_UNBLOCKED_REASONS = Object.freeze([
+  { re: /^content\//,
+    why: '되돌리기 쉽다 — 콘텐츠 JSON 은 **서버에서 코드로 안 돌고**, 잘못 올려도 다음 배포가 덮는다. '
+       + '위험한 칸(`content/*/legal.json`)만 따로 막혀 있다.' },
+]);
+
+test('G13 ★배포 목록을 **그 파일에서** 뽑는다(손 목록 아님)', () => {
+  const sh = readFileSync(join(ROOT, 'tools', 'deploy.sh'), 'utf8');
+  const s = deploySurface(sh);
+  assert.ok(s.roots.length + s.files.length >= 5,
+    `배포 대상을 ${s.roots.length + s.files.length}개만 찾았다 — 파서가 deploy.sh 를 못 읽는다`);
+  assert.ok(s.roots.includes('api') && s.roots.includes('content') && s.roots.includes('cron'),
+    `디렉터리 파생이 틀렸다: ${JSON.stringify(s.roots)}`);
+  assert.ok(s.drop.some((d) => d.includes('config.local')),
+    '제외 목록(config.local)을 못 읽었다 — 서버 설정을 배포 대상으로 세면 표가 틀어진다');
+  assert.ok(s.dropGlobs.length > 0, '테스트 파일 제외 규칙을 못 읽었다');
+  assert.ok(deployedFiles().length > 10, '배포 파일을 편 결과가 너무 적다 — 좌표가 깨졌다');
+});
+
+test('G14 ★★네 칸 표 — 「배포되고 안 막힘」에는 **사유가 있어야 한다**', () => {
+  const deployed = new Set(deployedFiles());
+  const blocked = (p) => {
+    const d = decide('Edit', { file_path: p, old_string: 'a', new_string: 'b' });
+    return !!(d && d.deny);
+  };
+  const noReason = [];
+  const byExemption = [];   // ★한시 예외로 **지금만** 열린 것 — 사유는 예외 자신이고 소멸은 `G9` 가 든다
+  for (const p of deployed) {
+    if (blocked(p)) continue;
+    if (roundAllowed(p)) { byExemption.push(p); continue; }
+    if (DEPLOYED_UNBLOCKED_REASONS.some((r) => r.re.test(p))) continue;
+    noReason.push(p);
+  }
+  /* ★제외는 **세고 적는다**(규율) — 안 적으면 「안 본 것」과 「없는 것」이 같아진다. */
+  for (const p of byExemption) {
+    const hit = ROUND_ALLOW.find((r) => r.re.test(p));
+    assert.ok(hit && hit.why,
+      `${p} 가 예외로 열렸다는데 사유가 없다 — 예외 항목에 why 를 적어라`);
+  }
+  assert.deepEqual(noReason, [],
+    `★**배포되는데 안 막히고 사유도 없는 파일 ${noReason.length}개** — ${JSON.stringify(noReason.slice(0, 12))}\n`
+    + `  (한시 예외로 열린 것 ${byExemption.length}개는 뺐다: ${JSON.stringify(byExemption)} — 사유는 예외 자신이고 소멸은 G9 가 든다)\n`
+    + '  막을지(감독 자리 · `DENY_PATHS`) 사유를 적을지(`DEPLOYED_UNBLOCKED_REASONS`) 정해라.\n'
+    + '  ★사유는 「되돌리기 쉽다」여도 된다 — **없는 것**이 문제다.');
+});
+
+test('G15 ★사유 등재부가 낡지 않는다 — 아무것도 안 가리키는 사유는 지워라', () => {
+  const deployed = deployedFiles();
+  for (const r of DEPLOYED_UNBLOCKED_REASONS) {
+    const hits = deployed.filter((p) => r.re.test(p));
+    assert.ok(hits.length > 0,
+      `사유(${r.re})가 **아무 배포 파일도 안 가리킨다** — 배포 목록이 바뀌었으면 이 항목을 지워라`);
+    const stillOpen = hits.filter((p) => {
+      const d = decide('Edit', { file_path: p, old_string: 'a', new_string: 'b' });
+      return !(d && d.deny);
+    });
+    assert.ok(stillOpen.length > 0,
+      `사유(${r.re})가 가리키는 것이 **전부 막혔다** — 이제 사유가 필요 없다. 지워라`);
+    assert.ok(r.why.length > 20, '사유가 너무 짧다 — 다음 사람이 판단할 수 없다');
+  }
+});
+
+test('G16 ★양성 대조 — 배포 목록이 늘면 **실제로 운다**', () => {
+  /* ★이게 없으면 `G14` 는 「한 번도 울어 본 적 없는 초록」이다.
+     `deploy.sh` 를 안 건드리고 **파서에 늘어난 목록을 먹여** 본다. */
+  const sh = readFileSync(join(ROOT, 'tools', 'deploy.sh'), 'utf8');
+  const grown = sh.replace(/^(\s*cp\s+-r\s+)(.+?)(\s+\._deploy\/\s*)$/m, '$1$2 web$3');
+  assert.notEqual(grown, sh, 'deploy.sh 의 cp 줄을 못 찾았다 — 이 대조의 좌표가 깨졌다');
+  const before = deploySurface(sh).roots;
+  const after = deploySurface(grown).roots;
+  assert.ok(after.length === before.length + 1 && after.includes('web'),
+    `파서가 늘어난 목록을 못 봤다: ${JSON.stringify(before)} → ${JSON.stringify(after)}`);
+  /* 그리고 그 새 항목은 **사유가 없다** — `G14` 가 그때 운다. */
+  assert.ok(!DEPLOYED_UNBLOCKED_REASONS.some((r) => r.re.test('web/app.js')),
+    'web/app.js 에 이미 사유가 붙어 있다 — 이 대조가 무의미해진다');
+});
+
 test('G12 ★양성 대조 — 그 파일이 열렸다고 가정하면 **실제로 운다**', () => {
   /* ★이게 없으면 `G11` 은 「한 번도 울어 본 적 없는 초록」이다.
      방아쇠만 참으로 바꿔 본다(파일도 `ROUND_ALLOW` 도 안 건드린다). */
