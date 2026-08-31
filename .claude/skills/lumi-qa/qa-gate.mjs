@@ -39,6 +39,7 @@ import { runRitualLint, summarize as summarizeRitual } from "./ritual-lint.mjs";
 import { runTokenRoleLint, summarize as summarizeTokenRole } from "./token-role-lint.mjs";
 import { checkPolicyNotices, POLICY_COUNT, POLICY_SCAN, checkPromiseInstruments } from "./policy-notices.mjs";
 import { scan as crlfScan } from "../../../tools/crlf-check.mjs";
+import { audit as ignoreAudit } from "../../../tools/ignore-audit.mjs";
 import { snapshotDrift, MISSING_READ_AT, COMP_HISTORY } from "../../../tools/etag-clock.mjs";
 import { chainAudit } from "../../../tools/bridge-round.mjs";
 import { releaseAudit } from "../../../tools/release-gate.mjs";
@@ -578,6 +579,18 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
         + (crlfBad ? ` — ${r.offenders.slice(0, 5).join(" · ")}` : "");
     } catch (e) { crlfBad = 1; crlfLine = `CRLF 검사 불가: ${e.message}`; }
     add(crlfBad ? "FAIL" : "PASS", "crlf", crlfLine);
+    /* ★**있는데 안 돌리던 자 둘째**(지시 `0132` 조건 2ⓒⓓ · `tools/ignore-audit.mjs` 2026-08-11 신설).
+     *   「제외·무시 규칙의 정당화 전제는 시간이 지나면 깨지는데, 규칙 자체에는 만료가 없다」를 재는 자다.
+     *   ⚠️★**FAIL 이 아니라 WARN 이다** — 그 자가 세는 것은 **언급 상한**이고(주석·쓰기 포함)
+     *     스스로 「`0` 만이 강한 신호」라고 적는다. ⇒ **수를 찍되 막지는 않는다.** */
+    try {
+      const ig = ignoreAudit(ROOT);
+      const broken = ig.rows.filter((r) => r.readers > 0);
+      add(broken.length ? "WARN" : "PASS", "ignore audit",
+        `무시 규칙 ${ig.rows.length}개(파일 ${ig.ignoreFiles} · 소스 ${ig.sources}) · ★**전제 깨진 것 ${broken.length}**`
+        + `(${broken.slice(0, 4).map((r) => r.stem).join(" · ")}${broken.length > 4 ? " …" : ""})`
+        + " · ⚠️ 이 수는 **언급 상한**이다(주석·건너뛰기 목록 포함) — 0 만이 강한 신호");
+    } catch (e) { add("WARN", "ignore audit", `확인 불가: ${e.message}`); }
     add(todos ? "WARN" : "PASS", "TODO/FIXME", todos ? `${todos} marker(s)` : "none");
   }
 }
