@@ -12,7 +12,8 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { AXES, EXEMPT_READERS, SNAPSHOT, measureAll, unregisteredReaders,
-  MEASURE_LABELS } from './snapshot-axes.mjs';
+  MEASURE_LABELS, axisTag, axisByTool } from './snapshot-axes.mjs';
+import { readFileSync } from 'node:fs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const MISSING = !existsSync(join(ROOT, SNAPSHOT)) && '컴프 스냅샷 부재';
@@ -143,4 +144,66 @@ test('S5 재임포트 뒤 값 — ★`0063 §3` 표를 코드가 든다(보고�
   assert.equal(by['컴프 커버리지'].충돌이력, 44, '★이력은 안 줄어든다 — 닫혀도 칸만 옮기고, `14e` 신설로 43 → 44');
   // ★2026-08-21 2차(지시 0070 §1) — `14g③` 을 닫아 컴프 열림 **5 → 4**. 코드 충돌 5는 이 수에 **안 들어간다**.
   assert.equal(by['컴프 커버리지'].열림, 4, '컴프 열림 — 코드 충돌은 이 수에 안 들어간다');
+});
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★★★**꼬리표가 수를 따라 나간다** — 잠금 (2026-08-31 · 지시 `0134` 조건 1ⓒ).
+ *
+ * `0133` 이 반증했다 — **병은 표에 있지 않았다.** 이 표는 「아닌 것」을 **이미** 들고 있었고
+ * 그런데도 `0095`·`0097`·`0098` 이 같은 오인용을 했다.
+ * > ★★**등재는 찾아가야 하고, 인용은 쓸 때 일어난다.** ⇒ 꼬리표를 **출력에 붙인다.**
+ *
+ * ⚠️★**이 잠금이 보는 것 / 안 보는 것**:
+ *   · **본다** — `axisTag` 가 등재에서 **파생**되나(사본 0) · 등재 밖 도구를 물으면 **터지나** ·
+ *     `surfaces` 가 **실재 파일**을 가리키나 · `qa-gate` 가 그 꼬리표를 **실제로 붙이나**(소스 모양).
+ *   · ⛔**안 본다** — 게이트를 **실행해서** 출력 문자열을 확인하지는 않는다(느리다).
+ *     ⇒ 「꼬리표가 화면에 떴다」의 근거는 이 초록이 아니라 `_workspace/0134/qa.txt` 다.
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+test('AT1 ★모르면 터진다 — 등재 밖 도구를 물으면 예외', () => {
+  assert.throws(() => axisTag('tools/no-such-tool.mjs'), /등재에 없는 도구/,
+    '등재 밖인데 조용히 빈 꼬리표를 내면 **꼬리표가 없는 줄**이 초록으로 지나간다');
+});
+
+test('AT2 ★꼬리표는 등재에서 **파생**된다(손으로 적은 사본 0)', () => {
+  for (const m of MEASURE_LABELS) {
+    const tag = axisTag(m.tool);
+    /* ★**강조는 표시이지 내용이 아니다** — 꼬리표는 겉 강조를 한 겹으로 만들려고 안쪽 `**` 를 걷는다
+       (중첩 강조는 `output hygiene` 이 **빈 강조**로 잡는다 · 이번에 걸렸다).
+       ⇒ 비교도 **글자로** 한다(구현을 베끼지 않고 「강조를 뺀 물음이 들어 있다」로 다시 적는다). */
+    const plain = (s) => String(s).replace(/\*\*/g, '');
+    assert.ok(plain(tag).includes(plain(m.question)), `${m.tool}: 꼬리표에 물음이 안 들어갔다`);
+    assert.ok(tag.includes(m.notFor), `${m.tool}: 꼬리표에 **아닌 것**이 안 들어갔다`);
+    if (m.misreadCount > 0) {
+      assert.ok(tag.includes(String(m.misreadCount)),
+        `${m.tool}: 오인용 ${m.misreadCount}회가 꼬리표에 안 실렸다 — ★그 수가 이 표의 값이다`);
+    }
+  }
+});
+
+test('AT3 ★`surfaces` 는 **실재 파일**을 가리킨다(수를 찍는 자리)', () => {
+  for (const m of MEASURE_LABELS) {
+    if (!Array.isArray(m.surfaces)) continue;
+    assert.ok(m.surfaces.length > 0, `${m.tool}: surfaces 가 빈 배열이다 — 없으면 필드를 지워라`);
+    for (const s of m.surfaces) {
+      assert.ok(existsSync(join(ROOT, s)), `${m.tool}: surfaces 의 ${s} 가 없다`);
+      assert.equal(axisByTool(s), m, `${s} 를 물으면 이 축이 나와야 한다`);
+    }
+  }
+});
+
+test('AT4 ★★게이트가 꼬리표를 **실제로 붙인다**(빠지면 운다)', () => {
+  const gate = readFileSync(join(ROOT, '.claude/skills/lumi-qa/qa-gate.mjs'), 'utf8');
+  assert.match(gate, /import \{ axisTag \}/, '게이트가 꼬리표 함수를 안 들여온다');
+  /* 오인용이 난 축은 **반드시** 붙어야 한다 — 그 자리가 이 규율이 생긴 이유다. */
+  const mustTag = MEASURE_LABELS
+    .filter((m) => m.misreadCount > 0 && Array.isArray(m.surfaces))
+    .flatMap((m) => m.surfaces);
+  assert.ok(mustTag.length > 0, '오인용 난 축에 surfaces 가 없다 — 꼬리표를 붙일 자리를 모른다');
+  for (const s of mustTag) {
+    assert.ok(gate.includes(`axisTag("${s}")`),
+      `★오인용이 난 축의 수를 찍는 ${s} 에 꼬리표가 안 붙었다 — 그 수가 또 혼자 인용된다`);
+  }
+  const calls = (gate.match(/axisTag\(/g) || []).length;
+  assert.ok(calls >= 3, `게이트가 꼬리표를 ${calls}곳에서만 붙인다 — 붙인 자리가 줄었다`);
 });

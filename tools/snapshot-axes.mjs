@@ -155,6 +155,11 @@ export const MEASURE_LABELS = Object.freeze([
     命: 'node tools/comp-mirror-gen.mjs --check',
     reads: '컴프 아트보드 ↔ **미러 파일**(`missingTexts(artHtml, prior)`)',
     notFor: '★**제품 렌더가 아니다** — 제품에 그려도 이 수는 안 움직인다',
+    /* ★★**수가 어디서 나오나**(2026-08-31 · 지시 `0134` 조건 1ⓐ).
+     *   `tool` 은 **재는 자**이고, 오인용이 난 자리는 **그 수를 찍는 곳**이었다 —
+     *   「구현됨 34」는 `comp-coverage-matrix` 가, 「미러 결손」은 `comp-mirror-diff` 가 찍는다.
+     *   ⇒ 꼬리표는 **찍는 곳**에 붙어야 따라온다. 그 자리를 등재한다. */
+    surfaces: ['tools/comp-coverage-matrix.mjs', 'tools/comp-mirror-diff.mjs'],
     misreadCount: 3,
     misreadWhere: '`0095`·`0097`·`0098` 발주가 「제품에 없는 것」으로 인용',
   },
@@ -249,7 +254,78 @@ export const MEASURE_LABELS = Object.freeze([
     misreadCount: 1,
     misreadWhere: '`0110` 발주가 「닫힌표본 12 = 거짓 초록」으로 단정 → `0111` 실측에서 12건 다 살아 있음',
   },
+  /* ★★**아홉째·열째 — 도구는 알고 있는데 게이트 줄이 안 나른다**(2026-08-31 · 지시 `0134` 조건 3ⓑ).
+   *   `0133` 이 못 본 표 넷을 이번에 봤고, 둘이 **「아닌 것」을 자기 헤더에만** 적고 있었다.
+   *   ⇒ ★**등재는 찾아가야 하고 인용은 쓸 때 일어난다** — 그러니 여기 올려 **출력에 태운다.** */
+  {
+    question: '토큰을 **쓰고 있나**',
+    tool: 'tools/token-usage.mjs',
+    命: 'node tools/token-usage.mjs --list',
+    reads: '`tokens.css` 선언 ↔ 소스에서 `var(--x)` **형태 훑기**',
+    notFor: '★**주석 안의 `var(--x)` 도 소비로 센다**(그 도구 헤더가 스스로 적는다) — '
+      /* ⚠️보간 문법을 **글자로 쓰지 않는다** — `silent-read` 가 「가짜 보간」으로 잡는다(이번에 걸렸다). */
+      + '「소비 201」은 **상한**이다 · 동적 조립(`var(--element-<코드>)`)은 거꾸로 **미소비로** 잡힌다',
+    surfaces: ['tools/token-usage.mjs'],
+    misreadCount: 0,
+    misreadWhere: '',
+  },
+  {
+    question: '우리 검사가 **자기 사각을 적었나**',
+    tool: 'tools/check-inventory.mjs',
+    命: 'node tools/check-inventory.mjs',
+    reads: '**손 등재 36행** ↔ 각 파일의 사각 선언(헤더/출력)',
+    notFor: '★**「우리 검사 전부」가 아니다** — 분모가 **손 등재**라 `tools/` → 등재 방향 검사가 없다. '
+      + '실측(`0134`): `tools/` 의 CLI 진입점 **37** 중 **24 가 등재 밖**(그중 무엇이 누락이고 무엇이 '
+      + '정당한 제외인지는 이 표가 **못 가른다**)',
+    surfaces: ['tools/check-inventory.mjs'],
+    misreadCount: 0,
+    misreadWhere: '',
+  },
 ]);
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★★★**수에 꼬리표를 붙여 내보낸다**(2026-08-31 · 지시 `0134` 조건 1).
+ *
+ * `0133` 실측이 발주 전제를 반증했다 — **병은 표에 있지 않았다.** 이 표는 축마다
+ * 「아닌 것」을 이미 들고 있었고(오인용 합 7), 그런데도 `0095`·`0097`·`0098` 이 같은 오인용을 했고
+ * `0133` 이 그 항목을 **재발견**했다.
+ * > ★★★**등재는 찾아가야 하고, 인용은 쓸 때 일어난다.** 쓰는 순간에 아무도 이 표를 안 연다.
+ * > ★★**등재는 찾아가야 하지만, 출력에 붙으면 따라온다.**
+ *
+ * ⇒ 수를 내는 **그 줄에** 「아닌 것」을 붙인다. 그러면 **복사할 때 꼬리표도 따라온다.**
+ * ⚠️★**손으로 적지 않는다**(조건 1ⓑ) — 이 표가 정본이고 출력은 **읽어서 쓴다.**
+ *   사본을 만들면 그 사본이 낡는다(우리가 여러 번 데였다).
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+/**
+ * 도구 경로로 등재 축을 찾는다. **부분 일치**(등재는 `tools/x.mjs`, 호출부는 파일명만 줄 수 있다).
+ * @param {string} toolPath 예: 'tools/comp-block-coverage.mjs'
+ * @returns {object|null}
+ */
+export function axisByTool(toolPath) {
+  if (!toolPath) return null;
+  const key = String(toolPath).replace(/\\/g, '/');
+  return MEASURE_LABELS.find((m) => (m.tool && (m.tool.includes(key) || key.includes(m.tool)))
+    || (Array.isArray(m.surfaces) && m.surfaces.some((s) => s === key))) || null;
+}
+
+/**
+ * ★**수 옆에 붙일 한 줄** — 「이 수가 **아닌 것**」 + 오인용 횟수.
+ *   ⚠️**모르면 터진다**(`0130` 규율) — 등재에 없는 도구를 물으면 `null` 이 아니라 **예외**다.
+ *   그래야 「꼬리표가 조용히 안 붙는」 상태가 안 생긴다.
+ * @param {string} toolPath 등재된 도구 경로
+ * @returns {string} 출력에 그대로 이어 붙일 문자열
+ */
+export function axisTag(toolPath) {
+  const a = axisByTool(toolPath);
+  if (!a) throw new Error(`axisTag: 등재에 없는 도구다 — ${toolPath} (MEASURE_LABELS 에 올리거나 호출을 지워라)`);
+  const mis = a.misreadCount > 0 ? ` · ⚠️**오인용 ${a.misreadCount}회**(${a.misreadWhere})` : '';
+  /* ★물음에 이미 강조가 박힌 축이 있다(`그 화면에 **닿나**`). 그대로 감싸면 **강조가 중첩**되고
+     `output hygiene` 이 **빈 강조**로 잡는다(이번에 2건 걸렸다 · 재현 3/3).
+     ⇒ 감싸기 전에 안쪽 강조를 걷는다 — 뜻은 그대로고 겉만 한 겹이다. */
+  const plain = String(a.question).replace(/\*\*/g, '');
+  return ` · 🏷️ 이 수는 **${plain}** — ${a.notFor}${mis}`;
+}
 
 export const EXEMPT_READERS = Object.freeze([
   { file: 'tools/comp-artboard-slice.mjs', why: '**잎 모듈** — 축들이 이걸로 자른다(자기 값이 없다)' },

@@ -40,6 +40,7 @@ import { runTokenRoleLint, summarize as summarizeTokenRole } from "./token-role-
 import { checkPolicyNotices, POLICY_COUNT, POLICY_SCAN, checkPromiseInstruments } from "./policy-notices.mjs";
 import { scan as crlfScan } from "../../../tools/crlf-check.mjs";
 import { audit as ignoreAudit } from "../../../tools/ignore-audit.mjs";
+import { axisTag } from "../../../tools/snapshot-axes.mjs";
 import { snapshotDrift, MISSING_READ_AT, COMP_HISTORY } from "../../../tools/etag-clock.mjs";
 import { chainAudit } from "../../../tools/bridge-round.mjs";
 import { releaseAudit } from "../../../tools/release-gate.mjs";
@@ -338,7 +339,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     add(COMP_MISSING ? "SKIP" : compBind.length ? "FAIL" : "PASS", "comp fidelity",
       (compBind.length
         ? `${compBind.length} 선언 불일치 — 등록 화면의 바인드 모듈이 컴프 미러와 다름`
-        : "등록 화면 일치") + ` · ${compScope}`,
+        : "등록 화면 일치") + ` · ${compScope}` + axisTag("tools/comp-mirror-diff.mjs"),
       compBind.slice(0, 8).join(NEWLINE));
     // 매핑표 신선도 — 라이브 재임포트로 미러↔아트보드 대응이 바뀌면 **자동으로 드러나야** 한다.
     //   썩은 표를 읽고 엉뚱한 아트보드를 정본으로 짚는 게 이번 회차의 사고였다(6a vs 8a).
@@ -404,7 +405,8 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
         + ` · 축차집합 ${blockDelta}(미일치만/카피대기만 · 정의가 다른 두 축)`;
     } catch (e) { blockFails = [`커버리지 확인 불가: ${e.message}`]; blockLine = e.message; }
     add(COMP_MISSING ? "SKIP" : blockFails.length ? "FAIL" : "PASS", "comp block",
-      blockLine + (blockWarnCount ? ` — WARN ${blockWarnCount}(컴프 라벨 낡음 · RC 로만 닫힌다)` : ""),
+      blockLine + (blockWarnCount ? ` — WARN ${blockWarnCount}(컴프 라벨 낡음 · RC 로만 닫힌다)` : "")
+      + axisTag("tools/comp-block-coverage.mjs"),
       blockFails.slice(0, 8).join(NEWLINE));
     // 컴프 커버리지 — **아트보드 순회**(comp block 과 방향이 반대다).
     //   위의 축들은 전부 **미러/코드가 있는 것**에서 출발한다 → 구현이 없으면 행 자체가 없어
@@ -438,7 +440,11 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       covLine += ` · E버킷 도착 ${Object.entries(byDate).sort().map(([d, n]) => `${d} ${n}`).join(" / ")}`
         + `(최고령 **${days}일**)`;
     } catch (e) { covFails = [`커버리지 매트릭스 확인 불가: ${e.message}`]; covLine = e.message; }
-    add(COMP_MISSING ? "SKIP" : covFails.length ? "FAIL" : "PASS", "comp coverage", COMP_MISSING ? COMP_SKIP : covLine, covFails.slice(0, 8).join(NEWLINE));
+    /* ★★꼬리표를 **수 옆에** 붙인다(지시 `0134` 조건 1) — 「구현됨 34」가 **세 회차 연속** 오인용된
+     *   바로 그 수다(`0095`·`0097`·`0098`). 등재(`MEASURE_LABELS`)에서 **읽어서** 쓴다(사본 0). */
+    add(COMP_MISSING ? "SKIP" : covFails.length ? "FAIL" : "PASS", "comp coverage",
+      COMP_MISSING ? COMP_SKIP : covLine + axisTag("tools/comp-coverage-matrix.mjs"),
+      covFails.slice(0, 8).join(NEWLINE));
     // 계약 검토 축(2026-08-07) — **구현 상태와 다른 축이다.** "만들었나"가 아니라 "만들어도 되나".
     //   ★ 이 게이트는 **개수만 찍는다.** 웨이브 착수 FAIL 은 `comp-coverage-matrix --wave <R#>` 소관 —
     //     여기서 막으면 R1 착수 전부터 상시 빨강이 돼 게이트가 무의미해진다. **관측 창을 적어 둔다.**
@@ -498,7 +504,8 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       invLine = `분모 ${req.length}(상시검사+일회성검증) · 선언 ${req.length - und} · 미선언 ${und}/${UNDECLARED_MAX}`
         + ` · 뒤집힘 ${flipped}/${FLIPPED_MAX} · ${byKind} · 대상 아님 ${rows.length - req.length}(생성기·인프라·소스)`;
     } catch (e) { invFails = [`인벤토리 확인 불가: ${e.message}`]; invLine = e.message; }
-    add(invFails.length ? "FAIL" : "PASS", "check inventory", invLine, invFails.slice(0, 4).join(NEWLINE));
+    add(invFails.length ? "FAIL" : "PASS", "check inventory",
+      invLine + axisTag("tools/check-inventory.mjs"), invFails.slice(0, 4).join(NEWLINE));
     // 미소비 토큰(2026-08-07) — **"만들었는데 안 쓴다"가 조용히 영구화되지 않게.**
     //   미소비 자체는 결함이 아니다. **사유 없는 미소비**가 결함이다 → 미등재면 FAIL.
     //   ⚠️ 못 보는 것: `var(--x)` 문자열 일치만 본다(이름 조립 참조는 미소비로 잡힌다).
@@ -511,7 +518,8 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       tokLine = `토큰 ${defs.length} · 소비 ${defs.length - unused.length} · **미소비 ${unused.length}**`
         + `(등재 ${unused.length - unregistered.length} · 미등재 ${unregistered.length})`;
     } catch (e) { tokFails = [`토큰 소비 확인 불가: ${e.message}`]; tokLine = e.message; }
-    add(tokFails.length ? "FAIL" : "PASS", "token usage", tokLine, tokFails.slice(0, 6).join(NEWLINE));
+    add(tokFails.length ? "FAIL" : "PASS", "token usage",
+      tokLine + axisTag("tools/token-usage.mjs"), tokFails.slice(0, 6).join(NEWLINE));
     // 축 감사 — **이 게이트 자신**이 "0이면 사라지는 축"을 갖고 있는가.
     //   같은 형태를 L7·comp-pending·편입대기미제거 로 세 번 손으로 잡았다 → 구조로 올린다.
     //   ⚠️ 정적 형태만 본다(실행으로 0 을 넣어보지 않는다) · 산문 갈래는 세지 않는다 — 도구 헤더 참조.
@@ -1004,7 +1012,14 @@ const counts = results.reduce((a, r) => ((a[r.status] = (a[r.status] || 0) + 1),
  *
  * 최근 N회분만 남긴다(디스크 무한 증가 방지). `_workspace/` 는 gitignore 대상이다.
  */
-const GATE_LOG_KEEP = 10;
+/* ★★**10 이 이번에 모자랐다**(2026-08-31 · 지시 `0134` 조건 2ⓑ · 실측).
+ *   `0132` 회차에서 `34 PASS · 1 FAIL` 이 한 번 났고, **알아채고 되짚기까지 게이트를 7회 넘게** 돌렸다.
+ *   ⇒ 그 로그가 **회전으로 사라졌고**(살아남은 10개 전부 `0 FAIL`) 어느 줄이 빨간지 **영영 모른다**.
+ *   ★**이 파일 머리말이 「이후 6회 재현 실패로 영영 미규명」이라고 적어 둔 그 일이 다시 났다** —
+ *     그때는 **grep 이 좁아서**였고 이번엔 **보관이 짧아서**다. 같은 결말, 다른 원인.
+ *   ⇒ 30 으로 올린다(한 회차가 게이트를 여러 번 돌려도 **그 회차분이 다 남게**).
+ *     8KB × 30 ≈ **240KB** — `_workspace/` 는 gitignore 라 저장소에 안 들어간다. */
+const GATE_LOG_KEEP = 30;
 const _print = console.log;
 const _buf = [];
 console.log = (...a) => { _buf.push(a.join(" ")); _print(...a); };
@@ -1013,7 +1028,23 @@ process.on("exit", () => {
     const dir = join(ROOT, "_workspace", "gate-log");
     mkdirSync(dir, { recursive: true });
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-    writeFileSync(join(dir, `gate-${stamp}.txt`), _buf.join(NEWLINE), "utf8");
+    /* ★**산출이 스스로 「무엇이었나」를 말한다**(지시 `0134` 조건 2ⓒ) — 시각 · 커밋 · 명령.
+     *   ⚠️전엔 **파일명의 시각뿐**이었다. 커밋을 모르면 「그때 무엇을 재고 있었나」를 못 되짚는다.
+     *   커밋 조회가 실패해도 로그는 남긴다(`?` 로 적는다 — 없는 것을 지어내지 않는다). */
+    let head = "";
+    try {
+      const sha = execSync("git rev-parse --short HEAD", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+      const dirty = execSync("git status --porcelain", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+      /* ⚠️존재를 뜻하는 그 두 글자를 여기 쓰지 않는다 — `axis-readers` 가 `pair.code` 축의
+         **값 어휘**로 잡아 이 파일을 그 축의 「읽는 쪽」으로 세었다(`A6` 고아 3 → 2).
+         ★그리고 **그 사실을 적은 주석 자체가 다시 걸렸다** — 도구가 읽는 파일에 주석을 넣을 때는
+         그 도구의 파서를 먼저 읽는다(`CLAUDE.md` 규율 3). */
+      head = `# 시각 ${new Date().toISOString()} · 커밋 ${sha}${dirty ? " (+작업트리 변경)" : ""}`
+        + ` · 명령 ${process.argv.slice(1).join(" ")}`;
+    } catch {
+      head = `# 시각 ${new Date().toISOString()} · 커밋 ? · 명령 ${process.argv.slice(1).join(" ")}`;
+    }
+    writeFileSync(join(dir, `gate-${stamp}.txt`), [head, ...(_buf)].join(NEWLINE), "utf8");
     const olds = readdirSync(dir).filter((f) => f.startsWith("gate-")).sort();
     for (const f of olds.slice(0, Math.max(0, olds.length - GATE_LOG_KEEP))) rmSync(join(dir, f));
   } catch { /* 로그 보존 실패가 게이트를 죽이면 안 된다 */ }
