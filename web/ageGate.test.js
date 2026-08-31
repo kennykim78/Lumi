@@ -5,8 +5,14 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join as pjoin } from 'node:path';
 
 import { ageFromBirth } from './app.js';
+import { getMinAge } from './settingsStore.js';
+
+const ROOT = pjoin(dirname(fileURLToPath(import.meta.url)), '..');
 
 const ASOF = '2026-07-06'; // 고정 기준일
 
@@ -30,4 +36,63 @@ test('ageFromBirth — asOf 미지정 시 오늘 기준(호출부 계약 유지)
   const a = ageFromBirth('2000-01-01');
   assert.equal(typeof a, 'number');
   assert.ok(a >= 20 && a <= 60, '합리적 범위');
+});
+
+/* ═══════════════════════════════════════════════════════════════════════
+ * ★★**베트남 만 16세** — 잣대가 **이름만 붙어 있었다**(2026-08-31 · 지시 `0130` 조건 1ⓔ).
+ *
+ * `0129` 의 약속↔잣대 표가 이 줄의 잣대를 `web/ageGate.test.js` 로 적었는데,
+ * **이 파일이 16 을 한 번도 안 봤다**(grep 0). 규칙은 `web/settingsStore.js` 에 **있었고**
+ * (`FALLBACK_MIN_AGE = { VN: 16 }` · `locale/vn/config.json minAge: 16`) 아무도 안 잠갔다.
+ * > ★★★**「자가 있다」는 「그 약속을 재고 있다」가 아니다.**
+ *
+ * ⚠️★**이 잠금이 보는 것 / 안 보는 것**:
+ *   · **본다** — ① 나라별 최소연령 **값**(config 우선 · 폴백) ② 그 값이 **경계에서 갈리나**
+ *     (VN 15세는 막히고 16세는 통과 · KR 13세는 통과) ③ **두 나라가 서로 다른가**(대조군).
+ *   · ⛔**안 본다** — **화면**이다. 온보딩이 그 값을 실제로 게이트에 쓰는지는
+ *     `web/app.js renderOnboardingProfile` 이고 이 파일은 브라우저를 안 띄운다.
+ *   · ⛔**안 본다** — `vi` 로케일 **문구**(1차 오픈 범위 밖).
+ * ═══════════════════════════════════════════════════════════════════════ */
+
+test('AG-VN1 ★나라마다 최소연령이 다르다 — VN 16 · KR 13(대조군)', async () => {
+  /* `getMinAge` 는 config 를 fetch 한다. fetch 가 없는 환경에서는 **폴백**으로 답한다 —
+     그 폴백 값 자체가 계약이므로 먼저 그것을 든다. */
+  const noFetch = globalThis.fetch;
+  delete globalThis.fetch;
+  try {
+    assert.equal(await getMinAge('VN'), 16, '베트남 폴백이 16 이 아니다 — 방침 문장이 거짓이 된다');
+    assert.equal(await getMinAge('KR'), 13, '한국 폴백이 13 이 아니다');
+    assert.equal(await getMinAge('XX'), 13, '모르는 나라는 기본 13');
+  } finally { if (noFetch) globalThis.fetch = noFetch; }
+});
+
+test('AG-VN2 ★로케일 config 가 폴백과 **같은 말을 한다**(둘이 갈리면 어느 쪽이 참인지 모른다)', () => {
+  const kr = JSON.parse(readFileSync(pjoin(ROOT, 'locale/kr/config.json'), 'utf8'));
+  const vn = JSON.parse(readFileSync(pjoin(ROOT, 'locale/vn/config.json'), 'utf8'));
+  assert.equal(Number(kr.minAge), 13, 'locale/kr/config.json 의 minAge 가 13 이 아니다');
+  assert.equal(Number(vn.minAge), 16, 'locale/vn/config.json 의 minAge 가 16 이 아니다');
+  assert.notEqual(Number(kr.minAge), Number(vn.minAge),
+    '두 나라가 같아졌다 — 그러면 「베트남은 16세」가 문안에만 남는다');
+});
+
+test('AG-VN3 ★★경계에서 갈린다 — 베트남 15세는 막히고 16세는 통과', () => {
+  /* 게이트 판정은 `ageFromBirth(birth) < minAge` 다(`web/app.js`). 그 산식을 **정의대로 다시 계산**해
+     경계를 든다 — 구현을 베끼지 않는다. */
+  const blocked = (birth, minAge) => ageFromBirth(birth, ASOF) < minAge;
+  // 기준일 2026-07-06 — 2010-07-07 생은 생일 미도래라 **만 15**, 2010-07-06 생은 **만 16 당일**.
+  assert.equal(ageFromBirth('2010-07-07', ASOF), 15, '이 잠금의 전제(만 15)가 깨졌다');
+  assert.equal(ageFromBirth('2010-07-06', ASOF), 16, '이 잠금의 전제(만 16 당일)가 깨졌다');
+  assert.equal(blocked('2010-07-07', 16), true, 'VN 만 16 미만(15세)이 안 막힌다');
+  assert.equal(blocked('2010-07-07', 13), false, '같은 사람이 KR 에서는 통과해야 한다(대조군)');
+  assert.equal(blocked('2010-07-06', 16), false, 'VN 만 16 당일이 막힌다');
+  assert.equal(blocked('2013-07-06', 13), false, 'KR 만 13 당일이 막힌다');
+  assert.equal(blocked('2013-07-07', 13), true, 'KR 만 13 하루 전이 안 막힌다');
+});
+
+test('AG-VN4 ★게이트가 그 값을 **실제로 쓴다**(소스 모양 · 배선이 끊기면 운다)', () => {
+  const app = readFileSync(pjoin(ROOT, 'web/app.js'), 'utf8');
+  assert.match(app, /ageFromBirth\(birth\) < minAge/,
+    '연령 비교가 사라졌다 — 최소연령을 계산만 하고 안 쓰면 게이트가 없는 것이다');
+  assert.match(app, /getMinAge\(getCountry\(\)\)/,
+    '나라별 최소연령을 안 읽는다 — 그러면 베트남에서도 13 으로 연다');
 });

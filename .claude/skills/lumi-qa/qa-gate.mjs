@@ -38,6 +38,7 @@ import { audit as axisAudit, CONDITIONAL_KNOWN as AXIS_KNOWN } from "../../../to
 import { runRitualLint, summarize as summarizeRitual } from "./ritual-lint.mjs";
 import { runTokenRoleLint, summarize as summarizeTokenRole } from "./token-role-lint.mjs";
 import { checkPolicyNotices, POLICY_COUNT, POLICY_SCAN, checkPromiseInstruments } from "./policy-notices.mjs";
+import { scan as crlfScan } from "../../../tools/crlf-check.mjs";
 import { snapshotDrift, MISSING_READ_AT, COMP_HISTORY } from "../../../tools/etag-clock.mjs";
 import { chainAudit } from "../../../tools/bridge-round.mjs";
 import { releaseAudit } from "../../../tools/release-gate.mjs";
@@ -558,10 +559,25 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
      *   방침이 늘고 자가 안 늘면 운다. ⚠️「자가 있다」는 **자가 있다**는 뜻이지 **약속이 참**이라는 뜻이 아니다. */
     const pi = checkPromiseInstruments(ROOT);
     add(pi.fails.length ? "FAIL" : "PASS", "promise↔자",
-      `방침 문장 ${pi.sentences} · 등재 약속 ${pi.total} — **자 있는 것 ${pi.withInstrument}**`
-      + ` · 자 없음 ${pi.total - pi.withInstrument - pi.unmeasurable}(문안 후보) · **원리적으로 못 잼 ${pi.unmeasurable}**`
-      + ` · ⚠️ 자의 **존재**만 본다(그 자가 그 약속을 정말 재는지는 안 본다)`,
+      `방침 문장 ${pi.sentences} · 등재 약속 ${pi.total} — ★**잰다 ${pi.measures}**`
+      + ` · 이름만 ${pi.nameOnly} · 못 가름 ${pi.undecidable}`
+      + ` · 자 없음 ${pi.total - pi.withInstrument - pi.unmeasurable} · 원리적으로 못 잼 ${pi.unmeasurable}`
+      + ` · ⚠️ 문턱은 **「그 자가 이 주장을 언급한다」**까지다(옳게 재는지는 안 본다)`,
       pi.fails.slice(0, 8).join(NEWLINE));
+    /* ★★**`diff` 가 안 보여 주는 변경**(지시 `0130` 조건 2ⓑ).
+     *   ⚠️★`tools/crlf-check.mjs` 는 **2026-08-10 에 바로 이 사고를 막으려고 만들어졌는데
+     *     게이트에 안 걸려 있었다** — 그래서 `0129` 에서 같은 일이 또 났다(`web/app.js` 7,998줄).
+     *   ★**「양쪽 다 한다」고 적어 놓고 한쪽만 돌고 있었다.** 그 한쪽을 여기 건다.
+     *   ⚠️ 이 검사는 **작업 트리 바이트**를 본다 — `git diff` 가 조용해도 여기서는 보인다. */
+    let crlfLine = ""; let crlfBad = 0;
+    try {
+      const r = crlfScan(ROOT);
+      crlfBad = r.offenders.length;
+      crlfLine = `대상 ${r.checked}파일(바이너리 제외 ${r.skipped} · 전체 ${r.total}) · **CRLF ${crlfBad}**`
+        + " · ⚠️ git diff 는 .gitattributes(* text=auto eol=lf)가 스테이징에서 정규화해 **안 보여 준다**"
+        + (crlfBad ? ` — ${r.offenders.slice(0, 5).join(" · ")}` : "");
+    } catch (e) { crlfBad = 1; crlfLine = `CRLF 검사 불가: ${e.message}`; }
+    add(crlfBad ? "FAIL" : "PASS", "crlf", crlfLine);
     add(todos ? "WARN" : "PASS", "TODO/FIXME", todos ? `${todos} marker(s)` : "none");
   }
 }

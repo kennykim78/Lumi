@@ -263,7 +263,9 @@ export const PROMISE_INSTRUMENTS = [
   { id: 'no-account', needle: '로그인을 요구하지 않습니다', claim: '계정·전화번호·실명 미수집 · 로그인 없음',
     instrument: null, measurable: true, note: '입력 필드 전수를 재는 자가 없다' },
   { id: 'anon-generated', needle: '익명으로 생성·기록됩니다', claim: '나머지는 익명으로 생성된다',
-    instrument: 'web/storageKeys.test.js', measurable: true },
+    instrument: 'web/anonId.test.js', measurable: true,
+    note: '★`0130` 신설. 그전에는 `web/storageKeys.test.js` 로 적혀 있었는데 **그 파일은 삭제 접두를 본다**'
+      + ' — 익명 생성이 아니다(이름만 붙은 것은 **자 없음과 같은 칸** · 지시 `0130` 조건 1ⓓ)' },
   { id: 'ritual-local-only', needle: '서버로 전송되지 않습니다', claim: '리추얼 카드·저널은 기기에만',
     instrument: 'tools/true-for-now.mjs', measurable: true,
     note: '★그 기능이 아직 없어서 참이다(등재 `ritual-journal-no-send`) — 붙는 날 다시 잰다' },
@@ -275,8 +277,9 @@ export const PROMISE_INSTRUMENTS = [
   { id: 'room-6h', needle: '방 유효기간(6시간)이 지나면 파기', claim: '방은 6시간 뒤 파기된다',
     instrument: 'tools/expiry-clock.test.mjs', measurable: true, note: '★`0126` 신설' },
   { id: 'purge-on-access', needle: '서비스 접속이 있을 때 함께 처리', claim: '파기는 접속이 있을 때 함께 처리된다',
-    instrument: 'tools/true-for-now.mjs', measurable: true,
-    note: '★`0119` 가 전역 스윕을 실측 · 등재 `room-purge-on-traffic`. ⚠️`cron/` 이 실서버에서 도는지는 **모른다**' },
+    instrument: 'tools/expiry-clock.test.mjs', measurable: true,
+    note: '★`EC5` 가 전역 스윕·접근 경로·CLI 게이트를 든다(`0128`). `tools/true-for-now.mjs` 의'
+      + ' `room-purge-on-traffic` 은 **트래픽 축**을 따로 등재한다. ⚠️`cron/` 이 실서버에서 도는지는 **모른다**' },
   { id: 'delete-local', needle: "'내 데이터 삭제' 기능으로 이용자가 직접 삭제", claim: '기기 데이터는 직접 삭제할 수 있다',
     instrument: 'web/deleteData.test.js', measurable: true },
   { id: 'delete-server-now', needle: '서버에서도 즉시 삭제됩니다', claim: '저장한 사람은 서버에서도 즉시 삭제',
@@ -298,12 +301,44 @@ export const PROMISE_INSTRUMENTS = [
   { id: 'age-13', needle: '만 13세 이상', claim: '만 13세 이상',
     instrument: 'web/ageGate.test.js', measurable: true },
   { id: 'age-16-vn', needle: '만 16세 이상', claim: '베트남은 만 16세 이상',
-    instrument: null, measurable: true, note: '★`ageGate.test.js` 는 **16 을 안 본다**(grep 0) — 13 만 잠갔다' },
+    instrument: 'web/ageGate.test.js', measurable: true,
+    note: '★`0130` 신설(`AG-VN1`~`4`) — 그전에는 **이름만 붙어 있었다**(그 파일이 16 을 안 봤다)' },
   { id: 'contact', needle: '문의는 아래로 연락해 주세요', claim: '문의 연락처를 준다',
     instrument: null, measurable: false, note: '값이 아직 없다(LEGAL-REVIEW) — 잴 것이 없다' },
   { id: 'legal-review-marker', needle: 'LEGAL-REVIEW', claim: '자리표시가 남아 있다(출시 차단)',
     instrument: 'tools/release-gate.mjs', measurable: true },
 ];
+
+/**
+ * ★★**그 자가 이 주장을 **언급하나**** — 잣대의 잣대(2026-08-31 · 지시 `0130` 조건 1).
+ *
+ * `0129` 가 「자 있는 것 16」이라 했는데, 그중 **베트남 16세**의 자는 **16 을 한 번도 안 봤다**.
+ * > ★★★**「자가 있다」는 「그 약속을 재고 있다」가 아니다.**
+ * ⇒ 주장마다 **표식**을 정하고, 잣대 파일 텍스트에 그 표식이 나오는지 본다.
+ *
+ * ⚠️★**이 자의 문턱은 「언급」이다** — 표식이 나온다고 **옳게 잰다**는 뜻이 아니다.
+ *   ⛔안 본다: 그 단언이 참인지 · 실행되는지 · 표식이 **주석에만** 있는지(주석도 언급으로 센다).
+ *   ★표식이 **없는** 주장은 `undecidable` 로 센다 — ★**「못 가른다」를 「잰다」에 넣지 않는다**(조건 1ⓑ).
+ */
+export const PROMISE_PROBES = Object.freeze({
+  'birth-use': /birth/,
+  'anon-generated': /getAnonId/,
+  'people-backup': /ownerId|action=create/,
+  'ritual-local-only': /ritual-journal-no-send/,
+  'no-ad-profiling': /third-party-only-ga4/,
+  'room-6h': /expires_at/,
+  'purge-on-access': /cleanup_expired_rooms/,
+  'delete-local': /clearAllLocal/,
+  'delete-server-now': /action=delete|ownerId/,
+  'no-sale': /origin|출처|제3자/,
+  'processors': /GA4|gtag|googletagmanager|analytics/i,
+  'right-access': /삭제/,
+  'delete-both': /ownerId/,
+  'room-purge-again': /expires_at/,
+  'age-13': /\b13\b/,
+  'age-16-vn': /\b16\b/,
+  'legal-review-marker': /LEGAL-REVIEW/,
+});
 
 /**
  * ★**방침 문장 수**를 기계로 센다 — 손 숫자를 안 믿는다.
@@ -352,11 +387,43 @@ export function checkPromiseInstruments(root) {
     fails.push(`방침 문장이 ${PROMISE_SENTENCE_BASELINE} → ${sentences} 로 바뀌었다 —`
       + ' **약속이 늘었으면 재는 자도 같이** 등재해라(`PROMISE_INSTRUMENTS` + `PROMISE_SENTENCE_BASELINE`)');
   }
+  /* ④ ★**「자가 있다」를 「그 자가 이 주장을 언급한다」로 좁힌다**(조건 1ⓑ) — 세 칸으로 센다. */
+  let measures = 0; let nameOnly = 0; let undecidable = 0;
+  const nameOnlyIds = []; const undecidableIds = [];
+  for (const p of PROMISE_INSTRUMENTS) {
+    if (!p.instrument || p.measurable === false) continue;
+    const probe = PROMISE_PROBES[p.id];
+    if (!probe) {
+      /* 표식을 못 정했다 — 「잰다」에 안 넣는다. ★그리고 **조용히 넘어가지도 않는다**:
+         뮤테이션이 가르쳐 줬다 — 표식을 지우면 `잰다` 가 조용히 하나 줄었다.
+         ★**수가 소리 없이 새는 자리**가 바로 이 회차가 고치는 형태다. */
+      undecidable += 1;
+      undecidableIds.push(`${p.id}→${p.instrument}`);
+      continue;
+    }
+    let src = '';
+    try { src = readFileSync(join(root, p.instrument), 'utf8'); } catch { src = ''; }
+    if (probe.test(src)) measures += 1;
+    else { nameOnly += 1; nameOnlyIds.push(`${p.id}→${p.instrument}`); }
+  }
+  if (nameOnly) {
+    fails.push(`★**이름만 붙은 자 ${nameOnly}개** — ${nameOnlyIds.join(' · ')}.`
+      + ' 그 파일이 이 주장의 표식을 **한 번도 안 본다**. 자를 세우거나 `instrument: null` 로 내려라'
+      + '(★「이름만 붙었다」는 「자 없음」과 같은 칸이다 · 지시 `0130` 조건 1ⓓ)');
+  }
+  if (undecidable) {
+    fails.push(`★**표식이 없는 자 ${undecidable}개** — ${undecidableIds.join(' · ')}.`
+      + ' 잣대를 적었으면 **그 자가 이 주장을 본다는 표식**도 적어라(`PROMISE_PROBES`).'
+      + ' 안 적으면 `잰다` 가 **소리 없이 하나 줄어든다**');
+  }
   return {
     fails,
     total: PROMISE_INSTRUMENTS.length,
     withInstrument: PROMISE_INSTRUMENTS.filter((p) => p.instrument).length,
     unmeasurable: PROMISE_INSTRUMENTS.filter((p) => p.measurable === false).length,
+    measures,
+    nameOnly,
+    undecidable,
     sentences,
   };
 }
