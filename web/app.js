@@ -105,7 +105,7 @@ import { starSign } from '../engine/starsign.js';
 import { zodiacIndex } from '../engine/zodiac.js';
 import { zodiacHarmony } from '../engine/zodiacHarmony.js';
 import { drawTarot } from '../engine/tarot.js';
-import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths } from './savedPeople.js';
+import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice } from './savedPeople.js';
 import { resolutionOf, levelRank } from './resolution.js';
 import { applyLocaleText, resolveSlots } from './localeText.js';
 import { createRoom, getRoom, setRoomFlags, isError } from './roomClient.js';
@@ -6477,6 +6477,8 @@ function personDeleteSection(id) {
     if (!ok) return;                 // 취소·ESC·백·딤 — 아무 일도 안 일어난다
     deletePerson(id);                // 로컬 진실원 삭제(서버 전파 포함) → 목록 복귀.
     location.hash = '#/people';
+    // ★서버 쪽 결과를 **본다**(0128 조건 2) — 화면은 먼저 넘기고, 실패했을 때만 말한다.
+    await reportDeleteSync();
   });
   return section;
 }
@@ -7150,6 +7152,8 @@ function settingsBuildEditor(rowKey, moduleEl) {
     }
     clearAllLocal();
     location.hash = '#/';
+    // ★「서버에서도 즉시 삭제됩니다」의 **결과**를 본다(0128 조건 2). 실패했을 때만 말한다.
+    await reportDeleteSync();
   });
   return box;
 }
@@ -7168,6 +7172,40 @@ function settingsBirthLabel(b) {
   if (!b) return null;
   const [y, m, d] = String(b).split('-');
   return y && m && d ? `${y}. ${m}. ${d}` : b;
+}
+
+/**
+ * ★★**삭제가 서버까지 갔는지 말한다**(2026-08-31 · 지시 `0128` 조건 2ⓒⓔ).
+ *
+ * 방침은 「저장한 사람 정보는 서버에서도 **즉시 삭제**됩니다」라고 말한다. 그런데 실패해도
+ * **아무 말이 없었다** — 「보냈다」가 「지워졌다」로 읽히고 있었다.
+ *
+ * ★**처분(조건 2ⓔ)** — **한 번 보내고 결과를 본다 · 실패하면 말한다 · 재시도는 사용자가 누른다.**
+ *   ⛔**대기열에 적어 두지 않는다.** 지우려면 먼저 기억해야 하는데 **우리 결정은 기억하지 않는 것**이었다
+ *     (`0122 §2`). 무엇을 지우려 했는지 저장소에 남기면 **남기지 않으려던 이유를 잃는다.**
+ *     ⇒ 실패 목록은 **이 화면의 메모리**에만 있고, 새로고침하면 사라진다(그때는 서버에 남는다 · 보고 §B-3).
+ *   ⛔**자동 재시도도 안 한다.** 조용히 또 실패하면 **같은 결함이 한 층 아래로** 내려갈 뿐이다.
+ *   ★사용자가 **그 자리에 있다** — 파괴적 액션을 방금 확인한 사람이라 물어보는 값이 싸다.
+ *
+ * ⚠️★**새 문구 0** — `error.generic`·`common.retry` 는 **이미 있는 문장**이다. 다만 둘 다
+ *   「기기에서는 지웠고 서버에는 남아 있어요」를 **말하지 못한다**. 그 문장은 **감독 자리**라 짓지 않고
+ *   보고 §B-4 로 올렸다.
+ */
+async function reportDeleteSync() {
+  let r = null;
+  try { r = await flushDeleteSync(); } catch { return; }   // 걷다가 터져도 삭제 흐름은 이미 끝났다
+  const notice = deleteSyncNotice(r);                      // ★말할지 말지는 순수 함수가 정한다
+  if (!notice) return;                                     // 성공 = 지금과 같다(조용하다)
+  toast(t(notice.messageKey), {
+    action: {
+      label: t(notice.actionKey),
+      onAct: async () => {
+        const again = await retryDeleteSync(notice.failed).catch(() => null);
+        const still = deleteSyncNotice(again);
+        if (still) toast(t(still.messageKey));
+      },
+    },
+  });
 }
 
 /** 로컬 'lumi:*' 키 전체 삭제(throw 0). 데이터 삭제 확정 시 호출. */

@@ -37,7 +37,7 @@ import { badgeIdentity } from "../../../tools/comp-mirror-diff.mjs";
 import { audit as axisAudit, CONDITIONAL_KNOWN as AXIS_KNOWN } from "../../../tools/gate-axis-audit.mjs";
 import { runRitualLint, summarize as summarizeRitual } from "./ritual-lint.mjs";
 import { runTokenRoleLint, summarize as summarizeTokenRole } from "./token-role-lint.mjs";
-import { checkPolicyNotices, POLICY_COUNT, POLICY_SCAN } from "./policy-notices.mjs";
+import { checkPolicyNotices, POLICY_COUNT, POLICY_SCAN, checkPromiseInstruments } from "./policy-notices.mjs";
 import { snapshotDrift, MISSING_READ_AT, COMP_HISTORY } from "../../../tools/etag-clock.mjs";
 import { chainAudit } from "../../../tools/bridge-round.mjs";
 import { releaseAudit } from "../../../tools/release-gate.mjs";
@@ -554,6 +554,14 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
         ? `${policyFails.length} 정책 고지 소실 — 삭제되면 사용자가 아니라 회사가 다친다`
         : `필수 고지 ${POLICY_COUNT}건 선언 확인(§D P0 A1·A2·A3)`} · 스캔 ${policyScope} · 실행/렌더 미관측`,
       policyFails.slice(0, 8).join(NEWLINE));
+    /* ★★약속 한 줄마다 「무엇으로 재나」(지시 `0128` 조건 1ⓔ) — **수가 매번 찍힌다.**
+     *   방침이 늘고 자가 안 늘면 운다. ⚠️「자가 있다」는 **자가 있다**는 뜻이지 **약속이 참**이라는 뜻이 아니다. */
+    const pi = checkPromiseInstruments(ROOT);
+    add(pi.fails.length ? "FAIL" : "PASS", "promise↔자",
+      `방침 문장 ${pi.sentences} · 등재 약속 ${pi.total} — **자 있는 것 ${pi.withInstrument}**`
+      + ` · 자 없음 ${pi.total - pi.withInstrument - pi.unmeasurable}(문안 후보) · **원리적으로 못 잼 ${pi.unmeasurable}**`
+      + ` · ⚠️ 자의 **존재**만 본다(그 자가 그 약속을 정말 재는지는 안 본다)`,
+      pi.fails.slice(0, 8).join(NEWLINE));
     add(todos ? "WARN" : "PASS", "TODO/FIXME", todos ? `${todos} marker(s)` : "none");
   }
 }

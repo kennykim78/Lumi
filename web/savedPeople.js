@@ -145,6 +145,106 @@ function bestEffortSync(action, body) {
 }
 
 /**
+ * ★★**삭제만은 결과를 붙잡아 둔다**(2026-08-31 · 지시 `0128` 조건 2).
+ *
+ * 방침이 「저장한 사람 정보는 서버에서도 **즉시 삭제**됩니다」라고 말한다. 그런데 삭제도
+ * `bestEffortSync` 였다 — 성공도 실패도 안 봤다. ⇒ ★**「보냈다」이지 「지워졌다」가 아니었다.**
+ * 「즉시 삭제됩니다」는 사용자가 **결과**를 기대하는 문장이므로, 결과를 본다.
+ *
+ * ⚠️★**요청은 안 늘린다** — `bestEffortSync` 를 **대신**하는 것이지 얹는 것이 아니다.
+ * ⚠️★**로컬은 여전히 진실원이다** — 이 함수는 throw 하지 않고, 로컬 삭제를 되돌리지도 않는다.
+ */
+const _deleteSyncs = [];
+
+/** 삭제 동기 한 건이 얼마나 기다리나. 사용자가 화면 앞에 있는 동작이라 짧게 잡는다. */
+export const DELETE_SYNC_TIMEOUT_MS = 8000;
+
+/**
+ * 서버 삭제 한 건 — **결과를 `_deleteSyncs` 에 쌓는다**(호출부는 `flushDeleteSync` 로 걷는다).
+ * ★`body` 를 결과에 그대로 담는다 — **재시도가 그 `ownerId` 를 다시 써야** 하기 때문이다.
+ *   ⚠️「내 데이터 삭제」는 `clearAllLocal()` 이 `lumi:anonId` 까지 지우고, 그 뒤 `getAnonId()` 는
+ *   **새 익명 id 를 발급**한다. 재시도에서 `getAnonId()` 를 다시 부르면 **다른 주인**으로 지우려 든다.
+ * @param {{ownerId:string, id:string}} body
+ */
+function syncDelete(body) {
+  if (typeof fetch !== 'function') {
+    _deleteSyncs.push(Promise.resolve({ ok: false, reason: 'nofetch', body }));
+    return;
+  }
+  let ctrl = null;
+  let timer = null;
+  try {
+    if (typeof AbortController === 'function') {
+      ctrl = new AbortController();
+      timer = setTimeout(() => { try { ctrl.abort(); } catch { /* 이미 끝났다 */ } }, DELETE_SYNC_TIMEOUT_MS);
+      if (timer && typeof timer.unref === 'function') timer.unref();  // node 테스트가 이것 때문에 안 끝나지 않게
+    }
+    const p = fetch(endpoint('delete'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify(body),
+      cache: 'no-cache',
+      ...(ctrl ? { signal: ctrl.signal } : {}),
+    }).then(
+      (res) => {
+        if (timer) clearTimeout(timer);
+        // ★`res.ok` 가 없는 목/구현도 있다 — status 로 판정하고, 둘 다 없으면 **성공으로 안 친다**.
+        const status = res && typeof res.status === 'number' ? res.status : 0;
+        const ok = res && (res.ok === true || (status >= 200 && status < 300));
+        return ok ? { ok: true, body } : { ok: false, reason: status ? `http${status}` : 'shape', body };
+      },
+      (err) => {
+        if (timer) clearTimeout(timer);
+        const aborted = err && (err.name === 'AbortError' || err.name === 'TimeoutError');
+        return { ok: false, reason: aborted ? 'timeout' : 'network', body };
+      }
+    );
+    _deleteSyncs.push(p);
+  } catch {
+    if (timer) clearTimeout(timer);
+    _deleteSyncs.push(Promise.resolve({ ok: false, reason: 'network', body }));
+  }
+}
+
+/**
+ * ★쌓인 삭제 동기를 **걷는다**. 호출부가 이걸 안 부르면 예전과 똑같이 조용하다(회귀 0).
+ * @returns {Promise<{total:number, failed:Array<{reason:string, body:object}>}>}
+ */
+export async function flushDeleteSync() {
+  const pending = _deleteSyncs.splice(0);
+  if (!pending.length) return { total: 0, failed: [] };
+  const results = await Promise.all(pending);
+  return { total: results.length, failed: results.filter((r) => !r.ok) };
+}
+
+/**
+ * ★**실패한 것만 다시 보낸다** — `flushDeleteSync().failed` 를 그대로 받는다.
+ *   ⚠️**기억하지 않는다** — 실패 목록은 그 화면의 메모리에만 있고 저장소에 안 남는다.
+ *   ★`0122 §2` 의 결정 그대로다: **지우려고 이력을 남기면 남기지 않으려던 이유를 잃는다.**
+ * @param {Array<{body:object}>} failed
+ */
+export async function retryDeleteSync(failed) {
+  for (const f of failed || []) if (f && f.body) syncDelete(f.body);
+  return flushDeleteSync();
+}
+
+/**
+ * ★**말할까 말까의 판정만** — 순수 함수(DOM·`t()`·네트워크 0 · **키 이름만** 돌려준다).
+ *
+ * ★**꺼낸 이유**: 「실패하면 조용하지 않다」가 이 회차가 고치는 결함 그 자체인데, 그 판정이
+ *   렌더 함수 안 산문으로 있으면 **테스트가 못 든다** — 실제로 못 들었다(뮤테이션 `M7` 이
+ *   「아무 말도 안 함」으로 바꿔도 **아무도 안 울었다**). ⇒ 판정을 꺼내 테스트가 들게 한다.
+ * ⚠️**문구를 짓지 않는다** — 이미 있는 키 이름만 고른다(조건 5 「새 문구 0」).
+ * @param {{total:number, failed:Array}|null} result `flushDeleteSync()` 결과
+ * @returns {{messageKey:string, actionKey:string, failed:Array}|null} 말할 것이 없으면 null
+ */
+export function deleteSyncNotice(result) {
+  const failed = result && Array.isArray(result.failed) ? result.failed : [];
+  if (!failed.length) return null;             // 성공 = 지금과 같다(조용하다)
+  return { messageKey: 'error.generic', actionKey: 'common.retry', failed };
+}
+
+/**
  * 저장된 사람 목록(진실원=로컬).
  * @returns {SavedPerson[]} { id, nickname?, birth, relation? } 배열(사본)
  */
@@ -261,8 +361,9 @@ export function deletePerson(id) {
   const removed = next.length !== list.length;
   if (removed) writeAll(next);
 
-  // 서버에도 삭제 시도(존재 여부와 무관하게 best-effort).
-  bestEffortSync('delete', { ownerId: getAnonId(), id });
+  /* 서버에도 삭제(존재 여부와 무관). ★`bestEffortSync` 대신 `syncDelete` — **요청 수는 같고**
+     결과만 붙잡는다. 호출부가 `flushDeleteSync()` 를 안 부르면 예전과 똑같이 조용하다(회귀 0). */
+  syncDelete({ ownerId: getAnonId(), id });
 
   return removed;
 }

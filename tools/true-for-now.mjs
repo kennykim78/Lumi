@@ -75,7 +75,7 @@ export const ITEMS = Object.freeze([
   {
     id: 'share-ttl-lazy',
     kind: '트래픽이 없어서',
-    claim: '공유 링크는 30일 뒤 파기된다',
+    claim: '공유 링크는 7일 뒤 파기된다',   // ★0122 에서 30 → 7. 이 줄이 **30 인 채로 남아 있었다**(0128 실측)
     whyNow: '`share.php` 주석이 **「Cafe24 는 php CLI/crontab 부재 → cron 에만 의존하면 만료 행이 잔존」**이라 적는다',
     breaksWhen: '위와 같다 — 공유 생성이 뜸한 구간',
     thenMeasure: '만료된 `lumi_shares` 행이 실서버에 얼마나 남나',

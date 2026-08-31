@@ -58,11 +58,17 @@ const OLD_GATE = /strtotime\s*\([^)]*expires_at[^)]*\)\s*[<>]\s*time\s*\(\s*\)/;
  *    그러나 클라가 제 시계와 맞대면 **어긋난 시각**을 본다. 실측 어긋남 **25,200초**.
  */
 export const CLOCK_DEBT = Object.freeze([
-  { file: 'api/room.php', what: 'createdAt(ms epoch) — 클라 approxMeetTime 이 쓸 값', count: 1 },
-  { file: 'api/room.php', what: 'ttl(남은 초) — 소비처 grep 0', count: 1 },
-  { file: 'api/room.php', what: 'openedAt(get) — 게스트 추종은 truthy 만 본다', count: 1 },
-  { file: 'api/room.php', what: 'openedAt(update) — 위와 같은 값', count: 1 },
-  { file: 'api/report.php', what: 'paidAt(ms epoch)', count: 1 },
+  { file: 'api/room.php', what: 'createdAt(ms epoch) — 클라 approxMeetTime 이 쓸 값', count: 1,
+    ifWrong: '모임 시각이 어긋난 시각으로 뜬다. ★지금은 **소비처 0**(grep) 이라 안 보이는데, 배선되면'
+      + ' `days < 0` 이라 **조용히 null**(모임 시각이 아예 안 뜬다)' },
+  { file: 'api/room.php', what: 'ttl(남은 초) — 소비처 grep 0', count: 1,
+    ifWrong: '서버가 **13시간 남았다**고 답한다(실측 46,800초 · 약속은 6시간). 와이어에는 있고 읽는 쪽이 0' },
+  { file: 'api/room.php', what: 'openedAt(get) — 게스트 추종은 truthy 만 본다', count: 1,
+    ifWrong: '**지금은 무해**하다(값이 아니라 있고 없음만 본다). 시각으로 비교하는 날 게스트가 안 따라온다' },
+  { file: 'api/room.php', what: 'openedAt(update) — 위와 같은 값', count: 1,
+    ifWrong: '위와 같다' },
+  { file: 'api/report.php', what: 'paidAt(ms epoch)', count: 1,
+    ifWrong: '구매 시각이 어긋난다. ★과금은 **1차 오픈 범위 밖**이라 어긋남을 안 쟀다' },
 ]);
 
 test('EC0 ★자를 먼저 잠근다 — 주석을 걷어도 코드는 안 줄어든다', () => {
@@ -109,6 +115,30 @@ test('EC3 ★★양성 대조 — 탐지기가 **옛 형태를 실제로 잡는�
   const raw = readFileSync(join(ROOT, 'api/room.php'), 'utf8');
   assert.ok(OLD_GATE.test(raw),
     '주석의 인용이 사라졌다 — 이 검사가 「주석을 걷어야 한다」를 드는 근거가 같이 사라진다');
+});
+
+test('EC5 ★★「접속이 있을 때 함께 처리」가 참이다 — **전역 스윕**이고 접근 경로에 걸려 있다', () => {
+  /* 방침 문장: 「파기는 서비스 접속이 있을 때 함께 처리되므로 …」(지시 `0128` 조건 3ⓑ).
+     `0119` 가 실측으로 확인했고, 이 잠금은 그 문장이 **매번** 참인지를 든다.
+     ⚠️★**안 보는 것** — 실서버에서 그 접근이 **실제로 오는지**(트래픽). 그건 `tools/true-for-now.mjs`
+       의 `room-purge-on-traffic` 이 「트래픽이 없어서 참」으로 등재하고 있다. */
+  const cron = readFileSync(join(ROOT, 'cron/cleanup.php'), 'utf8');
+  const sweep = cron.match(/function cleanup_expired_rooms[\s\S]*?\n\}/);
+  assert.ok(sweep, 'cleanup_expired_rooms 를 못 찾았다 — 이 잠금의 좌표가 깨졌다');
+  /* ① **전역**이다 — 방 하나만 지우면 「접속이 있을 때 함께」가 거짓이 된다. */
+  assert.match(sweep[0], /DELETE FROM rooms WHERE expires_at < NOW\(\)/,
+    '스윕이 전역 DELETE 가 아니다 — 그러면 「접속이 있을 때 **함께**」가 거짓이다');
+  assert.ok(!/WHERE[\s\S]*\bid\s*=\s*\?/.test(sweep[0]),
+    '스윕에 방 id 조건이 붙었다 — 남의 만료 방은 안 지워진다');
+  /* ② **접근 경로에 걸려 있다** — 주석이 아니라 코드에서. */
+  const room = SRC.get('api/room.php');
+  const calls = (room.match(/cleanup_expired_rooms\(\)/g) || []).length;
+  assert.ok(calls >= 3,
+    `접근 경로에서 스윕을 ${calls}곳에서만 부른다 — create·join·get 셋 다 걸려 있어야 「아무 접속이나」가 참이다`);
+  /* ③ ★**크론은 우리가 안 건다** — 리포에 등록 명령이 없다는 사실을 **잠가 둔다**(그래야
+       「cron 이 돈다」를 근거로 쓰는 다음 사람이 멈춘다). */
+  assert.match(cron, /PHP_SAPI === 'cli'/,
+    'cron 파일이 CLI 게이트를 잃었다 — include 만 해도 스윕이 도는 상태가 된다');
 });
 
 test('EC4 ★남은 빚을 **센다** — 늘면 울고, 줄면 등재를 지우라고 운다', () => {

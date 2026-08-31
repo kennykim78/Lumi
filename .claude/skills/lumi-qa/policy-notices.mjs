@@ -231,3 +231,132 @@ export const POLICY_SCAN = Object.freeze({
   legalFiles: LEGAL_LOCALES.length,
   needleLocales: LEGAL_LOCALES.filter((l) => l.mode === 'needle').length,
 });
+
+/* ═══════════════════════════════════════════════════════════════════════
+ * ★★★**약속 한 줄마다 「무엇으로 재나」**(2026-08-31 · 지시 `0128` 조건 1).
+ *
+ * `0126 §2ⓑ` 가 이름 붙였다 — 「약속이 코드보다 앞서 있다」가 **세 번**이었다
+ * (`premiumEnabled` · 삭제 · 방 만료). ⇒ ★**같은 형태가 세 번이면 사고가 아니라 일하는 방식이다.**
+ * 처방은 **문안을 쓸 때 그 한 줄을 재는 자를 같이 세우는 것**이고, 이 표가 그 첫 실물이다.
+ *
+ * ⚠️★**이 표가 보는 것 / 안 보는 것**:
+ *   · **본다** — ① 등재한 문장이 방침에 **아직 있나**(사라졌으면 등재가 낡았다) ·
+ *     ② 잣대로 적은 파일이 **실재하나** · ③ **방침 문장 수**가 등재 수와 맞나(늘면 운다).
+ *   · ⛔**안 본다** — 그 잣대가 **정말 그 약속을 재는지**. 파일 이름이 맞다는 것뿐이다.
+ *     ⇒ 「자가 있다」는 **자가 있다**는 뜻이지 **약속이 참**이라는 뜻이 아니다.
+ *   · ⛔**안 본다** — `vi` 방침(1차 오픈 범위 밖 · 옛 문장 그대로).
+ *
+ * `instrument: null` = **잴 자가 없다**. `measurable: false` = ★**원리적으로 못 잰다**
+ * (의도·평가어라 잴 대상이 없다) ⇒ 그건 **문안 쪽 후보**다(감독 자리 · 우리가 안 고친다).
+ * ═══════════════════════════════════════════════════════════════════════ */
+
+/** @type {{id:string, needle:string, claim:string, instrument:string|null, measurable:boolean, note?:string}[]} */
+export const PROMISE_INSTRUMENTS = [
+  { id: 'collect-minimal', needle: '최소한의 정보만', claim: '최소한의 정보만 수집한다',
+    instrument: null, measurable: false, note: '「최소한」의 기준이 문안에 없다 — 잴 대상이 없다' },
+  { id: 'birth-use', needle: '운세·궁합·케미 계산에 사용', claim: '생년월일은 계산에 쓴다',
+    instrument: 'engine/fortune.test.js', measurable: true },
+  { id: 'nickname-optional', needle: '입력하지 않아도 이용할 수 있습니다', claim: '닉네임 없이도 이용 가능',
+    instrument: null, measurable: true, note: '닉네임 없이 합류가 되는지 재는 자가 없다' },
+  { id: 'people-backup', needle: '익명 식별자 기준으로 백업', claim: '저장한 사람은 서버에도 익명 백업',
+    instrument: 'web/savedPeople.test.js', measurable: true },
+  { id: 'no-account', needle: '로그인을 요구하지 않습니다', claim: '계정·전화번호·실명 미수집 · 로그인 없음',
+    instrument: null, measurable: true, note: '입력 필드 전수를 재는 자가 없다' },
+  { id: 'anon-generated', needle: '익명으로 생성·기록됩니다', claim: '나머지는 익명으로 생성된다',
+    instrument: 'web/storageKeys.test.js', measurable: true },
+  { id: 'ritual-local-only', needle: '서버로 전송되지 않습니다', claim: '리추얼 카드·저널은 기기에만',
+    instrument: 'tools/true-for-now.mjs', measurable: true,
+    note: '★그 기능이 아직 없어서 참이다(등재 `ritual-journal-no-send`) — 붙는 날 다시 잰다' },
+  { id: 'purpose-limited', needle: '목적으로만 이용됩니다', claim: '목적 셋으로만 이용한다',
+    instrument: null, measurable: false, note: '「목적」은 의도라 코드에서 잴 대상이 없다' },
+  { id: 'no-ad-profiling', needle: '개인 식별 활용은 하지 않습니다', claim: '광고·마케팅 개인식별 활용 0',
+    instrument: 'tools/true-for-now.mjs', measurable: true,
+    note: '★광고가 아직 없어서 참이다(등재 `third-party-only-ga4`)' },
+  { id: 'room-6h', needle: '방 유효기간(6시간)이 지나면 파기', claim: '방은 6시간 뒤 파기된다',
+    instrument: 'tools/expiry-clock.test.mjs', measurable: true, note: '★`0126` 신설' },
+  { id: 'purge-on-access', needle: '서비스 접속이 있을 때 함께 처리', claim: '파기는 접속이 있을 때 함께 처리된다',
+    instrument: 'tools/true-for-now.mjs', measurable: true,
+    note: '★`0119` 가 전역 스윕을 실측 · 등재 `room-purge-on-traffic`. ⚠️`cron/` 이 실서버에서 도는지는 **모른다**' },
+  { id: 'delete-local', needle: "'내 데이터 삭제' 기능으로 이용자가 직접 삭제", claim: '기기 데이터는 직접 삭제할 수 있다',
+    instrument: 'web/deleteData.test.js', measurable: true },
+  { id: 'delete-server-now', needle: '서버에서도 즉시 삭제됩니다', claim: '저장한 사람은 서버에서도 즉시 삭제',
+    instrument: 'web/deleteSync.test.js', measurable: true, note: '★`0128` 신설 — 전에는 「보냈다」였다' },
+  { id: 'no-transfer', needle: '새 기기로 이전되지 않습니다', claim: '기기를 바꾸면 이전되지 않는다',
+    instrument: null, measurable: true, note: '새 익명 id 발급 뒤 서버가 옛 데이터를 안 준다는 것을 재는 자가 없다' },
+  { id: 'result-may-differ', needle: '이전과 달라질 수 있습니다', claim: '새 익명 id 라 결과가 달라질 수 있다',
+    instrument: null, measurable: true, note: '`CLAUDE.md` 불변 #3 각주가 사실만 기록 — 잠금은 없다' },
+  { id: 'no-sale', needle: '외부에 판매하거나 제공하지 않습니다', claim: '외부 판매·제공 0',
+    instrument: 'web/noThirdParty.test.js', measurable: true },
+  { id: 'processors', needle: '아래 업체에 처리를 위탁합니다', claim: '위탁은 Google·Cafe24 뿐',
+    instrument: 'web/noThirdParty.test.js', measurable: true },
+  { id: 'right-access', needle: '열람하고 삭제할 수 있습니다', claim: '언제든 열람·삭제할 수 있다',
+    instrument: 'web/deleteData.test.js', measurable: true },
+  { id: 'delete-both', needle: "서버에 저장된 '저장한 사람' 정보가 삭제됩니다", claim: '삭제는 기기와 서버 양쪽',
+    instrument: 'web/deleteSync.test.js', measurable: true },
+  { id: 'room-purge-again', needle: '방 유효기간이 지나면 파기됩니다', claim: '방 데이터는 유효기간 후 파기(§5 재진술)',
+    instrument: 'tools/expiry-clock.test.mjs', measurable: true },
+  { id: 'age-13', needle: '만 13세 이상', claim: '만 13세 이상',
+    instrument: 'web/ageGate.test.js', measurable: true },
+  { id: 'age-16-vn', needle: '만 16세 이상', claim: '베트남은 만 16세 이상',
+    instrument: null, measurable: true, note: '★`ageGate.test.js` 는 **16 을 안 본다**(grep 0) — 13 만 잠갔다' },
+  { id: 'contact', needle: '문의는 아래로 연락해 주세요', claim: '문의 연락처를 준다',
+    instrument: null, measurable: false, note: '값이 아직 없다(LEGAL-REVIEW) — 잴 것이 없다' },
+  { id: 'legal-review-marker', needle: 'LEGAL-REVIEW', claim: '자리표시가 남아 있다(출시 차단)',
+    instrument: 'tools/release-gate.mjs', measurable: true },
+];
+
+/**
+ * ★**방침 문장 수**를 기계로 센다 — 손 숫자를 안 믿는다.
+ * ⚠️`0127` 보고가 「방침 12줄」이라고 적었는데 그건 **내가 손으로 묶은 주장 수**였다.
+ *   기계로 세면 **문장 24개**다. ⇒ 표의 분모는 **기계가 세는 쪽**으로 고정한다.
+ * @param {object} legal 파싱된 legal.json
+ * @returns {number}
+ */
+export function countPolicySentences(legal) {
+  const secs = (legal && legal.privacy && legal.privacy.sections) || [];
+  return secs.reduce((a, s) => a + String(s.body || '').split(/(?<=[다요]\.)\s+/).filter((x) => x.trim()).length, 0);
+}
+
+/** 등재가 방침을 따라잡고 있는지의 기준선. ★방침이 늘면 이 수를 **같이** 올려야 한다. */
+export const PROMISE_SENTENCE_BASELINE = 22;
+
+/**
+ * 약속↔잣대 표를 검사한다.
+ * @param {string} root 리포 루트
+ * @returns {{fails:string[], total:number, withInstrument:number, unmeasurable:number, sentences:number}}
+ */
+export function checkPromiseInstruments(root) {
+  const fails = [];
+  let legal = null;
+  try { legal = JSON.parse(readFileSync(join(root, 'content/ko/legal.json'), 'utf8')); } catch {
+    return { fails: ['content/ko/legal.json 을 못 읽었다 — 이 표의 좌표가 깨졌다'], total: 0, withInstrument: 0, unmeasurable: 0, sentences: 0 };
+  }
+  const body = JSON.stringify(legal.privacy || {});
+  for (const p of PROMISE_INSTRUMENTS) {
+    // ① 등재한 문장이 방침에 아직 있나(사라졌으면 등재가 낡았다).
+    if (!body.includes(p.needle)) {
+      fails.push(`[${p.id}] 등재한 문장이 방침에 없다 — 「${p.needle}」. 문안이 바뀌었으면 이 줄도 고쳐라`);
+      continue;
+    }
+    // ② 잣대로 적은 파일이 실재하나(이름만 적고 없는 파일이면 조용한 통과가 된다).
+    if (p.instrument && !existsSync(join(root, p.instrument))) {
+      fails.push(`[${p.id}] 잣대 파일이 없다 — ${p.instrument}`);
+    }
+    if (p.instrument && p.measurable === false) {
+      fails.push(`[${p.id}] 「원리적으로 못 잰다」인데 잣대가 붙어 있다 — 둘 중 하나가 틀렸다`);
+    }
+  }
+  // ③ 방침이 늘었는데 등재가 안 늘면 운다(조건 1ⓔ).
+  const sentences = countPolicySentences(legal);
+  if (sentences !== PROMISE_SENTENCE_BASELINE) {
+    fails.push(`방침 문장이 ${PROMISE_SENTENCE_BASELINE} → ${sentences} 로 바뀌었다 —`
+      + ' **약속이 늘었으면 재는 자도 같이** 등재해라(`PROMISE_INSTRUMENTS` + `PROMISE_SENTENCE_BASELINE`)');
+  }
+  return {
+    fails,
+    total: PROMISE_INSTRUMENTS.length,
+    withInstrument: PROMISE_INSTRUMENTS.filter((p) => p.instrument).length,
+    unmeasurable: PROMISE_INSTRUMENTS.filter((p) => p.measurable === false).length,
+    sentences,
+  };
+}
