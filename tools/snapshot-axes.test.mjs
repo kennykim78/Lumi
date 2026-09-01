@@ -157,7 +157,10 @@ test('S5 재임포트 뒤 값 — ★`0063 §3` 표를 코드가 든다(보고�
  *   · **본다** — `axisTag` 가 등재에서 **파생**되나(사본 0) · 등재 밖 도구를 물으면 **터지나** ·
  *     `surfaces` 가 **실재 파일**을 가리키나 · `qa-gate` 가 그 꼬리표를 **실제로 붙이나**(소스 모양).
  *   · ⛔**안 본다** — 게이트를 **실행해서** 출력 문자열을 확인하지는 않는다(느리다).
- *     ⇒ 「꼬리표가 화면에 떴다」의 근거는 이 초록이 아니라 `_workspace/0134/qa.txt` 다.
+ *     ⇒ 「꼬리표가 화면에 떴다」의 근거는 이 초록이 아니라 **게이트 로그**다:
+ *        `_workspace/gate-log/gate-2026-08-31T15-45-08-016Z.txt` · **15:45:08Z** · 커밋 `1dcd698` · 🏷️ **5**.
+ *        ⚠️★첫 판은 `_workspace/0134/qa.txt`(**15:05** · 🏷️ **3**)를 들었다 — **주장은 참인데 근거가 낡았다.**
+ *        ★**인용한 산출에는 시각을**(규율 ㉑ · 지시 `0136` 조건 4) — 그 로그 머리가 시각·커밋을 들고 있다.
  * ══════════════════════════════════════════════════════════════════════════ */
 
 test('AT1 ★모르면 터진다 — 등재 밖 도구를 물으면 예외', () => {
@@ -204,6 +207,18 @@ test('AT4 ★★게이트가 꼬리표를 **실제로 붙인다**(빠지면 운�
     assert.ok(gate.includes(`axisTag("${s}")`),
       `★오인용이 난 축의 수를 찍는 ${s} 에 꼬리표가 안 붙었다 — 그 수가 또 혼자 인용된다`);
   }
+  /* ★★**하한을 손으로 적지 않는다**(2026-09-01 · 지시 `0136` 조건 3ⓐ).
+   *   첫 판은 `calls >= 3` 이었는데 실측은 **5** 였다 — ★**둘을 지워도 초록**이라 「줄면 운다」가
+   *   **2까지 거짓**이었다. ★**손으로 적은 수는 실물이 자라면 즉시 낡는다**(`0107` 「공허해지는 단언」의
+   *   거울상 — 그건 너무 빡빡해 죽고 이건 너무 느슨해 안 운다).
+   *   ⇒ 하한을 **등재에서 파생**한다: 「꼬리표를 붙일 수 있는 자리」 = 등재된 `surfaces` 전부 중
+   *     **게이트가 실제로 아는 것**. 그 수만큼은 붙어 있어야 한다. */
+  const allSurfaces = MEASURE_LABELS.flatMap((m) => (Array.isArray(m.surfaces) ? m.surfaces : []));
+  const wired = allSurfaces.filter((s) => gate.includes(`axisTag("${s}")`));
+  assert.equal(wired.length, allSurfaces.length,
+    `등재된 surfaces ${allSurfaces.length}곳 중 ${wired.length}곳만 꼬리표가 붙었다 — `
+    + `안 붙은 곳: ${allSurfaces.filter((s) => !wired.includes(s)).join(' · ')}`);
   const calls = (gate.match(/axisTag\(/g) || []).length;
-  assert.ok(calls >= 3, `게이트가 꼬리표를 ${calls}곳에서만 붙인다 — 붙인 자리가 줄었다`);
+  assert.ok(calls >= allSurfaces.length,
+    `게이트가 꼬리표를 ${calls}곳에서 붙이는데 등재 surfaces 는 ${allSurfaces.length}곳이다 — 붙인 자리가 줄었다`);
 });
