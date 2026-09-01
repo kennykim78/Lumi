@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import {
   frontMatter, buildMerge, findOne, DIR, BANNER_HEAD, chainAudit, RETRO_UNTIL,
-  arrivalAudit, openWindows, EXEMPTIONS,
+  arrivalAudit, openWindows, EXEMPTIONS, RESOLUTION_MIN,
 } from './bridge-round.mjs';
 
 test('M0 ★★파일명의 방향은 **자리**로 읽는다 — 슬러그에 속지 않는다', async () => {
@@ -294,4 +294,71 @@ test('C15 ★★확인 불가를 위반 0 으로 적지 않는다', () => {
   //   둘을 같은 칸에 넣으면 「검사했는데 깨끗하다」와 「검사를 못 했다」가 같아진다.
   assert.ok(a.unknownArrival >= 0);
   assert.equal(a.arrivals.length, a.arrivals.filter((x) => x.verdict).length, '판정 없는 행이 있다');
+});
+
+/* ══ 지시 0142 — 정정 필드 · 자의 눈금 ═══════════════════════════════════════ */
+
+test('C15 ★★정정 필드 — 있으면 그 값으로 본다 · 원문을 지우면 운다 · 뒤로 가면 운다', async () => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'fix-'));
+  const head = (o) => ['---', ...Object.entries(o).map(([k, v]) => `${k}:        ${v}`), '---', '', '# x'].join('\n');
+  const report = head({ seq: 9999, 방향: 'report', 트랙: '코드', 선행: 9998,
+    발신: '2026-08-20T12:00+09:00', 상태: '열림', 닫힘사유: '—',
+    읽은지시서: 'x · 1,234 B · sha256 abcdef0123\n              ↳ 채운 뒤 sha256 0123abcdef' });
+  /** 발신 11:05 · 읽은시각 10:37 — `0138` 실물 크기(27분 역전). */
+  const codesOf = (extra) => {
+    writeFileSync(join(dir, '9998-order-x.md'), head({ seq: 9998, 방향: 'order', 트랙: '코드', 선행: '—',
+      발신: '2026-08-20T11:05+09:00', 상태: '열림', 닫힘사유: '—', 다음보고: 9999,
+      읽은시각: '2026-08-20T10:37+09:00', ...extra }));
+    writeFileSync(join(dir, '9999-report-x.md'), report);
+    return chainAudit(dir).issues.map((i) => i.code);
+  };
+  try {
+    /* ⓐ 정정이 없으면 원문으로 본다 — 27분 역전이라 **운다**. */
+    assert.ok(codesOf({}).includes('단조성'), '정정 없는 27분 역전을 못 잡았다');
+
+    /* ⓐ 정정이 있으면 **그 값으로** 본다 — 10:38 ↔ 10:37 = 1분이라 **안 운다**(자의 눈금). */
+    const fixed = codesOf({ 발신정정: '2026-08-20T10:38+09:00' });
+    assert.ok(!fixed.includes('단조성'), `정정을 안 읽었다: ${fixed}`);
+
+    /* ⓒ 원문을 지우면 운다 — ★고백이 은폐가 되지 않게. */
+    writeFileSync(join(dir, '9998-order-x.md'), head({ seq: 9998, 방향: 'order', 트랙: '코드', 선행: '—',
+      발신정정: '2026-08-20T10:38+09:00', 상태: '열림', 닫힘사유: '—', 다음보고: 9999,
+      읽은시각: '2026-08-20T10:37+09:00' }));
+    const noOrig = chainAudit(dir).issues.map((i) => i.code);
+    assert.ok(noOrig.includes('정정원문'), `원문 삭제를 못 잡았다: ${noOrig}`);
+
+    /* ⓓ 정정이 원문보다 **뒤로** 가면 운다 · 앞으로 가면 안 운다(좁히다 다 죽이지 않았다). */
+    assert.ok(codesOf({ 발신정정: '2026-08-20T11:30+09:00' }).includes('정정방향'), '뒤로 간 정정을 못 잡았다');
+    assert.ok(!codesOf({ 발신정정: '2026-08-20T10:38+09:00' }).includes('정정방향'), '정상 정정이 울었다');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('C16 ★★★자의 눈금 — 1분은 안 울고 2분부터 운다(27분은 그대로 운다)', async () => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'res-'));
+  const head = (o) => ['---', ...Object.entries(o).map(([k, v]) => `${k}:        ${v}`), '---', '', '# x'].join('\n');
+  /* 발신을 10:00 에 고정하고 **읽은시각만** 뒤로 민다 — 역전 크기가 유일한 변수다. */
+  const cries = (readHHMM) => {
+    writeFileSync(join(dir, '9998-order-x.md'), head({ seq: 9998, 방향: 'order', 트랙: '코드', 선행: '—',
+      발신: '2026-08-20T10:00+09:00', 상태: '열림', 닫힘사유: '—', 다음보고: 9999,
+      읽은시각: `2026-08-20T${readHHMM}+09:00` }));
+    writeFileSync(join(dir, '9999-report-x.md'), head({ seq: 9999, 방향: 'report', 트랙: '코드', 선행: 9998,
+      발신: '2026-08-20T12:00+09:00', 상태: '열림', 닫힘사유: '—',
+      읽은지시서: 'x · 1 B · sha256 aaaaaaaaaa\n              ↳ 채운 뒤 sha256 bbbbbbbbbb' }));
+    return chainAudit(dir).issues.some((i) => i.code === '단조성');
+  };
+  try {
+    assert.equal(cries('10:00'), false, '0분(같음)이 울면 안 된다');
+    assert.equal(cries('09:59'), false, '★1분 역전은 **반올림**이다 — 자의 눈금보다 잘게 재면 안 된다');
+    assert.equal(cries('09:58'), true, '★2분부터는 울어야 한다 — 안 울면 그건 잠금이 아니다');
+    assert.equal(cries('09:33'), true, '★27분(`0138` 실물 크기)은 앞으로도 잡혀야 한다');
+    /* ★상수를 **형식에서** 끌어왔다는 사실을 든다 — 손으로 고른 여유가 아니다.
+     *   머리 시각이 `HH:MM:SS` 로 바뀌면 이 값은 0 으로 내려가야 하고, 그때 이 단언이 사람을 부른다. */
+    assert.equal(RESOLUTION_MIN, 1, '★머리 시각이 HH:MM 인 한 눈금은 1분이다 — 형식이 바뀌면 여기부터 고쳐라');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
