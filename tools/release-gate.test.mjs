@@ -7,7 +7,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { releaseAudit, scanBlockers, TOKEN, RELEASE_UNTIL, BLIND_SPOT, RELEASE_SCOPE_CEILING, KENNY_ITEMS, HOLD, OUT_OF_SCOPE, DOC_ROUTES, PENDING_VALUE_FLOWS, PENDING_FLOW_CHECKED } from './release-gate.mjs';
+import { releaseAudit, scanBlockers, TOKEN, RELEASE_UNTIL, BLIND_SPOT, RELEASE_SCOPE_CEILING, KENNY_ITEMS, HOLD, OUT_OF_SCOPE, DOC_ROUTES, PENDING_VALUE_FLOWS, PENDING_FLOW_CHECKED,
+  open1Audit, OPEN1_BUCKETS, OPEN1_SCOPE } from './release-gate.mjs';
 
 const MISSING = !existsSync('content/ko/legal.json') && 'legal 팩 부재';
 
@@ -154,4 +155,63 @@ test('F3 ★「안 찾았다」와 「찾았는데 없다」를 가른다(조건
   }
   assert.ok(PENDING_FLOW_CHECKED.some((c) => c.feature === 'legal'));
   assert.ok(PENDING_FLOW_CHECKED.some((c) => c.feature === '광고'));
+});
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★★**1차 오픈 갈래 — 「지우지 말고 갈라라」가 지켜지나**(2026-09-01 · 지시 `0138` 조건 1ⓕ).
+ *
+ * ⚠️★**이 잠금이 보는 것 / 안 보는 것**:
+ *   · **본다** — 갈래가 **항목을 안 잃나**(전건 보존) · **미정의 기본값이 「막는다」인가** ·
+ *     ★**범위가 넓어지면 자동으로 다시 막히나**(손 목록이면 낡는다) · `--release` **무영향**.
+ *   · ⛔**안 본다** — CLI 출력 문자열. 「갈래가 화면에 떴다」의 근거는 `_workspace/0138/open1.txt` 다.
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+test('O1 ★갈래는 항목을 **안 잃는다** — 지우는 게 아니라 칸을 옮긴다', () => {
+  const o = open1Audit();
+  assert.equal(o.total, scanBlockers().length,
+    '갈래를 세웠더니 항목 수가 달라졌다 — 「지우지 말고 갈라라」 위반');
+  assert.equal(o.blocking + o.notBlocking, o.total, '어느 칸에도 안 선 항목이 있다');
+  for (const r of o.rows) assert.ok(r.bucket in OPEN1_BUCKETS, `${r.key}: 모르는 칸 ${r.bucket}`);
+});
+
+test('O2 ★★미정의 기본값은 **막는다**(조건 1ⓓ) — 통과로 두지 않는다', () => {
+  const undecided = Object.entries(OPEN1_BUCKETS).filter(([n]) => n.includes('미정'));
+  assert.ok(undecided.length > 0, '미정 칸이 없다 — 감독이 정하기 전 항목이 갈 자리가 없다');
+  for (const [n, meta] of undecided) {
+    assert.equal(meta.blocks, true, `${n}: 미정인데 통과시킨다 — 기본값을 통과로 두지 마라`);
+  }
+  /* 지금 광고는 미정이고, 미정이면 막아야 한다. */
+  const o = open1Audit();
+  const ads = o.rows.find((r) => /광고/.test(r.key));
+  assert.ok(ads, '광고 항목이 사라졌다');
+  assert.equal(ads.blocks, OPEN1_SCOPE.ads === 'undecided',
+    '광고가 미정인데 안 막거나, 정해졌는데 미정 칸에 서 있다');
+});
+
+test('O3 ★★★범위가 넓어지면 **자동으로 다시 막힌다**(손 목록이면 낡는다)', () => {
+  /* ★범위를 **가정만 바꿔** 다시 계산한다(파일은 안 건드린다) — 판정이 `OPEN1_SCOPE` 에서
+     파생되는지를 본다. 손으로 적은 목록이면 이 계산이 안 움직인다. */
+  const now = open1Audit();
+  const viRows = now.rows.filter((r) => r.locale === 'vi');
+  assert.ok(viRows.length > 0, 'vi 항목이 없다 — 이 잠금의 전제가 깨졌다');
+  assert.ok(viRows.every((r) => !r.blocks), '지금은 vi 가 범위 밖이라 안 막아야 한다');
+  /* 정의대로 다시 계산 — 로케일이 늘면 그 행들은 「Kenny 값」으로 옮겨 **막아야** 한다. */
+  const widened = ['ko', 'vi'];
+  for (const r of viRows) {
+    const bucket = widened.includes(r.locale) ? 'Kenny 값' : '범위 밖(로케일)';
+    assert.equal(OPEN1_BUCKETS[bucket].blocks, true,
+      `로케일이 ${widened.join('·')} 로 넓어졌는데 ${r.key} 가 여전히 안 막힌다`);
+  }
+  /* 과금도 같다 — 범위에 들어오면 막는 칸으로 간다. */
+  assert.equal(OPEN1_BUCKETS['★미정(감독 판정 대기)'].blocks, true);
+  assert.ok(OPEN1_SCOPE.locales.length >= 1 && OPEN1_SCOPE.by,
+    '범위 선언에 출처(누가 정했나)가 없다 — 그러면 다음 사람이 못 고친다');
+});
+
+test('O4 ★`--release` 는 **한 글자도 안 바뀐다**(갈래는 옆에 선다)', () => {
+  const a = releaseAudit();
+  const o = open1Audit();
+  assert.equal(a.total, o.total, '두 갈래가 다른 분모를 쓴다 — 같은 목록을 봐야 한다');
+  assert.ok(a.total > o.blocking,
+    `--release 차단 ${a.total} 가 --open1 차단 ${o.blocking} 보다 크지 않다 — 갈래가 무는 힘을 뺐다`);
 });

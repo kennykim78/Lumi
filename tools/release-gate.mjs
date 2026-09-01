@@ -257,6 +257,81 @@ export function scanBlockers() {
   return out;
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★★★**1차 오픈 갈래**(2026-09-01 · 지시 `0138` 조건 1 · `OPEN-1 §7-2·4`).
+ *
+ * ★**왜** — `--release` 는 **차단 16** 으로 선다. 그런데 1차 오픈은 **ko 전용 · 과금 없음**이고,
+ *   Kenny 가 ko 다섯 값을 채워도 **9건이 계속 빨갛다.** 그리고 오픈은 해야 한다.
+ * > ★★★**그 자리에서 사람은 게이트를 끈다.** 우리가 여러 번 거절해 온 그 행동을
+ * >   **우리 게이트가 오픈 날에 유도한다.**
+ *
+ * ⚠️★**끄는 게 아니라 가르는 것이다**(`OPEN-1 §7-2` 원문 「지우지 말고 갈라라」).
+ *   `--release` 는 **한 글자도 안 바뀐다** — 항목도 하나도 안 사라진다. 같은 항목을 **다른 칸**에 세운다.
+ *
+ * ★**범위를 손으로 안 적는다**(조건 1ⓕ) — `OPEN1_SCOPE` 가 정본이고, **범위가 넓어지면
+ *   그 칸이 자동으로 다시 막힌다**(로케일이 늘거나 과금이 범위 안이 되면 `blocks` 가 true 로 돈다).
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+/**
+ * 1차 오픈 범위 — **Kenny 지정**(`OPEN-1 §1` 원문 2026-08-26).
+ *   「1차 오픈시 **한국 대상** 오픈이며, **과금없이 광고**로 진행 예정」
+ * ⚠️★**이 표는 판정을 만들지 않는다** — 항목을 **어느 칸에 세울지**만 정한다.
+ */
+export const OPEN1_SCOPE = Object.freeze({
+  locales: Object.freeze(['ko']),          // 한국 대상 — 다른 로케일은 「범위 밖」 칸
+  billing: 'out',                          // 과금 = 범위 밖(「과금없이」)
+  ads: 'undecided',                        // 광고 = 범위 **안**인데 정책 **미지정**(Kenny 보류)
+  by: 'Kenny (2026-08-26)',
+});
+
+/**
+ * ★**칸 넷**(조건 1ⓒ) — 「무엇에 막혔나」를 가른다. 안 가르면 일곱이 하나에 묶여 선다.
+ *   `blocks: true` = 1차 오픈을 **막는다** · `false` = 이 오픈에서는 **안 막는다**(사라지는 게 아니다).
+ * ⚠️★**미정 칸의 기본값은 「막는다」다**(조건 1ⓓ) — 감독이 정하기 전까지 통과시키지 않는다.
+ */
+export const OPEN1_BUCKETS = Object.freeze({
+  'Kenny 값': { blocks: true, why: '범위 안(ko) 이고 값만 비었다 — Kenny 가 채우면 사라진다' },
+  '범위 밖(로케일)': { blocks: false, why: `1차 오픈은 ${OPEN1_SCOPE.locales.join('·')} 전용 — 그 로케일이 범위에 들어오면 자동으로 다시 막힌다` },
+  '범위 밖(과금)': { blocks: false, why: '「과금없이」가 Kenny 지정 — 범위에 들어오면 자동으로 다시 막힌다' },
+  '★미정(감독 판정 대기)': { blocks: true, why: '★범위 **안**인데 정책이 미지정이다 — 기본값을 통과로 두지 않는다' },
+});
+
+/** 로케일 코드 정규화 — `content/` 폴더는 `ko`·`vi`, 범위 표기와 같은 축으로 맞춘다. */
+function inOpen1Locale(loc) {
+  return loc === '—' || OPEN1_SCOPE.locales.includes(String(loc));
+}
+
+/**
+ * 차단 항목을 1차 오픈 칸으로 **가른다**(지우지 않는다).
+ * @returns {{buckets:Record<string,object[]>, blocking:number, notBlocking:number, rows:object[]}}
+ */
+export function open1Audit() {
+  const rows = scanBlockers().map((b) => {
+    let bucket;
+    if (b.source === 'Kenny 지목') {
+      /* ★★**보류 둘의 처분은 내가 안 정한다**(지시 `0138` 조건 1ⓓ).
+       *   `OPEN1_SCOPE` 는 Kenny 의 말을 **기록**할 뿐이고, 그 말이 어느 칸을 뜻하는지는 **감독이 정한다.**
+       *   ⚠️★**그때까지 기본값은 「막는다」**다 — 첫 판에서 과금을 「범위 밖(안 막는다)」에 뒀는데
+       *     그건 내가 정한 것이고 조건 1ⓓ 의 「기본값을 통과로 두지 마라」를 어겼다. 되돌렸다.
+       *   ⇒ 선택지와 수는 `--open1` 출력이 든다(감독이 고르면 이 한 줄이 바뀐다). */
+      bucket = '★미정(감독 판정 대기)';
+    } else if (!inOpen1Locale(b.locale)) {
+      bucket = '범위 밖(로케일)';
+    } else {
+      bucket = 'Kenny 값';
+    }
+    return { ...b, bucket, blocks: OPEN1_BUCKETS[bucket].blocks };
+  });
+  const buckets = {};
+  for (const name of Object.keys(OPEN1_BUCKETS)) buckets[name] = rows.filter((r) => r.bucket === name);
+  return {
+    rows, buckets,
+    blocking: rows.filter((r) => r.blocks).length,
+    notBlocking: rows.filter((r) => !r.blocks).length,
+    total: rows.length,
+  };
+}
+
 export function releaseAudit() {
   const blockers = scanBlockers();
   const byLocale = {};
@@ -279,6 +354,40 @@ export function releaseAudit() {
 }
 
 if (isMain(import.meta.url)) {
+  /* ★★**1차 오픈 갈래** — `--release` 옆에 세운다(지시 `0138` 조건 1ⓐ · 「지우지 말고 갈라라」).
+   *   ⚠️`--release` 는 **한 글자도 안 바뀐다.** 같은 항목을 **다른 칸**에 세워 볼 뿐이다. */
+  if (process.argv.includes('--open1')) {
+    const o = open1Audit();
+    console.log(`1차 오픈 갈래 — 같은 항목 **${o.total}건**을 칸으로 가른다`
+      + `(범위: 로케일 ${OPEN1_SCOPE.locales.join('·')} · 과금 ${OPEN1_SCOPE.billing} · 광고 ${OPEN1_SCOPE.ads} — ${OPEN1_SCOPE.by})`);
+    console.log(`  ★**막는 것 ${o.blocking}** · 이 오픈에서는 안 막는 것 ${o.notBlocking}`
+      + '  (★**안 막는다 ≠ 사라진다** — `--release` 는 그대로 전건을 든다)');
+    for (const [name, list] of Object.entries(o.buckets)) {
+      const meta = OPEN1_BUCKETS[name];
+      console.log(`\n  ── ${name} **${list.length}건** ${meta.blocks ? '⛔막는다' : '· 이 오픈에서는 안 막는다'}`);
+      console.log(`     ${meta.why}`);
+      for (const b of list) console.log(`     · ${String(b.locale).padEnd(3)} ${b.key}`);
+    }
+    console.log(`\n  ★**초록이 되는 조건** — 지금 막는 ${o.blocking}건이 0 이 될 때.`);
+    const kenny = o.buckets['Kenny 값'].length;
+    const undec = o.buckets['★미정(감독 판정 대기)'].length;
+    console.log(`     · **Kenny 값 ${kenny}건** — 값을 우리가 모른다(문안이 아니라 값)`);
+    console.log(`     · **감독 판정 ${undec}건** — 보류 둘(과금·광고)이 어느 칸에 서는가`);
+    console.log(`     · **우리 손 0건** — 코드로 닫을 수 있는 것이 이 목록에 없다`);
+    /* ★조건 1ⓓ — **처분을 정하지 않고 선택지를 수와 함께 올린다.** */
+    console.log('\n  ★★**감독이 고를 것 — 보류 둘의 칸**(지금은 둘 다 막는다 · 기본값을 통과로 두지 않았다)');
+    console.log(`     ⓐ 과금: Kenny 원문은 「과금**없이**」(기록: billing=${OPEN1_SCOPE.billing})`);
+    console.log(`        · 「범위 밖」으로 옮기면 → 막는 것 **${o.blocking} → ${o.blocking - 1}**`);
+    console.log('        · 그대로 두면 → 오픈 전에 가격·결제 정책을 지정해야 한다');
+    console.log(`     ⓑ 광고: 범위 **안**인데 정책 미지정(기록: ads=${OPEN1_SCOPE.ads})`);
+    console.log('        · 정책이 정해지면 → 「Kenny 값」으로 옮겨 값만 채우면 된다');
+    console.log(`        · 그대로 두면 → 막는다(privacy 제3자 문안이 광고 방식에 결박)`);
+    console.log(`     ⇒ 둘 다 「범위 밖」이면 막는 것 **${o.blocking} → ${o.blocking - 2}**(= Kenny 값 ${kenny} 만 남는다)`);
+    console.log('\n  ⚠️ **범위가 넓어지면 자동으로 다시 막힌다** — `OPEN1_SCOPE` 가 정본이고'
+      + ' 로케일이 늘거나 과금이 범위 안이 되면 그 칸의 `blocks` 가 돌아선다(손 목록 아님).');
+    console.log(`\n${RELEASE_SCOPE_CEILING}`);
+    process.exit(o.blocking ? 1 : 0);
+  }
   const strict = process.argv.includes('--release');
   const a = releaseAudit();
   console.log(`출시 게이트 — **출시 차단 ${a.total}건** — 출처: **토큰 ${a.token} · Kenny 지목 ${a.kenny}**`

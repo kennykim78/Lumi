@@ -218,7 +218,29 @@ test('AT4 ★★게이트가 꼬리표를 **실제로 붙인다**(빠지면 운�
   assert.equal(wired.length, allSurfaces.length,
     `등재된 surfaces ${allSurfaces.length}곳 중 ${wired.length}곳만 꼬리표가 붙었다 — `
     + `안 붙은 곳: ${allSurfaces.filter((s) => !wired.includes(s)).join(' · ')}`);
-  const calls = (gate.match(/axisTag\(/g) || []).length;
-  assert.ok(calls >= allSurfaces.length,
-    `게이트가 꼬리표를 ${calls}곳에서 붙이는데 등재 surfaces 는 ${allSurfaces.length}곳이다 — 붙인 자리가 줄었다`);
+  /* ★★**반대 방향도 본다**(2026-09-01 · 지시 `0138` 조건 3ⓐ).
+   *   위는 **등재 → 게이트** 한 방향이다. 그래서 **등재에 없는 자리**(`comp-block-coverage` — 등재의
+   *   `tool` 이지 `surfaces` 가 아니다)를 지워도 **초록**이었다(감독 실측).
+   *   ⇒ ★**게이트 → 등재**를 더한다: 게이트가 부르는 **모든** 경로가 등재에 있어야 하고,
+   *     **그 자리 수가 줄면 운다.** 하한도 손으로 안 적는다 — **지금 실측을 등재가 아니라
+   *     게이트에서 다시 읽어** 비교한다(둘 다 파생이라 어느 쪽이 줄어도 걸린다).
+   *   ★**「두 방향」의 셋째다**(컴프 표 · `check inventory` · 여기). */
+  const calls = [...gate.matchAll(/axisTag\("([^"]+)"\)/g)].map((m) => m[1]);
+  for (const c of calls) {
+    assert.ok(axisByTool(c), `게이트가 \`${c}\` 에 꼬리표를 붙이는데 **등재에 없다** — `
+      + '`MEASURE_LABELS` 에 올리거나(그 수가 무엇인지 적고) 호출을 지워라');
+  }
+  /* ★**하한을 또 손으로 적지 않는다.** 첫 판에 `>= allSurfaces.length + 1` 이라 썼다가 지웠다 —
+     그 `+1` 이 바로 이 회차가 고치는 그 상수다(고치면서 같은 병을 다시 만들 뻔했다).
+     ⇒ **축마다** 본다: 게이트가 그 축의 자(또는 그 축이 수를 찍는 자리)를 **쓰고 있으면**,
+       그 축에 꼬리표가 **최소 한 자리** 붙어 있어야 한다. 지우면 그 축이 운다. */
+  for (const m of MEASURE_LABELS) {
+    const cand = [m.tool, ...(m.surfaces || [])].filter((c) => c && c.startsWith('tools/'));
+    const usedByGate = cand.filter((c) => gate.includes(c));
+    if (!usedByGate.length) continue;                       // 게이트가 안 쓰는 축 — 붙일 자리가 없다
+    const tagged = usedByGate.filter((c) => gate.includes(`axisTag("${c}")`));
+    assert.ok(tagged.length > 0,
+      `축 「${String(m.question).replace(/\*\*/g, '')}」의 자를 게이트가 쓰는데(${usedByGate.join(' · ')}) `
+      + '꼬리표가 **한 자리도** 없다 — 그 수가 또 혼자 인용된다');
+  }
 });
