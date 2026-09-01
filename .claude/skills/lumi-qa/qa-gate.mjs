@@ -587,6 +587,31 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
         + (crlfBad ? ` — ${r.offenders.slice(0, 5).join(" · ")}` : "");
     } catch (e) { crlfBad = 1; crlfLine = `CRLF 검사 불가: ${e.message}`; }
     add(crlfBad ? "FAIL" : "PASS", "crlf", crlfLine);
+    /* ★★**격리소를 출력에 붙인다**(지시 `0144` 조건 1ⓐ · **신규 도구 0** — 여기 한 줄이 전부다).
+     *   사고: `_to_delete/` 라는 **이름이 「지워라」로 읽혀** 지워졌고, **두 회차 뒤에 그 내용이
+     *   자료로 필요해졌다**(`0142` 조건 4 — 파일 **이름이 곧 잠금 발생 시각**이었다).
+     *   ⇒ ★**청소는 증거를 지우고, 무엇이 증거인지는 나중에 정해진다.**
+     *   ⇒ 이름을 `_quarantine/` 으로 바꿨고, **게이트가 매번 그 존재를 말한다** —
+     *     다음 사람이 「이건 뭐지」 하고 지우기 전에 **먼저 읽게** 하려는 것이다.
+     *   ⚠️**막지 않는다**(WARN 도 아니다) — 격리물이 있는 것은 **정상**이고, 여기서 재는 것은
+     *     「그 폴더가 무엇인지 아무도 모른 채 지나가지 않는가」뿐이다. */
+    /* ⚠️★**`add(` 는 하나뿐이어야 한다** — try/catch 양쪽에 하나씩 두면 **문장째 사라지는 축**이 되고,
+     *   `gate-axis-audit` 이 「미등재 조건부」로 잡는다(실측: 이 줄을 넣자마자 `T6` 이 울었다).
+     *   ⇒ **등재 목록을 늘리지 않고** 줄을 하나로 만든다 — 「면제 칸을 만들지 마라」와 같은 규율이다. */
+    let qItems = []; let qHasLog = false; let qErr = "";
+    try {
+      const qdir = join(ROOT, "_quarantine");
+      if (existsSync(qdir)) {
+        qItems = readdirSync(qdir).filter((f) => f !== "README.md" && f !== "LOG.md");
+        qHasLog = existsSync(join(qdir, "LOG.md"));
+      }
+    } catch (e) { qErr = e.message; }
+    add(qErr || !qHasLog ? "WARN" : "PASS", "quarantine",
+      qErr ? `격리소 확인 불가: ${qErr}`
+        : `\`_quarantine/\` 격리물 **${qItems.length}**${qItems.length ? `(${qItems.slice(0, 3).join(" · ")}${qItems.length > 3 ? " …" : ""})` : ""}`
+          + ` · 기록 \`LOG.md\` ${qHasLog ? "있다" : "★없다 — 옮겼으면 한 줄을 남겨라"}`
+          + " · ⛔**지우지 마라 — 여기 있는 것은 쓰레기가 아니라 증거다**(이름이 곧 발생 시각)"
+          + " · ⚠️ 이 줄은 **개수만** 본다(그 줄이 옳게 적혔는지는 안 본다)");
     /* ★**있는데 안 돌리던 자 둘째**(지시 `0132` 조건 2ⓒⓓ · `tools/ignore-audit.mjs` 2026-08-11 신설).
      *   「제외·무시 규칙의 정당화 전제는 시간이 지나면 깨지는데, 규칙 자체에는 만료가 없다」를 재는 자다.
      *   ⚠️★**FAIL 이 아니라 WARN 이다** — 그 자가 세는 것은 **언급 상한**이고(주석·쓰기 포함)

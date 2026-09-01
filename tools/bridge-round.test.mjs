@@ -336,6 +336,36 @@ test('C15 ★★정정 필드 — 있으면 그 값으로 본다 · 원문을 �
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('C17 ★★인라인 정정 형식은 거부한다 — 형식이 둘이면 둘 다 안 읽힌다', async () => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'inl-'));
+  const head = (o) => ['---', ...Object.entries(o).map(([k, v]) => `${k}:        ${v}`), '---', '', '# x'].join('\n');
+  const codesOf = (발신, extra = {}) => {
+    writeFileSync(join(dir, '9998-order-x.md'), head({ seq: 9998, 방향: 'order', 트랙: '코드', 선행: '—',
+      발신, 상태: '열림', 닫힘사유: '—', 다음보고: 9999, 읽은시각: '2026-08-20T13:10+09:00', ...extra }));
+    writeFileSync(join(dir, '9999-report-x.md'), head({ seq: 9999, 방향: 'report', 트랙: '코드', 선행: 9998,
+      발신: '2026-08-20T14:00+09:00', 상태: '열림', 닫힘사유: '—',
+      읽은지시서: 'x · 1 B · sha256 aaaaaaaaaa\n              ↳ 채운 뒤 sha256 bbbbbbbbbb' }));
+    return chainAudit(dir).issues.map((i) => i.code);
+  };
+  try {
+    /* ⛔옛 형식 둘 — `0056`·`0058` 이 실제로 이랬다. */
+    assert.ok(codesOf('2026-08-20T13:02+09:00   ★정정(「13:05」로 적었다)').includes('정정형식'),
+      '「정정」 표기를 못 잡았다');
+    assert.ok(codesOf('2026-08-20T13:05+09:00 → 2026-08-20T13:02+09:00').includes('정정형식'),
+      '줄 안에 끼운 두 번째 시각을 못 잡았다');
+
+    /* ✅지금의 바른 형식 — 원문은 줄에 남고, 고친 값은 **필드**에 선다.
+     *   ★이게 안 통과하면 검사가 **옳은 형식을 벌하는 것**이다(첫 정규식이 그럴 뻔했다). */
+    const ok = codesOf('2026-08-20T13:05+09:00   (⛔**이 값은 안 잰 값이다** — 재지 않고 지어냈다)',
+      { 발신정정: '2026-08-20T13:02+09:00   (★감독 정정 · 근거 = 파일 mtime)' });
+    assert.ok(!ok.includes('정정형식'), `바른 형식이 울었다: ${ok}`);
+    assert.ok(!ok.includes('단조성'), `바른 형식에서 단조성이 울었다: ${ok}`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('C16 ★★★자의 눈금 — 1분은 안 울고 2분부터 운다(27분은 그대로 운다)', async () => {
   const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
