@@ -208,6 +208,36 @@ test('O3 ★★★범위가 넓어지면 **자동으로 다시 막힌다**(손 �
     '범위 선언에 출처(누가 정했나)가 없다 — 그러면 다음 사람이 못 고친다');
 });
 
+test('O5 ★★과금이 다시 범위 안이 되면 **자동으로 다시 막힌다**(감독 판정 반영 · 지시 `0140` 조건 1ⓓ)', () => {
+  const o = open1Audit();
+  const billing = o.rows.find((r) => /과금/.test(r.key));
+  assert.ok(billing, '과금 항목이 사라졌다 — 「지우지 말고 갈라라」 위반');
+  /* 지금은 범위 밖이라 안 막는다 — 그런데 **없는 것이 아니다**(칸에 서 있다). */
+  assert.equal(billing.blocks, false, `과금이 범위 밖(${OPEN1_SCOPE.billing})인데 막는다`);
+  assert.match(billing.bucket, /범위 밖/, '과금이 「범위 밖」 계열 칸에 없다');
+  /* ★정의대로 다시 계산 — `billing` 이 `out` 이 아니면 **미정(막는다)** 으로 가야 한다.
+     손 목록이면 이 관계가 성립하지 않는다. */
+  for (const name of Object.keys(OPEN1_BUCKETS)) {
+    if (/범위 밖/.test(name)) assert.equal(OPEN1_BUCKETS[name].blocks, false, `${name}: 범위 밖인데 막는다`);
+  }
+  assert.equal(OPEN1_BUCKETS['★미정(감독 판정 대기)'].blocks, true,
+    '과금이 범위 안으로 돌아왔을 때 설 칸이 안 막는다 — 그러면 재편입이 조용해진다');
+});
+
+test('O6 ★★「안 막는다」가 「없다」가 아니다 — 값이 흐르는 칸이 **비면 사라진다**(좋은 소멸)', () => {
+  const o = open1Audit();
+  const flowing = o.buckets['범위 밖(값이 흐른다)'];
+  const outFlows = PENDING_VALUE_FLOWS.filter((f) => f.feature === '과금' && f.reads === null);
+  /* 흐르는 자리가 있으면 그 칸에 서고, 없어지면 그냥 「범위 밖(과금)」으로 간다 — 칸이 스스로 빈다. */
+  assert.equal(flowing.length, outFlows.length ? 1 : 0,
+    `흐르는 자리 ${outFlows.length}건인데 칸에 ${flowing.length}건이 서 있다 — 둘이 어긋나면 한쪽이 낡았다`);
+  if (outFlows.length) {
+    for (const f of outFlows) {
+      assert.ok(f.flow && /GA4|외부/.test(f.flow), `${f.key}: 어디로 나가는지 안 적혀 있다`);
+    }
+  }
+});
+
 test('O4 ★`--release` 는 **한 글자도 안 바뀐다**(갈래는 옆에 선다)', () => {
   const a = releaseAudit();
   const o = open1Audit();

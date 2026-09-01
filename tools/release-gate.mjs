@@ -293,6 +293,10 @@ export const OPEN1_BUCKETS = Object.freeze({
   'Kenny 값': { blocks: true, why: '범위 안(ko) 이고 값만 비었다 — Kenny 가 채우면 사라진다' },
   '범위 밖(로케일)': { blocks: false, why: `1차 오픈은 ${OPEN1_SCOPE.locales.join('·')} 전용 — 그 로케일이 범위에 들어오면 자동으로 다시 막힌다` },
   '범위 밖(과금)': { blocks: false, why: '「과금없이」가 Kenny 지정 — 범위에 들어오면 자동으로 다시 막힌다' },
+  /* ★★**「안 막는다」와 「없다」를 가르는 칸**(2026-09-01 · 지시 `0140` 조건 1ⓑ).
+   *   범위 밖이라 오픈을 막지는 않는다. ⚠️그러나 **범위 밖인데 값이 흐르면 그건 보류가 아니라 결함**이다.
+   *   ⇒ 안 막되 **안 사라진다.** 이 칸이 **0이 되면 칸 자체가 사라진다**(좋은 소멸 · `O7` 이 든다). */
+  '범위 밖(값이 흐른다)': { blocks: false, why: '범위 밖인데 **값이 흐른다** — 안 막지만 **안 사라진다**(흐르는 자리는 아래에 센다)' },
   '★미정(감독 판정 대기)': { blocks: true, why: '★범위 **안**인데 정책이 미지정이다 — 기본값을 통과로 두지 않는다' },
 });
 
@@ -309,12 +313,20 @@ export function open1Audit() {
   const rows = scanBlockers().map((b) => {
     let bucket;
     if (b.source === 'Kenny 지목') {
-      /* ★★**보류 둘의 처분은 내가 안 정한다**(지시 `0138` 조건 1ⓓ).
-       *   `OPEN1_SCOPE` 는 Kenny 의 말을 **기록**할 뿐이고, 그 말이 어느 칸을 뜻하는지는 **감독이 정한다.**
-       *   ⚠️★**그때까지 기본값은 「막는다」**다 — 첫 판에서 과금을 「범위 밖(안 막는다)」에 뒀는데
-       *     그건 내가 정한 것이고 조건 1ⓓ 의 「기본값을 통과로 두지 마라」를 어겼다. 되돌렸다.
-       *   ⇒ 선택지와 수는 `--open1` 출력이 든다(감독이 고르면 이 한 줄이 바뀐다). */
-      bucket = '★미정(감독 판정 대기)';
+      /* ★★**감독이 정했다**(2026-09-01 · 지시 `0140 §2`) — 그 전까지는 둘 다 「미정(막는다)」이었다.
+       *   ⓐ **과금 → 범위 밖.** 근거 둘 — Kenny 원문(「과금없이」) + `OPEN-1 §2-b`(이미 갈라 둔 칸).
+       *      ⚠️★**「안 막는다」가 「없다」는 아니다** — 범위 밖인데 **값이 흐르면 결함**이다.
+       *        그래서 지우지 않고 **칸을 하나 더** 만들었다(`범위 밖(값이 흐른다)`).
+       *   ⓑ **광고 → 그대로 막는다.** 광고는 범위 **안**이고(「광고로 진행 예정」) privacy 제3자 문안이
+       *      그 방식에 결박돼 있다. */
+      if (/과금/.test(b.key)) {
+        bucket = OPEN1_SCOPE.billing === 'out'
+          ? (PENDING_VALUE_FLOWS.some((f) => f.feature === '과금' && f.reads === null)
+            ? '범위 밖(값이 흐른다)' : '범위 밖(과금)')
+          : '★미정(감독 판정 대기)';
+      } else {
+        bucket = OPEN1_SCOPE.ads === 'undecided' ? '★미정(감독 판정 대기)' : 'Kenny 값';
+      }
     } else if (!inOpen1Locale(b.locale)) {
       bucket = '범위 밖(로케일)';
     } else {
@@ -363,6 +375,9 @@ if (isMain(import.meta.url)) {
     console.log(`  ★**막는 것 ${o.blocking}** · 이 오픈에서는 안 막는 것 ${o.notBlocking}`
       + '  (★**안 막는다 ≠ 사라진다** — `--release` 는 그대로 전건을 든다)');
     for (const [name, list] of Object.entries(o.buckets)) {
+      /* ★빈 칸은 안 찍는다 — 「좋은 소멸」이다(지시 `0140` 조건 1ⓓ). 다만 **「값이 흐른다」 칸만은**
+         비어도 아래에서 「안 쟀다」로 말한다(빈 칸을 초록으로 만들지 않는다 · 조건 1ⓒ). */
+      if (!list.length) continue;
       const meta = OPEN1_BUCKETS[name];
       console.log(`\n  ── ${name} **${list.length}건** ${meta.blocks ? '⛔막는다' : '· 이 오픈에서는 안 막는다'}`);
       console.log(`     ${meta.why}`);
@@ -372,17 +387,21 @@ if (isMain(import.meta.url)) {
     const kenny = o.buckets['Kenny 값'].length;
     const undec = o.buckets['★미정(감독 판정 대기)'].length;
     console.log(`     · **Kenny 값 ${kenny}건** — 값을 우리가 모른다(문안이 아니라 값)`);
-    console.log(`     · **감독 판정 ${undec}건** — 보류 둘(과금·광고)이 어느 칸에 서는가`);
+    console.log(`     · **감독 판정 ${undec}건** — ${undec ? o.buckets['★미정(감독 판정 대기)'].map((r) => r.key).join(' · ') : '없다'}`);
     console.log(`     · **우리 손 0건** — 코드로 닫을 수 있는 것이 이 목록에 없다`);
-    /* ★조건 1ⓓ — **처분을 정하지 않고 선택지를 수와 함께 올린다.** */
-    console.log('\n  ★★**감독이 고를 것 — 보류 둘의 칸**(지금은 둘 다 막는다 · 기본값을 통과로 두지 않았다)');
-    console.log(`     ⓐ 과금: Kenny 원문은 「과금**없이**」(기록: billing=${OPEN1_SCOPE.billing})`);
-    console.log(`        · 「범위 밖」으로 옮기면 → 막는 것 **${o.blocking} → ${o.blocking - 1}**`);
-    console.log('        · 그대로 두면 → 오픈 전에 가격·결제 정책을 지정해야 한다');
-    console.log(`     ⓑ 광고: 범위 **안**인데 정책 미지정(기록: ads=${OPEN1_SCOPE.ads})`);
-    console.log('        · 정책이 정해지면 → 「Kenny 값」으로 옮겨 값만 채우면 된다');
-    console.log(`        · 그대로 두면 → 막는다(privacy 제3자 문안이 광고 방식에 결박)`);
-    console.log(`     ⇒ 둘 다 「범위 밖」이면 막는 것 **${o.blocking} → ${o.blocking - 2}**(= Kenny 값 ${kenny} 만 남는다)`);
+    /* ★★**범위 밖인데 값이 흐르는 자리**(지시 `0140` 조건 1ⓑⓒ) — 안 막지만 **안 사라진다**.
+     *   ⚠️★**비어 있으면 「통과」가 아니라 「안 쟀다」로 적는다**(빈 칸을 초록으로 만들지 않는다). */
+    const outFlows = PENDING_VALUE_FLOWS.filter((f) => f.feature === '과금' && f.reads === null);
+    console.log(`\n  ★**범위 밖인데 값이 흐른다 ${outFlows.length}건** — 안 막지만 **안 사라진다**`);
+    if (!outFlows.length) {
+      console.log('     ⚠️**비었다 — 「통과」가 아니라 「안 쟀다」다.** 흐르는 자리를 세는 자가 무엇인지 적어라');
+    } else {
+      for (const f of outFlows) console.log(`     · ${String(f.key).padEnd(22)} ${f.flow}`);
+      console.log('     ⚠️ 발화 지점 실측은 `_workspace/0138/outbound-scope.txt`(과금 계열 **12곳**) ·'
+        + ' KR 도달 0 은 `_workspace/0112/ga4-after.txt`(2026-08-28 11:42 · 네 표면)');
+      console.log('     ⚠️★**아카이브 둘(`report_reopen`·`report_read_complete`)은 플래그가 아니라 데이터에 걸린다**'
+        + ' — `web/reportArchiveGate.test.js` 가 그 사슬을 든다');
+    }
     console.log('\n  ⚠️ **범위가 넓어지면 자동으로 다시 막힌다** — `OPEN1_SCOPE` 가 정본이고'
       + ' 로케일이 늘거나 과금이 범위 안이 되면 그 칸의 `blocks` 가 돌아선다(손 목록 아님).');
     console.log(`\n${RELEASE_SCOPE_CEILING}`);
