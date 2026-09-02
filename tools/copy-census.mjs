@@ -15,6 +15,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, relative } from 'node:path';
+// 꼬리표는 **등재에서 파생**한다(사본을 만들지 않는다 · `tools/snapshot-axes.mjs` 가 정본).
+import { axisTag } from './snapshot-axes.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 export const SCAN_DIRS = Object.freeze(['tools', 'engine', 'web', '.claude/skills']);
@@ -34,6 +36,122 @@ export function sources(dirs = SCAN_DIRS) {
   return dirs.flatMap((d) => {
     try { return walk(join(ROOT, d)); } catch { return []; }
   }).map((p) => ({ path: relative(ROOT, p).replace(/\\/g, '/'), src: readFileSync(p, 'utf8') }));
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★★**PHP 축을 넓힌다**(2026-09-02 · 지시 `0152` 조건 1).
+ *
+ * ★**왜 지금** — 이 자의 머리말은 「안 본다: **다른 언어(`.php`…)**」라고 **스스로 적고 있었다.**
+ *   그런데 그 사각에서 **실제 장애가 났다**: `api/cors.php` 가 `api/db.php` 의 config 경로 후보를
+ *   베껴 갖고 있었고, 2026-07-14 장애 교훈이 사본에 안 가서 **배포본의 모든 api 호출이 브라우저에서
+ *   차단**됐다(`0149`·`0151`). ⇒ ★**사각은 언젠가 청구서를 보낸다.**
+ *
+ * ⚠️**PHP 는 JS 와 사본의 모양이 다르다** — `export const` 가 없고, `api/` 는 front controller 가
+ *   없어 **파일마다 같은 준비 코드를 되풀이한다.** 그래서 두 모양을 본다:
+ *   ① `const NAME = [...]` 배열 재선언(JS 와 같은 축)
+ *   ② ★**같은 이름의 함수가 여러 파일에 정의된 것** — 본문을 정규화해 **갈렸는지까지** 본다.
+ *      (`input()` 3벌 중 하나가 이미 갈라져 있었다 — 값이 아니라 **본문**이라 ① 로는 원리적으로 못 본다.)
+ *
+ * ⛔**여전히 못 보는 것**: 개념만 같고 이름이 다른 사본 · SQL·CSS·JSON · 문서 산문.
+ *   그건 `MANUAL_COPIES` 가 든다. ★**「목록에 없다」는 「사본이 없다」가 아니다.**
+ *
+ * ⚠️★★★**그리고 이 자는 「그 장애」를 넓힌 뒤에도 못 잡는다 — 실측했다.**
+ *   고치기 전 트리(`e12d39a`)에 이 자를 대 보면 `lumi_config_path` 사본은 **안 나온다**(사본 2건 = `input`·`valid_birth`).
+ *   ★사본이 **한쪽은 함수(`db.php`)·다른 쪽은 인라인 코드(`cors.php`)** 였기 때문이다 — 이름이 없으니 이름으로 못 묶는다.
+ *   ⇒ ★**넓혔다고 그 사각이 닫힌 게 아니다.** 그 계열은 **가족별 잠금**이 든다(`tools/config-path.test.mjs` CP1).
+ *   ⚠️**「경로처럼 생긴 문자열을 공유하는 파일쌍」 축도 재 봤다 — 안 넣었다**: 현재 트리에서 **6쌍**이 나오는데
+ *     그중 다섯이 `'/cors.php'`·`'php://input'` 이었다(엔드포인트마다 당연히 되풀이되는 준비 코드).
+ *     ★**늑대를 부르는 자는 자가 아니다.** 억지로 만들지 않고 **안 만든 이유를 여기 적는다**(지시 `0152` 조건 2ⓒ 의 정신).
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+/** PHP 가 사는 곳(배포 표면). `sql/` 은 언어가 또 달라 여기 안 넣는다 — 넣으면 잣대가 흐려진다. */
+export const PHP_DIRS = Object.freeze(['api', 'cron']);
+
+/** PHP 소스 수집(테스트 파일은 배포에 안 실리므로 제외하지 않는다 — 지금은 0개다). */
+export function phpSources(dirs = PHP_DIRS) {
+  const out = [];
+  for (const d of dirs) {
+    try {
+      for (const name of readdirSync(join(ROOT, d))) {
+        if (!name.endsWith('.php')) continue;
+        out.push({ path: `${d}/${name}`, src: readFileSync(join(ROOT, d, name), 'utf8') });
+      }
+    } catch { /* 디렉터리가 없으면 그냥 없는 것이다 */ }
+  }
+  return out;
+}
+
+/** PHP 주석 제거 — **주석 속 인용을 코드로 세지 않는다**(JS 축이 이미 겪은 오탐 2건과 같은 병). */
+export function stripPhp(src) {
+  return String(src).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)(\/\/|#)[^\n]*/g, '$1');
+}
+
+/** `function name(...)` 의 **본문**을 중괄호 균형으로 잘라 정규화(공백 접기)한다. */
+export function phpFunctions(src) {
+  const code = stripPhp(src);
+  const out = [];
+  const RE = /(?:^|\s)function\s+([a-z_][a-z0-9_]*)\s*\(/gi;
+  for (const m of code.matchAll(RE)) {
+    const open = code.indexOf('{', m.index + m[0].length);
+    if (open < 0) continue;
+    let depth = 0;
+    let i = open;
+    for (; i < code.length; i += 1) {
+      if (code[i] === '{') depth += 1;
+      else if (code[i] === '}') { depth -= 1; if (depth === 0) { i += 1; break; } }
+    }
+    out.push({ name: m[1], body: code.slice(open, i).replace(/\s+/g, ' ').trim() });
+  }
+  return out;
+}
+
+/** PHP `const NAME = [...]` 배열 선언. */
+export function phpConstArrays(src) {
+  const code = stripPhp(src);
+  const out = [];
+  for (const m of code.matchAll(/(?:^|\s)const\s+([A-Z][A-Z0-9_]*)\s*=\s*(\[[^\]]*\])/g)) {
+    const arr = normalizeArray(m[2]);
+    if (arr && arr.length >= 2) out.push({ name: m[1], arr });
+  }
+  return out;
+}
+
+/**
+ * PHP 사본 전수. **자동으로 찾은 것만** 낸다.
+ * @returns {{rows:Array, files:number, funcs:number}} rows = {shape,name,files,identical,bodies}
+ */
+export function phpCensus(files = phpSources()) {
+  const byFunc = new Map();
+  let funcs = 0;
+  for (const f of files) {
+    for (const fn of phpFunctions(f.src)) {
+      funcs += 1;
+      if (!byFunc.has(fn.name)) byFunc.set(fn.name, []);
+      byFunc.get(fn.name).push({ file: f.path, body: fn.body });
+    }
+  }
+  const rows = [];
+  for (const [name, list] of byFunc) {
+    if (list.length < 2) continue;
+    const bodies = new Set(list.map((x) => x.body));
+    rows.push({
+      shape: '함수', name, files: list.map((x) => x.file), copies: list.length,
+      identical: bodies.size === 1, variants: bodies.size,
+    });
+  }
+  const byConst = new Map();
+  for (const f of files) {
+    for (const c of phpConstArrays(f.src)) {
+      const key = `${c.name}=${c.arr.join('|')}`;
+      if (!byConst.has(key)) byConst.set(key, { name: c.name, arr: c.arr, files: [] });
+      byConst.get(key).files.push(f.path);
+    }
+  }
+  for (const v of byConst.values()) {
+    if (v.files.length < 2) continue;
+    rows.push({ shape: '상수배열', name: v.name, files: v.files, copies: v.files.length, identical: true, variants: 1 });
+  }
+  return { rows: rows.sort((a, b) => b.copies - a.copies || a.name.localeCompare(b.name)), files: files.length, funcs };
 }
 
 /**
@@ -188,4 +306,22 @@ if (process.argv[1] && process.argv[1].endsWith('copy-census.mjs')) {
   console.log(`\n  ⇒ **못 묶은 사본 ${unbound.length}건** — 전부 「왜」를 갖는다(조건 1ⓒ).`);
   console.log('\n⚠️ **자동 탐지는 값이 같은 것만 본다** — 개념만 같고 값이 다른 사본은 위 등재가 든다.');
   console.log('   ★**「목록에 없다」는 「사본이 없다」가 아니다.**\n');
+
+  /* ★★**동시 이중 측정**(지시 `0152` 조건 1ⓑ · 방법은 `0147` 이 세웠다).
+   *   옛 자(JS 만)와 새 자(JS+PHP)를 **같은 프로세스·같은 순간**에 둘 다 돌린다.
+   *   ⇒ **대상은 그 순간 하나뿐이므로 차이는 전부 「측정기 변경」이다.** 시점을 나누면 못 가르는 것을
+   *     같은 시점이면 가른다. 파일을 그 사이에 쓰지 않는다. */
+  const php = phpCensus();
+  console.log('=== 동시 이중 측정 — 넓히기 전 자 ↔ 넓힌 자 (같은 순간 · 같은 대상) ===\n');
+  console.log(`  옛 자(JS 만 · ${SCAN_DIRS.join('·')})        훑은 파일 ${files} · 사본 ${rows.length}`);
+  console.log(`  새 자(+ PHP · ${PHP_DIRS.join('·')})            훑은 파일 ${files + php.files} · 사본 ${rows.length + php.rows.length}`);
+  console.log(`  ★차이 = **+${php.rows.length}** — 전부 **측정기 변경**이다(대상은 그 순간 하나뿐이므로).\n`);
+  console.log(`  ── PHP 축 실측: 파일 ${php.files} · 함수 정의 ${php.funcs} · **사본 ${php.rows.length}건** ──`);
+  for (const r of php.rows) {
+    const drift = r.identical ? '본문 동일' : `⛔**갈렸다**(판본 ${r.variants})`;
+    console.log(`   ${r.shape} ${r.name}  ${r.copies}벌 · ${drift}`);
+    console.log(`      → ${r.files.join(' · ')}`);
+  }
+  if (!php.rows.length) console.log('   (PHP 사본 0 — ★「안 봤다」가 아니라 「보고 없었다」다)');
+  console.log(`\n${axisTag('tools/copy-census.mjs')}\n`);
 }

@@ -15,10 +15,11 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { census, MANUAL_COPIES, exportedLiterals, normalizeArray, sources } from './copy-census.mjs';
+import { census, MANUAL_COPIES, exportedLiterals, normalizeArray, sources, phpCensus } from './copy-census.mjs';
+import { axisTag } from './snapshot-axes.mjs';
 import { KINDS as POINTING_KINDS } from './board-fairness.mjs';
 import { LEAD_ENGINES } from './reason-reach.mjs';
 import { REASON_SOURCES, LEAD_REASON } from '../web/reasonSource.js';
@@ -193,4 +194,67 @@ test('C11 ★추출기 성질 — 이름 있는 export 만 보고, 못 읽은 �
   assert.deepEqual(normalizeArray("['x', \"y\"]"), ['x', 'y']);
   assert.equal(normalizeArray("'not-an-array'"), null);
   assert.ok(sources().length > 100, '훑는 범위가 줄었다');
+});
+
+/* ══ PHP 축(2026-09-02 · 지시 `0152` 조건 1) ═══════════════════════════════════
+ * ★**넓힌 축에도 「울릴 것을 먼저」를 적용한다** — 사본을 만들어 넣으면 잡히고, 주석은 안 세고,
+ *   ⚠️★**넓힌 뒤에도 못 잡는 형태가 무엇인지**까지 이 파일이 든다(안 적으면 「전수」로 읽힌다).
+ */
+test('C13 ★PHP 사본을 실제로 잡는다 — 같은 이름 함수가 두 파일에 있으면 든다', () => {
+  const fake = [
+    { path: 'api/a.php', src: '<?php function input(string $k): ?string { return $k; }' },
+    { path: 'api/b.php', src: '<?php function input(string $k): ?string { return $k; }' },
+  ];
+  const r = phpCensus(fake);
+  assert.equal(r.rows.length, 1, 'PHP 사본을 못 잡았다');
+  assert.equal(r.rows[0].copies, 2);
+  assert.equal(r.rows[0].identical, true, '본문이 같은데 갈렸다고 한다');
+});
+
+test('C14 ★**갈린 사본**을 갈렸다고 말한다(수가 아니라 상태다)', () => {
+  const fake = [
+    { path: 'api/a.php', src: '<?php function f(): int { return 1; }' },
+    { path: 'api/b.php', src: '<?php function f(): int { return 2; }' },
+  ];
+  const r = phpCensus(fake);
+  assert.equal(r.rows[0].identical, false, '본문이 다른데 동일하다고 한다');
+  assert.equal(r.rows[0].variants, 2);
+});
+
+test('C15 ★주석 속 함수 선언은 사본이 아니다(JS 축이 겪은 오탐의 PHP 판본)', () => {
+  const fake = [
+    { path: 'api/a.php', src: '<?php function f(): int { return 1; }' },
+    { path: 'api/b.php', src: '<?php /* function f(): int { return 1; } 는 a.php 에 있다 */ $x = 1;' },
+    { path: 'api/c.php', src: '<?php // function f(): int { return 1; }\n$y = 2;' },
+  ];
+  assert.equal(phpCensus(fake).rows.length, 0, '주석을 코드로 셌다');
+});
+
+test('C16 ★한 파일에만 있으면 사본이 아니다(수를 부풀리지 않는다)', () => {
+  const fake = [{ path: 'api/a.php', src: '<?php function f(){} function g(){}' }];
+  const r = phpCensus(fake);
+  assert.equal(r.rows.length, 0);
+  assert.equal(r.funcs, 2, '함수 수는 세야 분모가 산다');
+});
+
+test('C17 ★★넓힌 뒤에도 **못 잡는 형태**가 있다 — 그 사실을 이 파일이 든다', () => {
+  /* 실물: `api/db.php` 는 **함수**로, `api/cors.php` 는 **인라인 코드**로 같은 후보 목록을 갖고 있었다.
+     이름이 한쪽에만 있으니 이름으로 못 묶는다 — ★**그 사본이 CORS 를 죽였고, 이 자는 그때도 못 봤다.** */
+  const fake = [
+    { path: 'api/db.php', src: "<?php function p(): string { return __DIR__ . '/../../../x/c.php'; }" },
+    { path: 'api/cors.php', src: "<?php $p = __DIR__ . '/../../../x/c.php';" },
+  ];
+  assert.equal(phpCensus(fake).rows.length, 0,
+    '★이 단언이 깨졌다면 자가 넓어진 것이다 — 좋은 일이니 이 테스트를 **그때 다시 쓴다**(지금은 사실을 든다)');
+  // 그 계열은 가족별 잠금이 든다 — 그 자가 실재하는지까지 여기서 확인한다(포인터가 썩지 않게).
+  assert.ok(existsSync(join(ROOT, 'tools/config-path.test.mjs')),
+    '★못 잡는 형태를 대신 드는 잠금이 사라졌다 — 그러면 이 사각은 아무도 안 본다');
+});
+
+test('C18 ★꼬리표가 출력에 **붙는다**(등재에서 파생 · 사본 0)', () => {
+  const tag = axisTag('tools/copy-census.mjs');
+  assert.match(tag, /사본 전수」가 아니다/, '「아닌 것」이 꼬리표에 안 실렸다');
+  const src = readFileSync(join(ROOT, 'tools/copy-census.mjs'), 'utf8');
+  assert.match(src, /axisTag\('tools\/copy-census\.mjs'\)/,
+    '★도구가 자기 꼬리표를 안 찍는다 — 등재만 있고 출력에 안 붙으면 아무도 안 읽는다');
 });

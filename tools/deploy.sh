@@ -61,6 +61,28 @@ $SSH "sh $DEPLOY_DIR/sql/apply-migrations.sh"
 
 rm -rf ._deploy
 
+# ── ★★배포는 **두 줄 세트**다 — 임시 CORS 파일을 지웠나 (2026-09-02 · 지시 0152 조건 2ⓐ) ──
+# 왜: 2026-09-02 에 `api/cors.php` 의 config 경로 사본이 실제 config 를 못 찾아 CORS 가 죽었고,
+#   급한 대로 서버에 **임시 파일**(`api/config.local.php` · CORS 키만)을 놓아 뚫었다.
+#   정본(`api/config_path.php`)이 배포되면 그 임시는 **불필요를 넘어 위험**해진다 —
+#   ★**임시가 남으면 다음 사람은 「여기가 정본」이라고 읽는다**(`_to_delete` 에서 이미 겪었다).
+# ⚠️★**지우지는 않는다** — 되돌릴 수 없는 일을 배포 러너에 엮지 않는다(0104 규율).
+#   ★**여기서만 볼 수 있다**: 웹으로는 `.htaccess` 가 그 이름을 **부재에도 403** 으로 막아
+#   존재를 못 가른다(실측 2026-09-02: `config.local.example.php` 도 없는데 403). SSH 만 실물을 본다.
+echo "→ post-deploy check: 임시 CORS 파일"
+CANON_ON_SERVER=$($SSH "[ -f $DEPLOY_DIR/api/config_path.php ] && echo yes || echo no")
+SHIM_ON_SERVER=$($SSH "[ -f $DEPLOY_DIR/api/config.local.php ] && echo yes || echo no")
+if [ "$CANON_ON_SERVER" = "yes" ] && [ "$SHIM_ON_SERVER" = "yes" ]; then
+  echo "  ⚠️  정본(api/config_path.php)이 올라갔는데 **임시 파일이 아직 있다**."
+  echo "      이제 cors.php 가 스스로 ~/lumi_config 를 찾는다 — 임시는 지워라:"
+  echo "        ssh -i $KEY $SSH_USER@$SSH_HOST 'rm $DEPLOY_DIR/api/config.local.php'"
+  echo "        sh tools/smoke.sh          # 세 줄 다 ✓ 여야 한다"
+elif [ "$CANON_ON_SERVER" = "yes" ]; then
+  echo "  ✓ 정본만 있다(임시 없음) — 이 항목은 끝났다. 이 블록은 지워도 된다."
+else
+  echo "  · 정본 미배포 — 임시 파일이 CORS 를 들고 있다(정상). 정본이 올라가면 이 자리가 알려 준다."
+fi
+
 # ── 사후 스모크: 실제 200 을 확인해야 "배포 완료"다(겉보기 정상 방지) ───────────
 echo "→ smoke"
 sh "$ROOT/tools/smoke.sh" "https://$SSH_HOST/lumi"

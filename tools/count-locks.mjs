@@ -143,6 +143,11 @@ export const CONFIRMED_SIGNAL = Object.freeze([
       + '⚠️ 이 회차 **네 번째** 같은 형태다(`narrow-grammar`·`position-refs`·`copy-census` 에 이어) — '
       + '★**검사에 먹이는 예시가 검사에 걸리는 것**은 자기 참조 도구의 **구조적 성질**이고, '
       + '매번 등재로 뺀다. 안 빼면 목록이 자기 자신으로 부푼다' },
+  { at: 'tools/copy-census.test.mjs', subject: 'r.rows',
+    why: '★**합성 입력 — PHP 축 검출기에 가짜 파일 둘을 먹인다**(`C13`·`C14` · 2026-09-02 · 지시 `0152` 조건 1). '
+      + '입력이 **테스트 안에 리터럴로 고정**이라 결과 1 은 움직이는 수가 아니라 **정의**다. '
+      + '⚠️★**여섯 번째** 같은 형태다(`narrow-grammar`·`position-refs`·`copy-census`·`count-locks`·`hollow-assert` 에 이어) — '
+      + '★자기 참조 도구의 구조적 성질이 또 확인됐다. **잣대를 좁히는 대신 등재로 뺀다**(좁히면 진짜 스캔 잠금을 놓친다)' },
   { at: 'tools/hollow-assert.test.mjs', subject: 'hits',
     why: '★**합성 입력 — 한 줄짜리 리터럴을 `findClosedSample` 에 먹인다**(`HA8`). '
       + '입력이 **글자 하나로 고정**이라 결과 1 은 움직이는 수가 아니라 **정의**다. '

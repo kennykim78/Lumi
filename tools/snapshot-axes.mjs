@@ -163,6 +163,22 @@ export const MEASURE_LABELS = Object.freeze([
     misreadCount: 3,
     misreadWhere: '`0095`·`0097`·`0098` 발주가 「제품에 없는 것」으로 인용',
   },
+  /* ★★**넷째 「자가 있는데 그것을 안 재던」 자**(2026-09-02 · 지시 `0152` 조건 1ⓓ).
+   *   앞의 셋(`age-16-vn`·`purge-on-access`·`anon-generated`)은 **표에서만** 틀렸다.
+   *   이건 **실제 장애를 냈다** — `copy-census` 가 `.php` 를 안 봐서 `api/cors.php` 의 사본이
+   *   전수에 안 잡혔고, 그 사본이 CORS 를 죽여 배포본 전 기능이 멎었다(`0149`·`0151`).
+   *   ⇒ 자를 넓혔고(`PHP_DIRS`), **넓힌 뒤에도 남는 사각을 이 꼬리표가 들고 다닌다.** */
+  {
+    question: '같은 값을 **두 번 적었나**',
+    tool: 'tools/copy-census.mjs',
+    命: 'node tools/copy-census.mjs',
+    reads: 'JS 의 `export const` 배열 재선언 + **PHP 의 같은 이름 함수·`const` 배열**(`api/`·`cron/`)',
+    notFor: '★**「사본 전수」가 아니다** — ⚠️★**PHP 축을 넓힌 뒤에도 「그 장애」는 못 잡는다**(실측: 고치기 전 트리에 '
+      + '넓힌 자를 대도 `lumi_config_path` 사본 **미검출**). 사본이 **한쪽은 함수·다른 쪽은 인라인 코드**였기 때문이다 · '
+      + '개념만 같고 이름·값이 다른 사본 · SQL·CSS·JSON·문서 산문도 안 본다',
+    misreadCount: 1,
+    misreadWhere: '`0151` 이 「사본 전수 도구」로 인용했는데 그 범위에 `api/` 가 통째로 빠져 있었다(그 사각에서 장애가 났다)',
+  },
   {
     question: '제품이 컴프를 그리나',
     tool: 'tools/comp-block-coverage.mjs',
