@@ -145,7 +145,21 @@ export function BirthPicker(opts = {}) {
 
   function renderGrid() {
     grid.replaceChildren();
-    if (!state.y || !state.m) return;
+    /* ★★QA-013(2026-09-02 · 지시 0156 조건 1ⓒ) — **연/월 전에는 격자가 통째로 비었다.**
+     *   요일 머리만 있고 아래가 **빈 화면**이라, 사용자는 「고장」으로 읽는다(실측: `if (!y || !m) return`).
+     *   ⇒ **날짜 자리를 미리 그린다**(비활성 · 31칸). 무엇이 채워질 자리인지 **모양으로** 말한다.
+     *   ⚠️★**기본값을 넣지 않는다** — 생년월일에 임의 기본값을 넣으면 **안 고른 값이 제출**될 수 있다.
+     *   ⚠️**새 문구 0** — 숫자와 비활성 상태만 쓴다(스크린리더에는 안 읽힌다 · `aria-hidden`). */
+    if (!state.y || !state.m) {
+      for (let d = 1; d <= 31; d += 1) {
+        const sp = document.createElement('span');
+        sp.className = 'birth-picker__day birth-picker__day--pending';
+        sp.setAttribute('aria-hidden', 'true');
+        sp.textContent = String(d);
+        grid.appendChild(sp);
+      }
+      return;
+    }
     const cells = monthGrid(state.y, state.m);
     for (const cell of cells) {
       if (cell == null) {

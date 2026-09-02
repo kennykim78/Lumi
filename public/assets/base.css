@@ -387,6 +387,14 @@ svg {
   color: var(--color-text-faint);
   cursor: default;
 }
+/* ★QA-013(0156) — 연/월 고르기 전 **날짜 자리**(비활성 · 표시 전용). 빈 화면을 만들지 않는다. */
+.birth-picker__day--pending {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-disabled);
+  pointer-events: none;
+}
 .birth-picker__day[aria-pressed='true'] {
   background-color: var(--color-primary);
   color: var(--color-on-primary);

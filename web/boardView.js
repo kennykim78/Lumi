@@ -37,6 +37,53 @@ const KIND_KEY = {
  * 표시명 폴백 적용: 닉네임이 빈 person 은 anonymousLabel(+구분 순번)로 표시명만 교체.
  * ★ person.id 는 불변(seed/memo 결정론) — nickname(표시명)만 바꾼다.
  * 여러 익명 멤버는 id 정렬 순으로 순번을 붙여 서로 구분(결정론).
+ * ══════════════════════════════════════════════════════════════════════════
+ * ★★★**카드마다 「몇 명부터 뜻이 있나」 — 규칙은 여기 한 곳**(2026-09-02 · 지시 0156 조건 5ⓒ).
+ *
+ * ★**왜 필요했나** — 실측(`0155` · `_workspace/0154/board-count-table.md`): 엔진은 **2명이면 전 카드를
+ *   낸다**(`sorted.length > 0` 하나로 묶여 있다). 인원수 조건은 엔진에 `moodMaker`(3명) **하나뿐**이었다.
+ *   그래서 2인 방에 아홉 장이 깔렸고, 그중 넷은 **정의상 축퇴**한다:
+ *     · `mvp`·`leader`  — 페어합이 **둘 다 같다**(유일한 페어) ⇒ 순위가 아니라 **배열/id 순**
+ *     · `breaker`       — 분산이 **둘 다 같다** ⇒ 같은 이유
+ *     · `missionRole`   — `breaker || moodMaker` 폴백이라 위 둘을 물려받는다
+ *   그리고 셋은 **같은 페어를 세 번 말한다**: `bestMatch` = `seating` = `missionPair`.
+ *   ⇒ **하나만 남기고**(`bestMatch` = 「케미 1위」 = 주인공) 나머지는 3명부터.
+ *
+ * ⚠️★**엔진이 아니라 여기서 거른다** — 엔진에서 빼면 `pickTemplate(rand)` 소비 순서가 밀려
+ *   **모든 방의 카드 선정이 바뀐다**(결정론·freeze 파괴 · `CLAUDE.md` 「바꿔서 아무것도 안 울면…」 규율).
+ * ⚠️★**규칙은 이 표 하나다** — 화면마다 `if (members < 3)` 을 뿌리면 그게 사본 넷째가 된다.
+ * @type {Readonly<Record<string, number>>}
+ */
+export const MIN_MEMBERS_BY_KIND = Object.freeze({
+  bestMatch: 2,    // 유일한 페어라도 「이 판의 케미」는 성립한다 — 주인공
+  whoPays: 2,      // 결정론 지목 = 놀이(2인에서도 뜻이 있다)
+  game: 2,         // 위와 같다
+  seating: 3,      // 2인에서는 bestMatch 와 **같은 페어**(마주 앉기가 정보가 아니다)
+  missionPair: 3,  // 2인에서는 top 페어 재사용 = 같은 두 사람
+  mvp: 3,          // 2인에서는 페어합 동률 → 배열/id 순
+  leader: 3,       // 위와 같다
+  breaker: 3,      // 2인에서는 분산 동률 → 배열/id 순
+  missionRole: 3,  // breaker/moodMaker 폴백이라 위를 물려받는다
+  moodMaker: 3,    // 엔진이 이미 그렇게 낸다(후보 0) — 표에도 적어 둔다
+  villain: 3,      // 배역 카드(친한친구 모드) — 둘 중 한 명을 지목하면 지목이 아니라 낙인이다
+});
+
+/** 그 kind 가 몇 명부터 뜻이 있나. 표에 없으면 **2**(기존 동작 유지 · 새 kind 를 조용히 숨기지 않는다). */
+export function minMembersFor(kind) {
+  return Object.prototype.hasOwnProperty.call(MIN_MEMBERS_BY_KIND, kind)
+    ? MIN_MEMBERS_BY_KIND[kind] : 2;
+}
+
+/** 보드가 몇 명짜리인가 — 페어 점수 수에서 역산(멤버 배열이 없어도 안전). n(n-1)/2 = pairs. */
+export function memberCountOf(board) {
+  if (board && Array.isArray(board.members)) return board.members.length;
+  const pairs = board && board.pairScores ? Object.keys(board.pairScores).length : 0;
+  // n(n-1)/2 = pairs → n = (1 + sqrt(1+8p))/2
+  return pairs > 0 ? Math.round((1 + Math.sqrt(1 + 8 * pairs)) / 2) : 0;
+}
+
+/**
+ * ══════════════════════════════════════════════════════════════════════════
  * @param {import('../engine/types.d.ts').Person[]} people peopleFromRaw 결과
  * @param {string} [anonymousLabel] 닉네임 없는 멤버 표시명(t('party.anonymousMember'))
  * @returns {import('../engine/types.d.ts').Person[]}
@@ -185,7 +232,9 @@ function rankingSection(ranking, rl) {
  * @returns {HTMLElement|null}
  */
 function seatingSection(plan, sl) {
-  if (!Array.isArray(plan) || plan.length < 2) return null;
+  /* ★0156 조건 5ⓒ — 2인은 **선 하나**다(원형 좌석이 아니다). 규칙은 위 표(`seating: 3`)가 든다 —
+   *   여기서 숫자를 다시 적지 않는다(사본 금지). */
+  if (!Array.isArray(plan) || plan.length < minMembersFor('seating')) return null;
   const section = document.createElement('section');
   section.className = 'stack--tight stack';
   const h = document.createElement('h2');
@@ -516,7 +565,12 @@ export function BoardView(board, labels, onShare) {
     wrap.appendChild(head);
   }
 
-  const cards = (board && Array.isArray(board.cards)) ? board.cards : [];
+  /* ★★★2인 방에서 **뜻이 없는 카드를 숨긴다**(2026-09-02 · 지시 0156 조건 5ⓒ · 감독 판정).
+   *   ⚠️★**엔진에서 빼지 않는다** — 카드 선정이 공유 `rand()` 를 소비하므로 엔진에서 지우면
+   *   **뒤 카드의 픽이 전부 밀린다**(결정론·freeze 파괴). ⇒ **표시 계층에서** 거른다. */
+  const memberCount = memberCountOf(board);
+  const cards = ((board && Array.isArray(board.cards)) ? board.cards : [])
+    .filter((c) => memberCount >= minMembersFor(c && c.kind));
 
   if (cards.length === 0) {
     // 팩 404 등으로 카드 0 → graceful 안내(크래시 0).

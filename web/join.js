@@ -624,7 +624,19 @@ function renderJoinedParty(root, roomId) {
     // 게스트 9:16 공유카드(재초대 QR — 바이럴). join 문서는 라우터 없어 인라인 렌더.
     shareSlot.replaceChildren(guestShareSection(displayBoard, latestRoom.id));
 
-    // C1 게스트→앱 본체 다리 = 모듈 appBridge(항상 노출 · 컴프 join-waiting). 별도 bridgeSlot 불요.
+    /* ★★2026-09-02(지시 0156 조건 5ⓓ) — **「내가 지금 할 수 있는 것」을 보드에 남긴다.**
+     *
+     *   ⚠️★**이건 `0154` 가 만든 결함의 수리이기도 하다** — 보드를 화면 전환으로 바꾸면서
+     *   대기실 모듈을 숨겼는데, **앱 본체 다리(「내 오늘 케미 보러 가기」)가 그 모듈 안에 있었다.**
+     *   ⇒ 게스트는 보드에 도착한 순간 **본체로 갈 길을 잃었다**(이탈 방지 장치가 사라졌다).
+     *   ★**한 화면을 숨기면 그 안의 행동도 같이 숨는다** — 전환을 만들 때 따라오는 값이다.
+     *
+     *   ⇒ 같은 핸들러·같은 문구(`join.appBridge`)를 보드 아래 행동 자리에 둔다(**새 문구 0**).
+     *   ★본문(카드·점수·문장)은 **그대로** 둔다 — 감독 판정: 「본문은 같게 · 역할 행동만 위로」. */
+    const bridgeBtn = el('button', 'btn btn--ghost btn--block tap', t('join.appBridge'));
+    bridgeBtn.type = 'button';
+    bridgeBtn.addEventListener('click', appBridge);
+    shareSlot.appendChild(bridgeBtn);
   }
 
   // 초기 로스터(합류 직후 폴링 전 · 자기 자신만 · 컴프 헤더·본체다리 즉시 노출).

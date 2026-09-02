@@ -360,6 +360,12 @@ const SITUATIONS = [
  * @type {string[]|null}
  */
 let _todayEmphasis = null;
+/**
+ * ★QA-011(0156 조건 5ⓑ) — 주소에 `r=1` 이 있으면 **결과가 열려 있던 화면**이다.
+ * 라우터가 세팅하고 `renderToday` 가 1회 소비한다(`_situation`·`_todayEmphasis` 와 같은 형태).
+ * ⚠️저장 0 · 개인정보 0 — 표식 하나뿐이고 값은 전부 로컬 프로필에서 다시 나온다.
+ */
+let _todayAutoReveal = false;
 
 /**
  * 상황(감정) 진입 렌즈 핸드오프(P1-1) — today·couple 이 상황별로 제목·인트로·포커스를
@@ -2088,6 +2094,43 @@ function selfDisplayName() {
 }
 
 /**
+ * ★**실제로 적어 둔 이름만** — 없으면 빈 문자열(2026-09-02 · 지시 0156 조건 2 · QA-001).
+ *
+ * `selfDisplayName()` 는 없을 때 `t('me')`(「나」)를 준다 — **표시용 폴백**이라 방 로스터에 보내면
+ * 모두가 「나」가 된다. 방으로 나가는 값은 **적어 둔 이름이 있을 때만** 있어야 한다.
+ * ⚠️★**이 값은 「화면이 보여 준 것」과 같아야 한다** — QA-001 의 뿌리가 그 어긋남이었다(§A 참조).
+ * @returns {string} 이름 또는 ''(미입력·skip)
+ */
+/**
+ * ★★QA-011(2026-09-02 · 지시 0156 조건 5ⓑ) — **결과를 주소가 기억하게**(새로고침 유실 방지).
+ *
+ * 실측(`_workspace/0156/qa011-probe.txt`): `#/today`·`#/couple`·`#/curious` 셋 다 결과를 연 뒤
+ * 새로고침하면 **입력 폼으로 돌아간다**(주소는 그대로였다).
+ *
+ * ⚠️★**`history.replaceState` 를 쓴다** — `location.hash = …` 는 `hashchange` 를 쏘고 라우터가
+ *   화면을 **다시 그린다**(방금 연 결과가 사라진다). 주소만 갈아 끼우고 렌더는 건드리지 않는다.
+ * ⚠️★**개인정보는 주소에 안 싣는다** — 이 함수가 다루는 것은 **`r=1` 같은 표식**뿐이다.
+ *   2인 결과(`couple`·`curious`)는 상대 생년월일이 상태라 **주소에 못 싣는다**(보고 §C-2 · 감독 판정 요청).
+ * @param {string} name 파라미터 이름
+ * @param {string} value 값
+ */
+function markHashParam(name, value) {
+  if (typeof location === 'undefined' || typeof history === 'undefined') return;
+  if (typeof history.replaceState !== 'function') return;
+  const raw = location.hash || '';
+  const [path, qs = ''] = raw.replace(/^#/, '').split('?');
+  const params = new URLSearchParams(qs);
+  if (params.get(name) === value) return; // 이미 그 값이면 아무것도 안 한다
+  params.set(name, value);
+  history.replaceState(null, '', `#${path}?${params.toString()}`);
+}
+
+function selfRealName() {
+  const n = getSelfName();
+  return n && n !== 'skip' ? n : '';
+}
+
+/**
  * "나" 칩(W6-2 ①) — self 프로필(생일 SSOT)이 있을 때 나 측 입력 폼을 대체한다.
  * 표시명(selfDisplayName)+생일 요약을 보여주고 탭하면 설정(#/settings)에서 편집.
  * ★ 순수 표시 — id/시드 무관. 생일은 getSelfBirth() SSOT, 재입력 요구 0(온보딩 1회가 유일 입력).
@@ -2531,6 +2574,9 @@ function renderToday() {
     resultSlot.replaceChildren(loadingSkeleton());
     // v5 §B: 뷰 스왑 — 입력 폼을 결과 뷰로 전면 교체(같은 라우트). 요약 칩 = 나 · 카테고리.
     rv.reveal(`${selfDisplayName()} · ${situationLabel(situation) || t('today.title')}`);
+    // ★QA-011(0156 조건 5ⓑ) — 주소가 「열려 있음」을 기억한다 → 새로고침해도 결과로 돌아온다.
+    //   ⚠️생일·이름은 안 싣는다(전부 로컬 프로필에서 다시 나온다).
+    markHashParam('r', '1');
 
     // W1-4: 콘텐츠 팩을 Promise.all 로 병렬 로드(기존 순차 await 워터폴 제거). 각 도메인
     // 독립 graceful — 404/빈이면 엔진이 빈 fragment/분포/섹션으로 폴백(회귀 0). scenario 는
@@ -2838,6 +2884,13 @@ function renderToday() {
     });
     wrap.appendChild(entry);
   }
+
+  /* ★QA-011(0156 조건 5ⓑ) — 주소가 「열려 있었다」고 하면 **그 결과로 되돌아간다.**
+   *   ⚠️프로필(생일)이 없으면 열 수 없다 — 그때는 표식을 무시하고 폼을 보여 준다(막다른 길 0).
+   *   ⚠️표식은 **1회 소비**한다(`_situation` 과 같은 형태) — 다음 라우트로 새지 않게. */
+  const autoReveal = _todayAutoReveal;
+  _todayAutoReveal = false;
+  if (autoReveal && hasSelf) doReveal();
 
   return wrap;
 }
@@ -5653,8 +5706,19 @@ function renderPartyCreateComp() {
   wrap.appendChild(slot);
 
   const selfBirth = getSelfBirth() || '';
-  const hostName = selfDisplayName();
-  let roomNickname = ''; // 방 별명(선택 · 명시 입력 시에만 전송)
+  /* ★★★QA-001(2026-09-02 · 지시 0156 조건 2) — **화면이 보여 준 이름이 방에 안 붙었다.**
+   *
+   *   앞 판: 이 화면은 `selfDisplayName()`(= 프로필 이름)을 **닉네임 행에 그려 놓고**
+   *   「기본 이름」이라고 라벨까지 달았는데, 서버로 보내는 `roomNickname` 은 **빈 문자열**이었다
+   *   (바텀시트에서 **다시 타이핑해야만** 채워졌다). ⇒ 보드 아홉 장이 전부 **「이름 없는 친구」**.
+   *   ★**①(버튼이 「간다」고 하고 안 감)과 같은 병이다 — 화면이 약속하고 코드가 안 지킨다**(규율 ㉛).
+   *
+   * ⇒ **보여 주는 값과 보내는 값을 하나로 묶는다.** 적어 둔 이름이 있으면 그것이 기본값이고,
+   *   없으면 **둘 다 비어 있다**(모듈이 「닉네임」 자리표시를 그리고 서버는 익명 폴백을 쓴다).
+   * ⚠️★**프라이버시 결정을 뒤집는 것이 아니다** — 값은 여전히 **화면에 보이고 사용자가 지울 수 있다**
+   *   (방침 §1 「이용자가 화면에서 직접 입력」·「닉네임(선택)」과 같은 자리). 감독 판정 요청은 보고 §A-2. */
+  let roomNickname = selfRealName(); // 방 별명 — 적어 둔 이름이 기본값(없으면 '')
+  const hostName = roomNickname;     // ★보여 주는 값 = 보내는 값
 
   const create = async () => {
     note.hidden = true;
@@ -5678,9 +5742,13 @@ function renderPartyCreateComp() {
     mountHostRoom(slot, res.roomId, res.code);
   };
 
-  mountRoomCreate(
+  /* ★0156 QA-001 — **고친 값이 화면에 보여야 고친 것이다.** 바텀시트에서 별명을 바꾸면
+   *   `roomNickname` 만 바뀌고 화면은 옛 값을 그대로 그리고 있었다(같은 병의 세 번째 얼굴).
+   *   ⇒ 값이 바뀌면 **같은 자리에 다시 그린다**(모듈 재mount · 새 문구 0 · 레이아웃 무변경). */
+  const renderCreateForm = () => mountRoomCreate(
     formHost,
-    { hostInitial: (hostName || '').trim().charAt(0), hostName, hostBirth: selfBirth.replace(/-/g, '. ') },
+    { hostInitial: (roomNickname || '').trim().charAt(0), hostName: roomNickname,
+      hostBirth: selfBirth.replace(/-/g, '. ') },
     {
       onBack: () => {
         location.hash = '#/';
@@ -5705,6 +5773,7 @@ function renderPartyCreateComp() {
               const v = input.value.trim();
               if (v) roomNickname = v;
               close('save');
+              renderCreateForm(); // ★바꾼 값이 그 자리에 보인다(0156)
               toast(t('feedback.saved'));
             };
             save.addEventListener('click', commit);
@@ -5723,6 +5792,7 @@ function renderPartyCreateComp() {
       },
     }
   );
+  renderCreateForm();
 
   return wrap;
 }
@@ -5754,6 +5824,9 @@ function renderPartyCreate() {
     hostNick.autocomplete = 'off';
     hostNick.setAttribute('aria-label', t('birth.nickname'));
     hostNick.setAttribute('placeholder', t('birth.nicknameHint'));
+    // ★0156 QA-001 — 적어 둔 이름을 **기본값으로**(보이는 입력칸이라 지우거나 고칠 수 있다).
+    //   비어 있으면 그대로 비운다 = 서버 익명 폴백(폴백을 지우지 않는다 · 조건 2ⓑ).
+    hostNick.value = selfRealName();
     nickField.appendChild(hostNick);
     hostArea.appendChild(nickField);
   } else {
@@ -7471,6 +7544,24 @@ function renderOnboardingProfile(root, minAge, onDone) {
   const showNote = (msg) => {
     note.hidden = false;
     note.textContent = msg;
+    /* ★★★QA-012(2026-09-02 · 지시 0156 조건 1) — **「무반응」이 아니라 「반응이 화면 밖」이었다.**
+     *
+     *   실측(`_workspace/0156/qa012-probe.txt`): 빈 값으로 누르면 핸들러는 **돌고**, 노트는 **켜지고**,
+     *   포커스도 생일로 간다. 그런데 노트가 늘 `y≈812` 에 서는데 —
+     *     · 430×932(개발 기준) → 보인다   · 390×844 → 겨우 보인다   · **360×640 → 화면 밖**
+     *   ⇒ 보급형 화면에서는 **아무 일도 안 일어난 것처럼 보인다.** ★검증이 없는 게 아니라 **안 보였다.**
+     *
+     * ⇒ **문구를 만들지 않는다**(금지) — 이미 있는 그 문장을 **보이는 자리로 끌어온다.**
+     *   ⚠️레이아웃은 안 건드린다(스크롤만 · `0156` 조건 5ⓖ 「임의 재배치 금지」). */
+    /* ⚠️★**포커스가 스크롤을 되돌린다** — 호출부가 곧바로 `form.focusBirth()` 를 부르고,
+     *   포커스는 그 필드로 **즉시** 스크롤한다. 같은 프레임에서 부드러운 스크롤을 걸면 그쪽이 이긴다
+     *   (실측: 390×844 는 우연히 맞았고 **360×640 은 그대로 화면 밖**이었다).
+     *   ⇒ **다음 프레임에** 끌어온다 — 포커스가 끝난 뒤라 되돌려지지 않는다. */
+    const reveal = () => {
+      if (typeof note.scrollIntoView === 'function') note.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(reveal);
+    else reveal();
   };
 
   function onStart() {
@@ -7880,9 +7971,16 @@ function parseQuery(queryStr) {
   try {
     const params = new URLSearchParams(queryStr || '');
     const s = params.get('s');
-    return { p: params.get('p') || null, s: VALID_SITUATIONS.has(s) ? s : null };
+    /* ★QA-011(0156 조건 5ⓑ) — `r` 은 **결과가 열려 있었다**는 표식 하나다(값은 `'1'` 만 뜻이 있다).
+     *   ⚠️★**이 함수가 안 넘기면 라우터는 그 파라미터를 못 본다** — 같은 자리에서 `q.with` 가
+     *   그렇게 죽어 있었다(위 `renderRitual` 주석의 「죽은 가지」). 그래서 **여기 같이 적는다.** */
+    return {
+      p: params.get('p') || null,
+      s: VALID_SITUATIONS.has(s) ? s : null,
+      r: params.get('r') === '1' ? '1' : null,
+    };
   } catch {
-    return { p: null, s: null };
+    return { p: null, s: null, r: null };
   }
 }
 
@@ -7960,6 +8058,9 @@ function resolve(hash) {
           _situation = q.s;
           _todayEmphasis = situationEmphasis(q.s);
         }
+        // ★QA-011(0156 조건 5ⓑ) — 「열려 있던 결과」로 되돌아온다(새로고침·앞뒤 이동).
+        //   ⚠️프로필이 없으면 열 수 없으므로 renderToday 안에서 다시 판정한다(여기선 표식만 전달).
+        _todayAutoReveal = q.r === '1';
         return renderToday();
       };
     case 'couple':
