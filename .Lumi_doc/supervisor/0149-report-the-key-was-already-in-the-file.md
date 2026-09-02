@@ -90,8 +90,10 @@ count=1 · exact_match_vercel=YES · entry0: len=32 scheme=https host=lumi-three
 
 ### 게이트
 
-`npm run qa` — **37 PASS · 0 FAIL · 6 WARN · 3 SKIP** · `node --test` **1,360/1,360**(1,354 → +6) · CRLF **0**(`tools/crlf-check.mjs` 766파일) · 신규 검사 `open1 flags` **PASS**.
-산출 `_workspace/0148/final-gates.txt`(시각·명령 포함).
+`npm run qa` — **37 PASS · 0 FAIL · 6 WARN · 3 SKIP · exit 0**(산출 `_workspace/0148/final-gates.txt` · **2026-09-02T14:24:54+0900** · 커밋 `e1d6a57`) ·
+`node --test` **1,360/1,360**(0147 의 1,354 → **+6** = 이 회차 신규 유닛) · `npm run contract` **46**(`0147` 과 **같은 수** · 산출 `_workspace/0148/contract.txt`) ·
+CRLF **0 / 766 파일**(`tools/crlf-check.mjs`) · 신규 검사 `open1 flags` **PASS**.
+★**PASS 가 36 → 37 인 것은 내가 검사를 하나 더 세웠기 때문이다**(끈 것 0).
 
 ### ★올릴 것
 
@@ -162,7 +164,8 @@ Kenny 가 본 판에서 주입 **0**일 확률이 87.5~92.5%(판 단위 실측).
 | 대비 <4.5 / <3.0 | **23 / 14** | 같은 도구(WCAG · 토큰 조합) |
 | 실렌더 전후 | 접기 1→0 · 점 7→0 · 글자 652→486 | 같은 하네스 · 포트 5179(HEAD) vs 5178(작업본) |
 | 리포트 본문 | **12섹션 · 5,904자 · pageerror 0** | `_workspace/0148/verify-report-body.txt` |
-| 게이트 | **37 PASS · 0 FAIL · 6 WARN · 3 SKIP** · 테스트 1,360 | `npm run qa` → `_workspace/0148/final-gates.txt` |
+| 게이트 | **37 PASS · 0 FAIL · 6 WARN · 3 SKIP** · 테스트 1,360 | `npm run qa` → `_workspace/0148/final-gates.txt`(14:24:54) |
+| contract | **46**(0147 과 동일) | `npm run contract` → `_workspace/0148/contract.txt` |
 | CRLF | **0 / 766 파일** | `node tools/crlf-check.mjs` |
 
 ## 4. 못 본 것
