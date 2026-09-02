@@ -41,7 +41,10 @@ const JSON_OUT = process.argv.includes('--json');
 const SEED = { birth: '1993-05-21', name: '민수', ageConfirmed: '1' };
 // R6b: '#/report'(구매 리포트 아카이브 · 컴프 6h) 추가 — 시드에 구매 이력이 없으므로
 //   이 순회는 **이력 0 폴백**(안내 + 홈 링크) 경로를 검사한다(막다른 길 0 확인).
-const ROUTES = ['#/', '#/today', '#/couple', '#/people', '#/ritual', '#/settings', '#/curious', '#/report'];
+// ★0154: '#/board'(케미 보드 · 컴프 3d) 추가 — 보드가 **화면이 됐다**(대기실 아래 덧붙이기 → 라우트).
+//   ⚠️이 순회의 시드에는 **진행 중인 방이 없다** ⇒ 검사하는 것은 **방 없음 폴백**(안내 + 파티 입구 링크)이고,
+//   보드 본체는 `round-walk` 가 판을 끝까지 걸으며 본다. ★**두 자가 다른 것을 본다 — 여기 적어 둔다.**
+const ROUTES = ['#/', '#/today', '#/couple', '#/people', '#/ritual', '#/settings', '#/curious', '#/report', '#/board'];
 const NATIVE_DIALOG = /(?<![.\w])(?:window\.)?(?:alert|confirm|prompt)\s*\(/;
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 const SAFE_TAP = /복사|저장|공유|보기|확인|시작|더 보기|열기/;
@@ -59,7 +62,8 @@ const SUBJECT_GRID = {
   '#/couple': ['pair', 'link'], // 3a 친목 · 3c 소개팅 (유일한 관계 본문 표면)
   '#/curious': ['target', 'link'], // 6f 그 사람의 오늘(2인칭 관찰)
   '#/people': ['meta', 'link'], // 4c 명부 · 4d 상세
-  '#/party': ['group', 'link'], // 3d 모임 보드
+  '#/party': ['group', 'link'], // 3d 모임 대기실
+  '#/board': ['group', 'link'], // ★0154: 3d 모임 보드(대기실에서 갈라져 나온 화면) — 주어는 여럿(모임)
   '#/history': ['group', 'link'], // 지난 모임(3d 시간축 연장)
   '#/settings': ['meta', 'link'],
   '#/report': ['pair', 'link'],

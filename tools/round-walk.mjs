@@ -431,7 +431,9 @@ async function walk(browser, round, opt = {}) {
     /* ⚠️ `text=A, text=B` 는 **셀렉터 리스트가 아니다**(Playwright 는 통째로 한 문자열로 읽는다).
      *   ★네 번째 셀렉터 실수였고, 화면 스냅에 「모임 공유」가 **찍혀 있어서** 잡았다 —
      *   ⇒ **스냅을 붙인 값이 그 자리에서 났다.** 정규식 하나로 본다. */
-    const keep = await page.locator('button', { hasText: /공유|저장/ })
+    /* ⚠️★`:visible` — 위 호스트 걸음과 같은 이유다(2026-09-02 · 0154). 숨은 첫 매치에 묶이면
+     *   **보이지 않는 것을 기다리다** 「없다」로 판정한다. */
+    const keep = await page.locator('button:visible', { hasText: /공유|저장/ })
       .first().waitFor({ state: 'visible', timeout: 3000 }).then(() => true).catch(() => false);
     if (!keep) {
       stop('결과·보관', '안이어짐', '판 뒤에 남길(공유·저장) 자리가 없다');
@@ -591,6 +593,45 @@ async function walkHost(browser, round, opt = {}) {
     }
     done.push('개시');
 
+    /* ── ★개시가 **이동인가**(2026-09-02 · 지시 0154 조건 1ⓔ) ──
+     *   ★**이 하네스가 이 축을 안 봤다.** 그래서 「가득 찬 버튼을 눌렀는데 주소도 안 바뀌고
+     *   대기실이 그대로 남아 아래에 보드가 이어 붙는」 상태가 **3/3 초록**이었다(Kenny 가 눈으로 잡았다).
+     *   ⇒ 파티(보드) 판에서는 **주소가 바뀌고 대기실이 사라졌는지**를 같이 든다.
+     *   ⚠️소프트잠금(2인)은 **누르는 것이 없다** — 해금은 폴링이 한다 ⇒ 이 축의 대상이 아니다. */
+    if (!soft) {
+      /* ⚠️★**즉시 재지 않는다** — 해시를 바꾸면 라우터가 **비동기로** 다시 그린다.
+       *   첫 판은 클릭 직후 한 번만 읽었고, 부하가 걸린 전체 실행에서 **아직 안 그려진 대기실**을 보고
+       *   「전환이 아니다」로 **거짓 빨강**을 냈다(실측: 단독 실행은 통과 · 게이트 실행만 실패).
+       *   ⇒ **전환이 끝날 때까지 기다렸다가** 판정한다(상한 6초). 상한을 넘으면 그때가 진짜 결함이다. */
+      const nav = await page.waitForFunction(() => {
+        const el = document.querySelector('[data-act="shareInvite"]');
+        const waitingVisible = !!el && el.offsetParent !== null;
+        return (location.hash.startsWith('#/board') && !waitingVisible)
+          ? { hash: location.hash, waitingVisible }
+          : null;
+      }, null, { timeout: 6000 }).then((h) => h.jsonValue()).catch(async () => page.evaluate(() => ({
+        hash: location.hash,
+        waitingVisible: !!document.querySelector('[data-act="shareInvite"]')
+          && document.querySelector('[data-act="shareInvite"]').offsetParent !== null,
+      })));
+      /* ⚠️★**걸음을 새로 만들지 않는다** — `STEPS` 는 두 역할이 공유하는 7걸음이고, 게스트 판엔
+       *   이 축이 없다(게스트는 눌러서 가지 않고 **따라간다**). 여기서 8번째를 만들면
+       *   **게스트 판이 영영 7/8** 이 된다. ⇒ **개시의 성질**로 든다(같은 걸음, 더 좁은 잣대). */
+      /* ★라우트 이름을 **문자열로** 든다 — `render-coverage` 는 하네스가 **인용부호 안에** 적은
+       *   `'#/…'` 로 「그 라우트를 돈다」를 센다. 정규식 리터럴로만 적으면 **도는데 안 도는 것으로** 세어진다
+       *   (실측: 그 상태로 `render coverage` 가 `#/board` 를 「안 도는 것 1」로 냈다). */
+      const BOARD_ROUTE = '#/board';
+      if (!nav.hash.startsWith(BOARD_ROUTE)) {
+        stop('개시', '안이어짐',
+          `보드 열기가 **주소를 안 바꾼다**(지금 \`${nav.hash || '(빈 해시)'}\`) — 버튼이 「간다」를 약속하고 안 간다`);
+        return out();
+      }
+      if (nav.waitingVisible) {
+        stop('개시', '안이어짐', '주소는 바뀌었는데 **대기실이 그대로 보인다** — 전환이 아니라 덧붙이기다');
+        return out();
+      }
+    }
+
     /* ── ⑤⑥ 판·카드 ──
      *   ⚠️ 소프트잠금은 **보드 카드가 아니다** — 2인 궁합 결과(축 막대·점수)다.
      *   ★같은 걸음 이름 아래 **다른 산출물**을 센다. 그 사실을 여기 적는다. */
@@ -610,8 +651,14 @@ async function walkHost(browser, round, opt = {}) {
     if (cards < 1) { stop('카드', '안이어짐', '결과는 떴는데 내용이 0개다'); return out({ cards }); }
     done.push('카드');
 
-    /* ── ⑦ 결과·보관 ── */
-    const keep = await page.locator('button', { hasText: /공유|저장/ })
+    /* ── ⑦ 결과·보관 ──
+     *   ⚠️★**`:visible` 을 안 붙이면 숨은 첫 요소에 묶인다**(2026-09-02 · 지시 0154 실측).
+     *   `.first()` 는 **DOM 순서의 첫 매치**를 잡는다. 보드가 화면 전환이 되면서 대기실이
+     *   `hidden` 으로 남자, 그 첫 매치가 **대기실의 「초대 링크 공유」**가 됐고 영영 안 보였다.
+     *   ★그리고 그 사실이 **앞 판의 초록이 무엇이었는지**를 말해 준다 — 이 걸음은 그동안
+     *   **보드의 공유가 아니라 대기실의 초대 공유**를 잡고도 통과하고 있었다(실측: 보드에는
+     *   「공유」·「전체 공유하기」·「저장하기」×5 가 따로 있다). ⇒ 이제 **보이는 것만** 센다. */
+    const keep = await page.locator('button:visible', { hasText: /공유|저장/ })
       .first().waitFor({ state: 'visible', timeout: 4000 }).then(() => true).catch(() => false);
     if (!keep) { stop('결과·보관', '안이어짐', '판 뒤에 남길 자리가 없다'); return out({ cards }); }
     done.push('결과·보관');

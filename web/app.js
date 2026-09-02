@@ -189,6 +189,25 @@ const POLL_INTERVAL_MS = 2500;
 /** 보드 생성 최소 인원(엔진 안전 2~10). */
 const MIN_BOARD_MEMBERS = 2;
 /**
+ * ★보드 생성 계측을 **방마다 한 번**으로 묶는 문서 세션 가드(2026-09-02 · 지시 0154 조건 1).
+ * 보드가 라우트(`#/board`)가 되면서 새로고침·뒤로가기로 렌더가 반복될 수 있다 —
+ * 그때마다 `board_generate` 를 쏘면 **수가 부풀어** 판단을 흐린다. 렌더는 반복해도 계측은 한 번.
+ * ⚠️문서 세션 범위다(탭을 새로 열면 초기화된다 · 저장 0).
+ */
+const _boardGenerated = new Set();
+/**
+ * ★이 문서 세션에서 **지금 들어가 있는 방**(2026-09-02 · 지시 0154 조건 1ⓑ).
+ *
+ * 보드가 라우트가 되면서 **뒤로 가기**가 `#/party` 로 돌아온다. 그런데 `#/party` 는 활성 핸들이
+ * 있으면 [이어하기]/[새 모임] 을 먼저 묻는다(W7-1 ④ · 「암묵 재사용 금지」) — ★**방금 있던 방에서
+ * 뒤로 왔는데 다시 「이어할래?」를 묻는 것은 돌아온 게 아니다.**
+ *
+ * ⚠️★**그 규율을 끄지 않는다** — 이 표식은 **문서 세션에만** 산다(저장 0 · 리로드하면 사라진다).
+ *   즉 **새로고침·새 탭으로 들어오면 여전히 물어본다**(W7-1 이 막으려던 「암묵 재사용」은 그 자리다).
+ *   ★뒤로 가기만 곧장 대기실로 돌아온다.
+ */
+let _partyLiveRoom = null;
+/**
  * 친한친구(매운맛) 모드 **초기값** — 기본 off(안전).
  *
  * ★**게이트가 코드의 한 자리에 없으면 정책을 붙일 자리도 없다**(지시 0070 §1).
@@ -292,6 +311,9 @@ function setActiveParty(roomId, code) {
 }
 function clearActiveParty() {
   _activeParty = null;
+  // ★0154: 방을 버리면 「지금 그 방에 있다」는 표식도 같이 버린다 —
+  //   안 버리면 새 모임을 고른 뒤에도 뒤로 가기가 **죽은 방의 대기실**로 돌아간다.
+  _partyLiveRoom = null;
   try { sessionStorage.removeItem(ACTIVE_PARTY_KEY); } catch { /* 위와 같다 */ }
 }
 
@@ -5515,10 +5537,48 @@ function renderParty(roomId) {
   }
 
   armDropOff('party'); // 호스트 방 생성 흐름만: 보드 열기 도달 전 이탈 시 drop_off
+  /* ★0154 조건 1ⓑ — **보드에서 뒤로 오면 대기실이다.** 이 문서 세션에서 이미 들어가 있던 방이면
+   *   [이어하기] 를 다시 묻지 않는다(방금 그 방에 있었으니 「암묵 재사용」이 아니다).
+   *   ⚠️리로드·새 탭이면 `_partyLiveRoom` 이 없어 아래 W7-1 분기로 간다(그 규율은 그대로다). */
+  if (_partyLiveRoom && activeParty()) {
+    const wrap = el('section', 'stack--loose stack');
+    mountHostRoom(wrap, _partyLiveRoom.roomId, _partyLiveRoom.code);
+    return wrap;
+  }
   // W7-1 ④: 진행 중 활성 파티가 있으면 암묵 재사용 대신 [이어하기]/[새 모임] 명시 분기.
   // ★`activeParty()` 로 읽는다 — 리로드 뒤에는 세션에서 되살아나고, 만료면 스스로 버린다.
   if (activeParty()) return renderPartyResume();
   return renderPartyCreate();
+}
+
+/**
+ * ★★케미 보드 화면(`#/board`) — 2026-09-02 · 지시 0154 조건 1.
+ *
+ * ★**왜 라우트인가**: 앞 판은 「보드 열기」가 **대기실 아래에 DOM 을 이어 붙였다**(실측 `0155 §A-1`).
+ *   가득 찬 원형 버튼이 「간다」를 약속하는데 주소도 안 바뀌고 대기실도 그대로여서,
+ *   누른 사람은 **아무 일도 안 일어난 줄 안다**. 뒤로 가기도 공유 복귀도 갈 곳이 없었다.
+ *   ⇒ **주소가 바뀌고**(`#/board`) · **뒤로 가기가 대기실로** 돌아오고 · **그 주소로 새로고침해도** 보드가 뜬다.
+ *
+ * ⚠️**새 창이 아니다**(`window.open` 0) — 같은 앱 안에서의 전환이다.
+ * ⚠️방 손잡이는 `activeParty()`(세션)에서 읽는다 — 주소에 방 id 를 안 싣는다(위 라우터 주석).
+ *   손잡이가 없으면(다른 기기 · 세션 만료) **막다른 길을 만들지 않고** 파티 입구로 되돌린다.
+ * @returns {HTMLElement}
+ */
+function renderBoardRoute() {
+  const active = activeParty();
+  const wrap = el('section', 'stack--loose stack');
+  if (!active || !active.roomId) {
+    // 손잡이 없음 = 이 기기에 진행 중인 방이 없다. 안내 한 줄 + 파티 입구(막다른 길 금지).
+    wrap.appendChild(screenHeader(t('board.title'), 'party'));
+    wrap.appendChild(el('p', 't-body t-muted', t('party.resumeExpired')));
+    const back = el('a', 'btn btn--primary btn--block tap', t('party.title'));
+    back.href = '#/party';
+    wrap.appendChild(back);
+    return wrap;
+  }
+  // 대기실과 같은 마운트를 쓰되 **바로 연다** — 첫 폴링으로 로스터를 받는 순간 보드가 뜬다.
+  mountHostRoom(wrap, active.roomId, active.code, { openImmediately: true });
+  return wrap;
 }
 
 /**
@@ -5804,7 +5864,9 @@ function renderPartyCreate() {
  * @param {string} roomId
  * @param {string} code 6자리 참여 코드
  */
-function mountHostRoom(slot, roomId, code) {
+function mountHostRoom(slot, roomId, code, opts = {}) {
+  // ★0154: 이 문서 세션이 「지금 이 방에 있다」는 표식(뒤로 가기가 대기실로 돌아오게 · 저장 0).
+  _partyLiveRoom = { roomId, code };
   // R3(6b 재설계) — 컴프 room-waiting 대기실 셸(모듈)로 렌더. 폴링·보드열기·저장 로직은 불변,
   //   셸만 애드혹 el() 구성 → 컴프충실 모듈 배선으로 교체. 반응 영역(로스터·카운트·소환)은
   //   폴링이 roomWaiting.update()로 갱신, spicy 토글은 setSpicy()로 상태 반영.
@@ -5849,7 +5911,12 @@ function mountHostRoom(slot, roomId, code) {
         roomWaiting.setSpicy(spicyOn);
         setRoomFlags({ roomId, closeFriends: spicyOn }).catch(() => {});
       },
-      onOpenBoard: () => openBoard(),
+      /* ★★2026-09-02(지시 0154 조건 1) — **버튼은 이동만 한다.**
+       *   앞 판은 이 자리에서 `openBoard()` 를 불러 **대기실 아래에 보드를 이어 붙였다** —
+       *   가득 찬 원형 버튼이 「간다」를 약속하는데 주소도 안 바뀌고 위쪽도 그대로였다.
+       *   ⇒ 이제 **라우트를 바꾼다**(`#/board`). 그리는 것은 그 라우트가 한다 —
+       *   ★그래야 **뒤로 가기가 대기실로 돌아오고**, 그 주소로 **새로고침해도 보드가 뜬다**. */
+      onOpenBoard: () => { location.hash = '#/board'; },
       // FP-V2 소환: 첫 멤버(host)를 Person 파생해 최고 케미 유형 소환 카드 공유(host birth 있을 때만 노출).
       onSummon: () => {
         const first = latestRoom.members && latestRoom.members[0];
@@ -5896,6 +5963,10 @@ function mountHostRoom(slot, roomId, code) {
         roomWaiting.openBtn.disabled = !enough;
         openNote.hidden = enough;
       }
+      /* ★2026-09-02(0154 조건 1ⓒ) — **보드 주소로 바로 들어온 경우**(새로고침·앞으로가기·공유 복귀).
+       *   로스터를 한 번 받아야 보드를 계산할 수 있으므로 **첫 폴링 결과에서** 연다.
+       *   ⚠️인원이 모자라면 안 연다 — 대기실이 그대로 보이고 그게 정직하다(막다른 길 아님). */
+      if (opts.openImmediately && !boardOpen && enough) openBoard();
     },
     // 폴링 throw(오프라인/불안정망) N회 연속 → 안내 배너(폴러는 백오프하며 계속 재시도).
     onError: (_err, failCount) => {
@@ -5911,7 +5982,17 @@ function mountHostRoom(slot, roomId, code) {
     handle.stop(); // reveal 시 폴링 정지(로스터 확정).
     roomWaiting.openBtn.disabled = true;
     openNote.hidden = true;
-    trackBoardGenerate(latestRoom.members.length);
+    /* ★2026-09-02(0154 조건 1ⓑ) — **화면 전환이다.** 대기실을 남겨 두지 않는다.
+     *   주소(`#/board`)가 위쪽을 대신 기억하고, 뒤로 가기가 그리로 돌아온다. */
+    moduleHost.hidden = true;
+    openNote.hidden = true;
+    /* ★계측은 **방마다 한 번**(0154). 라우트가 그리는 구조라 새로고침·뒤로가기로 이 함수가
+     *   다시 돌 수 있는데, 그때마다 이벤트를 쏘면 **보드 생성 수가 부풀어** 오른다.
+     *   ⚠️문서 세션 단위 가드다 — 탭을 새로 열면 다시 한 번 쏜다(그건 다른 세션이다). */
+    if (!_boardGenerated.has(roomId)) {
+      _boardGenerated.add(roomId);
+      trackBoardGenerate(latestRoom.members.length);
+    }
     markCoreComplete(); // 보드 열기 도달 → drop_off 해제
 
     // 보드 열기 직전 closeFriends 최종 동기화(토글 change 를 놓친 경우 대비) →
@@ -7892,6 +7973,11 @@ function resolve(hash) {
       return () => renderCurious(q);
     case 'party':
       return () => renderParty(seg[1]); // :id (옵션)
+    /* ★★2026-09-02(지시 0154 조건 1) — **케미 보드는 화면이다.**
+     *   방 id 를 주소에 안 싣는다: `#/party/:id` 는 **게스트 합류 리다이렉트**라 충돌하고,
+     *   호스트의 방 손잡이는 이미 `activeParty()`(세션)가 든다. ⇒ 주소는 `#/board` 하나. */
+    case 'board':
+      return () => renderBoardRoute();
     case 'share':
       return () => renderShare();
     case 'people':

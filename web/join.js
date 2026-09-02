@@ -436,9 +436,34 @@ function renderJoinedParty(root, roomId) {
         count: (latestRoom.members || []).length,
         waiting: !boardOpen,
       },
-      { onOpenBoard: openBoard, onAppBridge: appBridge }
+      { onOpenBoard: goToBoard, onAppBridge: appBridge }
     );
   };
+
+  /* ★★2026-09-02(지시 0154 조건 1) — **게스트도 「간다」를 지킨다.**
+   *   `join.html` 은 라우터가 없다(문서 하나) — 그래서 **해시로 화면을 가른다**:
+   *   `#board` = 보드 · 없음 = 대기실. 주소가 바뀌므로 **뒤로 가기가 대기실로** 돌아오고,
+   *   그 주소로 **새로고침해도** 보드가 뜬다(합류 상태는 세션 memberId 로 살아 있다).
+   *   ⚠️★**자동 추종을 안 깬다**(조건 1ⓓ) — 폴링이 `openedAt` 을 보면 **같은 함수**를 부른다.
+   *     즉 「호스트가 열면 게스트가 스스로 따라온다」는 그대로고, **경로만 해시를 지난다.** */
+  const goToBoard = () => {
+    if (latestRoom.members.length < MIN_BOARD_MEMBERS) return;
+    if (location.hash === '#board') openBoard(); // 이미 그 주소면 해시 이벤트가 안 온다
+    else location.hash = '#board';
+  };
+
+  /** 대기실로 되돌리기(뒤로 가기) — 보드를 지우지 않고 **숨긴다**(다시 앞으로 가면 그대로). */
+  const showWaiting = () => {
+    moduleEl.hidden = false;
+    boardSlot.hidden = true;
+    shareSlot.hidden = true;
+  };
+
+  const onHashChange = () => {
+    if (location.hash === '#board') openBoard();
+    else if (boardOpen) showWaiting();
+  };
+  if (typeof window !== 'undefined') window.addEventListener('hashchange', onHashChange);
 
   stopGuestPoll();
   _guestPoll = startPolling(() => getRoom(roomId), {
@@ -470,6 +495,11 @@ function renderJoinedParty(root, roomId) {
        *   · **있으면** 다음 폴링 한 주기 안에 `openBoard()` 가 스스로 돈다.
        *   ★상수(12초)가 아니라 **폴링 주기**가 판정한다 — 기다림을 늘려서 초록을 만들지 않는다. */
       if (!boardOpen && room.openedAt && latestRoom.members.length >= MIN_BOARD_MEMBERS) {
+        goToBoard(); // ★0154: 같은 자동 추종 · 경로만 해시를 지난다(뒤로 가기가 살아 있게)
+      }
+      /* ★0154 조건 1ⓒ — **보드 주소로 바로 들어온 경우**(새로고침·공유 복귀).
+       *   로스터를 한 번 받아야 계산할 수 있으므로 첫 폴링 결과에서 연다. */
+      if (!boardOpen && location.hash === '#board' && latestRoom.members.length >= MIN_BOARD_MEMBERS) {
         openBoard();
       }
     },
@@ -481,9 +511,19 @@ function renderJoinedParty(root, roomId) {
 
   async function openBoard() {
     if (latestRoom.members.length < MIN_BOARD_MEMBERS) return;
+    if (boardOpen) { // 이미 계산해 뒀다 — 앞으로 가기/재진입이면 **다시 보여 주기만** 한다
+      moduleEl.hidden = true;
+      boardSlot.hidden = false;
+      shareSlot.hidden = false;
+      return;
+    }
     boardOpen = true;
     stopGuestPoll(); // reveal 시 폴링 정지(로스터 확정).
     renderWaiting(); // 펄스 행 제거(waiting=false) · 로스터 확정 반영.
+    /* ★0154 조건 1ⓑ — **전환이다.** 대기실을 아래에 남겨 두지 않는다(주소가 그 자리를 기억한다). */
+    moduleEl.hidden = true;
+    boardSlot.hidden = false;
+    shareSlot.hidden = false;
     trackBoardGenerate(latestRoom.members.length);
 
     const pack = await loadEnginePack(getLanguage());
