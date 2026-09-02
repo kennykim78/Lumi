@@ -11,6 +11,7 @@
     "premiumEnabled": false,
     "spicyDefault": false,
     "lunarCalendar": false,
-    "installPrompt": true
+    "installPrompt": true,
+    "discoveryWhyEnabled": false
   }
 }

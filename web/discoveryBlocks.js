@@ -25,6 +25,7 @@ import { hashSeed } from '../engine/seed.js';
 import { dayElement } from '../engine/element.js';
 import { buildWhyFold, buildTomorrowNote, buildRecentNote, applyAnchor } from './ui/discovery.js';
 import { tomorrowOf } from './dateUtil.js';
+import { flag } from './flags.js'; // 0148 조건 4: 표면 노출 스위치(코드 기본 true · 국가 설정이 끈다)
 
 /** 슬롯 토큰 → 해소값 키(계획 §7 — 값의 유일 출처는 엔진 출력. 웹 파생 수식 금지). */
 const SLOT_TOKENS = ['ELEMENT', 'HOUR', 'PERSONAL_DAY', 'ZODIAC', 'DIRECTION'];
@@ -138,6 +139,14 @@ function onlyPool(pack, source, variant) {
  * @returns {HTMLElement|null} <details> 또는 null(팩·풀 부재 = graceful 생략)
  */
 export function whyFoldFor({ pack, source, seedKey, slots = {}, variant = null } = {}) {
+  /* ★★2026-09-02(지시 0148 조건 4ⓐ) — **표면에서 끄는 한 곳.** 여기 하나로 6 표면이 같이 사라진다
+   *   (app.js 5 · join.js 1). ⛔**걷어내지 않았다** — 코드·콘텐츠(160셀)·테스트는 그대로 있고,
+   *   되돌리기는 `locale/{kr,vn}/config.json` 의 `discoveryWhyEnabled` 를 true 로 되돌리는 것뿐이다.
+   *   ⚠️코드 기본값은 여전히 true 라 **유닛은 이 게이트를 지나 그대로 돈다**(플래그 로드 전 = 기본값).
+   *   끈 이유는 실측이다 — `_workspace/0148/slot-injection.txt`: why 풀 **160셀 중 슬롯 5셀(3.1%)** ·
+   *   근거 소스 10 중 **8은 어떤 시드에서도 엔진 값을 못 보여 준다**(판 단위 주입률 7.5~12.5%).
+   *   ★**근거를 대는 블록이 근거를 못 대고 있었다.** */
+  if (!flag('discoveryWhyEnabled')) return null;
   const why = pack && pack.why ? pack.why[source] : null;
   if (!why) return null;
   // 변형 풀 → 없거나 비면 base(위 계약). 역할(saw/read)별로 따로 판정한다 —

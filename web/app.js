@@ -15,7 +15,7 @@ import {
   isSpicyOptedOut,
   setSpicyOptOut,
 } from './settingsStore.js';
-import { loadFlags, flag } from './flags.js';
+import { loadFlags, flag, applyFlagOverrides } from './flags.js';
 import {
   trackSessionStart,
   // (아래 installErrorReporting 은 별도 모듈 — 계측 사전 이벤트 하나만 쓴다)
@@ -7949,6 +7949,10 @@ function mountViewportNotice() {
 export async function boot() {
   await initI18n(); // navigator.language 자동 감지
   await loadFlags(getCountry()); // O1: country 기능 플래그 1회 로드·캐시(실패=안전 기본값)
+  /* ★2026-09-02(지시 0148 조건 2) — **테스트 전용 스위치**. `?test=premium` 이면 이 브라우저에서만
+   *   유료 리포트 화면이 열린다(`?test=off` 로 해제). ⚠️`locale/kr/config.json` 은 **안 건드린다** —
+   *   그 파일은 배포되고, 켠 채로 오픈되면 결제 퍼널이 실사용자에게 산다. 나가는 것은 게이트가 문다. */
+  applyFlagOverrides(typeof location !== 'undefined' ? location.search : '');
   document.documentElement.lang = getLanguage();
   mountViewportNotice(); // W8-1: 넓은 뷰포트 안내(모바일 미노출)
   const savedCount = listPeople().length;

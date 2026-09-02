@@ -23,6 +23,8 @@ import { TRENDS } from './recentMemory.js';
 import { hashSeed } from '../engine/seed.js';
 import { shiftDate } from './dateUtil.js';
 import { dayElement } from '../engine/element.js';
+// 0148 조건 4: 표면 노출 스위치를 이 유닛이 직접 흔든다(기본 true 라 나머지 테스트는 무영향).
+import { _resetFlags, _setFlagsForTest } from './flags.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -525,4 +527,31 @@ test('★모임 보드(3d)는 앵커 미적용 — join.js 가 anchorIn 을 쓰�
 test('불변 #2 — discoveryBlocks.js 소스에 한글 리터럴 0(문자열은 전부 t()/팩)', () => {
   const src = read('web/discoveryBlocks.js').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
   assert.ok(!/[가-힣]/.test(src), '주석 밖에 한글 리터럴이 있다');
+});
+
+/* ── 0148 조건 4: 표면에서 끄되 걷어내지 않는다 ─────────────────────────────────
+ * ★**잠그는 것은 「꺼진다」가 아니라 「한 곳으로 꺼진다」다.** 여섯 표면이 이 함수 하나를 지나므로
+ *   여기서 null 이면 전 표면이 같이 사라진다. 콘텐츠·테스트·코드는 남아 있어야 한다(되돌릴 수 있게).
+ */
+test('0148 ★플래그가 꺼지면 whyFoldFor 는 어떤 소스에서도 null(6표면 동시 소등)', () => {
+  const pack = KO;
+  _resetFlags();
+  _setFlagsForTest({ discoveryWhyEnabled: false });
+  for (const source of REASON_SOURCES) {
+    const node = whyFoldFor({ pack, source, seedKey: '1990-01-01:2026-09-02', slots: { ELEMENT: '나무' } });
+    assert.equal(node, null, `${source} 에서 접기가 살아 있다`);
+  }
+  // 되돌리면 그대로 돌아온다 — 걷어낸 것이 아니라 끈 것이다.
+  _setFlagsForTest({ discoveryWhyEnabled: true });
+  const back = whyFoldFor({ pack, source: 'element', seedKey: '1990-01-01:2026-09-02', slots: { ELEMENT: '나무' } });
+  assert.ok(back, '★플래그를 되돌렸는데 안 돌아온다 — 그건 끈 게 아니라 지운 것이다');
+  _resetFlags();
+});
+
+test('0148 ★같은 플래그가 내일 예고·최근 기억까지 끄지는 않는다(끈 범위가 좁다)', () => {
+  const pack = KO;
+  _resetFlags();
+  _setFlagsForTest({ discoveryWhyEnabled: false });
+  assert.ok(tomorrowNoteFor({ pack, date: '2026-09-02' }), '내일 예고는 이 스위치의 대상이 아니다');
+  _resetFlags();
 });

@@ -32,5 +32,20 @@ case "$body" in
   *)                     fail "room.php create 실패 → ${body:-<empty>}" ;;
 esac
 
+# 3) ★★**브라우저가 그 200 을 쓸 수 있나** — CORS(2026-09-02 · 지시 0148 조건 1).
+#    왜 생겼나: 위 두 검사는 **Origin 없이** 부른다(curl). 그래서 `Access-Control-Allow-Origin` 이
+#    한 번도 안 나가는 동안에도 **15분마다 초록**이었다 — 그 사이 Vercel 프론트는 방 생성·저장·
+#    리포트가 **전부** 죽어 있었고 Kenny 가 화면으로 발견했다.
+#    ★**서버가 답한다 ≠ 브라우저가 쓸 수 있다.** 이 검사가 그 둘을 가른다.
+#    ⚠️ 이 검사가 보는 것은 **헤더 한 줄**이다(실제 fetch·프리플라이트 캐시·쿠키는 안 본다).
+ORIGIN="${LUMI_WEB_ORIGIN:-https://lumi-three-pi.vercel.app}"
+hdr=$(curl -s -i -X OPTIONS -H "Origin: $ORIGIN" -H 'Access-Control-Request-Method: POST' \
+  -H 'Access-Control-Request-Headers: content-type' "$API/room.php" 2>/dev/null | tr -d '\r')
+case "$hdr" in
+  *"Access-Control-Allow-Origin: $ORIGIN"*) pass "CORS preflight → ACAO ($ORIGIN)" ;;
+  *"Access-Control-Allow-Origin"*)          fail "CORS ACAO 가 다른 Origin 을 돌려준다 — 화이트리스트 확인" ;;
+  *)  fail "CORS ACAO 없음 — 브라우저에서 **전 api 가 차단**된다(서버 config 의 cors_allowed_origins 확인)" ;;
+esac
+
 [ "$FAIL" = "0" ] && echo "✓ smoke OK ($BASE)" || echo "✗ smoke FAILED ($BASE)"
 exit "$FAIL"

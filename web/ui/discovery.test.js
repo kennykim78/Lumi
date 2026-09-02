@@ -345,24 +345,20 @@ test('buildRecentNote — 정식화(comp-pending 제거) · 뮤트 보조 카드
   assert.equal(byClass(node, 'recent-note__text')[0]._text, '[RECENT]');
 });
 
-test('buildRecentNote — 12a: samples≥1 이면 (과거+오늘) 점 · 오늘만 강조 · 창 7 상한', () => {
-  const n3 = buildRecentNote({ text: '[R]', samples: 3 });
-  const dots3 = byClass(n3, 'recent-note__dot');
-  assert.equal(dots3.length, 4, 'samples 3 → 과거 3 + 오늘 1 = 4 점');
-  assert.equal(byClass(n3, 'recent-note__dot--today').length, 1, '오늘 점 1개만 강조');
-  assert.ok(dots3[dots3.length - 1].classList.contains('recent-note__dot--today'), '마지막이 오늘');
-  // 창 상한 7
-  const nBig = buildRecentNote({ text: '[R]', samples: 20 });
-  assert.equal(byClass(nBig, 'recent-note__dot').length, 7, '창 7 상한');
-  // 점은 장식(값·기간 미노출) → aria-hidden
-  assert.equal(byClass(n3, 'recent-note__dots')[0].getAttribute('aria-hidden'), 'true');
-});
-
-test('buildRecentNote — 12b: samples 0/미지정이면 점 없음(미니 변형)', () => {
-  const n0 = buildRecentNote({ text: '[R]', samples: 0 });
-  assert.equal(byClass(n0, 'recent-note__dot').length, 0, 'samples 0 → 점 없음');
-  const nU = buildRecentNote({ text: '[R]' });
-  assert.equal(byClass(nU, 'recent-note__dot').length, 0, '미지정 → 점 없음');
+/* ★2026-09-02(지시 0148 조건 3) — 위 두 테스트를 이 하나로 바꿨다.
+   **옛 검사가 지키던 것**: 점 개수 = 과거+오늘 · 오늘만 강조 · 창 7 상한 · `aria-hidden` 장식.
+   전부 「점을 그린다면 이렇게 그려라」였다 — 점 자체가 사라졌으니 그 계약은 대상이 없다.
+   ⇒ 끄지 않고 **반대 방향으로 다시 세운다**: 어떤 samples 값에도 점이 **다시 생기지 않는다.**
+   (samples 는 계약 보존용으로 계속 받는다 — 받되 안 그린다.) */
+test('buildRecentNote — 점 표시 없음(0148: 캐러셀로 오독돼 제거) · samples 무관', () => {
+  for (const samples of [0, 1, 3, 7, 20, undefined]) {
+    const n = buildRecentNote({ text: '[R]', samples });
+    assert.equal(byClass(n, 'recent-note__dot').length, 0, `samples ${samples} → 점 0`);
+    assert.equal(byClass(n, 'recent-note__dots').length, 0, `samples ${samples} → 점 묶음 0`);
+    // 문장·카드는 그대로여야 한다(지운 것은 표시뿐).
+    assert.equal(byClass(n, 'recent-note__card').length, 1);
+    assert.equal(byClass(n, 'recent-note__text')[0]._text, '[R]');
+  }
 });
 
 test('buildRecentNote — 빈 텍스트면 null(graceful)', () => {

@@ -37,7 +37,92 @@ const DEFAULT_FLAGS = Object.freeze({
   spicyDefault: false,
   lunarCalendar: false,
   installPrompt: true,
+  /* ★2026-09-02(지시 0148 조건 4) — 「왜 이렇게 나왔나요」 접기 노출.
+   * 코드 기본은 **true**(회귀 0 · 유닛 43곳이 이 함수를 직접 부른다). **끄는 것은 국가 설정**이다
+   * (`locale/kr`·`locale/vn` = false) — `premiumEnabled` 와 정확히 같은 형태.
+   * ⚠️끄는 이유는 「값이 없어서」다: 실측(_workspace/0148/slot-*.txt) — why 풀 160셀 중 슬롯을 쓰는
+   * 셀이 **5개(3.1%)** 뿐이고, 근거 소스 10 중 **8은 어떤 시드에서도 값을 못 보여 준다.**
+   * 코드·콘텐츠·테스트는 남긴다(되돌리기 = 이 키를 true 로). */
+  discoveryWhyEnabled: true,
 });
+
+/**
+ * ★테스트 전용 오버라이드 저장 키(브라우저 1대에만 사는 값).
+ * 서버·저장소·GA4 어디에도 안 나간다. `?test=` 쿼리로만 켜고 끈다.
+ */
+const OVERRIDE_KEY = 'lumi:flagOverrides';
+
+/**
+ * `?test=` 별칭 → 플래그 이름. **별칭만 받는다**(임의 플래그를 URL 로 못 켜게).
+ * 지금 여는 것은 하나뿐이다 — 테스트 기간의 유료 리포트 **화면 도달**.
+ */
+const TEST_ALIASES = Object.freeze({ premium: 'premiumEnabled' });
+
+/** 세션 오버라이드 캐시(localStorage 미가용 시에도 이 판은 산다). */
+let _overrides = null;
+
+/** localStorage 에서 오버라이드를 1회 읽어 캐시. 실패는 무음(빈 오버라이드). */
+function overrides() {
+  if (_overrides) return _overrides;
+  _overrides = {};
+  try {
+    const raw = typeof localStorage !== 'undefined' && localStorage.getItem(OVERRIDE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && typeof parsed === 'object') {
+      for (const k of Object.keys(DEFAULT_FLAGS)) {
+        if (typeof parsed[k] === 'boolean') _overrides[k] = parsed[k];
+      }
+    }
+  } catch {
+    /* private mode·quota·손상된 값 → 오버라이드 없음(안전측) */
+  }
+  return _overrides;
+}
+
+/**
+ * ★★**테스트 전용 스위치**(지시 0148 조건 2) — Kenny 가 **자기 브라우저에서** 켠다.
+ *
+ *   켜기 : `…/public/index.html?test=premium`  (한 번만 열면 이 브라우저에 남는다)
+ *   끄기 : `…/public/index.html?test=off`
+ *
+ * ⚠️★**`locale/kr/config.json` 은 손대지 않는다** — 그 파일은 **배포되고**, 켠 채로 오픈되면
+ *   결제 퍼널이 실사용자에게 산다(GA4 과금 계열 발화 12곳 · `0139` 실측). 그래서 **켜는 자리와
+ *   나가는 자리를 갈랐다**: 켜는 것은 브라우저 1대, 나가는 것은 게이트가 문다
+ *   (`qa-gate` 의 `open1 flags` — 로케일 config 가 `premiumEnabled:true` 면 FAIL).
+ *
+ * @param {string} [search] `location.search`(없으면 아무것도 안 한다)
+ * @returns {Record<string,boolean>} 적용된 오버라이드(빈 객체 = 없음)
+ */
+export function applyFlagOverrides(search = '') {
+  const s = String(search || '');
+  if (!s) return { ...overrides() };
+  let value = '';
+  try {
+    value = new URLSearchParams(s.startsWith('?') ? s.slice(1) : s).get('test') || '';
+  } catch {
+    return { ...overrides() };
+  }
+  if (!value) return { ...overrides() };
+  const next = { ...overrides() };
+  if (value === 'off') {
+    for (const k of Object.keys(next)) delete next[k];
+  } else {
+    for (const token of value.split(',')) {
+      const name = TEST_ALIASES[token.trim()];
+      if (name) next[name] = true;
+    }
+  }
+  _overrides = next;
+  try {
+    if (typeof localStorage !== 'undefined') {
+      if (Object.keys(next).length) localStorage.setItem(OVERRIDE_KEY, JSON.stringify(next));
+      else localStorage.removeItem(OVERRIDE_KEY);
+    }
+  } catch {
+    /* 저장 실패해도 이 판은 켜진 채로 동작(다음 판엔 원래대로) */
+  }
+  return { ...next };
+}
 
 /** 현재 유효 플래그(로드 전엔 기본값 사본). */
 let _flags = { ...DEFAULT_FLAGS };
@@ -100,15 +185,36 @@ export async function loadFlags(country) {
  * @returns {boolean}
  */
 export function flag(name) {
+  // ★테스트 오버라이드가 이긴다(브라우저 1대 · `?test=` 로만 들어온다).
+  const ov = overrides();
+  if (Object.prototype.hasOwnProperty.call(ov, name)) return ov[name];
   if (Object.prototype.hasOwnProperty.call(_flags, name)) return _flags[name];
   if (Object.prototype.hasOwnProperty.call(DEFAULT_FLAGS, name)) return DEFAULT_FLAGS[name];
   return false;
 }
 
-/** 테스트 전용 — 캐시를 기본값으로 되돌린다(로드 상태 초기화). */
+/** 테스트 전용 — 캐시를 기본값으로 되돌린다(로드 상태·오버라이드 초기화). */
 export function _resetFlags() {
   _flags = { ...DEFAULT_FLAGS };
   _loaded = false;
+  _overrides = null;
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.removeItem(OVERRIDE_KEY);
+  } catch {
+    /* 미가용 → 캐시만 비운다 */
+  }
+}
+
+/**
+ * 테스트 전용 — `loadFlags` 없이 국가 설정값을 캐시에 앉힌다(fetch 미사용).
+ * 이게 없으면 「설정은 false 인데 오버라이드가 이긴다」를 **잴 방법이 없다**(파일 fetch 가 테스트에서 죽는다).
+ * @param {object} features locale config 의 features 블록
+ * @returns {object} 적용된 플래그
+ */
+export function _setFlagsForTest(features) {
+  _flags = parseFeatures({ features });
+  _loaded = true;
+  return { ..._flags };
 }
 
 /** 테스트/디버그 — loadFlags 완료 여부. @returns {boolean} */

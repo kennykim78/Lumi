@@ -819,6 +819,38 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
   } catch (e) { add("FAIL", "release gate", `확인 불가: ${e.message}`); }
 }
 
+// 7-e-2. ★★**켜진 채 나가는 걸 막는다**(2026-09-02 · 지시 0148 조건 2ⓒ).
+//   ⚠️**끄는 검사가 아니다** — 「지금 꺼져 있나」가 아니라 「배포되는 파일에 켜진 채 남아 있나」를 본다.
+//   근거: 테스트 기간에 유료 리포트를 열어야 하는데, 그걸 `locale/*/config.json` 에서 켜면
+//   **그 파일이 배포된다** → 오픈일에 검증 안 된 결제 퍼널이 실사용자에게 산다(GA4 과금 발화 12곳 · 0139).
+//   ⇒ 켜는 자리는 **브라우저 1대**(`?test=premium` · web/flags.js `applyFlagOverrides`)로 옮기고,
+//     설정 파일은 이 검사가 문다. 오픈 뒤 과금이 범위에 들어오면 **이 검사부터 고쳐야** 한다(의도).
+{
+  try {
+    const OFF_AT_OPEN1 = ["premiumEnabled"]; // 1차 오픈 시점에 false 여야 하는 것(과금 = 범위 밖)
+    const dirs = ["kr", "vn"];
+    const bad = [];
+    const seen = [];
+    for (const d of dirs) {
+      const p = join(ROOT, "locale", d, "config.json");
+      if (!existsSync(p)) { bad.push(`${d}: config.json 없음`); continue; }
+      const f = (JSON.parse(readFileSync(p, "utf8")).features) || {};
+      for (const k of OFF_AT_OPEN1) {
+        if (f[k] === true) bad.push(`${d}.${k}=true`);
+        else if (typeof f[k] !== "boolean") bad.push(`${d}.${k} 누락(기본값 true 로 떨어진다)`);
+      }
+      seen.push(`${d}(premium ${f.premiumEnabled} · why ${f.discoveryWhyEnabled})`);
+    }
+    const src = readFileSync(join(ROOT, "web", "flags.js"), "utf8");
+    const hasSeam = /export function applyFlagOverrides/.test(src) && /TEST_ALIASES/.test(src);
+    add(bad.length || !hasSeam ? "FAIL" : "PASS", "open1 flags",
+      `배포되는 국가 설정 ${seen.join(" · ")}`
+      + ` · **켜진 채 나가는 것 ${bad.length}**${bad.length ? ` → ${bad.join(", ")}` : ""}`
+      + ` · 테스트 스위치 ${hasSeam ? "있다(`?test=premium` · 브라우저 1대)" : "**없다**(켤 방법이 없으면 설정 파일을 켜게 된다)"}`
+      + " — ⚠️**이 검사가 보는 것은 설정 파일뿐이다**(실렌더·서버 결제 경로는 안 본다)");
+  } catch (e) { add("FAIL", "open1 flags", `확인 불가: ${e.message}`); }
+}
+
 // 7-c. 실렌더 대상 N — **검사가 밟는 경로 ≠ 사용자가 밟는 경로**(형태 기반 표 ⑳).
 //   근거: `formHost is not defined` 가 유닛·게이트 전부 초록인 채로 화면을 죽였다(실렌더로만 잡힘).
 //   처방은 있었는데 **커버리지가 조용히 줄 수 있다** — 새 화면을 하네스 경로에 안 넣으면 아무도 모른다.

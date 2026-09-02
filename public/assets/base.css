@@ -3846,22 +3846,9 @@ body.has-tabbar .install-banner {
   color: var(--color-text-muted);
   line-height: 1.6;
 }
-.recent-note__dots {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.recent-note__dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--color-border);
-}
-.recent-note__dot--today {
-  width: 6px;
-  height: 6px;
-  background: var(--color-primary);
-}
+/* ★2026-09-02(지시 0148 조건 3) — `.recent-note__dots`/`__dot`/`__dot--today` 삭제.
+   점 여덟 개가 캐러셀로 읽혀 실사용에서 밀렸다(넘길 것이 없는데 넘길 수 있다고 약속했다).
+   ⚠️`.tomorrow-note__dot` 은 **다른 기호**(한 개짜리 말머리)라 남아 있다 — 판정은 감독 몫. */
 
 /* 컴프 11d: 결과 최하단 마침표 톤 카드(도트 + 뮤트 1줄) — CTA 아님(링크·버튼 없음). */
 .tomorrow-note {

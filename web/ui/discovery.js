@@ -24,9 +24,6 @@
 /** 앵커가 이미 적용된 요소 표식(중복 적용 방지 · 재렌더 안전). */
 const ANCHORED_FLAG = 'anchored';
 
-/** C4 최근 흐름 점 표시 최대 개수(컴프 turn-12: 7일 = 과거 6 + 오늘 1). */
-const RECENT_DOT_WINDOW = 7;
-
 /** DOM 부재(노드 테스트 등)에서도 throw 하지 않도록. @returns {boolean} */
 function hasDocument() {
   return typeof document !== 'undefined' && typeof document.createElement === 'function';
@@ -260,14 +257,13 @@ export function buildTomorrowNote({ text = '' } = {}) {
  * (색·아이콘으로 등급을 암시하지 않는다 · 색 단독 의미전달 금지).
  *
  * 컴프 turn-12(12a/12b): 뮤트 배경 보조 카드(`--color-surface-sunken`) + 13.5px 관찰 1줄.
- *   `samples`≥1 이면 12a(아주 작은 점 표시 — 오늘만 진하게·나머지 톤다운·기간 라벨 없음),
- *   0/미지정이면 12b(도트 1개 미니). 점은 **표시 전용**(W-C recentMemory 가 계산한 표본 수만 사용,
- *   값·점수·기간 미노출 — 감시 톤 금지·데이터 리포트 아님).
+ *   ⚠️★**점 표시는 2026-09-02(지시 0148 조건 3)에 지웠다** — 컴프에는 있었고 우리는 그대로 그렸는데,
+ *   실사용에서 **밀렸다**(점 = 캐러셀 기호 = 「넘길 수 있다」는 약속). 남은 것은 카드 + 한 줄뿐이다.
  *
  * @param {object} opts
  * @param {string} opts.text 문장 1줄(content/{locale}/discovery.json `recent.<trend>` 셀)
  * @param {string} [opts.trend] 'rising'|'steady'|'falling' — data-trend 로만 기록(비노출)
- * @param {number} [opts.samples] 과거 표본 수(W-C recentTrend().samples) — 점 개수 결정(표시 전용)
+ * @param {number} [opts.samples] 과거 표본 수(W-C recentTrend().samples) — ★표시에 쓰지 않는다(계약 보존용)
  * @returns {HTMLElement|null} 블록 또는 null(DOM 부재·빈 텍스트)
  */
 export function buildRecentNote({ text = '', trend = '', samples = 0 } = {}) {
@@ -276,18 +272,11 @@ export function buildRecentNote({ text = '', trend = '', samples = 0 } = {}) {
   if (trend) wrap.dataset.trend = trend;
   const card = elm('div', 'recent-note__card');
   card.appendChild(elm('p', 'recent-note__text t-caption', text));
-  // 점 표시(12a) — 표본이 있으면 (과거+오늘) 점, 최대 창(7). 오늘만 진하게(위치로 구분·색 단독 의미전달 아님).
-  const dotCount = Math.min(RECENT_DOT_WINDOW, Math.max(0, Math.floor(samples)) + 1);
-  if (dotCount >= 2) {
-    const dots = elm('div', 'recent-note__dots');
-    // 점은 장식 — 스크린리더 비노출(값/기간 정보 없음).
-    dots.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < dotCount; i += 1) {
-      const isToday = i === dotCount - 1;
-      dots.appendChild(elm('span', `recent-note__dot${isToday ? ' recent-note__dot--today' : ''}`));
-    }
-    card.appendChild(dots);
-  }
+  // ★2026-09-02(지시 0148 조건 3) — **점 표시(12a)를 지웠다.** 실사용에서 Kenny 가 점 여덟 개를
+  //   **밀었다**: 점은 캐러셀의 기호라 「넘길 수 있다」를 약속하는데 여기엔 넘길 것이 없었다.
+  //   담고 있던 정보량도 「최근 며칠」 하나뿐이고 `aria-hidden` 이라 스크린리더엔 애초에 없었다.
+  //   ⇒ 표시만 제거한다(문장·trend·samples 계약과 recentMemory 계산은 그대로).
+  //   `samples` 는 계약을 깨지 않으려고 받기만 한다 — 표시에 쓰지 않는다.
   wrap.appendChild(card);
   return wrap;
 }
