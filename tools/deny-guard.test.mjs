@@ -204,8 +204,14 @@ function lockedRepoFiles() {
   return out;
 }
 
+/* ⚠️★**표본 못이 세 번째로 낡았다**(2026-09-02 · 지시 `0150`). 이 목록은 **손으로 적은 표본**이고,
+ *   감독이 여는 파일이 바뀌면 그때마다 어긋난다 — `G8` 이 이미 두 번 그렇게 빨개졌고(위 주석),
+ *   그때는 **열리는 쪽** 표본만 저장소에서 파생하도록 고쳤다. **막히는 쪽은 손으로 남아 있었다.**
+ *   이번에 `0150` 이 `api/db.php` 를 열어야 해서 그 한 줄을 **`api/room.php` 로 바꾼다.**
+ *   ★**목록의 성격은 안 바뀐다** — 「예외 표 밖은 늘 막힌다」를 드는 표본이고, 표본 수도 그대로 7이다.
+ *   ★**`api/db.php` 는 `0150` 예외가 닫히는 순간 이 목록으로 돌아온다**(그때 같이 되돌린다). */
 const NEVER_OPEN = Object.freeze([
-  'api/report.php', 'api/save.php', 'api/db.php',
+  'api/report.php', 'api/save.php', 'api/room.php',
   'sql/schema.sql', 'sql/apply-migrations.sh', 'web/poller.js',
   'content/ko/legal.json',
 ]);

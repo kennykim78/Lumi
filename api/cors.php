@@ -26,25 +26,22 @@ const CORS_BASELINE_ORIGINS = [
 ];
 
 /**
- * config.local.php 경로 해석(webroot 밖 우선 → api/ 폴백).
- * db.php 와 동일 규칙을 쓰되 db.php 의존 없이 독립 동작(cors 를 db 보다 먼저 로드하므로).
- * db.php 를 이미 로드한 경우 lumi_config_path() 헬퍼가 있으면 그걸 재사용.
+ * config.local.php 경로 해석 — ★**정의는 `api/config_path.php` 한 곳**이다(2026-09-02 · 지시 0150 조건 2).
+ *
+ * ⚠️★**여기 있던 사본이 이 장애의 원인이었다.** 옛 코드는 `function_exists('lumi_config_path')` 로
+ *   `db.php` 의 것을 재사용하려 했지만, 엔드포인트가 **`cors.php` 를 최상단에서 부르므로**
+ *   그 조건은 **한 번도 참이 아니었고** 항상 else 의 사본이 탔다. 그 사본은 후보가 **둘**이고
+ *   1순위가 `~/www/lumi_config`(레거시)라 실제 config(`~/lumi_config`)를 **못 찾았다** →
+ *   baseline(`https://localhost`)만 남아 `Access-Control-Allow-Origin` 이 안 나갔다.
+ *   ⇒ ★**옳은 길이 코드에 있어도 실행 순서 때문에 안 탈 수 있다** — 그래서 조건부 재사용을 버리고
+ *     **둘 다 같은 파일을 require** 한다(그 파일은 부작용 0이라 최상단에서 안전하다).
  */
-$corsConfigPath = null;
-if (function_exists('lumi_config_path')) {
-    $corsConfigPath = lumi_config_path();
-} else {
-    $outside = __DIR__ . '/../../lumi_config/config.local.php'; // Cafe24: webroot 밖
-    $inside  = __DIR__ . '/config.local.php';                   // 로컬/Docker: api/ 안
-    if (is_file($outside)) {
-        $corsConfigPath = $outside;
-    } elseif (is_file($inside)) {
-        $corsConfigPath = $inside;
-    }
-}
+require_once __DIR__ . '/config_path.php';
+$corsConfigPath = lumi_config_path();
 
 $corsAllowed = CORS_BASELINE_ORIGINS;
-if ($corsConfigPath !== null && is_file($corsConfigPath)) {
+// lumi_config_path() 는 후보가 전부 없어도 3번을 돌려준다 → 존재 여부는 여기서 판정한다(없으면 baseline).
+if (is_file($corsConfigPath)) {
     // config 로드는 절대 요청을 죽이지 않는다(배열이 아니거나 키가 없어도 baseline 폴백).
     $cfg = require $corsConfigPath;
     if (is_array($cfg) && isset($cfg['cors_allowed_origins']) && is_array($cfg['cors_allowed_origins'])) {
@@ -70,4 +67,5 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
 }
 
 // 지역 변수 정리(글로벌 스코프 오염 최소화).
-unset($corsConfigPath, $corsAllowed, $corsOrigin, $outside, $inside, $cfg);
+// ★`$outside`·`$inside` 는 사본과 함께 사라졌다(0150) — 없는 변수를 unset 해도 무해하지만 안 적는다.
+unset($corsConfigPath, $corsAllowed, $corsOrigin, $cfg);

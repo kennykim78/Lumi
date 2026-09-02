@@ -37,34 +37,17 @@ register_shutdown_function(static function (): void {
 });
 
 /**
- * config.local.php 실경로 해석(단일 진실원 — db()·app_env()·cors.php 가 모두 이걸 씀).
- * 하이브리드(Cafe24) 배포에서 접속정보를 webroot 밖에 두어 웹 노출을 차단한다.
+ * config.local.php 실경로 해석 — ★**정의는 `api/config_path.php` 한 곳**이다(2026-09-02 · 지시 0150 조건 2).
  *
- * ★ 2026-07-14 장애 교훈: 이전 후보 1번은 `__DIR__/../../lumi_config`(= ~/www/lumi_config) 로,
- *   **여전히 docroot(~/www) 안**이었다. Cafe24 에서 ~/www 가 통째로 로테이션되며 config 가
- *   유실돼 전 API 가 500 이 됐다(방 생성·저장·리포트 전면 중단). 그래서 **홈 직속
- *   ~/lumi_config**(docroot 밖·로테이션 무관·웹 접근 불가)를 1순위로 올린다.
- *
- * 후보 순서(존재하는 첫 경로):
- *  1) ~/lumi_config/config.local.php        = __DIR__/../../../lumi_config  ★ 권장(docroot 밖)
- *  2) ~/www/lumi_config/config.local.php    = __DIR__/../../lumi_config     (레거시 호환)
- *  3) api/config.local.php                  = __DIR__                       (로컬/Docker 개발)
- * 전부 없으면 3)을 반환(호출부가 is_file 로 판정 → 명확한 config_missing 500).
+ * ⚠️★**여기 있던 후보 목록을 옮겼다. 다시 적지 마라.**
+ *   옛 주석은 「단일 진실원 — db()·app_env()·**cors.php** 가 모두 이걸 씀」이라고 적고 있었는데
+ *   **사실이 아니었다**: `cors.php` 에 **사본**이 있었고 2026-07-14 교훈(후보 1번을 docroot 밖으로)이
+ *   그 사본에는 안 갔다. 그 결과 `cors.php` 가 config 를 못 찾아 CORS 헤더가 안 나갔고
+ *   **배포본의 모든 api 호출이 브라우저에서 차단**됐다(2026-09-02 발견).
+ *   ⇒ ★**「같은 규칙을 쓴다」는 주석은 주장이다 — 목록을 맞추지 말고 하나로 둔다**(규율 ㉗).
+ *   기계 잠금: `tools/config-path.test.mjs`.
  */
-function lumi_config_path(): string
-{
-    $candidates = [
-        __DIR__ . '/../../../lumi_config/config.local.php', // 홈 직속(docroot 밖) — 권장
-        __DIR__ . '/../../lumi_config/config.local.php',    // 레거시(docroot 안) — 호환
-        __DIR__ . '/config.local.php',                      // 로컬/Docker 개발
-    ];
-    foreach ($candidates as $path) {
-        if (is_file($path)) {
-            return $path;
-        }
-    }
-    return __DIR__ . '/config.local.php';
-}
+require_once __DIR__ . '/config_path.php';
 
 /** 단일 PDO 인스턴스 반환(요청당 1회 연결). */
 function db(): PDO
