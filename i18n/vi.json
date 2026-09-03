@@ -9,14 +9,11 @@
     "title": "Trước tiên, hãy giới thiệu về bạn",
     "nameLabel": "Tên",
     "nameHint": "Tên gọi (mặc định 'Tôi')",
-    "genderHint": "Chỉ dùng để chọn câu chữ cho quan hệ bạn bè·hẹn hò (tùy chọn)",
     "cta": "Bắt đầu",
     "trust": "Thông tin chỉ được lưu trên thiết bị này",
     "tooYoung": "Yeona chỉ dành cho người từ {age} tuổi trở lên",
     "birthRequired": "Vui lòng nhập ngày sinh",
-    "moreLabel": "Thêm giới tính·giờ sinh (tùy chọn)",
     "nameRow": "[VI-TODO] 부르는 이름",
-    "genderRow": "[VI-TODO] 성별",
     "hourRow": "[VI-TODO] 태어난 시간",
     "hourUnknownValue": "[VI-TODO] 몰라요",
     "namePlaceholder": "VD) Tôi",
@@ -236,7 +233,6 @@
     "introBond": "Cùng xem hôm nay bạn và người ấy hợp nhau đến đâu nhé?",
     "introDate": "Ngày rung động, cùng xem độ hợp của hai người",
     "dateTip": "Xem độ hợp xong, hãy nối tiếp bằng chủ đề trò chuyện hôm nay",
-    "dateGenderNote": "Xem độ hợp với người khác giới qua góc nhìn khác giới",
     "dateFirstTitle": "[VI-TODO] 첫 문장 추천",
     "dateFirstLine": "[VI-TODO] 주말엔 보통 뭐 하면서 쉬세요?",
     "personA": "Người thứ nhất",
@@ -322,7 +318,6 @@
       "coworker": "Chỉ số hợp đồng nghiệp",
       "workLuck": "Chỉ số vận công việc",
       "friendIndex": "Chỉ số tình bạn",
-      "friendGender": "Bạn cùng giới · khác giới",
       "trait": "Độ hợp tính cách",
       "friendTodo": "Hôm nay nên làm gì cùng bạn"
     },
@@ -349,15 +344,6 @@
       "decide": "Quyết định·phán đoán",
       "focus": "Tập trung làm việc"
     }
-  },
-  "gender": {
-    "male": "Nam",
-    "female": "Nữ",
-    "other": "Khác",
-    "skip": "Bỏ qua",
-    "unset": "Không chọn",
-    "prompt": "Cho biết giới tính của bạn để hiểu rõ hơn tình bạn cùng giới · khác giới (tùy chọn)",
-    "targetPrompt": "Giới tính của người kia? (tùy chọn · không lưu lại)"
   },
   "birth": {
     "label": "Ngày sinh",
@@ -693,11 +679,6 @@
         "distance": "[VI-TODO] 거리감"
       }
     },
-    "bondGender": {
-      "male": "[VI-TODO] 남",
-      "female": "[VI-TODO] 여",
-      "unset": "[VI-TODO] 미선택"
-    },
     "dateApproach": {
       "title": "[VI-TODO] 먼저 다가가기 좋은 순간",
       "sub": "[VI-TODO] 오늘 이 타이밍을 살려보세요"
@@ -982,7 +963,6 @@
     "notSet": "[VI-TODO] 미설정",
     "rowBirth": "[VI-TODO] 생일",
     "rowName": "[VI-TODO] 부르는 이름",
-    "rowGender": "[VI-TODO] 성별",
     "rowHour": "[VI-TODO] 태어난 시간",
     "selfNameHint": "[VI-TODO] 화면에 표시되는 이름이에요 · 이 기기에만 저장돼요",
     "selfNameSaved": "[VI-TODO] 이름을 저장했어요",
@@ -998,9 +978,6 @@
     "selfBirthHint": "[VI-TODO] Ngày sinh dùng để tính độ hợp hôm nay",
     "selfHour": "[VI-TODO] Giờ sinh (tùy chọn)",
     "selfBirthSaved": "[VI-TODO] Đã lưu ngày sinh",
-    "gender": "Giới tính của tôi (tùy chọn)",
-    "genderHint": "Chỉ dùng để chọn câu chữ quan hệ cho phần bạn bè · hẹn hò, không gửi đi đâu cả",
-    "genderSaved": "Đã lưu giới tính",
     "deleteData": "[VI-TODO] Xóa dữ liệu của tôi",
     "deleteHint": "[VI-TODO] Mọi người đã lưu và ghi chép sẽ bị xóa",
     "deleteConfirm": "[VI-TODO] Bạn chắc chắn muốn xóa? Không thể hoàn tác",
@@ -1074,12 +1051,7 @@
     "partyUnstable": "[VI-TODO] Kết nối không ổn định. Đang thử kết nối lại",
     "retry": "[VI-TODO] Thử lại"
   },
-  "identity": {
-    "gender": {
-      "female": "Nữ",
-      "male": "Nam"
-    }
-  },
+  "identity": {},
   "discovery": {
     "context": {
       "title": "Hôm nay của bạn thế nào?",

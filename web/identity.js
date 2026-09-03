@@ -44,15 +44,9 @@ const SELF_HOUR_KEY = 'lumi:selfBirthHour';
  */
 const SELF_NAME_KEY = 'lumi:selfName';
 /**
- * localStorage 내 "나"의 성별 키(P11 W4 · 친목 동성/이성 · 소개팅 이성 프레이밍).
- * ★ PII(민감속성): 성별은 **로컬 전용·서버 미전송**(어떤 fetch/track/api 페이로드에도 유입 금지).
- *   selfName/selfBirthHour 3상태 패턴 계승. VN PDPL: 민감속성 강제 수집 아님·익명 유지·옵트아웃 가능.
- * ★ 불변 #1(엔진 미진입): 성별은 engine(generatePairwise/relationAxes/generateDaily) 인자에 절대 안 간다.
- *   오직 **프레이밍 텍스트 선택**(친목 동성/이성 친구 톤·소개팅 이성 톤)에만 쓰인다.
- *   getSoloUser/getSelfPerson 등 엔진 페이로드 조립에 성별을 부착하지 않는다(시드/결정론 무접촉).
- * ★ 불변 #5(강요 0): 값 4종 —
- *   없음(미질문·null) · 'skip'(건너뜀 → 재프롬프트 억제·1급 시민) · 'male'|'female'|'other'(제공).
- *   제3자(상대) 성별은 저장하지 않는다(진입 세션 임시 선택만).
+ * ⛔**폐기된 키**(지시 `0164` §3) — 예전에 "나"의 성별을 담던 자리다.
+ * 이제 **묻지도 저장하지도 읽지도 않는다.** 아래 `purgeSelfGender()` 가 **지우기 위해서만** 쓴다.
+ * (원래도 서버 전송 0 이었다 — 지울 것은 이 기기의 값 하나뿐이다.)
  */
 const SELF_GENDER_KEY = 'lumi:selfGender';
 
@@ -201,8 +195,6 @@ let _memorySelfBirth = null;
 let _memorySelfHour = null;
 /** localStorage 차단 시 프로세스 수명 self-name 폴백(문자열|'skip'|null). */
 let _memorySelfName = null;
-/** localStorage 차단 시 프로세스 수명 self-gender 폴백('male'|'female'|'other'|'skip'|null). */
-let _memorySelfGender = null;
 
 /**
  * "나"의 이름 로컬 저장(throw 0, 차단 시 메모리 폴백). 서버 전송 없음(불변 #3 PII).
@@ -245,51 +237,22 @@ export function getSelfName() {
   return raw === 'skip' ? 'skip' : raw;
 }
 
-/** 유효 성별 값 집합(방어). 'other' 는 프레이밍상 중립(동성/이성 구분 불가)으로 취급된다. */
-const GENDER_VALUES = ['male', 'female', 'other'];
-
 /**
- * "나"의 성별 로컬 저장(throw 0, 차단 시 메모리 폴백). 서버 전송 없음(PII·민감속성).
- * setSelfName 3상태 패턴 계승: 'skip'(건너뜀 → 재프롬프트 억제) · 'male'|'female'|'other' · null(제거).
- * ★ 이 값은 어떤 API/엔진 인자로도 나가지 않는다 — 오직 프레이밍 문구 선택 전용(불변 #1).
- * @param {'male'|'female'|'other'|'skip'|null} v 성별 · 'skip'(건너뜀) · null(제거)
+ * ★★**성별은 이제 묻지 않는다**(지시 `0164` §3 · 처분 집행).
+ *
+ * 재 보니 이랬다 — `engine/` **0회**(자를 6갈래로 넓혀도 0) · 화면 문자열 변화 **0자** ·
+ * 걸린 콘텐츠 98셀 중 40셀은 애초에 안 나왔다. **받아 놓고 안 쓰는 값**이었다.
+ * ⇒ 입력·저장·읽기를 전부 없앤다. `getSelfGender`/`setSelfGender` 는 **삭제**했다.
+ *
+ * 남은 일은 하나 — **기기에 남은 값을 지우는 것**. 서버 전송은 원래 0이라 지울 것이 로컬뿐이다.
+ * ⚠️**읽지 않는다**(읽으면 그 값이 다시 어딘가로 흐를 길이 생긴다). 지우기만 한다.
  */
-export function setSelfGender(v) {
-  let toStore;
-  if (v === 'skip') toStore = 'skip';
-  else if (GENDER_VALUES.includes(v)) toStore = v;
-  else toStore = null; // 그 외(빈/미선택) → 저장값 제거(미질문 상태로 복귀)
-  _memorySelfGender = toStore;
+export function purgeSelfGender() {
   const store = safeStorage();
   if (!store) return;
-  try {
-    if (toStore == null) store.removeItem(SELF_GENDER_KEY);
-    else store.setItem(SELF_GENDER_KEY, toStore);
-  } catch {
-    /* 메모리 폴백 유지 */
-  }
+  try { store.removeItem(SELF_GENDER_KEY); } catch { /* 저장소 차단 — 지울 것도 없다 */ }
 }
-
-/**
- * 저장된 "나"의 성별 조회. 'male'|'female'|'other'(제공) · 'skip'(건너뜀) · null(미질문).
- * 오직 친목/소개팅 프레이밍 문구 선택에만 쓰이며 서버/엔진으로 절대 나가지 않는다(PII·불변 #1).
- * @returns {'male'|'female'|'other'|'skip'|null}
- */
-export function getSelfGender() {
-  const store = safeStorage();
-  let raw = null;
-  if (store) {
-    try {
-      raw = store.getItem(SELF_GENDER_KEY);
-    } catch {
-      raw = null;
-    }
-  }
-  if (raw == null) raw = _memorySelfGender;
-  if (raw == null) return null;
-  if (raw === 'skip') return 'skip';
-  return GENDER_VALUES.includes(raw) ? raw : null;
-}
+purgeSelfGender();   // 모듈 적재 시 1회 — 다음 저장을 기다리지 않고 바로 사라진다
 
 /**
  * "나"의 생시 로컬 저장(throw 0, 차단 시 메모리 폴백). 서버 전송 없음(불변 #3).
@@ -359,7 +322,6 @@ export function clearSelfMemory() {
   _memorySelfBirth = null;
   _memorySelfHour = null;
   _memorySelfName = null;
-  _memorySelfGender = null;
 }
 
 /**

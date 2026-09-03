@@ -234,8 +234,8 @@ export const BLOCKS = [
   { art: '4e', anchor: '내 정보', owner: 'bind' },  // bind app
   { art: '4e', anchor: '생일', owner: 'bind' },  // bind app join
   { art: '4e', anchor: '부르는 이름', owner: 'bind' },  // bind app
-  { art: '4e', anchor: '성별', owner: 'bind' },  // bind app
-  { art: '4e', anchor: '남성', owner: 'app' },  // app
+  // ⛔ 4e/4b 성별 행·세그먼트와 8d 성별 배지 앵커 6개를 **뗐다**(지시 `0164` §3 처분).
+  //    컴프에는 그 칸이 그려져 있지만 **제품에서는 사라졌다** — 앵커를 남기면 없는 문구를 찾게 된다.
   { art: '4e', anchor: '태어난 시', owner: 'bind' },  // bind · 2026-08-06 컴프 동기화로 `태어난 시간`→`태어난 시`(어휘 통일)
   { art: '4e', anchor: '몰라요', owner: 'bind' },  // bind app
   { art: '4e', anchor: '앱', owner: 'bind' },  // bind app join
@@ -262,7 +262,6 @@ export const BLOCKS = [
   { art: '8d', anchor: '설레는 오늘의 케미', owner: 'bind' },  // bind
   { art: '8d', anchor: '설레는 오늘, 두 사람의 케미를 확인해요', owner: 'bind' },  // bind app
   { art: '8d', anchor: '내 정보', owner: 'bind' },  // bind app
-  { art: '8d', anchor: '여성', owner: 'bind' },  // bind app
   { art: '8d', anchor: '수정', owner: 'bind' },  // bind app join
   { art: '8d', anchor: '상대 생년월일', owner: 'bind' },  // bind
   { art: '8d', anchor: '(선택)', owner: 'bind' },  // bind app
@@ -369,9 +368,6 @@ export const BLOCKS = [
   { art: '4b', anchor: '생년월일', owner: 'bind', src: 'web/screens/onboarding.js' },
   { art: '4b', anchor: '부를 이름', owner: 'bind', src: 'web/screens/onboarding.js' },
   { art: '4b', anchor: '예) 나', owner: 'bind', src: 'web/screens/onboarding.js' },
-  { art: '4b', anchor: '성별', owner: 'bind', src: 'web/screens/onboarding.js' },
-  { art: '4b', anchor: '여성', owner: 'bind', src: 'web/screens/onboarding.js' },
-  { art: '4b', anchor: '남성', owner: 'bind', src: 'web/screens/onboarding.js' },
   { art: '4b', anchor: '태어난 시', owner: 'bind', src: 'web/screens/onboarding.js' },  // 2026-08-06 컴프 동기화
   { art: '4b', anchor: '(선택)', owner: 'bind', src: 'web/screens/onboarding.js' },
   { art: '4b', anchor: '입력한 정보는 이 기기에만 저장돼요', owner: 'bind', src: 'web/screens/onboarding.js' },

@@ -5,7 +5,7 @@
 //
 // D2(라우팅 현상유지): mount 함수·i18n 만 산출. app.js 라우터 연결은 step4.
 //
-// 프라이버시: selfGender 는 로컬 전용(identity.getSelfGender) — 서버/엔진/GA4 미유입.
+// ⛔ 성별 배지는 없앴다(지시 `0164` §3) — 성별을 묻지 않으므로 표시할 값도 없다.
 //   상대 생일은 표시·수집만(불변 #5 강요 0) · 결과 계산은 step4/app.js 소관.
 //   상대 birth 필드 = 컴프 플레이스홀더 위에 투명 <input type=date> 오버레이(픽셀 보존 + 기능).
 //
@@ -13,7 +13,6 @@
 //   selfInitial  string  내 아바타 이니셜
 //   selfName     string  표시명
 //   selfBirth    string  표시용 생년월일 "1996. 09. 08"
-//   selfGender?  'female'|'male'|null  로컬 성별(배지 표시용)
 //
 // mountDatingEntry(container, ctx, handlers): innerHTML → data-act 배선.
 //   handlers = { onBack, onEditInfo, onSoloStart, onSubmit(partnerBirth), chapterBlock? }.
@@ -51,13 +50,6 @@ function esc(v) {
     .replace(/'/g, '&#39;');
 }
 
-/** 성별 배지 마크업(성별 미설정 → 빈 문자열). 로컬 전용 값. */
-function genderBadge(gender) {
-  if (gender !== 'female' && gender !== 'male') return '';
-  const label = t(gender === 'female' ? 'identity.gender.female' : 'identity.gender.male');
-  return ` <span style="font-size:12px;color:var(--friend-gender-female-text);background:var(--situation-date);padding:2px 8px;border-radius:999px;font-weight:600;margin-left:2px;">${esc(label)}</span>`;
-}
-
 /**
  * 컴프 dating-entry(소개팅 진입 · date) 아트보드 마크업.
  * @param {object} ctx ctx 계약 참조
@@ -79,7 +71,7 @@ export function datingEntryHtml(ctx) {
             <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:8px;">${t('settings.myInfo')}</div>
             <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:13px;">
               <div style="width:40px;height:40px;border-radius:50%;background:var(--situation-date);color:var(--color-primary);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex:none;">${esc(c.selfInitial)}</div>
-              <div style="flex:1;"><div style="font-size:15px;font-weight:600;">${esc(c.selfName)}${genderBadge(c.selfGender)}</div><div style="font-size:13px;color:var(--color-text-muted);margin-top:1px;">${esc(c.selfBirth)}</div></div>
+              <div style="flex:1;"><div style="font-size:15px;font-weight:600;">${esc(c.selfName)}</div><div style="font-size:13px;color:var(--color-text-muted);margin-top:1px;">${esc(c.selfBirth)}</div></div>
               <span data-act="editInfo" role="button" style="font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;">${t('common.edit')}</span>
             </div>
           </div>

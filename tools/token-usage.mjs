@@ -33,6 +33,10 @@ export const INTENTIONAL_UNUSED = Object.freeze({
   '--palette-rose': '카드(타로) **보류(계약 충돌)** — 의미 토큰을 안 만든다(만들면 결정된 것처럼 보인다)',
   '--palette-rose-tint': '동상',
   '--state-accept-fg': 'R5 13h/13i ○ 표시 배선 대기', '--state-accept-bg': '동상',
+  // ── 성별 처분(지시 `0164` §3)으로 소비처가 사라진 둘 ──
+  //    ★색 이름일 뿐 성별 값이 아니다 — 토큰은 지우지 않고(팔레트 변경은 다른 축) **사유만 등재**한다.
+  '--friend-chip-border': '친목 성별 칩 삭제(0164)로 소비처 0 — 칩 외곽선 전용이었다',
+  '--friend-gender-female-icon': '성별 배지·칩 삭제(0164)로 소비처 0 — 아이콘 채움 전용이었다',
   // ── 이전부터 미소비(오늘 이전) ──
   '--color-scrim': '레거시 호환 유지 — 실사용은 `--color-scrim-sheet`/`-dialog` 2단(컴프 9b/9c 실측)',
   '--elevation-flat': '기본값 seam(`none`) — 명시 해제용. 선언 자체가 문서다',

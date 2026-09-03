@@ -2,7 +2,7 @@
 //
 // 접근 = Option B(strangler). 이 모듈이 승인된 컴프 마크업(step1 friend.static.js의 픽셀 진실)을
 // 소유하고, 평범한 ctx 데이터 객체로 값만 주입한다. 기존 DOM 섹션빌더(bondFriendshipSections,
-// friendTraitCards, friendIndexSection, bondGenderChips …)는 호출하지 않는다(자체 마크업을 뿜어
+// friendTraitCards, friendIndexSection …)는 호출하지 않는다(자체 마크업을 뿜어
 // 레이아웃을 밀어냄 → R3 FAIL). 엔진/시드/freeze 무접촉 — 엔진 OUTPUT shape만 읽어 ctx 계약 설계.
 //
 // 변환 규칙(friend.static.js → 이 파일):
@@ -24,24 +24,21 @@
 //                                  아이콘은 위치별 고정 컴프 삽화(index0=스마일/mid, index1=플러스/bond)
 //   todoBody     string  오늘 함께하면 좋을 것 본문 (friend.todo pick) · '\n' → <br>
 //   ment         string  오늘의 행동 멘트 (scenario.friend.ment pick) · '\n' → <br>
-//   gender       'male'|'female'|'unset'|null  선택된 성별(로컬 lumi:* only) → 성별 칩 active 상태
 // [라벨 GAP: ctx로 공급(step4가 키 결정/신설) — 하드코딩·키 발명 금지]
 //   indexTitle   string  "우정 지수"        (근접 EXACT 존재: scenario.sec.friendIndex — 작업지시서가 ctx 경유 명시)
-//   ⛔ genderHint  **내렸다**(지시 `0162` §3ⓐ) — 「성별을 고르면 우정 케미를 더 정확히 풀어드려요」라고
-//      약속해 놓고 **화면 문자열을 0자 바꿨다**(`0161` 실측: 남↔여 A 507자 · B 507자 바이트 동일).
-//      직접 진입 bond 는 `friendGenderSection` 을 안 불러 **상대 성별 칩이 아예 없고**, `friendGenderKey`
-//      는 둘 다 정해져야 same/diff 를 낸다 ⇒ 이 화면에서 self 성별만으로는 원리적으로 문구가 안 바뀐다.
-//      ★**지킬 수 없는 약속은 지운다.** 대체 문장은 쓰지 않는다(§3ⓐ 금지).
+//   ⛔ 성별 칩·genderHint  **전부 내렸다**(지시 `0162` §3ⓐ → `0164` §3 처분 집행).
+//      약속만 하고 화면을 0자 바꾸던 자리였다(`0161`·`0163` 실측: 남↔여 바이트 동일 · `engine/` 0회).
+//      ⇒ **묻지 않는다.** 우정 한 줄은 호스트가 `friend.neutral` 로 고정해 붙인다.
 //   todoTitle    string  "오늘 친구와 함께하면 좋을 것" (근접 scenario.sec.friendTodo="오늘 친구와 하면 좋을 것" — 1어절 불일치)
 //   copyLabel    string  "한 문장 복사"     (근접 signal.action.copy="복사" — 불일치)
 //   ctaLabel     string  "민수도 불러서 같이 확인하기" ({name} 보간 · 일치 키 없음 = summon.bringPartner MISSING)
 //   reportCtaLabel string "민수와의 관계 리포트 보기" (t('result.friend.reportCta') · 없으면 CTA 미출력)
 //
 // mountFriend(container, ctx, handlers): innerHTML=friendHtml → 핸들러 배선.
-//   handlers = { onBack, onCopyMent, onSummon, onGender, onShare?, onReport?, saveCard? }
+//   handlers = { onBack, onCopyMent, onSummon, onShare?, onReport?, saveCard? }
 //   saveCard = 호스트가 만든 SaveRowCard 노드(저장 로직=savePerson 호스트 소유) → [data-slot=save] 주입.
 //   (step4가 실제 구현 주입: createResultView back / ActionMentCard onCopy+GA4 action_ment_copy(category:friend) /
-//    summonTeaser onCta→#/party / bondGenderChips setSelfGender LOCAL(GA4/서버 미유입). 여기선 호출만.)
+//    summonTeaser onCta→#/party. 여기선 호출만.)
 
 import { t } from '../i18nClient.js';
 
@@ -67,52 +64,6 @@ function escLines(v) {
 const BAND_FG = { good: '--token-good-fg', mid: '--token-mid-fg', caution: '--token-caution-fg' };
 function bandFg(b) {
   return `var(${BAND_FG[b] || BAND_FG.good})`;
-}
-
-/* ── 성별 칩(S7): 컴프 3칩 verbatim. active=선택된 성별(ctx.gender) → good-fg 필드 + 화이트 텍스트/아이콘.
-   비선택=컴프 칩 정체성(남=good-fg 아웃라인·여=핑크 아웃라인·미선택=회색 링). 아이콘 삽화 보존. */
-const GENDER_LABEL = {
-  male: 'signal.bondGender.male',
-  female: 'signal.bondGender.female',
-  unset: 'signal.bondGender.unset',
-};
-function personIcon(color) {
-  return (
-    '<span style="position:relative;width:14px;height:13px;display:inline-block;">' +
-    `<span style="position:absolute;left:4px;top:0;width:6px;height:6px;border-radius:50%;background:${color};"></span>` +
-    `<span style="position:absolute;left:1px;top:6px;width:12px;height:7px;border-radius:6px 6px 0 0;background:${color};"></span>` +
-    '</span>'
-  );
-}
-function unsetIcon(ring, txt) {
-  return `<span style="width:14px;height:14px;border-radius:50%;border:1.5px solid ${ring};display:inline-flex;align-items:center;justify-content:center;font-size:9px;color:${txt};">?</span>`;
-}
-function genderChip(kind, selected) {
-  const active = kind === selected;
-  const on = 'var(--color-on-primary)';
-  let bg;
-  let border = '';
-  let text;
-  let icon;
-  if (active) {
-    bg = 'var(--token-good-fg)';
-    text = on;
-    icon = kind === 'unset' ? unsetIcon(on, on) : personIcon(on);
-  } else {
-    bg = 'var(--color-surface)';
-    border = 'border:1px solid var(--friend-chip-border);';
-    if (kind === 'male') {
-      text = 'var(--token-good-fg)';
-      icon = personIcon('var(--token-good-fg)');
-    } else if (kind === 'female') {
-      text = 'var(--friend-gender-female-text)';
-      icon = personIcon('var(--friend-gender-female-icon)');
-    } else {
-      text = 'var(--color-text-faint)';
-      icon = unsetIcon('var(--friend-gender-unset-ring)', 'var(--color-text-faint)');
-    }
-  }
-  return `<span data-act="gender" data-gender="${kind}" style="display:inline-flex;align-items:center;gap:6px;background:${bg};${border}color:${text};border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;cursor:pointer;">${icon}${t(GENDER_LABEL[kind])}</span>`;
 }
 
 /* ── 성향 케미 카드 아이콘(S9): 위치별 고정 컴프 삽화. index0=스마일(mid), index1=플러스(bond). ── */
@@ -157,13 +108,6 @@ export function friendHtml(ctx) {
           <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:6px;">
             <span style="position:relative;width:64px;height:64px;flex:none;display:inline-block;"><span style="position:absolute;left:5px;top:24px;width:54px;height:28px;border-radius:16px;background:var(--mascot-cloud-body);"></span><span style="position:absolute;left:10px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--mascot-cloud-body);"></span><span style="position:absolute;left:31px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--mascot-cloud-body);"></span><span style="position:absolute;left:22px;top:31px;width:6px;height:6px;border-radius:50%;background:var(--mascot-cloud-ink);"></span><span style="position:absolute;left:38px;top:31px;width:6px;height:6px;border-radius:50%;background:var(--mascot-cloud-ink);"></span><span style="position:absolute;left:28px;top:37px;width:10px;height:6px;border-bottom:2px solid var(--mascot-cloud-ink);border-radius:0 0 10px 10px;"></span><span style="position:absolute;left:16px;top:37px;width:7px;height:5px;border-radius:50%;background:var(--mascot-cloud-cheek);opacity:.7;"></span><span style="position:absolute;left:43px;top:37px;width:7px;height:5px;border-radius:50%;background:var(--mascot-cloud-cheek);opacity:.7;"></span></span>
             <div style="text-align:center;"><div style="font-size:13px;color:var(--color-text-muted);margin-bottom:4px;">${t('couple.bondHeadline')}</div><div style="font-size:26px;font-weight:600;letter-spacing:-0.02em;">${esc(c.partnerName)}</div></div>
-            ${displayOnly ? '' : `<div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
-              <div style="display:flex;gap:8px;">
-                ${genderChip('male', c.gender)}
-                ${genderChip('female', c.gender)}
-                ${genderChip('unset', c.gender)}
-              </div>
-            </div>`}
           </div>
         </div>
         <div style="padding:16px 24px 28px;display:flex;flex-direction:column;gap:20px;">
@@ -224,7 +168,7 @@ export function friendHtml(ctx) {
  * (마스코트=컴프 3a 인라인 cloud SVG를 friendHtml 안에 verbatim 보유 — 공용 Mascot() 미사용.)
  * @param {HTMLElement} container
  * @param {object} ctx  friendHtml ctx 계약
- * @param {{onBack?:Function,onCopyMent?:Function,onSummon?:Function,onGender?:Function,onShare?:Function}} [handlers]
+ * @param {{onBack?:Function,onCopyMent?:Function,onSummon?:Function,onShare?:Function}} [handlers]
  */
 export function mountFriend(container, ctx, handlers = {}) {
   container.innerHTML = friendHtml(ctx);
@@ -243,9 +187,4 @@ export function mountFriend(container, ctx, handlers = {}) {
   const saveSlot = container.querySelector('[data-slot="save"]');
   if (saveSlot && handlers.saveCard) saveSlot.replaceChildren(handlers.saveCard);
 
-  if (typeof handlers.onGender === 'function') {
-    container.querySelectorAll('[data-act="gender"]').forEach((el) => {
-      el.addEventListener('click', () => handlers.onGender(el.dataset.gender));
-    });
-  }
 }

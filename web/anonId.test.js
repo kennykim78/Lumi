@@ -18,7 +18,7 @@
  */
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { getAnonId, setSelfName, setSelfGender, clearSelfMemory } from './identity.js';
+import { getAnonId, setSelfName, setSelfBirthHour, clearSelfMemory } from './identity.js';
 
 function makeStorage() {
   const map = new Map();
@@ -39,7 +39,7 @@ test('AN1 ★익명 id 는 **입력에서 파생되지 않는다**(넣어도 안
   const before = getAnonId();
   globalThis.localStorage.setItem('lumi:selfBirth', '1993-05-21');
   setSelfName('김하늘');
-  setSelfGender('female');
+  setSelfBirthHour(9);   // ★성별을 없앤 뒤(0164) 이 축을 대신 넣는 입력
   const after = getAnonId();
   assert.equal(after, before,
     '생일·이름을 넣었더니 익명 id 가 바뀌었다 — 그러면 그 id 는 **입력의 함수**이고 익명이 아니다');
@@ -64,12 +64,14 @@ test('AN3 ★저장소가 비면 **새 값**이다(기기마다 다르다 · 이
 test('AN4 ★모양이 식별정보를 안 담는다(anon_ 접두 · 입력 조각 0)', () => {
   globalThis.localStorage.setItem('lumi:selfBirth', '1993-05-21');
   setSelfName('김하늘');
-  setSelfGender('female');
+  setSelfBirthHour(9);
   const id = getAnonId();
   /* 실제 계약 — `anon_` + UUID(crypto 있을 때) 또는 `anon_` + base36 토큰(폴백).
      ⚠️첫 판에서 「16진 문자열」로 단정했다가 빨개졌다 — **모양을 안 재고 적었다.** 재서 고쳤다. */
   assert.match(id, /^anon_[0-9a-z-]{8,}$/i, `익명 id 모양이 계약과 다르다: ${id}`);
-  for (const piece of ['1993', '0521', '05-21', '김하늘', 'female']) {
+  /* ⚠️ 생시(한두 자리 수)는 **니들로 못 쓴다** — `9` 는 어떤 UUID 안에도 흔히 들어 있다.
+     예전 니들 `'female'` 이 성별 삭제(0164)로 사라진 자리라, 그 칸은 **비워 두고 이유를 적는다.** */
+  for (const piece of ['1993', '0521', '05-21', '김하늘']) {
     assert.ok(!id.includes(piece), `익명 id 에 입력 조각이 들어 있다: ${piece}`);
   }
 });

@@ -95,7 +95,7 @@ import { mountReportArchive } from './screens/report-archive.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, loadLeadPack, loadRitualPack, getPackVersion } from './contentClient.js';
 import { memo } from './engineCache.js';
-import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, getSelfGender, setSelfGender, clearSelfMemory, getAnonId } from './identity.js';
+import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, clearSelfMemory, getAnonId } from './identity.js';
 import { computeNumerology, computeSuri, nameSchemeOf, personalDayNumber } from './numerology.js';
 import { pickActionMentCell } from './actionMent.js';
 import { generateDaily } from '../engine/fortune.js';
@@ -1868,17 +1868,9 @@ function soloSaveCta() {
  * 소개팅(date)=이성 궁합(기존 generatePairwise+relationAxes 5축 연애 렌즈 유지·회귀 0),
  * 친목(bond)=우정 프레이밍(연인 궁합·연애 문구 미사용). 두 상황 모두 같은 엔진(generatePairwise)
  * 을 **읽기만** 하고, 차이는 web 레시피(어떤 블록·어떤 콘텐츠 렌즈)로만 낸다(불변 #1).
- * ★ 성별(getSelfGender)은 로컬 전용·엔진 미진입 — 오직 동성/이성 친구 문구 선택에만 흐른다.
- *   상대 성별은 저장하지 않는다(진입 세션 임시 지역 변수만 · 제3자 미수집).
+ * ⛔ 성별은 **더 이상 묻지 않는다**(지시 `0164` §3) — 우정 한 줄은 항상 `friend.neutral` 이다.
  * ★ 결정론(시드 계약 무접촉): 우정 콘텐츠 픽은 hashSeed('friend:...:'+정렬페어+':'+ctx) 격리
  *   인덱스(같은 페어/날 동일). generatePairwise/relationAxes 의 기존 시드는 그대로 재사용. */
-
-/** self·상대(임시) 성별 → 프레이밍 풀 키. 둘 다 male/female 로 알 때만 동성/이성, 그 외 중립. */
-function friendGenderKey(selfG, targetG) {
-  const binary = (g) => g === 'male' || g === 'female';
-  if (binary(selfG) && binary(targetG)) return selfG === targetG ? 'sameGender' : 'diffGender';
-  return 'neutral';
-}
 
 /* O6 파일럿 — 친목 행동 카드 조건 신호(signals): relationAxisKeys(엔진·순수·대칭) 5축 키맵 + band.
  * composer.pickConditional 이 이 signals 로 scenario.friend.mentWhen 조건 셀을 필터한다.
@@ -1900,57 +1892,16 @@ function friendIndexSection(score, friend) {
   return section;
 }
 
-/* 동성/이성 친구 프레이밍 — self 성별(getSelfGender·로컬 전용) + 상대 성별(임시 세션·비저장).
- * self 미질문 → 인라인 프롬프트(강요0·skip 1급·설정 편집)·그동안 중립 문구로 graceful.
- * ★ targetGender 는 이 함수 지역 변수로만 존재 → localStorage/서버/엔진에 절대 저장·전송 0(제3자 미수집). */
-function friendGenderSection(friend, sortedKey, ctx, { showSelfPrompt = true } = {}) {
-  // V6-2b 컴프 3a: 자기 성별 입력이 헤더 칩(bondGenderChips)으로 이동한 경로(showSelfPrompt=false)에서
-  //   self 미선택이면 이 섹션은 생략(헤더가 단일 진입 — 자기 성별 이중 프롬프트 방지). self 설정 후엔
-  //   상대 성별 토글 + 동성/이성 문구만 렌더(P11 우정 렌즈 보존).
-  if (!showSelfPrompt && getSelfGender() === null) return null;
+/* 우정 한 줄 — ★**성별을 묻지 않는다**(지시 `0164` §3). 항상 `friend.neutral` 이다.
+ * 예전엔 self·상대 성별을 받아 `sameGender`/`diffGender` 를 골랐지만, 그 둘은 실측상
+ * **직접 진입에서 한 번도 안 나왔고**(`0161`) 성별을 바꿔도 화면이 **0자** 바뀌었다(`0163`).
+ * ⇒ 입력을 없애고 `neutral` 로 고정한다. ★**시드 문자열은 그대로다**(`friend:gender:…:neutral`)
+ *   — 예전에도 미질문 상태의 기본이 이 문자열이었다(결정론 무접촉). */
+function friendNeutralSection(friend, sortedKey, ctx) {
+  const line = pickSeededLine(friend && friend.neutral, hashSeed('friend:gender:' + sortedKey + ':' + ctx + ':neutral'));
+  if (!line) return null;
   const section = el('section', 'stack--tight stack');
-  let targetGender = null; // 진입 세션 임시 — 제3자 성별 저장 0(로컬/서버/엔진 미유입)
-  const draw = () => {
-    section.replaceChildren();
-    section.appendChild(el('h2', 't-h2', t('scenario.sec.friendGender')));
-    const selfG = getSelfGender(); // 'male'|'female'|'other'|'skip'|null — 로컬 전용
-    if (selfG === null) {
-      // self 성별 미질문 → 인라인 프롬프트(강요0). 답 전엔 중립 문구로 전 기능 동작.
-      section.appendChild(el('p', 't-body t-muted', t('gender.prompt')));
-      const row = el('div', 'stack--tight');
-      for (const g of ['male', 'female', 'other', 'skip']) {
-        const b = el('button', 'btn btn--ghost tap', t('gender.' + g));
-        b.type = 'button';
-        b.addEventListener('click', () => {
-          setSelfGender(g); // 본인 성별만 로컬 저장(setSelfGender) · 서버/엔진 미전송
-          draw();
-        });
-        row.appendChild(b);
-      }
-      section.appendChild(row);
-      const neutralLine = pickSeededLine(friend && friend.neutral, hashSeed('friend:gender:' + sortedKey + ':' + ctx + ':neutral'));
-      if (neutralLine) section.appendChild(el('p', 't-body', neutralLine));
-      return;
-    }
-    // self 응답(값 또는 skip) → 상대 성별 임시 선택 + 동성/이성/중립 문구.
-    section.appendChild(el('p', 't-caption t-faint', t('gender.targetPrompt')));
-    const trow = el('div', 'stack--tight');
-    for (const g of ['male', 'female', 'other']) {
-      const b = el('button', 'btn btn--ghost tap', t('gender.' + g));
-      b.type = 'button';
-      b.setAttribute('aria-pressed', String(targetGender === g));
-      b.addEventListener('click', () => {
-        targetGender = targetGender === g ? null : g; // 임시 토글 — 저장 없음
-        draw();
-      });
-      trow.appendChild(b);
-    }
-    section.appendChild(trow);
-    const key = friendGenderKey(selfG, targetGender);
-    const line = pickSeededLine(friend && friend[key], hashSeed('friend:gender:' + sortedKey + ':' + ctx + ':' + key));
-    if (line) section.appendChild(el('p', 't-body', line));
-  };
-  draw();
+  section.appendChild(el('p', 't-body', line));
   return section;
 }
 
@@ -2461,14 +2412,10 @@ async function buildFriendCtx({ score, sortedKey, ctx, partnerName, signals }) {
   const todoBody = pickSeededLine(friend && friend.todo, hashSeed('friend:todo:' + sortedKey + ':' + ctx));
   const mentCell = actionMentCellFor('friend', scenarioPack, hashSeed('ment:friend:' + sortedKey + ':' + ctx), signals);
 
-  const cur = getSelfGender();
-  const gender = cur === 'male' ? 'male' : cur === 'female' ? 'female' : 'unset';
-
   return {
     partnerName,
     score,
     band,
-    gender,
     indexTitle: t('scenario.sec.friendIndex'),
     indexLine,
     traitCards,
@@ -3394,10 +3341,9 @@ async function bondFriendshipSections({ score, sortedKey, ctx, rax, partnerName,
   //   5축 정렬막대는 소개팅(date) 전속으로 되돌림 — 두 화면 시각화 상이(가드레일 "같은 시각화 금지").
   //   rax 는 이 경로에서 미사용(전속 회복) · 계산은 순수·결정론이라 부작용 0.
   out.push(friendIndexSection(score, friend)); // 우정 지수 게이지(단일 수치 예외 · 계약 3-②)
-  // 동성/이성 친구(성별 로컬·상대 임시·비저장). 자기 성별 진입은 헤더 칩으로 이동 → showSelfPrompt:false
-  //   (self 미선택 시 이 섹션 생략·null). null 은 push 하지 않음(softRevealFull replaceChildren 안전).
-  const genderSection = friendGenderSection(friend, sortedKey, ctx, { showSelfPrompt: false });
-  if (genderSection) out.push(genderSection);
+  // 우정 한 줄(`friend.neutral` 고정 · 성별 안 묻는다 — 지시 0164 §3). null 은 push 하지 않는다.
+  const neutralSection = friendNeutralSection(friend, sortedKey, ctx);
+  if (neutralSection) out.push(neutralSection);
   // 성향 케미 카드 2장(우정 렌즈·연애 프레이밍 0) — friend.trait 결정론 2픽. 소개팅 막대와 텍스처로 구분.
   const traitCards = friendTraitCards(friend, sortedKey, ctx);
   if (traitCards) out.push(traitCards);
@@ -3687,10 +3633,6 @@ async function revealCoupleEntry({
       friendHandlers.onSummon = () => {
         location.hash = '#/party';
       };
-      friendHandlers.onGender = (kind) => {
-        setSelfGender(kind === 'unset' ? 'skip' : kind);
-        mountFriend(moduleEl, { ...friendMountCtx, gender: kind }, friendHandlers);
-      };
     }
     mountFriend(moduleEl, friendMountCtx, friendHandlers);
     resultChildren = [moduleEl];
@@ -3851,7 +3793,7 @@ function renderCoupleEntry(situation, query = {}) {
   if (situation === 'date') {
     mountDatingEntry(
       formHost,
-      { selfInitial, selfName: selfDisplay, selfBirth: selfBirthDisplay, selfGender: getSelfGender() },
+      { selfInitial, selfName: selfDisplay, selfBirth: selfBirthDisplay },
       {
         onBack: () => {
           location.hash = '#/';
@@ -4001,11 +3943,6 @@ function renderCouple(query = {}) {
   if (situation === 'date') {
     // 소개팅 렌즈: 설렘·대화 팁 한 줄(결과 위 프레이밍).
     wrap.appendChild(el('p', 't-caption t-faint', t('couple.dateTip')));
-    // P11 W4: self 성별(로컬 전용)을 알면 이성 프레이밍 라벨 한 줄(연애 렌즈 강화). 미상 → 생략(중립 graceful).
-    const dg = getSelfGender();
-    if (dg === 'male' || dg === 'female') {
-      wrap.appendChild(el('p', 't-caption t-faint', t('couple.dateGenderNote')));
-    }
   }
 
   const coupleMax = todayStr(); // 미래 생일 차단(P0-2)
@@ -4287,10 +4224,6 @@ function renderCouple(query = {}) {
           track('action_ment_copy', { category: 'friend' });
         },
         onSummon: () => { location.hash = '#/party'; },
-        onGender: (kind) => {
-          setSelfGender(kind === 'unset' ? 'skip' : kind); // 로컬 전용 · 미선택=skip
-          mountFriend(moduleEl, { ...friendMountCtx, gender: kind }, friendHandlers); // active 칩 갱신
-        },
         onReport: openReportPreview,
         // 6i 공유 시트(딥링크 + 9:16 카드) — 표시명·점수·등급만 전송(생일·id·실명 0).
         onShare: () =>
@@ -7150,7 +7083,6 @@ function renderSettings() {
     rows: {
       birth: settingsRowValue('birth'),
       name: settingsRowValue('name'),
-      gender: settingsRowValue('gender'),
       hour: settingsRowValue('hour'),
       language: settingsRowValue('language'),
     },
@@ -7180,11 +7112,6 @@ function settingsRowValue(rowKey) {
   if (rowKey === 'name') {
     const nm = getSelfName();
     return nm && nm !== 'skip' ? { valueText: nm } : { valueText: t('me'), unset: true };
-  }
-  if (rowKey === 'gender') {
-    const g = getSelfGender();
-    const map = { male: 'gender.male', female: 'gender.female', other: 'gender.other', skip: 'gender.skip' };
-    return g && map[g] ? { valueText: t(map[g]) } : { valueText: t('gender.unset'), unset: true };
   }
   if (rowKey === 'hour') {
     const h = getSelfBirthHour();
@@ -7270,38 +7197,6 @@ function settingsBuildEditor(rowKey, moduleEl) {
       refresh();
     });
     box.append(saveBtn, note);
-    return box;
-  }
-
-  if (rowKey === 'gender') {
-    const box = el('div', 'stack--tight stack');
-    box.appendChild(el('p', 't-caption t-muted', t('settings.genderHint')));
-    const field = el('label', 'field');
-    field.appendChild(el('span', 'field__label', t('settings.rowGender')));
-    const select = el('select', 'input');
-    const current = getSelfGender();
-    const options = [
-      { value: '', labelKey: 'gender.unset' },
-      { value: 'male', labelKey: 'gender.male' },
-      { value: 'female', labelKey: 'gender.female' },
-      { value: 'other', labelKey: 'gender.other' },
-      { value: 'skip', labelKey: 'gender.skip' },
-    ];
-    for (const o of options) {
-      const opt = el('option', undefined, t(o.labelKey));
-      opt.value = o.value;
-      if ((current || '') === o.value) opt.selected = true;
-      select.appendChild(opt);
-    }
-    const note = el('p', 'form-note');
-    note.hidden = true;
-    select.addEventListener('change', () => {
-      setSelfGender(select.value === '' ? null : select.value);
-      note.hidden = false; note.textContent = t('settings.genderSaved');
-      refresh();
-    });
-    field.appendChild(select);
-    box.append(field, note);
     return box;
   }
 
@@ -7599,7 +7494,7 @@ function renderOnboardingProfile(root, minAge, onDone) {
   // R3 step4: 컴프 4b(내 정보) 바인드 모듈에 위임. host 가 컨트롤·값·게이트를 소유하고,
   //   모듈은 마크업+data-act(display 행 + › 편집) 배선만. 편집=기존 컨트롤을 리빌 슬롯에 노출
   //   (BirthInput·이름·성별·HourSelect 재사용·강요 0·불변 #5) → 완료 시 재마운트로 display 동기화.
-  //   ★ 게이트·저장 로직(생일 필수·유효·13+ · setSelfBirth/Name/Gender/Hour · confirmAge)은 불변.
+  //   ★ 게이트·저장 로직(생일 필수·유효·13+ · setSelfBirth/Name/Hour · confirmAge)은 불변.
   const wrap = el('section', 'onboarding-profile fade-in stack--loose stack');
 
   // (a) 컴프 4b 직접 입력 폼(모듈 소유) + (b) 검증 노트.
@@ -7644,7 +7539,7 @@ function renderOnboardingProfile(root, minAge, onDone) {
   };
 
   function onStart() {
-    const v = form.read(); // { birth(원문), name, gender, hour }
+    const v = form.read(); // { birth(원문), name, hour }
     const raw = (v.birth || '').trim();
     if (!raw) {
       showNote(t('onboarding.birthRequired'));
@@ -7664,8 +7559,8 @@ function renderOnboardingProfile(root, minAge, onDone) {
       return;
     }
     note.hidden = true;
-    // 로컬 저장(서버 0): 생일(getSoloUser 부산물)·생시·이름·성별. 전부 로컬 전용(불변 #3 PII).
-    //   저장 키 계약 불변: lumi:selfBirth · lumi:selfName · lumi:selfGender · lumi:selfBirthHour.
+    // 로컬 저장(서버 0): 생일(getSoloUser 부산물)·생시·이름. 전부 로컬 전용(불변 #3 PII).
+    //   저장 키 계약: lumi:selfBirth · lumi:selfName · lumi:selfBirthHour. ⛔성별은 묻지 않는다(지시 0164 §3).
     getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
     // 생시 3상태: 'unknown'("몰라요" 명시 선택)은 1급 신호로 저장 → 사주 카드 재프롬프트 억제
     //   (구 BirthInput 계약 · 뭉개면 "몰라요" 고른 사용자가 오늘 화면에서 생시를 다시 질문받는다).
@@ -7679,7 +7574,6 @@ function renderOnboardingProfile(root, minAge, onDone) {
     // 이름: 기본값 "나"거나 비면 미저장(getSelfName()||"나" 폴백 유지) — 바꿨을 때만 저장.
     const nm = (v.name || '').trim();
     if (nm && nm !== t('me')) setSelfName(nm);
-    if (v.gender) setSelfGender(v.gender); // 미선택이면 미저장
     confirmAge(); // 연령 게이트 통합 완료 표식(재방문 시 온보딩 재노출 방지 · 회귀 0)
     // P8 완료: Finch식 환영 마이크로 카피 1줄(부드러운 페이드) → 홈. reduced-motion 시 즉시.
     showWelcome(root, onDone);
@@ -7688,7 +7582,7 @@ function renderOnboardingProfile(root, minAge, onDone) {
   // 컴프 4b 직접 입력 폼 마운트(값 읽기 = form.read()). 프리필 0(첫 실행 · 강요 0).
   const form = mountOnboarding(
     moduleEl,
-    { birth: '', name: '', gender: '', hour: '', hourOptions: buildHourOptions().map((o) => ({ value: String(o.value), label: o.label })) },
+    { birth: '', name: '', hour: '', hourOptions: buildHourOptions().map((o) => ({ value: String(o.value), label: o.label })) },
     { onStart }
   );
 

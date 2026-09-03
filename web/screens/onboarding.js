@@ -5,7 +5,7 @@
 //   태어난 시간 select(선택) · 신뢰 카피 · [시작하기].
 //
 // 역할 경계: 이 모듈은 **입력 UI + 값 읽기(read())** 만 소유한다.
-//   검증(형식·미래 차단·min/max)·13+ 연령 게이트·저장 키(lumi:selfBirth/selfName/selfGender/
+//   검증(형식·미래 차단·min/max)·13+ 연령 게이트·저장 키(lumi:selfBirth/selfName/
 //   selfBirthHour·lumi:ageConfirmed)는 전부 호스트(app.js renderOnboardingProfile)가 그대로 소유 —
 //   기존 계약 불변(회귀 0). 엔진 호출 0.
 //
@@ -17,12 +17,12 @@
 // ── ctx 계약 ────────────────────────────────────────────────
 //   birth        string  프리필 생년월일 표시값 "1997.03.15" (없으면 '')
 //   name         string  프리필 이름 (없으면 '')
-//   gender       string  'male'|'female'|'other'|'' (프리필·미선택 = '')
 //   hour         string  프리필 생시 select 값 ''|'0'..'23'
 //   hourOptions  {value:string,label:string}[]  12 시진(호스트 buildHourOptions 유래)
 //
 // mountOnboarding(container, ctx, handlers) → { read() }
-//   handlers = { onStart }. read() = { birth(정규화 전 원문), name, gender, hour } (호스트가 검증).
+//   handlers = { onStart }. read() = { birth(정규화 전 원문), name, hour } (호스트가 검증).
+//   ⛔ 성별 칸은 **없앴다**(지시 `0164` §3) — 받아 놓고 아무 데도 안 쓰던 값이다.
 
 import { t } from '../i18nClient.js';
 import { mountBirthPicker } from '../ui/BirthPicker.js';
@@ -58,15 +58,6 @@ const FIELD_LABEL = 'font-size:13px;color:var(--color-text-muted);margin-bottom:
 const TEXT_INPUT =
   'width:100%;box-sizing:border-box;background:var(--color-surface);border-radius:18px;' +
   'color:var(--color-text);outline:none;';
-
-/** 성별 3분할 세그먼트 한 칸(선택 = primary 필드 · 비선택 = 서피스 아웃라인). */
-function genderSeg(value, selected) {
-  const on = value === selected;
-  const style = on
-    ? 'flex:1;text-align:center;background:var(--color-primary);color:var(--color-on-primary);border:1.5px solid var(--color-primary);border-radius:14px;padding:13px 0;font-size:15px;font-weight:600;min-height:48px;cursor:pointer;'
-    : 'flex:1;text-align:center;background:var(--color-surface);color:var(--color-text-muted);border:1px solid var(--color-border);border-radius:14px;padding:13px 0;font-size:15px;min-height:48px;cursor:pointer;';
-  return `<button type="button" data-act="gender" data-gender="${value}" aria-pressed="${on ? 'true' : 'false'}" style="${style}">${t(`gender.${value}`)}</button>`;
-}
 
 /**
  * 컴프 4b(내 정보 · 직접 입력) 아트보드 마크업.
@@ -109,14 +100,6 @@ export function onboardingHtml(ctx) {
               style="${TEXT_INPUT}border:1px solid var(--color-border);padding:16px 18px;font-size:16px;">
           </div>
           <div>
-            <div style="${FIELD_LABEL}" id="onb-gender-label">${t('onboarding.genderRow')} <span style="color:var(--color-text-faint);">${t('common.optional')}</span></div>
-            <div role="group" aria-labelledby="onb-gender-label" style="display:flex;gap:8px;">
-              ${genderSeg('female', c.gender)}
-              ${genderSeg('male', c.gender)}
-              ${genderSeg('other', c.gender)}
-            </div>
-          </div>
-          <div>
             <label style="${FIELD_LABEL}display:block;" for="onb-hour">${t('onboarding.hourRow')} <span style="color:var(--color-text-faint);">${t('common.optional')}</span></label>
             <select id="onb-hour" data-role="hour"
               style="${TEXT_INPUT}border:1px solid var(--color-border);padding:16px 18px;font-size:16px;min-height:48px;cursor:pointer;">
@@ -145,7 +128,7 @@ function maskBirth(raw) {
  * @param {HTMLElement} container
  * @param {object} ctx onboardingHtml ctx 계약
  * @param {{onStart?:Function}} [handlers]
- * @returns {{read: () => {birth:string, name:string, gender:string, hour:string}, focusBirth: () => void}}
+ * @returns {{read: () => {birth:string, name:string, hour:string}, focusBirth: () => void}}
  */
 export function mountOnboarding(container, ctx, handlers = {}) {
   container.innerHTML = onboardingHtml(ctx);
@@ -153,7 +136,6 @@ export function mountOnboarding(container, ctx, handlers = {}) {
   const birthEl = container.querySelector('[data-role="birth"]');
   const nameEl = container.querySelector('[data-role="name"]');
   const hourEl = container.querySelector('[data-role="hour"]');
-  const segs = Array.from(container.querySelectorAll('[data-act="gender"]'));
 
   if (birthEl) {
     birthEl.addEventListener('input', () => {
@@ -169,35 +151,14 @@ export function mountOnboarding(container, ctx, handlers = {}) {
     });
   }
 
-  // 성별 세그먼트: 같은 칸 재탭 = 해제(선택 강요 0 · 불변 #5). 값은 read() 시 DOM 에서 읽는다.
-  const paint = () => {
-    for (const b of segs) {
-      const on = b.getAttribute('aria-pressed') === 'true';
-      b.style.background = on ? 'var(--color-primary)' : 'var(--color-surface)';
-      b.style.color = on ? 'var(--color-on-primary)' : 'var(--color-text-muted)';
-      b.style.border = on ? '1.5px solid var(--color-primary)' : '1px solid var(--color-border)';
-      b.style.fontWeight = on ? '600' : '400';
-    }
-  };
-  for (const b of segs) {
-    b.addEventListener('click', () => {
-      const wasOn = b.getAttribute('aria-pressed') === 'true';
-      for (const other of segs) other.setAttribute('aria-pressed', 'false');
-      b.setAttribute('aria-pressed', wasOn ? 'false' : 'true');
-      paint();
-    });
-  }
-
   const start = container.querySelector('[data-act="start"]');
   if (start && typeof handlers.onStart === 'function') start.addEventListener('click', handlers.onStart);
 
   return {
     read() {
-      const on = segs.find((b) => b.getAttribute('aria-pressed') === 'true');
       return {
         birth: birthEl ? birthEl.value.trim() : '',
         name: nameEl ? nameEl.value.trim() : '',
-        gender: on ? on.dataset.gender : '',
         hour: hourEl ? hourEl.value : '',
       };
     },

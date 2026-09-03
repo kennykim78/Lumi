@@ -39,7 +39,8 @@ export const INPUTS_WE_TAKE = Object.freeze([
   { key: 'createdAt', scope: 'wire', where: 'api/room.php get → roomClient', what: '방 생성 시각(ms epoch)' },
   { key: 'selfBirthHour', scope: 'local', where: 'web/identity.js lumi:selfBirthHour', what: '생시(본인만 · 서버 미전송)' },
   { key: 'selfName', scope: 'local', where: 'web/identity.js lumi:selfName', what: '실명(본인만 · PII 로컬 전용)' },
-  { key: 'selfGender', scope: 'local', where: 'web/identity.js lumi:selfGender', what: '성별(본인만 · 서버 미전송)' },
+  // ⛔ selfGender 는 **더 이상 받지 않는다**(지시 `0164` §3 처분) — 목록에서 뺐다.
+  //    남은 `lumi:selfGender` 문자열은 `identity.purgeSelfGender()` 가 **지우려고** 들고 있는 것뿐이다.
   { key: 'element/zodiac', scope: 'derived', where: 'engine/person.js', what: '생년월일에서 파생' },
 ]);
 

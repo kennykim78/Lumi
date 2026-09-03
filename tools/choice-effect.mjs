@@ -60,22 +60,11 @@ const people = (relation) => JSON.stringify([
  */
 export const CHOICES = Object.freeze([
   // ⚠️★근거는 **내용으로** 든다(`file:line` 금지 — 줄이 밀리면 조용히 빗나간다 · `position-refs`).
-  { id: '성별(친목)', where: 'web/screens/friend.js `genderChip(...)` 3종(남/여/미선택)',
-    route: '#/couple?s=bond&p=p1', clicks: ['케미 보기'],
-    a: { 'lumi:selfGender': 'male' }, b: { 'lumi:selfGender': 'female' } },
-  { id: '성별(친목·미선택↔남)', where: "web/screens/friend.js `genderChip('unset', …)`",
-    route: '#/couple?s=bond&p=p1', clicks: ['케미 보기'],
-    a: { 'lumi:selfGender': 'skip' }, b: { 'lumi:selfGender': 'male' } },
-  { id: '성별(소개팅)', where: 'web/screens/dating-entry.js `genderBadge(gender)`',
-    route: '#/couple?s=date&p=p2', clicks: ['케미 보기'],
-    a: { 'lumi:selfGender': 'male' }, b: { 'lumi:selfGender': 'female' } },
-  { id: '성별(오늘)', where: 'web/app.js 온보딩 `setSelfGender(v.gender)` — today 가 소비하나가 이 축',
-    route: '#/today', clicks: ['오늘의 나 보기', '고르지 않고 바로 보기'],
-    a: { 'lumi:selfGender': 'male' }, b: { 'lumi:selfGender': 'female' } },
-  { id: '성별(설정 표시)', where: 'web/app.js `settingsRowValue` 의 gender 행',
-    route: '#/settings',
-    a: { 'lumi:selfGender': 'male' }, b: { 'lumi:selfGender': 'female' } },
-
+  //
+  // ⛔★**성별 5행은 뺐다**(지시 `0164` §3 처분 집행) — 그 컨트롤이 **화면에서 사라졌다.**
+  //   자가 없는 컨트롤을 계속 재면 「안 바뀐다 0자」가 **결함처럼** 다시 올라온다.
+  //   이 자의 질문은 「고르게 해 놓고 안 바뀌나」인데, 이제 **고르게 하지 않는다** ⇒ 대상이 아니다.
+  //   대신 그 삭제가 지켜지는지는 `web/gender-removed.test.js` 가 잠근다(다른 축·다른 자).
   { id: '생시(오늘)', where: 'web/app.js buildHourOptions · 4주 사주',
     route: '#/today', clicks: ['오늘의 나 보기', '고르지 않고 바로 보기'],
     a: {}, b: { 'lumi:selfBirthHour': '9' } },
@@ -89,11 +78,6 @@ export const CHOICES = Object.freeze([
   { id: '관계(회사 결과)', where: '회사 = work 관계 저장인 랭킹(Kenny 「상사와의 관계」)',
     route: '#/today?s=work', clicks: ['보기'],
     a: { 'lumi:people': people('friend') }, b: { 'lumi:people': people('work') } },
-
-  { id: '성별(친목·상대까지)', where: 'web/app.js `friendGenderKey` — 둘 다 정해야 same/diff',
-    route: '#/couple?s=bond&p=p1', clicks: ['케미 보기', '남성'],
-    routeB: '#/couple?s=bond&p=p1', clicksB: ['케미 보기', '여성'],
-    a: { 'lumi:selfGender': 'male' }, b: { 'lumi:selfGender': 'male' } },
 
   { id: '이름(오늘 결과)', where: 'web/app.js setSelfName',
     route: '#/today', clicks: ['오늘의 나 보기', '고르지 않고 바로 보기'],

@@ -9,14 +9,11 @@
     "title": "먼저, 당신을 알려주세요",
     "nameLabel": "이름",
     "nameHint": "부르는 이름 (기본 '나')",
-    "genderHint": "친목·소개팅 관계 문구를 고르는 데만 쓰여요 (선택)",
     "cta": "시작하기",
     "trust": "입력한 정보는 이 기기에만 저장돼요",
     "tooYoung": "Yeona는 만 {age}세 이상만 이용할 수 있어요",
     "birthRequired": "생년월일을 넣어주세요",
-    "moreLabel": "성별·태어난 시 더하기 (선택)",
     "nameRow": "부르는 이름",
-    "genderRow": "성별",
     "hourRow": "태어난 시",
     "hourUnknownValue": "몰라요",
     "namePlaceholder": "예) 나",
@@ -236,7 +233,6 @@
     "introBond": "친구와 오늘 얼마나 잘 맞는지 함께 볼까요?",
     "introDate": "설레는 오늘, 두 사람의 케미를 확인해요",
     "dateTip": "케미를 본 뒤 오늘 대화거리로 자연스럽게 이어보세요",
-    "dateGenderNote": "이성과의 궁합을 이성의 시선으로 풀어드려요",
     "dateFirstTitle": "첫 문장 추천",
     "dateFirstLine": "주말엔 보통 뭐 하면서 쉬세요?",
     "personA": "첫 번째 사람",
@@ -322,7 +318,6 @@
       "coworker": "동료 케미 지수",
       "workLuck": "업무운 지수",
       "friendIndex": "우정 지수",
-      "friendGender": "동성·이성 친구",
       "trait": "성향 궁합",
       "friendTodo": "오늘 친구와 하면 좋을 것"
     },
@@ -349,15 +344,6 @@
       "decide": "결정·판단",
       "focus": "집중 작업"
     }
-  },
-  "gender": {
-    "male": "남성",
-    "female": "여성",
-    "other": "그 외",
-    "skip": "건너뛰기",
-    "unset": "선택 안 함",
-    "prompt": "내 성별을 알려주면 동성·이성 친구 관계를 더 잘 풀어드려요 (선택)",
-    "targetPrompt": "상대의 성별은? (선택·저장하지 않아요)"
   },
   "birth": {
     "label": "생년월일",
@@ -693,11 +679,6 @@
         "distance": "거리감"
       }
     },
-    "bondGender": {
-      "male": "남",
-      "female": "여",
-      "unset": "미선택"
-    },
     "dateApproach": {
       "title": "먼저 다가가기 좋은 순간",
       "sub": "오늘 이 타이밍을 살려보세요"
@@ -982,7 +963,6 @@
     "notSet": "미설정",
     "rowBirth": "생일",
     "rowName": "부르는 이름",
-    "rowGender": "성별",
     "rowHour": "태어난 시",
     "selfNameHint": "화면에 표시되는 이름이에요 · 이 기기에만 저장돼요",
     "selfNameSaved": "이름을 저장했어요",
@@ -998,9 +978,6 @@
     "selfBirthHint": "오늘의 케미 계산에 쓰는 내 생일이에요",
     "selfHour": "태어난 시 (선택)",
     "selfBirthSaved": "생년월일을 저장했어요",
-    "gender": "내 성별 (선택)",
-    "genderHint": "친목·소개팅의 관계 문구를 고르는 데만 쓰이고, 어디에도 전송되지 않아요",
-    "genderSaved": "성별을 저장했어요",
     "deleteData": "내 데이터 삭제",
     "deleteHint": "저장한 사람과 기록이 모두 지워져요",
     "deleteConfirm": "정말 삭제할까요? 되돌릴 수 없어요",
@@ -1074,12 +1051,7 @@
     "partyUnstable": "연결이 불안정해요. 다시 연결을 시도하는 중이에요",
     "retry": "다시 시도"
   },
-  "identity": {
-    "gender": {
-      "female": "여성",
-      "male": "남성"
-    }
-  },
+  "identity": {},
   "discovery": {
     "context": {
       "title": "오늘은 어떤 하루예요?",

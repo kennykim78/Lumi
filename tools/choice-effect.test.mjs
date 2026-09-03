@@ -22,16 +22,22 @@ test('C1 ★A/B 는 **새 컨텍스트**로 격리한다 — 같은 페이지 �
 });
 
 test('C2 ★등재 목록이 곧 분모 — 모든 행이 근거(where)와 라우트를 든다', () => {
-  assert.ok(CHOICES.length >= 15, `등재 ${CHOICES.length}개 — 목록이 줄면 분모가 줄어 「안 바뀌는 축」이 조용히 사라진다`);
+  // ⚠️ 상한이 아니라 **하한**이다. `0164` 에서 성별 6행이 빠졌다(그 컨트롤이 화면에서 사라져
+  //    이 자의 대상이 아니게 됐다 — 「목록이 줄면 조용히 사라진다」의 예외를 **여기 적어 둔다**).
+  assert.ok(CHOICES.length >= 10, `등재 ${CHOICES.length}개 — 목록이 줄면 분모가 줄어 「안 바뀌는 축」이 조용히 사라진다`);
   for (const c of CHOICES) {
     assert.ok(c.id && c.where, `근거 없는 행: ${JSON.stringify(c)}`);
     assert.match(c.route, /^#\//, `라우트 형식이 아니다: ${c.id}`);
   }
   const ids = CHOICES.map((c) => c.id);
   assert.equal(new Set(ids).size, ids.length, '중복 id 가 있다(같은 축을 두 번 센다)');
-  // Kenny 가 지목한 셋은 반드시 목록에 있어야 한다.
-  for (const must of ['성별', '관계', '이름'])
+  // Kenny 가 지목한 축 중 **아직 화면에 있는 것**은 반드시 목록에 있어야 한다.
+  //   「성별」은 `0164` 에서 **컨트롤 자체를 없앴다** ⇒ 이 자의 대상이 아니고,
+  //   대신 `web/gender-removed.test.js` 가 「없어진 채로 남아 있나」를 잠근다.
+  for (const must of ['관계', '이름'])
     assert.ok(ids.some((x) => x.startsWith(must)), `Kenny 가 지목한 축 「${must}」가 목록에 없다`);
+  assert.ok(!ids.some((x) => x.startsWith('성별')),
+    '성별 축이 목록에 남아 있다 — 없앤 컨트롤을 재면 「0자」가 결함처럼 다시 올라온다');
 });
 
 test('C3 차이 계산 — 같으면 0, 다르면 양수', () => {

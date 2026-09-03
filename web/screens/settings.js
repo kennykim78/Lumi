@@ -27,8 +27,6 @@
 //   rows.birth.unset         boolean 미설정이면 true(연한 톤 값 스타일)
 //   rows.name.valueText      string  부르는 이름(또는 "나" 폴백 표시 텍스트)
 //   rows.name.unset          boolean
-//   rows.gender.valueText    string  성별 라벨(이미 t() 적용된 표시 문자열)
-//   rows.gender.unset        boolean
 //   rows.hour.valueText      string  태어난 시간 라벨(또는 "몰라요" 표시 텍스트)
 //   rows.hour.unset          boolean
 //   rows.language.valueText  string  "한국어" | "Tiếng Việt" (never unset)
@@ -38,7 +36,8 @@
 //
 // mountSettings(container, ctx, handlers): innerHTML=settingsHtml → 핸들러 배선.
 //   handlers = { onRowTap, onToggleSpicy, onExport }
-//     onRowTap(rowKey)      6개 슬롯 행 탭 통지: 'birth'|'name'|'gender'|'hour'|'language'|'delete'
+//     onRowTap(rowKey)      5개 슬롯 행 탭 통지: 'birth'|'name'|'hour'|'language'|'delete'
+//     ⛔ 'gender' 행은 없앴다(지시 `0164` §3) — 묻지 않는다.
 //                           (슬롯 여닫기·에디터 빌드는 호출자 책임 — 이 모듈은 탭 통지만 한다)
 //     onToggleSpicy(checked:boolean)  매운맛 스위치 change
 //     onExport()            내보내기 행 탭(즉시 실행 · 슬롯 없음)
@@ -101,7 +100,6 @@ export function settingsHtml(ctx) {
     'settings.myInfo',
     drillRow('birth', 'settings.rowBirth', rows.birth) +
       drillRow('name', 'settings.rowName', rows.name) +
-      drillRow('gender', 'settings.rowGender', rows.gender) +
       drillRow('hour', 'settings.rowHour', rows.hour)
   );
 
