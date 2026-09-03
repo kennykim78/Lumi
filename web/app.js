@@ -3745,8 +3745,16 @@ function renderCoupleEntry(situation, query = {}) {
     }
     note.hidden = true;
     const partnerLabel = situation === 'bond' ? t('couple.partnerBond') : t('couple.partnerDate');
+    /* ★0170 조건 2-1 — **화면이 이름을 잃던 자리**. `?p=`·빠른선택 칩으로 들어온 사람도 여기서
+     *   `nickname` 이 일반 라벨("친구"/"그 사람")로 덮여, 친구 결과의 상대 이름이 고정되고
+     *   저장까지 그 라벨로 들어갔다((62) 소개팅 저장이 전부 "그 사람"). ★**둘은 한 원인이다.**
+     *   ⇒ 생일이 같은 **저장된 사람**이 있으면 그 표시명을 쓴다(없으면 종전 라벨 폴백).
+     *   ⛔닉네임 입력 필드는 만들지 않는다(발주) — 이미 가진 값을 안 버리는 것뿐이다.
+     *   ★**시드 무접촉**: `id` 는 `p:<생일>:` 그대로다(`personFromRaw` 는 `raw.id` 를 그대로 쓰고
+     *     `pairSeed` 는 id 로만 정렬한다) ⇒ 점수·문구 픽 바이트 동일. 바뀌는 것은 **표시명뿐**. */
+    const knownB = listPeople().find((p) => p && p.birth === partnerBirth && (p.nickname || '').trim());
     const rawA = rawSelf();
-    const rawB = { id: `p:${partnerBirth}:`, birth: partnerBirth, nickname: partnerLabel };
+    const rawB = { id: `p:${partnerBirth}:`, birth: partnerBirth, nickname: (knownB && knownB.nickname) || partnerLabel };
     const pa = personFromRaw(withSelfHour(rawA));
     const pb = personFromRaw(withSelfHour(rawB));
     rv.reveal(`${rawA.nickname} × ${rawB.nickname} · ${situationLabel(situation) || t('couple.title')}`);
