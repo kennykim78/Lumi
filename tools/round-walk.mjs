@@ -257,10 +257,26 @@ const seed = (page, i = 0) => page.addInitScript(([b, n]) => {
   } catch { /* 스토리지 미가용이면 온보딩을 그냥 통과시킨다 */ }
 }, [BIRTHS[i], NAMES[i]]);
 
-/** 화면에 그 문자열이 보이나 — 짧은 대기 포함. */
+/**
+ * ★**기다린 시간을 항상 남긴다**(지시 `0170` — 타임아웃·재시도는 **안 건드린다**).
+ *   `RW2` 가 하루에 세 번 중 한 번 「합류 폼이 안 뜬다」로 멈추는데, 멈춘 뒤에는
+ *   **얼마나 기다렸는지가 안 남아** 「예산이 모자랐나 / 화면이 정말 없나」를 못 갈랐다.
+ *   ⇒ ★**계측기를 늘리는 게 아니라 이미 재고 있던 것을 적는다.** 판정 규칙은 그대로다.
+ * @type {{text:string, ms:number, ok:boolean, budget:number}[]}
+ */
+export const SEE_TIMINGS = [];
+
+/** 화면에 그 문자열이 보이나 — 짧은 대기 포함. ★걸린 시간을 `SEE_TIMINGS` 에 남긴다. */
 async function sees(page, text, ms = 2500) {
-  try { await page.locator(`text=${text}`).first().waitFor({ state: 'visible', timeout: ms }); return true; }
-  catch { return false; }
+  const t0 = Date.now();
+  try {
+    await page.locator(`text=${text}`).first().waitFor({ state: 'visible', timeout: ms });
+    SEE_TIMINGS.push({ text, ms: Date.now() - t0, ok: true, budget: ms });
+    return true;
+  } catch {
+    SEE_TIMINGS.push({ text, ms: Date.now() - t0, ok: false, budget: ms });
+    return false;
+  }
 }
 /**
  * ★**멈춘 자리에서 화면을 찍는다** — 「안이어짐」을 셀레터 실수와 가르려면 **그때 무엇이 떠 있었나**가 필요하다.
@@ -797,6 +813,29 @@ if (process.argv[1] && process.argv[1].endsWith('round-walk.mjs')) {
           + '(상수를 늘려 초록을 만든 것이 아니다)'));
     console.log('     ── ★안 걸은 것(이름으로) ──');
     for (const n of NOT_WALKED) console.log(`        · ${n}`);
+
+    /* ★**기다린 시간을 항상 적는다**(지시 `0170`) — 타임아웃·재시도는 **안 건드렸다**.
+     *   멈췄을 때 「예산이 모자랐나 / 화면이 정말 없나」를 다음 사람이 이 줄로 가른다.
+     *   ⚠️**여유가 얇으면 그 자체가 신호다** — 최대치가 예산에 붙으면 흔들릴 자리다. */
+    if (SEE_TIMINGS.length) {
+      const ok = SEE_TIMINGS.filter((s) => s.ok);
+      const bad = SEE_TIMINGS.filter((s) => !s.ok);
+      /* ⚠️★예산은 **호출부마다 다르다**(기본 2500 · 합류 대기는 더 길다) —
+       *   하나로 뭉뚱그려 찍으면 「6,013ms 가 예산 2,500ms 를 넘겼다」처럼 **거짓말이 된다.**
+       *   ⇒ 성공은 **자기 예산 대비 비율**로, 실패는 **자기 예산과 함께** 찍는다. */
+      const worst = ok.length ? ok.reduce((m, s) => (s.ms / s.budget > m.ms / m.budget ? s : m)) : null;
+      const budgets = [...new Set(SEE_TIMINGS.map((s) => s.budget))].sort((a, b) => a - b);
+      console.log(`\n  ── ★화면 대기 실측(${SEE_TIMINGS.length}회 · 예산 ${budgets.join('/')}ms) ──`);
+      if (worst) {
+        const pct = Math.round((worst.ms / worst.budget) * 100);
+        console.log(`  보인 것 ${ok.length} — 예산 대비 최악 **${worst.ms}ms / ${worst.budget}ms = ${pct}%**${pct > 50 ? ' ⚠️여유가 얇다' : ' (여유 넉넉)'}  ← "${worst.text}"`);
+      }
+      if (bad.length) {
+        console.log(`  ⛔안 보인 것 ${bad.length} — 각자 **자기 예산을 다 쓰고** 실패했다:`);
+        for (const s of bad) console.log(`     · "${s.text}" ${s.ms}ms / 예산 ${s.budget}ms`);
+        console.log('     ⇒ ★「기다림이 모자랐나」와 「화면이 없나」는 이 수로 갈린다 — 예산을 다 썼으면 앞쪽을 의심해라.');
+      }
+    }
 
     console.log(`\n  ── 관점 기준(반쪽 포함) ──`);
     console.log(`  끝까지 간 판 **${full} / ${rows.length}**`);
