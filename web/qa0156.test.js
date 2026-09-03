@@ -101,7 +101,7 @@ test('Q8 ★`r=1` 이 라우터까지 도착한다 — 파서가 안 넘기면 �
   const block = src.slice(i, i + 800);
   assert.match(block, /r: params\.get\('r'\) === '1' \? '1' : null/,
     '★파서가 `r` 을 안 넘긴다 — 같은 자리에서 `q.with` 가 그렇게 죽어 있었다');
-  assert.match(src, /_todayAutoReveal = q\.r === '1';/, '라우터가 표식을 안 만든다');
+  assert.match(src, /_resultOpen = q\.r === '1';/, '라우터가 표식을 안 만든다');
   assert.match(src, /if \(autoReveal && hasSelf\) doReveal\(\);/, '오늘 화면이 표식을 안 쓴다');
   assert.match(src, /markHashParam\('r', '1'\)/, '결과를 연 뒤 주소에 표식을 안 남긴다');
 });
@@ -129,4 +129,51 @@ test('Q11 ★게스트의 「보드 열기」는 **주 동선이 아니라 탈�
   assert.doesNotMatch(line, /background:var\(--color-primary\)/,
     '★게스트 버튼이 다시 가득 찬 원색이다 — 「따라간다」가 맞는데 「눌러라」로 읽힌다');
   assert.match(line, /t\('party\.openBoard'\)/, '문구는 그대로여야 한다(새 문구 0)');
+});
+
+/* ══ 0158 — 자동채움은 지울 수 있어야 하고, 복원은 한 방식이어야 한다 ══════════ */
+
+test('Q12 ★비우면 **빈 채로 나간다** — 자동채움이 강제가 아니다(감독 조건)', () => {
+  const src = read('web/app.js');
+  // ★바텀시트가 여럿이라 **방 별명 시트**를 이름으로 찾는다(㉜ — 무엇을 잡을지 말한다).
+  const anchor = src.indexOf("t('feedback.nicknameTitle')");
+  assert.ok(anchor > 0, '방 별명 시트를 못 찾았다');
+  const i = src.indexOf('const commit = () => {', anchor);
+  const block = src.slice(i, i + 700);
+  assert.match(block, /roomNickname = input\.value\.trim\(\);/,
+    '★`if (v) roomNickname = v` 로 돌아갔다 — 그러면 **지워도 옛 값이 나간다**(지울 수 없는 자동채움)');
+  // ★주석은 이력이다(왜 그렇게 했는지가 거기 있다) — **코드에서만** 본다.
+  const code = block.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.doesNotMatch(code, /if \(v\) roomNickname/, '빈 값을 버리는 가지가 살아 있다');
+});
+
+test('Q13 ★복원은 **한 방식**이다 — 세 화면이 같은 표식·같은 함수를 쓴다', () => {
+  const src = read('web/app.js');
+  // 표식은 하나(`_resultOpen`) — 화면마다 다른 전역을 만들지 않는다.
+  // ★주석 속 이름은 이력이다 — **코드에서만** 본다(주석 제거 후 판정).
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+  assert.doesNotMatch(code, /_todayAutoReveal/, '★화면별 표식이 다시 갈라졌다(두 벌 금지)');
+  const routes = src.match(/_resultOpen = q\.r === '1';/g) || [];
+  assert.ok(routes.length >= 3, `라우터가 표식을 세우는 자리 ${routes.length} — today·couple·curious 셋이어야 한다`);
+  // 저장·복원도 한 쌍의 함수로만.
+  assert.match(src, /function resumeSave\(route, state\)/, '공통 저장 함수가 없다');
+  assert.match(src, /function resumeLoad\(route\)/, '공통 복원 함수가 없다');
+  for (const call of ["resumeSave('today')", "resumeSave('couple'", "resumeSave('curious'"]) {
+    assert.ok(src.includes(call), `${call} 가 없다 — 그 화면만 다른 방식을 쓰고 있다`);
+  }
+});
+
+test('Q14 ★★주소에는 **표식만** 간다 — 상대 생년월일은 절대 안 싣는다(감독 판정 §4ⓐ)', () => {
+  const src = read('web/app.js');
+  // markHashParam 호출은 ('r','1') 하나뿐이어야 한다(다른 값이 붙으면 주소로 새는 길이 열린다).
+  // ★정의(`function markHashParam(name, value)`)는 호출이 아니다 — 빼고 센다.
+  const calls = [...src.matchAll(/(?<!function )markHashParam\(([^)]*)\)/g)]
+    .map((m) => m[1].trim()).filter((a) => a !== 'name, value');
+  assert.deepEqual([...new Set(calls)], ["'r', '1'"],
+    `주소에 실리는 값이 늘었다: ${JSON.stringify(calls)} — 생년월일이 주소·기록·공유 링크에 남는다`);
+  // 저장 자리는 sessionStorage 여야 한다(localStorage 면 탭을 닫아도 남는다).
+  const i = src.indexOf('function resumeSave');
+  const block = src.slice(i, i + 900);
+  assert.match(block, /sessionStorage\.setItem/, '★sessionStorage 가 아니다');
+  assert.doesNotMatch(block, /localStorage\./, '★localStorage 로 바뀌었다 — 탭을 닫아도 남는다(방침 축이 달라진다)');
 });

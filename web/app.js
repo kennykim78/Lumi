@@ -361,11 +361,12 @@ const SITUATIONS = [
  */
 let _todayEmphasis = null;
 /**
- * ★QA-011(0156 조건 5ⓑ) — 주소에 `r=1` 이 있으면 **결과가 열려 있던 화면**이다.
- * 라우터가 세팅하고 `renderToday` 가 1회 소비한다(`_situation`·`_todayEmphasis` 와 같은 형태).
+ * ★QA-011(0156 조건 5ⓑ · 0158 조건 1ⓒ) — 주소에 `r=1` 이 있으면 **결과가 열려 있던 화면**이다.
+ * 라우터가 세팅하고 **결과 화면들이** 1회 소비한다(`_situation`·`_todayEmphasis` 와 같은 형태).
+ * ★이름을 `_todayAutoReveal` 에서 바꿨다 — `today`·`couple`·`curious` 가 **같은 표식**을 쓴다.
  * ⚠️저장 0 · 개인정보 0 — 표식 하나뿐이고 값은 전부 로컬 프로필에서 다시 나온다.
  */
-let _todayAutoReveal = false;
+let _resultOpen = false;
 
 /**
  * 상황(감정) 진입 렌즈 핸드오프(P1-1) — today·couple 이 상황별로 제목·인트로·포커스를
@@ -2125,6 +2126,43 @@ function markHashParam(name, value) {
   history.replaceState(null, '', `#${path}?${params.toString()}`);
 }
 
+/**
+ * ★★**결과가 열려 있었다는 사실 + (필요하면) 그 입력**을 남긴다 — QA-011 (지시 0158 조건 1ⓑⓒ).
+ *
+ * ★**부르는 방식은 하나다**(조건 1ⓒ · 「두 벌 만들지 마라」): 어느 화면이든 `resumeSave(route, state)`
+ *   로 남기고 `resumeLoad(route)` 로 되찾는다. **다른 것은 저장 자리뿐**이다:
+ *   · `#/today` — 남길 입력이 **없다**(전부 로컬 프로필에서 다시 나온다) ⇒ 주소의 `r=1` 만.
+ *   · `#/couple`·`#/curious` — 상태가 **상대 생년월일**이다 ⇒ ⛔**주소에 안 싣는다**(감독 판정 §4ⓐ).
+ *     주소엔 `r=1` 만 남기고 값은 **`sessionStorage`** 에 — 주소·기록·공유 링크에 안 남고 탭을 닫으면 사라진다.
+ * ⚠️★**방침 문안이 한 줄 필요하다**(§1(5)가 `localStorage` 만 이름으로 든다) — **감독 자리**(보고 §A-3).
+ * @param {string} route 라우트 키('couple'·'curious'…)
+ * @param {object|null} [state] 되살릴 입력(없으면 주소 표식만)
+ */
+function resumeSave(route, state) {
+  markHashParam('r', '1');
+  if (!state) return;
+  try {
+    sessionStorage.setItem(`lumi:resume:${route}`, JSON.stringify(state));
+  } catch {
+    /* private mode·quota → 주소 표식만 남는다(새로고침 복원만 안 될 뿐 회귀 0) */
+  }
+}
+
+/**
+ * 되살릴 입력을 꺼낸다. **한 번 쓰고 지우지 않는다** — 새로고침을 여러 번 해도 살아야 하기 때문이다
+ * (탭을 닫으면 `sessionStorage` 가 알아서 지운다).
+ * @param {string} route
+ * @returns {object|null}
+ */
+function resumeLoad(route) {
+  try {
+    const raw = sessionStorage.getItem(`lumi:resume:${route}`);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 function selfRealName() {
   const n = getSelfName();
   return n && n !== 'skip' ? n : '';
@@ -2576,7 +2614,7 @@ function renderToday() {
     rv.reveal(`${selfDisplayName()} · ${situationLabel(situation) || t('today.title')}`);
     // ★QA-011(0156 조건 5ⓑ) — 주소가 「열려 있음」을 기억한다 → 새로고침해도 결과로 돌아온다.
     //   ⚠️생일·이름은 안 싣는다(전부 로컬 프로필에서 다시 나온다).
-    markHashParam('r', '1');
+    resumeSave('today'); // ★남길 입력이 없다 — 주소 표식만(공통 진입점)
 
     // W1-4: 콘텐츠 팩을 Promise.all 로 병렬 로드(기존 순차 await 워터폴 제거). 각 도메인
     // 독립 graceful — 404/빈이면 엔진이 빈 fragment/분포/섹션으로 폴백(회귀 0). scenario 는
@@ -2888,8 +2926,8 @@ function renderToday() {
   /* ★QA-011(0156 조건 5ⓑ) — 주소가 「열려 있었다」고 하면 **그 결과로 되돌아간다.**
    *   ⚠️프로필(생일)이 없으면 열 수 없다 — 그때는 표식을 무시하고 폼을 보여 준다(막다른 길 0).
    *   ⚠️표식은 **1회 소비**한다(`_situation` 과 같은 형태) — 다음 라우트로 새지 않게. */
-  const autoReveal = _todayAutoReveal;
-  _todayAutoReveal = false;
+  const autoReveal = _resultOpen;
+  _resultOpen = false;
   if (autoReveal && hasSelf) doReveal();
 
   return wrap;
@@ -3770,6 +3808,8 @@ function renderCoupleEntry(situation, query = {}) {
     const pa = personFromRaw(withSelfHour(rawA));
     const pb = personFromRaw(withSelfHour(rawB));
     rv.reveal(`${rawA.nickname} × ${rawB.nickname} · ${situationLabel(situation) || t('couple.title')}`);
+    // ★QA-011(0158 조건 1ⓑ) — 새로고침 복원. **주소엔 표식만**, 상대 생년월일은 sessionStorage.
+    resumeSave('couple', { mode: 'partner', b: partnerBirth, s: situation || '' });
     // C-5: 챕터(소개팅 전용 · 미선택 = null → 레거시 경로). 친목/제3자는 항상 null.
     await revealCoupleEntry({ pa, pb, rawA, rawB, situation, chapter, rv, resultSlot, displayOnly: false });
   };
@@ -3789,7 +3829,23 @@ function renderCoupleEntry(situation, query = {}) {
     const pa = personFromRaw(rawA);
     const pb = personFromRaw(rawB);
     rv.reveal(`${aName} × ${bName}`);
+    // ★QA-011 — 제3자 두 명도 같은 자리에 담는다(주소엔 표식만).
+    resumeSave('couple', { mode: 'pair', a: birthA, b: birthB, s: 'bond' });
     await revealCoupleEntry({ pa, pb, rawA, rawB, situation: 'bond', rv, resultSlot, displayOnly: true });
+  };
+
+  /* ★QA-011(0158 조건 1ⓑ) — 주소가 「열려 있었다」고 하면 **그 결과로 되돌아간다.**
+   *   입력(상대 생년월일)은 `sessionStorage` 에서 온다 — 주소엔 표식뿐이다.
+   *   ⚠️표식은 **1회 소비**한다(`_situation` 과 같은 형태) · 값이 없거나 형식이 깨졌으면 **폼 그대로**(막다른 길 0).
+   *   ⚠️같은 렌즈일 때만 되살린다 — 친목에서 소개팅 결과가 튀어나오지 않게. */
+  const resumeIfOpen = () => {
+    const open = _resultOpen;
+    _resultOpen = false;
+    if (!open) return;
+    const st = resumeLoad('couple');
+    if (!st || (st.s || '') !== (situation || '')) return;
+    if (st.mode === 'partner' && st.b) revealWithPartner(st.b);
+    else if (st.mode === 'pair' && st.a && st.b) revealPair(st.a, st.b);
   };
 
   if (situation === 'date') {
@@ -3823,6 +3879,7 @@ function renderCoupleEntry(situation, query = {}) {
       }
     );
     formHost.appendChild(note);
+    resumeIfOpen();
     return wrap;
   }
 
@@ -3895,6 +3952,7 @@ function renderCoupleEntry(situation, query = {}) {
     }
   };
   mountBond('self');
+  resumeIfOpen();
   return wrap;
 }
 
@@ -4414,8 +4472,20 @@ function curiousTargetPicker(self, query, resultSlot, markResult, rv) {
   // 프리셀렉트: ?p=<저장 id> 가 존재하는 사람이면 즉시 결과(저장된 사람 타깃 → 넛지 생략).
   const pre = query && query.p ? people.find((p) => p.id === query.p) : null;
   if (pre) {
+    resumeSave('curious', { mode: 'saved', id: pre.id });
     showCuriousResult(pre, true, resultSlot, markResult, rv);
+  } else if (_resultOpen) {
+    /* ★QA-011 — 주소가 「열려 있었다」고 하면 그 결과로 되돌아간다(값은 sessionStorage).
+     *   ⚠️표식은 1회 소비 · 값이 없거나 사람이 지워졌으면 **폼 그대로**(막다른 길 0). */
+    const st = resumeLoad('curious');
+    if (st && st.mode === 'saved' && st.id) {
+      const again = people.find((x) => x.id === st.id);
+      if (again) showCuriousResult(again, true, resultSlot, markResult, rv);
+    } else if (st && st.mode === 'adhoc' && st.birth) {
+      showCuriousResult({ nickname: st.nickname || '', birth: st.birth }, false, resultSlot, markResult, rv);
+    }
   }
+  _resultOpen = false;
 
   // (a) 저장된 사람 목록(있을 때만) — 선택형 카드. 닉네임·relation 라벨만(내부 id·생년 미표시).
   if (people.length > 0) {
@@ -4428,7 +4498,11 @@ function curiousTargetPicker(self, query, resultSlot, markResult, rv) {
           anonymousLabel: t('people.anonymous'),
           relationLabel: personRelationLabel,
           actionLabel: t('curious.peopleEntry'),
-          onAction: () => showCuriousResult(p, true, resultSlot, markResult, rv),
+          onAction: () => {
+            // ★QA-011 — 저장된 사람은 **id 만** 담는다(생년월일은 이미 로컬에 있다).
+            resumeSave('curious', { mode: 'saved', id: p.id });
+            showCuriousResult(p, true, resultSlot, markResult, rv);
+          },
         })
       );
     }
@@ -4461,6 +4535,8 @@ function curiousTargetPicker(self, query, resultSlot, markResult, rv) {
     }
     note.hidden = true;
     // 즉석 입력 타깃(저장 안 됨) → 결과 하단 저장 넛지 노출(불변 #5 부산물).
+    // ★QA-011(0158 조건 1ⓑ) — 주소엔 표식만, 상대 생년월일은 sessionStorage(주소·공유 링크에 안 남는다).
+    resumeSave('curious', { mode: 'adhoc', nickname, birth });
     showCuriousResult({ nickname, birth }, false, resultSlot, markResult, rv);
   });
   section.appendChild(cta);
@@ -5770,8 +5846,11 @@ function renderPartyCreateComp() {
             const save = el('button', 'btn btn--primary btn--block tap', t('feedback.nicknameSave'));
             save.type = 'button';
             const commit = () => {
-              const v = input.value.trim();
-              if (v) roomNickname = v;
+              /* ★★2026-09-03(지시 0158 조건 1ⓐ) — **비우면 빈 채로 나간다.**
+               *   앞 판은 `if (v) roomNickname = v;` 라 **지워도 옛 값이 그대로 남았다** —
+               *   프로필 이름을 기본값으로 넣은 뒤로는 그게 **「지울 수 없는 자동채움」**이 된다.
+               *   ★자동채움이 **강제**가 되면 그건 다른 결함이다(감독 조건). ⇒ 빈 값도 그대로 받는다. */
+              roomNickname = input.value.trim();
               close('save');
               renderCreateForm(); // ★바꾼 값이 그 자리에 보인다(0156)
               toast(t('feedback.saved'));
@@ -8060,18 +8139,22 @@ function resolve(hash) {
         }
         // ★QA-011(0156 조건 5ⓑ) — 「열려 있던 결과」로 되돌아온다(새로고침·앞뒤 이동).
         //   ⚠️프로필이 없으면 열 수 없으므로 renderToday 안에서 다시 판정한다(여기선 표식만 전달).
-        _todayAutoReveal = q.r === '1';
+        _resultOpen = q.r === '1';
         return renderToday();
       };
     case 'couple':
       // W1-5: ?s=<situation> 있으면 상황 복원(친목/소개팅 렌즈). couple 은 emphasis 미사용.
       return () => {
         if (q.s) _situation = q.s;
+        _resultOpen = q.r === '1'; // ★QA-011 — 같은 표식(값은 sessionStorage)
         return renderCouple(q); // W4-1: ?p=<저장 id> → 상대(B) 프리셀렉트
       };
     case 'curious':
       // 💭 P7 일방향 관계 카드. 홈 상황 그리드 미노출(서브 진입으로만) · ?p=<id> 타깃 프리셀렉트.
-      return () => renderCurious(q);
+      return () => {
+        _resultOpen = q.r === '1'; // ★QA-011 — 같은 표식(값은 sessionStorage)
+        return renderCurious(q);
+      };
     case 'party':
       return () => renderParty(seg[1]); // :id (옵션)
     /* ★★2026-09-02(지시 0154 조건 1) — **케미 보드는 화면이다.**
