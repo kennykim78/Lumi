@@ -29,10 +29,12 @@
  *   node .claude/skills/lumi-qa/golden-lint.mjs --strict        # FAIL-class 차단
  *   node .claude/skills/lumi-qa/golden-lint.mjs --file=fortune.json
  *   node .claude/skills/lumi-qa/golden-lint.mjs --l7            # L7 상세(분류 계수·전체 WARN·orphan 채널)
+ *   node .claude/skills/lumi-qa/golden-lint.mjs --body          # ★L7 사전 그대로 · 대상 층만 본문으로(리포트 전용 · exit 0)
  *
  * ⚠️ **이 검사가 원리적으로 못 보는 것:** **원문**만 본다 — i18n 리프와 명시 등재 슬롯.
  *   화면에서 조립되는 문자열(`t()`+리터럴 · `t(key,{n})` · 조사 결합 · 슬롯 치환)은
- *   **한 번도 판정되지 않는다**. 실측 **137줄**(`node tools/runtime-compose.mjs`)이 이 창 밖이다.
+ *   **한 번도 판정되지 않는다**. 실측 **138줄**(`node tools/runtime-compose.mjs` · 2026-09-03 재측정 —
+ *   머리에 적혀 있던 137 은 이전 측정값이다. 카테고리 합 160·중복 제거 후 서로 다른 줄 138).
  */
 import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -496,8 +498,21 @@ function flatLeaves(node, path, acc) {
   acc.push([path, node]);
 }
 
+/**
+ * ★**키 토큰 문법은 여기 한 자리에만 있다** — 다른 파일이 **베끼지 않게** export 한다
+ *   (`0150`: 사본이 원본보다 낡았다 · `narrow-grammar` 면제도 이 한 자리에만 있어야 한다).
+ * 여는 따옴표 뒤 점표기 토큰 — 닫는 따옴표를 요구하지 않아 `t(\`signal.tag.${x}\`)` 의
+ * 동적 접두("signal.tag.")까지 잡는다. 느슨한 쪽 = 거짓 orphan 을 만들지 않는 안전한 방향.
+ */
+export const SOURCE_TOKEN_RE = /['"`]([A-Za-z][\w]*(?:\.[\w]+)*\.?)/g;
+/** 소스 한 덩이에서 키 토큰을 모아 집합에 넣는다(호출부가 **자기 창**을 정할 수 있게). */
+export function addSourceTokens(set, src) {
+  for (const m of src.matchAll(SOURCE_TOKEN_RE)) set.add(m[1]);
+  return set;
+}
+
 /** web/·public/ 소스의 따옴표 토큰 수집 → i18n 키 사용 여부(orphan) 판정. */
-function collectSourceTokens(root) {
+export function collectSourceTokens(root) {
   const toks = new Set();
   const walk = (dir) => {
     if (!existsSync(dir)) return;
@@ -505,18 +520,13 @@ function collectSourceTokens(root) {
       if (e === "node_modules" || e === ".git") continue;
       const p = join(dir, e);
       if (statSync(p).isDirectory()) walk(p);
-      else if (/\.(m?jsx?|html)$/.test(e)) {
-        const src = readFileSync(p, "utf8");
-        // 여는 따옴표 뒤 점표기 토큰 — 닫는 따옴표를 요구하지 않아 `t(\`signal.tag.${x}\`)` 의
-        // 동적 접두("signal.tag.")까지 잡는다. 느슨한 쪽 = 거짓 orphan 을 만들지 않는 안전한 방향.
-        for (const m of src.matchAll(/['"`]([A-Za-z][\w]*(?:\.[\w]+)*\.?)/g)) toks.add(m[1]);
-      }
+      else if (/\.(m?jsx?|html)$/.test(e)) addSourceTokens(toks, readFileSync(p, "utf8"));
     }
   };
   walk(join(root, "web")); walk(join(root, "public"));
   return toks;
 }
-const l7IsUsed = (toks, key) => {
+export const l7IsUsed = (toks, key) => {
   if (toks.has(key)) return true;
   const p = key.split(".");
   for (let i = 1; i < p.length; i++) if (toks.has(`${p.slice(0, i).join(".")}.`)) return true;
@@ -771,6 +781,77 @@ export function summarize(res) {
   };
 }
 
+// ---- L7-body — 같은 사전, 넓힌 창 (지시 0160 조건 2) ---------------------
+// ★**새 사전을 만들지 않는다.** `L7_LEXICON` 을 그대로 쓰고 **대상 층만** 넓힌다.
+//   L7 본체가 보는 창 = i18n 제목층 키 + `L7_CONTENT_SLOTS` 등재 슬롯(실측 234 + 95).
+//   이 함수가 보는 창 = **content/<locale>/*.json 전 리프 + i18n 전 리프**.
+//   ⇒ 「1 WARN」이 "비유가 없다"가 아니라 "제목만 봤다"였음을 수로 가른다(규율 ㉞).
+//
+// ⛔**게이트가 아니다.** `runGoldenLint` 의 findings 에 한 줄도 넣지 않는다 —
+//   `qa-gate` 행 수는 그대로고, 이 경로는 언제나 exit 0 이다(리포트 채널).
+export function runBodyLint({ locale = "ko" } = {}) {
+  const dir = join(ROOT, "content", locale);
+  const rows = [];            // {file, key, id, hit, text, window}
+  const perFile = new Map();  // file → {cells, hitCells}
+  const bump = (f, hit) => {
+    const g = perFile.get(f) || { cells: 0, hitCells: 0 };
+    g.cells++; if (hit) g.hitCells++; perFile.set(f, g);
+  };
+  // 이미 L7 본체가 판정하는 슬롯 경로 — 「새로 보이게 된 것」을 가르기 위해 표시만 한다.
+  const slotPaths = new Set();
+  for (const slot of L7_CONTENT_SLOTS) {
+    const p = join(dir, slot.file);
+    if (!existsSync(p)) continue;
+    let data; try { data = JSON.parse(readFileSync(p, "utf8")); } catch { continue; }
+    for (const [path] of slot.pick(data)) slotPaths.add(`${slot.file}:${path}`);
+  }
+
+  const files = existsSync(dir)
+    ? readdirSync(dir).filter((f) => /\.json$/.test(f) && !f.startsWith("_")).sort()
+    : [];
+  for (const f of files) {
+    let data; try { data = JSON.parse(readFileSync(join(dir, f), "utf8")); } catch { continue; }
+    const leaves = []; flatLeaves(data, "", leaves);
+    for (const [key, value] of leaves) {
+      if (typeof value !== "string" || !hasHangul(value)) continue;
+      const hits = l7Scan(key, value);
+      bump(`content/${locale}/${f}`, hits.length > 0);
+      const seen = slotPaths.has(`${f}:${key}`);
+      for (const v of hits)
+        rows.push({ file: `content/${locale}/${f}`, key, id: v.id, hit: v.hit.trim(),
+                    text: value, window: seen ? "L7-기존" : "신규" });
+    }
+  }
+
+  // i18n — 전 층(제목층은 L7 본체가 이미 본다 → window 표시로 가른다).
+  const i18nPath = join(ROOT, "i18n", `${locale}.json`);
+  if (existsSync(i18nPath)) {
+    let data; try { data = JSON.parse(readFileSync(i18nPath, "utf8")); } catch { data = null; }
+    if (data) {
+      const leaves = []; flatLeaves(data, "", leaves);
+      const evidenceNs = l7EvidenceNamespaces(leaves);
+      for (const [key, value] of leaves) {
+        if (typeof value !== "string" || !hasHangul(value)) continue;
+        const hits = l7Scan(key, value);
+        bump(`i18n/${locale}.json`, hits.length > 0);
+        const layer = l7Layer(key);
+        const seen = layer === "title" && !l7InEvidenceNs(key, evidenceNs);
+        for (const v of hits)
+          rows.push({ file: `i18n/${locale}.json`, key, id: v.id, hit: v.hit.trim(),
+                      text: value, window: seen ? "L7-기존" : `신규(${layer})` });
+      }
+    }
+  }
+
+  const hitCells = new Set(rows.map((r) => `${r.file}:${r.key}`)).size;
+  const cells = [...perFile.values()].reduce((a, g) => a + g.cells, 0);
+  const vocab = new Map();
+  for (const r of rows) vocab.set(r.hit, (vocab.get(r.hit) || 0) + 1);
+  const top = [...vocab.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  return { locale, rows, cells, hitCells, perFile, top,
+           newCells: new Set(rows.filter((r) => r.window !== "L7-기존").map((r) => `${r.file}:${r.key}`)).size };
+}
+
 // ---- CLI ----------------------------------------------------------------
 if (isMain(import.meta.url)) {
   const arg = (n, d) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || `--${n}=${d}`).split("=").slice(1).join("=");
@@ -778,6 +859,37 @@ if (isMain(import.meta.url)) {
   const only = arg("file", "") || null;
   const STRICT = process.argv.includes("--strict");
   const LIMIT = +arg("limit", "12");
+
+  // ── --body: L7 사전 그대로 · 창만 본문까지 (리포트 전용 · 항상 exit 0) ──
+  if (process.argv.includes("--body")) {
+    const b = runBodyLint({ locale });
+    if (process.argv.includes("--json")) {
+      console.log(JSON.stringify({ ...b, perFile: Object.fromEntries(b.perFile), rows: b.rows }, null, 2));
+    } else {
+      console.log(`L7-body — 같은 사전(L7_LEXICON ${L7_LEXICON.length}종) · 창만 본문까지 · locale=${b.locale}`);
+      console.log(`대상: content/${b.locale}/*.json + i18n/${b.locale}.json 의 **한글 리프 전량** ${b.cells}셀`);
+      console.log(`  (L7 본체의 창 = i18n 제목층 키 + 등재 슬롯 ${L7_CONTENT_SLOTS.length}종 뿐)`);
+      console.log("─".repeat(64));
+      console.log(`★비유어가 든 셀 ${b.hitCells} — 그중 L7 창 밖(새로 보인 것) ${b.newCells}`);
+      console.log(`   적중 ${b.rows.length}건(한 셀에 여러 어휘 가능)`);
+      console.log("─".repeat(64));
+      console.log("상위 어휘 20 (표면형 · 적중 건수)");
+      b.top.slice(0, 20).forEach(([w, n], i) =>
+        console.log(`  ${String(i + 1).padStart(2)}. ${w}${" ".repeat(Math.max(1, 10 - w.length))} ${n}`));
+      console.log("─".repeat(64));
+      console.log("파일별 분포 (비유 셀 / 한글 셀)");
+      [...b.perFile.entries()].sort((x, y) => y[1].hitCells - x[1].hitCells)
+        .forEach(([f, g]) => console.log(
+          `  ${g.hitCells > 0 ? "!" : " "} ${f.padEnd(30)} ${String(g.hitCells).padStart(4)} / ${String(g.cells).padStart(4)}`
+          + (g.cells ? `  ${((g.hitCells / g.cells) * 100).toFixed(0)}%` : "")));
+      console.log("─".repeat(64));
+      console.log("★이 자가 못 보는 것 — ①사전 밖 비유(어휘 " + L7_LEXICON.length + "종에 없는 표현은 몇 건이 있어도 0으로 나온다) "
+        + "②화면에서 조립되는 문자열 **138줄**(`node tools/runtime-compose.mjs` 2026-09-03 실측 · 머리의 137 은 옛 값) "
+        + "③한글 없는 셀·vi 팩 ④적중이 아니라 **셀**을 세므로 한 셀 안 반복은 1로 접힌다.");
+    }
+    process.exit(0);
+  }
+
   const res = runGoldenLint({ locale, only });
   const sum = summarize(res);
 
