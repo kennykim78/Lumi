@@ -44,6 +44,14 @@ const DEFAULT_FLAGS = Object.freeze({
    * 셀이 **5개(3.1%)** 뿐이고, 근거 소스 10 중 **8은 어떤 시드에서도 값을 못 보여 준다.**
    * 코드·콘텐츠·테스트는 남긴다(되돌리기 = 이 키를 true 로). */
   discoveryWhyEnabled: true,
+  /* ★2026-09-03(지시 `0170` 조건 2-5) — **결과 버전 각주**(`report.version.stamp` =
+   *   「생성 버전 · engine 1.0.0 · report pack 9」) 노출.
+   *   ⚠️★그 문구는 **디버그 게이트가 없었다** — `ReportView` 최하단 평범한 각주라 `meta` 만 있으면
+   *   **항상** 떴다. 지금 안 보이는 유일한 이유가 `premiumEnabled:false` 라서,
+   *   ★**과금을 켜는 날 이 개발 문자열이 같이 켜진다**(`0167` §C-79 실측).
+   *   ⇒ **기본 false.** 보려면 `?test=stamp`(브라우저 1대 · 로케일 config 무접촉 — 위 규약 그대로).
+   *   ⛔문자열은 안 지운다(발주) — **가리는 조건을 붙이는 것**이지 없애는 게 아니다. */
+  debugVersionStamp: false,
 });
 
 /**
@@ -56,7 +64,7 @@ const OVERRIDE_KEY = 'lumi:flagOverrides';
  * `?test=` 별칭 → 플래그 이름. **별칭만 받는다**(임의 플래그를 URL 로 못 켜게).
  * 지금 여는 것은 하나뿐이다 — 테스트 기간의 유료 리포트 **화면 도달**.
  */
-const TEST_ALIASES = Object.freeze({ premium: 'premiumEnabled' });
+const TEST_ALIASES = Object.freeze({ premium: 'premiumEnabled', stamp: 'debugVersionStamp' });
 
 /** 세션 오버라이드 캐시(localStorage 미가용 시에도 이 판은 산다). */
 let _overrides = null;

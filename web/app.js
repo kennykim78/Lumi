@@ -5085,6 +5085,11 @@ function currentReportMeta(language) {
  * @returns {string}
  */
 function reportVersionStamp(meta) {
+  /* ★0170 조건 2-5 — **디버그 조건 뒤로 옮긴다.**
+   *   이 각주는 개발 문자열(`engine 1.0.0 · report pack 9`)인데 게이트가 **없었다** —
+   *   `meta` 만 있으면 항상 떴고, 지금 안 보이는 이유는 과금이 꺼져 있어서일 뿐이다.
+   *   ⇒ 기본 꺼짐 · `?test=stamp` 로만 켠다. ⛔문자열·`meta` 저장 경로는 그대로 둔다. */
+  if (!flag('debugVersionStamp')) return '';
   if (!meta) return '';
   const engine = meta.engineVersion || 'unknown';
   const report = meta.packVersions && meta.packVersions.report != null ? meta.packVersions.report : 'unknown';
