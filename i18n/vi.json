@@ -696,8 +696,7 @@
     "bondGender": {
       "male": "[VI-TODO] 남",
       "female": "[VI-TODO] 여",
-      "unset": "[VI-TODO] 미선택",
-      "hint": "[VI-TODO] 성별을 고르면 우정 케미를 더 정확히 풀어드려요"
+      "unset": "[VI-TODO] 미선택"
     },
     "dateApproach": {
       "title": "[VI-TODO] 먼저 다가가기 좋은 순간",

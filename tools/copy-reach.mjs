@@ -366,7 +366,80 @@ function printBrowser(r) {
     + ' 보드 판은 `tools/round-walk.mjs` 가 따로 건다. 여기 0 은 「없다」가 아니라 「이 판에서 안 걸었다」다.');
 }
 
+/**
+ * ★**교집합 — 닿는 셀 ∩ 비유가 든 셀** (지시 `0162` 조건 1).
+ *
+ * ⛔**새 자를 만들지 않는다.** 이미 있는 두 출력을 **잇기만** 한다:
+ *   `staticPass()`(닿는가) × `runGoldenLint` 의 `runBodyLint()`(비유가 들었나 · 사전 무수정).
+ * ⚠️ 두 자의 분모가 다르다 — `staticPass` 는 **12자 이상 한글**, `runBodyLint` 는 **한글 리프 전량**.
+ *   ⇒ 교집합의 분모는 **12자 이상 쪽**이고, 12자 미만 비유 셀은 **따로 센다**(감춰서 수를 예쁘게 만들지 않는다).
+ */
+export async function crossPass({ locale = 'ko' } = {}) {
+  const { runBodyLint } = await import('../.claude/skills/lumi-qa/golden-lint.mjs');
+  const a = staticPass({ locale });
+  const body = runBodyLint({ locale });
+  const metaKey = new Map();                       // "file:key" → [어휘…]
+  for (const r of body.rows) {
+    const k = `${r.file}:${r.key}`;
+    const g = metaKey.get(k) || []; g.push(r.hit); metaKey.set(k, g);
+  }
+  const reach = a.cells.filter((c) => c.verdict === '닿는다');
+  // ⚠️★첫 판은 「도달 분모에 **있기만** 하면」 비유-only 에서 뺐다 — 그래서 게이트오프 셀
+  //   (report 381·discovery 65)이 통째로 빠져 **21** 이라는 헛수가 나왔다. 실제는 471.
+  //   ★가르는 축은 「분모에 있나」가 아니라 **「닿나」**다.
+  const verdictOf = new Map(a.cells.map((c) => [`${c.file}:${c.key}`, c.verdict]));
+  const both = [], reachOnly = [], metaOnly = [];
+  for (const [k, hits] of metaKey) {
+    if (verdictOf.get(k) === '닿는다') continue;                  // 아래 루프가 센다
+    metaOnly.push({ k, why: verdictOf.get(k) || '분모밖(12자 미만)', hits });
+  }
+  for (const c of reach) {
+    const hits = metaKey.get(`${c.file}:${c.key}`);
+    if (hits) both.push({ ...c, hits }); else reachOnly.push(c);
+  }
+  const shortMeta = metaOnly.filter((m) => m.why === '분모밖(12자 미만)');
+  return { a, body, both, reachOnly, reach, metaOnly, shortMeta };
+}
+
+function printCross(x) {
+  const perFile = new Map();
+  for (const c of x.both) {
+    const g = perFile.get(c.file) || { n: 0, words: new Map() };
+    g.n++; for (const h of c.hits) g.words.set(h, (g.words.get(h) || 0) + 1);
+    perFile.set(c.file, g);
+  }
+  console.log('\n=== ★교집합 — 닿는 셀 ∩ 비유가 든 셀 (지시 0162 조건 1) ===\n');
+  console.log(`  ★**다시 써야 할 셀 ${x.both.length}**`);
+  console.log(`   · 닿는데 비유 없는 셀      ${x.reachOnly.length}   (이번 대상 아님 — 말투는 따로 본다)`);
+  const byWhy = new Map();
+  for (const m of x.metaOnly) byWhy.set(m.why, (byWhy.get(m.why) || 0) + 1);
+  console.log(`   · 비유인데 안 닿는 셀      ${x.metaOnly.length}   (⛔이번에 안 한다 — `
+    + `${[...byWhy.entries()].sort((p, q) => q[1] - p[1]).map(([w, n]) => `${w} ${n}`).join(' · ')})`);
+  console.log(`   · 닿는 셀 합              ${x.reach.length}   · 비유 셀 합 ${x.body.hitCells}`);
+  bar();
+  console.log('  파일별 (다시 쓸 셀 · 상위 어휘)');
+  for (const [f, g] of [...perFile.entries()].sort((a, b) => b[1].n - a[1].n)) {
+    const top = [...g.words.entries()].sort((p, q) => q[1] - p[1]).slice(0, 4).map(([w, n]) => `${w} ${n}`).join(' · ');
+    console.log(`   ${f.padEnd(32)} ${String(g.n).padStart(4)}   ${top}`);
+  }
+  bar();
+  console.log('★이 수는 **하한이지 총량이 아니다** — `L7_LEXICON` **18종에 든 어휘만** 센다.');
+  console.log('  사전 밖 표본 20어 중 **16어가 실제로 쓰인다(합 699건)** — 그 몫은 이 수에 **안 들어 있다**');
+  console.log('  (`_workspace/0160/l7-outside-lexicon.txt` · 문자 매칭이라 상한이고, 「사전 밖 전량」은 아무도 안 쟀다).');
+  console.log(`  ⚠️ 「안 닿는 ${x.metaOnly.length}」 중 ${x.shortMeta.length} 은 **12자 미만이라 도달 분모 밖**이다 — `
+    + '「게이트가 껐다」와 같은 칸에 넣지 않으려고 사유를 갈라 찍는다.');
+  console.log(`  ★검산: 다시 쓸 ${x.both.length} + 안 닿는 ${x.metaOnly.length} = ${x.both.length + x.metaOnly.length} `
+    + `= 비유 셀 합 ${x.body.hitCells}` + (x.both.length + x.metaOnly.length === x.body.hitCells ? ' ✓' : ' ✗ **안 맞는다**'));
+}
+
 if (isMain(import.meta.url)) {
+  if (process.argv.includes('--cross')) {
+    const x = await crossPass({});
+    if (process.argv.includes('--json')) {
+      console.log(JSON.stringify({ both: x.both.map((c) => ({ file: c.file, key: c.key, hits: c.hits, text: c.text })) }, null, 2));
+    } else printCross(x);
+    process.exit(0);
+  }
   const wantB = process.argv.includes('--browser') || process.argv.includes('--both');
   const wantA = !process.argv.includes('--browser') || process.argv.includes('--both');
   let a = null, b = null;

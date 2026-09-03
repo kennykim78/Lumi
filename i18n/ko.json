@@ -696,8 +696,7 @@
     "bondGender": {
       "male": "남",
       "female": "여",
-      "unset": "미선택",
-      "hint": "성별을 고르면 우정 케미를 더 정확히 풀어드려요"
+      "unset": "미선택"
     },
     "dateApproach": {
       "title": "먼저 다가가기 좋은 순간",

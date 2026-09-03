@@ -27,7 +27,11 @@
 //   gender       'male'|'female'|'unset'|null  선택된 성별(로컬 lumi:* only) → 성별 칩 active 상태
 // [라벨 GAP: ctx로 공급(step4가 키 결정/신설) — 하드코딩·키 발명 금지]
 //   indexTitle   string  "우정 지수"        (근접 EXACT 존재: scenario.sec.friendIndex — 작업지시서가 ctx 경유 명시)
-//   genderHint   string  "성별을 고르면 우정 케미를 더 정확히 풀어드려요" (근접 EXACT 존재: signal.bondGender.hint — 지시서가 ctx 경유 명시)
+//   ⛔ genderHint  **내렸다**(지시 `0162` §3ⓐ) — 「성별을 고르면 우정 케미를 더 정확히 풀어드려요」라고
+//      약속해 놓고 **화면 문자열을 0자 바꿨다**(`0161` 실측: 남↔여 A 507자 · B 507자 바이트 동일).
+//      직접 진입 bond 는 `friendGenderSection` 을 안 불러 **상대 성별 칩이 아예 없고**, `friendGenderKey`
+//      는 둘 다 정해져야 same/diff 를 낸다 ⇒ 이 화면에서 self 성별만으로는 원리적으로 문구가 안 바뀐다.
+//      ★**지킬 수 없는 약속은 지운다.** 대체 문장은 쓰지 않는다(§3ⓐ 금지).
 //   todoTitle    string  "오늘 친구와 함께하면 좋을 것" (근접 scenario.sec.friendTodo="오늘 친구와 하면 좋을 것" — 1어절 불일치)
 //   copyLabel    string  "한 문장 복사"     (근접 signal.action.copy="복사" — 불일치)
 //   ctaLabel     string  "민수도 불러서 같이 확인하기" ({name} 보간 · 일치 키 없음 = summon.bringPartner MISSING)
@@ -159,7 +163,6 @@ export function friendHtml(ctx) {
                 ${genderChip('female', c.gender)}
                 ${genderChip('unset', c.gender)}
               </div>
-              <div style="display:flex;align-items:center;gap:7px;"><span style="position:relative;width:13px;height:13px;display:inline-block;"><span style="position:absolute;left:5px;top:0;width:3px;height:13px;background:var(--token-mid-fg);border-radius:2px;"></span><span style="position:absolute;left:0;top:5px;width:13px;height:3px;background:var(--token-mid-fg);border-radius:2px;"></span></span><span style="font-size:12px;color:var(--color-text-muted);">${esc(c.genderHint)}</span></div>
             </div>`}
           </div>
         </div>

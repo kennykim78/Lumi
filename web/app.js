@@ -2483,7 +2483,7 @@ async function buildFriendCtx({ score, sortedKey, ctx, partnerName, signals }) {
       t('result.friend.reportCta', { name: partnerName || t('people.anonymous') }),
       getLanguage()
     ),
-    genderHint: t('signal.bondGender.hint'),
+    // ⛔ genderHint 를 **내렸다**(지시 `0162` §3ⓐ) — 지킬 수 없는 약속이라 지운다. 대체 문장 없음.
   };
 }
 /* pickActionMentCell 별칭(가독성 — friend/work/today 공통 호출부 명명 일관). */
