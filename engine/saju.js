@@ -17,10 +17,21 @@
  */
 import { dayNumber } from './element.js';
 
-/** 천간 인덱스(0갑..9계) → 오행. 갑을=목·병정=화·무기=토·경신=금·임계=수. */
-const STEM_EL = ['wood', 'wood', 'fire', 'fire', 'earth', 'earth', 'metal', 'metal', 'water', 'water'];
-/** 지지 인덱스(0자..11해) → 오행. 자수·축토·인목·묘목·진토·사화·오화·미토·신금·유금·술토·해수. */
-const BRANCH_EL = ['water', 'earth', 'wood', 'wood', 'earth', 'fire', 'fire', 'earth', 'metal', 'metal', 'earth', 'water'];
+/**
+ * 천간 인덱스(0갑..9계) → 오행. 갑을=목·병정=화·무기=토·경신=금·임계=수.
+ * ★**export 인 이유**(2026-09-03 · 지시 `0170` §2ⓒ): 간지→오행이 필요한 **다음 모듈**이
+ *   이 표를 다시 적게 두지 않는다. 실제로 `_workspace/0168/tengod-table-check.mjs` 가
+ *   사설 상수라서 **사본을 만들었다** — 사본은 갈라지고, 갈라지면 조용히 틀린다.
+ * ⚠️**동작은 안 바뀐다** — 공개 표면만 넓혔다(`engine/saju.export.test.js` 가 잠근다).
+ * @type {readonly import('./types').Element[]}
+ */
+export const STEM_EL = Object.freeze(['wood', 'wood', 'fire', 'fire', 'earth', 'earth', 'metal', 'metal', 'water', 'water']);
+/**
+ * 지지 인덱스(0자..11해) → 오행. 자수·축토·인목·묘목·진토·사화·오화·미토·신금·유금·술토·해수.
+ * ★위와 같은 이유로 export. **동작 불변.**
+ * @type {readonly import('./types').Element[]}
+ */
+export const BRANCH_EL = Object.freeze(['water', 'earth', 'wood', 'wood', 'earth', 'fire', 'fire', 'earth', 'metal', 'metal', 'earth', 'water']);
 /** 五虎遁: 연 천간 → 정월(인월) 천간 인덱스. 갑기=병·을경=무·병신=경·정임=임·무계=갑. */
 const MONTH_STEM_BASE = [2, 4, 6, 8, 0, 2, 4, 6, 8, 0];
 /** 五鼠遁: 일 천간 → 자시(子時) 천간 인덱스. 갑기=갑·을경=병·병신=무·정임=경·무계=임. */
