@@ -308,12 +308,42 @@ if (locales.includes("ko")) {
     { re: /피해야\s*할\s*사람/, alt: "오늘은 각자의 하루" },
   ];
   const SOFT_RE = /조심하세요/; // §5 "(사람 대상)" 한정 — behavior/spend caution is allowed
+
+  /* -- (a-2) ★운 이름 화이트리스트 — **잠정**(지시 `0172` §3ⓑ · 감독 판정) ------------
+   *   SSOT 는 brand-bible §5 가 **아니다**(그 표는 단정·공포 어휘다). 이 넷의 정본은 `0172 §3ⓑ`.
+   *
+   *   ⛔**금지 4종**: 이성운 · 연애운 · 애정운 · 인연운
+   *   왜 — 그 운을 보는 **십성 자리가 남녀로 갈리는데**(남=재성 / 여=관성) 우리 엔진엔
+   *   **성별도 십성도 없다**(`0169` 실측). ⇒ 쓰면 **근거 없는 약속**이다.
+   *   ✅써도 되는 8종: 업무운·직장운·재물운·문서운·학업운·건강운·대인관계운·귀인운
+   *      (그 운의 십성 자리가 남녀 공통 · 「총운」은 운 이름이 아니라 도메인 라벨이라 대상 밖)
+   *
+   *   ★★**해제 조건(사건 결박) — 영구 검사가 아니다**: **십성 층이 서고 성별이 돌아오는 날**
+   *   이 목록을 다시 쓴다(설계는 `.Lumi_doc/lumi-saju-layer-design-v1.md`). 그날 지우는 것이 맞다.
+   *
+   *   ⚠️★**이 검사는 「지금을 지키는 자」가 아니라 「앞으로를 막는 자」다** — 도입 시점 위반 **0**
+   *   (이성운은 `0170`, 인연운은 `0172` 가 이미 뺐고 연애운·애정운은 애초에 없었다).
+   *   ⇒ 0 이 나온다고 검사가 노는 것이 아니다. **새로 쓰는 셀**을 무는 것이 이 자의 일이다.
+   *
+   *   ★lane 을 새로 만들지 않는다(발주) — 같은 `brandGuard` 버킷에 넣어 **게이트 행 수 불변**.
+   */
+  const FORTUNE_NOUN_BANNED = [
+    { re: /이성운/, why: "남=재성 / 여=관성 — 성별 없이는 어느 십성을 읽을지 못 정한다" },
+    { re: /연애운/, why: "위와 같다" },
+    { re: /애정운/, why: "위와 같다" },
+    { re: /인연운/, why: "독자가 연애로 읽는다 — 접촉을 말하려면 접촉이라고 쓴다(0172 §3ⓐ)" },
+  ];
+
   for (const f of koFiles) {
     const raw = readFileSync(join(KO, f), "utf8");
     raw.split(/\r?\n/).forEach((line, i) => {
       for (const rule of BRAND_RULES) {
         const m = line.match(rule.re);
         if (m) out.brandGuard.push(`ko/${f}:${i + 1} "${m[0].trim()}" (§5 금지 → ${rule.alt})`);
+      }
+      for (const rule of FORTUNE_NOUN_BANNED) {
+        const m = line.match(rule.re);
+        if (m) out.brandGuard.push(`ko/${f}:${i + 1} "${m[0]}" (운 이름 금지 · 0172 §3ⓑ — ${rule.why})`);
       }
       if (SOFT_RE.test(line)) out.brandSoft.push(`ko/${f}:${i + 1} "조심하세요" (§5 사람 대상 한정 — 행동/소비 대상이면 허용)`);
     });
