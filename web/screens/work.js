@@ -92,6 +92,11 @@ const DEFAULT_SECTION_ORDER = ['rank', 'tasks', 'boss', 'action'];
 /* ① 동료 케미 랭킹 */
 function rankSection(c) {
   const ranking = Array.isArray(c.ranking) ? c.ranking : [];
+  /* ★0170 조건 2-2 — **0명이면 이 섹션을 안 그린다.**
+   *   종전에는 제목만 있는 **빈 박스**가 남았다(테두리 + 제목 + 아무것도 없음).
+   *   ⛔안내 문구·CTA 를 만들지 않는다(발주) — **없는 것을 없다고 그리는 것이 아니라, 안 그린다.**
+   *   호출부는 섹션 문자열을 이어 붙이므로 빈 문자열이면 자연히 빠진다. */
+  if (ranking.length === 0) return '';
   const rowsHtml = ranking
     .map(rankRow)
     .join('\n            <div style="height:1px;background:var(--color-border);"></div>\n            ');
@@ -154,6 +159,7 @@ export function workHtml(ctx) {
   const c = ctx || {};
   const body = resolveOrder(c.sectionOrder)
     .map((k) => SECTION_BUILDERS[k](c))
+    .filter(Boolean) // ★빈 섹션(예: 동료 0명 → rank='')은 빠진다 — 빈 줄도 안 남긴다
     .join('\n\n');
 
   return `      <div data-subject="self" style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
