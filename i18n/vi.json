@@ -530,7 +530,9 @@
     "empty": "Chưa có thẻ nào để hiển thị",
     "emptySlot": {
       "title": "[VI-TODO] 오늘은 이 카드가 없어요",
-      "hint": "[VI-TODO] 빠진 사람이 많은 날엔 건너뛰어요"
+      "hint": "[VI-TODO] 빠진 사람이 많은 날엔 건너뛰어요",
+      "minTitle": "[VI-TODO] {label}은/는 {n}명부터 볼 수 있어요",
+      "minHint": "[VI-TODO] 지금은 {members}명이에요"
     },
     "aggregate": {
       "title": "[VI-TODO] 이 판은",

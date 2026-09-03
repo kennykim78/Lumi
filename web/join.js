@@ -559,6 +559,7 @@ function renderJoinedParty(root, roomId) {
           title: t('board.title'),
           shareAll: t('board.shareAll'),
           empty: t('board.empty'),
+          locale: getLanguage(), // ★0172 — 호스트와 대칭(빈 자리 인원 판의 조사 해소)
           // V6-1 콤프 3d 무드 헤더(게스트 — 호스트와 대칭). 방 이름 부재 → board.title, 부제=인원.
           head: {
             situation: 'party',

@@ -6179,6 +6179,9 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
           title: t('board.title'),
           shareAll: t('board.shareAll'),
           empty: t('board.empty'),
+          // ★0172 조건 1 — 빈 자리 카드의 인원 판 문구가 조사를 해소하려면 로케일이 필요하다.
+          //   boardView 는 문자열도 로케일도 스스로 안 정한다(주입 규약 그대로).
+          locale: getLanguage(),
           // V6-1 콤프 3d 무드 헤더(피치+해 마스코트+방이름/인원). 방 이름 부재 → board.title,
           //   부제=인원(N명이 함께 보는 중). 상단행 공유=전체 공유(onShare(board)).
           head: {

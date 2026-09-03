@@ -17,6 +17,9 @@ import { peopleFromRaw } from '../engine/person.js';
 import { seatingRing } from './ui/charts.js';
 import { Mascot, mascotForSituation } from './ui/mascot.js';
 import { isSpicyOptedOut } from './settingsStore.js';
+/* ★조사 해소는 **공용 어댑터 하나**를 쓴다(신규 조사 로직 금지 · `web/localeText.js`).
+ *   로케일은 호출부가 `labels.locale` 로 주입한다 — 이 모듈은 문자열도 로케일도 스스로 안 정한다. */
+import { applyLocaleText } from './localeText.js';
 
 /** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */
 const KIND_KEY = {
@@ -452,7 +455,14 @@ function chemiHero(best, top, tc, t) {
  *
  * ⚠️ 문구는 전량 `t()` 경유(불변 #2) · 공유 버튼 없음(공유할 내용이 없다) · 탭 동작 없음.
  */
-function renderEmptySlotCard(kind, labelOf, t) {
+function renderEmptySlotCard(kind, labelOf, t, ctx = {}) {
+  /* ★★0172 조건 1 — **빈 카드가 「왜」 비었는지 말한다.**
+   *   종전 문구는 사유가 **하나뿐**이었다: 「빠진 사람이 많은 날엔 건너뛰어요」.
+   *   ⚠️그런데 2인 방의 `moodMaker` 는 **결원이 아니라 인원이 3명부터**라서 없다
+   *   ⇒ ★hint 가 거짓이고 title 의 「오늘은」도 거짓이다(내일도 없다).
+   *   ⇒ **`memberCount < minMembersFor(kind)` 이면 인원 판, 아니면 결원 판.**
+   *   ★카드는 그대로 뜬다 — `0078` 잠금(정본 `14c-2`)이 옳다: 규칙에 의한 부재가
+   *     콘텐츠 부재와 같은 모양이면 사용자는 아무 설명도 못 받는다. */
   const el = document.createElement('div');
   el.className = 'board-card board-card--empty';
   // ★**어느 자리가 비었는지** 표시한다 — 빈 자리가 둘 이상 생길 수 있고(지목 카드 · 집계 카드)
@@ -469,12 +479,21 @@ function renderEmptySlotCard(kind, labelOf, t) {
   label.textContent = labelOf(kind);
   head.appendChild(emoji);
   head.appendChild(label);
+  /* 인원 미달인가 — `MIN_MEMBERS_BY_KIND` 를 **다시 적지 않고** 그 표를 부른다(규칙은 한 곳). */
+  const members = Number.isFinite(ctx.memberCount) ? ctx.memberCount : null;
+  const underMin = members != null && members > 0 && members < minMembersFor(kind);
   const line = document.createElement('p');
   line.className = 'board-card__line';
-  line.textContent = t('board.emptySlot.title');
+  /* ⚠️★조사는 **마커형**(`{label}은/는`)으로 쓰고 해소기를 태운다 — 박음형으로 쓰면
+   *   그 자리가 `0167` 이 센 61셀에 한 줄 더 붙는다(이름에 따라 절반이 틀린다). */
+  line.textContent = underMin
+    ? applyLocaleText(t('board.emptySlot.minTitle', { label: labelOf(kind), n: minMembersFor(kind) }), ctx.locale)
+    : t('board.emptySlot.title');
   const hint = document.createElement('p');
   hint.className = 'board-card__hint';
-  hint.textContent = t('board.emptySlot.hint');
+  hint.textContent = underMin
+    ? applyLocaleText(t('board.emptySlot.minHint', { members }), ctx.locale)
+    : t('board.emptySlot.hint');
   el.appendChild(head);
   el.appendChild(line);
   el.appendChild(hint);
@@ -652,10 +671,15 @@ export function BoardView(board, labels, onShare) {
     if (agg) {
       grid.appendChild(agg.shown
         ? renderAggregateCard(agg, t)
-        : renderEmptySlotCard('aggregate', labelOf, t));
+        /* ⚠️집계 카드는 **인원 규칙이 없다**(`MIN_MEMBERS_BY_KIND` 에 `aggregate` 가 없다 →
+         *   `minMembersFor` 폴백 2) — 그래서 memberCount 를 넘겨도 결원 판이 그대로 나온다.
+         *   ★그 자리는 「규칙을 통과 못 했다」지 「인원이 모자라다」가 아니다. */
+        : renderEmptySlotCard('aggregate', labelOf, t, { memberCount, locale: labels.locale }));
     }
     for (const card of rest) grid.appendChild(renderBoardCard(card, board, labelOf, t, onShare));
-    for (const s of emptySlots) grid.appendChild(renderEmptySlotCard(s.kind, labelOf, t));
+    for (const s of emptySlots) {
+      grid.appendChild(renderEmptySlotCard(s.kind, labelOf, t, { memberCount, locale: labels.locale }));
+    }
     wrap.appendChild(grid);
   }
 

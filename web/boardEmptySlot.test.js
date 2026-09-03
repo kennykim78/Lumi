@@ -17,9 +17,16 @@ import { generateBoard } from '../engine/board.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ko = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
-const tr = (key) => {
-  const v = key.split('.').reduce((n, p) => (n == null ? undefined : n[p]), ko);
-  return v === undefined ? key : v;
+/**
+ * `web/i18nClient.js:133` 과 **같은 모양**으로 치환한다(`{name}` → vars).
+ * ⚠️★2026-09-03: 앞 판은 `vars` 를 **안 받았다** — 그래서 `{label}`·`{n}` 이 리터럴로 남아
+ *   「빈 자리 문구가 실제로 무엇을 말하나」를 **이 잠금이 못 봤다.** 실물을 보게 넓힌다.
+ */
+const tr = (key, vars) => {
+  let v = key.split('.').reduce((n, p) => (n == null ? undefined : n[p]), ko);
+  if (v === undefined) return key;
+  if (vars && typeof v === 'string') v = v.replace(/\{(\w+)\}/g, (m, n) => (n in vars ? String(vars[n]) : m));
+  return v;
 };
 
 /* ── 최소 DOM 스텁(ReportView.smoke.test.js 선례) ─────────────────── */
@@ -66,6 +73,9 @@ function render(board) {
     title: tr('board.title'),
     shareAll: tr('board.shareAll'),
     empty: tr('board.empty'),
+    /* ★2026-09-03(지시 `0172` 조건 1) — 인원 미달 판 문구의 조사 해소에 로케일이 필요하다.
+     *   ⚠️**주입 안 하면 마커(`은/는`)가 화면에 남는다** — 그 사실을 E7 이 양성 대조로 든다. */
+    locale: 'ko',
   });
 }
 
@@ -179,4 +189,46 @@ test('E5 뮤테이션 — `skipped` 를 지우면 빈 자리 카드가 사라진
   const stripped = { ...board, skipped: [] };
   assert.equal(slotsOf(stripped).includes('moodMaker'), false,
     'skipped 를 비웠는데도 그 자리가 뜨면 이 잠금은 아무것도 안 지킨다');
+});
+
+/* ── ★0172 조건 1 — 빈 카드가 **왜** 비었는지 말하나 ────────────────────
+ * 종전 문구는 사유가 하나뿐이었다: 「빠진 사람이 많은 날엔 건너뛰어요」.
+ * 2인 방의 `moodMaker` 는 **결원이 아니라 인원이 3명부터**라 없다 ⇒ 그 hint 가 거짓이었다.
+ * ★카드는 그대로 뜬다(E1·E5 가 그것을 잠근다) — 갈리는 것은 **문구**뿐이다. */
+
+test('E6 ★사유가 갈린다 — 인원 미달은 인원 판, 그 밖은 결원 판', () => {
+  const board = generateBoard(room(2, 'r-empty-reason'), pack(), { closeFriends: true });
+  const empties = byClass(render(board), 'board-card--empty');
+  const textOfSlot = (slot) => {
+    const n = empties.find((x) => x.dataset.slot === slot);
+    return n ? walk(n).map((x) => x._text).filter(Boolean).join(' ') : '';
+  };
+  const mood = textOfSlot('moodMaker');
+  const agg = textOfSlot('aggregate');
+  // 인원 미달 판: 몇 명부터인지와 지금 몇 명인지를 말한다.
+  assert.ok(mood.includes('3명부터'), `moodMaker must state the member threshold — got: ${mood}`);
+  assert.ok(mood.includes('2명'), `moodMaker must state the current count — got: ${mood}`);
+  assert.equal(mood.includes(tr('board.emptySlot.hint')), false,
+    'the shortage hint must not appear on a member-threshold card (it would be false)');
+  // 규칙이 인원이 아닌 자리는 결원 판 그대로(집계 카드는 minMembers 규칙이 없다).
+  assert.ok(agg.includes(tr('board.emptySlot.title')), `aggregate keeps the shortage copy — got: ${agg}`);
+});
+
+test('E7 ★조사가 해소된다 — 마커가 화면에 남으면 안 된다(양성 대조 포함)', () => {
+  const board = generateBoard(room(2, 'r-empty-josa'), pack(), { closeFriends: true });
+  const moodText = (root) => {
+    const n = byClass(root, 'board-card--empty').find((x) => x.dataset.slot === 'moodMaker');
+    return n ? walk(n).map((x) => x._text).filter(Boolean).join(' ') : '';
+  };
+  const resolved = moodText(render(board));
+  for (const marker of ['은/는', '이/가', '을/를', '와/과']) {
+    assert.equal(resolved.includes(marker), false,
+      `particle marker "${marker}" leaked to screen — got: ${resolved}`);
+  }
+  // ★양성 대조 — locale 을 안 주면 마커가 남아야 한다. 안 남으면 위 단언이 공허하다.
+  const bare = BoardView(board, {
+    t: tr, title: tr('board.title'), shareAll: tr('board.shareAll'), empty: tr('board.empty'),
+  });
+  assert.ok(moodText(bare).includes('은/는'),
+    'without a locale the marker must survive — otherwise E7 is not measuring resolution');
 });
