@@ -1810,7 +1810,9 @@ function dateApproachSection(dailyPack, band, aId, bId, ctx) {
  * (만나면 좋을 사람)·goodDirection/daily.timeline(방향·시간 칩). 신규 엔진/시드 0. */
 
 /* #1 오행 밸런스 도넛(콤프 644-659) — elementWheel(심심 전속·재사용) + 5행 범례.
- * counts 는 sajuProfile(birth).counts(접힌 "사주 오행" 섹션과 동일 출처). 범례 도트=primary
+ * counts 는 sajuProfile(birth, hour).counts(접힌 "사주 오행" 섹션과 **동일 출처**).
+ *   ⚠️★2026-09-03(`0170` 조건 2-3)까지 이 줄은 「동일 출처」라고 적혀 있었지만 **코드는 3주로 세고 있었다**
+ *     (`buildTodayCtx` 가 `sajuProfile(birth)`). 주석이 맞고 코드가 틀린 자리였다 — 코드를 주석에 맞췄다. 범례 도트=primary
  * 토큰 단색 + 보유 비율 opacity(휠과 동일 언어·§9 데이터=band/primary). 의미는 라벨+수치 텍스트가
  * 전달(도트 aria-hidden·색 단독 금지). 라벨은 element.*(t()). */
 /* G1(V6-5): 오행 counts → 결정론 상태어 키(순수·엔진/시드 무접촉). 지배 원소 비율 + 공(0) 원소 수로
@@ -2217,7 +2219,17 @@ function buildTodayCtx({ daily, self, date, birth, scenarioPack, lead = null }) 
   const score = daily && daily.scores ? daily.scores.overall : 0;
   const band = toBand(score);
   const fragment = daily && daily.fragments && daily.fragments.overall ? daily.fragments.overall : '';
-  const profile = sajuProfile(birth);
+  /* ★0170 조건 2-3 — **한 화면에서 오행 분포가 둘이었다.**
+   *   도넛은 `sajuProfile(birth)`(3주)로 셌는데, 같은 화면의 접힌 사주 카드(`:1035`)와
+   *   fold(`:1392`)는 `sajuProfile(birth, hour)`(4주)다. 생시를 저장한 사용자는 **다른 두 그림**을 봤다.
+   *   실측(`_workspace/0170/donut-hour-shift.txt` · 생일 12,784 × 생시 24 = 306,816쌍):
+   *     dominant 29.1% · lacking 27.5% · **둘 중 하나라도 49.2%** 가 달랐다.
+   *   ⇒ 도넛을 **이미 4주로 세던 두 자리에 맞춘다.**
+   *   ★**문구는 안 움직인다** — 문구를 고르는 시드(`:1052` `saju:d:`/`saju:l:`)는 **원래 4주 프로필**을
+   *     쓰고 있었다. 이번 수정이 움직이는 것은 **도넛 그림뿐**이다.
+   *   ★생시가 없으면 `sajuProfile(birth, undefined)` 가 3주로 폴백 ⇒ 그 사용자는 **바뀌는 것이 0**. */
+  const rawHour = getSelfBirthHour(); // number|'unknown'|null
+  const profile = sajuProfile(birth, typeof rawHour === 'number' ? rawHour : undefined);
   const counts = profile && profile.counts ? profile.counts : {};
   const statusKey = wheelStatusKey(counts);
   // 도넛 허브 강조어 = 짧은 상태어(컴프 1d "안정적"). 긴 상태 문장은 카드 부제(balanceSub)로.
