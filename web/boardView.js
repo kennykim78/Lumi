@@ -642,12 +642,7 @@ export function BoardView(board, labels, onShare) {
     });
   /* ★규칙 때문에 못 낸 카드는 **빈 자리 카드**로 자리를 지킨다(정본 `14c-2`).
    *   ⚠️ `board.skipped` 에 있는 것만이다 — 팩 부재로 skip 된 kind 는 여기 안 들어온다(엔진이 가른다). */
-  /* ★0170 조건 2-4 — **빈 자리 카드에도 같은 필터를 건다.**
-   *   위 `:573` 은 카드에 `memberCount >= minMembersFor(kind)` 를 걸어 2인 방에서 뜻 없는 카드를 숨긴다.
-   *   그런데 **빈 자리 카드는 그 필터를 안 지났다** — 2인 방이 3인용 자리를 빈칸으로 광고하고 있었다.
-   *   ⛔엔진에서 빼지 않는다(위 주석과 같은 이유 — `rand()` 소비 순서가 밀린다). **표시 계층에서** 거른다. */
-  const emptySlots = (Array.isArray(board && board.skipped) ? board.skipped : [])
-    .filter((s) => memberCount >= minMembersFor(s && s.kind));
+  const emptySlots = Array.isArray(board && board.skipped) ? board.skipped : [];
   /* ★집계 카드(정본 `14c`) — 규칙을 통과하면 문안을 값에서 만들고,
    *   **못 통과하면 빈 자리 카드**(`14c-2`)가 그 자리를 지킨다(조건 2ⓒ · 같은 사건의 두 얼굴). */
   const agg = board && board.aggregate;
