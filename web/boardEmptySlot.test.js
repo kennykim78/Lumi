@@ -91,8 +91,19 @@ test('E1 후보 0(2인 방) — 빈 자리 카드가 뜨고 문구는 `t()` 경�
   assert.deepEqual(slots, ['aggregate', 'moodMaker'],
     `빈 자리: ${slots.join('·')} — 2인 방은 지목 카드도 집계 카드도 못 낸다`);
   const text = allText(el);
-  assert.ok(text.includes(tr('board.emptySlot.title')), '정본 14c-2 의 제목이 렌더돼야 한다');
-  assert.ok(text.includes(tr('board.emptySlot.hint')), '정본 14c-2 의 보조문이 렌더돼야 한다');
+  /* ⚠️★2026-09-04(지시 `0176` 조건 4-89) — **여기서 무엇을 보는지가 한 번 바뀌었다.**
+   *   앞 판은 「결원 판(`title`/`hint`)이 렌더되나」를 봤다. 그런데 2인 방의 두 빈 자리는
+   *   이제 **인원 미달 판**(moodMaker)과 **분포 규칙 판**(aggregate)이라 결원 판이 안 뜬다
+   *   (실측 `_workspace/0176/empty-variant-reach.txt` — 결원 판 도달 **0**).
+   *   ⇒ ★**단언을 약하게 만들지 않고 「무엇이 떠야 하나」를 바꿔 적는다** — 둘 다 t() 를 지나야 한다. */
+  /* ⚠️★조사 마커(`은/는`)는 화면 직전에 **해소되므로** i18n 원문과 화면 문자열이 다르다
+   *   (`0167` 이 「원문 층 ≠ 화면 층」으로 센 그 자리). ⇒ **마커 뒤 조각**으로 대조한다 —
+   *   리터럴을 박지 않고 i18n 에서 잘라 쓰므로 문구가 바뀌면 여기도 따라간다. */
+  const minTail = tr('board.emptySlot.minTitle', { n: 3 }).split('은/는').pop().trim();
+  assert.ok(text.includes(minTail),
+    `정본 14c-2 — 인원 미달 판 제목이 렌더돼야 한다 (찾은 조각: "${minTail}")`);
+  assert.ok(text.includes(tr('board.emptySlot.ruleTitle')),
+    '정본 14c-2 — 분포 규칙 판 제목이 렌더돼야 한다');
   // ★키가 그대로 새어 나오면 i18n 이 빠진 것이다(t() 폴백이 키를 반환한다).
   assert.equal(text.includes('board.emptySlot'), false, 'i18n 키가 화면에 노출되면 안 된다');
 });
@@ -205,13 +216,36 @@ test('E6 ★사유가 갈린다 — 인원 미달은 인원 판, 그 밖은 결�
   };
   const mood = textOfSlot('moodMaker');
   const agg = textOfSlot('aggregate');
-  // 인원 미달 판: 몇 명부터인지와 지금 몇 명인지를 말한다.
+  // ① 인원 미달 판: 몇 명부터인지와 지금 몇 명인지를 말한다.
   assert.ok(mood.includes('3명부터'), `moodMaker must state the member threshold — got: ${mood}`);
   assert.ok(mood.includes('2명'), `moodMaker must state the current count — got: ${mood}`);
   assert.equal(mood.includes(tr('board.emptySlot.hint')), false,
     'the shortage hint must not appear on a member-threshold card (it would be false)');
-  // 규칙이 인원이 아닌 자리는 결원 판 그대로(집계 카드는 minMembers 규칙이 없다).
-  assert.ok(agg.includes(tr('board.emptySlot.title')), `aggregate keeps the shortage copy — got: ${agg}`);
+  /* ② ★2026-09-04(`0176` 조건 4-89) — 집계 카드는 **분포 규칙 판**이다.
+   *   앞 판은 여기서 결원 판을 단언했는데, 그 자리의 진짜 사유는 「한쪽으로 안 기울었다」지
+   *   「빠진 사람이 많다」가 아니다(`0173 §C-89` → `0174 §6ⓐ` 감독 문안). */
+  assert.ok(agg.includes(tr('board.emptySlot.ruleTitle')), `aggregate must state the rule reason — got: ${agg}`);
+  assert.equal(agg.includes(tr('board.emptySlot.hint')), false,
+    'the shortage hint must not appear on the aggregate card either (it would be false)');
+  // ★셋이 서로 다른 말을 한다 — 같은 말을 하면 가른 뜻이 없다.
+  assert.notEqual(tr('board.emptySlot.minTitle'), tr('board.emptySlot.ruleTitle'));
+  assert.notEqual(tr('board.emptySlot.ruleTitle'), tr('board.emptySlot.title'));
+});
+
+test('E8 ★결원 판은 지금 **폴백**이다 — 도달 0 이라는 사실을 잠근다', () => {
+  /* ⚠️★엔진이 `skipped` 를 내는 자리는 `board.js:265` **한 곳**(moodMaker/no_candidates)뿐이고,
+   *   그 조건은 **정확히 2인**일 때만 성립한다 = 항상 `underMin` ⇒ **결원 판은 안 뜬다.**
+   *   ★이 사실을 **테스트가 들게** 한다 — 다음 사람이 「결원 문구가 살아 있다」고 오독하지 않게.
+   *   ⛔문구는 안 지운다: 새 `skipped` 사유가 생기면 그때 그 판이 산다(그때 이 잠금이 빨개진다). */
+  let shortageSeen = 0;
+  for (let n = 2; n <= 8; n++) {
+    const board = generateBoard(room(n, `r-empty-fallback-${n}`), pack(), { closeFriends: true });
+    for (const s of (board.skipped || [])) {
+      if (n >= 3 || s.kind !== 'moodMaker') shortageSeen++;
+    }
+  }
+  assert.equal(shortageSeen, 0,
+    'a skipped card that is NOT a member-threshold case appeared — the shortage variant is live now, revisit E6');
 });
 
 test('E7 ★조사가 해소된다 — 마커가 화면에 남으면 안 된다(양성 대조 포함)', () => {

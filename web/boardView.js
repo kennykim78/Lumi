@@ -482,18 +482,26 @@ function renderEmptySlotCard(kind, labelOf, t, ctx = {}) {
   /* 인원 미달인가 — `MIN_MEMBERS_BY_KIND` 를 **다시 적지 않고** 그 표를 부른다(규칙은 한 곳). */
   const members = Number.isFinite(ctx.memberCount) ? ctx.memberCount : null;
   const underMin = members != null && members > 0 && members < minMembersFor(kind);
+  /* ★★0176 조건 4(89) — **사유가 셋이다.**
+   *   ① 인원 미달  ② **분포 규칙 미통과**(집계 카드)  ③ 결원(후보가 빠졌다)
+   *   ⚠️집계 카드는 `MIN_MEMBERS_BY_KIND` 에 없어 `minMembersFor` 폴백 2 → ①에 안 걸린다.
+   *   그런데 그 자리의 진짜 사유는 「**한쪽으로 안 기울었다**」지 「빠진 사람이 많다」가 아니다
+   *   (`0173 §C-89` 에서 올렸고 감독이 문안을 줬다 · `0174 §6ⓐ`). */
+  const ruleUnmet = !underMin && kind === 'aggregate';
   const line = document.createElement('p');
   line.className = 'board-card__line';
   /* ⚠️★조사는 **마커형**(`{label}은/는`)으로 쓰고 해소기를 태운다 — 박음형으로 쓰면
    *   그 자리가 `0167` 이 센 61셀에 한 줄 더 붙는다(이름에 따라 절반이 틀린다). */
   line.textContent = underMin
     ? applyLocaleText(t('board.emptySlot.minTitle', { label: labelOf(kind), n: minMembersFor(kind) }), ctx.locale)
-    : t('board.emptySlot.title');
+    : ruleUnmet ? t('board.emptySlot.ruleTitle')
+      : t('board.emptySlot.title');
   const hint = document.createElement('p');
   hint.className = 'board-card__hint';
   hint.textContent = underMin
     ? applyLocaleText(t('board.emptySlot.minHint', { members }), ctx.locale)
-    : t('board.emptySlot.hint');
+    : ruleUnmet ? t('board.emptySlot.ruleHint')
+      : t('board.emptySlot.hint');
   el.appendChild(head);
   el.appendChild(line);
   el.appendChild(hint);
