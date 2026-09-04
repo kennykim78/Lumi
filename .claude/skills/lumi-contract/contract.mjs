@@ -349,6 +349,22 @@ if (locales.includes("ko")) {
     });
   }
 
+  /* -- (a-3) ★운 이름 창을 `i18n/ko.json` 까지 넓힌다 (지시 `0176` 조건 4-90) ------
+   *   ⚠️★**구멍이 진짜였다** — `brandGuard` 는 ko **콘텐츠 팩 전속**이라 운 이름이 **라벨로**
+   *   들어오면 못 잡았다(`0173 §C-90`). 감독 실측(2026-09-04): 지금 노출 **0** —
+   *   ★**「빈 구멍」과 「없는 구멍」은 다르다.** 그래서 지금 막는다.
+   *   ⛔**brand-bible §5 규칙은 안 넓힌다** — 그쪽은 콘텐츠 본문의 단정·공포 어휘라 라벨 층과 축이 다르다.
+   *      넓히는 것은 **운 이름 4종 하나뿐**이다(창만 커지고 게이트 행 수는 그대로). */
+  try {
+    const i18nKo = join(ROOT, "i18n", "ko.json");
+    readFileSync(i18nKo, "utf8").split(/\r?\n/).forEach((line, i) => {
+      for (const rule of FORTUNE_NOUN_BANNED) {
+        const m = line.match(rule.re);
+        if (m) out.brandGuard.push(`i18n/ko.json:${i + 1} "${m[0]}" (운 이름 금지 · 0172 §3ⓑ — ${rule.why})`);
+      }
+    });
+  } catch { /* i18n 이 없으면 이 축은 조용히 건너뛴다(다른 검사가 그 부재를 문다) */ }
+
   // -- (b) Pool depth — curated spec (daily ≥10 · low-freq ≥6) ------------
   //   Only whole-unit draw pools; composed-slot / structural packs are excluded
   //   (depth guaranteed by composition, not raw pool size). See content/GUIDE.md.
