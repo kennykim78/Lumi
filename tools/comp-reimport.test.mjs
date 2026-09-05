@@ -13,7 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { measure, checkPredictions, unexpectedChanges, backupName, findNewExport,
   verifyAssembly, decodeEntities, predictionCoverage, activePredictions, needleTable,
-  PREDICTIONS, IMPORT_DIR, CANON, checkStyle, RC13_STYLE } from './comp-reimport.mjs';
+  PREDICTIONS, IMPORT_DIR, CANON, checkStyle, RC13_STYLE,
+  activeCanon, setCanon } from './comp-reimport.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const TOOL = join(ROOT, 'tools', 'comp-reimport.mjs');
@@ -257,4 +258,25 @@ test('R7 회계 — 현 정본을 재면 아트보드·노드 수가 실측과 �
   assert.equal(m.bytes, 456841);
   assert.equal(m.nodes, 1484);
   assert.match(m.sha, /^[0-9a-f]{64}$/);
+});
+
+test('R11 ★정본을 인자로 받는다 — 기본값은 그대로, 바꾸면 실제로 바뀐다 (0182 조건 5)', () => {
+  /* ★★**「바꿔서 아무것도 안 울면 안전한 게 아니라 잣대가 없는 것이다」**(CLAUDE.md 규율).
+   *   `--canon` 을 넣고 「기존 테스트 초록」만 보면 **그 인자가 일하는지는 아무도 안 본다.**
+   *   ⇒ 여기서 **기본값 불변**과 **바뀜** 둘 다 값으로 단언한다. */
+  assert.equal(activeCanon(), CANON, '인자를 안 주면 지금까지와 같은 정본이어야 한다');
+  try {
+    assert.equal(setCanon('live-Lumi-v2.dc.html'), 'live-Lumi-v2.dc.html');
+    assert.equal(activeCanon(), 'live-Lumi-v2.dc.html', '★바꿨는데 안 바뀌면 인자는 장식이다');
+    assert.notEqual(activeCanon(), CANON);
+  } finally {
+    setCanon(null);   // ★다른 테스트에 새지 않게 되돌린다(전역 상태다).
+  }
+  assert.equal(activeCanon(), CANON, '되돌리면 기본값으로 돌아와야 한다');
+
+  // ⛔경로 주입·확장자 — 「모르면 터진다」가 기본값이다(폴백으로 채우지 않는다).
+  assert.throws(() => setCanon('../secrets/x.dc.html'), /경로/);
+  assert.throws(() => setCanon('sub/dir/x.dc.html'), /경로/);
+  assert.throws(() => setCanon('notacomp.html'), /dc\.html/);
+  assert.equal(activeCanon(), CANON, '거부된 뒤에도 기본값이 유지돼야 한다');
 });
