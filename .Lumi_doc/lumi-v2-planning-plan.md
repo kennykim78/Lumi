@@ -12,7 +12,7 @@ Kenny: 「이 부분을 정확하게 기획해야 하는 것 아닌가? UI/UX �
 | 문서 | 대상 | 수준 | 파일 |
 |---|---|---|---|
 | **A. 엔진 헌법** | 전원 | 원칙 | `LUMI_ENGINE_CONSTITUTION.md` — ✅ v0 있음 · Kenny 승인 대기 |
-| **B. 엔진 명세 v2**(W-B 16장) | 코드 트랙 | ★**구현 명세** — 입력·출력·규칙·의존·미지·테스트 픽스처·트레이스 를 **장마다** | `lumi-fortune-engine-v2-spec.md` — 뼈대를 오늘 세운다 |
+| **B. 엔진 명세 v2**(W-B 16장) | 코드 트랙 | ★**구현 명세** — 입력·출력·규칙·의존·미지·테스트 픽스처·트레이스 를 **장마다** | ~~`lumi-fortune-engine-v2-spec.md`~~ → ★**`spec-v2/NN-slug.md` 장마다 한 파일**(`0178` · 소유 분리) · `spec-v2/README.md` 목차 |
 | **C. 경험 명세 v2** | 디자인 트랙 + 코드 트랙 | **화면·걸음·상태·문구 자리** | `lumi-experience-v2-spec.md` — 2단계로 쓴다(아래) |
 
 ★**B 와 C 가 공유하는 것**(어긋나면 기획이 아니다): ① **상태 모델**(`NatalState · CurrentState · RelationshipState · InputConfidence`) ② **걸음 순서**(다섯 면 × 3~4 걸음) ③ **Reason Trace 층 이름** ④ **문구 슬롯**(엔진이 내는 신호 이름 = 화면이 받는 슬롯 이름).
