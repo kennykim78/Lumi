@@ -129,7 +129,70 @@ test('K6 ★empty wolgeon means leap month — the blank is data, not a gap', ()
     leap.map((d) => d.date),
     'the set of blank-wolgeon days must be exactly the set of leap-month days',
   );
-  /* ★옛 구간은 이 자로 못 본다 — 그 사실도 값으로 남긴다(0 이 아니라 378 이라는 것). */
+  /* ★옛 구간은 **이 파일의 자로는** 못 본다 — 그 사실도 값으로 남긴다(0 이 아니라 378 이라는 것).
+   *   ⇒ 2026-09-05(회차 `0184` 조건 3): 전 구간을 음력 필드까지 다시 받아 **K8 이 그 378 을 관측으로 올렸다.** */
   const oldBlank = fx.days.filter((d) => !d.wolgeon && (d.leap === undefined || d.leap === ''));
-  assert.equal(oldBlank.length, 378, 'old span blanks are known but NOT verified as leap (no flag stored)');
+  assert.equal(oldBlank.length, 378, 'old span blanks are known but NOT verified as leap here (see K8)');
+});
+
+/* ── ★0184 조건 3 — 음력 필드까지 담은 재수집본 ────────────────────────────
+ *   `kasi-lunar-1940-2030.json` 은 **옛 파일을 대체하지 않는다.** 둘 다 남긴다:
+ *   옛 파일은 「그때의 기준」이고, 새 파일은 「음력 축까지 보는 기준」이다.
+ *   ★두 파일이 겹치는 칸에서 값이 다르면 **출처가 움직였다**는 뜻이고, 그건 사건이다(K7). */
+const LUNAR = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/external/kasi-lunar-1940-2030.json'), 'utf8'));
+
+test('K7 ★the refetch reproduces the old fixture exactly — the source did not move', () => {
+  assert.equal(LUNAR.count, 33238);
+  assert.equal(LUNAR.days.length, LUNAR.count);
+  const by = new Map(LUNAR.days.map((d) => [d.date, d]));
+  let checked = 0;
+  for (const o of fx.days) {
+    const n = by.get(o.date);
+    assert.ok(n, `refetch is missing ${o.date}`);
+    assert.equal(n.stem, o.stem, `${o.date}: stem`);
+    assert.equal(n.branch, o.branch, `${o.date}: branch`);
+    assert.equal(n.secha, o.secha, `${o.date}: secha`);
+    assert.equal(n.wolgeon, o.wolgeon, `${o.date}: wolgeon`);
+    checked++;
+  }
+  assert.equal(checked, 33238, 'every day of the 1940..2030 fixture must be reproduced');
+});
+
+test('K8 ★the old span is now OBSERVED as leap, not inferred — 963 blanks = 963 leap days', () => {
+  /* 0183 은 옛 구간 378 을 「같은 모양이니 같은 원인」으로 **추론**했고, 그것이 추론임을 적었다.
+   *   이제 그 칸이 관측이다. ★추론과 관측을 같은 글씨로 쓰지 않기 위해 이 잠금이 있다. */
+  // 한글 리터럴 금지(불변 #1) ⇒ K6 과 같은 방법: 값의 빈도로 평달/윤달을 가른다.
+  const freq = new Map();
+  for (const d of LUNAR.days) freq.set(d.lunLeapmonth, (freq.get(d.lunLeapmonth) || 0) + 1);
+  assert.equal(freq.size, 2, 'the leap flag must have exactly two values');
+  const [plain, rare] = [...freq].sort((a, b) => b[1] - a[1]).map(([v]) => v);
+  assert.ok(freq.get(plain) > freq.get(rare) * 10, 'leap days must be the rare value');
+
+  const leapDates = LUNAR.days.filter((d) => d.lunLeapmonth === rare).map((d) => d.date);
+  const blankDates = LUNAR.days.filter((d) => !d.wolgeon).map((d) => d.date);
+  assert.equal(leapDates.length, 963, 'leap days across 1940..2030');
+  assert.deepEqual(blankDates, leapDates, 'blank wolgeon must be exactly the leap days (Jaccard 1.0)');
+
+  // ★옛 구간(1975~2009)만 따로 — 여기가 「추론 378」이 있던 자리다.
+  const inOld = (d) => d.date >= '1975-01-01' && d.date <= '2009-12-31';
+  const oldLeap = LUNAR.days.filter((d) => inOld(d) && d.lunLeapmonth === rare).length;
+  const oldBlank = LUNAR.days.filter((d) => inOld(d) && !d.wolgeon).length;
+  assert.equal(oldLeap, 378);
+  assert.equal(oldBlank, 378);
+
+  // 윤달은 **달 단위 덩어리**다 — 33 개 달. (일 단위로만 세면 덩어리 구조를 안 본다.)
+  const monthsSet = new Set(LUNAR.days.filter((d) => d.lunLeapmonth === rare)
+    .map((d) => `${d.lunYear}-${String(d.lunMonth).padStart(2, '0')}`));
+  assert.equal(monthsSet.size, 33, 'leap months (not days) across the span');
+});
+
+test('K9 ★the lunar fields are complete — an empty cell would silently become a wrong date', () => {
+  /* 음력→양력 변환표의 자격은 「빈 칸이 없다」이다(02장 §4). 비면 그 날은 변환 불가고,
+   *   그것을 모르고 쓰면 **조용히 다른 날**이 된다. */
+  const bad = LUNAR.days.filter((d) => !d.lunYear || !d.lunMonth || !d.lunDay);
+  assert.deepEqual(bad.map((d) => d.date).slice(0, 5), []);
+  assert.equal(bad.length, 0);
+  // 표의 창 — 이 범위 밖은 `calendar: unknown` 이다(02장 §4). 창을 값으로 든다.
+  assert.equal(LUNAR.days[0].date, '1940-01-01');
+  assert.equal(LUNAR.days[LUNAR.days.length - 1].date, '2030-12-31');
 });
