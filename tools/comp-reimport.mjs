@@ -51,6 +51,28 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 export const IMPORT_DIR = join(ROOT, '_comp-import');
 export const CANON = 'live-Yeona-Redesign.dc.html';
 
+/* ★★**정본이 둘이 됐다**(2026-09-05 · 지시 `0182` 조건 5).
+ *   `Lumi v2 구조.dc.html` 이 두 번째 디자인 정본으로 온다. ⇒ 이 도구가 **어느 정본을 볼지**를 받는다.
+ *
+ * ⚠️★**기본값은 손대지 않는다** — 인자를 안 주면 지금까지와 **바이트 동일하게** 돈다.
+ *   그래서 기존 테스트(`comp-reimport.test.mjs`)와 `qa` 가 그대로 초록이다.
+ *   ⇒ 「인자로 받게」는 **경로를 늘리는 것**이지 기존 경로를 바꾸는 것이 아니다.
+ *
+ * ⚠️`CANON` 은 export 라 밖에서 쓰인다(테스트가 읽는다) — 그 이름의 **뜻을 바꾸지 않고**
+ *   내부 사용처만 `activeCanon()` 으로 돌린다. 둘이 갈라지지 않게 기본값은 한 곳(`CANON`)에서 온다. */
+let CANON_ACTIVE = CANON;
+/** 지금 이 실행이 보는 정본 파일 이름. 인자가 없으면 `CANON`. */
+export function activeCanon() { return CANON_ACTIVE; }
+/** `--canon=<파일명>` 을 반영한다. 파일명만 받는다(경로 주입 금지 — `_comp-import/` 안이어야 한다). */
+export function setCanon(name) {
+  if (!name) { CANON_ACTIVE = CANON; return CANON_ACTIVE; }
+  const b = basename(String(name));
+  if (b !== String(name)) throw new Error(`정본 이름에 경로를 넣지 마라: ${name}`);
+  if (!b.endsWith('.dc.html')) throw new Error(`정본은 .dc.html 이어야 한다: ${b}`);
+  CANON_ACTIVE = b;
+  return CANON_ACTIVE;
+}
+
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 const mmdd = (d = new Date()) => `${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
 
@@ -375,7 +397,7 @@ export function unexpectedChanges(before, after, preds = PREDICTIONS) {
  */
 export async function predictionCoverage(preds = PREDICTIONS) {
   const rp = await import('./request-probe.mjs');
-  const live = existsSync(join(IMPORT_DIR, CANON)) ? readFileSync(join(IMPORT_DIR, CANON), 'utf8') : '';
+  const live = existsSync(join(IMPORT_DIR, activeCanon())) ? readFileSync(join(IMPORT_DIR, activeCanon()), 'utf8') : '';
   /* ★**「대기」가 아니라 「미반영 전건」을 덮는다**(2026-08-21 · 지시 0066 조건 1ⓒ).
    *   1판은 `awaitingReimport`(= 회신 온 것)만 봤다. 그러면 **회신 없는 미반영**(`RC8-3` 통보)이
    *   예측 밖에 남는다 — 그것도 **도착할 수 있는 것**이다. ★**「도착할 수 있는 것 전부」에는
@@ -443,10 +465,10 @@ export function findNewExport(arg) {
     return { path: p, skipped: [{ f: '(인자 지정)', why: '자동 탐색을 건너뛰었다' }] };
   }
   if (!existsSync(IMPORT_DIR)) return { path: null, skipped: [] };
-  const canonMtime = existsSync(join(IMPORT_DIR, CANON)) ? statSync(join(IMPORT_DIR, CANON)).mtimeMs : 0;
+  const canonMtime = existsSync(join(IMPORT_DIR, activeCanon())) ? statSync(join(IMPORT_DIR, activeCanon())).mtimeMs : 0;
   const skipped = [], cands = [];
   for (const f of readdirSync(IMPORT_DIR)) {
-    if (!f.endsWith('.dc.html') || f === CANON) continue;
+    if (!f.endsWith('.dc.html') || f === activeCanon()) continue;
     if (/-backup/.test(f)) { skipped.push({ f, why: '백업' }); continue; }
     if (/^prev-|baseline/i.test(f)) { skipped.push({ f, why: '옛 기준 사본' }); continue; }
     const m = statSync(join(IMPORT_DIR, f)).mtimeMs;
@@ -553,9 +575,16 @@ if (isMain(import.meta.url)) {
     const noVerify = args.includes('--no-verify');
     const dry = args.includes('--dry');
     const target = args.find((a) => !a.startsWith('--'));
+    /* ★`--canon=<파일명>` — 두 번째 정본(`live-Lumi-v2.dc.html`)을 볼 때 쓴다(0182 조건 5).
+     *   ⚠️안 주면 지금까지와 **같은 파일**을 본다(기존 호출 무변경). */
+    const canonArg = args.find((a) => a.startsWith('--canon='));
+    if (canonArg) {
+      try { setCanon(canonArg.slice('--canon='.length)); } catch (e) { console.error(`⛔ ${e.message}`); process.exit(1); }
+      console.log(`  ▸ 정본 = \`${activeCanon()}\`  (기본값 \`${CANON}\` 아님 — 인자로 바꿨다)`);
+    }
 
-    const canonPath = join(IMPORT_DIR, CANON);
-    if (!existsSync(canonPath)) { console.error(`⛔ 정본이 없다: ${CANON}`); process.exit(1); }
+    const canonPath = join(IMPORT_DIR, activeCanon());
+    if (!existsSync(canonPath)) { console.error(`⛔ 정본이 없다: ${activeCanon()}`); process.exit(1); }
 
     let found;
     try { found = findNewExport(target); } catch (e) { console.error(`⛔ ${e.message}`); process.exit(1); }
@@ -575,7 +604,7 @@ if (isMain(import.meta.url)) {
       console.error('          `A∩B` 1,080줄은 대조했지만 **`B|C` 는 맞닿아 대조를 못 했다**.');
       console.error('          받친 것은 **전체 바이트 일치 하나뿐**이었다(그건 이음매 검증이 아니다).');
       console.error(`     ③ ★\`verifyAssembly(text, size, lines)\` 로 **바이트 일치 확인** — 안 맞으면 쓰지 마라`);
-      console.error(`     ④ \`_comp-import/\` 에 아무 이름으로 저장(\`${CANON}\` 만 피한다) → 이 도구를 다시 돌린다`);
+      console.error(`     ④ \`_comp-import/\` 에 아무 이름으로 저장(\`${activeCanon()}\` 만 피한다) → 이 도구를 다시 돌린다`);
       const pc = await predictionCoverage();
       console.error(`   ▸ 재임포트 대기 ${pc.waiting}건 · **예측 미등재 ${pc.missing.length}**`
         + `${pc.missing.length ? `(${pc.missing.map((r) => `${r.id}→${r.art || '앵커없음'}`).join(' · ')})` : ''}`
@@ -641,7 +670,7 @@ if (isMain(import.meta.url)) {
     writeFileSync(canonPath, afterSrc);
     console.log(`\n  백업 \`_comp-import/${bname}\` · 정본 교체 완료`);
     // ⓕ 되돌리기 한 줄 — **도구가 스스로 찍는다**(사람이 기억하지 않게).
-    console.log(`  ↩ 되돌리기: \`cp _comp-import/${bname} _comp-import/${CANON}\``);
+    console.log(`  ↩ 되돌리기: \`cp _comp-import/${bname} _comp-import/${activeCanon()}\``);
 
     // ⓔ 니들 전후
     const afterNeedles = await needleSnapshot(readFileSync(canonPath, 'utf8'), touched);
