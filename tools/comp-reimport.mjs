@@ -50,6 +50,12 @@ import { toTemplate } from './template-literal.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 export const IMPORT_DIR = join(ROOT, '_comp-import');
 export const CANON = 'live-Yeona-Redesign.dc.html';
+/**
+ * ★**등재된 정본 전부** — 서로의 「새 export」로 잡히면 안 되는 파일들(2026-09-06 · `0184` 조건 5).
+ * ⚠️여기 없는 정본을 `_comp-import/` 에 놓으면 **교체 경로가 그것을 export 로 먹는다.**
+ *   정본을 늘릴 때는 이 배열에 **먼저** 넣는다.
+ */
+export const KNOWN_CANONS = Object.freeze([CANON, 'live-Lumi-v2.dc.html']);
 
 /* ★★**정본이 둘이 됐다**(2026-09-05 · 지시 `0182` 조건 5).
  *   `Lumi v2 구조.dc.html` 이 두 번째 디자인 정본으로 온다. ⇒ 이 도구가 **어느 정본을 볼지**를 받는다.
@@ -469,6 +475,12 @@ export function findNewExport(arg) {
   const skipped = [], cands = [];
   for (const f of readdirSync(IMPORT_DIR)) {
     if (!f.endsWith('.dc.html') || f === activeCanon()) continue;
+    /* ★★2026-09-06(회차 `0184` 조건 5) — **정본이 둘이 됐다.** 두 번째 정본
+     *   (`live-Lumi-v2.dc.html`)을 같은 폴더에 놓자, 첫 정본보다 **나중에 놓였다는 이유로**
+     *   그것이 첫 정본의 「새 export」로 뽑혔다. 그대로 두면 교체 경로가
+     *   **Yeona 정본을 v2 내용으로 덮는다**(실측: 그 사고가 이 회차에 실제로 났고 되돌렸다).
+     *   ⇒ ★**정본은 서로의 export 가 아니다.** 등재된 정본은 후보에서 뺀다(세고 적는다). */
+    if (KNOWN_CANONS.includes(f)) { skipped.push({ f, why: '다른 정본(서로의 export 가 아니다)' }); continue; }
     if (/-backup/.test(f)) { skipped.push({ f, why: '백업' }); continue; }
     if (/^prev-|baseline/i.test(f)) { skipped.push({ f, why: '옛 기준 사본' }); continue; }
     const m = statSync(join(IMPORT_DIR, f)).mtimeMs;
@@ -480,12 +492,18 @@ export function findNewExport(arg) {
   return { path: join(IMPORT_DIR, cands[0]), skipped };
 }
 
-/** ⓑ 백업 이름 — 같은 이름이 있으면 **덮지 않고** 접미를 붙인다. */
-export function backupName(dir = IMPORT_DIR, day = mmdd()) {
-  const base = `live-Yeona-Redesign.${day}-backup.dc.html`;
+/**
+ * ⓑ 백업 이름 — 같은 이름이 있으면 **덮지 않고** 접미를 붙인다.
+ * ★**이름은 지금 교체하는 정본에서 나온다**(2026-09-06 · `0184`). 전에는 `live-Yeona-Redesign` 이
+ *   **박혀 있었다** — `--canon=live-Lumi-v2.dc.html` 로 교체하면 **v2 내용이 Yeona 이름의 백업**으로
+ *   남는다(다음 사람이 그 파일을 Yeona 옛 판으로 읽는다). 정본이 둘이 된 순간 생긴 자리다.
+ */
+export function backupName(dir = IMPORT_DIR, day = mmdd(), canon = activeCanon()) {
+  const stem = canon.replace(/\.dc\.html$/, '');
+  const base = `${stem}.${day}-backup.dc.html`;
   if (!existsSync(join(dir, base))) return base;
   for (let i = 2; i < 100; i += 1) {
-    const n = `live-Yeona-Redesign.${day}-backup-${i}.dc.html`;
+    const n = `${stem}.${day}-backup-${i}.dc.html`;
     if (!existsSync(join(dir, n))) return n;
   }
   throw new Error('백업 이름 후보를 다 썼다 — 사람이 정리해라');

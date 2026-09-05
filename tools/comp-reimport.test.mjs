@@ -14,7 +14,7 @@ import { dirname, join, normalize } from 'node:path';
 import { measure, checkPredictions, unexpectedChanges, backupName, findNewExport,
   verifyAssembly, decodeEntities, predictionCoverage, activePredictions, needleTable,
   PREDICTIONS, IMPORT_DIR, CANON, checkStyle, RC13_STYLE,
-  activeCanon, setCanon } from './comp-reimport.mjs';
+  activeCanon, setCanon, KNOWN_CANONS } from './comp-reimport.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const TOOL = join(ROOT, 'tools', 'comp-reimport.mjs');
@@ -279,4 +279,39 @@ test('R11 ★정본을 인자로 받는다 — 기본값은 그대로, 바꾸면
   assert.throws(() => setCanon('sub/dir/x.dc.html'), /경로/);
   assert.throws(() => setCanon('notacomp.html'), /dc\.html/);
   assert.equal(activeCanon(), CANON, '거부된 뒤에도 기본값이 유지돼야 한다');
+});
+
+test('R12 ★정본은 서로의 export 가 아니다 — 두 번째 정본이 첫 정본을 덮지 못한다 (0184 조건 5)', () => {
+  /* ⚠️★**실제로 난 사고를 잠근다.** `live-Lumi-v2.dc.html` 을 `_comp-import/` 에 놓자
+   *   그것이 **첫 정본보다 나중에 놓였다는 이유로** 「새 export」로 뽑혔고,
+   *   교체 경로가 **Yeona 정본을 v2 내용으로 덮었다**(되돌렸다 · sha256 로 확인).
+   *   ⇒ 이 잠금이 없으면 다음 사람이 같은 자리를 다시 밟는다. */
+  assert.ok(KNOWN_CANONS.includes(CANON), '기본 정본은 등재돼 있어야 한다');
+  assert.ok(KNOWN_CANONS.includes('live-Lumi-v2.dc.html'), '두 번째 정본도 등재돼 있어야 한다');
+  assert.equal(new Set(KNOWN_CANONS).size, KNOWN_CANONS.length, '중복 없이');
+
+  // 실제 폴더에서 — 다른 정본이 후보가 아니라 **뺀 목록**에 있어야 한다(제외는 세고 적는다).
+  const r = findNewExport();
+  const other = r.skipped.find((s) => s.f === 'live-Lumi-v2.dc.html');
+  assert.ok(other, 'v2 정본이 후보 판정에서 아예 안 보이면 이 잠금은 아무것도 안 본다');
+  /* ⚠️★첫 판은 `/정본/` 이었고 **뮤테이션에서 안 울었다** — 제외를 지워도
+   *   「정본보다 오래됐다」(시계 기준 제외)가 같은 정규식에 걸려 초록이었다.
+   *   ⇒ ★**사유를 정확히** 본다. 시계로 빠지는 것과 정본이라 빠지는 것은 **다른 축**이고,
+   *     시계는 파일을 다시 놓으면 뒤집힌다(그때 사고가 났다). */
+  assert.match(other.why, /다른 정본/, `v2 는 「다른 정본」으로 빠져야 한다 — 실제: ${other.why}`);
+  assert.doesNotMatch(other.why, /오래됐다/, '시계 때문에 빠진 것이면 파일을 다시 놓는 순간 뚫린다');
+});
+
+test('R13 ★백업 이름은 지금 교체하는 정본을 따른다 (0184 조건 5)', () => {
+  /* 전에는 `live-Yeona-Redesign` 이 **박혀 있었다** ⇒ v2 를 교체하면 v2 내용이
+   *   Yeona 이름의 백업으로 남는다. 그러면 다음 사람이 그 파일을 Yeona 옛 판으로 읽는다. */
+  assert.equal(backupName(IMPORT_DIR, '9999'), 'live-Yeona-Redesign.9999-backup.dc.html');
+  assert.equal(backupName(IMPORT_DIR, '9999', 'live-Lumi-v2.dc.html'), 'live-Lumi-v2.9999-backup.dc.html');
+  try {
+    setCanon('live-Lumi-v2.dc.html');
+    assert.equal(backupName(IMPORT_DIR, '9999'), 'live-Lumi-v2.9999-backup.dc.html',
+      '★인자를 안 줘도 활성 정본을 따라야 한다 — 교체 경로가 인자 없이 부른다');
+  } finally {
+    setCanon(null);
+  }
 });

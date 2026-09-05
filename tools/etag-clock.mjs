@@ -18,6 +18,7 @@
  */
 import { createRequire } from 'node:module';
 import { isMain } from './_is-main.mjs';
+import { KNOWN_CANONS } from './comp-reimport.mjs';
 
 const require0 = createRequire(import.meta.url);
 
@@ -68,9 +69,8 @@ export const MISSING_READ_AT = COMP_HISTORY.filter((r) => !r[3]).length;
  * 어제까지 없던 조용한 실패다. 작업 트리 ↔ `HEAD` 의 스냅샷 blob 을 대조한다.
  * ⚠️ 안 보는 것: 라이브와의 최신성(그건 `etag` 소관) · 추적 밖 백업 파일.
  */
-export function snapshotDrift(root = '.') {
+export function snapshotDrift(root = '.', rel = '_comp-import/live-Yeona-Redesign.dc.html') {
   const { execFileSync } = require0('node:child_process');
-  const rel = '_comp-import/live-Yeona-Redesign.dc.html';
   const run = (a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim();
   /* ★**「없다」와 「못 물어봤다」를 가른다**(2026-08-22 · 실측이 시켰다).
    *   앞 판은 `git rev-parse` 가 **어떤 이유로든** 실패하면 「HEAD 에 없다 — 추적 설정을 확인하라」로 찍었다.
@@ -98,8 +98,31 @@ export function snapshotDrift(root = '.') {
   }
   return head === work
     ? { ok: true, why: `스냅샷 동기(${head.slice(0, 8)})` }
-    : { ok: false, why: `**스냅샷 미커밋** — 작업 ${work.slice(0, 8)} ≠ HEAD ${head.slice(0, 8)} · 재임포트 후 커밋을 잊으면 CI 가 옛 컴프로 돈다` };
+    : { ok: false, why: `**스냅샷 미커밋** — ${rel.split('/').pop()} 작업 ${work.slice(0, 8)} ≠ HEAD ${head.slice(0, 8)} · 재임포트 후 커밋을 잊으면 CI 가 옛 컴프로 돈다` };
 }
+
+/**
+ * ★**정본이 둘이다** — 하나만 보면 나머지 하나가 조용히 흘러도 게이트가 초록이다
+ * (2026-09-06 · `0184` 조건 5 · 상위 조항 「검사의 관측 대상이 대상보다 좁으면」).
+ * ⚠️실물: 이 회차에 Yeona 정본이 v2 내용으로 **덮였고**, 그것을 잡은 것이 바로 이 검사다.
+ *   그때 v2 정본은 **아직 아무도 안 보고 있었다.**
+ * @param {string} root
+ * @param {string[]} rels 볼 정본들 — 기본은 `_comp-import/` 의 등재 정본 둘
+ */
+export function snapshotDriftAll(root = '.', rels = COMP_CANONS) {
+  const each = rels.map((rel) => ({ rel, ...snapshotDrift(root, rel) }));
+  const bad = each.filter((e) => e.ok === false);
+  const unknown = each.filter((e) => e.ok === null);
+  if (bad.length) return { ok: false, why: bad.map((e) => e.why).join(' / '), each };
+  if (unknown.length) return { ok: null, why: unknown.map((e) => e.why).join(' / '), each };
+  return { ok: true, why: `정본 ${each.length}개 동기(${each.map((e) => `${e.rel.split('/').pop().replace('.dc.html', '')} ${e.why.match(/\(([0-9a-f]{8})\)/)?.[1] ?? '?'}`).join(' · ')})`, each };
+}
+
+/**
+ * 등재 정본 목록 — ★**`tools/comp-reimport.mjs` 의 `KNOWN_CANONS` 하나에서 온다.**
+ * ⚠️여기에 배열을 다시 적으면 **사본이 되고, 사본은 갈라진다**(정본을 늘렸을 때 한쪽만 늘어난다).
+ */
+export const COMP_CANONS = Object.freeze(KNOWN_CANONS.map((f) => `_comp-import/${f}`));
 if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   if (args.length) {

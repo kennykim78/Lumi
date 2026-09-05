@@ -41,7 +41,7 @@ import { checkPolicyNotices, POLICY_COUNT, POLICY_SCAN, checkPromiseInstruments 
 import { scan as crlfScan } from "../../../tools/crlf-check.mjs";
 import { audit as ignoreAudit } from "../../../tools/ignore-audit.mjs";
 import { axisTag } from "../../../tools/snapshot-axes.mjs";
-import { snapshotDrift, MISSING_READ_AT, COMP_HISTORY } from "../../../tools/etag-clock.mjs";
+import { snapshotDriftAll, MISSING_READ_AT, COMP_HISTORY } from "../../../tools/etag-clock.mjs";
 import { chainAudit } from "../../../tools/bridge-round.mjs";
 import { releaseAudit } from "../../../tools/release-gate.mjs";
 import { scan as scanOutput } from "../../../tools/output-hygiene.mjs";
@@ -752,7 +752,10 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     /* ★`ok: null` = **미판정**(git 호출 실패 — 락 경합 등). **FAIL 이 아니라 WARN 이다.**
      *   실물(2026-08-22): 게이트가 테스트 스위트와 동시에 돌 때 이 축이 「HEAD 에 없다」로 FAIL 했는데
      *   혼자 돌리면 통과했다 — **없는 결함을 쫓게 만드는 자리**였다. ★모르면 모른다고 찍는다. */
-    const d = snapshotDrift(ROOT);
+    /* ★정본이 둘이 된 뒤로 **둘 다** 본다(2026-09-06 · `0184` 조건 5).
+     *   하나만 보면 나머지가 조용히 흘러도 초록이다 — 이 회차에 실제로 Yeona 정본이 덮였고
+     *   그것을 잡은 것이 이 줄이었다. 그때 v2 정본은 **아무도 안 보고 있었다.** */
+    const d = snapshotDriftAll(ROOT);
     add(d.ok === null ? "WARN" : d.ok ? "PASS" : "FAIL", "comp snapshot",
       `${d.why} · etag 이력 ${COMP_HISTORY.length}행(읽은시각 미기록 ${MISSING_READ_AT} — RC5-7 소급 불가)`);
   } catch (e) { add("FAIL", "comp snapshot", `확인 불가: ${e.message}`); }
