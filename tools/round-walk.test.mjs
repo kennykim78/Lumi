@@ -15,7 +15,8 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { STEPS, STOP_KINDS, ROUNDS, walkOne, roundLevel, NOT_WALKED,
-  POLL_WAIT_MS, GUEST_FOLLOW_MS, NEEDS_SERVER_FIELD, roundHeadline } from './round-walk.mjs';
+  POLL_WAIT_MS, GUEST_FOLLOW_MS, NEEDS_SERVER_FIELD, roundHeadline,
+  reportSeeTimings } from './round-walk.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 // Playwright 브라우저가 없으면 이 파일 전체를 건너뛴다 — ★건너뛴 사실은 러너가 찍는다.
@@ -89,6 +90,11 @@ test('RW2 ★★뮤테이션 — 한 걸음을 끊으면 그 판이 거기서 �
    *   ★기대 — `5인-코드` 가 **개시에서 · 안이어짐**으로 멈춘다.
    *   안 멈추면 이 하네스는 **개시를 실제로 확인하고 있지 않은 것**이다. */
   const ok = await walkOne({ people: 5, mode: 'code', id: 'mut-정상' });
+  /* ★★대기 시간을 **단언 앞에서** 찍는다(2026-09-05 · 지시 `0180` 조건 5).
+   *   ⚠️`0170` 에 넣은 계측이 **CLI 보고 블록 안에만** 있어서, RW2 가 빨개진 판에서는
+   *   그 값이 **안 남았다**(`0179 §C-98`). 단언이 던지면 뒤 줄은 안 돌므로 **앞에** 둔다.
+   *   ⛔타임아웃·재시도 값은 무접촉 — 출력만 옮겼다. */
+  reportSeeTimings((l) => console.log(`[RW2] ${l}`));
   assert.equal(ok.stopAt, null, `대조군이 이미 멈춘다: ${ok.stopAt} · ${ok.stopWhy}`);
   assert.equal(ok.done.length, STEPS.length);
 

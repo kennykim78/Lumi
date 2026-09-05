@@ -266,6 +266,42 @@ const seed = (page, i = 0) => page.addInitScript(([b, n]) => {
  */
 export const SEE_TIMINGS = [];
 
+/**
+ * ★**대기 시간을 찍는다 — CLI 든 테스트든.**(2026-09-05 · 지시 `0180` 조건 5)
+ *
+ * ⚠️★`0170` 에서 이 계측을 넣었는데 **보고 블록이 CLI 가드(`:757`) 안에만 있었다** —
+ *   `node --test` 로 도는 `RW2` 경로에서는 `SEE_TIMINGS` 를 **모아만 놓고 안 찍었다.**
+ *   그래서 `0179` 회차에 RW2 가 빨개졌을 때 **감독이 「그 판의 값이 증거다」라고 한 그 값이 안 남았다.**
+ *   ★**관측 대상이 검사하려는 대상보다 좁았다**(상위 조항). ⇒ 출력만 밖으로 뺀다.
+ *
+ * ⛔**타임아웃·재시도 값은 안 건드린다**(금지 유지) — 「무접촉」은 값을 지키려는 것이지
+ *   **눈을 가리려는 것이 아니다**(`0180 §1` 감독 판정).
+ * @returns {string[]} 찍은 줄(테스트가 「있음」을 볼 수 있게 반환도 한다)
+ */
+export function reportSeeTimings(log = console.log) {
+  if (!SEE_TIMINGS.length) return [];
+  const ok = SEE_TIMINGS.filter((s) => s.ok);
+  const bad = SEE_TIMINGS.filter((s) => !s.ok);
+  /* ⚠️★예산은 **호출부마다 다르다**(기본 2500 · 합류 대기는 더 길다) —
+   *   하나로 뭉뚱그려 찍으면 「6,013ms 가 예산 2,500ms 를 넘겼다」처럼 **거짓말이 된다.**
+   *   ⇒ 성공은 **자기 예산 대비 비율**로, 실패는 **자기 예산과 함께** 찍는다. */
+  const worst = ok.length ? ok.reduce((m, s) => (s.ms / s.budget > m.ms / m.budget ? s : m)) : null;
+  const budgets = [...new Set(SEE_TIMINGS.map((s) => s.budget))].sort((a, b) => a - b);
+  const out = [`  ── ★화면 대기 실측(${SEE_TIMINGS.length}회 · 예산 ${budgets.join('/')}ms) ──`];
+  if (worst) {
+    const pct = Math.round((worst.ms / worst.budget) * 100);
+    out.push(`  보인 것 ${ok.length} — 예산 대비 최악 **${worst.ms}ms / ${worst.budget}ms = ${pct}%**`
+      + `${pct > 50 ? ' ⚠️여유가 얇다' : ' (여유 넉넉)'}  ← "${worst.text}"`);
+  }
+  if (bad.length) {
+    out.push(`  ⛔안 보인 것 ${bad.length} — 각자 **자기 예산을 다 쓰고** 실패했다:`);
+    for (const s of bad) out.push(`     · "${s.text}" ${s.ms}ms / 예산 ${s.budget}ms`);
+    out.push('     ⇒ ★「기다림이 모자랐나」와 「화면이 없나」는 이 수로 갈린다 — 예산을 다 썼으면 앞쪽을 의심해라.');
+  }
+  for (const l of out) log(l);
+  return out;
+}
+
 /** 화면에 그 문자열이 보이나 — 짧은 대기 포함. ★걸린 시간을 `SEE_TIMINGS` 에 남긴다. */
 async function sees(page, text, ms = 2500) {
   const t0 = Date.now();
@@ -817,25 +853,10 @@ if (process.argv[1] && process.argv[1].endsWith('round-walk.mjs')) {
     /* ★**기다린 시간을 항상 적는다**(지시 `0170`) — 타임아웃·재시도는 **안 건드렸다**.
      *   멈췄을 때 「예산이 모자랐나 / 화면이 정말 없나」를 다음 사람이 이 줄로 가른다.
      *   ⚠️**여유가 얇으면 그 자체가 신호다** — 최대치가 예산에 붙으면 흔들릴 자리다. */
-    if (SEE_TIMINGS.length) {
-      const ok = SEE_TIMINGS.filter((s) => s.ok);
-      const bad = SEE_TIMINGS.filter((s) => !s.ok);
-      /* ⚠️★예산은 **호출부마다 다르다**(기본 2500 · 합류 대기는 더 길다) —
-       *   하나로 뭉뚱그려 찍으면 「6,013ms 가 예산 2,500ms 를 넘겼다」처럼 **거짓말이 된다.**
-       *   ⇒ 성공은 **자기 예산 대비 비율**로, 실패는 **자기 예산과 함께** 찍는다. */
-      const worst = ok.length ? ok.reduce((m, s) => (s.ms / s.budget > m.ms / m.budget ? s : m)) : null;
-      const budgets = [...new Set(SEE_TIMINGS.map((s) => s.budget))].sort((a, b) => a - b);
-      console.log(`\n  ── ★화면 대기 실측(${SEE_TIMINGS.length}회 · 예산 ${budgets.join('/')}ms) ──`);
-      if (worst) {
-        const pct = Math.round((worst.ms / worst.budget) * 100);
-        console.log(`  보인 것 ${ok.length} — 예산 대비 최악 **${worst.ms}ms / ${worst.budget}ms = ${pct}%**${pct > 50 ? ' ⚠️여유가 얇다' : ' (여유 넉넉)'}  ← "${worst.text}"`);
-      }
-      if (bad.length) {
-        console.log(`  ⛔안 보인 것 ${bad.length} — 각자 **자기 예산을 다 쓰고** 실패했다:`);
-        for (const s of bad) console.log(`     · "${s.text}" ${s.ms}ms / 예산 ${s.budget}ms`);
-        console.log('     ⇒ ★「기다림이 모자랐나」와 「화면이 없나」는 이 수로 갈린다 — 예산을 다 썼으면 앞쪽을 의심해라.');
-      }
-    }
+    /* ★출력은 `reportSeeTimings()` 하나가 소유한다(`:267` 근처) — CLI 와 테스트가 **같은 함수**를 쓴다.
+     *   사본을 두면 한쪽만 고쳐져 갈라진다(이 회차 `dayIndex` 와 같은 이유). */
+    console.log('');
+    reportSeeTimings();
 
     console.log(`\n  ── 관점 기준(반쪽 포함) ──`);
     console.log(`  끝까지 간 판 **${full} / ${rows.length}**`);
