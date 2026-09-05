@@ -54,10 +54,26 @@ test('X3 frozen — an outside edit would silently give the next module a differ
  *   ⇒ ★**그것이 이 잠금이 일한 것이다**(깨져야 할 때 깨졌다). 아래는 교정 뒤 실측값이다.
  *   옛 값(참고 · 지우지 않고 남긴다): 1993 3주 `fire/wood`(fire 2) · 1993+9시 `fire/wood`(fire 4) ·
  *   1980 3주 `earth/wood`(earth 2·metal 2·water 2). */
+/* ★★2026-09-05(지시 `0184` 조건 2) — **두 번째로 이 잠금이 깨졌고, 두 번째로 그게 일한 것이다.**
+ *   월주가 달력월(1월=인월)에서 **절기월**(입춘=인월)로 옮겨졌다. 1차 출처 대조에서
+ *   옛 월주는 10,534일 **전부** 절기월과 달랐다(100.0% · 회차 `0183`) ⇒ 이 값들도 전부 옛 값이었다.
+ *   ⚠️손검산으로 확인하고 적는다(구현을 베끼지 않는다):
+ *     1993-05-21 → 계유년 · 입하(5/5)~망종 사이라 **사월** · 五虎遁 TIGER[계=9]=갑(인월) + 3 = **정사**
+ *     1980-11-20 → 경신년 · 입동(11/7) 뒤라 **해월** · TIGER[경=6]=무(인월) + 9 = **정해**
+ *   옛 값(참고 · 지우지 않고 남긴다 — 두 판을 다 남겨야 「무엇이 언제 움직였나」가 보인다):
+ *     0180 판 1993 3주 `water/wood`(wood1 fire1 earth1 metal1 water2) · 1993+9시 `wood/earth` ·
+ *     1980 3주 `metal/wood`(fire1 earth1 metal3 water1)
+ *     0170 판 1993 3주 `fire/wood`(fire 2) · 1980 3주 `earth/wood` */
 const FROZEN = [
-  { birth: '1993-05-21', hour: undefined, counts: { wood: 1, fire: 1, earth: 1, metal: 1, water: 2 }, dominant: 'water', lacking: 'wood', pillarCount: 3 },
-  { birth: '1993-05-21', hour: 9, counts: { wood: 2, fire: 2, earth: 1, metal: 1, water: 2 }, dominant: 'wood', lacking: 'earth', pillarCount: 4 },
-  { birth: '1980-11-20', hour: undefined, counts: { wood: 0, fire: 1, earth: 1, metal: 3, water: 1 }, dominant: 'metal', lacking: 'wood', pillarCount: 3 },
+  { birth: '1993-05-21', hour: undefined, counts: { wood: 1, fire: 2, earth: 0, metal: 1, water: 2 }, dominant: 'fire', lacking: 'earth', pillarCount: 3 },
+  { birth: '1993-05-21', hour: 9, counts: { wood: 2, fire: 3, earth: 0, metal: 1, water: 2 }, dominant: 'fire', lacking: 'earth', pillarCount: 4 },
+  { birth: '1980-11-20', hour: undefined, counts: { wood: 0, fire: 2, earth: 0, metal: 3, water: 1 }, dominant: 'metal', lacking: 'wood', pillarCount: 3 },
+];
+
+/** ★월주가 실제로 절기월인지 **값으로** 못 박는다 — counts 만 잠그면 두 오행이 맞바뀌어도 통과한다. */
+const FROZEN_PILLARS = [
+  { birth: '1993-05-21', year: [9, 9], month: [3, 5], day: [8, 2] },   // 계유 · 정사 · 임인
+  { birth: '1980-11-20', year: [6, 8], month: [3, 11], day: [3, 9] },  // 경신 · 정해 · 정유
 ];
 
 test('X4 behaviour unchanged — sajuProfile output equals the frozen values', () => {
@@ -67,6 +83,15 @@ test('X4 behaviour unchanged — sajuProfile output equals the frozen values', (
     assert.equal(p.dominant, f.dominant, `${f.birth} dominant`);
     assert.equal(p.lacking, f.lacking, `${f.birth} lacking`);
     assert.equal(p.pillarCount, f.pillarCount, `${f.birth} pillarCount`);
+  }
+});
+
+test('X4b ★the month pillar is the solar-term month — pillars locked by value', () => {
+  for (const f of FROZEN_PILLARS) {
+    const p = sajuProfile(f.birth);
+    assert.deepEqual(p.pillars.year, f.year, `${f.birth} year pillar`);
+    assert.deepEqual(p.pillars.month, f.month, `${f.birth} month pillar`);
+    assert.deepEqual(p.pillars.day, f.day, `${f.birth} day pillar`);
   }
 });
 

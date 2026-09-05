@@ -285,6 +285,23 @@ export function solarTermsOfYear(year) {
 }
 
 /**
+ * ★연 단위 메모(순수 함수의 캐시) — `sajuProfile` 한 번이 절입 12~24개를 부르고,
+ * 절입 하나가 VSOP 190항 × 뉴턴 반복이라 캐시가 없으면 화면이 눈에 띄게 느려진다.
+ * ⚠️**결정론에 영향 없다** — 같은 입력이면 같은 값이고, 캐시는 그 값을 두 번 안 세는 것뿐이다.
+ * (시계·난수·저장소를 안 쓰므로 불변 #3 과 무관하다.)
+ */
+const YEAR_MAJORS = new Map();
+function majorsOfYear(year) {
+  let hit = YEAR_MAJORS.get(year);
+  if (!hit) {
+    hit = MAJOR_TERM_LONGITUDES.map((lon) => ({ lon, at: solarTermInstant(year, lon) }))
+      .sort((a, b) => b.at.jdKST - a.at.jdKST);
+    YEAR_MAJORS.set(year, hit);
+  }
+  return hit;
+}
+
+/**
  * 어떤 순간의 **절기월**(월지 + 절기년). 월주와 연주가 같이 여기서 나온다.
  *
  * ★경계 규칙 — 두 가지다:
@@ -303,13 +320,10 @@ export function solarMonthAt(y, m, d, hour) {
   const jdKST = jdFromGregorian(y, m, d + (hasHour ? hour / 24 : (1 - 1 / 86400)));
   // 직전 절(節)을 찾는다. 연초에는 앞 해의 소한(축월)까지 거슬러야 한다.
   for (let yy = y; yy >= y - 1; yy--) {
-    const majors = MAJOR_TERM_LONGITUDES
-      .map((lon) => ({ lon, at: solarTermInstant(yy, lon) }))
-      .sort((a, b) => b.at.jdKST - a.at.jdKST);
-    for (const { lon, at } of majors) {
+    for (const { lon, at } of majorsOfYear(yy)) {
       if (at.jdKST <= jdKST) {
         // 절기년은 입춘에서 넘어간다 — 입춘 전이면 앞 해다.
-        const ipchun = solarTermInstant(yy, 315).jdKST;
+        const ipchun = majorsOfYear(yy).find((x) => x.lon === 315).at.jdKST;
         return { branch: monthBranchOfMajorTerm(lon), longitude: lon, termYear: jdKST >= ipchun ? yy : yy - 1 };
       }
     }
