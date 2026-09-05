@@ -90,12 +90,14 @@ test('relationAxes: pack present but relation-axes missing -> text=""', () => {
   for (const ax of r.axes) assert.equal(ax.text, '');
 });
 
-test('relationAxes: element direction reflects sorted A/B (earth/fire -> fire generates earth = bFeedsA)', () => {
-  // alice 1999 = earth, bob 1986 = fire. sorted: alice(earth)=A, bob(fire)=B.
-  // GENERATES[fire]=earth -> GENERATES[B]===A -> bFeedsA.
+test('relationAxes: element direction reflects sorted A/B (fire/metal -> fire controls metal = aControlsB)', () => {
+  /* ★2026-09-05(`0180` 조건 2) — 기준축이 **연간 → 일간**으로 옮겨졌다.
+   *   옛 골든: alice 1999=earth · bob 1986=fire(연간) → `GENERATES[fire]=earth` → `bFeedsA`.
+   *   지금: alice 일간 병=fire · bob 일간 신=metal → `CONTROLS[fire]=metal` → `aControlsB`.
+   *   ⚠️방향이 뒤집힌 것이 아니라 **두 사람의 오행 자체가 바뀌었다.** */
   const r = relationAxes(a, b, 'ctx', fullPack());
   const el = r.axes.find((x) => x.axis === 'element');
-  assert.equal(el.key, 'bFeedsA');
+  assert.equal(el.key, 'aControlsB');
 });
 
 test('relationAxes: RawMember input is defended (birth-only derives zodiac/element)', () => {

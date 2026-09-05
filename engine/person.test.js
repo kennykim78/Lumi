@@ -8,8 +8,10 @@ import { personFromRaw, peopleFromRaw, isPerson } from './person.js';
 test('personFromRaw: fills zodiac + element from birth', () => {
   const p = personFromRaw({ id: 'u1', birth: '1999-03-15' });
   assert.equal(p.id, 'u1');
-  assert.equal(p.zodiac, 3); // rabbit/cat
-  assert.equal(p.element, 'earth'); // 1999 = ji
+  assert.equal(p.zodiac, 3); // rabbit/cat — 띠는 **연지**라 축 이동과 무관하다(안 바뀐다)
+  /* ★2026-09-05(`0180` 조건 2) — 옛 골든은 `'earth'`(1999=기 · **연간**)였다.
+   *   기준축이 **일간**으로 옮겨져 이 날의 일간은 병(bing) = fire 다. */
+  assert.equal(p.element, 'fire'); // day stem 병 (bing)
   assert.equal(p.birth, '1999-03-15');
 });
 
@@ -22,7 +24,8 @@ test('personFromRaw: idempotent on an already-derived Person', () => {
 test('personFromRaw: keeps nickname when present', () => {
   const p = personFromRaw({ id: 'u2', nickname: 'Min', birth: '1990-01-01' });
   assert.equal(p.nickname, 'Min');
-  assert.equal(p.element, 'metal');
+  // ★`0180` 축 이동 — 옛 골든 `'metal'`(1990=경 · 연간) → 일간 병(bing) = fire
+  assert.equal(p.element, 'fire');
 });
 
 test('isPerson: distinguishes raw vs derived', () => {
@@ -52,5 +55,6 @@ test('peopleFromRaw: maps a list', () => {
   ]);
   assert.equal(list.length, 2);
   assert.equal(list[0].zodiac, 3);
-  assert.equal(list[1].element, 'metal');
+  // ★`0180` 축 이동 — 옛 골든 `'metal'`(1990=경 · 연간) → 일간 병(bing) = fire
+  assert.equal(list[1].element, 'fire');
 });

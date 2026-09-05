@@ -13,8 +13,11 @@ function dummyPack() {
   };
 }
 
-const a = { id: 'alice', nickname: 'A', birth: '1999-03-15' }; // earth
-const b = { id: 'bob', nickname: 'B', birth: '1986-06-06' }; // fire
+/* ★2026-09-05(`0180` 조건 2) — 기준축이 **연간 → 일간**으로 옮겨져 두 사람의 오행이 바뀌었다.
+ *   옛 주석: alice=earth(1999=기) · bob=fire(1986=병) — **연간** 기준이었다.
+ *   지금: 일간 기준(`dayIndex` 로 60갑자 위상 교정 · 1차 출처 대조). */
+const a = { id: 'alice', nickname: 'A', birth: '1999-03-15' }; // day stem 병 → fire
+const b = { id: 'bob', nickname: 'B', birth: '1986-06-06' }; // day stem 신 → metal
 
 test('symmetry: generatePairwise(a,b)==(b,a)', () => {
   const pack = dummyPack();
@@ -31,10 +34,11 @@ test('determinism: same inputs -> identical 100x', () => {
   }
 });
 
-test('element relation reflected: earth-fire = generate', () => {
+test('element relation reflected: fire-metal = control (axis moved · 0180)', () => {
   const pack = dummyPack();
   const pw = generatePairwise(a, b, 'room1', pack);
-  assert.equal(pw.elementRelation, 'generate'); // fire generates earth
+  // ★옛 골든은 `'generate'`(earth-fire)였다 — 축이 옮겨져 fire 가 metal 을 剋한다.
+  assert.equal(pw.elementRelation, 'control'); // fire controls metal
 });
 
 test('score clamped [1,100] across many contexts', () => {
@@ -158,9 +162,11 @@ test('generateReport: element relations both directions + score/band consistent 
   const pw = generatePairwise(a, b, 'report', pack);
   assert.equal(r.score, pw.score);
   assert.equal(r.band, pw.band);
-  // earth-fire are mutually generate (symmetric relation).
-  assert.equal(r.element.aToB, 'generate');
-  assert.equal(r.element.bToA, 'generate');
+  /* ★`0180` 축 이동 — 옛 골든은 earth-fire = `generate` 였다(연간 기준).
+   *   지금은 fire-metal = `control` 이고, `relation()` 은 **무방향**이라 양쪽이 같다.
+   *   ⚠️「양방향이 같다」는 성질 자체는 안 바뀌었다 — 바뀐 것은 **값**뿐이다. */
+  assert.equal(r.element.aToB, 'control');
+  assert.equal(r.element.bToA, 'control');
   assert.ok(r.score >= 1 && r.score <= 100);
 });
 

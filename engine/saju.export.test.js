@@ -48,10 +48,16 @@ test('X3 frozen — an outside edit would silently give the next module a differ
  *   실제는 `fire 4/water 2` 였다. ★**잠금값은 재서 적는 것이지 예상해서 적는 것이 아니다.**
  *   (그 빨강이 곧 이 잠금이 **실제로 값을 본다**는 증거이기도 하다.)
  */
+/* ★★2026-09-05(지시 `0180` 조건 1) — **이 잠금이 옛 값(9일 어긋난 일주)을 잠그고 있었다.**
+ *   `0170` 에 이 값을 박을 때 「동작 불변」을 확인하려는 것이었고 그건 그때 맞았다.
+ *   ⚠️★그런데 그 값은 **틀린 일주에서 나온 값**이었다 — 그래서 위상 교정이 이 잠금을 **정확히 깨뜨렸다.**
+ *   ⇒ ★**그것이 이 잠금이 일한 것이다**(깨져야 할 때 깨졌다). 아래는 교정 뒤 실측값이다.
+ *   옛 값(참고 · 지우지 않고 남긴다): 1993 3주 `fire/wood`(fire 2) · 1993+9시 `fire/wood`(fire 4) ·
+ *   1980 3주 `earth/wood`(earth 2·metal 2·water 2). */
 const FROZEN = [
-  { birth: '1993-05-21', hour: undefined, counts: { wood: 0, fire: 2, earth: 1, metal: 1, water: 2 }, dominant: 'fire', lacking: 'wood', pillarCount: 3 },
-  { birth: '1993-05-21', hour: 9, counts: { wood: 0, fire: 4, earth: 1, metal: 1, water: 2 }, dominant: 'fire', lacking: 'wood', pillarCount: 4 },
-  { birth: '1980-11-20', hour: undefined, counts: { wood: 0, fire: 0, earth: 2, metal: 2, water: 2 }, dominant: 'earth', lacking: 'wood', pillarCount: 3 },
+  { birth: '1993-05-21', hour: undefined, counts: { wood: 1, fire: 1, earth: 1, metal: 1, water: 2 }, dominant: 'water', lacking: 'wood', pillarCount: 3 },
+  { birth: '1993-05-21', hour: 9, counts: { wood: 2, fire: 2, earth: 1, metal: 1, water: 2 }, dominant: 'wood', lacking: 'earth', pillarCount: 4 },
+  { birth: '1980-11-20', hour: undefined, counts: { wood: 0, fire: 1, earth: 1, metal: 3, water: 1 }, dominant: 'metal', lacking: 'wood', pillarCount: 3 },
 ];
 
 test('X4 behaviour unchanged — sajuProfile output equals the frozen values', () => {

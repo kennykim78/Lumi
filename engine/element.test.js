@@ -7,12 +7,18 @@ import { elementOf, dayElement, relation, elementDirection, REL_WEIGHT } from '.
 
 const ELEMENTS = ['wood', 'fire', 'earth', 'metal', 'water'];
 
-test('elementOf: heavenly stem -> element (by year)', () => {
-  assert.equal(elementOf('1984-01-01'), 'wood'); // 1984 = jia (wood)
-  assert.equal(elementOf('1986-06-06'), 'fire'); // 1986 = bing (fire)
-  assert.equal(elementOf('1999-03-15'), 'earth'); // 1999 = ji (earth)
-  assert.equal(elementOf('1990-01-01'), 'metal'); // 1990 = geng (metal)
-  assert.equal(elementOf('1992-12-31'), 'water'); // 1992 = ren (water)
+/* ★★2026-09-05(지시 `0180` 조건 2) — **기준축이 연간에서 일간으로 옮겨졌다.**
+ *   옛 골든은 `(year-4)%10` 을 잠갔다: 1984=갑(wood) · 1986=병(fire) · 1999=기(earth) ·
+ *   1990=경(metal) · 1992=임(water). ★그 값들은 **태어난 해**를 가리켰지 그 사람을 가리키지 않았다.
+ *   ⇒ 아래 값은 **일간**이고, `dayIndex()` 로 60갑자 위상이 맞춰져 있다
+ *   (1차 출처 12,784일 전수 대조 · `engine/dayIndex.kasi.test.js` 가 잠근다).
+ *   ⚠️같은 날짜인데 값이 달라진 것이 **회귀가 아니라 이 회차의 목적**이다. */
+test('elementOf: day stem -> element (axis moved from year to day · 0180)', () => {
+  assert.equal(elementOf('1984-01-01'), 'wood');  // day stem 갑 (jia)
+  assert.equal(elementOf('1986-06-06'), 'metal'); // day stem 신 (xin)
+  assert.equal(elementOf('1999-03-15'), 'fire');  // day stem 병 (bing)
+  assert.equal(elementOf('1990-01-01'), 'fire');  // day stem 병 (bing)
+  assert.equal(elementOf('1992-12-31'), 'metal'); // day stem 신 (xin)
 });
 
 test('relation: wood-fire=generate, wood-earth=control, wood-wood=same', () => {

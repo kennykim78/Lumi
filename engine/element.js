@@ -58,40 +58,65 @@ export const REL_WEIGHT = {
 };
 
 /**
- * 생년 문자열의 연도에서 천간을 도출 → 오행.
- * 갑(甲)=서기 ...4 끝자리. 천간 인덱스 = (year - 4) mod 10 (음수 방지 보정).
- * @param {string} birth 'YYYY-MM-DD' (연도만 사용; 천간은 연 단위)
- * @returns {Element} 오행
+ * 생년월일 → **일간(日干)** 의 오행. ★이 사람의 「나」다.
+ *
+ * ★★**2026-09-05(회차 `0180`) 기준축 이동** — 그 전까지 이 함수는 **연간**(`(year-4)%10`)을 썼다.
+ *   명리의 기준점은 **일간**이고(spec-v2 `04-natal-data-model.md` §1), 연간은
+ *   그 사람이 아니라 **태어난 해**를 가리킨다. ⇒ 「나」를 연간에서 일간으로 옮긴다.
+ *
+ * ⚠️★**이 한 줄이 결과를 크게 민다**(실측 · 회차 `0175`·`0177`·`0179`):
+ *   연간 오행 ≠ 일간 오행인 생일이 **80.0%**(오행 5개 독립 기대치와 일치) ·
+ *   솔로 데일리 문구 픽 **56.6%** · 궁합 점수 **62.8%** · 궁합 밴드 **29.9%** 가 움직인다.
+ *   ⇒ 그래서 **9일 위상 교정(0단계)과 한 회차에** 했다 — 따로 하면 98.7%, 같이 하면 56.7%.
+ *
+ * ★연간이 사라지는 것은 아니다 — `sajuProfile().pillars.year` 안에 **그대로** 있다.
+ *   바뀐 것은 **「`Person.element` 가 무엇을 가리키나」** 하나뿐이다(`0175 §ⓓ` 의 그 갈래).
+ *
+ * @param {string} birth 'YYYY-MM-DD'
+ * @returns {Element} 일간 천간의 오행
  */
 export function elementOf(birth) {
-  const year = parseInt(String(birth).slice(0, 4), 10);
-  const stem = (((year - 4) % 10) + 10) % 10;
-  return STEM_ELEMENT[stem];
+  return STEM_ELEMENT[(((dayIndex(birth) % 10) + 10) % 10)];
 }
 
 /**
- * 'YYYY-MM-DD' → 그날 천간의 오행(일진 근사).
+ * 'YYYY-MM-DD' → 그날 **일진 천간**의 오행.
  *
- * 근사(천간 10일 주기): 정밀 만세력(진짜 일진)은 범위 밖 — Tier3 에서 천문 정밀화.
- * 진짜 일진 대신 그레고리력 순수 일수(days-from-fixed-epoch)를 10 으로 나눈
- * 나머지를 천간 인덱스로 삼아 목→화→토→금→수가 실제로 순환하게 한다
- * (연속 10일이면 천간 5 오행이 모두 등장 → 상생/상극이 실제로 발생).
+ * ⚠️★**2026-09-05(회차 `0180`) 전까지 이 함수는 「근사」였다** — 이 자리 주석이 스스로
+ *   「정밀 만세력(진짜 일진)은 범위 밖」이라 적었고, 실제로 60갑자 위상이 **9일 어긋나** 있었다.
+ *   ⇒ 이제 `dayIndex()` 하나를 쓰고, 그 값은 1차 출처와 **12,784일 전수 대조**로 맞춰져 있다.
+ *   ★**더 이상 근사가 아니다**(범위 안에서는 진짜 일진이다).
  *
  * 순수·결정론: new Date 금지 → 날짜 문자열을 산술로만 파싱하고, 그레고리력
  * 규칙(윤년 포함)으로 고정 에폭(0000-03-01)부터의 일수를 직접 계산한다.
- * 기준 천간 오프셋은 상수(EPOCH_STEM_OFFSET)로 캘리브레이션.
  *
  * @param {string} date 'YYYY-MM-DD'
- * @returns {Element} 그날 천간의 오행
+ * @returns {Element} 그날 일진 천간의 오행
  */
 export function dayElement(date) {
-  const s = String(date);
-  const y = parseInt(s.slice(0, 4), 10);
-  const m = parseInt(s.slice(5, 7), 10);
-  const d = parseInt(s.slice(8, 10), 10);
-  const days = fixedFromGregorian(y, m, d);
-  const stem = (((days + EPOCH_STEM_OFFSET) % 10) + 10) % 10;
-  return STEM_ELEMENT[stem];
+  return STEM_ELEMENT[(((dayIndex(date) % 10) + 10) % 10)];
+}
+
+/**
+ * 'YYYY-MM-DD' → **60갑자 위상이 맞은** 일수 인덱스.
+ *
+ * ★★**이 함수가 일주·일진의 단일 진실원이다**(spec-v2 `02-canonical-calendar.md` §1).
+ *   `dayNumber` 는 **정확한 날짜 산술**이지만 그 에폭은 60갑자와 **위상이 임의**다.
+ *   ⇒ 여기서 한 번 맞추고, `element.js`·`saju.js` 가 **둘 다 이 함수를 쓴다.**
+ *
+ * ⚠️★**왜 오프셋 상수가 아니라 「일수」인가** — 옛 `EPOCH_STEM_OFFSET` 은 **천간만** 옮겼다.
+ *   일주는 **지지도** 필요해서 그 상수로는 절반만 맞는다. 일수에서 옮기면 `%10`·`%12` 가
+ *   **동시에** 맞는다. 그래서 그 상수는 지웠다(축이 둘이 되는 것을 막는다).
+ *
+ * ★**+9 의 근거는 1차 출처다**(회차 `0176`·`0177`): 한국천문연구원 음양력 API `간지-일진` 과
+ *   **1975~2009 전수 12,784일**을 대조해 어긋남이 `천간+9 · 지지+9` **한 종류뿐**이었다.
+ *   그 값은 `tests/fixtures/external/kasi-ilju-1975-2009.json` 에 있고 테스트가 **매번 대조**한다.
+ *
+ * @param {string} date 'YYYY-MM-DD'
+ * @returns {number} 60갑자 위상이 맞은 일수(정수) — `%10`=천간 · `%12`=지지
+ */
+export function dayIndex(date) {
+  return dayNumber(date) + SEXAGENARY_EPOCH_SHIFT;
 }
 
 /**
@@ -129,11 +154,19 @@ function fixedFromGregorian(y, m, d) {
 }
 
 /**
- * dayElement 캘리브레이션 오프셋(근사 일진의 위상 기준점). 상수.
- * fixedFromGregorian 은 자체 스케일이므로, 이 값으로 천간 위상만 이동한다.
- * (근사이므로 절대 위상보다 "5 오행이 매 10일 순환"하는 성질이 계약이다.)
+ * ★60갑자 위상 보정(일수). `dayNumber` 의 에폭은 갑자일이 아니라 **임의의 날**이라 그 차이를 여기서 맞춘다.
+ *
+ * ⚠️★**옛 `EPOCH_STEM_OFFSET = 0` 을 대체한다**(2026-09-05 · 회차 `0180` · spec-v2 02장).
+ *   옛 상수는 「캘리브레이션 자리를 만들어 두고 **안 채운**」 것이었고(주석이 스스로
+ *   「절대 위상보다 '5 오행이 매 10일 순환'하는 성질이 계약」이라고 적어 뒀다),
+ *   그 결과 화면의 「일주 기준」이 **9일 옆 사람의 값**이었다.
+ *   ⇒ 그 상수는 **천간만** 옮겨서 일주(지지 필요)를 못 고쳤다 — 그래서 **지웠다.**
+ *
+ * ★값의 출처: 1차 출처(한국천문연구원 음양력 `간지-일진`)와 **12,784일 전수 대조**,
+ *   어긋남 `9/9` **예외 0**(회차 `0176`). ⛔이 값을 손으로 조정하지 마라 —
+ *   `engine/dayIndex.kasi.test.js` 가 픽스처와 매번 대조한다.
  */
-const EPOCH_STEM_OFFSET = 0;
+const SEXAGENARY_EPOCH_SHIFT = 9;
 
 /**
  * 나를 생(生)해주는 오행 = GENERATES 의 역방향 유일값(elementFeeder).

@@ -15,7 +15,7 @@
  * @module engine/saju
  * @typedef {import('./types').Element} Element
  */
-import { dayNumber } from './element.js';
+import { dayIndex } from './element.js';
 
 /**
  * 천간 인덱스(0갑..9계) → 오행. 갑을=목·병정=화·무기=토·경신=금·임계=수.
@@ -63,8 +63,12 @@ export function sajuProfile(birth, hour) {
   // 월주(근사): 월지 (m+1)%12(정월=인=2), 월간 五虎遁 base + (m-1).
   const mB = mod(m + 1, 12);
   const mS = mod(MONTH_STEM_BASE[yS] + (m - 1), 10);
-  // 일주(근사): 순수 일수 → 60갑자 위상.
-  const dn = dayNumber(s);
+  /* 일주: `dayIndex` 하나로 60갑자 위상을 맞춘다(spec-v2 02장 §1).
+   * ⚠️★**2026-09-05(회차 `0180`) 전까지 여기는 `dayNumber` 를 그대로 썼다** —
+   *   `element.js` 에는 캘리브레이션 상수 자리라도 있었는데 **여기엔 그 자리조차 없었고**,
+   *   그래서 일주가 실제 60갑자와 **9일** 어긋나 있었다(1차 출처 12,784일 전수 대조 · `0177`).
+   * ★두 파일이 **같은 함수**를 부른다 — 한쪽만 고치면 갈라지므로 표현이 아니라 **구조로** 묶었다. */
+  const dn = dayIndex(s);
   const dS = mod(dn, 10);
   const dB = mod(dn, 12);
 
