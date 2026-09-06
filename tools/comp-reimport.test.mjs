@@ -302,6 +302,19 @@ test('R12 ★정본은 서로의 export 가 아니다 — 두 번째 정본이 �
   assert.doesNotMatch(other.why, /오래됐다/, '시계 때문에 빠진 것이면 파일을 다시 놓는 순간 뚫린다');
 });
 
+test('R14 ★감시 축이 정본 둘 다 본다 — 목록은 한 곳에서 온다 (0186 조건 5)', async () => {
+  /* ⚠️★이 잠금이 필요한 이유가 곧 사고의 교훈이다: 덮어쓰기를 잡은 것이 `comp snapshot` 축인데
+   *   **그때 v2 정본은 아무도 안 보고 있었다.** 「둘 다 본다」를 값으로 든다.
+   *   그리고 목록이 **사본**이면 정본을 늘렸을 때 한쪽만 늘어난다 ⇒ 같은 배열에서 오는지도 본다. */
+  const { COMP_CANONS, snapshotDriftAll } = await import('./etag-clock.mjs');
+  assert.deepEqual([...COMP_CANONS], KNOWN_CANONS.map((f) => `_comp-import/${f}`),
+    'the watch list must be derived from KNOWN_CANONS, not copied');
+  const d = snapshotDriftAll(ROOT);
+  assert.equal(d.each.length, 2, 'both canons are checked');
+  assert.deepEqual(d.each.map((e) => e.rel).sort(), [...COMP_CANONS].sort());
+  // 뮤테이션(1바이트 변형 → 빨강)은 `_workspace/0186/canon-watch-mutation.txt` 에 실측으로 남겼다.
+});
+
 test('R13 ★백업 이름은 지금 교체하는 정본을 따른다 (0184 조건 5)', () => {
   /* 전에는 `live-Yeona-Redesign` 이 **박혀 있었다** ⇒ v2 를 교체하면 v2 내용이
    *   Yeona 이름의 백업으로 남는다. 그러면 다음 사람이 그 파일을 Yeona 옛 판으로 읽는다. */
