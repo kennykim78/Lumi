@@ -19,29 +19,49 @@ import { isRootedIn } from './hiddenStems.js';
 import { solarMonthAt } from './solarterms.js';
 
 /**
- * 05장 §1-a 채점표 — `[같은 오행(比劫), 일간을 生(印)]`. 그 밖은 0(표에 음수가 없다).
- * `root` = 통근 가산(지지당 1회 · §1-b).
+ * ★★**채점표 v2 — 부호 있는 채점**(05장 §1-a′ · 감독 개정 `0190`).
+ *
+ * ⚠️**v1 은 무효다**(가점만 했다): 밴드가 **4 : 18 : 78** 로 나왔고, 「抑이 많은 명식」과
+ *   「扶도 抑도 적은 명식」이 같은 낮은 점수로 뭉쳤다(측정 `0189`). 종왕 문턱 80 이 최고점 78 로
+ *   도달 불가였던 것도 같은 뿌리다. ⇒ 문턱이 아니라 **표**를 고쳤다.
+ *
+ * 자리마다 `w` 하나 — 比劫 `+w` · 印 `+0.6w` · **抑(食傷·財·官殺) `−k·w`** · 통근 `+3`/지지.
+ * `raw = Σ` · `score = 50 + 50·raw/S`(**50 = 중화**) · `S = Σw`(78 · 생시 없음 62).
  */
 export const WEIGHTS = Object.freeze({
-  monthBranch: [30, 18],
-  dayBranch: [14, 8],
-  hourBranch: [10, 6],
-  yearBranch: [6, 3],
-  monthStem: [8, 5],
-  hourStem: [6, 4],
-  yearStem: [4, 2],
+  monthBranch: 30,
+  dayBranch: 14,
+  hourBranch: 10,
+  yearBranch: 6,
+  monthStem: 8,
+  hourStem: 6,
+  yearStem: 4,
   root: 3,
+  /** 印 배율 — 05장 §1-a′ 표의 `+0.6w`. */
+  gen: 0.6,
+  /**
+   * ★抑 배율 `k` — **측정으로 고른 값**(`0190` 조건 1 · 후보 0.5 · 0.7 · 0.9 · 432,094 명식).
+   * 고른 자: 밴드 분포가 3:4:3 에 **L1 거리로 가장 가깝고** `score` 중앙값이 **50±3** 인 값.
+   * 근거표는 `tests/fixtures/REASON-0190.md`. ⛔이 상수 하나가 판단층 전체를 움직인다(§8).
+   * ★실측(432,094): 0.5 → 중앙값 51.45 · L1 14.39 ✅ · 0.7 → 45.26(50±3 **밖**) · 0.9 → 38.97.
+   *   ⇒ **0.5** 만 두 조건을 다 통과한다(감독 예상은 0.7 — 방향은 맞고 교차점이 달랐다).
+   */
+  k: 0.5,
 });
 
+/** 만점 합 `S` — 자리 가중치의 합. ⛔생시 없음은 **재정규화하지 않는다**(S 가 다른 것이 §6 의 답이다). */
+export const SCALE = Object.freeze({ withHour: 78, noHour: 62 });
+
 /**
- * 밴드 문턱 — 05장 §1-a(생시 있음) · §6(생시 없음은 **재정규화하지 않고 문턱을 내린다**).
- * ⚠️두 벌인 이유: 시주가 없으면 만점이 90 → 71 로 줄어드는데 점수를 100 스케일로 늘리면
- *   **모르는 것을 채워 넣는 것**이 된다(제3조). 대신 자를 같은 비율로 줄인다.
+ * 밴드 문턱 — 05장 §1-a′ 초안. **v2 는 score 가 0~100 정규값이라 한 벌이면 된다**
+ * (v1 은 생시 유무로 만점이 달라져 두 벌이었다 — 그 복잡함이 정규화로 사라졌다).
+ *
+ * ⚠️★**초안 문구에는 틈이 있다**: 「strong ≥62 · balanced 39~61 · weak ≤38」인데 `score` 는 **실수**라
+ *   38 < score < 39 가 어느 칸에도 안 든다(손검산에서 실제로 두 번 걸렸다 · `_workspace/0190/hand-12-v2.md`).
+ *   ⇒ **문턱 비교**로 읽는다(`≥62` · `≥39` · 그 밖). 반올림 해석은 식에 없는 단계를 더하는 것이라 안 쓴다.
+ *   그 틈에 빠지는 명식 비율은 재서 보고한다(§8 판정 근거).
  */
-export const BANDS = Object.freeze({
-  withHour: Object.freeze({ strong: 58, balanced: 42 }),
-  noHour: Object.freeze({ strong: 49, balanced: 35 }),
-});
+export const BANDS = Object.freeze({ strong: 62, balanced: 39 });
 
 /** 채점하는 일곱 자리 — 순서가 `parts` 출력 순서다(결정론). 일간 자신은 **기준점이라 안 센다**. */
 const SLOTS = Object.freeze([
@@ -54,38 +74,40 @@ const SLOTS = Object.freeze([
   { slot: 'hourBranch', pillar: 'hour', idx: 1, kind: 'branch' },
 ]);
 
-const bandOf = (score, hasHour) => {
-  const t = hasHour ? BANDS.withHour : BANDS.noHour;
-  return score >= t.strong ? 'strong' : score >= t.balanced ? 'balanced' : 'weak';
-};
+const bandOf = (score) => (score >= BANDS.strong ? 'strong' : score >= BANDS.balanced ? 'balanced' : 'weak');
 
 /**
  * 한 벌의 기둥을 채점한다(월지 후보가 둘일 때 두 번 부르기 위해 갈라 뒀다).
  * @param {{year:number[],month:number[],day:number[],hour?:number[]}} pillars
+ * @param {number} [k] 抑 배율 — 안 주면 `WEIGHTS.k`. ⛔**측정용 인자다**(0190 조건 1 이 셋을 잰다).
  */
-function scorePillars(pillars) {
+function scorePillars(pillars, k = WEIGHTS.k) {
   const dayEl = STEM_EL[pillars.day[0]];
   const hasHour = Array.isArray(pillars.hour);
   const parts = [];
-  let score = 0;
+  let raw = 0;
   for (const s of SLOTS) {
     const p = pillars[s.pillar];
-    if (!Array.isArray(p)) continue;                     // 시주 없음 — 분모에서 빠진다(§6)
+    if (!Array.isArray(p)) continue;                     // 시주 없음 — 분모(S)에서도 빠진다(§6)
     const el = s.kind === 'stem' ? STEM_EL[p[s.idx]] : BRANCH_EL[p[s.idx]];
     const dir = elementDirection(dayEl, el).key;
-    // 같음 = 比劫 · `bFeedsA`(상대가 일간을 生) = 印. 그 밖(식상·재·관)은 0 — 표에 음수가 없다.
-    const kind = dir === 'same' ? 'same' : dir === 'bFeedsA' ? 'gen' : 'none';
-    const pts = kind === 'same' ? WEIGHTS[s.slot][0] : kind === 'gen' ? WEIGHTS[s.slot][1] : 0;
+    /* 같음 = 比劫 · `bFeedsA`(상대가 일간을 生) = 印 · 그 밖 셋(食傷·財·官殺) = **抑**.
+     * ★v1 은 抑을 0 으로 뒀다 — 그래서 「抑이 많다」와 「아무것도 없다」가 같은 점수였다. */
+    const kind = dir === 'same' ? 'same' : dir === 'bFeedsA' ? 'gen' : 'suppress';
+    const w = WEIGHTS[s.slot];
+    const pts = kind === 'same' ? w : kind === 'gen' ? WEIGHTS.gen * w : -k * w;
     parts.push({ slot: s.slot, el, kind, pts });
-    score += pts;
+    raw += pts;
   }
   const rooted = [];
   for (const key of ['year', 'month', 'day', 'hour']) {
     const p = pillars[key];
     if (!Array.isArray(p)) continue;
-    if (isRootedIn(dayEl, p[1])) { rooted.push(key); score += WEIGHTS.root; }
+    if (isRootedIn(dayEl, p[1])) { rooted.push(key); raw += WEIGHTS.root; }
   }
-  return { score, band: bandOf(score, hasHour), parts, rooted, hourMissing: !hasHour };
+  const S = hasHour ? SCALE.withHour : SCALE.noHour;
+  const score = 50 + (50 * raw) / S;
+  return { score, raw, scale: S, band: bandOf(score), parts, rooted, hourMissing: !hasHour };
 }
 
 /**
@@ -110,13 +132,14 @@ export function monthBranchCandidates(y, m, d, hour) {
  *
  * @param {ReturnType<import('./saju.js').sajuProfile>} natal `sajuProfile()` 결과
  * @param {{y:number,m:number,d:number,hour?:number}} [when] 월지 후보를 물으려면 생일을 준다.
+ * @param {number} [k] 抑 배율(측정 전용 · 안 주면 `WEIGHTS.k`).
  *   ⛔없으면 **후보를 안 묻는다**(=현재 월지 하나로 채점) — 「모르면 하나로 친다」가 아니라
  *   「물어볼 재료를 안 받았다」다. 부르는 쪽이 주면 §6 이 산다.
  * @returns {{score:number, band:string, parts:object[], rooted:string[], hourMissing:boolean,
  *            method:'eokbu-score', why:object}}
  */
-export function strengthOf(natal, when) {
-  const base = scorePillars(natal.pillars);
+export function strengthOf(natal, when, k) {
+  const base = scorePillars(natal.pillars, k);
   const out = { ...base, method: 'eokbu-score', why: { candidates: 1 } };
   if (!when) return out;
 
@@ -131,7 +154,7 @@ export function strengthOf(natal, when) {
   const yearStem = natal.pillars.year[0];
   const MONTH_STEM_BASE = [2, 4, 6, 8, 0, 2, 4, 6, 8, 0];
   const altStem = (MONTH_STEM_BASE[yearStem] + (((alt - 2) % 12) + 12) % 12) % 10;
-  const other = scorePillars({ ...natal.pillars, month: [altStem, alt] });
+  const other = scorePillars({ ...natal.pillars, month: [altStem, alt] }, k);
   out.why = {
     candidates: 2,
     branches: cands,

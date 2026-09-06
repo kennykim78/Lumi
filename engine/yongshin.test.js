@@ -17,15 +17,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sajuProfile } from './saju.js';
 import { strengthOf } from './strength.js';
-import { judge, favorOf, deriveFive, eokbuYongshin, FAVOR_BANDS, JEONWANG_STRONG_MIN } from './yongshin.js';
+import {
+  judge, favorOf, deriveFive, eokbuYongshin, FAVOR_BANDS, JEONWANG_STRONG_MIN, JEONWANG_WEAK_MAX,
+} from './yongshin.js';
 import { WEIGHTS } from './strength.js';
 
 /** 경로마다 **실제로 발동하는** 명식(픽스처를 훑어 찾았다 · `_workspace/0188/`). */
 const SAMPLES = [
   ['1940-01-01', undefined],   // eokbu
-  ['1940-01-23', undefined],   // jeonwang-weak
-  ['1940-12-07', undefined],   // eokbu + johuConflict
-  ['1940-12-08', 3],           // johu
+  ['1940-04-28', undefined],   // jeonwang-strong  ★v2 에서 살아났다(v1 에선 도달 불가였다)
+  ['1941-01-11', undefined],   // eokbu + johuConflict
+  ['1940-12-07', undefined],   // johu
 ];
 
 const ELEMENTS = ['wood', 'fire', 'earth', 'metal', 'water'];
@@ -53,22 +55,28 @@ test('Y1 ★the five are a bijection over the five elements — every element, e
     seen.add(j.method);
     assert.deepEqual([j.el, j.hee, j.gi, j.gu, j.han].sort(), [...ELEMENTS].sort(), `${b} @${h} (${j.method})`);
   }
-  assert.deepEqual([...seen].sort(), ['eokbu', 'jeonwang-weak', 'johu'],
+  assert.deepEqual([...seen].sort(), ['eokbu', 'jeonwang-strong', 'johu'],
     'the sample must exercise every method that can actually fire');
 });
 
-test('Y1b ★jeonwang-strong CANNOT fire — the threshold is above the reachable maximum', () => {
-  /* ★★05장 §4 는 「0% 면 죽은 규칙이다」라고 스스로 적었다. 실측(299,142 명식 · 조건 4):
-   *   도달 가능한 **최고 점수는 78** 인데 종왕 문턱은 **80** 이다 ⇒ 구조적으로 발동 0.
-   *   ⇒ 이 단언은 「지금 그렇다」를 못 박아, 감독이 문턱을 내리면 **빨개져서** 알린다.
-   *   ⛔이 회차는 수를 안 바꾼다(§8) — 제안만 보고서에. */
-  const maxPossible = WEIGHTS.monthBranch[0] + WEIGHTS.dayBranch[0] + WEIGHTS.hourBranch[0]
-    + WEIGHTS.yearBranch[0] + WEIGHTS.monthStem[0] + WEIGHTS.hourStem[0] + WEIGHTS.yearStem[0];
-  assert.equal(maxPossible, 78, 'all seven slots at the 比劫 rate');
-  assert.ok(JEONWANG_STRONG_MIN > maxPossible,
-    `jeonwang-strong needs ${JEONWANG_STRONG_MIN} but seven slots cap at ${maxPossible}`);
-  /* ⚠️통근(+3 x 4)을 더하면 산술 상한은 90 이다. 그런데 통근은 「그 지지의 본기가 일간 오행이 **아닐** 때」만
-   *   붙으므로, 만점(모든 지지가 比劫)과 **동시에 성립할 수 없다** — 그래서 실측 최대가 78 에 머문다. */
+test('Y1b ★v2 flipped WHICH jeonwang rule is dead — strong lives, weak cannot fire', () => {
+  /* ★★v1(가점 표)에서는 종왕 문턱 80 이 최고점 78 보다 높아 **종왕이 죽어 있었다**(0189).
+   *   v2(부호 채점 · score = 50 + 50·raw/S)는 그 자리를 살렸고 — 실측 범위 **25.0 ~ 100.5** —
+   *   대신 **종약이 죽었다**: 문턱 15 인데 **최저가 25.0** 이다(432,094 명식 · `0190` 조건 3).
+   *   ⇒ 「죽은 규칙」이 사라진 게 아니라 **자리를 옮겼다**. 그 사실을 값으로 든다.
+   *   ⛔이 회차는 문턱을 안 바꾼다(§8) — 제안만 보고서에. 감독이 내리면 이 잠금이 빨개진다. */
+  assert.equal(JEONWANG_STRONG_MIN, 85, 'v2 threshold (was 80 in v1)');
+  assert.equal(JEONWANG_WEAK_MAX, 15, 'v2 threshold (was 12 in v1)');
+  // 종왕은 실제로 발동한다 — 표본 하나를 값으로.
+  const s = at('1940-04-28', undefined);
+  assert.ok(s.strength.score >= JEONWANG_STRONG_MIN, `score ${s.strength.score} must reach the threshold`);
+  assert.equal(judge(s.natal, s.strength).method, 'jeonwang-strong');
+  /* 종약은 안 나온다 — 「안 나온다」를 **범위로** 든다(표본 부재가 아니라 도달 불가라는 주장이다).
+   *   최저 점수는 抑이 전 자리를 채웠을 때이고, 그때도 raw ≥ −k·S ⇒ score ≥ 50 − 50k = 25. */
+  const floor = 50 - 50 * WEIGHTS.k;
+  assert.equal(floor, 25, 'the arithmetic floor of the v2 score at k=0.5');
+  assert.ok(JEONWANG_WEAK_MAX < floor,
+    `jeonwang-weak needs <= ${JEONWANG_WEAK_MAX} but the score cannot go below ${floor}`);
 });
 
 test('Y2 ★priority is jeonwang -> johu -> eokbu, and only one method comes out', () => {
