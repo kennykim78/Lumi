@@ -22,6 +22,7 @@ import {
   solarMonthAt, solarTermsOfYear, jdFromGregorian, gregorianFromJD, COMPUTABLE_YEARS,
 } from './solarterms.js';
 import { tenGodsOf } from './sipseong.js';
+import { twelveStagesOf } from './twelveStages.js';
 
 /**
  * ★절기 하루치 조회를 위한 **연 단위 메모**(순수 함수의 캐시 · `solarterms.js` 의 것과 같은 이유).
@@ -207,6 +208,9 @@ export function sajuProfile(birth, hour) {
      * ⚠️순환 없음: `sipseong.js` 는 이 파일의 `STEM_EL`·`BRANCH_EL`(상수)만 읽고
      *   `sajuProfile` 은 안 부른다(테스트가 부르는 것은 별개다). */
     tenGods: tenGodsOf(pillars),
+    /* ★04장 §3 십이운성 — 역시 **얹기만**(지시 `0186` 조건 3). 소비자 0.
+     * ⚠️학설 갈림(火土同宮 vs 水土同宮)은 `twelveStages.js` 머리에 표로 적혀 있다. */
+    stages: twelveStagesOf(pillars),
   };
 }
 
