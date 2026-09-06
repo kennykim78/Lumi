@@ -26,7 +26,7 @@ natalChart = {
   tenGods     : { [pillarKey]: { stem: TenGod, branch: TenGod } }
   twelveStages: { [pillarKey]: TwelveStage }
   elements    : { counts: Record<Element, number>, dominant, lacking }
-  precision   : 'full' | 'partial'               // 시주 유무 · calendar unknown 여부
+  precision   : { month, day, reason }           // ★두 축 — §5(2026-09-06 배선)
 }
 ```
 
@@ -71,15 +71,41 @@ natalChart = {
 `sajuProfile.counts/dominant/lacking` 은 이미 있고 계약도 섰다.
 ⚠️단 **02 교정이 이 값을 35.0%/37.4% 민다**(`0177`) ⇒ **골든은 교정 뒤에 뜬다**(픽스처 칸 참조).
 
-## 5. `InputConfidence` 가 붙는 자리
+## 5. `InputConfidence` 가 붙는 자리 — ★**배선됐다**(2026-09-06 · `0186` 조건 1)
 
-★**결과에 붙어 나간다**(헌법 제3조) — `natalChart.precision` 하나로 접어서 위로 올린다.
+★**결과에 붙어 나간다**(헌법 제3조). ~~`precision: 'full'|'partial'` 한 칸~~ → ★**두 축으로 갈랐다.**
 
-| 미지 | 이 장에서 | 표현층에 |
+```
+sajuProfile(birth, hour).precision = {
+  month : 'full' | 'partial',
+  day   : 'full' | 'partial',
+  reason: null | 'term-day-no-hour' | 'midnight-term' | 'term-day-no-hour+midnight-term' | 'out-of-range'
+}
+```
+
+| 축 | `partial` 이 되는 때 | 실측 비율(33,238일 · 생시 없음) |
 |---|---|---|
-| `birthTime: unknown` | `pillars.hour` 없음 · `pillarCount 3` | `partial` |
-| `calendar: unknown` | ⛔**계산 자체가 미정**(02 §4) | `partial` + 계산 보류 |
-| `birthPlace: unknown` | 진태양시 보정 없음 | `partial`(영향 작음) |
+| `month` | **절(節)이 떨어지는 날 + 생시 모름** — 절입 전이면 앞 달인데 못 가른다 | **1,092 / 33,238 = 3.29%** |
+| `day` | 그 날의 절입이 **자정 ±1분**(= S1 시각 오차 max) — 생시가 있어도 | **3 / 33,238 = 0.01%** |
+| 둘 다 | 위 둘이 겹치는 날(1964-09-07 백로 23:59:27) | **1일** |
+| `out-of-range` | 1900 미만 · 2050 초과(ΔT 정의역 밖) — ⛔`full` 로 추측하지 않는다 | (픽스처 범위 밖) |
+
+★**분모를 가르는 것이 이 절의 핵심이다** — 월 경계는 **절(節) 12개**뿐이다. 24절기 전부로 세면 6.57% 가 나오고
+그건 중기(中氣)를 달 경계로 오인한 수다. ⇒ **3.29%.**
+★**생시를 주면 `month` 는 `full` 이 된다** — 절입 **시각**으로 가른다(실측: 33,238일 전부 0건 · `solarMonthAt(y,m,d,hour)`).
+
+⚠️★**`day` 축의 이름과 뜻이 다르다**(코드 트랙 관찰 · `0187 §A`): 일주(日柱)는 `dayIndex` 하나로 나오고
+**절기를 전혀 안 탄다** ⇒ 자정 절입이 흔들려도 **일주 간지는 안 바뀐다.** 이 축이 말하는 것은
+「이 **날짜**의 절기 소속이 ±1분 안에서 흔들린다」이지 「일주가 틀릴 수 있다」가 아니다.
+`engine/saju.precision.test.js: P6` 가 **그 사실을 값으로 든다**(다음 사람이 이름만 보고 오독하지 않게).
+
+| 아직 안 붙은 미지 | 상태 |
+|---|---|
+| `calendar: unknown` | ⛔**계산 자체가 미정**(02 §4-2 — 변환 코드 0) ⇒ 이 필드에 아직 안 들어온다 |
+| `birthPlace: unknown` | 진태양시 보정 없음(영향 작음) — 미배선 |
+| 연주 앵커 | ★**입춘 = 명리 규약**(1차 출처 없음 · `0186 §2-1` 확정). 트레이스 `calendar.anchor = "ipchun(convention)"` 자리 — 11장 뒤 |
+
+⛔**표현층은 아직 이 값을 안 읽는다**(`web/` 무접촉 · 문구는 09/B-2 뒤).
 
 ## 6. 안 만드는 것
 

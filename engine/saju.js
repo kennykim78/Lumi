@@ -18,7 +18,52 @@
  * @typedef {import('./types').Element} Element
  */
 import { dayIndex } from './element.js';
-import { solarMonthAt } from './solarterms.js';
+import {
+  solarMonthAt, solarTermsOfYear, jdFromGregorian, gregorianFromJD, COMPUTABLE_YEARS,
+} from './solarterms.js';
+
+/**
+ * ★절기 하루치 조회를 위한 **연 단위 메모**(순수 함수의 캐시 · `solarterms.js` 의 것과 같은 이유).
+ * 한 해의 24절기는 VSOP 190항 × 뉴턴 반복 × 24 라, 생일마다 다시 세면 화면이 느려진다.
+ * ⚠️결정론에 영향 없다 — 같은 입력이면 같은 값이고 캐시는 두 번 안 세는 것뿐이다.
+ */
+const TERM_DAYS = new Map();
+
+/** `자정 ±(이 분) 안의 절입`을 위험으로 본다 — ★S1 이 잰 **시각 오차 max**(1분)가 그 폭이다. */
+const MIDNIGHT_RISK_MIN = 1;
+
+/**
+ * 그 해의 (a) 절(節)이 떨어지는 날 (b) 자정 위험일 집합.
+ *
+ * (a) **절(節)만** 넣는다 — 달을 여는 것은 12 절이고 중기(中氣)는 달 경계가 아니다.
+ *     중기까지 넣으면 비율이 두 배로 부풀어 「절입일」의 뜻이 달라진다.
+ * (b) **24절기 전부**를 본다 — 이 축은 「그 절기가 어느 날에 속하는지」가 흔들린다는 뜻이라
+ *     달을 여는지와 무관하다. 위험일 = **그 자정 경계의 앞날**(경계가 넘어가면 그 날의 판정이 바뀐다).
+ */
+function termDaysOf(year) {
+  let hit = TERM_DAYS.get(year);
+  if (!hit) {
+    const major = new Set();
+    const midnight = new Set();
+    for (const t of solarTermsOfYear(year)) {
+      const key = `${t.year}-${t.month}-${t.day}`;
+      if (t.longitude % 30 === 15) major.add(key);
+      const min = t.hour * 60 + t.minute + t.second / 60;
+      if (min <= MIDNIGHT_RISK_MIN) {
+        // 자정 **직후** — 흔들리면 앞날로 넘어간다 ⇒ 위험한 것은 앞날이다.
+        // ⚠️`Date` 를 안 쓴다(엔진 포터블 규약 · `solarterms.js` 도 그렇다) — 율리우스일로 하루 뺀다.
+        const p = gregorianFromJD(jdFromGregorian(t.year, t.month, t.day) - 1);
+        midnight.add(`${p.year}-${p.month}-${p.day}`);
+      } else if (min >= 1440 - MIDNIGHT_RISK_MIN) {
+        // 자정 **직전** — 흔들리면 다음날로 넘어간다 ⇒ 위험한 것은 이 날이다.
+        midnight.add(key);
+      }
+    }
+    hit = { major, midnight };
+    TERM_DAYS.set(year, hit);
+  }
+  return hit;
+}
 
 /**
  * 천간 인덱스(0갑..9계) → 오행. 갑을=목·병정=화·무기=토·경신=금·임계=수.
@@ -43,6 +88,45 @@ const HOUR_STEM_BASE = [0, 2, 4, 6, 8, 0, 2, 4, 6, 8];
 const ELEMENTS = ['wood', 'fire', 'earth', 'metal', 'water'];
 
 const mod = (n, k) => (((n % k) + k) % k);
+
+/**
+ * ★입력이 답을 결정하지 못하는 자리를 **결과에 실어 보낸다**(헌법 제3조 · 04장 §5 · 지시 `0186` 조건 1).
+ *
+ * | 축 | `partial` 이 되는 때 | 왜 |
+ * |---|---|---|
+ * | `month` | **절(節)이 떨어지는 날에 태어났는데 생시를 모른다** | 그날의 절입 **전**이면 앞 달이다. 생시가 없으면 못 가른다(약 3.3%) |
+ * | `day` | 그날의 절입이 **자정 ±1분** 안이다(생시가 있어도) | ★우리 식의 시각 오차 max 가 1분이라 **절기가 어느 날에 속하는지**가 흔들린다 |
+ *
+ * ⚠️★**`day` 축의 이름에 주의**(코드 트랙 관찰 · 회차 `0186`): 일주(日柱)는 `dayIndex` 하나로 나오고
+ *   **절기를 전혀 안 탄다** ⇒ 자정 절입이 흔들려도 **일주 간지는 안 바뀐다.**
+ *   여기서 `day: 'partial'` 이 말하는 것은 「이 **날짜**의 절기 소속이 ±1분 안에서 흔들린다」이지
+ *   「일주가 틀릴 수 있다」가 아니다. 발주가 정한 필드 이름을 그대로 쓰되 그 뜻을 여기 적어 둔다.
+ *
+ * ⛔이 함수는 **표현층을 모른다** — 문구·배지는 09/B-2 뒤다(`web/` 무접촉).
+ * @param {number} y @param {number} m @param {number} d @param {boolean} hasHour
+ * @returns {{month:'full'|'partial', day:'full'|'partial', reason:string|null}}
+ */
+export function precisionAt(y, m, d, hasHour) {
+  // 계산 가능 구간(ΔT 정의역) 밖이면 절기를 못 본다 ⇒ 이 축은 **모른다**(추측으로 full 을 주지 않는다).
+  if (y < COMPUTABLE_YEARS.min || y > COMPUTABLE_YEARS.max) {
+    return { month: 'partial', day: 'partial', reason: 'out-of-range' };
+  }
+  const key = `${y}-${m}-${d}`;
+  const { major, midnight } = termDaysOf(y);
+  // 12/31 은 다음 해 1/1 새벽의 절입이 흔들릴 때 그 앞날이 된다 — 그 해만 한 번 더 본다.
+  const nextYear = m === 12 && d === 31 && y + 1 <= COMPUTABLE_YEARS.max ? termDaysOf(y + 1).midnight : null;
+  const onTermDay = major.has(key);
+  const midnightRisk = midnight.has(key) || (nextYear ? nextYear.has(key) : false);
+  const reasons = [];
+  if (onTermDay && !hasHour) reasons.push('term-day-no-hour');
+  if (midnightRisk) reasons.push('midnight-term');
+  return {
+    month: onTermDay && !hasHour ? 'partial' : 'full',
+    day: midnightRisk ? 'partial' : 'full',
+    // 둘 다 걸리는 날이 실제로 있다(1964-09-07 백로) ⇒ 순서를 고정해 한 문자열로 잇는다.
+    reason: reasons.length ? reasons.join('+') : null,
+  };
+}
 
 /**
  * 생일 → 사주 오행 프로필(연·월·일 3주, 오행 6개 집계). 생시가 주어지면 시주 1주 추가(4주·8개).
@@ -110,7 +194,15 @@ export function sajuProfile(birth, hour) {
     if (counts[e] > counts[dominant]) dominant = e;
     if (counts[e] < counts[lacking]) lacking = e;
   }
-  return { pillars, counts, dominant, lacking, pillarCount: hasHour ? 4 : 3 };
+  return {
+    pillars,
+    counts,
+    dominant,
+    lacking,
+    pillarCount: hasHour ? 4 : 3,
+    // ★04장 §5 — 미지는 접어서 위로 올린다(지시 `0186` 조건 1). 소비자는 아직 0(표현층은 09/B-2 뒤).
+    precision: precisionAt(y, m, d, hasHour),
+  };
 }
 
 /**
