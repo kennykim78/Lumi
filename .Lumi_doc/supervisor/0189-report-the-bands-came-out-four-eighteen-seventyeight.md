@@ -8,8 +8,9 @@ seq:        0189
 닫힘사유:     —
 읽은지시서:    .Lumi_doc/supervisor/0188-order-score-the-strength-and-measure-the-schools.md · **7,773 B** · sha256 4e2190ec4a21abdc0ff5a266702beb8d… (★채우기 전 · 도착 커밋 `70488f4`)
               ↳ `읽은시각` 채운 뒤 **7,869 B** · sha256 723cba2c888cb5ea09b281002e7d91ac…
-읽은스냅샷:    .Lumi_doc/spec-v2/05-judgment-hierarchy.md(감독 · 같은 커밋 도착) · 회차 내내 불변 ·
-              _comp-import 정본 둘 무접촉(재임포트 0 · `comp snapshot` 초록)
+읽은스냅샷:    _comp-import/live-Yeona-Redesign.dc.html · **456,841 B** · sha256 6f239930a553cdd92b90b2fa… (무접촉 · 재임포트 0)
+              ↳ _comp-import/live-Lumi-v2.dc.html · **279,036 B** · sha256 1738c70a3e260205eedb098e… (무접촉 · `comp snapshot` 정본 2개 동기 초록)
+              ↳ ★이 회차의 **판단 근거 문서** .Lumi_doc/spec-v2/05-judgment-hierarchy.md · **9,696 B** · sha256 4a08bf5de356472f4b7bc8e1… (감독 소유 · 발주와 같은 커밋 도착 · 회차 내내 불변)
 ---
 
 # 보고 0189 — **밴드가 4 : 18 : 78 로 나왔다**
