@@ -96,22 +96,28 @@ const mod = (n, k) => (((n % k) + k) % k);
  *
  * | 축 | `partial` 이 되는 때 | 왜 |
  * |---|---|---|
- * | `month` | **절(節)이 떨어지는 날에 태어났는데 생시를 모른다** | 그날의 절입 **전**이면 앞 달이다. 생시가 없으면 못 가른다(약 3.3%) |
- * | `day` | 그날의 절입이 **자정 ±1분** 안이다(생시가 있어도) | ★우리 식의 시각 오차 max 가 1분이라 **절기가 어느 날에 속하는지**가 흔들린다 |
+ * | `month` | ① **절(節)이 떨어지는 날 + 생시 모름** | 그날의 절입 **전**이면 앞 달이다. 생시가 없으면 못 가른다(약 3.3%) |
+ * | `month` | ② 그날의 절입이 **자정 ±1분**(생시가 있어도) | 식의 시각 오차 max 가 1분이라 **절기가 어느 날에 속하는지**가 흔들린다 |
+ * | `day` | **23시대 출생**(야자시/조자시 규약 갈림) | 그 시각의 일주를 어느 날로 보는지가 유파마다 다르다 — ⛔**판정은 안 한다**(02장 §미지 · 표지만) |
  *
- * ⚠️★**`day` 축의 이름에 주의**(코드 트랙 관찰 · 회차 `0186`): 일주(日柱)는 `dayIndex` 하나로 나오고
- *   **절기를 전혀 안 탄다** ⇒ 자정 절입이 흔들려도 **일주 간지는 안 바뀐다.**
- *   여기서 `day: 'partial'` 이 말하는 것은 「이 **날짜**의 절기 소속이 ±1분 안에서 흔들린다」이지
- *   「일주가 틀릴 수 있다」가 아니다. 발주가 정한 필드 이름을 그대로 쓰되 그 뜻을 여기 적어 둔다.
+ * ★★**축이 한 번 바뀌었다**(회차 `0188` 조건 5): 자정 절입은 `0186` 때 `day` 에 있었는데,
+ *   일주(日柱)는 `dayIndex` 하나로 나오고 **절기를 전혀 안 탄다** ⇒ 그 축이 말하던 것은 처음부터
+ *   「이 날짜의 **달** 소속이 흔들린다」였다. 코드 트랙이 `0187 §A-1` 로 올렸고 감독이 이름을 고쳤다.
+ *   ⇒ 지금 `day` 축은 **진짜 일주 미지**(야자시)만 든다.
  *
  * ⛔이 함수는 **표현층을 모른다** — 문구·배지는 09/B-2 뒤다(`web/` 무접촉).
  * @param {number} y @param {number} m @param {number} d @param {boolean} hasHour
  * @returns {{month:'full'|'partial', day:'full'|'partial', reason:string|null}}
  */
-export function precisionAt(y, m, d, hasHour) {
+export function precisionAt(y, m, d, hasHour, hour) {
+  const lateJa = hour === 23;
   // 계산 가능 구간(ΔT 정의역) 밖이면 절기를 못 본다 ⇒ 이 축은 **모른다**(추측으로 full 을 주지 않는다).
   if (y < COMPUTABLE_YEARS.min || y > COMPUTABLE_YEARS.max) {
-    return { month: 'partial', day: 'partial', reason: 'out-of-range' };
+    return {
+      month: 'partial',
+      day: 'partial',
+      reason: lateJa ? 'out-of-range+late-ja-hour' : 'out-of-range',
+    };
   }
   const key = `${y}-${m}-${d}`;
   const { major, midnight } = termDaysOf(y);
@@ -122,10 +128,17 @@ export function precisionAt(y, m, d, hasHour) {
   const reasons = [];
   if (onTermDay && !hasHour) reasons.push('term-day-no-hour');
   if (midnightRisk) reasons.push('midnight-term');
+  // ★야자시 — 23시대 출생은 **일주 규약이 갈린다**(야자시/조자시). 판정은 안 한다(02장 §미지 · 표지만).
+  if (lateJa) reasons.push('late-ja-hour');
   return {
-    month: onTermDay && !hasHour ? 'partial' : 'full',
-    day: midnightRisk ? 'partial' : 'full',
-    // 둘 다 걸리는 날이 실제로 있다(1964-09-07 백로) ⇒ 순서를 고정해 한 문자열로 잇는다.
+    /* ★★2026-09-06(회차 `0188` 조건 5) — **자정 절입을 `day` 에서 `month` 로 옮겼다.**
+     *   앞 판은 발주 계약대로 `day: partial` 이었는데, 일주는 `dayIndex` 하나로 나와
+     *   **절기를 안 탄다** ⇒ 그 축이 말하던 것은 처음부터 「이 날짜의 **달** 소속이 흔들린다」였다
+     *   (내가 `0187 §A-1` 로 올렸고 감독이 이름을 고쳤다). 이제 두 사유가 같은 축에서 만난다. */
+    month: (onTermDay && !hasHour) || midnightRisk ? 'partial' : 'full',
+    // ★`day` 축은 이제 **진짜 일주 미지**만 든다 — 23시대 출생(야자시 규약 갈림).
+    day: lateJa ? 'partial' : 'full',
+    // 여러 사유가 겹치는 날이 있다(1964-09-07 백로 23:59:27) ⇒ 순서를 고정해 한 문자열로 잇는다.
     reason: reasons.length ? reasons.join('+') : null,
   };
 }
@@ -203,7 +216,7 @@ export function sajuProfile(birth, hour) {
     lacking,
     pillarCount: hasHour ? 4 : 3,
     // ★04장 §5 — 미지는 접어서 위로 올린다(지시 `0186` 조건 1). 소비자는 아직 0(표현층은 09/B-2 뒤).
-    precision: precisionAt(y, m, d, hasHour),
+    precision: precisionAt(y, m, d, hasHour, hasHour ? hour : undefined),
     /* ★04장 §2 십성 — **얹기만 한다**(지시 `0186` 조건 2). 소비자 0 · 화면 0 · 문구 0.
      * ⚠️순환 없음: `sipseong.js` 는 이 파일의 `STEM_EL`·`BRANCH_EL`(상수)만 읽고
      *   `sajuProfile` 은 안 부른다(테스트가 부르는 것은 별개다). */
