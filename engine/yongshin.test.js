@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { sajuProfile } from './saju.js';
 import { strengthOf } from './strength.js';
 import {
-  judge, favorOf, deriveFive, eokbuYongshin, FAVOR_BANDS, JEONWANG_STRONG_MIN, JEONWANG_WEAK_MAX,
+  judge, favorOf, deriveFive, eokbuYongshin, FAVOR_BANDS, JEONWANG_STRONG_MIN, jeonwangWeakMax,
 } from './yongshin.js';
 import { WEIGHTS } from './strength.js';
 
@@ -28,6 +28,7 @@ const SAMPLES = [
   ['1940-04-28', undefined],   // jeonwang-strong  ★v2 에서 살아났다(v1 에선 도달 불가였다)
   ['1941-01-11', undefined],   // eokbu + johuConflict
   ['1940-12-07', undefined],   // johu
+  ['1940-04-14', undefined],   // jeonwang-weak    ★v2.1 에서 되살아났다(v2 에선 도달 불가였다)
 ];
 
 const ELEMENTS = ['wood', 'fire', 'earth', 'metal', 'water'];
@@ -55,28 +56,38 @@ test('Y1 ★the five are a bijection over the five elements — every element, e
     seen.add(j.method);
     assert.deepEqual([j.el, j.hee, j.gi, j.gu, j.han].sort(), [...ELEMENTS].sort(), `${b} @${h} (${j.method})`);
   }
-  assert.deepEqual([...seen].sort(), ['eokbu', 'jeonwang-strong', 'johu'],
-    'the sample must exercise every method that can actually fire');
+  assert.deepEqual([...seen].sort(), ['eokbu', 'jeonwang-strong', 'jeonwang-weak', 'johu'],
+    'the sample must exercise every method — v2.1 revived jeonwang-weak, so all four fire');
 });
 
-test('Y1b ★v2 flipped WHICH jeonwang rule is dead — strong lives, weak cannot fire', () => {
-  /* ★★v1(가점 표)에서는 종왕 문턱 80 이 최고점 78 보다 높아 **종왕이 죽어 있었다**(0189).
-   *   v2(부호 채점 · score = 50 + 50·raw/S)는 그 자리를 살렸고 — 실측 범위 **25.0 ~ 100.5** —
-   *   대신 **종약이 죽었다**: 문턱 15 인데 **최저가 25.0** 이다(432,094 명식 · `0190` 조건 3).
-   *   ⇒ 「죽은 규칙」이 사라진 게 아니라 **자리를 옮겼다**. 그 사실을 값으로 든다.
-   *   ⛔이 회차는 문턱을 안 바꾼다(§8) — 제안만 보고서에. 감독이 내리면 이 잠금이 빨개진다. */
-  assert.equal(JEONWANG_STRONG_MIN, 85, 'v2 threshold (was 80 in v1)');
-  assert.equal(JEONWANG_WEAK_MAX, 15, 'v2 threshold (was 12 in v1)');
-  // 종왕은 실제로 발동한다 — 표본 하나를 값으로.
-  const s = at('1940-04-28', undefined);
-  assert.ok(s.strength.score >= JEONWANG_STRONG_MIN, `score ${s.strength.score} must reach the threshold`);
-  assert.equal(judge(s.natal, s.strength).method, 'jeonwang-strong');
-  /* 종약은 안 나온다 — 「안 나온다」를 **범위로** 든다(표본 부재가 아니라 도달 불가라는 주장이다).
-   *   최저 점수는 抑이 전 자리를 채웠을 때이고, 그때도 raw ≥ −k·S ⇒ score ≥ 50 − 50k = 25. */
-  const floor = 50 - 50 * WEIGHTS.k;
-  assert.equal(floor, 25, 'the arithmetic floor of the v2 score at k=0.5');
-  assert.ok(JEONWANG_WEAK_MAX < floor,
-    `jeonwang-weak needs <= ${JEONWANG_WEAK_MAX} but the score cannot go below ${floor}`);
+test('Y1b ★both jeonwang rules must be ALIVE — the threshold is a function of k, not a constant', () => {
+  /* ★★두 번 죽었다: v1 은 종왕(문턱 80 > 최고 78) · v2 는 종약(문턱 15 < 바닥 25).
+   *   ⇒ v2.1 은 **정의를 앞에 두고 문턱을 `k` 의 함수**로 적는다. 이 잠금은 「둘 다 산다」를 든다.
+   *   ⛔상수로 되돌리면(예: 15) 이 단언이 **빨개진다** — 그게 이 테스트의 일이다. */
+  assert.equal(JEONWANG_STRONG_MIN, 80, 'v2.1 threshold (80 -> 85 -> 80)');
+  assert.equal(typeof jeonwangWeakMax, 'function', 'the weak threshold is an expression, not a constant');
+  assert.equal(jeonwangWeakMax(WEIGHTS.k), 30, 'k=0.5 -> 50-25+5');
+  assert.equal(jeonwangWeakMax(0.9), 10, 'and it follows k');
+  /* ★문턱이 **바닥 위**에 있는지 — 그것이 「살아 있다」의 산술 조건이다.
+   *   바닥 = raw 가 −k·(자리합)일 때 = 50 − 50·k·Σw/S. S 에 통근이 들어가 v2 보다 높다. */
+  const floor = 50 - (50 * WEIGHTS.k * 78) / 90;
+  assert.ok(jeonwangWeakMax(WEIGHTS.k) > floor,
+    `weak threshold ${jeonwangWeakMax(WEIGHTS.k)} must sit above the floor ${floor.toFixed(2)}`);
+  // 그리고 **실제로 발동한다** — 표본 하나씩(측정: 종왕 0.24% · 종약 1.09% · `_workspace/0192/`).
+  const strong = at('1940-04-28', undefined);
+  assert.equal(judge(strong.natal, strong.strength).method, 'jeonwang-strong');
+  const weak = at('1940-04-14', undefined);
+  assert.equal(judge(weak.natal, weak.strength).method, 'jeonwang-weak');
+});
+
+test('Y1c ★the weak definition counts 比劫 WITHOUT the day stem — otherwise the rule is dead on arrival', () => {
+  /* `sajuProfile().counts` 는 일간 자신을 포함한다 ⇒ 그대로 세면 `counts[일간 오행] ≥ 1` 이고
+   * 「比劫 본기 0」이 영원히 거짓이 된다(종약이 세 번째로 죽는다). 그 해석을 값으로 못 박는다. */
+  const w = at('1940-04-14', undefined);
+  const dayEl = ['wood', 'wood', 'fire', 'fire', 'earth', 'earth', 'metal', 'metal', 'water', 'water'][w.natal.pillars.day[0]];
+  assert.ok((w.natal.counts[dayEl] || 0) >= 1, 'the day stem always counts itself');
+  assert.equal((w.natal.counts[dayEl] || 0) - 1, 0, 'but excluding it, no other 比劫 remains');
+  assert.equal(judge(w.natal, w.strength).why.bigyeonOthers, 0);
 });
 
 test('Y2 ★priority is jeonwang -> johu -> eokbu, and only one method comes out', () => {

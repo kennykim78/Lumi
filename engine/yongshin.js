@@ -25,6 +25,7 @@
  */
 import { STEM_EL, BRANCH_EL } from './saju.js';
 import { elementDirection } from './element.js';
+import { WEIGHTS } from './strength.js';
 
 /** 오행 순서 — 결정론 타이브레이크의 기준이자 출력 순서. */
 const ELEMENTS = Object.freeze(['wood', 'fire', 'earth', 'metal', 'water']);
@@ -36,14 +37,20 @@ const genOf = (el) => ELEMENTS.find((e) => GEN[e] === el);   // el 을 生하는
 const conOf = (el) => ELEMENTS.find((e) => CON[e] === el);   // el 을 剋하는 오행(官)
 
 /**
- * 전왕 문턱 (05장 §4 · **초안**).
- * ★★**v2 로 바뀌었다**(`0190` · 05장 §4 개정): 80/12 → **85/15**.
- *   ⚠️v1 에서 `80` 은 **도달 불가**였다(가점 표의 최고점이 78) — `0189` 가 그것을 재서 올렸고
- *   감독이 「채점표를 고친다, 문턱이 아니라」로 답했다. v2 는 `score = 50 + 50·raw/S` 라
- *   85 가 **도달 가능**하다(실측 범위 25.0~100.5). 통과율은 `0190` 조건 3 이 **두 조건을 따로** 잰다.
+ * ★★**전왕 — v2.1: 정의가 먼저, 문턱은 부속**(`0192` · 05장 §4 재작성).
+ *
+ * | 판 | 종왕 | 종약 | 결과 |
+ * |---|---|---|---|
+ * | v1 | score ≥ 80 | score ≤ 12 | 종왕 **0%**(문턱 80 > 최고 78) |
+ * | v2 | score ≥ 85 | score ≤ 15 | 종약 **0%**(문턱 15 < 바닥 25) |
+ * | **v2.1** | **抑 본기 0**(정의) + score ≥ 80 | **뿌리 없음**(정의) + `score ≤ 50−50k+5` | 둘 다 살아야 한다 |
+ *
+ * ★**두 번 다 「문턱을 고르다 규칙을 죽였다」**. ⇒ 정의를 앞에 두고 문턱을 **`k` 의 함수**로 적는다 —
+ *   `k` 를 바꾸면 바닥(`50−50k`)이 따라 움직이므로 상수 둘을 따로 두면 또 죽는다(`0191 §3-나`).
  */
-export const JEONWANG_STRONG_MIN = 85;
-export const JEONWANG_WEAK_MAX = 15;
+export const JEONWANG_STRONG_MIN = 80;
+/** 종약 문턱 — ⛔상수가 아니라 **식**이다. 바닥(`50 − 50k`)에서 5점 위. */
+export const jeonwangWeakMax = (k) => 50 - 50 * k + 5;
 
 /** 조후 — 월지 극한 계절과 그 보정 오행(05장 §3 ①②). 子丑=한→火 · 午未=열→水. */
 const JOHU = Object.freeze({ 0: 'fire', 1: 'fire', 6: 'water', 7: 'water' });
@@ -117,20 +124,28 @@ export function judge(natal, strength) {
   const suppress = [GEN[d], CON[d], conOf(d)];          // 食傷·財·官殺
   const inEl = genOf(d);                                 // 印
 
-  /* ── ① 전왕(專旺) — 압도 구도에서만 (05장 §4) ─────────────────────── */
+  /* ── ① 전왕(專旺) — **정의가 먼저**, 문턱은 부속 (05장 §4 · v2.1) ──── */
   const suppressCount = suppress.reduce((a, e) => a + (counts[e] || 0), 0);
-  if (strength.score >= JEONWANG_STRONG_MIN && suppressCount === 0) {
+  if (suppressCount === 0 && strength.score >= JEONWANG_STRONG_MIN) {
     return {
       method: 'jeonwang-strong', ...deriveFive(d),
       why: { score: strength.score, suppressCount, note: 'follow-the-strong' },
     };
   }
-  if (strength.score <= JEONWANG_WEAK_MAX && strength.rooted.length === 0 && (counts[inEl] || 0) === 0) {
+  /* ★종약의 정의 = **뿌리가 없다**: 통근 0 · 印 본기 0 · 比劫 본기 0.
+   * ⚠️★`counts` 는 **일간 자신을 포함**한다 ⇒ 그대로 세면 `counts[일간 오행] ≥ 1` 이라
+   *   「比劫 본기 0」이 **영원히 거짓**이고 종약이 또 0% 가 된다(v2 에서 이미 한 번 죽었다).
+   *   ⇒ 05장 §1-a′ 의 「일간 자신은 세지 않는다」와 같은 뜻으로 읽어 **일간을 뺀 개수**로 센다.
+   *   그 해석을 여기 적어 둔다 — 발동률이 0 이면 이 줄부터 의심하라는 뜻이다. */
+  const bigyeonOthers = (counts[d] || 0) - 1;      // 일간 자신 하나를 뺀다
+  if (strength.rooted.length === 0 && (counts[inEl] || 0) === 0 && bigyeonOthers === 0
+    && strength.score <= jeonwangWeakMax(WEIGHTS.k)) {
     const el = pickMost(counts, ELEMENTS);
     return {
       method: 'jeonwang-weak', ...deriveFive(el),
       why: {
-        score: strength.score, rooted: 0, inCount: 0, picked: el,
+        score: strength.score, rooted: 0, inCount: 0, bigyeonOthers, picked: el,
+        threshold: jeonwangWeakMax(WEIGHTS.k),
         // ⚠️05장 §4 는 「기신 = 印」이라 적는다 — 파생(극용신)과 다를 수 있어 그 값을 여기 남긴다(머리말 ②).
         specGi: inEl,
       },

@@ -19,24 +19,26 @@ import { sajuProfile } from './saju.js';
 import { strengthOf, monthBranchCandidates, WEIGHTS, BANDS, SCALE } from './strength.js';
 
 /**
- * `_workspace/0190/hand-12-v2.md` 표 그대로 — [생일, 생시, 점수, 밴드] · **채점표 v2 · k=0.5**.
- * ★손검산을 **코드 수정 전에** 세 k(0.5·0.7·0.9)로 다 적었고 **36/36** 이 코드와 맞았다.
- * ⚠️옛 판(v1 가점 표 · `0188`)의 값은 지우지 않고 남긴다 — 두 판을 다 남겨야 무엇이 언제 움직였는지 보인다:
- *   14 / 23 / 25 / 38 / 43 / 15 / 50 / 43 / 2 / 14 / 19 / 42 (weak 7 · balanced 4 · strong 1).
+ * `_workspace/0192/hand-12-v2.1.md` 표 그대로 — [생일, 생시, 점수, 밴드] · **채점표 v2.1 · k=0.5 · S=90/71**.
+ * ★손검산을 **코드 수정 전에** 적었고, 이번엔 **감독 손검산 4 와도 4/4 일치**했다
+ *   (감독이 `0191 §A` 가 잡은 script 한 줄을 고친 뒤 · 50.6 · 41.1 · 81.0 · 40.2).
+ * ⚠️옛 판들을 지우지 않고 남긴다 — 무엇이 언제 움직였는지는 두 판을 다 봐야 보인다:
+ *   v1 가점(`0188`) 14/23/25/38/43/15/50/43/2/14/19/42 · v2(`0190` S=78/62)
+ *   41.94/46.15/50.64/73.39/66.67/39.74/85.48/70.77/28.55/38.72/49.35/66.67.
  */
 const HAND12 = [
-  ['1950-01-20', undefined, 41.9355, 'balanced'],
-  ['1964-09-07', 23, 46.1538, 'balanced'],
-  ['1975-01-01', 6, 50.6410, 'balanced'],
-  ['1980-06-15', undefined, 73.3871, 'strong'],
-  ['1985-12-25', 12, 66.6667, 'strong'],
-  ['1992-12-31', 7, 39.7436, 'balanced'],
-  ['1999-03-03', undefined, 85.4839, 'strong'],
-  ['2003-08-08', 18, 70.7692, 'strong'],
-  ['2010-10-10', undefined, 28.5484, 'weak'],
-  ['2016-02-04', 3, 38.7179, 'weak'],
-  ['2024-07-07', undefined, 49.3548, 'balanced'],
-  ['2030-02-18', 0, 66.6667, 'strong'],
+  ['1950-01-20', undefined, 42.9577, 'balanced'],
+  ['1964-09-07', 23, 46.6667, 'balanced'],
+  ['1975-01-01', 6, 50.5556, 'balanced'],
+  ['1980-06-15', undefined, 70.4225, 'strong'],
+  ['1985-12-25', 12, 64.4444, 'strong'],
+  ['1992-12-31', 7, 41.1111, 'balanced'],
+  ['1999-03-03', undefined, 80.9859, 'strong'],
+  ['2003-08-08', 18, 68.0000, 'strong'],
+  ['2010-10-10', undefined, 31.2676, 'weak'],
+  ['2016-02-04', 3, 40.2222, 'balanced'],
+  ['2024-07-07', undefined, 49.4366, 'balanced'],
+  ['2030-02-18', 0, 64.4444, 'strong'],
 ];
 
 const at = (birth, hour) => {
@@ -72,11 +74,14 @@ test('W2 ★every number comes from WEIGHTS/BANDS/SCALE — one place to change 
   // ★k 는 **측정으로 고른 값**이다(0190 조건 1 · 432,094). 바꾸려면 근거표가 있어야 한다(§8).
   assert.equal(WEIGHTS.k, 0.5);
   assert.deepEqual({ ...BANDS }, { strong: 62, balanced: 39 });
-  // S = Σw — 따로 박은 수가 아니라 **파생값**이어야 한다.
+  /* ★S = Σw **+ 통근 상한**(3 × 지지 수) — 따로 박은 수가 아니라 파생값이어야 한다.
+   * ⚠️v2 는 통근을 분모 밖에 뒀고 그래서 `score` 최고가 100.5 였다(`0191 §3-다`) ⇒ v2.1 이 넣었다. */
   const sumAll = WEIGHTS.monthBranch + WEIGHTS.dayBranch + WEIGHTS.hourBranch + WEIGHTS.yearBranch
     + WEIGHTS.monthStem + WEIGHTS.hourStem + WEIGHTS.yearStem;
-  assert.equal(SCALE.withHour, sumAll);
-  assert.equal(SCALE.noHour, sumAll - WEIGHTS.hourBranch - WEIGHTS.hourStem);
+  assert.equal(SCALE.withHour, sumAll + WEIGHTS.root * 4, 'four branches can root');
+  assert.equal(SCALE.noHour, sumAll - WEIGHTS.hourBranch - WEIGHTS.hourStem + WEIGHTS.root * 3);
+  assert.equal(SCALE.withHour, 90);
+  assert.equal(SCALE.noHour, 71);
   // ★score 는 raw 를 S 로 정규화한 값이어야 한다 — 어디선가 상수가 새로 더해지면 여기서 갈린다.
   for (const [birth, hour] of HAND12) {
     const s = at(birth, hour);
