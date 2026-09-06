@@ -21,6 +21,7 @@ import { dayIndex } from './element.js';
 import {
   solarMonthAt, solarTermsOfYear, jdFromGregorian, gregorianFromJD, COMPUTABLE_YEARS,
 } from './solarterms.js';
+import { tenGodsOf } from './sipseong.js';
 
 /**
  * ★절기 하루치 조회를 위한 **연 단위 메모**(순수 함수의 캐시 · `solarterms.js` 의 것과 같은 이유).
@@ -202,6 +203,10 @@ export function sajuProfile(birth, hour) {
     pillarCount: hasHour ? 4 : 3,
     // ★04장 §5 — 미지는 접어서 위로 올린다(지시 `0186` 조건 1). 소비자는 아직 0(표현층은 09/B-2 뒤).
     precision: precisionAt(y, m, d, hasHour),
+    /* ★04장 §2 십성 — **얹기만 한다**(지시 `0186` 조건 2). 소비자 0 · 화면 0 · 문구 0.
+     * ⚠️순환 없음: `sipseong.js` 는 이 파일의 `STEM_EL`·`BRANCH_EL`(상수)만 읽고
+     *   `sajuProfile` 은 안 부른다(테스트가 부르는 것은 별개다). */
+    tenGods: tenGodsOf(pillars),
   };
 }
 
