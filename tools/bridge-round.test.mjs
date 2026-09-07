@@ -177,7 +177,15 @@ test('C6 「진행 중」과 「결함」을 가른다 — 살아 있는 체인�
 
 test('C7 소급 보정 뒤 — 보고 쪽 형식 지적이 0 이고 남은 것은 감독 칸뿐', () => {
   const a = chainAudit();
-  const rep = a.issues.filter((i) => /-report-/.test(i.msg));
+  /* ⚠️★**파일명 부분문자열로 방향을 가르면 안 된다** — `-report-` 로 걸렀더니
+   *   발주 `0202-order-the-report-is-final-…` 이 **제목에 report 가 들어갔다는 이유로** 보고로 잡혔다
+   *   (실측 2026-09-07 · 「문자열을 구조로 해석」 규율의 그 형태 · 문법은 성공하고 의미가 틀린다).
+   *   ⇒ 파일명 **앞머리**(`<네자리>-report-`)로 문다. 백틱 안의 파일명만 본다. */
+  const isReportFile = (msg) => /`\d{4}-report-/.test(msg);
+  const rep = a.issues.filter((i) => isReportFile(i.msg));
+  // 그리고 그 오탐이 실제로 막히는지 값으로 든다(안 들면 다음에 같은 제목이 또 통과한다).
+  assert.equal(isReportFile('`0202-order-the-report-is-final-not-paid.md` 다음보고'), false);
+  assert.equal(isReportFile('`0201-report-the-superlative-is-gone.md` 상태'), true);
   // 내가 고칠 수 있는 셋은 0 이어야 한다.
   for (const c of ['필수키', '읽은지시서', '키오용']) {
     assert.equal(rep.filter((i) => i.code === c).length, 0, `보고 쪽 ${c} 가 남아 있다`);
