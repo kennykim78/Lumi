@@ -79,6 +79,8 @@ export function saveReport(rec) {
   if (!rec || !rec.pairKey) return;
   const entry = {
     pairKey: rec.pairKey,
+    /* ⚠️★`orderId`·`claimToken` 은 **과금이 돌아올 때까지 늘 `null`** 이다(`0202` 해제 · `0204` 등재).
+     *   **「있다」고 읽지 마라** — 자리만 남겨 둔 것이고, 지금 경로에서 채워지는 곳이 0 이다(15장 §0). */
     orderId: rec.orderId || null,
     claimToken: rec.claimToken || null,
     pair: rec.pair || null,

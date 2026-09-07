@@ -27,7 +27,11 @@ export const EVENTS = Object.freeze({
   HISTORY_VIEW: 'history_view', // 지난 모임 상세 조회 (T6)
   CURIOUS_OPEN: 'curious_open', // (origin: 'today'|'people'|'direct') P7 일방향 관계 카드 진입
   CURIOUS_RESULT: 'curious_result', // P7 일방향 결과 도달(마운트당 1회)
-  REPORT_SCROLL_DEPTH: 'report_scroll_depth', // (depth: 25|50|75|100, pair_key) W5-4 완독률
+  /* (depth: 25|50|75|100, pair_key) W5-4 완독률.
+   * ★★`0202`(2026-09-07) 전후가 **다른 모집단**이다 — 전 = 결제한 사람(KR 은 리포트가 아예 안 열렸다) ·
+   *   후 = **누구나**. 같은 이름이지만 분모가 바뀌었으니 **한 시계열로 그리지 마라**
+   *   (완독률이 떨어져 보이면 이탈이 아니라 문이 열린 것일 수 있다). `lumi-analytics-dictionary.md` §경계선. */
+  REPORT_SCROLL_DEPTH: 'report_scroll_depth',
   SECTION_EXPAND: 'section_expand', // (group, pair_key) W5-4 리포트 그룹 펼침
   PEOPLE_VIEW: 'people_view', // W5-4 사람(관계 대시보드) 목록 진입율
 });
