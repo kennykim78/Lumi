@@ -22,12 +22,15 @@ catch { /* 스냅샷 부재(CI·타 기계) — 아래 test 들이 보이게 ski
 const LIVE_MISSING = !LIVE;
 const ROWS = LIVE_MISSING ? null : coverage(LIVE);
 
-test('베이스라인 — 정확 301 · 정규화 4 · 느슨 1 · 미일치 2 · 합 308 · FAIL 0', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+test('베이스라인 — 정규화 4 · 느슨 1 · 미일치 3 · 합 = 앵커총수 · FAIL 0', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
   const { counts, fails } = summarize(ROWS);
   assert.equal(fails.length, 0, fails.join(' / '));
   assert.equal(counts['정규화일치'], 4);
   assert.equal(counts['느슨일치'], 1);
-  assert.equal(counts['미일치'], 2);
+  /* ★2 → 3 (2026-09-07 · `0204`): `report.review.title` 「구매한 리포트」 → 「내 리포트」.
+   *   주석에 적힌 대로 **「제품이 앵커를 바꾸면 이쪽만 는다」** — 그래서 늘어난 것이 맞다.
+   *   같은 건이 `카피동기화대기` 에도 잡힌다(두 축은 정의가 달라 **합치지 않는다**). */
+  assert.equal(counts['미일치'], 3);
   // 네 버킷은 서로소이고 합이 모집단이다(합이 안 맞으면 분류가 틀린 것).
   assert.equal(counts['정확일치'] + counts['정규화일치'] + counts['느슨일치'] + counts['미일치'], counts['앵커총수']);
   assert.equal(LOOSE_ANCHOR_KNOWN.length, LOOSE_ANCHOR_MAX);
@@ -96,9 +99,13 @@ test('축 차집합 — 지금은 0/0, 갈리면 방향이 나온다', { skip: L
   assert.deepEqual(summarize(m1).axisDelta.onlyPend, []);
 });
 
-/** 카피동기화 대기 2건은 **둘 다 "컴프가 제품을 안 따라옴"** 부류다(성격 판정). */
-test('카피동기화 대기 2건의 성격 — 6f · 8c', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
-  assert.deepEqual(ANCHOR_COPY_PENDING.map(([a]) => a).sort(), ['6f', '8c']);
+/** 카피동기화 대기는 전부 **"컴프가 제품을 안 따라옴"** 부류다(성격 판정). */
+test('카피동기화 대기 3건의 성격 — 6f · 6h · 8c', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+  /* ★2026-09-07(`0204`) — **세 번째가 들어왔다**: `report.review.title` 「구매한 리포트」 → 「내 리포트」
+   *   (과금 해제 뒤 그 문구가 거짓말이 됐다). 셋 다 **제품이 먼저 옳아지고 컴프가 뒤에 있는** 형태다.
+   *   ⚠️이 목록은 **줄어야 하는 부채**다 — 컴프가 동기화되면 지운다. */
+  assert.deepEqual(ANCHOR_COPY_PENDING.map(([a]) => a).sort(), ['6f', '6h', '8c']);
+  for (const [, , why] of ANCHOR_COPY_PENDING) assert.match(why, /컴프.*미동기화|컴프 미동기화/);
 });
 
 /**
