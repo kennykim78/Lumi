@@ -1,7 +1,7 @@
 # 11 Reason Trace — 결과에는 「왜」가 데이터로 붙어 나간다
 
 > **필자** 감독 · **회차** `0194` 초안(2026-09-07) · **헌법** 제7조(트레이스) · 제1·2·4조(사실/판단/표현 분리) · 제5조(랜덤은 표현만)
-> ★**확정 6/7** — `픽스처` 는 `0194` 조건 2 의 결정론 잠금(같은 입력 → 바이트 동일 JSON)이 이 장의 픽스처다 · 구조는 `0194` 발주와 **한 글자도 다르지 않아야** 한다(다르면 코드 트랙이 이 장을 고치라고 올린다 — 코드가 정본이 아니라 **둘이 같은 것**이 정본).
+> ★**확정 6/7** — `픽스처` 는 `0194` 조건 2 의 결정론 잠금(같은 입력 → 바이트 동일 JSON)이 이 장의 픽스처다. ★**이 장이 정본이다**(`0195 §7-④` · 발주 `0194` 의 스케치와 델타 셋 — `input` 에 `leapMonth·confidence` · `input` 부터 · `daeun` 필드명 — 은 **이 장 쪽이 맞다** · 코드 `judge.js` 가 이 장을 따랐다 · 앞으로 구조 변경은 **이 장을 먼저** 고치고 발주가 그것을 가리킨다).
 
 | 칸 | 내용 |
 |---|---|
@@ -38,8 +38,8 @@ trace = {
 | `calendar` | `pillars{year,month,day,hour?}`(각 `{stem,branch}`) `termYear` `anchor:'ipchun(convention)'` `precision{month,day,reason}` | 사실 · ★`anchor` 는 **규약 표지** | 02장 · 자정 절입은 `month` 축 · 야자시는 `day` 축 |
 | `natal` | `dayStem` `elements{counts,dominant,lacking}` `tenGods[]` `twelveStages[]` `hidden[]` | 사실 | 04장 · 본기만 · 火土同宮 |
 | `judgment` | `strength{score,band,parts[],rooted[],hourMissing}` `yongshin{el,hee,gi,gu,han,method,why}` | ★판단 | 05장 · `method ∈ eokbu/johu/jeonwang-strong/jeonwang-weak` · `band:'uncertain'` 이면 `yongshin:null` |
-| `flow` | `day{pillar,favor}` `month{…}` `year{…}` `daeun{direction,ageRaw,age,sequence[],precision?}` | 운 | 06장 · `favor{value,band,why}` · `gender null` → `daeun.direction:[…둘]` |
-| `today` | `favor` `context[]` `method:'day-decides'` | 판단(합류) | 06장 §3 ⓐ · **합산 0** |
+| `flow` | `day{pillar,favor}` `month{…}` `year{…}` `daeun{direction,ageRaw,age,sequence[],current,precision?}` | 운 | 06장 · `favor{value,band,why}` · `gender null` → `daeun.direction:[…둘]` · ★**`current = {index, pillar, favor, startAge, endAge}`**(`0195 §7-①` · 만나이 = `when` − 생일 · `gender null` 이면 `current: null` · 생시 없음이면 `age` 가 없어 `current: null` + partial) |
+| `today` | `favor` `context[]` `method:'day-decides'` | 판단(합류) | 06장 §3 ⓐ · **합산 0** · `context` 의 `daeun` 칸은 `flow.daeun.current.favor`(없으면 `null` — 09장 도구 선택은 null 을 「후보 아님」으로 읽는다) |
 | `relation` | `natal{aToB,bToA}` `directional{aToB,bToA}` `current{a,b}` `why` | 판단 | 07장 · 점수 없음(2급 점수는 제안 단계) |
 
 ## 3. 불변 셋 (잠금 자리)
