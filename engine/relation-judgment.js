@@ -76,7 +76,49 @@ export function relationJudgment(a, b, opts = {}) {
       bMethod: b.judgment ? b.judgment.method : null,
       date: date || null,
       // ★합산을 안 했다는 것을 출력이 말한다 — 다음 사람이 「점수는 어디 있나」를 안 묻게.
+      // ⚠️`0196` 조건 2 로 **파생 점수**가 생겼지만 여기 얹지 않는다(`pairScore` 는 밖에서 부른다).
       combinedScore: null,
     },
+  };
+}
+
+/* ══ 2급 점수 — 07장 §4(감독 채택 ⓒ · `0196` 조건 2) ═════════════════════ */
+
+/**
+ * ★**수는 여기 한 곳에서만** 나온다 — 07장 §8(수를 바꾸는 규칙 · 05장 §8 과 같은 규약).
+ * `0.5` 는 「원국(오래 가는 것)과 일주(만나서 부딛는 것)를 반반 본다」는 **뜻**이지 측정으로 고른 값이 아니다.
+ */
+export const PAIR_WEIGHT = Object.freeze({ natal: 0.5, directional: 0.5 });
+
+/**
+ * 궁합 **2급 점수**(헌법 제8조 · 07장 §4).
+ *
+ * `value = 0.5·natalFill + 0.5·directionalSum` — 감독 채택 ⓒ(`0195 §5`).
+ * ★후보 넷 중 ⓐ↔ⓑ 상관이 **0.382** 였다 = 「다른 두 축」이라는 뜻이고, 그래서 섞는 것이 중복이 아니다.
+ *
+ * ⚠️★**정규화하지 않는다**(감독 판정) — `natalFill` 의 실측 최대가 78.6 이라 `value` 는 100 에 잘 안 닿는다.
+ *   「100 이 없는 점수」는 **결함이 아니라 사실**이고, 화면은 밴드로만 말한다(09장 `{score}`).
+ * ⚠️ⓓ `weakerSide` 는 **점수가 아니라 표지**로 동반한다 — 「누가 덜 좋은가」(09장 이해 걸음 재료).
+ *
+ * ⛔순수 · rng 0 · 액션 0 · **날짜 의존 0**(그래서 방을 열어 둔 동안 순위가 안 흔들린다 · 헌법 5-b).
+ * ⛔소비자 0 — `relationship.js` 의 옛 점수와는 **다른 축**이다(실측 ρ ≈ 0.037). 화면 배선은 09/13장 뒤.
+ *
+ * @param {ReturnType<typeof relationJudgment>} relation
+ * @returns {{value:number, why:object}|null} 한쪽이라도 판단이 없으면 `null`(0 이 아니다 · 제3조)
+ */
+export function pairScore(relation) {
+  const { natal, directional } = relation;
+  if (!natal.aToB || !natal.bToA || !directional.aToB || !directional.bToA) return null;
+
+  const natalFill = (100 * (natal.aToB.count + natal.bToA.count))
+    / (natal.aToB.total + natal.bToA.total);
+  const directionalSum = (100 * (directional.aToB.value + directional.bToA.value + 8)) / 16;
+  const weakerSide = directional.aToB.value <= directional.bToA.value
+    ? { side: 'a', value: directional.aToB.value }
+    : { side: 'b', value: directional.bToA.value };
+
+  return {
+    value: PAIR_WEIGHT.natal * natalFill + PAIR_WEIGHT.directional * directionalSum,
+    why: { natalFill, directionalSum, weakerSide, weight: PAIR_WEIGHT.natal },
   };
 }

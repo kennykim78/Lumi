@@ -19,7 +19,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { sajuProfile } from '../engine/saju.js';
 import { strengthOf } from '../engine/strength.js';
 import { judge } from '../engine/yongshin.js';
-import { relationJudgment } from '../engine/relation-judgment.js';
+import { relationJudgment, pairScore } from '../engine/relation-judgment.js';
 import { generatePairwise } from '../engine/relationship.js';
 
 const arg = (k, d) => { const m = process.argv.find((a) => a.startsWith(`--${k}=`)); return m ? m.slice(k.length + 3) : d; };
@@ -83,7 +83,8 @@ function spearman(xs, ys) {
 
 const cols = Object.fromEntries(KEYS.map((k) => [k, []]));
 const old = [];
-let n = 0; let excluded = 0;
+const engineScores = [];
+let n = 0; let excluded = 0; let engineMismatch = 0;
 for (let i = 0; n < PAIRS && i < PAIRS * 4; i++) {
   const A = draw(i * 2); const B = draw(i * 2 + 1);
   if (!A.judgment || !B.judgment) { excluded++; continue; }
@@ -91,6 +92,12 @@ for (let i = 0; n < PAIRS && i < PAIRS * 4; i++) {
   n++;
   for (const k of KEYS) cols[k].push(CANDIDATES[k](r));
   old.push(generatePairwise(A.person, B.person, DATE, {}).score);
+  /* ★엔진의 `pairScore`(감독 채택 ⓒ)와 **이 자가 따로 세운 ⓒ** 를 전수 대조한다.
+   * ⚠️두 식을 각각 적었으니 「같은 코드로 같은 답」이 아니다 — 여기서 갈리면 배선이 틀린 것이다. */
+  const engine = pairScore(r);
+  engineScores.push(engine.value);
+  if (Math.abs(engine.value - CANDIDATES.mixed(r)) > 1e-9) engineMismatch++;
+  if (engine.why.weakerSide.value !== Math.min(r.directional.aToB.value, r.directional.bToA.value)) engineMismatch++;
 }
 
 const stat = (a) => {
@@ -138,6 +145,19 @@ L.push(`|---|${KEYS.map(() => '---').join('|')}|`);
 for (const a of KEYS) {
   L.push(`| ${a} | ${KEYS.map((b) => (a === b ? '—' : spearman(cols[a], cols[b]).toFixed(3))).join(' | ')} |`);
 }
+/* ── 채택본(`engine/relation-judgment.js: pairScore`) — `0196` 조건 2 ────── */
+const es = stat(engineScores);
+L.push('');
+L.push('## ★채택본 `pairScore` (감독 판정 ⓒ · `0196` 조건 2)');
+L.push('');
+L.push(`엔진 값 vs 이 자가 **따로 세운** ⓒ — **어긋남 ${engineMismatch} / ${n.toLocaleString()}**`);
+L.push('  (두 식을 각각 적었으니 「같은 코드로 같은 답」이 아니다 · `weakerSide` 표지도 같이 댄다)');
+L.push('');
+L.push(`평균 **${es.mean.toFixed(1)}** · 표준편차 ${es.sd.toFixed(1)} · 최소 ${es.min.toFixed(1)} · 중앙 ${es.med.toFixed(1)} · **최대 ${es.max.toFixed(1)}**`);
+L.push(`옛 점수와 스피어만 **${spearman(old, engineScores).toFixed(4)}**`);
+L.push('');
+L.push('⚠️★**정규화하지 않는다**(감독 판정) — `natalFill` 의 최대가 78.6 이라 `value` 는 100 에 잘 안 닿는다.');
+L.push('  「100 이 없는 점수」는 결함이 아니라 **사실**이고, 화면은 밴드로만 말한다(헌법 제8조 · 09장 `{score}`).');
 mkdirSync(OUT, { recursive: true });
 writeFileSync(`${OUT}/score-candidates.md`, `${L.join('\n')}\n`, 'utf8');
 console.log(L.join('\n'));

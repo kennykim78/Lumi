@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { sajuProfile } from './saju.js';
 import { strengthOf } from './strength.js';
 import { judge } from './yongshin.js';
-import { relationJudgment, natalSupport } from './relation-judgment.js';
+import { relationJudgment, natalSupport, pairScore, PAIR_WEIGHT } from './relation-judgment.js';
 
 const person = (birth, hour) => {
   const [y, m, d] = birth.split('-').map(Number);
@@ -74,6 +74,47 @@ test('R4 no combined score, no text, and context is carried but unused', () => {
   assert.deepEqual({ ...other, why: null }, { ...r, why: null });
   // 문장 0 — 출력 어디에도 문자열 뜻이 없다(키와 밴드 이름뿐).
   assert.deepEqual(Object.keys(r).sort(), ['current', 'directional', 'natal', 'why']);
+});
+
+test('R6 ★the second-class score is derived, symmetric, and NOT normalised (ch.07 s4 · order 0196)', () => {
+  const r = relationJudgment(A, B, { date: DATE });
+  const s = pairScore(r);
+  assert.deepEqual(Object.keys(s), ['value', 'why']);
+  assert.deepEqual(Object.keys(s.why).sort(), ['directionalSum', 'natalFill', 'weakerSide', 'weight']);
+
+  /* ★식을 **베끼지 말고 정의대로 다시** 세운다 — 베끼면 「같은 코드로 같은 답」이라 0 을 잠근다. */
+  const nf = (100 * (r.natal.aToB.count + r.natal.bToA.count)) / (r.natal.aToB.total + r.natal.bToA.total);
+  const ds = (100 * (r.directional.aToB.value + r.directional.bToA.value + 8)) / 16;
+  assert.ok(Math.abs(s.why.natalFill - nf) < 1e-9);
+  assert.ok(Math.abs(s.why.directionalSum - ds) < 1e-9);
+  assert.ok(Math.abs(s.value - (0.5 * nf + 0.5 * ds)) < 1e-9);
+  assert.equal(s.why.weight, PAIR_WEIGHT.natal);
+  assert.deepEqual({ ...PAIR_WEIGHT }, { natal: 0.5, directional: 0.5 });
+
+  // ★대칭 — 점수는 두 방향을 **합쳐서** 만들었으니 a↔b 를 바꿔도 같아야 한다.
+  assert.equal(pairScore(relationJudgment(B, A, { date: DATE })).value, s.value);
+  // ⓓ 는 **표지**다 — 덜 좋은 쪽의 값이 실제로 두 방향의 최솟값인가.
+  assert.equal(s.why.weakerSide.value, Math.min(r.directional.aToB.value, r.directional.bToA.value));
+  assert.ok(['a', 'b'].includes(s.why.weakerSide.side));
+
+  /* ⚠️★**정규화 0** — `natalFill` 은 원국 8+8 칸 중 (용신+희신) 개수라 100 에 잘 안 닿는다.
+   *   실측 최대 78.6(1,000쌍 · `_workspace/0196/score-candidates.md`). 「100 이 없다」가 사실이다. */
+  assert.ok(s.value >= 0 && s.value <= 100);
+  assert.equal(s.why.natalFill <= 100, true);
+  // ⛔날짜를 안 읽는다 — 방이 열려 있는 동안 순위가 안 흔들린다(헌법 5-b).
+  assert.equal(pairScore(relationJudgment(A, B, { date: '2030-01-01' })).value, s.value);
+});
+
+test('R7 ★no judgment on one side -> no score (null, not 0)', () => {
+  const U = person('1940-01-06', undefined);
+  assert.equal(U.judgment, null);
+  assert.equal(pairScore(relationJudgment(U, A, { date: DATE })), null);
+  assert.equal(pairScore(relationJudgment(A, U, { date: DATE })), null);
+  // 그리고 이 점수는 **트레이스 밖의 파생**이다 — `relationJudgment` 출력엔 여전히 점수가 없다.
+  const r = relationJudgment(A, B, { date: DATE });
+  assert.equal(r.why.combinedScore, null);
+  assert.equal('score' in r, false);
+  assert.equal('value' in r, false);
 });
 
 test('R5 ★an unknown judgment yields null on that side — not zero', () => {
