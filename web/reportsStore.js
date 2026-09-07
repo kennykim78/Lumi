@@ -72,10 +72,14 @@ function writeAll(list) {
  * @param {{engineVersion:string,packVersions:object}} [rec.meta] 생성 당시 버전 스탬프(O7) — 재열람 표시용
  */
 export function saveReport(rec) {
-  if (!rec || !rec.pairKey || !rec.orderId) return;
+  /* ★★2026-09-07(지시 `0202` · Kenny) — **`orderId` 를 더 이상 요구하지 않는다.**
+   *   결제가 사라져 주문이 없는데 그것을 필수로 두면 **핀이 통째로 안 걸린다**(실브라우저 실측:
+   *   본문은 떴는데 `lumi:reports` 가 `null` 이었다). 핀은 「산 것」이 아니라 **「본 것」**을 지킨다(15장 §0 v2).
+   *   ⚠️필드는 **남긴다**(`orderId: null`) — 결제가 돌아오면 그 자리가 다시 채워진다(발주 §1 「해제 ≠ 삭제」). */
+  if (!rec || !rec.pairKey) return;
   const entry = {
     pairKey: rec.pairKey,
-    orderId: rec.orderId,
+    orderId: rec.orderId || null,
     claimToken: rec.claimToken || null,
     pair: rec.pair || null,
     // O7 생성 당시 결과 버전(engine·pack) — 재열람 시 현재 버전이 아닌 이 값을 표시. 부재면 null.

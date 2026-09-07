@@ -61,8 +61,18 @@ test('PO4 ★라벨이 비면 **버튼을 안 그린다** — 빈 원색 버튼�
 });
 
 test('PO5 ★두 마운트 자리에 **같은 게이트**가 걸렸다(경로에 따라 갈리면 안 된다)', () => {
+  /* ★★2026-09-07(지시 `0202` · Kenny) — **뜻이 뒤집혔다.** 리포트는 유료가 아니라 최종이라
+   *   「과금이 꺼지면 CTA 를 숨긴다」는 게이트 자체가 **없어졌다**. 이 자를 지우지 않고 **방향만 바꾼다** —
+   *   지키려던 것은 「과금」이 아니라 **「두 경로가 갈리지 않는다」**였고, 그건 지금도 지켜야 한다.
+   *   ⇒ 이제 **두 자리 다 게이트가 0** 이어야 한다(한쪽에만 남아 있으면 경로에 따라 갈린다). */
   const app = readFileSync(pjoin(ROOT, 'web/app.js'), 'utf8');
   const gates = app.match(/premium \? baseDatingCtx : \{ \.\.\.baseDatingCtx, reportCtaLabel: '' \}/g) || [];
-  assert.equal(gates.length, 2,
-    `소개팅 마운트 게이트가 ${gates.length}곳 — 두 자리(3c 기본 경로·소프트잠금 해금 경로) 다 걸려야 한다`);
+  assert.equal(gates.length, 0,
+    `소개팅 마운트에 옛 과금 게이트가 ${gates.length}곳 남았다 — 해제(0202)가 한쪽만 됐다`);
+  /* 그리고 두 자리 다 **같은 모양**으로 만들어졌는지 값으로 든다(문자열이 아니라 개수로). */
+  const mounts = app.match(/const datingCtx = buildDatingCtx\(\{ pairwise, rax, sortedKey, ctx \}\);/g) || [];
+  assert.equal(mounts.length, 2,
+    `소개팅 마운트가 ${mounts.length}곳 — 두 자리(3c 기본 경로·소프트잠금 해금 경로)가 같은 모양이어야 한다`);
+  // ⛔`premiumEnabled` 를 **읽는 곳이 0** 이다(플래그 자체는 flags.js 에 남아 있다 · 발주 §1 「해제 ≠ 삭제」).
+  assert.equal(/flag\('premiumEnabled'\)/.test(app), false, 'app.js 가 아직 premiumEnabled 를 읽는다');
 });

@@ -72,24 +72,34 @@ test('RA2 ★★그 하나를 부르는 자리가 **결제 완료 경로 하나*
   assert.equal(callers.length, 1,
     `saveReport 호출부가 ${callers.length}곳이다 — ${callers.map((c) => `${c.f}:${c.n}`).join(' · ')}. `
     + '한 곳이 아니면 「구매해야만 쌓인다」가 더 이상 참이 아니다');
-  /* 그 한 곳은 결제 완료 직후여야 한다 — 바로 위에 `completed` 발화가 있다. */
+  /* ★★2026-09-07(지시 `0202` · Kenny) — **뜻이 뒤집혔다.** 옛 단언은 「결제 완료 직후여야 한다」였다.
+   *   결제가 없어졌으니 그 자리는 **리포트를 여는 순간**이다(15장 §0 v2 핀: 열 때마다 저장).
+   *   ⇒ 「호출부가 하나」는 **그대로 지킨다**(쓰는 문이 늘면 잠금이 무너진다) · **어디냐만** 바꾼다. */
   const at = APP_CODE.indexOf('saveReport(');
   const before = APP_CODE.slice(Math.max(0, at - 400), at);
-  assert.match(before, /trackReportPurchase\('completed'/,
-    'saveReport 가 **결제 완료 직후**가 아니다 — 무료 경로에서 이력이 쌓이면 아카이브가 열린다');
+  assert.match(before, /await reportResult\(/,
+    'saveReport 가 **본문을 그린 직후**가 아니다 — 핀은 「열 때 저장」이다(15장 §0 v2)');
+  // ⛔결제 계측은 이제 아무 데도 없다 — 그 사실을 값으로 든다(선언은 analytics.js 에 남아 있다).
+  assert.equal(/trackReportPurchase\(/.test(APP_CODE), false,
+    'app.js 에 결제 계측이 남아 있다 — 해제(0202)가 덜 됐다');
 });
 
 test('RA3 ★★★그 경로는 `premiumEnabled` 뒤에 있다(★과금이 켜지면 이 줄이 뜻을 잃는다)', () => {
-  /* 결제 CTA 자체가 플래그 뒤다 — `ctaBox = premium ? … : null`.
-     ★이것이 「1차 오픈 노출 0」의 **유일한 근거**이고, 그건 **추론**이다:
-       결제가 없다 → 구매 이력이 안 생긴다 → 아카이브가 안 열린다 → 두 이벤트가 안 난다.
-     ⇒ 과금이 켜지는 날 이 사슬의 첫 칸이 사라지고, **그날 이 단언이 빨개져야 한다.** */
-  assert.match(APP_CODE, /const ctaBox = premium\s*\n?\s*\?/,
-    '결제 CTA 가 더 이상 `premiumEnabled` 삼항 뒤가 아니다 — 「구매가 안 생긴다」의 근거가 사라졌다');
+  /* ★★★2026-09-07(지시 `0202` · Kenny) — **이 자가 예고한 날이 왔다.** 옛 단언은
+   *   「결제 CTA 가 `premiumEnabled` 삼항 뒤에 있다」였고, 그것이 「1차 오픈에서 아카이브 이벤트 노출 0」의
+   *   **유일한 근거**였다. 그런데 근거가 **추론**이었다: 결제가 없다 → 구매 이력이 안 생긴다 → 아카이브가 안 열린다.
+   *   ⇒ 이제 리포트는 **누구나 연다.** 첫 칸이 사라졌으니 **그 추론은 끝났다** —
+   *     「노출 0」은 더 이상 참이 아니고, 그 사실을 **여기 적어서** 다음 사람이 옛 결론을 인용하지 않게 한다.
+   *   ★지키는 것이 바뀌었다: 「과금 뒤에 있나」 → **「과금이 흔적 없이 사라졌나」**. */
+  assert.equal(/premiumEnabled/.test(APP_CODE.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')), false,
+    'app.js 코드에 `premiumEnabled` 가 남아 있다(주석은 제외) — 해제(0202)가 덜 됐다');
+  assert.equal(/const ctaBox = premium/.test(APP_CODE), false,
+    '옛 과금 삼항이 남아 있다');
+  /* ⛔플래그 **자체**는 지우지 않는다(발주 §1 「해제 ≠ 삭제」 · 검수 뒤 되살릴 수 있어야 한다). */
+  const flags = read('web/flags.js');
+  assert.match(flags, /premiumEnabled/, '플래그 정의까지 지웠다 — 되살릴 자리가 없어진다');
   const kr = JSON.parse(read('locale/kr/config.json'));
-  assert.equal(kr.features.premiumEnabled, false,
-    '★KR 과금이 켜졌다 — 「1차 오픈에서 아카이브 이벤트 노출 0」은 **이제 참이 아니다**. '
-    + '★지금 참을 미래 참으로 쓰지 마라(`tools/true-for-now.mjs` 계열) — 그 축을 다시 재라');
+  assert.equal(kr.features.premiumEnabled, false, '로케일 config 는 손대지 않았다(읽는 곳이 0 이라 뜻이 없다)');
 });
 
 test('RA4 ★아카이브 두 진입이 **기록을 요구한다**(없으면 되돌아간다)', () => {

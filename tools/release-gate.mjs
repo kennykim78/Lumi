@@ -189,9 +189,12 @@ export const PENDING_VALUE_FLOWS = Object.freeze([
   /* ★★**감독 예상 「가」의 실물**(2026-08-25) — 「과금만이 아니다」가 맞았다.
    *   ⚠️ 앞 셋과 **방향이 반대**다: 저쪽은 **들어오는데 안 읽고**, 이건 **나간다.**
    *   ★**밖으로 나가는 쪽이 불변 6 에 더 가깝다** — 우리 화면이 안 보는 것과 달리 **제3자가 본다.** */
-  { key: 'report_purchase', feature: '과금', flow: 'web/app.js → GA4(외부)', reads: null,
-    why: '★**보류 기능의 퍼널 이벤트가 이미 밖으로 나간다**(`intent`·`initiated`·`failed`·`pending`). '
-      + '가격·결제 정책이 **미지정**인데 그 퍼널은 **측정되고 있다**' },
+  /* ~~`report_purchase`~~ ⛔**닫혔다**(2026-09-07 · 지시 `0202` · Kenny: 리포트는 유료가 아니라 최종이다).
+   *   ★**흐름이 줄면 무엇이 닫혔는지 적는다**(이 검사가 시키는 그대로):
+   *     결제 퍼널이 사라져 `trackReportPurchase` 를 **부르는 자리가 0** 이 됐다 —
+   *     `intent`·`initiated`·`failed`·`pending`·`completed` 어느 것도 이제 GA4 로 안 나간다.
+   *   ⚠️**선언은 남아 있다**(`web/analytics.js` 의 `trackReportPurchase`) — 결제가 돌아오면 되살릴 자리다.
+   *     ⇒ 「선언이 있다」와 「흐른다」는 다른 축이고, 이 등재가 재는 것은 **흐르는지**다. */
   { key: 'report_scroll_depth', feature: '과금', flow: 'web/app.js → GA4(외부)', reads: null,
     why: '유료 리포트 **완독률**이 나간다 — 같은 보류 기능의 행동 측정' },
 ]);

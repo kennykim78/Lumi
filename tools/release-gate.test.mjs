@@ -120,7 +120,9 @@ test('F1 ★★보류인데 값이 흐르는 자리가 등재돼 있다 — 실�
   /* > ★★**보류는 코드를 멈추지 않는다 — 결정이 보류인 동안에도 값은 이미 흐른다.**
    *   등재는 손으로 쓰므로 **썩는다** — 서버가 정말 내보내는지 · 이벤트가 정말 발화하는지 본다. */
   const { readFileSync } = await import('node:fs');
-  assert.equal(PENDING_VALUE_FLOWS.length, 5, '흐르는 자리가 바뀌었다 — 늘었으면 등재하고 줄었으면 무엇이 닫혔는지 적어라');
+  /* ★2026-09-07(지시 `0202`) — **5 → 4.** `report_purchase` 가 닫혔다(결제 퍼널 제거 ·
+   *   `trackReportPurchase` 호출부 0). 무엇이 닫혔는지는 `release-gate.mjs` 의 그 자리에 적어 뒀다. */
+  assert.equal(PENDING_VALUE_FLOWS.length, 4, '흐르는 자리가 바뀌었다 — 늘었으면 등재하고 줄었으면 무엇이 닫혔는지 적어라');
   const api = readFileSync('api/report.php', 'utf8');
   const app = readFileSync('web/app.js', 'utf8');
   for (const f of PENDING_VALUE_FLOWS) {
@@ -143,7 +145,9 @@ test('F2 ★두 방향을 가른다 — 들어오는데 안 읽음 ↔ 밖으로
   const inbound = PENDING_VALUE_FLOWS.filter((f) => f.reads === 0);
   const outbound = PENDING_VALUE_FLOWS.filter((f) => f.reads === null);
   assert.equal(inbound.length, 3);
-  assert.equal(outbound.length, 2, '★감독 예상 「가」의 실물 — 「과금만이 아니다」가 아니라 「경계만이 아니다」였다');
+  /* ★2 → 1(`0202`: `report_purchase` 가 닫혔다). 남은 하나는 **완독률**이다 —
+   *   리포트가 무료가 돼도 **행동 측정은 계속 나간다**(과금 여부와 별개 축이라는 것이 여기서 드러난다). */
+  assert.equal(outbound.length, 1, '★감독 예상 「가」의 실물 — 「과금만이 아니다」가 아니라 「경계만이 아니다」였다');
   for (const f of outbound) assert.match(f.flow, /GA4|외부/, `${f.key}: 어디로 나가는지 안 적혀 있다`);
 });
 

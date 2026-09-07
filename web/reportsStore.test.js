@@ -28,11 +28,18 @@ test('saveReport: pairKey dedupe(재구매 갱신·중복 0)', () => {
 });
 
 test('saveReport: pairKey/orderId 없으면 무시', () => {
+  /* ★2026-09-07(지시 `0202`) — **필수는 `pairKey` 하나로 줄었다.** 결제가 사라져 `orderId` 가 없다.
+   *   ⇒ 「`orderId` 없으면 무시」를 그대로 두면 **핀이 통째로 안 걸린다**(실브라우저에서 실제로 그랬다). */
   const before = listReports().length;
   saveReport({ pairKey: '', orderId: 'o' });
-  saveReport({ orderId: 'o' });
+  saveReport({ orderId: 'o' });          // pairKey 가 없다 → 여전히 무시
   saveReport(null);
   assert.equal(listReports().length, before, '무효 입력 저장 안 됨');
+  // ★그리고 **주문 없이도 저장된다**(핀은 「본 것」을 지킨다 · 15장 §0 v2).
+  saveReport({ pairKey: 'k-noorder' });
+  const rec = listReports().find((r) => r.pairKey === 'k-noorder');
+  assert.ok(rec, 'orderId 없이도 저장돼야 한다');
+  assert.equal(rec.orderId, null, '자리는 남는다(결제가 돌아오면 채워진다)');
 });
 
 test('latestReport / getReportRecord', () => {
