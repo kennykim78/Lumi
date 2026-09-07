@@ -22,6 +22,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { judgeToday, judgePair, TRACE_LAYERS, TODAY_METHOD, dayElementOf } from './judge.js';
+import { CURRENT_REASONS } from './luck.js';
 import { sajuProfile } from './saju.js';
 import { strengthOf } from './strength.js';
 import { judge, favorOf } from './yongshin.js';
@@ -201,10 +202,37 @@ test('J9 ★flow.daeun.current feeds today.context — and null never becomes 0 
   assert.equal(u.judgment.yongshin, null);
 });
 
+test('J11 ★currentReason says WHY there is no current — and before-first is a FACT, not an unknown', () => {
+  const CASES = [
+    [{ birth: P.birth, hour: P.hour, gender: 'M', when: WHEN }, null, 'full'],
+    [{ birth: P.birth, hour: P.hour, gender: null, when: WHEN }, 'gender-unknown', 'partial'],
+    [{ birth: P.birth, gender: 'M', when: WHEN }, 'hour-unknown', 'partial'],
+    [{ birth: P.birth, hour: P.hour, gender: 'M', when: '1993-06-01' }, 'before-first', 'full'],
+  ];
+  for (const [input, reason, precision] of CASES) {
+    const d = judgeToday(input).flow.daeun;
+    assert.equal(d.currentReason, reason, JSON.stringify(input));
+    /* ★핵심 — `before-first` 는 「모른다」가 아니라 「아직 없다」는 **사실**이다.
+     *   ⇒ `precision` 을 `partial` 로 **내리지 않는다**(모르는 것과 없는 것은 다른 칸이다). */
+    assert.equal(d.precision, precision, `${reason}: precision`);
+    assert.equal(d.current === null, reason !== null, 'reason and current must agree');
+  }
+  // 우선순위 — 성별·생시 **둘 다** 모르면 앞의 것(11장 §2 의 나열 순서).
+  const both = judgeToday({ birth: P.birth, gender: null, when: WHEN }).flow.daeun;
+  assert.equal(both.currentReason, 'gender-unknown');
+  // 값 집합이 계약대로인가(그 밖의 문자열이 새어 나오면 09장이 못 읽는다).
+  assert.deepEqual([...CURRENT_REASONS], ['gender-unknown', 'hour-unknown', 'before-first']);
+  for (const [input] of CASES) {
+    const r = judgeToday(input).flow.daeun.currentReason;
+    assert.ok(r === null || CURRENT_REASONS.includes(r), `unexpected reason ${r}`);
+  }
+});
+
 test('J10 the trace still holds only the six layers after daeun.current landed', () => {
   const t = judgeToday({ ...P, when: WHEN });
   assert.deepEqual(Object.keys(t), [...TRACE_LAYERS]);
-  assert.deepEqual(Object.keys(t.flow.daeun), ['direction', 'ageRaw', 'age', 'sequence', 'current', 'precision']);
+  assert.deepEqual(Object.keys(t.flow.daeun),
+    ['direction', 'ageRaw', 'age', 'sequence', 'current', 'currentReason', 'precision']);
   // 성별 미상이면 같은 키인데 `current` 만 null — 키 모양이 갈라지지 않는다(09장이 한 벌만 읽는다).
   const nog = judgeToday({ ...P, gender: null, when: WHEN });
   assert.deepEqual(Object.keys(nog.flow.daeun), Object.keys(t.flow.daeun));

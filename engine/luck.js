@@ -196,6 +196,31 @@ export function ageAt(birth, when) {
  * @param {ReturnType<import('./yongshin.js').judge>} judgment 용신 체계. `null` 이면 `favor: null`.
  * @returns {{index:number, pillar:number[], favor:object|null, startAge:number, endAge:number}|null}
  */
+/** `flow.daeun.currentReason` 의 값 — 11장 §2. 순서가 곧 **우선순위**다(둘 다면 앞 것). */
+export const CURRENT_REASONS = Object.freeze(['gender-unknown', 'hour-unknown', 'before-first']);
+
+/**
+ * ★**`current` 가 왜 없나** — 11장 §2 `flow.daeun.currentReason`(`0198 §1-③` 감독 판정 · `0200` 조건 2).
+ *
+ * `0197` 이 「셋을 트레이스에서 **구별할 수 있으니** 사유 필드를 안 만든다」로 갔는데,
+ * 감독이 **11장에 필드를 넣었다** — 읽는 쪽(09장)이 `direction` 배열인지 `age` 가 null 인지를
+ * 매번 되짚게 하지 말라는 뜻이다. ⇒ **구별 가능성**과 **읽기 쉬움**은 다른 축이고, 여기선 뒤가 이겼다.
+ *
+ * ⚠️★**`before-first` 는 미지가 아니라 사실이다**(아직 대운이 시작 안 된 아이).
+ *   ⇒ `precision` 을 `partial` 로 **내리지 않는다** — 모르는 게 아니라 **없는 것**이다(제3조와 다른 칸).
+ *   `judge.test.js: J11` 이 그 사실을 값으로 든다.
+ *
+ * @param {ReturnType<typeof daeun>} dae
+ * @param {{y:number,m:number,d:number}} birth
+ * @param {string} when 'YYYY-MM-DD'
+ * @returns {'gender-unknown'|'hour-unknown'|'before-first'|null} `current` 가 있으면 `null`
+ */
+export function currentReasonOf(dae, birth, when) {
+  if (!dae || !dae.direction || Array.isArray(dae.direction)) return 'gender-unknown';
+  if (dae.daeunAge === null) return 'hour-unknown';
+  return daeunCurrent(dae, birth, when, null) ? null : 'before-first';
+}
+
 export function daeunCurrent(dae, birth, when, judgment) {
   if (!dae || !Array.isArray(dae.startAges)) return null;   // 성별 모름 · 생시 모름
   const age = ageAt(birth, when);

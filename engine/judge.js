@@ -27,7 +27,7 @@ import { solarMonthAt } from './solarterms.js';
 import { HIDDEN_STEMS } from './hiddenStems.js';
 import { strengthOf } from './strength.js';
 import { judge, favorOf } from './yongshin.js';
-import { luckPillarsAt, daeun, daeunCurrent } from './luck.js';
+import { luckPillarsAt, daeun, daeunCurrent, currentReasonOf } from './luck.js';
 import { relationJudgment } from './relation-judgment.js';
 
 /** 트레이스 층 이름 — ★11장 §1 이 고정했다(09장 슬롯이 이 이름에 매달린다). */
@@ -142,6 +142,7 @@ export function judgeToday({ birth, hour, gender = null, when, birthPlace = null
         sequence: [both.forward.pillars.map(pillarOf), both.backward.pillars.map(pillarOf)],
         // ⛔방향이 둘이면 「지금 몇 번째」도 둘이다 ⇒ 하나를 고르지 않는다(제3조).
         current: null,
+        currentReason: 'gender-unknown',
         precision: dae.precision,
       }
       : {
@@ -150,6 +151,8 @@ export function judgeToday({ birth, hour, gender = null, when, birthPlace = null
         age: dae.daeunAge,
         sequence: dae.pillars.map(pillarOf),
         current: daeunCurrent(dae, { y: by, m: bm, d: bd }, when, yongshin),
+        // ★없으면 **왜 없는지**를 같이 낸다(11장 §2) — 읽는 쪽이 되짚지 않게.
+        currentReason: currentReasonOf(dae, { y: by, m: bm, d: bd }, when),
         precision: dae.precision,
       },
   };

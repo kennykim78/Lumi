@@ -63,6 +63,9 @@ const nullWhy = { genderUnknown: 0, hourUnknown: 0, beforeFirst: 0, both: 0 };
 let curBothNonZero = 0; let curSignFlip = 0;
 /** 「용신 체계 × 대운주」 로 실제로 몇 가지를 봤나 — 표본의 **진짜 크기**. */
 const curCombos = new Set();
+/** `0200` 조건 2 — 트레이스가 **직접 낸** 사유 분포 + 되짚은 것과의 어긋남. */
+const reasonField = new Map();
+let reasonMismatch = 0; let beforeFirstPartial = 0;
 const bump = (mp, k) => mp.set(k, (mp.get(k) || 0) + 1);
 const sign = (v) => (v > 0 ? 1 : v < 0 ? -1 : 0);
 
@@ -94,7 +97,17 @@ for (const p of people) {
       else if (gU) nullWhy.genderUnknown++;
       else if (hU) nullWhy.hourUnknown++;
       else nullWhy.beforeFirst++;
+      /* ★`0200` 조건 2 — 이제 트레이스가 **사유를 직접 낸다**(`currentReason`).
+       * ⚠️위 네 칸은 **입력에서 되짚은 것**이고 이건 **필드가 말한 것**이다 — 둘을 대조한다.
+       *   (우선순위가 「성별 먼저」라 `both` 는 필드에선 `gender-unknown` 으로 나온다.) */
+      const said = t.flow.daeun.currentReason;
+      reasonField.set(said, (reasonField.get(said) || 0) + 1);
+      const derived = gU ? 'gender-unknown' : hU ? 'hour-unknown' : 'before-first';
+      if (said !== derived) reasonMismatch++;
+      // ★`before-first` 는 사실이라 `precision` 이 내려가면 안 된다(제3조와 다른 칸).
+      if (said === 'before-first' && t.flow.daeun.precision !== 'full') beforeFirstPartial++;
     } else {
+      if (t.flow.daeun.currentReason !== null) reasonMismatch++;
       bump(curDist, gotCur.favor ? gotCur.favor.value : 'null');
       /* ★**실제로 몇 가지를 봤나** — 150,000 줄이 「많이 봤다」를 뜻하지 않는다(0193·0195 에서 두 번 겪었다).
        *   대운은 10년에 한 칸이라 500일 창에서 한 사람이 보는 대운주는 **한둘**이다. */
@@ -176,6 +189,20 @@ L.push(`| 성별·생시 **둘 다** 모름 | \`direction\` 배열 **그리고**
 L.push(`| 성별만 모름 | \`direction\` 이 배열 | ${pc(nullWhy.genderUnknown)} |`);
 L.push(`| 생시만 모름 | \`age\` 가 null | ${pc(nullWhy.hourUnknown)} |`);
 L.push(`| ★**아직 첫 대운 전** | 위 둘이 아닌데 \`current\` 만 null | **${pc(nullWhy.beforeFirst)}** |`);
+L.push('');
+L.push('');
+L.push('### ★`currentReason` — 트레이스가 **직접 말한다** (`0200` 조건 2)');
+L.push('');
+L.push('| 사유(필드가 낸 값) | 비율 |');
+L.push('|---|---|');
+for (const r of ['gender-unknown', 'hour-unknown', 'before-first']) {
+  L.push(`| \`${r}\` | ${pc(reasonField.get(r) || 0)} |`);
+}
+L.push('');
+L.push(`필드 ↔ **입력에서 되짚은 값** 어긋남: **${reasonMismatch}** / ${n.toLocaleString()}`);
+L.push('  (우선순위가 「성별 먼저」라 둘 다 모르는 경우는 필드에서 `gender-unknown` 으로 나온다 — 그것까지 맞춰 봤다.)');
+L.push(`★\`before-first\` 인데 \`precision\` 이 \`full\` 이 아닌 경우: **${beforeFirstPartial}**`);
+L.push('  ⇒ 「아직 대운이 시작 안 됐다」는 **모르는 것이 아니라 없는 것**이다. `partial` 로 내리면 그게 결함이다.');
 L.push('');
 const unionUnknown = nullWhy.both + nullWhy.genderUnknown + nullWhy.hourUnknown;
 L.push(`표본의 **구조적** 기대(성별 \`null\` 1/3 · 생시 없음 1/10 ⇒ 합집합 40.0%) vs 관측 합집합 **${pc(unionUnknown)}**`);
