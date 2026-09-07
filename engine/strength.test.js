@@ -20,6 +20,9 @@ import { strengthOf, monthBranchCandidates, WEIGHTS, BANDS, SCALE } from './stre
 
 /**
  * `_workspace/0192/hand-12-v2.1.md` 표 그대로 — [생일, 생시, 점수, 밴드] · **채점표 v2.1 · k=0.5 · S=90/71**.
+ * ★**점수는 한 자리도 안 바뀌었다**(0194 는 `BANDS` 만 건드렸다) — 바뀐 것은 **밴드 3 / 12** 뿐이고
+ *   전부 `balanced → weak`(42.96 · 41.11 · 40.22 가 새 문턱 43.3 아래로 내려갔다).
+ *   ⚠️그래서 이 표가 이번 이동의 **자**다: 점수 칸이 하나라도 움직였으면 「문턱만 바꿨다」가 거짓이다.
  * ★손검산을 **코드 수정 전에** 적었고, 이번엔 **감독 손검산 4 와도 4/4 일치**했다
  *   (감독이 `0191 §A` 가 잡은 script 한 줄을 고친 뒤 · 50.6 · 41.1 · 81.0 · 40.2).
  * ⚠️옛 판들을 지우지 않고 남긴다 — 무엇이 언제 움직였는지는 두 판을 다 봐야 보인다:
@@ -27,16 +30,16 @@ import { strengthOf, monthBranchCandidates, WEIGHTS, BANDS, SCALE } from './stre
  *   41.94/46.15/50.64/73.39/66.67/39.74/85.48/70.77/28.55/38.72/49.35/66.67.
  */
 const HAND12 = [
-  ['1950-01-20', undefined, 42.9577, 'balanced'],
+  ['1950-01-20', undefined, 42.9577, 'weak'],       // ← 문턱 이동(0194): balanced → weak
   ['1964-09-07', 23, 46.6667, 'balanced'],
   ['1975-01-01', 6, 50.5556, 'balanced'],
   ['1980-06-15', undefined, 70.4225, 'strong'],
   ['1985-12-25', 12, 64.4444, 'strong'],
-  ['1992-12-31', 7, 41.1111, 'balanced'],
+  ['1992-12-31', 7, 41.1111, 'weak'],               // ← 문턱 이동(0194)
   ['1999-03-03', undefined, 80.9859, 'strong'],
   ['2003-08-08', 18, 68.0000, 'strong'],
   ['2010-10-10', undefined, 31.2676, 'weak'],
-  ['2016-02-04', 3, 40.2222, 'balanced'],
+  ['2016-02-04', 3, 40.2222, 'weak'],               // ← 문턱 이동(0194)
   ['2024-07-07', undefined, 49.4366, 'balanced'],
   ['2030-02-18', 0, 64.4444, 'strong'],
 ];
@@ -73,7 +76,10 @@ test('W2 ★every number comes from WEIGHTS/BANDS/SCALE — one place to change 
   assert.equal(WEIGHTS.gen, 0.6);
   // ★k 는 **측정으로 고른 값**이다(0190 조건 1 · 432,094). 바꾸려면 근거표가 있어야 한다(§8).
   assert.equal(WEIGHTS.k, 0.5);
-  assert.deepEqual({ ...BANDS }, { strong: 62, balanced: 39 });
+  /* ★문턱은 **인구 분위수**로 옮겼다(`0194` · 05장 §8 둘째 이동) — 432,094 명식의 30/70 분위.
+   * ⚠️런타임 재계산이 아니라 **코드 상수**여야 한다(다시 재면 어제와 밴드가 달라진다 = 결정론 파괴). */
+  assert.deepEqual({ ...BANDS }, { strong: 60.8, balanced: 43.3 });
+  assert.ok(Object.isFrozen(BANDS));
   /* ★S = Σw **+ 통근 상한**(3 × 지지 수) — 따로 박은 수가 아니라 파생값이어야 한다.
    * ⚠️v2 는 통근을 분모 밖에 뒀고 그래서 `score` 최고가 100.5 였다(`0191 §3-다`) ⇒ v2.1 이 넣었다. */
   const sumAll = WEIGHTS.monthBranch + WEIGHTS.dayBranch + WEIGHTS.hourBranch + WEIGHTS.yearBranch
@@ -139,10 +145,10 @@ test('W4 ★the two-candidate path actually runs — a term day without an hour 
   assert.deepEqual(monthBranchCandidates(2000, 2, 4, 22), [2]);
   assert.equal(at('2000-02-04', 22).why.candidates, 1);
 
-  // ★밴드가 갈리면 `uncertain` — 실측으로 그런 날이 있다(1940-01-06: balanced ↔ weak).
+  // ★밴드가 갈리면 `uncertain` — 실측으로 그런 날이 있다(1940-01-06: 72.39 ↔ 40.70).
   const u = at('1940-01-06', undefined);
   assert.equal(u.band, 'uncertain');
-  assert.deepEqual(u.why.bands, ['strong', 'balanced']);
+  assert.deepEqual(u.why.bands, ['strong', 'weak']);   // ← 문턱 이동(0194): 둘째가 balanced → weak
   // 밴드가 같으면 그 밴드를 그대로 쓴다(그것도 후보 둘이다).
   const same = at('1940-03-06', undefined);
   assert.equal(same.why.candidates, 2);
