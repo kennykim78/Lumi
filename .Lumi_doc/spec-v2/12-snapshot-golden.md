@@ -109,6 +109,59 @@ git worktree add --detach /c/tmp/<slug> golden-pre-0180     ← 옛 엔진·옛 
 v2 에서 문구가 **통째로** 바뀌므로 지금 잠그면 **다음 회차가 전부 다시 쓴다**(그리고 그 재작성 속에 회귀가 숨는다 — §4 가 막으려는 바로 그 형태다).
 대신 지금 할 수 있는 것은 **분모를 적는 것**이다: 이동 폭 표에 「골든이 보는 축 / 안 보는 축」을 나눠 쓴다.
 
-## 7. 안 만드는 것
+## 7. ★트레이스 골든 셋 — **제안**(`0198` 조건 4 · ⛔픽스처 파일 0)
+
+11장 §픽스처가 「골든 = `trace` JSON 자체」로 정했다. 그러면 **어떤 트레이스를 골든으로 둘 것인가**가 문제다.
+자: `tools/measure/0198-golden-set.mjs`(탐욕 집합 덮기) · 원자료 `_workspace/0198/golden-set.md`.
+
+### 7-1. 덮으려는 것 — ★슬롯이 아니라 **슬롯이 갈라지는 조건**
+
+슬롯 43 을 세는 것은 자가 아니다. 슬롯은 **필드를 가리킬 뿐**이고, 골든이 잡아야 하는 것은
+**필드가 취하는 값의 갈래**다. 축 12 개 · 관측된 값 **41 가지**:
+
+| 축 | 값 |
+|---|---|
+| `today.favor.band` | good · smooth · neutral · caution · hard · **null** |
+| `today.favor.sign` | +1 · 0 · −1 · null |
+| `judgment.strength.band` | strong · balanced · weak · **uncertain** |
+| `judgment.yongshin.method` | eokbu · johu · jeonwang-strong · jeonwang-weak · **null** |
+| `calendar.precision.month` / `.day` | full · partial |
+| `input.confidence.birthTime` / `.gender` | confirmed · unknown |
+| `flow.daeun.current` | present · gender-unknown · hour-unknown · **before-first** |
+| `flow.daeun.direction` | forward · backward · **both** |
+| `today.context.daeun` 부호 | +1 · 0 · −1 · null |
+| 시주 유무 | 있음 · 없음 |
+
+### 7-2. ★사람 하나 셋 = **트레이스 7 개**
+
+| # | 생일 | 생시 | 성별 | 날짜 | 새로 덮는 것 |
+|---|---|---|---|---|---|
+| 1 | 1975-08-22 | 15 | F | 2026-11-30 | hard · 강 · 억부 · full/full · 대운 present · 순행 |
+| 2 | 1995-02-04 | 모름 | M | 2026-11-30 | ★**밴드 미정**(용신 null · favor null) · month partial · 역행 |
+| 3 | 2029-01-21 | 23 | 모름 | 2026-06-21 | good · 조후 · **day partial**(야자시) · **성별 모름 → 방향 둘** |
+| 4 | 2015-11-03 | 3 | M | 2026-04-02 | neutral · 약 · **종약** |
+| 5 | 2015-11-10 | 6 | F | 2026-11-30 | smooth · 배경 부호 + |
+| 6 | 2023-10-29 | 18 | F | 2026-06-21 | caution · ★**첫 대운 전** |
+| 7 | 2028-08-23 | 모름 | M | 2026-11-30 | **종왕** |
+
+⚠️★**탐욕은 최소를 보장하지 않는다** — 이보다 작은 셋이 있을 수 있다.
+⚠️★**표본에 없는 값은 못 덮는다.** 「첫 대운 전」·「밴드 미정」은 어린 명식·절입일 명식이라야 나와서
+**일부러 후보에 넣었다**. 안 넣었으면 그 축이 **조용히 빠진다** — 무작위 표본에 기대면 안 되는 자리다.
+
+### 7-3. ⛔한 사람으로는 **원리적으로 못 덮는** 축 — 골든이 세 벌이라는 뜻
+
+| 축 | 무엇이 필요한가 |
+|---|---|
+| `relation.directional` 밴드 5 × 두 방향 · `natal` 개수 · `weakerSide` | **쌍**(`judgePair`) |
+| `{boardPair}` `{boardRole}` `{boardWatch}` | **방 n≥3** |
+| `{p1}`…`{p5}` | **방 n≥5** |
+| `{position}` `{cardName}` | ⛔**08장 전에는 어떤 입력으로도 못 덮는다**(`tarot` 층이 트레이스에 없다) |
+| `{precisionNote}` `calendar=partial` | ⚠️`judgeToday` 가 음력 변환을 안 한다(03장 §2 밖) — 입력을 직접 넣어야 한다 |
+
+⇒ **골든 셋 = 사람 7 + 쌍 몇 + 방 하나(n≥5)** 세 벌.
+★그리고 **타로 축은 「덮이지 않았다」를 골든이 들어야 한다** — 안 들면 다음 사람이
+「타로 슬롯도 초록」으로 읽는다. 12장 §3 의 규율(추적 안 되는 변화가 FAIL)과 같은 정신이다.
+
+## 8. 안 만드는 것
 
 CI 네트워크 호출 · 외부 값 자동 갱신 · 스냅샷 자동 승인(`--update` 무조건 통과) · 픽셀 스냅샷.
