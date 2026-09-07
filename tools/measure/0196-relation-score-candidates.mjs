@@ -16,11 +16,11 @@
  * 사용: `node tools/relation-score-candidates.mjs [--pairs=1000] [--date=YYYY-MM-DD]`
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { sajuProfile } from '../engine/saju.js';
-import { strengthOf } from '../engine/strength.js';
-import { judge } from '../engine/yongshin.js';
-import { relationJudgment, pairScore } from '../engine/relation-judgment.js';
-import { generatePairwise } from '../engine/relationship.js';
+import { sajuProfile } from '../../engine/saju.js';
+import { strengthOf } from '../../engine/strength.js';
+import { judge } from '../../engine/yongshin.js';
+import { relationJudgment, pairScore } from '../../engine/relation-judgment.js';
+import { generatePairwise } from '../../engine/relationship.js';
 
 const arg = (k, d) => { const m = process.argv.find((a) => a.startsWith(`--${k}=`)); return m ? m.slice(k.length + 3) : d; };
 const PAIRS = Number(arg('pairs', '1000'));

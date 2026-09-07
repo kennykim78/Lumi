@@ -18,11 +18,11 @@
  * 사용: `node tools/trace-favor-dist.mjs [--people=300] [--days=500] [--from=2026-01-01] [--out=DIR]`
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { judgeToday } from '../engine/judge.js';
-import { sajuProfile } from '../engine/saju.js';
-import { strengthOf } from '../engine/strength.js';
-import { judge, favorOf } from '../engine/yongshin.js';
-import { luckPillarsAt, daeun, daeunCurrent } from '../engine/luck.js';
+import { judgeToday } from '../../engine/judge.js';
+import { sajuProfile } from '../../engine/saju.js';
+import { strengthOf } from '../../engine/strength.js';
+import { judge, favorOf } from '../../engine/yongshin.js';
+import { luckPillarsAt, daeun, daeunCurrent } from '../../engine/luck.js';
 
 const arg = (k, d) => { const m = process.argv.find((a) => a.startsWith(`--${k}=`)); return m ? m.slice(k.length + 3) : d; };
 const PEOPLE = Number(arg('people', '300'));
