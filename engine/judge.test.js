@@ -131,8 +131,8 @@ test('J5 ★the day decides today, and the background is NOT summed (ch.06 secti
   assert.equal(t.today.favor.value, t.flow.day.favor.value);
   assert.notEqual(t.today.favor.value, t.flow.day.favor.value + bg,
     'this sample must actually have a non-zero background, or the no-sum claim is untested here');
-  // ★대운은 favor 를 안 낸다(11장 §2 가 안 뒀다) — 그 사실을 값으로 든다.
-  assert.equal(t.today.context.find((c) => c.layer === 'daeun').favor, null);
+  // ★대운 칸은 `flow.daeun.current.favor` 다(`0196` 조건 1 — 예전엔 항상 null 이었다).
+  assert.equal(t.today.context.find((c) => c.layer === 'daeun').favor, t.flow.daeun.current.favor);
 });
 
 test('J6 ★a name is accepted and NEVER stored (ch.03: the name is presentation)', () => {
@@ -164,6 +164,53 @@ test('J7 ★two kinds of unknown — gender gives two directions, a missing hour
   assert.equal(noHour.input.confidence.birthTime, 'unknown');
   assert.equal('hour' in noHour.calendar.pillars, false, 'an unknown hour leaves no empty slot — the key is absent');
   assert.equal(noHour.judgment.strength.hourMissing, true);
+});
+
+test('J9 ★flow.daeun.current feeds today.context — and null never becomes 0 (ch.11 s2 · order 0196)', () => {
+  const t = judgeToday({ ...P, when: WHEN });
+  const c = t.flow.daeun.current;
+  assert.deepEqual(Object.keys(c), ['index', 'pillar', 'favor', 'startAge', 'endAge']);
+  assert.deepEqual(Object.keys(c.pillar), ['stem', 'branch'], 'the pillar wears the calendar shape');
+  assert.equal(c.endAge, c.startAge + 10);
+  // 그 칸이 곧 `today.context` 의 대운 favor 다 — 같은 객체여야 사본이 갈라지지 않는다.
+  const ctxDaeun = t.today.context.find((x) => x.layer === 'daeun');
+  assert.equal(ctxDaeun.favor, c.favor);
+  assert.ok(ctxDaeun.favor.band);
+  // ★그리고 `sequence` 의 그 자리와 같은 기둥이어야 한다(index 가 딴 데를 가리키면 안 된다).
+  assert.deepEqual(t.flow.daeun.sequence[c.index], c.pillar);
+
+  /* ⛔없는 경우 **셋** — 전부 `null` 이고 `today.context` 도 `null`(0 이 아니다).
+   * ⚠️`hour` 를 빼려면 `P` 를 펼치면 안 된다(펼치면 7이 따라온다 — 이 테스트를 한 번 그렇게 틀렸다). */
+  const NONE = [
+    { birth: P.birth, hour: P.hour, gender: null, when: WHEN },      // 성별 모름
+    { birth: P.birth, gender: 'M', when: WHEN },                     // 생시 모름
+    { birth: P.birth, hour: P.hour, gender: 'M', when: '1993-06-01' }, // 첫 대운 전
+  ];
+  for (const p of NONE) {
+    const x = judgeToday(p);
+    assert.equal(x.flow.daeun.current, null, JSON.stringify(p));
+    assert.equal(x.today.context.find((y) => y.layer === 'daeun').favor, null);
+  }
+  // 그리고 셋이 **서로 구별된다** — 같은 null 이어도 원인이 트레이스에 남는다.
+  assert.ok(Array.isArray(judgeToday(NONE[0]).flow.daeun.direction));
+  assert.equal(judgeToday(NONE[1]).flow.daeun.age, null);
+  assert.ok(judgeToday(NONE[2]).flow.daeun.age > 0, 'too young: the age exists, we are just before it');
+  // 판단이 없으면(밴드 미정) 기둥은 있고 favor 만 없다 — 층마다 같은 규칙.
+  const u = judgeToday({ birth: '1940-01-06', gender: 'F', when: WHEN });
+  assert.equal(u.flow.daeun.current, null, 'no hour here, so no current at all');
+  assert.equal(u.judgment.yongshin, null);
+});
+
+test('J10 the trace still holds only the six layers after daeun.current landed', () => {
+  const t = judgeToday({ ...P, when: WHEN });
+  assert.deepEqual(Object.keys(t), [...TRACE_LAYERS]);
+  assert.deepEqual(Object.keys(t.flow.daeun), ['direction', 'ageRaw', 'age', 'sequence', 'current', 'precision']);
+  // 성별 미상이면 같은 키인데 `current` 만 null — 키 모양이 갈라지지 않는다(09장이 한 벌만 읽는다).
+  const nog = judgeToday({ ...P, gender: null, when: WHEN });
+  assert.deepEqual(Object.keys(nog.flow.daeun), Object.keys(t.flow.daeun));
+  assert.equal(nog.flow.daeun.current, null);
+  // ⛔`current` 가 붙어도 사실 층은 여전히 판단이 없다.
+  assert.equal(JSON.stringify(t.calendar).includes('favor'), false);
 });
 
 test('J8 judgePair — two traces plus the relation, and swapping flips only the directions', () => {

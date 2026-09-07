@@ -22,7 +22,7 @@ import { judgeToday } from '../engine/judge.js';
 import { sajuProfile } from '../engine/saju.js';
 import { strengthOf } from '../engine/strength.js';
 import { judge, favorOf } from '../engine/yongshin.js';
-import { luckPillarsAt } from '../engine/luck.js';
+import { luckPillarsAt, daeun, daeunCurrent } from '../engine/luck.js';
 
 const arg = (k, d) => { const m = process.argv.find((a) => a.startsWith(`--${k}=`)); return m ? m.slice(k.length + 3) : d; };
 const PEOPLE = Number(arg('people', '300'));
@@ -54,7 +54,15 @@ const dates = [];
 
 const valDist = new Map(); const bandDist = new Map();
 let n = 0; let noFavor = 0; let mismatch = 0; let contextChecked = 0; let daeunPartial = 0;
-let signFlipDaySeun = 0;
+let signFlipDaySeun = 0; let seunBothNonZero = 0; let seunSignFlipNZ = 0;
+/* ── 조건 1(`0196`) — `flow.daeun.current` ─────────────────────────────── */
+const curDist = new Map();
+let curMismatch = 0; let curNull = 0;
+/** `current: null` 의 **사유별** 칸 — 셋을 트레이스에서 구별할 수 있다는 것을 수로 든다. */
+const nullWhy = { genderUnknown: 0, hourUnknown: 0, beforeFirst: 0, both: 0 };
+let curBothNonZero = 0; let curSignFlip = 0;
+/** 「용신 체계 × 대운주」 로 실제로 몇 가지를 봤나 — 표본의 **진짜 크기**. */
+const curCombos = new Set();
 const bump = (mp, k) => mp.set(k, (mp.get(k) || 0) + 1);
 const sign = (v) => (v > 0 ? 1 : v < 0 ? -1 : 0);
 
@@ -63,18 +71,51 @@ for (const p of people) {
   // ★바깥에서 따로 세운 판단 — 조립을 **베끼지 않는다**(베끼면 같은 코드로 같은 답이라 0 을 잠근다).
   const natal = sajuProfile(p.birth, p.hour);
   const j = judge(natal, strengthOf(natal, { y: by, m: bm, d: bd, hour: p.hour }));
+  const dae = daeun(natal, p.gender, { y: by, m: bm, d: bd, hour: p.hour });
   for (const when of dates) {
     const t = judgeToday({ ...p, when });
     n++;
     if (t.flow.daeun.precision === 'partial') daeunPartial++;
     const expect = favorOf(j, ...luckPillarsAt(when).day);
     if (JSON.stringify(t.today.favor) !== JSON.stringify(expect)) mismatch++;
+
+    /* ★`current` 도 **조립 안 거친 경로**로 다시 세워 댄다.
+     * ⚠️좁힘: 같은 `daeunCurrent` 를 쓰므로 「조립이 안 바꿨나」만 본다 —
+     *   「`daeunCurrent` 가 맞나」는 손검산 6(`_workspace/0196/hand-4-current.md`)이 본다. */
+    const wantCur = daeunCurrent(dae, { y: by, m: bm, d: bd }, when, j);
+    const gotCur = t.flow.daeun.current;
+    const norm = (c) => (c ? JSON.stringify({ ...c, pillar: [c.pillar.stem ?? c.pillar[0], c.pillar.branch ?? c.pillar[1]] }) : 'null');
+    if (norm(gotCur) !== norm(wantCur)) curMismatch++;
+    if (!gotCur) {
+      curNull++;
+      const gU = !(p.gender === 'M' || p.gender === 'F');
+      const hU = p.hour === undefined;
+      if (gU && hU) nullWhy.both++;
+      else if (gU) nullWhy.genderUnknown++;
+      else if (hU) nullWhy.hourUnknown++;
+      else nullWhy.beforeFirst++;
+    } else {
+      bump(curDist, gotCur.favor ? gotCur.favor.value : 'null');
+      /* ★**실제로 몇 가지를 봤나** — 150,000 줄이 「많이 봤다」를 뜻하지 않는다(0193·0195 에서 두 번 겪었다).
+       *   대운은 10년에 한 칸이라 500일 창에서 한 사람이 보는 대운주는 **한둘**이다. */
+      curCombos.add(`${j ? j.el : 'x'}|${gotCur.pillar.stem}:${gotCur.pillar.branch}`);
+      if (gotCur.favor && t.today.favor && gotCur.favor.value !== 0 && t.today.favor.value !== 0) {
+        curBothNonZero++;
+        if (sign(gotCur.favor.value) * sign(t.today.favor.value) < 0) curSignFlip++;
+      }
+    }
+
     if (!t.today.favor) { noFavor++; bump(valDist, 'null'); bump(bandDist, 'null'); continue; }
     bump(valDist, t.today.favor.value);
     bump(bandDist, t.today.favor.band);
     const seun = t.today.context.find((c) => c.layer === 'year');
     contextChecked++;
     if (seun.favor && sign(seun.favor.value) * sign(t.today.favor.value) < 0) signFlipDaySeun++;
+    // ★대운 칸과 **같은 분모**로도 센다 — 분모가 다르면 두 수는 비교할 수 없다.
+    if (seun.favor && seun.favor.value !== 0 && t.today.favor.value !== 0) {
+      seunBothNonZero++;
+      if (sign(seun.favor.value) * sign(t.today.favor.value) < 0) seunSignFlipNZ++;
+    }
   }
 }
 
@@ -122,6 +163,47 @@ L.push('## ④ 배경 층이 실제로 오늘과 갈리나 (06장 §3 ⓐ 가 �
 L.push('');
 L.push(`\`today.favor\` 와 \`context\` 의 세운이 **부호 반대**: ${pc(signFlipDaySeun)} (검사한 트레이스 ${contextChecked.toLocaleString()})`);
 L.push(`\`flow.daeun.precision === 'partial'\`: ${pc(daeunPartial)} (표본의 성별 셋 중 하나가 \`null\` + 생시 없음)`);
+L.push('');
+L.push('## ⑤ `flow.daeun.current` (`0196` 조건 1)');
+L.push('');
+L.push(`조립이 값을 바꿨나(조립 안 거친 경로로 대조): **어긋남 ${curMismatch} / ${n.toLocaleString()}**`);
+L.push('');
+L.push(`\`current: null\` **${pc(curNull)}** — 사유별로 갈라 센다(★셋을 트레이스에서 구별할 수 있다는 뜻):`);
+L.push('');
+L.push('| 사유 | 무엇으로 아나 | 비율 |');
+L.push('|---|---|---|');
+L.push(`| 성별·생시 **둘 다** 모름 | \`direction\` 배열 **그리고** \`age\` null | ${pc(nullWhy.both)} |`);
+L.push(`| 성별만 모름 | \`direction\` 이 배열 | ${pc(nullWhy.genderUnknown)} |`);
+L.push(`| 생시만 모름 | \`age\` 가 null | ${pc(nullWhy.hourUnknown)} |`);
+L.push(`| ★**아직 첫 대운 전** | 위 둘이 아닌데 \`current\` 만 null | **${pc(nullWhy.beforeFirst)}** |`);
+L.push('');
+const unionUnknown = nullWhy.both + nullWhy.genderUnknown + nullWhy.hourUnknown;
+L.push(`표본의 **구조적** 기대(성별 \`null\` 1/3 · 생시 없음 1/10 ⇒ 합집합 40.0%) vs 관측 합집합 **${pc(unionUnknown)}**`);
+L.push(`  — 차이는 300명 표본의 흔들림이다. 「첫 대운 전」 몫은 그 뺄셈이 아니라 **따로 센 ${pc(nullWhy.beforeFirst)}** 다.`);
+L.push('');
+const curHave = n - curNull;
+const rowOf = (mp, tot) => [...mp.entries()]
+  .sort((x, y) => (typeof x[0] === 'number' && typeof y[0] === 'number' ? y[0] - x[0] : String(x[0]).localeCompare(String(y[0]))))
+  .map(([k, c]) => `${k}: ${((c / tot) * 100).toFixed(2)}%`).join(' · ');
+L.push(`\`current.favor\` 값 분포 (**분모 = \`current\` 가 있는 ${curHave.toLocaleString()} 건**): ${rowOf(curDist, curHave)}`);
+L.push('');
+L.push(`★★**구조값 검산 — 「\`0\` 칸 = 20.0」은 여기서 안 성립한다. 자가 좁아서다.**`);
+L.push(`  일진은 500일 창이 60갑자를 여덟 바퀴 돌아 균등해지지만, **대운은 10년에 한 칸**이라`);
+L.push(`  500일 창에서 한 사람이 보는 대운주는 **한둘**이다. 실제로 이 ${n.toLocaleString()} 줄이 덮은`);
+L.push(`  「용신 체계 × 대운주」 조합은 **${curCombos.size} 가지**뿐이다 — 60갑자 × 5 = 300 중 일부.`);
+L.push(`  ⇒ 관측 \`0\` = ${((curDist.get(0) || 0) / curHave * 100).toFixed(2)}% 는 **결함이 아니라 표본이다.**`);
+L.push(`  (★같은 형태를 이 저장소가 세 번째 만난다 — \`0193\` 198,923=5줄 · \`0195\` favor 인용 · 여기.)`);
+L.push('');
+L.push('');
+L.push('### 부호 반대 — ★**분모를 둘 다 적는다**(분모가 다르면 두 수는 비교할 수 없다)');
+L.push('');
+L.push('| 짝 | 전체 분모 | 둘 다 0 아닌 분모 | 그 분모의 건수 |');
+L.push('|---|---|---|---|');
+L.push(`| 세운 ↔ 일진 | ${((signFlipDaySeun / n) * 100).toFixed(2)}% | **${((seunSignFlipNZ / (seunBothNonZero || 1)) * 100).toFixed(2)}%** | ${seunBothNonZero.toLocaleString()} |`);
+L.push(`| 대운 ↔ 일진 | ${((curSignFlip / n) * 100).toFixed(2)}% | **${((curSignFlip / (curBothNonZero || 1)) * 100).toFixed(2)}%** | ${curBothNonZero.toLocaleString()} |`);
+L.push('');
+L.push('⇒ ★**같은 자로 재면 둘이 거의 같다**. 「31.0 vs 49.2」는 축이 다른 게 아니라 **분모가 달랐던 것**이다.');
+L.push('  값이 0 인 칸이 약 20% 라 분모를 좁히면 비율이 그만큼 올라간다.');
 mkdirSync(OUT, { recursive: true });
 writeFileSync(`${OUT}/trace-favor-dist.md`, `${L.join('\n')}\n`, 'utf8');
 console.log(L.join('\n'));

@@ -28,7 +28,7 @@ import { dirname, join } from 'node:path';
 import { sajuProfile } from './saju.js';
 import { strengthOf } from './strength.js';
 import { judge } from './yongshin.js';
-import { luckPillarsAt, luckAt, LUCK_LAYERS, daeun, daeunDirection, DAEUN_COUNT, DAEUN_ROUNDING } from './luck.js';
+import { luckPillarsAt, luckAt, LUCK_LAYERS, daeun, daeunDirection, daeunCurrent, ageAt, DAEUN_COUNT, DAEUN_ROUNDING } from './luck.js';
 import { majorsOfYear } from './solarterms.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -210,6 +210,60 @@ test('L10 ★no hour: the sequence stands, only the age is unknown (no noon assu
   assert.equal(withHour.precision, 'full');
   // ⛔용신 favor 는 이 층이 안 낸다(발주) — 붙어 있으면 05장 경계가 무너진 것이다.
   for (const k of ['favor', 'band', 'value']) assert.equal(k in without, false, `daeun must not carry ${k}`);
+});
+
+/**
+ * 대운 경계 손검산 — `_workspace/0196/hand-4-current.md` 에 **코드 전에** 적은 표 그대로.
+ * `[생일, 생시, 성별, when, index, startAge, [천간,지지]]` · `index === null` 이면 `current` 가 없다.
+ */
+const HAND_CURRENT = [
+  ['1992-12-31', 7, 'M', '2024-12-30', 2, 22, [1, 3]],    // 생일 **전날** — 만나이 31
+  ['1992-12-31', 7, 'M', '2024-12-31', 3, 32, [2, 4]],    // 생일 **당일** — 만나이 32 ⇒ 대운이 바뀐다
+  ['1975-01-01', 6, 'M', '1976-12-31', null, null, null], // ★첫 대운(2세) 전 — 없다
+  ['1975-01-01', 6, 'M', '1977-01-01', 0, 2, [3, 1]],
+  ['2016-02-04', 3, 'F', '2026-09-07', 0, 1, [6, 2]],
+  ['2016-02-04', 3, 'F', '2027-02-04', 1, 11, [7, 3]],
+];
+
+test('L12 ★the daeun boundary moves on the birthday itself — six hand-checked rows', () => {
+  for (const [birth, hour, g, when, index, startAge, pil] of HAND_CURRENT) {
+    const [y, m, d] = birth.split('-').map(Number);
+    const natal = sajuProfile(birth, hour);
+    const s = strengthOf(natal, { y, m, d, hour });
+    const c = daeunCurrent(daeun(natal, g, { y, m, d, hour }), { y, m, d }, when, judge(natal, s));
+    if (index === null) { assert.equal(c, null, `${birth} ${when} must have no current daeun`); continue; }
+    assert.equal(c.index, index, `${birth} ${when} index`);
+    assert.equal(c.startAge, startAge);
+    assert.equal(c.endAge, startAge + DAEUN_COUNT);
+    assert.deepEqual(c.pillar, pil);
+    assert.ok(c.favor, 'a known judgment gives a favor here');
+  }
+  // 만나이는 **정수**다(반올림 0) — 생일 전날/당일이 정확히 한 살 차이.
+  assert.equal(ageAt({ y: 1992, m: 12, d: 31 }, '2024-12-30'), 31);
+  assert.equal(ageAt({ y: 1992, m: 12, d: 31 }, '2024-12-31'), 32);
+  assert.equal(ageAt({ y: 1992, m: 12, d: 31 }, '1992-12-31'), 0);
+  // 표가 「경계 바로 앞뒤」를 실제로 태우는지 — 아니면 경계를 안 본 것이다.
+  assert.equal(HAND_CURRENT.filter((r) => r[4] !== null).length, 5);
+  assert.ok(HAND_CURRENT.some((r) => r[4] === null), 'and one row before the first daeun');
+});
+
+test('L13 ★three ways to have no current daeun — and they stay distinguishable', () => {
+  const at = (hour, g, when) => {
+    const natal = sajuProfile('1992-12-31', hour);
+    const s = strengthOf(natal, { y: 1992, m: 12, d: 31, hour });
+    const dae = daeun(natal, g, { y: 1992, m: 12, d: 31, hour });
+    return { dae, cur: daeunCurrent(dae, { y: 1992, m: 12, d: 31 }, when, judge(natal, s)) };
+  };
+  const noGender = at(7, null, '2026-09-07');
+  const noHour = at(undefined, 'M', '2026-09-07');
+  const tooYoung = at(7, 'M', '1993-06-01');
+  for (const x of [noGender, noHour, tooYoung]) assert.equal(x.cur, null);
+  // ⛔셋을 같은 `null` 로 뭉개도 **원인은 남는다** — 그래서 사유 필드를 안 만든다.
+  assert.ok(Array.isArray(noGender.dae.direction) || noGender.dae.direction === null);
+  assert.equal(noGender.dae.startAges, null, 'gender unknown: no ages at all');
+  assert.equal(noHour.dae.daeunAge, null, 'hour unknown: age is null');
+  assert.ok(Array.isArray(tooYoung.dae.startAges), 'too young: the ages exist, we are just before them');
+  assert.ok(tooYoung.dae.startAges[0] > ageAt({ y: 1992, m: 12, d: 31 }, '1993-06-01'));
 });
 
 test('L11 ★one term cache, not two — the duplicate in luck.js is gone (order 0194 cond 4)', () => {

@@ -27,7 +27,7 @@ import { solarMonthAt } from './solarterms.js';
 import { HIDDEN_STEMS } from './hiddenStems.js';
 import { strengthOf } from './strength.js';
 import { judge, favorOf } from './yongshin.js';
-import { luckPillarsAt, daeun } from './luck.js';
+import { luckPillarsAt, daeun, daeunCurrent } from './luck.js';
 import { relationJudgment } from './relation-judgment.js';
 
 /** 트레이스 층 이름 — ★11장 §1 이 고정했다(09장 슬롯이 이 이름에 매달린다). */
@@ -140,6 +140,8 @@ export function judgeToday({ birth, hour, gender = null, when, birthPlace = null
         ageRaw: [both.forward.daeunAgeRaw, both.backward.daeunAgeRaw],
         age: [both.forward.daeunAge, both.backward.daeunAge],
         sequence: [both.forward.pillars.map(pillarOf), both.backward.pillars.map(pillarOf)],
+        // ⛔방향이 둘이면 「지금 몇 번째」도 둘이다 ⇒ 하나를 고르지 않는다(제3조).
+        current: null,
         precision: dae.precision,
       }
       : {
@@ -147,18 +149,26 @@ export function judgeToday({ birth, hour, gender = null, when, birthPlace = null
         ageRaw: dae.daeunAgeRaw,
         age: dae.daeunAge,
         sequence: dae.pillars.map(pillarOf),
+        current: daeunCurrent(dae, { y: by, m: bm, d: bd }, when, yongshin),
         precision: dae.precision,
       },
   };
+  // 11장 §2 의 `current` 는 `{index, pillar, favor, startAge, endAge}` — 기둥은 `{stem,branch}` 모양으로.
+  if (flow.daeun.current) flow.daeun.current.pillar = pillarOf(flow.daeun.current.pillar);
 
   /* ── 06 §3 ⓐ · 합류 ────────────────────────────────────────────────── */
   const today = {
     // ★**일진 favor 그대로**다 — 같은 객체를 가리킨다(사본을 만들면 언젠가 갈라진다).
     favor: flow.day.favor,
-    /* 배경 셋. ⚠️`daeun.favor` 는 **없다** — 11장 §2 가 대운에 `favor` 를 안 뒀고,
-     *   「지금 몇 번째 대운인가」는 만나이가 있어야 정해진다. 09장 §2 가 대운의 **부호**를 요구하므로
-     *   여기가 갈린 자리다(`0195 §감독에게`). ⛔모르는 것을 채우지 않는다. */
-    context: CONTEXT_LAYERS.map((layer) => ({ layer, favor: flow[layer].favor ?? null })),
+    /* 배경 셋. ★대운 칸은 `flow.daeun.current.favor` 다(11장 §2 · `0196` 조건 1) —
+     *   09장이 「`daeun` 이 `day` 와 부호 반대」로 도구를 고르므로 그 칸이 필요했다.
+     *   ⛔없으면 `null`(09장은 `null` 을 「후보 아님」으로 읽는다) — 0 으로 때우지 않는다. */
+    context: CONTEXT_LAYERS.map((layer) => ({
+      layer,
+      favor: layer === 'daeun'
+        ? (flow.daeun.current ? flow.daeun.current.favor : null)
+        : (flow[layer].favor ?? null),
+    })),
     method: TODAY_METHOD,
   };
 

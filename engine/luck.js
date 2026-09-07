@@ -168,3 +168,46 @@ export function daeun(natal, gender, when) {
     why,
   };
 }
+
+/**
+ * 만나이 — ★**정수다**(반올림 0). 생일이 안 지났으면 한 살 뺀다.
+ * @param {{y:number,m:number,d:number}} birth
+ * @param {string} when 'YYYY-MM-DD'
+ */
+export function ageAt(birth, when) {
+  const [wy, wm, wd] = when.split('-').map(Number);
+  const passed = wm > birth.m || (wm === birth.m && wd >= birth.d);
+  return wy - birth.y - (passed ? 0 : 1);
+}
+
+/**
+ * ★**지금 몇 번째 대운인가** — 11장 §2 `flow.daeun.current`(`0195 §7-①` 판정 · `0196` 조건 1).
+ *
+ * 경계는 **`startAge ≤ 만나이 < endAge`** 다(발주 §1-①). `endAge = startAge + 10`.
+ *
+ * ⚠️★**`null` 이 세 경우다** — 셋 다 「모른다/아직이다」이고 **0 이나 첫 칸으로 때우지 않는다**(제3조).
+ *   ① 성별 모름(`direction` 이 배열) ② 생시 모름(`daeunAge` 가 `null`) ③ **아직 첫 대운 전**(만나이 < 첫 `startAge`).
+ *   ⇒ 셋을 트레이스에서 **구별할 수 있다**: ①은 `direction` 이 배열 · ②는 `age` 가 `null` ·
+ *     ③은 둘 다 성립하는데 `current` 만 `null`. 그래서 사유 필드를 따로 안 만든다(`judge.test.js: J9`).
+ *
+ * @param {ReturnType<typeof daeun>} dae
+ * @param {{y:number,m:number,d:number}} birth
+ * @param {string} when 'YYYY-MM-DD'
+ * @param {ReturnType<import('./yongshin.js').judge>} judgment 용신 체계. `null` 이면 `favor: null`.
+ * @returns {{index:number, pillar:number[], favor:object|null, startAge:number, endAge:number}|null}
+ */
+export function daeunCurrent(dae, birth, when, judgment) {
+  if (!dae || !Array.isArray(dae.startAges)) return null;   // 성별 모름 · 생시 모름
+  const age = ageAt(birth, when);
+  const index = dae.startAges.findIndex((s) => age >= s && age < s + DAEUN_COUNT);
+  if (index < 0) return null;                                // 아직 첫 대운 전(또는 열 칸 밖)
+  const [stem, branch] = dae.pillars[index];
+  return {
+    index,
+    pillar: dae.pillars[index],
+    // ⛔용신을 모르면 여기도 `null` — 다른 층과 같은 규칙이다.
+    favor: favorOf(judgment, stem, branch),
+    startAge: dae.startAges[index],
+    endAge: dae.startAges[index] + DAEUN_COUNT,
+  };
+}
