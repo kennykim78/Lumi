@@ -3,12 +3,16 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generatePairwise, allPairs, fillTemplate, generateReport } from './relationship.js';
+import { generatePairwise, allPairs, fillTemplate, generateReport, PAIR_LINE_IDS } from './relationship.js';
 
 function dummyPack() {
   return {
     chemistry: [
-      { id: 'c_best', kind: 'bestMatch', tone: 'positive', template: '{A} <3 {B}' },
+      /* ★2인 경로가 고를 수 있는 것은 `PAIR_LINE_IDS` 뿐이다(`0200` 조건 1).
+       *   ⚠️옛 더미는 `id:'c_best'` 였고 그건 이제 **안 뽑힌다** — 그 사실이 이 회차의 변경이다. */
+      { id: PAIR_LINE_IDS[0], kind: 'bestMatch', tone: 'positive', template: '{A} <3 {B}' },
+      // ⛔최상급 선언 계열(목록 밖) — 2인 화면에 나오면 안 된다. 아래 테스트가 값으로 든다.
+      { id: 'c_bestMatch_pos_02', kind: 'bestMatch', tone: 'positive', template: 'NO1 {A} {B}' },
     ],
   };
 }
@@ -53,6 +57,43 @@ test('line template filled with nicknames', () => {
   const pack = dummyPack();
   const pw = generatePairwise(a, b, 'room1', pack);
   assert.ok(pw.line.includes('A') && pw.line.includes('B'));
+});
+
+test('★the two-person line NEVER comes from a superlative cell (order 0200 · art.4)', () => {
+  /* 「오늘 제일 잘 맞는 짝」류는 **보드에서 1등을 뽑을 때** 쓰라고 쓴 문장이다.
+   * 2인 화면에는 비교할 집단이 없으므로 그 문장은 **참이 아닌 판단**이다(헌법 제4조).
+   * ⇒ 목록 밖 id 는 **어떤 ctx 로도** 안 뽑힌다는 것을 값으로 든다. */
+  const pack = dummyPack();
+  let picked = 0;
+  for (let i = 0; i < 300; i++) {
+    const line = generatePairwise(a, b, `ctx-${i}`, pack).line;
+    assert.equal(line.includes('NO1'), false, `ctx-${i} picked a superlative cell`);
+    if (line) picked++;
+  }
+  assert.equal(picked, 300, 'and the allowed one is always available');
+
+  // ⛔풀이 비면 **폴백하지 않는다** — 빈 라인이 틀린 라인보다 낫다(제3·4조).
+  const onlyBad = { chemistry: [{ id: 'c_bestMatch_pos_02', kind: 'bestMatch', tone: 'positive', template: 'NO1 {A} {B}' }] };
+  assert.equal(generatePairwise(a, b, 'room1', onlyBad).line, '');
+  // 옛 폴백(`tone==='positive'` → 전체)이 살아 있으면 위 단언이 깨진다.
+  const otherKinds = { chemistry: [{ id: 'c_mvp_pos_01', kind: 'mvp', tone: 'positive', template: 'MVP {A}' }] };
+  assert.equal(generatePairwise(a, b, 'room1', otherKinds).line, '');
+
+  // 목록 자체를 값으로 — 7 개 · 전부 ASCII id · 얼려 있다.
+  assert.equal(PAIR_LINE_IDS.length, 7);
+  assert.ok(Object.isFrozen(PAIR_LINE_IDS));
+  for (const id of PAIR_LINE_IDS) assert.match(id, /^c_bestMatch_pos_\d\d$/);
+});
+
+test('★score and seed are untouched by the pool change (only `line` moves)', () => {
+  /* 풀 크기가 바뀌면 **고르는 문장**이 바뀌지만 `rand()` 호출 수는 그대로다(끝에 한 번).
+   * ⇒ `score`·`seed`·`band`·`elementRelation` 은 팩과 **무관**해야 한다 — 값으로 든다. */
+  const withPack = generatePairwise(a, b, 'room1', dummyPack());
+  const noPack = generatePairwise(a, b, 'room1');
+  for (const k of ['score', 'seed', 'band', 'elementRelation']) {
+    assert.deepEqual(withPack[k], noPack[k], `${k} must not depend on the line pool`);
+  }
+  assert.equal(noPack.line, '', 'no pack -> no line');
 });
 
 test('fillTemplate replaces {A}/{B}', () => {
