@@ -57,7 +57,7 @@
 ```
 InputConfidence = {
   birthDate : confirmed | unknown
-  birthTime : confirmed | approximate | unknown
+  birthTime : confirmed | unknown          ← ★03장(0194): approximate 삭제 — 2시간 지지 단위에 「대략」은 자리가 없다
   birthPlace: confirmed | unknown          ← 진태양시 보정 여부
   calendar  : solar | lunar | unknown
 }

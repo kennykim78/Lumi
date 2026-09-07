@@ -1,0 +1,67 @@
+# 11 Reason Trace — 결과에는 「왜」가 데이터로 붙어 나간다
+
+> **필자** 감독 · **회차** `0194` 초안(2026-09-07) · **헌법** 제7조(트레이스) · 제1·2·4조(사실/판단/표현 분리) · 제5조(랜덤은 표현만)
+> ★**확정 6/7** — `픽스처` 는 `0194` 조건 2 의 결정론 잠금(같은 입력 → 바이트 동일 JSON)이 이 장의 픽스처다 · 구조는 `0194` 발주와 **한 글자도 다르지 않아야** 한다(다르면 코드 트랙이 이 장을 고치라고 올린다 — 코드가 정본이 아니라 **둘이 같은 것**이 정본).
+
+| 칸 | 내용 |
+|---|---|
+| **입력** | 02·04·05·06·07 의 출력 전부 |
+| **출력** | `trace` 하나 — 사람 하나(`judgeToday`) 또는 둘(`judgePair`) |
+| **규칙** | §1 층 이름 여섯 · §2 각 층의 필드 · §3 세 불변 · §4 사실/판단/표현 표지 |
+| **의존** | 전부 — 이 장은 다른 장의 **출력 계약**이다 |
+| **미지** | `precision` 은 **원인 층에서만** 붙고 **덮어쓰지 않는다**(전파) |
+| **픽스처** | 결정론 잠금(2회 바이트 동일) · 난수 호출 grep 0 · 골든 = `trace` JSON 자체(12장 — 문구 골든이 아니라 **트레이스 골든**이 이 엔진의 골든이다) |
+| **트레이스** | 이 장이 트레이스다 |
+
+---
+
+## 1. 층 여섯 — 이름은 고정이다
+
+```
+trace = {
+  input,      // 03 · 사용자가 준 것 + confidence
+  calendar,   // 02 · 사실 · 간지 · 절기 · 앵커(규약 표지)
+  natal,      // 04 · 사실 · 일간 · 십성 · 십이운성 · 지장간
+  judgment,   // 05 · 판단 · 신강약 · 용신 체계 · method
+  flow,       // 06 · 운 · day/month/year/daeun 각 {pillar, favor, precision?}
+  today,      // 06 §3 ⓐ · favor = flow.day.favor · context = [month, year, daeun] · method:'day-decides'
+  relation?   // 07 · judgePair 에서만 · {natal:{aToB,bToA}, directional:{aToB,bToA}, current:{a,b}, why}
+}
+```
+★**층 이름 = 경험 모델의 걸음 이름**(헌법 9-e: 「각 걸음이 트레이스의 한 층을 연다」). 09장이 이 이름으로 슬롯을 묶는다. 이름을 바꾸면 09장·디자인 슬롯 합본이 같이 움직인다 — 그래서 고정.
+
+## 2. 필드 (코드 = `engine/judge.js` · `0194` 조건 2)
+
+| 층 | 필드 | 종류 | 비고 |
+|---|---|---|---|
+| `input` | `birthDate` `birthTime` `birthPlace` `calendar` `leapMonth` `gender` `confidence{…}` | 사실(입력) | 03장 |
+| `calendar` | `pillars{year,month,day,hour?}`(각 `{stem,branch}`) `termYear` `anchor:'ipchun(convention)'` `precision{month,day,reason}` | 사실 · ★`anchor` 는 **규약 표지** | 02장 · 자정 절입은 `month` 축 · 야자시는 `day` 축 |
+| `natal` | `dayStem` `elements{counts,dominant,lacking}` `tenGods[]` `twelveStages[]` `hidden[]` | 사실 | 04장 · 본기만 · 火土同宮 |
+| `judgment` | `strength{score,band,parts[],rooted[],hourMissing}` `yongshin{el,hee,gi,gu,han,method,why}` | ★판단 | 05장 · `method ∈ eokbu/johu/jeonwang-strong/jeonwang-weak` · `band:'uncertain'` 이면 `yongshin:null` |
+| `flow` | `day{pillar,favor}` `month{…}` `year{…}` `daeun{direction,ageRaw,age,sequence[],precision?}` | 운 | 06장 · `favor{value,band,why}` · `gender null` → `daeun.direction:[…둘]` |
+| `today` | `favor` `context[]` `method:'day-decides'` | 판단(합류) | 06장 §3 ⓐ · **합산 0** |
+| `relation` | `natal{aToB,bToA}` `directional{aToB,bToA}` `current{a,b}` `why` | 판단 | 07장 · 점수 없음(2급 점수는 제안 단계) |
+
+## 3. 불변 셋 (잠금 자리)
+
+1. **결정론** — 같은 `input` + 같은 `when` → 바이트 동일 JSON. 난수 호출 0(`Math.random`·`hashSeed` grep 0 · 제5조). 표현층이 난수를 쓰더라도 **이 객체 밖**이다.
+2. **전파, 덮어쓰기 금지** — `precision` 은 원인 층에 한 번 붙고 위로 **그대로** 흐른다. `today` 가 `day: partial` 을 `full` 로 바꾸는 코드는 없다. 표현층은 트레이스의 partial 을 **말해야** 한다(제3조 · 03장 §4).
+3. **사실 객체에 판단 없음** — `calendar`·`natal` 에 `favor`·`band`·`yongshin` 필드가 있으면 결함(제1·2조 분리 · `0188` 조건 3 「`sajuProfile` 에 얹지 말고」의 그 규칙). 검사는 필드 이름 목록으로 기계가 한다.
+
+## 4. 사실 / 판단 / 표현 표지
+
+트레이스의 값은 셋 중 하나이고 **표현은 트레이스 안에 없다**:
+- **사실**(제1조): `calendar` `natal` `input` — 유파 무관 · 1차 출처 또는 규약 표지(`anchor`).
+- **판단**(제2조): `judgment` `flow.*.favor` `today` `relation` — `method`·`why` 동반 · 유파 = 05장.
+- **표현**(제4조): 문장·문구·카드 그림 — **여기 없다.** 09장 `Experience Plan` 이 트레이스를 읽어 슬롯을 채운다. 콘텐츠 팩(13장)은 트레이스 **필드 값**에 매달린다(옛 `saju:d:` 시드가 아니라).
+
+## 5. 크기·저장
+
+- 사람 하나 트레이스 ≈ 2~4 KB(JSON) · 둘 ≈ 6~9 KB. 방(n인)은 사람 n 트레이스 + 쌍 n(n−1)/2 `relation` — 8인 = 28 쌍 · ≈ 60 KB 상한(15장 방 저장 규약과 맞춘다).
+- **리포트 핀**(15장 §0): 구매 레코드에 `engine_version` + **그 시점의 `trace` JSON 전부**를 저장한다 — 재열람은 재계산이 아니라 **저장된 트레이스 재렌더**. 그러면 「62→38 조용히」가 원리적으로 사라진다(엔진이 바뀌어도 옛 트레이스는 옛 트레이스). ⇒ 15장 개정 요청(감독 → 다음 회차).
+
+## 6. 미지 · 안 만드는 것
+
+- `why` 의 **문장화**는 표현이다 — 트레이스에는 구조(`{band, score, candidates, picked}`)만 · 「그래서 좋다」는 09/13장.
+- 트레이스 **비교**(어제 vs 오늘 · 나 vs 너)는 07·06 이 값을 낸다 — 트레이스에 diff 필드 없음.
+- 사용자 액션 상태(고른 카드 · 주사위 결과)는 **트레이스 밖**(10장 · 액션은 렌즈이지 사실이 아니다 — 제5조-b · 단 **타로 카드**는 사실이라 `tarot` 층이 08장 뒤 여기 들어온다 · 지금은 자리만 `tarot?`).
