@@ -3,16 +3,19 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generatePairwise, allPairs, fillTemplate, generateReport, PAIR_LINE_IDS } from './relationship.js';
+import { readFileSync } from 'node:fs';
+import { generatePairwise, allPairs, fillTemplate, generateReport, PAIR_SURFACES } from './relationship.js';
 
 function dummyPack() {
   return {
     chemistry: [
-      /* ★2인 경로가 고를 수 있는 것은 `PAIR_LINE_IDS` 뿐이다(`0200` 조건 1).
-       *   ⚠️옛 더미는 `id:'c_best'` 였고 그건 이제 **안 뽑힌다** — 그 사실이 이 회차의 변경이다. */
-      { id: PAIR_LINE_IDS[0], kind: 'bestMatch', tone: 'positive', template: '{A} <3 {B}' },
-      // ⛔최상급 선언 계열(목록 밖) — 2인 화면에 나오면 안 된다. 아래 테스트가 값으로 든다.
+      /* ★2인 경로가 고를 수 있는 것은 **팩이 `surface` 로 표시한 셀**뿐이다(`0204` 조건 1).
+       *   ⚠️`0200` 은 엔진에 id 목록을 박았었다 — 이제 팩이 스스로 말한다. */
+      { id: 'c_pair_ok', kind: 'bestMatch', surface: 'both', tone: 'positive', template: '{A} <3 {B}' },
+      // ⛔표기 없는 셀은 **보드 전용**이다(기본값이 안전한 쪽) — 2인 화면에 나오면 안 된다.
       { id: 'c_bestMatch_pos_02', kind: 'bestMatch', tone: 'positive', template: 'NO1 {A} {B}' },
+      // ⛔`surface:'board'` 도 마찬가지.
+      { id: 'c_board_only', kind: 'bestMatch', surface: 'board', tone: 'positive', template: 'BOARD {A} {B}' },
     ],
   };
 }
@@ -79,10 +82,14 @@ test('★the two-person line NEVER comes from a superlative cell (order 0200 · 
   const otherKinds = { chemistry: [{ id: 'c_mvp_pos_01', kind: 'mvp', tone: 'positive', template: 'MVP {A}' }] };
   assert.equal(generatePairwise(a, b, 'room1', otherKinds).line, '');
 
-  // 목록 자체를 값으로 — 7 개 · 전부 ASCII id · 얼려 있다.
-  assert.equal(PAIR_LINE_IDS.length, 7);
-  assert.ok(Object.isFrozen(PAIR_LINE_IDS));
-  for (const id of PAIR_LINE_IDS) assert.match(id, /^c_bestMatch_pos_\d\d$/);
+  // ★축 자체를 값으로 — 엔진은 **콘텐츠 id 를 모른다**(그게 이 회차의 이동이다).
+  assert.deepEqual([...PAIR_SURFACES], ['pair', 'both']);
+  assert.ok(Object.isFrozen(PAIR_SURFACES));
+  /* ⚠️주석에는 이동 사유로 id 가 적혀 있다 — **코드에만** 없어야 한다(주석은 떼고 본다). */
+  const src = readFileSync(new URL('./relationship.js', import.meta.url), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .split('\n').map((l) => l.replace(/(^|[^:])\/\/.*$/, '$1')).join('\n');
+  assert.equal(/c_bestMatch_pos_/.test(src), false, 'a content cell id is still hard-coded in the engine');
 });
 
 test('★score and seed are untouched by the pool change (only `line` moves)', () => {

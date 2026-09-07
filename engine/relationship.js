@@ -28,29 +28,23 @@ import { starSign } from './starsign.js';
 export { fillTemplate };
 
 /**
- * ★★**2인 궁합이 쓸 수 있는 라인 id** — `0200` 조건 1(감독 판정 §1-②).
+ * ★★**어느 화면이 이 라인을 쓸 수 있나** — 콘텐츠 팩의 `surface` 축(`0204` 조건 1 · 감독 판정).
  *
- * ⚠️★**왜 id 목록인가.** 이 자리는 「팔고 있는 화면의 헌법 제4조 위반」이다 —
- *   `kind='bestMatch'` 는 **보드에서 「오늘 1등 짝」을 뽑으라고** 쓴 문장인데
+ * ⚠️★**엔진에 있던 id 목록(`PAIR_LINE_IDS`)을 지우고 팩으로 옮겼다.** `0200` 은 급했다 —
+ *   축(`kind`·`tone`)으로는 못 가르고(같은 `kind` 안에서 갈린다) 문구로도 못 가르며
+ *   (엔진에 한글 리터럴 금지 · 불변 #1) 그 회차엔 `content/` 가 잠겨 있어서 **id 를 엔진에 박았다.**
+ *   ⇒ 이제 팩이 스스로 말한다. **엔진은 콘텐츠 id 를 모른다**(그게 옳은 자리다).
+ *
+ * 왜 이 축이 필요한가: `kind='bestMatch'` 는 **보드에서 「오늘 1등 짝」을 뽑으라고** 쓴 문장인데
  *   `generatePairwise`(2인)가 같은 풀을 썼다. 2인 화면에는 **비교할 집단이 없으므로**
- *   「오늘 제일 잘 맞는 짝」·「케미 1등」·「이 모임에서 가장」은 **참이 아닌 판단**이다.
- *   ⇒ 축(`kind`·`tone`)으로는 못 가른다(같은 `kind` 안에서 갈린다) · 문구로도 못 가른다
- *     (엔진에 한글 리터럴 금지 · 불변 #1) · 콘텐츠에 새 축을 넣는 것은 이 회차 금지(`content/` 0).
- *   ⇒ 남는 길이 **id 목록**이고, 그 목록이 무엇인지 여기 적어 둔다.
+ *   「오늘 제일 잘 맞는 짝」·「케미 1등」은 **참이 아닌 판단**이다(헌법 제4조 · `0199 §4` 실측 573/1,000).
  *
- * 실측 근거: `tools/measure/0198-chemline-map.mjs`(문장 전수 · `0199 §4`) —
- *   16 중 **9 가 최상급·순위 선언**(ⓒ) · **7 이 쌍 묘사**(ⓑ). 아래가 그 7 이다.
- * ⚠️7 은 09장 네 슬롯을 채우기엔 **모자란다** — 그러나 **틀린 9 를 계속 보여 주는 것보다 맞는 7 이 낫다**(감독 판정).
- *   수리 후보 5(최상급 구절만 빼면 ⓑ)는 `0202` 감독 문구 회차에서 돌아온다.
- * ⚠️**vi 도 확인했다**(읽기만): vi 팩엔 01~09 만 있고, 그중 제외되는 01·02·04 가 각각
- *   `Cặp hợp nhất`·`số 1`·`Cặp vàng` — **ko 와 같은 최상급**이다. ⇒ 이 목록이 vi 에서도 맞다(풀은 4 개).
- * ⛔이 목록을 **늘릴 때는 최상급 여부를 자로 먼저 재라**(`0198-chemline-map.mjs`).
+ * ⚠️**표기 없는 셀은 `board`** 로 본다 — 팩 174 중 158 이 보드 전용(자리배치·미션·MVP…)이라
+ *   **예외만 표시**한다. ⇒ 새 셀을 2인 화면에 쓰려면 **팩에 명시**해야 한다(기본값이 안전한 쪽이다).
+ * ⛔`both`/`pair` 를 새로 달 때는 **최상급 여부를 자로 먼저 재라**(`tools/measure/0198-chemline-map.mjs`).
  * @type {readonly string[]}
  */
-export const PAIR_LINE_IDS = Object.freeze([
-  'c_bestMatch_pos_03', 'c_bestMatch_pos_05', 'c_bestMatch_pos_08', 'c_bestMatch_pos_09',
-  'c_bestMatch_pos_11', 'c_bestMatch_pos_13', 'c_bestMatch_pos_15',
-]);
+export const PAIR_SURFACES = Object.freeze(['pair', 'both']);
 
 /**
  * 케미 라인 선택. ★2인 경로 전용 — 보드는 이 함수를 **안 쓴다**(`engine/board.js` 가 따로 고른다).
@@ -64,10 +58,10 @@ export const PAIR_LINE_IDS = Object.freeze([
  */
 function pickChemLine(rand, pack, a, b) {
   const all = (pack && pack.chemistry) || [];
-  /* ★2인 경로 전용 풀 — `kind==='bestMatch'` 를 **떼었다**(`0200` 조건 1 · 아래 상수 참조).
-   * ⛔`bestMatch` 로 폴백하지 않는다 — 폴백이 곧 결함의 재도입이다.
+  /* ★2인 경로 전용 풀 — **팩의 `surface` 축**으로 고른다(`0204` 조건 1).
+   * ⛔폴백하지 않는다 — 옛 폴백(`positive` → 전체)이 곧 결함의 경로였다.
    *   풀이 비면 라인 **없음**(''): 「모르면 안 낸다」가 틀린 문장보다 낫다(제3·4조). */
-  const pool = all.filter((c) => PAIR_LINE_IDS.includes(c.id));
+  const pool = all.filter((c) => PAIR_SURFACES.includes(c.surface));
   if (pool.length === 0) return '';
   const tpl = pool[Math.floor(rand() * pool.length)].template;
   return fillTemplate(tpl, a, b);
