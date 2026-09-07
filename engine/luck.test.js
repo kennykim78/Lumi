@@ -29,6 +29,7 @@ import { sajuProfile } from './saju.js';
 import { strengthOf } from './strength.js';
 import { judge } from './yongshin.js';
 import { luckPillarsAt, luckAt, LUCK_LAYERS, daeun, daeunDirection, DAEUN_COUNT, DAEUN_ROUNDING } from './luck.js';
+import { majorsOfYear } from './solarterms.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fx = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/external/kasi-ilju-1940-2030.json'), 'utf8'));
@@ -209,4 +210,25 @@ test('L10 ★no hour: the sequence stands, only the age is unknown (no noon assu
   assert.equal(withHour.precision, 'full');
   // ⛔용신 favor 는 이 층이 안 낸다(발주) — 붙어 있으면 05장 경계가 무너진 것이다.
   for (const k of ['favor', 'band', 'value']) assert.equal(k in without, false, `daeun must not carry ${k}`);
+});
+
+test('L11 ★one term cache, not two — the duplicate in luck.js is gone (order 0194 cond 4)', () => {
+  /* `0192` 때는 `solarterms.js` 가 허용 목록 밖이라 여기에 같은 캐시를 **복제**했었다.
+   * 캐시가 두 벌이면 절입 시각이 두 곳에서 갈릴 수 있다 — 이 저장소가 이미 두 번 겪은 형태다. */
+  const src = readFileSync(join(ROOT, 'engine/luck.js'), 'utf8');
+  assert.doesNotMatch(src, /new\s+Map\s*\(/, 'luck.js must hold no cache of its own');
+  assert.match(src, /majorsOfYear/, 'it must use the exported one');
+
+  // export 가 실제로 서 있고 모양이 계약대로인가 — 12개 · 내림차순 · `{lon, at}`.
+  const list = majorsOfYear(2000);
+  assert.equal(list.length, 12);
+  for (const m of list) assert.deepEqual(Object.keys(m).sort(), ['at', 'lon']);
+  for (let i = 1; i < list.length; i++) {
+    assert.ok(list[i].at.jdKST < list[i - 1].at.jdKST, 'the export is DESCENDING (solarMonthAt depends on it)');
+  }
+  // 그리고 대운은 **오름차순**을 쓴다 — 뒤집기가 실제로 일어나는지 값으로 든다.
+  const asc = list.map((x) => x.at).sort((a, b) => a.jdKST - b.jdKST);
+  assert.notDeepEqual(asc.map((x) => x.longitude), list.map((x) => x.lon), 'the two orders differ');
+  // 손검산 8 은 위 L6 이 이미 지킨다 — 여기서는 「캐시를 옮겨도 값이 같다」만 본다.
+  assert.equal(dae('2016-02-04', 3, 'M').anchor.days.toFixed(3), '28.827');
 });

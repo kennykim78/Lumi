@@ -20,7 +20,7 @@
  */
 import { sajuProfile } from './saju.js';
 import { favorOf } from './yongshin.js';
-import { solarTermInstant, jdFromGregorian, MAJOR_TERM_LONGITUDES } from './solarterms.js';
+import { jdFromGregorian, majorsOfYear } from './solarterms.js';
 
 /** 시기 층 — 순서가 곧 「배경 → 사건」이다(06장 §3 · 긴 주기가 배경). */
 export const LUCK_LAYERS = Object.freeze(['year', 'month', 'day']);
@@ -72,20 +72,12 @@ export const DAEUN_COUNT = 10;
 export const DAEUN_ROUNDING = 'round-min1';
 
 /**
- * ★연 단위 메모 — `solarterms.js` 의 `majorsOfYear` 와 같은 이유의 캐시인데,
- *   그 함수가 export 되어 있지 않아 여기서 다시 만든다(⛔`solarterms.js` 무접촉 · `0192` 게이트).
- *   결정론에 영향 없다(같은 입력 → 같은 값 · 시계/난수/저장소 0).
+ * 그 해의 절(節) 12개 — `jdKST` **오름차순**.
+ * ★캐시는 `solarterms.js` 것 하나뿐이다(`0194` 조건 4). `0192` 때는 그 파일이 허용 목록 밖이라
+ *   여기 **복제**를 뒀었는데, 캐시가 두 벌이면 절입 시각이 두 곳에서 갈릴 수 있다 — 그래서 지웠다.
+ * ⚠️`majorsOfYear` 는 내림차순 `{lon, at}` 을 준다(`solarMonthAt` 이 그 순서를 쓴다) ⇒ 여기서 뒤집는다.
  */
-const DAEUN_MAJORS = new Map();
-/** 그 해의 절(節) 12개 — `jdKST` 오름차순. */
-function majorsAsc(year) {
-  let hit = DAEUN_MAJORS.get(year);
-  if (!hit) {
-    hit = MAJOR_TERM_LONGITUDES.map((lon) => solarTermInstant(year, lon)).sort((a, b) => a.jdKST - b.jdKST);
-    DAEUN_MAJORS.set(year, hit);
-  }
-  return hit;
-}
+const majorsAsc = (year) => majorsOfYear(year).map((x) => x.at).sort((a, b) => a.jdKST - b.jdKST);
 
 /**
  * 대운 방향 — **양남음녀 순행 · 음남양녀 역행**(06장 §1).

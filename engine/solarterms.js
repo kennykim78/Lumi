@@ -291,7 +291,14 @@ export function solarTermsOfYear(year) {
  * (시계·난수·저장소를 안 쓰므로 불변 #3 과 무관하다.)
  */
 const YEAR_MAJORS = new Map();
-function majorsOfYear(year) {
+/**
+ * ★**export 로 올렸다**(`0194` 조건 4) — `luck.js` 가 대운 때문에 **같은 캐시를 복제**하고 있었다
+ * (`0192` 에는 이 파일이 허용 목록 밖이라 복제가 옳았고, 이번 회차에 열려서 지웠다).
+ * ⚠️반환은 **`jdKST` 내림차순**이고 원소는 `{lon, at}` 다 — `solarMonthAt` 이 「지나간 절기 중 가장 최근」을
+ *   찾느라 그렇게 정렬돼 있다. 오름차순이 필요하면 부르는 쪽이 정렬한다(여기서 두 벌을 만들지 않는다).
+ * @param {number} year @returns {{lon:number, at:ReturnType<typeof solarTermInstant>}[]}
+ */
+export function majorsOfYear(year) {
   let hit = YEAR_MAJORS.get(year);
   if (!hit) {
     hit = MAJOR_TERM_LONGITUDES.map((lon) => ({ lon, at: solarTermInstant(year, lon) }))
