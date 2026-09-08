@@ -33,27 +33,40 @@
 
 ## 2. 슬롯 44 ↔ 트레이스 필드 (★RC15 5판 뒤 43 → 44 · `{daeun}` 신설)
 
-| 슬롯 | 출처 필드 | 종류 | 면 | 비고 |
-|---|---|---|---|---|
-| `{signal0}` | `today.favor.band` + `judgment.strength.band` | 판단 → 문구 키 | today · couple(상대 보기) | 화면 소유 · 액션 0 · 궁합 「상대 보기」는 같은 슬롯에 상대 트레이스(RC15 5d) |
-| `{q1}` `{q2}` `{q3}` | 걸음 번호 + `face` | 문구 키 | all | 엔진이 **상태에 따라 고르는** 질문(5-c 규칙 5) |
-| `{invite}` `{instrument}` | §3 로테이션 결과 `plan.instrument{id, why}` | 판단 → 문구 키 | today | 「오늘의 도구」 |
-| `{flow}` | `flow.day.pillar` + `flow.day.favor` | 사실+판단 | today | 주사위 결과 = 방향·장소 문구 키 |
-| `{q_pend}` `{q_crystal}` `{q_almanac}` | 도구별 질문 문구 키 | 문구 키 | today | 도구 걸음 ② 변형 |
-| `{revealed}` | `judgment.yongshin.why` 또는 `flow.month/year`(배경) | 판단 | today | 수정구 「숨은 신호」= `today.context` 중 하나 |
-| `{pillar_y}` `{pillar_m}` `{pillar_d}` `{pillar_h}` | `calendar.pillars.*` | ★사실 | today | 時柱 없으면 빈 자리 + `{precisionNote}` |
-| `{position}` `{cardName}` | `tarot.position` `tarot.card` | 사실(카드는 사실 · 제1조) | today · couple | 08장 뒤 |
-| `{signal}` `{interp}` | 걸음의 여는 층 값 + 문구 키 | 판단 → 문구 | all | 걸음마다 다른 필드 · 같은 모양 · ★걸음 ③: `{signal}` = 조합 한 줄(`tarot.combos`) · `{interp}` = 카드 뜻(`meaningKey` · 카드마다 ×3/×2 · RC15) |
-| `{final}` | `today` + `tarot` 합류 | 판단(제6조) | today | 한 문장 |
-| `{score}` | `today.favor.value`(−4~+4) **밴드로만** | 2급 | couple | 숫자 금지(헌법) · `{final}` 뒤 배지 |
-| `{precisionNote}` `{fillLater}` | `input.confidence` · 각 층 `precision` | 미지 | all | 03장 §4 — **결과를 바꾸는 층에서만** |
-| `{attract}` `{tension}` `{flow_couple}` `{understand}` `{story}` | `relation.natal.aToB` · `relation.directional.aToB` · `relation.directional.bToA`+`current` · 합류 · 합류 문단 | 판단 | couple(friend·lover·work) | 궁합 4걸음 |
-| `{q_couple1..4}` `{q_friend1}` `{q_lover1}` `{q_work1}` | 면 × 걸음 문구 키 | 문구 키 | couple(friend·lover·work) | 면은 파라미터 |
-| `{boardPair}` `{boardRole}` `{boardWatch}` | §4 순위 규칙의 1위 쌍 · 사람 · 주의 쌍 | 판단 | board | 보드 3 렌즈 |
-| `{p1}`…`{p5}` | 방 구성원 이름(입력 · 표현) | 입력 | board | 6인 이상은 미지 |
-| ★`{daeun}` | `flow.daeun.current.pillar` + `current.favor.band` · `currentReason` | 사실+판단 | today | **RC15 신설(44)** · 만세력 4d 안 「지금 흐름」 한 줄 · `gender null` → 방향 둘 = 두 줄 + `{precisionNote}` · `before-first` → 「아직 첫 대운 전」 |
+| 슬롯 | 출처 필드 | 종류 | 면 | ★조건 축(갈래) | 비고 |
+|---|---|---|---|---|---|
+| `{signal0}` | `today.favor.band` + `judgment.strength.band` | 판단 → 문구 키 | today · couple(상대 보기) | `today.favor.band` 5 × `judgment.strength.band` 4(weak·balanced·strong·uncertain) = **20** | 화면 소유 · 액션 0 · 궁합 「상대 보기」는 같은 슬롯에 상대 트레이스(RC15 5d) |
+| `{q1}` `{q2}` `{q3}` | 걸음 번호 + `face` | 문구 키 | all | 걸음 3 × 면 2(today·board · 궁합은 `{q_couple*}`) = **6** | 엔진이 **상태에 따라 고르는** 질문(5-c 규칙 5) |
+| `{invite}` `{instrument}` | §3 로테이션 결과 `plan.instrument{id, why}` | 판단 → 문구 키 | today | 슬롯 2 × 도구 4(§3 id) = **8** | 「오늘의 도구」 |
+| `{flow}` | `flow.day.pillar` + `flow.day.favor` | 사실+판단 | today | 일진 **지지 12**(방향·장소가 지지에서 나온다) = **12** | 주사위 결과 = 방향·장소 문구 키 |
+| `{q_pend}` `{q_crystal}` `{q_almanac}` | 도구별 질문 문구 키 | 문구 키 | today | 슬롯 3 × 1 = **3** | 도구 걸음 ② 변형 |
+| `{revealed}` | `judgment.yongshin.why` 또는 `flow.month/year`(배경) | 판단 | today | `context` 3(month·year·daeun) × 부호 3(+·−·0) = **9** | 수정구 「숨은 신호」= `today.context` 중 하나 |
+| `{pillar_y}` `{pillar_m}` `{pillar_d}` `{pillar_h}` | `calendar.pillars.*` | ★사실 | today | 슬롯 4 × 1(기둥 라벨 고정) = **4** | 時柱 없으면 빈 자리 + `{precisionNote}` |
+| `{position}` `{cardName}` | `tarot.position` `tarot.card` | 사실(카드는 사실 · 제1조) | today · couple | `{position}` = 자리 5(now·motion·next·aToB·bToA) · `{cardName}` = **타로 갈래에서 셈** = **5** | 08장 뒤 |
+| `{signal}` `{interp}` | 걸음의 여는 층 값 + 문구 키 | 판단 → 문구 | all | 걸음 여는 층의 밴드 갈래 합 **33**(오늘 ①4 ②5 ④3 · 궁합 ①②③④ 각 3 · 보드 3렌즈 각 3 · ⛔걸음 ③ 은 타로 갈래) × 슬롯 2 = **66** | 걸음마다 다른 필드 · 같은 모양 · ★걸음 ③: `{signal}` = 조합 한 줄(`tarot.combos`) · `{interp}` = 카드 뜻(`meaningKey` · 카드마다 ×3/×2 · RC15) |
+| `{final}` | `today` + `tarot` 합류 | 판단(제6조) | today | `final.agree` 3 × `today.favor.band` 5 = **15** | 한 문장 |
+| `{score}` | `today.favor.value`(−4~+4) **밴드로만** | 2급 | couple | favor 밴드 5 = **5** | 숫자 금지(헌법) · `{final}` 뒤 배지 |
+| `{precisionNote}` `{fillLater}` | `input.confidence` · 각 층 `precision` | 미지 | all | 미지 5(birthTime · gender · calendar 윤달 · 절입일 month · daeun before-first) × 슬롯 2 = **10** | 03장 §4 — **결과를 바꾸는 층에서만** |
+| `{attract}` `{tension}` `{flow_couple}` `{understand}` `{story}` | `relation.natal.aToB` · `relation.directional.aToB` · `relation.directional.bToA`+`current` · 합류 · 합류 문단 | 판단 | couple(friend·lover·work) | 슬롯 5 × 3단(좋음·보통·걸림) · ⛔면은 안 곱한다(문구 공유 · §1 ★) = **15** | 궁합 4걸음 |
+| `{q_couple1..4}` `{q_friend1}` `{q_lover1}` `{q_work1}` | 면 × 걸음 문구 키 | 문구 키 | couple(friend·lover·work) | 공용 4 + 면별 첫 질문 3(friend·lover·work) = **7** | 면은 파라미터 |
+| `{boardPair}` `{boardRole}` `{boardWatch}` | §4 순위 규칙의 1위 쌍 · 사람 · 주의 쌍 | 판단 | board | `{boardPair}` 1 · `{boardRole}` 2(주는 쪽·받는 쪽) · `{boardWatch}` 2(있다·없다) = **5** | 보드 3 렌즈 |
+| `{p1}`…`{p5}` | 방 구성원 이름(입력 · 표현) | 입력 | board | ⛔0 — 이름은 입력이지 문구가 아니다 = **0** | 6인 이상은 미지 |
+| ★`{daeun}` | `flow.daeun.current.pillar` + `current.favor.band` · `currentReason` | 사실+판단 | today | `current.favor.band` 5 + `currentReason` 3 = **8** | **RC15 신설(44)** · 만세력 4d 안 「지금 흐름」 한 줄 · `gender null` → 방향 둘 = 두 줄 + `{precisionNote}` · `before-first` → 「아직 첫 대운 전」 |
 
-**44 전부 묶였다**(RC15 5판 뒤 `{daeun}` 신설 · `면` 열 = `0209 §6-⑥` ⓑ · `all` = 오늘·궁합·보드 공통 · `couple(…)` = 궁합 계열 넷) — 묶이지 않은 슬롯 0 · 필드인데 슬롯 없는 것: `judgment.strength.score`(숫자 · 안 보인다 — 맞다) · `flow.daeun`(★**대운 걸음이 없다** — RC13 은 대운 전에 그려졌다 · B-2 에서 「만세력 펼치기」 뒤 한 줄로 붙일지 · 새 걸음은 아니다 · 미지 등재).
+### 2-a. ★조건 축 규약 (`0213 §7-1` ⓐ · 이 표가 예산의 정본)
+
+「한 문장을 써야 하는 자리」를 세는 법. **자는 이 규약만 읽고 추론하지 않는다**(`?` 0 이어야 한다).
+
+1. **갈래 = 그 슬롯이 실제로 갈리는 값의 수**다. 위 표 `조건 축` 칸의 곱이 그 슬롯의 예산이고, 칸에 없는 축은 **없는 것**이다(더 곱하지 마라).
+2. ★**면은 곱하지 않는다** — 면은 파라미터이고(§1 ★) 문구는 공유한다. 면마다 갈라야 하는 슬롯은 **이름이 그렇게 생겼다**(`{q_friend1}`·`{q_couple1..4}`). ⇒ `면` 열은 **어디에 뜨나**이지 갈래가 아니다.
+3. **`all` = 오늘·궁합·보드 셋의 이름**이지 수가 아니다(`0213 §2` 의 6 vs 3 · 이 줄이 답이다 — **곱하지 않으므로 둘 다 아니다**).
+4. **한 값이 두 자리에 나오면 한 번만 센다** — `{cardName}` 은 타로 176 갈래에 있고 걸음 갈래에서는 0. `{interp}` 의 걸음 ③ 도 타로 쪽.
+5. **밴드 갈래**: `favor` **5** · `strength` **4**(`uncertain` 포함) · `agree` **3** · 관계 방향 **3**(좋음·보통·걸림) · `currentReason` **3**.
+6. 자리값(이름·간지·수)은 문구가 아니다 — **0**(`{p1..5}`).
+
+⇒ 위 표 합 = **걸음 슬롯 예산**(자가 다시 센다 · 감독 예상 190~210). 규약을 고치면 예산이 움직인다 — 그때는 `REASON` 없이 **이 절을 먼저** 고친다.
+
+**44 전부 묶였다**(RC15 5판 뒤 `{daeun}` 신설 · `면` 열 = `0209 §6-⑥` ⓑ · `all` = 오늘·궁합·보드 **이름 셋**(§2-a 규약 3) · `couple(…)` = 궁합 계열 넷) — 묶이지 않은 슬롯 0 · 필드인데 슬롯 없는 것: `judgment.strength.score`(숫자 · 안 보인다 — 맞다) · `flow.daeun`(★**대운 걸음이 없다** — RC13 은 대운 전에 그려졌다 · B-2 에서 「만세력 펼치기」 뒤 한 줄로 붙일지 · 새 걸음은 아니다 · 미지 등재).
 
 ## 2-b. ★반대 방향 — 화면 → 슬롯 (`0199 §2` · 표는 두 방향이다)
 
@@ -80,22 +93,23 @@
 
 리포트 면은 **걸음 0 · 액션 0 · 도구 0**(§2-b)이라 걸음 슬롯 44 를 쓰지 않는다. 층을 **순서대로 펼치는** 자리만 있고, 이름은 층 이름을 따른다(11장 §1 · 08장 §6·§7).
 
-| 슬롯 | 출처 층 | 종류 | 비고 |
-|---|---|---|---|
-| `{r_head}` | `input.birthDate` + `when` | 사실 | 리포트 머리 · 이름은 표현(트레이스 밖) |
-| `{r_input}` | `input` + `confidence` | 사실+미지 | 무엇을 받았나 · 「모른다고 한 것」을 그대로 |
-| `{r_calendar}` | `calendar.pillars` + `termYear` + `anchor` | ★사실 | 네 기둥 · 절기월 · 규약 표지 · 時柱 없으면 빈 자리 |
-| `{r_natal}` | `natal`(일간 · `elements` · `tenGods` · `twelveStages` · `hidden`) | 사실 | RC15 미지 ④ 의 자리 — 일간·십성은 **여기** |
-| `{r_judgment}` | `judgment.strength` + `yongshin{method, why}` | ★판단 | 밴드 · 용신 체계 이름 · `why` 구조 · `uncertain` 이면 그 말을 한다 |
-| `{r_flow}` | `flow.daeun.current` · `year` · `month` · `day` | 운 | 네 줄 · `currentReason` 있으면 그 줄에 |
-| `{r_today}` | `today.favor` + `context[]` | 판단 | 합산 0 을 문장에서도 지킨다(배경은 배경으로) |
-| `{r_tarot}` | `tarot.positions[]` + `combos[]` | 사실+판단 | 없으면 **섹션째 없다**(빈 섹션 0) |
-| `{r_final}` | `final{sajuBand, tarotSignal, agree}` | 판단(제6조) | 한 문장 · 궁합이면 `{a,b}` 둘 |
-| `{r_relation}` | `relation` + `pairScore.why` | 판단 | ★궁합 리포트에만 · 두 사람 층 아래(RC15 5f) |
-| `{r_precision}` | 각 층 `precision` + `input.confidence` | 미지 | 층마다 흩어진 것을 **한 번** 모은다 — ⛔결과를 바꾸는 층만(03장 §4) |
-| `{r_pin}` | `engineVersion` + 저장 시각(15장 §0) | 운영 | 「이 리포트는 그때의 계산입니다」 자리 · 재렌더의 근거 |
+| 슬롯 | 출처 층 | 종류 | ★조건 축(갈래) | 비고 |
+|---|---|---|---|---|
+| `{r_head}` | `input.birthDate` + `when` | 사실 | 머리 한 줄 = **1** | 리포트 머리 · 이름은 표현(트레이스 밖) |
+| `{r_input}` | `input` + `confidence` | 사실+미지 | 받은 것 나열 · 미지는 `{r_precision}` 이 맡는다 = **1** | 무엇을 받았나 · 「모른다고 한 것」을 그대로 |
+| `{r_calendar}` | `calendar.pillars` + `termYear` + `anchor` | ★사실 | 시주 있음·없음 = **2** | 네 기둥 · 절기월 · 규약 표지 · 時柱 없으면 빈 자리 |
+| `{r_natal}` | `natal`(일간 · `elements` · `tenGods` · `twelveStages` · `hidden`) | 사실 | 일간·오행·십성 나열 = **1** | RC15 미지 ④ 의 자리 — 일간·십성은 **여기** |
+| `{r_judgment}` | `judgment.strength` + `yongshin{method, why}` | ★판단 | `method` 4 + `uncertain` 1 = **5** | 밴드 · 용신 체계 이름 · `why` 구조 · `uncertain` 이면 그 말을 한다 |
+| `{r_flow}` | `flow.daeun.current` · `year` · `month` · `day` | 운 | 네 줄(대운·세운·월운·일진) = **4** | 네 줄 · `currentReason` 있으면 그 줄에 |
+| `{r_today}` | `today.favor` + `context[]` | 판단 | favor 밴드 = **5** | 합산 0 을 문장에서도 지킨다(배경은 배경으로) |
+| `{r_tarot}` | `tarot.positions[]` + `combos[]` | 사실+판단 | 없으면 섹션째 없다 = **1** | 없으면 **섹션째 없다**(빈 섹션 0) |
+| `{r_final}` | `final{sajuBand, tarotSignal, agree}` | 판단(제6조) | `agree` = **3** | 한 문장 · 궁합이면 `{a,b}` 둘 |
+| `{r_relation}` | `relation` + `pairScore.why` | 판단 | 관계 방향 3단 = **3** | ★궁합 리포트에만 · 두 사람 층 아래(RC15 5f) |
+| `{r_precision}` | 각 층 `precision` + `input.confidence` | 미지 | 미지 5(§2-a 규약 5) = **5** | 층마다 흩어진 것을 **한 번** 모은다 — ⛔결과를 바꾸는 층만(03장 §4) |
+| `{r_pin}` | `engineVersion` + 저장 시각(15장 §0) | 운영 | 핀 있음 · 구 레코드 = **2** | 「이 리포트는 그때의 계산입니다」 자리 · 재렌더의 근거 |
 
 ★**리포트는 재렌더다**(15장 §0 v2) — 이 슬롯들은 **저장된 트레이스**를 읽는다. 저장 당시 없던 층(`tarot`·`final`)은 **섹션이 없다**(나중 엔진으로 채우지 않는다 · `0211` 어댑터가 「없는 것」을 잠근 그 원리).
+합 = **33**(§2-a 규약 그대로 · 자가 다시 센다).
 ⛔`{r_*}` 에 **점수 숫자 0**(`{score}` 와 같은 규율) · 걸음 슬롯 이름 재사용 0(같은 값을 두 이름으로 부르면 대조가 깨진다).
 
 ## 3. 도구 선택 (헌법 5-c 규칙 2 · 결정론 · 저장)
@@ -103,6 +117,7 @@
 ```
 instrument = pick(today.favor.band, today.context, dayIndex(when))
 ```
+- ★**도구 id 넷**(`0213 §3` — 09장에 없어 자가 자리값을 썼다 · 여기가 정본): **`dice`**(주사위) · **`pendulum`**(펜듈럼) · **`crystal`**(수정구) · **`almanac`**(만세력). `plan.instrument.id` 와 `{q_*}` 슬롯 이름이 이 넷을 쓴다(`{q_pend}`·`{q_crystal}`·`{q_almanac}` 은 기존 이름 유지 · 주사위 질문은 `{q1..3}` 안).
 - 후보표(의미 → 도구): `flow.day` 가 이동·변화 신호(favor 절대값 ≥ 2) → **주사위** · `today.favor.band` 가 「조심/순조」 경계(값 ±1) → **펜듈럼**(예/아니오가 뜻이 있는 날) · `today.context` 에 `daeun`/`year` 가 `day` 와 부호 반대(0193: 36.9%) → **수정구**(「숨은 신호」가 실제로 있는 날) · 첫 방문·`input.confidence.birthTime = unknown` → **만세력**(신뢰 장치 + 時柱 빈 자리 보여 주기).
 - 후보가 둘 이상이면 **rotation**: `dayIndex(when) mod 후보수` — 날짜 결정론 · 같은 날 같은 도구 · 시드 아님(제5조 · 5-c 규칙 2).
 - `plan.instrument.why = { candidates[], rule, picked }` → 트레이스 밖 `plan` 에 남는다(11장 §6 · 액션 상태는 10장).
