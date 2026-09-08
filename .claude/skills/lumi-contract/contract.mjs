@@ -99,6 +99,9 @@ const BANDS = ["good", "mid", "caution"];
 const PERSONAS = ["office", "student", "general"];
 const KINDS = ["bestMatch", "villain", "whoPays", "seating", "mvp", "leader", "game", "moodMaker", "breaker", "missionPair", "missionRole"];
 const TONES = ["positive", "spicy"];
+/* 셀이 어느 면에 서는가(`0204` 팩 축 · `0206` 조건 4-a). 표기 없는 셀 = `board` 기본값이라
+   OPTIONAL 이고, **적혀 있을 때만** 값을 본다(오타 셀이 조용히 2인 화면에서 사라지는 것을 막는다). */
+const SURFACES = ["pair", "board", "both"];
 const contentDir = join(ROOT, "content");
 const locales = existsSync(contentDir)
   ? readdirSync(contentDir).filter((d) => statSync(join(contentDir, d)).isDirectory())
@@ -132,7 +135,7 @@ for (const locale of locales) {
   const chemistry = read("chemistry.json");
   if (chemistry) {
     checkArray(locale, "chemistry.json", chemistry, ["id", "kind", "tone", "template"],
-      { kind: KINDS, tone: TONES });
+      { kind: KINDS, tone: TONES, surface: SURFACES });
     (Array.isArray(chemistry) ? chemistry : []).forEach((c, i) => {
       if (c.template !== undefined && !/\{A\}/.test(c.template))
         out.contentSchema.push(`content/${locale}/chemistry.json[${i}] template missing {A} substitution token`);
