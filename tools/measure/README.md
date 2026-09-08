@@ -42,6 +42,7 @@ tools/measure/<회차>-<이름>.mjs
 | `0206-trace-tarot.mjs` | 300명 × 500일 `agree` 분포 · `weight` 비 · `today` 바이트 동일 | `0207 §3` |
 | `0206-trace-dump.mjs` | 옛 엔진 대조용 트레이스 덤프(워크트리와 sha256 비교) | `0207 §3` |
 | `0206-judge-mutation.mjs` | T6 합류 잠금 뮤테이션 5(원본 고쳤다 되돌리고 sha 확인) | `0207 §3` |
+| `0208-worktree-residue.mjs` | 워크트리 잔여 — 등록 · 메타 · 디스크 셋을 따로 세어 고아를 낸다 | `0209 §0` |
 
 ⚠️★**표에 빠진 자가 있다** — `0198`·`0200`·`0202`·`0204` 회차의 자 **10개**(`0198-cell-map` ·
 `0198-chemline-map` · `0198-room-size` · `0198-golden-set` · `0200-pairline-shift` ·
@@ -65,3 +66,23 @@ node tools/measure/0196-trace-favor-dist.mjs --out=_workspace/0198
 ⚠️`0194-band-snapshot.mjs` 는 **`pre`/`post` 를 인자로 받는 전후 대조기**다 —
 `pre` 는 **문턱을 바꾸기 전 트리**에서 돌려야 나온다(지금 트리에서 `pre` 를 돌리면 `post` 와 같은 값이 나온다).
 `git worktree add <경로> golden-pre-0194` 로 옛 트리를 띄워서 돌린다.
+
+## ★워크트리 절차 — **끝에 「잔여 0」을 확인한다** (`0208` 조건 0)
+
+```
+git worktree add --detach C:/tmp/lumi-<슬러그> <태그>     # 띄운다
+… 자를 돌린다 …
+git worktree remove --force C:/tmp/lumi-<슬러그>          # 지운다
+rm -rf C:/tmp/lumi-<슬러그> .git/worktrees/lumi-<슬러그>  # ★남으면 직접 지운다(아래)
+node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 0 · 목록 일치 YES」
+```
+
+⚠️★**`git worktree prune` 은 이 기계에서 메타를 못 지운다** — `failed to delete
+'.git/worktrees/<이름>': Permission denied` 가 **비어 있는 디렉터리에서도** 난다(실측 `0208`:
+빈 디렉터리로 만들어 놓고 다시 돌려도 같은 오류). 같은 경로에 **`rm -rf` 는 성공한다** ⇒
+막고 있는 것은 파일 시스템 권한이 아니라 **git 의 삭제 경로**다. 그래서 절차가 `rm -rf` 를 쓴다.
+
+⚠️`worktree remove` 가 「Permission denied」로 반쯤 성공하는 일이 있다 — **등록은 지워지고
+폴더·메타가 남는다.** 그래서 `git worktree list` 만 보면 **깨끗해 보인다**(`0207` 이 그렇게 보고했다).
+위 자는 **등록 · 메타 · 디스크 셋을 따로** 세어 차집합을 낸다 — 하나만 보면 딴 쪽이 안 보인다.
+실측(`0208` 정리 전): 등록 1 · 메타 12(고아 **11**) · 디스크 11(고아 **10**).
