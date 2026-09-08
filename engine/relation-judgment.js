@@ -82,6 +82,57 @@ export function relationJudgment(a, b, opts = {}) {
   };
 }
 
+/* ══ 하위호환 어댑터 — **저장된 트레이스**를 읽는다 (`0210` 조건 1) ════════════
+ *
+ * ★**왜 필요한가** — 15장 §0 v2 가 「핀은 **답**(트레이스 JSON)을 얼린다」로 갔다. 그러면 언젠가
+ *   **옛 트레이스를 오늘 엔진이 읽는 날**이 온다(재열람 · 방 핀 · 골든). 그때 옛 층에 없는 필드
+ *   (`flow.daeun.currentReason` = `0196` 신설 · `tarot`·`final` = `0206` 신설)가 있어도
+ *   **관계는 같은 값이 나와야** 한다.
+ *
+ * ⇒ 그 성질은 **이 어댑터가 읽는 자리가 좁다**는 데서 온다. 읽는 것은 **셋뿐**이다:
+ *     `natal.elements.counts` · `calendar.pillars`(개수 + `day`) · `judgment.yongshin`.
+ *   ⛔`flow`·`today`·`tarot`·`final`·`input` 은 **안 읽는다** — 그 층이 늘어나거나 줄어도 관계는 안 움직인다.
+ *   그래서 「없는 필드로 던지지 않는다」가 **예외 처리**가 아니라 **구조**다(안 보니까 못 던진다).
+ *
+ * ⚠️ 다만 **정말로 필요한 것이 없으면 던진다** — 폴백으로 채우면 조용한 오답이 된다(「모르면 터진다」).
+ */
+
+/** 트레이스 `calendar.pillars` 는 시주가 없으면 **키 자체가 없다**(빈 칸을 안 채운다 · 11장 §2). */
+const PILLAR_KEYS = Object.freeze(['year', 'month', 'day', 'hour']);
+
+/**
+ * 저장된 트레이스 → `relationJudgment` 이 받는 모양(`{natal, judgment}`).
+ *
+ * @param {object} trace 11장 트레이스(층 여섯 · **옛 판본도 된다**)
+ * @returns {{natal:{counts:object, pillarCount:number, pillars:{day:number[]}}, judgment:object|null}}
+ */
+export function personFromTrace(trace) {
+  if (!trace || !trace.calendar || !trace.natal) throw new TypeError('personFromTrace: not a trace');
+  const p = trace.calendar.pillars;
+  if (!p || !p.day) throw new TypeError('personFromTrace: `calendar.pillars.day` is required');
+  const counts = trace.natal.elements && trace.natal.elements.counts;
+  if (!counts) throw new TypeError('personFromTrace: `natal.elements.counts` is required');
+  return {
+    natal: {
+      counts,
+      // 3주냐 4주냐는 **키가 있는지**로 정해진다 — 옛 판본도 같은 규약이라 그대로 센다.
+      pillarCount: PILLAR_KEYS.filter((k) => p[k]).length,
+      pillars: { day: [p.day.stem, p.day.branch] },
+    },
+    // ⛔밴드가 `uncertain` 이면 용신이 **없다**(05장 §6) — `null` 을 그대로 넘긴다(0 으로 안 채운다).
+    judgment: trace.judgment ? trace.judgment.yongshin : null,
+  };
+}
+
+/**
+ * 저장된 트레이스 **둘**로 관계를 낸다 — `judgePair` 가 원국을 다시 계산하는 것과 **같은 값**이어야 한다.
+ * @param {object} ta @param {object} tb
+ * @param {{date?:string, context?:string}} [opts]
+ */
+export function relationFromTraces(ta, tb, opts = {}) {
+  return relationJudgment(personFromTrace(ta), personFromTrace(tb), opts);
+}
+
 /* ══ 2급 점수 — 07장 §4(감독 채택 ⓒ · `0196` 조건 2) ═════════════════════ */
 
 /**
