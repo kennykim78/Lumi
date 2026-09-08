@@ -78,15 +78,46 @@ if (baseLocale) {
 // ---- 2. t() usages across web/ + public/ ------------------------------
 const codeFiles = ["web", "public"].flatMap((d) => walk(join(ROOT, d))).filter((f) => /\.(jsx?|tsx?|html)$/.test(f));
 const T_RE = /\bt\(\s*['"`]([^'"`]+)['"`]/g;
+/* ★★**키 맵도 사용처다**(2026-09-08 · 지시 `0210` 조건 3-a).
+ *
+ * 실사고(`0209 §6-②`): `reportPreview()` 를 지우자 `report.section.summary`·`strengths`·`frictions`
+ * 셋이 **orphan 으로 잡혔다**. 그런데 셋은 `REPORT_SECTION_KEY` **맵 값**으로 **살아 있었다** —
+ * 추출기가 `t('…')` **리터럴만** 세기 때문이다. ★**검사의 관측 대상이 재려는 것보다 좁았다.**
+ *
+ * ⇒ **손 등재를 만들지 않는다**(맵 이름을 적어 두면 다음 맵에서 또 같은 일이 난다).
+ *   구조로 잡는다: **중첩 없는 객체 리터럴**의 값이 **전부 정의된 i18n 키**면 그 값들을 사용처로 센다.
+ *   「전부」가 잣대다 — 하나라도 키가 아니면 그건 키 맵이 아니라 딴 것이다(오탐 차단).
+ *
+ * ⚠️**이 잣대가 못 보는 것**(적어 둔다): 중첩된 맵 · 배열로 든 키 목록 · 변수로 조립하는 키 ·
+ *   `web/`·`public/` 밖. 그리고 ★**맵이 살아 있는지는 안 본다** — 죽은 함수 안의 맵도 사용처로 센다
+ *   (도달성은 다른 축이다 · `0204` 가 그 축을 손으로 셌다). */
+const MAP_BODY_RE = /=\s*(?:Object\.freeze\()?\{([^{}]*)\}/g;
+const MAP_PAIR_RE = /(?:^|[,{\s])(?:[A-Za-z_$][\w$]*|['"][^'"]+['"])\s*:\s*['"]([A-Za-z][\w]*(?:\.[\w]+)+)['"]/g;
 const usedKeys = new Set();
+const mapKeys = new Set();
 let dynamicUses = 0;
+let keyMaps = 0;
 for (const f of codeFiles) {
   const src = readFileSync(f, "utf8");
   let m;
   while ((m = T_RE.exec(src))) usedKeys.add(m[1]);
   dynamicUses += (src.match(/\bt\(\s*`[^`]*\$\{/g) || []).length; // t(`a.${x}`) — can't resolve
+  let b;
+  while ((b = MAP_BODY_RE.exec(src))) {
+    const vals = [];
+    let p;
+    MAP_PAIR_RE.lastIndex = 0;
+    while ((p = MAP_PAIR_RE.exec(b[1]))) vals.push(p[1]);
+    // 값이 하나도 없으면 맵이 아니고, 하나라도 키가 아니면 키 맵이 아니다.
+    if (!vals.length) continue;
+    if (!vals.every((v) => baseKeys.has(v))) continue;
+    keyMaps += 1;
+    for (const v of vals) mapKeys.add(v);
+  }
 }
+for (const k of mapKeys) usedKeys.add(k);
 if (dynamicUses) out.notes.push(`${dynamicUses} dynamic t(\`...\`) call(s) not statically checkable`);
+if (keyMaps) out.notes.push(`${keyMaps} key-map literal(s) counted as usage (${mapKeys.size} key(s)) — nested maps / arrays / built keys still unseen`);
 
 if (baseLocale) {
   for (const k of usedKeys) if (!baseKeys.has(k)) out.usedUndefined.push(k);
