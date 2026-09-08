@@ -35,6 +35,20 @@ tools/measure/<회차>-<이름>.mjs
 | `0196-pin-size.mjs` | 트레이스 저장 용량(한 사람 · 쌍 · 5 MB 환산) | `0197 §2` |
 | `0196-trace-favor-dist.mjs` | `today.favor`·`daeun.current` 분포 · 결정론 · 난수 0 | `0195 §2` · `0197 §3` |
 | `0196-relation-score-candidates.mjs` | 2급 점수 후보 넷 · 채택본 `pairScore` 대조 | `0195 §5` · `0197 §4` |
+| `0206-ontology-check.mjs` | 타로 T0 22행 검산(빈칸·7/5/5/5·12/10·키 176·옛 팩 id 1:1) | `0207 §1` |
+| `0206-ontology-mutation.mjs` | T0 잠금 뮤테이션 6 + **기준선 대조** | `0207 §1` |
+| `0206-spread-measure.mjs` | 231 쌍 × 순서 2 미판정 0 · 원소 신호 구조값 · 정역 비율 | `0207 §2` |
+| `0206-spread-mutation.mjs` | T1·T2·T3 잠금 뮤테이션 7 + 기준선 | `0207 §2` |
+| `0206-trace-tarot.mjs` | 300명 × 500일 `agree` 분포 · `weight` 비 · `today` 바이트 동일 | `0207 §3` |
+| `0206-trace-dump.mjs` | 옛 엔진 대조용 트레이스 덤프(워크트리와 sha256 비교) | `0207 §3` |
+| `0206-judge-mutation.mjs` | T6 합류 잠금 뮤테이션 5(원본 고쳤다 되돌리고 sha 확인) | `0207 §3` |
+
+⚠️★**표에 빠진 자가 있다** — `0198`·`0200`·`0202`·`0204` 회차의 자 **10개**(`0198-cell-map` ·
+`0198-chemline-map` · `0198-room-size` · `0198-golden-set` · `0200-pairline-shift` ·
+`0200-room-from-stored` · `0200-cell-map` · `0202-paid-gates` · `0204-pairline-surface` ·
+`0204-paid-keys`)는 **파일은 있는데 이 표에 행이 없다**. 이 표는 「자가 어디 있나」의 색인인데
+**한 방향으로만** 적혀 있어서 그동안 안 보였다(같은 형태의 사고: `comp-coverage-matrix`).
+지금 채우지 않는 이유는 **설명을 지어내지 않기 위해서**다 — 각 자의 헤더를 읽고 옮겨 적는 회차가 필요하다.
 
 ⚠️**옛 보고의 경로 인용은 옮기기 전 것이다** — `0193`~`0197` 은 `tools/<이름>.mjs` 또는
 `_workspace/<회차>/<이름>.mjs` 로 적었다. 위 표가 그 매핑이다. **옛 보고 파일은 고치지 않는다**(읽힌 문서는 불변).
