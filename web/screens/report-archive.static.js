@@ -2,7 +2,7 @@
 //   (라인 범위는 적지 않는다 — 라이브가 커질 때마다 썩어 다음 오독의 근거가 된다.)
 export function reportArchiveStaticHtml() {
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
-        <div style="padding:32px 24px 4px;display:flex;align-items:center;justify-content:space-between;"><span style="font-size:24px;color:var(--color-text-muted);line-height:1;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">구매한 리포트</span><span style="font-size:13px;color:var(--color-primary);font-weight:600;">공유</span></div>
+        <div style="padding:32px 24px 4px;display:flex;align-items:center;justify-content:space-between;"><span style="font-size:24px;color:var(--color-text-muted);line-height:1;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">내 리포트</span><span style="font-size:13px;color:var(--color-primary);font-weight:600;">공유</span></div>
         <div style="padding:14px 24px 26px;display:flex;flex-direction:column;gap:14px;">
           <!-- RC3-3 진입 카테고리 렌즈 콜아웃 · TL;DR 히어로 위 · 본문 15섹션과 별개 층 · 렌즈 문구 없는 로케일에서는 배지 포함 블록 전체 미표시 -->
           <div style="background:var(--report-lens-bg);border:1px solid var(--report-lens-border);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;">

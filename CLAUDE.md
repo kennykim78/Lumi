@@ -15,6 +15,10 @@
 - **디자인 단일 진실원:** `.Lumi_doc/design.md` — 모든 색/타입/간격/컴포넌트 토큰. **모든 UI 작업은 여기에만.** 토큰은 `public/assets`(CSS 변수/토큰 모듈)에 정의하고 전 UI가 참조(인라인 hex 금지). 국가 리스킨은 `locale/{country}` theme.
 - 참고: `.Lumi_doc/lumi-plan-v1.md`·`fortune-app-spec.md`·`lumi-direction-v3-relationship.md`·경쟁조사.
 
+### ★정본 갈래 (감독 문장 · 지시 `0210` §3 그대로 · 2026-09-08)
+
+> **정본은 대상별로 갈린다.** ① v1·v2 **화면 레이아웃·카피** = 디자인 정본 `.dc.html`(`_comp-import/live-*.dc.html` · 코드만 고치면 다음 재임포트가 되돌린다 · 재임포트는 코드 트랙이 DesignSync 읽기로 혼자 한다) ② **공유 넷**(슬롯 43 · 걸음 순서 · 트레이스 층 이름 · 컴포넌트 8종) = 저장소 `design-system/` 번들(09·11장 표 + 컴프에서 `tools/ds-bundle.mjs` 로 기계 생성 · 손 편집 0 · DS 프로젝트 「Lumi v2 Design System」 `dba33a4b-1a42-41d2-9366-863063cb5683` 에 push · 디자인은 카드를 읽는다 · `qa ds bundle` 이 표↔번들 동일을 강제) ③ **어휘** = Brand Bible §4 + i18n(불변). 「컴프가 마스터」는 ①에만 참이다. **코드는 디자인을 만들지 않는다**(Kenny 2026-09-08) — 코드 산출은 정본에서 추출·생성만, 임의 디자인은 미일치 결함이다.
+
 ## 불변 원칙 6가지 (모든 커밋에서 위반 금지)
 
 1. **엔진은 국가·로케일 무관 + 포터블 JS.** 콘텐츠 텍스트·PHP 의존성·DOM을 엔진(`engine/`)에 넣지 않는다. 구조(domain/band/persona/element/relation)만. (RN 무손실 포팅 전제)

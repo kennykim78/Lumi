@@ -20,7 +20,7 @@ export function curiousResultStaticHtml() {
           <!-- 카드 3장 고정 · 시각화 없음 (1d 도넛과 다른 가벼운 밀도) -->
           <!-- 블록 1 · 오늘 온도 -->
           <div style="background:var(--color-surface-sunken);border-radius:18px;padding:18px;">
-            <div style="font-size:12px;color:var(--color-text-faint);font-weight:600;margin-bottom:8px;">오늘 온도</div>
+            <div style="font-size:12px;color:var(--color-text-faint);font-weight:600;margin-bottom:8px;">오늘 이 사람</div>
             <div style="font-size:15px;line-height:1.6;">지금 민수님은 <b style="font-weight:600;">잔잔하게 흐르는 하루</b>예요. 큰 기복 없이 차분하게 채워가는 결이에요.</div>
           </div>
           <!-- 블록 2 · 오늘 컨디션 -->

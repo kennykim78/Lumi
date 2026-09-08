@@ -80,19 +80,23 @@ export function expandSlots(cell) {
 }
 
 /**
- * 슬롯의 **면** — ⛔추론 금지. 이름이나 비고에 면이 **글자로** 있을 때만 채운다.
- * @returns {string} 면 이름들(공백 구분) 또는 `—`
+ * 슬롯의 **면** — ★09장 §2 에 **`면` 열이 생겼다**(`0210` 판정 ③ ⓑ). 그 칸을 **그대로 읽는다**.
+ *
+ * ⚠️★앞 판(`0208`)은 이 열이 없어서 **이름·비고에서 읽히는 것만** 채우고 나머지를 `—` 로 뒀다(18/43).
+ *   그건 추론을 피한 것이지 옳은 값이 아니었다 — 이제 **원본이 말해 주므로 추론이 아예 없다.**
+ * ⛔칸이 비면 `—` 다(지어내지 않는다).
+ * @param {string} faceCell 09장 §2 표의 `면` 칸
  */
-export function faceOfSlot(name, note) {
-  const hit = [];
-  const table = [
-    ['couple', '궁합'], ['friend', '친구'], ['lover', '연인'], ['work', '직장'],
-    ['board', '보드'], ['pend', '오늘'], ['crystal', '오늘'], ['almanac', '오늘'],
-  ];
-  for (const [token, face] of table) if (name.includes(token)) hit.push(face);
-  if (/궁합 4걸음/.test(note)) hit.push('궁합');
-  if (/보드 3 렌즈/.test(note)) hit.push('보드');
-  return hit.length ? [...new Set(hit)].join(' · ') : '—';
+export function faceOfSlot(faceCell) {
+  const v = String(faceCell || '').trim();
+  return v || '—';
+}
+
+/** 표 밑의 「**NN 전부 묶였다**」 선언 — **센 수와 맞대 본다**(선언 ↔ 실측 두 방향). */
+export function declaredSlots(md) {
+  const m = md.match(/\*\*(\d+)\s*전부 묶였다\*\*/);
+  if (!m) throw new Error('ds-bundle: 09장 §2 의 「NN 전부 묶였다」 선언을 못 찾았다');
+  return Number(m[1]);
 }
 
 /* ── 컴포넌트 8종 — v2 컴프에서 기계 추출 ─────────────────────────────── */
@@ -154,25 +158,28 @@ export function buildBundle() {
   const md08 = read('.Lumi_doc', 'spec-v2', '08-tarot-situation-model.md');
   const comp = read('_comp-import', 'live-Lumi-v2.dc.html');
   const files = [];
-  const stats = { slots: 0, faceKnown: 0, steps: 0, components: 0, componentsMissing: 0 };
+  const stats = { slots: 0, slotsDeclared: 0, faceKnown: 0, steps: 0, components: 0, componentsMissing: 0 };
 
   /* ① Slots — 09장 §2 표 그대로 + 펼친 슬롯 이름 + (읽히는 것만) 면 */
-  const t2 = mdTable(md09, '## 2. 슬롯 43');
+  /* ⚠️★절 제목의 수(「슬롯 43」)는 **낡을 수 있다** — RC15 가 `{daeun}` 을 더해 44 가 됐는데
+   *   제목은 43 그대로였다(실측 `0210`). ⇒ 제목이 아니라 **표를 세고**, 표 밑의 **선언**과 맞대 본다. */
+  const t2 = mdTable(md09, '## 2. 슬롯');
+  stats.slotsDeclared = declaredSlots(md09);
   const slotRows = [];
   for (const r of t2.body) {
     const names = expandSlots(r[0]);
     stats.slots += names.length;
     for (const n of names) {
-      const face = faceOfSlot(n, r[3] || '');
+      const face = faceOfSlot(r[3]);
       if (face !== '—') stats.faceKnown += 1;
-      slotRows.push([n, r[1], r[2], face, r[3] || '']);
+      slotRows.push([n, r[1], r[2], face, r[4] || '']);
     }
   }
   files.push({
     path: 'slots/slots.html',
     body: page('Slots', `슬롯 ${stats.slots}`,
-      `09장 §2 「슬롯 ↔ 트레이스 필드」 표에서 기계 추출. 면 칸은 09장 §2 에 없어 이름·비고에서 읽히는 것만 채웠고(${stats.faceKnown}/${stats.slots}) 나머지는 — 입니다.`,
-      table(['슬롯', '출처 필드', '종류', '면(읽힌 것만)', '비고'], slotRows)),
+      `09장 §2 「슬롯 ↔ 트레이스 필드」 표에서 기계 추출(면 칸 포함 · 선언 ${stats.slotsDeclared} ↔ 실측 ${stats.slots} · 면 ${stats.faceKnown}/${stats.slots}).`,
+      table(['슬롯', '출처 필드', '종류', '면', '비고'], slotRows)),
   });
 
   /* ② Steps — 09장 §1 걸음 뼈대. 면 칸이 빈 행은 **바로 위 면에 이어진다**(md 표의 관례). */
@@ -239,7 +246,7 @@ export function buildBundle() {
     path: 'README.md',
     body: `# Lumi v2 Design System — 번들(생성물)\n\n> ${GENERATED}\n\n`
       + `- 카드 **${files.length}** · 그룹 ${GROUPS.join(' · ')}\n`
-      + `- 슬롯 **${stats.slots}** (면이 읽힌 것 ${stats.faceKnown}) · 걸음 카드 **${stats.steps}** · 컴포넌트 **${stats.components}** (추출 실패 ${stats.componentsMissing})\n`
+      + `- 슬롯 **${stats.slots}**(09장 §2 선언 ${stats.slotsDeclared} · 면 채워짐 ${stats.faceKnown}) · 걸음 카드 **${stats.steps}** · 컴포넌트 **${stats.components}**(추출 실패 ${stats.componentsMissing})\n`
       + '- 원본: `spec-v2/09`(§1·§2) · `spec-v2/11`(§1) · `spec-v2/08`(§6) · `_comp-import/live-Lumi-v2.dc.html`(turn-3)\n\n'
       + '⚠️**이 번들이 정본**입니다 — 디자인은 이 카드를 읽습니다. 09·11장이 바뀌면 `node tools/ds-bundle.mjs` 를 다시 돌리세요.\n\n'
       + '⚠️**안 보는 것**: 카드가 예쁜지 · 컴프와 픽셀이 같은지 · 09장 §2 에 없는 「면」을 채우는 것(읽히는 것만 채웁니다).\n',

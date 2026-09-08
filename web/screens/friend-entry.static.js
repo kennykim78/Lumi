@@ -14,7 +14,7 @@ export function friendEntryStaticHtml() {
           <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:24px;color:var(--color-text-muted);line-height:1;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">친구</span><span style="width:18px;"></span></div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:6px;">
             <span style="position:relative;width:66px;height:56px;flex:none;display:inline-block;">${CLOUD_SVG}</span>
-            <div style="text-align:center;"><h1 style="font-size:23px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">친구와의 케미</h1><div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">친구와 오늘 얼마나 잘 맞는지 함께 볼까요?</div></div>
+            <div style="text-align:center;"><h1 style="font-size:23px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">오늘 친구 케미</h1><div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">친구와 오늘 얼마나 잘 맞는지 함께 볼까요?</div></div>
           </div>
         </div>
         <div style="padding:20px 24px 26px;display:flex;flex-direction:column;gap:14px;">
