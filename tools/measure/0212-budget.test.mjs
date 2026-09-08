@@ -35,12 +35,17 @@ test('P2 — every skeleton value is the empty string (no placeholder sentences)
   assert.ok(n > 300, `키 ${n} — 파싱이 비면 위 단언이 공허하다`);
 });
 
-test('P3 — what is on disk equals what the generator makes', { skip: !existsSync(DIR) && '뼈대 미생성' }, () => {
-  for (const f of buildSkeleton().files) {
-    const p = join(DIR, f.path);
-    assert.ok(existsSync(p), `없다: ${f.path} — \`node tools/measure/0212-pack-skeleton.mjs\``);
-    assert.equal(readFileSync(p, 'utf8'), f.body, `낡았다: ${f.path}`);
-  }
+/* ★★2026-09-08(`0214`) — **디스크 대조를 여기서 뺐다.**
+ *   `content/ko/_v2/` 는 이제 `0214-pack-skeleton.mjs` 가 소유한다(09장이 조건 축을 선언해
+ *   예산이 403 → 371 로 바뀌었다). 이 파일은 **`0212` 판 자의 내부 일관성**만 잠근다 —
+ *   그 자와 그 수(403)는 `0213` 이 인용하므로 **고치지 않고 남긴다**(`0199 §6` 규율).
+ *   ⇒ 디스크 잠금은 `0214-budget.test.mjs Q5` 로 옮겼다. */
+test('P3 — this ruler still builds its own 403-key space (the disk is 0214 now)', () => {
+  const { files } = buildSkeleton();
+  assert.deepEqual(files.map((f) => f.path).sort(), ['README.md', 'report.json', 'step.json', 'tarot.json']);
+  assert.ok(existsSync(DIR), '뼈대 디렉터리 자체는 있어야 한다(주인이 0214 로 바뀌었을 뿐)');
+  assert.notEqual(readFileSync(join(DIR, 'step.json'), 'utf8'), files.find((f) => f.path === 'step.json').body,
+    '디스크가 아직 0212 판이면 0214 재생성이 안 돈 것이다');
 });
 
 test('P4 — axis numbers come from engine constants, not from a typed-in number', () => {

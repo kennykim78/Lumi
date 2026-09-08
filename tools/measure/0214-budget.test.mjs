@@ -1,0 +1,92 @@
+/**
+ * 예산 v2 ↔ 뼈대 잠금 (`0214` 조건 1).
+ *
+ * ★**개수 단언을 쓰지 않는다**(세 번째 규율 · `0208`·`0210`·`0212` 에서 `count-locks` 가 세 번 물었다) —
+ *   잠그는 것은 **무엇을**이다: 행 목록 · 키 목록 · `?` 가 하나도 없다는 사실.
+ * ★안 보는 것: 갈래가 **옳은 수인가**(09장 §2·§2-a 가 정본 · 자는 읽고 검산만 한다) · 문장 품질 · vi.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { rowsOf, keysOf, declaredN, recheck, tarotSplit } from './0214-copy-budget.mjs';
+import { buildSkeleton, DIR } from './0214-pack-skeleton.mjs';
+
+test('Q1 — every row of 09 ch. §2 and §2-d declares its own N (no `?` left)', () => {
+  const { step, report } = rowsOf();
+  assert.deepEqual(step.filter((r) => r.n === null).map((r) => r.slots.join(' ')), [],
+    '09장 §2 에 `= **N**` 이 없는 행이 있다');
+  assert.deepEqual(report.filter((r) => r.n === null).map((r) => r.slots.join(' ')), [],
+    '09장 §2-d 에 `= **N**` 이 없는 행이 있다');
+  // and the rows really were parsed — an empty table would also satisfy the two above
+  assert.deepEqual(step.map((r) => r.slots[0]), [
+    '{signal0}', '{q1}', '{invite}', '{flow}', '{q_pend}', '{revealed}', '{pillar_y}',
+    '{position}', '{signal}', '{final}', '{score}', '{precisionNote}', '{attract}',
+    '{q_couple1}', '{boardPair}', '{p1}', '{daeun}',
+  ]);
+  assert.deepEqual(report.map((r) => r.slots[0]), [
+    '{r_head}', '{r_input}', '{r_calendar}', '{r_natal}', '{r_judgment}', '{r_flow}',
+    '{r_today}', '{r_tarot}', '{r_final}', '{r_relation}', '{r_precision}', '{r_pin}',
+  ]);
+});
+
+test('Q2 — the tool reads N, it does not multiply (and it rechecks what it can)', () => {
+  assert.equal(declaredN('`a` 5 × `b` 4 = **20**'), 20);
+  assert.equal(declaredN('말만 있고 수가 없다'), null, '`= **N**` 이 없으면 읽지 않는다');
+  // 곱셈 칸은 다시 곱해 본다
+  assert.deepEqual(recheck('`a` 5 × `b` 4(w·x·y·z) = **20**'), { factors: [5, 4], product: 20 });
+  // 합·서술은 검산 대상이 아니다 — 못 하는 것을 하는 척하지 않는다
+  assert.equal(recheck('공용 4 + 면별 3 = **7**'), null);
+  assert.equal(recheck('머리 한 줄 = **1**'), null);
+  // 실제 표에서 곱이 어긋난 칸은 없어야 한다(있으면 09장 산수가 틀린 것 — 고치지 말고 보고)
+  const { step, report } = rowsOf();
+  const bad = [...step, ...report].filter((r) => r.check && r.check.product !== r.n);
+  assert.deepEqual(bad.map((r) => `${r.slots.join(' ')} ${r.check.product}!==${r.n}`), []);
+  assert.ok([...step, ...report].some((r) => r.check), '검산한 칸이 0 이면 위 단언이 공허하다');
+});
+
+test('Q3 — the skeleton keys are exactly the budget places, row-scoped', () => {
+  const keys = keysOf();
+  assert.equal(new Set(keys).size, keys.length, '키가 겹친다');
+  // 이름 규칙: 걸음·리포트는 행 슬러그 + 자리번호 · 타로는 08장 키 꼴
+  for (const k of keys) {
+    // ⚠️행 슬러그에는 대문자가 있다(`position-cardName`) — 슬롯 이름을 그대로 쓰기 때문이다.
+    assert.match(k, /^(step|report)\.[A-Za-z0-9_-]+\.\d+$|^tarot\.[a-z_]+\.(up|rev)\.(core|love|work|self)$/, k);
+  }
+  // 행 하나를 값으로 든다 — `{signal0}` 은 09장이 20 이라 선언했다
+  const sig = keys.filter((k) => k.startsWith('step.signal0.'));
+  assert.deepEqual(sig, Array.from({ length: 20 }, (_, i) => `step.signal0.${i + 1}`));
+  // ⛔`{p1..5}` 는 0 이라 자리가 없다(이름은 입력이지 문구가 아니다 · §2-a 규약 6)
+  assert.deepEqual(keys.filter((k) => k.startsWith('step.p1-')), []);
+});
+
+test('Q4 — tarot keys carry only what must be written (ⓐ is a migration, not a write)', () => {
+  const t = tarotSplit();
+  const keys = keysOf().filter((k) => k.startsWith('tarot.'));
+  assert.equal(keys.length, t.b + t.c);
+  // ⓐ 인 `up.core`/`rev.core` 는 대부분 빠지고, ⓒ 여덟만 남는다
+  const cores = keys.filter((k) => k.endsWith('.core'));
+  assert.deepEqual(cores.sort(), [
+    'tarot.wheel.up.core', 'tarot.devil.rev.core', 'tarot.emperor.up.core', 'tarot.hermit.rev.core',
+    'tarot.justice.up.core', 'tarot.star.up.core', 'tarot.sun.up.core', 'tarot.temperance.up.core',
+  ].sort(), 'ⓒ 여덟만 core 자리로 남아야 한다');
+});
+
+test('Q5 — what is on disk equals what this generator makes, values all empty', { skip: !existsSync(DIR) && '뼈대 미생성' }, () => {
+  const { files } = buildSkeleton();
+  for (const f of files) {
+    const p = join(DIR, f.path);
+    assert.ok(existsSync(p), `없다: ${f.path} — \`node tools/measure/0214-pack-skeleton.mjs\``);
+    assert.equal(readFileSync(p, 'utf8'), f.body, `낡았다: ${f.path}`);
+    if (!f.path.endsWith('.json')) continue;
+    for (const [k, v] of Object.entries(JSON.parse(f.body))) assert.equal(v, '', `${k} 에 값이 들어 있다`);
+  }
+});
+
+test('Q6 — moving a declared N moves the budget (else Q1 proves nothing)', () => {
+  /* 뮤테이션: 선언을 손으로 바꿔 넣으면 자리 수가 따라 움직여야 한다.
+   * ⛔실제 09장을 고치지 않는다 — 파싱 함수에 **합성 입력**을 먹인다. */
+  assert.equal(declaredN('… = **20**'), 20);
+  assert.equal(declaredN('… = **21**'), 21);
+  assert.notEqual(declaredN('… = **20**'), declaredN('… = **21**'));
+});
