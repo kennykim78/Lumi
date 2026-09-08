@@ -1,0 +1,26 @@
+<!-- @dsCard group="Trace" -->
+<!-- 이 파일은 `tools/ds-bundle.mjs` 가 만든 **생성물**입니다 — 손으로 고치지 마세요(다음 생성에 지워집니다). -->
+<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:#FBFAF7;color:#2B2A28;padding:28px 30px;">
+  <div style="font-size:12px;font-weight:700;color:#5A6BC4;letter-spacing:0.04em;margin-bottom:8px;">Trace</div>
+  <h1 style="font-size:21px;font-weight:600;letter-spacing:-0.02em;margin:0 0 6px;">트레이스 층</h1>
+  <div style="font-size:13px;color:#6E6A63;line-height:1.6;margin-bottom:20px;">11장 §1(층 여섯 · 이름 고정) + 08장 §6(tarot) 에서 기계 추출. 층 이름을 바꾸면 09장 슬롯이 같이 움직입니다.</div>
+  <pre style="background:#F6F4EF;border:1px solid #E6E1D8;border-radius:10px;padding:14px 16px;font-size:12px;line-height:1.6;overflow:auto;">trace = {
+  input,      // 03 · 사용자가 준 것 + confidence
+  calendar,   // 02 · 사실 · 간지 · 절기 · 앵커(규약 표지)
+  natal,      // 04 · 사실 · 일간 · 십성 · 십이운성 · 지장간
+  judgment,   // 05 · 판단 · 신강약 · 용신 체계 · method
+  flow,       // 06 · 운 · day/month/year/daeun 각 {pillar, favor, precision?}
+  today,      // 06 §3 ⓐ · favor = flow.day.favor · context = [month, year, daeun] · method:'day-decides'
+  relation?   // 07 · judgePair 에서만 · {natal:{aToB,bToA}, directional:{aToB,bToA}, current:{a,b}, why}
+}</pre>
+  <div style="font-size:13px;color:#6E6A63;margin:18px 0 8px;font-weight:600;">08장 §6 — trace.tarot(선택이 있을 때만)</div>
+  <pre style="background:#F6F4EF;border:1px solid #E6E1D8;border-radius:10px;padding:14px 16px;font-size:12px;line-height:1.6;overflow:auto;">tarot = {
+  spread:   'today-3' | 'pair-2',
+  question: &lt;문구 키&gt;,                                  // 09장 {q3}
+  positions: [ { id:'now', card:{ id, number, act, element, polarity }, reversed, meaningKey, weight } , … ],
+  combos:    [ { between:['now','motion'], special?, element, direction, polarity } , … ],
+  method:   'rws-major-22',
+  picked:   { by:'user', at:&lt;ISO&gt; , locked:true }     // 5-b 첫 선택 고정 · 10장이 저장 · 두 번째 선택은 여기 못 들어온다
+}</pre>
+
+</div>
