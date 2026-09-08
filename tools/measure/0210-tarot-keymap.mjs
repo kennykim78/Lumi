@@ -86,9 +86,12 @@ export function audit(locale) {
   };
 }
 
-const say = (k, v) => console.log(`${k.padEnd(26)} ${v}`);
+/* ★CLI 블록은 **직접 실행할 때만** 돈다 — `0212-copy-budget` 이 `CONFIRMED_C` 를 수입하는데
+ *   그때 이 출력이 같이 나오면 그 자의 산출이 오염된다(실측: 처음에 그렇게 났다). */
+const IS_MAIN = Boolean(process.argv[1] && process.argv[1].endsWith('0210-tarot-keymap.mjs'));
+const say = (k, v) => { if (IS_MAIN) console.log(`${k.padEnd(26)} ${v}`); };
 const fail = [];
-for (const locale of ['ko', 'vi']) {
+if (IS_MAIN) for (const locale of ['ko', 'vi']) {
   const a = audit(locale);
   console.log(`── ${locale} ────────────────────────────────────`);
   say('옛 셀', `${a.cells.length} = 카드 ${a.ids.length} × 칸 ${OLD_AXES.length}(${OLD_AXES.join(' · ')})`);
@@ -116,8 +119,8 @@ for (const locale of ['ko', 'vi']) {
   console.log('');
 }
 
-console.log('── ⓒ 확정 8(ko · 자가 뽑고 사람이 읽었다) ───────────');
-{
+if (IS_MAIN) {
+  console.log('── ⓒ 확정 8(ko · 자가 뽑고 사람이 읽었다) ───────────');
   const ko = audit('ko');
   const cand = new Set(ko.dayVerdict.map((c) => `${c.id}.${c.axis}`));
   for (const [id, axis, why] of CONFIRMED_C) {
@@ -130,6 +133,8 @@ console.log('── ⓒ 확정 8(ko · 자가 뽑고 사람이 읽었다) ──
   if (extra.length) fail.push(`자가 뽑았는데 확정에 없는 후보 ${extra.length}: ${extra.join(' ')}`);
   if (CONFIRMED_C.length !== cand.size) fail.push(`확정 ${CONFIRMED_C.length} !== 후보 ${cand.size}`);
 }
-console.log('');
-console.log(fail.length === 0 ? 'PASS' : `FAIL\n  - ${fail.join('\n  - ')}`);
-process.exit(fail.length === 0 ? 0 : 1);
+if (IS_MAIN) {
+  console.log('');
+  console.log(fail.length === 0 ? 'PASS' : `FAIL\n  - ${fail.join('\n  - ')}`);
+  process.exit(fail.length === 0 ? 0 : 1);
+}
