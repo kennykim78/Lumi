@@ -172,7 +172,10 @@ export function buildBundle() {
     for (const n of names) {
       const face = faceOfSlot(r[3]);
       if (face !== '—') stats.faceKnown += 1;
-      slotRows.push([n, r[1], r[2], face, r[4] || '']);
+      /* ⚠️★열이 늘면 **비고의 번호가 밀린다**(2026-09-08 `0214`: `조건 축` 열 신설로 4 → 5).
+       *   ⛔`조건 축` 은 **카드에 안 넣는다**(발주: 「축 열은 카드에 안 들어간다」) — 예산의 자리이지
+       *   디자인이 읽을 것이 아니다. ⇒ 머리글로 찾지 않고 **끝에서 센다**(비고는 늘 마지막 칸이다). */
+      slotRows.push([n, r[1], r[2], face, r[r.length - 1] || '']);
     }
   }
   files.push({
@@ -229,7 +232,8 @@ export function buildBundle() {
 
   /* ③-b Report — 09장 §2-d 의 `{r_*}` 12(리포트 면은 **걸음 0**이라 걸음 슬롯 44 를 안 쓴다) */
   const t2d = mdTable(md09, '## 2-d.');
-  const repRows = t2d.body.map((r) => [(r[0].match(/\{[^}]+\}/) || ['?'])[0], r[1], r[2], r[3] || '']);
+  // ⚠️여기도 같다 — `조건 축` 열이 끼어들어 비고가 밀렸다. **끝에서 센다.**
+  const repRows = t2d.body.map((r) => [(r[0].match(/\{[^}]+\}/) || ['?'])[0], r[1], r[2], r[r.length - 1] || '']);
   stats.reportSlots = repRows.length;
   files.push({
     path: 'report/slots.html',

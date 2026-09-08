@@ -10,8 +10,8 @@ seq:        0213
               ↳ `읽은시각` 채운 뒤 **7,842 B** · sha256 cbdb1aa9d7eb8d47a03a4abe… (`c667c7c` = `golden-pre-0212`)
 읽은장:       .Lumi_doc/spec-v2/10-action-state-and-seed.md **6,646 B**(신규) · 14-telemetry.md **5,909 B**(신규)
               ↳ 09-domain-experience-projection.md — §2 제목 **44** · **§2-d `{r_*}` 12** 신설 · 「슬롯의 정본은 이 표다」
-읽은스냅샷:    _comp-import/live-Yeona-Redesign.dc.html · sha256 5dd4de91912a14d6e109e4d8… (무접촉)
-              ↳ _comp-import/live-Lumi-v2.dc.html · sha256 1738c70a3e260205eedb098e… (무접촉)
+읽은스냅샷:    _comp-import/live-Yeona-Redesign.dc.html · **456,840 B** · sha256 5dd4de91912a14d6e109e4d8… (무접촉)
+              ↳ _comp-import/live-Lumi-v2.dc.html · **279,036 B** · sha256 1738c70a3e260205eedb098e… (무접촉)
 ---
 
 # 보고 0213 — **예산은 403 이다 (그리고 못 세는 자리가 37 이다)**
