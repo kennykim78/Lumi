@@ -33,26 +33,26 @@
 
 ## 2. 슬롯 43 ↔ 트레이스 필드
 
-| 슬롯 | 출처 필드 | 종류 | 비고 |
-|---|---|---|---|
-| `{signal0}` | `today.favor.band` + `judgment.strength.band` | 판단 → 문구 키 | 화면 소유 · 액션 0 |
-| `{q1}` `{q2}` `{q3}` | 걸음 번호 + `face` | 문구 키 | 엔진이 **상태에 따라 고르는** 질문(5-c 규칙 5) |
-| `{invite}` `{instrument}` | §3 로테이션 결과 `plan.instrument{id, why}` | 판단 → 문구 키 | 「오늘의 도구」 |
-| `{flow}` | `flow.day.pillar` + `flow.day.favor` | 사실+판단 | 주사위 결과 = 방향·장소 문구 키 |
-| `{q_pend}` `{q_crystal}` `{q_almanac}` | 도구별 질문 문구 키 | 문구 키 | 도구 걸음 ② 변형 |
-| `{revealed}` | `judgment.yongshin.why` 또는 `flow.month/year`(배경) | 판단 | 수정구 「숨은 신호」= `today.context` 중 하나 |
-| `{pillar_y}` `{pillar_m}` `{pillar_d}` `{pillar_h}` | `calendar.pillars.*` | ★사실 | 時柱 없으면 빈 자리 + `{precisionNote}` |
-| `{position}` `{cardName}` | `tarot.position` `tarot.card` | 사실(카드는 사실 · 제1조) | 08장 뒤 |
-| `{signal}` `{interp}` | 걸음의 여는 층 값 + 문구 키 | 판단 → 문구 | 걸음마다 다른 필드 · 같은 모양 |
-| `{final}` | `today` + `tarot` 합류 | 판단(제6조) | 한 문장 |
-| `{score}` | `today.favor.value`(−4~+4) **밴드로만** | 2급 | 숫자 금지(헌법) · `{final}` 뒤 배지 |
-| `{precisionNote}` `{fillLater}` | `input.confidence` · 각 층 `precision` | 미지 | 03장 §4 — **결과를 바꾸는 층에서만** |
-| `{attract}` `{tension}` `{flow_couple}` `{understand}` `{story}` | `relation.natal.aToB` · `relation.directional.aToB` · `relation.directional.bToA`+`current` · 합류 · 합류 문단 | 판단 | 궁합 4걸음 |
-| `{q_couple1..4}` `{q_friend1}` `{q_lover1}` `{q_work1}` | 면 × 걸음 문구 키 | 문구 키 | 면은 파라미터 |
-| `{boardPair}` `{boardRole}` `{boardWatch}` | §4 순위 규칙의 1위 쌍 · 사람 · 주의 쌍 | 판단 | 보드 3 렌즈 |
-| `{p1}`…`{p5}` | 방 구성원 이름(입력 · 표현) | 입력 | 6인 이상은 미지 |
+| 슬롯 | 출처 필드 | 종류 | 면 | 비고 |
+|---|---|---|---|---|
+| `{signal0}` | `today.favor.band` + `judgment.strength.band` | 판단 → 문구 키 | today | 화면 소유 · 액션 0 |
+| `{q1}` `{q2}` `{q3}` | 걸음 번호 + `face` | 문구 키 | all | 엔진이 **상태에 따라 고르는** 질문(5-c 규칙 5) |
+| `{invite}` `{instrument}` | §3 로테이션 결과 `plan.instrument{id, why}` | 판단 → 문구 키 | today | 「오늘의 도구」 |
+| `{flow}` | `flow.day.pillar` + `flow.day.favor` | 사실+판단 | today | 주사위 결과 = 방향·장소 문구 키 |
+| `{q_pend}` `{q_crystal}` `{q_almanac}` | 도구별 질문 문구 키 | 문구 키 | today | 도구 걸음 ② 변형 |
+| `{revealed}` | `judgment.yongshin.why` 또는 `flow.month/year`(배경) | 판단 | today | 수정구 「숨은 신호」= `today.context` 중 하나 |
+| `{pillar_y}` `{pillar_m}` `{pillar_d}` `{pillar_h}` | `calendar.pillars.*` | ★사실 | today | 時柱 없으면 빈 자리 + `{precisionNote}` |
+| `{position}` `{cardName}` | `tarot.position` `tarot.card` | 사실(카드는 사실 · 제1조) | today · couple | 08장 뒤 |
+| `{signal}` `{interp}` | 걸음의 여는 층 값 + 문구 키 | 판단 → 문구 | all | 걸음마다 다른 필드 · 같은 모양 |
+| `{final}` | `today` + `tarot` 합류 | 판단(제6조) | today | 한 문장 |
+| `{score}` | `today.favor.value`(−4~+4) **밴드로만** | 2급 | couple | 숫자 금지(헌법) · `{final}` 뒤 배지 |
+| `{precisionNote}` `{fillLater}` | `input.confidence` · 각 층 `precision` | 미지 | all | 03장 §4 — **결과를 바꾸는 층에서만** |
+| `{attract}` `{tension}` `{flow_couple}` `{understand}` `{story}` | `relation.natal.aToB` · `relation.directional.aToB` · `relation.directional.bToA`+`current` · 합류 · 합류 문단 | 판단 | couple(friend·lover·work) | 궁합 4걸음 |
+| `{q_couple1..4}` `{q_friend1}` `{q_lover1}` `{q_work1}` | 면 × 걸음 문구 키 | 문구 키 | couple(friend·lover·work) | 면은 파라미터 |
+| `{boardPair}` `{boardRole}` `{boardWatch}` | §4 순위 규칙의 1위 쌍 · 사람 · 주의 쌍 | 판단 | board | 보드 3 렌즈 |
+| `{p1}`…`{p5}` | 방 구성원 이름(입력 · 표현) | 입력 | board | 6인 이상은 미지 |
 
-**43 전부 묶였다** — 묶이지 않은 슬롯 0 · 필드인데 슬롯 없는 것: `judgment.strength.score`(숫자 · 안 보인다 — 맞다) · `flow.daeun`(★**대운 걸음이 없다** — RC13 은 대운 전에 그려졌다 · B-2 에서 「만세력 펼치기」 뒤 한 줄로 붙일지 · 새 걸음은 아니다 · 미지 등재).
+**43 전부 묶였다**(`면` 열 = `0209 §6-⑥` ⓑ · `all` = 오늘·궁합·보드 공통 · `couple(…)` = 궁합 계열 넷) — 묶이지 않은 슬롯 0 · 필드인데 슬롯 없는 것: `judgment.strength.score`(숫자 · 안 보인다 — 맞다) · `flow.daeun`(★**대운 걸음이 없다** — RC13 은 대운 전에 그려졌다 · B-2 에서 「만세력 펼치기」 뒤 한 줄로 붙일지 · 새 걸음은 아니다 · 미지 등재).
 
 ## 2-b. ★반대 방향 — 화면 → 슬롯 (`0199 §2` · 표는 두 방향이다)
 
