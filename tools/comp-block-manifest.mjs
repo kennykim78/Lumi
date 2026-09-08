@@ -123,7 +123,9 @@ export const BLOCKS = [
   { art: ['4c', '7b'], anchor: '회사', owner: 'bind', src: 'web/screens/people-list.js' },
 
   // ── 6h report-archive.static.js
-  { art: '6h', anchor: '구매한 리포트', owner: 'bind' },  // bind app
+  // ★2026-09-08(`0208` 재임포트) — 컴프가 RC14 로 제품을 따라왔다: 「구매한 리포트」 → 「내 리포트」.
+  //   `ANCHOR_COPY_PENDING` 에서 이 줄이 빠졌으므로 앵커를 **새 문구로 옮긴다**(부채가 닫혔다).
+  { art: '6h', anchor: '내 리포트', owner: 'bind' },  // bind app
   { art: '6h', anchor: '공유', owner: 'bind' },  // bind app join
   { art: '6h', anchor: '연애', owner: 'app' },  // app join
   { art: '6h', anchor: '즐거운 관계', owner: 'pending' },  // 어디에도 없음
@@ -251,7 +253,7 @@ export const BLOCKS = [
   { art: '6f', anchor: '그 사람의 오늘', owner: 'bind' },  // bind app
   { art: '6f', anchor: '그 사람의 하루를 살짝 들여다봐요', owner: 'bind' },  // bind app
   { art: '6f', anchor: '이 조회는 나만 봐요. 상대에겐 아무 알림도 가지 않아요', owner: 'bind' },  // bind app
-  { art: '6f', anchor: '오늘 온도', owner: 'bind' },  // bind app
+  { art: '6f', anchor: '오늘 이 사람', owner: 'bind' },  // bind app · RC14 동기화(`0208`)
   { art: '6f', anchor: '오늘 컨디션', owner: 'bind' },  // bind app
   { art: '6f', anchor: '다가가기 좋은 타이밍', owner: 'bind' },  // bind app
   { art: '6f', anchor: '오늘은', owner: 'bind', src: 'web/ui/discovery.js' },
@@ -328,7 +330,7 @@ export const BLOCKS = [
 
   // ── 8c friend-entry.static.js
   { art: '8c', anchor: '친구', owner: 'bind' },  // bind app join
-  { art: '8c', anchor: '친구와의 케미', owner: 'bind' },  // bind app
+  { art: '8c', anchor: '오늘 친구 케미', owner: 'bind' },  // bind app · RC14 동기화(`0208`)
   { art: '8c', anchor: '친구와 오늘 얼마나 잘 맞는지 함께 볼까요?', owner: 'bind' },  // bind app
   { art: '8c', anchor: '나와 친구', owner: 'bind' },  // bind app
   { art: '8c', anchor: '친구와 친구', owner: 'bind' },  // bind app
