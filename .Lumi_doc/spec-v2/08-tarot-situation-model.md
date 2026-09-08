@@ -1,7 +1,7 @@
 # 08 Tarot Situation Model — 카드는 사실이고, 자리와 조합이 뜻을 만든다
 
 > **필자** 감독 · **회차** `0206` 초안(2026-09-07) · **헌법** 제1조(카드·방향·위치 = 사실) · 제2조(해석 = 판단 · 유파 표기) · 제5조(랜덤은 표현만 — 단 타로는 **사용자 액션이 사실을 만든다** · 5-b 첫 선택 고정) · 제5조-c ⓐ(사실을 만드는 도구 · P0) · 제6조(합류 — 타로는 사주를 뒤집지 않는다) · 제7조(트레이스) · 제8조(78장은 성공 조건이 아니다 · ㊶)
-> ★**확정 5/7** — `픽스처`(온톨로지 표의 기계 검증 · 조합 커버리지)와 `미지` 의 「의미 키 → 문장」은 13장·B-2 뒤. **깊이의 자 = 질문 → 위치 → 카드 → 조합 → 해석**(㊶). 지금 코드(`engine/tarot.js`): 메이저 22 · 한 장 · 역방향 = 시드 비트 · 스프레드 0 · 위치 0 · 조합 0(실측 `lumi-engine-structure-v1.md` 09-04). 이 장은 **T0~T6 게이트**의 정본이다.
+> ★**확정 6/7**(`0207`: T0~T3·T6 코드가 섰다 · 픽스처 = `tools/measure/0206-*` 7 자 · 남은 칸 = 의미 키 → 문장(13장)) — `픽스처`(온톨로지 표의 기계 검증 · 조합 커버리지)와 `미지` 의 「의미 키 → 문장」은 13장·B-2 뒤. **깊이의 자 = 질문 → 위치 → 카드 → 조합 → 해석**(㊶). 지금 코드(`engine/tarot.js`): 메이저 22 · 한 장 · 역방향 = 시드 비트 · 스프레드 0 · 위치 0 · 조합 0(실측 `lumi-engine-structure-v1.md` 09-04). 이 장은 **T0~T6 게이트**의 정본이다.
 
 | 칸 | 내용 |
 |---|---|
@@ -72,7 +72,7 @@ reversed = hash(cardId, positionId, dayIndex(when), personId) mod 2 === 1      /
 
 ## 5. T4·T5 — 관계별 · 상황별 (면은 파라미터)
 
-- **상황(T5)**: 면 × 자리 → `theme` 축 선택. `today` → `flow`·`self` · `lover` → `love` · `work` → `work` · `friend`·`couple` → `love`(궁합 계열은 love 축 · 07장 `Context` 가 문구 키만 가른다). 카드의 `theme.primary` 가 면과 같으면 **뜻이 진하다**(`weight:'strong'`) · 다르면 `weight:'plain'` — 점수 아님 · 문장 강도 표지.
+- **상황(T5)**: 면 × 자리 → `theme` 축 선택. `today` → `flow`·`self` · `lover` → `love` · `work` → `work` · `friend`·`couple` → `love`(궁합 계열은 love 축 · 07장 `Context` 가 문구 키만 가른다). 카드의 `theme.primary` 가 면과 같으면 **뜻이 진하다**(`weight:'strong'` · `meaningKey` = 그 면 축) · `secondary` 가 같으면 `plain` + 그 면 축 · **둘 다 빗나가면 `core` + `plain`**(`0207 §6-⑥` 확정 · `today` 면에서 이 폴백에 걸리는 카드 = 5 교황 · 11 정의 · 15 악마) — 점수 아님 · 문장 강도 표지.
 - **관계(T4)**: `pair-2` 의 `aToB` 카드 뜻은 **07장 `directional.aToB` 옆에 나란히** 트레이스에 실린다 — 서로를 읽지 않는다. 「타로가 Lovers 라서 궁합 좋음」은 §7 금지 패턴.
 
 ## 6. T6 — 트레이스 (`trace.tarot`)
@@ -93,7 +93,7 @@ tarot = {
 
 ## 7. 합류 (제6조 · `today` 뒤에 한 번)
 
-- 입력 = `today.favor.band`(사주 · 구조·시간) + **`combos[motion↔next].element`**(타로 · 상황 · 궁합은 `aToB↔bToA` 한 쌍) → 출력 = `final = { sajuBand, tarotSignal, agree: 'align'|'cross'|'open' }` — **문장 키 하나**(`{final}` 슬롯 · 09장 걸음 ④).
+- 입력 = `today.favor.band`(사주 · 구조·시간) + **`combos[motion↔next].element`**(타로 · 상황 · 궁합은 `aToB↔bToA` 한 쌍) → 출력 = `final = { sajuBand, tarotSignal, agree: 'align'|'cross'|'open' }` — **문장 키 하나**(`{final}` 슬롯 · 09장 걸음 ④). ★**궁합은 사주 밴드가 사람마다 둘**이라 `final = { a:{…}, b:{…} }` 로 **둘 다** 낸다(`0207 §6-⑥` 확정 · 07장이 방향 둘을 안 합친 그 자리 · 한쪽으로 접지 않는다).
 - `agree` 규칙: 사주 밴드 부호와 조합 `element` 신호의 부호(`reinforce`·`support` = +, `tension` = −, `neutral` = 0)가 같으면 `align` · 다르면 `cross` · 한쪽이 0 이면 `open`. **`cross` 는 결함이 아니라 이야기다**(「구조는 순조로운데 지금 움직임이 걸린다」) — 합산 0 · 어느 쪽도 지워지지 않는다.
 - ⛔금지: 타로가 `today.favor` 를 바꾸는 코드 · 사주가 카드 뜻 키를 고르는 코드 · 둘을 점수로 더하는 코드.
 
