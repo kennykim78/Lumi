@@ -64,4 +64,4 @@ trace = {
 
 - `why` 의 **문장화**는 표현이다 — 트레이스에는 구조(`{band, score, candidates, picked}`)만 · 「그래서 좋다」는 09/13장.
 - 트레이스 **비교**(어제 vs 오늘 · 나 vs 너)는 07·06 이 값을 낸다 — 트레이스에 diff 필드 없음.
-- 사용자 액션 상태(고른 카드 · 주사위 결과)는 **트레이스 밖**(10장 · 액션은 렌즈이지 사실이 아니다 — 제5조-b · 단 **타로 카드**는 사실이라 `tarot` 층이 08장 뒤 여기 들어온다 · 지금은 자리만 `tarot?`).
+- 사용자 액션 상태(고른 카드 · 주사위 결과)는 **트레이스 밖**(10장 · 액션은 렌즈이지 사실이 아니다 — 제5조-b · 단 **타로 카드**는 사실이라 `tarot` 층이 여기 들어온다 — ★**08장 §6 이 정본**(`spread` · `positions[]{card, reversed, meaningKey, weight}` · `combos[]` · `method:'rws-major-22'` · `picked.locked`) · 합류는 `final{sajuBand, tarotSignal, agree}`(08장 §7 · `0206`) · 선택 없으면 `tarot:null`·`final` 없음).
