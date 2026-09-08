@@ -29,6 +29,7 @@ import { strengthOf } from './strength.js';
 import { judge, favorOf } from './yongshin.js';
 import { luckPillarsAt, daeun, daeunCurrent, currentReasonOf } from './luck.js';
 import { relationJudgment } from './relation-judgment.js';
+import { drawSpread, finalComboOf, ELEMENT_SIGN } from './tarot2/spread.js';
 
 /** 트레이스 층 이름 — ★11장 §1 이 고정했다(09장 슬롯이 이 이름에 매달린다). */
 export const TRACE_LAYERS = Object.freeze(['input', 'calendar', 'natal', 'judgment', 'flow', 'today']);
@@ -41,6 +42,51 @@ export const TODAY_METHOD = 'day-decides';
 const CONTEXT_LAYERS = Object.freeze(['month', 'year', 'daeun']);
 
 const hasHourOf = (hour) => Number.isInteger(hour) && hour >= 0 && hour <= 23;
+
+/* ── ★08장 §7 — **합류는 한 번**(제6조) ──────────────────────────────────
+ *   타로는 **상황**을 내고 사주는 **구조·시간**을 낸다. 둘을 **더하지 않는다** —
+ *   부호가 같은지 다른지 **한 칸**으로만 적는다(`align`·`cross`·`open`).
+ *   ⚠️`cross` 는 결함이 아니라 이야기다(「구조는 순조로운데 지금 움직임이 걸린다」).
+ *   ⛔타로가 `today.favor` 를 바꾸는 코드는 여기 없다 — `today` 는 위에서 이미 닫혔다. */
+
+/** 사주 밴드의 부호(08장 §7). `null`(용신 미정)은 0 과 같은 자리 — 「모른다」는 「걸림」이 아니다. */
+const BAND_SIGN = Object.freeze({ good: 1, smooth: 1, neutral: 0, caution: -1, hard: -1 });
+
+/**
+ * 합류 한 칸. @param {object|null} favor `today.favor` @param {object|null} tarot `trace.tarot`
+ * @returns {{sajuBand:string|null, tarotSignal:string|null, agree:'align'|'cross'|'open'}}
+ */
+function mergeFinal(favor, tarot) {
+  const sajuBand = favor ? favor.band : null;
+  const combo = tarot ? finalComboOf(tarot) : null;
+  const tarotSignal = combo ? combo.element : null;
+  const s = sajuBand === null ? 0 : BAND_SIGN[sajuBand];
+  const t = tarotSignal === null ? 0 : ELEMENT_SIGN[tarotSignal];
+  const agree = s === 0 || t === 0 ? 'open' : (s === t ? 'align' : 'cross');
+  return { sajuBand, tarotSignal, agree };
+}
+
+/**
+ * 선택 → `trace.tarot`(08장 §6). 선택이 없으면 `null`(걸음 ③ 전 · 화면은 뒷면 카드).
+ *
+ * ★**첫 선택 고정은 여기서 함수 수준으로 선다**(5-b): `previous`(이미 만들어진 타로 트레이스)가
+ *   오면 **그것을 그대로 돌려준다** — 두 번째 `picks` 는 이 문을 못 넘는다. 저장은 10장이 한다.
+ */
+function tarotOf(opt, birth, when) {
+  if (!opt) return null;
+  if (opt.previous) return opt.previous;              // ⛔두 번째 선택은 여기서 막힌다
+  if (!opt.picks || opt.picks.length === 0) return null;
+  return drawSpread({
+    spread: opt.spread,
+    picks: opt.picks,
+    when,
+    // 덱 섞기 자리(표현) — 부르는 쪽이 안 주면 생일로 고정한다(결정론 · 시계 0).
+    personId: opt.personId ?? birth,
+    face: opt.face,
+    question: opt.question ?? null,
+    pickedAt: opt.pickedAt ?? null,
+  });
+}
 
 /** `[stem, branch]` → `{stem, branch}` — 11장 §2 의 `calendar.pillars` 모양. */
 const pillarOf = (p) => (Array.isArray(p) ? { stem: p[0], branch: p[1] } : null);
@@ -72,10 +118,15 @@ function confidenceOf({ hour, birthPlace, gender, calendar, leapMonth }) {
  * @param {boolean|null} [p.leapMonth]
  * @param {string} [p.name] ⚠️★**받되 트레이스에 안 넣는다** — 03장: 「이름은 표현용이라 여기 없다」.
  *   발주 서명에 있어서 받지만, 넣으면 사실/표현 분리가 깨진다(`judge.test.js: J6` 이 부재를 잠근다).
- * @returns {object} 11장 §1 의 층 여섯
+ * @param {object} [options] ★**두 번째 인자를 주면** 층이 둘 늘어난다(`tarot` · `final` · 08장 §6·§7).
+ *   ⛔안 주면 **옛 여섯 층 그대로**다 — `0195` 골든과 **바이트 동일**이라야 한다(타로가 없을 때는
+ *   아무것도 안 바뀐다). 화면이 걸음 ③ 전이라 「아직 안 골랐다」를 표현하려면
+ *   `judgeToday(input, { tarot: null })` 로 불러 `tarot: null` 을 받는다.
+ * @param {object|null} [options.tarot] `{spread, picks, personId?, face?, question?, pickedAt?, previous?}`
+ * @returns {object} 11장 §1 의 층 여섯(+ `tarot`·`final`)
  */
 export function judgeToday({ birth, hour, gender = null, when, birthPlace = null,
-  calendar = 'solar', leapMonth = null, name }) {
+  calendar = 'solar', leapMonth = null, name }, options) {
   if (!when) throw new TypeError('judgeToday: `when` is required — this engine never reads the clock');
   void name;                                        // ⛔의도적으로 안 쓴다(위 주석)
 
@@ -187,7 +238,13 @@ export function judgeToday({ birth, hour, gender = null, when, birthPlace = null
   };
 
   // ★키 순서가 곧 바이트다 — 11장 §1 의 순서 그대로 조립한다.
-  return { input, calendar: cal, natal: nat, judgment: jud, flow, today };
+  const trace = { input, calendar: cal, natal: nat, judgment: jud, flow, today };
+  /* ⛔두 번째 인자가 **없으면** 여기서 끝난다 — 층 여섯이 `0195` 와 바이트 동일해야 하므로
+   *   `tarot: null` 조차 붙이지 않는다(붙이면 옛 골든이 전부 깨진다). */
+  if (options === undefined) return trace;
+  const tarot = tarotOf(options.tarot, birth, when);
+  // ★`today` 는 이미 닫혔다 — 아래 두 줄은 **읽기만** 한다(타로가 사주를 못 건드린다).
+  return { ...trace, tarot, final: mergeFinal(today.favor, tarot) };
 }
 
 /**
@@ -198,8 +255,10 @@ export function judgeToday({ birth, hour, gender = null, when, birthPlace = null
  * @param {object} b
  * @param {string} when 'YYYY-MM-DD'
  * @param {string|null} [context] 면(친구·연인·직장·모임) — ★받아서 되돌려 줄 뿐 값을 안 바꾼다(09장 뒤).
+ * @param {object} [options] `judgeToday` 와 같은 자리 — `{tarot:{spread:'pair-2', picks:[…]}}`.
+ *   ⛔두 사람의 트레이스(`a`·`b`)에는 **안 내려간다** — 스프레드는 **둘 사이에 하나**다(08장 §2).
  */
-export function judgePair(a, b, when, context = null) {
+export function judgePair(a, b, when, context = null, options) {
   const ta = judgeToday({ ...a, when });
   const tb = judgeToday({ ...b, when });
   const relation = relationJudgment(
@@ -207,7 +266,18 @@ export function judgePair(a, b, when, context = null) {
     { natal: sajuProfile(b.birth, b.hour), judgment: tb.judgment.yongshin },
     { date: when, context },
   );
-  return { a: ta, b: tb, relation };
+  if (options === undefined) return { a: ta, b: tb, relation };
+  const tarot = tarotOf(options.tarot, a.birth, when);
+  /* ⚠️★08장 §7 은 궁합의 타로 쪽만 정했다(`aToB↔bToA` 한 쌍) — **사주 쪽 밴드는 사람마다 둘**인데
+   *   어느 쪽을 쓸지는 안 정했다. 그래서 **하나를 고르지 않고 둘 다 낸다**(제3조 · 07장이 방향 둘을
+   *   안 합친 것과 같은 자리). 합산 0 · 어느 쪽도 지워지지 않는다. */
+  return {
+    a: ta,
+    b: tb,
+    relation,
+    tarot,
+    final: { a: mergeFinal(ta.today.favor, tarot), b: mergeFinal(tb.today.favor, tarot) },
+  };
 }
 
 /** 일간 오행 — 표현층이 다시 세지 않게 파생만 노출한다(사실). */
