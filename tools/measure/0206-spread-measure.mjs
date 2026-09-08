@@ -17,7 +17,7 @@
  * 실행: node tools/measure/0206-spread-measure.mjs
  */
 import { MAJOR_IDS } from '../../engine/tarot2/ontology.js';
-import { drawSpread, SPREADS, SPECIAL_PAIRS, isReversed } from '../../engine/tarot2/spread.js';
+import { drawSpread, TODAY_POSITIONS, SPECIAL_PAIRS, isReversed } from '../../engine/tarot2/spread.js';
 
 const fail = [];
 const say = (k, v) => console.log(`${k.padEnd(30)} ${v}`);
@@ -87,7 +87,7 @@ for (let d = 0; d < 366; d++) {
   for (let p = 0; p < 10; p++) {
     const personId = `person-${p}`;
     for (const id of MAJOR_IDS) {
-      for (const pos of SPREADS['today-3']) {
+      for (const pos of TODAY_POSITIONS) {
         // 자리 하나만 보려고 스프레드를 통째로 굴리면 비복원 제약에 걸리므로 규칙을 직접 잰다.
         n++;
         if (reversedVia(id, pos, when, personId)) rev++;

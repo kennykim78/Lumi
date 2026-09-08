@@ -23,10 +23,17 @@ import { MAJORS, cardOf, cardFactOf, THEME_TO_MEANING } from './ontology.js';
 /** 유파 표기 — 해석은 판단이라 어느 유파인지 적는다(헌법 제2조 · 08장 §3). */
 export const METHOD = 'rws-major-22';
 
+/* ★자리 배열은 **이름으로도** 내보낸다 — 다른 파일이 `SPREADS['today-3']` 로 집으면
+ *   id 를 바꿀 때 **조용히 `undefined`** 가 된다(`tools/silent-read.mjs` 가 재는 바로 그 부류). */
+/** 오늘 걸음 ③ 의 세 자리 — 지금 놓인 것 · 움직이는 것 · 다음에 오는 것(08장 §2). */
+export const TODAY_POSITIONS = Object.freeze(['now', 'motion', 'next']);
+/** 궁합의 두 자리 — 07장 `directional` 과 **같은 방향 축**이다(A→B · B→A). */
+export const PAIR_POSITIONS = Object.freeze(['aToB', 'bToA']);
+
 /** 스프레드 → 자리(08장 §2). ⛔사용자가 고르지 않는다 — **면이 정한다**. */
 export const SPREADS = Object.freeze({
-  'today-3': Object.freeze(['now', 'motion', 'next']),
-  'pair-2': Object.freeze(['aToB', 'bToA']),
+  'today-3': TODAY_POSITIONS,
+  'pair-2': PAIR_POSITIONS,
 });
 
 /**

@@ -11,16 +11,18 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MAJOR_IDS, cardOf } from './ontology.js';
 import {
-  drawSpread, SPREADS, SPECIAL_PAIRS, elementSignal, directionOf, polarityPairOf,
-  specialOf, isReversed, themeFor, finalComboOf, ELEMENT_SIGN, METHOD,
+  drawSpread, SPREADS, TODAY_POSITIONS, PAIR_POSITIONS, SPECIAL_PAIRS, elementSignal,
+  directionOf, polarityPairOf, specialOf, isReversed, themeFor, finalComboOf, ELEMENT_SIGN, METHOD,
 } from './spread.js';
 
 const WHEN = '2026-09-08';
 
 test('T1-1 — spreads and their positions are fixed by the face, not the user', () => {
   assert.deepEqual(Object.keys(SPREADS).sort(), ['pair-2', 'today-3']);
-  assert.deepEqual([...SPREADS['today-3']], ['now', 'motion', 'next']);
-  assert.deepEqual([...SPREADS['pair-2']], ['aToB', 'bToA']);
+  assert.deepEqual([...TODAY_POSITIONS], ['now', 'motion', 'next']);
+  assert.deepEqual([...PAIR_POSITIONS], ['aToB', 'bToA']);
+  // the id -> positions wiring itself (read by value, not by a literal key index)
+  assert.deepEqual(Object.values(SPREADS).map((a) => [...a]), [[...TODAY_POSITIONS], [...PAIR_POSITIONS]]);
 });
 
 test('T1-2 — no replacement, exact length, known cards only', () => {
@@ -52,7 +54,7 @@ test('T2-2 — orientation depends on card, position, day and person (all four)'
   for (const id of MAJOR_IDS) {
     const base = isReversed(id, 'now', WHEN, 'p9');
     if (isReversed('sun', 'now', WHEN, 'p9') !== isReversed(id, 'now', WHEN, 'p9')) flips.card++;
-    for (const pos of SPREADS['today-3']) if (isReversed(id, pos, WHEN, 'p9') !== base) flips.position++;
+    for (const pos of TODAY_POSITIONS) if (isReversed(id, pos, WHEN, 'p9') !== base) flips.position++;
     for (const d of ['2026-09-09', '2026-09-10']) if (isReversed(id, 'now', d, 'p9') !== base) flips.day++;
     for (const p of ['p8', 'zz']) if (isReversed(id, 'now', WHEN, p) !== base) flips.person++;
   }
