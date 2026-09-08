@@ -166,7 +166,7 @@
 | `report.locked` | 결제하면 전체 리포트를 볼 수 있어요 | 참조 0 | 잠금 복귀 |
 | `report.error` | 결제를 완료하지 못했어요… | 참조 0 | 결제 실패 처리 복귀 |
 | `report.restore` | 구매 내역 불러오기 | 참조 0 | 구매 복원 복귀 |
-| `report.preview.lockedTeaser` | 결제하면 전체 내용을 볼 수 있어요 | ★`web/app.js:5280` — **살아 있는 파일 안의 죽은 함수**(`reportPreview()` 호출부 0) | 프리뷰 복귀 |
+| `report.preview.lockedTeaser` | 결제하면 전체 내용을 볼 수 있어요 | ~~`web/app.js:5280`~~ **삭제됨 · 커밋 `0206`**(함수째) / ★남은 참조 = `web/screens/report-preview.js:86` | 프리뷰 복귀 |
 
 ★**바뀐 키는 하나뿐**: `report.review.title` 「구매한 리포트」 → **「내 리포트」**
 (vi `[VI-TODO] Báo cáo của tôi`). 살아 있는 참조 3(`app.js:4986`·`:5016`·`screens/report-archive.js:41`).
@@ -175,6 +175,21 @@
 ⚠️★**「살아 있는 파일 안의 죽은 함수」를 안 갈랐으면 키 하나를 잘못 바꿨다.** 파일 도달성만 보면
 `report.preview.lockedTeaser` 가 「살아 있다」로 잡힌다 — 감싸는 함수의 **호출부**까지 세야 갈린다.
 ⇒ `web/app.js:5240 reportPreview()` 는 `0202` 이후 **호출부 0** 인 죽은 함수다(`app.js` 무접촉이라 이 회차엔 안 지웠다).
+
+### 5-1-a. `0206` 조건 4-b 의 결과 — **함수는 지웠고 키는 못 지웠다**
+
+- ✅ **`reportPreview()` 삭제**(`web/app.js` −51줄 · 호출부 0 · 원문은 `_workspace/0206/removed-reportPreview.txt`).
+- ⛔ **`report.preview.lockedTeaser` 키는 그대로 뒀다.** 지우면 `contract` 의 `used-but-undefined` 가
+  **44 → 45** 가 된다(실측) — `web/screens/report-preview.js:86` 이 그 키를 **문자열로 렌더**하기 때문이다.
+  발주 §1-③ 의 전제(「참조 0」)는 **살아 있는 경로**에 대해서만 참이고, `contract` 의 정적 스캔은
+  **도달성을 안 본다**. 키를 지우려면 그 한 줄을 같이 지워야 하는데 그 파일은 이 회차의 ⛔
+  (「`preview.js` 모듈은 그대로」 · 「`web/` 은 4-b 한 함수 삭제만」) 안이라 **손대지 않았다**.
+  ⇒ **감독 결정 요청**: ⓐ 그 한 줄(과 컴프상의 자물쇠 행)을 지운다 · ⓑ 모듈째 처분한다 · ⓒ 키를 남긴다.
+- ⚠️ **「orphan 0」도 못 맞췄다** — 함수를 지우자 `unused i18n keys` 가 **312 → 317**(비차단 warn).
+  늘어난 다섯 중 **셋은 거짓 양성**이다: `report.section.summary`·`strengths`·`frictions` 는
+  `REPORT_SECTION_KEY` **맵 값**으로 살아 있는데 `contract` 의 추출기가 `t('…')` 리터럴만 세어서 못 본다.
+  진짜로 죽은 것은 **둘**(`report.section.hero` · `report.preview.hourNote`) — 둘 다 프리뷰 전용이었다.
+  ★**검사의 관측 대상이 재려는 것보다 좁다**(맵 값 사용을 못 본다) — 그래서 이 다섯을 지우면 안 된다.
 
 ## 6. 이식 절차 (실행 회차가 지킬 것)
 

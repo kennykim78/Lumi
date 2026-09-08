@@ -5230,57 +5230,6 @@ const REPORT_LENS_CATEGORY_KEY = {
   work: 'situation.work',
 };
 
-/**
- * F3 결제 전 리포트 목차 미리보기(값어치 사전 전달) — 렌더 순서와 동일한 15섹션 제목 나열.
- * 생시 有(self birthHour) 면 "시주 정밀 분석 포함" 강조, 미제공이면 안내 문구.
- * 실제 본문은 기존 paid 게이트(reportResult) 후에만 — 여기선 목차·분량 힌트만(구조 무변경).
- * @param {{a?:object, b?:object}} [pair]
- * @returns {HTMLElement}
- */
-function reportPreview(pair) {
-  const box = el('section', 'report-preview stack--tight stack');
-  box.appendChild(el('div', 'report-preview__title t-label t-muted', t('report.preview.title')));
-
-  const hasHour =
-    (pair && pair.a && typeof pair.a.birthHour === 'number') ||
-    (pair && pair.b && typeof pair.b.birthHour === 'number');
-
-  // R3 개정3 컴프 6g: 15섹션 실 목록 대신 8줄 그룹 요약(마케팅 티저 — reportResult 실 렌더는
-  // 무접촉·15섹션 그대로). 인접 섹션을 " · "로 묶어 comp 그룹핑에 근접(신규 카피 0·기존 키만).
-  const groups = [
-    t('report.section.hero'),
-    t('report.section.breakdown'),
-    t('report.section.summary'),
-    `${t('report.section.strengths')} · ${t('report.section.frictions')}`,
-    `${t('report.section.phaseLove')} · ${t('report.section.phaseFriend')} · ${t('report.section.phaseWork')}`,
-    `${t('report.section.dialog')} · ${t('report.reasons.title')}`,
-    `${t('report.section.forecastWeek')} · ${t('report.section.forecastMonth')}`,
-  ];
-
-  const list = el('ul', 'report-preview__list');
-  for (const label of groups) {
-    const li = el('li', 'report-preview__item t-body', label);
-    list.appendChild(li);
-  }
-  // hourHabit — 생시 정밀 섹션(조건 강조 · comp: 다른 원 색). 색만 의미전달 금지 → 배지 텍스트 병기.
-  const hourLi = el('li', 'report-preview__item report-preview__item--hour t-body', t('report.section.hourHabit'));
-  if (hasHour) {
-    hourLi.appendChild(el('span', 'report-preview__badge t-label', t('report.hourHabit.badge')));
-  } else {
-    hourLi.appendChild(el('span', 'report-preview__note t-label t-muted', t('report.preview.hourNote')));
-  }
-  list.appendChild(hourLi);
-  box.appendChild(list);
-  // 하단 페이드(잠금 느낌 · 장식).
-  const fade = el('div', 'report-preview__fade');
-  fade.setAttribute('aria-hidden', 'true');
-  box.appendChild(fade);
-
-  box.appendChild(el('p', 'report-preview__hint t-body t-muted', t('report.preview.hint')));
-  box.appendChild(el('p', 'report-preview__teaser t-label t-muted', t('report.preview.lockedTeaser')));
-  return box;
-}
-
 /* 리포트 섹션 id → i18n 제목(정적 매핑 — contract 정적 검증 가능). 순서는 엔진 REPORT_SECTIONS 고정. */
 const REPORT_SECTION_KEY = {
   summary: 'report.section.summary',
