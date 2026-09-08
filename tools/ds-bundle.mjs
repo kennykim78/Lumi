@@ -31,7 +31,7 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const read = (...p) => readFileSync(join(ROOT, ...p), 'utf8');
 
 /** 카드 그룹 넷 — 이름은 `/design-sync` 의 `@dsCard group=` 값이 된다. */
-export const GROUPS = Object.freeze(['Slots', 'Steps', 'Trace', 'Components']);
+export const GROUPS = Object.freeze(['Slots', 'Steps', 'Trace', 'Report', 'Components']);
 
 /** 생성물 머리말 — ★「이 파일은 생성물」을 파일이 스스로 말한다(사람이 여기에 쓰면 다음 생성에 지워진다). */
 const GENERATED = '이 파일은 `tools/ds-bundle.mjs` 가 만든 **생성물**입니다 — 손으로 고치지 마세요(다음 생성에 지워집니다).';
@@ -158,7 +158,7 @@ export function buildBundle() {
   const md08 = read('.Lumi_doc', 'spec-v2', '08-tarot-situation-model.md');
   const comp = read('_comp-import', 'live-Lumi-v2.dc.html');
   const files = [];
-  const stats = { slots: 0, slotsDeclared: 0, faceKnown: 0, steps: 0, components: 0, componentsMissing: 0 };
+  const stats = { slots: 0, slotsDeclared: 0, faceKnown: 0, steps: 0, reportSlots: 0, components: 0, componentsMissing: 0 };
 
   /* ① Slots — 09장 §2 표 그대로 + 펼친 슬롯 이름 + (읽히는 것만) 면 */
   /* ⚠️★절 제목의 수(「슬롯 43」)는 **낡을 수 있다** — RC15 가 `{daeun}` 을 더해 44 가 됐는데
@@ -227,6 +227,17 @@ export function buildBundle() {
       `${pre(block(md11, '## 1. 층 여섯'))}  <div style="font-size:13px;color:#6E6A63;margin:18px 0 8px;font-weight:600;">08장 §6 — trace.tarot(선택이 있을 때만)</div>\n${pre(block(md08, '## 6. T6'))}`),
   });
 
+  /* ③-b Report — 09장 §2-d 의 `{r_*}` 12(리포트 면은 **걸음 0**이라 걸음 슬롯 44 를 안 쓴다) */
+  const t2d = mdTable(md09, '## 2-d.');
+  const repRows = t2d.body.map((r) => [(r[0].match(/\{[^}]+\}/) || ['?'])[0], r[1], r[2], r[3] || '']);
+  stats.reportSlots = repRows.length;
+  files.push({
+    path: 'report/slots.html',
+    body: page('Report', `리포트 면 슬롯 ${repRows.length}`,
+      '09장 §2-d 에서 기계 추출. 리포트 면은 걸음 0 · 액션 0 · 도구 0 — 층을 순서대로 펼치는 자리만 있습니다. 저장된 트레이스를 읽으므로 저장 당시 없던 층은 섹션째 없습니다.',
+      table(['슬롯', '출처 층', '종류', '비고'], repRows)),
+  });
+
   /* ④ Components — v2 컴프 turn-3 에서 마크업 기계 추출 */
   const comps = extractComponents(comp);
   for (const c of comps) {
@@ -246,8 +257,8 @@ export function buildBundle() {
     path: 'README.md',
     body: `# Lumi v2 Design System — 번들(생성물)\n\n> ${GENERATED}\n\n`
       + `- 카드 **${files.length}** · 그룹 ${GROUPS.join(' · ')}\n`
-      + `- 슬롯 **${stats.slots}**(09장 §2 선언 ${stats.slotsDeclared} · 면 채워짐 ${stats.faceKnown}) · 걸음 카드 **${stats.steps}** · 컴포넌트 **${stats.components}**(추출 실패 ${stats.componentsMissing})\n`
-      + '- 원본: `spec-v2/09`(§1·§2) · `spec-v2/11`(§1) · `spec-v2/08`(§6) · `_comp-import/live-Lumi-v2.dc.html`(turn-3)\n\n'
+      + `- 슬롯 **${stats.slots}**(09장 §2 선언 ${stats.slotsDeclared} · 면 채워짐 ${stats.faceKnown}) · 걸음 카드 **${stats.steps}** · 리포트 슬롯 **${stats.reportSlots}** · 컴포넌트 **${stats.components}**(추출 실패 ${stats.componentsMissing})\n`
+      + '- 원본: `spec-v2/09`(§1·§2·**§2-d**) · `spec-v2/11`(§1) · `spec-v2/08`(§6) · `_comp-import/live-Lumi-v2.dc.html`(turn-3)\n\n'
       + '⚠️**이 번들이 정본**입니다 — 디자인은 이 카드를 읽습니다. 09·11장이 바뀌면 `node tools/ds-bundle.mjs` 를 다시 돌리세요.\n\n'
       + '⚠️**안 보는 것**: 카드가 예쁜지 · 컴프와 픽셀이 같은지 · 09장 §2 에 없는 「면」을 채우는 것(읽히는 것만 채웁니다).\n',
   });

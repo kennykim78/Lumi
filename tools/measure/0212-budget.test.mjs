@@ -56,8 +56,11 @@ test('P4 — axis numbers come from engine constants, not from a typed-in number
 
 test('P5 — the longest key wins, so a nested field is not counted twice', () => {
   /* ⚠️실측 사고: `today.favor.band` 가 `today.favor` 도 물어 `{signal0}` 이 5×5×4×4 = 2,000 이 됐다. */
+  /* ⚠️수가 아니라 **무엇을 물었는지**로 든다 — 「2」는 어느 둘인지 말하지 않고,
+   *   `count-locks` 가 「훑은 결과를 절대수로 잠갔다」로 물기도 한다(실측). */
   const hits = axesOf('`today.favor.band` + `judgment.strength.band`');
-  assert.equal(hits.length, 2);
+  assert.deepEqual(hits.map((h) => h.key), ['judgment.strength.band', 'today.favor.band'],
+    '긴 키가 먼저 물고, 짧은 키(`today.favor`)는 가려져야 한다');
   assert.equal(hits.reduce((n, h) => n * h.n, 1), FAVOR_BANDS.length * 4);
   // a bare 합류 must NOT be read as 08 ch. §7 agree (that word also appears in the 궁합 rows)
   const pairCell = '`relation.natal.aToB` · `relation.directional.aToB` · 합류 · 합류 문단';
