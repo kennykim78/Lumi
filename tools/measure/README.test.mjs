@@ -23,8 +23,14 @@ const files = readdirSync(HERE)
   .filter((f) => /^\d{4}-.*\.mjs$/.test(f) && !/\.test\.mjs$/.test(f))
   .sort();
 
-/** 표에 등재된 자 = 백틱으로 감싼 `NNNN-….mjs`. */
-const listed = [...new Set((md.match(/`(\d{4}-[\w.-]+\.mjs)`/g) || []).map((s) => s.slice(1, -1)))].sort();
+/** 회차 **잠금** = `NNNN-….test.mjs`(자가 아니라 자를 지키는 시험 — 따로 센다). */
+const locks = readdirSync(HERE).filter((f) => /^\d{4}-.*\.test\.mjs$/.test(f)).sort();
+
+/** 문서에 백틱으로 적힌 이름 전부. */
+const backticked = [...new Set((md.match(/`(\d{4}-[\w.-]+\.mjs)`/g) || []).map((s) => s.slice(1, -1)))].sort();
+/** 표에 등재된 자 = 그중 **시험이 아닌 것**(시험은 「잠금」 절이 따로 든다 · 두 축을 뭉치면 한쪽이 안 보인다). */
+const listed = backticked.filter((f) => !/\.test\.mjs$/.test(f));
+const listedLocks = backticked.filter((f) => /\.test\.mjs$/.test(f));
 
 test('R1 — every measure tool has a row (파일 → 행)', () => {
   const missing = files.filter((f) => !listed.includes(f));
@@ -46,4 +52,25 @@ test('R3 — the index is not empty and the two directions really are compared',
    * ⚠️`files` 를 그대로 쓰면 R1 이 이미 초록일 때만 성립하는 단언이 된다 — **합성 입력**으로 짠다. */
   const synthetic = ['0198-cell-map.mjs', '9999-not-a-real-tool.mjs'];
   assert.deepEqual(synthetic.filter((f) => !listed.includes(f)), ['9999-not-a-real-tool.mjs']);
+});
+
+/* ★잠금(`*.test.mjs`)도 **같은 두 방향**으로 본다 — `0216` 에 `0216-guards.test.mjs` 를 더하면서
+ *   「자 목록에 안 적히니 아무 데도 안 적힌다」가 될 뻔했다. 시험을 색인에서 빼는 것과
+ *   **안 세는 것**은 다르다. */
+test('R4 — every lock has a row (잠금 파일 → 행)', () => {
+  const missing = locks.filter((f) => !listedLocks.includes(f));
+  assert.deepEqual(missing, [], `등재 안 된 잠금 ${missing.length} — README.md 「잠금」 절에 한 줄씩 적어라`);
+});
+
+test('R5 — every lock row points at a file that exists (행 → 잠금 파일)', () => {
+  const orphan = listedLocks.filter((f) => !locks.includes(f));
+  assert.deepEqual(orphan, [], `파일 없는 잠금 행 ${orphan.length} — 시험을 지웠으면 행도 지워라`);
+});
+
+test('R6 — 잠금 축이 비어 있지 않다 (공허한 초록 방지)', () => {
+  assert.ok(locks.length >= 3, `잠금 ${locks.length} — 스캔이 비면 R4·R5 가 공허하다`);
+  assert.ok(listedLocks.length >= 3, `등재된 잠금 ${listedLocks.length} — 문서 파싱이 비면 공허하다`);
+  // 뮤테이션: 등재 안 된 잠금을 하나 더하면 R4 의 잣대가 그것을 물어야 한다.
+  assert.deepEqual(
+    [locks[0], '9999-nope.test.mjs'].filter((f) => !listedLocks.includes(f)), ['9999-nope.test.mjs']);
 });

@@ -92,6 +92,38 @@ export function faceOfSlot(faceCell) {
   return v || '—';
 }
 
+/**
+ * **비고는 끝에서 읽는다.** ★열이 늘면 머리글 번호가 밀린다 —
+ * 2026-09-08 `0214` 가 09장 §2 에 `조건 축` 열을 더하자 비고가 4 → 5 로 밀려 **축이 비고로 찍혔다**.
+ * ⛔`조건 축` 은 카드에 안 넣는다(발주 `0214`: 예산의 자리이지 디자인이 읽을 것이 아니다).
+ * ⇒ 고정 번호로 찾지 않고 **마지막 칸**을 쓴다. 회귀 잠금: `tools/measure/0216-guards.test.mjs` G3·G4.
+ */
+export const lastCell = (row) => row[row.length - 1] || '';
+
+/**
+ * 09장 §2 표 본문 → Slots 카드 행들(펼친 슬롯마다 한 줄) + 센 수.
+ * ⚠️여기서 안 보는 것: 슬롯이 **옳은지** · 면이 맞는지 — 표가 말하는 것을 옮길 뿐이다.
+ */
+export function slotRowsOf(body) {
+  const rows = [];
+  let slots = 0;
+  let faceKnown = 0;
+  for (const r of body) {
+    for (const n of expandSlots(r[0])) {
+      slots += 1;
+      const face = faceOfSlot(r[3]);
+      if (face !== '—') faceKnown += 1;
+      rows.push([n, r[1], r[2], face, lastCell(r)]);
+    }
+  }
+  return { rows, slots, faceKnown };
+}
+
+/** 09장 §2-d 표 본문 → Report 카드 행들. 비고는 여기서도 **끝에서** 읽는다. */
+export function reportRowsOf(body) {
+  return body.map((r) => [(r[0].match(/\{[^}]+\}/) || ['?'])[0], r[1], r[2], lastCell(r)]);
+}
+
 /** 표 밑의 「**NN 전부 묶였다**」 선언 — **센 수와 맞대 본다**(선언 ↔ 실측 두 방향). */
 export function declaredSlots(md) {
   const m = md.match(/\*\*(\d+)\s*전부 묶였다\*\*/);
@@ -152,11 +184,23 @@ ${rows.map((r) => `      <tr>${r.map((c) => `<td style="padding:8px 10px;border:
 `;
 
 /** 번들 파일 목록을 만든다(디스크에 안 쓴다 — `--check` 가 같은 함수를 쓴다). */
-export function buildBundle() {
-  const md09 = read('.Lumi_doc', 'spec-v2', '09-domain-experience-projection.md');
-  const md11 = read('.Lumi_doc', 'spec-v2', '11-reason-trace.md');
-  const md08 = read('.Lumi_doc', 'spec-v2', '08-tarot-situation-model.md');
-  const comp = read('_comp-import', 'live-Lumi-v2.dc.html');
+/**
+ * 번들이 읽는 **원본 넷** — 여기 없는 것은 카드에 못 들어온다.
+ * ★따로 뽑아 둔 이유: **「무엇이 카드에 닿는가」를 값으로 물을 수 있게**(`0216` 조건 4-c).
+ *   원본을 갈아 끼워 번들 바이트가 안 움직이면 **그 원본은 안 닿는 것**이다(글자 검색이 아니라 출처로 판정).
+ */
+export function readSources() {
+  return {
+    md09: read('.Lumi_doc', 'spec-v2', '09-domain-experience-projection.md'),
+    md11: read('.Lumi_doc', 'spec-v2', '11-reason-trace.md'),
+    md08: read('.Lumi_doc', 'spec-v2', '08-tarot-situation-model.md'),
+    comp: read('_comp-import', 'live-Lumi-v2.dc.html'),
+  };
+}
+
+/** @param {ReturnType<typeof readSources>} [src] 원본 갈아 끼우기(기본은 디스크). */
+export function buildBundle(src = readSources()) {
+  const { md09, md11, md08, comp } = src;
   const files = [];
   const stats = { slots: 0, slotsDeclared: 0, faceKnown: 0, steps: 0, reportSlots: 0, components: 0, componentsMissing: 0 };
 
@@ -165,19 +209,10 @@ export function buildBundle() {
    *   제목은 43 그대로였다(실측 `0210`). ⇒ 제목이 아니라 **표를 세고**, 표 밑의 **선언**과 맞대 본다. */
   const t2 = mdTable(md09, '## 2. 슬롯');
   stats.slotsDeclared = declaredSlots(md09);
-  const slotRows = [];
-  for (const r of t2.body) {
-    const names = expandSlots(r[0]);
-    stats.slots += names.length;
-    for (const n of names) {
-      const face = faceOfSlot(r[3]);
-      if (face !== '—') stats.faceKnown += 1;
-      /* ⚠️★열이 늘면 **비고의 번호가 밀린다**(2026-09-08 `0214`: `조건 축` 열 신설로 4 → 5).
-       *   ⛔`조건 축` 은 **카드에 안 넣는다**(발주: 「축 열은 카드에 안 들어간다」) — 예산의 자리이지
-       *   디자인이 읽을 것이 아니다. ⇒ 머리글로 찾지 않고 **끝에서 센다**(비고는 늘 마지막 칸이다). */
-      slotRows.push([n, r[1], r[2], face, r[r.length - 1] || '']);
-    }
-  }
+  /* ⚠️★비고는 **끝에서** 읽는다 — 이유와 잠금은 `slotRowsOf`·`lastCell` 머리말에. */
+  const { rows: slotRows, slots, faceKnown } = slotRowsOf(t2.body);
+  stats.slots = slots;
+  stats.faceKnown = faceKnown;
   files.push({
     path: 'slots/slots.html',
     body: page('Slots', `슬롯 ${stats.slots}`,
@@ -232,8 +267,8 @@ export function buildBundle() {
 
   /* ③-b Report — 09장 §2-d 의 `{r_*}` 12(리포트 면은 **걸음 0**이라 걸음 슬롯 44 를 안 쓴다) */
   const t2d = mdTable(md09, '## 2-d.');
-  // ⚠️여기도 같다 — `조건 축` 열이 끼어들어 비고가 밀렸다. **끝에서 센다.**
-  const repRows = t2d.body.map((r) => [(r[0].match(/\{[^}]+\}/) || ['?'])[0], r[1], r[2], r[r.length - 1] || '']);
+  // ⚠️여기도 같다 — `조건 축` 열이 끼어들어 비고가 밀렸다. **끝에서 센다**(`reportRowsOf`).
+  const repRows = reportRowsOf(t2d.body);
   stats.reportSlots = repRows.length;
   files.push({
     path: 'report/slots.html',

@@ -16,6 +16,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, relative } from 'node:path';
+import { isMain } from '../_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const rel = (p) => relative(ROOT, p).replace(/\\/g, '/');
@@ -43,43 +44,59 @@ const T_RE = /\bt\(\s*['"`]([^'"`]+)['"`]/g;
 const MAP_BODY_RE = /=\s*(?:Object\.freeze\()?\{([^{}]*)\}/g;
 const MAP_PAIR_RE = /(?:^|[,{\s])(?:[A-Za-z_$][\w$]*|['"][^'"]+['"])\s*:\s*['"]([A-Za-z][\w]*(?:\.[\w]+)+)['"]/g;
 
-const isTest = (p) => /\.test\.[jt]sx?$/.test(p);
-const inTest = new Map();     // key -> [files]
-const inProd = new Map();
-const push = (m, k, f) => { if (!m.has(k)) m.set(k, []); m.get(k).push(rel(f)); };
+export const isTest = (p) => /\.test\.[jt]sx?$/.test(p);
 
-for (const f of files) {
-  const src = readFileSync(f, 'utf8');
-  const bucket = isTest(f) ? inTest : inProd;
-  T_RE.lastIndex = 0;
-  let m;
-  while ((m = T_RE.exec(src))) push(bucket, m[1], f);
-  MAP_BODY_RE.lastIndex = 0;
-  let b;
-  while ((b = MAP_BODY_RE.exec(src))) {
-    const vals = [];
-    MAP_PAIR_RE.lastIndex = 0;
-    let p;
-    while ((p = MAP_PAIR_RE.exec(b[1]))) vals.push(p[1]);
-    if (!vals.length || !vals.every((v) => baseKeys.has(v))) continue;
-    for (const v of vals) push(bucket, v, f);
+/**
+ * ★`extra` — **합성 파일**을 스캔에 얹는다(`{path, src}`). 회귀 잠금이 쓴다:
+ *   테스트에만 있는 가짜 키를 하나 넣어 **잣대가 실제로 무는지** 보인다(`0216` 조건 4-a).
+ *   ⛔실제 파일을 만들지 않는다 — 만들면 그 파일이 곧 그 결함이다.
+ */
+export function audit(extra = []) {
+  const inTest = new Map();     // key -> [files]
+  const inProd = new Map();
+  const push = (m, k, f) => { if (!m.has(k)) m.set(k, []); m.get(k).push(f); };
+  const scan = [
+    ...files.map((f) => ({ path: rel(f), src: readFileSync(f, 'utf8') })),
+    ...extra,
+  ];
+  for (const { path, src } of scan) {
+    const bucket = isTest(path) ? inTest : inProd;
+    T_RE.lastIndex = 0;
+    let m;
+    while ((m = T_RE.exec(src))) push(bucket, m[1], path);
+    MAP_BODY_RE.lastIndex = 0;
+    let b;
+    while ((b = MAP_BODY_RE.exec(src))) {
+      const vals = [];
+      MAP_PAIR_RE.lastIndex = 0;
+      let p;
+      while ((p = MAP_PAIR_RE.exec(b[1]))) vals.push(p[1]);
+      if (!vals.length || !vals.every((v) => baseKeys.has(v))) continue;
+      for (const v of vals) push(bucket, v, path);
+    }
   }
+  const used = new Set([...inTest.keys(), ...inProd.keys()].filter((k) => baseKeys.has(k)));
+  return {
+    files: scan, inTest, inProd, used, baseKeys,
+    testOnly: [...used].filter((k) => inTest.has(k) && !inProd.has(k)).sort(),
+    both: [...used].filter((k) => inTest.has(k) && inProd.has(k)),
+  };
 }
 
-const used = new Set([...inTest.keys(), ...inProd.keys()].filter((k) => baseKeys.has(k)));
-const testOnly = [...used].filter((k) => inTest.has(k) && !inProd.has(k)).sort();
-const both = [...used].filter((k) => inTest.has(k) && inProd.has(k));
-
-const say = (k, v) => console.log(`${k.padEnd(28)} ${v}`);
-say('스캔 파일', `${files.length} (테스트 ${files.filter(isTest).length} · 제품 ${files.filter((f) => !isTest(f)).length})`);
-say('i18n ko 키', baseKeys.size);
-say('쓰인 키(정의된 것만)', used.size);
-say('  테스트에도 있는 키', inTest.size);
-say('  ★테스트에만 있는 키', testOnly.length);
-say('  테스트·제품 둘 다', both.length);
-console.log('');
-console.log('── 테스트에만 있는 키 ─────────────────────────────');
-if (!testOnly.length) console.log('  없음');
-for (const k of testOnly) console.log(`  ${k.padEnd(34)} ${inTest.get(k).join(' · ')}`);
-console.log('');
-console.log('⛔`contract` 규칙은 안 고쳤다 — 고칠지는 이 수를 보고 감독이 정한다.');
+/* ⚠️출력은 **직접 실행할 때만** — 회귀 잠금(`0216-guards.test.mjs`)이 이 모듈을 불러 쓴다. */
+if (isMain(import.meta.url)) {
+  const { inTest, used, testOnly, both } = audit();
+  const say = (k, v) => console.log(`${k.padEnd(28)} ${v}`);
+  say('스캔 파일', `${files.length} (테스트 ${files.filter(isTest).length} · 제품 ${files.filter((f) => !isTest(f)).length})`);
+  say('i18n ko 키', baseKeys.size);
+  say('쓰인 키(정의된 것만)', used.size);
+  say('  테스트에도 있는 키', inTest.size);
+  say('  ★테스트에만 있는 키', testOnly.length);
+  say('  테스트·제품 둘 다', both.length);
+  console.log('');
+  console.log('── 테스트에만 있는 키 ─────────────────────────────');
+  if (!testOnly.length) console.log('  없음');
+  for (const k of testOnly) console.log(`  ${k.padEnd(34)} ${inTest.get(k).join(' · ')}`);
+  console.log('');
+  console.log('⛔`contract` 규칙은 안 고쳤다 — 고칠지는 이 수를 보고 감독이 정한다.');
+}
