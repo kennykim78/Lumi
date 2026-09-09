@@ -72,15 +72,21 @@ test('Q4 — tarot keys carry only what must be written (ⓐ is a migration, not
   ].sort(), 'ⓒ 여덟만 core 자리로 남아야 한다');
 });
 
-test('Q5 — what is on disk equals what this generator makes, values all empty', { skip: !existsSync(DIR) && '뼈대 미생성' }, () => {
+/* ★★2026-09-09(`0216`) — **디스크 대조를 여기서 뺐다.**
+ *   08장에 `display` 44 가 생겨 타로 자리가 176 → 220 이 됐고, 발주 §2 의 문구 66 이 값으로 들어갔다.
+ *   ⇒ `content/ko/_v2/` 의 주인은 `0216-pack-skeleton.mjs` 다. 이 파일은 **`0214` 판 자의 내부
+ *   일관성**만 잠근다(그 자와 371 은 `0215` 가 인용한다 · `0199 §6` 규율 · `0212` 때와 같은 처분).
+ *   ⇒ 디스크 잠금은 `0216-copy.test.mjs S6` 로 옮겼다. */
+test('Q5 — this ruler still builds its own 371-place space (the disk is 0216 now)', () => {
   const { files } = buildSkeleton();
+  assert.deepEqual(files.map((f) => f.path).sort(), ['README.md', 'report.json', 'step.json', 'tarot.json']);
   for (const f of files) {
-    const p = join(DIR, f.path);
-    assert.ok(existsSync(p), `없다: ${f.path} — \`node tools/measure/0214-pack-skeleton.mjs\``);
-    assert.equal(readFileSync(p, 'utf8'), f.body, `낡았다: ${f.path}`);
     if (!f.path.endsWith('.json')) continue;
     for (const [k, v] of Object.entries(JSON.parse(f.body))) assert.equal(v, '', `${k} 에 값이 들어 있다`);
   }
+  assert.ok(existsSync(DIR), '뼈대 디렉터리 자체는 있어야 한다(주인이 0216 으로 바뀌었을 뿐)');
+  assert.notEqual(readFileSync(join(DIR, 'tarot.json'), 'utf8'), files.find((f) => f.path === 'tarot.json').body,
+    '디스크가 아직 0214 판이면 0216 재생성이 안 돈 것이다');
 });
 
 test('Q6 — moving a declared N moves the budget (else Q1 proves nothing)', () => {
