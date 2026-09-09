@@ -238,6 +238,12 @@ export const CONFIRMED_FALSE_POSITIVES = Object.freeze([
    *   (점 있는 토큰은 발주가 준 이름이 아니라 다른 것이고, 그때는 자리값으로 떨어져야 한다). */
   { file: 'tools/measure/0216-order-copy.mjs', has: '^[A-Za-z][\\w-]*$', why: '발주 §2-d **토큰 한 마디** 판별 — '
       + '키 경로가 아니라 **마지막 마디**를 거른다. 점을 못 무는 것이 설계다(점이 오면 자리값으로 떨어뜨린다)' },
+  /* ★2026-09-09(발주 `0218` 조건 1-c) — 16장 역검산이 **한국어 항목에서 식별자만** 뽑는 자리.
+   *   `` `money`·`health` 면 `` 같은 항목이 그 장 어디에 있나를 볼 때, 짧은 식별자는 LCS 덮음으로
+   *   재면 긴 줄에 묻혀 늘 「없다」가 된다 — 그래서 **식별자만** 뽑아 장 전체에서 찾는다.
+   *   i18n 키 경로(점 포함)·니들 id(하이픈 포함)를 물 자리가 **아니다**(점·하이픈은 항목 구분자다). */
+  { file: 'tools/measure/0218-notbuild-crosscheck.mjs', has: '[A-Za-z][A-Za-z0-9_]{2,}', why: '**한국어 항목 속 식별자** 추출 — '
+      + '`money`·`health`·`legacy` 를 뽑아 그 장 안에 있나 본다. 점·하이픈을 안 무는 것이 설계다' },
   { file: 'tools/count-locks.mjs', has: '[A-Z][A-Z0-9_]{2,}', why: '**대문자 등재 이름** 판별 — '
       + '`GAPS`·`COMP_STRINGS` 같은 SCREAMING_CASE 만 무는 것이 **목적**이다. '
       + '★좁은 게 설계다(하이픈·소문자를 물면 판별이 무너진다 · `web/landing.js` 방 코드와 같은 계열)' },
