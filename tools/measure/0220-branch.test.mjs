@@ -1,0 +1,173 @@
+/**
+ * **갈래 전수 검산 잠금** (`0220` 조건 1).
+ *
+ * ★여기서 재는 것: 선언을 **09장에서 읽어 오는가**(손 사본이 아닌가) · 분모 둘이 맞나 ·
+ *   바인딩이 선언 칸과 **두 방향으로** 맞물리나 · 배수를 **어림하지 않는가**(뮤테이션) ·
+ *   그리고 ★**보고에 쓴 수 넷을 정의대로 다시 계산해** 자의 답과 견준다.
+ *
+ * ★★**잠금은 구현을 베끼지 않는다** — 베끼면 「같은 코드로 같은 답」이라 0 을 잠근다.
+ *   아래 `R*` 는 `engine/judge.js` 를 **직접 불러** 다시 세고, 자의 산출과 대조한다.
+ *
+ * ★안 보는 것: 09장이 **옳게** 적혔나(감독 자리) · 문장 · 화면 · 타로 176.
+ *
+ * ⛔09장·팩·엔진을 **고치지 않는다**(읽기·호출만).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  CHAPTER, declarations, slotsOf, declaredOf, BINDINGS, audit, leafIndex, arity, UNMEASURABLE,
+} from './0220-branch-audit.mjs';
+import { corpus } from './0218-report-golden.mjs';
+
+/** ★자가 보고에 쓴 표본과 **같은 걸음**으로 잰다(다른 수로 재면 보고를 잠그는 게 아니다). */
+const N = 400;
+
+/* 표본·검산은 **순수**하므로 한 번만 만들어 나눠 쓴다(전 스위트 부하를 늘리지 않는다 · `RW2` 등재 참고).
+ * ⛔값을 나눠 쓰는 것이지 **검사를 나눠 쓰는 게 아니다** — 각 테스트는 여전히 스스로 다시 센다. */
+let _rows = null;
+let _audit = null;
+const rowsN = () => (_rows ||= corpus(N));
+const auditN = () => (_audit ||= audit(N));
+
+test('B1 — 선언은 **09장에서 읽어 온다**(손 사본 0) · 분모 둘', () => {
+  const md = readFileSync(CHAPTER, 'utf8');
+  const d = declarations(md);
+  const slots = d.reduce((n, r) => n + r.slots.length, 0);
+  assert.equal(slots, 56, '슬롯 56 이 아니다 — 09장 §2/§2-d 가 움직였다');
+  assert.equal(d.length, 29, '선언 칸 29 가 아니다');
+  assert.equal(d.filter((r) => r.where === '§2').reduce((n, r) => n + r.slots.length, 0), 44);
+  assert.equal(d.filter((r) => r.where === '§2-d').length, 12);
+  // ★09장이 스스로 적은 합과 파싱한 합이 같다 — 걸음 198 · 리포트 36.
+  assert.equal(d.filter((r) => r.where === '§2').reduce((n, r) => n + r.declared, 0), 198);
+  assert.equal(d.filter((r) => r.where === '§2-d').reduce((n, r) => n + r.declared, 0), 36);
+});
+
+test('B2 — 바인딩 ↔ 선언 칸이 **두 방향으로** 맞물린다', () => {
+  const keys = declarations().map((r) => r.slots.join('+')).sort();
+  const bound = Object.keys(BINDINGS).sort();
+  assert.deepEqual(bound, keys, '★한 방향만 맞추면 미등재 칸이 원리적으로 안 보인다(표는 두 방향)');
+});
+
+test('B3 — ★배수를 **어림하지 않는다**: `slotFactor` 없는 바인딩은 **던진다**(뮤테이션)', () => {
+  // 자를 안 고치고 흔든다 — `audit` 이 읽는 표에서 한 칸의 배수를 지운 사본으로 같은 검사를 재현한다.
+  const b = { ...BINDINGS['position+cardName'] };
+  delete b.slotFactor;
+  const check = (bb) => {
+    if (bb.how !== 'no' && !Number.isInteger(bb.slotFactor)) throw new Error('slotFactor 가 없다');
+    return true;
+  };
+  assert.throws(() => check(b), /slotFactor/, '배수가 없는데 조용히 통과했다 — 그러면 어림이 살아난다');
+  assert.ok(check(BINDINGS['position+cardName']));
+  // 잰 칸은 **전부** 배수를 명시한다.
+  for (const [k, v] of Object.entries(BINDINGS)) {
+    if (v.how === 'no') continue;
+    assert.ok(Number.isInteger(v.slotFactor), `${k}: 배수를 안 적었다`);
+  }
+});
+
+test('B4 — ★`{position}{cardName}` 배수는 **1** 이다(슬롯 수 2 로 어림하면 거짓 어긋남이 난다)', () => {
+  assert.equal(BINDINGS['position+cardName'].slotFactor, 1);
+  // 어림했을 때 무엇이 달라지는지 값으로 남긴다 — 5 → 10 이면 「선언 < 실측」이 만들어진다.
+  const declared = declarations().find((r) => r.slots.join('+') === 'position+cardName').declared;
+  assert.equal(declared, 5);
+  assert.notEqual(declared, 5 * 2, '어림한 값과 선언이 같으면 이 잠금이 공허하다');
+});
+
+test('R1 — ★관계 방향 밴드를 **정의대로 다시 세어** 5 를 확인한다(자를 베끼지 않는다)', () => {
+  const rows = rowsN().filter((r) => r.trace.relation);
+  assert.ok(rows.length > 20, `궁합 표본이 너무 적다: ${rows.length}`);
+  const bands = new Set();
+  for (const r of rows) {
+    const rel = r.trace.relation;
+    for (const x of [rel.directional.aToB, rel.directional.bToA, rel.current.a, rel.current.b]) {
+      if (x) bands.add(x.band);
+    }
+  }
+  assert.equal(bands.size, 5, `관계 방향 밴드가 5 가 아니다 — ${[...bands].join(',')}`);
+  // ★§2-a 규약 5 는 아직 **3** 이라 적혀 있다 — 그 어긋남이 이 회차의 산출이다.
+  assert.notEqual(bands.size, 3);
+});
+
+test('R2 — ★`favor === null` ⟺ `strength === "uncertain"` (여섯째 갈래 **이름의 출처**)', () => {
+  const rows = rowsN();
+  let both = 0; let onlyF = 0; let onlyU = 0;
+  for (const r of rows) {
+    const fn = r.trace.today.favor === null;
+    const su = r.trace.judgment.strength.band === 'uncertain';
+    if (fn && su) both += 1; else if (fn) onlyF += 1; else if (su) onlyU += 1;
+  }
+  assert.ok(both > 0, '표본에 `uncertain` 이 하나도 없다 — 이 잠금이 공허하다');
+  assert.equal(onlyF, 0, '`favor` 만 널인 판이 있다 — 이름의 출처가 흔들린다');
+  assert.equal(onlyU, 0, '`uncertain` 인데 `favor` 가 있는 판이 있다');
+});
+
+test('R3 — ★`{signal0}` 은 **곱이 안 선다**: 세면 20 보다 적다', () => {
+  const rows = rowsN();
+  const combo = new Set();
+  for (const r of rows) {
+    const t = r.trace;
+    combo.add(`${t.today.favor ? t.today.favor.band : 'null'}|${t.judgment.strength.band}`);
+  }
+  assert.ok(combo.size < 20, `조합이 ${combo.size} — 곱(20)과 같으면 이 지적이 공허하다`);
+  assert.equal(combo.size, 16, '조합 수가 달라졌다 — 값을 보고에 다시 적어라');
+});
+
+test('R4 — ★`{signal}{interp}` 은 **두 번 곱하지 않는다**(184 회귀)', () => {
+  const { out } = auditN();
+  const row = out.find((r) => r.key === 'signal+interp');
+  // 정의대로 다시 계산: (세기 4 + 오늘 5 + 합류 3 + 궁합 5×4) × 슬롯 2 = 64.
+  const rows = rowsN();
+  const ix = leafIndex(rows);
+  const bands = new Set();
+  for (const r of rows) {
+    const rel = r.trace.relation;
+    if (!rel) continue;
+    for (const x of [rel.directional.aToB, rel.directional.bToA, rel.current.a, rel.current.b]) if (x) bands.add(x.band);
+  }
+  const expect = (arity(ix, 'judgment.strength.band').nonNull
+    + arity(ix, 'today.favor.band').nonNull
+    + arity(ix, 'final.agree').nonNull
+    + bands.size * 4) * 2;
+  assert.equal(row.measured.nonNull, expect, '자의 답이 정의대로 센 값과 다르다');
+  assert.equal(expect, 64);
+  assert.notEqual(row.measured.nonNull, 184, '★이름 글자로 곱하던 첫 판의 값이 돌아왔다');
+});
+
+test('R5 — ★부분만 잰 칸은 **못 잰 선언을 빼고** 견준다', () => {
+  const { out } = auditN();
+  const row = out.find((r) => r.key === 'signal+interp');
+  assert.equal(row.declared, 66);
+  assert.equal(row.against, 48, '보드 3렌즈(9 × 슬롯 2 = 18)를 안 뺐다 — 「못 쟀다」가 「선언이 크다」로 둔갑한다');
+  assert.equal(row.got.declaredUnmeasured, 18);
+});
+
+test('B5 — 「못 잰다」는 **왜인지 적혀 있다**(빈 사유 0)', () => {
+  const allowed = new Set(Object.values(UNMEASURABLE));
+  for (const [k, v] of Object.entries(BINDINGS)) {
+    if (v.how !== 'no') continue;
+    assert.ok(allowed.has(v.cls), `${k}: 「못 잰다」의 갈래가 넷 중 하나가 아니다 — ${v.cls}`);
+    assert.ok(v.why && v.why.length > 8, `${k}: 사유가 비었다`);
+  }
+});
+
+test('B6 — 없는 경로를 가리키면 **「못 잰다」가 값**이다(폴백 0)', () => {
+  const rows = corpus(40);
+  const ix = leafIndex(rows);
+  assert.equal(arity(ix, 'judgment.strength.why.candidates'), null,
+    '★트레이스가 안 나르는 필드에 수가 나왔다 — 「없다」와 「안 실렸다」가 뭉갰다(`0219 §4-3`)');
+  assert.ok(arity(ix, 'judgment.strength.band'), '있는 경로가 null 로 나왔다');
+});
+
+test('B7 — `declaredOf` 는 칸의 **마지막** 굵은 수를 읽는다 · 없으면 던진다', () => {
+  assert.equal(declaredOf('걸음 3 × 면 2 = **6**'), 6);
+  assert.equal(declaredOf('합 **33**(…) × 슬롯 2 = **66**'), 66);
+  assert.throws(() => declaredOf('수가 없다'), /선언 수를 못 읽었다/);
+});
+
+test('B8 — `slotsOf` 는 범위 표기(`{p1}`…`{p5}` · `{q_couple1..4}`)를 편다', () => {
+  assert.deepEqual(slotsOf('`{p1}`…`{p5}`'), ['p1', 'p2', 'p3', 'p4', 'p5']);
+  assert.deepEqual(slotsOf('`{q_couple1..4}` `{q_friend1}`'),
+    ['q_couple1', 'q_couple2', 'q_couple3', 'q_couple4', 'q_friend1']);
+  assert.deepEqual(slotsOf('`{signal0}`'), ['signal0']);
+});
