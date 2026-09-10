@@ -234,8 +234,11 @@ export const BINDINGS = Object.freeze({
 
 const NULL = 'null';
 
+/* ⚠️★아래 재는 함수 일곱에 `export` 를 붙였다(2026-09-10 · `0222` 조건 1) — **후속 자가 재구현하지 않게**.
+ *   ⛔로직·값 무변경(키워드만 추가). 산출 `.md` 의 md5 로 확인했다. */
+
 /** 관계 방향 밴드 — `directional.aToB/bToA` 와 `current.a/b` 를 **한 값 공간**으로 본다. */
-function relationBands(rows) {
+export function relationBands(rows) {
   const vals = new Set();
   let nullable = false;
   let pairs = 0;
@@ -254,7 +257,7 @@ function relationBands(rows) {
 }
 
 /** 미지 갈래 — `0218-report-golden` 의 `r_precision` 판정과 **같은 규칙**을 쓴다(자를 두 개 만들지 않는다). */
-function unknowns(rows) {
+export function unknowns(rows) {
   const vals = new Set();
   for (const r of rows) {
     const t = r.trace;
@@ -269,7 +272,7 @@ function unknowns(rows) {
 }
 
 /** `{final}` — 솔로는 `final.agree` 하나 · 궁합은 `final.a`·`final.b` 둘. 조합을 **센다**. */
-function comboFinal(rows) {
+export function comboFinal(rows) {
   const vals = new Set();
   let nullable = false;
   for (const r of rows) {
@@ -285,7 +288,7 @@ function comboFinal(rows) {
   return { nonNull: nonNull.length, withNull: vals.size, nullable, sample: [...vals].sort().slice(0, 8) };
 }
 
-function comboPaths(rows, paths) {
+export function comboPaths(rows, paths) {
   const vals = new Set();
   let nullable = false;
   const get = (o, p) => p.split('.').reduce((x, k) => (x === null || x === undefined ? x : x[k]), o);
@@ -301,7 +304,7 @@ function comboPaths(rows, paths) {
   return { nonNull: nonNull.length, withNull: vals.size, nullable, sample: [...vals].sort().slice(0, 8) };
 }
 
-function comboArray(rows, arrPath, axes) {
+export function comboArray(rows, arrPath, axes) {
   const vals = new Set();
   let nullable = false;
   const get = (o, p) => p.split('.').reduce((x, k) => (x === null || x === undefined ? x : x[k]), o);
@@ -317,13 +320,13 @@ function comboArray(rows, arrPath, axes) {
 }
 
 /** `{r_calendar}` — 시주 **키의 유무**. 값이 아니라 모양이라 잎 색인으로는 못 본다. */
-function hourPillar(rows) {
+export function hourPillar(rows) {
   const vals = new Set(rows.map((r) => (r.trace.calendar.pillars.hour ? '시주 있음' : '시주 없음')));
   return { nonNull: vals.size, withNull: vals.size, nullable: false, sample: [...vals] };
 }
 
 /** `{r_judgment}` — `method` 4 + `yongshin === null` 이면 `uncertain`. */
-function yongshinMethod(rows) {
+export function yongshinMethod(rows) {
   const vals = new Set(rows.map((r) => (r.trace.judgment.yongshin ? r.trace.judgment.yongshin.method : 'uncertain')));
   return { nonNull: vals.size, withNull: vals.size, nullable: false, sample: [...vals] };
 }

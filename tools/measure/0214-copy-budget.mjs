@@ -37,8 +37,15 @@ const md09 = readFileSync(join(ROOT, '.Lumi_doc', 'spec-v2', '09-domain-experien
 
 /** 칸 끝의 `= **N**` — 09장이 선언한 갈래 수. 없으면 `null`(= `?`). */
 export function declaredN(cell) {
-  const m = String(cell).match(/=\s*\*\*(\d+)\*\*\s*$/);
-  return m ? Number(m[1]) : null;
+  /* ⚠️★**칸 **끝**에 못 박으면 꼬리말에 깨진다**(2026-09-10 · `0222` 조건 1 실측).
+   *   `0222` 도착본이 총계 뒤로 개정 메모를 붙였다 —
+   *   「… × 슬롯 2 = **94** ★`0221` 뒤 66 → 94(관계 방향이 3 이 아니라 **5**)」.
+   *   옛 규칙(`= **N**` **$**)은 그 칸을 **`null`** 로 읽었고, 그러면 뼈대가 그 행의 키를 **통째로 안 만든다**
+   *   (실측: 걸음 합이 232 → **113** 으로 주저앉았다 — ⛔조용히, 예외 없이).
+   *   ⇒ **마지막 `= **N**`** 을 총계로 읽는다(등호가 그 수를 총계로 만든다 · 꼬리말에는 등호가 없다).
+   *   ★같은 형태가 같은 날 `0220-branch-audit.declaredOf`(마지막 굵은 수)에서도 났다 — **두 자가 같이 깨졌다.** */
+  const all = [...String(cell).matchAll(/=\s*\*\*(\d+)\*\*/g)].map((m) => Number(m[1]));
+  return all.length ? all[all.length - 1] : null;
 }
 
 /**
