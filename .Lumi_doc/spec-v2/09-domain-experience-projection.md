@@ -35,7 +35,7 @@
 
 | 슬롯 | 출처 필드 | 종류 | 면 | ★조건 축(갈래) | 비고 |
 |---|---|---|---|---|---|
-| `{signal0}` | `today.favor.band` + `judgment.strength.band` | 판단 → 문구 키 | today · couple(상대 보기) | `today.favor.band` 5 × `judgment.strength.band` 4(weak·balanced·strong·uncertain) = **20** | 화면 소유 · 액션 0 · 궁합 「상대 보기」는 같은 슬롯에 상대 트레이스(RC15 5d) |
+| `{signal0}` | `today.favor.band` + `judgment.strength.band` | 판단 → 문구 키 | today · couple(상대 보기) | ★**곱이 안 선다 — 세서 16**(`0221 §2-4-②` 실측): `today.favor === null` ⟺ `strength.band === 'uncertain'`(둘 다 77 · 한쪽만인 판 **0·0**) ⇒ 비uncertain 3 × favor 5 + (uncertain × null) 1 = **16** | 화면 소유 · 액션 0 · 궁합 「상대 보기」는 같은 슬롯에 상대 트레이스(RC15 5d) |
 | `{q1}` `{q2}` `{q3}` | 걸음 번호 + `face` | 문구 키 | all | 걸음 3 × 면 2(today·board · 궁합은 `{q_couple*}`) = **6** | 엔진이 **상태에 따라 고르는** 질문(5-c 규칙 5) |
 | `{invite}` `{instrument}` | §3 로테이션 결과 `plan.instrument{id, why}` | 판단 → 문구 키 | today | 슬롯 2 × 도구 4(§3 id) = **8** | 「오늘의 도구」 |
 | `{flow}` | `flow.day.pillar` + `flow.day.favor` | 사실+판단 | today | 일진 **지지 12**(방향·장소가 지지에서 나온다) = **12** | 주사위 결과 = 방향·장소 문구 키 |
@@ -43,11 +43,11 @@
 | `{revealed}` | `judgment.yongshin.why` 또는 `flow.month/year`(배경) | 판단 | today | `context` 3(month·year·daeun) × 부호 3(+·−·0) = **9** | 수정구 「숨은 신호」= `today.context` 중 하나 |
 | `{pillar_y}` `{pillar_m}` `{pillar_d}` `{pillar_h}` | `calendar.pillars.*` | ★사실 | today | 슬롯 4 × 1(기둥 라벨 고정) = **4** | 時柱 없으면 빈 자리 + `{precisionNote}` |
 | `{position}` `{cardName}` | `tarot.position` `tarot.card` | 사실(카드는 사실 · 제1조) | today · couple | `{position}` = 자리 5(now·motion·next·aToB·bToA) · `{cardName}` = **타로 갈래에서 셈** = **5** | 08장 뒤 |
-| `{signal}` `{interp}` | 걸음의 여는 층 값 + 문구 키 | 판단 → 문구 | all | 걸음 여는 층의 밴드 갈래 합 **33**(오늘 ①4 ②5 ④3 · 궁합 ①②③④ 각 3 · 보드 3렌즈 각 3 · ⛔걸음 ③ 은 타로 갈래) × 슬롯 2 = **66** | 걸음마다 다른 필드 · 같은 모양 · ★걸음 ③: `{signal}` = 조합 한 줄(`tarot.combos`) · `{interp}` = 카드 뜻(`meaningKey` · 카드마다 ×3/×2 · RC15) |
+| `{signal}` `{interp}` | 걸음의 여는 층 값 + 문구 키 | 판단 → 문구 | all | 걸음 여는 층의 밴드 갈래 합 **47**(오늘 ①4 ②5 ④3 = 12 · 궁합 ①②③④ 각 **5** = 20 · 보드 3렌즈 각 **5** = 15 · ⛔걸음 ③ 은 타로 갈래) × 슬롯 2 = **94** ★`0221` 뒤 66 → 94(관계 방향이 3 이 아니라 **5**) | 걸음마다 다른 필드 · 같은 모양 · ★걸음 ③: `{signal}` = 조합 한 줄(`tarot.combos`) · `{interp}` = 카드 뜻(`meaningKey` · 카드마다 ×3/×2 · RC15) |
 | `{final}` | `today` + `tarot` 합류 | 판단(제6조) | today | `final.agree` 3 × `today.favor.band` 5 = **15** | 한 문장 |
 | `{score}` | `today.favor.value`(−4~+4) **밴드로만** | 2급 | couple | favor 밴드 5 = **5** | 숫자 금지(헌법) · `{final}` 뒤 배지 |
 | `{precisionNote}` `{fillLater}` | `input.confidence` · 각 층 `precision` | 미지 | all | 미지 5(birthTime · gender · calendar 윤달 · 절입일 month · daeun before-first) × 슬롯 2 = **10** | 03장 §4 — **결과를 바꾸는 층에서만** |
-| `{attract}` `{tension}` `{flow_couple}` `{understand}` `{story}` | `relation.natal.aToB` · `relation.directional.aToB` · `relation.directional.bToA`+`current` · 합류 · 합류 문단 | 판단 | couple(friend·lover·work) | 슬롯 5 × 3단(좋음·보통·걸림) · ⛔면은 안 곱한다(문구 공유 · §1 ★) = **15** | 궁합 4걸음 |
+| `{attract}` `{tension}` `{flow_couple}` `{understand}` `{story}` | `relation.natal.aToB` · `relation.directional.aToB` · `relation.directional.bToA`+`current` · 합류 · 합류 문단 | 판단 | couple(friend·lover·work) | 슬롯 5 × **관계 밴드 5**(`0221 §2-4-①` 실측 · 3단 아님) · ⛔면은 안 곱한다(문구 공유 · §1 ★) = **25** ★`0221` 뒤 15 → 25 | 궁합 4걸음 |
 | `{q_couple1..4}` `{q_friend1}` `{q_lover1}` `{q_work1}` | 면 × 걸음 문구 키 | 문구 키 | couple(friend·lover·work) | 공용 4 + 면별 첫 질문 3(friend·lover·work) = **7** | 면은 파라미터 |
 | `{boardPair}` `{boardRole}` `{boardWatch}` | §4 순위 규칙의 1위 쌍 · 사람 · 주의 쌍 | 판단 | board | `{boardPair}` 1 · `{boardRole}` 2(주는 쪽·받는 쪽) · `{boardWatch}` 2(있다·없다) = **5** | 보드 3 렌즈 |
 | `{p1}`…`{p5}` | 방 구성원 이름(입력 · 표현) | 입력 | board | ⛔0 — 이름은 입력이지 문구가 아니다 = **0** | 6인 이상은 미지 |
@@ -61,10 +61,11 @@
 2. ★**면은 곱하지 않는다** — 면은 파라미터이고(§1 ★) 문구는 공유한다. 면마다 갈라야 하는 슬롯은 **이름이 그렇게 생겼다**(`{q_friend1}`·`{q_couple1..4}`). ⇒ `면` 열은 **어디에 뜨나**이지 갈래가 아니다.
 3. **`all` = 오늘·궁합·보드 셋의 이름**이지 수가 아니다(`0213 §2` 의 6 vs 3 · 이 줄이 답이다 — **곱하지 않으므로 둘 다 아니다**).
 4. **한 값이 두 자리에 나오면 한 번만 센다** — `{cardName}` 은 타로 176 갈래에 있고 걸음 갈래에서는 0. `{interp}` 의 걸음 ③ 도 타로 쪽.
-5. **밴드 갈래**: `favor` **5** · `strength` **4**(`uncertain` 포함) · `agree` **3** · 관계 방향 **3**(좋음·보통·걸림) · `currentReason` **3**. ⚠️★**이 다섯은 아직 트레이스로 검산되지 않았다** — `0219 §3-1` 이 **관계 방향을 5** 로 냈고(§2-d 는 고쳤다), `favor` 는 `strength==='uncertain'` 이면 `null` 이라 **곱이 안 선다**(`{signal0}` 20 이 흔들린다). ⇒ **`0220` 조건 1 이 56 행 전부를 잰다** — 그 값이 오기 전에는 이 줄을 인용해 걸음 문구를 쓰지 않는다.
+5. **밴드 갈래**(★`0221` 이 다섯을 전부 트레이스로 쟀다 · 어긋난 것은 하나였다): `favor` **5** ✅ · `strength` **4** ✅ · `agree` **3** ✅ · ★**관계 방향 5**(`directional.*.band`·`current.*.band` — 옛 선언 3단은 **반증됐다** `0219 §3-1`·`0221 §2-4-①`) · `currentReason` **3**(비null) ✅. ✅**검산 끝**(`0221` · 사람 4,000 · 6,044 판). 남은 일은 이 값이 움직였을 때 **파생 산출**(DS 번들)을 같이 돌리는 것이다 — `0220` 이 그것을 금해 `qa` 가 이틀 빨갰다(§7 규율).
 6. 자리값(이름·간지·수)은 문구가 아니다 — **0**(`{p1..5}`).
+7. ★**널 규약**(`0221 §2-3` 이 물었다 — 다섯 칸이 여기서 갈린다): **널이 슬롯을 지우면 갈래가 아니고, 슬롯이 남는데 값이 없으면 갈래다.** 「그 자리에 무슨 말이 필요한가」로 정한다(제3조 — 비슷한 값으로 채우지 않는다). 판정: `{r_today}` **갈래다**(리포트는 층을 순서대로 펼친다 · 빼면 구멍이 보인다 ⇒ 6) · `{signal0}` **갈래다**(uncertain×null 한 자리 ⇒ 16 안) · `{r_relation}` **아니다**(relation 이 없으면 궁합이 아니다 — 섹션째 없다) · `{score}` **아니다**(배지는 없으면 없다) · `{daeun}` **아니다**(널의 이유는 `currentReason` 3 이 이미 말한다) · `{revealed}` **아니다**(`context` 의 null 은 「후보 아님」이라 슬롯이 그 값을 안 쓴다).
 
-⇒ 위 표 합 = **걸음 슬롯 예산**(자가 다시 센다 · 감독 예상 190~210). 규약을 고치면 예산이 움직인다 — 그때는 `REASON` 없이 **이 절을 먼저** 고친다.
+⇒ 위 표 합 = **걸음 슬롯 예산 232**(`0221` 검산 뒤 198 → 232 · `{signal0}` −4 · `{attract}` +10 · `{signal}{interp}` +28). 총 예산 = 걸음 **232** + 리포트 **36** + 타로 **162** = **430** · 키 자리 = 232 + 36 + 220 = **488**. 자가 다시 센다. 규약을 고치면 예산이 움직인다 — 그때는 `REASON` 없이 **이 절을 먼저** 고친다.
 
 **44 전부 묶였다**(RC15 5판 뒤 `{daeun}` 신설 · `면` 열 = `0209 §6-⑥` ⓑ · `all` = 오늘·궁합·보드 **이름 셋**(§2-a 규약 3) · `couple(…)` = 궁합 계열 넷) — 묶이지 않은 슬롯 0 · 필드인데 슬롯 없는 것: `judgment.strength.score`(숫자 · 안 보인다 — 맞다) · `flow.daeun`(★**대운 걸음이 없다** — RC13 은 대운 전에 그려졌다 · B-2 에서 「만세력 펼치기」 뒤 한 줄로 붙일지 · 새 걸음은 아니다 · 미지 등재).
 
@@ -131,6 +132,8 @@ instrument = pick(today.favor.band, today.context, dayIndex(when))
 ## 5. 금지 (이 장에서)
 
 - 슬롯에 **숫자 점수**를 넣는 것(`{score}` 는 밴드) · 걸음 추가 · 액션이 트레이스를 바꾸는 것(5-b) · 도구를 시드로 고르는 것(5-c) · 문장을 이 장에 적는 것(13장) · 면마다 다른 생성기(제8조 — 면은 파라미터).
+- ★**`money` 면 · `health` 면**(옛 `domain` 둘) — **안 만든다**(16장 · §2-c 가 이유를 적었다 · 열 때는 십성 축 財星·官星 favor 로 **판단을 먼저** · 05장 §미지). ⛔문장만 옮기지 마라.
+- ★**면마다 다른 생성기**(제8조 · 면은 파라미터 — §1 ★). ⇒ 이 두 줄은 `0221 §4-2` 가 「모음에 있는데 이 절엔 없다」로 문 자리다(**어디서 왔는지 적는 것과 그 절에 있는 것은 다른 축이다**).
 
 ## 6. B-2 로 넘기는 것
 
