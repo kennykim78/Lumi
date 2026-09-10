@@ -1,0 +1,110 @@
+/**
+ * 발주 `0222` §2-a 고침 넷 ↔ 새 팩 잠금 + ★**서식 재발 방지 상시 잠금** (조건 2-a).
+ *
+ * ★★**이 파일의 본체는 `M1` 이다** — 팩 값 **전수**에 마크다운 서식이 **0** 이어야 한다.
+ *   왜 상시인가: 이 병은 **발주 서식이 팩으로 새어 들어와** 생겼다(`0216` 의 백틱 · `0220` 의 `**강조**`).
+ *   발주는 회차마다 오고 서식도 회차마다 온다 — **한 회차만 고치면 다음 회차에 또 샌다.**
+ *   ⇒ ★**새 문구가 들어와도 도는 자**로 둔다(그것이 이 잠금의 존재 이유다).
+ *
+ * ★안 보는 것: 문장이 **좋은가**(감독 자리) · **뜻이 정말 안 바뀌었나**(사람이 읽을 일 — 자는 글자만 본다) · vi.
+ * ⛔팩·09장·엔진을 **고치지 않는다**(읽기·호출만).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+import { markdownFixes, markupIn, MARKUP_RE, bindKey, ORDER } from './0222-order-copy.mjs';
+import { buildSkeleton, DIR } from './0222-pack-skeleton.mjs';
+import { namesFromTrace } from './0220-pack-skeleton.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
+const V2 = join(ROOT, 'content', 'ko', '_v2');
+const disk = (name) => JSON.parse(readFileSync(join(DIR, name), 'utf8'));
+
+/** 새 팩 **전 파일**의 값 — 리포트만이 아니다(서식은 어디로든 샌다). */
+function allPackValues() {
+  const out = [];
+  for (const f of readdirSync(V2).filter((n) => n.endsWith('.json'))) {
+    const o = JSON.parse(readFileSync(join(V2, f), 'utf8'));
+    for (const [k, v] of Object.entries(o)) if (typeof v === 'string' && v !== '') out.push({ file: f, key: k, text: v });
+  }
+  return out;
+}
+
+test('M1 — ★★**상시**: 팩 값 전수에 마크다운 서식 **0** (`*` · `_` · 백틱 · ★ · ⛔)', () => {
+  const vals = allPackValues();
+  assert.ok(vals.length > 100, `값이 든 자리가 ${vals.length} 뿐 — 이 시험이 공허하다`);
+  const bad = vals.filter((v) => MARKUP_RE.test(v.text));
+  assert.deepEqual(bad.map((v) => `${v.file}:${v.key} — ${v.text.slice(0, 40)}`), [],
+    '★팩 값에 서식이 들어왔다 — 팩 값은 **화면에 그대로 나가는 문자열**이다(발주 서식이 또 샜다)');
+});
+
+test('M2 — 뮤테이션: 그 잣대가 **문다**(서식을 심으면 잡힌다 · M1 이 공허하지 않다)', () => {
+  const clean = '기운의 세기를 먼저 재고, 넘치면 덜고 모자라면 채우는 방식으로 봤어요.';
+  assert.equal(MARKUP_RE.test(clean), false, '멀쩡한 문장을 문다 — 잣대가 너무 넓다');
+  for (const bent of ['**강조**', '`백틱`', '_밑줄_', '★별', '⛔금지']) {
+    assert.equal(MARKUP_RE.test(`앞 ${bent} 뒤`), true, `${bent} 을 안 문다`);
+  }
+  // 그리고 **옛 팩 값**(고치기 전 모양)에 실제로 문다 — 잣대가 이 병을 잡는다는 증거.
+  assert.equal(MARKUP_RE.test('`calendar 윤달` — 음력 윤달인지가 또렷하지 않았어요.'), true);
+});
+
+test('C1 — 고침 넷이 **발주와 바이트로 같다** · 발주 원문에 그대로 있다', () => {
+  const report = disk('report.json');
+  const fixes = markdownFixes(undefined, report);
+  assert.equal(fixes.size, 4);
+  for (const [k, v] of fixes) assert.equal(report[k], v, `${k} 가 발주와 다르다`);
+  const md = readFileSync(ORDER, 'utf8');
+  for (const v of fixes.values()) assert.ok(md.includes(v), `발주 원문에 없는 문장이 팩에 있다: ${v.slice(0, 30)}`);
+});
+
+test('C2 — ★자리 표시 → 실제 키 잇기가 **멱등**이다(고친 뒤에도 이어진다)', () => {
+  /* ★첫 판은 **머리 라벨**로만 이었는데, 이 고침이 그 라벨을 **지운다** —
+   *   그래서 한 번 돌고 나면 두 번째부터 「키를 못 이었다」로 터졌다.
+   *   ★**잇는 단서를 그 일이 없애면 그 이음은 멱등이 아니다.** */
+  const report = disk('report.json');                 // 이미 고쳐진 팩
+  const a = markdownFixes(undefined, report);
+  const b = markdownFixes(undefined, report);
+  assert.deepEqual([...a.keys()].sort(), [...b.keys()].sort());
+  assert.equal(a.size, 4);
+  // 라벨이 정말 사라졌는지 — 사라졌는데도 이어졌다는 것이 이 시험의 요점이다.
+  for (const k of a.keys()) assert.equal(/^`/.test(report[k]), false, `${k} 에 머리 라벨이 남아 있다`);
+});
+
+test('C3 — 못 이으면 **던진다**(자가 이름을 짓지 않는다 · 뮤테이션)', () => {
+  const pack = { 'report.r_precision.9': '아무 말' };
+  assert.throws(() => bindKey('`report.r_precision.<없는 갈래>`', pack, '다른 말'), /키를 못 이었다/);
+  assert.throws(() => bindKey('이상한 모양', pack), /자리 표시를 못 읽었다/);
+  // 접미가 그대로면 잇는다.
+  assert.equal(bindKey('`report.r_precision.<9>`', pack), 'report.r_precision.9');
+});
+
+test('C4 — 움직인 자리는 **정확히 넷**이고 서식은 **0** 이 됐다', () => {
+  const report = disk('report.json');
+  assert.equal(markupIn(report).length, 0);
+  const fixes = markdownFixes(undefined, report);
+  assert.equal(fixes.size, 4);
+  // 그 넷이 서로 다른 슬롯 둘에 걸쳐 있다(한 슬롯만 고친 게 아니다).
+  const slots = new Set([...fixes.keys()].map((k) => k.split('.')[1]));
+  assert.deepEqual([...slots].sort(), ['r_judgment', 'r_precision']);
+});
+
+test('G1 — 키 **488** = 걸음 232 + 리포트 36 + 타로 220 · 예산 **430**', () => {
+  const s = buildSkeleton('full', namesFromTrace(400));
+  assert.equal(s.files.find((f) => f.path === 'step.json').count, 232);
+  assert.equal(s.files.find((f) => f.path === 'report.json').count, 36);
+  assert.equal(s.files.find((f) => f.path === 'tarot.json').count, 220);
+  assert.equal(s.keys, 488);
+  assert.equal(s.keys - 58, 430, '예산(키 − ⓐ58)이 430 이 아니다');
+});
+
+test('G2 — 생성기는 **결정론** · **디스크가 그 산출이다**(지금 소유자는 `0222`)', () => {
+  const names = namesFromTrace(400);
+  const a = buildSkeleton('full', names).files.map((f) => `${f.path}\n${f.body}`).join(' ');
+  const b = buildSkeleton('full', names).files.map((f) => `${f.path}\n${f.body}`).join(' ');
+  assert.equal(a, b);
+  for (const f of buildSkeleton('full', names).files) {
+    assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
+  }
+});

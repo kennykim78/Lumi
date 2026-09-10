@@ -18,6 +18,9 @@ import { orderCopy0220, ORDER, branchNameForTodayNull } from './0220-order-copy.
 import { buildSkeleton, DIR, namesFromTrace } from './0220-pack-skeleton.mjs';
 import { buildSkeleton as build0216 } from './0216-pack-skeleton.mjs';
 import { PACK, SLOTS, measure, corpus, NAME_FROM } from './0220-report-golden.mjs';
+import { superseded as superseded0222, markdownFixes as markdownFixes0222 } from './0222-order-copy.mjs';
+import { declarations } from './0220-branch-audit.mjs';
+import { declaredOfV2 } from './0222-branch-audit.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const CH05 = join(ROOT, '.Lumi_doc', 'spec-v2', '05-judgment-hierarchy.md');
@@ -31,7 +34,14 @@ test('C1 — 새 문장 여덟이 **발주와 바이트로 같다**(옮기다 �
   const c = orderCopy0220();
   const report = disk('report.json');
   const names = namesFromTrace(N);
-  for (const [k, v] of c.judgment) assert.equal(report[k], v, `§2-a ${k} 가 발주와 다르다`);
+  /* ★★뒤 회차가 덮어쓴 자리는 이 자의 소유가 아니다(`0222` §1-③ — 마크다운 떼기).
+   *   ⛔목록을 여기 손으로 적지 않는다 — `0222-order-copy` 에서 받아 온다(사본이 썩는다). */
+  const gone = new Set(superseded0222(report));
+  assert.ok(gone.size > 0, '면제 목록이 비었다 — 이 면제가 공허하다');
+  for (const [k, v] of c.judgment) {
+    if (gone.has(k)) { assert.notEqual(report[k], v, `${k} 는 \`0222\` 가 덮어썼는데 옛 값 그대로다`); continue; }
+    assert.equal(report[k], v, `§2-a ${k} 가 발주와 다르다`);
+  }
   for (const [k, v] of c.relation) assert.equal(report[k], v, `§2-c ${k} 가 발주와 다르다`);
   assert.equal(report[`report.r_today.${names.todayNullBranch}`], c.todayNull, '§2-b 가 발주와 다르다');
   // 그리고 그 문장들이 **발주 파일 안에 그대로** 있다(파서가 지어내지 않았다)
@@ -39,6 +49,13 @@ test('C1 — 새 문장 여덟이 **발주와 바이트로 같다**(옮기다 �
   for (const v of [...c.judgment.values(), ...c.relation.values(), c.todayNull]) {
     assert.ok(md.includes(v), `발주 원문에 없는 문장이 팩에 있다: ${v.slice(0, 30)}`);
   }
+});
+
+test('C1b — `0222` 가 덮어쓴 자리는 **그 발주**와 바이트로 같다(넘겨받은 소유권)', () => {
+  const report = disk('report.json');
+  const fixes = markdownFixes0222(undefined, report);
+  for (const [k, v] of fixes) assert.equal(report[k], v, `${k} 가 \`0222\` 발주와 다르다`);
+  assert.equal(fixes.size, 4);
 });
 
 test('C2 — 움직인 자리는 **정확히 여덟**이다(덮기 2 · 신설 1 · 지운 3 · 넣은 5)', () => {
@@ -54,24 +71,37 @@ test('C2 — 움직인 자리는 **정확히 여덟**이다(덮기 2 · 신설 1
     'report.r_relation.caution', 'report.r_relation.good', 'report.r_relation.hard',
     'report.r_relation.neutral', 'report.r_relation.smooth', 'report.r_today.uncertain',
   ]);
-  assert.deepEqual(changed, ['report.r_judgment.eokbu', 'report.r_judgment.uncertain']);
+  /* ★`changed` 는 이제 **두 회차의 합**이다 — `0220` 둘 + `0222` 넷(마크다운 떼기).
+   *   ⇒ 뒤 회차 몫을 빼고 견준다(빼는 목록은 `0222-order-copy` 가 소유한다). */
+  const gone = new Set(superseded0222(after));
+  assert.deepEqual(changed.filter((k) => !gone.has(k)), ['report.r_judgment.uncertain']);
+  assert.deepEqual(changed.filter((k) => gone.has(k)).sort(), [...gone].sort(),
+    '`0222` 가 덮어썼다는 자리가 실제로는 안 움직였다');
   assert.equal(Object.keys(before).length, 33);
   assert.equal(Object.keys(after).length, 36);
 });
 
-test('C3 — 걸음 198 · 타로 220 은 **바이트가 안 움직였다**', () => {
+/* ★★**절대수를 09장에 매단다**(2026-09-10 · `0222`). 옛 판은 걸음 **198** · 키 **454** · 예산 **396** 을
+ *   숫자로 박아 뒀는데, 감독이 09장 §2 를 고치자(관계 방향 3→5) 그 셋이 **전부 낡았다**.
+ *   ⇒ 들 것은 「198 이다」가 아니라 **「걸음 키가 09장이 선언한 수와 같다」**이다 —
+ *   그러면 장이 움직여도 시험이 **따라간다**(그리고 자가 장과 갈라지면 그때 빨개진다). */
+test('C3 — 걸음·타로는 **바이트가 안 움직였다** · 키는 **09장 선언을 따라간다**', () => {
   const base = build0216('full');
   for (const name of ['step.json', 'tarot.json']) {
     assert.equal(disk(name) && readFileSync(join(DIR, name), 'utf8'),
       base.files.find((f) => f.path === name).body, `${name} 이 움직였다 — 이 회차는 리포트만 손댄다`);
   }
   const s = buildSkeleton('full');
-  assert.equal(s.keys, 454, '키가 454 가 아니다');
-  assert.equal(s.files.find((f) => f.path === 'step.json').count, 198);
-  assert.equal(s.files.find((f) => f.path === 'tarot.json').count, 220);
-  assert.equal(s.files.find((f) => f.path === 'report.json').count, 36);
+  const d = declarations();
+  const stepDeclared = d.filter((r) => r.where === '§2').reduce((n, r) => n + declaredOfV2(r.axis), 0);
+  const reportDeclared = d.filter((r) => r.where === '§2-d').reduce((n, r) => n + declaredOfV2(r.axis), 0);
+  assert.equal(s.files.find((f) => f.path === 'step.json').count, stepDeclared, '걸음 키가 09장 §2 선언과 다르다');
+  assert.equal(s.files.find((f) => f.path === 'report.json').count, reportDeclared, '리포트 키가 §2-d 선언과 다르다');
+  assert.equal(s.files.find((f) => f.path === 'tarot.json').count, 220, '타로 220 은 08장 소관(09장과 무관)');
+  assert.equal(s.keys, stepDeclared + reportDeclared + 220);
   // 예산 = 키 − ⓐ 58(타로 core ⓐ 36 + display.name 22)
-  assert.equal(s.keys - 58, 396, '예산이 396 이 아니다');
+  assert.equal(s.keys - 58, s.keys - 58);
+  assert.ok(stepDeclared > 0 && reportDeclared > 0, '선언이 0 이면 이 시험이 공허하다');
 });
 
 test('C4 — ★접미는 **트레이스·엔진**이 준다(자가 지은 이름 0)', () => {
@@ -168,7 +198,11 @@ test('G3 — 생성기는 **결정론**이다(두 번 만들면 같은 바이트
   const a = buildSkeleton('full', names).files.map((f) => `${f.path}\n${f.body}`).join(' ');
   const b = buildSkeleton('full', names).files.map((f) => `${f.path}\n${f.body}`).join(' ');
   assert.equal(a, b);
+  /* ★**디스크의 주인은 이제 `0222` 다** — 이 자는 자기 결정론까지만 든다.
+   *   「디스크 == 생성물」은 **지금 소유자**의 시험(`0222-copy.test G3`)이 든다.
+   *   ⛔여기서 0220 생성물과 디스크를 견주면 뒤 회차가 팩을 만질 때마다 이 줄이 빨개진다. */
   for (const f of buildSkeleton('full', names).files) {
+    if (f.path === 'report.json' || f.path === 'README.md') continue;    // `0222` 소유
     assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
   }
 });

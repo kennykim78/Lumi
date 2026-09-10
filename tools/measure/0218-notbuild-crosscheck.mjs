@@ -184,12 +184,19 @@ export function itemsOf(body) {
  * 세 조각으로 부서져 「표현 0)」 이 항목이 됐다. 괄호는 **깊이로** 센다.
  */
 export function splitTop(s) {
+  const src = String(s);
   const out = [];
   let depth = 0;
   let cur = '';
-  for (const c of String(s)) {
+  for (let i = 0; i < src.length; i += 1) {
+    const c = src[i];
     if (c === '(' || c === '（' || c === '「' || c === '『') depth += 1;
     else if (c === ')' || c === '）' || c === '」' || c === '』') depth = Math.max(0, depth - 1);
+    /* ★★**수와 수 사이의 가운뎃점은 항목 경계가 아니다**(2026-09-10 · `0222` 조건 2-b 실측).
+     *   11장 §6 의 「07·06 이 값을 낸다」에서 그 `·` 는 **장 번호를 잇는 말**인데 자가 항목 경계로 봐서
+     *   한 줄을 둘로 쪼갰다 — 앞 조각은 모음과 1.00 으로 붙고 **뒤 조각(0.67)이 「빠뜨림」으로 잡혔다.**
+     *   ⇒ **거짓 ⓑ 하나**가 그렇게 났다. ⛔넓히지 않는다 — **숫자↔숫자**일 때만 안 쪼갠다. */
+    if (c === '·' && depth === 0 && /\d/.test(src[i - 1] || '') && /\d/.test(src[i + 1] || '')) { cur += c; continue; }
     if (c === '·' && depth === 0) { out.push(cur); cur = ''; continue; }
     cur += c;
   }

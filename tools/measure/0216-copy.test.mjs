@@ -13,6 +13,7 @@ import { MAJOR_IDS } from '../../engine/tarot2/ontology.js';
 import { CONFIRMED_C } from './0210-tarot-keymap.mjs';
 import { orderCopy, ORDER } from './0216-order-copy.mjs';
 import { superseded } from './0220-order-copy.mjs';
+import { superseded as superseded0222 } from './0222-order-copy.mjs';
 import { buildSkeleton, DIR } from './0216-pack-skeleton.mjs';
 
 const disk = (name) => JSON.parse(readFileSync(join(DIR, name), 'utf8'));
@@ -20,8 +21,13 @@ const disk = (name) => JSON.parse(readFileSync(join(DIR, name), 'utf8'));
 /* ★★**뒤 회차가 덮어쓴 자리는 이 자의 소유가 아니다** (`0220` §1·§2).
  *   `0220` 이 `{r_judgment}` 둘을 **덮어쓰고** `{r_relation}` 셋을 **지웠다**.
  *   ⇒ S1 은 `0216` 이 **아직 소유한 자리**만 견준다 — 덮어쓴 자리는 `0220-copy.test` 의 `C1` 이 든다.
- *   ⛔목록을 여기 손으로 적지 않는다(사본이 썩는다 · `VERDICTS` 사고) — `0220-order-copy` 에서 받아 온다. */
-const SUPERSEDED = new Set([...superseded().overwritten, ...superseded().removed]);
+ *   ⛔목록을 여기 손으로 적지 않는다(사본이 썩는다 · `VERDICTS` 사고) — 각 회차 자에서 **받아 온다**.
+ *   ★`0222` 가 넷을 더 가져갔다(마크다운 떼기 — `r_judgment.eokbu` · `r_precision.3·4·5`).
+ *   ⇒ 회차가 늘 때마다 **여기에 한 줄씩 잇는다**(목록이 아니라 **출처**를 잇는 것이다). */
+const SUPERSEDED = new Set([
+  ...superseded().overwritten, ...superseded().removed,
+  ...superseded0222(disk('report.json')),
+]);
 
 test('S1 — every sentence in the pack is byte-identical to the order (nothing was retyped)', () => {
   const c = orderCopy();
@@ -31,8 +37,13 @@ test('S1 — every sentence in the pack is byte-identical to the order (nothing 
   for (const [k, v] of c.heads) assert.equal(tarot[k], v.text, `§2-b ${k} 가 발주와 다르다`);
   // ★뒤 회차가 가져간 자리가 **실제로 있다**(0 이면 이 면제가 공허하고, 그건 그것대로 신호다)
   assert.ok([...c.report.keys()].some((k) => SUPERSEDED.has(k)), '면제 목록이 이 팩과 안 맞물린다');
+  /* ★**지운 자리**는 없어야 하고 **덮어쓴 자리**는 있어야 한다 — 접두로 어림하지 않고 **집합으로** 가른다.
+   *   (첫 판은 `k.startsWith('report.r_judgment.')` 로 어림했다가, `0222` 가 `r_precision` 셋을
+   *   덮어쓰자 「덮어썼는데 없어야 한다」로 뒤집혔다.) */
+  const REMOVED = new Set(superseded().removed);
   for (const [k, v] of c.report) {
-    if (SUPERSEDED.has(k)) { assert.equal(k in report, k.startsWith('report.r_judgment.')); continue; }
+    if (REMOVED.has(k)) { assert.equal(k in report, false, `${k} 는 지운 자리인데 아직 있다`); continue; }
+    if (SUPERSEDED.has(k)) { assert.equal(k in report, true, `${k} 는 덮어쓴 자리인데 사라졌다`); continue; }
     assert.equal(report[k], v, `§2-d ${k} 가 발주와 다르다`);
   }
   // 그리고 그 문장들이 **발주 파일 안에 그대로** 있다(파서가 지어내지 않았다)
