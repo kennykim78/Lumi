@@ -33,6 +33,25 @@ const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || `--$
 /** 장이 아닌 출처 — ⓒ. **어긋남이 아니다**(발주 1-c ★). */
 export const NOT_A_CHAPTER = Object.freeze(['5-c', 'Kenny']);
 
+/**
+ * ★★**장 칸에서 장 번호를 뽑는다 — 칸을 통째로 쓰지 않는다**(2026-09-10 · `0220` 조건 3-b).
+ *
+ * ⚠️★**실물**: `0220` 도착본이 10장 줄을 `| ★10 |` 로 적었다. 첫 판은 칸을 **그대로** 장 이름으로 써서
+ *   `ORIGIN_HEADINGS['★10']` 을 찾다 **터졌다**. 「문자열을 구조로 해석하는 코드」의 또 한 얼굴이다 —
+ *   ⛔장 번호는 **꾸밈이 붙을 수 있는 칸 안의 한 조각**이지 칸 자체가 아니다.
+ *
+ * ⛔장이 아닌 줄(`5-c`·`Kenny`)은 **그대로 돌려준다**(숫자가 없으면 손대지 않는다) —
+ *   그래야 `NOT_A_CHAPTER` 가 계속 문다.
+ * ⛔숫자가 둘 이상이면 **던진다**(어느 것인지 추측하지 않는다).
+ */
+export function chapterOf(cell) {
+  const raw = String(cell).trim();
+  /* 꾸밈만 벗긴다 — ★ · 굵게 · 백틱 · 공백. ⛔그 뒤에 **오직 1~2자리 수만** 남아야 장이다.
+   *   (`5-c` 는 수가 들었지만 장이 아니다 — 숫자를 긁어 오면 `05` 로 둔갑한다.) */
+  const bare = raw.replace(/[★*`\s]/g, '');
+  return /^\d{1,2}$/.test(bare) ? bare.padStart(2, '0') : raw;
+}
+
 /** 각 장의 「안 만드는 것 / 금지」 절 제목(정본). ⛔못 찾으면 **터진다**(폴백 0). */
 export const ORIGIN_HEADINGS = Object.freeze({
   '02': '## 5. 안 만드는 것',
@@ -187,7 +206,9 @@ export function collectionRows() {
   const rows = sec.split('\n').filter((l) => l.trim().startsWith('|')).slice(2)
     .map((l) => l.split('|').slice(1, -1).map((s) => s.trim()));
   return rows.map((r) => ({
-    ch: r[0],
+    ch: chapterOf(r[0]),          // ★칸이 아니라 **장 번호**를 쓴다(`★10` → `10`)
+    chCell: r[0],                 // 원문 칸도 남긴다 — 무엇을 벗겼는지 보이게
+
     items: splitTop(r[1]).map((s) => s.trim()).filter((s) => norm(s).length >= 3),
     kind: r[2],
     open: r[3],

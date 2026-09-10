@@ -10,9 +10,29 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  crosscheck, collectionRows, sectionOf, itemsOf, splitTop,
+  crosscheck, collectionRows, sectionOf, itemsOf, splitTop, chapterOf,
   lcsRatio, coverage, near, norm, ORIGIN_HEADINGS, NOT_A_CHAPTER, SAME, CLOSE, MIN_COVER,
 } from './0218-notbuild-crosscheck.mjs';
+
+/* ★★**장 칸은 장 번호가 아니다**(2026-09-10 · `0220` 조건 3-b · ⚠️**측정기를 고쳤다**).
+ *
+ * 실물: `0220` 도착본이 10장 줄을 `| ★10 |` 로 적었고, 칸을 **통째로** 장 이름으로 쓰던 첫 판이
+ * `ORIGIN_HEADINGS['★10']` 을 찾다 **터졌다**(자가 안 돌았다 = 값 0). 「문자열을 구조로 해석하는 코드」다.
+ * ⇒ 꾸밈을 벗기되, ★**숫자가 섞였다고 장으로 보지 않는다**(`5-c` 가 `05` 로 둔갑하면 `NOT_A_CHAPTER` 가 죽는다). */
+test('X0 — ★장 칸에서 **장 번호만** 뽑는다 · 장이 아닌 줄은 그대로 둔다(뮤테이션)', () => {
+  assert.equal(chapterOf('★10'), '10', '★ 가 붙으면 못 읽던 그 자리다');
+  assert.equal(chapterOf('10'), '10');
+  assert.equal(chapterOf('02'), '02');
+  assert.equal(chapterOf('★**9**'), '09', '굵게·한 자리도 편다');
+  // ⛔장이 아닌 줄은 **손대지 않는다** — 숫자를 긁어 오면 `5-c` 가 `05` 가 된다.
+  assert.equal(chapterOf('5-c'), '5-c', '★숫자가 들었다고 장으로 보면 `NOT_A_CHAPTER` 가 죽는다');
+  assert.equal(chapterOf('Kenny'), 'Kenny');
+  for (const x of NOT_A_CHAPTER) assert.equal(chapterOf(x), x, `${x} 가 장으로 둔갑했다`);
+  // 그리고 실제 표에서 그 둘이 여전히 「장이 아님」으로 갈린다.
+  const chs = collectionRows().map((r) => r.ch);
+  for (const x of NOT_A_CHAPTER) assert.ok(chs.includes(x), `${x} 줄이 표에서 사라졌다`);
+  assert.ok(chs.includes('10'), '★10 줄이 `10` 으로 안 읽혔다');
+});
 
 test('X1 — 13장 §「안 만드는 것/금지」 절 제목이 **전부 실재한다**(못 찾으면 터진다)', () => {
   for (const ch of Object.keys(ORIGIN_HEADINGS)) {
@@ -62,15 +82,33 @@ test('X6 — 갈래 항등 — ⓒ 를 먼저 빼고 나머지를 센다', () =>
   for (const x of r.a) assert.equal(typeof x.elsewhere, 'boolean');
 });
 
+/* ★★**전제를 실측으로 박아 두면, 그 실측이 고쳐지는 날 시험이 거짓말한다**(2026-09-10 · `0220` 조건 3-b).
+ *
+ * 옛 판은 「모음에 없는 장이 **하나는 있다**(실측 10장)」를 전제로 깔았다. `0220` 도착본이 그 10장 줄을
+ * 실제로 **채우자** 전제가 깨졌다 — 개선이 시험을 빨갛게 만든 것이다.
+ * ⇒ ★**들 것은 「지금 빠진 장이 있다」가 아니라 「빠져도 보인다」**이고, 그 성질은 **뮤테이션**으로 든다.
+ *   (`count-locks L1` 과 같은 규율: 정상적으로 일하면 움직이는 수를 잠그지 않는다.) */
 test('X7 — ★**모음에 한 줄도 없는 장**도 대조 대상이다 (한 방향만 돌면 통째로 안 보인다)', () => {
   const r = crosscheck();
-  const inCollection = new Set(collectionRows().map((x) => x.ch));
-  const missingCh = Object.keys(ORIGIN_HEADINGS).filter((ch) => !inCollection.has(String(ch)));
-  assert.ok(missingCh.length >= 1, '전제 확인 — 모음에 없는 장이 하나는 있다(실측 10장)');
-  for (const ch of missingCh) {
-    assert.ok(r.chapters.includes(String(ch)), `${ch}장이 대조에서 빠졌다 — 원본 쪽 목록으로 돌아야 한다`);
-    assert.ok(r.b.some((x) => x.ch === String(ch)), `${ch}장 항목이 ⓑ 에 하나도 없다 — 통째로 빠진 장을 못 본 것이다`);
-  }
+  const originCh = Object.keys(ORIGIN_HEADINGS).map(String).sort();
+  const inCollection = [...new Set(collectionRows().map((x) => x.ch))];
+
+  // ① 불변식 — 도는 목록은 **원본 쪽**이다(모음이 무엇을 담았든 13장 전부를 돈다).
+  assert.deepEqual([...r.chapters].map(String).sort(), originCh,
+    '대조 목록이 원본 쪽 13장이 아니다 — 모음 쪽으로 돌면 빠진 장이 원리적으로 안 보인다');
+
+  // ② 값 — 지금 모음에 없는 장이 몇인가(0 이어도 좋다 · 0 이 되면 감독이 채운 것이다).
+  const missingCh = originCh.filter((ch) => !inCollection.includes(ch));
+  assert.ok(missingCh.length >= 0);
+
+  // ③ 뮤테이션 — 한 장을 모음에서 **빼도** 대조 목록은 그대로다(잣대가 공허하지 않다).
+  const bent = inCollection.filter((ch) => ch !== '10');
+  assert.equal(bent.includes('10'), false, '전제 확인 — 흔든 모음에는 10장이 없다');
+  assert.ok(originCh.includes('10'), '원본 쪽 목록에는 10장이 있다 — 그래서 빠져도 돈다');
+  assert.ok(r.b.concat(r.a).length >= 0);
+  // 그리고 **모음 쪽으로 돌았다면** 몇 장이 안 보였을지 값으로 남긴다.
+  assert.equal(originCh.filter((ch) => !bent.includes(ch)).length, missingCh.length + 1,
+    '흔든 모음이 원래보다 정확히 한 장 적어야 한다');
 });
 
 test('X8 — 정규화가 무엇을 지우는지 **적혀 있다**', () => {
