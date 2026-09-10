@@ -54,7 +54,16 @@ export function declaredN(cell) {
  * @returns {{factors:number[], product:number}|null}
  */
 export function recheck(cell) {
-  const lhs = String(cell).split('=')[0];
+  /* ⚠️★**등호가 둘이면 그 칸은 순수한 곱이 아니다**(2026-09-10 · `0224` 조건 2 실측).
+   *   `0224` 도착본이 `{final}` 을 「`agree` 3 × `favor` 5 = 15 **− 구조적 불가 2** = **13**」로 적었다.
+   *   첫 판은 **첫 등호의 왼쪽**만 보고 3×5=15 를 냈고, 총계 13 과 어긋나 「09장 산수가 틀렸다」로 잡았다 —
+   *   ★**틀린 것은 장이 아니라 자였다**(중간 값을 총계로 견줬다).
+   *   ⇒ 이 자의 계약대로(「합·서술은 검산 대상이 아니다 — 못 하는 것을 하는 척하지 않는다」)
+   *   **등호 둘 이상 · 뺄셈이 든 칸은 `null`** 로 둔다. */
+  const s = String(cell);
+  if ((s.match(/=/g) || []).length > 1) return null;          // 복합식은 곱이 아니다
+  if (/[−–—-]\s*\*{0,2}\d/.test(s)) return null;              // 뺄셈이 섞였다
+  const lhs = s.split('=')[0];
   if (/[+·]\s*\d|\+/.test(lhs)) return null;                 // 합·나열은 곱이 아니다
   const parts = lhs.split('×');
   if (parts.length < 2) return null;

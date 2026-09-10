@@ -17,6 +17,8 @@ import { dirname, join, normalize } from 'node:path';
 import { markdownFixes, markupIn, MARKUP_RE, bindKey, ORDER } from './0222-order-copy.mjs';
 import { buildSkeleton, DIR } from './0222-pack-skeleton.mjs';
 import { namesFromTrace } from './0220-pack-skeleton.mjs';
+import { declarations } from './0220-branch-audit.mjs';
+import { declaredOfV2 } from './0222-branch-audit.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const V2 = join(ROOT, 'content', 'ko', '_v2');
@@ -90,13 +92,19 @@ test('C4 — 움직인 자리는 **정확히 넷**이고 서식은 **0** 이 됐
   assert.deepEqual([...slots].sort(), ['r_judgment', 'r_precision']);
 });
 
-test('G1 — 키 **488** = 걸음 232 + 리포트 36 + 타로 220 · 예산 **430**', () => {
+/* ⚠️★**여기도 절대수를 박았다가 한 회차 만에 낡았다**(488 → 486 · `0224` `{final}` 15→13).
+ *   ⇒ 키는 **09장 선언을 따라간다**. 타로 220 만 08장 소관이라 수로 든다. */
+test('G1 — 키는 **09장 선언 + 타로 220** 이고 예산은 키 − ⓐ58 이다(수가 아니라 관계)', () => {
   const s = buildSkeleton('full', namesFromTrace(400));
-  assert.equal(s.files.find((f) => f.path === 'step.json').count, 232);
-  assert.equal(s.files.find((f) => f.path === 'report.json').count, 36);
-  assert.equal(s.files.find((f) => f.path === 'tarot.json').count, 220);
-  assert.equal(s.keys, 488);
-  assert.equal(s.keys - 58, 430, '예산(키 − ⓐ58)이 430 이 아니다');
+  const d = declarations();
+  const step = d.filter((r) => r.where === '§2').reduce((n, r) => n + declaredOfV2(r.axis), 0);
+  const report = d.filter((r) => r.where === '§2-d').reduce((n, r) => n + declaredOfV2(r.axis), 0);
+  assert.equal(s.files.find((f) => f.path === 'step.json').count, step, '걸음 키가 09장 §2 선언과 다르다');
+  assert.equal(s.files.find((f) => f.path === 'report.json').count, report, '리포트 키가 §2-d 선언과 다르다');
+  assert.equal(s.files.find((f) => f.path === 'tarot.json').count, 220, '타로 220 은 08장 소관(09장과 무관)');
+  assert.equal(s.keys, step + report + 220);
+  assert.equal(s.keys - 58, step + report + 162, '예산(키 − ⓐ58)이 안 맞는다');
+  assert.ok(step > 0 && report > 0);
 });
 
 test('G2 — 생성기는 **결정론** · **디스크가 그 산출이다**(지금 소유자는 `0222`)', () => {

@@ -76,12 +76,19 @@ test('V5 — ★부분 선언의 합이 칸 선언과 **안 맞으면 던진다*
   assert.throws(() => assertParts(declarations(), bent), /부분 선언의 합/);
 });
 
-test('V6 — 09장이 스스로 적은 합과 파싱한 합이 같다(걸음 232 · 리포트 36)', () => {
-  const d = declarations().map((x) => ({ ...x, declared: declaredOfV2(x.axis) }));
-  assert.equal(d.filter((r) => r.where === '§2').reduce((n, r) => n + r.declared, 0), 232, '걸음이 232 가 아니다');
-  assert.equal(d.filter((r) => r.where === '§2-d').reduce((n, r) => n + r.declared, 0), 36);
+/* ⚠️★★**내가 진단한 병을 내가 또 앓았다**(2026-09-10 · `0224`). `0223 §6` 에서 앞 회차 잠금 **다섯**을
+ *   「절대수에서 장으로」 옮겨 놓고, **바로 그 회차에 새로 쓴 이 줄에 232 를 박았다.**
+ *   감독이 `{final}` 을 15→13 으로 고치자 **230** 이 됐고 이 줄이 빨개졌다.
+ *   ⇒ ★**들 것은 수가 아니라 「자가 센 합 == 장이 적은 합」이라는 관계**다. */
+test('V6 — 09장이 스스로 적은 합과 파싱한 합이 **같다**(수가 아니라 관계)', () => {
   const md = readFileSync(CHAPTER, 'utf8');
-  assert.ok(md.includes('걸음 슬롯 예산 232'), '★09장이 232 라고 안 적었다 — 자와 장이 갈렸다');
+  const d = declarations().map((x) => ({ ...x, declared: declaredOfV2(x.axis) }));
+  const step = d.filter((r) => r.where === '§2').reduce((n, r) => n + r.declared, 0);
+  const report = d.filter((r) => r.where === '§2-d').reduce((n, r) => n + r.declared, 0);
+  assert.ok(step > 0 && report > 0, '선언이 0 이면 이 시험이 공허하다');
+  assert.match(md, new RegExp(`걸음 슬롯 예산 ${step}`), '★자가 센 걸음 합이 09장이 적은 수와 다르다');
+  assert.match(md, new RegExp(`걸음 \\*\\*${step}\\*\\* \\+ 리포트 \\*\\*${report}\\*\\*`),
+    '★09장이 적은 총 예산 식이 자가 센 합과 다르다');
 });
 
 test('F1 — ★★`0220` 의 **유령 조합**이 다시 안 난다(`sajuBand` 이름 어긋남)', () => {
