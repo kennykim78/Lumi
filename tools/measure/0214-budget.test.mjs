@@ -53,9 +53,14 @@ test('Q3 — the skeleton keys are exactly the budget places, row-scoped', () =>
     // ⚠️행 슬러그에는 대문자가 있다(`position-cardName`) — 슬롯 이름을 그대로 쓰기 때문이다.
     assert.match(k, /^(step|report)\.[A-Za-z0-9_-]+\.\d+$|^tarot\.[a-z_]+\.(up|rev)\.(core|love|work|self)$/, k);
   }
-  // 행 하나를 값으로 든다 — `{signal0}` 은 09장이 20 이라 선언했다
+  /* 행 하나를 값으로 든다 — `{signal0}`.
+   * ⚠️★**수를 박지 않는다**(2026-09-10 · `0222`): 옛 판은 **20** 이라 적어 뒀는데 감독이 09장을
+   *   고쳐 **16** 이 됐다(`favor===null` ⟺ `strength==='uncertain'` 항등 · 곱이 안 선다).
+   *   ⇒ **09장이 선언한 수**를 읽어 그만큼의 자리가 있는지 본다 — 장이 움직이면 시험이 따라간다. */
+  const sigRow = rowsOf().step.find((r) => r.slots.includes('{signal0}'));
+  assert.ok(sigRow && sigRow.n > 0, '`{signal0}` 행을 09장에서 못 읽었다');
   const sig = keys.filter((k) => k.startsWith('step.signal0.'));
-  assert.deepEqual(sig, Array.from({ length: 20 }, (_, i) => `step.signal0.${i + 1}`));
+  assert.deepEqual(sig, Array.from({ length: sigRow.n }, (_, i) => `step.signal0.${i + 1}`));
   // ⛔`{p1..5}` 는 0 이라 자리가 없다(이름은 입력이지 문구가 아니다 · §2-a 규약 6)
   assert.deepEqual(keys.filter((k) => k.startsWith('step.p1-')), []);
 });

@@ -18,6 +18,7 @@ import { readFileSync } from 'node:fs';
 import {
   CHAPTER, declarations, slotsOf, declaredOf, BINDINGS, audit, leafIndex, arity, UNMEASURABLE,
 } from './0220-branch-audit.mjs';
+import { declaredOfV2 } from './0222-branch-audit.mjs';
 import { corpus } from './0218-report-golden.mjs';
 
 /** ★자가 보고에 쓴 표본과 **같은 걸음**으로 잰다(다른 수로 재면 보고를 잠그는 게 아니다). */
@@ -38,9 +39,15 @@ test('B1 — 선언은 **09장에서 읽어 온다**(손 사본 0) · 분모 둘
   assert.equal(d.length, 29, '선언 칸 29 가 아니다');
   assert.equal(d.filter((r) => r.where === '§2').reduce((n, r) => n + r.slots.length, 0), 44);
   assert.equal(d.filter((r) => r.where === '§2-d').length, 12);
-  // ★09장이 스스로 적은 합과 파싱한 합이 같다 — 걸음 198 · 리포트 36.
-  assert.equal(d.filter((r) => r.where === '§2').reduce((n, r) => n + r.declared, 0), 198);
-  assert.equal(d.filter((r) => r.where === '§2-d').reduce((n, r) => n + r.declared, 0), 36);
+  /* ★★**합은 09장에 매단다**(2026-09-10 · `0222`). 옛 판은 걸음 **198** 을 숫자로 박아 뒀는데
+   *   감독이 §2 를 고치자(관계 방향 3→5) **232** 가 됐다.
+   *   ⇒ 들 것은 「198 이다」가 아니라 **「자가 센 합이 09장이 스스로 적은 합과 같다」**이다.
+   *   ⚠️`declaredOf`(마지막 굵은 수)는 꼬리말에 깨진다 — 그래서 합은 **`declaredOfV2`** 로 센다(`0222 §1`). */
+  const stepSum = d.filter((r) => r.where === '§2').reduce((n, r) => n + declaredOfV2(r.axis), 0);
+  const reportSum = d.filter((r) => r.where === '§2-d').reduce((n, r) => n + declaredOfV2(r.axis), 0);
+  assert.match(md, new RegExp(`걸음 슬롯 예산 ${stepSum}`), '★자가 센 걸음 합이 09장이 적은 수와 다르다');
+  assert.equal(reportSum, 36, '리포트 면은 §2-d 가 36 으로 서 있다');
+  assert.ok(stepSum > 0);
 });
 
 test('B2 — 바인딩 ↔ 선언 칸이 **두 방향으로** 맞물린다', () => {
@@ -134,12 +141,24 @@ test('R4 — ★`{signal}{interp}` 은 **두 번 곱하지 않는다**(184 회�
   assert.notEqual(row.measured.nonNull, 184, '★이름 글자로 곱하던 첫 판의 값이 돌아왔다');
 });
 
-test('R5 — ★부분만 잰 칸은 **못 잰 선언을 빼고** 견준다', () => {
+/* ★★**절대수 셋(66 · 48 · 18)은 09장 §2 개정으로 낡았다**(2026-09-10 · `0222`).
+ *   ⇒ 들 것은 그 수가 아니라 **성질**이다: 「못 잰 부분의 선언을 **빼고** 견준다」.
+ *   지금 값은 `0222-branch.test R5`(과 `A1`)가 든다 — 이 자는 **관계**만 잠근다. */
+test('R5 — ★부분만 잰 칸은 **못 잰 선언을 빼고** 견준다(수가 아니라 관계)', () => {
   const { out } = auditN();
   const row = out.find((r) => r.key === 'signal+interp');
-  assert.equal(row.declared, 66);
-  assert.equal(row.against, 48, '보드 3렌즈(9 × 슬롯 2 = 18)를 안 뺐다 — 「못 쟀다」가 「선언이 크다」로 둔갑한다');
-  assert.equal(row.got.declaredUnmeasured, 18);
+  assert.ok(row.got.parts, '부분으로 재는 칸이 아니다');
+  assert.ok(row.got.declaredUnmeasured > 0, '★못 잰 부분이 0 이면 이 잠금이 공허하다(보드가 트레이스 밖이다)');
+  /* ★★견줄 것은 **이 자의 부분 선언 합**이다 — `row.declared`(09장)와는 다른 분모다.
+   *   `0220` 의 부분(4·5·3·12·9)은 **그 회차의 09장**을 베낀 것이라 장이 움직이면 어긋난다.
+   *   그 어긋남 자체는 `0222-branch.test V5` 가 **던져서** 잡는다(이 자엔 그 가드가 없다 — 그것도 사실이다).
+   *   여기서 드는 것은 「**못 잰 몫을 뺐나**」라는 성질뿐이다. */
+  const partSum = row.got.parts.reduce((n, p) => n + p.declared, 0) * row.got.slotFactor;
+  assert.equal(row.against + row.got.declaredUnmeasured, partSum,
+    '「못 쟀다」가 「선언이 크다」로 둔갑한다 — 못 잰 선언을 안 뺐다');
+  assert.equal(row.against, row.got.declaredMeasured);
+  // ⚠️그리고 그 합이 **09장 선언과 다르다**는 사실을 값으로 남긴다(측정기가 낡았다는 증거).
+  assert.notEqual(partSum, row.declared, '★부분 합이 09장과 같아졌다 — 그러면 이 자가 더는 낡지 않았다');
 });
 
 test('B5 — 「못 잰다」는 **왜인지 적혀 있다**(빈 사유 0)', () => {

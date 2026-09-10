@@ -75,8 +75,15 @@ export function slotsOf(cell) {
 
 /** `조건 축(갈래)` 칸의 **마지막** 굵은 수 = 그 칸의 선언 갈래. 없으면 던진다(폴백 0). */
 export function declaredOf(cell) {
-  const all = [...cell.matchAll(/\*\*(\d+)\*\*/g)].map((m) => Number(m[1]));
-  if (!all.length) throw new Error(`0220-branch-audit: 선언 수를 못 읽었다 — ${cell.slice(0, 60)}`);
+  /* ⚠️★**규칙을 고쳤다**(2026-09-10 · `0222` 조건 1). 첫 판은 **마지막 굵은 수**를 선언으로 읽었는데,
+   *   `0222` 도착본이 총계 뒤로 꼬리말을 붙이자(「… = **94** ★`0221` 뒤 66 → 94(… 3 이 아니라 **5**)」)
+   *   **94 를 5 로** 읽었다. ⇒ **마지막 `= **N**`** 으로 읽는다(등호가 그 수를 총계로 만든다).
+   *   ★옛 규칙은 지우지 않았다 — `0222-branch-audit.declaredOfLastBold` 가 **대조군**으로 들고 있고
+   *   `declarationDrift` 가 둘의 차이를 값으로 낸다(측정기 변경을 조용히 삼키지 않는다). */
+  const eq = [...String(cell).matchAll(/=\s*\*\*(\d+)\*\*/g)].map((m) => Number(m[1]));
+  if (eq.length) return eq[eq.length - 1];
+  const all = [...String(cell).matchAll(/\*\*(\d+)\*\*/g)].map((m) => Number(m[1]));
+  if (!all.length) throw new Error(`0220-branch-audit: 선언 수를 못 읽었다 — ${String(cell).slice(0, 60)}`);
   return all[all.length - 1];
 }
 

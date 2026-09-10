@@ -87,10 +87,23 @@ export function declaredOfV2(cell) {
   return all[all.length - 1];
 }
 
+/**
+ * ★**옛 규칙을 대조군으로 보존한다** — 「마지막 굵은 수」. `0220` 이 쓰던 그것이다.
+ * ⛔지우면 **측정기가 언제 바뀌었는지**를 못 보게 된다(실행 규칙 6).
+ */
+export function declaredOfLastBold(cell) {
+  const all = [...String(cell).matchAll(/\*\*(\d+)\*\*/g)].map((m) => Number(m[1]));
+  if (!all.length) throw new Error(`0222-branch-audit: 굵은 수를 못 읽었다 — ${String(cell).slice(0, 60)}`);
+  return all[all.length - 1];
+}
+
 /** 옛 규칙(마지막 굵은 수) ↔ 새 규칙(마지막 `= **N**`) 대조 — 어긋난 칸이 산출이다. */
 export function declarationDrift(decls = declarations()) {
   return decls
-    .map((d) => ({ key: d.slots.join('+'), where: d.where, old: d.declared, now: declaredOfV2(d.axis), axis: d.axis }))
+    .map((d) => ({
+      key: d.slots.join('+'), where: d.where,
+      old: declaredOfLastBold(d.axis), now: declaredOfV2(d.axis), axis: d.axis,
+    }))
     .filter((r) => r.old !== r.now);
 }
 
