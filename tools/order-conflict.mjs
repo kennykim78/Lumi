@@ -26,7 +26,7 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const DIR = join(ROOT, '.Lumi_doc', 'supervisor');
 
 /** 조건 표의 한 행 — `| **N** | 담지체 | 조건… |`. 금지 행(마지막)도 같은 꼴이라 따로 가른다. */
-const ROW_RE = /^\|\s*\*\*(\d+)\*\*\s*\|([^|]*)\|([\s\S]*?)\|\s*[^|]*\|\s*[☐☑◐]\s*\|\s*$/;
+export const ROW_RE = /^\|\s*\*\*(\d+)\*\*\s*\|([^|]*)\|([\s\S]*?)\|\s*[^|]*\|\s*[☐☑◐]\s*\|\s*$/;
 
 /** 금지 절 — 「금지 유지」·「⛔」 로 시작하는 칸. */
 export const isProhibition = (cell) => /금지\s*유지|^⛔|금지 절/.test(cell);
@@ -85,7 +85,56 @@ export function conditionTargets(cell) {
   };
 }
 
-/** 발주 하나를 읽어 조건 행·금지 행으로 가른다. */
+/* ══ ★★산문 발주도 읽는다 (2026-09-10 · 지시 `0222` 조건 3) ══════════════
+ *
+ * ⚠️★**「지적 0」이 「충돌 없음」이 아니었다.** 이 자는 **파이프 조건 표**만 읽었는데,
+ *   발주는 어느 회차부턴가 **산문 절**(`### 조건 N —` · `### 게이트 · 금지`)로 쓰였다.
+ *   실측: 발주 **113 중 80** 이 「금지 절 없음」으로 파싱됐고, 그 대부분이 **못 본 것**이었다.
+ *   ⇒ `0201` 부터 서 있던 감독 규율(**발주 전에 돌린다**)이 **산문 발주에서 내내 공허했다** —
+ *   그리고 하필 그 자가 못 본 것이 `0220` 의 **자기충돌**(원본을 고치며 파생 산출 재생성을 금함)이었다.
+ *
+ * ★**0 은 「없다」와 「못 본다」 둘이다** — 그래서 이 자는 이제 **읽은 방식을 같이 찍는다**(`shape`).
+ */
+
+/** 산문 절 제목 — 조건 절인가. `### 조건 1 —` · `## 3. 조건 넷` · `#### 조건 2-a`. */
+export const COND_HEAD_RE = /^#{2,4}\s*(?:\d+\.\s*)?조건\s*([0-9]+)/;
+/** 산문 절 제목 — 금지 절인가. `### 게이트 · 금지` · `## 5. 금지` · `### 금지·게이트`. */
+export const BAN_HEAD_RE = /^#{2,4}\s*(?:\d+\.\s*)?(?:게이트\s*[·和]?\s*)?금지|^#{2,4}.*금지\s*$|^#{2,4}\s*게이트\s*·\s*금지/;
+
+/** 문서를 `## `/`### ` 제목으로 잘라 절 목록으로. */
+export function sections(text) {
+  const lines = String(text).split('\n');
+  const out = [];
+  let cur = null;
+  for (const line of lines) {
+    if (/^#{2,4}\s/.test(line)) {
+      if (cur) out.push(cur);
+      cur = { head: line.trim(), body: '' };
+      continue;
+    }
+    if (cur) cur.body += `${line}\n`;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+/** 산문 절에서 조건/금지를 뽑는다. ★표와 **같은 모양**으로 돌려준다(대조가 성립하도록). */
+export function parseProse(text) {
+  const secs = sections(text);
+  const conditions = [];
+  const prohibition = [];
+  for (const s of secs) {
+    const c = COND_HEAD_RE.exec(s.head);
+    if (c) { conditions.push({ n: Number(c[1]), bearer: '산문', cell: `${s.head}\n${s.body}` }); continue; }
+    if (BAN_HEAD_RE.test(s.head)) { prohibition.push({ n: 0, bearer: '산문', cell: `${s.head}\n${s.body}` }); }
+  }
+  return { conditions, prohibition };
+}
+
+/**
+ * 발주 하나를 읽어 조건 행·금지 행으로 가른다.
+ * ★**표와 산문을 둘 다** 읽고 합친다 — `shape` 에 **무엇으로 읽었는지** 적는다(0 의 뜻을 가르려고).
+ */
 export function parseOrder(text) {
   const rows = [];
   for (const line of String(text).split('\n')) {
@@ -93,9 +142,17 @@ export function parseOrder(text) {
     if (!m) continue;
     rows.push({ n: Number(m[1]), bearer: m[2].trim(), cell: m[3].trim() });
   }
-  const prohibition = rows.filter((r) => isProhibition(r.cell));
-  const conditions = rows.filter((r) => !isProhibition(r.cell));
-  return { conditions, prohibition };
+  const tableBan = rows.filter((r) => isProhibition(r.cell));
+  const tableCond = rows.filter((r) => !isProhibition(r.cell));
+  const prose = parseProse(text);
+  const shape = [];
+  if (rows.length) shape.push('표');
+  if (prose.conditions.length || prose.prohibition.length) shape.push('산문');
+  return {
+    conditions: [...tableCond, ...prose.conditions],
+    prohibition: [...tableBan, ...prose.prohibition],
+    shape: shape.length ? shape.join('+') : '못 읽음',
+  };
 }
 
 /**
@@ -109,8 +166,11 @@ export function parseOrder(text) {
  * @param {Record<string,string[]>} waveArts 웨이브 → 아트보드 목록(정본에서 주입)
  */
 export function conflicts(text, waveArts) {
-  const { conditions, prohibition } = parseOrder(text);
-  if (!prohibition.length) return { rows: [], conditions: conditions.length, noProhibition: true };
+  const { conditions, prohibition, shape } = parseOrder(text);
+  const derived = derivedConflict(text);
+  if (!prohibition.length) {
+    return { rows: derived, conditions: conditions.length, noProhibition: true, shape, derived };
+  }
   const banned = prohibition.map((p) => prohibitedTargets(p.cell))
     .reduce((a, b) => ({
       waves: [...new Set([...a.waves, ...b.waves])],
@@ -136,7 +196,7 @@ export function conflicts(text, waveArts) {
         why: `조건 ${c.n} 이 \`${p}\` 를 지목하는데 금지 절이 그 경로를 막는다(★「읽기는 범위」 단서면 오탐)` });
     }
   }
-  return { rows, conditions: conditions.length, noProhibition: false };
+  return { rows: [...rows, ...derived], conditions: conditions.length, noProhibition: false, shape, derived };
 }
 
 /** 회차 전건 소급(조건 3ⓑ). */
@@ -205,6 +265,80 @@ export const CONFIRMED = Object.freeze([
     why: '⚠️**읽어서 확인 안 했다** — 오래된 회차라 맥락 복원 비용이 크다. '
       + '★**「오탐이다」로 적지 않는다**(안 본 것을 봤다고 하면 그게 더 나쁘다)' },
 ]);
+
+/* ══ ★★새 축 — **원본을 고치면서 파생 산출의 재생성을 금하나** (지시 `0222` 조건 3) ══
+ *
+ * ⚠️★**이번 사고의 형태다.** `0220` 이 09장 §2-d 를 **같은 도착으로 고쳐 놓고**, 금지 절에
+ *   `design-system/` 편집 0 과 「번들 재생성 0」을 함께 적었다. DS 번들은 **09·11장 표에서 기계로
+ *   생성**되므로(`0210 §3` ②) 그 순간 **낡았고**, 고칠 길이 금지돼 게이트가 **이틀 빨갰다**.
+ *   ★**손 편집 금지와 재생성 금지는 다른 축인데 한 줄로 묶였다.**
+ *
+ * ⇒ 이 축이 묻는 것: **(원본을 고쳤다) ∧ (파생 산출 재생성을 금했다) ∧ (예외를 안 뒀다)**.
+ * ⛔이건 **경고**다 — 감독이 일부러 그럴 수도 있다(그러면 예외를 적으면 된다).
+ */
+
+/** 기계 생성 산출과 그 원본 — 정본은 각 생성기의 헤더다. ★손으로 늘리면 **사유를 적는다**. */
+export const DERIVED = Object.freeze([
+  { what: 'DS 번들', gen: 'ds-bundle.mjs', out: 'design-system/', from: ['09장', '11장', '08장'] },
+  { what: '새 팩 뼈대', gen: 'pack-skeleton', out: 'content/ko/_v2/', from: ['09장', '08장'] },
+  { what: '셀 매핑', gen: 'cell-map', out: '_workspace/', from: ['09장', '13장'] },
+]);
+
+/**
+ * 발주가 **감독 장을 같은 도착으로 고쳤다**고 말하나 — ★**어느 장인지까지** 낸다.
+ *
+ * ⚠️첫 판은 「같은 도착」이 있으면 **모든** 파생 산출을 걸었고, `0218`(16장 신설)에서
+ *   DS 번들·팩 뼈대까지 물었다 — 그 장들은 그 산출의 **원본이 아니다**. ⇒ **장을 맞춰 본다.**
+ * ⛔창은 어림이다(같은 도착 앞뒤 200자) — 그 사실을 `BLIND` 에 적는다.
+ */
+export function editedChapters(text) {
+  const s = String(text);
+  const out = new Set();
+  for (const m of s.matchAll(/같은 도착/g)) {
+    const around = s.slice(Math.max(0, m.index - 200), m.index + 200);
+    for (const c of around.matchAll(/(\d{2})\s*장/g)) out.add(`${c[1]}장`);
+  }
+  return [...out];
+}
+export const bringsChapterEdit = (text) => editedChapters(text).length > 0;
+
+/** 금지 절이 그 파생 산출의 **재생성**을 막나 — ★예외 단서가 있으면 **막지 않는 것**이다. */
+export function forbidsRegen(banText) {
+  const s = String(banText);
+  const hits = [];
+  for (const d of DERIVED) {
+    const named = s.includes(d.out) || s.includes(d.gen);
+    if (!named) continue;
+    // ★예외 단서 — 「…재생성만」·「예외」·「는 된다」가 그 이름 **근처**에 있으면 열어 준 것이다.
+    const at = Math.max(s.indexOf(d.out), s.indexOf(d.gen));
+    const around = s.slice(Math.max(0, at - 120), at + 160);
+    const exempt = /재생성만|예외|는 된다|만 한다|허용/.test(around);
+    if (!exempt) hits.push(d);
+  }
+  // 「번들 재생성 0」처럼 **이름 없이** 막는 문장도 문다.
+  if (/번들\s*재생성\s*0|재생성\s*0/.test(s) && !hits.some((h) => h.what === 'DS 번들')) {
+    if (!/재생성만|예외/.test(s)) hits.push(DERIVED[0]);
+  }
+  return hits;
+}
+
+/** 한 발주에 대해 이 축을 잰다. */
+export function derivedConflict(text) {
+  const { prohibition } = parseOrder(text);
+  if (!prohibition.length) return [];
+  const edited = editedChapters(text);
+  if (!edited.length) return [];
+  const ban = prohibition.map((p) => p.cell).join('\n');
+  return forbidsRegen(ban)
+    // ★고친 장이 그 산출의 **원본**일 때만 건다(안 그러면 16장 신설에 DS 번들이 걸린다).
+    .filter((d) => d.from.some((c) => edited.includes(c)))
+    .map((d) => ({
+      kind: 'derived', target: d.out,
+      why: `발주가 **${edited.filter((c) => d.from.includes(c)).join('·')} 을 같은 도착으로 고쳤는데** `
+        + `금지 절이 **${d.what}**(\`${d.gen}\` 생성물)의 재생성을 막는다 — `
+        + `그 산출은 ${d.from.join('·')} 표에서 **기계로** 나온다 ⇒ **낡은 채로 잠긴다**`,
+    }));
+}
 
 /** ★자동으로 **못 보는** 형태 — 적어 두지 않으면 「0 이면 없다」로 읽힌다. */
 export const BLIND = Object.freeze([

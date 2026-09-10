@@ -292,14 +292,21 @@ if (isMain(import.meta.url)) {
   const rb = relationBands(rows);
   const parts = assertParts(decls, bindings());
 
-  const cls = { '일치': [], '선언 > 실측': [], '선언 < 실측': [], '못 잰다': [] };
+  /* ★`Map` 으로 든다 — 객체 키 색인(`cls["일치"]`)은 `silent-read` 의 「수입 동반 교차」 위험군에 든다
+   *   (이 파일이 `0220-branch-audit` 을 수입하고 그 판정 어휘가 거기 선언돼 있다). 모르면 **던진다**. */
+  const VERDICT_KEYS = Object.freeze(['일치', '선언 > 실측', '선언 < 실측', '못 잰다']);
+  const cls = new Map(VERDICT_KEYS.map((k) => [k, []]));
+  const bucket = (k) => {
+    if (!cls.has(k)) throw new Error(`0222-branch-audit: 모르는 판정 — ${k}`);
+    return cls.get(k);
+  };
   const nullSplit = [];
   for (const r of out) {
-    if (!r.measured) { cls['못 잰다'].push(r); continue; }
+    if (!r.measured) { bucket('못 잰다').push(r); continue; }
     r.vNon = verdictOf(r.against, r.measured.nonNull);
     r.vAll = verdictOf(r.against, r.measured.withNull);
     if (r.vNon !== r.vAll) nullSplit.push(r);
-    cls[r.vNon].push(r);
+    bucket(r.vNon).push(r);
   }
 
   const fs2 = finalSplit(rows);
@@ -319,11 +326,11 @@ if (isMain(import.meta.url)) {
   L.push('| 방향 | 칸 | 슬롯 |');
   L.push('|---|---|---|');
   for (const k of ['일치', '선언 > 실측', '선언 < 실측', '못 잰다']) {
-    L.push(`| ${k === '일치' ? k : `**${k}**`} | ${cls[k].length} | ${cls[k].reduce((n, r) => n + r.slots.length, 0)} |`);
+    L.push(`| ${k === '일치' ? k : `**${k}**`} | ${bucket(k).length} | ${bucket(k).reduce((n, r) => n + r.slots.length, 0)} |`);
   }
   L.push('');
-  L.push(`★**어긋난 칸 ${cls['선언 > 실측'].length + cls['선언 < 실측'].length}**`
-    + ` (일치 ${cls['일치'].length} · 못 잰다 ${cls['못 잰다'].length}).`);
+  L.push(`★**어긋난 칸 ${bucket('선언 > 실측').length + bucket('선언 < 실측').length}**`
+    + ` (일치 ${bucket('일치').length} · 못 잰다 ${bucket('못 잰다').length}).`);
   L.push(`⚠️널 규약에 판정이 갈리는 칸 ${nullSplit.length} — ${nullSplit.map((r) => `\`{${r.slots[0]}}\``).join(' · ') || '없음'}`);
   L.push('');
   L.push('## 2. 전수 표 — ★근거는 **장의 말**(챕터 셀 원문)이다');
@@ -416,10 +423,10 @@ if (isMain(import.meta.url)) {
   const say = (k, v) => console.log(`${String(k).padEnd(30)} ${v}`);
   say('표본', `사람 ${N} · ${rows.length} 판`);
   say('선언 칸', out.length);
-  say('일치', cls['일치'].length);
-  say('★선언 > 실측', `${cls['선언 > 실측'].length} — ${cls['선언 > 실측'].map((r) => r.slots[0]).join(' ') || '없음'}`);
-  say('★선언 < 실측', `${cls['선언 < 실측'].length} — ${cls['선언 < 실측'].map((r) => r.slots[0]).join(' ') || '없음'}`);
-  say('못 잰다', cls['못 잰다'].length);
+  say('일치', bucket('일치').length);
+  say('★선언 > 실측', `${bucket('선언 > 실측').length} — ${bucket('선언 > 실측').map((r) => r.slots[0]).join(' ') || '없음'}`);
+  say('★선언 < 실측', `${bucket('선언 < 실측').length} — ${bucket('선언 < 실측').map((r) => r.slots[0]).join(' ') || '없음'}`);
+  say('못 잰다', bucket('못 잰다').length);
   /* ★곁말도 **파싱한 값**으로 찍는다(손 사본 0) — `0220` 이 여기서 썩었다. */
   say('관계 방향 밴드', `${rb.nonNull} (규약 5 선언 ${bandDecl.get('관계 방향')})`);
   const sig = out.find((r) => r.key === 'signal0');
