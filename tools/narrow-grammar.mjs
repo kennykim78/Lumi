@@ -226,6 +226,13 @@ export const CONFIRMED_FALSE_POSITIVES = Object.freeze([
   { file: '.claude/skills/lumi-qa/qa-gate.mjs', has: "^['\"]([\\w-]+)['\"]$", why: '따옴표 리터럴 껍데기 문법 — 니들 id 를 무는 자리가 아니다' },
   { file: 'web/landing.js', has: 'jkmnp-tv-z', why: '**방 코드** 문법 — 혼동 문자(`i·l·o·u`)를 **일부러** 뺐다. 좁은 게 설계다' },
   { file: '.claude/skills/lumi-qa/golden-lint.mjs', has: '[A-Za-z][\\w]*(?:\\.[\\w]+)*', why: 'i18n 키 추출 — 니들 id(`RC8-3`)는 여기 올 일이 없다' },
+  /* ★2026-09-10(지시 `0224` 조건 3-a) — **JS 객체 축약 키** 문법.
+   *   `madeKeys` 가 `{ agree, band }`·`{ agree: 1 }` 에서 **만든 키 이름**을 뽑는 자리다.
+   *   ★**축약 키에는 점이 원리적으로 못 들어간다**(`{a.b}` 는 문법 오류다) — 그래서 좁은 게 **맞다**.
+   *   넓히면 `a.b` 를 키 이름으로 물어 **없는 키를 만들어 낸다**(이 자가 재려는 바로 그 병을 자가 앓는다).
+   *   ⇒ i18n 키 경로 축은 여기 올 일이 없다. */
+  { file: 'tools/measure/0224-name-mismatch.mjs', has: '[A-Za-z_$][\\w$]*',
+    why: '`madeKeys` — **JS 객체 축약 키**. 점은 문법상 못 들어간다(넓히면 없는 키를 만든다)' },
   /* ★2026-08-26(지시 `0096` 조건 1) — 도달 가능성 축의 **JS 식별자** 문법.
    *   `export { h, i as j }` 에서 뽑은 이름이 **진짜 식별자인지** 거르는 자리다.
    *   ★**하이픈을 못 무는 것이 옳다** — JS 식별자에 하이픈은 못 들어간다.

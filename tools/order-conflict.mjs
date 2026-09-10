@@ -340,6 +340,33 @@ export function derivedConflict(text) {
     }));
 }
 
+/* ══ ★★행 0 가드 — **잔여를 미래의 자로 바꾼다** (지시 `0224` 조건 3-b) ══════
+ *
+ * `0223` 이 넓힌 뒤에도 **행 0 인 발주 9** 가 남았다(`0003`~`0026`). 감독 판정: **안 넓힌다** —
+ *   전부 옛 회차이고 `--audit` 이 이미 **소급 제외(seq ≤ 33)** 로 다루는 구간이다.
+ * ⛔그러나 ★**9 를 0 으로 적지 않는다.** 등재로 남기고, **앞으로 쓸 발주**에 가드를 건다:
+ *   ★**`seq ≥ 224` 인 발주가 조건행 0 이면 빨갛다.** 그 자의 목적이 「앞으로 쓸 발주」이기 때문이다.
+ */
+export const GUARD_FROM_SEQ = 224;
+
+/**
+ * 등재 — 넓힌 뒤에도 못 읽는 옛 회차. ⛔0 으로 적지 않는다(세고 적는다).
+ * ⚠️★이 목록은 **손 사본**이다 — 첫 판에 `28` 을 `30` 으로 잘못 적었다(이 회차가 고치는 바로 그 병).
+ *   ⇒ `0224-guard.test G3` 가 **실측과 같은지** 매번 대 본다(사본이 썩으면 빨개진다).
+ */
+export const BLIND_LEGACY = Object.freeze([3, 5, 7, 9, 10, 11, 16, 26, 28]);
+
+/**
+ * 가드 — `seq ≥ 224` 인데 조건도 금지도 못 읽으면 **빨갛다**.
+ * @returns {{seq:number,file:string}[]} 걸린 발주(빈 배열이면 통과)
+ */
+export function blindGuard(rows) {
+  return rows
+    .filter((r) => r.seq >= GUARD_FROM_SEQ)
+    .filter((r) => r.conditions === 0 && r.noProhibition)
+    .map((r) => ({ seq: r.seq, file: r.file }));
+}
+
 /** ★자동으로 **못 보는** 형태 — 적어 두지 않으면 「0 이면 없다」로 읽힌다. */
 export const BLIND = Object.freeze([
   '`0072` 형태(규칙 ⓐ ↔ 예시 ⓑ) — **문장 해석**이라 문법으로 못 본다',
@@ -380,4 +407,18 @@ if (process.argv[1] && process.argv[1].endsWith('order-conflict.mjs')) {
   for (const b of BLIND) console.log(`   · ${b}`);
   console.log('\n★**금지와 조건이 같은 종이에 있으면, 서로를 읽어야 한다.**');
   console.log('⚠️ **경고다 — 막지 않는다**(발주는 사람이 쓴다 · 소음이 되는 게이트는 나쁜 습관을 가르친다).\n');
+
+  /* ★행 0 — **옛 것은 등재로, 새 것은 가드로**(조건 3-b). */
+  const blindNow = rows.filter((r) => r.conditions === 0 && r.noProhibition);
+  const guarded = blindGuard(rows);
+  console.log(`  ★**행 0 인 발주 ${blindNow.length}** — ${blindNow.map((r) => String(r.seq).padStart(4, '0')).join(' · ') || '없음'}`);
+  console.log(`     옛 회차 등재 ${BLIND_LEGACY.length}(전부 seq < ${GUARD_FROM_SEQ} · \`--audit\` 소급 제외 구간) — ⛔**0 으로 적지 않는다**`);
+  if (guarded.length) {
+    console.log(`  ⛔★**가드 위반 ${guarded.length}** — \`seq ≥ ${GUARD_FROM_SEQ}\` 인데 조건도 금지도 못 읽는다:`);
+    for (const g of guarded) console.log(`     · ${g.file}`);
+    console.log('     ⇒ 발주를 **조건 절(`### 조건 N —`) + 금지 절(`### 게이트 · 금지`)**로 써라.');
+  } else {
+    console.log(`  ✅가드(\`seq ≥ ${GUARD_FROM_SEQ}\`) 위반 **0** — 새 발주는 전부 읽힌다.`);
+  }
+  console.log('');
 }

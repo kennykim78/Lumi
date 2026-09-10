@@ -31,7 +31,9 @@ test('T2 — ★★**항등이 닫힌다**: 도달 + 구조 + 표본 + 못 잼 =
   const r = A();
   assert.equal(r.met.length + r.structural.length + r.sampleOnly.length, r.all.length,
     `안 닫힌다 — 도달 ${r.met.length} + 구조 ${r.structural.length} + 표본 ${r.sampleOnly.length}`);
-  assert.equal(r.all.length, 176);
+  /* ★분모는 **구조에서** 온다(22 × 2 × 4) — 176 을 숫자로 박으면 `ontology` 가 움직일 때 거짓이 된다.
+   *   그 항등은 `T1` 이 든다. 여기서는 **키 공간과 같다**까지만. */
+  assert.equal(r.all.length, keySpace().length);
   // 세 갈래가 서로 안 겹친다(뭉치면 답이 거짓이다).
   const s = new Set(r.structural);
   for (const k of r.met) assert.equal(s.has(k), false, `${k} 가 도달이면서 구조 미도달이다`);
