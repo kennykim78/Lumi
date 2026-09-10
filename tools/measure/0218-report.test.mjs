@@ -50,9 +50,26 @@ test('P4 — 도달 항등 — 닿은 것 + 안 닿은 것 = 팩 갈래', () => 
   for (const k of m.seen.keys()) assert.ok(k in PACK, `팩에 없는 키가 닿았다: ${k}`);
 });
 
-test('P5 — 미충족은 `{r_relation}` 셋뿐이다 (ⓐ — 이 회차의 산출)', () => {
+/* ★★**이 회차의 산출이 다음 회차에 처분됐다** (`0220` §1-④ · 조건 2).
+ *   `0218` 은 「미충족 = `{r_relation}` 1·2·3」을 냈고, 감독이 그 셋을 **지우고 밴드 id 다섯**을 넣었다.
+ *   ⇒ 옛 세 키는 이제 팩에 **없다**. 이 자(0218 슬롯)로 재면 `{r_relation}` 은 여전히 「못 얻음」이라
+ *   0 줄을 내므로 **다섯이 통째로 안 닿는다** — 그건 결함이 아니라 **이 자가 낡은 것**이다.
+ *   ★새 잣대는 `0220-report-golden`(36/36)이고 `0220-copy.test G1` 이 든다.
+ *   ⛔여기서 「닿았다」로 고쳐 적지 않는다 — **낡았다는 사실 자체**를 잠근다. */
+test('P5 — ★이 자는 `0220` 에 처분됐다: 옛 세 키는 사라졌고, 못 닿는 것은 **새 다섯**이다', () => {
   const m = measure(N);
-  assert.deepEqual(m.unmet.sort(), ['report.r_relation.1', 'report.r_relation.2', 'report.r_relation.3']);
+  for (const k of ['report.r_relation.1', 'report.r_relation.2', 'report.r_relation.3']) {
+    assert.equal(k in PACK, false, `${k} 가 아직 팩에 있다 — 0220 교체가 안 돌았다`);
+  }
+  /* 못 닿는 것은 **감독이 고친 그 두 슬롯뿐**이다(다른 데로 번지지 않았다):
+   *   `{r_relation}` 새 다섯 — 이 자는 「못 얻음」이라 0 줄을 낸다.
+   *   `{r_today}` 여섯째 — 이 자는 `'판단없음'` 이라는 **자가 지은 이름**을 내서 새 키에 안 맞는다.
+   *   ★후자가 이 회차의 산출을 그대로 보여 준다 — 지어낸 이름은 문장이 생기는 순간 어긋난다. */
+  assert.ok(m.unmet.length > 0, '0218 슬롯으로도 전부 닿는다면 이 잠금이 공허하다');
+  assert.deepEqual(m.unmet.sort(), [
+    'report.r_relation.caution', 'report.r_relation.good', 'report.r_relation.hard',
+    'report.r_relation.neutral', 'report.r_relation.smooth', 'report.r_today.uncertain',
+  ]);
 });
 
 test('P6 — ⓐ 의 증거: `relation` 에 **3단인 밴드가 없다**', () => {

@@ -1,0 +1,174 @@
+/**
+ * 발주 `0220` §2 문구 8 ↔ 새 팩 잠금 + **리포트 면 36 골든** (조건 2).
+ *
+ * ★여기서 재는 것: **옮기다 틀리지 않았나**(바이트) · 접미가 **트레이스/엔진에서 왔나**(지어낸 이름 0) ·
+ *   덮기 2 · 신설 1 · 교체 5 가 **정확히 그만큼** 움직였나 · 걸음 198 · 타로 220 이 **안 움직였나** ·
+ *   36/36 닿음 · 구멍 0 · 그리고 **발주가 시킨 잠금 둘**.
+ * ★안 보는 것: 문장이 **좋은가**(감독 자리) · vi · 화면 · 오탈자(보이면 값으로 묻는다).
+ *
+ * ⛔팩·09장·05장·엔진을 **고치지 않는다**(읽기·호출만).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+import { FAVOR_BANDS } from '../../engine/yongshin.js';
+import { orderCopy0220, ORDER, branchNameForTodayNull } from './0220-order-copy.mjs';
+import { buildSkeleton, DIR, namesFromTrace } from './0220-pack-skeleton.mjs';
+import { buildSkeleton as build0216 } from './0216-pack-skeleton.mjs';
+import { PACK, SLOTS, measure, corpus, NAME_FROM } from './0220-report-golden.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
+const CH05 = join(ROOT, '.Lumi_doc', 'spec-v2', '05-judgment-hierarchy.md');
+const disk = (name) => JSON.parse(readFileSync(join(DIR, name), 'utf8'));
+
+const N = 400;
+let _rows = null;
+const rowsN = () => (_rows ||= corpus(N));
+
+test('C1 — 새 문장 여덟이 **발주와 바이트로 같다**(옮기다 틀리지 않았다)', () => {
+  const c = orderCopy0220();
+  const report = disk('report.json');
+  const names = namesFromTrace(N);
+  for (const [k, v] of c.judgment) assert.equal(report[k], v, `§2-a ${k} 가 발주와 다르다`);
+  for (const [k, v] of c.relation) assert.equal(report[k], v, `§2-c ${k} 가 발주와 다르다`);
+  assert.equal(report[`report.r_today.${names.todayNullBranch}`], c.todayNull, '§2-b 가 발주와 다르다');
+  // 그리고 그 문장들이 **발주 파일 안에 그대로** 있다(파서가 지어내지 않았다)
+  const md = readFileSync(ORDER, 'utf8');
+  for (const v of [...c.judgment.values(), ...c.relation.values(), c.todayNull]) {
+    assert.ok(md.includes(v), `발주 원문에 없는 문장이 팩에 있다: ${v.slice(0, 30)}`);
+  }
+});
+
+test('C2 — 움직인 자리는 **정확히 여덟**이다(덮기 2 · 신설 1 · 지운 3 · 넣은 5)', () => {
+  const before = JSON.parse(build0216('full').files.find((f) => f.path === 'report.json').body);
+  const after = disk('report.json');
+  const bk = new Set(Object.keys(before));
+  const ak = new Set(Object.keys(after));
+  const added = [...ak].filter((k) => !bk.has(k)).sort();
+  const removed = [...bk].filter((k) => !ak.has(k)).sort();
+  const changed = [...ak].filter((k) => bk.has(k) && before[k] !== after[k]).sort();
+  assert.deepEqual(removed, ['report.r_relation.1', 'report.r_relation.2', 'report.r_relation.3']);
+  assert.deepEqual(added, [
+    'report.r_relation.caution', 'report.r_relation.good', 'report.r_relation.hard',
+    'report.r_relation.neutral', 'report.r_relation.smooth', 'report.r_today.uncertain',
+  ]);
+  assert.deepEqual(changed, ['report.r_judgment.eokbu', 'report.r_judgment.uncertain']);
+  assert.equal(Object.keys(before).length, 33);
+  assert.equal(Object.keys(after).length, 36);
+});
+
+test('C3 — 걸음 198 · 타로 220 은 **바이트가 안 움직였다**', () => {
+  const base = build0216('full');
+  for (const name of ['step.json', 'tarot.json']) {
+    assert.equal(disk(name) && readFileSync(join(DIR, name), 'utf8'),
+      base.files.find((f) => f.path === name).body, `${name} 이 움직였다 — 이 회차는 리포트만 손댄다`);
+  }
+  const s = buildSkeleton('full');
+  assert.equal(s.keys, 454, '키가 454 가 아니다');
+  assert.equal(s.files.find((f) => f.path === 'step.json').count, 198);
+  assert.equal(s.files.find((f) => f.path === 'tarot.json').count, 220);
+  assert.equal(s.files.find((f) => f.path === 'report.json').count, 36);
+  // 예산 = 키 − ⓐ 58(타로 core ⓐ 36 + display.name 22)
+  assert.equal(s.keys - 58, 396, '예산이 396 이 아니다');
+});
+
+test('C4 — ★접미는 **트레이스·엔진**이 준다(자가 지은 이름 0)', () => {
+  const names = namesFromTrace(N);
+  // ① 여섯째 — 트레이스가 준 이름. 정의대로 다시 계산해 견준다(자를 베끼지 않는다).
+  const traces = rowsN().map((r) => r.trace);
+  const fromTrace = new Set(traces.filter((t) => t.today.favor === null).map((t) => t.judgment.strength.band));
+  assert.equal(fromTrace.size, 1, `상태 이름이 하나가 아니다 — ${[...fromTrace].join(',')}`);
+  assert.equal(names.todayNullBranch, [...fromTrace][0]);
+  assert.ok(`report.r_today.${[...fromTrace][0]}` in PACK);
+  // ② 관계 다섯 — 엔진 `FAVOR_BANDS` 배열 순서. 좋음→걸림 이어야 한다.
+  const c = orderCopy0220();
+  assert.deepEqual([...c.relation.keys()], FAVOR_BANDS.map((b) => `report.r_relation.${b.band}`));
+  // ★자리 번호로 붙였으면 뒤집혔을 것이다 — 05장 산문은 점수 오름차순이다(`0219 §4-1`).
+  assert.notDeepEqual([...c.relation.keys()],
+    [...FAVOR_BANDS].reverse().map((b) => `report.r_relation.${b.band}`));
+});
+
+test('C5 — ★표본에서 이름을 **못 얻으면 던진다**(추측 폴백 0 · 뮤테이션)', () => {
+  assert.throws(() => branchNameForTodayNull([]), /표본에 없다/);
+  // 상태 이름이 둘이면 고르지 않고 던진다 — 고르는 순간 그것이 추론이다.
+  const bent = [
+    { today: { favor: null }, judgment: { strength: { band: 'uncertain' } } },
+    { today: { favor: null }, judgment: { strength: { band: 'ZZZ' } } },
+  ];
+  assert.throws(() => branchNameForTodayNull(bent), /하나가 아니다/);
+});
+
+test('L1 — ★잠금 ①: `uncertain` 문장이 **05장 §6 의 정의**에 붙어 있다(정의가 바뀌면 빨개진다)', () => {
+  const md = readFileSync(CH05, 'utf8');
+  const sec = md.slice(md.indexOf('## 6. 미지'), md.indexOf('## 7.'));
+  assert.ok(sec.length > 100, '05장 §6 을 못 찾았다');
+  /* 문장의 세 마디가 05장 §6 의 세 조각에 각각 맞물린다.
+   *   「달의 경계가 걸려」 ↔ 월지가 **두 후보**  ·  「세기를 하나로 정하지 못했어요」 ↔ 밴드가 다르면 `uncertain`
+   *   「용신 자리는 비워 둡니다」 ↔ `yongshin: null` */
+  const anchors = ['월지가 두 후보', "band: 'uncertain'", 'yongshin: null'];
+  for (const a of anchors) {
+    assert.ok(sec.includes(a), `★05장 §6 에서 「${a}」가 사라졌다 — \`uncertain\` 문장의 근거가 없어졌다`);
+  }
+  // 뮤테이션: 앵커를 하나 지우면 이 잣대가 문다(공허하지 않다).
+  const bent = sec.replace('월지가 두 후보', '월지가 한 후보');
+  assert.equal(anchors.every((a) => bent.includes(a)), false, '앵커를 바꿔도 통과한다 — 잠금이 아니다');
+
+  /* 그리고 **트레이스**가 05장 §6 대로 움직인다 — 문장이 말하는 그 상황에서만 `uncertain` 이다. */
+  const u = rowsN().filter((r) => r.trace.judgment.strength.band === 'uncertain');
+  assert.ok(u.length > 0, '표본에 `uncertain` 이 없다 — 이 잠금이 공허하다');
+  for (const r of u) {
+    assert.equal(r.trace.calendar.precision.month, 'partial', '「달의 경계」가 아닌데 `uncertain` 이다');
+    assert.equal(r.trace.input.confidence.birthTime, 'unknown', '생시를 아는데 `uncertain` 이다');
+    assert.equal(r.trace.judgment.yongshin, null, '「용신 자리를 비운다」인데 용신이 있다');
+  }
+  // 역방향도 본다 — 생시를 알면서 `uncertain` 인 판 0(0219 §4-3 실측과 같은 축).
+  assert.equal(rowsN().filter((r) => r.trace.judgment.strength.band === 'uncertain'
+    && r.trace.input.confidence.birthTime !== 'unknown').length, 0);
+});
+
+test('L2 — ★잠금 ②: `{r_today}` 여섯째가 **다섯 밴드 문장 중 어느 것과도 같지 않다**', () => {
+  const report = disk('report.json');
+  const six = report['report.r_today.uncertain'];
+  const five = FAVOR_BANDS.map((b) => report[`report.r_today.${b.band}`]);
+  assert.equal(five.filter(Boolean).length, 5, '밴드 문장 다섯이 다 있지 않다');
+  for (const f of five) assert.notEqual(six, f, '여섯째가 밴드 문장을 재사용했다(발주 ⛔)');
+  /* ★같지 않은 것만으로는 약하다 — 다섯이 **공유하는 머리**를 여섯째가 쓰지 않는지도 본다.
+   *   (다섯은 전부 「이날의 기운은」으로 열린다 — 여섯째는 「판단 없음」이라 그 자리에 못 선다.) */
+  const head = '이날의 기운은';
+  assert.equal(five.every((f) => f.startsWith(head)), true, '전제 확인 — 다섯의 머리가 같다');
+  assert.equal(six.startsWith(head), false, '여섯째가 다섯의 머리를 그대로 썼다');
+});
+
+test('G1 — ★리포트 면 **36/36 닿음** · 구멍 0 · ⓐ 0', () => {
+  const m = measure(N);
+  /* ★분모 36 은 **팩에서** 잠근다(위 `C2`·`C3` 와 같은 자리) — 훑은 결과(`m.all`)를 절대수로
+   *   잠그면 `count-locks` 의 「소음위험」에 걸린다. 여기서 들 것은 **도달의 항등**이다. */
+  assert.equal(Object.keys(PACK).length, m.all.length, '팩과 자가 보는 분모가 다르다');
+  assert.equal(m.seen.size + m.unmet.length, m.all.length, '도달 항등이 깨졌다');
+  assert.deepEqual(m.unmet, [], '안 닿은 갈래가 있다');
+  assert.equal(m.gaps.size, 0, '★갈래는 있는데 문장이 없는 자리가 남았다');
+  // `0218` 의 구멍(`favor === null`)이 메워졌다는 것을 **양방향**으로 본다.
+  const nullRows = m.rows.filter((r) => r.trace.today.favor === null);
+  assert.ok(nullRows.length > 0, '`favor === null` 판이 표본에 없다 — 이 시험이 공허하다');
+});
+
+test('G2 — `{r_relation}` 은 **필드값**으로 옮겨 왔다(`0218` 은 「못 얻음」이었다)', () => {
+  const s = SLOTS.find((x) => x.slot === 'r_relation');
+  assert.equal(s.from, NAME_FROM.FIELD);
+  assert.equal(SLOTS.filter((x) => x.from === NAME_FROM.NONE).length, 0, '아직 「못 얻음」 슬롯이 있다');
+  // 솔로 트레이스에는 여전히 0 줄이다(궁합 리포트에만).
+  const solo = rowsN().find((r) => !r.trace.relation);
+  assert.deepEqual(s.branches(solo.trace, null), []);
+});
+
+test('G3 — 생성기는 **결정론**이다(두 번 만들면 같은 바이트) · 디스크가 그 산출이다', () => {
+  const names = namesFromTrace(N);
+  const a = buildSkeleton('full', names).files.map((f) => `${f.path}\n${f.body}`).join(' ');
+  const b = buildSkeleton('full', names).files.map((f) => `${f.path}\n${f.body}`).join(' ');
+  assert.equal(a, b);
+  for (const f of buildSkeleton('full', names).files) {
+    assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
+  }
+});

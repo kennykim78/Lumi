@@ -12,9 +12,16 @@ import { join } from 'node:path';
 import { MAJOR_IDS } from '../../engine/tarot2/ontology.js';
 import { CONFIRMED_C } from './0210-tarot-keymap.mjs';
 import { orderCopy, ORDER } from './0216-order-copy.mjs';
+import { superseded } from './0220-order-copy.mjs';
 import { buildSkeleton, DIR } from './0216-pack-skeleton.mjs';
 
 const disk = (name) => JSON.parse(readFileSync(join(DIR, name), 'utf8'));
+
+/* ★★**뒤 회차가 덮어쓴 자리는 이 자의 소유가 아니다** (`0220` §1·§2).
+ *   `0220` 이 `{r_judgment}` 둘을 **덮어쓰고** `{r_relation}` 셋을 **지웠다**.
+ *   ⇒ S1 은 `0216` 이 **아직 소유한 자리**만 견준다 — 덮어쓴 자리는 `0220-copy.test` 의 `C1` 이 든다.
+ *   ⛔목록을 여기 손으로 적지 않는다(사본이 썩는다 · `VERDICTS` 사고) — `0220-order-copy` 에서 받아 온다. */
+const SUPERSEDED = new Set([...superseded().overwritten, ...superseded().removed]);
 
 test('S1 — every sentence in the pack is byte-identical to the order (nothing was retyped)', () => {
   const c = orderCopy();
@@ -22,11 +29,26 @@ test('S1 — every sentence in the pack is byte-identical to the order (nothing 
   const report = disk('report.json');
   for (const [k, v] of c.tarot) assert.equal(tarot[k], v, `§2-a ${k} 가 발주와 다르다`);
   for (const [k, v] of c.heads) assert.equal(tarot[k], v.text, `§2-b ${k} 가 발주와 다르다`);
-  for (const [k, v] of c.report) assert.equal(report[k], v, `§2-d ${k} 가 발주와 다르다`);
+  // ★뒤 회차가 가져간 자리가 **실제로 있다**(0 이면 이 면제가 공허하고, 그건 그것대로 신호다)
+  assert.ok([...c.report.keys()].some((k) => SUPERSEDED.has(k)), '면제 목록이 이 팩과 안 맞물린다');
+  for (const [k, v] of c.report) {
+    if (SUPERSEDED.has(k)) { assert.equal(k in report, k.startsWith('report.r_judgment.')); continue; }
+    assert.equal(report[k], v, `§2-d ${k} 가 발주와 다르다`);
+  }
   // 그리고 그 문장들이 **발주 파일 안에 그대로** 있다(파서가 지어내지 않았다)
   const md = readFileSync(ORDER, 'utf8');
   for (const v of [...c.tarot.values(), ...[...c.heads.values()].map((x) => x.text), ...c.report.values()]) {
     assert.ok(md.includes(v), `발주 원문에 없는 문장이 팩에 있다: ${v.slice(0, 30)}`);
+  }
+});
+
+test('S1b — the superseded seats are gone or rewritten (nothing silently kept the old text)', () => {
+  const c = orderCopy();
+  const report = disk('report.json');
+  for (const k of superseded().removed) assert.equal(k in report, false, `${k} 가 아직 팩에 있다`);
+  for (const k of superseded().overwritten) {
+    assert.ok(k in report, `${k} 가 사라졌다 — 덮어쓰기지 삭제가 아니다`);
+    assert.notEqual(report[k], c.report.get(k), `${k} 가 아직 \`0216\` 원문이다 — 덮어쓰기가 안 돌았다`);
   }
 });
 
