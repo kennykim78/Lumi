@@ -43,11 +43,11 @@
 | `{revealed}` | `judgment.yongshin.why` 또는 `flow.month/year`(배경) | 판단 | today | `context` 3(month·year·daeun) × 부호 3(+·−·0) = **9** | 수정구 「숨은 신호」= `today.context` 중 하나 |
 | `{pillar_y}` `{pillar_m}` `{pillar_d}` `{pillar_h}` | `calendar.pillars.*` | ★사실 | today | 슬롯 4 × 1(기둥 라벨 고정) = **4** | 時柱 없으면 빈 자리 + `{precisionNote}` |
 | `{position}` `{cardName}` | `tarot.position` `tarot.card` | 사실(카드는 사실 · 제1조) | today · couple | `{position}` = 자리 5(now·motion·next·aToB·bToA) · `{cardName}` = **타로 갈래에서 셈** = **5** | 08장 뒤 |
-| `{signal}` `{interp}` | 걸음의 여는 층 값 + 문구 키 | 판단 → 문구 | all | 걸음 여는 층의 밴드 갈래 합 **47**(오늘 ①4 ②5 ④3 = 12 · 궁합 ①②③④ 각 **5** = 20 · 보드 3렌즈 각 **5** = 15 · ⛔걸음 ③ 은 타로 갈래) × 슬롯 2 = **94** ★`0221` 뒤 66 → 94(관계 방향이 3 이 아니라 **5**) | 걸음마다 다른 필드 · 같은 모양 · ★걸음 ③: `{signal}` = 조합 한 줄(`tarot.combos`) · `{interp}` = 카드 뜻(`meaningKey` · 카드마다 ×3/×2 · RC15) |
-| `{final}` | `today` + `tarot` 합류 | 판단(제6조) | today | `final.agree` 3 × `today.favor.band` 5 = **15** | 한 문장 |
+| `{signal}` `{interp}` | 걸음의 여는 층 값 + 문구 키 | 판단 → 문구 | all | 걸음 여는 층의 밴드 갈래 합 **47**(오늘 ①4 ②5 ④3 = 12 · 궁합 ①②③④ 각 **5** = 20 · 보드 3렌즈 각 **5** = 15 · ⛔걸음 ③ 은 타로 갈래) × 슬롯 2 = **94** | ★`0221` 뒤 66 → 94(관계 방향이 3 이 아니라 **5**) · 걸음마다 다른 필드 · 같은 모양 · ★걸음 ③: `{signal}` = 조합 한 줄(`tarot.combos`) · `{interp}` = 카드 뜻(`meaningKey` · 카드마다 ×3/×2 · RC15) |
+| `{final}` | `today` + `tarot` 합류 | 판단(제6조) | today | `agree` 3 × `favor` 5 = 15 **− 구조적 불가 2** = **13** | ★`0223 §2-3` 이 **엔진 규칙에서 연역**했다: `BAND_SIGN.neutral === 0` 이고 `agree = (s===0 ‖ t===0) ? 'open' : …` ⇒ `align × neutral`·`cross × neutral` 은 **언제나 `open`** 이라 못 난다. **08장 §7 의 그 규칙이 바뀌면 15 로 돌아온다.** ⚠️표본에만 없던 넷(`align × caution|hard` · `cross × good|smooth`)은 **선언에 남긴다** — 전수 뽑기에서 `tension` 이 선다(`today-3` 2,400/9,240 · `pair-2` 120/462) · **안 나온 갈래는 없는 갈래가 아니다** · 한 문장 |
 | `{score}` | `today.favor.value`(−4~+4) **밴드로만** | 2급 | couple | favor 밴드 5 = **5** | 숫자 금지(헌법) · `{final}` 뒤 배지 |
 | `{precisionNote}` `{fillLater}` | `input.confidence` · 각 층 `precision` | 미지 | all | 미지 5(birthTime · gender · calendar 윤달 · 절입일 month · daeun before-first) × 슬롯 2 = **10** | 03장 §4 — **결과를 바꾸는 층에서만** |
-| `{attract}` `{tension}` `{flow_couple}` `{understand}` `{story}` | `relation.natal.aToB` · `relation.directional.aToB` · `relation.directional.bToA`+`current` · 합류 · 합류 문단 | 판단 | couple(friend·lover·work) | 슬롯 5 × **관계 밴드 5**(`0221 §2-4-①` 실측 · 3단 아님) · ⛔면은 안 곱한다(문구 공유 · §1 ★) = **25** ★`0221` 뒤 15 → 25 | 궁합 4걸음 |
+| `{attract}` `{tension}` `{flow_couple}` `{understand}` `{story}` | `relation.natal.aToB` · `relation.directional.aToB` · `relation.directional.bToA`+`current` · 합류 · 합류 문단 | 판단 | couple(friend·lover·work) | 슬롯 5 × **관계 밴드 5**(`0221 §2-4-①` 실측 · 3단 아님) · ⛔면은 안 곱한다(문구 공유 · §1 ★) = **25** | ★`0221` 뒤 15 → 25 · 궁합 4걸음 |
 | `{q_couple1..4}` `{q_friend1}` `{q_lover1}` `{q_work1}` | 면 × 걸음 문구 키 | 문구 키 | couple(friend·lover·work) | 공용 4 + 면별 첫 질문 3(friend·lover·work) = **7** | 면은 파라미터 |
 | `{boardPair}` `{boardRole}` `{boardWatch}` | §4 순위 규칙의 1위 쌍 · 사람 · 주의 쌍 | 판단 | board | `{boardPair}` 1 · `{boardRole}` 2(주는 쪽·받는 쪽) · `{boardWatch}` 2(있다·없다) = **5** | 보드 3 렌즈 |
 | `{p1}`…`{p5}` | 방 구성원 이름(입력 · 표현) | 입력 | board | ⛔0 — 이름은 입력이지 문구가 아니다 = **0** | 6인 이상은 미지 |
@@ -65,7 +65,9 @@
 6. 자리값(이름·간지·수)은 문구가 아니다 — **0**(`{p1..5}`).
 7. ★**널 규약**(`0221 §2-3` 이 물었다 — 다섯 칸이 여기서 갈린다): **널이 슬롯을 지우면 갈래가 아니고, 슬롯이 남는데 값이 없으면 갈래다.** 「그 자리에 무슨 말이 필요한가」로 정한다(제3조 — 비슷한 값으로 채우지 않는다). 판정: `{r_today}` **갈래다**(리포트는 층을 순서대로 펼친다 · 빼면 구멍이 보인다 ⇒ 6) · `{signal0}` **갈래다**(uncertain×null 한 자리 ⇒ 16 안) · `{r_relation}` **아니다**(relation 이 없으면 궁합이 아니다 — 섹션째 없다) · `{score}` **아니다**(배지는 없으면 없다) · `{daeun}` **아니다**(널의 이유는 `currentReason` 3 이 이미 말한다) · `{revealed}` **아니다**(`context` 의 null 은 「후보 아님」이라 슬롯이 그 값을 안 쓴다).
 
-⇒ 위 표 합 = **걸음 슬롯 예산 232**(`0221` 검산 뒤 198 → 232 · `{signal0}` −4 · `{attract}` +10 · `{signal}{interp}` +28). 총 예산 = 걸음 **232** + 리포트 **36** + 타로 **162** = **430** · 키 자리 = 232 + 36 + 220 = **488**. 자가 다시 센다. 규약을 고치면 예산이 움직인다 — 그때는 `REASON` 없이 **이 절을 먼저** 고친다.
+⇒ 위 표 합 = **걸음 슬롯 예산 230**(`0221` 뒤 198 → 232 · `0223` 뒤 `{final}` −2 → **230**). 총 예산 = 걸음 **230** + 리포트 **36** + 타로 **162** = **428** · 키 자리 = 230 + 36 + 220 = **486**. 자가 다시 센다.
+
+⚠️★**이 표의 `조건 축(갈래)` 칸은 기계가 읽는다.** 칸은 **`= **N**` 으로 끝난다** — 등호가 그 수를 총계로 만든다. ⛔**총계 뒤에 꼬리말·주석을 붙이지 마라**(주석은 **비고 칸**으로). `0223 §2-1` 이 그 대가를 값으로 냈다: 감독이 붙인 꼬리말 한 줄이 자 **둘을 동시에** 깨뜨렸다(94 를 **5** 로 읽음 · 걸음 232 를 **113** 으로). ★**기계가 읽는 칸에는 꾸밈을 넣지 않는다** — 「발주 §문구 절은 마크다운 없이」(`0222`)의 같은 규율이 **장의 표에도** 선다. 규약을 고치면 예산이 움직인다 — 그때는 `REASON` 없이 **이 절을 먼저** 고친다.
 
 **44 전부 묶였다**(RC15 5판 뒤 `{daeun}` 신설 · `면` 열 = `0209 §6-⑥` ⓑ · `all` = 오늘·궁합·보드 **이름 셋**(§2-a 규약 3) · `couple(…)` = 궁합 계열 넷) — 묶이지 않은 슬롯 0 · 필드인데 슬롯 없는 것: `judgment.strength.score`(숫자 · 안 보인다 — 맞다) · `flow.daeun`(★**대운 걸음이 없다** — RC13 은 대운 전에 그려졌다 · B-2 에서 「만세력 펼치기」 뒤 한 줄로 붙일지 · 새 걸음은 아니다 · 미지 등재).
 
