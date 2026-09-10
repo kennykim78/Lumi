@@ -20,6 +20,21 @@ import { ritualWaitHtml } from './room-ritual-wait.js';
 
 const CTX = { selfName: '예나', partnerName: '지훈' };
 
+/**
+ * ★★**누출 니들 셋** — 이 배열이 이 파일에서 유일하게 정규식을 드는 자리다.
+ *
+ * ⚠️★**첫 판은 뒤 둘이 죽어 있었다**(2026-09-10 · `0219` 6-2 발견 · `0220` 조건 4-a 로 고쳤다).
+ *   지은이는 낱말 경계 `\b` 를 쓰려 했는데 **리터럴 백스페이스(0x08)** 가 박혀 있었다 —
+ *   `/<0x08>\d{4}-\d{2}-\d{2}<0x08>/` 과 `/<0x08>birth<0x08>/`. 그 둘은 **어떤 HTML 에도 안 맞는다.**
+ *   ⇒ `assert.ok(!re.test(html))` 이 **원리적으로 참**이었고, PII 가드의 절반이 **죽은 채 초록**이었다.
+ *   ★「문자열을 구조로 해석하는 코드」의 또 한 얼굴이다(`CLAUDE.md` · golden-lint 정규식과 같은 부류).
+ *
+ * ⚠️ 위 `bad` 목록(글자 검색)이 덮는 것은 **그 날짜 하나**와 **`selfBirth`** 뿐이다 —
+ *   **다른 날짜**나 **`birth` 단독**은 이 셋만이 본다. 그래서 죽으면 티가 안 난다.
+ * ⇒ ★**잣대가 무는 것을 아래 `LEAKY` 로 먼저 보인 뒤에** 0 을 믿는다.
+ */
+const LEAK_RES = Object.freeze([/p:\d{4}-\d{2}-\d{2}/, /\b\d{4}-\d{2}-\d{2}\b/, /\bbirth\b/]);
+
 /** 카드 하나를 잘라낸다. `data-card` 로 찾는다(문자열 파싱이라 경계를 명시). */
 function card(html, which) {
   const i = html.indexOf(`data-card="${which}"`);
@@ -70,6 +85,30 @@ test('재촉 문구 없음 — 컴프 주석이 금칙으로 지목한 어휘', 
   assert.ok(html.includes('ritual.pairWaiting'), '상태 라벨까지 사라지면 화면이 말을 안 한다');
 });
 
+/**
+ * ★★**양성 대조가 먼저다** — 잣대가 **무는 것**을 보이고 나서 0 을 믿는다(`0217` S3 형태).
+ *
+ * ⛔이 시험이 없으면 니들이 죽어도 **초록**이다 — 실제로 그렇게 두 판 동안 죽어 있었다.
+ * 넣는 것은 **`bad` 글자 검색이 못 잡는 두 가지**다: **다른 날짜**와 **`birth` 단독**.
+ */
+test('PII 니들이 **문다** — 누출을 심은 산출에는 빨개진다(양성 대조)', () => {
+  const clean = ritualWaitHtml(CTX);
+  const LEAKY = [
+    { what: '다른 날짜(글자 검색이 못 잡는다)', html: `${clean}<!-- p:1988-11-02 -->`, hit: [0, 1] },
+    { what: '`birth` 단독(`selfBirth` 가 아니다)', html: `${clean}<span data-x="birth"></span>`, hit: [2] },
+  ];
+  for (const c of LEAKY) {
+    // 전제 — `bad` 글자 목록은 이걸 **못 잡는다**(그래서 정규식이 필요하다).
+    for (const bad of ['1997-03-15', 'memberId', 'anonId', 'selfBirth']) {
+      assert.ok(!c.html.includes(bad), `전제 확인 — 글자 목록이 ${c.what} 을 잡아 버리면 이 대조가 공허하다`);
+    }
+    const caught = LEAK_RES.map((re, i) => (re.test(c.html) ? i : -1)).filter((i) => i >= 0);
+    assert.deepEqual(caught, c.hit, `${c.what} — 무는 니들이 기대와 다르다(죽은 정규식이 있다)`);
+  }
+  // 그리고 **깨끗한 산출에는 셋 다 안 문다**(반대 방향 — 잣대가 너무 넓지 않은가).
+  assert.deepEqual(LEAK_RES.map((re) => re.test(clean)), [false, false, false]);
+});
+
 test('PII 미유입 — 표시명만 산출에 나온다(생일·내부 id 0)', () => {
   const html = ritualWaitHtml({ selfName: '예나', partnerName: '지훈' });
   // ★니들을 좁힌다 — 첫 판에 `'p:'` 를 썼다가 **`gap:10px` 의 `p:`** 에 걸렸다.
@@ -77,7 +116,7 @@ test('PII 미유입 — 표시명만 산출에 나온다(생일·내부 id 0)', 
   for (const bad of ['1997-03-15', 'memberId', 'anonId', 'selfBirth']) {
     assert.ok(!html.includes(bad), `산출에 ${bad} 누출`);
   }
-  for (const re of [/p:\d{4}-\d{2}-\d{2}/, /\d{4}-\d{2}-\d{2}/, /birth/]) {
+  for (const re of LEAK_RES) {
     assert.ok(!re.test(html), `산출에 ${re} 패턴 누출`);
   }
   assert.ok(html.includes('예나') && html.includes('지훈'), '표시명은 나와야 한다');
