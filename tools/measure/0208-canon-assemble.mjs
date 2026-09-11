@@ -15,6 +15,25 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const [, , w1, w2, out, expected] = process.argv;
 
+/* ★★**인자가 없으면 「무엇이 없는지」 말하고 멈춘다**(`0230` 조건 2-b).
+ *   ⚠️옛 판은 `readFileSync(undefined)` 로 떨어져 **`ERR_INVALID_ARG_TYPE: Received undefined`** 만 냈다 —
+ *   무엇이 없는지 **안 말한다**. ★**「모르면 터진다」는 말하고 터지는 것이다.**
+ *   (`0229` CLI 전수가 이 자를 「깨짐」으로 잡았다.) */
+const NEEDS = [['win1.txt', w1], ['win2.txt', w2], ['out', out], ['expectedBytes', expected]];
+const missing = NEEDS.filter(([, v]) => v === undefined).map(([n]) => n);
+if (missing.length) {
+  console.error(`0208-canon-assemble: 인자가 없다 — **${missing.join(' · ')}**`);
+  console.error('사용: node tools/measure/0208-canon-assemble.mjs <win1.txt> <win2.txt> <out> <expectedBytes>');
+  console.error('  win1/win2  저장된 라이브 창 파일(래퍼·닫는 태그·주석이 붙은 도구 결과)');
+  console.error('  out        이어 붙인 정본 후보를 쓸 자리');
+  console.error('  expectedBytes  `list_files` 가 말한 크기(이 수와 같아야 통과)');
+  process.exit(2);
+}
+if (!Number.isFinite(Number(expected))) {
+  console.error(`0208-canon-assemble: \`expectedBytes\` 가 수가 아니다 — "${expected}"`);
+  process.exit(2);
+}
+
 /** 저장된 창 파일에서 본문 줄만 뽑는다(래퍼·닫는 태그·주석 제거). */
 function body(file) {
   const lines = readFileSync(file, 'utf8').split('\n');

@@ -10,6 +10,20 @@
 import { readFileSync } from 'node:fs';
 
 const [, , overlapFile, assembled] = process.argv;
+
+/* ★★**인자가 없으면 「무엇이 없는지」 말하고 멈춘다**(`0230` 조건 2-b).
+ *   ⚠️옛 판은 `readFileSync(undefined)` 로 떨어져 **무엇이 없는지 안 말했다**.
+ *   ★**「모르면 터진다」는 말하고 터지는 것이다.** */
+const MISSING = [['overlap.txt', overlapFile], ['assembled.dc.html', assembled]]
+  .filter(([, v]) => v === undefined).map(([n]) => n);
+if (MISSING.length) {
+  console.error(`0208-canon-seam: 인자가 없다 — **${MISSING.join(' · ')}**`);
+  console.error('사용: node tools/measure/0208-canon-seam.mjs <overlap.txt> <assembled.dc.html>');
+  console.error('  overlap.txt  경계를 **가로지르는** 창 파일(머리에 `lines="A-B"` 가 있어야 한다)');
+  console.error('  assembled.dc.html  조립기가 낸 정본 후보');
+  process.exit(2);
+}
+
 const raw = readFileSync(overlapFile, 'utf8').split('\n');
 const head = raw[0];
 const range = head.match(/lines="(\d+)-(\d+)"/);
