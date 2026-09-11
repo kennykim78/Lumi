@@ -42,9 +42,36 @@ export const SPEC_DIR = join(ROOT, '.Lumi_doc', 'spec-v2');
 /**
  * ★**절대수를 든 단언** — `assert.<무엇>(…, 12)` 또는 `assert.<무엇>(12, …)`.
  *   ⛔`assert.ok(x > N)` 은 **바닥**이라 잠금이 아니다(`count-locks` 와 같은 경계).
+ *
+ * ⚠️★**첫 판은 `([^;]*?)\)` 로 잡았고 그것이 결함이었다**(`0228` 에 발각 · `0227 §4-a` 의 수가 낮았다).
+ *   비탐욕 `)` 는 **처음 만나는 닫는 괄호**에서 멈춰서, 인자에 괄호가 든 단언
+ *   (`assert.equal(d.filter((r) => …).length, 12)`)을 **통째로 못 봤다** — 잘린 조각에 수가 없어
+ *   `splitArgs` 가 `null` 을 돌려주고 **조용히 건너뛰었다**. 실측: 본 것 **52** · 실제 **117**(못 본 줄 51).
+ *   ⇒ ★**괄호는 정규식으로 세면 안 된다 — 깊이를 세어야 한다.** 아래 `assertions()` 가 그 일을 한다.
  */
-export const ABS_RE = /assert\.(equal|strictEqual|notEqual|notStrictEqual)\(\s*([^;]*?)\s*\)\s*[;,]?/g;
-const NUM_ARG = /(^|[\s,([])(\d+)(\s*[,)]|$)/;
+export const ABS_HEAD_RE = /assert\.(equal|strictEqual|notEqual|notStrictEqual)\(/g;
+
+/** 한 줄에서 `assert.…(` 의 **짝 괄호까지**를 잘라 낸다(문자열 안의 괄호는 안 센다). */
+export function assertions(line) {
+  const out = [];
+  const re = new RegExp(ABS_HEAD_RE.source, 'g');
+  let m;
+  while ((m = re.exec(line))) {
+    let depth = 1;
+    let j = re.lastIndex;
+    let quote = null;
+    for (; j < line.length && depth > 0; j += 1) {
+      const c = line[j];
+      if (quote) { if (c === quote) quote = null; continue; }
+      if (c === '"' || c === "'" || c === '`') { quote = c; continue; }
+      if ('([{'.includes(c)) depth += 1;
+      else if (')]}'.includes(c)) depth -= 1;
+    }
+    if (depth !== 0) continue;                       // 줄이 끊겼다(여러 줄 단언) — ⛔어림하지 않는다
+    out.push({ method: m[1], inner: line.slice(re.lastIndex, j - 1) });
+  }
+  return out;
+}
 
 /** 한 단언의 인자에서 **맨 정수 리터럴**과 **나머지 쪽**을 가른다. ⛔못 가르면 null(어림하지 않는다). */
 export function splitArgs(inner) {
@@ -71,6 +98,24 @@ export function splitArgs(inner) {
 
 const CITES_CHAPTER = /\d{2}\s*장|§\s*\d|선언/;
 const WHEN_MEASURED = /\b0\d{3}\b|실측|그때|잰 값|회차/;
+
+/**
+ * ★**합성 입력** — 시험이 **스스로 만든 리터럴**을 재는 자리. 그 수는 **관측이 아니라 정의**다.
+ *
+ * ⚠️`count-locks` 에서 빌린 술어는 **한 줄 안의** 리터럴 인자만 본다(`scan('…')`).
+ *   실물은 대개 **한 줄 위에서** 이름을 붙인다(`const bent = '… = **94** …'; assert.equal(f(bent), 94)`).
+ *   ⇒ 그 이름을 **그 `test(` 블록 안에서** 찾아 잇는다. ⛔블록 밖은 안 본다(멀리 있는 상수는 정의가 아닐 수 있다).
+ */
+export function literalIdents(lines, at) {
+  const out = new Set();
+  let start = 0;
+  for (let k = at; k >= 0; k -= 1) if (/^\s*test\(/.test(lines[k])) { start = k; break; }
+  for (let k = start; k < at; k += 1) {
+    const m = lines[k].match(/^\s*(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(['"`[])/);
+    if (m) out.add(m[1]);
+  }
+  return out;
+}
 
 /**
  * ★**장이 선언한 「양」** — ⛔굵은 수 **아무거나가 아니다**. 이미 있는 **선언 파서**에서만 끌어온다:
@@ -134,12 +179,14 @@ export function census() {
     const lines = readFileSync(join(LOCK_DIR, f), 'utf8').split('\n');
     lines.forEach((l, i) => {
       if (/^\s*(\/\/|\*|\/\*)/.test(l)) return;                         // 주석은 단언이 아니다
-      for (const m of l.matchAll(new RegExp(ABS_RE.source, 'g'))) {
-        const split = splitArgs(m[2]);
+      for (const a of assertions(l)) {
+        const split = splitArgs(a.inner);
         if (!split) continue;
         const { n, subject } = split;
         const ctx = contextOf(lines, i);
-        const synthetic = narrowKind({ n, subject, selfScan: false }) === '합성입력';
+        const idents = literalIdents(lines, i);
+        const synthetic = narrowKind({ n, subject, selfScan: false }) === '합성입력'
+          || [...idents].some((id) => new RegExp(`\\b${id}\\b`).test(subject));
         rows.push({
           file: `tools/measure/${f}`,
           line: i + 1,

@@ -18,7 +18,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { OCCURRENCES, verifyRegistry, scanDefinitions, audit, mergeVerdict } from './0226-self-exclusion.mjs';
-import { census, split, declaredQuantities, splitArgs, SPEC_DIR } from './0226-abs-census.mjs';
+import {
+  census, split, declaredQuantities, splitArgs, assertions, literalIdents, SPEC_DIR,
+} from './0226-abs-census.mjs';
 
 const ROOT_TOOLS = dirname(fileURLToPath(import.meta.url));
 
@@ -100,6 +102,39 @@ test('A4 — ★단언 쪼개기가 **괄호 안 콤마에 안 속는다**(합�
   assert.deepEqual(splitArgs("x, 7, 'a, b 가 아니다'"), { n: 7, subject: 'x' });
   // 수가 없으면 **null** 이다(어림해서 아무 인자나 집지 않는다).
   assert.equal(splitArgs('a.length, b.length'), null);
+});
+
+/* ══ `0228` 조건 2 — 인구조사 **자 자신의 결함 둘**을 고치고 잠근다 ═════════════
+ *   ⚠️★`0227` 이 낸 **52** 는 낮았다. 아래 A6·A7 이 그 둘을 든다. */
+
+test('A6 — ★★괄호는 **깊이로** 센다(정규식으로 세면 인자 속 괄호에서 잘린다)', () => {
+  // ⛔옛 잣대는 `([^;]*?)\)` 라 **처음 만나는 닫는 괄호**에서 멈췄다 — 아래가 그 모양이다.
+  const bent = "assert.equal(d.filter((r) => r.where === '§2-d').length, 12);";
+  const got = assertions(bent);
+  assert.equal(got.length, 1, '★인자에 괄호가 든 단언을 못 잡는다 — `0227` 이 51 줄을 놓친 그 결함이다');
+  assert.deepEqual(splitArgs(got[0].inner), { n: 12, subject: "d.filter((r) => r.where === '§2-d').length" });
+  // 여러 단언이 한 줄에 있어도 각각 잡는다.
+  assert.equal(assertions('assert.equal(a, 1); assert.equal(b(c, d), 2);').length, 2);
+  // ★줄이 끊긴 단언(여러 줄)은 **어림하지 않고 건너뛴다**.
+  assert.deepEqual(assertions('assert.equal(foo(bar,'), []);
+  // 문자열 안의 괄호는 깊이가 아니다.
+  assert.equal(assertions("assert.equal(f('a)b'), 3);").length, 1);
+});
+
+test('A7 — ★**합성 입력**은 한 줄 위의 리터럴까지 본다(빌린 술어의 한계를 메운다)', () => {
+  const lines = [
+    "test('X — 보기', () => {",
+    "  const bent = '… = **94** ★꼬리말';",
+    '  assert.equal(declaredOfV2(bent), 94);',
+  ];
+  const idents = literalIdents(lines, 2);
+  assert.ok(idents.has('bent'), '★한 줄 위의 리터럴 이름을 못 읽었다');
+  // ⛔**블록 밖은 안 본다** — `test(` 위에서 선언된 것은 정의가 아닐 수 있다.
+  const outside = ['const far = "x";', "test('Y', () => {", '  assert.equal(g(far), 7);'];
+  assert.equal(literalIdents(outside, 2).has('far'), false, '★블록 밖까지 집으면 관측값을 정의로 오인한다');
+  // 실물에서 실제로 줄어야 한다(합성 입력이 0 이면 이 잣대가 죽은 것이다).
+  const s = split(census().rows);
+  assert.ok(s.synthetic.length > 0, '★합성 입력이 0 — 잣대가 아무것도 안 문다');
 });
 
 test('A5 — ★이 회차는 **세기만 했다**(발주 4-a) — 이 자에 고치는 길이 없다', () => {

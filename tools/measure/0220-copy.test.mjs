@@ -21,6 +21,7 @@ import { PACK, SLOTS, measure, corpus, NAME_FROM } from './0220-report-golden.mj
 import { superseded as superseded0222, markdownFixes as markdownFixes0222 } from './0222-order-copy.mjs';
 import { declarations } from './0220-branch-audit.mjs';
 import { declaredOfV2 } from './0222-branch-audit.mjs';
+import { ch09 } from './0228-chapter-nums.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const CH05 = join(ROOT, '.Lumi_doc', 'spec-v2', '05-judgment-hierarchy.md');
@@ -77,8 +78,12 @@ test('C2 — 움직인 자리는 **정확히 여덟**이다(덮기 2 · 신설 1
   assert.deepEqual(changed.filter((k) => !gone.has(k)), ['report.r_judgment.uncertain']);
   assert.deepEqual(changed.filter((k) => gone.has(k)).sort(), [...gone].sort(),
     '`0222` 가 덮어썼다는 자리가 실제로는 안 움직였다');
-  assert.equal(Object.keys(before).length, 33);
-  assert.equal(Object.keys(after).length, 36);
+  /* ★**뒤의 수를 09장에 매단다**(`0228` 조건 2) — 리포트 팩 키 수는 §2-d 「갈래 합」이 정한다.
+   *   ⚠️앞의 `33` 은 **이 회차 전의 상태**라 장이 아니라 **그때의 관측**이다(2026-09-10 · `0221 §3`).
+   *   ⇒ 뒤는 장에, 앞은 **차이**로 든다(둘 다 절대수로 박지 않는다). */
+  assert.equal(Object.keys(after).length, ch09().reportBranches, '★리포트 키 수가 09장 §2-d 갈래 합과 다르다');
+  assert.equal(Object.keys(after).length - Object.keys(before).length, 3,
+    '★이 회차가 더한 리포트 키가 셋이 아니다(`0221 §3` 실측 · 2026-09-10)');
 });
 
 /* ★★**절대수를 09장에 매단다**(2026-09-10 · `0222`). 옛 판은 걸음 **198** · 키 **454** · 예산 **396** 을

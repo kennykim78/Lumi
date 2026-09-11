@@ -18,6 +18,7 @@ import {
 } from './0222-branch-audit.mjs';
 import { structural, observed, BAND_SIGN, agreeOf } from './0222-final-split.mjs';
 import { corpus } from './0218-report-golden.mjs';
+import { finalCell } from './0228-chapter-nums.mjs';
 
 const N = 400;
 let _rows = null;
@@ -55,8 +56,14 @@ test('V3 — ★규약 5 를 §2-a 에서 **파싱**한다(손 사본 0) · 관�
 });
 
 test('V4 — 규약 7 판정 여섯을 §2-a 에서 파싱한다', () => {
-  const { verdicts } = nullVerdicts();
-  assert.equal(verdicts.size, 6);
+  const { verdicts, line } = nullVerdicts();
+  /* ★★**옛 판은 `6` 을 박아 뒀다.** 규약 7 이 슬롯을 더하거나 빼면 그대로 썩는다.
+   *   ⇒ **같은 줄을 다른 잣대로** 센다 — 파서는 「판정 문구」를 읽고, 여기서는 **`{슬롯}` 토큰**을 센다.
+   *   두 길이 만나야 참이다(한 길이면 「같은 코드로 같은 답」이다). */
+  const named = new Set([...line.matchAll(/`\{([a-z_0-9]+)\}`/g)].map((m) => m[1]));
+  assert.ok(named.size > 0, '★규약 7 줄에서 슬롯 토큰을 하나도 못 읽었다 — 이 대조가 공허하다');
+  assert.equal(verdicts.size, named.size, '★판정 수와 줄에 적힌 슬롯 수가 다르다 — 파서가 하나를 놓쳤다');
+  assert.deepEqual([...verdicts.keys()].sort(), [...named].sort(), '★판정한 슬롯과 줄에 적힌 슬롯이 다르다');
   assert.equal(verdicts.get('r_today'), true, '`{r_today}` 는 갈래다');
   assert.equal(verdicts.get('signal0'), true, '`{signal0}` 는 갈래다');
   assert.equal(verdicts.get('r_relation'), false);
@@ -104,7 +111,7 @@ test('F1 — ★★`0220` 의 **유령 조합**이 다시 안 난다(`sajuBand` 
   assert.equal(oldCount.withNull - fixed.size, 3, '유령 셋이 아니다 — 값이 달라졌으면 보고에 다시 적어라');
 });
 
-test('F2 — ★`{final}` 처분이 **항등으로 닫힌다**: 실측 + 구조 + 표본 = 선언 15', () => {
+test('F2 — ★`{final}` 처분이 **항등으로 닫힌다**: 실측 + 구조 + 표본 = **09장이 적은 곱**(수를 안 박는다)', () => {
   const rows = rowsN();
   const { seen } = observed(rows);
   const st = structural();
@@ -112,9 +119,18 @@ test('F2 — ★`{final}` 처분이 **항등으로 닫힌다**: 실측 + 구조 
   const got = [...seen.keys()].filter(inDeclared).length;
   const struct = st.impossible.filter(inDeclared).length;
   const sample = [...st.possible].filter((k) => inDeclared(k) && !seen.has(k)).length;
-  assert.equal(got + struct + sample, 15, `항등이 안 닫힌다 — 실측 ${got} + 구조 ${struct} + 표본 ${sample}`);
-  assert.equal(struct, 2, '구조가 2 가 아니다(`neutral` 이 `align`·`cross` 를 못 만든다)');
-  assert.equal(sample, 4);
+  /* ★★**옛 판은 `15` 를 박아 뒀고 그것이 이미 썩었다**(`0227 §4-a` 가 잡았다 · `0228 §1-ⓑ`).
+   *   `0224` 에 감독이 `{final}` 칸을 **`3 × 5 = 15 − 구조적 불가 2 = **13**`** 으로 고쳤다 —
+   *   즉 장이 적은 **선언은 13** 이고 `15` 는 **빼기 전의 곱**이다. 옛 줄은 그 둘을 뭉개 놓았다.
+   *   ⇒ 칸의 **산수 세 토막을 장에서 읽어**(`0228-chapter-nums.finalCell`) 각각에 매단다. */
+  const fin = finalCell();
+  assert.equal(fin.grid - fin.impossible, fin.declared, '★09장 `{final}` 칸이 **자기 안에서** 안 닫힌다');
+  assert.equal(got + struct + sample, fin.grid, `항등이 안 닫힌다 — 실측 ${got} + 구조 ${struct} + 표본 ${sample} ≠ 곱 ${fin.grid}`);
+  assert.equal(struct, fin.impossible, '★구조적 불가가 09장이 뺀 수와 다르다');
+  assert.equal(got + sample, fin.declared, '★실측 + 표본미도달이 09장 선언과 다르다');
+  /* ⚠️`sample`(선언됐는데 표본에 안 나온 것)은 **장이 아니라 표본**이 정한다 —
+   *   `N = 400` · 2026-09-11 실측. `N` 을 키우면 줄어들 수 있다(0 이 되면 전수 도달이다). */
+  assert.equal(sample, 4, `표본 미도달이 달라졌다(N=${N} 실측 · 2026-09-11)`);
 });
 
 test('F3 — 구조 판정은 **엔진 규칙에서 연역**한다(표본을 안 본다)', () => {
@@ -130,12 +146,24 @@ test('F3 — 구조 판정은 **엔진 규칙에서 연역**한다(표본을 안
     '★엔진의 `BAND_SIGN` 이 바뀌었다 — 이 자의 사본을 맞춰라(사본이 썩는다)');
 });
 
-test('A1 — 개정 뒤 검산: 규약 5 어긋남 0 · `{attract}` 25 · `{signal}{interp}` 부분 합 47', () => {
+test('A1 — 개정 뒤 검산: 규약 5 어긋남 0 · 칸 선언은 **09장을 다시 읽어** 견준다 · 부분 합 47', () => {
   const { out } = audit(N);
   const at = out.find((r) => r.key === 'attract+tension+flow_couple+understand+story');
-  assert.equal(at.declared, 25);
-  assert.equal(at.measured.nonNull, 25, '슬롯 5 × 밴드 5 = 25 가 아니다');
+  /* ★★**절대수를 09장에 매단다**(`0228` 조건 2). `at.declared` 는 이미 **장에서 읽어 온 값**이라
+   *   `25` 와 견주는 것은 **장이 아니라 내 기억**과 견주는 것이었다.
+   *   ⇒ 같은 칸을 **`declarations()` 로 다시 읽어**(다른 길) 견주고, 실측은 **선언과 같은지**로 든다. */
+  const cellOf = (key) => {
+    const row = declarations().find((r) => r.slots.join('+') === key);
+    if (!row) throw new Error(`0222-branch.test: 09장에 \`${key}\` 칸이 없다`);
+    return declaredOfV2(row.axis);
+  };
+  assert.equal(at.declared, cellOf('attract+tension+flow_couple+understand+story'),
+    '★자가 든 선언이 09장 칸을 다시 읽은 값과 다르다');
+  assert.equal(at.measured.nonNull, at.declared, '★실측이 09장 선언과 갈렸다 — 값으로 물어라');
   const si = out.find((r) => r.key === 'signal+interp');
-  assert.equal(si.declared, 94);
+  assert.equal(si.declared, cellOf('signal+interp'), '★`{signal}{interp}` 선언이 09장 칸과 다르다');
+  /* ⚠️★이 `5` 는 **양이 아니라 회귀 표지**다 — 칸 꼬리말 「관계 방향이 3 이 아니라 **5**」의 그 5 이고,
+   *   옛 `declaredOf`(마지막 굵은 수)가 **총계로 오인하던 값**이다(`0224 §3`). 장이 움직여도 안 변한다. */
+  assert.notEqual(si.declared, 5, '★꼬리말의 5 를 총계로 물었다(`declaredOfV2` 규칙이 깨졌다 · 회귀 표지 · 시점 무관)');
   assert.equal(si.got.parts.reduce((n, p) => n + p.declared, 0), 47, '부분 합이 47(장이 적은 것)이 아니다');
 });

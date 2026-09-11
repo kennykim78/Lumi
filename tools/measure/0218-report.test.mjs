@@ -14,6 +14,7 @@ import {
   PACK, SLOTS, NAME_FROM, pickReportKeys, pickedOf, corpus, measure, rules,
   relationArity, PIN_FIXTURES, personAt,
 } from './0218-report-golden.mjs';
+import { ch09 } from './0228-chapter-nums.mjs';
 
 /** ★자가 보고에 쓴 표본과 **같은 수**로 잰다 — 다른 수로 재면 「보고의 값」을 잠그는 게 아니다.
  *  (첫 판은 200 이라 `r_precision.5` 와 5단 밴드가 덜 나와 잠금이 보고와 갈렸다.) */
@@ -22,7 +23,9 @@ const N = 400;
 test('P1 — 슬롯 열둘의 이름이 팩 키의 슬롯 이름과 **정확히 같다**', () => {
   const inPack = [...new Set(Object.keys(PACK).map((k) => k.split('.')[1]))].sort();
   assert.deepEqual(SLOTS.map((s) => s.slot).sort(), inPack, '슬롯 이름이 팩과 다르다 — 09장 §2-d 와 갈렸다');
-  assert.equal(SLOTS.length, 12);
+  /* ★**수를 09장에 매단다**(`0228` 조건 2) — 옛 판은 `12` 를 박아 뒀다.
+   *   09장 §2-d 가 「리포트 면 슬롯 `{r_*}` — **12**」라고 **스스로 적는다**. 거기서 읽는다. */
+  assert.equal(SLOTS.length, ch09().reportSlots, '★슬롯 수가 09장 §2-d 가 적은 수와 다르다');
 });
 
 test('P2 — 갈래 이름의 출처가 **선언돼 있다**(지어낸 이름 0)', () => {

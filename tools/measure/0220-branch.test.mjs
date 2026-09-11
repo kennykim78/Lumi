@@ -18,8 +18,9 @@ import { readFileSync } from 'node:fs';
 import {
   CHAPTER, declarations, slotsOf, declaredOf, BINDINGS, audit, leafIndex, arity, UNMEASURABLE,
 } from './0220-branch-audit.mjs';
-import { declaredOfV2 } from './0222-branch-audit.mjs';
+import { declaredOfV2, bandDeclarations } from './0222-branch-audit.mjs';
 import { corpus } from './0218-report-golden.mjs';
+import { ch09 } from './0228-chapter-nums.mjs';
 
 /** ★자가 보고에 쓴 표본과 **같은 걸음**으로 잰다(다른 수로 재면 보고를 잠그는 게 아니다). */
 const N = 400;
@@ -35,10 +36,20 @@ test('B1 — 선언은 **09장에서 읽어 온다**(손 사본 0) · 분모 둘
   const md = readFileSync(CHAPTER, 'utf8');
   const d = declarations(md);
   const slots = d.reduce((n, r) => n + r.slots.length, 0);
-  assert.equal(slots, 56, '슬롯 56 이 아니다 — 09장 §2/§2-d 가 움직였다');
-  assert.equal(d.length, 29, '선언 칸 29 가 아니다');
-  assert.equal(d.filter((r) => r.where === '§2').reduce((n, r) => n + r.slots.length, 0), 44);
-  assert.equal(d.filter((r) => r.where === '§2-d').length, 12);
+  /* ★★**수를 박지 않고 09장에서 읽는다**(`0228` 조건 2 · 세 회차 자백의 처방).
+   *   옛 판은 `56`·`29`·`44`·`12` 를 **박아 뒀다** — 장이 움직이면 그대로 썩는다.
+   *   ⇒ 장이 **스스로 적은 수**를 긁어(`0228-chapter-nums`) 견준다. 그 자는 `declarations()` 와
+   *   **다른 정규식**으로 같은 자리를 읽으므로 「같은 코드로 같은 답」이 아니다. */
+  const ch = ch09();
+  assert.equal(d.filter((r) => r.where === '§2').reduce((n, r) => n + r.slots.length, 0), ch.stepSlots,
+    '★§2 슬롯 수가 09장이 적은 「§2 슬롯」과 다르다');
+  assert.equal(d.filter((r) => r.where === '§2-d').length, ch.reportSlots,
+    '★§2-d 칸 수가 09장이 적은 「리포트 면 슬롯」과 다르다');
+  assert.equal(slots, ch.stepSlots + ch.reportSlots, '★슬롯 합이 09장의 두 수의 합과 다르다');
+  /* ⚠️★**선언 칸 수(옛 `29`)는 09장이 안 적는다** — 그래서 **절대수로 안 든다**(`0228` §2 판정).
+   *   칸이 사라지면 그 칸의 슬롯도 같이 사라지므로 **위 슬롯 합이 대신 문다**(더 좁고 더 참인 주장). */
+  assert.equal(d.length, d.filter((r) => r.where === '§2').length + d.filter((r) => r.where === '§2-d').length);
+  assert.ok(d.filter((r) => r.where === '§2').length > 0, '§2 칸이 0 — 파서가 죽었다');
   /* ★★**합은 09장에 매단다**(2026-09-10 · `0222`). 옛 판은 걸음 **198** 을 숫자로 박아 뒀는데
    *   감독이 §2 를 고치자(관계 방향 3→5) **232** 가 됐다.
    *   ⇒ 들 것은 「198 이다」가 아니라 **「자가 센 합이 09장이 스스로 적은 합과 같다」**이다.
@@ -46,7 +57,7 @@ test('B1 — 선언은 **09장에서 읽어 온다**(손 사본 0) · 분모 둘
   const stepSum = d.filter((r) => r.where === '§2').reduce((n, r) => n + declaredOfV2(r.axis), 0);
   const reportSum = d.filter((r) => r.where === '§2-d').reduce((n, r) => n + declaredOfV2(r.axis), 0);
   assert.match(md, new RegExp(`걸음 슬롯 예산 ${stepSum}`), '★자가 센 걸음 합이 09장이 적은 수와 다르다');
-  assert.equal(reportSum, 36, '리포트 면은 §2-d 가 36 으로 서 있다');
+  assert.equal(reportSum, ch.reportBranches, '★리포트 갈래 합이 09장이 적은 「갈래 합」과 다르다');
   assert.ok(stepSum > 0);
 });
 
@@ -92,8 +103,14 @@ test('R1 — ★관계 방향 밴드를 **정의대로 다시 세어** 5 를 확
     }
   }
   assert.equal(bands.size, 5, `관계 방향 밴드가 5 가 아니다 — ${[...bands].join(',')}`);
-  // ★§2-a 규약 5 는 아직 **3** 이라 적혀 있다 — 그 어긋남이 이 회차의 산출이다.
-  assert.notEqual(bands.size, 3);
+  /* ★★**옛 판은 「§2-a 규약 5 는 아직 3 이라 적혀 있다」며 `notEqual(bands.size, 3)` 을 들었다.**
+   *   `0228` 에 장을 읽어 보니 ★**규약 5 가 이미 5 로 고쳐져 있다** — 그 어긋남은 **닫혔다**.
+   *   ⇒ 절대수 `3` 을 버리고 **장이 지금 적은 수**와 견준다. 이제 이 줄은
+   *     「실측과 장이 **같다**」를 들고, 다시 갈리면 그때 빨개진다. */
+  const declaredBands = bandDeclarations().decl.get('관계 방향');
+  assert.ok(Number.isInteger(declaredBands), '★09장 §2-a 규약 5 에서 「관계 방향」을 못 읽었다');
+  assert.equal(bands.size, declaredBands,
+    `★실측 ${bands.size} 와 09장 §2-a 규약 5 선언 ${declaredBands} 가 갈렸다 — 값으로 물어라`);
 });
 
 test('R2 — ★`favor === null` ⟺ `strength === "uncertain"` (여섯째 갈래 **이름의 출처**)', () => {
@@ -117,7 +134,11 @@ test('R3 — ★`{signal0}` 은 **곱이 안 선다**: 세면 20 보다 적다',
     combo.add(`${t.today.favor ? t.today.favor.band : 'null'}|${t.judgment.strength.band}`);
   }
   assert.ok(combo.size < 20, `조합이 ${combo.size} — 곱(20)과 같으면 이 지적이 공허하다`);
-  assert.equal(combo.size, 16, '조합 수가 달라졌다 — 값을 보고에 다시 적어라');
+  /* ⚠️★**이 수는 장이 아니라 「엔진이 하는 일」이다** — 09장이 「조합이 16」이라고 적은 적이 없다.
+   *   ⇒ 장에 못 매단다. 대신 ★**언제 잰 값인지**를 적는다(`0228` §2 · 관측값 규약):
+   *   **표본 `N = 400` · 2026-09-11 실측 · `corpus(N)` 의 트레이스에서** 센 값이다.
+   *   `N` 을 바꾸면 이 수는 **바뀔 수 있다**(작은 `N` 에서는 덜 나온다 — `0218` 이 200 에서 겪었다). */
+  assert.equal(combo.size, 16, `조합 수가 달라졌다 — 값을 보고에 다시 적어라(N=${N} 실측 · 2026-09-11)`);
 });
 
 test('R4 — ★`{signal}{interp}` 은 **두 번 곱하지 않는다**(184 회귀)', () => {
@@ -137,8 +158,13 @@ test('R4 — ★`{signal}{interp}` 은 **두 번 곱하지 않는다**(184 회�
     + arity(ix, 'final.agree').nonNull
     + bands.size * 4) * 2;
   assert.equal(row.measured.nonNull, expect, '자의 답이 정의대로 센 값과 다르다');
-  assert.equal(expect, 64);
-  assert.notEqual(row.measured.nonNull, 184, '★이름 글자로 곱하던 첫 판의 값이 돌아왔다');
+  /* ⚠️★**관측값 둘 — 「언제 잰 값」을 적는다**(`0228` §2 · 장에 못 매단다).
+   *   `64` 는 **엔진이 내는 갈래 수**이고 `184` 는 **첫 판이 이름 글자로 곱해 낸 틀린 값**이다.
+   *   둘 다 09장이 적은 적이 없다 ⇒ 절대수로 두되 **출처와 시점**을 남긴다:
+   *   **표본 `N = 400` · 2026-09-11 실측** · 위 `expect` 가 정의대로 다시 센 값이고 이 줄은 그 값을 **고정**한다.
+   *   ★`184` 는 **회귀 표지**다 — 값이 아니라 **돌아오면 안 되는 수**라서 시점과 무관하다. */
+  assert.equal(expect, 64, `정의대로 센 값이 64 가 아니다(N=${N} 실측 · 2026-09-11)`);
+  assert.notEqual(row.measured.nonNull, 184, '★이름 글자로 곱하던 첫 판의 값이 돌아왔다(회귀 표지 · 시점 무관)');
 });
 
 /* ★★**절대수 셋(66 · 48 · 18)은 09장 §2 개정으로 낡았다**(2026-09-10 · `0222`).
