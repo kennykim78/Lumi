@@ -118,14 +118,34 @@ export function runOne(root, rel, args = []) {
   }
 }
 
-/** ★사본엔 `node_modules` 가 없다 — 바깥 꾸러미를 찾는 실패는 **깨짐이 아니라 「못 잰다」**다. */
-const MISSING_DEP = /ERR_MODULE_NOT_FOUND[\s\S]*?Cannot find package '([^']+)'/;
+/**
+ * ★**사본에 없는 것 때문에 터진 것은 「깨짐」이 아니다.**
+ *
+ * ⚠️첫 판이 여섯을 ⓐ 로 셌는데 **넷이 이것이었다** — 사본은 **커밋**이라 `.gitignore` 된
+ *   `_workspace/`(옛 회차 산출)와 `node_modules/` 가 **없다**. 그 자들은 진짜 나무에서 **멀쩡히 돈다**
+ *   (`tools/saju-month-shift.mjs` 는 `_workspace/0184/pre/engine/saju.js` 를 **동적으로 import** 한다).
+ *   ⇒ ★**「없어서 못 돈다」와 「깨져서 못 돈다」를 가른다** — 안 가르면 ⓐ 가 부풀어 고칠 것을 가린다.
+ */
+const MISSING_DEP = /Cannot find package '([^']+)'/;
+const MISSING_INPUT = /(?:ENOENT[^\n]*|Cannot find module '[^']*)(_workspace|node_modules)[^\n]*/;
+/** ★인자를 안 줬는데 **말 없이** 터진다 — 「인자 필요」와 다르다(자가 말을 안 한다). */
+const SILENT_ARG = /ERR_INVALID_ARG_TYPE[\s\S]*?Received undefined/;
 
 export function classify(r) {
   if (r.timedOut) return { bucket: 'ⓒ 판정 불가', why: '시간 초과(90s) — 안 끝난다' };
   if (r.code === 0) return { bucket: '✅ 돈다', why: '' };
   const dep = r.out.match(MISSING_DEP);
   if (dep) return { bucket: 'ⓒ 판정 불가', why: `바깥 꾸러미 \`${dep[1]}\` 없음 — **사본에 \`node_modules\` 가 없다**(자 결함 아님)` };
+  const inp = r.out.match(MISSING_INPUT);
+  if (inp) {
+    return {
+      bucket: 'ⓒ 판정 불가',
+      why: `**사본에 \`${inp[1]}/\` 가 없다**(옛 회차 산출·꾸러미는 \`.gitignore\`) — 진짜 나무에서는 돌 수 있다`,
+    };
+  }
+  if (SILENT_ARG.test(r.out)) {
+    return { bucket: 'ⓐ 깨짐', why: '★인자를 안 주면 **말 없이 터진다**(`ERR_INVALID_ARG_TYPE: Received undefined`) — 「모르면 터진다」는 **말하고** 터지는 것이다' };
+  }
   if (CRASH.test(r.out)) {
     const m = r.out.match(CRASH);
     return { bucket: 'ⓐ 깨짐', why: `${m[1]} — ${(r.out.split('\n').find((l) => CRASH.test(l)) || '').trim().slice(0, 90)}` };
@@ -212,7 +232,9 @@ if (isMain(import.meta.url)) {
   }
   L.push('## ⚠️안 본 것');
   L.push('');
-  L.push('- **부작용이 있는 자는 안 돌렸다**(ⓒ) — 그 자가 깨져 있어도 **여기선 안 보인다**. ⛔억지로 안 돌린다.');
+  L.push('- **안 끝나는 자는 안 돌렸다**(ⓒ 넷 · 서버·브라우저) — 그 자가 깨져 있어도 **여기선 안 보인다**.');
+  L.push('- ★**사본에 `_workspace/`·`node_modules/` 가 없다**(둘 다 `.gitignore`) — 그것 때문에 터진 자는');
+  L.push('  ⓒ 로 셌다. **진짜 나무에서는 돌 수 있다** ⇒ 그 자들의 진짜 상태는 **이 자가 못 본다**.');
   L.push('- **관측 창 = 1회** — 흔들리는 자는 안 보인다.');
   L.push('- 문서에 `실행:` 줄이 없는 자는 **무인자만** 봤다.');
   L.push('- 종료 코드 ≠ 0 이 전부 결함은 아니다 — **터진 흔적**과 **판정 FAIL** 을 갈라 세었다.');
