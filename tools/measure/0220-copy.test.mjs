@@ -87,7 +87,10 @@ test('C2 — 움직인 자리는 **정확히 여덟**이다(덮기 2 · 신설 1
  *   그러면 장이 움직여도 시험이 **따라간다**(그리고 자가 장과 갈라지면 그때 빨개진다). */
 test('C3 — 걸음·타로는 **바이트가 안 움직였다** · 키는 **09장 선언을 따라간다**', () => {
   const base = build0216('full');
-  for (const name of ['step.json', 'tarot.json']) {
+  /* ★**`tarot.json` 의 주인은 이제 `0226` 이다** — 조건 2-a 가 뜻 키 **176 → 자리 106** 으로 줄였다.
+   *   ⛔여기서 견주면 키 공간이 줄 때마다 이 줄이 빨개진다. 「타로가 안 움직였다」는 **그 회차의 사실**이었고
+   *   지금의 사실이 아니다 ⇒ **걸음만** 든다(그 주장은 `0226-pack.test P5` 가 잇는다). */
+  for (const name of ['step.json']) {
     assert.equal(disk(name) && readFileSync(join(DIR, name), 'utf8'),
       base.files.find((f) => f.path === name).body, `${name} 이 움직였다 — 이 회차는 리포트만 손댄다`);
   }
@@ -198,11 +201,12 @@ test('G3 — 생성기는 **결정론**이다(두 번 만들면 같은 바이트
   const a = buildSkeleton('full', names).files.map((f) => `${f.path}\n${f.body}`).join(' ');
   const b = buildSkeleton('full', names).files.map((f) => `${f.path}\n${f.body}`).join(' ');
   assert.equal(a, b);
-  /* ★**디스크의 주인은 이제 `0222` 다** — 이 자는 자기 결정론까지만 든다.
-   *   「디스크 == 생성물」은 **지금 소유자**의 시험(`0222-copy.test G3`)이 든다.
+  /* ★**디스크의 주인은 이제 `0226` 이다**(`0222` → `0226` 으로 또 옮겨 갔다) — 이 자는 자기 결정론까지만 든다.
+   *   「디스크 == 생성물」은 **지금 소유자**의 시험(`0226-pack.test G2`)이 든다.
    *   ⛔여기서 0220 생성물과 디스크를 견주면 뒤 회차가 팩을 만질 때마다 이 줄이 빨개진다. */
   for (const f of buildSkeleton('full', names).files) {
     if (f.path === 'report.json' || f.path === 'README.md') continue;    // `0222` 소유
+    if (f.path === 'tarot.json') continue;                               // ★`0226` 소유(뜻 키 176 → 자리 106)
     assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
   }
 });

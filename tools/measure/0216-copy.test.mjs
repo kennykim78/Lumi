@@ -125,11 +125,17 @@ test('S6 — deterministic, and what is on disk is what the generator makes', { 
   const a = buildSkeleton('copy').files.map((f) => `${f.path}\n${f.body}`).join(' ');
   const b = buildSkeleton('copy').files.map((f) => `${f.path}\n${f.body}`).join(' ');
   assert.equal(a, b);
-  // 디스크는 둘 중 한 걸음이다 — 어느 쪽이든 그 걸음의 산출과 같아야 한다
-  const stages = ['copy', 'full'].map((s) => buildSkeleton(s));
-  const onDisk = readFileSync(join(DIR, 'tarot.json'), 'utf8');
-  assert.ok(stages.some((s) => s.files.find((f) => f.path === 'tarot.json').body === onDisk),
-    '디스크가 copy 도 full 도 아니다 — 재생성이 안 돌았다');
+  /* ★**디스크의 주인은 이제 `0226` 이다**(`0226` 조건 2-a: 타로 뜻 키 176 → 자리 106).
+   *   ⛔여기서 「디스크 == 0216 산출」을 견주면 뒤 회차가 키 공간을 줄일 때마다 이 줄이 빨개진다.
+   *   ⇒ 이 자는 **자기 것**만 든다: ★**0216 이 옮긴 문장은 디스크에 그대로 있다**(바이트 동일).
+   *     「디스크 == 생성물」 전체는 **지금 소유자**의 시험(`0226-pack.test P7`)이 든다. */
+  const mine = JSON.parse(buildSkeleton('full').files.find((f) => f.path === 'tarot.json').body);
+  const onDisk = JSON.parse(readFileSync(join(DIR, 'tarot.json'), 'utf8'));
+  const filled = Object.keys(mine).filter((k) => mine[k] !== '');
+  assert.ok(filled.length > 0, '0216 이 넣은 문장이 0 — 이 단언이 공허하다');
+  for (const k of filled) {
+    assert.equal(onDisk[k], mine[k], `★0216 이 옮긴 문장이 디스크에서 사라지거나 바뀌었다: ${k}`);
+  }
 });
 
 test('S7 — the copy stage never writes what the migration stage owns', () => {

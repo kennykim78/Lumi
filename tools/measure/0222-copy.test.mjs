@@ -107,12 +107,16 @@ test('G1 — 키는 **09장 선언 + 타로 220** 이고 예산은 키 − ⓐ58
   assert.ok(step > 0 && report > 0);
 });
 
-test('G2 — 생성기는 **결정론** · **디스크가 그 산출이다**(지금 소유자는 `0222`)', () => {
+test('G2 — 생성기는 **결정론** · 디스크는 ★**이제 `0226` 소유**다', () => {
   const names = namesFromTrace(400);
   const a = buildSkeleton('full', names).files.map((f) => `${f.path}\n${f.body}`).join(' ');
   const b = buildSkeleton('full', names).files.map((f) => `${f.path}\n${f.body}`).join(' ');
   assert.equal(a, b);
+  /* ★**소유자가 또 옮겨 갔다**(`0220` → `0222` → **`0226`**) — 조건 2-a 가 타로 뜻 키를 **176 → 자리 106** 으로 줄였고
+   *   `README.md` 도 그 수를 적는다. ⛔여기서 견주면 키 공간이 줄 때마다 빨개진다.
+   *   「디스크 == 생성물」 **전체**는 지금 소유자의 시험(`0226-pack.test G2`)이 든다. */
   for (const f of buildSkeleton('full', names).files) {
+    if (f.path === 'tarot.json' || f.path === 'README.md') continue;     // ★`0226` 소유
     assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
   }
 });

@@ -1,0 +1,134 @@
+/**
+ * ★★**상시 잠금 — 새 팩의 항등이 닫힌다** (`0226` 조건 2-a·2-b).
+ *
+ * ★왜 — 감독이 **ⓐ 채택**(죽은 70 을 키 공간에서 뺀다)을 판정했다. 뺐다는 말은
+ *   **뺀 것이 정확히 그 70 이고 나머지는 안 움직였다**는 뜻이라야 참이다.
+ *   ⇒ 「키가 416 이 됐다」로는 모자란다 — **어느 키가 값을 들고 어느 키가 비었는지**가 닫혀야 한다.
+ *
+ * ★여기서 재는 것: 항등 ①~④ · ★**값 124 와 빈 292 를 집합으로** 확인(수만 맞는 것은 우연일 수 있다) ·
+ *   뺀 것이 **정확히 죽은 키 집합**(더한 것 0 · 값 바뀐 것 0) · 걸음·리포트 파일 **바이트 불변** ·
+ *   ★**장의 예**(12·20 은 `self` 를 못 쓴다)가 실제로 팩에 반영됐나.
+ * ★안 보는 것: 문장이 **좋은가**(감독 자리) · 타로 문장 내용(아직 빈 자리다) · `vi`(뼈대 없음).
+ *
+ * ⚠️★**절대수를 안 박는다** — 44·62·106 은 전부 `ontology`·08장에서 **끌어온다**.
+ *   (절대수 잠금이 세 회차 연속으로 썩었다 · `0225` 각주.)
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { MAJOR_IDS, MEANING_AXES, ORIENTATIONS } from '../../engine/tarot2/ontology.js';
+import { buildSkeleton, liveMeaningKeys, deadMeaningKeys, DIR } from './0226-pack-skeleton.mjs';
+import { buildSkeleton as build0222 } from './0222-pack-skeleton.mjs';
+import { chapterReach } from './0226-chapter-source.mjs';
+
+const parse = (r, name) => JSON.parse(r.files.find((f) => f.path === name).body);
+const built = () => {
+  const r = buildSkeleton();
+  return { r, step: parse(r, 'step.json'), report: parse(r, 'report.json'), tarot: parse(r, 'tarot.json') };
+};
+
+const CORE = MAJOR_IDS.length * ORIENTATIONS.length;             // 뜻 `core` 자리 = 22 × 정·역
+const isCore = (k) => k.endsWith('.core');
+const isDisplay = (k) => k.includes('.display.');
+
+test('P1 — ★항등 ①: 키 = 값 + 빈 (그리고 **집합으로** 갈린다)', () => {
+  const { r, step, report, tarot } = built();
+  const all = { ...step, ...report, ...tarot };
+  assert.equal(Object.keys(all).length, r.keys, '파일 사이에 같은 키가 있다 — 합이 못 믿을 값이 된다');
+  const filled = Object.keys(all).filter((k) => all[k] !== '');
+  const empty = Object.keys(all).filter((k) => all[k] === '');
+  assert.equal(filled.length + empty.length, r.keys);
+  assert.equal(filled.length, r.filled);
+  // ★집합 동일 — 수가 같은 것으로는 모자란다.
+  const wantFilled = new Set([...Object.keys(report), ...Object.keys(tarot).filter((k) => isCore(k) || isDisplay(k))]);
+  assert.deepEqual(new Set(filled), wantFilled, '★값이 든 자리가 「리포트 + core + display」와 다르다');
+  const wantEmpty = new Set([...Object.keys(step), ...Object.keys(tarot).filter((k) => !isCore(k) && !isDisplay(k))]);
+  assert.deepEqual(new Set(empty), wantEmpty, '★빈 자리가 「걸음 + 타로 ⓑ」와 다르다');
+});
+
+test('P2 — ★항등 ②③: 값 = 리포트 + core + display · 빈 = 걸음 + ⓑ', () => {
+  const { r, step, report, tarot } = built();
+  const core = Object.keys(tarot).filter(isCore);
+  const display = Object.keys(tarot).filter(isDisplay);
+  const b = Object.keys(tarot).filter((k) => !isCore(k) && !isDisplay(k));
+  assert.equal(core.length, CORE, '`core` 자리 수가 22 × 정·역 이 아니다');
+  assert.equal(display.length, MAJOR_IDS.length * 2, '`display` 자리 수가 22 × 2 가 아니다');
+  assert.equal(Object.keys(report).length + core.length + display.length, r.filled, '★항등 ② 가 안 닫힌다');
+  assert.equal(Object.keys(step).length + b.length, r.keys - r.filled, '★항등 ③ 이 안 닫힌다');
+  // core·display 는 **전부** 차 있고 ⓑ 는 **전부** 비어 있다(이것이 ②③ 의 뜻이다).
+  assert.deepEqual(core.filter((k) => tarot[k] === ''), [], '`core` 에 빈 자리가 있다');
+  assert.deepEqual(display.filter((k) => tarot[k] === ''), [], '`display` 에 빈 자리가 있다');
+  assert.deepEqual(b.filter((k) => tarot[k] !== ''), [], 'ⓑ 에 값이 든 자리가 있다 — 코드가 문장을 만들었다는 뜻이다');
+  assert.deepEqual(Object.keys(step).filter((k) => step[k] !== ''), [], '걸음에 값이 든 자리가 있다');
+});
+
+test('P3 — ★항등 ④: 타로 = 뜻 + 표시 · 그리고 **뜻 자리 수는 08장이 정한다**', () => {
+  const { tarot } = built();
+  const live = liveMeaningKeys();
+  const display = Object.keys(tarot).filter(isDisplay);
+  assert.equal(live.length + display.length, Object.keys(tarot).length, '★항등 ④ 가 안 닫힌다');
+  // ★코드가 아니라 **장**이 정본이다 — 08장 §5 도달 표의 합과 같아야 한다.
+  const { total } = chapterReach();
+  assert.equal(live.length, total, `★뜻 자리 ${live.length} 가 08장 §5 도달 표 합 ${total} 과 다르다`);
+});
+
+test('P4 — ★뺀 것이 **정확히 죽은 키**다(더한 것 0 · 값 바뀐 것 0)', () => {
+  const before = JSON.parse(build0222().files.find((f) => f.path === 'tarot.json').body);
+  const { tarot: after } = built();
+  const removed = Object.keys(before).filter((k) => !(k in after));
+  const added = Object.keys(after).filter((k) => !(k in before));
+  const changed = Object.keys(after).filter((k) => k in before && before[k] !== after[k]);
+  assert.deepEqual(added, [], '★키를 더했다 — 이 회차는 **빼기만** 한다');
+  assert.deepEqual(changed, [], '★값을 바꿨다 — 이 회차는 **빼기만** 한다');
+  assert.deepEqual(new Set(removed), new Set(deadMeaningKeys()), '★뺀 집합이 죽은 키 집합과 다르다');
+  // 뺀 것의 성질 — core·display·값이 든 자리는 **하나도** 안 빠진다.
+  assert.deepEqual(removed.filter(isCore), [], '`core` 를 뺐다 — `core` 는 안 죽는다(08장 §5)');
+  assert.deepEqual(removed.filter(isDisplay), [], '`display` 를 뺐다');
+  assert.deepEqual(removed.filter((k) => before[k] !== ''), [], '★값이 든 자리를 뺐다 — 문장을 잃었다');
+  // 모양 176 = 자리 + 죽음 (항등이 닫힌다)
+  const shape = MAJOR_IDS.length * ORIENTATIONS.length * MEANING_AXES.length;
+  assert.equal(liveMeaningKeys().length + removed.length, shape, '★모양 = 자리 + 죽음 이 안 닫힌다');
+});
+
+test('P5 — ★걸음·리포트 파일은 **바이트 불변**(타로만 건드렸다)', () => {
+  const base = build0222();
+  const now = buildSkeleton();
+  for (const name of ['step.json', 'report.json']) {
+    const a = base.files.find((f) => f.path === name).body;
+    const b = now.files.find((f) => f.path === name).body;
+    assert.equal(b, a, `★${name} 이 바뀌었다 — 이 회차는 타로 키 공간만 줄인다`);
+  }
+});
+
+/**
+ * ★★**디스크의 주인은 이제 이 회차다** — `0216`·`0220`·`0222` 의 「디스크 == 내 산출」 단언에서
+ *   `tarot.json`·`README.md` 를 **뺐다**(소유자가 옮겨 갔다). ⛔그 주장을 **버린 것이 아니다** — 여기서 든다.
+ *   ⚠️뺄 때마다 이 줄을 안 쓰면 「아무도 안 드는 주장」이 하나씩 생긴다.
+ */
+test('G2 — ★생성기는 **결정론**이고 **디스크가 그 산출이다**(지금 소유자는 `0226`)', () => {
+  const a = buildSkeleton().files.map((f) => `${f.path}\n${f.body}`).join(' ');
+  const b = buildSkeleton().files.map((f) => `${f.path}\n${f.body}`).join(' ');
+  assert.equal(a, b, '두 번 만들면 다른 바이트가 나온다');
+  const files = buildSkeleton().files;
+  assert.ok(files.length >= 4, `산출 ${files.length} — 비었으면 아래가 공허하다`);
+  for (const f of files) {
+    assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path} (재생성이 안 돌았다)`);
+  }
+  // 디스크에 **뼈대에 없는 파일**이 남아 있지 않다(지운 것이 실제로 지워졌나).
+  assert.deepEqual(readdirSync(DIR).filter((p) => !files.some((f) => f.path === p)), []);
+});
+
+test('P6 — ★장의 예가 팩에 있다: 12·20 은 `self` 를 못 쓰고 `core` 를 쓴다', () => {
+  const { tarot } = built();
+  // 08장 §5 가 이름으로 지목한 카드 — `primary === 'flow'` 라 ①에서 걸린다.
+  for (const id of ['hanged_man', 'judgement']) {
+    assert.ok(Object.keys(tarot).some((k) => k.startsWith(`tarot.${id}.`)), `카드 ${id} 가 팩에 없다 — 이 시험이 공허하다`);
+    for (const o of ORIENTATIONS) {
+      assert.equal(`tarot.${id}.${o}.self` in tarot, false, `★${id} 에 \`self\` 자리가 살아 있다 — 순서 규칙이 안 걸렸다`);
+      assert.equal(`tarot.${id}.${o}.core` in tarot, true, `★${id} 에 \`core\` 자리가 없다`);
+    }
+  }
+  // 반대 대조 — 0 fool 은 `primary === 'self'` 라 `self` 가 **산다**(둘 다 죽으면 잣대가 없다).
+  for (const o of ORIENTATIONS) assert.equal(`tarot.fool.${o}.self` in tarot, true, '★fool 의 `self` 까지 죽었다 — 너무 많이 뺐다');
+});
