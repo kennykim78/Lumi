@@ -63,6 +63,12 @@ export function isScanned(subject) {
  * ★★**자기 파일 제외를 규율로**(조건 4ⓑ) — 도구가 **자기 출력을 물면 수가 거짓이 된다.**
  *   우리 반복 실물: `narrow-grammar`·`copy-census`·`position-refs`·`count-locks` **넷** 모두 그랬다.
  */
+/**
+ * ★**`narrowKind` 의 치역 전부** — CLI 통이 이것으로 만들어진다(`0228` 조건 3-a).
+ * ⚠️갈래를 더하면서 **여기를 안 고치면** CLI 가 다시 터진다 — `count-locks.test` 가 그것을 든다.
+ */
+export const KINDS = Object.freeze(['불변식', '합성입력', '선언목록', '자기출력', '소음위험']);
+
 export function narrowKind(row) {
   if (row.n === 0) return '불변식';
   // ① 합성 입력 — 리터럴을 스캐너에 먹인 것(코드를 써도 안 는다).
@@ -188,12 +194,20 @@ export const RULE = Object.freeze({
 
 if (process.argv[1] && process.argv[1].endsWith('count-locks.mjs')) {
   const { rows, files } = census();
-  const by = { 불변식: [], 선언목록: [], 소음위험: [] };
-  for (const r of rows) by[r.kind].push(r);
+  /* ★★**CLI 통이 `narrowKind` 의 치역보다 좁아 즉시 터졌다**(`0228` 조건 3-a · `0227 §6-ⓓ` 발견).
+   *   `narrowKind` 는 `0088` 에 **`합성입력`·`자기출력` 둘을 더했는데** 이 통은 셋 그대로였다
+   *   ⇒ `by[r.kind].push` 가 `undefined.push` 로 **첫 행에서 터졌다**.
+   *   ★**모듈도 그 자의 시험도 초록이었다** — 아무도 이 자를 **돌려 보지 않았다**.
+   *   ⇒ ★**「시험이 초록인 자」와 「돌아가는 자」는 다른 축이다.**
+   *   ⛔통을 손으로 적지 않는다 — **`KINDS` 에서 만든다**(치역이 늘면 여기도 는다). */
+  const by = Object.fromEntries(KINDS.map((k) => [k, []]));
+  for (const r of rows) {
+    if (!by[r.kind]) throw new Error(`count-locks: 모르는 갈래 \`${r.kind}\` — \`KINDS\` 에 더해라`);
+    by[r.kind].push(r);
+  }
   console.log('\n=== 절대수 잠금 — 신호인가 소음인가(지시 0086 조건 3) ===\n');
   console.log(`  훑은 테스트 파일 ${files} · 절대수 잠금 **${rows.length}건**`);
-  console.log(`  불변식(0) ${by['불변식'].length} · 선언목록 ${by['선언목록'].length}`
-    + ` · ★**소음 위험 ${by['소음위험'].length}**\n`);
+  console.log(`  ${KINDS.map((k) => `${k} ${by[k].length}`).join(' · ')}\n`);
   console.log(`  ★기준: **「${RULE.question}」**`);
   console.log(`     예 → ${RULE.ifYes}`);
   console.log(`     아니오 → ${RULE.ifNo}`);

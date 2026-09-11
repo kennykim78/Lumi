@@ -11,7 +11,9 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import {
   census, isScanned, COUNT_LOCK_RE, RULE, RELAXED, CONFIRMED_SIGNAL, confirmedSignal, narrowKind, isSelfScan,
+  KINDS,
 } from './count-locks.mjs';
+import { execFileSync } from 'node:child_process';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
@@ -115,6 +117,37 @@ test('L9 ★★자기 파일 제외가 규율이다(조건 4ⓑ)', () => {
   // 반복 실물이 사유에 남아 있어야 한다 — 지우면 다음 사람이 또 만든다.
   const selfEntries = CONFIRMED_SIGNAL.filter((c) => /합성|자기/.test(c.why));
   assert.ok(selfEntries.length >= 3, '자기 참조 오탐의 반복 기록이 사라졌다');
+});
+
+/**
+ * ★★**「시험이 초록인 자」와 「돌아가는 자」는 다른 축이다** (`0228` 조건 3-a).
+ *
+ * 이 자의 **CLI 가 첫 행에서 터지고 있었다** — `narrowKind` 가 `0088` 에 갈래 둘(`합성입력`·`자기출력`)을
+ * 더했는데 CLI 의 통은 셋 그대로라 `by[r.kind].push` 가 `undefined.push` 였다.
+ * ★모듈도 아래 L1~L6 도 **전부 초록**이었다 — 아무도 **돌려 보지 않았기** 때문이다.
+ * ⇒ 여기서부터는 **돌려 본다**.
+ */
+test('L10 ★★CLI 가 **실제로 돈다**(모듈 초록과 다른 축)', () => {
+  const out = execFileSync('node', [join(ROOT, 'tools/count-locks.mjs')], { cwd: ROOT, encoding: 'utf8' });
+  assert.match(out, /절대수 잠금/, 'CLI 가 요약을 안 찍는다');
+  // ★터지지 않는 것만으로는 모자라다 — **갈래마다 수를 찍는지**까지 본다(통이 좁으면 갈래가 빠진다).
+  for (const k of KINDS) assert.match(out, new RegExp(`${k}\\s+\\d+`), `CLI 출력에 갈래 \`${k}\` 가 없다`);
+});
+
+test('L11 ★CLI 통은 `narrowKind` 의 **치역 전부**를 덮는다(새 갈래가 생기면 빨개진다)', () => {
+  const { rows } = census();
+  assert.ok(rows.length > 0, '인구조사가 비었다 — 이 시험이 공허하다');
+  const seen = new Set(rows.map((r) => r.kind));
+  for (const k of seen) assert.ok(KINDS.includes(k), `★실측에 나온 갈래 \`${k}\` 가 \`KINDS\` 에 없다 — CLI 가 터진다`);
+  // 합성 입력으로 **치역 전부**를 한 번씩 만들어 본다(실측에 안 나오는 갈래도 덮는지).
+  const made = new Set([
+    narrowKind({ n: 0, subject: 'x', selfScan: false }),                 // 불변식
+    narrowKind({ n: 3, subject: "scan('a')", selfScan: false }),          // 합성입력
+    narrowKind({ n: 3, subject: 'GAPS', selfScan: false }),               // 선언목록
+    narrowKind({ n: 3, subject: 'rows', selfScan: true }),                // 자기출력
+    narrowKind({ n: 3, subject: 'rows', selfScan: false }),               // 소음위험
+  ]);
+  assert.deepEqual([...made].sort(), [...KINDS].sort(), '★`KINDS` 가 `narrowKind` 의 치역과 다르다');
 });
 
 test('L6 ★추출기가 바닥·상한을 잠금으로 세지 않는다', () => {
