@@ -22,6 +22,7 @@ import { MAJORS, MAJOR_IDS, ORIENTATIONS } from '../../engine/tarot2/ontology.js
 import { FACE_AXES, themeFor } from '../../engine/tarot2/spread.js';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
 import { material, bKeys, tbdCells, tbdCandidates, oldRefs, packNames, ritualCards } from './0228-tarot-material.mjs';
+import { copy as orderCopy } from './0230-order-copy.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const CARD_BY_ID = new Map(MAJORS.map((c) => [c.id, c]));
@@ -94,8 +95,17 @@ test('M5 — ★**코드가 만든 문구 0** — 이름은 팩 바이트 그대
     assert.equal(r.name, names.get(r.id));
     assert.ok(r.name && r.name.length > 0, `이름이 비었다: ${r.id}`);
   }
-  // 표에 실리는 글자는 **이름뿐**이다 — 뜻 문장은 아직 빈 자리다(빈 것을 빈 채로 둔다).
-  for (const r of material()) assert.equal(pack[r.key], '', `ⓑ 자리에 값이 들어갔다: ${r.key}`);
+  /* ⚠️★**옛 판은 「ⓑ 자리는 아직 비어 있다」를 들었다** — `0230` 이 감독 문구 62 를 앉히면서
+   *   그 주장은 **시간이 지나 거짓**이 됐다(관측이지 불변식이 아니었다).
+   *   ⇒ 들 것을 **안 썩는 쪽**으로 바꾼다: ★**그 값은 여전히 코드가 만든 것이 아니다** —
+   *     발주 `0230 §2` 와 **바이트 동일**이다. 「비어 있다」보다 **좁고 참한 주장**이다. */
+  const order = orderCopy();
+  for (const r of material()) {
+    assert.ok(order.byKey.has(r.key), `★ⓑ 자리가 발주에 없다: ${r.key}`);
+    assert.equal(pack[r.key], order.byKey.get(r.key), `★팩 값이 발주와 다르다: ${r.key}`);
+  }
+  // ★이 표 자체는 여전히 **문장을 안 싣는다**(재료표이지 문구표가 아니다).
+  for (const r of material()) assert.equal(Object.prototype.hasOwnProperty.call(r, 'text'), false);
 });
 
 test('M6 — ★ⓑ 자리가 **하나도 없는** 카드는 「축이 `core` 뿐」인 카드와 같다', () => {

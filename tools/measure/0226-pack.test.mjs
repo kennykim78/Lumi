@@ -106,14 +106,23 @@ test('P5 — ★걸음·리포트 파일은 **바이트 불변**(타로만 건�
  *   `tarot.json`·`README.md` 를 **뺐다**(소유자가 옮겨 갔다). ⛔그 주장을 **버린 것이 아니다** — 여기서 든다.
  *   ⚠️뺄 때마다 이 줄을 안 쓰면 「아무도 안 드는 주장」이 하나씩 생긴다.
  */
-test('G2 — ★생성기는 **결정론**이고 **디스크가 그 산출이다**(지금 소유자는 `0226`)', () => {
+test('G2 — ★생성기는 **결정론**이다 · 디스크는 ★**이제 `0230` 소유**다', () => {
   const a = buildSkeleton().files.map((f) => `${f.path}\n${f.body}`).join(' ');
   const b = buildSkeleton().files.map((f) => `${f.path}\n${f.body}`).join(' ');
   assert.equal(a, b, '두 번 만들면 다른 바이트가 나온다');
   const files = buildSkeleton().files;
   assert.ok(files.length >= 4, `산출 ${files.length} — 비었으면 아래가 공허하다`);
-  for (const f of files) {
-    assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path} (재생성이 안 돌았다)`);
+  /* ★**소유자가 또 옮겨 갔다**(`0220` → `0222` → `0226` → **`0230`**) — `0230` 이 감독 문구 **62** 를 앉혔다.
+   *   ⛔여기서 견주면 뒤 회차가 값을 채울 때마다 빨개진다. 「디스크 == 생성물」은 **지금 소유자**의
+   *   시험(`0230-copy.test C10`)이 든다. ⇒ 이 자는 **자기 것**만 든다:
+   *   ★**내가 만든 키 공간이 그대로다**(자리 106 · 죽은 70 이 안 돌아왔다) — **더 좁고 안 썩는 주장**이다. */
+  const onDisk = JSON.parse(readFileSync(join(DIR, 'tarot.json'), 'utf8'));
+  const mine = JSON.parse(files.find((f) => f.path === 'tarot.json').body);
+  assert.deepEqual(Object.keys(onDisk).sort(), Object.keys(mine).sort(),
+    '★디스크의 타로 키 공간이 `0226` 이 세운 것과 다르다(죽은 키가 돌아왔거나 자리가 빠졌다)');
+  for (const name of ['step.json', 'report.json']) {
+    assert.equal(readFileSync(join(DIR, name), 'utf8'), files.find((f) => f.path === name).body,
+      `${name} 이 움직였다 — \`0230\` 은 타로 값만 넣는다`);
   }
   // 디스크에 **뼈대에 없는 파일**이 남아 있지 않다(지운 것이 실제로 지워졌나).
   assert.deepEqual(readdirSync(DIR).filter((p) => !files.some((f) => f.path === p)), []);
