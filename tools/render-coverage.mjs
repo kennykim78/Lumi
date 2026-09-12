@@ -34,6 +34,7 @@
  *   node tools/render-coverage.mjs
  */
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { isMain } from './_is-main.mjs';
@@ -61,12 +62,41 @@ export function appRoutes(src) {
   return ['', ...new Set(seg)];
 }
 
+/**
+ * ★★**하네스가 그 라우트를 「안다」와 「돈다」는 다른 축이다** (2026-09-12 · `0232` 조건 2-a).
+ *
+ * ⚠️**실물**: `tools/wordbreak-sweep.mjs` 가 **한 달 동안 `SyntaxError`** 였는데(`f88d4a6` 08-11 부터)
+ *   이 자는 그 파일을 **읽어서 `#/` 를 긁을 뿐 돌려 보지 않아** 「안 도는 라우트 **0**」을 찍고 있었다.
+ *   실제로는 **`#/legal` 1 개가 안 돌았다** — 그 라우트를 **죽은 자가 혼자** 떠받치고 있었다.
+ *   ⇒ ★**돌 수 없는 자는 커버리지를 못 준다.**
+ *
+ * ★**무엇으로 「돈다」를 재나** — `node --check`(파싱되나). ⛔**실행은 안 한다**(하네스가 브라우저를 띄운다).
+ * ⚠️★**이것은 필요조건이지 충분조건이 아니다** — 파싱되는데 **불러오자마자 터지는** 자나,
+ *   돌긴 하는데 **그 라우트를 실제로 안 밟는** 자는 여전히 못 본다. ⇒ 그 사실을 **출력에 적는다**.
+ */
+export function harnessHealth(root = ROOT, files = HARNESSES) {
+  return files.map((f) => {
+    const p = join(root, f);
+    if (!existsSync(p)) return { file: f, ok: false, why: '파일이 없다' };
+    try {
+      execFileSync(process.execPath, ['--check', p], { stdio: 'pipe' });
+      return { file: f, ok: true, why: '' };
+    } catch (e) {
+      const msg = `${e.stderr || ''}`.split('\n').find((l) => /Error/.test(l)) || '파싱 실패';
+      return { file: f, ok: false, why: msg.trim().slice(0, 80) };
+    }
+  });
+}
+
 export function harnessRoutes(root = ROOT, files = HARNESSES) {
+  const health = harnessHealth(root, files);
+  const live = health.filter((h) => h.ok).map((h) => h.file);
+  const dead = health.filter((h) => !h.ok);
   const hit = new Map();
   let scanned = 0;
-  for (const f of files) {
+  /* ★**죽은 자는 안 센다** — 읽을 수는 있어도 그 라우트를 **돌지 못한다**. */
+  for (const f of live) {
     const p = join(root, f);
-    if (!existsSync(p)) continue;
     scanned += 1;
     const s = readFileSync(p, 'utf8');
     for (const m of s.matchAll(/['"`]#\/([a-z0-9-]*)/g)) {
@@ -75,7 +105,7 @@ export function harnessRoutes(root = ROOT, files = HARNESSES) {
       if (!hit.get(seg).includes(f)) hit.get(seg).push(f);
     }
   }
-  return { hit, scanned };
+  return { hit, scanned, health, dead };
 }
 
 /** 제품 코드(web/**)에서 그 라우트로 **가는** 코드 수. ★주석은 지우고 센다(실물이 전부 주석이었다). */
@@ -127,7 +157,7 @@ export function screenRoutes(root = ROOT) {
 
 export function coverage(root = ROOT) {
   const routes = appRoutes(readFileSync(join(root, 'web/app.js'), 'utf8'));
-  const { hit, scanned } = harnessRoutes(root);
+  const { hit, scanned, health, dead } = harnessRoutes(root);
   const covered = routes.filter((r) => hit.has(r));
   const uncovered = routes.filter((r) => !hit.has(r));
   const { acc, files, stripped } = entryLinks(root);
@@ -137,14 +167,16 @@ export function coverage(root = ROOT) {
   // 홈('')은 부팅 기본 경로라 링크가 없어도 도달한다 — **예외를 목록으로 적고 센다**.
   const LINK_EXEMPT = [''];
   const noEntry = routes.filter((r) => !LINK_EXEMPT.includes(r) && !(acc.get(r) > 0));
-  return { routes, covered, uncovered, hit, scanned, links: acc, noEntry, linkFiles: files, stripped,
+  return { routes, covered, uncovered, hit, scanned, health, dead, links: acc, noEntry, linkFiles: files, stripped,
     exempt: LINK_EXEMPT, appSrc };
 }
 
 if (isMain(import.meta.url)) {
   const c = coverage();
-  console.log(`실렌더 커버리지 — 라우트 ${c.routes.length} · 상시 하네스 ${c.scanned}개`
+  console.log(`실렌더 커버리지 — 라우트 ${c.routes.length} · 상시 하네스 ${c.health.length}개`
+    + `(★**돌 수 있는 것 ${c.scanned} · 못 도는 것 ${c.dead.length}**)`
     + ` · **도는 것 ${c.covered.length} · 안 도는 것 ${c.uncovered.length}**`);
+  for (const d of c.dead) console.log(`  ⛔ ${d.file} — **돌 수 없다**(${d.why}) ⇒ 이 자의 라우트는 **안 센다**`);
   for (const r of c.uncovered) console.log(`  ⚑ #/${r} — 어느 상시 하네스도 안 돈다`);
   console.log(`진입 링크(표 ㉑) — web/ ${c.linkFiles}파일(주석 안 참조 ${c.stripped}건 제외) · 면제 ${c.exempt.length}(홈)`
     + ` · **진입 0인 라우트 ${c.noEntry.length}**`);
