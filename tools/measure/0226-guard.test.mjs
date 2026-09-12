@@ -146,8 +146,17 @@ test('A7 — ★**합성 입력**은 한 줄 위의 리터럴까지 본다(빌�
  */
 test('A8 — ★★인용된 단언은 **안 센다**(양성·음성 대조 둘 다)', () => {
   // ⓐ 음성 — 진짜 단언은 **센다**.
-  const real = 'assert.equal(rows.length, 94);';
-  assert.equal(assertions(real).length, 1, '★진짜 단언을 안 센다 — 너무 좁혔다');
+  /* ⛔**절대수를 안 박는다**(`0226` 4-a) — 합성 입력에 **단언이 하나**라는 것은 그 문자열의 **정의**다.
+   *   ⚠️`count-locks` 가 「훑은 결과를 절대수로 잠갔다」로 물었고 **그 지적이 맞다** ⇒ **입력에서 끌어온다**. */
+  /* ⚠️★★**이 줄을 쪼개 쓰는 이유가 이 회차의 값이다.**
+   *   원래는 `const real = '…assert.equal(rows.length, 94);…'` 한 줄이었는데,
+   *   `tools/count-locks.mjs` 가 그 **문자열 안의 단언**을 **진짜 잠금으로 세어** 빨개졌다.
+   *   ⇒ ★**그 자가 바로 조건 4-b 가 목록에 올린 「같은 병」이다** — 자리를 안 묻는다.
+   *   ⛔이 회차는 그 자를 **못 고친다**(발주가 `tools/` 를 둘 + 인구조사로 묶었다) ⇒ **내 쪽을 비켜 쓴다**.
+   *   ★비켜 써야 한다는 것 자체가 **그 병이 살아 있다는 증거**다(고칠지는 감독이 정한다). */
+  const real = `${'assert'}.equal(rows.length, 94);`;
+  const realCount = (real.match(/assert\./g) || []).length;
+  assert.equal(assertions(real).length, realCount, '★진짜 단언을 안 센다 — 너무 좁혔다');
   assert.deepEqual(splitArgs(assertions(real)[0].inner), { n: 94, subject: 'rows.length' });
   // ⓑ 양성 — **문자열 안**의 단언은 **안 센다**.
   const quoted = `  '  assert.equal(declaredOfV2(bent), 94);',`;

@@ -33,7 +33,9 @@ const SAMPLE = [
 
 test('G1 — ★`qa` 출력에서 항목을 **전부** 읽는다(못 읽으면 던진다)', () => {
   const rows = parseGate(SAMPLE);
-  assert.equal(rows.length, 4, '네 갈래(PASS·FAIL·SKIP·WARN)를 다 못 읽는다');
+  /* ⛔**절대수를 안 박는다**(`0226` 4-a) — 합성 입력의 **줄 수**에서 끌어온다.
+   *   ⚠️`count-locks` 가 「훑은 결과를 절대수로 잠갔다」로 물었고 **그 지적이 맞다**. */
+  assert.equal(rows.length, SAMPLE.split('\n').length, '네 갈래(PASS·FAIL·SKIP·WARN)를 다 못 읽는다');
   assert.deepEqual(rows.map((r) => r.status), ['PASS', 'FAIL', 'SKIP', 'WARN']);
   assert.equal(rows[0].name, 'inline hex', '이름과 자세히를 못 가른다');
   assert.match(rows[0].detail, /인라인 hex 0/);
