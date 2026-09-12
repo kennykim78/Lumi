@@ -45,11 +45,25 @@ for (const tool of ['tools/measure/0208-canon-assemble.mjs', 'tools/measure/0208
   });
 }
 
-test('E2 — ★`wordbreak-sweep` 은 ⛔**안 고쳤다**(감독 판정) — 여전히 파싱이 안 된다', () => {
+/**
+ * ★★**뒤집었다**(`0232` 조건 4-c · ⛔지우지 않았다).
+ *
+ * `0231` 에 이 자리는 **「여전히 파싱이 안 된다」**를 들었다 — 그때는 ⛔**고치지 마라**가 판정이었기 때문이다
+ * (「아무도 안 쓰는 자를 조용히 되살리지 마라」). 호출부를 세어 보니 **부름이 있었고 그 부름이 거짓말을 하고 있었다**
+ * ⇒ 감독이 `0232 §1-ⓑ` 에 **「고친다 · 단 순서를 지킨다」**로 판정을 바꿨다.
+ *
+ * ★**그래서 드는 것도 뒤집는다** — 「안 고쳐졌나」에서 **「고쳐졌나」**로.
+ * ⛔**지우지 않는 이유**: 이 자리가 **한 달 동안 깨져 있었다는 사실**과 **언제 고쳐졌는지**가
+ *   기록에 남아야 한다. 지우면 「원래 멀쩡했다」와 구별이 안 된다.
+ */
+test('E2 — ★`wordbreak-sweep` 이 **고쳐졌다**(한 달 만에 · `0232` 2-b) — 파싱된다', () => {
   let parses = true;
-  try { execFileSync('node', ['--check', join(ROOT, 'tools/wordbreak-sweep.mjs')], { stdio: 'pipe' }); } catch { parses = false; }
-  assert.equal(parses, false,
-    '★파싱이 된다 — 누가 고쳤다. 고치는 것은 **감독 판정 뒤**다(`0230 §1-ⓐ`: 세고 나서 정한다)');
+  let why = '';
+  try {
+    execFileSync('node', ['--check', join(ROOT, 'tools/wordbreak-sweep.mjs')], { stdio: 'pipe' });
+  } catch (e) { parses = false; why = `${e.stderr || ''}`.split('\n').find((l) => /Error/.test(l)) || ''; }
+  assert.equal(parses, true,
+    `★다시 깨졌다 — 이 자는 \`f88d4a6\`(2026-08-11)부터 \`0232\`까지 **한 달 동안** 안 돌았다: ${why}`);
 });
 
 test('E3 — ★★호출부 셈이 **부르는 줄 ↔ 말하는 줄**을 가른다', () => {
@@ -70,19 +84,26 @@ test('E3 — ★★호출부 셈이 **부르는 줄 ↔ 말하는 줄**을 가�
   assert.deepEqual(rows.filter((r) => r.file === 'tools/wordbreak-sweep.mjs'), []);
 });
 
-test('E4 — ★**「안다」와 「돈다」는 다른 축이다** — 죽은 자가 커버리지를 떠받치고 있다', async () => {
+/**
+ * ★**이 자리도 뜻이 바뀌었다**(`0232` 2-b 가 그 자를 고쳤다) — ⛔지우지 않고 **드는 것을 옮긴다**.
+ *   `0231` 에는 「**죽은** 자가 커버리지를 떠받친다」였다. 이제 그 자는 **돈다**.
+ *   ★남은 사실은 더 좁다: **그 라우트를 떠받치는 하네스가 하나뿐이다**(단일 지점).
+ *   그 자가 다시 깨지면 그 라우트가 **곧바로** 안 도는 것이 된다 ⇒ 그 사실을 값으로 든다.
+ */
+test('E4 — ★어떤 라우트는 **하네스 하나가 떠받친다**(단일 지점 · 그 자가 깨지면 곧바로 드러난다)', async () => {
   const { HARNESSES, harnessRoutes, appRoutes } = await import('../render-coverage.mjs');
   const { readFileSync } = await import('node:fs');
-  const DEAD = 'tools/wordbreak-sweep.mjs';
-  assert.ok(HARNESSES.includes(DEAD), '★죽은 자가 상시 하네스 목록에서 빠졌다 — 그러면 이 시험을 다시 써라');
+  const SOLE = 'tools/wordbreak-sweep.mjs';
+  assert.ok(HARNESSES.includes(SOLE), '★그 자가 상시 하네스 목록에서 빠졌다 — 그러면 이 시험을 다시 써라');
   const routes = appRoutes(readFileSync(join(ROOT, 'web/app.js'), 'utf8'));
   const all = harnessRoutes(ROOT, HARNESSES);
-  const without = harnessRoutes(ROOT, HARNESSES.filter((h) => h !== DEAD));
+  const without = harnessRoutes(ROOT, HARNESSES.filter((h) => h !== SOLE));
   const cAll = routes.filter((r) => all.hit.has(r));
   const cWithout = routes.filter((r) => without.hit.has(r));
-  // ★죽은 자를 빼면 덮이는 라우트가 **줄어든다** — 즉 그 자가 커버리지를 떠받치고 있다.
-  assert.ok(cAll.length > cWithout.length,
-    '★죽은 자를 빼도 커버리지가 그대로다 — 그러면 이 지적이 사라진 것이니 값으로 적어라');
-  // `harnessRoutes` 는 **읽을 뿐 안 돌린다** — 그래서 파싱도 안 되는 자가 이름을 올릴 수 있다.
+  const sole = cAll.filter((r) => !cWithout.includes(r));
+  assert.ok(sole.length > 0,
+    '★그 자를 빼도 커버리지가 그대로다 — 단일 지점이 사라진 것이니 **값으로 적어라**(좋은 소식일 수 있다)');
+  // ★그 자는 지금 **돈다**(`0232` 가 고쳤다) — 죽어 있던 때와 갈라 둔다.
+  assert.deepEqual(all.dead, [], '★돌 수 없는 상시 하네스가 다시 생겼다');
   assert.ok(all.hit.size > 0);
 });

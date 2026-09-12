@@ -50,7 +50,14 @@ const SURFACES = [
   { id: 'people', url: '#/people' },
   { id: 'report-archive', url: '#/report' },
   { id: 'history', url: '#/history' },
-  { id: 'settings', url: '#/ritual', '#/settings' },
+  /* ★★**고침**(2026-09-12 · `0232` 조건 2-b) — 이 줄이 `f88d4a6`(2026-08-11)부터 **`SyntaxError`** 였다.
+   *   그 커밋은 「`#/ritual` 을 wordbreak-sweep 경로에 **추가**」가 의도였는데(커밋 메시지 그대로),
+   *   **있던 `settings` 줄을 뭉개서** `{ id: 'settings', url: '#/ritual', '#/settings' }` 가 됐다
+   *   — 객체 리터럴에 **떠도는 문자열** 하나. ⇒ 의도대로 **두 줄로** 되돌린다(지어낸 것이 아니라 **복원**이다).
+   *   ⚠️★그 커밋은 같은 글에서 「라우트 12 · 도는 것 12 · **안 도는 것 0**」이라고 적었다 —
+   *     **방금 자기가 깨뜨린 파일을 긁어서 낸 수**였다. 그 수는 **적힌 순간에 이미 거짓**이었다. */
+  { id: 'ritual', url: '#/ritual' },
+  { id: 'settings', url: '#/settings' },
   { id: 'legal-privacy', url: '#/legal/privacy' },
   { id: 'legal-terms', url: '#/legal/terms' },
   { id: 'notfound', url: '#/zzz-no-such-route' },
