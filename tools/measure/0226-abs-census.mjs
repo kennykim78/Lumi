@@ -52,11 +52,36 @@ export const SPEC_DIR = join(ROOT, '.Lumi_doc', 'spec-v2');
 export const ABS_HEAD_RE = /assert\.(equal|strictEqual|notEqual|notStrictEqual)\(/g;
 
 /** 한 줄에서 `assert.…(` 의 **짝 괄호까지**를 잘라 낸다(문자열 안의 괄호는 안 센다). */
+/**
+ * ★**문자열 리터럴이 차지하는 구간** — `[시작, 끝)` 목록. 이스케이프를 넘긴다.
+ * ⇒ 어떤 위치가 **문자열 안인지**를 정확히 묻는다(줄 전체를 지우는 어림보다 좁다).
+ */
+export function stringSpans(line) {
+  const spans = [];
+  const s = String(line);
+  for (let i = 0; i < s.length; i += 1) {
+    const c = s[i];
+    if (c !== "'" && c !== '"' && c !== '`') continue;
+    const start = i;
+    i += 1;
+    while (i < s.length && s[i] !== c) { if (s[i] === '\\') i += 1; i += 1; }
+    spans.push([start, Math.min(i, s.length - 1) + 1]);
+  }
+  return spans;
+}
+
+export const inString = (spans, at) => spans.some(([a, b]) => at >= a && at < b);
+
 export function assertions(line) {
   const out = [];
   const re = new RegExp(ABS_HEAD_RE.source, 'g');
+  const spans = stringSpans(line);
   let m;
   while ((m = re.exec(line))) {
+    /* ★★**인용된 단언은 단언이 아니다**(`0231` 조건 3 T4 · `0232` 4-a 가 붙였다).
+     *   ⚠️줄 전체를 지워 보는 어림은 **같은 수가 문자열 안팎에 다 있으면** 못 가른다
+     *   (실물: `const quoted = { text: "… 94);", n: 94 }`). ⇒ **그 `assert.` 가 문자열 안인지**를 묻는다. */
+    if (inString(spans, m.index)) continue;
     let depth = 1;
     let j = re.lastIndex;
     let quote = null;
@@ -106,6 +131,13 @@ const WHEN_MEASURED = /\b0\d{3}\b|실측|그때|잰 값|회차/;
  *   실물은 대개 **한 줄 위에서** 이름을 붙인다(`const bent = '… = **94** …'; assert.equal(f(bent), 94)`).
  *   ⇒ 그 이름을 **그 `test(` 블록 안에서** 찾아 잇는다. ⛔블록 밖은 안 본다(멀리 있는 상수는 정의가 아닐 수 있다).
  */
+/**
+ * ★**문자열 리터럴을 지운 나머지** — `0230-doing-vs-talking.codeOf` 와 **같은 술어**다.
+ * ⛔이스케이프된 따옴표까지 처리한다(안 하면 샌다).
+ */
+export const stripStrings = (line) => String(line)
+  .replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/g, "''");
+
 export function literalIdents(lines, at) {
   const out = new Set();
   let start = 0;
@@ -185,6 +217,8 @@ export function census() {
         const { n, subject } = split;
         const ctx = contextOf(lines, i);
         const idents = literalIdents(lines, i);
+        /* ★T4 는 위 `assertions()` 가 **자리로** 걸러 낸다(문자열 안의 `assert.` 는 안 센다).
+         *   여기 남은 것은 **진짜 단언**이고, 아래 둘은 그중 **합성 입력**을 가른다. */
         const synthetic = narrowKind({ n, subject, selfScan: false }) === '합성입력'
           || [...idents].some((id) => new RegExp(`\\b${id}\\b`).test(subject));
         rows.push({

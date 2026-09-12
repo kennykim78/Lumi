@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { OCCURRENCES, verifyRegistry, scanDefinitions, audit, mergeVerdict } from './0226-self-exclusion.mjs';
 import {
-  census, split, declaredQuantities, splitArgs, assertions, literalIdents, SPEC_DIR,
+  census, split, declaredQuantities, splitArgs, assertions, literalIdents, stringSpans, inString, SPEC_DIR,
 } from './0226-abs-census.mjs';
 
 const ROOT_TOOLS = dirname(fileURLToPath(import.meta.url));
@@ -135,6 +135,40 @@ test('A7 — ★**합성 입력**은 한 줄 위의 리터럴까지 본다(빌�
   // 실물에서 실제로 줄어야 한다(합성 입력이 0 이면 이 잣대가 죽은 것이다).
   const s = split(census().rows);
   assert.ok(s.synthetic.length > 0, '★합성 입력이 0 — 잣대가 아무것도 안 문다');
+});
+
+/**
+ * ★★**T4 를 인구조사에 붙였다** (`0232` 조건 4-a) — **인용된 단언은 단언이 아니다**.
+ *   `0231` 조건 3 이 만든 축이 **이 자의 오탐 둘**(`:117`·`:128`)을 물었고, 이제 그 축이 여기 산다.
+ *   ⚠️★**줄 전체를 지워 보는 어림으로는 안 된다** — 같은 수가 **문자열 안팎에 다 있으면** 못 가른다
+ *   (실물: `const quoted = { text: "… 94);", n: 94 }` — 내 T4 시험 자체가 그 꼴이었다).
+ *   ⇒ **그 `assert.` 가 문자열 안인지**를 **자리로** 묻는다.
+ */
+test('A8 — ★★인용된 단언은 **안 센다**(양성·음성 대조 둘 다)', () => {
+  // ⓐ 음성 — 진짜 단언은 **센다**.
+  const real = 'assert.equal(rows.length, 94);';
+  assert.equal(assertions(real).length, 1, '★진짜 단언을 안 센다 — 너무 좁혔다');
+  assert.deepEqual(splitArgs(assertions(real)[0].inner), { n: 94, subject: 'rows.length' });
+  // ⓑ 양성 — **문자열 안**의 단언은 **안 센다**.
+  const quoted = `  '  assert.equal(declaredOfV2(bent), 94);',`;
+  assert.deepEqual(assertions(quoted), [], '★인용된 단언을 진짜로 센다(옛 결함)');
+  // ⓒ ★**같은 수가 문자열 안팎에 다 있어도** 가른다(줄 지우기 어림이 지는 자리).
+  const both = `const q = { text: "  assert.equal(f(x), 94);", n: 94 };`;
+  assert.deepEqual(assertions(both), [], '★문자열 안팎에 같은 수가 있으면 못 가른다');
+  // ⓓ 문자열 구간을 **자리로** 잡는다(이스케이프 포함).
+  assert.equal(inString(stringSpans("a'b\\'c'd"), 1), true);
+  assert.equal(inString(stringSpans("a'bc'd"), 5), false, '문자열 밖을 안이라고 한다');
+});
+
+test('A9 — ★실물에서 **오탐 0**(고친 뒤) — 그리고 이 자가 자기를 안 문다', () => {
+  const s = split(census().rows);
+  // ★`0231` 이 지목한 두 자리가 이제 **안 걸린다**(진짜 단언이 아니므로).
+  const ghosts = [...s.split2Big, ...s.split2Small, ...s.a, ...s.b]
+    .filter((r) => /0226-guard\.test\.mjs:(117|128)$/.test(`${r.file}:${r.line}`));
+  assert.deepEqual(ghosts, [], '★인용된 단언이 아직 통에 있다');
+  // ★그리고 **이 시험이 만든 합성 입력**도 안 걸린다(아홉 번째 자기 참조가 되지 않는다).
+  const mine = [...s.split2Big, ...s.a].filter((r) => r.file.endsWith('0226-guard.test.mjs'));
+  assert.deepEqual(mine, [], `★이 자의 시험이 「고칠 후보」로 올라왔다 — ${mine.map((r) => r.line).join(',')}`);
 });
 
 test('A5 — ★이 회차는 **세기만 했다**(발주 4-a) — 이 자에 고치는 길이 없다', () => {
