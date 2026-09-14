@@ -216,6 +216,11 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
   const cssFiles = ["web", "public"].flatMap((d) => walk(join(ROOT, d), /\.css$/));
   const TOKEN_FILES = /(theme|tokens|design)/i;
   let consoleLogs = 0, consoleFiles = 0, todos = 0, hexes = 0, hexFiles = 0, mirrorHex = 0, mirrorHexFiles = 0, engHangul = 0, engFiles = 0, engLeaks = 0, alertBans = 0;
+  /* ★★**모집단을 같이 찍는다**(지시 `0234` 조건 3-b). 아래 여덟 항목은 **훑어서** 판정하는데
+   *   초록일 때 **수가 하나도 없었다** ⇒ 「모집단이 0 이라 통과한 것」인지 **원리적으로 못 물었다**
+   *   (CLAUDE.md 상위 조항: 검사의 관측 대상이 재려는 것보다 좁으면 그 통과는 아무것도 보장하지 않는다).
+   *   ⛔**0 이 답인 항목**(위반 0 · CRLF 0)은 **안 건드린다** — 그 0 은 분모가 아니라 결과다. */
+  let hexScanned = 0, engScanned = 0, dialogScanned = 0, screenScanned = 0, markupBlocks = 0;
   const alertBanFiles = [];
   // §A 전역금지 1칙: 네이티브 alert()/confirm()/prompt()(또는 window.*) 금지. `deferred.prompt()`(PWA
   //   설치 API·메서드 호출)는 lookbehind(?<![.\w]) 로 제외 — window. 접두 또는 무접두 호출만 위반.
@@ -233,6 +238,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     const nf = norm(f), t = readFileSync(f, "utf8");
     const c = (t.match(/console\.log\(/g) || []).length; if (c) { consoleLogs += c; consoleFiles++; }
     if (/\/engine\//.test(nf)) {
+      engScanned++;
       const code = stripComments(t);
       const k = (code.match(/[가-힣]/g) || []).length; if (k) { engHangul += k; engFiles++; }
       // ★ purity 는 **코드만** 본다 — 문자열 리터럴 제외(2026-08-09 교정).
@@ -240,6 +246,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       const pure = stripStrings(code);
       if (/\b(document|window)\b/.test(pure) || /\bfetch\s*\(|XMLHttpRequest/.test(pure) || /\blocalStorage\b/.test(pure) || /Math\.random\s*\(|Date\.now\s*\(|new Date\s*\(\s*\)/.test(pure)) engLeaks++;
     } else if (!TOKEN_FILES.test(nf)) {
+      hexScanned++;
       const h = (t.match(/#[0-9a-fA-F]{6}\b/g) || []).length;
       // ★ 미러(`*.static.js`)의 hex 는 **제품 위반이 아니라 컴프 진실**이다 — 컴프가 쓴 색에
       //   토큰이 없거나(일러스트 1회성) 한 값에 토큰이 2~3개 걸려(값에 대해 이름이 단사가 아님)
@@ -248,10 +255,12 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       if (h) { if (/\.static\.js$/.test(nf)) { mirrorHex += h; mirrorHexFiles += 1; } else { hexes += h; hexFiles += 1; } }
     }
     if (!/\/engine\//.test(nf)) {
+      dialogScanned++;
       const ab = (stripComments(t).match(NATIVE_DIALOG) || []).length;
       if (ab) { alertBans += ab; alertBanFiles.push(nf.replace(/^.*\/(web|public)\//, "$1/")); }
     }
     if (/\/web\/screens\/[^/]+\.js$/.test(nf) && !/\.static\.js$/.test(nf)) {
+      screenScanned++;
       // JS 주석 + **템플릿 리터럴 안의 HTML 주석**을 함께 제거한다. 화면 모듈은 마크업을
       // 템플릿 문자열로 들고 있어서 `<!-- 헤더 -->` 같은 설계 주석이 리터럴 안에 산다 —
       // 이걸 안 벗기면 전부 오탐이다(실측: 4파일 40건이 전량 주석이었다).
@@ -267,6 +276,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       //   실사고: `<span>제목</button>` + `<button>공유</span>` 가 서로 상쇄돼 4화면 통과 →
       //   파서가 조용히 복구하며 헤더 flex 직계 자식이 3→2 로 줄어 space-between 이 깨졌다.
       for (const { body } of extractMarkupBlocks(t)) {
+        markupBlocks++;
         for (const b of findMismatches(body)) {
           markupBad.push(`${base0}: </${b.close}> 가 <${b.expected}> 를 닫는다`);
         }
@@ -288,23 +298,23 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     //   다루는 코드·주석이 늘 때마다 이 계수가 부풀어 진짜 TODO 를 덮는다(실측 2 → 8).
     todos += (t.replace(/\[VI-TODO\]/g, "").match(/\b(TODO|FIXME|HACK|XXX)\b/g) || []).length;
   }
-  for (const f of cssFiles) { if (TOKEN_FILES.test(norm(f))) continue; const h = (readFileSync(f, "utf8").match(/#[0-9a-fA-F]{6}\b/g) || []).length; if (h) { hexes += h; hexFiles++; } }
+  for (const f of cssFiles) { if (TOKEN_FILES.test(norm(f))) continue; hexScanned++; const h = (readFileSync(f, "utf8").match(/#[0-9a-fA-F]{6}\b/g) || []).length; if (h) { hexes += h; hexFiles++; } }
   if (!jsFiles.length && !cssFiles.length) add("SKIP", "static scans", "no engine/ web/ public/ yet");
   else {
-    add(hexes ? "WARN" : "PASS", "inline hex", hexes ? `${hexes} in ${hexFiles} file(s) — use design.md tokens` : "none outside token files");
+    add(hexes ? "WARN" : "PASS", "inline hex", hexes ? `${hexes} in ${hexFiles} file(s) — use design.md tokens` : `none outside token files (훑은 파일 ${hexScanned})`);
     add("PASS", "mirror hex", `${mirrorHex} in ${mirrorHexFiles} 미러 — 컴프 원문 유지(토큰 부재/모호 · 추측 금지)`);
-    add(consoleLogs ? "WARN" : "PASS", "console.log", consoleLogs ? `${consoleLogs} in ${consoleFiles} file(s)` : "none");
-    add(engHangul ? "FAIL" : "PASS", "engine hangul", engHangul ? `${engHangul} in ${engFiles} engine file(s) — 불변 #1` : "engine locale-pure");
-    add(engLeaks ? "FAIL" : "PASS", "engine purity", engLeaks ? `${engLeaks} engine file(s) leak DOM/net/storage/nondet — 불변 #1·#3` : "no DOM/net/storage/nondet in engine");
-    add(alertBans ? "FAIL" : "PASS", "native dialog", alertBans ? `${alertBans} alert/confirm/prompt in ${alertBanFiles.length} file(s) — §A 전역금지(feedback 계층 대체)` : "no alert/confirm/prompt (§A)", alertBans ? alertBanFiles.join("\n") : "");
+    add(consoleLogs ? "WARN" : "PASS", "console.log", consoleLogs ? `${consoleLogs} in ${consoleFiles} file(s)` : `none (훑은 파일 ${jsFiles.length})`);
+    add(engHangul ? "FAIL" : "PASS", "engine hangul", engHangul ? `${engHangul} in ${engFiles} engine file(s) — 불변 #1` : `engine locale-pure (훑은 engine 파일 ${engScanned})`);
+    add(engLeaks ? "FAIL" : "PASS", "engine purity", engLeaks ? `${engLeaks} engine file(s) leak DOM/net/storage/nondet — 불변 #1·#3` : `no DOM/net/storage/nondet in engine (훑은 engine 파일 ${engScanned})`);
+    add(alertBans ? "FAIL" : "PASS", "native dialog", alertBans ? `${alertBans} alert/confirm/prompt in ${alertBanFiles.length} file(s) — §A 전역금지(feedback 계층 대체)` : `no alert/confirm/prompt (§A · 훑은 파일 ${dialogScanned})`, alertBans ? alertBanFiles.join("\n") : "");
     add(screenLits ? "FAIL" : "PASS", "screen literal",
       screenLits ? `${screenLits} 한글 리터럴 in ${screenLitFiles.length} screen module(s) — 불변 #2 t() 경유`
-        : "web/screens 노출 문자열 t() 경유 (.static.js 미러 제외)",
+        : `web/screens 노출 문자열 t() 경유 (.static.js 미러 제외 · 훑은 화면 모듈 ${screenScanned})`,
       screenLits ? screenLitFiles.join("\n") : "");
     add(markupBad.length ? "FAIL" : "PASS", "markup wellformed",
       markupBad.length
         ? `${markupBad.length} 닫는 태그 오배치 — 파서가 조용히 복구해 레이아웃이 틀어진다(개수 균형으로는 미검출)`
-        : "web/screens 템플릿 닫는 태그 정합",
+        : `web/screens 템플릿 닫는 태그 정합 (훑은 마크업 블록 ${markupBlocks} · 화면 모듈 ${screenScanned})`,
       markupBad.slice(0, 8).join(NEWLINE));
     add(
       dataActNew.length ? "FAIL" : dataActLegacy.length ? "WARN" : "PASS",
@@ -345,6 +355,8 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     //   썩은 표를 읽고 엉뚱한 아트보드를 정본으로 짚는 게 이번 회차의 사고였다(6a vs 8a).
     //   고치는 비용은 명령 한 줄이라 WARN 이 아니라 FAIL 로 둔다.
     let mapStale = [];
+    /* ★모집단을 밖으로 꺼낸다(지시 `0234` 조건 3-b) — 초록일 때 「무엇을 몇 개 댔나」가 안 보였다. */
+    let mapRows = 0, mapTable = 0;
     try {
       const rows = compMapRows();
       const md = readFileSync(join(ROOT, ".Lumi_doc/lumi-comp-mirror-map.md"), "utf8");
@@ -357,6 +369,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
         const a = cells[2].replace(/\*/g, "");
         if (f.endsWith(".static.js")) table.set(f, a);
       }
+      mapRows = rows.length; mapTable = table.size;
       for (const r of rows) {
         const file = r.path.replace("web/screens/", "");
         const got = table.get(file);
@@ -367,7 +380,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     add(COMP_MISSING ? "SKIP" : mapStale.length ? "FAIL" : "PASS", "comp map",
       mapStale.length
         ? `${mapStale.length} 항목이 표와 다름 — \`node tools/comp-mirror-diff.mjs --map --write\` 로 갱신`
-        : `매핑표 최신 (마진 ${MARGIN_WARN} 미만은 표에 플래그)`,
+        : `매핑표 최신 · 댄 미러 행 ${mapRows} · 표 행 ${mapTable} (마진 ${MARGIN_WARN} 미만은 표에 플래그)`,
       mapStale.slice(0, 8).join(NEWLINE));
     // 블록 소유 커버리지 — 미러↔바인드 대조의 **스코프**가 데이터로 선언돼 있는가.
     //   통과 조건은 "미분류 0". 상태별 개수를 **항상** 찍는다 — 0 만 보고 넘어가면
