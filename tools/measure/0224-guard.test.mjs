@@ -14,7 +14,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { scan, mismatches, BUILTIN, isSelfScan } from './0224-name-mismatch.mjs';
-import { sweep, blindGuard, BLIND_LEGACY, GUARD_FROM_SEQ } from '../order-conflict.mjs';
+import { sweep, blindGuard, blindGuardAll, BLIND_LEGACY, GUARD_FROM_SEQ, GUARD_REGISTERED } from '../order-conflict.mjs';
 import { WAVE_ARTBOARDS } from '../comp-coverage-matrix.mjs';
 
 /** 훑기는 순수하고 무겁다 — 한 번만 돌려 나눠 쓴다(검사는 각자 다시 센다). */
@@ -106,9 +106,20 @@ test('G2 — ★지금 저장소에서 가드 위반 **0**(새 발주는 전부 
 
 test('G3 — ★등재가 **실측과 같다**(⛔0 으로 안 적고, 사본이 썩지도 않는다)', () => {
   const rows = rowsAll();
-  const actual = rows.filter((r) => r.conditions === 0 && r.noProhibition).map((r) => r.seq).sort((a, b) => a - b);
+  const all = rows.filter((r) => r.conditions === 0 && r.noProhibition).map((r) => r.seq).sort((a, b) => a - b);
+  /* ★★**통이 둘이 됐다**(2026-09-14 · `0238` 도착) — 옛 회차 등재(`BLIND_LEGACY`)와
+   *   ★**가드 구간의 새 등재**(`GUARD_REGISTERED`)는 **다른 것**이다.
+   *   ⛔한 통으로 견주면 새 위반이 「사본이 썩었다」로 읽힌다 — 그건 **다른 사건**이다. */
+  const registered = GUARD_REGISTERED.map((x) => x.seq).sort((a, b) => a - b);
+  const actual = all.filter((s) => !registered.includes(s));
   assert.deepEqual([...BLIND_LEGACY].sort((a, b) => a - b), actual,
     '★등재 목록이 실측과 다르다 — 손 사본이 썩었다(첫 판에 28 을 30 으로 적었다)');
+  assert.deepEqual(registered.filter((s) => all.includes(s)), registered,
+    '★가드 등재에 있는데 실제로는 안 걸린다 — 고쳐졌으면 등재를 내려라');
+  for (const x of GUARD_REGISTERED) {
+    assert.ok(x.seq >= GUARD_FROM_SEQ, `${x.seq} 는 가드 구간이 아니다 — 옛 회차는 BLIND_LEGACY 다`);
+    assert.ok(x.why && x.why.length > 20, `${x.seq} 의 등재에 사유가 없다`);
+  }
   assert.ok(actual.length > 0, '★0 이면 「전부 본다」는 거짓말이 된다 — 값을 확인해라');
   for (const s of actual) assert.ok(s < GUARD_FROM_SEQ, `${s} 는 가드 구간인데 등재에 있다`);
 });

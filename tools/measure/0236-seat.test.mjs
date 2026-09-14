@@ -89,13 +89,22 @@ test('S7 ★★**62 와 겹치는 문장 0** — 같은 카드의 다른 축까�
   assert.deepEqual(perCard, [], '★같은 카드의 다른 축과 문장이 같다');
 });
 
-test('S8 ★결정론 + **디스크가 이 자의 산출이다**(소유권이 `0230` 에서 넘어왔다)', () => {
+/* ★★**소유권이 한 회차 만에 또 넘어갔다**(`0236` → **`0238`** · 걸음 115).
+ *   ⛔지우지 않고 좁힌다 — 「`0236` 이 앉힌 **타로 20** 은 디스크에 그대로다」가 이 자의 몫이고,
+ *   「디스크 == 생성물」 **전체**는 지금 소유자(`0238-seat T10`)가 든다. */
+test('S8 ★★`0236` 이 앉힌 20 은 디스크에 그대로다 · 결정론 (소유권은 `0238` 로 넘어갔다)', () => {
   const a = buildSeated().files.map((f) => `${f.path}\n${f.body}`).join(' ');
   const b = buildSeated().files.map((f) => `${f.path}\n${f.body}`).join(' ');
   assert.equal(a, b, '두 번 만들면 다른 바이트가 나온다');
+  let compared = 0;
   for (const f of SEAT.files) {
+    if (f.path === 'step.json' || f.path === 'README.md') continue;      // ★`0238` 소유
+    compared += 1;
     assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
   }
+  assert.ok(compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다');
+  const onDisk = JSON.parse(readFileSync(join(DIR, 'tarot.json'), 'utf8'));
+  for (const [k, v] of ORDER.byKey) assert.equal(onDisk[k], v, `0236 이 앉힌 문장이 디스크에서 바뀌었다: ${k}`);
 });
 
 test('S9 ★**모르면 던진다** — 없는 키 · 빈 자리 · `core` 밖은 앉히지 않는다', () => {

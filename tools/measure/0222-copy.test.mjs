@@ -115,8 +115,14 @@ test('G2 — 생성기는 **결정론** · 디스크는 ★**이제 `0226` 소�
   /* ★**소유자가 또 옮겨 갔다**(`0220` → `0222` → **`0226`**) — 조건 2-a 가 타로 뜻 키를 **176 → 자리 106** 으로 줄였고
    *   `README.md` 도 그 수를 적는다. ⛔여기서 견주면 키 공간이 줄 때마다 빨개진다.
    *   「디스크 == 생성물」 **전체**는 지금 소유자의 시험(`0226-pack.test G2`)이 든다. */
+  /* ★★**또 옮겨 갔다**(`0226` → `0230` → `0236` → **`0238`**) — 조건 2 가 **걸음 115** 를 채웠다.
+   *   ⇒ 남는 것은 `report.json` 뿐이고, 그것이 **이 자가 앉힌 자리**다. */
+  let compared = 0;
   for (const f of buildSkeleton('full', names).files) {
     if (f.path === 'tarot.json' || f.path === 'README.md') continue;     // ★`0226` 소유
+    if (f.path === 'step.json') continue;                                // ★`0238` 소유(걸음 115)
+    compared += 1;
     assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
   }
+  assert.ok(compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다(소유를 다시 적어라)');
 });

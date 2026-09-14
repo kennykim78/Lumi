@@ -1,0 +1,130 @@
+/**
+ * `0238` 조건 2 의 잠금 — ★**115 가 제대로 앉았나**(⛔절대수는 발주·재료표에서 끌어온다).
+ *
+ * ★이 회차는 **빈 자리를 채운다** — `0236`(값 있는 자리를 **바꿨다**)과 **반대 자리**다.
+ *   그래서 잠금이 드는 것은 「덮어썼나」가 아니라 ★**「빈 자리에만 들어갔나 · 딱 그만큼인가」**이다.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { copy, copyTables, setCheck, thisRound, stepKeys, KINDS } from './0238-order-copy.mjs';
+import { buildSeated, seatStep, DIR } from './0238-pack-seat.mjs';
+import { report as voiceReport, LABEL_EXEMPT, REGISTERED_SHAPES } from './0238-voice.mjs';
+import { markupIn } from './0222-order-copy.mjs';
+import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
+
+const ORDER = copy();
+const SEAT = buildSeated();
+const stepOf = () => JSON.parse(SEAT.files.find((f) => f.path === 'step.json').body);
+const tarotOf = () => JSON.parse(SEAT.files.find((f) => f.path === 'tarot.json').body);
+
+test('T1 ★표의 머리가 「무엇을 하는 자리」를 정한다 — 문장·질문·라벨로 갈리고 합이 115', () => {
+  const tables = copyTables();
+  assert.ok(tables.length > 1, '문구 표가 하나뿐이다');
+  for (const t of tables) assert.ok(KINDS.includes(t.kind), `모르는 갈래 — ${t.kind}`);
+  const byKind = Object.fromEntries(KINDS.map((k) => [k, ORDER.rows.filter((r) => r.kind === k).length]));
+  assert.equal(Object.values(byKind).reduce((a, b) => a + b, 0), ORDER.rows.length);
+  assert.equal(ORDER.rows.length, thisRound().mine.length, '★발주 수와 재료표 이번 몫이 다르다');
+  assert.ok(byKind['라벨'] > 0 && byKind['질문'] > 0, '갈래가 한 통으로 뭉쳤다');
+});
+
+test('T2 ★번호 집합이 **재료표의 오늘 면 + 층**과 같다(⛔수로 말고 집합)', () => {
+  const s = setCheck(ORDER.byN);
+  assert.deepEqual(s.onlyOrder, [], '발주에만 있는 번호');
+  assert.deepEqual(s.onlyTable, [], '재료표에만 있는 번호');
+  const r = thisRound();
+  assert.equal(r.today.length + r.layer.length, r.mine.length);
+  assert.equal(r.mine.length + r.rest.length, 230, '★두 몫의 합이 230 이 아니다');
+});
+
+test('T3 ★**빈 자리에만** 들어갔다 — 딱 그만큼 · 발주 밖 0 · 키 수 불변', () => {
+  const before = JSON.parse(JSON.stringify(SEAT.before));
+  const after = stepOf();
+  assert.deepEqual(Object.keys(after).sort(), Object.keys(before).sort(), '걸음 키가 늘거나 줄었다');
+  const moved = Object.keys(after).filter((k) => after[k] !== before[k]);
+  assert.equal(moved.length, ORDER.rows.length, `움직인 자리가 ${ORDER.rows.length} 이 아니다`);
+  for (const k of moved) assert.equal(before[k], '', `★빈 자리가 아니었다 — ${k}`);
+  const keys = stepKeys();
+  for (const [n, row] of ORDER.byN) assert.equal(after[keys[n - 1]], row.text, `발주 문구와 다르다 — #${n}`);
+});
+
+test('T4 ★★항등이 움직인 만큼만 움직인다 — 416 = 301 + 115 · 예산 358 불변', () => {
+  assert.equal(SEAT.keys, 416);
+  assert.equal(SEAT.filled, 186 + ORDER.rows.length, '★값이 든 자리가 186 + 115 가 아니다');
+  assert.equal(SEAT.keys - SEAT.filled, thisRound().rest.length, '★빈 자리가 다음 몫과 다르다');
+  assert.equal(SEAT.keys - 58, 358, '예산이 움직였다');
+  // ★타로 뜻 자리는 **안 건드린다**.
+  const tarot = tarotOf();
+  assert.deepEqual(liveMeaningKeys().filter((k) => tarot[k] === ''), [], '타로 뜻 자리에 빈 것이 생겼다');
+  assert.equal(SEAT.meaningFilled, SEAT.live);
+});
+
+test('T5 ★서식 0 · 115 안 중복 0', () => {
+  assert.deepEqual(markupIn(stepOf()), [], '걸음 값에 서식이 들어갔다');
+  const texts = ORDER.rows.map((r) => r.text);
+  const dup = texts.filter((t, i) => texts.indexOf(t) !== i);
+  assert.deepEqual([...new Set(dup)], [], '115 안에 같은 문구가 있다');
+});
+
+test('T6 ★★**이미 앉은 106 과 겹치는 문장 0**(같은 화면에 같은 말이 두 번 서지 않게)', () => {
+  const tarot = tarotOf();
+  const mine = new Map(ORDER.rows.map((r) => [r.text, r.n]));
+  const clash = [];
+  for (const k of liveMeaningKeys()) {
+    if (mine.has(tarot[k])) clash.push(`#${mine.get(tarot[k])} ↔ ${k}`);
+  }
+  assert.deepEqual(clash, [], '★새 문구가 타로 뜻 자리와 글자 그대로 같다');
+  // ★걸음 안에서도(이번에 안 앉은 자리는 빈 문자열이라 제외).
+  const step = stepOf();
+  const seen = new Map();
+  for (const [k, v] of Object.entries(step)) {
+    if (v === '') continue;
+    if (seen.has(v)) clash.push(`${seen.get(v)} ↔ ${k}`);
+    seen.set(v, k);
+  }
+  assert.deepEqual(clash, [], '★걸음 안에 같은 문구가 두 자리에 있다');
+});
+
+test('T7 ★★앉힌 뒤 **A 인 문장 0**(잣대를 다시 돌린다)', () => {
+  const v = voiceReport();
+  assert.deepEqual(v.a.map((r) => `#${r.n} ${r.text}`), [], '★앉힌 문장이 명사구 종결이다');
+  assert.equal(v.byKind['문장'].length + v.byKind['질문'].length + v.byKind['라벨'].length, ORDER.rows.length);
+});
+
+test('T8 ★★라벨 면제는 **공허하지 않다** — 그 아홉이 잣대에 대면 걸린다', () => {
+  const v = voiceReport();
+  assert.ok(v.byKind['라벨'].length > 0, '라벨이 0 — 면제가 공허하다');
+  assert.equal(v.labelWouldCatch.length, v.byKind['라벨'].length,
+    '★라벨 중 A 로 안 걸리는 것이 있다 — 면제의 뜻이 흐려진다');
+  assert.match(LABEL_EXEMPT.why, /문장이 아니라서/, '★면제 사유가 「A 라서」로 바뀌었다');
+  // 질문은 면제가 아니라 **다른 갈래**다 — 물음표로 끝나는 것이 증거다.
+  assert.equal(v.askMarks.length, v.byKind['질문'].length, '질문인데 물음표로 안 끝난다');
+});
+
+test('T9 ★후보를 **두 통으로** 가른다 — 사람은 새 꼴만 읽는다', () => {
+  const v = voiceReport();
+  assert.equal(v.known.length + v.fresh.length, v.cand.length, '두 통의 합이 후보와 다르다');
+  assert.ok(REGISTERED_SHAPES.length > 0, '등재된 꼴이 0 — 갈라 찍을 이유가 없다');
+  for (const x of REGISTERED_SHAPES) assert.ok(x.why && x.shape.startsWith('…'), '등재에 사유·꼴이 없다');
+});
+
+test('T10 ★결정론 + **디스크가 이 자의 산출이다**(소유권이 `0236` 에서 넘어왔다)', () => {
+  const a = buildSeated().files.map((f) => `${f.path}\n${f.body}`).join(' ');
+  const b = buildSeated().files.map((f) => `${f.path}\n${f.body}`).join(' ');
+  assert.equal(a, b, '두 번 만들면 다른 바이트가 나온다');
+  for (const f of SEAT.files) {
+    assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
+  }
+});
+
+test('T11 ★**모르면 던진다** — 없는 키 · 값 있는 자리는 안 앉힌다', () => {
+  const keys = stepKeys();
+  assert.throws(() => seatStep({}, new Map([[1, { text: 'x', kind: '문장' }]]), keys), /팩에 없는 키/);
+  assert.throws(() => seatStep({ [keys[0]]: '이미 있다' }, new Map([[1, { text: 'x', kind: '문장' }]]), keys), /이미 값이 있는 자리/);
+  // 양성 — 빈 자리는 채워진다.
+  const step = { [keys[0]]: '' };
+  const got = seatStep(step, new Map([[1, { text: '새 문장.', kind: '문장' }]]), keys);
+  assert.equal(got.length, 1);
+  assert.equal(step[keys[0]], '새 문장.');
+});

@@ -358,10 +358,34 @@ export const GUARD_FROM_SEQ = 224;
 export const BLIND_LEGACY = Object.freeze([3, 5, 7, 9, 10, 11, 16, 26, 28]);
 
 /**
+ * ★★**가드 구간인데 못 읽는 새 발주 — 등재**(2026-09-14 · `0238` 도착).
+ *
+ * ⛔**넓혀서 초록으로 만들지 않는다** — 그건 **자를 대상에 맞추는 것**이다.
+ *   ⚠️`0238` 은 절 제목을 `### 조건 N —` 이 아니라 `### 1 …` 로, 금지를 `### 게이트 · 금지` 가 아니라
+ *   본문 한 줄(`⛔서 있는 제약 전부 그대로다`)로 썼다 ⇒ **이 자가 그 발주의 자기충돌을 못 본다**.
+ *   ★**`0236` 의 이름 사고와 같은 계열**이다 — 「자가 아무 말도 안 한 것은 자가 그것을 봤다는 뜻이 아니다」.
+ * ⇒ **세고 적는다**: 아래에 있으면 가드는 안 빨개지지만 **출력이 이름을 대고 ⛔로 찍는다**.
+ *   등재에 **없는** 새 발주가 못 읽히면 **그대로 빨갛다**(규칙은 안 약해진다).
+ */
+export const GUARD_REGISTERED = Object.freeze([
+  {
+    seq: 238,
+    why: '절 제목이 `### 조건 N —` 이 아니라 `### 1 …` 이고 금지가 절이 아니라 **본문 한 줄**이다 '
+      + '⇒ 이 자가 **조건도 금지도 못 읽는다**. ⛔**자를 넓히지 않았다** — 고칠지는 감독 자리(`0239 §7`).',
+  },
+]);
+
+/**
  * 가드 — `seq ≥ 224` 인데 조건도 금지도 못 읽으면 **빨갛다**.
+ * ★등재된 것은 빼되 **따로 돌려준다**(⛔사라지게 두지 않는다).
  * @returns {{seq:number,file:string}[]} 걸린 발주(빈 배열이면 통과)
  */
 export function blindGuard(rows) {
+  return blindGuardAll(rows).filter((g) => !GUARD_REGISTERED.some((x) => x.seq === g.seq));
+}
+
+/** 등재를 빼기 **전** — 「못 읽는 새 발주」 전수. ⛔이 수가 진짜다. */
+export function blindGuardAll(rows) {
   return rows
     .filter((r) => r.seq >= GUARD_FROM_SEQ)
     .filter((r) => r.conditions === 0 && r.noProhibition)
@@ -422,7 +446,16 @@ if (process.argv[1] && process.argv[1].endsWith('order-conflict.mjs')) {
     for (const g of guarded) console.log(`     · ${g.file}`);
     console.log('     ⇒ 발주를 **조건 절(`### 조건 N —`) + 금지 절(`### 게이트 · 금지`)**로 써라.');
   } else {
-    console.log(`  ✅가드(\`seq ≥ ${GUARD_FROM_SEQ}\`) 위반 **0** — 새 발주는 전부 읽힌다.`);
+    console.log(`  ✅가드(\`seq ≥ ${GUARD_FROM_SEQ}\`) 위반 **0**(등재 제외) — 등재에 없는 새 발주는 전부 읽힌다.`);
   }
+  /* ★★**등재해서 뺀 것은 ⛔로 크게 찍는다** — 초록 뒤에 숨기면 그게 이번에 당한 그 병이다. */
+  const regHit = blindGuardAll(rows).filter((g) => GUARD_REGISTERED.some((x) => x.seq === g.seq));
+  console.log(`  ⛔★**가드 구간인데 못 읽어 등재한 발주 ${regHit.length}** — ⚠️**이 수를 0 으로 읽지 마라**`);
+  for (const g of regHit) {
+    const x = GUARD_REGISTERED.find((y) => y.seq === g.seq);
+    console.log(`     · ${g.file}`);
+    console.log(`       ${x.why}`);
+  }
+  if (!regHit.length) console.log('     (없음 — 등재가 비었다)');
   console.log('');
 }

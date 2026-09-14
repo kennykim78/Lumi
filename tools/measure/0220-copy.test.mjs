@@ -95,9 +95,16 @@ test('C3 — 걸음·타로는 **바이트가 안 움직였다** · 키는 **09�
   /* ★**`tarot.json` 의 주인은 이제 `0226` 이다** — 조건 2-a 가 뜻 키 **176 → 자리 106** 으로 줄였다.
    *   ⛔여기서 견주면 키 공간이 줄 때마다 이 줄이 빨개진다. 「타로가 안 움직였다」는 **그 회차의 사실**이었고
    *   지금의 사실이 아니다 ⇒ **걸음만** 든다(그 주장은 `0226-pack.test P5` 가 잇는다). */
+  /* ★★**그 주장이 `0238` 에서 또 한 번 좁아졌다** — 조건 2 가 걸음 **115** 를 채웠다.
+   *   `0216` 은 걸음에 **값을 하나도 안 넣었다** ⇒ 이 자가 들 수 있는 것은 「바이트」가 아니라
+   *   ★**「걸음 키 공간이 안 움직였다」**이다(값의 주인은 `0238-pack-seat`).
+   *   ⛔지우지 않고 좁힌다 — 「이 회차는 리포트만 손댄다」는 **그때의 사실**로 남는다. */
   for (const name of ['step.json']) {
-    assert.equal(disk(name) && readFileSync(join(DIR, name), 'utf8'),
-      base.files.find((f) => f.path === name).body, `${name} 이 움직였다 — 이 회차는 리포트만 손댄다`);
+    const mine = JSON.parse(base.files.find((f) => f.path === name).body);
+    const onDisk = JSON.parse(readFileSync(join(DIR, name), 'utf8'));
+    assert.deepEqual(Object.keys(onDisk).sort(), Object.keys(mine).sort(), `${name} 의 키가 움직였다`);
+    assert.deepEqual(Object.values(mine).filter((v) => v !== ''), [],
+      '★`0216` 이 걸음에 값을 넣은 적이 있다면 이 좁힘이 틀렸다');
   }
   const s = buildSkeleton('full');
   const d = declarations();
@@ -209,9 +216,16 @@ test('G3 — 생성기는 **결정론**이다(두 번 만들면 같은 바이트
   /* ★**디스크의 주인은 이제 `0226` 이다**(`0222` → `0226` 으로 또 옮겨 갔다) — 이 자는 자기 결정론까지만 든다.
    *   「디스크 == 생성물」은 **지금 소유자**의 시험(`0226-pack.test G2`)이 든다.
    *   ⛔여기서 0220 생성물과 디스크를 견주면 뒤 회차가 팩을 만질 때마다 이 줄이 빨개진다. */
+  let compared = 0;
   for (const f of buildSkeleton('full', names).files) {
     if (f.path === 'report.json' || f.path === 'README.md') continue;    // `0222` 소유
     if (f.path === 'tarot.json') continue;                               // ★`0226` 소유(뜻 키 176 → 자리 106)
+    if (f.path === 'step.json') continue;                                // ★`0238` 소유(걸음 115 를 채웠다)
+    compared += 1;
     assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
   }
+  /* ⚠️★**빼다 보니 견줄 것이 없어졌다** — 그러면 이 줄은 **공허한 초록**이다.
+   *   ⇒ 그 사실을 **자가 말하게** 한다(0 이면 빨갛다). 「디스크 == 생성물」 전체는 `0238-seat T10` 이 든다. */
+  assert.equal(compared, 0,
+    '★견줄 파일이 생겼다 — 소유가 돌아왔거나 파일이 늘었다. 어느 쪽인지 확인하고 이 줄을 고쳐라');
 });

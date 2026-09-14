@@ -122,11 +122,19 @@ test('C10 — ★★`0230` 이 앉힌 ⓑ 62 는 디스크에 그대로다 · �
   const a = buildSkeleton().files.map((f) => `${f.path}\n${f.body}`).join(' ');
   const b = buildSkeleton().files.map((f) => `${f.path}\n${f.body}`).join(' ');
   assert.equal(a, b, '두 번 만들면 다른 바이트가 나온다');
-  /* 걸음·리포트·표시는 `0236` 이 안 건드렸다 ⇒ 여기서 **파일째** 그대로여야 한다. */
+  /* ★★**`0238` 이 걸음 115 를 채웠다** — 「걸음도 파일째 그대로」는 **`0236` 까지의 사실**이었다.
+   *   ⇒ 걸음은 **키 공간**만 들고, 리포트는 파일째 든다(그 둘의 주인이 다르다). */
+  let compared = 0;
   for (const f of buildSkeleton().files) {
     if (f.path === 'tarot.json' || f.path === 'README.md') continue;
+    if (f.path === 'step.json') continue;                                // ★`0238` 소유
+    compared += 1;
     assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
   }
+  assert.ok(compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다');
+  const stepDisk = JSON.parse(readFileSync(join(DIR, 'step.json'), 'utf8'));
+  const stepMine = JSON.parse(buildSkeleton().files.find((f) => f.path === 'step.json').body);
+  assert.deepEqual(Object.keys(stepDisk).sort(), Object.keys(stepMine).sort(), '★걸음 키 공간이 움직였다');
   const mine = copy().byKey;                                  // ⓑ 62 — 이 자가 앉힌 자리
   const taken = new Set(order0236().byKey.keys());            // 0236 이 가져간 20(전부 `core`)
   const onDisk = JSON.parse(readFileSync(join(DIR, 'tarot.json'), 'utf8'));
