@@ -109,13 +109,31 @@ test('T9 ★후보를 **두 통으로** 가른다 — 사람은 새 꼴만 읽�
   for (const x of REGISTERED_SHAPES) assert.ok(x.why && x.shape.startsWith('…'), '등재에 사유·꼴이 없다');
 });
 
-test('T10 ★결정론 + **디스크가 이 자의 산출이다**(소유권이 `0236` 에서 넘어왔다)', () => {
+test('T10 ★결정론 + ★★**`0238` 이 앉힌 115 는 디스크에 그대로다**(소유권은 `0240` 으로 넘어갔다)', () => {
   const a = buildSeated().files.map((f) => `${f.path}\n${f.body}`).join(' ');
   const b = buildSeated().files.map((f) => `${f.path}\n${f.body}`).join(' ');
   assert.equal(a, b, '두 번 만들면 다른 바이트가 나온다');
+  /* ★★**주장을 넘겼다**(2026-09-14 · `0240` 조건 2·4-d) — 디스크의 `step.json` 은 이제
+   *   `0240-pack-seat` 가 만든다(뒤의 115 를 채웠다). ⛔**지우지 않는다**:
+   *   이 자가 여전히 들 수 있는 것은 ★**「내가 앉힌 115 자리는 안 움직였다」**이다.
+   *   나머지 파일은 아직 **이 자의 산출 그대로**라 바이트로 든다. */
+  let compared = 0;
   for (const f of SEAT.files) {
+    // ★`0240` 소유 — `step.json`(뒤의 115) · `README.md`(그 자가 다시 쓴다).
+    if (f.path === 'step.json' || f.path === 'README.md') continue;
     assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
+    compared += 1;
   }
+  assert.ok(compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다(소유를 다시 적어라)');
+  const mine = JSON.parse(SEAT.files.find((f) => f.path === 'step.json').body);
+  const onDisk = JSON.parse(readFileSync(join(DIR, 'step.json'), 'utf8'));
+  assert.deepEqual(Object.keys(onDisk).sort(), Object.keys(mine).sort(), '★걸음 키 공간이 움직였다');
+  let held = 0;
+  for (const s of SEAT.seated) {
+    assert.equal(onDisk[s.key], mine[s.key], `★\`0238\` 이 앉힌 자리가 움직였다 — ${s.key}`);
+    held += 1;
+  }
+  assert.equal(held, 115, `★들고 있는 자리가 115 가 아니다 — ${held}`);
 });
 
 test('T11 ★**모르면 던진다** — 없는 키 · 값 있는 자리는 안 앉힌다', () => {
