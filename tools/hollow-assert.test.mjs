@@ -228,15 +228,18 @@ test('HA11 ★★문자열 안의 단언은 **검출기 넷 모두** 안 센다 
   const quotedFrozen = ['const rows = census();', "const s = 'assert.equal(rows.length, 12);';"].join('\n');
   assert.equal(findFrozenCount(quotedFrozen, 'x').length, 0, '★인용된 단언을 진짜로 셌다');
 
-  /* ⓒ 닫힌 표본 — ★**닫힌 이름은 문자열 안이어야 정상**이다(무는 것은 `assert.` 쪽이다). */
-  const closed = `assert.equal(v['${CLOSED_NAMES[0]}'], '산출처');`;
+  /* ⓒ 닫힌 표본 — ★**닫힌 이름은 문자열 안이어야 정상**이다(무는 것은 `assert.` 쪽이다).
+   *   ⚠️★**템플릿 리터럴을 안 쓴다** — 따옴표 바로 뒤에 `${…}` 가 오면 `stripComments` 가
+   *   「문자열이 안 닫힌다」로 터진다(실측: 이 시험을 처음 쓴 판이 `qa` 의 `tests` 를 빨갛게 했다).
+   *   ★**도구가 읽는 파일에 글자를 넣을 때는 그 도구의 파서를 먼저 읽는다**(CLAUDE.md 규율 3). */
+  const closed = "assert.equal(v['" + CLOSED_NAMES[0] + "'], '산출처');";
   assert.equal(findClosedSample(closed, 'x').length, 1, '★닫힌 이름을 인자에서 찾는 것은 맞다');
-  assert.equal(findClosedSample(`const s = "${closed.replace(/"/g, "'")}";`, 'x').length, 0,
+  assert.equal(findClosedSample('const s = "' + closed.replace(/"/g, "'") + '";', 'x').length, 0,
     '★단언 전체가 인용된 줄을 진짜로 셌다');
 
   /* ⓓ 생애주기 — 등재 이름을 긍정형으로 든 단언. */
   const name = LIFECYCLE_NAMES[0].name;
-  assert.equal(findLifecycleBound(`assert.equal(${name}.length, 2);`, 'x').length, 1, '★진짜를 놓쳤다');
-  assert.equal(findLifecycleBound(`const s = 'assert.equal(${name}.length, 2);';`, 'x').length, 0,
+  assert.equal(findLifecycleBound('assert.equal(' + name + '.length, 2);', 'x').length, 1, '★진짜를 놓쳤다');
+  assert.equal(findLifecycleBound("const s = 'assert.equal(" + name + ".length, 2);';", 'x').length, 0,
     '★인용된 단언을 진짜로 셌다');
 });
