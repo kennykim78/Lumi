@@ -573,7 +573,12 @@ export function report(n = 4000) {
   L.push('| 무엇 | 수 | 어디서 |');
   L.push('|---|---|---|');
   L.push(`| **표 행(갈래)** | **${table.length}** | 09장 §2 열일곱 칸의 선언 합 **${declaredSum}** 과 **같다**(칸마다 검산) |`);
-  L.push(`| 슬롯(§2) | **${slots.length}** | 표에 실린 슬롯 **${inTable.size}** + 갈래 0 인 슬롯 **${zeroSlots.length}** |`);
+  /* ★**항등이 서야 한다** — 44 = 표에 실린 것 + 갈래 0 인 것 + **다른 축에서 세는 것**.
+   *   ⚠️첫 판은 앞의 둘만 적어 **43** 이 됐다(⛔합이 안 서는 값을 적지 않는다). */
+  const elsewhere = slots.filter((s) => !inTable.has(s) && !zeroSlots.includes(s));
+  L.push(`| 슬롯(§2) | **${slots.length}** | 표에 실린 것 **${inTable.size}** + 갈래 0 **${zeroSlots.length}**`
+    + ` + 다른 축에서 셈 **${elsewhere.length}**(${elsewhere.map((s) => `\`${s}\``).join(' ')} · §2-a 규약 4)`
+    + ` = **${inTable.size + zeroSlots.length + elsewhere.length}** |`);
   L.push(`| 걸음이 붙은 행 | **${table.length - unseated.length}** | R1/R2/R3/R4 · 적어도 한 면에서 |`);
   L.push(`| ★**걸음 미기재 행** | **${unseated.length}** | 어느 면에서도 09장이 걸음을 **말하지 않는다** |`);
   L.push(`| 면이 여럿인데 일부만 붙은 행 | **${partial.length}** | 한 면은 붙고 다른 면은 미기재 |`);
