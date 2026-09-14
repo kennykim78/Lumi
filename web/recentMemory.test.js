@@ -240,13 +240,53 @@ test('★승격 — W-B 회귀 0: recentTrend 미전달이면 기존 우선순�
 
 /* ── 비용 ──────────────────────────────────────────────────────────────── */
 
-test('비용 — 7일 재계산이 한 자리 ms 안(회귀 감시)', () => {
-  const user = userOf('1994-03-11');
-  const t0 = process.hrtime.bigint();
-  const N = 50;
-  for (let i = 0; i < N; i += 1) {
-    recentTrend({ user, date: DATE, todayScore: 70, pack: FORTUNE, situation: 'bored' });
+/**
+ * ★★**절대 ms 를 버렸다**(2026-09-14 · 지시 `0236` 조건 2-c).
+ *
+ * ⚠️**왜** — 옛 잠금은 「7일 재계산 < 9ms」였고, `0235` 의 전수에서 **21.7ms 로 빨개졌다**.
+ *   단독으로 다시 재면 6.2·11.7·7.2ms 로 **3/3 통과**였다 ⇒ 움직인 것은 **대상이 아니라 부하**다.
+ *   ★**「사람이 정상적으로 일할 때 넘는 수」는 잠금이 아니라 상태를 잠근 것**이다(`count-locks` 기준) —
+ *   시험을 더할수록 넘으니 그 수는 **우리가 일하는 것을 벌한다**.
+ *
+ * ★**대신 대조군 대비로 잰다** — 대조군은 이 함수가 **속으로 하는 일 그 자체**다
+ *   (같은 7일 · 같은 팩의 `generateDaily` 일곱 번). 둘을 **같은 판에서** 재므로 부하가 같이 실리고
+ *   **비율은 부하에 안 흔들린다**(실측: 절대값은 3배 움직여도 비율은 1.0~2.2 안).
+ *   그리고 **최솟값**을 쓴다 — 부하는 언제나 **느리게만** 만들기 때문이다.
+ *
+ * ★**무는 것을 먼저 보인다** — 창의 네 배로 만든 **가짜 느린 구현**을 같은 술어에 대면 **넘는다**(실측 3.5~7.1).
+ */
+const RATIO_MAX = 3;
+
+/** 같은 판에서 재고 **최솟값**을 쓴다(부하 잡음 제거). */
+function costOf(fn, n = 200, rounds = 5) {
+  for (let i = 0; i < 20; i += 1) fn();                     // 워밍업(JIT)
+  let best = Infinity;
+  for (let r = 0; r < rounds; r += 1) {
+    const t0 = process.hrtime.bigint();
+    for (let i = 0; i < n; i += 1) fn();
+    best = Math.min(best, Number(process.hrtime.bigint() - t0) / 1e6 / n);
   }
-  const ms = Number(process.hrtime.bigint() - t0) / 1e6 / N;
-  assert.ok(ms < 9, `7일 재계산 ${ms.toFixed(3)}ms — 한 자리 ms 를 넘었다`);
+  return best;
+}
+
+test('비용 — 7일 재계산이 **대조군(같은 7일 직접 계산) 대비** 안에 있다 ⛔절대 ms 안 쓴다', () => {
+  const user = userOf('1994-03-11');
+  const days = recentDates(DATE);
+  assert.equal(days.length, RECENT_WINDOW, '대조군이 창과 다른 날수를 돈다');
+
+  const baseline = () => { for (const d of days) generateDaily(user, d, FORTUNE, undefined, 'bored'); };
+  const subject = () => recentTrend({ user, date: DATE, todayScore: 70, pack: FORTUNE, situation: 'bored' });
+
+  const base = costOf(baseline);
+  const ratio = costOf(subject) / base;
+  assert.ok(ratio <= RATIO_MAX,
+    `재계산이 대조군의 ${ratio.toFixed(2)}배 — ${RATIO_MAX}배를 넘었다(같은 판에서 잰 비율이라 부하 탓이 아니다)`);
+  assert.ok(ratio > 0.2,
+    `재계산이 대조군의 ${ratio.toFixed(2)}배 — 너무 싸다. 일을 안 하고 있는지 본다(잣대가 공허해진다)`);
+
+  /* ★**양성 대조** — 느리게 만든 가짜는 **같은 술어에서 걸려야** 한다. 안 걸리면 이 잠금은 잣대가 아니다. */
+  const slow = () => { for (let i = 0; i < 4; i += 1) subject(); };
+  const slowRatio = costOf(slow, 60) / base;
+  assert.ok(slowRatio > RATIO_MAX,
+    `★느린 가짜(창의 4배)가 ${slowRatio.toFixed(2)}배로 안 걸렸다 — 문턱이 너무 헐겁다`);
 });

@@ -35,6 +35,18 @@ const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || `--$
 
 export const GATE = join(ROOT, '.claude', 'skills', 'lumi-qa', 'qa-gate.mjs');
 
+/**
+ * ★★**이 자의 수는 「옛 잣대」의 값이다**(지시 `0236` 조건 2-b · 감독 판정 `0236 §1-ⓑ`).
+ *
+ * ⛔**수도 잣대도 안 고친다** — 이 자는 **대조군**이다(`0199 §6`: 옛 측정기를 남겨야
+ *   「대상이 변했나 · 측정기가 변했나」를 가른다). ⚠️**그러나 「지금도 33 을 찍는다」가 인용되면 거짓이 된다**
+ *   — `0235` 가 그 33 중 **26 이 측정기의 두 결함**임을 밝혔다(한국어 어순 「라우트 13」처럼 **단위가 앞** ·
+ *   **자세히가 이름에 붙어 `detail` 이 빈 문자열**). ⇒ **자기가 무엇인지 스스로 말하게** 한다.
+ */
+export const STALE_NOTE = '⚠️★**이 수는 「옛 잣대」의 값입니다** — `수 + 단위` 한 어순만 보고 `자세히` 만 읽습니다. '
+  + '**지금 값은 `tools/measure/0234-gate-denominator.mjs` 가 냅니다**(어순 둘 · 이름+자세히). '
+  + '⛔여기 수를 **현재로 인용하지 마세요** — 이 자는 **대조군**으로 일부러 안 고쳤습니다(`0236 §1-ⓑ`).';
+
 /** ★`qa` 가 **불러오는 자**(import) — 그 자가 죽으면 게이트가 **통째로** 못 뜬다. */
 export function importedTools(src = readFileSync(GATE, 'utf8')) {
   const out = new Set();
@@ -168,6 +180,8 @@ if (isMain(import.meta.url)) {
   L.push('');
   L.push('> `node tools/measure/0232-gate-audit.mjs --qa=<qa 출력>` 이 만든 **생성물**입니다.');
   L.push('> ⛔**세기만 합니다** — 하나도 안 고쳤습니다(고칠지는 감독이 정합니다).');
+  L.push('>');
+  L.push(`> ${STALE_NOTE}`);
   L.push('');
   L.push('| 갈래 | 항목 |');
   L.push('|---|---|');
@@ -195,6 +209,8 @@ if (isMain(import.meta.url)) {
   mkdirSync(join(ROOT, '_workspace', '0232'), { recursive: true });
   writeFileSync(join(ROOT, '_workspace', '0232', 'gate-audit.md'), `${L.join('\n')}\n`, 'utf8');
 
+  console.log(STALE_NOTE.replace(/\*\*/g, ''));
+  console.log('');
   say('`qa` 항목', r.rows.length);
   for (const b of BUCKETS) say(`  ${b}`, by[b].length);
   console.log('');

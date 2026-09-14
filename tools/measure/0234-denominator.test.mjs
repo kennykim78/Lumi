@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { denominatorOf, parseGate } from './0232-gate-audit.mjs';
+import { denominatorOf, parseGate, STALE_NOTE } from './0232-gate-audit.mjs';
 import {
   denominatorWide, hasAnyCount, fullText, audit, report, VERDICT, BUCKETS, verifyVerdict, matchRows,
 } from './0234-gate-denominator.mjs';
@@ -83,6 +83,16 @@ test('D8 ⛔이 자는 **옛 자를 안 고친다** — 파일을 건드렸는�
   assert.ok(/import \{[^}]*denominatorOf[^}]*\} from '\.\/0232-gate-audit\.mjs'/.test(src),
     '★옛 자를 **불러서** 쓴다(베껴 쓰면 대조군이 아니다)');
   assert.ok(!/writeFileSync\([^)]*0232/.test(src), '⛔옛 자의 산출을 덮어쓴다');
+});
+
+test('D10 ★★옛 자가 **자기가 무엇인지 말한다**(`0236` 조건 2-b · 수는 그대로)', () => {
+  /* ★대조군은 남기되 **인용되면 거짓이 되는 상태**를 막는다 — 자기 입으로 「옛 잣대」라 적게 했다.
+   *   ⛔수·잣대는 안 건드렸다: 아래가 **옛 잣대 그대로인지**도 같이 든다(D2 와 같은 방향). */
+  assert.match(STALE_NOTE, /옛 잣대/, '★옛 자의 머리말이 사라졌다');
+  assert.match(STALE_NOTE, /0234-gate-denominator/, '★지금 값을 내는 자를 안 가리킨다');
+  const src = readFileSync(join(ROOT, 'tools', 'measure', '0232-gate-audit.mjs'), 'utf8');
+  assert.ok(src.includes('${STALE_NOTE}') || src.includes('STALE_NOTE'), '머리말이 산출에 안 실린다');
+  assert.equal(denominatorOf('라우트 13 · 하네스 6'), null, '★머리말을 달면서 잣대를 같이 고쳤다');
 });
 
 test('D9 ★산출이 「자2 의 수 = 그 항목의 분모」로 읽히지 않게 **경고를 달았다**', () => {

@@ -220,7 +220,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
    *   초록일 때 **수가 하나도 없었다** ⇒ 「모집단이 0 이라 통과한 것」인지 **원리적으로 못 물었다**
    *   (CLAUDE.md 상위 조항: 검사의 관측 대상이 재려는 것보다 좁으면 그 통과는 아무것도 보장하지 않는다).
    *   ⛔**0 이 답인 항목**(위반 0 · CRLF 0)은 **안 건드린다** — 그 0 은 분모가 아니라 결과다. */
-  let hexScanned = 0, engScanned = 0, dialogScanned = 0, screenScanned = 0, markupBlocks = 0;
+  let hexScanned = 0, engScanned = 0, dialogScanned = 0, screenScanned = 0, markupBlocks = 0, dataActSeen = 0;
   const alertBanFiles = [];
   // §A 전역금지 1칙: 네이티브 alert()/confirm()/prompt()(또는 window.*) 금지. `deferred.prompt()`(PWA
   //   설치 API·메서드 호출)는 lookbehind(?<![.\w]) 로 제외 — window. 접두 또는 무접두 호출만 위반.
@@ -284,6 +284,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       // data-act 키보드 어포던스 — 주석 제거본에서 스캔(설계 주석의 예시 마크업 오탐 방지).
       const base = nf.split("/").pop();
       for (const m of code.matchAll(DATA_ACT_RE)) {
+        dataActSeen += 1;
         const tag = m[1].toLowerCase();
         const attrs = m[2];
         const act = m[3];
@@ -319,11 +320,12 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     add(
       dataActNew.length ? "FAIL" : dataActLegacy.length ? "WARN" : "PASS",
       "data-act keyboard",
-      dataActNew.length
+      (dataActNew.length
         ? `${dataActNew.length} 신규 위반 — data-act 이 비-button/비-a 요소에(WCAG 2.1.1·4.1.2). <button type="button"> 로`
         : dataActLegacy.length
           ? `${dataActLegacy.length} 베이스라인 잔존(번다운 대상 · 신규는 FAIL)`
-          : "모든 data-act 요소가 키보드 도달 가능",
+          : "모든 data-act 요소가 키보드 도달 가능")
+      + ` (훑은 화면 모듈 ${screenScanned} · data-act 자리 ${dataActSeen})`,
       (dataActNew.length ? dataActNew : dataActLegacy).slice(0, 8).join(NEWLINE)
     );
     // 컴프 충실도 — 등록된 (미러 ↔ 바인드) 쌍에서 리터럴 선언 유실/이탈.
@@ -637,7 +639,11 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
         + `(${broken.slice(0, 4).map((r) => r.stem).join(" · ")}${broken.length > 4 ? " …" : ""})`
         + " · ⚠️ 이 수는 **언급 상한**이다(주석·건너뛰기 목록 포함) — 0 만이 강한 신호");
     } catch (e) { add("WARN", "ignore audit", `확인 불가: ${e.message}`); }
-    add(todos ? "WARN" : "PASS", "TODO/FIXME", todos ? `${todos} marker(s)` : "none");
+    /* ★모집단을 같이 찍는다(지시 `0236` 조건 2-a · ⓒ 통 넷).
+     *   ⚠️이 넷은 **결과 수만** 찍고 있었다 — 0 이 「깨끗해서 0」인지 「아무것도 안 훑어서 0」인지
+     *   **구별이 안 됐다**(`0235 §3-a` 의 ⓒ 통). ⇒ 훑은 대상 수를 붙인다. */
+    add(todos ? "WARN" : "PASS", "TODO/FIXME",
+      `${todos} marker(s) (훑은 파일 ${jsFiles.length})`);
   }
 }
 
@@ -677,13 +683,18 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
   else {
     const locales = readdirSync(cdir).filter((d) => statSync(join(cdir, d)).isDirectory());
     const koBad = [], stubOnly = [];
+    /* ★모집단(지시 `0236` 조건 2-a) — **몇 셀을 훑었나**. 등재 슬롯이 0 이면 이 검사는
+     *   아무것도 안 보고 초록이 된다(`ritual lint` 가 이미 그 사실을 자기 자세히에 적는다). */
+    let cellsSeen = 0, filesSeen = 0;
     const strip = (v) => String(v == null ? "" : v).replace(/\[VI-TODO\]/g, "").trim();
     for (const loc of locales) {
       for (const slot of L7_CONTENT_SLOTS) {
         const fp = join(cdir, loc, slot.file);
         if (!existsSync(fp)) continue;
         let data; try { data = JSON.parse(readFileSync(fp, "utf8")); } catch { continue; }
+        filesSeen += 1;
         for (const [path, value] of slot.pick(data)) {
+          cellsSeen += 1;
           if (typeof value !== "string" || !/\[VI-TODO\]/.test(value)) continue;
           const id = `${loc}/${slot.file}:${path}`;
           if (loc === "ko") koBad.push(id);
@@ -692,9 +703,10 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       }
     }
     add(koBad.length ? "FAIL" : stubOnly.length ? "WARN" : "PASS", "display stub",
-      koBad.length ? `${koBad.length} ko 표시 슬롯에 [VI-TODO]`
+      (koBad.length ? `${koBad.length} ko 표시 슬롯에 [VI-TODO]`
         : stubOnly.length ? `${stubOnly.length} 마커 단독 셀(표시 계층 가드 필요 · B8 대기열)`
-          : "표시 슬롯 마커 0",
+          : "표시 슬롯 마커 0")
+      + ` (훑은 셀 ${cellsSeen} · 파일 ${filesSeen} · 등재 슬롯 ${L7_CONTENT_SLOTS.length})`,
       (koBad.length ? koBad : stubOnly).slice(0, 8).join(NEWLINE));
   }
 }
@@ -942,11 +954,13 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const registered = (tok) => new RegExp(`(?:^|[^\\w-])${esc(tok)}(?![\\w-])`).test(drText);
     const orphans = [...codeTokens].filter(([tok]) => !registered(tok));
-    if (!codeTokens.size) add("PASS", "comp-pending", "no data-comp-pending markers");
+    /* ★모집단(지시 `0236` 조건 2-a) — 마커 0 이 「없어서 0」인지 「안 훑어서 0」인지 갈린다. */
+    const scope = ` (훑은 파일 ${jsFiles.length} · 요청서 ${drText.split("\n").length}줄)`;
+    if (!codeTokens.size) add("PASS", "comp-pending", `no data-comp-pending markers${scope}`);
     else if (orphans.length) add("FAIL", "comp-pending",
-      `${orphans.length} marker(s) missing design-requests.md request`,
+      `${orphans.length} marker(s) missing design-requests.md request${scope}`,
       orphans.map(([t, loc]) => `${t}  (${loc}) — add REQ token to .Lumi_doc/design-requests.md`).join("\n"));
-    else add("PASS", "comp-pending", `${codeTokens.size} marker(s) all registered (⊆ design-requests.md)`);
+    else add("PASS", "comp-pending", `${codeTokens.size} marker(s) all registered (⊆ design-requests.md)${scope}`);
   }
 }
 
