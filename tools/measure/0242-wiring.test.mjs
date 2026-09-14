@@ -1,0 +1,100 @@
+/**
+ * `0242` 조건 2 의 잠금 — ★**배선의 분모**(⛔짓지 않고 재기만 한 것).
+ *
+ * ⚠️이 시험들이 **보는 것**: 통이 **갈려 있나** · 합이 **닫히나** · **못 센 것을 적었나**.
+ *    **안 보는 것**: 그 배선이 **옳은가**(아직 없는 코드다) · 화면 렌더 · `vi`.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  oldStream, i18nBucket, codeBucket, screenSplit, contention, packKeys, declaredGap,
+  CONTRACT_TODO, UNMEASURED, PRODUCT_ROOTS,
+} from './0242-wiring-denominator.mjs';
+
+test('W1 ★2-a 통이 **갈려 있다** — 하나로 뭉치면 또 섞인다', () => {
+  const old = oldStream();
+  const i18n = i18nBucket();
+  const code = codeBucket();
+  assert.ok(old.files > 10, `옛 스트림 파일이 ${old.files} 뿐이다`);
+  assert.ok(old.inScope > 1000, `옛 스트림 자리가 ${old.inScope} 뿐이다 — 분모가 얇다`);
+  assert.ok(i18n.keys > 100, `i18n 키가 ${i18n.keys} 뿐이다`);
+  assert.ok(code.files > 50, `코드 파일이 ${code.files} 뿐이다`);
+  assert.ok(code.skipped > 0, '★미러·시험을 한 개도 안 뺐다 — 분모가 오염된다');
+  /* ★네 통이 **서로 다른 수**여야 갈라 센 뜻이 있다. */
+  const ns = [old.inScope, i18n.keys, code.literals, packKeys().length];
+  assert.equal(new Set(ns).size, 4, `★통의 수가 겹친다 — ${ns.join(' / ')}`);
+  assert.deepEqual([...PRODUCT_ROOTS].sort(), ['public', 'web'], '코드 통의 뿌리가 바뀌었다');
+});
+
+test('W2 ★★옛 스트림은 **베끼지 않고 그 자를 돌려서** 읽는다', () => {
+  const a = oldStream();
+  const b = oldStream();
+  /* ★결정론 — 두 번 돌려 같은 수(그 자가 산출을 바이트 동일로 낸다). */
+  assert.deepEqual(a.byVerdict, b.byVerdict, '두 번 돌리면 다른 수가 나온다');
+  assert.equal(a.rows, b.rows);
+  /* ★판정 넷이 **전부 값을 낸다** — 하나라도 0 이면 규칙표가 대상을 다 안 덮은 것이다. */
+  for (const v of ['A', 'B', 'C', 'D']) assert.ok((a.byVerdict[v] || 0) > 0, `★판정 ${v} 가 0 — 규칙표가 얇다`);
+  assert.equal(a.rows, a.inScope + (a.byVerdict.X || 0), '★대상 아님을 빼면 합이 안 맞는다');
+  assert.ok(a.slots.length > 5, `가리킨 슬롯이 ${a.slots.length} 뿐이다`);
+  for (const s of a.slots) assert.match(s, /^\{.+\}$/, `슬롯 꼴이 아니다 — ${s}`);
+});
+
+test('W3 ★★2-b 는 **장이 정한다** — N + M 이 416 으로 닫힌다', () => {
+  const ss = screenSplit();
+  assert.equal(ss.total, 416);
+  assert.equal(ss.N + ss.M, ss.total, `★N(${ss.N}) + M(${ss.M}) 이 416 이 아니다 — 통이 샌다`);
+  assert.ok(ss.N > 0 && ss.M > 0, '★한쪽이 0 — 갈라 센 뜻이 없다');
+  /* ★「✅ 슬롯이 산다」고 적힌 화면이 **0 이 아니어야** 이 축이 선다. */
+  assert.ok(ss.liveScreens.length >= 2, `★✅ 화면이 ${ss.liveScreens.length} — 이 축이 얇다`);
+  /* ★리포트·타로는 §2-b 에 **행이 없다** — 0 으로 안 뭉개고 갈라 센 것을 든다. */
+  assert.equal(ss.report, 36);
+  assert.equal(ss.tarot, 150);
+  assert.equal(ss.other, 0, `★분류 밖 키가 생겼다 — ${ss.other}`);
+});
+
+test('W4 ★★2-c 다투는 자리 — **슬롯 단위**로만 셌고 그 사실을 적었다', () => {
+  const c = contention();
+  assert.ok(c.keys > 0 && c.keys < 230, `다투는 키가 ${c.keys} — 0 이거나 전부면 잣대가 공허하다`);
+  assert.equal(c.keys + c.free, 230, '★다투는 것 + 안 다투는 것이 230 이 아니다');
+  assert.ok(c.oldCells > 1000, `옛 셀이 ${c.oldCells} 뿐이다 — 이 수가 배선의 크기다`);
+  /* ★★**걸음 표에 행이 없는 슬롯을 0 으로 뭉개지 않는다.** `{cardName}` 이 그 실물이고,
+   *   그 슬롯을 가리킨 옛 셀은 **`tarot.*` 키와 다툰다**(다른 통) — ⛔빼 버리면 그 셀들이 사라진다. */
+  assert.deepEqual(c.noStepRow, ['{cardName}'],
+    `★걸음 표에 행이 없는 슬롯이 바뀌었다 — ${c.noStepRow.join(' · ')}(읽고 등재해라)`);
+  assert.equal(c.tarotKeys, 150, '타로 키가 150 이 아니다');
+  /* ★**칸 단위는 못 센다** — 그 사실이 등재에 있어야 한다(안 적으면 0 으로 읽힌다). */
+  const cell = UNMEASURED.find((u) => u.id.includes('칸 단위'));
+  assert.ok(cell, '★「칸 단위로 못 센다」가 등재에 없다');
+  assert.ok(cell.next.length > 20, '★언제 세는지가 없다 — 그러면 영원히 안 센다');
+});
+
+test('W5 ★2-d·2-e — 목록만 냈고, **못 센 통을 적었다**', () => {
+  assert.ok(CONTRACT_TODO.length >= 2 && CONTRACT_TODO.length <= 12, `항목이 ${CONTRACT_TODO.length}`);
+  for (const t of CONTRACT_TODO) assert.ok(t.length > 20, `항목이 너무 짧다 — ${t}`);
+  assert.ok(UNMEASURED.length > 0, '★못 센 통이 0 — 「전부 셌다」는 거의 언제나 거짓이다');
+  for (const u of UNMEASURED) {
+    assert.ok(u.why.length > 30, `왜 못 셌는지가 없다 — ${u.id}`);
+    assert.ok(u.next.length > 10, `언제 세는지가 없다 — ${u.id}`);
+  }
+});
+
+test('W6 ★★선언(406)과 팩(416)이 다르다 — **수가 아니라 이름으로** 갈라 센다', () => {
+  const g = declaredGap();
+  assert.equal(g.pack, 416);
+  assert.notEqual(g.declared, g.pack, '★선언과 팩이 같아졌다 — 그러면 이 축을 내려라');
+  /* ★★**수 차이(10)만 보면 「10 개가 더 있다」로 읽힌다** — 실제로는 **이름이 다르다**. */
+  assert.ok(g.packOnly.length > 10, `팩에만 있는 키가 ${g.packOnly.length} — 수 차이보다 커야 「이름이 다르다」가 선다`);
+  assert.ok(g.declaredOnly.length > 10, `선언에만 있는 키가 ${g.declaredOnly.length}`);
+  assert.equal(g.packOnly.length - g.declaredOnly.length, g.pack - g.declared,
+    '★두 방향의 차이가 수 차이와 안 맞는다');
+  /* ★★**갈린 것은 「수」가 아니라 「이름 꼴」이다** — `report` 는 **수가 같은데**(21 ↔ 21) 이름이 다르고
+   *   (`r_final.align` ↔ `r_final.1`), `tarot` 는 **수까지** 다르다(80 ↔ 70).
+   *   ⛔「10 개가 더 있다」로 읽으면 **91 개가 이름만 다른 사실**이 사라진다. */
+  const pre = (ks) => ks.reduce((b, k) => { const p = k.split('.')[0]; b[p] = (b[p] || 0) + 1; return b; }, {});
+  const packBy = pre(g.packOnly);
+  const declBy = pre(g.declaredOnly);
+  assert.deepEqual(Object.keys(packBy).sort(), ['report', 'tarot'], '★타로·리포트 밖에서도 갈렸다 — 더 큰 일이다');
+  assert.deepEqual(Object.keys(declBy).sort(), ['report', 'tarot']);
+  assert.equal(packBy.report, declBy.report, '★리포트는 수가 같고 **이름만** 달라야 한다');
+  assert.notEqual(packBy.tarot, declBy.tarot, '★타로는 수까지 다른 자리다');
+});
