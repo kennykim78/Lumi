@@ -23,6 +23,15 @@ import { isMain } from '../_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 
+/**
+ * ★★**다시 열릴 조건**(`0242` 조건 3-a) — 이 자는 지금 **분모 0** 이라 답을 못 낸다.
+ *   ⇒ **배선 합이 0 에서 움직이는 순간** 이 자가 답을 낼 수 있다 — 그 사실을 **머리에 찍는다**.
+ *   ⛔조용히 0 을 내고 끝내면 **다음 사람이 「없다」로 읽는다**.
+ */
+export const REOPEN_WHEN = '★**배선 합이 0 에서 움직이면 이 자가 답을 낼 수 있다** — '
+  + '그때 「`{score}` 가 **그 면의 합류 걸음 뒤**에 그려지나」를 판정한다(감독이 09장에 적은 문장 · `0240 §1-ⓒ`). '
+  + '⛔합류가 **아닌** 걸음에 그리면 **장이 아니라 코드가 맞다**.';
+
 /** 제품 코드 — ⛔도구·시험은 뺀다(그건 제품이 아니다 · 뺀 것을 적는다). */
 export const RENDER_ROOTS = Object.freeze(['web', 'engine', 'api', 'public']);
 
@@ -148,7 +157,7 @@ export function report(m = measure()) {
   if (m.wired === 0) {
     L.push('⇒ ★★**반증 기회가 원리적으로 없다.** 09장 걸음 팩은 **아직 제품에 안 붙었다**(13장 배선 전).');
     L.push('⛔**그러므로 「합류 걸음 뒤가 맞다」도 말할 수 없다** — 이 회차가 낸 것은 **0 이 아니라 「못 봤다」**다.');
-    L.push('★**다시 열릴 조건은 살아 있다**: 배선이 붙는 회차가 이 자를 다시 돌리면 그때 답이 나온다.');
+    L.push(`★**다시 열릴 조건은 살아 있다** — ${REOPEN_WHEN}`);
   } else {
     L.push('⇒ ★**배선이 있다** — 아래 자리를 읽고 **합류 걸음 뒤인지** 판정해야 한다.');
     for (const h of [...m.packRead, ...m.stepRead, ...m.slotRead]) L.push(`- \`${h.file}:${h.line}\` — ${h.text}`);
@@ -190,8 +199,13 @@ if (isMain(import.meta.url)) {
   if (m.wired === 0) {
     console.log('⇒ ★★**반증 기회가 원리적으로 없다** — 걸음 팩이 아직 제품에 안 붙었다(13장 배선 전).');
     console.log('   ⛔**0 이 아니라 「못 봤다」다** — 「합류 걸음 뒤가 맞다」도 이 회차는 못 말한다.');
+    console.log(`   ★★**다시 열릴 조건**: ${REOPEN_WHEN}`);
   } else {
-    console.log('⇒ ★배선이 있다 — 자리를 읽어 판정해라.');
+    console.log('');
+    console.log('  ⚠️★★★**배선이 0 에서 움직였다 — 반증 기회가 열렸다.**');
+    console.log(`  ${REOPEN_WHEN}`);
+    console.log('  ⇒ ★**아래 자리를 읽고 「그 면의 합류 걸음 뒤」가 맞는지 판정해라**(09장 §2-a 규약 8 · 감독 `0240 §1-ⓒ`).');
+    for (const h of [...m.packRead, ...m.stepRead, ...m.slotRead]) console.log(`     · ${h.file}:${h.line}  ${h.text.slice(0, 110)}`);
   }
   console.log('');
   say('옛 스트림(숫자 점수) 호출', `${m.legacy.length}  ⚠️**같은 것이 아니다**(09장 슬롯은 낱말 배지다)`);

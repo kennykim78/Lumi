@@ -31,6 +31,14 @@ export const LENS_NOTE = Object.freeze({
     + '어느 렌즈가 무엇이든 **밴드만으로 성립한다**.',
   retireWhen: '★**렌즈 셋의 이름이 09장에 적히면** 이 등재를 내리고 그 **30 을 다시 쓸 후보**로 올린다.',
   count: 30,
+  /* ★등재가 하나 늘었다(2026-09-14 · `0242` 조건 3-b) — ⛔늘어난 것 자체는 결함이 아니고 **보이게** 둔다. */
+  alsoRewrite: Object.freeze({
+    n: 22,
+    slot: '{q3}',
+    why: '★`0242` 가 이 질문을 고쳤다(`#214` 와 **글자가 같았다**). '
+      + '그 자리도 **보드 렌즈 셋 중 하나**라 ⇒ ★**렌즈 이름이 정해지면 「다시 쓸 후보」에 이것도 든다**. '
+      + '⛔30 에 **더해서 31 이 아니다** — 30 은 `{signal}`·`{interp}` 이고 이것은 **질문**이다(다른 통).',
+  }),
 });
 
 /**
@@ -62,6 +70,7 @@ export function report(m = measure()) {
   L.push(`- **그래서** — ${LENS_NOTE.soWhat}`);
   L.push(`- **내려갈 때** — ${LENS_NOTE.retireWhen}`);
   L.push(`- **묶인 문구** — **${LENS_NOTE.count}**(\`{signal}\` 15 + \`{interp}\` 15)`);
+  L.push(`- ★**같이 다시 쓸 자리 하나 더** — \`#${LENS_NOTE.alsoRewrite.n}\` \`${LENS_NOTE.alsoRewrite.slot}\`: ${LENS_NOTE.alsoRewrite.why}`);
   L.push('');
   L.push('## ★말이 아니라 값으로 — 09장을 다시 읽었다');
   L.push('');
@@ -103,7 +112,7 @@ if (isMain(import.meta.url)) {
   say('  그중 보드 맥락', m.board);
   say('★이름을 주는 줄', `${m.named.length}  (0 이라야 이 등재가 산다)`);
   say('대조 — 이름을 주는 보드 슬롯 줄', `${m.namesElsewhere}  (0 이면 「이 장이 원래 이름을 안 쓴다」가 된다)`);
-  say('묶인 문구', LENS_NOTE.count);
+  say('묶인 문구', `${LENS_NOTE.count}  (+ 같이 다시 쓸 질문 1 — #${LENS_NOTE.alsoRewrite.n} \`${LENS_NOTE.alsoRewrite.slot}\`)`);
   say('산출', '_workspace/0240/lens-note.md');
   console.log('');
   console.log('PASS');

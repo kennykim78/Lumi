@@ -6,9 +6,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { measure as renderMeasure, SLOT_EXCLUDED, RENDER_ROOTS } from './0240-score-render.mjs';
+import { measure as renderMeasure, SLOT_EXCLUDED, RENDER_ROOTS, REOPEN_WHEN } from './0240-score-render.mjs';
 import { measure as lensMeasure, LENS_NOTE } from './0240-lens-note.mjs';
-import { sweep as shapeSweep, shapeRe, PLACE_WORDS, GRAMMAR_EXCLUDED, SCOPES } from './0240-count-shape.mjs';
+import { sweep as shapeSweep, shapeRe, PLACE_WORDS, GRAMMAR_EXCLUDED, SCOPES, BASELINE } from './0240-count-shape.mjs';
 import { BANNED_COUNT_PHRASE } from './0234-step-material.mjs';
 
 test('N1 ★★3-a — **반증 기회가 없다**는 것을 분모와 함께 든다(⛔0 으로 안 적는다)', () => {
@@ -80,4 +80,38 @@ test('N6 ★3-c 는 **통을 갈라서** 센다 — 감독 문서는 불변이�
   /* ★★「합 하나」로 답하지 않는다 — 고칠 수 있는 통과 불변 통이 **다른 수**여야 한다. */
   assert.notEqual(docs.cand.length, 0);
   assert.ok(rows.reduce((n, r) => n + r.talking, 0) > 0, '★「말하는 줄」을 한 번도 안 뺐다 — 그 축이 공허하다');
+});
+
+/* ══ `0242` 조건 3 — 등재 둘을 **산 채로** 둔다 ═══════════════════════════ */
+
+test('N7 ★★3-a — **배선이 붙으면 스스로 시끄러워진다**(⛔조용한 0 으로 안 끝난다)', () => {
+  const m = renderMeasure();
+  assert.ok(REOPEN_WHEN.length > 60, '★다시 열릴 조건이 한 줄도 없다 — 그러면 다음 사람이 0 을 「없다」로 읽는다');
+  assert.match(REOPEN_WHEN, /배선 합이 0 에서 움직이면/, '★조건이 **무엇이 움직이면**인지를 안 말한다');
+  assert.match(REOPEN_WHEN, /합류/, '★무엇을 판정하는지가 없다');
+  /* ★지금은 0 이고, 0 인 동안에도 **그 문장이 출력에 실린다**(등재가 산다). */
+  assert.equal(m.wired, 0, '★배선이 생겼다 — 그러면 이 자를 돌려 판정해라(그것이 이 등재의 목적이다)');
+});
+
+test('N8 ★3-b — 렌즈 등재에 **`#22` 가 들었다**(⛔30 에 더하지 않는다 · 다른 통이다)', () => {
+  assert.ok(LENS_NOTE.alsoRewrite, '★`0242` 가 고친 `#22` 가 등재에 없다');
+  assert.equal(LENS_NOTE.alsoRewrite.n, 22);
+  assert.equal(LENS_NOTE.alsoRewrite.slot, '{q3}');
+  assert.equal(LENS_NOTE.count, 30, '★30 에 더해서 31 로 만들었다 — 질문은 **다른 통**이다');
+  assert.match(LENS_NOTE.alsoRewrite.why, /다른 통/, '★왜 30 에 안 더하는지가 없다');
+  /* ★등재가 **허공을 안 가리킨다** — 렌즈 이름은 여전히 09장에 없다. */
+  assert.equal(lensMeasure().named.length, 0, '★렌즈 이름이 생겼다 — 그러면 이 등재를 내리고 31 을 다시 써라');
+});
+
+test('N9 ★3-c — **번다운 기준선**이 잣대 판과 함께 남는다', () => {
+  assert.equal(BASELINE.round, '0241');
+  assert.ok(BASELINE.total > 0 && BASELINE.fixable > 0, '기준선이 0');
+  assert.ok(BASELINE.fixable < BASELINE.total, '★고칠 수 있는 통이 합과 같다 — 불변 통을 안 뺀 것이다');
+  /* ★★**잣대 판을 같이 적는다** — 판이 다르면 두 수를 못 견준다(`0241` 이 60→151→118 로 움직였다). */
+  assert.ok(BASELINE.ruler.length > 0, '★잣대 판이 없다 — 그러면 다음 회차가 다른 자의 수와 견준다');
+  assert.match(BASELINE.note, /줄어드는지만/, '★늘어나면 빨개지는 것으로 오독될 수 있다 — 그 사실을 적어라');
+  /* ★지금 수가 기준선과 **견줄 수 있게** 나온다(둘 다 같은 판). */
+  const rows = shapeSweep();
+  const fixable = rows.filter((r) => r.id !== '감독 문서').reduce((n, r) => n + r.cand.length, 0);
+  assert.ok(fixable > 0, '후보가 0 — 견줄 것이 없다');
 });

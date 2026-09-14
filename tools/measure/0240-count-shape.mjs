@@ -27,6 +27,19 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 /** ★**자리 이름** — 이 말들 뒤에 「수」가 붙으면 후보다. ⛔목록이 정본이고, 넓히면 여기서 넓힌다. */
 export const PLACE_WORDS = Object.freeze(['슬롯', '자리', '칸', '화면', '면', '행', '열', '블록', '층']);
 
+/**
+ * ★★**번다운 기준선**(`0242` 조건 3-c) — ⛔이번에 **안 고친다**. 대신 **그 수가 줄어드는지**만 본다.
+ *   ⚠️★**자가 바뀌면 이 수와 못 견준다** — 그래서 **잣대 판**을 같이 적는다
+ *   (`0241` 이 60 → 151 → 118 로 **두 번 움직였다** · 대상이 아니라 **측정기**가 바뀐 것).
+ */
+export const BASELINE = Object.freeze({
+  round: '0241',
+  ruler: 'v3',                       // 조사 꼴 + 문법 오탐 셋(앞말 붙음 · 열 수 있다 · 네 자리 수)
+  total: 118,
+  fixable: 69,                       // 감독 문서(불변)를 뺀 통
+  note: '★**줄어드는지만** 본다 — ⛔늘어난다고 게이트가 빨개지지 않는다(후보이지 결함이 아니다).',
+});
+
 /** 훑는 곳 — ★**통을 갈라서** 센다(코드가 가진 곳 ↔ 읽힌 문서). */
 export const SCOPES = Object.freeze([
   Object.freeze({ id: '코드', roots: ['tools', '.claude'], exts: /\.(mjs|js|md)$/ }),
@@ -152,6 +165,19 @@ export function report(rows = sweep()) {
   L.push('');
   L.push('⚠️★**「말하는 줄」을 뺐다** — 이 꼴을 **설명하는 줄**은 후보가 아니다. 뺀 수를 위에 적었다.');
   L.push('');
+  const fixable = rows.filter((r) => r.id !== '감독 문서').reduce((n, r) => n + r.cand.length, 0);
+  L.push('### ★번다운 — **줄어드는지만** 본다');
+  L.push('');
+  L.push('| 회차 | 잣대 판 | 합 | 고칠 수 있는 통 |');
+  L.push('|---|---|---|---|');
+  L.push(`| \`${BASELINE.round}\`(기준선) | \`${BASELINE.ruler}\` | ${BASELINE.total} | ${BASELINE.fixable} |`);
+  L.push(`| **지금** | \`${BASELINE.ruler}\` | **${total}** | ★**${fixable}** |`);
+  L.push(`| 움직임 | | ${total - BASELINE.total >= 0 ? '+' : ''}${total - BASELINE.total} | ${fixable - BASELINE.fixable >= 0 ? '+' : ''}${fixable - BASELINE.fixable} |`);
+  L.push('');
+  L.push(`${BASELINE.note}`);
+  L.push('⚠️★**잣대 판이 다르면 이 표는 못 읽는다** — `0241` 에서 자가 **두 번 움직였고**(60 → 151 → 118)');
+  L.push('그건 **대상이 아니라 측정기가 바뀐 것**이었다. 판이 바뀌면 **기준선도 같이 옮겨 적어라**.');
+  L.push('');
   L.push('### ★문법 오탐 — ⛔조용히 좁히지 않고 **사유와 수**로 적는다');
   L.push('');
   L.push('| 꼴 | 왜 자리 이름이 아닌가 | 뺀 수 |');
@@ -193,7 +219,10 @@ if (isMain(import.meta.url)) {
   console.log('');
   for (const r of rows) say(`${r.id} (파일 ${r.files})`, `후보 ${r.cand.length} · 말하는 줄 ${r.talking}`);
   say('★합', total);
-  say('  그중 고칠 수 있는 통', `${rows.filter((r) => r.id !== '감독 문서').reduce((n, r) => n + r.cand.length, 0)}  (감독 문서는 **불변**)`);
+  const fixable = rows.filter((r) => r.id !== '감독 문서').reduce((n, r) => n + r.cand.length, 0);
+  say('  그중 고칠 수 있는 통', `${fixable}  (감독 문서는 **불변**)`);
+  say(`★번다운(기준선 \`${BASELINE.round}\` · 판 ${BASELINE.ruler})`,
+    `합 ${BASELINE.total} → ${total} · 고칠 수 있는 통 ${BASELINE.fixable} → ${fixable}`);
   for (const g of GRAMMAR_EXCLUDED) {
     say(`  문법 오탐 뺌 — ${g.id}`, rows.reduce((a, r) => a + (r.grammar[g.id] || 0), 0));
   }
