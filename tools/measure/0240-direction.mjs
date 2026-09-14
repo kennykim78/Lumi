@@ -202,11 +202,11 @@ export function sweep(n = 240) {
  */
 export const SITES = Object.freeze([
   Object.freeze({
-    id: '07장 §1 구조',
+    id: '07장 §1-b(정본)',
     file: '.Lumi_doc/spec-v2/07-interaction-model.md',
-    needle: '★비대칭 — A 가 B 에게 주는 것과 반대가 다르다',
-    says: '나→상대',
-    note: '★`aToB` 를 **A 가 주는 것**으로 읽는다',
+    needle: '`natal.aToB` 는 A 의 자(용신·희신)로 B 의 재료를 재어',
+    says: '상대→나',
+    note: '★**감독이 `0242` 에서 신설했다** — 옛 §1 산문(「A 가 B 에게 **주는 것**」)이 **틀린 문장**이었고 §4 규칙이 정본이었다',
   }),
   Object.freeze({
     id: '07장 §4 미지',
@@ -218,9 +218,10 @@ export const SITES = Object.freeze([
   Object.freeze({
     id: '08장 §T4',
     file: '.Lumi_doc/spec-v2/08-tarot-situation-model.md',
-    needle: 'A 가 B 에게 · B 가 A 에게 — **07장 `directional` 과 같은 방향 축**',
-    says: '나→상대',
-    note: '⚠️타로 자리 이름을 **07장 축에 묶는다** — 그래서 이 줄이 방향을 주장한다',
+    needle: '`aToB` = B → A · `bToA` = A → B',
+    says: '상대→나',
+    note: '⚠️타로 자리 이름을 **07장 축에 묶는다** — `0242` 에서 감독이 §1-b 를 따라 고쳤고 '
+      + '★**「타로에는 방향을 내는 계산이 없다」**를 같은 칸에 박았다',
   }),
   Object.freeze({
     id: '09장 §1',
@@ -230,11 +231,26 @@ export const SITES = Object.freeze([
     note: '계산과 같다',
   }),
   Object.freeze({
-    id: '`0238` `{position}` 라벨',
+    id: '`{position}` 라벨(aToB 자리)',
     file: 'content/ko/_v2/step.json',
-    needle: '내가 그 사람에게',
-    says: '나→상대',
-    note: '★`step.position-cardName.4`(= `aToB` 자리) — 발주 `0238` 이 앉혔다',
+    /* ★★**니들이 아니라 키로 묻는다** — 옛 글자(「내가 그 사람에게」)는 이제 **`bToA` 자리에 산다**.
+     *   문자열로 찾으면 **두 자리를 못 가른다**(찾기는 성공하고 뜻이 틀린다 · 그 부류다). */
+    jsonKey: 'step.position-cardName.4',
+    says: '상대→나',
+    note: '★`0242` 가 뒤집었다 — `0238` 라벨은 **틀린 07장 §1 을 따라간 08장 §T4** 를 따라간 것이라 거꾸로 앉아 있었다',
+  }),
+]);
+
+/**
+ * ★**정정 확인** — 옛 주장이 **사라졌는지**까지 본다. ⛔「새 글자가 있다」와 「옛 글자가 없다」는 다른 물음이다
+ *   (둘 다 안 물으면 **정정**과 **덧붙임**을 못 가른다).
+ */
+export const RETIRED_CLAIMS = Object.freeze([
+  Object.freeze({
+    id: '07장 §1 옛 산문',
+    file: '.Lumi_doc/spec-v2/07-interaction-model.md',
+    needle: '★비대칭 — A 가 B 에게 주는 것과 반대가 다르다',
+    why: '★**틀린 문장이었다** — `0242` 에서 감독이 정정했고, 그 자리는 이제 **§1-b 를 가리킨다**',
   }),
 ]);
 
@@ -242,8 +258,27 @@ export const SITES = Object.freeze([
 export function siteCheck(sites = SITES) {
   return sites.map((s) => {
     const body = readFileSync(s.file, 'utf8');
+    /* ★JSON 자리는 **키로** 묻는다 — 같은 글자가 이웃 자리로 옮겨 가도 안 속는다. */
+    if (s.jsonKey) {
+      const obj = JSON.parse(body);
+      const has = Object.prototype.hasOwnProperty.call(obj, s.jsonKey);
+      const value = has ? obj[s.jsonKey] : null;
+      /* ★★**방향을 등재에서 안 읽고 값에서 읽는다** — 라벨이 바뀌면 이 자리의 판정도 **따라 바뀌어야** 한다.
+       *   ⛔`says` 를 손으로 박아 두면 팩을 도로 뒤집어도 **초록인 채**로 남는다(사본이 썩는다). */
+      const says = value === '그 사람이 나에게' ? '상대→나' : (value === '내가 그 사람에게' ? '나→상대' : null);
+      return { ...s, found: has && says !== null, line: has ? s.jsonKey : null, value, says: says || s.says };
+    }
     const idx = body.split('\n').findIndex((l) => l.includes(s.needle));
     return { ...s, found: idx >= 0, line: idx >= 0 ? idx + 1 : null };
+  });
+}
+
+/** 물러난 주장이 **정말 사라졌나** — 남아 있으면 「정정」이 아니라 「덧붙임」이다. */
+export function retiredCheck(claims = RETIRED_CLAIMS) {
+  return claims.map((c) => {
+    const body = readFileSync(c.file, 'utf8');
+    const idx = body.split('\n').findIndex((l) => l.includes(c.needle));
+    return { ...c, gone: idx < 0, line: idx >= 0 ? idx + 1 : null };
   });
 }
 
@@ -313,6 +348,13 @@ export function report() {
   L.push('');
   L.push(`★**어긋난 자리 ${m.off.length}** / 훑은 자리 ${m.total}(같다 ${m.same.length} · 못 찾음 ${m.missing.length}).`);
   L.push('');
+  const rc = retiredCheck();
+  L.push('### ★물러난 주장 — **사라졌나**(「정정」과 「덧붙임」은 다르다)');
+  L.push('');
+  L.push('| 무엇 | 사라졌나 | 왜 물러났나 |');
+  L.push('|---|---|---|');
+  for (const c of rc) L.push(`| ${c.id} | ${c.gone ? '★**사라졌다**' : `⛔**아직 ${c.line} 줄에 있다**`} | ${c.why} |`);
+  L.push('');
   for (const s of sites) L.push(`- **${s.id}** — ${s.note}`);
   L.push('');
   L.push('## ⚠️안 본 것');
@@ -348,6 +390,9 @@ if (isMain(import.meta.url)) {
   console.log('');
   say('★판정(1-c)', `**${v.word}**`);
   say('★어긋난 자리(1-b)', `${m.off.length} / ${m.total}  (${m.off.map((s) => s.id).join(' · ') || '없음'})`);
+  const rc = retiredCheck();
+  say('★물러난 주장이 사라졌나', `${rc.filter((c) => c.gone).length} / ${rc.length}  (남아 있으면 「정정」이 아니라 「덧붙임」이다)`);
+  for (const c of rc.filter((c) => !c.gone)) console.log(`   ⛔아직 있다 — ${c.file}:${c.line} ${c.id}`);
   say('  같다', `${m.same.length}  (${m.same.map((s) => s.id).join(' · ') || '없음'})`);
   say('  못 찾음', m.missing.length);
   say('산출', '_workspace/0240/direction.md');

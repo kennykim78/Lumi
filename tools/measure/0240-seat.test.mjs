@@ -14,6 +14,7 @@ import { copy, copyTables, setCheck, thisRound, stepKeys, seatPlan, dupOf, KINDS
 import { buildSeated, seatStep, DIR } from './0240-pack-seat.mjs';
 import { report as voiceReport, ASK_EXEMPT, RULED_KINDS } from './0240-voice.mjs';
 import { verdict } from './0240-direction.mjs';
+import { patchRows } from './0242-pack-patch.mjs';
 import { sentences, hasPredicate } from './0234-core-voice.mjs';
 import { markupIn } from './0222-order-copy.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
@@ -141,16 +142,33 @@ test('U9 ★후보 두 통 — 새 꼴은 **전부 배지**이고, 그 사실을
   assert.equal(v.fresh.length, v.byKind[BADGE].length, '배지 다섯이 전부 후보가 아니다');
 });
 
-test('U10 ★결정론 + **디스크가 이 자의 산출이다**(소유권이 `0238` 에서 넘어왔다)', () => {
+test('U10 ★결정론 + ★★**`0240` 이 앉힌 115 중 114 는 디스크에 그대로다**(소유권은 `0242` 로 넘어갔다)', () => {
   const a = buildSeated().files.map((f) => `${f.path}\n${f.body}`).join(' ');
   const b = buildSeated().files.map((f) => `${f.path}\n${f.body}`).join(' ');
   assert.equal(a, b, '두 번 만들면 다른 바이트가 나온다');
+  /* ★★**주장을 넘겼다**(2026-09-14 · `0242` 조건 1-a·4-c) — 그 회차가 내 115 중 **하나**(`#22` `{q3}`)를
+   *   갈아 끼웠고 `README.md` 도 다시 쓴다. ⛔**지우지 않는다**: 내가 드는 것은
+   *   ★**「내가 앉힌 나머지는 안 움직였다」**이고, 등재는 **발주 파싱에서** 온다(사본이 안 썩게). */
   let compared = 0;
   for (const f of SEAT.files) {
+    if (f.path === 'step.json' || f.path === 'README.md') continue;     // ★`0242` 소유
     assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
     compared += 1;
   }
   assert.ok(compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다(소유를 다시 적어라)');
+  const mine = JSON.parse(SEAT.files.find((f) => f.path === 'step.json').body);
+  const onDisk = JSON.parse(readFileSync(join(DIR, 'step.json'), 'utf8'));
+  assert.deepEqual(Object.keys(onDisk).sort(), Object.keys(mine).sort(), '★걸음 키 공간이 움직였다');
+  const patched = new Set(patchRows().map((r) => stepKeys()[r.n - 1]));
+  let held = 0;
+  let handed = 0;
+  for (const s of SEAT.seated) {
+    if (patched.has(s.key)) { handed += 1; continue; }
+    assert.equal(onDisk[s.key], mine[s.key], `★\`0240\` 이 앉힌 자리가 움직였다 — ${s.key}`);
+    held += 1;
+  }
+  assert.equal(handed, 1, `★\`0242\` 에 넘긴 자리가 1 이 아니다 — ${handed}`);
+  assert.equal(held, 114, `★들고 있는 자리가 114 가 아니다 — ${held}`);
 });
 
 test('U11 ★**모르면 던진다** — 없는 키 · 값 있는 자리 · 수가 안 맞으면', () => {

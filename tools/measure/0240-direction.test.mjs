@@ -10,7 +10,12 @@ import { sajuProfile, STEM_EL } from '../../engine/saju.js';
 import { strengthOf } from '../../engine/strength.js';
 import { judge } from '../../engine/yongshin.js';
 import { relationJudgment } from '../../engine/relation-judgment.js';
-import { facts, verdict, sweep, siteCheck, mismatches, SITES, SAMPLE } from './0240-direction.mjs';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+import { facts, verdict, sweep, siteCheck, mismatches, retiredCheck, SITES, SAMPLE } from './0240-direction.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 
 test('D1 ★표본이 비대칭이다 — 기둥 수가 같으면 분모 잣대가 **원리적으로 못 본다**', () => {
   const f = facts();
@@ -70,17 +75,42 @@ test('D5 ★전수가 **틀린 주장은 문다** — 뮤테이션 대조(분모
   assert.equal(wouldFail, opened, '★틀린 주장이 한 판도 안 걸렸다 — 그러면 참인 주장도 안 걸린다');
 });
 
-test('D6 ★글자 다섯 자리를 **다시 찾아서** 센다 — 어긋난 자리 3', () => {
+test('D6 ★글자 다섯 자리를 **다시 찾아서** 센다 — ★★어긋난 자리 **0**', () => {
   const sites = siteCheck();
   assert.equal(sites.length, 5);
   for (const s of sites) assert.ok(s.found, `★글자를 못 찾았다 — ${s.id}(줄이 밀렸거나 글자가 바뀌었다)`);
   const m = mismatches('상대→나', sites);
-  assert.equal(m.off.length, 3, `어긋난 자리가 3 이 아니다 — ${m.off.map((s) => s.id).join(' · ')}`);
-  assert.deepEqual(m.off.map((s) => s.id).sort(),
-    ['07장 §1 구조', '08장 §T4', '`0238` `{position}` 라벨'].sort());
-  assert.deepEqual(m.same.map((s) => s.id).sort(), ['07장 §4 미지', '09장 §1'].sort());
-  /* ★**07장 안에서 두 줄이 갈린다** — 발주가 지목한 「세 곳」보다 하나 많다(상수 ①). */
+  /* ★★**`0240` 에서는 3 이었다**(07장 §1 산문 · 08장 §T4 · `{position}` 라벨).
+   *   `0242` 에서 **감독이 셋을 다 고쳤고**(장 둘은 감독이 · 라벨은 이 회차 코드가) ⇒ **0** 이다.
+   *   ⛔**대상이 바뀐 것이지 잣대가 바뀐 것이 아니다** — 잣대(계산 넷)는 `D2` 가 그대로 든다. */
+  assert.equal(m.off.length, 0, `★어긋난 자리가 남았다 — ${m.off.map((s) => `${s.id}(${s.says})`).join(' · ')}`);
+  assert.equal(m.same.length, 5);
+  /* ★07장은 **두 자리**로 남는다 — 이제 **둘 다 같은 방향**이어야 한다(산문이 규칙을 따라왔다). */
   const ch07 = SITES.filter((s) => s.file.includes('07-interaction-model'));
   assert.equal(ch07.length, 2);
-  assert.notEqual(ch07[0].says, ch07[1].says, '★07장 두 줄이 같은 방향이면 이 발견이 없던 것이 된다');
+  assert.equal(ch07[0].says, ch07[1].says, '★07장 두 줄이 또 갈렸다');
+});
+
+test('D7 ★★「정정」과 「덧붙임」을 가른다 — 물러난 옛 주장이 **사라졌다**', () => {
+  const rc = retiredCheck();
+  assert.ok(rc.length > 0, '★물러난 주장이 0 — 이 축이 공허하다');
+  for (const c of rc) {
+    assert.equal(c.gone, true, `★옛 주장이 아직 산다 — ${c.file}:${c.line} ${c.id}(그러면 정정이 아니라 덧붙임이다)`);
+    assert.ok(c.why.length > 20, `사유가 없다 — ${c.id}`);
+  }
+  /* ★뮤테이션 — 있는 글자를 물으면 **안 사라졌다**고 말해야 한다(자가 죽지 않았다). */
+  const alive = retiredCheck([{ id: '대조', file: '.Lumi_doc/spec-v2/07-interaction-model.md', needle: 'directional', why: '살아 있는 글자로 반대 방향을 확인한다' }]);
+  assert.equal(alive[0].gone, false, '★살아 있는 글자를 「사라졌다」고 했다 — 이 자는 잣대가 아니다');
+});
+
+test('D8 ★★`{position}` 자리의 방향은 **등재가 아니라 팩 값에서** 읽는다', () => {
+  const sites = siteCheck();
+  const pos = sites.find((s) => s.jsonKey);
+  assert.ok(pos, '★JSON 키로 묻는 자리가 없다 — 문자열로 찾으면 두 자리를 못 가른다');
+  assert.equal(pos.value, '그 사람이 나에게');
+  assert.equal(pos.says, '상대→나');
+  /* ★**옛 글자는 사라진 게 아니라 이웃 자리로 갔다** — 그래서 니들이 아니라 키로 묻는다. */
+  const step = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
+  assert.equal(step['step.position-cardName.5'], '내가 그 사람에게',
+    '★`bToA` 자리가 옛 글자를 안 받았다 — 두 라벨은 **맞바꾼 것**이다');
 });

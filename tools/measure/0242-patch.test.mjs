@@ -1,0 +1,121 @@
+/**
+ * `0242` 조건 1 의 잠금 — ★**갈아 끼우기는 「채우기」와 다른 일이다**.
+ *
+ * `0238`·`0240` 은 **빈 자리**를 채웠고 여기는 **값이 있는 자리**를 바꾼다.
+ *   ⇒ 이 잠금이 드는 것은 「빈 자리에만 들어갔나」가 아니라
+ *   ★**「옛 글자가 발주가 적은 것과 같았나 · 그 밖은 바이트 동일인가」**이다.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { patchRows, patchStep, plain, buildPatched, duplicatePairs, DIR } from './0242-pack-patch.mjs';
+import { measure as posMeasure, POSITION_NOTE } from './0242-position-note.mjs';
+import { stepKeys } from './0238-order-copy.mjs';
+import { markupIn } from './0222-order-copy.mjs';
+import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
+
+const ROWS = patchRows();
+const PATCH = buildPatched();
+const stepOf = () => JSON.parse(PATCH.files.find((f) => f.path === 'step.json').body);
+
+test('P1 ★발주 §2 를 파싱한다 — 셋 · 옛≠새 · 번호 중복 0', () => {
+  assert.equal(ROWS.length, 3, `갈아 끼울 행이 3 이 아니다 — ${ROWS.length}`);
+  for (const r of ROWS) {
+    assert.ok(r.from && r.to && r.from !== r.to, `옛/새가 비었거나 같다 — #${r.n}`);
+    assert.ok(r.slot.includes('{'), `슬롯 이름이 안 보인다 — #${r.n} ${r.slot}`);
+    /* ⚠️「〃」도 사유다(윗줄과 같다) — 첫 판이 길이로 물었다가 `#63` 에서 빨개졌다.
+     *   ★**빈 칸**만 막는다. 그리고 **적어도 하나는 진짜 문장**이어야 등재가 공허하지 않다. */
+    assert.ok(r.why.length > 0, `왜 칸이 비었다 — #${r.n}`);
+  }
+  assert.deepEqual(ROWS.map((r) => r.n).sort((a, b) => a - b), [22, 62, 63]);
+  assert.ok(ROWS.filter((r) => r.why.length > 5).length >= 2, '★사유가 전부 「〃」다 — 그러면 왜 칸이 공허하다');
+});
+
+test('P2 ★★표 서식만 벗긴다 — 가운데 글자는 안 건드리고, **남으면 던진다**', () => {
+  // 양성 — 감독이 쓴 꼴.
+  assert.equal(plain('★**그 사람이 나에게**'), '그 사람이 나에게');
+  assert.equal(plain('**내가 그 사람에게**'), '내가 그 사람에게');
+  // 음성 — 서식이 없으면 그대로.
+  assert.equal(plain('알고 나면 무엇을 해 보고 싶어요?'), '알고 나면 무엇을 해 보고 싶어요?');
+  // ★모르면 터진다 — 부분 강조는 **벗기지 않고 던진다**(가운데를 손대야 하므로).
+  assert.throws(() => plain('앞 **가운데** 뒤'), /서식이 남았다/);
+  assert.throws(() => plain('`코드`'), /서식이 남았다/);
+  // ★그리고 팩에 실제로 서식이 0 이다.
+  assert.deepEqual(markupIn(stepOf()), [], '★걸음 값에 서식이 들어갔다 — 팩 값은 화면에 그대로 나간다');
+});
+
+test('P3 ★갈아 끼운 자리 **3** · ⛔그 밖에 바뀐 키 **0** · 413 바이트 동일', () => {
+  const before = PATCH.before;
+  const after = stepOf();
+  assert.deepEqual(Object.keys(after).sort(), Object.keys(before).sort(), '걸음 키가 늘거나 줄었다');
+  const moved = Object.keys(after).filter((k) => after[k] !== before[k]);
+  assert.equal(moved.length, 3, `움직인 자리가 3 이 아니다 — ${moved.join(', ')}`);
+  const keys = stepKeys();
+  for (const r of ROWS) {
+    assert.equal(before[keys[r.n - 1]], r.from, `옛 글자가 팩과 다르다 — #${r.n}`);
+    assert.equal(after[keys[r.n - 1]], r.to, `새 글자가 안 들어갔다 — #${r.n}`);
+  }
+  assert.equal(PATCH.untouched, 413, `바이트 동일한 자리가 413 이 아니다 — ${PATCH.untouched}`);
+});
+
+test('P4 ★★항등은 **한 칸도** 안 움직인다 — 416 = 416 + 0 · 빈 자리가 안 생겼다', () => {
+  assert.equal(PATCH.keys, 416);
+  assert.equal(PATCH.filled, 416);
+  assert.equal(PATCH.empty, 0, '★갈아 끼우기가 빈 자리를 만들었다');
+  assert.equal(PATCH.keys - 58, 358, '예산이 움직였다');
+  const tarot = JSON.parse(PATCH.files.find((f) => f.path === 'tarot.json').body);
+  assert.deepEqual(liveMeaningKeys().filter((k) => tarot[k] === ''), [], '타로 뜻 자리에 빈 것이 생겼다');
+});
+
+test('P5 ★**모르면 던진다** — 옛 글자가 다르면 안 바꾼다(그 사이에 누가 고쳤다는 뜻이다)', () => {
+  const keys = stepKeys();
+  const one = [{ n: 1, slot: '{x}', from: '옛', to: '새', why: 'w' }];
+  assert.throws(() => patchStep({}, one, keys), /팩에 없는 키/);
+  assert.throws(() => patchStep({ [keys[0]]: '' }, one, keys), /빈 자리/);
+  assert.throws(() => patchStep({ [keys[0]]: '딴 글자' }, one, keys), /옛 글자가 다르다/);
+  // 양성 — 옛 글자가 같으면 바뀐다.
+  const step = { [keys[0]]: '옛' };
+  assert.equal(patchStep(step, one, keys).length, 1);
+  assert.equal(step[keys[0]], '새');
+});
+
+test('P6 ★★1-d 전수 — 앉은 **416** 안에 글자가 같은 쌍 **0**', () => {
+  const d = duplicatePairs(PATCH);
+  assert.equal(d.scanned, 416, `★훑은 값이 416 이 아니다 — ${d.scanned}(이 0 이 얇다)`);
+  assert.deepEqual(d.pairs.map((p) => `${p.keys.join('↔')} ${p.text}`), [],
+    '★글자가 같은 쌍이 남았다 — 목록으로 적어라(⛔고치지는 마라)');
+  /* ★뮤테이션 — 일부러 같게 만들면 **걸려야** 한다(안 걸리면 이 0 은 잣대가 아니다). */
+  const faked = { ...PATCH, files: PATCH.files.map((f) => {
+    if (f.path !== 'step.json') return f;
+    const o = JSON.parse(f.body);
+    const ks = Object.keys(o);
+    o[ks[1]] = o[ks[0]];
+    return { ...f, body: JSON.stringify(o) };
+  }) };
+  assert.equal(duplicatePairs(faked).pairs.length, 1, '★같게 만들었는데 안 걸린다 — 이 자는 잣대가 아니다');
+});
+
+test('P7 ★★1-c 등재 — **아무도 「나」를 안 정했다**(선언을 호출로 안 센다)', () => {
+  const m = posMeasure();
+  assert.ok(m.scanned > 100, `훑은 제품 파일이 ${m.scanned} 뿐이다 — 이 0 이 얇다`);
+  assert.equal(m.callers.length, 0, `★\`judgePair\` 를 부르는 제품 코드가 생겼다 — ${m.callers.map((c) => `${c.file}:${c.line}`).join(' · ')}`);
+  /* ★★**선언을 호출로 세면 0 을 잃는다** — 첫 판이 그랬다. 그 갈래가 **0 이 아니어야** 이 축이 산다. */
+  assert.ok(m.declared.length > 0, '★선언 갈래가 0 — 그러면 「선언을 뺐다」가 공허하다');
+  assert.equal(m.labels[0].value, '그 사람이 나에게');
+  assert.equal(m.labels[1].value, '내가 그 사람에게');
+  assert.ok(POSITION_NOTE.retireWhen.includes('13장'), '★등재에 **내려갈 조건**이 없다 — 그러면 영원히 남는다');
+  assert.equal(POSITION_NOTE.alsoOnIt, 30, '같이 걸린 궁합 문구가 30 이 아니다');
+});
+
+test('P8 ★결정론 + **디스크가 이 자의 산출이다**(소유권이 `0240` 에서 넘어왔다)', () => {
+  const a = buildPatched().files.map((f) => `${f.path}\n${f.body}`).join(' ');
+  const b = buildPatched().files.map((f) => `${f.path}\n${f.body}`).join(' ');
+  assert.equal(a, b, '두 번 만들면 다른 바이트가 나온다');
+  let compared = 0;
+  for (const f of PATCH.files) {
+    assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
+    compared += 1;
+  }
+  assert.ok(compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다(소유를 다시 적어라)');
+});
