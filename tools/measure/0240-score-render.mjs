@@ -1,0 +1,201 @@
+#!/usr/bin/env node
+/**
+ * 0240 조건 3-a — ★**`{score}` 가 실제 렌더에서 어디에 그려지나**(⛔`web/` **읽기만** · 편집 0).
+ *
+ * ★**왜 이 자를 세우나** — 감독이 09장에 **「그 면의 합류 걸음 뒤」**라고 적었고,
+ *   ⚠️**다시 열릴 조건**을 같이 달았다: 「렌더가 **합류가 아닌 걸음**에 그리면 그때는 **장이 틀렸다**」.
+ *   ⇒ 이 자는 그 **반증 기회**다.
+ *
+ * ★★**그런데 반증하려면 나무가 있어야 한다.** 먼저 묻는 것은 「어디에 그리나」가 아니라
+ *   ★**「그리기는 하나」**다 — ⛔**0 은 「없다」가 아니라 「못 봤다」일 수 있다**(상수 ③).
+ *   그래서 **분모를 찍는다**: 훑은 파일 수 · `_v2` 팩을 읽는 곳 · `step.*` 키를 읽는 곳.
+ *
+ * ⚠️★**옛 스트림의 점수와 섞지 않는다** — 제품이 지금 그리는 궁합 점수는
+ *   `generatePairwise().score` 의 **숫자**이고, 09장 `{score}` 는 ⛔**숫자 금지**(헌법)인 **낱말 배지**다.
+ *   ⇒ **다른 것**이다. 옛 것을 반증 근거로 쓰면 **대상을 바꿔치기하는 것**이다.
+ *
+ * 실행: node tools/measure/0240-score-render.mjs
+ */
+import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize, relative } from 'node:path';
+import { isMain } from '../_is-main.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
+
+/** 제품 코드 — ⛔도구·시험은 뺀다(그건 제품이 아니다 · 뺀 것을 적는다). */
+export const RENDER_ROOTS = Object.freeze(['web', 'engine', 'api', 'public']);
+
+/** 훑는 파일 — `.js`·`.mjs`·`.php`. ⛔미러(`.static.js`)는 **제품 렌더가 아니다**(빼고 센다). */
+export function renderFiles(roots = RENDER_ROOTS) {
+  const out = [];
+  const skipped = [];
+  const walk = (d) => {
+    for (const e of readdirSync(d)) {
+      if (e === 'node_modules' || e === '.git') continue;
+      const p = join(d, e);
+      if (statSync(p).isDirectory()) { walk(p); continue; }
+      if (!/\.(js|mjs|php)$/.test(e)) continue;
+      const rel = relative(ROOT, p).replace(/\\/g, '/');
+      if (/\.static\.js$/.test(e) || /\.test\.(js|mjs)$/.test(e)) { skipped.push(rel); continue; }
+      out.push(rel);
+    }
+  };
+  for (const r of roots) {
+    const p = join(ROOT, r);
+    try { walk(p); } catch { /* 없는 뿌리는 건너뛴다 — 아래에서 분모로 드러난다 */ }
+  }
+  return { files: out.sort(), skipped: skipped.sort() };
+}
+
+/** 한 낱말이 제품 코드에 몇 줄에 있나 — 파일:줄 로 낸다. */
+export function hits(needle, files) {
+  const out = [];
+  for (const f of files) {
+    const body = readFileSync(join(ROOT, f), 'utf8');
+    body.split('\n').forEach((line, i) => { if (line.includes(needle)) out.push({ file: f, line: i + 1, text: line.trim() }); });
+  }
+  return out;
+}
+
+/**
+ * ★★**등재된 오탐** — 첫 판이 `{score}` 로 세 줄을 집었고 **셋 다 09장 슬롯이 아니었다**.
+ *   ⛔자를 조용히 좁히지 않는다 — **목록으로 적고 개수를 찍는다**(실행 규칙 5).
+ *   ⚠️등재는 **살아 있어야 한다**: 그 줄이 사라지면 **썩은 등재**로 드러난다.
+ */
+export const SLOT_EXCLUDED = Object.freeze([
+  Object.freeze({
+    at: 'engine/relation-judgment.js',
+    needle: '화면은 밴드로만 말한다',
+    why: '★**주석이다** — 09장을 **가리키는 줄**이지 **그리는 줄**이 아니다(메모리 `scanners-confuse-doing-with-talking`)',
+  }),
+  Object.freeze({
+    at: 'web/ui/ReportView.js',
+    needle: 'progressAria',
+    why: '★**다른 대상이다** — 유료 리포트 `aria-label` 의 i18n 자리표이고 채우는 값은 **옛 스트림의 숫자**(`report.score`)다. '
+      + '09장 `{score}`(낱말 배지 · ⛔숫자 금지)와 **이름만 같다**',
+  }),
+  Object.freeze({
+    at: 'web/ui/ScoreGauge.js',
+    needle: 'fill.style.width',
+    why: '★**보간이다** — 템플릿 안 `${score}` 를 자가 `{score}` 로 읽었다. ⛔**문법적으로 성공하고 의미가 틀린** 그 부류다',
+  }),
+]);
+
+/** `{score}` 줄에서 **보간(`${score}`)** 은 애초에 뺀다 — 그것은 다른 문법이다. */
+const isInterpolation = (text) => /\$\{score\}/.test(text) && !/[^$]\{score\}/.test(text);
+
+export function measure() {
+  const { files, skipped } = renderFiles();
+  /* ① 새 팩(`content/ko/_v2/`)을 읽는 제품 코드가 있나 — ⛔글꼴 파일 이름 같은 우연은 걸러진다(코드만 훑는다). */
+  const packRead = hits('_v2', files);
+  /* ② 09장 걸음 키(`step.`)를 읽는 제품 코드가 있나. */
+  const stepRead = hits('step.', files).filter((h) => !/^\s*(\/\/|\*)/.test(h.text));
+  /* ③ 슬롯 이름 그대로 — ⛔**보간과 등재된 오탐을 갈라서** 센다(⛔한 통으로 0 을 만들지 않는다). */
+  const slotAll = hits('{score}', files);
+  const interp = slotAll.filter((h) => isInterpolation(h.text));
+  const named = slotAll.filter((h) => !isInterpolation(h.text));
+  const isExcluded = (h) => SLOT_EXCLUDED.some((x) => x.at === h.file && h.text.includes(x.needle));
+  const slotExcluded = named.filter(isExcluded);
+  const slotRead = named.filter((h) => !isExcluded(h));
+  const slotStale = SLOT_EXCLUDED.filter((x) => !slotAll.some((h) => h.file === x.at && h.text.includes(x.needle)));
+  /* ④ 옛 스트림 — 지금 그려지는 궁합 **숫자** 점수(⚠️같은 것이 아니다). */
+  const legacy = hits('generatePairwise', files);
+  return {
+    scanned: files.length,
+    skipped: skipped.length,
+    packRead,
+    stepRead,
+    slotAll,
+    interp,
+    slotExcluded,
+    slotStale,
+    slotRead,
+    legacy,
+    wired: packRead.length + stepRead.length + slotRead.length,
+  };
+}
+
+export function report(m = measure()) {
+  const L = [];
+  L.push('# `{score}` 는 렌더에서 어디에 그려지나 — 반증 기회 (생성물 · `0240` 조건 3-a)');
+  L.push('');
+  L.push('> `node tools/measure/0240-score-render.mjs` 가 만든 **생성물**입니다.');
+  L.push('> ⛔**읽기만 했습니다 — `web/` 를 한 줄도 안 고쳤습니다.**');
+  L.push('');
+  L.push('## ★먼저 — **그리기는 하나**(⛔「어디에」보다 앞선 물음)');
+  L.push('');
+  L.push('| 무엇 | 값 |');
+  L.push('|---|---|');
+  L.push(`| 훑은 제품 파일 | **${m.scanned}** (\`${RENDER_ROOTS.join('\`·\`')}\` 의 \`.js\`·\`.mjs\`·\`.php\`) |`);
+  L.push(`| 뺀 파일(미러·시험) | ${m.skipped} — ⛔**제품 렌더가 아니다**(빼고 센다) |`);
+  L.push(`| 새 팩(\`_v2\`)을 읽는 곳 | **${m.packRead.length}** |`);
+  L.push(`| 걸음 키(\`step.\`)를 읽는 곳 | **${m.stepRead.length}** |`);
+  L.push(`| 슬롯 이름이 글자로 있는 줄 | ${m.slotAll.length} — 그중 보간(\`\${score}\`) ${m.interp.length} · ★**등재된 오탐 ${m.slotExcluded.length}** |`);
+  L.push(`| ★**남은 진짜 읽기** | **${m.slotRead.length}** |`);
+  L.push(`| ★**배선 합** | **${m.wired}** |`);
+  L.push('');
+  L.push('### ★등재된 오탐 — ⛔자를 조용히 좁히지 않고 **적고 센다**');
+  L.push('');
+  L.push('| 어디 | 왜 오탐인가 |');
+  L.push('|---|---|');
+  for (const x of SLOT_EXCLUDED) L.push(`| \`${x.at}\` | ${x.why} |`);
+  L.push('');
+  if (m.slotStale.length) {
+    L.push(`⚠️★**썩은 등재 ${m.slotStale.length}** — ${m.slotStale.map((x) => `\`${x.at}\``).join(' · ')}(그 줄이 사라졌다 · 등재를 내려라)`);
+    L.push('');
+  }
+  if (m.wired === 0) {
+    L.push('⇒ ★★**반증 기회가 원리적으로 없다.** 09장 걸음 팩은 **아직 제품에 안 붙었다**(13장 배선 전).');
+    L.push('⛔**그러므로 「합류 걸음 뒤가 맞다」도 말할 수 없다** — 이 회차가 낸 것은 **0 이 아니라 「못 봤다」**다.');
+    L.push('★**다시 열릴 조건은 살아 있다**: 배선이 붙는 회차가 이 자를 다시 돌리면 그때 답이 나온다.');
+  } else {
+    L.push('⇒ ★**배선이 있다** — 아래 자리를 읽고 **합류 걸음 뒤인지** 판정해야 한다.');
+    for (const h of [...m.packRead, ...m.stepRead, ...m.slotRead]) L.push(`- \`${h.file}:${h.line}\` — ${h.text}`);
+  }
+  L.push('');
+  L.push('## ⚠️★옛 스트림의 점수와 **섞지 않는다**');
+  L.push('');
+  L.push(`제품이 지금 그리는 궁합 점수는 \`generatePairwise().score\` 의 **숫자**다(호출 **${m.legacy.length}** 곳).`);
+  L.push('09장 `{score}` 는 ⛔**숫자 금지**(헌법)인 **낱말 배지** — ★**다른 것**이다.');
+  L.push('⇒ 옛 렌더를 반증 근거로 쓰면 **대상을 바꿔치기하는 것**이다(측정과 대상을 분리해서 본다).');
+  L.push('');
+  for (const h of m.legacy.slice(0, 8)) L.push(`- \`${h.file}:${h.line}\``);
+  L.push('');
+  L.push('## ⚠️안 본 것');
+  L.push('');
+  L.push('- **브라우저에서 실제로 무엇이 보이나** — 이 자는 **소스 문자열**만 본다.');
+  L.push('- **미러(`.static.js`)** — 제품 렌더가 아니라 뺐고, 뺀 수를 위에 적었다.');
+  L.push('- **동적으로 조립된 키**(`step.${x}` 꼴) — ⛔원리적으로 못 본다.');
+  return L.join('\n');
+}
+
+if (isMain(import.meta.url)) {
+  const m = measure();
+  const say = (k, v) => console.log(`${String(k).padEnd(32)} ${v}`);
+  mkdirSync(join(ROOT, '_workspace/0240'), { recursive: true });
+  writeFileSync(join(ROOT, '_workspace/0240/score-render.md'), `${report(m)}\n`, 'utf8');
+
+  console.log('');
+  say('훑은 제품 파일', m.scanned);
+  say('  뺀 것(미러·시험)', m.skipped);
+  say('`_v2` 를 읽는 곳', m.packRead.length);
+  say('`step.` 을 읽는 곳', m.stepRead.length);
+  say('슬롯 이름이 글자로', `${m.slotAll.length}  (보간 ${m.interp.length} · ★등재된 오탐 ${m.slotExcluded.length})`);
+  for (const h of m.slotExcluded) console.log(`     ⚠️오탐 — ${h.file}:${h.line}`);
+  if (m.slotStale.length) console.log(`     ⚠️★썩은 등재 ${m.slotStale.length} — ${m.slotStale.map((x) => x.at).join(' · ')}`);
+  say('★남은 진짜 읽기', m.slotRead.length);
+  say('★배선 합', m.wired);
+  console.log('');
+  if (m.wired === 0) {
+    console.log('⇒ ★★**반증 기회가 원리적으로 없다** — 걸음 팩이 아직 제품에 안 붙었다(13장 배선 전).');
+    console.log('   ⛔**0 이 아니라 「못 봤다」다** — 「합류 걸음 뒤가 맞다」도 이 회차는 못 말한다.');
+  } else {
+    console.log('⇒ ★배선이 있다 — 자리를 읽어 판정해라.');
+  }
+  console.log('');
+  say('옛 스트림(숫자 점수) 호출', `${m.legacy.length}  ⚠️**같은 것이 아니다**(09장 슬롯은 낱말 배지다)`);
+  say('산출', '_workspace/0240/score-render.md');
+  console.log('');
+  console.log('PASS');
+}

@@ -1,0 +1,83 @@
+/**
+ * `0240` 조건 3 의 잠금 — ★**반증 기회 · 등재 하나 · 꼴 자 하나**.
+ *
+ * ⚠️이 시험들이 **보는 것**: 자가 **무엇을 훑었고 무엇을 뺐는지**가 값으로 남아 있나.
+ *    **안 보는 것**: 그 줄이 실제로 애매한가(사람이 읽는다) · 브라우저 렌더.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { measure as renderMeasure, SLOT_EXCLUDED, RENDER_ROOTS } from './0240-score-render.mjs';
+import { measure as lensMeasure, LENS_NOTE } from './0240-lens-note.mjs';
+import { sweep as shapeSweep, shapeRe, PLACE_WORDS, GRAMMAR_EXCLUDED, SCOPES } from './0240-count-shape.mjs';
+import { BANNED_COUNT_PHRASE } from './0234-step-material.mjs';
+
+test('N1 ★★3-a — **반증 기회가 없다**는 것을 분모와 함께 든다(⛔0 으로 안 적는다)', () => {
+  const m = renderMeasure();
+  assert.ok(m.scanned > 100, `★훑은 제품 파일이 ${m.scanned} 뿐이다 — 이 0 이 얇다`);
+  assert.ok(m.skipped > 0, '★뺀 파일(미러·시험)이 0 — 뺀 것을 세지 않으면 분모를 못 읽는다');
+  assert.equal(m.packRead.length, 0, '★새 팩이 제품에 붙었다 — 그러면 3-a 를 실제로 판정해야 한다');
+  assert.equal(m.stepRead.length, 0, '★걸음 키가 제품에서 읽힌다 — 위와 같다');
+  assert.equal(m.wired, 0, '★배선이 생겼다 — 반증 기회가 열렸다(자를 다시 돌려라)');
+  /* ★옛 스트림은 **살아 있다** — 0 이면 「배선이 없다」와 「제품이 없다」를 못 가른다. */
+  assert.ok(m.legacy.length > 10, '★옛 스트림 호출이 0 — 대조군이 죽었다');
+});
+
+test('N2 ★3-a 의 오탐 등재는 **살아 있고 사유가 있다**(⛔조용히 좁히지 않았다)', () => {
+  const m = renderMeasure();
+  assert.equal(m.slotAll.length, 3, `슬롯 이름이 글자로 있는 줄이 3 이 아니다 — ${m.slotAll.length}`);
+  assert.equal(m.interp.length, 1, '★보간(`${score}`) 이 1 이 아니다');
+  assert.equal(m.slotExcluded.length, 2, '★등재된 오탐이 2 가 아니다');
+  assert.deepEqual(m.slotStale, [], '★썩은 등재가 있다 — 그 줄이 사라졌다');
+  for (const x of SLOT_EXCLUDED) assert.ok(x.why.length > 30, `등재에 사유가 없다 — ${x.at}`);
+  assert.ok(RENDER_ROOTS.includes('web'), '★`web/` 를 안 훑으면 이 축이 공허하다');
+});
+
+test('N3 ★★3-b 등재 — 「렌즈」를 말하면서 **이름은 0**, 그리고 **대조가 0 이 아니다**', () => {
+  const m = lensMeasure();
+  assert.ok(m.board >= 3, `보드 맥락 줄이 ${m.board} — 「세 번 말한다」가 안 선다`);
+  assert.equal(m.named.length, 0, '★이름을 주는 줄이 생겼다 — 그러면 이 등재를 내려야 한다');
+  /* ★대조 — 같은 장이 **다른 보드 슬롯의 이름은 준다**. 0 이면 「이 장이 원래 이름을 안 쓴다」가 된다. */
+  assert.ok(m.namesElsewhere > 0, '★대조가 0 — 「렌즈만 이름이 없다」를 말할 수 없다');
+  assert.equal(LENS_NOTE.count, 30, '묶인 문구가 30 이 아니다');
+  assert.ok(LENS_NOTE.retireWhen.length > 20, '★등재에 **내려갈 조건**이 없다 — 그러면 영원히 남는다');
+});
+
+test('N4 ★3-c 꼴 자가 **문다** — 양성·음성 둘 다', () => {
+  const re = () => shapeRe();
+  const hit = (s) => { const r = re(); return [...s.matchAll(r)].length; };
+  /* 양성 — 자리 이름 + 수. ⛔**금지어를 글자로 타이핑하지 않는다**(`M17` 이 그 줄을 문다) —
+   *   ★등재 상수에서 **조립**한다. 그러면 이 자가 **그 금지어를 실제로 문다**는 것도 같이 든다. */
+  assert.ok(hit(`질문 ${BANNED_COUNT_PHRASE}는 13 이다`) > 0, '★양성이 안 걸린다 — 자가 죽었다');
+  assert.ok(hit('자리 수를 적어라') > 0);
+  assert.ok(hit('칸수') > 0, '공백 없는 꼴도 문다');
+  // 음성 — 뒤에 한글이 붙으면 다른 말이다.
+  assert.equal(hit('슬롯 수정'), 0, '★`수정` 을 물었다 — 잣대가 너무 넓다');
+  assert.equal(hit('화면 수직 정렬'), 0);
+  assert.ok(PLACE_WORDS.length >= 5, '자리 이름 목록이 얇다');
+});
+
+test('N5 ★★3-c 문법 오탐을 **갈라서 뺐고 그 수를 찍는다**', () => {
+  const rows = shapeSweep();
+  const total = rows.reduce((n, r) => n + r.cand.length, 0);
+  assert.ok(total > 0, '후보가 0 — 이 자가 아무것도 안 본다');
+  for (const g of GRAMMAR_EXCLUDED) {
+    const n = rows.reduce((a, r) => a + (r.grammar[g.id] || 0), 0);
+    assert.ok(n > 0, `★\`${g.id}\` 를 한 번도 안 뺐다 — 썩은 등재다(내려라)`);
+    assert.ok(g.why.length > 20, `사유가 없다 — ${g.id}`);
+    /* ★양성·음성 둘 다 — 표본을 **규칙 옆에** 둔다(줄 번호로 못 박지 않는다). */
+    assert.equal(g.test(g.sample.line, g.sample.at), true, `★\`${g.id}\` 가 제 표본을 안 문다 — 규칙이 무작동이다`);
+    assert.equal(g.test(g.counter.line, g.counter.at), false, `★\`${g.id}\` 가 진짜 쓰임까지 문다 — 너무 넓다`);
+  }
+});
+
+test('N6 ★3-c 는 **통을 갈라서** 센다 — 감독 문서는 불변이라 따로 든다(상수 ④)', () => {
+  const rows = shapeSweep();
+  assert.deepEqual(rows.map((r) => r.id), SCOPES.map((s) => s.id));
+  for (const r of rows) assert.ok(r.files > 0, `★통 \`${r.id}\` 이 파일 0 을 훑었다 — 그 0 은 「없다」가 아니다`);
+  const docs = rows.find((r) => r.id === '감독 문서');
+  const code = rows.find((r) => r.id === '코드');
+  assert.ok(docs.cand.length > 0 && code.cand.length > 0, '★한 통이 0 — 갈라 센 뜻이 없다');
+  /* ★★「합 하나」로 답하지 않는다 — 고칠 수 있는 통과 불변 통이 **다른 수**여야 한다. */
+  assert.notEqual(docs.cand.length, 0);
+  assert.ok(rows.reduce((n, r) => n + r.talking, 0) > 0, '★「말하는 줄」을 한 번도 안 뺐다 — 그 축이 공허하다');
+});
