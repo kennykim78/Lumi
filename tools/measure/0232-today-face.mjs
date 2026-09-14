@@ -66,12 +66,23 @@ export function faceWordsIn(text) {
  */
 export const READ_OUT = Object.freeze([
   {
-    key: 'tarot.justice.up.core', word: '결과',
-    why: '「원인과 **결과**가 또렷하게 이어져요」 — 인과의 결과이지 **일의 성과**가 아니다',
-  },
-  {
     key: 'tarot.judgement.rev.core', word: '일',
     why: '「지난 **일**을 너무 자책하지 마세요」 — 「지난 사건」이지 **직무**가 아니다',
+  },
+]);
+
+/**
+ * ★★**등재에서 **내린** 자리 — 지우지 않고 **왜 내렸는지**를 남긴다**(`0233` 이 `E2`·`E4`·`X4` 에 한 그대로).
+ * ⛔이 목록을 비우지 마라 — 비우면 **「그 자리가 후보였다」는 사실**이 사라진다.
+ * ⚠️등재의 반대쪽도 **근거를 확인한다**: 그 키가 이제 **정말로 안 걸려야** 한다(`T6` 이 든다).
+ */
+export const RETIRED = Object.freeze([
+  {
+    key: 'tarot.justice.up.core', word: '결과', at: '0236',
+    was: '「원인과 **결과**가 또렷하게 이어져요」 — 인과의 결과이지 **일의 성과**가 아니다',
+    why: '★`0236` 조건 1 이 이 자리를 **다시 썼다**(「저울이 수평인 자리예요. 기울면 기운 만큼 보여요.」) '
+      + '⇒ `결과` 라는 낱말이 **문장에서 사라져** 후보 자체가 안 된다. '
+      + '★**잣대가 바뀐 것이 아니라 대상이 바뀌었다** — 그 둘을 가르려고 여기 남긴다',
   },
 ]);
 
@@ -82,6 +93,15 @@ export function verifyReadOut(pack) {
     if (text === undefined) throw new Error(`0232-today-face: 등재한 키가 없다 — ${r.key}`);
     if (!faceWordsIn(text).includes(r.word)) {
       throw new Error(`0232-today-face: 등재 근거가 없다 — ${r.key} 에 \`${r.word}\` 가 안 걸린다(잣대가 바뀌었나)`);
+    }
+  }
+  /* ★**내린 자리도 근거를 확인한다** — 「이제 안 걸린다」가 참이어야 내린 것이 맞다.
+   *   아직 걸리면 **내리면 안 되는 것을 내린 것**이다(⛔조용히 넘기지 않는다). */
+  for (const r of RETIRED) {
+    const text = pack[r.key];
+    if (text === undefined) throw new Error(`0232-today-face: 내린 키가 팩에 없다 — ${r.key}`);
+    if (faceWordsIn(text).includes(r.word)) {
+      throw new Error(`0232-today-face: 내렸는데 아직 걸린다 — ${r.key} 의 \`${r.word}\`(등재로 되돌려라)`);
     }
   }
   return READ_OUT.length;
@@ -186,6 +206,16 @@ export function report() {
   L.push('');
   L.push(`⇒ ★**후보 ${withWords.length} 중 ${READ_OUT.length} 을 읽어서 뺐다 — 남은 것 ${surviving.length}.**`);
   L.push('');
+  if (RETIRED.length) {
+    L.push(`### ★등재에서 **내린 것 ${RETIRED.length}** — ⛔지우지 않고 **왜 내렸는지**를 남긴다`);
+    L.push('');
+    L.push('| 키 | 낱말 | 언제 | 무엇이었나 | 왜 내렸나 |');
+    L.push('|---|---|---|---|---|');
+    for (const r of RETIRED) L.push(`| \`${r.key}\` | ${r.word} | \`${r.at}\` | ${r.was} | ${r.why} |`);
+    L.push('');
+    L.push('★**잣대가 바뀐 것과 대상이 바뀐 것은 다르다** — 이 표가 그 둘을 가른다.');
+    L.push('');
+  }
   L.push('⚠️★**잣대 자체의 결함도 하나 고쳤다** — `사이` 가 **사이클** 안에 들어 `world.up` 이 걸렸다.');
   L.push('이 저장소가 같은 형태를 여러 번 겪었다(`결`↔`연결` · `날`↔`만날지`) ⇒ **손 목록이 아니라 경계로** 막았다.');
   L.push('');

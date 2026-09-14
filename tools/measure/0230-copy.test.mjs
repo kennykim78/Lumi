@@ -22,6 +22,7 @@ import { buildSkeleton as build0226 } from './0226-pack-skeleton.mjs';
 import { buildSkeleton, DIR } from './0230-pack-skeleton.mjs';
 import { copy, copyTables, headingCounts, setCheck } from './0230-order-copy.mjs';
 import { bKeys } from './0228-tarot-material.mjs';
+import { copy as order0236 } from './0236-order-copy.mjs';
 
 const packOf = (r) => JSON.parse(r.files.find((f) => f.path === 'tarot.json').body);
 
@@ -112,11 +113,26 @@ test('C9 — ★타로 뜻 자리가 **전부 값**이고 빈 자리는 **걸음
   assert.deepEqual(Object.values(step).filter((v) => v !== ''), [], '걸음에 값이 들어갔다');
 });
 
-test('C10 — ★디스크가 그 산출이다(지금 소유자는 `0230`) · 결정론', () => {
+/* ★★**소유권이 `0236` 으로 넘어갔다**(2026-09-14 · 발주 `0236` 조건 1 · 타로 `core` 20).
+ *   ⛔「디스크 == 내 산출」을 그대로 두면 **뒤 회차가 문장을 고칠 때마다 이 줄이 빨개진다**
+ *   (`0216 S6` 이 `0226` 에게 넘길 때 한 그대로 · 메모리 `generated-artifact-ownership-handoff`).
+ *   ⇒ 이 자는 **자기 것**만 든다: ★**`0230` 이 앉힌 ⓑ 62 는 디스크에 바이트 그대로 있다.**
+ *   「디스크 == 생성물」 전체는 **지금 소유자**의 시험(`0236-seat.test S8`)이 든다. */
+test('C10 — ★★`0230` 이 앉힌 ⓑ 62 는 디스크에 그대로다 · 결정론 (소유권은 `0236` 으로 넘어갔다)', () => {
   const a = buildSkeleton().files.map((f) => `${f.path}\n${f.body}`).join(' ');
   const b = buildSkeleton().files.map((f) => `${f.path}\n${f.body}`).join(' ');
   assert.equal(a, b, '두 번 만들면 다른 바이트가 나온다');
+  /* 걸음·리포트·표시는 `0236` 이 안 건드렸다 ⇒ 여기서 **파일째** 그대로여야 한다. */
   for (const f of buildSkeleton().files) {
+    if (f.path === 'tarot.json' || f.path === 'README.md') continue;
     assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
+  }
+  const mine = copy().byKey;                                  // ⓑ 62 — 이 자가 앉힌 자리
+  const taken = new Set(order0236().byKey.keys());            // 0236 이 가져간 20(전부 `core`)
+  const onDisk = JSON.parse(readFileSync(join(DIR, 'tarot.json'), 'utf8'));
+  assert.ok(mine.size > 0, '0230 이 앉힌 자리가 0 — 이 단언이 공허하다');
+  for (const [k, v] of mine) {
+    assert.equal(taken.has(k), false, `★\`0236\` 이 ⓑ 자리를 가져갔다 — ${k}(그러면 이 잠금을 다시 좁혀라)`);
+    assert.equal(onDisk[k], v, `0230 이 앉힌 문장이 디스크에서 바뀌었다: ${k}`);
   }
 });

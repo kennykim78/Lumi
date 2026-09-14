@@ -8,6 +8,14 @@
  * ★★**잣대는 형태이고 판정은 감독이 한다**(`0233` 밋밋함이 한 그대로).
  *   ⛔**「ⓐ 가 답이다」로 적지 않는다** — 몇을 다시 쓸지는 **44 를 읽고** 감독이 정한다.
  *
+ * ★★**감독 판정으로 잣대가 정정됐다**(`0236 §1-ⓐ` · 이 자는 **수를 안 건드린다**):
+ *   > **표지는 A 지 B 가 아니다.** 권유·명령(B)은 **감독의 목소리에도 있다** — `0230` 이 쓴 ⓑ 62 에
+ *   > 「한 번은 꺼내 놓으세요」·「작은 것부터 하나만 정해 보세요」·「바뀐 쪽을 먼저 보세요」 등 **일곱**이 있다.
+ *   > ⇒ **B 는 옛 꼴의 표지가 아니다.** 옛 팩의 사전투는 **A(명사구 종결)** 하나다.
+ *   ⇒ 그래서 `0236` 이 다시 쓴 것은 **ⓐ 8 + ⓒ 12 = A 인 20** 이고, **ⓑ 24 는 그대로 뒀다**.
+ *   ⚠️★**두 축을 계속 따로 센다** — 통(ⓐ/ⓑ/ⓒ)은 **A∧B 로 갈린 자리**라 정정 뒤에도 쓸모가 있다
+ *   (감독이 **다른 선으로 다시 자를** 수 있어야 한다 · 2×2 격자를 그래서 같이 찍는다).
+ *
  * ── ★**축을 둘로 갈랐다**(발주가 「명사구. 권유문.」을 한 덩어리로 줬지만 **둘이 따로 논다**) ──
  *   **A 첫 문장이 서술어 없이 끝나나**(명사구 종결 — 「의지의 승리.」·「방향을 다시 점검할 때.」)
  *   **B 둘째 문장이 권유·명령인가**(「…세요.」·「…십시오.」)
@@ -69,16 +77,29 @@ export const ORDER = join(ROOT, '.Lumi_doc', 'supervisor', '0234-order-the-cause
  *   발주 §1 ⓓ→① 이 「명사구. 권유문.」 꼴이라고 **낫표로 인용한 조각들**을 그대로 뽑는다.
  */
 export function supervisorQuotes(md = readFileSync(ORDER, 'utf8')) {
-  const i = md.indexOf('명사구. 권유문.');
-  if (i < 0) throw new Error('0234-core-voice: 발주에서 「명사구. 권유문.」 자리를 못 찾았다');
-  const seg = md.slice(i, md.indexOf('\n', md.indexOf('같은 틀', i)));
+  /* ⚠️★★**발주 파일은 불변이 아니다 — 나중에 `닫힘사유` 가 붙는다**(2026-09-14 실측).
+   *   첫 판은 `md.indexOf('명사구. 권유문.')` 로 **첫 자리**를 집었는데, 감독이 `0234` 를 닫으며
+   *   **머리 블록의 `닫힘사유`** 에 같은 말을 적자 그쪽이 먼저 걸렸고, 슬라이스가 머리 블록을 훑어
+   *   「38 은 항목 수였던 적이 없다.」 같은 **엉뚱한 조각**까지 인용으로 셌다.
+   *   ⇒ ★**머리 블록(`---` … `---`)을 먼저 잘라 낸다** — 인용은 **본문**에서만 온다.
+   *   ★이것이 이 저장소가 여러 번 겪은 「사본이 썩는다」의 **파서 판본**이다. */
+  const body = String(md).replace(/^---\n[\s\S]*?\n---\n/, '');
+  const i = body.indexOf('명사구. 권유문.');
+  if (i < 0) throw new Error('0234-core-voice: 발주 본문에서 「명사구. 권유문.」 자리를 못 찾았다');
+  const end = body.indexOf('같은 틀', i);
+  if (end < 0) throw new Error('0234-core-voice: 인용 구간의 끝(「같은 틀」)을 못 찾았다');
+  const seg = body.slice(i, body.indexOf('\n', end));
   const out = [...seg.matchAll(/「([^」]+)」/g)].map((m) => m[1]).filter((s) => /[.]$/.test(s));
   if (!out.length) throw new Error('0234-core-voice: 발주 인용 조각을 못 뽑았다');
   return out;
 }
 
-export function rows() {
-  const pack = JSON.parse(readFileSync(PACK, 'utf8'));
+/**
+ * @param {object} [pack] 팩 객체. ⛔기본은 **디스크**다.
+ *   ★`0236` 이 **고치기 전 팩**에 같은 자를 대려고 인자를 열었다(고친 뒤엔 A 가 0 이라
+ *   「키 20 이 A 20 과 같나」를 **사후에는 물을 수 없다** — 그 물음은 **사전 조건**이다).
+ */
+export function rows(pack = JSON.parse(readFileSync(PACK, 'utf8'))) {
   const byId = new Map(MAJORS.map((c) => [c.id, c]));
   return coreKeys().map((key) => {
     const text = pack[key];
@@ -114,6 +135,13 @@ export const READ_OUT = Object.freeze([
     key: 'tarot.high_priestess.up.core',
     why: '「직관을 믿으세요.」 — `요` 로 끝나지만 **체언이 아니라 권유문**이다. ⇒ ¬A 가 **맞다**(오독 아님). '
       + '★후보로 걸린 이유는 「짧고 `요` 로 끝난다」뿐이다 — 잣대가 **길이**를 봐서 그렇다',
+  },
+  {
+    key: 'tarot.lovers.up.core',
+    why: '★**`0236` 이 다시 쓴 자리**(「고르는 자리예요.」) — 끝의 `예요` 는 **서술격 조사**라 '
+      + '「자리」로 끝나는 명사구가 **아니다**. ⇒ ¬A 가 **맞다**(오독 아님). '
+      + '⚠️★새 목소리가 「…자리예요.」 꼴로 모이면서 **짧고 `요` 로 끝나는 첫 문장**이 늘었다 — '
+      + '길이 기반 후보는 앞으로 더 는다(잣대를 좁힐지는 감독 자리).',
   },
 ]);
 
@@ -155,6 +183,10 @@ export function report() {
   L.push('| **B** | 마지막 문장이 **권유·명령**인가 | 끝이 `세요`·`십시오`·`자` 면 B(문장이 하나면 ¬B) |');
   L.push('');
   L.push('통 = **ⓐ 옛 꼴** A∧B · **ⓑ 지금 목소리** ¬A · **ⓒ 못 가름** A∧¬B(첫 문장은 옛 꼴인데 둘째가 권유가 아니다).');
+  L.push('');
+  L.push('★★**감독 판정(`0236 §1-ⓐ`) — 표지는 A 지 B 가 아니다.** 권유·명령(B)은 **감독의 목소리에도 있다**');
+  L.push('(`0230` 의 ⓑ 62 에 일곱). ⇒ 다시 쓴 것은 **A 인 20**(ⓐ 8 + ⓒ 12)이고 **ⓑ 24 는 그대로**다.');
+  L.push('⛔이 정정은 **수를 안 건드린다** — 두 축은 계속 따로 세고 격자도 그대로 찍는다(다른 선으로 다시 자를 수 있게).');
   L.push('');
   L.push(`★**문장 수** — ${Object.entries(lens).map(([k, v]) => `${k}문장 **${v}**`).join(' · ')}`
     + `(최대 ${Math.max(...Object.keys(lens).map(Number))}). `
@@ -198,19 +230,31 @@ export function report() {
   /* ══ ★대조군 — 잣대가 **감독이 직접 센 아홉**을 재현하나 ══════════════════ */
   const quotes = supervisorQuotes();
   const hitOf = (q) => list.find((r) => r.sentences[0] === q);
-  const missing = quotes.filter((q) => !hitOf(q));
-  if (missing.length) throw new Error(`0234-core-voice: 발주가 인용한 조각이 팩에 없다 — ${missing.join(' / ')}`);
-  const quoted = new Set(quotes.map((q) => hitOf(q).key));
+  const alive = quotes.filter((q) => hitOf(q));
+  const gone = quotes.filter((q) => !hitOf(q));
+  const quoted = new Set(alive.map((q) => hitOf(q).key));
   const aInList = list.filter((r) => r.A);
   const extra = aInList.filter((r) => !quoted.has(r.key));
-  L.push('## ★대조군 — 잣대가 **감독이 직접 센 아홉**을 재현하나 (⛔옮겨 적지 않고 발주를 읽었다)');
+  L.push('## ★대조군 — 감독이 직접 센 **아홉**이 지금 팩에 몇이나 남았나');
   L.push('');
-  L.push(`발주 §1 이 낫표로 인용한 조각 **${quotes.length}** — 전부 팩의 어느 \`core\` 첫 문장과 **글자 그대로 일치**한다.`);
-  L.push(`그 ${quotes.length} 은 **전부 A**(${quotes.every((q) => hitOf(q).A) ? '✅' : '⛔아니다'}) ·`
-    + ` 그중 B 인 것 **${quotes.filter((q) => hitOf(q).B).length}** · 첫 문장 어절 수 `
-    + `${[...new Set(quotes.map((q) => words(q)))].sort().join('·')}.`);
+  /* ★★**이 절의 뜻이 `0236` 에서 뒤집혔다.**
+   *   `0235` 때는 「아홉이 **전부 팩에 있고 전부 A** 인가」가 물음이었다(잣대의 양성 대조).
+   *   `0236` 이 그 자리를 **다시 썼으므로** 이제는 「아홉이 **사라졌는가**」가 값이다.
+   *   ⛔던지지 않는다 — **사라진 것이 고침의 증거**다(`0234` 4-a 의 「되돌아간 것이 증거다」와 같은 꼴). */
+  L.push(`발주 \`0234\` §1 이 낫표로 인용한 조각 **${quotes.length}** — 지금 팩에 **남은 것 ${alive.length}** · ★**사라진 것 ${gone.length}**.`);
+  if (gone.length) {
+    L.push('');
+    L.push(`★**사라진 ${gone.length} 은 \`0236\` §2 가 다시 쓴 자리다** — ${gone.map((q) => `「${q}」`).join(' · ')}`);
+    L.push('⇒ ★**그 자리가 바뀌었다는 증거**이지 잣대가 깨진 것이 아니다.');
+  }
+  if (alive.length) {
+    L.push('');
+    L.push(`남은 ${alive.length} 은 **전부 A**(${alive.every((q) => hitOf(q).A) ? '✅' : '⛔아니다'}) ·`
+      + ` 그중 B 인 것 **${alive.filter((q) => hitOf(q).B).length}** · 첫 문장 어절 수 `
+      + `${[...new Set(alive.map((q) => words(q)))].sort().join('·')}.`);
+  }
   L.push('');
-  L.push(`⚠️★**그런데 자는 44 에서 A 를 ${aInList.length} 센다** — 인용 ${quotes.length} 보다 **${extra.length} 많다**.`);
+  L.push(`⚠️★**자는 44 에서 A 를 ${aInList.length} 센다** — 인용 중 살아 있는 ${alive.length} 보다 **${extra.length} 많다**.`);
   L.push('★**이것이 「형태 잣대는 후보만 낸다」의 값이다** — 감독이 읽어서 고른 것과 형태가 잡는 것은 **같지 않다**.');
   L.push('');
   L.push('| 키 | 출처 | 첫 문장 | 어절 | B | ★인용에 있나 |');

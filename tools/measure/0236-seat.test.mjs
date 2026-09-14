@@ -1,0 +1,119 @@
+/**
+ * `0236` 조건 1 의 잠금 — ★**20 이 제대로 앉았나**(⛔절대수는 발주·팩에서 끌어온다).
+ *
+ * ★이 회차는 **값이 있는 자리를 덮어쓴다** — `0230` 의 「값 있으면 던진다」와 **다른 자리**다.
+ *   그래서 잠금이 드는 것은 「빈 자리였나」가 아니라 ★**딱 20 만 움직였나**이다.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { copy, copyTables, headingCounts, setCheck, namingCensus, orderPath } from './0236-order-copy.mjs';
+import { buildSeated, seatCore, DIR } from './0236-pack-seat.mjs';
+import { markupIn } from './0222-order-copy.mjs';
+import { rows as coreRows } from './0234-core-voice.mjs';
+import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
+
+const ORDER = copy();
+const SEAT = buildSeated();
+const tarot = () => JSON.parse(SEAT.files.find((f) => f.path === 'tarot.json').body);
+
+test('S1 ★절 제목의 수와 **표를 센 수**가 둘 다 같다(⛔하나만 세지 않는다)', () => {
+  const tables = copyTables();
+  const heads = headingCounts();
+  assert.equal(tables.length, 2);
+  assert.equal(heads.length, tables.length, '절 제목과 표의 수가 다르다');
+  heads.forEach((h, i) => assert.equal(tables[i].rows.length, h.said,
+    `★${h.section} — 절 제목 ${h.said} ≠ 표 ${tables[i].rows.length}`));
+  assert.equal(ORDER.rows.length, heads.reduce((n, h) => n + h.said, 0));
+});
+
+test('S2 ★키 20 이 **고치기 전** `core` 44 의 A 와 집합으로 같다(⛔수로 말고 집합)', () => {
+  /* ⚠️★**사후에는 물을 수 없는 물음이다** — 앉히고 나면 A 가 0 이라 집합이 빈다.
+   *   ⇒ **고치기 전 팩**(`SEAT.before`)에 같은 자를 댄다. 첫 판이 디스크를 봐서 빨개졌고, 그 사실이 값이다. */
+  const s = setCheck(ORDER.byKey, coreRows(SEAT.before));
+  assert.deepEqual(s.onlyOrder, [], '발주에만 있는 키');
+  assert.deepEqual(s.onlyAxis, [], '축에만 있는 키');
+  assert.equal(s.got.size, ORDER.rows.length);
+});
+
+test('S3 ★**딱 20 만 움직였다** — 더한 것 0 · 지운 것 0 · 발주 밖 0', () => {
+  const before = SEAT.before;
+  const after = tarot();
+  assert.deepEqual(Object.keys(after).sort(), Object.keys(before).sort(), '키가 늘거나 줄었다');
+  const moved = Object.keys(after).filter((k) => after[k] !== before[k]);
+  assert.equal(moved.length, ORDER.rows.length, `움직인 자리가 ${ORDER.rows.length} 이 아니다`);
+  assert.deepEqual(moved.sort(), [...ORDER.byKey.keys()].sort(), '발주 밖의 자리가 움직였다');
+  for (const [k, v] of ORDER.byKey) assert.equal(after[k], v, `발주 문장과 다르다 — ${k}`);
+});
+
+test('S4 ★타로 뜻 자리가 **전부 값**이고 항등이 불변이다', () => {
+  const after = tarot();
+  const live = liveMeaningKeys();
+  assert.deepEqual(live.filter((k) => after[k] === ''), [], '뜻 자리에 빈 것이 생겼다');
+  assert.equal(SEAT.filled + (SEAT.keys - SEAT.filled), SEAT.keys, '항등이 안 닫힌다');
+  // ★값이 든 자리 수는 **안 움직여야** 한다(바꾸는 일이지 더하는 일이 아니다).
+  const filledBefore = Object.values(SEAT.before).filter((v) => v !== '').length;
+  const filledAfter = Object.values(after).filter((v) => v !== '').length;
+  assert.equal(filledAfter, filledBefore, '값이 든 자리 수가 움직였다');
+});
+
+test('S5 ★팩 값에 **마크다운 서식 0**(팩 값은 화면에 그대로 나간다)', () => {
+  assert.deepEqual(markupIn(tarot()), [], '팩 값에 서식이 들어갔다');
+});
+
+test('S6 ★20 안에 **같은 문장 0**', () => {
+  const texts = [...ORDER.byKey.values()];
+  const dup = texts.filter((t, i) => texts.indexOf(t) !== i);
+  assert.deepEqual([...new Set(dup)], [], '20 안에 같은 문장이 있다');
+});
+
+test('S7 ★★**62 와 겹치는 문장 0** — 같은 카드의 다른 축까지 본다(1 이상이면 감독이 놓친 것)', () => {
+  const after = tarot();
+  const mine = new Map([...ORDER.byKey].map(([k, v]) => [v, k]));
+  const clash = [];
+  for (const [k, v] of Object.entries(after)) {
+    if (ORDER.byKey.has(k) || v === '') continue;
+    if (mine.has(v)) clash.push(`${mine.get(v)} ↔ ${k}`);
+  }
+  assert.deepEqual(clash, [], '★새 문장이 팩의 다른 자리와 글자 그대로 같다');
+  // ★같은 카드 안에서도 따로 본다(축이 달라도 같은 카드면 한 화면에 같이 설 수 있다).
+  const perCard = [];
+  for (const [key, text] of ORDER.byKey) {
+    const id = key.split('.')[1];
+    for (const [k, v] of Object.entries(after)) {
+      if (k === key || !k.startsWith(`tarot.${id}.`) || v === '') continue;
+      if (v === text) perCard.push(`${key} ↔ ${k}`);
+    }
+  }
+  assert.deepEqual(perCard, [], '★같은 카드의 다른 축과 문장이 같다');
+});
+
+test('S8 ★결정론 + **디스크가 이 자의 산출이다**(소유권이 `0230` 에서 넘어왔다)', () => {
+  const a = buildSeated().files.map((f) => `${f.path}\n${f.body}`).join(' ');
+  const b = buildSeated().files.map((f) => `${f.path}\n${f.body}`).join(' ');
+  assert.equal(a, b, '두 번 만들면 다른 바이트가 나온다');
+  for (const f of SEAT.files) {
+    assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
+  }
+});
+
+test('S9 ★**모르면 던진다** — 없는 키 · 빈 자리 · `core` 밖은 앉히지 않는다', () => {
+  const base = { 'tarot.fool.up.core': '옛 문장.' };
+  assert.throws(() => seatCore({ ...base }, { byKey: new Map([['tarot.없는카드.up.core', 'x']]) }), /팩에 없는 키/);
+  assert.throws(() => seatCore({ 'tarot.fool.up.love': '옛' }, { byKey: new Map([['tarot.fool.up.love', 'x']]) }), /`core` 가 아닌 자리/);
+  assert.throws(() => seatCore({ 'tarot.fool.up.core': '' }, { byKey: new Map([['tarot.fool.up.core', 'x']]) }), /빈 자리/);
+  // 양성 — 값이 있는 `core` 자리는 **바뀐다**(이 회차는 덮어쓰기가 맞다).
+  const ok = { ...base };
+  const r = seatCore(ok, { byKey: new Map([['tarot.fool.up.core', '새 문장.']]) });
+  assert.equal(r.moved.length, 1);
+  assert.equal(ok['tarot.fool.up.core'], '새 문장.');
+});
+
+test('S10 ★★발주 파일 이름이 **규약 밖**이라는 사실을 자가 들고 있다', () => {
+  /* ⛔이름은 안 고쳤다(감독 소유). ⇒ **그 사실이 값으로 남아야** 다음 사람이 「못 봤다」를 「없다」로 안 읽는다. */
+  const n = namingCensus();
+  assert.ok(n.all > n.strict, '★규약 밖 파일이 사라졌다 — 이름이 고쳐졌으면 이 잠금을 지워라');
+  assert.ok(n.off.some((f) => f.startsWith('0236-')), `규약 밖 목록에 0236 이 없다 — ${n.off.join(' ')}`);
+  assert.ok(orderPath('0236').endsWith('.md'), '발주를 못 찾는다');
+});

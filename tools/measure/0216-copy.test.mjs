@@ -14,6 +14,7 @@ import { CONFIRMED_C } from './0210-tarot-keymap.mjs';
 import { orderCopy, ORDER } from './0216-order-copy.mjs';
 import { superseded } from './0220-order-copy.mjs';
 import { superseded as superseded0222 } from './0222-order-copy.mjs';
+import { copy as order0236 } from './0236-order-copy.mjs';
 import { buildSkeleton, DIR } from './0216-pack-skeleton.mjs';
 
 const disk = (name) => JSON.parse(readFileSync(join(DIR, name), 'utf8'));
@@ -29,12 +30,22 @@ const SUPERSEDED = new Set([
   ...superseded0222(disk('report.json')),
 ]);
 
+/* ★★**`0236` 이 타로 `core` **20** 을 가져갔다**(축 A = 명사구 종결 · 발주 `0236` §2).
+ *   ⇒ 그 스무 자리는 이 자의 소유가 **아니다** — `0236-seat.test` 의 `S3` 가 든다.
+ *   ⛔목록을 손으로 적지 않는다 — `0236-order-copy` 에서 **받아 온다**(사본이 썩지 않게). */
+const TAKEN_0236 = new Set(order0236().byKey.keys());
+
 test('S1 — every sentence in the pack is byte-identical to the order (nothing was retyped)', () => {
   const c = orderCopy();
   const tarot = disk('tarot.json');
   const report = disk('report.json');
-  for (const [k, v] of c.tarot) assert.equal(tarot[k], v, `§2-a ${k} 가 발주와 다르다`);
+  for (const [k, v] of c.tarot) {
+    if (TAKEN_0236.has(k)) { assert.notEqual(tarot[k], v, `${k} 는 \`0236\` 이 가져간 자리인데 옛 문장 그대로다`); continue; }
+    assert.equal(tarot[k], v, `§2-a ${k} 가 발주와 다르다`);
+  }
   for (const [k, v] of c.heads) assert.equal(tarot[k], v.text, `§2-b ${k} 가 발주와 다르다`);
+  /* ★면제가 **공허하지 않다** — 가져간 자리가 이 팩에 실제로 있어야 한다(위 39줄과 같은 규율). */
+  assert.ok([...c.tarot.keys()].some((k) => TAKEN_0236.has(k)), '`0236` 면제 목록이 이 팩과 안 맞물린다');
   // ★뒤 회차가 가져간 자리가 **실제로 있다**(0 이면 이 면제가 공허하고, 그건 그것대로 신호다)
   assert.ok([...c.report.keys()].some((k) => SUPERSEDED.has(k)), '면제 목록이 이 팩과 안 맞물린다');
   /* ★**지운 자리**는 없어야 하고 **덮어쓴 자리**는 있어야 한다 — 접두로 어림하지 않고 **집합으로** 가른다.
@@ -133,8 +144,18 @@ test('S6 — deterministic, and what is on disk is what the generator makes', { 
   const onDisk = JSON.parse(readFileSync(join(DIR, 'tarot.json'), 'utf8'));
   const filled = Object.keys(mine).filter((k) => mine[k] !== '');
   assert.ok(filled.length > 0, '0216 이 넣은 문장이 0 — 이 단언이 공허하다');
-  for (const k of filled) {
+  /* ★**소유권이 또 한 조각 옮겨갔다**(`0236` 조건 1 · 타로 `core` 20).
+   *   그 스무 자리는 이제 `0236-pack-seat` 의 것이다 ⇒ 여기서는 **바뀌었는지**만 든다
+   *   (⛔「그대로 있다」를 요구하면 뒤 회차가 문장을 고칠 때마다 이 줄이 빨개진다). */
+  const kept = filled.filter((k) => !TAKEN_0236.has(k));
+  const taken = filled.filter((k) => TAKEN_0236.has(k));
+  assert.ok(kept.length > 0, '0216 이 아직 가진 문장이 0 — 이 단언이 공허하다');
+  assert.ok(taken.length > 0, '`0236` 이 가져간 자리가 이 팩에 0 — 면제가 공허하다');
+  for (const k of kept) {
     assert.equal(onDisk[k], mine[k], `★0216 이 옮긴 문장이 디스크에서 사라지거나 바뀌었다: ${k}`);
+  }
+  for (const k of taken) {
+    assert.notEqual(onDisk[k], mine[k], `★\`0236\` 이 가져간 자리인데 옛 문장 그대로다: ${k}`);
   }
 });
 
