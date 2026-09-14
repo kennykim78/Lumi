@@ -88,6 +88,41 @@ export function frameRows(md = md09()) {
   return rows;
 }
 
+/**
+ * ★★**§2-a 규약 8 — 걸음은 세 꼴이다**(`0236` 조건 3-a · 감독이 `0235 §1` 의 「미기재 28」에 답했다).
+ *
+ * ⛔**미기재가 「걸음이 없다」는 뜻이 아니다.** 셋으로 갈린다:
+ *   **ⓐ 걸음이 갈래 자체** — 그 슬롯이 **걸음마다 하나씩** 선다(걸음은 값이지 고정 자리가 아니다).
+ *   **ⓑ 붙는 걸음이 있는데 이 장이 안 적음** — 문면에서 읽히면 적고 **안 읽히면 추정 금지**.
+ *   **ⓒ 걸음이 없는 것이 맞음** — **층에 붙는다**(03장 §4).
+ *
+ * ⛔**손으로 슬롯을 적지 않는다** — 규약 8 이 **이름으로 적은 슬롯**을 그대로 판다.
+ *   규약에 안 적힌 칸은 **넷째 통(「규약도 안 적었다」)**으로 남는다 — ★그것이 값이다.
+ */
+export function rule8(md = md09()) {
+  const line = md.split('\n').findIndex((l) => /^8\.\s*★\*\*걸음은 세 꼴이다\*\*/.test(l));
+  if (line < 0) die('§2-a 규약 8 을 못 찾았다 — 장이 바뀌었나');
+  const text = md.split('\n')[line];
+  const marks = [...text.matchAll(/\*\*(ⓐ|ⓑ|ⓒ)\s*([^*]+)\*\*/g)];
+  if (marks.length !== 3) die(`규약 8 의 갈래가 셋이 아니다 — ${marks.length}`);
+  const out = marks.map((m, i) => {
+    const from = m.index;
+    const to = i + 1 < marks.length ? marks[i + 1].index : text.length;
+    const seg = text.slice(from, to);
+    return {
+      mark: m[1],
+      name: m[2].trim(),
+      slots: expandSlots(seg),
+      /* ★근거 문구는 **슬롯을 가리키는 인용**만 쓴다 — 「걸음」 같은 맨낱말은 근거가 아니다. */
+      quote: ([...seg.matchAll(/「[^」]*`[^」]*」/g)].map((x) => x[0])[0] || ''),
+      line: line + 1,
+      seg,
+    };
+  });
+  for (const k of out) if (!k.slots.length) die(`규약 8 ${k.mark} 가 슬롯을 하나도 안 적었다`);
+  return out;
+}
+
 /** §2-b — 화면 → 슬롯. 「슬롯 있나」가 ✅ 인 행만 **화면 이름**이 된다. */
 export function screenRows(md = md09()) {
   const t = mdTable(md, '## 2-b.');
@@ -480,6 +515,52 @@ export function stepFor(slot, row, face, ctx) {
   return { step: null, layer: null, how: '미기재' };
 }
 
+/**
+ * ★**질문 슬롯이 무엇을 묻는 자리인가**(`0236` 조건 3-c · ⛔**문구 0** — **묻는 대상**만).
+ *
+ * ⛔**지어내지 않는다.** 셋 중 하나에서만 온다:
+ *   ① 슬롯 이름이 **도구**를 가리키면(`q_pend`·`q_crystal`·`q_almanac`) → §1 ② 의 **그 도구가 여는 층**.
+ *   ② 그 밖의 질문 슬롯 → **그 면의 걸음들이 여는 층**(⛔어느 걸음인지는 09장이 안 적었다 ·
+ *      규약 8 ⓐ 가 「걸음은 **값**이다」라고 말한 그 자리다 — **후보를 다 적는다**).
+ *   ③ 아무것도 안 읽히면 **「09장이 안 말한다」**가 답이다.
+ */
+export function asksOf(slot, row, m, faces = faceTokens(row.faceCell)) {
+  /* ⚠️★**면 칸의 `all` 을 그대로 믿으면 안 된다** — `{q1..3}` 의 조건 축은 「면 2(today·board ·
+   *   **궁합은 `{q_couple*}`**)」라고 **글자로 빼 놓았다**. ⇒ 호출부가 **그 슬롯의 갈래가 실제로 선 면**을
+   *   넘겨 주면 그것을 쓴다(첫 판은 `all` 을 믿어 궁합 걸음까지 후보로 실었다). */
+  const mine = m.frames.filter((f) => faces.some((x) => f.face === m.names[x]));
+  /* ① 도구 — 슬롯 이름 안의 도구 조각을 §3 의 id·한국어 이름과 맞춘다. */
+  const short = { pend: 'pendulum', crystal: 'crystal', almanac: 'almanac', dice: 'dice' };
+  const tag = Object.keys(short).find((k) => slot.includes(`q_${k}`));
+  if (tag) {
+    const d = m.inst.find((x) => x.id === short[tag]);
+    if (!d) die(`§3 에 도구 \`${short[tag]}\` 가 없다`);
+    const fr = mine.find((f) => f.layer.includes(d.ko));
+    if (!fr) return { what: `도구 \`${d.id}\`(${d.ko}) — §1 이 그 도구의 여는 층을 안 적었다`, from: '§3 도구 id' };
+    const seg = fr.layer.split('·').find((s) => s.includes(d.ko)) || fr.layer;
+    return { what: `\`${d.id}\`(${d.ko})가 여는 층 — ${seg.trim()}`, from: `§1 ${fr.step}` };
+  }
+  /* ② ★**「면별 첫 질문」은 장이 글자로 적었다** — 그 면의 **첫 걸음**이다(⛔추정이 아니라 인용). */
+  if (/면별 첫 질문/.test(row.axis) && /^\{q_[a-z]+1\}$/.test(slot) && !/couple/.test(slot)) {
+    const first = mine[0];
+    if (first) {
+      return {
+        what: `그 면의 **첫 걸음**이 여는 층 — ${first.step} → ${first.layer}`,
+        from: '§2 조건 축 「면별 첫 질문」 + §1 첫 행',
+        candidates: [`${first.step} → ${first.layer}`],
+      };
+    }
+  }
+  /* ③ 그 면의 걸음들이 여는 층 — ⛔짝은 안 짓는다(규약 8 ⓐ: 걸음이 **값**이다). */
+  if (!mine.length) return { what: '09장이 안 말한다', from: '—', candidates: [] };
+  const layers = [...new Set(mine.map((f) => `${f.step} → ${f.layer}`))];
+  return {
+    what: `그 걸음의 여는 층 — **후보 ${layers.length}**(아래 범례)`,
+    from: `§1 ${faces.map((f) => m.names[f]).join('·')} · ⛔짝은 09장 미기재(규약 8 ⓐ)`,
+    candidates: layers,
+  };
+}
+
 /** 면 토큰 → §2-b 화면 이름(슬롯 있다 ✅ 인 행만). 없으면 「§2-b 미기재」. */
 export function screenFor(face, screens) {
   const kw = { today: '오늘', couple: '궁합', board: '보드' }[face];
@@ -536,7 +617,18 @@ export function material(n = 4000) {
     r.neighbors = [...n];
     r.seated = r.seats.some((s) => s.step);
   }
-  return { table, rows, frames, screens, inst, names, by };
+
+  /* ★★**규약 8 — 걸음이 안 붙은 자리를 셋으로 가른다**(`0236` 조건 3-a).
+   *   ⛔「미기재」 한 통으로 두지 않는다 — 그 셋은 **뜻이 다르다**. */
+  const kinds = rule8(md);
+  for (const r of table) {
+    if (r.seated) { r.rule8 = null; continue; }
+    const mine = rows.find((x) => x.slots.join('') === r.cell).slots;
+    const hit = kinds.filter((k) => mine.some((s) => k.slots.includes(s)));
+    if (hit.length > 1) die(`규약 8 의 갈래가 둘 이상 걸린다 — ${r.cell}(${hit.map((k) => k.mark).join(',')})`);
+    r.rule8 = hit[0] || null;                    // ⛔없으면 **규약도 안 적은 것** — 그것이 넷째 통이다
+  }
+  return { table, rows, frames, screens, inst, names, by, kinds };
 }
 
 /* ══ 6. 보고 ═══════════════════════════════════════════════════════════ */
@@ -555,6 +647,7 @@ export function report(n = 4000) {
   const kindsRaw = [...new Set(rows.map((r) => r.kind))];
   const norm = (k) => k.replace(/★/g, '').replace(/\([^)]*\)/g, '').replace(/\s+/g, '').trim();
   const kindsNorm = [...new Set(rows.map((r) => norm(r.kind)))];
+  const esc = (s) => String(s).replace(/\|/g, '\\|');
   const hows = [...new Set(table.flatMap((r) => r.seats.map((s) => s.how)))];
   const howCount = (h) => table.reduce((a, r) => a + r.seats.filter((s) => s.how === h).length, 0);
   const unseated = table.filter((r) => !r.seated);
@@ -580,7 +673,7 @@ export function report(n = 4000) {
     + ` + 다른 축에서 셈 **${elsewhere.length}**(${elsewhere.map((s) => `\`${s}\``).join(' ')} · §2-a 규약 4)`
     + ` = **${inTable.size + zeroSlots.length + elsewhere.length}** |`);
   L.push(`| 걸음이 붙은 행 | **${table.length - unseated.length}** | R1/R2/R3/R4 · 적어도 한 면에서 |`);
-  L.push(`| ★**걸음 미기재 행** | **${unseated.length}** | 어느 면에서도 09장이 걸음을 **말하지 않는다** |`);
+  L.push(`| ★**걸음이 안 붙은 행** | **${unseated.length}** | ★**규약 8 의 세 꼴로 갈랐다**(아래) — ⛔「걸음이 없다」가 아니다 |`);
   L.push(`| 면이 여럿인데 일부만 붙은 행 | **${partial.length}** | 한 면은 붙고 다른 면은 미기재 |`);
   L.push(`| 「무엇을 하는 자리인가」 갈래 | 원문 **${kindsRaw.length}** · 묶으면 **${kindsNorm.length}** | 09장 §2 「종류」 칸 |`);
   L.push('');
@@ -600,7 +693,9 @@ export function report(n = 4000) {
   L.push('');
   L.push(`★한 걸음에 같이 서는 슬롯 — **${Math.min(...sizes)} ~ ${Math.max(...sizes)}**`
     + `(걸음 ${seats.length} 자리 · 평균 ${(sizes.reduce((a, b) => a + b, 0) / seats.length).toFixed(1)}).`);
-  L.push('⚠️**걸음이 미기재인 행은 이 표에 없다** — 그만큼 이 수는 **아래로 치우친다**.');
+  L.push(`⚠️**걸음이 안 붙은 ${unseated.length} 행은 이 표에 없다** — 그만큼 이 수는 **아래로 치우친다**.`);
+  L.push('★다만 그 셋 중 **ⓒ(층에 붙는다)는 원래 이 표에 설 자리가 아니고**, ⓐ(걸음이 값)는 **걸음마다 하나씩**');
+  L.push('서므로 **어느 걸음이든 +1** 이다 — ⇒ ★**치우침의 크기는 갈래마다 다르다**(규약 8).');
   /* ★**갈래가 0 인데 자리는 있는 곳** — 이 표는 갈래 행으로 세므로 원리적으로 안 보인다.
    *   09장이 비고에 글자로 적어 둔 것을 그대로 옮긴다(⛔내가 판단하지 않는다). */
   const siRow = rows.find((r) => r.slots.join('') === '{signal}{interp}');
@@ -614,15 +709,47 @@ export function report(n = 4000) {
   L.push('');
   L.push('## 1-c — ★**질문 슬롯은 답이 아니라 질문이다**(쓰는 법이 다르다)');
   L.push('');
-  L.push(`질문 슬롯 **${questionSlots.length}** · 그 슬롯의 갈래 행 **${qRows.length}**.`);
+  L.push('### ★★무엇이 「질문 슬롯 수」인가 — **정의로 가른다**(`0236` 조건 3-c)');
   L.push('');
-  L.push('| 슬롯 | 칸 | 면 | 갈래 행 | 종류 |');
-  L.push('|---|---|---|---|---|');
+  L.push('| 세는 법 | 수 | 무엇을 세나 | 언제 이 수를 쓰나 |');
+  L.push('|---|---|---|---|');
+  L.push(`| **슬롯**으로 | **${questionSlots.length}** | 09장 §2 의 슬롯 이름 중 \`q\` 로 시작하는 것 | 「**자리**가 몇인가」 — 화면에 서는 **질문 칸**의 수 |`);
+  L.push(`| **갈래 행**으로 | **${qRows.length}** | 그 슬롯들이 가진 갈래(= **쓸 문장**의 수) | 「**쓸 것**이 몇인가」 — 집필 분량 |`);
+  L.push('');
+  L.push('⇒ ★**둘은 다른 것을 센다.** 「쓰기 재료표」의 분모는 **갈래 행**이므로 이 표의 맥락에서는');
+  L.push(`**${qRows.length}** 이 「질문 슬롯 수」다. ⛔슬롯 수(**${questionSlots.length}**)와 섞어 쓰지 않는다.`);
+  L.push('');
+  L.push(`⚠️★**발주 \`0234\` 1-c 가 적은 「17」은 어느 쪽으로도 안 나온다** — 슬롯 ${questionSlots.length} 도, `
+    + `갈래 행 ${qRows.length} 도 아니다. 감독이 \`0236 §0-①\` 에서 **셈법이 없는 수였다**고 적었다.`);
+  L.push('★이름이 `q` 로 시작하는 슬롯은 §2 에 **그 열셋뿐**이다(전수).');
+  L.push('');
+  L.push('### ★그 자리가 **무엇을 묻는 자리인가** (⛔문장 0 · **묻는 대상**만)');
+  L.push('');
+  L.push('| 슬롯 | 칸 | 면 | 갈래 행 | ★묻는 대상 | 어디서 읽었나 |');
+  L.push('|---|---|---|---|---|---|');
+  const legend = new Map();
   for (const s of questionSlots) {
     const rs = table.filter((r) => r.slot === s);
     const row = rows.find((r) => r.slots.includes(s));
-    L.push(`| \`${s}\` | \`${row.slots.join('')}\` | ${row.faceCell.replace(/\|/g, '\\|')} | ${rs.length} | ${row.kind} |`);
+    /* ★그 슬롯의 갈래가 **실제로 선 면**을 넘긴다(면 칸의 `all` 이 아니라 · `asksOf` 머리 주석). */
+    const seen = [...new Set(rs.flatMap((r) => r.faces))];
+    const ask = asksOf(s, row, m, seen.length ? seen : undefined);
+    if (ask.candidates && ask.candidates.length > 1) legend.set(ask.candidates.join('|'), ask.candidates);
+    L.push(`| \`${s}\` | \`${row.slots.join('')}\` | ${row.faceCell.replace(/\|/g, '\\|')} | ${rs.length} `
+      + `| ${esc(ask.what)} | ${esc(ask.from)} |`);
   }
+  L.push('');
+  if (legend.size) {
+    L.push('**범례 — 후보 걸음의 여는 층**(§1 그대로)');
+    L.push('');
+    let i = 0;
+    for (const cands of legend.values()) {
+      i += 1;
+      L.push(`- **후보 ${cands.length}**(${i}): ${cands.map((c) => esc(c)).join(' · ')}`);
+    }
+    L.push('');
+  }
+  L.push('⛔**문구를 안 지었다** — 이 칸은 「그 자리가 **무엇에 대해** 묻나」이고, 전부 09장 §1·§2 문면에서 왔다.');
   L.push('');
   L.push('## 1-d — ★**갈래 0 인 슬롯은 이 표에 없다**(자리값은 문구가 아니다 · §2-a 규약 6)');
   L.push('');
@@ -630,17 +757,39 @@ export function report(n = 4000) {
   L.push(`표에 있나 — **${zeroSlots.filter((s) => inTable.has(s)).length ? '★있다(결함)' : '없다 ✅'}**`);
   L.push('');
   if (unseated.length) {
-    L.push('## ★걸음 미기재 — 09장이 이 자리의 걸음을 말하지 않는다');
+    L.push('## ★★걸음이 안 붙은 자리 — **세 꼴로 갈랐다**(09장 §2-a 규약 8 · `0236` 조건 3-a)');
     L.push('');
-    L.push('| 칸 | 면 | 갈래 행 | 09장이 적은 것(비고) |');
+    L.push('⛔**「미기재」 한 통으로 두지 않는다** — 셋은 **뜻이 다르다**. 갈래는 **규약 8 이 이름으로 적은 슬롯**에서 왔다.');
+    L.push('');
+    L.push('| 갈래 | 뜻 | 갈래 행 | 칸 |');
     L.push('|---|---|---|---|');
-    const cells = [...new Set(unseated.map((r) => r.cell))];
-    for (const c of cells) {
-      const rs = unseated.filter((r) => r.cell === c);
-      const row = rows.find((r) => r.slots.join('') === c);
-      L.push(`| \`${c}\` | ${row.faceCell.replace(/\|/g, '\\|')} | **${rs.length}** | ${row.note.replace(/\|/g, '\\|').slice(0, 90)} |`);
+    for (const k of m.kinds) {
+      const rs = unseated.filter((r) => r.rule8 && r.rule8.mark === k.mark);
+      const cs = [...new Set(rs.map((r) => r.cell))];
+      L.push(`| **${k.mark}** ${k.name} | ${k.mark === 'ⓐ' ? '걸음이 **값**이다(걸음마다 하나씩 선다)' : k.mark === 'ⓑ' ? '붙는 걸음이 있는데 **이 장이 안 적었다**' : '**층에 붙는다**(걸음에 안 붙는다 · 03장 §4)'} `
+        + `| **${rs.length}** | ${cs.map((c) => `\`${c}\``).join(' ') || '—'} |`);
     }
+    const noRule = unseated.filter((r) => !r.rule8);
+    L.push(`| ★**규약도 안 적음** | 규약 8 의 셋 중 어디에도 안 걸린다 | **${noRule.length}** | ${[...new Set(noRule.map((r) => `\`${r.cell}\``))].join(' ') || '—'} |`);
+    L.push(`| **합** | | **${unseated.length}** | |`);
     L.push('');
+    const bRows = unseated.filter((r) => r.rule8 && r.rule8.mark === 'ⓑ');
+    if (bRows.length) {
+      L.push('### ⓑ — ★**어느 줄에서 읽었나**(⛔추정이 아니라 인용)');
+      L.push('');
+      L.push('| 칸 | 갈래 행 | 09장 줄 | 읽은 문면 | §2 비고가 적은 것 |');
+      L.push('|---|---|---|---|---|');
+      for (const c of [...new Set(bRows.map((r) => r.cell))]) {
+        const rs = bRows.filter((r) => r.cell === c);
+        const row = rows.find((r) => r.slots.join('') === c);
+        L.push(`| \`${c}\` | **${rs.length}** | §2-a 규약 8(L${rs[0].rule8.line}) | ${rs[0].rule8.quote || '—'} `
+          + `| ${row.note.replace(/\|/g, '\\|').slice(0, 60)} |`);
+      }
+      L.push('');
+      L.push('⛔**그래도 걸음 이름은 안 적었다** — 규약 8 이 「합류 뒤」라고만 말하고 **어느 걸음인지는 안 말한다**.');
+      L.push('★읽히는 만큼만 적는다(규약 8 의 「문면에서 읽히면 적고, 안 읽히면 추정 금지」).');
+      L.push('');
+    }
     L.push('⛔**추정해서 채우지 않았다** — 채우면 그것이 09장에 없는 말을 표로 만드는 것이다.');
     L.push('');
   }
@@ -648,9 +797,10 @@ export function report(n = 4000) {
   L.push('');
   L.push('| # | 슬롯 | 갈래 이름 | ★여는 트레이스 값(필드와 값) | 면 | 걸음 | 여는 층(§1) | 화면(§2-b) | 이웃 슬롯 | ★무엇을 하는 자리인가 | 붙인 규칙 |');
   L.push('|---|---|---|---|---|---|---|---|---|---|---|');
-  const esc = (s) => String(s).replace(/\|/g, '\\|');
   table.forEach((r, i) => {
-    const seatTxt = r.seats.map((s) => `${s.face}: ${s.step || '★미기재'}`).join(' · ');
+    /* ★걸음이 안 붙은 자리는 **규약 8 의 갈래 이름**으로 적는다(⛔「미기재」로 뭉치지 않는다). */
+    const noStep = r.rule8 ? `★${r.rule8.mark} ${r.rule8.name}` : '★규약도 안 적음';
+    const seatTxt = r.seats.map((s) => `${s.face}: ${s.step || noStep}`).join(' · ');
     const layerTxt = [...new Set(r.seats.map((s) => s.layer).filter(Boolean))].join(' · ') || '—';
     L.push(`| ${i + 1} | \`${r.slot}\` | ${esc(r.name)} | ${esc(r.opens.join(' · '))} | ${r.faces.join('·')} `
       + `| ${esc(seatTxt)} | ${esc(layerTxt)} | ${esc(r.screen)} `
@@ -678,7 +828,8 @@ if (isMain(import.meta.url)) {
   console.log('');
   say('표 행(갈래)', `${r.table.length}  (09장 선언 합 ${r.declaredSum})`);
   say('슬롯', `${r.m.rows.flatMap((x) => x.slots).length}  (표에 실린 것 ${new Set(r.table.map((x) => x.slot)).size})`);
-  say('★걸음 미기재 행', r.unseated.length);
+  say('★걸음 안 붙은 행', `${r.unseated.length}  (규약 8: ${r.m.kinds.map((k) => `${k.mark} ${r.unseated.filter((x) => x.rule8 && x.rule8.mark === k.mark).length}`).join(' · ')}`
+    + ` · 규약도 안 적음 ${r.unseated.filter((x) => !x.rule8).length})`);
   say('1-b 한 걸음의 슬롯', `${Math.min(...r.seats.map(([, s]) => s.size))} ~ ${Math.max(...r.seats.map(([, s]) => s.size))} (걸음 자리 ${r.seats.length})`);
   say('1-c 질문 슬롯', `${r.questionSlots.length}  (갈래 행 ${r.qRows.length})`);
   say('1-d 갈래 0 슬롯', `${r.zeroSlots.length}  (표에 ${r.zeroSlots.filter((s) => r.table.some((x) => x.slot === s)).length})`);

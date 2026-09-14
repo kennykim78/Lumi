@@ -10,7 +10,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   declaredOf, pathsIn, faceTokens, branchesOf, orderBy, stepRows, frameRows, faceNames,
-  instruments, screenFor, screenRows, material,
+  instruments, screenFor, screenRows, material, rule8, asksOf, md09,
 } from './0234-step-material.mjs';
 
 const FRAMES = frameRows();
@@ -129,6 +129,60 @@ test('M11 ★걸음은 규칙으로 붙고, 안 붙은 자리는 **미기재로 
   // 미기재 — ⛔채우지 않았다.
   assert.equal(seatOf('{score}', 'couple').step, null);
   assert.equal(seatOf('{q1}', 'today').step, null);
+});
+
+/* ══ `0236` 조건 3 — 걸음 **세 꼴** · 질문 슬롯 정의 ═══════════════════════ */
+
+test('M13 ★★규약 8 의 세 꼴이 **걸음 안 붙은 행을 남김없이** 덮는다(넷째 통 0)', () => {
+  const m = material(400);
+  const kinds = rule8();
+  assert.equal(kinds.length, 3, '규약 8 의 갈래가 셋이 아니다');
+  for (const k of kinds) assert.ok(k.slots.length > 0, `${k.mark} 가 슬롯을 안 적었다`);
+  const unseated = m.table.filter((r) => !r.seated);
+  assert.ok(unseated.length > 0, '걸음이 안 붙은 행이 0 — 이 확인이 공허하다');
+  const byMark = kinds.map((k) => unseated.filter((r) => r.rule8 && r.rule8.mark === k.mark).length);
+  const noRule = unseated.filter((r) => !r.rule8);
+  assert.deepEqual(noRule.map((r) => r.cell), [], '★규약 8 이 안 적은 칸이 있다 — 감독에게 물어라');
+  assert.equal(byMark.reduce((a, b) => a + b, 0), unseated.length, '세 꼴의 합이 전체와 다르다');
+  // ⓑ 는 **어디서 읽었는지**를 들고 있어야 한다(추정이 아니라 인용).
+  for (const r of unseated.filter((x) => x.rule8 && x.rule8.mark === 'ⓑ')) {
+    assert.ok(r.rule8.quote, `ⓑ 인데 읽은 문면이 없다 — ${r.cell}`);
+    assert.ok(r.rule8.line > 0, 'ⓑ 인데 09장 줄이 없다');
+  }
+});
+
+test('M14 ★규약 8 을 못 읽으면 **던진다** — 폴백으로 「미기재」로 안 돌아간다', () => {
+  const md = md09();
+  assert.throws(() => rule8(md.replace(/^8\. ★\*\*걸음은 세 꼴이다\*\*/m, '8. 걸음 이야기')), /규약 8 을 못 찾았다/);
+  // 갈래 표시를 하나 지우면 셋이 아니게 되고, 그때도 던진다.
+  assert.throws(() => rule8(md.replace('**ⓒ 걸음이 없는 것이 맞는 것**', 'ⓒ 걸음이 없는 것이 맞는 것')),
+    /갈래가 셋이 아니다/);
+});
+
+test('M15 ★질문 슬롯은 **슬롯 13 · 갈래 행 16** 이고 발주의 17 은 어느 쪽도 아니다', () => {
+  const m = material(400);
+  const slots = m.rows.flatMap((r) => r.slots).filter((s) => /^\{q/.test(s));
+  const branchRows = m.table.filter((r) => /^\{q/.test(r.slot));
+  assert.equal(slots.length, 13);
+  assert.equal(branchRows.length, 16);
+  assert.notEqual(slots.length, 17, '★17 이 슬롯 수로 나온다면 이 셈법이 바뀐 것이다');
+  assert.notEqual(branchRows.length, 17, '★17 이 갈래 행으로 나온다면 이 셈법이 바뀐 것이다');
+});
+
+test('M16 ★도구 질문 슬롯은 **§1 ② 의 그 도구 줄**에서 묻는 대상을 읽는다(양성·음성)', () => {
+  const m = material(400);
+  const rowOf = (s) => m.rows.find((r) => r.slots.includes(s));
+  for (const [slot, ko] of [['{q_pend}', '펜듈럼'], ['{q_crystal}', '수정구'], ['{q_almanac}', '만세력']]) {
+    const ask = asksOf(slot, rowOf(slot), m);
+    assert.match(ask.what, new RegExp(ko), `${slot} 이 그 도구를 안 가리킨다`);
+    assert.match(ask.from, /§1/, `${slot} 의 출처가 §1 이 아니다`);
+  }
+  // ⓑ 음성 — 도구가 아닌 질문 슬롯은 **짝을 안 짓는다**(후보만 낸다).
+  const q1 = asksOf('{q1}', rowOf('{q1}'), m, ['today', 'board']);
+  assert.match(q1.from, /짝은 09장 미기재/, '★짝을 지어 버렸다(규약 8 ⓐ 위반)');
+  assert.ok(q1.candidates.length > 1, '후보를 하나로 좁혔다');
+  // ★면 칸의 `all` 을 그대로 믿으면 궁합 걸음까지 후보에 든다(첫 판의 결함).
+  assert.ok(!q1.candidates.some((c) => /끌림|긴장/.test(c)), '★`all` 을 믿어 궁합 걸음이 후보에 들었다');
 });
 
 test('M12 ★이웃은 **같은 (면, 걸음)** 에 선 다른 슬롯이다 — 걸음 이름을 따로 지으면 갈라진다', () => {
