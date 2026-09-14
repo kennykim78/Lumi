@@ -21,8 +21,9 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { sentences, hasPredicate, isImperative, words, predicateRisk as coreRisk } from './0234-core-voice.mjs';
-import { copy, stepKeys } from './0238-order-copy.mjs';
+import { copy, stepKeys, KINDS } from './0238-order-copy.mjs';
 import { material } from './0234-step-material.mjs';
+import { strictKeys } from '../_strict-keys.mjs';
 import { isMain } from '../_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
@@ -97,7 +98,11 @@ export function rows(order = copy()) {
 
 export function report() {
   const list = rows();
-  const byKind = Object.fromEntries(['문장', '질문', '라벨'].map((k) => [k, list.filter((r) => r.kind === k)]));
+  /* ★**없는 키를 읽으면 터지게** 씌운다(`0056` 규율) — 갈래 이름의 정본은 **발주 표 머리**(`KINDS`)다. */
+  const byKind = strictKeys(
+    Object.fromEntries(KINDS.map((k) => [k, list.filter((r) => r.kind === k)])),
+    KINDS, '0238-voice.byKind',
+  );
   const S = byKind['문장'];
   if (!S.length) die('문장 통이 비었다 — 잣대가 공허하다');
 
@@ -222,13 +227,15 @@ if (isMain(import.meta.url)) {
   const say = (k, v) => console.log(`${String(k).padEnd(28)} ${v}`);
   console.log('');
   say('앉힌 자리', r.list.length);
-  for (const k of ['문장', '질문', '라벨']) say(`  ${k}`, r.byKind[k].length);
+  for (const k of KINDS) say(`  ${k}`, r.byKind[k].length);
   console.log('');
   say('★문장 100 중 A', r.a.length);
   say('   문장 100 중 B', r.b.length);
   console.log('');
-  say('★라벨 면제가 공허한가', `${r.labelWouldCatch.length}/${r.byKind['라벨'].length} 이 A 로 걸린다 → ${r.labelWouldCatch.length ? '**공허하지 않다**' : '⛔공허하다'}`);
-  say('질문이 물음표로 끝나나', `${r.askMarks.length}/${r.byKind['질문'].length}`);
+  /* ⛔대괄호 문자열로 읽지 않는다 — 갈래 이름은 `KINDS` 가 정본이고, 바뀌면 그 자리에서 터져야 한다. */
+  const [, ASK, LABEL] = KINDS;
+  say('★라벨 면제가 공허한가', `${r.labelWouldCatch.length}/${r.byKind[LABEL].length} 이 A 로 걸린다 → ${r.labelWouldCatch.length ? '**공허하지 않다**' : '⛔공허하다'}`);
+  say('질문이 물음표로 끝나나', `${r.askMarks.length}/${r.byKind[ASK].length}`);
   console.log('');
   say('후보', `${r.cand.length} = 등재된 꼴 ${r.known.length} + ★새 꼴 ${r.fresh.length}`);
   if (r.elsewhere.length) say('등재된 꼴(core 에 살아 있다)', r.elsewhere.join(' '));

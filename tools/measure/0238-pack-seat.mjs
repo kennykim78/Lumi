@@ -22,7 +22,8 @@ import { writeFileSync, mkdirSync, readFileSync, existsSync, readdirSync, rmSync
 import { join } from 'node:path';
 import { buildSeated as build0236, DIR } from './0236-pack-seat.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
-import { copy, stepKeys, thisRound } from './0238-order-copy.mjs';
+import { copy, stepKeys, thisRound, KINDS } from './0238-order-copy.mjs';
+import { strictKeys } from '../_strict-keys.mjs';
 import { markupIn } from './0222-order-copy.mjs';
 import { isMain } from '../_is-main.mjs';
 
@@ -80,7 +81,12 @@ export function buildSeated(stage = 'full', order = copy()) {
   const live = liveMeaningKeys();
   const tarot = JSON.parse(files.find((f) => f.path === 'tarot.json').body);
   const meaningFilled = live.filter((k) => tarot[k] !== '').length;
-  const byKind = Object.fromEntries(['문장', '질문', '라벨'].map((k) => [k, seated.filter((s) => s.kind === k).length]));
+  /* ★**없는 키를 읽으면 터지게** 씌운다(`0056` 규율: 처방은 검사가 아니라 **소음**이다).
+   *   ⛔`byKind['질문']` 은 이름이 바뀌면 **조용히 `undefined`** 가 된다 — 갈래 이름의 정본은 발주 표 머리다. */
+  const byKind = strictKeys(
+    Object.fromEntries(KINDS.map((k) => [k, seated.filter((s) => s.kind === k).length])),
+    KINDS, '0238-pack-seat.byKind',
+  );
 
   files.push({
     path: 'README.md',
@@ -89,7 +95,7 @@ export function buildSeated(stage = 'full', order = copy()) {
       + `- 값이 든 자리 **${filled}** · 빈 자리 **${keys - filled}**\n`
       + `- ★**타로 뜻 자리 ${live.length} 이 전부 찼습니다**(\`core\` 44 · ⓑ 62).\n`
       + `- ★**걸음 ${seated.length} 자리를 발주 \`0238\` §2 로 채웠습니다**(오늘 면 + 층 · `
-      + `문장 ${byKind['문장']} · 질문 ${byKind['질문']} · **라벨 ${byKind['라벨']}**).\n`
+      + `${KINDS.map((k) => `${k} ${byKind[k]}`).join(' · ')}).\n`
       + `- 남은 빈 자리 **${keys - filled}** = 걸음의 나머지(궁합 · 보드) — \`0240\`.\n`
       + `- 예산(써야 하는 것) = 키 − ⓐ58 = **${keys - 58}**\n`
       + '- 문장은 전부 발주에서 **파싱**해 왔습니다 — 코드가 만든 문장 0.\n'
@@ -126,7 +132,8 @@ if (isMain(import.meta.url)) {
 
   const t = thisRound();
   console.log('');
-  say('★앉힌 자리', `${r.seated.length}  (문장 ${r.byKind['문장']} · 질문 ${r.byKind['질문']} · 라벨 ${r.byKind['라벨']})`);
+  /* ⛔대괄호 문자열로 읽지 않는다 — `KINDS` 를 돌면 **이름이 바뀌면 그 자리에서 터진다**. */
+  say('★앉힌 자리', `${r.seated.length}  (${KINDS.map((k) => `${k} ${r.byKind[k]}`).join(' · ')})`);
   say('  재료표 이번 몫', `${t.mine.length}(오늘 ${t.today.length} + 층 ${t.layer.length})`);
   say('키', r.keys);
   say('★값이 든 자리', r.filled);
