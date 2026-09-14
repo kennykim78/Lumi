@@ -251,6 +251,13 @@ export const CONFIRMED_FALSE_POSITIVES = Object.freeze([
    *   i18n 키 경로(점 포함)·니들 id(하이픈 포함)를 물 자리가 **아니다**(점·하이픈은 항목 구분자다). */
   { file: 'tools/measure/0218-notbuild-crosscheck.mjs', has: '[A-Za-z][A-Za-z0-9_]{2,}', why: '**한국어 항목 속 식별자** 추출 — '
       + '`money`·`health`·`legacy` 를 뽑아 그 장 안에 있나 본다. 점·하이픈을 안 무는 것이 설계다' },
+  /* ★2026-09-14(발주 `0234` 조건 1) — 09장 §2 의 백틱 토큰 중 **트레이스 경로꼴만** 거르는 자리.
+   *   그 칸에는 경로 말고도 `{signal0}`·`plan.instrument{id, why}`·한국어가 백틱에 들어온다 —
+   *   **경로가 아닌 것을 떨어뜨리는 것이 목적**이다. 하이픈·한글을 못 무는 것이 **설계**다
+   *   (무는 순간 `§3 로테이션 결과` 같은 조각이 §1 여는 층과 대져 **걸음이 엉뚱하게 붙는다**). */
+  { file: 'tools/measure/0234-step-material.mjs', has: '^[a-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)*$', why: '**트레이스 경로꼴** 판별 — '
+      + '`today.favor.band` 는 무고 `{signal0}`·`plan.instrument{id, why}` 는 떨어뜨린다. '
+      + '★좁은 것이 목적이다 — 넓히면 경로가 아닌 백틱이 §1 여는 층과 대져 **걸음이 엉뚱하게 붙는다**' },
   { file: 'tools/count-locks.mjs', has: '[A-Z][A-Z0-9_]{2,}', why: '**대문자 등재 이름** 판별 — '
       + '`GAPS`·`COMP_STRINGS` 같은 SCREAMING_CASE 만 무는 것이 **목적**이다. '
       + '★좁은 게 설계다(하이픈·소문자를 물면 판별이 무너진다 · `web/landing.js` 방 코드와 같은 계열)' },

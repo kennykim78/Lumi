@@ -185,6 +185,17 @@ function listIn(cell, re, split = '·') {
 const T = (path, value) => `\`${path}\` = ${value}`;
 
 /**
+ * ★**걸음 이름은 §1 에서 가져온다** — 「오늘 ①」로 따로 적으면 같은 걸음이 **두 자리로 갈라져**
+ *   1-b(한 걸음에 몇 자리) 가 거짓이 된다(첫 판이 실제로 그랬다 · `0234-material.test` M12 가 든다).
+ * ⚠️★**모듈 바깥에 둔 이유**: `branchesOf` 안에 두면 `0224-name-mismatch` 의 함수 어림 자르기가
+ *   **이 뒤의 칸 전부를 한 함수로 묶어** 「만든 키 ↔ 읽는 키」를 뒤섞는다(실측: `todayRow.slot` 오탐).
+ */
+export function todayFrameFor(frames, names, mark) {
+  return frames.find((f) => f.face === names.today && f.step.includes(mark))
+    || die(`§1 오늘 면에 걸음 ${mark} 이 없다`);
+}
+
+/**
  * 칸 → 갈래 목록. 갈래 하나 = 표 한 행.
  *   `{slot, name, opens[], face?, step?, stepWhy?}`
  * ⛔모든 칸이 **선언 N 과 같은 수**를 내야 한다(안 그러면 던진다 · 호출부가 검산한다).
@@ -282,10 +293,6 @@ export function branchesOf(row, ctx) {
       const t = row.axis.match(/오늘 ①(\d+) ②(\d+) ④(\d+)/) || die('`{signal}{interp}` 오늘 문면을 못 읽었다');
       const c = row.axis.match(/궁합 ①②③④ 각 \*\*(\d+)\*\*/) || die('`{signal}{interp}` 궁합 문면을 못 읽었다');
       const b = row.axis.match(/보드 (\d+)렌즈 각 \*\*(\d+)\*\*/) || die('`{signal}{interp}` 보드 문면을 못 읽었다');
-      /* ★**걸음 이름은 §1 에서 가져온다** — 「오늘 ①」로 따로 적으면 같은 걸음이 **두 자리로 갈라져**
-       *   1-b(한 걸음에 몇 자리) 가 거짓이 된다(첫 판이 실제로 그랬다). */
-      const todayRow = (mark) => frames.find((f) => f.face === names.today && f.step.includes(mark))
-        || die(`§1 오늘 면에 걸음 ${mark} 이 없다`);
       const todaySteps = [
         { mark: '①', n: Number(t[1]), vals: V.strength, path: 'judgment.strength.band' },
         { mark: '②', n: Number(t[2]), vals: V.favor, path: 'today.favor.band' },
@@ -296,7 +303,7 @@ export function branchesOf(row, ctx) {
       const parts = [];
       for (const s of todaySteps) {
         if (s.vals.length !== s.n) die(`오늘 ${s.mark} 밴드가 ${s.n} 이 아니다 — ${s.vals.length}`);
-        const fr = todayRow(s.mark);
+        const fr = todayFrameFor(frames, names, s.mark);
         for (const v of s.vals) parts.push({ face: 'today', step: fr.step, name: `오늘 ${s.mark} · ${v}`, opens: [T(s.path, v)] });
       }
       for (const st of coupleSteps) {
@@ -383,10 +390,12 @@ export function branchesOf(row, ctx) {
       const spec = [...row.axis.matchAll(/`\{(\w+)\}` (\d+)(?:\(([^)]+)\))?/g)]
         .map((m) => ({ slot: `{${m[1]}}`, n: Number(m[2]), vals: m[3] ? m[3].split('·').map((x) => x.trim()) : null }));
       if (spec.length !== row.slots.length) die('보드 슬롯 문면을 못 읽었다');
-      for (const s of spec) {
-        const vals = s.vals || [s.slot];
-        if (vals.length !== s.n) die(`\`${s.slot}\` 갈래 이름이 ${s.n} 이 아니다`);
-        for (const v of vals) out.push({ slot: s.slot, name: v, opens: ['⚠️트레이스 밖 — §4 보드 순위 규칙의 산출'] });
+      /* ⚠️★**루프 변수 이름을 위 칸과 겹치지 않게 쓴다**(`sp`) — 같은 `s` 를 재사용하면
+       *   `0224-name-mismatch` 의 어림 자르기가 **다른 리터럴의 키로 읽어** 오탐을 낸다(실측). */
+      for (const sp of spec) {
+        const vals = sp.vals || [sp.slot];
+        if (vals.length !== sp.n) die(`\`${sp.slot}\` 갈래 이름이 ${sp.n} 이 아니다`);
+        for (const v of vals) out.push({ slot: sp.slot, name: v, opens: ['⚠️트레이스 밖 — §4 보드 순위 규칙의 산출'] });
       }
       break;
     }
