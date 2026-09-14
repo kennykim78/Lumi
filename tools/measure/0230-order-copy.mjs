@@ -21,6 +21,7 @@ import { dirname, join, normalize } from 'node:path';
 import { tablesOf } from './0226-table-cells.mjs';
 import { bKeys } from './0228-tarot-material.mjs';
 import { isMain } from '../_is-main.mjs';
+import { offConventionOf, offConventionLine } from '../_round-naming.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const SUP = join(ROOT, '.Lumi_doc', 'supervisor');
@@ -97,6 +98,11 @@ if (isMain(import.meta.url)) {
   const s = setCheck(c.byKey);
   const say = (k, v) => console.log(`${String(k).padEnd(32)} ${v}`);
 
+  /* ★★**못 본 것을 먼저 말한다**(지시 `0238` 조건 1-b) — `orderPath` 의 거르개는
+   *   `startsWith('NNNN-order-')` 라 그 꼴 밖의 발주는 **찾지도 못한다**(`0236` 이 그랬다).
+   *   ⛔0 이어도 찍는다 — 안 찍는 것이 이번에 당한 그 형태다. */
+  console.log(`  ${offConventionLine(offConventionOf(readdirSync(SUP))).replace(/\*\*/g, '')}`);
+  console.log('');
   say('발주', orderPath().replace(ROOT, '').replace(/\\/g, '/'));
   say('문구 표', c.tables.length);
   console.log('');

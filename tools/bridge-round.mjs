@@ -28,6 +28,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, relative } from 'node:path';
 import { isMain } from './_is-main.mjs';
+import { offConventionOf, offConventionLine } from './_round-naming.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 export const DIR = join(ROOT, '.Lumi_doc', 'supervisor');
@@ -573,6 +574,10 @@ export function chainAudit(dirn = DIR) {
 if (isMain(import.meta.url)) {
   if (process.argv.includes('--audit')) {
     const a = chainAudit();
+    /* ★★**못 본 것을 먼저 말한다**(지시 `0238` 조건 1-b) — 이 자의 거르개는
+     *   `^\d{4}-(order|report)-` 이고, `0236` 이 그 꼴 밖이라 **파일 수에도 안 들어왔다**.
+     *   그때의 「결번 없음」은 **「없다」가 아니라 「못 봤다」**였다. ⛔0 이어도 찍는다. */
+    console.log(offConventionLine(offConventionOf(readdirSync(DIR))).replace(/\*\*/g, ''));
     console.log(`회차 체인 감사 — 파일 ${a.files} · 지적 ${a.issues.length}`
       + ` (**소급 제외 ${a.retro}**(seq ≤ ${RETRO_UNTIL}) · **진행 중 ${a.inFlight.length}**(seq ${a.inFlightSeqs.join('·')}) · **결함 ${a.live.length}**)`
       + ` · 결번 ${a.missing.length ? a.missing.join(',') : '없음'}`

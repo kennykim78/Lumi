@@ -21,6 +21,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
+import { offConventionOf, offConventionLine } from './_round-naming.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const DIR = join(ROOT, '.Lumi_doc', 'supervisor');
@@ -379,6 +380,9 @@ if (process.argv[1] && process.argv[1].endsWith('order-conflict.mjs')) {
   const rows = sweep(WAVE_ARTBOARDS);
   const hits = rows.filter((r) => r.rows.length);
   console.log('\n=== 발주 자기충돌 — 조건이 내 금지에 걸리나(지시 0088 조건 3) ===\n');
+  /* ★★**못 본 것을 먼저 말한다**(지시 `0238` 조건 1-b) — 이 자의 거르개는 `^\d{4}-order-` 이고,
+   *   `0236` 이 그 꼴 밖이라 **통째로 안 훑였다**. ⛔0 이어도 찍는다. */
+  console.log(`  ${offConventionLine(offConventionOf(readdirSync(DIR))).replace(/\*\*/g, '')}`);
   console.log(`  훑은 발주 ${rows.length} · ★**충돌 있는 회차 ${hits.length}**`
     + ` · 금지 절 없는 발주 ${rows.filter((r) => r.noProhibition).length}\n`);
   for (const r of hits) {

@@ -28,15 +28,18 @@ import { dirname, join, normalize } from 'node:path';
 import { tablesOf } from './0226-table-cells.mjs';
 import { rows as coreRows } from './0234-core-voice.mjs';
 import { isMain } from '../_is-main.mjs';
+import { offConventionOf } from '../_round-naming.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const SUP = join(ROOT, '.Lumi_doc', 'supervisor');
 
-/** 저장소의 회차 파일 이름 규약 — ★이 자가 **넓힌** 이유를 값으로 낸다. */
+/**
+ * 저장소의 회차 파일 이름 규약 — ★이 자가 **넓힌** 이유를 값으로 낸다.
+ * ★`0238` 조건 1-b 가 같은 셈을 **세 자에 공통으로** 올렸다 ⇒ **그 한 자리에서 받아 온다**
+ *   (⛔여기 다시 구현하면 두 벌이 갈라진다 · `0237` 이 `_string-spans` 에서 배운 그것).
+ */
 export function namingCensus(dir = SUP) {
-  const all = readdirSync(dir).filter((f) => /^\d{4}-.*\.md$/.test(f));
-  const strict = all.filter((f) => /^\d{4}-(order|report)-.*\.md$/.test(f));
-  return { all: all.length, strict: strict.length, off: all.filter((f) => !strict.includes(f)) };
+  return offConventionOf(readdirSync(dir));
 }
 
 /**
