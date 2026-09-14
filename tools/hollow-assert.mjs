@@ -25,11 +25,18 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, relative } from 'node:path';
+import { hasRealAssert } from './_string-spans.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
 /** 훑는 곳 — 우리 잠금이 사는 자리. */
 export const SCAN_DIRS = ['tools', 'web', 'engine', '.claude/skills'];
+
+/* ★★**인용된 단언은 단언이 아니다**(`0231` 조건 3 축 T4 · `0233` 4-b 가 이 자를 목록에 올렸다).
+ *   아래 검출기 넷은 전부 **줄에서 `assert.` 를 물고 자리를 안 물었다** ⇒ 문자열 안의 단언을
+ *   진짜로 셌다. ⇒ `hasRealAssert` 로 **자리를 묻는다**(`0232` 4-a 가 인구조사에 붙인 그 방식).
+ *   ⚠️`findClosedSample` 의 **닫힌 이름**은 문자열 안이어야 정상이다 — 자리를 묻는 것은
+ *   **`assert.` 쪽**이지 인자 쪽이 아니다. */
 
 /**
  * ★**면제** — 사유 없이 넣으면 그건 면제가 아니라 은폐다(상위 조항).
@@ -98,7 +105,7 @@ export function findLifecycleBound(src, file) {
   const out = [];
   for (let i = 0; i < lines.length; i += 1) {
     const L = lines[i];
-    if (!/assert\./.test(L)) continue;
+    if (!hasRealAssert(L)) continue;                                                       // ★인용은 단언이 아니다
     // 위 6줄을 같이 본다 — `const a = allowAudit(ROUND_ALLOW)` 처럼 한 걸음 건너 오는 형태가 있다.
     const ctx = lines.slice(Math.max(0, i - 6), i + 1).join('\n');
     /* ⚠️★**따옴표 안의 이름은 이름이 아니다.** `src.indexOf('export const ROUND_ALLOW')` 는
@@ -193,6 +200,7 @@ export function findAlwaysTrue(src, file) {
   for (let i = 0; i < lines.length; i += 1) {
     const L = lines[i];
     if (!/assert\.(ok|equal|deepEqual|match|doesNotMatch)/.test(L)) continue;
+    if (!hasRealAssert(L, /assert\.(ok|equal|deepEqual|match|doesNotMatch)/g)) continue;   // ★인용은 단언이 아니다
     const negative = /assert\.ok\(\s*!/.test(L) || /assert\.doesNotMatch/.test(L)
       || /assert\.(equal|deepEqual)\([^,]*,\s*(0|\[\]|''|"")\s*[,)]/.test(L);
     if (!negative) continue;
@@ -242,6 +250,7 @@ export function findFrozenCount(src, file) {
   for (let i = 0; i < lines.length; i += 1) {
     const L = lines[i];
     if (!/assert\.equal\(/.test(L)) continue;
+    if (!hasRealAssert(L, /assert\.equal\(/g)) continue;                                   // ★인용은 단언이 아니다
     if (!/\.length|\.size|\bcount\b/.test(L)) continue;
     const m = L.match(/,\s*(\d+)\s*[,)]/);
     if (!m) continue;
@@ -284,7 +293,7 @@ export function findClosedSample(src, file) {
   const out = [];
   for (let i = 0; i < lines.length; i += 1) {
     const L = lines[i];
-    if (!/assert\./.test(L)) continue;
+    if (!hasRealAssert(L)) continue;                                                       // ★인용은 단언이 아니다
     /* ★한정 키를 **글자 그대로** 찾는다(`tension:13j`). 따옴표 안이든 밖이든 그 이름은 하나뿐이다.
      *   ⚠️맨이름(`'13j'`)은 **안 문다** — 살아 있는 아트보드 id 와 구별할 근거가 없다(위 `CLOSED_ITEMS` 주석). */
     const hit = CLOSED_NAMES.find((n) => L.includes(n));

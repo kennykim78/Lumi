@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import {
   census, isScanned, COUNT_LOCK_RE, RULE, RELAXED, CONFIRMED_SIGNAL, confirmedSignal, narrowKind, isSelfScan,
-  KINDS,
+  KINDS, locksIn,
 } from './count-locks.mjs';
 import { execFileSync } from 'node:child_process';
 
@@ -157,4 +157,81 @@ test('L6 ★추출기가 바닥·상한을 잠금으로 세지 않는다', () =>
   assert.equal(hit('assert.ok(rows.length > 7);'), 0, '바닥을 잠금으로 세면 안 된다');
   assert.equal(hit('assert.ok(rows.length < 7);'), 0);
   assert.equal(hit('  // assert.equal(rows.length, 7);'), 1, '한 줄만 보면 주석인지 모른다(census 가 거른다)');
+});
+
+/* ══ `0234` 조건 3-c — ★★**인용된 단언은 단언이 아니다** ═══════════════════════
+ *   ⚠️**이 자가 그 병을 앓았다**(`0233` 4-b 목록). `0226-guard.test.mjs` 의 합성 입력
+ *   `const real = '…assert.equal(rows.length, 94);…'` 를 **진짜 잠금으로 셌고**, 그 회차가
+ *   자기 시험을 **비켜 써야** 했다(`` `${'assert'}.equal(…)` ``).
+ *   ⇒ 아래가 **양성·음성을 둘 다** 든다. 되돌린 그 줄이 통과하는 것이 고침의 증거다. */
+
+test('L12 ★★문자열 안의 단언은 **안 센다** — 양성·음성 둘 다', () => {
+  // ⓐ 양성 — 진짜 단언은 **센다**(너무 좁히면 여기가 운다).
+  assert.equal(locksIn('  assert.equal(rows.length, 94);').length, 1);
+  assert.deepEqual(locksIn('assert.equal(rows.length, 94);')[0], { subject: 'rows', n: 94, index: 0 });
+  // ⓑ 음성 — **인용된** 단언은 **안 센다**. 세 따옴표 전부.
+  for (const q of ["'", '"', '`']) {
+    assert.equal(locksIn(`const real = ${q}assert.equal(rows.length, 94);${q}`).length, 0,
+      `★${q} 안의 단언을 진짜로 셌다`);
+  }
+  // ⓒ ★**같은 수가 안팎에 다 있으면** 줄 전체를 지워 보는 어림으로는 못 가른다 — 자리로 물어야 갈린다.
+  const both = `assert.equal(rows.length, 94); const quoted = 'assert.equal(x.length, 94);';`;
+  assert.equal(locksIn(both).length, 1, '★안팎이 섞인 줄에서 진짜만 세야 한다');
+  assert.equal(locksIn(both)[0].subject, 'rows');
+});
+
+test('L13 ★인구조사가 낸 행은 **하나도 빠짐없이 문자열 밖**이다(실물 불변식)', () => {
+  /* ⛔절대수를 안 박는다(`0226` 4-a) — **행마다 그 줄을 다시 읽어** 자리로 확인한다. */
+  const rows = census().rows;
+  assert.ok(rows.length > 0, '아무것도 안 세면 이 확인이 공허하다');
+  const cache = new Map();
+  const lineAt = (f, n) => {
+    if (!cache.has(f)) cache.set(f, readFileSync(join(ROOT, f), 'utf8').split('\n'));
+    return cache.get(f)[n - 1];
+  };
+  /* ★★**구현을 베끼지 않는다** — `locksIn` 을 다시 부르면 「같은 코드로 같은 답」이라
+   *   **0 을 잠그는 것**이 된다(CLAUDE.md 2026-08-22 규율). ⇒ **정의대로 다시 센다**:
+   *   그 자리 앞에 **닫히지 않은 따옴표**가 있으면 문자열 안이다(이스케이프를 넘긴다). */
+  const openQuoteBefore = (line, at) => {
+    let q = null;
+    for (let i = 0; i < at && i < line.length; i += 1) {
+      const c = line[i];
+      if (q) { if (c === '\\') i += 1; else if (c === q) q = null; continue; }
+      if (c === "'" || c === '"' || c === '`') q = c;
+    }
+    return q !== null;
+  };
+  const bad = [];
+  for (const r of rows) {
+    const line = lineAt(r.file, r.line);
+    const at = line.indexOf(`assert.equal(${r.subject}.length, ${r.n}`);
+    const at2 = at >= 0 ? at : line.indexOf(`${r.subject}.length, ${r.n}`);
+    if (at2 >= 0 && openQuoteBefore(line, at2)) bad.push(`${r.file}:${r.line}`);
+  }
+  assert.deepEqual(bad, [], '★인용된 단언이 인구조사에 들어왔다');
+});
+
+test('L14 ★고침의 크기 — 옛 잣대(자리를 안 묻는다)와 **나란히** 잰다(실물에서 갈리나)', () => {
+  /* ★차이를 **절대수로 잠그지 않는다** — 「차이 = 인용된 자리의 수」라는 **항등**을 든다.
+   *   ⇒ 인용이 늘거나 줄어도 안 울고, **잣대가 어긋나면** 운다. */
+  const files = [...new Set(census().rows.map((x) => x.file))];
+  let naive = 0;
+  let real = 0;
+  let quoted = 0;
+  for (const f of files) {
+    for (const l of readFileSync(join(ROOT, f), 'utf8').split('\n')) {
+      if (/^\s*(\/\/|\*|\/\*)/.test(l)) continue;
+      const all = [...l.matchAll(new RegExp(COUNT_LOCK_RE.source, 'g'))].length;
+      const kept = locksIn(l).length;
+      naive += all;
+      real += kept;
+      quoted += all - kept;
+    }
+  }
+  assert.ok(real <= naive, '자리를 묻는 쪽이 더 많이 셀 수는 없다');
+  /* ★★**실물에서 갈리는 자리가 있어야 이 고침이 무언가를 한다.**
+   *   ⛔「차이 = 인용 수」는 정의라서 **공허하다**(그렇게 적었다가 지웠다).
+   *   여기서 드는 것은 **관측**이다 — 0 이 되면 이 축은 **아무것도 안 보고 초록**이 된다. */
+  assert.ok(quoted > 0,
+    '★실물에 인용된 단언이 하나도 없다 — 이 고침이 지금 **아무것도 안 한다**. 잣대가 죽었는지 먼저 본다');
 });

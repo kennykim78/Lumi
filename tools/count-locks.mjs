@@ -26,6 +26,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, relative } from 'node:path';
+import { stringSpans, inString } from './_string-spans.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 export const SCAN_DIRS = Object.freeze(['tools', '.claude/skills']);
@@ -42,6 +43,28 @@ const walk = (dir, out = []) => {
 
 /** `assert.equal(<무엇>.length, N)` — **수를 못 박는** 자리. */
 export const COUNT_LOCK_RE = /assert\.(?:equal|strictEqual)\(\s*([^,]{1,80}?)\.length,\s*(\d+)/g;
+
+/**
+ * ★**한 줄의 「진짜」 절대수 잠금** — ⛔**문자열 안의 단언은 안 센다**.
+ *
+ * ★★**인용된 단언은 단언이 아니다**(`0231` 조건 3 축 T4 · `0233` 4-b 가 이 자를 목록에 올렸다).
+ *   ⚠️**실물로 물었다** — `0226-guard.test.mjs` 의 합성 입력
+ *   `const real = '…assert.equal(rows.length, 94);…'` 를 **진짜 잠금으로 셌고**, 그 회차가
+ *   자기 시험을 **비켜 써야** 했다. ★비켜 써야 했다는 것이 그 병이 살아 있다는 증거였다.
+ *   ⇒ **그 `assert.` 가 문자열 안인지**를 **자리로** 묻는다(⛔줄 전체를 지워 보는 어림은
+ *   **같은 수가 안팎에 다 있으면** 못 가른다 · `0232` 4-a 가 인구조사에 붙인 그 방식).
+ *
+ * @returns {Array<{subject:string, n:number, index:number}>}
+ */
+export function locksIn(line) {
+  const spans = stringSpans(line);
+  const out = [];
+  for (const m of String(line).matchAll(new RegExp(COUNT_LOCK_RE.source, 'g'))) {
+    if (inString(spans, m.index)) continue;
+    out.push({ subject: m[1].trim(), n: Number(m[2]), index: m.index });
+  }
+  return out;
+}
 
 /**
  * ★**훑은 결과인가** — 세는 대상이 파일/코드를 훑어 만든 것인가.
@@ -104,9 +127,7 @@ export function census(dirs = SCAN_DIRS) {
       const lines = readFileSync(p, 'utf8').split('\n');
       lines.forEach((l, i) => {
         if (/^\s*(\/\/|\*|\/\*)/.test(l)) return;                 // 주석은 단언이 아니다
-        for (const m of l.matchAll(new RegExp(COUNT_LOCK_RE.source, 'g'))) {
-          const subject = m[1].trim();
-          const n = Number(m[2]);
+        for (const { subject, n } of locksIn(l)) {                 // ★인용된 단언은 안 센다
           /* ★**0 은 언제나 신호다** — 「위반 0」·「미등재 0」은 **불변식**이고
            *   정상적으로 일해도 늘지 않는다(늘면 그것이 사건이다). */
           const row = { file: rel, line: i + 1, subject, n, selfScan: isSelfScan(rel, l) };
