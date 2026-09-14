@@ -35,7 +35,7 @@ const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || `--$
  * ★**넓힌 단위** — 옛 목록(`COUNT_UNITS`)에 이 게이트가 실제로 쓰는 영어 단위를 더한다.
  * ⛔넓히는 이유는 「더 많이 잡으려고」가 아니라 **어순과 언어를 가리지 않으려고**다.
  */
-export const WIDE_UNITS = `${COUNT_UNITS}|마커|셀|장|벌|판|명|회|번|건수`
+export const WIDE_UNITS = `${COUNT_UNITS}|마커|셀|장|벌|판|명|회|번|건수|모듈|자리|블록`
   + '|file\\(s\\)|key\\(s\\)|marker\\(s\\)|keys|files|markers|cells|pass';
 
 /**
@@ -257,13 +257,15 @@ export function report(qaOut) {
   /* ★고친 여덟이 찍기로 한 수는 「훑은 …」·「댄 …」 꼴이다 — **그 수만** 따로 읽는다.
    *   ⛔전체에서 아무 수나 집으면 이 회차가 고치려던 그 잘못을 반복한다. */
   const scanned = [];
-  for (const r of byBucket[BUCKETS[0]]) {
+  /* ★`0236` 조건 2-a 가 **ⓒ 넷도** 찍게 했다 ⇒ ⓐ 와 **같은 자로** 읽는다(따로 세지 않는다). */
+  for (const r of [...byBucket[BUCKETS[0]], ...byBucket[BUCKETS[2]]]) {
     const ns = [...fullText(r).matchAll(/(훑은|댄)\s*([^0-9]{0,12}?)\s*(\d+)/g)].map((m) => ({ what: `${m[1]} ${m[2]}`.trim(), n: Number(m[3]) }));
     scanned.push({ name: r.name.slice(0, 24), ns });
   }
   const printed = scanned.filter((s) => s.ns.length);
   const zeroPop = scanned.flatMap((s) => s.ns.filter((x) => x.n === 0).map((x) => `${s.name}:${x.what}`));
-  L.push(`ⓐ **${byBucket[BUCKETS[0]].length}** 중 **모집단을 찍는 것 ${printed.length}** · ★**그 수가 0 인 자리 ${zeroPop.length}**`);
+  L.push(`ⓐ **${byBucket[BUCKETS[0]].length}** + ⓒ **${byBucket[BUCKETS[2]].length}**(\`0236\` 조건 2-a 가 열었다) `
+    + `중 **모집단을 찍는 것 ${printed.length}** · ★**그 수가 0 인 자리 ${zeroPop.length}**`);
   L.push('');
   if (printed.length) {
     L.push('| 항목 | 찍는 모집단 |');

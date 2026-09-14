@@ -954,8 +954,11 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const registered = (tok) => new RegExp(`(?:^|[^\\w-])${esc(tok)}(?![\\w-])`).test(drText);
     const orphans = [...codeTokens].filter(([tok]) => !registered(tok));
-    /* ★모집단(지시 `0236` 조건 2-a) — 마커 0 이 「없어서 0」인지 「안 훑어서 0」인지 갈린다. */
-    const scope = ` (훑은 파일 ${jsFiles.length} · 요청서 ${drText.split("\n").length}줄)`;
+    /* ★모집단(지시 `0236` 조건 2-a) — 마커 0 이 「없어서 0」인지 「안 훑어서 0」인지 갈린다.
+     *   ⚠️★**첫 판은 「요청서 N줄」을 같이 찍었다가 되물렸다** — `줄` 이 단위 목록에 있어서
+     *   분모 읽는 자들이 **그 수(1,725)를 이 항목의 모집단으로** 집었다. ★이 항목이 훑은 것은
+     *   **js 파일**이지 요청서 줄이 아니다 ⇒ **모집단 아닌 수를 모집단처럼 보이게 적지 않는다.** */
+    const scope = ` (훑은 파일 ${jsFiles.length})`;
     if (!codeTokens.size) add("PASS", "comp-pending", `no data-comp-pending markers${scope}`);
     else if (orphans.length) add("FAIL", "comp-pending",
       `${orphans.length} marker(s) missing design-requests.md request${scope}`,
