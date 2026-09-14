@@ -8,10 +8,15 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
 import {
   declaredOf, pathsIn, faceTokens, branchesOf, orderBy, stepRows, frameRows, faceNames,
-  instruments, screenFor, screenRows, material, rule8, asksOf, md09,
+  instruments, screenFor, screenRows, material, rule8, asksOf, md09, Q_NAMES, BANNED_COUNT_PHRASE,
 } from './0234-step-material.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 
 const FRAMES = frameRows();
 const NAMES = faceNames(FRAMES);
@@ -183,6 +188,37 @@ test('M16 ★도구 질문 슬롯은 **§1 ② 의 그 도구 줄**에서 묻는
   assert.ok(q1.candidates.length > 1, '후보를 하나로 좁혔다');
   // ★면 칸의 `all` 을 그대로 믿으면 궁합 걸음까지 후보에 든다(첫 판의 결함).
   assert.ok(!q1.candidates.some((c) => /끌림|긴장/.test(c)), '★`all` 을 믿어 궁합 걸음이 후보에 들었다');
+});
+
+test('M17 ★★금지어 「질문 슬롯 수」가 **코드가 가진 곳에 0** 이다(`0238` 조건 3-b)', () => {
+  /* ★**쓰는 것**과 **금지어라고 이름을 대는 것**은 다르다 — 뒤쪽은 등재이고 세면 안 된다.
+   *   ⇒ 같은 줄에 `금지어`/`BANNED` 가 있으면 **언급**으로 보고 뺀다(제외를 세서 찍는다). */
+  const roots = [join(ROOT, 'tools'), join(ROOT, '.claude')];
+  const files = [];
+  const walk = (d) => {
+    for (const e of readdirSync(d)) {
+      if (e === 'node_modules' || e === '.git') continue;
+      const p = join(d, e);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (/\.(mjs|js|md)$/.test(e)) files.push(p);
+    }
+  };
+  for (const r of roots) if (existsSync(r)) walk(r);
+  assert.ok(files.length > 100, `훑은 파일이 ${files.length} 뿐이다 — 이 확인이 공허하다`);
+  const used = [];
+  let mentioned = 0;
+  for (const f of files) {
+    for (const [i, line] of readFileSync(f, 'utf8').split('\n').entries()) {
+      if (!line.includes(BANNED_COUNT_PHRASE)) continue;
+      if (/금지어|BANNED_COUNT_PHRASE/.test(line)) { mentioned += 1; continue; }
+      used.push(`${f.replace(ROOT, '')}:${i + 1}`);
+    }
+  }
+  assert.deepEqual(used, [], `★금지어를 **쓰고 있다** — 대신 \`${Q_NAMES.slot}\`/\`${Q_NAMES.branch}\` 를 써라`);
+  assert.ok(mentioned > 0, '★등재(금지어라고 이름을 대는 줄)가 0 — 금지어가 어디에도 안 적혀 있다');
+  // 못 박은 두 이름은 **서로 다르고** 비어 있지 않다.
+  assert.notEqual(Q_NAMES.slot, Q_NAMES.branch);
+  for (const v of Object.values(Q_NAMES)) assert.ok(v && v.length > 2);
 });
 
 test('M12 ★이웃은 **같은 (면, 걸음)** 에 선 다른 슬롯이다 — 걸음 이름을 따로 지으면 갈라진다', () => {
