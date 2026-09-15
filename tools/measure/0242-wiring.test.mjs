@@ -89,7 +89,10 @@ test('W6 ★★선언(406)과 팩(416)이 다르다 — **수가 아니라 이�
   assert.notEqual(g.declared, g.pack, '★선언과 팩이 같아졌다 — 그러면 이 축을 내려라');
   /* ★★**수 차이(10)만 보면 「10 개가 더 있다」로 읽힌다** — 실제로는 **이름이 다르다**. */
   assert.ok(g.packOnly.length > 10, `팩에만 있는 키가 ${g.packOnly.length} — 수 차이보다 커야 「이름이 다르다」가 선다`);
-  assert.ok(g.declaredOnly.length > 10, `선언에만 있는 키가 ${g.declaredOnly.length}`);
+  /* ★★**주장이 또 좁아졌다**(2026-09-15 · `0246` 조건 3-a) — 선언에서 **죽은 70 을 내렸다** ⇒ **선언에만 0**.
+   *   남은 차이는 **팩에만**(표시 44 + ⓐ 36)이고 그것은 **다른 물음의 답**이다(선언 = 써야 하는 자리 · 팩 = 있는 키).
+   *   ⇒ 항등과 세 길은 ★`0246-tarot-identity.test.mjs` 소유 · 이 시험은 **방향**만 든다. */
+  assert.deepEqual(g.declaredOnly, [], `★선언에만 있는 키가 다시 생겼다 — ${g.declaredOnly.slice(0, 3).join(' · ')}`);
   assert.equal(g.packOnly.length - g.declaredOnly.length, g.pack - g.declared,
     '★두 방향의 차이가 수 차이와 안 맞는다');
   /* ★★**주장이 좁아졌다**(2026-09-15 · `0244` 조건 3-a) — 감독이 「선언 쪽 이름을 팩에 맞춘다」로 판정했고
@@ -98,10 +101,10 @@ test('W6 ★★선언(406)과 팩(416)이 다르다 — **수가 아니라 이�
    *   ★남은 **이름 축**은 `tarot` 하나다. */
   const pre = (ks) => ks.reduce((b, k) => { const p = k.split('.')[0]; b[p] = (b[p] || 0) + 1; return b; }, {});
   const packBy = pre(g.packOnly);
-  const declBy = pre(g.declaredOnly);
   assert.deepEqual(Object.keys(packBy).sort(), ['tarot'], '★타로 밖에서도 이름이 갈렸다 — 더 큰 일이다');
-  assert.deepEqual(Object.keys(declBy).sort(), ['tarot']);
-  assert.notEqual(packBy.tarot, declBy.tarot, '★타로는 수까지 다른 자리다');
+  /* ★팩에만 있는 타로 = **표시 + ⓐ 뿐**(뜻 자리가 끼면 선언이 뜻을 빠뜨린 것이다). */
+  const tails = [...new Set(g.packOnly.map((k) => k.split('.').slice(2).join('.')))].sort();
+  assert.deepEqual(tails, ['display.head', 'display.name', 'rev.core', 'up.core'], `★팩에만 있는 타로 꼬리가 표시·ⓐ 밖이다 — ${tails.join(' · ')}`);
   /* ★리포트 축이 **공허해진 것을 값으로 든다** — 이름은 같고 **수**가 36 으로 서 있다. */
   const declReport = new Set([...g.packOnly, ...g.declaredOnly].filter((k) => k.startsWith('report.')));
   assert.equal(declReport.size, 0, '★리포트 이름이 또 갈렸다 — 그러면 팩에서 안 읽고 있다');

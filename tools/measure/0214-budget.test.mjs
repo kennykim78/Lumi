@@ -73,10 +73,15 @@ test('Q3 — the skeleton keys are exactly the budget places, row-scoped', () =>
   assert.deepEqual(keys.filter((k) => k.startsWith('step.p1-')), []);
 });
 
-test('Q4 — tarot keys carry only what must be written (ⓐ is a migration, not a write)', () => {
+test('Q4 — tarot keys carry only what must be written (ⓐ is a migration, not a write)', async () => {
   const t = tarotSplit();
   const keys = keysOf().filter((k) => k.startsWith('tarot.'));
-  assert.equal(keys.length, t.b + t.c);
+  /* ★★2026-09-15(`0246` 조건 3-a) — **죽은 면별 뜻 70 을 내렸다**(08장 항등 · 감독 `0246 §1-ⓕ`).
+   *   ⇒ 써야 하는 자리 = ⓑ + ⓒ **− 죽은 것**. 옛 모양(ⓑ + ⓒ)은 `keysOf({ dropDead: false })` 가 그대로 낸다.
+   *   항등과 세 길은 ★`0246-tarot-identity.test.mjs` 소유. */
+  const { deadMeaningKeys } = await import('./0226-pack-skeleton.mjs');
+  assert.equal(keys.length, t.b + t.c - deadMeaningKeys().length);
+  assert.equal(keysOf({ dropDead: false }).filter((k) => k.startsWith('tarot.')).length, t.b + t.c, '★옛 선언을 다시 못 낸다 — 옛 인용(140)을 재현할 길이 끊겼다');
   // ⓐ 인 `up.core`/`rev.core` 는 대부분 빠지고, ⓒ 여덟만 남는다
   const cores = keys.filter((k) => k.endsWith('.core'));
   assert.deepEqual(cores.sort(), [

@@ -111,14 +111,16 @@ test('C8 ★★3-a 리포트 이름이 **팩에서** 온다 — 그리고 그 �
 });
 
 test('C9 ★3-b 타로 격차 — **죽은 축인지 값으로** 묻는다', () => {
+  /* ★★**주장이 넘어갔다**(2026-09-15 · `0246` 조건 3-a) — 감독이 「선언에서 죽은 70 을 내린다」로 판정했고
+   *   `keysOf()` 가 `liveMeaningKeys` 축으로 거른다 ⇒ ★**선언에만 0**(선언 140 → 70).
+   *   옛 주장(「선언에만 있던 70 이 **전부** 죽은 축」)은 ⛔지우지 않고 ★`0246-tarot-identity.test.mjs I1` 이 든다
+   *   (`keysOf({ dropDead: false })` 로 옛 선언을 **다시 내서** 내린 키가 전부 죽은 축인지 본다). */
   const g = gap();
   assert.equal(g.pack, 150);
-  assert.equal(g.declared, 140);
-  assert.equal(g.declaredOnly.length, 70, `선언에만 있는 키가 70 이 아니다 — ${g.declaredOnly.length}`);
-  assert.equal(g.packOnly.length, 80);
-  /* ★★**70 이 전부 죽은 축이다** — ⛔손으로 안 적고 `liveMeaningKeys` 축에서 갈랐다. */
-  assert.equal(g.declaredDead.length, g.declaredOnly.length, '★선언에만 있는 것 중 죽은 축이 아닌 것이 생겼다 — 그것이 값이다');
+  assert.deepEqual(g.declaredOnly, [], '★선언에만 있는 타로 키가 다시 생겼다 — 죽은 축이 되살아났나');
+  assert.equal(g.declaredDead.length, 0);
   assert.equal(g.declaredOther.length, 0);
+  assert.equal(g.packOnly.length, g.pack - g.declared, '★팩에만 = 팩 − 선언 이 안 닫힌다');
   assert.ok(g.deadAxes.length > 0 && !g.deadAxes.includes('core'), '죽은 축 목록이 이상하다');
 });
 

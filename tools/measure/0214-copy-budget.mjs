@@ -29,6 +29,10 @@ import { dirname, join, normalize } from 'node:path';
 import { MAJORS, MEANING_AXES } from '../../engine/tarot2/ontology.js';
 import { mdTable, expandSlots } from '../ds-bundle.mjs';
 import { CONFIRMED_C } from './0210-tarot-keymap.mjs';
+/* ★`0246` 조건 3-a — 죽은 면별 뜻을 **이 축에서** 가른다(⛔손 목록 0). ⚠️이 수입은 고리를 만든다
+ *   (`0226` → `0222` → `0220` → `0216-pack-skeleton` → 이 파일의 `rowsOf`). 둘 다 **함수만** 주고받고
+ *   맨 위에서 서로를 부르지 않으므로 선다 — 어느 쪽을 먼저 불러도 도는지 `0246` 이 확인했다. */
+import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || `--${k}=${d}`).split('=').slice(1).join('=');
@@ -124,11 +128,21 @@ export function reportNames() {
   return { keys: null, from: '⛔자리값(팩을 못 읽었다)' };
 }
 
-/** 뼈대 키 — 행 단위 자리 번호(§2-a 가 행 총계를 선언하므로 슬롯별로 쪼개지 않는다). */
-export function keysOf() {
+/**
+ * 뼈대 키 — 행 단위 자리 번호(§2-a 가 행 총계를 선언하므로 슬롯별로 쪼개지 않는다).
+ *
+ * ★★**`dropDead`**(2026-09-15 · 감독 `0246 §1-ⓕ` · 조건 3-a) — 타로 **면별 뜻**(`love`·`work`·`self`) 중
+ *   `0226` 이 죽인 것을 **선언에서도 내린다**. 08장 항등: ★**팩 150 = 선언 + 표시 44 + ⓐ `core` 36**.
+ *   ⛔손 목록 0 — **`liveMeaningKeys` 에 없는 뜻 키**가 곧 죽은 것이다.
+ *   ⚠️`{ dropDead: false }` 는 **옛 선언(모양 그대로 · 140)** 을 다시 낸다 — `0243`·`0245` 가 그 수를 인용하고,
+ *   ★내린 수를 **손으로 안 적고 두 판의 차이로** 재기 위해서다(옛 측정기를 남긴다 · `0199 §6`).
+ * @param {{dropDead?: boolean}} [o]
+ */
+export function keysOf({ dropDead = true } = {}) {
   const { step, report } = rowsOf();
   const keys = [];
   const rn = reportNames();
+  const live = dropDead ? new Set(liveMeaningKeys()) : null;
   for (const r of step) {
     if (!r.n) continue;                                       // 0 인 행(`{p1..5}`)은 자리가 없다
     for (let i = 1; i <= r.n; i++) keys.push(`${r.group}.${slug(r.slots)}.${i}`);
@@ -151,6 +165,7 @@ export function keysOf() {
       for (const ax of MEANING_AXES) {
         const k = `tarot.${card.id}.${side}.${ax}`;
         if (ax === 'core' && !cSet.has(k)) continue;           // ⓐ 는 옮겨 오는 자리
+        if (live && ax !== 'core' && !live.has(k)) continue;   // ★죽은 면별 뜻(`0226`) — 쓸 자리가 아니다(`0246`)
         keys.push(k);
       }
     }
@@ -232,7 +247,10 @@ if (process.argv[1] && process.argv[1].endsWith('0214-copy-budget.mjs')) {
   say('산출', `${OUT}/copy-budget-v2.md`);
   const fail = [];
   if (unknown.length) fail.push(`? ${unknown.length} !== 0`);
-  if (keys.length !== sum(step) + sum(report) + t.b + t.c) fail.push('키 수 !== 예산');
+  /* ★`0246` 조건 3-a — 죽은 면별 뜻을 내린 만큼 뺀다(옛 모양 = `keysOf({ dropDead: false })` 가 곧 예산표의 모양이다). */
+  const deadDropped = keysOf({ dropDead: false }).length - keys.length;
+  say('★죽은 면별 뜻 내림(0246)', `${deadDropped}  (옛 모양 ${keys.length + deadDropped} → ${keys.length})`);
+  if (keys.length + deadDropped !== sum(step) + sum(report) + t.b + t.c) fail.push('키 수 !== 예산');
   if (new Set(keys).size !== keys.length) fail.push('키 겹침');
   console.log('');
   console.log(fail.length === 0 ? 'PASS' : `FAIL\n  - ${fail.join('\n  - ')}`);
