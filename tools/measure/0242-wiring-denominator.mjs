@@ -150,19 +150,29 @@ export function screenSplit() {
     const names = String(table[i].screen).split('/').map((s) => s.trim());
     (names.some((n) => liveScreens.has(n)) ? withScreen : noScreen).push(k);
   });
-  /* ★`report.*`·`tarot.*` 는 §2-b 의 「화면」 열에 **행이 없다** — ⛔0 으로 안 적고 갈라 센다. */
   const report = keys.filter((k) => k.startsWith('report.'));
   const tarot = keys.filter((k) => k.startsWith('tarot.'));
   const other = keys.filter((k) => !k.startsWith('step.') && !k.startsWith('report.') && !k.startsWith('tarot.'));
+  /* ★★**리포트 행을 장에서 읽는다**(2026-09-15 · 지시 `0244` 조건 3-d).
+   *   ⚠️첫 판은 `report.*` 를 **꼴로** M 에 넣었다 — 그때 §2-b 의 리포트 칸이 **⛔없다**였기 때문이다.
+   *   ★**그 칸이 낡은 것이었고**(§2-d 가 이미 슬롯 12·갈래 36 을 세웠다) 감독이 `0244` 에서 고쳤다.
+   *   ⇒ ⛔**꼴로 박아 두지 않는다** — **장이 ✅ 라고 말하면 N 으로 간다**(장이 바뀌면 수도 따라 바뀐다). */
+  const reportLive = rows.some((r) => /리포트/.test(String(r.screen)) && String(r.has).includes('✅'));
+  /* ★타로는 이 표에 **행이 없는 것이 맞다** — 08장 축이라 §2-a 규약 4 가 걸음 축에서 뺐다. */
+  const tarotRow = rows.some((r) => /타로/.test(String(r.screen)));
+  const N = withScreen.length + (reportLive ? report.length : 0);
+  const M = noScreen.length + (reportLive ? 0 : report.length) + tarot.length + other.length;
   return {
     total: keys.length,
     liveScreens: [...liveScreens].sort(),
     step: { withScreen: withScreen.length, noScreen: noScreen.length, noScreenKeys: noScreen },
     report: report.length,
+    reportLive,
     tarot: tarot.length,
+    tarotRow,
     other: other.length,
-    N: withScreen.length,
-    M: noScreen.length + report.length + tarot.length + other.length,
+    N,
+    M,
   };
 }
 
@@ -266,12 +276,16 @@ export function report() {
   L.push('| 무엇 | 키 |');
   L.push('|---|---|');
   L.push(`| ★**N — 화면이 있는 키** | ★**${ss.N}** |`);
-  L.push(`| M — 화면이 없는 키 | **${ss.M}** = 걸음 ${ss.step.noScreen} + 리포트 ${ss.report} + 타로 ${ss.tarot}${ss.other ? ` + 그 밖 ${ss.other}` : ''} |`);
+  L.push(`| M — 화면이 없는 키 | **${ss.M}** = 걸음 ${ss.step.noScreen}${ss.reportLive ? '' : ` + 리포트 ${ss.report}`} + 타로 ${ss.tarot}${ss.other ? ` + 그 밖 ${ss.other}` : ''} |`);
   L.push(`| 합 | ${ss.N + ss.M} / ${ss.total} ${ss.N + ss.M === ss.total ? '**닫힌다**' : '⛔**안 닫힌다**'} |`);
   L.push('');
-  L.push('⚠️★**M 이 0 이 아니다** — 그 **M 이 배선 밖**이다(감독이 그렇게 읽으라고 적었다).');
-  L.push('★**리포트 36 · 타로 150 은 §2-b 의 「화면」 열에 행이 없다** — ⛔0 으로 안 적고 **갈라 셌다**');
-  L.push('(리포트는 §2-b 가 「**슬롯 없다** ⇒ 리포트 면 신설」로 적은 자리이고, 타로 뜻은 08장 소관이다).');
+  L.push(`★**리포트 ${ss.report}** — §2-b 의 리포트 칸이 **${ss.reportLive ? '✅ 있다' : '⛔없다'}** 라서 **${ss.reportLive ? 'N' : 'M'}** 에 든다.`);
+  L.push('⚠️★★**첫 판(`0243`)은 이 36 을 M 에 넣었다** — 그때 그 칸이 ⛔없다였기 때문이다.');
+  L.push('★**그 칸이 낡은 것이었고**(§2-d 가 이미 슬롯 12·갈래 36 을 세웠다) 감독이 `0244` 에서 고쳤다.');
+  L.push('⇒ ⛔**꼴로 박아 두지 않는다** — **장이 말하면 수가 따라 움직인다**.');
+  L.push('');
+  L.push(`★**타로 ${ss.tarot} 은 이 표에 행이 ${ss.tarotRow ? '있다' : '**없다**'}** — 타로는 **08장 축**이고 §2-a 규약 4 가 걸음 축에서 뺐다.`);
+  L.push('⇒ ★**배선 밖이 아니라 「다른 통이고 다른 장이 든다」**(감독 `0244 §1-ⓓ`).');
   L.push('');
   L.push('## 2-c ★★**다투는 자리** — 옛 값도 있고 새 키도 있는 곳');
   L.push('');
@@ -342,7 +356,8 @@ if (isMain(import.meta.url)) {
   say('⚠️선언 ↔ 팩', `선언 ${gap.declared} · 팩 ${gap.pack} · 팩에만 ${gap.packOnly.length} · 선언에만 ${gap.declaredOnly.length}  (⛔안 고친다 · 감독 자리)`);
   console.log('');
   say('2-b ★화면이 있는 키 N', r.ss.N);
-  say('    화면이 없는 키 M', `${r.ss.M}  (걸음 ${r.ss.step.noScreen} + 리포트 ${r.ss.report} + 타로 ${r.ss.tarot})`);
+  say('    화면이 있는 키 N 안', `걸음 ${r.ss.step.withScreen}${r.ss.reportLive ? ` + 리포트 ${r.ss.report}` : ''}`);
+  say('    화면이 없는 키 M', `${r.ss.M}  (걸음 ${r.ss.step.noScreen}${r.ss.reportLive ? '' : ` + 리포트 ${r.ss.report}`} + 타로 ${r.ss.tarot})`);
   say('    N + M', `${r.ss.N + r.ss.M} / ${r.ss.total} ${r.ss.N + r.ss.M === r.ss.total ? '닫힌다' : '⛔안 닫힌다'}`);
   console.log('');
   say('2-c ★다투는 걸음 키', `${r.c.keys} / 230`);

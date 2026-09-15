@@ -10,6 +10,7 @@ import {
   oldStream, i18nBucket, codeBucket, screenSplit, contention, packKeys, declaredGap,
   CONTRACT_TODO, UNMEASURED, PRODUCT_ROOTS,
 } from './0242-wiring-denominator.mjs';
+import { reportNames } from './0214-copy-budget.mjs';
 
 test('W1 ★2-a 통이 **갈려 있다** — 하나로 뭉치면 또 섞인다', () => {
   const old = oldStream();
@@ -87,14 +88,20 @@ test('W6 ★★선언(406)과 팩(416)이 다르다 — **수가 아니라 이�
   assert.ok(g.declaredOnly.length > 10, `선언에만 있는 키가 ${g.declaredOnly.length}`);
   assert.equal(g.packOnly.length - g.declaredOnly.length, g.pack - g.declared,
     '★두 방향의 차이가 수 차이와 안 맞는다');
-  /* ★★**갈린 것은 「수」가 아니라 「이름 꼴」이다** — `report` 는 **수가 같은데**(21 ↔ 21) 이름이 다르고
-   *   (`r_final.align` ↔ `r_final.1`), `tarot` 는 **수까지** 다르다(80 ↔ 70).
-   *   ⛔「10 개가 더 있다」로 읽으면 **91 개가 이름만 다른 사실**이 사라진다. */
+  /* ★★**주장이 좁아졌다**(2026-09-15 · `0244` 조건 3-a) — 감독이 「선언 쪽 이름을 팩에 맞춘다」로 판정했고
+   *   `keysOf()` 가 리포트 이름을 **팩에서 읽는다**. ⇒ ★**리포트 축은 이제 공허하다**(언제나 같다).
+   *   ⛔**지우지 않는다**: 그 축은 **수**로 남는다(36 ↔ 36) — 그것이 원래 이 선언의 일이다.
+   *   ★남은 **이름 축**은 `tarot` 하나다. */
   const pre = (ks) => ks.reduce((b, k) => { const p = k.split('.')[0]; b[p] = (b[p] || 0) + 1; return b; }, {});
   const packBy = pre(g.packOnly);
   const declBy = pre(g.declaredOnly);
-  assert.deepEqual(Object.keys(packBy).sort(), ['report', 'tarot'], '★타로·리포트 밖에서도 갈렸다 — 더 큰 일이다');
-  assert.deepEqual(Object.keys(declBy).sort(), ['report', 'tarot']);
-  assert.equal(packBy.report, declBy.report, '★리포트는 수가 같고 **이름만** 달라야 한다');
+  assert.deepEqual(Object.keys(packBy).sort(), ['tarot'], '★타로 밖에서도 이름이 갈렸다 — 더 큰 일이다');
+  assert.deepEqual(Object.keys(declBy).sort(), ['tarot']);
   assert.notEqual(packBy.tarot, declBy.tarot, '★타로는 수까지 다른 자리다');
+  /* ★리포트 축이 **공허해진 것을 값으로 든다** — 이름은 같고 **수**가 36 으로 서 있다. */
+  const declReport = new Set([...g.packOnly, ...g.declaredOnly].filter((k) => k.startsWith('report.')));
+  assert.equal(declReport.size, 0, '★리포트 이름이 또 갈렸다 — 그러면 팩에서 안 읽고 있다');
+  const rn = reportNames();
+  assert.equal(rn.from, '팩', `★리포트 이름의 출처가 팩이 아니다 — ${rn.from}(그러면 위 0 이 다른 뜻이다)`);
+  assert.equal(rn.keys.length, 36, '리포트 수가 36 이 아니다');
 });

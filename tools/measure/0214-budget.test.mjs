@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { rowsOf, keysOf, declaredN, recheck, tarotSplit } from './0214-copy-budget.mjs';
+import { rowsOf, keysOf, declaredN, recheck, tarotSplit, reportNames } from './0214-copy-budget.mjs';
 import { buildSkeleton, DIR } from './0214-pack-skeleton.mjs';
 
 test('Q1 — every row of 09 ch. §2 and §2-d declares its own N (no `?` left)', () => {
@@ -48,11 +48,19 @@ test('Q2 — the tool reads N, it does not multiply (and it rechecks what it can
 test('Q3 — the skeleton keys are exactly the budget places, row-scoped', () => {
   const keys = keysOf();
   assert.equal(new Set(keys).size, keys.length, '키가 겹친다');
-  // 이름 규칙: 걸음·리포트는 행 슬러그 + 자리번호 · 타로는 08장 키 꼴
+  /* 이름 규칙: 걸음은 행 슬러그 + 자리번호 · 타로는 08장 키 꼴.
+   * ★★**리포트는 2026-09-15(`0244` 조건 3-a)부터 팩이 정본이다** — 자리값(`.1`)이 아니라 **뜻**(`.align`)이다.
+   *   ⛔감독 판정 `0244 §1-ⓐ`: **자리값은 문구가 아니다.** 09장 §2-d 는 갈래 **수**만 주고 이름을 안 준다. */
   for (const k of keys) {
     // ⚠️행 슬러그에는 대문자가 있다(`position-cardName`) — 슬롯 이름을 그대로 쓰기 때문이다.
-    assert.match(k, /^(step|report)\.[A-Za-z0-9_-]+\.\d+$|^tarot\.[a-z_]+\.(up|rev)\.(core|love|work|self)$/, k);
+    assert.match(k, /^step\.[A-Za-z0-9_-]+\.\d+$|^report\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$|^tarot\.[a-z_]+\.(up|rev)\.(core|love|work|self)$/, k);
   }
+  /* ★**리포트 이름이 정말 팩에서 왔나** — ⛔「꼴이 맞다」와 「팩과 같다」는 다른 물음이다. */
+  const rn = reportNames();
+  assert.equal(rn.from, '팩', `리포트 이름을 팩에서 못 읽었다 — ${rn.from}`);
+  assert.deepEqual(keys.filter((k) => k.startsWith('report.')).sort(), [...rn.keys].sort());
+  /* ★그리고 **자리값 이름이 남아 있지 않다** — 하나라도 남으면 절반만 고친 것이다. */
+  assert.deepEqual(keys.filter((k) => /^report\..+\.\d+$/.test(k) && !rn.keys.includes(k)), []);
   /* 행 하나를 값으로 든다 — `{signal0}`.
    * ⚠️★**수를 박지 않는다**(2026-09-10 · `0222`): 옛 판은 **20** 이라 적어 뒀는데 감독이 09장을
    *   고쳐 **16** 이 됐다(`favor===null` ⟺ `strength==='uncertain'` 항등 · 곱이 안 선다).

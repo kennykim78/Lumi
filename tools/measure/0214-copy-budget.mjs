@@ -103,12 +103,45 @@ export function tarotSplit() {
   return { keys, a, c, b: keys - a - c };
 }
 
+/**
+ * ★★**리포트 이름은 팩이 정본이다**(2026-09-15 · 감독 판정 `0244 §1-ⓐ`).
+ *
+ * ⚠️★**이 선언은 리포트 이름을 「자리값」(`.1`·`.2`·`.3`)으로 지어 왔다.** 팩은 **뜻**으로 적는다
+ *   (`r_final.align` · `r_judgment.eokbu`). ⇒ **수는 같고**(21↔21) **이름만 달랐다**(`0243 §3-f`).
+ *   감독 판정: ★**자리값은 문구가 아니다 · 이름은 축의 증거가 아니다** ⇒ **선언 쪽을 팩에 맞춘다.**
+ *
+ * ⛔**09장 §2-d 는 갈래 「수」만 주고 이름을 안 준다** — 그래서 **장에서 이름을 못 얻는다.**
+ *   ⇒ 팩에서 읽는다. ★**그 대가를 적는다**: 이 뒤로 **「선언 ↔ 팩」 이름 비교는 리포트에서 공허해진다**
+ *   (언제나 같다). 그 축은 **수**(36)로 남고, 그것이 원래 이 선언의 일이다.
+ *   ⚠️**팩이 없으면 자리값으로 되돌아간다** — ⛔조용히가 아니라 **그 사실을 값으로** 낸다(`reportNames.from`).
+ */
+export function reportNames() {
+  try {
+    const pack = JSON.parse(readFileSync(join(ROOT, 'content', 'ko', '_v2', 'report.json'), 'utf8'));
+    const keys = Object.keys(pack).filter((k) => k.startsWith('report.')).sort();
+    if (keys.length) return { keys, from: '팩' };
+  } catch { /* 팩이 없으면 아래로 — 그 사실을 `from` 이 말한다 */ }
+  return { keys: null, from: '⛔자리값(팩을 못 읽었다)' };
+}
+
 /** 뼈대 키 — 행 단위 자리 번호(§2-a 가 행 총계를 선언하므로 슬롯별로 쪼개지 않는다). */
 export function keysOf() {
   const { step, report } = rowsOf();
   const keys = [];
-  for (const r of [...step, ...report]) {
+  const rn = reportNames();
+  for (const r of step) {
     if (!r.n) continue;                                       // 0 인 행(`{p1..5}`)은 자리가 없다
+    for (let i = 1; i <= r.n; i++) keys.push(`${r.group}.${slug(r.slots)}.${i}`);
+  }
+  if (rn.keys) {
+    /* ★수는 선언이 든다 — 이름만 팩에서 온다. 수가 다르면 **던진다**(폴백 0). */
+    const want = report.reduce((n, r) => n + (r.n || 0), 0);
+    if (rn.keys.length !== want) {
+      throw new Error(`0214-copy-budget: 리포트 선언 ${want} 인데 팩 이름이 ${rn.keys.length} — 이름을 맞추기 전에 수가 어긋났다`);
+    }
+    keys.push(...rn.keys);
+  } else for (const r of report) {
+    if (!r.n) continue;
     for (let i = 1; i <= r.n; i++) keys.push(`${r.group}.${slug(r.slots)}.${i}`);
   }
   const t = tarotSplit();
