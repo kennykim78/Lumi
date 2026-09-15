@@ -67,7 +67,8 @@ export function dsBundle() {
 /** 팩 생성물이 낡았나 — ⛔`--check` 만(재생성 0). */
 export function packCheck() {
   try {
-    execFileSync(process.execPath, [join(ROOT, 'tools/measure/0242-pack-patch.mjs'), '--check'],
+    /* ★`0253` — 디스크의 주인이 `0242-pack-patch` 에서 `0253-pack-seat` 로 옮겼다(`{attract}` 5 → 4 · 키 공간이 움직였다). */
+    execFileSync(process.execPath, [join(ROOT, 'tools/measure/0253-pack-seat.mjs'), '--check'],
       { cwd: ROOT, stdio: 'pipe' });
     return { ok: true, why: '어긋남 0' };
   } catch (e) { return { ok: false, why: String(e.stdout || e.message).split('\n').slice(0, 3).join(' / ') }; }

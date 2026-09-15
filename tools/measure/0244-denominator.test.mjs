@@ -137,9 +137,13 @@ test('C10 ★★3-c `{cardName}` 등재 — **대조가 0 이 아니다**', () =
 
 test('C11 ★3-d N/M — **장이 말하면 수가 따라 움직인다**(꼴로 안 박는다)', () => {
   const ss = screenSplit();
-  assert.equal(ss.N + ss.M, 416, '★N + M 이 416 이 아니다');
+  /* ★`0253` — 박아 둔 416·266 이 `{attract}` 5 → 4 에 낡았다(이 시험 제목이 금한 꼴이었다). ⇒ **관계**로 든다:
+   *   N + M = 팩 · N = 화면 있는 걸음(= 09장 걸음 선언 전부) + 리포트 · M = 타로. */
+  const declaredStep = keysOf().filter((k) => k.startsWith('step.')).length;
+  assert.equal(ss.N + ss.M, ss.total, `★N + M 이 팩 ${ss.total} 이 아니다`);
   assert.equal(ss.reportLive, true, '★§2-b 의 리포트 칸이 ⛔없다로 돌아갔다');
-  assert.equal(ss.N, 266, `★N 이 266 이 아니다 — ${ss.N}(§2-b 수리가 덜 됐다)`);
+  assert.equal(ss.step.withScreen, declaredStep, `★화면 있는 걸음이 선언 ${declaredStep} 이 아니다 — ${ss.step.withScreen}(§2-b 수리가 덜 됐다)`);
+  assert.equal(ss.N, ss.step.withScreen + ss.report, `★N 이 걸음 + 리포트가 아니다 — ${ss.N}`);
   assert.equal(ss.M, 150);
   assert.equal(ss.tarotRow, false, '★§2-b 에 타로 행이 생겼다 — 그러면 타로가 이 표의 대상이 됐다');
 });

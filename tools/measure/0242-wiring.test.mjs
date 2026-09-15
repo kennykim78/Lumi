@@ -10,7 +10,7 @@ import {
   oldStream, i18nBucket, codeBucket, screenSplit, contention, packKeys, declaredGap,
   CONTRACT_TODO, UNMEASURED, PRODUCT_ROOTS,
 } from './0242-wiring-denominator.mjs';
-import { reportNames } from './0214-copy-budget.mjs';
+import { reportNames, keysOf } from './0214-copy-budget.mjs';
 
 test('W1 ★2-a 통이 **갈려 있다** — 하나로 뭉치면 또 섞인다', () => {
   const old = oldStream();
@@ -40,10 +40,13 @@ test('W2 ★★옛 스트림은 **베끼지 않고 그 자를 돌려서** 읽는
   for (const s of a.slots) assert.match(s, /^\{.+\}$/, `슬롯 꼴이 아니다 — ${s}`);
 });
 
-test('W3 ★★2-b 는 **장이 정한다** — N + M 이 416 으로 닫힌다', () => {
+/* ★`0253` — 박아 둔 416·230 이 `{attract}` 5 → 4 에 낡았다 ⇒ 걸음 수는 **09장 선언**에서, 팩은 **디스크**에서 읽는다. */
+const DECLARED_STEP = keysOf().filter((k) => k.startsWith('step.')).length;
+
+test('W3 ★★2-b 는 **장이 정한다** — N + M 이 팩 키로 닫힌다', () => {
   const ss = screenSplit();
-  assert.equal(ss.total, 416);
-  assert.equal(ss.N + ss.M, ss.total, `★N(${ss.N}) + M(${ss.M}) 이 416 이 아니다 — 통이 샌다`);
+  assert.equal(ss.total, packKeys().length);
+  assert.equal(ss.N + ss.M, ss.total, `★N(${ss.N}) + M(${ss.M}) 이 ${ss.total} 이 아니다 — 통이 샌다`);
   assert.ok(ss.N > 0 && ss.M > 0, '★한쪽이 0 — 갈라 센 뜻이 없다');
   /* ★「✅ 슬롯이 산다」고 적힌 화면이 **0 이 아니어야** 이 축이 선다. */
   assert.ok(ss.liveScreens.length >= 2, `★✅ 화면이 ${ss.liveScreens.length} — 이 축이 얇다`);
@@ -55,8 +58,8 @@ test('W3 ★★2-b 는 **장이 정한다** — N + M 이 416 으로 닫힌다',
 
 test('W4 ★★2-c 다투는 자리 — **슬롯 단위**로만 셌고 그 사실을 적었다', () => {
   const c = contention();
-  assert.ok(c.keys > 0 && c.keys < 230, `다투는 키가 ${c.keys} — 0 이거나 전부면 잣대가 공허하다`);
-  assert.equal(c.keys + c.free, 230, '★다투는 것 + 안 다투는 것이 230 이 아니다');
+  assert.ok(c.keys > 0 && c.keys < DECLARED_STEP, `다투는 키가 ${c.keys} — 0 이거나 전부면 잣대가 공허하다`);
+  assert.equal(c.keys + c.free, DECLARED_STEP, `★다투는 것 + 안 다투는 것이 걸음 선언 ${DECLARED_STEP} 이 아니다`);
   assert.ok(c.oldCells > 1000, `옛 셀이 ${c.oldCells} 뿐이다 — 이 수가 배선의 크기다`);
   /* ★★**걸음 표에 행이 없는 슬롯을 0 으로 뭉개지 않는다.** `{cardName}` 이 그 실물이고,
    *   그 슬롯을 가리킨 옛 셀은 **`tarot.*` 키와 다툰다**(다른 통) — ⛔빼 버리면 그 셀들이 사라진다. */
@@ -85,7 +88,9 @@ test('W5 ★2-d·2-e — 목록만 냈고, **못 센 통을 적었다**', () => 
 
 test('W6 ★★선언(406)과 팩(416)이 다르다 — **수가 아니라 이름으로** 갈라 센다', () => {
   const g = declaredGap();
-  assert.equal(g.pack, 416);
+  /* ★`0253` — 박아 둔 416 이 낡았다(걸음 −1). 드는 것은 **차이**다: 팩에만 = 표시 44 + ⓐ 36 = **80**(걸음 수와 무관 · 아래 꼬리가 든다). */
+  assert.equal(g.pack, packKeys().length);
+  assert.equal(g.pack - g.declared, 80, `★팩 − 선언이 80(표시 44 + ⓐ 36)이 아니다 — ${g.pack - g.declared}`);
   assert.notEqual(g.declared, g.pack, '★선언과 팩이 같아졌다 — 그러면 이 축을 내려라');
   /* ★★**수 차이(10)만 보면 「10 개가 더 있다」로 읽힌다** — 실제로는 **이름이 다르다**. */
   assert.ok(g.packOnly.length > 10, `팩에만 있는 키가 ${g.packOnly.length} — 수 차이보다 커야 「이름이 다르다」가 선다`);

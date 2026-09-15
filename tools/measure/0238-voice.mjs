@@ -23,6 +23,7 @@ import { dirname, join, normalize } from 'node:path';
 import { sentences, hasPredicate, isImperative, words, predicateRisk as coreRisk } from './0234-core-voice.mjs';
 import { copy, stepKeys, KINDS } from './0238-order-copy.mjs';
 import { material } from './0234-step-material.mjs';
+import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
 import { strictKeys } from '../_strict-keys.mjs';
 import { isMain } from '../_is-main.mjs';
 
@@ -76,7 +77,7 @@ const registered = (shape) => REGISTERED_SHAPES.some((r) => r.shape === shape);
 /** 발주 115 → 잰 행. `kind` 는 발주 표의 머리가 정했다(⛔손으로 안 나눈다). */
 export function rows(order = copy()) {
   const keys = stepKeys();
-  const table = material(400).table;
+  const table = material(400, CHAPTER09_BEFORE_0253).table;   // ★`#` 는 옛 장의 차례(`0253`)
   return [...order.byN.values()].sort((a, b) => a.n - b.n).map((r) => {
     const ss = sentences(r.text);
     const first = ss[0];

@@ -28,6 +28,7 @@ import {
   relationBands, unknowns, comboFinal, comboPaths, comboArray, hourPillar, yongshinMethod,
 } from './0220-branch-audit.mjs';
 import { corpus } from './0218-report-golden.mjs';
+import { attractBranch } from './0253-attract-rule.mjs';
 import { isMain } from '../_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
@@ -56,7 +57,11 @@ export function bandDeclarations(md = readFileSync(CHAPTER, 'utf8')) {
   return { decl: out, line };
 }
 
-/** §2-a 규약 7(널) 의 판정 여섯 — 슬롯 → 갈래인가. ⛔못 읽으면 던진다. */
+/**
+ * §2-a 규약 7(널) 의 판정 — 슬롯 → 갈래인가. ⛔못 읽으면 던진다.
+ * ★★`0253` — 옛 판은 **여섯**을 박아 뒀고 감독이 `{attract}` 를 일곱째로 더하자 던졌다.
+ *   ⇒ 수를 박지 않고 **같은 줄의 판정 없는 슬롯 토큰**을 센다 — 판정 문구를 못 읽은 토큰이 있으면 던진다.
+ */
 export function nullVerdicts(md = readFileSync(CHAPTER, 'utf8')) {
   const i = md.indexOf('7. ★**널 규약**');
   if (i < 0) throw new Error('0222-branch-audit: §2-a 규약 7 을 못 찾았다');
@@ -65,7 +70,9 @@ export function nullVerdicts(md = readFileSync(CHAPTER, 'utf8')) {
   for (const m of line.matchAll(/`\{([a-zA-Z_0-9]+)\}`\s*\*\*(갈래다|아니다)\*\*/g)) {
     out.set(m[1], m[2] === '갈래다');
   }
-  if (out.size !== 6) throw new Error(`0222-branch-audit: 규약 7 판정이 여섯이 아니다 — ${out.size}`);
+  if (out.size === 0) throw new Error('0222-branch-audit: 규약 7 판정을 하나도 못 읽었다');
+  const judged = [...line.matchAll(/`\{([a-zA-Z_0-9]+)\}`\s*\*\*(?:갈래다|아니다)\*\*/g)].length;
+  if (judged !== out.size) throw new Error(`0222-branch-audit: 규약 7 에 같은 슬롯 판정이 두 번 있다 — ${judged} ≠ ${out.size}`);
   return { verdicts: out, line };
 }
 
@@ -127,10 +134,44 @@ export const PART_OVERRIDE = Object.freeze({
   ],
 });
 
+/**
+ * ★★`0253` — 궁합 칸이 **곱이 아니게** 됐다: `{attract}` **4**(용신 有無 × 희신 有無 · 밴드 아님) + 슬롯 4 × 관계 밴드 5 = **24**.
+ *   ⇒ `0220` 의 「슬롯 5 × 밴드」 바인딩을 **통째로** 갈아 끼운다(⛔`slotFactor` 로 흉내 안 낸다 — 두 부분의 출처가 다르다).
+ */
+export const BINDING_OVERRIDE = Object.freeze({
+  'attract+tension+flow_couple+understand+story': Object.freeze({
+    how: 'parts',
+    slotFactor: 1,
+    why: '`0253` — `{attract}` 는 `relation.natal.aToB.detail` 의 용신·희신 **있음**(4) · 나머지 넷은 관계 방향 밴드 5',
+    parts: [
+      { name: '`{attract}` 용신 有無 × 희신 有無', declared: 4, how: 'attractPresence' },
+      { name: '`{tension}{flow_couple}{understand}{story}` × 관계 밴드 5', declared: 20, how: 'relationBands', per: 1, times: 4 },
+    ],
+  }),
+});
+
 export function bindings() {
   const out = {};
-  for (const [k, v] of Object.entries(B0220)) out[k] = PART_OVERRIDE[k] ? { ...v, parts: PART_OVERRIDE[k] } : v;
+  for (const [k, v] of Object.entries(B0220)) {
+    if (BINDING_OVERRIDE[k]) out[k] = BINDING_OVERRIDE[k];
+    else out[k] = PART_OVERRIDE[k] ? { ...v, parts: PART_OVERRIDE[k] } : v;
+  }
   return out;
+}
+
+/** `{attract}` 갈래 — 트레이스의 `relation.natal.aToB` 를 `0253-attract-rule` 규칙으로 가른다(사본 0). null 은 갈래가 아니다(규약 7). */
+export function attractPresence(rows) {
+  const vals = new Set();
+  let nullable = false;
+  let pairs = 0;
+  for (const r of rows) {
+    const rel = r.trace.relation;
+    if (!rel) continue;
+    pairs += 1;
+    const b = attractBranch(rel.natal.aToB);
+    if (b) vals.add(b.id); else nullable = true;
+  }
+  return { nonNull: vals.size, withNull: vals.size + (nullable ? 1 : 0), nullable, sample: [...vals], pairs };
 }
 
 /** ★부분 선언의 합 ↔ 칸 선언. 안 맞으면 던진다(장이 움직였는데 부분을 안 고친 것이다). */
@@ -164,6 +205,7 @@ function run(b, rows, index) {
       return b.per && b.per > 1 ? { ...r, nonNull: r.nonNull * b.per, withNull: r.withNull * b.per } : r;
     }
     case 'unknowns': return unknowns(rows);
+    case 'attractPresence': return attractPresence(rows);
     case 'hourPillar': return hourPillar(rows);
     case 'yongshinMethod': return yongshinMethod(rows);
     case 'parts': {

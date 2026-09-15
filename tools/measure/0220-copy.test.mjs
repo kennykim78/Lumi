@@ -22,6 +22,8 @@ import { superseded as superseded0222, markdownFixes as markdownFixes0222 } from
 import { declarations } from './0220-branch-audit.mjs';
 import { declaredOfV2 } from './0222-branch-audit.mjs';
 import { ch09 } from './0228-chapter-nums.mjs';
+import { keysOf } from './0214-copy-budget.mjs';
+import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const CH05 = join(ROOT, '.Lumi_doc', 'spec-v2', '05-judgment-hierarchy.md');
@@ -99,15 +101,18 @@ test('C3 — 걸음·타로는 **바이트가 안 움직였다** · 키는 **09�
    *   `0216` 은 걸음에 **값을 하나도 안 넣었다** ⇒ 이 자가 들 수 있는 것은 「바이트」가 아니라
    *   ★**「걸음 키 공간이 안 움직였다」**이다(값의 주인은 `0238-pack-seat`).
    *   ⛔지우지 않고 좁힌다 — 「이 회차는 리포트만 손댄다」는 **그때의 사실**로 남는다. */
+  /* ★★**`0253` 에서 또 한 번 좁아졌다** — `{attract}` 5 → 4 로 **디스크 걸음 키 공간이 움직였다**(230 → 229 · 그 주장은 `0253-seat.test`).
+   *   재생 사슬은 **옛 장**(발주가 읽은 장)으로 편다(`0253-chapter-pin`) ⇒ 이 자가 드는 것은
+   *   ★**「내 걸음 키 = 옛 장의 선언」**이다. */
   for (const name of ['step.json']) {
     const mine = JSON.parse(base.files.find((f) => f.path === name).body);
-    const onDisk = JSON.parse(readFileSync(join(DIR, name), 'utf8'));
-    assert.deepEqual(Object.keys(onDisk).sort(), Object.keys(mine).sort(), `${name} 의 키가 움직였다`);
+    assert.deepEqual(Object.keys(mine).sort(), keysOf({ md: CHAPTER09_BEFORE_0253 }).filter((k) => k.startsWith('step.')).sort(),
+      `${name} 의 키가 옛 장 선언과 다르다`);
     assert.deepEqual(Object.values(mine).filter((v) => v !== ''), [],
       '★`0216` 이 걸음에 값을 넣은 적이 있다면 이 좁힘이 틀렸다');
   }
   const s = buildSkeleton('full');
-  const d = declarations();
+  const d = declarations(CHAPTER09_BEFORE_0253);                // ★`0253` — 뼈대는 옛 장으로 편다
   const stepDeclared = d.filter((r) => r.where === '§2').reduce((n, r) => n + declaredOfV2(r.axis), 0);
   const reportDeclared = d.filter((r) => r.where === '§2-d').reduce((n, r) => n + declaredOfV2(r.axis), 0);
   assert.equal(s.files.find((f) => f.path === 'step.json').count, stepDeclared, '걸음 키가 09장 §2 선언과 다르다');

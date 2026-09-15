@@ -81,15 +81,16 @@ export function recheck(cell) {
 
 const slug = (names) => names.map((n) => n.replace(/[{}]/g, '')).join('-');
 
-export function rowsOf() {
-  const step = mdTable(md09, '## 2. 슬롯').body.map((r) => ({
+/** ★`md` — `0253` 부터 **옛 장**을 넘길 수 있다(재생 사슬은 발주가 읽은 장으로 번호를 매긴다 · `0253-chapter-pin`). */
+export function rowsOf(md = md09) {
+  const step = mdTable(md, '## 2. 슬롯').body.map((r) => ({
     group: 'step',
     slots: expandSlots(r[0]),
     axisCell: r[4],
     n: declaredN(r[4]),
     check: recheck(r[4]),
   }));
-  const report = mdTable(md09, '## 2-d.').body.map((r) => ({
+  const report = mdTable(md, '## 2-d.').body.map((r) => ({
     group: 'report',
     slots: [(r[0].match(/\{[^}]+\}/) || ['?'])[0]],
     axisCell: r[3],
@@ -136,10 +137,10 @@ export function reportNames() {
  *   ⛔손 목록 0 — **`liveMeaningKeys` 에 없는 뜻 키**가 곧 죽은 것이다.
  *   ⚠️`{ dropDead: false }` 는 **옛 선언(모양 그대로 · 140)** 을 다시 낸다 — `0243`·`0245` 가 그 수를 인용하고,
  *   ★내린 수를 **손으로 안 적고 두 판의 차이로** 재기 위해서다(옛 측정기를 남긴다 · `0199 §6`).
- * @param {{dropDead?: boolean}} [o]
+ * @param {{dropDead?: boolean, md?: string}} [o] `md` — 읽을 09장(기본 = 지금 장 · `0253`)
  */
-export function keysOf({ dropDead = true } = {}) {
-  const { step, report } = rowsOf();
+export function keysOf({ dropDead = true, md = md09 } = {}) {
+  const { step, report } = rowsOf(md);
   const keys = [];
   const rn = reportNames();
   const live = dropDead ? new Set(liveMeaningKeys()) : null;

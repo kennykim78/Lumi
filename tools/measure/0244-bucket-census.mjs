@@ -27,6 +27,7 @@ import { dirname, join, normalize } from 'node:path';
 import { rows } from './0198-cell-map.mjs';
 import { material, screenRows } from './0234-step-material.mjs';
 import { packKeys } from './0242-wiring-denominator.mjs';
+import { keysOf } from './0214-copy-budget.mjs';
 import { isMain } from '../_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
@@ -59,7 +60,11 @@ const slotsIn = (s) => String(s || '').split('/').map((x) => x.trim()).filter((x
 export function perFile() {
   const table = material(400).table;
   const stepKeysArr = packKeys().filter((k) => k.startsWith('step.'));
-  if (stepKeysArr.length !== 230) die(`걸음 키가 230 이 아니다 — ${stepKeysArr.length}`);
+  /* ★`0253` — 박아 둔 230 이 `{attract}` 5 → 4 에 낡았다 ⇒ **장이 선언한 걸음 수**와 견준다(재료표도 같은 장이다). */
+  const declaredStep = keysOf().filter((k) => k.startsWith('step.')).length;
+  if (stepKeysArr.length !== declaredStep || table.length !== declaredStep) {
+    die(`걸음 키 ${stepKeysArr.length} · 재료표 ${table.length} 가 09장 선언 ${declaredStep} 과 다르다`);
+  }
   const sr = screenRows();
   const nb = new Set(notBuildScreens(sr));
 

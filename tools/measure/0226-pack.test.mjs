@@ -21,6 +21,8 @@ import { MAJOR_IDS, MEANING_AXES, ORIENTATIONS } from '../../engine/tarot2/ontol
 import { buildSkeleton, liveMeaningKeys, deadMeaningKeys, DIR } from './0226-pack-skeleton.mjs';
 import { buildSkeleton as build0222 } from './0222-pack-skeleton.mjs';
 import { chapterReach } from './0226-chapter-source.mjs';
+import { keysOf } from './0214-copy-budget.mjs';
+import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
 
 const parse = (r, name) => JSON.parse(r.files.find((f) => f.path === name).body);
 const built = () => {
@@ -122,10 +124,11 @@ test('G2 — ★생성기는 **결정론**이다 · 디스크는 ★**이제 `02
     '★디스크의 타로 키 공간이 `0226` 이 세운 것과 다르다(죽은 키가 돌아왔거나 자리가 빠졌다)');
   /* ★★**`0238` 이 걸음 115 를 채웠다** — 「`step.json` 이 안 움직였다」는 **그때의 사실**이었다.
    *   ⇒ 걸음은 **키 공간**만 들고(값의 주인은 `0238-pack-seat`), 리포트는 그대로 바이트로 든다. */
-  const stepDisk = JSON.parse(readFileSync(join(DIR, 'step.json'), 'utf8'));
+  /* ★★**`0253` 이 디스크 걸음 키 공간을 움직였다**(230 → 229 · 그 주장은 `0253-seat.test`) — 이 자는 **옛 장**으로 편다.
+   *   ⇒ ★**「내 걸음 키 = 옛 장의 선언」**만 든다. */
   const stepMine = JSON.parse(files.find((f) => f.path === 'step.json').body);
-  assert.deepEqual(Object.keys(stepDisk).sort(), Object.keys(stepMine).sort(),
-    '★디스크의 걸음 키 공간이 `0226` 이 세운 것과 다르다');
+  assert.deepEqual(Object.keys(stepMine).sort(), keysOf({ md: CHAPTER09_BEFORE_0253 }).filter((k) => k.startsWith('step.')).sort(),
+    '★`0226` 의 걸음 키 공간이 옛 장 선언과 다르다');
   assert.deepEqual(Object.values(stepMine).filter((v) => v !== ''), [],
     '★`0226` 이 걸음에 값을 넣은 적이 있다면 이 좁힘이 틀렸다');
   for (const name of ['report.json']) {

@@ -43,6 +43,7 @@ import { TODAY_POSITIONS, PAIR_POSITIONS } from '../../engine/tarot2/spread.js';
 import { BRANCH_EL } from '../../engine/saju.js';
 import { FAVOR_BANDS } from '../../engine/yongshin.js';
 import { CURRENT_REASONS } from '../../engine/luck.js';
+import { ATTRACT_BRANCHES } from './0253-attract-rule.mjs';
 import { isMain } from '../_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
@@ -416,11 +417,25 @@ export function branchesOf(row, ctx) {
       break;
     }
 
-    /* ⑬ `{attract}{tension}{flow_couple}{understand}{story}` — 슬롯 5 × 관계 밴드 5 */
+    /* ⑬ `{attract}{tension}{flow_couple}{understand}{story}` — 슬롯 5 × 관계 밴드 5(옛 장)
+     *   ★★`0253` 뒤: `{attract}` **4**(용신 有無 × 희신 有無 · 밴드 아님) + 슬롯 4 × 관계 밴드 5 = 24.
+     *   ⛔어느 판인지 **칸 글자로** 가른다 — 둘 다 아니면 던진다(폴백 0). */
     case '{attract}{tension}{flow_couple}{understand}{story}': {
       const srcParts = row.source.split(' · ');
       if (srcParts.length !== row.slots.length) die('궁합 5 슬롯의 출처가 슬롯 수와 안 맞는다');
+      const presence = /`\{attract\}`\s*\*\*(\d+)\*\*\(용신 有無 × 희신 有無/.exec(row.axis);
+      const banded = /슬롯 5 × \*\*관계 밴드 5\*\*/.test(row.axis);
+      if (!presence && !banded) die('궁합 칸이 옛 꼴(슬롯 5 × 관계 밴드 5)도 새 꼴(`{attract}` 용신 有無 × 희신 有無)도 아니다');
+      if (presence && Number(presence[1]) !== ATTRACT_BRANCHES.length) {
+        die(`\`{attract}\` 갈래 선언 ${presence[1]} ≠ 규칙 ${ATTRACT_BRANCHES.length}`);
+      }
       row.slots.forEach((s, i) => {
+        if (presence && s === '{attract}') {
+          for (const b of ATTRACT_BRANCHES) {
+            out.push({ slot: s, name: `${s} · ${b.id}`, opens: [`${srcParts[i]} — 용신 ${b.yong ? '> 0' : '= 0'} · 희신 ${b.hee ? '> 0' : '= 0'}`] });
+          }
+          return;
+        }
         for (const v of V.relation) {
           out.push({ slot: s, name: `${s} · ${v}`, opens: [`${srcParts[i]} — band = ${v}`] });
         }
@@ -584,8 +599,8 @@ export function screenFor(face, screens) {
 
 /* ══ 5. 표 ═════════════════════════════════════════════════════════════ */
 
-export function material(n = 4000) {
-  const md = md09();
+/** @param {string} [md] 읽을 09장 — 기본은 지금 장 · ★`0253` 부터 재생 사슬이 **옛 장**을 넘긴다(`0253-chapter-pin`). */
+export function material(n = 4000, md = md09()) {
   const rows = stepRows(md);
   const frames = frameRows(md);
   const screens = screenRows(md);

@@ -19,6 +19,7 @@ import { buildSkeleton, DIR } from './0222-pack-skeleton.mjs';
 import { namesFromTrace } from './0220-pack-skeleton.mjs';
 import { declarations } from './0220-branch-audit.mjs';
 import { declaredOfV2 } from './0222-branch-audit.mjs';
+import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const V2 = join(ROOT, 'content', 'ko', '_v2');
@@ -96,7 +97,7 @@ test('C4 — 움직인 자리는 **정확히 넷**이고 서식은 **0** 이 됐
  *   ⇒ 키는 **09장 선언을 따라간다**. 타로 220 만 08장 소관이라 수로 든다. */
 test('G1 — 키는 **09장 선언 + 타로 220** 이고 예산은 키 − ⓐ58 이다(수가 아니라 관계)', () => {
   const s = buildSkeleton('full', namesFromTrace(400));
-  const d = declarations();
+  const d = declarations(CHAPTER09_BEFORE_0253);                // ★`0253` — 재생 사슬은 옛 장(발주가 읽은 장)으로 편다
   const step = d.filter((r) => r.where === '§2').reduce((n, r) => n + declaredOfV2(r.axis), 0);
   const report = d.filter((r) => r.where === '§2-d').reduce((n, r) => n + declaredOfV2(r.axis), 0);
   assert.equal(s.files.find((f) => f.path === 'step.json').count, step, '걸음 키가 09장 §2 선언과 다르다');

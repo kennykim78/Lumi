@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { patchRows, patchStep, plain, buildPatched, duplicatePairs, DIR } from './0242-pack-patch.mjs';
 import { measure as posMeasure, POSITION_NOTE } from './0242-position-note.mjs';
 import { stepKeys } from './0238-order-copy.mjs';
+import { keyMoves } from './0253-pack-seat.mjs';
 import { markupIn } from './0222-order-copy.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
 
@@ -108,14 +109,26 @@ test('P7 ★★1-c 등재 — **아무도 「나」를 안 정했다**(선언을
   assert.equal(POSITION_NOTE.alsoOnIt, 30, '같이 걸린 궁합 문구가 30 이 아니다');
 });
 
-test('P8 ★결정론 + **디스크가 이 자의 산출이다**(소유권이 `0240` 에서 넘어왔다)', () => {
+test('P8 ★결정론 + ★★**`0242` 가 갈아 끼운 셋은 디스크에 그대로다**(소유권은 `0253` 으로 넘어갔다)', () => {
   const a = buildPatched().files.map((f) => `${f.path}\n${f.body}`).join(' ');
   const b = buildPatched().files.map((f) => `${f.path}\n${f.body}`).join(' ');
   assert.equal(a, b, '두 번 만들면 다른 바이트가 나온다');
+  /* ★★**주장을 넘겼다**(2026-09-15 · `0253` 조건 ①) — `step.json`·`README.md` 는 이제 `0253-pack-seat` 가 만든다
+   *   (`{attract}` 5 → 4 · 키 공간이 움직였다). ⛔지우지 않는다 — 이 자가 드는 것은
+   *   ★**「내가 갈아 끼운 셋은 디스크에 그 글자로 있다」**(자리는 `0253` 옮김표로 찾는다) + 나머지 파일 바이트. */
   let compared = 0;
   for (const f of PATCH.files) {
+    if (f.path === 'step.json' || f.path === 'README.md') continue;         // ★`0253` 소유
     assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
     compared += 1;
   }
   assert.ok(compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다(소유를 다시 적어라)');
+  const onDisk = JSON.parse(readFileSync(join(DIR, 'step.json'), 'utf8'));
+  const moves = keyMoves();
+  const keys = stepKeys();
+  for (const r of ROWS) {
+    const now = moves.to.get(keys[r.n - 1]);
+    assert.ok(now, `★갈아 끼운 #${r.n} 이 \`0253\` 에서 걷혔다 — 그러면 이 주장을 다시 좁혀라`);
+    assert.equal(onDisk[now], r.to, `★갈아 끼운 #${r.n} 이 디스크에서 바뀌었다`);
+  }
 });

@@ -23,6 +23,7 @@ import { dirname, join, normalize } from 'node:path';
 import {
   stepRows, frameRows, screenRows, faceNames, faceTokens, screenFor, rule8, md09, material,
 } from './0234-step-material.mjs';
+import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
 import { isMain } from '../_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
@@ -38,14 +39,14 @@ export function behindOf(row) {
   return m ? m[1] : null;
 }
 
-export function sites() {
-  const md = md09();
+/** ★`md` — 이 자의 전역 번호는 `0238` 이 읽은 장의 차례다 ⇒ 기본은 **옛 장**(`0253-chapter-pin`). */
+export function sites(md = CHAPTER09_BEFORE_0253) {
   const rows = stepRows(md);
   const frames = frameRows(md);
   const screens = screenRows(md);
   const names = faceNames(frames);
   const row = rows.find((r) => r.slots.includes(SLOT)) || die(`§2 에 \`${SLOT}\` 이 없다`);
-  const table = material(400).table;
+  const table = material(400, md).table;
 
   const mine = table.map((r, i) => ({ ...r, g: i + 1 })).filter((r) => r.slot === SLOT);
   if (!mine.length) die(`재료표에 \`${SLOT}\` 행이 없다`);

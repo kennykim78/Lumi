@@ -12,6 +12,7 @@ import { copy, copyTables, setCheck, thisRound, stepKeys, KINDS } from './0238-o
 import { buildSeated, seatStep, DIR } from './0238-pack-seat.mjs';
 import { report as voiceReport, LABEL_EXEMPT, REGISTERED_SHAPES } from './0238-voice.mjs';
 import { patchRows } from './0242-pack-patch.mjs';
+import { keyMoves } from './0253-pack-seat.mjs';
 import { markupIn } from './0222-order-copy.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
 
@@ -128,7 +129,10 @@ test('T10 ★결정론 + ★★**`0238` 이 앉힌 115 는 디스크에 그대�
   assert.ok(compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다(소유를 다시 적어라)');
   const mine = JSON.parse(SEAT.files.find((f) => f.path === 'step.json').body);
   const onDisk = JSON.parse(readFileSync(join(DIR, 'step.json'), 'utf8'));
-  assert.deepEqual(Object.keys(onDisk).sort(), Object.keys(mine).sort(), '★걸음 키 공간이 움직였다');
+  /* ★★**`0253` 이 키 공간을 움직였다**(`{attract}` 5 → 4 · 걸음 230 → 229) — 디스크 키 공간은 `0253-seat.test` 가 든다.
+   *   ⇒ 이 자는 ★**「내 키 공간 = 내가 읽은 옛 장의 선언」**을 들고, 값은 **`0253` 의 옮김표**로 디스크에서 찾는다. */
+  assert.deepEqual(Object.keys(mine).sort(), [...stepKeys()].sort(), '★내 걸음 키 공간이 옛 장 선언과 다르다');
+  const moves = keyMoves();
   /* ★★**주장이 또 좁아졌다**(2026-09-14 · `0242` 조건 1-a) — 그 회차가 내 115 중 **둘**을 갈아 끼웠다
    *   (`{position}` aToB·bToA · 07장 §1-b 가 「이름과 반대」임을 못 박았다).
    *   ⛔지우지 않고 **갈라서** 든다: 갈아 끼운 자리는 **등재**로 빼고, 나머지는 그대로 문다.
@@ -136,11 +140,16 @@ test('T10 ★결정론 + ★★**`0238` 이 앉힌 115 는 디스크에 그대�
   const patched = new Set(patchRows().map((r) => stepKeys()[r.n - 1]));
   let held = 0;
   let handed = 0;
+  let handed53 = 0;
   for (const s of SEAT.seated) {
     if (patched.has(s.key)) { handed += 1; continue; }
-    assert.equal(onDisk[s.key], mine[s.key], `★\`0238\` 이 앉힌 자리가 움직였다 — ${s.key}`);
+    if (moves.removed.has(s.key)) { handed53 += 1; continue; }
+    const now = moves.to.get(s.key);
+    assert.ok(now, `★\`0253\` 옮김표에 없는 키다 — ${s.key}`);
+    assert.equal(onDisk[now], mine[s.key], `★\`0238\` 이 앉힌 자리가 움직였다 — ${s.key} → ${now}`);
     held += 1;
   }
+  assert.equal(handed53, 0, `★\`0253\` 이 \`0238\` 몫(오늘 면 · 층)을 걷었다 — ${handed53}(궁합 밖이다)`);
   assert.equal(handed, 2, `★\`0242\` 에 넘긴 자리가 2 가 아니다 — ${handed}(발주 §2 가 바뀌었으면 이 수도 바뀐다)`);
   assert.equal(held, 113, `★들고 있는 자리가 113 이 아니다 — ${held}`);
 });

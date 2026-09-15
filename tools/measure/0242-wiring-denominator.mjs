@@ -9,7 +9,7 @@
  *   ⓐ **옛 스트림**(`content/ko/*.json` · 팩 아님) — 자 `0198-cell-map` 을 **돌려서** 읽는다(사본 0).
  *   ⓑ **`i18n`** — UI 문자열 키.
  *   ⓒ **코드 안 문자열** — 제품 코드의 한글 리터럴(⚠️**상한**이다 · 아래).
- *   ⓓ **새 팩** `content/ko/_v2/` — 416.
+ *   ⓓ **새 팩** `content/ko/_v2/` — 416(`0253` 뒤 415 · ★수는 박지 않고 디스크에서 읽는다).
  *   ⛔**미상** — 못 센 통은 **「못 셌다」로 적는다**(조건 2-e).
  *
  * ⚠️★**이 자가 못 보는 것**(먼저 적는다):
@@ -137,13 +137,17 @@ export function declaredGap() {
 
 export function screenSplit() {
   const keys = packKeys();
-  if (keys.length !== 416) die(`팩 키가 416 이 아니다 — ${keys.length}`);
+  /* ★`0253` — 박아 둔 416·230 이 `{attract}` 5 → 4 에 낡았다 ⇒ **수가 아니라 관계**로 든다:
+   *   걸음 키 = 09장이 선언한 걸음 수 = 재료표 행 수 · 팩 = 걸음 + 리포트 + 타로(통 밖 0 은 아래 `other` 가 든다). */
+  const declaredStep = keysOf().filter((k) => k.startsWith('step.')).length;
   const table = material(400).table;
   const rows = screenRows();
   /* ★화면이 「✅ 슬롯 있나」인 행만 — 그 화면에만 슬롯이 산다(장이 그렇게 적었다). */
   const liveScreens = new Set(rows.filter((r) => String(r.has).includes('✅')).map((r) => r.screen.trim()));
   const step = keys.filter((k) => k.startsWith('step.'));
-  if (step.length !== 230) die(`\`step.*\` 가 230 이 아니다 — ${step.length}`);
+  if (step.length !== declaredStep || table.length !== declaredStep) {
+    die(`\`step.*\` ${step.length} · 재료표 ${table.length} 가 09장 선언 ${declaredStep} 과 다르다`);
+  }
   const withScreen = [];
   const noScreen = [];
   step.forEach((k, i) => {
@@ -265,7 +269,7 @@ export function report() {
   L.push(`\`0214-copy-budget.keysOf()\` 의 **선언 ${gap.declared}** 과 디스크의 **팩 ${gap.pack}** 이 다르다.`);
   L.push(`수만 10 다른 것이 아니라 **이름이 다르다** — 팩에만 있는 키 **${gap.packOnly.length}** · 선언에만 있는 키 **${gap.declaredOnly.length}**`);
   L.push('(전부 `tarot.*` · 뼈대가 뜻 자리를 **다른 모양으로** 세웠다).');
-  L.push('⇒ ★**배선이 읽을 것은 「선언」이 아니라 「파일」**이라 분모를 **팩 416** 으로 잡았다.');
+  L.push(`⇒ ★**배선이 읽을 것은 「선언」이 아니라 「파일」**이라 분모를 **팩 ${gap.pack}** 으로 잡았다.`);
   L.push('⛔**이 회차는 안 고친다** — 어느 쪽이 정본인지는 감독 자리다(`0243 §7`).');
   L.push('');
   L.push('## 2-b ★09장 §2-b 가 **화면을 준 키**');
@@ -296,7 +300,7 @@ export function report() {
   L.push('|---|---|');
   L.push(`| 옛 셀이 **슬롯을 가리킨 것**(ⓐ+ⓑ) | **${c.oldCells}** 셀 |`);
   L.push(`| 그 셀들이 가리킨 **슬롯** | **${c.slotsClaimed}** |`);
-  L.push(`| ★**다투는 걸음 키** | ★**${c.keys}** / 230 |`);
+  L.push(`| ★**다투는 걸음 키** | ★**${c.keys}** / ${c.keys + c.free} |`);
   L.push(`| 안 다투는 걸음 키 | ${c.free} |`);
   L.push(`| ⚠️**걸음 표에 행이 없는 슬롯** | ${c.noStepRow.join(' · ') || '없음'} |`);
   L.push('');
@@ -312,7 +316,7 @@ export function report() {
   L.push('|---|---|');
   for (const [s, n] of Object.entries(c.bySlot).sort((a, b) => b[1] - a[1])) L.push(`| \`${s}\` | ${n} |`);
   L.push('');
-  L.push('⇒ ★**배선의 크기는 「새 키 416 을 붙이는 일」이 아니라 「옛 셀 '
+  L.push(`⇒ ★**배선의 크기는 「새 키 ${ss.total} 을 붙이는 일」이 아니라 「옛 셀 `
     + `${c.oldCells} 을 걷어내며 키 ${c.keys} 을 갈아 끼우는 일」**이다.`);
   L.push('');
   L.push('## 2-d `contract` 를 여는 데 필요한 것 (⛔목록만 · 열지 않았다)');
@@ -360,7 +364,7 @@ if (isMain(import.meta.url)) {
   say('    화면이 없는 키 M', `${r.ss.M}  (걸음 ${r.ss.step.noScreen}${r.ss.reportLive ? '' : ` + 리포트 ${r.ss.report}`} + 타로 ${r.ss.tarot})`);
   say('    N + M', `${r.ss.N + r.ss.M} / ${r.ss.total} ${r.ss.N + r.ss.M === r.ss.total ? '닫힌다' : '⛔안 닫힌다'}`);
   console.log('');
-  say('2-c ★다투는 걸음 키', `${r.c.keys} / 230`);
+  say('2-c ★다투는 걸음 키', `${r.c.keys} / ${r.c.keys + r.c.free}`);
   say('    옛 셀(슬롯을 가리킨 것)', r.c.oldCells);
   say('    그 셀들이 가리킨 슬롯', r.c.slotsClaimed);
   say('    ⚠️걸음 표에 행이 없는 슬롯', `${r.c.noStepRow.join(' · ') || '없음'}  (⇒ tarot.* ${r.c.tarotKeys} 과 다툰다 · **다른 통**)`);

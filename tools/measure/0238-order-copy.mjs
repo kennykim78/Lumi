@@ -22,6 +22,7 @@ import { dirname, join, normalize } from 'node:path';
 import { tablesOf } from './0226-table-cells.mjs';
 import { keysOf } from './0214-copy-budget.mjs';
 import { material } from './0234-step-material.mjs';
+import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
 import { offConventionOf, offConventionLine } from '../_round-naming.mjs';
 import { isMain } from '../_is-main.mjs';
 
@@ -85,13 +86,15 @@ export function copy(md = readFileSync(orderPath(), 'utf8')) {
  *   ⛔그 전제를 **말로 두지 않고 자가 확인한다**(길이·슬롯 대조).
  */
 export function stepKeys() {
-  const keys = keysOf().filter((k) => k.startsWith('step.'));
+  /* ★★`0253` — 발주의 `#` 는 **그 발주가 읽은 장**의 차례다 ⇒ **옛 장**으로 편다(`0253-chapter-pin`).
+   *   ⚠️지금 장으로 읽으면 `{attract}` 5 → 4 뒤로 `#191` 부터 **한 칸씩 다른 자리**를 가리킨다. */
+  const keys = keysOf({ md: CHAPTER09_BEFORE_0253 }).filter((k) => k.startsWith('step.'));
   if (keys.length !== 230) die(`\`step.*\` 키가 230 이 아니다 — ${keys.length}`);
   return keys;
 }
 
-/** 재료표에서 **이번 115**(오늘 면 + 층 ⓒ)의 전역 번호를 뽑는다. */
-export function thisRound(table = material(400).table) {
+/** 재료표에서 **이번 115**(오늘 면 + 층 ⓒ)의 전역 번호를 뽑는다. ★재료표도 **옛 장**(`0253`). */
+export function thisRound(table = material(400, CHAPTER09_BEFORE_0253).table) {
   if (table.length !== 230) die(`재료표가 230 행이 아니다 — ${table.length}`);
   const today = [];
   const layer = [];

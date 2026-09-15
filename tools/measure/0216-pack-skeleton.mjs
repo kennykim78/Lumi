@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { MAJORS, MEANING_AXES } from '../../engine/tarot2/ontology.js';
 import { rowsOf } from './0214-copy-budget.mjs';
+import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
 import { CONFIRMED_C } from './0210-tarot-keymap.mjs';
 import { orderCopy } from './0216-order-copy.mjs';
 
@@ -40,7 +41,8 @@ export function buildSkeleton(stage = 'full') {
   if (copy.unmatched.length) throw new Error(`0216-pack-skeleton: 번호를 못 이었다 — ${copy.unmatched.join(', ')}`);
 
   const step = {};
-  for (const r of rowsOf().step) {
+  /* ★★`0253` — 사슬은 **옛 장**으로 자리를 편다(`0253-chapter-pin`). 지금 장의 걸음 229 는 `0253-pack-seat` 가 편다. */
+  for (const r of rowsOf(CHAPTER09_BEFORE_0253).step) {
     if (!r.n) continue;
     for (let i = 1; i <= r.n; i++) step[`step.${slug(r.slots)}.${i}`] = '';
   }

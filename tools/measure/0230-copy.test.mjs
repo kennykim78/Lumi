@@ -23,6 +23,8 @@ import { buildSkeleton, DIR } from './0230-pack-skeleton.mjs';
 import { copy, copyTables, headingCounts, setCheck } from './0230-order-copy.mjs';
 import { bKeys } from './0228-tarot-material.mjs';
 import { copy as order0236 } from './0236-order-copy.mjs';
+import { keysOf } from './0214-copy-budget.mjs';
+import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
 
 const packOf = (r) => JSON.parse(r.files.find((f) => f.path === 'tarot.json').body);
 
@@ -132,9 +134,10 @@ test('C10 — ★★`0230` 이 앉힌 ⓑ 62 는 디스크에 그대로다 · �
     assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
   }
   assert.ok(compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다');
-  const stepDisk = JSON.parse(readFileSync(join(DIR, 'step.json'), 'utf8'));
+  /* ★★`0253` — 디스크 걸음 키 공간은 이제 `0253-seat.test` 가 든다(230 → 229). 이 자는 **옛 장**으로 편 제 키 공간만 든다. */
   const stepMine = JSON.parse(buildSkeleton().files.find((f) => f.path === 'step.json').body);
-  assert.deepEqual(Object.keys(stepDisk).sort(), Object.keys(stepMine).sort(), '★걸음 키 공간이 움직였다');
+  assert.deepEqual(Object.keys(stepMine).sort(), keysOf({ md: CHAPTER09_BEFORE_0253 }).filter((k) => k.startsWith('step.')).sort(),
+    '★내 걸음 키 공간이 옛 장 선언과 다르다');
   const mine = copy().byKey;                                  // ⓑ 62 — 이 자가 앉힌 자리
   const taken = new Set(order0236().byKey.keys());            // 0236 이 가져간 20(전부 `core`)
   const onDisk = JSON.parse(readFileSync(join(DIR, 'tarot.json'), 'utf8'));

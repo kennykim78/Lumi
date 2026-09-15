@@ -19,6 +19,7 @@ import {
 import { structural, observed, BAND_SIGN, agreeOf } from './0222-final-split.mjs';
 import { corpus } from './0218-report-golden.mjs';
 import { finalCell } from './0228-chapter-nums.mjs';
+import { CHAPTER_NOTES } from './0253-chapter-pin.mjs';
 
 const N = 400;
 let _rows = null;
@@ -55,12 +56,16 @@ test('V3 — ★규약 5 를 §2-a 에서 **파싱**한다(손 사본 0) · 관�
   assert.throws(() => bandDeclarations('규약 5 가 없는 문서'), /규약 5/);
 });
 
-test('V4 — 규약 7 판정 여섯을 §2-a 에서 파싱한다', () => {
+test('V4 — 규약 7 판정을 §2-a 에서 파싱한다(수를 박지 않는다)', () => {
   const { verdicts, line } = nullVerdicts();
   /* ★★**옛 판은 `6` 을 박아 뒀다.** 규약 7 이 슬롯을 더하거나 빼면 그대로 썩는다.
    *   ⇒ **같은 줄을 다른 잣대로** 센다 — 파서는 「판정 문구」를 읽고, 여기서는 **`{슬롯}` 토큰**을 센다.
    *   두 길이 만나야 참이다(한 길이면 「같은 코드로 같은 답」이다). */
-  const named = new Set([...line.matchAll(/`\{([a-z_0-9]+)\}`/g)].map((m) => m[1]));
+  /* ★★`0253` — 감독이 `{attract}` 판정 **괄호 안에서** `{understand}` 를 **예로 들었다**(판정이 아니라 언급).
+   *   ⇒ 이 대조는 **괄호를 벗긴 줄**에서 센다 — 판정은 괄호 밖에 서고, 괄호는 사유다(파서와 다른 길은 그대로다). */
+  let bare = line;
+  for (let prev = ''; prev !== bare;) { prev = bare; bare = bare.replace(/\([^()]*\)/g, ''); }
+  const named = new Set([...bare.matchAll(/`\{([a-z_0-9]+)\}`/g)].map((m) => m[1]));
   assert.ok(named.size > 0, '★규약 7 줄에서 슬롯 토큰을 하나도 못 읽었다 — 이 대조가 공허하다');
   assert.equal(verdicts.size, named.size, '★판정 수와 줄에 적힌 슬롯 수가 다르다 — 파서가 하나를 놓쳤다');
   assert.deepEqual([...verdicts.keys()].sort(), [...named].sort(), '★판정한 슬롯과 줄에 적힌 슬롯이 다르다');
@@ -70,6 +75,7 @@ test('V4 — 규약 7 판정 여섯을 §2-a 에서 파싱한다', () => {
   assert.equal(verdicts.get('score'), false);
   assert.equal(verdicts.get('daeun'), false);
   assert.equal(verdicts.get('revealed'), false);
+  assert.equal(verdicts.get('attract'), false, '`{attract}` 는 갈래가 아니다(`0253` · null 이면 걸음 안 섬)');
   assert.throws(() => nullVerdicts('규약 7 이 없는 문서'), /규약 7/);
 });
 
@@ -94,8 +100,17 @@ test('V6 — 09장이 스스로 적은 합과 파싱한 합이 **같다**(수가
   const report = d.filter((r) => r.where === '§2-d').reduce((n, r) => n + r.declared, 0);
   assert.ok(step > 0 && report > 0, '선언이 0 이면 이 시험이 공허하다');
   assert.match(md, new RegExp(`걸음 슬롯 예산 ${step}`), '★자가 센 걸음 합이 09장이 적은 수와 다르다');
-  assert.match(md, new RegExp(`걸음 \\*\\*${step}\\*\\* \\+ 리포트 \\*\\*${report}\\*\\*`),
-    '★09장이 적은 총 예산 식이 자가 센 합과 다르다');
+  /* ⚠️★★`0253` — 장이 **한 장 안 앞↔뒤**로 갈렸다: 「걸음 슬롯 예산 229」는 고쳤고 바로 뒤 총 예산 식은 **옛 230** 이다.
+   *   ⛔자를 넓히지 않는다 — **등재**(`0253-chapter-pin.CHAPTER_NOTES`)와 **글자 그대로** 맞을 때만 넘긴다.
+   *   ★장이 고쳐지면 이 줄이 **운다**(등재를 내려라). */
+  const want = new RegExp(`걸음 \\*\\*${step}\\*\\* \\+ 리포트 \\*\\*${report}\\*\\*`);
+  const note = CHAPTER_NOTES.find((x) => x.test === 'V6');
+  if (want.test(md)) {
+    assert.equal(note, undefined, '★09장 총 예산 식이 고쳐졌다 — `0253-chapter-pin.CHAPTER_NOTES` 등재를 내려라');
+  } else {
+    assert.ok(note && md.includes(note.seen), '★09장이 적은 총 예산 식이 자가 센 합과 다르다 — 등재 밖이다');
+    assert.equal(step, note.step, `★등재는 걸음 ${note.step} 에서만 참이다 — ${step}`);
+  }
 });
 
 test('F1 — ★★`0220` 의 **유령 조합**이 다시 안 난다(`sajuBand` 이름 어긋남)', () => {
