@@ -32,9 +32,13 @@ test('X4 ★★ⓓ 그 뒤 에스컬레이션이 오면 결함 0 · 진행 중 0
   assert.deepEqual(S.d_escalationAfterC.inFlight, []);
 });
 
-test('X5 ★★ⓔ 안 닫힌 판정 뒤 판정은 `닫힘누락` — 옛 판은 파일이 **있기만** 하면 넘겼다', () => {
-  assert.deepEqual(S.e_openOrderThenOrder.live, ['9990:닫힘누락']);
+test('X5 ★★ⓔ 안 닫힌 판정 뒤 판정은 **결함이 아니라 목록** — `0254` 실물(감독이 `0253` 을 연 채 냈다)', () => {
+  /* ⚠️첫 판(`0253 ③`)은 이것을 `닫힘누락` 결함으로 들었다 — 실제 채널에서 `0254` 가 오자 감사가 `0253` 을 결함으로 냈다.
+   *   `README §10-a` 는 「커밋으로 **끝난** 판정은 감독이 닫는다」 — 「다음 판정 전에 닫아야 한다」가 아니다 ⇒ 규약보다 좁힌 자였다. */
+  assert.deepEqual(S.e_openOrderThenOrder.live, []);
+  assert.deepEqual(S.e_openOrderThenOrder.openBeforeOrder, [9990], '★앞 판정이 열린 채 이어진 것을 목록으로도 안 든다 — 조용해졌다');
   assert.deepEqual(S.e_openOrderThenOrder.inFlight, ['9991:다음보고']);
+  assert.deepEqual(S.c_orderAfterOrder.openBeforeOrder, [], '★닫힌 앞 판정이 목록에 들었다');
 });
 
 test('X6 ★★ⓕ 에스컬레이션 뒤 에스컬레이션은 `직전판정` — 첫 보고는 결함 0', () => {

@@ -14,7 +14,7 @@
  *   **ⓑ 에스컬레이션이 먼저** — **답할 order 가 없는** report 9990(`읽은지시서` 없음 · 바로 앞이 판정이 아님).
  *   **ⓒ 판정 뒤 판정**(`0252`→`0253` 꼴) — order 9990 이 커밋으로 끝나 **닫힘** · 다음 order 9991(→9992) 열림.
  *   **ⓓ ⓒ 뒤에 에스컬레이션** — report 9992(`선행: 9991` · `읽은지시서` = 9991).
- *   **ⓔ 안 닫힌 판정 뒤 판정** — ⓒ 에서 9990 이 **열림** 그대로.
+ *   **ⓔ 안 닫힌 판정 뒤 판정** — ⓒ 에서 9990 이 **열림** 그대로(`0253`→`0254` 실물 · 감독이 앞 판정을 연 채 냈다 → **결함 아님 · 목록**).
  *   **ⓕ 에스컬레이션 뒤 에스컬레이션** — order 9990 · report 9991 · report 9992.
  *   **ⓖ 옛 번호 꼴**(예약 건너뜀) — order 9990(→9991) · order 9992(→9993).
  *
@@ -56,6 +56,7 @@ export function auditOf(files) {
       inFlight: a.inFlight.map((i) => `${String(i.seq).padStart(4, '0')}:${i.code}`).sort(),
       reserved: a.reserved,
       missing: a.missing,
+      openBeforeOrder: a.openBeforeOrder,
     };
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }

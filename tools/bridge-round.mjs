@@ -155,7 +155,7 @@ export const RETRO_UNTIL = 33;
  *                ⚠️ **경로만으론 모자란다** — 정본 파일명은 안 바뀌고 내용만 바뀐다. 그래서
  *                `지시서해시` 와 **같은 형식**(바이트 + sha256)을 요구한다.
  */
-export const RULE_SINCE = Object.freeze({ 단조성: 60, 지시서해시: 61, 두해시: 61, 읽은스냅샷: 67, 도착커밋: 92, 닫힘누락: 252, 직전판정: 254 });
+export const RULE_SINCE = Object.freeze({ 단조성: 60, 지시서해시: 61, 두해시: 61, 읽은스냅샷: 67, 도착커밋: 92, 직전판정: 254 });
 
 /**
  * ★★**번호 규약이 바뀌었다**(2026-09-15 · 판정 `0253 §1-ⓓ` · `README §10-a`) — **연속 · 짝홀 교대 폐기 · `방향:` 칸이 정본**.
@@ -163,7 +163,7 @@ export const RULE_SINCE = Object.freeze({ 단조성: 60, 지시서해시: 61, �
  *   `읽은지시서` 는 언제나 **직전 판정**.
  *   ⚠️이 자가 가정하던 것(`0253 §2-③` 전수): 「`다음보고` 자리에 오는 것은 보고다」 — ①`--merge` 짝 ②⑥ 파일 존재만 봄
  *   ③예약 구멍(「아직 안 쓴 것」) ④진행 중(「예약 보고가 없고 마지막 보고보다 뒤」). ⇒ 이 경계 **위**에서는 규약을 따른다:
- *   예약·진행 중은 **맨 끝 문서 하나**에만 선다(연속이라 그 아래 구멍은 결번이다) · 판정이 판정으로 이어지면 앞 판정은 **닫혀야** 한다(`닫힘누락`) ·
+ *   예약·진행 중은 **맨 끝 문서 하나**에만 선다(연속이라 그 아래 구멍은 결번이다) · 판정이 판정으로 이어져도 앞 판정이 열려 있는 것은 **결함이 아니다**(`openBeforeOrder` 목록 · `0254` 가 실물 · 닫는 것은 감독) ·
  *   보고의 바로 앞은 **판정**이고 `읽은지시서` 가 그 파일을 가리켜야 한다(`직전판정`).
  *   ⛔아래는 옛 규약 그대로다(소급하면 옛 회차가 파업한다 · 면제 수를 찍는다).
  */
@@ -363,6 +363,7 @@ export function chainAudit(dirn = DIR) {
   });
   const bySeq = new Map(docs.map((d) => [d.seq, d]));
   const issues = [];
+  const openBeforeOrder = [];                // ★판정이 판정으로 이어졌는데 앞 판정이 열림(결함 아님 · `0254` 실물)
   const exemptCount = Object.fromEntries(Object.keys(RULE_SINCE).map((k) => [k, 0]));
   /** ★개별 면제(`EXEMPTIONS`)는 **소급 경계와 따로** 센다 — 뭉치면 사유가 사라진다. */
   const named = [];
@@ -402,10 +403,12 @@ export function chainAudit(dirn = DIR) {
       if (!d.다음보고) add(d.seq, '다음보고', `\`${d.file}\` order 인데 \`다음보고:\` 가 없다`);
       else if (!bySeq.has(Number(d.다음보고))) add(d.seq, '다음보고', `\`${d.file}\` 다음보고 \`${d.다음보고}\` 보고가 아직 없다`);
       else if (bySeq.get(Number(d.다음보고)).kindFromName === 'order' && d.상태 === '열림') {
-        /* ★`0253` — 그 자리에 **판정**이 왔다 = 이 판정은 보고 없이 커밋으로 끝났다 ⇒ **감독이 닫는다**(`README §10-a`).
-         *   옛 판은 파일이 **있기만** 하면 넘겼다(방향을 안 봤다) — 열린 채 쌓여도 조용했다. */
-        addSince(d.seq, '닫힘누락', `\`${d.file}\` 다음보고 \`${d.다음보고}\` 자리에 **판정**이 왔는데 이 판정이 아직 \`열림\` 이다`
-          + ' — 커밋으로 끝난 판정은 감독이 닫는다(`README §10-a` · `닫힘사유:` = 커밋 요약)');
+        /* ★그 자리에 **판정**이 왔는데 이 판정이 아직 `열림` 이다.
+         *   ⚠️`0253` 첫 판은 이것을 **결함**(`닫힘누락`)으로 셌다 — 그런데 감독이 `0254` 를 「`0253` 은 실행 중 · ⛔안 닫는다」로
+         *   **앞 판정을 연 채** 냈고 감사가 그것을 결함으로 냈다. `README §10-a` 는 「커밋으로 **끝난** 판정은 감독이 닫는다」이지
+         *   「다음 판정 전에 닫아야 한다」가 아니다 ⇒ ★**규약보다 좁힌 것은 내 자였다.**
+         *   ⇒ 결함으로 안 세고 **목록으로 든다**(`openBeforeOrder` · 닫는 것은 감독). 옛 판은 이 자리를 아예 안 봤다. */
+        openBeforeOrder.push(d.seq);
       }
       if (!d.읽은시각 || /수신자가 채운다/.test(d.읽은시각)) add(d.seq, '읽은시각', `\`${d.file}\` \`읽은시각\` 미기입 — **도착했는지 모르는 상태**다`);
       // ★단조성 — 읽은 시각이 보낸 시각보다 앞설 수 없다(지시 0060 조건 3ⓑ).
@@ -585,7 +588,7 @@ export function chainAudit(dirn = DIR) {
     const rep = o.다음보고 && /^\d{4}$/.test(o.다음보고) ? Number(o.다음보고) : -1;
     const repMissing = rep >= 0 && !bySeq.has(rep);
     /* ★`0253` — 연속 번호에서 「진행 중」은 **맨 끝 판정 하나**다. 판정 뒤 판정이 오면 앞 판정은
-     *   진행 중으로 쌓이지 않는다(감독이 닫았어야 한다 → ⑥ `닫힘누락`). ⛔경계 아래는 옛 규칙. */
+     *   진행 중으로 쌓이지 않는다(열려 있으면 `openBeforeOrder` 목록 · 결함 아님). ⛔경계 아래는 옛 규칙. */
     const latest = o.seq < CONSECUTIVE_SINCE || o.seq === max;
     if (repMissing && o.seq > maxReport && latest) { inFlightSeqs.add(o.seq); inFlightSeqs.add(rep); }
   }
@@ -611,7 +614,7 @@ export function chainAudit(dirn = DIR) {
   const live = notRetro.filter((i) => !isInFlight(i));
   // 「진행 중」인 회차는 **안 닫힌 것이 정상**이다 — 그 사실을 열림 목록에도 들려 보낸다.
   const openWithFlag = open.map((d) => ({ ...d, inFlight: inFlightSeqs.has(d.seq) }));
-  return { files: docs.length, issues, live, inFlight, exempt: exemptCount,
+  return { files: docs.length, issues, live, inFlight, exempt: exemptCount, openBeforeOrder,
     exemptTotal: Object.values(exemptCount).reduce((a, b) => a + b, 0),
     retro: issues.length - notRetro.length,
     missing, reserved, open: openWithFlag, openInFlight: openWithFlag.filter((d) => d.inFlight).length,

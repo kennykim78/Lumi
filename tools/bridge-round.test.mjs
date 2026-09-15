@@ -7,7 +7,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import {
   frontMatter, buildMerge, findOne, DIR, BANNER_HEAD, chainAudit, RETRO_UNTIL,
   arrivalAudit, openWindows, EXEMPTIONS, RESOLUTION_MIN,
@@ -68,8 +68,14 @@ test('M2-c ★★`다음보고` 자리에 **판정**이 왔으면 「아직 없�
   assert.equal(m.reportPath, null);
   assert.match(m.body, /판정.*0253-order-/);
   assert.doesNotMatch(m.body, /없는 것이 아니라 안 만들어진 것이다/, '★안 올 보고를 「대기」로 적었다');
-  /* 대조 — 번호 자리에 **아무것도** 없으면 여전히 「아직 없음」이다(`0253` → `0254`). */
-  assert.equal(buildMerge('0253', new Date('2026-09-15T00:00:00Z')).pair.code, '아직 없음');
+  /* 대조 — 번호 자리에 **아무것도** 없으면 여전히 「아직 없음」이다.
+   *   ⚠️첫 판은 실물 `0253` 을 박았다 — `0254` 판정이 오자 그 대조가 「판정으로 이어짐」으로 **옳게** 바뀌어 빨갰다.
+   *   ⇒ 번호를 박지 않고 **맨 끝 판정**(그 `다음보고` 파일이 아직 없는 것)을 고른다. */
+  const orders = readdirSync(DIR).filter((f) => /^\d{4}-order-.*\.md$/.test(f)).sort();
+  const last = orders[orders.length - 1];
+  const next = frontMatter(readFileSync(`${DIR}/${last}`, 'utf8'), '다음보고');
+  if (readdirSync(DIR).some((f) => f.startsWith(`${next}-`))) return;   // 맨 끝 판정의 짝이 이미 왔다 — 대조할 실물이 없다(위 단언은 섰다)
+  assert.equal(buildMerge(last.slice(0, 4), new Date('2026-09-15T00:00:00Z')).pair.code, '아직 없음');
 });
 
 test('M3 번호 형식이 아니면 터진다(추측 금지)', () => {
