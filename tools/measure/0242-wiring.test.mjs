@@ -60,9 +60,13 @@ test('W4 ★★2-c 다투는 자리 — **슬롯 단위**로만 셌고 그 사�
   assert.ok(c.oldCells > 1000, `옛 셀이 ${c.oldCells} 뿐이다 — 이 수가 배선의 크기다`);
   /* ★★**걸음 표에 행이 없는 슬롯을 0 으로 뭉개지 않는다.** `{cardName}` 이 그 실물이고,
    *   그 슬롯을 가리킨 옛 셀은 **`tarot.*` 키와 다툰다**(다른 통) — ⛔빼 버리면 그 셀들이 사라진다. */
-  assert.deepEqual(c.noStepRow, ['{cardName}'],
+  /* ★★**`0246` 조건 1-a 가 하나를 더했다** — `d-report` 가 B(`{r_*}`)로 올라가자 `{r_*}` 도 걸음 표에 행이 없다.
+   *   ⛔**결함이 아니라 셋째 통이다** — `{r_*}` 를 가리킨 옛 셀 795 는 걸음도 타로도 아니라 **`report.*` 36 과 다툰다**(09장 §2-d).
+   *   ⇒ 목록을 넓힌 것이 아니라 **통을 이름으로 적은 것**이다. 여기에 또 늘면 **읽고 등재해라**. */
+  assert.deepEqual(c.noStepRow, ['{cardName}', '{r_*}'],
     `★걸음 표에 행이 없는 슬롯이 바뀌었다 — ${c.noStepRow.join(' · ')}(읽고 등재해라)`);
   assert.equal(c.tarotKeys, 150, '타로 키가 150 이 아니다');
+  assert.equal(packKeys().filter((k) => k.startsWith('report.')).length, 36, '★`{r_*}` 가 다투는 리포트 통이 36 이 아니다');
   /* ★**칸 단위는 못 센다** — 그 사실이 등재에 있어야 한다(안 적으면 0 으로 읽힌다). */
   const cell = UNMEASURED.find((u) => u.id.includes('칸 단위'));
   assert.ok(cell, '★「칸 단위로 못 센다」가 등재에 없다');
