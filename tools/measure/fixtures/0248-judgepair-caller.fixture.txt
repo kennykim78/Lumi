@@ -1,0 +1,5 @@
+// 0248 조건 2-b 대조 파일 — `0248-self-is-a` 가 **실제로 무는지** 보이는 합성 표본이다(제품 코드가 아니다).
+// ⛔이 줄은 주석이라 호출이 아니다: judgePair(self, other, when)
+import { judgePair } from '../../engine/judge.js';
+const mine = judgePair(self, partner, when);
+const flipped = judgePair(partner, self, when);

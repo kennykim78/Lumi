@@ -56,8 +56,12 @@ function productFiles(roots = PRODUCT_ROOTS) {
   return { files: files.sort(), skipped: skipped.sort() };
 }
 
-export function measure() {
-  const { files, skipped } = productFiles();
+/**
+ * @param {string[]} [given] ★`0248` 조건 2-b — **대조 파일**을 먹일 자리(저장소 뿌리 기준 경로).
+ *   ⛔없으면 지금까지처럼 **제품 코드 전부**를 훑는다(판정 로직은 한 글자도 안 바꿨다).
+ */
+export function measure(given) {
+  const { files, skipped } = given ? { files: given, skipped: [] } : productFiles();
   const callers = [];
   const declared = [];
   const talking = [];

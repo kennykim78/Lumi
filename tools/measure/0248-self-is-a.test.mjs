@@ -1,0 +1,38 @@
+/**
+ * `0248` 조건 2 의 잠금 — ★**「나 = A」를 지키는 자가 살아 있고, 첫 호출이 생기면 운다**.
+ *
+ * ⚠️보는 것: 지금 제품 호출 **0**(생기면 운다) · ★대조 파일에서 **부르는 줄 둘 · 선언 · 주석**을 갈라 무나 ·
+ *    첫 인자를 읽나 · 뒤집히면 같이 뒤집히는 **32** 가 팩에 실제로 있나.
+ *    안 보는 것: 첫 인자 이름이 정말 화면의 주인인가(⛔사람이 읽는다) · 동적 호출.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { measureAll, firstArg, flipsIfB, FLIP_HEADER } from './0248-self-is-a.mjs';
+
+test('A1 ★★제품의 `judgePair` 부르는 줄 **0** — 생기면 운다(판정을 요구한다)', () => {
+  const m = measureAll();
+  assert.ok(m.live.scanned > 100, `훑은 제품 파일이 ${m.live.scanned} 뿐이다 — 이 0 이 얇다`);
+  assert.deepEqual(m.live.callers, [],
+    '★★`judgePair` 를 부르는 곳이 생겼다 — 첫 인자가 화면의 주인(나 = A · 07장 §1-b)인지 읽고 판정해라');
+  assert.ok(m.live.declared > 0, '★선언이 0 — 그러면 「선언을 호출로 안 센다」가 공허하다');
+});
+
+test('A2 ★★대조 파일 — 자가 **실제로** 문다(부르는 줄 2 · 선언 1 · 주석 1)', () => {
+  const m = measureAll();
+  assert.equal(m.fixture.callers.length, 2, '★대조 파일의 부르는 줄을 못 문다 — 이 자의 0 은 잣대가 아니다');
+  assert.deepEqual(m.fixture.callers, ['self', 'partner'], '★첫 인자를 못 읽는다');
+  assert.equal(m.fixture.declared, 1, '★수입 줄을 호출로 셌다');
+  assert.equal(m.fixture.talking, 1, '★주석 줄을 호출로 셌다');
+  assert.equal(firstArg('const x = judgePair(me, you, d);'), 'me');
+  assert.equal(firstArg('judgePair()'), null, '★인자가 없는데 무언가를 지어냈다');
+});
+
+test('A3 ★2-c 「나 = B」로 뒤집히면 같이 뒤집히는 것 — 라벨 2 + 문구 30 이 **팩에 있다** · 머리에 찍힌다', () => {
+  const f = flipsIfB();
+  assert.equal(f.labels.length, 2);
+  assert.equal(f.copies.length, 30);
+  for (const x of [...f.labels, ...f.copies]) assert.ok(x.text, `★뒤집힐 자리가 팩에 없다 — ${x.key}`);
+  assert.equal(new Set([...f.labels, ...f.copies].map((x) => x.key)).size, f.total, '★같은 키가 두 번 세졌다');
+  assert.match(FLIP_HEADER, /라벨 2/);
+  assert.match(FLIP_HEADER, /문구 30/);
+});
