@@ -90,6 +90,21 @@ export function sentinelizeHangul(node, mark) {
   return node;
 }
 
+/**
+ * ★**키 단위 표지**(`0250`) — 한글 셀마다 `pick(path)` 이 고른 표지로 바꾼다. `null` 이면 **글자 그대로** 둔다.
+ * ⛔슬러그·키·수는 그대로(엔진이 그것으로 고른다).
+ */
+export function pickHangul(node, pick, path = []) {
+  if (typeof node === 'string') {
+    if (!HANGUL.test(node)) return node;
+    const mark = pick(path);
+    return mark === null || mark === undefined ? node : mark;
+  }
+  if (Array.isArray(node)) return node.map((v, i) => pickHangul(v, pick, [...path, i]));
+  if (node && typeof node === 'object') return Object.fromEntries(Object.entries(node).map(([k, v]) => [k, pickHangul(v, pick, [...path, k])]));
+  return node;
+}
+
 function startServer() {
   const server = createServer(async (req, res) => {
     try {
@@ -105,13 +120,21 @@ function startServer() {
 }
 
 /** 한 번 돈다 — 경로마다 가져간 파일 · 보인 파일. */
-export async function runOnce(files) {
+/**
+ * 한 번 돈다 — 경로마다 가져간 파일 · 보인 파일.
+ * ★`0250` 이 **키 단위 표지**를 쓰려고 연 자리 — ⛔기본값이면 **지금까지와 바이트 같은 동작**이다:
+ * @param {string[]} files 가로챌 파일
+ * @param {{routes?:Array, pick?:(file:string, path:Array)=>string|null, marks?:string[]}} [o]
+ *   `pick` 이 셀마다 표지를 고른다(`null` 이면 **글자 그대로**) · `marks` 는 렌더에서 **찾을** 표지 목록(`marksSeen` 으로 돌려준다).
+ */
+export async function runOnce(files, { routes = ROUTES, pick = null, marks = [] } = {}) {
   const idx = new Map(files.map((f, i) => [f, i]));
   const server = await startServer();
   const browser = await chromium.launch();
   const rows = [];
+  const markBody = (name, body) => (pick ? pickHangul(body, (path) => pick(name, path)) : sentinelizeHangul(body, markOf(idx.get(name))));
   try {
-    for (const [id, hash, opt = {}] of ROUTES) {
+    for (const [id, hash, opt = {}] of routes) {
       const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 430, height: 932 } }));
       await fixClock(ctx);
       await ctx.addInitScript((seed) => { try { for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); } catch {} }, SEED);
@@ -121,7 +144,7 @@ export async function runOnce(files) {
         if (!idx.has(name)) return route.continue();
         fetched.add(name);
         const body = JSON.parse(readFileSync(join(ROOT, 'content/ko', `${name}.json`), 'utf8'));
-        return route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify(sentinelizeHangul(body, markOf(idx.get(name)))) });
+        return route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify(markBody(name, body)) });
       });
       const page = await ctx.newPage();
       await page.goto(`http://127.0.0.1:${PORT}/public/index.html${hash}`, { waitUntil: 'networkidle', timeout: 30000 });
@@ -162,7 +185,10 @@ export async function runOnce(files) {
       const opened = opt.reveal ? await page.locator('.result-view').first().isVisible().catch(() => false) : null;
       const text = await page.evaluate(() => document.body.innerText).catch(() => '');
       const seen = files.filter((f) => text.includes(markOf(idx.get(f))));
-      rows.push({ id, hash, clicked, opened, fetched: [...fetched].sort(), seen: seen.sort(), textLength: text.length });
+      /* ★`marksSeen` 은 `marks` 를 줄 때만 산다(키 단위 표지 · `0250`) — 기본 호출에서는 **키 자체를 안 붙인다**(원자료 바이트가 그대로다). */
+      const row = { id, hash, clicked, opened, fetched: [...fetched].sort(), seen: seen.sort(), textLength: text.length };
+      if (marks.length) row.marksSeen = marks.filter((m) => text.includes(m));
+      rows.push(row);
       await ctx.close();
     }
   } finally {
