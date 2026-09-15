@@ -22,6 +22,7 @@
  * 사용: `node tools/measure/0198-cell-map.mjs [--out=_workspace/0198]`
  */
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { isMain } from '../_is-main.mjs';
 
 const arg = (k, d) => { const m = process.argv.find((a) => a.startsWith(`--${k}=`)); return m ? m.slice(k.length + 3) : d; };
 const OUT = arg('out', '_workspace/0198');
@@ -32,7 +33,11 @@ const HANGUL = /[가-힣]/;
  * `when(ctx)` 이 참인 첫 규칙이 적용된다. `ctx = {file, shape, path, axes}`.
  * `axes` 는 그 셀이 속한 객체의 축(있으면) — chemistry `kind`, fortune `domain` 처럼 경로에 안 드러나는 것.
  */
-const RULES = [
+/* ★★**수입 가능하게 열었다**(2026-09-15 · 지시 `0244` 조건 1) — 다음 회차가 이 규칙표를
+ *   **베끼지 않고 읽게** 하려면 `export` 여야 한다(사본이 썩는 것을 막는 유일한 길).
+ *   ⛔**판정 로직은 한 글자도 안 고쳤다** — 쓰기만 `isMain` 으로 감쌌고,
+ *   `0244` 가 **산출 바이트 동일**(`cell-map.json`·`cell-map.md`)을 대조군으로 확인했다. */
+export const RULES = [
   /* ── 대상 아님(세서 적는다) ───────────────────────────────────────── */
   { id: 'x-comment', when: (c) => c.path.some((p) => typeof p === 'string' && p.startsWith('_')),
     verdict: 'X', why: '주석·seam 키(`_comment`·`_seam`) — 노출 대상이 아니다' },
@@ -146,8 +151,8 @@ const SKIP_FILES = new Set(['_versions.json', '_todo-manifest.json']);
 /** 경로에 안 드러나는 축을 부모 객체에서 집는다(chemistry.kind · fortune.domain …). */
 const AXIS_KEYS = ['kind', 'tone', 'situation', 'domain', 'band', 'persona', 'reason', 'rhythm'];
 
-const rows = [];
-const unmatched = [];
+export const rows = [];
+export const unmatched = [];
 const walk = (node, file, path, axes) => {
   if (typeof node === 'string') {
     const shape = `${file}:${path.map((p) => (typeof p === 'number' ? '#' : p)).join('.')}`;
@@ -243,7 +248,13 @@ if (unmatched.length) {
   for (const s of [...new Set(unmatched)].slice(0, 40)) L.push(`- \`${s}\``);
 }
 
-mkdirSync(OUT, { recursive: true });
-writeFileSync(`${OUT}/cell-map.json`, `${JSON.stringify(rows, null, 0)}\n`, 'utf8');
-writeFileSync(`${OUT}/cell-map.md`, `${L.join('\n')}\n`, 'utf8');
-console.log(L.join('\n'));
+/** 산출 본문 — ⛔`isMain` 밖에서도 **만들기는** 한다(수입해서 읽을 수 있게). */
+export const REPORT = L.join('\n');
+
+/* ⛔**수입할 때는 아무것도 안 쓴다** — 그래야 다른 자가 이 규칙표를 **부작용 없이** 읽는다. */
+if (isMain(import.meta.url)) {
+  mkdirSync(OUT, { recursive: true });
+  writeFileSync(`${OUT}/cell-map.json`, `${JSON.stringify(rows, null, 0)}\n`, 'utf8');
+  writeFileSync(`${OUT}/cell-map.md`, `${REPORT}\n`, 'utf8');
+  console.log(REPORT);
+}
