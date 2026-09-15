@@ -211,9 +211,13 @@ export const SITES = Object.freeze([
   Object.freeze({
     id: '07장 §4 미지',
     file: '.Lumi_doc/spec-v2/07-interaction-model.md',
-    needle: '`directional.aToB` 는 성립',
+    /* ★★**바늘을 옮겼다**(2026-09-15 · `0252` 도착 뒤 전수가 D6 으로 물었다) — 감독이 §4 표의 그 줄을 **정정**했다
+     *   (옛 「`directional.aToB` 는 성립 · `bToA` 는 partial」 → 「방향 X→Y 가 서는 조건은 X 의 자(용신)가 있는 것」).
+     *   ⛔**자를 넓힌 것이 아니다 — 대상이 바뀌었다.** 옛 줄도 새 줄도 「`aToB` 는 **A 의 자**로 선다」를 말한다 ⇒ 방향 **상대→나** 그대로.
+     *   ★`README §8-b 10` ②(장을 고치면 그 장을 읽는 자를 같이 연다)의 실물 — 옛 주장은 아래 `RETIRED_CLAIMS` 가 든다. */
+    needle: '방향 X→Y 가 서는 조건은 X 의 자(용신)가 있는 것',
     says: '상대→나',
-    note: '★**A 가 `full` 이면 `aToB` 가 성립**한다 — 곧 **자가 A 것**이라는 뜻이고 계산과 같다',
+    note: '★**방향 X→Y 는 X 의 자(용신)로 선다** — `aToB` 는 A 의 자 ⇒ **자가 A 것**이고 계산과 같다(감독 정정 `0252` · 옛 「A full ⇒ `aToB` 성립」과 같은 방향)',
   }),
   Object.freeze({
     id: '08장 §T4',
@@ -251,6 +255,14 @@ export const RETIRED_CLAIMS = Object.freeze([
     file: '.Lumi_doc/spec-v2/07-interaction-model.md',
     needle: '★비대칭 — A 가 B 에게 주는 것과 반대가 다르다',
     why: '★**틀린 문장이었다** — `0242` 에서 감독이 정정했고, 그 자리는 이제 **§1-b 를 가리킨다**',
+  }),
+  Object.freeze({
+    id: '07장 §4 옛 「bToA 는 partial」',
+    file: '.Lumi_doc/spec-v2/07-interaction-model.md',
+    /* ⚠️바늘은 **옛 표 칸의 서식 그대로**다(`**`\`partial\`**`) — 새 줄은 그 말을 「」 안에 **서식 없이 인용**하므로 안 걸린다.
+     *   ⇒ 인용(무효 표기)과 주장을 가른다(메모리 `scanners-confuse-doing-with-talking`). */
+    needle: '`bToA` 는 **`partial`**',
+    why: '★**틀린 문장이었다** — `0252` 에서 감독이 정정했다(`0251 §8`: B 에 시주가 없는 90 판 중 `bToA` 가 선다 88 · null 2). 방향의 성립은 **자(용신)의 존재**로 갈린다',
   }),
 ]);
 
