@@ -768,6 +768,17 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
   }
 }
 
+// 7-a. ★안 그려지는 셀 등재(2026-09-15 · 감독 `0252 §2-ⓒ`) — 요약 1행 · ⛔FAIL 아님
+//    `relation-axes` 5축 설명·`dateTemp` 은 엔진이 만들고 v1 이 안 그린다(`0250-dark-cells` 실행 증명).
+//    ★그 사실이 **조용하지 않게** 게이트가 매번 수를 찍는다(`0250 §3` 이 금한 「조용히 버리는 꼴」).
+//    ⚠️이 줄은 **렌더를 다시 안 돈다** — 수는 팩 구조와 엔진 산출에서만 온다. 상세: node tools/measure/0252-dark-axes.mjs
+{
+  try {
+    const { gateLine } = await import(new URL("../../../tools/measure/0252-dark-axes.mjs", import.meta.url).href);
+    add("WARN", "dark cells", gateLine());
+  } catch (e) { add("WARN", "dark cells", `확인 불가: ${e.message}`); }
+}
+
 // 7-b. 컴프 스냅샷 동기 + etag 읽은 시각 (D-4 · #7 · 2026-08-11)
 //   ★추적을 시작한 순간 **새 실패 경로**가 생겼다 — 재임포트하고 커밋을 잊으면 CI 가 옛 컴프로 돈다.
 //   그리고 `etag`(대상의 시계) 옆에 **읽은 시각**(관측자의 시계)이 없으면 인과를 못 가른다.
