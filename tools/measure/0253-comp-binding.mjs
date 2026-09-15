@@ -1,0 +1,213 @@
+#!/usr/bin/env node
+/**
+ * 0253 조건 ④ — ★★**v2 컴프 바인딩의 분모**(⛔짓지 마라 · **재기만**).
+ *
+ * ★**왜** — 감독 `0253 §1-ⓒ`: 궁합 걸음이 제품에 없는 것은 **디자인이 없어서가 아니라 v2 컴프가 제품에 바인딩되지 않아서**다.
+ *   바인딩은 코드 일이고 `§10-b` 7(큰 범위 구조 변경)이라 **짓기 전에 분모를 올린다**.
+ *
+ * ── 무엇을 세나 ─────────────────────────────────────────────────────
+ *   ⓐ 컴프 `live-Lumi-v2` — **보드**(turn 안 `<div id="4a">` · `<span id="C1">` 배지) · 보드마다 **폰 프레임**(= 상태 한 장) · **슬롯**(글자 `{name}`).
+ *      슬롯은 **09장 이름만** 센다(§2 걸음 44 · §2-d 리포트 12) — 컴프 안 다른 중괄호는 슬롯이 아니다.
+ *   ⓑ 제품 v1 — `web/app.js resolve()` 의 **라우트 갈래**(`case '…'` + 홈).
+ *   ⓒ ★**대응**(`BOARD_ROUTE`) — 보드 → v1 라우트. ⛔**판단이 든 선언**이라 행마다 **근거 등급**을 단다:
+ *      **V** = 코드·장이 말한다 · **G** = 보드 제목으로 짐작했다. ⛔모르는 보드가 오면 **던진다**(대응을 지어내지 않는다).
+ *   ⓓ **옛 셀이 어디로 가나** — `0198-cell-map` 의 셀(판정 X 제외)을 **슬롯**으로 보드에 잇고 · 보드의 라우트로 모은다.
+ *      통 넷: v1 라우트로 가는 셀 · **새 화면**(v1 에 라우트 없는 보드)에만 서는 셀 · **컴프에 자리 없음**(그 슬롯이 어느 화면 보드에도 없다) · 슬롯 없음.
+ *
+ * ── ★단위 ─────────────────────────────────────────────────────────────
+ *   · **보드** = 배지 id 하나(turn 을 붙인 `turn-4:4a` — ★v2 의 `4a`~`4f` 는 v1 컴프 id 와 **글자가 같다** · 다른 것이다).
+ *   · **화면 보드** = 폰 프레임이 1 이상 · **상태** = 폰 프레임 한 장.
+ *
+ * ⚠️**못 보는 것**: 컴프가 **옳은가**(디자인 · 감독) · 폰 **안의** 배치 · 대응이 G 인 행의 참(짓는 회차가 화면으로 확인한다) ·
+ *   `vi` · ★**라이브 컴프**(이 자는 디스크 사본을 읽는다 — `--comp=` · 재임포트 전후로 다시 돌린다).
+ *
+ * 실행: node tools/measure/0253-comp-binding.mjs [--comp=_comp-import/live-Lumi-v2.dc.html]
+ */
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+import { stepRows } from './0234-step-material.mjs';
+import { rowsOf } from './0214-copy-budget.mjs';
+import { rows as oldCells } from './0198-cell-map.mjs';
+import { isMain } from '../_is-main.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
+const die = (msg) => { throw new Error(`0253-comp-binding: ${msg}`); };
+const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || `--${k}=${d}`).split('=').slice(1).join('=');
+
+export const COMP = '_comp-import/live-Lumi-v2.dc.html';
+
+const strip = (s) => String(s).replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
+const SLOT_RE = /\{([a-zA-Z_][a-zA-Z0-9_*]*)\}/g;
+/** 폰 프레임 — 폭 430·382·520 이고 둥근 모서리 30~49 또는 넘침 숨김(컴프가 폰을 그리는 꼴). */
+export const isPhone = (style) => /(^|;)\s*width:(430|382|520)px/.test(style)
+  && (/border-radius:(3[0-9]|4[0-9])px/.test(style) || /overflow:hidden/.test(style));
+
+/** 컴프 → 보드 목록. ⛔turn 밖 보드 · 같은 키 둘 → 던진다. */
+export function boardsOf(html) {
+  const lines = String(html).split('\n');
+  const out = [];
+  let turn = null;
+  let cur = null;
+  lines.forEach((line, i) => {
+    const sec = /<section id="(turn-\d+)"/.exec(line);
+    if (sec) { turn = sec[1]; cur = null; }
+    const m = /<div id="(\d[a-z])"/.exec(line) || /<span id="([A-Z][A-Z0-9])"/.exec(line);
+    if (m) {
+      if (!turn) die(`보드 \`${m[1]}\` 가 turn 밖에 있다 — 줄 ${i + 1}`);
+      cur = { turn, id: m[1], key: `${turn}:${m[1]}`, line: i + 1, body: [] };
+      out.push(cur);
+    }
+    if (cur) cur.body.push(line);
+  });
+  const keys = out.map((b) => b.key);
+  if (new Set(keys).size !== keys.length) die(`같은 보드 키가 둘이다 — ${keys.filter((k, i) => keys.indexOf(k) !== i).join(', ')}`);
+  return out.map((b) => {
+    const text = b.body.join('\n');
+    return {
+      turn: b.turn, id: b.id, key: b.key, line: b.line,
+      title: b.body.slice(0, 5).map(strip).filter(Boolean)[0] || '',
+      phones: [...text.matchAll(/<div style="([^"]*)"/g)].filter((x) => isPhone(x[1])).length,
+      slots: [...new Set([...text.matchAll(SLOT_RE)].map((s) => `{${s[1]}}`))].sort(),
+    };
+  });
+}
+
+/**
+ * ★★대응 — 보드 → v1 라우트(⛔판단이 든 선언 · 행마다 근거 등급).
+ *   `route: null` = v1 에 라우트가 없다(새 화면이거나 화면 아닌 보드). `v1` = v1 컴프 id(화면 모듈 머리가 적은 것).
+ */
+const R = (route, v1, how, why) => Object.freeze({ route, v1, how, why });
+const TODAY = R('#/today', '1d', 'V', '09장 §1 오늘 면 걸음 · v1 은 결과 **한 장**(걸음으로 안 나뉜다)');
+const COUPLE = R('#/couple', '3a · 3c · 3b', 'V', '09장 §1 궁합 면(친구·연인·직장) · v1 은 친목 3a·소개팅 3c 결과 한 장 · ⚠️회사 3b 는 v1 에서 `#/today?s=work`');
+const TABLE = (why) => R(null, null, 'V', why);
+export const BOARD_ROUTE = Object.freeze({
+  'turn-1:SM': TABLE('상태 전이도 — 폰 0'),
+  'turn-1:T1': TODAY, 'turn-1:T2': TODAY, 'turn-1:T3': TODAY, 'turn-1:T4': TODAY,
+  /* ⚠️`PR`(「결과 · precision: partial」)은 보드 배지가 아니라 **IN 보드 안 폰 캡션의 id** 다(`<div … id="PR">` · 1705 줄) —
+   *   첫 판 대응이 보드로 적었고 이 자가 「컴프에 없는 보드」로 물었다 ⇒ IN 의 한 상태로 센다. */
+  'turn-1:IN': R('#/today', '8b · 8c · 8d · 8e · 4b · 1d', 'G', '제목 「입력 — 모름은 정식 상태」 · `{fillLater}` · v1 진입 폼·온보딩 + 결과 정밀도 부분(캡션 `PR`)'),
+  'turn-2:C1': COUPLE, 'turn-2:C2': COUPLE, 'turn-2:C3': COUPLE, 'turn-2:C4': COUPLE,
+  'turn-2:FC': R('#/couple', '3a · 3c · 3b', 'V', '09장 §1 ★ 면은 파라미터 — 같은 걸음에 질문만 갈린다'),
+  'turn-2:BD': R('#/board', '3d', 'G', '제목 「보드 n인 · 질문 3」 · v1 모임 보드'),
+  'turn-2:SL': TABLE('슬롯 목록 표 — 폰 0'),
+  'turn-3:K1': TABLE('컴포넌트 — DS 번들(`ds-bundle.extractComponents`)'), 'turn-3:K2': TABLE('컴포넌트'),
+  'turn-3:K3': TABLE('컴포넌트'), 'turn-3:K4': TABLE('컴포넌트'), 'turn-3:K5': TABLE('컴포넌트'),
+  'turn-3:K6': TABLE('컴포넌트'), 'turn-3:K7': TABLE('컴포넌트'), 'turn-3:K8': TABLE('컴포넌트'),
+  'turn-3:KT': TABLE('컴포넌트 × 상태 × 슬롯 대조표'),
+  'turn-4:4a': R(null, null, 'G', '초대 프레임(걸음 ①과 ② 사이) — v1 에 걸음 사이 화면이 없다'),
+  'turn-4:4b': R(null, null, 'G', '도구 걸음 ② 펜듈럼 — v1 에 도구 걸음 없음(`{instrument}` 읽는 코드 0)'),
+  'turn-4:4c': R(null, null, 'G', '도구 걸음 ② 수정구 — 〃'),
+  'turn-4:4d': R(null, null, 'G', '도구 걸음 ② 만세력 — 〃 · `{daeun}` 한 줄이 들어갈 자리(09장 §2)'),
+  'turn-4:4e': R('#/couple', '3a · 3c', 'G', '궁합 걸음 4 이해의 수정구 형식 대안'),
+  'turn-4:4f': TABLE('슬롯 합본 갱신 표 — 폰 0'),
+});
+
+/** v1 라우트 갈래 — `resolve()` 의 `case '…'` + 홈. ⛔못 찾으면 던진다. */
+export function v1Routes(src = readFileSync(join(ROOT, 'web/app.js'), 'utf8')) {
+  const i = src.indexOf('function resolve(');
+  if (i < 0) die('`web/app.js` 에 `resolve(` 가 없다');
+  const block = src.slice(i, src.indexOf('\nfunction ', i + 10));
+  const cases = [...block.matchAll(/case '([a-z]+)':/g)].map((m) => m[1]);
+  if (!cases.length) die('`resolve()` 에서 라우트 갈래를 하나도 못 읽었다');
+  return ['', ...cases];
+}
+
+const slotsIn = (s) => String(s || '').split('/').map((x) => x.trim()).filter((x) => /^\{.+\}$/.test(x));
+
+export function measure(html = readFileSync(join(ROOT, COMP), 'utf8')) {
+  const bs = boardsOf(html);
+  const unmapped = bs.filter((b) => !(b.key in BOARD_ROUTE)).map((b) => `${b.key} 「${b.title.slice(0, 30)}」`);
+  const stale = Object.keys(BOARD_ROUTE).filter((k) => !bs.some((b) => b.key === k));
+  if (unmapped.length) die(`대응이 없는 보드 — ${unmapped.join(' · ')}(⛔지어내지 않는다 · 읽고 등재해라)`);
+  if (stale.length) die(`컴프에 없는 보드를 대응에 적었다 — ${stale.join(' · ')}`);
+  for (const b of bs) if (b.phones === 0 && BOARD_ROUTE[b.key].route) die(`폰 0 인 보드에 라우트를 걸었다 — ${b.key}`);
+
+  const stepSlots = [...new Set(stepRows().flatMap((r) => r.slots))];
+  const reportSlots = rowsOf().report.map((r) => r.slots[0]);
+  const inComp = new Set(bs.flatMap((b) => b.slots));
+  const screens = bs.filter((b) => b.phones > 0);
+  const toV1 = screens.filter((b) => BOARD_ROUTE[b.key].route);
+  const fresh = screens.filter((b) => !BOARD_ROUTE[b.key].route);
+  const routes = v1Routes();
+  const targets = [...new Set(toV1.map((b) => BOARD_ROUTE[b.key].route))].sort();
+  const v1Screens = [...new Set(toV1.flatMap((b) => String(BOARD_ROUTE[b.key].v1).split(' · ')))].sort();
+  const uncovered = routes.filter((c) => !targets.some((t) => t.split('?')[0] === `#/${c}`));
+
+  /* ⓓ 옛 셀 → 보드 → 라우트. */
+  const inScope = oldCells.filter((r) => r.verdict !== 'X');
+  const bucket = { toRoute: 0, freshOnly: 0, noBoard: 0, noSlot: 0 };
+  const byRoute = {};
+  const noBoardBySlot = {};
+  for (const c of inScope) {
+    const ss = slotsIn(c.slot);
+    if (!ss.length) { bucket.noSlot += 1; continue; }
+    const hold = screens.filter((b) => ss.some((s) => b.slots.includes(s)));
+    if (!hold.length) { bucket.noBoard += 1; for (const s of ss) noBoardBySlot[s] = (noBoardBySlot[s] || 0) + 1; continue; }
+    const rs = [...new Set(hold.map((b) => BOARD_ROUTE[b.key].route).filter(Boolean))];
+    if (!rs.length) { bucket.freshOnly += 1; continue; }
+    bucket.toRoute += 1;
+    for (const r of rs) byRoute[r] = (byRoute[r] || 0) + 1;
+  }
+  return {
+    comp: { path: COMP, bytes: Buffer.byteLength(html, 'utf8'), sha256: createHash('sha256').update(html).digest('hex') },
+    boards: bs, screens: screens.length, phones: screens.reduce((n, b) => n + b.phones, 0),
+    stepSlots: stepSlots.length, stepPresent: stepSlots.filter((s) => inComp.has(s)), stepMissing: stepSlots.filter((s) => !inComp.has(s)),
+    reportSlots: reportSlots.length, reportPresent: reportSlots.filter((s) => inComp.has(s)),
+    toV1: toV1.length, fresh: fresh.map((b) => b.key), targets, v1Screens, routes, uncovered,
+    guessed: bs.filter((b) => BOARD_ROUTE[b.key].how === 'G').map((b) => b.key),
+    cells: inScope.length, bucket, byRoute, noBoardBySlot,
+  };
+}
+
+export function report(m = measure()) {
+  const L = [];
+  L.push('# v2 컴프 바인딩 분모 (생성물 · `0253` 조건 ④)');
+  L.push('');
+  L.push(`> \`node tools/measure/0253-comp-binding.mjs\` 가 만든 **생성물**입니다. ⛔짓지 않았습니다 — 쟀습니다. 컴프 \`${m.comp.path}\` · ${m.comp.bytes.toLocaleString('en-US')} B · sha256 ${m.comp.sha256.slice(0, 16)}…`);
+  L.push('');
+  L.push(`보드 **${m.boards.length}** · 화면 보드 **${m.screens}** · 상태(폰) **${m.phones}** · 걸음 슬롯 **${m.stepPresent.length} / ${m.stepSlots}**(없음: ${m.stepMissing.join(' · ') || '—'}) · 리포트 슬롯 **${m.reportPresent.length} / ${m.reportSlots}**`);
+  L.push('');
+  L.push('| 보드 | 제목 | 폰 | 슬롯 | → v1 라우트 | v1 컴프 | 근거 |');
+  L.push('|---|---|---|---|---|---|---|');
+  for (const b of m.boards) {
+    const r = BOARD_ROUTE[b.key];
+    L.push(`| \`${b.key}\` | ${b.title.slice(0, 40).replace(/\|/g, '/')} | ${b.phones} | ${b.slots.length} | ${r.route ? `\`${r.route}\`` : '—'} | ${r.v1 || '—'} | ${r.how} · ${r.why} |`);
+  }
+  L.push('');
+  L.push(`★화면 보드 ${m.screens} = v1 라우트로 가는 **${m.toV1}** + **새 화면 ${m.fresh.length}**(${m.fresh.join(' · ') || '—'})`);
+  L.push(`★갈아 끼울 v1 라우트 **${m.targets.length}**(${m.targets.join(' · ')}) · v1 컴프 화면 **${m.v1Screens.length}**(${m.v1Screens.join(' · ')})`);
+  L.push(`v1 라우트 갈래 **${m.routes.length}** 중 v2 보드가 없는 것 **${m.uncovered.length}**(${m.uncovered.map((c) => `\`#/${c}\``).join(' · ')})`);
+  L.push(`⚠️근거 G(제목 짐작) 보드 **${m.guessed.length}** — ${m.guessed.join(' · ')}`);
+  L.push('');
+  L.push(`## 옛 셀 ${m.cells}(판정 X 제외)이 어디로 가나`);
+  L.push('');
+  L.push(`| 통 | 셀 |`);
+  L.push('|---|---|');
+  L.push(`| v1 라우트로 | **${m.bucket.toRoute}** — ${Object.entries(m.byRoute).map(([r, n]) => `\`${r}\` ${n}`).join(' · ')}(한 셀이 두 라우트에 서면 둘 다 센다) |`);
+  L.push(`| 새 화면에만 | **${m.bucket.freshOnly}** |`);
+  L.push(`| ⚠️컴프에 자리 없음 | **${m.bucket.noBoard}** — ${Object.entries(m.noBoardBySlot).sort((a, b) => b[1] - a[1]).map(([s, n]) => `\`${s}\` ${n}`).join(' · ')} |`);
+  L.push(`| 슬롯 없음(걷어낼 것) | **${m.bucket.noSlot}** |`);
+  return L.join('\n');
+}
+
+if (isMain(import.meta.url)) {
+  const comp = arg('comp', COMP);
+  const m = measure(readFileSync(join(ROOT, comp), 'utf8'));
+  const say = (k, v) => console.log(`${String(k).padEnd(34)} ${v}`);
+  mkdirSync(join(ROOT, '_workspace/0253'), { recursive: true });
+  writeFileSync(join(ROOT, '_workspace/0253/comp-binding.md'), `${report(m)}\n`, 'utf8');
+  console.log('');
+  say('컴프', `${comp} · ${m.comp.bytes} B · sha256 ${m.comp.sha256.slice(0, 16)}…`);
+  say('보드 · 화면 보드 · 상태(폰)', `${m.boards.length} · ${m.screens} · ${m.phones}`);
+  say('걸음 슬롯 · 리포트 슬롯', `${m.stepPresent.length}/${m.stepSlots} (없음 ${m.stepMissing.join(' ') || '—'}) · ${m.reportPresent.length}/${m.reportSlots}`);
+  say('화면 보드 → v1 · 새 화면', `${m.toV1} · ${m.fresh.length} (${m.fresh.join(' ')})`);
+  say('갈아 끼울 v1 라우트 · v1 화면', `${m.targets.length} (${m.targets.join(' ')}) · ${m.v1Screens.length}`);
+  say('v1 라우트 갈래 · v2 보드 없음', `${m.routes.length} · ${m.uncovered.length} (${m.uncovered.map((c) => `#/${c}`).join(' ')})`);
+  say('근거 G 보드', `${m.guessed.length}`);
+  say(`옛 셀 ${m.cells} → 라우트 · 새 화면 · 자리 없음 · 슬롯 없음`, `${m.bucket.toRoute} · ${m.bucket.freshOnly} · ${m.bucket.noBoard} · ${m.bucket.noSlot}`);
+  say('산출', '_workspace/0253/comp-binding.md');
+  console.log('');
+  console.log('PASS(측정)');
+}
