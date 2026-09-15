@@ -40,7 +40,16 @@ test('S2 ★★뮤테이션 — 장이 칸을 뒤집으면 **자가 먼저 운�
   /* ③ 셀 칸이 다리 합과 다르면 검산이 운다. */
   const skew = sr.map((r) => (String(r.screen).includes('시간대') ? { ...r, cells: '121' } : r));
   assert.equal(agreement(skew).sumBad.length, 1);
-  /* ④ 모르면 터진다. */
+  /* ④ ★★**괄호 안의 ⛔ 는 칸 값이 아니라 주석이다**(2026-09-15 · `0248` 조건 1-b 실측).
+   *   감독이 「그 사람, 궁금해」 칸을 「★✅**있다 — `{signal0}`**(⛔**면**은 아니다 …)」로 고치자
+   *   첫 판 `hasSlotOf` 는 ✅·⛔ 둘 다 보고 **「못 읽었다」로 터졌다** — 빨개지긴 했지만 **어긋남이 아니라 파서 실패로** 울었다.
+   *   ⇒ 괄호를 벗긴 뒤 **남은 표시 하나**를 읽는다. 괄호 **밖에** 둘 다 있으면 여전히 **던진다**. */
+  assert.equal(hasSlotOf('★✅**있다 — `{signal0}`**(⛔**면**은 아니다 · 2026-09-15 감독 `0248`)'), true);
+  assert.equal(hasSlotOf('⛔(면 아님)'), false);
+  assert.equal(hasSlotOf('★✅**있다 — `{r_*}` 슬롯 12 · 갈래 36**(§2-d)'), true);
+  assert.throws(() => hasSlotOf('✅ 있다 ⛔ 없다'), /못 읽었다/);
+  assert.throws(() => hasSlotOf('(✅ 괄호 안에만)'), /못 읽었다/);
+  /* ⑤ 모르면 터진다. */
   assert.throws(() => hasSlotOf('✅ ⛔'), /못 읽었다/);
   assert.throws(() => hasSlotOf('있다'), /못 읽었다/);
   assert.throws(() => rowOf('없는 화면', sr), /걸린다/);

@@ -66,9 +66,16 @@ export const SCREEN_BRIDGE = Object.freeze({
   'd-party': '럭키',
 });
 
-/** ✅/⛔ 칸 → 참/거짓. ⛔**둘 다 있거나 둘 다 없으면 던진다**(모르면 터진다). */
+/**
+ * ✅/⛔ 칸 → 참/거짓. ⛔**둘 다 있거나 둘 다 없으면 던진다**(모르면 터진다).
+ * ★★**괄호 안은 칸 값이 아니라 주석이다**(2026-09-15 · `0248` 조건 1-b 실측) — 감독이 「그 사람, 궁금해」 칸을
+ *   「★✅**있다 — `{signal0}`**(⛔**면**은 아니다 …)」로 고치자 첫 판은 ✅·⛔ 를 둘 다 보고 **터졌다**.
+ *   빨개지긴 했지만 **어긋남이 아니라 파서 실패로** 울었다(⇒ 잠금이 **반쪽**이었다).
+ *   ⇒ 괄호(`(…)`)를 **안쪽부터 벗긴 뒤** 남은 표시를 읽는다. 괄호 **밖에** 둘 다 있으면 여전히 던진다.
+ */
 export function hasSlotOf(cell) {
-  const s = String(cell);
+  let s = String(cell);
+  for (let prev = ''; prev !== s;) { prev = s; s = s.replace(/\([^()]*\)/g, ''); }
   const yes = s.includes('✅');
   const no = s.includes('⛔');
   if (yes === no) die(`「슬롯 있나」 칸을 못 읽었다 — ${s}`);
@@ -368,7 +375,9 @@ if (isMain(import.meta.url)) {
   const a = agreement();
   const c = curiousShapeOrSlot();
   const d = denominators();
-  const rd = await ruleDiff();
+  /* ★기준 커밋은 **그 회차의 시작**이다 — `--base=` 로 준다(`0248` 은 `fb1e2ed`). 없으면 `BASE`(`0246` 시작). */
+  const baseArg = process.argv.find((a) => a.startsWith('--base='));
+  const rd = await ruleDiff(baseArg ? baseArg.slice('--base='.length) : BASE);
   const say = (k, v) => console.log(`${String(k).padEnd(34)} ${v}`);
   mkdirSync(join(ROOT, '_workspace/0246'), { recursive: true });
   writeFileSync(join(ROOT, '_workspace/0246/screen-rule.md'), `${report(a, c, d, rd)}\n`, 'utf8');

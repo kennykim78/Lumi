@@ -144,9 +144,14 @@ export const RULES = [
     slot: null, field: null, cond: null, face: 'today', verdict: 'D', why: '럭키 색·메뉴 슬롯이 09장에 없다' },
   { id: 'd-party', when: (c) => c.file === 'party',
     slot: null, field: null, cond: null, face: 'board', verdict: 'D', why: '보드는 3 렌즈뿐 — intro/outro 자리가 없다' },
+  /* ★★**`d-scenario-curious` 도 D 가 아니라 B 다**(2026-09-15 · 감독 `0248 §1-ⓓ` · 조건 1-a — ⛔이 규칙 하나만 고쳤다).
+   *   09장 §2-b 의 옛 ⛔ 는 「**면이 아니다**」를 말한 것이었다 — §2 `{signal0}` 행 비고가 「궁합 「상대 보기」는 **같은 슬롯에**
+   *   상대 트레이스」라 적었다(`0247` 1-c). ⚠️id 의 `d-` 는 남겼다(`d-report` 와 같은 이유). 옛 사유는 아래에 둔다. */
   { id: 'd-scenario-curious', when: (c) => c.file === 'scenario' && c.path[0] === 'curious',
-    slot: null, field: 'relation(있다)', cond: null, face: 'curious', verdict: 'D',
-    why: '★「그 사람, 궁금해」 면이 **09장 면 목록에 없다**(today/couple/friend/lover/work/board)' },
+    slot: '{signal0}', field: '상대 트레이스의 natal · judgment(09장 §2 `{signal0}` 행 비고)',
+    cond: '옛 「그 사람, 궁금해」 면 → 궁합 면 안의 「상대 보기」 = 상대 트레이스로 `{signal0}`', face: 'couple', verdict: 'B',
+    why: '★09장 §2-b 가 「있다 — `{signal0}`」(⛔**면**은 아니다)로 고쳤다(감독 `0248`). 슬롯은 있고 **옛 면 축이 없다** — '
+      + '(옛 판정 D 의 사유: 「「그 사람, 궁금해」 면이 09장 면 목록에 없다」)' },
   { id: 'd-chem-nonslot', when: (c) => c.file === 'chemistry'
       && ['seating', 'missionPair', 'missionRole'].includes(c.axes.kind),
     slot: null, field: 'relation(있다)', cond: null, face: 'board', verdict: 'D',
