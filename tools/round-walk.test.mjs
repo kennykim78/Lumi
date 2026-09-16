@@ -100,7 +100,11 @@ test('RW2 ★★뮤테이션 — 한 걸음을 끊으면 그 판이 거기서 �
 
   const cut = await walkOne({ people: 5, mode: 'code', id: 'mut-끊음' },
     { openBoardSelector: '[data-act="no-such-hook"]' });
-  assert.equal(cut.stopAt, '개시', `끊었는데 ${cut.stopAt} 에서 멈췄다`);
+  /* ★★**끊은 판의 대기도 찍는다**(`0255 §5`) — 옛 판은 **대조군 것만** 찍어서, 정작 빨개진 자리(끊은 판)의
+   *   대기가 **하나도 안 남았다**. 그래서 「예산이 모자랐나 · 자리가 막혔나」를 못 갈랐다(포트 재사용이 원인이었다). */
+  reportSeeTimings((l) => console.log(`[RW2·끊음] ${l}`));
+  assert.equal(cut.stopAt, '개시',
+    `끊었는데 ${cut.stopAt} 에서 멈췄다 — 갈래 ${cut.stopKind} · 사유 ${cut.stopWhy || '(없음)'} · 화면 ${String(cut.at || '').slice(0, 60)}`);
   assert.equal(cut.stopKind, '안이어짐');
   assert.deepEqual(cut.done, ['진입', '합류', '대기']);
   // ★멈춘 자리에서 화면을 남긴다 — 셀렉터 실수와 제품 결함을 가르는 유일한 재료다.

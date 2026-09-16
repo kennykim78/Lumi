@@ -40,7 +40,14 @@ import { handleMockApi } from './mock-api.mjs';
 import { fixedContextOptions, fixClock, clockBanner } from './harness-clock.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
-const PORT = 4211;
+/* ★★**고정 포트는 회차를 가로질러 샌다**(`0255 §5` · 2026-09-16 실측).
+ *   재현: `node --test` 를 돌리고 **곧바로** 같은 판을 또 돌리면 `RW2` 가 **끊은 자리(`개시`)에 닿기도 전에**
+ *   `진입`·`합류` 에서 멈췄다 — 「두 회차 연속 첫 `qa` 가 빨갰다」의 그 꼴이다(단독 실행은 3/3·2/2 초록).
+ *   표본(`netstat` `:4211` 소켓 · 같은 명령 안에서): **26 → 43(① 뒤) → 40(② 뒤)** — 한 판이 짧은 연결을 열고 닫으며 쌓는다.
+ *   같은 판의 **대기 실측은 예산의 15~29%** 로 여유가 넉넉했다 ⇒ ★**원인은 「부하」가 아니라 「같은 자리를 다시 잡는 것」**이다.
+ *   ⛔타임아웃·재시도 **무접촉**(자를 넓히지 않는다) — **자리를 `0` 으로 받는다**(OS 가 **비어 있는 자리**를 준다 ·
+ *   `listen` 뒤 `address().port` 로 읽는다). 값은 `base()` 가 쓴다. */
+let PORT = 0;
 const VIEWPORT = { width: 430, height: 932 };
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -244,7 +251,12 @@ function startServer() {
       res.end(buf);
     } catch { res.writeHead(404).end('not found'); }
   });
-  return new Promise((ok) => server.listen(PORT, '127.0.0.1', () => ok(server)));
+  return new Promise((ok, bad) => {
+    /* ⛔**모르면 터진다** — 옛 판은 `error` 를 안 받았다. 자리가 막히면 이 약속이 **영영 안 풀려** 판이
+     *   조용히 멈췄고, 하네스는 그것을 「화면없음」으로 읽었다(원인과 증상이 갈라진 자리). */
+    server.once('error', (e) => bad(new Error(`round-walk: 서버 자리를 못 잡았다 — ${e && e.code ? e.code : e}`)));
+    server.listen(0, '127.0.0.1', () => { PORT = server.address().port; ok(server); });
+  });
 }
 
 const base = () => `http://127.0.0.1:${PORT}`;
