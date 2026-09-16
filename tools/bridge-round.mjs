@@ -639,6 +639,11 @@ if (isMain(import.meta.url)) {
     console.log(`  **안 닫힌 회차 ${a.open.length}**(그중 진행 중 ${a.openInFlight}) — `
       + `${a.open.length ? a.open.map((d) => d.file.slice(0, 4) + (d.inFlight ? '(진행중)' : '')).join(' · ') : '없음'}`
       + '  (닫는 것은 감독이다 · `README §2-d`)');
+    /* ★★**목록이 안 보이면 자를 지운 것과 같다**(`0255 §6`) — `0253` 이 결함으로 세던 자리를 `0254` 가 반증해 목록으로 내렸다.
+     *   ⇒ **수와 목록을 여기서 찍는다**(0 이어도 찍는다 · 「없다」와 「안 봤다」를 가른다). */
+    console.log(`  ★판정 뒤 판정인데 앞이 열림 ${a.openBeforeOrder.length}`
+      + `${a.openBeforeOrder.length ? ` — ${a.openBeforeOrder.map((s) => String(s).padStart(4, '0')).join(' · ')}` : ''}`
+      + '  (⛔결함 아님 · `README §10-a` 는 「커밋으로 **끝난** 판정을 닫는다」 · 닫는 것은 감독)');
     const by = {};
     for (const i of a.issues) by[i.code] = (by[i.code] || 0) + 1;
     console.log(`  코드별 — ${Object.entries(by).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${k} ${v}`).join(' · ') || '없음'}`);
