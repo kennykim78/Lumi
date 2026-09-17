@@ -4,7 +4,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { boardsOf, isPhone, measure, BOARD_ROUTE, v1Routes } from './0253-comp-binding.mjs';
+import { boardsOf, isPhone, measure, BOARD_ROUTE, v1Routes, expandGlob } from './0253-comp-binding.mjs';
+import { rowsOf } from './0214-copy-budget.mjs';
 
 const M = measure();
 
@@ -49,6 +50,22 @@ test('CB3 ★★통이 닫힌다 — 화면 보드 = v1 로 + 새 화면 · 옛 
   assert.ok(routes.includes('couple') && routes.includes('today') && routes.includes(''), '★라우터 갈래를 못 읽었다');
   assert.throws(() => v1Routes('no router here'), /resolve/);
   for (const t of M.targets) assert.ok(routes.includes(t.split('?')[0].replace('#/', '')), `★대응이 v1 에 없는 라우트를 가리킨다 — ${t}`);
+});
+
+test('CB5 ★★글로브를 글자로 대면 **문다** — 합만 닫는 검사는 이 갈래를 못 본다(`0256` 실물)', () => {
+  /* ⚠️★실물: `0198-cell-map` 은 리포트 셀을 **`{r_*}` 한 글자**로 적고 컴프는 **열두 이름**을 쓴다.
+   *   재임포트로 `{r_*}` 가 0/12 → 12/12 가 됐는데도 그 셀 **795** 가 「컴프에 자리 없음」에 그대로 남았다.
+   *   ★그때 이 잠금은 **4/4 초록**이었다 — 통 넷의 **합**은 맞고 **갈래**만 틀렸기 때문이다.
+   *   ⇒ 여기서는 **갈래**를 문다: 글로브가 펴지는지 · 펴는 이름이 **장에서** 오는지. */
+  const reportSlots = rowsOf().report.map((r) => r.slots[0]);
+  assert.equal(reportSlots.length, 12, '★09장 §2-d 이름이 12 가 아니다 — 펼 대상이 바뀌었다');
+  assert.deepEqual(expandGlob('{r_*}', reportSlots), reportSlots, '★글로브가 안 펴진다');
+  assert.deepEqual(expandGlob('{attract}', reportSlots), ['{attract}'], '★글로브 아닌 슬롯까지 폈다');
+  assert.throws(() => expandGlob('{r_*}', []), /못 읽었다/, '★펼 이름이 없는데 조용히 넘어간다(폴백 0)');
+  /* ★★값으로 — 컴프가 열둘을 다 그린 지금, `{r_*}` 셀은 **자리 없음에 남으면 안 된다**. */
+  assert.equal(M.bucket.noBoard, 0,
+    `★컴프가 리포트 슬롯 ${M.reportPresent.length}/12 를 그렸는데 자리 없는 셀이 ${M.bucket.noBoard} 이다 — 글로브가 글자로 대어진다`);
+  assert.ok((M.byRoute['#/report'] || 0) > 1000, `★\`#/report\` 로 간 셀이 ${M.byRoute['#/report'] || 0} — 글로브가 안 펴진 꼴이다`);
 });
 
 test('CB4 ★09장 슬롯만 센다 — 걸음 슬롯 44 · 리포트 슬롯 12(분모는 장에서)', () => {

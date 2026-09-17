@@ -12,7 +12,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { measure, checkPredictions, unexpectedChanges, backupName, findNewExport,
-  verifyAssembly, decodeEntities, predictionCoverage, activePredictions, needleTable,
+  verifyAssembly, decodeEntities, predictionCoverage, activePredictions, offCanonPredictions, needleTable,
   PREDICTIONS, IMPORT_DIR, CANON, checkStyle, RC13_STYLE,
   activeCanon, setCanon, KNOWN_CANONS } from './comp-reimport.mjs';
 
@@ -113,6 +113,31 @@ test('R3 ★있을 때의 경로 — 옛 백업을 새 export 인 척 `--dry`(�
   assert.equal(r.status, 1, '예측이 틀리면 exit 1');
   // ★그리고 「예상 밖」이 제 구실을 한다 — 옛 판본이라 사라진 장이 많이 잡혀야 한다.
   assert.match(r.stdout, /사라진 장 \d+/);
+});
+
+test('R3-b ★★예측·니들은 **정본별**이다 — 다른 정본 것은 「틀림」이 아니라 **대상 밖**(`0256` 실물)', async () => {
+  /* ⚠️실물: `--canon=live-Lumi-v2.dc.html` 로 돌렸더니 **맞음 0 · 틀림 9** 가 나왔고 아홉 줄이 전부
+   *   「`1d`·`5a`·`14d` … 가 새 스냅샷에 없다」였다 — 그 아트보드는 **Yeona 정본**의 것이라 v2 에 없는 게 당연하다.
+   *   ★틀린 것은 도착이 아니라 **자의 범위**였다. 같은 회차에 니들도 같은 병을 앓았다(`R6b` 가 「되돌아갔다」로 찍혔다). */
+  const preds = [
+    { id: 'Y', art: '14b', what: 'Yeona 것', gone: ['a'], came: ['b'] },                      // canon 미기재 = 기본 Yeona
+    { id: 'V', art: '6a', what: 'v2 것', canon: 'live-Lumi-v2.dc.html', gone: ['c'], came: ['d'] },
+  ];
+  assert.deepEqual(activePredictions(preds, CANON).map((p) => p.id), ['Y'], '★기본값이 Yeona 가 아니면 옛 항목의 뜻이 바뀐다');
+  assert.deepEqual(offCanonPredictions(preds, CANON).map((p) => p.id), ['V']);
+  assert.deepEqual(activePredictions(preds, 'live-Lumi-v2.dc.html').map((p) => p.id), ['V']);
+  assert.deepEqual(offCanonPredictions(preds, 'live-Lumi-v2.dc.html').map((p) => p.id), ['Y']);
+  /* ★활성 + 대상 밖 + 은퇴 = 전체 — 어느 통으로도 안 새야 「대상 밖」이 은퇴로 뭉개지지 않는다. */
+  for (const canon of [CANON, 'live-Lumi-v2.dc.html']) {
+    const a = activePredictions(PREDICTIONS, canon).length;
+    const off = offCanonPredictions(PREDICTIONS, canon).length;
+    const ret = PREDICTIONS.filter((p) => p.retired).length;
+    assert.equal(a + off + ret, PREDICTIONS.length, `★통 셋의 합이 전체가 아니다 — ${canon}`);
+  }
+  /* ⓑ 니들 대장은 **Yeona 정본**을 보고 쓰였다 — 그 사실이 상수로 서 있어야 「안 돌린다」 판정이 선다. */
+  const rp = await import('./request-probe.mjs');
+  assert.match(rp.SNAPSHOT, /live-Yeona-Redesign\.dc\.html$/, '★니들 대장의 정본이 바뀌었다 — 건너뜀 판정을 다시 보라');
+  assert.notEqual(rp.SNAPSHOT.split('/').pop(), 'live-Lumi-v2.dc.html');
 });
 
 test('R4 예측 판정 — 맞음 · 틀림 · **원래도 없던 것**을 갈라 적는다', () => {

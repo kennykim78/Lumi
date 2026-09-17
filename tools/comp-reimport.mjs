@@ -218,7 +218,23 @@ export const PREDICTIONS = Object.freeze([
 ]);
 
 /** 이번 도착에서 **대조할** 예측 — `retired` 는 뺀다(이미 도착한 것을 다시 재지 않는다 · 이력은 남긴다). */
-export const activePredictions = (preds = PREDICTIONS) => preds.filter((p) => !p.retired);
+/**
+ * ★★**예측은 정본별이다**(2026-09-17 · `0256` 재임포트가 드러냈다).
+ *
+ * ⚠️실물: `--canon=live-Lumi-v2.dc.html` 로 돌렸더니 **맞음 0 · 틀림 9** 가 나왔고, 아홉 줄이 전부
+ *   「`1d`·`5a`·`14d` … 가 새 스냅샷에 **없다**」였다. ★그 아트보드들은 **Yeona 정본의 것**이다 —
+ *   v2 정본에 없는 것이 **당연하다**. `PREDICTIONS` 가 정본을 안 가려서 **다른 정본의 예측을 대고 틀렸다고 찍은 것**이다.
+ *   ⇒ ★**틀린 것은 디자인도 도착도 아니고 자의 범위였다.** ⛔자를 넓히지 않는다 —
+ *   **대상 밖을 대상 밖이라고 적고 그 수를 찍는다**(`checkPredictions` 는 그대로 · 판정 규칙 무접촉).
+ * ⚠️기본값은 **Yeona**다 — 옛 항목 전부가 그 정본의 것이라 `canon` 을 안 적은 항목의 뜻이 안 바뀐다.
+ */
+export const predictionCanon = (p) => p.canon || CANON;
+/** 활성 = 은퇴 안 했고 **이번 정본의 것**. ⛔거른 수는 호출부가 찍는다(「없다」와 「걸러졌다」를 가른다). */
+export const activePredictions = (preds = PREDICTIONS, canon = activeCanon()) => preds
+  .filter((p) => !p.retired && predictionCanon(p) === canon);
+/** 은퇴가 아니라 **정본이 달라서** 빠진 것 — 세어 찍으려고 따로 센다. */
+export const offCanonPredictions = (preds = PREDICTIONS, canon = activeCanon()) => preds
+  .filter((p) => !p.retired && predictionCanon(p) !== canon);
 
 /**
  * ★**예측표가 원리적으로 못 보는 자리**(2026-08-22 신설 · 지시 0076 조건 1ⓑ 의 「정정 2」).
@@ -638,7 +654,14 @@ if (isMain(import.meta.url)) {
      *   **정확히 이번에 겨눈 장들이 표에서 빠진다**(2026-08-21 실측 결함). */
     const touched = new Set([...after.byArt.keys()]
       .filter((id) => !before.byArt.has(id) || before.byArt.get(id) !== after.byArt.get(id)));
-    const beforeNeedles = await needleSnapshot(beforeSrc, touched);
+    /* ★★**니들 대장은 정본별이다**(2026-09-17 · `0256`). `request-probe` 의 요청 대장은 `SNAPSHOT`
+     *   (= `live-Yeona-Redesign.dc.html`)을 보고 쓰였는데, `needleSnapshot` 은 **넘긴 본문**을 그대로 먹는다
+     *   ⇒ v2 정본을 넘기면 Yeona 니들을 v2 본문에서 찾다 못 찾고 **「되돌아갔다」**로 찍힌다(실측: `R6b`).
+     *   ★틀린 것은 도착이 아니라 **자의 범위**다. ⛔자를 넓히지 않는다 — **안 돌리고, 안 돌린 사실과 수를 찍는다**. */
+    const rpMod = await import('./request-probe.mjs');
+    const needleCanon = basename(rpMod.SNAPSHOT);
+    const needleScoped = needleCanon === activeCanon();
+    const beforeNeedles = needleScoped ? await needleSnapshot(beforeSrc, touched) : null;
 
     console.log(`재임포트 — 새 export \`${basename(fresh)}\``);
     console.log(`  회계(전 → 후) — 바이트 **${before.bytes.toLocaleString('en-US')} → ${after.bytes.toLocaleString('en-US')}**`
@@ -652,8 +675,17 @@ if (isMain(import.meta.url)) {
     const bad = checks.filter((c) => c.verdict !== '맞음');
     const un = unexpectedChanges(before, after);
     // ★수는 **세서** 적는다 — 「7자리」로 박아 두면 활성 예측이 5가 돼도 머리글은 7이다(2026-08-21 실측).
-    console.log(`\n  예측 대조(활성 ${checks.length}자리 · 은퇴 ${PREDICTIONS.length - checks.length})`
+    /* ★★**「대상 밖」을 「은퇴」로 뭉개지 않는다**(`0256`) — 옛 판은 `전체 − 활성` 을 전부 은퇴로 찍었다.
+     *   정본별 거르개가 생긴 지금 그렇게 두면 **다른 정본의 예측 9 가 「은퇴 9」로 둔갑한다**(없는 것과 걸러진 것이 같아진다). */
+    const offCanon = offCanonPredictions();
+    const retiredN = PREDICTIONS.filter((p) => p.retired).length;
+    console.log(`\n  예측 대조(활성 ${checks.length}자리 · 은퇴 ${retiredN}`
+      + `${offCanon.length ? ` · ★**대상 밖 ${offCanon.length}**(다른 정본: ${[...new Set(offCanon.map((p) => predictionCanon(p)))].join(' · ')})` : ''})`
       + ` — **맞음 ${ok.length} · 틀림 ${bad.length}**`);
+    if (offCanon.length) {
+      console.log(`    ⚪ 대상 밖 ${offCanon.map((p) => `${p.id}(${p.art})`).join(' · ')}`
+        + ' — ★이 정본의 예측이 아니다(⛔틀림으로 세지 않는다)');
+    }
     for (const c of checks) {
       console.log(`    ${c.verdict === '맞음' ? '✔' : '⛔'} ${c.id} ${c.art} ${c.what}${c.detail ? ` — ${c.detail}` : ''}`);
     }
@@ -690,14 +722,21 @@ if (isMain(import.meta.url)) {
     // ⓕ 되돌리기 한 줄 — **도구가 스스로 찍는다**(사람이 기억하지 않게).
     console.log(`  ↩ 되돌리기: \`cp _comp-import/${bname} _comp-import/${activeCanon()}\``);
 
-    // ⓔ 니들 전후
-    const afterNeedles = await needleSnapshot(readFileSync(canonPath, 'utf8'), touched);
-    /* ★수는 **세서** 적는다 — 「7건」으로 박아 두면 목록이 6줄이 돼도 머리글은 7이다(2026-08-21 실측). */
-    const tbl = needleTable(beforeNeedles, afterNeedles);
-    console.log(`\n  니들 **${tbl.count}건**(전 → 후 · **줄 수에서 센다**) — 범위 = **미충족 ∪ 바뀐 장(${touched.size})에 앵커**`
-      + ` · 뺀 것 ${beforeNeedles.skipped.length}(충족 + 이번 도착이 못 건드리는 장)`
-      + `${tbl.onlyAfter ? ` · **후에만 나타난 것 ${tbl.onlyAfter}**` : ''}`);
-    for (const l of tbl.lines) console.log(l);
+    // ⓔ 니들 전후 — ★**대장이 이 정본의 것일 때만** 돈다(`0256` · 안 돌린 것은 안 돌렸다고 찍는다)
+    if (!needleScoped) {
+      const rows = rpMod.probe(readFileSync(join(ROOT, rpMod.SNAPSHOT), 'utf8'));
+      console.log(`\n  니들 — ⚪**안 돌렸다**(대장은 \`${needleCanon}\` 의 것이고 이번 정본은 \`${activeCanon()}\` 이다)`
+        + ` · 대장 **${rows.length}건** · ⛔다른 정본의 니들을 이 본문에 대면 **「되돌아갔다」가 거짓으로 뜬다**(R6b 실물)`);
+    }
+    const afterNeedles = needleScoped ? await needleSnapshot(readFileSync(canonPath, 'utf8'), touched) : null;
+    if (needleScoped) {
+      /* ★수는 **세서** 적는다 — 「7건」으로 박아 두면 목록이 6줄이 돼도 머리글은 7이다(2026-08-21 실측). */
+      const tbl = needleTable(beforeNeedles, afterNeedles);
+      console.log(`\n  니들 **${tbl.count}건**(전 → 후 · **줄 수에서 센다**) — 범위 = **미충족 ∪ 바뀐 장(${touched.size})에 앵커**`
+        + ` · 뺀 것 ${beforeNeedles.skipped.length}(충족 + 이번 도착이 못 건드리는 장)`
+        + `${tbl.onlyAfter ? ` · **후에만 나타난 것 ${tbl.onlyAfter}**` : ''}`);
+      for (const l of tbl.lines) console.log(l);
+    }
 
     if (noVerify) {
       console.log('\n  ⚠️ `--no-verify` — 게이트를 **안 돌렸다**(전후 비교 없음). 손으로 `npm test`·`npm run qa` 를 돌려라.');

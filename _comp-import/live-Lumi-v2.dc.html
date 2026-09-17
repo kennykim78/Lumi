@@ -4,6 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<template id="__bundler_thumbnail" data-bg-color="#F6F4EF">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#F6F4EF"/>
+    <rect x="300" y="150" width="600" height="500" rx="56" fill="#FBFAF7" stroke="#DED9D0" stroke-width="6"/>
+    <rect x="360" y="215" width="220" height="14" rx="7" fill="#C9843F"/>
+    <rect x="360" y="275" width="480" height="28" rx="14" fill="#ECE8E1"/>
+    <rect x="360" y="335" width="110" height="130" rx="20" fill="#FBEEDC" stroke="#C9843F" stroke-width="5"/>
+    <rect x="490" y="335" width="110" height="130" rx="20" fill="#FBEEDC" stroke="#C9843F" stroke-width="5"/>
+    <rect x="620" y="335" width="110" height="130" rx="20" fill="#FBEEDC" stroke="#C9843F" stroke-width="5"/>
+    <rect x="750" y="335" width="110" height="130" rx="20" fill="#F1EEE8" stroke="#DED9D0" stroke-width="5" stroke-dasharray="14 12"/>
+    <rect x="360" y="510" width="200" height="40" rx="20" fill="#EEF0FA" stroke="#5A6BC4" stroke-width="5"/>
+    <rect x="360" y="580" width="480" height="18" rx="9" fill="#ECE8E1"/>
+  </svg>
+</template>
 </head>
 <body>
 <x-dc>
@@ -22,6 +36,867 @@
   ::-webkit-scrollbar-thumb{background:#D8D3C9;border-radius:99px;}
 </style>
 </helmet>
+
+<section id="turn-6" style="padding:56px 64px 40px;min-width:max-content;">
+  <div style="margin-bottom:36px;max-width:980px;">
+    <div style="font-size:13px;font-weight:700;color:#5A6BC4;letter-spacing:0.04em;margin-bottom:10px;">RC16 6판 · 빠진 두 자리 · 리포트 면(걸음 0) + 오늘 ② 대운 한 줄 · 새 화면 문법 0 · 점수 숫자 0 · 과금 0</div>
+    <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0 0 12px;color:#2B2A28;">리포트 한 장 · 대운 한 줄</h2>
+    <div style="font-size:15px;color:#6E6A63;line-height:1.7;max-width:900px;">층 이름과 슬롯 이름은 의뢰서 표 그대로 쓰고, 본문은 자리로 남겼습니다. 밴드는 사전 낱말로 채웠습니다 — favor 5(6 · 7 · 10, 배지 하나) · strength 4(5 판단, 따로). 없는 층은 섹션째 지웠습니다 — 빈 카드도, 「데이터 없음」도 그리지 않았습니다. — <a href="#6a">full</a> · <a href="#6b">partial</a> · <a href="#6c">궁합 리포트</a> · <a href="#6d">대운 한 줄 3상태</a> · <a href="#6e">층 규칙</a></div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:48px;">
+
+    <!-- 6a 리포트 full -->
+    <div id="6a" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;background:#5A6BC4;color:#FBFAF7;padding:3px 9px;border-radius:999px;">6a</span><span style="font-size:14px;color:#6E6A63;font-weight:500;">리포트 면 · full — 전부 있음 · 한 페이지 · 위에서 아래로 · 층 순서 고정</span></div>
+      <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:12px;font-weight:700;color:#8C877F;">층 12 — 머리 → 핀</div>
+          <div style="width:430px;flex:none;background:#FBFAF7;border:1px solid #DED9D0;border-radius:34px;padding:26px 24px;display:flex;flex-direction:column;gap:12px;color:#2B2A28;">
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">1</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">머리</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_head}</span></div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:9px;padding:9px 11px;line-height:1.6;">누구의 · 언제의 리포트 — 한 줄 자리</div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">2</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">받은 것</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_input}</span></div>
+              <div style="display:flex;flex-direction:column;gap:6px;font-size:11.5px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:34px;flex:none;font-weight:700;color:#A6A199;">생일</span><span style="flex:1;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:5px 8px;">자리</span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:34px;flex:none;font-weight:700;color:#A6A199;">시각</span><span style="flex:1;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:5px 8px;">자리</span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:34px;flex:none;font-weight:700;color:#A6A199;">곳</span><span style="flex:1;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:5px 8px;">자리</span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:34px;flex:none;font-weight:700;color:#A6A199;">달력</span><span style="flex:1;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:5px 8px;">자리</span></div>
+              </div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">3</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">달력</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_calendar}</span></div>
+              <div style="display:flex;gap:7px;">
+                <span style="flex:1;height:78px;border-radius:13px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;"><span style="font-size:11px;font-weight:700;color:#8A5A34;">年柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:6px;padding:2px 5px;">{pillar_y}</span></span>
+                <span style="flex:1;height:78px;border-radius:13px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;"><span style="font-size:11px;font-weight:700;color:#8A5A34;">月柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:6px;padding:2px 5px;">{pillar_m}</span></span>
+                <span style="flex:1;height:78px;border-radius:13px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;"><span style="font-size:11px;font-weight:700;color:#8A5A34;">日柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:6px;padding:2px 5px;">{pillar_d}</span></span>
+                <span style="flex:1;height:78px;border-radius:13px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;"><span style="font-size:11px;font-weight:700;color:#8A5A34;">時柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:6px;padding:2px 5px;">{pillar_h}</span></span>
+              </div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">4</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">타고난 것</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_natal}</span></div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:9px;padding:9px 11px;line-height:1.85;">일간 자리 · 오행 자리 · 십성 나열 자리 — 읽는 줄</div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">5</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">판단</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_judgment}</span></div>
+              <div style="display:flex;align-items:center;gap:9px;"><span style="font-size:11.5px;font-weight:700;color:#5A6BC4;background:#EEF0FA;border:1.5px solid #5A6BC4;border-radius:999px;padding:4px 11px;">고름</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#8C877F;">strength 4 · 고름 · 셈 · 옅음 · 못 가름</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;font-weight:700;color:#A6A199;flex:none;">어떻게 봤나</span><span style="flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:6px 9px;">한 줄 자리</span></div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">6</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">흐름</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_flow}</span></div>
+              <div style="display:flex;flex-direction:column;gap:7px;">
+                <div style="display:flex;align-items:center;gap:9px;"><span style="width:34px;flex:none;font-size:11px;font-weight:700;color:#A6A199;">대운</span><span style="font-size:11.5px;font-weight:700;color:#8A5A34;background:#FBEEDC;border:1.5px solid #C9843F;border-radius:999px;padding:4px 11px;">좋아요</span></div>
+                <div style="display:flex;align-items:center;gap:9px;"><span style="width:34px;flex:none;font-size:11px;font-weight:700;color:#A6A199;">세운</span><span style="font-size:11.5px;font-weight:700;color:#8A5A34;background:#FBEEDC;border:1.5px solid #C9843F;border-radius:999px;padding:4px 11px;">보통이에요</span></div>
+                <div style="display:flex;align-items:center;gap:9px;"><span style="width:34px;flex:none;font-size:11px;font-weight:700;color:#A6A199;">월운</span><span style="font-size:11.5px;font-weight:700;color:#8A5A34;background:#FBEEDC;border:1.5px solid #C9843F;border-radius:999px;padding:4px 11px;">아주 좋아요</span></div>
+                <div style="display:flex;align-items:center;gap:9px;"><span style="width:34px;flex:none;font-size:11px;font-weight:700;color:#A6A199;">일진</span><span style="font-size:11.5px;font-weight:700;color:#8A5A34;background:#FBEEDC;border:1.5px solid #C9843F;border-radius:999px;padding:4px 11px;">조심할 때예요</span></div>
+              </div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#8C877F;">favor 5 — 네 줄 같은 집합 · 7 오늘 · 10 관계와 같은 배지</div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">7</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">오늘</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_today}</span></div>
+              <div style="display:flex;align-items:center;gap:9px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;background:#FBEEDC;border:1.5px solid #C9843F;border-radius:999px;padding:4px 11px;">좋아요</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#8C877F;">favor 5</span></div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px dashed #D3CBEA;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">8</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">카드</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;">{r_tarot}</span></div>
+              <div style="display:flex;gap:7px;">
+                <span style="flex:1;height:72px;border-radius:12px;background:#FFFFFF;border:1.5px solid #7C74A8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:6px;padding:2px 5px;">{cardName}</span><span style="font-size:9.5px;font-weight:700;color:#5D5680;background:#F1EFF7;border:1px solid #CFC8E4;border-radius:999px;padding:1px 7px;">정방향</span></span>
+                <span style="flex:1;height:72px;border-radius:12px;background:#FFFFFF;border:1.5px solid #7C74A8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:6px;padding:2px 5px;">{cardName}</span><span style="font-size:9.5px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:1px 7px;">역방향</span></span>
+                <span style="flex:1;height:72px;border-radius:12px;background:#FFFFFF;border:1.5px solid #7C74A8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:6px;padding:2px 5px;">{cardName}</span><span style="font-size:9.5px;font-weight:700;color:#5D5680;background:#F1EFF7;border:1px solid #CFC8E4;border-radius:999px;padding:1px 7px;">정방향</span></span>
+              </div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:6px 9px;">{interp} — 조합 한 줄</div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1.5px solid #5A6BC4;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">9</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">한 문장</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_final}</span></div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:12px;line-height:1.75;">{final}</div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">11</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">정밀도</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_precision}</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;font-weight:700;color:#5A6BC4;background:#EEF0FA;border:1px solid #D3D9F1;border-radius:999px;padding:2px 9px;flex:none;">모름 0</span><span style="flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:6px 9px;">한 줄 자리</span></div>
+            </div>
+
+            <div style="background:#F6F4EF;border:1px solid #ECE8E1;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:9px;">
+              <span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;flex:none;">12</span>
+              <span style="font-size:11.5px;color:#8C877F;flex:none;">이 리포트는 그때의 계산입니다</span>
+              <span style="flex:1;"></span>
+              <span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 7px;flex:none;">{r_pin}</span>
+            </div>
+
+          </div>
+        </div>
+
+        <div style="width:430px;display:flex;flex-direction:column;gap:12px;">
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">걸음 화면과 반대 성격입니다 — 진행 점선도, 질문 슬롯도, 도구도, 버튼도 하나도 없습니다. 고를 것이 없어서 상태 전환도 없습니다.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">층 머리는 <b style="color:#6E6A63;">이름 한 줄 + 슬롯 한 자리</b>입니다. 왼쪽 작은 숫자는 표의 순서고, 오른쪽 mono 는 슬롯 이름입니다 — 순서를 바꾸는 접힘·탭·캐러셀은 없습니다.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">밴드 배지는 둘입니다 — <b style="color:#6E6A63;">favor 5</b>(6 흐름 · 7 오늘 · 10 관계)는 한 배지로 그리고, <b style="color:#6E6A63;">strength 4</b>(5 판단)는 「고르다 · 세다 · 옅다」 축이라 배지를 따로 씁니다. 점수·등급·퍼센트 자리는 없고 <span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;">{score}</span> 도 이 면에 없습니다.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">핀은 맨 아래에 두었습니다 — 날짜와 엔진 버전 자리뿐이고 재계산 버튼은 없습니다. 진입 CTA·잠금·프리미엄 표시도 0 입니다.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">이 면에서 <b style="color:#6E6A63;">10 관계</b> 층은 없습니다 — 궁합 리포트에만 있습니다(<a href="#6c">6c</a>).</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 6b 리포트 partial -->
+    <div id="6b" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;background:#96835F;color:#FBFAF7;padding:3px 9px;border-radius:999px;">6b</span><span style="font-size:14px;color:#6E6A63;font-weight:500;">리포트 면 · partial — 시주 없음 · 판단 모르겠음 · 오늘 판단 없음 · 타로 없음 · 궁합 아님</span></div>
+      <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:12px;font-weight:700;color:#8C877F;">층 10 — 카드 층은 섹션째 없음</div>
+          <div style="width:430px;flex:none;background:#FBFAF7;border:1px solid #DED9D0;border-radius:34px;padding:26px 24px;display:flex;flex-direction:column;gap:12px;color:#2B2A28;">
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">1</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">머리</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_head}</span></div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:9px;padding:9px 11px;line-height:1.6;">누구의 · 언제의 리포트 — 한 줄 자리</div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">2</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">받은 것</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_input}</span></div>
+              <div style="display:flex;flex-direction:column;gap:6px;font-size:11.5px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:34px;flex:none;font-weight:700;color:#A6A199;">생일</span><span style="flex:1;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:5px 8px;">자리</span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:34px;flex:none;font-weight:700;color:#A6A199;">시각</span><span style="flex:1;display:flex;align-items:center;gap:7px;background:#F6F4EF;border:1px dashed #DED9D0;border-radius:8px;padding:5px 8px;"><span style="font-size:11px;font-weight:700;color:#8C877F;">모름</span><span style="font-size:10.5px;color:#B9B3AA;">그대로 보입니다</span></span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:34px;flex:none;font-weight:700;color:#A6A199;">곳</span><span style="flex:1;display:flex;align-items:center;gap:7px;background:#F6F4EF;border:1px dashed #DED9D0;border-radius:8px;padding:5px 8px;"><span style="font-size:11px;font-weight:700;color:#8C877F;">모름</span></span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:34px;flex:none;font-weight:700;color:#A6A199;">달력</span><span style="flex:1;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:5px 8px;">자리</span></div>
+              </div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">3</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">달력</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_calendar}</span></div>
+              <div style="display:flex;gap:7px;">
+                <span style="flex:1;height:78px;border-radius:13px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;"><span style="font-size:11px;font-weight:700;color:#8A5A34;">年柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:6px;padding:2px 5px;">{pillar_y}</span></span>
+                <span style="flex:1;height:78px;border-radius:13px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;"><span style="font-size:11px;font-weight:700;color:#8A5A34;">月柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:6px;padding:2px 5px;">{pillar_m}</span></span>
+                <span style="flex:1;height:78px;border-radius:13px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;"><span style="font-size:11px;font-weight:700;color:#8A5A34;">日柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:6px;padding:2px 5px;">{pillar_d}</span></span>
+                <span style="flex:1;height:78px;border-radius:13px;background:#F6F4EF;border:1px dashed #DED9D0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;"><span style="font-size:11px;font-weight:700;color:#A6A199;">時柱</span><span style="font-size:10px;color:#B9B3AA;">빈 칸</span></span>
+              </div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">4</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">타고난 것</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_natal}</span></div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:9px;padding:9px 11px;line-height:1.85;">일간 자리 · 오행 자리 · 십성 나열 자리 — 읽는 줄</div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">5</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">판단</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_judgment}</span></div>
+              <div style="display:flex;align-items:center;gap:9px;"><span style="font-size:11.5px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1.5px solid #C4BFB6;border-radius:999px;padding:4px 11px;">못 가름</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#8C877F;">strength 4 · uncertain</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;font-weight:700;color:#A6A199;flex:none;">어떻게 봤나</span><span style="flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:6px 9px;">모르겠다고 말하는 한 줄 자리</span></div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">6</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">흐름</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_flow}</span></div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <div style="display:flex;flex-direction:column;gap:6px;background:#F6F4EF;border:1px solid #ECE8E1;border-radius:11px;padding:8px 9px;">
+                  <div style="display:flex;align-items:center;gap:9px;"><span style="width:34px;flex:none;font-size:11px;font-weight:700;color:#A6A199;">대운</span><span style="min-width:96px;height:26px;border-radius:999px;background:#FFFFFF;border:1px dashed #DED9D0;display:flex;align-items:center;justify-content:center;flex:none;"><span style="font-size:10.5px;color:#B9B3AA;">밴드 자리 · 빔</span></span></div>
+                  <div style="display:flex;align-items:flex-start;gap:8px;"><span style="width:34px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#C4BFB6;line-height:1.7;">이유</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:5px 8px;line-height:1.6;">태어난 때 모름 — 슬롯 문장 자리</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#8C877F;line-height:1.5;">currentReason 3 · 태어난 때 모름 · 첫 마디 전 · 방향 미정 — 배지 아님</span></span></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:9px;"><span style="width:34px;flex:none;font-size:11px;font-weight:700;color:#A6A199;">세운</span><span style="font-size:11.5px;font-weight:700;color:#8A5A34;background:#FBEEDC;border:1.5px solid #C9843F;border-radius:999px;padding:4px 11px;">보통이에요</span></div>
+                <div style="display:flex;align-items:center;gap:9px;"><span style="width:34px;flex:none;font-size:11px;font-weight:700;color:#A6A199;">월운</span><span style="font-size:11.5px;font-weight:700;color:#8A5A34;background:#FBEEDC;border:1.5px solid #C9843F;border-radius:999px;padding:4px 11px;">버틸 때예요</span></div>
+                <div style="display:flex;align-items:center;gap:9px;"><span style="width:34px;flex:none;font-size:11px;font-weight:700;color:#A6A199;">일진</span><span style="font-size:11.5px;font-weight:700;color:#8A5A34;background:#FBEEDC;border:1.5px solid #C9843F;border-radius:999px;padding:4px 11px;">좋아요</span></div>
+              </div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">7</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">오늘</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_today}</span></div>
+              <div style="display:flex;align-items:center;gap:9px;"><span style="min-width:104px;height:30px;border-radius:999px;background:#F6F4EF;border:1px dashed #DED9D0;display:flex;align-items:center;justify-content:center;"><span style="font-size:10.5px;color:#B9B3AA;">밴드 자리 · 빔</span></span><span style="font-size:11px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:2px 9px;">판단 없음</span></div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1.5px solid #5A6BC4;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">9</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">한 문장</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_final}</span></div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:12px;line-height:1.75;">{final}</div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">11</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">정밀도</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_precision}</span></div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;"><span style="font-size:11px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:2px 9px;">시각 모름</span><span style="font-size:11px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:2px 9px;">곳 모름</span></div>
+              <div style="display:flex;align-items:center;gap:8px;background:#F6F4EF;border:1px solid #ECE8E1;border-radius:11px;padding:8px 10px;"><span style="font-size:11px;color:#8C877F;line-height:1.6;flex:1;">시각을 알면 <b style="color:#8C877F;">3 달력 · 6 흐름</b> 층이 달라져요 — 한 줄 자리</span></div>
+            </div>
+
+            <div style="background:#F6F4EF;border:1px solid #ECE8E1;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:9px;">
+              <span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;flex:none;">12</span>
+              <span style="font-size:11.5px;color:#8C877F;flex:none;">이 리포트는 그때의 계산입니다</span>
+              <span style="flex:1;"></span>
+              <span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 7px;flex:none;">{r_pin}</span>
+            </div>
+
+          </div>
+        </div>
+
+        <div style="width:430px;display:flex;flex-direction:column;gap:12px;">
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;display:flex;flex-direction:column;gap:11px;">
+            <div style="font-size:12px;font-weight:700;color:#8C877F;">사라진 층 — 자리째 없음</div>
+            <div style="display:flex;align-items:center;gap:9px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#B9B3AA;background:#F6F4EF;border:1px dashed #DED9D0;border-radius:7px;padding:3px 8px;flex:none;">{r_tarot}</span><span style="font-size:12.5px;color:#6E6A63;line-height:1.6;">타로를 안 뽑아서 <b style="color:#6E6A63;">8 카드</b> 층이 없습니다 — 8 과 9 사이에 빈 카드도 없습니다</span></div>
+            <div style="display:flex;align-items:center;gap:9px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#B9B3AA;background:#F6F4EF;border:1px dashed #DED9D0;border-radius:7px;padding:3px 8px;flex:none;">{r_relation}</span><span style="font-size:12.5px;color:#6E6A63;line-height:1.6;">궁합이 아니라 <b style="color:#6E6A63;">10 관계</b> 층이 없습니다</span></div>
+          </div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">빈 것과 없는 것을 나눴습니다 — <b style="color:#6E6A63;">3 달력</b> 의 시주는 네 칸 중 하나가 비고, <b style="color:#6E6A63;">7 오늘</b> 은 밴드 자리가 비지만, 층 자체는 남습니다. 층이 없어지는 것은 카드·관계뿐입니다.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">모름은 그대로 보이고 꾸짖지 않습니다 — <b style="color:#6E6A63;">2 받은 것</b> 에서는 「모름」 낱말로, <b style="color:#6E6A63;">6 흐름</b> 의 대운 줄에서는 이유 한 줄로 붙습니다. 채우라는 버튼은 없습니다.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;"><b style="color:#6E6A63;">11 정밀도</b> 는 흩어진 모름을 한 번 모으고 어느 층이 달라지는지 가리킵니다 — 층 번호를 그대로 부릅니다.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 6c 궁합 리포트 -->
+    <div id="6c" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;background:#A9647A;color:#FBFAF7;padding:3px 9px;border-radius:999px;">6c</span><span style="font-size:14px;color:#6E6A63;font-weight:500;">궁합 리포트 — 같은 층 순서 · 두 사람 · 10 관계 층 + 결론 둘</span></div>
+      <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:12px;font-weight:700;color:#8C877F;">두 사람 층 — 나 · 상대 두 줄</div>
+          <div style="width:430px;flex:none;background:#FBFAF7;border:1px solid #DED9D0;border-radius:34px;padding:26px 24px;display:flex;flex-direction:column;gap:12px;color:#2B2A28;">
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">1</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">머리</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_head}</span></div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:9px;padding:9px 11px;line-height:1.6;">두 사람 · 언제의 리포트 — 한 줄 자리</div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">2</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">받은 것</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_input}</span></div>
+              <div style="display:flex;gap:8px;">
+                <span style="flex:1;display:flex;flex-direction:column;gap:6px;"><span style="font-size:11px;font-weight:700;color:#96835F;">나</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:5px 8px;line-height:1.6;">생일 · 시각 · 곳 · 달력</span></span>
+                <span style="flex:1;display:flex;flex-direction:column;gap:6px;"><span style="font-size:11px;font-weight:700;color:#8E4A61;">상대</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:5px 8px;line-height:1.6;">생일 · <span style="color:#B9B3AA;">시각 모름</span> · 곳 · 달력</span></span>
+              </div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">3</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">달력</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_calendar}</span></div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:26px;flex:none;font-size:11px;font-weight:700;color:#96835F;">나</span><span style="flex:1;display:flex;gap:5px;"><span style="flex:1;height:44px;border-radius:10px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;align-items:center;justify-content:center;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#8A5A34;">{pillar_y}</span></span><span style="flex:1;height:44px;border-radius:10px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;align-items:center;justify-content:center;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#8A5A34;">{pillar_m}</span></span><span style="flex:1;height:44px;border-radius:10px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;align-items:center;justify-content:center;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#8A5A34;">{pillar_d}</span></span><span style="flex:1;height:44px;border-radius:10px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;align-items:center;justify-content:center;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#8A5A34;">{pillar_h}</span></span></span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:26px;flex:none;font-size:11px;font-weight:700;color:#8E4A61;">상대</span><span style="flex:1;display:flex;gap:5px;"><span style="flex:1;height:44px;border-radius:10px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;align-items:center;justify-content:center;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#8A5A34;">{pillar_y}</span></span><span style="flex:1;height:44px;border-radius:10px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;align-items:center;justify-content:center;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#8A5A34;">{pillar_m}</span></span><span style="flex:1;height:44px;border-radius:10px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;align-items:center;justify-content:center;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#8A5A34;">{pillar_d}</span></span><span style="flex:1;height:44px;border-radius:10px;background:#F6F4EF;border:1px dashed #DED9D0;display:flex;align-items:center;justify-content:center;"><span style="font-size:9.5px;color:#B9B3AA;">빈 칸</span></span></span></div>
+              </div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">4</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">타고난 것</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_natal}</span></div>
+              <div style="display:flex;flex-direction:column;gap:7px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:26px;flex:none;font-size:11px;font-weight:700;color:#96835F;">나</span><span style="flex:1;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:6px 8px;line-height:1.6;">일간 · 오행 · 십성 나열 자리</span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:26px;flex:none;font-size:11px;font-weight:700;color:#8E4A61;">상대</span><span style="flex:1;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:6px 8px;line-height:1.6;">일간 · 오행 · 십성 나열 자리</span></div>
+              </div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">5</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">판단</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_judgment}</span></div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:26px;flex:none;font-size:11px;font-weight:700;color:#96835F;">나</span><span style="font-size:11.5px;font-weight:700;color:#5A6BC4;background:#EEF0FA;border:1.5px solid #5A6BC4;border-radius:999px;padding:4px 11px;flex:none;">고름</span><span style="flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:5px 8px;">어떻게 봤나</span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:26px;flex:none;font-size:11px;font-weight:700;color:#8E4A61;">상대</span><span style="font-size:11.5px;font-weight:700;color:#5A6BC4;background:#EEF0FA;border:1.5px solid #5A6BC4;border-radius:999px;padding:4px 11px;flex:none;">옅음</span><span style="flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:5px 8px;">어떻게 봤나</span></div>
+              </div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#8C877F;">strength 4 — 흐름 · 오늘 · 관계와 다른 축</div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">6</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">흐름</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_flow}</span></div>
+              <div style="display:flex;gap:8px;">
+                <span style="flex:1;display:flex;flex-direction:column;gap:5px;"><span style="font-size:11px;font-weight:700;color:#96835F;">나</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:5px 7px;line-height:1.7;">대운 · 세운<br>월운 · 일진</span></span>
+                <span style="flex:1;display:flex;flex-direction:column;gap:5px;"><span style="font-size:11px;font-weight:700;color:#8E4A61;">상대</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:5px 7px;line-height:1.7;"><span style="color:#B9B3AA;">대운 — 시각 몰라 이유 한 줄</span><br>세운 · 월운 · 일진</span></span>
+              </div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">7</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">오늘</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_today}</span></div>
+              <div style="display:flex;gap:8px;">
+                <span style="flex:1;display:flex;align-items:center;gap:7px;"><span style="font-size:11px;font-weight:700;color:#96835F;">나</span><span style="font-size:11.5px;font-weight:700;color:#8A5A34;background:#FBEEDC;border:1.5px solid #C9843F;border-radius:999px;padding:4px 11px;">좋아요</span></span>
+                <span style="flex:1;display:flex;align-items:center;gap:7px;"><span style="font-size:11px;font-weight:700;color:#8E4A61;">상대</span><span style="font-size:11.5px;font-weight:700;color:#8A5A34;background:#FBEEDC;border:1.5px solid #C9843F;border-radius:999px;padding:4px 11px;">보통이에요</span></span>
+              </div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px dashed #D3CBEA;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">8</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">카드</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;">{r_tarot}</span></div>
+              <div style="display:flex;align-items:center;justify-content:center;gap:10px;">
+                <span style="width:84px;height:66px;border-radius:12px;background:#FFFFFF;border:1.5px solid #A9647A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:6px;padding:2px 5px;">{cardName}</span><span style="font-size:9.5px;font-weight:700;color:#5D5680;background:#F1EFF7;border:1px solid #CFC8E4;border-radius:999px;padding:1px 7px;">정방향</span></span>
+                <span style="font-size:16px;color:#C4A3AE;font-weight:600;">→</span>
+                <span style="width:84px;height:66px;border-radius:12px;background:#FFFFFF;border:1.5px solid #A9647A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:6px;padding:2px 5px;">{cardName}</span><span style="font-size:9.5px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:1px 7px;">역방향</span></span>
+              </div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:6px 9px;">{interp} — 조합 한 줄</div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1.5px solid #5A6BC4;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">9</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">한 문장</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_final} × 2</span></div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;flex-direction:column;gap:6px;"><span style="font-size:11px;font-weight:700;color:#96835F;">나</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:10px 12px;line-height:1.75;">{final}</span></div>
+                <div style="display:flex;flex-direction:column;gap:6px;"><span style="font-size:11px;font-weight:700;color:#8E4A61;">상대</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:10px 12px;line-height:1.75;">{final}</span></div>
+              </div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1.5px solid #A9647A;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">10</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">관계</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#8E4A61;">{r_relation}</span></div>
+              <div style="display:flex;flex-direction:column;gap:7px;">
+                <div style="display:flex;align-items:center;gap:9px;"><span style="width:52px;flex:none;font-size:10.5px;font-weight:700;color:#A6A199;">나 → 상대</span><span style="font-size:11.5px;font-weight:700;color:#8A5A34;background:#FBEEDC;border:1.5px solid #C9843F;border-radius:999px;padding:4px 11px;">좋아요</span></div>
+                <div style="display:flex;align-items:center;gap:9px;"><span style="width:52px;flex:none;font-size:10.5px;font-weight:700;color:#A6A199;">상대 → 나</span><span style="font-size:11.5px;font-weight:700;color:#8A5A34;background:#FBEEDC;border:1.5px solid #C9843F;border-radius:999px;padding:4px 11px;">조심할 때예요</span></div>
+              </div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#8C877F;">favor 5 — 6 흐름 · 7 오늘과 같은 집합 · 같은 배지</div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;">11</span><span style="font-size:12px;font-weight:700;color:#2B2A28;">정밀도</span><span style="flex:1;"></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_precision}</span></div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;"><span style="font-size:11px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:2px 9px;">상대 · 시각 모름</span></div>
+              <div style="display:flex;align-items:center;gap:8px;background:#F6F4EF;border:1px solid #ECE8E1;border-radius:11px;padding:8px 10px;"><span style="font-size:11px;color:#8C877F;line-height:1.6;flex:1;">상대의 시각을 알면 <b style="color:#8C877F;">3 달력 · 6 흐름 · 10 관계</b> 층이 달라져요 — 한 줄 자리</span></div>
+            </div>
+
+            <div style="background:#F6F4EF;border:1px solid #ECE8E1;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:9px;">
+              <span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#C4BFB6;flex:none;">12</span>
+              <span style="font-size:11.5px;color:#8C877F;flex:none;">이 리포트는 그때의 계산입니다</span>
+              <span style="flex:1;"></span>
+              <span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 7px;flex:none;">{r_pin}</span>
+            </div>
+
+          </div>
+        </div>
+
+        <div style="width:430px;display:flex;flex-direction:column;gap:12px;">
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">층 순서는 오늘 리포트와 같습니다 — 두 사람 층(2·3·4·5·6·7)은 안에서 <b style="color:#6E6A63;">나 · 상대</b> 두 줄로 갈라지고, 층이 늘어나지는 않습니다.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;"><b style="color:#6E6A63;">10 관계</b> 는 두 사람 층 아래·결론 뒤에 옵니다. 방향 둘을 각각 밴드 낱말로만 보이고, 맞물림 점수 자리는 없습니다.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;"><b style="color:#6E6A63;">9 한 문장</b> 은 결론 카드 둘입니다 — RC13-A 결론 카드 그대로, 한 카드 안에 나·상대 두 자리입니다.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">상대의 모름은 상대 줄에만 붙고, <b style="color:#6E6A63;">11 정밀도</b> 에서 누구의 모름인지 밝힙니다.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 6d 대운 한 줄 -->
+    <div id="6d" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;background:#C9843F;color:#FBFAF7;padding:3px 9px;border-radius:999px;">6d</span><span style="font-size:14px;color:#6E6A63;font-weight:500;">오늘 면 ② 도구 걸음 · 네 기둥 아래 한 줄 {daeun} — 새 걸음 아님 · 질문 0 · 행동 0</span></div>
+      <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:12px;font-weight:700;color:#8C877F;">① 밴드 낱말 한 줄</div>
+          <div style="width:430px;flex:none;min-height:520px;background:linear-gradient(#F9E8D6,rgba(249,232,214,0) 200px),#FBFAF7;border:1px solid #DED9D0;border-radius:34px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;color:#2B2A28;">
+            <div style="display:flex;gap:5px;"><span style="flex:1;height:3px;border-radius:99px;background:#C9843F;"></span><span style="flex:1;height:3px;border-radius:99px;background:#C9843F;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span></div>
+            <div style="font-size:20px;font-weight:600;line-height:1.45;letter-spacing:-0.02em;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:16px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:9px;padding:3px 9px;">{q_almanac}</span></div>
+            <div style="display:flex;gap:8px;">
+              <span style="flex:1;min-width:0;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">年柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;">{pillar_y}</span></span>
+              <span style="flex:1;min-width:0;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">月柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;">{pillar_m}</span></span>
+              <span style="flex:1;min-width:0;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">日柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;">{pillar_d}</span></span>
+              <span style="flex:1;min-width:0;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">時柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;">{pillar_h}</span></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:2px 2px;">
+              <span style="font-size:11.5px;font-weight:700;color:#A6A199;flex:none;">큰 흐름</span>
+              <span style="font-size:12px;font-weight:700;color:#8A5A34;background:#FBEEDC;border:1.5px solid #C9843F;border-radius:999px;padding:4px 12px;flex:none;">좋아요</span>
+              <span style="font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#8C877F;flex:none;">favor 5</span>
+              <span style="flex:1;"></span>
+              <span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 7px;flex:none;">{daeun}</span>
+            </div>
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:24px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="width:7px;height:7px;border-radius:50%;background:#5A6BC4;"></span><span style="font-size:12px;font-weight:700;color:#5A6BC4;letter-spacing:.02em;">해석</span></div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:10px 12px;line-height:1.6;">{interp}</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:12px;font-weight:700;color:#8C877F;">② 이유가 붙는 한 줄 — 꾸짖지 않음</div>
+          <div style="width:430px;flex:none;min-height:520px;background:linear-gradient(#F9E8D6,rgba(249,232,214,0) 200px),#FBFAF7;border:1px solid #DED9D0;border-radius:34px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;color:#2B2A28;">
+            <div style="display:flex;gap:5px;"><span style="flex:1;height:3px;border-radius:99px;background:#C9843F;"></span><span style="flex:1;height:3px;border-radius:99px;background:#C9843F;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span></div>
+            <div style="font-size:20px;font-weight:600;line-height:1.45;letter-spacing:-0.02em;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:16px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:9px;padding:3px 9px;">{q_almanac}</span></div>
+            <div style="display:flex;gap:8px;">
+              <span style="flex:1;min-width:0;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">年柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;">{pillar_y}</span></span>
+              <span style="flex:1;min-width:0;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">月柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;">{pillar_m}</span></span>
+              <span style="flex:1;min-width:0;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">日柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;">{pillar_d}</span></span>
+              <span style="flex:1;height:118px;border-radius:14px;background:#F6F4EF;border:1px dashed #DED9D0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#A6A199;">時柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#B9B3AA;text-align:center;line-height:1.5;">{pillar_h}<br>빈 자리</span></span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;padding:2px 2px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:11.5px;font-weight:700;color:#A6A199;flex:none;">큰 흐름</span>
+                <span style="min-width:96px;height:28px;border-radius:999px;background:#F6F4EF;border:1px dashed #DED9D0;display:flex;align-items:center;justify-content:center;flex:none;"><span style="font-size:10.5px;color:#B9B3AA;">밴드 자리 · 빔</span></span>
+                <span style="flex:1;"></span>
+                <span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 7px;flex:none;">{daeun}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:5px;padding-left:2px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:6px 9px;line-height:1.6;">태어난 때 모름 — 슬롯 문장 자리</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#8C877F;line-height:1.5;">currentReason 3 · 태어난 때 모름 · 첫 마디 전 · 방향 미정 — 배지 아님</span></div>
+            </div>
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:24px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="width:7px;height:7px;border-radius:50%;background:#5A6BC4;"></span><span style="font-size:12px;font-weight:700;color:#5A6BC4;letter-spacing:.02em;">해석</span></div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:10px 12px;line-height:1.6;">{interp}</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:12px;font-weight:700;color:#8C877F;">③ 줄 자체가 없음 — 대운 전</div>
+          <div style="width:430px;flex:none;min-height:520px;background:linear-gradient(#F9E8D6,rgba(249,232,214,0) 200px),#FBFAF7;border:1px solid #DED9D0;border-radius:34px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;color:#2B2A28;">
+            <div style="display:flex;gap:5px;"><span style="flex:1;height:3px;border-radius:99px;background:#C9843F;"></span><span style="flex:1;height:3px;border-radius:99px;background:#C9843F;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span></div>
+            <div style="font-size:20px;font-weight:600;line-height:1.45;letter-spacing:-0.02em;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:16px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:9px;padding:3px 9px;">{q_almanac}</span></div>
+            <div style="display:flex;gap:8px;">
+              <span style="flex:1;min-width:0;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">年柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;">{pillar_y}</span></span>
+              <span style="flex:1;min-width:0;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">月柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;">{pillar_m}</span></span>
+              <span style="flex:1;min-width:0;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">日柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;">{pillar_d}</span></span>
+              <span style="flex:1;min-width:0;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">時柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;">{pillar_h}</span></span>
+            </div>
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:24px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="width:7px;height:7px;border-radius:50%;background:#5A6BC4;"></span><span style="font-size:12px;font-weight:700;color:#5A6BC4;letter-spacing:.02em;">해석</span></div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:10px 12px;line-height:1.6;">{interp}</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="width:430px;display:flex;flex-direction:column;gap:12px;">
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">네 기둥과 해석 카드 사이의 조용한 한 줄입니다 — 카드도 배경도 없이 라벨 · 밴드 배지 · 슬롯 이름만 놓았습니다. 걸음 점선은 ② 그대로고, 버튼이 늘지 않습니다.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">②는 밴드 자리가 비고 아래에 이유가 붙습니다 — 이 줄은 밴드가 아니라 <span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;">currentReason 3</span> 의 슬롯 문장입니다(배지로 그리지 않습니다). 경고색도, 「입력하세요」 도, 채우기 버튼도 없습니다.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">③은 줄이 아예 없습니다 — 네 기둥 바로 아래가 해석 카드입니다. 자리를 비워 두지 않았습니다.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">4판 <a href="#5c">5c</a> 의 「지금 흐름」 자리를 이 줄이 대신합니다 — 이름은 <span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;">{daeun}</span> 로 확정했고 성별 미지의 두 줄 변형은 ② 한 상태로 합쳤습니다.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 6e 층 규칙 -->
+    <div id="6e" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;background:#2B2A28;color:#FBFAF7;padding:3px 9px;border-radius:999px;">6e</span><span style="font-size:14px;color:#6E6A63;font-weight:500;">층 12 · 상태 규칙 · 미지</span></div>
+      <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;">
+
+        <div style="width:660px;background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:22px 24px;display:flex;flex-direction:column;gap:12px;">
+          <div style="font-size:12px;font-weight:700;color:#8C877F;">층 → 상태별 처리</div>
+          <div style="display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:#6E6A63;">
+            <div style="display:flex;gap:10px;padding:0 0 7px;border-bottom:1px solid #ECE8E1;font-size:11px;font-weight:700;color:#A6A199;"><span style="width:26px;flex:none;">#</span><span style="width:78px;flex:none;">층</span><span style="width:98px;flex:none;">슬롯</span><span style="flex:1;">full</span><span style="flex:1;">partial</span><span style="width:104px;flex:none;">궁합</span></div>
+            <div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #F3F0EA;align-items:baseline;"><span style="width:26px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#C4BFB6;">1</span><span style="width:78px;flex:none;font-weight:600;color:#2B2A28;">머리</span><span style="width:98px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_head}</span><span style="flex:1;">한 줄</span><span style="flex:1;">같음</span><span style="width:104px;flex:none;">두 사람 한 줄</span></div>
+            <div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #F3F0EA;align-items:baseline;"><span style="width:26px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#C4BFB6;">2</span><span style="width:78px;flex:none;font-weight:600;color:#2B2A28;">받은 것</span><span style="width:98px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_input}</span><span style="flex:1;">네 줄 다 값</span><span style="flex:1;">모름 낱말 그대로</span><span style="width:104px;flex:none;">나 · 상대</span></div>
+            <div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #F3F0EA;align-items:baseline;"><span style="width:26px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#C4BFB6;">3</span><span style="width:78px;flex:none;font-weight:600;color:#2B2A28;">달력</span><span style="width:98px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_calendar}</span><span style="flex:1;">네 기둥</span><span style="flex:1;">時柱 칸 빔</span><span style="width:104px;flex:none;">두 줄 × 네 칸</span></div>
+            <div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #F3F0EA;align-items:baseline;"><span style="width:26px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#C4BFB6;">4</span><span style="width:78px;flex:none;font-weight:600;color:#2B2A28;">타고난 것</span><span style="width:98px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_natal}</span><span style="flex:1;">읽는 줄</span><span style="flex:1;">같음</span><span style="width:104px;flex:none;">두 줄</span></div>
+            <div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #F3F0EA;align-items:baseline;"><span style="width:26px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#C4BFB6;">5</span><span style="width:78px;flex:none;font-weight:600;color:#2B2A28;">판단</span><span style="width:98px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_judgment}</span><span style="flex:1;">strength 4 + 한 줄</span><span style="flex:1;">못 가름</span><span style="width:104px;flex:none;">strength 둘</span></div>
+            <div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #F3F0EA;align-items:baseline;"><span style="width:26px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#C4BFB6;">6</span><span style="width:78px;flex:none;font-weight:600;color:#2B2A28;">흐름</span><span style="width:98px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_flow}</span><span style="flex:1;">favor 5 × 네 줄</span><span style="flex:1;">대운 빔 + currentReason</span><span style="width:104px;flex:none;">두 사람 네 줄</span></div>
+            <div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #F3F0EA;align-items:baseline;"><span style="width:26px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#C4BFB6;">7</span><span style="width:78px;flex:none;font-weight:600;color:#2B2A28;">오늘</span><span style="width:98px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_today}</span><span style="flex:1;">favor 5</span><span style="flex:1;">밴드 자리 빔</span><span style="width:104px;flex:none;">favor 둘</span></div>
+            <div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #F3F0EA;align-items:baseline;"><span style="width:26px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#C4BFB6;">8</span><span style="width:78px;flex:none;font-weight:600;color:#2B2A28;">카드</span><span style="width:98px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;">{r_tarot}</span><span style="flex:1;">3장 + 조합</span><span style="flex:1;color:#A6A199;">섹션째 없음</span><span style="width:104px;flex:none;">2장 + 조합</span></div>
+            <div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #F3F0EA;align-items:baseline;"><span style="width:26px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#C4BFB6;">9</span><span style="width:78px;flex:none;font-weight:600;color:#2B2A28;">한 문장</span><span style="width:98px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_final}</span><span style="flex:1;">결론 카드</span><span style="flex:1;">같음</span><span style="width:104px;flex:none;">결론 둘</span></div>
+            <div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #F3F0EA;align-items:baseline;"><span style="width:26px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#C4BFB6;">10</span><span style="width:78px;flex:none;font-weight:600;color:#2B2A28;">관계</span><span style="width:98px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#8E4A61;">{r_relation}</span><span style="flex:1;color:#A6A199;">섹션째 없음</span><span style="flex:1;color:#A6A199;">섹션째 없음</span><span style="width:104px;flex:none;">favor 5 × 방향 둘</span></div>
+            <div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #F3F0EA;align-items:baseline;"><span style="width:26px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#C4BFB6;">11</span><span style="width:78px;flex:none;font-weight:600;color:#2B2A28;">정밀도</span><span style="width:98px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_precision}</span><span style="flex:1;">모름 0 한 줄</span><span style="flex:1;">모름 배지 + 층 가리킴</span><span style="width:104px;flex:none;">누구의 모름인지</span></div>
+            <div style="display:flex;gap:10px;padding:7px 0;align-items:baseline;"><span style="width:26px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#C4BFB6;">12</span><span style="width:78px;flex:none;font-weight:600;color:#2B2A28;">핀</span><span style="width:98px;flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A6BC4;">{r_pin}</span><span style="flex:1;">날짜 · 엔진 버전</span><span style="flex:1;">같음</span><span style="width:104px;flex:none;">같음</span></div>
+          </div>
+        </div>
+
+        <div style="width:430px;display:flex;flex-direction:column;gap:12px;">
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:20px 22px;display:flex;flex-direction:column;gap:10px;">
+            <div style="font-size:12px;font-weight:700;color:#8C877F;">밴드 낱말 — 확정 · 집합 둘</div>
+            <div style="display:flex;flex-direction:column;gap:9px;background:#FFFFFF;border:1px solid #ECE8E1;border-radius:16px;padding:14px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#8A5A34;">favor 5</span><span style="font-size:10.5px;color:#A6A199;">6 흐름 · 7 오늘 · 10 관계 — 배지 하나로 셋</span></div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;"><span style="font-size:11px;font-weight:700;color:#8A5A34;background:#FBEEDC;border:1.5px solid #C9843F;border-radius:999px;padding:3px 10px;">아주 좋아요</span><span style="font-size:11px;font-weight:700;color:#8A5A34;background:#FBEEDC;border:1.5px solid #C9843F;border-radius:999px;padding:3px 10px;">좋아요</span><span style="font-size:11px;font-weight:700;color:#8A5A34;background:#FBEEDC;border:1.5px solid #C9843F;border-radius:999px;padding:3px 10px;">보통이에요</span><span style="font-size:11px;font-weight:700;color:#8A5A34;background:#FBEEDC;border:1.5px solid #C9843F;border-radius:999px;padding:3px 10px;">조심할 때예요</span><span style="font-size:11px;font-weight:700;color:#8A5A34;background:#FBEEDC;border:1.5px solid #C9843F;border-radius:999px;padding:3px 10px;">버틸 때예요</span></div>
+              <div style="height:1px;background:#F0ECE5;"></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#5A6BC4;">strength 4</span><span style="font-size:10.5px;color:#A6A199;">5 판단 — 축이 달라 배지도 따로</span></div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;"><span style="font-size:11px;font-weight:700;color:#5A6BC4;background:#EEF0FA;border:1.5px solid #5A6BC4;border-radius:999px;padding:3px 10px;">고름</span><span style="font-size:11px;font-weight:700;color:#5A6BC4;background:#EEF0FA;border:1.5px solid #5A6BC4;border-radius:999px;padding:3px 10px;">셈</span><span style="font-size:11px;font-weight:700;color:#5A6BC4;background:#EEF0FA;border:1.5px solid #5A6BC4;border-radius:999px;padding:3px 10px;">옅음</span><span style="font-size:11px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1.5px solid #C4BFB6;border-radius:999px;padding:3px 10px;">못 가름</span></div>
+              <div style="height:1px;background:#F0ECE5;"></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#8C877F;">currentReason 3</span><span style="font-size:10.5px;color:#A6A199;">6 대운 줄 — 배지 아님 · 슬롯 문장</span></div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:6px 9px;line-height:1.6;">태어난 때 모름 · 첫 마디 전 · 방향 미정</div>
+            </div>
+            <div style="font-size:12px;font-weight:700;color:#8C877F;margin-top:2px;">미지 — 이름이 필요한 자리</div>
+            <div style="font-size:12.5px;color:#6E6A63;line-height:1.7;">① <b style="color:#6E6A63;">4 타고난 것</b> 의 일간 · 오행 · 십성 각 자리 슬롯명</div>
+            <div style="font-size:12.5px;color:#6E6A63;line-height:1.7;">② <b style="color:#6E6A63;">1 머리</b> 가 부르는 이름 — 사용자 이름인지 별칭인지</div>
+            <div style="font-size:12.5px;color:#6E6A63;line-height:1.7;">③ <b style="color:#6E6A63;">11 정밀도</b> 가 가리키는 층을 번호로 부를지 이름으로 부를지</div>
+            <div style="font-size:12.5px;color:#6E6A63;line-height:1.7;">④ <b style="color:#6E6A63;">12 핀</b> 의 엔진 버전 표기 형식</div>
+          </div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">그리지 않은 것 — 리포트 진입 CTA · 잠금 · 프리미엄 표시 · 재계산 버튼 · 점수 숫자 · 등급 · 퍼센트 · 운세 문장.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">걸음 화면은 다시 그리지 않았습니다 — <a href="#6d">6d</a> 는 기존 ② 프레임에 한 줄만 더한 것입니다.</div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="turn-5" style="padding:56px 64px 40px;min-width:max-content;">
+  <div style="margin-bottom:36px;max-width:980px;">
+    <div style="font-size:13px;font-weight:700;color:#7C74A8;letter-spacing:0.04em;margin-bottom:10px;">RC15 5판 · B-2 자리 넷 + B-3 리포트 면 · 걸음 수 불변(오늘 4 · 궁합 4 · 보드 3) · 새 걸음 0 · 새 슬롯 0</div>
+    <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0 0 12px;color:#2B2A28;">타로 자리 · 대운 한 줄 · 상대 보기 · 합류 배지 · 최종 리포트</h2>
+    <div style="font-size:15px;color:#6E6A63;line-height:1.7;max-width:900px;">문장은 하나도 짓지 않았습니다. 자리와 상태만 그렸고, 이름이 없는 자리는 <b style="color:#6E6A63;">미지</b>로 남겨 아래 목록에 적었습니다. — <a href="#5a">타로 오늘 3장</a> · <a href="#5b">타로 궁합 2장</a> · <a href="#5c">대운 한 줄</a> · <a href="#5d">상대 보기</a> · <a href="#5e">합류 배지</a> · <a href="#5f">최종 리포트</a> · <a href="#5g">대조표 행 · 미지</a></div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:48px;">
+
+    <!-- 5a 타로 오늘 3장 -->
+    <div id="5a" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;background:#7C74A8;color:#FBFAF7;padding:3px 9px;border-radius:999px;">5a</span><span style="font-size:14px;color:#6E6A63;font-weight:500;">걸음 ③ 타로 · 오늘 — 카드 3장 자리 · 지금 · 움직임 · 다음</span></div>
+      <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:12px;font-weight:700;color:#8C877F;">① 뽑기 전 — 세 자리</div>
+          <div style="width:430px;flex:none;min-height:520px;background:linear-gradient(#F9E8D6,rgba(249,232,214,0) 200px),#FBFAF7;border:1px solid #DED9D0;border-radius:34px;padding:26px 24px;display:flex;flex-direction:column;gap:16px;color:#2B2A28;">
+            <div style="display:flex;gap:5px;"><span style="flex:1;height:3px;border-radius:99px;background:#C9843F;"></span><span style="flex:1;height:3px;border-radius:99px;background:#C9843F;"></span><span style="flex:1;height:3px;border-radius:99px;background:#C9843F;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span></div>
+            <div style="display:flex;align-items:center;gap:9px;background:#F6F4EF;border:1px solid #ECE8E1;border-radius:18px;padding:11px 14px;"><span style="font-size:11.5px;font-weight:700;color:#A6A199;flex:none;">타로 · 고정</span><span style="flex:1;"></span><span style="font-size:11px;color:#C4BFB6;flex:none;">걸음 3 / 4</span></div>
+            <div style="font-size:26px;font-weight:600;line-height:1.4;letter-spacing:-0.03em;margin-top:6px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:20px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:4px 10px;">{q3}</span></div>
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 0;">
+              <span style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;"><span style="width:100%;height:150px;border-radius:16px;background:linear-gradient(160deg,#EFEBF8,#DCD5F0);border:1px solid #D3CBEA;position:relative;box-shadow:0 6px 16px rgba(124,116,168,.14);"><span style="position:absolute;inset:8px;border-radius:11px;border:1px dashed rgba(124,116,168,.35);"></span></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;">{position}</span><span style="font-size:11.5px;font-weight:700;color:#8C877F;">지금</span></span>
+              <span style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;"><span style="width:100%;height:150px;border-radius:16px;background:linear-gradient(160deg,#EFEBF8,#DCD5F0);border:1px solid #D3CBEA;position:relative;box-shadow:0 6px 16px rgba(124,116,168,.14);"><span style="position:absolute;inset:8px;border-radius:11px;border:1px dashed rgba(124,116,168,.35);"></span></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;">{position}</span><span style="font-size:11.5px;font-weight:700;color:#8C877F;">움직임</span></span>
+              <span style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;"><span style="width:100%;height:150px;border-radius:16px;background:linear-gradient(160deg,#EFEBF8,#DCD5F0);border:1px solid #D3CBEA;position:relative;box-shadow:0 6px 16px rgba(124,116,168,.14);"><span style="position:absolute;inset:8px;border-radius:11px;border:1px dashed rgba(124,116,168,.35);"></span></span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;">{position}</span><span style="font-size:11.5px;font-weight:700;color:#8C877F;">다음</span></span>
+            </div>
+            <button style="width:100%;min-height:56px;background:#C9843F;border:none;color:#fff;font-size:17px;font-weight:600;padding:17px;border-radius:20px;cursor:pointer;">뽑기</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:12px;font-weight:700;color:#8C877F;">② 열림 — 카드마다 {cardName} · 정/역 배지</div>
+          <div style="width:430px;flex:none;min-height:520px;background:linear-gradient(#F9E8D6,rgba(249,232,214,0) 200px),#FBFAF7;border:1px solid #DED9D0;border-radius:34px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;color:#2B2A28;">
+            <div style="display:flex;gap:5px;"><span style="flex:1;height:3px;border-radius:99px;background:#C9843F;"></span><span style="flex:1;height:3px;border-radius:99px;background:#C9843F;"></span><span style="flex:1;height:3px;border-radius:99px;background:#C9843F;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span></div>
+            <div style="font-size:20px;font-weight:600;line-height:1.45;letter-spacing:-0.02em;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:16px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:9px;padding:3px 9px;">{q3}</span></div>
+            <div style="display:flex;gap:9px;">
+              <span style="flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;"><span style="font-size:11.5px;font-weight:700;color:#8C877F;">지금</span><span style="width:100%;height:132px;border-radius:15px;background:#FFFFFF;border:1.5px solid #7C74A8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;text-align:center;">{cardName}</span><span style="font-size:10.5px;font-weight:700;color:#5D5680;background:#F1EFF7;border:1px solid #CFC8E4;border-radius:999px;padding:2px 8px;">정방향</span></span><span style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#B9B3AA;background:#F6F4EF;border:1px dashed #DED9D0;border-radius:7px;padding:4px 6px;text-align:center;line-height:1.4;">뜻 · 슬롯<br>이름 미정</span></span>
+              <span style="flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;"><span style="font-size:11.5px;font-weight:700;color:#8C877F;">움직임</span><span style="width:100%;height:132px;border-radius:15px;background:#FFFFFF;border:1.5px solid #7C74A8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;text-align:center;">{cardName}</span><span style="font-size:10.5px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:2px 8px;">역방향</span></span><span style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#B9B3AA;background:#F6F4EF;border:1px dashed #DED9D0;border-radius:7px;padding:4px 6px;text-align:center;line-height:1.4;">뜻 · 슬롯<br>이름 미정</span></span>
+              <span style="flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;"><span style="font-size:11.5px;font-weight:700;color:#8C877F;">다음</span><span style="width:100%;height:132px;border-radius:15px;background:#FFFFFF;border:1.5px solid #7C74A8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;text-align:center;">{cardName}</span><span style="font-size:10.5px;font-weight:700;color:#5D5680;background:#F1EFF7;border:1px solid #CFC8E4;border-radius:999px;padding:2px 8px;">정방향</span></span><span style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#B9B3AA;background:#F6F4EF;border:1px dashed #DED9D0;border-radius:7px;padding:4px 6px;text-align:center;line-height:1.4;">뜻 · 슬롯<br>이름 미정</span></span>
+            </div>
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:24px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="width:7px;height:7px;border-radius:50%;background:#5A6BC4;"></span><span style="font-size:12px;font-weight:700;color:#5A6BC4;letter-spacing:.02em;">조합 한 줄 — 세 카드 아래</span></div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:10px 12px;line-height:1.6;">{interp}</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="width:430px;display:flex;flex-direction:column;gap:12px;">
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">자리 라벨 <b style="color:#6E6A63;">지금 · 움직임 · 다음</b> 은 자리 이름이고, 세 자리 모두 같은 슬롯 <span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;">{position}</span> · <span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;">{cardName}</span> 을 씁니다 — 카드는 사실이라 자리가 뜻을 바꾸지 않습니다.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">정/역은 배지 두 상태입니다 — <span style="font-size:11.5px;font-weight:700;color:#5D5680;background:#F1EFF7;border:1px solid #CFC8E4;border-radius:999px;padding:2px 9px;">정방향</span> <span style="font-size:11.5px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:2px 9px;">역방향</span> · 색으로 좋고 나쁨을 말하지 않고 뜻은 카드 아래 슬롯이 맡습니다.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">조합 한 줄은 <span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;">{interp}</span> 한 자리뿐입니다 — 카드마다 해석 문단을 따로 두지 않습니다.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 5b 타로 궁합 2장 -->
+    <div id="5b" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;background:#A9647A;color:#FBFAF7;padding:3px 9px;border-radius:999px;">5b</span><span style="font-size:14px;color:#6E6A63;font-weight:500;">궁합 · 카드 2장 — 긴장 걸음은 A→B 자리 · 흐름 걸음은 B→A 자리</span></div>
+      <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:12px;font-weight:700;color:#8C877F;">긴장 — 카드 위치가 A→B</div>
+          <div style="width:430px;flex:none;min-height:520px;background:linear-gradient(#FAEDEF,rgba(250,237,239,0) 200px),#FBFAF7;border:1px solid #DED9D0;border-radius:34px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;color:#2B2A28;">
+            <div style="display:flex;gap:5px;"><span style="flex:1;height:3px;border-radius:99px;background:#A9647A;"></span><span style="flex:1;height:3px;border-radius:99px;background:#A9647A;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span></div>
+            <div style="font-size:20px;font-weight:600;line-height:1.45;letter-spacing:-0.02em;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:16px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:9px;padding:3px 9px;">{q_couple2}</span></div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 0;">
+              <span style="display:flex;flex-direction:column;align-items:center;gap:7px;"><span style="font-size:11.5px;font-weight:700;color:#8E4A61;">A</span><span style="width:118px;height:166px;border-radius:17px;background:#FFFFFF;border:1.5px solid #A9647A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 7px;text-align:center;">{position}</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:4px 7px;text-align:center;">{cardName}</span><span style="font-size:10.5px;font-weight:700;color:#5D5680;background:#F1EFF7;border:1px solid #CFC8E4;border-radius:999px;padding:2px 8px;">정방향</span></span></span>
+              <span style="font-size:20px;color:#C4A3AE;font-weight:600;">→</span>
+              <span style="display:flex;flex-direction:column;align-items:center;gap:7px;"><span style="font-size:11.5px;font-weight:700;color:#8C877F;">B</span><span style="width:118px;height:166px;border-radius:17px;background:#F6F4EF;border:1px dashed #DED9D0;display:flex;align-items:center;justify-content:center;padding:10px;"><span style="font-size:11px;color:#B9B3AA;text-align:center;line-height:1.5;">받는 자리<br>카드 없음</span></span></span>
+            </div>
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:24px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="width:7px;height:7px;border-radius:50%;background:#A9647A;"></span><span style="font-size:12px;font-weight:700;color:#8E4A61;letter-spacing:.02em;">신호 · 긴장</span></div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:10px 12px;line-height:1.6;">{tension}</div>
+              <div style="height:1px;background:#F0ECE5;"></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="width:7px;height:7px;border-radius:50%;background:#5A6BC4;"></span><span style="font-size:12px;font-weight:700;color:#5A6BC4;letter-spacing:.02em;">해석</span></div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:10px 12px;line-height:1.6;">{interp}</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:12px;font-weight:700;color:#8C877F;">흐름 — 카드 위치가 B→A</div>
+          <div style="width:430px;flex:none;min-height:520px;background:linear-gradient(#FAEDEF,rgba(250,237,239,0) 200px),#FBFAF7;border:1px solid #DED9D0;border-radius:34px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;color:#2B2A28;">
+            <div style="display:flex;gap:5px;"><span style="flex:1;height:3px;border-radius:99px;background:#A9647A;"></span><span style="flex:1;height:3px;border-radius:99px;background:#A9647A;"></span><span style="flex:1;height:3px;border-radius:99px;background:#A9647A;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span></div>
+            <div style="font-size:20px;font-weight:600;line-height:1.45;letter-spacing:-0.02em;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:16px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:9px;padding:3px 9px;">{q_couple3}</span></div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 0;">
+              <span style="display:flex;flex-direction:column;align-items:center;gap:7px;"><span style="font-size:11.5px;font-weight:700;color:#8C877F;">A</span><span style="width:118px;height:166px;border-radius:17px;background:#F6F4EF;border:1px dashed #DED9D0;display:flex;align-items:center;justify-content:center;padding:10px;"><span style="font-size:11px;color:#B9B3AA;text-align:center;line-height:1.5;">받는 자리<br>카드 없음</span></span></span>
+              <span style="font-size:20px;color:#C4A3AE;font-weight:600;">←</span>
+              <span style="display:flex;flex-direction:column;align-items:center;gap:7px;"><span style="font-size:11.5px;font-weight:700;color:#8E4A61;">B</span><span style="width:118px;height:166px;border-radius:17px;background:#FFFFFF;border:1.5px solid #A9647A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 7px;text-align:center;">{position}</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:4px 7px;text-align:center;">{cardName}</span><span style="font-size:10.5px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:2px 8px;">역방향</span></span></span>
+            </div>
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:24px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="width:7px;height:7px;border-radius:50%;background:#A9647A;"></span><span style="font-size:12px;font-weight:700;color:#8E4A61;letter-spacing:.02em;">신호 · 흐름</span></div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:10px 12px;line-height:1.6;">{flow_couple}</div>
+              <div style="height:1px;background:#F0ECE5;"></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="width:7px;height:7px;border-radius:50%;background:#5A6BC4;"></span><span style="font-size:12px;font-weight:700;color:#5A6BC4;letter-spacing:.02em;">해석</span></div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:10px 12px;line-height:1.6;">{interp}</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="width:430px;display:flex;flex-direction:column;gap:12px;">
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">두 걸음을 합쳐 카드는 2장입니다 — 걸음마다 한 장이고, 방향은 카드가 어느 자리에 놓이는지로만 보입니다.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">모양은 오늘 면과 같습니다 — <span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;">{position}</span> · <span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;">{cardName}</span> · 정/역 배지 · 아래 해석 한 줄.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 5c 대운 한 줄 -->
+    <div id="5c" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;background:#96835F;color:#FBFAF7;padding:3px 9px;border-radius:999px;">5c</span><span style="font-size:14px;color:#6E6A63;font-weight:500;">만세력 프레임 안 「지금 흐름」 한 줄 — 새 걸음 아님 · 걸음 ② 그대로</span></div>
+      <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:12px;font-weight:700;color:#8C877F;">① 방향이 하나 — 한 줄</div>
+          <div style="width:430px;flex:none;min-height:520px;background:linear-gradient(#F9E8D6,rgba(249,232,214,0) 200px),#FBFAF7;border:1px solid #DED9D0;border-radius:34px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;color:#2B2A28;">
+            <div style="display:flex;gap:5px;"><span style="flex:1;height:3px;border-radius:99px;background:#C9843F;"></span><span style="flex:1;height:3px;border-radius:99px;background:#C9843F;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span></div>
+            <div style="font-size:20px;font-weight:600;line-height:1.45;letter-spacing:-0.02em;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:16px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:9px;padding:3px 9px;">{q_almanac}</span></div>
+            <div style="display:flex;gap:8px;">
+              <span style="flex:1;min-width:0;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">年柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;text-align:center;">{pillar_y}</span></span>
+              <span style="flex:1;min-width:0;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">月柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;text-align:center;">{pillar_m}</span></span>
+              <span style="flex:1;min-width:0;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">日柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;text-align:center;">{pillar_d}</span></span>
+              <span style="flex:1;height:118px;border-radius:14px;background:#F6F4EF;border:1px dashed #DED9D0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#A6A199;">時柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#B9B3AA;text-align:center;line-height:1.5;">{pillar_h}<br>빈 자리</span></span>
+            </div>
+            <div style="background:#FFFFFF;border:1.5px solid #C9843F;border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:10px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;flex:none;">지금 흐름</span><span style="flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#B9B3AA;background:#F6F4EF;border:1px dashed #DED9D0;border-radius:9px;padding:7px 9px;text-align:center;">한 줄 자리 · 슬롯 이름 미정</span></div>
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:24px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="width:7px;height:7px;border-radius:50%;background:#5A6BC4;"></span><span style="font-size:12px;font-weight:700;color:#5A6BC4;letter-spacing:.02em;">해석</span></div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:10px 12px;line-height:1.6;">{interp}</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:12px;font-weight:700;color:#8C877F;">② 성별 미지 — 두 줄 + {precisionNote}</div>
+          <div style="width:430px;flex:none;min-height:520px;background:linear-gradient(#F9E8D6,rgba(249,232,214,0) 200px),#FBFAF7;border:1px solid #DED9D0;border-radius:34px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;color:#2B2A28;">
+            <div style="display:flex;gap:5px;"><span style="flex:1;height:3px;border-radius:99px;background:#C9843F;"></span><span style="flex:1;height:3px;border-radius:99px;background:#C9843F;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span></div>
+            <div style="font-size:20px;font-weight:600;line-height:1.45;letter-spacing:-0.02em;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:16px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:9px;padding:3px 9px;">{q_almanac}</span></div>
+            <div style="display:flex;gap:8px;">
+              <span style="flex:1;height:96px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">年柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 5px;text-align:center;">{pillar_y}</span></span>
+              <span style="flex:1;height:96px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">月柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 5px;text-align:center;">{pillar_m}</span></span>
+              <span style="flex:1;height:96px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">日柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 5px;text-align:center;">{pillar_d}</span></span>
+              <span style="flex:1;height:96px;border-radius:14px;background:#F6F4EF;border:1px dashed #DED9D0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#A6A199;">時柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#B9B3AA;text-align:center;">{pillar_h}</span></span>
+            </div>
+            <div style="background:#FFFFFF;border:1.5px solid #C9843F;border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:9px;">
+              <div style="display:flex;align-items:center;gap:9px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;flex:none;">지금 흐름</span><span style="font-size:10.5px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:2px 9px;flex:none;">방향 둘</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;font-weight:700;color:#A6A199;width:34px;flex:none;">순행</span><span style="flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#B9B3AA;background:#F6F4EF;border:1px dashed #DED9D0;border-radius:9px;padding:7px 9px;">한 줄 자리 · 이름 미정</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;font-weight:700;color:#A6A199;width:34px;flex:none;">역행</span><span style="flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#B9B3AA;background:#F6F4EF;border:1px dashed #DED9D0;border-radius:9px;padding:7px 9px;">한 줄 자리 · 이름 미정</span></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;background:#F6F4EF;border:1px solid #ECE8E1;border-radius:16px;padding:10px 13px;"><span style="font-size:11px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:2px 9px;flex:none;">partial</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;flex:1;min-width:0;">{precisionNote}</span></div>
+            <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:24px;padding:16px 20px;display:flex;flex-direction:column;gap:11px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="width:7px;height:7px;border-radius:50%;background:#5A6BC4;"></span><span style="font-size:12px;font-weight:700;color:#5A6BC4;letter-spacing:.02em;">해석</span></div>
+              <div style="font-family:ui-monospace,Menlo,monospace;font-size:13.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:9px 12px;line-height:1.6;">{interp}</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="width:430px;display:flex;flex-direction:column;gap:12px;">
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">대운은 걸음을 하나 더 세지 않습니다 — 만세력 걸음 ② 화면 안 기둥 아래 한 줄 자리입니다.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">성별을 모르면 방향이 둘이라 자리가 두 줄로 늘고 <span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;">{precisionNote}</span> 가 붙습니다 — 잠기지 않고, 고르라고 묻지도 않습니다.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">이 한 줄의 슬롯 이름은 아직 없습니다 — 자리만 그렸고 <a href="#5g">미지 목록</a>에 올렸습니다.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 5d 상대 보기 -->
+    <div id="5d" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;background:#A9647A;color:#FBFAF7;padding:3px 9px;border-radius:999px;">5d</span><span style="font-size:14px;color:#6E6A63;font-weight:500;">상대 보기 — 궁합 면 안 · 걸음 ① 끌림 앞 요약 카드 하나 · 액션 0</span></div>
+      <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:12px;font-weight:700;color:#8C877F;">걸음 ① 화면 위쪽 — 내 카드와 같은 모양</div>
+          <div style="width:430px;flex:none;min-height:520px;background:linear-gradient(#FAEDEF,rgba(250,237,239,0) 200px),#FBFAF7;border:1px solid #DED9D0;border-radius:34px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;color:#2B2A28;">
+            <div style="display:flex;gap:5px;"><span style="flex:1;height:3px;border-radius:99px;background:#A9647A;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span></div>
+            <div style="display:flex;gap:9px;">
+              <div style="flex:1;background:#FFFFFF;border:1px solid #ECE8E1;border-radius:22px;padding:16px 15px;display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;align-items:center;gap:7px;"><span style="width:7px;height:7px;border-radius:50%;background:#C9843F;"></span><span style="font-size:11.5px;font-weight:700;color:#96835F;">나</span></div>
+                <div style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:9px;padding:9px 10px;line-height:1.55;">{signal0}</div>
+              </div>
+              <div style="flex:1;background:#FFFFFF;border:1px solid #ECE8E1;border-radius:22px;padding:16px 15px;display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;align-items:center;gap:7px;"><span style="width:7px;height:7px;border-radius:50%;background:#A9647A;"></span><span style="font-size:11.5px;font-weight:700;color:#8E4A61;">상대</span></div>
+                <div style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#B9B3AA;background:#F6F4EF;border:1px dashed #DED9D0;border-radius:9px;padding:9px 10px;line-height:1.55;">같은 모양 한 자리<br>슬롯 이름 미정</div>
+              </div>
+            </div>
+            <div style="font-size:12px;color:#A6A199;line-height:1.6;">읽는 자리입니다 — 열기·바꾸기·상대 상세로 가는 버튼이 없습니다</div>
+            <div style="height:1px;background:#F0ECE5;"></div>
+            <div style="font-size:24px;font-weight:600;line-height:1.4;letter-spacing:-0.03em;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:18px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:4px 10px;">{q_couple1}</span></div>
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:10px 0;">
+              <span style="width:96px;height:96px;border-radius:22px;background:linear-gradient(160deg,#FFF6F8,#F6E3E8);border:1.5px solid #EFD2DA;display:flex;align-items:center;justify-content:center;"><span style="width:34px;height:34px;border-radius:9px;background:#FFFFFF;border:1.5px solid #A9647A;transform:rotate(45deg);"></span></span>
+            </div>
+            <button style="width:100%;min-height:56px;background:#A9647A;border:none;color:#fff;font-size:17px;font-weight:600;padding:17px;border-radius:20px;cursor:pointer;">굴리기</button>
+          </div>
+        </div>
+
+        <div style="width:430px;display:flex;flex-direction:column;gap:12px;">
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">새 면이 아니고 새 걸음도 아닙니다 — 궁합 걸음 ① 화면의 맨 위 두 칸입니다. 걸음 표시는 넷 그대로입니다.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">내 칸은 <span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;">{signal0}</span> 을 그대로 쓰고, 상대 칸은 같은 모양의 자리입니다 — 상대 쪽 슬롯 이름은 아직 없어 <a href="#5g">미지 목록</a>에 올렸습니다.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 5e 합류 배지 -->
+    <div id="5e" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;background:#A9647A;color:#FBFAF7;padding:3px 9px;border-radius:999px;">5e</span><span style="font-size:14px;color:#6E6A63;font-weight:500;">합류 걸음 ④ — {final} 뒤 {score} 밴드 배지 · 3상태</span></div>
+      <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:12px;font-weight:700;color:#8C877F;">맞물림</div>
+          <div style="width:382px;flex:none;background:#FFFFFF;border:1.5px solid #A9647A;border-radius:28px;padding:26px 22px;display:flex;flex-direction:column;gap:14px;">
+            <div style="font-size:12px;font-weight:700;color:#8E4A61;letter-spacing:.02em;">두 사람 · 한 문장</div>
+            <div style="font-family:ui-monospace,Menlo,monospace;font-size:14.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:12px;padding:18px 14px;line-height:1.85;">{final}</div>
+            <div style="display:flex;align-items:center;gap:9px;"><span style="font-size:13px;font-weight:700;color:#8E4A61;background:#FAEDEF;border:1.5px solid #A9647A;border-radius:999px;padding:6px 16px;">맞물림</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 9px;">{score}</span></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:12px;font-weight:700;color:#8C877F;">엇갈림</div>
+          <div style="width:382px;flex:none;background:#FFFFFF;border:1.5px solid #A9647A;border-radius:28px;padding:26px 22px;display:flex;flex-direction:column;gap:14px;">
+            <div style="font-size:12px;font-weight:700;color:#8E4A61;letter-spacing:.02em;">두 사람 · 한 문장</div>
+            <div style="font-family:ui-monospace,Menlo,monospace;font-size:14.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:12px;padding:18px 14px;line-height:1.85;">{final}</div>
+            <div style="display:flex;align-items:center;gap:9px;"><span style="font-size:13px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1.5px solid #DED9D0;border-radius:999px;padding:6px 16px;">엇갈림</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 9px;">{score}</span></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:12px;font-weight:700;color:#8C877F;">열림</div>
+          <div style="width:382px;flex:none;background:#FFFFFF;border:1.5px solid #A9647A;border-radius:28px;padding:26px 22px;display:flex;flex-direction:column;gap:14px;">
+            <div style="font-size:12px;font-weight:700;color:#8E4A61;letter-spacing:.02em;">두 사람 · 한 문장</div>
+            <div style="font-family:ui-monospace,Menlo,monospace;font-size:14.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:12px;padding:18px 14px;line-height:1.85;">{final}</div>
+            <div style="display:flex;align-items:center;gap:9px;"><span style="font-size:13px;font-weight:700;color:#96835F;background:#F7EBDA;border:1.5px solid #E4C79C;border-radius:999px;padding:6px 16px;">열림</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 9px;">{score}</span></div>
+          </div>
+        </div>
+
+      </div>
+      <div style="width:100%;max-width:980px;font-size:12px;color:#A6A199;line-height:1.6;">배지는 세 상태뿐입니다 — 숫자는 나오지 않고, <span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;">{score}</span> 는 밴드 문구 키만 채웁니다</div>
+    </div>
+
+    <!-- 5f 최종 리포트 면 -->
+    <div id="5f" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;background:#5A6BC4;color:#FBFAF7;padding:3px 9px;border-radius:999px;">5f</span><span style="font-size:14px;color:#6E6A63;font-weight:500;">B-3 최종 리포트 면 — 「내 리포트」에서 들어감 · 걸음 0 · 액션 0 · 도구 0</span></div>
+      <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:12px;font-weight:700;color:#8C877F;">오늘 리포트 — 층 여섯 + tarot · final</div>
+          <div style="width:430px;flex:none;background:#FBFAF7;border:1px solid #DED9D0;border-radius:34px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;color:#2B2A28;">
+            <div style="display:flex;align-items:center;gap:9px;"><span style="font-size:11.5px;font-weight:700;color:#5A6BC4;background:#EEF0FA;border:1px solid #D3D9F1;border-radius:999px;padding:3px 10px;">내 리포트</span><span style="flex:1;"></span><span style="font-size:11px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:2px 9px;">걸음 0</span></div>
+            <div style="font-size:22px;font-weight:600;letter-spacing:-0.03em;line-height:1.4;">최종 리포트</div>
+            <div style="font-size:12px;color:#A6A199;line-height:1.6;">위에서 아래로 층을 그대로 펼칩니다 — 접히는 곳도, 고르는 곳도 없습니다</div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;color:#5A6BC4;">input</span><span style="font-size:11px;color:#C4BFB6;">사용자가 준 것</span></div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;"><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{precisionNote}</span><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{fillLater}</span></div>
+              </div>
+              <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;color:#5A6BC4;">calendar</span><span style="font-size:11px;color:#C4BFB6;">사실</span></div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;"><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{pillar_y}</span><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{pillar_m}</span><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{pillar_d}</span><span style="background:#F6F4EF;border:1px dashed #DED9D0;border-radius:8px;padding:4px 8px;color:#B9B3AA;">{pillar_h}</span></div>
+              </div>
+              <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;color:#5A6BC4;">natal</span><span style="font-size:11px;color:#C4BFB6;">사실</span></div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;"><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{signal0}</span><span style="background:#F6F4EF;border:1px dashed #DED9D0;border-radius:8px;padding:4px 8px;color:#B9B3AA;">일간 · 십성 자리 · 이름 미정</span></div>
+              </div>
+              <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;color:#5A6BC4;">judgment</span><span style="font-size:11px;color:#C4BFB6;">판단</span></div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;"><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{revealed}</span></div>
+              </div>
+              <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;color:#5A6BC4;">flow</span><span style="font-size:11px;color:#C4BFB6;">운</span></div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;"><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{flow}</span><span style="background:#F6F4EF;border:1px dashed #DED9D0;border-radius:8px;padding:4px 8px;color:#B9B3AA;">지금 흐름 한 줄 · 이름 미정</span><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{precisionNote}</span></div>
+              </div>
+              <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;color:#5A6BC4;">today</span><span style="font-size:11px;color:#C4BFB6;">day-decides</span></div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;"><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{signal}</span><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{interp}</span></div>
+              </div>
+              <div style="background:#FFFFFF;border:1px dashed #D3CBEA;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;color:#7C74A8;">tarot</span><span style="font-size:11px;color:#C4BFB6;">있으면</span></div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;"><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{position}</span><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{cardName}</span><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{interp}</span></div>
+              </div>
+              <div style="background:#FFFFFF;border:1.5px solid #5A6BC4;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;color:#5A6BC4;">final</span><span style="font-size:11px;color:#C4BFB6;">한 문장</span></div>
+                <div style="font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:12px;line-height:1.75;">{final}</div>
+                <div style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 9px;align-self:flex-start;">{score}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:12px;font-weight:700;color:#8C877F;">궁합 리포트 — 같은 틀 · 두 사람 트레이스 + relation</div>
+          <div style="width:430px;flex:none;background:#FBFAF7;border:1px solid #DED9D0;border-radius:34px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;color:#2B2A28;">
+            <div style="display:flex;align-items:center;gap:9px;"><span style="font-size:11.5px;font-weight:700;color:#8E4A61;background:#FAEDEF;border:1px solid #EFD2DA;border-radius:999px;padding:3px 10px;">내 리포트</span><span style="flex:1;"></span><span style="font-size:11px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:2px 9px;">걸음 0</span></div>
+            <div style="font-size:22px;font-weight:600;letter-spacing:-0.03em;line-height:1.4;">최종 리포트 · 두 사람</div>
+            <div style="font-size:12px;color:#A6A199;line-height:1.6;">층 순서는 오늘 리포트와 같고, 트레이스가 둘이며 relation 한 층이 더 있습니다</div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;color:#5A6BC4;">input</span><span style="font-size:11px;color:#C4BFB6;">두 사람</span></div>
+                <div style="display:flex;gap:8px;">
+                  <span style="flex:1;display:flex;flex-direction:column;gap:6px;"><span style="font-size:11px;font-weight:700;color:#96835F;">나</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{precisionNote}</span></span>
+                  <span style="flex:1;display:flex;flex-direction:column;gap:6px;"><span style="font-size:11px;font-weight:700;color:#8E4A61;">상대</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{precisionNote}</span></span>
+                </div>
+              </div>
+              <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;color:#5A6BC4;">calendar</span><span style="font-size:11px;color:#C4BFB6;">두 사람</span></div>
+                <div style="display:flex;gap:8px;">
+                  <span style="flex:1;display:flex;flex-direction:column;gap:6px;"><span style="font-size:11px;font-weight:700;color:#96835F;">나</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;line-height:1.6;">{pillar_y} {pillar_m} {pillar_d} {pillar_h}</span></span>
+                  <span style="flex:1;display:flex;flex-direction:column;gap:6px;"><span style="font-size:11px;font-weight:700;color:#8E4A61;">상대</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;line-height:1.6;">{pillar_y} {pillar_m} {pillar_d} {pillar_h}</span></span>
+                </div>
+              </div>
+              <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;color:#5A6BC4;">natal</span><span style="font-size:11px;color:#C4BFB6;">두 사람</span></div>
+                <div style="display:flex;gap:8px;">
+                  <span style="flex:1;display:flex;flex-direction:column;gap:6px;"><span style="font-size:11px;font-weight:700;color:#96835F;">나</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{signal0}</span></span>
+                  <span style="flex:1;display:flex;flex-direction:column;gap:6px;"><span style="font-size:11px;font-weight:700;color:#8E4A61;">상대</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#B9B3AA;background:#F6F4EF;border:1px dashed #DED9D0;border-radius:8px;padding:4px 8px;">같은 자리 · 이름 미정</span></span>
+                </div>
+              </div>
+              <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;color:#5A6BC4;">judgment</span><span style="font-size:11px;color:#C4BFB6;">두 사람</span></div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;"><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{revealed}</span><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{revealed}</span></div>
+              </div>
+              <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;color:#5A6BC4;">flow</span><span style="font-size:11px;color:#C4BFB6;">두 사람</span></div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;"><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{flow}</span><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{flow}</span></div>
+              </div>
+              <div style="background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;color:#5A6BC4;">today</span><span style="font-size:11px;color:#C4BFB6;">두 사람</span></div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;"><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{signal}</span><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{signal}</span></div>
+              </div>
+              <div style="background:#FFFFFF;border:1.5px solid #A9647A;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;color:#8E4A61;">relation</span><span style="font-size:11px;color:#C4BFB6;">judgePair 에서만</span></div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;"><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{attract}</span><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{tension}</span><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{flow_couple}</span><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{understand}</span></div>
+              </div>
+              <div style="background:#FFFFFF;border:1px dashed #D3CBEA;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;color:#7C74A8;">tarot</span><span style="font-size:11px;color:#C4BFB6;">있으면 · 카드 2장</span></div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;"><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{position}</span><span style="background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 8px;">{cardName}</span></div>
+              </div>
+              <div style="background:#FFFFFF;border:1.5px solid #5A6BC4;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;color:#5A6BC4;">final</span><span style="font-size:11px;color:#C4BFB6;">한 문장 · 한 문단</span></div>
+                <div style="font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:12px;line-height:1.75;">{final}</div>
+                <div style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:12px;line-height:1.75;">{story}</div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;font-weight:700;color:#8E4A61;background:#FAEDEF;border:1.5px solid #A9647A;border-radius:999px;padding:5px 13px;">맞물림</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:8px;padding:4px 9px;">{score}</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="width:430px;display:flex;flex-direction:column;gap:12px;">
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">섹션 머리는 Trace 카드의 층 이름 그대로입니다 — <span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#5A6BC4;">input · calendar · natal · judgment · flow · today</span> 그리고 있으면 <span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;">tarot</span> · <span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#5A6BC4;">final</span> · 궁합이면 <span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#8E4A61;">relation</span>.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">읽는 면입니다 — 걸음 표시가 없고, 도구도 다시 등장하지 않고, 버튼이 하나도 없습니다.</div>
+          <div style="background:#FBFAF7;border:1px solid #DED9D0;border-radius:24px;padding:18px 20px;font-size:13px;color:#6E6A63;line-height:1.75;">본문은 전부 슬롯 자리입니다 — 문장은 0이고, 층마다 어느 슬롯이 오는지만 표시했습니다.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 5g 대조표 행 · 미지 -->
+    <div id="5g" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;background:#2B2A28;color:#FBFAF7;padding:3px 9px;border-radius:999px;">5g</span><span style="font-size:14px;color:#6E6A63;font-weight:500;">3판 대조표에 붙일 행 · 미지 목록 — 새 슬롯 0</span></div>
+      <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;">
+
+        <div style="width:520px;background:#FBFAF7;border:1px solid #DED9D0;border-radius:28px;padding:22px 24px;display:flex;flex-direction:column;gap:14px;">
+          <div style="font-size:13px;font-weight:700;color:#6E6A63;">대조표에 붙일 행 — <a href="#KT">3판 대조표</a> 안</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#ECE8E1;border:1px solid #ECE8E1;border-radius:14px;overflow:hidden;">
+            <div style="background:#F6F4EF;padding:11px 13px;font-size:12px;font-weight:700;color:#6E6A63;">행</div>
+            <div style="background:#F6F4EF;padding:11px 13px;font-size:12px;font-weight:700;color:#6E6A63;">쓰는 슬롯(추가 0)</div>
+            <div style="background:#FFFFFF;padding:12px 13px;font-size:12.5px;color:#2B2A28;line-height:1.6;">10 타로 자리 — 오늘 3장(지금·움직임·다음) · 궁합 2장(A→B · B→A)</div>
+            <div style="background:#FFFFFF;padding:12px 13px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#5D5680;line-height:1.8;">{position} {cardName} {interp} · {q3} {q_couple2} {q_couple3}</div>
+            <div style="background:#FFFFFF;padding:12px 13px;font-size:12.5px;color:#2B2A28;line-height:1.6;">11 대운 한 줄 — 만세력 걸음 ② 안 · 방향 둘이면 두 줄</div>
+            <div style="background:#FFFFFF;padding:12px 13px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#5D5680;line-height:1.8;">{pillar_y} {pillar_m} {pillar_d} {pillar_h} · {precisionNote} {interp}</div>
+            <div style="background:#FFFFFF;padding:12px 13px;font-size:12.5px;color:#2B2A28;line-height:1.6;">12 상대 보기 — 궁합 걸음 ① 앞 요약 카드 · 액션 0</div>
+            <div style="background:#FFFFFF;padding:12px 13px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#5D5680;line-height:1.8;">{signal0} · {q_couple1}</div>
+            <div style="background:#FFFFFF;padding:12px 13px;font-size:12.5px;color:#2B2A28;line-height:1.6;">13 합류 배지 — 맞물림 / 엇갈림 / 열림 3상태</div>
+            <div style="background:#FFFFFF;padding:12px 13px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#5D5680;line-height:1.8;">{final} {score}</div>
+            <div style="background:#FFFFFF;padding:12px 13px;font-size:12.5px;color:#2B2A28;line-height:1.6;">14 최종 리포트 면 — 층 순서대로 · 걸음 0 · 액션 0 · 도구 0</div>
+            <div style="background:#FFFFFF;padding:12px 13px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#5D5680;line-height:1.8;">{precisionNote} {fillLater} {pillar_*} {signal0} {revealed} {flow} {signal} {interp} {position} {cardName} {final} {score} · 궁합 {attract} {tension} {flow_couple} {understand} {story}</div>
+          </div>
+          <div style="font-size:12px;color:#A6A199;line-height:1.6;">다섯 행 모두 <b style="color:#6E6A63;">슬롯 추가 0</b> 입니다 — 43개 안에서만 씁니다. 걸음 수도 그대로입니다(오늘 4 · 궁합 4 · 보드 3).</div>
+        </div>
+
+        <div style="width:520px;background:#FBFAF7;border:1px solid #DED9D0;border-radius:28px;padding:22px 24px;display:flex;flex-direction:column;gap:14px;">
+          <div style="font-size:13px;font-weight:700;color:#6E6A63;">미지 — 그리다 결정이 필요했던 것</div>
+          <div style="display:flex;flex-direction:column;gap:11px;font-size:13px;color:#6E6A63;line-height:1.7;">
+            <div style="display:flex;gap:9px;"><span style="font-size:11px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:2px 9px;flex:none;height:fit-content;">1</span><span>카드 한 장의 <b style="color:#6E6A63;">뜻</b> 자리 — Trace 카드에 <span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;">meaningKey</span> 는 있는데 슬롯 43에는 이름이 없습니다. 자리만 비워 두었습니다.</span></div>
+            <div style="display:flex;gap:9px;"><span style="font-size:11px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:2px 9px;flex:none;height:fit-content;">2</span><span><b style="color:#6E6A63;">「지금 흐름」 한 줄</b> — <span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;">flow.daeun</span> 을 읽는 슬롯 이름이 없습니다. 이름은 그쪽에서 정해 주세요.</span></div>
+            <div style="display:flex;gap:9px;"><span style="font-size:11px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:2px 9px;flex:none;height:fit-content;">3</span><span><b style="color:#6E6A63;">상대 쪽 첫 신호</b> — 내 <span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;">{signal0}</span> 의 상대 판이 슬롯에 없습니다. 같은 슬롯을 두 번 쓰는지, 이름을 새로 두는지 미결입니다.</span></div>
+            <div style="display:flex;gap:9px;"><span style="font-size:11px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:2px 9px;flex:none;height:fit-content;">4</span><span>리포트 <span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#5A6BC4;">natal</span> 층의 일간·십성 표시 — 화면에 쓸 슬롯이 없어 자리만 두었습니다.</span></div>
+            <div style="display:flex;gap:9px;"><span style="font-size:11px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:2px 9px;flex:none;height:fit-content;">5</span><span>궁합 리포트에서 두 사람의 층을 <b style="color:#6E6A63;">나란히</b> 두었습니다 — 사람별로 접어 나누는 안은 그리지 않았습니다.</span></div>
+            <div style="display:flex;gap:9px;"><span style="font-size:11px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:2px 9px;flex:none;height:fit-content;">6</span><span>합류 배지 세 이름(맞물림 · 엇갈림 · 열림)이 <span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;">{score}</span> 밴드 셋과 1:1로 붙는지 확인이 필요합니다.</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
 
 <section id="turn-4" style="padding:56px 64px 40px;min-width:max-content;">
   <div style="margin-bottom:36px;max-width:980px;">
@@ -265,9 +1140,9 @@
             <div style="display:flex;gap:5px;"><span style="flex:1;height:3px;border-radius:99px;background:#C9843F;"></span><span style="flex:1;height:3px;border-radius:99px;background:#C9843F;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span><span style="flex:1;height:3px;border-radius:99px;background:#E4DFD6;"></span></div>
             <div style="font-size:20px;font-weight:600;line-height:1.45;letter-spacing:-0.02em;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:16px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:9px;padding:3px 9px;">{q_almanac}</span></div>
             <div style="display:flex;gap:8px;">
-              <span style="flex:1;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">年柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;text-align:center;">{pillar_y}</span></span>
-              <span style="flex:1;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">月柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;text-align:center;">{pillar_m}</span></span>
-              <span style="flex:1;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">日柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;text-align:center;">{pillar_d}</span></span>
+              <span style="flex:1;min-width:0;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">年柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;text-align:center;">{pillar_y}</span></span>
+              <span style="flex:1;min-width:0;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">月柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;text-align:center;">{pillar_m}</span></span>
+              <span style="flex:1;min-width:0;height:118px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#FBEEDC);border:1.5px solid #C9843F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#8A5A34;">日柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;text-align:center;">{pillar_d}</span></span>
               <span style="flex:1;height:118px;border-radius:14px;background:#F6F4EF;border:1px dashed #DED9D0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;"><span style="font-size:11.5px;font-weight:700;color:#A6A199;">時柱</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#B9B3AA;text-align:center;line-height:1.5;">{pillar_h}<br>빈 자리</span></span>
             </div>
             <div style="display:flex;align-items:center;gap:8px;background:#F6F4EF;border:1px solid #ECE8E1;border-radius:16px;padding:10px 13px;"><span style="font-size:11px;font-weight:700;color:#8C877F;background:#F1EEE8;border:1px solid #DED9D0;border-radius:999px;padding:2px 9px;flex:none;">partial</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7C74A8;flex:1;min-width:0;">{precisionNote}</span></div>

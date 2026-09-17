@@ -88,6 +88,24 @@ export const BOARD_ROUTE = Object.freeze({
   /* ⚠️`PR`(「결과 · precision: partial」)은 보드 배지가 아니라 **IN 보드 안 폰 캡션의 id** 다(`<div … id="PR">` · 1705 줄) —
    *   첫 판 대응이 보드로 적었고 이 자가 「컴프에 없는 보드」로 물었다 ⇒ IN 의 한 상태로 센다. */
   'turn-1:IN': R('#/today', '8b · 8c · 8d · 8e · 4b · 1d', 'G', '제목 「입력 — 모름은 정식 상태」 · `{fillLater}` · v1 진입 폼·온보딩 + 결과 정밀도 부분(캡션 `PR`)'),
+
+  /* ══ `0256` 재임포트로 온 두 턴(2026-09-17) ═══════════════════════════════
+   * ★★**행은 새 정본에서 다시 뽑았다**(`0255` 뒤 감독 조건 ⓐ) — 잘린 pull 의 기억으로 안 쓴다.
+   *   제목·폰·슬롯은 `boardsOf(live-Lumi-v2.dc.html)` 실측이다(보드 40 · 폰 71 · 걸음 44/44 · 리포트 12/12). */
+  /* turn-6 = RC16-B3 회신(리포트 면 + 대운 한 줄) */
+  'turn-6:6a': R('#/report', '6h · 6g · 1e', 'V', '09장 §2-d 리포트 12 층 · v1 `resolve()` 에 `case \'report\'` 가 있다 — 층 전부(`{r_*}` 12)를 든 full 판'),
+  'turn-6:6b': R('#/report', '6h · 6g · 1e', 'V', '〃 partial — 시주 없음 · 판단 모르겠음 · 타로 없음이 **섹션째 사라지는** 상태(09장 규약 7 과 같은 꼴)'),
+  'turn-6:6c': R('#/report', '6h · 6g · 1e', 'V', '〃 궁합 리포트 — `{r_relation}` 이 사는 판(09장 §2-d 「궁합 리포트에만」)'),
+  'turn-6:6d': R(null, null, 'G', '오늘 면 ② **도구 걸음** 안의 `{daeun}` 한 줄 — v1 에 도구 걸음이 없다(4b~4d 와 같은 통 · 새 화면)'),
+  'turn-6:6e': TABLE('층 12 · 상태 규칙 표 — 폰 0'),
+  /* turn-5 = 그 앞 판(로컬 정본에 아예 없던 턴) */
+  'turn-5:5a': R('#/today', '1d', 'V', '09장 §1 오늘 면 **걸음 ③ 타로** — v1 은 결과 한 장에 타로가 들어간다(`{cardName}`·`{position}`)'),
+  'turn-5:5b': R('#/couple', '3a · 3c · 3b', 'V', '09장 §1 궁합 면 걸음 ②③ 의 카드 2장(`{tension}`·`{flow_couple}` · 방향 A→B / B→A)'),
+  'turn-5:5c': R(null, null, 'G', '만세력 프레임 안 「지금 흐름」 한 줄 — 도구 걸음 안이라 v1 에 자리가 없다(6d 와 같은 통)'),
+  'turn-5:5d': R('#/curious', '6f', 'V', '`{signal0}` **상대 보기** — 09장 §2-b 가 「그 사람, 궁금해」를 궁합 면 **안**으로 적었다 · v1 은 별도 라우트'),
+  'turn-5:5e': TABLE('합류 걸음 ④ 배지 상태 3 — 폰 0(컴포넌트 상태)'),
+  'turn-5:5f': R('#/report', '6h · 6g · 1e', 'G', '제목 「B-3 최종 리포트 면 — 「내 리포트」에서 들어감 · 걸음 0」 — 걸음 슬롯을 **다시 보여 주는** 면이라 리포트 라우트로 본다'),
+  'turn-5:5g': TABLE('3판 대조표에 붙일 행 · 미지 목록 — 폰 0'),
   'turn-2:C1': COUPLE, 'turn-2:C2': COUPLE, 'turn-2:C3': COUPLE, 'turn-2:C4': COUPLE,
   'turn-2:FC': R('#/couple', '3a · 3c · 3b', 'V', '09장 §1 ★ 면은 파라미터 — 같은 걸음에 질문만 갈린다'),
   'turn-2:BD': R('#/board', '3d', 'G', '제목 「보드 n인 · 질문 3」 · v1 모임 보드'),
@@ -116,6 +134,20 @@ export function v1Routes(src = readFileSync(join(ROOT, 'web/app.js'), 'utf8')) {
 
 const slotsIn = (s) => String(s || '').split('/').map((x) => x.trim()).filter((x) => /^\{.+\}$/.test(x));
 
+/**
+ * ★★**글로브를 이름으로 편다**(2026-09-17 · `0256` 재임포트가 드러냈다).
+ *   `0198-cell-map` 은 리포트 셀의 슬롯을 **`{r_*}` 한 글자**로 적는다(규칙 `d-report`). 컴프는 **열두 이름**을 쓴다
+ *   (`{r_head}`…`{r_pin}` = 09장 §2-d 가 세운 그 열둘). ⇒ 글자로만 대면 **영영 안 맞는다**:
+ *   재임포트로 `{r_*}` 가 **0/12 → 12/12** 가 됐는데도 그 셀 795 가 「컴프에 자리 없음」에 그대로 남았다.
+ *   ★**자가 틀린 것이지 컴프가 틀린 것이 아니다.** ⛔손 목록 0 — **장에서 이름을 읽어** 편다(장이 움직이면 따라 움직인다).
+ *   ⚠️`0253-comp-binding.test` 는 이 결함을 **못 봤다** — 통 넷의 **합**은 맞고 **갈래**만 틀렸기 때문이다(합만 닫는 검사의 한계).
+ */
+export function expandGlob(slot, reportSlots) {
+  if (slot !== '{r_*}') return [slot];
+  if (!reportSlots.length) die('`{r_*}` 를 펼 이름을 09장 §2-d 에서 못 읽었다');
+  return reportSlots;
+}
+
 export function measure(html = readFileSync(join(ROOT, COMP), 'utf8')) {
   const bs = boardsOf(html);
   const unmapped = bs.filter((b) => !(b.key in BOARD_ROUTE)).map((b) => `${b.key} 「${b.title.slice(0, 30)}」`);
@@ -141,7 +173,8 @@ export function measure(html = readFileSync(join(ROOT, COMP), 'utf8')) {
   const byRoute = {};
   const noBoardBySlot = {};
   for (const c of inScope) {
-    const ss = slotsIn(c.slot);
+    /* ★글로브(`{r_*}`)는 **09장 §2-d 의 이름 열둘**로 편다 — 글자로만 대면 컴프가 그 열둘을 다 그려도 「자리 없음」에 남는다. */
+    const ss = slotsIn(c.slot).flatMap((s) => expandGlob(s, reportSlots));
     if (!ss.length) { bucket.noSlot += 1; continue; }
     const hold = screens.filter((b) => ss.some((s) => b.slots.includes(s)));
     if (!hold.length) { bucket.noBoard += 1; for (const s of ss) noBoardBySlot[s] = (noBoardBySlot[s] || 0) + 1; continue; }
