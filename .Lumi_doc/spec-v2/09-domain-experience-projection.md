@@ -136,7 +136,7 @@ instrument = pick(today.favor.band, today.context, dayIndex(when))
 - ★**도구 id 넷**(`0213 §3` — 09장에 없어 자가 자리값을 썼다 · 여기가 정본): **`dice`**(주사위) · **`pendulum`**(펜듈럼) · **`crystal`**(수정구) · **`almanac`**(만세력). `plan.instrument.id` 와 `{q_*}` 슬롯 이름이 이 넷을 쓴다(`{q_pend}`·`{q_crystal}`·`{q_almanac}` 은 기존 이름 유지 · 주사위 질문은 `{q1..3}` 안).
 - 후보표(의미 → 도구): `flow.day` 가 이동·변화 신호(favor 절대값 ≥ 2) → **주사위** · `today.favor.band` 가 「조심/순조」 경계(값 ±1) → **펜듈럼**(예/아니오가 뜻이 있는 날) · `today.context` 에 `daeun`/`year` 가 `day` 와 부호 반대(0193: 36.9%) → **수정구**(「숨은 신호」가 실제로 있는 날) · 첫 방문·`input.confidence.birthTime = unknown` → **만세력**(신뢰 장치 + 時柱 빈 자리 보여 주기).
 - 후보가 둘 이상이면 **rotation**: `dayIndex(when) mod 후보수` — 날짜 결정론 · 같은 날 같은 도구 · 시드 아님(제5조 · 5-c 규칙 2).
-- `plan.instrument.why = { candidates[], rule, picked }` → 트레이스 밖 `plan` 에 남는다(11장 §6 · 액션 상태는 10장).
+- `plan.instrument.why = { candidates[], rule, picked }` → 트레이스 밖 `plan` 에 남는다(★**10장 §7** — `plan` 의 그릇·저장 자리·수명은 거기다 · 액션 상태는 10장 §1~§3 · ⚠️옛 포인터 「11장 §6」은 **틀렸다**: 그 절 제목은 「미지·안 만드는 것」이고 `plan` 을 정의하지 않는다 · `0259`).
 - P0 = 주사위·타로만이면 후보표는 「주사위」 하나 — **그래도 `why` 는 남는다**(빈 후보표가 아니라 「P0 라서 하나」).
 
 ## 4. 보드 순위 (점수 2급 · 15장)
