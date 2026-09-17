@@ -72,4 +72,9 @@ test('CB4 ★09장 슬롯만 센다 — 걸음 슬롯 44 · 리포트 슬롯 12(
   assert.equal(M.stepSlots, 44);
   assert.equal(M.reportSlots, 12);
   assert.equal(M.stepPresent.length + M.stepMissing.length, M.stepSlots);
+  /* ★★상수 ⑨(`0257 §6-b`) — **합만 닫으면 통이 뒤바뀌어도 초록이다.** 위 한 줄은 두 통의 합만 본다:
+   *   `stepPresent` 에 있어야 할 것이 `stepMissing` 으로 넘어가도 합은 그대로 44 다.
+   *   ⇒ **통마다 닫는다** — 없는 것은 이름으로, 있는 것은 수로. (같은 병이 `CB3` 에서 795 셀을 숨겼다.) */
+  assert.deepEqual(M.stepMissing, [], `★컴프에 자리가 없는 걸음 슬롯이 생겼다 — ${M.stepMissing.join(' · ')}`);
+  assert.equal(M.stepPresent.length, 44, '★걸음 슬롯이 전부 컴프에 앉지 않는다');
 });

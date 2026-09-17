@@ -18,6 +18,17 @@ test('T1 ★모르는 모양이면 던진다 · null 은 센다 · 항등이 깨
   assert.throws(() => checkShape({ count: 3, total: 8, detail: { yong: 1, heeCount: 1, giCount: 0 } }), /yong \+ heeCount/);
   assert.equal(checkShape({ count: 2, total: 8, detail: { yong: 1, heeCount: 1, giCount: 0 } }), true);
   assert.equal(M.present + M.nullish, M.pairs);
+  /* ★★상수 ⑨(`0257 §6-b`) — **합만 닫으면 통이 뒤바뀌어도 초록이다.** null 판 하나가 `present` 로
+   *   새고 선 판 하나가 `nullish` 로 가도 합은 그대로 `pairs` 다.
+   *   ⇒ **다른 경로로 다시 센다**: `dist` 는 ⛔`checkShape` 가 참인 판에서만 채워지므로
+   *     **축별 분포의 합**이 곧 「통에 제대로 담긴 선 판의 수」다. null 이 섞이면 이 수가 어긋난다.
+   *   ⚠️앞 회차(`0256 §15` 전수)는 이 자리를 「T2·T3 가 문다」로 적었는데 **틀렸다** —
+   *     그 둘은 `distinct`·`bToA` 원인이라 **다른 축**이고, 이 두 통은 아무도 안 물고 있었다. */
+  for (const k of Object.keys(AXES)) {
+    const inBuckets = Object.values(M.dist[k]).reduce((a, b) => a + b, 0);
+    assert.equal(inBuckets, M.present, `★\`${k}\` 축 분포의 합 ${inBuckets} 이 선 판 ${M.present} 과 다르다 — 통이 샌다`);
+  }
+  assert.ok(M.present > 0 && M.nullish > 0, '★한 통이 0 이면 이 갈래가 공허하다');
 });
 
 test('T2 ★★축마다 **있는 값을 센다** — 경계 0 · 쌍은 각 축보다 잘게 가른다', () => {

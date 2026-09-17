@@ -11,14 +11,17 @@ import { inventory, TOOLS, KINDS, REQUIRES_BLINDSPOT, UNDECLARED_MAX, FLIPPED_MA
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
-test('베이스라인 — 분모 29 · 선언 15 · 미선언 14 · 뒤집힘 1', () => {
+test('베이스라인 — 분모 30 · 선언 16 · 미선언 14 · 뒤집힘 1', () => {
   const rows = inventory();
   const req = rows.filter((r) => REQUIRES_BLINDSPOT.includes(r.kind));
   // +1 = tools/lead-sim.mjs(2026-08-09 · 만들면서 한계를 출력에 적음)
   // +1 = .claude/skills/lumi-qa/token-role-lint.mjs(2026-08-10 · 헤더에 "안 보는 것" 4항 선언)
   // +1 = tools/verify-w3-lead.mjs(2026-08-10 R1 W3 C3 · 실렌더 하네스 — 한계를 출력 말미에 찍는다)
-  assert.equal(req.length, 29);
-  assert.equal(req.filter((r) => r.선언).length, 15);
+  // +1 = tools/measure/0257-sum-locks.mjs(2026-09-17 `0257 §6-b` · 상수 ⑨ 전수 —
+  //      ★한계를 `LIMITS` 한 상수에서 **헤더와 출력 양쪽**으로 낸다(일회성검증의 검문소는 출력이다).
+  //      ⛔미선언 상한 14 는 **안 밀렸다** — 새 자는 선언 쪽으로 들어갔다.
+  assert.equal(req.length, 30);
+  assert.equal(req.filter((r) => r.선언).length, 16);
   assert.equal(req.filter((r) => !r.선언).length, UNDECLARED_MAX);
   assert.equal(rows.filter((r) => r.뒤집힘).length, FLIPPED_MAX);
 });

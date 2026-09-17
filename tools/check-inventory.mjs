@@ -90,6 +90,7 @@ export const TOOLS = [
   ['tools/etag-clock.mjs', '일회성검증'],
   ['tools/lead-sim.mjs', '일회성검증'],  // ★ 만들면서 한계를 **출력에** 적었다(BLINDSPOT_PLACE 규칙 적용)
   ['tools/verify-w3-lead.mjs', '일회성검증'],  // R1 W3 실렌더 — 한계를 **출력 말미에** 찍는다(같은 규칙)
+  ['tools/measure/0257-sum-locks.mjs', '일회성검증'],  // 상수 ⑨ 전수 — 한계를 `LIMITS` 한 상수에서 헤더·출력 양쪽으로
   ['tools/parity-capture.mjs', '생성기'],
   ['tools/handoff.mjs', '생성기'],
   ['tools/comp-block-manifest.mjs', '소스데이터'],
