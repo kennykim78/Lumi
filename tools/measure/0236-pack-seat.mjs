@@ -16,15 +16,19 @@
  *
  * ⛔**코드가 만든 문구 0** · ⛔**한 글자도 안 고친다**(오탈자로 보여도 **값으로 묻는다**).
  *
- * 실행: node tools/measure/0236-pack-seat.mjs [--check]
+ * 실행: node tools/measure/0236-pack-seat.mjs [--write --out=<빈 디렉터리>]
+ *   ⛔**무인자 실행은 「기준 없음」이다**(`0259 §6-d` 2) — 디스크를 **검사하지 않고** 종료 **2**.
+ *   ★디스크 주인은 `content/ko/_v2/` 를 쥔 `0253-pack-seat` 하나다 — 이 자는 **자기 산출의 결정론**만 든다.
+ *   ★쓰려면 **빈 자리**를 받아야 한다(`--out` 이 주인 자리와 겹치면 거절된다).
  */
-import { writeFileSync, mkdirSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildSkeleton as build0230, DIR } from './0230-pack-skeleton.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
 import { copy } from './0236-order-copy.mjs';
 import { markupIn } from './0222-order-copy.mjs';
 import { isMain } from '../_is-main.mjs';
+import { writeOrExit, noBasisOrContinue } from '../_pack-write-gate.mjs';
 
 export { DIR };
 
@@ -97,23 +101,11 @@ if (isMain(import.meta.url)) {
   const r = buildSeated();
   const say = (k, v) => console.log(`${String(k).padEnd(30)} ${v}`);
 
-  if (process.argv.includes('--check')) {
-    const bad = [];
-    for (const f of r.files) {
-      const p = join(DIR, f.path);
-      if (!existsSync(p)) bad.push(`없다: ${f.path}`);
-      else if (readFileSync(p, 'utf8') !== f.body) bad.push(`다르다: ${f.path}`);
-    }
-    const onDisk = existsSync(DIR) ? readdirSync(DIR) : [];
-    for (const p of onDisk) if (!r.files.some((f) => f.path === p)) bad.push(`뼈대에 없는 파일: ${p}`);
-    console.log(`0236 seat --check · 파일 ${r.files.length} · 디스크 ${onDisk.length} · 어긋남 ${bad.length}`);
-    if (bad.length) console.log(bad.map((b) => `  - ${b}`).join('\n'));
-    process.exit(bad.length ? 1 : 0);
-  }
+  /* ★★**기준 없음**(`0259 §6-d` 2) — 이 자는 주인의 디스크를 **검사하지 않는다**. 한 줄 + 종료 2. */
+  noBasisOrContinue('0236-pack-seat');
 
-  if (existsSync(DIR)) rmSync(DIR, { recursive: true, force: true });
-  mkdirSync(DIR, { recursive: true });
-  for (const f of r.files) writeFileSync(join(DIR, f.path), f.body, 'utf8');
+  /* ★자리를 받아야 쓴다(`0259 §6-d`) — 주인 자리와 겹치면 거절 · **빈 자리**만 받으므로 `rmSync` 가 없어졌다. */
+  const outDir = writeOrExit({ self: '0236-pack-seat', files: r.files });
 
   console.log('');
   say('★움직인 자리', `${r.moved.length}  (같아서 안 움직인 것 ${r.same.length})`);
@@ -123,7 +115,7 @@ if (isMain(import.meta.url)) {
   say('  빈 자리가 걸음뿐인가', r.keys - r.filled === r.byFile.get('step.json') ? '**그렇다**' : '⛔아니다');
   say('★타로 뜻 자리', `${r.meaningFilled} / ${r.live} ${r.meaningFilled === r.live ? '**전부 값**' : '⛔빈 자리 있다'}`);
   say('★항등', `${r.keys} = 값 ${r.filled} + 빈 ${r.keys - r.filled} → ${r.filled + (r.keys - r.filled) === r.keys ? '닫힌다' : '⛔안 닫힌다'}`);
-  say('산출', 'content/ko/_v2/');
+  say('산출', outDir);
   console.log('');
   console.log('PASS');
 }

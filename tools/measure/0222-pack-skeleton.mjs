@@ -8,15 +8,19 @@
  *
  * ⛔새 문장 0 — §2-a 의 넷은 **감독이 쓴 것**이고 이 자는 파싱만 한다.
  *
- * 실행: node tools/measure/0222-pack-skeleton.mjs [--check]
+ * 실행: node tools/measure/0222-pack-skeleton.mjs [--write --out=<빈 디렉터리>]
+ *   ⛔**무인자 실행은 「기준 없음」이다**(`0259 §6-d` 2) — 디스크를 **검사하지 않고** 종료 **2**.
+ *   ★디스크 주인은 `content/ko/_v2/` 를 쥔 `0253-pack-seat` 하나다 — 이 자는 **자기 산출의 결정론**만 든다.
+ *   ★쓰려면 **빈 자리**를 받아야 한다(`--out` 이 주인 자리와 겹치면 거절된다).
  */
-import { writeFileSync, mkdirSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { FAVOR_BANDS } from '../../engine/yongshin.js';
 import { buildSkeleton as build0220, DIR } from './0220-pack-skeleton.mjs';
 import { namesFromTrace } from './0220-pack-skeleton.mjs';
 import { markdownFixes, markupIn } from './0222-order-copy.mjs';
 import { isMain } from '../_is-main.mjs';
+import { writeOrExit, noBasisOrContinue } from '../_pack-write-gate.mjs';
 
 export { DIR };
 
@@ -67,23 +71,11 @@ if (isMain(import.meta.url)) {
   const { files, keys, filled, fixes } = buildSkeleton(stage);
   const say = (k, v) => console.log(`${String(k).padEnd(26)} ${v}`);
 
-  if (process.argv.includes('--check')) {
-    const bad = [];
-    for (const f of files) {
-      const p = join(DIR, f.path);
-      if (!existsSync(p)) bad.push(`없다: ${f.path}`);
-      else if (readFileSync(p, 'utf8') !== f.body) bad.push(`다르다: ${f.path}`);
-    }
-    const onDisk = existsSync(DIR) ? readdirSync(DIR) : [];
-    for (const p of onDisk) if (!files.some((f) => f.path === p)) bad.push(`뼈대에 없는 파일: ${p}`);
-    console.log(`skeleton --check(stage=${stage}) · 파일 ${files.length} · 디스크 ${onDisk.length} · 어긋남 ${bad.length}`);
-    if (bad.length) console.log(bad.map((b) => `  - ${b}`).join('\n'));
-    process.exit(bad.length ? 1 : 0);
-  }
+  /* ★★**기준 없음**(`0259 §6-d` 2) — 이 자는 주인의 디스크를 **검사하지 않는다**. 한 줄 + 종료 2. */
+  noBasisOrContinue('0222-pack-skeleton');
 
-  if (existsSync(DIR)) rmSync(DIR, { recursive: true, force: true });
-  mkdirSync(DIR, { recursive: true });
-  for (const f of files) writeFileSync(join(DIR, f.path), f.body, 'utf8');
+  /* ★자리를 받아야 쓴다(`0259 §6-d`) — 주인 자리와 겹치면 거절 · **빈 자리**만 받으므로 `rmSync` 가 없어졌다. */
+  const outDir = writeOrExit({ self: '0222-pack-skeleton', files: files });
   const report = JSON.parse(files.find((f) => f.path === 'report.json').body);
   say('걸음', stage);
   say('키', keys);
@@ -92,5 +84,5 @@ if (isMain(import.meta.url)) {
   say('★값이 든 자리', filled);
   say('덮어쓴 자리', `${fixes.size} — ${[...fixes.keys()].join(' · ')}`);
   say('★팩 값에 서식 남음', markupIn(report).length);
-  say('산출', 'content/ko/_v2/');
+  say('산출', outDir);
 }

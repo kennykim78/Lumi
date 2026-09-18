@@ -15,9 +15,12 @@
  *
  * ⚠️안 보는 것: 문장 품질 · vi · `contract`(이 디렉터리를 아직 안 본다 · 13장 §6-1).
  *
- * 실행: node tools/measure/0216-pack-skeleton.mjs [--stage=copy|full] [--check]
+ * 실행: node tools/measure/0216-pack-skeleton.mjs [--stage=copy|full] [--write --out=<빈 디렉터리>]
+ *   ⛔**무인자 실행은 「기준 없음」이다**(`0259 §6-d` 2) — 디스크를 **검사하지 않고** 종료 **2**.
+ *   ★디스크 주인은 `content/ko/_v2/` 를 쥔 `0253-pack-seat` 하나다 — 이 자는 **자기 산출의 결정론**만 든다.
+ *   ★쓰려면 **빈 자리**를 받아야 한다(`--out` 이 주인 자리와 겹치면 거절된다).
  */
-import { writeFileSync, mkdirSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { MAJORS, MEANING_AXES } from '../../engine/tarot2/ontology.js';
@@ -25,6 +28,7 @@ import { rowsOf } from './0214-copy-budget.mjs';
 import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
 import { CONFIRMED_C } from './0210-tarot-keymap.mjs';
 import { orderCopy } from './0216-order-copy.mjs';
+import { writeOrExit, noBasisOrContinue } from '../_pack-write-gate.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 export const DIR = join(ROOT, 'content', 'ko', '_v2');
@@ -99,27 +103,15 @@ if (process.argv[1] && process.argv[1].endsWith('0216-pack-skeleton.mjs')) {
   const { files, keys, filled } = buildSkeleton(stage);
   const say = (k, v) => console.log(`${k.padEnd(24)} ${v}`);
 
-  if (process.argv.includes('--check')) {
-    const bad = [];
-    for (const f of files) {
-      const p = join(DIR, f.path);
-      if (!existsSync(p)) bad.push(`없다: ${f.path}`);
-      else if (readFileSync(p, 'utf8') !== f.body) bad.push(`다르다: ${f.path}`);
-    }
-    const onDisk = existsSync(DIR) ? readdirSync(DIR) : [];
-    for (const p of onDisk) if (!files.some((f) => f.path === p)) bad.push(`뼈대에 없는 파일: ${p}`);
-    console.log(`skeleton --check(stage=${stage}) · 파일 ${files.length} · 디스크 ${onDisk.length} · 어긋남 ${bad.length}`);
-    if (bad.length) console.log(bad.map((b) => `  - ${b}`).join('\n'));
-    process.exit(bad.length ? 1 : 0);
-  }
+  /* ★★**기준 없음**(`0259 §6-d` 2) — 이 자는 주인의 디스크를 **검사하지 않는다**. 한 줄 + 종료 2. */
+  noBasisOrContinue('0216-pack-skeleton');
 
-  if (existsSync(DIR)) rmSync(DIR, { recursive: true, force: true });
-  mkdirSync(DIR, { recursive: true });
-  for (const f of files) writeFileSync(join(DIR, f.path), f.body, 'utf8');
+  /* ★자리를 받아야 쓴다(`0259 §6-d`) — 주인 자리와 겹치면 거절 · **빈 자리**만 받으므로 `rmSync` 가 없어졌다. */
+  const outDir = writeOrExit({ self: '0216-pack-skeleton', files: files });
   say('걸음', stage);
   say('키', keys);
   for (const f of files) if (f.count) say(`  ${f.path}`, `${f.count} (값 ${f.filled})`);
   say('★값이 든 자리', filled);
   say('★빈 자리', keys - filled);
-  say('산출', 'content/ko/_v2/');
+  say('산출', outDir);
 }

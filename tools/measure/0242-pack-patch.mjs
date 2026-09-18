@@ -15,9 +15,12 @@
  *
  * ★★**소유권이 또 옮겨온다**(`0240-pack-seat` → 이 자) — 옛 잠금은 ⛔**지우지 말고 좁힌다**.
  *
- * 실행: node tools/measure/0242-pack-patch.mjs [--check]
+ * 실행: node tools/measure/0242-pack-patch.mjs [--write --out=<빈 디렉터리>]
+ *   ⛔**무인자 실행은 「기준 없음」이다**(`0259 §6-d` 2) — 디스크를 **검사하지 않고** 종료 **2**.
+ *   ★디스크 주인은 `content/ko/_v2/` 를 쥔 `0253-pack-seat` 하나다 — 이 자는 **자기 산출의 결정론**만 든다.
+ *   ★쓰려면 **빈 자리**를 받아야 한다(`--out` 이 주인 자리와 겹치면 거절된다).
  */
-import { writeFileSync, mkdirSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildSeated as build0240, DIR } from './0240-pack-seat.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
@@ -25,6 +28,7 @@ import { orderPath, stepKeys } from './0238-order-copy.mjs';
 import { tablesOf } from './0226-table-cells.mjs';
 import { markupIn } from './0222-order-copy.mjs';
 import { isMain } from '../_is-main.mjs';
+import { writeOrExit, noBasisOrContinue } from '../_pack-write-gate.mjs';
 
 export { DIR };
 
@@ -177,23 +181,11 @@ if (isMain(import.meta.url)) {
   const r = buildPatched();
   const say = (k, v) => console.log(`${String(k).padEnd(30)} ${v}`);
 
-  if (process.argv.includes('--check')) {
-    const bad = [];
-    for (const f of r.files) {
-      const p = join(DIR, f.path);
-      if (!existsSync(p)) bad.push(`없다: ${f.path}`);
-      else if (readFileSync(p, 'utf8') !== f.body) bad.push(`다르다: ${f.path}`);
-    }
-    const onDisk = existsSync(DIR) ? readdirSync(DIR) : [];
-    for (const p of onDisk) if (!r.files.some((f) => f.path === p)) bad.push(`뼈대에 없는 파일: ${p}`);
-    console.log(`0242 patch --check · 파일 ${r.files.length} · 디스크 ${onDisk.length} · 어긋남 ${bad.length}`);
-    if (bad.length) console.log(bad.map((b) => `  - ${b}`).join('\n'));
-    process.exit(bad.length ? 1 : 0);
-  }
+  /* ★★**기준 없음**(`0259 §6-d` 2) — 이 자는 주인의 디스크를 **검사하지 않는다**. 한 줄 + 종료 2. */
+  noBasisOrContinue('0242-pack-patch');
 
-  if (existsSync(DIR)) rmSync(DIR, { recursive: true, force: true });
-  mkdirSync(DIR, { recursive: true });
-  for (const f of r.files) writeFileSync(join(DIR, f.path), f.body, 'utf8');
+  /* ★자리를 받아야 쓴다(`0259 §6-d`) — 주인 자리와 겹치면 거절 · **빈 자리**만 받으므로 `rmSync` 가 없어졌다. */
+  const outDir = writeOrExit({ self: '0242-pack-patch', files: r.files });
 
   const d = duplicatePairs(r);
   console.log('');
@@ -212,7 +204,7 @@ if (isMain(import.meta.url)) {
   say('★1-d 전수 — 훑은 값', d.scanned);
   say('   글자가 같은 쌍', `${d.pairs.length}  (0 이라야 한다)`);
   for (const p of d.pairs) console.log(`   ⛔ ${p.keys.join(' ↔ ')}  「${p.text}」`);
-  say('산출', 'content/ko/_v2/');
+  say('산출', outDir);
   console.log('');
   console.log(d.pairs.length ? '⛔같은 글자가 남았다 — 목록을 보고서에 적어라(⛔고치지는 마라)' : 'PASS');
 }
