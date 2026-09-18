@@ -17,7 +17,9 @@
  *
  * ⚠️**안 보는 것**: 문장이 **좋은가**(감독 자리) · `vi` · 제품 배선(⛔0 · 13장) · 걷은 다섯을 **읽는 자가 있나**(팩은 아직 배선 0).
  *
- * 실행: node tools/measure/0253-pack-seat.mjs [--check]
+ * 실행: node tools/measure/0253-pack-seat.mjs [--write]
+ *   ⛔**기본은 검사다**(`0259 §6-b`) — 제품(`content/ko/_v2/`)에 쓰려면 `--write` 를 준다.
+ *   (옛 판은 기본이 쓰기였고 `0258` 회차에 `0226-pack-skeleton` 을 재는 자로 알고 돌려 팩 셋이 덮어써졌다.)
  */
 import { writeFileSync, mkdirSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -170,7 +172,8 @@ if (isMain(import.meta.url)) {
   const r = buildSeated();
   const say = (k, v) => console.log(`${String(k).padEnd(30)} ${v}`);
 
-  if (process.argv.includes('--check')) {
+  /* ★기본은 **검사**다(0259 §6-b) — 제품에 쓰려면 `--write` 를 준다. */
+  if (!process.argv.includes('--write')) {
     const bad = [];
     for (const f of r.files) {
       const p = join(DIR, f.path);
