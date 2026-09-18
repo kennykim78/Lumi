@@ -133,6 +133,14 @@ const SILENT_ARG = /ERR_INVALID_ARG_TYPE[\s\S]*?Received undefined/;
 
 export function classify(r) {
   if (r.timedOut) return { bucket: 'ⓒ 판정 불가', why: '시간 초과(90s) — 안 끝난다' };
+  /* ★★**종료 2 = 기준 없음**(`0259 §6-d` 2) — 초록(0)도 결함(1)도 아니다. ⇒ **세는 자가 셈에서 뺀다.**
+     ⛔이 통이 없으면 「`--out` 을 말했다」는 이유로 ⓑ 로 뭉개져 **돌아간 자처럼** 읽힌다. */
+  if (r.code === 2) {
+    return {
+      bucket: '⓪ 기준 없음(종료 2)',
+      why: '자가 「기준 없음」이라 **말하고** 멈춘다 — 주인의 디스크를 검사하지 않는다 ⇒ ⛔**돈다/깨짐 셈에서 뺀다**',
+    };
+  }
   if (r.code === 0) return { bucket: '✅ 돈다', why: '' };
   const dep = r.out.match(MISSING_DEP);
   if (dep) return { bucket: 'ⓒ 판정 불가', why: `바깥 꾸러미 \`${dep[1]}\` 없음 — **사본에 \`node_modules\` 가 없다**(자 결함 아님)` };
@@ -185,7 +193,9 @@ export function sweep(root) {
   return rows;
 }
 
-export const BUCKETS = Object.freeze(['✅ 돈다', 'ⓐ 깨짐', 'ⓑ 인자 필요', '판정(FAIL)', 'ⓒ 판정 불가']);
+export const BUCKETS = Object.freeze(['✅ 돈다', 'ⓐ 깨짐', 'ⓑ 인자 필요', '판정(FAIL)', 'ⓒ 판정 불가', '⓪ 기준 없음(종료 2)']);
+/** ★셈에서 빼는 통 — 여기 든 자는 「돌아간 자」의 분모에 **안 든다**(`0259 §6-d` 2). */
+export const NOT_COUNTED = '⓪ 기준 없음(종료 2)';
 
 /** ★사본을 만들고 · 돌리고 · **버린다**. 진짜 나무가 안 다치는 것이 이 절차의 요점이다. */
 export function sweepInWorktree(at = 'C:/tmp/lumi-sweep') {
@@ -220,6 +230,10 @@ if (isMain(import.meta.url)) {
   L.push('|---|---|');
   for (const b of BUCKETS) L.push(`| ${b} | **${by[b].length}** |`);
   L.push(`| **합** | **${rows.length}** |`);
+  L.push('');
+  L.push(`★**셈에서 뺀 것 ${by[NOT_COUNTED].length}** — 「기준 없음」으로 종료 **2** 를 낸 자다(\`0259 §6-d\` 2).`);
+  L.push(`⇒ ★**돈다/깨짐의 분모는 ${rows.length - by[NOT_COUNTED].length}** 이지 ${rows.length} 가 아니다.`);
+  L.push('⛔그 자들을 ⓑ 나 ✅ 로 뭉개면 **디스크를 검사한 것처럼** 읽힌다.');
   L.push('');
   for (const b of BUCKETS) {
     if (!by[b].length || b === '✅ 돈다') continue;
