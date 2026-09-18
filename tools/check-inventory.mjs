@@ -91,10 +91,13 @@ export const TOOLS = [
   ['tools/lead-sim.mjs', '일회성검증'],  // ★ 만들면서 한계를 **출력에** 적었다(BLINDSPOT_PLACE 규칙 적용)
   ['tools/verify-w3-lead.mjs', '일회성검증'],  // R1 W3 실렌더 — 한계를 **출력 말미에** 찍는다(같은 규칙)
   ['tools/measure/0257-sum-locks.mjs', '일회성검증'],  // 상수 ⑨ 전수 — 한계를 `LIMITS` 한 상수에서 헤더·출력 양쪽으로
+  ['tools/measure/0259-write-default.mjs', '일회성검증'],  // 제품 쓰기 전수 — 한계를 헤더와 `report()` 양쪽에 적는다
+  ['tools/measure/0259-plan-fixture.mjs', '일회성검증'],  // `plan` 픽스처(10장 §7) — 한계를 `LIMITS` 한 상수에서 헤더·출력 양쪽으로
   ['tools/parity-capture.mjs', '생성기'],
   ['tools/handoff.mjs', '생성기'],
   ['tools/comp-block-manifest.mjs', '소스데이터'],
   ['tools/_is-main.mjs', '인프라'],       // 진입점 판정 헬퍼 — 판정을 내지 않는다(실행 배관)
+  ['tools/_pack-write-gate.mjs', '인프라'],  // 쓰기 **자리** 게이트 — 주인 자리가 여기 한 곳에만 있다(`0259 §6-e` 1)
   ['tools/dev-server.mjs', '인프라'],
   ['tools/mock-api.mjs', '인프라'],
   ['tools/harness-clock.mjs', '인프라'],
