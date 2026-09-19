@@ -13,11 +13,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import {
   OWNER_DIR, OWNER_NAME, outArg, overlaps, decide,
 } from './_pack-write-gate.mjs';
+import { classify, NOT_COUNTED } from './measure/0228-cli-sweep.mjs';
 
 const MEASURE = join(dirname(fileURLToPath(import.meta.url)), 'measure');
 /** ★재생 사슬 — ⛔손 목록이 아니라 **이름 꼴**로 고른다(`0228-cli-sweep` 이 손 등재로 데었다). */
@@ -96,4 +98,28 @@ test('G8 ★★분모는 **수입자**로 센다 — 사슬에서 이 자를 안
     '★기준 없는 자가 게이트를 안 쓴다 — 그 자는 아직 **주인 자리에 쓸 수 있다**');
   assert.equal(importsGate(owner[0]), false,
     '★주인이 게이트를 쓰면 **주인이 자기 자리를 잃는다**(`0259 §6-e` 6 — `0253` 은 이번 회차 무변경)');
+});
+
+test('G9 ★★두 자가 **같은 열한**을 따로 센다 — 갈리면 결함(`0261` 4)', () => {
+  /* 경로 ① **정적** — 게이트를 수입하나(수입 문장 · `G8` 과 같은 자). */
+  const importers = chain().filter((n) => !n.startsWith(OWNER_NAME)).filter(importsGate);
+  assert.ok(importers.length > 2, '수입자 ' + importers.length + ' — 아래가 공허해진다');
+
+  /* 경로 ② **실행** — 무인자로 돌린 종료 코드를 `0228-cli-sweep` 의 **분류기**에 태운다.
+     ⚠️무인자는 디스크를 **안 만진다**(기준 없음 → 종료 2 · 대조 0) ⇒ 사본 없이 돌려도 안전하다.
+     ⛔`0228-cli-sweep` 자체는 **안 돌린다** — 그 자는 워크트리 사본을 만들고 **지운다**(`0259 §6-d` 7). */
+  const noBasis = [];
+  const other = [];
+  for (const name of importers) {
+    const r = spawnSync(process.execPath, [join(MEASURE, name)], { encoding: 'utf8', timeout: 120000 });
+    const verdict = classify({
+      code: r.status,
+      out: (r.stdout || '') + '\n' + (r.stderr || ''),
+      timedOut: r.signal === 'SIGTERM',
+    });
+    if (verdict.bucket === NOT_COUNTED) noBasis.push(name);
+    else other.push(name + ' → ' + verdict.bucket);
+  }
+  assert.deepEqual(other, [], '★게이트를 수입하는데 **종료 2 를 안 낸다** — 정적 축과 실행 축이 갈렸다');
+  assert.deepEqual(noBasis, importers, '★두 경로가 센 자가 다르다');
 });
