@@ -64,7 +64,13 @@ export function dsBundle() {
   } catch (e) { return { ok: false, mismatch: null, line: String(e.message).split('\n')[0] }; }
 }
 
-/** 팩 생성물이 낡았나 — ⛔`--check` 만(재생성 0). */
+/**
+ * 팩 생성물이 낡았나 — ⛔`--check` 만(재생성 0).
+ *
+ * ★**등재**(`0261` 1): `0253-pack-seat` 는 이제 **기본이 검사**다(`0259 §6-b` · 커밋 `77044d6`).
+ *   ⇒ 아래의 `--check` 는 **없어도 같다**. 그러나 **해가 없으므로 ⛔지우지 마라** —
+ *   옛 판본과 이 자를 나란히 읽는 사람이 「언제 뒤집혔나」를 이 한 글자로 짚는다.
+ */
 export function packCheck() {
   try {
     /* ★`0253` — 디스크의 주인이 `0242-pack-patch` 에서 `0253-pack-seat` 로 옮겼다(`{attract}` 5 → 4 · 키 공간이 움직였다). */
