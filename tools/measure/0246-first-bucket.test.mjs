@@ -44,7 +44,13 @@ test('B3 ★2-f(팩 쪽 절반) `{understand}` 다섯 — 팩에 있고 · 서�
 
 test('B4 ★★배선이 붙으면 **운다** — 지금 0 인 셋이 움직이는 순간 판정을 요구한다', () => {
   const s = scoreProbe();
-  assert.ok(s.liveness > 0, '★`{score}` 자가 죽었다 — 대조 파일에서 `_v2` 를 못 문다');
+  /* ★대조군은 **이 자의 픽스처**다(`0263` 1) — 남의 파일 주석에서 빌리지 않는다.
+     ⛔이 두 칸은 **도구가 보는가**를 잴 뿐 제품 생존을 말하지 않는다(그건 아래 `wired`·`productReadsV2`). */
+  assert.ok(s.liveness > 0, '★`hits()` 가 **알려진 양성을 못 본다** — 자가 눈이 멀었다(픽스처의 그 한 줄을 지웠나)');
+  assert.equal(s.blind, 0, '★`hits()` 가 **없는 낱말을 찾아낸다** — 양성의 1 이 뜻을 잃는다');
+  /* ★한 줄 대조(`0263` 1-④): 제품 `_v2` 와 배선 합이 **같은 사실**(배선 전)을 말하나. 갈리면 올린다. */
+  assert.equal(s.packRead > 0, s.wired > 0,
+    '★제품 `_v2`(' + s.packRead + ')와 배선 합(' + s.wired + ')이 **다른 사실**을 말한다 — ⛔고치지 말고 올려라');
   assert.equal(s.wired, 0, '★★배선 합이 0 에서 움직였다 — `0240-score-render` 를 돌려 「그 면의 합류 걸음 뒤」인지 판정해라(09장 §2-a 규약 8)');
   const b = blockers();
   assert.ok(b.band.relBands.length >= 2, `★관계 band 자리가 ${b.band.relBands.length} — 막힌 것 ①의 전제가 바뀌었다`);

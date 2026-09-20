@@ -132,28 +132,37 @@ export function sourceSites() {
 }
 
 /** ★**2-e** — `{score}` 자의 소리 + 자가 죽지 않았나. */
+/** ★이 자가 **소유한** 대조군 — ⛔남의 파일에서 빌리지 않는다(`0263` 1). */
+export const PROBE_FIXTURE = 'tools/measure/0246-probe-fixture.txt';
+/** 알려진 **음성** — ⛔픽스처 파일에 **적지 않는다**(적는 순간 음성이 아니게 된다). */
+export const PROBE_ABSENT = 'ZZ0246ABSENT';
+
 /**
- * ⚠️★★**이 자의 양성 대조가 무엇을 재고 있나** — 등재(`0261` 2 · ⛔이번 회차는 **재기와 등재만**).
+ * ★★**두 칸은 다른 축이다 — 섞지 마라**(`0263` 1 · 상수 ③).
  *
- * `liveness = hits('_v2', ['tools/measure/0242-pack-patch.mjs'])` 가 재는 것은
- *   ★**`hits()` 라는 grep 이 문자열을 찾아낼 수 있나**뿐이다.
- * `{score}` 자가 **실제로 소비하는 입력**은 `renderFiles()` 가 내는 **제품 파일**
- *   (`web`·`engine`·`api`·`public` 의 `.js`·`.mjs`·`.php`)이다 ⇒ ★**다른 나무다.**
+ * | 칸 | 무엇을 재나 |
+ * |---|---|
+ * | `liveness`·`blind` | ★**자(`hits()` grep)가 볼 수는 있는가** — **도구**의 양성/음성 대조 |
+ * | `wired`(=`packRead`+`stepRead`+`slotRead`) | ★**제품이 살아 있는가** — 배선 합 |
  *
- * ⇒ 그래서 두 가지가 따른다:
- *   ⓐ 제품 쪽 `_v2` 가 **0 이어도 이 대조는 초록**이다 — 생존을 증명하지 않는다.
- *   ⓑ **도구 파일**의 `_v2` 가 사라지면 제품과 무관하게 **빨개진다**
- *      (2026-09-18 실측: `say('산출', 'content/ko/_v2/')` 를 참인 값으로 고치자 `B4` 가 울었다).
- * ⇒ ★**지금 이 대조가 세는 것은 `0242-pack-patch.mjs:20` 의 머리 주석 한 줄**이다.
- *   즉 `B4` 의 「살아 있나」는 **주석을 먹고 산다**(상수 ⑨ — 초록과 제자리는 다른 축).
+ * ⇒ `wired` 가 **0 인 것은 결함이 아니다**(배선 전 · 13장). 그때 물어야 할 것은
+ *   「**0 이 사실인가, 자가 눈이 먼 것인가**」이고 — ★**그 물음에 답하는 것이 `liveness`·`blind` 다.**
+ *   ⛔`liveness` 가 초록이라고 제품이 산 것이 아니고, `wired` 가 0 이라고 자가 죽은 것도 아니다.
  *
- * ⛔**주석을 잣대에 맞춰 고치지 마라** · ⛔**대조 파일을 늘리지 마라**(둘 다 「자를 넓혀 초록」이다).
- *   고치는 방향(대조를 **소비 입력**에 매달기)은 이 재기가 선 **다음 회차**다.
+ * ★**음성이 0 이어야 양성의 1 이 뜻을 갖는다** — 없는 낱말까지 찾아내는 자라면 「찾았다」가 무의미하다.
+ *
+ * ⚠️**앞 판의 결함과 그 처분**: 알려진 양성을 **남의 파일 주석**(`0242-pack-patch.mjs` 머리)에서 빌렸다.
+ *   2026-09-18 에 그 줄을 **참인 값으로 고치자** `B4` 가 울었다 — 남의 참말이 내 대조군일 수 없다.
+ *   ⇒ 대조군을 **이 자의 픽스처**로 옮겼다. ⛔`0242:20` 주석은 **무접촉**이다(참인 문장이고, 이제 아무도 안 기댄다).
+ *
+ * ⚠️**안 보는 것**: 이 대조는 `hits()` **한 자**만 본다 — `renderFiles()` 가 훑는 **범위**가 맞는지는 안 본다
+ *   (뿌리를 잘못 줘서 0 이 나오는 경우는 여기서 **원리적으로** 안 잡힌다).
  */
 export function scoreProbe() {
   const m = scoreMeasure();
-  const liveness = hits('_v2', ['tools/measure/0242-pack-patch.mjs']).length;
-  return { wired: m.wired, packRead: m.packRead.length, stepRead: m.stepRead.length, slotRead: m.slotRead.length, scanned: m.scanned, liveness, reopen: REOPEN_WHEN };
+  const liveness = hits('_v2', [PROBE_FIXTURE]).length;          // 알려진 **양성** — ≥1 이어야 한다
+  const blind = hits(PROBE_ABSENT, [PROBE_FIXTURE]).length;      // 알려진 **음성** — 0 이어야 한다
+  return { wired: m.wired, packRead: m.packRead.length, stepRead: m.stepRead.length, slotRead: m.slotRead.length, scanned: m.scanned, liveness, blind, reopen: REOPEN_WHEN };
 }
 
 /** ★**2-f 팩 쪽 절반** — `{understand}` 다섯. ⛔키를 손으로 안 적는다: 재료표에서 슬롯으로 찾는다. */
