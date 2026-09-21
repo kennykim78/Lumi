@@ -50,6 +50,48 @@ export const STEP2_QUESTION_BY_INSTRUMENT = Object.freeze({
   almanac: 'step.q_pend-q_crystal-q_almanac.3',     // {q_almanac}
 });
 
+/* ─── 걸음 ② 뒷부분(행동 → 반응) · 0277 ■3 ──────────────────────────────── */
+
+/** 걸음 ② 해석 — `{interp} · 오늘 ② · <band>`(재료표). band 는 `today.favor.band`. */
+export const INTERP_STEP2_BY_BAND = Object.freeze({
+  good: 'step.signal-interp.52',
+  smooth: 'step.signal-interp.53',
+  neutral: 'step.signal-interp.54',
+  caution: 'step.signal-interp.55',
+  hard: 'step.signal-interp.56',
+});
+
+/** 주사위 신호 — `{flow}` 는 **지지**(0~11)로 갈린다(재료표 「지지 0」…「지지 11」). */
+export const FLOW_BY_BRANCH = Object.freeze(
+  Array.from({ length: 12 }, (_, i) => `step.flow.${i + 1}`),
+);
+
+/**
+ * 수정구 신호 — `{revealed}` 는 **(층 × 부호)** 로 갈린다(재료표 `month|year|daeun` × `+|−|0`).
+ * ⚠️키에는 `month` 가 있지만 **후보표 조건은 `daeun`·`year` 뿐**이다(09장 §3) — 그래서 `month` 칸은 안 쓴다.
+ */
+export const REVEALED = Object.freeze({
+  month: Object.freeze({ '+': 'step.revealed.1', '-': 'step.revealed.2', 0: 'step.revealed.3' }),
+  year: Object.freeze({ '+': 'step.revealed.4', '-': 'step.revealed.5', 0: 'step.revealed.6' }),
+  daeun: Object.freeze({ '+': 'step.revealed.7', '-': 'step.revealed.8', 0: 'step.revealed.9' }),
+});
+
+/** 만세력 신호 — 네 기둥 틀(재료표 `{pillar_y}`·`{pillar_m}`·`{pillar_d}`·`{pillar_h}`). */
+export const PILLAR_KEYS = Object.freeze({
+  y: 'step.pillar_y-pillar_m-pillar_d-pillar_h.1',
+  m: 'step.pillar_y-pillar_m-pillar_d-pillar_h.2',
+  d: 'step.pillar_y-pillar_m-pillar_d-pillar_h.3',
+  h: 'step.pillar_y-pillar_m-pillar_d-pillar_h.4',
+});
+
+/** 도구별 행동 버튼의 **i18n 키**(글자는 컴프 · `0277` §1 방식). */
+export const ACTION_LABEL_KEY = Object.freeze({
+  dice: 'v2steps.actDice',
+  pendulum: 'v2steps.actPendulum',
+  crystal: 'v2steps.actCrystal',
+  almanac: 'v2steps.actAlmanac',
+});
+
 /**
  * 한 도구의 걸음 ①·② 키를 모은다.
  * ⛔모르는 도구는 **던진다**(`engine/plan.js` 와 같은 규율 — 폴백으로 덮으면 조용한 오답이 된다).

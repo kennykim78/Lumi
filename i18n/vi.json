@@ -116,7 +116,12 @@
     "stepCount": "[VI-TODO] Bước {n} / {total}",
     "actPendulum": "[VI-TODO] Cầm con lắc",
     "actCrystal": "[VI-TODO] Chạm vào quả cầu",
-    "actAlmanac": "[VI-TODO] Mở ra"
+    "actAlmanac": "[VI-TODO] Mở ra",
+    "actDice": "[VI-TODO] Gieo",
+    "signalLabel": "[VI-TODO] Tín hiệu",
+    "interpLabel": "[VI-TODO] Diễn giải",
+    "badgeYes": "YES",
+    "badgeNo": "NO"
   },
   "situation": {
     "bored": "Đang chán",

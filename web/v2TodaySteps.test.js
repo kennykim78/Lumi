@@ -13,8 +13,9 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { material } from '../tools/measure/0234-step-material.mjs';
 import { stepKeys } from '../tools/measure/0238-order-copy.mjs';
-import { INSTRUMENTS } from '../engine/plan.js';
-import { stepTexts } from './screens/v2-today-steps.js';
+import { INSTRUMENTS, planFor } from '../engine/plan.js';
+import { judgeToday } from '../engine/judge.js';
+import { stepTexts, stepTwoReaction } from './screens/v2-today-steps.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
@@ -79,6 +80,72 @@ test('S3 ★모르는 도구·없는 키는 던진다 — 빈 칸으로 안 때�
   assert.throws(() => stepTexts(pack, 'nope'), /unknown instrument/);
   assert.throws(() => stepTexts({}, 'dice'), /pack key missing/);
   assert.throws(() => stepTexts(null, 'dice'), /pack is required/);
+});
+
+test('S5 ★★걸음 ② 반응 — 신호·해석이 **디스크 팩 값**과 바이트 동일(0277 ■3)', () => {
+  const pack = packFromDisk();
+  const table = material(400).table;
+  const keys = stepKeys();
+  const rows = table.map((r, i) => ({ slot: String(r.slot), name: String(r.name), key: keys[i] }));
+  /* ⛔지도를 안 거치고 **재료표에서 다시 계산**한다(상수 ⑩). */
+  const byName = (slot, name) => {
+    const hit = rows.filter((r) => r.slot === slot && r.name === name);
+    assert.equal(hit.length, 1, `재료표에서 ${slot} · ${name} 이 ${hit.length} 건`);
+    return hit[0].key;
+  };
+  let seen = 0;
+  for (const person of [{ birth: '1990-05-17', hour: 9 }, { birth: '1985-12-24', hour: undefined }]) {
+    for (const when of ['2026-01-05', '2026-02-11', '2026-03-01', '2026-04-20']) {
+      const trace = judgeToday({ birth: person.birth, hour: person.hour, when }, {});
+      const inst = planFor(person, when).instrument.id;
+      let r;
+      try { r = stepTwoReaction(pack, trace, inst); } catch { continue; }  // 수정구 「중 하나」 미규정은 던진다
+      /* 해석 — {interp} · 오늘 ② · <band> */
+      assert.equal(r.interp, pack[byName('{interp}', `{interp} · 오늘 ② · ${trace.today.favor.band}`)],
+        `${inst}/${when}: 해석이 팩 값과 다르다`);
+      if (inst === 'dice') {
+        const b = trace.flow.day.pillar.branch;
+        assert.equal(r.signal, pack[byName('{flow}', `지지 ${b}`)], `dice/${when}: {flow} 가 지지와 안 맞는다`);
+      }
+      if (inst === 'pendulum') {
+        assert.ok(['yes', 'no'].includes(r.badge));
+        assert.equal(r.signal, null, '★펜듈럼에 채울 문구가 생겼다 — 컴프는 배지 상태만 그렸다');
+      }
+      seen += 1;
+    }
+  }
+  assert.ok(seen > 0, '★반응이 선 판이 0 — 위 단언이 공허하다');
+});
+
+test('S6 ★규칙 없는 자리는 **던진다** — 수정구 「중 하나」·모르는 도구·없는 밴드', () => {
+  const pack = packFromDisk();
+  const base = (ctx, band = 'smooth', value = 2) => ({
+    today: { favor: { value, band }, context: ctx },
+    flow: { day: { pillar: { stem: 0, branch: 3 } } },
+    calendar: { pillars: {} },
+  });
+  const opp = (layer, v) => ({ layer, favor: { value: v } });
+  /* 부호 반대 층이 둘 — 09장 §2 는 「중 하나」라고만 적었다 ⇒ ⛔지어내지 않는다. */
+  assert.throws(() => stepTwoReaction(pack, base([opp('daeun', -1), opp('year', -2)]), 'crystal'),
+    /exactly one opposing layer/);
+  /* 0 개 — 후보표 결함(수정구가 서면 안 되는 날). */
+  assert.throws(() => stepTwoReaction(pack, base([opp('daeun', 1)]), 'crystal'),
+    /exactly one opposing layer/);
+  assert.throws(() => stepTwoReaction(pack, base([], 'nope'), 'dice'), /no interp for band/);
+  assert.throws(() => stepTwoReaction(pack, base([]), 'nope'), /unknown instrument/);
+});
+
+test('S7 ★만세력 — 시주를 모르면 **그 칸만** 빈다(⛔잠그지 않는다 · 컴프 4d)', () => {
+  const pack = packFromDisk();
+  const withHour = judgeToday({ birth: '1990-05-17', hour: 9, when: '2026-09-21' }, {});
+  const noHour = judgeToday({ birth: '1990-05-17', hour: undefined, when: '2026-09-21' }, {});
+  const a = stepTwoReaction(pack, withHour, 'almanac');
+  const b = stepTwoReaction(pack, noHour, 'almanac');
+  assert.ok(a.pillars.hour, '★생시가 있는데 시주 칸이 비었다');
+  assert.equal(b.pillars.hour, null, '★생시를 모르는데 시주 칸이 찼다');
+  for (const k of ['year', 'month', 'day']) {
+    assert.ok(b.pillars[k], `★시주를 모른다고 ${k} 까지 잠갔다 — 컴프는 「잠기지 않습니다」라 적었다`);
+  }
 });
 
 test('S4 ⛔`why` 는 글자에 안 섞인다(제4조 · 10장 §7-3)', () => {

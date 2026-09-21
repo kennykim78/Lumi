@@ -24,7 +24,11 @@
 import { t } from '../i18nClient.js';
 import { loadV2Pack } from '../v2Pack.js';
 import { readPlan } from '../planStore.js';
-import { stepKeysFor } from '../v2StepKeys.js';
+import { pendulumTilt } from '../../engine/plan.js';
+import { judgeToday } from '../../engine/judge.js';
+import {
+  stepKeysFor, INTERP_STEP2_BY_BAND, FLOW_BY_BRANCH, REVEALED, PILLAR_KEYS, ACTION_LABEL_KEY,
+} from '../v2StepKeys.js';
 
 /** 이 화면이 쓰는 팩 이름 하나. */
 export const PACK = 'step';
@@ -50,6 +54,75 @@ export function stepTexts(pack, instrument) {
     step1: { q: pick(keys.step1.q), invite: pick(keys.step1.invite) },
     step2: { instrument: pick(keys.step2.instrument), q: pick(keys.step2.q) },
   };
+}
+
+/**
+ * ★걸음 ② **반응** — 도구별 신호 + 해석(0277 ■3 · 컴프 4b③·4c③·4d③ · 보드 03·05).
+ *
+ * ⛔DOM 없음 — 시험이 이 함수를 바로 잰다. 돌려주는 것은 **글자와 배지 상태**뿐이다.
+ *
+ * 도구별 신호가 어디서 오나(전부 트레이스 · 난수 0):
+ *   · dice     flow.day.pillar.branch(지지 0~11) → FLOW_BY_BRANCH
+ *   · pendulum today.favor 부호 → pendulumTilt(엔진 · 09장 §3) → 배지 상태(⛔채울 문구 없음)
+ *   · crystal  today.context 중 day 와 부호가 **반대인 층** → REVEALED[층][부호]
+ *   · almanac  calendar.pillars 네 기둥 → PILLAR_KEYS(틀)
+ * 해석은 넷 다 today.favor.band → INTERP_STEP2_BY_BAND.
+ *
+ * ⚠️★수정구의 「중 하나」 — 09장 §2 는 revealed 를 「today.context 중 하나」라고만 적었다.
+ *   부호가 반대인 층이 **둘 이상**이면 어느 것을 보일지 **규칙이 없다** ⇒ ⛔지어내지 말고 던진다.
+ *   실측(0277): 격자 300 중 수정구가 선 102 판 전부 **정확히 하나**였다 — 다만
+ *   ★그건 「이 격자에 안 나왔다」이지 「못 난다」가 아니다(층은 서로 독립이다).
+ */
+export function stepTwoReaction(pack, trace, instrument) {
+  const band = trace.today.favor.band;
+  const interpKey = INTERP_STEP2_BY_BAND[band];
+  if (!interpKey) throw new Error(`v2-today-steps: no interp for band '${band}'`);
+  const pick = (key) => {
+    const v = pack[key];
+    if (typeof v !== 'string') throw new Error(`v2-today-steps: pack key missing '${key}'`);
+    return v;
+  };
+  const out = { instrument, band, interp: pick(interpKey), badge: null, signal: null, pillars: null };
+
+  if (instrument === 'dice') {
+    const branch = trace.flow.day.pillar.branch;
+    if (!Number.isInteger(branch) || branch < 0 || branch > 11) {
+      throw new Error(`v2-today-steps: dice needs a branch 0..11, got ${branch}`);
+    }
+    out.signal = pick(FLOW_BY_BRANCH[branch]);
+    return out;
+  }
+  if (instrument === 'pendulum') {
+    out.badge = pendulumTilt(trace);            // 'yes' | 'no' — ⛔엔진이 정한다(09장 §3)
+    return out;                                 // ⛔채울 문구가 없다(컴프 4b③)
+  }
+  if (instrument === 'crystal') {
+    const day = Math.sign(trace.today.favor.value);
+    const opp = (trace.today.context || []).filter((l) => {
+      if (l.layer !== 'daeun' && l.layer !== 'year') return false;
+      if (!l.favor) return false;
+      const o = Math.sign(l.favor.value);
+      return o !== 0 && o !== day;
+    });
+    if (opp.length !== 1) {
+      /* ★「중 하나」의 규칙이 없다 — 0 이면 후보표 결함, 2 이상이면 장의 빈칸. 둘 다 지어내지 않는다. */
+      throw new Error(`v2-today-steps: crystal needs exactly one opposing layer, got ${opp.length} (09 §2 says "one of")`);
+    }
+    const sign = Math.sign(opp[0].favor.value) > 0 ? '+' : '-';
+    out.signal = pick(REVEALED[opp[0].layer][sign]);
+    return out;
+  }
+  if (instrument === 'almanac') {
+    const p = trace.calendar.pillars || {};
+    out.pillars = {
+      year: pick(PILLAR_KEYS.y), month: pick(PILLAR_KEYS.m), day: pick(PILLAR_KEYS.d),
+      /* ⚠️시주는 **없을 수 있다** — 없으면 키 자체가 없다(judge.js: 빈 칸을 안 채운다).
+         컴프 4d: 「時柱를 모르면 그 칸만 빈 자리로 남고 나머지 세 기둥은 그대로 나옵니다 — 잠기지 않습니다」. */
+      hour: p.hour ? pick(PILLAR_KEYS.h) : null,
+    };
+    return out;
+  }
+  throw new TypeError(`v2-today-steps: unknown instrument '${instrument}'`);
 }
 
 /**
@@ -99,6 +172,9 @@ export function renderV2TodaySteps(person, when) {
     const plan = readPlan(person, when);
     const texts = stepTexts(pack, plan.instrument.id);
     body.setAttribute('data-instrument', texts.instrument);
+    /* 걸음 ② 반응이 읽을 트레이스 — ⛔도구는 이미 plan 이 정했다(여기서 다시 안 고른다).
+       엔진은 순수·결정론이라 plan 이 본 것과 같은 값이다(10장 §7-4). */
+    const trace = judgeToday({ birth: person.birth, hour: person.hour, when }, {});
 
     /* ── 걸음 ① — q1 + invite(① 화면 안 · 걸음 안 셈) ──────────────── */
     const s1 = document.createElement('div');
@@ -118,6 +194,40 @@ export function renderV2TodaySteps(person, when) {
     s2.appendChild(line('t-caption v2-step__label', t('v2steps.instrumentLabel')));
     s2.appendChild(line('t-body v2-step__instrument', texts.step2.instrument));
     s2.appendChild(line('t-h2 v2-step__q', texts.step2.q));
+
+    /* ★걸음 ② 행동 → 반응(0277 ■3 · 컴프 4b~4d 의 ②③). 글자는 컴프 · 값은 트레이스. */
+    const react = document.createElement('div');
+    react.className = 'v2-step__reaction';
+    react.hidden = true;
+    const act = document.createElement('button');
+    act.type = 'button';
+    act.className = 'btn btn--primary v2-step__act';
+    act.textContent = t(ACTION_LABEL_KEY[texts.instrument]);
+    act.addEventListener('click', () => {
+      const r = stepTwoReaction(pack, trace, texts.instrument);
+      react.setAttribute('data-band', r.band);
+      if (r.badge) {                                  // 펜듈럼 — ⛔배지 상태뿐(채울 문구 없음)
+        const b = line('v2-step__badge', r.badge === 'yes' ? t('v2steps.badgeYes') : t('v2steps.badgeNo'));
+        b.setAttribute('data-tilt', r.badge);
+        react.appendChild(b);
+      }
+      if (r.signal) {
+        react.appendChild(line('t-caption v2-step__signal-label', t('v2steps.signalLabel')));
+        react.appendChild(line('t-body v2-step__signal', r.signal));
+      }
+      if (r.pillars) {
+        for (const k of ['year', 'month', 'day', 'hour']) {
+          if (!r.pillars[k]) continue;                // 시주 없음 = 빈 자리(⛔잠그지 않는다)
+          react.appendChild(line(`t-body v2-step__pillar v2-step__pillar--${k}`, r.pillars[k]));
+        }
+      }
+      react.appendChild(line('t-caption v2-step__interp-label', t('v2steps.interpLabel')));
+      react.appendChild(line('t-body v2-step__interp', r.interp));
+      react.hidden = false;
+      act.hidden = true;
+    });
+    s2.appendChild(act);
+    s2.appendChild(react);
     body.appendChild(s2);
 
     /* ★①→② 이동 — 0277 §1 이 컴프 글자를 승인했다(걸음 2로). 앞 회차의 임시 표현은 내렸다.
