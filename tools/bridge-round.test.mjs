@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import {
   frontMatter, buildMerge, findOne, DIR, BANNER_HEAD, chainAudit, RETRO_UNTIL,
-  arrivalAudit, openWindows, EXEMPTIONS, RESOLUTION_MIN,
+  arrivalAudit, openWindows, EXEMPTIONS, RESOLUTION_MIN, RULE_SINCE,
 } from './bridge-round.mjs';
 
 test('M0 ★★파일명의 방향은 **자리**로 읽는다 — 슬러그에 속지 않는다', async () => {
@@ -434,4 +434,43 @@ test('C16 ★★★자의 눈금 — 1분은 안 울고 2분부터 운다(27분�
      *   머리 시각이 `HH:MM:SS` 로 바뀌면 이 값은 0 으로 내려가야 하고, 그때 이 단언이 사람을 부른다. */
     assert.equal(RESOLUTION_MIN, 1, '★머리 시각이 HH:MM 인 한 눈금은 1분이다 — 형식이 바뀌면 여기부터 고쳐라');
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+/* ══ 판정 0284 §1-ⓕ — 선행 판정의 `읽은시각` ════════════════════════════════ */
+
+test('C17 ★★선행 판정의 `읽은시각` — **`—` 도 운다**(그 구멍이 `0282` 를 통과시켰다)', async () => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'lead-'));
+  const head = (o) => ['---', ...Object.entries(o).map(([k, v]) => `${k}:        ${v}`), '---', '', '# x'].join('\n');
+  /** 선행 판정의 `읽은시각` 만 바꾼다 — 그 칸이 유일한 변수다. */
+  const cries = (readAt) => {
+    writeFileSync(join(dir, '9998-order-x.md'), head({ seq: 9998, 방향: 'order', 트랙: '코드', 선행: '—',
+      발신: '2026-08-20T10:00+09:00', 상태: '열림', 닫힘사유: '—', 다음보고: 9999, 읽은시각: readAt }));
+    writeFileSync(join(dir, '9999-report-x.md'), head({ seq: 9999, 방향: 'report', 트랙: '코드', 선행: 9998,
+      발신: '2026-08-20T12:00+09:00', 상태: '열림', 닫힘사유: '—',
+      읽은지시서: '.Lumi_doc/supervisor/9998-order-x.md · 1 B · sha256 aaaaaaaaaa\n              ↳ 채운 뒤 sha256 bbbbbbbbbb',
+      읽은스냅샷: 'x · 1 B · sha256 cccccccccc' }));
+    return chainAudit(dir).issues.some((i) => i.code === '선행읽은시각');
+  };
+  try {
+    assert.equal(cries('2026-08-20T11:00+09:00'), false, '★시각이 적혔는데 울면 그건 자가 아니라 파업이다');
+    /* ★★**이것이 `0282` 를 통과시킨 그 값이다** — 기존 `읽은시각` 축은 「빈 문자열인가」만 봐서
+       `—` 를 **채워진 것**으로 셌다. 이 자는 `readAtKind()` 로 **값인가**를 묻는다. */
+    assert.equal(cries('—'), true, '★`—`(자리표시)가 안 울면 `0282` 가 또 조용히 지나간다');
+    assert.equal(cries(''), true, '★빈칸이 안 울면 이 자는 아무것도 안 잡는다');
+    assert.equal(cries('(작업 트랙이 채운다)'), true, '★안내문도 시각이 아니다');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('C18 ★실물 — 선행읽은시각 현행 0 · 소급은 **세어서 등재**한다(⛔0 으로 안 적는다)', () => {
+  const a = chainAudit();
+  assert.equal(a.live.filter((i) => i.code === '선행읽은시각').length, 0,
+    '★현행 회차의 선행 판정에 `읽은시각` 이 빈 것이 있다 — 그 회차부터 채워라');
+  /* ★소급 면제는 **0 이 아니어야** 한다 — 0 이면 「옛 회차가 다 지켰다」는 거짓이거나 자가 죽은 것이다.
+     ⚠️이 수는 **지금 파일 상태**다(뒤늦게 채우면 준다 · 자의 머리에 그 한계를 적어 뒀다). */
+  assert.ok(a.exempt.선행읽은시각 > 0,
+    `★소급 면제가 ${a.exempt.선행읽은시각} — 0 이면 자가 아무것도 안 보고 있다`);
+  assert.equal(RULE_SINCE.선행읽은시각, 284, '★경계가 움직였다 — 소급 수가 같이 움직인다');
 });
