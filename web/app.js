@@ -183,6 +183,7 @@ import { renderV2TodaySteps } from './screens/v2-today-steps.js';
 import { renderV2CoupleSteps } from './screens/v2-couple-steps.js';
 import { renderV2CuriousSteps } from './screens/v2-curious-steps.js';
 import { renderV2ReportSections } from './screens/v2-report-sections.js';
+import { renderV2BoardLenses } from './screens/v2-board-lenses.js';
 
 /** 2~3초 폴링 주기(lumi-plan-v2 §1.2 B). */
 const POLL_INTERVAL_MS = 2500;
@@ -7488,6 +7489,21 @@ function renderV2ReportRoute() {
   return renderV2ReportSections({ birth, hour }, todayStr());
 }
 
+/** ★뼈대(`0282` §3) — `#/v2/board` 의 진입점. ⛔링크 0(문 뒤). 나를 **0 번**으로 넣는다. */
+function renderV2BoardRoute() {
+  const birth = getSelfBirth();
+  if (!birth) {
+    const wrap = el('section', 'stack');
+    const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
+    home.setAttribute('href', '#/');
+    wrap.appendChild(home);
+    return wrap;
+  }
+  const rawHour = getSelfBirthHour();
+  const hour = typeof rawHour === 'number' ? rawHour : undefined;
+  return renderV2BoardLenses({ birth, hour }, todayStr());
+}
+
 function renderNotFound() {
   const wrap = el('section', 'stack');
   wrap.appendChild(screenHeader(t('error.notFound')));
@@ -7947,6 +7963,8 @@ function resolve(hash) {
       if (seg[1] === 'curious') return () => renderV2CuriousSteps(todayStr());
       /* ★뼈대(`0282` §3) — `#/v2/report`. 걸음이 없는 면(층을 차례로 편다 · 09장 §2-d). */
       if (seg[1] === 'report') return () => renderV2ReportRoute();
+      /* ★뼈대(`0282` §3) — `#/v2/board`. 렌즈 셋(09장 §1·§4) · ★액션 무관. */
+      if (seg[1] === 'board') return () => renderV2BoardRoute();
       return () => renderNotFound();
     case 'settings':
       return () => renderSettings();

@@ -33,7 +33,7 @@ test('N1 ★★3-a — **반증 기회가 없다**는 것을 분모와 함께 �
      ⚠️같은 회차에 이 자를 **따옴표 안**으로 좁혔다: `step` 이라는 **변수**를 쓰는 화면이
      「걸음 키를 읽는 곳」으로 잡히고 있었다(식별자 ≠ 문자열). 안 좁혔으면 여기 화면 둘이 섞인다. */
   assert.deepEqual([...new Set(m.stepRead.map((h) => h.file))].sort(),
-    ['web/v2CoupleKeys.js', 'web/v2CuriousKeys.js', 'web/v2StepKeys.js'],
+    ['web/v2BoardKeys.js', 'web/v2CoupleKeys.js', 'web/v2CuriousKeys.js', 'web/v2StepKeys.js'],
     '★걸음 키를 읽는 파일이 달라졌다 — 지도 밖에서 키를 읽기 시작했으면 **판정을 받아라**');
   /* ★★**2026-09-21 `0280` — 반증 기회가 **열렸고 답했다**.**
      걸음 ④ 가 서면서 `{score}` 가 제품에 그려진다(`slotRead` 0 → 2 · 팩 키 경로).

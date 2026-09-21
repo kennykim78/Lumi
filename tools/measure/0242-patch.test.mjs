@@ -106,7 +106,9 @@ test('P7 ★★1-c 등재 — **아무도 「나」를 안 정했다**(선언을
      ⇒ 이 줄은 **개수와 자리**만 든다: 부르는 곳이 늘거나 옮겨 가면 **다시 운다**.
      ⚠️`POSITION_NOTE`(1-c 등재)는 **그대로 살아 있다** — 그 등재가 묻는 것은 「자리 이름 둘이
      **13장 전에** 뒤집힐 수 있나」이고, 그건 호출이 생겼다고 닫히지 않는다. */
-  assert.deepEqual(m.callers.map((c) => c.file), ['web/screens/v2-couple-steps.js'],
+  /* ★`0282` §3 로 자리가 **둘**이 됐다(궁합 · 보드) — 판단은 `0248-self-is-a` A1 한 곳에 적었다. */
+  assert.deepEqual(m.callers.map((c) => c.file).sort(),
+    ['web/screens/v2-board-lenses.js', 'web/screens/v2-couple-steps.js'],
     `★\`judgePair\` 를 부르는 제품 코드가 달라졌다 — ${m.callers.map((c) => `${c.file}:${c.line}`).join(' · ')}`);
   /* ★★**선언을 호출로 세면 0 을 잃는다** — 첫 판이 그랬다. 그 갈래가 **0 이 아니어야** 이 축이 산다. */
   assert.ok(m.declared.length > 0, '★선언 갈래가 0 — 그러면 「선언을 뺐다」가 공허하다');
