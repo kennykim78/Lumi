@@ -134,6 +134,7 @@
 instrument = pick(today.favor.band, today.context, dayIndex(when))
 ```
 - ★**도구 id 넷**(`0213 §3` — 09장에 없어 자가 자리값을 썼다 · 여기가 정본): **`dice`**(주사위) · **`pendulum`**(펜듈럼) · **`crystal`**(수정구) · **`almanac`**(만세력). `plan.instrument.id` 와 `{q_*}` 슬롯 이름이 이 넷을 쓴다(`{q_pend}`·`{q_crystal}`·`{q_almanac}` 은 기존 이름 유지 · 주사위 질문은 `{q1..3}` 안).
+- ★★**걸음 질문 배치 — today 면**(2026-09-21 · `0275` · 이 장의 빈칸이었다 — `0272 §A-6ⓑ`): **걸음 ①** = `{q1}`(today) · **걸음 ②** = 도구가 `dice` 면 `{q2}`(today), `pendulum`·`crystal`·`almanac` 이면 각각 `{q_pend}`·`{q_crystal}`·`{q_almanac}` 이 `{q2}` 를 **갈음**한다 · **걸음 ③** = `{q3}`(today). 근거는 이 장 안에 있었다 — §2 표 `{q1}{q2}{q3}` = 「걸음 번호 + face」 · `{q_pend}…` = 「도구 걸음 ② 변형」 · 위 줄 「주사위 질문은 `{q1..3}` 안」. `{invite}` 는 **걸음을 하나 더 세지 않고** 걸음 ① 화면 안에서 넘어간다(컴프 `4b` 앞 문장). board 면의 `{q1..3}` 은 보드 면 걸음이라 이 배치 밖이다. ⛔**팩 키 ↔ (슬롯·면) 대응은 손으로 적지 않는다** — 재료표(`material()` × `stepKeys()`)가 정본이다.
 - 후보표(의미 → 도구): `flow.day` 가 이동·변화 신호(favor 절대값 ≥ 2) → **주사위** · `today.favor.band` 가 「조심/순조」 경계(값 ±1) → **펜듈럼**(예/아니오가 뜻이 있는 날) · `today.context` 에 `daeun`/`year` 가 `day` 와 부호 반대(0193: 36.9%) → **수정구**(「숨은 신호」가 실제로 있는 날) · 첫 방문·`input.confidence.birthTime = unknown` → **만세력**(신뢰 장치 + 時柱 빈 자리 보여 주기).
 - 후보가 둘 이상이면 **rotation**: `dayIndex(when) mod 후보수` — 날짜 결정론 · 같은 날 같은 도구 · 시드 아님(제5조 · 5-c 규칙 2).
 - `plan.instrument.why = { candidates[], rule, picked }` → 트레이스 밖 `plan` 에 남는다(★**10장 §7** — `plan` 의 그릇·저장 자리·수명은 거기다 · 액션 상태는 10장 §1~§3 · ⚠️옛 포인터 「11장 §6」은 **틀렸다**: 그 절 제목은 「미지·안 만드는 것」이고 `plan` 을 정의하지 않는다 · `0259`).
