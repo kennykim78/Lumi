@@ -121,7 +121,10 @@
     "signalLabel": "[VI-TODO] Tín hiệu",
     "interpLabel": "[VI-TODO] Diễn giải",
     "badgeYes": "YES",
-    "badgeNo": "NO"
+    "badgeNo": "NO",
+    "drawCta": "[VI-TODO] Rút bài",
+    "reversed": "[VI-TODO] Ngược",
+    "finalLabel": "[VI-TODO] Một câu hôm nay"
   },
   "situation": {
     "bored": "Đang chán",

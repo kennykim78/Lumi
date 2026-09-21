@@ -121,7 +121,10 @@
     "signalLabel": "신호",
     "interpLabel": "해석",
     "badgeYes": "YES",
-    "badgeNo": "NO"
+    "badgeNo": "NO",
+    "drawCta": "뽑기",
+    "reversed": "역방향",
+    "finalLabel": "오늘 한 문장"
   },
   "situation": {
     "bored": "심심해요",

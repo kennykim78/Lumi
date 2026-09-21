@@ -15,7 +15,9 @@ import { material } from '../tools/measure/0234-step-material.mjs';
 import { stepKeys } from '../tools/measure/0238-order-copy.mjs';
 import { INSTRUMENTS, planFor } from '../engine/plan.js';
 import { judgeToday } from '../engine/judge.js';
-import { stepTexts, stepTwoReaction } from './screens/v2-today-steps.js';
+import {
+  stepTexts, stepTwoReaction, stepThreeTexts, stepFourTexts, pickThree, SPREAD,
+} from './screens/v2-today-steps.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
@@ -146,6 +148,36 @@ test('S7 ★만세력 — 시주를 모르면 **그 칸만** 빈다(⛔잠그지
   for (const k of ['year', 'month', 'day']) {
     assert.ok(b.pillars[k], `★시주를 모른다고 ${k} 까지 잠갔다 — 컴프는 「잠기지 않습니다」라 적었다`);
   }
+});
+
+test('S8 ★★걸음 ③·④ — 카드 이름·한 문장·배지가 **디스크 팩 값**과 바이트 동일(0280 §2)', () => {
+  const step = packFromDisk();
+  const tarot = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/tarot.json'), 'utf8'));
+  const person = { birth: '1990-05-17', hour: 9 };
+  const when = '2026-01-02';
+  const full = judgeToday({ birth: person.birth, hour: person.hour, when },
+    { tarot: { spread: SPREAD, picks: pickThree(person, when) } });
+
+  const three = stepThreeTexts(step, tarot, full);
+  assert.equal(three.length, 3, '★자리가 셋이 아니다');
+  for (const c of three) {
+    /* ⛔지도를 안 거치고 **팩에서 직접** 댄다. */
+    assert.equal(c.cardName, tarot[`tarot.${full.tarot.positions.find((p) => p.id === c.id).card.id}.display.name`]);
+    assert.ok(c.position.length > 0);
+  }
+  const four = stepFourTexts(step, full);
+  assert.equal(four.band, full.today.favor.band);
+  assert.equal(four.agree, full.final.agree);
+  assert.ok(four.final.length > 0 && four.score.length > 0);
+  /* ★`{score}` 는 **밴드**로 갈린다 — 재료표 이름이 밴드 그대로다. */
+  assert.equal(four.score, step[`step.score.${['good', 'smooth', 'neutral', 'caution', 'hard'].indexOf(four.band) + 1}`]);
+});
+
+test('S9 ★구조적 불가 칸은 **던진다** — align|cross × neutral(09장 §2)', () => {
+  const step = packFromDisk();
+  const fake = { today: { favor: { band: 'neutral' } }, final: { agree: 'align' } };
+  assert.throws(() => stepFourTexts(step, fake), /structurally impossible/);
+  assert.throws(() => stepFourTexts(step, { ...fake, final: { agree: 'nope' } }), /unknown agree/);
 });
 
 test('S4 ⛔`why` 는 글자에 안 섞인다(제4조 · 10장 §7-3)', () => {

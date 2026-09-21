@@ -84,6 +84,35 @@ export const PILLAR_KEYS = Object.freeze({
   h: 'step.pillar_y-pillar_m-pillar_d-pillar_h.4',
 });
 
+/* ─── 걸음 ③ 타로 · ④ 결론 · 0280 §2 ────────────────────────────────────── */
+
+/** 걸음 ③ 자리 이름 — `{position}`(재료표 `now`·`motion`·`next` · 궁합 둘은 이 면 밖). */
+export const POSITION_KEYS = Object.freeze({
+  now: 'step.position-cardName.1',
+  motion: 'step.position-cardName.2',
+  next: 'step.position-cardName.3',
+});
+
+/** 걸음 ③ 카드 이름 — ⚠️`step.json` 이 아니라 **`tarot.json`** 에 있다(`tarot.<id>.display.name`). */
+export const cardNameKey = (cardId) => `tarot.${cardId}.display.name`;
+
+/**
+ * 걸음 ④ 한 문장 — `{final}` 은 **(agree × band)** 로 갈린다(재료표 13칸).
+ * ⚠️★`align`·`cross` 에는 **`neutral` 이 없다** — 09장 §2 가 「구조적 불가 2」로 적었다
+ *   (`BAND_SIGN.neutral === 0` 이면 `agree` 가 언제나 `open`). ⇒ 그 두 칸은 **없는 것이 맞다**.
+ */
+export const FINAL_BY_AGREE_BAND = Object.freeze({
+  align: Object.freeze({ good: 'step.final.1', smooth: 'step.final.2', caution: 'step.final.3', hard: 'step.final.4' }),
+  cross: Object.freeze({ good: 'step.final.5', smooth: 'step.final.6', caution: 'step.final.7', hard: 'step.final.8' }),
+  open: Object.freeze({ good: 'step.final.9', smooth: 'step.final.10', neutral: 'step.final.11', caution: 'step.final.12', hard: 'step.final.13' }),
+});
+
+/** 걸음 ④ 배지 — `{score}` 는 **밴드**로 갈린다(재료표 5칸). */
+export const SCORE_BY_BAND = Object.freeze({
+  good: 'step.score.1', smooth: 'step.score.2', neutral: 'step.score.3',
+  caution: 'step.score.4', hard: 'step.score.5',
+});
+
 /** 도구별 행동 버튼의 **i18n 키**(글자는 컴프 · `0277` §1 방식). */
 export const ACTION_LABEL_KEY = Object.freeze({
   dice: 'v2steps.actDice',

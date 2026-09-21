@@ -26,8 +26,12 @@ import { loadV2Pack } from '../v2Pack.js';
 import { readPlan } from '../planStore.js';
 import { pendulumTilt } from '../../engine/plan.js';
 import { judgeToday } from '../../engine/judge.js';
+import { dayIndex } from '../../engine/element.js';
+import { MAJOR_IDS } from '../../engine/tarot2/ontology.js';
+import { setPicksOnce } from '../actionStore.js';
 import {
   stepKeysFor, INTERP_STEP2_BY_BAND, FLOW_BY_BRANCH, REVEALED, PILLAR_KEYS, ACTION_LABEL_KEY,
+  POSITION_KEYS, cardNameKey, FINAL_BY_AGREE_BAND, SCORE_BY_BAND,
 } from '../v2StepKeys.js';
 
 /** 이 화면이 쓰는 팩 이름 하나. */
@@ -129,6 +133,78 @@ export function stepTwoReaction(pack, trace, instrument) {
   throw new TypeError(`v2-today-steps: unknown instrument '${instrument}'`);
 }
 
+/** 걸음 ③ 스프레드 — 오늘 면은 셋(08장 §2). */
+export const SPREAD = 'today-3';
+
+/**
+ * ⚠️★**임시(SKELETON)** — 덱을 늘어놓는 순서.
+ *
+ * 08장 §입력과 10장 §4 는 「덱 섞기 시드(표현)」·「덱을 늘어놓는 순서(표현)」가
+ * **사람 id + dayIndex 의 결정론 함수**라고 적었는데, ⛔**엔진에 그 함수가 없다**
+ * (`engine/tarot2/` 에 `drawSpread` 는 있고 **늘어놓기는 없다** — `0281` 보고 `감독자리:`).
+ *
+ * ⇒ 뼈대 규칙(`0278` §4)대로 **비우지 않고 임시 표지**를 달고 잇는다:
+ *   여기서는 `dayIndex(when)` 로 **회전만** 시킨 순서를 쓴다(결정론 · 난수 0 · 같은 날 같은 배치).
+ * ⛔**이것이 정본이라고 읽지 마라** — 엔진 규칙이 서면 **이 함수를 지운다**.
+ * ★사용자가 고르는 것은 **자리**이고 자리→카드 매핑이 이 임시다 ⇒ 그래서 **임시로 센다**.
+ */
+export function skeletonDeckOrder(when) {
+  const shift = ((dayIndex(when) % MAJOR_IDS.length) + MAJOR_IDS.length) % MAJOR_IDS.length;
+  return [...MAJOR_IDS.slice(shift), ...MAJOR_IDS.slice(0, shift)];
+}
+
+/** 자리 셋에 앉는 카드 셋 — ⚠️위 임시 순서의 앞 셋(⛔겹치지 않는다). */
+export function pickThree(person, when) {
+  return skeletonDeckOrder(when).slice(0, 3);
+}
+
+/**
+ * ★걸음 ③ **타로** — 고른 카드 셋의 글자(0280 §2 · 컴프 보드 04).
+ *
+ * ⛔카드를 **여기서 고르지 않는다** — 고르는 것은 사용자이고(액션 ⓐ · 10장 §1),
+ *   정·역은 **규칙이 정한다**(08장 §3 · `drawSpread`). 이 함수는 **트레이스를 글자로 옮길 뿐**이다.
+ * ⚠️카드 이름은 `step.json` 이 아니라 **`tarot.json`** 에 있다(`tarot.<id>.display.name`).
+ */
+export function stepThreeTexts(stepPack, tarotPack, trace) {
+  if (!trace.tarot) throw new Error('v2-today-steps: step 3 needs picks (10 §1 action ⓐ)');
+  return trace.tarot.positions.map((p) => {
+    const posKey = POSITION_KEYS[p.id];
+    if (!posKey) throw new Error(`v2-today-steps: unknown tarot position '${p.id}'`);
+    const nameKey = cardNameKey(p.card.id);
+    const name = tarotPack[nameKey];
+    const position = stepPack[posKey];
+    if (typeof name !== 'string') throw new Error(`v2-today-steps: pack key missing '${nameKey}'`);
+    if (typeof position !== 'string') throw new Error(`v2-today-steps: pack key missing '${posKey}'`);
+    return { id: p.id, position, cardName: name, reversed: !!p.reversed };
+  });
+}
+
+/**
+ * ★걸음 ④ **결론** — 한 문장 + 배지(0280 §2 · 컴프 보드 06).
+ *
+ * `{final}` 은 **(agree × band)**, `{score}` 는 **밴드**로 갈린다(재료표).
+ * ⚠️`agree` 는 `today` + `tarot` 의 **합류**(제6조 · 08장 §7)이고 엔진이 이미 냈다 — ⛔여기서 안 만든다.
+ * ★**`{score}` 가 그려지는 자리가 바로 이 합류 걸음이다**(09장 §2-a 규약 8 이 묻는 그 자리).
+ */
+export function stepFourTexts(stepPack, trace) {
+  const band = trace.today.favor.band;
+  const agree = trace.final.agree;
+  const byAgree = FINAL_BY_AGREE_BAND[agree];
+  if (!byAgree) throw new Error(`v2-today-steps: unknown agree '${agree}'`);
+  const finalKey = byAgree[band];
+  if (!finalKey) {
+    /* ★`align|cross × neutral` 은 09장 §2 가 「구조적 불가」로 적은 칸이다 — 오면 그게 발견이다. */
+    throw new Error(`v2-today-steps: no {final} for ${agree} x ${band} (09 §2 calls it structurally impossible)`);
+  }
+  const scoreKey = SCORE_BY_BAND[band];
+  const pick = (key) => {
+    const v = stepPack[key];
+    if (typeof v !== 'string') throw new Error(`v2-today-steps: pack key missing '${key}'`);
+    return v;
+  };
+  return { agree, band, final: pick(finalKey), score: pick(scoreKey) };
+}
+
 /**
  * 걸음 표시 — ★컴프의 「걸음 2 / 4」가 틀이고 ⛔숫자만 갈아 끼운다(0277 §1).
  * @param {number} n 지금 걸음
@@ -167,8 +243,8 @@ export function renderV2TodaySteps(person, when) {
   body.className = 'v2-steps__body';
   root.appendChild(body);
 
-  loadV2Pack(PACK).then((pack) => {
-    if (!pack) {                                        // 팩을 못 실었다 — ⛔빈 화면으로 두지 않는다
+  Promise.all([loadV2Pack(PACK), loadV2Pack('tarot')]).then(([pack, tarotPack]) => {
+    if (!pack || !tarotPack) {                          // 팩을 못 실었다 — ⛔빈 화면으로 두지 않는다
       body.appendChild(line('t-body', t('v2steps.packMissing')));
       return;
     }
@@ -229,10 +305,51 @@ export function renderV2TodaySteps(person, when) {
       react.appendChild(line('t-body v2-step__interp', r.interp));
       react.hidden = false;
       act.hidden = true;
+      draw.hidden = false;                              // 걸음 ③ 으로 가는 문이 열린다
     });
     s2.appendChild(act);
     s2.appendChild(react);
     body.appendChild(s2);
+
+    /* ── 걸음 ③ 타로 · ④ 결론 (0280 §2 · 컴프 보드 04·06) ───────────────── */
+    const s3 = document.createElement('div');
+    s3.className = 'v2-step v2-step--3';
+    s3.setAttribute('data-step', '3');
+    s3.hidden = true;
+    const s4 = document.createElement('div');
+    s4.className = 'v2-step v2-step--4';
+    s4.setAttribute('data-step', '4');
+    s4.hidden = true;
+
+    /* ★카드는 **사용자가 고른다**(액션 ⓐ). 뽑기 = 그 선택을 넣는 자리이고,
+       ⛔첫 선택은 고정이라 두 번째는 문을 못 넘는다(actionStore 가 든다 · 10장 §2). */
+    const draw = document.createElement('button');
+    draw.type = 'button';
+    draw.className = 'btn btn--primary v2-step__draw';
+    draw.hidden = true;
+    draw.textContent = t('v2steps.drawCta');
+    draw.addEventListener('click', () => {
+      const chosen = pickThree(person, when);           // 사용자의 세 장(자리마다 하나)
+      const { picks } = setPicksOnce('today', when, { spread: SPREAD, cards: chosen });
+      const full = judgeToday({ birth: person.birth, hour: person.hour, when },
+        { tarot: { spread: picks.spread, picks: picks.cards } });
+      for (const c of stepThreeTexts(pack, tarotPack, full)) {
+        s3.appendChild(line('t-caption v2-step__position', c.position));
+        s3.appendChild(line('t-h2 v2-step__card', c.cardName));
+        if (c.reversed) s3.appendChild(line('v2-step__reversed', t('v2steps.reversed')));
+      }
+      const f = stepFourTexts(pack, full);
+      s4.setAttribute('data-agree', f.agree);
+      s4.appendChild(line('t-caption v2-step__final-label', t('v2steps.finalLabel')));
+      s4.appendChild(line('t-h2 v2-step__final', f.final));
+      s4.appendChild(line('v2-step__score', f.score));
+      s3.hidden = false;
+      s4.hidden = false;
+      draw.hidden = true;
+    });
+    s2.appendChild(draw);
+    body.appendChild(s3);
+    body.appendChild(s4);
 
     /* ★①→② 이동 — 0277 §1 이 컴프 글자를 승인했다(걸음 2로). 앞 회차의 임시 표현은 내렸다.
        ⛔글자는 컴프와 바이트 동일이어야 한다 — web/v2StepChrome.test.js 가 컴프 파일과 댄다. */

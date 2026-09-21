@@ -111,13 +111,29 @@ export async function walkToday(sample) {
   const react = root.find((n) => n.className === 'v2-step__reaction');
   if (!react || react.hidden) return { ...sample, reached: 2, stop: '걸음 ② 반응이 안 열린다' };
 
-  /* 걸음 ③ — 타로. 화면에 그 자리가 있나. */
-  const tarot = root.find((n) => n.className && n.className.includes('v2-step--3'));
-  if (!tarot) {
-    return { ...sample, reached: 2,
-      stop: '걸음 ③(타로) 자리가 **화면에 없다** — 타로는 사용자 선택(picks)이 필요하고 '
-        + '그 액션 상태(10장 §1~§3 `lumi:action:<face>:<date>`)를 아직 안 지었다(`0277 §3` 에서 멈춘 자리)' };
+  /* ── 걸음 ③ 타로 — ★**뽑기를 실제로 누른다**(자리가 있는 것으로는 안 센다) ─────────
+     ⚠️앞 판은 `.v2-step--3` 이 **있는지**만 봤다. 걸음 ③ 이 배선되자 그 노드는 **숨은 채로도 존재**해서
+     ⛔**누르지 않고 4/4 가 나왔다**(거짓 완주). ⇒ 「보이나 + 내용이 찼나」까지 본다(`OPEN-1 §6`). */
+  const draw = root.find((n) => n.className && n.className.includes('v2-step__draw'));
+  if (!draw || draw.hidden) return { ...sample, reached: 2, stop: '걸음 ③ 뽑기 버튼이 없거나 숨어 있다' };
+  if (!draw.click()) return { ...sample, reached: 2, stop: '걸음 ③ 뽑기 버튼이 안 눌린다' };
+
+  const s3 = root.find((n) => n.className && n.className.includes('v2-step--3'));
+  if (!s3 || s3.hidden) return { ...sample, reached: 2, stop: '걸음 ③ 이 안 열린다(뽑기 뒤에도 숨어 있다)' };
+  const cards = s3.all((n) => n.className && n.className.includes('v2-step__card'));
+  if (cards.length !== 3) {
+    return { ...sample, reached: 3, stop: `걸음 ③ 카드가 ${cards.length} 장(셋이어야 한다)` };
   }
+  if (cards.some((c) => !c.textContent)) return { ...sample, reached: 3, stop: '걸음 ③ 카드 이름이 비었다' };
+
+  /* ── 걸음 ④ 결론 — 끝 화면. 한 문장과 배지가 **찼나**. ───────────────────── */
+  const s4 = root.find((n) => n.className && n.className.includes('v2-step--4'));
+  if (!s4 || s4.hidden) return { ...sample, reached: 3, stop: '걸음 ④(결론)가 안 열린다' };
+  const fin = s4.find((n) => n.className && n.className.includes('v2-step__final'));
+  const score = s4.find((n) => n.className && n.className.includes('v2-step__score'));
+  if (!fin || !fin.textContent) return { ...sample, reached: 3, stop: '걸음 ④ 한 문장이 비었다' };
+  if (!score || !score.textContent) return { ...sample, reached: 3, stop: '걸음 ④ 배지가 비었다' };
+
   return { ...sample, reached: 4, stop: null };
 }
 

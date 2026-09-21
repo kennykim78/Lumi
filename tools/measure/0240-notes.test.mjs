@@ -6,7 +6,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { measure as renderMeasure, SLOT_EXCLUDED, RENDER_ROOTS, REOPEN_WHEN } from './0240-score-render.mjs';
+import { measure as renderMeasure, SLOT_EXCLUDED, RENDER_ROOTS, REOPEN_WHEN, SCORE_VERDICT } from './0240-score-render.mjs';
 import { measure as lensMeasure, LENS_NOTE } from './0240-lens-note.mjs';
 import { sweep as shapeSweep, shapeRe, PLACE_WORDS, GRAMMAR_EXCLUDED, SCOPES, BASELINE } from './0240-count-shape.mjs';
 import { BANNED_COUNT_PHRASE } from './0234-step-material.mjs';
@@ -27,17 +27,27 @@ test('N1 ★★3-a — **반증 기회가 없다**는 것을 분모와 함께 �
     '★`_v2` 를 읽는 제품 파일 집합이 달라졌다 — 새 소비자가 생겼으면 **판정을 받아라**(⛔목록만 늘리지 마라)');
   assert.deepEqual([...new Set(m.stepRead.map((h) => h.file))], ['web/v2StepKeys.js'],
     '★걸음 키를 읽는 파일이 달라졌다 — 지도 밖에서 키를 읽기 시작했으면 **판정을 받아라**');
-  assert.equal(m.slotRead.length, 0,
-    '★★`{score}` 가 제품에 그려지기 시작했다 — **3-a 의 반증 기회가 열렸다**(자를 다시 돌려 「합류 걸음 뒤」인지 판정해라)');
+  /* ★★**2026-09-21 `0280` — 반증 기회가 **열렸고 답했다**.**
+     걸음 ④ 가 서면서 `{score}` 가 제품에 그려진다(`slotRead` 0 → 2 · 팩 키 경로).
+     ⇒ ⛔0 으로 되돌리지 않는다. 대신 ★**판정이 적혀 있는가**를 잠근다 —
+     이 자의 일은 「0 을 지키기」가 아니라 「열리면 판정을 받기」였다. */
+  assert.ok(m.slotRead.length > 0, '★`{score}` 가 다시 0 이 됐다 — 걸음 ④ 가 사라졌나(판정과 같이 읽어라)');
+  assert.ok(SCORE_VERDICT && SCORE_VERDICT.verdict,
+    '★`{score}` 가 그려지는데 **판정이 없다** — `0240-score-render` 를 돌려 「합류 걸음 뒤」인지 적어라');
+  assert.match(SCORE_VERDICT.drawnAt, /합류/, '★판정이 **어느 걸음**인지를 안 말한다');
+  assert.equal(SCORE_VERDICT.face, 'today', '★판정이 어느 면인지 안 적혔다(면마다 다시 판정한다)');
   /* ★옛 스트림은 **살아 있다** — 0 이면 「배선이 없다」와 「제품이 없다」를 못 가른다. */
   assert.ok(m.legacy.length > 10, '★옛 스트림 호출이 0 — 대조군이 죽었다');
 });
 
 test('N2 ★3-a 의 오탐 등재는 **살아 있고 사유가 있다**(⛔조용히 좁히지 않았다)', () => {
   const m = renderMeasure();
-  assert.equal(m.slotAll.length, 3, `슬롯 이름이 글자로 있는 줄이 3 이 아니다 — ${m.slotAll.length}`);
+  /* ★★`0280` 로 셋이 움직였다 — ① 주석 줄을 **구조적으로** 뺐고 ② **팩 키 경로**를 같이 세고
+     ③ 그 결과 공허해진 손 등재 하나를 내렸다(`slotStale` 이 물었다).
+     ⇒ 슬롯 줄 3 → **4**(팩 키 2 늘고 주석 1 빠짐) · 등재 2 → **1**. */
+  assert.equal(m.slotAll.length, 4, `슬롯 이름이 글자로 있는 줄이 4 가 아니다 — ${m.slotAll.length}`);
   assert.equal(m.interp.length, 1, '★보간(`${score}`) 이 1 이 아니다');
-  assert.equal(m.slotExcluded.length, 2, '★등재된 오탐이 2 가 아니다');
+  assert.equal(m.slotExcluded.length, 1, '★등재된 오탐이 1 이 아니다');
   assert.deepEqual(m.slotStale, [], '★썩은 등재가 있다 — 그 줄이 사라졌다');
   for (const x of SLOT_EXCLUDED) assert.ok(x.why.length > 30, `등재에 사유가 없다 — ${x.at}`);
   assert.ok(RENDER_ROOTS.includes('web'), '★`web/` 를 안 훑으면 이 축이 공허하다');
@@ -104,7 +114,9 @@ test('N7 ★★3-a — **배선이 붙으면 스스로 시끄러워진다**(⛔�
   assert.match(REOPEN_WHEN, /합류/, '★무엇을 판정하는지가 없다');
   /* ★지금은 0 이고, 0 인 동안에도 **그 문장이 출력에 실린다**(등재가 산다).
      ⚠️축은 `{score}`(=`slotRead`)다 — 걸음 키를 읽는 것(`stepRead`)과 다르다(`0275` ■2). */
-  assert.equal(m.slotRead.length, 0, '★`{score}` 가 그려지기 시작했다 — 그러면 이 자를 돌려 판정해라(그것이 이 등재의 목적이다)');
+  /* ★★`0280` — 열렸고 **답했다**. 등재의 목적은 「0 지키기」가 아니라 **판정을 받는 것**이었다. */
+  assert.ok(m.slotRead.length > 0 && SCORE_VERDICT.verdict,
+    '★`{score}` 가 그려지는데 판정이 없다 — 이 자를 돌려 「합류 걸음 뒤」인지 적어라(그것이 이 등재의 목적이다)');
 });
 
 test('N8 ★3-b — 렌즈 등재에 **`#22` 가 들었다**(⛔30 에 더하지 않는다 · 다른 통이다)', () => {

@@ -45,6 +45,28 @@ export const REOPEN_WHEN = '★**그리는 배선이 0 에서 움직이면 이 �
  */
 export const RENDER_AXIS = 'rendered = stepRead + slotRead (⛔packRead 는 나르기라 빠진다)';
 
+/**
+ * ★★**3-a 의 답**(2026-09-21 · `0280` · 이 자가 여섯 회차 기다린 판정).
+ *
+ * 물음(09장 §2-a 규약 8 · `REOPEN_WHEN`): 「`{score}` 가 **그 면의 합류 걸음 뒤**에 그려지나」.
+ * ⇒ ★**그렇다.** `{score}` 는 **걸음 ④(결론 카드)** 에서 그려진다 — 09장 §1 이 걸음 ④ 를
+ *   **「`today` + `tarot` 합류(제6조)」**로 정의한 바로 그 걸음이다. ⇒ **장과 코드가 맞다.**
+ *
+ * 근거(실측 · `0280`): `web/screens/v2-today-steps.js` `stepFourTexts()` 가 `trace.final.agree`
+ *   (= 합류 결과)와 `today.favor.band` 로 `{final}`·`{score}` 를 고르고, 화면은 그것을
+ *   **걸음 ④ 블록에서만** 그린다(걸음 ①②③ 에는 `{score}` 가 없다).
+ * ⛔**합류가 아닌 걸음에 그렸다면 「장이 아니라 코드가 맞다」**였을 것이다 — 그 갈래는 **안 났다**.
+ *
+ * ⚠️이 판정은 **오늘 면**에 대한 것이다. 궁합 면(`{score}` 두 사람의 결)은 **아직 안 그린다**.
+ */
+export const SCORE_VERDICT = Object.freeze({
+  answeredAt: '0280',
+  face: 'today',
+  drawnAt: '걸음 ④(결론) = today + tarot 합류(09장 §1)',
+  verdict: '합류 걸음 뒤에 그려진다 — 장과 코드가 맞다',
+  pending: '궁합 면은 아직 안 그린다(그 면이 서면 다시 판정한다)',
+});
+
 /** 제품 코드 — ⛔도구·시험은 뺀다(그건 제품이 아니다 · 뺀 것을 적는다). */
 export const RENDER_ROOTS = Object.freeze(['web', 'engine', 'api', 'public']);
 
@@ -86,11 +108,10 @@ export function hits(needle, files) {
  *   ⚠️등재는 **살아 있어야 한다**: 그 줄이 사라지면 **썩은 등재**로 드러난다.
  */
 export const SLOT_EXCLUDED = Object.freeze([
-  Object.freeze({
-    at: 'engine/relation-judgment.js',
-    needle: '화면은 밴드로만 말한다',
-    why: '★**주석이다** — 09장을 **가리키는 줄**이지 **그리는 줄**이 아니다(메모리 `scanners-confuse-doing-with-talking`)',
-  }),
+  /* ⚠️★**내린 등재 하나**(2026-09-21 · `0280`): `engine/relation-judgment.js` 의 「화면은 밴드로만 말한다」.
+     사유가 **「★주석이다」**였는데, 이제 이 자가 **주석 줄을 구조적으로 뺀다**(위 `notComment`)
+     ⇒ 그 등재는 **도로 대 보면 공허하다**(`slotStale` 이 그렇게 물었다) ⇒ 지웠다.
+     ★**손 등재가 구조적 처방으로 바뀐 것**이지 자를 넓힌 것이 아니다. */
   Object.freeze({
     at: 'web/ui/ReportView.js',
     needle: 'progressAria',
@@ -114,7 +135,13 @@ export function measure() {
   /* ② 09장 걸음 키(`step.`)를 읽는 제품 코드가 있나. */
   const stepRead = hits('step.', files).filter((h) => !/^\s*(\/\/|\*)/.test(h.text));
   /* ③ 슬롯 이름 그대로 — ⛔**보간과 등재된 오탐을 갈라서** 센다(⛔한 통으로 0 을 만들지 않는다). */
-  const slotAll = hits('{score}', files);
+  /* ★★**말하는 줄과 하는 줄을 가른다**(2026-09-21 · `0280`) — 앞 판은 `{score}` **글자**만 찾았고
+     주석도 셌다. `0280` 에서 걸음 ④ 가 서자 **실제 렌더는 팩 키(`step.score.N`)로 가고**
+     슬롯 글자는 **주석에만** 남아, 자가 「그려진다」를 **거꾸로** 읽을 뻔했다(주석 3 · 렌더 0).
+     ⇒ ① 주석 줄을 뺀다(`stepRead` 와 같은 잣대) ② **팩 키 경로**를 같이 센다 —
+     그래야 「`{score}` 가 그려지나」를 **실제로** 본다. ⛔자를 넓힌 것이 아니라 **대상에 맞춘 것**이다. */
+  const notComment = (h) => !/^\s*(\/\/|\*|\/\*)/.test(h.text);
+  const slotAll = [...hits('{score}', files), ...hits('step.score.', files)].filter(notComment);
   const interp = slotAll.filter((h) => isInterpolation(h.text));
   const named = slotAll.filter((h) => !isInterpolation(h.text));
   const isExcluded = (h) => SLOT_EXCLUDED.some((x) => x.at === h.file && h.text.includes(x.needle));
