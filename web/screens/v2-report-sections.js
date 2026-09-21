@@ -13,9 +13,10 @@
 // ⚠️★이 파일 주석에 backtick 을 안 쓴다 — qa-gate 의 screen literal 검사가
 //   backtick 을 문자열 구분자로 읽어서 주석 속 한글을 노출 리터럴로 센다.
 
+import { t } from '../i18nClient.js';
 import { loadV2Pack } from '../v2Pack.js';
 import { judgeToday } from '../../engine/judge.js';
-import { reportSections, fillOrMark } from '../v2ReportKeys.js';
+import { reportSections, fillOrMark, R_INPUT } from '../v2ReportKeys.js';
 import { SKELETON_ATTR, line, mark } from './v2-skeleton-bits.js';
 
 /** 이 화면이 쓰는 팩 이름 하나. */
@@ -44,8 +45,13 @@ export function reportTexts(pack, trace) {
     return v;
   };
   /* ★채울 수 있는 것만 채운다 — **사실을 옮기는 것**이지 고르는 것이 아니다(제4조).
-     ⛔간지 이름(`{pillar}`·`{dayStem}`)은 이 저장소 어디에도 글자가 없다 ⇒ 안 채운다. */
+     ⛔간지 이름(`{pillar}`·`{dayStem}`)은 이 저장소 어디에도 글자가 없다 ⇒ 안 채운다(`reportFills`). */
   const values = { birthDate: trace.input.birthDate, when: trace.when || trace.input.when };
+  /* ★★자리표시 **이름을 팩에서 읽는다**(⛔코드가 한글을 들지 않는다 · 불변 #2).
+     `{r_input}` 문장은 자리가 하나다 — 그 이름이 무엇이든 **받은 것**으로 채운다.
+     ⚠️자리가 둘 이상이 되면 **첫 자리만** 채워지고 나머지는 「빈 값」 자가 센다(조용히 안 넘어간다). */
+  const inputSlot = (String(pack[R_INPUT] || '').match(/\{([^{}]+)\}/) || [])[1];
+  if (inputSlot) values[inputSlot] = receivedText(trace);
 
   return reportSections(trace).map((s) => {
     const keys = s.keys || (s.key ? [s.key] : []);
@@ -56,6 +62,26 @@ export function reportTexts(pack, trace) {
       lines: keys.map((k) => ({ key: k, ...fillOrMark(pick(k), values) })),
     };
   });
+}
+
+/**
+ * ★**받은 것** — `{받은 항목}` 자리에 들어갈 글자(09장 §2-d `{r_input}` 「받은 것을 그대로」).
+ *
+ * ⛔새 문구 0 — 라벨은 **이미 있는 키**를 쓴다(`birth.label` · `onboarding.hourRow` ·
+ *   생시 이름은 `saju.hourOptions` 의 12 시진 = 사람이 **고른 그 목록**이다).
+ * ⛔안 받은 것은 **안 적는다** — 「모른다고 한 것」은 `{r_precision}` 이 맡는다(같은 말을 두 곳에서 안 한다).
+ * ⚠️시진 번호는 엔진 규약 `((h+1)>>1)%12` 로 낸다 — 라벨 차례가 그 차례다(`web/app.js HOUR_BRANCH_VALUES`).
+ */
+export function receivedText(trace) {
+  const got = [`${t('birth.label')} ${trace.input.birthDate}`];
+  const h = trace.input.birthTime;
+  if (typeof h === 'number') {
+    const names = t('saju.hourOptions');
+    const name = Array.isArray(names) ? names[((h + 1) >> 1) % 12] : null;
+    /* ⛔이름을 못 찾으면 **번호를 쓰지 않는다** — 그 자리는 비워 두고 자가 세게 둔다(조용한 오답 금지). */
+    if (name) got.push(`${t('onboarding.hourRow')} ${name}`);
+  }
+  return got.join(' · ');
 }
 
 /**

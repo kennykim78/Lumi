@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   engineProbe, loaderProbe, understandPack, scoreProbe, blockers, sentinelize, SENTINEL, sourceSites,
-  understandRead, V2_READERS,
+  understandRead, V2_READERS, V2_PATH_OWNER,
 } from './0246-first-bucket.mjs';
 import { measure as scoreMeasure } from './0240-score-render.mjs';
 
@@ -59,9 +59,12 @@ test('B4 ★★배선이 붙으면 **운다** — 지금 0 인 셋이 움직이�
        ⓐ `_v2` 를 읽는 것이 **등재된 그것뿐인가**(파일 집합 — 새 소비자가 생기면 운다)
        ⓑ ★막힌 것 ②의 진짜 대상 — 제품이 **`{understand}` 를 그리는가**(그건 여전히 0 이어야 한다)
      ⛔`wired` 수 자체로는 안 잠근다 — `hits('_v2')` 가 **주석까지** 세서 머리글만 고쳐도 움직인다. */
-  const v2Files = [...new Set(scoreMeasure().packRead.map((h) => h.file))].sort();
-  assert.deepEqual(v2Files, [...V2_READERS],
-    '★`_v2` 를 읽는 제품 파일 집합이 달라졌다 — 새 소비자가 생겼으면 **판정을 받아라**(⛔목록만 늘리지 마라)');
+  /* ★★2026-09-22 `0284` — 자가 둘로 갈렸다(머리 `V2_READERS` 참조): **부르는 자**와 **경로를 만지는 자**. */
+  const m = scoreMeasure();
+  assert.deepEqual(m.consumerFiles, [...V2_READERS],
+    '★`_v2` 팩 **소비자**가 달라졌다 — 새 소비자가 생겼으면 **판정을 받아라**(⛔목록만 늘리지 마라)');
+  assert.deepEqual(m.packFiles, [...V2_PATH_OWNER],
+    '★팩 **경로**를 만지는 파일이 늘었다 — 로더 말고 또 누가 읽나');
   /* ★★**2026-09-21 `0282` §3 — 막힌 것 ②가 열렸다. 자가 약속대로 울었고, 판정했다.**
      판단: `{understand}` 는 **궁합 면의 합류 걸음(④ 이해)** 에 그려진다 ·
      근거: 09장 §1 이 이해를 「넷의 합류」로 적었고, 밴드는 **07장 §4-1-2 규칙**(두 방향 중 나쁜 쪽)으로

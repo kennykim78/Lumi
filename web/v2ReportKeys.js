@@ -96,13 +96,20 @@ export function reportSections(trace) {
   if (conf.birthTime === 'unknown') precision.push(R_PRECISION.birthTime);
   if (conf.gender === 'unknown') precision.push(R_PRECISION.gender);
 
+  /* ★★**대운 줄은 「지금 선 대운」이 있을 때만 선다**(2026-09-22 · `0284` §2-나).
+     `flow.daeun.current` 가 `null` 이면(성별 미지 ⇒ 방향 둘 · `currentReason`) 그 줄이 말할 것이 없다 —
+     ⛔`{pillar}`·`{startAge}`·`{endAge}` 를 **맨 중괄호로 내보내는 것**이 감독이 캡처에서 잡은 그 결함이다.
+     ★왜 안 지어내나: 방향을 못 고른 것은 **판단이 안 선 것**이고(제3조), 그 사실은 `{r_precision}` 의
+     성별 줄이 **이미 말한다**(「대운이 어느 쪽으로 흐르는지 정하지 않고 둘 다 적어 둡니다」). */
+  const flowKeys = trace.flow.daeun && trace.flow.daeun.current ? [...R_FLOW] : R_FLOW.slice(1);
+
   return [
     { id: 'head', key: R_HEAD },
     { id: 'input', key: R_INPUT },
     { id: 'calendar', key: hasHour ? R_CALENDAR.withHour : R_CALENDAR.noHour },
     { id: 'natal', key: R_NATAL },
     { id: 'judgment', key: yong ? keyOfMethod(yong.method) : R_JUDGMENT.uncertain },
-    { id: 'flow', key: null, keys: [...R_FLOW] },
+    { id: 'flow', key: null, keys: flowKeys },
     { id: 'today', key: favor ? keyOfBand(favor.band) : R_TODAY.uncertain },
     /* ⛔아래 셋은 **섹션째 없다** — 없는 것을 비슷한 것으로 채우지 않는다. */
     { id: 'tarot', key: trace.tarot ? R_TAROT : null, why: 'no picks' },

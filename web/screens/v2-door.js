@@ -1,0 +1,67 @@
+// 문 하나 — #/v2 입구 · 판정 0284 §3
+//
+// ★왜 있나: 면들이 섰으니 **사람이 한 곳에서 다 걸어 볼 수 있어야** 한다(Kenny 결정 09-21 「흐름을 먼저 본다」).
+//   ⇒ 이 한 장이 문 뒤의 면들로 가는 **유일한 입구**다.
+//
+// ⛔**v1 에서 이 문으로 오는 링크는 0 이다** — 주소를 아는 사람만 온다(0284 §3·§7).
+//   ⇒ 여기서 v1 라우트로도 안 내보낸다(문은 한 방향이다).
+//
+// ★라벨: 팩에 면 이름이 있으면 그것, 없으면 **라우트 이름 그대로**(표지 · 임시로 센다).
+//   ⚠️실측 — _v2 팩 어디에도 면 이름 글자가 없다(걸음 문장과 리포트 층 문장뿐) ⇒ 라우트 이름으로 섰다.
+//
+// ⚠️★이 파일 주석에 backtick 을 안 쓴다 — qa-gate 의 screen literal 검사가
+//   backtick 을 문자열 구분자로 읽어서 주석 속 한글을 노출 리터럴로 센다.
+
+import { SKELETON_ATTR, mark } from './v2-skeleton-bits.js';
+
+/** ★바깥이 읽는 자리 — 문이 내놓는 링크(하네스가 이 이름으로 센다). */
+export const DOOR_LINK_ATTR = 'data-door';
+
+/**
+ * ★문이 여는 것 — **면 넷과 경로 하나**(09장 §1 의 면 셋 + 리포트 면 · 「상대 보기」는 궁합의 경로).
+ * ⛔라벨을 **글자로 안 적는다** — 라우트 이름이 곧 표지다(팩에 면 이름이 없다).
+ */
+export const DOORS = Object.freeze([
+  Object.freeze({ id: 'today', hash: '#/v2/today' }),
+  Object.freeze({ id: 'couple', hash: '#/v2/couple' }),
+  /* ★경로는 **면 밑에** 달린다 — id 도 라우트 이름 그대로(`couple/curious`). ⛔한글 글자 0. */
+  Object.freeze({ id: 'couple/curious', hash: '#/v2/curious', path: true }),
+  Object.freeze({ id: 'report', hash: '#/v2/report' }),
+  Object.freeze({ id: 'board', hash: '#/v2/board' }),
+]);
+
+/**
+ * 화면을 그린다. ⛔라우터 말고는 아무도 안 부른다.
+ * @returns {HTMLElement}
+ */
+export function renderV2Door() {
+  const root = document.createElement('section');
+  root.className = 'v2-door';
+  /* 주어 격자 — 이 장은 **길잡이**이지 누구의 이야기도 아니다(meta). */
+  root.setAttribute('data-subject', 'meta');
+
+  /* ★제목도 링크 라벨도 글자가 없다 ⇒ 하나로 센다(`doorLabels`). */
+  root.appendChild(mark('doorLabels', 'v2Door'));
+
+  const list = document.createElement('nav');
+  list.className = 'v2-door__list';
+  for (const d of DOORS) {
+    const a = document.createElement('a');
+    a.className = 'btn btn--ghost btn--block tap v2-door__link';
+    a.setAttribute('href', d.hash);
+    a.setAttribute(DOOR_LINK_ATTR, d.id);
+    if (d.path) a.setAttribute('data-door-path', '1');
+    /* ★라벨 = **라우트 이름 그대로**(표지지 문구가 아니다 · 0278 §4 · 0284 §3). */
+    a.appendChild(mark('doorLabels', d.id));
+    list.appendChild(a);
+  }
+  root.appendChild(list);
+
+  /* ⚠️문 뒤라는 사실을 화면이 **말하지 않는다** — 말하려면 글자가 필요하고 그건 새 문구다.
+     대신 속성으로 든다(자·하네스가 읽는다 · 사용자에게는 안 보인다). */
+  root.setAttribute(SKELETON_ATTR, 'doorLabels');
+  return root;
+}
+
+/** 문이 여는 주소들 — ⛔이 함수는 글자를 만들지 않는다(라우터·자가 읽는다). */
+export const doorHashes = () => DOORS.map((d) => d.hash);

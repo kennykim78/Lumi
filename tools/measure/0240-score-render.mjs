@@ -140,8 +140,19 @@ const isInterpolation = (text) => /\$\{score\}/.test(text) && !/[^$]\{score\}/.t
 
 export function measure() {
   const { files, skipped } = renderFiles();
-  /* ① 새 팩(`content/ko/_v2/`)을 읽는 제품 코드가 있나 — ⛔글꼴 파일 이름 같은 우연은 걸러진다(코드만 훑는다). */
-  const packRead = hits('_v2', files);
+  /* ① 새 팩(`content/ko/_v2/`)을 **읽는** 제품 코드가 있나.
+     ★★**여덟 번째 얼굴**(2026-09-22 · `0284` 실측 — 「말하는 줄 ≠ 하는 줄」):
+       앞 판은 글자 `_v2` 면 다 셌다. 실제로 훑어보니 **열넷 중 하나만 읽기**였고
+       나머지는 **주석**(화면 머리말)과 **등재 산문**(`web/skeletonTemp.js` 의 `why`)이었다 ⇒
+       ★「`_v2` 를 읽는 파일 집합」이라는 이름으로 **말하는 파일 집합**을 잠그고 있었다.
+     ⇒ **둘로 가른다**:
+       `packRead`      — 팩 **경로**를 만지는 줄(`_v2/` · 주석 제외) = 로더 하나여야 한다.
+       `packConsumers` — 로더를 **부르는** 파일(`loadV2Pack(`) = ★이 축이 원래 물으려던 것.
+     ⛔자를 넓힌 게 아니라 **한 이름이 둘을 가리키던 것**을 갈랐다. */
+  const notComment_ = (h) => !/^\s*(\/\/|\*|\/\*)/.test(h.text);
+  const packRead = hits('_v2/', files).filter(notComment_);
+  const packConsumers = hits('loadV2Pack(', files).filter(notComment_)
+    .filter((h) => !/^\s*(export|import)\b/.test(h.text));   // 선언·수입은 부름이 아니다
   /* ② 09장 걸음 키(`step.`)를 읽는 제품 코드가 있나. */
   /* ★★**따옴표 안의 `step.` 만 센다**(2026-09-21 · `0282` §3 실측).
      앞 판은 글자 `step.` 이면 다 셌다 ⇒ `step.className`·`step.setAttribute` 처럼 **`step` 이라는
@@ -183,7 +194,11 @@ export function measure() {
     /* ★**그리는 배선** — 나르기(`packRead`)를 뺀 축(`RENDER_AXIS`). 이 자의 물음은 여기에 걸린다. */
     rendered: stepRead.length + slotRead.length,
     /* `_v2` 를 읽는 **파일 집합** — ⛔줄 수로 안 본다(주석이 섞인다). */
+    packConsumers,
+    /** 팩 **경로**를 만지는 파일(= 로더). ⛔「소비자」가 아니다 — 그건 `consumerFiles` 다. */
     packFiles: [...new Set(packRead.map((h) => h.file))].sort(),
+    /** ★**로더를 부르는 파일** — 「새 소비자가 생겼나」는 이 집합이 답한다. */
+    consumerFiles: [...new Set(packConsumers.map((h) => h.file))].sort(),
   };
 }
 

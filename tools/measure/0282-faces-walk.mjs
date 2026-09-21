@@ -22,6 +22,7 @@
  * 실행: node tools/measure/0282-faces-walk.mjs
  */
 import { createServer } from 'node:http';
+import { mkdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
@@ -87,6 +88,31 @@ async function visible(page, selector) {
   return el.isVisible();
 }
 
+/**
+ * ★★**빈 값** — 노출 글자 중 **표지 밖** `{…}` 개수(판정 `0284` §2-나 · 면별 · 절대수).
+ *
+ * ⚠️★**왜 이 칸이 생겼나**: 리포트 본문에 「일간은 **{dayStem}**이고」처럼 **팩 문장 안 자리가
+ *   안 채워진 채** 나갔는데, 완주 표에 칸이 없어 **✅ 로 셌다**(감독이 캡처를 보고 잡았다).
+ *   ⇒ 「걸음에 닿았나」와 「그 자리가 **찼나**」는 **다른 축**이다.
+ *
+ * ⛔**표지는 안 센다** — `[{slot}]`(`data-skeleton`)은 「여기는 아직 없다」고 **말하는** 자리다.
+ *   세는 것은 **말 없이 새어 나간 것**뿐이다.
+ * ⚠️**못 보는 것**: 이미지·`::before` 같은 CSS 글자 · 화면 밖 노드(숨은 걸음은 안 센다 — 보이는 것만).
+ */
+async function unfilledCount(page) {
+  return page.evaluate(() => {
+    const out = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const el = n.parentElement;
+      if (!el || el.closest('[data-skeleton]')) continue;   // ⛔표지 안은 센 것이 아니다
+      if (!el.offsetParent && el.tagName !== 'BODY') continue; // 안 보이는 것은 안 센다
+      for (const m of String(n.nodeValue || '').match(/\{[^{}]+\}/g) || []) out.push(m);
+    }
+    return out;
+  });
+}
+
 /** 걸음 넷을 「다음」으로 끝까지 — 궁합 면. */
 async function walkCouple(page) {
   await page.goto(url('#/v2/couple'), { waitUntil: 'domcontentloaded' });
@@ -142,6 +168,23 @@ async function walkBoard(page) {
   return { reached: 3, total: 3, stop: null, note: `글자가 선 렌즈 ${bodies} / 3` };
 }
 
+/** ★문 하나 — 면들로 가는 입구(`0284` §3). 끝 = **링크 다섯이 보이는가**. */
+async function walkDoor(page) {
+  await page.goto(url('#/v2'), { waitUntil: 'domcontentloaded' });
+  const links = page.locator('[data-door]');
+  try { await links.first().waitFor({ state: 'visible', timeout: 20000 }); }
+  catch { return { reached: 0, total: 5, stop: '문이 안 열린다' }; }
+  const n = await links.count();
+  if (n !== 5) return { reached: n, total: 5, stop: `문이 ${n} 개 — 면 넷 + 경로 하나여야 한다` };
+  /* ⛔**보이는지**까지 본다 — 안 보이는 링크는 못 누른다(`0282` §2 가 더한 축). */
+  for (let i = 0; i < n; i += 1) {
+    if (!await links.nth(i).isVisible()) {
+      return { reached: i, total: 5, stop: `${i + 1} 번째 링크가 **안 보인다**` };
+    }
+  }
+  return { reached: 5, total: 5, stop: null, note: 'v1 에서 이리로 오는 링크는 0(주소로만 온다)' };
+}
+
 /** 오늘 면은 **다른 자**가 본다 — 여기서는 **첫 화면에 닿나**까지만 보고 그 사실을 적는다. */
 async function walkToday(page) {
   await page.goto(url('#/v2/today'), { waitUntil: 'domcontentloaded' });
@@ -151,10 +194,16 @@ async function walkToday(page) {
   return { reached: 1, total: 4, stop: null, note: '걸음 ②~④ 는 `0282-browser-walk` 가 도구 넷으로 본다' };
 }
 
+/**
+ * ★면 **넷**과 경로 **하나**.
+ * ⚠️★「그 사람」은 **면이 아니다**(2026-09-22 · `0284` §1-ⓑ · 09장 §2-b 가 원래 그렇게 적어 뒀다) —
+ *   **궁합 면 안의 「상대 보기」**다. ⇒ 표에서 `couple` 밑의 **경로**로 선다(임시도 `couple` 이 센다).
+ */
 const FACES = Object.freeze([
+  { face: 'door', what: '링크 5(면 넷 + 경로)', walk: walkDoor },
   { face: 'today', what: '걸음 ①~④', walk: walkToday, partial: true },
   { face: 'couple', what: '걸음 ①~④', walk: walkCouple },
-  { face: 'curious', what: '첫 신호 한 줄', walk: walkCurious },
+  { face: 'couple', path: '상대 보기', what: '첫 신호 한 줄', walk: walkCurious },
   { face: 'report', what: '섹션 12(걸음 0)', walk: walkReport },
   { face: 'board', what: '렌즈 3', walk: walkBoard },
 ]);
@@ -172,11 +221,20 @@ export async function facesWalk() {
       try {
         await passOnboarding(page);
         out = await f.walk(page);
+        /* ★끝 화면에서 **빈 값**을 센다 — 걸어간 뒤의 상태가 사용자가 보는 상태다. */
+        out.unfilled = await unfilledCount(page);
+        /* ★캡처 — **끝 화면 한 장**(`0284` §4-⑤ · 무추적). 리포트는 길어서 전체를 찍는다. */
+        const dir = join(ROOT, '_workspace/0284/screens');
+        mkdirSync(dir, { recursive: true });
+        await page.screenshot({
+          path: join(dir, `${f.face}${f.path ? '-path' : ''}.png`),
+          fullPage: f.face === 'report',
+        });
       } catch (e) {
         out = { reached: -1, total: 0, stop: `던졌다 — ${String(e.message).split('\n')[0].slice(0, 80)}` };
       }
       await ctx.close();
-      rows.push({ ...f, ...out });
+      rows.push({ ...f, unfilled: [], ...out });
     }
   } finally {
     await browser.close();
@@ -192,20 +250,29 @@ if (isMain(import.meta.url)) {
   console.log('');
   console.log('  === 완주 표(면) — 문 뒤 `#/v2/*` · 뼈대는 선 만큼 ===');
   console.log('');
-  console.log('  | 면 | 끝은 무엇인가 | 닿은 곳 | 끝까지 | 임시 | 적을 것 |');
-  console.log('  |---|---|---|---|---|---|');
+  console.log('  | 면 | 끝은 무엇인가 | 닿은 곳 | 끝까지 | 빈 값 | 임시 | 적을 것 |');
+  console.log('  |---|---|---|---|---|---|---|');
   for (const r of rows) {
     const mark = r.stop === null ? (r.partial ? '◐' : '✅') : '⛔';
-    console.log(`  | ${r.face} | ${r.what} | ${r.reached} / ${r.total} | ${mark} | `
-      + `${temps.get(r.face) || 0} | ${r.stop || r.note || '—'} |`);
+    const kinds = [...new Set(r.unfilled)];
+    /* ★경로 줄은 **면의 임시를 두 번 세지 않는다** — 그 수는 면 줄이 든다(↑). */
+    const temp = r.path ? '↑' : String(temps.get(r.face) || 0);
+    console.log(`  | ${r.face}${r.path ? ` · ${r.path}` : ''} | ${r.what} | ${r.reached} / ${r.total} | ${mark} | `
+      + `${r.unfilled.length}${kinds.length ? ` (${kinds.join(' ')})` : ''} | `
+      + `${temp} | ${r.stop || r.note || '—'} |`);
   }
+  const unfilled = rows.reduce((n, r) => n + r.unfilled.length, 0);
   console.log('');
-  console.log(`  멈춤 **${rows.length - done} / ${rows.length}** · 임시 합 **${[...temps.values()].reduce((a, b) => a + b, 0)}**`);
+  console.log(`  멈춤 **${rows.length - done} / ${rows.length}** · 빈 값 합 **${unfilled}** · `
+    + `임시 합 **${[...temps.values()].reduce((a, b) => a + b, 0)}**`);
+  console.log('  ★「빈 값」 = 노출 글자 중 **표지 밖** `{…}` 개수 — ⛔`[{slot}]` 표지는 **말하는 자리**라 안 센다.');
   console.log('');
-  console.log('  ★★면마다 「끝」이 다르다 — **가로로 비교하지 마라**(리포트는 걸음이 0 이고, 그 사람 면은 걸음이 장에 없다).');
+  console.log('  ★「상대 보기」는 **면이 아니라 궁합의 경로**다(09장 §2-b · `0284` §1-ⓑ) — 임시는 `couple` 이 센다(↑).');
+  console.log('  ★★면마다 「끝」이 다르다 — **가로로 비교하지 마라**(리포트는 걸음이 0 이고, 「상대 보기」는 한 줄이 끝이다).');
   console.log('  ◐ 오늘 면은 여기서 **첫 화면까지만** 본다 — 도구 넷 × 걸음 ①~④ 는 `0282-browser-walk` 가 본다.');
   console.log('  ⚠️저장소 주입 0 — 생일 **타이핑** · 생시 **고르기** · 버튼 **클릭**뿐이다.');
   console.log('  ⚠️대신 해 준 것: **시계 고정**(표본의 날) · 전송은 로컬 서버. ⛔앱 상태는 안 건드렸다.');
   console.log('  ⚠️안 본 것: **흔들림**(한 판씩만 걷는다) · CSS 픽셀.');
+  console.log('  캡처: `_workspace/0284/screens/<면>.png`(끝 화면 한 장 · 리포트는 전체 · 무추적).');
   process.exit(rows.every((r) => r.stop === null) ? 0 : 1);
 }

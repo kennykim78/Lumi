@@ -78,8 +78,18 @@ test('T4 ★★섹션이 **차례대로** 서고, 글자가 디스크 팩 값이
   /* 시주가 있는 사람 → 네 기둥 갈래. */
   assert.equal(byId.calendar.lines[0].key, R_CALENDAR.withHour);
   assert.equal(byId.calendar.lines[0].text, PACK[R_CALENDAR.withHour], '★달력 줄이 팩 값이 아니다');
-  /* 운은 **넷 다** 선다(고르는 게 아니다). */
-  assert.equal(byId.flow.lines.length, 4, '★운이 네 줄이 아니다');
+  /* ★★운은 **넷 다** 서되, **대운 줄은 「지금 선 대운」이 있을 때만** 선다(`0284` §2-나).
+     이 표본은 **성별 미지**라 방향이 둘이고 `daeun.current` 가 `null` 이다 ⇒ **세 줄**.
+     ⛔그 줄을 맨 중괄호(`{pillar}`·`{startAge}`)로 내보내는 것이 감독이 캡처에서 잡은 결함이다. */
+  assert.equal(trace.flow.daeun.current, null, '★표본의 대운이 섰다 — 이 축의 전제가 바뀌었다');
+  assert.equal(trace.flow.daeun.currentReason, 'gender-unknown');
+  assert.equal(byId.flow.lines.length, 3, '★대운이 안 서는데 운이 네 줄이다 — 빈 자리가 나간다');
+  /* ★양성 대조 — 성별을 주면 대운이 서고 **네 줄**이 된다(안 그러면 「언제나 셋」을 잠근다).
+     ⚠️엔진이 받는 값은 **`'M'`·`'F'`** 다(`'male'` 은 **모름으로 떨어진다** — 실측으로 찾았다). */
+  const gendered = judgeToday({ ...ME, gender: 'M', when: WHEN }, {});
+  assert.ok(gendered.flow.daeun.current, '★성별을 줬는데 대운이 안 선다 — 대조군이 죽었다');
+  const four = reportTexts(PACK, gendered).find((r) => r.id === 'flow');
+  assert.equal(four.lines.length, 4, '★대운이 섰는데 운이 세 줄이다');
   /* 용신 체계는 트레이스가 고른다. */
   assert.equal(byId.judgment.lines[0].key, R_JUDGMENT[trace.judgment.yongshin.method]);
   /* 이날은 favor 밴드로 고른다. */
@@ -160,6 +170,11 @@ test('T9 ⛔새 문구 0 — 화면에 **노출 한글 리터럴**이 없다', (
     .replace(/(^|[^:])\/\/.*$/gm, '$1');
   const strings = code.match(/'[^']*'|"[^"]*"|`[^`]*`/g) || [];
   const hangul = strings.filter((s) => /[가-힣]/.test(s));
-  assert.deepEqual(hangul, [], `★화면이 한글을 **직접** 들고 있다 ${hangul.length} 개`);
+  /* ★★**자리표시 이름조차 코드가 안 든다**(2026-09-22 · qa-gate `screen literal` 이 물었다).
+     `{r_input}` 의 자리 이름은 한글(`받은 항목`)이라 코드에 적으면 **노출 리터럴로 잡힌다** ⇒
+     이름을 **팩 문장에서 읽어** 채운다. ⛔불변 #2 를 예외로 뚫지 않았다. */
+  assert.deepEqual(hangul, [], `★화면이 한글을 **직접** 들고 있다 ${hangul.length} 개 — ${hangul.join(' · ')}`);
+  assert.match(SCREEN, /match\(\/\\\{\(\[\^\{\}\]\+\)\\\}\//,
+    '★자리 이름을 팩에서 읽지 않는다 — 그러면 언젠가 코드가 한글을 들게 된다');
   assert.ok(strings.length >= 15, `★문자열 ${strings.length} 개 — 훑기가 비었다`);
 });

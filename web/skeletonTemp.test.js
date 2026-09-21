@@ -37,9 +37,11 @@ test('K1 ★임시 수 — 늘면 알고 줄면 안다(⛔조용히 안 움직�
        올림 — `pendulumFrame`·`crystalFrame`(★감독이 **캡처를 보고** 잡았다 · ⛔코드 잘못 아님) ·
               `couplePicksStore`(카드 저장 키에 **쌍이 안 들어간다**).
      ★그리고 `curious` **면이 사라졌다** — 그 둘은 `couple` 의 경로로 옮겨갔다. */
-  assert.equal(tempCount(), 20, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
+  /* ★20 → **21**(같은 회차 · `0284` §3): 문 하나(`#/v2`)가 서면서 `doorLabels` 가 올라왔다 —
+     ★**팩에 면 이름 글자가 없어서**(실측 12칸 전부 다른 것) 라우트 이름을 표지로 세웠다. */
+  assert.equal(tempCount(), 21, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
   assert.deepEqual([...tempCountByFace().entries()],
-    [['today', 3], ['couple', 7], ['report', 5], ['board', 5]]);
+    [['today', 3], ['couple', 7], ['door', 1], ['report', 5], ['board', 5]]);
   /* ⛔「그 사람」은 면이 아니다(`0284` §1-ⓑ) — 면으로 다시 세면 여기가 운다. */
   assert.equal(tempCountByFace().has('curious'), false,
     '★`curious` 가 면으로 돌아왔다 — 09장 §2-b 는 그것을 **궁합의 경로**로 적었다');

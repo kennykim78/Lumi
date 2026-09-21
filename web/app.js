@@ -184,6 +184,8 @@ import { renderV2CoupleSteps } from './screens/v2-couple-steps.js';
 import { renderV2CuriousSteps } from './screens/v2-curious-steps.js';
 import { renderV2ReportSections } from './screens/v2-report-sections.js';
 import { renderV2BoardLenses } from './screens/v2-board-lenses.js';
+/* ★문 하나(`0284` §3) — `#/v2`. ⛔v1 에서 링크 0(주소를 아는 사람만 온다). */
+import { renderV2Door } from './screens/v2-door.js';
 
 /** 2~3초 폴링 주기(lumi-plan-v2 §1.2 B). */
 const POLL_INTERVAL_MS = 2500;
@@ -7955,6 +7957,8 @@ function resolve(hash) {
      *   아직 없어 반쪽 흐름이라 ⛔**v1 `#/today` 를 안 건드린다** — ①~④ 가 다 서는 회차에 한 번에 바꾼다.
      *   ⇒ 두 껍질의 경계가 **이 한 줄**로 남는다(되돌리기 싸다). */
     case 'v2':
+      /* ★문 하나(`0284` §3) — 면들로 가는 **유일한 입구**. ⛔v1 에서 이리로 오는 링크는 0 이다. */
+      if (!seg[1]) return () => renderV2Door();
       if (seg[1] === 'today') return () => renderV2TodayStepsRoute();
       /* ★뼈대(`0282` §3) — `#/v2/couple`. 같은 문 뒤이고 ⛔v1 `#/couple` 무접촉.
        *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */

@@ -23,8 +23,20 @@ test('N1 ★★3-a — **반증 기회가 없다**는 것을 분모와 함께 �
      `stepRead`·`packRead` 가 **의도대로** 0 에서 움직였다(걸음 ①·② 화면이 팩 키를 읽는다).
      ⇒ ⛔덫을 내리지 않는다 — **3-a 가 묻는 것은 `{score}`** 이고 그 축은 `slotRead` 다.
      ★`slotRead` 는 **여전히 0** 이므로 「반증 기회가 없다」는 그대로 참이다. */
-  assert.deepEqual(m.packFiles, ['web/screens/v2-today-steps.js', 'web/v2Pack.js'],
-    '★`_v2` 를 읽는 제품 파일 집합이 달라졌다 — 새 소비자가 생겼으면 **판정을 받아라**(⛔목록만 늘리지 마라)');
+  /* ★★**한 이름이 둘을 가리키고 있었다**(2026-09-22 · `0284` 실측 — 「말하는 줄 ≠ 하는 줄」 여덟째).
+     앞 판의 `packFiles` 는 **글자 `_v2` 가 있는 파일**이었다(열넷 중 **하나만** 읽기 · 나머지는
+     주석과 **등재 산문**). ⇒ 자를 둘로 갈랐다:
+       `packFiles`     — 팩 **경로**를 만지는 파일 = **로더 하나**여야 한다(늘면 두 경로가 생긴 것이다).
+       `consumerFiles` — **로더를 부르는** 파일 = ★이 축이 원래 물으려던 「새 소비자」.
+     판단: 소비자 **다섯**(면 다섯의 화면)을 등재한다 · 근거: 면마다 제 팩을 읽는 것이 뼈대의 꼴이고,
+     여섯째가 생기면 여기가 **다시 운다**. */
+  assert.deepEqual(m.packFiles, ['web/v2Pack.js'],
+    '★팩 **경로**를 만지는 파일이 늘었다 — 로더 말고 또 누가 읽나(두 경로는 조용히 갈린다)');
+  assert.deepEqual(m.consumerFiles, [
+    'web/screens/v2-board-lenses.js', 'web/screens/v2-couple-steps.js',
+    'web/screens/v2-curious-steps.js', 'web/screens/v2-report-sections.js',
+    'web/screens/v2-today-steps.js',
+  ], '★`_v2` 팩 **소비자**가 달라졌다 — 새 소비자가 생겼으면 **판정을 받아라**(⛔목록만 늘리지 마라)');
   /* ★★**2026-09-21 `0282` §3 — 궁합 면 뼈대가 서면서 지도가 **둘**이 됐다.**
      판단: `web/v2CoupleKeys.js` 를 등재한다 · 근거: 이 축이 막는 것은 「**지도 밖에서** 키를 읽는 것」이고
      새 파일은 **지도 그 자체**다(오늘 면 지도와 같은 꼴 · 재료표와 대는 잠금 `web/v2CoupleKeys.test.js` 동반).

@@ -177,13 +177,22 @@ export function scoreProbe() {
  *   조용하다」가 된다. ⇒ ★**덫을 내리지 않고 「등재된 것만」으로 좁힌다.**
  * ⇒ 새 파일이 `_v2` 를 읽기 시작하면 **집합이 달라져서 운다** — 그때 판정을 받는다.
  *
- * ⚠️★**이 수가 `hits('_v2')` 라 주석도 센다**(실측: `web/v2Pack.js` 11 줄 중 대부분이 머리 주석).
- *   ⇒ **파일 집합**으로 보고 **줄 수로는 안 본다** — 줄 수는 주석을 고치면 움직인다.
+ * ⚠️★**앞 판은 `hits('_v2')` 라 주석도 셌다**(실측: `web/v2Pack.js` 11 줄 중 대부분이 머리 주석).
+ *   ⇒ 그때는 **파일 집합**으로만 봤는데, `0284` 실측에서 ★**그 집합조차 「말하는 파일」이었다** —
+ *   열넷 중 **하나만** 읽기였고 나머지는 주석과 **등재 산문**이었다(「말하는 줄 ≠ 하는 줄」 여덟째).
+ *   ⇒ `0240-score-render` 가 자를 **둘로 갈랐다**: `packFiles`(경로를 만지는 자 = 로더) ·
+ *   `consumerFiles`(**로더를 부르는 자** = 이 축이 원래 물으려던 것). 이 목록은 **뒤쪽**이다.
  */
 export const V2_READERS = Object.freeze([
-  'web/screens/v2-today-steps.js',   // 걸음 B(`0275` ■2) — 문 뒤 `#/v2/today` 의 걸음 ①·② 화면
-  'web/v2Pack.js',                   // 걸음 C(`0273` ■1) — 팩 로더
+  'web/screens/v2-board-lenses.js',    // 보드 면(`0282` §3)
+  'web/screens/v2-couple-steps.js',    // 궁합 면(`0282` §3)
+  'web/screens/v2-curious-steps.js',   // 궁합의 경로 「상대 보기」(`0284` §1-ⓑ)
+  'web/screens/v2-report-sections.js', // 리포트 면(`0282` §3)
+  'web/screens/v2-today-steps.js',     // 걸음 B(`0275` ■2) — 문 뒤 `#/v2/today`
 ]);
+
+/** ★팩 **경로**를 만지는 자 — 로더 하나여야 한다(둘이 되면 경로가 조용히 갈린 것이다). */
+export const V2_PATH_OWNER = Object.freeze(['web/v2Pack.js']);
 
 /**
  * ★**막힌 것 ②의 진짜 대상** — 제품이 `{understand}` 를 **그리는가**(`0273` ■1-④).
