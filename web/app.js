@@ -179,8 +179,9 @@ import {
 import { mountShareSheet, tierLabel } from './screens/share-sheet.js';
 /* ★걸음 B(`0275` ■2) — 문 뒤의 `#/v2/today`. ⛔v1 화면 어디서도 안 부른다. */
 import { renderV2TodaySteps } from './screens/v2-today-steps.js';
-/* ★뼈대(`0282` §3) — 문 뒤의 `#/v2/couple`. ⛔v1 `#/couple` 무접촉. */
+/* ★뼈대(`0282` §3) — 문 뒤의 `#/v2/couple`·`#/v2/curious`. ⛔v1 라우트 무접촉. */
 import { renderV2CoupleSteps } from './screens/v2-couple-steps.js';
+import { renderV2CuriousSteps } from './screens/v2-curious-steps.js';
 
 /** 2~3초 폴링 주기(lumi-plan-v2 §1.2 B). */
 const POLL_INTERVAL_MS = 2500;
@@ -7926,6 +7927,8 @@ function resolve(hash) {
       /* ★뼈대(`0282` §3) — `#/v2/couple`. 같은 문 뒤이고 ⛔v1 `#/couple` 무접촉.
        *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */
       if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute();
+      /* ★뼈대(`0282` §3) — `#/v2/curious`. ⚠️**나를 안 묻는다**(그 사람만 본다) ⇒ 생일 게이트 0. */
+      if (seg[1] === 'curious') return () => renderV2CuriousSteps(todayStr());
       return () => renderNotFound();
     case 'settings':
       return () => renderSettings();

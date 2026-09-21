@@ -19,9 +19,12 @@ test('K1 ★임시 수 — 늘면 알고 줄면 안다(⛔조용히 안 움직�
   /* ★2 → **1**(2026-09-21 · `0282` §1-ⓐ): `skeletonDeckOrder` 가 `retireWhen` 대로 내려갔다.
      ★1 → **8**(2026-09-21 · `0282` §3): 궁합 면 뼈대가 서면서 **일곱**이 올라왔다 —
      셋은 **글자가 없어서**(`coupleChrome`·`coupleTarget`·`coupleFace`) · 넷은 **규칙이 없어서**
-     (`attractBand`·`flowBand`·`coupleCards`·`coupleScore`). ⛔줄어든 게 아니라 **드러난** 것이다. */
-  assert.equal(tempCount(), 8, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
-  assert.deepEqual([...tempCountByFace().entries()], [['today', 1], ['couple', 7]]);
+     (`attractBand`·`flowBand`·`coupleCards`·`coupleScore`). ⛔줄어든 게 아니라 **드러난** 것이다.
+     ★8 → **12**(2026-09-21 · `0282` §3): 「그 사람」 면이 서면서 **넷**이 올라왔다 —
+     ★그 면은 **09장 §1 걸음 뼈대에 아예 없다**(표의 면은 오늘·궁합·보드 셋). 그래서 한 줄만 서고
+     나머지가 표지다. ⇒ **면이 얇을수록 임시가 많다**는 것이 이 수의 뜻이다. */
+  assert.equal(tempCount(), 12, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
+  assert.deepEqual([...tempCountByFace().entries()], [['today', 1], ['couple', 7], ['curious', 4]]);
 });
 
 test('K2 ★등재가 허공을 안 가리킨다 — 자리가 실재하고 글자가 그 안에 있다', () => {

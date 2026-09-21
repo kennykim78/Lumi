@@ -24,6 +24,8 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 /** ⛔로더를 안 거친다 — 디스크 바이트가 대조군이다. */
 const PACK = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
 const SCREEN = readFileSync(join(ROOT, 'web/screens/v2-couple-steps.js'), 'utf8');
+/** 표지 꼴은 **공용 조각**이 든다 — 면마다 갈리면 세는 자가 면마다 달라진다. */
+const BITS = readFileSync(join(ROOT, 'web/screens/v2-skeleton-bits.js'), 'utf8');
 
 /** 두 사람 — 픽스처 격자에서 고른 고정 입력(⛔무작위 0 · 같은 입력이면 같은 값). */
 const ME = { birth: '1990-05-17', hour: 10 };
@@ -85,8 +87,8 @@ test('P4 ★★임시 일곱이 **화면에 표지로 서 있다** — 목록만
   for (const t of couple) {
     assert.ok(SCREEN.includes(t.id), `★${t.id}: 목록에 있는데 화면에 표지가 없다`);
   }
-  /* ⛔표지는 **문구가 아니다** — 슬롯 이름 꼴이어야 한다(`0278` §4). */
-  assert.match(SCREEN, /\[\{\$\{slot\}\}\]/, '★표지가 슬롯 이름 꼴이 아니다');
+  /* ⛔표지는 **문구가 아니다** — 슬롯 이름 꼴이어야 한다(`0278` §4 · 공용 조각이 든다). */
+  assert.match(BITS, /\[\{\$\{slot\}\}\]/, '★표지가 슬롯 이름 꼴이 아니다');
 });
 
 test('P5 ⛔새 문구 0 — 화면에 **노출 한글 리터럴**이 없다', () => {

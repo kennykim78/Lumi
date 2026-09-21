@@ -29,6 +29,7 @@
 import { loadV2Pack } from '../v2Pack.js';
 import { judgePair } from '../../engine/judge.js';
 import { digitsToISO } from '../ui/birthField.js';
+import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm } from './v2-skeleton-bits.js';
 import {
   COUPLE_STEPS, Q_COUPLE, ATTRACT, TENSION_BY_BAND, FLOW_COUPLE_BY_BAND,
   UNDERSTAND_BY_BAND, STORY_BY_BAND, COUPLE_SIGNAL, COUPLE_INTERP,
@@ -37,11 +38,8 @@ import {
 /** 이 화면이 쓰는 팩 이름 하나. */
 export const PACK = 'step';
 
-/** ★바깥이 읽는 자리 — 임시 표지의 속성 이름(하네스·자가 이 상수를 수입한다). */
-export const SKELETON_ATTR = 'data-skeleton';
-
-/** ★바깥이 읽는 자리 — 어느 걸음까지 섰나(완주 하네스가 이 이름으로 찾는다). */
-export const STEP_ATTR = 'data-step';
+/* ★표지 규약은 **공용 조각**이 든다(`./v2-skeleton-bits.js`) — 면마다 갈리면 세는 자가 면마다 달라진다. */
+export { SKELETON_ATTR, STEP_ATTR };
 
 /**
  * 끌림 갈래 — ★밴드가 아니라 **있다/없다 둘 × 둘**(09장 §2-a 규약 5 · `0253`).
@@ -129,24 +127,6 @@ function bandOf(direction, what) {
   return direction.band;
 }
 
-/** 한 줄 블록 — 값은 팩에서 온 글자다(textContent 라 마크업이 안 실린다). */
-function line(cls, value) {
-  const p = document.createElement('p');
-  p.className = cls;
-  p.textContent = value;
-  return p;
-}
-
-/**
- * ★임시 표지 — 글자 대신 **슬롯 이름 그대로**(0278 §4).
- * ⛔이건 문구가 아니다. 목록(`web/skeletonTemp.js`)이 이 id 로 센다.
- */
-function mark(id, slot) {
-  const p = line('v2-step__temp', `[{${slot}}]`);
-  p.setAttribute(SKELETON_ATTR, id);
-  return p;
-}
-
 /**
  * 화면을 그린다. ⛔라우터 말고는 아무도 안 부른다(링크 0).
  *
@@ -166,32 +146,12 @@ export function renderV2CoupleSteps(person, when) {
   body.className = 'v2-steps__body';
   root.appendChild(body);
 
-  /* ── 상대를 받는 자리 — ★컴프가 안 그린 상호작용이라 **가장 단순한 한 가지**로 잇는다
-       (생년월일 한 칸 + 버튼 하나 · 0278 §4). 임시로 센다(`coupleTarget`). ──────── */
-  const form = document.createElement('div');
-  form.className = 'v2-couple__target';
-  form.setAttribute(SKELETON_ATTR, 'coupleTarget');
-  const input = document.createElement('input');
-  input.id = 'v2c-target';
-  input.type = 'text';
-  input.inputMode = 'numeric';
-  input.maxLength = 10;
-  input.className = 'v2-couple__target-input';
-  form.appendChild(mark('coupleTarget', 'targetBirth'));
-  form.appendChild(input);
-  const go = document.createElement('button');
-  go.type = 'button';
-  go.className = 'btn btn--primary v2-couple__go';
-  go.appendChild(mark('coupleChrome', 'start'));
-  form.appendChild(go);
-  body.appendChild(form);
-
   const steps = document.createElement('div');
-  steps.className = 'v2-steps__steps';
-  body.appendChild(steps);
 
-  go.addEventListener('click', () => {
-    const targetBirth = digitsToISO(input.value);
+  /* ── 상대를 받는 자리 — ★컴프가 안 그린 상호작용이라 **가장 단순한 한 가지**로 잇는다
+       (생년월일 한 칸 + 버튼 하나 · 0278 §4). 임시로 센다(`coupleTarget` · 글자는 `coupleChrome`). ── */
+  body.appendChild(targetForm('coupleTarget', 'v2c-target', (digits) => {
+    const targetBirth = digitsToISO(digits);
     if (!targetBirth) {
       /* ⛔막다른 길로 두지 않는다 — 표지 한 줄(글자는 안 짓는다). */
       steps.appendChild(mark('coupleTarget', 'targetBirthInvalid'));
@@ -206,7 +166,10 @@ export function renderV2CoupleSteps(person, when) {
       const paired = judgePair(me, { birth: targetBirth }, when, null);
       renderSteps(steps, coupleStepTexts(pack, paired.relation));
     });
-  });
+  }, 'coupleChrome'));
+
+  steps.className = 'v2-steps__steps';
+  body.appendChild(steps);
 
   return root;
 }
