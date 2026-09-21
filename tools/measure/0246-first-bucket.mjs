@@ -167,6 +167,44 @@ export function scoreProbe() {
   return { wired: m.wired, packRead: m.packRead.length, stepRead: m.stepRead.length, slotRead: m.slotRead.length, scanned: m.scanned, liveness, blind, reopen: REOPEN_WHEN };
 }
 
+/**
+ * ★**`_v2` 를 읽는 것이 **등재된 그것뿐**인가**(판정 `0273` ■1-④).
+ *
+ * ★**왜 목록인가** — `0273` 에서 `web/v2Pack.js`(팩 로더 · 걸음 **C**)가 서면서 `packRead` 가
+ *   **의도대로** 0 에서 움직였다. 그 하나 때문에 덫을 **내리면** 「다음에 누가 `_v2` 를 읽기 시작해도
+ *   조용하다」가 된다. ⇒ ★**덫을 내리지 않고 「등재된 것만」으로 좁힌다.**
+ * ⇒ 새 파일이 `_v2` 를 읽기 시작하면 **집합이 달라져서 운다** — 그때 판정을 받는다.
+ *
+ * ⚠️★**이 수가 `hits('_v2')` 라 주석도 센다**(실측: `web/v2Pack.js` 11 줄 중 대부분이 머리 주석).
+ *   ⇒ **파일 집합**으로 보고 **줄 수로는 안 본다** — 줄 수는 주석을 고치면 움직인다.
+ */
+export const V2_READERS = Object.freeze(['web/v2Pack.js']);
+
+/**
+ * ★**막힌 것 ②의 진짜 대상** — 제품이 `{understand}` 를 **그리는가**(`0273` ■1-④).
+ *
+ * 앞 판의 덫은 `productReadsV2 === 0`(= 팩 전체)였다. 로더가 서자 그게 울었는데,
+ * ★**로더가 섰다는 것과 `{understand}` 가 화면에 그려진다는 것은 다른 축**이다 —
+ * 막힌 것 ②가 묻던 것은 뒤쪽이다. ⇒ 조건을 **그 축으로 좁힌다.**
+ *
+ * 무엇을 세나: 제품 코드에 **`{understand}` 글자** 또는 **그 슬롯의 팩 키 다섯** 중 하나가 있는 줄.
+ * ⛔주석 줄은 뺀다(`stepRead` 와 같은 잣대).
+ * ⚠️**안 보는 것**: 키를 **조립해서** 읽는 코드(`'step.' + x`)는 원리적으로 못 본다.
+ */
+export function understandRead() {
+  const { files } = renderFiles();
+  const keys = understandPack().rows.map((r) => r.key);
+  const needles = ['{understand}', ...keys];
+  const out = [];
+  for (const needle of needles) {
+    for (const h of hits(needle, files)) {
+      if (/^\s*(\/\/|\*)/.test(h.text)) continue;          // ⛔주석은 「그리는 것」이 아니다
+      out.push({ ...h, needle });
+    }
+  }
+  return out;
+}
+
 /** ★**2-f 팩 쪽 절반** — `{understand}` 다섯. ⛔키를 손으로 안 적는다: 재료표에서 슬롯으로 찾는다. */
 export function understandPack() {
   const table = material(400).table;

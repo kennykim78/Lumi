@@ -28,9 +28,22 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
  *   ⇒ **배선 합이 0 에서 움직이는 순간** 이 자가 답을 낼 수 있다 — 그 사실을 **머리에 찍는다**.
  *   ⛔조용히 0 을 내고 끝내면 **다음 사람이 「없다」로 읽는다**.
  */
-export const REOPEN_WHEN = '★**배선 합이 0 에서 움직이면 이 자가 답을 낼 수 있다** — '
+export const REOPEN_WHEN = '★**그리는 배선이 0 에서 움직이면 이 자가 답을 낼 수 있다** — '
   + '그때 「`{score}` 가 **그 면의 합류 걸음 뒤**에 그려지나」를 판정한다(감독이 09장에 적은 문장 · `0240 §1-ⓒ`). '
   + '⛔합류가 **아닌** 걸음에 그리면 **장이 아니라 코드가 맞다**.';
+
+/**
+ * ★**「그리는 배선」 — `wired` 와 다른 축이다**(2026-09-21 · `0273` ■1-④).
+ *
+ * `wired` 는 `packRead + stepRead + slotRead` 인데, `packRead` 는 **팩을 읽는 파일이 있기만 해도** 센다
+ * (게다가 `hits('_v2')` 라 **주석 줄까지** 센다 — 실측: 로더 하나에 11 줄).
+ * ⇒ 걸음 **C**(팩 로더 `web/v2Pack.js`)가 서자 `wired` 가 0 에서 움직였는데, ★**아무것도 안 그려졌다.**
+ *
+ * ★이 자가 묻는 것은 「`{score}` 가 **그려지나**」이므로 축은 **그리는 쪽**이어야 한다.
+ * ⇒ `rendered = stepRead + slotRead`. ⛔`packRead`(나르기)는 여기 안 든다.
+ * ⚠️**안 보는 것**: 키를 **조립해서** 그리는 코드(`'step.' + x`)는 `stepRead` 가 원리적으로 못 본다.
+ */
+export const RENDER_AXIS = 'rendered = stepRead + slotRead (⛔packRead 는 나르기라 빠진다)';
 
 /** 제품 코드 — ⛔도구·시험은 뺀다(그건 제품이 아니다 · 뺀 것을 적는다). */
 export const RENDER_ROOTS = Object.freeze(['web', 'engine', 'api', 'public']);
@@ -122,6 +135,10 @@ export function measure() {
     slotRead,
     legacy,
     wired: packRead.length + stepRead.length + slotRead.length,
+    /* ★**그리는 배선** — 나르기(`packRead`)를 뺀 축(`RENDER_AXIS`). 이 자의 물음은 여기에 걸린다. */
+    rendered: stepRead.length + slotRead.length,
+    /* `_v2` 를 읽는 **파일 집합** — ⛔줄 수로 안 본다(주석이 섞인다). */
+    packFiles: [...new Set(packRead.map((h) => h.file))].sort(),
   };
 }
 
@@ -154,8 +171,9 @@ export function report(m = measure()) {
     L.push(`⚠️★**썩은 등재 ${m.slotStale.length}** — ${m.slotStale.map((x) => `\`${x.at}\``).join(' · ')}(그 줄이 사라졌다 · 등재를 내려라)`);
     L.push('');
   }
-  if (m.wired === 0) {
-    L.push('⇒ ★★**반증 기회가 원리적으로 없다.** 09장 걸음 팩은 **아직 제품에 안 붙었다**(13장 배선 전).');
+  if (m.rendered === 0) {
+    L.push(`⚠️★**나르기와 그리기를 가른다**(\`${RENDER_AXIS}\`) — \`_v2\` 를 읽는 파일 **${m.packFiles.length}**(\`${m.packFiles.join('`·`') || '없다'}\`)가 있어도 **그려진 것은 0** 이다.`);
+    L.push('⇒ ★★**반증 기회가 원리적으로 없다.** 09장 걸음 팩은 **아직 화면에 안 붙었다**(13장 배선 전).');
     L.push('⛔**그러므로 「합류 걸음 뒤가 맞다」도 말할 수 없다** — 이 회차가 낸 것은 **0 이 아니라 「못 봤다」**다.');
     L.push(`★**다시 열릴 조건은 살아 있다** — ${REOPEN_WHEN}`);
   } else {
@@ -196,8 +214,9 @@ if (isMain(import.meta.url)) {
   say('★남은 진짜 읽기', m.slotRead.length);
   say('★배선 합', m.wired);
   console.log('');
-  if (m.wired === 0) {
-    console.log('⇒ ★★**반증 기회가 원리적으로 없다** — 걸음 팩이 아직 제품에 안 붙었다(13장 배선 전).');
+  if (m.rendered === 0) {
+    console.log(`⇒ ⚠️★**나르기 ≠ 그리기**(${RENDER_AXIS}) — \`_v2\` 를 읽는 파일 ${m.packFiles.length}(${m.packFiles.join(' · ') || '없다'}) · **그려진 것 0**.`);
+    console.log('⇒ ★★**반증 기회가 원리적으로 없다** — 걸음 팩이 아직 화면에 안 붙었다(13장 배선 전).');
     console.log('   ⛔**0 이 아니라 「못 봤다」다** — 「합류 걸음 뒤가 맞다」도 이 회차는 못 말한다.');
     console.log(`   ★★**다시 열릴 조건**: ${REOPEN_WHEN}`);
   } else {

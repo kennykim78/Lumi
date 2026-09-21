@@ -1,0 +1,129 @@
+/**
+ * `web/v2Pack.js` 잠금 — ★**로더가 나른 것이 디스크에 있는 것과 같은가**(판정 `0273` ■1-②).
+ *
+ * ★**대조군은 로더를 안 거친다**(상수 ⑩) — `fs.readFileSync` 로 **따로** 읽어 바이트로 댄다.
+ *   ⛔로더를 불러 기대값을 만들면 「같은 코드로 같은 답」이라 0 을 잠근다.
+ *
+ * ★**전송은 stub 이 한다 — 그리고 stub 은 멍청해야 한다.**
+ *   Node 의 `fetch` 는 `file:` 을 **안 읽는다**. 그래서 `globalThis.fetch` 를 갈아 끼우는데,
+ *   그 stub 은 ★**달라는 경로를 그대로 찾아보고 없으면 404** 만 한다(경로를 고쳐 주지 않는다).
+ *   ⇒ 로더가 **경로를 틀리면 stub 이 404 를 주고 로더는 `null` 을 내며 이 잠금이 운다**.
+ *   ⛔stub 이 똑똑해지면(확장자 붙이기·폴더 추측) 그 순간 이 잠금은 **경로를 안 보게 된다**.
+ *
+ * ⚠️★**이 잠금이 안 보는 것**: **진짜 브라우저의 정적 서빙**. `.vercelignore` 가 `content/` 를
+ *   **지킨다는 것은 읽어서 확인**했지만(⛔`api/`·`sql/`·`cron/` 만 뺀다), **배포에서 실제로 실리는지는 안 봤다**.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+import { V2_PACKS, V2_LOCALES, v2PackUrl, loadV2Pack, _resetV2Cache } from './v2Pack.js';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+
+/** ★멍청한 stub — 달라는 경로 그대로 찾아보고, 없으면 404. ⛔고쳐 주지 않는다. */
+function diskFetch() {
+  const calls = [];
+  const fn = async (url) => {
+    const p = fileURLToPath(url);
+    calls.push(p);
+    if (!existsSync(p)) return { ok: false, status: 404, json: async () => null };
+    const text = readFileSync(p, 'utf8');
+    return { ok: true, status: 200, json: async () => JSON.parse(text) };
+  };
+  fn.calls = calls;
+  return fn;
+}
+
+/**
+ * ⚠️★**`await fn()` 이어야 한다 — 이 자리에서 하네스가 두 번 거짓말했다**(`0274` 실측).
+ * 앞 판은 `try { return fn(); } finally { … }` 였는데, `fn` 이 **async** 라 `finally` 가
+ * **promise 를 돌려주는 순간** 돌아 버린다 ⇒ 첫 `await` 뒤에는 stub 이 **이미 걷혀 있었다**.
+ * 증상: `V1` 이 `step` 만 통과하고 `report` 부터 `null`(진짜 `fetch` 가 `file:` 을 못 읽는다) ·
+ *      `V6` 은 `finally` 의 `_resetV2Cache()` 가 두 호출 **사이**에 끼어 캐시가 빈다.
+ * ⇒ ★**로더는 멀쩡했고 자가 틀렸다.** 「빨강 = 대상 결함」이 아니다(상수: 대상이 아니라 측정기가 틀릴 수 있다).
+ */
+async function withFetch(stub, fn) {
+  const prev = globalThis.fetch;
+  globalThis.fetch = stub;
+  _resetV2Cache();
+  try { return await fn(); } finally { globalThis.fetch = prev; _resetV2Cache(); }
+}
+
+/** ⛔대조군 — 로더를 **안 거치고** 디스크에서 직접 읽는다. */
+function readFromDisk(name, locale = 'ko') {
+  return JSON.parse(readFileSync(join(ROOT, 'content', locale, '_v2', `${name}.json`), 'utf8'));
+}
+
+test('V1 ★★loader output is byte-identical to a disk read that never touched the loader', async () => {
+  const stub = diskFetch();
+  await withFetch(stub, async () => {
+    for (const name of V2_PACKS) {
+      const viaLoader = await loadV2Pack(name);
+      assert.ok(viaLoader, `loader returned null for '${name}'`);
+      const fromDisk = readFromDisk(name);
+      assert.equal(JSON.stringify(viaLoader), JSON.stringify(fromDisk),
+        `pack '${name}' differs between the loader and a direct disk read`);
+    }
+  });
+  assert.equal(stub.calls.length, V2_PACKS.length, 'the loader did not fetch exactly one file per pack');
+});
+
+test('V2 the packs are flat string maps, and the counts are what the pack README says', () => {
+  // ★수를 여기 박는 이유: 팩이 통째로 갈리면 배관만 초록인 채 내용이 바뀐 것을 못 본다.
+  //   ⚠️이 수가 움직이면 **팩이 다시 생성된 것**이고, 그때 09장·08장 키 공간을 같이 읽어야 한다.
+  const want = { step: 229, report: 36, tarot: 150 };
+  let total = 0;
+  for (const name of V2_PACKS) {
+    const pack = readFromDisk(name);
+    assert.equal(Array.isArray(pack), false, `'${name}' is an array — expected a flat map`);
+    for (const [k, v] of Object.entries(pack)) {
+      assert.equal(typeof k, 'string');
+      assert.equal(typeof v, 'string', `'${name}' key '${k}' is not a string value`);
+    }
+    assert.equal(Object.keys(pack).length, want[name], `'${name}' key count moved`);
+    total += Object.keys(pack).length;
+  }
+  assert.equal(total, 415, 'total v2 key count moved from 415 — re-read the pack README and 09/08장');
+});
+
+test('V3 ★unknown name or locale throws — it does not fall back to something plausible', () => {
+  /* ★「모르면 터진다」(CLAUDE.md 규율 4) — 추측으로 채운 폴백이 조용한 오답을 만든다. */
+  assert.throws(() => v2PackUrl('nope'), /unknown pack/);
+  assert.throws(() => v2PackUrl('step', 'vi'), /unknown locale/);   // content/vi/_v2 는 실제로 없다
+  assert.throws(() => loadV2Pack('README'), /unknown pack/);        // 같은 폴더지만 팩이 아니다
+  assert.deepEqual([...V2_LOCALES], ['ko']);
+  assert.deepEqual([...V2_PACKS], ['step', 'report', 'tarot']);
+});
+
+test('V4 the built path is exactly content/<locale>/_v2/<name>.json', () => {
+  const p = fileURLToPath(v2PackUrl('step'));
+  assert.equal(normalize(p), normalize(join(ROOT, 'content', 'ko', '_v2', 'step.json')));
+});
+
+test('V5 a missing file yields null — environment failure is not a throw', async () => {
+  /* ★stub 이 무조건 404 → 로더는 `null`. ⛔던지면 부르는 쪽이 빈 화면을 고를 수 없다. */
+  const always404 = async () => ({ ok: false, status: 404, json: async () => null });
+  await withFetch(always404, async () => {
+    assert.equal(await loadV2Pack('step'), null);
+  });
+  const badJson = async () => ({ ok: true, status: 200, json: async () => { throw new Error('bad json'); } });
+  await withFetch(badJson, async () => {
+    assert.equal(await loadV2Pack('step'), null);
+  });
+  const notAMap = async () => ({ ok: true, status: 200, json: async () => [1, 2, 3] });
+  await withFetch(notAMap, async () => {
+    assert.equal(await loadV2Pack('step'), null, 'an array was accepted as a pack');
+  });
+});
+
+test('V6 the same pack is fetched once — the cache is a cache, not a second path', async () => {
+  const stub = diskFetch();
+  await withFetch(stub, async () => {
+    const a = await loadV2Pack('step');
+    const b = await loadV2Pack('step');
+    assert.equal(stub.calls.length, 1, 'the loader fetched twice for one pack');
+    assert.equal(a, b, 'the two calls returned different objects');
+  });
+});

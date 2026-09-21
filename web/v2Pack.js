@@ -1,0 +1,82 @@
+/**
+ * LUMI — `content/{locale}/_v2/` 팩 로더 (판정 `0273` ■1 · 걸음 **C**: 배관 먼저 · 화면 0)
+ *
+ * ★**한 줄**: `_v2` 팩을 **정적 경로**에서 읽어 오는 자리 하나. ⛔화면도 라우트도 `planStore` 호출도 **없다**(그건 **B**).
+ *
+ * ★★**왜 `contentClient` 를 안 쓰고 따로 두나**(`0273` ■1-① — 판단은 코드 몫 · 근거를 여기 적는다):
+ *   ① ★`content/ko/_versions.json` 에 **`_v2` 항목이 없다**(키 22 · `_v2` 계열 **0**) ⇒ `contentClient` 의
+ *      매니페스트·버전 스탬프 층이 `_v2` 에는 **죽은 무게**다(스탬프가 조용히 `unknown` 으로 찍힌다).
+ *   ② ★**`_v2` 의 첫 소비자가 살아 있는 v1 콘텐츠 경로를 타면 안 된다** — 그 경로는 지금 화면들이 쓰고 있고,
+ *      여기서 잘못 건드리면 **v1 화면이 같이 죽는다**. 배관을 여는 회차에 그 위험을 같이 질 이유가 없다.
+ *   ③ 잠금이 깨끗해진다 — 캐시·매니페스트 층이 끼면 「로더 값 == 디스크」 대조에 **중간 상태**가 낀다.
+ *   ⇒ ⚠️**갈라 둔 값은 「두 경로」다.** 나중에 `_v2` 가 `_versions.json` 에 들어오면 **합치는 것을 다시 본다**.
+ *
+ * ★**꼴**: `_v2` 팩은 전부 **평평한 문자열 맵**이다 — `{ "step.invite-instrument.1": "…" }`.
+ *   실측(2026-09-21): `step` **229** · `report` **36** · `tarot` **150** = **415**(팩 README 의 수와 같다).
+ *
+ * ⚠️★**이 모듈이 안 보는 것**(상수 ③):
+ *   · **키가 맞는지 안 본다** — 09장·08장이 정한 키 공간과 대조하지 않는다. 드는 것은 **나르기**뿐이다.
+ *   · **로케일은 `ko` 뿐이다** — `content/vi/_v2/` 는 **없다**(실측). 그래서 목록으로 막고 **모르면 던진다**.
+ *   · ⛔**`README.md` 는 팩이 아니다** — 같은 폴더에 있지만 **생성물 문서**라 목록에서 뺐다.
+ *
+ * 순수 web 모듈: `fetch` 는 `web/` 레이어라 허용(엔진 아님). DOM 없음. ⛔`localStorage` 안 쓴다.
+ * @module web/v2Pack
+ */
+
+/** ★팩 이름 우주 — ⛔`README.md` 는 **생성물 문서**지 팩이 아니다(같은 폴더에 있어도). */
+export const V2_PACKS = Object.freeze(['step', 'report', 'tarot']);
+
+/** ★로케일 — 실측으로 `ko` 하나다(`content/vi/_v2/` **없다**). 늘면 여기를 같이 연다. */
+export const V2_LOCALES = Object.freeze(['ko']);
+
+/** 같은 팩 재요청 방지(Promise 캐시). ⛔`localStorage` 아님 — 프로세스 수명뿐. */
+let _cache = new Map();
+
+/**
+ * ★**경로를 짓는 유일한 자리** — ⛔두 곳에 적으면 언젠가 갈린다.
+ * `contentClient` 와 **같은 규약**(`import.meta.url` 기준 상대 해석 · 문서 깊이 무관).
+ * @param {string} name `V2_PACKS` 중 하나
+ * @param {string} locale `V2_LOCALES` 중 하나
+ * @returns {URL}
+ */
+export function v2PackUrl(name, locale = 'ko') {
+  if (!V2_PACKS.includes(name)) throw new TypeError(`v2Pack: unknown pack '${name}'`);
+  if (!V2_LOCALES.includes(locale)) throw new TypeError(`v2Pack: unknown locale '${locale}'`);
+  return new URL(`../content/${locale}/_v2/${name}.json`, import.meta.url);
+}
+
+/**
+ * ★`_v2` 팩 하나를 읽는다.
+ *
+ * ★**「모르면 터진다」와 「못 실으면 null」을 가른다**(CLAUDE.md 규율 4):
+ *   · **이름·로케일이 목록 밖** → ⛔**던진다**. 그건 **부르는 쪽의 결함**이고 폴백으로 덮으면 조용한 오답이 된다.
+ *   · **못 가져왔다/못 읽었다**(404·네트워크·파싱) → **`null`**. 그건 **환경**이고, 부르는 쪽이 빈 화면을 고를 수 있어야 한다.
+ *
+ * @param {string} name `V2_PACKS` 중 하나
+ * @param {string} [locale='ko']
+ * @returns {Promise<Record<string,string>|null>}
+ */
+export function loadV2Pack(name, locale = 'ko') {
+  const url = v2PackUrl(name, locale);          // ★먼저 던진다 — 캐시에 쓰레기를 안 남긴다
+  const key = `${locale}/${name}`;
+  if (_cache.has(key)) return _cache.get(key);
+  const p = (async () => {
+    try {
+      const res = await fetch(url, { cache: 'no-cache' });
+      if (!res.ok) return null;
+      const json = await res.json();
+      /* ⛔꼴이 평평한 맵이 아니면 **없는 것으로 친다** — 반쪽 팩을 위로 올리지 않는다. */
+      if (!json || typeof json !== 'object' || Array.isArray(json)) return null;
+      return json;
+    } catch {
+      return null;
+    }
+  })();
+  _cache.set(key, p);
+  return p;
+}
+
+/** ⛔시험용 — 프로세스 캐시를 비운다. */
+export function _resetV2Cache() {
+  _cache = new Map();
+}
