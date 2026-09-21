@@ -132,8 +132,10 @@ export function sourceSites() {
 }
 
 /** ★**2-e** — `{score}` 자의 소리 + 자가 죽지 않았나. */
-/** ★이 자가 **소유한** 대조군 — ⛔남의 파일에서 빌리지 않는다(`0263` 1). */
-export const PROBE_FIXTURE = 'tools/measure/0246-probe-fixture.txt';
+/** ★이 자가 **소유한** 대조군 — ⛔남의 파일에서 빌리지 않는다(`0263` 1).
+ *  ⚠️자리는 `tools/measure/fixtures/` **하나**다(`0267` 2) — 고정 입력은 그 그릇 밖에 두지 않는다.
+ *  등재는 `tools/measure/fixtures/README.md` 의 행이 정본이고, `check-inventory.test` 가 안팎을 센다. */
+export const PROBE_FIXTURE = 'tools/measure/fixtures/0246-probe.fixture.txt';
 /** 알려진 **음성** — ⛔픽스처 파일에 **적지 않는다**(적는 순간 음성이 아니게 된다). */
 export const PROBE_ABSENT = 'ZZ0246ABSENT';
 
