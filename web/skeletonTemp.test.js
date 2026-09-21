@@ -1,0 +1,51 @@
+/**
+ * `web/skeletonTemp.js` 잠금 — ★**임시가 세어지고, 목록이 허공을 안 가리킨다**(`0278` §4 · `0280` §1-ⓒ).
+ *
+ * ★**이 자가 막는 것**: ① 임시가 **조용히 늘거나 줄기** ② 등재가 **썩기**(가리키는 자리가 사라짐)
+ *   ③ `retireWhen` **빈 칸**(그러면 임시가 영구가 된다).
+ * ⚠️★**못 보는 것**: 목록에 **안 적힌** 임시 — 자가 코드를 훑어 발견하지는 못한다(손으로 유지).
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+import { SKELETON_TEMPS, tempCountByFace, tempCount } from './skeletonTemp.js';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+
+test('K1 ★임시 수 — 늘면 알고 줄면 안다(⛔조용히 안 움직인다)', () => {
+  /* ⚠️이 수는 **지금의 사실**이다. 뼈대가 서면 늘고, 정본이 오면 준다 — 그때 이 줄을 같이 고친다. */
+  assert.equal(tempCount(), 2, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
+  assert.deepEqual([...tempCountByFace().entries()], [['today', 2]]);
+});
+
+test('K2 ★등재가 허공을 안 가리킨다 — 자리가 실재하고 글자가 그 안에 있다', () => {
+  for (const t of SKELETON_TEMPS) {
+    const p = join(ROOT, t.where.split(' ')[0]);
+    assert.ok(existsSync(p), `★${t.id}: 자리가 없다 — ${t.where}`);
+    const src = readFileSync(p, 'utf8');
+    /* `id` 가 그 파일 안에 글자로 있어야 「그 자리」가 맞다(썩은 등재 방지). */
+    assert.ok(src.includes(t.id), `★${t.id}: 그 자리에 그 이름이 없다 — 등재가 썩었다`);
+  }
+});
+
+test('K3 ★★`retireWhen` 이 비면 임시가 영구가 된다', () => {
+  for (const t of SKELETON_TEMPS) {
+    assert.ok(t.retireWhen && t.retireWhen.length > 15, `★${t.id}: 언제 내리는지가 없다`);
+    assert.ok(t.why && t.why.length > 20, `★${t.id}: 왜 임시인지가 없다`);
+    assert.ok(t.face && t.where && t.what, `★${t.id}: 면·자리·무엇 중 빈 칸이 있다`);
+  }
+  const ids = SKELETON_TEMPS.map((t) => t.id);
+  assert.equal(new Set(ids).size, ids.length, '★같은 임시가 두 번 등재됐다');
+});
+
+test('K4 ⛔면제가 아니다 — 자의 WARN 을 끄지 않는다(0280 §1-ⓒ)', () => {
+  /* ★`signalLabel` 은 `L7` 이 **계속 물어야** 한다. 이 목록은 **세는 것**이지 **끄는 것**이 아니다.
+     ⇒ `golden-lint` 의 면제 목록에 이 id 가 들어가면 그건 규율 위반이다. */
+  const lint = readFileSync(join(ROOT, '.claude/skills/lumi-qa/golden-lint.mjs'), 'utf8');
+  for (const t of SKELETON_TEMPS) {
+    assert.equal(lint.includes(`v2steps.${t.id}`), false,
+      `★${t.id} 가 golden-lint 면제에 들어갔다 — 임시는 세는 것이지 끄는 것이 아니다`);
+  }
+});
