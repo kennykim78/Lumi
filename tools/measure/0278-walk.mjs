@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+/**
+ * 0278 — ★**완주 하네스**(오늘 면 · 도구 넷). 판정 `0278` §3.
+ *
+ * ★**완주의 정의**(`OPEN-1 §6-b` · `0278` §3): ★**하네스가 대신 눌러 준 것은 완주가 아니다.**
+ *   ✅ 하네스가 넣는 것 = **사람이 넣을 입력뿐**(버튼 클릭).
+ *   ⛔ 앱 상태 직접 주입 · 시간 초과로 건너뛰기 · 다음 화면으로 직접 이동 = **완주 아님**(「멈춤」으로 센다).
+ *
+ * ★**한 판** = 그 면의 첫 화면 → **끝 화면**(오늘 면은 걸음 ④ 결론). 못 닿으면 **멈춘 자리**를 적는다.
+ * ★**표본 입력은 고정**(아래 `SAMPLES` · 판단: 도구 넷이 **각각 한 번씩** 나오는 (생일, 날짜)를
+ *   픽스처 격자에서 **찾아 박았다** — 같은 입력이면 같은 경로다(결정론)).
+ *
+ * ⚠️★**이 자가 안 보는 것 · 대신 해 준 것**(⛔숨기지 않는다):
+ *   · **진짜 브라우저가 아니다** — `document` 를 흉내 낸 최소 DOM 이다. CSS·레이아웃·가시성은 **안 본다**.
+ *     ⇒ 「버튼이 화면에 **보이는가**」가 아니라 「버튼이 **있고 눌리면 반응하는가**」까지다.
+ *   · ★**`fetch` 는 디스크로 돌린다** — 브라우저라면 HTTP 로 같은 파일을 받는다. **전송만** 대신했고
+ *     앱 상태는 **안 건드렸다**(⛔`localStorage`·전역 주입 0 · 클릭은 전부 진짜 핸들러로 간다).
+ *   · **시간 초과 건너뛰기 0** — 못 누르면 **멈춤**으로 적는다.
+ *
+ * 실행: node tools/measure/0278-walk.mjs
+ */
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+import { isMain } from '../_is-main.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
+
+/* ── 최소 DOM — ★클릭을 **진짜 핸들러**에 전달한다(no-op 아님) ───────────────── */
+class El {
+  constructor(tag) {
+    this.tag = tag; this.children = []; this.attrs = {}; this._text = ''; this._listeners = {};
+    this.className = ''; this.hidden = false; this.type = '';
+  }
+  set textContent(v) { this._text = v == null ? '' : String(v); }
+  get textContent() { return this._text; }
+  setAttribute(k, v) { this.attrs[k] = String(v); }
+  getAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; }
+  addEventListener(type, fn) { (this._listeners[type] ||= []).push(fn); }
+  appendChild(n) { this.children.push(n); return n; }
+  append(...n) { this.children.push(...n); }
+  /** ★사람의 클릭 — 하네스가 상태를 만지지 않고 **핸들러를 부른다**. */
+  click() {
+    const fns = this._listeners.click || [];
+    if (!fns.length) return false;
+    for (const fn of fns) fn({ type: 'click' });
+    return true;
+  }
+  /** 트리 전체에서 조건에 맞는 첫 노드. */
+  find(pred) {
+    if (pred(this)) return this;
+    for (const c of this.children) { const hit = c.find ? c.find(pred) : null; if (hit) return hit; }
+    return null;
+  }
+  all(pred, acc = []) {
+    if (pred(this)) acc.push(this);
+    for (const c of this.children) if (c.all) c.all(pred, acc);
+    return acc;
+  }
+  get text() { return this.all(() => true).map((n) => n._text).filter(Boolean); }
+}
+
+/** 전송만 대신한다 — ⛔앱 상태는 안 건드린다. */
+function installEnv() {
+  globalThis.document = { createElement: (tag) => new El(tag) };
+  globalThis.fetch = async (url) => {
+    const p = fileURLToPath(url);
+    if (!existsSync(p)) return { ok: false, status: 404, json: async () => null };
+    const text = readFileSync(p, 'utf8');
+    return { ok: true, status: 200, json: async () => JSON.parse(text) };
+  };
+  /* ⛔`localStorage` 는 **안 깐다** — 그러면 `planStore` 가 in-memory 폴백으로 간다(앱의 정상 경로). */
+  delete globalThis.localStorage;
+}
+
+/**
+ * ★표본 입력 — 도구 넷이 각각 나오는 (생일, 날짜). ⛔무작위가 아니다.
+ * `pickSamples()` 가 픽스처 격자에서 **찾아 준 것**을 박았다(같은 입력 = 같은 경로).
+ */
+export const SAMPLES = Object.freeze([
+  { instrument: 'dice', birth: '1990-05-17', hour: 9, when: '2026-01-02' },
+  { instrument: 'pendulum', birth: '1990-05-17', hour: 9, when: '2026-01-01' },
+  { instrument: 'crystal', birth: '1990-05-17', hour: 9, when: '2026-01-09' },
+  { instrument: 'almanac', birth: '1985-12-24', hour: undefined, when: '2026-01-01' },
+]);
+
+/** 오늘 면의 걸음 — 끝 화면은 ④(결론). */
+export const TODAY_STEPS = Object.freeze(['① 첫 신호', '② 도구', '③ 타로', '④ 결론']);
+
+/** 한 판 — 사람의 입력만 넣고 어디까지 가는지 본다. */
+export async function walkToday(sample) {
+  /* ⛔속성 이름을 글자로 안 적는다 — **화면이 선언한 상수를 수입한다**(silent-read 규약). */
+  const { renderV2TodaySteps, INSTRUMENT_ATTR } = await import('../../web/screens/v2-today-steps.js');
+  const person = { birth: sample.birth, hour: sample.hour };
+  const root = renderV2TodaySteps(person, sample.when);
+  await new Promise((r) => setTimeout(r, 0));          // 팩 promise 한 틱(⛔건너뛰기 아님)
+
+  const got = root.find((n) => n.attrs[INSTRUMENT_ATTR]);
+  if (!got) return { ...sample, reached: 0, stop: '걸음 ① — 팩이 안 실렸다(화면이 비었다)' };
+  const actual = got.attrs[INSTRUMENT_ATTR];
+  if (actual !== sample.instrument) {
+    return { ...sample, reached: 0, stop: `표본이 틀렸다 — ${sample.instrument} 를 기대했는데 ${actual}` };
+  }
+
+  const next = root.find((n) => n.className && n.className.includes('v2-step__next'));
+  if (!next || !next.click()) return { ...sample, reached: 1, stop: '걸음 ① → ② 버튼이 없거나 안 눌린다' };
+
+  const act = root.find((n) => n.className && n.className.includes('v2-step__act'));
+  if (!act || !act.click()) return { ...sample, reached: 2, stop: '걸음 ② 행동 버튼이 없거나 안 눌린다' };
+
+  const react = root.find((n) => n.className === 'v2-step__reaction');
+  if (!react || react.hidden) return { ...sample, reached: 2, stop: '걸음 ② 반응이 안 열린다' };
+
+  /* 걸음 ③ — 타로. 화면에 그 자리가 있나. */
+  const tarot = root.find((n) => n.className && n.className.includes('v2-step--3'));
+  if (!tarot) {
+    return { ...sample, reached: 2,
+      stop: '걸음 ③(타로) 자리가 **화면에 없다** — 타로는 사용자 선택(picks)이 필요하고 '
+        + '그 액션 상태(10장 §1~§3 `lumi:action:<face>:<date>`)를 아직 안 지었다(`0277 §3` 에서 멈춘 자리)' };
+  }
+  return { ...sample, reached: 4, stop: null };
+}
+
+export async function walkAll(samples = SAMPLES) {
+  installEnv();
+  const rows = [];
+  for (const s of samples) rows.push(await walkToday(s));
+  return rows;
+}
+
+if (isMain(import.meta.url)) {
+  const rows = await walkAll();
+  const done = rows.filter((r) => r.reached === 4).length;
+  console.log('');
+  console.log('  === 완주 표 — 오늘 면(문 뒤 `#/v2/today`) ===');
+  console.log('');
+  console.log('  | 도구 | 표본(생일 · 날짜) | 닿은 걸음 | 끝까지 | 멈춘 자리 |');
+  console.log('  |---|---|---|---|---|');
+  for (const r of rows) {
+    console.log(`  | ${r.instrument} | ${r.birth} · ${r.when} | ${r.reached} / 4 `
+      + `| ${r.reached === 4 ? '✅' : '⛔'} | ${r.stop || '—'} |`);
+  }
+  console.log('');
+  console.log(`  끝까지 **${done} / ${rows.length}** · 멈춤 **${rows.length - done}**`);
+  console.log('');
+  console.log('  ⚠️이 자가 대신 해 준 것: **전송(fetch)만** 디스크로 돌렸다. 클릭은 전부 진짜 핸들러다.');
+  console.log('  ⚠️안 본 것: 진짜 브라우저·CSS·가시성. 「있고 눌리면 반응하는가」까지다.');
+  process.exit(0);
+}

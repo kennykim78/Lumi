@@ -33,6 +33,10 @@ import {
 /** 이 화면이 쓰는 팩 이름 하나. */
 export const PACK = 'step';
 
+/** ★화면이 고른 도구를 **바깥이 읽는 자리**(완주 하네스 `0278-walk` 가 이 이름으로 찾는다).
+ *  ⛔글자를 두 곳에 적지 않는다 — 읽는 쪽이 이 상수를 수입한다. */
+export const INSTRUMENT_ATTR = 'data-instrument';
+
 /**
  * 걸음 ①·② 에 나갈 글자를 고른다 — ⛔DOM 없음(그래서 시험이 이 함수를 바로 잰다).
  *
@@ -171,7 +175,7 @@ export function renderV2TodaySteps(person, when) {
     /* ★도구는 한 자리에서 정해진다(저장 경유 · 같은 날 같은 도구 · 10장 §7-2). */
     const plan = readPlan(person, when);
     const texts = stepTexts(pack, plan.instrument.id);
-    body.setAttribute('data-instrument', texts.instrument);
+    body.setAttribute(INSTRUMENT_ATTR, texts.instrument);
     /* 걸음 ② 반응이 읽을 트레이스 — ⛔도구는 이미 plan 이 정했다(여기서 다시 안 고른다).
        엔진은 순수·결정론이라 plan 이 본 것과 같은 값이다(10장 §7-4). */
     const trace = judgeToday({ birth: person.birth, hour: person.hour, when }, {});
