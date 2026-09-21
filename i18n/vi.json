@@ -110,7 +110,13 @@
   },
   "v2steps": {
     "title": "[VI-TODO] Hôm nay",
-    "packMissing": "[VI-TODO] Hiện chưa tải được"
+    "packMissing": "[VI-TODO] Hiện chưa tải được",
+    "toStep2": "[VI-TODO] Sang bước 2",
+    "instrumentLabel": "[VI-TODO] Công cụ hôm nay",
+    "stepCount": "[VI-TODO] Bước {n} / {total}",
+    "actPendulum": "[VI-TODO] Cầm con lắc",
+    "actCrystal": "[VI-TODO] Chạm vào quả cầu",
+    "actAlmanac": "[VI-TODO] Mở ra"
   },
   "situation": {
     "bored": "Đang chán",

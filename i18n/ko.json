@@ -110,7 +110,13 @@
   },
   "v2steps": {
     "title": "오늘",
-    "packMissing": "지금은 불러올 수 없어요"
+    "packMissing": "지금은 불러올 수 없어요",
+    "toStep2": "걸음 2로",
+    "instrumentLabel": "오늘의 도구",
+    "stepCount": "걸음 {n} / {total}",
+    "actPendulum": "추를 잡기",
+    "actCrystal": "구를 만지기",
+    "actAlmanac": "펼치기"
   },
   "situation": {
     "bored": "심심해요",

@@ -97,6 +97,30 @@ export const CONDITIONS = Object.freeze([
 ]);
 
 /**
+ * ★**펜듈럼의 기울기** — 09장 §3(2026-09-21 · `0277` 이 장에 박았다).
+ *
+ * 펜듈럼이 서는 날은 **`today.favor` 값이 ±1 인 날뿐**이다(후보표 조건 2) ⇒ ★**기울기는 그 부호다**:
+ *   **+1 → `'yes'`**(순조) · **−1 → `'no'`**(조심).
+ *
+ * ⛔**0 인 날에는 펜듈럼이 서지 않는다** — 섰다면 **후보표 결함**이다. 기울기를 **지어내지 말고 던진다**
+ *   (「모르면 터진다」 · 폴백으로 덮으면 조용한 오답이 된다).
+ * ⛔난수 0 · 같은 날 같은 기울기(10장 §7-4).
+ *
+ * ⚠️★**제4조** — 기울기는 **오늘의 결**이지 사용자가 속으로 품은 물음(`{q_pend}`)의 **답이 아니다**.
+ *   화면이 「당신 물음의 답은 예」로 읽히면 그때가 위반이다(물음은 렌즈 · 제5조-b).
+ *   컴프 `4b` 는 예·아니오를 **배지 상태**로만 그리고 「채울 문구가 없습니다」라 적었다 — 그 선을 넘지 않는다.
+ *
+ * @param {object} trace `judgeToday(...)` 가 낸 것
+ * @returns {'yes'|'no'}
+ */
+export function pendulumTilt(trace) {
+  const v = trace && trace.today && trace.today.favor ? trace.today.favor.value : undefined;
+  if (v === 1) return 'yes';
+  if (v === -1) return 'no';
+  throw new Error(`plan: pendulum stands only on favor +-1, got ${v} (09 §3 candidate-table defect)`);
+}
+
+/**
  * ★**핵심** — 트레이스 하나와 `when` 에서 `plan` 을 **정의대로** 짓는다(10장 §7-1 의 꼴 그대로).
  *
  * @param {object} trace `judgeToday(...)` 가 낸 것

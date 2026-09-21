@@ -15,9 +15,8 @@
 //   · 컴프 4b~4d 의 ②행동중·③반응·④다음 — revealed·pillar 슬롯은 팩에 있지만
 //     ★펜듈럼 YES/NO 를 정하는 규칙이 장에도 엔진에도 없다(09장 §1 은 층만 적고 규칙을 안 적었다).
 //     ⇒ 지어내면 제4조다.
-//   · 컴프의 UI 글자(오늘의 도구 · 걸음 2 / 4 · 걸음 2로 · 추를 잡기 · 구를 만지기 · 펼치기)가
-//     ★팩에도 i18n 에도 없다(실측 0/6). 새 문구는 감독 자리(README §10-e).
-//   ⇒ 그래서 이 화면은 팩 슬롯만 그리고, ①→② 이동은 기존 common.next 를 쓴다.
+//   · ★UI 글자 여섯은 0277 §1 이 **컴프 글자 그대로 승인**했다(v2steps.* · 임시 표현은 내렸다).
+//     ⛔글자는 한 자도 바꾸지 않는다 — web/v2StepChrome.test.js 가 **컴프 파일**과 댄다(i18n 아님).
 //
 // ⚠️★이 파일 주석에 backtick 을 안 쓴다 — qa-gate 의 screen literal 검사가
 //   backtick 을 문자열 구분자로 읽어서 주석 속 한글을 노출 리터럴로 센다(실측 16).
@@ -51,6 +50,15 @@ export function stepTexts(pack, instrument) {
     step1: { q: pick(keys.step1.q), invite: pick(keys.step1.invite) },
     step2: { instrument: pick(keys.step2.instrument), q: pick(keys.step2.q) },
   };
+}
+
+/**
+ * 걸음 표시 — ★컴프의 「걸음 2 / 4」가 틀이고 ⛔숫자만 갈아 끼운다(0277 §1).
+ * @param {number} n 지금 걸음
+ * @param {number} total 전체 걸음
+ */
+export function stepCountText(n, total) {
+  return t('v2steps.stepCount').replace('{n}', String(n)).replace('{total}', String(total));
 }
 
 /** 한 줄 블록 — 값은 팩에서 온 글자다(textContent 라 마크업이 안 실린다). */
@@ -105,16 +113,19 @@ export function renderV2TodaySteps(person, when) {
     s2.className = 'v2-step v2-step--2';
     s2.setAttribute('data-step', '2');
     s2.hidden = true;                                   // ① 에서 넘어가야 보인다
+    /* ★0277 §1 승인 — 컴프의 도구 칸 라벨과 걸음 표시. 글자는 컴프와 바이트 동일. */
+    s2.appendChild(line('t-caption v2-step__count', stepCountText(2, 4)));
+    s2.appendChild(line('t-caption v2-step__label', t('v2steps.instrumentLabel')));
     s2.appendChild(line('t-body v2-step__instrument', texts.step2.instrument));
     s2.appendChild(line('t-h2 v2-step__q', texts.step2.q));
     body.appendChild(s2);
 
-    /* ★①→② 이동 — ⚠️컴프의 걸음 2로 는 키가 없어서 못 쓴다(머리글 참조).
-       기존 common.next 로 두고, 정식 문구는 감독이 준다. ⛔새 문구를 짓지 않았다. */
+    /* ★①→② 이동 — 0277 §1 이 컴프 글자를 승인했다(걸음 2로). 앞 회차의 임시 표현은 내렸다.
+       ⛔글자는 컴프와 바이트 동일이어야 한다 — web/v2StepChrome.test.js 가 컴프 파일과 댄다. */
     const next = document.createElement('button');
     next.type = 'button';
     next.className = 'btn btn--primary v2-step__next';
-    next.textContent = t('common.next');
+    next.textContent = t('v2steps.toStep2');
     next.addEventListener('click', () => {
       s1.hidden = true;
       s2.hidden = false;

@@ -16,7 +16,7 @@ import { dayIndex } from './element.js';
 import { judgeToday } from './judge.js';
 import {
   INSTRUMENTS, FALLBACK, ROTATION, CONDITIONS, EXCLUSIVE_PAIR, MAX_CANDIDATES,
-  planFor, planFromTrace,
+  planFor, planFromTrace, pendulumTilt,
 } from './plan.js';
 
 const PERSON = { birth: '1990-05-17', hour: 9 };
@@ -200,6 +200,35 @@ test('T9 hand cases for the fallback and the rotation, still written by hand', (
     assert.equal(why.rule, 'rotation: dayIndex(when) mod N');
     assert.equal(why.picked, want[dayIndex(when) % 3], `rotation wrong on ${when}`);
   }
+});
+
+test('T10 pendulum tilt is the sign of today.favor — hand cases written from 09 §3', () => {
+  /* ★기대값은 **장의 글자**에서 손으로 적는다(0277 ■2) — ⛔생산자를 불러 만들지 않는다.
+     장: 「+1 → 「예」 쪽(순조) · −1 → 「아니오」 쪽(조심)」. */
+  assert.equal(pendulumTilt(traceOf({ day: 1, today: 1, ctx: [], birthTime: 'known' })), 'yes');
+  assert.equal(pendulumTilt(traceOf({ day: -1, today: -1, ctx: [], birthTime: 'known' })), 'no');
+});
+
+test('T11 ★favor 0 with a pendulum is a candidate-table defect — it throws, it does not guess', () => {
+  /* ★장: 「값 0 인 날에는 펜듈럼이 서지 않는다 — 섰다면 후보표 결함이다(지어내지 말고 운다)」. */
+  for (const v of [0, 2, -2, 3, undefined]) {
+    assert.throws(() => pendulumTilt(traceOf({ day: v, today: v, ctx: [], birthTime: 'known' })),
+      /pendulum stands only on favor/, `tilt was invented at favor ${v}`);
+  }
+  /* ★그리고 **실제로** 펜듈럼이 서는 날은 ±1 뿐인가 — 조건 2 와 맞물려 있어야 이 규칙이 공허하지 않다. */
+  let stood = 0;
+  for (const person of [PERSON, NO_HOUR]) {
+    for (const when of DAYS) {
+      const c = planFor(person, when).instrument.why.candidates;
+      if (!c.includes('pendulum')) continue;
+      const t = judgeToday({ birth: person.birth, hour: person.hour, when }, {});
+      assert.equal(Math.abs(t.today.favor.value), 1,
+        `pendulum is a candidate but favor is ${t.today.favor.value} — table and tilt rule diverged`);
+      assert.ok(['yes', 'no'].includes(pendulumTilt(t)));
+      stood += 1;
+    }
+  }
+  assert.ok(stood > 0, 'no play had pendulum as a candidate — the assertion above is vacuous');
 });
 
 test('T7 what this lock cannot see, written down so green is not read too widely', () => {
