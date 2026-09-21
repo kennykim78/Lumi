@@ -127,12 +127,14 @@ test('S6 ★규칙 없는 자리는 **던진다** — 수정구 「중 하나」
     calendar: { pillars: {} },
   });
   const opp = (layer, v) => ({ layer, favor: { value: v } });
-  /* 부호 반대 층이 둘 — 09장 §2 는 「중 하나」라고만 적었다 ⇒ ⛔지어내지 않는다. */
-  assert.throws(() => stepTwoReaction(pack, base([opp('daeun', -1), opp('year', -2)]), 'crystal'),
-    /exactly one opposing layer/);
-  /* 0 개 — 후보표 결함(수정구가 서면 안 되는 날). */
+  /* ★★09장 §3(0280): 반대 부호 층이 둘이면 **|favor| 큰 쪽** · 같으면 **daeun**. ⛔던지지 않는다. */
+  const two = stepTwoReaction(pack, base([opp('daeun', -1), opp('year', -2)]), 'crystal');
+  assert.equal(two.revealedLayer, 'year', '★|favor| 큰 쪽(year 2)을 안 골랐다');
+  const tie = stepTwoReaction(pack, base([opp('daeun', -2), opp('year', -2)]), 'crystal');
+  assert.equal(tie.revealedLayer, 'daeun', '★같을 때 daeun 을 안 골랐다(09장 §3)');
+  /* 0 개 — 후보표 결함(수정구가 서면 안 되는 날) ⇒ ⛔지어내지 말고 운다. */
   assert.throws(() => stepTwoReaction(pack, base([opp('daeun', 1)]), 'crystal'),
-    /exactly one opposing layer/);
+    /no opposing layer/);
   assert.throws(() => stepTwoReaction(pack, base([], 'nope'), 'dice'), /no interp for band/);
   assert.throws(() => stepTwoReaction(pack, base([]), 'nope'), /unknown instrument/);
 });

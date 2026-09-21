@@ -112,12 +112,21 @@ export function stepTwoReaction(pack, trace, instrument) {
       const o = Math.sign(l.favor.value);
       return o !== 0 && o !== day;
     });
-    if (opp.length !== 1) {
-      /* ★「중 하나」의 규칙이 없다 — 0 이면 후보표 결함, 2 이상이면 장의 빈칸. 둘 다 지어내지 않는다. */
-      throw new Error(`v2-today-steps: crystal needs exactly one opposing layer, got ${opp.length} (09 §2 says "one of")`);
+    /* ★★09장 §3(2026-09-21 · `0280` 이 빈칸을 채웠다): 반대 부호 층 가운데
+       **`favor` 절대값이 큰 쪽** · 같으면 **`daeun`**(더 긴 흐름이 「숨은」 쪽).
+       ⛔0 이면 **후보표 결함**이라 지어내지 말고 운다. 난수 0 · 같은 날 같은 층. */
+    if (opp.length === 0) {
+      throw new Error('v2-today-steps: crystal stands but no opposing layer (09 §3 candidate-table defect)');
     }
-    const sign = Math.sign(opp[0].favor.value) > 0 ? '+' : '-';
-    out.signal = pick(REVEALED[opp[0].layer][sign]);
+    const chosen = opp.reduce((best, l) => {
+      const a = Math.abs(l.favor.value);
+      const b = Math.abs(best.favor.value);
+      if (a !== b) return a > b ? l : best;
+      return l.layer === 'daeun' ? l : best;             // 같으면 daeun
+    });
+    const sign = Math.sign(chosen.favor.value) > 0 ? '+' : '-';
+    out.signal = pick(REVEALED[chosen.layer][sign]);
+    out.revealedLayer = chosen.layer;
     return out;
   }
   if (instrument === 'almanac') {
