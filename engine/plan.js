@@ -1,0 +1,104 @@
+/**
+ * `plan` — ★**엔진이 미리 고른 것** (10장 §7 · 09장 §3 · 판정 `0267` 4).
+ *
+ * ★**한 줄**: `plan` 은 사용자가 하기 전에 엔진이 **결정론으로** 고른 것이다.
+ *   **트레이스가 아니고**(09장 §3 이 「트레이스 밖」이라 적었다) **액션 상태도 아니다**(사용자가 한 일이 아니다).
+ *   두 장 다 자기 것이 아니라고 읽어 **주인 없는 층**이었고(`0258`), 10장 §7 이 그 그릇이다.
+ *
+ * ★**왜 이제야 서나** — 규칙은 `0259` 에 이미 다 적혀 있었고 **픽스처**(`tools/measure/0259-plan-fixture.mjs`)
+ *   도 서 있었는데 **제품에는 한 줄도 없었다**(실측: `engine/` 0 · `web/` 0). 여덟 회차가 자만 고쳤다.
+ *   ⇒ 이 파일이 **생산자**이고, 픽스처는 이제 **이 파일을 수입한다**(⛔두 구현이 나란히 서면 그게 결함이다).
+ *
+ * ⚠️**이 파일이 드는 것과 안 드는 것**:
+ *   · 드는 것 = **고른 것과 고른 이유**(10장 §7-1).
+ *   · ⛔**판단값을 안 넣는다** — `favor`·`band`·`yongshin` 은 트레이스 것이다(§7-1 꼬리).
+ *   · ⛔**저장을 안 한다** — `localStorage lumi:plan:<face>:<date>` 는 **`web/` 것**이다(§7-2).
+ *     엔진은 **순수 함수까지**다. 저장은 정확성이 아니라 **일관성과 비용**을 위한 것이므로(§7-2 꼬리)
+ *     엔진이 없어도 값은 같다 — ★그 사실이 곧 픽스처가 묻는 것이다.
+ *   · ⛔**`why` 는 화면에 안 나간다**(§7-3) — 트레이스 밖의 **기록**이지 표현이 아니다. 제4조.
+ *
+ * ⚠️★**이 자가 못 보는 것**(상위 조항 — 재는 범위를 먼저 적는다):
+ *   · ★**조건의 「뜻」은 산문에 있고 여기엔 술어로만 있다** — 09장 §3 이 뜻을 고치면 **이 파일은 안 운다**.
+ *     장에서 읽어 대조하는 것은 **도구 수 4** 하나이고, 그 대조는 픽스처가 든다(엔진은 파일을 못 읽는다).
+ *   · ★**조건 4 의 「첫 방문」을 못 본다** — 저장 상태는 엔진 밖이다. `birthTime unknown` 절반만 본다.
+ *   · **분모는 고정이 아니다**(§7-6) — 조건 넷이 독립이라 `candidates.length` 가 날마다 0~4 로 갈리고,
+ *     조건 1·2 는 배타적일 수 있어 **상한이 4 가 아닐 수 있다**. ⛔「분모 N 하나」로 닫지 마라.
+ *   · ★**후보표가 늘면 `mod` 결과가 바뀐다** — `candidates.length` 가 분모다.
+ *     ⇒ **후보표(09장 §3)를 고치는 회차는 `plan` 픽스처를 같이 연다.**
+ */
+import { dayIndex } from './element.js';
+import { judgeToday } from './judge.js';
+
+/** ★09장 §3 이 정본인 **도구 넷** — 차례가 후보표 차례다. */
+export const INSTRUMENTS = Object.freeze(['dice', 'pendulum', 'crystal', 'almanac']);
+
+/**
+ * 후보 0 인 날의 규칙(09장 §3 · 2026-09-17 감독이 정했다).
+ * ★**빈 후보표를 숨기지 않는다** — `candidates: []` 를 그대로 적는다(「고른 것과 고른 이유」).
+ * ⛔제4조 위반이 아니다 — 도구는 **렌즈**(무엇으로 물어볼까)지 **판단**(무엇이 사실인가)이 아니다.
+ */
+export const FALLBACK = Object.freeze({ id: 'dice', rule: 'fallback: no candidate' });
+
+/** 후보가 둘 이상일 때의 규칙(10장 §4 — 시드가 아니라 **날짜 결정론**이다). */
+export const ROTATION = 'rotation: dayIndex(when) mod N';
+
+/**
+ * ★조건 넷 — 09장 §3 **정의대로**. 차례는 `INSTRUMENTS` 와 같다.
+ * ⚠️`why` 는 **이 표를 읽는 사람**을 위한 것이고 ⛔`plan` 출력에는 안 들어간다(화면에도 안 나간다 · §7-3).
+ */
+export const CONDITIONS = Object.freeze([
+  Object.freeze({
+    id: 'dice',
+    // `flow.day` 가 이동·변화 신호(favor 절대값 >= 2)
+    holds: (t) => Math.abs(t.flow.day.favor.value) >= 2,
+  }),
+  Object.freeze({
+    id: 'pendulum',
+    // `today.favor.band` 가 경계(값 +-1) — 예/아니오가 뜻이 있는 날
+    holds: (t) => Math.abs(t.today.favor.value) === 1,
+  }),
+  Object.freeze({
+    id: 'crystal',
+    // `today.context` 에 `daeun`/`year` 가 `day` 와 부호 반대 — 숨은 신호가 실제로 있는 날
+    holds: (t) => {
+      const day = Math.sign(t.today.favor.value);
+      if (day === 0) return false;
+      return (t.today.context || []).some((layer) => {
+        if (layer.layer !== 'daeun' && layer.layer !== 'year') return false;
+        if (!layer.favor) return false;                     // ⛔null 은 「후보 아님」이지 0 이 아니다
+        const other = Math.sign(layer.favor.value);
+        return other !== 0 && other !== day;
+      });
+    },
+  }),
+  Object.freeze({
+    id: 'almanac',
+    // 첫 방문 · `input.confidence.birthTime = unknown` — ⚠️앞 절반은 엔진 밖이다(헤더)
+    holds: (t) => t.input.confidence.birthTime === 'unknown',
+  }),
+]);
+
+/**
+ * ★**핵심** — 트레이스 하나와 `when` 에서 `plan` 을 **정의대로** 짓는다(10장 §7-1 의 꼴 그대로).
+ *
+ * @param {object} trace `judgeToday(...)` 가 낸 것
+ * @param {string} when 'YYYY-MM-DD'
+ * @returns {{instrument: {id: string, why: {candidates: string[], rule: string, picked: string}}}}
+ */
+export function planFromTrace(trace, when) {
+  const candidates = CONDITIONS.filter((c) => c.holds(trace)).map((c) => c.id);
+  if (!candidates.length) {
+    return { instrument: { id: FALLBACK.id, why: { candidates: [], rule: FALLBACK.rule, picked: FALLBACK.id } } };
+  }
+  const picked = candidates[dayIndex(when) % candidates.length];
+  return { instrument: { id: picked, why: { candidates, rule: ROTATION, picked } } };
+}
+
+/**
+ * 사람 + 날짜 → `plan`. ⛔저장을 안 본다 — **저장이 없어도 같은 값**이 나온다(§7-2 꼬리).
+ * @param {{birth: string, hour?: number}} person
+ * @param {string} when 'YYYY-MM-DD'
+ */
+export function planFor(person, when) {
+  return planFromTrace(judgeToday({ birth: person.birth, hour: person.hour, when }, {}), when);
+}

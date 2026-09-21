@@ -41,8 +41,12 @@ test('P2 ★후보 0 인 날은 `dice` · `fallback: no candidate` · **빈 후�
     for (const when of b.when) {
       const plan = planFor(person, when);
       if (plan.instrument.why.candidates.length) continue;
-      assert.equal(plan.instrument.id, FALLBACK.id);
-      assert.equal(plan.instrument.why.rule, FALLBACK.rule);
+      /* ★★**상수와 대조하지 않는다** — 09장 §3 이 글자로 정한 값과 대조한다(`0267` 4).
+         ⚠️실측: `FALLBACK.id` 와 대조하던 앞 판은 그 상수를 바꿔도 **안 울었다**. */
+      assert.equal(plan.instrument.id, 'dice', '★후보 0 인 날의 도구가 `dice` 가 아니다(09장 §3)');
+      assert.equal(plan.instrument.why.rule, 'fallback: no candidate', '★후보 0 규칙 문자열이 09장 §3 과 갈렸다');
+      assert.equal(FALLBACK.id, 'dice', '★선언 쪽 상수가 장의 글자와 갈렸다');
+      assert.equal(FALLBACK.rule, 'fallback: no candidate', '★선언 쪽 규칙이 장의 글자와 갈렸다');
       assert.deepEqual(plan.instrument.why.candidates, [], '★빈 후보표를 숨겼다 — 09장 §3 은 그대로 적으라고 했다');
       assert.equal(plan.instrument.why.picked, FALLBACK.id);
       checked += 1;
@@ -105,10 +109,16 @@ test('P6 ⛔`plan` 에 **판단값**을 넣지 않는다(10장 §7-1·§7-5)', (
   }
 });
 
-test('P7 ★**사본 0** — 엔진 자를 임포트해서 쓴다(다시 구현하지 않는다)', () => {
+test('P7 ★**사본 0** — **생산자**를 임포트해서 쓴다(다시 구현하지 않는다)', () => {
+  /* ★★`0267` 4-② 로 축이 **좁아지지 않고 옮겨 갔다**:
+     앞 판은 「엔진 자(`dayIndex`·`judgeToday`)를 베끼지 않았나」를 물었고,
+     이제는 ★**「`plan` 규칙 자체를 여기서 다시 만들지 않았나」**를 묻는다 — 더 센 물음이다.
+     ⛔엔진에 생산자가 선 뒤에도 이 파일이 조건표를 들고 있으면 **두 구현**이고 그게 결함이다. */
   const src = readFileSync(SELF, 'utf8');
-  assert.match(src, /^import \{ dayIndex \} from '\.\.\/\.\.\/engine\/element\.js';$/m);
-  assert.match(src, /^import \{ judgeToday \} from '\.\.\/\.\.\/engine\/judge\.js';$/m);
+  assert.match(src, /^import \{ INSTRUMENTS, FALLBACK, ROTATION, CONDITIONS, planFor \} from '\.\.\/\.\.\/engine\/plan\.js';$/m,
+    '★생산자를 안 수입한다 — `engine/plan.js` 가 정본이다');
+  assert.equal(/^export const CONDITIONS\s*=/m.test(src), false, '★조건표를 여기서 다시 만들었다 — 두 구현이다');
+  assert.equal(/^export function planFor\s*\(/m.test(src), false, '★`planFor` 를 여기서 다시 만들었다 — 두 구현이다');
   assert.equal(/function dayIndex\s*\(/.test(src), false, '★`dayIndex` 를 여기서 다시 만들었다 — 사본이다');
   assert.equal(/function judgeToday\s*\(/.test(src), false, '★`judgeToday` 를 여기서 다시 만들었다 — 사본이다');
 });

@@ -13,13 +13,22 @@
  *      저장을 비우고 **다시 계산하면 바이트 동일인가**」. ⛔「분모 N 하나」로 닫지 않는다.
  *   ⓓ 후보 수 **분포**를 판을 돌려 잰다(⛔감독이 정할 문구는 안 쓴다 — **수만 낸다**).
  *
- * ⛔**구현을 베끼지 않는다** — 엔진에는 `plan` 을 만드는 코드가 **아직 없다**. 이 자는 09장 §3 의
- *   **정의**대로 계산한다. 그래서 「같은 코드로 같은 답」이 아니다.
- * ⛔**사본 0** — `dayIndex`(`engine/element.js`)와 `judgeToday`(`engine/judge.js`)를 **임포트**한다.
+ * ★★**2026-09-21 · `0267` 4 — 생산자가 섰다. 이 자는 이제 그것을 수입한다.**
+ *   앞 판은 엔진에 `plan` 코드가 **없어서** 이 파일이 09장 §3 의 정의를 손으로 들고 있었다.
+ *   `engine/plan.js` 가 서면서 **두 구현이 나란히 서는 꼴**이 됐고, 그게 결함이다(`0267` 4-②).
+ *   ⇒ `INSTRUMENTS`·`FALLBACK`·`ROTATION`·`CONDITIONS`·`planFor` 는 **엔진 것을 그대로 쓴다**(사본 0).
+ *   ⚠️★**수입하기 전에 갈린 판을 먼저 쟀다** — 두 구현이 **동시에 서 있는 동안** 판 300 을 대 보고
+ *     **300/300 바이트 동일**이었다(`0267` 보고). ⛔수입한 뒤에는 이 대조를 다시 못 한다(같은 코드다).
+ *
+ * ⚠️★★**수입으로 **잃은 축**을 적어 둔다**(⛔안 적으면 다음 사람이 초록을 넓게 읽는다):
+ *   · **잃은 것** = `candidates[]` 를 **독립으로 다시 계산하던 축**. 이제 조건 술어가 엔진 것 하나뿐이라
+ *     「엔진이 조건을 잘못 들었다」를 이 자는 **원리적으로 못 본다**.
+ *   · **남은 것** = ⓐ `picked` 를 **정의로 다시 세는 축**(`dayIndex(when) mod N` — 잠금 `P3` 이 든다) ·
+ *     ⓑ 장에서 **도구 수 4** 를 두 경로로 읽는 축(`fourFromChapter`) · ⓒ 통마다의 재계산 바이트 동일.
  *
  * ⚠️★**이 자가 못 보는 것**(수를 적기 전에 적는다 · 상수 ③):
  *   · ★**09장 §3 의 산문을 안 본다** — 장에서 읽은 것은 **수 4**(도구 넷) 하나다. 조건의 **뜻**은
- *     이 파일의 `CONDITIONS` 가 손으로 든 것이고, 장이 그 뜻을 고치면 **이 자는 안 운다**.
+ *     `engine/plan.js` 의 `CONDITIONS` 가 든 것이고, 장이 그 뜻을 고치면 **이 자는 안 운다**.
  *   · ★**「첫 방문」을 못 본다**(조건 4 의 절반) — 저장 상태는 기계 밖이다. `birthTime unknown` 만 본다.
  *   · **저장을 안 본다** — `localStorage lumi:plan:<face>:<date>` 는 브라우저 것이다. 이 자가 드는 것은
  *     10장 §7-2 의 ★**「저장이 없어도 같은 값이 나오는가」**뿐이다.
@@ -31,18 +40,14 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { dayIndex } from '../../engine/element.js';
-import { judgeToday } from '../../engine/judge.js';
+import { INSTRUMENTS, FALLBACK, ROTATION, CONDITIONS, planFor } from '../../engine/plan.js';
 import { isMain } from '../_is-main.mjs';
+
+/* ★**생산자를 그대로 내보낸다**(`0267` 4-② · 사본 0) — 읽는 쪽 호출 꼴은 안 바뀐다. */
+export { INSTRUMENTS, FALLBACK, ROTATION, CONDITIONS, planFor };
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const CHAPTER = 'tools/../.Lumi_doc/spec-v2/09-domain-experience-projection.md';
-
-/** ★09장 §3 이 정본인 **도구 넷** — 차례가 후보표 차례다. */
-export const INSTRUMENTS = Object.freeze(['dice', 'pendulum', 'crystal', 'almanac']);
-/** 후보 0 인 날의 규칙(09장 §3 · 2026-09-17 감독이 정했다). */
-export const FALLBACK = Object.freeze({ id: 'dice', rule: 'fallback: no candidate' });
-export const ROTATION = 'rotation: dayIndex(when) mod N';
 
 /**
  * ★**장에서 읽는다 — 두 경로로**(`0259 §6-a` ④: 「가능하면 조건 넷의 수만이라도 장에서 읽어라」).
@@ -65,52 +70,8 @@ export function fourFromChapter(root = ROOT) {
   return { four: byId, byId, byArrow };
 }
 
-/**
- * ★조건 넷 — 09장 §3 **정의대로**. 차례는 `INSTRUMENTS` 와 같다.
- * ⚠️조건 4 는 **절반만** 본다(「첫 방문」은 저장 상태라 기계 밖 · 헤더에 적었다).
- */
-export const CONDITIONS = Object.freeze([
-  Object.freeze({
-    id: 'dice',
-    why: '`flow.day` 가 이동·변화 신호(favor 절대값 ≥ 2)',
-    holds: (t) => Math.abs(t.flow.day.favor.value) >= 2,
-  }),
-  Object.freeze({
-    id: 'pendulum',
-    why: '`today.favor.band` 가 「조심/순조」 경계(값 ±1)',
-    holds: (t) => Math.abs(t.today.favor.value) === 1,
-  }),
-  Object.freeze({
-    id: 'crystal',
-    why: '`today.context` 에 `daeun`/`year` 가 `day` 와 부호 반대',
-    holds: (t) => {
-      const day = Math.sign(t.today.favor.value);
-      if (day === 0) return false;
-      return (t.today.context || []).some((layer) => {
-        if (layer.layer !== 'daeun' && layer.layer !== 'year') return false;
-        if (!layer.favor) return false;                       // ⛔null 은 「후보 아님」이지 0 이 아니다
-        const other = Math.sign(layer.favor.value);
-        return other !== 0 && other !== day;
-      });
-    },
-  }),
-  Object.freeze({
-    id: 'almanac',
-    why: '첫 방문 · `input.confidence.birthTime = unknown`',
-    holds: (t) => t.input.confidence.birthTime === 'unknown',
-  }),
-]);
-
-/** ★`plan` 을 **정의대로** 짓는다(10장 §7-1 의 꼴 그대로 · ⛔판단값을 안 넣는다). */
-export function planFor(person, when) {
-  const t = judgeToday({ birth: person.birth, hour: person.hour, when }, {});
-  const candidates = CONDITIONS.filter((c) => c.holds(t)).map((c) => c.id);
-  if (!candidates.length) {
-    return { instrument: { id: FALLBACK.id, why: { candidates: [], rule: FALLBACK.rule, picked: FALLBACK.id } } };
-  }
-  const picked = candidates[dayIndex(when) % candidates.length];
-  return { instrument: { id: picked, why: { candidates, rule: ROTATION, picked } } };
-}
+/* ★**조건 넷과 `planFor` 는 `engine/plan.js` 에 있다**(`0267` 4-② · 위에서 수입해 그대로 내보낸다).
+ *  ⛔여기에 다시 적지 마라 — 두 구현이 나란히 서면 그게 결함이다. */
 
 /** 저장이 없어도 같은 값인가 — ★**바이트로** 묻는다(10장 §7-2 꼬리). */
 export function recomputeIdentical(person, when) {
