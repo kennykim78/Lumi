@@ -144,6 +144,70 @@ export const SKELETON_TEMPS = Object.freeze([
       + '오늘 면의 걸음(도구·타로·결론)을 복사하면 그건 **내가 면을 설계하는 것**이다(§10-b 2 디자인 방향)',
     retireWhen: '감독이 그 사람 면의 걸음 수와 여는 층을 09장 §1 에 적으면',
   }),
+
+  /* ── 리포트 면 뼈대(2026-09-21 · `0282` §3) ─────────────────────────────────
+     ★이 면은 **걸음이 없다**(09장 §2-b·§2-d) — 층을 차례대로 펴는 자리뿐이다.
+     임시 다섯 중 ★**하나는 성질이 아직 안 선 것**이다(`reportStored`). */
+  Object.freeze({
+    id: 'reportChrome',
+    face: 'report',
+    where: 'web/screens/v2-report-sections.js 제목',
+    what: '면 제목 자리에 **슬롯 이름 표지**를 둔다',
+    why: '컴프에도 팩에도 리포트 면의 **틀 글자**가 없다(팩이 주는 것은 층 문장 서른여섯뿐이다)',
+    retireWhen: '감독이 리포트 면 컴프 글자를 승인하면',
+  }),
+  Object.freeze({
+    id: 'reportStored',
+    face: 'report',
+    where: 'web/screens/v2-report-sections.js 핀 자리',
+    what: '**지금 계산한** 트레이스를 편다 — ⛔저장된 것을 읽은 게 아니다',
+    why: '★★09장 §2-d 꼬리와 15장 §0 v2 는 「**리포트는 재렌더다**」라고 적었다 — 슬롯들이 '
+      + '**저장된 트레이스**를 읽어야 `{r_pin}`(「그때의 계산입니다」)이 뜻을 갖는다. 그런데 v2 에는 '
+      + '트레이스를 **저장하는 자리가 없다**(`planStore`·`actionStore` 는 그 날의 고름만 든다) ⇒ '
+      + '성질이 아직 안 섰다. ⛔저장 자리를 화면이 지어내면 그건 15장을 화면에서 쓰는 것이다',
+    retireWhen: '15장 §0 의 저장(트레이스 핀)이 서면 — 그때 `{r_pin}` 두 갈래가 **실제로** 갈린다',
+  }),
+  Object.freeze({
+    id: 'reportFills',
+    face: 'report',
+    where: 'web/screens/v2-report-sections.js 자리표시 채우기',
+    what: '`{pillar}`·`{dayStem}` 같은 **간지 이름** 자리표시를 못 채우고 이름을 표지로 낸다',
+    why: '팩 문장이 간지 이름을 요구하는데 **이 저장소 어디에도 그 글자가 없다** — 기둥 팩이 주는 것은 '
+      + '「해의 기둥」 같은 **라벨**이고, 트레이스가 주는 것은 **번호**다(`stem: 8`). '
+      + '없는 이름을 지어 넣으면 그건 새 문구다(⛔`0282` §5)',
+    retireWhen: '간지 이름이 팩(또는 i18n 근거층)에 서면 — ⛔코드가 표를 만들어 넣는 것이 아니다',
+  }),
+  Object.freeze({
+    id: 'reportPrecision',
+    face: 'report',
+    where: 'web/v2ReportKeys.js 미지 다섯 중 셋',
+    what: '`birthTime`·`gender` 만 고르고 **윤달·절입일·첫 대운 전**은 안 고른다',
+    why: '앞 둘은 `input.confidence` 에 **값으로** 적혀 있어 읽으면 된다. 나머지 셋은 09장이 「미지 5」라고 '
+      + '**세기만** 하고 **어느 필드가 그것인지**를 값으로 안 적었다 — `calendar.precision.reason` 인지 '
+      + '`input.leapMonth` 인지 `flow.daeun` 의 무엇인지 고르는 순간 그게 판단이 된다(제3조)',
+    retireWhen: '09장 §2-d(또는 03장 §4)가 미지 다섯을 **트레이스 필드로** 적으면',
+  }),
+  Object.freeze({
+    id: 'reportEmpty',
+    face: 'report',
+    where: 'web/screens/v2-report-sections.js 없는 섹션',
+    what: '`{r_tarot}`·`{r_final}`·`{r_relation}` 이 **섹션째 없을 때** 그 자리에 표지를 남긴다',
+    why: '09장 §2-d 는 「없으면 **섹션째 없다**(빈 섹션 0)」라고 적었다 — 그러니 **화면에는 아무것도 없어야** 맞다. '
+      + '다만 뼈대 단계에서 「안 그린 것」과 「못 그린 것」이 구별되게 표지를 둔다. '
+      + '⛔이 표지는 **정본이 아니다** — 면이 다 서면 그대로 사라져야 한다',
+    retireWhen: '리포트 면이 정본으로 설 때 — 그때 없는 섹션은 **아무 자국도 없이** 없어야 한다',
+  }),
+  Object.freeze({
+    id: 'reportFinalOpen',
+    face: 'report',
+    where: 'web/screens/v2-report-sections.js 합류 섹션',
+    what: '카드가 **하나도 없을 때도** `{r_final}` 의 `open` 줄이 선다 — 그 자리에 표지를 단다',
+    why: '★엔진은 카드가 없어도 `final` 을 낸다(`tarotSignal: null` · `agree: "open"`). 그러면 '
+      + '「카드가 **아예 없어서** 열림」과 「카드가 **중립이라** 열림」이 **같은 글자**가 된다 — '
+      + '09장 §2-d 는 `{r_final}` 갈래를 `agree` **셋**으로만 적고 그 둘을 안 갈랐다. '
+      + '⛔내가 가르면 그건 합류를 한 번 더 판단하는 것이다(제6조)',
+    retireWhen: '감독이 ① `agree` 의 두 「열림」을 가르거나 ② 카드가 없으면 합류 섹션이 **없다**고 적으면',
+  }),
 ]);
 
 /** 면별 임시 수 — 완주 표 옆에 싣는다. */

@@ -46,7 +46,7 @@ const SEED = { birth: '1993-05-21', name: '민수', ageConfirmed: '1' };
 //   보드 본체는 `round-walk` 가 판을 끝까지 걸으며 본다. ★**두 자가 다른 것을 본다 — 여기 적어 둔다.**
 // ★0275 ■2: '#/v2/today'(걸음 B · 컴프 4a·4b~4d) 추가 — **문 뒤 라우트**라 진입 링크가 0 이다.
 //   ⇒ 사용자가 못 밟는다고 **안 쓸어도 되는 것은 아니다**(URL 로 닿고, 다음 회차에 `#/today` 가 된다).
-const ROUTES = ['#/', '#/today', '#/couple', '#/people', '#/ritual', '#/settings', '#/curious', '#/report', '#/board', '#/v2/today', '#/v2/couple', '#/v2/curious'];
+const ROUTES = ['#/', '#/today', '#/couple', '#/people', '#/ritual', '#/settings', '#/curious', '#/report', '#/board', '#/v2/today', '#/v2/couple', '#/v2/curious', '#/v2/report'];
 const NATIVE_DIALOG = /(?<![.\w])(?:window\.)?(?:alert|confirm|prompt)\s*\(/;
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 const SAFE_TAP = /복사|저장|공유|보기|확인|시작|더 보기|열기/;
@@ -78,6 +78,8 @@ const SUBJECT_GRID = {
   '#/v2/couple': ['pair', 'link'],
   // ★0282 §3: 문 뒤 「그 사람」 뼈대 — 주어는 `#/curious` 와 같은 **2인칭 관찰**이다.
   '#/v2/curious': ['target', 'link'],
+  // ★0282 §3: 문 뒤 리포트 뼈대 — **혼자 보는** 리포트라 1인칭이다(궁합 리포트는 `{r_relation}` 이 서는 다른 판).
+  '#/v2/report': ['self', 'link'],
 };
 const WARN_KINDS = new Set(['subject-mismatch']); // exit 코드 미반영(정보성 회귀 넷)
 const subjectSeen = new Set(); // (route|subject) 중복 위반 억제

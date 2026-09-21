@@ -1,0 +1,156 @@
+/**
+ * 리포트 면 뼈대 잠금 — ★**가볍게**(`0278` §4 꼬리 · 판정 `0282` §3).
+ *
+ * ★**대조군은 셋 다 지도 밖이다**(상수 ⑩):
+ *   · 키 목록은 **장이 펴는 것**(`keysOf`)과 댄다 — ⛔지도가 지도를 확인하지 않는다.
+ *   · 글자는 **디스크 팩**에서 직접 읽는다(⛔로더를 안 거친다).
+ *   · 용신 체계 이름은 **엔진 소스**에서 뽑아 댄다(⛔지도에 적힌 넷을 믿지 않는다).
+ *
+ * ⚠️★**이 자가 못 보는 것**: 섹션 **차례가 옳은지**(09장 §2-d 표는 사람이 읽는다) ·
+ *   못 채운 자리표시가 **어떻게 보여야 하는지**(디자인 자리).
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+import { keysOf } from '../tools/measure/0214-copy-budget.mjs';
+import { md09 } from '../tools/measure/0234-step-material.mjs';
+import { judgeToday } from '../engine/judge.js';
+import { FAVOR_BANDS } from '../engine/yongshin.js';
+import {
+  R_SECTIONS, R_JUDGMENT, R_TODAY, R_FLOW, R_CALENDAR, R_PRECISION, R_PIN, R_FINAL, R_RELATION,
+  R_HEAD, R_INPUT, R_NATAL, R_TAROT, reportSections, fillOrMark,
+} from './v2ReportKeys.js';
+import { reportTexts } from './screens/v2-report-sections.js';
+import { SKELETON_TEMPS } from './skeletonTemp.js';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const PACK = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/report.json'), 'utf8'));
+const SCREEN = readFileSync(join(ROOT, 'web/screens/v2-report-sections.js'), 'utf8');
+const YONGSHIN_SRC = readFileSync(join(ROOT, 'engine/yongshin.js'), 'utf8');
+
+const ME = { birth: '1990-05-17', hour: 10 };
+const NO_HOUR = { birth: '1985-12-24' };
+const WHEN = '2026-01-02';
+
+/** 장이 펴는 리포트 키 서른여섯 — ⛔지도를 안 본다. */
+const CHAPTER_KEYS = keysOf({ md: md09() }).filter((k) => k.startsWith('report.'));
+
+test('T1 ★★지도의 모든 키가 **장이 펴는 목록**에 있고, 팩에도 있다', () => {
+  assert.equal(CHAPTER_KEYS.length, 36, `★장이 펴는 리포트 키가 ${CHAPTER_KEYS.length} — 09장 §2-d 는 36 이다`);
+  const mine = [
+    R_HEAD, R_INPUT, R_NATAL, R_TAROT, ...Object.values(R_CALENDAR), ...Object.values(R_JUDGMENT),
+    ...R_FLOW, ...Object.values(R_TODAY), ...Object.values(R_FINAL), ...Object.values(R_RELATION),
+    ...Object.values(R_PRECISION), ...Object.values(R_PIN),
+  ];
+  assert.equal(mine.length, 36, `★지도가 든 키가 ${mine.length} — 서른여섯을 다 들어야 한다`);
+  assert.equal(new Set(mine).size, 36, '★같은 키를 두 자리에 적었다');
+  for (const k of mine) {
+    assert.ok(CHAPTER_KEYS.includes(k), `★${k} 는 장이 펴는 키가 아니다`);
+    assert.equal(typeof PACK[k], 'string', `★${k} 가 팩에 없다`);
+  }
+});
+
+test('T2 ★★용신 체계 넷이 **엔진 소스**와 같다 — 지도만 따로 늘지 않는다', () => {
+  /* ⛔지도에 적힌 넷을 믿지 않는다. 엔진이 실제로 내는 `method` 문자열을 **소스에서** 뽑는다. */
+  const found = [...YONGSHIN_SRC.matchAll(/method:\s*'([a-z-]+)'/g)].map((m) => m[1]);
+  assert.ok(found.length >= 4, `★엔진에서 뽑은 체계 이름이 ${found.length} — 뽑기가 비었다`);
+  const engineMethods = [...new Set(found)].sort();
+  const mapMethods = Object.keys(R_JUDGMENT).filter((k) => k !== 'uncertain').sort();
+  assert.deepEqual(mapMethods, engineMethods,
+    '★지도의 용신 체계와 `engine/yongshin.js` 가 갈렸다 — 한쪽만 고쳤다');
+});
+
+test('T3 ★밴드 이름·차례가 **엔진**과 같다 · `uncertain` 은 여섯째 칸이다', () => {
+  const bands = Object.keys(R_TODAY).filter((k) => k !== 'uncertain');
+  assert.deepEqual(bands, FAVOR_BANDS.map((b) => b.band), '★이날 밴드가 엔진과 갈렸다');
+  assert.equal(Object.keys(R_TODAY).length, 6, '★여섯째(판단 없음) 칸이 없다');
+});
+
+test('T4 ★★섹션이 **차례대로** 서고, 글자가 디스크 팩 값이다', () => {
+  const trace = judgeToday({ ...ME, when: WHEN }, {});
+  trace.when = WHEN;
+  const rows = reportTexts(PACK, trace);
+  assert.deepEqual(rows.map((r) => r.id), [...R_SECTIONS], '★섹션 차례가 09장 §2-d 와 다르다');
+
+  const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
+  /* 시주가 있는 사람 → 네 기둥 갈래. */
+  assert.equal(byId.calendar.lines[0].key, R_CALENDAR.withHour);
+  assert.equal(byId.calendar.lines[0].text, PACK[R_CALENDAR.withHour], '★달력 줄이 팩 값이 아니다');
+  /* 운은 **넷 다** 선다(고르는 게 아니다). */
+  assert.equal(byId.flow.lines.length, 4, '★운이 네 줄이 아니다');
+  /* 용신 체계는 트레이스가 고른다. */
+  assert.equal(byId.judgment.lines[0].key, R_JUDGMENT[trace.judgment.yongshin.method]);
+  /* 이날은 favor 밴드로 고른다. */
+  assert.equal(byId.today.lines[0].key, R_TODAY[trace.today.favor.band]);
+});
+
+test('T5 ★★없는 섹션은 **섹션째 없다** — 빈 칸으로 안 그린다(09장 §2-d)', () => {
+  const trace = judgeToday({ ...ME, when: WHEN }, {});
+  const rows = reportTexts(PACK, trace);
+  const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
+  for (const id of ['tarot', 'relation', 'pin']) {
+    assert.equal(byId[id].skipped, true, `★${id} 가 섰다 — 이 면엔 그 층이 없다`);
+    assert.equal(byId[id].lines.length, 0, `★${id} 가 빈 줄을 그렸다`);
+    assert.ok(byId[id].why, `★${id} 가 **왜 없는지**를 안 말한다`);
+  }
+  /* 양성 대조 — 서야 할 섹션은 **실제로 섰다**(안 그러면 위가 「전부 없다」를 잠근다). */
+  for (const id of ['head', 'input', 'calendar', 'natal', 'judgment', 'flow', 'today']) {
+    assert.equal(byId[id].skipped, false, `★${id} 가 없다 — 이 면의 뼈대가 무너졌다`);
+  }
+  /* ★★합류는 **카드 없이도 선다** — 엔진이 `agree: 'open'` 을 내기 때문이다(발견 · 표지 `reportFinalOpen`).
+     ⛔이 줄은 「그래도 된다」가 아니라 **지금 그렇다**를 잠근다. 감독이 가르면 여기가 운다. */
+  assert.equal(trace.tarot, null, '★표본에 카드가 생겼다 — 이 축의 전제가 바뀌었다');
+  assert.equal(byId.final.skipped, false, '★합류가 사라졌다 — 엔진이 `final` 을 안 내나');
+  assert.equal(byId.final.lines[0].key, R_FINAL[trace.final.agree]);
+  assert.equal(trace.final.agree, 'open', '★카드가 없는데 `open` 이 아니다 — 합류 규칙이 바뀌었다');
+  assert.equal(trace.final.tarotSignal, null, '★카드가 없는데 카드 신호가 있다');
+});
+
+test('T6 ★★시주가 없으면 **그 갈래**로 가고, 미지가 한 줄 는다(⛔잠그지 않는다)', () => {
+  const trace = judgeToday({ ...NO_HOUR, when: WHEN }, {});
+  const byId = Object.fromEntries(reportTexts(PACK, trace).map((r) => [r.id, r]));
+  assert.equal(byId.calendar.lines[0].key, R_CALENDAR.noHour, '★시주가 없는데 네 기둥 갈래로 갔다');
+  const keys = byId.precision.lines.map((l) => l.key);
+  assert.ok(keys.includes(R_PRECISION.birthTime), '★생시 미지가 안 섰다');
+  /* 시주가 있는 사람은 그 줄이 **없어야** 한다 — 안 그러면 위 단언이 공허하다. */
+  const withHour = reportTexts(PACK, judgeToday({ ...ME, when: WHEN }, {}));
+  const k2 = withHour.find((r) => r.id === 'precision').lines.map((l) => l.key);
+  assert.equal(k2.includes(R_PRECISION.birthTime), false, '★시주가 있는데 생시 미지가 섰다');
+});
+
+test('T7 ★★못 채우는 자리표시는 **이름을 돌려준다** — ⛔지어 넣지 않는다', () => {
+  const one = fillOrMark('{a} 와 {b}', { a: '갑' });
+  assert.equal(one.text, '갑 와 {b}', '★못 채운 자리를 지웠거나 채웠다');
+  assert.deepEqual(one.unfilled, ['b']);
+  /* 실물 — 운 네 줄은 간지 이름을 요구하는데 이 저장소엔 그 글자가 없다. */
+  const trace = judgeToday({ ...ME, when: WHEN }, {});
+  trace.when = WHEN;
+  const flow = reportTexts(PACK, trace).find((r) => r.id === 'flow');
+  const unfilled = flow.lines.flatMap((l) => l.unfilled);
+  assert.ok(unfilled.includes('pillar'), '★간지 이름을 **채웠다** — 어디서 가져왔나(⛔새 문구)');
+  /* 채울 수 있는 것은 **채웠다** — 안 그러면 「아무것도 안 채운다」를 잠근다. */
+  const head = reportTexts(PACK, trace).find((r) => r.id === 'head');
+  assert.ok(head.lines[0].text.includes(trace.input.birthDate), '★생일을 안 채웠다(사실인데)');
+  assert.deepEqual(head.lines[0].unfilled, [], '★머리 줄에 못 채운 자리가 남았다');
+});
+
+test('T8 ★★임시 여섯이 목록에 있고 화면·지도에 표지가 서 있다', () => {
+  const report = SKELETON_TEMPS.filter((t) => t.face === 'report');
+  assert.equal(report.length, 6, `★리포트 면 임시가 ${report.length} — 목록과 화면을 같이 고쳐라`);
+  const MAP = readFileSync(join(ROOT, 'web/v2ReportKeys.js'), 'utf8');
+  for (const t of report) {
+    assert.ok(SCREEN.includes(t.id) || MAP.includes(t.id), `★${t.id}: 목록에 있는데 자리에 표지가 없다`);
+  }
+});
+
+test('T9 ⛔새 문구 0 — 화면에 **노출 한글 리터럴**이 없다', () => {
+  const code = SCREEN
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:])\/\/.*$/gm, '$1');
+  const strings = code.match(/'[^']*'|"[^"]*"|`[^`]*`/g) || [];
+  const hangul = strings.filter((s) => /[가-힣]/.test(s));
+  assert.deepEqual(hangul, [], `★화면이 한글을 **직접** 들고 있다 ${hangul.length} 개`);
+  assert.ok(strings.length >= 15, `★문자열 ${strings.length} 개 — 훑기가 비었다`);
+});

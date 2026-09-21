@@ -1,0 +1,112 @@
+// 뼈대 — 리포트 면(층을 순서대로 펼친다) · 판정 0282 §3 · 규칙 0278 §4
+//
+// ★문 뒤에 세운다 — 링크 없는 별도 라우트(#/v2/report). ⛔v1 #/report 무접촉.
+//
+// ★이 면은 **걸음이 없다**(09장 §2-b·§2-d): 걸음 0 · 액션 0 · 도구 0.
+//   층을 **차례대로** 펼치는 자리만 있다 ⇒ 하네스가 셀 「걸음」도 없다(완주 표에서 면이 다르다).
+//
+// ⚠️★★**리포트는 재렌더다**(15장 §0 v2 · 09장 §2-d 꼬리) — 슬롯들은 **저장된 트레이스**를 읽어야 한다.
+//   그런데 v2 에는 트레이스를 **저장하는 자리가 아직 없다**(planStore·actionStore 는 그 날의 고름만 든다).
+//   ⇒ 이 뼈대는 **지금 계산한 트레이스**를 편다. 그건 「재렌더」가 아니므로 **표지를 단다**(reportStored).
+//   ⛔저장 자리를 여기서 지어내지 않는다 — 15장 자리다.
+//
+// ⚠️★이 파일 주석에 backtick 을 안 쓴다 — qa-gate 의 screen literal 검사가
+//   backtick 을 문자열 구분자로 읽어서 주석 속 한글을 노출 리터럴로 센다.
+
+import { loadV2Pack } from '../v2Pack.js';
+import { judgeToday } from '../../engine/judge.js';
+import { reportSections, fillOrMark } from '../v2ReportKeys.js';
+import { SKELETON_ATTR, line, mark } from './v2-skeleton-bits.js';
+
+/** 이 화면이 쓰는 팩 이름 하나. */
+export const PACK = 'report';
+
+/** ★바깥이 읽는 자리 — 섹션 하나의 표지(하네스가 이 이름으로 센다). */
+export const SECTION_ATTR = 'data-report-section';
+
+export { SKELETON_ATTR };
+
+/**
+ * 섹션마다의 글자 — ⛔DOM 없음(그래서 시험이 이 함수를 바로 잰다).
+ *
+ * 돌려주는 줄: `{id, lines:[{text, unfilled}], skipped:boolean, why}`.
+ * ★`skipped` = **섹션째 없다**(09장 §2-d 「빈 섹션 0」). ⛔빈 칸으로 그리지 않는다.
+ *
+ * @param {Record<string,string>} pack loadV2Pack('report') 결과
+ * @param {object} trace 11장 트레이스
+ */
+export function reportTexts(pack, trace) {
+  if (!pack || typeof pack !== 'object') throw new TypeError('v2-report-sections: pack is required');
+  const pick = (key) => {
+    const v = pack[key];
+    /* ★모르면 터진다 — 팩에 없는 키를 빈 칸으로 때우지 않는다. */
+    if (typeof v !== 'string') throw new Error(`v2-report-sections: pack key missing '${key}'`);
+    return v;
+  };
+  /* ★채울 수 있는 것만 채운다 — **사실을 옮기는 것**이지 고르는 것이 아니다(제4조).
+     ⛔간지 이름(`{pillar}`·`{dayStem}`)은 이 저장소 어디에도 글자가 없다 ⇒ 안 채운다. */
+  const values = { birthDate: trace.input.birthDate, when: trace.when || trace.input.when };
+
+  return reportSections(trace).map((s) => {
+    const keys = s.keys || (s.key ? [s.key] : []);
+    return {
+      id: s.id,
+      skipped: keys.length === 0,
+      why: s.why || null,
+      lines: keys.map((k) => ({ key: k, ...fillOrMark(pick(k), values) })),
+    };
+  });
+}
+
+/**
+ * 화면을 그린다. ⛔라우터 말고는 아무도 안 부른다(링크 0).
+ *
+ * @param {{birth:string, hour?:number}} person
+ * @param {string} when 'YYYY-MM-DD'
+ */
+export function renderV2ReportSections(person, when) {
+  const root = document.createElement('section');
+  root.className = 'v2-report';
+  root.setAttribute('data-subject', 'self');            // 주어 격자 — 혼자 보는 리포트는 1인칭
+
+  /* ★면 제목 글자가 컴프·팩에 없다 ⇒ 표지(`reportChrome`). */
+  root.appendChild(mark('reportChrome', 'reportTitle'));
+
+  const body = document.createElement('div');
+  body.className = 'v2-report__body';
+  root.appendChild(body);
+
+  loadV2Pack(PACK).then((pack) => {
+    if (!pack) { body.appendChild(mark('reportChrome', 'packMissing')); return; }
+    const trace = judgeToday({ birth: person.birth, hour: person.hour, when }, {});
+    trace.when = when;
+
+    for (const s of reportTexts(pack, trace)) {
+      const sec = document.createElement('div');
+      sec.className = `v2-report__section v2-report__section--${s.id}`;
+      sec.setAttribute(SECTION_ATTR, s.id);
+      if (s.skipped) {
+        /* ★**섹션째 없다**(09장 §2-d) — 그래도 **왜 없는지**는 뼈대 단계에서 보이게 둔다.
+           ⛔사용자 글자가 아니라 표지다. 정본이 오면 이 표지가 내려간다. */
+        sec.setAttribute('data-skipped', '1');
+        sec.appendChild(mark('reportEmpty', s.id));
+        body.appendChild(sec);
+        continue;
+      }
+      /* ★합류 한 문장은 **카드 없이도** 난다(엔진이 `agree: 'open'` 을 낸다) — 그 자리에 표지를 단다.
+         「카드가 없어서 열림」과 「카드가 중립이라 열림」이 같은 글자라는 사실을 숨기지 않는다. */
+      if (s.id === 'final' && !trace.tarot) sec.appendChild(mark('reportFinalOpen', 'r_final'));
+      for (const l of s.lines) {
+        sec.appendChild(line('t-body v2-report__line', l.text));
+        /* ★못 채운 자리표시는 **이름을 세어** 표지로 낸다(⛔간지 이름을 지어내지 않는다). */
+        for (const name of l.unfilled) sec.appendChild(mark('reportFills', name));
+      }
+      body.appendChild(sec);
+    }
+
+    /* ★이 판이 **저장된 것을 읽은 게 아니다** — 리포트의 성질(재렌더)이 아직 안 섰다. */
+    body.appendChild(mark('reportStored', 'r_pin'));
+  });
+
+  return root;
+}

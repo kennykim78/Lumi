@@ -22,9 +22,13 @@ test('K1 ★임시 수 — 늘면 알고 줄면 안다(⛔조용히 안 움직�
      (`attractBand`·`flowBand`·`coupleCards`·`coupleScore`). ⛔줄어든 게 아니라 **드러난** 것이다.
      ★8 → **12**(2026-09-21 · `0282` §3): 「그 사람」 면이 서면서 **넷**이 올라왔다 —
      ★그 면은 **09장 §1 걸음 뼈대에 아예 없다**(표의 면은 오늘·궁합·보드 셋). 그래서 한 줄만 서고
-     나머지가 표지다. ⇒ **면이 얇을수록 임시가 많다**는 것이 이 수의 뜻이다. */
-  assert.equal(tempCount(), 12, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
-  assert.deepEqual([...tempCountByFace().entries()], [['today', 1], ['couple', 7], ['curious', 4]]);
+     나머지가 표지다. ⇒ **면이 얇을수록 임시가 많다**는 것이 이 수의 뜻이다.
+     ★12 → **17**(2026-09-21 · `0282` §3): 리포트 면이 서면서 **다섯**이 올라왔다 —
+     그중 `reportStored` 는 **성질이 아직 안 선 것**이고(리포트는 재렌더인데 저장 자리가 없다),
+     `reportFinalOpen` 은 **뼈대를 세우다 발견한 것**이다(카드가 없어도 합류가 「열림」으로 선다). */
+  assert.equal(tempCount(), 18, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
+  assert.deepEqual([...tempCountByFace().entries()],
+    [['today', 1], ['couple', 7], ['curious', 4], ['report', 6]]);
 });
 
 test('K2 ★등재가 허공을 안 가리킨다 — 자리가 실재하고 글자가 그 안에 있다', () => {

@@ -182,6 +182,7 @@ import { renderV2TodaySteps } from './screens/v2-today-steps.js';
 /* ★뼈대(`0282` §3) — 문 뒤의 `#/v2/couple`·`#/v2/curious`. ⛔v1 라우트 무접촉. */
 import { renderV2CoupleSteps } from './screens/v2-couple-steps.js';
 import { renderV2CuriousSteps } from './screens/v2-curious-steps.js';
+import { renderV2ReportSections } from './screens/v2-report-sections.js';
 
 /** 2~3초 폴링 주기(lumi-plan-v2 §1.2 B). */
 const POLL_INTERVAL_MS = 2500;
@@ -7472,6 +7473,21 @@ function renderV2CoupleStepsRoute() {
   return renderV2CoupleSteps({ birth, hour }, todayStr());
 }
 
+/** ★뼈대(`0282` §3) — `#/v2/report` 의 진입점. ⛔링크 0(문 뒤). 나를 집어 층을 편다. */
+function renderV2ReportRoute() {
+  const birth = getSelfBirth();
+  if (!birth) {
+    const wrap = el('section', 'stack');
+    const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
+    home.setAttribute('href', '#/');
+    wrap.appendChild(home);
+    return wrap;
+  }
+  const rawHour = getSelfBirthHour();
+  const hour = typeof rawHour === 'number' ? rawHour : undefined;
+  return renderV2ReportSections({ birth, hour }, todayStr());
+}
+
 function renderNotFound() {
   const wrap = el('section', 'stack');
   wrap.appendChild(screenHeader(t('error.notFound')));
@@ -7929,6 +7945,8 @@ function resolve(hash) {
       if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute();
       /* ★뼈대(`0282` §3) — `#/v2/curious`. ⚠️**나를 안 묻는다**(그 사람만 본다) ⇒ 생일 게이트 0. */
       if (seg[1] === 'curious') return () => renderV2CuriousSteps(todayStr());
+      /* ★뼈대(`0282` §3) — `#/v2/report`. 걸음이 없는 면(층을 차례로 편다 · 09장 §2-d). */
+      if (seg[1] === 'report') return () => renderV2ReportRoute();
       return () => renderNotFound();
     case 'settings':
       return () => renderSettings();
