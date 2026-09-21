@@ -23,15 +23,10 @@
  * `retireWhen` = **언제 내리나**. ⛔이 칸이 비면 임시가 영구가 된다.
  */
 export const SKELETON_TEMPS = Object.freeze([
-  Object.freeze({
-    id: 'skeletonDeckOrder',
-    face: 'today',
-    where: 'web/screens/v2-today-steps.js',
-    what: '덱을 늘어놓는 순서 — dayIndex 회전(결정론)',
-    why: '08장 §입력·10장 §4 는 「덱 섞기 시드(표현)」가 사람 id + dayIndex 의 결정론 함수라 적었는데 '
-      + '⛔엔진에 그 함수가 없다(`engine/tarot2/` 에 `drawSpread` 는 있고 **늘어놓기는 없다**)',
-    retireWhen: '엔진에 덱 배치 함수가 서면 이 함수를 **지운다**',
-  }),
+  /* ⚠️★**내려간 임시 하나**(2026-09-21 · `0282` §1-ⓐ): `skeletonDeckOrder`.
+     `retireWhen` 이 「엔진에 덱 배치 함수가 서면 지운다」였고, 감독이 08장에 못을 박아
+     `engine/tarot2/spread.js` 의 `deckOrder` 가 섰다 ⇒ **약속대로 내렸다**.
+     ★`retireWhen` 이 실제로 발동한 **첫 실물**이다 — 그 칸이 장식이 아니었다. */
   Object.freeze({
     id: 'signalLabel',
     face: 'today',

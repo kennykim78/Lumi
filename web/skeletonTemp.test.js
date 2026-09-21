@@ -16,8 +16,9 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
 test('K1 ★임시 수 — 늘면 알고 줄면 안다(⛔조용히 안 움직인다)', () => {
   /* ⚠️이 수는 **지금의 사실**이다. 뼈대가 서면 늘고, 정본이 오면 준다 — 그때 이 줄을 같이 고친다. */
-  assert.equal(tempCount(), 2, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
-  assert.deepEqual([...tempCountByFace().entries()], [['today', 2]]);
+  /* ★2 → **1**(2026-09-21 · `0282`): `skeletonDeckOrder` 가 `retireWhen` 대로 내려갔다. */
+  assert.equal(tempCount(), 1, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
+  assert.deepEqual([...tempCountByFace().entries()], [['today', 1]]);
 });
 
 test('K2 ★등재가 허공을 안 가리킨다 — 자리가 실재하고 글자가 그 안에 있다', () => {

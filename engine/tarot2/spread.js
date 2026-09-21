@@ -16,9 +16,9 @@
  *
  * @module engine/tarot2/spread
  */
-import { hashSeed } from '../seed.js';
+import { hashSeed, rng } from '../seed.js';
 import { dayIndex } from '../element.js';
-import { MAJORS, cardOf, cardFactOf, THEME_TO_MEANING } from './ontology.js';
+import { MAJORS, MAJOR_IDS, cardOf, cardFactOf, THEME_TO_MEANING } from './ontology.js';
 
 /** 유파 표기 — 해석은 판단이라 어느 유파인지 적는다(헌법 제2조 · 08장 §3). */
 export const METHOD = 'rws-major-22';
@@ -140,6 +140,35 @@ export function polarityPairOf(a, b) {
  */
 export function isReversed(cardId, positionId, when, personId) {
   return hashSeed(`${cardId}:${positionId}:${dayIndex(when)}:${personId}`) % 2 === 1;
+}
+
+/**
+ * ★★**덱을 늘어놓는 순서**(08장 「입력」 + `0282` 가 박은 못 둘 · 10장 §4 「표현」).
+ *
+ * **시드 = 사람 id + `dayIndex(when)`** — `isReversed` 와 **같은 소스**(`hashSeed` · 난수 0).
+ *
+ * ★**못 ①** — 섞기는 **이 둘 말고 아무것도 보지 않는다.** `today.favor`·용신·판단 값을 보고
+ *   배치를 바꾸면 그때 **표현이 사실을 고른다**(제5조 위반). ⇒ 이 함수의 인자는 **둘뿐**이고
+ *   트레이스를 받지 않는다 — ★**받을 수 없게 만든 것이 잠금의 절반**이다.
+ * ★**못 ②** — 같은 사람 같은 날이면 **같은 배치**다(다시 섞지 않는다).
+ *
+ * ⚠️**이것은 표현이지 사실이 아니다** — 어느 카드가 어느 자리에 **놓이는가**는 사용자가 고르고,
+ *   정·역은 `isReversed` 가 낸다. 이 함수는 **무엇을 어떤 차례로 내놓나**만 정한다.
+ *
+ * @param {string} personId 사람 id
+ * @param {string} when 'YYYY-MM-DD'
+ * @returns {string[]} 22 장의 카드 id — 그 사람 그 날의 배치
+ */
+export function deckOrder(personId, when) {
+  if (!when) throw new TypeError('deckOrder: `when` is required — this engine never reads the clock');
+  const next = rng(hashSeed(`deck:${String(personId ?? '')}:${dayIndex(when)}`));
+  const out = [...MAJOR_IDS];
+  /* Fisher–Yates — ⛔`Math.random` 0. 시드 하나에서만 뽑는다(불변 #3). */
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(next() * (i + 1));
+    const t = out[i]; out[i] = out[j]; out[j] = t;
+  }
+  return out;
 }
 
 /**

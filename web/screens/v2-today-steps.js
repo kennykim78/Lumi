@@ -26,8 +26,7 @@ import { loadV2Pack } from '../v2Pack.js';
 import { readPlan } from '../planStore.js';
 import { pendulumTilt } from '../../engine/plan.js';
 import { judgeToday } from '../../engine/judge.js';
-import { dayIndex } from '../../engine/element.js';
-import { MAJOR_IDS } from '../../engine/tarot2/ontology.js';
+import { deckOrder } from '../../engine/tarot2/spread.js';
 import { setPicksOnce } from '../actionStore.js';
 import {
   stepKeysFor, INTERP_STEP2_BY_BAND, FLOW_BY_BRANCH, REVEALED, PILLAR_KEYS, ACTION_LABEL_KEY,
@@ -146,25 +145,23 @@ export function stepTwoReaction(pack, trace, instrument) {
 export const SPREAD = 'today-3';
 
 /**
- * ⚠️★**임시(SKELETON)** — 덱을 늘어놓는 순서.
+ * 자리 셋에 앉는 카드 셋 — ★**엔진이 늘어놓은 덱**의 앞 셋(⛔겹치지 않는다).
  *
- * 08장 §입력과 10장 §4 는 「덱 섞기 시드(표현)」·「덱을 늘어놓는 순서(표현)」가
- * **사람 id + dayIndex 의 결정론 함수**라고 적었는데, ⛔**엔진에 그 함수가 없다**
- * (`engine/tarot2/` 에 `drawSpread` 는 있고 **늘어놓기는 없다** — `0281` 보고 `감독자리:`).
+ * ★★**임시가 내려갔다**(2026-09-21 · `0282` §1-ⓐ) — 앞 판은 `dayIndex` 회전만 쓰는
+ *   `skeletonDeckOrder` 라는 **임시**였다(장엔 규칙이 있는데 엔진에 함수가 없었다).
+ *   이제 `engine/tarot2/spread.js` 의 `deckOrder(personId, when)` 가 정본이다 —
+ *   시드 = **사람 id + dayIndex** · 난수 0 · ⛔판단 값을 **안 본다**(08장 못 ①).
  *
- * ⇒ 뼈대 규칙(`0278` §4)대로 **비우지 않고 임시 표지**를 달고 잇는다:
- *   여기서는 `dayIndex(when)` 로 **회전만** 시킨 순서를 쓴다(결정론 · 난수 0 · 같은 날 같은 배치).
- * ⛔**이것이 정본이라고 읽지 마라** — 엔진 규칙이 서면 **이 함수를 지운다**.
- * ★사용자가 고르는 것은 **자리**이고 자리→카드 매핑이 이 임시다 ⇒ 그래서 **임시로 센다**.
+ * ⚠️★그래도 **사용자가 고르는 것은 자리**다 — 자리→카드 매핑은 이 배치가 정한다.
+ *   정·역은 `isReversed` 가 **고른 뒤에** 낸다(08장 §3).
  */
-export function skeletonDeckOrder(when) {
-  const shift = ((dayIndex(when) % MAJOR_IDS.length) + MAJOR_IDS.length) % MAJOR_IDS.length;
-  return [...MAJOR_IDS.slice(shift), ...MAJOR_IDS.slice(0, shift)];
+export function pickThree(person, when) {
+  return deckOrder(personIdOf(person), when).slice(0, 3);
 }
 
-/** 자리 셋에 앉는 카드 셋 — ⚠️위 임시 순서의 앞 셋(⛔겹치지 않는다). */
-export function pickThree(person, when) {
-  return skeletonDeckOrder(when).slice(0, 3);
+/** 덱 시드에 들어갈 사람 id — ⛔생일을 **글자 그대로** 쓰지 않는다(시드 입력일 뿐 노출 0). */
+function personIdOf(person) {
+  return `p:${person.birth}`;
 }
 
 /**
