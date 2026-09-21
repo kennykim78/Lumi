@@ -9,8 +9,9 @@
  * ★**이 자가 하는 일**:
  *   ⓐ 09장 §3 의 조건 넷으로 `candidates[]` 를 **정의대로 다시 계산**한다.
  *   ⓑ `picked = candidates[dayIndex(when) mod N]` · **N=0 이면 `dice` + `fallback: no candidate` + `[]`**.
- *   ⓒ ★**통마다 선다**(상수 ⑨ · 10장 §7-6): 후보 **0·1·2·3·4** 각각에 「`picked` 가 무엇인가 ·
+ *   ⓒ ★**통마다 선다**(상수 ⑨ · 10장 §7-6): 후보 **0·1·2·3** 각각에 「`picked` 가 무엇인가 ·
  *      저장을 비우고 **다시 계산하면 바이트 동일인가**」. ⛔「분모 N 하나」로 닫지 않는다.
+ *      ★**통 4 는 구조적으로 못 난다**(상한 3 · `0269`) — 통은 **남겨 두고 0 을 단언한다**(덫).
  *   ⓓ 후보 수 **분포**를 판을 돌려 잰다(⛔감독이 정할 문구는 안 쓴다 — **수만 낸다**).
  *
  * ★★**2026-09-21 · `0267` 4 — 생산자가 섰다. 이 자는 이제 그것을 수입한다.**
@@ -40,11 +41,11 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { INSTRUMENTS, FALLBACK, ROTATION, CONDITIONS, planFor } from '../../engine/plan.js';
+import { INSTRUMENTS, FALLBACK, ROTATION, CONDITIONS, MAX_CANDIDATES, planFor } from '../../engine/plan.js';
 import { isMain } from '../_is-main.mjs';
 
 /* ★**생산자를 그대로 내보낸다**(`0267` 4-② · 사본 0) — 읽는 쪽 호출 꼴은 안 바뀐다. */
-export { INSTRUMENTS, FALLBACK, ROTATION, CONDITIONS, planFor };
+export { INSTRUMENTS, FALLBACK, ROTATION, CONDITIONS, MAX_CANDIDATES, planFor };
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const CHAPTER = 'tools/../.Lumi_doc/spec-v2/09-domain-experience-projection.md';
@@ -97,7 +98,16 @@ export function board(days = 60) {
   return { people, when, size: people.length * when.length };
 }
 
-/** ★**통마다** — 후보 수 0·1·2·3·4 각각의 판 수 · 그 통의 `picked` 들 · 재계산 동일 수. */
+/**
+ * ★**통마다** — 후보 수 통 각각의 판 수 · 그 통의 `picked` 들 · 재계산 동일 수.
+ *
+ * ★★**판이 0 인 통은 두 가지다 — 섞지 않는다**(`0269` 1-① · 10장 §7-6):
+ *   · `impossible` = ★**구조적으로 못 나는 통**(통 4 — 조건 1·2 가 한 수를 본다 · `EXCLUSIVE_PAIR`).
+ *     ⇒ 여기에 판이 **하나라도 들어오면 그건 「드디어 나왔다」가 아니라 구조가 깨진 것**이다(`broken`).
+ *   · `empty` = **이 격자에 안 나온 통** — 앞으로 생길 수 있다. ⛔「없다」가 아니다.
+ * ⚠️통 4 를 **지우지 않고 둔다** — 지우면 그 날이 왔을 때 `bins.get(4)` 가 `undefined` 로 조용히 터진다.
+ *   ★**남겨서 0 을 단언하는 것이 덫(tripwire)이다.**
+ */
 export function census(b = board()) {
   const bins = new Map();
   for (let n = 0; n <= INSTRUMENTS.length; n += 1) {
@@ -115,10 +125,16 @@ export function census(b = board()) {
     }
   }
   const rows = [...bins.values()];
+  /* ★구조적으로 못 나는 통 = 상한 **위**의 통. 상한은 생산자가 근거와 함께 든다. */
+  const impossible = rows.filter((r) => r.n > MAX_CANDIDATES).map((r) => r.n);
   return {
     size: b.size,
     rows,
-    empty: rows.filter((r) => r.plays === 0).map((r) => r.n),
+    impossible,
+    /* ⛔`empty` 에서 구조적으로 못 나는 통을 **뺀다** — 섞으면 「못 본 것」이 「못 나는 것」을 덮는다. */
+    empty: rows.filter((r) => r.plays === 0 && !impossible.includes(r.n)).map((r) => r.n),
+    /* ★덫 — 못 나야 할 통에 판이 들어왔다. 「드디어 나왔다」가 아니라 **구조가 깨졌다**. */
+    broken: rows.filter((r) => impossible.includes(r.n) && r.plays > 0).map((r) => r.n),
     drifted: rows.filter((r) => r.recomputed !== r.plays).map((r) => r.n),
   };
 }
@@ -142,7 +158,16 @@ export function report(m, four) {
     L.push('| **' + r.n + '** | ' + r.plays + ' | ' + picked + ' | ' + (r.plays ? r.recomputed + '/' + r.plays : '—') + ' |');
   }
   L.push('');
-  if (m.empty.length) L.push('⚠️★**판이 0 인 통 ' + m.empty.join(' · ') + '** — 이 격자로는 그 통이 **안 나왔다**(없다는 뜻이 아니다).', '');
+  /* ★★두 줄을 **가른다**(`0269` 1-①) — 한 칸에 섞으면 「못 본 것」이 「못 나는 것」을 덮는다. */
+  if (m.impossible.length) {
+    L.push('★**구조적으로 못 나는 통 ' + m.impossible.join(' · ') + '** — 상한이 **' + MAX_CANDIDATES
+      + '** 이다(조건 1·2 가 한 수를 본다 · `engine/plan.js` `EXCLUSIVE_PAIR`). ⛔「안 나왔다」가 아니라 **못 난다**.', '');
+  }
+  if (m.broken.length) {
+    L.push('⛔★**못 나야 할 통에 판이 들어왔다 — ' + m.broken.join(' · ') + '**. 「드디어 나왔다」가 아니라 **구조가 깨졌다**'
+      + '(`today.favor` 가 사본이 됐나). ⛔고치지 말고 올려라.', '');
+  }
+  if (m.empty.length) L.push('⚠️★**이 격자에 안 나온 통 ' + m.empty.join(' · ') + '** — ⛔「없다」가 아니다(앞으로 생길 수 있다).', '');
   L.push('### ⚠️이 자의 한계', '');
   for (const one of LIMITS) L.push('- ' + one);
   return L.join('\n');
@@ -165,9 +190,12 @@ if (isMain(import.meta.url)) {
     say('  후보 ' + r.n, String(r.plays).padStart(4) + ' 판 · ' + picked + (r.plays ? '  · 재계산 동일 ' + r.recomputed + '/' + r.plays : ''));
   }
   console.log('');
-  if (m.empty.length) say('⚠️판이 0 인 통', m.empty.join(' · ') + ' — 이 격자로는 안 나왔다(없다는 뜻이 아니다)');
+  if (m.impossible.length) say('★구조적으로 못 나는 통', m.impossible.join(' · ') + ' — 상한 ' + MAX_CANDIDATES + '(조건 1·2 가 한 수를 본다) · ⛔「안 나왔다」가 아니다');
+  if (m.broken.length) say('⛔구조가 깨졌다', m.broken.join(' · ') + ' — 못 나야 할 통에 판이 들어왔다 · ⛔고치지 말고 올려라');
+  if (m.empty.length) say('⚠️이 격자에 안 나온 통', m.empty.join(' · ') + ' — ⛔「없다」가 아니다');
   if (m.drifted.length) say('⛔재계산이 흔들린 통', m.drifted.join(' · '));
   console.log('');
   say('산출', '_workspace/0259/plan-fixture.md');
-  console.log(m.drifted.length ? '⛔재계산이 흔들렸다 — 결정론이 깨졌다' : 'PASS(측정)');
+  console.log(m.broken.length ? '⛔구조가 깨졌다 — 상한 논증이 무너졌다'
+    : m.drifted.length ? '⛔재계산이 흔들렸다 — 결정론이 깨졌다' : 'PASS(측정)');
 }

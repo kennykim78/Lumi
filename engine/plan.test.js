@@ -14,7 +14,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { dayIndex } from './element.js';
 import { judgeToday } from './judge.js';
-import { INSTRUMENTS, FALLBACK, ROTATION, CONDITIONS, planFor, planFromTrace } from './plan.js';
+import {
+  INSTRUMENTS, FALLBACK, ROTATION, CONDITIONS, EXCLUSIVE_PAIR, MAX_CANDIDATES,
+  planFor, planFromTrace,
+} from './plan.js';
 
 const PERSON = { birth: '1990-05-17', hour: 9 };
 const NO_HOUR = { birth: '1985-12-24', hour: undefined };
@@ -93,15 +96,19 @@ test('T5 determinism — same person+when is byte-identical, different input div
 });
 
 test('T6 the real upper bound is 3 — conditions 1 and 2 read one number (structure, not sampling)', () => {
-  /* ★★10장 §7-6 은 「조건 1·2 는 배타적일 **수 있어** 상한이 4 가 아닐 수 있다」고 적었다.
-     「수 있다」는 짐작이고, 여기서 **구조로** 닫는다:
-     `judgeToday` 가 `today.favor = flow.day.favor` 로 **같은 객체**를 물린다(`engine/judge.js`).
+  /* ★★**옛 장은 짐작이었고, 이 잠금이 그것을 닫았다.**
+     `0268` 때 10장 §7-6 은 「조건 1·2 는 배타적일 **수 있어** 상한이 4 가 아닐 수 있다」였다.
+     ⇒ `0269` 에서 감독이 장을 **「상한은 3」**으로 고쳤다(09장 §3 도 같이). 이 자가 그 근거다.
+
+     구조(⛔표본 아님): `judgeToday` 가 `today.favor = flow.day.favor` 로 **같은 객체**를 물린다.
      ⇒ 조건 1(`|v| >= 2`)과 조건 2(`|v| === 1`)는 **한 수**를 보므로 같이 설 수 없다 ⇒ 상한 **3**.
-     ⛔이걸 표본(「300판에서 4가 안 나왔다」)으로 닫으면 「안 나왔다」와 「못 난다」가 섞인다. */
+     ⛔표본(「300판에서 4가 안 나왔다」)으로 닫으면 「안 나왔다」와 「못 난다」가 섞인다. */
   const t = judgeToday({ birth: PERSON.birth, hour: PERSON.hour, when: '2026-09-18' }, {});
   assert.equal(t.today.favor, t.flow.day.favor,
     'today.favor is now a COPY of flow.day.favor — the two numbers can diverge and the bound argument collapses');
 
+  /* ★상수 ⑩ — 상한을 `MAX_CANDIDATES` 와 대조하면 그 상수를 바꿔도 안 운다.
+     **장의 글자 3** 과 대조하고, 상수가 그 글자와 같은지는 **따로** 묻는다(출력 ↔ 선언은 다른 축). */
   for (const person of [PERSON, NO_HOUR]) {
     for (const when of DAYS) {
       const c = planFor(person, when).instrument.why.candidates;
@@ -109,6 +116,89 @@ test('T6 the real upper bound is 3 — conditions 1 and 2 read one number (struc
       assert.equal(c.includes('dice') && c.includes('pendulum'), false,
         'dice and pendulum stood together — the exclusivity argument collapsed');
     }
+  }
+  assert.equal(MAX_CANDIDATES, 3, 'MAX_CANDIDATES drifted from the chapter glyph 3');
+  assert.deepEqual([...EXCLUSIVE_PAIR], ['dice', 'pendulum'], 'the mutually exclusive pair drifted from 09 §3');
+});
+
+/**
+ * ★★**손 사례 — 09장 §3 의 글자에서 옮겨 적은 명세 예시**(`0269` 2).
+ *
+ * ★**왜 필요한가** — `0267 §4-②` 로 픽스처가 생산자를 **수입**하면서 「조건의 뜻을 독립으로 다시
+ *   계산하는 자」가 사라졌다(`0268 §4-1`). 두 구현을 되살리지는 않는다. 대신 ★**기대값을 손으로 적는다.**
+ *
+ * ⛔**생산자를 불러 기대값을 만들지 않는다** — 그러면 상수 ⑩ 그대로 **같은 코드로 같은 답**이다.
+ *   아래 `want` 는 전부 09장 §3 후보표에서 **사람이 읽어 옮긴 글자**다:
+ *     `|favor| >= 2` → dice · `|favor| = 1` → pendulum
+ *     · `daeun`/`year` 가 `day` 와 부호 반대 → crystal · `birthTime = unknown` → almanac
+ *
+ * ⚠️이건 **두 번째 구현이 아니라 명세의 예시**다 — 계산하지 않고 적는다.
+ */
+const HAND_CASES = Object.freeze([
+  // [이름, 트레이스, 손으로 적은 기대 후보]
+  ['favor +2 → dice', { day: 2, today: 2, ctx: [], birthTime: 'known' }, ['dice']],
+  ['favor -2 → dice', { day: -2, today: -2, ctx: [], birthTime: 'known' }, ['dice']],
+  ['favor +1 → pendulum', { day: 1, today: 1, ctx: [], birthTime: 'known' }, ['pendulum']],
+  ['favor -1 → pendulum', { day: -1, today: -1, ctx: [], birthTime: 'known' }, ['pendulum']],
+  // ★0 은 어느 쪽도 아니다 — `>= 2` 도 `= 1` 도 거짓. 그리고 부호가 0 이라 crystal 도 안 선다.
+  ['favor 0 -> no candidate', { day: 0, today: 0, ctx: [], birthTime: 'known' }, []],
+  ['daeun opposite sign -> crystal',
+    { day: 3, today: 3, ctx: [['daeun', -1]], birthTime: 'known' }, ['dice', 'crystal']],
+  ['year opposite sign -> crystal',
+    { day: -3, today: -3, ctx: [['year', 2]], birthTime: 'known' }, ['dice', 'crystal']],
+  /* ⛔`null` 은 「후보 아님」이지 0 이 아니다(09장 §3 · 10장 §7 주석).
+     ⚠️★**이 사례가 무는 것은 「안 터진다」뿐이다**(`0269` 2 뮤테이션 실측):
+       `null` 을 `0` 으로 때워도 **답이 안 바뀐다** — 아래 `other !== 0` 가드가 이미 sign 0 을 쳐내기 때문이다.
+       ⇒ 가드를 **지우면** `layer.favor.value` 가 터진다. ★그 「터짐」이 이 사례의 전부다.
+     ⇒ `other !== 0` 를 무는 것은 **바로 다음 사례**(`favor 0`)다 — 둘을 갈라 둔다. */
+  ['daeun null -> not crystal', { day: 3, today: 3, ctx: [['daeun', null]], birthTime: 'known' }, ['dice']],
+  /* ★`other !== 0` 가드를 무는 사례 — 층 favor 가 **0**(null 아님)이면 「부호 반대」가 아니다.
+     ⛔이 가드를 빼면 `0 !== 3` 이 참이 되어 crystal 이 **잘못 선다**. */
+  ['daeun favor 0 -> not crystal', { day: 3, today: 3, ctx: [['daeun', 0]], birthTime: 'known' }, ['dice']],
+  // ⚠️`month` 는 후보표에 없다 — `daeun`·`year` 만이다.
+  ['month opposite sign -> not crystal', { day: 3, today: 3, ctx: [['month', -1]], birthTime: 'known' }, ['dice']],
+  ['birthTime unknown -> almanac', { day: 0, today: 0, ctx: [], birthTime: 'unknown' }, ['almanac']],
+  ['zero candidates -> fallback', { day: 0, today: 0, ctx: [], birthTime: 'known' }, []],
+  // ★최대 조합 — pendulum + crystal + almanac. ⛔dice 는 같은 수를 보므로 못 낀다(상한 3).
+  ['three candidates (the maximum)', { day: 1, today: 1, ctx: [['daeun', -2]], birthTime: 'unknown' },
+    ['pendulum', 'crystal', 'almanac']],
+]);
+
+/** 손 사례의 트레이스를 짓는다 — ⛔`judgeToday` 를 안 부른다(그러면 또 계산이다). */
+function traceOf({ day, today, ctx, birthTime }) {
+  return {
+    flow: { day: { favor: { value: day } } },
+    today: {
+      favor: { value: today },
+      context: ctx.map(([layer, v]) => ({ layer, favor: v === null ? null : { value: v } })),
+    },
+    input: { confidence: { birthTime } },
+  };
+}
+
+test('T8 hand-written cases copied from 09 §3 — expected values written, not computed', () => {
+  for (const [name, input, want] of HAND_CASES) {
+    const why = planFromTrace(traceOf(input), '2026-09-18').instrument.why;
+    assert.deepEqual(why.candidates, want, `hand case failed: ${name}`);
+  }
+});
+
+test('T9 hand cases for the fallback and the rotation, still written by hand', () => {
+  // 후보 0 → 09장 §3 의 글자 그대로. ⛔상수와 대조하지 않는다(⑩).
+  const zero = planFromTrace(traceOf({ day: 0, today: 0, ctx: [], birthTime: 'known' }), '2026-09-18');
+  assert.equal(zero.instrument.id, 'dice');
+  assert.equal(zero.instrument.why.rule, 'fallback: no candidate');
+  assert.deepEqual(zero.instrument.why.candidates, []);
+
+  /* 후보 3 인 날의 `picked` — ★`dayIndex` 를 불러 **정의대로** 고른다(그건 10장 §4 의 규칙이고
+     `dayIndex` 는 이 규칙의 **입력**이지 이 규칙의 구현이 아니다 — 베끼기가 아니다). */
+  const input = { day: 1, today: 1, ctx: [['daeun', -2]], birthTime: 'unknown' };
+  const want = ['pendulum', 'crystal', 'almanac'];        // ← 손으로 적은 것(T8 과 같은 글자)
+  for (const when of ['2026-09-18', '2026-09-19', '2026-09-20']) {
+    const why = planFromTrace(traceOf(input), when).instrument.why;
+    assert.deepEqual(why.candidates, want);
+    assert.equal(why.rule, 'rotation: dayIndex(when) mod N');
+    assert.equal(why.picked, want[dayIndex(when) % 3], `rotation wrong on ${when}`);
   }
 });
 

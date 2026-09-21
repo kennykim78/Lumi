@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { dayIndex } from '../../engine/element.js';
 import {
-  INSTRUMENTS, FALLBACK, ROTATION, CONDITIONS, LIMITS,
+  INSTRUMENTS, FALLBACK, ROTATION, CONDITIONS, LIMITS, MAX_CANDIDATES,
   fourFromChapter, planFor, recomputeIdentical, board, census,
 } from './0259-plan-fixture.mjs';
 
@@ -98,6 +98,21 @@ test('P5 ★판이 **0 인 통을 숨기지 않는다** — 0 도 값이다', ()
   assert.ok(played.length > 1, '★판이 한 통에만 몰렸다 — 격자가 축을 못 가른다');
 });
 
+test('P5-b ★★「구조적으로 못 나는 통」과 「이 격자에 안 나온 통」을 **가른다**(0269 1-①)', () => {
+  const m = census();
+  /* ★★통 4 는 상한 3 위라 **못 난다**. ⛔`empty`(안 나온 통)에 섞이면
+     「못 본 것」이 「못 나는 것」을 덮는다 — 그게 앞 판의 결함이었다. */
+  assert.deepEqual(m.impossible, [4], '★구조적으로 못 나는 통이 [4] 가 아니다 — 상한이 움직였다');
+  assert.equal(m.empty.includes(4), false, '★통 4 가 「안 나온 통」에 섞였다 — 두 축을 한 칸에 담았다');
+  /* ★덫 — 못 나야 할 통에 판이 들어오면 「드디어 나왔다」가 아니라 구조가 깨진 것이다. */
+  assert.deepEqual(m.broken, [], '★못 나야 할 통에 판이 들어왔다 — ⛔고치지 말고 올려라');
+  const four = m.rows.find((r) => r.n === 4);
+  assert.ok(four, '★통 4 를 **지웠다** — 지우면 그 날이 왔을 때 조용히 터진다(덫이 사라진다)');
+  assert.equal(four.plays, 0);
+  /* ⑩ — 상한을 **상수와 대조하지 않는다**. 장의 글자 3 과 댄다. */
+  assert.equal(MAX_CANDIDATES, 3, '★상한 상수가 장의 글자(3)와 갈렸다');
+});
+
 test('P6 ⛔`plan` 에 **판단값**을 넣지 않는다(10장 §7-1·§7-5)', () => {
   const plan = planFor({ birth: '1990-05-17', hour: 9 }, '2026-09-18');
   assert.deepEqual(Object.keys(plan), ['instrument'], '★`plan` 에 `instrument` 밖의 자리가 생겼다');
@@ -115,8 +130,13 @@ test('P7 ★**사본 0** — **생산자**를 임포트해서 쓴다(다시 구�
      이제는 ★**「`plan` 규칙 자체를 여기서 다시 만들지 않았나」**를 묻는다 — 더 센 물음이다.
      ⛔엔진에 생산자가 선 뒤에도 이 파일이 조건표를 들고 있으면 **두 구현**이고 그게 결함이다. */
   const src = readFileSync(SELF, 'utf8');
-  assert.match(src, /^import \{ INSTRUMENTS, FALLBACK, ROTATION, CONDITIONS, planFor \} from '\.\.\/\.\.\/engine\/plan\.js';$/m,
-    '★생산자를 안 수입한다 — `engine/plan.js` 가 정본이다');
+  /* ⚠️**이름 목록을 통째로 박지 않는다** — 이름이 하나 늘 때마다 빨개지면 다음 사람이
+     ⛔**자를 넓혀서** 끈다. 드는 것은 ★「어디서 수입하나」와 ★「무엇을 수입하나」 둘이다. */
+  const importLine = src.split('\n').find((l) => /^import \{[^}]*\} from '\.\.\/\.\.\/engine\/plan\.js';$/.test(l));
+  assert.ok(importLine, '★생산자를 안 수입한다 — `engine/plan.js` 가 정본이다');
+  for (const name of ['CONDITIONS', 'planFor']) {
+    assert.match(importLine, new RegExp('\\b' + name + '\\b'), '★`' + name + '` 을 생산자에서 안 가져온다');
+  }
   assert.equal(/^export const CONDITIONS\s*=/m.test(src), false, '★조건표를 여기서 다시 만들었다 — 두 구현이다');
   assert.equal(/^export function planFor\s*\(/m.test(src), false, '★`planFor` 를 여기서 다시 만들었다 — 두 구현이다');
   assert.equal(/function dayIndex\s*\(/.test(src), false, '★`dayIndex` 를 여기서 다시 만들었다 — 사본이다');
