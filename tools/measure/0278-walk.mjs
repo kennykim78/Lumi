@@ -76,11 +76,19 @@ function installEnv() {
 /**
  * ★표본 입력 — 도구 넷이 각각 나오는 (생일, 날짜). ⛔무작위가 아니다.
  * `pickSamples()` 가 픽스처 격자에서 **찾아 준 것**을 박았다(같은 입력 = 같은 경로).
+ *
+ * ★★**생시는 사람이 고를 수 있는 값이어야 한다**(2026-09-21 · `0282` §2 에서 드러났다).
+ *   앞 판은 `hour: 9` 였는데, 온보딩의 생시 칸은 **12 시진 대표시각**(`0·2·4…22` ·
+ *   `web/app.js HOUR_BRANCH_VALUES`)만 낸다 ⇒ ⛔**9 는 어느 사람도 입력할 수 없는 값**이었다.
+ *   진짜 브라우저로 걸으니 `selectOption('9')` 가 30초를 기다리다 멈췄고, 그래서 보였다.
+ *   ⇒ `10` 으로 좁혔다. 엔진 시지는 `((h+1)>>1)%12` 라 **9 와 10 이 같은 칸(5)**이고,
+ *     실측으로 도구 넷·완주 4/4 가 **그대로**였다(`_workspace/0282/hour-probe.mjs`).
+ *   ⚠️이건 **자를 넓힌 것이 아니라 좁힌 것**이다 — 사람이 못 만드는 사람을 걷고 있었다.
  */
 export const SAMPLES = Object.freeze([
-  { instrument: 'dice', birth: '1990-05-17', hour: 9, when: '2026-01-02' },
-  { instrument: 'pendulum', birth: '1990-05-17', hour: 9, when: '2026-01-01' },
-  { instrument: 'crystal', birth: '1990-05-17', hour: 9, when: '2026-01-09' },
+  { instrument: 'dice', birth: '1990-05-17', hour: 10, when: '2026-01-02' },
+  { instrument: 'pendulum', birth: '1990-05-17', hour: 10, when: '2026-01-01' },
+  { instrument: 'crystal', birth: '1990-05-17', hour: 10, when: '2026-01-09' },
   { instrument: 'almanac', birth: '1985-12-24', hour: undefined, when: '2026-01-01' },
 ]);
 

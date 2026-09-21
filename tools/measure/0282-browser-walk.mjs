@@ -1,0 +1,248 @@
+#!/usr/bin/env node
+/**
+ * 0282 §2 — ★**눈**. 진짜 브라우저로 오늘 면 도구 넷 × 걸음 ①~④ 를 한 판씩 걷는다.
+ *
+ * ★**완주의 정의**(`0278` §3 · `OPEN-1 §6-b`): ★**하네스가 대신 눌러 준 것은 완주가 아니다.**
+ *   ✅ 넣는 것은 **사람이 넣을 입력뿐** — 생년월일 **타이핑** · 버튼 **클릭**.
+ *   ⛔**저장소 주입 0** — `lumi:selfBirth` 를 넣지 않는다. 온보딩을 **손으로 지나간다**.
+ *     (`tools/handoff.mjs` 는 `localStorage` 를 심는데, 그건 **캡처용**이고 완주 정의로는 실격이다.)
+ *   ⛔시간 초과로 건너뛰기 0 · ⛔다음 화면으로 직접 이동 0.
+ *
+ * ★**이 자가 최소 DOM 판(`0278-walk`)에 **더하는** 것**: ★**가시성**.
+ *   걸음마다 「그 걸음의 주요 버튼이 **보이는가**」를 묻는다 — 안 보이는 것을 누르면 **멈춤**이다.
+ *   ⇒ 최소 DOM 판이 못 보던 축(CSS·레이아웃)이 여기서 선다.
+ *
+ * 산출: `_workspace/0282/screens/<도구>/<걸음>.png`(무추적) — 걸음마다 한 장.
+ *
+ * 실행: node tools/measure/0282-browser-walk.mjs
+ */
+import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { mkdirSync, existsSync, readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize, extname } from 'node:path';
+import { isMain } from '../_is-main.mjs';
+import { SAMPLES } from './0278-walk.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
+const PORT = 4192;
+const VIEWPORT = { width: 430, height: 932 };
+const OUT = join(ROOT, '_workspace/0282/screens');
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
+};
+
+/** 저장소 루트를 그대로 서빙한다(배포 docroot 규약 · CLAUDE.md). */
+function serve() {
+  const server = createServer(async (req, res) => {
+    const path = decodeURIComponent((req.url || '/').split('?')[0]);
+    const file = normalize(join(ROOT, path));
+    if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+    try {
+      const body = await readFile(file);
+      res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
+      res.end(body);
+    } catch { res.writeHead(404).end('not found'); }
+  });
+  return new Promise((r) => server.listen(PORT, '127.0.0.1', () => r(server)));
+}
+
+/** 보이는가 — ⛔존재가 아니라 **가시성**이다(이 자가 더하는 축). */
+async function visible(page, selector) {
+  const el = page.locator(selector).first();
+  if (await el.count() === 0) return false;
+  return el.isVisible();
+}
+
+/**
+ * 한 판 — 사람의 입력만 넣는다.
+ * @param {object} [opts]
+ * @param {string|null} [opts.hide] ★**뮤테이션 이음매**(상수 ⑩) — 이 선택자를 **안 보이게** 만든다.
+ *   「가시성 판정이 실제로 우는가」를 보이려고만 쓴다(`_workspace/0282/visibility-mutation.mjs`).
+ *   ⛔정상 실행 경로는 `null` 이다 — 본 판은 화면을 **안 건드린다**.
+ */
+async function walkOne(browser, sample, opts = {}) {
+  const dir = join(opts.outDir || OUT, sample.instrument);
+  mkdirSync(dir, { recursive: true });
+  const ctx = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2, locale: 'ko-KR' });
+  const page = await ctx.newPage();
+  /**
+   * 한 장. `sel` 을 주면 ★**그 걸음의 블록만** 찍고, 안 주면 **화면 전체**를 찍는다.
+   *
+   * ⚠️★**왜 블록인가**(2026-09-21 실측): 앞 판은 전부 화면 전체였는데, 오늘 면은 문서 높이가
+   *   **932 = 뷰포트 그대로**라 스크롤이 없다 ⇒ 걸음 ②③④ 가 **한 화면에 같이 있고**,
+   *   걸음 ③ 과 ④ 의 그림이 **네 도구 모두 바이트 동일**이었다. 걸음 ④ 를 못 찍은 게 아니라
+   *   ⛔**「걸음마다」가 아니라 「화면마다」 찍고 있었다**(`0282` §2 는 걸음마다를 요구한다).
+   * ⇒ 걸음 칸은 **블록**으로 찍어 한 장이 한 걸음을 가리키게 한다. 화면 전체는 `1-step1` 이 든다.
+   */
+  const shot = async (name, sel) => {
+    const path = join(dir, `${name}.png`);
+    /* ⛔못 찍으면 **화면 전체로 슬쩍 대체하지 않는다** — 던져서 「던졌다」로 적힌다(모르면 터진다). */
+    if (!sel) { await page.screenshot({ path }); return; }
+    await page.locator(sel).first().screenshot({ path });
+  };
+  const stop = async (where, why) => { await shot(`stop-${where}`); await ctx.close(); return { ...sample, reached: where, stop: why }; };
+
+  try {
+    /* ★**시계를 고정한다 — 환경이지 앱 상태가 아니다.**
+       화면은 `todayStr()` 로 **오늘**을 읽으므로, 표본의 날을 걸으려면 그 날에 서야 한다.
+       ⛔`localStorage`·전역 주입과는 다르다 — 사용자가 **그 날에 여는 것**과 같다.
+       ⚠️그래도 **대신 해 준 것**이므로 출력에 적는다(`0278` §3 은 숨기지 말라고 했다). */
+    await page.clock.setFixedTime(new Date(`${sample.when}T09:00:00`));
+    await page.goto(`http://127.0.0.1:${PORT}/public/index.html#/`, { waitUntil: 'domcontentloaded' });
+
+    /* ── 온보딩 — ⛔저장소 주입 0. 생일을 **타이핑**한다(사람의 입력). ───────────── */
+    const birth = page.locator('#onb-birth');
+    try {
+      await birth.waitFor({ state: 'visible', timeout: 20000 });
+    } catch {
+      return stop(0, '온보딩 생년월일 칸이 **안 보인다**(20초)');
+    }
+    await birth.click();
+    await birth.type(sample.birth.replace(/-/g, ''), { delay: 10 });
+    /* ★**생시도 사람의 입력이다** — 표본이 생시를 들면 **고른다**(온보딩의 선택 칸).
+       ⚠️이걸 빼먹었더니 `birthTime: unknown` 이 되어 **만세력이 후보로 들어왔고**,
+       최소 DOM 판과 **다른 사람을 걷고 있었다**(브라우저 pendulum → almanac).
+       ⇒ 두 판이 **같은 사람**을 걸어야 수를 나란히 놓을 수 있다.
+
+       ★★**그리고 이 칸이 표본의 결함을 잡아냈다** — 옛 표본은 `hour: 9` 였는데
+       생시 칸은 **12 시진 대표시각**(`0·2…22`)만 낸다 ⇒ ⛔**사람이 못 넣는 값**이었다.
+       최소 DOM 판은 값을 **그냥 함수에 건네서** 이 사실을 원리적으로 못 봤다
+       (상위 조항: 관측 대상이 좁았다). 표본을 `10` 으로 좁혀 고쳤다. */
+    if (typeof sample.hour === 'number') {
+      const hour = page.locator('#onb-hour');
+      /* ⛔「없으면 30초 기다리다 멈춤」으로 두지 않는다 — **없으면 그 자리에서 말한다**. */
+      const choices = await hour.locator('option').evaluateAll((os) => os.map((o) => o.value));
+      if (!choices.includes(String(sample.hour))) {
+        return stop(0, `생시 ${sample.hour} 은 **사람이 고를 수 없는 값**이다 — 고를 수 있는 값: ${choices.join('·')}`);
+      }
+      await hour.selectOption(String(sample.hour));
+    }
+    await shot('0-onboarding');
+    const start = page.locator('[data-act="start"]');
+    if (!await start.isVisible()) return stop(0, '온보딩 시작 버튼이 **안 보인다**');
+    await start.click();
+    await page.waitForTimeout(400);
+
+    /* ── 문 뒤 라우트로 — ⚠️링크가 없어서 주소로 간다(사양 · `0275` ■2). ─────────── */
+    await page.goto(`http://127.0.0.1:${PORT}/public/index.html#/v2/today`, { waitUntil: 'domcontentloaded' });
+
+    /* ★**기다리는 것과 건너뛰는 것은 다르다** — 앱이 팩을 받아 그릴 때까지 **기다린다**.
+       ⛔못 그리면 그때는 **멈춤**으로 적는다(시간 초과를 성공으로 치지 않는다 · `0278` §3). */
+    const bodyEl = page.locator('[data-instrument]');
+    try {
+      await bodyEl.first().waitFor({ state: 'attached', timeout: 20000 });
+    } catch {
+      return stop(0, '걸음 ① — 20초 안에 화면이 안 그려졌다(팩 로드 실패?)');
+    }
+    const actual = await bodyEl.first().getAttribute('data-instrument');
+    if (actual !== sample.instrument) return stop(0, `표본이 틀렸다 — ${sample.instrument} 기대, ${actual} 나옴`);
+    await shot('1-step1');
+
+    /* ★뮤테이션 이음매 — ⛔본 판에서는 `null` 이라 아무 일도 안 한다. */
+    if (opts.hide) await page.addStyleTag({ content: `${opts.hide}{display:none !important}` });
+
+    /* 걸음 ① → ② : **보이는지** 먼저 묻는다. */
+    if (!await visible(page, '.v2-step__next')) return stop(1, '걸음 ①→② 버튼이 **안 보인다**');
+    await page.locator('.v2-step__next').click();
+    await page.waitForTimeout(200);
+    if (!await visible(page, '.v2-step--2')) return stop(1, '걸음 ② 가 안 열린다');
+    await shot('2-step2', '.v2-step--2');
+
+    /* 걸음 ② 행동 → 반응 */
+    if (!await visible(page, '.v2-step__act')) return stop(2, '걸음 ② 행동 버튼이 **안 보인다**');
+    await page.locator('.v2-step__act').click();
+    await page.waitForTimeout(200);
+    if (!await visible(page, '.v2-step__reaction')) return stop(2, '걸음 ② 반응이 안 열린다');
+    await shot('3-step2-reaction', '.v2-step__reaction');
+
+    /* 걸음 ③ 뽑기 → 카드 셋 */
+    if (!await visible(page, '.v2-step__draw')) return stop(2, '걸음 ③ 뽑기 버튼이 **안 보인다**');
+    await page.locator('.v2-step__draw').click();
+    await page.waitForTimeout(300);
+    if (!await visible(page, '.v2-step--3')) return stop(3, '걸음 ③ 이 안 열린다');
+    const cards = await page.locator('.v2-step__card').count();
+    if (cards !== 3) return stop(3, `걸음 ③ 카드가 ${cards} 장(셋이어야 한다)`);
+    await shot('4-step3', '.v2-step--3');
+
+    /* 걸음 ④ 결론 — 끝 화면 */
+    if (!await visible(page, '.v2-step--4')) return stop(3, '걸음 ④(결론)가 안 열린다');
+    const finalText = (await page.locator('.v2-step__final').first().textContent() || '').trim();
+    const scoreText = (await page.locator('.v2-step__score').first().textContent() || '').trim();
+    if (!finalText) return stop(3, '걸음 ④ 한 문장이 비었다');
+    if (!scoreText) return stop(3, '걸음 ④ 배지가 비었다');
+    await shot('5-step4', '.v2-step--4');
+
+    await ctx.close();
+    return { ...sample, reached: 4, stop: null, finalText, scoreText };
+  } catch (e) {
+    await shot('stop-error').catch(() => {});
+    await ctx.close();
+    return { ...sample, reached: -1, stop: `던졌다 — ${String(e.message).split('\n')[0].slice(0, 90)}` };
+  }
+}
+
+/**
+ * ★**캡처가 걸음마다인가** — 한 판 안에서 **같은 그림이 두 번** 나오면 그건 걸음마다가 아니다.
+ * ⚠️이 자가 실제로 잡았다(2026-09-21): 걸음 ③ 과 ④ 가 **네 도구 모두 바이트 동일**이었다.
+ *   걸음 ④ 가 접힌 자리 아래에 있어 늘 맨 위를 찍고 있었고, 그걸 「걸음마다 캡처」라고 적고 있었다.
+ * ⛔`stop-*` 은 뺀다(멈춘 판의 잔상이라 서로 같을 수 있다).
+ */
+function duplicateShots(dir) {
+  if (!existsSync(dir)) return [];
+  const seen = new Map();
+  const dups = [];
+  for (const f of readdirSync(dir).filter((n) => /^\d-.*\.png$/.test(n)).sort()) {
+    const h = createHash('md5').update(readFileSync(join(dir, f))).digest('hex');
+    if (seen.has(h)) dups.push(`${seen.get(h)} == ${f}`);
+    else seen.set(h, f);
+  }
+  return dups;
+}
+
+export async function browserWalk(samples = SAMPLES, opts = {}) {
+  const { chromium } = await import('playwright');
+  const server = await serve();
+  const browser = await chromium.launch();
+  const rows = [];
+  try {
+    for (const s of samples) rows.push(await walkOne(browser, s, opts));
+  } finally {
+    await browser.close();
+    server.close();
+  }
+  return rows;
+}
+
+if (isMain(import.meta.url)) {
+  const rows = await browserWalk();
+  const done = rows.filter((r) => r.reached === 4).length;
+  console.log('');
+  console.log('  === 완주 표(브라우저) — 오늘 면 · 문 뒤 `#/v2/today` ===');
+  console.log('');
+  console.log('  | 도구 | 표본 | 닿은 걸음 | 끝까지 | 멈춘 자리 |');
+  console.log('  |---|---|---|---|---|');
+  for (const r of rows) {
+    console.log(`  | ${r.instrument} | ${r.birth} · ${r.when} | ${r.reached} / 4 | `
+      + `${r.reached === 4 ? '✅' : '⛔'} | ${r.stop || '—'} |`);
+  }
+  console.log('');
+  console.log(`  끝까지 **${done} / ${rows.length}** · 멈춤 **${rows.length - done}**`);
+  console.log('');
+  console.log('  ⚠️저장소 주입 0 — 생일을 **타이핑**해서 온보딩을 지났다(사람의 입력).');
+  console.log('  ⚠️대신 해 준 것: **시계 고정**(표본의 날에 선다) · 전송은 로컬 서버. ⛔앱 상태는 안 건드렸다.');
+  console.log('  ★이 판이 더한 축: **가시성**(안 보이는 것을 누르면 멈춤).');
+  console.log(`  캡처: _workspace/0282/screens/<도구>/  (${existsSync(OUT) ? '있다' : '없다'})`);
+
+  /* ★캡처가 걸음마다인지 **자가 묻는다** — 같은 그림 둘은 걸음 하나를 못 본 것이다. */
+  const dupLines = [];
+  for (const r of rows) {
+    for (const d of duplicateShots(join(OUT, r.instrument))) dupLines.push(`${r.instrument}: ${d}`);
+  }
+  console.log(`  걸음마다 캡처: ${dupLines.length === 0 ? '✅ 여섯 장이 서로 다르다' : `⛔같은 그림이 있다 — ${dupLines.join(' · ')}`}`);
+  process.exit(done === rows.length && dupLines.length === 0 ? 0 : 1);
+}
