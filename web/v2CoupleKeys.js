@@ -15,10 +15,13 @@
  *   | 흐름 | `relation.directional.bToA` + `relation.current` | `{flow_couple}` × 밴드 5 |
  *   | 이해 | 넷의 합류 | `{understand}` · `{story}` × 밴드 5 |
  *
- * ⛔**이 지도가 안 정하는 것**(규칙이 없는 자리 — `web/skeletonTemp.js` 가 센다):
- *   · 끌림 걸음의 `{signal}`·`{interp}` **밴드** — 여는 층 `natal.aToB` 에 **밴드가 없다**(09장 §2-a 규약 5).
- *   · 흐름 걸음의 밴드가 `directional.bToA` 인지 `current` 인지 — **여는 층이 둘**인데 장이 안 골랐다.
- *   ⇒ 키는 **여기 다 적어 두고**, 어느 밴드를 집을지는 화면이 임시로 잇는다(⛔지어낸 규칙 0).
+ * ★★**빈칸 둘이 장에 박혔다**(2026-09-22 · `0284 §1` · 09장 §2-a 규약 5 꼬리):
+ *   · **끌림 걸음에는 `{signal}`·`{interp}` 가 서지 않는다** — 여는 층 `natal.aToB` 에 **밴드가 없기** 때문이다.
+ *     그 걸음의 내용은 `{q_couple1}` + `{attract}`(4) **뿐**이다.
+ *     ⇒ 재료표의 「궁합 끌림 × 밴드 5」 열 줄은 ★**낡은 행**이다(이 지도가 **안 집는다** ·
+ *     `web/v2CoupleSteps.test.js` 가 그 열 줄이 **아직 표에 있다**는 사실을 수로 든다 — ⛔손으로 빼지 않는다).
+ *   · **긴장(②) = `directional.aToB.band` · 흐름(③) = `directional.bToA.band`**(카드 위치 B→A 와 같은 방향).
+ *     `current` 는 `{flow_couple}` 몫이다 — §1 표 「흐름」 칸의 둘을 **슬롯별로 가른 것**이다.
  * @module web/v2CoupleKeys
  */
 
@@ -77,20 +80,29 @@ export const UNDERSTAND_BY_BAND = byBand(ATTRACT_FAMILY, 15);
 /** 이해 `{story}` × 밴드 — ⛔`{understand}` 와 **같은 걸음**이라 같은 밴드를 쓴다(09장 §2). */
 export const STORY_BY_BAND = byBand(ATTRACT_FAMILY, 20);
 
-/** 걸음 × 밴드 → `{signal}`(재료표 「궁합 끌림·긴장·흐름·이해」 차례). */
+/**
+ * 걸음 × 밴드 → `{signal}`(재료표 「궁합 긴장·흐름·이해」 차례).
+ * ⛔**끌림은 없다** — 여는 층에 밴드가 없다(09장 §2-a 규약 5 꼬리 · 그 열 줄은 낡은 행).
+ */
 export const COUPLE_SIGNAL = Object.freeze({
-  attract: byBand(SI_FAMILY, 13),
   tension: byBand(SI_FAMILY, 18),
   flow: byBand(SI_FAMILY, 23),
   understand: byBand(SI_FAMILY, 28),
 });
 
-/** 걸음 × 밴드 → `{interp}`. */
+/** 걸음 × 밴드 → `{interp}`. ⛔끌림은 없다(위와 같은 이유). */
 export const COUPLE_INTERP = Object.freeze({
-  attract: byBand(SI_FAMILY, 60),
   tension: byBand(SI_FAMILY, 65),
   flow: byBand(SI_FAMILY, 70),
   understand: byBand(SI_FAMILY, 75),
+});
+
+/**
+ * ★**낡은 행의 자리** — 재료표에 아직 있는 「궁합 끌림 × 밴드 5」 첫 키(`{signal}`·`{interp}`).
+ * ⛔쓰지 않는다. 시험이 이 자리로 **그 행이 아직 표에 있는지**를 수로 든다(접힘은 감독 칸이다).
+ */
+export const ATTRACT_ORPHAN_FIRST = Object.freeze({
+  signal: `${SI_FAMILY}.13`, interp: `${SI_FAMILY}.60`,
 });
 
 /** 걸음 → 그 걸음의 본문 슬롯 키 묶음(밴드로 갈리는 것만). */

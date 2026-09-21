@@ -91,6 +91,10 @@ export const POSITION_KEYS = Object.freeze({
   now: 'step.position-cardName.1',
   motion: 'step.position-cardName.2',
   next: 'step.position-cardName.3',
+  /* ★두 사람 판(`pair-2`)의 자리 둘(2026-09-22 · `0284` · 08장 `PAIR_POSITIONS`).
+     ⚠️이름과 방향이 **반대**다(08장 §6: `aToB` = B → A) — 여기서는 **이름만** 옮긴다. */
+  aToB: 'step.position-cardName.4',
+  bToA: 'step.position-cardName.5',
 });
 
 /** 걸음 ③ 카드 이름 — ⚠️`step.json` 이 아니라 **`tarot.json`** 에 있다(`tarot.<id>.display.name`). */

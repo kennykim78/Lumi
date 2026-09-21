@@ -83,24 +83,29 @@ export function topPair(pairs) {
 function sumOf(favor) { return favor ? favor.value : 0; }
 
 /**
- * ★**이 사람의 역할**(09장 §4 둘째 문장) — 「그 사람이 낀 쌍들의 `directional` 합 **부호**」.
+ * ★★**이 사람의 역할 — 한 쌍으로 좁혔다**(09장 §4 꼬리 · `0284 §1-ⓖ` · `0283 감독칸결함:`).
  *
- * ⚠️★**0 은 갈래가 아니다** — 「주는 쪽」도 「받는 쪽」도 아니고 장이 셋째 칸을 안 만들었다
- *   ⇒ `null` 을 돌려준다(⛔한쪽으로 기울여 채우지 않는다 · 제3조).
- * @param {number} person 사람 번호(입력 순)
- * @param {Array<{i:number, j:number, relation:object}>} pairs
- * @returns {{role:'give'|'receive'|null, value:number}}
+ * 앞 판은 장의 첫 문장대로 **「낀 쌍들의 합」**(쌍을 가로지르는 합)이었다. 그런데 팩 글자는
+ * 「**이 사이**에서는 내가 주는/받는 쪽이에요」로 **한 쌍**을 말한다 ⇒ ★**글자가 맞고 규칙이 좁혀졌다.**
+ *
+ * > 역할 = **렌즈 ① 이 고른 그 쌍**에서 `sign(directional.aToB.value − directional.bToA.value)`
+ * >   **+ → 주는 쪽 · − → 받는 쪽** · A = **입력 순 앞자리**.
+ *
+ * ⚠️★**정확히 0 이면 역할 문장이 서지 않는다**(⛔한쪽으로 기울이지 않는다 · 규약 7) ·
+ *   ★**1위 쌍이 없으면 렌즈 ② 도 없다**(고를 쌍이 없으므로).
+ * ⛔쌍을 가로지르는 합은 **쓰지 않는다**(등재만 — 다시 쓰려면 글자부터).
+ *
+ * @param {{relation:object}|null} pair 렌즈 ① 이 고른 쌍
+ * @returns {{role:'give'|'receive'|null, value:number|null}}
  */
-export function roleOf(person, pairs) {
-  let value = 0;
-  for (const p of pairs) {
-    const d = p.relation.directional;
-    if (p.i === person && d.aToB) value += d.aToB.value;
-    else if (p.j === person && d.bToA) value += d.bToA.value;
-  }
+export function roleOf(pair) {
+  if (!pair) return { role: null, value: null };     // 1위 쌍이 없다 ⇒ 렌즈 ② 도 없다
+  const d = pair.relation.directional;
+  if (!d.aToB || !d.bToA) return { role: null, value: null };
+  const value = d.aToB.value - d.bToA.value;
   if (value > 0) return { role: 'give', value };
   if (value < 0) return { role: 'receive', value };
-  return { role: null, value };
+  return { role: null, value };                      // 0 ⇒ 문장이 서지 않는다
 }
 
 /**

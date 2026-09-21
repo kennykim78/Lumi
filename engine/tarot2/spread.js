@@ -172,6 +172,28 @@ export function deckOrder(personId, when) {
 }
 
 /**
+ * ★★**두 사람 덱(`pair-2`)의 id**(08장 덱 줄 다음 · 판정 `0284 §1` `coupleCards`).
+ *
+ * 08장 그대로: 「**두 사람 id 를 정렬해 이은 것**」 + `dayIndex(when)`.
+ * ⇒ ★**누가 열어도 같은 쌍 같은 날은 같은 배치**다 — A 폰에서 B 를 고르든 B 폰에서 A 를 고르든.
+ *   정렬이 그 대칭을 만든다(⛔부르는 쪽의 차례에 기대지 않는다).
+ *
+ * ⚠️★**이것은 `deckOrder` 의 인자일 뿐**이다 — 섞기 자체는 그대로고 **못 ①②도 그대로**다
+ *   (판단 값을 안 본다 · 같은 쌍 같은 날이면 다시 안 섞인다).
+ * ⚠️한 사람 덱과 **다른 경로**다 — `pairDeckId(a, b) !== a` 이므로 오늘 면 배치는 흔들리지 않는다.
+ *
+ * @param {string} idA @param {string} idB
+ * @returns {string} 쌍의 덱 id
+ */
+export function pairDeckId(idA, idB) {
+  const a = String(idA ?? '');
+  const b = String(idB ?? '');
+  if (!a || !b) throw new TypeError('pairDeckId: two person ids are required');
+  /* ⛔`localeCompare` 를 안 쓴다 — 로케일이 차례를 바꾸면 **기기마다 다른 배치**가 된다(불변 #1). */
+  return a <= b ? `${a}|${b}` : `${b}|${a}`;
+}
+
+/**
  * 면 × 카드 → 뜻 축 + 강도(08장 §5 · T4·T5).
  * @returns {{theme:string, axis:string, weight:'strong'|'plain'}}
  */

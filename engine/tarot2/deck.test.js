@@ -11,7 +11,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deckOrder } from './spread.js';
+import { deckOrder, pairDeckId } from './spread.js';
 import { MAJOR_IDS } from './ontology.js';
 import { judgeToday } from '../judge.js';
 
@@ -61,4 +61,43 @@ test('D4 the layout is the whole deck, each card once', () => {
 
 test('D5 the engine never reads the clock — missing `when` throws', () => {
   assert.throws(() => deckOrder('p:x'), /`when` is required/);
+});
+
+/* ══ pair-2 — 두 사람 덱의 id (08장 · 판정 0284) ══════════════════════════ */
+
+test('D6 a pair opens the same layout whichever side opens it', () => {
+  /* ★08장: 「두 사람 id 를 **정렬해 이은 것**」 — 그 정렬이 대칭을 만든다.
+     ⛔부르는 쪽의 차례에 기대면 A 폰과 B 폰이 **다른 배치**를 본다. */
+  const a = 'p:1990-05-17';
+  const b = 'p:1985-12-24';
+  const when = '2026-01-02';
+  assert.equal(pairDeckId(a, b), pairDeckId(b, a), 'the pair id must not depend on argument order');
+  assert.deepEqual(deckOrder(pairDeckId(a, b), when), deckOrder(pairDeckId(b, a), when),
+    'the same pair on the same day must lay the deck out the same way');
+});
+
+test('D7 changing one member changes the pair layout (otherwise the id says nothing)', () => {
+  const when = '2026-01-02';
+  const base = deckOrder(pairDeckId('p:1990-05-17', 'p:1985-12-24'), when);
+  const other = deckOrder(pairDeckId('p:1990-05-17', 'p:1993-11-02'), when);
+  assert.notDeepEqual(base, other, 'swapping one member left the layout untouched');
+  /* 날을 바꿔도 움직인다 — 안 그러면 `dayIndex` 가 시드에 안 들어간 것이다. */
+  assert.notDeepEqual(base, deckOrder(pairDeckId('p:1990-05-17', 'p:1985-12-24'), '2026-01-03'),
+    'the day is not in the seed');
+});
+
+test('D8 ★the pair deck is a different path from either person alone', () => {
+  /* ★`0284 §4` 틀리면 ③: 「정렬 시드가 **기존 오늘 면 잠금을 흔든다** → 한 사람 덱과 경로를 못 가른 것」.
+     ⇒ 쌍의 배치는 두 사람 **각자의** 배치와 달라야 한다(같으면 한쪽 덱을 쌍이 덮어쓴 것이다). */
+  const a = 'p:1990-05-17';
+  const b = 'p:1985-12-24';
+  const when = '2026-01-02';
+  const pair = deckOrder(pairDeckId(a, b), when);
+  assert.notDeepEqual(pair, deckOrder(a, when), 'the pair deck collapsed onto person A');
+  assert.notDeepEqual(pair, deckOrder(b, when), 'the pair deck collapsed onto person B');
+});
+
+test('D9 a pair needs two ids — one missing throws (no quiet fallback)', () => {
+  assert.throws(() => pairDeckId('p:x', ''), /two person ids/);
+  assert.throws(() => pairDeckId(null, 'p:y'), /two person ids/);
 });

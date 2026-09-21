@@ -16,13 +16,19 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { judgePair } from '../engine/judge.js';
-import { coupleStepTexts, attractKeyOf, understandBand } from './screens/v2-couple-steps.js';
+import { deckOrder, pairDeckId } from '../engine/tarot2/spread.js';
+import {
+  coupleStepTexts, attractKeyOf, understandBand, pickTwo, cardTexts, SPREAD,
+} from './screens/v2-couple-steps.js';
 import { COUPLE_STEPS, ATTRACT, TENSION_BY_BAND, UNDERSTAND_BY_BAND, STORY_BY_BAND } from './v2CoupleKeys.js';
+import { POSITION_KEYS } from './v2StepKeys.js';
 import { SKELETON_TEMPS } from './skeletonTemp.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 /** ⛔로더를 안 거친다 — 디스크 바이트가 대조군이다. */
 const PACK = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
+/** 카드 이름만 다른 팩에서 온다 — 이것도 **디스크 바이트**다. */
+const TAROT_PACK = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/tarot.json'), 'utf8'));
 const SCREEN = readFileSync(join(ROOT, 'web/screens/v2-couple-steps.js'), 'utf8');
 /** 표지 꼴은 **공용 조각**이 든다 — 면마다 갈리면 세는 자가 면마다 달라진다. */
 const BITS = readFileSync(join(ROOT, 'web/screens/v2-skeleton-bits.js'), 'utf8');
@@ -57,7 +63,31 @@ test('P1 ★★걸음 넷의 글자가 **디스크 팩 값**과 바이트 동일
   assert.equal(rows.filter((r) => r.q && r.body).length, 4, '★비어 있는 걸음이 있다');
 });
 
-test('P2 ★★끌림 걸음의 신호·해석은 **표지로 남는다** — 밴드가 없어서 못 고른다', () => {
+test('P1-b ★★카드 둘 — **쌍의 덱**에서 오고, 누가 열어도 같다(08장 · `0284`)', () => {
+  const picks = pickTwo(ME.birth, YOU.birth, WHEN);
+  assert.equal(picks.length, 2, '★`pair-2` 인데 카드가 둘이 아니다');
+  /* ★**대조군은 화면 밖**이다 — 엔진의 `pairDeckId`·`deckOrder` 로 **다시 계산**해서 댄다. */
+  assert.deepEqual(picks, deckOrder(pairDeckId(`p:${ME.birth}`, `p:${YOU.birth}`), WHEN).slice(0, 2));
+  /* ★A·B 를 바꿔 열어도 같은 카드 — 08장의 「정렬해 이음」이 그 대칭을 만든다. */
+  assert.deepEqual(pickTwo(YOU.birth, ME.birth, WHEN), picks, '★여는 쪽이 바뀌면 카드가 바뀐다');
+  /* 한 사람을 바꾸면 움직인다 — 안 움직이면 위 단언이 「항상 같다」를 잠근다. */
+  assert.notDeepEqual(pickTwo(ME.birth, '1993-11-02', WHEN), picks, '★상대를 바꿔도 카드가 그대로다');
+
+  const paired = judgePair(ME, YOU, WHEN, null, { tarot: { spread: SPREAD, picks } });
+  const cards = cardTexts(PACK, TAROT_PACK, paired.tarot);
+  const rows = coupleStepTexts(PACK, paired.relation, cards);
+  /* ★긴장 = 위치 `aToB` · 흐름 = 위치 `bToA`(09장 §1 「카드 위치가 방향」). */
+  assert.equal(rows[1].card.position, PACK[POSITION_KEYS.aToB], '★긴장의 자리 글자가 팩 값이 아니다');
+  assert.equal(rows[2].card.position, PACK[POSITION_KEYS.bToA], '★흐름의 자리 글자가 팩 값이 아니다');
+  assert.ok(rows[1].card.cardName && rows[2].card.cardName, '★카드 이름이 비었다');
+  /* 끌림·이해에는 카드가 **없다**(09장 §1) — 없어야 위 둘이 뜻을 갖는다. */
+  assert.equal(rows[0].card, null, '★끌림에 카드가 붙었다');
+  assert.equal(rows[3].card, null, '★이해에 카드가 붙었다');
+});
+
+test('P2 ★★끌림 걸음에는 신호·해석이 **서지 않는다**(09장 §2-a 규약 5 꼬리 · `0284`)', () => {
+  /* ⚠️앞 회차는 이것을 **임시**(`attractBand`)로 뒀다 — 「밴드를 못 고른다」였다.
+     이제 장이 답했다: 그 걸음의 내용은 `{q_couple1}` + `{attract}` **뿐**이다 ⇒ **규칙**이다. */
   const { relation } = judgePair(ME, YOU, WHEN, null);
   const rows = coupleStepTexts(PACK, relation);
   assert.equal(rows[0].signal, null, '★끌림이 {signal} 을 골랐다 — 무슨 밴드로 골랐나');
@@ -81,11 +111,21 @@ test('P3 ★★규칙이 없으면 **던진다** — 비슷한 값으로 안 채
   assert.equal(understandBand({ aToB: { value: -1, band: 'caution' }, bToA: { value: 3, band: 'good' } }), 'caution');
 });
 
-test('P4 ★★임시 일곱이 **화면에 표지로 서 있다** — 목록만 있고 화면에 없으면 등재가 썩는다', () => {
+test('P4 ★★임시 일곱이 **자기 자리에 서 있다** — 목록만 있고 자리에 없으면 등재가 썩는다', () => {
   const couple = SKELETON_TEMPS.filter((t) => t.face === 'couple');
   assert.equal(couple.length, 7, `★궁합 임시가 ${couple.length} — 목록과 화면을 같이 고쳐라`);
+  /* ★★면 `couple` 에는 **경로 「상대 보기」**(`web/screens/v2-curious-steps.js`)가 딸려 있다(`0284` §1-ⓑ) ⇒
+     등재가 가리키는 **그 파일**에서 찾는다(⛔한 파일만 보면 경로의 둘이 「썩은 등재」로 잡힌다). */
+  const PATHS = new Map([['v2-couple-steps.js', SCREEN],
+    ['v2-curious-steps.js', readFileSync(join(ROOT, 'web/screens/v2-curious-steps.js'), 'utf8')]]);
   for (const t of couple) {
-    assert.ok(SCREEN.includes(t.id), `★${t.id}: 목록에 있는데 화면에 표지가 없다`);
+    const file = [...PATHS.keys()].find((f) => t.where.includes(f));
+    assert.ok(file, `★${t.id}: 등재가 가리키는 파일이 궁합 면 것이 아니다 — ${t.where}`);
+    assert.ok(PATHS.get(file).includes(t.id), `★${t.id}: 목록에 있는데 ${file} 에 표지가 없다`);
+  }
+  /* ⛔내려간 셋이 화면에 **남아 있지 않다** — 표지가 남으면 사용자가 정본으로 읽는다. */
+  for (const gone of ['attractBand', 'flowBand', 'coupleCards']) {
+    assert.equal(SCREEN.includes(`'${gone}'`), false, `★내려간 임시 ${gone} 의 표지가 화면에 남았다`);
   }
   /* ⛔표지는 **문구가 아니다** — 슬롯 이름 꼴이어야 한다(`0278` §4 · 공용 조각이 든다). */
   assert.match(BITS, /\[\{\$\{slot\}\}\]/, '★표지가 슬롯 이름 꼴이 아니다');

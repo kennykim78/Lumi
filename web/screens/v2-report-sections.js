@@ -93,9 +93,6 @@ export function renderV2ReportSections(person, when) {
         body.appendChild(sec);
         continue;
       }
-      /* ★합류 한 문장은 **카드 없이도** 난다(엔진이 `agree: 'open'` 을 낸다) — 그 자리에 표지를 단다.
-         「카드가 없어서 열림」과 「카드가 중립이라 열림」이 같은 글자라는 사실을 숨기지 않는다. */
-      if (s.id === 'final' && !trace.tarot) sec.appendChild(mark('reportFinalOpen', 'r_final'));
       for (const l of s.lines) {
         sec.appendChild(line('t-body v2-report__line', l.text));
         /* ★못 채운 자리표시는 **이름을 세어** 표지로 낸다(⛔간지 이름을 지어내지 않는다). */

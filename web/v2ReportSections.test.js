@@ -90,7 +90,7 @@ test('T5 ★★없는 섹션은 **섹션째 없다** — 빈 칸으로 안 그�
   const trace = judgeToday({ ...ME, when: WHEN }, {});
   const rows = reportTexts(PACK, trace);
   const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
-  for (const id of ['tarot', 'relation', 'pin']) {
+  for (const id of ['tarot', 'final', 'relation', 'pin']) {
     assert.equal(byId[id].skipped, true, `★${id} 가 섰다 — 이 면엔 그 층이 없다`);
     assert.equal(byId[id].lines.length, 0, `★${id} 가 빈 줄을 그렸다`);
     assert.ok(byId[id].why, `★${id} 가 **왜 없는지**를 안 말한다`);
@@ -99,13 +99,20 @@ test('T5 ★★없는 섹션은 **섹션째 없다** — 빈 칸으로 안 그�
   for (const id of ['head', 'input', 'calendar', 'natal', 'judgment', 'flow', 'today']) {
     assert.equal(byId[id].skipped, false, `★${id} 가 없다 — 이 면의 뼈대가 무너졌다`);
   }
-  /* ★★합류는 **카드 없이도 선다** — 엔진이 `agree: 'open'` 을 내기 때문이다(발견 · 표지 `reportFinalOpen`).
-     ⛔이 줄은 「그래도 된다」가 아니라 **지금 그렇다**를 잠근다. 감독이 가르면 여기가 운다. */
+  /* ★★**카드가 없으면 합류는 섹션째 없다**(09장 §2-d · `0284 §1-ⓓ` — 내가 올린 것에 감독이 답했다).
+     ⚠️엔진은 **여전히** `final{agree:'open'}` 을 낸다 — 층이 나오는 것과 **섹션이 서는 것**은 다른 축이다.
+     ⇒ 그 둘을 같이 든다: 엔진은 낸다 · 화면은 안 그린다. 안 그러면 다음 사람이 「엔진이 안 낸다」로 읽는다. */
   assert.equal(trace.tarot, null, '★표본에 카드가 생겼다 — 이 축의 전제가 바뀌었다');
-  assert.equal(byId.final.skipped, false, '★합류가 사라졌다 — 엔진이 `final` 을 안 내나');
-  assert.equal(byId.final.lines[0].key, R_FINAL[trace.final.agree]);
+  assert.ok(trace.final, '★엔진이 `final` 을 안 낸다 — 이 축이 말하는 것은 **화면**이 안 그린다는 것이다');
   assert.equal(trace.final.agree, 'open', '★카드가 없는데 `open` 이 아니다 — 합류 규칙이 바뀌었다');
   assert.equal(trace.final.tarotSignal, null, '★카드가 없는데 카드 신호가 있다');
+  /* ★양성 대조 — 카드가 **있으면** 합류가 선다(안 그러면 위가 「언제나 없다」를 잠근다). */
+  const withCards = judgeToday({ ...ME, when: WHEN },
+    { tarot: { spread: 'today-3', picks: ['fool', 'magician', 'sun'] } });
+  const drawn = Object.fromEntries(reportTexts(PACK, withCards).map((r) => [r.id, r]));
+  assert.equal(drawn.final.skipped, false, '★카드가 있는데도 합류가 없다 — 그러면 이 자는 아무것도 안 본다');
+  assert.equal(drawn.final.lines[0].key, R_FINAL[withCards.final.agree]);
+  assert.equal(drawn.tarot.skipped, false, '★카드가 있는데 타로 섹션이 없다');
 });
 
 test('T6 ★★시주가 없으면 **그 갈래**로 가고, 미지가 한 줄 는다(⛔잠그지 않는다)', () => {
@@ -136,9 +143,11 @@ test('T7 ★★못 채우는 자리표시는 **이름을 돌려준다** — ⛔�
   assert.deepEqual(head.lines[0].unfilled, [], '★머리 줄에 못 채운 자리가 남았다');
 });
 
-test('T8 ★★임시 여섯이 목록에 있고 화면·지도에 표지가 서 있다', () => {
+test('T8 ★★임시 다섯이 목록에 있고 화면·지도에 표지가 서 있다(`reportFinalOpen` 은 내려갔다)', () => {
   const report = SKELETON_TEMPS.filter((t) => t.face === 'report');
-  assert.equal(report.length, 6, `★리포트 면 임시가 ${report.length} — 목록과 화면을 같이 고쳐라`);
+  /* ★6 → **5**(2026-09-22 · `0284` §1-ⓓ): 09장 §2-d 가 「카드 없으면 **섹션째 없다**」로 답했다. */
+  assert.equal(report.length, 5, `★리포트 면 임시가 ${report.length} — 목록과 화면을 같이 고쳐라`);
+  assert.equal(SCREEN.includes('reportFinalOpen'), false, '★내려간 임시의 표지가 화면에 남았다');
   const MAP = readFileSync(join(ROOT, 'web/v2ReportKeys.js'), 'utf8');
   for (const t of report) {
     assert.ok(SCREEN.includes(t.id) || MAP.includes(t.id), `★${t.id}: 목록에 있는데 자리에 표지가 없다`);

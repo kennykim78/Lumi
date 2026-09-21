@@ -82,10 +82,22 @@ test('R4 ★★맞물림이 깨지면 **던진다** — 한쪽만 믿지 않는�
   }), SIGNAL0['weak:hard']);
 });
 
-test('R5 ★★안 지은 것이 **표지로 서 있다** — 걸음 ②③④ 와 질문은 장에 없다', () => {
-  const curious = SKELETON_TEMPS.filter((t) => t.face === 'curious');
-  assert.equal(curious.length, 4, `★그 사람 면 임시가 ${curious.length} — 목록과 화면을 같이 고쳐라`);
-  for (const t of curious) assert.ok(SCREEN.includes(t.id), `★${t.id}: 목록에 있는데 화면에 표지가 없다`);
+test('R5 ★★이것은 **면이 아니라 궁합의 경로**다 — 끝은 그 한 줄이 맞다(`0284` §1-ⓑ)', () => {
+  /* ★★답은 장에 이미 있었다 — 09장 §2-b: 「**궁합 면 안의 「상대 보기」** · 새 면 아님」(`0248`).
+     ⇒ 앞 회차가 「걸음이 없다」로 센 임시 둘(`curiousSignal0`·`curiousSteps`)은 **내려갔다** —
+     못 지은 게 아니라 **지을 것이 없었다**. 남은 둘은 면이 `couple` 이다(글자·상호작용). */
+  assert.equal(SKELETON_TEMPS.some((t) => t.face === 'curious'), false,
+    '★`curious` 가 **면**으로 세어지고 있다 — 09장 §2-b 는 그것을 궁합의 경로로 적었다');
+  const path = SKELETON_TEMPS.filter((t) => t.where.includes('v2-curious-steps.js'));
+  assert.equal(path.length, 2, `★경로 임시가 ${path.length} — 글자(Chrome)와 상호작용(Target) 둘이다`);
+  for (const t of path) {
+    assert.equal(t.face, 'couple', `★${t.id} 의 면이 ${t.face} — 이 경로는 궁합 면의 것이다`);
+    assert.ok(SCREEN.includes(t.id), `★${t.id}: 목록에 있는데 화면에 표지가 없다`);
+  }
+  /* ⛔내려간 둘의 표지가 화면에 **남아 있지 않다**(남으면 「못 지었다」로 읽힌다). */
+  for (const gone of ['curiousSignal0', 'curiousSteps']) {
+    assert.equal(SCREEN.includes(`'${gone}'`), false, `★내려간 임시 ${gone} 의 표지가 남았다`);
+  }
   /* ⛔오늘 면의 걸음을 **복사하지 않았다** — 도구·타로·결론 어휘가 이 화면에 없어야 한다. */
   for (const borrowed of ['INSTRUMENT', 'stepTwoReaction', 'pickThree', 'stepFourTexts']) {
     assert.equal(SCREEN.includes(borrowed), false, `★오늘 면의 ${borrowed} 를 끌어왔다 — 면을 지어낸 것이다`);

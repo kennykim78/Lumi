@@ -29,9 +29,20 @@ test('K1 ★임시 수 — 늘면 알고 줄면 안다(⛔조용히 안 움직�
      ★18 → **23**(2026-09-21 · `0282` §3): 보드 면이 서면서 **다섯**이 올라왔다 —
      ★보드는 **규칙이 가장 많이 적힌 면**이다(09장 §4 가 순위·역할·주의를 값으로 적었다) ⇒
      다섯 중 **둘만**이 글자·상호작용이고 나머지 셋은 **그 규칙이 안 덮는 가장자리**다. */
-  assert.equal(tempCount(), 23, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
+  /* ★★23 → **20**(2026-09-22 · `0284` · 장이 빈칸을 채웠다): ★**내려간 여섯 · 올라온 셋**이다.
+       내림 — `attractBand`·`flowBand`(09장 §2-a 규약 5 꼬리) · `coupleCards`(08장 `pair-2` 시드) ·
+              `curiousSignal0`·`curiousSteps`(★「그 사람」은 **면이 아니라 궁합의 경로**였다 · §1-ⓑ) ·
+              `reportFinalOpen`(09장 §2-d: 카드 없으면 **섹션째 없다**).
+              그리고 `boardRules` 의 **둘째 가장자리**가 규칙이 됐다(§4 꼬리 · 등재는 하나로 남는다).
+       올림 — `pendulumFrame`·`crystalFrame`(★감독이 **캡처를 보고** 잡았다 · ⛔코드 잘못 아님) ·
+              `couplePicksStore`(카드 저장 키에 **쌍이 안 들어간다**).
+     ★그리고 `curious` **면이 사라졌다** — 그 둘은 `couple` 의 경로로 옮겨갔다. */
+  assert.equal(tempCount(), 20, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
   assert.deepEqual([...tempCountByFace().entries()],
-    [['today', 1], ['couple', 7], ['curious', 4], ['report', 6], ['board', 5]]);
+    [['today', 3], ['couple', 7], ['report', 5], ['board', 5]]);
+  /* ⛔「그 사람」은 면이 아니다(`0284` §1-ⓑ) — 면으로 다시 세면 여기가 운다. */
+  assert.equal(tempCountByFace().has('curious'), false,
+    '★`curious` 가 면으로 돌아왔다 — 09장 §2-b 는 그것을 **궁합의 경로**로 적었다');
 });
 
 test('K2 ★등재가 허공을 안 가리킨다 — 자리가 실재하고 글자가 그 안에 있다', () => {

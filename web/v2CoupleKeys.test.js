@@ -16,7 +16,7 @@ import { FAVOR_BANDS } from '../engine/yongshin.js';
 import {
   COUPLE_STEPS, COUPLE_BANDS, COUPLE_FACES, Q_COUPLE, Q_FIRST_BY_FACE, ATTRACT,
   TENSION_BY_BAND, FLOW_COUPLE_BY_BAND, UNDERSTAND_BY_BAND, STORY_BY_BAND,
-  COUPLE_SIGNAL, COUPLE_INTERP,
+  COUPLE_SIGNAL, COUPLE_INTERP, ATTRACT_ORPHAN_FIRST,
 } from './v2CoupleKeys.js';
 
 /** 재료표의 걸음 이름(09장 §1 그대로) — ⛔지도에는 안 적는다(화면은 id 로만 말한다). */
@@ -79,15 +79,24 @@ test('C3 ★★본문 슬롯 넷 × 밴드 다섯이 재료표와 같다', () =>
   }
 });
 
-test('C4 ★★걸음 × 밴드 → {signal}·{interp} 가 재료표와 같다', () => {
-  const { find } = fromMaterial();
-  for (const step of COUPLE_STEPS) {
+test('C4 ★★걸음 × 밴드 → {signal}·{interp} 가 재료표와 같다 — ⛔**끌림은 빼고**', () => {
+  const { find, rows } = fromMaterial();
+  /* ★09장 §2-a 규약 5 꼬리(`0284`): **끌림 걸음에는 신호·해석이 서지 않는다**(여는 층에 밴드가 없다). */
+  assert.equal(COUPLE_SIGNAL.attract, undefined, '★끌림이 신호를 들고 있다 — 무슨 밴드로 고르나');
+  assert.equal(COUPLE_INTERP.attract, undefined, '★끌림이 해석을 들고 있다');
+  for (const step of COUPLE_STEPS.filter((s) => s !== 'attract')) {
     for (const band of COUPLE_BANDS) {
       const tail = `궁합 ${STEP_NAME[step]} · ${band}`;
       assert.equal(COUPLE_SIGNAL[step][band], find('{signal}', tail), `{signal}·${tail}`);
       assert.equal(COUPLE_INTERP[step][band], find('{interp}', tail), `{interp}·${tail}`);
     }
   }
+  /* ★★**낡은 행은 아직 표에 있다** — 접는 것은 **감독 칸**(§2 갈래 수)이라 손으로 안 뺀다.
+     ⇒ 그 수를 **여기서 센다**: 접히면 이 줄이 울고, 그때 보고에 새 예산을 싣는다(`0284` §1-ⓐ). */
+  const orphan = rows.filter((r) => /궁합 끌림/.test(r.name) && /signal|interp/.test(r.slot));
+  assert.equal(orphan.length, 10, `★재료표의 「궁합 끌림 × 밴드」 행이 ${orphan.length} — 접혔으면 예산을 다시 세라`);
+  assert.equal(orphan[0].key, ATTRACT_ORPHAN_FIRST.signal, '★낡은 행의 첫 자리가 달라졌다');
+  assert.ok(orphan.some((r) => r.key === ATTRACT_ORPHAN_FIRST.interp), '★낡은 행의 해석 쪽이 없다');
 });
 
 test('C5 ★밴드 이름·차례가 **엔진**과 같다 — 지도만 따로 늘지 않는다', () => {
@@ -100,9 +109,10 @@ test('C6 ★키가 겹치지 않는다 — 두 슬롯이 한 문장을 쓰면 �
     ...Object.values(Q_COUPLE), ...Object.values(Q_FIRST_BY_FACE), ...Object.values(ATTRACT),
     ...Object.values(TENSION_BY_BAND), ...Object.values(FLOW_COUPLE_BY_BAND),
     ...Object.values(UNDERSTAND_BY_BAND), ...Object.values(STORY_BY_BAND),
-    ...COUPLE_STEPS.flatMap((s) => [...Object.values(COUPLE_SIGNAL[s]), ...Object.values(COUPLE_INTERP[s])]),
+    ...Object.keys(COUPLE_SIGNAL).flatMap((s) => [...Object.values(COUPLE_SIGNAL[s]), ...Object.values(COUPLE_INTERP[s])]),
   ];
   assert.equal(new Set(all).size, all.length, '★같은 팩 키가 두 자리에 앉았다');
-  /* 공허 방지 — 세는 것이 비면 위 단언이 저절로 참이다. */
-  assert.equal(all.length, 4 + 3 + 4 + 5 * 4 + 5 * 8, `키 ${all.length} — 세는 범위가 줄었다`);
+  /* 공허 방지 — 세는 것이 비면 위 단언이 저절로 참이다.
+     ★신호·해석이 걸음 **넷 → 셋**이 됐다(끌림에는 안 선다 · `0284`) ⇒ 5×8 → **5×6**. */
+  assert.equal(all.length, 4 + 3 + 4 + 5 * 4 + 5 * 6, `키 ${all.length} — 세는 범위가 줄었다`);
 });

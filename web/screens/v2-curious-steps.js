@@ -1,11 +1,11 @@
-// 뼈대 — 「그 사람」 면 · 판정 0282 §3 · 규칙 0278 §4
+// 뼈대 — 궁합 면의 경로 「상대 보기」 · 판정 0284 §1-ⓑ(← 0282 §3)
 //
 // ★문 뒤에 세운다 — 링크 없는 별도 라우트(#/v2/curious). ⛔v1 #/curious 무접촉.
 //
-// ⚠️★★**이 면은 09장 §1 걸음 뼈대에 없다.** 표의 면은 오늘 · 궁합 · 보드 셋이다.
-//   가장 가까운 자리가 {signal0} 의 「couple(상대 보기)」이고, 비고가 「같은 슬롯에 상대 트레이스」라 적었다.
-//   ⇒ 이 면은 **첫 신호 한 줄**로 서고, 그 한 줄조차 **빌려 온 자리**라 표지를 단다(curiousSignal0).
-//   ⛔걸음 ②③④ 를 짓지 않는다 — 없는 것은 없다고 적고 감독에게 올린다(0278 §4).
+// ★★**이것은 면이 아니다 — 궁합 면 안의 「상대 보기」다**(09장 §2-b · 0248 · 감독 0284 §1-ⓑ).
+//   그 줄이 「새 면 아님 · {signal0} 에 상대 트레이스」라고 적어 뒀다 ⇒ ★**끝은 그 한 줄이 맞다.**
+//   ⚠️0278·0280 이 이것을 「면」으로 센 것은 발주 결함이었다(감독이 그렇게 적었다) —
+//   ⇒ 완주 표에서도 **couple 의 경로**로 선다. 걸음도 질문도 **없는 것이 맞다**(못 지은 게 아니다).
 //
 // ★주어는 **그 사람**이다(2인칭 관찰) — v1 #/curious 와 같은 격자(data-subject="target").
 //   ⇒ 화면의 값은 전부 **상대 트레이스**에서 온다. ⛔내 트레이스를 섞지 않는다(섞으면 관계 판단이 된다).
@@ -72,16 +72,11 @@ export function renderV2CuriousSteps(when) {
       const step = document.createElement('div');
       step.className = 'v2-step v2-step--1';
       step.setAttribute(STEP_ATTR, '1');
-      /* ★이 한 줄은 **빌려 온 자리**다 — 그 사람 면의 걸음 뼈대가 장에 없다. */
-      step.setAttribute(SKELETON_ATTR, 'curiousSignal0');
       step.setAttribute('data-signal0', s0.key);
-      /* ★질문 슬롯이 없다 — `{q1..3}` 의 면 칸은 **today·board** 뿐이다(09장 §2). */
-      step.appendChild(mark('curiousSteps', 'q'));
+      /* ★★**한 줄이 끝이다**(09장 §2-b · 0284 §1-ⓑ) — 걸음도 질문도 **없는 것이 맞다**.
+         ⇒ 앞 회차의 표지 둘(curiousSignal0 · curiousSteps)은 내려갔다: 못 지은 게 아니라 지을 것이 없었다. */
       step.appendChild(line('t-h2 v2-step__signal0', s0.text));
       out.appendChild(step);
-
-      /* ⛔걸음 ②③④ 를 안 짓는다 — 장에 없다. 있어야 할 자리를 **표지로** 남긴다. */
-      out.appendChild(mark('curiousSteps', 'step2to4'));
     });
   }, 'curiousChrome'));
 

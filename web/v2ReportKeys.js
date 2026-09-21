@@ -106,11 +106,12 @@ export function reportSections(trace) {
     { id: 'today', key: favor ? keyOfBand(favor.band) : R_TODAY.uncertain },
     /* ⛔아래 셋은 **섹션째 없다** — 없는 것을 비슷한 것으로 채우지 않는다. */
     { id: 'tarot', key: trace.tarot ? R_TAROT : null, why: 'no picks' },
-    /* ⚠️★**엔진은 카드가 없어도 `final` 을 낸다**(`tarotSignal: null` · `agree: 'open'`).
-       그러면 「카드가 **아예 없어서** open」과 「카드가 **중립이라** open」이 **같은 글자**로 나온다 —
-       09장 §2-d 는 그 둘을 안 갈랐다. ⛔여기서 내가 가르지 않는다(가르면 그게 판단이다) ⇒
-       층이 있으니 그리되 **표지를 단다**(`reportFinalOpen` · 보고의 `감독자리:`). */
-    { id: 'final', key: trace.final ? keyOfAgree(trace.final.agree) : null, why: 'layer absent' },
+    /* ★★**카드가 없으면 합류는 섹션째 없다**(09장 §2-d · `0284 §1-ⓓ`).
+       엔진은 카드 없이도 `final{agree:'open'}` 을 내지만 그 「열림」은 **중립 카드의 열림과 다른 사실**이다 ⇒
+       `tarot` 층이 없으면 `{r_final}` 을 **안 그린다**(규약 7 · 「저장 당시 없던 층은 섹션이 없다」와 같은 원리).
+       ⛔`agree` 에 넷째 값을 만들지 않는다 — 합류를 한 번 더 판단하는 것이다(제6조). */
+    { id: 'final', key: trace.tarot && trace.final ? keyOfAgree(trace.final.agree) : null,
+      why: 'no tarot: the confluence has no second half (09 §2-d)' },
     { id: 'relation', key: null, why: 'solo report (09 §2-d: pair only)' },
     { id: 'precision', key: null, keys: precision },
     { id: 'pin', key: null, why: 'nothing saved yet' },

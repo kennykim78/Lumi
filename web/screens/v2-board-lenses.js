@@ -64,11 +64,12 @@ export function boardLensTexts(pack, pairs) {
   };
 
   const top = topPair(pairs);
-  const role = roleOf(0, pairs);
+  /* ★역할은 **렌즈 ① 이 고른 그 쌍**에서 난다(09장 §4 꼬리 · `0284`) — 쌍을 가로지르는 합이 아니다. */
+  const role = roleOf(top.pair);
   const watch = watchPairs(pairs);
 
   return BOARD_LENSES.map((lens, idx) => {
-    const row = { lens, n: idx + 1, q: pick(Q_BOARD[lens]), body: null, unruled: null };
+    const row = { lens, n: idx + 1, q: pick(Q_BOARD[lens]), body: null, unruled: null, standsNot: null };
     if (lens === 'pair') {
       /* ⛔후보가 없을 때를 장이 안 적었다 — 지어내지 말고 **말한다**. */
       if (!top.pair) { row.unruled = 'topPairNone'; return row; }
@@ -77,8 +78,9 @@ export function boardLensTexts(pack, pairs) {
       return row;
     }
     if (lens === 'role') {
-      /* ⛔합이 정확히 0 이면 갈래가 없다(장이 셋째 칸을 안 만들었다). */
-      if (!role.role) { row.unruled = 'roleZero'; return row; }
+      /* ★**장이 답한 둘**(09장 §4 꼬리 · `0284`): **차가 정확히 0 이면 문장이 서지 않는다** ·
+         **1위 쌍이 없으면 이 렌즈도 없다**. ⇒ 임시가 아니라 **규칙대로 안 서는 것**이다. */
+      if (!role.role) { row.standsNot = top.pair ? 'zeroDifference' : 'noTopPair'; return row; }
       row.body = pick(BOARD_ROLE[role.role]);
       row.role = role.role;
       return row;
@@ -150,8 +152,10 @@ export function renderV2BoardLenses(person, when) {
         sec.setAttribute(LENS_ATTR, row.lens);
         sec.appendChild(line('t-h2 v2-step__q', row.q));
         if (row.body) sec.appendChild(line('t-body v2-step__body', row.body));
-        /* ⛔장이 안 적은 자리 — 글자를 고르지 않고 **말한다**. */
+        /* ⛔장이 안 적은 자리 — 글자를 고르지 않고 **말한다**(남은 것은 1위 쌍 **후보 없음** 하나다). */
         if (row.unruled) sec.appendChild(mark('boardRules', row.unruled));
+        /* ★**규칙대로 안 서는 것**은 임시가 아니다 — 자리만 비우고 **왜인지**를 속성으로 든다(09장 §4 꼬리). */
+        if (row.standsNot) sec.setAttribute('data-stands-not', row.standsNot);
         /* ★「이 사이」가 **어느 사이인지** 화면이 못 말한다 — 이름 슬롯이 갈래 0 이고 칸은 생일만 받는다. */
         if (row.lens === 'pair' && row.pair) sec.appendChild(mark('boardNames', 'p1p2'));
         /* ★렌즈의 신호·해석은 **밴드 규칙이 없어서** 못 고른다. */
