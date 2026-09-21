@@ -149,7 +149,14 @@ export function instruments(md = md09()) {
   const i = md.indexOf('## 3. 도구 선택');
   if (i < 0) die('§3 을 못 찾았다');
   const sec = md.slice(i).split('\n## ')[0];
-  const out = [...sec.matchAll(/\*\*`([a-z]+)`\*\*\(([^)]+)\)/g)].map((m) => ({ id: m[1], ko: m[2] }));
+  /* ★★**선언 줄만 본다**(2026-09-21 · `0280`) — 앞 판은 §3 **전체**에서 `` **`id`**(설명) `` 꼴을 긁었다.
+     ⇒ `0280` 이 §3 에 `{revealed}` 규칙을 더하면서 그 문장 안의 **`daeun`**(…) 이 같은 꼴이라
+     도구가 **5** 로 읽혀 자가 터졌다. ⛔자를 넓히지 않았다 — **좁혔다**:
+     도구 id 를 선언하는 줄은 「도구 id 넷」을 든 그 한 줄이다(`0259-plan-fixture` 도 같은 줄을 읽는다).
+     ★같은 꼴이 §3 어디에 또 나와도 이제 안 샌다. */
+  const line = sec.split('\n').find((l) => l.includes('도구 id 넷'));
+  if (!line) die('§3 에서 「도구 id 넷」 줄을 못 찾았다');
+  const out = [...line.matchAll(/\*\*`([a-z]+)`\*\*\(([^)]+)\)/g)].map((m) => ({ id: m[1], ko: m[2] }));
   if (out.length !== 4) die(`§3 도구가 넷이 아니다 — ${out.length}`);
   return out;
 }
