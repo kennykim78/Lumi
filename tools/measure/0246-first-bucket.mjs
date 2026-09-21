@@ -32,8 +32,10 @@ import * as judgeMod from '../../engine/judge.js';
 import { FAVOR_BANDS } from '../../engine/yongshin.js';
 import { measure as scoreMeasure, hits, renderFiles, REOPEN_WHEN } from './0240-score-render.mjs';
 import { measure as posMeasure, POSITION_NOTE } from './0242-position-note.mjs';
-import { material } from './0234-step-material.mjs';
-import { stepKeys } from './0238-order-copy.mjs';
+import { material, md09 } from './0234-step-material.mjs';
+/* ⛔`0238-order-copy.stepKeys()` 를 안 쓴다 — **옛 장**에 고정돼 있어 재료표(지금 장)와 짝이 안 맞는다.
+   그 이유는 `understandPack()` 머리에 적어 뒀다(`0282` §3). */
+import { keysOf } from './0214-copy-budget.mjs';
 import { markupIn } from './0222-order-copy.mjs';
 import { isMain } from '../_is-main.mjs';
 
@@ -190,28 +192,50 @@ export const V2_READERS = Object.freeze([
  * ★**로더가 섰다는 것과 `{understand}` 가 화면에 그려진다는 것은 다른 축**이다 —
  * 막힌 것 ②가 묻던 것은 뒤쪽이다. ⇒ 조건을 **그 축으로 좁힌다.**
  *
- * 무엇을 세나: 제품 코드에 **`{understand}` 글자** 또는 **그 슬롯의 팩 키 다섯** 중 하나가 있는 줄.
+ * 무엇을 세나: 제품 코드에 **`{understand}` 글자** · **그 슬롯의 팩 키 다섯** · ★**그 키를 담은 지도 이름**
+ * (`UNDERSTAND_BY_BAND`) 중 하나가 있는 줄.
  * ⛔주석 줄은 뺀다(`stepRead` 와 같은 잣대).
- * ⚠️**안 보는 것**: 키를 **조립해서** 읽는 코드(`'step.' + x`)는 원리적으로 못 본다.
+ *
+ * ⚠️★★**세 번째 바늘이 왜 있나**(2026-09-21 · `0282` §3 실측) — 제품은 키를 **글자로 안 적는다**.
+ *   `web/v2CoupleKeys.js` 가 식구 이름과 번호를 **조립**해서 지도를 만들고, 화면은 **지도 이름**으로 집는다.
+ *   ⇒ 글자 바늘 둘만으로는 「그린다」가 **0** 으로 보인다(조용한 거짓 음성).
+ *   ★같은 회차에 이 자는 **거꾸로**도 틀렸다: 옛 주석 잣대가 슬래시-별 **두 자로 시작하는 한 줄 JSDoc** 을
+ *   못 빼서 주석 둘을 「그리는 줄」로 셌다 — **「말하는 줄 ≠ 하는 줄」의 다섯 번째 얼굴**이다.
+ *   ⇒ 둘을 같이 고쳤다: 주석 잣대를 `0240-score-render` 와 **같은 것**으로 맞추고, 바늘을 하나 더한다.
+ * ⚠️**여전히 안 보는 것**: 지도 이름을 **또 갈아 끼우는** 코드(별칭 수입 등)는 원리적으로 못 본다.
  */
+export const UNDERSTAND_MAP_NAME = 'UNDERSTAND_BY_BAND';
+
 export function understandRead() {
   const { files } = renderFiles();
   const keys = understandPack().rows.map((r) => r.key);
-  const needles = ['{understand}', ...keys];
+  const needles = ['{understand}', ...keys, UNDERSTAND_MAP_NAME];
   const out = [];
   for (const needle of needles) {
     for (const h of hits(needle, files)) {
-      if (/^\s*(\/\/|\*)/.test(h.text)) continue;          // ⛔주석은 「그리는 것」이 아니다
+      /* ⛔주석은 「그리는 것」이 아니다 — `//` · `*` · `/*` · `/**` 를 **전부** 뺀다. */
+      if (/^\s*(\/\/|\*|\/\*)/.test(h.text)) continue;
       out.push({ ...h, needle });
     }
   }
   return out;
 }
 
-/** ★**2-f 팩 쪽 절반** — `{understand}` 다섯. ⛔키를 손으로 안 적는다: 재료표에서 슬롯으로 찾는다. */
+/**
+ * ★**2-f 팩 쪽 절반** — `{understand}` 다섯. ⛔키를 손으로 안 적는다: 재료표에서 슬롯으로 찾는다.
+ *
+ * ⚠️★★**키는 「지금 장」으로 편다**(2026-09-21 · `0282` §3 에서 드러났다). 앞 판은 `stepKeys()` 를
+ *   썼는데 그건 **발주 번호를 지키려고 옛 장**(`0253` 이전 · `{attract}` 5 · 230)에 고정돼 있다.
+ *   재료표는 **지금 장**(229)이라 자리로 짝지으면 `{attract}` 행 **뒤부터 한 칸씩** 밀린다 ⇒
+ *   이 함수는 `{understand}` 라고 말하면서 **`.16~.20`**(understand 넷 + story 하나)을 읽고 있었다.
+ *   ⛔초록이었던 것은 **그 다섯 칸도 비지 않고 서로 달랐기 때문**이지 옳아서가 아니다.
+ */
 export function understandPack() {
   const table = material(400).table;
-  const keys = stepKeys();
+  const keys = keysOf({ md: md09() }).filter((k) => k.startsWith('step.'));
+  if (table.length !== keys.length) {
+    throw new Error(`0246-first-bucket: 재료표 ${table.length} 행 ↔ 키 ${keys.length} — 같은 장으로 편 것이 아니다`);
+  }
   const step = readJson('content/ko/_v2/step.json');
   const rows = table.map((r, i) => ({ r, key: keys[i] })).filter((x) => x.r.slot === '{understand}');
   const bandOf = (name) => String(name).split('·').pop().trim();

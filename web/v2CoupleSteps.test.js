@@ -1,0 +1,102 @@
+/**
+ * `web/screens/v2-couple-steps.js` 뼈대 잠금 — ★**가볍게**(`0278` §4 꼬리).
+ *
+ * 뼈대 단계의 잠금은 셋이면 된다: 「글자가 팩과 같다」 + 「임시가 세어진다」 + 「완주 표」.
+ * ⇒ 여기서는 **앞 둘**을 든다(완주 표는 하네스 몫).
+ *
+ * ★**대조군은 화면을 안 거친다**(상수 ⑩) — 팩을 **디스크에서 직접 읽어** 댄다.
+ *   ⛔화면이 쓴 값을 화면으로 확인하면 「같은 코드로 같은 답」이라 0 을 잠근다.
+ *
+ * ⚠️★**이 자가 못 보는 것**: 그 글자가 **그 자리에 옳은지**(09장 §1 배치는 사람이 읽는다) ·
+ *   진짜 브라우저·CSS·가시성(그건 `0282-browser-walk` 축이다).
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+import { judgePair } from '../engine/judge.js';
+import { coupleStepTexts, attractKeyOf, understandBand } from './screens/v2-couple-steps.js';
+import { COUPLE_STEPS, ATTRACT, TENSION_BY_BAND, UNDERSTAND_BY_BAND, STORY_BY_BAND } from './v2CoupleKeys.js';
+import { SKELETON_TEMPS } from './skeletonTemp.js';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+/** ⛔로더를 안 거친다 — 디스크 바이트가 대조군이다. */
+const PACK = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
+const SCREEN = readFileSync(join(ROOT, 'web/screens/v2-couple-steps.js'), 'utf8');
+
+/** 두 사람 — 픽스처 격자에서 고른 고정 입력(⛔무작위 0 · 같은 입력이면 같은 값). */
+const ME = { birth: '1990-05-17', hour: 10 };
+const YOU = { birth: '1985-12-24' };
+const WHEN = '2026-01-02';
+
+test('P1 ★★걸음 넷의 글자가 **디스크 팩 값**과 바이트 동일', () => {
+  const { relation } = judgePair(ME, YOU, WHEN, null);
+  const rows = coupleStepTexts(PACK, relation);
+  assert.deepEqual(rows.map((r) => r.step), [...COUPLE_STEPS], '★걸음 차례가 09장 §1 과 다르다');
+
+  /* 끌림 — 밴드가 아니라 **용신 有無 × 희신 有無**(09장 §2-a 규약 5). */
+  const attractKey = attractKeyOf(relation.natal.aToB);
+  assert.equal(rows[0].body, PACK[ATTRACT[attractKey]], '{attract} 가 팩 값이 아니다');
+  assert.equal(rows[0].band, null, '★끌림에 밴드가 붙었다 — 여는 층에 밴드가 없다(규약 5)');
+
+  /* 긴장 — 여는 층은 `directional.aToB` 하나다. */
+  assert.equal(rows[1].band, relation.directional.aToB.band);
+  assert.equal(rows[1].body, PACK[TENSION_BY_BAND[relation.directional.aToB.band]]);
+
+  /* 이해 — **07장 §4-1-2 규칙**(나쁜 쪽)으로 다시 계산해서 댄다. ⛔화면 값을 안 베낀다. */
+  const d = relation.directional;
+  const worse = d.aToB.value <= d.bToA.value ? d.aToB.band : d.bToA.band;
+  assert.equal(rows[3].band, worse, '★이해 밴드가 「나쁜 쪽」이 아니다(07장 §4-1-2)');
+  assert.equal(rows[3].body, PACK[UNDERSTAND_BY_BAND[worse]]);
+  assert.equal(rows[3].story, PACK[STORY_BY_BAND[worse]], '★{story} 가 같은 걸음의 밴드를 안 쓴다');
+
+  /* 공허 방지 — 모든 줄에 글자가 실제로 찼는지 절대수로 본다. */
+  assert.equal(rows.filter((r) => r.q && r.body).length, 4, '★비어 있는 걸음이 있다');
+});
+
+test('P2 ★★끌림 걸음의 신호·해석은 **표지로 남는다** — 밴드가 없어서 못 고른다', () => {
+  const { relation } = judgePair(ME, YOU, WHEN, null);
+  const rows = coupleStepTexts(PACK, relation);
+  assert.equal(rows[0].signal, null, '★끌림이 {signal} 을 골랐다 — 무슨 밴드로 골랐나');
+  assert.equal(rows[0].interp, null, '★끌림이 {interp} 를 골랐다');
+  /* 나머지 셋은 **골랐어야** 한다 — 안 그러면 위 단언이 「아무것도 안 고른다」를 잠근다. */
+  for (const r of rows.slice(1)) {
+    assert.ok(r.signal && r.interp, `★${r.step} 걸음이 신호·해석을 못 골랐다`);
+  }
+});
+
+test('P3 ★★규칙이 없으면 **던진다** — 비슷한 값으로 안 채운다(제3조)', () => {
+  assert.throws(() => attractKeyOf(null), /does not stand/,
+    '★용신이 없는데 끌림 갈래를 만들어 냈다(09장 §2-a 규약 7)');
+  assert.throws(() => understandBand({ aToB: null, bToA: null }), /does not stand/,
+    '★방향이 둘 다 없는데 이해 밴드를 만들어 냈다(07장 §4-1-2)');
+  /* 한쪽만 없으면 **남은 쪽**을 쓴다(그 장이 값으로 적었다). */
+  assert.equal(understandBand({ aToB: null, bToA: { value: -3, band: 'hard' } }), 'hard');
+  assert.equal(understandBand({ aToB: { value: 2, band: 'smooth' }, bToA: null }), 'smooth');
+  /* 나쁜 쪽을 고르는지 **양쪽 차례**로 본다(한 줄만 보면 `aToB` 고정과 구별이 안 된다). */
+  assert.equal(understandBand({ aToB: { value: 3, band: 'good' }, bToA: { value: -1, band: 'caution' } }), 'caution');
+  assert.equal(understandBand({ aToB: { value: -1, band: 'caution' }, bToA: { value: 3, band: 'good' } }), 'caution');
+});
+
+test('P4 ★★임시 일곱이 **화면에 표지로 서 있다** — 목록만 있고 화면에 없으면 등재가 썩는다', () => {
+  const couple = SKELETON_TEMPS.filter((t) => t.face === 'couple');
+  assert.equal(couple.length, 7, `★궁합 임시가 ${couple.length} — 목록과 화면을 같이 고쳐라`);
+  for (const t of couple) {
+    assert.ok(SCREEN.includes(t.id), `★${t.id}: 목록에 있는데 화면에 표지가 없다`);
+  }
+  /* ⛔표지는 **문구가 아니다** — 슬롯 이름 꼴이어야 한다(`0278` §4). */
+  assert.match(SCREEN, /\[\{\$\{slot\}\}\]/, '★표지가 슬롯 이름 꼴이 아니다');
+});
+
+test('P5 ⛔새 문구 0 — 화면에 **노출 한글 리터럴**이 없다', () => {
+  /* 주석을 걷어내고 **따옴표 안**만 본다(말하는 줄 ≠ 하는 줄). */
+  const code = SCREEN
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:])\/\/.*$/gm, '$1');
+  const strings = code.match(/'[^']*'|"[^"]*"|`[^`]*`/g) || [];
+  const hangul = strings.filter((s) => /[가-힣]/.test(s));
+  assert.deepEqual(hangul, [], `★화면이 한글을 **직접** 들고 있다 ${hangul.length} 개 — 글자는 팩에서 온다`);
+  /* 공허 방지 — 따옴표를 하나도 못 뽑았으면 위가 저절로 참이다. */
+  assert.ok(strings.length >= 20, `★문자열 ${strings.length} 개 — 훑기가 비었다`);
+});

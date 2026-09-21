@@ -16,9 +16,12 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
 test('K1 ★임시 수 — 늘면 알고 줄면 안다(⛔조용히 안 움직인다)', () => {
   /* ⚠️이 수는 **지금의 사실**이다. 뼈대가 서면 늘고, 정본이 오면 준다 — 그때 이 줄을 같이 고친다. */
-  /* ★2 → **1**(2026-09-21 · `0282`): `skeletonDeckOrder` 가 `retireWhen` 대로 내려갔다. */
-  assert.equal(tempCount(), 1, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
-  assert.deepEqual([...tempCountByFace().entries()], [['today', 1]]);
+  /* ★2 → **1**(2026-09-21 · `0282` §1-ⓐ): `skeletonDeckOrder` 가 `retireWhen` 대로 내려갔다.
+     ★1 → **8**(2026-09-21 · `0282` §3): 궁합 면 뼈대가 서면서 **일곱**이 올라왔다 —
+     셋은 **글자가 없어서**(`coupleChrome`·`coupleTarget`·`coupleFace`) · 넷은 **규칙이 없어서**
+     (`attractBand`·`flowBand`·`coupleCards`·`coupleScore`). ⛔줄어든 게 아니라 **드러난** 것이다. */
+  assert.equal(tempCount(), 8, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
+  assert.deepEqual([...tempCountByFace().entries()], [['today', 1], ['couple', 7]]);
 });
 
 test('K2 ★등재가 허공을 안 가리킨다 — 자리가 실재하고 글자가 그 안에 있다', () => {

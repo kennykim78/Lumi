@@ -46,7 +46,7 @@ const SEED = { birth: '1993-05-21', name: '민수', ageConfirmed: '1' };
 //   보드 본체는 `round-walk` 가 판을 끝까지 걸으며 본다. ★**두 자가 다른 것을 본다 — 여기 적어 둔다.**
 // ★0275 ■2: '#/v2/today'(걸음 B · 컴프 4a·4b~4d) 추가 — **문 뒤 라우트**라 진입 링크가 0 이다.
 //   ⇒ 사용자가 못 밟는다고 **안 쓸어도 되는 것은 아니다**(URL 로 닿고, 다음 회차에 `#/today` 가 된다).
-const ROUTES = ['#/', '#/today', '#/couple', '#/people', '#/ritual', '#/settings', '#/curious', '#/report', '#/board', '#/v2/today'];
+const ROUTES = ['#/', '#/today', '#/couple', '#/people', '#/ritual', '#/settings', '#/curious', '#/report', '#/board', '#/v2/today', '#/v2/couple'];
 const NATIVE_DIALOG = /(?<![.\w])(?:window\.)?(?:alert|confirm|prompt)\s*\(/;
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 const SAFE_TAP = /복사|저장|공유|보기|확인|시작|더 보기|열기/;
@@ -72,6 +72,10 @@ const SUBJECT_GRID = {
   '#/share': ['meta', 'link'],
   // ★0275 ■2: 걸음 B — 오늘 면 걸음 ①·② 라 주어는 `#/today` 와 같은 **1인칭**이다.
   '#/v2': ['self', 'link'],
+  // ★0282 §3: 문 뒤 궁합 뼈대 — 주어는 `#/couple` 과 같은 **둘**이다.
+  //   ⚠️문 하나(`#/v2`)에 면이 여럿이라 **두 마디까지** 보고 고른다(아래 `full`) — 안 그러면
+  //   `#/v2` 한 줄이 self·pair 를 **둘 다 허용**해서 어느 면이 어긋나도 안 운다(자가 무뎌진다).
+  '#/v2/couple': ['pair', 'link'],
 };
 const WARN_KINDS = new Set(['subject-mismatch']); // exit 코드 미반영(정보성 회귀 넷)
 const subjectSeen = new Set(); // (route|subject) 중복 위반 억제
@@ -149,23 +153,29 @@ async function sweep(base, page) {
   // 주어 격자 수집: 실제 location.hash → 베이스 라우트 + 가시 [data-subject] 값 목록.
   const collectSubjects = () => page.evaluate(() => {
     const hash = location.hash || '#/';
-    const m = hash.split('?')[0].match(/^#\/([^/]*)/);
+    const path = hash.split('?')[0];
+    const m = path.match(/^#\/([^/]*)/);
     const base = m && m[1] ? '#/' + m[1] : '#/';
+    // 두 마디(`#/v2/couple`) — 문 하나 뒤에 면이 여럿인 자리를 가른다. 없으면 `base` 로 떨어진다.
+    const m2 = path.match(/^#\/([^/]+)\/([^/]+)/);
+    const full = m2 ? `#/${m2[1]}/${m2[2]}` : base;
     const subs = Array.from(document.querySelectorAll('[data-subject]'))
       .filter((e) => e && e.offsetParent !== null)
       .map((e) => e.getAttribute('data-subject'));
-    return { base, subs };
+    return { base, full, subs };
   });
   // Node 측 대조(WARN). 반환 = 이 라우트에서 관찰된 주어 목록(리포트 열용).
   const judgeSubjects = (info) => {
-    const allowed = SUBJECT_GRID[info.base];
+    // ★두 마디가 등재돼 있으면 **그것**이 이긴다(좁은 쪽) — 없으면 한 마디로 떨어진다.
+    const where = SUBJECT_GRID[info.full] ? info.full : info.base;
+    const allowed = SUBJECT_GRID[where];
     for (const s of info.subs) {
       if (allowed && !allowed.includes(s)) {
-        const key = `${info.base}|${s}`;
+        const key = `${where}|${s}`;
         if (subjectSeen.has(key)) continue;
         subjectSeen.add(key);
         violations.push({
-          kind: 'subject-mismatch', warn: true, where: info.base,
+          kind: 'subject-mismatch', warn: true, where,
           detail: `data-subject="${s}" ∉ [${allowed.join(',')}]`,
           prescription: '§A 주어 격자 위반 — B=이동 / C=삭제 / D=요약+링크로 축소',
         });

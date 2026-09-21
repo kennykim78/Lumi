@@ -9,18 +9,29 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { material } from '../tools/measure/0234-step-material.mjs';
-import { stepKeys } from '../tools/measure/0238-order-copy.mjs';
+import { material, md09 } from '../tools/measure/0234-step-material.mjs';
+import { keysOf } from '../tools/measure/0214-copy-budget.mjs';
 import { INSTRUMENTS } from '../engine/plan.js';
 import {
   STEP_INSTRUMENTS, Q1_TODAY, INVITE_BY_INSTRUMENT, INSTRUMENT_BY_INSTRUMENT,
   STEP2_QUESTION_BY_INSTRUMENT, stepKeysFor,
 } from './v2StepKeys.js';
 
-/** 재료표에서 (슬롯, 이름) → 팩 키 를 **다시 계산**한다. ⛔지도를 안 본다. */
+/**
+ * 재료표에서 (슬롯, 이름) → 팩 키 를 **다시 계산**한다. ⛔지도를 안 본다.
+ *
+ * ⚠️★★**키는 「지금 장」으로 편다**(2026-09-21 · `0282` §3 에서 드러났다).
+ *   앞 판은 `0238-order-copy.stepKeys()` 를 썼는데 그것은 **발주 번호를 지키려고 옛 장**
+ *   (`0253` 이전 · `{attract}` 5 갈래 · 230)에 고정돼 있다. 재료표는 **지금 장**(229)이라
+ *   자리로 짝지으면 `{attract}` 행 **뒤부터 한 칸씩** 어긋난다.
+ *   ⛔**이 자가 초록이었던 것은 옳아서가 아니라** 오늘 면 슬롯이 전부 그 행 **앞**이라서다 —
+ *   슬롯 하나만 뒤로 가면 조용히 틀린다. ⇒ 판본을 맞추고, **행 수가 같은지 먼저 묻는다**.
+ */
 function fromMaterial() {
   const table = material(400).table;
-  const keys = stepKeys();
+  const keys = keysOf({ md: md09() }).filter((k) => k.startsWith('step.'));
+  assert.equal(table.length, keys.length,
+    `★재료표 ${table.length} 행 ↔ 키 ${keys.length} — 같은 장으로 편 것이 아니다(자리 짝이 깨진다)`);
   const rows = table.map((r, i) => ({ slot: String(r.slot), name: String(r.name), key: keys[i] }));
   const find = (slot, nameEnds) => {
     const hit = rows.filter((r) => r.slot === slot && (nameEnds === null || r.name.endsWith(nameEnds)));

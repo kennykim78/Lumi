@@ -1,0 +1,108 @@
+/**
+ * `web/v2CoupleKeys.js` 잠금 — ★**지도가 재료표와 같은가**(09장 §1·§2 · 판정 `0282` §3).
+ *
+ * ★**대조군은 지도를 안 거친다**(상수 ⑩) — `material()` × `stepKeys()` 로 **다시 계산**해서 댄다.
+ *   ⛔지도를 불러 기대값을 만들면 「같은 코드로 같은 답」이라 0 을 잠근다.
+ *
+ * ⚠️★**이 자가 못 보는 것**: 키가 **어느 걸음에 걸려야 옳은지**(그건 09장 §1 이고 사람이 읽는다).
+ *   여기서는 「내가 적은 키가 재료표의 그 줄인가」까지다.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { material, md09 } from '../tools/measure/0234-step-material.mjs';
+import { keysOf } from '../tools/measure/0214-copy-budget.mjs';
+import { strictKeys } from '../tools/_strict-keys.mjs';
+import { FAVOR_BANDS } from '../engine/yongshin.js';
+import {
+  COUPLE_STEPS, COUPLE_BANDS, COUPLE_FACES, Q_COUPLE, Q_FIRST_BY_FACE, ATTRACT,
+  TENSION_BY_BAND, FLOW_COUPLE_BY_BAND, UNDERSTAND_BY_BAND, STORY_BY_BAND,
+  COUPLE_SIGNAL, COUPLE_INTERP,
+} from './v2CoupleKeys.js';
+
+/** 재료표의 걸음 이름(09장 §1 그대로) — ⛔지도에는 안 적는다(화면은 id 로만 말한다). */
+const STEP_NAME = Object.freeze({ attract: '끌림', tension: '긴장', flow: '흐름', understand: '이해' });
+
+/**
+ * 재료표에서 (슬롯, 이름 꼬리) → 팩 키 를 **다시 계산**한다. ⛔지도를 안 본다.
+ *
+ * ⚠️★★**키는 「지금 장」으로 편다** — 팩(`content/ko/_v2/step.json` · 229 칸)이 지금 장으로 생성됐다.
+ *   ⛔`0238-order-copy.stepKeys()` 를 쓰면 안 된다: 그것은 **발주 번호를 지키려고 옛 장**
+ *   (`0253` 이전 · `{attract}` 5 갈래 · 230)에 고정돼 있어서, 재료표(229)와 **자리로 짝지으면**
+ *   `{attract}` 행 **뒤부터 한 칸씩** 어긋난다. 실제로 이 자가 처음엔 그걸 썼고
+ *   `{q_couple1}` 을 **팩에 없는 키**(`…story.25`)로 집었다 — 화면이 터져서 드러났다.
+ *   ⇒ ★**대조군이 두 판본을 섞으면 그건 대조가 아니다.**
+ */
+function fromMaterial() {
+  const table = material(400).table;
+  const keys = keysOf({ md: md09() }).filter((k) => k.startsWith('step.'));
+  assert.equal(table.length, keys.length,
+    `★재료표 ${table.length} 행 ↔ 키 ${keys.length} — 같은 장으로 편 것이 아니다(자리 짝이 깨진다)`);
+  const rows = table.map((r, i) => ({ slot: String(r.slot), name: String(r.name), key: keys[i] }));
+  const find = (slot, nameEnds) => {
+    const hit = rows.filter((r) => r.slot === slot && (nameEnds === null || r.name.endsWith(nameEnds)));
+    assert.equal(hit.length, 1, `재료표에서 ${slot}${nameEnds ? ' · ' + nameEnds : ''} 이 ${hit.length} 건 — 1 이어야 한다`);
+    return hit[0].key;
+  };
+  return { find, rows };
+}
+
+test('C1 ★★질문 넷과 면별 첫 질문 셋이 재료표와 같다', () => {
+  const { find } = fromMaterial();
+  assert.equal(Q_COUPLE.attract, find('{q_couple1}', null), '{q_couple1} 이 다르다');
+  assert.equal(Q_COUPLE.tension, find('{q_couple2}', null), '{q_couple2} 가 다르다');
+  assert.equal(Q_COUPLE.flow, find('{q_couple3}', null), '{q_couple3} 이 다르다');
+  assert.equal(Q_COUPLE.understand, find('{q_couple4}', null), '{q_couple4} 가 다르다');
+  for (const face of COUPLE_FACES) {
+    assert.equal(Q_FIRST_BY_FACE[face], find(`{q_${face}1}`, null), `{q_${face}1} 이 다르다`);
+  }
+});
+
+test('C2 ★★끌림은 **밴드가 아니다** — 용신 有無 × 희신 有無 넷(09장 §2-a 규약 5)', () => {
+  const { find } = fromMaterial();
+  /* ⛔**조용한 읽기 0** — 없는 갈래를 집으면 `undefined` 로 새는 대신 **터진다**(`silent-read` S6). */
+  const attract = strictKeys(ATTRACT, ['yes:yes', 'yes:no', 'no:yes', 'no:no'], 'v2CoupleKeys: ATTRACT');
+  assert.equal(attract['yes:yes'], find('{attract}', '용신有·희신有'));
+  assert.equal(attract['yes:no'], find('{attract}', '용신有·희신無'));
+  assert.equal(attract['no:yes'], find('{attract}', '용신無·희신有'));
+  assert.equal(attract['no:no'], find('{attract}', '용신無·희신無'));
+  /* ★네 갈래가 **서로 다른 키**여야 한다 — 한 칸으로 접히면 끌림이 말을 못 한다. */
+  assert.equal(new Set(Object.values(ATTRACT)).size, 4);
+});
+
+test('C3 ★★본문 슬롯 넷 × 밴드 다섯이 재료표와 같다', () => {
+  const { find } = fromMaterial();
+  for (const band of COUPLE_BANDS) {
+    assert.equal(TENSION_BY_BAND[band], find('{tension}', band), `{tension}·${band}`);
+    assert.equal(FLOW_COUPLE_BY_BAND[band], find('{flow_couple}', band), `{flow_couple}·${band}`);
+    assert.equal(UNDERSTAND_BY_BAND[band], find('{understand}', band), `{understand}·${band}`);
+    assert.equal(STORY_BY_BAND[band], find('{story}', band), `{story}·${band}`);
+  }
+});
+
+test('C4 ★★걸음 × 밴드 → {signal}·{interp} 가 재료표와 같다', () => {
+  const { find } = fromMaterial();
+  for (const step of COUPLE_STEPS) {
+    for (const band of COUPLE_BANDS) {
+      const tail = `궁합 ${STEP_NAME[step]} · ${band}`;
+      assert.equal(COUPLE_SIGNAL[step][band], find('{signal}', tail), `{signal}·${tail}`);
+      assert.equal(COUPLE_INTERP[step][band], find('{interp}', tail), `{interp}·${tail}`);
+    }
+  }
+});
+
+test('C5 ★밴드 이름·차례가 **엔진**과 같다 — 지도만 따로 늘지 않는다', () => {
+  assert.deepEqual([...COUPLE_BANDS], FAVOR_BANDS.map((b) => b.band),
+    '★지도의 밴드와 `engine/yongshin.js FAVOR_BANDS` 가 갈렸다 — 한쪽만 고쳤다');
+});
+
+test('C6 ★키가 겹치지 않는다 — 두 슬롯이 한 문장을 쓰면 대조가 죽는다', () => {
+  const all = [
+    ...Object.values(Q_COUPLE), ...Object.values(Q_FIRST_BY_FACE), ...Object.values(ATTRACT),
+    ...Object.values(TENSION_BY_BAND), ...Object.values(FLOW_COUPLE_BY_BAND),
+    ...Object.values(UNDERSTAND_BY_BAND), ...Object.values(STORY_BY_BAND),
+    ...COUPLE_STEPS.flatMap((s) => [...Object.values(COUPLE_SIGNAL[s]), ...Object.values(COUPLE_INTERP[s])]),
+  ];
+  assert.equal(new Set(all).size, all.length, '★같은 팩 키가 두 자리에 앉았다');
+  /* 공허 방지 — 세는 것이 비면 위 단언이 저절로 참이다. */
+  assert.equal(all.length, 4 + 3 + 4 + 5 * 4 + 5 * 8, `키 ${all.length} — 세는 범위가 줄었다`);
+});

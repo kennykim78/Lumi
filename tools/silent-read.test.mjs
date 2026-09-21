@@ -69,8 +69,13 @@ test('S6 전수 — 위험군은 **수입 동반 교차 파일**뿐이다(잣대
    *   **수입해서** `byKind[k]` 로 색인한다. ⛔늘어난 것 자체는 결함이 아니고, **껍데기를 확인했다**:
    *   그 객체는 `strictKeys(…, KINDS, '0238-voice.byKind')` 라 **없는 키를 읽으면 터진다**
    *   (그래서 위 `risk === 0` 이 초록이다). ★**보이게 두는 것이 이 목록의 일**이다. */
+  /* ★등재가 또 하나 늘었다(2026-09-21 · `0282` §3) — `web/v2CoupleKeys.test.js` 가 끌림 갈래 넷을
+   *   **수입해서** `ATTRACT[k]` 로 색인한다. ⛔늘어난 것 자체는 결함이 아니고, **껍데기를 확인했다**:
+   *   `strictKeys(ATTRACT, ['yes:yes','yes:no','no:yes','no:no'], …)` 라 없는 갈래를 읽으면 터진다
+   *   (그래서 위 `risk === 0` 이 초록이다). ★**보이게 두는 것이 이 목록의 일**이다. */
   assert.deepEqual(owners,
-    ['.claude/skills/lumi-qa/qa-gate.mjs', 'tools/hold-gate-material.mjs', 'tools/measure/0238-voice.mjs'].sort(),
+    ['.claude/skills/lumi-qa/qa-gate.mjs', 'tools/hold-gate-material.mjs',
+      'tools/measure/0238-voice.mjs', 'web/v2CoupleKeys.test.js'].sort(),
     '★교차 색인을 하는 파일이 늘었다 — 늘어난 것 자체는 결함이 아니지만 **보이게** 두고 껍데기를 확인해라');
   // 수입 없는 교차는 위험군에서 뺐다 — 뺀 수를 센다.
   assert.ok(a.cross.length >= a.crossImported.length);

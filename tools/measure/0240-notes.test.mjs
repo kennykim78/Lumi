@@ -25,7 +25,12 @@ test('N1 ★★3-a — **반증 기회가 없다**는 것을 분모와 함께 �
      ★`slotRead` 는 **여전히 0** 이므로 「반증 기회가 없다」는 그대로 참이다. */
   assert.deepEqual(m.packFiles, ['web/screens/v2-today-steps.js', 'web/v2Pack.js'],
     '★`_v2` 를 읽는 제품 파일 집합이 달라졌다 — 새 소비자가 생겼으면 **판정을 받아라**(⛔목록만 늘리지 마라)');
-  assert.deepEqual([...new Set(m.stepRead.map((h) => h.file))], ['web/v2StepKeys.js'],
+  /* ★★**2026-09-21 `0282` §3 — 궁합 면 뼈대가 서면서 지도가 **둘**이 됐다.**
+     판단: `web/v2CoupleKeys.js` 를 등재한다 · 근거: 이 축이 막는 것은 「**지도 밖에서** 키를 읽는 것」이고
+     새 파일은 **지도 그 자체**다(오늘 면 지도와 같은 꼴 · 재료표와 대는 잠금 `web/v2CoupleKeys.test.js` 동반).
+     ⛔목록만 늘린 것이 아니다 — 세 번째가 생기면 여기가 **다시 운다**. */
+  assert.deepEqual([...new Set(m.stepRead.map((h) => h.file))].sort(),
+    ['web/v2CoupleKeys.js', 'web/v2StepKeys.js'],
     '★걸음 키를 읽는 파일이 달라졌다 — 지도 밖에서 키를 읽기 시작했으면 **판정을 받아라**');
   /* ★★**2026-09-21 `0280` — 반증 기회가 **열렸고 답했다**.**
      걸음 ④ 가 서면서 `{score}` 가 제품에 그려진다(`slotRead` 0 → 2 · 팩 키 경로).
@@ -45,9 +50,13 @@ test('N2 ★3-a 의 오탐 등재는 **살아 있고 사유가 있다**(⛔조�
   /* ★★`0280` 로 셋이 움직였다 — ① 주석 줄을 **구조적으로** 뺐고 ② **팩 키 경로**를 같이 세고
      ③ 그 결과 공허해진 손 등재 하나를 내렸다(`slotStale` 이 물었다).
      ⇒ 슬롯 줄 3 → **4**(팩 키 2 늘고 주석 1 빠짐) · 등재 2 → **1**. */
-  assert.equal(m.slotAll.length, 4, `슬롯 이름이 글자로 있는 줄이 4 가 아니다 — ${m.slotAll.length}`);
+  /* ★★`0282` §3 로 셋이 늘었다 — **전부 `web/skeletonTemp.js` 의 산문**이다(임시를 적는 목록).
+     ⇒ 슬롯 줄 4 → **7** · 등재 1 → **2**(파일째 하나) · ⛔`slotRead` 는 **그대로 2**(v2StepKeys 의 팩 키).
+     ★늘어난 셋이 「그린다」가 아니라 「말한다」였다는 것이 이 회차의 발견이다. */
+  assert.equal(m.slotAll.length, 7, `슬롯 이름이 글자로 있는 줄이 7 이 아니다 — ${m.slotAll.length}`);
   assert.equal(m.interp.length, 1, '★보간(`${score}`) 이 1 이 아니다');
-  assert.equal(m.slotExcluded.length, 1, '★등재된 오탐이 1 이 아니다');
+  assert.equal(m.slotExcluded.length, 4, '★등재로 걸러진 줄이 4 가 아니다(ReportView 1 + skeletonTemp 3)');
+  assert.equal(m.slotRead.length, 2, '★실제로 그리는 줄이 2 가 아니다 — 오탐이 새로 섞였나');
   assert.deepEqual(m.slotStale, [], '★썩은 등재가 있다 — 그 줄이 사라졌다');
   for (const x of SLOT_EXCLUDED) assert.ok(x.why.length > 30, `등재에 사유가 없다 — ${x.at}`);
   assert.ok(RENDER_ROOTS.includes('web'), '★`web/` 를 안 훑으면 이 축이 공허하다');

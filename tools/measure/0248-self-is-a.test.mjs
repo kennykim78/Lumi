@@ -9,11 +9,22 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { measureAll, firstArg, flipsIfB, FLIP_HEADER } from './0248-self-is-a.mjs';
 
-test('A1 ★★제품의 `judgePair` 부르는 줄 **0** — 생기면 운다(판정을 요구한다)', () => {
+test('A1 ★★제품이 `judgePair` 를 부른다 — 첫 인자가 **나(A)** 인가(`0282` §3 에 첫 줄이 생겼다)', () => {
   const m = measureAll();
   assert.ok(m.live.scanned > 100, `훑은 제품 파일이 ${m.live.scanned} 뿐이다 — 이 0 이 얇다`);
-  assert.deepEqual(m.live.callers, [],
-    '★★`judgePair` 를 부르는 곳이 생겼다 — 첫 인자가 화면의 주인(나 = A · 07장 §1-b)인지 읽고 판정해라');
+  /* ★★**2026-09-21 — 이 자가 약속대로 울었다.** 궁합 면 뼈대(`0282` §3)가 첫 호출을 만들었다.
+     ⇒ 자가 요구한 대로 **읽고 판정했다**:
+       판단: 첫 인자는 **화면의 주인(나)** 이다 — `renderV2CoupleSteps(person, …)` 의 `person` 은
+         `getSelfBirth()` 에서 오고, 둘째 인자는 **사람이 화면에 넣은 상대 생일**이다.
+       근거: 07장 §1-b 「A 의 자로 B 를 잰다」 + 09장 §1 끌림 = `relation.natal.aToB` 「이 사람이 **내게**」
+         ⇒ 나 = A 여야 그 문장이 성립한다. 뒤집히면 A3 의 라벨 2 + 문구 30 이 같이 뒤집힌다.
+     ⛔0 으로 되돌리지 않는다 — 이 자의 일은 「0 지키기」가 아니라 「생기면 판정받기」였다.
+     ★**새 호출이 생기면 여기가 다시 운다**(자리와 첫 인자를 둘 다 절대값으로 든다). */
+  /* ⛔줄 번호로 잠그지 않는다 — 한 줄만 움직여도 우는 잠금은 **썩은 잠금**이다. 파일과 **개수**로 든다. */
+  assert.deepEqual(m.live.callers.map((c) => c.at.split(':')[0]), ['web/screens/v2-couple-steps.js'],
+    '★★`judgePair` 를 부르는 **새 자리**가 생겼다 — 첫 인자가 화면의 주인(나 = A · 07장 §1-b)인지 읽고 판정해라');
+  assert.deepEqual(m.live.callers.map((c) => c.first), ['me'],
+    '★첫 인자가 **나**가 아니다 — 뒤집히면 「이 사람이 내게」가 「내가 이 사람에게」가 된다');
   assert.ok(m.live.declared > 0, '★선언이 0 — 그러면 「선언을 호출로 안 센다」가 공허하다');
 });
 

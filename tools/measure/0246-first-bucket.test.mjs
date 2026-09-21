@@ -62,8 +62,15 @@ test('B4 ★★배선이 붙으면 **운다** — 지금 0 인 셋이 움직이�
   const v2Files = [...new Set(scoreMeasure().packRead.map((h) => h.file))].sort();
   assert.deepEqual(v2Files, [...V2_READERS],
     '★`_v2` 를 읽는 제품 파일 집합이 달라졌다 — 새 소비자가 생겼으면 **판정을 받아라**(⛔목록만 늘리지 마라)');
-  assert.deepEqual(understandRead(), [],
-    '★★제품이 `{understand}` 를 그리기 시작했다 — 막힌 것 ②가 열렸다. `0240-score-render` 로 「그 면의 합류 걸음 뒤」인지 판정해라(09장 §2-a 규약 8)');
+  /* ★★**2026-09-21 `0282` §3 — 막힌 것 ②가 열렸다. 자가 약속대로 울었고, 판정했다.**
+     판단: `{understand}` 는 **궁합 면의 합류 걸음(④ 이해)** 에 그려진다 ·
+     근거: 09장 §1 이 이해를 「넷의 합류」로 적었고, 밴드는 **07장 §4-1-2 규칙**(두 방향 중 나쁜 쪽)으로
+       고른다 — ⛔새 경계를 만들지 않았고 `pairScore.value` 를 접지도 않았다(제6조 「합류는 한 번」).
+     ⛔0 으로 되돌리지 않는다. 대신 **어디서 그리나**를 절대값으로 든다 — 다른 자리가 생기면 다시 운다.
+     ⚠️같은 회차에 이 자의 바늘과 주석 잣대를 고쳤다(머리 참조) — **안 고쳤으면 이 표가 거꾸로 읽혔다**. */
+  assert.deepEqual([...new Set(understandRead().map((h) => h.file))].sort(),
+    ['web/screens/v2-couple-steps.js', 'web/v2CoupleKeys.js'],
+    '★★`{understand}` 를 그리는 자리가 달라졌다 — 「그 면의 합류 걸음 뒤」인지 다시 판정해라(09장 §2-a 규약 8)');
   const b = blockers();
   assert.ok(b.band.relBands.length >= 2, `★관계 band 자리가 ${b.band.relBands.length} — 막힌 것 ①의 전제가 바뀌었다`);
   assert.equal(b.band.mergeLike.length, 0, `★관계 band 를 하나로 접는 export 가 생겼다(${b.band.mergeLike.join(' · ')}) — 막힌 것 ①을 다시 읽어라`);
@@ -74,5 +81,13 @@ test('B4 ★★배선이 붙으면 **운다** — 지금 0 인 셋이 움직이�
   assert.ok(b.host.productReadsV2 > 0,
     '★`_v2` 를 읽는 곳이 다시 0 이 됐다 — 로더가 사라졌나(`web/v2Pack.js`). 집합 잠금과 같이 읽어라');
   assert.ok(b.host.compLines > 0, '★컴프에 `{understand}` 자리가 없다 — 막힌 것 ②의 대조가 공허하다');
-  assert.equal(b.self.callers, 0, '★「나 = A」가 정해졌다 — `POSITION_NOTE` 를 내리고 라벨 방향을 다시 봐라');
+  /* ★★**2026-09-21 `0282` §3 — 제품이 처음으로 「나」를 정했다(궁합 면 뼈대 · `judgePair` 첫 호출).**
+     판단: `POSITION_NOTE` 는 **안 내린다** · 근거: 그 등재의 `retireWhen` 은 **「13장 배선이 못 박으면」**
+       인데, 이번 것은 **문 뒤 뼈대**(`#/v2/couple`)이고 v1 `#/couple` 은 아직 옛 스트림이다 —
+       ⇒ 전제가 **제품 전체에서** 못 박힌 것이 아니다.
+     ★라벨 방향은 **다시 봤고 맞다**: 나 = A 로 넣었으므로 `aToB` = 「그 사람이 나에게」가 그대로 선다
+       (등재가 경고한 「self 를 B 로 넣는」 경우가 **아니다** · `0248-self-is-a` A1 에 판단을 적었다).
+     ⇒ 0 대신 **자리 수**로 든다 — 또 생기거나 사라지면 다시 운다. */
+  assert.equal(b.self.callers, 1,
+    '★「나 = A」를 정하는 자리가 달라졌다 — `POSITION_NOTE` 의 전제와 라벨 방향을 다시 봐라');
 });

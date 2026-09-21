@@ -179,6 +179,8 @@ import {
 import { mountShareSheet, tierLabel } from './screens/share-sheet.js';
 /* ★걸음 B(`0275` ■2) — 문 뒤의 `#/v2/today`. ⛔v1 화면 어디서도 안 부른다. */
 import { renderV2TodaySteps } from './screens/v2-today-steps.js';
+/* ★뼈대(`0282` §3) — 문 뒤의 `#/v2/couple`. ⛔v1 `#/couple` 무접촉. */
+import { renderV2CoupleSteps } from './screens/v2-couple-steps.js';
 
 /** 2~3초 폴링 주기(lumi-plan-v2 §1.2 B). */
 const POLL_INTERVAL_MS = 2500;
@@ -7448,6 +7450,27 @@ function renderV2TodayStepsRoute() {
   return renderV2TodaySteps({ birth, hour }, todayStr());
 }
 
+/**
+ * ★뼈대(`0282` §3) — `#/v2/couple` 의 진입점. ⛔링크 0(문 뒤).
+ *
+ * 오늘 면과 같은 자리를 집는다: **나**와 **오늘**. 상대는 화면이 **사람에게 받는다**
+ * (⛔여기서 저장된 사람을 골라 주지 않는다 — 그 갈래는 컴프가 안 그렸다 · 임시 `coupleTarget`).
+ */
+function renderV2CoupleStepsRoute() {
+  const birth = getSelfBirth();
+  if (!birth) {
+    /* ⛔막다른 길 대신 홈 링크 — 오늘 면과 같은 꼴(면 제목 글자가 없어 `v2steps.title` 을 안 빌린다). */
+    const wrap = el('section', 'stack');
+    const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
+    home.setAttribute('href', '#/');
+    wrap.appendChild(home);
+    return wrap;
+  }
+  const rawHour = getSelfBirthHour();
+  const hour = typeof rawHour === 'number' ? rawHour : undefined;
+  return renderV2CoupleSteps({ birth, hour }, todayStr());
+}
+
 function renderNotFound() {
   const wrap = el('section', 'stack');
   wrap.appendChild(screenHeader(t('error.notFound')));
@@ -7900,6 +7923,9 @@ function resolve(hash) {
      *   ⇒ 두 껍질의 경계가 **이 한 줄**로 남는다(되돌리기 싸다). */
     case 'v2':
       if (seg[1] === 'today') return () => renderV2TodayStepsRoute();
+      /* ★뼈대(`0282` §3) — `#/v2/couple`. 같은 문 뒤이고 ⛔v1 `#/couple` 무접촉.
+       *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */
+      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute();
       return () => renderNotFound();
     case 'settings':
       return () => renderSettings();

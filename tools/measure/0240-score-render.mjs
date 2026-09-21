@@ -118,6 +118,16 @@ export const SLOT_EXCLUDED = Object.freeze([
     why: '★**다른 대상이다** — 유료 리포트 `aria-label` 의 i18n 자리표이고 채우는 값은 **옛 스트림의 숫자**(`report.score`)다. '
       + '09장 `{score}`(낱말 배지 · ⛔숫자 금지)와 **이름만 같다**',
   }),
+  /* ★★**여섯 번째 얼굴**(2026-09-21 · `0282` §3) — 「말하는 줄 ≠ 하는 줄」이 **주석이 아니라 데이터**로 왔다.
+     `web/skeletonTemp.js` 는 **임시를 적는 목록**이고, 그 `what`·`why`·`retireWhen` 산문이
+     `{score}` 를 **말한다**. 주석이 아니라 문자열 값이라 `notComment` 가 원리적으로 못 뺀다.
+     ⇒ 파일째 등재한다 — 그 파일에는 DOM 도 렌더도 없다(자료 모듈이다). */
+  Object.freeze({
+    at: 'web/skeletonTemp.js',
+    needle: '{score}',
+    why: '★**적는 곳이지 그리는 곳이 아니다** — 뼈대 임시 목록의 산문이 「`{score}` 자리가 왜 임시인가」를 '
+      + '설명한다. 이 파일은 `document` 를 만지지 않는다(자료 모듈) ⇒ 여기서 세면 「그려진다」가 **거꾸로** 읽힌다',
+  }),
   Object.freeze({
     at: 'web/ui/ScoreGauge.js',
     needle: 'fill.style.width',

@@ -100,7 +100,14 @@ test('P6 ★★1-d 전수 — 앉은 **416** 안에 글자가 같은 쌍 **0**',
 test('P7 ★★1-c 등재 — **아무도 「나」를 안 정했다**(선언을 호출로 안 센다)', () => {
   const m = posMeasure();
   assert.ok(m.scanned > 100, `훑은 제품 파일이 ${m.scanned} 뿐이다 — 이 0 이 얇다`);
-  assert.equal(m.callers.length, 0, `★\`judgePair\` 를 부르는 제품 코드가 생겼다 — ${m.callers.map((c) => `${c.file}:${c.line}`).join(' · ')}`);
+  /* ★★**2026-09-21 `0282` §3 — 「아무도 안 정했다」가 **끝났다**.**
+     궁합 면 뼈대가 `judgePair` 를 부르면서 제품이 **처음으로 「나」를 정했다**(첫 인자 = 화면의 주인).
+     판단은 `0248-self-is-a` A1 에 적혀 있다(나 = A · 07장 §1-b) — ⛔여기서 두 번 판정하지 않는다.
+     ⇒ 이 줄은 **개수와 자리**만 든다: 부르는 곳이 늘거나 옮겨 가면 **다시 운다**.
+     ⚠️`POSITION_NOTE`(1-c 등재)는 **그대로 살아 있다** — 그 등재가 묻는 것은 「자리 이름 둘이
+     **13장 전에** 뒤집힐 수 있나」이고, 그건 호출이 생겼다고 닫히지 않는다. */
+  assert.deepEqual(m.callers.map((c) => c.file), ['web/screens/v2-couple-steps.js'],
+    `★\`judgePair\` 를 부르는 제품 코드가 달라졌다 — ${m.callers.map((c) => `${c.file}:${c.line}`).join(' · ')}`);
   /* ★★**선언을 호출로 세면 0 을 잃는다** — 첫 판이 그랬다. 그 갈래가 **0 이 아니어야** 이 축이 산다. */
   assert.ok(m.declared.length > 0, '★선언 갈래가 0 — 그러면 「선언을 뺐다」가 공허하다');
   assert.equal(m.labels[0].value, '그 사람이 나에게');

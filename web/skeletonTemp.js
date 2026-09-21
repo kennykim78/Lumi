@@ -36,6 +36,75 @@ export const SKELETON_TEMPS = Object.freeze([
       + '지적은 맞지만 고치면 **디자인 왕복**이고 지금은 뼈대 단계다(`0280` §1-ⓒ)',
     retireWhen: '뼈대가 다 선 뒤 감독이 디자인에 **한 묶음**으로 보낸 회신이 오면 — ⛔그때까지 `L7` WARN 은 그대로 뜬다',
   }),
+
+  /* ── 궁합 면 뼈대(2026-09-21 · `0282` §3 · 규칙 `0278` §4) ─────────────────────
+     ★여섯 중 **셋은 글자가 없어서**(컴프·팩) · **셋은 규칙이 없어서**(장·엔진)다.
+     ⛔짓지 않았다 — 표지를 달고 여기서 센다. */
+  Object.freeze({
+    id: 'coupleChrome',
+    face: 'couple',
+    where: 'web/screens/v2-couple-steps.js 제목·걸음 넘김·시작 버튼',
+    what: '면 제목 · 「다음」 · 「시작」 자리에 **슬롯 이름 표지**(`[{coupleTitle}]` 꼴)를 둔다',
+    why: '컴프에도 팩에도 궁합 면의 **틀 글자**가 없다. `0277` §1 이 승인한 여섯은 **오늘 면** 것이고, '
+      + '없는 글자를 오늘 면에서 빌려 오면 그건 **내가 문구를 정하는 것**이다(⛔새 문구 0)',
+    retireWhen: '감독이 궁합 면 컴프 글자를 승인하면 — `0277` §1 이 오늘 면에 해 준 그 꼴로',
+  }),
+  Object.freeze({
+    id: 'coupleTarget',
+    face: 'couple',
+    where: 'web/screens/v2-couple-steps.js 상대 받는 칸',
+    what: '상대 생년월일 한 칸 + 버튼 하나로 잇는다(⛔저장된 사람 고르기·즉석 입력 갈래 0)',
+    why: '컴프가 **이 상호작용을 안 그렸다**. `0278` §4 가 「컴프가 안 적은 상호작용은 가장 단순한 '
+      + '한 가지로 잇고 임시로 센다」고 했다 — 모양을 지어내면 디자인 방향이 된다(§10-b 2)',
+    retireWhen: '감독이 궁합 면 진입(상대를 어떻게 고르나)을 컴프로 정하면',
+  }),
+  Object.freeze({
+    id: 'coupleFace',
+    face: 'couple',
+    where: 'web/screens/v2-couple-steps.js 걸음 ① 질문',
+    what: '면별 첫 질문(`{q_friend1}`·`{q_lover1}`·`{q_work1}`) 대신 **공용 `{q_couple1}`** 로 선다',
+    why: '09장 §1 은 「면은 파라미터」라 **첫 질문만** 면마다 다르다고 적었는데, 면을 **고르는 자리**가 '
+      + '컴프에 없다. 넷 중 하나를 내가 고르면 그것이 판단이 된다',
+    retireWhen: '감독이 면을 고르는 자리(또는 진입마다 면이 정해지는 규칙)를 정하면',
+  }),
+  Object.freeze({
+    id: 'attractBand',
+    face: 'couple',
+    where: 'web/screens/v2-couple-steps.js 걸음 ① 신호·해석',
+    what: '끌림 걸음의 `{signal}`·`{interp}` 를 **표지로 남긴다**(글자를 안 고른다)',
+    why: '★재료표에는 「궁합 끌림 × 밴드 5」가 있는데 **여는 층 `relation.natal.aToB` 에 밴드가 없다** — '
+      + '09장 §2-a 규약 5 가 `{attract}` 에 대해 그 어긋남을 이미 적었고(밴드가 선 판 0/1,000), '
+      + '같은 어긋남이 `{signal}`·`{interp}` 의 궁합 ① 칸에는 **아직 안 적혔다**',
+    retireWhen: '감독이 끌림 걸음의 밴드를 정하거나(무엇을 밴드로 쓰나) 그 열 다섯 칸을 접으면',
+  }),
+  Object.freeze({
+    id: 'flowBand',
+    face: 'couple',
+    where: 'web/screens/v2-couple-steps.js 걸음 ③ 흐름',
+    what: '흐름 걸음의 밴드를 `directional.bToA` 에서 집는다 — ⛔`current` 는 안 본다',
+    why: '09장 §1 이 흐름의 여는 층을 **둘**(`directional.bToA` + `current`)로 적었는데 **둘 다 밴드가 있고** '
+      + '어느 쪽인지 안 골랐다. 이해 걸음은 `07장 §4-1-2` 가 규칙을 박아 줬는데 흐름은 그 자리가 비어 있다',
+    retireWhen: '감독이 흐름 걸음의 밴드를 `bToA`·`current` 중 하나로 박으면(또는 둘을 어떻게 쓰는지 적으면)',
+  }),
+  Object.freeze({
+    id: 'coupleCards',
+    face: 'couple',
+    where: 'web/screens/v2-couple-steps.js 걸음 ②·③ 카드 자리',
+    what: '긴장·흐름의 카드 자리를 **표지로 남긴다**(카드를 안 뽑는다)',
+    why: '09장 §1 은 긴장·흐름을 카드 걸음(`pair-2` · 위치 aToB·bToA)으로 적었는데, 08장 못은 덱을 '
+      + '**「사람 id + 날」**로 늘어놓는다(`0282` §1-ⓐ) — 둘 사이의 판은 **누구 id 인가**가 없다',
+    retireWhen: '감독이 `pair-2` 덱의 시드(둘 중 누구 · 또는 쌍 id)를 08장에 박으면',
+  }),
+  Object.freeze({
+    id: 'coupleScore',
+    face: 'couple',
+    where: 'web/screens/v2-couple-steps.js 걸음 ④ 뒤 배지',
+    what: '`{score}` 배지를 **표지로 남긴다**',
+    why: '09장 §2 는 `{score}` 의 면을 **couple** 로 적고 출처를 **`today.favor.value` 밴드**로 적었다 — '
+      + '궁합 면에는 `today.favor` 가 **둘**(나·상대)이고 어느 쪽인지 없다. `{final}` 은 면이 today 라 '
+      + '궁합 걸음에 안 선다 ⇒ 배지가 **무엇 뒤에 붙는지**도 함께 빈다',
+    retireWhen: '감독이 궁합 면의 `{score}` 출처(누구의 favor · 어느 걸음 뒤)를 정하면',
+  }),
 ]);
 
 /** 면별 임시 수 — 완주 표 옆에 싣는다. */
