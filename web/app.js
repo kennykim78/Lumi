@@ -177,6 +177,8 @@ import {
   shareLinkDisplay,
 } from './shareClient.js';
 import { mountShareSheet, tierLabel } from './screens/share-sheet.js';
+/* ★걸음 B(`0275` ■2) — 문 뒤의 `#/v2/today`. ⛔v1 화면 어디서도 안 부른다. */
+import { renderV2TodaySteps } from './screens/v2-today-steps.js';
 
 /** 2~3초 폴링 주기(lumi-plan-v2 §1.2 B). */
 const POLL_INTERVAL_MS = 2500;
@@ -7424,6 +7426,28 @@ async function runOnboarding(root) {
 }
 
 /** 미정의 라우트. */
+/**
+ * ★걸음 B(`0275` ■2) — `#/v2/today` 의 진입점. ⛔링크 0(문 뒤).
+ *
+ * 하는 일은 셋뿐이다: **나**를 집고 · **오늘**을 집고 · 화면에 넘긴다.
+ * ⛔도구를 여기서 안 고른다 — `planStore.readPlan()` 이 **한 자리에서** 정한다(10장 §7-2).
+ * ⚠️생일이 없으면 `plan` 을 못 만든다(엔진이 `birth` 를 받는다) ⇒ 막다른 길 대신 **홈 링크**.
+ */
+function renderV2TodayStepsRoute() {
+  const birth = getSelfBirth();
+  if (!birth) {
+    const wrap = el('section', 'stack');
+    wrap.appendChild(screenHeader(t('v2steps.title')));
+    const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
+    home.setAttribute('href', '#/');
+    wrap.appendChild(home);
+    return wrap;
+  }
+  const rawHour = getSelfBirthHour();
+  const hour = typeof rawHour === 'number' ? rawHour : undefined;
+  return renderV2TodaySteps({ birth, hour }, todayStr());
+}
+
 function renderNotFound() {
   const wrap = el('section', 'stack');
   wrap.appendChild(screenHeader(t('error.notFound')));
@@ -7870,6 +7894,13 @@ function resolve(hash) {
       // R3: 13f(상대 대기)는 `?with=<표시명>` 을 **받도록 설계됐으나 ⛔미배선**이다 —
       //   `parseQuery` 가 `with` 를 안 만든다(보고 0039). 배선 = R3 착수 · `13g` 선행 필요.
       return () => renderRitual(q);
+    /* ★걸음 B(`0275` ■2) — **문 뒤의 라우트**. 링크가 **어디에도 없다**(탭바·홈·딥링크 0).
+     *   `#/v2/today` = `#/today` 의 걸음 ① + ②(컴프 `4a`·`4b~4d`). 걸음 ③(타로)·④(결론)가
+     *   아직 없어 반쪽 흐름이라 ⛔**v1 `#/today` 를 안 건드린다** — ①~④ 가 다 서는 회차에 한 번에 바꾼다.
+     *   ⇒ 두 껍질의 경계가 **이 한 줄**로 남는다(되돌리기 싸다). */
+    case 'v2':
+      if (seg[1] === 'today') return () => renderV2TodayStepsRoute();
+      return () => renderNotFound();
     case 'settings':
       return () => renderSettings();
     case 'legal':

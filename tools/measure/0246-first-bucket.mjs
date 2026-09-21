@@ -178,7 +178,10 @@ export function scoreProbe() {
  * ⚠️★**이 수가 `hits('_v2')` 라 주석도 센다**(실측: `web/v2Pack.js` 11 줄 중 대부분이 머리 주석).
  *   ⇒ **파일 집합**으로 보고 **줄 수로는 안 본다** — 줄 수는 주석을 고치면 움직인다.
  */
-export const V2_READERS = Object.freeze(['web/v2Pack.js']);
+export const V2_READERS = Object.freeze([
+  'web/screens/v2-today-steps.js',   // 걸음 B(`0275` ■2) — 문 뒤 `#/v2/today` 의 걸음 ①·② 화면
+  'web/v2Pack.js',                   // 걸음 C(`0273` ■1) — 팩 로더
+]);
 
 /**
  * ★**막힌 것 ②의 진짜 대상** — 제품이 `{understand}` 를 **그리는가**(`0273` ■1-④).

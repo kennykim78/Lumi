@@ -108,6 +108,10 @@
   "viewport": {
     "notice": "[VI-TODO] Dịch vụ được tối ưu cho di động"
   },
+  "v2steps": {
+    "title": "[VI-TODO] Hôm nay",
+    "packMissing": "[VI-TODO] Hiện chưa tải được"
+  },
   "situation": {
     "bored": "Đang chán",
     "bond": "Gắn kết",

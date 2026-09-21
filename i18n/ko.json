@@ -108,6 +108,10 @@
   "viewport": {
     "notice": "모바일에 최적화된 서비스예요"
   },
+  "v2steps": {
+    "title": "오늘",
+    "packMissing": "지금은 불러올 수 없어요"
+  },
   "situation": {
     "bored": "심심해요",
     "bond": "친목 다지기",

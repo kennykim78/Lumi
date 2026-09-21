@@ -1,0 +1,66 @@
+/**
+ * LUMI — 걸음 ①·② 가 쓰는 **팩 키 지도**(09장 §3 배치 · 판정 `0275` ■1)
+ *
+ * ★**한 줄**: 「어느 걸음·어느 도구에 어느 팩 키가 앉나」를 **한 곳**에 둔다.
+ *
+ * ⚠️★★**정본은 이 파일이 아니다 — 재료표(`material()` × `stepKeys()`)다**(09장 §3 꼬리).
+ *   ⛔그래서 이 지도는 **손으로 적되 자에게 대진다**: `web/v2StepKeys.test.js` 가 재료표에서
+ *   **다시 계산해** 이 지도와 대조한다(상수 ⑩ — 잠그려는 것 **바깥**의 값과 댄다).
+ *   ⇒ 재료표가 움직이면 **이 지도가 운다**. 제품은 `tools/` 를 수입할 수 없어서 이 꼴이 됐다.
+ *
+ * ★**09장 §3 배치**(감독이 `0275` 에서 박았다 · today 면):
+ *   · 걸음 ① = `{q1}`(today) · `{invite}` 는 **걸음을 더 세지 않고** ① 화면 안에서 넘어간다
+ *   · 걸음 ② = 도구가 `dice` 면 `{q2}`(today) · `pendulum`·`crystal`·`almanac` 이면
+ *     각각 `{q_pend}`·`{q_crystal}`·`{q_almanac}` 이 **`{q2}` 를 갈음**한다
+ *   · 걸음 ③ = `{q3}`(today) — ⛔이 회차 밖(타로)
+ *
+ * ⛔**board 면은 여기 없다** — `{q1..3}` 의 board 칸은 보드 면 걸음이라 이 배치 밖이다(09장 §3).
+ */
+
+/** 09장 §3 이 정본인 도구 넷 — 차례가 후보표 차례다(`engine/plan.js` `INSTRUMENTS` 와 같아야 한다). */
+export const STEP_INSTRUMENTS = Object.freeze(['dice', 'pendulum', 'crystal', 'almanac']);
+
+/** 걸음 ① — `{q1}` · today 면. */
+export const Q1_TODAY = 'step.q1-q2-q3.1';
+
+/** 걸음 ① — `{invite}` × 도구(① 화면 안에서 넘어간다 · 걸음 안 셈). */
+export const INVITE_BY_INSTRUMENT = Object.freeze({
+  dice: 'step.invite-instrument.1',
+  pendulum: 'step.invite-instrument.2',
+  crystal: 'step.invite-instrument.3',
+  almanac: 'step.invite-instrument.4',
+});
+
+/** 걸음 ② — `{instrument}` × 도구. */
+export const INSTRUMENT_BY_INSTRUMENT = Object.freeze({
+  dice: 'step.invite-instrument.5',
+  pendulum: 'step.invite-instrument.6',
+  crystal: 'step.invite-instrument.7',
+  almanac: 'step.invite-instrument.8',
+});
+
+/**
+ * 걸음 ② 질문 × 도구 — ★`dice` 만 `{q2}`(today) 이고 나머지 셋은 **갈음 슬롯**이다(09장 §3).
+ * ⚠️이 비대칭이 배치의 핵심이라 **한 칸에 적는다** — 갈래를 코드로 흩으면 다음 사람이 못 읽는다.
+ */
+export const STEP2_QUESTION_BY_INSTRUMENT = Object.freeze({
+  dice: 'step.q1-q2-q3.3',                          // {q2} · today
+  pendulum: 'step.q_pend-q_crystal-q_almanac.1',    // {q_pend} 가 {q2} 를 갈음
+  crystal: 'step.q_pend-q_crystal-q_almanac.2',     // {q_crystal}
+  almanac: 'step.q_pend-q_crystal-q_almanac.3',     // {q_almanac}
+});
+
+/**
+ * 한 도구의 걸음 ①·② 키를 모은다.
+ * ⛔모르는 도구는 **던진다**(`engine/plan.js` 와 같은 규율 — 폴백으로 덮으면 조용한 오답이 된다).
+ * @param {string} instrument `STEP_INSTRUMENTS` 중 하나
+ */
+export function stepKeysFor(instrument) {
+  if (!STEP_INSTRUMENTS.includes(instrument)) {
+    throw new TypeError(`v2StepKeys: unknown instrument '${instrument}'`);
+  }
+  return {
+    step1: { q: Q1_TODAY, invite: INVITE_BY_INSTRUMENT[instrument] },
+    step2: { instrument: INSTRUMENT_BY_INSTRUMENT[instrument], q: STEP2_QUESTION_BY_INSTRUMENT[instrument] },
+  };
+}

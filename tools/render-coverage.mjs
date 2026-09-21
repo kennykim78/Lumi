@@ -155,6 +155,16 @@ export function screenRoutes(root = ROOT) {
   return { appSrc: src };
 }
 
+/**
+ * ★면제 사유 — ⛔**목록만 늘리지 않는다**(사유가 없으면 그건 눈감기다).
+ * 키는 라우트 첫 마디, 값은 **왜 면제인가 + 언제 내리나**.
+ */
+export const EXEMPT_WHY = Object.freeze({
+  '': '홈 — 부팅 기본 경로라 링크가 없어도 도달한다',
+  v2: '걸음 B(`0275` ■2) — 걸음 ③·④ 가 없어 **문 뒤**에 세웠다(링크 0 이 사양). '
+    + '①~④ 가 다 서서 `#/today` 를 갈아 끼우는 회차에 **이 면제를 내린다**',
+});
+
 export function coverage(root = ROOT) {
   const routes = appRoutes(readFileSync(join(root, 'web/app.js'), 'utf8'));
   const { hit, scanned, health, dead } = harnessRoutes(root);
@@ -164,8 +174,12 @@ export function coverage(root = ROOT) {
   // 층 ④ — `ART_STATUS.impl` 이 `web/screens/*.js` 인 착지 화면이 **app.js 에서 import 되는가**.
   //   라우트를 직접 못 세므로 **「라우터 파일이 그 모듈을 아는가」**로 잰다(가장 가까운 관측 가능한 것).
   const { appSrc } = screenRoutes(root);
-  // 홈('')은 부팅 기본 경로라 링크가 없어도 도달한다 — **예외를 목록으로 적고 센다**.
-  const LINK_EXEMPT = [''];
+  /* 홈('')은 부팅 기본 경로라 링크가 없어도 도달한다 — **예외를 목록으로 적고 센다**.
+   * ★`v2`(`0275` ■2 · `#/v2/today`)는 ★**링크가 없는 것이 사양**이다 — 걸음 ③·④ 가 없어
+   *   반쪽 흐름이라 **문 뒤에** 세웠다(v1 `#/today` 무접촉). ①~④ 가 다 서는 회차에
+   *   `#/today` 를 갈아 끼우면서 ⛔**이 면제를 내린다**(그때 링크가 생긴다).
+   * ⚠️면제는 **눈감기가 아니라 등재**다 — 아래 `EXEMPT_WHY` 가 사유를 들고 시험이 개수를 찍는다. */
+  const LINK_EXEMPT = ['', 'v2'];
   const noEntry = routes.filter((r) => !LINK_EXEMPT.includes(r) && !(acc.get(r) > 0));
   return { routes, covered, uncovered, hit, scanned, health, dead, links: acc, noEntry, linkFiles: files, stripped,
     exempt: LINK_EXEMPT, appSrc };
@@ -178,7 +192,7 @@ if (isMain(import.meta.url)) {
     + ` · **도는 것 ${c.covered.length} · 안 도는 것 ${c.uncovered.length}**`);
   for (const d of c.dead) console.log(`  ⛔ ${d.file} — **돌 수 없다**(${d.why}) ⇒ 이 자의 라우트는 **안 센다**`);
   for (const r of c.uncovered) console.log(`  ⚑ #/${r} — 어느 상시 하네스도 안 돈다`);
-  console.log(`진입 링크(표 ㉑) — web/ ${c.linkFiles}파일(주석 안 참조 ${c.stripped}건 제외) · 면제 ${c.exempt.length}(홈)`
+  console.log(`진입 링크(표 ㉑) — web/ ${c.linkFiles}파일(주석 안 참조 ${c.stripped}건 제외) · 면제 ${c.exempt.length}(${c.exempt.map((r) => r === '' ? '홈' : `#/${r}`).join(' · ')})`
     + ` · **진입 0인 라우트 ${c.noEntry.length}**`);
   // ★형식 4항(지시 0022 조건 2) — 주석 제외 0 이면 WARN. `stripComments` 가 죽으면 0 을 찍는다
   //   (길이 보존 함정과 같은 자리) → 「거를 게 없음」과 구별되게.

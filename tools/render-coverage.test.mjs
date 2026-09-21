@@ -1,7 +1,7 @@
 /** 실렌더 대상 N — **커버리지가 조용히 주는 것**을 막는다. 뮤테이션은 단형 금지(실패 모드 ④). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { coverage, appRoutes, harnessRoutes, entryLinks, HARNESSES } from './render-coverage.mjs';
+import { coverage, appRoutes, harnessRoutes, entryLinks, HARNESSES, EXEMPT_WHY } from './render-coverage.mjs';
 import { assertCharClassAgnostic, CASE_COUNT } from './_path-fixtures.mjs';
 
 test('모든 라우트가 상시 하네스 경로에 있다(절대수)', () => {
@@ -32,6 +32,13 @@ test('뮤테이션 C — resolve() 를 못 찾으면 폴백하지 않고 터진�
 test('표 ㉑ — 모든 라우트에 진입 링크가 있다(홈만 면제 · 개수를 찍는다)', () => {
   const c = coverage();
   assert.deepEqual(c.noEntry, [], `라우트만 있고 **가는 코드가 0** — 사용자는 URL 을 쳐야 한다: ${c.noEntry}`);
+  /* ★★면제는 **눈감기가 아니라 등재**다(`0275` ■2) — 사유 없는 면제는 목록만 늘린 것이다.
+     ⛔다음 사람이 「여기 한 줄 더하면 초록」으로 쓰지 못하게 **사유를 강제**한다. */
+  for (const r of c.exempt) {
+    assert.ok(EXEMPT_WHY[r], `★면제 '${r || '(홈)'}' 에 사유가 없다 — \`EXEMPT_WHY\` 에 **왜 · 언제 내리나**를 적어라`);
+    assert.ok(EXEMPT_WHY[r].length > 20, `★면제 '${r || '(홈)'}' 의 사유가 너무 짧다`);
+  }
+  assert.equal(c.exempt.length, 2, `★면제 수가 ${c.exempt.length} — 늘렸으면 사유와 함께 이 수도 같이 고쳐라`);
   assert.ok(c.stripped > 0, '주석 안 참조를 하나도 안 걸렀다면 주석 제거가 죽은 것이다');
   console.log(`   대상 N = web/ ${c.linkFiles}파일 · 주석 안 참조 ${c.stripped}건 제외 · 진입 0 = 0`);
 });
