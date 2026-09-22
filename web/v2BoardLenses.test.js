@@ -12,7 +12,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { material, md09 } from '../tools/measure/0234-step-material.mjs';
+import { material } from '../tools/measure/0234-step-material.mjs';
+/* ★팩이 서 있는 판본(`0286-chapter-pin`) — ⛔지금 장을 쓰면 보드 렌즈 키가 **다섯 칸 당겨진다**. */
+import { CHAPTER09_BEFORE_0286 as PACK_CHAPTER } from '../tools/measure/0286-chapter-pin.mjs';
 import { keysOf } from '../tools/measure/0214-copy-budget.mjs';
 import { FAVOR_BANDS } from '../engine/yongshin.js';
 import {
@@ -38,8 +40,8 @@ const pair = (i, j, aToB, bToA, curA, curB, natalA = 0, natalB = 0) => ({
 });
 
 function fromMaterial() {
-  const table = material(400).table;
-  const keys = keysOf({ md: md09() }).filter((k) => k.startsWith('step.'));
+  const table = material(400, PACK_CHAPTER).table;
+  const keys = keysOf({ md: PACK_CHAPTER }).filter((k) => k.startsWith('step.'));
   assert.equal(table.length, keys.length, '★재료표와 키가 같은 장으로 편 것이 아니다');
   const rows = table.map((r, i) => ({ slot: String(r.slot), name: String(r.name), key: keys[i] }));
   return (slot, nameEnds) => {

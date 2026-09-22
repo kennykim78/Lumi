@@ -9,7 +9,9 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { material, md09 } from '../tools/measure/0234-step-material.mjs';
+import { material } from '../tools/measure/0234-step-material.mjs';
+/* ★팩이 서 있는 판본(머리 참조) — ⛔지금 장을 쓰면 **뜻이 바뀐 이름 96** 을 집는다. */
+import { CHAPTER09_BEFORE_0286 as PACK_CHAPTER } from '../tools/measure/0286-chapter-pin.mjs';
 import { keysOf } from '../tools/measure/0214-copy-budget.mjs';
 import { strictKeys } from '../tools/_strict-keys.mjs';
 import { FAVOR_BANDS } from '../engine/yongshin.js';
@@ -25,7 +27,15 @@ const STEP_NAME = Object.freeze({ attract: '끌림', tension: '긴장', flow: '�
 /**
  * 재료표에서 (슬롯, 이름 꼬리) → 팩 키 를 **다시 계산**한다. ⛔지도를 안 본다.
  *
- * ⚠️★★**키는 「지금 장」으로 편다** — 팩(`content/ko/_v2/step.json` · 229 칸)이 지금 장으로 생성됐다.
+ * ★★**판본은 「팩이 서 있는 장」이다**(2026-09-22 · `0286` · `tools/measure/0286-chapter-pin.mjs`).
+ *   `0286` 이 `{signal}`·`{interp}` 를 94 → 84 로 접자 그 식구의 **가운데 열 칸이 빠져** 뒤 이름이
+ *   한 칸씩 당겨졌다 — ★**같은 이름인데 뜻이 바뀐 키 96**(`.13` 이 「궁합 끌림」 → 「궁합 **긴장**」).
+ *   팩은 아직 **229 주소**에 서 있으므로, 그 짝은 **개정 직전 판**이다.
+ *   ⛔팩을 옮기지 않았다(글자 96 개 주소 변경 + 10 개 고아 = 내용 이전 · 목적 도구가 **거부**했다 ·
+ *   다른 자가 「⛔재생성하지 말고 적고 멈춰라」라고 처방했다) ⇒ **적고 멈췄다**(보고 `0287` `감독자리:`).
+ *   ★이 잠금이 지키는 것은 「**화면이 팩의 그 글자를 집나**」이고, 그 축은 팩 판본으로만 성립한다.
+ *
+ * ⚠️★**아래 주석은 옛 회차의 것이다**(판본을 섞지 말라는 그 규율은 그대로 참이다):
  *   ⛔`0238-order-copy.stepKeys()` 를 쓰면 안 된다: 그것은 **발주 번호를 지키려고 옛 장**
  *   (`0253` 이전 · `{attract}` 5 갈래 · 230)에 고정돼 있어서, 재료표(229)와 **자리로 짝지으면**
  *   `{attract}` 행 **뒤부터 한 칸씩** 어긋난다. 실제로 이 자가 처음엔 그걸 썼고
@@ -33,8 +43,8 @@ const STEP_NAME = Object.freeze({ attract: '끌림', tension: '긴장', flow: '�
  *   ⇒ ★**대조군이 두 판본을 섞으면 그건 대조가 아니다.**
  */
 function fromMaterial() {
-  const table = material(400).table;
-  const keys = keysOf({ md: md09() }).filter((k) => k.startsWith('step.'));
+  const table = material(400, PACK_CHAPTER).table;
+  const keys = keysOf({ md: PACK_CHAPTER }).filter((k) => k.startsWith('step.'));
   assert.equal(table.length, keys.length,
     `★재료표 ${table.length} 행 ↔ 키 ${keys.length} — 같은 장으로 편 것이 아니다(자리 짝이 깨진다)`);
   const rows = table.map((r, i) => ({ slot: String(r.slot), name: String(r.name), key: keys[i] }));

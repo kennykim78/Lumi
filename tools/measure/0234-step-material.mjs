@@ -348,7 +348,15 @@ export function branchesOf(row, ctx) {
     /* ⑨ `{signal}{interp}` — 걸음 여는 층의 밴드 갈래 합 47 × 슬롯 2 */
     case '{signal}{interp}': {
       const t = row.axis.match(/오늘 ①(\d+) ②(\d+) ④(\d+)/) || die('`{signal}{interp}` 오늘 문면을 못 읽었다');
-      const c = row.axis.match(/궁합 ①②③④ 각 \*\*(\d+)\*\*/) || die('`{signal}{interp}` 궁합 문면을 못 읽었다');
+      /* ★★**궁합은 걸음 **일부**만 선다**(2026-09-22 · `0286` §1-ⓐ · 09장 §2 46행 개정).
+         앞 판은 `궁합 ①②③④ 각 **5**` 였고 이제 `궁합 **②③④** 각 **5**` 다 — ★**①끌림은 0**
+         (여는 층 `natal.aToB` 에 밴드가 없다 · 규약 5 꼬리). ⇒ ⛔넷을 세지 않고 **문면이 든 걸음만** 센다.
+         ⚠️이 자는 개정 직후 **던졌다**(「궁합 문면을 못 읽었다」) — 「모르면 터진다」가 제 일을 했다. */
+      /* ⚠️★**두 판본을 다 읽는다** — 이 저장소는 **옛 장을 고정해 두고** 쓴다
+         (`0253-chapter-pin` · `fixtures/0253-chapter09-before.md`). 옛 문면은 별표가 없다
+         (`궁합 ①②③④ 각 **5**`) ⇒ 별표를 **선택**으로 둔다. ⛔둘 중 하나만 읽으면 다른 판이 조용히 던진다. */
+      const c = row.axis.match(/궁합 \*{0,2}([①②③④]+)\*{0,2} 각 \*\*(\d+)\*\*/)
+        || die('`{signal}{interp}` 궁합 문면을 못 읽었다');
       const b = row.axis.match(/보드 (\d+)렌즈 각 \*\*(\d+)\*\*/) || die('`{signal}{interp}` 보드 문면을 못 읽었다');
       const todaySteps = [
         { mark: '①', n: Number(t[1]), vals: V.strength, path: 'judgment.strength.band' },
@@ -363,8 +371,14 @@ export function branchesOf(row, ctx) {
         const fr = todayFrameFor(frames, names, s.mark);
         for (const v of s.vals) parts.push({ face: 'today', step: fr.step, name: `오늘 ${s.mark} · ${v}`, opens: [T(s.path, v)] });
       }
-      for (const st of coupleSteps) {
-        if (V.relation.length !== Number(c[1])) die(`관계 밴드가 ${c[1]} 이 아니다 — ${V.relation.length}`);
+      /* 걸음 표(①②③④) → §1 궁합 행의 자리. ⛔이름으로 안 찾는다(장이 이름을 바꿔도 자리는 차례다). */
+      const MARK_AT = { '①': 0, '②': 1, '③': 2, '④': 3 };
+      const standing = [...c[1]].map((mark) => {
+        const idx = MARK_AT[mark];
+        return coupleSteps[idx] || die(`궁합 걸음 ${mark} 이 §1 에 없다`);
+      });
+      for (const st of standing) {
+        if (V.relation.length !== Number(c[2])) die(`관계 밴드가 ${c[2]} 이 아니다 — ${V.relation.length}`);
         for (const v of V.relation) {
           parts.push({ face: 'couple', step: st.step, name: `궁합 ${st.step} · ${v}`,
             opens: [T('relation.*.band', v), `여는 층 ${st.layer}`] });

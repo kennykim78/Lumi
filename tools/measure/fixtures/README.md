@@ -11,6 +11,7 @@
 | `0246-probe.fixture.txt` | `tools/measure/0246-first-bucket.mjs`(`PROBE_FIXTURE`) | `hits()` grep 의 **알려진 양성 한 줄**. ⛔제품 생존이 아니라 **자가 볼 수 있는가**를 잰다 | **손** | `0246-first-bucket.test.mjs` `B4` — 파일·양성 줄이 사라지면 운다(뮤테이션으로 쟀다 · `0267` 2-① 재확인) |
 | `0248-judgepair-caller.fixture.txt` | `tools/measure/0248-self-is-a.mjs`(`FIXTURE`) | `judgePair` **호출을 세는 자**가 실제로 무는지 보이는 합성 표본(제품 코드 아님 · 주석 한 줄은 **음성**) | **손** | `0248-self-is-a.test.mjs` — 아래 「잠금 확인」 참조 |
 | ⚠️`0253-chapter09-before.md` | `tools/measure/0253-chapter-pin.mjs`(`fixture`) | 09장 **개정 전 스냅샷** — 장이 움직였는지 대는 기준값 | **손**(장에서 떠 온 사본) | `0253-chapter-pin` 의 핀 — 아래 「잠금 확인」 참조 |
+| ⚠️`0286-chapter09-before.md` | `tools/measure/0286-chapter-pin.mjs`(`fixture`) | ★**팩이 서 있는 09장**(`0286` 개정 **직전** · 걸음 키 **229**) — `{signal}`·`{interp}` 가 94 → 84 로 접히자 그 식구의 **가운데 열 칸이 빠져** 뒤 이름이 당겨졌다(**뜻이 바뀐 키 96** · 고아 **10**). 팩은 아직 옛 주소이므로 **화면 키 잠금의 짝은 이 판본**이다 | **손**(장에서 떠 온 사본 · `2efde08`) | `0286-chapter-pin.verify()` + 화면 키 지도 잠금 다섯(`v2StepKeys`·`v2TodaySteps`·`v2CoupleKeys`·`v2CuriousSteps`·`v2BoardLenses`) |
 
 ⚠️★**`0253-chapter09-before.md` 는 `.md` 지만 고정 입력이다.**
 `0265` 2 의 실측이 이 한 줄 때문에 틀렸다 — 「`.md` 는 문서」로 걸러서 **고정 입력 하나를 통째로 못 봤다.**

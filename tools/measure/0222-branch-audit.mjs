@@ -125,8 +125,11 @@ export const PART_OVERRIDE = Object.freeze({
     { name: '오늘 ① 세기', declared: 4, how: 'arity', path: 'judgment.strength.band' },
     { name: '오늘 ② 오늘 기운', declared: 5, how: 'arity', path: 'today.favor.band' },
     { name: '오늘 ④ 합류', declared: 3, how: 'arity', path: 'final.agree' },
-    // ★궁합 네 걸음이 각각 관계 밴드를 연다 — 장이 「각 **5**」로 고쳤다(옛 「각 3」).
-    { name: '궁합 ①②③④(각 5)', declared: 20, how: 'relationBands', per: 1, times: 4 },
+    /* ★궁합 걸음이 관계 밴드를 연다 — 장이 「각 **5**」로 고쳤다(옛 「각 3」).
+       ★★**넷 → 셋**(2026-09-22 · `0286` §1-ⓐ · 09장 §2 46행): **①끌림은 0** 이다 —
+       여는 층 `natal.aToB` 에 밴드가 **없기** 때문이다(규약 5 꼬리) ⇒ 20 → **15**.
+       ⚠️이 부분 선언이 안 따라오면 자가 「부분 합 94 vs 칸 84」로 **던진다**(그렇게 잡혔다). */
+    { name: '궁합 ②③④(각 5)', declared: 15, how: 'relationBands', per: 1, times: 3 },
     {
       name: '보드 3렌즈(각 5)', declared: 15, how: 'no', cls: UNMEASURABLE.OUTSIDE,
       why: '보드 순위는 §4 규칙 소관 — 트레이스에 `board` 층이 없다',
