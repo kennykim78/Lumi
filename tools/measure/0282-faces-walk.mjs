@@ -43,7 +43,7 @@ const MIME = {
  * 캡처가 앉는 자리 — ★**회차마다 옮긴다**(앞 회차 판을 덮으면 대조군이 사라진다).
  * ⚠️`0284` 회차 판은 `_workspace/0284/screens/` 에 그대로 있다.
  */
-export const CAPTURE_DIR = '_workspace/0286/screens';
+export const CAPTURE_DIR = '_workspace/0288/screens';
 
 /** ★표본 입력은 **고정**이다(⛔무작위 0) — 같은 입력이면 같은 경로다(결정론). */
 export const SELF = Object.freeze({ birth: '1990-05-17', hour: 10, when: '2026-01-02' });
@@ -171,27 +171,26 @@ async function walkReport(page) {
 export const BOARD_SAMPLES = Object.freeze([
   Object.freeze({
     label: null, members: OTHERS,
-    expect: '1위 쌍 있음 · 차 0 이라 렌즈 ② 안 섬(규칙대로 안 선다)',
-    pairNone: false, role: false,
+    expect: '1위 쌍 (1,2)는 남들끼리 · ★렌즈 ② 는 **내가 낀 쌍 (0,1)** 로 선다(`0288` 개정이 보이는 판)',
+    pairNone: false, role: true,
   }),
   Object.freeze({
     label: '후보 0', members: Object.freeze(['1970-03-08', '1974-06-21']),
-    expect: '렌즈 ① 이 「없다」를 말한다(§4 꼬리 · 그 날 신호·해석은 안 선다)',
-    pairNone: true, role: false,
+    expect: '렌즈 ① 이 「없다」를 말한다(신호·해석은 안 선다) · ★그래도 렌즈 ② 는 **선다**(`0288`)',
+    pairNone: true, role: true,
   }),
   Object.freeze({
-    label: '렌즈 ② 섬', members: Object.freeze(['1970-01-11', '1972-01-11']),
-    expect: '1위 쌍 (0,2) · 차 ≠ 0 ⇒ 역할 문장이 선다',
+    label: '1위가 곧 내 쌍', members: Object.freeze(['1970-01-11', '1972-01-11']),
+    expect: '1위 쌍 (0,2) 가 **나를 포함**한다 ⇒ 두 규칙이 같은 쌍을 고른다(옛 규칙과 안 갈리는 판)',
     pairNone: false, role: true,
   }),
-  /* ★★**감독자리 — 규칙과 글자가 어긋나는 판**(2026-09-22 · `0286` 실측 · ⛔고치지 않았다).
-     09장 §4 는 역할을 「**1위 쌍**의 `sign(aToB−bToA)` · A = 입력 순 앞자리」로 적었는데,
-     팩 글자는 **「이 사이에서는 *내가* 주는 쪽이에요.」** 로 **주어가 나**다.
-     ⇒ 1위 쌍에 **내가 없으면** 화면이 **남의 쌍을 두고 내 역할을 말한다**. 이 표본이 그 판이다. */
+  /* ★★**앞 회차에 감독자리로 올린 그 판**(`0287 §A-4ⓒ`) — 1위 쌍이 **남들끼리**인데 글자는 「내가」였다.
+     `0288` 이 09장 §4 를 고쳐 쌍을 **「내가 낀 쌍」**으로 바꿨다 ⇒ 이 판에서 내 쌍은 (0,1) 이고
+     그 두 방향 **차가 0** 이라 ★**역할 문장이 규칙대로 안 선다**. ⇒ 남의 쌍을 두고 말하던 것이 **사라졌다**. */
   Object.freeze({
-    label: '남의 쌍인데 「내가」', members: Object.freeze(['1970-01-11', '1970-03-08']),
-    expect: '★1위 쌍 (1,2) — **나는 그 쌍에 없다**. 그런데 역할 글자의 주어는 「나」다(감독자리)',
-    pairNone: false, role: true,
+    label: '남의 쌍이 1위', members: Object.freeze(['1970-01-11', '1970-03-08']),
+    expect: '★1위는 (1,2) 지만 **내 쌍 (0,1) 의 차가 0** ⇒ 역할이 안 선다(⛔남의 쌍으로 말하지 않는다)',
+    pairNone: false, role: false,
   }),
 ]);
 
@@ -288,7 +287,7 @@ export async function facesWalk() {
         const dir = join(ROOT, CAPTURE_DIR);
         mkdirSync(dir, { recursive: true });
         /* ★표본마다 **다른 파일 이름** — 같은 이름에 덮어쓰면 가장자리 판이 사라진다. */
-        const SLUG = { '후보 0': '-pairnone', '렌즈 ② 섬': '-role', '남의 쌍인데 「내가」': '-role-not-me' };
+        const SLUG = { '후보 0': '-pairnone', '1위가 곧 내 쌍': '-role', '남의 쌍이 1위': '-role-not-me' };
         const slug = f.path ? '-path' : (f.sample ? SLUG[f.sample] : '');
         await page.screenshot({
           path: join(dir, `${f.face}${slug}.png`),
@@ -337,6 +336,6 @@ if (isMain(import.meta.url)) {
   console.log('  ⚠️저장소 주입 0 — 생일 **타이핑** · 생시 **고르기** · 버튼 **클릭**뿐이다.');
   console.log('  ⚠️대신 해 준 것: **시계 고정**(표본의 날) · 전송은 로컬 서버. ⛔앱 상태는 안 건드렸다.');
   console.log('  ⚠️안 본 것: **흔들림**(한 판씩만 걷는다) · CSS 픽셀.');
-  console.log(`  캡처: \`${CAPTURE_DIR}/<면>.png\`(끝 화면 한 장 · 리포트는 전체 · 무추적 · 보드는 **표본 셋**).`);
+  console.log(`  캡처: \`${CAPTURE_DIR}/<면>.png\`(끝 화면 한 장 · 리포트는 전체 · 무추적 · 보드는 **표본 넷**).`);
   process.exit(rows.every((r) => r.stop === null) ? 0 : 1);
 }

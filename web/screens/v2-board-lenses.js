@@ -20,7 +20,7 @@ import { loadV2Pack } from '../v2Pack.js';
 import { judgePair } from '../../engine/judge.js';
 import { digitsToISO } from '../ui/birthField.js';
 import {
-  BOARD_LENSES, Q_BOARD, BOARD_PAIR, BOARD_ROLE, BOARD_WATCH, topPair, roleOf, watchPairs,
+  BOARD_LENSES, Q_BOARD, BOARD_PAIR, BOARD_ROLE, BOARD_WATCH, topPair, myPair, roleOf, watchPairs,
   BOARD_PACK, BOARD_PAIR_NONE,
 } from '../v2BoardKeys.js';
 import { SKELETON_ATTR, STEP_ATTR, line, mark } from './v2-skeleton-bits.js';
@@ -72,8 +72,12 @@ export function boardLensTexts(pack, pairs, boardPack = null) {
   };
 
   const top = topPair(pairs);
-  /* ★역할은 **렌즈 ① 이 고른 그 쌍**에서 난다(09장 §4 꼬리 · `0284`) — 쌍을 가로지르는 합이 아니다. */
-  const role = roleOf(top.pair);
+  /* ★★역할은 **「내가 낀 쌍」**에서 난다(2026-09-22 · 09장 §4 개정 · `0288 §1-ⓒ`) —
+     ⚠️앞 판은 **1위 쌍**이었고, 그 쌍이 **남들끼리**인 날 화면이 「**내가** 주는 쪽」이라고 말했다.
+     ⇒ 글자의 주어가 나이므로 쌍도 나여야 한다 · 1위 쌍이 나를 포함하면 **같은 쌍**이다.
+     ⛔「둘 다 0 이상」 조건은 여기 없다 — 역할은 순위가 아니다(후보 0 인 날에도 선다). */
+  const mine = myPair(pairs);
+  const role = roleOf(mine.pair);
   const watch = watchPairs(pairs);
 
   return BOARD_LENSES.map((lens, idx) => {
@@ -92,11 +96,13 @@ export function boardLensTexts(pack, pairs, boardPack = null) {
       return row;
     }
     if (lens === 'role') {
-      /* ★**장이 답한 둘**(09장 §4 꼬리 · `0284`): **차가 정확히 0 이면 문장이 서지 않는다** ·
-         **1위 쌍이 없으면 이 렌즈도 없다**. ⇒ 임시가 아니라 **규칙대로 안 서는 것**이다. */
-      if (!role.role) { row.standsNot = top.pair ? 'zeroDifference' : 'noTopPair'; return row; }
+      /* ★**장이 답한 둘**(09장 §4 꼬리): **차가 정확히 0 이면 문장이 서지 않는다** ·
+         **내가 낀 쌍이 없으면**(n = 1) 그건 보드가 아니다. ⇒ 임시가 아니라 **규칙대로 안 서는 것**이다.
+         ⚠️★`noTopPair` 는 이제 **안 난다**(후보 0 이어도 내가 낀 쌍은 있다 · `0288`). */
+      if (!role.role) { row.standsNot = mine.pair ? 'zeroDifference' : 'noPairWithMe'; return row; }
       row.body = pick(BOARD_ROLE[role.role]);
       row.role = role.role;
+      row.pair = [mine.pair.i, mine.pair.j];
       return row;
     }
     /* ★「없으면 **「없다」를 말한다**」 — 빈 자리를 말로 채우는 것이 09장 §4 의 규칙이다. */

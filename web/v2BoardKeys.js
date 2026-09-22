@@ -56,10 +56,14 @@ function byBand(start) {
   return Object.freeze(out);
 }
 
+/* ★★**자리가 당겨졌다**(2026-09-22 · `0288` 마이그레이션 · ⛔글자는 그대로):
+   09장이 궁합 ① 끌림의 `{signal}` 다섯 · `{interp}` 다섯을 내리자 같은 식구의 뒤 자리가 밀려 왔다.
+   `{signal}` 33·38·43 → **28·33·38**(앞에서 다섯이 빠졌다) ·
+   `{interp}` 80·85·90 → **70·75·80**(앞에서 열이 빠졌다 — 신호 쪽 다섯 + 해석 쪽 다섯). */
 /** 렌즈 × 밴드 → `{signal}`(재료표 「보드 렌즈 1·2·3」 차례). */
-export const BOARD_SIGNAL = Object.freeze({ pair: byBand(33), role: byBand(38), watch: byBand(43) });
+export const BOARD_SIGNAL = Object.freeze({ pair: byBand(28), role: byBand(33), watch: byBand(38) });
 /** 렌즈 × 밴드 → `{interp}`. */
-export const BOARD_INTERP = Object.freeze({ pair: byBand(80), role: byBand(85), watch: byBand(90) });
+export const BOARD_INTERP = Object.freeze({ pair: byBand(70), role: byBand(75), watch: byBand(80) });
 
 /* ══ 09장 §4 순위 규칙 — ⛔값으로 적힌 그대로 옮긴다(난수 0 · 결정론) ═════════ */
 
@@ -78,16 +82,44 @@ export function topPair(pairs) {
     return d.aToB && d.bToA && d.aToB.value >= 0 && d.bToA.value >= 0;
   });
   if (ok.length === 0) return { pair: null, why: 'no pair has both directions at or above zero (09 §4 is silent)' };
+  return { pair: bestOf(ok), why: 'max current sum, then natal sum, then input order' };
+}
+
+/**
+ * ★**같은 잣대**(09장 §4) — `current` 합 최대 · 동점이면 `natal` 합 · 그래도 동점이면 **입력 순**.
+ * ⛔정렬로 뒤집지 않는다 — **앞에서부터** 이기는 것만 갈아 끼우면 「동점이면 입력 순」이 공짜로 선다.
+ * ★렌즈 ①·② 가 **이 한 자리**를 같이 쓴다(잣대를 두 벌로 적으면 조용히 갈린다).
+ */
+function bestOf(cands) {
   const currentSum = (p) => sumOf(p.relation.current.a) + sumOf(p.relation.current.b);
   const natalSum = (p) => (p.relation.natal.aToB ? p.relation.natal.aToB.count : 0)
     + (p.relation.natal.bToA ? p.relation.natal.bToA.count : 0);
-  /* ⛔정렬로 뒤집지 않는다 — **앞에서부터** 이기는 것만 갈아 끼우면 「동점이면 입력 순」이 공짜로 선다. */
-  let best = ok[0];
-  for (const p of ok.slice(1)) {
+  let best = cands[0];
+  for (const p of cands.slice(1)) {
     const c = currentSum(p) - currentSum(best);
     if (c > 0 || (c === 0 && natalSum(p) > natalSum(best))) best = p;
   }
-  return { pair: best, why: 'max current sum, then natal sum, then input order' };
+  return best;
+}
+
+/**
+ * ★★**렌즈 ② 가 보는 쌍 — 「내가 낀 쌍」**(2026-09-22 · 09장 §4 개정 · `0288 §1-ⓒ` · `0287 §A-4ⓒ`).
+ *
+ * ⚠️★**왜 바뀌었나**(실측이 시켰다): 앞 판은 **1위 쌍**에서 역할을 골랐다. 그런데 1위 쌍이
+ *   **남들끼리**인 판에서 화면이 「**내가** 주는 쪽」이라고 말했다 — 글자의 주어는 **나**인데
+ *   쌍에 내가 없었다. ⇒ 「이 사람의 역할」은 **내 역할**이므로 쌍도 **내가 낀 쌍**이어야 한다.
+ *
+ * > 내가 낀 쌍 가운데 **렌즈 ① 과 같은 잣대**로 고른다.
+ * > ⛔「둘 다 0 이상」 조건은 **없다** — 역할은 순위가 아니다 ⇒ **후보 0 인 날에도 렌즈 ② 는 선다**.
+ *
+ * @param {Array<{i:number, j:number, relation:object}>} pairs
+ * @param {number} me 나의 자리(입력 순 0)
+ * @returns {{pair:object|null, why:string}} 내가 낀 쌍이 없으면(n=1) `null` — 그건 보드가 아니다
+ */
+export function myPair(pairs, me = 0) {
+  const mine = pairs.filter((p) => p.i === me || p.j === me);
+  if (mine.length === 0) return { pair: null, why: 'no pair contains me (n = 1 is not a board)' };
+  return { pair: bestOf(mine), why: 'my pairs only; then the lens ① yardstick (no non-negative filter)' };
 }
 
 function sumOf(favor) { return favor ? favor.value : 0; }
@@ -98,18 +130,22 @@ function sumOf(favor) { return favor ? favor.value : 0; }
  * 앞 판은 장의 첫 문장대로 **「낀 쌍들의 합」**(쌍을 가로지르는 합)이었다. 그런데 팩 글자는
  * 「**이 사이**에서는 내가 주는/받는 쪽이에요」로 **한 쌍**을 말한다 ⇒ ★**글자가 맞고 규칙이 좁혀졌다.**
  *
- * > 역할 = **렌즈 ① 이 고른 그 쌍**에서 `sign(directional.aToB.value − directional.bToA.value)`
+ * > 역할 = **그 쌍**에서 `sign(directional.aToB.value − directional.bToA.value)`
  * >   **+ → 주는 쪽 · − → 받는 쪽** · A = **입력 순 앞자리**.
  *
+ * ★★**어느 쌍인가가 또 한 번 좁혀졌다**(2026-09-22 · 09장 §4 개정 · `0288`): **1위 쌍이 아니라
+ *   「내가 낀 쌍」**(`myPair`)이다 — 1위 쌍이 남들끼리인 판에서 글자가 「내가」라고 말했기 때문이다.
+ *   ⇒ 이 함수는 **쌍을 받는다**(고르는 것은 부르는 쪽) · 후보 0 인 날에도 **선다**.
+ *
  * ⚠️★**정확히 0 이면 역할 문장이 서지 않는다**(⛔한쪽으로 기울이지 않는다 · 규약 7) ·
- *   ★**1위 쌍이 없으면 렌즈 ② 도 없다**(고를 쌍이 없으므로).
+ *   ★**내가 낀 쌍이 없으면**(n = 1) 그건 보드가 아니다.
  * ⛔쌍을 가로지르는 합은 **쓰지 않는다**(등재만 — 다시 쓰려면 글자부터).
  *
- * @param {{relation:object}|null} pair 렌즈 ① 이 고른 쌍
+ * @param {{relation:object}|null} pair 렌즈 ② 가 고른 쌍(`myPair`)
  * @returns {{role:'give'|'receive'|null, value:number|null}}
  */
 export function roleOf(pair) {
-  if (!pair) return { role: null, value: null };     // 1위 쌍이 없다 ⇒ 렌즈 ② 도 없다
+  if (!pair) return { role: null, value: null };     // 고를 쌍이 없다(n = 1) ⇒ 보드가 아니다
   const d = pair.relation.directional;
   if (!d.aToB || !d.bToA) return { role: null, value: null };
   const value = d.aToB.value - d.bToA.value;

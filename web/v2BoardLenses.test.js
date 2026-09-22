@@ -13,13 +13,13 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { material } from '../tools/measure/0234-step-material.mjs';
-/* ★팩이 서 있는 판본(`0286-chapter-pin`) — ⛔지금 장을 쓰면 보드 렌즈 키가 **다섯 칸 당겨진다**. */
-import { CHAPTER09_BEFORE_0286 as PACK_CHAPTER } from '../tools/measure/0286-chapter-pin.mjs';
+/* ★★**박아 둔 판본을 내렸다**(2026-09-22 · `0288` ③) — 팩이 **지금 장의 주소**로 옮겨 왔다
+   (보드 렌즈 키가 실제로 다섯·열 칸 당겨졌고, 화면이 집는 **글자는 전후 바이트 동일**이다). */
 import { keysOf } from '../tools/measure/0214-copy-budget.mjs';
 import { FAVOR_BANDS } from '../engine/yongshin.js';
 import {
   BOARD_LENSES, BOARD_BANDS, Q_BOARD, BOARD_PAIR, BOARD_ROLE, BOARD_WATCH,
-  BOARD_SIGNAL, BOARD_INTERP, topPair, roleOf, watchPairs,
+  BOARD_SIGNAL, BOARD_INTERP, topPair, myPair, roleOf, watchPairs,
   BOARD_PACK, BOARD_PAIR_NONE,
 } from './v2BoardKeys.js';
 import { boardLensTexts, allPairs } from './screens/v2-board-lenses.js';
@@ -45,8 +45,8 @@ const pair = (i, j, aToB, bToA, curA, curB, natalA = 0, natalB = 0) => ({
 });
 
 function fromMaterial() {
-  const table = material(400, PACK_CHAPTER).table;
-  const keys = keysOf({ md: PACK_CHAPTER }).filter((k) => k.startsWith('step.'));
+  const table = material(400).table;
+  const keys = keysOf().filter((k) => k.startsWith('step.'));
   assert.equal(table.length, keys.length, '★재료표와 키가 같은 장으로 편 것이 아니다');
   const rows = table.map((r, i) => ({ slot: String(r.slot), name: String(r.name), key: keys[i] }));
   return (slot, nameEnds) => {
@@ -111,12 +111,34 @@ test('D4 ★★역할은 **렌즈 ① 이 고른 그 쌍**에서 난다 — `sig
   assert.deepEqual(roleOf(pair(0, 1, 1, 5, 0, 0)), { role: 'receive', value: -4 });
   /* ⛔차가 **정확히 0** 이면 문장이 서지 않는다(팩 갈래가 둘뿐이라 자리가 없다 · 규약 7). */
   assert.deepEqual(roleOf(pair(0, 1, 2, 2, 0, 0)), { role: null, value: 0 });
-  /* ★1위 쌍이 없으면 이 렌즈도 없다 — 고를 쌍이 없다. */
+  /* ★고를 쌍이 없으면(n = 1) 이 렌즈도 없다. */
   assert.deepEqual(roleOf(null), { role: null, value: null });
   /* ★★**가로지르는 합과 다른 답이 나오는 판**으로 둘을 가른다 — 안 그러면 규칙을 바꾼 것이 안 보인다.
      0 번의 낀 쌍 합은 +3 −1 = **+2(주는 쪽)** 인데, 1위 쌍 하나만 보면 **−1(받는 쪽)** 이다. */
   const topOnly = pair(0, 2, -1, 0, 0, 0);
   assert.equal(roleOf(topOnly).role, 'receive', '★한 쌍 규칙이 아니다 — 합으로 돌아갔다');
+});
+
+test('D4-b ★★렌즈 ② 의 쌍은 **「내가 낀 쌍」**이다 — 1위 쌍이 남들끼리여도 주어가 나다(09장 §4 · `0288`)', () => {
+  /* ★★**이 자가 막는 것**: 화면이 「**내가** 주는 쪽」이라고 말하면서 **내가 없는 쌍**을 가리키는 것.
+     ⇒ 대조군은 **손으로 짠 쌍**이다(엔진 0) — 1위 쌍과 내 쌍이 **갈리는 판**을 만든다. */
+  const pairs = [
+    pair(0, 1, 3, 1, 0, 0),      // 나(0)가 낀 쌍 — current 합 0
+    pair(0, 2, 1, 2, 1, 0),      // 나(0)가 낀 쌍 — current 합 1 ⇒ 내 쌍은 이것
+    pair(1, 2, 4, 4, 5, 5),      // 남들끼리 — current 합 10 ⇒ 1위 쌍은 이것
+  ];
+  assert.deepEqual([topPair(pairs).pair.i, topPair(pairs).pair.j], [1, 2], '★픽스처가 어긋났다 — 1위가 남들 쌍이 아니다');
+  const mine = myPair(pairs).pair;
+  assert.deepEqual([mine.i, mine.j], [0, 2], '★내가 낀 쌍을 안 골랐다');
+  assert.equal(roleOf(mine).role, 'receive', '★내 쌍의 방향 차가 아니다');
+  /* ⛔1위 쌍으로 고르면 **다른 답**이 난다 — 그래야 이 잠금이 규칙 변경을 실제로 든다. */
+  assert.equal(roleOf(topPair(pairs).pair).role, null, '★대조가 죽었다 — 두 규칙이 같은 답을 낸다');
+  /* ★「둘 다 0 이상」 조건은 **없다** — 내가 낀 쌍이 음수여도 고른다(역할은 순위가 아니다). */
+  const allNegative = [pair(0, 1, -1, -3, 0, 0)];
+  assert.equal(topPair(allNegative).pair, null, '★픽스처가 어긋났다 — 후보 0 이 아니다');
+  assert.equal(myPair(allNegative).pair, allNegative[0], '★후보 0 인데 내 쌍을 못 고른다');
+  /* ★나를 안 낀 쌍뿐이면(n = 1 은 보드가 아니다) `null` — ⛔남의 쌍으로 때우지 않는다. */
+  assert.equal(myPair([pair(1, 2, 3, 1, 0, 0)]).pair, null, '★남의 쌍을 내 쌍이라고 한다');
 });
 
 test('D5 ★★주의할 조합은 **둘 다 음수**인 쌍 · 없으면 「없다」를 말한다(09장 §4)', () => {
@@ -146,14 +168,15 @@ test('D7 ★★가장자리 둘이 **다 규칙이 됐다** — 후보 0 은 「
   /* ⓐ ★★**후보 0 인 날의 렌즈 ①**(2026-09-22 · 09장 §4 꼬리 · `0286` §1-ⓒ · 감독 승인 문구):
      앞 판은 표지(`boardRules`)였고 이제 **「없다」를 말한다** ⇒ 임시가 내려갔다.
      ⛔글자는 **팩에서** 온다(바이트 동일 — `D10`). */
-  const none = boardLensTexts(PACK, [pair(0, 1, -1, -1, 0, 0)], BOARD_PACK_JSON);
+  const none = boardLensTexts(PACK, [pair(0, 1, -1, -3, 0, 0)], BOARD_PACK_JSON);
   assert.equal(none[0].body, BOARD_PACK_JSON[BOARD_PAIR_NONE], '★후보 0 인데 「없다」를 안 말한다');
   assert.equal(none[0].pairNone, true);
   assert.equal(none[0].unruled, null, '★규칙이 된 자리를 임시로 셌다');
-  /* ★그때는 렌즈 ② 도 **없다**(09장 §4 꼬리) — 고를 쌍이 없으므로. */
-  assert.equal(none[1].body, null, '★1위 쌍이 없는데 역할이 섰다');
-  assert.equal(none[1].unruled, null, '★규칙대로 안 서는 것을 임시로 셌다');
-  assert.equal(none[1].standsNot, 'noTopPair');
+  /* ★★**그런데 렌즈 ② 는 선다**(2026-09-22 · 09장 §4 개정 · `0288`) — 쌍이 「내가 낀 쌍」이라
+     **후보가 0 이어도 고를 쌍이 있다**. ⚠️앞 회차의 기대(`noTopPair`)는 이제 **틀린 기대**다. */
+  assert.equal(none[1].body, PACK[BOARD_ROLE.give], '★후보 0 인데 역할이 안 선다');
+  assert.deepEqual(none[1].pair, [0, 1], '★역할이 가리키는 쌍이 내 쌍이 아니다');
+  assert.equal(none[1].standsNot, null, '★서는데 안 선다고 적었다');
   /* ⓑ ★**규칙대로 안 서는 자리** — 1위 쌍의 두 방향 차가 정확히 0(`0284` §1-ⓖ). */
   const zero = boardLensTexts(PACK, [pair(0, 1, 2, 2, 3, 3), pair(0, 2, 1, 1, 0, 0)]);
   assert.equal(zero[1].body, null, '★차가 0 인데 주는/받는 중 하나를 골랐다');
