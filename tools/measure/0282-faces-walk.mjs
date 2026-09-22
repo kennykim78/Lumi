@@ -184,6 +184,15 @@ export const BOARD_SAMPLES = Object.freeze([
     expect: '1위 쌍 (0,2) · 차 ≠ 0 ⇒ 역할 문장이 선다',
     pairNone: false, role: true,
   }),
+  /* ★★**감독자리 — 규칙과 글자가 어긋나는 판**(2026-09-22 · `0286` 실측 · ⛔고치지 않았다).
+     09장 §4 는 역할을 「**1위 쌍**의 `sign(aToB−bToA)` · A = 입력 순 앞자리」로 적었는데,
+     팩 글자는 **「이 사이에서는 *내가* 주는 쪽이에요.」** 로 **주어가 나**다.
+     ⇒ 1위 쌍에 **내가 없으면** 화면이 **남의 쌍을 두고 내 역할을 말한다**. 이 표본이 그 판이다. */
+  Object.freeze({
+    label: '남의 쌍인데 「내가」', members: Object.freeze(['1970-01-11', '1970-03-08']),
+    expect: '★1위 쌍 (1,2) — **나는 그 쌍에 없다**. 그런데 역할 글자의 주어는 「나」다(감독자리)',
+    pairNone: false, role: true,
+  }),
 ]);
 
 /** 렌즈 셋 — 보드 면(액션 무관). ★표본을 **인자로** 받는다(가장자리를 따로 걷는다). */
@@ -279,7 +288,8 @@ export async function facesWalk() {
         const dir = join(ROOT, CAPTURE_DIR);
         mkdirSync(dir, { recursive: true });
         /* ★표본마다 **다른 파일 이름** — 같은 이름에 덮어쓰면 가장자리 판이 사라진다. */
-        const slug = f.path ? '-path' : (f.sample ? `-${f.sample === '후보 0' ? 'pairnone' : 'role'}` : '');
+        const SLUG = { '후보 0': '-pairnone', '렌즈 ② 섬': '-role', '남의 쌍인데 「내가」': '-role-not-me' };
+        const slug = f.path ? '-path' : (f.sample ? SLUG[f.sample] : '');
         await page.screenshot({
           path: join(dir, `${f.face}${slug}.png`),
           fullPage: f.face === 'report',
