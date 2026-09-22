@@ -100,26 +100,27 @@ export const SCORE_BY_BAND = Object.freeze({
  * 걸음 × 밴드 → `{signal}`(재료표 「궁합 긴장·흐름·이해」 차례).
  * ⛔**끌림은 없다** — 여는 층에 밴드가 없다(09장 §2-a 규약 5 꼬리 · 그 열 줄은 낡은 행).
  */
+/* ★18·23·28 → **13·18·23**(2026-09-22 · `0288`): 09장이 궁합 ① 끌림 다섯 줄을 내리자
+   같은 식구의 뒤 자리가 **다섯 칸 당겨졌다**. ⛔글자는 그대로다(자리 이름으로 짝지었다). */
 export const COUPLE_SIGNAL = Object.freeze({
-  tension: byBand(SI_FAMILY, 18),
-  flow: byBand(SI_FAMILY, 23),
-  understand: byBand(SI_FAMILY, 28),
+  tension: byBand(SI_FAMILY, 13),
+  flow: byBand(SI_FAMILY, 18),
+  understand: byBand(SI_FAMILY, 23),
 });
 
 /** 걸음 × 밴드 → `{interp}`. ⛔끌림은 없다(위와 같은 이유). */
+/* ★65·70·75 → **55·60·65**(`0288`) — `{signal}` 쪽 다섯 + `{interp}` 쪽 다섯 = **열 칸** 당겨졌다. */
 export const COUPLE_INTERP = Object.freeze({
-  tension: byBand(SI_FAMILY, 65),
-  flow: byBand(SI_FAMILY, 70),
-  understand: byBand(SI_FAMILY, 75),
+  tension: byBand(SI_FAMILY, 55),
+  flow: byBand(SI_FAMILY, 60),
+  understand: byBand(SI_FAMILY, 65),
 });
 
-/**
- * ★**낡은 행의 자리** — 재료표에 아직 있는 「궁합 끌림 × 밴드 5」 첫 키(`{signal}`·`{interp}`).
- * ⛔쓰지 않는다. 시험이 이 자리로 **그 행이 아직 표에 있는지**를 수로 든다(접힘은 감독 칸이다).
- */
-export const ATTRACT_ORPHAN_FIRST = Object.freeze({
-  signal: `${SI_FAMILY}.13`, interp: `${SI_FAMILY}.60`,
-});
+/* ⚠️★**내렸다 — `ATTRACT_ORPHAN_FIRST`**(2026-09-22 · `0288` ③).
+   그 상수는 「재료표에 **아직** 남아 있는 궁합 끌림 열 줄」의 첫 자리를 가리켰고, 시험이 그 수를 셌다.
+   `0286` 이 장에서 그 열 줄을 접었고 `0288` 이 팩을 옮겼다 ⇒ **가리킬 자리가 없다**.
+   ⇒ 주장은 `web/v2CoupleKeys.test.js` `C4` 가 **뒤집어** 든다(행 0 · 내린 글자는 보존 파일에).
+   ⛔상수를 남겨 두면 **허공을 가리키는 등재**가 된다(썩은 등재). */
 
 /** 걸음 → 그 걸음의 본문 슬롯 키 묶음(밴드로 갈리는 것만). */
 export const BODY_BY_STEP = Object.freeze({

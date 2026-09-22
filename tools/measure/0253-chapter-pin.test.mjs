@@ -25,12 +25,20 @@ test('CP2 ★git 이 있으면 사본 == 커밋의 블롭(바이트) — 없으�
   assert.equal(blob, CHAPTER09_BEFORE_0253, '★사본이 옛 커밋의 09장과 다르다');
 });
 
-test('CP3 ★★옛 장과 지금 장은 궁합 행 **하나**만 갈린다 — 25 → 24 · 걸음 키 230 → 229', () => {
+test('CP3 ★★옛 장과 지금 장은 **두 칸**이 갈린다 — 궁합 25→24(`0253`) · 신호·해석 94→84(`0286`) · 걸음 230 → 219', () => {
+  /* ★★**이사가 두 번 있었다**(2026-09-22 · `0288` 에서 이 줄을 넓혔다):
+       `0253` 이 `{attract}` 를 5 → 4(행 25 → 24 · 걸음 230 → **229**) ·
+       `0286` 이 궁합 ① 끌림의 `{signal}`·`{interp}` 열 줄을 접었다(94 → 84 · 229 → **219**).
+     ⛔「하나만 갈린다」로 두면 **둘째 이사를 못 본다** — 그래서 **둘을 다 적는다**. */
   const oldRows = rowsOf(CHAPTER09_BEFORE_0253).step;
   const newRows = rowsOf().step;
   assert.equal(oldRows.length, newRows.length, '§2 행 수가 달라졌다');
   const diff = oldRows.map((r, i) => ({ slots: r.slots.join(''), from: r.n, to: newRows[i].n })).filter((d) => d.from !== d.to);
-  assert.deepEqual(diff, [{ slots: '{attract}{tension}{flow_couple}{understand}{story}', from: 25, to: 24 }]);
+  assert.deepEqual(diff, [
+    { slots: '{signal}{interp}', from: 94, to: 84 },
+    { slots: '{attract}{tension}{flow_couple}{understand}{story}', from: 25, to: 24 },
+  ]);
   assert.equal(keysOf({ md: CHAPTER09_BEFORE_0253 }).filter((k) => k.startsWith('step.')).length, PIN.stepKeys);
-  assert.equal(keysOf().filter((k) => k.startsWith('step.')).length, PIN.stepKeys - 1);
+  assert.equal(keysOf().filter((k) => k.startsWith('step.')).length, PIN.stepKeys - 11,
+    '★걸음 키가 230 − 1(0253) − 10(0286) = 219 가 아니다');
 });

@@ -75,9 +75,11 @@ test('V2 the packs are flat string maps, and the counts are what the pack README
   //   ⚠️이 수가 움직이면 **팩이 다시 생성된 것**이고, 그때 09장·08장 키 공간을 같이 읽어야 한다.
   /* ★★**슬롯 팩 셋 ↔ 손으로 앉힌 둘**(2026-09-22 · `0286`): 아래 셋은 `0253-pack-seat` **생성물**이고
      `ganji`(04장 이름 표 스물둘) · `board`(09장 §4 문구 한 줄)는 **슬롯 예산 밖**이다.
-     ⇒ 「자리 **415**」 항등은 **셋의 합**으로만 성립한다 — 폴더를 통째로 세면 조용히 438 이 된다
+     ⇒ 「자리 **405**」 항등은 **셋의 합**으로만 성립한다 — 폴더를 통째로 세면 조용히 428 이 된다
      (`0255-budget-units` 의 `SLOT_PREFIXES`·`nonSlot` 과 **같은 가름**). */
-  const want = { step: 229, report: 36, tarot: 150, ganji: 22, board: 1 };
+  /* ★step **229 → 219**(2026-09-22 · `0288` 마이그레이션) — 09장이 궁합 ① 끌림 열 줄을 접었고
+     팩이 **장의 주소로 옮겨 왔다**. ⇒ 슬롯 합 415 → **405**(장 §2 72행이 적은 그 수). */
+  const want = { step: 219, report: 36, tarot: 150, ganji: 22, board: 1 };
   const SLOT_PACKS = ['step', 'report', 'tarot'];
   let total = 0;
   let nonSlot = 0;
@@ -96,7 +98,7 @@ test('V2 the packs are flat string maps, and the counts are what the pack README
     if (SLOT_PACKS.includes(name)) total += Object.keys(pack).length;
     else nonSlot += Object.keys(pack).length;
   }
-  assert.equal(total, 415, 'total v2 slot key count moved from 415 — re-read the pack README and 09/08장');
+  assert.equal(total, 405, 'total v2 slot key count moved from 405 — re-read the pack README and 09/08장');
   assert.equal(nonSlot, 23, '슬롯 밖 팩 수가 움직였다 — 04장 이름 표 22 + 09장 §4 문구 1');
 });
 

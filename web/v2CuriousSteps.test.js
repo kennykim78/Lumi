@@ -14,8 +14,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { material } from '../tools/measure/0234-step-material.mjs';
-/* ★팩이 서 있는 판본(`0286-chapter-pin`) — `{signal0}` 은 안 움직였지만 **짝을 섞지 않는다**. */
-import { CHAPTER09_BEFORE_0286 as PACK_CHAPTER } from '../tools/measure/0286-chapter-pin.mjs';
+/* ★★**박아 둔 판본을 내렸다**(2026-09-22 · `0288` ③) — 팩이 **지금 장의 주소**로 옮겨 왔다. */
 import { keysOf } from '../tools/measure/0214-copy-budget.mjs';
 import { judgeToday } from '../engine/judge.js';
 import { FAVOR_BANDS } from '../engine/yongshin.js';
@@ -29,8 +28,8 @@ const SCREEN = readFileSync(join(ROOT, 'web/screens/v2-curious-steps.js'), 'utf8
 
 /** 재료표에서 `{signal0}` 열여섯 줄을 **다시 계산**한다. ⛔지도를 안 본다. */
 function fromMaterial() {
-  const table = material(400, PACK_CHAPTER).table;
-  const keys = keysOf({ md: PACK_CHAPTER }).filter((k) => k.startsWith('step.'));
+  const table = material(400).table;
+  const keys = keysOf().filter((k) => k.startsWith('step.'));
   assert.equal(table.length, keys.length,
     `★재료표 ${table.length} 행 ↔ 키 ${keys.length} — 같은 장으로 편 것이 아니다`);
   return table.map((r, i) => ({ slot: String(r.slot), name: String(r.name), key: keys[i] }))

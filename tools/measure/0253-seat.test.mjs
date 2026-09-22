@@ -1,54 +1,102 @@
 /**
- * `0253` 조건 ① 의 잠금 — ★**키 공간이 움직이는 첫 회차**: 걷은 5 · 앉은 4 · 그 밖 값 바이트 동일 · 이름 당김은 **수로**.
+ * `0253` 조건 ① 의 잠금 — ★**키 공간이 움직이는 회차**: 걷은 것 · 앉은 것 · 그 밖 값 바이트 동일 · 이름 당김은 **수로**.
  * ★★디스크의 주인은 이제 이 자다(`0242-pack-patch` → `0253-pack-seat`).
+ *
+ * ★★**2026-09-22 `0288` — 이 자가 **두 번째 이사**를 쟀다.**
+ *   `0253` 때는 `{attract}` 한 슬롯(5 → 4)이었고, `0286` 이 장에서 궁합 ① 끌림의
+ *   `{signal}`·`{interp}` **열 줄**을 접었다 ⇒ 걷은 것 **5 → 15** · 키 **415 → 405** · 걸음 **229 → 219**.
+ *   ⛔수를 지우지 않고 **옮겨 적는다** — 옛 수가 무엇이었는지 줄마다 남긴다(측정기와 대상을 가른다).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildSeated, seatPlan, attractRows, DIR } from './0253-pack-seat.mjs';
+import { buildSeated, seatPlan, attractRows, declaredDrift, retiredRows, HAND_SEATED, DIR } from './0253-pack-seat.mjs';
 import { duplicatePairs } from './0242-pack-patch.mjs';
 import { keysOf } from './0214-copy-budget.mjs';
 import { material } from './0234-step-material.mjs';
 import { markupIn } from './0222-order-copy.mjs';
 import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
+/* ★팩이 **서 있던** 판본 — 이 회차에 내려간 수를 **판본 차**로 다시 세는 데 쓴다(⛔절대수 0). */
+import { CHAPTER09_BEFORE_0286 } from './0286-chapter-pin.mjs';
 
 const OLD_T = material(400, CHAPTER09_BEFORE_0253).table;
 const NEW_T = material(400).table;
 const PLAN = seatPlan(OLD_T, NEW_T);
 const R = buildSeated('full', attractRows(), PLAN);
 
-test('Z1 ★걷은 키 **5** — 옛 `{attract}` 밴드 다섯(#186~190)이고 · 그 글자가 옛 팩에 있던 그대로다', () => {
-  assert.deepEqual(R.removed.map((x) => x.oldN), [186, 187, 188, 189, 190]);
-  assert.deepEqual(R.removed.map((x) => x.name.split(' · ')[1]), ['good', 'smooth', 'neutral', 'caution', 'hard']);
+test('Z1 ★걷은 키 **15** — 궁합 끌림 신호·해석 열(`0286`) + 옛 `{attract}` 다섯(`0253`) · 글자는 옛 팩 그대로', () => {
+  /* ★5 → **15**(`0288`): 앞 판은 `{attract}` 다섯(#186~190)만이었다. */
+  assert.deepEqual(R.removed.map((x) => x.oldN), [76, 77, 78, 79, 80, 123, 124, 125, 126, 127, 186, 187, 188, 189, 190]);
+  const bySlot = R.removed.reduce((m, x) => m.set(x.slot, (m.get(x.slot) || 0) + 1), new Map());
+  assert.deepEqual([...bySlot.entries()].sort(), [['{attract}', 5], ['{interp}', 5], ['{signal}', 5]]);
+  /* ★걷히는 신호·해석 열은 **전부 「궁합 끌림」** 이어야 한다 — 다른 걸음이 섞이면 이사가 잘못됐다. */
+  for (const x of R.removed.filter((r) => r.slot !== '{attract}')) {
+    assert.match(x.name, /궁합 끌림/, `★끌림이 아닌 갈래가 걷힌다 — ${x.name}`);
+  }
   for (const x of R.removed) assert.equal(x.text, R.before[x.key]);
   const onDisk = new Set(Object.values(JSON.parse(readFileSync(join(DIR, 'step.json'), 'utf8'))));
   for (const x of R.removed) assert.ok(!onDisk.has(x.text), `★걷은 글자가 디스크에 남았다 — 「${x.text}」`);
 });
 
-test('Z2 ★앉은 키 **4** — 발주 표 글자 그대로 · 차례대로 #186~189', () => {
+test('Z1-b ★★내린 글자를 **버리지 않았다** — 보존 파일이 열을 들고 주소를 둘 다 적는다(`0288 §1-ⓐ-2`)', () => {
+  const rows = retiredRows(PLAN);
+  /* ★수를 **손으로 박지 않는다** — 걷은 것과 **같아야** 하고(관계), 이 회차 몫은
+     **판본 차**(팩이 서 있던 장 229 − 지금 장 219)로 다시 센다(⛔절대수 잠금 0). */
+  assert.equal(rows.length, PLAN.removed.length, `★보존 줄이 ${rows.length} — 걷은 것과 수가 다르다`);
+  const stepOf = (md) => keysOf(md ? { md } : undefined).filter((k) => k.startsWith('step.')).length;
+  const droppedNow = stepOf(CHAPTER09_BEFORE_0286) - stepOf();
+  const thisRound = rows.filter((r) => r.디스크키);
+  assert.equal(thisRound.length, droppedNow, '★이 회차에 디스크에서 내려간 수가 판본 차와 다르다');
+  /* ★★**번호로 본 고아와 자리로 본 내려감은 다르다** — 번호로는 `85~94` 가 짝이 없었지만
+     실제로 자리를 잃은 것은 `13~17`·`60~64` 다(85~94 의 글자는 다른 주소로 **살아서** 옮겨 갔다). */
+  assert.deepEqual(thisRound.map((r) => r.디스크키.split('.').pop()),
+    ['13', '14', '15', '16', '17', '60', '61', '62', '63', '64']);
+  for (const r of thisRound) assert.ok(r.글자 && r.글자.length > 5, `★보존된 글자가 비었다 — ${r.옛키}`);
+  /* ⛔`{attract}` 옛 다섯은 **이 회차 것이 아니다**(`0253` 때 내려갔다) — 0 으로 뭉개지 않고 **나머지**로 든다. */
+  assert.equal(rows.filter((r) => !r.디스크키).length, rows.length - thisRound.length);
+  for (const r of rows.filter((x) => !x.디스크키)) assert.equal(r.슬롯, '{attract}', `★이 회차 밖 줄이 끌림이 아니다 — ${r.갈래}`);
+});
+
+test('Z2 ★앉은 키 **4** — 발주 표 글자 그대로 · 차례대로 #176~179', () => {
+  /* ★#186~189 → **#176~179**(`0288`): 앞 식구에서 열이 빠져 자리가 당겨졌다(글자는 그대로). */
   const rows = attractRows();
-  assert.deepEqual(R.seated.map((x) => x.newN), [186, 187, 188, 189]);
+  assert.deepEqual(R.seated.map((x) => x.newN), [176, 177, 178, 179]);
   assert.deepEqual(R.seated.map((x) => x.text), rows.map((r) => r.text));
   assert.deepEqual(R.seated.map((x) => x.label), rows.map((r) => r.label));
 });
 
-test('Z3 ★★항등 **415 = 415 + 0** · 걸음 예산 **229** 는 지금 장이 다시 센다 · 그 밖 값 **411** 바이트 동일 · 이름 당김 **20**', () => {
-  assert.equal(R.keys, 415);
-  assert.equal(R.filled, 415);
+test('Z3 ★★항등 **405 = 405 + 0** · 걸음 예산 **219** 는 지금 장이 다시 센다 · 그 밖 값 **401** 바이트 동일 · 이름 당김 **92**', () => {
+  /* ★415 → **405** · 229 → **219** · 411 → **401** · 20 → **92**(`0288` · 09장 §2 72행이 적은 수와 같다). */
+  assert.equal(R.keys, 405);
+  assert.equal(R.filled, 405);
   assert.equal(R.empty, 0);
   assert.equal(R.stepBudget, keysOf().filter((k) => k.startsWith('step.')).length);
-  assert.equal(R.stepBudget, 229);
-  assert.equal(R.same, 411, `★그 밖 바이트 동일이 411 이 아니다 — ${R.same}`);
+  assert.equal(R.stepBudget, 219);
+  assert.equal(R.same, 401, `★그 밖 바이트 동일이 401 이 아니다 — ${R.same}`);
   assert.equal(R.same + R.seated.length, R.keys, '★바이트 동일 + 앉은 것이 키와 안 닫힌다');
-  assert.equal(R.renamed.length, 20, `★이름이 당겨진 키가 20 이 아니다 — ${R.renamed.length}`);
+  assert.equal(R.renamed.length, 92, `★이름이 당겨진 키가 92 가 아니다 — ${R.renamed.length}`);
+  /* ★★**당김은 식구 안에서만 · 늘 앞으로** — 식구를 넘어가면 그건 이사가 아니라 **뒤섞임**이다.
+     ⇒ 식구별 당김 폭을 **수로** 든다(앞 판의 「한 칸」은 `0253` 한 판의 사실이었다). */
+  const byFamily = new Map();
   for (const x of R.renamed) {
-    assert.match(x.from, /^step\.attract-tension-flow_couple-understand-story\./, `★궁합 행 밖에서 이름이 움직였다 — ${x.from}`);
-    assert.equal(Number(x.from.split('.').pop()) - 1, Number(x.to.split('.').pop()), `★한 칸이 아니다 — ${x.from} → ${x.to}`);
+    const family = x.from.split('.').slice(0, 2).join('.');
+    assert.equal(x.to.split('.').slice(0, 2).join('.'), family, `★식구를 넘어 옮겨 갔다 — ${x.from} → ${x.to}`);
+    const delta = Number(x.from.split('.').pop()) - Number(x.to.split('.').pop());
+    assert.ok(delta > 0, `★뒤로 밀렸다 — ${x.from} → ${x.to}`);
+    const at = byFamily.get(family) || new Map();
+    at.set(delta, (at.get(delta) || 0) + 1);
+    byFamily.set(family, at);
   }
+  assert.deepEqual([...byFamily].map(([f, at]) => [f, [...at.entries()].sort((a, b) => a[0] - b[0])]), [
+    /* 신호·해석 — 앞에서 다섯이 빠진 구간 42 · 열이 빠진 구간 30(해석 쪽은 신호 다섯을 **또** 지난다). */
+    ['step.signal-interp', [[5, 42], [10, 30]]],
+    /* 끌림 식구 — `0253` 이 다섯을 넷으로 바꾼 그 한 칸(20 자리). */
+    ['step.attract-tension-flow_couple-understand-story', [[1, 20]]],
+  ]);
 });
 
-test('Z4 ★서식 0 · 앉힌 뒤 A 0 · 숫자 0 · 두 마디 · 415 안 같은 글자 0(뮤테이션으로 문다)', () => {
+test('Z4 ★서식 0 · 앉힌 뒤 A 0 · 숫자 0 · 두 마디 · 405 안 같은 글자 0(뮤테이션으로 문다)', () => {
   assert.deepEqual(markupIn(R.step), []);
   assert.deepEqual(R.aAfter, []);
   for (const x of R.seated) {
@@ -56,7 +104,7 @@ test('Z4 ★서식 0 · 앉힌 뒤 A 0 · 숫자 0 · 두 마디 · 415 안 같�
     assert.equal(x.text.split(/(?<=[.?!])\s+/).length, 2, `★두 마디가 아니다 — ${x.text}`);
   }
   const d = duplicatePairs(R);
-  assert.equal(d.scanned, 415);
+  assert.equal(d.scanned, 405);
   assert.deepEqual(d.pairs, []);
   const faked = { ...R, files: R.files.map((f) => {
     if (f.path !== 'step.json') return f;
@@ -68,17 +116,38 @@ test('Z4 ★서식 0 · 앉힌 뒤 A 0 · 숫자 0 · 두 마디 · 415 안 같�
   assert.equal(duplicatePairs(faked).pairs.length, 1, '★같게 만들었는데 안 걸린다');
 });
 
-test('Z5 ★★이름으로 잇는다 — 궁합 밖 갈래가 새 표에서 사라지면 **던진다**(폴백 0)', () => {
-  assert.equal(PLAN.moved.length, 225);
+test('Z5 ★★이름으로 잇는다 — 갈래가 새 표에서 사라지면 **던진다**(폴백 0)', () => {
+  assert.equal(PLAN.moved.length, 215);        // ★225 → 215(`0288`)
+  /* ★이름만 바꾼 판 — 걷기 1 · 앉기 1 이라 **수는 안 움직인다** ⇒ 선언 대조로는 안 잡힌다.
+     그 자리를 **앉히는 쪽 잣대**(글자의 출처가 없다)가 문다. ⇒ 두 잣대가 서로를 메운다. */
   const broken = NEW_T.map((r) => (r.name === '{tension} · good' ? { ...r, name: '{tension} · 딴이름' } : r));
-  assert.throws(() => seatPlan(OLD_T, broken), /밖에서/);
+  assert.throws(() => seatPlan(OLD_T, broken), /앉힐 글자의 출처가 없다/);
   const doubled = NEW_T.map((r) => (r.name === '{tension} · smooth' ? { ...r, name: '{tension} · good' } : r));
   assert.throws(() => seatPlan(OLD_T, doubled), /두 번/);
 });
 
-test('Z6 ★결정론 + **디스크가 이 자의 산출이다**(소유권이 `0242` 에서 넘어왔다) · 뼈대 밖 파일 0', () => {
+test('Z5-b ★★거부 규칙은 **장이 선언한 수**와 댄다 — 슬롯 이름을 박지 않는다(`0288 §1-ⓐ-3`)', () => {
+  /* ★앞 판은 `{attract}` 를 **글자로 박아** 뒀다 ⇒ `0286` 이 다른 슬롯을 줄이자 **옳은 이사를 거부**했다.
+     ⇒ 이제 칸마다 「선언이 줄어든 만큼 행이 줄었나」를 묻는다 — **두 문법이 서로를 확인한다**. */
+  const drift = declaredDrift(OLD_T, NEW_T);
+  const moving = drift.filter((d) => d.declDelta || d.rowDelta);
+  assert.deepEqual(moving.map((d) => [d.cell, d.declDelta, d.rowDelta]), [
+    ['signal+interp', 10, 10],
+    ['attract+tension+flow_couple+understand+story', 1, 1],
+  ], '★움직인 칸이 장의 선언과 다르다');
+  for (const d of drift) assert.equal(d.rowDelta, d.declDelta, `★${d.cell}: 행과 선언이 갈렸다`);
+  /* ★뮤테이션 — **선언은 그대로 두고 행만** 하나 지우면 **운다**(자가 공허하지 않다). */
+  const oneLess = NEW_T.filter((r) => r.name !== '{q1} · today');
+  assert.throws(() => seatPlan(OLD_T, oneLess), /장이 선언하지 않은/,
+    '★행만 줄였는데 안 운다 — 거부 규칙이 죽었다');
+});
+
+test('Z6 ★결정론 + **디스크가 이 자의 산출이다**(소유권이 `0242` 에서 넘어왔다) · 뼈대 밖 파일은 **등재된 둘뿐**', () => {
   const again = buildSeated('full', attractRows(), PLAN);
   assert.equal(again.files.map((f) => f.body).join(' '), R.files.map((f) => f.body).join(' '), '두 번 만들면 다른 바이트가 나온다');
   for (const f of R.files) assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
-  assert.deepEqual(readdirSync(DIR).sort(), R.files.map((f) => f.path).sort(), '★뼈대에 없는 파일이 디스크에 있다');
+  /* ★★**손으로 앉힌 팩 둘은 이 자가 안 만들고 ⛔안 지운다**(`0288` · `HAND_SEATED`) — 셋째가 생기면 운다. */
+  const extra = readdirSync(DIR).filter((p) => !R.files.some((f) => f.path === p));
+  assert.deepEqual(extra.sort(), HAND_SEATED.map((h) => h.file).sort(), '★등재에도 뼈대에도 없는 파일이 디스크에 있다');
+  for (const h of HAND_SEATED) assert.ok(h.why.length > 20, `★등재에 사유가 없다 — ${h.file}`);
 });

@@ -22,7 +22,7 @@
  *   (옛 판은 기본이 쓰기였고 `0258` 회차에 `0226-pack-skeleton` 을 재는 자로 알고 돌려 팩 셋이 덮어써졌다.)
  */
 import { writeFileSync, mkdirSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, normalize } from 'node:path';
 import { buildPatched as build0242, duplicatePairs, plain, DIR } from './0242-pack-patch.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
 import { orderPath, stepKeys as oldStepKeys } from './0238-order-copy.mjs';
@@ -30,8 +30,11 @@ import { keysOf } from './0214-copy-budget.mjs';
 import { material } from './0234-step-material.mjs';
 import { sentences, hasPredicate } from './0234-core-voice.mjs';
 import { tablesOf } from './0226-table-cells.mjs';
+import { declarations } from './0220-branch-audit.mjs';
+import { declaredOfV2 } from './0222-branch-audit.mjs';
 import { markupIn } from './0222-order-copy.mjs';
 import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
+import { CHAPTER09_BEFORE_0286 } from './0286-chapter-pin.mjs';
 import { ATTRACT_BRANCHES } from './0253-attract-rule.mjs';
 import { isMain } from '../_is-main.mjs';
 
@@ -39,6 +42,22 @@ export { DIR };
 
 const die = (msg) => { throw new Error(`0253-pack-seat: ${msg}`); };
 const SLOT = '{attract}';
+
+/** 보존 파일이 앉는 자리 — `DIR` = `<root>/content/ko/_v2` 에서 뿌리를 되짚는다(⛔새 경로 상수 0). */
+const ROOT_WS = normalize(join(DIR, '..', '..', '..', '_workspace'));
+
+/**
+ * ★★**손으로 앉힌 팩 — 이 뼈대가 만들지 않지만 ⛔지우지도 않는다**(2026-09-22 · `0288`).
+ *
+ * ⚠️★**실물**: 앞 판의 `--write` 는 `content/ko/_v2/` 를 **통째로 지우고** 다시 썼다 ⇒
+ *   `0286` 이 손으로 앉힌 팩 둘(감독 승인 글자)을 **말없이 날릴 뻔했다**(⛔파일 지우기 금지 · `0288 §5`).
+ * ⇒ **등재하고 건너뛴다** — 셋째가 생기면 `--check` 가 「뼈대에 없는 파일」로 **운다**(등재가 방패지 면제가 아니다).
+ */
+export const HAND_SEATED = Object.freeze([
+  Object.freeze({ file: 'ganji.json', why: '04장 **간지 표기** 스물둘(천간 10 · 지지 12) — 감독 승인 글자 · 생성기 산출이 아니다' }),
+  Object.freeze({ file: 'board.json', why: '09장 §4 **후보 0 문구** 한 줄 — 감독 승인 글자 · 생성기 산출이 아니다' }),
+]);
+const isHandSeated = (p) => HAND_SEATED.some((h) => h.file === p);
 
 const GENERATED = '이 파일은 `tools/measure/0253-pack-seat.mjs` 가 만든 **생성물**입니다 — 손으로 키를 더하거나 '
   + '문장을 고치지 마세요(키는 09장 §2·§2-d 와 **08장 §1·§5** · 문장은 발주 `0216`~`0242` 와 **`0253`** 이 정본).';
@@ -79,9 +98,49 @@ export function seatPlan(oldTable = material(400, CHAPTER09_BEFORE_0253).table, 
   });
   const seated = newTable.map((r, j) => ({ newN: j + 1, name: r.name, slot: r.slot }))
     .filter((r) => !oldN.has(r.name));
-  if (removed.some((r) => r.slot !== SLOT)) die(`\`${SLOT}\` 밖에서 걷히는 갈래가 있다 — ${removed.filter((r) => r.slot !== SLOT).map((r) => r.name).join(', ')}`);
-  if (seated.some((r) => r.slot !== SLOT)) die(`\`${SLOT}\` 밖에서 새로 서는 갈래가 있다 — ${seated.filter((r) => r.slot !== SLOT).map((r) => r.name).join(', ')}`);
-  return { moved, removed, seated, oldRows: oldTable.length, newRows: newTable.length };
+  /* ★★**거부 규칙 — 「장이 선언한 갈래만 걷힌다」**(2026-09-22 · `0288` §1-ⓐ-3).
+     ⚠️앞 판은 `{attract}` **한 슬롯을 글자로 박아** 뒀다 — 그건 `0253` **한 판용**이었고,
+       `0286` 이 `{signal}`·`{interp}` 를 줄이자 **옳은 옮김을 거부**했다(빨강 열넷의 뿌리).
+     ⇒ 슬롯 이름을 빼고 **장이 스스로 적은 수**와 댄다(대조군 = 09장 §2 표의 `= **N**` 칸). */
+  /* ⚠️★**앉히는 쪽 잣대는 남는다** — 이 자가 글자를 **집어 올 수 있는 곳**이 발주 `0253` 의
+     `{attract}` 문구 표뿐이기 때문이다(다른 슬롯에 새 갈래가 서면 **앉힐 글자가 없다**).
+     ⇒ ⛔이것은 「슬롯을 박은 것」이 아니라 **출처의 한계**다 — 좁힌 것은 **걷는 쪽**이었다.
+     ★그리고 이 줄이 「갈래 이름만 바뀐 판」(걷기 1 · 앉기 1 · 수는 그대로)을 **문다**. */
+  if (seated.some((r) => r.slot !== SLOT)) {
+    die(`\`${SLOT}\` 밖에서 새로 서는 갈래가 있다(앉힐 글자의 출처가 없다) — ${seated.filter((r) => r.slot !== SLOT).map((r) => r.name).join(', ')}`);
+  }
+  const drift = declaredDrift(oldTable, newTable);
+  const wrong = drift.filter((d) => d.rowDelta !== d.declDelta);
+  if (wrong.length) {
+    die(`장이 선언하지 않은 갈래가 움직인다 — ${wrong.map((d) => `${d.cell}: 행 ${d.rowDelta} ≠ 선언 ${d.declDelta}`).join(' · ')}`);
+  }
+  return { moved, removed, seated, oldRows: oldTable.length, newRows: newTable.length, drift };
+}
+
+/**
+ * ★**두 판본의 §2 선언과 행 수를 칸마다 댄다** — ⛔슬롯 이름을 박지 않는다.
+ *
+ * ★★**왜 이것이 독립 축인가**: 행(`material`)은 표를 **펼친 것**이고 선언(`= **N**`)은 표에 **적힌 글자**다.
+ *   둘이 같은 파일에서 오지만 **서로 다른 문법**으로 읽는다 ⇒ 한쪽만 고친 장은 여기서 운다.
+ * ⚠️★**못 보는 것**: 행 수가 맞아도 **어느 갈래인지** 바뀐 경우(이름으로 짝지은 `moved`·`removed` 가 그 축이다).
+ */
+export function declaredDrift(oldTable = material(400, CHAPTER09_BEFORE_0253).table, newTable = material(400).table) {
+  /* ⚠️★**두 자가 슬롯을 다른 꼴로 적는다** — 선언은 `signal`, 재료표는 `{signal}` ⇒ **여기서 맞춘다**.
+     ⛔안 맞추면 행 수가 늘 0 이 되어 이 자가 **조용히 아무것도 안 본다**(첫 판이 그랬다). */
+  const braced = (s) => (String(s).startsWith('{') ? String(s) : `{${s}}`);
+  const cells = (md) => declarations(md).filter((d) => d.where === '§2')
+    .map((d) => ({ cell: d.slots.join('+'), slots: d.slots.map(braced), n: declaredOfV2(d.axis) }));
+  const oldCells = cells(CHAPTER09_BEFORE_0253);
+  const newCells = new Map(cells().map((c) => [c.cell, c.n]));
+  const rowsIn = (table, slots) => table.filter((r) => slots.includes(r.slot)).length;
+  return oldCells.map((c) => {
+    if (!newCells.has(c.cell)) die(`선언 칸이 지금 장에 없다 — ${c.cell}`);
+    return {
+      cell: c.cell,
+      declDelta: c.n - newCells.get(c.cell),
+      rowDelta: rowsIn(oldTable, c.slots) - rowsIn(newTable, c.slots),
+    };
+  });
 }
 
 /**
@@ -95,6 +154,37 @@ export function keyMoves(plan = seatPlan()) {
     to: new Map(plan.moved.map((m) => [oldKeys[m.oldN - 1], newKeys[m.newN - 1]])),
     removed: new Set(plan.removed.map((r) => oldKeys[r.oldN - 1])),
   };
+}
+
+/**
+ * ★★**내리는 글자를 버리지 않는다**(2026-09-22 · `0288` §1-ⓐ-2 · §5 「고아 글자 버리기 0」).
+ *
+ * 걷히는 갈래의 글자를 **옛 주소와 함께** 적어 둔다 — 되살릴 일이 생기면 여기서 집는다.
+ * ★주소가 **둘**인 이유: 걷히는 것 중 열은 **지금 디스크 팩**(`0286` 전 판본 주소 · 229)에 서 있고,
+ *   다섯(`{attract}` 옛 갈래)은 **`0253` 때 이미 내려가** 디스크에 없다(생성 사슬에만 있다).
+ *   ⇒ `onDisk` 가 `null` 이면 「이 회차에 내려간 것이 아니다」라는 뜻이다(⛔0 으로 뭉개지 않는다).
+ */
+export function retiredRows(plan = seatPlan()) {
+  const oldKeys = oldStepKeys();
+  const beforeStep = JSON.parse(build0242('full').files.find((f) => f.path === 'step.json').body);
+  /* 디스크 팩의 주소 = `0286` **전** 판본으로 편 걸음 키(229) — 팩이 서 있던 그 판본이다. */
+  const diskTable = material(400, CHAPTER09_BEFORE_0286).table;
+  const diskKeys = keysOf({ md: CHAPTER09_BEFORE_0286 }).filter((k) => k.startsWith('step.'));
+  if (diskTable.length !== diskKeys.length) die(`디스크 판본 재료표 ${diskTable.length} ≠ 키 ${diskKeys.length}`);
+  /* ⚠️★**글자는 디스크에서 집지 않는다**(2026-09-22 실측 — 첫 판이 그러다 **틀린 글자**를 적었다):
+       `--write` 는 팩을 **먼저 덮어쓰고** 이 자를 부른다 ⇒ 그때 디스크의 그 주소에는
+       **옮겨 들어온 다른 갈래의 글자**가 앉아 있다. 같은 키가 **다른 뜻**이 되는 그 회차라 더 그렇다.
+     ⇒ 글자는 **생성 사슬**(`0242` 산출 · 옛 주소)에서 집는다 — 언제 불러도 같다(순서 의존 0). */
+  return plan.removed.map((r) => {
+    const j = diskTable.findIndex((x) => x.name === r.name);
+    return {
+      갈래: r.name,
+      슬롯: r.slot,
+      옛키: oldKeys[r.oldN - 1],
+      디스크키: j < 0 ? null : diskKeys[j],
+      글자: beforeStep[oldKeys[r.oldN - 1]],
+    };
+  });
 }
 
 export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPlan()) {
@@ -181,15 +271,40 @@ if (isMain(import.meta.url)) {
       else if (readFileSync(p, 'utf8') !== f.body) bad.push(`다르다: ${f.path}`);
     }
     const onDisk = existsSync(DIR) ? readdirSync(DIR) : [];
-    for (const p of onDisk) if (!r.files.some((f) => f.path === p)) bad.push(`뼈대에 없는 파일: ${p}`);
-    console.log(`0253 seat --check · 파일 ${r.files.length} · 디스크 ${onDisk.length} · 어긋남 ${bad.length}`);
+    for (const p of onDisk) {
+      if (r.files.some((f) => f.path === p) || isHandSeated(p)) continue;
+      bad.push(`뼈대에 없는 파일: ${p}`);
+    }
+    console.log(`0253 seat --check · 파일 ${r.files.length} · 디스크 ${onDisk.length} · `
+      + `손으로 앉힌 팩 ${onDisk.filter(isHandSeated).length}(${HAND_SEATED.map((h) => h.file).join(' · ')}) · 어긋남 ${bad.length}`);
     if (bad.length) console.log(bad.map((b) => `  - ${b}`).join('\n'));
     process.exit(bad.length ? 1 : 0);
   }
 
-  if (existsSync(DIR)) rmSync(DIR, { recursive: true, force: true });
+  /* ⛔**폴더를 통째로 지우지 않는다**(`HAND_SEATED` 머리 참조) — 내가 만든 것만 갈아 끼우고,
+     등재에도 없고 뼈대에도 없는 파일만 지운다(그런 파일은 `--check` 가 이미 운다). */
   mkdirSync(DIR, { recursive: true });
+  for (const p of (existsSync(DIR) ? readdirSync(DIR) : [])) {
+    if (r.files.some((f) => f.path === p) || isHandSeated(p)) continue;
+    rmSync(join(DIR, p), { recursive: true, force: true });
+  }
   for (const f of r.files) writeFileSync(join(DIR, f.path), f.body, 'utf8');
+
+  /* ★내리는 글자를 **보존 파일**에 적는다(`0288 §1-ⓐ-2`) — ⛔버리지 않는다. */
+  const retired = retiredRows(r.plan);
+  mkdirSync(join(ROOT_WS, '0288'), { recursive: true });
+  writeFileSync(join(ROOT_WS, '0288/retired-step-keys.json'), `${JSON.stringify({
+    _생성: '`node tools/measure/0253-pack-seat.mjs --write` 가 만든 **생성물** — 손으로 고치지 마세요.',
+    _무엇: '09장이 갈래를 내리면서 **자리를 잃은 글자**. 되살릴 일이 생기면 여기서 집는다(⛔버리지 않는다).',
+    _주소가둘: '`디스크키` = `0286` 전 판본 주소(팩이 서 있던 자리) · `옛키` = `0253` 전 판본 주소. '
+      + '`디스크키` 가 `null` 이면 이 회차에 내려간 것이 아니다(`{attract}` 옛 다섯은 `0253` 때 내려갔다).',
+    _번호와자리: '★**번호로 본 고아와 자리로 본 내려감은 다르다** — 번호로는 `step.signal-interp.85~94` 가 '
+      + '짝이 없지만, **자리로 보면** 내려가는 것은 `13~17`(`{signal}` 궁합 끌림)·`60~64`(`{interp}` 궁합 끌림)다. '
+      + '85~94 의 글자는 **다른 주소로 옮겨 가 살아 있다**(⛔번호는 열쇠가 아니다).',
+    내린수: retired.filter((x) => x.디스크키).length,
+    이전회차에내려간수: retired.filter((x) => !x.디스크키).length,
+    행: retired,
+  }, null, 2)}\n`, 'utf8');
 
   const d = duplicatePairs(r);
   console.log('');

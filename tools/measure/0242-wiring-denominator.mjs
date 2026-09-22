@@ -26,6 +26,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, relative } from 'node:path';
 import { keysOf } from './0214-copy-budget.mjs';
 import { material, screenRows } from './0234-step-material.mjs';
+/* ★슬롯 팩의 정의는 **한 곳**에서 온다(⛔두 벌로 적으면 조용히 갈린다). */
+import { SLOT_PREFIXES } from './0255-budget-units.mjs';
 import { isMain } from '../_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
@@ -112,7 +114,24 @@ export function codeBucket(roots = PRODUCT_ROOTS) {
  * ★**분모는 「디스크의 팩」이다** — 배선이 읽을 것은 **파일**이지 예산 선언이 아니다.
  * ⚠️★**둘이 다르다**: 선언 `keysOf()` **406** · 팩 **416**. ⛔0 으로 안 뭉개고 **갈라 센다**.
  */
+/**
+ * 팩 키 — ★**슬롯 팩만**(`step.`·`report.`·`tarot.`).
+ *
+ * ⚠️★**모든 `_v2` 팩이 슬롯 팩은 아니다**(2026-09-22 · `0286` 뒤): `ganji`(04장 **이름** 22) ·
+ *   `board`(09장 §4 **문구** 1)는 09장 §2 가 세는 **자리**가 아니다 ⇒ 폴더를 통째로 세면
+ *   「분류 밖 키」가 조용히 23 이 된다. ⇒ 접두로 가르고 **나머지는 `nonSlotKeys()` 가 수로 든다**.
+ *   ⛔자를 넓힌 게 아니라 **단위가 둘인 것을 갈랐다**(`0255-budget-units` 와 **같은 가름**).
+ */
 export function packKeys() {
+  return allPackKeys().filter((k) => SLOT_PREFIXES.some((p) => k.startsWith(p))).sort();
+}
+
+/** ★슬롯 밖 팩 키 — **세지 않으면 안 보인다**(0 으로 뭉개지 않는다). */
+export function nonSlotKeys() {
+  return allPackKeys().filter((k) => !SLOT_PREFIXES.some((p) => k.startsWith(p))).sort();
+}
+
+function allPackKeys() {
   const dir = join(ROOT, 'content/ko/_v2');
   const out = [];
   for (const f of readdirSync(dir)) {

@@ -10,8 +10,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { material } from '../tools/measure/0234-step-material.mjs';
-/* ★팩이 서 있는 판본(`0286-chapter-pin`) — 오늘 면 `{interp}` 가 **뜻이 바뀐 96** 안에 있다. */
-import { CHAPTER09_BEFORE_0286 as PACK_CHAPTER } from '../tools/measure/0286-chapter-pin.mjs';
+/* ★★**박아 둔 판본을 내렸다**(2026-09-22 · `0288` ③) — 팩이 **지금 장의 주소**로 옮겨 왔다.
+   ⇒ 재료표·키를 **지금 장**으로 읽는다(⛔판본 섞기 0 · 글자는 마이그레이션 전후 바이트 동일). */
 import { keysOf } from '../tools/measure/0214-copy-budget.mjs';
 import { INSTRUMENTS } from '../engine/plan.js';
 import {
@@ -30,8 +30,8 @@ import {
  *   슬롯 하나만 뒤로 가면 조용히 틀린다. ⇒ 판본을 맞추고, **행 수가 같은지 먼저 묻는다**.
  */
 function fromMaterial() {
-  const table = material(400, PACK_CHAPTER).table;
-  const keys = keysOf({ md: PACK_CHAPTER }).filter((k) => k.startsWith('step.'));
+  const table = material(400).table;
+  const keys = keysOf().filter((k) => k.startsWith('step.'));
   assert.equal(table.length, keys.length,
     `★재료표 ${table.length} 행 ↔ 키 ${keys.length} — 같은 장으로 편 것이 아니다(자리 짝이 깨진다)`);
   const rows = table.map((r, i) => ({ slot: String(r.slot), name: String(r.name), key: keys[i] }));

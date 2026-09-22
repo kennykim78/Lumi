@@ -1,0 +1,115 @@
+{
+  "_생성": "`node tools/measure/0253-pack-seat.mjs --write` 가 만든 **생성물** — 손으로 고치지 마세요.",
+  "_무엇": "09장이 갈래를 내리면서 **자리를 잃은 글자**. 되살릴 일이 생기면 여기서 집는다(⛔버리지 않는다).",
+  "_주소가둘": "`디스크키` = `0286` 전 판본 주소(팩이 서 있던 자리) · `옛키` = `0253` 전 판본 주소. `디스크키` 가 `null` 이면 이 회차에 내려간 것이 아니다(`{attract}` 옛 다섯은 `0253` 때 내려갔다).",
+  "_번호와자리": "★**번호로 본 고아와 자리로 본 내려감은 다르다** — 번호로는 `step.signal-interp.85~94` 가 짝이 없지만, **자리로 보면** 내려가는 것은 `13~17`(`{signal}` 궁합 끌림)·`60~64`(`{interp}` 궁합 끌림)다. 85~94 의 글자는 **다른 주소로 옮겨 가 살아 있다**(⛔번호는 열쇠가 아니다).",
+  "내린수": 10,
+  "이전회차에내려간수": 5,
+  "행": [
+    {
+      "갈래": "{signal} · 궁합 끌림 · good",
+      "슬롯": "{signal}",
+      "옛키": "step.signal-interp.13",
+      "디스크키": "step.signal-interp.13",
+      "글자": "이 사람이 내게 오는 결이 처음부터 밝아요."
+    },
+    {
+      "갈래": "{signal} · 궁합 끌림 · smooth",
+      "슬롯": "{signal}",
+      "옛키": "step.signal-interp.14",
+      "디스크키": "step.signal-interp.14",
+      "글자": "이 사람이 내게 오는 결이 부드럽게 놓여 있어요."
+    },
+    {
+      "갈래": "{signal} · 궁합 끌림 · neutral",
+      "슬롯": "{signal}",
+      "옛키": "step.signal-interp.15",
+      "디스크키": "step.signal-interp.15",
+      "글자": "이 사람이 내게 오는 결이 한쪽으로 안 기울어요."
+    },
+    {
+      "갈래": "{signal} · 궁합 끌림 · caution",
+      "슬롯": "{signal}",
+      "옛키": "step.signal-interp.16",
+      "디스크키": "step.signal-interp.16",
+      "글자": "이 사람이 내게 오는 결이 조금 걸려 있어요."
+    },
+    {
+      "갈래": "{signal} · 궁합 끌림 · hard",
+      "슬롯": "{signal}",
+      "옛키": "step.signal-interp.17",
+      "디스크키": "step.signal-interp.17",
+      "글자": "이 사람이 내게 오는 결이 뻑뻑하게 서 있어요."
+    },
+    {
+      "갈래": "{interp} · 궁합 끌림 · good",
+      "슬롯": "{interp}",
+      "옛키": "step.signal-interp.60",
+      "디스크키": "step.signal-interp.60",
+      "글자": "이 사람 쪽에서 오는 것이 편해서 애써 맞출 게 적어요."
+    },
+    {
+      "갈래": "{interp} · 궁합 끌림 · smooth",
+      "슬롯": "{interp}",
+      "옛키": "step.signal-interp.61",
+      "디스크키": "step.signal-interp.61",
+      "글자": "이 사람이 다가오는 방식이 부담스럽지 않아요."
+    },
+    {
+      "갈래": "{interp} · 궁합 끌림 · neutral",
+      "슬롯": "{interp}",
+      "옛키": "step.signal-interp.62",
+      "디스크키": "step.signal-interp.62",
+      "글자": "이 사람 쪽에서 먼저 크게 움직이지는 않아요."
+    },
+    {
+      "갈래": "{interp} · 궁합 끌림 · caution",
+      "슬롯": "{interp}",
+      "옛키": "step.signal-interp.63",
+      "디스크키": "step.signal-interp.63",
+      "글자": "이 사람이 오는 속도가 나보다 빠를 수 있어요."
+    },
+    {
+      "갈래": "{interp} · 궁합 끌림 · hard",
+      "슬롯": "{interp}",
+      "옛키": "step.signal-interp.64",
+      "디스크키": "step.signal-interp.64",
+      "글자": "이 사람이 오는 결을 받아내는 데 품이 들어요."
+    },
+    {
+      "갈래": "{attract} · good",
+      "슬롯": "{attract}",
+      "옛키": "step.attract-tension-flow_couple-understand-story.1",
+      "디스크키": null,
+      "글자": "타고난 결이 서로 잘 붙는 사이예요."
+    },
+    {
+      "갈래": "{attract} · smooth",
+      "슬롯": "{attract}",
+      "옛키": "step.attract-tension-flow_couple-understand-story.2",
+      "디스크키": null,
+      "글자": "처음부터 모난 데가 적은 사이예요."
+    },
+    {
+      "갈래": "{attract} · neutral",
+      "슬롯": "{attract}",
+      "옛키": "step.attract-tension-flow_couple-understand-story.3",
+      "디스크키": null,
+      "글자": "끌림이 세지도 약하지도 않아요."
+    },
+    {
+      "갈래": "{attract} · caution",
+      "슬롯": "{attract}",
+      "옛키": "step.attract-tension-flow_couple-understand-story.4",
+      "디스크키": null,
+      "글자": "끌리는 만큼 걸리는 것도 있는 사이예요."
+    },
+    {
+      "갈래": "{attract} · hard",
+      "슬롯": "{attract}",
+      "옛키": "step.attract-tension-flow_couple-understand-story.5",
+      "디스크키": null,
+      "글자": "가까워지는 데 힘이 드는 사이예요."
+    }
+  ]
+}

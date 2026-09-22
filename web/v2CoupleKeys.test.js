@@ -9,17 +9,23 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
 import { material } from '../tools/measure/0234-step-material.mjs';
-/* ★팩이 서 있는 판본(머리 참조) — ⛔지금 장을 쓰면 **뜻이 바뀐 이름 96** 을 집는다. */
-import { CHAPTER09_BEFORE_0286 as PACK_CHAPTER } from '../tools/measure/0286-chapter-pin.mjs';
+/* ★★**박아 둔 판본을 내렸다**(2026-09-22 · `0288` ③) — 팩이 **지금 장의 주소**로 옮겨 왔다. */
 import { keysOf } from '../tools/measure/0214-copy-budget.mjs';
 import { strictKeys } from '../tools/_strict-keys.mjs';
 import { FAVOR_BANDS } from '../engine/yongshin.js';
 import {
   COUPLE_STEPS, COUPLE_BANDS, COUPLE_FACES, Q_COUPLE, Q_FIRST_BY_FACE, ATTRACT,
   TENSION_BY_BAND, FLOW_COUPLE_BY_BAND, UNDERSTAND_BY_BAND, STORY_BY_BAND,
-  COUPLE_SIGNAL, COUPLE_INTERP, ATTRACT_ORPHAN_FIRST,
+  COUPLE_SIGNAL, COUPLE_INTERP,
 } from './v2CoupleKeys.js';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+/** ⛔로더를 안 거친다 — 디스크 바이트가 대조군이다(내린 글자가 **팩에 없다**를 여기서 문다). */
+const PACK = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
 
 /** 재료표의 걸음 이름(09장 §1 그대로) — ⛔지도에는 안 적는다(화면은 id 로만 말한다). */
 const STEP_NAME = Object.freeze({ attract: '끌림', tension: '긴장', flow: '흐름', understand: '이해' });
@@ -43,8 +49,8 @@ const STEP_NAME = Object.freeze({ attract: '끌림', tension: '긴장', flow: '�
  *   ⇒ ★**대조군이 두 판본을 섞으면 그건 대조가 아니다.**
  */
 function fromMaterial() {
-  const table = material(400, PACK_CHAPTER).table;
-  const keys = keysOf({ md: PACK_CHAPTER }).filter((k) => k.startsWith('step.'));
+  const table = material(400).table;
+  const keys = keysOf().filter((k) => k.startsWith('step.'));
   assert.equal(table.length, keys.length,
     `★재료표 ${table.length} 행 ↔ 키 ${keys.length} — 같은 장으로 편 것이 아니다(자리 짝이 깨진다)`);
   const rows = table.map((r, i) => ({ slot: String(r.slot), name: String(r.name), key: keys[i] }));
@@ -101,12 +107,21 @@ test('C4 ★★걸음 × 밴드 → {signal}·{interp} 가 재료표와 같다 �
       assert.equal(COUPLE_INTERP[step][band], find('{interp}', tail), `{interp}·${tail}`);
     }
   }
-  /* ★★**낡은 행은 아직 표에 있다** — 접는 것은 **감독 칸**(§2 갈래 수)이라 손으로 안 뺀다.
-     ⇒ 그 수를 **여기서 센다**: 접히면 이 줄이 울고, 그때 보고에 새 예산을 싣는다(`0284` §1-ⓐ). */
+  /* ★★**낡은 행이 접혔다**(2026-09-22 · `0286` 이 장을 고치고 `0288` 이 팩을 옮겼다) —
+     앞 판은 「아직 열 줄이 있다」를 세면서 **접히면 울라**고 적어 뒀고, 그대로 울었다.
+     ⇒ 이제 **0 을 잠근다**. ⛔등재를 지우는 게 아니라 **주장을 뒤집어** 든다(다시 생기면 운다). */
   const orphan = rows.filter((r) => /궁합 끌림/.test(r.name) && /signal|interp/.test(r.slot));
-  assert.equal(orphan.length, 10, `★재료표의 「궁합 끌림 × 밴드」 행이 ${orphan.length} — 접혔으면 예산을 다시 세라`);
-  assert.equal(orphan[0].key, ATTRACT_ORPHAN_FIRST.signal, '★낡은 행의 첫 자리가 달라졌다');
-  assert.ok(orphan.some((r) => r.key === ATTRACT_ORPHAN_FIRST.interp), '★낡은 행의 해석 쪽이 없다');
+  assert.equal(orphan.length, 0, `★「궁합 끌림 × 밴드」 행이 ${orphan.length} — 접힌 행이 돌아왔다`);
+  /* ★★**내린 글자는 버리지 않았다** — 보존 파일이 그 열 줄을 든다(`0288 §1-ⓐ-2`).
+     ⛔여기서 파일이 없으면 그건 「증거가 사라진 것」이지 「통과」가 아니다. */
+  const retired = JSON.parse(readFileSync(join(ROOT, '_workspace/0288/retired-step-keys.json'), 'utf8'));
+  assert.equal(retired.내린수, 10, '★보존 파일이 내린 열 줄을 안 든다');
+  for (const r of retired.행.filter((x) => x.디스크키)) {
+    assert.match(r.갈래, /궁합 끌림/, `★보존 파일에 끌림이 아닌 것이 들었다 — ${r.갈래}`);
+    assert.ok(r.글자 && r.글자.length > 5, `★보존된 글자가 비었다 — ${r.옛키}`);
+    assert.equal(Object.values(PACK).includes(r.글자), false,
+      `★내린 글자가 팩에 아직 있다 — ${r.옛키}`);
+  }
 });
 
 test('C5 ★밴드 이름·차례가 **엔진**과 같다 — 지도만 따로 늘지 않는다', () => {

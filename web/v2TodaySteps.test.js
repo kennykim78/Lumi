@@ -16,8 +16,8 @@ import { keysOf } from '../tools/measure/0214-copy-budget.mjs';
 /* ★★판본을 **하나로** 묶는다(2026-09-22 · `0286`) — 앞 판은 재료표는 **지금 장**, 키는
    `stepKeys()`(★`0253` **이전** 장 · 230)라 **두 판본을 섞고** 있었다. 오늘 슬롯이 그 행 앞이라
    우연히 맞았을 뿐이고, `0286` 이 `{signal}`·`{interp}` 를 접자 **오늘 `{interp}` 가 밀려** 드러났다.
-   ⇒ 둘 다 **팩이 서 있는 판본**으로 읽는다(`0286-chapter-pin`). */
-import { CHAPTER09_BEFORE_0286 as PACK_CHAPTER } from '../tools/measure/0286-chapter-pin.mjs';
+   ⇒ 둘 다 **한 판본**으로 읽는다. ★★그 판본이 `0288` 에서 **지금 장**이 됐다 —
+   팩이 장의 주소로 옮겨 왔으므로 박아 둔 판(`0286-chapter-pin`)을 **내렸다**(글자는 전후 바이트 동일). */
 import { INSTRUMENTS, planFor } from '../engine/plan.js';
 import { judgeToday } from '../engine/judge.js';
 import {
@@ -31,8 +31,8 @@ const packFromDisk = () => JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/st
 
 /** ⛔지도를 안 거치고 재료표에서 다시 계산한다. */
 function expectedTexts(pack, instrument) {
-  const table = material(400, PACK_CHAPTER).table;
-  const keys = keysOf({ md: PACK_CHAPTER }).filter((k) => k.startsWith('step.'));
+  const table = material(400).table;
+  const keys = keysOf().filter((k) => k.startsWith('step.'));
   const rows = table.map((r, i) => ({ slot: String(r.slot), name: String(r.name), key: keys[i] }));
   const key = (slot, ends) => {
     const hit = rows.filter((r) => r.slot === slot && (ends === null || r.name.endsWith(ends)));
@@ -91,8 +91,8 @@ test('S3 ★모르는 도구·없는 키는 던진다 — 빈 칸으로 안 때�
 
 test('S5 ★★걸음 ② 반응 — 신호·해석이 **디스크 팩 값**과 바이트 동일(0277 ■3)', () => {
   const pack = packFromDisk();
-  const table = material(400, PACK_CHAPTER).table;
-  const keys = keysOf({ md: PACK_CHAPTER }).filter((k) => k.startsWith('step.'));
+  const table = material(400).table;
+  const keys = keysOf().filter((k) => k.startsWith('step.'));
   const rows = table.map((r, i) => ({ slot: String(r.slot), name: String(r.name), key: keys[i] }));
   /* ⛔지도를 안 거치고 **재료표에서 다시 계산**한다(상수 ⑩). */
   const byName = (slot, name) => {

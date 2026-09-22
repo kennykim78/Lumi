@@ -52,13 +52,15 @@ export const STEP2_QUESTION_BY_INSTRUMENT = Object.freeze({
 
 /* ─── 걸음 ② 뒷부분(행동 → 반응) · 0277 ■3 ──────────────────────────────── */
 
-/** 걸음 ② 해석 — `{interp} · 오늘 ② · <band>`(재료표). band 는 `today.favor.band`. */
+/** 걸음 ② 해석 — `{interp} · 오늘 ② · <band>`(재료표). band 는 `today.favor.band`.
+ *  ★52~56 → **47~51**(2026-09-22 · `0288` 마이그레이션) — 09장이 궁합 ① 끌림 열 줄을 내려서
+ *  같은 식구의 뒤 자리가 **열 칸 당겨졌다**. ⛔글자는 그대로다(자리로 짝지었다). */
 export const INTERP_STEP2_BY_BAND = Object.freeze({
-  good: 'step.signal-interp.52',
-  smooth: 'step.signal-interp.53',
-  neutral: 'step.signal-interp.54',
-  caution: 'step.signal-interp.55',
-  hard: 'step.signal-interp.56',
+  good: 'step.signal-interp.47',
+  smooth: 'step.signal-interp.48',
+  neutral: 'step.signal-interp.49',
+  caution: 'step.signal-interp.50',
+  hard: 'step.signal-interp.51',
 });
 
 /** 주사위 신호 — `{flow}` 는 **지지**(0~11)로 갈린다(재료표 「지지 0」…「지지 11」). */
