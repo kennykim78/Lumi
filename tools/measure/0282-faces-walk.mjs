@@ -39,6 +39,12 @@ const MIME = {
   '.svg': 'image/svg+xml', '.png': 'image/png',
 };
 
+/**
+ * 캡처가 앉는 자리 — ★**회차마다 옮긴다**(앞 회차 판을 덮으면 대조군이 사라진다).
+ * ⚠️`0284` 회차 판은 `_workspace/0284/screens/` 에 그대로 있다.
+ */
+export const CAPTURE_DIR = '_workspace/0286/screens';
+
 /** ★표본 입력은 **고정**이다(⛔무작위 0) — 같은 입력이면 같은 경로다(결정론). */
 export const SELF = Object.freeze({ birth: '1990-05-17', hour: 10, when: '2026-01-02' });
 /** 상대·구성원 — 보드는 나까지 **셋**(쌍 셋). */
@@ -155,17 +161,56 @@ async function walkReport(page) {
   return { reached: stood, total: all, stop: null, note: `섹션째 없는 것 ${all - stood}` };
 }
 
-/** 렌즈 셋 — 보드 면(액션 무관). */
-async function walkBoard(page) {
+/**
+ * ★★**보드 표본 셋**(2026-09-22 · `0286` §2-ⓔ — 감독이 「후보 0 표본 · 렌즈 ② 서는 표본 하나씩 더」를 요구했다).
+ *
+ * ⚠️★**왜 표본을 더 걷나**: 한 판만 걸으면 **규칙이 값으로 적힌 가장자리**를 한 번도 안 지난다 —
+ *   기본 표본은 1위 쌍이 **있는데 차가 0** 이라 렌즈 ② 가 서지 않는다(그것도 규칙이다).
+ *   ⇒ 세 판이 09장 §4 의 세 갈래를 각각 지난다. ⛔표본은 **탐색으로 고정**했다(`_workspace/0286/board-samples.mjs`).
+ */
+export const BOARD_SAMPLES = Object.freeze([
+  Object.freeze({
+    label: null, members: OTHERS,
+    expect: '1위 쌍 있음 · 차 0 이라 렌즈 ② 안 섬(규칙대로 안 선다)',
+    pairNone: false, role: false,
+  }),
+  Object.freeze({
+    label: '후보 0', members: Object.freeze(['1970-03-08', '1974-06-21']),
+    expect: '렌즈 ① 이 「없다」를 말한다(§4 꼬리 · 그 날 신호·해석은 안 선다)',
+    pairNone: true, role: false,
+  }),
+  Object.freeze({
+    label: '렌즈 ② 섬', members: Object.freeze(['1970-01-11', '1972-01-11']),
+    expect: '1위 쌍 (0,2) · 차 ≠ 0 ⇒ 역할 문장이 선다',
+    pairNone: false, role: true,
+  }),
+]);
+
+/** 렌즈 셋 — 보드 면(액션 무관). ★표본을 **인자로** 받는다(가장자리를 따로 걷는다). */
+async function walkBoard(page, sample = BOARD_SAMPLES[0]) {
   await page.goto(url('#/v2/board'), { waitUntil: 'domcontentloaded' });
-  await typeBirth(page, '#v2b-member1', OTHERS[0]);
-  await typeBirth(page, '#v2b-member2', OTHERS[1]);
+  await typeBirth(page, '#v2b-member1', sample.members[0]);
+  await typeBirth(page, '#v2b-member2', sample.members[1]);
   await page.locator('.v2-skeleton__go').click();
   await page.locator('[data-lens]').first().waitFor({ state: 'visible', timeout: 20000 });
   const lenses = await page.locator('[data-lens]').count();
   if (lenses !== 3) return { reached: lenses, total: 3, stop: `렌즈가 ${lenses} — 09장 §1 은 셋이다` };
   const bodies = await page.locator('[data-lens] .v2-step__body').count();
-  return { reached: 3, total: 3, stop: null, note: `글자가 선 렌즈 ${bodies} / 3` };
+  /* ★★**그 표본이 정말 그 갈래를 지났나** — ⛔「걸었다」로 안 끝낸다(안 물으면 세 판이 같은 판이다). */
+  const pairNone = await page.locator('[data-lens="pair"][data-pair-none]').count() > 0;
+  if (pairNone !== sample.pairNone) {
+    return { reached: 3, total: 3, stop: `후보 0 갈래가 ${pairNone} — 표본이 기대와 다르다(격자가 움직였나)` };
+  }
+  const roleStands = await page.locator('[data-lens="role"] .v2-step__body').count() > 0;
+  if (roleStands !== sample.role) {
+    return { reached: 3, total: 3, stop: `렌즈 ② 가 ${roleStands ? '섰다' : '안 섰다'} — 표본이 기대와 다르다` };
+  }
+  /* ★후보 0 인 날은 렌즈 ① 에 **신호·해석 표지도 안 단다**(규약 7) — 그것까지 눈으로 본다. */
+  const bandMarks = await page.locator('[data-lens="pair"] [data-skeleton="boardLensBand"]').count();
+  if (sample.pairNone && bandMarks !== 0) {
+    return { reached: 3, total: 3, stop: `후보 0 인데 렌즈 ① 에 밴드 표지 ${bandMarks}` };
+  }
+  return { reached: 3, total: 3, stop: null, note: `글자가 선 렌즈 ${bodies} / 3 · ${sample.expect}` };
 }
 
 /** ★문 하나 — 면들로 가는 입구(`0284` §3). 끝 = **링크 다섯이 보이는가**. */
@@ -205,7 +250,14 @@ const FACES = Object.freeze([
   { face: 'couple', what: '걸음 ①~④', walk: walkCouple },
   { face: 'couple', path: '상대 보기', what: '첫 신호 한 줄', walk: walkCurious },
   { face: 'report', what: '섹션 12(걸음 0)', walk: walkReport },
-  { face: 'board', what: '렌즈 3', walk: walkBoard },
+  /* ★보드는 **표본 셋**을 걷는다(`0286` §2-ⓔ) — 첫 줄이 면이고 뒤 둘은 **같은 면의 다른 갈래**다
+     ⇒ 임시는 첫 줄만 센다(`↑`). */
+  ...BOARD_SAMPLES.map((s) => ({
+    face: 'board',
+    sample: s.label,
+    what: `렌즈 3${s.label ? ` · ${s.label}` : ''}`,
+    walk: (page) => walkBoard(page, s),
+  })),
 ]);
 
 export async function facesWalk() {
@@ -224,10 +276,12 @@ export async function facesWalk() {
         /* ★끝 화면에서 **빈 값**을 센다 — 걸어간 뒤의 상태가 사용자가 보는 상태다. */
         out.unfilled = await unfilledCount(page);
         /* ★캡처 — **끝 화면 한 장**(`0284` §4-⑤ · 무추적). 리포트는 길어서 전체를 찍는다. */
-        const dir = join(ROOT, '_workspace/0284/screens');
+        const dir = join(ROOT, CAPTURE_DIR);
         mkdirSync(dir, { recursive: true });
+        /* ★표본마다 **다른 파일 이름** — 같은 이름에 덮어쓰면 가장자리 판이 사라진다. */
+        const slug = f.path ? '-path' : (f.sample ? `-${f.sample === '후보 0' ? 'pairnone' : 'role'}` : '');
         await page.screenshot({
-          path: join(dir, `${f.face}${f.path ? '-path' : ''}.png`),
+          path: join(dir, `${f.face}${slug}.png`),
           fullPage: f.face === 'report',
         });
       } catch (e) {
@@ -256,8 +310,8 @@ if (isMain(import.meta.url)) {
     const mark = r.stop === null ? (r.partial ? '◐' : '✅') : '⛔';
     const kinds = [...new Set(r.unfilled)];
     /* ★경로 줄은 **면의 임시를 두 번 세지 않는다** — 그 수는 면 줄이 든다(↑). */
-    const temp = r.path ? '↑' : String(temps.get(r.face) || 0);
-    console.log(`  | ${r.face}${r.path ? ` · ${r.path}` : ''} | ${r.what} | ${r.reached} / ${r.total} | ${mark} | `
+    const temp = (r.path || r.sample) ? '↑' : String(temps.get(r.face) || 0);
+    console.log(`  | ${r.face}${r.path ? ` · ${r.path}` : ''}${r.sample ? ` · ${r.sample}` : ''} | ${r.what} | ${r.reached} / ${r.total} | ${mark} | `
       + `${r.unfilled.length}${kinds.length ? ` (${kinds.join(' ')})` : ''} | `
       + `${temp} | ${r.stop || r.note || '—'} |`);
   }
@@ -273,6 +327,6 @@ if (isMain(import.meta.url)) {
   console.log('  ⚠️저장소 주입 0 — 생일 **타이핑** · 생시 **고르기** · 버튼 **클릭**뿐이다.');
   console.log('  ⚠️대신 해 준 것: **시계 고정**(표본의 날) · 전송은 로컬 서버. ⛔앱 상태는 안 건드렸다.');
   console.log('  ⚠️안 본 것: **흔들림**(한 판씩만 걷는다) · CSS 픽셀.');
-  console.log('  캡처: `_workspace/0284/screens/<면>.png`(끝 화면 한 장 · 리포트는 전체 · 무추적).');
+  console.log(`  캡처: \`${CAPTURE_DIR}/<면>.png\`(끝 화면 한 장 · 리포트는 전체 · 무추적 · 보드는 **표본 셋**).`);
   process.exit(rows.every((r) => r.stop === null) ? 0 : 1);
 }
