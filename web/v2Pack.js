@@ -24,7 +24,12 @@
  */
 
 /** ★팩 이름 우주 — ⛔`README.md` 는 **생성물 문서**지 팩이 아니다(같은 폴더에 있어도). */
-export const V2_PACKS = Object.freeze(['step', 'report', 'tarot']);
+/* ★`ganji` 가 늘었다(2026-09-22 · `0286` §1-ⓑ) — 04장이 **간지 표기**를 박아서 앉힌 **이름 표**다
+   (천간 10 + 지지 12 = 22 · 문장이 아니다 · 값은 04장 글자와 **바이트 동일** · `web/v2Ganji.test.js` 가 댄다). */
+/* ★`board` 가 늘었다(2026-09-22 · `0286` §1-ⓒ) — 09장 §4 가 「후보 0 인 날의 렌즈 ①」에
+   **한 문장을 승인**했다(감독 문구 · 바이트 동일 잠금 `web/v2BoardLenses.test.js`).
+   ⛔걸음 팩(`step`)에 안 넣었다: 그 팩은 **재료표가 주소를 정하는** 자리이고 이 문장은 §4 소관이다. */
+export const V2_PACKS = Object.freeze(['step', 'report', 'tarot', 'ganji', 'board']);
 
 /** ★로케일 — 실측으로 `ko` 하나다(`content/vi/_v2/` **없다**). 늘면 여기를 같이 연다. */
 export const V2_LOCALES = Object.freeze(['ko']);

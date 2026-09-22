@@ -73,8 +73,14 @@ test('V1 ★★loader output is byte-identical to a disk read that never touched
 test('V2 the packs are flat string maps, and the counts are what the pack README says', () => {
   // ★수를 여기 박는 이유: 팩이 통째로 갈리면 배관만 초록인 채 내용이 바뀐 것을 못 본다.
   //   ⚠️이 수가 움직이면 **팩이 다시 생성된 것**이고, 그때 09장·08장 키 공간을 같이 읽어야 한다.
-  const want = { step: 229, report: 36, tarot: 150 };
+  /* ★★**슬롯 팩 셋 ↔ 손으로 앉힌 둘**(2026-09-22 · `0286`): 아래 셋은 `0253-pack-seat` **생성물**이고
+     `ganji`(04장 이름 표 스물둘) · `board`(09장 §4 문구 한 줄)는 **슬롯 예산 밖**이다.
+     ⇒ 「자리 **415**」 항등은 **셋의 합**으로만 성립한다 — 폴더를 통째로 세면 조용히 438 이 된다
+     (`0255-budget-units` 의 `SLOT_PREFIXES`·`nonSlot` 과 **같은 가름**). */
+  const want = { step: 229, report: 36, tarot: 150, ganji: 22, board: 1 };
+  const SLOT_PACKS = ['step', 'report', 'tarot'];
   let total = 0;
+  let nonSlot = 0;
   for (const name of V2_PACKS) {
     const pack = readFromDisk(name);
     assert.equal(Array.isArray(pack), false, `'${name}' is an array — expected a flat map`);
@@ -83,9 +89,15 @@ test('V2 the packs are flat string maps, and the counts are what the pack README
       assert.equal(typeof v, 'string', `'${name}' key '${k}' is not a string value`);
     }
     assert.equal(Object.keys(pack).length, want[name], `'${name}' key count moved`);
-    total += Object.keys(pack).length;
+    /* ★키 이름의 접두가 팩 이름과 같아야 **가름이 뜻을 갖는다**(⛔`board` 안에 `step.` 키가 있으면 안 된다). */
+    for (const k of Object.keys(pack)) {
+      assert.ok(k.startsWith(`${name}.`), `'${name}' holds a foreign key '${k}'`);
+    }
+    if (SLOT_PACKS.includes(name)) total += Object.keys(pack).length;
+    else nonSlot += Object.keys(pack).length;
   }
-  assert.equal(total, 415, 'total v2 key count moved from 415 — re-read the pack README and 09/08장');
+  assert.equal(total, 415, 'total v2 slot key count moved from 415 — re-read the pack README and 09/08장');
+  assert.equal(nonSlot, 23, '슬롯 밖 팩 수가 움직였다 — 04장 이름 표 22 + 09장 §4 문구 1');
 });
 
 test('V3 ★unknown name or locale throws — it does not fall back to something plausible', () => {
@@ -94,7 +106,8 @@ test('V3 ★unknown name or locale throws — it does not fall back to something
   assert.throws(() => v2PackUrl('step', 'vi'), /unknown locale/);   // content/vi/_v2 는 실제로 없다
   assert.throws(() => loadV2Pack('README'), /unknown pack/);        // 같은 폴더지만 팩이 아니다
   assert.deepEqual([...V2_LOCALES], ['ko']);
-  assert.deepEqual([...V2_PACKS], ['step', 'report', 'tarot']);
+  /* ★둘이 늘었다(`0286`) — `ganji` 는 04장 간지 표기 · `board` 는 09장 §4 후보 0 문구. */
+  assert.deepEqual([...V2_PACKS], ['step', 'report', 'tarot', 'ganji', 'board']);
 });
 
 test('V4 the built path is exactly content/<locale>/_v2/<name>.json', () => {

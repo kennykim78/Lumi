@@ -6,7 +6,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { measure as renderMeasure, SLOT_EXCLUDED, RENDER_ROOTS, REOPEN_WHEN, SCORE_VERDICT } from './0240-score-render.mjs';
+import {
+  measure as renderMeasure, SLOT_EXCLUDED, RENDER_ROOTS, REOPEN_WHEN,
+  SCORE_VERDICT, SCORE_VERDICT_COUPLE, commentMask,
+} from './0240-score-render.mjs';
 import { measure as lensMeasure, LENS_NOTE } from './0240-lens-note.mjs';
 import { sweep as shapeSweep, shapeRe, PLACE_WORDS, GRAMMAR_EXCLUDED, SCOPES, BASELINE } from './0240-count-shape.mjs';
 import { BANNED_COUNT_PHRASE } from './0234-step-material.mjs';
@@ -56,6 +59,14 @@ test('N1 ★★3-a — **반증 기회가 없다**는 것을 분모와 함께 �
     '★`{score}` 가 그려지는데 **판정이 없다** — `0240-score-render` 를 돌려 「합류 걸음 뒤」인지 적어라');
   assert.match(SCORE_VERDICT.drawnAt, /합류/, '★판정이 **어느 걸음**인지를 안 말한다');
   assert.equal(SCORE_VERDICT.face, 'today', '★판정이 어느 면인지 안 적혔다(면마다 다시 판정한다)');
+  /* ★★**면이 둘이 됐다**(2026-09-22 · `0286` §1-ⓕ) — 궁합 면에도 `{score}` 가 그려진다.
+     ⇒ 앞 판정의 `pending`(「궁합 면은 아직 안 그린다」)이 **거짓이 됐다** ⇒ 판정을 하나 더 받는다.
+     판단: 궁합의 합류 걸음은 **④ 이해**이고 배지는 거기에만 붙는다 · 근거: 09장 §1 이 그 걸음을
+     「넷의 합류」로 적었다 · ⛔값은 **A(나)의 오늘 favor**(§2 48행)이지 상대의 날이 아니다. */
+  assert.equal(SCORE_VERDICT_COUPLE.face, 'couple', '★궁합 면 판정이 없다');
+  assert.match(SCORE_VERDICT_COUPLE.drawnAt, /합류/, '★궁합 판정이 **어느 걸음**인지를 안 말한다');
+  assert.match(SCORE_VERDICT_COUPLE.source, /favor/, '★궁합 배지의 **출처**가 안 적혔다');
+  assert.match(SCORE_VERDICT.pending, /0286/, '★앞 판정의 `pending` 이 아직 「안 그린다」로 남아 있다');
   /* ★옛 스트림은 **살아 있다** — 0 이면 「배선이 없다」와 「제품이 없다」를 못 가른다. */
   assert.ok(m.legacy.length > 10, '★옛 스트림 호출이 0 — 대조군이 죽었다');
 });
@@ -68,10 +79,27 @@ test('N2 ★3-a 의 오탐 등재는 **살아 있고 사유가 있다**(⛔조�
   /* ★★`0282` §3 로 셋이 늘었다 — **전부 `web/skeletonTemp.js` 의 산문**이다(임시를 적는 목록).
      ⇒ 슬롯 줄 4 → **7** · 등재 1 → **2**(파일째 하나) · ⛔`slotRead` 는 **그대로 2**(v2StepKeys 의 팩 키).
      ★늘어난 셋이 「그린다」가 아니라 「말한다」였다는 것이 이 회차의 발견이다. */
-  assert.equal(m.slotAll.length, 7, `슬롯 이름이 글자로 있는 줄이 7 이 아니다 — ${m.slotAll.length}`);
+  /* ★★**7 → 10**(2026-09-22 · `0286`) — 셋이 움직였다:
+       ⓐ **아홉째 얼굴**: 블록 주석의 **이음줄**이 앞머리 잣대를 빠져나가고 있었다(`commentMask` 신설)
+          ⇒ `web/skeletonTemp.js` 의 산문 줄이 **빠졌다**(슬롯 −1 · 그 손 등재는 **내렸다**).
+       ⓑ 궁합 면 배선이 서면서 `SCORE_BY_BAND` **다섯 줄**이 팩 키 경로로 들어왔다(+5).
+       ⓒ `scoreKeyOf` 의 **던지는 문구** 한 줄이 들어왔다(+1 · ⛔그리는 줄이 아니라 **등재**했다).
+     ⇒ 슬롯 줄 **10** · 보간 1 · 등재 오탐 **2**(ReportView 1 + 던지는 줄 1) · 진짜 읽기 **7**. */
+  assert.equal(m.slotAll.length, 10, `슬롯 이름이 글자로 있는 줄이 10 이 아니다 — ${m.slotAll.length}`);
   assert.equal(m.interp.length, 1, '★보간(`${score}`) 이 1 이 아니다');
-  assert.equal(m.slotExcluded.length, 4, '★등재로 걸러진 줄이 4 가 아니다(ReportView 1 + skeletonTemp 3)');
-  assert.equal(m.slotRead.length, 2, '★실제로 그리는 줄이 2 가 아니다 — 오탐이 새로 섞였나');
+  assert.equal(m.slotExcluded.length, 2, '★등재로 걸러진 줄이 2 가 아니다(ReportView 1 + 던지는 줄 1)');
+  assert.equal(m.slotRead.length, 7, '★실제로 그리는 줄이 7 이 아니다 — 오탐이 새로 섞였나');
+  /* ★★**자가 주석을 주석으로 보는지** 양성·음성으로 문다(⛔안 물으면 `commentMask` 가 조용히 죽는다). */
+  const mask = commentMask([
+    '/* 여는 줄 */',
+    'const a = 1;',
+    '/* 여기서 열고',
+    '   이음줄 — 앞머리에 별이 없다',
+    '   닫는다 */',
+    'const b = 2;',
+  ]);
+  assert.deepEqual(mask, [true, false, true, true, true, false],
+    '★블록 주석의 **이음줄**을 코드로 센다 — 아홉째 얼굴이 돌아왔다');
   assert.deepEqual(m.slotStale, [], '★썩은 등재가 있다 — 그 줄이 사라졌다');
   for (const x of SLOT_EXCLUDED) assert.ok(x.why.length > 30, `등재에 사유가 없다 — ${x.at}`);
   assert.ok(RENDER_ROOTS.includes('web'), '★`web/` 를 안 훑으면 이 축이 공허하다');

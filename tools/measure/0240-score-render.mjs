@@ -64,7 +64,28 @@ export const SCORE_VERDICT = Object.freeze({
   face: 'today',
   drawnAt: '걸음 ④(결론) = today + tarot 합류(09장 §1)',
   verdict: '합류 걸음 뒤에 그려진다 — 장과 코드가 맞다',
-  pending: '궁합 면은 아직 안 그린다(그 면이 서면 다시 판정한다)',
+  pending: '궁합 면은 `0286` 에서 답했다 — `SCORE_VERDICT_COUPLE`(면마다 다시 판정한다)',
+});
+
+/**
+ * ★★**3-a 의 답 둘째 — 궁합 면**(2026-09-22 · `0286` §1-ⓕ · 앞 판정의 `pending` 이 가리킨 그 면).
+ *
+ * 물음(규약 8): 「`{score}` 가 **그 면의 합류 걸음 뒤**에 그려지나」. ⇒ ★**그렇다.**
+ *   궁합의 합류 걸음은 **④ 이해**다 — 09장 §1 이 그 걸음을 「넷의 합류」로 적었고 밴드는
+ *   **07장 §4-1-2**(두 방향 중 나쁜 쪽)로 고른다. 배지는 **그 걸음에만** 붙는다(①②③ 에는 없다).
+ *
+ * 근거(실측 · `0286`): `web/screens/v2-couple-steps.js` `coupleStepTexts()` 가
+ *   `step === 'understand'` 일 때만 `{score}` 를 고르고, 값은 **A(나)의 오늘 favor**(09장 §2 48행)다.
+ * ⚠️★**오늘 면과 다른 것**: 오늘 면의 배지는 **합류 결과**(`trace.final.agree`)로 고르고,
+ *   궁합 면은 **나의 날**로 고른다 — 장이 그렇게 갈라 적었다(⛔코드가 고른 것이 아니다).
+ * ⛔상대(B)의 날로 고르면 「내 배지」가 아니다 — 그 갈래는 `v2CoupleSteps.test.js` P6 이 문다.
+ */
+export const SCORE_VERDICT_COUPLE = Object.freeze({
+  answeredAt: '0286',
+  face: 'couple',
+  drawnAt: '걸음 ④(이해) = 두 방향 합류(09장 §1 · 07장 §4-1-2 나쁜 쪽) 뒤',
+  verdict: '합류 걸음 뒤에 그려진다 — 장과 코드가 맞다',
+  source: '09장 §2 48행 = A(나)의 오늘 favor',
 });
 
 /** 제품 코드 — ⛔도구·시험은 뺀다(그건 제품이 아니다 · 뺀 것을 적는다). */
@@ -92,12 +113,52 @@ export function renderFiles(roots = RENDER_ROOTS) {
   return { files: out.sort(), skipped: skipped.sort() };
 }
 
-/** 한 낱말이 제품 코드에 몇 줄에 있나 — 파일:줄 로 낸다. */
+/**
+ * ★★**주석인 줄을 상태로 가른다**(2026-09-22 · `0286` 실측 — 「말하는 줄 ≠ 하는 줄」 **아홉째**).
+ *
+ * ⚠️앞 판의 잣대는 `^\s*(\/\/|\*|\/\*)` **한 줄 앞머리**였다. 그런데 블록 주석의 **이음줄**은
+ *   `*` 로 안 시작할 수 있다(이 저장소의 주석 꼴이 그렇다: 여러 줄을 들여쓰기로 잇는다).
+ *   ⇒ 실측: `web/skeletonTemp.js` 의 주석 이음줄 둘이 **「팩 경로를 만지는 줄」·「`{score}` 를 그리는 줄」**로
+ *   세어졌다 — 자가 「등재 산문」을 제품 배선으로 읽었다.
+ * ⇒ ★**여닫이를 세어 상태로 판정한다**(줄 앞머리가 아니라 **블록 안인지**).
+ *   ⛔자를 넓힌 게 아니라 **주석을 주석으로 본 것**이다.
+ * ⚠️★**여전히 못 보는 것**: 문자열·정규식 안의 **여닫이 두 글자**(그러면 상태가 어긋난다 ·
+ *   ⛔그 두 글자를 여기 **타이핑하지 않는다** — 이 주석 자체가 닫혀 버린다 · 실측 2회) ·
+ *   **코드 뒤에 붙은 꼬리 주석**(그 줄은 코드로 센다 · 그게 더 안전한 쪽이다).
+ */
+export function commentMask(lines) {
+  const mask = [];
+  let inBlock = false;
+  for (const line of lines) {
+    mask.push(inBlock || /^\s*(\/\/|\/\*|\*)/.test(line));
+    let i = 0;
+    let open = inBlock;
+    for (;;) {
+      if (open) {
+        const c = line.indexOf('*/', i);
+        if (c < 0) break;
+        open = false; i = c + 2;
+      } else {
+        const o = line.indexOf('/*', i);
+        if (o < 0) break;
+        open = true; i = o + 2;
+      }
+    }
+    inBlock = open;
+  }
+  return mask;
+}
+
+/** 한 낱말이 제품 코드에 몇 줄에 있나 — 파일:줄 로 낸다(★`comment` 로 **말하는 줄**을 표시한다). */
 export function hits(needle, files) {
   const out = [];
   for (const f of files) {
     const body = readFileSync(join(ROOT, f), 'utf8');
-    body.split('\n').forEach((line, i) => { if (line.includes(needle)) out.push({ file: f, line: i + 1, text: line.trim() }); });
+    const lines = body.split('\n');
+    const mask = commentMask(lines);
+    lines.forEach((line, i) => {
+      if (line.includes(needle)) out.push({ file: f, line: i + 1, text: line.trim(), comment: mask[i] });
+    });
   }
   return out;
 }
@@ -118,15 +179,19 @@ export const SLOT_EXCLUDED = Object.freeze([
     why: '★**다른 대상이다** — 유료 리포트 `aria-label` 의 i18n 자리표이고 채우는 값은 **옛 스트림의 숫자**(`report.score`)다. '
       + '09장 `{score}`(낱말 배지 · ⛔숫자 금지)와 **이름만 같다**',
   }),
-  /* ★★**여섯 번째 얼굴**(2026-09-21 · `0282` §3) — 「말하는 줄 ≠ 하는 줄」이 **주석이 아니라 데이터**로 왔다.
-     `web/skeletonTemp.js` 는 **임시를 적는 목록**이고, 그 `what`·`why`·`retireWhen` 산문이
-     `{score}` 를 **말한다**. 주석이 아니라 문자열 값이라 `notComment` 가 원리적으로 못 뺀다.
-     ⇒ 파일째 등재한다 — 그 파일에는 DOM 도 렌더도 없다(자료 모듈이다). */
+  /* ⚠️★**내린 등재 둘째**(2026-09-22 · `0286`): `web/skeletonTemp.js` 의 임시 목록 산문.
+     사유가 **「문자열 값이라 `notComment` 가 원리적으로 못 뺀다」**였는데 — ★실측은 달랐다.
+     그 줄들은 **블록 주석의 이음줄**이었고(데이터가 아니었다) 이제 `commentMask` 가 **구조적으로** 뺀다.
+     ⇒ 도로 대 보면 공허하다(`slotStale` 이 그렇게 물었다) ⇒ 지웠다.
+     ★**손 등재가 구조적 처방으로 바뀐 것**이지 자를 넓힌 것이 아니다(첫째 등재와 같은 꼴).
+     ⚠️그 산문이 다시 **`why` 문자열**로 `{score}` 를 말하면 여기가 **다시 운다** — 그때 다시 등재한다. */
+  /* ★★**던지는 줄은 그리는 줄이 아니다**(2026-09-22 · `0286` §1-ⓕ) — 궁합 면 배선이 서면서
+     `scoreKeyOf` 의 **오류 문구**에 자리 이름이 들어왔다. 「모르면 터진다」(제3조)의 그 문장이다. */
   Object.freeze({
-    at: 'web/skeletonTemp.js',
-    needle: '{score}',
-    why: '★**적는 곳이지 그리는 곳이 아니다** — 뼈대 임시 목록의 산문이 「`{score}` 자리가 왜 임시인가」를 '
-      + '설명한다. 이 파일은 `document` 를 만지지 않는다(자료 모듈) ⇒ 여기서 세면 「그려진다」가 **거꾸로** 읽힌다',
+    at: 'web/screens/v2-couple-steps.js',
+    needle: 'no {score} for band',
+    why: '★**던지는 줄이다** — 모르는 밴드에서 **터질 때** 쓰는 문구이고 화면에 그려지지 않는다. '
+      + '그리는 줄은 같은 파일의 `pick(scoreKeyOf(band))` 이며 그것은 **팩 키 경로**(`step.score.`)로 세어진다',
   }),
   Object.freeze({
     at: 'web/ui/ScoreGauge.js',
@@ -149,7 +214,8 @@ export function measure() {
        `packRead`      — 팩 **경로**를 만지는 줄(`_v2/` · 주석 제외) = 로더 하나여야 한다.
        `packConsumers` — 로더를 **부르는** 파일(`loadV2Pack(`) = ★이 축이 원래 물으려던 것.
      ⛔자를 넓힌 게 아니라 **한 이름이 둘을 가리키던 것**을 갈랐다. */
-  const notComment_ = (h) => !/^\s*(\/\/|\*|\/\*)/.test(h.text);
+  /* ★주석 판정은 `commentMask` 가 **상태로** 한다(`hits` 머리) — 앞머리 잣대는 **이음줄**을 놓쳤다. */
+  const notComment_ = (h) => !h.comment;
   const packRead = hits('_v2/', files).filter(notComment_);
   const packConsumers = hits('loadV2Pack(', files).filter(notComment_)
     .filter((h) => !/^\s*(export|import)\b/.test(h.text));   // 선언·수입은 부름이 아니다
@@ -161,7 +227,7 @@ export function measure() {
      「말하는 줄 ≠ 하는 줄」이 이번엔 **변수 이름**으로 왔다.
      ⚠️여전히 못 보는 것: 키를 조립해서 그리는 코드(`'step.' + x`)는 이 축 밖이다(머리 참조). */
   const stepRead = hits('step.', files)
-    .filter((h) => !/^\s*(\/\/|\*|\/\*)/.test(h.text))
+    .filter((h) => !h.comment)
     .filter((h) => /['"`]step\./.test(h.text));
   /* ③ 슬롯 이름 그대로 — ⛔**보간과 등재된 오탐을 갈라서** 센다(⛔한 통으로 0 을 만들지 않는다). */
   /* ★★**말하는 줄과 하는 줄을 가른다**(2026-09-21 · `0280`) — 앞 판은 `{score}` **글자**만 찾았고
@@ -169,7 +235,7 @@ export function measure() {
      슬롯 글자는 **주석에만** 남아, 자가 「그려진다」를 **거꾸로** 읽을 뻔했다(주석 3 · 렌더 0).
      ⇒ ① 주석 줄을 뺀다(`stepRead` 와 같은 잣대) ② **팩 키 경로**를 같이 센다 —
      그래야 「`{score}` 가 그려지나」를 **실제로** 본다. ⛔자를 넓힌 것이 아니라 **대상에 맞춘 것**이다. */
-  const notComment = (h) => !/^\s*(\/\/|\*|\/\*)/.test(h.text);
+  const notComment = (h) => !h.comment;
   const slotAll = [...hits('{score}', files), ...hits('step.score.', files)].filter(notComment);
   const interp = slotAll.filter((h) => isInterpolation(h.text));
   const named = slotAll.filter((h) => !isInterpolation(h.text));

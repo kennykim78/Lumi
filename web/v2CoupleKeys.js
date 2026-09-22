@@ -81,6 +81,22 @@ export const UNDERSTAND_BY_BAND = byBand(ATTRACT_FAMILY, 15);
 export const STORY_BY_BAND = byBand(ATTRACT_FAMILY, 20);
 
 /**
+ * ★★**`{score}` 배지 — A(나)의 오늘 favor**(2026-09-22 · 09장 §2 48행 개정 · `0286` §1-ⓕ).
+ *
+ * ⚠️`{score}` 의 면은 **couple** 인데 출처가 `today.favor` 라 「**누구의** 날인가」가 비어 있었다
+ *   (`0285 §A-4ⓕ` 로 올렸다). 감독이 박았다: ★**보는 사람(A · 입력 순 앞자리)의 오늘** — 상대의 날이 아니다.
+ * ★자리는 **그 면의 합류 걸음 뒤**다(규약 8) ⇒ 궁합에서는 **이해 걸음** 뒤.
+ * ⛔숫자 0 — 밴드로만 말한다(헌법 제8조).
+ */
+export const SCORE_BY_BAND = Object.freeze({
+  good: 'step.score.1',
+  smooth: 'step.score.2',
+  neutral: 'step.score.3',
+  caution: 'step.score.4',
+  hard: 'step.score.5',
+});
+
+/**
  * 걸음 × 밴드 → `{signal}`(재료표 「궁합 긴장·흐름·이해」 차례).
  * ⛔**끌림은 없다** — 여는 층에 밴드가 없다(09장 §2-a 규약 5 꼬리 · 그 열 줄은 낡은 행).
  */

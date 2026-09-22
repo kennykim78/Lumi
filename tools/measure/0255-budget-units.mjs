@@ -32,16 +32,28 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const die = (msg) => { throw new Error(`0255-budget-units: ${msg}`); };
 const SPEC = join(ROOT, '.Lumi_doc', 'spec-v2');
 
+/**
+ * ★**슬롯 팩 셋** — 09장 §2·§2-d·08장 예산이 **자리**로 세는 것(`step`·`report`·`tarot`).
+ * ⚠️★**모든 `_v2` 팩이 슬롯 팩은 아니다**(2026-09-22 · `0286`): `ganji`(04장 **이름 표** 스물둘) ·
+ *   `board`(09장 §4 **문구 한 줄**)는 **슬롯 예산 밖**이다 — 폴더를 통째로 세면 「자리 415」가
+ *   조용히 438 이 되고 항등이 깨진다. ⇒ **접두로 가르고 나머지는 따로 센다**(`nonSlot`).
+ */
+export const SLOT_PREFIXES = Object.freeze(['step.', 'report.', 'tarot.']);
+
 /** 팩을 파일·접두로 센다(⛔선언이 아니라 **디스크**). */
 export function packCounts() {
   const dir = join(ROOT, 'content/ko/_v2');
-  const keys = [];
-  for (const f of readdirSync(dir)) if (f.endsWith('.json')) keys.push(...Object.keys(JSON.parse(readFileSync(join(dir, f), 'utf8'))));
+  const allKeys = [];
+  for (const f of readdirSync(dir)) if (f.endsWith('.json')) allKeys.push(...Object.keys(JSON.parse(readFileSync(join(dir, f), 'utf8'))));
+  /* ★슬롯 팩만 「자리」로 센다 — 나머지는 아래 `nonSlot` 이 **수로** 든다(안 세면 안 보인다). */
+  const keys = allKeys.filter((k) => SLOT_PREFIXES.some((p) => k.startsWith(p)));
   const by = (p) => keys.filter((k) => k.startsWith(p));
   const tarot = by('tarot.');
   const tail = (k) => k.split('.').slice(2).join('.');
   return {
     all: keys.length,
+    /** ★슬롯 밖 팩 — 04장 이름 표·§4 문구. ⛔「자리」에 안 든다(그 사실을 수로 든다). */
+    nonSlot: allKeys.length - keys.length,
     step: by('step.').length,
     report: by('report.').length,
     tarot: tarot.length,

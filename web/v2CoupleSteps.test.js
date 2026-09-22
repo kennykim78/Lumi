@@ -20,7 +20,9 @@ import { deckOrder, pairDeckId } from '../engine/tarot2/spread.js';
 import {
   coupleStepTexts, attractKeyOf, understandBand, pickTwo, cardTexts, SPREAD,
 } from './screens/v2-couple-steps.js';
-import { COUPLE_STEPS, ATTRACT, TENSION_BY_BAND, UNDERSTAND_BY_BAND, STORY_BY_BAND } from './v2CoupleKeys.js';
+import {
+  COUPLE_STEPS, ATTRACT, TENSION_BY_BAND, UNDERSTAND_BY_BAND, STORY_BY_BAND, SCORE_BY_BAND,
+} from './v2CoupleKeys.js';
 import { POSITION_KEYS } from './v2StepKeys.js';
 import { SKELETON_TEMPS } from './skeletonTemp.js';
 
@@ -111,9 +113,49 @@ test('P3 ★★규칙이 없으면 **던진다** — 비슷한 값으로 안 채
   assert.equal(understandBand({ aToB: { value: -1, band: 'caution' }, bToA: { value: 3, band: 'good' } }), 'caution');
 });
 
-test('P4 ★★임시 일곱이 **자기 자리에 서 있다** — 목록만 있고 자리에 없으면 등재가 썩는다', () => {
+test('P6 ★★`{score}` 는 **A(나)의 오늘 favor** — A 를 바꾸면 움직이고 B 를 바꾸면 안 움직인다(09장 §2 48행)', () => {
+  /* ★대조군은 **화면 밖**이다 — 밴드는 엔진에서 받고, 키는 `SCORE_BY_BAND` 지도에서 다시 짚는다.
+     ⚠️★이 자가 보는 것은 **둘**이다: ① 순수 함수가 받은 밴드로 고르는지 ② 화면 배선이 `a` 를 넘기는지.
+        ⛔②는 **글자로** 본다(주석 걷은 코드) — 브라우저에서 실제로 그 값이 흐르는지는 ⑤ 브라우저 판 몫이다. */
+  const A_BAND = 'caution';                                   // 1990-05-17 의 그날 favor
+  const pairedWith = (bBirth) => judgePair(ME, { birth: bBirth }, WHEN, null);
+  const p1 = pairedWith(YOU.birth);
+  assert.equal(p1.a.today.favor.band, A_BAND, '★A 의 밴드가 픽스처와 다르다 — 격자가 움직였다');
+  /* ★**B 의 밴드가 A 와 다른 표본**이어야 「A 를 봤다」가 뜻을 갖는다. */
+  assert.notEqual(p1.b.today.favor.band, A_BAND, '★두 사람 밴드가 같은 표본이라 대조가 죽는다');
+
+  const scoreOf = (paired) => coupleStepTexts(PACK, paired.relation, null,
+    paired.a.today.favor.band).find((r) => r.step === 'understand').score;
+  assert.equal(scoreOf(p1), PACK[SCORE_BY_BAND[A_BAND]], '★{score} 가 A 의 밴드 글자가 아니다');
+  assert.notEqual(scoreOf(p1), PACK[SCORE_BY_BAND[p1.b.today.favor.band]], '★{score} 가 **B** 의 밴드다');
+
+  /* ⓐ B 를 바꾼다 — 관계는 바뀌지만 배지는 **안 움직인다**. */
+  const p2 = pairedWith('1993-11-02');
+  assert.notEqual(JSON.stringify(p2.relation), JSON.stringify(p1.relation), '★상대를 바꿨는데 관계가 같다');
+  assert.equal(scoreOf(p2), scoreOf(p1), '★B 를 바꿨는데 배지가 움직였다 — 나의 날이 아니다');
+
+  /* ⓑ A 를 바꾼다 — **움직인다**(안 움직이면 위 단언이 「항상 같다」를 잠근다). */
+  const p3 = judgePair({ birth: '1985-12-24', hour: 10 }, YOU, WHEN, null);
+  assert.notEqual(scoreOf(p3), scoreOf(p1), '★A 를 바꿨는데 배지가 그대로다');
+
+  /* ⓒ 모르는 밴드는 **던진다** · 밴드가 없으면 배지가 **안 선다**(⛔0 등급으로 안 때운다). */
+  assert.throws(() => coupleStepTexts(PACK, p1.relation, null, 'nope'), /no \{score\}/);
+  assert.equal(coupleStepTexts(PACK, p1.relation, null, null)
+    .every((r) => r.score === null), true, '★밴드 없이도 배지가 섰다');
+
+  /* ⓓ ★배선 — 화면이 넘기는 것이 `a` 다(⛔`b` 가 아니다). 주석을 걷고 본다. */
+  const wiring = SCREEN
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:])\/\/.*$/gm, '$1');
+  assert.match(wiring, /paired\.a\.today\.favor/, '★화면이 A 의 오늘을 안 읽는다');
+  assert.equal(/paired\.b\.today\.favor/.test(wiring), false, '★화면이 B 의 오늘을 읽는다');
+});
+
+test('P4 ★★임시 다섯이 **자기 자리에 서 있다** — 목록만 있고 자리에 없으면 등재가 썩는다', () => {
   const couple = SKELETON_TEMPS.filter((t) => t.face === 'couple');
-  assert.equal(couple.length, 7, `★궁합 임시가 ${couple.length} — 목록과 화면을 같이 고쳐라`);
+  /* ★7 → **5**(2026-09-22 · `0286` §1-ⓓ): 장이 둘을 채웠다 —
+     `couplePicksStore`(10장 §3 궁합 키에 **쌍**) · `coupleScore`(09장 §2 48행 = **A 의 favor**). */
+  assert.equal(couple.length, 5, `★궁합 임시가 ${couple.length} — 목록과 화면을 같이 고쳐라`);
   /* ★★면 `couple` 에는 **경로 「상대 보기」**(`web/screens/v2-curious-steps.js`)가 딸려 있다(`0284` §1-ⓑ) ⇒
      등재가 가리키는 **그 파일**에서 찾는다(⛔한 파일만 보면 경로의 둘이 「썩은 등재」로 잡힌다). */
   const PATHS = new Map([['v2-couple-steps.js', SCREEN],
@@ -123,9 +165,15 @@ test('P4 ★★임시 일곱이 **자기 자리에 서 있다** — 목록만 �
     assert.ok(file, `★${t.id}: 등재가 가리키는 파일이 궁합 면 것이 아니다 — ${t.where}`);
     assert.ok(PATHS.get(file).includes(t.id), `★${t.id}: 목록에 있는데 ${file} 에 표지가 없다`);
   }
-  /* ⛔내려간 셋이 화면에 **남아 있지 않다** — 표지가 남으면 사용자가 정본으로 읽는다. */
-  for (const gone of ['attractBand', 'flowBand', 'coupleCards']) {
-    assert.equal(SCREEN.includes(`'${gone}'`), false, `★내려간 임시 ${gone} 의 표지가 화면에 남았다`);
+  /* ⛔내려간 다섯이 화면에 **남아 있지 않다** — 표지가 남으면 사용자가 정본으로 읽는다.
+     ★**주석을 걷고 묻는다**(말하는 줄 ≠ 하는 줄) — 「내려갔다」고 적은 주석이 걸리면 자가 거짓으로 운다. */
+  const codeOnly = SCREEN
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:])\/\/.*$/gm, '$1');
+  /* ⚠️★**따옴표 안**으로 묻는다 — 벗은 이름으로 물으면 **지역 변수** `flowBand` 가 걸린다
+     (T6 식별자 · 표지는 글자 `'id'` 로 서고 변수는 그렇지 않다). */
+  for (const gone of ['attractBand', 'flowBand', 'coupleCards', 'couplePicksStore', 'coupleScore']) {
+    assert.equal(codeOnly.includes(`'${gone}'`), false, `★내려간 임시 ${gone} 의 표지가 화면에 남았다`);
   }
   /* ⛔표지는 **문구가 아니다** — 슬롯 이름 꼴이어야 한다(`0278` §4 · 공용 조각이 든다). */
   assert.match(BITS, /\[\{\$\{slot\}\}\]/, '★표지가 슬롯 이름 꼴이 아니다');

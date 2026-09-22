@@ -20,12 +20,17 @@ import { FAVOR_BANDS } from '../engine/yongshin.js';
 import {
   BOARD_LENSES, BOARD_BANDS, Q_BOARD, BOARD_PAIR, BOARD_ROLE, BOARD_WATCH,
   BOARD_SIGNAL, BOARD_INTERP, topPair, roleOf, watchPairs,
+  BOARD_PACK, BOARD_PAIR_NONE,
 } from './v2BoardKeys.js';
 import { boardLensTexts, allPairs } from './screens/v2-board-lenses.js';
 import { SKELETON_TEMPS } from './skeletonTemp.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PACK = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
+/* ★보드 팩 — 이 회차에 선 문구 하나(`0286` §1-ⓒ). 이름은 코드가 아니라 `BOARD_PACK` 에서 온다. */
+const BOARD_PACK_JSON = JSON.parse(
+  readFileSync(join(ROOT, `content/ko/_v2/${BOARD_PACK}.json`), 'utf8'),
+);
 const SCREEN = readFileSync(join(ROOT, 'web/screens/v2-board-lenses.js'), 'utf8');
 
 /** 손으로 짠 쌍 — ⛔엔진을 안 부른다(규칙만 잰다). */
@@ -137,12 +142,15 @@ test('D6 ★★렌즈 셋의 글자가 **디스크 팩 값**과 바이트 동일
   assert.equal(withWatch[2].body, PACK[BOARD_WATCH.yes], '★주의할 조합이 있는데 「없다」를 말한다');
 });
 
-test('D7 ★★가장자리 둘을 **가른다** — 하나는 임시(장에 없다) · 하나는 규칙(안 서는 게 맞다)', () => {
-  /* ⓐ ★**장에 아직 없는 자리** — 1위 쌍 후보가 하나도 없을 때 무엇을 보이나 ⇒ 표지(`boardRules`). */
-  const none = boardLensTexts(PACK, [pair(0, 1, -1, -1, 0, 0)]);
-  assert.equal(none[0].body, null, '★후보가 없는데 1위 쌍 글자를 냈다');
-  assert.equal(none[0].unruled, 'topPairNone');
-  /* ★그때는 렌즈 ② 도 **없다**(09장 §4 꼬리) — 고를 쌍이 없으므로. 임시가 아니라 **규칙**이다. */
+test('D7 ★★가장자리 둘이 **다 규칙이 됐다** — 후보 0 은 「없다」를 말하고, 차 0 은 안 선다', () => {
+  /* ⓐ ★★**후보 0 인 날의 렌즈 ①**(2026-09-22 · 09장 §4 꼬리 · `0286` §1-ⓒ · 감독 승인 문구):
+     앞 판은 표지(`boardRules`)였고 이제 **「없다」를 말한다** ⇒ 임시가 내려갔다.
+     ⛔글자는 **팩에서** 온다(바이트 동일 — `D10`). */
+  const none = boardLensTexts(PACK, [pair(0, 1, -1, -1, 0, 0)], BOARD_PACK_JSON);
+  assert.equal(none[0].body, BOARD_PACK_JSON[BOARD_PAIR_NONE], '★후보 0 인데 「없다」를 안 말한다');
+  assert.equal(none[0].pairNone, true);
+  assert.equal(none[0].unruled, null, '★규칙이 된 자리를 임시로 셌다');
+  /* ★그때는 렌즈 ② 도 **없다**(09장 §4 꼬리) — 고를 쌍이 없으므로. */
   assert.equal(none[1].body, null, '★1위 쌍이 없는데 역할이 섰다');
   assert.equal(none[1].unruled, null, '★규칙대로 안 서는 것을 임시로 셌다');
   assert.equal(none[1].standsNot, 'noTopPair');
@@ -161,14 +169,30 @@ test('D8 ★쌍은 **입력 순서 그대로** 만들어진다 — 09장 §4 의
   for (const p of pairs) assert.ok(p.relation.directional, '★관계가 안 실렸다');
 });
 
-test('D9 ★★임시 다섯이 목록에 있고 화면에 표지로 서 있다 · ⛔새 문구 0', () => {
+test('D9 ★★임시 넷이 목록에 있고 화면에 표지로 서 있다 · ⛔새 문구 0', () => {
   const board = SKELETON_TEMPS.filter((t) => t.face === 'board');
-  assert.equal(board.length, 5, `★보드 면 임시가 ${board.length} — 목록과 화면을 같이 고쳐라`);
+  /* ★5 → **4**(2026-09-22 · `0286` §1-ⓒ): `boardRules` 가 내려갔다(후보 0 도 규칙이 됐다). */
+  assert.equal(board.length, 4, `★보드 면 임시가 ${board.length} — 목록과 화면을 같이 고쳐라`);
   for (const t of board) assert.ok(SCREEN.includes(t.id), `★${t.id}: 목록에 있는데 화면에 표지가 없다`);
   const code = SCREEN
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/(^|[^:])\/\/.*$/gm, '$1');
+  /* ★★내려간 임시는 **표지를 세우는 줄**로 묻는다 — ⛔글자 훑기로 물으면 **주석이 걸린다**
+     (「내려갔다」고 적은 그 주석이 첫 판에서 빨갛게 울었다 · 「말하는 줄 ≠ 하는 줄」의 또 한 얼굴). */
+  assert.equal(/mark\(\s*'boardRules'/.test(code), false, '★내려간 임시의 표지가 화면에 남았다');
   const strings = code.match(/'[^']*'|"[^"]*"|`[^`]*`/g) || [];
   assert.deepEqual(strings.filter((s) => /[가-힣]/.test(s)), [], '★화면이 한글을 직접 들고 있다');
   assert.ok(strings.length >= 15, `★문자열 ${strings.length} 개 — 훑기가 비었다`);
+});
+
+test('D10 ★★후보 0 문구가 **09장 §4 글자와 바이트 동일**(감독 승인분 · `0286` §1-ⓒ)', () => {
+  /* ★대조군은 **장**이다(상수 ⑩) — 팩을 팩으로 확인하지 않는다. 장이 한 자라도 바뀌면 운다. */
+  const ch09 = readFileSync(join(ROOT, '.Lumi_doc/spec-v2/09-domain-experience-projection.md'), 'utf8');
+  const quoted = (ch09.match(/「(오늘 먼저 움직이는 사이는 없어요\.)」/) || [])[1];
+  assert.ok(quoted, '★09장 §4 에서 승인 문구를 못 찾았다 — 장이 움직였다');
+  assert.equal(BOARD_PACK_JSON[BOARD_PAIR_NONE], quoted, '★팩 글자가 장과 다르다');
+  /* ⛔팩에 **군더더기 키**가 없다 — 이 회차에 허용된 새 문구는 **이 한 줄**이다. */
+  assert.deepEqual(Object.keys(BOARD_PACK_JSON), [BOARD_PAIR_NONE], '★보드 팩에 다른 것이 들었다');
+  /* ★그 날 `{signal}`·`{interp}` 는 렌즈 ① 에 **안 선다**(규약 7) — 표지도 안 단다. */
+  assert.match(SCREEN, /if \(!row\.pairNone\)/, '★후보 0 인 날에도 신호·해석 표지를 단다');
 });

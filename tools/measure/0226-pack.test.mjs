@@ -135,8 +135,14 @@ test('G2 — ★생성기는 **결정론**이다 · 디스크는 ★**이제 `02
     assert.equal(readFileSync(join(DIR, name), 'utf8'), files.find((f) => f.path === name).body,
       `${name} 이 움직였다 — \`0230\` 은 타로 값만 넣는다`);
   }
-  // 디스크에 **뼈대에 없는 파일**이 남아 있지 않다(지운 것이 실제로 지워졌나).
-  assert.deepEqual(readdirSync(DIR).filter((p) => !files.some((f) => f.path === p)), []);
+  /* 디스크에 **뼈대에 없는 파일**이 남아 있지 않다(지운 것이 실제로 지워졌나).
+     ★★**둘은 예외이고 그 둘을 적는다**(2026-09-22 · `0286` §1-ⓑ·ⓒ · 실행 규칙 5 「예외는 세고 적는다」):
+       `ganji.json` — 04장 **간지 표기**(천간 10 + 지지 12) · `board.json` — 09장 §4 **후보 0 문구** 한 줄.
+     ⇒ 둘 다 **생성기 산출이 아니다**(이 뼈대는 슬롯 팩 셋만 만든다) · **손으로 앉힌 팩**이고
+       감독 승인 글자다. ⛔목록을 비우지 않는다 — **셋째가 생기면 여기가 운다**. */
+  const HAND_SEATED = ['board.json', 'ganji.json'];
+  assert.deepEqual(readdirSync(DIR).filter((p) => !files.some((f) => f.path === p)).sort(), HAND_SEATED,
+    '★`_v2` 에 뼈대에도 없고 등재에도 없는 파일이 있다 — 누가 앉혔나(⛔목록만 늘리지 마라)');
 });
 
 test('P6 — ★장의 예가 팩에 있다: 12·20 은 `self` 를 못 쓰고 `core` 를 쓴다', () => {

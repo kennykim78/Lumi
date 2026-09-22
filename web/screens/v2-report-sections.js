@@ -16,7 +16,8 @@
 import { t } from '../i18nClient.js';
 import { loadV2Pack } from '../v2Pack.js';
 import { judgeToday } from '../../engine/judge.js';
-import { reportSections, fillOrMark, R_INPUT } from '../v2ReportKeys.js';
+import { reportSections, fillOrMark, R_INPUT, R_FLOW } from '../v2ReportKeys.js';
+import { pillarName, dayStemName, PACK as GANJI_PACK } from '../v2Ganji.js';
 import { SKELETON_ATTR, line, mark } from './v2-skeleton-bits.js';
 
 /** 이 화면이 쓰는 팩 이름 하나. */
@@ -36,7 +37,7 @@ export { SKELETON_ATTR };
  * @param {Record<string,string>} pack loadV2Pack('report') 결과
  * @param {object} trace 11장 트레이스
  */
-export function reportTexts(pack, trace) {
+export function reportTexts(pack, trace, ganjiPack = null, elementLabel = undefined) {
   if (!pack || typeof pack !== 'object') throw new TypeError('v2-report-sections: pack is required');
   const pick = (key) => {
     const v = pack[key];
@@ -45,13 +46,37 @@ export function reportTexts(pack, trace) {
     return v;
   };
   /* ★채울 수 있는 것만 채운다 — **사실을 옮기는 것**이지 고르는 것이 아니다(제4조).
-     ⛔간지 이름(`{pillar}`·`{dayStem}`)은 이 저장소 어디에도 글자가 없다 ⇒ 안 채운다(`reportFills`). */
+     ★★간지 이름이 **04장에 박혔다**(2026-09-22 · `0286` §1-ⓑ) ⇒ `{pillar}`·`{dayStem}` 도 채운다
+     (`web/v2Ganji.js` · 팩 `ganji` · 오행 글자는 i18n 에 이미 있다). ⛔글자를 지어내지 않았다. */
   const values = { birthDate: trace.input.birthDate, when: trace.when || trace.input.when };
+  /* ⚠️오행 글자는 **주입**이다(기본값 = i18n) — `t()` 는 브라우저 밖에서 키를 그대로 준다(`v2Ganji` 머리). */
+  if (ganjiPack) {
+    values.dayStem = elementLabel
+      ? dayStemName(ganjiPack, trace.natal.dayStem, elementLabel)
+      : dayStemName(ganjiPack, trace.natal.dayStem);
+  }
   /* ★★자리표시 **이름을 팩에서 읽는다**(⛔코드가 한글을 들지 않는다 · 불변 #2).
      `{r_input}` 문장은 자리가 하나다 — 그 이름이 무엇이든 **받은 것**으로 채운다.
      ⚠️자리가 둘 이상이 되면 **첫 자리만** 채워지고 나머지는 「빈 값」 자가 센다(조용히 안 넘어간다). */
   const inputSlot = (String(pack[R_INPUT] || '').match(/\{([^{}]+)\}/) || [])[1];
   if (inputSlot) values[inputSlot] = receivedText(trace);
+
+  /* ★★**운 네 줄은 줄마다 다른 기둥**이다(09장 §2-d `{r_flow}`: 대운·세운·월운·일진) ⇒
+     `{pillar}` 를 **줄마다** 채운다. ⛔한 값으로 네 줄을 채우면 네 줄이 같은 것을 말한다.
+     ⚠️대운 줄은 `flow.daeun.current` 가 있을 때만 서고(`reportSections` 가 건다),
+     `{startAge}`·`{endAge}` 는 그때 **그 줄에서만** 쓰인다. */
+  const flowValue = (key) => {
+    if (!ganjiPack) return {};
+    const f = trace.flow;
+    const cur = f.daeun && f.daeun.current;
+    if (key === R_FLOW[0] && cur) {
+      return { pillar: pillarName(ganjiPack, cur.pillar), startAge: cur.startAge, endAge: cur.endAge };
+    }
+    if (key === R_FLOW[1]) return { pillar: pillarName(ganjiPack, f.year.pillar) };
+    if (key === R_FLOW[2]) return { pillar: pillarName(ganjiPack, f.month.pillar) };
+    if (key === R_FLOW[3]) return { pillar: pillarName(ganjiPack, f.day.pillar) };
+    return {};
+  };
 
   return reportSections(trace).map((s) => {
     const keys = s.keys || (s.key ? [s.key] : []);
@@ -59,7 +84,7 @@ export function reportTexts(pack, trace) {
       id: s.id,
       skipped: keys.length === 0,
       why: s.why || null,
-      lines: keys.map((k) => ({ key: k, ...fillOrMark(pick(k), values) })),
+      lines: keys.map((k) => ({ key: k, ...fillOrMark(pick(k), { ...values, ...flowValue(k) }) })),
     };
   });
 }
@@ -102,12 +127,12 @@ export function renderV2ReportSections(person, when) {
   body.className = 'v2-report__body';
   root.appendChild(body);
 
-  loadV2Pack(PACK).then((pack) => {
-    if (!pack) { body.appendChild(mark('reportChrome', 'packMissing')); return; }
+  Promise.all([loadV2Pack(PACK), loadV2Pack(GANJI_PACK)]).then(([pack, ganjiPack]) => {
+    if (!pack || !ganjiPack) { body.appendChild(mark('reportChrome', 'packMissing')); return; }
     const trace = judgeToday({ birth: person.birth, hour: person.hour, when }, {});
     trace.when = when;
 
-    for (const s of reportTexts(pack, trace)) {
+    for (const s of reportTexts(pack, trace, ganjiPack)) {
       const sec = document.createElement('div');
       sec.className = `v2-report__section v2-report__section--${s.id}`;
       sec.setAttribute(SECTION_ATTR, s.id);

@@ -40,6 +40,16 @@ export const BOARD_ROLE = Object.freeze({ give: `${B_FAMILY}.2`, receive: `${B_F
 /** 렌즈 3 — 챙길 사이가 있나 둘. */
 export const BOARD_WATCH = Object.freeze({ yes: `${B_FAMILY}.4`, no: `${B_FAMILY}.5` });
 
+/**
+ * ★★**후보 0 인 날의 렌즈 ①**(2026-09-22 · 09장 §4 꼬리 · `0286` §1-ⓒ · `0285 §A-4ⓒ` 가 물었다).
+ *
+ * 「주의할 조합」과 **같은 꼴**로 **「없다」를 말한다** — 감독이 문구를 승인했고 팩에 앉혔다
+ * (`content/ko/_v2/board.json` · ⛔이 한 문장이 이 회차에 허용된 새 문구 둘 중 하나다).
+ * ⚠️그 날 `{signal}`·`{interp}` 는 렌즈 ① 에 **서지 않는다**(규약 7) · 렌즈 ② 도 없다(고를 쌍이 없다).
+ */
+export const BOARD_PACK = 'board';
+export const BOARD_PAIR_NONE = 'board.pairNone';
+
 function byBand(start) {
   const out = {};
   BOARD_BANDS.forEach((band, i) => { out[band] = `${SI_FAMILY}.${start + i}`; });

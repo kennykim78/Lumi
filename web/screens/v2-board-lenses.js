@@ -21,6 +21,7 @@ import { judgePair } from '../../engine/judge.js';
 import { digitsToISO } from '../ui/birthField.js';
 import {
   BOARD_LENSES, Q_BOARD, BOARD_PAIR, BOARD_ROLE, BOARD_WATCH, topPair, roleOf, watchPairs,
+  BOARD_PACK, BOARD_PAIR_NONE,
 } from '../v2BoardKeys.js';
 import { SKELETON_ATTR, STEP_ATTR, line, mark } from './v2-skeleton-bits.js';
 
@@ -54,11 +55,18 @@ export function allPairs(people, when) {
  * @param {Record<string,string>} pack loadV2Pack('step') 결과
  * @param {Array<{i:number, j:number, relation:object}>} pairs
  */
-export function boardLensTexts(pack, pairs) {
+export function boardLensTexts(pack, pairs, boardPack = null) {
   if (!pack || typeof pack !== 'object') throw new TypeError('v2-board-lenses: pack is required');
   const pick = (key) => {
     const v = pack[key];
     /* ★모르면 터진다 — 팩에 없는 키를 빈 칸으로 때우지 않는다. */
+    if (typeof v !== 'string') throw new Error(`v2-board-lenses: pack key missing '${key}'`);
+    return v;
+  };
+
+  /** 다른 팩에서 한 줄 — ⛔없으면 **터진다**(빈 칸으로 안 때운다). */
+  const pickFrom = (p, key) => {
+    const v = p && p[key];
     if (typeof v !== 'string') throw new Error(`v2-board-lenses: pack key missing '${key}'`);
     return v;
   };
@@ -71,8 +79,14 @@ export function boardLensTexts(pack, pairs) {
   return BOARD_LENSES.map((lens, idx) => {
     const row = { lens, n: idx + 1, q: pick(Q_BOARD[lens]), body: null, unruled: null, standsNot: null };
     if (lens === 'pair') {
-      /* ⛔후보가 없을 때를 장이 안 적었다 — 지어내지 말고 **말한다**. */
-      if (!top.pair) { row.unruled = 'topPairNone'; return row; }
+      /* ★★**후보가 없으면 「없다」를 말한다**(09장 §4 꼬리 · `0286` §1-ⓒ · 감독 승인 문구).
+         「주의할 조합」과 **같은 꼴**이다 ⇒ 앞 회차의 임시(`boardRules`)가 내려갔다.
+         ⚠️그 날 `{signal}`·`{interp}` 는 렌즈 ① 에 **서지 않는다**(규약 7 · 아래에서 안 붙인다). */
+      if (!top.pair) {
+        row.body = boardPack ? pickFrom(boardPack, BOARD_PAIR_NONE) : null;
+        row.pairNone = true;
+        return row;
+      }
       row.body = pick(BOARD_PAIR);
       row.pair = [top.pair.i, top.pair.j];
       return row;
@@ -139,28 +153,31 @@ export function renderV2BoardLenses(person, when) {
   go.addEventListener('click', () => {
     const births = inputs.map((el) => digitsToISO(el.value));
     if (births.some((b) => !b)) { out.appendChild(mark('boardTarget', 'memberBirthInvalid')); return; }
-    loadV2Pack(PACK).then((pack) => {
-      if (!pack) { out.appendChild(mark('boardChrome', 'packMissing')); return; }
+    Promise.all([loadV2Pack(PACK), loadV2Pack(BOARD_PACK)]).then(([pack, boardPack]) => {
+      if (!pack || !boardPack) { out.appendChild(mark('boardChrome', 'packMissing')); return; }
       /* ★나를 0 번으로 — 「내가 주는 쪽」이 나를 가리키려면 입력 순의 첫째가 나여야 한다. */
       const people = [{ birth: person.birth, hour: person.hour }, ...births.map((birth) => ({ birth }))];
       const pairs = allPairs(people, when);
 
-      for (const row of boardLensTexts(pack, pairs)) {
+      for (const row of boardLensTexts(pack, pairs, boardPack)) {
         const sec = document.createElement('div');
         sec.className = `v2-step v2-step--${row.n}`;
         sec.setAttribute(STEP_ATTR, String(row.n));
         sec.setAttribute(LENS_ATTR, row.lens);
         sec.appendChild(line('t-h2 v2-step__q', row.q));
         if (row.body) sec.appendChild(line('t-body v2-step__body', row.body));
-        /* ⛔장이 안 적은 자리 — 글자를 고르지 않고 **말한다**(남은 것은 1위 쌍 **후보 없음** 하나다). */
-        if (row.unruled) sec.appendChild(mark('boardRules', row.unruled));
-        /* ★**규칙대로 안 서는 것**은 임시가 아니다 — 자리만 비우고 **왜인지**를 속성으로 든다(09장 §4 꼬리). */
+        /* ★**규칙대로 안 서는 것**은 임시가 아니다 — 자리만 비우고 **왜인지**를 속성으로 든다(09장 §4 꼬리).
+           ⇒ 후보 0 도 이제 규칙이다(문구가 섰다) ⇒ 앞 회차의 임시(`boardRules`)가 내려갔다. */
         if (row.standsNot) sec.setAttribute('data-stands-not', row.standsNot);
+        if (row.pairNone) sec.setAttribute('data-pair-none', '1');
         /* ★「이 사이」가 **어느 사이인지** 화면이 못 말한다 — 이름 슬롯이 갈래 0 이고 칸은 생일만 받는다. */
         if (row.lens === 'pair' && row.pair) sec.appendChild(mark('boardNames', 'p1p2'));
-        /* ★렌즈의 신호·해석은 **밴드 규칙이 없어서** 못 고른다. */
-        sec.appendChild(mark('boardLensBand', 'signal'));
-        sec.appendChild(mark('boardLensBand', 'interp'));
+        /* ★렌즈의 신호·해석은 **밴드 규칙이 없어서** 못 고른다.
+           ⚠️★**후보 0 인 날의 렌즈 ① 에는 아예 안 선다**(09장 §4 꼬리 · 규약 7) ⇒ 표지도 안 단다. */
+        if (!row.pairNone) {
+          sec.appendChild(mark('boardLensBand', 'signal'));
+          sec.appendChild(mark('boardLensBand', 'interp'));
+        }
         out.appendChild(sec);
       }
     });

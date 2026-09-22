@@ -14,14 +14,16 @@
 //   ③ 흐름 relation.directional.bToA + relation.current → {flow_couple} × 밴드
 //   ④ 이해 넷의 합류 → {understand} · {story} × 밴드(07장 §4-1-2 규칙)
 //
-// ⚠️★이 회차가 **안 지은 것과 그 이유**(⛔지어내지 않았다 · 전부 skeletonTemp 에 등재):
-//   · 끌림 걸음의 {signal}·{interp} **밴드** — 여는 층 natal.aToB 에 밴드가 없다(09장 §2-a 규약 5 가
-//     그 어긋남을 이미 적었다). ⇒ 표지만 단다.
-//   · 흐름 걸음의 밴드 — 여는 층이 **둘**(bToA · current)인데 장이 어느 쪽인지 안 골랐다.
-//     ⇒ 가장 단순한 한 가지(bToA)로 잇고 **임시로 센다**.
-//   · 타로 — 긴장·흐름 걸음은 카드 자리인데(09장 §1), pair-2 덱을 **누구 id 로** 늘어놓는지
-//     08장에 못이 없다(오늘 면은 「사람 id」였다). ⇒ 걸음은 서고 카드 자리만 표지다.
+// ★★장이 채운 것(2026-09-22 · 0284·0286) — ⇒ 임시 다섯이 내려갔다:
+//   · 끌림 걸음에는 {signal}·{interp} 가 **서지 않는다**(09장 §2-a 규약 5 꼬리) — 임시가 아니라 규칙이다.
+//   · 흐름 = directional.bToA · current 는 {flow_couple} 몫(같은 줄).
+//   · pair-2 덱 시드 = **두 사람 id 정렬해 이음** + dayIndex(08장) ⇒ 긴장·흐름에 카드가 선다.
+//   · 저장 키 = lumi:action:couple:<pairId>:<date>(10장 §3) ⇒ **첫 선택 고정이 궁합에도 선다**.
+//   · {score} = **A(나)의 오늘 favor**(09장 §2 48행) ⇒ 이해 걸음 뒤 배지.
+//
+// ⚠️★남은 임시(⛔지어내지 않았다 · 전부 skeletonTemp 에 등재):
 //   · 면(friend·lover·work) 고르는 자리 — 컴프가 안 그렸다. ⇒ 공용 {q_couple1} 로 서고 표지를 단다.
+//   · 제목·다음·시작 글자 · 상대 받는 칸 — 컴프·팩에 글자가 없다.
 //
 // ⚠️★이 파일 주석에 backtick 을 안 쓴다 — qa-gate 의 screen literal 검사가
 //   backtick 을 문자열 구분자로 읽어서 주석 속 한글을 노출 리터럴로 센다.
@@ -30,12 +32,13 @@ import { t } from '../i18nClient.js';
 import { loadV2Pack } from '../v2Pack.js';
 import { judgePair } from '../../engine/judge.js';
 import { deckOrder, pairDeckId } from '../../engine/tarot2/spread.js';
+import { setPicksOnce } from '../actionStore.js';
 import { digitsToISO } from '../ui/birthField.js';
 import { POSITION_KEYS, cardNameKey } from '../v2StepKeys.js';
 import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm } from './v2-skeleton-bits.js';
 import {
   COUPLE_STEPS, Q_COUPLE, ATTRACT, TENSION_BY_BAND, FLOW_COUPLE_BY_BAND,
-  UNDERSTAND_BY_BAND, STORY_BY_BAND, COUPLE_SIGNAL, COUPLE_INTERP,
+  UNDERSTAND_BY_BAND, STORY_BY_BAND, COUPLE_SIGNAL, COUPLE_INTERP, SCORE_BY_BAND,
 } from '../v2CoupleKeys.js';
 
 /** 이 화면이 쓰는 팩 이름 하나(카드 이름만 `tarot` 팩에서 온다). */
@@ -89,7 +92,7 @@ export function understandBand(directional) {
  * @param {Record<string,string>} pack loadV2Pack('step') 결과
  * @param {{natal:object, directional:object, current:object}} relation `judgePair(...).relation`
  */
-export function coupleStepTexts(pack, relation, cards = null) {
+export function coupleStepTexts(pack, relation, cards = null, myFavorBand = null) {
   if (!pack || typeof pack !== 'object') throw new TypeError('v2-couple-steps: pack is required');
   const pick = (key) => {
     const v = pack[key];
@@ -126,6 +129,9 @@ export function coupleStepTexts(pack, relation, cards = null) {
     story: step === 'understand' ? pick(STORY_BY_BAND[understand]) : null,
     /* ★긴장 = 위치 `aToB` · 흐름 = 위치 `bToA`(09장 §1 「카드 위치가 방향」). 없으면 `null`. */
     card: cards ? cards[CARD_POSITION_OF[step]] || null : null,
+    /* ★★`{score}` 배지 — **A(나)의 오늘 favor**(09장 §2 48행 · `0286` §1-ⓕ) · 자리는 **합류 걸음 뒤**(규약 8).
+       ⛔상대의 날이 아니다 · ⛔다른 걸음에는 안 붙는다. */
+    score: step === 'understand' && myFavorBand ? pick(scoreKeyOf(myFavorBand)) : null,
   }));
 }
 
@@ -159,6 +165,13 @@ export function cardTexts(stepPack, tarotPack, tarot) {
     out[p.id] = { position, cardName, reversed: !!p.reversed };
   }
   return out;
+}
+
+/** 밴드 → `{score}` 키 — 모르는 밴드는 **던진다**(⛔비슷한 배지로 안 때운다). */
+function scoreKeyOf(band) {
+  const key = SCORE_BY_BAND[band];
+  if (!key) throw new Error(`v2-couple-steps: no {score} for band '${band}'`);
+  return key;
 }
 
 /** 방향 하나의 밴드 — 없으면 던진다(⛔비슷한 밴드로 안 채운다 · 제3조). */
@@ -205,14 +218,19 @@ export function renderV2CoupleSteps(person, when) {
          끌림이 `relation.natal.aToB` 「이 사람이 **내게**」로 읽히려면 A 가 나여야 한다.
          ⛔뒤집으면 라벨 둘과 궁합 문구 서른이 **같이** 뒤집힌다(`0248-self-is-a` A3). */
       const me = { birth: person.birth, hour: person.hour };
-      /* ★카드 둘 — 쌍의 덱에서 앞 둘(08장 · `pair-2`). ⚠️**저장은 안 한다**(임시 `couplePicksStore`):
-         `lumi:action:<face>:<date>` 에는 **쌍이 안 들어간다**(104 키 꼴) ⇒ 같은 날 다른 상대를 보면
-         앞사람의 선택이 남아 **다른 사람의 카드**가 뜬다. ⛔그 정책을 내가 정하지 않는다.
-         ★다시 열어도 같은 카드인 것은 **덱이 결정론이라서**다(못 ② · 저장이 아니다). */
-      const picks = pickTwo(person.birth, targetBirth, when);
+      /* ★★**첫 선택 고정이 궁합에도 선다**(2026-09-22 · 10장 §3 개정 · `0286` §1-ⓓ):
+         키가 `lumi:action:couple:<pairId>:<date>` 가 됐다 ⇒ **같은 날 다른 상대는 다른 키**다.
+         ⇒ 앞 회차의 임시(`couplePicksStore`)가 내려갔다 — 「저장하면 앞사람 카드가 뜬다」가 풀렸다.
+         ⛔부르는 쪽은 **돌려받은 값**을 쓴다(내가 보낸 것이 아니라 · 10장 §2). */
+      const pairId = pairDeckId(`p:${person.birth}`, `p:${targetBirth}`);
+      const drawn = setPicksOnce('couple', when,
+        { spread: SPREAD, cards: pickTwo(person.birth, targetBirth, when) }, pairId);
       const paired = judgePair(me, { birth: targetBirth }, when, null,
-        { tarot: { spread: SPREAD, picks } });
-      renderSteps(steps, coupleStepTexts(pack, paired.relation, cardTexts(pack, tarotPack, paired.tarot)));
+        { tarot: { spread: drawn.picks.spread, picks: drawn.picks.cards } });
+      /* ★A(나)의 오늘 favor — 배지의 출처다(09장 §2 48행). ⛔상대()의 날이 아니다. */
+      const myBand = paired.a.today.favor ? paired.a.today.favor.band : null;
+      renderSteps(steps, coupleStepTexts(pack, paired.relation,
+        cardTexts(pack, tarotPack, paired.tarot), myBand));
     });
   }, 'coupleChrome'));
 
@@ -246,8 +264,9 @@ function renderSteps(host, rows) {
       s.appendChild(line('t-h2 v2-step__card', r.card.cardName));
       if (r.card.reversed) s.appendChild(line('v2-step__reversed', t('v2steps.reversed')));
     }
-    /* ★이해 걸음 뒤의 배지 `{score}` — 면이 couple 인데 출처가 `today.favor` 라 누구 것인지 없다. */
-    if (r.step === 'understand') s.appendChild(mark('coupleScore', 'score'));
+    /* ★★이해 걸음 뒤의 배지 `{score}` — **A(나)의 오늘 favor**(09장 §2 48행 · `0286` §1-ⓕ).
+       ⇒ 앞 회차의 표지(`coupleScore`)가 내려갔다. ⛔숫자 0 — 밴드 낱말뿐이다(헌법 제8조). */
+    if (r.score) s.appendChild(line('v2-step__score', r.score));
     host.appendChild(s);
     return s;
   });

@@ -27,6 +27,11 @@ import { SKELETON_TEMPS } from './skeletonTemp.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PACK = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/report.json'), 'utf8'));
+/** ★간지 이름 표(04장 · `0286` §1-ⓑ) — 이것도 **디스크 바이트**다. */
+const GANJI = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/ganji.json'), 'utf8'));
+/** ★오행 한 자 — 디스크 i18n(⛔`t()` 는 브라우저 밖에서 키를 그대로 돌려준다). */
+const I18N = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
+const EL = (el) => I18N.element[el];
 const SCREEN = readFileSync(join(ROOT, 'web/screens/v2-report-sections.js'), 'utf8');
 const YONGSHIN_SRC = readFileSync(join(ROOT, 'engine/yongshin.js'), 'utf8');
 
@@ -141,23 +146,37 @@ test('T7 ★★못 채우는 자리표시는 **이름을 돌려준다** — ⛔�
   const one = fillOrMark('{a} 와 {b}', { a: '갑' });
   assert.equal(one.text, '갑 와 {b}', '★못 채운 자리를 지웠거나 채웠다');
   assert.deepEqual(one.unfilled, ['b']);
-  /* 실물 — 운 네 줄은 간지 이름을 요구하는데 이 저장소엔 그 글자가 없다. */
+  /* ★★**실물 — 빈 값 0**(2026-09-22 · `0286` §1-ⓑ · 앞 판은 여기서 `{pillar}` 가 **남아 있었다**).
+     04장이 간지 표기를 박아서 운 네 줄과 일간이 **다 채워진다** ⇒ 표지 밖 `{…}` 가 **0** 이어야 한다. */
   const trace = judgeToday({ ...ME, when: WHEN }, {});
   trace.when = WHEN;
-  const flow = reportTexts(PACK, trace).find((r) => r.id === 'flow');
-  const unfilled = flow.lines.flatMap((l) => l.unfilled);
-  assert.ok(unfilled.includes('pillar'), '★간지 이름을 **채웠다** — 어디서 가져왔나(⛔새 문구)');
+  const rows = reportTexts(PACK, trace, GANJI, EL);
+  const unfilled = rows.flatMap((r) => r.lines.flatMap((l) => l.unfilled));
+  assert.deepEqual(unfilled, [], `★빈 값이 남았다 ${unfilled.length} — ${unfilled.join(' · ')}`);
+  /* ★줄마다 **다른 기둥**이다(대운·세운·월운·일진) — 한 값으로 네 줄을 채우면 네 줄이 같은 말을 한다. */
+  const gendered = judgeToday({ ...ME, gender: 'M', when: WHEN }, {});
+  gendered.when = WHEN;
+  const flow = reportTexts(PACK, gendered, GANJI, EL).find((r) => r.id === 'flow');
+  const names = flow.lines.map((l) => (l.text.match(/[가-힣]{2}(?=예요)/) || [])[0]).filter(Boolean);
+  assert.equal(new Set(names).size, names.length, `★기둥 이름이 겹친다 — ${names.join(' · ')}`);
+  assert.ok(names.length >= 3, `★기둥 이름을 ${names.length} 개만 집었다 — 훑기가 얇다`);
   /* 채울 수 있는 것은 **채웠다** — 안 그러면 「아무것도 안 채운다」를 잠근다. */
-  const head = reportTexts(PACK, trace).find((r) => r.id === 'head');
+  const head = rows.find((r) => r.id === 'head');
   assert.ok(head.lines[0].text.includes(trace.input.birthDate), '★생일을 안 채웠다(사실인데)');
-  assert.deepEqual(head.lines[0].unfilled, [], '★머리 줄에 못 채운 자리가 남았다');
+  /* ★★**팩 없이 부르면 여전히 이름을 돌려준다** — 자리표시 기계는 살아 있다(공허한 0 아님). */
+  const noGanji = reportTexts(PACK, trace).flatMap((r) => r.lines.flatMap((l) => l.unfilled));
+  assert.ok(noGanji.includes('pillar') && noGanji.includes('dayStem'),
+    '★간지 팩을 빼도 빈 값이 0 이다 — 그러면 위 단언이 공허하다');
 });
 
-test('T8 ★★임시 다섯이 목록에 있고 화면·지도에 표지가 서 있다(`reportFinalOpen` 은 내려갔다)', () => {
+test('T8 ★★임시 넷이 목록에 있고 화면·지도에 표지가 서 있다(`reportFinalOpen`·`reportFills` 는 내려갔다)', () => {
   const report = SKELETON_TEMPS.filter((t) => t.face === 'report');
   /* ★6 → **5**(2026-09-22 · `0284` §1-ⓓ): 09장 §2-d 가 「카드 없으면 **섹션째 없다**」로 답했다. */
-  assert.equal(report.length, 5, `★리포트 면 임시가 ${report.length} — 목록과 화면을 같이 고쳐라`);
+  assert.equal(report.length, 4, `★리포트 면 임시가 ${report.length} — 목록과 화면을 같이 고쳐라`);
   assert.equal(SCREEN.includes('reportFinalOpen'), false, '★내려간 임시의 표지가 화면에 남았다');
+  /* ⚠️★`reportFills` **기계는 화면에 남아 있다** — 자리표시가 또 안 채워지면 그때 표지를 단다.
+     ⇒ 지금 축은 「**안 뜬다**」다(빈 값 0 · `T7`). 뜨는 날이 오면 임시를 **다시 등재**해야 한다. */
+  assert.ok(SCREEN.includes('reportFills'), '★자리표시 기계를 지웠다 — 다음에 빈 값이 나면 조용히 새 나간다');
   const MAP = readFileSync(join(ROOT, 'web/v2ReportKeys.js'), 'utf8');
   for (const t of report) {
     assert.ok(SCREEN.includes(t.id) || MAP.includes(t.id), `★${t.id}: 목록에 있는데 자리에 표지가 없다`);

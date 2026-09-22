@@ -50,15 +50,31 @@ function safeStorage() {
  * `web/storageKeys.test.js` 가 `setItem` 자리의 키를 읽어 「삭제가 잡는 접두인가」를 보는데,
  * 그 자는 함수형 키의 **반환 템플릿을 글자로** 읽는다(`planStore.planKey` 와 같은 이유).
  */
-export function actionKey(face, when) {
+export function actionKey(face, when, pairId = null) {
   if (!FACES.includes(face)) throw new TypeError(`actionStore: unknown face '${face}'`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(when))) throw new TypeError(`actionStore: when must be YYYY-MM-DD, got '${when}'`);
-  return `lumi:action:${face}:${when}`;
+  if (pairId == null) return `lumi:action:${face}:${when}`;
+  /* ★★**궁합은 쌍이 키에 든다**(2026-09-22 · 10장 §3 개정 · `0286` §1-ⓓ · `0285 §A-4ⓓ`):
+     `lumi:action:couple:<pairId>:<date>` · `pairId` = 08장 `pairDeckId` 와 **같은 정렬 이음**.
+     ⇒ 같은 날 **다른 상대는 다른 키**다(앞사람 선택이 남아 다른 사람 카드가 뜨던 자리).
+     ⚠️오늘 면 키에 **사람이 없는 것은 (104) 부채 그대로**다 — 장이 그 줄을 그대로 뒀다. */
+  if (face !== 'couple') throw new TypeError(`actionStore: pairId is only for 'couple', got '${face}'`);
+  if (!/^[^\s]+\|[^\s]+$/.test(String(pairId))) {
+    throw new TypeError(`actionStore: pairId must be the sorted join 'a|b', got '${pairId}'`);
+  }
+  return `lumi:action:${face}:${pairId}:${when}`;
 }
 
+/**
+ * 키를 되읽는다 — ★**청소가 쓰는 자리**라 두 꼴을 다 읽어야 한다.
+ * ⚠️★`pairId` 안에 **`:` 가 있다**(`p:1985-12-24|p:1990-05-17`) ⇒ 가운데를 **탐욕적으로** 잡고
+ *   날짜만 끝에서 떼어 낸다. ⛔`[^:]+` 로 두면 궁합 키가 **청소에서 빠져** 그날이 지나도 남는다.
+ */
 function parseKey(key) {
-  const m = /^lumi:action:([^:]+):(\d{4}-\d{2}-\d{2})$/.exec(String(key));
-  return m ? { face: m[1], date: m[2] } : null;
+  const m = /^lumi:action:(.+):(\d{4}-\d{2}-\d{2})$/.exec(String(key));
+  if (!m) return null;
+  const scope = m[1];
+  return { scope, face: scope.split(':')[0], date: m[2] };
 }
 
 /**
@@ -101,21 +117,21 @@ function readRaw(key) {
   }
 }
 
-function writeRaw(face, when, state) {
+function writeRaw(face, when, state, pairId = null) {
   const raw = JSON.stringify(state);
   const store = safeStorage();
   if (store) {
-    try { store.setItem(actionKey(face, when), raw); return; } catch { /* 용량 초과 → 폴백 */ }
+    try { store.setItem(actionKey(face, when, pairId), raw); return; } catch { /* 용량 초과 → 폴백 */ }
   }
-  _memory.set(actionKey(face, when), raw);
+  _memory.set(actionKey(face, when, pairId), raw);
 }
 
 /**
  * 그날의 액션 상태. 없으면 **빈 상태**. ★열 때 **청소**한다(10장 §3).
  * @returns {{picks: object|null, tool: object|null, progress: object|null}}
  */
-export function readAction(face, when) {
-  const key = actionKey(face, when);
+export function readAction(face, when, pairId = null) {
+  const key = actionKey(face, when, pairId);
   sweep(when);
   const v = readRaw(key);
   return {
@@ -133,11 +149,11 @@ export function readAction(face, when) {
  *
  * @returns {{picks: object, kept: boolean}} `kept` 가 `true` 면 **이미 있던 것**이다
  */
-export function setPicksOnce(face, when, picks) {
+export function setPicksOnce(face, when, picks, pairId = null) {
   if (!picks || typeof picks !== 'object') throw new TypeError('actionStore: picks must be an object');
-  const cur = readAction(face, when);
+  const cur = readAction(face, when, pairId);
   if (cur.picks) return { picks: cur.picks, kept: true };      // ⛔덮어쓰지 않는다
-  writeRaw(face, when, { ...cur, picks });
+  writeRaw(face, when, { ...cur, picks }, pairId);
   return { picks, kept: false };
 }
 
