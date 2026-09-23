@@ -23,7 +23,10 @@
  */
 import { writeFileSync, mkdirSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { join, normalize } from 'node:path';
-import { buildPatched as build0242, duplicatePairs, plain, DIR } from './0242-pack-patch.mjs';
+import { duplicatePairs, plain, DIR } from './0242-pack-patch.mjs';
+/* ★★**사슬에 네 번째 층이 끼었다**(2026-09-23 · `0295 §1`) — 앞 발주가 앉힌 글자를
+   **뒤 발주가 대체**한다. ⛔`0242` 를 직접 부르지 않는다 — 부르면 정정이 **건너뛰어진다**. */
+import { buildAmended as build0295, amendLines, bare } from './0295-pack-amend.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
 import { orderPath, stepKeys as oldStepKeys } from './0238-order-copy.mjs';
 import { keysOf } from './0214-copy-budget.mjs';
@@ -174,7 +177,7 @@ export function keyMoves(plan = seatPlan()) {
  */
 export function retiredRows(plan = seatPlan()) {
   const oldKeys = oldStepKeys();
-  const beforeStep = JSON.parse(build0242('full').files.find((f) => f.path === 'step.json').body);
+  const beforeStep = JSON.parse(build0295('full').files.find((f) => f.path === 'step.json').body);
   /* 디스크 팩의 주소 = `0286` **전** 판본으로 편 걸음 키(229) — 팩이 서 있던 그 판본이다. */
   const diskTable = material(400, CHAPTER09_BEFORE_0286).table;
   const diskKeys = keysOf({ md: CHAPTER09_BEFORE_0286 }).filter((k) => k.startsWith('step.'));
@@ -196,7 +199,7 @@ export function retiredRows(plan = seatPlan()) {
 }
 
 export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPlan()) {
-  const base = build0242(stage);
+  const base = build0295(stage);
   const stepFile = base.files.find((f) => f.path === 'step.json') || die('뼈대에 `step.json` 이 없다');
   const before = JSON.parse(stepFile.body);
   const oldKeys = oldStepKeys();
@@ -256,6 +259,10 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
       + `걷은 키 **${removed.length}** · 앉은 키 **${seated.length}** · ⛔그 밖의 **${same}** 자리는 **값이 바이트 동일**하고 `
       + `그중 **${renamed.length}** 은 같은 행 뒤 자리라 **이름이 한 칸 당겨졌습니다**.\n`
       + `- 예산(써야 하는 것) = 키 − ⓐ58 = **${keys - 58}** · 걸음 예산 **${newKeys.length}**\n`
+      + `- ★★**뒤 발주가 앞 발주를 대체한 자리 ${base.amended.length}**(⛔조용한 덮기 0 · \`0295 §1\`):\n`
+      /* ⛔**중첩 템플릿 금지** — `tools/strip-strings.mjs` 가 `${…}` 안의 백틱에서 **터진다**
+         (2026-09-23 실측 · `qa` 의 `stripComments` 가 「템플릿이 안 닫힌다」로 울었다). */
+      + amendLines(base.amended).map((l) => `  - ${l}\n`).join('')
       + '- 문장은 전부 발주에서 **파싱**해 왔습니다 — 코드가 만든 문장 0.\n'
       + `- 팩 값에 마크다운 서식 **${markupIn(tarot).length + markupIn(step).length}** — 팩 값은 화면에 그대로 나갑니다.\n\n`
       + '⚠️`contract` 는 이 디렉터리를 **아직 보지 않습니다**(13장 §6-1).\n'
@@ -263,7 +270,7 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
     count: 0,
     filled: 0,
   });
-  return { files, keys, filled, empty, stage, before, step, removed, seated, renamed, same, carried, aAfter, stepBudget: newKeys.length, oldKeys, newKeys, plan };
+  return { files, keys, filled, empty, stage, before, step, removed, seated, renamed, same, carried, aAfter, amended: base.amended, stepBudget: newKeys.length, oldKeys, newKeys, plan };
 }
 
 if (isMain(import.meta.url)) {
@@ -320,6 +327,8 @@ if (isMain(import.meta.url)) {
   for (const x of r.removed) console.log(`   #${x.oldN} ${x.key}  「${x.text}」`);
   say('★앉은 키', r.seated.length);
   for (const x of r.seated) console.log(`   #${x.newN} ${x.key}  ${x.label} → 「${x.text}」`);
+  say('★대체 행(뒤 발주 → 앞 발주)', `${r.amended.length}`);
+  for (const line of amendLines(r.amended)) console.log(`   ${bare(line)}`);
   say('⛔그 밖 값 바이트 동일', r.same);
   say('   이름이 한 칸 당겨진 키', r.renamed.length);
   say('키', r.keys);

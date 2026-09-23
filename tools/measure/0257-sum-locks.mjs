@@ -56,11 +56,11 @@ export const LIMITS = Object.freeze([
  */
 export const READ_OUT = Object.freeze([
   {
-    file: 'tools/measure/0236-seat.test.mjs', at: 54,
+    file: 'tools/measure/0236-seat.test.mjs', expr: 'SEAT.filled + (SEAT.keys - SEAT.filled)',
     why: '★**항등식**이다 — `SEAT.filled + (SEAT.keys - SEAT.filled)` 는 두 통의 합이 아니라 **언제나 참인 산술**이다. 통이 없으니 ⑨ 대상이 아니다',
   },
   {
-    file: 'engine/strength.test.js', at: 111,
+    file: 'engine/strength.test.js', expr: '50 + (50 * 0) / SCALE.withHour',
     why: '★**기대값 산술**이다 — `50 + (50 * 0) / SCALE.withHour` 는 손으로 다시 센 기대값이지 **통의 합이 아니다**',
   },
 ]);
@@ -71,16 +71,19 @@ export const READ_OUT = Object.freeze([
  *   ⛔등재는 **그 줄을 적는다** — 「있다더라」로 남기면 다음 사람이 확인할 수 없다.
  */
 export const BITTEN_ELSEWHERE = Object.freeze([
-  /* ⚠️줄 번호는 **주소지 주장이 아니다** — 135 → 142(`0291` · `R0` 을 `--dry` 로) → **151**(`0293` ·
-     `--canon` 필수화 시험 `R1-0` 이 붙었다). ⛔셈법은 한 번도 안 바뀌었다 — **주소만** 움직인다.
-     ★이 등재가 **세 회차 연속** 줄 때문에 울었다 ⇒ 다음에 또 울면 **줄이 아니라 내용으로** 잡는 것을 검토한다. */
-  { file: 'tools/comp-reimport.test.mjs', at: 151, bites: '142~145',
+  /* ★★**줄번호를 버렸다**(2026-09-23 · `0295`) — 등재는 이제 **합 식(내용)** 으로 잡는다.
+     ⚠️실물: `comp-reimport` 한 줄이 **135 → 142**(`0291` · `R0` 을 `--dry` 로) **→ 151**(`0293` ·
+       `R1-0` 이 붙었다) **→ 152** 로 세 회차 연속 흔들렸고, 이번엔 `0238-seat` 둘이 **수입 한 줄** 때문에
+       39 → 40 · 109 → 110 으로 밀려 **네 번째**로 울었다. ⛔셈법은 한 번도 안 바뀌었다 — **주소만** 움직였다.
+     ⇒ 자리는 **주소가 아니라 그 자리가 하는 말**로 가리킨다. 식이 바뀌면 그때는 **진짜로** 울어야 한다.
+     ⚠️**한계**: 한 파일에 **같은 합 식이 둘** 있으면 이 등재는 둘 다 가리킨다(지금은 없다 · `S12` 가 문다). */
+  { file: 'tools/comp-reimport.test.mjs', expr: 'a + off + ret', bites: '`activePredictions` 근처',
     why: '`activePredictions`·`offCanonPredictions` 를 **합성 입력**으로 정본 둘에 대해 `deepEqual` — 어느 통으로 가는지를 물고, 은퇴는 세 술어가 배타·전수라 담길 데가 없다' },
-  { file: 'tools/measure/0218-crosscheck.test.mjs', at: 78, bites: '80',
+  { file: 'tools/measure/0218-crosscheck.test.mjs', expr: 'r.outside.length + rows.filter((x) => !NOT_A_CHAPTER.includes(x.ch)).length', bites: '바로 다음 줄',
     why: '`for (const x of r.outside) assert.ok(NOT_A_CHAPTER.includes(x.ch))` — **루프 머리**에서 통을 풀어 내용을 문다' },
-  { file: 'tools/measure/0218-report.test.mjs', at: 50, bites: '53',
+  { file: 'tools/measure/0218-report.test.mjs', expr: 'm.seen.size + m.unmet.length', bites: '세 줄 뒤',
     why: '`for (const k of m.seen.keys()) assert.ok(k in PACK)` — 닿은 통의 내용이 팩 키인지 문다(자가 키를 만들지 않았다)' },
-  { file: 'tools/measure/0226-guard.test.mjs', at: 70, bites: 'A9 177·180',
+  { file: 'tools/measure/0226-guard.test.mjs', expr: 's.split2Big.length + s.split2Small.length', bites: 'A9',
     why: '`ghosts`·`mine` 이라는 **다른 이름**으로 `split2Big`·`split2Small` 의 내용을 `deepEqual` 로 문다' },
 ]);
 
@@ -90,17 +93,17 @@ export const BITTEN_ELSEWHERE = Object.freeze([
  *   ⚠️단 못 박은 쪽이 느슨해지면(`> 0` 따위로 바뀌면) **이 면제는 그날 거짓이 된다** — 사유에 그 줄을 적는다.
  */
 export const DETERMINED_BY_SUM = Object.freeze([
-  { file: 'tools/measure/0244-denominator.test.mjs', at: 34, pinned: '35 `ov.none === 0` · 37 `ov.multi > 0`',
+  { file: 'tools/measure/0244-denominator.test.mjs', expr: 'ov.single + ov.multi + ov.none', pinned: '`ov.none === 0` · `ov.multi > 0`',
     why: '`none` 이 0 으로 못 박혀 `single = cells − multi` 로 정해진다' },
-  { file: 'tools/measure/0250-first-bucket-bands.test.mjs', at: 36, pinned: '34~35 `bNoHour` 갈래 셋',
+  { file: 'tools/measure/0250-first-bucket-bands.test.mjs', expr: 'M.btoa.bNoHour + M.btoa.bHour', pinned: '`bNoHour` 갈래 셋',
     why: '`bNoHour` 쪽이 세 단언으로 물려 `bHour = pairs − bNoHour` 로 정해진다' },
-  { file: 'tools/measure/0226-pack.test.mjs', at: 93, pinned: '86 `removed` = `deadMeaningKeys()`',
+  { file: 'tools/measure/0226-pack.test.mjs', expr: 'liveMeaningKeys().length + removed.length', pinned: '`removed` = `deadMeaningKeys()`',
     why: '뺀 집합이 **집합으로** 못 박혀 `liveMeaningKeys = shape − removed` 로 정해진다' },
-  { file: 'tools/release-gate.test.mjs', at: 46, pinned: '44~45 `unreachable === 1` · 그 키 목록',
+  { file: 'tools/release-gate.test.mjs', expr: 'a.reachable + a.unreachable', pinned: '`unreachable === 1` · 그 키 목록',
     why: '못 닿는 쪽이 수와 이름으로 못 박혀 `reachable` 이 정해진다' },
-  { file: 'tools/release-gate.test.mjs', at: 177, pinned: '178 칸 이름 전수',
+  { file: 'tools/release-gate.test.mjs', expr: 'o.blocking + o.notBlocking', pinned: '칸 이름 전수',
     why: '`blocking` 이 다른 단언에 물리고 칸 이름이 전수 확인되어 `notBlocking` 이 정해진다' },
-  { file: 'tools/request-probe.test.mjs', at: 232, pinned: '237·239 `trulyUndecided`·`outside` 목록 · 247 3분할',
+  { file: 'tools/request-probe.test.mjs', expr: 'c.discriminated + c.undecided.length', pinned: '`trulyUndecided`·`outside` 목록 · 3분할',
     why: '`undecided` 를 이룬 둘이 **목록으로** 못 박히고 3분할 합까지 따로 닫는다' },
 ]);
 
@@ -110,27 +113,27 @@ export const DETERMINED_BY_SUM = Object.freeze([
  *   ⚠️여기 있는 것은 「합은 맞는데 통이 뒤바뀌어도 초록」인 자리다 — 다음 회차가 이 목록에서 꺼내 간다.
  */
 export const OPEN = Object.freeze([
-  { file: 'tools/measure/0220-copy.test.mjs', at: 199, buckets: 'seen' },
-  { file: 'tools/measure/0224-tarot.test.mjs', at: 42, buckets: 'sampleOnly' },
-  { file: 'tools/measure/0224-tarot.test.mjs', at: 99, buckets: 'g1 · g2' },
-  { file: 'tools/measure/0226-guard.test.mjs', at: 69, buckets: 'bWithNote · bNoNote' },
-  { file: 'tools/measure/0226-pack.test.mjs', at: 59, buckets: 'report' },
-  { file: 'tools/measure/0238-seat.test.mjs', at: 39, buckets: 'today · layer' },
-  { file: 'tools/measure/0238-seat.test.mjs', at: 109, buckets: 'known · fresh' },
-  { file: 'tools/measure/0240-seat.test.mjs', at: 139, buckets: 'known' },
-  { file: 'tools/measure/0242-wiring.test.mjs', at: 62, buckets: 'free' },
-  { file: 'tools/measure/0246-tarot-identity.test.mjs', at: 37, buckets: 'CONFIRMED_C' },
-  { file: 'tools/measure/0255-budget-units.test.mjs', at: 26, buckets: 'stepSeat · reportSeat' },
-  { file: 'tools/mitigation-audit.test.mjs', at: 32, buckets: 'expiryCandidates' },
-  { file: 'tools/request-probe.test.mjs', at: 348, buckets: 'checked' },
+  { file: 'tools/measure/0220-copy.test.mjs', expr: 'm.seen.size + m.unmet.length', buckets: 'seen' },
+  { file: 'tools/measure/0224-tarot.test.mjs', expr: 'r.met.length + r.structural.length + r.sampleOnly.length', buckets: 'sampleOnly' },
+  { file: 'tools/measure/0224-tarot.test.mjs', expr: 'g1.length + g2.length + g3.length', buckets: 'g1 · g2' },
+  { file: 'tools/measure/0226-guard.test.mjs', expr: 's.bWithNote.length + s.bNoNote.length', buckets: 'bWithNote · bNoNote' },
+  { file: 'tools/measure/0226-pack.test.mjs', expr: 'Object.keys(report).length + core.length + display.length', buckets: 'report' },
+  { file: 'tools/measure/0238-seat.test.mjs', expr: 'r.today.length + r.layer.length', buckets: 'today · layer' },
+  { file: 'tools/measure/0238-seat.test.mjs', expr: 'v.known.length + v.fresh.length', buckets: 'known · fresh' },
+  { file: 'tools/measure/0240-seat.test.mjs', expr: 'v.known.length + v.fresh.length', buckets: 'known' },
+  { file: 'tools/measure/0242-wiring.test.mjs', expr: 'c.keys + c.free', buckets: 'free' },
+  { file: 'tools/measure/0246-tarot-identity.test.mjs', expr: 'aCoreKeys().length + CONFIRMED_C.length', buckets: 'CONFIRMED_C' },
+  { file: 'tools/measure/0255-budget-units.test.mjs', expr: 'M.u.stepSeat + M.u.reportSeat + M.u.seatTarot', buckets: 'stepSeat · reportSeat' },
+  { file: 'tools/mitigation-audit.test.mjs', expr: 'a.differs.length + a.expiryCandidates.length + a.retired.length + a.unmeasurable.length', buckets: 'expiryCandidates' },
+  { file: 'tools/request-probe.test.mjs', expr: 'all.checked + all.grandfathered', buckets: 'checked' },
 ]);
 
 /** 고친 자리 — ⛔「고쳤다」는 **뮤테이션으로** 운 것만 적는다(`_workspace/0257/sum-locks.md` 에 실측). */
 export const FIXED = Object.freeze([
-  { file: 'tools/measure/0252-natal-attract.test.mjs', at: 20, buckets: 'present · nullish',
+  { file: 'tools/measure/0252-natal-attract.test.mjs', expr: 'M.present + M.nullish', buckets: 'present · nullish',
     how: '축별 분포 합 = `present` — `dist` 는 `checkShape` 참인 판에서만 차므로 null 이 새면 어긋난다',
     note: '★앞 회차 전수가 「T2·T3 가 문다」로 적은 자리다 — **그 판정이 틀렸다**(둘은 다른 축)' },
-  { file: 'tools/measure/0253-comp-binding.test.mjs', at: 74, buckets: 'stepPresent · stepMissing',
+  { file: 'tools/measure/0253-comp-binding.test.mjs', expr: 'M.stepPresent.length + M.stepMissing.length', buckets: 'stepPresent · stepMissing',
     how: '`stepMissing` 은 **이름으로**(`deepEqual([])`) · `stepPresent` 는 **수로**(44) 각각 닫는다',
     note: '같은 병이 `CB3` 에서 795 셀을 숨겼다(상수 ⑨ 가 선 근거)' },
 ]);
@@ -222,6 +225,16 @@ export function bucketOf(term) {
 
 const SUM_METHODS = new Set(['assert.equal', 'assert.strictEqual', 'assert.deepEqual']);
 
+/**
+ * ★★**등재는 주소가 아니라 「그 자리가 하는 말」로 짝짓는다**(2026-09-23 · `0295`).
+ *   ⚠️줄번호로 짝지으면 **위에 한 줄만 끼어도** 등재가 허공을 가리킨다 — 네 회차 연속 그랬다
+ *   (`BITTEN_ELSEWHERE` 머리에 실물). 합 식은 **셈법이 바뀔 때만** 바뀐다 ⇒ 그때는 울어야 맞다.
+ */
+export const same = (entry, row) => row.file === entry.file && row.expr === entry.expr;
+
+/** 등재 자리를 사람이 읽게 — ⛔줄번호를 쓰지 않는다(그게 썩는 쪽이다). */
+export const where = (entry) => `${entry.file} 「${entry.expr}」`;
+
 /** 한 잠금 파일의 판정. 합 단언이 없으면 `null`. */
 export function auditFile(rel, src = readFileSync(join(ROOT, rel), 'utf8')) {
   const code = codeOnly(src, rel);
@@ -257,11 +270,11 @@ export function measure() {
   if (!all.length) die('합 단언을 하나도 못 찾았다 — 자가 죽었다(잣대를 의심해라)');
   /* ⛔등재는 **근거를 확인**한다 — 실제로 걸려야 「뺐다」가 참이다. */
   for (const e of READ_OUT) {
-    if (!all.some((r) => r.file === e.file && r.at === e.at)) {
-      die(`READ_OUT 등재가 허공을 가리킨다: ${e.file}:${e.at} — 이미 고쳐졌으면 등재를 지워라`);
+    if (!all.some((r) => same(e, r))) {
+      die(`READ_OUT 등재가 허공을 가리킨다: ${where(e)} — 이미 고쳐졌으면 등재를 지워라`);
     }
   }
-  const at = (list) => (r) => list.some((e) => e.file === r.file && e.at === r.at);
+  const at = (list) => (r) => list.some((e) => same(e, r));
   const isReadOut = at(READ_OUT);
   const rows = all.filter((r) => !isReadOut(r));
   const by = (v) => rows.filter((r) => r.verdict === v);
@@ -269,14 +282,14 @@ export function measure() {
   /* ⛔처분 등재도 **근거를 확인**한다 — 걸리지 않는 자리를 등재하면 던진다(사본이 썩는다). */
   for (const [name, list] of [['BITTEN_ELSEWHERE', BITTEN_ELSEWHERE], ['DETERMINED_BY_SUM', DETERMINED_BY_SUM], ['OPEN', OPEN]]) {
     for (const e of list) {
-      if (!sumOnly.some((r) => r.file === e.file && r.at === e.at)) {
-        die(`${name} 등재가 허공을 가리킨다: ${e.file}:${e.at} — 고쳐졌으면 등재를 지워라`);
+      if (!sumOnly.some((r) => same(e, r))) {
+        die(`${name} 등재가 허공을 가리킨다: ${where(e)} — 고쳐졌으면 등재를 지워라`);
       }
     }
   }
   for (const e of FIXED) {
-    if (sumOnly.some((r) => r.file === e.file && r.at === e.at)) {
-      die(`FIXED 에 적은 자리가 아직 「합만 닫음」이다: ${e.file}:${e.at} — 고친 게 아니다`);
+    if (sumOnly.some((r) => same(e, r))) {
+      die(`FIXED 에 적은 자리가 아직 「합만 닫음」이다: ${where(e)} — 고친 게 아니다`);
     }
   }
   const named = [...BITTEN_ELSEWHERE, ...DETERMINED_BY_SUM, ...OPEN];
@@ -321,15 +334,15 @@ export function report(m = measure()) {
   L.push('');
   L.push('## ★고친 것 — ⛔「울었다」를 뮤테이션으로 본 것만 적는다', '');
   L.push('| 자리 | 통 | 어떻게 닫았나 | 비고 |', '|---|---|---|---|');
-  for (const f of m.fixed) L.push(`| \`${f.file}:${f.at}\` | ${f.buckets} | ${f.how} | ${f.note} |`);
+  for (const f of m.fixed) L.push(`| ${where(f)} | ${f.buckets} | ${f.how} | ${f.note} |`);
   L.push('');
   L.push('## ⓒ 이름만 안 맞는다 — 갈래를 무는 줄을 적는다', '');
   L.push('| 자리 | 무는 줄 | 무엇으로 무나 |', '|---|---|---|');
-  for (const e of BITTEN_ELSEWHERE) L.push(`| \`${e.file}:${e.at}\` | ${e.bites} | ${e.why} |`);
+  for (const e of BITTEN_ELSEWHERE) L.push(`| ${where(e)} | ${e.bites} | ${e.why} |`);
   L.push('');
   L.push('## ⓑ 합이 통을 결정한다 — ⚠️못 박은 쪽이 느슨해지면 **이 면제는 그날 거짓이 된다**', '');
   L.push('| 자리 | 못 박은 줄 | 왜 뒤바뀔 수 없나 |', '|---|---|---|');
-  for (const e of DETERMINED_BY_SUM) L.push(`| \`${e.file}:${e.at}\` | ${e.pinned} | ${e.why} |`);
+  for (const e of DETERMINED_BY_SUM) L.push(`| ${where(e)} | ${e.pinned} | ${e.why} |`);
   L.push('');
   if (m.unknown.length) {
     L.push('## ⚠️못 가른 자리', '', '| 자리 | 합 식 |', '|---|---|');
@@ -337,7 +350,7 @@ export function report(m = measure()) {
     L.push('');
   }
   L.push('## 읽어서 뺀 것 — 통이 아니다', '', '| 자리 | 사유 |', '|---|---|');
-  for (const e of READ_OUT) L.push(`| \`${e.file}:${e.at}\` | ${e.why} |`);
+  for (const e of READ_OUT) L.push(`| ${where(e)} | ${e.why} |`);
   L.push('');
   L.push('### ⚠️★이 자의 한계 — 한 줄로', '');
   L.push('> ★**「합만 닫는 것이 없다」가 아니라 「이 잣대로 본 통은 이렇다」**이다 — '

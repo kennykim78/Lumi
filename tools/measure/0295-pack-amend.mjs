@@ -1,0 +1,179 @@
+/**
+ * 0295 조건 ① — ★★**뒤 발주의 같은 번호·슬롯이 앞 발주를 대체한다**(⛔조용한 덮기 0 · 파싱만).
+ *
+ * ★**왜 새 층인가**(`0294` 감독자리 ⓐ): 팩 값은 **발주 파싱**에서 온다. 09장 §2-e 가 `{q_pend}` 글자를
+ *   고쳤지만 장은 **규칙**이지 팩 원본이 아니다(`0295 §1`) ⇒ 원본은 **뒤 발주의 표**다.
+ *   앞선 층이 셋인데 **하나도 이 일을 못 한다**:
+ *   · `0238-pack-seat` = **빈 자리에만** 앉힌다(값이 있으면 던진다) ⇒ 정정을 못 한다.
+ *   · `0242-pack-patch` = 갈아 끼우지만 발주가 **옛 글자를 같이 적어야** 한다(표 머리 `# · 키 · 옛 · 새`) ·
+ *     `0295` 의 표는 `# · 슬롯 · 글자` 뿐이다 ⇒ 그 문법이 아니다.
+ *   · `0253-pack-seat` = **자리**를 옮긴다(글자는 안 만진다).
+ *   ⇒ 이 자가 **네 번째 층**으로 선다: 앞 발주가 앉힌 자리에 **뒤 발주가 적은 글자**를 덮되,
+ *     **덮은 목록을 산출에 찍는다**(⛔조용한 덮기 0 · `0295 §7`).
+ *
+ * ★★**무엇이 열쇠인가 — 번호 **와** 슬롯 둘 다다.**
+ *   번호만 보면 장이 갈래를 하나 내렸을 때 **다른 행을 덮는다**(`0295 §4` 틀리면 ①).
+ *   ⇒ 발주가 적은 슬롯이 **재료표 그 번호의 슬롯과 같아야** 덮는다. 다르면 ⛔**던진다**(폴백 0).
+ *   ⚠️번호의 자리 공간은 **옛 장**이다(`0253-chapter-pin` · `0238-order-copy.stepKeys()` 와 같은 공간).
+ *
+ * ★**정정은 쌓인다** — `AMEND_ORDERS` 는 **차례**다. 같은 (번호 · 슬롯)을 두 발주가 적으면
+ *   **뒤가 이긴다**(앞의 정정도 목록에 남는다 — 덮인 사실이 사라지지 않는다).
+ *
+ * ⚠️★**안 보는 것**: 문장이 **좋은가**(감독 자리) · 오탈자(⛔안 고친다 · 값으로 묻는다) ·
+ *   발주가 **적어야 했는데 안 적은** 정정 · `vi` · 제품 배선(13장).
+ *
+ * 실행: node tools/measure/0295-pack-amend.mjs
+ *   ⛔이 자는 디스크에 **안 쓴다** — 디스크 주인은 `content/ko/_v2/` 를 쥔 `0253-pack-seat` 하나다.
+ */
+import { readFileSync } from 'node:fs';
+import { buildPatched as build0242, plain, DIR } from './0242-pack-patch.mjs';
+import { orderPath, stepKeys } from './0238-order-copy.mjs';
+import { material } from './0234-step-material.mjs';
+import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
+import { tablesOf } from './0226-table-cells.mjs';
+import { markupIn } from './0222-order-copy.mjs';
+import { isMain } from '../_is-main.mjs';
+
+export { DIR };
+
+const die = (msg) => { throw new Error(`0295-pack-amend: ${msg}`); };
+
+/** ★**정정을 내는 발주 — 차례대로**(⛔글자를 여기 적지 않는다 · 발주 파일에서 파싱한다). */
+export const AMEND_ORDERS = Object.freeze(['0295']);
+
+const strip = (s) => String(s).replace(/[*★⛔⚠️`]/g, '').trim();
+
+/**
+ * 뒤 발주의 **정정 표** — 머리가 `# · 슬롯 · 글자`.
+ * ⛔절 제목을 안 믿는다 — **표 머리**를 본다(`0238`·`0242` 와 같은 규율).
+ */
+export function amendTables(md) {
+  const out = [];
+  for (const t of tablesOf(md).tables) {
+    if (strip(t.header[0]) !== '#') continue;
+    if (strip(t.header[1]) !== '슬롯') continue;
+    if (strip(t.header[2]) !== '글자') continue;
+    const rows = [];
+    for (const r of t.rows.slice(2)) {
+      const n = Number(String(r.cells[0]).trim());
+      if (!Number.isInteger(n) || n < 1 || n > 230) die(`번호가 1..230 이 아니다 — ${r.cells[0]}(줄 ${r.line})`);
+      const slot = strip(r.cells[1]);
+      const text = plain(r.cells[2]);
+      if (!slot) die(`슬롯 칸이 비었다 — #${n}(줄 ${r.line})`);
+      if (!text) die(`글자가 비었다 — #${n}(줄 ${r.line})`);
+      rows.push({ n, slot, text, line: r.line });
+    }
+    out.push({ at: t.at, rows });
+  }
+  return out;
+}
+
+/**
+ * ★**번호 · 슬롯 둘 다** 재료표와 맞는가 — 맞으면 정정 한 줄, 아니면 **던진다**.
+ *   ⛔하나라도 어긋나면 폴백 없이 던진다(틀린 행을 조용히 덮는 것이 이 자가 막으려는 병이다).
+ */
+export function amendRows(orders = AMEND_ORDERS, table = material(400, CHAPTER09_BEFORE_0253).table) {
+  if (table.length !== 230) die(`재료표가 230 행이 아니다 — ${table.length}`);
+  const out = [];
+  for (const seq of orders) {
+    const md = readFileSync(orderPath(seq), 'utf8');
+    const tables = amendTables(md);
+    if (!tables.length) die(`발주 ${seq} 에서 정정 표(\`# · 슬롯 · 글자\`)를 못 찾았다`);
+    const rows = tables.flatMap((t) => t.rows);
+    const seen = new Set();
+    for (const r of rows) {
+      if (seen.has(r.n)) die(`발주 ${seq} 안에서 번호가 두 번 나온다 — #${r.n}`);
+      seen.add(r.n);
+      const want = table[r.n - 1].slot;
+      if (r.slot !== want) die(`★번호와 슬롯이 안 맞는다 — #${r.n}(줄 ${r.line}) 발주 \`${r.slot}\` ≠ 재료표 \`${want}\``);
+      out.push({ ...r, order: seq });
+    }
+  }
+  return out;
+}
+
+/**
+ * ★정정 — **값이 있는 자리에만**. 앞 발주가 앉힌 글자를 **목록과 함께** 덮는다.
+ * @param {object} step `step.json` 객체(제자리에서 바뀐다)
+ * @param {Array} rows `amendRows()` — **차례**가 곧 우선순위(뒤가 이긴다)
+ * @param {string[]} keys `step.*` 키 230(옛 장 차례)
+ */
+export function applyAmend(step, rows, keys) {
+  const done = [];
+  for (const r of rows) {
+    const key = keys[r.n - 1];
+    if (!key) die(`번호 #${r.n} 에 맞는 \`step.*\` 키가 없다`);
+    if (!(key in step)) die(`팩에 없는 키다 — ${key}(발주 ${r.order} #${r.n})`);
+    if (step[key] === '') die(`**빈 자리**다 — ${key}(발주 ${r.order} #${r.n} · 이 층은 **대체**다 · 채우기는 \`0238\`)`);
+    if (step[key] === r.text) die(`★덮을 것이 없다 — ${key}(발주 ${r.order} #${r.n} · 글자가 이미 같다)`);
+    done.push({ ...r, key, from: step[key], to: r.text });
+    step[key] = r.text;
+  }
+  return done;
+}
+
+export function buildAmended(stage = 'full', rows = amendRows()) {
+  const base = build0242(stage);
+  const stepFile = base.files.find((f) => f.path === 'step.json') || die('뼈대에 `step.json` 이 없다');
+  const before = JSON.parse(stepFile.body);
+  const keysBefore = Object.keys(before).length;
+
+  const step = JSON.parse(JSON.stringify(before));
+  const amended = applyAmend(step, rows, stepKeys());
+
+  if (Object.keys(step).length !== keysBefore) die('걸음 키 수가 움직였다');
+  const touched = Object.keys(step).filter((k) => step[k] !== before[k]);
+  const wanted = new Set(amended.map((a) => a.key));
+  const stray = touched.filter((k) => !wanted.has(k));
+  if (stray.length) die(`발주 밖의 자리가 움직였다 — ${stray.join(', ')}`);
+  /* ★같은 키를 두 발주가 덮으면 `amended` 는 둘, 움직인 자리는 하나다 ⇒ **키 집합**으로 견준다. */
+  if (touched.length !== wanted.size) die(`움직인 자리가 ${wanted.size} 이 아니다 — ${touched.length}`);
+  const emptied = Object.keys(step).filter((k) => step[k] === '' && before[k] !== '');
+  if (emptied.length) die(`빈 자리가 생겼다 — ${emptied.join(', ')}`);
+
+  const sorted = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]]));
+  const files = base.files.filter((f) => f.path.endsWith('.json')).map((f) => {
+    if (f.path !== 'step.json') return f;
+    const body = `${JSON.stringify(sorted(step), null, 2)}\n`;
+    return { path: f.path, body, count: Object.keys(step).length, filled: Object.values(step).filter((v) => v !== '').length };
+  });
+  const keys = files.reduce((n, f) => n + f.count, 0);
+  const filled = files.reduce((n, f) => n + f.filled, 0);
+  /* ★**415 가 바이트 동일인가** — 덮은 하나 말고는 한 글자도 안 움직였다는 것을 **수로** 낸다.
+     ⚠️`before` 는 걸음 230 뿐이다 ⇒ 걸음 **밖** 파일(416 − 230)을 더해야 분모가 팩 전체가 된다
+     (⛔안 더하면 「그 밖에 바뀐 키」가 186 이라는 **거짓 수**가 나온다 — 첫 판이 그랬다). */
+  const untouched = Object.keys(before).filter((k) => step[k] === before[k]).length
+    + (keys - Object.keys(before).length);
+  return { files, keys, filled, empty: keys - filled, stage, before, step, amended, untouched };
+}
+
+/**
+ * ★stdout 용 — 서식 글자를 뗀다.
+ * ⛔**정규식에 백틱을 타이핑하지 않는다** — `tools/strip-strings.mjs` 가 템플릿 리터럴 안의 백틱에서
+ *   **「템플릿이 안 닫힌다」로 터진다**(2026-09-23 실측 · `qa` 의 `stripComments` 가 울었다).
+ */
+export const bare = (s) => String(s).split('*').join('').split(String.fromCharCode(96)).join('');
+
+/** ★산출에 찍는 **대체 목록** 한 줄씩(⛔조용한 덮기 0) — 팩 README 와 stdout 이 같은 글자를 쓴다. */
+export function amendLines(amended) {
+  return amended.map((a) => `\`${a.order}\` #${a.n} \`${a.slot}\` \`${a.key}\` — 「${a.from}」 → ★「${a.to}」`);
+}
+
+if (isMain(import.meta.url)) {
+  const r = buildAmended();
+  const say = (k, v) => console.log(`${String(k).padEnd(30)} ${v}`);
+  console.log('');
+  say('정정을 낸 발주', AMEND_ORDERS.join(' · '));
+  say('★대체 행', `${r.amended.length}  (정확히 1 이라야 한다 — \`0295 §1\`)`);
+  for (const line of amendLines(r.amended)) console.log(`   ${bare(line)}`);
+  say('⛔그 밖에 바뀐 키', `${r.keys - r.untouched - r.amended.length} → **0**`);
+  say('   바이트 동일한 자리', r.untouched);
+  say('키', r.keys);
+  say('★항등', `${r.keys} = 값 ${r.filled} + 빈 ${r.empty} → ${r.filled + r.empty === r.keys ? '닫힌다' : '⛔안 닫힌다'}`);
+  say('서식', markupIn(r.step).length);
+  console.log('');
+  console.log('⚠️ 안 본 것: 문장이 **좋은가**(감독 자리) · 오탈자(⛔안 고친다) · 발주가 **안 적은** 정정 · `vi`.');
+  console.log('');
+  console.log(r.amended.length === 1 ? 'PASS' : '⛔FAIL');
+  process.exit(r.amended.length === 1 ? 0 : 1);
+}

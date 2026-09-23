@@ -125,12 +125,46 @@ test('S10 ★등재는 **근거를 확인**한다 — 허공을 가리키면 `me
   /* 사본이 썩는 것을 막는 유일한 길이다(`0232`·`narrow-grammar` 와 같은 규약). */
   for (const list of [READ_OUT, BITTEN_ELSEWHERE, DETERMINED_BY_SUM, OPEN, FIXED]) {
     assert.ok(list.length > 0, '등재가 비었다');
-    for (const e of list) assert.ok(e.file && e.at, `등재에 자리가 없다: ${JSON.stringify(e)}`);
+    /* ★★**주소가 아니라 합 식으로 가리킨다**(2026-09-23 · `0295`) — 줄번호로 짝지으면
+       위에 한 줄만 끼어도 등재가 허공을 가리킨다(네 회차 연속 실물). ⛔`at` 이 되살아나면 여기서 운다. */
+    for (const e of list) {
+      assert.ok(e.file && e.expr, `등재에 자리가 없다: ${JSON.stringify(e)}`);
+      assert.equal(e.at, undefined, `★등재에 줄번호가 되살아났다 — 썩는 쪽이다: ${e.file}`);
+    }
   }
   for (const e of BITTEN_ELSEWHERE) assert.ok(e.bites && e.why, '★무는 줄을 안 적으면 확인할 수 없다');
   for (const e of DETERMINED_BY_SUM) assert.ok(e.pinned && e.why, '★못 박은 줄을 안 적으면 확인할 수 없다');
   for (const e of FIXED) assert.ok(e.how && e.note, '★어떻게 닫았는지가 없으면 「고쳤다」가 빈말이다');
   for (const e of OPEN) assert.ok(e.buckets, '★안 물린 통 이름이 없으면 다음 사람이 못 꺼내 간다');
+});
+
+test('S12 ★★내용으로 가리키는 잣대의 **한계를 잰다** — 한 파일에 같은 합 식이 둘이면 등재가 모호하다', () => {
+  /* ★이 시험이 없으면 「주소 대신 내용」이 **조용히 두 자리를 가리키는 날**이 온다.
+     ⛔지금 0 이라는 것이 아니라, **0 이 아니게 되는 날 울게** 두는 것이 요점이다. */
+  const seen = new Map();
+  const dup = [];
+  for (const f of lockFiles()) {
+    const a = auditFile(f);
+    if (!a) continue;
+    for (const r of a.rows) {
+      /* ⛔가름자를 **타이핑하지 않는다** — 편집기가 백슬래시-u-0001 꼴을 **진짜 0x01 바이트로 굳힌다**
+         (2026-09-23 실측 · 이 파일에 두 번 박혔다 — 두 번째는 **이 주석 자신**이었다 ·
+          메모리 `bash-korean-quoting-traps` 다섯째 실물). ⇒ 꼴 자체를 글자로 풀어 적는다. */
+      const k = `${a.file}${String.fromCharCode(1)}${r.expr}`;
+      if (seen.has(k)) dup.push(`${a.file} 「${r.expr}」 — ${seen.get(k)} · ${r.at}`);
+      else seen.set(k, r.at);
+    }
+  }
+  assert.deepEqual(dup, [], '★한 파일 안에 같은 합 식이 둘이다 — 등재가 어느 쪽인지 말하지 못한다');
+  /* 대조군 — 잣대가 살아 있다(합성 입력으로 **문다**). */
+  const twice = 'import assert from "node:assert";\n'
+    + 'test("x", () => { assert.equal(a.p.length + a.q.length, 1); });\n'
+    + 'test("y", () => { assert.equal(a.p.length + a.q.length, 2); });\n';
+  const rows = auditFile('<합성>', twice).rows;
+  assert.equal(new Set(rows.map((r) => r.expr)).size, 1, '★합성 입력이 같은 식 둘을 못 만들었다 — 대조군이 죽었다');
+  /* ⛔수를 **변수로 받아** 잠그지 않는다 — `count-locks` 가 「훑은 결과를 절대수로 잠갔다」로 문다.
+     ★입력이 이 줄의 **리터럴**임이 보여야 「코드를 써도 안 느는 수」라는 것이 기계에도 보인다. */
+  assert.equal(auditFile('<합성>', twice).rows.length, 2);
 });
 
 test('S11 ★한계가 **한 상수**에서 나온다(헤더·출력이 두 벌로 갈리지 않는다)', () => {

@@ -8,9 +8,9 @@
 
 | 축 | 수 |
 |---|---|
-| 훑은 잠금 파일 | **217** |
-| 합 단언을 든 파일 · 합 단언 | **30** · **52** |
-| ★**통마다 닫는 것** | **29** |
+| 훑은 잠금 파일 | **241** |
+| 합 단언을 든 파일 · 합 단언 | **30** · **53** |
+| ★**통마다 닫는 것** | **30** |
 | ★**합만 닫는 것** | **23** |
 | — 그중 ⓒ 이름만 안 맞음(갈래 단언이 **실재**) | 4 |
 | — 그중 ⓑ 합이 통을 **결정**(다른 통이 못 박힘) | 6 |
@@ -29,8 +29,8 @@
 | `tools/measure/0224-tarot.test.mjs:99` | `g1.length + g2.length + g3.length` | **g1 · g2** |
 | `tools/measure/0226-guard.test.mjs:69` | `s.bWithNote.length + s.bNoNote.length` | **bWithNote · bNoNote** |
 | `tools/measure/0226-pack.test.mjs:59` | `Object.keys(report).length + core.length + display.lengt` | **report** |
-| `tools/measure/0238-seat.test.mjs:39` | `r.today.length + r.layer.length` | **today · layer** |
-| `tools/measure/0238-seat.test.mjs:109` | `v.known.length + v.fresh.length` | **known · fresh** |
+| `tools/measure/0238-seat.test.mjs:40` | `r.today.length + r.layer.length` | **today · layer** |
+| `tools/measure/0238-seat.test.mjs:110` | `v.known.length + v.fresh.length` | **known · fresh** |
 | `tools/measure/0240-seat.test.mjs:139` | `v.known.length + v.fresh.length` | **known** |
 | `tools/measure/0242-wiring.test.mjs:62` | `c.keys + c.free` | **free** |
 | `tools/measure/0246-tarot-identity.test.mjs:37` | `aCoreKeys().length + CONFIRMED_C.length` | **aCoreKeys · CONFIRMED_C** |
@@ -42,35 +42,35 @@
 
 | 자리 | 통 | 어떻게 닫았나 | 비고 |
 |---|---|---|---|
-| `tools/measure/0252-natal-attract.test.mjs:20` | present · nullish | 축별 분포 합 = `present` — `dist` 는 `checkShape` 참인 판에서만 차므로 null 이 새면 어긋난다 | ★앞 회차 전수가 「T2·T3 가 문다」로 적은 자리다 — **그 판정이 틀렸다**(둘은 다른 축) |
-| `tools/measure/0253-comp-binding.test.mjs:74` | stepPresent · stepMissing | `stepMissing` 은 **이름으로**(`deepEqual([])`) · `stepPresent` 는 **수로**(44) 각각 닫는다 | 같은 병이 `CB3` 에서 795 셀을 숨겼다(상수 ⑨ 가 선 근거) |
+| tools/measure/0252-natal-attract.test.mjs 「M.present + M.nullish」 | present · nullish | 축별 분포 합 = `present` — `dist` 는 `checkShape` 참인 판에서만 차므로 null 이 새면 어긋난다 | ★앞 회차 전수가 「T2·T3 가 문다」로 적은 자리다 — **그 판정이 틀렸다**(둘은 다른 축) |
+| tools/measure/0253-comp-binding.test.mjs 「M.stepPresent.length + M.stepMissing.length」 | stepPresent · stepMissing | `stepMissing` 은 **이름으로**(`deepEqual([])`) · `stepPresent` 는 **수로**(44) 각각 닫는다 | 같은 병이 `CB3` 에서 795 셀을 숨겼다(상수 ⑨ 가 선 근거) |
 
 ## ⓒ 이름만 안 맞는다 — 갈래를 무는 줄을 적는다
 
 | 자리 | 무는 줄 | 무엇으로 무나 |
 |---|---|---|
-| `tools/comp-reimport.test.mjs:135` | 126~129 | `activePredictions`·`offCanonPredictions` 를 **합성 입력**으로 정본 둘에 대해 `deepEqual` — 어느 통으로 가는지를 물고, 은퇴는 세 술어가 배타·전수라 담길 데가 없다 |
-| `tools/measure/0218-crosscheck.test.mjs:78` | 80 | `for (const x of r.outside) assert.ok(NOT_A_CHAPTER.includes(x.ch))` — **루프 머리**에서 통을 풀어 내용을 문다 |
-| `tools/measure/0218-report.test.mjs:50` | 53 | `for (const k of m.seen.keys()) assert.ok(k in PACK)` — 닿은 통의 내용이 팩 키인지 문다(자가 키를 만들지 않았다) |
-| `tools/measure/0226-guard.test.mjs:70` | A9 177·180 | `ghosts`·`mine` 이라는 **다른 이름**으로 `split2Big`·`split2Small` 의 내용을 `deepEqual` 로 문다 |
+| tools/comp-reimport.test.mjs 「a + off + ret」 | `activePredictions` 근처 | `activePredictions`·`offCanonPredictions` 를 **합성 입력**으로 정본 둘에 대해 `deepEqual` — 어느 통으로 가는지를 물고, 은퇴는 세 술어가 배타·전수라 담길 데가 없다 |
+| tools/measure/0218-crosscheck.test.mjs 「r.outside.length + rows.filter((x) => !NOT_A_CHAPTER.includes(x.ch)).length」 | 바로 다음 줄 | `for (const x of r.outside) assert.ok(NOT_A_CHAPTER.includes(x.ch))` — **루프 머리**에서 통을 풀어 내용을 문다 |
+| tools/measure/0218-report.test.mjs 「m.seen.size + m.unmet.length」 | 세 줄 뒤 | `for (const k of m.seen.keys()) assert.ok(k in PACK)` — 닿은 통의 내용이 팩 키인지 문다(자가 키를 만들지 않았다) |
+| tools/measure/0226-guard.test.mjs 「s.split2Big.length + s.split2Small.length」 | A9 | `ghosts`·`mine` 이라는 **다른 이름**으로 `split2Big`·`split2Small` 의 내용을 `deepEqual` 로 문다 |
 
 ## ⓑ 합이 통을 결정한다 — ⚠️못 박은 쪽이 느슨해지면 **이 면제는 그날 거짓이 된다**
 
 | 자리 | 못 박은 줄 | 왜 뒤바뀔 수 없나 |
 |---|---|---|
-| `tools/measure/0244-denominator.test.mjs:34` | 35 `ov.none === 0` · 37 `ov.multi > 0` | `none` 이 0 으로 못 박혀 `single = cells − multi` 로 정해진다 |
-| `tools/measure/0250-first-bucket-bands.test.mjs:36` | 34~35 `bNoHour` 갈래 셋 | `bNoHour` 쪽이 세 단언으로 물려 `bHour = pairs − bNoHour` 로 정해진다 |
-| `tools/measure/0226-pack.test.mjs:93` | 86 `removed` = `deadMeaningKeys()` | 뺀 집합이 **집합으로** 못 박혀 `liveMeaningKeys = shape − removed` 로 정해진다 |
-| `tools/release-gate.test.mjs:46` | 44~45 `unreachable === 1` · 그 키 목록 | 못 닿는 쪽이 수와 이름으로 못 박혀 `reachable` 이 정해진다 |
-| `tools/release-gate.test.mjs:177` | 178 칸 이름 전수 | `blocking` 이 다른 단언에 물리고 칸 이름이 전수 확인되어 `notBlocking` 이 정해진다 |
-| `tools/request-probe.test.mjs:232` | 237·239 `trulyUndecided`·`outside` 목록 · 247 3분할 | `undecided` 를 이룬 둘이 **목록으로** 못 박히고 3분할 합까지 따로 닫는다 |
+| tools/measure/0244-denominator.test.mjs 「ov.single + ov.multi + ov.none」 | `ov.none === 0` · `ov.multi > 0` | `none` 이 0 으로 못 박혀 `single = cells − multi` 로 정해진다 |
+| tools/measure/0250-first-bucket-bands.test.mjs 「M.btoa.bNoHour + M.btoa.bHour」 | `bNoHour` 갈래 셋 | `bNoHour` 쪽이 세 단언으로 물려 `bHour = pairs − bNoHour` 로 정해진다 |
+| tools/measure/0226-pack.test.mjs 「liveMeaningKeys().length + removed.length」 | `removed` = `deadMeaningKeys()` | 뺀 집합이 **집합으로** 못 박혀 `liveMeaningKeys = shape − removed` 로 정해진다 |
+| tools/release-gate.test.mjs 「a.reachable + a.unreachable」 | `unreachable === 1` · 그 키 목록 | 못 닿는 쪽이 수와 이름으로 못 박혀 `reachable` 이 정해진다 |
+| tools/release-gate.test.mjs 「o.blocking + o.notBlocking」 | 칸 이름 전수 | `blocking` 이 다른 단언에 물리고 칸 이름이 전수 확인되어 `notBlocking` 이 정해진다 |
+| tools/request-probe.test.mjs 「c.discriminated + c.undecided.length」 | `trulyUndecided`·`outside` 목록 · 3분할 | `undecided` 를 이룬 둘이 **목록으로** 못 박히고 3분할 합까지 따로 닫는다 |
 
 ## 읽어서 뺀 것 — 통이 아니다
 
 | 자리 | 사유 |
 |---|---|
-| `tools/measure/0236-seat.test.mjs:54` | ★**항등식**이다 — `SEAT.filled + (SEAT.keys - SEAT.filled)` 는 두 통의 합이 아니라 **언제나 참인 산술**이다. 통이 없으니 ⑨ 대상이 아니다 |
-| `engine/strength.test.js:111` | ★**기대값 산술**이다 — `50 + (50 * 0) / SCALE.withHour` 는 손으로 다시 센 기대값이지 **통의 합이 아니다** |
+| tools/measure/0236-seat.test.mjs 「SEAT.filled + (SEAT.keys - SEAT.filled)」 | ★**항등식**이다 — `SEAT.filled + (SEAT.keys - SEAT.filled)` 는 두 통의 합이 아니라 **언제나 참인 산술**이다. 통이 없으니 ⑨ 대상이 아니다 |
+| engine/strength.test.js 「50 + (50 * 0) / SCALE.withHour」 | ★**기대값 산술**이다 — `50 + (50 * 0) / SCALE.withHour` 는 손으로 다시 센 기대값이지 **통의 합이 아니다** |
 
 ### ⚠️★이 자의 한계 — 한 줄로
 

@@ -12,6 +12,7 @@ import { copy, copyTables, setCheck, thisRound, stepKeys, KINDS } from './0238-o
 import { buildSeated, seatStep, DIR } from './0238-pack-seat.mjs';
 import { report as voiceReport, LABEL_EXEMPT, REGISTERED_SHAPES } from './0238-voice.mjs';
 import { patchRows } from './0242-pack-patch.mjs';
+import { amendRows } from './0295-pack-amend.mjs';
 import { keyMoves } from './0253-pack-seat.mjs';
 import { markupIn } from './0222-order-copy.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
@@ -138,11 +139,18 @@ test('T10 ★결정론 + ★★**`0238` 이 앉힌 115 는 디스크에 그대�
    *   ⛔지우지 않고 **갈라서** 든다: 갈아 끼운 자리는 **등재**로 빼고, 나머지는 그대로 문다.
    *   ★등재는 **손으로 적은 목록이 아니라** `0242` 의 발주 파싱에서 온다 — 사본이 썩지 않게. */
   const patched = new Set(patchRows().map((r) => stepKeys()[r.n - 1]));
+  /* ★★**주장이 또 좁아졌다**(2026-09-23 · `0295 §1`) — 그 판정이 내 115 중 **하나**를 대체했다
+   *   (`#43` `{q_pend}` · 09장 §2-e 가 ⛔`예/아니오` 물음을 금했다).
+   *   ⛔지우지 않고 **갈라서** 든다 — 같은 규율로 **한 통 더** 판다.
+   *   ★등재는 **손 목록이 아니라** `0295` 의 발주 파싱에서 온다(사본이 썩지 않게). */
+  const amended = new Set(amendRows().map((r) => stepKeys()[r.n - 1]));
   let held = 0;
   let handed = 0;
+  let handed95 = 0;
   let handed53 = 0;
   for (const s of SEAT.seated) {
     if (patched.has(s.key)) { handed += 1; continue; }
+    if (amended.has(s.key)) { handed95 += 1; continue; }
     if (moves.removed.has(s.key)) { handed53 += 1; continue; }
     const now = moves.to.get(s.key);
     assert.ok(now, `★\`0253\` 옮김표에 없는 키다 — ${s.key}`);
@@ -151,7 +159,8 @@ test('T10 ★결정론 + ★★**`0238` 이 앉힌 115 는 디스크에 그대�
   }
   assert.equal(handed53, 0, `★\`0253\` 이 \`0238\` 몫(오늘 면 · 층)을 걷었다 — ${handed53}(궁합 밖이다)`);
   assert.equal(handed, 2, `★\`0242\` 에 넘긴 자리가 2 가 아니다 — ${handed}(발주 §2 가 바뀌었으면 이 수도 바뀐다)`);
-  assert.equal(held, 113, `★들고 있는 자리가 113 이 아니다 — ${held}`);
+  assert.equal(handed95, 1, `★\`0295\` 에 넘긴 자리가 1 이 아니다 — ${handed95}(판정 §1 표가 바뀌었으면 이 수도 바뀐다)`);
+  assert.equal(held, 112, `★들고 있는 자리가 112 가 아니다 — ${held}`);
 });
 
 test('T11 ★**모르면 던진다** — 없는 키 · 값 있는 자리는 안 앉힌다', () => {
