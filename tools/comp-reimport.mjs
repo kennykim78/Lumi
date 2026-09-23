@@ -609,13 +609,22 @@ if (isMain(import.meta.url)) {
     const noVerify = args.includes('--no-verify');
     const dry = args.includes('--dry');
     const target = args.find((a) => !a.startsWith('--'));
-    /* ★`--canon=<파일명>` — 두 번째 정본(`live-Lumi-v2.dc.html`)을 볼 때 쓴다(0182 조건 5).
-     *   ⚠️안 주면 지금까지와 **같은 파일**을 본다(기존 호출 무변경). */
+    /* ★★**`--canon=` 은 필수다**(2026-09-23 · `0293` §1-ⓗ · ⛔기본값을 없앴다).
+     *
+     * ⚠️★**왜**: 정본이 **둘**인데 기본값이 하나면 **틀린 쪽을 조용히 고른다**. 실물(`0292`):
+     *   시험 `R0` 이 인자 없이 이 도구를 돌려 `_comp-import/` 의 새 파일을 **Yeona 정본에 앉혔고**,
+     *   그 판의 게이트가 28 빨강이 됐다. ⇒ **모르면 터진다**(제3조) — 안 주면 **종료 2**.
+     * ★`2` 는 「인자가 모자라다」다(`1` = 일을 하다 실패 · 둘을 가른다).
+     */
     const canonArg = args.find((a) => a.startsWith('--canon='));
-    if (canonArg) {
-      try { setCanon(canonArg.slice('--canon='.length)); } catch (e) { console.error(`⛔ ${e.message}`); process.exit(1); }
-      console.log(`  ▸ 정본 = \`${activeCanon()}\`  (기본값 \`${CANON}\` 아님 — 인자로 바꿨다)`);
+    if (!canonArg) {
+      console.error('⛔ `--canon=<파일명>` 이 없다 — 정본이 **둘**이라 기본값을 두지 않는다(`0293` §1-ⓗ).');
+      console.error(`   고를 수 있는 것: ${KNOWN_CANONS.map((c) => `--canon=${c}`).join(' · ')}`);
+      console.error('   ★왜 이렇게 막나: 기본값이 있으면 **틀린 정본을 조용히 갈아 끼운다**(`0292` 실물 · 시험 `R0`).');
+      process.exit(2);
     }
+    try { setCanon(canonArg.slice('--canon='.length)); } catch (e) { console.error(`⛔ ${e.message}`); process.exit(1); }
+    console.log(`  ▸ 정본 = \`${activeCanon()}\`  (⛔기본값 없음 — 인자로만 정한다)`);
 
     const canonPath = join(IMPORT_DIR, activeCanon());
     if (!existsSync(canonPath)) { console.error(`⛔ 정본이 없다: ${activeCanon()}`); process.exit(1); }

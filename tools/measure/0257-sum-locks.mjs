@@ -71,9 +71,10 @@ export const READ_OUT = Object.freeze([
  *   ⛔등재는 **그 줄을 적는다** — 「있다더라」로 남기면 다음 사람이 확인할 수 없다.
  */
 export const BITTEN_ELSEWHERE = Object.freeze([
-  /* ⚠️줄 번호는 **주소지 주장이 아니다** — 같은 시험에 주석 여덟 줄이 붙자 135 → **142** 로 밀렸다
-     (2026-09-23 · `0291` · `R0` 을 `--dry` 로 고치면서). ⛔셈법은 그대로다. */
-  { file: 'tools/comp-reimport.test.mjs', at: 142, bites: '133~136',
+  /* ⚠️줄 번호는 **주소지 주장이 아니다** — 135 → 142(`0291` · `R0` 을 `--dry` 로) → **151**(`0293` ·
+     `--canon` 필수화 시험 `R1-0` 이 붙었다). ⛔셈법은 한 번도 안 바뀌었다 — **주소만** 움직인다.
+     ★이 등재가 **세 회차 연속** 줄 때문에 울었다 ⇒ 다음에 또 울면 **줄이 아니라 내용으로** 잡는 것을 검토한다. */
+  { file: 'tools/comp-reimport.test.mjs', at: 151, bites: '142~145',
     why: '`activePredictions`·`offCanonPredictions` 를 **합성 입력**으로 정본 둘에 대해 `deepEqual` — 어느 통으로 가는지를 물고, 은퇴는 세 술어가 배타·전수라 담길 데가 없다' },
   { file: 'tools/measure/0218-crosscheck.test.mjs', at: 78, bites: '80',
     why: '`for (const x of r.outside) assert.ok(NOT_A_CHAPTER.includes(x.ch))` — **루프 머리**에서 통을 풀어 내용을 문다' },

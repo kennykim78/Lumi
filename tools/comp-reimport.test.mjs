@@ -47,7 +47,7 @@ test('R0 ★테스트 실행은 정본 로그를 안 건드린다(자식이 부�
      v2 내용으로 바뀌고 시험 **28~30 개가 빨개졌다**(재현: 그 파일을 최신으로 두고 `npm test`).
      ⇒ 이 시험이 묻는 것은 **「자식이 부모의 로그를 덮나」**뿐이다 — 교체는 **필요 없다**.
      ★`--dry` 도 로그를 쓴다(그래서 이 시험의 주장은 **그대로 선다** · 아래 단언이 그것을 든다). */
-  run('--dry');                            // 어떤 경로든 한 번 돌린다(로그를 남긴다 · ⛔교체는 안 한다)
+  run(`--canon=${CANON}`, '--dry');        // 어떤 경로든 한 번 돌린다(로그를 남긴다 · ⛔교체는 안 한다)
   assert.ok(existsSync(TEST_LOG), '테스트 전용 로그가 안 생겼다 — 경로 갈아끼우기가 안 먹었다');
   const after = existsSync(canonLog) ? statSync(canonLog).mtimeMs : null;
   assert.equal(after, before, '★정본 로그가 움직였다 — 자식이 부모의 원자료를 덮는 그 결함이다');
@@ -81,8 +81,17 @@ test('R0b ★기대는 그 도착의 것이다 — 은퇴·기대없음에는 �
   for (const r of RC13_STYLE) assert.ok(r.retired.length > 20, `${r.id}: 은퇴 사유가 없다`);
 });
 
-test('R1 ★새 export 가 없으면 **조용히 성공하지 않는다** — exit 1 + 사유', { skip: MISSING }, () => {
+test('R1-0 ★★`--canon=` 이 없으면 **종료 2** — 정본이 둘인 도구에 기본값을 두지 않는다(`0293` §1-ⓗ)', { skip: MISSING }, () => {
+  /* ★★이 줄이 `0292` 의 실물을 막는다: 기본값이 있으면 **틀린 정본을 조용히 갈아 끼운다**.
+     ⛔`1`(일을 하다 실패)과 **가른다** — `2` 는 「인자가 모자라다」다. */
   const r = run();
+  assert.equal(r.status, 2, '★인자 없이도 돌아간다 — 기본 정본이 살아 있다');
+  assert.match(r.stderr, /--canon=<파일명>` 이 없다/);
+  assert.match(r.stderr, /live-Lumi-v2\.dc\.html/, '★고를 수 있는 것을 안 알려 준다');
+});
+
+test('R1 ★새 export 가 없으면 **조용히 성공하지 않는다** — exit 1 + 사유', { skip: MISSING }, () => {
+  const r = run(`--canon=${CANON}`);
   assert.equal(r.status, 1, '없는데 0 으로 끝나면 「했다」와 구별이 안 된다');
   assert.match(r.stderr, /새 export 없음/);
   // ★뺀 후보를 **목록으로** 찍는다 — 안 찍으면 「없다」와 「걸러졌다」가 같아진다.
@@ -104,7 +113,7 @@ test('R2 ★「새」는 이름이 아니라 시계로 정한다 — 옛 사본�
 
 test('R3 ★있을 때의 경로 — 옛 백업을 새 export 인 척 `--dry`(정본 무접촉)', { skip: MISSING || !existsSync(OLD) }, () => {
   const before = statSync(CANON_PATH);
-  const r = run(OLD, '--dry');
+  const r = run(OLD, `--canon=${CANON}`, '--dry');
   assert.match(r.stdout, /회계\(전 → 후\)/);
   // ★수는 세서 찍는다 — 「7자리」를 정규식으로 잠그면 활성 예측이 줄어도 이 검사가 그걸 결함이라 부른다.
   assert.match(r.stdout, /예측 대조\(활성 \d+자리 · 은퇴 \d+\)/);

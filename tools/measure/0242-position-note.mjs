@@ -18,6 +18,8 @@
 import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, relative } from 'node:path';
+/* ★주석 판별은 **한 곳**에서 온다(`0290` 이 세운 상태 잣대) — 두 벌로 적으면 언젠가 갈린다. */
+import { commentMask } from './0240-score-render.mjs';
 import { isMain } from '../_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
@@ -67,10 +69,17 @@ export function measure(given) {
   const talking = [];
   for (const f of files) {
     const body = readFileSync(join(ROOT, f), 'utf8');
-    body.split('\n').forEach((line, i) => {
+    const lines = body.split('\n');
+    /* ★★**주석은 상태로 가른다**(2026-09-23 · `0293` · `0240-score-render.commentMask` 를 **수입**한다).
+       ⚠️앞 판은 `^\s*(//|*|/*)` **한 줄 앞머리**였다 — 이 저장소의 주석은 여러 줄을 **들여쓰기로 잇고**,
+       그 이음줄이 **부르는 줄로 세어졌다**(실측: 궁합 화면의 「아래 `judgePair` 가 받는 것은…」 한 줄이
+       ★**새 호출**로 잡혀 이 자가 거짓으로 울었다 — 「말하는 줄 ≠ 하는 줄」 열째).
+       ⇒ 잣대를 **한 곳**에서 쓴다(⛔같은 판별을 두 벌로 적지 않는다). */
+    const mask = commentMask(lines);
+    lines.forEach((line, i) => {
       if (!line.includes('judgePair')) return;
       const hit = { file: f, line: i + 1, text: line.trim() };
-      if (/^\s*(\/\/|\*|\/\*)/.test(line)) { talking.push(hit); return; }   // ⛔말하는 줄
+      if (mask[i]) { talking.push(hit); return; }                          // ⛔말하는 줄
       /* ★★**선언은 호출이 아니다.** 첫 판이 `export function judgePair(…)` 를 **1 로 셌고**,
        *   그러면 「아무도 안 정했다」가 「하나가 정했다」로 뒤집힌다 — ⛔**0 을 잃는 오탐**이다. */
       if (/\b(export\s+)?(async\s+)?function\s+judgePair\b/.test(line)) { declared.push(hit); return; }
