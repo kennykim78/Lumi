@@ -80,8 +80,13 @@ async function walkOne(browser, sample, opts = {}) {
    * ⇒ 걸음 칸은 **블록**으로 찍어 한 장이 한 걸음을 가리키게 한다. 화면 전체는 `1-step1` 이 든다.
    */
   const shot = async (name, sel) => {
+    /* ★★**글자 채집**(2026-09-23 · `0297 §2-4①`) — 캡처와 **같은 자리에서** 한 번씩 모은다.
+       ⛔따로 걷지 않는다: 두 벌로 걸으면 「같은 걸음」이라는 전제가 조용히 갈린다.
+       ⚠️걸음을 **화면마다 나누면** 끝 화면 하나로는 글자를 다 못 본다 ⇒ **걸음마다 모아 잇는다**. */
+    if (opts.onStep) await opts.onStep(page, name);
     const path = join(dir, `${name}.png`);
     /* ⛔못 찍으면 **화면 전체로 슬쩍 대체하지 않는다** — 던져서 「던졌다」로 적힌다(모르면 터진다). */
+    if (opts.shots === false) return;
     if (!sel) { await page.screenshot({ path }); return; }
     await page.locator(sel).first().screenshot({ path });
   };
