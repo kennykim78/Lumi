@@ -83,18 +83,31 @@ export async function collect() {
   });
   /* ⛔온보딩 화면은 오늘 면이 아니다 — 이 자의 분모에서 뺀다(그 사실을 적는다). */
   const tools = perTool.filter((b) => b.tool !== '(온보딩)');
-  const SEP = String.fromCharCode(1);
   const out = tools.map((b) => {
     const lines = b.steps.flatMap((s) => s.lines);
     return {
       tool: b.tool,
       steps: b.steps.map((s) => s.step),
       lines,
-      sha: createHash('sha256').update(lines.join(SEP)).digest('hex'),
+      glyphs: glyphsOf(lines),
+      sha: shaOf(lines),
     };
   });
   return { rows, tools: out };
 }
+
+/**
+ * ★★**무엇이 「글자」인가 — 되풀이는 글자가 아니다**(2026-09-23 · `0299 §2` 가 시켰다).
+ *
+ * ⚠️★**첫 판은 걸음마다 본 줄을 되풀이까지 이어 붙였다.** 그러면 걸음을 **화면마다 나누는 순간**
+ *   뒤 걸음에서 앞 걸음의 줄이 사라져 sha 가 **글자가 안 바뀌었는데도** 달라진다 —
+ *   자가 재는 것이 「글자」가 아니라 「**글자 × 몇 화면에 걸쳐 있나**」였던 것이다.
+ * ⇒ 재는 것은 **처음 나온 차례대로의 서로 다른 줄**이다. 줄이 **사라지거나 생기면** 여전히 운다
+ *   (그게 「글자를 건드렸다」의 뜻이다) · 같은 줄이 **몇 장에 보이나**만 달라지면 안 운다(그건 배치다).
+ */
+export const glyphsOf = (lines) => [...new Set(lines)];
+export const shaOf = (lines) => createHash('sha256')
+  .update(glyphsOf(lines).join(String.fromCharCode(1))).digest('hex');
 
 /** 전후 대조 — `{q_pend}` 한 줄만 예외로 센다. */
 export function compare(before, after, exempt) {
@@ -102,7 +115,9 @@ export function compare(before, after, exempt) {
   return after.tools.map((t) => {
     const b = byTool.get(t.tool);
     if (!b) return { tool: t.tool, verdict: '새 도구', same: false, moved: [] };
-    if (b.sha === t.sha) return { tool: t.tool, verdict: '동일', same: true, moved: [] };
+    /* ⛔대조군에 박힌 `sha` 를 믿지 않는다 — **원자료(`lines`)에서 다시 센다**.
+       (자가 무엇을 세는지 바뀌면 박아 둔 수는 **옛 잣대의 값**이다 · 「측정기 변경」 축). */
+    if (shaOf(b.lines) === t.sha) return { tool: t.tool, verdict: '동일', same: true, moved: [] };
     /* 다르면 **어느 줄이 움직였는지** 낸다(⛔「다르다」로 뭉개지 않는다). */
     const gone = b.lines.filter((l) => !t.lines.includes(l));
     const came = t.lines.filter((l) => !b.lines.includes(l));
@@ -159,7 +174,8 @@ if (isMain(import.meta.url)) {
   for (const r of rows) {
     const b = byTool.get(r.tool);
     const a = now.tools.find((t) => t.tool === r.tool);
-    console.log(`  | ${r.tool} | \`${(b ? b.sha : '—').slice(0, 12)}…\` | \`${a.sha.slice(0, 12)}…\` | ${r.verdict} |`);
+    /* ⛔박아 둔 `sha` 가 아니라 **원자료에서 다시 센 값**을 찍는다(옛 잣대의 수를 인용하지 않는다). */
+    console.log(`  | ${r.tool} | \`${(b ? shaOf(b.lines) : '—').slice(0, 12)}…\` | \`${a.sha.slice(0, 12)}…\` | ${r.verdict} |`);
     for (const m of r.moved) console.log(`  |  |  |  | ${m} |`);
   }
   const bad = rows.filter((r) => !r.same);

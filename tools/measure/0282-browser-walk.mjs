@@ -12,7 +12,7 @@
  *   걸음마다 「그 걸음의 주요 버튼이 **보이는가**」를 묻는다 — 안 보이는 것을 누르면 **멈춤**이다.
  *   ⇒ 최소 DOM 판이 못 보던 축(CSS·레이아웃)이 여기서 선다.
  *
- * 산출: `_workspace/0282/screens/<도구>/<걸음>.png`(무추적) — 걸음마다 한 장.
+ * 산출: `_workspace/0299/screens/<도구>/<걸음>.png`(무추적) — 걸음마다 한 장.
  *
  * 실행: node tools/measure/0282-browser-walk.mjs
  */
@@ -28,7 +28,8 @@ import { SAMPLES } from './0278-walk.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const PORT = 4192;
 const VIEWPORT = { width: 430, height: 932 };
-const OUT = join(ROOT, '_workspace/0282/screens');
+/* ★회차마다 자리를 옮긴다 — 덮어쓰면 **앞 회차의 증거가 사라진다**(`0282-faces-walk` 와 같은 규약). */
+const OUT = join(ROOT, '_workspace/0299/screens');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -56,6 +57,25 @@ async function visible(page, selector) {
   const el = page.locator(selector).first();
   if (await el.count() === 0) return false;
   return el.isVisible();
+}
+
+/**
+ * ★★**걸음 단위로 묻는다**(2026-09-23 · `0299 §2-3`) — 「그 걸음만 보이는가 · **앞 걸음은 안 보이는가**」.
+ *
+ * ⚠️★**앞 판은 한 화면 가정 위에 있었다** — 「걸음 ③ 이 보인다」만 물었고, 그때 걸음 ② 가
+ *   **아직 같이 보이고 있어도** 초록이었다. ⇒ 나누고 나면 그 초록은 아무것도 안 지킨다.
+ * ⚠️★**걸음 ④ 만 예외다** — 컴프에 ③→④ 로 가는 손이 없어 **한 장에 선다**(화면 쪽에 사유를 적었다).
+ *   ⇒ `④` 를 볼 때 `③` 이 보이는 것은 **결함이 아니라 등재된 사실**이다(⛔조용히 눈감지 않는다).
+ */
+const STEP_TOGETHER = Object.freeze({ 4: [3] });
+async function onlyStep(page, n) {
+  if (!await visible(page, `.v2-step--${n}`)) return `걸음 ${n} 이 안 보인다`;
+  const allowed = STEP_TOGETHER[n] || [];
+  for (let k = 1; k < n; k += 1) {
+    if (allowed.includes(k)) continue;
+    if (await visible(page, `.v2-step--${k}`)) return `걸음 ${n} 인데 **앞 걸음 ${k} 이 아직 보인다**`;
+  }
+  return null;
 }
 
 /**
@@ -155,7 +175,8 @@ async function walkOne(browser, sample, opts = {}) {
     if (!await visible(page, '.v2-step__next')) return stop(1, '걸음 ①→② 버튼이 **안 보인다**');
     await page.locator('.v2-step__next').click();
     await page.waitForTimeout(200);
-    if (!await visible(page, '.v2-step--2')) return stop(1, '걸음 ② 가 안 열린다');
+    const bad2 = await onlyStep(page, 2);
+    if (bad2) return stop(1, bad2);
     await shot('2-step2', '.v2-step--2');
 
     /* 걸음 ② 행동 → 반응 */
@@ -169,21 +190,37 @@ async function walkOne(browser, sample, opts = {}) {
     if (!await visible(page, '.v2-step__draw')) return stop(2, '걸음 ③ 뽑기 버튼이 **안 보인다**');
     await page.locator('.v2-step__draw').click();
     await page.waitForTimeout(300);
-    if (!await visible(page, '.v2-step--3')) return stop(3, '걸음 ③ 이 안 열린다');
+    const bad3 = await onlyStep(page, 3);
+    if (bad3) return stop(2, bad3);
     const cards = await page.locator('.v2-step__card').count();
     if (cards !== 3) return stop(3, `걸음 ③ 카드가 ${cards} 장(셋이어야 한다)`);
     await shot('4-step3', '.v2-step--3');
 
     /* 걸음 ④ 결론 — 끝 화면 */
-    if (!await visible(page, '.v2-step--4')) return stop(3, '걸음 ④(결론)가 안 열린다');
+    const bad4 = await onlyStep(page, 4);
+    if (bad4) return stop(3, bad4);
     const finalText = (await page.locator('.v2-step__final').first().textContent() || '').trim();
     const scoreText = (await page.locator('.v2-step__score').first().textContent() || '').trim();
     if (!finalText) return stop(3, '걸음 ④ 한 문장이 비었다');
     if (!scoreText) return stop(3, '걸음 ④ 배지가 비었다');
     await shot('5-step4', '.v2-step--4');
 
+    /* ★★**새로고침하면 그날 멈춘 걸음으로**(2026-09-23 · `0299 §2-2` · 10장 §1 ⓒ·§3 「장면 복원용」).
+       ⛔저장소를 **안 건드린다** — 사용자가 새로고침한 것과 같게 `reload()` 만 한다.
+       ⚠️이 줄이 재는 것은 **돌아오나**이지 「같은 화면인가」가 아니다(글자 축은 `0297-today-glyphs` 몫). */
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.locator('[data-instrument]').first().waitFor({ state: 'attached', timeout: 20000 });
+    await page.waitForTimeout(250);
+    const backTo = await page.evaluate(() => {
+      for (let n = 4; n >= 1; n -= 1) {
+        const el = document.querySelector(`.v2-step--${n}`);
+        if (el && el.offsetParent) return n;
+      }
+      return 0;
+    });
+
     await ctx.close();
-    return { ...sample, reached: 4, stop: null, finalText, scoreText };
+    return { ...sample, reached: 4, stop: null, finalText, scoreText, backTo };
   } catch (e) {
     await shot('stop-error').catch(() => {});
     await ctx.close();
@@ -229,11 +266,12 @@ if (isMain(import.meta.url)) {
   console.log('');
   console.log('  === 완주 표(브라우저) — 오늘 면 · 문 뒤 `#/v2/today` ===');
   console.log('');
-  console.log('  | 도구 | 표본 | 닿은 걸음 | 끝까지 | 멈춘 자리 |');
-  console.log('  |---|---|---|---|---|');
+  console.log('  | 도구 | 표본 | 닿은 걸음 | 끝까지 | 새로고침 복귀 | 멈춘 자리 |');
+  console.log('  |---|---|---|---|---|---|');
   for (const r of rows) {
+    const back = r.backTo === undefined ? '—' : `걸음 ${r.backTo}${r.backTo === 4 ? ' ✅' : ' ⛔'}`;
     console.log(`  | ${r.instrument} | ${r.birth} · ${r.when} | ${r.reached} / 4 | `
-      + `${r.reached === 4 ? '✅' : '⛔'} | ${r.stop || '—'} |`);
+      + `${r.reached === 4 ? '✅' : '⛔'} | ${back} | ${r.stop || '—'} |`);
   }
   console.log('');
   console.log(`  끝까지 **${done} / ${rows.length}** · 멈춤 **${rows.length - done}**`);
@@ -241,7 +279,7 @@ if (isMain(import.meta.url)) {
   console.log('  ⚠️저장소 주입 0 — 생일을 **타이핑**해서 온보딩을 지났다(사람의 입력).');
   console.log('  ⚠️대신 해 준 것: **시계 고정**(표본의 날에 선다) · 전송은 로컬 서버. ⛔앱 상태는 안 건드렸다.');
   console.log('  ★이 판이 더한 축: **가시성**(안 보이는 것을 누르면 멈춤).');
-  console.log(`  캡처: _workspace/0282/screens/<도구>/  (${existsSync(OUT) ? '있다' : '없다'})`);
+  console.log(`  캡처: _workspace/0299/screens/<도구>/  (${existsSync(OUT) ? '있다' : '없다'})`);
 
   /* ★캡처가 걸음마다인지 **자가 묻는다** — 같은 그림 둘은 걸음 하나를 못 본 것이다. */
   const dupLines = [];

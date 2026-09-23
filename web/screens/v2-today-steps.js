@@ -35,7 +35,9 @@ import { readPlan } from '../planStore.js';
 import { pendulumTilt } from '../../engine/plan.js';
 import { judgeToday } from '../../engine/judge.js';
 import { deckOrder } from '../../engine/tarot2/spread.js';
-import { setPicksOnce } from '../actionStore.js';
+/* ★진행도(ⓒ)는 **장이 적어 둔 칸**이다(10장 §1 표: 「걸음 ②까지 봤다」 = 화면 상태 · `actionState` 만 ·
+   §3: 「그날 · **장면 복원용**」) ⇒ ⛔새 저장 자리를 짓는 것이 아니라 **있는 칸을 채우는 일**이다. */
+import { setPicksOnce, setScene, readAction } from '../actionStore.js';
 import { stampOf } from '../selfStamp.js';
 import {
   stepKeysFor, INTERP_STEP2_BY_BAND, FLOW_BY_BRANCH, REVEALED, PILLAR_KEYS, ACTION_LABEL_KEY,
@@ -351,6 +353,9 @@ export function renderV2TodaySteps(person, when) {
       react.hidden = false;
       act.hidden = true;
       draw.hidden = false;                              // 걸음 ③ 으로 가는 문이 열린다
+      /* ★도구 결과(ⓑ)를 남긴다 — 10장 §1 「이미 정해진 판단을 **여는 방식**」 ·
+         저장하는 이유는 **「같은 날 다시 열었을 때 같은 장면」 하나뿐**이다(§1 ★). */
+      try { setScene('today', when, { tool: { id: texts.instrument, opened: true } }); } catch { /* 막혀도 선다 */ }
     });
     s2.appendChild(act);
     s2.appendChild(react);
@@ -366,6 +371,24 @@ export function renderV2TodaySteps(person, when) {
     s4.setAttribute('data-step', '4');
     s4.hidden = true;
 
+    /**
+     * ★★**걸음마다 한 장 — 앞 걸음은 내려간다**(2026-09-23 · `0299 §2-1` · 컴프 `4a`~`4d`·`5a`).
+     *
+     * ⚠️★**걸음 ④ 만 ③ 과 같은 장에 선다** — ⛔내가 고른 것이 아니라 **컴프에 손이 없다**:
+     *   `5a`(걸음 ③) 두 프레임의 버튼은 **「뽑기」 하나뿐**이고, 오늘 면의 **걸음 ④ 프레임 자체가 컴프에 없다**
+     *   (`5e` 는 「두 사람」 — 궁합의 합류다). 손을 지으면 **새 문구**이고 **글자 지문도 깨진다**(`0299 §6`·§2-4)
+     *   ⇒ ⛔짓지 않았다. 보고 `감독자리:` 로 올린다.
+     *
+     * ⛔`hidden` 만 만진다 — 스타일은 토큰 층이 오기 전까지 안 건드린다(`0299 §2-5`).
+     */
+    const STEPS = [s1, s2, s3, s4];
+    const showStep = (n) => {
+      STEPS.forEach((el, i) => { el.hidden = (i + 1) !== n; });
+      if (n >= 3) s4.hidden = s3.hidden;                // ③·④ 는 한 장(컴프에 가르는 손이 없다)
+      /* ★진행도(ⓒ)를 남긴다 — 10장 §1 「걸음 ②까지 봤다」 · §3 「그날 · 장면 복원용」. */
+      try { setScene('today', when, { progress: { step: n } }); } catch { /* 저장이 막혀도 화면은 선다 */ }
+    };
+
     /* ★카드는 **사용자가 고른다**(액션 ⓐ). 뽑기 = 그 선택을 넣는 자리이고,
        ⛔첫 선택은 고정이라 두 번째는 문을 못 넘는다(actionStore 가 든다 · 10장 §2). */
     const draw = document.createElement('button');
@@ -373,10 +396,11 @@ export function renderV2TodaySteps(person, when) {
     draw.className = 'btn btn--primary v2-step__draw';
     draw.hidden = true;
     draw.textContent = t('v2steps.drawCta');
-    draw.addEventListener('click', () => {
-      const chosen = pickThree(person, when);           // 사용자의 세 장(자리마다 하나)
-      /* ★도장은 **이 화면이 그리는 사람**이다(`0290` §2-② · (104)) — ⛔저장소의 「나」를 따로 읽지 않는다. */
-      const { picks } = setPicksOnce('today', when, { spread: SPREAD, cards: chosen }, null, stampOf(person));
+    /**
+     * 걸음 ③·④ 를 채운다 — ★**뽑기에서도, 새로고침 복원에서도 같은 길**을 탄다.
+     * ⛔두 벌로 그리면 「복원한 장면」과 「방금 그린 장면」이 조용히 갈린다.
+     */
+    const openCards = (picks) => {
       const full = judgeToday({ birth: person.birth, hour: person.hour, when },
         { tarot: { spread: picks.spread, picks: picks.cards } });
       for (const c of stepThreeTexts(pack, tarotPack, full)) {
@@ -389,26 +413,40 @@ export function renderV2TodaySteps(person, when) {
       s4.appendChild(line('t-caption v2-step__final-label', t('v2steps.finalLabel')));
       s4.appendChild(line('t-h2 v2-step__final', f.final));
       s4.appendChild(line('v2-step__score', f.score));
-      s3.hidden = false;
-      s4.hidden = false;
       draw.hidden = true;
+    };
+
+    draw.addEventListener('click', () => {
+      const chosen = pickThree(person, when);           // 사용자의 세 장(자리마다 하나)
+      /* ★도장은 **이 화면이 그리는 사람**이다(`0290` §2-② · (104)) — ⛔저장소의 「나」를 따로 읽지 않는다. */
+      const { picks } = setPicksOnce('today', when, { spread: SPREAD, cards: chosen }, null, stampOf(person));
+      openCards(picks);
+      showStep(3);                                      // ★걸음 ② 가 내려간다
     });
     s2.appendChild(draw);
     body.appendChild(s3);
     body.appendChild(s4);
 
     /* ★①→② 이동 — 0277 §1 이 컴프 글자를 승인했다(걸음 2로). 앞 회차의 임시 표현은 내렸다.
-       ⛔글자는 컴프와 바이트 동일이어야 한다 — web/v2StepChrome.test.js 가 컴프 파일과 댄다. */
+       ⛔글자는 컴프와 바이트 동일이어야 한다 — web/v2StepChrome.test.js 가 컴프 파일과 댄다.
+       ★★**s1 안에 둔다**(2026-09-23 · `0299`) — 걸음이 내려갈 때 **그 걸음의 손도 같이** 내려가야 한다
+       (밖에 두면 `hidden` 을 따로 챙겨야 하고, 한 군데 빠뜨리면 앞 걸음의 버튼만 남는다).
+       ⚠️글자 차례는 안 바뀐다 — 보이는 차례가 `q · invite · 걸음 2로` 로 전과 같다(글자 지문 불변). */
     const next = document.createElement('button');
     next.type = 'button';
     next.className = 'btn btn--primary v2-step__next';
     next.textContent = t('v2steps.toStep2');
-    next.addEventListener('click', () => {
-      s1.hidden = true;
-      s2.hidden = false;
-      next.hidden = true;
-    });
-    body.appendChild(next);
+    next.addEventListener('click', () => { showStep(2); });
+    s1.appendChild(next);
+
+    /* ── ★새로고침 복원 — 그날 멈춘 걸음으로(`0299 §2-2` · 10장 §1 ⓒ·§3) ─────────────
+       ⛔새 저장 자리를 짓지 않았다: `progress`(ⓒ)·`tool`(ⓑ)은 **장이 적어 둔 칸**이고
+         `readAction` 이 처음부터 둘 다 돌려주고 있었다(쓰는 사람이 없었을 뿐이다). */
+    const saved = readAction('today', when, null, stampOf(person));
+    if (saved.picks) openCards(saved.picks);            // 카드는 **고른 것이 사실**이다(첫 선택 고정)
+    if (saved.tool && saved.tool.opened) act.click();   // 도구를 이미 열었으면 그 장면 그대로(ⓑ)
+    const at = Number(saved.progress && saved.progress.step);
+    showStep(Number.isInteger(at) && at >= 1 && at <= 4 ? at : 1);
   });
 
   return root;
