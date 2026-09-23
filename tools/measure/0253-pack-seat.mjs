@@ -259,7 +259,8 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
       + `걷은 키 **${removed.length}** · 앉은 키 **${seated.length}** · ⛔그 밖의 **${same}** 자리는 **값이 바이트 동일**하고 `
       + `그중 **${renamed.length}** 은 같은 행 뒤 자리라 **이름이 한 칸 당겨졌습니다**.\n`
       + `- 예산(써야 하는 것) = 키 − ⓐ58 = **${keys - 58}** · 걸음 예산 **${newKeys.length}**\n`
-      + `- ★★**뒤 발주가 앞 발주를 대체한 자리 ${base.amended.length}**(⛔조용한 덮기 0 · \`0295 §1\`):\n`
+      + `- ★★**뒤 발주가 앞 발주를 대체한 자리 ${base.places}** · 대체 사슬 **${base.amended.length}** 줄`
+      + '(⛔조용한 덮기 0 · ⛔가운데를 안 건너뛴다 · `0295 §1` · `0297 §1`):\n'
       /* ⛔**중첩 템플릿 금지** — `tools/strip-strings.mjs` 가 `${…}` 안의 백틱에서 **터진다**
          (2026-09-23 실측 · `qa` 의 `stripComments` 가 「템플릿이 안 닫힌다」로 울었다). */
       + amendLines(base.amended).map((l) => `  - ${l}\n`).join('')
@@ -270,7 +271,7 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
     count: 0,
     filled: 0,
   });
-  return { files, keys, filled, empty, stage, before, step, removed, seated, renamed, same, carried, aAfter, amended: base.amended, stepBudget: newKeys.length, oldKeys, newKeys, plan };
+  return { files, keys, filled, empty, stage, before, step, removed, seated, renamed, same, carried, aAfter, amended: base.amended, places: base.places, stepBudget: newKeys.length, oldKeys, newKeys, plan };
 }
 
 if (isMain(import.meta.url)) {
@@ -327,7 +328,7 @@ if (isMain(import.meta.url)) {
   for (const x of r.removed) console.log(`   #${x.oldN} ${x.key}  「${x.text}」`);
   say('★앉은 키', r.seated.length);
   for (const x of r.seated) console.log(`   #${x.newN} ${x.key}  ${x.label} → 「${x.text}」`);
-  say('★대체 행(뒤 발주 → 앞 발주)', `${r.amended.length}`);
+  say('★대체 자리 · 사슬', `자리 ${r.places} · 사슬 ${r.amended.length} 줄`);
   for (const line of amendLines(r.amended)) console.log(`   ${bare(line)}`);
   say('⛔그 밖 값 바이트 동일', r.same);
   say('   이름이 한 칸 당겨진 키', r.renamed.length);

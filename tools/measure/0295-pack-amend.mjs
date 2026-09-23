@@ -38,8 +38,14 @@ export { DIR };
 
 const die = (msg) => { throw new Error(`0295-pack-amend: ${msg}`); };
 
-/** ★**정정을 내는 발주 — 차례대로**(⛔글자를 여기 적지 않는다 · 발주 파일에서 파싱한다). */
-export const AMEND_ORDERS = Object.freeze(['0295']);
+/**
+ * ★**정정을 내는 발주 — 차례대로**(⛔글자를 여기 적지 않는다 · 발주 파일에서 파싱한다).
+ *
+ * ★★**가운데를 건너뛰지 않는다**(2026-09-23 · `0297 §1`): 같은 (번호 · 슬롯)을 두 발주가 적으면
+ *   **둘 다 목록에 남는다** — `0238 → 0295 → 0297` 이 **사슬로** 보인다. 뒤가 이기지만
+ *   앞이 **무엇을 무엇으로 바꿨는지**가 사라지면 그게 곧 「조용한 덮기」다.
+ */
+export const AMEND_ORDERS = Object.freeze(['0295', '0297']);
 
 const strip = (s) => String(s).replace(/[*★⛔⚠️`]/g, '').trim();
 
@@ -130,6 +136,9 @@ export function buildAmended(stage = 'full', rows = amendRows()) {
   if (touched.length !== wanted.size) die(`움직인 자리가 ${wanted.size} 이 아니다 — ${touched.length}`);
   const emptied = Object.keys(step).filter((k) => step[k] === '' && before[k] !== '');
   if (emptied.length) die(`빈 자리가 생겼다 — ${emptied.join(', ')}`);
+  /* ★★**행 수와 자리 수는 다른 축이다**(2026-09-23 · `0297` 이 같은 자리를 두 번 고쳤다) —
+     사슬이 길어져도 **바뀐 자리**는 하나다. ⛔한 수로 뭉치면 산수가 조용히 음수가 된다(실측 −1). */
+  const places = wanted.size;
 
   const sorted = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]]));
   const files = base.files.filter((f) => f.path.endsWith('.json')).map((f) => {
@@ -144,7 +153,7 @@ export function buildAmended(stage = 'full', rows = amendRows()) {
      (⛔안 더하면 「그 밖에 바뀐 키」가 186 이라는 **거짓 수**가 나온다 — 첫 판이 그랬다). */
   const untouched = Object.keys(before).filter((k) => step[k] === before[k]).length
     + (keys - Object.keys(before).length);
-  return { files, keys, filled, empty: keys - filled, stage, before, step, amended, untouched };
+  return { files, keys, filled, empty: keys - filled, stage, before, step, amended, places, untouched };
 }
 
 /**
@@ -164,9 +173,10 @@ if (isMain(import.meta.url)) {
   const say = (k, v) => console.log(`${String(k).padEnd(30)} ${v}`);
   console.log('');
   say('정정을 낸 발주', AMEND_ORDERS.join(' · '));
-  say('★대체 행', `${r.amended.length}  (정확히 1 이라야 한다 — \`0295 §1\`)`);
+  say('★바뀐 자리(키)', `${r.places}  (정확히 1 이라야 한다 — \`0295 §1\`)`);
+  say('★대체 사슬(행)', `${r.amended.length}  (⛔가운데를 안 건너뛴다 — \`0297 §1\`)`);
   for (const line of amendLines(r.amended)) console.log(`   ${bare(line)}`);
-  say('⛔그 밖에 바뀐 키', `${r.keys - r.untouched - r.amended.length} → **0**`);
+  say('⛔그 밖에 바뀐 키', `${r.keys - r.untouched - r.places} → **0**`);
   say('   바이트 동일한 자리', r.untouched);
   say('키', r.keys);
   say('★항등', `${r.keys} = 값 ${r.filled} + 빈 ${r.empty} → ${r.filled + r.empty === r.keys ? '닫힌다' : '⛔안 닫힌다'}`);
@@ -174,6 +184,8 @@ if (isMain(import.meta.url)) {
   console.log('');
   console.log('⚠️ 안 본 것: 문장이 **좋은가**(감독 자리) · 오탈자(⛔안 고친다) · 발주가 **안 적은** 정정 · `vi`.');
   console.log('');
-  console.log(r.amended.length === 1 ? 'PASS' : '⛔FAIL');
-  process.exit(r.amended.length === 1 ? 0 : 1);
+  /* ★판정은 **자리**로 한다(행이 아니라) — 사슬이 길어지는 것은 정상이고, 자리가 늘면 사건이다. */
+  const ok = r.places === 1 && r.amended.length >= r.places;
+  console.log(ok ? 'PASS' : '⛔FAIL');
+  process.exit(ok ? 0 : 1);
 }
