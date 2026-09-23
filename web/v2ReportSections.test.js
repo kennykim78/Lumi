@@ -173,13 +173,16 @@ test('T8 ★★임시 넷이 목록에 있고 화면·지도에 표지가 서 �
   const report = SKELETON_TEMPS.filter((t) => t.face === 'report');
   /* ★6 → **5**(2026-09-22 · `0284` §1-ⓓ): 09장 §2-d 가 「카드 없으면 **섹션째 없다**」로 답했다.
      ★4 → **3**(2026-09-23 · `0290` §2-①): 15장 §0 의 **핀**이 서면서 `reportStored` 가 내려갔다.
-     ★3 → **2**(2026-09-23 · `0293` · 7판 7h 판정 1): 머리는 `{r_head}` 였다 ⇒ `reportChrome` 이 내려갔다. */
-  assert.equal(report.length, 2, `★리포트 면 임시가 ${report.length} — 목록과 화면을 같이 고쳐라`);
-  /* ⛔내려간 둘의 표지가 화면에 남아 있지 않다 — **주석을 걷고** 묻는다(말하는 줄 ≠ 하는 줄). */
+     ★3 → **2**(2026-09-23 · `0293` · 7판 7h 판정 1): 머리는 `{r_head}` 였다 ⇒ `reportChrome` 이 내려갔다.
+     ★2 → **1**(2026-09-23 · `0295` §2): `reportEmpty` 가 **규칙 위반이라** 내려갔다 —
+       09장 §2-d 는 처음부터 「없는 층은 섹션째 없다」였는데 표지가 **캡처에 보였다**.
+       ⇒ 그 축의 잠금은 `web/v2ReportEmpty.test.js` 가 따로 든다(노출 글자 `{`·`[` 0). */
+  assert.equal(report.length, 1, `★리포트 면 임시가 ${report.length} — 목록과 화면을 같이 고쳐라`);
+  /* ⛔내려간 것들의 표지가 화면에 남아 있지 않다 — **주석을 걷고** 묻는다(말하는 줄 ≠ 하는 줄). */
   const codeOnly = SCREEN
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/(^|[^:])\/\/.*$/gm, '$1');
-  for (const gone of ['reportFinalOpen', 'reportStored', 'reportChrome']) {
+  for (const gone of ['reportFinalOpen', 'reportStored', 'reportChrome', 'reportEmpty']) {
     assert.equal(codeOnly.includes(`'${gone}'`), false, `★내려간 임시 ${gone} 의 표지가 화면에 남았다`);
   }
   /* ⚠️★`reportFills` **기계는 화면에 남아 있다** — 자리표시가 또 안 채워지면 그때 표지를 단다.

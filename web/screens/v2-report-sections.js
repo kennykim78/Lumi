@@ -147,17 +147,13 @@ export function renderV2ReportSections(person, when) {
     root.setAttribute('data-pin', opened.fresh ? 'fresh' : 'stored');
 
     for (const s of reportTexts(pack, opened.trace, ganjiPack, undefined, opened.pin)) {
+      /* ★★**섹션째 없다**(09장 §2-d · 규약 7 · `0295 §2`) — ⛔자국을 **하나도** 안 남긴다.
+         ⚠️앞 판은 빈 `div` 에 표지(`[{tarot}]` 꼴)를 달았고 **그것이 캡처에 보였다** — 규칙 위반이었다.
+         ⇒ 표지도, 빈 칸도, 속성도 없다. 없는 층은 **DOM 에서도 없다**(노드를 만들지도 않는다). */
+      if (s.skipped) continue;
       const sec = document.createElement('div');
       sec.className = `v2-report__section v2-report__section--${s.id}`;
       sec.setAttribute(SECTION_ATTR, s.id);
-      if (s.skipped) {
-        /* ★**섹션째 없다**(09장 §2-d) — 그래도 **왜 없는지**는 뼈대 단계에서 보이게 둔다.
-           ⛔사용자 글자가 아니라 표지다. 정본이 오면 이 표지가 내려간다. */
-        sec.setAttribute('data-skipped', '1');
-        sec.appendChild(mark('reportEmpty', s.id));
-        body.appendChild(sec);
-        continue;
-      }
       for (const l of s.lines) {
         sec.appendChild(line('t-body v2-report__line', l.text));
         /* ★못 채운 자리표시는 **이름을 세어** 표지로 낸다(⛔간지 이름을 지어내지 않는다). */

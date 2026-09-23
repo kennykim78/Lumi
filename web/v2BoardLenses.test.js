@@ -33,13 +33,21 @@ const BOARD_PACK_JSON = JSON.parse(
 );
 const SCREEN = readFileSync(join(ROOT, 'web/screens/v2-board-lenses.js'), 'utf8');
 
-/** 손으로 짠 쌍 — ⛔엔진을 안 부른다(규칙만 잰다). */
+/**
+ * 손으로 짠 쌍 — ⛔엔진을 안 부른다(규칙만 잰다).
+ * ★★밴드는 **엔진의 표**(`FAVOR_BANDS`)로 값에서 다시 계산한다(2026-09-23 · `0295 §2`) —
+ *   ⛔`'neutral'` 로 박아 두면 §2-e 의 「어느 값에서 집나」를 **원리적으로 못 잰다**.
+ */
+const bandFor = (v) => FAVOR_BANDS.find((b) => v >= b.min).band;
 const pair = (i, j, aToB, bToA, curA, curB, natalA = 0, natalB = 0) => ({
   i,
   j,
   relation: {
-    directional: { aToB: { value: aToB, band: 'neutral' }, bToA: { value: bToA, band: 'neutral' } },
-    current: { a: { value: curA }, b: { value: curB } },
+    directional: {
+      aToB: { value: aToB, band: bandFor(aToB) },
+      bToA: { value: bToA, band: bandFor(bToA) },
+    },
+    current: { a: { value: curA, band: bandFor(curA) }, b: { value: curB, band: bandFor(curB) } },
     natal: { aToB: { count: natalA }, bToA: { count: natalB } },
   },
 });
@@ -192,21 +200,23 @@ test('D8 ★쌍은 **입력 순서 그대로** 만들어진다 — 09장 §4 의
   for (const p of pairs) assert.ok(p.relation.directional, '★관계가 안 실렸다');
 });
 
-test('D9 ★★임시 넷이 목록에 있고 화면에 표지로 서 있다 · ⛔새 문구 0', () => {
+test('D9 ★★임시가 **0** 이 됐다 — 목록·화면이 같이 비었다 · ⛔새 문구 0', () => {
   const board = SKELETON_TEMPS.filter((t) => t.face === 'board');
   /* ★5 → **4**(2026-09-22 · `0286` §1-ⓒ): `boardRules` 가 내려갔다(후보 0 도 규칙이 됐다).
      ★4 → **2**(2026-09-23 · `0293` · 7판 7g): `boardTarget`(구성원 칸 글자) · `boardNames`(쌍 이름)가 내려갔다.
-     ⛔남은 둘은 **7판에 없는 칸**이다 — 면 제목·시작 버튼(`boardChrome`) · 렌즈 밴드(`boardLensBand`). */
-  assert.equal(board.length, 2, `★보드 면 임시가 ${board.length} — 목록과 화면을 같이 고쳐라`);
-  for (const t of board) assert.ok(SCREEN.includes(t.id), `★${t.id}: 목록에 있는데 화면에 표지가 없다`);
+     ★2 → **0**(2026-09-23 · `0295` §2 + 판정정정): 09장 §2-e 가 **머리 글자**(`boardChrome` —
+       `{boardTitle}`「오늘의 사이」·`{start}`「사이 보기」)와 **렌즈 밴드**(`boardLensBand`)를 둘 다 적었다. */
+  assert.equal(board.length, 0, `★보드 면 임시가 ${board.length} — 목록과 화면을 같이 고쳐라`);
   const code = SCREEN
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/(^|[^:])\/\/.*$/gm, '$1');
   /* ★★내려간 임시는 **표지를 세우는 줄**로 묻는다 — ⛔글자 훑기로 물으면 **주석이 걸린다**
      (「내려갔다」고 적은 그 주석이 첫 판에서 빨갛게 울었다 · 「말하는 줄 ≠ 하는 줄」의 또 한 얼굴). */
-  for (const gone of ['boardRules', 'boardTarget', 'boardNames']) {
+  for (const gone of ['boardRules', 'boardTarget', 'boardNames', 'boardChrome', 'boardLensBand']) {
     assert.equal(new RegExp(`mark\\(\\s*'${gone}'`).test(code), false, `★내려간 임시 ${gone} 의 표지가 화면에 남았다`);
   }
+  /* ⛔표지 기계 자체를 더 안 쓴다 — 이 면엔 표지가 하나도 없다(다시 쓰면 등재부터). */
+  assert.equal(/\bmark\(/.test(code), false, '★이 면에 표지가 다시 섰다 — `skeletonTemp` 에 등재부터 해라');
   const strings = code.match(/'[^']*'|"[^"]*"|`[^`]*`/g) || [];
   assert.deepEqual(strings.filter((s) => /[가-힣]/.test(s)), [], '★화면이 한글을 직접 들고 있다');
   assert.ok(strings.length >= 15, `★문자열 ${strings.length} 개 — 훑기가 비었다`);
@@ -220,6 +230,64 @@ test('D10 ★★후보 0 문구가 **09장 §4 글자와 바이트 동일**(감�
   assert.equal(BOARD_PACK_JSON[BOARD_PAIR_NONE], quoted, '★팩 글자가 장과 다르다');
   /* ⛔팩에 **군더더기 키**가 없다 — 이 회차에 허용된 새 문구는 **이 한 줄**이다. */
   assert.deepEqual(Object.keys(BOARD_PACK_JSON), [BOARD_PAIR_NONE], '★보드 팩에 다른 것이 들었다');
-  /* ★그 날 `{signal}`·`{interp}` 는 렌즈 ① 에 **안 선다**(규약 7) — 표지도 안 단다. */
-  assert.match(SCREEN, /if \(!row\.pairNone\)/, '★후보 0 인 날에도 신호·해석 표지를 단다');
+  /* ★그 날 `{signal}`·`{interp}` 는 렌즈 ① 에 **안 선다**(규약 7).
+     ★★**모양이 아니라 값으로 묻는다**(2026-09-23 · `0295 §2`) — 앞 판은 화면 소스에서
+     `if (!row.pairNone)` 을 **글자로** 찾았고, 그건 그 줄을 지우면 조용히 통과한다. */
+  const pairs = [pair(0, 1, -1, -2, 1, 1), pair(0, 2, -3, -1, 1, 1), pair(1, 2, -2, -2, 1, 1)];
+  const rows = boardLensTexts(PACK, pairs, BOARD_PACK_JSON);
+  const byLens = Object.fromEntries(rows.map((r) => [r.lens, r]));
+  assert.equal(byLens.pair.pairNone, true, '★후보 0 표본이 아니다 — 아래가 공허하다');
+  assert.equal(byLens.pair.signal, null, '★후보 0 인 날에 렌즈 ① 신호가 섰다');
+  assert.equal(byLens.pair.interp, null, '★후보 0 인 날에 렌즈 ① 해석이 섰다');
+});
+
+test('D11 ★★렌즈 밴드가 **09장 §2-e 정의대로** 집힌다 — ⛔구현을 베끼지 않고 다시 계산한다', () => {
+  /* 표본: 나(0) · 1 · 2. 1위 쌍은 (1,2)(`current` 합 10) — **남들끼리**다.
+     내가 낀 쌍 가운데 잣대로 고르면 (0,2)(`current` 합 6 > 4) · 그 쌍의 「나 → 상대」는 `aToB` = 3.
+     주의 쌍은 (0,1)(둘 다 음수) 하나 — 두 방향 중 낮은 쪽은 −4.
+     ⚠️★1위 쌍의 `current` **앞자리 1 · 뒷자리 9** — ⛔같은 값을 넣으면 「앞자리에서 집나」를
+       **원리적으로 못 잰다**(첫 판이 둘 다 5 였고, 뒷자리로 바꾸는 뮤테이션에 **안 울었다**). */
+  const pairs = [
+    pair(0, 1, -1, -4, 2, 2),
+    pair(0, 2, 3, 0, 3, 3),
+    pair(1, 2, 1, 2, 1, 9),
+  ];
+  const byLens = Object.fromEntries(boardLensTexts(PACK, pairs, BOARD_PACK_JSON).map((r) => [r.lens, r]));
+
+  /* ① = 1위 쌍 `current` 의 **입력 순 앞자리 쪽** ⇒ (1,2) 의 `current.a` = 1. */
+  assert.deepEqual([byLens.pair.pair], [[1, 2]], '★1위 쌍이 (1,2) 가 아니다 — 표본 전제가 깨졌다');
+  assert.notEqual(bandFor(1), bandFor(9), '★앞·뒷자리가 같은 밴드다 — 이 축이 공허해진다');
+  assert.equal(byLens.pair.band, bandFor(1), '★렌즈 ① 이 `current.a` 에서 안 집는다');
+  /* ② = 내가 낀 쌍의 **나 → 상대** `directional` ⇒ (0,2) 의 `aToB` = 3. */
+  assert.deepEqual([byLens.role.pair], [[0, 2]], '★렌즈 ② 가 내가 낀 쌍이 아니다');
+  assert.equal(byLens.role.band, bandFor(3), '★렌즈 ② 가 「나 → 상대」에서 안 집는다');
+  /* ③ = 주의 쌍의 두 `directional` 중 **낮은 쪽** ⇒ −4. */
+  assert.equal(byLens.watch.watch, 1, '★주의 쌍이 하나가 아니다 — 표본 전제가 깨졌다');
+  assert.equal(byLens.watch.band, bandFor(-4), '★렌즈 ③ 이 낮은 쪽에서 안 집는다');
+
+  /* ★글자도 그 밴드의 것이다 — 키를 **지도에서** 다시 집어 판 바이트와 댄다(⛔화면 값을 화면으로 확인 0). */
+  assert.equal(byLens.pair.signal, PACK[BOARD_SIGNAL.pair[byLens.pair.band]]);
+  assert.equal(byLens.role.interp, PACK[BOARD_INTERP.role[byLens.role.band]]);
+  assert.equal(byLens.watch.signal, PACK[BOARD_SIGNAL.watch[byLens.watch.band]]);
+
+  /* ★★**뮤테이션 — 밴드가 달라지면 글자가 달라진다**(안 그러면 위가 0 을 잠근다). */
+  const other = [pair(0, 1, -1, -4, 2, 2), pair(0, 2, -3, 0, 3, 3), pair(1, 2, 1, 2, 5, 5)];
+  const moved = Object.fromEntries(boardLensTexts(PACK, other, BOARD_PACK_JSON).map((r) => [r.lens, r]));
+  assert.notEqual(moved.role.band, byLens.role.band, '★「나 → 상대」를 바꿨는데 밴드가 안 움직인다');
+  assert.notEqual(moved.role.signal, byLens.role.signal, '★밴드가 움직였는데 글자가 그대로다');
+});
+
+test('D12 ★그 렌즈가 **안 서면** 밴드도 안 선다(규약 7) — 차 0 · 주의 쌍 없음', () => {
+  /* 차가 정확히 0 ⇒ 렌즈 ② 는 문장이 안 선다 · 주의 쌍 0 ⇒ 렌즈 ③ 도 밴드가 안 선다. */
+  const pairs = [pair(0, 1, 2, 2, 3, 3), pair(0, 2, 1, 1, 2, 2), pair(1, 2, 1, 1, 1, 1)];
+  const byLens = Object.fromEntries(boardLensTexts(PACK, pairs, BOARD_PACK_JSON).map((r) => [r.lens, r]));
+  assert.equal(byLens.role.standsNot, 'zeroDifference', '★차 0 표본이 아니다 — 아래가 공허하다');
+  assert.equal(byLens.role.band, null, '★문장이 안 서는데 밴드가 섰다');
+  assert.equal(byLens.role.signal, null, '★문장이 안 서는데 신호가 섰다');
+  assert.equal(byLens.watch.watch, 0, '★주의 쌍 0 표본이 아니다');
+  assert.equal(byLens.watch.band, null, '★주의 쌍이 없는데 밴드가 섰다');
+  assert.equal(byLens.watch.interp, null, '★주의 쌍이 없는데 해석이 섰다');
+  /* ★대조군 — 렌즈 ① 은 **선다**(전부 null 을 잠그는 것이 아니다). */
+  assert.ok(byLens.pair.band, '★렌즈 ① 마저 안 선다 — 표본이 잘못됐다');
+  assert.ok(byLens.pair.signal, '★렌즈 ① 신호가 비었다');
 });

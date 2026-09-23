@@ -163,6 +163,8 @@
     "boardRemove": "−",
     "boardNameHelp": "[VI-TODO] Tên gọi là tuỳ chọn · tối đa 6 ký tự · chỉ lưu trên máy này · để trống thì gọi theo thứ tự nhập",
     "boardRoleCta": "[VI-TODO] Vai của tôi giữa hai người này?",
+    "boardTitle": "[VI-TODO] Khoảng cách hôm nay",
+    "boardStart": "[VI-TODO] Xem khoảng cách",
     "reportLegacy": "[VI-TODO] Được tạo bằng engine cũ"
   },
   "situation": {

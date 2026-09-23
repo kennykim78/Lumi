@@ -44,7 +44,7 @@ const MIME = {
  * 캡처가 앉는 자리 — ★**회차마다 옮긴다**(앞 회차 판을 덮으면 대조군이 사라진다).
  * ⚠️`0284` 회차 판은 `_workspace/0284/screens/` 에 그대로 있다.
  */
-export const CAPTURE_DIR = '_workspace/0293/screens';
+export const CAPTURE_DIR = '_workspace/0295/screens';
 
 /** ★표본 입력은 **고정**이다(⛔무작위 0) — 같은 입력이면 같은 경로다(결정론). */
 export const SELF = Object.freeze({ birth: '1990-05-17', hour: 10, when: '2026-01-02' });
@@ -155,6 +155,27 @@ async function walkCurious(page) {
   return { reached: 1, total: 1, stop: null };
 }
 
+/**
+ * ★★**노출 글자에 자리표시가 남았나**(2026-09-23 · `0295 §2` 잠금) — `{` 나 `[` 가 **보이면** 안 된다.
+ *
+ * ⛔`unfilledCount` 와 **다른 자**다: 그 자는 표지(`[data-skeleton]`) 안을 **일부러 안 세고** `{…}` 만 본다.
+ *   이 자는 **표지를 포함해** 보이는 글자 전부를 보고 `[` 도 문다 — 감독이 캡처에서 본 것이
+ *   `[{tarot}]` 였기 때문이다(표지가 **사용자에게 보였다**는 것이 결함의 본체였다).
+ */
+async function bracketLeak(page) {
+  return page.evaluate(() => {
+    const out = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const el = n.parentElement;
+      if (!el || (!el.offsetParent && el.tagName !== 'BODY')) continue;   // 안 보이는 것은 안 센다
+      const s = String(n.nodeValue || '').trim();
+      if (s.includes('{') || s.includes('[')) out.push(s.slice(0, 40));
+    }
+    return out;
+  });
+}
+
 /** 섹션 열둘 — 리포트 면(걸음 0). ★「닿은 걸음」이 아니라 **선 섹션**을 센다. */
 async function walkReport(page) {
   await page.goto(url('#/v2/report'), { waitUntil: 'domcontentloaded' });
@@ -162,10 +183,16 @@ async function walkReport(page) {
   await first.waitFor({ state: 'attached', timeout: 20000 });
   await page.waitForTimeout(150);
   const all = await page.locator('[data-report-section]').count();
+  /* ★★**없는 층은 이제 노드도 없다**(2026-09-23 · `0295 §2` · 09장 §2-d) —
+     앞 판은 빈 `div` 에 `data-skipped` 를 달았고, 이 자는 그것을 빼고 셌다.
+     ⇒ 이제 **선 섹션 = 전체**다. 열둘을 기대하던 줄은 **서는 수**를 기대하는 줄로 좁힌다. */
   const stood = await page.locator('[data-report-section]:not([data-skipped])').count();
-  if (all !== 12) return { reached: stood, total: all, stop: `섹션이 ${all} — 09장 §2-d 는 열둘이다` };
+  if (all !== stood) return { reached: stood, total: all, stop: `자국 남은 섹션 ${all - stood} — 없는 층은 노드도 없어야 한다` };
   if (stood === 0) return { reached: 0, total: all, stop: '선 섹션이 없다' };
-  return { reached: stood, total: all, stop: null, note: `섹션째 없는 것 ${all - stood}` };
+  /* ★`0295 §2` 잠금 — 카드 없는 리포트의 **노출 글자**에 `{`·`[` 가 0. */
+  const leak = await bracketLeak(page);
+  if (leak.length) return { reached: stood, total: all, stop: `자리표시가 보인다 ${leak.length} — ${leak[0]}` };
+  return { reached: stood, total: all, stop: null, note: `선 섹션 ${stood} · 노출 자리표시 0` };
 }
 
 /**
@@ -264,7 +291,9 @@ const FACES = Object.freeze([
   { face: 'today', what: '걸음 ①~④', walk: walkToday, partial: true },
   { face: 'couple', what: '걸음 ①~④', walk: walkCouple },
   { face: 'couple', path: '상대 보기', what: '첫 신호 한 줄', walk: walkCurious },
-  { face: 'report', what: '섹션 12(걸음 0)', walk: walkReport },
+  /* ★「12」가 아니라 **서는 섹션**이다(2026-09-23 · `0295 §2`) — 없는 층은 이제 **노드도 없다**
+     ⇒ 표에 12 라고 적으면 표가 **거짓말을 한다**(카드 없는 날은 아홉이 정상이다). */
+  { face: 'report', what: '서는 섹션(걸음 0 · 없는 층은 노드도 없다)', walk: walkReport },
   /* ★보드는 **표본 셋**을 걷는다(`0286` §2-ⓔ) — 첫 줄이 면이고 뒤 둘은 **같은 면의 다른 갈래**다
      ⇒ 임시는 첫 줄만 센다(`↑`). */
   ...BOARD_SAMPLES.map((s) => ({

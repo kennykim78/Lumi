@@ -163,6 +163,8 @@
     "boardRemove": "−",
     "boardNameHelp": "부르는 이름은 선택이에요 · 6자까지 · 이 기기에만 저장돼요 · 비우면 넣은 순서대로 불러요",
     "boardRoleCta": "이 사이에서 내 역할은?",
+    "boardTitle": "오늘의 사이",
+    "boardStart": "사이 보기",
     "reportLegacy": "옛 엔진으로 만들어졌어요"
   },
   "situation": {

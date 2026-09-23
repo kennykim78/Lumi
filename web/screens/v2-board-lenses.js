@@ -24,9 +24,10 @@ import { digitsToISO } from '../ui/birthField.js';
 import { saveCallName, callNameOf } from '../callName.js';
 import {
   BOARD_LENSES, Q_BOARD, BOARD_PAIR, BOARD_ROLE, BOARD_WATCH, topPair, myPair, roleOf, watchPairs,
-  BOARD_PACK, BOARD_PAIR_NONE,
+  BOARD_PACK, BOARD_PAIR_NONE, BOARD_SIGNAL, BOARD_INTERP, lensBand,
 } from '../v2BoardKeys.js';
-import { SKELETON_ATTR, STEP_ATTR, NAME_MAX, line, mark } from './v2-skeleton-bits.js';
+/* ⛔`mark` 를 더 이상 안 쓴다 — 이 면의 표지 둘(`boardChrome`·`boardLensBand`)이 이 회차에 내려갔다. */
+import { SKELETON_ATTR, STEP_ATTR, NAME_MAX, line } from './v2-skeleton-bits.js';
 
 /** 이 화면이 쓰는 팩 이름 하나. */
 export const PACK = 'step';
@@ -58,7 +59,7 @@ export function allPairs(people, when) {
  * @param {Record<string,string>} pack loadV2Pack('step') 결과
  * @param {Array<{i:number, j:number, relation:object}>} pairs
  */
-export function boardLensTexts(pack, pairs, boardPack = null) {
+export function boardLensTexts(pack, pairs, boardPack = null, me = 0) {
   if (!pack || typeof pack !== 'object') throw new TypeError('v2-board-lenses: pack is required');
   const pick = (key) => {
     const v = pack[key];
@@ -79,12 +80,28 @@ export function boardLensTexts(pack, pairs, boardPack = null) {
      ⚠️앞 판은 **1위 쌍**이었고, 그 쌍이 **남들끼리**인 날 화면이 「**내가** 주는 쪽」이라고 말했다.
      ⇒ 글자의 주어가 나이므로 쌍도 나여야 한다 · 1위 쌍이 나를 포함하면 **같은 쌍**이다.
      ⛔「둘 다 0 이상」 조건은 여기 없다 — 역할은 순위가 아니다(후보 0 인 날에도 선다). */
-  const mine = myPair(pairs);
+  const mine = myPair(pairs, me);
   const role = roleOf(mine.pair);
   const watch = watchPairs(pairs);
 
+  /* ★★**렌즈의 신호·해석이 섰다**(2026-09-23 · 09장 §2-e · `0295 §2`) — 어느 값에서 밴드를 집는지
+     장이 채웠다(`lensBand`). ⇒ 앞 회차의 표지(`boardLensBand`)가 내려갔다.
+     ⛔**그 렌즈가 안 서면 밴드도 안 선다**(규약 7) — 후보 0 · 차 0 · 주의 쌍 없음. */
+  const ctx = { top, mine, me, watch };
+  const withBand = (row) => {
+    const band = lensBand(row.lens, ctx);
+    if (!band) return row;
+    row.band = band;
+    row.signal = pick(BOARD_SIGNAL[row.lens][band]);
+    row.interp = pick(BOARD_INTERP[row.lens][band]);
+    return row;
+  };
+
   return BOARD_LENSES.map((lens, idx) => {
-    const row = { lens, n: idx + 1, q: pick(Q_BOARD[lens]), body: null, unruled: null, standsNot: null };
+    const row = {
+      lens, n: idx + 1, q: pick(Q_BOARD[lens]), body: null, unruled: null, standsNot: null,
+      band: null, signal: null, interp: null,
+    };
     if (lens === 'pair') {
       /* ★★**후보가 없으면 「없다」를 말한다**(09장 §4 꼬리 · `0286` §1-ⓒ · 감독 승인 문구).
          「주의할 조합」과 **같은 꼴**이다 ⇒ 앞 회차의 임시(`boardRules`)가 내려갔다.
@@ -96,7 +113,7 @@ export function boardLensTexts(pack, pairs, boardPack = null) {
       }
       row.body = pick(BOARD_PAIR);
       row.pair = [top.pair.i, top.pair.j];
-      return row;
+      return withBand(row);
     }
     if (lens === 'role') {
       /* ★**장이 답한 둘**(09장 §4 꼬리): **차가 정확히 0 이면 문장이 서지 않는다** ·
@@ -106,12 +123,13 @@ export function boardLensTexts(pack, pairs, boardPack = null) {
       row.body = pick(BOARD_ROLE[role.role]);
       row.role = role.role;
       row.pair = [mine.pair.i, mine.pair.j];
-      return row;
+      return withBand(row);
     }
-    /* ★「없으면 **「없다」를 말한다**」 — 빈 자리를 말로 채우는 것이 09장 §4 의 규칙이다. */
+    /* ★「없으면 **「없다」를 말한다**」 — 빈 자리를 말로 채우는 것이 09장 §4 의 규칙이다.
+       ⚠️그 날은 밴드가 **안 선다**(§2-e 「주의 쌍 없음」) — 「없다」 한 줄만 남는다. */
     row.body = pick(watch.length ? BOARD_WATCH.yes : BOARD_WATCH.no);
     row.watch = watch.length;
-    return row;
+    return withBand(row);
   });
 }
 
@@ -125,8 +143,10 @@ export function renderV2BoardLenses(person, when) {
   root.className = 'v2-steps v2-steps--board';
   root.setAttribute('data-subject', 'group');           // 주어 격자 — 보드는 여럿
 
-  /* ★면 제목 글자가 컴프·팩에 없다 ⇒ 표지(`boardChrome`). */
-  root.appendChild(mark('boardChrome', 'boardTitle'));
+  /* ★★**보드 머리 글자가 왔다**(2026-09-23 · 09장 §2-e · 컴프 7g 도장 · `0295` 판정정정):
+     `{boardTitle}` =「오늘의 사이」 — ⚠️앞 제안 「오늘의 관계판」은 **무효**가 됐다(디자인 대안 채택).
+     ⇒ 앞 회차의 표지(`boardChrome`)가 내려갔다. */
+  root.appendChild(line('t-h1 v2-board__title', t('v2steps.boardTitle')));
 
   const body = document.createElement('div');
   body.className = 'v2-steps__body';
@@ -167,7 +187,7 @@ export function renderV2BoardLenses(person, when) {
   const go = document.createElement('button');
   go.type = 'button';
   go.className = 'btn btn--primary v2-skeleton__go';
-  go.appendChild(mark('boardChrome', 'start'));      // ⛔7판에 이 버튼 글자가 없다 — 표지를 **남긴다**
+  go.textContent = t('v2steps.boardStart');          // `{start}` =「사이 보기」(09장 §2-e · 7g 도장)
   form.appendChild(go);
   body.appendChild(form);
   body.appendChild(out);
@@ -208,12 +228,12 @@ export function renderV2BoardLenses(person, when) {
         }
         /* ★렌즈 ② 버튼 글자(7g) — ⛔누르는 자리는 아직 없다(보드는 액션 무관 · 글자만 선다). */
         if (row.lens === 'role' && row.body) sec.appendChild(line('t-caption v2-step__role-cta', t('v2steps.boardRoleCta')));
-        /* ★렌즈의 신호·해석은 **밴드 규칙이 없어서** 못 고른다.
-           ⚠️★**후보 0 인 날의 렌즈 ① 에는 아예 안 선다**(09장 §4 꼬리 · 규약 7) ⇒ 표지도 안 단다. */
-        if (!row.pairNone) {
-          sec.appendChild(mark('boardLensBand', 'signal'));
-          sec.appendChild(mark('boardLensBand', 'interp'));
-        }
+        /* ★★**신호·해석이 섰다**(2026-09-23 · 09장 §2-e) — 밴드를 **어느 값에서** 집는지 장이 적었다.
+           ⚠️★**그 렌즈가 안 서면 둘 다 안 선다**(규약 7): 후보 0(렌즈 ①) · 차 0(렌즈 ②) · 주의 쌍 없음(렌즈 ③).
+           ⛔그건 임시가 아니라 **규칙대로 없는 것**이라 표지도 안 단다. */
+        if (row.band) sec.setAttribute('data-band', row.band);
+        if (row.signal) sec.appendChild(line('t-body v2-step__signal', row.signal));
+        if (row.interp) sec.appendChild(line('t-body v2-step__interp', row.interp));
         out.appendChild(sec);
       }
     });

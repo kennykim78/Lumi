@@ -65,6 +65,47 @@ export const BOARD_SIGNAL = Object.freeze({ pair: byBand(28), role: byBand(33), 
 /** 렌즈 × 밴드 → `{interp}`. */
 export const BOARD_INTERP = Object.freeze({ pair: byBand(70), role: byBand(75), watch: byBand(80) });
 
+/**
+ * ★★**렌즈마다의 밴드를 **어느 값에서** 집나**(2026-09-23 · 09장 §2-e · `0295 §2` · 이 장의 빈칸이었다).
+ *
+ * > 렌즈 ① = **1위 쌍 `current` 의 입력 순 앞자리 쪽** · 렌즈 ② = **내가 낀 쌍의 「나 → 상대」 `directional`** ·
+ * > 렌즈 ③ = **주의 쌍의 두 `directional` 중 낮은 쪽**.
+ * > 그 렌즈가 **안 서면**(후보 0 · 차 0 · 주의 쌍 없음) `{signal}`·`{interp}` 도 **안 선다**(규약 7).
+ *
+ * ⚠️★**장이 안 고른 한 자리 — 주의 쌍이 여럿일 때**(⛔지어내지 않고 **읽은 대로 적는다**):
+ *   장은 「주의 쌍」을 **홑으로** 쓴다. 쌍이 둘 이상인 날 어느 쌍인지는 안 적혀 있다.
+ *   ⇒ ★**값으로 읽었다** — 「두 `directional` 중 낮은 쪽」을 **주의 쌍 전체에 걸쳐** 가장 낮은 하나로 본다.
+ *     쌍이 하나면 장의 문장과 **글자 그대로 같고**, 여럿이어도 **어느 쌍을 고르는 판단이 필요 없다**
+ *     (밴드는 **값**에서 나오므로 가장 낮은 값이 정해지면 밴드도 정해진다).
+ *   ⛔다른 읽기(입력 순 첫 쌍 · 렌즈 ① 잣대로 고르기)는 **쌍을 고르는 새 규칙**이라 안 썼다 ⇒ `감독자리:`.
+ *
+ * @param {'pair'|'role'|'watch'} lens
+ * @param {object} ctx `{ top, mine, me, watch }` — 이미 고른 쌍들
+ * @returns {string|null} 밴드 이름 · 그 렌즈가 안 서면 `null`
+ */
+export function lensBand(lens, ctx) {
+  const bandOf = (favor) => (favor && favor.band ? favor.band : null);
+  if (lens === 'pair') {
+    /* A = **입력 순 앞자리**(09장 §4 가 쓰는 그 A) ⇒ `current.a`. */
+    return ctx.top && ctx.top.pair ? bandOf(ctx.top.pair.relation.current.a) : null;
+  }
+  if (lens === 'role') {
+    if (!ctx.mine || !ctx.mine.pair) return null;
+    const d = ctx.mine.pair.relation.directional;
+    /* 「나 → 상대」 — 내가 앞자리면 `aToB`, 뒷자리면 `bToA`. */
+    return bandOf(ctx.mine.pair.i === ctx.me ? d.aToB : d.bToA);
+  }
+  if (!ctx.watch || !ctx.watch.length) return null;
+  /* 「두 `directional` 중 **낮은 쪽**」 — 주의 쌍 전체에 걸쳐 가장 낮은 하나(머리 ⚠️ 참조). */
+  let low = null;
+  for (const p of ctx.watch) {
+    for (const f of [p.relation.directional.aToB, p.relation.directional.bToA]) {
+      if (f && (low === null || f.value < low.value)) low = f;
+    }
+  }
+  return bandOf(low);
+}
+
 /* ══ 09장 §4 순위 규칙 — ⛔값으로 적힌 그대로 옮긴다(난수 0 · 결정론) ═════════ */
 
 /**

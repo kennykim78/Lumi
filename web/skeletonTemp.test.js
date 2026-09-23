@@ -52,9 +52,17 @@ test('K1 ★임시 수 — 늘면 알고 줄면 안다(⛔조용히 안 움직�
        report 하나(`reportChrome` — 머리는 `{r_head}` 였다) · board 둘(`boardTarget`·`boardNames`).
      ★**남은 다섯은 「글자가 없는 것」이 아니다**: 문(입구 컴프 0) · 리포트 미지 셋·빈 섹션(규칙 몫) ·
        보드 제목·시작(7판에 그 칸 없음) · 렌즈 밴드(어느 값인지 장에 없음). ⇒ ⛔컴프에 없는 칸은 **남긴다**. */
-  assert.equal(tempCount(), 5, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
-  assert.deepEqual([...tempCountByFace().entries()],
-    [['door', 1], ['report', 2], ['board', 2]]);
+  /* ★★★5 → **2**(2026-09-23 · `0295` §2 + 판정정정): 셋이 내려갔다 —
+       `boardChrome`(09장 §2-e 머리 글자 「오늘의 사이」·「사이 보기」) ·
+       `boardLensBand`(§2-e 가 **어느 값에서** 밴드를 집는지 적었다) ·
+       `reportEmpty`(⚠️**약속대로가 아니라 규칙 위반이라** — 09장 §2-d 는 처음부터 「섹션째 없다」였다).
+     ★**남은 둘은 성질이 다르다**: `doorLabels` = 입구 컴프 0(감독이 그리면 내려간다) ·
+       `reportPrecision` = 09장이 미지 다섯을 **트레이스 필드로** 안 적었다(규칙 몫).
+     ⇒ ★**감독 예상(`0295 §4`)이 「5 → 2」였고 같다.** */
+  assert.equal(tempCount(), 2, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
+  assert.deepEqual([...tempCountByFace().entries()], [['door', 1], ['report', 1]]);
+  /* ★★**보드 면도 임시가 0 이 됐다** — 남은 둘은 문과 리포트뿐이다. */
+  assert.equal(tempCountByFace().has('board'), false, '★보드 면에 임시가 남았다');
   /* ★★**today·couple 면에 임시가 0 이다** — 그 면들은 글자가 다 왔다(7판 7b~7f). */
   for (const face of ['today', 'couple']) {
     assert.equal(tempCountByFace().has(face), false, `★${face} 면에 임시가 남았다 — 7판이 덮은 칸이다`);
