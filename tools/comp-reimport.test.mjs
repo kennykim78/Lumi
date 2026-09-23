@@ -40,7 +40,14 @@ const run = (...args) => spawnSync(process.execPath, [TOOL, ...args],
 test('R0 ★테스트 실행은 정본 로그를 안 건드린다(자식이 부모 로그를 덮던 자리)', { skip: MISSING }, () => {
   const canonLog = join(ROOT, '_workspace', 'comp-reimport-last.log');
   const before = existsSync(canonLog) ? statSync(canonLog).mtimeMs : null;
-  run();                                   // 어떤 경로든 한 번 돌린다(로그를 남긴다)
+  /* ⚠️★★**`--dry` 다**(2026-09-23 · `0291` 실측 · ⛔이 줄이 정본을 갈아 끼우고 있었다):
+     인자 없이 돌리면 이 도구는 **자동 탐색 + 진짜 교체**를 한다 — `_comp-import/` 에 정본보다
+     새 `.dc.html` 이 하나라도 있으면(이 회차의 `live-Lumi-v2.turn7.dc.html` 처럼) 그것을
+     ★**기본 정본(`live-Yeona-Redesign.dc.html`)에 앉힌다.** 실물: `npm test` 한 번에 Yeona 정본이
+     v2 내용으로 바뀌고 시험 **28~30 개가 빨개졌다**(재현: 그 파일을 최신으로 두고 `npm test`).
+     ⇒ 이 시험이 묻는 것은 **「자식이 부모의 로그를 덮나」**뿐이다 — 교체는 **필요 없다**.
+     ★`--dry` 도 로그를 쓴다(그래서 이 시험의 주장은 **그대로 선다** · 아래 단언이 그것을 든다). */
+  run('--dry');                            // 어떤 경로든 한 번 돌린다(로그를 남긴다 · ⛔교체는 안 한다)
   assert.ok(existsSync(TEST_LOG), '테스트 전용 로그가 안 생겼다 — 경로 갈아끼우기가 안 먹었다');
   const after = existsSync(canonLog) ? statSync(canonLog).mtimeMs : null;
   assert.equal(after, before, '★정본 로그가 움직였다 — 자식이 부모의 원자료를 덮는 그 결함이다');
