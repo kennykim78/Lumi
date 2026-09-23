@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { judgeToday } from '../engine/judge.js';
 import { pairDeckId } from '../engine/tarot2/spread.js';
+/* ★레코드의 도장 — ⛔시험이 해시를 **베끼지 않는다**(같은 자리에서 다시 부른다). */
+import { stampOf } from './selfStamp.js';
 import {
   readAction, setPicksOnce, setScene, actionKey, sweep, FACES, KEY_PREFIX, _resetMemory,
 } from './actionStore.js';
@@ -162,6 +164,47 @@ test('A9 ★★첫 선택 고정이 **쌍마다** 선다 — 그리고 청소가
     store2.map.set(actionKey('couple', '2026-09-22', ab), '{"picks":{"cards":[3,4]}}');
     assert.equal(sweep('2026-09-22'), 1, '★어제의 쌍 키가 청소에서 빠졌다');
     assert.equal(store2.map.has(actionKey('couple', '2026-09-22', ab)), true, '★오늘의 쌍 키를 지웠다');
+  });
+});
+
+test('A10 ★★(104) 옛 「나」를 잊는다 — 나를 바꾸면 그날 고름이 **다시 선다** · 같은 값이면 **안 지운다**', () => {
+  /* ★★`OPEN-1 §10` 의 되열림 신호는 「`S9` 가 운다」였고, 그 자리(`planStore`)에서 울렸다.
+     여기는 **같은 병의 다른 자리**(`picks`)다 — 키 꼴은 **그대로**이고 무효화는 **레코드의 도장**이 한다. */
+  const A = stampOf({ birth: '1990-05-17', hour: 10 });
+  const B = stampOf({ birth: '1993-11-02', hour: 14 });
+  assert.notEqual(A, B, '★두 사람 도장이 같다 — 이 잠금이 공허해진다');
+  const store = fakeStorage();
+  withStorage(store, () => {
+    const first = setPicksOnce('today', '2026-09-23', { now: 3 }, null, A);
+    assert.equal(first.kept, false);
+    /* ⓐ ★**같은 값 재저장** — 도장이 같으니 **안 지워진다**(첫 선택 고정을 지킨다). */
+    const same = setPicksOnce('today', '2026-09-23', { now: 9 }, null, stampOf({ birth: '1990-05-17', hour: 10 }));
+    assert.equal(same.kept, true, '★같은 사람인데 고름이 날아갔다');
+    assert.deepEqual(readAction('today', '2026-09-23', null, A).picks, { now: 3 });
+    /* ⓑ ★**나를 바꿨다** — 옛 사람의 고름은 **안 나온다**(자리째 비고 다시 고를 수 있다). */
+    assert.equal(readAction('today', '2026-09-23', null, B).picks, null, '★옛 「나」의 카드가 남았다 — (104)');
+    const again = setPicksOnce('today', '2026-09-23', { now: 7 }, null, B);
+    assert.equal(again.kept, false, '★새 사람인데 첫 선택이 이미 있다고 한다');
+    assert.deepEqual(readAction('today', '2026-09-23', null, B).picks, { now: 7 });
+    /* ⓒ ★키 꼴은 **그대로**다 — 사람마다 자리가 생긴 것이 아니다(`0271`). */
+    assert.equal(store.map.size, 1, `★키가 ${store.map.size} 개 — 꼴이 바뀌었다`);
+    assert.ok(store.map.has('lumi:action:today:2026-09-23'));
+  });
+});
+
+test('A11 ★상대만 바꾸면 **오늘 면 키는 안 건드린다** — 도장은 「나」만 본다', () => {
+  const ME = stampOf({ birth: '1990-05-17', hour: 10 });
+  const ab = pairDeckId('p:1990-05-17', 'p:1985-12-24');
+  const ac = pairDeckId('p:1990-05-17', 'p:1993-11-02');
+  const store = fakeStorage();
+  withStorage(store, () => {
+    setPicksOnce('today', '2026-09-23', { now: 3 }, null, ME);
+    setPicksOnce('couple', '2026-09-23', { cards: [1, 2] }, ab, ME);
+    /* 상대를 바꿔 다른 쌍을 연다 — ★내 도장은 그대로다. */
+    setPicksOnce('couple', '2026-09-23', { cards: [7, 8] }, ac, ME);
+    assert.deepEqual(readAction('today', '2026-09-23', null, ME).picks, { now: 3 }, '★상대를 바꿨는데 오늘 카드가 날아갔다');
+    assert.deepEqual(readAction('couple', '2026-09-23', ab, ME).picks, { cards: [1, 2] }, '★앞 쌍의 카드가 날아갔다');
+    assert.equal(store.map.size, 3, '★자리 셋(오늘 · 쌍 둘)이 아니다');
   });
 });
 

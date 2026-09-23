@@ -5,10 +5,10 @@
 // ★이 면은 **걸음이 없다**(09장 §2-b·§2-d): 걸음 0 · 액션 0 · 도구 0.
 //   층을 **차례대로** 펼치는 자리만 있다 ⇒ 하네스가 셀 「걸음」도 없다(완주 표에서 면이 다르다).
 //
-// ⚠️★★**리포트는 재렌더다**(15장 §0 v2 · 09장 §2-d 꼬리) — 슬롯들은 **저장된 트레이스**를 읽어야 한다.
-//   그런데 v2 에는 트레이스를 **저장하는 자리가 아직 없다**(planStore·actionStore 는 그 날의 고름만 든다).
-//   ⇒ 이 뼈대는 **지금 계산한 트레이스**를 편다. 그건 「재렌더」가 아니므로 **표지를 단다**(reportStored).
-//   ⛔저장 자리를 여기서 지어내지 않는다 — 15장 자리다.
+// ★★**리포트는 재렌더다**(15장 §0 v2 · 09장 §2-d 꼬리) — 슬롯들이 **저장된 트레이스**를 읽는다.
+//   ⇒ 2026-09-23(0290 §2-①)에 그 자리가 섰다: web/v2ReportPin.js 가 여는 순간 답을 얼리고,
+//     다시 열면 **엔진을 안 부르고** 그 트레이스를 다시 그린다(reportStored 표지가 내려갔다).
+//   ★핀 줄의 자리표시(엔진 판·저장 시각)는 **레코드에서** 온다 — 지금 값을 넣으면 그건 핀이 아니다.
 //
 // ⚠️★이 파일 주석에 backtick 을 안 쓴다 — qa-gate 의 screen literal 검사가
 //   backtick 을 문자열 구분자로 읽어서 주석 속 한글을 노출 리터럴로 센다.
@@ -18,6 +18,7 @@ import { loadV2Pack } from '../v2Pack.js';
 import { judgeToday } from '../../engine/judge.js';
 import { reportSections, fillOrMark, R_INPUT, R_FLOW } from '../v2ReportKeys.js';
 import { pillarName, dayStemName, PACK as GANJI_PACK } from '../v2Ganji.js';
+import { openReport } from '../v2ReportPin.js';
 import { SKELETON_ATTR, line, mark } from './v2-skeleton-bits.js';
 
 /** 이 화면이 쓰는 팩 이름 하나. */
@@ -37,7 +38,7 @@ export { SKELETON_ATTR };
  * @param {Record<string,string>} pack loadV2Pack('report') 결과
  * @param {object} trace 11장 트레이스
  */
-export function reportTexts(pack, trace, ganjiPack = null, elementLabel = undefined) {
+export function reportTexts(pack, trace, ganjiPack = null, elementLabel = undefined, pin = null) {
   if (!pack || typeof pack !== 'object') throw new TypeError('v2-report-sections: pack is required');
   const pick = (key) => {
     const v = pack[key];
@@ -78,7 +79,13 @@ export function reportTexts(pack, trace, ganjiPack = null, elementLabel = undefi
     return {};
   };
 
-  return reportSections(trace).map((s) => {
+  /* ★★핀 줄의 자리표시는 **레코드에서** 온다(15장 §0-1 ①) — ⛔지금 값을 넣으면 핀이 아니다. */
+  if (pin) {
+    values.engineVersion = pin.engineVersion || undefined;
+    values.savedAt = pin.savedAt || undefined;
+  }
+
+  return reportSections(trace, pin).map((s) => {
     const keys = s.keys || (s.key ? [s.key] : []);
     return {
       id: s.id,
@@ -129,10 +136,16 @@ export function renderV2ReportSections(person, when) {
 
   Promise.all([loadV2Pack(PACK), loadV2Pack(GANJI_PACK)]).then(([pack, ganjiPack]) => {
     if (!pack || !ganjiPack) { body.appendChild(mark('reportChrome', 'packMissing')); return; }
-    const trace = judgeToday({ birth: person.birth, hour: person.hour, when }, {});
-    trace.when = when;
+    /* ★★**핀**(15장 §0-1 · `0290` §2-①) — 있으면 **그 트레이스를 다시 그리고**(엔진 호출 0),
+       없으면 **한 번 계산해서 박는다**. ⛔이 화면은 판단을 안 만든다 — 얼린 답을 편다.
+       ⚠️저장이 실패해도(용량·차단) **화면은 선다** — 그 사실을 속성으로 든다(⛔말없이 넘어가지 않는다). */
+    const opened = openReport({ birth: person.birth, hour: person.hour }, when, {
+      judge: judgeToday, packs: { report: pack, ganji: ganjiPack }, savedAt: when,
+    });
+    if (!opened.saved) root.setAttribute('data-pin-unsaved', opened.reason || '1');
+    root.setAttribute('data-pin', opened.fresh ? 'fresh' : 'stored');
 
-    for (const s of reportTexts(pack, trace, ganjiPack)) {
+    for (const s of reportTexts(pack, opened.trace, ganjiPack, undefined, opened.pin)) {
       const sec = document.createElement('div');
       sec.className = `v2-report__section v2-report__section--${s.id}`;
       sec.setAttribute(SECTION_ATTR, s.id);
@@ -152,8 +165,6 @@ export function renderV2ReportSections(person, when) {
       body.appendChild(sec);
     }
 
-    /* ★이 판이 **저장된 것을 읽은 게 아니다** — 리포트의 성질(재렌더)이 아직 안 섰다. */
-    body.appendChild(mark('reportStored', 'r_pin'));
   });
 
   return root;

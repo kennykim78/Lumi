@@ -23,6 +23,7 @@
  */
 import { dayIndex } from '../engine/element.js';
 import { planFor } from '../engine/plan.js';
+import { stampOf, isMine, STAMP_FIELD } from './selfStamp.js';
 
 /** 키 앞자리 — `lumi:plan:<face>:<date>`(10장 §7-2). */
 export const KEY_PREFIX = 'lumi:plan';
@@ -106,9 +107,12 @@ function readRaw(key) {
   if (raw == null) return null;
   try {
     const v = JSON.parse(raw);
+    /* ★레코드 = `{self, plan}`(위 `writeRaw`) — 도장이 없으면 **(104) 시절의 레코드**다. */
+    if (!v || typeof v !== 'object') return null;
+    const plan = v.plan;
     /* ★꼴이 10장 §7-1 이 아니면 **없는 것으로 친다** — 반쪽 값을 화면에 올리지 않는다. */
-    if (!v || !v.instrument || typeof v.instrument.id !== 'string' || !v.instrument.why) return null;
-    return v;
+    if (!plan || !plan.instrument || typeof plan.instrument.id !== 'string' || !plan.instrument.why) return null;
+    return { [STAMP_FIELD]: v[STAMP_FIELD], plan };
   } catch {
     return null;
   }
@@ -116,8 +120,10 @@ function readRaw(key) {
 
 /* ★`setItem` 자리에 **키 함수를 그대로** 둔다 — `web/storageKeys.test.js` 가 이 자리를 읽는다.
    ⛔변수로 받아 넘기면 그 자가 「값을 못 읽은 자리」로 세고, 그건 눈감기의 시작이다. */
-function writeRaw(face, when, plan) {
-  const raw = JSON.stringify(plan);
+function writeRaw(face, when, plan, self) {
+  /* ★★**레코드는 「도장 + 계획」이다**(2026-09-23 · `0290` §2-② · (104)) — 돌려주는 값은 **계획뿐**이다.
+     ⛔계획 객체 안에 도장을 섞지 않는다: 그러면 「저장을 비우고 다시 계산해도 바이트 동일」이 깨진다. */
+  const raw = JSON.stringify({ [STAMP_FIELD]: self, plan });
   const store = safeStorage();
   if (store) {
     try { store.setItem(planKey(face, when), raw); return; } catch { /* 용량 초과 등 → 폴백 */ }
@@ -138,11 +144,24 @@ function writeRaw(face, when, plan) {
 export function readPlan(person, when, face = 'today') {
   const key = planKey(face, when);
   sweep(when);                                   // ★열 때 청소(§3) — 읽기 경로에 붙는다
+  /* ★★**(104) — 옛 「나」를 잊는다**(2026-09-23 · `0290` §2-② · `OPEN-1 §10`):
+     이 레코드가 **지금 입력에서 나온 것**인가를 **도장**으로 묻는다. 다르면 버리고 다시 고른다.
+     ⛔키 꼴은 안 바꿨다 · ⛔시계도 안 읽는다 — **열 때** 알아챈다(`web/selfStamp.js` 머리).
+     ★같은 사람을 다시 저장해도 도장이 같아 **안 지워진다**(비교는 값이다). */
+  const stamp = stampOf(person);
   const cached = readRaw(key);
-  if (cached) return cached;
+  if (cached && isMine(cached, stamp)) return cached.plan;
+  if (cached) forget(key);                       // 옛 입력의 계획 — ★남기지 않는다(입력과 안 맞는 출력)
   const plan = planFor(person, when);
-  writeRaw(face, when, plan);
+  writeRaw(face, when, plan, stamp);
   return plan;
+}
+
+/** 한 자리를 지운다 — 저장소와 폴백 **둘 다**(한쪽만 지우면 다음 읽기가 되살린다). */
+function forget(key) {
+  const store = safeStorage();
+  if (store) { try { store.removeItem(key); } catch { /* 막혔으면 폴백만 지운다 */ } }
+  _memory.delete(key);
 }
 
 /** ⛔시험·데이터 삭제용 — in-memory 폴백을 비운다(저장소는 안 건드린다). */

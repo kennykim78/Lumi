@@ -86,7 +86,7 @@ export const R_PIN = Object.freeze({ pinned: 'report.r_pin.1', legacy: 'report.r
  * @param {object} trace 11장 트레이스
  * @returns {Array<{id:string, key:string|null, keys?:string[], why?:string}>}
  */
-export function reportSections(trace) {
+export function reportSections(trace, pin = null) {
   const hasHour = Boolean(trace.calendar.pillars.hour);
   const yong = trace.judgment.yongshin;
   const favor = trace.today.favor;
@@ -121,7 +121,10 @@ export function reportSections(trace) {
       why: 'no tarot: the confluence has no second half (09 §2-d)' },
     { id: 'relation', key: null, why: 'solo report (09 §2-d: pair only)' },
     { id: 'precision', key: null, keys: precision },
-    { id: 'pin', key: null, why: 'nothing saved yet' },
+    /* ★★**핀 줄이 섰다**(2026-09-23 · `0290` §2-① · 15장 §0-1):
+         핀이 있으면 「그때의 계산 그대로」 · 그 레코드에 **엔진 판이 없으면** 옛 갈래(④) ·
+         핀이 아예 없으면 **섹션째 없다**(⛔「저장했다」를 지어내지 않는다 · 규약 7). */
+    { id: 'pin', key: pin ? (pin.engineVersion ? R_PIN.pinned : R_PIN.legacy) : null, why: 'nothing saved yet' },
   ];
 }
 

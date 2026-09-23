@@ -22,6 +22,7 @@
  * 실행: node tools/measure/0282-faces-walk.mjs
  */
 import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -43,7 +44,7 @@ const MIME = {
  * 캡처가 앉는 자리 — ★**회차마다 옮긴다**(앞 회차 판을 덮으면 대조군이 사라진다).
  * ⚠️`0284` 회차 판은 `_workspace/0284/screens/` 에 그대로 있다.
  */
-export const CAPTURE_DIR = '_workspace/0288/screens';
+export const CAPTURE_DIR = '_workspace/0290/screens';
 
 /** ★표본 입력은 **고정**이다(⛔무작위 0) — 같은 입력이면 같은 경로다(결정론). */
 export const SELF = Object.freeze({ birth: '1990-05-17', hour: 10, when: '2026-01-02' });
@@ -268,36 +269,79 @@ const FACES = Object.freeze([
   })),
 ]);
 
-export async function facesWalk() {
+/**
+ * ★**화면 글자 전부의 지문** — 흔들림을 재는 값(`0290` §2-③).
+ *
+ * ⛔픽셀이 아니라 **글자**다(픽셀은 폰트·렌더로 흔들리고, 우리가 묻는 것은 **답이 같은가**다).
+ * ⚠️★**표지(`[{slot}]`)도 센다** — 그것도 화면에 뜨는 글자이고, 표지가 흔들리면 그것도 흔들림이다.
+ */
+async function glyphHash(page) {
+  const text = await page.evaluate(() => {
+    const out = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const el = n.parentElement;
+      if (!el || (!el.offsetParent && el.tagName !== 'BODY')) continue;   // 안 보이는 것은 안 센다
+      const s = String(n.nodeValue || '').trim();
+      if (s) out.push(s);
+    }
+    /* ⚠️★구분자를 **escape 로 타이핑하지 않는다** — 편집기가 그것을 **진짜 바이트**로 굳힌다
+       (`0220-ctrlchar` `K1` 이 이 줄을 **네 번째**로 물었다). ⇒ 코드로 **짓는다**. */
+    return out.join(String.fromCharCode(1));
+  });
+  return createHash('sha256').update(text).digest('hex');
+}
+
+/** 한 판 — 온보딩부터 끝 화면까지(⛔앞 판의 상태를 물려받지 않는다: 새 컨텍스트). */
+async function onePass(browser, f, { capture }) {
+  const ctx = await browser.newContext({ viewport: VIEWPORT, locale: 'ko-KR' });
+  const page = await ctx.newPage();
+  try {
+    await passOnboarding(page);
+    const out = await f.walk(page);
+    /* ★끝 화면에서 **빈 값**을 센다 — 걸어간 뒤의 상태가 사용자가 보는 상태다. */
+    out.unfilled = await unfilledCount(page);
+    out.glyph = await glyphHash(page);
+    if (capture) {
+      /* ★캡처 — **끝 화면 한 장**(`0284` §4-⑤ · 무추적). 리포트는 길어서 전체를 찍는다. */
+      const dir = join(ROOT, CAPTURE_DIR);
+      mkdirSync(dir, { recursive: true });
+      /* ★표본마다 **다른 파일 이름** — 같은 이름에 덮어쓰면 가장자리 판이 사라진다. */
+      const SLUG = { '후보 0': '-pairnone', '1위가 곧 내 쌍': '-role', '남의 쌍이 1위': '-role-not-me' };
+      const slug = f.path ? '-path' : (f.sample ? SLUG[f.sample] : '');
+      await page.screenshot({ path: join(dir, `${f.face}${slug}.png`), fullPage: f.face === 'report' });
+    }
+    return out;
+  } catch (e) {
+    return { reached: -1, total: 0, stop: `던졌다 — ${String(e.message).split('\n')[0].slice(0, 80)}`, unfilled: [], glyph: null };
+  } finally {
+    await ctx.close();
+  }
+}
+
+/**
+ * ★★**면마다 `PASSES` 판**(2026-09-23 · `0290` §2-③ — 「`N회 동일`」).
+ *
+ * ⚠️★**앞 회차까지 이 표는 한 판씩이었다** — 그래서 「못 본 것」에 **흔들림**을 계속 적어 왔다.
+ *   ⇒ 이제 판마다 **화면 글자 지문**을 재고 **다른 판 수**를 `흔들림` 열로 든다.
+ *   ⛔멈춤과 **따로** 센다: 끝까지 갔는데 판마다 다른 글자가 나오면 그건 **다른 결함**이다.
+ * ⚠️**고정한 것**: 날(표본) · 뷰포트 · 로케일 · 서버 · **판마다 새 컨텍스트**(저장소 0).
+ *   ⛔**고정 못 한 것**: 프로세스·시각(같은 세션 안) — 그래서 이 수는 「이 창 안에서」만 참이다.
+ */
+export const PASSES = 3;
+
+export async function facesWalk(passes = PASSES) {
   const { chromium } = await import('playwright');
   const server = await serve();
   const browser = await chromium.launch();
   const rows = [];
   try {
     for (const f of FACES) {
-      const ctx = await browser.newContext({ viewport: VIEWPORT, locale: 'ko-KR' });
-      const page = await ctx.newPage();
-      let out;
-      try {
-        await passOnboarding(page);
-        out = await f.walk(page);
-        /* ★끝 화면에서 **빈 값**을 센다 — 걸어간 뒤의 상태가 사용자가 보는 상태다. */
-        out.unfilled = await unfilledCount(page);
-        /* ★캡처 — **끝 화면 한 장**(`0284` §4-⑤ · 무추적). 리포트는 길어서 전체를 찍는다. */
-        const dir = join(ROOT, CAPTURE_DIR);
-        mkdirSync(dir, { recursive: true });
-        /* ★표본마다 **다른 파일 이름** — 같은 이름에 덮어쓰면 가장자리 판이 사라진다. */
-        const SLUG = { '후보 0': '-pairnone', '1위가 곧 내 쌍': '-role', '남의 쌍이 1위': '-role-not-me' };
-        const slug = f.path ? '-path' : (f.sample ? SLUG[f.sample] : '');
-        await page.screenshot({
-          path: join(dir, `${f.face}${slug}.png`),
-          fullPage: f.face === 'report',
-        });
-      } catch (e) {
-        out = { reached: -1, total: 0, stop: `던졌다 — ${String(e.message).split('\n')[0].slice(0, 80)}` };
-      }
-      await ctx.close();
-      rows.push({ ...f, unfilled: [], ...out });
+      const runs = [];
+      for (let i = 0; i < passes; i += 1) runs.push(await onePass(browser, f, { capture: i === 0 }));
+      const glyphs = runs.map((r) => r.glyph);
+      const shake = new Set(glyphs).size - 1;            // 0 = 판마다 같은 글자
+      rows.push({ ...f, unfilled: [], ...runs[0], passes, shake, glyphs });
     }
   } finally {
     await browser.close();
@@ -313,8 +357,8 @@ if (isMain(import.meta.url)) {
   console.log('');
   console.log('  === 완주 표(면) — 문 뒤 `#/v2/*` · 뼈대는 선 만큼 ===');
   console.log('');
-  console.log('  | 면 | 끝은 무엇인가 | 닿은 곳 | 끝까지 | 빈 값 | 임시 | 적을 것 |');
-  console.log('  |---|---|---|---|---|---|---|');
+  console.log(`  | 면 | 끝은 무엇인가 | 닿은 곳 | 끝까지 | 빈 값 | 흔들림(${PASSES}판) | 임시 | 적을 것 |`);
+  console.log('  |---|---|---|---|---|---|---|---|');
   for (const r of rows) {
     const mark = r.stop === null ? (r.partial ? '◐' : '✅') : '⛔';
     const kinds = [...new Set(r.unfilled)];
@@ -322,12 +366,18 @@ if (isMain(import.meta.url)) {
     const temp = (r.path || r.sample) ? '↑' : String(temps.get(r.face) || 0);
     console.log(`  | ${r.face}${r.path ? ` · ${r.path}` : ''}${r.sample ? ` · ${r.sample}` : ''} | ${r.what} | ${r.reached} / ${r.total} | ${mark} | `
       + `${r.unfilled.length}${kinds.length ? ` (${kinds.join(' ')})` : ''} | `
+      + `${r.shake === 0 ? '0' : `⛔${r.shake}`} | `
       + `${temp} | ${r.stop || r.note || '—'} |`);
   }
   const unfilled = rows.reduce((n, r) => n + r.unfilled.length, 0);
+  const shaky = rows.filter((r) => r.shake !== 0);
   console.log('');
   console.log(`  멈춤 **${rows.length - done} / ${rows.length}** · 빈 값 합 **${unfilled}** · `
+    + `★**흔들림 ${shaky.length} / ${rows.length}**(${PASSES} 판) · `
     + `임시 합 **${[...temps.values()].reduce((a, b) => a + b, 0)}**`);
+  for (const r of shaky) {
+    console.log(`     ⛔${r.face}${r.sample ? ` · ${r.sample}` : ''} — 판마다 글자가 다르다: ${r.glyphs.map((g) => (g || '던짐').slice(0, 8)).join(' · ')}`);
+  }
   console.log('  ★「빈 값」 = 노출 글자 중 **표지 밖** `{…}` 개수 — ⛔`[{slot}]` 표지는 **말하는 자리**라 안 센다.');
   console.log('');
   console.log('  ★「상대 보기」는 **면이 아니라 궁합의 경로**다(09장 §2-b · `0284` §1-ⓑ) — 임시는 `couple` 이 센다(↑).');
@@ -335,7 +385,9 @@ if (isMain(import.meta.url)) {
   console.log('  ◐ 오늘 면은 여기서 **첫 화면까지만** 본다 — 도구 넷 × 걸음 ①~④ 는 `0282-browser-walk` 가 본다.');
   console.log('  ⚠️저장소 주입 0 — 생일 **타이핑** · 생시 **고르기** · 버튼 **클릭**뿐이다.');
   console.log('  ⚠️대신 해 준 것: **시계 고정**(표본의 날) · 전송은 로컬 서버. ⛔앱 상태는 안 건드렸다.');
-  console.log('  ⚠️안 본 것: **흔들림**(한 판씩만 걷는다) · CSS 픽셀.');
+  console.log(`  ★흔들림 = **${PASSES} 판의 화면 글자 지문이 몇 갈래인가 − 1**(0 이라야 한다) — ⛔멈춤과 **따로** 센다.`);
+  console.log('  ⚠️고정한 것: 날 · 뷰포트 · 로케일 · 판마다 **새 컨텍스트**(저장소 0). ⛔못 고친 것: 프로세스·시각(같은 세션).');
+  console.log('  ⚠️안 본 것: CSS 픽셀 · 다른 날(창 밖).');
   console.log(`  캡처: \`${CAPTURE_DIR}/<면>.png\`(끝 화면 한 장 · 리포트는 전체 · 무추적 · 보드는 **표본 넷**).`);
   process.exit(rows.every((r) => r.stop === null) ? 0 : 1);
 }

@@ -45,9 +45,11 @@ test('K1 ★임시 수 — 늘면 알고 줄면 안다(⛔조용히 안 움직�
        `couplePicksStore`(10장 §3 궁합 키에 쌍) · `coupleScore`(09장 §2 48행 = A 의 favor) ·
        `boardRules`(09장 §4 후보 0 문구) · `reportFills`(04장 간지 표기 · §1-ⓑ).
      ★감독 예상이 **17** 이었고 같다. */
-  assert.equal(tempCount(), 17, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
+  /* ★★17 → **16**(2026-09-23 · `0290` §2-①): `reportStored` 가 **적어 둔 조건 그대로** 내려갔다 —
+     15장 §0 의 저장(트레이스 핀)이 섰고 `{r_pin}` 두 갈래가 실제로 갈린다. ⛔면이 줄지는 않았다. */
+  assert.equal(tempCount(), 16, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
   assert.deepEqual([...tempCountByFace().entries()],
-    [['today', 3], ['couple', 5], ['door', 1], ['report', 4], ['board', 4]]);
+    [['today', 3], ['couple', 5], ['door', 1], ['report', 3], ['board', 4]]);
   /* ⛔「그 사람」은 면이 아니다(`0284` §1-ⓑ) — 면으로 다시 세면 여기가 운다. */
   assert.equal(tempCountByFace().has('curious'), false,
     '★`curious` 가 면으로 돌아왔다 — 09장 §2-b 는 그것을 **궁합의 경로**로 적었다');

@@ -13,6 +13,8 @@ import assert from 'node:assert/strict';
 import { planFor } from '../engine/plan.js';
 import { board } from '../tools/measure/0259-plan-fixture.mjs';
 import { readPlan, planKey, sweep, FACES, KEY_PREFIX, _resetMemory } from './planStore.js';
+/* ★레코드의 도장 — ⛔시험이 해시를 **베끼지 않는다**(같은 자리에서 다시 부른다). */
+import { stampOf } from './selfStamp.js';
 
 /** 가짜 `localStorage` — `length`/`key(i)` 까지 흉내 낸다(청소가 그걸 쓴다). */
 function fakeStorage() {
@@ -90,7 +92,11 @@ test('S3 second read comes from storage, not a recompute', () => {
     assert.ok(store.map.has(key), 'nothing was written to storage');
     /* ★저장된 값을 **손으로 바꿔** 두면, 다음 읽기가 그것을 돌려줘야 저장 경유가 증명된다.
        ⛔제품이 이러면 안 된다는 뜻이 아니라, **경로를 드러내는** 시험이다. */
-    store.map.set(key, JSON.stringify({ instrument: { id: 'crystal', why: { candidates: [], rule: 'x', picked: 'crystal' } } }));
+    /* ★레코드 꼴이 `{self, plan}` 이 됐다(2026-09-23 · `0290` §2-② · (104)) — 도장이 맞아야 읽힌다. */
+    store.map.set(key, JSON.stringify({
+      self: stampOf(PERSON),
+      plan: { instrument: { id: 'crystal', why: { candidates: [], rule: 'x', picked: 'crystal' } } },
+    }));
     assert.equal(readPlan(PERSON, when).instrument.id, 'crystal', 'the second read recomputed instead of reading storage');
   });
 });
@@ -165,12 +171,12 @@ test('S8 faces are kept apart — the same day on two faces uses two keys', () =
   });
 });
 
-test('S9 ★the key carries no person — a changed self serves the old plan for the rest of the day', () => {
-  /* ★★**이건 결함 신고가 아니라 「장의 꼴이 낳는 결과」를 눈에 보이게 박아 두는 것이다.**
-     키 `lumi:plan:<face>:<date>` 에 사람이 없다(10장 §7-2 · §3 `picks` 도 같다).
-     ⇒ 기기에서 **「나」의 생일이 바뀌면**(설정 편집) 그날 남은 시간 동안 **옛 사람의 `plan`** 이 나온다.
-     ⛔지금 고치지 않는다 — 키 꼴은 **감독의 장**이다. `0270` 보고에 올린다.
-     ★안 적으면 다음 사람이 「저장이 답을 안 바꾼다」(S2)를 **사람이 바뀌어도** 참이라고 읽는다. */
+test('S9 ★★(104) 닫힘 — 「나」가 바뀌면 그날의 `plan` 이 **새 사람 기준**으로 다시 선다(`0290` §2-②)', () => {
+  /* ★★**이 줄은 앞 판에 「부채를 눈에 보이게 박아 둔」 자리였다** — 키에 사람이 없어서
+     「나」를 바꿔도 **옛 사람의 계획**이 그날 내내 나왔다(`OPEN-1 §10` · 되열림 신호 = 「`S9` 가 운다」).
+     ⇒ 2026-09-23 에 **울렸고**, 이제 **뒤집어** 든다: 키 꼴은 **그대로**이고(감독의 장 · `0271`)
+     무효화는 **레코드의 도장**이 한다(`web/selfStamp.js`).
+     ⛔주장을 지운 게 아니다 — 「사람이 바뀌면 답도 바뀐다」를 **같은 자리에서** 잠근다. */
   const store = fakeStorage();
   withStorage(store, () => {
     const when = '2026-03-01';
@@ -179,8 +185,28 @@ test('S9 ★the key carries no person — a changed self serves the old plan for
     assert.notEqual(JSON.stringify(planFor(a, when)), JSON.stringify(planFor(b, when)),
       'the two people must differ for this lock to mean anything');
     const first = JSON.stringify(readPlan(a, when));
+    /* ⓐ 「나」가 바뀌었다 — ★**새 사람의 계획**이어야 한다(⛔옛 계획이 남지 않는다). */
     const afterSelfChanged = JSON.stringify(readPlan(b, when));
-    assert.equal(afterSelfChanged, first,
-      'the key now distinguishes people — 10 §7-2 key shape changed, so re-read this lock and the chapter');
+    assert.notEqual(afterSelfChanged, first, '★「나」를 바꿨는데 옛 사람의 계획이 나온다 — (104) 가 안 닫혔다');
+    assert.equal(afterSelfChanged, JSON.stringify(planFor(b, when)), '★새 사람의 계획이 아니다');
+    /* ⓑ ★**같은 사람을 다시 읽어도 안 흔들린다** — 비교는 **값**이다(객체가 아니다). */
+    assert.equal(JSON.stringify(readPlan({ ...b }, when)), afterSelfChanged, '★같은 값인데 다시 골랐다');
+    /* ⓒ ★키 꼴은 **그대로**다 — 무효화로 닫았지 주소를 바꾼 것이 아니다(`0271`). */
+    assert.equal(planKey('today', when), `lumi:plan:today:${when}`);
+    assert.equal(store.map.size, 1, `★키가 ${store.map.size} 개 — 사람마다 자리가 생겼다면 꼴이 바뀐 것이다`);
+  });
+});
+
+test('S10 ★도장이 없는 옛 레코드는 **남의 것으로 친다** — ⛔「아마 내 것」으로 안 넘긴다(제3조)', () => {
+  const store = fakeStorage();
+  withStorage(store, () => {
+    const when = '2026-03-02';
+    const key = planKey('today', when);
+    /* (104) 시절의 꼴 — 도장이 없다(계획만 통째로 들어 있었다). */
+    store.map.set(key, JSON.stringify({ instrument: { id: 'crystal', why: { candidates: [], rule: 'x', picked: 'crystal' } } }));
+    const got = readPlan(PERSON, when);
+    assert.equal(JSON.stringify(got), JSON.stringify(planFor(PERSON, when)), '★옛 꼴 레코드를 그대로 먹었다');
+    const back = JSON.parse(store.map.get(key));
+    assert.equal(back.self, stampOf(PERSON), '★다시 쓴 레코드에 도장이 없다');
   });
 });

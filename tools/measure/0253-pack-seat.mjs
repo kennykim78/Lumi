@@ -43,8 +43,16 @@ export { DIR };
 const die = (msg) => { throw new Error(`0253-pack-seat: ${msg}`); };
 const SLOT = '{attract}';
 
-/** 보존 파일이 앉는 자리 — `DIR` = `<root>/content/ko/_v2` 에서 뿌리를 되짚는다(⛔새 경로 상수 0). */
-const ROOT_WS = normalize(join(DIR, '..', '..', '..', '_workspace'));
+/**
+ * ★**보존 파일이 앉는 자리**(2026-09-23 · `0290` §1-ⓕ) — `.Lumi_doc/retired/`.
+ *
+ * ⚠️앞 판은 `_workspace/0288/` 이었다(무시 규칙 안 → `git add -f` 로 강제 추적).
+ * ⇒ **문서 트리로 옮겼다**: ⛔`content/` 밑에 두면 **팩을 세는 자가 먹는다**(`0287 ①라` 와 같은 병) ·
+ *   `_workspace/` 는 생성물 자리라 **지우는 손**이 언제든 지나간다(보존이 아니다).
+ * `DIR` = `<root>/content/ko/_v2` 에서 뿌리를 되짚는다(⛔새 경로 상수 0).
+ */
+const RETIRED_DIR = normalize(join(DIR, '..', '..', '..', '.Lumi_doc', 'retired'));
+const RETIRED_FILE = '0288-step-keys.json';
 
 /**
  * ★★**손으로 앉힌 팩 — 이 뼈대가 만들지 않지만 ⛔지우지도 않는다**(2026-09-22 · `0288`).
@@ -292,8 +300,8 @@ if (isMain(import.meta.url)) {
 
   /* ★내리는 글자를 **보존 파일**에 적는다(`0288 §1-ⓐ-2`) — ⛔버리지 않는다. */
   const retired = retiredRows(r.plan);
-  mkdirSync(join(ROOT_WS, '0288'), { recursive: true });
-  writeFileSync(join(ROOT_WS, '0288/retired-step-keys.json'), `${JSON.stringify({
+  mkdirSync(RETIRED_DIR, { recursive: true });
+  writeFileSync(join(RETIRED_DIR, RETIRED_FILE), `${JSON.stringify({
     _생성: '`node tools/measure/0253-pack-seat.mjs --write` 가 만든 **생성물** — 손으로 고치지 마세요.',
     _무엇: '09장이 갈래를 내리면서 **자리를 잃은 글자**. 되살릴 일이 생기면 여기서 집는다(⛔버리지 않는다).',
     _주소가둘: '`디스크키` = `0286` 전 판본 주소(팩이 서 있던 자리) · `옛키` = `0253` 전 판본 주소. '

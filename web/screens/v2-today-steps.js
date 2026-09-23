@@ -37,6 +37,7 @@ import { pendulumTilt } from '../../engine/plan.js';
 import { judgeToday } from '../../engine/judge.js';
 import { deckOrder } from '../../engine/tarot2/spread.js';
 import { setPicksOnce } from '../actionStore.js';
+import { stampOf } from '../selfStamp.js';
 import {
   stepKeysFor, INTERP_STEP2_BY_BAND, FLOW_BY_BRANCH, REVEALED, PILLAR_KEYS, ACTION_LABEL_KEY,
   POSITION_KEYS, cardNameKey, FINAL_BY_AGREE_BAND, SCORE_BY_BAND,
@@ -345,7 +346,8 @@ export function renderV2TodaySteps(person, when) {
     draw.textContent = t('v2steps.drawCta');
     draw.addEventListener('click', () => {
       const chosen = pickThree(person, when);           // 사용자의 세 장(자리마다 하나)
-      const { picks } = setPicksOnce('today', when, { spread: SPREAD, cards: chosen });
+      /* ★도장은 **이 화면이 그리는 사람**이다(`0290` §2-② · (104)) — ⛔저장소의 「나」를 따로 읽지 않는다. */
+      const { picks } = setPicksOnce('today', when, { spread: SPREAD, cards: chosen }, null, stampOf(person));
       const full = judgeToday({ birth: person.birth, hour: person.hour, when },
         { tarot: { spread: picks.spread, picks: picks.cards } });
       for (const c of stepThreeTexts(pack, tarotPack, full)) {

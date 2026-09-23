@@ -33,6 +33,7 @@ import { loadV2Pack } from '../v2Pack.js';
 import { judgePair } from '../../engine/judge.js';
 import { deckOrder, pairDeckId } from '../../engine/tarot2/spread.js';
 import { setPicksOnce } from '../actionStore.js';
+import { stampOf } from '../selfStamp.js';
 import { digitsToISO } from '../ui/birthField.js';
 import { POSITION_KEYS, cardNameKey } from '../v2StepKeys.js';
 import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm } from './v2-skeleton-bits.js';
@@ -223,8 +224,9 @@ export function renderV2CoupleSteps(person, when) {
          ⇒ 앞 회차의 임시(`couplePicksStore`)가 내려갔다 — 「저장하면 앞사람 카드가 뜬다」가 풀렸다.
          ⛔부르는 쪽은 **돌려받은 값**을 쓴다(내가 보낸 것이 아니라 · 10장 §2). */
       const pairId = pairDeckId(`p:${person.birth}`, `p:${targetBirth}`);
+      /* ★도장은 **이 화면이 그리는 나**다(`0290` §2-② · (104)) — 상대는 이미 키(`pairId`)에 있다. */
       const drawn = setPicksOnce('couple', when,
-        { spread: SPREAD, cards: pickTwo(person.birth, targetBirth, when) }, pairId);
+        { spread: SPREAD, cards: pickTwo(person.birth, targetBirth, when) }, pairId, stampOf(person));
       const paired = judgePair(me, { birth: targetBirth }, when, null,
         { tarot: { spread: drawn.picks.spread, picks: drawn.picks.cards } });
       /* ★A(나)의 오늘 favor — 배지의 출처다(09장 §2 48행). ⛔상대()의 날이 아니다. */

@@ -114,7 +114,8 @@ test('C4 ★★걸음 × 밴드 → {signal}·{interp} 가 재료표와 같다 �
   assert.equal(orphan.length, 0, `★「궁합 끌림 × 밴드」 행이 ${orphan.length} — 접힌 행이 돌아왔다`);
   /* ★★**내린 글자는 버리지 않았다** — 보존 파일이 그 열 줄을 든다(`0288 §1-ⓐ-2`).
      ⛔여기서 파일이 없으면 그건 「증거가 사라진 것」이지 「통과」가 아니다. */
-  const retired = JSON.parse(readFileSync(join(ROOT, '_workspace/0288/retired-step-keys.json'), 'utf8'));
+  /* ★자리가 옮겨 왔다(2026-09-23 · `0290` §1-ⓕ): `_workspace/` → **문서 트리**(강제 추적 해제). */
+  const retired = JSON.parse(readFileSync(join(ROOT, '.Lumi_doc/retired/0288-step-keys.json'), 'utf8'));
   assert.equal(retired.내린수, 10, '★보존 파일이 내린 열 줄을 안 든다');
   for (const r of retired.행.filter((x) => x.디스크키)) {
     assert.match(r.갈래, /궁합 끌림/, `★보존 파일에 끌림이 아닌 것이 들었다 — ${r.갈래}`);

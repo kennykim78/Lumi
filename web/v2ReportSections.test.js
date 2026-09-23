@@ -171,9 +171,16 @@ test('T7 ★★못 채우는 자리표시는 **이름을 돌려준다** — ⛔�
 
 test('T8 ★★임시 넷이 목록에 있고 화면·지도에 표지가 서 있다(`reportFinalOpen`·`reportFills` 는 내려갔다)', () => {
   const report = SKELETON_TEMPS.filter((t) => t.face === 'report');
-  /* ★6 → **5**(2026-09-22 · `0284` §1-ⓓ): 09장 §2-d 가 「카드 없으면 **섹션째 없다**」로 답했다. */
-  assert.equal(report.length, 4, `★리포트 면 임시가 ${report.length} — 목록과 화면을 같이 고쳐라`);
-  assert.equal(SCREEN.includes('reportFinalOpen'), false, '★내려간 임시의 표지가 화면에 남았다');
+  /* ★6 → **5**(2026-09-22 · `0284` §1-ⓓ): 09장 §2-d 가 「카드 없으면 **섹션째 없다**」로 답했다.
+     ★4 → **3**(2026-09-23 · `0290` §2-①): 15장 §0 의 **핀**이 서면서 `reportStored` 가 내려갔다. */
+  assert.equal(report.length, 3, `★리포트 면 임시가 ${report.length} — 목록과 화면을 같이 고쳐라`);
+  /* ⛔내려간 둘의 표지가 화면에 남아 있지 않다 — **주석을 걷고** 묻는다(말하는 줄 ≠ 하는 줄). */
+  const codeOnly = SCREEN
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:])\/\/.*$/gm, '$1');
+  for (const gone of ['reportFinalOpen', 'reportStored']) {
+    assert.equal(codeOnly.includes(`'${gone}'`), false, `★내려간 임시 ${gone} 의 표지가 화면에 남았다`);
+  }
   /* ⚠️★`reportFills` **기계는 화면에 남아 있다** — 자리표시가 또 안 채워지면 그때 표지를 단다.
      ⇒ 지금 축은 「**안 뜬다**」다(빈 값 0 · `T7`). 뜨는 날이 오면 임시를 **다시 등재**해야 한다. */
   assert.ok(SCREEN.includes('reportFills'), '★자리표시 기계를 지웠다 — 다음에 빈 값이 나면 조용히 새 나간다');
