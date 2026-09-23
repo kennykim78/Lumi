@@ -89,14 +89,12 @@ test('R5 ★★이것은 **면이 아니라 궁합의 경로**다 — 끝은 그
      못 지은 게 아니라 **지을 것이 없었다**. 남은 둘은 면이 `couple` 이다(글자·상호작용). */
   assert.equal(SKELETON_TEMPS.some((t) => t.face === 'curious'), false,
     '★`curious` 가 **면**으로 세어지고 있다 — 09장 §2-b 는 그것을 궁합의 경로로 적었다');
+  /* ★★2 → **0**(2026-09-23 · `0293` · 7판 7f 도장): 이 경로의 글자가 다 왔다
+     (머리 「{상대 이름}의 오늘」 · 카드 라벨 · 안내 한 줄 · 돌아가는 길) ⇒ 표지가 **한 개도 없다**. */
   const path = SKELETON_TEMPS.filter((t) => t.where.includes('v2-curious-steps.js'));
-  assert.equal(path.length, 2, `★경로 임시가 ${path.length} — 글자(Chrome)와 상호작용(Target) 둘이다`);
-  for (const t of path) {
-    assert.equal(t.face, 'couple', `★${t.id} 의 면이 ${t.face} — 이 경로는 궁합 면의 것이다`);
-    assert.ok(SCREEN.includes(t.id), `★${t.id}: 목록에 있는데 화면에 표지가 없다`);
-  }
-  /* ⛔내려간 둘의 표지가 화면에 **남아 있지 않다**(남으면 「못 지었다」로 읽힌다). */
-  for (const gone of ['curiousSignal0', 'curiousSteps']) {
+  assert.equal(path.length, 0, `★경로 임시가 ${path.length} — 7판이 덮은 칸인지 다시 보라`);
+  /* ⛔내려간 넷의 표지가 화면에 **남아 있지 않다**(남으면 「못 지었다」로 읽힌다). */
+  for (const gone of ['curiousSignal0', 'curiousSteps', 'curiousChrome', 'curiousTarget']) {
     assert.equal(SCREEN.includes(`'${gone}'`), false, `★내려간 임시 ${gone} 의 표지가 남았다`);
   }
   /* ⛔오늘 면의 걸음을 **복사하지 않았다** — 도구·타로·결론 어휘가 이 화면에 없어야 한다. */

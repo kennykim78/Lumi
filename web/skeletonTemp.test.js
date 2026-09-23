@@ -46,10 +46,19 @@ test('K1 ★임시 수 — 늘면 알고 줄면 안다(⛔조용히 안 움직�
        `boardRules`(09장 §4 후보 0 문구) · `reportFills`(04장 간지 표기 · §1-ⓑ).
      ★감독 예상이 **17** 이었고 같다. */
   /* ★★17 → **16**(2026-09-23 · `0290` §2-①): `reportStored` 가 **적어 둔 조건 그대로** 내려갔다 —
-     15장 §0 의 저장(트레이스 핀)이 섰고 `{r_pin}` 두 갈래가 실제로 갈린다. ⛔면이 줄지는 않았다. */
-  assert.equal(tempCount(), 16, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
+     15장 §0 의 저장(트레이스 핀)이 섰고 `{r_pin}` 두 갈래가 실제로 갈린다. ⛔면이 줄지는 않았다.
+     ★★★16 → **5**(2026-09-23 · `0293` · 7판 7a~7h 도장): **글자가 왔다** ⇒ 열하나가 한꺼번에 내려갔다.
+       today 셋(`signalLabel`·`pendulumFrame`·`crystalFrame`) · couple 다섯(면 셋 + 경로 둘) ·
+       report 하나(`reportChrome` — 머리는 `{r_head}` 였다) · board 둘(`boardTarget`·`boardNames`).
+     ★**남은 다섯은 「글자가 없는 것」이 아니다**: 문(입구 컴프 0) · 리포트 미지 셋·빈 섹션(규칙 몫) ·
+       보드 제목·시작(7판에 그 칸 없음) · 렌즈 밴드(어느 값인지 장에 없음). ⇒ ⛔컴프에 없는 칸은 **남긴다**. */
+  assert.equal(tempCount(), 5, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
   assert.deepEqual([...tempCountByFace().entries()],
-    [['today', 3], ['couple', 5], ['door', 1], ['report', 3], ['board', 4]]);
+    [['door', 1], ['report', 2], ['board', 2]]);
+  /* ★★**today·couple 면에 임시가 0 이다** — 그 면들은 글자가 다 왔다(7판 7b~7f). */
+  for (const face of ['today', 'couple']) {
+    assert.equal(tempCountByFace().has(face), false, `★${face} 면에 임시가 남았다 — 7판이 덮은 칸이다`);
+  }
   /* ⛔「그 사람」은 면이 아니다(`0284` §1-ⓑ) — 면으로 다시 세면 여기가 운다. */
   assert.equal(tempCountByFace().has('curious'), false,
     '★`curious` 가 면으로 돌아왔다 — 09장 §2-b 는 그것을 **궁합의 경로**로 적었다');

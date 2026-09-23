@@ -127,15 +127,16 @@ export function renderV2ReportSections(person, when) {
   root.className = 'v2-report';
   root.setAttribute('data-subject', 'self');            // 주어 격자 — 혼자 보는 리포트는 1인칭
 
-  /* ★면 제목 글자가 컴프·팩에 없다 ⇒ 표지(`reportChrome`). */
-  root.appendChild(mark('reportChrome', 'reportTitle'));
+  /* ★★리포트 **머리는 `{r_head}`** 다(2026-09-23 · `0293` · 7판 7h 판정 1) —
+     앞 판의 `{reportTitle}` 은 **뼈대의 표지 이름**이었고 그것이 의뢰로 옮겨 적혔다(감독 결함).
+     ⇒ 제목 자리를 따로 두지 않는다 — 아래 `head` 섹션이 그 자리다. 표지(`reportChrome`)가 내려갔다. */
 
   const body = document.createElement('div');
   body.className = 'v2-report__body';
   root.appendChild(body);
 
   Promise.all([loadV2Pack(PACK), loadV2Pack(GANJI_PACK)]).then(([pack, ganjiPack]) => {
-    if (!pack || !ganjiPack) { body.appendChild(mark('reportChrome', 'packMissing')); return; }
+    if (!pack || !ganjiPack) { body.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
     /* ★★**핀**(15장 §0-1 · `0290` §2-①) — 있으면 **그 트레이스를 다시 그리고**(엔진 호출 0),
        없으면 **한 번 계산해서 박는다**. ⛔이 화면은 판단을 안 만든다 — 얼린 답을 편다.
        ⚠️저장이 실패해도(용량·차단) **화면은 선다** — 그 사실을 속성으로 든다(⛔말없이 넘어가지 않는다). */

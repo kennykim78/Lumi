@@ -35,10 +35,12 @@ import { deckOrder, pairDeckId } from '../../engine/tarot2/spread.js';
 import { setPicksOnce } from '../actionStore.js';
 import { stampOf } from '../selfStamp.js';
 import { digitsToISO } from '../ui/birthField.js';
+/* ★부르는 이름 — **기기 안에만** · ⛔계산 인자로 안 간다(03장 한 줄 · `web/callName.js` 머리). */
+import { saveCallName, callNameOf } from '../callName.js';
 import { POSITION_KEYS, cardNameKey } from '../v2StepKeys.js';
 import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm } from './v2-skeleton-bits.js';
 import {
-  COUPLE_STEPS, Q_COUPLE, ATTRACT, TENSION_BY_BAND, FLOW_COUPLE_BY_BAND,
+  COUPLE_STEPS, COUPLE_FACES, Q_COUPLE, Q_FIRST_BY_FACE, ATTRACT, TENSION_BY_BAND, FLOW_COUPLE_BY_BAND,
   UNDERSTAND_BY_BAND, STORY_BY_BAND, COUPLE_SIGNAL, COUPLE_INTERP, SCORE_BY_BAND,
 } from '../v2CoupleKeys.js';
 
@@ -93,7 +95,7 @@ export function understandBand(directional) {
  * @param {Record<string,string>} pack loadV2Pack('step') 결과
  * @param {{natal:object, directional:object, current:object}} relation `judgePair(...).relation`
  */
-export function coupleStepTexts(pack, relation, cards = null, myFavorBand = null) {
+export function coupleStepTexts(pack, relation, cards = null, myFavorBand = null, face = null) {
   if (!pack || typeof pack !== 'object') throw new TypeError('v2-couple-steps: pack is required');
   const pick = (key) => {
     const v = pack[key];
@@ -120,7 +122,10 @@ export function coupleStepTexts(pack, relation, cards = null, myFavorBand = null
     step,
     n: i + 1,
     band: band[step],
-    q: pick(Q_COUPLE[step]),
+    /* ★★**면을 고르면 걸음 ① 의 질문이 갈린다**(2026-09-23 · 09장 §2-e · 7판 7e):
+       면은 셋(friend·lover·work) · **고르지 않는 길**이 있고 그때는 공용 `{q_couple1}` 이다.
+       ⛔면은 **렌즈**다 — 그 밖의 걸음·밴드·카드·배지는 **하나도 안 바뀐다**(아래 값들이 `face` 를 안 본다). */
+    q: step === 'attract' && face ? pick(Q_FIRST_BY_FACE[face]) : pick(Q_COUPLE[step]),
     body: body[step],
     /* ★★**끌림에는 신호·해석이 서지 않는다**(09장 §2-a 규약 5 꼬리 · `0284`) — 임시가 아니라 **규칙**이다.
        그 걸음의 내용은 `{q_couple1}` + `{attract}` 뿐이다. ⇒ 앞 회차의 표지(`attractBand`)가 내려갔다. */
@@ -133,8 +138,18 @@ export function coupleStepTexts(pack, relation, cards = null, myFavorBand = null
     /* ★★`{score}` 배지 — **A(나)의 오늘 favor**(09장 §2 48행 · `0286` §1-ⓕ) · 자리는 **합류 걸음 뒤**(규약 8).
        ⛔상대의 날이 아니다 · ⛔다른 걸음에는 안 붙는다. */
     score: step === 'understand' && myFavorBand ? pick(scoreKeyOf(myFavorBand)) : null,
+    /* ★고른 면 — 걸음 ① 에서만 칩으로 선다(⛔값을 바꾸지 않는다 · 렌즈다). */
+    face: step === 'attract' ? face : null,
   }));
 }
+
+/**
+ * 면 → 칩 글자 키(7판 7e 「친구 · 연인 · 일」).
+ * ⛔여기 한글을 적지 않는다 — 글자는 i18n 이고 그 값이 컴프와 같은지는 `web/v2CompGlyphs.test.js` 가 문다.
+ */
+export const FACE_LABEL_KEY = Object.freeze({
+  friend: 'v2steps.faceFriend', lover: 'v2steps.faceLover', work: 'v2steps.faceWork',
+});
 
 /** 걸음 → 그 걸음의 카드 자리(08장 `PAIR_POSITIONS` 이름 그대로). ⛔글자를 두 곳에 안 적는다. */
 export const CARD_POSITION_OF = Object.freeze({ tension: 'aToB', flow: 'bToA' });
@@ -195,26 +210,38 @@ export function renderV2CoupleSteps(person, when) {
   root.className = 'v2-steps v2-steps--couple';
   root.setAttribute('data-subject', 'pair');            // 주어 격자 — 궁합 면은 둘
 
-  /* ★면 제목 글자가 컴프·팩에 없다 ⇒ 표지(`coupleChrome`). */
-  root.appendChild(mark('coupleChrome', 'coupleTitle'));
+  /* ★★면 머리 글자가 왔다(2026-09-23 · `0293` · 7판 7e 「‹ (뒤로) · 궁합」) ⇒ 표지가 내려갔다.
+     ⛔뒤로 가는 길은 **글자만** 둔다 — 라우터를 여기서 만들지 않는다(문이 그 일을 한다). */
+  const head = document.createElement('div');
+  head.className = 'v2-steps__head';
+  head.appendChild(line('v2-steps__back', t('v2steps.back')));
+  head.appendChild(line('t-h2 v2-steps__title', t('v2steps.coupleTitle')));
+  root.appendChild(head);
 
   const body = document.createElement('div');
   body.className = 'v2-steps__body';
   root.appendChild(body);
 
   const steps = document.createElement('div');
+  /* ★면 고르는 자리 — 상대를 받은 **뒤**, 걸음 ① **앞**에 선다(7판 7e). */
+  const picker = document.createElement('div');
+  picker.className = 'v2-steps__picker';
+  picker.hidden = true;
 
-  /* ── 상대를 받는 자리 — ★컴프가 안 그린 상호작용이라 **가장 단순한 한 가지**로 잇는다
-       (생년월일 한 칸 + 버튼 하나 · 0278 §4). 임시로 센다(`coupleTarget` · 글자는 `coupleChrome`). ── */
-  body.appendChild(targetForm('coupleTarget', 'v2c-target', (digits) => {
+  /* ── 상대를 받는 자리 — 7판 7e 가 글자를 줬다(제목 · 생년월일 · 부르는 이름 · 다음 · 저장 안내).
+       ⛔상호작용은 여전히 **가장 단순한 한 가지**다(칸 둘 + 버튼 하나 · 0278 §4). ── */
+  body.appendChild(targetForm('v2c-target', (digits, rawName) => {
     const targetBirth = digitsToISO(digits);
     if (!targetBirth) {
-      /* ⛔막다른 길로 두지 않는다 — 표지 한 줄(글자는 안 짓는다). */
-      steps.appendChild(mark('coupleTarget', 'targetBirthInvalid'));
+      /* ⛔막다른 길로 두지 않는다 — 안 읽힌 것을 말한다(글자는 i18n · 7판엔 이 칸이 없어 기존 글자를 쓴다). */
+      steps.appendChild(line('t-caption v2-step__note', t('v2steps.birthLabel')));
       return;
     }
+    /* ★★**부르는 이름은 기기 안에만**(03장 한 줄 · 7판 7e) — ⛔계산 인자에 **안 넣는다**.
+       아래 `judgePair` 가 받는 것은 **생일뿐**이고, 이름은 **틀 라벨**로만 간다. */
+    saveCallName(targetBirth, rawName);
     Promise.all([loadV2Pack(PACK), loadV2Pack('tarot')]).then(([pack, tarotPack]) => {
-      if (!pack || !tarotPack) { steps.appendChild(mark('coupleChrome', 'packMissing')); return; }
+      if (!pack || !tarotPack) { steps.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
       /* ★★**나 = A**(07장 §1-b · 09장 §1) — 첫 인자는 **화면의 주인**이다.
          끌림이 `relation.natal.aToB` 「이 사람이 **내게**」로 읽히려면 A 가 나여야 한다.
          ⛔뒤집으면 라벨 둘과 궁합 문구 서른이 **같이** 뒤집힌다(`0248-self-is-a` A3). */
@@ -231,11 +258,37 @@ export function renderV2CoupleSteps(person, when) {
         { tarot: { spread: drawn.picks.spread, picks: drawn.picks.cards } });
       /* ★A(나)의 오늘 favor — 배지의 출처다(09장 §2 48행). ⛔상대()의 날이 아니다. */
       const myBand = paired.a.today.favor ? paired.a.today.favor.band : null;
-      renderSteps(steps, coupleStepTexts(pack, paired.relation,
-        cardTexts(pack, tarotPack, paired.tarot), myBand));
+      /* ★★**면 고르기**(7판 7e · 09장 §2-e): 걸음 ① **앞**에서 한 번 · 셋 + **고르지 않는 길** ·
+         고르면 그날 고정. ⛔면은 **렌즈**라 걸음·값·카드는 하나도 안 바뀐다(글자 하나만 갈린다). */
+      const draw = (face) => {
+        picker.hidden = true;
+        steps.textContent = '';
+        renderSteps(steps, coupleStepTexts(pack, paired.relation,
+          cardTexts(pack, tarotPack, paired.tarot), myBand, face));
+      };
+      picker.appendChild(line('t-h2 v2-steps__face-q', t('v2steps.faceQuestion')));
+      for (const face of COUPLE_FACES) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'btn v2-steps__face';
+        chip.setAttribute('data-face', face);
+        chip.textContent = t(FACE_LABEL_KEY[face]);
+        chip.addEventListener('click', () => draw(face));
+        picker.appendChild(chip);
+      }
+      picker.appendChild(line('t-caption v2-steps__face-note', t('v2steps.faceNote')));
+      const skip = document.createElement('button');
+      skip.type = 'button';
+      skip.className = 'btn v2-steps__face-skip';
+      skip.setAttribute('data-face', 'none');
+      skip.textContent = t('v2steps.faceSkip');
+      skip.addEventListener('click', () => draw(null));     // ⛔안 고른 길 — 공용 질문으로 선다
+      picker.appendChild(skip);
+      picker.hidden = false;
     });
-  }, 'coupleChrome'));
+  }));
 
+  body.appendChild(picker);
   steps.className = 'v2-steps__steps';
   body.appendChild(steps);
 
@@ -251,9 +304,14 @@ function renderSteps(host, rows) {
     s.setAttribute('data-couple-step', r.step);
     if (r.band) s.setAttribute('data-band', r.band);
     s.hidden = r.n !== 1;
-    /* ★걸음 ① 의 질문은 **면마다 다르다**(09장 §1 — `{q_friend1}`·`{q_lover1}`·`{q_work1}`).
-       면을 고르는 자리를 컴프가 안 그려서 **공용 `{q_couple1}`** 로 서고 표지를 단다(`coupleFace`). */
-    if (r.step === 'attract') s.appendChild(mark('coupleFace', 'q_face1'));
+    /* ★★걸음 ① 의 질문은 **고른 면**이 정한다(2026-09-23 · 7판 7e) — 고르는 자리가 걸음 ① **앞**에 섰다
+       ⇒ 앞 회차의 표지(`coupleFace`)가 내려갔다. 고른 뒤엔 칩 하나가 「오늘 고정」으로 남는다. */
+    if (r.step === 'attract' && r.face) {
+      const chip = line('v2-step__face-chip', t(FACE_LABEL_KEY[r.face]));
+      chip.setAttribute('data-face', r.face);
+      s.appendChild(chip);
+      s.appendChild(line('t-caption v2-step__face-fixed', t('v2steps.faceFixed')));
+    }
     s.appendChild(line('t-h2 v2-step__q', r.q));
     s.appendChild(line('t-body v2-step__body', r.body));
     /* ⛔끌림에는 신호·해석이 **없다**(09장 §2-a 규약 5 꼬리) — 표지도 안 단다(임시가 아니라 규칙이다). */
@@ -279,7 +337,7 @@ function renderSteps(host, rows) {
     const next = document.createElement('button');
     next.type = 'button';
     next.className = 'btn btn--primary v2-step__next';
-    next.appendChild(mark('coupleChrome', 'next'));
+    next.textContent = t('v2steps.next');           // ★7판 7e 「다음」 — 표지가 내려갔다
     next.addEventListener('click', () => {
       s.hidden = true;
       nodes[i + 1].hidden = false;

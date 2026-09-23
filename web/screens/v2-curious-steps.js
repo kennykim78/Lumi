@@ -13,11 +13,14 @@
 // ⚠️★이 파일 주석에 backtick 을 안 쓴다 — qa-gate 의 screen literal 검사가
 //   backtick 을 문자열 구분자로 읽어서 주석 속 한글을 노출 리터럴로 센다.
 
+import { t } from '../i18nClient.js';
 import { loadV2Pack } from '../v2Pack.js';
 import { judgeToday } from '../../engine/judge.js';
 import { digitsToISO } from '../ui/birthField.js';
+/* ★부르는 이름 — 기기 안에만 · ⛔계산 인자로 안 간다(03장 한 줄). */
+import { saveCallName } from '../callName.js';
 import { signal0KeyOf } from '../v2CuriousKeys.js';
-import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm } from './v2-skeleton-bits.js';
+import { SKELETON_ATTR, STEP_ATTR, line, targetForm } from './v2-skeleton-bits.js';
 
 /** 이 화면이 쓰는 팩 이름 하나. */
 export const PACK = 'step';
@@ -51,8 +54,10 @@ export function renderV2CuriousSteps(when) {
   root.className = 'v2-steps v2-steps--curious';
   root.setAttribute('data-subject', 'target');          // 주어 격자 — 그 사람(2인칭 관찰)
 
-  /* ★면 제목 글자가 컴프·팩에 없다 ⇒ 표지(`curiousChrome`). */
-  root.appendChild(mark('curiousChrome', 'curiousTitle'));
+  /* ★★머리 글자가 왔다(2026-09-23 · `0293` · 7판 7f) — 「{상대 이름}의 오늘」.
+     ⛔이름은 **부르는 말**이다(03장) — 비면 자리 글자 「상대」가 서고, 계산에는 **안 들어간다**. */
+  const head = line('t-h2 v2-steps__title', t('v2steps.theirToday').replace('{name}', t('v2steps.namePlaceholder')));
+  root.appendChild(head);
 
   const body = document.createElement('div');
   body.className = 'v2-steps__body';
@@ -60,11 +65,14 @@ export function renderV2CuriousSteps(when) {
 
   const out = document.createElement('div');
 
-  body.appendChild(targetForm('curiousTarget', 'v2cur-target', (digits) => {
+  body.appendChild(targetForm('v2cur-target', (digits, rawName) => {
     const birth = digitsToISO(digits);
-    if (!birth) { out.appendChild(mark('curiousTarget', 'targetBirthInvalid')); return; }
+    if (!birth) { out.appendChild(line('t-caption v2-step__note', t('v2steps.birthLabel'))); return; }
+    /* ★부르는 이름 — **기기 안에만** · ⛔아래 `judgeToday` 는 **생일만** 받는다(03장 한 줄). */
+    const name = saveCallName(birth, rawName) || t('v2steps.namePlaceholder');
+    head.textContent = t('v2steps.theirToday').replace('{name}', name);
     loadV2Pack(PACK).then((pack) => {
-      if (!pack) { out.appendChild(mark('curiousChrome', 'packMissing')); return; }
+      if (!pack) { out.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
       /* ★그 사람의 오늘 — ⛔생시는 **안 받는다**(제3자 미수집 · 07장 §4 「제3자는 항상 시주가 없다」). */
       const trace = judgeToday({ birth, when }, {});
       const s0 = curiousSignal0(pack, trace);
@@ -75,10 +83,14 @@ export function renderV2CuriousSteps(when) {
       step.setAttribute('data-signal0', s0.key);
       /* ★★**한 줄이 끝이다**(09장 §2-b · 0284 §1-ⓑ) — 걸음도 질문도 **없는 것이 맞다**.
          ⇒ 앞 회차의 표지 둘(curiousSignal0 · curiousSteps)은 내려갔다: 못 지은 게 아니라 지을 것이 없었다. */
+      /* ★7판 7f: 카드 라벨(부르는 이름) · 한 줄 · 그리고 **돌아가는 길** 글자. */
+      step.appendChild(line('t-caption v2-step__card-label', name));
       step.appendChild(line('t-h2 v2-step__signal0', s0.text));
+      step.appendChild(line('t-caption v2-step__note', t('v2steps.curiousLine')));
+      step.appendChild(line('t-caption v2-step__back', t('v2steps.curiousBack')));
       out.appendChild(step);
     });
-  }, 'curiousChrome'));
+  }));
 
   out.className = 'v2-steps__steps';
   body.appendChild(out);

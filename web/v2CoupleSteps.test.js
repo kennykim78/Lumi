@@ -151,19 +151,17 @@ test('P6 ★★`{score}` 는 **A(나)의 오늘 favor** — A 를 바꾸면 움�
   assert.equal(/paired\.b\.today\.favor/.test(wiring), false, '★화면이 B 의 오늘을 읽는다');
 });
 
-test('P4 ★★임시 다섯이 **자기 자리에 서 있다** — 목록만 있고 자리에 없으면 등재가 썩는다', () => {
+test('P4 ★★★궁합 면 임시가 **0** 이다 — 7판이 글자를 다 덮었다(`0293`)', () => {
   const couple = SKELETON_TEMPS.filter((t) => t.face === 'couple');
-  /* ★7 → **5**(2026-09-22 · `0286` §1-ⓓ): 장이 둘을 채웠다 —
-     `couplePicksStore`(10장 §3 궁합 키에 **쌍**) · `coupleScore`(09장 §2 48행 = **A 의 favor**). */
-  assert.equal(couple.length, 5, `★궁합 임시가 ${couple.length} — 목록과 화면을 같이 고쳐라`);
-  /* ★★면 `couple` 에는 **경로 「상대 보기」**(`web/screens/v2-curious-steps.js`)가 딸려 있다(`0284` §1-ⓑ) ⇒
-     등재가 가리키는 **그 파일**에서 찾는다(⛔한 파일만 보면 경로의 둘이 「썩은 등재」로 잡힌다). */
-  const PATHS = new Map([['v2-couple-steps.js', SCREEN],
-    ['v2-curious-steps.js', readFileSync(join(ROOT, 'web/screens/v2-curious-steps.js'), 'utf8')]]);
-  for (const t of couple) {
-    const file = [...PATHS.keys()].find((f) => t.where.includes(f));
-    assert.ok(file, `★${t.id}: 등재가 가리키는 파일이 궁합 면 것이 아니다 — ${t.where}`);
-    assert.ok(PATHS.get(file).includes(t.id), `★${t.id}: 목록에 있는데 ${file} 에 표지가 없다`);
+  /* ★7 → 5(`0286`) → ★★**0**(2026-09-23 · `0293` · 7판 7e·7f 도장):
+     `coupleChrome`(머리·다음) · `coupleTarget`(상대 칸 글자) · `coupleFace`(면 고르는 자리) ·
+     경로 둘(`curiousChrome`·`curiousTarget`) 이 한꺼번에 내려갔다.
+     ⇒ ★이 면과 그 경로에는 **표지가 한 개도 없다** — 화면 둘에 `mark(` 가 0 이어야 한다. */
+  assert.equal(couple.length, 0, `★궁합 임시가 ${couple.length} — 7판이 덮은 칸인지 다시 보라`);
+  const CURIOUS = readFileSync(join(ROOT, 'web/screens/v2-curious-steps.js'), 'utf8');
+  for (const [name, src] of [['v2-couple-steps.js', SCREEN], ['v2-curious-steps.js', CURIOUS]]) {
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+    assert.equal(/\bmark\(/.test(code), false, `★${name} 에 표지가 남았다 — 목록엔 없는데 화면엔 있다`);
   }
   /* ⛔내려간 다섯이 화면에 **남아 있지 않다** — 표지가 남으면 사용자가 정본으로 읽는다.
      ★**주석을 걷고 묻는다**(말하는 줄 ≠ 하는 줄) — 「내려갔다」고 적은 주석이 걸리면 자가 거짓으로 운다. */

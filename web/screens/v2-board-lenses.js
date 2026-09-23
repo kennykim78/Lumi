@@ -16,14 +16,17 @@
 // ⚠️★이 파일 주석에 backtick 을 안 쓴다 — qa-gate 의 screen literal 검사가
 //   backtick 을 문자열 구분자로 읽어서 주석 속 한글을 노출 리터럴로 센다.
 
+import { t } from '../i18nClient.js';
 import { loadV2Pack } from '../v2Pack.js';
 import { judgePair } from '../../engine/judge.js';
 import { digitsToISO } from '../ui/birthField.js';
+/* ★부르는 이름 — 기기 안에만 · ⛔계산 인자로 안 간다(03장 한 줄). */
+import { saveCallName, callNameOf } from '../callName.js';
 import {
   BOARD_LENSES, Q_BOARD, BOARD_PAIR, BOARD_ROLE, BOARD_WATCH, topPair, myPair, roleOf, watchPairs,
   BOARD_PACK, BOARD_PAIR_NONE,
 } from '../v2BoardKeys.js';
-import { SKELETON_ATTR, STEP_ATTR, line, mark } from './v2-skeleton-bits.js';
+import { SKELETON_ATTR, STEP_ATTR, NAME_MAX, line, mark } from './v2-skeleton-bits.js';
 
 /** 이 화면이 쓰는 팩 이름 하나. */
 export const PACK = 'step';
@@ -134,10 +137,13 @@ export function renderV2BoardLenses(person, when) {
 
   /* ── 사람 받는 자리 — ★컴프가 안 그린 상호작용이라 **가장 단순한 한 가지**(생일 칸 둘 + 버튼 하나).
        ⛔n 을 늘리는 자리(더하기 버튼 등)를 지어내지 않는다 — 모양은 디자인 방향이다. */
+  /* ★★구성원 칸에 글자가 왔다(2026-09-23 · `0293` · 7판 7g): 나 · 사람 N · 부르는 이름 · 안내.
+     ⇒ 앞 회차의 표지(`boardTarget`)가 내려갔다. ⛔인원을 늘리는 자리는 여전히 안 지어낸다
+     (7g 는 「+ 한 사람 더 · 최대 5」를 말하지만 그 상호작용은 **다음 회차 몫**이라 글자만 둔다). */
   const form = document.createElement('div');
   form.className = 'v2-skeleton__target';
-  form.setAttribute(SKELETON_ATTR, 'boardTarget');
-  form.appendChild(mark('boardTarget', 'members'));
+  form.appendChild(line('t-caption v2-board__me', `${t('v2steps.boardMe')} · ${t('v2steps.boardMeNote')}`));
+  const names = [];
   const inputs = [0, 1].map((n) => {
     const el = document.createElement('input');
     el.id = `v2b-member${n + 1}`;
@@ -145,22 +151,37 @@ export function renderV2BoardLenses(person, when) {
     el.inputMode = 'numeric';
     el.maxLength = 10;
     el.className = 'v2-skeleton__target-input';
+    /* ★자리 글자 = 「사람 N」(7g) — ⛔비면 **넣은 순서대로** 부른다(이름을 지어내지 않는다). */
+    form.appendChild(line('t-caption v2-board__person', t('v2steps.boardPerson').replace('{n}', String(n + 1))));
     form.appendChild(el);
+    const nm = document.createElement('input');
+    nm.id = `v2b-name${n + 1}`;
+    nm.type = 'text';
+    nm.maxLength = NAME_MAX;
+    nm.className = 'v2-skeleton__name-input';
+    form.appendChild(nm);
+    names.push(nm);
     return el;
   });
+  form.appendChild(line('t-caption v2-board__name-help', t('v2steps.boardNameHelp')));
   const go = document.createElement('button');
   go.type = 'button';
   go.className = 'btn btn--primary v2-skeleton__go';
-  go.appendChild(mark('boardChrome', 'start'));
+  go.appendChild(mark('boardChrome', 'start'));      // ⛔7판에 이 버튼 글자가 없다 — 표지를 **남긴다**
   form.appendChild(go);
   body.appendChild(form);
   body.appendChild(out);
 
   go.addEventListener('click', () => {
     const births = inputs.map((el) => digitsToISO(el.value));
-    if (births.some((b) => !b)) { out.appendChild(mark('boardTarget', 'memberBirthInvalid')); return; }
+    if (births.some((b) => !b)) { out.appendChild(line('t-caption v2-step__note', t('v2steps.birthLabel'))); return; }
+    /* ★부르는 이름 — 기기 안에만 · ⛔아래 `allPairs` 는 **생일만** 받는다(03장 한 줄). */
+    births.forEach((b, i) => saveCallName(b, names[i].value));
+    /* ★부를 말 — 비면 자리 글자 「사람 N」(7g). 「나」는 늘 「나」다. */
+    const label = [t('v2steps.boardMe'),
+      ...births.map((b, i) => callNameOf(b) || t('v2steps.boardPerson').replace('{n}', String(i + 1)))];
     Promise.all([loadV2Pack(PACK), loadV2Pack(BOARD_PACK)]).then(([pack, boardPack]) => {
-      if (!pack || !boardPack) { out.appendChild(mark('boardChrome', 'packMissing')); return; }
+      if (!pack || !boardPack) { out.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
       /* ★나를 0 번으로 — 「내가 주는 쪽」이 나를 가리키려면 입력 순의 첫째가 나여야 한다. */
       const people = [{ birth: person.birth, hour: person.hour }, ...births.map((birth) => ({ birth }))];
       const pairs = allPairs(people, when);
@@ -176,8 +197,17 @@ export function renderV2BoardLenses(person, when) {
            ⇒ 후보 0 도 이제 규칙이다(문구가 섰다) ⇒ 앞 회차의 임시(`boardRules`)가 내려갔다. */
         if (row.standsNot) sec.setAttribute('data-stands-not', row.standsNot);
         if (row.pairNone) sec.setAttribute('data-pair-none', '1');
-        /* ★「이 사이」가 **어느 사이인지** 화면이 못 말한다 — 이름 슬롯이 갈래 0 이고 칸은 생일만 받는다. */
-        if (row.lens === 'pair' && row.pair) sec.appendChild(mark('boardNames', 'p1p2'));
+        /* ★★**「이 사이」가 어느 사이인지 이제 말한다**(2026-09-23 · 7판 7g 「이름 · 이름」) —
+           부르는 이름이 오면 그 이름, 비면 **자리 글자**(사람 N · 나)로. ⇒ 표지(`boardNames`)가 내려갔다.
+           ⛔이름은 **부르는 말**이라 계산에 안 들어간다(쌍은 여전히 입력 순으로 정해진다). */
+        if (row.pair) {
+          const pill = line('t-caption v2-step__pair-names',
+            `${label[row.pair[0]]} · ${label[row.pair[1]]}`);
+          pill.setAttribute('data-pair', row.pair.join('-'));
+          sec.appendChild(pill);
+        }
+        /* ★렌즈 ② 버튼 글자(7g) — ⛔누르는 자리는 아직 없다(보드는 액션 무관 · 글자만 선다). */
+        if (row.lens === 'role' && row.body) sec.appendChild(line('t-caption v2-step__role-cta', t('v2steps.boardRoleCta')));
         /* ★렌즈의 신호·해석은 **밴드 규칙이 없어서** 못 고른다.
            ⚠️★**후보 0 인 날의 렌즈 ① 에는 아예 안 선다**(09장 §4 꼬리 · 규약 7) ⇒ 표지도 안 단다. */
         if (!row.pairNone) {

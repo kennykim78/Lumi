@@ -21,14 +21,13 @@
 // ⚠️★이 파일 주석에 backtick 을 안 쓴다 — qa-gate 의 screen literal 검사가
 //   backtick 을 문자열 구분자로 읽어서 주석 속 한글을 노출 리터럴로 센다(실측 16).
 //
-// ★★임시 둘이 이 화면에 걸려 있다(2026-09-22 · 판정 0284 §2 · 감독이 캡처를 보고 잡았다):
-//   pendulumFrame — 걸음 ② 펜듈럼이 제4조를 넘는다: q_pend 가 물음을 품게 한 뒤 배지 NO 가 뜨면
-//     당신 물음의 답은 아니오로 읽힌다. ★글자는 팩·컴프 그대로라 코드 잘못이 아니고,
-//     고침은 문구(감독) + 배지 틀(디자인)이다. ⛔여기서 한 글자도 바꾸지 않는다.
-//     ★그것이 풀릴 때까지 #/today 교체는 열리지 않는다(0284 §7).
-//   crystalFrame — 걸음 ② 수정구의 신호(올해 −)와 해석(오늘 +)이 규칙대로인데
-//     겉/속 틀이 없어 모순으로 읽힌다. ⛔코드 할 일 0 · 틀은 디자인 묶음.
-//   ⇒ 둘 다 web/skeletonTemp.js 가 센다(면 today).
+// ★★임시 셋이 내려갔다(2026-09-23 · 판정 0293 · 7판 7b·7c·7d 글자가 도장을 받았다):
+//   signalLabel  — 신호 라벨이 층을 말한다: 오늘의 결 · 이번 달의 결 · 올해의 결 · 큰 흐름의 결.
+//   pendulumFrame — 배지가 영어를 버리고 틀을 얻었다: 틀 오늘의 결 · 배지 순조로운 쪽 / 살필 쪽.
+//     ⚠️★남은 절반은 팩이다 — q_pend 글자(예/아니오를 품은 물음)는 생성물이라 손으로 못 고친다.
+//       그 자리는 보고 0294 감독자리로 올린다(09장 2-e 가 새 글자를 정했다).
+//   crystalFrame — 겉/속 두 줄이 섰다: 겉 오늘의 결 / 속 그 층의 결 · 구 안은 글자 0.
+//   ⇒ 글자는 전부 i18n v2steps 에 있고, 그 값이 컴프 7h 와 같은지는 web/v2CompGlyphs.test.js 가 문다.
 
 import { t } from '../i18nClient.js';
 import { loadV2Pack } from '../v2Pack.js';
@@ -226,6 +225,23 @@ export function stepFourTexts(stepPack, trace) {
  * @param {number} n 지금 걸음
  * @param {number} total 전체 걸음
  */
+/**
+ * ★**층 이름 넷**(09장 §2-e · 7판 7b) — 사용자 화면에서는 **「큰 흐름」** 이다(「대운」은 리포트에서만).
+ * ⛔여기 한글을 적지 않는다 — 키만 든다(글자는 i18n · 그 값은 컴프 7h 와 대조된다).
+ */
+export const LAYER_KEY = Object.freeze({
+  day: 'v2steps.layerToday', month: 'v2steps.layerMonth',
+  year: 'v2steps.layerYear', daeun: 'v2steps.layerDaeun',
+});
+export const LAYER_TODAY = 'day';
+
+/** 「{layer}의 결」 한 줄 — ⛔자리표시를 코드가 채운다(문구는 통째로 i18n 에서 온다). */
+export function layerLine(layer) {
+  const key = LAYER_KEY[layer];
+  if (!key) throw new Error(`v2-today-steps: unknown layer '${layer}'`);
+  return t('v2steps.layerSignal').replace('{layer}', t(key));
+}
+
 export function stepCountText(n, total) {
   return t('v2steps.stepCount').replace('{n}', String(n)).replace('{total}', String(total));
 }
@@ -302,13 +318,26 @@ export function renderV2TodaySteps(person, when) {
     act.addEventListener('click', () => {
       const r = stepTwoReaction(pack, trace, texts.instrument);
       react.setAttribute('data-band', r.band);
-      if (r.badge) {                                  // 펜듈럼 — ⛔배지 상태뿐(채울 문구 없음)
+      if (r.badge) {
+        /* ★★펜듈럼(7판 7c · 09장 §2-e): **틀 한 줄 + 배지 한 낱말**.
+           틀은 「오늘의 결」이고 배지는 「순조로운 쪽 / 살필 쪽」 — ⛔YES/NO 는 제4조에서 내려갔다.
+           ⚠️배지는 **물음의 답이 아니라 오늘의 기울기**다(그래서 틀이 층을 말한다). */
+        react.appendChild(line('t-caption v2-step__badge-frame', layerLine(LAYER_TODAY)));
         const b = line('v2-step__badge', r.badge === 'yes' ? t('v2steps.badgeYes') : t('v2steps.badgeNo'));
         b.setAttribute('data-tilt', r.badge);
         react.appendChild(b);
       }
       if (r.signal) {
-        react.appendChild(line('t-caption v2-step__signal-label', t('v2steps.signalLabel')));
+        /* ★★신호 라벨이 **층을 말한다**(7판 7b): 「{layer}의 결」.
+           수정구는 **겉/속 두 줄**이다(7d) — 겉은 오늘, 속은 드러난 층. 그 밖의 도구는 오늘이다. */
+        if (r.revealedLayer) {
+          react.appendChild(line('t-caption v2-step__signal-frame', t('v2steps.crystalFrame')));
+          react.appendChild(line('t-caption v2-step__signal-outer', t('v2steps.crystalOuter')));
+          react.appendChild(line('t-caption v2-step__signal-label',
+            t('v2steps.crystalInner').replace('{layer}', t(LAYER_KEY[r.revealedLayer]))));
+        } else {
+          react.appendChild(line('t-caption v2-step__signal-label', layerLine(LAYER_TODAY)));
+        }
         react.appendChild(line('t-body v2-step__signal', r.signal));
       }
       if (r.pillars) {

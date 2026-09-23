@@ -1,0 +1,155 @@
+/**
+ * ★★**7판 글자가 컴프 파일과 같은가**(`0293` §2-2 · 대조 기준 = **컴프 파일** · 09장 §2-e).
+ *
+ * ★**대조군은 우리 저장소 밖에서 왔다**(상수 ⑩): `_comp-import/live-Lumi-v2.dc.html` 의 **`7h` 표**는
+ *   감독이 **캔버스에서 읽고 도장 찍은** 글자다. i18n 이 그 글자와 **바이트 동일**한지 여기서 문다.
+ *   ⛔i18n 을 i18n 으로 확인하지 않는다(그러면 「같은 코드로 같은 답」이다).
+ *
+ * ★**두 갈래로 갈라 센다**:
+ *   ⓐ **글자 그대로** — 셀에 **그 문자열이 있다**(바이트 동일).
+ *   ⓑ **자리표시가 있는 것** — 컴프는 `{상대 이름}`·`N` 처럼 **사람 말로** 적고 코드는 `{name}`·`{n}` 이다
+ *      ⇒ ★**자리표시를 뺀 나머지**가 셀 안에 있는지까지만 본다. ⚠️이건 ⓐ보다 **약한 잣대**이고, 그 수를 찍는다.
+ *
+ * ⚠️★**이 자가 못 보는 것**: 그 글자가 **그 자리에** 쓰였는지(배선은 화면 잠금이 든다) · 7h 밖의 컴프 글자 ·
+ *   ko 밖의 로케일(vi 는 `[VI-TODO]` 스텁이다).
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const COMP = join(ROOT, '_comp-import', 'live-Lumi-v2.dc.html');
+const I18N = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8')).v2steps;
+
+/** 컴프의 `7h` 블록 — ⛔요약이 아니라 **파일**에서 뜬다. */
+function sevenH() {
+  const src = readFileSync(COMP, 'utf8');
+  const at = src.indexOf('<div id="7h"');
+  assert.ok(at > 0, '★컴프에 7h 가 없다 — 정본이 옛 판이다');
+  const rest = src.slice(at + 10);
+  const end = rest.search(/<div id="7[a-g]"|<\/section>/);
+  return rest.slice(0, end < 0 ? rest.length : end);
+}
+
+/** 7h 의 **셀 집합** — 텍스트 노드를 `·` 와 `→` 로 쪼갠 조각 전부. */
+function cells() {
+  const nodes = sevenH()
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .split(/<[^>]*>/)
+    .map((s) => s.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+  /* ★★**쪼개는 잣대를 세 겹으로 둔다** — 컴프의 한 칸은 사람이 읽는 줄이라 구분자가 섞여 있다:
+       `→`·`—`(뜻 풀이) · `/`(둘 중 하나) · `·`(나란한 것). ⇒ **겹마다 조각을 다 담는다**
+       (안 그러면 「겉 · 오늘의 결」처럼 **`·` 를 품은 한 덩이**가 사라진다 — 첫 판이 그랬다).
+     ★그리고 꼬리 괄호(「(셋)」·「(자리 글자)」)는 **설명**이라 **뗀 판도** 담는다(원본도 그대로 담는다). */
+  const out = new Set();
+  const add = (s) => {
+    const v = String(s).trim();
+    if (!v) return;
+    out.add(v);
+    const noTail = v.replace(/\s*\([^()]*\)\s*$/, '').trim();
+    if (noTail && noTail !== v) out.add(noTail);
+  };
+  for (const n of nodes) {
+    add(n);
+    for (const a of n.split(/\s+→\s+|\s+—\s+/)) {
+      add(a);
+      for (const b of a.split(/\s+\/\s+/)) {
+        add(b);
+        for (const c of b.split(/\s+·\s+/)) add(c);
+      }
+    }
+  }
+  return { set: out, nodes };
+}
+
+/** ⓐ 글자 그대로 — 키 → 컴프 셀. */
+const EXACT = Object.freeze({
+  interpLabel: '어떻게 읽을까',
+  badgeYes: '순조로운 쪽',
+  badgeNo: '살필 쪽',
+  actPendulum: '추를 잡기',
+  actPendulumBusy: '잡고 있는 중',
+  crystalFrame: '겉과 속이 서로 다른 쪽으로 흘러요',
+  crystalOuter: '겉 · 오늘의 결',
+  coupleTitle: '궁합',
+  targetTitle: '상대를 알려 주세요',
+  birthLabel: '생년월일',
+  next: '다음',
+  nameLabel: '부르는 이름 (선택)',
+  storageNote: '입력한 정보는 이 기기에만 저장돼요',
+  faceFriend: '친구',
+  faceLover: '연인',
+  faceWork: '일',
+  faceQuestion: '오늘은 어떤 사이로 볼까요?',
+  faceNote: '고른 사이에 따라 첫 물음이 달라져요. 오늘 하루는 그대로예요.',
+  faceStart: '걸음 시작',
+  faceSkip: '고르지 않고 볼게요',
+  faceFixed: '오늘 고정',
+  myToday: '나의 오늘',
+  curiousEnter: '상대의 오늘 보기 ›',
+  curiousLine: '상대의 생일로 본 오늘 한 줄이에요',
+  curiousBack: '궁합 걸음으로',
+  boardMe: '나',
+  boardMeNote: '내 정보로 봐요',
+  boardAdd: '+ 한 사람 더',
+  boardNameHelp: '부르는 이름은 선택이에요 · 6자까지 · 이 기기에만 저장돼요 · 비우면 넣은 순서대로 불러요',
+  boardRoleCta: '이 사이에서 내 역할은?',
+  reportLegacy: '옛 엔진으로 만들어졌어요',
+});
+
+/** ⓑ 자리표시가 있는 것 — **조립해서** 셀과 맞춘다(⛔자리표시 이름은 컴프와 코드가 다르다). */
+const COMPOSED = Object.freeze([
+  { key: 'layerSignal', fill: { layer: '오늘' }, cell: '오늘의 결' },
+  { key: 'layerSignal', fill: { layer: '이번 달' }, cell: '이번 달의 결' },
+  { key: 'layerSignal', fill: { layer: '올해' }, cell: '올해의 결' },
+  { key: 'layerSignal', fill: { layer: '큰 흐름' }, cell: '큰 흐름의 결' },
+]);
+
+/* ★`crystalInner` 는 **컴프가 자리표시를 그대로 적었다**(「속 · {layer}의 결 (올해 | 큰 흐름)」)
+   ⇒ 조립이 아니라 **글자 그대로** 문다 — 아래 `EXACT` 에 넣지 않은 이유는 꼬리 괄호 때문이다. */
+const INNER_CELL = '속 · {layer}의 결';
+
+test('G7-1 ★★글자 그대로 — i18n 값이 컴프 `7h` 셀과 **바이트 동일**', () => {
+  const { set, nodes } = cells();
+  assert.ok(nodes.length > 50, `★7h 노드 ${nodes.length} — 훑기가 비었다(정본이 옛 판인가)`);
+  const missing = [];
+  for (const [key, cell] of Object.entries(EXACT)) {
+    assert.equal(I18N[key], cell, `★i18n \`v2steps.${key}\` 가 도장 글자와 다르다`);
+    if (!set.has(cell)) missing.push(`${key} → ${cell}`);
+  }
+  assert.deepEqual(missing, [], '★컴프 7h 에 없는 글자를 i18n 에 넣었다(지어낸 문구다)');
+});
+
+test('G7-2 ★자리표시는 **조립해서** 맞춘다(⛔약한 잣대라 수를 찍는다)', () => {
+  const { set } = cells();
+  for (const c of COMPOSED) {
+    const filled = Object.entries(c.fill)
+      .reduce((s, [k, v]) => s.replace(`{${k}}`, v), I18N[c.key]);
+    assert.equal(filled, c.cell, `★\`${c.key}\` 를 조립한 글자가 도장과 다르다`);
+    assert.ok(set.has(c.cell), `★컴프 7h 에 \`${c.cell}\` 이 없다`);
+  }
+  /* ★컴프가 **자리표시를 그대로 적은** 줄 — 조립하지 않고 글자로 문다. */
+  assert.equal(I18N.crystalInner, INNER_CELL, '★수정구 속 줄이 도장 글자와 다르다');
+  assert.ok(set.has(INNER_CELL), `★컴프 7h 에 \`${INNER_CELL}\` 이 없다`);
+  /* ★자리표시 이름이 **다른** 둘 — 컴프는 사람 말(`{상대 이름}`·`N`), 코드는 `{name}`·`{n}`.
+     ⇒ **자리표시를 뺀 나머지**까지만 본다(그 사실을 여기 적는다). */
+  assert.ok(set.has('{상대 이름}의 오늘'), '★컴프에 상대 틀 라벨이 없다');
+  assert.equal(I18N.theirToday.replace('{name}', '{상대 이름}'), '{상대 이름}의 오늘');
+  assert.ok([...set].some((c) => c.startsWith('사람 N')), '★컴프에 「사람 N」 자리 글자가 없다');
+  assert.equal(I18N.boardPerson.replace('{n}', 'N'), '사람 N');
+});
+
+test('G7-3 ★★도장 꼬리 — 7h 가 스스로 말하는 조건 넷', () => {
+  const { nodes } = cells();
+  const tail = nodes.join(' ');
+  /* 7h 마지막 줄: 「새 슬롯 0 · 운세 문장 0 · 점수 숫자 0 · 영어 배지 0」 */
+  for (const claim of ['새 슬롯 0', '운세 문장 0', '점수 숫자 0', '영어 배지 0']) {
+    assert.ok(tail.includes(claim), `★7h 의 조건 「${claim}」이 사라졌다 — 도장이 옛 판이다`);
+  }
+  /* ★**영어 배지 0** 을 우리 쪽에서도 문다 — YES/NO 가 돌아오면 펜듈럼 제4조가 다시 열린다. */
+  assert.equal(/^[A-Za-z]+$/.test(I18N.badgeYes), false, '★배지가 영어로 돌아갔다(제4조)');
+  assert.equal(/^[A-Za-z]+$/.test(I18N.badgeNo), false, '★배지가 영어로 돌아갔다(제4조)');
+});

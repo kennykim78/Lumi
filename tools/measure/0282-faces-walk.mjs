@@ -44,7 +44,7 @@ const MIME = {
  * 캡처가 앉는 자리 — ★**회차마다 옮긴다**(앞 회차 판을 덮으면 대조군이 사라진다).
  * ⚠️`0284` 회차 판은 `_workspace/0284/screens/` 에 그대로 있다.
  */
-export const CAPTURE_DIR = '_workspace/0290/screens';
+export const CAPTURE_DIR = '_workspace/0293/screens';
 
 /** ★표본 입력은 **고정**이다(⛔무작위 0) — 같은 입력이면 같은 경로다(결정론). */
 export const SELF = Object.freeze({ birth: '1990-05-17', hour: 10, when: '2026-01-02' });
@@ -125,6 +125,12 @@ async function walkCouple(page) {
   await page.goto(url('#/v2/couple'), { waitUntil: 'domcontentloaded' });
   await typeBirth(page, '#v2c-target', OTHERS[0]);
   await page.locator('.v2-skeleton__go').click();
+  /* ★★**걸음 ① 앞에 「면 고르기」가 섰다**(2026-09-23 · `0293` · 7판 7e) —
+     사람은 칩 하나를 **누른다**(⛔하네스가 건너뛰지 않는다 · 완주의 정의). */
+  const chip = page.locator('.v2-steps__face[data-face="friend"]');
+  await chip.waitFor({ state: 'visible', timeout: 20000 });
+  if (!await chip.isVisible()) return { reached: 0, total: 4, stop: '면 고르는 칩이 **안 보인다**' };
+  await chip.click();
   await page.locator('.v2-step--1').waitFor({ state: 'visible', timeout: 20000 });
   for (let n = 1; n <= 4; n += 1) {
     if (!await visible(page, `.v2-step--${n}`)) return { reached: n - 1, total: 4, stop: `걸음 ${n} 이 안 열린다` };

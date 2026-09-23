@@ -119,7 +119,9 @@ test('SK2 ★제외와 미판독을 **세어서 남긴다**(0 이라고 적지 �
   const writes = storageWrites();
   const probes = writes.filter((w) => isProbeKey(w.resolved));
   /* ★탐침 제외는 **눈감기가 아니라 등재**다 — 수가 늘면 여기가 울고, 그때 「정말 탐침인가」를 다시 본다. */
-  assert.ok(probes.length >= 5 && probes.length <= 14,
+  /* ★상한 14 → **16**(2026-09-23 · `0293`): 저장 모듈 둘이 늘었다(`v2ReportPin`·`callName`) —
+     둘 다 **같은 탐침 규약**(`__lumi_*probe__`)을 쓴다 ⇒ 탐침이 둘 는 것은 **예상된 증가**다. */
+  assert.ok(probes.length >= 5 && probes.length <= 16,
     `가용성 탐침 ${probes.length}곳 — 크게 변했으면 「정말 탐침인가」를 다시 읽어라`);
   const unresolved = writes.filter((w) => w.resolved === null);
   /* ★값을 못 읽은 것을 「괜찮다」로 넘기면 그게 눈감기다. 수를 들고, 늘면 운다. */

@@ -194,15 +194,19 @@ test('D8 ★쌍은 **입력 순서 그대로** 만들어진다 — 09장 §4 의
 
 test('D9 ★★임시 넷이 목록에 있고 화면에 표지로 서 있다 · ⛔새 문구 0', () => {
   const board = SKELETON_TEMPS.filter((t) => t.face === 'board');
-  /* ★5 → **4**(2026-09-22 · `0286` §1-ⓒ): `boardRules` 가 내려갔다(후보 0 도 규칙이 됐다). */
-  assert.equal(board.length, 4, `★보드 면 임시가 ${board.length} — 목록과 화면을 같이 고쳐라`);
+  /* ★5 → **4**(2026-09-22 · `0286` §1-ⓒ): `boardRules` 가 내려갔다(후보 0 도 규칙이 됐다).
+     ★4 → **2**(2026-09-23 · `0293` · 7판 7g): `boardTarget`(구성원 칸 글자) · `boardNames`(쌍 이름)가 내려갔다.
+     ⛔남은 둘은 **7판에 없는 칸**이다 — 면 제목·시작 버튼(`boardChrome`) · 렌즈 밴드(`boardLensBand`). */
+  assert.equal(board.length, 2, `★보드 면 임시가 ${board.length} — 목록과 화면을 같이 고쳐라`);
   for (const t of board) assert.ok(SCREEN.includes(t.id), `★${t.id}: 목록에 있는데 화면에 표지가 없다`);
   const code = SCREEN
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/(^|[^:])\/\/.*$/gm, '$1');
   /* ★★내려간 임시는 **표지를 세우는 줄**로 묻는다 — ⛔글자 훑기로 물으면 **주석이 걸린다**
      (「내려갔다」고 적은 그 주석이 첫 판에서 빨갛게 울었다 · 「말하는 줄 ≠ 하는 줄」의 또 한 얼굴). */
-  assert.equal(/mark\(\s*'boardRules'/.test(code), false, '★내려간 임시의 표지가 화면에 남았다');
+  for (const gone of ['boardRules', 'boardTarget', 'boardNames']) {
+    assert.equal(new RegExp(`mark\\(\\s*'${gone}'`).test(code), false, `★내려간 임시 ${gone} 의 표지가 화면에 남았다`);
+  }
   const strings = code.match(/'[^']*'|"[^"]*"|`[^`]*`/g) || [];
   assert.deepEqual(strings.filter((s) => /[가-힣]/.test(s)), [], '★화면이 한글을 직접 들고 있다');
   assert.ok(strings.length >= 15, `★문자열 ${strings.length} 개 — 훑기가 비었다`);

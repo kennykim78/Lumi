@@ -7,6 +7,8 @@
 // ⚠️★이 파일 주석에 backtick 을 안 쓴다 — qa-gate 의 screen literal 검사가
 //   backtick 을 문자열 구분자로 읽어서 주석 속 한글을 노출 리터럴로 센다.
 
+import { t } from '../i18nClient.js';
+
 /** ★바깥이 읽는 자리 — 임시 표지의 속성 이름(하네스·자가 이 상수를 수입한다). */
 export const SKELETON_ATTR = 'data-skeleton';
 
@@ -37,28 +39,49 @@ export function mark(id, slot) {
  * ★상대를 받는 칸 — 컴프가 **안 그린 상호작용**이라 가장 단순한 한 가지로 잇는다
  * (생년월일 한 칸 + 버튼 하나 · 0278 §4). ⛔저장된 사람 고르기 갈래를 지어내지 않는다.
  *
- * @param {string} tempId 이 자리를 세는 임시 id(면마다 제 id 를 준다)
+ * ★**임시 id 를 더 받지 않는다**(2026-09-23 · `0293`) — 7판이 글자를 줘서 **표지가 없다**.
  * @param {string} inputId 칸의 id(하네스가 이 이름으로 찾는다)
- * @param {(digits:string)=>void} onGo 사람이 눌렀을 때 — 받은 것은 **타이핑된 숫자 그대로**다
- * @param {string} [chromeId] 시작 버튼 글자를 세는 임시 id — 글자 없음과 상호작용 없음은 **다른 임시**다
+ * @param {(digits:string, name:string)=>void} onGo 사람이 눌렀을 때 — 받은 것은 **타이핑된 그대로**다
+ *   (둘째 인자 = **부르는 이름** · ⛔계산 인자와 **자리가 다르다** · 03장)
  */
-export function targetForm(tempId, inputId, onGo, chromeId = tempId) {
+export function targetForm(inputId, onGo) {
   const form = document.createElement('div');
   form.className = 'v2-skeleton__target';
-  form.setAttribute(SKELETON_ATTR, tempId);
+  /* ★★**글자가 왔다**(2026-09-23 · 0293 · 7판 7e) — 제목 · 생년월일 · 부르는 이름 · 다음 · 저장 안내.
+     ⇒ 이 칸은 더 이상 표지가 아니다(임시 targetForm 계열이 내려갔다).
+     ⛔한글을 여기 안 적는다 — 전부 t(v2steps.*) 이고, 그 값이 컴프 7h 와 같은지는
+     web/v2CompGlyphs.test.js 가 문다. ⚠️상호작용은 여전히 가장 단순한 한 가지다(칸 둘 + 버튼 하나). */
+  form.appendChild(line('t-h2 v2-skeleton__target-title', t('v2steps.targetTitle')));
+  form.appendChild(line('t-caption v2-skeleton__target-label', t('v2steps.birthLabel')));
   const input = document.createElement('input');
   input.id = inputId;
   input.type = 'text';
   input.inputMode = 'numeric';
   input.maxLength = 10;
   input.className = 'v2-skeleton__target-input';
-  form.appendChild(mark(tempId, 'targetBirth'));
   form.appendChild(input);
+
+  /* ★**부르는 이름**(7e · 03장 한 줄): 선택 · 6자 · **기기 안에만** · ⛔계산 입력이 아니다. */
+  form.appendChild(line('t-caption v2-skeleton__name-label', t('v2steps.nameLabel')));
+  const name = document.createElement('input');
+  name.id = `${inputId}-name`;
+  name.type = 'text';
+  name.maxLength = NAME_MAX;
+  name.placeholder = t('v2steps.namePlaceholder');
+  name.className = 'v2-skeleton__name-input';
+  form.appendChild(name);
+  form.appendChild(line('t-caption v2-skeleton__name-help', t('v2steps.nameHelp')));
+  form.appendChild(line('t-caption v2-skeleton__storage-note', t('v2steps.storageNote')));
+
   const go = document.createElement('button');
   go.type = 'button';
   go.className = 'btn btn--primary v2-skeleton__go';
-  go.appendChild(mark(chromeId, 'start'));
-  go.addEventListener('click', () => onGo(input.value));
+  go.textContent = t('v2steps.next');
+  /* ⛔이름은 **두 번째 인자**로만 나간다 — 계산에 쓰는 자리(생일)와 **자리가 다르다**(제3조·03장). */
+  go.addEventListener('click', () => onGo(input.value, name.value));
   form.appendChild(go);
   return form;
 }
+
+/** ★부르는 이름 한도 — 7판 7g 「부르는 이름 6자」(⛔수를 두 곳에 안 적는다). */
+export const NAME_MAX = 6;
