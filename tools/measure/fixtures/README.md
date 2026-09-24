@@ -8,6 +8,7 @@
 
 | 파일 | 주인 자 | 무엇 | 손/생성 | 지키는 잠금 |
 |---|---|---|---|---|
+| ⚠️`0301-plain-words-pin.json` | `tools/measure/0301-plain-words.mjs`(`PIN`) | ★**톱니의 핀** — 금지어가 든 v2 팩 문장 수 하나(+ 오늘 면 몫). ⛔**면제 목록이 아니다** — 「이 셀은 봐준다」가 없고 **줄어드는 수 하나**뿐이다(늘면 빨강 · 줄면 내리라고 말한다) | **생성**(`--pin`) | `0301-plain-words`(qa 게이트 `plain words` 채널) |
 | ⚠️`0297-today-glyphs-before.json` | `tools/measure/0297-today-glyphs.mjs`(`BASELINE`) | ★**옷 입히기 전** 오늘 면 화면 글자 — 도구 넷 × 걸음마다 **보이는 글자**를 모아 이은 sha256. 「옷만 입혔다」를 값으로 말하는 **대조군**이다 · ⛔`_workspace/` 가 아니라 여기 둔다(거긴 **지우는 손**이 지나간다) | **생성**(`--save` · 브라우저가 걸어서 뜬다) | `0297-today-glyphs`(인자 없이 돌리면 전후를 댄다) |
 | `0246-probe.fixture.txt` | `tools/measure/0246-first-bucket.mjs`(`PROBE_FIXTURE`) | `hits()` grep 의 **알려진 양성 한 줄**. ⛔제품 생존이 아니라 **자가 볼 수 있는가**를 잰다 | **손** | `0246-first-bucket.test.mjs` `B4` — 파일·양성 줄이 사라지면 운다(뮤테이션으로 쟀다 · `0267` 2-① 재확인) |
 | `0248-judgepair-caller.fixture.txt` | `tools/measure/0248-self-is-a.mjs`(`FIXTURE`) | `judgePair` **호출을 세는 자**가 실제로 무는지 보이는 합성 표본(제품 코드 아님 · 주석 한 줄은 **음성**) | **손** | `0248-self-is-a.test.mjs` — 아래 「잠금 확인」 참조 |
