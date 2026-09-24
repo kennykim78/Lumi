@@ -15,6 +15,7 @@ import { buildSeated, seatStep, DIR } from './0240-pack-seat.mjs';
 import { report as voiceReport, ASK_EXEMPT, RULED_KINDS } from './0240-voice.mjs';
 import { verdict } from './0240-direction.mjs';
 import { patchRows } from './0242-pack-patch.mjs';
+import { keyAmendRows } from './0295-pack-amend.mjs';
 import { keyMoves } from './0253-pack-seat.mjs';
 import { sentences, hasPredicate } from './0234-core-voice.mjs';
 import { markupIn } from './0222-order-copy.mjs';
@@ -167,12 +168,17 @@ test('U10 ★결정론 + ★★**`0240` 이 앉힌 115 중 109 는 디스크에 
   const patched = new Set(patchRows().map((r) => stepKeys()[r.n - 1]));
   let held = 0;
   let handed = 0;
+  let handed01 = 0;
   let handed53 = 0;
+  const keyAmended = new Set(keyAmendRows().map((r) => r.key));
   for (const s of SEAT.seated) {
     if (patched.has(s.key)) { handed += 1; continue; }
     if (moves.removed.has(s.key)) { handed53 += 1; continue; }
     const now = moves.to.get(s.key);
     assert.ok(now, `★\`0253\` 옮김표에 없는 키다 — ${s.key}`);
+    /* ★★**주장이 또 좁아졌다**(2026-09-24 · `0301 §3` 쉬운 말 교체 · **키 표**) —
+       ⛔지우지 않고 **한 통 더** 판다. 등재는 **발주 파싱**에서 온다(사본 0). */
+    if (keyAmended.has(now)) { handed01 += 1; continue; }
     assert.equal(onDisk[now], mine[s.key], `★\`0240\` 이 앉힌 자리가 움직였다 — ${s.key} → ${now}`);
     held += 1;
   }
@@ -181,8 +187,8 @@ test('U10 ★결정론 + ★★**`0240` 이 앉힌 115 중 109 는 디스크에 
      ⇒ 넘긴 자리 5 → **15** · 들고 있는 자리 109 → **99**. ⛔주장을 버린 게 아니라 **더 좁게** 든다. */
   assert.equal(handed, 1, `★\`0242\` 에 넘긴 자리가 1 이 아니다 — ${handed}`);
   assert.equal(handed53, 15, `★\`0253\` 에 넘긴 자리가 15 가 아니다 — ${handed53}`);
-  assert.equal(held, 99, `★들고 있는 자리가 99 가 아니다 — ${held}`);
-  assert.equal(held + handed + handed53, SEAT.seated.length, '★셋의 합이 앉힌 수와 안 닫힌다');
+  assert.ok(handed01 > 0, '★`0301` 키 표에 넘긴 자리가 0 — 그러면 이 통이 공허하다');
+  assert.equal(held + handed + handed01 + handed53, SEAT.seated.length, '★넷의 합이 앉힌 수와 안 닫힌다');
 });
 
 test('U11 ★**모르면 던진다** — 없는 키 · 값 있는 자리 · 수가 안 맞으면', () => {

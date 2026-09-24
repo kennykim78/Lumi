@@ -73,8 +73,13 @@ test('Z3 ★★항등 **405 = 405 + 0** · 걸음 예산 **219** 는 지금 장�
   assert.equal(R.empty, 0);
   assert.equal(R.stepBudget, keysOf().filter((k) => k.startsWith('step.')).length);
   assert.equal(R.stepBudget, 219);
-  assert.equal(R.same, 401, `★그 밖 바이트 동일이 401 이 아니다 — ${R.same}`);
-  assert.equal(R.same + R.seated.length, R.keys, '★바이트 동일 + 앉은 것이 키와 안 닫힌다');
+  /* ★★**401 → 332**(2026-09-24 · `0301 §3` 쉬운 말 교체) — 키 표가 **69 자리**의 글자를 갈았다.
+     ⛔수를 그냥 내리지 않는다 — **항등으로** 든다: 바이트 동일 + 앉은 것 + **키 표로 갈린 것** = 키.
+     그래야 다음에 한쪽만 움직이면 **여기가 운다**. */
+  assert.equal(R.same, 332, `★그 밖 바이트 동일이 332 가 아니다 — ${R.same}`);
+  assert.ok(R.keyAmended.length > 0, '★키 표로 갈린 자리가 0 — 그러면 아래 항등이 옛 꼴로 돌아간 것이다');
+  assert.equal(R.same + R.seated.length + R.keyAmended.length, R.keys,
+    '★바이트 동일 + 앉은 것 + 키 표로 갈린 것이 키와 안 닫힌다');
   assert.equal(R.renamed.length, 92, `★이름이 당겨진 키가 92 가 아니다 — ${R.renamed.length}`);
   /* ★★**당김은 식구 안에서만 · 늘 앞으로** — 식구를 넘어가면 그건 이사가 아니라 **뒤섞임**이다.
      ⇒ 식구별 당김 폭을 **수로** 든다(앞 판의 「한 칸」은 `0253` 한 판의 사실이었다). */

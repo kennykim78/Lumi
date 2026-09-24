@@ -67,13 +67,15 @@ function cells() {
 
 /** ⓐ 글자 그대로 — 키 → 컴프 셀. */
 const EXACT = Object.freeze({
-  interpLabel: '어떻게 읽을까',
-  badgeYes: '순조로운 쪽',
-  badgeNo: '살필 쪽',
+  /* ★★**쉬운 말 개정으로 갈린 여덟**(2026-09-24 · `0301 §2-4` · `plain-words.md` 바꿈표 ·
+     글자 원본 = **재임포트한 컴프 7h**). 옛 글자는 무효다 — 여기 남겨 두면 잠금이 옛 판을 지킨다. */
+  interpLabel: '풀이',
+  badgeYes: '좋은 쪽',
+  badgeNo: '조심할 쪽',
   actPendulum: '추를 잡기',
   actPendulumBusy: '잡고 있는 중',
-  crystalFrame: '겉과 속이 서로 다른 쪽으로 흘러요',
-  crystalOuter: '겉 · 오늘의 결',
+  crystalFrame: '오늘 운과 올해 운이 반대예요',
+  crystalOuter: '오늘 운',
   coupleTitle: '궁합',
   targetTitle: '상대를 알려 주세요',
   birthLabel: '생년월일',
@@ -83,8 +85,8 @@ const EXACT = Object.freeze({
   faceFriend: '친구',
   faceLover: '연인',
   faceWork: '일',
-  faceQuestion: '오늘은 어떤 사이로 볼까요?',
-  faceNote: '고른 사이에 따라 첫 물음이 달라져요. 오늘 하루는 그대로예요.',
+  faceQuestion: '오늘은 어떤 관계로 볼까요?',
+  faceNote: '고른 관계에 따라 첫 질문이 달라져요. 오늘 하루는 그대로예요.',
   faceStart: '걸음 시작',
   faceSkip: '고르지 않고 볼게요',
   faceFixed: '오늘 고정',
@@ -96,21 +98,23 @@ const EXACT = Object.freeze({
   boardMeNote: '내 정보로 봐요',
   boardAdd: '+ 한 사람 더',
   boardNameHelp: '부르는 이름은 선택이에요 · 6자까지 · 이 기기에만 저장돼요 · 비우면 넣은 순서대로 불러요',
-  boardRoleCta: '이 사이에서 내 역할은?',
+  boardRoleCta: '이 관계에서 내 역할은?',
   reportLegacy: '옛 엔진으로 만들어졌어요',
 });
 
 /** ⓑ 자리표시가 있는 것 — **조립해서** 셀과 맞춘다(⛔자리표시 이름은 컴프와 코드가 다르다). */
 const COMPOSED = Object.freeze([
-  { key: 'layerSignal', fill: { layer: '오늘' }, cell: '오늘의 결' },
-  { key: 'layerSignal', fill: { layer: '이번 달' }, cell: '이번 달의 결' },
-  { key: 'layerSignal', fill: { layer: '올해' }, cell: '올해의 결' },
-  { key: 'layerSignal', fill: { layer: '큰 흐름' }, cell: '큰 흐름의 결' },
+  /* ★쉬운 말 개정: 「{layer}의 결」 → 「{layer} 운」 · 층 이름 「큰 흐름」 → 「10년」. */
+  { key: 'layerSignal', fill: { layer: '오늘' }, cell: '오늘 운' },
+  { key: 'layerSignal', fill: { layer: '이번 달' }, cell: '이번 달 운' },
+  { key: 'layerSignal', fill: { layer: '올해' }, cell: '올해 운' },
+  { key: 'layerSignal', fill: { layer: '10년' }, cell: '10년 운' },
 ]);
 
-/* ★`crystalInner` 는 **컴프가 자리표시를 그대로 적었다**(「속 · {layer}의 결 (올해 | 큰 흐름)」)
-   ⇒ 조립이 아니라 **글자 그대로** 문다 — 아래 `EXACT` 에 넣지 않은 이유는 꼬리 괄호 때문이다. */
-const INNER_CELL = '속 · {layer}의 결';
+/* ★`crystalInner` 는 **컴프가 자리표시를 그대로 적었다**(「오늘 운 / {layer} 운 (올해 | 10년)」)
+   ⇒ 조립이 아니라 **글자 그대로** 문다 — `EXACT` 에 안 넣은 이유는 꼬리 괄호 때문이다.
+   ⚠️「겉 / 속」 알약은 **쉬운 말 개정으로 빠졌다**(디자인 회신) — 이제 두 줄이 층 이름으로만 말한다. */
+const INNER_CELL = '{layer} 운';
 
 test('G7-1 ★★글자 그대로 — i18n 값이 컴프 `7h` 셀과 **바이트 동일**', () => {
   const { set, nodes } = cells();

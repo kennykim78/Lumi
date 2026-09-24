@@ -13,6 +13,7 @@ import { patchRows, patchStep, plain, buildPatched, duplicatePairs, DIR } from '
 import { measure as posMeasure, POSITION_NOTE } from './0242-position-note.mjs';
 import { stepKeys } from './0238-order-copy.mjs';
 import { keyMoves } from './0253-pack-seat.mjs';
+import { keyAmendRows } from './0295-pack-amend.mjs';
 import { markupIn } from './0222-order-copy.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
 
@@ -135,9 +136,27 @@ test('P8 ★결정론 + ★★**`0242` 가 갈아 끼운 셋은 디스크에 그
   const onDisk = JSON.parse(readFileSync(join(DIR, 'step.json'), 'utf8'));
   const moves = keyMoves();
   const keys = stepKeys();
+  /* ★★**주장이 좁아졌다**(2026-09-24 · `0301 §3` 쉬운 말 교체 · **키 표**) —
+     그 판정이 내 셋 중 하나를 다시 갈았다. ⛔지우지 않고 **갈라서** 든다(등재는 발주 파싱에서 온다).
+     ⚠️`0301` 은 **새 키 공간**으로 적혀 있어 옮김표로 옮긴 뒤 대야 한다. */
+  const keyAmended = new Map(keyAmendRows().map((r) => [r.key, r]));
+  const heldKeys = [];
+  const handed01Keys = [];
   for (const r of ROWS) {
     const now = moves.to.get(keys[r.n - 1]);
     assert.ok(now, `★갈아 끼운 #${r.n} 이 \`0253\` 에서 걷혔다 — 그러면 이 주장을 다시 좁혀라`);
+    if (keyAmended.has(now)) { handed01Keys.push(now); continue; }
     assert.equal(onDisk[now], r.to, `★갈아 끼운 #${r.n} 이 디스크에서 바뀌었다`);
+    heldKeys.push(now);
   }
+  /* ★★**통마다 따로 문다**(상수 ⑨) — 합만 닫으면 둘이 뒤바뀌어도 초록이다.
+     · 넘긴 것: 디스크 값이 **`0301` 표 글자**다(내 글자가 아니라). · 들고 있는 것: 내 글자 그대로. */
+  for (const k of handed01Keys) {
+    assert.equal(onDisk[k], keyAmended.get(k).text, `★\`0301\` 에 넘긴 자리가 표 글자가 아니다 — ${k}`);
+  }
+  assert.ok(heldKeys.length > 0, '★들고 있는 자리가 0 — 이 주장이 통째로 넘어갔다(그러면 이 줄을 다시 써라)');
+  /* ⛔넘긴 통도 **단언 안에서** 이름을 든다(상수 ⑨ — 루프 안 검사는 자가 못 본다). */
+  assert.deepEqual(handed01Keys.filter((k) => !keyAmended.has(k)), [],
+    '★`0301` 에 넘겼다고 센 자리가 키 표에 없다 — 통이 새고 있다');
+  assert.equal(heldKeys.length + handed01Keys.length, ROWS.length, '★들고 있는 것과 넘긴 것의 합이 갈아 끼운 수와 다르다');
 });

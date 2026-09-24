@@ -28,6 +28,9 @@ import { dirname, join, normalize } from 'node:path';
 import { isMain } from '../_is-main.mjs';
 /* ★검증된 경계를 **수입**한다 — ⛔같은 정규식을 두 번 적지 않는다(`FROM_L7` 머리 참조). */
 import { L7_LEXICON } from '../../.claude/skills/lumi-qa/golden-lint.mjs';
+/* ★면은 **재료표**가 정본이다(09장 §3) — ⛔키 이름으로 짐작하지 않는다. */
+import { material } from './0234-step-material.mjs';
+import { keysOf } from './0214-copy-budget.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const CHAPTER = join(ROOT, '.Lumi_doc/spec-v2/plain-words.md');
@@ -102,6 +105,20 @@ export function cells(dir = PACK_DIR) {
   return out;
 }
 
+/**
+ * ★**오늘 면 걸음 키** — ⛔손으로 적지 않는다. **재료표 × 걸음 키**가 정본이다(09장 §3).
+ * 재료표의 행마다 `faces` 가 있고, 같은 차례의 `step.*` 키가 그 행의 자리다.
+ */
+export function todayKeys() {
+  const table = material(400).table;
+  const keys = keysOf().filter((k) => k.startsWith('step.'));
+  if (table.length !== keys.length) die(`재료표 ${table.length} ≠ 걸음 키 ${keys.length} — 같은 장으로 편 것이 아니다`);
+  const out = new Set();
+  table.forEach((r, i) => { if (r.faces && r.faces.includes('today')) out.add(keys[i]); });
+  if (!out.size) die('오늘 면 키가 0 — 잣대가 죽었다');
+  return out;
+}
+
 export function scan(lex = lexicon(), rows = cells()) {
   const hits = [];
   for (const c of rows) {
@@ -110,8 +127,12 @@ export function scan(lex = lexicon(), rows = cells()) {
   }
   const byWord = new Map();
   for (const h of hits) for (const w of h.words) byWord.set(w, (byWord.get(w) || 0) + 1);
-  /* ★**오늘 면 몫**을 따로 센다(`0301 §2-3` ④ — 이 회차 뒤 0 이라야 한다). */
-  const today = hits.filter((h) => h.file === 'step.json' && !/^step\.(attract|tension|flow_couple|understand|story|board)/.test(h.key));
+  /* ★**오늘 면 몫**을 따로 센다(`0301 §2-3` ④ — 이 회차 뒤 0 이라야 한다).
+     ⛔면을 **키 이름으로 짐작하지 않는다** — 09장 §3 이 「팩 키 ↔ (슬롯·면) 대응은 손으로 적지 않는다 ·
+     **재료표가 정본**이다」라고 못 박았다. ⚠️첫 판은 이름으로 걸러 `step.signal-interp.18~`(궁합)을
+     오늘 면으로 셌다 — 판정 §3 이 그 범위를 **다음 회차 표**라고 적어 둔 바로 그 줄이다. */
+  const faces = todayKeys();
+  const today = hits.filter((h) => h.file === 'step.json' && faces.has(h.key));
   return { cells: rows.length, hits, today, byWord: [...byWord.entries()].sort((a, b) => b[1] - a[1]) };
 }
 

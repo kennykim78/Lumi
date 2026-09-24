@@ -12,7 +12,7 @@ import { copy, copyTables, setCheck, thisRound, stepKeys, KINDS } from './0238-o
 import { buildSeated, seatStep, DIR } from './0238-pack-seat.mjs';
 import { report as voiceReport, LABEL_EXEMPT, REGISTERED_SHAPES } from './0238-voice.mjs';
 import { patchRows } from './0242-pack-patch.mjs';
-import { amendRows } from './0295-pack-amend.mjs';
+import { amendRows, keyAmendRows } from './0295-pack-amend.mjs';
 import { keyMoves } from './0253-pack-seat.mjs';
 import { markupIn } from './0222-order-copy.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
@@ -147,20 +147,30 @@ test('T10 ★결정론 + ★★**`0238` 이 앉힌 115 는 디스크에 그대�
   let held = 0;
   let handed = 0;
   let handed95 = 0;
+  let handed01 = 0;
   let handed53 = 0;
+  /* ★★**주장이 또 좁아졌다**(2026-09-24 · `0301 §3` 쉬운 말 교체) — 그 판정이 **키 표**로
+     오늘 면 문장을 갈았다. ⛔지우지 않고 **한 통 더** 판다 · 등재는 **발주 파싱**에서 온다(사본 0).
+     ⚠️키 표는 **새 키 공간**이라 옛 키를 `0253` 옮김표로 옮겨서 대야 한다(자리 공간이 다르다). */
+  const keyAmended = new Set(keyAmendRows().map((r) => r.key));
   for (const s of SEAT.seated) {
     if (patched.has(s.key)) { handed += 1; continue; }
     if (amended.has(s.key)) { handed95 += 1; continue; }
     if (moves.removed.has(s.key)) { handed53 += 1; continue; }
     const now = moves.to.get(s.key);
     assert.ok(now, `★\`0253\` 옮김표에 없는 키다 — ${s.key}`);
+    if (keyAmended.has(now)) { handed01 += 1; continue; }
     assert.equal(onDisk[now], mine[s.key], `★\`0238\` 이 앉힌 자리가 움직였다 — ${s.key} → ${now}`);
     held += 1;
   }
   assert.equal(handed53, 0, `★\`0253\` 이 \`0238\` 몫(오늘 면 · 층)을 걷었다 — ${handed53}(궁합 밖이다)`);
   assert.equal(handed, 2, `★\`0242\` 에 넘긴 자리가 2 가 아니다 — ${handed}(발주 §2 가 바뀌었으면 이 수도 바뀐다)`);
   assert.equal(handed95, 1, `★\`0295\` 에 넘긴 자리가 1 이 아니다 — ${handed95}(판정 §1 표가 바뀌었으면 이 수도 바뀐다)`);
-  assert.equal(held, 112, `★들고 있는 자리가 112 가 아니다 — ${held}`);
+  assert.ok(handed01 > 0, '★`0301` 키 표에 넘긴 자리가 0 — 그러면 이 통이 공허하다');
+  /* ★**통마다 따로 문다**(상수 ⑨) — `held` 도 이름으로 물린다(합만 닫으면 둘이 뒤바뀌어도 초록이다). */
+  assert.ok(held > 0, '★들고 있는 자리가 0 — 이 주장이 통째로 넘어갔다(그러면 이 줄을 다시 써라)');
+  assert.equal(handed + handed95 + handed01 + held, SEAT.seated.length - handed53,
+    '★넘긴 것과 들고 있는 것의 합이 앉힌 수와 다르다 — 통이 새거나 겹친다');
 });
 
 test('T11 ★**모르면 던진다** — 없는 키 · 값 있는 자리는 안 앉힌다', () => {

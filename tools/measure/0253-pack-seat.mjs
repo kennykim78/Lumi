@@ -26,7 +26,9 @@ import { join, normalize } from 'node:path';
 import { duplicatePairs, plain, DIR } from './0242-pack-patch.mjs';
 /* ★★**사슬에 네 번째 층이 끼었다**(2026-09-23 · `0295 §1`) — 앞 발주가 앉힌 글자를
    **뒤 발주가 대체**한다. ⛔`0242` 를 직접 부르지 않는다 — 부르면 정정이 **건너뛰어진다**. */
-import { buildAmended as build0295, amendLines, bare } from './0295-pack-amend.mjs';
+import {
+  buildAmended as build0295, amendLines, bare, keyAmendRows, applyKeyAmend, KEY_AMEND_ORDERS,
+} from './0295-pack-amend.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
 import { orderPath, stepKeys as oldStepKeys } from './0238-order-copy.mjs';
 import { keysOf } from './0214-copy-budget.mjs';
@@ -230,6 +232,11 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
   if (Object.keys(step).length !== newKeys.length) die(`새 걸음 키 ${Object.keys(step).length} ≠ ${newKeys.length}`);
   for (const k of newKeys) if (!(k in step)) die(`새 키가 안 찼다 — ${k}`);
 
+  /* ★★**키 표 정정은 자리를 옮긴 뒤에 온다**(2026-09-24 · `0301 §3`) —
+     그 표는 **지금 팩 키**(`step.flow.1`)로 적혀 있어 `0253` 이 옮긴 **새 공간**에서만 자리가 맞는다.
+     ⛔번호 표(`0295`·`0297`)와 한 통에 섞지 않는다 — 자리 공간이 다르다(`0295-pack-amend` 머리). */
+  const keyAmended = applyKeyAmend(step, keyAmendRows());
+
   const sorted = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]]));
   const files = base.files.filter((f) => f.path.endsWith('.json')).map((f) => {
     if (f.path !== 'step.json') return f;
@@ -259,11 +266,13 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
       + `걷은 키 **${removed.length}** · 앉은 키 **${seated.length}** · ⛔그 밖의 **${same}** 자리는 **값이 바이트 동일**하고 `
       + `그중 **${renamed.length}** 은 같은 행 뒤 자리라 **이름이 한 칸 당겨졌습니다**.\n`
       + `- 예산(써야 하는 것) = 키 − ⓐ58 = **${keys - 58}** · 걸음 예산 **${newKeys.length}**\n`
-      + `- ★★**뒤 발주가 앞 발주를 대체한 자리 ${base.places}** · 대체 사슬 **${base.amended.length}** 줄`
-      + '(⛔조용한 덮기 0 · ⛔가운데를 안 건너뛴다 · `0295 §1` · `0297 §1`):\n'
+      + `- ★★**뒤 발주가 앞 발주를 대체한 자리 ${base.places + keyAmended.length}** · `
+      + `번호 표 사슬 **${base.amended.length}** 줄 + 키 표 **${keyAmended.length}** 줄`
+      + '(⛔조용한 덮기 0 · ⛔가운데를 안 건너뛴다 · `0295 §1` · `0297 §1` · `0301 §3`):\n'
       /* ⛔**중첩 템플릿 금지** — `tools/strip-strings.mjs` 가 `${…}` 안의 백틱에서 **터진다**
          (2026-09-23 실측 · `qa` 의 `stripComments` 가 「템플릿이 안 닫힌다」로 울었다). */
       + amendLines(base.amended).map((l) => `  - ${l}\n`).join('')
+      + amendLines(keyAmended).map((l) => `  - ${l}\n`).join('')
       + '- 문장은 전부 발주에서 **파싱**해 왔습니다 — 코드가 만든 문장 0.\n'
       + `- 팩 값에 마크다운 서식 **${markupIn(tarot).length + markupIn(step).length}** — 팩 값은 화면에 그대로 나갑니다.\n\n`
       + '⚠️`contract` 는 이 디렉터리를 **아직 보지 않습니다**(13장 §6-1).\n'
@@ -271,7 +280,10 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
     count: 0,
     filled: 0,
   });
-  return { files, keys, filled, empty, stage, before, step, removed, seated, renamed, same, carried, aAfter, amended: base.amended, places: base.places, stepBudget: newKeys.length, oldKeys, newKeys, plan };
+  return {
+    files, keys, filled, empty, stage, before, step, removed, seated, renamed, same, carried, aAfter,
+    amended: base.amended, places: base.places, keyAmended, stepBudget: newKeys.length, oldKeys, newKeys, plan,
+  };
 }
 
 if (isMain(import.meta.url)) {

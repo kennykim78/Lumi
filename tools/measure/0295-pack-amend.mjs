@@ -47,6 +47,18 @@ const die = (msg) => { throw new Error(`0295-pack-amend: ${msg}`); };
  */
 export const AMEND_ORDERS = Object.freeze(['0295', '0297']);
 
+/**
+ * ★★**두 번째 표 꼴 — 「키 · 새 글자」**(2026-09-24 · `0301 §3`).
+ *
+ * ⚠️★**자리 공간이 다르다**: `AMEND_ORDERS` 의 표는 `# · 슬롯 · 글자`(발주 번호 = **옛 장** 230 자리)이고,
+ *   이 표는 **지금 팩 키**(`step.flow.1` — `0253` 이 옮긴 뒤의 219 자리)를 그대로 쓴다.
+ *   ⇒ 그래서 **붙는 자리가 다르다**: 번호 표는 `0253` **앞**(옛 공간) · 키 표는 `0253` **뒤**(새 공간).
+ *   ⛔한 통에 섞으면 같은 이름이 두 자리를 가리켜 **조용히 다른 줄을 덮는다**.
+ *
+ * ★키로 적으면 번호·슬롯 짝을 댈 일이 없다 — **키가 곧 자리**다(장이 갈래를 내려도 안 밀린다).
+ */
+export const KEY_AMEND_ORDERS = Object.freeze(['0301']);
+
 const strip = (s) => String(s).replace(/[*★⛔⚠️`]/g, '').trim();
 
 /**
@@ -96,6 +108,62 @@ export function amendRows(orders = AMEND_ORDERS, table = material(400, CHAPTER09
     }
   }
   return out;
+}
+
+/**
+ * 뒤 발주의 **키 표** — 머리가 `키 · 새 글자`(`0301 §3`).
+ * ⛔절 제목을 안 믿는다 — **표 머리**를 본다.
+ */
+export function keyAmendTables(md) {
+  const out = [];
+  for (const t of tablesOf(md).tables) {
+    if (strip(t.header[0]) !== '키') continue;
+    if (!/^새/.test(strip(t.header[1]))) continue;
+    const rows = [];
+    for (const r of t.rows.slice(2)) {
+      const key = strip(r.cells[0]);
+      const text = plain(r.cells[1]);
+      /* 키에는 **대문자가 섞인다**(`step.precisionNote-fillLater.2`) — 꼴만 보고 뜻은 안 본다. */
+      if (!/^[a-z][A-Za-z0-9_.-]*$/.test(key)) die(`팩 키 꼴이 아니다 — 「${key}」(줄 ${r.line})`);
+      if (!text) die(`글자가 비었다 — ${key}(줄 ${r.line})`);
+      rows.push({ key, text, line: r.line });
+    }
+    out.push({ at: t.at, rows });
+  }
+  return out;
+}
+
+/** 키 표 전수 — 차례가 곧 우선순위(뒤가 이긴다). */
+export function keyAmendRows(orders = KEY_AMEND_ORDERS) {
+  const out = [];
+  for (const seq of orders) {
+    const tables = keyAmendTables(readFileSync(orderPath(seq), 'utf8'));
+    if (!tables.length) die(`발주 ${seq} 에서 키 표(\`키 · 새 글자\`)를 못 찾았다`);
+    const rows = tables.flatMap((t) => t.rows);
+    const seen = new Set();
+    for (const r of rows) {
+      if (seen.has(r.key)) die(`발주 ${seq} 안에서 키가 두 번 나온다 — ${r.key}`);
+      seen.add(r.key);
+      out.push({ ...r, order: seq });
+    }
+  }
+  return out;
+}
+
+/**
+ * ★키 표 정정 — **지금 팩 키 공간**에서. 같은 잣대(⛔조용한 덮기 0 · 빈 자리 0).
+ * @param {object} step `step.json` 객체(제자리에서 바뀐다)
+ */
+export function applyKeyAmend(step, rows) {
+  const done = [];
+  for (const r of rows) {
+    if (!(r.key in step)) die(`팩에 없는 키다 — ${r.key}(발주 ${r.order} · 표 결함이면 적고 올려라)`);
+    if (step[r.key] === '') die(`**빈 자리**다 — ${r.key}(이 층은 **대체**다)`);
+    if (step[r.key] === r.text) die(`★덮을 것이 없다 — ${r.key}(글자가 이미 같다)`);
+    done.push({ ...r, n: null, slot: null, from: step[r.key], to: r.text });
+    step[r.key] = r.text;
+  }
+  return done;
 }
 
 /**
@@ -165,7 +233,9 @@ export const bare = (s) => String(s).split('*').join('').split(String.fromCharCo
 
 /** ★산출에 찍는 **대체 목록** 한 줄씩(⛔조용한 덮기 0) — 팩 README 와 stdout 이 같은 글자를 쓴다. */
 export function amendLines(amended) {
-  return amended.map((a) => `\`${a.order}\` #${a.n} \`${a.slot}\` \`${a.key}\` — 「${a.from}」 → ★「${a.to}」`);
+  /* ★키 표 줄은 번호·슬롯이 **없다**(키가 곧 자리다) — 빈 칸을 「#null」로 찍지 않는다. */
+  return amended.map((a) => `\`${a.order}\` ${a.n === null ? '' : `#${a.n} \`${a.slot}\` `}`
+    + `\`${a.key}\` — 「${a.from}」 → ★「${a.to}」`);
 }
 
 if (isMain(import.meta.url)) {
