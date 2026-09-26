@@ -107,6 +107,10 @@ async function walkOne(browser, sample, opts = {}) {
     const path = join(dir, `${name}.png`);
     /* ⛔못 찍으면 **화면 전체로 슬쩍 대체하지 않는다** — 던져서 「던졌다」로 적힌다(모르면 터진다). */
     if (opts.shots === false) return;
+    /* ★★**전체 화면도 같이 찍는다**(2026-09-26 · `0303 §2-2`) — 걸음 블록만 찍으면
+       **프레임(바탕 · 테두리 · 여백)이 잘려** 컴프와 나란히 놓아도 옷을 못 본다.
+       ⇒ 블록은 「그 걸음이 무엇인가」 · 전체는 「그 화면이 어떻게 보이나」 — **다른 축이다**. */
+    if (sel) await page.screenshot({ path: join(dir, `full-${name}.png`) });
     if (!sel) { await page.screenshot({ path }); return; }
     await page.locator(sel).first().screenshot({ path });
   };
