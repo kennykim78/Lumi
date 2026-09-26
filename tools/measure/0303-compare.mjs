@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 0303 ② — ★**컴프와 화면을 나란히**(`_workspace/0303/compare/` · 왼쪽 컴프 · 오른쪽 화면).
+ * 0303 ② — ★**컴프와 화면을 나란히**(`_workspace/<회차>/compare/` · 왼쪽 컴프 · 오른쪽 화면).
  *
  * ★**왜 나란히인가**: 「입혔다」는 **두 그림을 같이 놓아야** 판정이 된다. 한쪽만 찍으면
  *   보는 사람이 머릿속에서 옛 그림을 불러와야 하고, 그건 **기억으로 대조**하는 것이다.
@@ -13,7 +13,7 @@
  *   그린다) · 색이 맞는가(사람이 본다) · 컴프 프레임 **밖**(보드 주석).
  *   ⇒ 이 자가 내는 것은 **판정이 아니라 나란한 그림**이다. 판정은 감독이 한다.
  *
- * 실행: node tools/measure/0303-compare.mjs
+ * 실행: node tools/measure/0303-compare.mjs [--round=NNNN]
  */
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -25,7 +25,13 @@ import { strictKeys } from '../_strict-keys.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const COMP = join(ROOT, '_comp-import/live-Lumi-v2.dc.html');
-export const OUT = join(ROOT, '_workspace/0303/compare');
+/**
+ * ★**산출 자리는 회차마다 바뀐다** — ⛔파일 이름(회차)과 묶지 않는다.
+ * 기본은 **마지막으로 낸 회차**이고, 다른 회차는 `--round=NNNN` 으로 준다.
+ * (⚠️앞 판은 경로를 코드에 박아 둬서 회차가 바뀔 때마다 이 줄을 고쳐야 했다.)
+ */
+const ROUND = (process.argv.find((a) => a.startsWith('--round=')) || '--round=0305').slice(8);
+export const OUT = join(ROOT, `_workspace/${ROUND}/compare`);
 /** 걸음 캡처가 있는 자리 — `0282-browser-walk` 의 산출(⛔두 번 걷지 않는다). */
 export const SHOTS = join(ROOT, '_workspace/0299/screens');
 const PORT = 4193;

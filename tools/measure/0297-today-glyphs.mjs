@@ -35,16 +35,13 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 export const BASELINE = join(ROOT, 'tools/measure/fixtures/0297-today-glyphs-before.json');
 
 /**
- * ★`{q_pend}` 한 줄은 **예외**다(`0297 §1` 이 갈았다).
- * ⛔글자를 여기 적지 않는다 — **팩에서 읽는다**(사본이 썩지 않게).
+ * ⚠️★**「`{q_pend}` 한 줄 예외」는 내려갔다**(2026-09-26 · `0305`).
+ *
+ * 그 예외는 `0297 §1` 이 그 한 줄을 갈던 회차의 것이고, **대조군을 다시 뜬 뒤로는 가리킬 줄이 없다**.
+ * 그런데 조건이 빈 배열에서 참이 되는 꼴이라 ★**「집합은 같고 차례만 바뀐 것」까지 덮고 있었다** —
+ * 이름과 실물이 갈린 자리다. ⇒ 지우고 `compare` 가 **판정 셋**으로 갈라 찍는다.
+ * ⛔여기에 예외를 다시 만들지 않는다 — 예외가 필요하면 **그 회차의 이름으로** 새로 판다.
  */
-const PACK_KEY = 'step.q_pend-q_crystal-q_almanac.1';
-export function exemptGlyphs() {
-  const pack = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
-  const now = pack[PACK_KEY];
-  /* 옛 글자들은 **보존 파일**이 아니라 **사슬**에서 온다 — 대체 층이 정본이다. */
-  return { now };
-}
 
 /** 한 걸음에서 **보이는 글자**만 — ⛔안 보이는 것은 글자가 아니다. */
 async function visibleText(page) {
@@ -109,23 +106,33 @@ export const glyphsOf = (lines) => [...new Set(lines)];
 export const shaOf = (lines) => createHash('sha256')
   .update(glyphsOf(lines).join(String.fromCharCode(1))).digest('hex');
 
-/** 전후 대조 — `{q_pend}` 한 줄만 예외로 센다. */
-export function compare(before, after, exempt) {
+/**
+ * 전후 대조 — 판정 **셋**으로 가른다.
+ *
+ * ★★**예외의 이름이 실물과 갈라져 있었다**(2026-09-26 · `0305` 가 드러냈다).
+ *   앞 판은 「`{q_pend}` 한 줄 예외」라고 **찍으면서**, 조건은 `gone.every(…) && came.every(…)` 였다 —
+ *   `gone` 도 `came` 도 **비면 그 두 `every` 가 참**이라, 실제로는 ★**「집합은 같고 차례만 바뀐 것」**까지
+ *   같은 이름으로 덮고 있었다(그리고 그 `exempt.old` 는 이제 아무 줄도 안 가리킨다).
+ *   ⇒ **있는 그대로 찍는다**: 줄이 **생겼거나 사라졌나**(그게 「글자를 건드렸다」다)와
+ *     **차례만 바뀌었나**(그건 자리다)는 **다른 축**이다. ⛔한 이름으로 뭉치지 않는다.
+ */
+export function compare(before, after) {
   const byTool = new Map(before.tools.map((t) => [t.tool, t]));
   return after.tools.map((t) => {
     const b = byTool.get(t.tool);
-    if (!b) return { tool: t.tool, verdict: '새 도구', same: false, moved: [] };
+    if (!b) return { tool: t.tool, verdict: '새 도구', same: false, reordered: false, moved: [] };
     /* ⛔대조군에 박힌 `sha` 를 믿지 않는다 — **원자료(`lines`)에서 다시 센다**.
        (자가 무엇을 세는지 바뀌면 박아 둔 수는 **옛 잣대의 값**이다 · 「측정기 변경」 축). */
-    if (shaOf(b.lines) === t.sha) return { tool: t.tool, verdict: '동일', same: true, moved: [] };
+    if (shaOf(b.lines) === t.sha) return { tool: t.tool, verdict: '동일', same: true, reordered: false, moved: [] };
     /* 다르면 **어느 줄이 움직였는지** 낸다(⛔「다르다」로 뭉개지 않는다). */
     const gone = b.lines.filter((l) => !t.lines.includes(l));
     const came = t.lines.filter((l) => !b.lines.includes(l));
-    const onlyExempt = gone.every((l) => exempt.old.includes(l)) && came.every((l) => l === exempt.now);
+    const reordered = gone.length === 0 && came.length === 0;
     return {
       tool: t.tool,
-      verdict: onlyExempt ? `동일(★\`{q_pend}\` 한 줄 예외)` : '⛔다르다',
-      same: onlyExempt,
+      verdict: reordered ? '집합 동일 · ★**차례 바뀜**' : '⛔다르다',
+      same: reordered,
+      reordered,
       moved: [...gone.map((l) => `− ${l}`), ...came.map((l) => `+ ${l}`)],
     };
   });
@@ -163,10 +170,7 @@ if (isMain(import.meta.url)) {
     process.exit(2);
   }
   const before = JSON.parse(readFileSync(BASELINE, 'utf8'));
-  const ex = exemptGlyphs();
-  /* 옛 글자는 **대조군에 남아 있는 그 줄**이다 — ⛔코드가 한글을 들지 않는다. */
-  const old = before.tools.flatMap((t) => t.lines).filter((l) => /기우는지|물음이 있어요/.test(l));
-  const rows = compare(before, now, { old: [...new Set(old)], now: ex.now });
+  const rows = compare(before, now);
   console.log('');
   console.log('  | 도구 | 전 | 후 | 판정 |');
   console.log('  |---|---|---|---|');
@@ -179,11 +183,15 @@ if (isMain(import.meta.url)) {
     for (const m of r.moved) console.log(`  |  |  |  | ${m} |`);
   }
   const bad = rows.filter((r) => !r.same);
+  const moved = rows.filter((r) => r.reordered);
   console.log('');
   say('★글자 전후 동일', `${rows.length - bad.length} / ${rows.length}`);
+  /* ★**차례 바뀜을 따로 센다** — 「글자를 안 건드렸다」와 「자리를 안 건드렸다」는 다른 주장이다. */
+  say('  그중 차례만 바뀐 것', `${moved.length}${moved.length ? ` — ${moved.map((r) => r.tool).join(' · ')}` : ''}`);
   say('완주', `${done} / ${now.rows.length}`);
   console.log('');
-  console.log('  ⚠️안 본 것: 배치·색·크기(그게 이 회차가 바꾸는 것이다) · 안 보이는 글자 · 다른 면.');
+  console.log('  ⚠️안 본 것: 배치·색·크기(그게 이 회차가 바꾸는 것이다) · 안 보이는 글자 · 다른 면 ·');
+  console.log('     ★**같은 줄이 어느 걸음에 보이나**(되풀이는 글자가 아니라 배치다 · 위 머리 참조).');
   console.log('');
   console.log(bad.length === 0 && done === now.rows.length ? 'PASS' : '⛔FAIL');
   process.exit(bad.length === 0 && done === now.rows.length ? 0 : 1);
