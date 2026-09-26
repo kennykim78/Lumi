@@ -54,10 +54,16 @@
 .v2-step--2 { display: grid; grid-template-columns: auto 1fr auto; gap: var(--v2-space-screen-gap); align-items: start; }
 .v2-step--2 > * { grid-column: 1 / -1; }       /* 기본은 한 줄 통째 */
 
-.v2-step--2 > .v2-step__label { grid-column: 1; grid-row: 2; }
-.v2-step--2 > .v2-step__instrument { grid-column: 2; grid-row: 2; }
+/* ★라벨이 **가운데 빈 칸까지** 늘어난다(컴프의 `flex:1` 자리) — ⛔`content:` 로 빈 조각을 짓지 않는다
+   (이 파일은 글자를 안 만든다 · 머리 참조). 글자는 왼쪽에 그대로 붙는다. */
+.v2-step--2 > .v2-step__label { grid-column: 1 / 3; grid-row: 2; }
 .v2-step--2 > .v2-step__count { grid-column: 3; grid-row: 2; justify-self: end; }
 .v2-step--2 > .v2-step__bar { grid-row: 1; }
+/* ★★**도구 글자는 알약 **밖**이다**(2026-09-26 · `0305 §2` 2) — 컴프의 알약은 **한 줄**이고
+   가운데 칸은 `{instrument}` **짧은 슬롯**인데, 팩이 그 자리에 **문장**을 넣는다.
+   ⇒ 알약은 라벨·걸음만 들고(가운데는 빈 칸으로 밀어 준다) 문장은 **제 줄**로 내린다.
+   ⛔글자를 옮기지도 고치지도 않았다 — DOM 차례 그대로이고 **자리만** 바뀐다(지문 불변). */
+.v2-step--2 > .v2-step__instrument { grid-column: 1 / -1; grid-row: 3; }
 
 .v2-step__label,
 .v2-step__count {
@@ -79,7 +85,6 @@
    ⚠️세 조각은 형제라 바탕이 셋이다 ⇒ **키를 맞춰야**(`stretch`) 이음매가 안 보인다.
    ⛔가운데 정렬을 조각마다 걸면 조각 키가 글자 줄 수만큼 갈린다(앞 판이 그래서 어긋나 보였다). */
 .v2-step--2 > .v2-step__label,
-.v2-step--2 > .v2-step__instrument,
 .v2-step--2 > .v2-step__count {
   align-self: stretch;
   display: flex;
@@ -95,12 +100,130 @@
   border-right: none;
   padding-left: 14px;
 }
-.v2-step--2 > .v2-step__instrument { border-left: none; border-right: none; }
 .v2-step--2 > .v2-step__count {
   border-radius: 0 var(--v2-radius-bar) var(--v2-radius-bar) 0;
   border-left: none;
   padding-right: 14px;
 }
+
+/* ── ★부품 그림 — 컴프 `4b`·`4c`·`4d` 마크업 그대로 (`0305 §2` 2) ───────
+   ★★**짓지 않았다**: 크기·비율·반경·그림자는 전부 컴프 프레임에서 옮겼고, 색은 표 토큰으로 간다.
+   ⛔글자 0(장식이라 `aria-hidden`) — 그래서 화면 글자 지문이 안 움직인다.
+   ⚠️**토큰 밖 값**(표에 이름이 없어 컴프 값을 그대로 썼다 · 보고 목록):
+     · 수정구 겉막·빛 흰색 투명도 셋 · 타로 앞면 테두리/배지 보라
+   그 자리는 아래 `:where(.v2-shape, .v2-step__face)` 블록에 **모아** 두었다(한 자리에서 보인다). */
+.v2-shape { display: flex; align-self: center; }
+.v2-shape--pendulum { flex-direction: column; align-items: center; height: 186px; }
+.v2-shape--pendulum.v2-shape--acted { height: 104px; }
+.v2-shape__cap {
+  width: 11px;
+  height: 11px;
+  border-radius: var(--v2-radius-dot);
+  background: var(--v2-accent-line);
+}
+.v2-shape--acted .v2-shape__cap { background: var(--v2-cta-bg); }
+.v2-shape__cord { width: 2px; flex: 1; background: var(--v2-accent-line); }
+.v2-shape__bob {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--v2-radius-dot);
+  background: var(--v2-object-fill-deep);
+  border: 1px solid var(--v2-accent-line);
+  box-shadow: var(--v2-shadow-object-s);
+}
+.v2-shape--acted .v2-shape__bob {
+  width: 32px;
+  height: 32px;
+  background: var(--v2-object-fill);
+  border: 1.5px solid var(--v2-cta-bg);
+  box-shadow: var(--v2-shadow-object-m);
+}
+
+.v2-shape--crystal { flex-direction: column; align-items: center; gap: var(--v2-gap-10); }
+.v2-shape__orb {
+  width: 136px;
+  height: 136px;
+  border-radius: var(--v2-radius-dot);
+  background: var(--v2-object-glass-active);
+  border: 1px solid var(--v2-accent-line);
+  box-shadow: var(--v2-shadow-object-m);
+  position: relative;
+  overflow: hidden;
+}
+.v2-shape--acted .v2-shape__orb {
+  width: 112px;
+  height: 112px;
+  background: var(--v2-object-glass);
+  border: 1.5px solid var(--v2-cta-bg);
+}
+.v2-shape__film { position: absolute; inset: 0; }
+.v2-shape__glare { position: absolute; border-radius: var(--v2-radius-pill); }
+.v2-shape__glare--a { left: 18px; top: 44px; width: 104px; height: 14px; }
+.v2-shape__glare--b { left: 26px; top: 76px; width: 88px; height: 12px; }
+.v2-shape--acted .v2-shape__film,
+.v2-shape--acted .v2-shape__glare { display: none; }   /* 컴프 `4c-2` 의 구는 막·빛이 없다 */
+.v2-shape__stand {
+  width: 66px;
+  height: 12px;
+  border-radius: var(--v2-radius-mouth);
+  background: var(--v2-accent-line);
+}
+.v2-shape--acted .v2-shape__stand { width: 58px; height: 11px; }
+
+.v2-shape--almanac { align-items: stretch; gap: 4px; height: 170px; }
+.v2-shape__leaf {
+  width: 64px;
+  border-radius: var(--v2-radius-pillar-start);
+  background: var(--v2-object-fill-deep);
+  border: 1px solid var(--v2-accent-line);
+  box-shadow: var(--v2-shadow-object-s);
+}
+.v2-shape__rib {
+  width: 12px;
+  border-radius: 4px;
+  background: var(--v2-object-fill-deep);
+  border: 1px solid var(--v2-accent-line);
+}
+.v2-shape__rib--last { border-radius: var(--v2-radius-pillar-end); }
+
+/* ── ★타로 카드 세 장 — 컴프 `5a-1`(고른 뒤) ──────────────────────── */
+.v2-step__deck { display: flex; gap: var(--v2-gap-9); }
+.v2-step__slot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+.v2-step__face {
+  width: 100%;
+  min-height: 132px;
+  border-radius: 15px;
+  background: var(--v2-surface-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: var(--v2-gap-8);
+  box-sizing: border-box;
+}
+.v2-step__deck .v2-step__position { text-align: center; }
+.v2-step__deck .v2-step__card {
+  text-align: center;
+  font-size: var(--v2-text-badge-size);
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.v2-step__deck .v2-step__reversed { align-self: center; }
+
+/* ★★**토큰 밖 값 — 컴프 그대로**(표에 이름이 없다 · `0305 §3` ① 「목록」).
+   ⛔여기서 이름을 짓지 않는다 — 한 자리에 모아 두고 **디자인이 표에 적으면** 토큰으로 옮긴다. */
+.v2-shape__film { background: linear-gradient(150deg, rgba(255, 255, 255, .88), rgba(246, 230, 207, .72)); }
+.v2-shape__glare--a { background: rgba(255, 255, 255, .75); }
+.v2-shape__glare--b { background: rgba(255, 255, 255, .6); }
+.v2-step__face { border: 1.5px solid rgba(124, 116, 168, 1); }
 
 /* ── 질문 ───────────────────────────────────────────────────────── */
 .v2-step__q {

@@ -1,0 +1,62 @@
+// v2 오늘 면 **부품 그림** — 컴프 `4b`·`4c`·`4d` 의 마크업을 그대로 옮긴 것 (판정 `0305 §2` 2)
+//
+// ★★**짓지 않는다.** 여기 있는 모양은 전부 컴프가 그린 것이고, 이 파일이 하는 일은
+//   그 **중첩과 비율을 그대로 옮기는 것**뿐이다. 색·그림자·반경은 `tokens-v2.css`(= 컴프 표의 생성물)로 간다.
+//   ⛔새 모양을 더하거나 컴프에 없는 도구에 그림을 지어 주지 않는다(주사위 걸음 ② 는 컴프에 프레임이 없다).
+//
+// ★★**글자가 0 이다.** 부품은 전부 **장식**이라 `aria-hidden` 이고 `textContent` 를 안 쓴다 —
+//   그래서 화면 글자 지문(`0297-today-glyphs`)이 **한 자도 안 움직인다**. 그게 이 파일의 계약이다.
+//
+// ⚠️★**이 파일이 안 하는 것**: 값을 읽는 것(트레이스·팩을 모른다) · 상태(고른 것·열린 것) ·
+//   컴프에 없는 부품(걸음 ④ 프레임 · 주사위 걸음 ②)을 짓는 것.
+//
+// ⚠️주석에 backtick 을 안 쓴다 — qa 의 screen literal 검사가 backtick 을 문자열 구분자로 읽는다.
+
+/** 자식 하나를 만들어 붙인다 — 클래스만 준다(글자 0). */
+function part(parent, cls) {
+  const s = document.createElement('span');
+  s.className = cls;
+  parent.appendChild(s);
+  return s;
+}
+
+/**
+ * ★도구 그림 — 컴프 걸음 ② 프레임(`4b-0`·`4c-0`·`4d-0`)과 반응 프레임(`4b-2`·`4c-2`)의 모양.
+ * @param {string} instrument 도구 id
+ * @param {'idle'|'acted'} variant 컴프의 두 판 — 걸음 ② 그대로 / 행동 뒤
+ * @returns {HTMLElement|null} ⛔컴프에 없는 도구는 **null**(지어 주지 않는다)
+ */
+export function toolShape(instrument, variant = 'idle') {
+  const box = document.createElement('span');
+  box.className = `v2-shape v2-shape--${instrument} v2-shape--${variant}`;
+  box.setAttribute('aria-hidden', 'true');
+  if (instrument === 'pendulum') {
+    /* 컴프 4b: 꼭지 원 · 줄(flex:1) · 구슬. 행동 뒤에는 꼭지가 진해지고 구슬이 작아진다. */
+    part(box, 'v2-shape__cap');
+    part(box, 'v2-shape__cord');
+    part(box, 'v2-shape__bob');
+    return box;
+  }
+  if (instrument === 'crystal') {
+    /* 컴프 4c: 구 + 겉막 + 빛 두 줄, 그 아래 받침. ⚠️받침은 구 **밖**이다(형제). */
+    const orb = part(box, 'v2-shape__orb');
+    part(orb, 'v2-shape__film');
+    part(orb, 'v2-shape__glare v2-shape__glare--a');
+    part(orb, 'v2-shape__glare v2-shape__glare--b');
+    part(box, 'v2-shape__stand');
+    return box;
+  }
+  if (instrument === 'almanac') {
+    /* 컴프 4d: 넓은 판 하나 + 좁은 기둥 셋(마지막 기둥만 바깥 반경). */
+    part(box, 'v2-shape__leaf');
+    part(box, 'v2-shape__rib');
+    part(box, 'v2-shape__rib');
+    part(box, 'v2-shape__rib v2-shape__rib--last');
+    return box;
+  }
+  /* ⛔주사위 — 컴프에 걸음 ② 프레임이 **없다**. 지어 주지 않고 **없다고 돌려준다**. */
+  return null;
+}
+
+/** ★컴프에 그림이 있는 도구 — 바깥이 값으로 물을 수 있게 내놓는다(⛔목록을 두 곳에 안 적는다). */
+export const SHAPED = Object.freeze(['pendulum', 'crystal', 'almanac']);

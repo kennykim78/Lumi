@@ -41,6 +41,8 @@ import { setPicksOnce, setScene, readAction } from '../actionStore.js';
 import { stampOf } from '../selfStamp.js';
 /* ★옷은 **v2 면에서만** 읽힌다 — ⛔`index.html` 에 심으면 v1 도 받는다(`0303 §6` v1 무접촉). */
 import { ensureV2Styles, stepBar } from './v2-skeleton-bits.js';
+/* ★부품 그림 — 컴프 마크업 그대로(`0305 §2` 2) · **글자 0** 이라 지문이 안 움직인다. */
+import { toolShape } from './v2-shapes.js';
 import {
   stepKeysFor, INTERP_STEP2_BY_BAND, FLOW_BY_BRANCH, REVEALED, PILLAR_KEYS, ACTION_LABEL_KEY,
   POSITION_KEYS, cardNameKey, FINAL_BY_AGREE_BAND, SCORE_BY_BAND,
@@ -314,6 +316,10 @@ export function renderV2TodaySteps(person, when) {
     s2.appendChild(line('t-caption v2-step__label', t('v2steps.instrumentLabel')));
     s2.appendChild(line('t-body v2-step__instrument', texts.step2.instrument));
     s2.appendChild(line('t-h2 v2-step__q', texts.step2.q));
+    /* ★★**도구 그림**(컴프 `4b-0`·`4c-0`·`4d-0`) — 질문 아래 · 버튼 위, 컴프 그대로의 자리다.
+       ⛔주사위는 컴프에 걸음 ② 프레임이 **없어서** `null` 이 온다(지어 주지 않는다 · `0305 §2` 2). */
+    let shapeNow = toolShape(texts.instrument, 'idle');
+    if (shapeNow) s2.appendChild(shapeNow);
 
     /* ★걸음 ② 행동 → 반응(0277 ■3 · 컴프 4b~4d 의 ②③). 글자는 컴프 · 값은 트레이스. */
     const react = document.createElement('div');
@@ -356,6 +362,18 @@ export function renderV2TodaySteps(person, when) {
       }
       react.appendChild(line('t-caption v2-step__interp-label', t('v2steps.interpLabel')));
       react.appendChild(line('t-body v2-step__interp', r.interp));
+      /* ★★**행동 뒤 도구 그림**(컴프 `4b-2`·`4c-2`) — 걸음 ② 그림을 **그 자리에서** 갈아 끼운다.
+         ⛔새 자리를 만들지 않는다(컴프도 같은 자리에서 모양만 바뀐다). */
+      /* ⚠️복원 경로가 이 손을 **다시 누를 수 있다**(`act.click()`) ⇒ 지금 선 그림을 들고 있다가 간다.
+         ⛔앞 판 변수를 그대로 쓰면 두 번째에 「자식이 아니다」로 터진다. */
+      const acted = toolShape(texts.instrument, 'acted');
+      /* ⚠️★**바꿔 끼울 손이 없는 문서가 있다** — 최소 DOM 판(`0278-walk`)의 대역에는 `replaceChild` 가 없다.
+         그 판은 **흐름만** 재고 그림은 안 본다(그림은 진짜 브라우저 판이 캡처로 든다).
+         ⛔조용히 지나가는 것이 아니라 **못 바꾼다는 사실**을 조건으로 적는다. */
+      if (acted && shapeNow && typeof s2.replaceChild === 'function') {
+        s2.replaceChild(acted, shapeNow);
+        shapeNow = acted;
+      }
       react.hidden = false;
       act.hidden = true;
       draw.hidden = false;                              // 걸음 ③ 으로 가는 문이 열린다
@@ -410,11 +428,23 @@ export function renderV2TodaySteps(person, when) {
     const openCards = (picks) => {
       const full = judgeToday({ birth: person.birth, hour: person.hour, when },
         { tarot: { spread: picks.spread, picks: picks.cards } });
+      /* ★★**카드 세 장은 한 줄에 선다**(컴프 `5a-1`) — 자리 라벨 위 · 카드 상자 · 방향 배지.
+         ⛔글자를 더하거나 빼지 않는다: 자리 · 이름 · (역방향일 때만) 배지 — **차례도 그대로**다.
+         바뀐 것은 **묶음**뿐이다(셋이 형제로 흩어져 있던 것을 카드마다 한 상자로). */
+      const deck = document.createElement('div');
+      deck.className = 'v2-step__deck';
       for (const c of stepThreeTexts(pack, tarotPack, full)) {
-        s3.appendChild(line('t-caption v2-step__position', c.position));
-        s3.appendChild(line('t-h2 v2-step__card', c.cardName));
-        if (c.reversed) s3.appendChild(line('v2-step__reversed', t('v2steps.reversed')));
+        const slot = document.createElement('div');
+        slot.className = 'v2-step__slot';
+        slot.appendChild(line('t-caption v2-step__position', c.position));
+        const face = document.createElement('div');
+        face.className = 'v2-step__face';
+        face.appendChild(line('t-h2 v2-step__card', c.cardName));
+        if (c.reversed) face.appendChild(line('v2-step__reversed', t('v2steps.reversed')));
+        slot.appendChild(face);
+        deck.appendChild(slot);
       }
+      s3.appendChild(deck);
       const f = stepFourTexts(pack, full);
       s4.setAttribute('data-agree', f.agree);
       s4.appendChild(line('t-caption v2-step__final-label', t('v2steps.finalLabel')));
