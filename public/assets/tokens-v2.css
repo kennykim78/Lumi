@@ -4,12 +4,14 @@
  * 이 파일은 `tools/measure/0301-tokens-v2-gen.mjs` 가 컴프 `7i`·`7j` 표에서 만든 **생성물**입니다 — ⛔손으로 값을 더하거나 고치지 마세요(정본은 컴프 표입니다).
  *
  * ⛔`tokens.css`(v1) 를 안 건드립니다 — v2 면의 시각 정본은 **컴프**입니다(`0299 §1-ⓐ`).
- * ⚠️**합성 값 26**(그라데이션 · 투명도)은 CSS 로 옮기려면 해석이 들어 **안 지었습니다** — 아래 목록.
+ * ★값은 표의 **`CSS 값`** 열에서 **그대로** 옵니다(2026-09-26 · `0303 ①`) — 합성 47 자리도 **디자인이 적은 CSS** 입니다(⛔코드가 지은 값 0).
+ * ⚠️토큰으로 안 편 줄: 컴포넌트 3 · 조건부 3 · 선언 없음 1 — 아래 목록(⛔짓지 않습니다).
  */
 
 :root {
   /* ── 7i · 색 · 바탕 ── */
   --v2-surface-page: #FBFAF7;   /* 모든 면 바탕 */
+  --v2-surface-tint: linear-gradient(180deg, #F9E8D6 0, rgba(249,232,214,0) 200px);   /* 오늘 면 머리 물들임 · 걸음①~④ · 4a~4d */
   --v2-surface-card: #FFFFFF;   /* 선택지 버튼 · 반응 카드 · 결론 카드 */
   --v2-surface-sunken: #F6F4EF;   /* 「오늘의 도구」 줄 · 걸음 요약 줄 */
   --v2-surface-muted: #F1EEE8;   /* 펜듈럼 − 배지 「조심할 쪽」 바탕 (7c) */
@@ -35,6 +37,11 @@
   --v2-accent-soft: #F7EBDA;   /* 선택된 칩 · 선택된 선택지 · + 배지 바탕 */
   --v2-accent-line: #E9D6B9;   /* 추 줄 · 수정구 받침 · 연한 도구 테두리 */
   --v2-accent-line-active: #E4C79C;   /* 도구 행동 중 테두리 1.5px(「잡고 있는 중」) */
+  --v2-object-fill: linear-gradient(160deg, #FFF9F1 0%, #FBEEDC 100%);   /* 도구 몸(주사위 · 추 · 만세력 판) 그라데이션 */
+  --v2-object-fill-deep: linear-gradient(160deg, #FFF9F1 0%, #F6E6CF 100%);   /* 도구 몸(주사위 · 추 · 만세력 판) 그라데이션 */
+  --v2-object-glass: radial-gradient(circle at 34% 28%, #FFFFFF 0%, #FBEEDC 60%, #F6E6CF 100%);   /* 수정구 구 (4c · 7d) */
+  --v2-object-glass-active: radial-gradient(circle at 34% 30%, #FFFFFF 0%, #F6E6CF 62%, #E9D6B9 100%);   /* 수정구 구 (4c · 7d) */
+  --v2-object-glass-glow: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(251,238,220,0) 70%);   /* 수정구 구 (4c · 7d) */
   --v2-signal-label: #96835F;   /* 「{layer} 운」 · 「신호」 라벨 글자 · 「구르는 중」 */
   /* ── 7i · 색 · 해석 ── */
   --v2-interp: #5A6BC4;   /* 「풀이」(옛 「해석」) 라벨 글자 + 점 7px */
@@ -48,6 +55,8 @@
   --v2-lumi-face-fill: #CFC7E8;   /* 얼굴 */
   --v2-lumi-face-ink: #6B62A0;   /* 눈 · 입(2px) */
   --v2-lumi-face-line: #D3CBEA;   /* 얼굴 테두리 */
+  --v2-lumi-tile: linear-gradient(160deg, #EFEBF8 0%, #DCD5F0 100%);   /* 얼굴 타일 바탕 */
+  --v2-lumi-tile-line: 1px dashed rgba(124,116,168,.35);   /* 얼굴 타일 테두리 */
   /* ── 7i · 글자 크기 · 굵기 · 행간 ── */
   --v2-text-question-l-size: 26px;   /* 걸음 질문(행동 전) · 펜듈럼 {q_pend} */
   --v2-text-question-l-weight: 600;   /* 걸음 질문(행동 전) · 펜듈럼 {q_pend} */
@@ -69,13 +78,16 @@
   --v2-text-chip-weight: 700;   /* 선택된 칩 · 「구르는 중」 상태 */
   --v2-text-body-s-size: 13px;   /* 첫 신호 {signal0} */
   --v2-text-body-s-line: 1.5;   /* 첫 신호 {signal0} */
-  --v2-text-summary: 12.5px;   /* 걸음 요약 줄 「{q1} · {interp}」 */
+  --v2-text-summary-size: 12.5px;   /* 걸음 요약 줄 「{q1} · {interp}」 */
   --v2-text-label-size: 12px;   /* 「{layer} 운」 · 「풀이」 · 카드 라벨 */
   --v2-text-label-weight: 700;   /* 「{layer} 운」 · 「풀이」 · 카드 라벨 */
   --v2-text-label-tracking: .02em;   /* 「{layer} 운」 · 「풀이」 · 카드 라벨 */
   --v2-text-badge-size: 11.5px;   /* 작은 배지 {position} {score} · 「오늘 운」 틀(7c) */
   --v2-text-badge-weight: 700;   /* 작은 배지 {position} {score} · 「오늘 운」 틀(7c) */
-  --v2-text-micro: 11px;   /* 「걸음 2 / 4」 · 「역방향」 */
+  --v2-text-micro-size: 11px;   /* 「걸음 2 / 4」 · 「역방향」 */
+  --v2-weight-500: 500;   /* 세 단계만 씀 */
+  --v2-weight-600: 600;   /* 세 단계만 씀 */
+  --v2-weight-700: 700;   /* 세 단계만 씀 */
   /* ── 7i · 반경 ── */
   --v2-radius-pill: 999px;   /* 걸음 표시 칸 · 칩 · 배지 */
   --v2-radius-card-l: 26px;   /* 도구 몸 큰 판 · 선택된 결론 블록 */
@@ -84,23 +96,55 @@
   --v2-radius-bar: 18px;   /* 「오늘의 도구」 줄 · 요약 줄 */
   --v2-radius-tile: 14px;   /* 루미 얼굴 타일 · 도구 작은 판 */
   --v2-radius-quote: 12px;   /* 결론 인용 블록 {final} */
+  --v2-radius-pillar-start: 12px 4px 4px 12px;   /* 만세력 기둥 이음 (비대칭) */
+  --v2-radius-pillar-end: 4px 12px 12px 4px;   /* 만세력 기둥 이음 (비대칭) */
   --v2-radius-chip-s: 6px;   /* 걸음③ 작은 칩 (1곳) */
+  --v2-radius-dot: 50%;   /* 점 · 추 · 얼굴 · 원형 버튼 */
+  --v2-radius-mouth: 0 0 10px 10px;   /* 루미 입 · 수정구 받침 */
   /* ── 7i · 간격 ── */
+  --v2-space-screen: 26px 24px 26px 24px;   /* 화면 틀 안쪽 · 블록 사이 */
+  --v2-space-screen-gap: 16px;   /* 화면 틀 안쪽 · 블록 사이 */
   --v2-space-screen-l: 22px;   /* 걸음① 질문 전 세로 사이 */
   --v2-space-card: 20px;   /* 반응 카드 안쪽 */
+  --v2-space-cta: 17px 17px 17px 17px;   /* 주 버튼 · 선택지 버튼(16px 안쪽 → 17 모음) */
+  --v2-control-h: 56px;   /* 주 버튼 · 선택지 버튼(16px 안쪽 → 17 모음) */
+  --v2-space-bar: 11px 14px 11px 14px;   /* 도구 줄 · 요약 줄 */
+  --v2-space-bar-summary: 13px 15px 13px 15px;   /* 도구 줄 · 요약 줄 */
+  --v2-space-chip: 4px 10px 4px 10px;   /* 칩 · 배지 */
+  --v2-gap-5: 5px;   /* 걸음 칸 사이 5 · 라벨 줄 8~9 · 카드 안 14 */
+  --v2-gap-8: 8px;   /* 걸음 칸 사이 5 · 라벨 줄 8~9 · 카드 안 14 */
+  --v2-gap-9: 9px;   /* 걸음 칸 사이 5 · 라벨 줄 8~9 · 카드 안 14 */
+  --v2-gap-10: 10px;   /* 걸음 칸 사이 5 · 라벨 줄 8~9 · 카드 안 14 */
+  --v2-gap-12: 12px;   /* 걸음 칸 사이 5 · 라벨 줄 8~9 · 카드 안 14 */
+  --v2-gap-14: 14px;   /* 걸음 칸 사이 5 · 라벨 줄 8~9 · 카드 안 14 */
+  --v2-gap-16: 16px;   /* 걸음 칸 사이 5 · 라벨 줄 8~9 · 카드 안 14 */
+  /* ── 7i · 그림자 ── */
+  --v2-shadow-object-s: 0 6px 16px 0 rgba(201,132,63,.12);   /* 작은 도구 몸 · 선택지 고른 것 */
+  --v2-shadow-object-m: 0 8px 18px 0 rgba(201,132,63,.16);   /* 주사위 · 추 몸 */
+  --v2-shadow-object-l: 0 10px 22px 0 rgba(201,132,63,.16);   /* 카드 3장 뒤집힌 것 · 수정구 행동 중 */
+  --v2-shadow-lumi-s: 0 6px 16px 0 rgba(124,116,168,.14);   /* 루미 얼굴 타일 작은 / 큰 */
+  --v2-shadow-lumi-m: 0 8px 20px 0 rgba(124,116,168,.16);   /* 루미 얼굴 타일 작은 / 큰 */
   /* ── 7j · 궁합 면 · 색 (장밋빛 주조) ── */
   --v2-compat-accent: #A9647A;   /* 궁합 주 버튼(굴리기 · 열기 · 다음 · 걸음 시작) · 걸음 칸 찬 칸 · 도구 테두리 · 라디오 고른 것 */
   --v2-compat-ink: #8E4A61;   /* 고른 칩 글자 · 끌림 · 긴장 라벨 · 렌즈 칩 「연인」 · 「{상대 이름}의 오늘」 */
   --v2-compat-soft: #F8E3EA;   /* 고른 칩 · 렌즈 칩 · 「열리는 중」 바탕 */
   --v2-compat-tint: #FAEDEF;   /* 궁합 면 머리 물들임 · 고른 라디오 줄 바탕 */
+  --v2-compat-surface-tint: linear-gradient(180deg, #FAEDEF 0, rgba(250,237,239,0) 200px);   /* 궁합 면 머리 물들임 · 고른 라디오 줄 바탕 */
   --v2-compat-line: #EFD2DA;   /* 연한 테두리 · 도구 몸 테두리 */
   --v2-compat-line-active: #E3B7C3;   /* 도구 행동 중 테두리 (1곳) */
   --v2-compat-disabled-bg: #F0D3DC;   /* 주 버튼 누른 직후 바탕 */
   --v2-compat-muted: #C193A2;   /* 주 버튼 누른 직후 글자 · 두 장 카드 방향 화살표 */
+  --v2-compat-object-fill: linear-gradient(160deg, #FFF6F8 0%, #F6E3E8 100%);   /* 도구 몸(주사위 · 카드 두 장) */
+  --v2-compat-object-fill-soft: linear-gradient(160deg, #FFF6F8 0%, #FAEDEF 100%);   /* 도구 몸(주사위 · 카드 두 장) */
+  --v2-compat-glass: radial-gradient(circle at 34% 28%, #FFFFFF 0%, #FFF6F8 60%, #FAEDEF 100%);   /* 이해 구(4e) */
+  --v2-compat-glass-active: radial-gradient(circle at 34% 30%, #FFFFFF 0%, #FAEDEF 62%, #EFD2DA 100%);   /* 이해 구(4e) */
   /* ── 7j · 보드 면 · 색 (남색 주조) ── */
   --v2-board-accent: #5A6BC4;   /* 시작 버튼 「관계 보기」 · 고른 렌즈 테두리 · 강조 얼굴 테두리 */
   --v2-board-ink: #41508F;   /* 이름 알약 글자 · 강조 얼굴 이목구비 */
   --v2-board-soft: #E7EAF7;   /* 고른 렌즈 · 이름 알약 · 보드 면 머리 물들임 */
+  --v2-board-surface-tint: linear-gradient(180deg, #E7EAF7 0, rgba(231,234,247,0) 200px);   /* 고른 렌즈 · 이름 알약 · 보드 면 머리 물들임 */
+  --v2-board-face-hi: #C3CCEC;   /* 쌍에 든 얼굴 (강조) */
+  --v2-board-face-hi-tile: linear-gradient(160deg, #E7EAF7 0%, #D6DCF2 100%);   /* 쌍에 든 얼굴 (강조) */
   --v2-board-line-dashed: #C9CFEA;   /* 「+ 한 사람 더」 점선 */
   /* ── 7j · 세 면 공통 · 새 역할 ── */
   --v2-interp-line: #D3D9F1;   /* 리포트 「모름 0 · 한 줄 자리」 테두리 */
@@ -120,36 +164,23 @@
   --v2-text-input-size: 15px;   /* 보드 부르는 이름 칸 */
   --v2-text-input-weight: 400;   /* 보드 부르는 이름 칸 */
   --v2-radius-tag: 8px;   /* 「모름」 태그 · 「열리는 중」 · 작은 굴리기 */
-  --v2-control-h: 56px;   /* 주 버튼 · 선택지 · 관계 라디오 · 보드 렌즈 버튼 */
+  --v2-space-row: 15px 16px 15px 16px;   /* 리포트 층 줄 (6a · 6b · 6c) */
+  /* ── 7j · 그림자 — 모양은 7i, 색은 면 주조 + 투명도 ── */
+  --v2-compat-shadow-object-m: 0 8px 18px 0 rgba(169,100,122,.16);   /* 궁합 도구 몸 */
+  --v2-compat-shadow-object-l: 0 10px 22px 0 rgba(169,100,122,.16);   /* 궁합 카드 · 이해 구 행동 중 */
+  --v2-board-shadow-lumi-s: 0 6px 16px 0 rgba(90,107,196,.18);   /* 보드 강조 얼굴 작은 / 큰 */
+  --v2-board-shadow-lumi-m: 0 8px 20px 0 rgba(90,107,196,.2);   /* 보드 강조 얼굴 작은 / 큰 */
 }
 
-/* ★안 지은 합성 값 — 컴프 표의 글자 그대로(사람이 정할 자리) */
-/*   7i · surface-tint = #F9E8D6 → 투명도 0 (200px)   (오늘 면 머리 물들임 · 걸음①~④ · 4a~4d) */
-/*   7i · object-fill = #FFF9F1 → #FBEEDC · #FFF9F1 → #F6E6CF (160deg)   (도구 몸(주사위 · 추 · 만세력 판) 그라데이션) */
-/*   7i · object-glass = radial #FFFFFF → #FBEEDC 60% → #F6E6CF   (수정구 구 (4c · 7d)) */
-/*   7i · lumi-tile = #EFEBF8 → #DCD5F0 (160deg)   (얼굴 타일 바탕) */
-/*   7i · lumi-tile-line = #7C74A8 + 투명도 .35 · 점선   (얼굴 타일 테두리) */
-/*   7i · radius-pillar = 12px 4px 4px 12px · 4px 12px 12px 4px   (만세력 기둥 이음 (비대칭)) */
-/*   7i · radius-dot = 50%   (점 · 추 · 얼굴 · 원형 버튼) */
-/*   7i · radius-mouth = 0 0 10px 10px   (루미 입 · 수정구 받침) */
-/*   7i · space-screen = 26px 24px (안쪽) · 16px (세로 사이)   (화면 틀 안쪽 · 블록 사이) */
-/*   7i · space-cta = 17px (안쪽) · min-height 56px   (주 버튼 · 선택지 버튼(16px 안쪽 → 17 모음)) */
-/*   7i · space-bar = 11px 14px · 13px 15px   (도구 줄 · 요약 줄) */
-/*   7i · space-chip = 4px 10px   (칩 · 배지) */
-/*   7i · shadow-object-s = 0 6px 16px + #C9843F 투명도 .12   (작은 도구 몸 · 선택지 고른 것) */
-/*   7i · shadow-object-m = 0 8px 18px + #C9843F 투명도 .16   (주사위 · 추 몸) */
-/*   7i · shadow-object-l = 0 10px 22px + #C9843F 투명도 .16   (카드 3장 뒤집힌 것 · 수정구 행동 중) */
-/*   7i · shadow-lumi = 0 6px 16px + #7C74A8 투명도 .14 · 0 8px 20px + #7C74A8 투명도 .16   (루미 얼굴 타일 작은 / 큰) */
-/*   7j · compat-object-fill = #FFF6F8 → #F6E3E8 · #FFF6F8 → #FAEDEF (160deg)   (도구 몸(주사위 · 카드 두 장)) */
-/*   7j · compat-glass = radial #FFFFFF → #FFF6F8 60% → #FAEDEF   (이해 구(4e)) */
-/*   7j · board-face-hi = #C3CCEC · 타일 #E7EAF7 → #D6DCF2 (160deg)   (쌍에 든 얼굴 (강조)) */
-/*   7j · board-signal-label = #41508F · 점 #5A6BC4   (렌즈 결과 카드 「두 사람 운」 라벨 (7g ②~④)) */
-/*   7j · board-interp-label = #6E6A63 · 점 #A6A199   (렌즈 결과 카드 「풀이」 라벨 (7g ②~④)) */
-/*   7j · icon-back = 22px 글리프 ‹ · 44px 원   (면 머리 뒤로) */
-/*   7j · space-row = 15px 16px   (리포트 층 줄 (6a · 6b · 6c)) */
-/*   7j · shadow-object-m = 0 8px 18px + #A9647A 투명도 .16   (궁합 도구 몸) */
-/*   7j · shadow-object-l = 0 10px 22px + #A9647A 투명도 .16   (궁합 카드 · 이해 구 행동 중) */
-/*   7j · shadow-lumi = 0 6px 16px + #5A6BC4 투명도 .18 · 0 8px 20px + #5A6BC4 투명도 .2   (보드 강조 얼굴 작은 / 큰) */
-/* ★값이 아니라 설명인 줄 */
-/*   7i · weight = 500 · 600 · 700 */
-/*   7i · gap = 5 · 8 · 9 · 10 · 12 · 14 · 16 */
+/* ★**컴포넌트 묶음** — 값이 아니라 **한 요소의 선언 묶음**입니다.
+ *   ⛔토큰 이름을 지어 붙이지 않습니다(읽는 쪽이 0 인 이름을 만들지 않는다) —
+ *   그 화면을 세우는 회차가 **클래스로** 옮깁니다. 글자는 표 그대로입니다. */
+/*   7j · board-signal-label — 합성 color: var(--board-ink); 점 background: var(--board-accent); */
+/*   7j · board-interp-label — 합성 color: var(--ink-secondary); 점 background: var(--ink-muted); */
+/*   7j · icon-back — 합성 width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; border: 1px solid #E4DFD6; font-size: 22px; color: #6E6A63; line-height: 1; */
+/* ★**조건부** — 선언 안에 「…일 때」가 섞여 기계가 못 가릅니다(사람이 읽습니다) */
+/*   7i · text-final — 합성 font-size: 15px; line-height: 1.7; 배지일 때 font-weight: 700; */
+/*   7j · board-signal-label — 합성 color: var(--board-ink); 점 background: var(--board-accent); */
+/*   7j · board-interp-label — 합성 color: var(--ink-secondary); 점 background: var(--ink-muted); */
+/* ★선언이 없는 줄(다른 자리에서 이미 만든 토큰) */
+/*   7j · interp-soft — 합성 (7i와 같은 토큰 — 한 번만 만든다) */

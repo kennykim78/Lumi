@@ -5,17 +5,25 @@
  * ★**왜 v2 층이 따로인가**(`0299 §1-ⓐ`): `tokens.css` 는 v1 시대의 정본이고 v2 면의 시각 정본은 **컴프**다.
  *   ⛔`tokens.css` 에 끼워 넣으면 v1 이 흔들린다 ⇒ **`public/assets/tokens-v2.css`**(v2 면에서만 읽힘).
  *
- * ★**표는 격자다**(`<tr>` 이 아니다) — 머리 넷(`역할`·`값`·`쓰는 자리 · 요소`·`모음 · 비고`) 뒤로
- *   `grid-column:1/-1` 셀이 **구획 머리**이고 나머지는 **네 칸씩** 한 줄이다.
- *   ⛔자리로 어림하지 않는다 — **머리 글자를 확인**하고, 칸 수가 넷의 배수가 아니면 **던진다**.
+ * ★**표는 격자다**(`<tr>` 이 아니다) — 머리 **다섯**(`역할`·`값`·**`CSS 값`**·`쓰는 자리 · 요소`·`모음 · 비고`)
+ *   뒤로 `grid-column:1/-1` 셀이 **구획 머리**이고 나머지는 **다섯 칸씩** 한 줄이다.
+ *   ⛔자리로 어림하지 않는다 — **머리 글자를 확인**하고, 칸 수가 다섯의 배수가 아니면 **던진다**.
  *
- * ★★**값은 갈래로 가른다 — 못 가르는 것은 짓지 않는다**:
- *   · `색` — 홑 hex 하나뿐이면 그대로 쓴다.
- *   · `길이` — `999px` 처럼 홑 길이.
- *   · `글자` — `26px · 600 · 1.4 · -0.03em` 를 **꼴로** 나눠 `-size`·`-weight`·`-line`·`-tracking` 으로.
- *   · ★`합성` — 그라데이션 · 투명도 · 여러 값(`#A → #B (160deg)` · `#A + 투명도 .35`)은
- *     CSS 한 줄로 **옮기려면 해석이 든다** ⇒ ⛔**짓지 않고 목록으로** 낸다(`0301 §7` 「새 토큰 값 짓기 0」).
- *   · `비토큰` — `500 · 600 · 700` 처럼 **쓰는 값이 아니라 설명**인 줄.
+ * ★★★**2026-09-26 — 정본이 「값」에서 「CSS 값」으로 옮겨갔다**(`0303 ①` 끼움 · 디자인이 열을 더했다).
+ *   앞 판은 `값` 칸(`26px · 600 · 1.4`)을 **꼴로 읽어** 토큰을 **지어냈고**, 읽을 수 없는 것은
+ *   「합성」으로 미뤘다(26 자리). 이제 디자인이 **CSS 한 줄을 직접 적는다**(105 행 · 새 값 0) ⇒
+ *   ★**읽지 말고 그대로 옮긴다.** 갈래 나누기(`classify`)는 **대조용으로만** 남는다
+ *   (내 26 ↔ 표의 47 이 어디서 갈리는지 보려고 · ⛔어느 쪽이 맞다고 고치지 않는다).
+ *
+ * ★**CSS 값 칸을 뜯는 규칙** — ⛔추측 0:
+ *   · 머리 `합성 ` = **디자인이 합성이라 표시한 줄**(그 표시를 그대로 센다).
+ *   · 마지막 `;` 뒤의 `(…)` = **주석**이라 뗀다.
+ *   · 선언이 `--이름: 값;` 이면 **그대로**(앞에 `--v2-` 를 붙인다).
+ *   · 선언이 `font-size: …;` 처럼 **맨 속성**이면 **묶음**이다 —
+ *     글자 넷(`font-size`·`font-weight`·`line-height`·`letter-spacing`)뿐이면 `-size`·`-weight`·`-line`·`-tracking`
+ *     토큰으로 펴고, 그 밖의 속성이 섞이면 **컴포넌트**라 ⛔토큰으로 안 짓고 **목록**으로 낸다.
+ *   · 선언 몸통에 **한글**이 남아 있으면(`배지일 때 font-weight: 700` · `점 background: …`) 그건
+ *     **조건부**라 ⛔기계가 못 가른다 ⇒ 목록으로 내고 **수를 찍는다**.
  *
  * ★**잠금**: 표에 적힌 **모든 hex 가 컴프에 실제로 있는가**(디자인이 7b~7d 를 「기억으로 확인」했다 —
  *   파일로 세운다). 없으면 목록으로 낸다(⛔조용히 넘어가지 않는다).
@@ -86,7 +94,10 @@ export function children(html) {
 const text = (h) => String(h).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 const isFullRow = (cell) => /grid-column:1\/-1/.test(cell.slice(0, 260));
 
-/** 그 아트보드의 표 — `{section, role, value, where, note}[]`. */
+/** 표의 칸 수 — 머리가 다섯이다(2026-09-26 · `CSS 값` 열이 붙었다). */
+export const COLS = 5;
+
+/** 그 아트보드의 표 — `{section, role, value, css, where, note}[]`. */
 export function tableOf(src, id) {
   const block = cutBoard(src, id);
   /* 격자 = `grid-column:1/-1` 셀을 가진 컨테이너. ⛔하나가 아니면 던진다(어느 것인지 몰라진다). */
@@ -102,24 +113,26 @@ export function tableOf(src, id) {
   if (grids.length !== 1) die(`\`${id}\` 에서 표 격자를 하나로 못 찾았다 — ${grids.length}`);
   const cells = grids[0];
   /* ⛔머리를 **확인**한다(자리로 믿지 않는다). */
-  const head = cells.slice(0, 4).map(text);
-  if (head[0] !== '역할' || head[1] !== '값') die(`\`${id}\` 머리가 「역할 · 값 …」이 아니다 — ${head.join(' | ')}`);
+  const head = cells.slice(0, COLS).map(text);
+  if (head[0] !== '역할' || head[1] !== '값' || head[2] !== 'CSS 값') {
+    die(`\`${id}\` 머리가 「역할 · 값 · CSS 값 …」이 아니다 — ${head.join(' | ')}`);
+  }
   const rows = [];
   let section = null;
   let buf = [];
-  for (const c of cells.slice(4)) {
+  for (const c of cells.slice(COLS)) {
     if (isFullRow(c)) {
-      if (buf.length) die(`\`${id}\` 구획 「${section}」 의 칸이 넷의 배수가 아니다 — 남은 ${buf.length}`);
+      if (buf.length) die(`\`${id}\` 구획 「${section}」 의 칸이 ${COLS} 의 배수가 아니다 — 남은 ${buf.length}`);
       section = text(c);
       continue;
     }
     buf.push(text(c));
-    if (buf.length === 4) {
-      rows.push({ board: id, section, role: buf[0], value: buf[1], where: buf[2], note: buf[3] });
+    if (buf.length === COLS) {
+      rows.push({ board: id, section, role: buf[0], value: buf[1], css: buf[2], where: buf[3], note: buf[4] });
       buf = [];
     }
   }
-  if (buf.length) die(`\`${id}\` 마지막 구획의 칸이 넷의 배수가 아니다 — 남은 ${buf.length}`);
+  if (buf.length) die(`\`${id}\` 마지막 구획의 칸이 ${COLS} 의 배수가 아니다 — 남은 ${buf.length}`);
   if (!rows.length) die(`\`${id}\` 에서 행을 하나도 못 읽었다`);
   return rows;
 }
@@ -156,6 +169,53 @@ export function classify(role, value) {
   return { kind: '합성' };
 }
 
+/** 글자 묶음에서 토큰 이름으로 펼 수 있는 속성 — ⛔이 넷 밖이 섞이면 **컴포넌트**다. */
+export const TEXT_PROPS = Object.freeze({
+  'font-size': 'size', 'font-weight': 'weight', 'line-height': 'line', 'letter-spacing': 'tracking',
+});
+
+const HANGUL = /[가-힣]/;
+
+/**
+ * ★**`CSS 값` 칸을 뜯는다** — ⛔추측 0 · 모르면 갈래를 **모른다고** 돌려준다.
+ * @returns {{composite:boolean, kind:'선언'|'묶음'|'컴포넌트'|'조건부'|'없음', decls:Array<[string,string]>, note:string}}
+ */
+export function parseCss(cell) {
+  const raw = String(cell).trim();
+  const composite = /^합성(\s|$)/.test(raw);
+  let body = raw.replace(/^합성\s*/, '').trim();
+  /* 마지막 `;` 뒤의 `(…)` = 주석. 선언이 하나도 없으면 칸 전체가 주석일 수 있다. */
+  let note = '';
+  const tail = body.match(/\(([^()]*)\)\s*$/);
+  if (tail && (body.lastIndexOf(';') < body.lastIndexOf('(') || !body.includes(';'))) {
+    note = tail[1];
+    body = body.slice(0, tail.index).trim();
+  }
+  if (!body) return { composite, kind: '없음', decls: [], note };
+  /* ★★**한글이 섞인 줄은 「앞은 무조건 · 뒤는 조건부」로 가른다**(2026-09-26 실측).
+     ⚠️앞 판은 통째로 「조건부」로 미뤘는데, 그러면 `text-final` 의 **무조건 두 줄**
+     (`font-size: 15px; line-height: 1.7;`)까지 사라져 **이미 쓰이는 토큰 둘이 없어졌다**.
+     ⇒ 첫 한글 **앞**까지를 선언으로 읽고, 한글부터 끝까지는 **꼬리로 적어** 목록에 남긴다.
+     ⛔꼬리를 해석하지 않는다(사람이 읽는다) · ⛔꼬리가 있다는 사실을 숨기지 않는다. */
+  let tailNote = '';
+  const hangulAt = body.search(HANGUL);
+  if (hangulAt >= 0) {
+    const cut = body.lastIndexOf(';', hangulAt);
+    tailNote = body.slice(cut + 1).trim();
+    body = cut < 0 ? '' : body.slice(0, cut + 1);
+    if (!body) return { composite, kind: '조건부', decls: [], note, tailNote };
+  }
+  const decls = [...body.matchAll(/(--[A-Za-z0-9-]+|[a-z-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]);
+  if (!decls.length) die(`\`CSS 값\` 칸에서 선언을 하나도 못 읽었다 — 「${raw.slice(0, 60)}」`);
+  /* 뜯고 남은 글자가 있으면 **조용히 반만 읽은 것**이다 ⇒ 던진다(폴백 0). */
+  const eaten = decls.reduce((n, [k, v]) => n + k.length + v.length, 0);
+  if (eaten < body.replace(/[\s:;]/g, '').length - 2) die(`\`CSS 값\` 칸을 반만 읽었다 — 「${raw.slice(0, 60)}」`);
+  if (decls.every(([k]) => k.startsWith('--'))) return { composite, kind: '선언', decls, note, tailNote };
+  if (decls.some(([k]) => k.startsWith('--'))) die(`한 칸에 커스텀 속성과 맨 속성이 섞였다 — 「${raw.slice(0, 60)}」`);
+  const kind = decls.every(([k]) => k in TEXT_PROPS) ? '묶음' : '컴포넌트';
+  return { composite, kind, decls, note, tailNote };
+}
+
 /** 표의 hex 가 컴프에 **실제로 있는가**(디자인의 「기억으로 확인」을 파일로 세운다). */
 export function hexAudit(rows, src) {
   const inComp = new Set((src.match(HEX) || []).map(norm));
@@ -174,14 +234,21 @@ export function build(src = readFileSync(COMP, 'utf8')) {
   const rows = BOARDS.flatMap((b) => tableOf(src, b.id));
   const seen = new Map();
   const out = [];
-  const composite = [];
-  const nonToken = [];
+  const component = [];
+  const conditional = [];
+  const empty = [];
   for (const r of rows) {
-    const c = classify(r.role, r.value);
-    if (c.kind === '합성') { composite.push(r); continue; }
-    if (c.kind === '비토큰') { nonToken.push(r); continue; }
-    for (const [name, val] of c.props) {
-      const key = `--v2-${name}`;
+    const c = parseCss(r.css);
+    r.parsed = c;
+    /* ★꼬리(조건부)가 있으면 **토큰을 펴면서도 목록에 올린다** — 둘은 배타가 아니다. */
+    if (c.tailNote) conditional.push(r);
+    if (c.kind === '없음') { empty.push(r); continue; }
+    if (c.kind === '조건부') { continue; }
+    if (c.kind === '컴포넌트') { component.push(r); continue; }
+    const props = c.kind === '선언'
+      ? c.decls.map(([k, v]) => [`--v2-${k.slice(2)}`, v])
+      : c.decls.map(([k, v]) => [`--v2-${r.role}-${TEXT_PROPS[k]}`, v]);
+    for (const [key, val] of props) {
       /* ⛔같은 이름이 두 값을 들면 던진다 — 조용히 덮으면 표가 거짓이 된다. */
       if (seen.has(key) && seen.get(key) !== val) die(`같은 토큰이 두 값이다 — ${key}: ${seen.get(key)} ≠ ${val}`);
       if (seen.has(key)) continue;
@@ -189,7 +256,20 @@ export function build(src = readFileSync(COMP, 'utf8')) {
       out.push({ ...r, name: key, val, kind: c.kind });
     }
   }
-  return { rows, out, composite, nonToken, audit: hexAudit(rows, src) };
+  /* ★**대조** — 내 갈래 나누기가 「합성」이라 한 줄 ↔ 표가 「합성」이라 표시한 줄.
+     ⛔어느 쪽이 맞다고 고치지 않는다(`0303 ①` 끼움) — **다른 자리만** 낸다. */
+  const mine = rows.filter((r) => classify(r.role, r.value).kind === '합성');
+  const theirs = rows.filter((r) => r.parsed.composite);
+  const key = (r) => `${r.board} ${r.role}`;
+  const mineSet = new Set(mine.map(key));
+  const theirsSet = new Set(theirs.map(key));
+  const diff = {
+    mine: mine.length,
+    theirs: theirs.length,
+    onlyTheirs: theirs.filter((r) => !mineSet.has(key(r))),
+    onlyMine: mine.filter((r) => !theirsSet.has(key(r))),
+  };
+  return { rows, out, component, conditional, empty, diff, audit: hexAudit(rows, src) };
 }
 
 const GENERATED = '이 파일은 `tools/measure/0301-tokens-v2-gen.mjs` 가 컴프 `7i`·`7j` 표에서 만든 **생성물**입니다'
@@ -198,7 +278,10 @@ const GENERATED = '이 파일은 `tools/measure/0301-tokens-v2-gen.mjs` 가 컴�
 export function css(b = build()) {
   const L = [`/**\n * LUMI v2 — Design Tokens (v2 면 전용)\n *\n * ${GENERATED}\n *`];
   L.push(' * ⛔`tokens.css`(v1) 를 안 건드립니다 — v2 면의 시각 정본은 **컴프**입니다(`0299 §1-ⓐ`).');
-  L.push(` * ⚠️**합성 값 ${b.composite.length}**(그라데이션 · 투명도)은 CSS 로 옮기려면 해석이 들어 **안 지었습니다** — 아래 목록.`);
+  L.push(` * ★값은 표의 **\`CSS 값\`** 열에서 **그대로** 옵니다(2026-09-26 · \`0303 ①\`) —`
+    + ` 합성 ${b.diff.theirs} 자리도 **디자인이 적은 CSS** 입니다(⛔코드가 지은 값 0).`);
+  L.push(` * ⚠️토큰으로 안 편 줄: 컴포넌트 ${b.component.length} · 조건부 ${b.conditional.length}`
+    + ` · 선언 없음 ${b.empty.length} — 아래 목록(⛔짓지 않습니다).`);
   L.push(' */', '', ':root {');
   let section = null;
   for (const t of b.out) {
@@ -207,11 +290,19 @@ export function css(b = build()) {
     L.push(`  ${t.name}: ${t.val};${t.where ? `   /* ${t.where} */` : ''}`);
   }
   L.push('}', '');
-  L.push('/* ★안 지은 합성 값 — 컴프 표의 글자 그대로(사람이 정할 자리) */');
-  for (const r of b.composite) L.push(`/*   ${r.board} · ${r.role} = ${r.value}   (${r.where}) */`);
-  if (b.nonToken.length) {
-    L.push('/* ★값이 아니라 설명인 줄 */');
-    for (const r of b.nonToken) L.push(`/*   ${r.board} · ${r.role} = ${r.value} */`);
+  if (b.component.length) {
+    L.push('/* ★**컴포넌트 묶음** — 값이 아니라 **한 요소의 선언 묶음**입니다.');
+    L.push(' *   ⛔토큰 이름을 지어 붙이지 않습니다(읽는 쪽이 0 인 이름을 만들지 않는다) —');
+    L.push(' *   그 화면을 세우는 회차가 **클래스로** 옮깁니다. 글자는 표 그대로입니다. */');
+    for (const r of b.component) L.push(`/*   ${r.board} · ${r.role} — ${r.css} */`);
+  }
+  if (b.conditional.length) {
+    L.push('/* ★**조건부** — 선언 안에 「…일 때」가 섞여 기계가 못 가릅니다(사람이 읽습니다) */');
+    for (const r of b.conditional) L.push(`/*   ${r.board} · ${r.role} — ${r.css} */`);
+  }
+  if (b.empty.length) {
+    L.push('/* ★선언이 없는 줄(다른 자리에서 이미 만든 토큰) */');
+    for (const r of b.empty) L.push(`/*   ${r.board} · ${r.role} — ${r.css} */`);
   }
   return `${L.join('\n')}\n`;
 }
@@ -223,10 +314,16 @@ if (isMain(import.meta.url)) {
   console.log('');
   say('표 행(7i + 7j)', b.rows.length);
   say('★만든 토큰', b.out.length);
-  say('  갈래', `색 ${b.out.filter((t) => t.kind === '색').length} · 길이 ${b.out.filter((t) => t.kind === '길이').length} · 글자 ${b.out.filter((t) => t.kind === '글자').length}`);
-  say('⛔안 지은 합성 값', b.composite.length);
-  for (const r of b.composite) console.log(`   · ${r.board} ${r.role} = ${r.value}`);
-  say('값이 아닌 줄', b.nonToken.length);
+  say('  갈래', `선언 그대로 ${b.out.filter((t) => t.kind === '선언').length} · 글자 묶음 편 것 ${b.out.filter((t) => t.kind === '묶음').length}`);
+  say('⛔토큰으로 안 편 줄', `컴포넌트 ${b.component.length} · 조건부 ${b.conditional.length} · 선언 없음 ${b.empty.length}`);
+  for (const r of [...b.component, ...b.conditional, ...b.empty]) console.log(`   · ${r.board} ${r.role} — ${r.css.slice(0, 96)}`);
+  console.log('');
+  /* ★**대조 — 목록만**(`0303 ①` 끼움: ⛔어느 쪽이 맞다고 고치지 말 것). */
+  say('★합성 대조', `내 갈래 ${b.diff.mine} ↔ 표 표시 ${b.diff.theirs} · 차이 ${b.diff.onlyTheirs.length + b.diff.onlyMine.length}`);
+  console.log(`   표만 합성이라 한 줄 ${b.diff.onlyTheirs.length}:`);
+  for (const r of b.diff.onlyTheirs) console.log(`     · ${r.board} ${r.role} — 값 「${r.value}」`);
+  console.log(`   나만 합성이라 본 줄 ${b.diff.onlyMine.length}:`);
+  for (const r of b.diff.onlyMine) console.log(`     · ${r.board} ${r.role} — 값 「${r.value}」`);
   console.log('');
   say('★표의 hex ↔ 컴프', `훑은 ${b.audit.checked} · **없는 것 ${b.audit.missing.length}**`);
   for (const m of b.audit.missing) console.log(`   ⛔ ${m.board} ${m.role} ${m.hex} — 표에 있는데 컴프에 없다`);

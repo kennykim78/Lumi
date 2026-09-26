@@ -5,11 +5,11 @@
  * ⛔**`tokens.css`(v1) 를 안 읽는다 · v1 선택자를 안 만든다** — 이 파일의 선택자는 전부 `.v2-…` 다.
  *   v2 면에서만 읽히므로(`ensureV2Styles`) v1 화면은 이 파일을 **받지도 않는다**.
  *
- * ★★**합성 값 26 자리는 「평면」으로 입혔다**(`0303 §1-ⓑ` · ⛔값 짓기 0):
- *   · 그라데이션 → **바탕색 한 겹**(`--v2-surface-page`)   · 그림자 → **0**
- *   · 안쪽 여백·비대칭 반경은 표가 **글자로 적은 값 그대로**(지어낸 값이 아니다)
- *   ⇒ 무엇을 평면으로 뒀는지는 `tools/measure/0301-tokens-v2-gen.mjs --write` 가 만든
- *     `tokens-v2.css` 꼬리 주석에 **표 글자 그대로** 남아 있다(그 26 이 이 파일의 목록이다).
+ * ★★★**평면이 끝났다**(2026-09-26 · `0303 ①` 끼움) — 디자인이 `7i`·`7j` 표에 **「CSS 값」 열**을 더했다
+ *   (105 행 · 합성 47 · 새 값 0) ⇒ 그라데이션·그림자·여백을 **표 값으로 바로** 입힌다.
+ *   · 머리 물들임 → `--v2-surface-tint`(평면 한 겹 아님)   · 그림자 → `--v2-shadow-object-*`
+ *   · 안쪽 여백·사이는 `--v2-space-*`·`--v2-gap-*`(앞 판은 같은 수를 **글자로** 적었다 — 이제 이름으로 읽는다)
+ *   ⛔여전히 **코드가 지은 값 0** 이다 — 바뀐 것은 「누가 적었나」가 아니라 「어디서 읽나」뿐이다.
  *
  * ⚠️**이 파일이 안 하는 것**: 글자를 바꾸는 것(⛔`content:` · `text-transform` 0 — `0303 §4` 「틀리면 ③」) ·
  *   다른 면(궁합 · 보드 · 리포트) · 애니메이션.
@@ -17,9 +17,10 @@
 
 /* ── 면 · 걸음 카드 ─────────────────────────────────────────────── */
 .v2-steps {
-  background: var(--v2-surface-page);          /* ★평면 — 컴프의 머리 물들임(그라데이션)은 합성이라 안 지었다 */
+  /* ★머리 물들임 — 표의 `surface-tint`(그라데이션)를 `surface-page` **위에 겹친다**(표 비고 그대로) */
+  background: var(--v2-surface-tint), var(--v2-surface-page);
   color: var(--v2-ink-primary);
-  padding: 26px 24px;                          /* 표 `space-screen` 의 안쪽 값 그대로 */
+  padding: var(--v2-space-screen);
   min-height: 100%;
   box-sizing: border-box;
 }
@@ -32,13 +33,13 @@
   margin: 0 0 14px;
 }
 
-.v2-steps__body { display: flex; flex-direction: column; gap: 16px; }
+.v2-steps__body { display: flex; flex-direction: column; gap: var(--v2-space-screen-gap); }
 
-.v2-step { display: flex; flex-direction: column; gap: 16px; }
+.v2-step { display: flex; flex-direction: column; gap: var(--v2-space-screen-gap); }
 .v2-step[hidden] { display: none; }
 
 /* ── 걸음 표시 — 네 칸(찬 칸 / 안 찬 칸) ─────────────────────────── */
-.v2-step__bar { display: flex; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.v2-step__bar { display: flex; gap: var(--v2-gap-5); margin: 0; padding: 0; list-style: none; }
 .v2-step__bar > span {
   flex: 1;
   height: 3px;
@@ -50,7 +51,7 @@
 /* ── 도구 줄 — ★컴프는 **한 줄**이다(라벨 · 도구 · 걸음 n / 4) ──────
    ⚠️화면은 세 조각(`__label`·`__instrument`·`__count`)이 **따로 선 형제**다 — 묶는 요소가 없다.
    ⇒ 걸음 카드를 격자로 두고 **세 조각만 첫 줄에** 앉힌다(⛔DOM 을 새로 짓지 않는다 · 옷으로 푼다). */
-.v2-step--2 { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: start; }
+.v2-step--2 { display: grid; grid-template-columns: auto 1fr auto; gap: var(--v2-space-screen-gap); align-items: start; }
 .v2-step--2 > * { grid-column: 1 / -1; }       /* 기본은 한 줄 통째 */
 
 .v2-step--2 > .v2-step__label { grid-column: 1; grid-row: 2; }
@@ -85,7 +86,9 @@
   align-items: center;
   background: var(--v2-surface-sunken);
   border: 1px solid var(--v2-line-subtle);
-  padding: 11px 0;                             /* 표 `space-bar` 값 그대로(합성이라 토큰이 없다) */
+  /* 표 `space-bar` = `11px 14px` — 좌우는 양 끝 조각만 들고 가운데는 0 이라 **세로만** 여기서 준다 */
+  padding-block: 11px;
+  padding-inline: 0;
 }
 .v2-step--2 > .v2-step__label {
   border-radius: var(--v2-radius-bar) 0 0 var(--v2-radius-bar);
@@ -127,8 +130,8 @@
 .v2-step__act,
 .v2-step__draw {
   width: 100%;
-  min-height: 56px;                            /* 표 `space-cta` 값 그대로 */
-  padding: 17px;
+  min-height: var(--v2-control-h);
+  padding: var(--v2-space-cta);
   border: none;
   border-radius: var(--v2-radius-cta);
   background: var(--v2-cta-bg);
@@ -146,11 +149,11 @@
   background: var(--v2-surface-card);
   border: 1px solid var(--v2-line-subtle);
   border-radius: var(--v2-radius-card);
-  padding: 18px 20px;
+  padding: var(--v2-space-card);
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  box-shadow: none;                            /* ★평면 — 표의 그림자 넷은 합성이라 안 지었다 */
+  gap: var(--v2-gap-12);
+  box-shadow: var(--v2-shadow-object-s);       /* ★표 값 그대로(앞 판은 평면 0 이었다) */
 }
 .v2-step__reaction[hidden] { display: none; }
 
@@ -182,7 +185,7 @@
   margin: 0;
   align-self: flex-start;
   border-radius: var(--v2-radius-pill);
-  padding: 4px 10px;                           /* 표 `space-chip` 값 그대로 */
+  padding: var(--v2-space-chip);
   font-size: var(--v2-text-final-size);
   font-weight: var(--v2-text-chip-weight);
 }
@@ -211,7 +214,7 @@
   background: var(--v2-accent-soft);
   color: var(--v2-accent-ink);
   border-radius: var(--v2-radius-pill);
-  padding: 4px 10px;
+  padding: var(--v2-space-chip);
   font-size: var(--v2-text-micro-size);
   font-weight: var(--v2-text-badge-weight);
 }
@@ -221,8 +224,8 @@
   background: var(--v2-surface-card);
   border: 1.5px solid var(--v2-cta-bg);
   border-radius: var(--v2-radius-card-l);
-  padding: 26px 22px;
-  gap: 14px;
+  padding: var(--v2-space-screen);
+  gap: var(--v2-gap-14);
 }
 .v2-step__final-label {
   margin: 0;
