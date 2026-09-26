@@ -13,7 +13,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildPatched as build0242 } from './0242-pack-patch.mjs';
-import { buildAmended, amendRows, amendTables, applyAmend, AMEND_ORDERS, DIR } from './0295-pack-amend.mjs';
+import {
+  buildAmended, amendRows, amendTables, applyAmend, AMEND_ORDERS, DIR,
+  routeKeyAmend, pickQuote, diskHandoff,
+} from './0295-pack-amend.mjs';
 import { orderPath, stepKeys } from './0238-order-copy.mjs';
 import { material } from './0234-step-material.mjs';
 import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
@@ -104,4 +107,58 @@ test('A7 — 정정 표를 **표 머리로** 집는다(절 제목을 안 믿는�
   assert.ok(only && !extra.length, '정정 표 행이 하나가 아니다');
   /* 머리가 다른 표는 **안 집힌다** — `0238` 의 문구 표(`# · 갈래 · 문장`)를 먹으면 안 된다. */
   assert.equal(amendTables(readFileSync(orderPath('0238'), 'utf8')).length, 0);
+});
+
+/**
+ * ★★**여기서부터는 `0303 §3` — 키 표가 `step.json` 밖으로 나갔다.**
+ *
+ * 아래 둘은 **문자열을 구조로 해석하는 코드**다(라우팅 · 낫표 집기) ⇒ CLAUDE.md 규율대로
+ * **뮤테이션 대조**를 같은 자리에 둔다: 결함을 **실제로 잡는지** 보이고, 정상에서 0 을 보인다.
+ */
+test('A8 — ★라우팅: 주인이 **없거나 둘이면 던진다**(⛔키 첫 마디로 짐작 0 · 뮤테이션)', () => {
+  const owners = new Map([
+    ['step.json', new Set(['step.a', 'both.k'])],
+    ['report.json', new Set(['report.x', 'both.k'])],
+  ]);
+  const row = (key) => ({ key, text: 'x', order: '0303' });
+  /* 정상 — 제 주인으로 간다(파일 이름과 키 첫 마디가 **같을 필요가 없다**). */
+  const ok = routeKeyAmend([row('step.a'), row('report.x')], owners);
+  assert.deepEqual([...ok.keys()].sort(), ['report.json', 'step.json']);
+  assert.deepEqual([...ok.get('step.json')].map((r) => r.key), ['step.a']);
+  /* 뮤테이션 ① — 아무도 안 가진 키(옛 판은 `step[key] = undefined` 로 **조용히** 지나갔다). */
+  assert.throws(() => routeKeyAmend([row('nobody.k')], owners), /팩에 없는 키다/);
+  /* 뮤테이션 ② — 둘이 가진 키(어느 쪽을 덮었는지 모르는 채 성공하면 그게 조용한 오답이다). */
+  assert.throws(() => routeKeyAmend([row('both.k')], owners), /파일 2 곳에 있다/);
+  /* ★거꾸로도 — 키 이름이 파일 이름과 **어긋나도** 제 주인을 찾는다(짐작하지 않는다는 증거). */
+  const odd = new Map([['board.json', new Set(['step.looksLikeStep'])]]);
+  assert.deepEqual([...routeKeyAmend([row('step.looksLikeStep')], odd).keys()], ['board.json']);
+});
+
+test('A9 — ★낫표 집기: 못 찾거나 둘이면 **던진다**(⛔폴백 0 · 뮤테이션)', () => {
+  const md = ['머리말 「첫 문장이에요.」 꼬리', '다른 줄 「둘째 문장이에요.」 끝'].join('\n');
+  assert.equal(pickQuote(md, '첫 문장'), '첫 문장이에요.');
+  /* 뮤테이션 ① — 없는 토막(폴백으로 빈 문자열을 주면 잠금이 조용히 공허해진다). */
+  assert.throws(() => pickQuote(md, '없는 토막'), /낫표를 못 찾았다/);
+  /* 뮤테이션 ② — 둘에 걸리는 토막(어느 것을 골랐는지 모르는 채 성공하면 안 된다). */
+  assert.throws(() => pickQuote(md, '문장이에요'), /낫표가 2 개다/);
+  /* ★같은 글자가 **두 번** 나오는 것은 하나로 본다(자리가 아니라 **글자**를 집는 자다). */
+  assert.equal(pickQuote(`${md}\n또 「첫 문장이에요.」`, '첫 문장'), '첫 문장이에요.');
+  /* ★중첩은 **안 먹는다** — 여는 낫표 안에 또 여는 낫표가 있으면 안쪽만 집힌다(경계로 문다). */
+  assert.equal(pickQuote('바깥 「안쪽 「속살이에요.」 뒤', '속살'), '속살이에요.');
+});
+
+test('A10 — ★생성물↔디스크는 **키마다** 댄다(넘긴 것·든 것을 갈라 센다)', () => {
+  const h = diskHandoff([{ path: 'board.json', body: `${JSON.stringify(JSON.parse(readFileSync(join(DIR, 'board.json'), 'utf8')), null, 2)}\n` }]);
+  assert.equal(h.compared, 1, '★견준 파일이 하나가 아니다');
+  assert.deepEqual(h.diff, [], '★같은 글자를 댔는데 다르다고 한다');
+  assert.ok(h.handed.length > 0, '★키 표가 보드에서 가져간 자리가 0 — 이 통이 공허하다');
+  /* 뮤테이션 — 값을 한 글자 바꾸면 **넘긴 통이 아닌 곳**에서 어긋남으로 잡힌다. */
+  const pack = JSON.parse(readFileSync(join(DIR, 'board.json'), 'utf8'));
+  const [, evenKey] = Object.keys(pack).sort();
+  const bent = { ...pack, [evenKey]: `${pack[evenKey]}!` };
+  const h2 = diskHandoff([{ path: 'board.json', body: `${JSON.stringify(bent, null, 2)}\n` }]);
+  assert.deepEqual(h2.diff.map((d) => d.key), [evenKey], '★값을 바꿨는데 안 문다');
+  /* 뮤테이션 — 키를 하나 더하면 **키 공간이 다르다**고 던진다(값만 보고 지나가지 않는다). */
+  assert.throws(() => diskHandoff([{ path: 'board.json', body: `${JSON.stringify({ ...pack, 'board.새키': 'x' }, null, 2)}\n` }]),
+    /키 공간이 디스크와 다르다/);
 });

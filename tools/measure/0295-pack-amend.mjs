@@ -25,7 +25,8 @@
  * 실행: node tools/measure/0295-pack-amend.mjs
  *   ⛔이 자는 디스크에 **안 쓴다** — 디스크 주인은 `content/ko/_v2/` 를 쥔 `0253-pack-seat` 하나다.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { buildPatched as build0242, plain, DIR } from './0242-pack-patch.mjs';
 import { orderPath, stepKeys } from './0238-order-copy.mjs';
 import { material } from './0234-step-material.mjs';
@@ -57,7 +58,60 @@ export const AMEND_ORDERS = Object.freeze(['0295', '0297']);
  *
  * ★키로 적으면 번호·슬롯 짝을 댈 일이 없다 — **키가 곧 자리**다(장이 갈래를 내려도 안 밀린다).
  */
-export const KEY_AMEND_ORDERS = Object.freeze(['0301']);
+export const KEY_AMEND_ORDERS = Object.freeze(['0301', '0303']);
+
+/**
+ * ★★**키 표는 이제 `step.json` 밖으로도 간다**(2026-09-26 · `0303 §3`) — 그 표에는
+ *   `board.pairNone` · `report.r_today.*` · `tarot.*` 가 섞여 있다.
+ *
+ * ⛔**키 첫 마디로 파일을 짐작하지 않는다** — `board.pairNone` 이 `board.json` 인 것은 **우연**이고
+ *   `step.signal-interp.18` 이 `step.json` 인 것도 규약이 아니다(파일 이름과 키 이름은 다른 축이다).
+ *   ⇒ **누가 그 키를 가지고 있나**로 가른다. 주인이 **없으면 던지고**, **둘이어도 던진다**.
+ * @param {string} dir 팩 디렉터리
+ * @returns {Map<string, Set<string>>} 파일 → 그 파일이 가진 키
+ */
+export function packKeyOwners(dir = DIR) {
+  const out = new Map();
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
+    out.set(f, new Set(Object.keys(JSON.parse(readFileSync(join(dir, f), 'utf8')))));
+  }
+  if (!out.size) die(`팩에서 파일을 하나도 못 읽었다 — ${dir}`);
+  return out;
+}
+
+/**
+ * ★정정 줄을 **주인 파일**로 가른다 — ⛔짐작 0 · ⛔조용한 누락 0.
+ * @param {Array} rows `keyAmendRows()`
+ * @param {Map<string, Set<string>>} owners 파일 → 키 집합
+ * @returns {Map<string, Array>} 파일 → 그 파일에 붙는 줄
+ */
+export function routeKeyAmend(rows, owners) {
+  const byFile = new Map();
+  for (const r of rows) {
+    const mine = [...owners.entries()].filter(([, keys]) => keys.has(r.key)).map(([p]) => p);
+    if (!mine.length) die(`팩에 없는 키다 — ${r.key}(발주 ${r.order} · 표 결함이면 적고 올려라)`);
+    if (mine.length > 1) die(`키가 파일 ${mine.length} 곳에 있다 — ${r.key}(${mine.join(', ')})`);
+    if (!byFile.has(mine[0])) byFile.set(mine[0], []);
+    byFile.get(mine[0]).push(r);
+  }
+  return byFile;
+}
+
+/**
+ * ★**발주 산문에서 낫표 글자를 집는다** — ⛔글자를 코드에 베껴 적지 않는다.
+ *
+ * ⚠️★**이것은 「문자열을 구조로 해석하는 코드」다**(CLAUDE.md 규율) ⇒ ① 뮤테이션 대조를 같은 커밋에
+ *   넣고 ② **모르면 터진다**(못 찾거나 둘이면 던진다 · 폴백 0).
+ * @param {string} md 발주 본문
+ * @param {string} needle 그 낫표 안에 반드시 들어 있어야 하는 토막
+ */
+export function pickQuote(md, needle) {
+  const hits = [...String(md).matchAll(/「([^「」]+)」/g)].map((m) => m[1]);
+  const mine = [...new Set(hits.filter((h) => h.includes(needle)))];
+  if (!mine.length) die(`발주에서 「…${needle}…」 낫표를 못 찾았다`);
+  if (mine.length > 1) die(`낫표가 ${mine.length} 개다 — 「${mine.join('」 · 「')}」`);
+  return mine[0];
+}
 
 const strip = (s) => String(s).replace(/[*★⛔⚠️`]/g, '').trim();
 
@@ -133,6 +187,50 @@ export function keyAmendTables(md) {
   return out;
 }
 
+/**
+ * ★**키 표가 덮은 키 집합** — 앞 회차 잠금들이 **소유권을 넘길 때** 이 이름으로 받는다.
+ * ⛔키 목록을 잠금 파일에 손으로 베껴 적지 않는다(사본이 썩는다 · `TAKEN_0236` 선례).
+ * @param {string[]} orders 어느 발주의 표인가(기본은 전부)
+ */
+export const keyAmendedKeys = (orders = KEY_AMEND_ORDERS) => new Set(keyAmendRows(orders).map((r) => r.key));
+
+/**
+ * ★★**생성물 ↔ 디스크** — 키 표가 **덮은 자리는 빼고** 견준다(소유권이 넘어갔다).
+ *
+ * ★**왜 파일 통째 바이트가 아닌가**(2026-09-26 · `0303 §3`): 앞 판의 앞선 층 잠금 여섯은
+ *   `report.json`·`tarot.json` 을 **통째 바이트**로 물었다. 키 표가 `step.json` 밖으로 나가자
+ *   여섯이 한꺼번에 빨개졌다 — 그런데 그건 **결함이 아니라 소유권 이동**이다.
+ *   ⇒ **키마다** 대고, 넘긴 자리와 든 자리를 **따로 센다**(합만 닫으면 둘이 뒤바뀌어도 초록이다).
+ *
+ * ⚠️**이 자가 안 보는 것**: 값이 **왜** 달라졌나(표가 맞는지는 부르는 쪽이 `notEqual` 로 문다) ·
+ *   `.json` 이 아닌 산출(README 등).
+ * @param {Array} files 생성물 `{path, body}`
+ * @param {object} opt `dir` 팩 자리 · `taken` 넘어간 키 집합 · `skip` 견주지 않을 경로(사유는 부르는 쪽 주석)
+ */
+export function diskHandoff(files, { dir = DIR, taken = keyAmendedKeys(), skip = [] } = {}) {
+  const held = [];
+  const handed = [];
+  const diff = [];
+  let compared = 0;
+  for (const f of files) {
+    if (skip.includes(f.path) || !f.path.endsWith('.json')) continue;
+    compared += 1;
+    const mine = JSON.parse(f.body);
+    const onDisk = JSON.parse(readFileSync(join(dir, f.path), 'utf8'));
+    const keysMine = Object.keys(mine).sort();
+    const keysDisk = Object.keys(onDisk).sort();
+    /* ⛔가름자를 **타이핑한 이스케이프로 적지 않는다** — 실측으로 두 번 진짜 바이트가 박혔다. */
+    const SEP = String.fromCharCode(1);
+    if (keysMine.join(SEP) !== keysDisk.join(SEP)) die(`키 공간이 디스크와 다르다 — ${f.path}`);
+    for (const [k, v] of Object.entries(mine)) {
+      if (taken.has(k)) { handed.push({ file: f.path, key: k, was: v, now: onDisk[k] }); continue; }
+      if (onDisk[k] === v) held.push(k);
+      else diff.push({ file: f.path, key: k, mine: v, disk: onDisk[k] });
+    }
+  }
+  return { held, handed, diff, compared };
+}
+
 /** 키 표 전수 — 차례가 곧 우선순위(뒤가 이긴다). */
 export function keyAmendRows(orders = KEY_AMEND_ORDERS) {
   const out = [];
@@ -152,7 +250,7 @@ export function keyAmendRows(orders = KEY_AMEND_ORDERS) {
 
 /**
  * ★키 표 정정 — **지금 팩 키 공간**에서. 같은 잣대(⛔조용한 덮기 0 · 빈 자리 0).
- * @param {object} step `step.json` 객체(제자리에서 바뀐다)
+ * @param {object} step 팩 파일 하나의 객체(제자리에서 바뀐다 · `routeKeyAmend` 가 고른 주인)
  */
 export function applyKeyAmend(step, rows) {
   const done = [];

@@ -12,7 +12,7 @@ import { copy, copyTables, setCheck, thisRound, stepKeys, KINDS } from './0238-o
 import { buildSeated, seatStep, DIR } from './0238-pack-seat.mjs';
 import { report as voiceReport, LABEL_EXEMPT, REGISTERED_SHAPES } from './0238-voice.mjs';
 import { patchRows } from './0242-pack-patch.mjs';
-import { amendRows, keyAmendRows } from './0295-pack-amend.mjs';
+import { amendRows, keyAmendRows, diskHandoff } from './0295-pack-amend.mjs';
 import { keyMoves } from './0253-pack-seat.mjs';
 import { markupIn } from './0222-order-copy.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
@@ -120,14 +120,14 @@ test('T10 ★결정론 + ★★**`0238` 이 앉힌 115 는 디스크에 그대�
    *   `0240-pack-seat` 가 만든다(뒤의 115 를 채웠다). ⛔**지우지 않는다**:
    *   이 자가 여전히 들 수 있는 것은 ★**「내가 앉힌 115 자리는 안 움직였다」**이다.
    *   나머지 파일은 아직 **이 자의 산출 그대로**라 바이트로 든다. */
-  let compared = 0;
-  for (const f of SEAT.files) {
-    // ★`0240` 소유 — `step.json`(뒤의 115) · `README.md`(그 자가 다시 쓴다).
-    if (f.path === 'step.json' || f.path === 'README.md') continue;
-    assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
-    compared += 1;
-  }
-  assert.ok(compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다(소유를 다시 적어라)');
+  /* ★★**「나머지 파일은 바이트로」가 끝났다**(2026-09-26 · `0303 §3`) — 키 표가 `step.json` 밖
+     (리포트 · 타로)으로 나갔다. ⇒ **키마다** 대고 넘긴 것·든 것을 따로 센다. */
+  const h = diskHandoff(SEAT.files, { dir: DIR, skip: ['step.json', 'README.md'] });   // ★`0240` 소유
+  assert.ok(h.compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다(소유를 다시 적어라)');
+  assert.deepEqual(h.diff, [], '디스크가 생성물과 다르다');
+  assert.ok(h.held.length > 0, '★아직 든 자리가 0 — 이 줄이 통째로 넘어갔다');
+  assert.ok(h.handed.length > 0, '★키 표에 넘긴 자리가 0 — 그 통이 공허하다');
+  for (const x of h.handed) assert.notEqual(x.now, x.was, `★넘긴 자리인데 옛 글자 그대로다 — ${x.key}`);
   const mine = JSON.parse(SEAT.files.find((f) => f.path === 'step.json').body);
   const onDisk = JSON.parse(readFileSync(join(DIR, 'step.json'), 'utf8'));
   /* ★★**`0253` 이 키 공간을 움직였다**(`{attract}` 5 → 4 · 걸음 230 → 229) — 디스크 키 공간은 `0253-seat.test` 가 든다.

@@ -28,6 +28,7 @@ import { duplicatePairs, plain, DIR } from './0242-pack-patch.mjs';
    **뒤 발주가 대체**한다. ⛔`0242` 를 직접 부르지 않는다 — 부르면 정정이 **건너뛰어진다**. */
 import {
   buildAmended as build0295, amendLines, bare, keyAmendRows, applyKeyAmend, KEY_AMEND_ORDERS,
+  routeKeyAmend, pickQuote,
 } from './0295-pack-amend.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
 import { orderPath, stepKeys as oldStepKeys } from './0238-order-copy.mjs';
@@ -234,14 +235,37 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
 
   /* ★★**키 표 정정은 자리를 옮긴 뒤에 온다**(2026-09-24 · `0301 §3`) —
      그 표는 **지금 팩 키**(`step.flow.1`)로 적혀 있어 `0253` 이 옮긴 **새 공간**에서만 자리가 맞는다.
-     ⛔번호 표(`0295`·`0297`)와 한 통에 섞지 않는다 — 자리 공간이 다르다(`0295-pack-amend` 머리). */
-  const keyAmended = applyKeyAmend(step, keyAmendRows());
+     ⛔번호 표(`0295`·`0297`)와 한 통에 섞지 않는다 — 자리 공간이 다르다(`0295-pack-amend` 머리).
+
+     ★★**이제 그 표가 `step.json` 밖으로도 간다**(2026-09-26 · `0303 §3`) — 리포트 · 타로 · 보드.
+     ⇒ 줄마다 **주인 파일**을 찾고(⛔키 첫 마디로 짐작 0), **손으로 앉힌 팩**에 붙는 줄은
+       이 뼈대가 **안 쓴다**(그 파일은 생성물이 아니다 · `HAND_SEATED`) — 대신 **세어서 목록으로 넘긴다**.
+       ⛔조용히 빼지 않는다: 안 쓴 줄이 있다는 사실이 README 와 반환값에 남고, 잠금이 디스크를 문다. */
+  const genObjs = new Map([['step.json', step]]);
+  for (const f of base.files.filter((f) => f.path.endsWith('.json') && f.path !== 'step.json')) {
+    genObjs.set(f.path, JSON.parse(f.body));
+  }
+  const owners = new Map([...genObjs].map(([p, o]) => [p, new Set(Object.keys(o))]));
+  for (const h of HAND_SEATED) {
+    owners.set(h.file, new Set(Object.keys(JSON.parse(readFileSync(join(DIR, h.file), 'utf8')))));
+  }
+  const routed = routeKeyAmend(keyAmendRows(), owners);
+  const keyAmended = [];
+  const handAmended = [];
+  for (const [path, rs] of routed) {
+    if (isHandSeated(path)) { handAmended.push(...rs.map((r) => ({ ...r, file: path, n: null, slot: null }))); continue; }
+    const obj = genObjs.get(path) || die(`주인 파일을 못 찾았다 — ${path}`);
+    keyAmended.push(...applyKeyAmend(obj, rs).map((a) => ({ ...a, file: path })));
+  }
 
   const sorted = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]]));
   const files = base.files.filter((f) => f.path.endsWith('.json')).map((f) => {
-    if (f.path !== 'step.json') return f;
-    const body = `${JSON.stringify(sorted(step), null, 2)}\n`;
-    return { path: f.path, body, count: Object.keys(step).length, filled: Object.values(step).filter((v) => v !== '').length };
+    const obj = genObjs.get(f.path) || die(`뼈대 파일의 주인이 없다 — ${f.path}`);
+    const body = `${JSON.stringify(sorted(obj), null, 2)}\n`;
+    /* ★**안 건드린 파일은 바이트 동일이라야 한다** — 다시 써서 서식이 달라지면 그 자체가 결함이다
+       (`step.json` 은 이 뼈대가 **새로 짓는** 파일이라 대조 대상이 아니다). */
+    if (f.path !== 'step.json' && !routed.has(f.path) && body !== f.body) die(`★안 건드린 파일이 움직였다 — ${f.path}`);
+    return { path: f.path, body, count: Object.keys(obj).length, filled: Object.values(obj).filter((v) => v !== '').length };
   });
   const keys = files.reduce((n, f) => n + f.count, 0);
   const filled = files.reduce((n, f) => n + f.filled, 0);
@@ -251,7 +275,17 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
   /* ★**그 밖이 바이트 동일한가** — 옮긴 걸음(값 그대로) + 걸음 밖 파일 전부. */
   const carried = plan.moved.filter((m) => step[newKeys[m.newN - 1]] === before[oldKeys[m.oldN - 1]]).length;
   const otherFiles = files.filter((f) => f.path !== 'step.json');
-  const same = carried + otherFiles.reduce((n, f) => n + f.count, 0);
+  /* ★★**걸음 밖 파일도 이제 글자가 움직인다**(2026-09-26 · `0303 §3`) — 앞 판은 그 파일들의 키를
+     **통째로** 「바이트 동일」에 더했다. 키 표가 리포트·타로로 나간 지금 그건 **거짓 수**다
+     (움직인 자리를 안 움직였다고 세운다) ⇒ **갈린 자리를 뺀다**(⛔뺀 수를 조용히 두지 않는다 —
+     아래 항등 `same + 앉은 것 + 키 표로 갈린 것 = 키` 가 한쪽만 움직이면 운다). */
+  const amendedOther = keyAmended.filter((a) => a.file !== 'step.json').length;
+  const same = carried + otherFiles.reduce((n, f) => n + f.count, 0) - amendedOther;
+  /* ★★**앉은 자리도 키 표가 덮는다**(2026-09-26 · `0303 §3`) — `{attract}` 첫 갈래가 그랬다.
+     그 한 자리는 `seated` 와 `keyAmended` **양쪽에** 있다 ⇒ 항등에서 **한 번만** 세야 한다
+     (⛔안 빼면 합이 키보다 **1** 크고, 그 1 이 어디서 왔는지 다음 사람이 못 찾는다). */
+  const seatedAmended = keyAmended.filter((a) => a.file === 'step.json'
+    && seated.some((s) => s.key === a.key)).length;
   const aAfter = seated.filter((s) => !hasPredicate(sentences(s.text)[0]));
 
   files.push({
@@ -268,11 +302,14 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
       + `- 예산(써야 하는 것) = 키 − ⓐ58 = **${keys - 58}** · 걸음 예산 **${newKeys.length}**\n`
       + `- ★★**뒤 발주가 앞 발주를 대체한 자리 ${base.places + keyAmended.length}** · `
       + `번호 표 사슬 **${base.amended.length}** 줄 + 키 표 **${keyAmended.length}** 줄`
-      + '(⛔조용한 덮기 0 · ⛔가운데를 안 건너뛴다 · `0295 §1` · `0297 §1` · `0301 §3`):\n'
+      + '(⛔조용한 덮기 0 · ⛔가운데를 안 건너뛴다 · `0295 §1` · `0297 §1` · `0301 §3` · `0303 §3`):\n'
       /* ⛔**중첩 템플릿 금지** — `tools/strip-strings.mjs` 가 `${…}` 안의 백틱에서 **터진다**
          (2026-09-23 실측 · `qa` 의 `stripComments` 가 「템플릿이 안 닫힌다」로 울었다). */
       + amendLines(base.amended).map((l) => `  - ${l}\n`).join('')
       + amendLines(keyAmended).map((l) => `  - ${l}\n`).join('')
+      + `- ★**손으로 앉힌 팩에 붙는 정정 ${handAmended.length} 줄은 이 뼈대가 쓰지 않습니다**`
+      + '(그 파일은 생성물이 아닙니다 · ⛔조용히 뺀 것이 아니라 **세어서 적습니다** · 값은 잠금이 뭅니다):\n'
+      + handAmended.map((a) => `  - \`${a.order}\` \`${a.file}\` \`${a.key}\` — ★「${a.text}」\n`).join('')
       + '- 문장은 전부 발주에서 **파싱**해 왔습니다 — 코드가 만든 문장 0.\n'
       + `- 팩 값에 마크다운 서식 **${markupIn(tarot).length + markupIn(step).length}** — 팩 값은 화면에 그대로 나갑니다.\n\n`
       + '⚠️`contract` 는 이 디렉터리를 **아직 보지 않습니다**(13장 §6-1).\n'
@@ -282,7 +319,8 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
   });
   return {
     files, keys, filled, empty, stage, before, step, removed, seated, renamed, same, carried, aAfter,
-    amended: base.amended, places: base.places, keyAmended, stepBudget: newKeys.length, oldKeys, newKeys, plan,
+    amended: base.amended, places: base.places, keyAmended, handAmended, seatedAmended,
+    stepBudget: newKeys.length, oldKeys, newKeys, plan,
   };
 }
 

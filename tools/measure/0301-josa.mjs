@@ -24,10 +24,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { isMain } from '../_is-main.mjs';
-import { keyAmendRows } from './0295-pack-amend.mjs';
+import { keyAmendRows, packKeyOwners } from './0295-pack-amend.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
-const PACK = join(ROOT, 'content/ko/_v2/step.json');
 const I18N = join(ROOT, 'i18n/ko.json');
 const die = (m) => { throw new Error(`0301-josa: ${m}`); };
 
@@ -63,6 +62,10 @@ export const VERB_TAIL = Object.freeze([
   '않', '있', '없', '되', '하', '지', '리', '드', '오', '가', '주', '보', '쓰', '내', '나',
   /* ★`--all` 이 더 물어 온 것(2026-09-24 실측) — 전부 같은 갈래다: 잘 **맞는** · 내가 **받는** · 다르게 **듣는**. */
   '맞', '받', '듣', '먹', '걷', '읽', '앉', '살', '놀', '울', '웃', '찾', '넣', '얻',
+  /* ★★**창을 넓히자 여섯이 더 나왔다**(2026-09-26 · `0303 §3`) — `--all` 이 앞 판에는 `step.json` 만
+     훑었다. 리포트·타로까지 훑으니 서로를 **돕는** · 못 **놓는** · **묻는** · 붙**잡는** · **참는** · **섞는**.
+     ⛔이 아홉은 **이 회차가 바꾼 글자가 아니다** — 넓어진 창이 옛 팩에서 찾은 **잣대의 구멍**이다. */
+  '돕', '놓', '묻', '잡', '참', '섞',
 ]);
 /**
  * 조사로 보는 자리 = 한글 뒤 + 조사 + **공백·문장부호·끝**(명사 속 음절 오탐을 줄인다).
@@ -97,10 +100,34 @@ export function check(text) {
   return out;
 }
 
+/**
+ * ★**팩 전부를 한 통으로** — 파일마다 키가 갈려 있다(`step` · `report` · `tarot` · `board` · `ganji`).
+ *
+ * ⚠️★**여기가 조용할 뻔한 자리다**(2026-09-26 · `0303 §3`): 앞 판은 `step.json` **하나만** 읽고
+ *   `pack[key]` 로 집었다 ⇒ `0303` 표의 `report.*`·`tarot.*`·`board.*` 25 줄이 **`undefined`** 가 되고,
+ *   `String(undefined)` 에는 한글이 없어 **어긋남 0 으로 조용히 통과**했다.
+ *   ⇒ **주인을 찾고, 없으면 던진다**(⛔폴백 0).
+ */
+export function packAll() {
+  const out = new Map();
+  for (const [file, keys] of packKeyOwners()) {
+    const j = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2', file), 'utf8'));
+    for (const k of keys) {
+      if (out.has(k)) die(`키가 파일 둘에 있다 — ${k}`);
+      out.set(k, j[k]);
+    }
+  }
+  if (!out.size) die('팩에서 키를 하나도 못 읽었다 — 잣대가 죽었다');
+  return out;
+}
+
 /** 이 회차가 바꾼 문장 — 키 표(팩) + 라벨(i18n `v2steps`). */
 export function changed() {
-  const pack = JSON.parse(readFileSync(PACK, 'utf8'));
-  const rows = keyAmendRows().map((r) => ({ where: `pack ${r.key}`, text: pack[r.key] }));
+  const pack = packAll();
+  const rows = keyAmendRows().map((r) => {
+    if (!pack.has(r.key)) die(`팩에 없는 키다 — ${r.key}(발주 ${r.order})`);
+    return { where: `pack ${r.key}`, text: pack.get(r.key) };
+  });
   const i18n = JSON.parse(readFileSync(I18N, 'utf8')).v2steps;
   for (const k of ['layerSignal', 'crystalFrame', 'crystalOuter', 'crystalInner', 'interpLabel',
     'badgeYes', 'badgeNo', 'faceQuestion', 'faceNote', 'boardRoleCta', 'boardTitle', 'boardStart', 'layerDaeun']) {
@@ -110,9 +137,9 @@ export function changed() {
   return rows;
 }
 
+/** ★`--all` 은 **v2 팩 전부**다 — 앞 판은 이름과 달리 `step.json` 만 훑었다(같은 좁음). */
 export function all() {
-  const pack = JSON.parse(readFileSync(PACK, 'utf8'));
-  return Object.entries(pack).filter(([, v]) => /[가-힣]/.test(v)).map(([k, v]) => ({ where: `pack ${k}`, text: v }));
+  return [...packAll()].filter(([, v]) => /[가-힣]/.test(v)).map(([k, v]) => ({ where: `pack ${k}`, text: v }));
 }
 
 if (isMain(import.meta.url)) {

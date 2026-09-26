@@ -24,6 +24,9 @@ import {
 } from './v2BoardKeys.js';
 import { boardLensTexts, allPairs } from './screens/v2-board-lenses.js';
 import { SKELETON_TEMPS } from './skeletonTemp.js';
+/* ★대조군 — 키 표 글자 · 발주 산문 낫표(⛔글자를 시험에 베껴 적지 않는다 · `0303 §3`). */
+import { keyAmendRows, pickQuote } from '../tools/measure/0295-pack-amend.mjs';
+import { orderPath } from '../tools/measure/0238-order-copy.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PACK = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
@@ -222,14 +225,28 @@ test('D9 ★★임시가 **0** 이 됐다 — 목록·화면이 같이 비었다
   assert.ok(strings.length >= 15, `★문자열 ${strings.length} 개 — 훑기가 비었다`);
 });
 
-test('D10 ★★후보 0 문구가 **09장 §4 글자와 바이트 동일**(감독 승인분 · `0286` §1-ⓒ)', () => {
-  /* ★대조군은 **장**이다(상수 ⑩) — 팩을 팩으로 확인하지 않는다. 장이 한 자라도 바뀌면 운다. */
+test('D10 ★★후보 0 문구가 **발주 키 표 글자와 바이트 동일** · 장은 아직 옛 어휘다(감독자리)', () => {
+  /* ★★**대조군이 장에서 발주로 옮겨갔다**(2026-09-26 · `0303 §3` 쉬운 말 교체).
+     상수 ⑩ 은 그대로다 — 팩을 팩으로 확인하지 않고 **팩 밖의 글자**와 맞댄다. 다만 그 밖이
+     이제 **발주 키 표**다(장보다 뒤에 온 정본). ⛔글자를 시험에 베껴 적지 않는다 — 표에서 읽는다. */
+  const table = new Map(keyAmendRows().map((r) => [r.key, r.text]));
+  assert.ok(table.has(BOARD_PAIR_NONE), '★키 표에 후보 0 줄이 없다 — 이 시험이 공허하다');
+  assert.equal(BOARD_PACK_JSON[BOARD_PAIR_NONE], table.get(BOARD_PAIR_NONE), '★팩 글자가 키 표와 다르다');
+  /* ⚠️★**장은 아직 옛 어휘다** — 09장 §2-e·§4 가 「사이」로 적혀 있고 팩은 「관계」다.
+     ⇒ **그 어긋남을 값으로 박아 둔다**: 장이 고쳐지면 이 줄이 울고, 그때 대조군을 다시 좁힌다.
+     ⛔조용히 지나가면 「장과 팩이 같다」는 믿음만 남고 어느 쪽이 정본인지 아무도 안 적는다. */
   const ch09 = readFileSync(join(ROOT, '.Lumi_doc/spec-v2/09-domain-experience-projection.md'), 'utf8');
-  const quoted = (ch09.match(/「(오늘 먼저 움직이는 사이는 없어요\.)」/) || [])[1];
-  assert.ok(quoted, '★09장 §4 에서 승인 문구를 못 찾았다 — 장이 움직였다');
-  assert.equal(BOARD_PACK_JSON[BOARD_PAIR_NONE], quoted, '★팩 글자가 장과 다르다');
-  /* ⛔팩에 **군더더기 키**가 없다 — 이 회차에 허용된 새 문구는 **이 한 줄**이다. */
-  assert.deepEqual(Object.keys(BOARD_PACK_JSON), [BOARD_PAIR_NONE], '★보드 팩에 다른 것이 들었다');
+  const stale = (ch09.match(/「(오늘 먼저 움직이는 사이는 없어요\.)」/) || [])[1];
+  assert.ok(stale, '★장이 움직였다 — 09장 §4 가 옛 어휘를 버렸으면 대조군을 발주로 확정해라(감독자리)');
+  assert.notEqual(BOARD_PACK_JSON[BOARD_PAIR_NONE], stale, '★팩이 아직 옛 어휘다 — 키 표가 안 먹었다');
+  /* ★★**보드 팩이 한 줄에서 두 줄이 됐다**(`0303 §2` 3 — 렌즈 ② 「기울지 않았다」).
+     ⛔키 이름도 글자도 시험에 베껴 적지 않는다 — **발주 산문에서 낫표를 집어** 값으로 맞댄다. */
+  const lensEven = pickQuote(readFileSync(orderPath('0303'), 'utf8'), '기울지 않았어요');
+  const keys = Object.keys(BOARD_PACK_JSON).sort();
+  assert.equal(keys.length, 2, `★보드 팩 줄이 둘이 아니다 — ${keys.join(', ')}`);
+  assert.ok(keys.includes(BOARD_PAIR_NONE), '★후보 0 줄이 사라졌다');
+  const [evenKey] = keys.filter((k) => k !== BOARD_PAIR_NONE);
+  assert.equal(BOARD_PACK_JSON[evenKey], lensEven, `★렌즈 ② 글자가 발주와 다르다 — ${evenKey}`);
   /* ★그 날 `{signal}`·`{interp}` 는 렌즈 ① 에 **안 선다**(규약 7).
      ★★**모양이 아니라 값으로 묻는다**(2026-09-23 · `0295 §2`) — 앞 판은 화면 소스에서
      `if (!row.pairNone)` 을 **글자로** 찾았고, 그건 그 줄을 지우면 조용히 통과한다. */

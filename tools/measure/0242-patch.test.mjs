@@ -13,7 +13,7 @@ import { patchRows, patchStep, plain, buildPatched, duplicatePairs, DIR } from '
 import { measure as posMeasure, POSITION_NOTE } from './0242-position-note.mjs';
 import { stepKeys } from './0238-order-copy.mjs';
 import { keyMoves } from './0253-pack-seat.mjs';
-import { keyAmendRows } from './0295-pack-amend.mjs';
+import { keyAmendRows, diskHandoff } from './0295-pack-amend.mjs';
 import { markupIn } from './0222-order-copy.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
 
@@ -126,13 +126,14 @@ test('P8 ★결정론 + ★★**`0242` 가 갈아 끼운 셋은 디스크에 그
   /* ★★**주장을 넘겼다**(2026-09-15 · `0253` 조건 ①) — `step.json`·`README.md` 는 이제 `0253-pack-seat` 가 만든다
    *   (`{attract}` 5 → 4 · 키 공간이 움직였다). ⛔지우지 않는다 — 이 자가 드는 것은
    *   ★**「내가 갈아 끼운 셋은 디스크에 그 글자로 있다」**(자리는 `0253` 옮김표로 찾는다) + 나머지 파일 바이트. */
-  let compared = 0;
-  for (const f of PATCH.files) {
-    if (f.path === 'step.json' || f.path === 'README.md') continue;         // ★`0253` 소유
-    assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
-    compared += 1;
-  }
-  assert.ok(compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다(소유를 다시 적어라)');
+  /* ★★**「나머지 파일 바이트」가 끝났다**(2026-09-26 · `0303 §3`) — 키 표가 `step.json` 밖
+     (리포트 · 타로)으로 나갔다. ⇒ **키마다** 대고 넘긴 것·든 것을 따로 센다. */
+  const h = diskHandoff(PATCH.files, { dir: DIR, skip: ['step.json', 'README.md'] });   // ★`0253` 소유
+  assert.ok(h.compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다(소유를 다시 적어라)');
+  assert.deepEqual(h.diff, [], '디스크가 생성물과 다르다');
+  assert.ok(h.held.length > 0, '★아직 든 자리가 0 — 이 줄이 통째로 넘어갔다');
+  assert.ok(h.handed.length > 0, '★키 표에 넘긴 자리가 0 — 그 통이 공허하다');
+  for (const x of h.handed) assert.notEqual(x.now, x.was, `★넘긴 자리인데 옛 글자 그대로다 — ${x.key}`);
   const onDisk = JSON.parse(readFileSync(join(DIR, 'step.json'), 'utf8'));
   const moves = keyMoves();
   const keys = stepKeys();

@@ -23,6 +23,8 @@ import { buildSkeleton as build0222 } from './0222-pack-skeleton.mjs';
 import { chapterReach } from './0226-chapter-source.mjs';
 import { keysOf } from './0214-copy-budget.mjs';
 import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
+/* ★생성물↔디스크를 **키마다** 댄다(키 표가 가져간 자리는 갈라서) — `0303 §3`. */
+import { diskHandoff } from './0295-pack-amend.mjs';
 
 const parse = (r, name) => JSON.parse(r.files.find((f) => f.path === name).body);
 const built = () => {
@@ -131,10 +133,14 @@ test('G2 — ★생성기는 **결정론**이다 · 디스크는 ★**이제 `02
     '★`0226` 의 걸음 키 공간이 옛 장 선언과 다르다');
   assert.deepEqual(Object.values(stepMine).filter((v) => v !== ''), [],
     '★`0226` 이 걸음에 값을 넣은 적이 있다면 이 좁힘이 틀렸다');
-  for (const name of ['report.json']) {
-    assert.equal(readFileSync(join(DIR, name), 'utf8'), files.find((f) => f.path === name).body,
-      `${name} 이 움직였다 — \`0230\` 은 타로 값만 넣는다`);
-  }
+  /* ★★**리포트도 통째 바이트를 놓았다**(2026-09-26 · `0303 §3`) — 키 표가 `step.json` 밖으로 나가
+     리포트 **열** 자리를 갈았다. ⛔통째로 물면 소유권 이동이 **결함처럼** 보인다 ⇒ **키마다** 댄다. */
+  const h = diskHandoff(files, { dir: DIR, skip: ['tarot.json', 'step.json', 'README.md'] });
+  assert.ok(h.compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다');
+  assert.deepEqual(h.diff, [], '★리포트가 움직였다 — `0230` 은 타로 값만 넣는다');
+  assert.ok(h.held.length > 0, '★이 자가 아직 든 리포트 자리가 0 — 이 줄이 통째로 넘어갔다');
+  assert.ok(h.handed.length > 0, '★키 표에 넘긴 자리가 0 — 그 통이 공허하다');
+  for (const x of h.handed) assert.notEqual(x.now, x.was, `★넘긴 자리인데 옛 글자 그대로다 — ${x.key}`);
   /* 디스크에 **뼈대에 없는 파일**이 남아 있지 않다(지운 것이 실제로 지워졌나).
      ★★**둘은 예외이고 그 둘을 적는다**(2026-09-22 · `0286` §1-ⓑ·ⓒ · 실행 규칙 5 「예외는 세고 적는다」):
        `ganji.json` — 04장 **간지 표기**(천간 10 + 지지 12) · `board.json` — 09장 §4 **후보 0 문구** 한 줄.

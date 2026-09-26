@@ -79,7 +79,9 @@ test('V2 the packs are flat string maps, and the counts are what the pack README
      (`0255-budget-units` 의 `SLOT_PREFIXES`·`nonSlot` 과 **같은 가름**). */
   /* ★step **229 → 219**(2026-09-22 · `0288` 마이그레이션) — 09장이 궁합 ① 끌림 열 줄을 접었고
      팩이 **장의 주소로 옮겨 왔다**. ⇒ 슬롯 합 415 → **405**(장 §2 72행이 적은 그 수). */
-  const want = { step: 219, report: 36, tarot: 150, ganji: 22, board: 1 };
+  /* ★board **1 → 2**(2026-09-26 · `0303 §2` 3) — 보드 렌즈 ② 「기울지 않았다」 줄이 들어왔다
+     (차 0 은 「없음」이 아니라 **기울지 않았다는 사실**이다 · 09장 §2-e). 슬롯 예산 밖은 그대로다. */
+  const want = { step: 219, report: 36, tarot: 150, ganji: 22, board: 2 };
   const SLOT_PACKS = ['step', 'report', 'tarot'];
   let total = 0;
   let nonSlot = 0;
@@ -99,7 +101,7 @@ test('V2 the packs are flat string maps, and the counts are what the pack README
     else nonSlot += Object.keys(pack).length;
   }
   assert.equal(total, 405, 'total v2 slot key count moved from 405 — re-read the pack README and 09/08장');
-  assert.equal(nonSlot, 23, '슬롯 밖 팩 수가 움직였다 — 04장 이름 표 22 + 09장 §4 문구 1');
+  assert.equal(nonSlot, 24, '슬롯 밖 팩 수가 움직였다 — 04장 이름 표 22 + 09장 보드 문구 2');
 });
 
 test('V3 ★unknown name or locale throws — it does not fall back to something plausible', () => {

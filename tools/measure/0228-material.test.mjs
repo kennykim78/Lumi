@@ -23,6 +23,8 @@ import { FACE_AXES, themeFor } from '../../engine/tarot2/spread.js';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
 import { material, bKeys, tbdCells, tbdCandidates, oldRefs, packNames, ritualCards } from './0228-tarot-material.mjs';
 import { copy as orderCopy } from './0230-order-copy.mjs';
+/* ★키 표가 가져간 자리 — ⛔목록을 손으로 적지 않는다(발주 파싱 · `0303 §3`). */
+import { keyAmendRows } from './0295-pack-amend.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const CARD_BY_ID = new Map(MAJORS.map((c) => [c.id, c]));
@@ -99,11 +101,25 @@ test('M5 — ★**코드가 만든 문구 0** — 이름은 팩 바이트 그대
    *   그 주장은 **시간이 지나 거짓**이 됐다(관측이지 불변식이 아니었다).
    *   ⇒ 들 것을 **안 썩는 쪽**으로 바꾼다: ★**그 값은 여전히 코드가 만든 것이 아니다** —
    *     발주 `0230 §2` 와 **바이트 동일**이다. 「비어 있다」보다 **좁고 참한 주장**이다. */
+  /* ★★**그 주장이 또 한 번 좁아졌다**(2026-09-26 · `0303 §3` 쉬운 말 교체) — 키 표가 ⓑ 자리
+     일부를 갈았다. ⛔지우지 않고 **갈라서** 든다: 넘긴 자리는 **코드가 만든 것이 아님**을
+     **키 표 글자와 바이트 동일**로 들고(주장의 뜻은 그대로다), 나머지는 `0230` 발주로 든다. */
   const order = orderCopy();
+  const table = new Map(keyAmendRows().map((r) => [r.key, r.text]));
+  let held = 0;
+  let handed = 0;
   for (const r of material()) {
     assert.ok(order.byKey.has(r.key), `★ⓑ 자리가 발주에 없다: ${r.key}`);
+    if (table.has(r.key)) {
+      assert.equal(pack[r.key], table.get(r.key), `★팩 값이 키 표와 다르다: ${r.key}`);
+      handed += 1;
+      continue;
+    }
     assert.equal(pack[r.key], order.byKey.get(r.key), `★팩 값이 발주와 다르다: ${r.key}`);
+    held += 1;
   }
+  assert.ok(held > 0, '★`0230` 발주로 드는 자리가 0 — 이 주장이 통째로 넘어갔다');
+  assert.ok(handed > 0, '★키 표로 드는 자리가 0 — 그 통이 공허하다');
   // ★이 표 자체는 여전히 **문장을 안 싣는다**(재료표이지 문구표가 아니다).
   for (const r of material()) assert.equal(Object.prototype.hasOwnProperty.call(r, 'text'), false);
 });

@@ -76,10 +76,22 @@ test('Z3 ★★항등 **405 = 405 + 0** · 걸음 예산 **219** 는 지금 장�
   /* ★★**401 → 332**(2026-09-24 · `0301 §3` 쉬운 말 교체) — 키 표가 **69 자리**의 글자를 갈았다.
      ⛔수를 그냥 내리지 않는다 — **항등으로** 든다: 바이트 동일 + 앉은 것 + **키 표로 갈린 것** = 키.
      그래야 다음에 한쪽만 움직이면 **여기가 운다**. */
-  assert.equal(R.same, 332, `★그 밖 바이트 동일이 332 가 아니다 — ${R.same}`);
+  /* ★★**332 → 266**(2026-09-26 · `0303 §3`) — 키 표가 `step.json` **밖**으로 나가 리포트 9 · 타로 15 를
+     더 갈았다. 앞 판의 「그 밖 파일은 통째로 바이트 동일」이 **거짓**이 됐다(움직인 자리를 안 움직였다고 셌다).
+     ⛔수를 그냥 내리지 않는다 — **항등으로** 든다. ★그리고 앉은 자리 하나가 **키 표에도 있다**
+     (`{attract}` 첫 갈래) ⇒ 항등에서 **한 번만** 센다(안 빼면 합이 1 크다 · 그 1 이 미아가 된다). */
+  assert.equal(R.same, 266, `★그 밖 바이트 동일이 266 이 아니다 — ${R.same}`);
   assert.ok(R.keyAmended.length > 0, '★키 표로 갈린 자리가 0 — 그러면 아래 항등이 옛 꼴로 돌아간 것이다');
-  assert.equal(R.same + R.seated.length + R.keyAmended.length, R.keys,
-    '★바이트 동일 + 앉은 것 + 키 표로 갈린 것이 키와 안 닫힌다');
+  assert.ok(R.handAmended.length > 0, '★손 팩으로 내려간 정정이 0 — 그 통이 공허하다');
+  assert.equal(R.seatedAmended, 1, `★앉은 자리 가운데 키 표가 덮은 것이 1 이 아니다 — ${R.seatedAmended}`);
+  assert.equal(R.same + (R.seated.length - R.seatedAmended) + R.keyAmended.length, R.keys,
+    '★바이트 동일 + 앉은 것(겹친 것 빼고) + 키 표로 갈린 것이 키와 안 닫힌다');
+  /* ★**손 팩 줄은 디스크가 답이다** — 이 뼈대가 안 쓰니 **표 글자와 같은지**를 여기서 문다
+     (상수 ⑩ — 잠그려는 것 **밖**의 글자, 즉 발주 표와 디스크를 맞댄다). */
+  for (const a of R.handAmended) {
+    const onDisk = JSON.parse(readFileSync(join(DIR, a.file), 'utf8'));
+    assert.equal(onDisk[a.key], a.text, `★손 팩이 표 글자와 다르다 — ${a.file} ${a.key}`);
+  }
   assert.equal(R.renamed.length, 92, `★이름이 당겨진 키가 92 가 아니다 — ${R.renamed.length}`);
   /* ★★**당김은 식구 안에서만 · 늘 앞으로** — 식구를 넘어가면 그건 이사가 아니라 **뒤섞임**이다.
      ⇒ 식구별 당김 폭을 **수로** 든다(앞 판의 「한 칸」은 `0253` 한 판의 사실이었다). */

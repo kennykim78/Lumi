@@ -13,6 +13,10 @@ import { buildSeated, seatCore, DIR } from './0236-pack-seat.mjs';
 import { markupIn } from './0222-order-copy.mjs';
 import { rows as coreRows } from './0234-core-voice.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
+/* ★키 표가 가져간 자리 · 생성물↔디스크 대조 — ⛔목록을 손으로 적지 않는다(`0303 §3`). */
+import { keyAmendedKeys, diskHandoff } from './0295-pack-amend.mjs';
+
+const TAKEN_KEYTABLE = keyAmendedKeys();
 
 const ORDER = copy();
 const SEAT = buildSeated();
@@ -96,15 +100,30 @@ test('S8 ★★`0236` 이 앉힌 20 은 디스크에 그대로다 · 결정론 (
   const a = buildSeated().files.map((f) => `${f.path}\n${f.body}`).join(' ');
   const b = buildSeated().files.map((f) => `${f.path}\n${f.body}`).join(' ');
   assert.equal(a, b, '두 번 만들면 다른 바이트가 나온다');
-  let compared = 0;
-  for (const f of SEAT.files) {
-    if (f.path === 'step.json' || f.path === 'README.md') continue;      // ★`0238` 소유
-    compared += 1;
-    assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
-  }
-  assert.ok(compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다');
+  /* ★★**파일째를 놓았다**(2026-09-26 · `0303 §3`) — 키 표가 `step.json` 밖(리포트 · 타로)으로 나갔다.
+     ⇒ **키마다** 대고 넘긴 것·든 것을 따로 센다(⛔통째 바이트는 소유권 이동을 결함으로 읽는다). */
+  const h = diskHandoff(SEAT.files, { dir: DIR, skip: ['step.json', 'README.md'] });   // ★`0238` 소유
+  assert.ok(h.compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다');
+  assert.deepEqual(h.diff, [], '디스크가 생성물과 다르다');
+  assert.ok(h.held.length > 0, '★아직 든 자리가 0 — 이 줄이 통째로 넘어갔다');
+  assert.ok(h.handed.length > 0, '★키 표에 넘긴 자리가 0 — 그 통이 공허하다');
+  for (const x of h.handed) assert.notEqual(x.now, x.was, `★넘긴 자리인데 옛 글자 그대로다 — ${x.key}`);
   const onDisk = JSON.parse(readFileSync(join(DIR, 'tarot.json'), 'utf8'));
-  for (const [k, v] of ORDER.byKey) assert.equal(onDisk[k], v, `0236 이 앉힌 문장이 디스크에서 바뀌었다: ${k}`);
+  /* ★앉힌 20 도 같은 잣대로 가른다 — 키 표가 가져간 자리는 **바뀌었는지**만 든다. */
+  let held = 0;
+  let handedTable = 0;
+  for (const [k, v] of ORDER.byKey) {
+    if (TAKEN_KEYTABLE.has(k)) {
+      assert.notEqual(onDisk[k], v, `★키 표가 가져간 자리인데 옛 글자 그대로다 — ${k}`);
+      handedTable += 1;
+      continue;
+    }
+    assert.equal(onDisk[k], v, `0236 이 앉힌 문장이 디스크에서 바뀌었다: ${k}`);
+    held += 1;
+  }
+  assert.ok(held > 0, '★`0236` 이 아직 든 자리가 0 — 이 잠금이 통째로 넘어갔다');
+  assert.ok(handedTable > 0, '★키 표에 넘긴 `core` 자리가 0 — 그 통이 공허하다');
+  assert.equal(held + handedTable, ORDER.byKey.size, '★두 통의 합이 앉힌 20 과 다르다');
 });
 
 test('S9 ★**모르면 던진다** — 없는 키 · 빈 자리 · `core` 밖은 앉히지 않는다', () => {

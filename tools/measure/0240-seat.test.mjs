@@ -15,7 +15,7 @@ import { buildSeated, seatStep, DIR } from './0240-pack-seat.mjs';
 import { report as voiceReport, ASK_EXEMPT, RULED_KINDS } from './0240-voice.mjs';
 import { verdict } from './0240-direction.mjs';
 import { patchRows } from './0242-pack-patch.mjs';
-import { keyAmendRows } from './0295-pack-amend.mjs';
+import { keyAmendRows, diskHandoff } from './0295-pack-amend.mjs';
 import { keyMoves } from './0253-pack-seat.mjs';
 import { sentences, hasPredicate } from './0234-core-voice.mjs';
 import { markupIn } from './0222-order-copy.mjs';
@@ -151,13 +151,14 @@ test('U10 ★결정론 + ★★**`0240` 이 앉힌 115 중 109 는 디스크에 
   /* ★★**주장을 넘겼다**(2026-09-14 · `0242` 조건 1-a·4-c) — 그 회차가 내 115 중 **하나**(`#22` `{q3}`)를
    *   갈아 끼웠고 `README.md` 도 다시 쓴다. ⛔**지우지 않는다**: 내가 드는 것은
    *   ★**「내가 앉힌 나머지는 안 움직였다」**이고, 등재는 **발주 파싱에서** 온다(사본이 안 썩게). */
-  let compared = 0;
-  for (const f of SEAT.files) {
-    if (f.path === 'step.json' || f.path === 'README.md') continue;     // ★`0242` 소유
-    assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
-    compared += 1;
-  }
-  assert.ok(compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다(소유를 다시 적어라)');
+  /* ★★**「나머지 파일은 바이트로」가 끝났다**(2026-09-26 · `0303 §3`) — 키 표가 `step.json` 밖
+     (리포트 · 타로)으로 나갔다. ⇒ **키마다** 대고 넘긴 것·든 것을 따로 센다. */
+  const h = diskHandoff(SEAT.files, { dir: DIR, skip: ['step.json', 'README.md'] });   // ★`0242` 소유
+  assert.ok(h.compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다(소유를 다시 적어라)');
+  assert.deepEqual(h.diff, [], '디스크가 생성물과 다르다');
+  assert.ok(h.held.length > 0, '★아직 든 자리가 0 — 이 줄이 통째로 넘어갔다');
+  assert.ok(h.handed.length > 0, '★키 표에 넘긴 자리가 0 — 그 통이 공허하다');
+  for (const x of h.handed) assert.notEqual(x.now, x.was, `★넘긴 자리인데 옛 글자 그대로다 — ${x.key}`);
   const mine = JSON.parse(SEAT.files.find((f) => f.path === 'step.json').body);
   const onDisk = JSON.parse(readFileSync(join(DIR, 'step.json'), 'utf8'));
   /* ★★**주장이 또 좁아졌다**(2026-09-15 · `0253` 조건 ①) — 그 회차가 내 115 중 **다섯**(`{attract}` 밴드 #186~190)을 걷고

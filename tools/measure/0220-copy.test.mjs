@@ -24,10 +24,13 @@ import { declaredOfV2 } from './0222-branch-audit.mjs';
 import { ch09 } from './0228-chapter-nums.mjs';
 import { keysOf } from './0214-copy-budget.mjs';
 import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
+/* ★키 표가 가져간 자리 — ⛔목록을 여기 손으로 적지 않는다(발주 파싱에서 받는다 · `0303 §3`). */
+import { keyAmendedKeys } from './0295-pack-amend.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const CH05 = join(ROOT, '.Lumi_doc', 'spec-v2', '05-judgment-hierarchy.md');
 const disk = (name) => JSON.parse(readFileSync(join(DIR, name), 'utf8'));
+const TAKEN_KEYTABLE = keyAmendedKeys();
 
 const N = 400;
 let _rows = null;
@@ -57,8 +60,24 @@ test('C1 — 새 문장 여덟이 **발주와 바이트로 같다**(옮기다 �
 test('C1b — `0222` 가 덮어쓴 자리는 **그 발주**와 바이트로 같다(넘겨받은 소유권)', () => {
   const report = disk('report.json');
   const fixes = markdownFixes0222(undefined, report);
-  for (const [k, v] of fixes) assert.equal(report[k], v, `${k} 가 \`0222\` 발주와 다르다`);
+  /* ★★**소유권이 또 옮겨갔다**(2026-09-26 · `0303 §3` 쉬운 말 교체) — 키 표가 그 넷 가운데
+     일부를 다시 갈았다. ⛔지우지 않고 **갈라서** 든다: 넘긴 자리는 **바뀌었는지**만,
+     아직 든 자리는 **바이트로** 문다(통마다 따로 · 상수 ⑨). */
+  let held = 0;
+  let handed = 0;
+  for (const [k, v] of fixes) {
+    if (TAKEN_KEYTABLE.has(k)) {
+      assert.notEqual(report[k], v, `${k} 는 키 표가 가져간 자리인데 \`0222\` 글자 그대로다`);
+      handed += 1;
+      continue;
+    }
+    assert.equal(report[k], v, `${k} 가 \`0222\` 발주와 다르다`);
+    held += 1;
+  }
   assert.equal(fixes.size, 4);
+  assert.ok(held > 0, '★`0222` 가 아직 든 자리가 0 — 이 줄이 통째로 넘어갔다');
+  assert.ok(handed > 0, '★키 표에 넘긴 자리가 0 — 그 통이 공허하다');
+  assert.equal(held + handed, fixes.size, '★두 통의 합이 넷과 다르다');
 });
 
 test('C2 — 움직인 자리는 **정확히 여덟**이다(덮기 2 · 신설 1 · 지운 3 · 넣은 5)', () => {
@@ -77,7 +96,11 @@ test('C2 — 움직인 자리는 **정확히 여덟**이다(덮기 2 · 신설 1
   /* ★`changed` 는 이제 **두 회차의 합**이다 — `0220` 둘 + `0222` 넷(마크다운 떼기).
    *   ⇒ 뒤 회차 몫을 빼고 견준다(빼는 목록은 `0222-order-copy` 가 소유한다). */
   const gone = new Set(superseded0222(after));
-  assert.deepEqual(changed.filter((k) => !gone.has(k)), ['report.r_judgment.uncertain']);
+  /* ★★**세 번째 회차가 끼었다**(2026-09-26 · `0303 §3`) — 키 표가 리포트 **열** 자리를 갈았다.
+     ⇒ `changed` 는 이제 **세 회차의 합**이다. ⛔목록을 손으로 적지 않고 **발주 파싱**에서 받는다. */
+  const byTable = changed.filter((k) => TAKEN_KEYTABLE.has(k) && !gone.has(k)).sort();
+  assert.ok(byTable.length > 0, '★키 표가 갈았다는 리포트 자리가 0 — 이 통이 공허하다');
+  assert.deepEqual(changed.filter((k) => !gone.has(k) && !TAKEN_KEYTABLE.has(k)), ['report.r_judgment.uncertain']);
   assert.deepEqual(changed.filter((k) => gone.has(k)).sort(), [...gone].sort(),
     '`0222` 가 덮어썼다는 자리가 실제로는 안 움직였다');
   /* ★**뒤의 수를 09장에 매단다**(`0228` 조건 2) — 리포트 팩 키 수는 §2-d 「갈래 합」이 정한다.
@@ -185,8 +208,15 @@ test('L2 — ★잠금 ②: `{r_today}` 여섯째가 **다섯 밴드 문장 중 
   assert.equal(five.filter(Boolean).length, 5, '밴드 문장 다섯이 다 있지 않다');
   for (const f of five) assert.notEqual(six, f, '여섯째가 밴드 문장을 재사용했다(발주 ⛔)');
   /* ★같지 않은 것만으로는 약하다 — 다섯이 **공유하는 머리**를 여섯째가 쓰지 않는지도 본다.
-   *   (다섯은 전부 「이날의 기운은」으로 열린다 — 여섯째는 「판단 없음」이라 그 자리에 못 선다.) */
-  const head = '이날의 기운은';
+     ★★**머리 글자를 여기 베껴 적지 않는다**(2026-09-26 · `0303 §3` 쉬운 말 교체가 이 줄을 깼다) —
+     앞 판은 「이날의 기운은」을 **타이핑해 두고** 그 글자가 바뀌자 「전제 확인」이 빨개졌다.
+     들 것은 그 글자가 아니라 **「다섯이 머리를 공유한다」는 성질**이다 ⇒ **다섯에서 뽑는다**. */
+  const head = five.reduce((p, f) => {
+    let i = 0;
+    while (i < p.length && i < f.length && p[i] === f[i]) i += 1;
+    return p.slice(0, i);
+  });
+  assert.ok(head.length >= 4, `전제 확인 — 다섯이 머리를 공유한다(지금 「${head}」)`);
   assert.equal(five.every((f) => f.startsWith(head)), true, '전제 확인 — 다섯의 머리가 같다');
   assert.equal(six.startsWith(head), false, '여섯째가 다섯의 머리를 그대로 썼다');
 });

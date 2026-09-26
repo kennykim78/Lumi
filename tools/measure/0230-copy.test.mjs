@@ -25,6 +25,10 @@ import { bKeys } from './0228-tarot-material.mjs';
 import { copy as order0236 } from './0236-order-copy.mjs';
 import { keysOf } from './0214-copy-budget.mjs';
 import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
+/* ★키 표가 가져간 자리 · 생성물↔디스크 대조 — ⛔목록을 손으로 적지 않는다(`0303 §3`). */
+import { keyAmendedKeys, diskHandoff } from './0295-pack-amend.mjs';
+
+const TAKEN_KEYTABLE = keyAmendedKeys();
 
 const packOf = (r) => JSON.parse(r.files.find((f) => f.path === 'tarot.json').body);
 
@@ -126,14 +130,14 @@ test('C10 — ★★`0230` 이 앉힌 ⓑ 62 는 디스크에 그대로다 · �
   assert.equal(a, b, '두 번 만들면 다른 바이트가 나온다');
   /* ★★**`0238` 이 걸음 115 를 채웠다** — 「걸음도 파일째 그대로」는 **`0236` 까지의 사실**이었다.
    *   ⇒ 걸음은 **키 공간**만 들고, 리포트는 파일째 든다(그 둘의 주인이 다르다). */
-  let compared = 0;
-  for (const f of buildSkeleton().files) {
-    if (f.path === 'tarot.json' || f.path === 'README.md') continue;
-    if (f.path === 'step.json') continue;                                // ★`0238` 소유
-    compared += 1;
-    assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
-  }
-  assert.ok(compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다');
+  /* ★★**리포트도 파일째를 놓았다**(2026-09-26 · `0303 §3`) — 키 표가 리포트 **열** 자리를 갈았다.
+     ⇒ **키마다** 대고 넘긴 것·든 것을 따로 센다(⛔통째 바이트는 소유권 이동을 결함으로 읽는다). */
+  const h = diskHandoff(buildSkeleton().files, { dir: DIR, skip: ['tarot.json', 'README.md', 'step.json'] });
+  assert.ok(h.compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다');
+  assert.deepEqual(h.diff, [], '디스크가 생성물과 다르다');
+  assert.ok(h.held.length > 0, '★아직 든 자리가 0 — 이 줄이 통째로 넘어갔다');
+  assert.ok(h.handed.length > 0, '★키 표에 넘긴 자리가 0 — 그 통이 공허하다');
+  for (const x of h.handed) assert.notEqual(x.now, x.was, `★넘긴 자리인데 옛 글자 그대로다 — ${x.key}`);
   /* ★★`0253` — 디스크 걸음 키 공간은 이제 `0253-seat.test` 가 든다(230 → 229). 이 자는 **옛 장**으로 편 제 키 공간만 든다. */
   const stepMine = JSON.parse(buildSkeleton().files.find((f) => f.path === 'step.json').body);
   assert.deepEqual(Object.keys(stepMine).sort(), keysOf({ md: CHAPTER09_BEFORE_0253 }).filter((k) => k.startsWith('step.')).sort(),
@@ -142,8 +146,21 @@ test('C10 — ★★`0230` 이 앉힌 ⓑ 62 는 디스크에 그대로다 · �
   const taken = new Set(order0236().byKey.keys());            // 0236 이 가져간 20(전부 `core`)
   const onDisk = JSON.parse(readFileSync(join(DIR, 'tarot.json'), 'utf8'));
   assert.ok(mine.size > 0, '0230 이 앉힌 자리가 0 — 이 단언이 공허하다');
+  /* ★★**ⓑ 62 에서도 한 무더기가 넘어갔다**(2026-09-26 · `0303 §3`) — 키 표가 타로 `love` 를 갈았다.
+     ⛔지우지 않고 **갈라서** 든다 · 통마다 따로 문다(상수 ⑨). */
+  let held = 0;
+  let handedTable = 0;
   for (const [k, v] of mine) {
     assert.equal(taken.has(k), false, `★\`0236\` 이 ⓑ 자리를 가져갔다 — ${k}(그러면 이 잠금을 다시 좁혀라)`);
+    if (TAKEN_KEYTABLE.has(k)) {
+      assert.notEqual(onDisk[k], v, `★키 표가 가져간 자리인데 옛 글자 그대로다 — ${k}`);
+      handedTable += 1;
+      continue;
+    }
     assert.equal(onDisk[k], v, `0230 이 앉힌 문장이 디스크에서 바뀌었다: ${k}`);
+    held += 1;
   }
+  assert.ok(held > 0, '★`0230` 이 아직 든 ⓑ 자리가 0 — 이 잠금이 통째로 넘어갔다');
+  assert.ok(handedTable > 0, '★키 표에 넘긴 ⓑ 자리가 0 — 그 통이 공허하다');
+  assert.equal(held + handedTable, mine.size, '★두 통의 합이 ⓑ 자리 수와 다르다');
 });

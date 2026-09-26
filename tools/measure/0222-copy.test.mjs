@@ -16,6 +16,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { markdownFixes, markupIn, MARKUP_RE, bindKey, ORDER } from './0222-order-copy.mjs';
 import { buildSkeleton, DIR } from './0222-pack-skeleton.mjs';
+/* ★키 표가 가져간 자리 · 생성물↔디스크 대조 — ⛔목록을 여기 손으로 적지 않는다(`0303 §3`). */
+import { keyAmendedKeys, diskHandoff } from './0295-pack-amend.mjs';
 import { namesFromTrace } from './0220-pack-skeleton.mjs';
 import { declarations } from './0220-branch-audit.mjs';
 import { declaredOfV2 } from './0222-branch-audit.mjs';
@@ -24,6 +26,7 @@ import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const V2 = join(ROOT, 'content', 'ko', '_v2');
 const disk = (name) => JSON.parse(readFileSync(join(DIR, name), 'utf8'));
+const TAKEN_KEYTABLE = keyAmendedKeys();
 
 /** 새 팩 **전 파일**의 값 — 리포트만이 아니다(서식은 어디로든 샌다). */
 function allPackValues() {
@@ -57,7 +60,19 @@ test('C1 — 고침 넷이 **발주와 바이트로 같다** · 발주 원문에
   const report = disk('report.json');
   const fixes = markdownFixes(undefined, report);
   assert.equal(fixes.size, 4);
-  for (const [k, v] of fixes) assert.equal(report[k], v, `${k} 가 발주와 다르다`);
+  /* ★★**소유권이 옮겨갔다**(2026-09-26 · `0303 §3` 쉬운 말 교체) — 키 표가 넷 가운데 일부를 갈았다.
+     ⛔지우지 않고 **갈라서** 든다 · 통마다 따로 문다(상수 ⑨). */
+  let held = 0;
+  let handed = 0;
+  for (const [k, v] of fixes) {
+    if (TAKEN_KEYTABLE.has(k)) { assert.notEqual(report[k], v, `${k} 는 키 표가 가져간 자리인데 옛 글자 그대로다`); handed += 1; continue; }
+    assert.equal(report[k], v, `${k} 가 발주와 다르다`);
+    held += 1;
+  }
+  assert.ok(held > 0, '★이 자가 아직 든 자리가 0 — 이 줄이 통째로 넘어갔다');
+  assert.ok(handed > 0, '★키 표에 넘긴 자리가 0 — 그 통이 공허하다');
+  assert.equal(held + handed, fixes.size, '★두 통의 합이 넷과 다르다');
+  /* ★발주 원문 대조는 **넘긴 자리도 그대로 든다** — 「발주에 그 글자가 있었다」는 지금도 참이다. */
   const md = readFileSync(ORDER, 'utf8');
   for (const v of fixes.values()) assert.ok(md.includes(v), `발주 원문에 없는 문장이 팩에 있다: ${v.slice(0, 30)}`);
 });
@@ -118,12 +133,16 @@ test('G2 — 생성기는 **결정론** · 디스크는 ★**이제 `0226` 소�
    *   「디스크 == 생성물」 **전체**는 지금 소유자의 시험(`0226-pack.test G2`)이 든다. */
   /* ★★**또 옮겨 갔다**(`0226` → `0230` → `0236` → **`0238`**) — 조건 2 가 **걸음 115** 를 채웠다.
    *   ⇒ 남는 것은 `report.json` 뿐이고, 그것이 **이 자가 앉힌 자리**다. */
-  let compared = 0;
-  for (const f of buildSkeleton('full', names).files) {
-    if (f.path === 'tarot.json' || f.path === 'README.md') continue;     // ★`0226` 소유
-    if (f.path === 'step.json') continue;                                // ★`0238` 소유(걸음 115)
-    compared += 1;
-    assert.equal(readFileSync(join(DIR, f.path), 'utf8'), f.body, `디스크가 생성물과 다르다: ${f.path}`);
-  }
-  assert.ok(compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다(소유를 다시 적어라)');
+  /* ★★**또 옮겨 갔다 — 이번엔 파일이 아니라 자리다**(2026-09-26 · `0303 §3`): 키 표가 `step.json`
+     밖으로 나가 `report.json` **열** 자리를 갈았다. ⛔파일 통째 바이트로 물면 소유권 이동이
+     **결함처럼** 보인다 ⇒ **키마다** 대고 넘긴 것·든 것을 따로 센다(`diskHandoff`). */
+  const h = diskHandoff(buildSkeleton('full', names).files, {
+    dir: DIR,
+    skip: ['tarot.json', 'README.md', 'step.json'],     // ★`0226` 소유 · `0238` 소유(걸음 115)
+  });
+  assert.ok(h.compared > 0, '★견줄 파일이 0 — 이 줄이 공허한 초록이 됐다(소유를 다시 적어라)');
+  assert.deepEqual(h.diff, [], '디스크가 생성물과 다르다');
+  assert.ok(h.held.length > 0, '★이 자가 아직 든 자리가 0 — 이 줄이 통째로 넘어갔다');
+  assert.ok(h.handed.length > 0, '★키 표에 넘긴 자리가 0 — 그 통이 공허하다');
+  for (const x of h.handed) assert.notEqual(x.now, x.was, `★넘긴 자리인데 옛 글자 그대로다 — ${x.key}`);
 });
