@@ -341,18 +341,28 @@ export function renderV2TodaySteps(person, when) {
         b.setAttribute('data-tilt', r.badge);
         react.appendChild(b);
       }
+      /* ★★**수정구는 라벨↔값을 짝지어 둔다**(2026-09-26 · `0305 §2` 3 · 09장 §2-e 138).
+         ⚠️앞 판은 겉 줄 「오늘 운」 **아래가 비어 있었다** — 라벨 셋을 잇달아 세우고 값을 하나만 놨다.
+         ⇒ 겉(오늘) = **풀이** · 속(그 층) = **신호**(장 138: 「값은 속 줄에 한 번」).
+         ⛔새 글자 0 · 사라진 글자 0 — **자리만** 바꿨다. 그래서 수정구의 글자 **차례**가 바뀐다. */
+      let paired = false;
       if (r.signal) {
-        /* ★★신호 라벨이 **층을 말한다**(7판 7b): 「{layer}의 결」.
-           수정구는 **겉/속 두 줄**이다(7d) — 겉은 오늘, 속은 드러난 층. 그 밖의 도구는 오늘이다. */
         if (r.revealedLayer) {
           react.appendChild(line('t-caption v2-step__signal-frame', t('v2steps.crystalFrame')));
+          /* 겉 줄 — 오늘 · 값은 **풀이**다. */
           react.appendChild(line('t-caption v2-step__signal-outer', t('v2steps.crystalOuter')));
+          react.appendChild(line('t-caption v2-step__interp-label', t('v2steps.interpLabel')));
+          react.appendChild(line('t-body v2-step__interp', r.interp));
+          /* 속 줄 — 드러난 층 · 값은 **신호**다. */
           react.appendChild(line('t-caption v2-step__signal-label',
             t('v2steps.crystalInner').replace('{layer}', t(LAYER_KEY[r.revealedLayer]))));
+          react.appendChild(line('t-body v2-step__signal', r.signal));
+          paired = true;
         } else {
+          /* ★그 밖의 도구는 오늘 한 줄이다(7판 7b): 「{layer} 운」. */
           react.appendChild(line('t-caption v2-step__signal-label', layerLine(LAYER_TODAY)));
+          react.appendChild(line('t-body v2-step__signal', r.signal));
         }
-        react.appendChild(line('t-body v2-step__signal', r.signal));
       }
       if (r.pillars) {
         for (const k of ['year', 'month', 'day', 'hour']) {
@@ -360,8 +370,11 @@ export function renderV2TodaySteps(person, when) {
           react.appendChild(line(`t-body v2-step__pillar v2-step__pillar--${k}`, r.pillars[k]));
         }
       }
-      react.appendChild(line('t-caption v2-step__interp-label', t('v2steps.interpLabel')));
-      react.appendChild(line('t-body v2-step__interp', r.interp));
+      /* ⛔수정구는 위에서 이미 짝지어 세웠다 — 두 번 세우면 같은 글자가 두 자리에 선다. */
+      if (!paired) {
+        react.appendChild(line('t-caption v2-step__interp-label', t('v2steps.interpLabel')));
+        react.appendChild(line('t-body v2-step__interp', r.interp));
+      }
       /* ★★**행동 뒤 도구 그림**(컴프 `4b-2`·`4c-2`) — 걸음 ② 그림을 **그 자리에서** 갈아 끼운다.
          ⛔새 자리를 만들지 않는다(컴프도 같은 자리에서 모양만 바뀐다). */
       /* ⚠️복원 경로가 이 손을 **다시 누를 수 있다**(`act.click()`) ⇒ 지금 선 그림을 들고 있다가 간다.
