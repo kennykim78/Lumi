@@ -106,6 +106,39 @@ export function cells(dir = PACK_DIR) {
 }
 
 /**
+ * ★★**v1 팩도 같은 자로 잰다 — 다만 수만**(2026-09-26 · `0305 §2` 1 · `0303 §1-ⓓ`).
+ *
+ * ★**왜 v1 이 여태 안 재였나**: `golden-lint L7` 은 **i18n 제목층 키 + 등재 슬롯 6종**만 본다 ⇒
+ *   `content/ko/*.json` **본문**은 한 번도 안 훑렸다. v2 쪽에 연 창과 **같은 구멍**이 v1 에 그대로 있었다.
+ *
+ * ⚠️★**v1 팩은 꼴이 다르다** — v2 는 **납작한 문자열 맵**이고 v1 은 **배열·중첩 객체**다
+ *   (`[{id, text}, …]` · `{a: {b: […]}}`). ⇒ **깊이 훑고** 한글이 든 문자열만 집는다.
+ *   ⛔`Object.entries` 한 겹만 보면 **거의 0 이 나온다**(그게 「안 재였다」의 정확한 이유다).
+ *
+ * ⚠️**이 자가 안 보는 것**: `_v2`(그건 위 `cells`) · `vi` · `.json` 이 아닌 것 ·
+ *   화면에서 조립되는 문자열 · 한 값 안의 반복(값 하나로 센다).
+ */
+export const V1_DIR = join(ROOT, 'content/ko');
+export function v1Cells(dir = V1_DIR) {
+  const out = [];
+  const walk = (node, file, path) => {
+    if (typeof node === 'string') {
+      if (/[가-힣]/.test(node)) out.push({ file, key: path, text: node });
+      return;
+    }
+    if (Array.isArray(node)) { node.forEach((v, i) => walk(v, file, `${path}[${i}]`)); return; }
+    if (node && typeof node === 'object') {
+      for (const [k, v] of Object.entries(node)) walk(v, file, path ? `${path}.${k}` : k);
+    }
+  };
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
+    walk(JSON.parse(readFileSync(join(dir, f), 'utf8')), f, '');
+  }
+  if (!out.length) die('v1 팩에서 문장을 하나도 못 읽었다');
+  return out;
+}
+
+/**
  * ★**오늘 면 걸음 키** — ⛔손으로 적지 않는다. **재료표 × 걸음 키**가 정본이다(09장 §3).
  * 재료표의 행마다 `faces` 가 있고, 같은 차례의 `step.*` 키가 그 행의 자리다.
  */
@@ -136,8 +169,80 @@ export function scan(lex = lexicon(), rows = cells()) {
   return { cells: rows.length, hits, today, byWord: [...byWord.entries()].sort((a, b) => b[1] - a[1]) };
 }
 
+/**
+ * ★v1 팩 훑기 — **수만** 낸다(⛔면 가르기 없음 · v1 에는 걸음 재료표가 없다).
+ * 사전과 세는 법은 v2 와 **같은 자**를 쓴다(⛔두 번 적지 않는다).
+ */
+export function scanV1(lex = lexicon(), rows = v1Cells()) {
+  const hits = [];
+  for (const c of rows) {
+    const words = lex.filter((l) => l.re.test(c.text)).map((l) => l.word);
+    if (words.length) hits.push({ ...c, words });
+  }
+  const byWord = new Map();
+  for (const h of hits) for (const w of h.words) byWord.set(w, (byWord.get(w) || 0) + 1);
+  const byFile = new Map();
+  for (const h of hits) byFile.set(h.file, (byFile.get(h.file) || 0) + 1);
+  return {
+    cells: rows.length,
+    hits,
+    byWord: [...byWord.entries()].sort((a, b) => b[1] - a[1]),
+    byFile: [...byFile.entries()].sort((a, b) => b[1] - a[1]),
+  };
+}
+
+/** v1 톱니의 핀 — v2 와 **따로** 둔다(두 축은 다른 팩이고 다른 회차에 줄어든다). */
+export const V1_PIN = join(ROOT, 'tools/measure/fixtures/0305-plain-words-v1-pin.json');
+
+/** ★v1 갈래 — ⛔글자는 **안 고친다**(`0305 §6`). 수만 등재하고 **늘면 운다**. */
+function runV1(lex) {
+  const r = scanV1(lex);
+  const say = (k, v) => console.log(`${String(k).padEnd(30)} ${v}`);
+  console.log('');
+  console.log('  === 쉬운 말 톱니 — **v1 팩 본문**(`content/ko/*.json` · `0305 §2` 1) ===');
+  console.log('');
+  say('훑은 문장(v1 팩)', r.cells);
+  say('★금지어가 든 문장', r.hits.length);
+  console.log('');
+  console.log('  | 금지어 | 문장 수 |');
+  console.log('  |---|---|');
+  for (const [w, n] of r.byWord) console.log(`  | ${w} | ${n} |`);
+  console.log('');
+  console.log('  | 파일 | 문장 수 |');
+  console.log('  |---|---|');
+  for (const [f, n] of r.byFile) console.log(`  | \`${f}\` | ${n} |`);
+  console.log('');
+
+  if (process.argv.includes('--pin')) {
+    writeFileSync(V1_PIN, `${JSON.stringify({
+      _무엇: '★쉬운 말 **톱니** — 금지어가 든 **v1 팩**(`content/ko/*.json`) 문장 수. ⛔늘면 빨강 · 줄면 이 수를 내린다.',
+      _규칙: '⛔면제 목록 0 · ⛔이 축은 **글자를 안 고친다**(`0303 §1-ⓓ` · v1 라우트를 v2 로 바꾸는 회차에 고친다).',
+      _잰날: '생성물 — `node tools/measure/0301-plain-words.mjs --v1 --pin`',
+      문장: r.hits.length,
+    }, null, 2)}\n`, 'utf8');
+    say('★핀을 박았다', V1_PIN.replace(ROOT, '').replace(/\\/g, '/'));
+    process.exit(0);
+  }
+
+  if (!existsSync(V1_PIN)) { console.log('  ⛔핀이 없다 — `--v1 --pin` 으로 먼저 박아라'); process.exit(2); }
+  const pin = JSON.parse(readFileSync(V1_PIN, 'utf8'));
+  const over = r.hits.length > pin.문장;
+  const under = r.hits.length < pin.문장;
+  say('핀(지난 수)', pin.문장);
+  say('★톱니', over ? `⛔**늘었다** ${pin.문장} → ${r.hits.length}`
+    : under ? `★줄었다 ${pin.문장} → ${r.hits.length} — **핀을 내려라**(\`--v1 --pin\`)` : '같다');
+  console.log('');
+  console.log('  ⚠️안 본 것: 사전 밖 비유 · 화면에서 **조립되는** 문자열 · `vi` 팩 · 한 값 안 반복 ·');
+  console.log('     「사이」의 일상 용법 · `_v2`(그건 무플래그 갈래다).');
+  console.log('  ⛔이 축은 **글자를 안 고친다** — 수만 든다(`0303 §1-ⓓ`).');
+  console.log('');
+  console.log(over ? '⛔FAIL' : 'PASS');
+  process.exit(over ? 1 : 0);
+}
+
 if (isMain(import.meta.url)) {
   const lex = lexicon();
+  if (process.argv.includes('--v1')) runV1(lex);
   const r = scan(lex);
   const say = (k, v) => console.log(`${String(k).padEnd(30)} ${v}`);
   console.log('');

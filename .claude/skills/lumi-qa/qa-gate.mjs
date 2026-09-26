@@ -1002,6 +1002,29 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
   }
 }
 
+// 8-a3. ★★쉬운 말 톱니 — **v1 팩 본문** (`0305 §2` 1 · `0303 §1-ⓓ`)
+//   ★**왜 둘째 채널인가**: 위 채널은 `content/ko/_v2/` 만 본다. v1 팩(`content/ko/*.json`)은
+//   `L7`(제목층) 도 위 채널도 **안 본다** ⇒ 같은 구멍이 v1 쪽에 그대로 있었다.
+//   ⛔**이 축은 글자를 안 고친다**(v1 라우트를 v2 로 바꾸는 회차에 고친다) — **수만** 든다.
+//   ⚠️**이 검사가 보는 것**: v1 팩의 **한글 문자열 값**뿐이다(깊이 훑는다 — 배열·중첩 객체라
+//     한 겹만 보면 거의 0 이 나온다). 화면 조립 문자열 · `vi` · 「사이」의 일상 용법은 **못 본다**.
+{
+  try {
+    const out = execSync(`node ${JSON.stringify(join(ROOT, "tools", "measure", "0301-plain-words.mjs"))} --v1`,
+      { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    const hit = (out.match(/금지어가 든 문장\s+(\d+)/) || [])[1];
+    const seen = (out.match(/훑은 문장\(v1 팩\)\s+(\d+)/) || [])[1];
+    const ratchet = (out.match(/★톱니\s+(.+)/) || [])[1] || "";
+    add("PASS", "plain words v1", `v1 팩 금지어 문장 **${hit}** / 훑은 ${seen} · 톱니 ${ratchet.trim()}`
+      + " · ⛔이 축은 **글자를 안 고친다**(수만 든다) · ⛔면제 목록 0"
+      + " · ⚠️ 화면 조립 문자열 · `vi` 팩 · 「사이」의 일상 용법은 **원리적으로 못 본다**");
+  } catch (e) {
+    const out = `${e.stdout || ""}${e.stderr || ""}`.trim();
+    add("FAIL", "plain words v1", "★v1 쉬운 말 톱니가 **늘었다** — 금지어가 든 문장이 핀보다 많다(⛔글자를 고치지 말고 왜 늘었는지 보라)",
+      out.split(NEWLINE).slice(-14).join(NEWLINE));
+  }
+}
+
 // 8-b. DS 번들 ↔ 09·11장 표 (지시 `0208` 조건 3) — ★**공유 넷의 정본이 저장소로 왔다.**
 //   앞으로 「디자인 파일이 정본 · 09장이 받아 적음」이 아니라 **`design-system/` 번들이 정본이고
 //   디자인이 카드를 읽는다**. 그러면 09·11장이 바뀌었는데 번들을 다시 안 만든 상태가
