@@ -39,6 +39,8 @@ import { deckOrder } from '../../engine/tarot2/spread.js';
    §3: 「그날 · **장면 복원용**」) ⇒ ⛔새 저장 자리를 짓는 것이 아니라 **있는 칸을 채우는 일**이다. */
 import { setPicksOnce, setScene, readAction } from '../actionStore.js';
 import { stampOf } from '../selfStamp.js';
+/* ★옷은 **v2 면에서만** 읽힌다 — ⛔`index.html` 에 심으면 v1 도 받는다(`0303 §6` v1 무접촉). */
+import { ensureV2Styles, stepBar } from './v2-skeleton-bits.js';
 import {
   stepKeysFor, INTERP_STEP2_BY_BAND, FLOW_BY_BRANCH, REVEALED, PILLAR_KEYS, ACTION_LABEL_KEY,
   POSITION_KEYS, cardNameKey, FINAL_BY_AGREE_BAND, SCORE_BY_BAND,
@@ -267,6 +269,7 @@ export function renderV2TodaySteps(person, when) {
   const root = document.createElement('section');
   root.className = 'v2-steps';
   root.setAttribute('data-subject', 'self');            // 주어 격자 — 오늘 면은 1인칭
+  ensureV2Styles();                                     // ★v2 전용 옷(토큰 + 오늘 면)
 
   const head = document.createElement('h1');
   head.className = 't-h1';
@@ -294,6 +297,8 @@ export function renderV2TodaySteps(person, when) {
     const s1 = document.createElement('div');
     s1.className = 'v2-step v2-step--1';
     s1.setAttribute('data-step', '1');
+    /* ★컴프의 **걸음 표시 네 칸**(`4a`~`4d`·`5a` 머리) — ⛔글자 0 이라 지문이 안 움직인다. */
+    s1.appendChild(stepBar(1));
     s1.appendChild(line('t-h2 v2-step__q', texts.step1.q));
     s1.appendChild(line('t-body v2-step__invite', texts.step1.invite));
     body.appendChild(s1);
@@ -303,6 +308,7 @@ export function renderV2TodaySteps(person, when) {
     s2.className = 'v2-step v2-step--2';
     s2.setAttribute('data-step', '2');
     s2.hidden = true;                                   // ① 에서 넘어가야 보인다
+    s2.appendChild(stepBar(2));
     /* ★0277 §1 승인 — 컴프의 도구 칸 라벨과 걸음 표시. 글자는 컴프와 바이트 동일. */
     s2.appendChild(line('t-caption v2-step__count', stepCountText(2, 4)));
     s2.appendChild(line('t-caption v2-step__label', t('v2steps.instrumentLabel')));
@@ -366,6 +372,7 @@ export function renderV2TodaySteps(person, when) {
     s3.className = 'v2-step v2-step--3';
     s3.setAttribute('data-step', '3');
     s3.hidden = true;
+    s3.appendChild(stepBar(3));
     const s4 = document.createElement('div');
     s4.className = 'v2-step v2-step--4';
     s4.setAttribute('data-step', '4');

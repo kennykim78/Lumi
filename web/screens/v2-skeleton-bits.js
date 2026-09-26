@@ -85,3 +85,46 @@ export function targetForm(inputId, onGo) {
 
 /** ★부르는 이름 한도 — 7판 7g 「부르는 이름 6자」(⛔수를 두 곳에 안 적는다). */
 export const NAME_MAX = 6;
+
+/**
+ * ★★v2 면의 옷을 **v2 면에서만** 읽힌다(0299 1-ⓐ · 0303 2-1).
+ *
+ * ⛔index.html 에 심지 않는다 — 심으면 v1 화면도 그 파일을 받는다(금지: v1 무접촉).
+ *   여기서 붙이면 v2 라우트를 연 사람만 받는다. 두 번 불러도 한 번만 붙는다.
+ *
+ * ⚠️이 자가 안 보는 것: 파일이 실제로 **내려왔는가**(404 면 화면은 그냥 옷이 없다) ·
+ *   v1 이 우연히 같은 선택자를 쓰는가(전부 v2- 접두라 안 겹친다).
+ */
+const V2_STYLES = Object.freeze(['tokens-v2.css', 'v2-today.css']);
+export function ensureV2Styles(doc = document) {
+  /* ★★**옷을 놓을 자리가 없는 문서가 있다** — 최소 DOM 판(0278-walk)의 대역은 head 도 querySelector 도 없다.
+     그 판은 **흐름만** 재고 옷은 안 본다(옷은 진짜 브라우저 판이 캡처로 든다).
+     ⇒ 터뜨리지 않고 **안 붙였다고 돌려준다**. ⛔조용한 폴백이 아니다 — 부르는 쪽이 값으로 알 수 있다. */
+  if (!doc || !doc.head || typeof doc.querySelector !== 'function') return false;
+  for (const name of V2_STYLES) {
+    if (doc.querySelector(`link[data-v2-style="${name}"]`)) continue;
+    const link = doc.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = new URL(`../../public/assets/${name}`, import.meta.url).href;
+    link.setAttribute('data-v2-style', name);
+    doc.head.appendChild(link);
+  }
+  return true;
+}
+
+/**
+ * ★걸음 표시 — 컴프의 **네 칸**(찬 칸 / 안 찬 칸). ⛔글자 0 — 옷이지 문구가 아니다.
+ * @param {number} at 지금 걸음(1..total)
+ * @param {number} total 전부(오늘 면은 4)
+ */
+export function stepBar(at, total = 4) {
+  const bar = document.createElement('div');
+  bar.className = 'v2-step__bar';
+  bar.setAttribute('aria-hidden', 'true');
+  for (let i = 1; i <= total; i += 1) {
+    const seg = document.createElement('span');
+    if (i <= at) seg.setAttribute('data-filled', '1');
+    bar.appendChild(seg);
+  }
+  return bar;
+}
