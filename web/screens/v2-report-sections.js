@@ -19,7 +19,7 @@ import { judgeToday } from '../../engine/judge.js';
 import { reportSections, fillOrMark, R_INPUT, R_FLOW } from '../v2ReportKeys.js';
 import { pillarName, dayStemName, PACK as GANJI_PACK } from '../v2Ganji.js';
 import { openReport } from '../v2ReportPin.js';
-import { SKELETON_ATTR, line, mark } from './v2-skeleton-bits.js';
+import { SKELETON_ATTR, line, mark, ensureV2Styles } from './v2-skeleton-bits.js';
 
 /** 이 화면이 쓰는 팩 이름 하나. */
 export const PACK = 'report';
@@ -126,6 +126,7 @@ export function renderV2ReportSections(person, when) {
   const root = document.createElement('section');
   root.className = 'v2-report';
   root.setAttribute('data-subject', 'self');            // 주어 격자 — 혼자 보는 리포트는 1인칭
+  ensureV2Styles(document, 'report');                   // ★v2 옷(토큰 + 공용 + 이 면의 층 카드)
 
   /* ★★리포트 **머리는 `{r_head}`** 다(2026-09-23 · `0293` · 7판 7h 판정 1) —
      앞 판의 `{reportTitle}` 은 **뼈대의 표지 이름**이었고 그것이 의뢰로 옮겨 적혔다(감독 결함).
