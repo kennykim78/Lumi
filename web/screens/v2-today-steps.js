@@ -301,6 +301,11 @@ export function renderV2TodaySteps(person, when) {
     s1.setAttribute('data-step', '1');
     /* ★컴프의 **걸음 표시 네 칸**(`4a`~`4d`·`5a` 머리) — ⛔글자 0 이라 지문이 안 움직인다. */
     s1.appendChild(stepBar(1));
+    /* ★★**걸음 머리 카드**(2026-09-27 · `0307 §2` 1 · 컴프 `4a`) — 오행 칩 + 「걸음 n / 4」.
+       ⛔새 글자 0: 칩은 i18n `element.*` **한 글자**이고 걸음 수는 `0277` 이 승인한 틀이다(숫자만 바뀐다).
+       ★오행은 **오늘의 천간**이다(`today.favor.why.stemEl`) — ⛔고르지 않고 트레이스가 든 값을 쓴다. */
+    s1.appendChild(line('v2-step__el', t(`element.${trace.today.favor.why.stemEl}`)));
+    s1.appendChild(line('t-caption v2-step__count', stepCountText(1, 4)));
     s1.appendChild(line('t-h2 v2-step__q', texts.step1.q));
     s1.appendChild(line('t-body v2-step__invite', texts.step1.invite));
     body.appendChild(s1);
@@ -404,6 +409,8 @@ export function renderV2TodaySteps(person, when) {
     s3.setAttribute('data-step', '3');
     s3.hidden = true;
     s3.appendChild(stepBar(3));
+    /* ★걸음 ③ 머리(컴프 `5a`) — 같은 틀의 걸음 수. ⛔왼쪽 라벨(「타로 · 고정」)은 **새 글자**라 안 지었다. */
+    s3.appendChild(line('t-caption v2-step__count', stepCountText(3, 4)));
     const s4 = document.createElement('div');
     s4.className = 'v2-step v2-step--4';
     s4.setAttribute('data-step', '4');

@@ -109,6 +109,10 @@ export const shaOf = (lines) => createHash('sha256')
 /**
  * 전후 대조 — 판정 **셋**으로 가른다.
  *
+ * ★★★**잣대 등재**(2026-09-27 · `0307 §1-ⓐ` 감독 처분): ★**「전후 동일」 = 집합 동일 · 차례는 자유.**
+ *   라벨과 값을 짝지으면 차례가 바뀌는데 그건 **맞는 결과**다 ⇒ 차례는 **찍되 판정하지 않는다**.
+ *   판정은 **줄이 생겼거나 사라졌나** 하나다(그게 「글자를 건드렸다」의 뜻이다).
+ *
  * ★★**예외의 이름이 실물과 갈라져 있었다**(2026-09-26 · `0305` 가 드러냈다).
  *   앞 판은 「`{q_pend}` 한 줄 예외」라고 **찍으면서**, 조건은 `gone.every(…) && came.every(…)` 였다 —
  *   `gone` 도 `came` 도 **비면 그 두 `every` 가 참**이라, 실제로는 ★**「집합은 같고 차례만 바뀐 것」**까지
@@ -130,7 +134,7 @@ export function compare(before, after) {
     const reordered = gone.length === 0 && came.length === 0;
     return {
       tool: t.tool,
-      verdict: reordered ? '집합 동일 · ★**차례 바뀜**' : '⛔다르다',
+      verdict: reordered ? '동일(집합) · 차례 바뀜' : '⛔다르다',
       same: reordered,
       reordered,
       moved: [...gone.map((l) => `− ${l}`), ...came.map((l) => `+ ${l}`)],
@@ -157,7 +161,12 @@ if (isMain(import.meta.url)) {
 
   if (save) {
     mkdirSync(dirname(BASELINE), { recursive: true });
-    writeFileSync(BASELINE, `${JSON.stringify(now, null, 2)}\n`, 'utf8');
+    /* ★★**핀을 다시 박을 때는 「왜」를 파일 안에 남긴다**(2026-09-27 · `0307`) —
+       ⚠️이 파일 이름은 `…-before.json` 이지만 **어느 회차의 「전」인지**는 이름이 안 말한다.
+       ⛔그걸 안 적으면 다음 사람은 **골대를 옮긴 사실**을 못 본다(대조군이 조용히 갱신된 꼴이 된다). */
+    const why = (process.argv.find((a) => a.startsWith('--why=')) || '--why=').slice(6);
+    if (!why) { console.log('  ⛔`--why=…` 없이 핀을 다시 박지 않는다(무엇의 「전」인지 적어라).'); process.exit(2); }
+    writeFileSync(BASELINE, `${JSON.stringify({ _핀: why, ...now }, null, 2)}\n`, 'utf8');
     say('★떠 뒀다(대조군)', BASELINE.replace(ROOT, '').replace(/\\/g, '/'));
     console.log('');
     console.log('  ⚠️이것은 **옷 입히기 전** 판이다 — 입힌 뒤 인자 없이 다시 돌려 **전후를 댄다**.');
@@ -185,7 +194,7 @@ if (isMain(import.meta.url)) {
   const bad = rows.filter((r) => !r.same);
   const moved = rows.filter((r) => r.reordered);
   console.log('');
-  say('★글자 전후 동일', `${rows.length - bad.length} / ${rows.length}`);
+  say('★글자 전후 동일(집합)', `${rows.length - bad.length} / ${rows.length}`);
   /* ★**차례 바뀜을 따로 센다** — 「글자를 안 건드렸다」와 「자리를 안 건드렸다」는 다른 주장이다. */
   say('  그중 차례만 바뀐 것', `${moved.length}${moved.length ? ` — ${moved.map((r) => r.tool).join(' · ')}` : ''}`);
   say('완주', `${done} / ${now.rows.length}`);
