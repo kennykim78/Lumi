@@ -27,7 +27,7 @@ import {
   BOARD_PACK, BOARD_PAIR_NONE, BOARD_SIGNAL, BOARD_INTERP, lensBand,
 } from '../v2BoardKeys.js';
 /* ⛔`mark` 를 더 이상 안 쓴다 — 이 면의 표지 둘(`boardChrome`·`boardLensBand`)이 이 회차에 내려갔다. */
-import { SKELETON_ATTR, STEP_ATTR, NAME_MAX, line } from './v2-skeleton-bits.js';
+import { SKELETON_ATTR, STEP_ATTR, NAME_MAX, line, ensureV2Styles } from './v2-skeleton-bits.js';
 
 /** 이 화면이 쓰는 팩 이름 하나. */
 export const PACK = 'step';
@@ -142,6 +142,7 @@ export function renderV2BoardLenses(person, when) {
   const root = document.createElement('section');
   root.className = 'v2-steps v2-steps--board';
   root.setAttribute('data-subject', 'group');           // 주어 격자 — 보드는 여럿
+  ensureV2Styles(document, 'board');                    // ★v2 옷(토큰 + 공용 + 이 면의 인디고)
 
   /* ★★**보드 머리 글자가 왔다**(2026-09-23 · 09장 §2-e · 컴프 7g 도장 · `0295` 판정정정):
      `{boardTitle}` =「오늘의 사이」 — ⚠️앞 제안 「오늘의 관계판」은 **무효**가 됐다(디자인 대안 채택).

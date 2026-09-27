@@ -1,0 +1,72 @@
+/**
+ * LUMI v2 — 보드 면 옷 (`0307 §2` 2 · 컴프 `7g`)
+ *
+ * ★**공용 층 위에 얹는다** — `tokens-v2.css`(값) · `v2-today.css`(걸음 카드 · 상대 받는 칸 · 버튼)가
+ *   먼저 오고 이 파일은 **그 면의 색과 자리**만 바꾼다(⛔같은 규칙을 두 번 적지 않는다).
+ * ★색은 전부 표의 **`board-*`**(7j) 다 — ⛔코드가 지은 값 0.
+ *
+ * ⚠️**이 파일이 안 하는 것**: 글자를 바꾸는 것 · 다른 면 · `tokens.css`(v1) 를 읽는 것 ·
+ *   ★**얼굴 그림**(컴프 `7g` 의 루미 얼굴 58px) — 화면에 그 자리가 **없다**(구성원은 칸으로 받는다) ⇒
+ *   없는 자리에 옷을 지어 입히지 않는다(보고 목록).
+ */
+
+/* ── 면 바탕 — 머리 물들임이 **인디고**다(표 `board-surface-tint`) ── */
+.v2-steps--board {
+  background: var(--v2-board-surface-tint), var(--v2-surface-page);
+}
+
+/* ── 면 이름 — 컴프 `7g` 머리(뒤로 가는 손은 이 화면에 아직 없다 · 목록) ── */
+.v2-board__title {
+  margin: 0 0 var(--v2-gap-8);
+  font-size: var(--v2-text-head-size);
+  font-weight: var(--v2-text-head-weight);
+  letter-spacing: var(--v2-text-head-tracking);
+}
+
+/* ── 구성원을 받는 칸 — 공용 칸 위에 **인디고**만 덮는다 ─────────── */
+.v2-steps--board .v2-skeleton__target-input { border-color: var(--v2-board-accent); }
+.v2-steps--board .v2-skeleton__go { background: var(--v2-board-accent); }
+.v2-board__me,
+.v2-board__person,
+.v2-board__name-help {
+  margin: 0;
+  font-size: var(--v2-text-body-s-size);
+  line-height: var(--v2-text-body-s-line);
+  color: var(--v2-ink-tertiary);
+}
+
+/* ── 렌즈 — 컴프 `7g` 의 흰 카드 셋(고른 렌즈는 인디고 테두리) ───── */
+.v2-steps--board .v2-step {
+  background: var(--v2-surface-card);
+  border: 1px solid var(--v2-line-default);
+  border-radius: var(--v2-radius-card-l);
+  padding: 22px 18px;
+  gap: var(--v2-gap-14);
+}
+.v2-steps--board .v2-step[data-band] { border: 1.5px solid var(--v2-board-accent); }
+/* ⛔그 렌즈가 안 서는 판은 **연한 채로** 둔다(규약 7 — 임시가 아니라 규칙대로 없는 것이다). */
+.v2-steps--board .v2-step[data-pair-none],
+.v2-steps--board .v2-step[data-stands-not] { border-color: var(--v2-line-default); }
+
+/* ── 쌍 이름 알약 — 컴프 `7g` 의 「이름 · 이름」 ─────────────────── */
+.v2-step__pair-names {
+  margin: 0;
+  align-self: flex-start;
+  background: var(--v2-board-soft);
+  color: var(--v2-board-ink);
+  border-radius: var(--v2-radius-pill);
+  padding: var(--v2-space-chip);
+  font-size: var(--v2-text-badge-size);
+  font-weight: var(--v2-text-chip-weight);
+}
+/* ── 렌즈 ② 버튼 글자 — ⛔누르는 자리는 아직 없다(글자만 선다) ──── */
+.v2-step__role-cta {
+  margin: 0;
+  align-self: flex-start;
+  border: 1px solid var(--v2-board-accent);
+  color: var(--v2-board-accent);
+  border-radius: var(--v2-radius-pill);
+  padding: var(--v2-space-chip);
+  font-size: var(--v2-text-badge-size);
+  font-weight: var(--v2-text-chip-weight);
+}
