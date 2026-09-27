@@ -56,6 +56,19 @@ export const MAP = Object.freeze([
   { tool: 'almanac', step: '3-step2-reaction', board: '4d', frame: 2 },
 ]);
 
+/**
+ * ★**면 판**(2026-09-27 · `0307 §2` 3) — 오늘 면 **밖** 세 면은 걸음이 아니라 **끝 화면 한 장**이다
+ *   (`0282-faces-walk` 의 산출). ⛔걸음 표를 억지로 늘리지 않고 **다른 표**로 둔다 —
+ *   면마다 「끝」이 다르고(리포트는 걸음이 0 이다) 가로로 비교할 수 없기 때문이다.
+ */
+export const FACE_SHOTS = join(ROOT, '_workspace/0295/screens');
+export const FACE_MAP = Object.freeze([
+  { tool: 'couple', step: 'couple', board: '7e', frame: 1 },
+  { tool: 'couple', step: 'couple-path', board: '7f', frame: 0 },
+  { tool: 'board', step: 'board', board: '7g', frame: 1 },
+  { tool: 'report', step: 'report', board: '6a', frame: 0 },
+]);
+
 /** 덩이를 **괄호 짝**으로 도려낸다(⛔어림 0). */
 export function cutBoard(src, id) {
   const at = src.indexOf(`<div id="${id}"`);
@@ -72,12 +85,20 @@ export function cutBoard(src, id) {
   return src.slice(at, end);
 }
 
-/** 그 아트보드의 **430px 폰 프레임**들(`min-height` 를 든 것만 = 설명 카드 열과 가른다). */
+/**
+ * 그 아트보드의 **430px 폰 프레임**들 — 설명 카드 열과 가른다.
+ *
+ * ⚠️★**잣대가 좁아서 없는 것을 「없다」고 말했다**(2026-09-27 실측 · `0307`): 앞 판은 `min-height` 를
+ *   든 것만 프레임으로 봤는데, **리포트 아트보드(`6a`~`6c`)의 프레임에는 `min-height` 가 없다**
+ *   (본문이 길어 안 넣었다) ⇒ 프레임 **0** 이 나왔고 나는 그걸 「컴프에 프레임이 없다」로 적을 뻔했다.
+ * ⇒ 프레임의 **또 하나의 표식**을 같이 본다: `border-radius:34px`(폰 틀의 모서리 · 설명 열엔 없다).
+ *   ⛔둘 중 **하나라도** 들면 프레임이다 — 초록을 만들려고 넓힌 것이 아니라 **안 보이던 것을 보려고** 넓혔다.
+ */
 export function phoneFrames(block) {
   const out = [];
   const re = /<div style="([^"]*width:430px[^"]*)"/g;
   for (let m = re.exec(block); m; m = re.exec(block)) {
-    if (!/min-height:\s*\d/.test(m[1])) continue;
+    if (!/min-height:\s*\d/.test(m[1]) && !/border-radius:34px/.test(m[1])) continue;
     let depth = 0;
     let end = m.index;
     const tag = /<\/?div\b/g;
@@ -141,14 +162,23 @@ export function pageHtml(row, frameHtml, shotUrl) {
 
 if (isMain(import.meta.url)) {
   const src = readFileSync(COMP, 'utf8');
-  if (!existsSync(SHOTS)) die(`걸음 캡처가 없다 — \`node tools/measure/0282-browser-walk.mjs\` 를 먼저 돌려라(${SHOTS})`);
+  /* ★`--faces` 면 **면 판**(끝 화면 한 장씩) · 없으면 **걸음 판**(오늘 면 도구 넷 × 걸음). */
+  const faces = process.argv.includes('--faces');
+  const table = faces ? FACE_MAP : MAP;
+  const shotDir = faces ? FACE_SHOTS : SHOTS;
+  if (!existsSync(shotDir)) {
+    die(faces
+      ? `면 캡처가 없다 — \`node tools/measure/0282-faces-walk.mjs\` 를 먼저 돌려라(${shotDir})`
+      : `걸음 캡처가 없다 — \`node tools/measure/0282-browser-walk.mjs\` 를 먼저 돌려라(${shotDir})`);
+  }
   mkdirSync(OUT, { recursive: true });
 
   const pages = new Map();
   const rows = [];
-  for (const row of MAP) {
-    const shot = join(SHOTS, row.tool, `${row.step}.png`);
-    if (!existsSync(shot)) die(`캡처가 없다 — ${row.tool}/${row.step}.png`);
+  for (const row of table) {
+    /* 면 판은 `<면>.png` 한 장 · 걸음 판은 `<도구>/<걸음>.png` 다(자리 꼴이 다르다). */
+    const rel = faces ? `${row.step}.png` : join(row.tool, `${row.step}.png`);
+    if (!existsSync(join(shotDir, rel))) die(`캡처가 없다 — ${rel}`);
     let frameHtml = null;
     if (row.board) {
       const frames = phoneFrames(cutBoard(src, row.board));
@@ -156,10 +186,12 @@ if (isMain(import.meta.url)) {
       frameHtml = frames[row.frame];
     }
     /* ★오른쪽은 **전체 화면**이다 — 블록만 찍으면 프레임(바탕·테두리·여백)이 잘려 옷을 못 본다.
-       `1-step1` 은 walk 가 애초에 전체로 찍는다(`full-` 접두가 없다). */
-    const full = join(SHOTS, row.tool, `full-${row.step}.png`);
-    const name = existsSync(full) ? `full-${row.step}` : row.step;
-    const url = `/_workspace/0299/screens/${row.tool}/${name}.png`;
+       `1-step1` 은 walk 가 애초에 전체로 찍는다(`full-` 접두가 없다 · 면 판도 애초에 전체다). */
+    const full = join(shotDir, row.tool, `full-${row.step}.png`);
+    const name = !faces && existsSync(full) ? `full-${row.step}` : row.step;
+    const url = faces
+      ? `/_workspace/0295/screens/${name}.png`
+      : `/_workspace/0299/screens/${row.tool}/${name}.png`;
     const path = `/${row.tool}-${row.step}.html`;
     pages.set(path, pageHtml(row, frameHtml, url));
     rows.push({ ...row, path, out: `${row.tool}-${row.step}.png` });
@@ -191,7 +223,7 @@ if (isMain(import.meta.url)) {
   console.log('  |---|---|---|---|');
   for (const r of rows) console.log(`  | ${r.tool} | ${r.step} | ${r.board || `⛔없다 — ${r.why}`} | \`${r.out}\` |`);
   console.log('');
-  say('★나란한 장', `${made.length} / ${MAP.length}`);
+  say('★나란한 장', `${made.length} / ${table.length}`);
   say('산출', OUT.replace(ROOT, '').replace(/\\/g, '/'));
   /* ★같은 그림이 둘이면 한 자리를 못 찍은 것이다(`0282` 의 규율을 그대로 쓴다). */
   const seen = new Map();
@@ -207,6 +239,6 @@ if (isMain(import.meta.url)) {
   console.log('  ⚠️안 보는 것: **픽셀이 같은가**(⛔같을 수 없다 — 컴프는 자리표시를, 화면은 팩 글자를 그린다) ·');
   console.log('     색이 맞는가(사람이 본다) · 컴프 프레임 **밖**(보드 주석).');
   console.log('');
-  console.log(made.length === MAP.length ? 'PASS(산출)' : '⛔FAIL');
-  process.exit(made.length === MAP.length ? 0 : 1);
+  console.log(made.length === table.length ? 'PASS(산출)' : '⛔FAIL');
+  process.exit(made.length === table.length ? 0 : 1);
 }

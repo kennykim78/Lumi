@@ -38,7 +38,7 @@ import { digitsToISO } from '../ui/birthField.js';
 /* ★부르는 이름 — **기기 안에만** · ⛔계산 인자로 안 간다(03장 한 줄 · `web/callName.js` 머리). */
 import { saveCallName, callNameOf } from '../callName.js';
 import { POSITION_KEYS, cardNameKey } from '../v2StepKeys.js';
-import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm } from './v2-skeleton-bits.js';
+import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm, ensureV2Styles } from './v2-skeleton-bits.js';
 import {
   COUPLE_STEPS, COUPLE_FACES, Q_COUPLE, Q_FIRST_BY_FACE, ATTRACT, TENSION_BY_BAND, FLOW_COUPLE_BY_BAND,
   UNDERSTAND_BY_BAND, STORY_BY_BAND, COUPLE_SIGNAL, COUPLE_INTERP, SCORE_BY_BAND,
@@ -209,6 +209,7 @@ export function renderV2CoupleSteps(person, when) {
   const root = document.createElement('section');
   root.className = 'v2-steps v2-steps--couple';
   root.setAttribute('data-subject', 'pair');            // 주어 격자 — 궁합 면은 둘
+  ensureV2Styles(document, 'couple');                   // ★v2 옷(토큰 + 공용 + 이 면의 로즈)
 
   /* ★★면 머리 글자가 왔다(2026-09-23 · `0293` · 7판 7e 「‹ (뒤로) · 궁합」) ⇒ 표지가 내려갔다.
      ⛔뒤로 가는 길은 **글자만** 둔다 — 라우터를 여기서 만들지 않는다(문이 그 일을 한다). */

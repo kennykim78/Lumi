@@ -96,12 +96,31 @@ export const NAME_MAX = 6;
  *   v1 이 우연히 같은 선택자를 쓰는가(전부 v2- 접두라 안 겹친다).
  */
 const V2_STYLES = Object.freeze(['tokens-v2.css', 'v2-today.css']);
-export function ensureV2Styles(doc = document) {
+/**
+ * ★면마다 **제 옷 한 장**을 더 받는다(2026-09-27 · `0307 §2` 2) — 궁합·보드·리포트.
+ * ⛔토큰과 공용 층은 위 둘이 들고, 이 목록은 **그 면의 색과 자리**만 더한다.
+ */
+export const FACE_STYLES = Object.freeze({
+  couple: 'v2-couple.css',
+  board: 'v2-board.css',
+  report: 'v2-report.css',
+});
+/**
+ * @param {Document} doc
+ * @param {string} [face] `FACE_STYLES` 의 열쇠 — 주면 그 면의 옷을 **한 장 더** 붙인다.
+ */
+export function ensureV2Styles(doc = document, face = '') {
   /* ★★**옷을 놓을 자리가 없는 문서가 있다** — 최소 DOM 판(0278-walk)의 대역은 head 도 querySelector 도 없다.
      그 판은 **흐름만** 재고 옷은 안 본다(옷은 진짜 브라우저 판이 캡처로 든다).
      ⇒ 터뜨리지 않고 **안 붙였다고 돌려준다**. ⛔조용한 폴백이 아니다 — 부르는 쪽이 값으로 알 수 있다. */
   if (!doc || !doc.head || typeof doc.querySelector !== 'function') return false;
-  for (const name of V2_STYLES) {
+  /* ⛔모르는 면 이름은 **조용히 넘기지 않는다** — 없는 옷을 부르면 그 면은 알몸으로 서고
+     아무도 안 운다(그게 「조용한 폴백」이다).
+     ⚠️던지는 글자에 **한글을 안 쓴다** — 이 경로(web/screens)는 노출 문자열을 전부 t() 경유로 두고
+     qa 의 screen literal 검사가 **문자열 안 한글을 위반으로 센다**(오류 문구도 예외가 없다).
+     ⛔그 검사에 예외를 파지 않았다 — 자를 넓혀 초록을 만드는 길이기 때문이다. */
+  if (face && !FACE_STYLES[face]) throw new Error(`ensureV2Styles: unknown face — ${face}`);
+  for (const name of [...V2_STYLES, ...(face ? [FACE_STYLES[face]] : [])]) {
     if (doc.querySelector(`link[data-v2-style="${name}"]`)) continue;
     const link = doc.createElement('link');
     link.rel = 'stylesheet';
