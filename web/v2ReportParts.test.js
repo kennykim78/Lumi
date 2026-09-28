@@ -141,7 +141,15 @@ async function readPage(page) {
         }));
       return { id: sec.getAttribute('data-report-section'), nodes, leaves };
     });
-    return { sections, text: document.body.innerText };
+    /* ★대운 두 줄 기하(0311 §10-2 배치 A) — 이름 칸 폭 · 값 칸 시작 x · 알약 오른쪽 끝 x(없으면 null). */
+    const dirGeom = [...document.querySelectorAll('.v2-report__flow-row[data-dir]')].map((row) => {
+      const name = row.querySelector('.v2-report__flow-label').getBoundingClientRect();
+      const pill = row.querySelector('[data-report-part="band"]');
+      return { dir: row.getAttribute('data-dir'), nameW: Math.round(name.width), valueX: Math.round(name.right + parseFloat(getComputedStyle(row).columnGap)), pillRight: pill ? Math.round(pill.getBoundingClientRect().right) : null };
+    });
+    const reasonEl = document.querySelector('.v2-report__daeun-reason--own');
+    const reasonX = reasonEl ? Math.round(reasonEl.getBoundingClientRect().left + parseFloat(getComputedStyle(reasonEl).paddingLeft)) : null;
+    return { sections, text: document.body.innerText, dirGeom, reasonX };
   });
 }
 
@@ -469,6 +477,37 @@ test('P5 ★★0311 3-b — 대운 두 줄 이름 · 빈 알약 0 · 간지 열 
   /* ★양성 대조 — 표본 안에 성별 모름 · 시각 모름이 둘 다 있다(0 이면 이 잠금은 공허하다). */
   assert.ok(rows.some((r) => r.trace.input.gender === null), '★성별 모름 표본이 없다');
   assert.ok(rows.some((r) => r.trace.input.birthTime === null), '★시각 모름 표본이 없다');
+});
+
+/**
+ * ★P7 — 판정 `0311 §10-2` 대운 두 줄 **배치 A**(`이름 | 값 | 알약` · 이름 칸 두 줄 같은 고정 폭 · 알약 오른쪽 끝)
+ *   + `§10-3` 세기 배지 줄(8e ① · ② 「못 가름 · strength 4 · uncertain」)을 **안 그린다**.
+ * ⚠️★두 줄에 **값·알약이 없다** — 트레이스가 성별 모름에서 `current: null` 이다(11장 §2) ⇒ 「알약 끝 x 동일」은
+ *   알약이 둘 다 있을 때만 잰다(없으면 세어서 적는다 · 공허를 초록으로 안 친다). 대신 이름 칸 폭 동일 ·
+ *   이유 한 줄이 **값 칸 시작 x** 에 선다(두 줄이 한 열을 공유한다)를 잰다.
+ */
+test('P7 ★0311 §10 — 대운 두 줄 배치 A(이름 칸 같은 폭 · 알약 끝 x 동일 · 이유 = 값 칸) · 세기 배지 줄 0', OPTS, async (tc) => {
+  const rows = await walk();
+  let pairs = 0; let pillPairs = 0;
+  for (const r of rows) {
+    /* §10-3 — 세기 배지 줄 0: 판단 층에는 부품이 없거나(용신 있음) 빈 용신 배지 하나뿐이다 · 「strength」·「uncertain」 글자 0. */
+    const judgment = r.sections.find((s) => s.id === 'judgment');
+    const jParts = judgment ? judgment.nodes.filter((n) => n.kind === 'part') : [];
+    const wantJ = r.trace.judgment.yongshin ? 0 : 1;
+    assert.equal(jParts.length, wantJ, `★${r.sample.id}: 판단 층 부품 ${jParts.length}(세기 배지가 섰나)`);
+    for (const w of ['strength', 'uncertain']) assert.equal(r.text.includes(w), false, `★${r.sample.id}: 화면에 「${w}」`);
+    if (r.trace.input.gender !== null) { assert.deepEqual(r.dirGeom, [], `${r.sample.id}: 두 줄이 섰다`); continue; }
+    pairs += 1;
+    const [m, f] = r.dirGeom;
+    assert.deepEqual([m.dir, f.dir], ['M', 'F']);
+    assert.equal(m.nameW, f.nameW, `★${r.sample.id}: 두 줄 이름 칸 폭이 다르다(${m.nameW}·${f.nameW})`);
+    assert.equal(m.valueX, f.valueX, `★${r.sample.id}: 두 줄 값 칸 시작 x 가 다르다`);
+    if (m.pillRight !== null && f.pillRight !== null) { pillPairs += 1; assert.equal(m.pillRight, f.pillRight, `★${r.sample.id}: 두 줄 알약 끝 x 가 다르다`); }
+    assert.equal(r.reasonX, m.valueX, `★${r.sample.id}: 이유 한 줄이 값 칸에 안 섰다(${r.reasonX} ≠ ${m.valueX})`);
+    tc.diagnostic(`[P7] ${r.sample.id} 이름 폭 ${m.nameW}/${f.nameW} · 값 x ${m.valueX}/${f.valueX} · 알약 끝 ${m.pillRight}/${f.pillRight} · 이유 x ${r.reasonX}`);
+  }
+  tc.diagnostic(`[P7] 두 줄 표본 ${pairs} · 알약 둘 다 선 표본 ${pillPairs}(트레이스에 방향별 지금 대운이 없어 0 — 11장 §2)`);
+  assert.ok(pairs >= 2, '★두 줄 표본이 모자라다');
 });
 
 /**
