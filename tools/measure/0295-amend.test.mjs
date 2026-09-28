@@ -278,7 +278,9 @@ test('A15 — ★`_v2` 셀에 golden forbid·ought 0 (+ 사본 한 칸 뮤테이
     t['tarot.sun.rev.core'] = `${t['tarot.sun.rev.core']} 잊지 마세요.`;
     writeFileSync(join(tmp, 'tarot.json'), `${JSON.stringify(t, null, 2)}\n`);
     const mut = normOf(tmp);
-    assert.equal(mut.rows.length, 1, `★뮤테이션 한 칸이 1 로 안 운다 — ${mut.rows.length}(자가 \`_v2\` 를 안 본다)`);
+    /* ★수가 아니라 **내용**으로 문다 — 넣은 한 칸이 그 글자로 · 그 규칙으로 울어야 한다(자가 `_v2` 를 안 보면 빈 배열). */
+    assert.deepEqual(mut.rows.map((f) => `${f.id} ⟨${f.text}⟩`), ['forbid ⟨잊지 마세요⟩'],
+      '★뮤테이션 한 칸이 그 글자로 안 운다(자가 `_v2` 를 안 본다)');
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
