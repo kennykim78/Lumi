@@ -161,6 +161,9 @@ function screenFacts({ stepName2, counts }) {
     summaries,
     buttons: [...document.querySelectorAll('.v2-steps button')].filter(vis).map(txt),
     leaves: leaves.map(txt),
+    /* 걸음 칸 밖 aria-hidden 무리 중 **크기 있는 자식 셋**을 든 것 — 카드 뒷면 줄(5a ①) 후보. */
+    backRows: step ? [...step.querySelectorAll('[aria-hidden="true"]')].filter((e) => vis(e) && e.children.length === 3
+      && [...e.children].every((c) => c.getBoundingClientRect().height > 40)).length : 0,
   };
 }
 
@@ -250,4 +253,36 @@ test('A2 ★★걸음 ③ 뽑기 전이 따로 선다 — 네 도구 · 걸음 �
   for (const s of seen.filter((x) => x.state === '③후')) {
     assert.equal(s.screen.summaries.length, 0, `★${s.instrument} ③후: 걸음 2 요약 줄이 남았다`);
   }
+});
+
+/* ── ★★수락 2-c(`0311 §5` · T3 · §3 8-3) — 뽑은 뒤 방향 알약 = 3 · 정·역 섞인 표본 + 전부 정방향 표본 ─────────────
+   기대 방향은 **엔진**에서 따로 다시 계산한다(덱 순서 + judgeToday · 화면 함수 0). ⛔한 표본으로 초록 금지 —
+   정·역 섞인 판 하나 이상 · 전부 정방향 판 하나 이상이 표본에 있는지부터 단언한다.
+   뽑기 전 = 카드 뒷면 셋(aria-hidden 줄 1) · 뽑은 뒤 = 뒷면 0 · 「다음」(③→④) 유지. */
+test('A3 ★★방향 알약 3(정방향도) · 뒷면 셋 · ③→④ 「다음」 — 섞인 표본 + 전부 정방향 표본', OPTS, async (t) => {
+  const { SAMPLES, seen } = await walk();
+  const { judgeToday } = await import('../engine/judge.js');
+  const { deckOrder } = await import('../engine/tarot2/spread.js');
+  const koAll = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
+  const UP = koAll.tarot.upright;
+  const REV = ko.reversed;
+  const kinds = [];
+  for (const s of SAMPLES) {
+    const cards = deckOrder(`p:${s.birth}`, s.when).slice(0, 3);
+    const tr = judgeToday({ birth: s.birth, hour: s.hour, when: s.when }, { tarot: { spread: 'today-3', picks: cards } });
+    const want = tr.tarot.positions.map((p) => (p.reversed ? REV : UP));
+    kinds.push(want.every((w) => w === UP) ? 'allUp' : (want.some((w) => w === UP) ? 'mixed' : 'allRev'));
+    const after = seen.find((x) => x.instrument === s.instrument && x.state === '③후');
+    const before = seen.find((x) => x.instrument === s.instrument && x.state === '③전');
+    assert.ok(after && before, `${s.instrument}: ③ 전·후를 못 들었다`);
+    const pills = after.screen.leaves.filter((l) => l === UP || l === REV);
+    assert.equal(pills.length, 3, `★${s.instrument}: 방향 알약이 ${pills.length} — 3 이어야 한다`);
+    assert.deepEqual(pills, want, `★${s.instrument}: 방향 알약이 엔진의 정·역과 다르다`);
+    assert.equal(before.screen.backRows, 1, `★${s.instrument}: 뽑기 전 카드 뒷면 줄이 ${before.screen.backRows}`);
+    assert.equal(after.screen.backRows, 0, `★${s.instrument}: 뽑은 뒤에도 뒷면이 남았다`);
+    assert.deepEqual(after.screen.buttons, [ko.next], `★${s.instrument}: 뽑은 뒤 버튼이 「${ko.next}」 하나가 아니다`);
+  }
+  t.diagnostic(`표본 방향: ${SAMPLES.map((s, i) => `${s.instrument}=${kinds[i]}`).join(' · ')}`);
+  assert.ok(kinds.includes('mixed'), '★정·역 섞인 표본이 없다(한 표본으로 초록 금지)');
+  assert.ok(kinds.includes('allUp'), '★전부 정방향 표본이 없다(정방향 알약을 못 잰다)');
 });

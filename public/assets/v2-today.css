@@ -289,6 +289,69 @@
 }
 .v2-step__deck .v2-step__reversed { align-self: center; }
 
+/* ── ★★방향 알약 두 상태(2026-09-28 · `0311 §5` 2-c · 컴프 5a ②) — 정방향도 알약이다 ─────────────
+   ⛔색으로 좋고 나쁨을 말하지 않는다(5a 주석) — 정 = 라일락 글자·선 · 역 = 중립 회색. 오늘 면 카드 안에서만(궁합 알약 무접촉).
+   ⚠️컴프 값 중 표에 이름이 없는 셋(정 바탕 · 정 선 · 역 선 — 5a ② 알약 인라인 값)은 가장 가까운 토큰으로 섰다 → 0312 목록. */
+.v2-step__deck .v2-step__upright,
+.v2-step__deck .v2-step__reversed {
+  margin: 0;
+  align-self: center;
+  border-radius: var(--v2-radius-pill);
+  padding: 2px 8px;                              /* 컴프 5a ② 알약 값 */
+  font-size: var(--v2-text-micro-size);
+  font-weight: var(--v2-text-badge-weight);
+  white-space: nowrap;
+}
+.v2-step__deck .v2-step__upright {
+  color: var(--v2-precision-ink);
+  border: 1px solid var(--v2-precision-line);
+}
+.v2-step__deck .v2-step__reversed {
+  color: var(--v2-ink-tertiary);
+  background: var(--v2-surface-muted);
+  border: 1px solid var(--v2-line-default);
+}
+
+/* ── ★★카드 뒷면 셋(2026-09-28 · `0311 §5` 2-c · §3 8-3 · 컴프 5a ①) — 뽑기 전에만 · 글자 0 ─────────────
+   바탕 lumi-tile · 선 lumi-face-line · 그림자 shadow-lumi-s · 안쪽 점선 lumi-tile-line(안쪽 8 · 반경 11) — 표 이름 그대로.
+   반경 16 · 높이 150 은 컴프 5a ① 값(표에 이름 없음 → 0312 목록). */
+.v2-step__backs { display: flex; gap: var(--v2-gap-10); padding: 12px 0; }
+.v2-step__backs[hidden] { display: none; }
+.v2-step__back {
+  flex: 1;
+  height: 150px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: var(--v2-lumi-tile);
+  border: 1px solid var(--v2-lumi-face-line);
+  box-shadow: var(--v2-shadow-lumi-s);
+  position: relative;
+}
+.v2-step__back-inner {
+  position: absolute;
+  inset: 8px;
+  border-radius: 11px;
+  border: var(--v2-lumi-tile-line);
+}
+
+/* ── ★★걸음 2 요약 줄의 펜듈럼 배지(2026-09-28 · `0311 §5` 2-b · 컴프 4b ④ 오른쪽 알약) ─────────────
+   걸음 ② 배지와 같은 두 상태 색(yes = 앰버 옅은 바탕 · no = 중립) · 크기는 요약 줄(12.5/700 · space-chip). */
+.v2-step__summary-badge {
+  margin: 0;
+  flex: none;
+  border-radius: var(--v2-radius-pill);
+  padding: var(--v2-space-chip);
+  font-size: var(--v2-text-summary-size);
+  font-weight: var(--v2-text-badge-weight);
+  white-space: nowrap;
+}
+.v2-step__summary-badge[data-tilt="yes"] { background: var(--v2-accent-soft); color: var(--v2-accent-ink); }
+.v2-step__summary-badge[data-tilt="no"] {
+  background: var(--v2-surface-muted);
+  color: var(--v2-ink-secondary);
+  border: 1px solid var(--v2-ink-faint);
+}
+
 /* ★★**앞 판의 토큰 밖 값 넷이 표에 섰다**(2026-09-28 · `0309 §9-4 (c)` · 컴프 `8c` = 7i 이어 판).
    ⛔이름은 디자인이 지었고 값은 생성기가 옮겼다(`0301-tokens-v2-gen --write`) — 이 파일은 **읽기만** 한다.
    잠금: `web/v2TodayGlassTokens.test.js`(이 네 자리에 날값 0 · 토큰 참조 1씩). */
