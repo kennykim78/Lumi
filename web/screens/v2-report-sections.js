@@ -368,11 +368,11 @@ function natalParts(trace, packs) {
 
 /**
  * 시기별 운 네 줄 + 밴드 배지. ★대운은 **지금 선 대운**이 있으면 한 줄(배지 채움).
- * ★★없으면(0311 §5 3-b · 3b-4·3b-5) — ⛔빈 배지 0 · ⛔간지 열 나열 0:
- *   · 성별을 알면 「대운」 한 줄 + 배지 자리에 **이유 한 줄**(팩 step.daeun.6~8 · `currentReason` 3).
- *   · 성별을 모르면 두 줄 「대운 · 남성이라면」 · 「대운 · 여성이라면」(06장 M·F 순) + 그 아래 이유 한 줄.
- *     ⚠️두 줄에 **지금 대운 값이 없다** — 트레이스가 안 든다(11장 §2: 성별 null 이면 current: null).
- *     ⛔방향을 고르지 않는다 · ⛔지금 몇 번째인지 화면이 계산하지 않는다(엔진 몫 · 재열람은 엔진 호출 0).
+ * ★★없으면(0311 §5 3-b · 3b-4 · §11 판정 B 한 줄) — ⛔빈 배지 0 · ⛔간지 열 나열 0:
+ *   「대운」 한 줄 + 배지 자리에 **이유 한 줄**(팩 step.daeun.6~8 · `currentReason` 3).
+ *   ★성별 모름도 **같은 모양**이다(이유 키만 gender-unknown) — 시각 모름과 한 모양.
+ *     트레이스의 방향 둘(`direction`·`age`·`sequence` 2-배열)은 화면에 안 낸다(09장 `{daeun}` · 11장 §2 current: null).
+ *     ⛔방향을 고르지 않는다 · ⛔방향별 「지금」을 말하지 않는다(가정 밴드 둘 중 하나는 거짓 — 제3조).
  */
 function flowParts(trace, packs) {
   const box = node('div', 'v2-report__flow');
@@ -384,27 +384,13 @@ function flowParts(trace, packs) {
         box.appendChild(flowRow(k, bandBadge(d.current.favor, packs.step, k)));
         continue;
       }
-      const reason = daeunReason(d.currentReason, packs.step);
-      if (Array.isArray(d.direction)) {
-        for (const g of DAEUN_DIR_ORDER) {
-          const row = flowRow(k, null, t(`v2steps.reportDaeunDir.${g}`));
-          row.setAttribute('data-dir', g);
-          box.appendChild(row);
-        }
-        reason.classList.add('v2-report__daeun-reason--own');
-        box.appendChild(reason);
-        continue;
-      }
-      box.appendChild(flowRow(k, reason));
+      box.appendChild(flowRow(k, daeunReason(d.currentReason, packs.step)));
       continue;
     }
     box.appendChild(flowRow(k, bandBadge(f[k].favor, packs.step, k)));
   }
   return box;
 }
-
-/** 성별 모름 두 줄의 차례 — 06장 `'M'|'F'` 순(판정 0311 3b-5). */
-const DAEUN_DIR_ORDER = Object.freeze(['M', 'F']);
 
 /** 지금 대운이 없는 이유 한 줄(팩 step.daeun.6~8) — ★모르면 터진다. */
 function daeunReason(currentReason, stepPack) {
@@ -415,12 +401,10 @@ function daeunReason(currentReason, stepPack) {
   return el;
 }
 
-function flowRow(k, badge, label = null) {
+function flowRow(k, badge) {
   const row = part('div', 'v2-report__flow-row', 'flow-row');
   row.setAttribute('data-flow', k);
-  const name = node('span', 'v2-report__flow-label', label || t(`v2steps.reportFlow.${k}`));
-  if (label) name.classList.add('v2-report__flow-label--dir');
-  row.appendChild(name);
+  row.appendChild(node('span', 'v2-report__flow-label', t(`v2steps.reportFlow.${k}`)));
   if (badge) row.appendChild(badge);
   return row;
 }

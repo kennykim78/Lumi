@@ -215,10 +215,6 @@
     "reportNatalRow": {
       "tenGod": "[VI-TODO] Thập thần",
       "stage": "[VI-TODO] Thập nhị vận"
-    },
-    "reportDaeunDir": {
-      "M": "[VI-TODO] Đại vận · nếu là nam",
-      "F": "[VI-TODO] Đại vận · nếu là nữ"
     }
   },
   "situation": {
