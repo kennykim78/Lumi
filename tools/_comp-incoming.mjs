@@ -61,6 +61,14 @@ export const INCOMING_KNOWN = Object.freeze([
         attr: '구 칸 「opacity .5 글자」 = 스타일 서술(글자 노드가 아니다) · 신 칸 = 토큰 서술' }),
       '8e ② 「어떻게 봤나」 배지 줄': Object.freeze({ target: 'incoming/RC16-D-today-steps.dc.html' }),
     }) }),
+  /* ★RC18-F(2026-09-28 · 감독 수락 `0313 §12` · 반려 1회 · 가져오기 `§12-3 1`) — 10a 걸음 ① 초대(4a 이어) ·
+   *   10b 수정구 ② 반응(4c 이어 · 두 짝 + 틀 {layer}) · 10c 걸음 ③ 뽑기 전·뒤(5a ①·9b 이어 · 카드 뜻 칸) ·
+   *   copy 파일 = 10d(7j 이어 **토큰 표** · 생성기가 읽는다) — ★카피 교정 행 **0**(브리프 §4 · 머리 주석이 스스로 말한다).
+   *   ⇒ `copyRows: 0` · `rowTargets: {}`(빈 등재 = 옛 자로 떨어지지 않는다 · 줄이 생기면 `rowTargetStatus` 가 던진다). */
+  Object.freeze({ file: 'RC18-F-steps.dc.html', req: 'RC18-F', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['10a', '10b', '10c']) }),
+  Object.freeze({ file: 'RC18-F-copy.dc.html', req: 'RC18-F', role: 'copy', canon: 'live-Lumi-v2.dc.html',
+    copyRows: 0, rowTargets: Object.freeze({}) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);

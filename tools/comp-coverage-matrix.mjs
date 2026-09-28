@@ -2055,6 +2055,11 @@ export const INCOMING_STATUS = Object.freeze({
   'RC17-E:9a': { status: '착지', impl: 'web/screens/v2-today-steps.js', note: '걸음 ② 반응 뒤 「다음」 하나(판 버튼 ["다음"] ↔ 잠금 `web/v2TodayPairs.test.js` A2 네 도구 버튼 [다음]) · 이행 ca544ac · ★머리 카드 「걸음 2 / 4」는 코드에 있고 판에 없다 = 8a 가 정본(`0311 §12-2` · 컴프 밖으로 세지 마라)' },
   'RC17-E:9b': { status: '착지', impl: 'web/screens/v2-today-steps.js', note: '걸음 ③ 뽑은 뒤 「다음」 하나(판 버튼 ["다음"] ↔ 잠금 A3 뽑은 뒤 버튼 [다음]) · 이행 8420a23(③→④ 「다음」 무변경 유지)' },
   'RC17-E:9c': { status: '착지', impl: 'web/screens/v2-report-sections.js', note: '대운 한 줄(성별 모름 · 시각 모름 두 틀 다 줄 이름 대운·세운·월운·일진 · 대운 뒤 {daeunReason} · 남성이라면/여성이라면 0) ↔ 잠금 `web/v2ReportParts.test.js` P5·P7 · 이행 64a0ce3(`0311 §11-2 1`)' },
+  /* ★★RC18-F(2026-09-28 · `0313 §12-3 1` · 수락 `0313 §12`). 10a 는 컴프를 코드 쪽으로 맞춘 판(`§3` 오늘-2 · 설명 줄 0 ·
+   *   「일」 알약 0) · 10b·10c 는 `0313 §5` 2-b·2-c 가 판보다 먼저 섰고 DOM/함수 잠금이 문다 ⇒ 들어오자마자 `착지`. */
+  'RC18-F:10a': { status: '착지', impl: 'web/screens/v2-today-steps.js', note: '걸음 ① 초대(4a 이어 · 설명 줄 0 · 「일」 알약 0 · 요약 줄·초대·도구 카드·「걸음 2로」) ↔ 잠금 `web/v2TodayPairs.test.js` L1(① 한 글자 0 · 빈 상자 0) · `web/v2TodaySteps.test.js` S10(① 풀이) · 이행 `0311 §5` 2-a' },
+  'RC18-F:10b': { status: '착지', impl: 'web/screens/v2-today-steps.js', note: '수정구 ② 반응 두 짝(「오늘 운」↔풀이 · 「{layer} 운」↔신호) + 틀 「오늘 운과 {layer} 운이 반대예요」 · 질문 줄 유지 ↔ 잠금 `web/v2CrystalFrame.test.js` C1·C2 · `web/v2TodayPairs.test.js` L1(묶음 예외 0) · 이행 `0313 §5` 2-b · ⚠️라벨 앞 점 = 오늘 면 CSS 에 부품 없음(안 지음 · 0314) · 짝 사이 가는 줄 = 캡처 축' },
+  'RC18-F:10c': { status: '착지', impl: 'web/screens/v2-today-steps.js', note: '걸음 ③ 뽑은 뒤 카드 아래 뜻 칸 3 · 「뜻」 라벨 0 · 조합 한 줄 0 · keep-all ↔ 잠금 `web/v2TodayPairs.test.js` A5(뜻 = meaningKey 팩 글자) · A3(방향 알약 3) · A2(뽑기 전 요약 줄) · A6(요약 줄 도구 이름) · 이행 `0313 §5` 2-c·2-d · ★머리 카드 「타로 · 걸음 3 / 4」 는 코드가 옳다(§11-2 · 10c 에도 있다)' },
   'RC17-E:9d': { status: '착지', impl: 'web/screens/v2-board-lenses.js', note: '보드 얼굴 줄 n=3 [3] · n=4 [2,2](판 마크업 행 수) ↔ 잠금 `web/v2BoardDress.test.js` W1 결정표 · 이행 eff6cf0 `faceRows`' },
 });
 

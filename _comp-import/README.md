@@ -66,6 +66,8 @@ designer 는 정본(`Lumi v2 구조.dc.html`)을 **다시 못 쓴다**(256 KiB �
 ⚠️그 회차의 바이트는 **로컬 동일본**(`_workspace/design/RC16-D/out/` · 원격 serve 원문과 sha256 일치)에서 왔다 — 가져온 에이전트에게 MCP 가 없었다(영수증 `fetchedVia` 에 적혀 있다).
 둘째 **RC17-E**(2026-09-28 · 수락 `0311 §12`): `RC17-E-steps.dc.html` 26,093 B(판 9a~9d · etag `1790586460432787`) · `RC17-E-copy.dc.html` 5,904 B(교정 표 7 · etag `1790585393510494`).
 같은 경로(로컬 동일본 `_workspace/design/RC17-E/out/` · 원격 serve 원문과 IDENTICAL = `verify-r3.raw.txt`) — 이번엔 영수증이 파일별 `sha256` 도 들어 **가져오기 회계가 그것까지 댄다**(크기 자는 같은 크기 다른 글자를 못 본다).
+셋째 **RC18-F**(2026-09-28 · 수락 `0313 §12`): `RC18-F-steps.dc.html` 22,628 B(판 10a~10c) · `RC18-F-copy.dc.html` 9,955 B(**10d = 7j 이어 토큰 표** · 카피 교정 행 0) · etag 둘 `1790602824224955`.
+같은 경로(로컬 동일본 `_workspace/design/RC18-F/out/` · 원격 serve 원문과 IDENTICAL = `verify-r2.raw.txt` · sha256 영수증 대조 ✔ 2).
 
 ## 나머지 파일
 
