@@ -24,7 +24,7 @@ import { digitsToISO } from '../ui/birthField.js';
 import { saveCallName, callNameOf } from '../callName.js';
 import {
   BOARD_LENSES, Q_BOARD, BOARD_PAIR, BOARD_ROLE, BOARD_WATCH, topPair, myPair, roleOf, watchPairs,
-  BOARD_PACK, BOARD_PAIR_NONE, BOARD_SIGNAL, BOARD_INTERP, lensBand,
+  BOARD_PACK, BOARD_PAIR_NONE, BOARD_ROLE_EVEN, BOARD_SIGNAL, BOARD_INTERP, lensBand,
 } from '../v2BoardKeys.js';
 /* ⛔`mark` 를 더 이상 안 쓴다 — 이 면의 표지 둘(`boardChrome`·`boardLensBand`)이 이 회차에 내려갔다. */
 import { SKELETON_ATTR, STEP_ATTR, NAME_MAX, line, ensureV2Styles } from './v2-skeleton-bits.js';
@@ -356,45 +356,114 @@ export function renderV2BoardLenses(person, when) {
       if (!pack || !boardPack) { out.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
       /* ★나를 0 번으로 — 「내가 주는 쪽」이 나를 가리키려면 입력 순의 첫째가 나여야 한다. */
       const people = [{ birth: person.birth, hour: person.hour }, ...births.map((birth) => ({ birth }))];
+      /* ★★**계산은 여기서 한 번**이다(0311 §5 4 · 헌법 5-b 액션 무관) — 아래 렌즈 버튼은 **이미 난 값**을
+         골라 보여 줄 뿐이고 엔진을 다시 부르지 않는다(⇒ 버튼을 바꿔도 트레이스가 바이트 동일). */
       const pairs = allPairs(people, when);
       const lensRows = boardLensTexts(pack, pairs, boardPack);
+      const watchOne = watchPairs(pairs);
+      const cards = new Map(lensRows.map((row) => [row.lens, lensCard(row, label, boardPack, watchOne)]));
 
-      /* ★★**얼굴 줄**(0309 §1 ⓑ · 컴프 7g ②) — 강조 = 렌즈 ① 이 고른 쌍만(없는 날은 0). */
-      const first = lensRows.find((r) => r.lens === 'pair');
-      out.appendChild(boardFaces(label, first && first.pair ? first.pair : null));
+      /* ★★**7g 모양**(0311 §3 4-5 · 컴프 7g ②~⑦): 제목 「무엇이 궁금해요?」 · 얼굴 줄 · 렌즈 버튼 셋 · 결과 카드 **하나**.
+         ⚠️앞 판은 세 렌즈를 질문 제목으로 **전부 쌓았다** — 렌즈 ② 제목 「그 관계에서…」가 렌즈 ① 쌍을 가리키는
+         것처럼 읽혔다(B1). ⇒ 쌓은 세 카드는 **지웠다** · 질문 글자(`{q}`)는 값으로만 남는다. */
+      out.appendChild(line('t-h2 v2-board__ask', t('v2steps.boardAsk')));
 
-      for (const row of lensRows) {
-        const sec = document.createElement('div');
-        sec.className = `v2-step v2-step--${row.n}`;
-        sec.setAttribute(STEP_ATTR, String(row.n));
-        sec.setAttribute(LENS_ATTR, row.lens);
-        sec.appendChild(line('t-h2 v2-step__q', row.q));
-        if (row.body) sec.appendChild(line('t-body v2-step__body', row.body));
-        /* ★**규칙대로 안 서는 것**은 임시가 아니다 — 자리만 비우고 **왜인지**를 속성으로 든다(09장 §4 꼬리).
-           ⇒ 후보 0 도 이제 규칙이다(문구가 섰다) ⇒ 앞 회차의 임시(`boardRules`)가 내려갔다. */
-        if (row.standsNot) sec.setAttribute('data-stands-not', row.standsNot);
-        if (row.pairNone) sec.setAttribute('data-pair-none', '1');
-        /* ★★**「이 사이」가 어느 사이인지 이제 말한다**(2026-09-23 · 7판 7g 「이름 · 이름」) —
-           부르는 이름이 오면 그 이름, 비면 **자리 글자**(사람 N · 나)로. ⇒ 표지(`boardNames`)가 내려갔다.
-           ⛔이름은 **부르는 말**이라 계산에 안 들어간다(쌍은 여전히 입력 순으로 정해진다). */
-        if (row.pair) {
-          const pill = line('t-caption v2-step__pair-names',
-            `${label[row.pair[0]]} · ${label[row.pair[1]]}`);
-          pill.setAttribute('data-pair', row.pair.join('-'));
-          sec.appendChild(pill);
-        }
-        /* ★렌즈 ② 버튼 글자(7g) — ⛔누르는 자리는 아직 없다(보드는 액션 무관 · 글자만 선다). */
-        if (row.lens === 'role' && row.body) sec.appendChild(line('t-caption v2-step__role-cta', t('v2steps.boardRoleCta')));
-        /* ★★**신호·해석이 섰다**(2026-09-23 · 09장 §2-e) — 밴드를 **어느 값에서** 집는지 장이 적었다.
-           ⚠️★**그 렌즈가 안 서면 둘 다 안 선다**(규약 7): 후보 0(렌즈 ①) · 차 0(렌즈 ②) · 주의 쌍 없음(렌즈 ③).
-           ⛔그건 임시가 아니라 **규칙대로 없는 것**이라 표지도 안 단다. */
-        if (row.band) sec.setAttribute('data-band', row.band);
-        if (row.signal) sec.appendChild(line('t-body v2-step__signal', row.signal));
-        if (row.interp) sec.appendChild(line('t-body v2-step__interp', row.interp));
-        out.appendChild(sec);
+      /* ★★**얼굴 줄**(컴프 7g ②~⑦) — 강조 = **고른 렌즈의 쌍**(7g ③ 「나 · 사람 3」 · ④ 「사람 3 · 사람 5」).
+         처음 = 렌즈 ① 이라 처음 강조는 렌즈 ① 쌍 그대로다(0309 §1 ⓑ) · 쌍이 없는 렌즈는 강조 0(7g ⑤~⑦). */
+      const faces = boardFaces(label, null);
+      out.appendChild(faces);
+
+      const picks = document.createElement('div');
+      picks.className = 'v2-board__lenses';
+      out.appendChild(picks);
+      const slot = document.createElement('div');
+      slot.className = 'v2-board__slot';
+      out.appendChild(slot);
+
+      const show = (lens) => {
+        for (const b of picks.children) b.setAttribute('aria-pressed', String(b.getAttribute(LENS_PICK_ATTR) === lens));
+        const card = cards.get(lens);
+        slot.replaceChildren(card);
+        markPicked(faces, card.pair);
+      };
+      for (const lens of BOARD_LENSES) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'v2-board__lens';
+        b.setAttribute(LENS_PICK_ATTR, lens);
+        b.textContent = t(LENS_LABEL_KEY[lens]);
+        b.addEventListener('click', () => show(lens));
+        picks.appendChild(b);
       }
+      show(BOARD_LENSES[0]);
     });
   });
 
   return root;
+}
+
+/** ★렌즈 → 버튼 글자 키(컴프 7g 버튼 셋 · ①·③ 은 7g/BD · ② 는 7h 도장). ⛔한글을 여기 안 적는다. */
+export const LENS_LABEL_KEY = Object.freeze({
+  pair: 'v2steps.boardLensPair', role: 'v2steps.boardRoleCta', watch: 'v2steps.boardLensWatch',
+});
+
+/** ★바깥이 읽는 자리 — 렌즈 고르는 버튼(하네스가 이 이름으로 누른다). */
+export const LENS_PICK_ATTR = 'data-lens-pick';
+
+/** 얼굴 줄의 강조를 **한 쌍**으로 다시 건다(없으면 0). ⛔얼굴 마크업은 안 건드린다(표정 동일). */
+function markPicked(faces, pair) {
+  const on = new Set(pair || []);
+  for (const m of faces.querySelectorAll(`[${MEMBER_ATTR}]`)) {
+    if (on.has(Number(m.getAttribute(MEMBER_ATTR)))) m.setAttribute(PICKED_ATTR, '1');
+    else m.removeAttribute(PICKED_ATTR);
+  }
+}
+
+/**
+ * ★결과 카드 하나(컴프 7g ②~④ · ⑤~⑦) — 렌즈마다 **한 번** 짓고 버튼이 갈아 끼운다.
+ *   선 렌즈: 쌍 알약 둘 · `{boardX}` · 「두 사람 운」 `{signal}` · 「풀이」 `{interp}`.
+ *   안 선 렌즈: **확정 문장 한 장**뿐(두 줄 없음 · 규약 7) — ① 후보 0 · ② 차 0 · ③ 챙길 관계 없음.
+ * @returns {HTMLElement & {pair: number[]|null}}
+ */
+function lensCard(row, label, boardPack, watch) {
+  const card = document.createElement('div');
+  card.className = 'v2-step v2-board__result';
+  card.setAttribute(LENS_ATTR, row.lens);
+  /* ★**규칙대로 안 서는 것**은 임시가 아니다 — **왜인지**를 속성으로 든다(09장 §4 꼬리). */
+  if (row.standsNot) card.setAttribute('data-stands-not', row.standsNot);
+  if (row.pairNone) card.setAttribute('data-pair-none', '1');
+  if (row.band) card.setAttribute('data-band', row.band);
+
+  /* ★쌍 — 렌즈 ①·② 는 규칙이 고른 쌍 · 렌즈 ③ 은 **주의 쌍이 정확히 하나일 때만**(09장 §4 가 「주의 쌍」을 홑으로 쓴다).
+     ⚠️둘 이상인 날 어느 쌍을 알약으로 보일지는 장이 안 골랐다 ⇒ 알약을 안 세운다(⛔고르는 규칙을 짓지 않는다 · 보고). */
+  let pair = row.pair || null;
+  if (!pair && row.lens === 'watch' && watch.length === 1) pair = [watch[0].i, watch[0].j];
+  card.pair = pair;
+  if (pair) {
+    /* ★부르는 이름이 오면 그 이름, 비면 **자리 글자**(사람 N · 나) — ⛔이름은 계산에 안 들어간다. */
+    const head = document.createElement('div');
+    head.className = 'v2-board__pair';
+    head.setAttribute('data-pair', pair.join('-'));
+    head.appendChild(line('v2-board__pill', label[pair[0]]));
+    const dot = line('v2-board__pair-dot', '·');
+    dot.setAttribute('aria-hidden', 'true');
+    head.appendChild(dot);
+    head.appendChild(line('v2-board__pill', label[pair[1]]));
+    card.appendChild(head);
+  }
+
+  /* ★차 0 = 「기울지 않았다」(팩 `board.roleEven` · 컴프 7g ⑥) — 역할 값은 여전히 **안 선다**. */
+  const text = row.body || (row.standsNot === 'zeroDifference' ? boardPack[BOARD_ROLE_EVEN] : null);
+  if (typeof text === 'string') card.appendChild(line('t-body v2-step__body', text));
+
+  /* ★★신호·해석(09장 §2-e · 라벨 = 7g 「두 사람 운」·「풀이」) — ⚠️그 렌즈가 안 서면 둘 다 안 선다(규약 7). */
+  if (row.signal) {
+    card.appendChild(line('v2-board__label v2-board__signal-label', t('v2steps.boardSignalLabel')));
+    card.appendChild(line('t-body v2-step__signal', row.signal));
+  }
+  if (row.interp) {
+    card.appendChild(line('v2-board__label v2-board__interp-label', t('v2steps.interpLabel')));
+    card.appendChild(line('t-body v2-step__interp', row.interp));
+  }
+  return card;
 }

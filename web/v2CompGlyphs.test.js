@@ -99,6 +99,9 @@ const EXACT = Object.freeze({
   boardAdd: '+ 한 사람 더',
   boardNameHelp: '부르는 이름은 선택이에요 · 6자까지 · 이 기기에만 저장돼요 · 비우면 넣은 순서대로 불러요',
   boardRoleCta: '이 관계에서 내 역할은?',
+  /* ★2026-09-28 `0311 §5` 4 — 렌즈 결과 카드 신호 라벨(7h 「7g 렌즈 결과 신호 라벨」 칸). 버튼 ①·③ · 제목은 7h 에 없고
+     7g 아트보드에 있다 ⇒ 그 셋은 `web/v2BoardLensPick.test.js` L2 가 **7g 에서** 뜬 글자와 댄다. */
+  boardSignalLabel: '두 사람 운',
   reportLegacy: '옛 엔진으로 만들어졌어요',
 });
 

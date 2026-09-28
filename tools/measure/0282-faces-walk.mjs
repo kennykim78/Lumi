@@ -234,16 +234,30 @@ async function walkBoard(page, sample = BOARD_SAMPLES[0]) {
   await typeBirth(page, '#v2b-member1', sample.members[0]);
   await typeBirth(page, '#v2b-member2', sample.members[1]);
   await page.locator('.v2-skeleton__go').click();
-  await page.locator('[data-lens]').first().waitFor({ state: 'visible', timeout: 20000 });
-  const lenses = await page.locator('[data-lens]').count();
-  if (lenses !== 3) return { reached: lenses, total: 3, stop: `렌즈가 ${lenses} — 09장 §1 은 셋이다` };
-  const bodies = await page.locator('[data-lens] .v2-step__body').count();
+  /* ★★2026-09-28 `0311 §5` 4 — 7g 모양: 렌즈는 **버튼 셋**(`data-lens-pick`) + 결과 카드 **하나**(`data-lens`).
+     ⇒ 렌즈를 **눌러 가며** 읽는다(앞 판은 세 카드가 쌓여 있어 한 번에 셌다). */
+  await page.locator('[data-lens-pick]').first().waitFor({ state: 'visible', timeout: 20000 });
+  const lenses = await page.locator('[data-lens-pick]').count();
+  if (lenses !== 3) return { reached: lenses, total: 3, stop: `렌즈 버튼이 ${lenses} — 09장 §1 은 셋이다` };
+  let bodies = 0;
+  const seen = {};
+  for (const lens of ['pair', 'role', 'watch']) {
+    await page.locator(`[data-lens-pick="${lens}"]`).click();
+    const card = page.locator(`[data-lens="${lens}"]`);
+    if (await card.count() !== 1) return { reached: 3, total: 3, stop: `렌즈 ${lens} 결과 카드가 하나가 아니다` };
+    seen[lens] = {
+      pairNone: await card.getAttribute('data-pair-none') !== null,
+      /* ★역할이 **선다** = 규칙대로 안 서는 표지(`data-stands-not`)가 없다(차 0 날은 「기울지 않았다」 문장만 선다). */
+      stands: await card.getAttribute('data-stands-not') === null,
+    };
+    if (await card.locator('.v2-step__body').count() > 0) bodies += 1;
+  }
   /* ★★**그 표본이 정말 그 갈래를 지났나** — ⛔「걸었다」로 안 끝낸다(안 물으면 세 판이 같은 판이다). */
-  const pairNone = await page.locator('[data-lens="pair"][data-pair-none]').count() > 0;
+  const pairNone = seen.pair.pairNone;
   if (pairNone !== sample.pairNone) {
     return { reached: 3, total: 3, stop: `후보 0 갈래가 ${pairNone} — 표본이 기대와 다르다(격자가 움직였나)` };
   }
-  const roleStands = await page.locator('[data-lens="role"] .v2-step__body').count() > 0;
+  const roleStands = seen.role.stands;
   if (roleStands !== sample.role) {
     return { reached: 3, total: 3, stop: `렌즈 ② 가 ${roleStands ? '섰다' : '안 섰다'} — 표본이 기대와 다르다` };
   }

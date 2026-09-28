@@ -49,6 +49,12 @@ export const BOARD_WATCH = Object.freeze({ yes: `${B_FAMILY}.4`, no: `${B_FAMILY
  */
 export const BOARD_PACK = 'board';
 export const BOARD_PAIR_NONE = 'board.pairNone';
+/**
+ * ★★**차 0 인 날의 렌즈 ②**(2026-09-28 · `0311 §5` 4 · 컴프 7g ⑥ · 팩 `0304` ③-가 신설) —
+ * 「없음」이 아니라 **「기울지 않았다」는 사실**을 말한다. ⚠️그 날 `{signal}`·`{interp}` 는 여전히 안 선다(규약 7).
+ * ⛔`boardLensTexts` 의 `body` 는 그대로 `null` 이다(역할이 **안 선다**는 값) — 이 문장은 **결과 카드**만 든다.
+ */
+export const BOARD_ROLE_EVEN = 'board.roleEven';
 
 function byBand(start) {
   const out = {};

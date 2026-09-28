@@ -5,15 +5,15 @@
  *   ② 강조 노드 = **렌즈 ① 이 고른 쌍** 둘 — 후보 0 인 날은 **0**(음성 대조 · 고른 쌍이 없다).
  *   ③ 얼굴 마크업이 구성원마다 **바이트 동일**(표정 차이 0 · 헌법 제4조) — 강조는 얼굴 **밖**(감싸는 자리)에 선다.
  *   ④ 이름 = 부르는 이름 · 비면 「사람 N」(N = 나를 1 로 센 자리 · 컴프 7g ① 「나 · 지원 · 사람 3 · 사람 4」).
- *   ⑤ 렌즈 질문 셋이 화면에 **보인다**(`{q1}~{q3}`·board).
+ *   ⑤ ★(0311 §3 4-5 로 뒤집힘) 렌즈 질문 셋이 화면에 **안 쌓인다**(7g = 버튼 셋 + 결과 카드 하나).
  *   ⑥ 뒤로 가는 손 — 결과에서 누르면 구성원 칸으로 · 칸에서 누르면 문(`#/v2`)으로.
  *
  * ★**대조군은 화면 밖이다**(상수 ⑩): 1위 쌍은 **09장 §4 정의대로** 여기서 다시 계산한다(엔진 `judgePair` 만 부른다 ·
  *   ⛔`topPair` 를 안 부른다 — 같은 코드로 같은 답을 내면 0 을 잠근다). 글자는 **디스크** i18n·팩 바이트다.
  * ★**걸음은 사람의 입력으로만 간다** — 온보딩 타이핑 · 버튼 클릭(⛔저장소 주입 0).
  *
- * ⚠️★**이 자가 안 보는 것**: 색·크기·여백(사람이 캡처로 본다 → `_workspace/0309/screens-4/`) · 렌즈 ②·③ 의 쌍 강조
- *   (렌즈 고르는 버튼 ①·③ 글자가 7h 에 없어 **안 지었다** — 강조는 렌즈 ① 쌍뿐) · n=3·4 의 줄 나눔 · vi.
+ * ⚠️★**이 자가 안 보는 것**: 색·크기·여백(사람이 캡처로 본다) · 렌즈 ②·③ 의 쌍 강조(렌즈 버튼이 선 뒤 —
+ *   `web/v2BoardLensPick.test.js` L4 가 든다 · 여기서는 **처음 = 렌즈 ①** 강조만 본다) · n=3·4 의 줄 나눔 · vi.
  * ⚠️무겁다(브라우저 세 판). playwright 가 없으면 **건너뛴다**. 서버는 `listen(0)`(고정 포트 0 · `232450c`).
  */
 import test from 'node:test';
@@ -135,6 +135,7 @@ async function walkOne(browser, base, sample) {
       const back = document.querySelector('.v2-steps--board .v2-steps__head .v2-steps__back');
       return {
         members, qs,
+        text: document.querySelector('.v2-steps--board').innerText,
         backTag: back ? back.tagName : null,
         backVisible: vis(back),
         formVisible: vis(document.querySelector('.v2-steps--board .v2-skeleton__target')),
@@ -226,11 +227,17 @@ test('F3 ★★얼굴 마크업이 구성원마다 바이트 동일 — 표정 �
   assert.equal(all.size, 1, `★얼굴 마크업이 ${all.size} 가지 — 구성원마다 표정이 다르다`);
 });
 
-test('F4 ★렌즈 질문 셋이 보인다 — `{q1}~{q3}`·board 팩 바이트', { skip: SKIP, timeout: 240000 }, async () => {
+/* ★★2026-09-28 `0311 §3 4-5` — **뒤집혔다**: 7g 는 질문 셋을 **쌓지 않는다**(제목 하나 + 렌즈 버튼 셋 + 결과 카드 하나).
+   ⇒ 앞 판의 「질문 셋이 보인다」는 이제 **틀린 기대**다. 질문 글자(`{q}`)는 값으로만 남고 화면엔 안 선다.
+   모양·버튼 글자·액션 무관은 `web/v2BoardLensPick.test.js` 가 든다. */
+test('F4 ★★쌓은 렌즈 질문 0 — 팩의 `{q1}~{q3}`·board 글자가 화면에 안 선다(0311 §3 4-5)', { skip: SKIP, timeout: 240000 }, async () => {
   const got = await walkAll();
-  const want = [PACK[Q_BOARD.pair], PACK[Q_BOARD.role], PACK[Q_BOARD.watch]];
-  assert.ok(want.every((v) => typeof v === 'string'), '★팩에 질문이 없다');
-  for (const s of SAMPLES) assert.deepEqual(got[s.id].qs, want, `★${s.id}: 보이는 렌즈 질문이 셋이 아니다`);
+  const qs = [PACK[Q_BOARD.pair], PACK[Q_BOARD.role], PACK[Q_BOARD.watch]];
+  assert.ok(qs.every((v) => typeof v === 'string'), '★팩에 질문이 없다 — 아래 「안 보인다」가 공허하다');
+  for (const s of SAMPLES) {
+    assert.deepEqual(got[s.id].qs, [], `★${s.id}: 렌즈 질문 카드가 아직 쌓여 있다`);
+    for (const q of qs) assert.equal(got[s.id].text.includes(q), false, `★${s.id}: 질문 글자 「${q}」가 화면에 남았다`);
+  }
 });
 
 /** 한 규칙 덩어리 — 줄 머리가 정확히 `선택자 {` 인 것 하나(⛔없거나 둘이면 터진다). */

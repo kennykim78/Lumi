@@ -168,6 +168,10 @@
     "boardRoleCta": "이 관계에서 내 역할은?",
     "boardTitle": "오늘의 관계",
     "boardStart": "관계 보기",
+    "boardAsk": "무엇이 궁금해요?",
+    "boardLensPair": "오늘 가장 먼저 움직이는 관계는?",
+    "boardLensWatch": "주의할 조합은?",
+    "boardSignalLabel": "두 사람 운",
     "reportLegacy": "옛 엔진으로 만들어졌어요",
     "reportLayer": {
       "input": "받은 것",

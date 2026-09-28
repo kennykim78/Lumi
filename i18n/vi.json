@@ -168,6 +168,10 @@
     "boardRoleCta": "[VI-TODO] Vai của tôi trong quan hệ này?",
     "boardTitle": "[VI-TODO] Quan hệ hôm nay",
     "boardStart": "[VI-TODO] Xem quan hệ",
+    "boardAsk": "[VI-TODO] Bạn muốn biết điều gì?",
+    "boardLensPair": "[VI-TODO] Hôm nay quan hệ nào chuyển động trước nhất?",
+    "boardLensWatch": "[VI-TODO] Cặp nào cần lưu ý?",
+    "boardSignalLabel": "[VI-TODO] Vận hai người",
     "reportLegacy": "[VI-TODO] Được tạo bằng engine cũ",
     "reportLayer": {
       "input": "[VI-TODO] Thông tin đã nhận",
