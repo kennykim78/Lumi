@@ -69,6 +69,17 @@ export { INCOMING_REL, maskCopyOld };
 export const INCOMING_SOURCES = Object.freeze({
   'RC16-D': Object.freeze({ files: Object.freeze(filesOfReq('RC16-D')), copy: copyFileOf('RC16-D') }),
   'RC17-E': Object.freeze({ files: Object.freeze(filesOfReq('RC17-E')), copy: copyFileOf('RC17-E') }),
+  'RC18-F': Object.freeze({ files: Object.freeze(filesOfReq('RC18-F')), copy: copyFileOf('RC18-F') }),
+});
+
+/** RC18-F 공통 머리 — 발신 = designer MCP 직접 쓰기(r1 반려 → r2) · 감독 수락 `0313 §12` · 한 날. */
+const RC18F_META = Object.freeze({
+  asOf: '2026-09-28', sent: '2026-09-28', repliedAt: '2026-09-28',
+  atRegistration: 0,
+  atRegistrationOf: '원천 부재 기준(RC16-D·RC17-E 와 같은 자) — 가져오기 커밋 1bc1b79 의 부모에는 `_comp-import/incoming/` 에 RC18-F 가 없다 → 0. '
+    + '★등재는 가져오기 **뒤**다(`0313 §12-3` 순서 1→2) — 그래서 지금 값이 아니라 원천이 들어오기 전 값을 적는다',
+  kind: '요청',
+  kindWhy: '브리프 `_workspace/design/RC18-F/brief.md` §1~§5·§8 — 이어 판 셋 + 7j 이어 토큰 표 **시안 요청**(0313 §3) · 수락 = 0313 §12',
 });
 
 /** RC17-E 공통 머리 — 발신 = designer MCP 직접 쓰기(r1 17:30 · r3 18:01) · 감독 수락 `0311 §12`(18:14) · 한 날. */
@@ -331,6 +342,22 @@ export const REQUESTS = [
   { id: 'RC17-E-reason', what: '9c 대운 줄 이유 자리', needle: '{daeunReason}', expect: 'present', source: 'RC17-E', anchor: 'id="9c"',
     presentWhy: '대운 줄이 밴드 알약 대신 이유 한 줄을 든다는 표지(0311 §11-1 — 모르는 값을 채워 정밀한 척하지 않는다)',
     ...RC17E_META },
+  /* ══ RC18-F — 오늘 면 이어 판 10a·10b·10c (2026-09-28 · 0313 §12-3 2) ══
+   * 원천 = `_comp-import/incoming/` RC18-F 두 파일(`source: 'RC18-F'`). 니들 5 = 판 셋 + 판정이 지목한 둘:
+   *   10b 틀 「운이 반대예요」(층 슬롯 틀 — 판 구간) · 10c 머리 「타로」(`>타로</span>` — ③ 전·후 머리 카드가 **남아 있다** ·
+   *   r1 이 뺐던 것이 반려 사유였다 · `0313 §11-2`). 10d(copy 파일)는 토큰 표라 니들 밖(생성기 T5 가 문다). */
+  { id: 'RC18-F-10a', what: '걸음 ① 초대 판 10a', needle: 'id="10a"', expect: 'present', source: 'RC18-F', anchor: 'REQ:RC18-F',
+    presentWhy: '아트보드 id — 판의 존재 표지', ...RC18F_META },
+  { id: 'RC18-F-10b', what: '수정구 ② 반응 판 10b', needle: 'id="10b"', expect: 'present', source: 'RC18-F', anchor: 'REQ:RC18-F',
+    presentWhy: '아트보드 id — 판의 존재 표지', ...RC18F_META },
+  { id: 'RC18-F-10c', what: '걸음 ③ 뽑기 전·뒤 판 10c', needle: 'id="10c"', expect: 'present', source: 'RC18-F', anchor: 'REQ:RC18-F',
+    presentWhy: '아트보드 id — 판의 존재 표지', ...RC18F_META },
+  { id: 'RC18-F-frame', what: '10b 수정구 틀(층 슬롯)', needle: '운이 반대예요', expect: 'present', source: 'RC18-F', anchor: 'id="10b"',
+    presentWhy: '틀 「오늘 운과 {layer} 운이 반대예요」 가 판에 섰다는 표지 — 층 낱말은 슬롯이라 꼬리로 잡는다(D2)',
+    ...RC18F_META },
+  { id: 'RC18-F-tarot', what: '10c 걸음 ③ 머리 카드 「타로」', needle: '>타로</span>', expect: 'present', source: 'RC18-F', anchor: 'id="10c"',
+    presentWhy: '머리 카드 「타로 · 걸음 3 / 4」 가 ③ 전·후에 남았다는 표지(r1 반려 사유 · `0313 §11-2`) — 판 안 3 틀',
+    ...RC18F_META },
 ];
 
 /* ══ 발신 전 등재 (2026-08-19 신설 · 지시 0050 조건 4ⓑ) ═════════════════════

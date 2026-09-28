@@ -26,6 +26,8 @@ const V1 = REQUESTS.filter((r) => !r.source);
  *   분모를 **원천 이름으로** 좁힌다(옛 판은 `r.source` 전부였다 — RC17-E 9 가 섞이면 11 이 20 이 된다). RC17-E 는 `J*` 가 따로. */
 const SRC_ROWS = REQUESTS.filter((r) => r.source === 'RC16-D');
 const SRC17 = REQUESTS.filter((r) => r.source === 'RC17-E');
+/* ★2026-09-28(0313 §12-3 2) — 셋째 원천 RC18-F. `K*` 가 따로 잠근다. */
+const SRC18 = REQUESTS.filter((r) => r.source === 'RC18-F');
 
 test('등록 위생 — 모든 요청에 확인 문자열이 있다(대상 N 을 찍는다)', () => {
   assert.ok(REQUESTS.length >= 16);
@@ -167,7 +169,8 @@ test('★원래 결함 — 미반영을 성격으로 가른다(요청 3 · 통�
   assert.equal(kc['요청'] + kc['통보'] + kc.unknown, activeOf(V1).length);
   assert.equal(activeOf(REQUESTS).length + pendingOf(REQUESTS).length, REQUESTS.length, '합 항등 — 어디로도 안 샌다');
   // ★2026-09-28(0311 §12-4 3) — 원천이 둘이다(RC16-D · RC17-E). 셋의 합이 대장 전체여야 한다.
-  assert.equal(V1.length + SRC_ROWS.length + SRC17.length, REQUESTS.length, '★스냅샷 + 두 원천의 합이 대장 전체다 — 어느 쪽으로도 안 샌다');
+  // ★2026-09-28(0313 §12-3 2) — 원천이 셋이다(+ RC18-F).
+  assert.equal(V1.length + SRC_ROWS.length + SRC17.length + SRC18.length, REQUESTS.length, '★스냅샷 + 세 원천의 합이 대장 전체다 — 어느 쪽으로도 안 샌다');
 });
 
 test('kind 뮤테이션 — 통보를 요청으로 바꾸면 부채 수가 늘어난다(축이 실제로 일한다)', { skip: MISSING }, () => {
@@ -331,7 +334,8 @@ test('N4 전환 안전 — 정본을 구간으로 바꿔도 판정이 뒤집히�
   const srcAll = REQUESTS.filter((r) => r.source);
   const srcScoped = srcAll.filter((r) => ANCHOR_ID_RE.test(r.anchor || ''));
   assert.equal(dAll.unscopable - d.unscopable, srcAll.length - srcScoped.length, '구간 없는 원천 행 = 앵커가 판 id 가 아닌 것');
-  assert.deepEqual(srcScoped.map((r) => r.id), ['RC17-E-9a-next', 'RC17-E-9b-next', 'RC17-E-x1', 'RC17-E-x2', 'RC17-E-reason']);
+  assert.deepEqual(srcScoped.map((r) => r.id), ['RC17-E-9a-next', 'RC17-E-9b-next', 'RC17-E-x1', 'RC17-E-x2', 'RC17-E-reason',
+    'RC18-F-frame', 'RC18-F-tarot']);
   assert.ok(dAll.rows.filter((x) => srcScoped.some((r) => r.id === x.id)).every((x) => x.scopedCount !== null), '판 구간 원천 행은 구간을 잡는다');
   // ★**판정** 뒤집힘 0 — 이것이 전환을 안전하게 만든 근거이고 지금도 참이다.
   assert.equal(d.verdictFlips.length, 0, `판정이 뒤집히는 항목: ${d.verdictFlips.map((x) => x.id)}`);
@@ -640,4 +644,57 @@ test('J4 등록 위생 — RC17-E 9 위반 0 · 회귀 가드 = 없어야 전부
   assert.equal(hy.guardExempt, SRC17.filter((r) => r.expect === 'absent').length, '회귀 가드 = 없어야 니들 전부(사유 등재)');
   const bare = SRC17.filter((x) => x.expect === 'absent').map((x) => ({ ...x, guard: undefined }));
   assert.equal(needleHygiene(bare, src).problems.filter((p) => /규율 ⑦/.test(p)).length, bare.length);
+});
+
+/* ══ K — RC18-F 원천 (2026-09-28 · 0313 §12-3 2) ══════════════════════════════════════
+ * 니들 5 = 판 셋(`id="10a"`~`10c`) + 10b 틀 꼬리 「운이 반대예요」 + 10c 머리 「타로」(`>타로</span>` · 판 구간 · 틀 3).
+ * copy 파일(10d)은 토큰 표 — 구 칸 가림 0(교정 줄 0). */
+const INC18_MISSING = !SRC18.length || !INCOMING_SOURCES['RC18-F']
+  || !INCOMING_SOURCES['RC18-F'].files.every((f) => existsSync(join(INC17, f))) ? 'RC18-F 원천 부재 — 검사 불가' : false;
+function root18(mutSteps) {
+  const [fSteps, fCopy] = INCOMING_SOURCES['RC18-F'].files;
+  const steps = readFileSync(join(INC17, fSteps), 'utf8');
+  const next = mutSteps ? mutSteps(steps) : steps;
+  if (mutSteps) assert.notEqual(next, steps, '고착 — 뮤테이션이 입력을 안 바꿨다');
+  const root = mkdtempSync(join(tmpdir(), 'rp-rc18f-'));
+  mkdirSync(join(root, INCOMING_REL), { recursive: true });
+  writeFileSync(join(root, INCOMING_REL, fSteps), next, 'utf8');
+  writeFileSync(join(root, INCOMING_REL, fCopy), readFileSync(join(INC17, fCopy), 'utf8'), 'utf8');
+  return root;
+}
+const unmet18 = (root) => probe('', SRC18, { sources: { 'RC18-F': loadSource('RC18-F', root) } }).filter((r) => !r.met).map((r) => r.id);
+
+test('K1 ★RC18-F 원천 — 니들 5 전부 반영 · 판 구간 수 · 구 칸 가림 0', { skip: INC18_MISSING }, () => {
+  assert.deepEqual(SRC18.map((r) => r.id), ['RC18-F-10a', 'RC18-F-10b', 'RC18-F-10c', 'RC18-F-frame', 'RC18-F-tarot'],
+    '등재 = 0313 §12-3 2 의 니들');
+  const s = loadSource('RC18-F');
+  assert.equal(s.present, true);
+  assert.equal(s.masked, 0, '10d 는 토큰 표 — 교정 줄 0');
+  const rows = probe('', SRC18);
+  assert.deepEqual(rows.filter((r) => !r.met).map((r) => r.id), []);
+  const by = Object.fromEntries(rows.map((r) => [r.id, r.effective]));
+  assert.equal(by['RC18-F-frame'], 1);
+  assert.equal(by['RC18-F-tarot'], 3, '10c 세 틀(뽑기 전 · 뽑은 뒤 · 실값 예) 모두 머리 「타로」');
+  console.log('   RC18-F 원천 — 반영 ' + rows.filter((r) => r.met).length + '/' + rows.length);
+});
+
+test('K2 ★뮤테이션 — 10b 틀을 지우면 frame 만 · 10c 머리 「타로」를 지우면 tarot 만 운다 · 10a 의 같은 글자는 10c 가 안 센다', { skip: INC18_MISSING }, () => {
+  const roots = [];
+  try {
+    const ok = root18(null); roots.push(ok);
+    assert.deepEqual(unmet18(ok), [], '대조군 — 진짜 두 파일 사본은 5/5');
+    const noFrame = root18(inBoard('10b', '운이 반대예요', '운이 달라요')); roots.push(noFrame);
+    assert.deepEqual(unmet18(noFrame), ['RC18-F-frame']);
+    const noTarot = root18((s) => s.split('>타로</span>').join('>도구</span>')); roots.push(noTarot);
+    assert.deepEqual(unmet18(noTarot), ['RC18-F-tarot']);
+    // 구간 — 10c 머리를 전부 지우고 10a 에 같은 글자를 넣어도 10c 니들은 운다.
+    const moved = root18((s) => inBoard('10a', '>걸음 2로</button>', '>타로</span></button>')(s.split('>타로</span>').join('>도구</span>')));
+    roots.push(moved);
+    assert.deepEqual(unmet18(moved), ['RC18-F-tarot'], '10a 의 「타로」 가 10c 니들을 채웠다(구간이 판을 넘는다)');
+  } finally { for (const r of roots) rmSync(r, { recursive: true, force: true }); }
+});
+
+test('K3 등록 위생 — RC18-F 5 위반 0', { skip: MISSING || INC18_MISSING }, () => {
+  const hy = needleHygiene(SRC18, readFileSync(P, 'utf8'));
+  assert.deepEqual(hy.problems, []);
 });
