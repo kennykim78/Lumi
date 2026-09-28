@@ -44,10 +44,15 @@ test('J1 ★★팩의 이름 스물둘이 **04장 글자와 바이트 동일**',
   assert.equal(branches.length, BRANCH_COUNT, `★04장 지지가 ${branches.length} — 열둘이어야 한다`);
   stems.forEach((s, i) => assert.equal(GANJI[`ganji.stem.${i}`], s, `★천간 ${i} 이 04장과 다르다`));
   branches.forEach((b, i) => assert.equal(GANJI[`ganji.branch.${i}`], b, `★지지 ${i} 이 04장과 다르다`));
-  /* ⛔팩에 **군더더기 키**가 없다 — 이름 표는 스물둘이 전부다. */
-  assert.equal(Object.keys(GANJI).length, STEM_COUNT + BRANCH_COUNT, '★팩에 스물둘 말고 다른 것이 있다');
+  /* ⛔팩에 **군더더기 키**가 없다 — 간지 이름은 스물둘이 전부다.
+     ★`0309 §3 3-a` 가 같은 팩에 **십성 10 · 십이운성 12** 이름을 더했다(04장 §2·§3) — 그 둘은
+       `web/v2ReportWords.test.js` W3 이 04장과 대고 **정확히 22** 로 문다. 여기서는 그 둘 **밖**의 키가 0 인지만 본다. */
+  const ganjiKeys = Object.keys(GANJI).filter((k) => /^ganji\.(stem|branch)\./.test(k));
+  assert.equal(ganjiKeys.length, STEM_COUNT + BRANCH_COUNT, '★간지 이름이 스물둘이 아니다');
+  const stray = Object.keys(GANJI).filter((k) => !/^ganji\.(stem|branch|tenGod|stage)\./.test(k));
+  assert.deepEqual(stray, [], '★팩에 간지·십성·십이운성 말고 다른 것이 있다');
   /* ★한 자다(04장 「두 자」는 기둥이고 **이름 하나는 한 자**). */
-  for (const [k, v] of Object.entries(GANJI)) assert.equal([...v].length, 1, `★${k} 가 한 자가 아니다 — ${v}`);
+  for (const k of ganjiKeys) assert.equal([...GANJI[k]].length, 1, `★${k} 가 한 자가 아니다 — ${GANJI[k]}`);
 });
 
 test('J2 ★★기둥은 두 자 · 일간은 천간 + 오행 — 04장 예시(「갑자」·「갑목」)로 든다', () => {

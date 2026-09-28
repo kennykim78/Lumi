@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { buildPatched as build0242 } from './0242-pack-patch.mjs';
 import {
   buildAmended, amendRows, amendTables, applyAmend, AMEND_ORDERS, DIR,
-  routeKeyAmend, pickQuote, diskHandoff,
+  routeKeyAmend, pickQuote, diskHandoff, keyAmendTables, applyKeyAmend,
 } from './0295-pack-amend.mjs';
 import { orderPath, stepKeys } from './0238-order-copy.mjs';
 import { material } from './0234-step-material.mjs';
@@ -161,4 +161,35 @@ test('A10 — ★생성물↔디스크는 **키마다** 댄다(넘긴 것·든 �
   /* 뮤테이션 — 키를 하나 더하면 **키 공간이 다르다**고 던진다(값만 보고 지나가지 않는다). */
   assert.throws(() => diskHandoff([{ path: 'board.json', body: `${JSON.stringify({ ...pack, 'board.새키': 'x' }, null, 2)}\n` }]),
     /키 공간이 디스크와 다르다/);
+});
+
+/**
+ * ★★**세 번째 표 꼴 — 「키 · 지금 · 바꿀 글자」**(2026-09-28 · `0309 §2-3`).
+ * 문자열을 구조로 해석하는 코드를 넓혔다 ⇒ 뮤테이션 대조를 같은 커밋에 둔다(CLAUDE.md 규율 1).
+ * 실측(고치기 전): `keyAmendTables(0309)` = **0 표** → `keyAmendRows([…,'0309'])` 가 「키 표를 못 찾았다」로 던졌다.
+ */
+test('A11 — ★「지금」 칸 표: 읽고 · 팩 값이 「지금」과 다르면 **던진다**(뮤테이션)', () => {
+  const md = ['| 키 | 지금 | 바꿀 글자 |', '|---|---|---|', '| `k.a` | 옛 | 새 |', ''].join('\n');
+  const [t] = keyAmendTables(md);
+  assert.ok(t, '★세 칸 표를 못 읽었다');
+  assert.deepEqual(t.rows.map((r) => [r.key, r.was, r.text]), [['k.a', '옛', '새']]);
+  /* 정상 — 팩이 「지금」과 같으면 덮는다. */
+  const ok = { 'k.a': '옛' };
+  assert.equal(applyKeyAmend(ok, t.rows.map((r) => ({ ...r, order: 'T' }))).length, 1);
+  assert.equal(ok['k.a'], '새');
+  /* 뮤테이션 — 팩이 이미 다른 글자면 조용히 덮지 않는다. */
+  assert.throws(() => applyKeyAmend({ 'k.a': '딴 글자' }, t.rows.map((r) => ({ ...r, order: 'T' }))), /「지금」이 팩과 다르다/);
+  /* 머리 셋째 칸이 「바꿀…」이 아니면 안 집힌다(다른 표를 먹지 않는다). */
+  assert.equal(keyAmendTables(md.replace('바꿀 글자', '비고')).length, 0);
+  /* 옛 꼴(`키 · 새 글자`)은 그대로 — `was` 없이 읽힌다. */
+  const [old] = keyAmendTables(['| 키 | 새 글자 |', '|---|---|', '| `k.b` | 새 |', ''].join('\n'));
+  assert.deepEqual(old.rows.map((r) => [r.key, r.text, r.was]), [['k.b', '새', undefined]]);
+  /* 실물 — 0309 §2-3 표. ★대조군은 **제 눈** — `| \`report.` 로 시작하는 줄의 첫 백틱 칸(파서 수입 0). */
+  const md0309 = readFileSync(orderPath('0309'), 'utf8');
+  const [real, ...more] = keyAmendTables(md0309);
+  assert.ok(real && !more.length, '★0309 에서 키 표가 하나가 아니다');
+  const eye = md0309.split('\n').filter((l) => l.startsWith('| `report.')).map((l) => l.split('`')[1]);
+  assert.ok(eye.length > 0, '★제 눈 대조군이 비었다');
+  assert.deepEqual(real.rows.map((r) => r.key), eye, '★파서가 읽은 키가 줄 목록과 다르다');
+  assert.ok(real.rows.every((r) => r.was && r.was !== r.text), '★「지금」 칸을 못 들었거나 새 글자와 같다');
 });

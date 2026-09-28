@@ -166,7 +166,31 @@
     "boardRoleCta": "[VI-TODO] Vai của tôi trong quan hệ này?",
     "boardTitle": "[VI-TODO] Quan hệ hôm nay",
     "boardStart": "[VI-TODO] Xem quan hệ",
-    "reportLegacy": "[VI-TODO] Được tạo bằng engine cũ"
+    "reportLegacy": "[VI-TODO] Được tạo bằng engine cũ",
+    "reportLayer": {
+      "input": "[VI-TODO] Thông tin đã nhận",
+      "calendar": "[VI-TODO] Lịch",
+      "natal": "[VI-TODO] Bẩm sinh",
+      "judgment": "[VI-TODO] Cách xem",
+      "flow": "[VI-TODO] Vận theo thời kỳ",
+      "today": "[VI-TODO] Hôm nay",
+      "tarot": "[VI-TODO] Lá bài",
+      "final": "[VI-TODO] Một câu",
+      "relation": "[VI-TODO] Mối quan hệ",
+      "precision": "[VI-TODO] Điều chưa biết"
+    },
+    "reportPillar": {
+      "year": "[VI-TODO] Trụ năm",
+      "month": "[VI-TODO] Trụ tháng",
+      "day": "[VI-TODO] Trụ ngày",
+      "hour": "[VI-TODO] Trụ giờ"
+    },
+    "reportFlow": {
+      "daeun": "[VI-TODO] Đại vận",
+      "year": "[VI-TODO] Lưu niên",
+      "month": "[VI-TODO] Lưu nguyệt",
+      "day": "[VI-TODO] Nhật thần"
+    }
   },
   "situation": {
     "bored": "Đang chán",

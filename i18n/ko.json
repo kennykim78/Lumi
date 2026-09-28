@@ -166,7 +166,31 @@
     "boardRoleCta": "이 관계에서 내 역할은?",
     "boardTitle": "오늘의 관계",
     "boardStart": "관계 보기",
-    "reportLegacy": "옛 엔진으로 만들어졌어요"
+    "reportLegacy": "옛 엔진으로 만들어졌어요",
+    "reportLayer": {
+      "input": "받은 것",
+      "calendar": "달력",
+      "natal": "타고난 것",
+      "judgment": "어떻게 봤나",
+      "flow": "시기별 운",
+      "today": "오늘",
+      "tarot": "카드",
+      "final": "한 문장",
+      "relation": "관계",
+      "precision": "모르는 것"
+    },
+    "reportPillar": {
+      "year": "연주",
+      "month": "월주",
+      "day": "일주",
+      "hour": "시주"
+    },
+    "reportFlow": {
+      "daeun": "대운",
+      "year": "세운",
+      "month": "월운",
+      "day": "일진"
+    }
   },
   "situation": {
     "bored": "심심해요",

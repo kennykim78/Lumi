@@ -58,7 +58,7 @@ export const AMEND_ORDERS = Object.freeze(['0295', '0297']);
  *
  * ★키로 적으면 번호·슬롯 짝을 댈 일이 없다 — **키가 곧 자리**다(장이 갈래를 내려도 안 밀린다).
  */
-export const KEY_AMEND_ORDERS = Object.freeze(['0301', '0303']);
+export const KEY_AMEND_ORDERS = Object.freeze(['0301', '0303', '0309']);
 
 /**
  * ★★**키 표는 이제 `step.json` 밖으로도 간다**(2026-09-26 · `0303 §3`) — 그 표에는
@@ -172,15 +172,23 @@ export function keyAmendTables(md) {
   const out = [];
   for (const t of tablesOf(md).tables) {
     if (strip(t.header[0]) !== '키') continue;
-    if (!/^새/.test(strip(t.header[1]))) continue;
+    /* ★★**세 번째 표 꼴 — 「키 · 지금 · 바꿀 글자」**(2026-09-28 · `0309 §2-2-3`).
+       옛 글자를 **같이** 적은 표다 ⇒ 덮기 전에 팩 값이 그 「지금」 칸과 **같아야** 한다(`was`).
+       ⛔다르면 `applyKeyAmend` 가 던진다 — 표를 쓴 뒤 팩이 움직였으면 그 사실을 조용히 덮지 않는다. */
+    const withWas = strip(t.header[1]) === '지금' && /^바꿀/.test(strip(t.header[2] || ''));
+    if (!withWas && !/^새/.test(strip(t.header[1]))) continue;
     const rows = [];
     for (const r of t.rows.slice(2)) {
       const key = strip(r.cells[0]);
-      const text = plain(r.cells[1]);
+      const text = plain(r.cells[withWas ? 2 : 1]);
       /* 키에는 **대문자가 섞인다**(`step.precisionNote-fillLater.2`) — 꼴만 보고 뜻은 안 본다. */
       if (!/^[a-z][A-Za-z0-9_.-]*$/.test(key)) die(`팩 키 꼴이 아니다 — 「${key}」(줄 ${r.line})`);
       if (!text) die(`글자가 비었다 — ${key}(줄 ${r.line})`);
-      rows.push({ key, text, line: r.line });
+      if (withWas) {
+        const was = plain(r.cells[1]);
+        if (!was) die(`「지금」 칸이 비었다 — ${key}(줄 ${r.line})`);
+        rows.push({ key, text, was, line: r.line });
+      } else rows.push({ key, text, line: r.line });
     }
     out.push({ at: t.at, rows });
   }
@@ -258,6 +266,10 @@ export function applyKeyAmend(step, rows) {
     if (!(r.key in step)) die(`팩에 없는 키다 — ${r.key}(발주 ${r.order} · 표 결함이면 적고 올려라)`);
     if (step[r.key] === '') die(`**빈 자리**다 — ${r.key}(이 층은 **대체**다)`);
     if (step[r.key] === r.text) die(`★덮을 것이 없다 — ${r.key}(글자가 이미 같다)`);
+    /* ★「지금」 칸이 있는 표(`0309`)는 **팩 값이 그 글자일 때만** 덮는다. */
+    if (r.was !== undefined && step[r.key] !== r.was) {
+      die(`★표의 「지금」이 팩과 다르다 — ${r.key}(발주 ${r.order}) 팩 「${step[r.key]}」 ≠ 표 「${r.was}」`);
+    }
     done.push({ ...r, n: null, slot: null, from: step[r.key], to: r.text });
     step[r.key] = r.text;
   }

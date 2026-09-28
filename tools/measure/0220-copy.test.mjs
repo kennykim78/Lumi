@@ -48,7 +48,14 @@ test('C1 — 새 문장 여덟이 **발주와 바이트로 같다**(옮기다 �
     if (gone.has(k)) { assert.notEqual(report[k], v, `${k} 는 \`0222\` 가 덮어썼는데 옛 값 그대로다`); continue; }
     assert.equal(report[k], v, `§2-a ${k} 가 발주와 다르다`);
   }
-  for (const [k, v] of c.relation) assert.equal(report[k], v, `§2-c ${k} 가 발주와 다르다`);
+  /* ★★**§2-c 다섯도 소유권이 옮겨갔다**(2026-09-28 · `0309 §2-3` 바꿈표 — 「두 사람의 자리는」 비유 걷기).
+     ⛔지우지 않고 C1b 와 같은 꼴로 **갈라서** 든다: 키 표가 가져간 자리는 **바뀌었는지**만 문다. */
+  let relHanded = 0;
+  for (const [k, v] of c.relation) {
+    if (TAKEN_KEYTABLE.has(k)) { assert.notEqual(report[k], v, `${k} 는 키 표가 가져갔는데 \`0220\` 글자 그대로다`); relHanded += 1; continue; }
+    assert.equal(report[k], v, `§2-c ${k} 가 발주와 다르다`);
+  }
+  assert.ok(relHanded > 0, '★§2-c 에서 키 표로 넘긴 자리가 0 — 이 면제가 공허하다');
   assert.equal(report[`report.r_today.${names.todayNullBranch}`], c.todayNull, '§2-b 가 발주와 다르다');
   // 그리고 그 문장들이 **발주 파일 안에 그대로** 있다(파서가 지어내지 않았다)
   const md = readFileSync(ORDER, 'utf8');

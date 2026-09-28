@@ -55,7 +55,11 @@ test('S1 — 새 팩의 **모든 문장**이 발주 또는 옛 팩 안에 **바�
   const blobs = sourceBlobs();
   assert.ok(vals.length > 50, `값이 든 자리가 ${vals.length} 뿐 — 이 시험이 공허하다`);
   assert.ok(blobs.length > 10, `출처 파일이 ${blobs.length} 뿐 — 스캔이 비었다`);
-  const orphan = vals.filter((v) => !inSource(v.text, blobs));
+  /* ★★**손으로 앉힌 `ganji.json` 의 출처는 04장이다**(2026-09-28 · `0309 §2-2` 「원본 = 04장」 ·
+     `0286` 간지 표기도 04장). ⛔넓히는 것은 **그 한 파일**뿐이고 **그 한 장**뿐이다 — 다른 팩 문장은
+     여전히 발주·옛 팩에서만 찾는다(04장의 긴 산문이 다른 팩 문장의 출처 노릇을 하지 않게). */
+  const ch04 = { what: 'spec-v2/04', src: readFileSync(join(ROOT, '.Lumi_doc', 'spec-v2', '04-natal-data-model.md'), 'utf8') };
+  const orphan = vals.filter((v) => !inSource(v.text, v.file === 'ganji.json' ? [...blobs, ch04] : blobs));
   assert.deepEqual(orphan.map((v) => `${v.key} — ${v.text.slice(0, 30)}`), [],
     '출처 없는 문장이 팩에 있다 — 코드가 문구를 만들었거나, 옮기다 글자가 바뀌었다');
 });

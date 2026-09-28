@@ -302,7 +302,7 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
       + `- 예산(써야 하는 것) = 키 − ⓐ58 = **${keys - 58}** · 걸음 예산 **${newKeys.length}**\n`
       + `- ★★**뒤 발주가 앞 발주를 대체한 자리 ${base.places + keyAmended.length}** · `
       + `번호 표 사슬 **${base.amended.length}** 줄 + 키 표 **${keyAmended.length}** 줄`
-      + '(⛔조용한 덮기 0 · ⛔가운데를 안 건너뛴다 · `0295 §1` · `0297 §1` · `0301 §3` · `0303 §3`):\n'
+      + '(⛔조용한 덮기 0 · ⛔가운데를 안 건너뛴다 · `0295 §1` · `0297 §1` · `0301 §3` · `0303 §3` · `0309 §2-3`):\n'
       /* ⛔**중첩 템플릿 금지** — `tools/strip-strings.mjs` 가 `${…}` 안의 백틱에서 **터진다**
          (2026-09-23 실측 · `qa` 의 `stripComments` 가 「템플릿이 안 닫힌다」로 울었다). */
       + amendLines(base.amended).map((l) => `  - ${l}\n`).join('')
