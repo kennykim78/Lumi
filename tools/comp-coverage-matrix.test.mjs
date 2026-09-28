@@ -1317,14 +1317,16 @@ test('IN1 ★incoming 판 전수가 선언과 **양방향**으로 맞는다 — 
 /* ★★절대수 — 상태별(Phase 2 절차 · 착지하면 이 수가 움직인다 · 사유를 여기 적는다).
  *   2026-09-28 `0309 §9-4 (c)` — `8a`(주사위 걸음 ② 두 상태) · `8b`(걸음 ④ 따로 선 화면)가 **미구현 → 착지**
  *   (`web/screens/v2-today-steps.js` · 잠금 `web/v2TodayFace.test.js` F4·F5). 미구현 3 → 1(`8f` 만 남음 — 대조는 보고에).
- *   ⚠️`착지` 는 「이 판을 코드가 옮겼고 **DOM 시험이 문다**」이다 — 캡처 대조(색·크기)는 별 축이다. */
-test('IN3 ★incoming 상태별 절대수 — 착지 2 · 미대조 2 · 비화면 1 · 미구현 1', { skip: INC_MISSING }, () => {
+ *   ⚠️`착지` 는 「이 판을 코드가 옮겼고 **DOM 시험이 문다**」이다 — 캡처 대조(색·크기)는 별 축이다.
+ *   2026-09-28 `0310` — `8f`(궁합 `{score}` 틀 「나의 오늘」)도 **미구현 → 착지**(이행 3687167 · 잠금
+ *   `web/v2CoupleScoreLabel.test.js` S1~S3). 착지 2 → 3 · 미구현 1 → 0. */
+test('IN3 ★incoming 상태별 절대수 — 착지 3 · 미대조 2 · 비화면 1 · 미구현 0', { skip: INC_MISSING }, () => {
   const m = incomingMatrix();
   const by = (s) => m.rows.filter((r) => r.status === s).map((r) => r.art).sort();
-  assert.deepEqual(by('착지'), ['8a', '8b'], '★착지 판이 8a·8b 가 아니다');
+  assert.deepEqual(by('착지'), ['8a', '8b', '8f'], '★착지 판이 8a·8b·8f 가 아니다');
   assert.deepEqual(by('미대조'), ['8d', '8e']);
   assert.deepEqual(by('비화면'), ['8c']);
-  assert.deepEqual(by('미구현'), ['8f']);
+  assert.deepEqual(by('미구현'), []);
   for (const r of m.rows.filter((x) => x.status === '착지')) {
     assert.ok(existsSync(join(ROOT, r.impl)), `${r.key} 착지인데 impl 이 없다`);
   }

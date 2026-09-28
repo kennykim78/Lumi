@@ -2048,7 +2048,8 @@ export const INCOMING_STATUS = Object.freeze({
   'RC16-D:8c': { status: '비화면', impl: 'tools/measure/0301-tokens-v2-gen.mjs', note: '7i 이어 표(토큰 행 넷) — 화면이 아니라 표 · 읽는 자 = 생성기(7i 73 + 4 = 77) · `--write` = (c)' },
   'RC16-D:8d': { status: '미대조', impl: 'web/screens/v2-today-steps.js', note: '5a 「타로」 — 코드가 `0309 §3` 2 에서 글자를 먼저 맞췄다 · 이 판과의 캡처 대조 0' },
   'RC16-D:8e': { status: '미대조', impl: 'web/screens/v2-report-sections.js', note: '리포트 층 머리(6a·6b·6c) — 코드가 `0309 §3` 3 에서 먼저 맞췄다 · 이 판과의 캡처 대조 0' },
-  'RC16-D:8f': { status: '미구현', impl: '', note: '궁합 `{score}` 틀 「나의 오늘」 — C4 ④·5e 대체 · 자리 맞춤 = (c)(`0309 §8-1`)' },
+  /* ★8f 미구현 → 착지(2026-09-28 · `0310` · 이행 커밋 3687167 · 잠금 `web/v2CoupleScoreLabel.test.js` S1~S3 · 절대수 시험 IN3). */
+  'RC16-D:8f': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '궁합 `{score}` 틀 「나의 오늘」 + 알약 한 줄(C4 ④·5e 대체 · `0309 §8-1`) — 걸음 카드 밖 `.v2-step__score-row` · DOM 잠금 S1~S3 · 8f 의 네 칸 탭·진행 막대는 캡처 대조 축(보고)' },
 });
 
 /**
