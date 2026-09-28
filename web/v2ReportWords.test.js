@@ -190,3 +190,66 @@ test('W6 vi 패리티 — 같은 키가 vi 에도 있다([VI-TODO] 관례)', () 
     assert.deepEqual(Object.keys(VI[ns]).sort(), Object.keys(KO[ns] || {}).sort(), `★vi ${ns} 키가 ko 와 다르다`);
   }
 });
+
+/* ── 판정 0311 §5 3-b — 리포트 새 줄 이름(글자 축) ─────────────────────────────
+   ★대조군은 문서다: 판정 0311 §3 표(3b-1 · 3b-3 · 3b-5) · §2-2 R3 줄 · 컴프 8e(incoming RC16-D) · 03장.
+   ⚠️이 자가 못 보는 것: 글자가 화면에 서는지(v2ReportParts P5 소관) · vi 번역 품질. */
+const ORDER_0311 = read(`${SUP}/${readdirSync(join(ROOT, SUP)).find((f) => f.startsWith('0311-order-'))}`);
+const COMP_8E = (() => {
+  const src = read('_comp-import/incoming/RC16-D-today-steps.dc.html');
+  const a = src.indexOf('<!-- 8e -->');
+  const b = src.indexOf('<!-- 8f -->');
+  assert.ok(a >= 0 && b > a, '★컴프 8e 구간을 못 찾았다');
+  return src.slice(a, b);
+})();
+const CH03 = read('.Lumi_doc/spec-v2/03-input-unknown-policy.md');
+
+/** 판정 0311 에서 그 표지로 시작하는 줄 하나 — 낫표 안 글자를 차례대로. ⛔하나가 아니면 터진다. */
+function quotesOnRow(prefix) {
+  const hits = ORDER_0311.split('\n').filter((l) => l.startsWith(prefix));
+  assert.equal(hits.length, 1, `★판정 0311 에 「${prefix}」 줄이 ${hits.length}`);
+  return [...hits[0].matchAll(/「([^「」]+)」/g)].map((m) => m[1]);
+}
+/** 컴프 8e 안에 **요소 글자 그대로** 선 글자인가(태그 사이 · 앞뒤 공백 무시 · 정규식 없이 잘라 본다). */
+function inComp(w) {
+  for (const piece of COMP_8E.split('>').slice(1)) {
+    if (piece.split('<')[0].trim() === w) return true;
+  }
+  return false;
+}
+
+test('W7 ★★0311 새 줄 이름 == 판정·컴프·장 글자(문서를 읽는다) — 새 글자는 대운 두 줄뿐', () => {
+  /* 3b-5 — 판정이 정한 새 글자 둘(06장 M·F 순). */
+  const dir = quotesOnRow('| 3b-5 ').filter((q) => q.startsWith('대운'));
+  assert.equal(dir.length, 2, '★3b-5 줄에서 대운 두 줄 이름을 못 집었다');
+  assert.deepEqual([KO.reportDaeunDir.M, KO.reportDaeunDir.F], dir, '★대운 두 줄 이름이 판정과 다르다');
+  /* R3 — 04장 글자(판정 §2-2 R3 줄의 낫표). */
+  const r3 = quotesOnRow('- **R3 ').filter((q) => q.startsWith('십'));
+  assert.equal(r3.length, 2, '★R3 줄에서 줄 이름 둘을 못 집었다');
+  assert.deepEqual([KO.reportNatalRow.tenGod, KO.reportNatalRow.stage], r3, '★십성·십이운성 줄 이름이 판정 R3 와 다르다');
+  for (const w of r3) assert.ok(CH04.includes(w), `★04장에 「${w}」 가 없다`);
+  /* 3b-1 — 받은 것 줄 라벨 넷 + 「모름」(컴프 8e 에 요소 글자로 있다). */
+  const q31 = quotesOnRow('| 3b-1 ');
+  const labels = q31[0].split('·').map((s) => s.trim());
+  assert.equal(labels.length, 4, '★3b-1 라벨이 넷이 아니다');
+  assert.deepEqual([KO.reportInput.birth, KO.reportInput.hour, KO.reportInput.place, KO.reportInput.calendar], labels, '★받은 것 줄 라벨이 판정 3b-1 과 다르다');
+  assert.ok(q31.includes(KO.reportInput.unknown), '★「모름」이 판정 3b-1 에 없다');
+  for (const w of [...labels, KO.reportInput.unknown]) assert.ok(inComp(w), `★컴프 8e 에 요소 글자 「${w}」 가 없다`);
+  /* 3b-3 — 모르는 것 칩 둘(컴프 8e ②). */
+  const q33 = quotesOnRow('| 3b-3 ');
+  assert.deepEqual([KO.reportUnknown.hour, KO.reportUnknown.place], q33, '★모르는 것 칩이 판정 3b-3 과 다르다');
+  for (const w of q33) assert.ok(inComp(w), `★컴프 8e 에 칩 「${w}」 가 없다`);
+  /* 양성 대조 — 컴프에 없는 글자는 없다고 말한다(inComp 가 눈먼 자가 아니다). */
+  assert.equal(inComp('대운 · 남성이라면'), false, '★inComp 가 없는 글자를 있다고 한다');
+  /* 달력 값 — 03장 글자(달력 = 양/음 · 기본 양력). */
+  assert.deepEqual(Object.keys(KO.reportCalendarValue).sort(), ['lunar', 'solar'], '★달력 값은 03장 두 갈래(solar·lunar)');
+  for (const w of Object.values(KO.reportCalendarValue)) assert.ok(CH03.includes(w), `★03장에 「${w}」 가 없다`);
+});
+
+test('W8 vi 패리티 — 0311 새 줄 이름도 vi 에 같은 키 · [VI-TODO]', () => {
+  for (const ns of ['reportInput', 'reportCalendarValue', 'reportUnknown', 'reportNatalRow', 'reportDaeunDir']) {
+    assert.ok(VI[ns], `★vi v2steps.${ns} 가 없다`);
+    assert.deepEqual(Object.keys(VI[ns]).sort(), Object.keys(KO[ns] || {}).sort(), `★vi ${ns} 키가 ko 와 다르다`);
+    for (const [k, v] of Object.entries(VI[ns])) assert.ok(String(v).startsWith('[VI-TODO]'), `★vi ${ns}.${k} 에 [VI-TODO] 가 없다`);
+  }
+});

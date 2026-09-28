@@ -191,6 +191,29 @@
       "year": "세운",
       "month": "월운",
       "day": "일진"
+    },
+    "reportInput": {
+      "birth": "생일",
+      "hour": "시각",
+      "place": "곳",
+      "calendar": "달력",
+      "unknown": "모름"
+    },
+    "reportCalendarValue": {
+      "solar": "양력",
+      "lunar": "음력"
+    },
+    "reportUnknown": {
+      "hour": "시각 모름",
+      "place": "곳 모름"
+    },
+    "reportNatalRow": {
+      "tenGod": "십성",
+      "stage": "십이운성"
+    },
+    "reportDaeunDir": {
+      "M": "대운 · 남성이라면",
+      "F": "대운 · 여성이라면"
     }
   },
   "situation": {

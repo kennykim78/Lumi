@@ -191,6 +191,29 @@
       "year": "[VI-TODO] Lưu niên",
       "month": "[VI-TODO] Lưu nguyệt",
       "day": "[VI-TODO] Nhật thần"
+    },
+    "reportInput": {
+      "birth": "[VI-TODO] Ngày sinh",
+      "hour": "[VI-TODO] Giờ sinh",
+      "place": "[VI-TODO] Nơi sinh",
+      "calendar": "[VI-TODO] Lịch",
+      "unknown": "[VI-TODO] Không rõ"
+    },
+    "reportCalendarValue": {
+      "solar": "[VI-TODO] Dương lịch",
+      "lunar": "[VI-TODO] Âm lịch"
+    },
+    "reportUnknown": {
+      "hour": "[VI-TODO] Không rõ giờ",
+      "place": "[VI-TODO] Không rõ nơi"
+    },
+    "reportNatalRow": {
+      "tenGod": "[VI-TODO] Thập thần",
+      "stage": "[VI-TODO] Thập nhị vận"
+    },
+    "reportDaeunDir": {
+      "M": "[VI-TODO] Đại vận · nếu là nam",
+      "F": "[VI-TODO] Đại vận · nếu là nữ"
     }
   },
   "situation": {
