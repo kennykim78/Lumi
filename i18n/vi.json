@@ -134,7 +134,7 @@
     "layerDaeun": "[VI-TODO] 10 năm",
     "layerSignal": "[VI-TODO] Vận {layer}",
     "actPendulumBusy": "[VI-TODO] Đang cầm",
-    "crystalFrame": "[VI-TODO] Vận hôm nay và vận năm nay ngược nhau",
+    "crystalFrame": "[VI-TODO] Vận hôm nay và vận {layer} ngược nhau",
     "crystalOuter": "[VI-TODO] Vận hôm nay",
     "crystalInner": "[VI-TODO] Vận {layer}",
     "coupleTitle": "[VI-TODO] Hợp nhau",

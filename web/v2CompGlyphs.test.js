@@ -74,7 +74,8 @@ const EXACT = Object.freeze({
   badgeNo: '조심할 쪽',
   actPendulum: '추를 잡기',
   actPendulumBusy: '잡고 있는 중',
-  crystalFrame: '오늘 운과 올해 운이 반대예요',
+  /* ★crystalFrame 은 ⓑ 로 옮겼다(2026-09-28 · `0313 §2` D2) — 틀의 층 낱말이 고른 층을 따른다(`{layer}`).
+     7h 셀 「오늘 운과 올해 운이 반대예요」 는 `year` 판 조립과 같다(컴프 `10b` 가 `{layer}` 꼴을 그렸다). */
   crystalOuter: '오늘 운',
   coupleTitle: '궁합',
   targetTitle: '상대를 알려 주세요',
@@ -112,6 +113,8 @@ const COMPOSED = Object.freeze([
   { key: 'layerSignal', fill: { layer: '이번 달' }, cell: '이번 달 운' },
   { key: 'layerSignal', fill: { layer: '올해' }, cell: '올해 운' },
   { key: 'layerSignal', fill: { layer: '10년' }, cell: '10년 운' },
+  /* ★`0313 §2` D2 — 수정구 틀의 층 슬롯. 7h 는 `year` 판 한 칸만 그렸다(⛔`10년` 판 셀은 7h 에 없다 — 10b 가 `{layer}` 로 그렸다). */
+  { key: 'crystalFrame', fill: { layer: '올해' }, cell: '오늘 운과 올해 운이 반대예요' },
 ]);
 
 /* ★`crystalInner` 는 **컴프가 자리표시를 그대로 적었다**(「오늘 운 / {layer} 운 (올해 | 10년)」)

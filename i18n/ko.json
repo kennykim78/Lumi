@@ -134,7 +134,7 @@
     "layerDaeun": "10년",
     "layerSignal": "{layer} 운",
     "actPendulumBusy": "잡고 있는 중",
-    "crystalFrame": "오늘 운과 올해 운이 반대예요",
+    "crystalFrame": "오늘 운과 {layer} 운이 반대예요",
     "crystalOuter": "오늘 운",
     "crystalInner": "{layer} 운",
     "coupleTitle": "궁합",

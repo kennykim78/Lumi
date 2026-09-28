@@ -294,6 +294,27 @@ export const LAYER_KEY = Object.freeze({
 });
 export const LAYER_TODAY = 'day';
 
+/**
+ * ★★수정구 반응 줄 — 틀 한 줄 + **라벨↔값 두 짝**(09장 §2-e 138 · 컴프 `10b` · 판정 `0313 §2` D2·D3).
+ *   겉(오늘) = 「오늘 운」 ↔ 풀이(`interp`) · 속(고른 층) = 「{layer} 운」 ↔ 신호(`signal`).
+ * @param {{revealedLayer:string, interp:string, signal:string}} r `stepTwoReaction` 의 수정구 결과
+ * @returns {{cls:string, text:string}[]} 차례 그대로(⛔DOM 0 — 시험이 같은 함수를 읽는다)
+ */
+export function crystalReactionLines(r) {
+  if (!LAYER_KEY[r.revealedLayer]) throw new Error(`v2-today-steps: crystal needs a known layer, got ${r.revealedLayer}`);
+  const layer = t(LAYER_KEY[r.revealedLayer]);
+  return [
+    /* ★틀의 층 낱말 = 고른 층(D2) — ⛔「올해」 고정 금지(`daeun` 이면 「10년」). */
+    { cls: 't-caption v2-step__signal-frame', text: t('v2steps.crystalFrame', { layer }) },
+    /* 겉 줄 — 「오늘 운」 ↔ 값 **풀이**(D3 · ⛔그 사이 「풀이」 라벨 0 — 라벨 밑 라벨이었다). */
+    { cls: 't-caption v2-step__signal-outer', text: t('v2steps.crystalOuter') },
+    { cls: 't-body v2-step__interp', text: r.interp },
+    /* 속 줄 — 드러난 층 · 값은 **신호**다. */
+    { cls: 't-caption v2-step__signal-label', text: t('v2steps.crystalInner').replace('{layer}', layer) },
+    { cls: 't-body v2-step__signal', text: r.signal },
+  ];
+}
+
 /** 「{layer}의 결」 한 줄 — ⛔자리표시를 코드가 채운다(문구는 통째로 i18n 에서 온다). */
 export function layerLine(layer) {
   const key = LAYER_KEY[layer];
@@ -422,15 +443,7 @@ export function renderV2TodaySteps(person, when) {
       let paired = false;
       if (r.signal) {
         if (r.revealedLayer) {
-          react.appendChild(line('t-caption v2-step__signal-frame', t('v2steps.crystalFrame')));
-          /* 겉 줄 — 오늘 · 값은 **풀이**다. */
-          react.appendChild(line('t-caption v2-step__signal-outer', t('v2steps.crystalOuter')));
-          react.appendChild(line('t-caption v2-step__interp-label', t('v2steps.interpLabel')));
-          react.appendChild(line('t-body v2-step__interp', r.interp));
-          /* 속 줄 — 드러난 층 · 값은 **신호**다. */
-          react.appendChild(line('t-caption v2-step__signal-label',
-            t('v2steps.crystalInner').replace('{layer}', t(LAYER_KEY[r.revealedLayer]))));
-          react.appendChild(line('t-body v2-step__signal', r.signal));
+          for (const l of crystalReactionLines(r)) react.appendChild(line(l.cls, l.text));
           paired = true;
         } else {
           /* ★그 밖의 도구는 오늘 한 줄이다(7판 7b): 「{layer} 운」. */
