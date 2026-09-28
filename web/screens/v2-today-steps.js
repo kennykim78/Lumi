@@ -527,6 +527,21 @@ export function renderV2TodaySteps(person, when) {
     s3.appendChild(summaryHead);
     /* ★{q3} — 컴프 5a 두 프레임 모두 머리 아래에 선다(09장 §3 배치: 걸음 ③ = {q3}). */
     s3.appendChild(line('t-h2 v2-step__q', texts.step3.q));
+    /* ★★**카드 뒷면 셋**(2026-09-28 · `0311 §5` 2-c · §3 8-3 · 컴프 5a ①) — 뽑기 전에만 선다 · 글자 0 · 장식(aria-hidden).
+       ⚠️5a ① 는 뒷면 아래 자리 이름(지금·움직임·다음)을 적었다 — **옮기지 않았다**: 카드가 없는 자리의 이름은
+       「라벨만 있고 값이 없다」(0311 새 잠금)가 된다. 자리 이름은 뽑은 뒤 앞면 위에 선다(5a ②) · 보고 감독자리. */
+    const backs = document.createElement('div');
+    backs.className = 'v2-step__backs';
+    backs.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 3; i += 1) {
+      const b = document.createElement('div');
+      b.className = 'v2-step__back';
+      const inner = document.createElement('div');
+      inner.className = 'v2-step__back-inner';
+      b.appendChild(inner);
+      backs.appendChild(b);
+    }
+    s3.appendChild(backs);
 
     /* ── ★★걸음 ④ — **따로 선 화면**(2026-09-28 · 컴프 8b · 0309 §9-4 c · §1 ⓕ) ───────────────
        위계: 걸음 칸 → 머리 카드(「걸음 4 / 4」 하나 · ⛔왼쪽 요소 0 — 8b 가 일부러 비웠다 · §8-5) →
@@ -597,7 +612,11 @@ export function renderV2TodaySteps(person, when) {
         const face = document.createElement('div');
         face.className = 'v2-step__face';
         face.appendChild(line('t-h2 v2-step__card', c.cardName));
+        /* ★★**정방향도 알약으로 적는다**(2026-09-28 · `0311 §5` 2-c · T3 · 컴프 5a ② 「정방향」·「역방향」 두 상태).
+           ⚠️앞 판은 역방향만 알약이 섰다 — 정방향 카드가 「상태가 없다」로 읽혔다.
+           글자: 역방향 = v2steps.reversed · 정방향 = i18n tarot.upright(있던 키 · 같은 5a 글자 · ⛔새 키 0). */
         if (c.reversed) face.appendChild(line('v2-step__reversed', t('v2steps.reversed')));
+        else face.appendChild(line('v2-step__upright', t('tarot.upright')));
         slot.appendChild(face);
         deck.appendChild(slot);
       }
@@ -639,6 +658,7 @@ export function renderV2TodaySteps(person, when) {
          ⚠️최소 DOM 판(`0278-walk`)의 대역에는 removeChild 가 없다 — 그 판은 숨김으로 같은 뜻을 든다. */
       if (typeof s3.removeChild === 'function' && summaryHead.parentNode === s3) s3.removeChild(summaryHead);
       else summaryHead.hidden = true;
+      backs.hidden = true;                               // 뒷면은 앞면으로 넘어간다(5a ① → ②)
     };
 
     draw.addEventListener('click', () => {
