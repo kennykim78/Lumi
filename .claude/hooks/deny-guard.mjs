@@ -42,7 +42,18 @@ export const SUPERVISOR_OWNED = [
   /(^|[\\/])\.Lumi_doc[\\/]supervisor[\\/]LEDGER\.md$/,
   /(^|[\\/])\.Lumi_doc[\\/]supervisor[\\/]STATE\.md$/,
   /(^|[\\/])\.Lumi_doc[\\/]supervisor[\\/][0-9A-Za-z]+-order-[^\\/]*\.md$/,
+  /(^|[\\/])\.Lumi_doc[\\/]supervisor[\\/]KENNY\.md$/,
 ];
+
+/**
+ * ★★**감독이 코드 안으로 들어왔다**(2026-09-28 · Kenny 승인 · `README §11`) — 감독 소유 파일을 쓰는 쪽은
+ *   이제 서브에이전트 `lumi-director` 다. 서브에이전트에서 나온 도구 호출은 훅 입력에 `agent_type` 이 실린다.
+ *   ⇒ 머리의 「① 누가 쓰느냐는 못 본다」가 **이 한 자리에서만** 풀린다.
+ * ⚠️ 못 보는 것: `agent_type` 칸이 없으면(메인 스레드 · 구버전 CLI) **감독이 아닌 것으로** 본다(fail-closed).
+ *   감독에게 열리는 것은 **소유 파일뿐** — `DENY_PATHS`(legal·sql·api·배포 표면)는 감독에게도 닫혀 있다.
+ */
+export const SUPERVISOR_AGENTS = Object.freeze(['lumi-director']);
+const isSupervisorAgent = (meta) => SUPERVISOR_AGENTS.includes(String(meta?.agentType || ''));
 
 /** 편집이 금지된 경로. **막는 이유를 같이 든다** — 메시지가 사유를 말해야 다음 사람이 안 다시 묻는다. */
 export const DENY_PATHS = [
@@ -224,7 +235,7 @@ export function editorOnlyViolation(cmd) {
 }
 
 /** @returns {{deny:boolean, why?:string, rule?:string}} */
-export function decide(tool, input) {
+export function decide(tool, input, meta = {}) {
   const path = String(input?.file_path || input?.filePath || '');
   const cmd = String(input?.command || '');
 
@@ -240,7 +251,7 @@ export function decide(tool, input) {
         const hit = paths.find((t) => r.re.test(t));
         if (hit) return { deny: true, why: `${r.why} (셸 우회 어림 탐지 · \`${hit}\`)`, rule: 'bash-write' };
       }
-      if (paths.some(supervisorOwned) && !/읽은시각/.test(cmd)) {
+      if (paths.some(supervisorOwned) && !/읽은시각/.test(cmd) && !isSupervisorAgent(meta)) {
         return { deny: true, why: '감독 소유 파일 내용 편집 — 셸 우회 (`읽은시각` 칸만 예외)', rule: 'bash-owned' };
       }
     }
@@ -260,6 +271,7 @@ export function decide(tool, input) {
       for (const r of DENY_PATHS) if (r.re.test(path)) return { deny: true, why: r.why, rule: 'path' };
     if (supervisorOwned(path)) {
       if (tool === 'Edit' && isReadAtOnlyEdit(input)) return { deny: false };
+      if (isSupervisorAgent(meta)) return { deny: false };
       return { deny: true, rule: 'owned',
         why: '감독 소유 파일이다(`README §1-b`) — **`읽은시각` 한 칸만** 예외이고 그건 `Edit` 로 한 줄만 바꿔야 한다' };
     }
@@ -272,7 +284,8 @@ if (process.argv[1] && process.argv[1].endsWith('deny-guard.mjs')) {
   try { raw = readFileSync(0, 'utf8'); } catch { process.exit(0); }
   let j;
   try { j = JSON.parse(raw); } catch { process.exit(0); }   // 파싱 실패로 세션을 깨지 않는다
-  const v = decide(j?.tool_name || j?.toolName || '', j?.tool_input || j?.toolInput || {});
+  const v = decide(j?.tool_name || j?.toolName || '', j?.tool_input || j?.toolInput || {},
+    { agentType: j?.agent_type || j?.agentType || '' });
   if (!v.deny) process.exit(0);
   process.stderr.write(`⛔ deny-guard: ${v.why}\n   (규칙 ${v.rule} · 필요하면 회차 지시서에 근거를 적고 감독에게 물어라)\n`);
   process.exit(2);

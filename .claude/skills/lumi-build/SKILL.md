@@ -26,6 +26,10 @@ Lumi 전문 에이전트·도구 스킬을 **생성 → 검증** 파이프라인
 | `qa-verifier` | 모든 주장의 적대적 검증 | **매** 구현 단계 직후 |
 | `security-auditor` | 읽기전용 감사(SQL·결제·방·PII·매운맛) | api/·결제·딥링크 변경 후, 출시 전 |
 | `refactorer` | 정리·중복제거(동작 무변경) | 품질 패스만 |
+| `lumi-director` | **감독(심사석)** — 장·헌법·화면·제품 철학 관점 재검토·판정·다음 지시·디자인 감독 | 에스컬레이션 · 웨이브 종료 · 디자인 필요/도착 (`lumi-direct`) |
+| `lumi-designer` | 클로드 디자인 MCP 직접 조작(시안 작성·캡처) | director 브리프가 있을 때만 (`lumi-design-studio`) |
+
+> ★**2026-09-28 — Cowork 감독 폐지 · 코드 안 감독.** 예전에 "보고서 → Kenny 가 Cowork 로 나름 → 판정 → Kenny 가 나름"이던 자리는 전부 `lumi-direct` 로 간다. **Kenny 에게는 `lumi-direct` §4 Kenny 게이트만 묻는다.** 판정이 나오면 멈추지 말고 `다음:` 을 이어서 실행한다.
 
 ## 도구 스킬 (어떻게)
 | 스킬 | 용도 |
@@ -47,7 +51,7 @@ Lumi 전문 에이전트·도구 스킬을 **생성 → 검증** 파이프라인
 **그린필드:** `public/`·`web/`·`engine/`·`api/`가 생기기 전 초기 실행은 스캐폴딩(B1: Cafe24 PHP+MySQL+웹 스켈레톤+engine JS 모듈). lumi-plan-v2 §9 B0~B8(엔진 B2는 화면 B4와 병렬, **러버블 코어 B3 최우선**).
 
 ### Phase 1 — 계획 (architect)
-공유 엔진/콘텐츠/계약 접촉 시 `lumi-impact` 먼저 → `architect` 디스패치 → 번호 계획(`done=<관측가능>`) → `_workspace/01_architect_plan.md`. 크거나 모호하면 구현 전 확인; 명확하면 진행.
+공유 엔진/콘텐츠/계약 접촉 시 `lumi-impact` 먼저 → `architect` 디스패치 → 번호 계획(`done=<관측가능>`) → `_workspace/01_architect_plan.md`. 명확하면 진행. 크거나 모호하면 사용자가 아니라 **`lumi-director` 에게 먼저**(`lumi-direct` 트리거 A) — Kenny 게이트에 걸릴 때만 사람에게 간다.
 
 ### Phase 2 — 구현 (engine / backend / frontend)
 3-트랙 라우팅: `engine-engineer`(engine JS) ∥ `backend-engineer`(api PHP) ∥ `frontend-engineer`(public/web 클라). **독립 단계 병렬**(`run_in_background`), 의존(api 응답 계약 ↔ 클라 fetch ↔ engine 입력 shape)은 순서. UI는 design.md 토큰(인라인 hex 금지), 엔진은 한글·DOM·PHP 누수 금지, PHP는 PDO prepared·얇게. 각자 검증 명령(엔진 node 테스트 / `php -l` / `tsc`) + `file:line` 보고. 빨간 상태는 done 아님. `_workspace/02_{agent}_{step}.md`.
@@ -72,7 +76,13 @@ Lumi 전문 에이전트·도구 스킬을 **생성 → 검증** 파이프라인
 api/·결제·딥링크·sql 변경 → `security-auditor`(SQL 인젝션·결제 무결성·방 접근·PII·매운맛). 정리 → `refactorer`(한 관심사), 이후 재검증.
 
 ### Phase 5 — 릴리스 게이트 & 보고
-`lumi-qa` 전체 게이트 → UI 변경엔 `lumi-run`+`lumi-screens` → 보고(`file:line`·증거·gap). 빨간 상태 done 금지. **피드백 요청** + 하네스 변경은 CLAUDE.md 변경 이력에.
+`lumi-qa` 전체 게이트 → UI 변경엔 `lumi-run`+`lumi-screens` → 보고(`file:line`·증거·gap). 빨간 상태 done 금지. 하네스 변경은 CLAUDE.md 변경 이력에.
+
+### Phase 6 — 감독 심사 & 다음 (`lumi-direct`)
+- **갈림길(README §10-b)을 만나면** Phase 도중이라도 §10-d 패킷을 쓰고 `lumi-director` 를 부른다 — Kenny 에게 먼저 묻지 않는다.
+- **디자인이 필요하면**(컴프에 없는 자리·새 문구·토큰 밖 값) 직접 짓지 말고 director 브리프 → `lumi-designer` → 수락 → 재임포트 → 이식.
+- **웨이브가 끝나면** 사용자에게 돌아가기 전에 director 웨이브 종료 심사(트리거 B). 판정의 `다음:` 이 있으면 **이어서 실행**한다. 턴을 끝내는 건 블로킹 Kenny 게이트·백로그 소진·2회 실패뿐.
+- 턴 끝 보고: 보고서/판정 경로 + `KENNY.md` 쌓인 질문 + 지표 한 줄(`lumi-direct` §6).
 
 ## 제약
 - **포팅 경계:** 운세/궁합/보드 로직은 `engine/` JS에만 — `web/`·`api/`로 새지 않게. PHP 얇게.
