@@ -215,3 +215,17 @@ test('A12 — ★`0313 §4` 표: 머리 「새 글자」 · 키 칸 주석 · �
   assert.throws(() => keyAmendTables(withForeign), /팩 키 꼴이 아니다/);
   assert.equal(keyAmendTables(withForeign, (k) => k.startsWith('도구 이름 넷'))[0].rows.length, 0);
 });
+
+test('A13 — ★`0315 §4` 표: 팩 여섯 키 바이트 == 표 「새 글자」(제 눈 · 디스크 팩)', () => {
+  const md0315 = readFileSync(orderPath('0315'), 'utf8');
+  /* 제 눈 — 「| `step.」 로 시작하는 줄 · 첫 백틱 토막 = 키 · 셋째 칸(「새 글자」)에서 굵게 표시만 벗긴다(파서 수입 0). */
+  const eye = md0315.split('\n').filter((l) => /^\| `step\./.test(l)).map((l) => {
+    const c = l.split('|').slice(1, -1).map((x) => x.trim());
+    return [c[0].split('`')[1], c[2].replace(/^\*\*/, '').replace(/\*\*$/, '')];
+  });
+  assert.equal(eye.length, 6, `★제 눈 대조군 ${eye.length}(§4 여섯 키여야 한다)`);
+  assert.deepEqual(keyAmendRows(['0315']).map((r) => [r.key, r.text]), eye, '★파서가 읽은 줄이 제 눈과 다르다');
+  const step = JSON.parse(readFileSync(join(DIR, 'step.json'), 'utf8'));
+  const bad = eye.filter(([k, v]) => step[k] !== v).map(([k, v]) => `${k}: 팩 「${step[k]}」 ≠ 표 「${v}」`);
+  assert.deepEqual(bad, [], `★디스크 팩이 0315 §4 와 다르다 ${bad.length}/6`);
+});
