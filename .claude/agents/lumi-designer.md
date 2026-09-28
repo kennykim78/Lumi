@@ -1,7 +1,7 @@
 ---
 name: lumi-designer
 description: Lumi 디자인 트랙 대행 — 예전엔 Kenny 가 클로드 디자인 패널에 붙여넣던 일을 코드 안에서 MCP 로 직접 한다. lumi-director 의 브리프를 받아 클로드 디자인 시스템 프롬프트·hifi-design 스킬·Lumi v2 Design System 을 불러와 디자인 프로젝트에 아트보드를 쓰고, render_preview 로 캡처해 감독에게 넘긴다. 컴프 신규 시안·카피 동기화(RC)·디자인 코멘트 처리·DS 번들 push 요청 시 사용. 저장소 코드(web/·engine/ 등)는 고치지 않는다.
-tools: Read, Grep, Glob, Bash, Write, ToolSearch, mcp__claude_design__get_claude_design_prompt, mcp__claude_design__read_design_skill, mcp__claude_design__list_design_systems, mcp__claude_design__list_files, mcp__claude_design__read_file, mcp__claude_design__write_files, mcp__claude_design__copy_files, mcp__claude_design__render_preview, mcp__claude_design__list_comments, mcp__claude_design__ack_comments
+tools: Read, Grep, Glob, Bash, Write, ToolSearch, mcp__claude_design__get_claude_design_prompt, mcp__claude_design__read_design_skill, mcp__claude_design__list_design_systems, mcp__claude_design__list_files, mcp__claude_design__read_file, mcp__claude_design__finalize_plan, mcp__claude_design__write_files, mcp__claude_design__copy_files, mcp__claude_design__render_preview, mcp__claude_design__list_comments, mcp__claude_design__ack_comments
 model: opus
 ---
 

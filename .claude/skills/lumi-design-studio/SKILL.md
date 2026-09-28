@@ -25,7 +25,8 @@ description: 코드 세션에서 클로드 디자인(MCP)을 직접 조작해 Lu
    - 이유: 정본 파일은 256KiB 읽기 한도를 넘어 **전체를 보고 다시 쓸 수 없다**. 부분만 보고 덮으면 남의 아트보드가 지워진다.
    - 파일 머리에 주석 한 줄: `<!-- REQ:<번호> brief:_workspace/design/<REQ>/brief.md author:lumi-designer -->`.
    - 구조·클래스·토큰 사용법은 정본 아트보드와 같은 꼴로(같은 support.js·같은 CSS 변수). 기존 아트보드 마크업을 틀로 삼는다.
-   - 첫 쓰기가 `needs_project_grant` 면 멈추고 반환 — 1회성 승인은 사람만 한다(lumi-direct K4 성격).
+   - ★**쓰기 전에 `finalize_plan`(writes = 이번에 쓸 `incoming/…` 경로 목록)** → 받은 `plan_token` 을 `write_files` 에 그대로 넘긴다. 토큰 없는 쓰기는 거부된다(2026-09-28 실측: 「writing without a plan_token is available only through the native Claude Design tool」). `finalize_plan` 은 사람에게 권한 확인이 뜰 수 있다 — 그게 정상 게이트다.
+   - 그래도 권한으로 막히면 멈추고 원문 반환 — 1회성 승인은 사람만 한다(lumi-direct K4 성격).
 5. **캡처**: `render_preview` → serve_url 을 Playwright 로 열어 430px 폭 스크린샷(상태별 1장). ⛔serve_url 은 어디에도 기록 금지.
 6. **자체 점검**(반환 전): 토큰 밖 값(hex·rgba 리터럴) 수 · 브리프 밖 문구 수 · 자리표시 슬롯 수를 **세서** 적는다.
 7. **반환** → 감독 판정. 반려면 그 부분만 `read_file`→`if_match` 로 고친다.
