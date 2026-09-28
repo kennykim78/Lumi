@@ -113,6 +113,12 @@
     "packMissing": "지금은 불러올 수 없어요",
     "toStep2": "걸음 2로",
     "instrumentLabel": "오늘의 도구",
+    "instrumentName": {
+      "dice": "주사위",
+      "pendulum": "펜듈럼",
+      "crystal": "수정구",
+      "almanac": "만세력"
+    },
     "stepCount": "걸음 {n} / {total}",
     "stepName": "걸음 {n}",
     "actPendulum": "추를 잡기",

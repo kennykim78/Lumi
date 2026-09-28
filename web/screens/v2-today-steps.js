@@ -100,6 +100,22 @@ export function stepNameText(n) {
   return t('v2steps.stepName').replace('{n}', String(n));
 }
 
+/**
+ * 도구 이름(요약 줄 조각 · 09장 §3 154행 · 판정 `0313 §2` D6) — ⛔모르는 도구는 던진다(키 노출로 때우지 않는다).
+ * @param {string} instrument plan.instrument.id
+ */
+export function instrumentNameText(instrument) {
+  const key = INSTRUMENT_NAME_KEY[instrument];
+  const v = key ? t(key) : undefined;
+  if (typeof v !== 'string' || !v || v === key) throw new Error(`v2-today-steps: unknown instrument name '${instrument}'`);
+  return v;
+}
+/* ⛔키를 문자열 틀로 조립하지 않는다 — contract 의 정적 사용처 스캔이 못 본다(`unused` 로 뜬다 · ACTION_LABEL_KEY 와 같은 꼴). */
+const INSTRUMENT_NAME_KEY = Object.freeze({
+  dice: 'v2steps.instrumentName.dice', pendulum: 'v2steps.instrumentName.pendulum',
+  crystal: 'v2steps.instrumentName.crystal', almanac: 'v2steps.instrumentName.almanac',
+});
+
 /** ★요약 줄 값 — 조각을 「 · 」로 잇는다(컴프 `4a` 「{q1} · {interp}」 · `4c` ④ 「{instrument} · {revealed} · {interp}」). */
 export function summaryText(parts) {
   return parts.filter((p) => typeof p === 'string' && p).join(' · ');
@@ -504,7 +520,9 @@ export function renderV2TodaySteps(person, when) {
       /* ★★걸음 ③ 뽑기 전 화면의 **걸음 2 요약 줄**(컴프 4b~4d ④ 머리) — 값 = 도구 문장 · (신호) · 풀이 (+ 펜듈럼 배지).
          조각은 컴프 그대로다: 4c ④ 「{instrument} · {revealed} · {interp}」 · 4d ④ 「{instrument} · {pillar_d} · {interp}」 ·
          4b ④ 「{instrument} · {interp}」 + 배지. 주사위는 수정구와 같은 꼴(신호 = {flow}). */
-      const pieces = [texts.step2.instrument];
+      /* ★★도구 조각 = **도구 이름**(2026-09-28 · `0313 §2` D6 · 09장 §2-e 정정) — 머리 카드의 `{instrument}` 문장을
+         여기 넣으면 말줄임이 걸음 ② 결과를 늘 자른다. 이름은 09장 154행 글자(i18n `v2steps.instrumentName.*`). */
+      const pieces = [instrumentNameText(texts.instrument)];
       if (r.signal) pieces.push(r.signal);
       if (r.pillarValues) pieces.push(r.pillarValues.day);
       pieces.push(r.interp);

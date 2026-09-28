@@ -325,6 +325,28 @@ test('A5 ★★걸음 ③ 뽑은 뒤 카드마다 뜻 한 줄 — 네 도구 × 
   assert.deepEqual(missing, [], `★뜻 없는 카드 ${missing.length}/${cards}`);
 });
 
+/* ── ★★D6 요약 줄(`0313 §2` · §5 2-d · 09장 §2-e 정정) — 걸음 2 요약 줄의 도구 조각 = **도구 이름** ─────────────
+   기대 이름 = **09장 §3 154행**(「**`dice`**(주사위)」 꼴 — 장이 정본 · 화면 상수 수입 0).
+   ⛔도구 설명 문장(`{instrument}` 문장 · 재료표 `{instrument}` 슬롯 값)은 요약 줄에 0 — 말줄임이 결과를 자른다. */
+test('A6 ★★③전 걸음 2 요약 줄 첫 조각 = 도구 이름(09장 154행) · 도구 문장 0 — 네 도구', OPTS, async () => {
+  const { seen } = await walk();
+  const ch09 = readFileSync(join(ROOT, '.Lumi_doc/spec-v2/09-domain-experience-projection.md'), 'utf8');
+  const idLine = ch09.split('\n').filter((l) => l.includes('**도구 id 넷**'));
+  assert.equal(idLine.length, 1, `09장에서 도구 id 줄이 ${idLine.length} 개`);
+  const NAME = Object.fromEntries([...idLine[0].matchAll(/\*\*`(dice|pendulum|crystal|almanac)`\*\*\(([^)]+)\)/g)].map((m) => [m[1], m[2]]));
+  assert.deepEqual(Object.keys(NAME).sort(), ['almanac', 'crystal', 'dice', 'pendulum'], '★09장에서 도구 이름 넷을 못 읽었다');
+  const sentences = slotValues('{instrument}');
+  assert.equal(sentences.length, 4, '재료표 {instrument} 문장이 넷이 아니다');
+  const pre = seen.filter((s) => s.state === '③전');
+  assert.equal(pre.length, 4, '③전을 네 도구에서 다 못 봤다');
+  for (const s of pre) {
+    const v = s.screen.summaries[0] && s.screen.summaries[0].value;
+    assert.ok(v, `★${s.instrument}: 요약 줄 값이 없다`);
+    assert.equal(v.split(' · ')[0], NAME[s.instrument], `★${s.instrument}: 요약 줄 첫 조각이 도구 이름 「${NAME[s.instrument]}」 이 아니다 — 「${v}」`);
+    for (const sen of sentences) assert.equal(v.includes(sen), false, `★${s.instrument}: 요약 줄에 도구 문장이 섰다 — 「${sen}」`);
+  }
+});
+
 /* ── ★★수락 2-f 8-4(`0311 §3` 8-4 · §10-4) — 걸음 ④ 「오늘 한 문장」 카드 여백 = 반응 카드 여백(20 · space-card) ─────
    계산값으로 잰다(토큰 이름이 아니라 **화면에 선 여백**). 앞 판은 26/22(space-screen)였다. */
 test('A4 ★★걸음 ④ 한 문장 카드 여백 = 반응 카드 여백 — 네 도구', OPTS, async () => {

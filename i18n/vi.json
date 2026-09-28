@@ -113,6 +113,12 @@
     "packMissing": "[VI-TODO] Hiện chưa tải được",
     "toStep2": "[VI-TODO] Sang bước 2",
     "instrumentLabel": "[VI-TODO] Công cụ hôm nay",
+    "instrumentName": {
+      "dice": "[VI-TODO] Xúc xắc",
+      "pendulum": "[VI-TODO] Con lắc",
+      "crystal": "[VI-TODO] Quả cầu pha lê",
+      "almanac": "[VI-TODO] Lịch vạn niên"
+    },
     "stepCount": "[VI-TODO] Bước {n} / {total}",
     "stepName": "[VI-TODO] Bước {n}",
     "actPendulum": "[VI-TODO] Cầm con lắc",
