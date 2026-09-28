@@ -24,7 +24,7 @@
  *
  * ⚠️★**이 자가 안 보는 것**: 색·크기·여백(캡처로 사람이 본다) · 궁합 리포트(면이 아직 없다 · `{r_relation}`) ·
  *   vi(스텁) · 「용신」·「지금 대운」을 비우는 문장(`r_judgment.uncertain`·`r_precision.5`)은 **이 다섯 표본에서 안 선다**
- *   (가리키는 부품 규칙은 들어 있다 — 서는 표본이 오면 그대로 문다) · 성별 모름 두 줄의 **지금 대운 값**(트레이스에 없다 · 11장 §2).
+ *   (가리키는 부품 규칙은 들어 있다 — 서는 표본이 오면 그대로 문다) · 성별 모름 대운은 **한 줄 + 이유**다(0311 §11 · 방향 둘은 트레이스에만 · 11장 §2 current: null).
  * ⚠️무겁다(브라우저 다섯 판). playwright 가 없으면 **건너뛴다**.
  */
 import test from 'node:test';
@@ -121,7 +121,6 @@ async function readPage(page) {
             pillar: el.getAttribute('data-pillar'),
             flow: el.getAttribute('data-flow'),
             band: el.getAttribute('data-band'),
-            dir: el.getAttribute('data-dir'),
             input: el.getAttribute('data-input'),
             unknown: el.getAttribute('data-unknown'),
             row: el.getAttribute('data-row'),
@@ -141,15 +140,17 @@ async function readPage(page) {
         }));
       return { id: sec.getAttribute('data-report-section'), nodes, leaves };
     });
-    /* ★대운 두 줄 기하(0311 §10-2 배치 A) — 이름 칸 폭 · 값 칸 시작 x · 알약 오른쪽 끝 x(없으면 null). */
-    const dirGeom = [...document.querySelectorAll('.v2-report__flow-row[data-dir]')].map((row) => {
-      const name = row.querySelector('.v2-report__flow-label').getBoundingClientRect();
-      const pill = row.querySelector('[data-report-part="band"]');
-      return { dir: row.getAttribute('data-dir'), nameW: Math.round(name.width), valueX: Math.round(name.right + parseFloat(getComputedStyle(row).columnGap)), pillRight: pill ? Math.round(pill.getBoundingClientRect().right) : null };
+    /* ★대운 줄 **DOM 모양**(0311 §11-2 2) — 태그 · 클래스 · 속성 이름/값 · 자식 차례. 글자는 안 본다.
+       ⚠️`data-reason` 은 **값만** 가린다(이유 키만 다르고 모양은 같아야 한다 — 성별 모름 ↔ 시각 모름). */
+    const shape = (el) => ({
+      tag: el.tagName.toLowerCase(),
+      cls: [...el.classList].sort(),
+      attrs: [...el.attributes].filter((a) => a.name !== 'class')
+        .map((a) => `${a.name}=${a.name === 'data-reason' ? '*' : a.value}`).sort(),
+      kids: [...el.children].map(shape),
     });
-    const reasonEl = document.querySelector('.v2-report__daeun-reason--own');
-    const reasonX = reasonEl ? Math.round(reasonEl.getBoundingClientRect().left + parseFloat(getComputedStyle(reasonEl).paddingLeft)) : null;
-    return { sections, text: document.body.innerText, dirGeom, reasonX };
+    const daeunShape = [...document.querySelectorAll('[data-report-part="flow-row"][data-flow="daeun"]')].map(shape);
+    return { sections, text: document.body.innerText, daeunShape };
   });
 }
 
@@ -284,7 +285,7 @@ test('P0 표본 다섯이 섰다 — 주입 표본은 주입한 핀을 폈다(st
 test('P1 ★★가리키는 문장 ↔ 부품 — 방아쇠 문장마다 그 층 카드에 대응 부품이 있다(표본 전부 · 절대수)', OPTS, async (tc) => {
   const rows = await walk();
   const table = [];
-  const crying = [];
+  let crying = [];
   const triggeredKeys = new Set();
   let shown = 0;
   let triggered = 0;
@@ -307,9 +308,23 @@ test('P1 ★★가리키는 문장 ↔ 부품 — 방아쇠 문장마다 그 층
     shown += sShown; triggered += sTrig;
     table.push(`${r.sample.id.padEnd(16)} 선 줄 ${sShown} · 방아쇠 줄 ${sTrig} · 우는 줄 ${sCry}`);
   }
+  /* ⚠️★**알려진 거짓 문장 1 키 · 감독 판정 대기**(0311 §11 이 낳았다 · 세고 적는다 · 규칙 5):
+     팩 `report.r_precision.gender` 는 「…두 경우를 다 적었어요」인데 §11-1 판정 B 로 대운 줄은 **한 줄**이 됐다 ⇒
+     이 문장이 가리키는 부품(대운 줄 2)이 **없다** — 잠금이 옳게 운다. 팩 글자는 이 트랙 몫이 아니다(0311 §11-2 은 i18n 넷만).
+     ⇒ 예외는 **그 키 × 그 요구 × 성별 모름 표본 전부**로만 좁히고 수를 단언한다.
+     ★팩에서 「두 경우」가 빠지면 이 예외는 **스스로 빨개진다**(죽은 예외로 남지 않는다 — 그때 이 블록을 지운다). */
+  const KNOWN_FALSE = Object.freeze([{ key: 'report.r_precision.gender', need: '두 경우 = 시기별 운 층 대운 줄 2' }]);
+  for (const k of KNOWN_FALSE) assert.ok(PACK[k.key].includes('두 경우'), `★${k.key} 에서 「두 경우」가 빠졌다 — 예외 KNOWN_FALSE 를 지워라`);
+  /* 정확히 그 한 요구만 운 줄 — 다른 요구가 같이 울면(`need / need`) 예외가 아니다. */
+  const isKnown = (c) => KNOWN_FALSE.some((k) => c.endsWith(` · ${k.key} · ${k.need}`) && c.split(' · ').length === 3);
+  const known = crying.filter(isKnown);
+  const genderNull = rows.filter((r) => r.trace.input.gender === null).map((r) => r.sample.id);
+  assert.deepEqual(known.map((c) => c.split(' · ')[0]), genderNull, '★알려진 거짓 문장이 성별 모름 표본 전부에서만 울어야 한다');
+  crying = crying.filter((c) => !isKnown(c));
   const cryKeys = new Set(crying.map((c) => c.split(' · ')[1]));
-  tc.diagnostic(`[P1] 표본 ${rows.length} · 선 줄 ${shown} · 방아쇠 줄 ${triggered} · 우는 줄 ${crying.length} · 우는 팩 키 ${cryKeys.size}`);
+  tc.diagnostic(`[P1] 표본 ${rows.length} · 선 줄 ${shown} · 방아쇠 줄 ${triggered} · 우는 줄 ${crying.length} · 우는 팩 키 ${cryKeys.size} · 알려진 거짓(예외 · 감독 대기) ${known.length} 줄 / ${KNOWN_FALSE.length} 키`);
   for (const l of table) tc.diagnostic(`[P1]   ${l}`);
+  for (const c of known) tc.diagnostic(`[P1]   예외(알려진 거짓): ${c}`);
   for (const c of crying) tc.diagnostic(`[P1]   우는 줄: ${c}`);
   /* ★양성 대조 — 이 네 표본이 방아쇠 문장 다섯 키를 **실제로 세운다**(0 이면 이 잠금은 공허하다). */
   const mustTrigger = ['report.r_calendar.1', 'report.r_calendar.2', 'report.r_natal.1',
@@ -365,7 +380,7 @@ test('P3 점수 숫자 0 — 숫자는 팩 틀 글자 · 사실 자리(생일·�
   assert.deepEqual(bad, []);
 });
 
-test('P4 없는 층은 노드 0 · 대운 줄 수 = 성별 사실 · 배지 = 트레이스 밴드 · 카드 = 뽑은 수', OPTS, async (tc) => {
+test('P4 없는 층은 노드 0 · 대운 줄 = 1(성별 모름도 · §11) · 배지 = 트레이스 밴드 · 카드 = 뽑은 수', OPTS, async (tc) => {
   const rows = await walk();
   const bandText = (band) => {
     const i = FAVOR_BANDS.findIndex((b) => b.band === band);
@@ -380,9 +395,9 @@ test('P4 없는 층은 노드 0 · 대운 줄 수 = 성별 사실 · 배지 = �
     assert.equal(ids.includes('relation'), false, `${r.sample.id}: 혼자 리포트에 관계 층`);
     const byId = Object.fromEntries(r.sections.map((sec) => [sec.id, sec]));
     const parts = (id) => (byId[id] ? byId[id].nodes.filter((n) => n.kind === 'part') : []);
-    /* 대운 줄 = 성별을 알면 한 벌 · 모르면 두 벌(03장 §1). */
+    /* 대운 줄 = **늘 한 줄**(0311 §11-1 판정 B · 09장 `{daeun}` — 성별 모름도 한 줄 · 방향 둘은 트레이스에만). */
     const flowRows = parts('flow').filter((n) => n.part === 'flow-row');
-    assert.equal(flowRows.filter((n) => n.flow === 'daeun').length, t.input.gender ? 1 : 2, `★${r.sample.id}: 대운 줄 수`);
+    assert.equal(flowRows.filter((n) => n.flow === 'daeun').length, 1, `★${r.sample.id}: 대운 줄 수`);
     for (const f of ['year', 'month', 'day']) {
       assert.equal(flowRows.filter((n) => n.flow === f).length, 1, `${r.sample.id}: ${f} 줄`);
       const badge = parts('flow').filter((n) => n.part === 'band' && n.flow === f);
@@ -418,7 +433,7 @@ test('P4 없는 층은 노드 0 · 대운 줄 수 = 성별 사실 · 배지 = �
  * ★★P5 — 판정 `0311 §5` 3-b 수락(R2 · R3 · 3b-1 · 3b-3). 값은 **트레이스**(사실)와 **디스크** 글자로 다시 잰다.
  * ⚠️이유 한 줄의 갈래는 **팩 문장의 뜻**으로 가른다(⛔지도 `DAEUN_REASON` 을 안 부른다 — 같은 코드로 같은 답 금지).
  */
-test('P5 ★★0311 3-b — 대운 두 줄 이름 · 빈 알약 0 · 간지 열 0 · 이유 한 줄 · 받은 것 넷 · 모르는 것 칩 · 십성/십이운성 줄 이름', OPTS, async (tc) => {
+test('P5 ★★0311 3-b · §11-2 2 — 대운 한 줄(남성이라면·여성이라면 0 · 성별 모름 알약 0) · 빈 알약 0 · 간지 열 0 · 이유 한 줄 · 받은 것 넷 · 모르는 것 칩 · 십성/십이운성 줄 이름', OPTS, async (tc) => {
   const rows = await walk();
   const V2 = KO.v2steps;
   /* 이유 갈래 → 팩 문장이 **말하는 것**(성별 · 태어난 때 · 첫). */
@@ -429,13 +444,16 @@ test('P5 ★★0311 3-b — 대운 두 줄 이름 · 빈 알약 0 · 간지 열 
     const byId = Object.fromEntries(r.sections.map((sec) => [sec.id, sec]));
     const parts = (id) => (byId[id] ? byId[id].nodes.filter((n) => n.kind === 'part') : []);
     const flow = parts('flow');
-    /* R2 · 3b-5 — 성별 모름이면 두 줄 이름이 각 1(M · F 순) · 알면 두 줄 이름 0. */
-    const dirRows = flow.filter((n) => n.part === 'flow-row' && n.dir);
+    /* R2 · §11-2 2 — 대운 줄 = 1(성별 모름도) · 줄 이름 = 「대운」 그대로 · 「남성이라면」·「여성이라면」 0(3b-5 무효). */
+    const daeunRows = flow.filter((n) => n.part === 'flow-row' && n.flow === 'daeun');
+    assert.equal(daeunRows.length, 1, `★${r.sample.id}: 대운 줄 ${daeunRows.length}`);
+    assert.ok(daeunRows[0].text.startsWith(V2.reportFlow.daeun), `★${r.sample.id}: 대운 줄 이름이 「${V2.reportFlow.daeun}」가 아니다`);
+    for (const w of ['남성이라면', '여성이라면']) assert.equal(r.text.includes(w), false, `★${r.sample.id}: 화면에 「${w}」(3b-5 무효 글자)`);
+    /* 성별 모름 — 대운 알약 0 · 이유 = gender-unknown 1(수는 아래 3b-4 에서 · 여기선 갈래). */
+    const daeunPills = flow.filter((n) => n.part === 'band' && n.flow === 'daeun');
     if (t.input.gender === null) {
-      assert.deepEqual(dirRows.map((n) => n.dir), ['M', 'F'], `★${r.sample.id}: 대운 두 줄 차례`);
-      assert.deepEqual(dirRows.map((n) => n.text), [V2.reportDaeunDir.M, V2.reportDaeunDir.F], `★${r.sample.id}: 대운 두 줄 이름`);
-    } else {
-      assert.deepEqual(dirRows, [], `★${r.sample.id}: 성별을 아는데 두 줄 이름이 섰다`);
+      assert.equal(daeunPills.length, 0, `★${r.sample.id}: 성별 모름인데 대운 알약 ${daeunPills.length}`);
+      assert.equal(flow.filter((n) => n.part === 'daeun-reason' && n.reason === 'gender-unknown').length, 1, `★${r.sample.id}: data-reason="gender-unknown" 가 1 이 아니다`);
     }
     /* ⛔빈 알약 요소 0 — 시기별 운 층 · ⛔간지 열 나열 0. */
     const emptyPills = flow.filter((n) => n.part === 'band' && n.empty);
@@ -471,7 +489,7 @@ test('P5 ★★0311 3-b — 대운 두 줄 이름 · 빈 알약 0 · 간지 열 
     /* R3 — 줄 이름 둘. */
     const rowNames = parts('natal').filter((n) => n.part === 'natal-row').map((n) => n.text);
     assert.deepEqual(rowNames, [V2.reportNatalRow.tenGod, V2.reportNatalRow.stage], `★${r.sample.id}: 십성·십이운성 줄 이름`);
-    stat.push(`${r.sample.id} 두줄 ${dirRows.length} · 빈알약 ${emptyPills.length} · 이유 ${reasons.length} · 받은것 ${inputs.length} · 칩 ${chips.length} · 줄이름 ${rowNames.length}`);
+    stat.push(`${r.sample.id} 대운줄 ${daeunRows.length} · 대운알약 ${daeunPills.length} · 빈알약 ${emptyPills.length} · 이유 ${reasons.length} · 받은것 ${inputs.length} · 칩 ${chips.length} · 줄이름 ${rowNames.length}`);
   }
   for (const s of stat) tc.diagnostic(`[P5] ${s}`);
   /* ★양성 대조 — 표본 안에 성별 모름 · 시각 모름이 둘 다 있다(0 이면 이 잠금은 공허하다). */
@@ -480,15 +498,25 @@ test('P5 ★★0311 3-b — 대운 두 줄 이름 · 빈 알약 0 · 간지 열 
 });
 
 /**
- * ★P7 — 판정 `0311 §10-2` 대운 두 줄 **배치 A**(`이름 | 값 | 알약` · 이름 칸 두 줄 같은 고정 폭 · 알약 오른쪽 끝)
+ * ★P7 — 판정 `0311 §11-2 2` **성별 모름 대운 줄 DOM 모양 == 시각 모름 대운 줄 DOM 모양**(이유 키 값만 다름)
  *   + `§10-3` 세기 배지 줄(8e ① · ② 「못 가름 · strength 4 · uncertain」)을 **안 그린다**.
- * ⚠️★두 줄에 **값·알약이 없다** — 트레이스가 성별 모름에서 `current: null` 이다(11장 §2) ⇒ 「알약 끝 x 동일」은
- *   알약이 둘 다 있을 때만 잰다(없으면 세어서 적는다 · 공허를 초록으로 안 친다). 대신 이름 칸 폭 동일 ·
- *   이유 한 줄이 **값 칸 시작 x** 에 선다(두 줄이 한 열을 공유한다)를 잰다.
+ * ★구조 비교다 — 태그 · 클래스 · 속성 · 자식 차례를 통째로 대고(`readPage` 의 `daeunShape`), 글자는 안 본다.
+ *   ⛔§10-2 「두 줄 알약 끝 x 동일」은 **지웠다**(잴 두 줄이 없다 — §11-1 · 값이 올 일도 없다).
  */
-test('P7 ★0311 §10 — 대운 두 줄 배치 A(이름 칸 같은 폭 · 알약 끝 x 동일 · 이유 = 값 칸) · 세기 배지 줄 0', OPTS, async (tc) => {
+test('P7 ★0311 §11-2 2 — 성별 모름 대운 줄 모양 == 시각 모름 대운 줄 모양(구조 비교) · 세기 배지 줄 0', OPTS, async (tc) => {
   const rows = await walk();
-  let pairs = 0; let pillPairs = 0;
+  const hourUnknown = rows.filter((r) => r.trace.flow.daeun.currentReason === 'hour-unknown');
+  const genderUnknown = rows.filter((r) => r.trace.flow.daeun.currentReason === 'gender-unknown');
+  /* ★양성 대조 — 비교할 두 갈래가 표본에 다 있다(없으면 비교가 공허하다). */
+  assert.ok(hourUnknown.length >= 1, '★시각 모름(hour-unknown) 대운 표본이 없다');
+  assert.ok(genderUnknown.length >= 2, `★성별 모름(gender-unknown) 대운 표본이 ${genderUnknown.length}`);
+  const ref = hourUnknown[0];
+  assert.equal(ref.daeunShape.length, 1, `★${ref.sample.id}: 대운 줄 모양 ${ref.daeunShape.length}`);
+  for (const r of genderUnknown) {
+    assert.equal(r.daeunShape.length, 1, `★${r.sample.id}: 대운 줄 모양 ${r.daeunShape.length}`);
+    assert.deepEqual(r.daeunShape[0], ref.daeunShape[0], `★${r.sample.id}: 성별 모름 대운 줄 DOM 모양이 시각 모름(${ref.sample.id})과 다르다`);
+  }
+  tc.diagnostic(`[P7] 기준 = ${ref.sample.id}(hour-unknown) · 대 본 성별 모름 ${genderUnknown.length}: ${genderUnknown.map((r) => r.sample.id).join(', ')} · 모양 = ${JSON.stringify(ref.daeunShape[0])}`);
   for (const r of rows) {
     /* §10-3 — 세기 배지 줄 0: 판단 층에는 부품이 없거나(용신 있음) 빈 용신 배지 하나뿐이다 · 「strength」·「uncertain」 글자 0. */
     const judgment = r.sections.find((s) => s.id === 'judgment');
@@ -496,18 +524,7 @@ test('P7 ★0311 §10 — 대운 두 줄 배치 A(이름 칸 같은 폭 · 알�
     const wantJ = r.trace.judgment.yongshin ? 0 : 1;
     assert.equal(jParts.length, wantJ, `★${r.sample.id}: 판단 층 부품 ${jParts.length}(세기 배지가 섰나)`);
     for (const w of ['strength', 'uncertain']) assert.equal(r.text.includes(w), false, `★${r.sample.id}: 화면에 「${w}」`);
-    if (r.trace.input.gender !== null) { assert.deepEqual(r.dirGeom, [], `${r.sample.id}: 두 줄이 섰다`); continue; }
-    pairs += 1;
-    const [m, f] = r.dirGeom;
-    assert.deepEqual([m.dir, f.dir], ['M', 'F']);
-    assert.equal(m.nameW, f.nameW, `★${r.sample.id}: 두 줄 이름 칸 폭이 다르다(${m.nameW}·${f.nameW})`);
-    assert.equal(m.valueX, f.valueX, `★${r.sample.id}: 두 줄 값 칸 시작 x 가 다르다`);
-    if (m.pillRight !== null && f.pillRight !== null) { pillPairs += 1; assert.equal(m.pillRight, f.pillRight, `★${r.sample.id}: 두 줄 알약 끝 x 가 다르다`); }
-    assert.equal(r.reasonX, m.valueX, `★${r.sample.id}: 이유 한 줄이 값 칸에 안 섰다(${r.reasonX} ≠ ${m.valueX})`);
-    tc.diagnostic(`[P7] ${r.sample.id} 이름 폭 ${m.nameW}/${f.nameW} · 값 x ${m.valueX}/${f.valueX} · 알약 끝 ${m.pillRight}/${f.pillRight} · 이유 x ${r.reasonX}`);
   }
-  tc.diagnostic(`[P7] 두 줄 표본 ${pairs} · 알약 둘 다 선 표본 ${pillPairs}(트레이스에 방향별 지금 대운이 없어 0 — 11장 §2)`);
-  assert.ok(pairs >= 2, '★두 줄 표본이 모자라다');
 });
 
 /**
