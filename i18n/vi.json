@@ -114,6 +114,7 @@
     "toStep2": "[VI-TODO] Sang bước 2",
     "instrumentLabel": "[VI-TODO] Công cụ hôm nay",
     "stepCount": "[VI-TODO] Bước {n} / {total}",
+    "stepName": "[VI-TODO] Bước {n}",
     "actPendulum": "[VI-TODO] Cầm con lắc",
     "actCrystal": "[VI-TODO] Chạm vào quả cầu",
     "actAlmanac": "[VI-TODO] Mở ra",

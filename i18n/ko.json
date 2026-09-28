@@ -114,6 +114,7 @@
     "toStep2": "걸음 2로",
     "instrumentLabel": "오늘의 도구",
     "stepCount": "걸음 {n} / {total}",
+    "stepName": "걸음 {n}",
     "actPendulum": "추를 잡기",
     "actCrystal": "구를 만지기",
     "actAlmanac": "펼치기",

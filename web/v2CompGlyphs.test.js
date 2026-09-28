@@ -177,3 +177,22 @@ test('G8 ★★「오늘과 카드」 — i18n `v2steps.step4Signal` = 판정 03
   const vi = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')).v2steps;
   assert.ok(typeof vi.step4Signal === 'string' && vi.step4Signal.startsWith('[VI-TODO]'), '★vi 패리티(스텁)가 없다');
 });
+
+/* ── ★★걸음 요약 라벨 「걸음 n」(2026-09-28 · `0311 §5` 2-a · 컴프 `4a` 머리 · `4b` ④ 머리) ─────────────
+   대조군 = **컴프 파일**(4a·4b 블록의 칸 글자). ⚠️안 보는 것: 그 라벨이 **그 자리**에 섰는지(배선은 `web/v2TodayPairs.test.js`). */
+test('G9 ★★「걸음 n」 — i18n `v2steps.stepName` 을 조립한 글자가 컴프 4a(걸음 1)·4b(걸음 2) 칸에 있다', () => {
+  const src = readFileSync(COMP, 'utf8');
+  const block = (id) => {
+    const at = src.indexOf(`<div id="${id}"`);
+    assert.ok(at > 0, `★컴프에 ${id} 가 없다`);
+    const end = src.indexOf('<!--', at + 10);
+    return src.slice(at, end < 0 ? src.length : end);
+  };
+  assert.equal(typeof I18N.stepName, 'string', '★i18n `v2steps.stepName` 이 없다');
+  for (const [id, n] of [['4a', 1], ['4b', 2]]) {
+    const cell = I18N.stepName.replace('{n}', String(n));
+    assert.ok(block(id).includes('>' + cell + '<'), `★컴프 ${id} 에 「${cell}」 칸이 없다`);
+  }
+  const vi = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')).v2steps;
+  assert.ok(typeof vi.stepName === 'string' && vi.stepName.startsWith('[VI-TODO]'), '★vi 패리티(스텁)가 없다');
+});

@@ -66,6 +66,24 @@ export const INTERP_STEP2_BY_BAND = Object.freeze({
   hard: 'step.signal-interp.51',
 });
 
+/**
+ * ★★걸음 ① 풀이 — `{interp} · 오늘 ① · <strength>`(재료표) · strength 는 `judgment.strength.band`
+ * (09장 §2 46행 「오늘 ①4」 · 2026-09-28 · `0311 §5` 2-a). 컴프 `4a` 머리 요약 줄 「걸음 1 · {q1} · {interp}」 의 값이다.
+ * ⚠️앞 판에는 이 지도가 **없었다** — 걸음 ① 머리에 오행 한 글자(라벨 없음)를 세웠다(`0311 §2-1` T1).
+ */
+export const INTERP_STEP1_BY_STRENGTH = Object.freeze({
+  balanced: 'step.signal-interp.43',
+  strong: 'step.signal-interp.44',
+  uncertain: 'step.signal-interp.45',
+  weak: 'step.signal-interp.46',
+});
+
+/**
+ * ★만세력 시주가 빈 자리의 한 줄 — `{precisionNote} · birthTime`(재료표 · 09장 §2 44행 「時柱 없으면 빈 자리 + `{precisionNote}`」).
+ * 컴프 `4d` ③ 기둥 카드 아래 한 줄(2026-09-28 · `0311 §5` 2-e).
+ */
+export const PRECISION_BIRTHTIME = 'step.precisionNote-fillLater.1';
+
 /** 주사위 신호 — `{flow}` 는 **지지**(0~11)로 갈린다(재료표 「지지 0」…「지지 11」). */
 export const FLOW_BY_BRANCH = Object.freeze(
   Array.from({ length: 12 }, (_, i) => `step.flow.${i + 1}`),

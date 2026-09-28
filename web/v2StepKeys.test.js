@@ -96,3 +96,19 @@ test('K5 ★★걸음 ④ `{signal}`·`{interp}` × agree 3 — 재료표에서 
   assert.deepEqual(Object.keys(SIGNAL_STEP4_BY_AGREE).sort(), ['align', 'cross', 'open']);
   assert.deepEqual(Object.keys(INTERP_STEP4_BY_AGREE).sort(), ['align', 'cross', 'open']);
 });
+
+/* ★★걸음 ① 풀이 · 만세력 시주 빈 자리 한 줄(2026-09-28 · `0311 §5` 2-a · 2-e).
+   ⛔지도를 안 거치고 재료표 이름(「{interp} · 오늘 ① · <strength>」 · 「{precisionNote} · birthTime」)에서 다시 계산한다.
+   ★strength 갈래는 **재료표가 센 것**을 쓴다(지도의 키 목록으로 돌지 않는다 — 그러면 지도가 스스로를 잰다). */
+test('K6 ★★걸음 ① `{interp}` × strength · 만세력 `{precisionNote}` birthTime — 재료표에서 다시 계산한 키와 같다', async () => {
+  const { INTERP_STEP1_BY_STRENGTH, PRECISION_BIRTHTIME } = await import('./v2StepKeys.js');
+  const { find, rows } = fromMaterial();
+  const strengths = rows.filter((r) => r.slot === '{interp}' && r.name.includes('오늘 ① · '))
+    .map((r) => r.name.split(' · ').pop());
+  assert.equal(strengths.length, 4, `★재료표 오늘 ① {interp} 가 ${strengths.length} 갈래(09장 §2 「오늘 ①4」)`);
+  assert.deepEqual(Object.keys(INTERP_STEP1_BY_STRENGTH).sort(), [...strengths].sort(), '★걸음 ① 지도의 strength 집합이 재료표와 다르다');
+  for (const s of strengths) {
+    assert.equal(INTERP_STEP1_BY_STRENGTH[s], find('{interp}', `오늘 ① · ${s}`), `{interp} ① · ${s}`);
+  }
+  assert.equal(PRECISION_BIRTHTIME, find('{precisionNote}', 'birthTime'), '{precisionNote} · birthTime');
+});
