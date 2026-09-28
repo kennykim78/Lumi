@@ -277,8 +277,8 @@ test('F3 ★걸음 ③ 뽑기 전 — {q3} 문장과 「뽑기」가 보인다(�
   let checked = 0;
   for (const s of SAMPLES) {
     const got = seen.get(`${s.instrument}@${s.when}`) || {};
-    /* ★★주사위는 뽑기 전이 **걸음 ③ 화면**이다(2026-09-28 · 컴프 `8a` 굴린 뒤 = 「다음」 · `5a` ① = {q3}·뽑기). */
-    const pre = s.instrument === 'dice' ? got.pre3 : got.pre;
+    /* ★★뽑기 전은 네 도구 모두 **걸음 ③ 화면**이다(2026-09-28 · `0311 §5` 2-b — 앞 판은 주사위만 · 컴프 `8a` 「다음」 → 4b~4d ④). */
+    const pre = got.pre3;
     assert.ok(pre, `${s.instrument}: 뽑기 전 상태를 못 들었다`);
     assert.ok(pre.texts.includes(q3), `★${s.instrument}: 뽑기 전에 {q3} 가 안 보인다`);
     assert.ok(pre.buttons.includes(drawCta), `★${s.instrument}: 뽑기 전에 「${drawCta}」가 안 보인다`);

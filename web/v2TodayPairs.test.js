@@ -51,7 +51,7 @@ function slotValues(slot, names = null) {
   const keys = keysOf().filter((k) => k.startsWith('step.'));
   assert.equal(table.length, keys.length, '★재료표 ↔ 키 행 수가 다르다(자리 짝이 깨진다)');
   return table.map((r, i) => ({ slot: String(r.slot), name: String(r.name), key: keys[i] }))
-    .filter((r) => r.slot === slot && (!names || names.includes(r.name)))
+    .filter((r) => r.slot === slot && (!names || names.some((n) => r.name === n || r.name.endsWith(` · ${n}`))))
     .map((r) => pack[r.key]);
 }
 
@@ -137,6 +137,33 @@ function measureInPage({ labels, counts, groupHeads }) {
   return { bad, pairs, group, decoSkipped };
 }
 
+/**
+ * ★화면 사실 — 보이는 걸음 · 걸음 칸(찬 칸 / 전체) · 보이는 걸음 수 글자 · 「걸음 2」 요약 줄(라벨 · 값) · 보이는 버튼 ·
+ * 뽑은 카드의 방향 알약 글자(0311 §5 2-b · 2-c 수락).
+ * ⚠️걸음 칸은 `data-filled`(stepBar 의 계약)로 센다 — 색으로 세면 토큰이 바뀔 때 조용히 틀린다.
+ */
+function screenFacts({ stepName2, counts }) {
+  const vis = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const txt = (el) => (el.textContent || '').replace(/\s+/g, ' ').trim();
+  const steps = [...document.querySelectorAll('.v2-steps [data-step]')].filter(vis);
+  const step = steps[0] || null;
+  const bars = step ? [...step.querySelectorAll('*')].filter((e) => vis(e) && e.children.length === 4
+    && [...e.children].every((c) => !txt(c) && c.getBoundingClientRect().height <= 4)) : [];
+  const leaves = step ? [...step.querySelectorAll('*')].filter((e) => vis(e) && txt(e) && ![...e.children].some((c) => txt(c))) : [];
+  const summaries = leaves.filter((e) => txt(e) === stepName2).map((lab) => {
+    let n = lab.nextElementSibling; while (n && !vis(n)) n = n.nextElementSibling;
+    return { value: n ? txt(n) : null };
+  });
+  return {
+    visibleSteps: steps.map((s) => Number(s.getAttribute('data-step'))),
+    bar: bars.map((b) => ({ filled: [...b.children].filter((c) => c.getAttribute('data-filled') === '1').length, total: b.children.length })),
+    countTexts: leaves.map(txt).filter((s) => counts.includes(s)),
+    summaries,
+    buttons: [...document.querySelectorAll('.v2-steps button')].filter(vis).map(txt),
+    leaves: leaves.map(txt),
+  };
+}
+
 const STATES = Object.freeze({
   '1-step1': '①', '2-step2': '②', '3-step2-reaction': '②반응',
   '3p-step3-pre': '③전', '4-step3': '③후', '5-step4': '④',
@@ -158,7 +185,8 @@ function walk() {
         if (!STATES[name]) return;
         const inst = await page.locator('[data-instrument]').first().getAttribute('data-instrument');
         const got = await page.evaluate(measureInPage, { labels, counts, groupHeads });
-        seen.push({ instrument: inst, state: STATES[name], ...got });
+        const screen = await page.evaluate(screenFacts, { stepName2: ko.stepName.replace('{n}', '2'), counts });
+        seen.push({ instrument: inst, state: STATES[name], ...got, screen });
       },
     });
     return { SAMPLES, rows, seen };
@@ -184,6 +212,42 @@ test('L1 ★★라벨만 있고 값이 없다 0 · 라벨 없는 한 글자 0 ·
     + ` · 장식 제외(예외) ${seen.reduce((a, s) => a + s.decoSkipped, 0)}`);
   t.diagnostic(`우는 자리 ${bad.length}: ${JSON.stringify(bad)}`);
   assert.equal(tools.size, 4, '★도구 넷을 다 안 쟀다');
-  for (const st of ['①', '②', '②반응', '③후', '④']) assert.ok(states.has(st), `★걸음 상태 ${st} 를 안 쟀다`);
+  for (const st of ['①', '②', '②반응', '③전', '③후', '④']) assert.ok(states.has(st), `★걸음 상태 ${st} 를 안 쟀다`);
   assert.deepEqual(bad, [], `★라벨↔값 짝이 깨진 자리 ${bad.length}`);
+});
+
+/* ── ★★수락 2-b(`0311 §5` · T2 · §3 8-2) — 뽑기는 **따로 선 걸음 ③ 화면**에서만 · 네 도구 ─────────────
+   「뽑기」가 보이는 화면 = 걸음 ③ 하나 · 걸음 칸 3/4 · 보이는 걸음 수 글자 = 「걸음 3 / 4」 뿐 · 「걸음 2」 요약 줄 1(값 있음).
+   ② 반응 화면 = 버튼 「다음」 하나 · {q3}·「뽑기」 0. ⛔한 도구로 초록 금지 — 넷 다 잰다. */
+test('A2 ★★걸음 ③ 뽑기 전이 따로 선다 — 네 도구 · 걸음 표시 3 / 4 · 걸음 2 요약 줄 1 · ② 반응 뒤 「다음」', OPTS, async () => {
+  const { seen } = await walk();
+  const draw = ko.drawCta;
+  const count3 = ko.stepCount.replace('{n}', '3').replace('{total}', '4');
+  const q3 = slotValues('{q3}', ['today'])[0];
+  assert.equal(typeof q3, 'string', '재료표에서 {q3} · today 를 못 집었다');
+  const withDraw = seen.filter((s) => s.screen.buttons.includes(draw));
+  assert.deepEqual([...new Set(withDraw.map((s) => s.instrument))].sort(), ['almanac', 'crystal', 'dice', 'pendulum'],
+    '★「뽑기」가 선 화면을 네 도구에서 다 못 봤다');
+  for (const s of withDraw) {
+    const at = `${s.instrument} ${s.state}`;
+    assert.equal(s.state, '③전', `★${at}: 「뽑기」가 걸음 ③ 뽑기 전 밖에 섰다`);
+    assert.deepEqual(s.screen.visibleSteps, [3], `★${at}: 보이는 걸음이 ${s.screen.visibleSteps}`);
+    assert.deepEqual(s.screen.bar, [{ filled: 3, total: 4 }], `★${at}: 걸음 칸이 3/4 가 아니다 — ${JSON.stringify(s.screen.bar)}`);
+    assert.deepEqual(s.screen.countTexts, [count3], `★${at}: 보이는 걸음 수 글자가 「${count3}」 하나가 아니다`);
+    assert.equal(s.screen.summaries.length, 1, `★${at}: 걸음 2 요약 줄이 ${s.screen.summaries.length}`);
+    assert.ok(s.screen.summaries[0].value, `★${at}: 걸음 2 요약 줄 값이 비었다`);
+    assert.ok(s.screen.leaves.includes(q3), `★${at}: {q3} 가 안 보인다`);
+    assert.deepEqual(s.screen.buttons, [draw], `★${at}: 버튼이 「뽑기」 하나가 아니다`);
+  }
+  const react = seen.filter((s) => s.state === '②반응');
+  assert.equal(react.length, 4, '② 반응을 네 도구에서 다 못 봤다');
+  for (const s of react) {
+    assert.deepEqual(s.screen.buttons, [ko.next], `★${s.instrument} ② 반응: 버튼이 「${ko.next}」 하나가 아니다 — ${s.screen.buttons}`);
+    assert.equal(s.screen.leaves.includes(q3), false, `★${s.instrument} ② 반응: {q3} 가 ② 화면에 섰다`);
+    assert.deepEqual(s.screen.bar, [{ filled: 2, total: 4 }], `★${s.instrument} ② 반응: 걸음 칸이 2/4 가 아니다`);
+  }
+  /* 뽑은 뒤(③후) 요약 줄은 내려간다(5a ②). */
+  for (const s of seen.filter((x) => x.state === '③후')) {
+    assert.equal(s.screen.summaries.length, 0, `★${s.instrument} ③후: 걸음 2 요약 줄이 남았다`);
+  }
 });

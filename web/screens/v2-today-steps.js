@@ -389,9 +389,10 @@ export function renderV2TodaySteps(person, when) {
     s2.appendChild(line('t-h2 v2-step__q', texts.step2.q));
     /* ★★**도구 그림**(컴프 `4b-0`·`4c-0`·`4d-0` · 주사위는 `8a` 굴리기 전) — 질문 아래 · 버튼 위, 컴프 그대로의 자리다. */
     let shapeNow = toolShape(texts.instrument, 'idle');
-    /* ★★주사위만 반응 뒤 손이 「다음」이다(컴프 8a 굴린 뒤 · 2026-09-28) — {q3}·뽑기는 걸음 ③ 화면(5a ①)에 선다.
-       ⚠️다른 셋은 그대로 반응 자리에 {q3}·뽑기가 선다(컴프 4b~4d ④) — 도구마다 컴프가 다르게 그렸다. */
-    const isDice = texts.instrument === 'dice';
+    /* ★★**네 도구 모두 반응 뒤 손은 「다음」 하나다**(2026-09-28 · `0311 §5` 2-b · T2 · §3 8-2) — {q3}·뽑기는
+       걸음 ③ 화면(따로 선 뽑기 전)에 선다. ⚠️앞 판은 주사위만 그랬고(컴프 8a) 셋은 걸음 표시 2/4 인 채로
+       ② 화면에서 「뽑기」를 눌렀다(`0311 §2-1` T2). 넘김 손 = 8a 와 같은 부품(브리프 RC17-E `9a`).
+       ⛔반응 카드는 건드리지 않는다(`0311 §10-1` — 펜듈럼 정본 = 7c ③ 배지 경로) — 그 **아래**에 「다음」만 단다. */
     if (shapeNow) s2.appendChild(shapeNow);
 
     /* ★걸음 ② 행동 → 반응(0277 ■3 · 컴프 4b~4d 의 ②③). 글자는 컴프 · 값은 트레이스. */
@@ -482,14 +483,23 @@ export function renderV2TodaySteps(person, when) {
       }
       react.hidden = false;
       act.hidden = true;
-      if (isDice) {
-        to3.hidden = false;                             // ★컴프 8a 굴린 뒤 — 「다음」 하나
-      } else if (!cardsOpen) {
-        q3pre.hidden = false;                           // ★뽑기 전 상태 — {q3} 와 뽑기(컴프 4b ④)
+      to3.hidden = false;                               // ★네 도구 모두 — 반응 카드 아래 「다음」 하나(8a 부품)
+      /* ★★걸음 ③ 뽑기 전 화면의 **걸음 2 요약 줄**(컴프 4b~4d ④ 머리) — 값 = 도구 문장 · (신호) · 풀이 (+ 펜듈럼 배지).
+         조각은 컴프 그대로다: 4c ④ 「{instrument} · {revealed} · {interp}」 · 4d ④ 「{instrument} · {pillar_d} · {interp}」 ·
+         4b ④ 「{instrument} · {interp}」 + 배지. 주사위는 수정구와 같은 꼴(신호 = {flow}). */
+      const pieces = [texts.step2.instrument];
+      if (r.signal) pieces.push(r.signal);
+      if (r.pillarValues) pieces.push(r.pillarValues.day);
+      pieces.push(r.interp);
+      summaryVal.textContent = summaryText(pieces);
+      if (r.badge && !summaryBadged) {
+        const sb = line('v2-step__summary-badge', r.badge === 'yes' ? t('v2steps.badgeYes') : t('v2steps.badgeNo'));
+        sb.setAttribute('data-tilt', r.badge);
+        summaryHead.appendChild(sb);
+        summaryBadged = true;
       }
-      /* ⚠️복원 경로는 카드를 **먼저** 열고 이 손을 누른다 — 이미 뽑았으면 뽑기를 되살리지 않는다
-         (주사위는 뽑기가 걸음 ③ 화면 안이라 되살리면 카드 옆에 선다). */
-      if (!cardsOpen) draw.hidden = false;              // 걸음 ③ 으로 가는 문이 열린다(주사위는 걸음 ③ 화면 안)
+      /* ⚠️복원 경로는 카드를 **먼저** 열고 이 손을 누른다 — 이미 뽑았으면 뽑기를 되살리지 않는다. */
+      if (!cardsOpen) draw.hidden = false;              // 걸음 ③ 뽑기 전 화면의 문(화면은 「다음」이 연다)
       /* ★도구 결과(ⓑ)를 남긴다 — 10장 §1 「이미 정해진 판단을 **여는 방식**」 ·
          저장하는 이유는 **「같은 날 다시 열었을 때 같은 장면」 하나뿐**이다(§1 ★). */
       try { setScene('today', when, { tool: { id: texts.instrument, opened: true } }); } catch { /* 막혀도 선다 */ }
@@ -509,6 +519,12 @@ export function renderV2TodaySteps(person, when) {
       line('t-caption v2-step__label', t('v2steps.tarotLabel')),
       line('t-caption v2-step__count', stepCountText(3, 4)),
     ));
+    /* ★★**걸음 2 요약 줄**(2026-09-28 · `0311 §5` 2-b · 컴프 4b~4d ④) — 뽑기 전에만 선다(뽑으면 내려간다 · 5a ② 에 없다).
+       값은 걸음 ② 반응이 채운다(위 act). ⛔빈 채로 보이지 않는다 — ③ 은 반응 뒤 「다음」으로만 열린다. */
+    const summaryVal = line('t-caption v2-step__summary', '');
+    const summaryHead = headCard(line('t-caption v2-step__label', stepNameText(2)), summaryVal);
+    let summaryBadged = false;
+    s3.appendChild(summaryHead);
     /* ★{q3} — 컴프 5a 두 프레임 모두 머리 아래에 선다(09장 §3 배치: 걸음 ③ = {q3}). */
     s3.appendChild(line('t-h2 v2-step__q', texts.step3.q));
 
@@ -549,7 +565,7 @@ export function renderV2TodaySteps(person, when) {
       b.addEventListener('click', () => { showStep(to); });
       return b;
     };
-    const to3 = nextButton('v2-step__to3', 3);          // 주사위 ② → ③(컴프 8a 굴린 뒤)
+    const to3 = nextButton('v2-step__to3', 3);          // ② 반응 → ③ 뽑기 전(네 도구 · 컴프 8a 부품)
     const to4 = nextButton('v2-step__to4', 4);          // ③ 카드 연 뒤 → ④(컴프 8b)
 
     /* ★카드는 **사용자가 고른다**(액션 ⓐ). 뽑기 = 그 선택을 넣는 자리이고,
@@ -559,11 +575,7 @@ export function renderV2TodaySteps(person, when) {
     draw.className = 'btn btn--primary v2-step__draw';
     draw.hidden = true;
     draw.textContent = t('v2steps.drawCta');
-    /* ★★뽑기 전 상태의 {q3}(2026-09-28 · 0309 §3 2 ③ · 컴프 4b ④ 「다음」: {q3} · 뽑기).
-       ⚠️앞 판은 {q3} 가 화면 **어디에도 없었다** — 09장 §3 배치(걸음 ③ = {q3})를 어긴 결함이었다.
-       뽑기 버튼과 **함께** 열리고 함께 내려간다(같은 장면의 두 조각). */
-    const q3pre = line('t-h2 v2-step__q v2-step__q3', texts.step3.q);
-    q3pre.hidden = true;
+    /* ★★앞 판의 「② 반응 자리 {q3}」(q3pre)는 내렸다(2026-09-28 · `0311 §5` 2-b) — {q3} 는 걸음 ③ 화면 머리 아래 한 곳에만 선다. */
     /**
      * 걸음 ③·④ 를 채운다 — ★**뽑기에서도, 새로고침 복원에서도 같은 길**을 탄다.
      * ⛔두 벌로 그리면 「복원한 장면」과 「방금 그린 장면」이 조용히 갈린다.
@@ -623,7 +635,10 @@ export function renderV2TodaySteps(person, when) {
       }
       s4.appendChild(mini);
       draw.hidden = true;
-      q3pre.hidden = true;
+      /* ★뽑은 뒤 걸음 2 요약 줄은 내려간다(5a ② 에 없다) — 머리 알약은 「타로」 하나만 남는다.
+         ⚠️최소 DOM 판(`0278-walk`)의 대역에는 removeChild 가 없다 — 그 판은 숨김으로 같은 뜻을 든다. */
+      if (typeof s3.removeChild === 'function' && summaryHead.parentNode === s3) s3.removeChild(summaryHead);
+      else summaryHead.hidden = true;
     };
 
     draw.addEventListener('click', () => {
@@ -633,13 +648,8 @@ export function renderV2TodaySteps(person, when) {
       openCards(picks);
       showStep(3);                                      // ★걸음 ② 가 내려간다
     });
-    if (isDice) {
-      s2.appendChild(to3);                              // ★컴프 8a — 반응 카드 아래 「다음」
-      s3.appendChild(draw);                             // ★뽑기 전 = 걸음 ③ 화면(컴프 5a ① · 8d)
-    } else {
-      s2.appendChild(q3pre);
-      s2.appendChild(draw);
-    }
+    s2.appendChild(to3);                                // ★반응 카드 아래 「다음」(네 도구 · 8a 부품)
+    s3.appendChild(draw);                               // ★뽑기 전 = 걸음 ③ 화면(컴프 4b~4d ④ · 5a ①)
     body.appendChild(s3);
     body.appendChild(s4);
 
