@@ -55,12 +55,8 @@
    ⚠️앞 판은 조각이 **따로 선 형제**라 격자로 한 줄처럼 보이게 했고, 값이 알약 밖으로 나가
      「오늘의 도구」 뒤가 비고 알약이 두 동강으로 보였다(`0309 §2-4` 1·2).
    ⚠️`{instrument}` 는 팩이 **문장**을 넣는다 — 알약 안에서 줄을 바꿔 선다(컴프 슬롯은 짧게 그렸다 · 보고에 적는다).
-   ★걸음 ① 은 그대로 격자다(오행 칩 + 걸음 수 · 이번 회차 밖). */
-.v2-step--1 { display: grid; grid-template-columns: auto 1fr auto; gap: var(--v2-space-screen-gap); align-items: start; }
-.v2-step--1 > * { grid-column: 1 / -1; }       /* 기본은 한 줄 통째 */
-/* ★칩이 **가운데 빈 칸까지** 늘어난다(컴프의 `flex:1` 자리) — 안 늘리면 알약이 두 동강으로 보인다. */
-.v2-step--1 > .v2-step__el { grid-column: 1 / 3; grid-row: 2; }
-.v2-step--1 > .v2-step__count { grid-column: 3; grid-row: 2; justify-self: end; }
+   ★★걸음 ① 도 이제 **알약 한 덩어리**다(2026-09-28 · `0311 §5` 2-a · 컴프 `4a`) — 앞 판의 격자(오행 칩 + 걸음 수)는
+     두 조각 사이 **격자 틈**이 빈 흰 알약으로 보였다(T1). 격자 규칙은 내렸다(요약 줄 옷은 아래). */
 
 .v2-step__head {
   display: flex;
@@ -91,34 +87,49 @@
   line-height: var(--v2-text-body-s-line);
   color: var(--v2-ink-primary);
 }
-/* 걸음 ① 알약 — 두 조각이 **한 줄 한 바탕**으로 보이게(컴프 `space-bar`). */
-.v2-step--1 > .v2-step__el,
-.v2-step--1 > .v2-step__count {
-  align-self: stretch;
+/* ── ★★요약 줄 — 「걸음 n」 라벨 · 앞 걸음 요약 값(컴프 `4a` 머리 · `4b`~`4d` ④ 머리 · 2026-09-28 `0311 §5`) ──
+   표 `space-bar-summary`(13/15) · 사이 `gap-10` · 라벨 12/700 흐린 글자 · 값 12.5 한 줄 말줄임(컴프 그대로). */
+.v2-step__head:has(> .v2-step__summary) {
+  padding: var(--v2-space-bar-summary);
+  gap: var(--v2-gap-10);
+}
+.v2-step__head:has(> .v2-step__summary) > .v2-step__label {
+  font-size: var(--v2-text-label-size);
+  font-weight: var(--v2-text-label-weight);
+}
+.v2-step__summary {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--v2-text-summary-size);
+  color: var(--v2-ink-secondary);
+}
+
+/* ── ★★「오늘의 도구」 카드 — 컴프 `4a` 가운데(흰 바탕 · CTA 색 1.5 테두리 · 반경 20 · 가운데 정렬) ── */
+.v2-step__tool {
+  align-self: center;
+  max-width: 100%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  background: var(--v2-surface-sunken);
-  border: 1px solid var(--v2-line-subtle);
-  padding-block: 11px;
-  padding-inline: 0;
+  gap: var(--v2-gap-9);
+  background: var(--v2-surface-card);
+  border: 1.5px solid var(--v2-cta-bg);
+  border-radius: var(--v2-radius-cta);
+  padding: 14px 18px;                            /* 컴프 4a 도구 카드 값 — 표에 이름 없음(보고 0312 목록) */
+  margin-block: var(--v2-gap-16);                /* 컴프 4a 가운데 칸 위아래 16 */
 }
-.v2-step--1 > .v2-step__el {
-  border-radius: var(--v2-radius-bar) 0 0 var(--v2-radius-bar);
-  border-right: none;
-  padding-left: 14px;
+.v2-step__tool > .v2-step__label {
+  flex: none;
+  color: var(--v2-signal-label);
 }
-.v2-step--1 > .v2-step__count {
-  border-radius: 0 var(--v2-radius-bar) var(--v2-radius-bar) 0;
-  border-left: none;
-  padding-right: 14px;
-}
-/* ★오행 칩 — 컴프 `4a` 의 앰버 칩(알약 왼쪽 끝 안에 선다). */
-.v2-step__el { margin: 0; }
-.v2-step--1 > .v2-step__el {
-  font-size: var(--v2-text-badge-size);
-  font-weight: var(--v2-text-chip-weight);
-  color: var(--v2-accent-ink);
-  white-space: nowrap;
+.v2-step__tool > .v2-step__instrument {
+  min-width: 0;
+  font-size: var(--v2-text-body-size);
+  line-height: var(--v2-text-body-line);
 }
 
 /* ── ★부품 그림 — 컴프 `4b`·`4c`·`4d` 마크업 그대로 (`0305 §2` 2) ───────
@@ -357,11 +368,15 @@
   letter-spacing: var(--v2-text-question-s-tracking);
 }
 
+/* ★★{invite} 는 걸음 ① 의 **큰 글자**다(2026-09-28 · `0311 §5` 2-a · 컴프 `4a` = 질문 크기 26/600 · 위 6).
+   앞 판은 {q1} 이 큰 글자였고 {invite} 가 작은 설명이었다 — 4a 에서 {q1} 은 머리 요약 줄로 올라갔다. */
 .v2-step__invite {
-  margin: 0;
-  font-size: var(--v2-text-body-s-size);
-  line-height: var(--v2-text-body-s-line);
-  color: var(--v2-ink-tertiary);
+  margin: 6px 0 0;
+  font-size: var(--v2-text-question-l-size);
+  font-weight: var(--v2-text-question-l-weight);
+  line-height: var(--v2-text-question-l-line);
+  letter-spacing: var(--v2-text-question-l-tracking);
+  color: var(--v2-ink-primary);
 }
 
 /* ── 버튼(주 버튼 하나뿐) ───────────────────────────────────────── */
