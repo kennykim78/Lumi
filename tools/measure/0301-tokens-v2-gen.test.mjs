@@ -127,7 +127,9 @@ test('T7 ★뮤테이션 — 10d 한 행(space-board-result-solo)을 지운 사�
   assert.notEqual(cut, real, '고착 — 뮤테이션이 입력을 안 바꿨다');
   const read = (f) => (f === RC18F ? cut : readFileSync(incomingPath(f), 'utf8'));
   const b = build(readFileSync(CANON, 'utf8'), read);
-  assert.equal(b.rows.filter((r) => r.from === '10d').length, 6);
+  const from10d = (rows) => rows.filter((r) => r.from === '10d').length;
+  /* ★절대수가 아니라 **대조군 − 1** 로 문다(count-locks L4 — 훑은 결과의 절대수 잠금 금지 · 대조군은 진짜 판). */
+  assert.equal(from10d(b.rows), from10d(build().rows) - 1, '한 행을 지웠는데 이어 행이 하나 줄지 않았다');
   assert.deepEqual(b.out.filter((t) => t.from === '10d').map((t) => t.name).sort(),
     ['--v2-band-soft', '--v2-size-dot', '--v2-space-board-result']);
 });
