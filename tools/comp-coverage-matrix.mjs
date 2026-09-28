@@ -2050,6 +2050,12 @@ export const INCOMING_STATUS = Object.freeze({
   'RC16-D:8e': { status: '미대조', impl: 'web/screens/v2-report-sections.js', note: '리포트 층 머리(6a·6b·6c) — 코드가 `0309 §3` 3 에서 먼저 맞췄다 · 이 판과의 캡처 대조 0' },
   /* ★8f 미구현 → 착지(2026-09-28 · `0310` · 이행 커밋 3687167 · 잠금 `web/v2CoupleScoreLabel.test.js` S1~S3 · 절대수 시험 IN3). */
   'RC16-D:8f': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '궁합 `{score}` 틀 「나의 오늘」 + 알약 한 줄(C4 ④·5e 대체 · `0309 §8-1`) — 걸음 카드 밖 `.v2-step__score-row` · DOM 잠금 S1~S3 · 8f 의 네 칸 탭·진행 막대는 캡처 대조 축(보고)' },
+  /* ★★RC17-E(2026-09-28 · `0311 §12-4 5` 이식 대조 — **짓지 않고 댔다**). 넷 다 판이 오기 전에 코드가 먼저 섰고
+   *   DOM 시험이 문다 ⇒ 들어오자마자 `착지`. 대조 = 판 마크업에서 뽑은 사실(버튼 · 대운 줄 · 얼굴 줄) ↔ 잠금의 기대값. */
+  'RC17-E:9a': { status: '착지', impl: 'web/screens/v2-today-steps.js', note: '걸음 ② 반응 뒤 「다음」 하나(판 버튼 ["다음"] ↔ 잠금 `web/v2TodayPairs.test.js` A2 네 도구 버튼 [다음]) · 이행 ca544ac · ★머리 카드 「걸음 2 / 4」는 코드에 있고 판에 없다 = 8a 가 정본(`0311 §12-2` · 컴프 밖으로 세지 마라)' },
+  'RC17-E:9b': { status: '착지', impl: 'web/screens/v2-today-steps.js', note: '걸음 ③ 뽑은 뒤 「다음」 하나(판 버튼 ["다음"] ↔ 잠금 A3 뽑은 뒤 버튼 [다음]) · 이행 8420a23(③→④ 「다음」 무변경 유지)' },
+  'RC17-E:9c': { status: '착지', impl: 'web/screens/v2-report-sections.js', note: '대운 한 줄(성별 모름 · 시각 모름 두 틀 다 줄 이름 대운·세운·월운·일진 · 대운 뒤 {daeunReason} · 남성이라면/여성이라면 0) ↔ 잠금 `web/v2ReportParts.test.js` P5·P7 · 이행 64a0ce3(`0311 §11-2 1`)' },
+  'RC17-E:9d': { status: '착지', impl: 'web/screens/v2-board-lenses.js', note: '보드 얼굴 줄 n=3 [3] · n=4 [2,2](판 마크업 행 수) ↔ 잠금 `web/v2BoardDress.test.js` W1 결정표 · 이행 eff6cf0 `faceRows`' },
 });
 
 /**

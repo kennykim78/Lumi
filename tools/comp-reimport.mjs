@@ -640,7 +640,9 @@ if (isMain(import.meta.url)) {
         console.log(`  ${r.bytes === r.liveBytes ? '✔' : '⛔'} ${r.file} — 바이트 **${r.bytes.toLocaleString('en-US')}**`
           + ` / 라이브 ${Number(r.liveBytes).toLocaleString('en-US')} · etag \`${r.etag}\` · sha256 \`${r.sha.slice(0, 16)}…\``
           + `${r.boards ? ` · 판 **${r.boards.length}**(${r.boards.join('·')})` : ''}`
-          + `${r.copyRows !== undefined ? ` · 교정 줄 **${r.copyRows}**` : ''} · 정본 \`${r.canon}\` 의 부분`);
+          + `${r.copyRows !== undefined ? ` · 교정 줄 **${r.copyRows}**` : ''} · 정본 \`${r.canon}\` 의 부분`
+          + ` · 영수증 sha256 ${r.liveSha ? (r.liveSha === r.sha ? '대조 ✔' : '⛔다름') : '없음(안 댔다)'}`);
+        if (r.fetchedVia) console.log(`      받은 경로: ${r.fetchedVia}`);
       }
       // ★예외 목록 — **세고** 정본에 대 본다(서술형 줄은 「대조 불가」로 남는다 · 조용히 빼지 않는다).
       const ex = copyExceptions();

@@ -1,17 +1,33 @@
 {
   "project": "931f4ef6-e9e0-46d0-9b23-8d3294cd9707",
-  "at": "2026-09-28 (designer r3 list_files)",
-  "fetchedVia": "local-copy — 이 세션에 MCP 없음 · 바이트 = _workspace/design/RC16-D/out/(원격 serve 원문과 sha256 일치 · audit-r3 §3) · 크기·etag = audit-r3.txt §0 list_files 실측",
+  "at": "2026-09-28 (RC16-D = designer r3 list_files · RC17-E = designer r3 list_files after write)",
+  "fetchedVia": "local-copy 두 번 — 두 회차 다 이 세션에 MCP 없음. 파일별 경로는 files[].fetchedVia 가 든다",
   "files": [
     {
       "path": "incoming/RC16-D-today-steps.dc.html",
       "size": 72417,
-      "etag": "1790567911550401"
+      "etag": "1790567911550401",
+      "fetchedVia": "local-copy — 바이트 = _workspace/design/RC16-D/out/(원격 serve 원문과 sha256 일치 · audit-r3 §3) · 크기·etag = audit-r3.txt §0 list_files 실측"
     },
     {
       "path": "incoming/RC16-D-copy.dc.html",
       "size": 12089,
-      "etag": "1790567911550401"
+      "etag": "1790567911550401",
+      "fetchedVia": "local-copy — 바이트 = _workspace/design/RC16-D/out/(원격 serve 원문과 sha256 일치 · audit-r3 §3) · 크기·etag = audit-r3.txt §0 list_files 실측"
+    },
+    {
+      "path": "incoming/RC17-E-steps.dc.html",
+      "size": 26093,
+      "etag": "1790586460432787",
+      "sha256": "1ac8a2e420ebc12ea42d4cdfe4ec339543a5f26209932ff5aa9753ad5e329138",
+      "fetchedVia": "local-copy (0311 §12-4 1) — 바이트 = _workspace/design/RC17-E/out/RC17-E-steps.dc.html · 원격 serve 원문과 IDENTICAL(_workspace/design/RC17-E/verify-r3.raw.txt · sha256 같음) · 크기·etag = _workspace/design/RC17-E/list-after-write-r3.json"
+    },
+    {
+      "path": "incoming/RC17-E-copy.dc.html",
+      "size": 5904,
+      "etag": "1790585393510494",
+      "sha256": "722275444c842f5365c91c55e2c2c008600e105cc5884f34e0bed65a3480c908",
+      "fetchedVia": "local-copy (0311 §12-4 1) — 바이트 = _workspace/design/RC17-E/out/RC17-E-copy.dc.html · 원격 serve 원문과 IDENTICAL(_workspace/design/RC17-E/verify-r3.raw.txt · sha256 같음) · 크기·etag = _workspace/design/RC17-E/list-after-write-r3.json"
     }
   ]
 }

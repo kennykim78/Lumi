@@ -1320,12 +1320,16 @@ test('IN1 ★incoming 판 전수가 선언과 **양방향**으로 맞는다 — 
  *   ⚠️`착지` 는 「이 판을 코드가 옮겼고 **DOM 시험이 문다**」이다 — 캡처 대조(색·크기)는 별 축이다.
  *   2026-09-28 `0310` — `8f`(궁합 `{score}` 틀 「나의 오늘」)도 **미구현 → 착지**(이행 3687167 · 잠금
  *   `web/v2CoupleScoreLabel.test.js` S1~S3). 착지 2 → 3 · 미구현 1 → 0. */
-test('IN3 ★incoming 상태별 절대수 — 착지 3 · 미대조 2 · 비화면 1 · 미구현 0', { skip: INC_MISSING }, () => {
+/* ★2026-09-28 `0311 §12-4` — RC17-E 넷(9a·9b·9c·9d)이 들어오자마자 **착지**(코드가 먼저 섰고 DOM 시험이 문다 ·
+ *   이식 대조 = 판 마크업 사실 ↔ 잠금 기대값 · 새로 지을 것 0). 착지 3 → 7 · 판 6 → 10 · 미구현 0 그대로. */
+test('IN3 ★incoming 상태별 절대수 — 착지 7 · 미대조 2 · 비화면 1 · 미구현 0', { skip: INC_MISSING }, () => {
   const m = incomingMatrix();
-  const by = (s) => m.rows.filter((r) => r.status === s).map((r) => r.art).sort();
-  assert.deepEqual(by('착지'), ['8a', '8b', '8f'], '★착지 판이 8a·8b·8f 가 아니다');
-  assert.deepEqual(by('미대조'), ['8d', '8e']);
-  assert.deepEqual(by('비화면'), ['8c']);
+  const by = (s) => m.rows.filter((r) => r.status === s).map((r) => r.key).sort();
+  assert.equal(m.rows.length, 10, '★incoming 판 = RC16-D 6 + RC17-E 4');
+  assert.deepEqual(by('착지'), ['RC16-D:8a', 'RC16-D:8b', 'RC16-D:8f', 'RC17-E:9a', 'RC17-E:9b', 'RC17-E:9c', 'RC17-E:9d'],
+    '★착지 판이 8a·8b·8f + 9a~9d 가 아니다');
+  assert.deepEqual(by('미대조'), ['RC16-D:8d', 'RC16-D:8e']);
+  assert.deepEqual(by('비화면'), ['RC16-D:8c']);
   assert.deepEqual(by('미구현'), []);
   for (const r of m.rows.filter((x) => x.status === '착지')) {
     assert.ok(existsSync(join(ROOT, r.impl)), `${r.key} 착지인데 impl 이 없다`);
@@ -1333,6 +1337,11 @@ test('IN3 ★incoming 상태별 절대수 — 착지 3 · 미대조 2 · 비화�
   // 뮤테이션 — 착지 선언의 impl 을 비우면 운다(착지 = 경로가 선다).
   const bad = { ...INCOMING_STATUS, 'RC16-D:8a': { ...INCOMING_STATUS['RC16-D:8a'], impl: '' } };
   assert.ok(incomingMatrix(bad).fails.some((f) => f.includes('RC16-D:8a') && /impl/.test(f)));
+  // ★뮤테이션 — RC17-E 선언을 통째로 빼면 넷 다 「미등재」로 운다(새 판이 어느 표에도 없는 상태 = 이 축의 존재 이유).
+  const noE = Object.fromEntries(Object.entries(INCOMING_STATUS).filter(([k]) => !k.startsWith('RC17-E:')));
+  assert.notEqual(Object.keys(noE).length, Object.keys(INCOMING_STATUS).length, '고착 — 뮤테이션이 입력을 안 바꿨다');
+  assert.deepEqual(incomingMatrix(noE).fails.filter((f) => /미등재/.test(f)).map((f) => f.split(' ')[0]).sort(),
+    ['RC17-E:9a', 'RC17-E:9b', 'RC17-E:9c', 'RC17-E:9d']);
 });
 
 test('IN2 ★뮤테이션 — 선언 하나를 빼면 「미등재」 · 없는 판을 선언하면 「판 없음」', { skip: INC_MISSING }, () => {

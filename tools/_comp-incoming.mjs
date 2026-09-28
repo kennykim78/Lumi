@@ -36,6 +36,12 @@ export const INCOMING_KNOWN = Object.freeze([
     boards: Object.freeze(['8a', '8b', '8c', '8d', '8e', '8f']) }),
   Object.freeze({ file: 'RC16-D-copy.dc.html', req: 'RC16-D', role: 'copy', canon: 'live-Lumi-v2.dc.html',
     copyRows: 20 }),
+  /* ★RC17-E(2026-09-28 · 감독 수락 `0311 §12` · 반려 1회 · 가져오기 `§12-4 1`) — 9a 반응 뒤 「다음」 · 9b 뽑은 뒤 「다음」 ·
+   *   9c 대운 한 줄(성별 모름 · 시각 모름) · 9d 보드 얼굴 줄 n=3·4 · 교정 표 7행(`§12-3`). 절대수 = designer r3 `audit-r3.raw.txt`. */
+  Object.freeze({ file: 'RC17-E-steps.dc.html', req: 'RC17-E', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['9a', '9b', '9c', '9d']) }),
+  Object.freeze({ file: 'RC17-E-copy.dc.html', req: 'RC17-E', role: 'copy', canon: 'live-Lumi-v2.dc.html',
+    copyRows: 7 }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);
@@ -158,8 +164,12 @@ export function incomingAudit(root = ROOT) {
     const buf = readFileSync(p);
     const src = buf.toString('utf8');
     const row = { file: k.file, req: k.req, role: k.role, canon: k.canon,
-      bytes: buf.length, liveBytes: e.size, etag: e.etag, sha: sha(buf) };
+      bytes: buf.length, liveBytes: e.size, etag: e.etag, sha: sha(buf),
+      liveSha: e.sha256 || null, fetchedVia: e.fetchedVia || null };
     if (buf.length !== e.size) problems.push('`' + k.file + '` 바이트 ' + buf.length + ' ≠ 라이브 ' + e.size + ' — 조립이 틀렸다(쓰지 마라)');
+    /* ★영수증에 sha256 이 있으면 그것까지 댄다(RC17-E 부터 · 원격 serve 원문과 IDENTICAL 로 잰 값) —
+     *   크기만 같고 글자가 다른 조립을 크기 자는 못 본다. 영수증에 없으면 「안 댔다」로 남는다(`liveSha: null`). */
+    if (e.sha256 && e.sha256 !== row.sha) problems.push('`' + k.file + '` sha256 ' + row.sha.slice(0, 16) + '… ≠ 영수증 ' + String(e.sha256).slice(0, 16) + '… — 바이트가 다르다(쓰지 마라)');
     if (!src.startsWith('<!-- REQ:' + k.req + ' ')) problems.push('`' + k.file + '` 머리 주석이 `REQ:' + k.req + '` 가 아니다');
     if (k.role === 'boards') {
       const b = v2Boards(src);

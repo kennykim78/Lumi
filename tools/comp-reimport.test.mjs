@@ -422,26 +422,44 @@ test('R16-b ★뮤테이션 — 모르는 파일 · 바이트 어긋남 · 영�
     if (listing) writeFileSync(join(dir, inc.LISTING), JSON.stringify(listing), 'utf8');
     return root;
   };
+  /* ★2026-09-28(`0311 §12-4 2`) — 합성 뿌리는 **등재 전부**를 든다. 옛 판은 첫 두 파일(`[kb, kc]`)만 들어서
+   *   RC17-E 가 등재되자 대조군이 「라이브 목록에 없다」 넷으로 빨개졌다(등재가 늘면 대조군이 먼저 깨진다 — 옳게 운 것). */
   const [kb, kc] = inc.INCOMING_KNOWN;
-  const boards = '<!-- REQ:' + kb.req + ' x -->\n' + kb.boards.map((id) => '\n    <!-- ' + id + ' -->\n    <div id="' + id + '" data-screen-label="' + id + '"></div>').join('');
+  const boardsOf = (k) => '<!-- REQ:' + k.req + ' x -->\n' + k.boards.map((id) => '\n    <!-- ' + id + ' -->\n    <div id="' + id + '" data-screen-label="' + id + '"></div>').join('');
   const row = (i) => '<div data-artboard="a' + i + '" style="display:contents;"><div>a</div><div data-old="1">o' + i + '</div><div data-new="1">n' + i + '</div></div>';
-  const copy = '<!-- REQ:' + kc.req + ' x -->\n' + Array.from({ length: kc.copyRows }, (_, i) => row(i)).join('\n');
+  const copyOf = (k) => '<!-- REQ:' + k.req + ' x -->\n' + Array.from({ length: k.copyRows }, (_, i) => row(i)).join('\n');
   const size = (t) => Buffer.byteLength(t, 'utf8');
-  const listing = (b, c) => ({ files: [{ path: 'incoming/' + kb.file, size: b, etag: 'e' }, { path: 'incoming/' + kc.file, size: c, etag: 'e' }] });
+  const all = Object.fromEntries(inc.INCOMING_KNOWN.map((k) => [k.file, k.role === 'boards' ? boardsOf(k) : copyOf(k)]));
+  const boards = all[kb.file];
+  const listing = (files, bump = {}) => ({ files: Object.entries(files).map(([f, t]) => ({ path: 'incoming/' + f, size: size(t) + (bump[f] || 0), etag: 'e' })) });
   const roots = [];
   try {
-    const ok = mk({ [kb.file]: boards, [kc.file]: copy }, listing(size(boards), size(copy))); roots.push(ok);
+    assert.ok(inc.INCOMING_KNOWN.length >= 4, '등재 = RC16-D 둘 + RC17-E 둘 이상');
+    const ok = mk(all, listing(all)); roots.push(ok);
     assert.deepEqual(inc.incomingAudit(ok).problems, [], '대조군 — 맞는 합성 뿌리는 문제 0');
-    const stray = mk({ [kb.file]: boards, [kc.file]: copy, 'X-extra.dc.html': 'x' }, listing(size(boards), size(copy))); roots.push(stray);
+    // ★뮤테이션 — 등재된 파일 하나를 안 가져오면(RC17-E 두 파일 각각) 그 파일을 이름으로 문다.
+    for (const k of inc.INCOMING_KNOWN.filter((x) => x.req === 'RC17-E')) {
+      const less = { ...all }; delete less[k.file];
+      const r = mk(less, listing(all)); roots.push(r);
+      assert.ok(inc.incomingAudit(r).problems.some((p) => p.includes(k.file) && /안 가져왔다/.test(p)), k.file + ' 부재를 못 문다');
+    }
+    const stray = mk({ ...all, 'X-extra.dc.html': 'x' }, listing(all)); roots.push(stray);
     assert.throws(() => inc.incomingAudit(stray), /모르는 파일/);
-    const bad = mk({ [kb.file]: boards, [kc.file]: copy }, listing(size(boards) + 1, size(copy))); roots.push(bad);
+    const bad = mk(all, listing(all, { [kb.file]: 1 })); roots.push(bad);
     assert.ok(inc.incomingAudit(bad).problems.some((p) => /바이트/.test(p)), '바이트가 라이브와 다르면 문제로 낸다');
-    const noList = mk({ [kb.file]: boards, [kc.file]: copy }, null); roots.push(noList);
+    // ★뮤테이션 — 영수증 sha256 이 다르면(크기는 같다) 문다 · 영수증에 sha256 이 없으면 안 댄 것으로 남는다.
+    const shaL = listing(all); shaL.files[0].sha256 = '0'.repeat(64);
+    const badSha = mk(all, shaL); roots.push(badSha);
+    assert.ok(inc.incomingAudit(badSha).problems.some((p) => /sha256/.test(p)), 'sha256 이 영수증과 다르면 문제로 낸다');
+    assert.ok(inc.incomingAudit(ok).rows.every((r) => r.liveSha === null), '영수증에 sha256 이 없으면 liveSha = null(안 댔다)');
+    const noList = mk(all, null); roots.push(noList);
     assert.throws(() => inc.incomingAudit(noList), /_listing\.json/);
     const dropBoard = boards.split('<div id="8c" data-screen-label="8c"></div>').join('');
     assert.notEqual(dropBoard, boards, '고착 — 뮤테이션이 입력을 안 바꿨다');
-    const nb = mk({ [kb.file]: dropBoard, [kc.file]: copy }, listing(size(dropBoard), size(copy))); roots.push(nb);
+    const nbFiles = { ...all, [kb.file]: dropBoard };
+    const nb = mk(nbFiles, listing(nbFiles)); roots.push(nb);
     assert.ok(inc.incomingAudit(nb).problems.some((p) => /판 주석|등재/.test(p)), '판 하나가 빠지면 등재와 어긋난다');
+    const copy = all[kc.file];
     const broken = copy.replace('<div data-new="1">n3</div>', '');
     assert.notEqual(broken, copy);
     assert.throws(() => inc.parseCopyTable(broken), /신 0/);
