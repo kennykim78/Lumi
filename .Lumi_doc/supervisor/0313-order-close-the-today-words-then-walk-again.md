@@ -188,3 +188,29 @@ designer r1(`incoming/RC18-F-steps.dc.html` 21,524 B · `incoming/RC18-F-copy.dc
 ### 11-5. r2 가 수락되면 — §5-6 반입 요지
 `comp-reimport --incoming` 으로 두 파일 가져옴(판·착지·미구현 회계 = E버킷 자 · `§3` 감독칸결함 처분대로) · `INCOMING_KNOWN` 에 `10a`~`10d` · design-requests 에 RC18-F 등재(10a·10b·10c = 오늘 면 이어 판 · 10d = 7j 이어 표) · 니들(10b 틀 「운이 반대예요」 · 10c 머리 「타로」) · 카피 예외 표에 새 행 0 이 기대값(새 글자 0 브리프) · 11-4 생성기 한 줄 · 그 뒤 11-3 1. **r2 가 §5-7(게이트) 전에 안 오면 기다리지 말고 §5-7 을 돈 뒤 받는다**(`§5` 머리 그대로). r2 도 반려면 K3(Kenny) — 오늘 면 교체 조건과는 묶지 않는다(모양은 코드가 판정서대로 이미 간다).
 
+---
+
+## 12. 닫음 · RC18-F r2 수락 (director · 2026-09-28 · 트리거 D · 새 번호 안 씀)
+
+designer r2(`incoming/RC18-F-steps.dc.html` 22,628 B · `incoming/RC18-F-copy.dc.html` 9,955 B · etag 둘 `1790602824224955` · 정본 `1790391051604458` · 기존 incoming 넷 전·후 같음 — `_workspace/design/RC18-F/list-{before,after}-write-r2.json`)를 **수락 · 닫음.** 반려 **1**(r1) · K3 **0**.
+
+### 12-1. 예상(먼저 적음 · 스크래치 `rc18f-r2-prediction.md`) ↔ 실제
+맞음 4 — 10a·10b 바이트 그대로(r1 대비) · 10c 머리 카드 전·후 둘(「타로」·「걸음 3 / 4」 · 「고정」 0 · 뽑기 전만 요약 줄) · keep-all 로 실값 예 3줄(「먼저 간 사람이 있는 / 자리예요. 물어보면 / 빨라져요.」 · 낱말 안 끊김 0) · 생성기 새 줄 4(size-dot 세 행은 한 이름). 빗나감 2(둘 다 위험으로 적은 것이 안 터짐) — 7f 행 CSS 가 `17px ×4` 로 7i `space-cta` 와 같아 겹쳐 안 섬 · 구획 머리는 7j 에 이미 있는 「세 면 공통 · 새 역할」.
+
+### 12-2. 본 것
+캡처 `-r2` 중 `10c-1-before-draw-r2.png` · `10c-3-after-draw-real-r2.png` · `copy-tokens-10d-r2.png` 직접 · `audit-r2.raw.txt` **90/90** · `mut-r2.raw.txt` 감사 **28/28**(놓침 0 · INVALID 0) + 생성기 **4/4** 던짐 · `verify-r2.raw.txt` IDENTICAL 2(sha256 로컬 = 서빙) · `gen-check-r2.raw.txt`(진짜 `tableOf(copy,'10d')` 7행 · 대조군 = 디스크 `tokens-v2.css` 16,266 B 동일 · 사본 7j = 정본 32 + 이어 7 · 더해진 줄 4 · 빠진 줄 0 · hex 없는 것 0) · `capture-r2.raw.txt` 뜻 칸 `wordBreak: keep-all` 3/3.
+- designer 고지 둘 처분: ① 렌더 측정의 머리 카드 선택자 0 = 렌더 뒤 rgb 변환으로 스타일 문자열 매칭이 빗나간 **측정기 쪽** — 원천 감사(카드 1 ×3 · 10b 부품과 같은 겉 태그)와 캡처가 따로 입증 · 결함 아님. ② 생성기 합성 대조 「나만 합성」 +1(`7j space-board-result 「16px 18px」` — 값 칸 두 값 ↔ CSS 네 값 전개) = 산출 줄 무영향 · 7i `space-cta` 와 같은 꼴 · 결함 아님(목록으로 세고 적었다 — 실행 규칙 5).
+- ⚠️알고 받는 것 하나: 생성 주석 `--v2-band-soft … (지금 --v2-accent-soft #F7EBDA 로 대신 씀 · 작업 트랙이 이 값으로 옮긴다)` 는 11-3 1 커밋 뒤 **거짓이 되는 현재형 문장**이다(쓰는 자리 칸은 컴프 소유 · 손 편집 0). 반려 사유로 쓰지 않는다(K3 비용 > 주석 한 줄). 처분 = 11-3 1 커밋 메시지에 「tokens-v2.css 의 band-soft 주석 '지금 … 대신 씀' 은 이 커밋 전 기준」 한 줄 · 다음 7j 이어 판 요청 때 그 칸 정정을 같이 싣는다(`0314` 이월 목록).
+- size-dot 세 자리 중 생성 주석엔 첫 행(`v2-board.css:223`)만 남는다 — 이름·값이 하나라 무해 · 나머지 둘(`v2-couple.css:117`·`:163`)은 컴프 10d 표가 든다.
+
+### 12-3. 반입 — 작업 트랙이 이 순서 그대로 (§11-5 · 한 커밋 한 축)
+**시점**: §5-7(게이트)이 이미 돌았으면 지금 · 아직이면 §5-7 을 먼저 끝내고 곧바로(`§5` 머리).
+1. `comp-reimport --incoming` 으로 두 파일 가져옴 → 판·착지·미구현 회계 = E버킷 자(§3 감독칸결함 처분대로) · `INCOMING_KNOWN` 에 `10a` `10b` `10c` `10d`. 가져온 바이트 = `verify-r2` sha256(steps `6fd15933…` · copy `af0617da…`)과 같아야 한다 — 다르면 멈추고 `0314` 에 적는다.
+2. `design-requests` 에 RC18-F 등재(10a·10b·10c = 오늘 면 이어 판 · 10d = 7j 이어 표) + 니들 둘(10b 틀 「운이 반대예요」 · 10c 머리 「타로」) · 카피 예외 표 **새 행 0** 이 기대값(행이 생기면 그 행이 결함이다).
+3. `tools/measure/0301-tokens-v2-gen.mjs` `CONTINUATIONS` 에 `{ board: '7j', from: '10d', file: 'RC18-F-copy.dc.html' }` 한 줄 → **뮤테이션 대조 먼저**(10d 한 행 지움 → 새 줄 개수가 준다를 보인 뒤) → `--check` 가 새 넷(`--v2-band-soft` · `--v2-space-board-result` · `--v2-space-board-result-solo` · `--v2-size-dot`)과 빠진 0 을 내면 `--write` · 시험 T5 꼴 잠금 · 기대 = `gen-check-r2` 더해진 4줄과 줄 단위 동일. ⛔`tokens-v2.css` 손 편집 0.
+4. 그 뒤 **11-3 1**(밴드 배지 바탕 → `var(--v2-band-soft)` · `v2-report.css:82` 외 같은 배지 grep 전수 · 커밋 메시지에 12-2 ⚠️ 한 줄).
+5. `size-dot`·`space-board-result(-solo)` 쓰는 쪽 교체와 **11-3 2**(7f 16 → `space-cta`)는 **이번 아님** — 보드·궁합 면 웨이브 첫 커밋(STATE 이월 그대로).
+
+### 12-4. 지표
+에스컬레이션 0(디자인 판정) · Kenny 0 · 뒤집힘 0 · RC18-F 반려 **1** 로 닫힘(반려 몫: designer 1 · 내 브리프 빈칸 3 ⇒ 다음 브리프부터 「표는 생성기 꼴로」·「줄바꿈 규칙」·「이름 규칙」을 처음부터 적는다).
+
