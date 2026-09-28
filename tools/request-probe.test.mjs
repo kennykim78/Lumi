@@ -446,16 +446,21 @@ test('G4 ★항등 짝이 붙어 있다 — 두 수를 대조한다(단정하지
  *   `I1` = 지금 디스크 상태(★(a) 시점: 원천 **미반입** → 전부 「재임포트 대기」) ·
  *   `I2`~`I5` = 합성 원천으로 **뮤테이션 대조**(검사가 실제로 가르는지 · 가린 구 칸을 세는지). */
 
-test('I1 ★(a) 시점 — 원천 미반입이면 RC16-D 11건이 **반영이 아니라 재임포트 대기**다', { skip: MISSING }, () => {
+/* ★★(b) 에서 뒤집혔다(2026-09-28 · 0309 §9-4 (b)) — (a) 커밋의 I1 은 「원천 미반입 → 11 전부 재임포트 대기」를 잠갔다.
+ *   가져오기(`_comp-import/incoming/` + 영수증)로 **11/11 반영 · 대기 0** 이 됐다. 그 뒤집힘이 이 니들의 값이다. */
+test('I1 ★(b) 가져오기 뒤 — RC16-D 11건이 **전부 반영**이고 구 칸 가림을 센다', { skip: MISSING }, () => {
   const s = loadSource('RC16-D');
-  assert.equal(s.present, false, '(a) 시점엔 `_comp-import/incoming/` 이 비어 있어야 한다 — 가져오기는 (b) 다');
+  assert.equal(s.present, true, '(b) 뒤엔 `_comp-import/incoming/` 에 RC16-D 두 파일이 있어야 한다(추적 파일)');
   assert.equal(SRC_ROWS.length, 11, '등재 = 판 여섯(8a~8f) + 있음 둘 + 없음 셋(0309 §9-4 (a))');
   const rows = probe(readFileSync(P, 'utf8'), SRC_ROWS);
-  assert.equal(rows.filter((r) => r.met).length, 0, '★원천이 없는데 「반영」이 하나라도 뜨면 부재를 충족으로 읽은 것이다(표 ㉓)');
-  assert.ok(rows.every((r) => r.anchored === false && r.sourcePresent === false));
+  assert.deepEqual(rows.filter((r) => !r.met).map((r) => r.id), [], '★가져온 뒤 미반영이 남으면 도착본이 니들과 다르다');
+  assert.ok(rows.every((r) => r.anchored === true && r.sourcePresent === true));
   const kc = kindCounts(rows);
-  assert.equal(kc.재임포트대기, SRC_ROWS.length, '회신은 왔고 산출물은 로컬에 없다 — 우리 차례다(가져오기)');
+  assert.equal(kc.재임포트대기, 0);
   assert.equal(kc.무회신부채, 0);
+  // ★가린 구 칸 = 교정 표 줄 수(한 줄에 구 칸 하나) — 가린 수를 **세고** 그것이 표와 맞는지 본다.
+  assert.equal(s.masked, (readFileSync(join(ROOT, INCOMING_REL, INCOMING_SOURCES['RC16-D'].copy), 'utf8').match(/data-artboard="/g) || []).length);
+  console.log('   RC16-D 원천 — 반영 ' + rows.filter((r) => r.met).length + '/' + rows.length + ' · 구 칸 가림 ' + s.masked);
 });
 
 /** 합성 원천 — 임시 뿌리에 `incoming/` 두 파일을 쓴다(★문자열 잇기로 · 템플릿 리터럴 금지). */

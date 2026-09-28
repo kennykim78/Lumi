@@ -13,10 +13,15 @@
  *   **스타일**(이 회차가 기대하는 변화라 아예 안 본다) · 자리표시(`{slot}`)의 **뜻** ·
  *   바뀐 글자가 **바꿈표대로인지**(그 판정은 짝짓기까지 하고 사람이 읽는다).
  *
+ * ★2026-09-28(`0309 §9-4 (b)`) — **카피 교정 표를 예외 목록으로 읽는다**(`incoming/RC*-copy` · `_comp-incoming.mjs`).
+ *   구·신이 표와 같은 글자는 「표가 설명한다」 칸으로 옮겨 **따로 센다**(표의 서술형 줄은 글자로 안 맞아 안 옮겨진다).
+ *
  * 실행: node tools/measure/0301-comp-text-diff.mjs <옛.dc.html> <새.dc.html>
  */
 import { readFileSync } from 'node:fs';
 import { isMain } from '../_is-main.mjs';
+// ★카피 교정 예외(`incoming/RC*-copy`)는 잎 모듈 한 곳에서 읽는다(`0309 §9-4 (b)`).
+import { copyExceptions, splitByExceptions } from '../_comp-incoming.mjs';
 
 const die = (m) => { throw new Error(`0301-comp-text-diff: ${m}`); };
 
@@ -85,8 +90,18 @@ if (isMain(import.meta.url)) {
   let after = readFileSync(newPath, 'utf8');
   const wholeAfter = textNodes(after).length;
   for (const b of NEW_BOARDS) after = cutBoard(after, b.id).src;
-  const d = diff(textNodes(readFileSync(oldPath, 'utf8')), textNodes(after));
+  const d0 = diff(textNodes(readFileSync(oldPath, 'utf8')), textNodes(after));
+  /* ★★**카피 교정 예외**(2026-09-28 · `0309 §9-4 (b)`) — 코드가 문구를 바꿨고 정본을 못 다시 써서
+   *   `incoming/RC*-copy` 교정 표가 「구 → 신」을 든다. 사라진 글자가 **구**와 같거나 생긴 글자가 **신**과 같으면
+   *   그 줄은 **표가 설명한다** — ⛔지우지 않고 **따로 세어** 찍는다(예외는 세고 적는다). */
+  const ex = copyExceptions();
+  const sp = splitByExceptions(d0, ex.rows);
+  const d = { ...d0, gone: sp.gone, came: sp.came };
   const say = (k, v) => console.log(`${String(k).padEnd(26)} ${v}`);
+  say('카피 교정 예외(읽음)', `${ex.rows.length}(copy 파일 ${ex.files}${ex.missing.length ? ` · ⛔없음 ${ex.missing.join(', ')}` : ''})`);
+  say('  예외가 설명한 글자', `사라짐 ${sp.goneExcepted.length} · 생김 ${sp.cameExcepted.length}`);
+  for (const g of sp.goneExcepted) console.log(`   · − ${g.text.slice(0, 80)} (교정 표 구)`);
+  for (const c of sp.cameExcepted) console.log(`   · + ${c.text.slice(0, 80)} (교정 표 신)`);
   console.log('');
   say('새 판(등재·뺀다)', NEW_BOARDS.map((b) => b.id).join(' · '));
   say('  그 판의 글자', `${wholeAfter - d.afterN}`);

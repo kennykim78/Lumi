@@ -373,3 +373,99 @@ test('R13 ★백업 이름은 지금 교체하는 정본을 따른다 (0184 조�
     setCanon(null);
   }
 });
+
+/* ══ incoming/ 가져오기 (2026-09-28 · 0309 §9-4 (b)) ══════════════════════════════════
+ * ★designer 는 정본을 못 다시 써서 새 판을 라이브 `incoming/` 에 따로 쓴다. 로컬 자리 `_comp-import/incoming/`.
+ *   ① 그 파일들이 **정본의 「새 export」로 오인되지 않는다**(R15 — `0184` 사고의 incoming 판본) ·
+ *   ② 가져온 바이트가 **라이브 영수증**(크기·etag)과 같고 **모르는 파일이면 터진다**(R16 · 합성 뿌리 뮤테이션) ·
+ *   ③ copy 교정 표를 **예외 목록**으로 읽는다 — 수를 센다(R17). */
+
+const INC = join(IMPORT_DIR, 'incoming');
+const INC_MISSING = !existsSync(INC) && '`_comp-import/incoming/` 부재';
+
+test('R15 ★incoming 파일은 **새 export 가 아니다** — 디렉터리째 빼고 사유를 적는다', { skip: MISSING || INC_MISSING }, () => {
+  for (const canon of KNOWN_CANONS) {
+    try {
+      setCanon(canon);
+      const r = findNewExport();
+      assert.ok(!r.path || !normalize(r.path).startsWith(normalize(INC)), '★incoming 파일이 새 export 로 뽑히면 정본을 덮는다');
+      const s = r.skipped.find((x) => x.f === 'incoming/');
+      assert.ok(s, '★incoming 이 뺀 목록에 안 보이면 「없다」와 「걸러졌다」가 같아진다');
+      assert.match(s.why, /incoming/);
+      assert.doesNotMatch(s.why, /오래됐다/, '시계 때문에 빠진 것이면 파일을 다시 놓는 순간 뚫린다');
+    } finally { setCanon(null); }
+  }
+});
+
+test('R16 ★incoming 회계 — 라이브 영수증과 바이트 동일 · 판·교정 줄 절대수', { skip: INC_MISSING }, async () => {
+  const inc = await import('./_comp-incoming.mjs');
+  const a = inc.incomingAudit();
+  assert.deepEqual(a.problems, []);
+  assert.equal(a.rows.length, inc.INCOMING_KNOWN.length, '등재 파일 전부를 셌다');
+  for (const r of a.rows) assert.equal(r.bytes, r.liveBytes, r.file);
+  const boards = a.rows.filter((r) => r.role === 'boards').flatMap((r) => r.boards);
+  const copy = a.rows.filter((r) => r.role === 'copy').reduce((n, r) => n + r.copyRows, 0);
+  console.log('   incoming 파일 ' + a.rows.length + ' · 판 ' + boards.length + '(' + boards.join('·') + ') · 교정 줄 ' + copy);
+  assert.equal(boards.length, inc.INCOMING_KNOWN.flatMap((k) => k.boards || []).length);
+  assert.equal(copy, inc.INCOMING_KNOWN.reduce((n, k) => n + (k.copyRows || 0), 0));
+});
+
+test('R16-b ★뮤테이션 — 모르는 파일 · 바이트 어긋남 · 영수증 없음 · 교정 줄 모양 어긋남을 각각 잡는다', async () => {
+  const inc = await import('./_comp-incoming.mjs');
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const mk = (files, listing) => {
+    const root = mkdtempSync(join(tmpdir(), 'ci-incoming-'));
+    const dir = join(root, inc.INCOMING_REL);
+    mkdirSync(dir, { recursive: true });
+    for (const [f, t] of Object.entries(files)) writeFileSync(join(dir, f), t, 'utf8');
+    if (listing) writeFileSync(join(dir, inc.LISTING), JSON.stringify(listing), 'utf8');
+    return root;
+  };
+  const [kb, kc] = inc.INCOMING_KNOWN;
+  const boards = '<!-- REQ:' + kb.req + ' x -->\n' + kb.boards.map((id) => '\n    <!-- ' + id + ' -->\n    <div id="' + id + '" data-screen-label="' + id + '"></div>').join('');
+  const row = (i) => '<div data-artboard="a' + i + '" style="display:contents;"><div>a</div><div data-old="1">o' + i + '</div><div data-new="1">n' + i + '</div></div>';
+  const copy = '<!-- REQ:' + kc.req + ' x -->\n' + Array.from({ length: kc.copyRows }, (_, i) => row(i)).join('\n');
+  const size = (t) => Buffer.byteLength(t, 'utf8');
+  const listing = (b, c) => ({ files: [{ path: 'incoming/' + kb.file, size: b, etag: 'e' }, { path: 'incoming/' + kc.file, size: c, etag: 'e' }] });
+  const roots = [];
+  try {
+    const ok = mk({ [kb.file]: boards, [kc.file]: copy }, listing(size(boards), size(copy))); roots.push(ok);
+    assert.deepEqual(inc.incomingAudit(ok).problems, [], '대조군 — 맞는 합성 뿌리는 문제 0');
+    const stray = mk({ [kb.file]: boards, [kc.file]: copy, 'X-extra.dc.html': 'x' }, listing(size(boards), size(copy))); roots.push(stray);
+    assert.throws(() => inc.incomingAudit(stray), /모르는 파일/);
+    const bad = mk({ [kb.file]: boards, [kc.file]: copy }, listing(size(boards) + 1, size(copy))); roots.push(bad);
+    assert.ok(inc.incomingAudit(bad).problems.some((p) => /바이트/.test(p)), '바이트가 라이브와 다르면 문제로 낸다');
+    const noList = mk({ [kb.file]: boards, [kc.file]: copy }, null); roots.push(noList);
+    assert.throws(() => inc.incomingAudit(noList), /_listing\.json/);
+    const dropBoard = boards.split('<div id="8c" data-screen-label="8c"></div>').join('');
+    assert.notEqual(dropBoard, boards, '고착 — 뮤테이션이 입력을 안 바꿨다');
+    const nb = mk({ [kb.file]: dropBoard, [kc.file]: copy }, listing(size(dropBoard), size(copy))); roots.push(nb);
+    assert.ok(inc.incomingAudit(nb).problems.some((p) => /판 주석|등재/.test(p)), '판 하나가 빠지면 등재와 어긋난다');
+    const broken = copy.replace('<div data-new="1">n3</div>', '');
+    assert.notEqual(broken, copy);
+    assert.throws(() => inc.parseCopyTable(broken), /신 0/);
+  } finally { for (const r of roots) rmSync(r, { recursive: true, force: true }); }
+});
+
+test('R17 ★copy 교정 표 = 카피 비교의 **예외 목록** — 수를 세고 정본에 대 본다', { skip: MISSING || INC_MISSING }, async () => {
+  const inc = await import('./_comp-incoming.mjs');
+  const ex = inc.copyExceptions();
+  assert.deepEqual(ex.missing, []);
+  const declared = inc.INCOMING_KNOWN.reduce((n, k) => n + (k.copyRows || 0), 0);
+  assert.equal(ex.rows.length, declared, '★예외 수 = 등재한 교정 줄 수');
+  const v2 = readFileSync(join(IMPORT_DIR, 'live-Lumi-v2.dc.html'), 'utf8');
+  const st = inc.exceptionStatus(v2, ex.rows);
+  const by = (s) => st.filter((r) => r.state === s).length;
+  console.log('   예외 ' + st.length + ' — 구 유지 ' + by('구 유지') + ' · 신 도착 ' + by('신 도착') + ' · 대조 불가 ' + by('대조 불가'));
+  assert.equal(by('구 유지') + by('신 도착') + by('대조 불가'), st.length, '세 통의 합이 전체다');
+  assert.ok(by('구 유지') > 0, '★정본이 아직 옛 글자를 들고 있는 줄이 0 이면 예외가 일할 자리가 없다(표를 잘못 읽었다)');
+  // 카피 비교 가르기 — 구·신이 사라지고 생긴 것은 예외 통으로 옮겨진다(지우지 않고 센다).
+  const r0 = ex.rows[2];
+  const d = { gone: [{ text: r0.old, n: 1 }, { text: '무관한 글자', n: 1 }], came: [{ text: r0.neu, n: 1 }] };
+  const sp = inc.splitByExceptions(d, ex.rows);
+  assert.deepEqual(sp.gone.map((g) => g.text), ['무관한 글자']);
+  // ★통마다 문다(상수 ⑨ · `0257-sum-locks`) — 합 하나로 닫으면 구·신이 뒤바뀌어도 초록이다.
+  assert.deepEqual(sp.goneExcepted.map((g) => g.text), [r0.old], '사라진 쪽 예외 = 그 줄의 구');
+  assert.deepEqual(sp.cameExcepted.map((c) => c.text), [r0.neu], '생긴 쪽 예외 = 그 줄의 신');
+});

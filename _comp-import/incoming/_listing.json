@@ -1,0 +1,17 @@
+{
+  "project": "931f4ef6-e9e0-46d0-9b23-8d3294cd9707",
+  "at": "2026-09-28 (designer r3 list_files)",
+  "fetchedVia": "local-copy — 이 세션에 MCP 없음 · 바이트 = _workspace/design/RC16-D/out/(원격 serve 원문과 sha256 일치 · audit-r3 §3) · 크기·etag = audit-r3.txt §0 list_files 실측",
+  "files": [
+    {
+      "path": "incoming/RC16-D-today-steps.dc.html",
+      "size": 72417,
+      "etag": "1790567911550401"
+    },
+    {
+      "path": "incoming/RC16-D-copy.dc.html",
+      "size": 12089,
+      "etag": "1790567911550401"
+    }
+  ]
+}

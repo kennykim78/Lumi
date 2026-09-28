@@ -28,7 +28,7 @@ import { coverage as blockCoverage, summarize as blockSummarize, NORMALIZED_EXAC
 // ★분모는 **정본에서 센다** — 아트보드 총수를 손으로 적으면 그 숫자가 또 하나의 사본이 된다(`0080`).
 import { artboardIds as allArtboardIds } from "../../../tools/comp-mirror-diff.mjs";
 import { BLOCKS as COMP_BLOCKS, appliesTo as compApplies } from "../../../tools/comp-block-manifest.mjs";
-import { matrix as compMatrix, counts as compCounts, reviewCounts as compReviewCounts, conflictCounts as compConflictCounts, closeWhenAudit as compCloseWhen, COUNT_KEYS as COV_COUNT_KEYS, REVIEWS as COV_REVIEW_KEYS } from "../../../tools/comp-coverage-matrix.mjs";
+import { matrix as compMatrix, counts as compCounts, reviewCounts as compReviewCounts, conflictCounts as compConflictCounts, closeWhenAudit as compCloseWhen, COUNT_KEYS as COV_COUNT_KEYS, REVIEWS as COV_REVIEW_KEYS, incomingMatrix as compIncomingMatrix } from "../../../tools/comp-coverage-matrix.mjs";
 import { surfaceMap as reasonSurfaceMap, report as reasonReport, KNOWN_UNREACHABLE as REASON_KNOWN_UNREACHABLE } from "../../../tools/reason-reach.mjs";
 import { REASON_SOURCES } from "../../../web/reasonSource.js";
 import { inventory as checkInventory, REQUIRES_BLINDSPOT, UNDECLARED_MAX, FLIPPED_MAX } from "../../../tools/check-inventory.mjs";
@@ -454,6 +454,11 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       const days = oldest ? Math.round((Date.parse("2026-08-07") - Date.parse(oldest)) / 86400000) : 0;
       covLine += ` · E버킷 도착 ${Object.entries(byDate).sort().map(([d, n]) => `${d} ${n}`).join(" / ")}`
         + `(최고령 **${days}일**)`;
+      // ★incoming 축(0309 §9-4 (b)) — 정본 밖 도착분. 정본 순회에 원리적으로 안 걸려서 **따로 센다**.
+      const im = compIncomingMatrix();
+      covLine += ` · **incoming 판 ${im.rows.length}**(${[...new Set(im.rows.map((r) => r.status))]
+        .map((s) => `${s} ${im.rows.filter((r) => r.status === s).length}`).join(" · ") || "없음"})`;
+      covFails.push(...im.fails);
     } catch (e) { covFails = [`커버리지 매트릭스 확인 불가: ${e.message}`]; covLine = e.message; }
     /* ★★꼬리표를 **수 옆에** 붙인다(지시 `0134` 조건 1) — 「구현됨 34」가 **세 회차 연속** 오인용된
      *   바로 그 수다(`0095`·`0097`·`0098`). 등재(`MEASURE_LABELS`)에서 **읽어서** 쓴다(사본 0). */

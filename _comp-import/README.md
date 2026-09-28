@@ -49,6 +49,22 @@ v2 를 볼 때는 **`--canon` 을 준다**: `node tools/comp-reimport.mjs --cano
 ★**새 정본은 커밋해야 감시된다** — `comp snapshot` 은 HEAD blob 과 작업 트리를 대조하므로,
 추적 안 되는 정본은 **원리적으로 못 본다**(비교할 상대가 없다).
 
+## ★`incoming/` — 정본 **밖**으로 온 판 (2026-09-28 · 지시 `0309 §9-4 (b)`)
+
+designer 는 정본(`Lumi v2 구조.dc.html`)을 **다시 못 쓴다**(256 KiB 캡) → 새 판은 라이브 `incoming/<REQ>-*.dc.html` 로 따로 온다.
+**병합 전까지는 정본 ①의 일부**다(`lumi-design-studio` §수락 뒤). 로컬 자리는 `_comp-import/incoming/`(✅ 추적).
+
+| 무엇 | 어디 |
+|---|---|
+| 등재표(모르는 파일이면 터진다) | `tools/_comp-incoming.mjs` `INCOMING_KNOWN` |
+| 라이브 영수증(크기·etag) | `incoming/_listing.json` — `list_files` 결과를 받은 쪽이 적는다 |
+| 가져오기 회계 | `node tools/comp-reimport.mjs --incoming` |
+| 읽는 자 | `request-probe`(니들 원천) · `comp-coverage-matrix`(incoming 축) · `measure/0301-tokens-v2-gen`(7i 이어 `8c`) · `measure/0301-comp-text-diff`(카피 예외) |
+
+⚠️`incoming/` 은 정본의 「새 export」가 **아니다** — `findNewExport` 가 디렉터리째 빼고 사유를 적는다(`comp-reimport.test` R15).
+첫 실물 **RC16-D**(2026-09-28): `RC16-D-today-steps.dc.html` 72,417 B(판 8a~8f) · `RC16-D-copy.dc.html` 12,089 B(교정 표 20) · etag `1790567911550401`.
+⚠️그 회차의 바이트는 **로컬 동일본**(`_workspace/design/RC16-D/out/` · 원격 serve 원문과 sha256 일치)에서 왔다 — 가져온 에이전트에게 MCP 가 없었다(영수증 `fetchedVia` 에 적혀 있다).
+
 ## 나머지 파일
 
 `*-backup.dc.html`(교체 이력) · `incoming-*.dc.html`(도착분) · `prev-live-baseline.dc.html`(옛 기준) ·

@@ -31,6 +31,10 @@
  * ⚠️**안 보는 것**: 역할 이름이 **맞는 이름인지**(디자인 자리) · 그 토큰을 **어디에 쓸지**(⑤의 일) ·
  *   합성 값의 CSS 꼴(사람이 정한다) · `7j`(궁합·보드·리포트)는 **이 회차 밖 면**이라 만들되 쓰지 않는다.
  *
+ * ★★**2026-09-28 — 7i 가 `incoming/` 으로 이어진다**(`0309 §9-4 (b)` · 아래 `CONTINUATIONS`). 정본 7i 73 + 이어 `8c` 4 = **77**.
+ *   ⚠️그 넷을 `tokens-v2.css` 에 쓰는 것은 **이 회차가 아니다**(`--write` = `0309 §9-4 (c)` 이식) — 그때까지 `--check` 는
+ *   「디스크와 다르다」를 낸다(그 차이 = 이어 행 넷의 토큰 · ⛔손으로 맞추지 않는다).
+ *
  * 실행: node tools/measure/0301-tokens-v2-gen.mjs [--write]
  *   ⛔기본은 **검사**다(`0259 §6-b`).
  */
@@ -38,6 +42,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { isMain } from '../_is-main.mjs';
+import { incomingPath } from '../_comp-incoming.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const COMP = join(ROOT, '_comp-import/live-Lumi-v2.dc.html');
@@ -230,8 +235,45 @@ export function hexAudit(rows, src) {
   return { checked, missing };
 }
 
-export function build(src = readFileSync(COMP, 'utf8')) {
-  const rows = BOARDS.flatMap((b) => tableOf(src, b.id));
+/**
+ * ★★**이어 판** — 정본 표가 `incoming/` 으로 이어진다(2026-09-28 · `0309 §9-1` 기준 4 · `§9-4 (b)`).
+ *   designer 는 정본을 못 다시 써서(256 KiB) 7i 의 새 행 넷을 **`8c`**(`incoming/RC16-D-today-steps.dc.html`)로 그렸다.
+ *   ⇒ `8c` 는 **새 표가 아니라 7i 의 이어**다: 행의 `board` 는 `7i` · 출처는 `from` 에 남긴다.
+ * ⛔**모르면 던진다** — 이어 판 파일이 없거나 · 격자를 못 찾거나(r2 판 = 구획 셀 0 · 감독 실측) ·
+ *   **7i 에 없는 구획**이 오면(구획은 「7i 에 이미 있는 이름」이어야 한다 · `0309 §9-3` 3) 조용히 끝에 붙이지 않는다.
+ */
+export const CONTINUATIONS = Object.freeze([
+  Object.freeze({ board: '7i', from: '8c', file: 'RC16-D-today-steps.dc.html' }),
+]);
+
+const readIncoming = (file) => (existsSync(incomingPath(file)) ? readFileSync(incomingPath(file), 'utf8') : null);
+
+/**
+ * 표 전부 — 정본 판 + 이어 판. 이어 행은 **자기 구획의 마지막 행 뒤**에 끼운다(구획 머리가 두 번 서지 않게).
+ * @param {(file:string)=>string|null} read 이어 판 원문(시험이 뮤테이션 사본을 넣는다)
+ */
+export function withContinuations(src, read = readIncoming) {
+  const out = [];
+  for (const b of BOARDS) {
+    const rows = tableOf(src, b.id);
+    for (const c of CONTINUATIONS.filter((x) => x.board === b.id)) {
+      const inc = read(c.file);
+      if (inc == null) die(`이어 판 \`${c.from}\` 의 파일이 없다 — \`_comp-import/incoming/${c.file}\`(가져오기: \`comp-reimport --incoming\`)`);
+      const secs = new Set(rows.map((r) => r.section));
+      for (const r of tableOf(inc, c.from)) {
+        if (!secs.has(r.section)) die(`이어 판 \`${c.from}\` 의 구획 「${r.section}」 은 ${b.id} 에 없는 구획이다 — 새 구획은 정본에서만 선다`);
+        let at = -1;
+        rows.forEach((x, i) => { if (x.section === r.section) at = i; });
+        rows.splice(at + 1, 0, { ...r, board: b.id, from: c.from });
+      }
+    }
+    out.push(...rows);
+  }
+  return out;
+}
+
+export function build(src = readFileSync(COMP, 'utf8'), read = readIncoming) {
+  const rows = withContinuations(src, read);
   const seen = new Map();
   const out = [];
   const component = [];
@@ -269,7 +311,9 @@ export function build(src = readFileSync(COMP, 'utf8')) {
     onlyTheirs: theirs.filter((r) => !mineSet.has(key(r))),
     onlyMine: mine.filter((r) => !theirsSet.has(key(r))),
   };
-  return { rows, out, component, conditional, empty, diff, audit: hexAudit(rows, src) };
+  /* ★hex 대조는 **정본 + 이어 판**에서 — 이어 행의 값은 이어 판에 적혀 있다. */
+  const incText = CONTINUATIONS.map((c) => read(c.file) || '').join('\n');
+  return { rows, out, component, conditional, empty, diff, audit: hexAudit(rows, src + '\n' + incText) };
 }
 
 const GENERATED = '이 파일은 `tools/measure/0301-tokens-v2-gen.mjs` 가 컴프 `7i`·`7j` 표에서 만든 **생성물**입니다'
@@ -313,6 +357,12 @@ if (isMain(import.meta.url)) {
   const say = (k, v) => console.log(`${String(k).padEnd(28)} ${v}`);
   console.log('');
   say('표 행(7i + 7j)', b.rows.length);
+  /* ★이어 판 절대수 — 정본 몫과 이어 몫을 **갈라** 찍는다(합만 찍으면 어디서 늘었는지 안 보인다). */
+  for (const c of CONTINUATIONS) {
+    const all = b.rows.filter((r) => r.board === c.board);
+    const cont = all.filter((r) => r.from === c.from).length;
+    say(`  ${c.board} = 정본 + 이어 ${c.from}`, `${all.length - cont} + ${cont} = ${all.length}  (\`incoming/${c.file}\`)`);
+  }
   say('★만든 토큰', b.out.length);
   say('  갈래', `선언 그대로 ${b.out.filter((t) => t.kind === '선언').length} · 글자 묶음 편 것 ${b.out.filter((t) => t.kind === '묶음').length}`);
   say('⛔토큰으로 안 편 줄', `컴포넌트 ${b.component.length} · 조건부 ${b.conditional.length} · 선언 없음 ${b.empty.length}`);

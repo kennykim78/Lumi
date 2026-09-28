@@ -20,7 +20,7 @@ import {
   WAVE_CONFLICTS, WAVE_CONFLICTS_RESOLVED, WAVE_DECL_GAPS, WAVE_RATIONALE_UNKNOWN, WAVE_RATIONALE_KNOWN,
   rootCounts, waveStatus, standingAudit, declGaps, codeOnlyGaps, DECL_GAP_CAP, WAVE_GAP_VERDICTS,
   WAVE_MOVES_RESOLVED, CODE_CONFLICTS, proseAnchorCensus,
-  joinedLabels, MAX_JOIN_WINDOW,
+  joinedLabels, MAX_JOIN_WINDOW, incomingMatrix, INCOMING_STATUS,
 } from './comp-coverage-matrix.mjs';
 import { SCOPE_CONTRACT, anchorScopes } from './_scope-contract.mjs';
 import { artboardIds, badgeIdentity, extractArtboard } from './comp-mirror-diff.mjs';
@@ -1296,4 +1296,29 @@ test('J5 ★실측 잠금 — 넓혀서 늘어난 자리는 셋이고 상태 이
     assert.equal(rows.find((r) => r.art === art).status, '구현됨(미러)',
       '넓힘이 상태를 움직였다면 전후 표를 다시 내고 사유를 하나씩 적어라');
   }
+});
+
+/* ══ incoming 축 (2026-09-28 · 0309 §9-4 (b)) ══════════════════════════════════════════
+ * ★정본 밖으로 온 판(`_comp-import/incoming/` · 첫 실물 RC16-D `8a`~`8f`)도 **한 행씩** 선다.
+ *   v1 컴프에도 `8a`~`8f` 가 있다(**글자가 같은 다른 판**) ⇒ 키는 `요청:판`(`RC16-D:8a`)으로 갈라 둔다. */
+
+const INC_MISSING = !existsSync(join(ROOT, '_comp-import', 'incoming')) && '`_comp-import/incoming/` 부재 — 검사 불가';
+
+test('IN1 ★incoming 판 전수가 선언과 **양방향**으로 맞는다 — 절대수', { skip: INC_MISSING }, () => {
+  const m = incomingMatrix();
+  assert.deepEqual(m.missingFiles, []);
+  assert.deepEqual(m.fails, []);
+  console.log('   incoming 판 ' + m.rows.length + ' · 선언 ' + Object.keys(INCOMING_STATUS).length
+    + ' · ' + m.rows.map((r) => r.key + '=' + r.status).join(' '));
+  assert.equal(m.rows.length, Object.keys(INCOMING_STATUS).length, '★판 수 = 선언 수(양방향)');
+  assert.ok(m.rows.every((r) => r.key.includes(':')), 'v1 id 와 섞이지 않게 요청 이름이 붙는다');
+});
+
+test('IN2 ★뮤테이션 — 선언 하나를 빼면 「미등재」 · 없는 판을 선언하면 「판 없음」', { skip: INC_MISSING }, () => {
+  const keys = Object.keys(INCOMING_STATUS);
+  const less = Object.fromEntries(keys.slice(1).map((k) => [k, INCOMING_STATUS[k]]));
+  assert.notDeepEqual(Object.keys(less), keys, '고착 — 뮤테이션이 입력을 안 바꿨다');
+  assert.ok(incomingMatrix(less).fails.some((f) => f.includes(keys[0]) && /미등재/.test(f)));
+  const more = { ...INCOMING_STATUS, 'RC16-D:9z': { status: '미구현', impl: '', note: '없는 판' } };
+  assert.ok(incomingMatrix(more).fails.some((f) => f.includes('RC16-D:9z') && /판 없음/.test(f)));
 });

@@ -35,6 +35,7 @@ import { isMain } from './_is-main.mjs';
 // ★니들을 새로 만들지 않는다 — 요청 대장의 absent 니들을 **반대 방향으로** 재사용한다(지시 0032 조건 1).
 import { REQUESTS, scopedCountOf } from './request-probe.mjs';
 import { SCOPE_CONTRACT, anchorScopes } from './_scope-contract.mjs';
+import { INCOMING_KNOWN, incomingPath, v2Boards } from './_comp-incoming.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
@@ -2031,6 +2032,56 @@ export function matrix(live, statusList = ART_STATUS) {
   return { rows, fails };
 }
 
+/* ══ incoming 축 (2026-09-28 · 지시 `0309 §9-4 (b)`) ══════════════════════════════════════
+ * ★정본 밖 도착분(`_comp-import/incoming/` · designer 가 256 KiB 캡 때문에 정본에 못 쓴 새 판)도 **한 행씩 선다.**
+ *   이 매트릭스의 존재 이유(「도착했는데 어느 표에도 없다」)가 그대로 재발할 자리다 — incoming 판은 정본 순회에 **원리적으로 안 걸린다.**
+ * ★키 = `요청:판`(`RC16-D:8a`) — v1 컴프에도 `8a`~`8f` 가 있다(**글자가 같은 다른 판** · v2 의 `4a`~`4f` 와 같은 사정).
+ * ⚠️상태는 **사람이 선언**한다(v1 `ART_STATUS` 와 같다). `미대조` = 코드가 글자를 먼저 맞췄지만 **이 판과 캡처 대조를 안 했다**
+ *   — 「구현됨」이라 적으면 대조한 척이 된다. ⚠️증거 축(i18n 라벨)은 **안 돈다**(v2 판은 슬롯 자리표시라 라벨이 거의 없다).
+ */
+export const INCOMING_STATUSES = Object.freeze(['미구현', '미대조', '비화면']);
+export const INCOMING_STATUS = Object.freeze({
+  'RC16-D:8a': { status: '미구현', impl: '', note: '주사위 걸음 ② — T2 ①·③ 대체 · 이식 = `0309 §9-4 (c)`' },
+  'RC16-D:8b': { status: '미구현', impl: '', note: '걸음 ④ 「오늘과 카드」 — T4 ③·④ 대체 · 이식 = (c)' },
+  'RC16-D:8c': { status: '비화면', impl: 'tools/measure/0301-tokens-v2-gen.mjs', note: '7i 이어 표(토큰 행 넷) — 화면이 아니라 표 · 읽는 자 = 생성기(7i 73 + 4 = 77) · `--write` = (c)' },
+  'RC16-D:8d': { status: '미대조', impl: 'web/screens/v2-today-steps.js', note: '5a 「타로」 — 코드가 `0309 §3` 2 에서 글자를 먼저 맞췄다 · 이 판과의 캡처 대조 0' },
+  'RC16-D:8e': { status: '미대조', impl: 'web/screens/v2-report-sections.js', note: '리포트 층 머리(6a·6b·6c) — 코드가 `0309 §3` 3 에서 먼저 맞췄다 · 이 판과의 캡처 대조 0' },
+  'RC16-D:8f': { status: '미구현', impl: '', note: '궁합 `{score}` 틀 「나의 오늘」 — C4 ④·5e 대체 · 자리 맞춤 = (c)(`0309 §8-1`)' },
+});
+
+/**
+ * incoming 판 ↔ 선언 — **양방향**(판 있는데 선언 없음 = 「미등재」 · 선언 있는데 판 없음 = 「판 없음」).
+ * @param {object} status 선언표(시험이 뮤테이션 사본을 넣는다)
+ * @returns {{rows:object[], fails:string[], missingFiles:string[]}}
+ */
+export function incomingMatrix(status = INCOMING_STATUS) {
+  const rows = [];
+  const fails = [];
+  const missingFiles = [];
+  const seen = new Set();
+  for (const k of INCOMING_KNOWN.filter((x) => x.role === 'boards')) {
+    const p = incomingPath(k.file);
+    if (!existsSync(p)) { missingFiles.push(k.file); fails.push(`incoming 파일 부재: ${k.file}`); continue; }
+    const b = v2Boards(readFileSync(p, 'utf8'));
+    for (const x of b.problems) fails.push(`incoming ${k.file} — ${x}`);
+    for (const art of b.ids) {
+      const key = `${k.req}:${art}`;
+      seen.add(key);
+      const d = status[key];
+      if (!d) { fails.push(`${key} 미등재 — incoming 에 판이 왔는데 INCOMING_STATUS 선언이 없다`); continue; }
+      if (!INCOMING_STATUSES.includes(d.status)) fails.push(`${key} 상태 '${d.status}' 는 목록 밖(${INCOMING_STATUSES.join('/')})`);
+      if (d.status === '미구현' && d.impl) fails.push(`${key} 선언 모순 — '미구현'인데 impl 이 있다(${d.impl})`);
+      if (d.status !== '미구현' && (!d.impl || !existsSync(join(ROOT, d.impl)))) fails.push(`${key} impl 경로 부재: ${d.impl || '(빈칸)'}`);
+      rows.push({ key, req: k.req, art, file: k.file, status: d.status, impl: d.impl, note: d.note });
+    }
+  }
+  for (const key of Object.keys(status)) {
+    const file = INCOMING_KNOWN.find((x) => x.role === 'boards' && key.startsWith(`${x.req}:`));
+    if (!seen.has(key) && !(file && missingFiles.includes(file.file))) fails.push(`${key} 판 없음 — 선언은 있는데 incoming 에 그 판이 없다`);
+  }
+  return { rows, fails, missingFiles };
+}
+
 /**
  * `counts()` 의 **키 집합 SSOT**(2026-08-20 · 지시 0056 조건 1ⓑ) — 읽는 쪽(`qa-gate`)이 이걸로 검증한다.
  * ★`0040` 이 `구현됨` 을 둘로 가르고 **읽는 줄을 안 고쳐** `구현됨 undefined` 가 여러 회차 떠 있었다.
@@ -2227,6 +2278,13 @@ if (isMain(import.meta.url)) {
   const wi = process.argv.indexOf('--wave');
   const waveArg = (process.argv.find((a) => a.startsWith('--wave=')) || '').split('=')[1]
     || (wi >= 0 ? process.argv[wi + 1] : '');
+  // ★incoming 축(`0309 §9-4 (b)`) — 정본 순회에 원리적으로 안 걸리는 판을 **절대수로** 따로 찍는다.
+  { const im = incomingMatrix();
+    const by = (s) => im.rows.filter((r) => r.status === s).length;
+    console.log(`incoming 판 **${im.rows.length}**(${im.rows.map((r) => r.key).join('·') || '없음'})`
+      + ` · 선언 ${Object.keys(INCOMING_STATUS).length} · ${INCOMING_STATUSES.map((s) => `${s} ${by(s)}`).join(' · ')}`
+      + `${im.missingFiles.length ? ` · ⛔파일 부재 ${im.missingFiles.join(', ')}` : ''}`);
+    for (const f of im.fails) fails.push(f); }
   // ★소멸 조건 감사는 **웨이브와 무관하게** 상시 돈다 — 정본 부패는 웨이브를 가리지 않는다.
   const cw = closeWhenAudit(rows, live);
   for (const f of cw.problems) fails.push(f);

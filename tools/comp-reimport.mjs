@@ -34,7 +34,14 @@
  * ⚠️ **이 도구가 안 보는 것**: 그림·색·배치(텍스트 노드만) · 아트보드 **안**에서 어디가 바뀌었는지
  *   (장 단위로만 본다) · 예측 목록 **밖**의 의도(예측이 틀린 것과 예측을 안 한 것은 갈라 찍는다).
  *
+ * ★★**`--incoming`**(2026-09-28 · `0309 §9-4 (b)`) — 라이브 `incoming/`(designer 가 정본 밖에 쓴 판 · 256 KiB 캡 때문)를
+ *   `_comp-import/incoming/` 으로 받아들인다. ⚠️**가져오기 방식은 위와 같다** — 메인/에이전트가 ① `list_files` 로
+ *   `incoming/*` 크기·etag 를 받아 **영수증** `_comp-import/incoming/_listing.json` 에 적고 ② `read_file` 창으로 받은 바이트를
+ *   같은 폴더에 놓는다. 이 도구는 **놓인 것을 검증·회계**한다(크기·etag·sha256 · 판 수 · 교정 표 행 수 · **모르는 파일이면 터진다**).
+ *   ★정본을 교체하지 않는다 — incoming 은 정본의 「새 export」가 아니다(`findNewExport` 가 디렉터리째 뺀다).
+ *
  *   node tools/comp-reimport.mjs [새파일.dc.html] [--no-verify] [--dry]
+ *   node tools/comp-reimport.mjs --incoming
  */
 import { readFileSync, writeFileSync, copyFileSync, existsSync, readdirSync, statSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -46,6 +53,8 @@ import { slice } from './comp-artboard-slice.mjs';
 import { artboardIds, badgeIdentity } from './comp-mirror-diff.mjs';
 // ★자리표시 정규화는 **한 곳에서 판다** — 여기 다시 적으면 그것이 사본이다(`0080 §2ⓑ`).
 import { toTemplate } from './template-literal.mjs';
+// ★정본 밖 도착분(`incoming/`)의 자리·등재·회계는 잎 모듈 한 곳(`0309 §9-4 (b)`).
+import { INCOMING_REL, LISTING, incomingAudit, copyExceptions, exceptionStatus } from './_comp-incoming.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 export const IMPORT_DIR = join(ROOT, '_comp-import');
@@ -497,6 +506,10 @@ export function findNewExport(arg) {
   const canonMtime = existsSync(join(IMPORT_DIR, activeCanon())) ? statSync(join(IMPORT_DIR, activeCanon())).mtimeMs : 0;
   const skipped = [], cands = [];
   for (const f of readdirSync(IMPORT_DIR)) {
+    /* ★★2026-09-28(`0309 §9-4 (b)`) — **`incoming/` 은 export 가 아니다.** 정본 밖 도착분이고 `--incoming` 이 받는다.
+     *   지금은 디렉터리라 `.dc.html` 거르개에 우연히 걸리지 않을 뿐이다 — **우연으로 막힌 자리는 이름으로 막는다**
+     *   (`0184` 사고: 정본이 「나중에 놓였다」는 이유로 다른 정본을 덮었다). 빼고 **사유를 적는다**. */
+    if (f === INCOMING_REL.split('/').pop()) { skipped.push({ f: `${f}/`, why: 'incoming 디렉터리 — 정본 밖 도착분(`--incoming` 몫 · 새 export 아님)' }); continue; }
     if (!f.endsWith('.dc.html') || f === activeCanon()) continue;
     /* ★★2026-09-06(회차 `0184` 조건 5) — **정본이 둘이 됐다.** 두 번째 정본
      *   (`live-Lumi-v2.dc.html`)을 같은 폴더에 놓자, 첫 정본보다 **나중에 놓였다는 이유로**
@@ -616,6 +629,42 @@ if (isMain(import.meta.url)) {
     const noVerify = args.includes('--no-verify');
     const dry = args.includes('--dry');
     const target = args.find((a) => !a.startsWith('--'));
+    /* ★★`--incoming` — 정본 교체가 아니라 **정본 밖 도착분의 회계**다(`0309 §9-4 (b)`). `--canon` 과 따로 돈다. */
+    if (args.includes('--incoming')) {
+      let a;
+      try { a = incomingAudit(); } catch (e) { console.error(`⛔ ${e.message}`); process.exit(1); }
+      const L = a.listing || {};
+      console.log(`incoming — \`${INCOMING_REL}/\` · 영수증 \`${LISTING}\`(받은 경로: ${L.fetchedVia || '⚠️미기재'}`
+        + `${L.project ? ` · 프로젝트 ${L.project}` : ''}${L.at ? ` · ${L.at}` : ''})`);
+      for (const r of a.rows) {
+        console.log(`  ${r.bytes === r.liveBytes ? '✔' : '⛔'} ${r.file} — 바이트 **${r.bytes.toLocaleString('en-US')}**`
+          + ` / 라이브 ${Number(r.liveBytes).toLocaleString('en-US')} · etag \`${r.etag}\` · sha256 \`${r.sha.slice(0, 16)}…\``
+          + `${r.boards ? ` · 판 **${r.boards.length}**(${r.boards.join('·')})` : ''}`
+          + `${r.copyRows !== undefined ? ` · 교정 줄 **${r.copyRows}**` : ''} · 정본 \`${r.canon}\` 의 부분`);
+      }
+      // ★예외 목록 — **세고** 정본에 대 본다(서술형 줄은 「대조 불가」로 남는다 · 조용히 빼지 않는다).
+      const ex = copyExceptions();
+      const byCanon = new Map();
+      for (const r of ex.rows) byCanon.set(r.canon, [...(byCanon.get(r.canon) || []), r]);
+      console.log(`  카피 비교 예외 **${ex.rows.length}**(copy 파일 ${ex.files}${ex.missing.length ? ` · ⛔없음 ${ex.missing.join(', ')}` : ''})`);
+      for (const [canon, rows] of byCanon) {
+        const p = join(IMPORT_DIR, canon);
+        if (!existsSync(p)) { console.log(`    ⚠️정본 \`${canon}\` 부재 — 대 볼 상대가 없다`); continue; }
+        const st = exceptionStatus(readFileSync(p, 'utf8'), rows);
+        const n = (s) => st.filter((x) => x.state === s).length;
+        console.log(`    \`${canon}\` 에 대 봄 — 구 유지 **${n('구 유지')}**(예외가 일하는 자리) · 신 도착 ${n('신 도착')}(은퇴 후보)`
+          + ` · 대조 불가 ${n('대조 불가')}(서술형 줄) · 합 ${st.length}`);
+      }
+      // ★니들 재확인 — 이 가져오기가 뒤집어야 할 원천 행(`request-probe` · `source`).
+      const rp = await import('./request-probe.mjs');
+      const srcRows = rp.probe('', rp.REQUESTS.filter((r) => r.source));
+      console.log(`  니들(원천 행) — 반영 **${srcRows.filter((r) => r.met).length}/${srcRows.length}**`
+        + `${srcRows.some((r) => !r.met) ? ` · ⬜ ${srcRows.filter((r) => !r.met).map((r) => r.id).join(', ')}` : ''}`);
+      console.log(`  문제 **${a.problems.length}**`);
+      for (const p of a.problems) console.log(`    ⛔ ${p}`);
+      console.log('  ⚠️안 본 것: 라이브가 **지금도** 그 etag 인가(영수증 시점까지) · 그림·배치 · 서술형 교정 줄의 참.');
+      process.exit(a.problems.length || srcRows.some((r) => !r.met) ? 1 : 0);
+    }
     /* ★★**`--canon=` 은 필수다**(2026-09-23 · `0293` §1-ⓗ · ⛔기본값을 없앴다).
      *
      * ⚠️★**왜**: 정본이 **둘**인데 기본값이 하나면 **틀린 쪽을 조용히 고른다**. 실물(`0292`):
@@ -724,6 +773,14 @@ if (isMain(import.meta.url)) {
       + ' — ★**은퇴한 기대에 ✔ 를 찍으면 우연이 성취로 읽힌다**');
     console.log('    ⚠️ **어느 요소에 붙었는지는 안 본다** — 「값이 N회 있다」까지고 배치는 사람이 확인한다.');
 
+    /* ★★카피 비교의 **예외 목록**(`0309 §9-4 (b)`) — 코드가 문구를 바꾸고 정본은 못 다시 쓰니 `incoming/RC*-copy` 표가
+     *   「정본의 옛 글자는 의도된 지연이다」를 말한다. **이 정본의 것만 · 세어서** 새 판에 대 본다. */
+    { const ex = copyExceptions();
+      const mine = ex.rows.filter((r) => r.canon === activeCanon());
+      const st = exceptionStatus(afterSrc, mine);
+      const n = (s) => st.filter((x) => x.state === s).length;
+      console.log(`\n  카피 교정 예외 **${mine.length}**(이 정본 몫 · 전체 ${ex.rows.length}) — 구 유지 ${n('구 유지')}`
+        + ` · **신 도착 ${n('신 도착')}**(정본이 따라왔다 = 그 줄 은퇴 후보) · 대조 불가 ${n('대조 불가')}(서술형)`); }
     console.log(`  ★**예상 밖 변화** — 바뀐 장 ${un.changed.length}${un.changed.length ? `(${un.changed.join('·')})` : ''}`
       + ` · 새 장 ${un.added.length}${un.added.length ? `(${un.added.join('·')})` : ''}`
       + ` · 사라진 장 ${un.removed.length}${un.removed.length ? `(${un.removed.join('·')})` : ''}`

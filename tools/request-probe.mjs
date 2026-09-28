@@ -30,6 +30,8 @@ import { exclusionWarn, formatExclusion } from './_exclusion-warn.mjs';
 import { ARTBOARD_ID_BODY, badgeIdentity } from './comp-mirror-diff.mjs';
 // ★장별 렌더 형태는 **컴프에서 파생**한다 — 사람이 기억하지 않게(`0090` 조건 1).
 import { shapeViolations } from './artboard-shape.mjs';
+// ★정본 밖 원천(`incoming/`)의 파일 목록·구 칸 문법은 잎 모듈 한 곳(`0309 §9-4 (b)`).
+import { INCOMING_REL, maskCopyOld, filesOfReq, copyFileOf } from './_comp-incoming.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 export const SNAPSHOT = '_comp-import/live-Yeona-Redesign.dc.html';
@@ -60,14 +62,12 @@ export const KINDS = Object.freeze(['요청', '통보', 'unknown']);
 /* ══ 정본 밖 원천 — `incoming/` (2026-09-28 · 0309 §9-4 (a)) ══════════════════
  * ★designer 가 정본을 못 다시 쓴다(256 KiB 캡) → 새 판은 라이브 `incoming/` 에 **따로 쓴 파일**로 온다.
  *   병합 전까지는 그것도 정본 ①의 일부다(`lumi-design-studio` §수락 뒤). 니들이 그 파일을 봐야 도착을 본다.
- * ⚠️**파일 목록은 여기 한 곳**이다 — 가져오기(`comp-reimport --incoming`)가 같은 이름을 쓴다.
+ * ★★(b · 2026-09-28) **파일 목록은 잎 모듈 `_comp-incoming.mjs` 의 등재표 한 곳**에서 온다 — (a) 판은 여기 사본을 들었고
+ *   가져오기(`comp-reimport --incoming`)·매트릭스·생성기가 같은 이름을 따로 들면 한쪽만 바뀐다. 구 칸 문법도 거기 하나다.
  */
-export const INCOMING_REL = '_comp-import/incoming';
+export { INCOMING_REL, maskCopyOld };
 export const INCOMING_SOURCES = Object.freeze({
-  'RC16-D': Object.freeze({
-    files: Object.freeze(['RC16-D-today-steps.dc.html', 'RC16-D-copy.dc.html']),
-    copy: 'RC16-D-copy.dc.html',   // ★구 칸을 가리고 센다(아래 `maskCopyOld`)
-  }),
+  'RC16-D': Object.freeze({ files: Object.freeze(filesOfReq('RC16-D')), copy: copyFileOf('RC16-D') }),
 });
 
 /** RC16-D 공통 머리 — 발신·회신·등록일은 한 날이다(designer MCP 직접 쓰기 = 발신이자 도착). */
@@ -78,21 +78,6 @@ const RC16D_META = Object.freeze({
   kind: '요청',
   kindWhy: '브리프 `_workspace/design/RC16-D/brief.md` — 새 아트보드·교정 표 **시안 요청**(0309 §8·§9) · 수락 = 0309 §9-1',
 });
-
-/**
- * ★copy 교정 표의 **구 칸**(`data-old="1"`)을 가린다 — 표는 정의상 옛 글자를 든다.
- * ⛔「문자열을 구조로 해석하는 코드」다: 칸 안에 태그가 있으면 모양을 모르므로 **던진다**(폴백 0).
- * @returns {{text:string, masked:number}}
- */
-export function maskCopyOld(src) {
-  let masked = 0;
-  const text = String(src).replace(/(<div\b[^>]*\bdata-old="1"[^>]*>)([\s\S]*?)(<\/div>)/g, (m, open, body, close) => {
-    if (body.includes('<')) throw new Error(`maskCopyOld: 구 칸 안에 태그가 있다 — 모양을 모른다(「${body.slice(0, 40)}」)`);
-    masked += 1;
-    return `${open}${close}`;
-  });
-  return { text, masked };
-}
 
 /** 원천 하나를 읽는다 — 없는 파일이 있으면 `present:false`(추측으로 채우지 않는다). */
 export function loadSource(name, root = ROOT) {
