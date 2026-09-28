@@ -487,3 +487,90 @@ test('R17 ★copy 교정 표 = 카피 비교의 **예외 목록** — 수를 세
   assert.deepEqual(sp.goneExcepted.map((g) => g.text), [r0.old], '사라진 쪽 예외 = 그 줄의 구');
   assert.deepEqual(sp.cameExcepted.map((c) => c.text), [r0.neu], '생긴 쪽 예외 = 그 줄의 신');
 });
+
+/* ══ R18 — 카피 예외 **행별 대상 판** 자 (2026-09-28 · 0311 §12-3·§12-4 4) ══════════════════════
+ * ★옛 자(`exceptionStatus` · 정본 한 파일 · 전역 · 칸 하나라도 서술형이면 줄 전체 불가)는 RC17-E 7 줄을 **전부 대조 불가**로 냈다.
+ *   감독 예상(§12-3): ⓐ 8e ①·② 「지금」 = 배지 + 캡션 두 노드를 「 · 」로 이은 글자 · ⓑ 대조 불가 2~4(8b·7g 서술형) ·
+ *   ⓒ 8b·8e 대상 = `RC16-D-today-steps`. ⇒ 기대값은 **판 마크업을 손으로 읽어** 적었다(구현을 베끼지 않는다):
+ *   7e 「오늘 고정」 = 7e 노드 하나 · 4d 「오늘의 운세는 여기서 시작됩니다」 = 4d 노드 하나 · 8e ①「고름」+「strength 4 · 고름 · 셈 · 옅음 · 못 가름」 ·
+ *   8e ②「못 가름」+「strength 4 · uncertain」(이음) · 4d 「年柱 · 月柱 · 日柱 · 時柱」 = 네 카드에 따로(이웃 아님 → 없음 · 사유 등재). */
+const R18_EXPECT = Object.freeze({
+  '7e ③ 머리': ['구 유지', '노드', 'live-Lumi-v2.dc.html'],
+  '4d ② 기둥 카드 라벨': ['없음', null, 'live-Lumi-v2.dc.html'],
+  '4d ② 반응 카드 라벨': ['구 유지', '노드', 'live-Lumi-v2.dc.html'],
+  '8e ① 「어떻게 봤나」 배지 줄': ['구 유지', '이음', 'incoming/RC16-D-today-steps.dc.html'],
+  '8b 한 문장 카드': ['대조 불가', null, 'incoming/RC16-D-today-steps.dc.html'],
+  '7g 흐린 이름': ['대조 불가', null, 'live-Lumi-v2.dc.html'],
+  '8e ② 「어떻게 봤나」 배지 줄': ['구 유지', '이음', 'incoming/RC16-D-today-steps.dc.html'],
+});
+const R18_MISSING = MISSING || INC_MISSING || (!existsSync(join(INC, 'RC17-E-copy.dc.html')) && 'RC17-E copy 부재');
+
+test('R18 ★RC17-E 교정 7 줄 — 대조됨 4(이음 2) · 대조 불가 2 · 없음 1(사유 등재) · 줄마다 대상 판', { skip: R18_MISSING }, async () => {
+  const inc = await import('./_comp-incoming.mjs');
+  const rt = inc.rowTargetStatus();
+  assert.deepEqual(rt.problems, []);
+  assert.deepEqual(rt.skipped, ['RC16-D-copy.dc.html'], 'rowTargets 없는 copy = RC16-D(옛 자 몫 · 센다)');
+  const got = Object.fromEntries(rt.rows.map((r) => [r.art, [r.state, r.via, r.target]]));
+  assert.deepEqual(got, R18_EXPECT);
+  const n = (s) => rt.rows.filter((r) => r.state === s).length;
+  assert.equal(n('구 유지') + n('신 도착'), 4);
+  assert.equal(n('대조 불가'), 2);
+  assert.equal(n('없음'), 1);
+  assert.equal(rt.rows.length, inc.INCOMING_KNOWN.find((k) => k.file === 'RC17-E-copy.dc.html').copyRows, '줄 = 등재 copyRows');
+  // 옛 자는 그대로 둔다(나란히) — 같은 7 줄을 옛 자로 재면 전부 대조 불가다(이 자를 만든 이유).
+  const ex = inc.copyExceptions().rows.filter((r) => r.req === 'RC17-E');
+  const old = inc.exceptionStatus(readFileSync(join(IMPORT_DIR, 'live-Lumi-v2.dc.html'), 'utf8'), ex);
+  assert.equal(old.filter((r) => r.state === '대조 불가').length, 7);
+  console.log('   RC17-E 행별 — 대조됨 ' + (n('구 유지') + n('신 도착')) + ' · 대조 불가 ' + n('대조 불가') + ' · 없음 ' + n('없음') + ' ↔ 옛 자 대조 불가 7/7');
+});
+
+test('R18-b ★뮤테이션 — 대상 판을 정본으로 적으면 던진다(ⓒ) · 이음이 끊기면 없음(ⓐ) · 등재 줄 어긋남·사유 없는 없음을 문다', async () => {
+  const inc = await import('./_comp-incoming.mjs');
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const row = (art, o, n) => '<div data-artboard="' + art + '" style="display:contents;"><div>' + art + '</div><div data-old="1">' + o + '</div><div data-new="1">' + n + '</div></div>';
+  const copy = '<!-- REQ:ZZ x -->\n' + row('8e ① 배지', '고름 · strength 4 · 셈', '배지 줄 지운다(문장만)') + '\n' + row('7e ③ 머리', '오늘 고정', '지운다(면 칩만)');
+  const canon = '<div id="7e" style="x"><span>오늘 고정</span></div>\n';
+  const steps = '<div id="8e" data-screen-label="8e" style="x"><span>고름</span><span>strength 4 · 셈</span></div>\n';
+  const mk = (stepsText, canonText) => {
+    const root = mkdtempSync(join(tmpdir(), 'ci-rowtarget-'));
+    mkdirSync(join(root, '_comp-import', 'incoming'), { recursive: true });
+    writeFileSync(join(root, '_comp-import', 'incoming', 'ZZ-copy.dc.html'), copy, 'utf8');
+    writeFileSync(join(root, '_comp-import', 'incoming', 'ZZ-steps.dc.html'), stepsText, 'utf8');
+    writeFileSync(join(root, '_comp-import', 'canon.dc.html'), canonText, 'utf8');
+    return root;
+  };
+  const known = (targets) => [{ file: 'ZZ-copy.dc.html', req: 'ZZ', role: 'copy', canon: 'canon.dc.html', copyRows: 2, rowTargets: targets }];
+  const good = { '8e ① 배지': { target: 'incoming/ZZ-steps.dc.html' }, '7e ③ 머리': { target: 'canon.dc.html' } };
+  const roots = [];
+  try {
+    const ok = mk(steps, canon); roots.push(ok);
+    const r0 = inc.rowTargetStatus(ok, known(good));
+    assert.deepEqual(r0.rows.map((r) => [r.art, r.state, r.via]), [['8e ① 배지', '구 유지', '이음'], ['7e ③ 머리', '구 유지', '노드']], '대조군');
+    assert.deepEqual(r0.problems, []);
+    // ⓒ 8e 줄 대상을 정본으로 적으면 — 정본엔 8e 판이 없다 → 던진다(조용히 「없음」이 아니다).
+    assert.throws(() => inc.rowTargetStatus(ok, known({ ...good, '8e ① 배지': { target: 'canon.dc.html' } })), /판 8e 가 없다/);
+    // ⓐ 배지와 캡션 사이에 노드가 끼면 이음이 끊긴다 → 없음 · 사유 없으니 문제 1.
+    const cut = mk(steps.replace('<span>고름</span>', '<span>고름</span><span>끼움</span>'), canon); roots.push(cut);
+    const r1 = inc.rowTargetStatus(cut, known(good));
+    assert.equal(r1.rows[0].state, '없음');
+    assert.equal(r1.problems.length, 1);
+    // 부분 문자열은 안 친다 — 구 칸 글자가 더 긴 노드의 일부면 없음.
+    const part = mk(steps, '<div id="7e" style="x"><span>오늘 고정 · 칩</span></div>\n'); roots.push(part);
+    assert.equal(inc.rowTargetStatus(part, known(good)).rows[1].state, '없음');
+    // 등재 줄 어긋남 — 표에 있는데 등재 없음 / 등재했는데 표에 없음 → 던진다.
+    assert.throws(() => inc.rowTargetStatus(ok, known({ '8e ① 배지': good['8e ① 배지'] })), /대상 판 등재가 없다/);
+    assert.throws(() => inc.rowTargetStatus(ok, known({ ...good, '9z 없는 줄': { target: 'canon.dc.html' } })), /표에 없다/);
+    // 사유(absentWhy)가 있는데 없음이 아니면 — 등재가 썩었다.
+    const rotten = inc.rowTargetStatus(ok, known({ ...good, '7e ③ 머리': { target: 'canon.dc.html', absentWhy: '옛 사유' } }));
+    assert.ok(rotten.problems.some((p) => /썩었다/.test(p)));
+    // 새 copy 가 대상 판 등재 없이 오면 옛 자로 조용히 떨어지지 않는다(옛 자 목록 = RC16-D 만).
+    const bare = inc.rowTargetStatus(ok, known(undefined));
+    assert.deepEqual(bare.skipped, ['ZZ-copy.dc.html']);
+    assert.ok(bare.problems.some((p) => /rowTargets/.test(p)), '대상 판 등재 없는 새 copy 를 못 문다');
+    assert.deepEqual(inc.ROW_TARGETS_LEGACY, ['RC16-D-copy.dc.html']);
+    // attr 줄은 구 칸이 글자여도 대지 않는다 → 대조 불가.
+    const attr = inc.rowTargetStatus(ok, known({ ...good, '7e ③ 머리': { target: 'canon.dc.html', attr: '스타일 값' } }));
+    assert.equal(attr.rows[1].state, '대조 불가');
+  } finally { for (const r of roots) rmSync(r, { recursive: true, force: true }); }
+});

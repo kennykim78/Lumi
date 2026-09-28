@@ -41,7 +41,26 @@ export const INCOMING_KNOWN = Object.freeze([
   Object.freeze({ file: 'RC17-E-steps.dc.html', req: 'RC17-E', role: 'boards', canon: 'live-Lumi-v2.dc.html',
     boards: Object.freeze(['9a', '9b', '9c', '9d']) }),
   Object.freeze({ file: 'RC17-E-copy.dc.html', req: 'RC17-E', role: 'copy', canon: 'live-Lumi-v2.dc.html',
-    copyRows: 7 }),
+    copyRows: 7,
+    /* ★★**행마다 대상 판**(`0311 §12-3 ⓒ` · `§12-4 4`) — 8b·8e 행의 대상은 정본이 아니라 `RC16-D-today-steps` 다
+     *   (정본에는 8b·8e 판이 **없다** · 정본 글자에서만 찾으면 「없음」으로 떨어진다). 경로는 `_comp-import/` 기준.
+     *   `attr` = 구 칸이 **글자 노드가 아니라 스타일 값·서술**이라 글자로 대지 않는 줄(사유를 적는다 · 세어 찍는다).
+     *   ⛔여기 없는 줄이 표에 있거나 표에 없는 줄이 여기 있으면 **던진다**(`rowTargetStatus`). */
+    rowTargets: Object.freeze({
+      '7e ③ 머리': Object.freeze({ target: 'live-Lumi-v2.dc.html' }),
+      /* ★「없음」 등재(`0311 §12-3` 「막히면 등재」) — 구 칸 「年柱 · 月柱 · 日柱 · 時柱」은 **네 카드의 라벨 나열**이다.
+       *   정본 4d 에서 넷은 각 카드에 **따로** 선다(사이에 기둥 값 노드) ⇒ 이음 자로 안 맞는다. ⛔나열 원소를 하나씩 찾는 자로
+       *   넓혀 초록을 만들지 않는다 — 원소 수는 관측으로만 찍는다(4/4). */
+      '4d ② 기둥 카드 라벨': Object.freeze({ target: 'live-Lumi-v2.dc.html',
+        absentWhy: '구 칸이 네 카드 라벨의 나열 — 정본 4d 에서 넷이 따로 선다(이웃 노드가 아니다) · 원소 관측 4/4' }),
+      '4d ② 반응 카드 라벨': Object.freeze({ target: 'live-Lumi-v2.dc.html' }),
+      '8e ① 「어떻게 봤나」 배지 줄': Object.freeze({ target: 'incoming/RC16-D-today-steps.dc.html' }),
+      '8b 한 문장 카드': Object.freeze({ target: 'incoming/RC16-D-today-steps.dc.html',
+        attr: '구 칸 「padding:26px 22px」 = 스타일 값(글자 노드가 아니다) · 신 칸 = 토큰 서술' }),
+      '7g 흐린 이름': Object.freeze({ target: 'live-Lumi-v2.dc.html',
+        attr: '구 칸 「opacity .5 글자」 = 스타일 서술(글자 노드가 아니다) · 신 칸 = 토큰 서술' }),
+      '8e ② 「어떻게 봤나」 배지 줄': Object.freeze({ target: 'incoming/RC16-D-today-steps.dc.html' }),
+    }) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);
@@ -237,6 +256,111 @@ export function exceptionStatus(canonText, rows) {
 }
 /** 서술형 칸 표지 — 괄호 주석 · 「대체 →」 · 「지움」. ⚠️글자 칸의 짧은 말(「판단」)은 정본의 **다른 자리**에서도 맞는다(구간 미한정). */
 export const DESCRIPTIVE = /[()]|대체 →|지움/;
+
+/* ══ 행별 대상 판 대조 (2026-09-28 · `0311 §12-3`·`§12-4 4`) ═════════════════════════════
+ * ★`exceptionStatus` 는 **정본 한 파일 · 문서 전역 · 칸 하나라도 서술형이면 줄 전체 불가**다. RC17-E 교정 표에서 그 자는
+ *   7 줄을 **전부** 「대조 불가」로 냈다 — 셋이 겹쳐서다: ⓐ 8e 의 「지금」은 배지 + 캡션 **두 노드를 「 · 」로 이은 글자**라
+ *   문서 전역 `includes` 로는 안 맞는다 · ⓑ 신 칸이 「지운다(…)」 서술이면 **구 칸이 글자여도** 줄을 버렸다 ·
+ *   ⓒ 8b·8e 판은 정본이 아니라 `RC16-D-today-steps` 에 있다.
+ * ⇒ 등재에 `rowTargets` 가 있는 copy 파일만 이 자로 잰다(없는 파일 = RC16-D 는 옛 자 그대로 · 두 자를 나란히 찍는다).
+ *   칸마다 따로 본다: **글자 칸**(서술형 아님 · `attr` 아님)만 그 줄 **판 구간의 텍스트 노드**에 댄다 —
+ *   노드 하나와 같거나(`노드`) 이웃 노드를 「 · 」로 이은 것과 같으면(`이음`) 맞음. ⛔부분 문자열은 안 친다(짧은 말이 남의 노드에 맞는다).
+ *   줄 상태 = 구 칸이 맞으면 `구 유지` · 아니면 신 칸이 맞으면 `신 도착` · 글자 칸이 없으면 `대조 불가` · 글자 칸이 있는데 안 맞으면 `없음`.
+ * ⚠️안 보는 것: 판 **안의 어느 자리**인가(「③ 머리」 같은 칸 위치) · 스타일 값(`attr` 줄) · 서술형 칸의 참.
+ */
+export const ROW_STATES = Object.freeze(['구 유지', '신 도착', '대조 불가', '없음']);
+/** 행별 대상 판 없이 **옛 자로만** 재는 copy 파일(이 자 이전 도착 · 소급 안 한다 · 세어 찍는다). */
+export const ROW_TARGETS_LEGACY = Object.freeze(['RC16-D-copy.dc.html']);
+const COMP_REL = '_comp-import';
+const ROW_BOARD_RE = new RegExp('^(' + ARTBOARD_ID_BODY + ')(?:\\s|$)');
+
+/** 판 하나의 텍스트 노드(주석 제외 · 공백 접기). 판 = `<div id="…"` 여는 태그부터 div 균형 닫힘. 없으면 `null`. */
+export function boardTextNodes(src, id) {
+  const text = String(src);
+  const start = text.indexOf('<div id="' + id + '"');
+  if (start < 0) return null;
+  const seg = text.slice(start, elementEnd(text, start)).replace(/<!--[\s\S]*?-->/g, '');
+  return [...seg.matchAll(/>([^<]+)</g)].map((m) => m[1].replace(/\s+/g, ' ').trim()).filter(Boolean);
+}
+
+/** 칸 글자가 노드 하나(`노드`) 또는 이웃 노드를 「 · 」로 이은 것(`이음`)과 같은 자리 수. */
+export function cellHits(nodes, cell) {
+  let node = 0, joined = 0;
+  for (let i = 0; i < nodes.length; i += 1) {
+    if (nodes[i] === cell) { node += 1; continue; }
+    let acc = nodes[i];
+    for (let j = i + 1; j < nodes.length && acc.length < cell.length; j += 1) {
+      acc += ' · ' + nodes[j];
+      if (acc === cell) { joined += 1; break; }
+    }
+  }
+  return { node, joined };
+}
+
+/**
+ * ★행별 대상 판 대조 — `rowTargets` 가 있는 copy 등재만.
+ * @returns {{rows:object[], files:number, skipped:string[]}} `skipped` = rowTargets 없는 copy 파일(옛 자 몫 · 센다)
+ */
+export function rowTargetStatus(root = ROOT, known = INCOMING_KNOWN) {
+  const rows = [];
+  const skipped = [];
+  let files = 0;
+  const cache = new Map();
+  const load = (rel) => {
+    if (!cache.has(rel)) {
+      const p = join(root, COMP_REL, rel);
+      if (!existsSync(p)) throw new Error('rowTargetStatus: 대상 파일 부재 `' + COMP_REL + '/' + rel + '` — 댈 상대가 없다');
+      cache.set(rel, readFileSync(p, 'utf8'));
+    }
+    return cache.get(rel);
+  };
+  const problems = [];
+  for (const k of known.filter((x) => x.role === 'copy')) {
+    if (!k.rowTargets) {
+      skipped.push(k.file);
+      /* ★옛 자만 도는 것은 **목록에 있는 것만**이다(RC16-D · 이 자 전에 온 것 · 소급 안 한다) — 새 copy 가 대상 판 등재 없이
+       *   들어오면 조용히 옛 자로 떨어지지 않고 문제로 낸다(뮤테이션 실측: rowTargets 를 지운 사본에서 --incoming 이 종료 0 이었다). */
+      if (!ROW_TARGETS_LEGACY.includes(k.file)) problems.push('`' + k.file + '` 에 행별 대상 판(rowTargets) 등재가 없다 — 옛 자로 조용히 떨어지지 않는다');
+      continue;
+    }
+    files += 1;
+    const table = parseCopyTable(readFileSync(incomingPath(k.file, root), 'utf8'));
+    const declared = Object.keys(k.rowTargets);
+    const arts = table.map((r) => r.art);
+    for (const a of arts) if (!k.rowTargets[a]) throw new Error('rowTargetStatus: `' + k.file + '` 의 줄 「' + a + '」 에 대상 판 등재가 없다');
+    for (const a of declared) if (!arts.includes(a)) throw new Error('rowTargetStatus: 등재한 줄 「' + a + '」 가 `' + k.file + '` 표에 없다');
+    for (const r of table) {
+      const t = k.rowTargets[r.art];
+      const m = ROW_BOARD_RE.exec(r.art);
+      if (!m) throw new Error('rowTargetStatus: 줄 「' + r.art + '」 앞머리가 판 id 가 아니다 — 판을 모른다');
+      const board = m[1];
+      const nodes = boardTextNodes(load(t.target), board);
+      if (!nodes) throw new Error('rowTargetStatus: 대상 `' + t.target + '` 에 판 ' + board + ' 가 없다(줄 「' + r.art + '」) — 대상 판을 잘못 적었다');
+      const oldText = !t.attr && !DESCRIPTIVE.test(r.old) && r.old.length > 0;
+      const newText = !DESCRIPTIVE.test(r.neu) && r.neu.length > 0;
+      const ho = oldText ? cellHits(nodes, r.old) : null;
+      const hn = newText ? cellHits(nodes, r.neu) : null;
+      const found = (h) => !!h && h.node + h.joined > 0;
+      const how = (h) => (h.node ? '노드' : '이음');
+      let state, via = null;
+      if (found(ho)) { state = '구 유지'; via = how(ho); }
+      else if (found(hn)) { state = '신 도착'; via = how(hn); }
+      else if (!oldText && !newText) state = '대조 불가';
+      else state = '없음';
+      /* 관측(판정 밖): 「없음」 줄의 구 칸이 「 · 」 나열이면 원소가 판에 **따로** 몇 개 있나 — 상태를 움직이지 않는다. */
+      const parts = state === '없음' && oldText && r.old.includes(' · ')
+        ? { have: r.old.split(' · ').filter((p) => nodes.includes(p)).length, of: r.old.split(' · ').length } : null;
+      rows.push({ req: k.req, art: r.art, board, target: t.target, attr: t.attr || null, absentWhy: t.absentWhy || null,
+        oldText, newText, state, via, parts, hitsOld: ho, hitsNew: hn });
+    }
+  }
+  /* ★문제 — 사유 없는 「없음」(대상 판을 잘못 적었거나 글자가 사라졌다) · 사유가 있는데 「없음」이 아닌 줄(등재가 썩었다). */
+  for (const r of rows) {
+    if (r.state === '없음' && !r.absentWhy) problems.push('「' + r.art + '」 없음 — 글자 칸이 대상 판 ' + r.board + ' 에 안 맞는다(사유 미등재)');
+    if (r.state !== '없음' && r.absentWhy) problems.push('「' + r.art + '」 는 ' + r.state + ' 인데 absentWhy 가 남아 있다 — 등재가 썩었다');
+  }
+  return { rows, files, skipped, problems };
+}
 
 /**
  * ★**카피 비교(텍스트 노드 다중집합 차)에서 예외를 가른다** — 사라진 글자가 교정 줄의 **구**와 같으면,

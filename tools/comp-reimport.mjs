@@ -54,7 +54,7 @@ import { artboardIds, badgeIdentity } from './comp-mirror-diff.mjs';
 // ★자리표시 정규화는 **한 곳에서 판다** — 여기 다시 적으면 그것이 사본이다(`0080 §2ⓑ`).
 import { toTemplate } from './template-literal.mjs';
 // ★정본 밖 도착분(`incoming/`)의 자리·등재·회계는 잎 모듈 한 곳(`0309 §9-4 (b)`).
-import { INCOMING_REL, LISTING, incomingAudit, copyExceptions, exceptionStatus } from './_comp-incoming.mjs';
+import { INCOMING_REL, LISTING, incomingAudit, copyExceptions, exceptionStatus, rowTargetStatus } from './_comp-incoming.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 export const IMPORT_DIR = join(ROOT, '_comp-import');
@@ -646,17 +646,35 @@ if (isMain(import.meta.url)) {
       }
       // ★예외 목록 — **세고** 정본에 대 본다(서술형 줄은 「대조 불가」로 남는다 · 조용히 빼지 않는다).
       const ex = copyExceptions();
-      const byCanon = new Map();
-      for (const r of ex.rows) byCanon.set(r.canon, [...(byCanon.get(r.canon) || []), r]);
+      /* ★요청마다 따로 센다(2026-09-28 · `0311 §12-4 4`) — 옛 판은 정본별로 뭉쳐 RC17-E 7 줄이 RC16-D 20 줄에 섞였다
+       *   (「대조 불가 12 → 19」가 어느 요청의 것인지 안 보였다). 옛 자(정본 한 파일 · 전역 · 서술형 칸 하나면 줄 전체 불가)는
+       *   **그대로** 찍고, 행별 대상 판이 등재된 요청은 **새 자를 나란히** 찍는다(규칙이 안 바뀐 축도 같이 잰다). */
+      const byReq = new Map();
+      for (const r of ex.rows) byReq.set(`${r.req}\u0000${r.canon}`, [...(byReq.get(`${r.req}\u0000${r.canon}`) || []), r]);
       console.log(`  카피 비교 예외 **${ex.rows.length}**(copy 파일 ${ex.files}${ex.missing.length ? ` · ⛔없음 ${ex.missing.join(', ')}` : ''})`);
-      for (const [canon, rows] of byCanon) {
+      for (const [key, rows] of byReq) {
+        const [req, canon] = key.split('\u0000');
         const p = join(IMPORT_DIR, canon);
         if (!existsSync(p)) { console.log(`    ⚠️정본 \`${canon}\` 부재 — 대 볼 상대가 없다`); continue; }
         const st = exceptionStatus(readFileSync(p, 'utf8'), rows);
         const n = (s) => st.filter((x) => x.state === s).length;
-        console.log(`    \`${canon}\` 에 대 봄 — 구 유지 **${n('구 유지')}**(예외가 일하는 자리) · 신 도착 ${n('신 도착')}(은퇴 후보)`
+        console.log(`    ${req} · 옛 자(\`${canon}\` 전역) — 구 유지 **${n('구 유지')}**(예외가 일하는 자리) · 신 도착 ${n('신 도착')}(은퇴 후보)`
           + ` · 대조 불가 ${n('대조 불가')}(서술형 줄) · 합 ${st.length}`);
       }
+      { let rt;
+        try { rt = rowTargetStatus(); } catch (e) { console.error(`⛔ ${e.message}`); process.exit(1); }
+        const n = (s) => rt.rows.filter((x) => x.state === s).length;
+        const joined = rt.rows.filter((x) => x.via === '이음').length;
+        console.log(`    행별 대상 판 자 — copy 파일 ${rt.files}(옛 자만: ${rt.skipped.join(', ') || '없음'}) · 줄 ${rt.rows.length}`
+          + ` — **대조됨 ${n('구 유지') + n('신 도착')}**(구 유지 ${n('구 유지')} · 신 도착 ${n('신 도착')} · 그중 이음 ${joined})`
+          + ` · **대조 불가 ${n('대조 불가')}**(글자 칸 없음 · attr ${rt.rows.filter((x) => x.attr).length}) · **없음 ${n('없음')}**`
+          + `(사유 등재 ${rt.rows.filter((x) => x.state === '없음' && x.absentWhy).length})`);
+        for (const r of rt.rows) {
+          console.log(`      ${r.state === '없음' ? '⬜' : '·'} ${r.req} 「${r.art}」 → \`${r.target}\` 판 ${r.board} — ${r.state}${r.via ? `(${r.via})` : ''}`
+            + `${r.parts ? ` · 관측: 「 · 」 나열 원소 ${r.parts.have}/${r.parts.of} 가 판에 따로 있다(판정 밖)` : ''}`
+            + `${r.absentWhy ? ` · 등재: ${r.absentWhy}` : ''}${r.attr ? ` · attr: ${r.attr}` : ''}`);
+        }
+        for (const p of rt.problems) a.problems.push(`카피 예외 행별 대조 — ${p}`); }
       // ★니들 재확인 — 이 가져오기가 뒤집어야 할 원천 행(`request-probe` · `source`).
       const rp = await import('./request-probe.mjs');
       const srcRows = rp.probe('', rp.REQUESTS.filter((r) => r.source));
