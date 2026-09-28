@@ -9,8 +9,7 @@
  *   ⇒ 컴프 `6a` 의 층 카드(흰 카드 · 반경 20 · 안쪽 15/16)를 그대로 옮긴다.
  *
  * ⚠️**이 파일이 안 하는 것**: 글자를 바꾸는 것 · 다른 면 · `tokens.css`(v1) 를 읽는 것 ·
- *   ★**층 머리 줄**(번호 · 이름 · `{r_*}` 슬롯) — 화면에 그 자리가 **없다**(줄만 쌓인다) ⇒
- *   없는 자리에 옷을 지어 입히지 않는다(보고 목록).
+ *   층 번호 · 오른쪽 `{r_*}` 슬롯 이름(컴프 주석). ★층 머리 줄(이름 한 줄)과 부품은 `0309 §3-3` 3-b 에 섰다(아래).
  */
 
 /* ── 면 — 머리 물들임이 **없다**(컴프 `6a` 는 흰 바탕이다) ───────── */
@@ -56,4 +55,181 @@
 .v2-report__section--pin .v2-report__line {
   font-size: var(--v2-text-badge-size);
   color: var(--v2-ink-tertiary);
+}
+
+/* ── 층 머리 줄 · 부품 (`0309 §3-3` 3-b · 컴프 `6a`~`6c` · RC16-D `8e`) ─────────
+ * ★층 번호 0 · 오른쪽 mono 슬롯 이름 0(컴프 주석) — 이름 한 줄만.
+ * ★색은 전부 표 값 토큰. ⚠️밴드 배지 바탕(컴프 6a 값)은 단독 토큰이 없다 → 가장 가까운
+ *   `--v2-accent-soft` 를 쓴다(토큰 밖 값 · 감독자리로 올린다 · ⛔새 값 0).
+ */
+.v2-report__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.v2-report__head-name {
+  font-size: var(--v2-text-label-size);
+  font-weight: var(--v2-text-label-weight);
+  color: var(--v2-ink-primary);
+}
+
+/* 밴드 배지(favor 5 · 한 배지) · 빈 배지 자리(컴프 6b) */
+.v2-report__band {
+  align-self: flex-start;
+  font-size: var(--v2-text-badge-size);
+  font-weight: var(--v2-text-badge-weight);
+  color: var(--v2-accent-ink);
+  background: var(--v2-accent-soft);
+  border: 1.5px solid var(--v2-cta-bg);
+  border-radius: var(--v2-radius-pill);
+  padding: 4px 10px;
+}
+.v2-report__band--empty {
+  min-width: 96px;
+  height: 26px;
+  box-sizing: border-box;
+  padding: 0;
+  background: var(--v2-surface-card);
+  border: 1px dashed var(--v2-line-default);
+}
+
+/* 네 기둥(컴프 6a 층 3) · 빈 시주 칸(컴프 6b) */
+.v2-report__pillars {
+  display: flex;
+  gap: 8px;
+}
+.v2-report__pillar {
+  flex: 1;
+  min-width: 0;
+  height: 78px;
+  border-radius: var(--v2-radius-tile);
+  background: var(--v2-object-fill);
+  border: 1.5px solid var(--v2-cta-bg);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.v2-report__pillar-label {
+  font-size: var(--v2-text-micro-size);
+  font-weight: var(--v2-text-badge-weight);
+  color: var(--v2-accent-ink);
+}
+.v2-report__pillar-value {
+  font-size: var(--v2-text-body-size);
+  font-weight: var(--v2-weight-700);
+  color: var(--v2-ink-primary);
+}
+.v2-report__pillar--empty {
+  background: var(--v2-surface-sunken);
+  border: 1px dashed var(--v2-line-default);
+}
+.v2-report__pillar--empty .v2-report__pillar-label { color: var(--v2-ink-muted); }
+
+/* 오행 분포 · 십성 · 십이운성 나열(컴프 6a 층 4 「읽는 줄」) */
+.v2-report__elements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.v2-report__element {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: var(--v2-text-body-size);
+  color: var(--v2-ink-secondary);
+}
+.v2-report__element-count {
+  font-weight: var(--v2-weight-700);
+  color: var(--v2-ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+.v2-report__natal-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.v2-report__natal-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.v2-report__natal-label {
+  font-size: var(--v2-text-micro-size);
+  font-weight: var(--v2-text-badge-weight);
+  color: var(--v2-ink-muted);
+}
+.v2-report__ten-god,
+.v2-report__stage {
+  font-size: var(--v2-text-body-s-size);
+  line-height: var(--v2-text-body-s-line);
+  color: var(--v2-ink-primary);
+}
+.v2-report__stage { color: var(--v2-ink-secondary); }
+
+/* 시기별 운 네 줄(컴프 6a 층 6) · 대운 두 벌(성별 null) */
+.v2-report__flow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v2-report__flow-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.v2-report__flow-label {
+  width: 34px;
+  flex: none;
+  font-size: var(--v2-text-micro-size);
+  font-weight: var(--v2-text-badge-weight);
+  color: var(--v2-ink-muted);
+}
+.v2-report__flow-row .v2-report__band { align-self: center; }
+.v2-report__daeun-seq {
+  flex-basis: 100%;
+  padding-left: 43px;
+  font-size: var(--v2-text-body-s-size);
+  line-height: var(--v2-text-body-s-line);
+  color: var(--v2-ink-secondary);
+}
+
+/* 카드 세 장(컴프 6a 층 8) */
+.v2-report__cards {
+  display: flex;
+  gap: 8px;
+}
+.v2-report__card {
+  flex: 1;
+  min-width: 0;
+  height: 72px;
+  box-sizing: border-box;
+  border-radius: var(--v2-radius-quote);
+  background: var(--v2-surface-card);
+  border: 1.5px solid var(--v2-precision-dot);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px;
+  text-align: center;
+}
+.v2-report__card-name {
+  font-size: var(--v2-text-label-size);
+  font-weight: var(--v2-weight-700);
+  color: var(--v2-ink-primary);
+}
+.v2-report__card-reversed {
+  font-size: var(--v2-text-micro-size);
+  font-weight: var(--v2-text-badge-weight);
+  color: var(--v2-ink-tertiary);
+  background: var(--v2-surface-muted);
+  border: 1px solid var(--v2-line-default);
+  border-radius: var(--v2-radius-pill);
+  padding: 1px 7px;
 }

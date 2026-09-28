@@ -1,0 +1,376 @@
+/**
+ * 리포트 면 **「가리키는 문장 ↔ 부품」** 잠금 — ★판정 `0309 §3-3` 3-b 수락 ①~④ 를 **진짜 브라우저**로 잰다.
+ *
+ * ★★왜 이 잠금이 생겼나(`0309 §2-1`): 「네 기둥이 모두 섰어요」 아래에 기둥이 없었고,
+ *   「오행 분포와 십성·십이운성은 아래에 적었어요」 아래에 아무것도 없었고,
+ *   「두 경우를 다 적었어요」인데 대운 줄이 **0** 이었다. 글자 잠금(`v2ReportWords`)은 **글자만** 봤다 —
+ *   「문장이 말한 것이 화면에 있나」는 **다른 축**이다(★상위 조항: 관측 대상이 좁으면 통과는 보장이 없다).
+ *
+ * ★**계산은 팩 문장 쪽에서 한다**(규율: 구현을 베끼지 않는다):
+ *   1. 화면의 줄 글자를 **디스크 팩** 틀(자리표시 = 아무 글자)에 맞대어 **어느 키인지** 되찾는다
+ *      (⛔화면 코드의 `reportTexts` 를 부르지 않는다 · 되찾기가 하나로 안 떨어지면 터진다).
+ *   2. 그 키의 **팩 틀 글자**에 방아쇠(「아래」·「네 기둥」·「세 기둥」·「두 경우」·「비워」)가 있으면,
+ *      틀 글자가 **가리키는 것**(시주·대운·용신·오행·십성·십이운성·10년 운)을 틀에서 읽어 요구 부품을 정한다.
+ *   3. 부품은 **속성**(`data-report-part`)으로만 찾는다 — 모양·글자·클래스로 안 찾는다.
+ *   ⚠️방아쇠가 있는데 가리키는 것을 **모르면 터진다**(조용히 통과시키지 않는다 · 규율 4).
+ *
+ * ★**표본 넷**(시각 있음/없음 × 성별 있음/없음 · 같은 생일 · 같은 날):
+ *   · 성별 없는 둘은 **앱이 스스로 계산한 핀**을 편다(저장소에는 생일·생시만 넣는다 — 사람이 온보딩에서 넣는 값).
+ *   · ⚠️성별 있는 둘은 **핀을 주입한다** — 앱은 성별을 **안 묻는다**(`0164` 처분 · `identity.purgeSelfGender`)
+ *     ⇒ 화면 길로는 만들 수 없는 상태다. 리포트는 **저장된 트레이스를 다시 그리는 면**이라(15장 §0)
+ *     주입한 핀은 그 면이 실제로 받는 입력과 **같은 꼴**이다. 트레이스는 `judgeToday` 가 짓는다(손 JSON 0).
+ *   · 첫 표본(시각·성별 있음)에만 카드 세 장을 싣는다 — 컴프 `6a`(전부 있음)의 짝이다.
+ *
+ * ⚠️★**이 자가 안 보는 것**: 색·크기·여백(캡처로 사람이 본다) · 궁합 리포트(면이 아직 없다 · `{r_relation}`) ·
+ *   vi(스텁) · 「용신」·「지금 대운」을 비우는 문장(`r_judgment.uncertain`·`r_precision.5`)은 **이 네 표본에서 안 선다**
+ *   (가리키는 부품 규칙은 들어 있다 — 서는 표본이 오면 그대로 문다) · 대운 두 벌 **어느 쪽이 어느 방향인지**(글자 없음).
+ * ⚠️무겁다(브라우저 네 판). playwright 가 없으면 **건너뛴다**.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, mkdirSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize, extname } from 'node:path';
+import { judgeToday } from '../engine/judge.js';
+import { FAVOR_BANDS } from '../engine/yongshin.js';
+import { ENGINE_VERSION } from '../engine/version.js';
+import { pinKey } from './v2ReportPin.js';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+
+let SKIP = false;
+try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌더 검사 불가'; }
+
+/** 디스크 바이트 — ⛔로더를 안 거친다. */
+const PACK = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/report.json'), 'utf8'));
+const STEP = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
+const TAROT = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/tarot.json'), 'utf8'));
+const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
+
+const WHEN = '2026-01-02';
+const BIRTH = '1990-05-17';
+const PICKS = Object.freeze({ spread: 'today-3', picks: ['fool', 'magician', 'sun'] });
+
+/** ★표본 넷 — 고정(무작위 0). `seeded` = 핀 주입(성별 있음 · 위 머리 참조). */
+export const SAMPLES = Object.freeze([
+  { id: 'hour+gender', hour: 10, gender: 'M', tarot: true, seeded: true },
+  { id: 'hour-nogender', hour: 10, gender: null, tarot: false, seeded: false },
+  { id: 'nohour+gender', hour: undefined, gender: 'F', tarot: false, seeded: true },
+  { id: 'nohour-nogender', hour: undefined, gender: null, tarot: false, seeded: false },
+]);
+
+/** 방아쇠 다섯 — 판정 `0309 §3-3` 수락 ① 의 낫표 그대로. */
+const TRIGGERS = Object.freeze(['아래', '네 기둥', '세 기둥', '두 경우', '비워']);
+
+/** 그 표본이 화면에 낼 트레이스(사실) — ⛔화면 함수가 아니라 엔진이 짓는다. */
+function traceOf(s) {
+  const input = { birth: BIRTH, hour: s.hour, gender: s.gender, when: WHEN };
+  const trace = s.tarot ? judgeToday(input, { tarot: PICKS }) : judgeToday(input, {});
+  trace.when = WHEN;
+  return trace;
+}
+
+/* ── 정적 서버(빈 포트) ─────────────────────────────────────────────── */
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml', '.png': 'image/png',
+};
+function serve() {
+  const server = createServer(async (req, res) => {
+    const path = decodeURIComponent((req.url || '/').split('?')[0]);
+    const file = normalize(join(ROOT, path));
+    if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+    let body;
+    try { body = await readFile(file); } catch { res.writeHead(404).end('not found'); return; }
+    res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
+    res.end(body);
+  });
+  return new Promise((r) => server.listen(0, '127.0.0.1', () => r(server)));
+}
+
+/** 한 섹션의 원자료 — 노드 차례 그대로(줄 · 부품 · 머리). */
+async function readPage(page) {
+  return page.evaluate(() => {
+    const sections = [...document.querySelectorAll('[data-report-section]')].map((sec) => {
+      const nodes = [];
+      for (const el of sec.querySelectorAll('*')) {
+        if (el.classList.contains('v2-report__line')) nodes.push({ kind: 'line', text: el.textContent.trim() });
+        else if (el.hasAttribute('data-report-part')) {
+          nodes.push({
+            kind: 'part',
+            part: el.getAttribute('data-report-part'),
+            pillar: el.getAttribute('data-pillar'),
+            flow: el.getAttribute('data-flow'),
+            band: el.getAttribute('data-band'),
+            empty: el.hasAttribute('data-empty'),
+            text: el.textContent.trim(),
+          });
+        } else if (el.hasAttribute('data-report-head')) nodes.push({ kind: 'head', text: el.textContent.trim() });
+      }
+      /* 글자 든 잎 — 숫자 검사용(어느 부품 · 줄 안인가). */
+      const leaves = [...sec.querySelectorAll('*')]
+        .filter((el) => el.children.length === 0 && el.textContent.trim())
+        .map((el) => ({
+          text: el.textContent.trim(),
+          inLine: !!el.closest('.v2-report__line'),
+          part: (el.closest('[data-report-part]') || { getAttribute: () => null }).getAttribute('data-report-part'),
+        }));
+      return { id: sec.getAttribute('data-report-section'), nodes, leaves };
+    });
+    return { sections, text: document.body.innerText };
+  });
+}
+
+/** 틀 → 정규식(자리표시 = 한 글자 이상). ⚠️정규식 특수문자는 문자 목록으로 걷는다. */
+const SPECIAL = new Set(['.', '*', '+', '?', '^', '$', '{', '}', '(', ')', '|', '[', ']', String.fromCharCode(92)]);
+function templateRegex(tpl) {
+  const names = [];
+  let src = '';
+  for (const part of String(tpl).split(/(\{[^{}]+\})/)) {
+    const m = /^\{([^{}]+)\}$/.exec(part);
+    if (m) { names.push(m[1]); src += '(.+?)'; continue; }
+    for (const ch of part) src += SPECIAL.has(ch) ? String.fromCharCode(92) + ch : ch;
+  }
+  return { re: new RegExp(`^${src}$`), names };
+}
+const TEMPLATES = Object.entries(PACK).map(([key, tpl]) => ({ key, tpl, ...templateRegex(tpl) }));
+
+/** 화면 줄 → 팩 키(하나). ⛔못 찾거나 둘이면 터진다. */
+function keyOfLine(text) {
+  const hits = TEMPLATES.filter((t) => t.re.test(text));
+  if (hits.length !== 1) throw new Error(`줄을 팩 키 하나로 못 되찾았다(${hits.length}) — '${text}'`);
+  const t = hits[0];
+  const got = t.re.exec(text).slice(1);
+  return { key: t.key, tpl: t.tpl, values: Object.fromEntries(t.names.map((n, i) => [n, got[i]])) };
+}
+
+/**
+ * ★★틀 글자 → 요구 부품. 가리키는 낱말은 **틀에서** 읽는다.
+ * 돌려주는 것: `[{need, ok}]` — 한 문장이 여러 부품을 요구할 수 있다.
+ */
+function requirements(tpl, sectionId, byId, lineIndex) {
+  const sec = byId[sectionId];
+  const partsIn = (id, pred) => (byId[id] ? byId[id].nodes.filter((n) => n.kind === 'part' && pred(n)) : []);
+  const pillarCells = (id, empty) => partsIn(id, (n) => n.part === 'pillar' && n.empty === empty);
+  const out = [];
+  if (tpl.includes('네 기둥')) out.push({ need: '네 기둥 = 찬 기둥 칸 4', ok: pillarCells(sectionId, false).length === 4 });
+  if (tpl.includes('세 기둥')) out.push({ need: '세 기둥 = 찬 기둥 칸 3', ok: pillarCells(sectionId, false).length === 3 });
+  if (tpl.includes('비워')) {
+    let known = 0;
+    if (tpl.includes('시주')) {
+      known += 1;
+      out.push({ need: '시주 비움 = 달력 층의 빈 시주 칸 1',
+        ok: partsIn('calendar', (n) => n.part === 'pillar' && n.pillar === 'hour' && n.empty).length === 1 });
+    }
+    if (tpl.includes('대운')) {
+      known += 1;
+      out.push({ need: '대운 비움 = 시기별 운 층 대운 줄의 빈 배지',
+        ok: partsIn('flow', (n) => n.part === 'band' && n.flow === 'daeun' && n.empty).length >= 1 });
+    }
+    if (tpl.includes('용신')) {
+      known += 1;
+      out.push({ need: '용신 비움 = 어떻게 봤나 층의 빈 배지', ok: partsIn('judgment', (n) => n.part === 'band' && n.empty).length === 1 });
+    }
+    if (known === 0) throw new Error(`「비워」가 무엇을 비우는지 틀에서 못 읽었다 — '${tpl}'`);
+  }
+  if (tpl.includes('아래')) {
+    const after = sec.nodes.slice(lineIndex + 1).filter((n) => n.kind === 'part');
+    out.push({ need: '아래 = 같은 층 카드 안 줄 뒤 부품 ≥1', ok: after.length >= 1 });
+    if (tpl.includes('오행')) out.push({ need: '오행 분포 = 오행 칸 5', ok: after.filter((n) => n.part === 'element').length === 5 });
+    if (tpl.includes('십성')) out.push({ need: '십성 나열 ≥1', ok: after.filter((n) => n.part === 'tenGod').length >= 1 });
+    if (tpl.includes('십이운성')) out.push({ need: '십이운성 나열 ≥1', ok: after.filter((n) => n.part === 'stage').length >= 1 });
+  }
+  if (tpl.includes('두 경우')) {
+    if (!(tpl.includes('10년 운') || tpl.includes('대운'))) throw new Error(`「두 경우」가 무엇의 두 경우인지 못 읽었다 — '${tpl}'`);
+    out.push({ need: '두 경우 = 시기별 운 층 대운 줄 2', ok: partsIn('flow', (n) => n.part === 'flow-row' && n.flow === 'daeun').length === 2 });
+  }
+  return out;
+}
+
+/* ── 한 번 걷고 넷이 나눠 읽는다 ───────────────────────────────────── */
+let walked = null;
+function walk() {
+  walked ||= (async () => {
+    const { chromium } = await import('playwright');
+    const server = await serve();
+    const port = server.address().port;
+    const browser = await chromium.launch();
+    const shots = process.env.REPORT_PARTS_SHOTS || '';
+    if (shots) mkdirSync(join(ROOT, shots), { recursive: true });
+    const out = [];
+    try {
+      for (const s of SAMPLES) {
+        const trace = traceOf(s);
+        const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 2, locale: 'ko-KR' });
+        const seed = { 'lumi:anonId': 'anon_fixed_harness', 'lumi:selfBirth': BIRTH };
+        if (Number.isInteger(s.hour)) seed['lumi:selfBirthHour'] = String(s.hour);
+        if (s.seeded) {
+          seed[pinKey({ birth: BIRTH, hour: s.hour }, WHEN)] = JSON.stringify({
+            engineVersion: ENGINE_VERSION, packVersions: null, packHash: null, savedAt: WHEN, trace,
+          });
+        }
+        await ctx.addInitScript((kv) => { try { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); } catch { /* 차단 */ } }, seed);
+        const page = await ctx.newPage();
+        await page.clock.setFixedTime(new Date(`${WHEN}T09:00:00`));
+        await page.goto(`http://127.0.0.1:${port}/public/index.html#/v2/report`, { waitUntil: 'domcontentloaded' });
+        await page.locator('[data-report-section]').first().waitFor({ state: 'attached', timeout: 20000 });
+        await page.waitForTimeout(200);
+        const got = await readPage(page);
+        const pinState = await page.locator('.v2-report').getAttribute('data-pin');
+        if (shots) await page.screenshot({ path: join(ROOT, shots, `report-${s.id}.png`), fullPage: true });
+        out.push({ sample: s, trace, pinState, ...got });
+        await ctx.close();
+      }
+    } finally {
+      await browser.close();
+      server.close();
+    }
+    return out;
+  })();
+  return walked;
+}
+
+const OPTS = { skip: SKIP, timeout: 240000 };
+
+test('P0 표본 넷이 섰다 — 주입 표본은 주입한 핀을 폈다(stored) · 계산 표본은 새로 박았다(fresh)', OPTS, async (tc) => {
+  const rows = await walk();
+  assert.equal(rows.length, 4);
+  for (const r of rows) {
+    assert.ok(r.sections.length > 0, `${r.sample.id}: 섹션 0`);
+    assert.equal(r.pinState, r.sample.seeded ? 'stored' : 'fresh', `${r.sample.id}: 핀 상태가 표본 조건과 다르다`);
+    /* ★성별이 트레이스에 실렸는가 — 주입 표본의 전제. */
+    const genderUnknown = r.sections.some((sec) => sec.nodes.some((n) => n.kind === 'line' && n.text === PACK['report.r_precision.gender']));
+    assert.equal(genderUnknown, r.sample.gender === null, `${r.sample.id}: 성별 문장 유무가 표본과 다르다`);
+  }
+});
+
+test('P1 ★★가리키는 문장 ↔ 부품 — 방아쇠 문장마다 그 층 카드에 대응 부품이 있다(표본 넷 · 절대수)', OPTS, async (tc) => {
+  const rows = await walk();
+  const table = [];
+  const crying = [];
+  const triggeredKeys = new Set();
+  let shown = 0;
+  let triggered = 0;
+  for (const r of rows) {
+    const byId = Object.fromEntries(r.sections.map((sec) => [sec.id, sec]));
+    let sShown = 0; let sTrig = 0; let sCry = 0;
+    for (const sec of r.sections) {
+      sec.nodes.forEach((n, i) => {
+        if (n.kind !== 'line') return;
+        sShown += 1;
+        const { key, tpl } = keyOfLine(n.text);
+        if (!TRIGGERS.some((w) => tpl.includes(w))) return;
+        sTrig += 1;
+        triggeredKeys.add(key);
+        const reqs = requirements(tpl, sec.id, byId, i);
+        const bad = reqs.filter((q) => !q.ok);
+        if (bad.length) { sCry += 1; crying.push(`${r.sample.id} · ${key} · ${bad.map((b) => b.need).join(' / ')}`); }
+      });
+    }
+    shown += sShown; triggered += sTrig;
+    table.push(`${r.sample.id.padEnd(16)} 선 줄 ${sShown} · 방아쇠 줄 ${sTrig} · 우는 줄 ${sCry}`);
+  }
+  const cryKeys = new Set(crying.map((c) => c.split(' · ')[1]));
+  tc.diagnostic(`[P1] 표본 ${rows.length} · 선 줄 ${shown} · 방아쇠 줄 ${triggered} · 우는 줄 ${crying.length} · 우는 팩 키 ${cryKeys.size}`);
+  for (const l of table) tc.diagnostic(`[P1]   ${l}`);
+  for (const c of crying) tc.diagnostic(`[P1]   우는 줄: ${c}`);
+  /* ★양성 대조 — 이 네 표본이 방아쇠 문장 다섯 키를 **실제로 세운다**(0 이면 이 잠금은 공허하다). */
+  const mustTrigger = ['report.r_calendar.1', 'report.r_calendar.2', 'report.r_natal.1',
+    'report.r_precision.birthTime', 'report.r_precision.gender'];
+  for (const k of mustTrigger) assert.ok(triggeredKeys.has(k), `★표본 넷에서 ${k} 가 안 섰다 — 표본이 좁아졌다`);
+  assert.deepEqual(crying, [], `★문장이 가리키는 부품이 없다 ${crying.length} 줄(팩 키 ${cryKeys.size})`);
+});
+
+test('P2 층 머리 줄 = §2-2 글자(번호 0) · 머리/핀 층엔 머리 없음 · 「판단」「정밀도」「年柱」 0', OPTS, async (tc) => {
+  const rows = await walk();
+  const LAYER = KO.v2steps.reportLayer;
+  let heads = 0;
+  for (const r of rows) {
+    for (const sec of r.sections) {
+      const hs = sec.nodes.filter((n) => n.kind === 'head').map((n) => n.text);
+      if (sec.id === 'head' || sec.id === 'pin') { assert.deepEqual(hs, [], `${r.sample.id} ${sec.id}: 머리 줄이 없어야 한다`); continue; }
+      assert.deepEqual(hs, [LAYER[sec.id]], `★${r.sample.id} ${sec.id}: 층 머리 줄이 §2-2 글자가 아니다`);
+      assert.equal(/[0-9]/.test(hs[0]), false, `★${r.sample.id} ${sec.id}: 층 머리에 숫자`);
+      heads += 1;
+    }
+    for (const w of ['판단', '정밀도', '年柱']) assert.equal(r.text.includes(w), false, `★${r.sample.id}: 화면에 「${w}」`);
+  }
+  tc.diagnostic(`[P2] 층 머리 줄 ${heads}`);
+  assert.ok(heads > 0);
+});
+
+test('P3 점수 숫자 0 — 숫자는 팩 틀 글자 · 사실 자리(생일·날·나이·판·저장 시각·받은 것) · 오행 개수에만', OPTS, async (tc) => {
+  const rows = await walk();
+  const FACT = new Set(['birthDate', 'when', 'startAge', 'endAge', 'engineVersion', 'savedAt', '받은 항목']);
+  const bad = [];
+  let digitLeaves = 0;
+  for (const r of rows) {
+    for (const sec of r.sections) {
+      for (const n of sec.nodes.filter((x) => x.kind === 'line')) {
+        const { tpl, values } = keyOfLine(n.text);
+        void tpl;
+        for (const [name, v] of Object.entries(values)) {
+          if (/[0-9]/.test(v) && !FACT.has(name)) bad.push(`${r.sample.id} · 줄 자리 {${name}} = '${v}'`);
+        }
+      }
+      for (const leaf of sec.leaves) {
+        if (leaf.inLine || !/[0-9]/.test(leaf.text)) continue;
+        digitLeaves += 1;
+        if (leaf.part !== 'element-count') bad.push(`${r.sample.id} · ${sec.id} · 부품 ${leaf.part} = '${leaf.text}'`);
+      }
+    }
+  }
+  tc.diagnostic(`[P3] 줄 밖 숫자 잎 ${digitLeaves} · 위반 ${bad.length}`);
+  assert.deepEqual(bad, []);
+});
+
+test('P4 없는 층은 노드 0 · 대운 줄 수 = 성별 사실 · 배지 = 트레이스 밴드 · 카드 = 뽑은 수', OPTS, async (tc) => {
+  const rows = await walk();
+  const bandText = (band) => {
+    const i = FAVOR_BANDS.findIndex((b) => b.band === band);
+    assert.ok(i >= 0, `모르는 밴드 ${band}`);
+    return STEP[`step.score.${i + 1}`];
+  };
+  for (const r of rows) {
+    const t = r.trace;
+    const ids = r.sections.map((s) => s.id);
+    assert.equal(ids.includes('tarot'), !!t.tarot, `${r.sample.id}: 카드 층 유무`);
+    assert.equal(ids.includes('final'), !!t.tarot, `${r.sample.id}: 한 문장 층 유무`);
+    assert.equal(ids.includes('relation'), false, `${r.sample.id}: 혼자 리포트에 관계 층`);
+    const byId = Object.fromEntries(r.sections.map((sec) => [sec.id, sec]));
+    const parts = (id) => (byId[id] ? byId[id].nodes.filter((n) => n.kind === 'part') : []);
+    /* 대운 줄 = 성별을 알면 한 벌 · 모르면 두 벌(03장 §1). */
+    const flowRows = parts('flow').filter((n) => n.part === 'flow-row');
+    assert.equal(flowRows.filter((n) => n.flow === 'daeun').length, t.input.gender ? 1 : 2, `★${r.sample.id}: 대운 줄 수`);
+    for (const f of ['year', 'month', 'day']) {
+      assert.equal(flowRows.filter((n) => n.flow === f).length, 1, `${r.sample.id}: ${f} 줄`);
+      const badge = parts('flow').filter((n) => n.part === 'band' && n.flow === f);
+      const fav = t.flow[f].favor;
+      assert.equal(badge.length, 1, `${r.sample.id}: ${f} 배지`);
+      if (fav) assert.equal(badge[0].text, bandText(fav.band), `★${r.sample.id}: ${f} 배지 글자 ≠ 트레이스 밴드`);
+      else assert.equal(badge[0].empty, true, `${r.sample.id}: ${f} 밴드 없는데 배지가 찼다`);
+    }
+    const dBadges = parts('flow').filter((n) => n.part === 'band' && n.flow === 'daeun');
+    if (t.flow.daeun.current) {
+      assert.deepEqual(dBadges.map((b) => b.text), [bandText(t.flow.daeun.current.favor.band)], `★${r.sample.id}: 대운 배지`);
+    } else {
+      assert.ok(dBadges.length >= 1 && dBadges.every((b) => b.empty), `★${r.sample.id}: 지금 대운이 없는데 배지가 찼다`);
+    }
+    /* 기둥 칸 = 넷(시주 없으면 그 칸은 빈 칸). */
+    const cells = parts('calendar').filter((n) => n.part === 'pillar');
+    assert.equal(cells.length, 4, `${r.sample.id}: 기둥 칸 수`);
+    assert.equal(cells.filter((c) => c.empty).length, t.calendar.pillars.hour ? 0 : 1, `${r.sample.id}: 빈 기둥 칸 수`);
+    /* 카드 세 장 — 뽑은 것만. */
+    const cards = parts('tarot').filter((n) => n.part === 'card');
+    assert.equal(cards.length, t.tarot ? t.tarot.positions.length : 0, `${r.sample.id}: 카드 수`);
+    if (t.tarot) {
+      t.tarot.positions.forEach((p, i) => {
+        const name = TAROT[`tarot.${p.card.id}.display.name`];
+        assert.ok(cards[i].text.startsWith(name), `${r.sample.id}: 카드 ${i} 이름`);
+      });
+    }
+  }
+});
