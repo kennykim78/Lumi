@@ -1,0 +1,206 @@
+/**
+ * 걸음 ① 요약 줄 잠금 — 판정 `0315 §2-2` N1 · `§5 4` · `§11-3 3`(컴프 `11a` · RC19-G 수락).
+ *
+ * ★한 줄: 걸음 ① 풀이(`{interp}` · strength 로 갈린다)는 걸음 ① 의 **유일한 결과**인데 머리 요약 줄
+ *   「{q1} · {interp}」 한 줄 말줄임에 잘려 **어디서도 끝까지 안 읽혔다**. ⇒ 요약 줄 값 = 풀이 하나 · 말줄임 0 ·
+ *   두 줄 허용(`keep-all` · 라벨 윗줄 정렬). ③전 걸음 2 요약 줄은 **한 줄 말줄임 그대로**(규칙이 새지 않았나).
+ *
+ *   M1 430px × strength 넷(balanced·strong·uncertain·weak) — 값 == 팩 풀이 · `scrollWidth ≤ clientWidth`.
+ *   M2 ★**두 줄 경로를 실제로 태운다** — 360px · 가장 긴 풀이(26자) → 줄 수 2 · 넘침 0 · 낱말 안 끊김 0 ·
+ *      그리고 같은 판 ③전 걸음 2 요약 줄 = 줄 수 1. (430px 만 재면 여유 0.5px 로 한 줄이라 접힘이 한 번도 안 돈다 · `0315 §11-2` 1)
+ *
+ * ★대조군: 풀이 글자는 **디스크 팩**(`content/ko/_v2/step.json`)에서 따로 읽는다. 줄 수는 글자 노드의 Range 조각(줄 상자) 수로 센다.
+ * ⚠️안 보는 것: 기기 글꼴(시험 브라우저의 기본 산세리프) · 360·430 밖의 폭 · 다크 · vi · 다른 걸음 요약 줄(③전 걸음 2 하나만).
+ * ⚠️무겁다(브라우저). playwright 가 없으면 **건너뛴다**. 서버는 `listen(0)`.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize, extname } from 'node:path';
+import { INTERP_STEP1_BY_STRENGTH } from './v2StepKeys.js';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const PACK = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
+
+let SKIP = false;
+try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌더 검사 불가'; }
+
+/**
+ * strength 넷 표본 — `_workspace/0315/strength-samples.mjs` 가 찾은 첫 판(결정론 · 생시 모름 = 온보딩 생시 칸을 안 고름 · 날 2026-01-02).
+ * ⚠️uncertain 은 절입일(월지 후보 둘)이라 생시를 알면 안 선다 — 넷 다 생시 모름으로 맞췄다.
+ * ★★**uncertain 은 지금 화면이 안 선다**(2026-09-29 실측 · `_workspace/0315/uncertain-probe.mjs`): 용신이 없어 `today.favor` 가 null 이고
+ *   `engine/plan.js` `planFromTrace` 가 `favor.value` 를 읽다 던진다 → `#/v2/today` 가 빈 화면(pageerror). 엔진 결함이라 이 트랙이
+ *   못 고친다(⛔engine/) ⇒ `screen: false` 로 **적고 세며**, M3 가 그 결함을 문다(고쳐지면 M3 가 울어 M1 에 넣으라고 말한다).
+ */
+const WHEN = '2026-01-02';
+const SAMPLES = Object.freeze([
+  { strength: 'balanced', birth: '1980-01-02', screen: true },
+  { strength: 'strong', birth: '1980-01-01', screen: true },
+  { strength: 'uncertain', birth: '1980-01-06', screen: false },
+  { strength: 'weak', birth: '1980-01-04', screen: true },
+]);
+const ON_SCREEN = SAMPLES.filter((s) => s.screen);
+const interpOf = (s) => PACK[INTERP_STEP1_BY_STRENGTH[s]];
+/** 가장 긴 풀이(글자 수) — 두 줄 경로 표본. */
+const LONGEST = [...ON_SCREEN].sort((a, b) => [...interpOf(b.strength)].length - [...interpOf(a.strength)].length)[0];
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json' };
+
+function serve() {
+  const server = createServer(async (req, res) => {
+    const path = decodeURIComponent((req.url || '/').split('?')[0]);
+    const file = normalize(join(ROOT, path));
+    if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+    let body;
+    try { body = await readFile(file); } catch { res.writeHead(404).end('not found'); return; }
+    res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
+    res.end(body);
+  });
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      server.off('error', reject);
+      resolve({ server, base: `http://127.0.0.1:${server.address().port}` });
+    });
+  });
+}
+
+/** 요약 줄 한 노드의 잰 값 — 글자 · 넘침 · 줄 수(Range 줄 상자) · 낱말마다 줄 상자 수. */
+const MEASURE = (sel) => {
+  const el = document.querySelector(sel);
+  if (!el) return null;
+  const node = el.firstChild;
+  const tops = (range) => new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size;
+  let lines = 0;
+  const split = [];
+  if (node && node.nodeType === 3) {
+    const all = document.createRange();
+    all.selectNodeContents(el);
+    lines = tops(all);
+    let at = 0;
+    for (const w of node.textContent.split(' ')) {
+      if (w) {
+        const r = document.createRange();
+        r.setStart(node, at);
+        r.setEnd(node, at + w.length);
+        if (tops(r) > 1) split.push(w);
+      }
+      at += w.length + 1;
+    }
+  }
+  return { text: el.textContent, sw: el.scrollWidth, cw: el.clientWidth, lines, split };
+};
+
+async function open(browser, base, sample, width) {
+  const ctx = await browser.newContext({ viewport: { width, height: 932 }, locale: 'ko-KR' });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(20000);
+  await page.clock.setFixedTime(new Date(`${WHEN}T09:00:00`));
+  await page.goto(`${base}/public/index.html#/`, { waitUntil: 'domcontentloaded' });
+  await page.locator('#onb-birth').waitFor({ state: 'visible' });
+  await page.locator('#onb-birth').click();
+  await page.locator('#onb-birth').type(sample.birth.replace(/-/g, ''), { delay: 10 });
+  await page.locator('[data-act="start"]').click();
+  await page.waitForTimeout(400);
+  await page.goto(`${base}/public/index.html#/v2/today`, { waitUntil: 'domcontentloaded' });
+  await page.locator('[data-instrument]').first().waitFor({ state: 'attached' });
+  await page.waitForTimeout(250);
+  return { ctx, page };
+}
+
+const STEP1 = '.v2-step--1 > .v2-step__head > .v2-step__summary';
+const STEP3 = '.v2-step--3 > .v2-step__head > .v2-step__summary';
+
+let walked = null;
+function walkAll() {
+  walked ||= (async () => {
+    const { chromium } = await import('playwright');
+    const { server, base } = await serve();
+    const browser = await chromium.launch();
+    try {
+      const at430 = [];
+      for (const s of ON_SCREEN) {
+        const { ctx, page } = await open(browser, base, s, 430);
+        try { at430.push({ ...s, m: await page.evaluate(MEASURE, STEP1) }); } finally { await ctx.close(); }
+      }
+      const { ctx, page } = await open(browser, base, LONGEST, 360);
+      let at360;
+      try {
+        const one = await page.evaluate(MEASURE, STEP1);
+        /* ③전 — 사람의 입력만(다음 → 행동 → 주사위면 「다음」). */
+        await page.locator('.v2-step__next').click();
+        await page.waitForTimeout(200);
+        await page.locator('.v2-step__act').click();
+        await page.waitForTimeout(250);
+        const to3 = page.locator('.v2-step__to3');
+        if (await to3.count() && await to3.isVisible()) { await to3.click(); await page.waitForTimeout(200); }
+        const pre3 = await page.evaluate((sel) => {
+          const el = document.querySelector(sel);
+          if (!el || !el.offsetParent) return null;
+          const r = document.createRange();
+          r.selectNodeContents(el);
+          const lines = new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size;
+          const h = el.getBoundingClientRect().height;
+          const lh = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.2;
+          return { text: el.textContent, lines, boxLines: Math.round(h / lh), white: getComputedStyle(el).whiteSpace };
+        }, STEP3);
+        at360 = { one, pre3 };
+      } finally { await ctx.close(); }
+      return { at430, at360 };
+    } finally {
+      await browser.close();
+      server.close();
+    }
+  })();
+  return walked;
+}
+
+const OPTS = { skip: SKIP, timeout: 240000 };
+
+test('M0 ★대조군 — strength 넷의 풀이가 팩에 있고 · 가장 긴 것이 26자', () => {
+  for (const s of SAMPLES) assert.equal(typeof interpOf(s.strength), 'string', `팩에 ${s.strength} 풀이가 없다`);
+  assert.equal([...interpOf(LONGEST.strength)].length, 26, `★가장 긴 풀이 ${LONGEST.strength} 가 26자가 아니다`);
+});
+
+test('M1 ★★430px · 화면에 서는 strength 셋(balanced·strong·weak) — 걸음 ① 요약 값 == 풀이 · 넘침 0', OPTS, async () => {
+  const { at430 } = await walkAll();
+  assert.equal(at430.length, 3, '★잰 표본이 셋이 아니다(uncertain 은 M3)');
+  const bad = [];
+  for (const r of at430) {
+    assert.ok(r.m, `${r.strength}: 걸음 ① 요약 줄이 없다`);
+    const want = interpOf(r.strength);
+    if (r.m.text !== want) bad.push(`${r.strength}: 값 「${r.m.text}」 ≠ 풀이 「${want}」`);
+    else if (r.m.sw > r.m.cw) bad.push(`${r.strength}: 넘침 scrollWidth ${r.m.sw} > clientWidth ${r.m.cw}`);
+  }
+  assert.deepEqual(bad, [], `★걸음 ① 요약 줄 ${bad.length}/${at430.length}`);
+});
+
+test('M3 ★uncertain 표본은 지금 화면이 안 선다(엔진 결함 등재) — 고쳐지면 여기가 울고 M1 에 넣어야 한다', async () => {
+  const { judgeToday } = await import('../engine/judge.js');
+  const { planFromTrace } = await import('../engine/plan.js');
+  const s = SAMPLES.find((x) => x.strength === 'uncertain');
+  const tr = judgeToday({ birth: s.birth, when: WHEN }, {});
+  assert.equal(tr.judgment.strength.band, 'uncertain', '★표본이 uncertain 이 아니다');
+  assert.equal(tr.today.favor, null, '★uncertain 인데 today.favor 가 섰다 — 결함 전제가 바뀌었다');
+  assert.throws(() => planFromTrace(tr, WHEN), '★planFromTrace 가 이제 던지지 않는다 — uncertain 을 M1 에 넣고(screen: true) 이 시험을 지워라');
+});
+
+test('M2 ★★360px · 26자 풀이 — 줄 수 2 · 넘침 0 · 낱말 안 끊김 0 · ③전 걸음 2 요약 줄 = 줄 수 1', OPTS, async () => {
+  const { at360: { one, pre3 } } = await walkAll();
+  const bad = [];
+  if (!one) bad.push('걸음 ① 요약 줄이 없다');
+  else {
+    if (one.text !== interpOf(LONGEST.strength)) bad.push(`값 「${one.text}」 ≠ 풀이`);
+    if (one.lines !== 2) bad.push(`줄 수 ${one.lines}(2 여야 한다)`);
+    if (one.sw > one.cw) bad.push(`넘침 ${one.sw} > ${one.cw}`);
+    if (one.split.length) bad.push(`낱말 안에서 끊김 ${one.split.join('·')}`);
+  }
+  if (!pre3) bad.push('③전 걸음 2 요약 줄이 안 보인다');
+  else if (pre3.lines !== 1 || pre3.boxLines !== 1) bad.push(`③전 걸음 2 요약 줄 줄 수 ${pre3.lines}/${pre3.boxLines}(1 이어야 한다 · white-space ${pre3.white})`);
+  assert.deepEqual(bad, [], `★두 줄 경로 ${bad.length}`);
+});

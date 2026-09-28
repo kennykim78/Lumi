@@ -107,6 +107,16 @@
   font-size: var(--v2-text-summary-size);
   color: var(--v2-ink-secondary);
 }
+/* ★★걸음 ① 요약 값만 두 줄 허용(2026-09-29 · `0315 §11-3 3` · 컴프 `11a` 선언 그대로 — 말줄임 0 · `keep-all` · 줄 높이 1.6 ·
+   두 줄이 되면 라벨이 윗줄에 붙는다). ⛔다른 걸음 요약 줄(③전 걸음 2)은 위 한 줄 말줄임 그대로 · 잠금 `web/v2TodayStepOneSummary.test.js`. */
+.v2-step--1 > .v2-step__head:has(> .v2-step__summary) { align-items: flex-start; }
+.v2-step--1 > .v2-step__head > .v2-step__summary {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  word-break: keep-all;
+  line-height: var(--v2-text-body-line);
+}
 
 /* ── ★★「오늘의 도구」 카드 — 컴프 `4a` 가운데(흰 바탕 · CTA 색 1.5 테두리 · 반경 20 · 가운데 정렬) ── */
 .v2-step__tool {

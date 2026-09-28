@@ -403,9 +403,12 @@ export function renderV2TodaySteps(person, when) {
        ⛔컴프 머리 오른쪽 「일」 알약은 **답한 선택지 배지**다(3판 K1 「답한 뒤 · 접힘」) — 오늘 면 걸음 ① 에는
          고르는 자리가 없어 **값이 없다** ⇒ 빈 알약을 세우지 않는다.
        ⛔컴프 도구 카드 아래 「오늘 무엇으로 볼지는 이미 정해져 있습니다 …」 는 옮기지 않았다(습니다체 설명 줄 · 새 i18n 키 · 보고 감독자리). */
+    /* ★★요약 값 = **풀이 하나**(2026-09-29 · `0315 §2-2` N1 · `§11-3 3` · 컴프 `11a` · RC19-G 수락) — 앞 판은 「{q1} · {interp}」 한 줄
+         말줄임이라 걸음 ① 의 유일한 결과(풀이)가 **어디서도 끝까지 안 읽혔다**. `{q1}` 은 오늘 면에 답할 자리가 없는 물음이다.
+         두 줄 허용은 이 걸음의 요약 값 노드만(`v2-today.css` · ③전 걸음 2 요약 줄은 한 줄 말줄임 그대로 · 잠금 `v2TodayStepOneSummary`). */
     s1.appendChild(headCard(
       line('t-caption v2-step__label', stepNameText(1)),
-      line('t-caption v2-step__summary', summaryText([texts.step1.q, stepOneInterp(pack, trace)])),
+      line('t-caption v2-step__summary', summaryText([stepOneInterp(pack, trace)])),
     ));
     s1.appendChild(line('t-h2 v2-step__invite', texts.step1.invite));
     const tool = document.createElement('div');
