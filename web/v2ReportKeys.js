@@ -76,6 +76,17 @@ export const R_PRECISION = Object.freeze({
   beforeFirstDaeun: 'report.r_precision.5',
 });
 
+/**
+ * ★지금 대운이 없는 이유 — `flow.daeun.currentReason` 3(11장 §2) → 걸음 팩 `step.daeun.6~8`
+ * (09장 `{daeun}` 갈래 8 = favor 5 + `currentReason` 3 · 판정 `0311` 3b-4 「이미 있는 글자」).
+ * ⚠️키 차례는 팩 문장 뜻으로 묶었다 — 6 = 성별(방향) · 7 = 태어난 때 · 8 = 첫 대운 전.
+ */
+export const DAEUN_REASON = Object.freeze({
+  'gender-unknown': 'step.daeun.6',
+  'hour-unknown': 'step.daeun.7',
+  'before-first': 'step.daeun.8',
+});
+
 /** 핀 — 「그때의 계산」 자리. 갈래 2(핀 있음 · 엔진 판이 없던 구 레코드). */
 export const R_PIN = Object.freeze({ pinned: 'report.r_pin.1', legacy: 'report.r_pin.2' });
 

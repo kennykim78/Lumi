@@ -109,6 +109,11 @@ async function readPage(page) {
             pillar: el.getAttribute('data-pillar'),
             flow: el.getAttribute('data-flow'),
             band: el.getAttribute('data-band'),
+            dir: el.getAttribute('data-dir'),
+            input: el.getAttribute('data-input'),
+            unknown: el.getAttribute('data-unknown'),
+            row: el.getAttribute('data-row'),
+            reason: el.getAttribute('data-reason'),
             empty: el.hasAttribute('data-empty'),
             text: el.textContent.trim(),
           });
@@ -171,8 +176,9 @@ function requirements(tpl, sectionId, byId, lineIndex) {
     }
     if (tpl.includes('대운')) {
       known += 1;
-      out.push({ need: '대운 비움 = 시기별 운 층 대운 줄의 빈 배지',
-        ok: partsIn('flow', (n) => n.part === 'band' && n.flow === 'daeun' && n.empty).length >= 1 });
+      /* ★0311 §5 3-b — 빈 배지가 내려가고 그 자리에 **이유 한 줄**이 선다(⛔빈 알약 요소 0). */
+      out.push({ need: '대운 비움 = 시기별 운 층의 대운 이유 한 줄',
+        ok: partsIn('flow', (n) => n.part === 'daeun-reason').length === 1 });
     }
     if (tpl.includes('용신')) {
       known += 1;
@@ -323,6 +329,10 @@ test('P3 점수 숫자 0 — 숫자는 팩 틀 글자 · 사실 자리(생일·�
       for (const leaf of sec.leaves) {
         if (leaf.inLine || !/[0-9]/.test(leaf.text)) continue;
         digitLeaves += 1;
+        /* ★0311 3-b 로 는 둘 — 받은 것 줄(입력 그대로 = 사실 · 「받은 항목」과 같은 자리) ·
+           이유 한 줄(팩 step.daeun 문장 **그대로**일 때만 = 팩 틀 글자). */
+        if (leaf.part === 'input-row') continue;
+        if (leaf.part === 'daeun-reason' && Object.values(STEP).includes(leaf.text)) continue;
         if (leaf.part !== 'element-count') bad.push(`${r.sample.id} · ${sec.id} · 부품 ${leaf.part} = '${leaf.text}'`);
       }
     }
@@ -361,7 +371,8 @@ test('P4 없는 층은 노드 0 · 대운 줄 수 = 성별 사실 · 배지 = �
     if (t.flow.daeun.current) {
       assert.deepEqual(dBadges.map((b) => b.text), [bandText(t.flow.daeun.current.favor.band)], `★${r.sample.id}: 대운 배지`);
     } else {
-      assert.ok(dBadges.length >= 1 && dBadges.every((b) => b.empty), `★${r.sample.id}: 지금 대운이 없는데 배지가 찼다`);
+      /* ★0311 §5 3-b — 지금 대운이 없으면 배지가 **없다**(빈 알약 0) · 이유 한 줄이 대신 선다(P5). */
+      assert.deepEqual(dBadges, [], `★${r.sample.id}: 지금 대운이 없는데 대운 배지가 섰다`);
     }
     /* 기둥 칸 = 넷(시주 없으면 그 칸은 빈 칸). */
     const cells = parts('calendar').filter((n) => n.part === 'pillar');
@@ -377,4 +388,69 @@ test('P4 없는 층은 노드 0 · 대운 줄 수 = 성별 사실 · 배지 = �
       });
     }
   }
+});
+
+/**
+ * ★★P5 — 판정 `0311 §5` 3-b 수락(R2 · R3 · 3b-1 · 3b-3). 값은 **트레이스**(사실)와 **디스크** 글자로 다시 잰다.
+ * ⚠️이유 한 줄의 갈래는 **팩 문장의 뜻**으로 가른다(⛔지도 `DAEUN_REASON` 을 안 부른다 — 같은 코드로 같은 답 금지).
+ */
+test('P5 ★★0311 3-b — 대운 두 줄 이름 · 빈 알약 0 · 간지 열 0 · 이유 한 줄 · 받은 것 넷 · 모르는 것 칩 · 십성/십이운성 줄 이름', OPTS, async (tc) => {
+  const rows = await walk();
+  const V2 = KO.v2steps;
+  /* 이유 갈래 → 팩 문장이 **말하는 것**(성별 · 태어난 때 · 첫). */
+  const REASON_WORD = { 'gender-unknown': '성별', 'hour-unknown': '태어난 때', 'before-first': '첫' };
+  const stat = [];
+  for (const r of rows) {
+    const t = r.trace;
+    const byId = Object.fromEntries(r.sections.map((sec) => [sec.id, sec]));
+    const parts = (id) => (byId[id] ? byId[id].nodes.filter((n) => n.kind === 'part') : []);
+    const flow = parts('flow');
+    /* R2 · 3b-5 — 성별 모름이면 두 줄 이름이 각 1(M · F 순) · 알면 두 줄 이름 0. */
+    const dirRows = flow.filter((n) => n.part === 'flow-row' && n.dir);
+    if (t.input.gender === null) {
+      assert.deepEqual(dirRows.map((n) => n.dir), ['M', 'F'], `★${r.sample.id}: 대운 두 줄 차례`);
+      assert.deepEqual(dirRows.map((n) => n.text), [V2.reportDaeunDir.M, V2.reportDaeunDir.F], `★${r.sample.id}: 대운 두 줄 이름`);
+    } else {
+      assert.deepEqual(dirRows, [], `★${r.sample.id}: 성별을 아는데 두 줄 이름이 섰다`);
+    }
+    /* ⛔빈 알약 요소 0 — 시기별 운 층 · ⛔간지 열 나열 0. */
+    const emptyPills = flow.filter((n) => n.part === 'band' && n.empty);
+    assert.deepEqual(emptyPills.map((n) => n.flow), [], `★${r.sample.id}: 시기별 운에 빈 알약 요소`);
+    assert.equal(flow.filter((n) => n.part === 'daeun-seq').length, 0, `★${r.sample.id}: 간지 열 나열이 남았다`);
+    /* 3b-4 — 지금 대운이 없으면 이유 한 줄 1 · 있으면 0. */
+    const reasons = flow.filter((n) => n.part === 'daeun-reason');
+    const cr = t.flow.daeun.currentReason;
+    if (t.flow.daeun.current) {
+      assert.equal(reasons.length, 0, `${r.sample.id}: 지금 대운이 있는데 이유 줄`);
+    } else {
+      assert.equal(reasons.length, 1, `★${r.sample.id}: 이유 한 줄이 ${reasons.length}`);
+      assert.equal(reasons[0].reason, cr, `★${r.sample.id}: 이유 갈래가 트레이스와 다르다`);
+      const want = Object.entries(STEP).filter(([k, v]) => /^step\.daeun\.[678]$/.test(k) && v.includes(REASON_WORD[cr]));
+      assert.equal(want.length, 1, `★「${REASON_WORD[cr]}」을 말하는 이유 문장이 팩에 하나가 아니다(${want.length})`);
+      assert.equal(reasons[0].text, want[0][1], `★${r.sample.id}: 이유 글자가 팩 ${want[0][0]} 가 아니다`);
+    }
+    /* 3b-1 — 받은 것 줄 넷 · 값 = 입력 · 모르면 「모름」. */
+    const inputs = parts('input').filter((n) => n.part === 'input-row');
+    assert.deepEqual(inputs.map((n) => n.input), ['birth', 'hour', 'place', 'calendar'], `★${r.sample.id}: 받은 것 줄 차례`);
+    const valueOf = (k) => { const n = inputs.find((x) => x.input === k); return n.text.slice(V2.reportInput[k].length).trim(); };
+    for (const k of ['birth', 'hour', 'place', 'calendar']) assert.ok(inputs.find((x) => x.input === k).text.startsWith(V2.reportInput[k]), `${r.sample.id}: ${k} 라벨`);
+    assert.equal(valueOf('birth'), t.input.birthDate, `★${r.sample.id}: 생일 값`);
+    assert.equal(valueOf('hour') === V2.reportInput.unknown, t.input.birthTime === null, `★${r.sample.id}: 시각 「모름」 유무`);
+    assert.equal(valueOf('place'), V2.reportInput.unknown, `★${r.sample.id}: 곳 값(앱이 안 받는다)`);
+    assert.equal(valueOf('calendar'), V2.reportCalendarValue[t.input.calendar], `★${r.sample.id}: 달력 값`);
+    /* 3b-3 — 모르는 것 칩 = confidence 가 unknown 인 시각·곳(층이 설 때). */
+    const chips = parts('precision').filter((n) => n.part === 'unknown-chip');
+    if (byId.precision) {
+      const want = [['hour', t.input.confidence.birthTime], ['place', t.input.confidence.birthPlace]].filter(([, c]) => c === 'unknown').map(([k]) => V2.reportUnknown[k]);
+      assert.deepEqual(chips.map((n) => n.text), want, `★${r.sample.id}: 모르는 것 칩`);
+    }
+    /* R3 — 줄 이름 둘. */
+    const rowNames = parts('natal').filter((n) => n.part === 'natal-row').map((n) => n.text);
+    assert.deepEqual(rowNames, [V2.reportNatalRow.tenGod, V2.reportNatalRow.stage], `★${r.sample.id}: 십성·십이운성 줄 이름`);
+    stat.push(`${r.sample.id} 두줄 ${dirRows.length} · 빈알약 ${emptyPills.length} · 이유 ${reasons.length} · 받은것 ${inputs.length} · 칩 ${chips.length} · 줄이름 ${rowNames.length}`);
+  }
+  for (const s of stat) tc.diagnostic(`[P5] ${s}`);
+  /* ★양성 대조 — 표본 안에 성별 모름 · 시각 모름이 둘 다 있다(0 이면 이 잠금은 공허하다). */
+  assert.ok(rows.some((r) => r.trace.input.gender === null), '★성별 모름 표본이 없다');
+  assert.ok(rows.some((r) => r.trace.input.birthTime === null), '★시각 모름 표본이 없다');
 });

@@ -146,16 +146,19 @@
   color: var(--v2-ink-primary);
   font-variant-numeric: tabular-nums;
 }
+/* ★줄 이름 칸(「십성」·「십이운성」 · 0311 R3) + 기둥 칸 셋/넷 — 시주가 없으면 칸이 셋이다. */
 .v2-report__natal-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: auto repeat(4, minmax(0, 1fr));
+  gap: 6px 8px;
+  align-items: baseline;
 }
-.v2-report__natal-col {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
+.v2-report__natal-grid[data-cols="3"] { grid-template-columns: auto repeat(3, minmax(0, 1fr)); }
+.v2-report__natal-rowname {
+  font-size: var(--v2-text-micro-size);
+  font-weight: var(--v2-text-badge-weight);
+  color: var(--v2-ink-muted);
+  white-space: nowrap;
 }
 .v2-report__natal-label {
   font-size: var(--v2-text-micro-size);
@@ -190,12 +193,59 @@
   color: var(--v2-ink-muted);
 }
 .v2-report__flow-row .v2-report__band { align-self: center; }
-.v2-report__daeun-seq {
-  flex-basis: 100%;
-  padding-left: 43px;
+/* 성별 모름 두 줄 이름(「대운 · 남성이라면」 · 0311 3b-5) — 이름이 길어 고정 폭을 푼다. */
+.v2-report__flow-label--dir { width: auto; }
+/* 지금 대운이 없는 이유 한 줄(0311 3b-4 · 팩 step.daeun.6~8) — 배지 자리에 선다 · ⛔빈 배지 0.
+   두 줄(성별 모름) 아래에 따로 설 때는 배지 칸 줄에 맞춘다(라벨 34 + 사이 9). */
+.v2-report__daeun-reason {
+  flex: 1;
+  min-width: 0;
   font-size: var(--v2-text-body-s-size);
   line-height: var(--v2-text-body-s-line);
   color: var(--v2-ink-secondary);
+}
+.v2-report__daeun-reason--own { padding-left: 43px; }
+
+/* 받은 것 줄 넷(컴프 8e · 0311 3b-1) — 라벨 · 값 · 모르는 칸은 「모름」 뮤트 */
+.v2-report__inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v2-report__input-row {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+.v2-report__input-label {
+  width: 34px;
+  flex: none;
+  font-size: var(--v2-text-micro-size);
+  font-weight: var(--v2-text-badge-weight);
+  color: var(--v2-ink-muted);
+}
+.v2-report__input-value {
+  font-size: var(--v2-text-body-s-size);
+  line-height: var(--v2-text-body-s-line);
+  color: var(--v2-ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+.v2-report__input-value--unknown { color: var(--v2-ink-tertiary); }
+
+/* 모르는 것 칩(컴프 8e ② · 0311 3b-3) — 카드 역방향 배지와 같은 옷 */
+.v2-report__unknowns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.v2-report__unknown {
+  font-size: var(--v2-text-micro-size);
+  font-weight: var(--v2-text-badge-weight);
+  color: var(--v2-ink-tertiary);
+  background: var(--v2-surface-muted);
+  border: 1px solid var(--v2-line-default);
+  border-radius: var(--v2-radius-pill);
+  padding: 2px 9px;
 }
 
 /* 카드 세 장(컴프 6a 층 8) */

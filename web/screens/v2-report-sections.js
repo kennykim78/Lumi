@@ -16,7 +16,7 @@
 import { t } from '../i18nClient.js';
 import { loadV2Pack } from '../v2Pack.js';
 import { judgeToday } from '../../engine/judge.js';
-import { reportSections, fillOrMark, R_INPUT, R_FLOW } from '../v2ReportKeys.js';
+import { reportSections, fillOrMark, R_INPUT, R_FLOW, DAEUN_REASON } from '../v2ReportKeys.js';
 import { pillarName, dayStemName, PACK as GANJI_PACK } from '../v2Ganji.js';
 import { openReport } from '../v2ReportPin.js';
 import { SCORE_BY_BAND, cardNameKey } from '../v2StepKeys.js';
@@ -107,14 +107,17 @@ export function reportTexts(pack, trace, ganjiPack = null, elementLabel = undefi
  */
 export function receivedText(trace) {
   const got = [`${t('birth.label')} ${trace.input.birthDate}`];
-  const h = trace.input.birthTime;
-  if (typeof h === 'number') {
-    const names = t('saju.hourOptions');
-    const name = Array.isArray(names) ? names[((h + 1) >> 1) % 12] : null;
-    /* ⛔이름을 못 찾으면 **번호를 쓰지 않는다** — 그 자리는 비워 두고 자가 세게 둔다(조용한 오답 금지). */
-    if (name) got.push(`${t('onboarding.hourRow')} ${name}`);
-  }
+  const name = hourName(trace.input.birthTime);
+  /* ⛔이름을 못 찾으면 **번호를 쓰지 않는다** — 그 자리는 비워 두고 자가 세게 둔다(조용한 오답 금지). */
+  if (name) got.push(`${t('onboarding.hourRow')} ${name}`);
   return got.join(' · ');
+}
+
+/** 생시 → 12 시진 이름(사람이 고른 그 목록). 없거나 못 찾으면 `null`. */
+function hourName(h) {
+  if (typeof h !== 'number') return null;
+  const names = t('saju.hourOptions');
+  return Array.isArray(names) ? (names[((h + 1) >> 1) % 12] || null) : null;
 }
 
 /**
@@ -181,8 +184,10 @@ export function renderV2ReportSections(person, when) {
    ★바깥이 읽는 자리 — 부품은 data-report-part 로만 센다(web/v2ReportParts.test.js · 모양·글자로 안 찾는다).
    ⛔여기 한글 0 — 글자는 전부 t(v2steps.report*) · element.* · v2steps.reversed 와 팩(ganji·step·tarot)이다.
    ⛔점수 숫자 0 — 배지는 밴드 글자(step.score.*)이고 수는 오행 개수뿐이다(분포 = 사실).
-   ⚠️이 조각이 안 하는 것: 받은 것 줄(생일 · 시각 · 곳 · 달력 — 그 글자가 없다) · 세기 배지(고름 · 셈 … 글자가 없다) ·
-   모르는 것 칩 · 대운 두 벌의 방향 이름(글자가 없다) — 컴프에 있어도 글자 없는 것은 짓지 않는다(0309 §7). */
+   ★★0311 §5 3-b 로 선 것: 받은 것 줄 넷(생일 · 시각 · 곳 · 달력 — 8e) · 모르는 것 칩(8e ②) ·
+   십성·십이운성 줄 이름(04장) · 대운 두 줄 이름 + 이유 한 줄(팩 step.daeun.6~8).
+   ⚠️이 조각이 안 하는 것: 세기 배지(0311 3b-2 보류 — 글자 동음이의) ·
+   성별 모름 두 줄의 **지금 대운 값**(트레이스에 없다 — 11장 §2 는 성별 null 이면 current: null · ⛔화면이 계산 안 한다). */
 
 /** 부품 속성 — 시험이 이 이름으로 센다. */
 export const PART_ATTR = 'data-report-part';
@@ -246,6 +251,8 @@ function bandBadge(favor, stepPack, flow) {
 
 /** 층 id → 그 층 카드 안 부품들(줄 아래). 없으면 빈 배열. */
 function layerParts(id, trace, packs) {
+  if (id === 'input') return [inputParts(trace)];
+  if (id === 'precision') return unknownChips(trace);
   if (id === 'calendar') return [calendarParts(trace, packs)];
   if (id === 'natal') return natalParts(trace, packs);
   if (id === 'judgment') return trace.judgment.yongshin ? [] : [bandBadge(null, packs.step, null)];
@@ -253,6 +260,48 @@ function layerParts(id, trace, packs) {
   if (id === 'today') return [bandBadge(trace.today.favor, packs.step, null)];
   if (id === 'tarot') return trace.tarot ? [tarotParts(trace, packs)] : [];
   return [];
+}
+
+/**
+ * 받은 것 줄 넷 — 생일 · 시각 · 곳 · 달력(컴프 8e · 판정 0311 3b-1). 값은 **입력 그대로**(트레이스 input) ·
+ * 모르는 칸은 「모름」(8e ②). ⛔새 값 0 — 시각은 사람이 고른 12 시진 이름 · 달력은 03장 두 갈래.
+ */
+function inputParts(trace) {
+  const inp = trace.input;
+  const box = node('div', 'v2-report__inputs');
+  const rows = [
+    ['birth', inp.birthDate || null],
+    ['hour', hourName(inp.birthTime)],
+    ['place', inp.birthPlace || null],
+    ['calendar', inp.calendar ? t(`v2steps.reportCalendarValue.${inp.calendar}`) : null],
+  ];
+  for (const [k, v] of rows) {
+    const row = part('div', 'v2-report__input-row', 'input-row');
+    row.setAttribute('data-input', k);
+    row.appendChild(node('span', 'v2-report__input-label', t(`v2steps.reportInput.${k}`)));
+    const value = node('span', 'v2-report__input-value', v === null ? t('v2steps.reportInput.unknown') : v);
+    if (v === null) { value.classList.add('v2-report__input-value--unknown'); row.setAttribute('data-unknown', ''); }
+    row.appendChild(value);
+    box.appendChild(row);
+  }
+  return box;
+}
+
+/**
+ * 모르는 것 칩 — 「시각 모름」 · 「곳 모름」(컴프 8e ② · 판정 0311 3b-3). 트레이스 `input.confidence` 가 unknown 인 것만.
+ * ⛔칩 글자가 없는 미지(성별)는 칩을 안 짓는다 — 그 사실은 이 층의 문장이 이미 말한다.
+ */
+function unknownChips(trace) {
+  const conf = trace.input.confidence || {};
+  const which = [['hour', conf.birthTime], ['place', conf.birthPlace]].filter(([, c]) => c === 'unknown');
+  if (!which.length) return [];
+  const row = node('div', 'v2-report__unknowns');
+  for (const [k] of which) {
+    const chip = part('span', 'v2-report__unknown', 'unknown-chip', t(`v2steps.reportUnknown.${k}`));
+    chip.setAttribute('data-unknown', k);
+    row.appendChild(chip);
+  }
+  return [row];
 }
 
 /** 네 기둥 — 時柱 없으면 **빈 카드**(칸은 선다 · 값만 없다 · 컴프 6b). */
@@ -284,24 +333,46 @@ function natalParts(trace, packs) {
     chip.appendChild(part('span', 'v2-report__element-count', 'element-count', count));
     elements.appendChild(chip);
   }
+  /* ★★줄 이름이 섰다(0311 §2-2 R3 · 04장 글자) — 표: 머리 줄(기둥 이름) · 「십성」 줄 · 「십이운성」 줄.
+     ⚠️차례는 트레이스 차례(기둥마다 한 칸) · 그 기둥에 운성이 없으면 **빈 칸**(값을 짓지 않는다). */
   const grid = node('div', 'v2-report__natal-grid');
+  grid.setAttribute('data-cols', String(n.tenGods.length));
   const stageOf = Object.fromEntries(n.twelveStages.map((s) => [s.pillar, s.stage]));
+  grid.appendChild(node('span', 'v2-report__natal-rowname'));
   for (const g of n.tenGods) {
-    const col = node('div', 'v2-report__natal-col');
-    col.setAttribute('data-pillar', g.pillar);
-    col.appendChild(node('span', 'v2-report__natal-label', t(`v2steps.reportPillar.${g.pillar}`)));
+    const head = node('span', 'v2-report__natal-label', t(`v2steps.reportPillar.${g.pillar}`));
+    head.setAttribute('data-pillar', g.pillar);
+    grid.appendChild(head);
+  }
+  const rowName = (k) => {
+    const el = part('span', 'v2-report__natal-rowname', 'natal-row', t(`v2steps.reportNatalRow.${k}`));
+    el.setAttribute('data-row', k);
+    return el;
+  };
+  grid.appendChild(rowName('tenGod'));
+  for (const g of n.tenGods) {
     const gods = [g.stem, g.branch].filter(Boolean).map((k) => packText(packs.ganji, `ganji.tenGod.${k}`));
-    col.appendChild(part('span', 'v2-report__ten-god', 'tenGod', gods.join(' · ')));
-    if (stageOf[g.pillar]) col.appendChild(part('span', 'v2-report__stage', 'stage', packText(packs.ganji, `ganji.stage.${stageOf[g.pillar]}`)));
-    grid.appendChild(col);
+    const cell = part('span', 'v2-report__ten-god', 'tenGod', gods.join(' · '));
+    cell.setAttribute('data-pillar', g.pillar);
+    grid.appendChild(cell);
+  }
+  grid.appendChild(rowName('stage'));
+  for (const g of n.tenGods) {
+    const s = stageOf[g.pillar];
+    const cell = s ? part('span', 'v2-report__stage', 'stage', packText(packs.ganji, `ganji.stage.${s}`)) : node('span', 'v2-report__stage');
+    cell.setAttribute('data-pillar', g.pillar);
+    grid.appendChild(cell);
   }
   return [elements, grid];
 }
 
 /**
- * 시기별 운 네 줄 + 밴드 배지. ★대운은 **지금 선 대운**이 있으면 한 줄(배지 채움),
- * 없으면 트레이스가 든 **벌마다 한 줄**(성별 null = 두 벌 · 03장 §1) — 그 벌의 대운 기둥 나열 + 빈 배지.
- * ⛔방향을 고르지 않는다(11장 §2 `current: null`) · ⛔지금 몇 번째인지 계산하지 않는다(엔진 몫).
+ * 시기별 운 네 줄 + 밴드 배지. ★대운은 **지금 선 대운**이 있으면 한 줄(배지 채움).
+ * ★★없으면(0311 §5 3-b · 3b-4·3b-5) — ⛔빈 배지 0 · ⛔간지 열 나열 0:
+ *   · 성별을 알면 「대운」 한 줄 + 배지 자리에 **이유 한 줄**(팩 step.daeun.6~8 · `currentReason` 3).
+ *   · 성별을 모르면 두 줄 「대운 · 남성이라면」 · 「대운 · 여성이라면」(06장 M·F 순) + 그 아래 이유 한 줄.
+ *     ⚠️두 줄에 **지금 대운 값이 없다** — 트레이스가 안 든다(11장 §2: 성별 null 이면 current: null).
+ *     ⛔방향을 고르지 않는다 · ⛔지금 몇 번째인지 화면이 계산하지 않는다(엔진 몫 · 재열람은 엔진 호출 0).
  */
 function flowParts(trace, packs) {
   const box = node('div', 'v2-report__flow');
@@ -313,13 +384,18 @@ function flowParts(trace, packs) {
         box.appendChild(flowRow(k, bandBadge(d.current.favor, packs.step, k)));
         continue;
       }
-      const seq = d.sequence;
-      const sets = Array.isArray(seq) && Array.isArray(seq[0]) ? seq : (Array.isArray(seq) ? [seq] : [null]);
-      for (const set of sets) {
-        const row = flowRow(k, bandBadge(null, packs.step, k));
-        if (set) row.appendChild(part('span', 'v2-report__daeun-seq', 'daeun-seq', set.map((p) => pillarName(packs.ganji, p)).join(' · ')));
-        box.appendChild(row);
+      const reason = daeunReason(d.currentReason, packs.step);
+      if (Array.isArray(d.direction)) {
+        for (const g of DAEUN_DIR_ORDER) {
+          const row = flowRow(k, null, t(`v2steps.reportDaeunDir.${g}`));
+          row.setAttribute('data-dir', g);
+          box.appendChild(row);
+        }
+        reason.classList.add('v2-report__daeun-reason--own');
+        box.appendChild(reason);
+        continue;
       }
+      box.appendChild(flowRow(k, reason));
       continue;
     }
     box.appendChild(flowRow(k, bandBadge(f[k].favor, packs.step, k)));
@@ -327,11 +403,25 @@ function flowParts(trace, packs) {
   return box;
 }
 
-function flowRow(k, badge) {
+/** 성별 모름 두 줄의 차례 — 06장 `'M'|'F'` 순(판정 0311 3b-5). */
+const DAEUN_DIR_ORDER = Object.freeze(['M', 'F']);
+
+/** 지금 대운이 없는 이유 한 줄(팩 step.daeun.6~8) — ★모르면 터진다. */
+function daeunReason(currentReason, stepPack) {
+  const key = DAEUN_REASON[currentReason];
+  if (!key) throw new Error(`v2-report-sections: unknown daeun currentReason '${currentReason}'`);
+  const el = part('span', 'v2-report__daeun-reason', 'daeun-reason', packText(stepPack, key));
+  el.setAttribute('data-reason', currentReason);
+  return el;
+}
+
+function flowRow(k, badge, label = null) {
   const row = part('div', 'v2-report__flow-row', 'flow-row');
   row.setAttribute('data-flow', k);
-  row.appendChild(node('span', 'v2-report__flow-label', t(`v2steps.reportFlow.${k}`)));
-  row.appendChild(badge);
+  const name = node('span', 'v2-report__flow-label', label || t(`v2steps.reportFlow.${k}`));
+  if (label) name.classList.add('v2-report__flow-label--dir');
+  row.appendChild(name);
+  if (badge) row.appendChild(badge);
   return row;
 }
 
