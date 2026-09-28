@@ -16,10 +16,10 @@
 import { t } from '../i18nClient.js';
 import { loadV2Pack } from '../v2Pack.js';
 import { judgeToday } from '../../engine/judge.js';
-import { reportSections, fillOrMark, R_INPUT, R_FLOW, DAEUN_REASON } from '../v2ReportKeys.js';
+import { reportSections, fillOrMark, R_INPUT, R_FLOW } from '../v2ReportKeys.js';
 import { pillarName, dayStemName, PACK as GANJI_PACK } from '../v2Ganji.js';
 import { openReport } from '../v2ReportPin.js';
-import { SCORE_BY_BAND, cardNameKey } from '../v2StepKeys.js';
+import { SCORE_BY_BAND, cardNameKey, DAEUN_REASON } from '../v2StepKeys.js';
 import { SKELETON_ATTR, line, mark, ensureV2Styles } from './v2-skeleton-bits.js';
 
 /** 이 화면이 쓰는 팩 이름 하나. */
