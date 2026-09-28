@@ -57,9 +57,11 @@ test('T3 ★★뮤테이션 — `8c` 의 구획 셀을 지운 사본에서 **터
   assert.equal(cells.length, 2, '★구획 셀이 둘이 아니면 이 뮤테이션은 성립하지 않는다(audit-r3 R3-3)');
   const stripped = inc.slice(0, at) + block.replace(cellRe, '') + inc.slice(end);
   assert.notEqual(stripped, inc, '고착 — 뮤테이션이 입력을 안 바꿨다');
-  assert.throws(() => withContinuations(canon, () => stripped), /표 격자를 하나로 못 찾았다/);
+  /* ★읽기는 **파일별**이다(2026-09-28 · `0313 §12-3 3` — 이어 판이 둘이 됐다 · 한 글자를 모든 파일에 돌려주면 10d 가 8c 글자를 읽는다). */
+  const readWith = (text) => (f) => (f === CONT.file ? text : readFileSync(incomingPath(f), 'utf8'));
+  assert.throws(() => withContinuations(canon, readWith(stripped)), /표 격자를 하나로 못 찾았다/);
   // 대조군 — 원본은 선다.
-  assert.ok(withContinuations(canon, () => inc).length > 0);
+  assert.ok(withContinuations(canon, readWith(inc)).length > 0);
 });
 
 test('T4 ★이어 판 파일이 없으면 던진다 — 정본만으로 조용히 옛 수를 내지 않는다', { skip: MISSING }, () => {
@@ -86,4 +88,46 @@ test('T5 ★★디스크 `tokens-v2.css` == 생성물 · 이어 넷이 값 그�
     seen += 1;
   }
   console.log('   이어 토큰 디스크 ' + seen + '/4');
+});
+
+/* ── ★★7j 이어 `10d`(2026-09-28 · `0313 §12-3 3` · RC18-F-copy) — 새 이름 넷이 **표에서** 선다 ─────────────
+   기대 = designer `gen-check-r2.raw.txt` 가 낸 「더해진 줄 4」(판정 §12-3 3 「줄 단위 동일」) — 이름·값을 이 시험이 적는다.
+   ★space-cta 는 7i 것 그대로(10d 교정 행은 같은 값 17×4 라 겹쳐 안 선다 · 출처 7i). */
+const RC18F = 'RC18-F-copy.dc.html';
+const MISSING_F = !existsSync(incomingPath(RC18F)) && 'RC18-F-copy 부재';
+const NEW_10D = Object.freeze({
+  '--v2-band-soft': '#FBEEDC',
+  '--v2-space-board-result': '16px 18px 16px 18px',
+  '--v2-space-board-result-solo': '18px',
+  '--v2-size-dot': '7px',
+});
+test('T6 ★★7j 이어 10d — 행 7 · 새 토큰 넷(이름·값) · 디스크에 한 줄씩 · space-cta 출처 7i', { skip: MISSING || MISSING_F }, () => {
+  assert.ok(CONTINUATIONS.some((c) => c.board === '7j' && c.from === '10d' && c.file === RC18F), '★CONTINUATIONS 에 7j ← 10d 가 없다');
+  const b = build();
+  const cont = b.rows.filter((r) => r.board === '7j' && r.from === '10d');
+  assert.equal(cont.length, 7, `★10d 이어 행 ${cont.length} — 7 이어야 한다`);
+  const got = Object.fromEntries(b.out.filter((t) => t.from === '10d').map((t) => [t.name, t.val]));
+  assert.deepEqual(got, NEW_10D, '★10d 가 세운 새 토큰이 넷(이름·값)이 아니다');
+  const cta = b.out.find((t) => t.name === '--v2-space-cta');
+  assert.ok(cta && cta.board === '7i' && !cta.from, '★space-cta 출처가 7i 가 아니다(10d 가 덮었다)');
+  const disk = readFileSync(OUT, 'utf8').split('\n');
+  for (const [name, val] of Object.entries(NEW_10D)) {
+    const hit = disk.filter((l) => l.trim().startsWith(name + ':'));
+    assert.equal(hit.length, 1, `${name} 디스크 ${hit.length} 줄`);
+    assert.ok(hit[0].includes(': ' + val + ';'), `${name} 디스크 값이 다르다: ${hit[0]}`);
+  }
+});
+
+test('T7 ★뮤테이션 — 10d 한 행(space-board-result-solo)을 지운 사본이면 이어 행 6 · 새 토큰 셋', { skip: MISSING || MISSING_F }, () => {
+  const real = readFileSync(incomingPath(RC18F), 'utf8');
+  const a = real.lastIndexOf('<div', real.indexOf('>space-board-result-solo</div>'));
+  const z = real.lastIndexOf('<div', real.indexOf('>size-dot</div>'));
+  assert.ok(a > 0 && z > a, '뮤테이션 자리를 못 찾았다');
+  const cut = real.slice(0, a) + real.slice(z);
+  assert.notEqual(cut, real, '고착 — 뮤테이션이 입력을 안 바꿨다');
+  const read = (f) => (f === RC18F ? cut : readFileSync(incomingPath(f), 'utf8'));
+  const b = build(readFileSync(CANON, 'utf8'), read);
+  assert.equal(b.rows.filter((r) => r.from === '10d').length, 6);
+  assert.deepEqual(b.out.filter((t) => t.from === '10d').map((t) => t.name).sort(),
+    ['--v2-band-soft', '--v2-size-dot', '--v2-space-board-result']);
 });

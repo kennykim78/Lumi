@@ -243,6 +243,9 @@ export function hexAudit(rows, src) {
  */
 export const CONTINUATIONS = Object.freeze([
   Object.freeze({ board: '7i', from: '8c', file: 'RC16-D-today-steps.dc.html' }),
+  /* ★7j 이어 `10d`(2026-09-28 · `0313 §11-4`·`§12-3 3` · RC18-F-copy) — 새 이름 넷(band-soft · space-board-result ·
+   *   space-board-result-solo · size-dot) · 7f → space-cta 모음(7i 것과 같은 값이라 새 줄 0). 잠금 = 시험 T6·T7. */
+  Object.freeze({ board: '7j', from: '10d', file: 'RC18-F-copy.dc.html' }),
 ]);
 
 const readIncoming = (file) => (existsSync(incomingPath(file)) ? readFileSync(incomingPath(file), 'utf8') : null);
