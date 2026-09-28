@@ -15,7 +15,7 @@ import { material } from '../tools/measure/0234-step-material.mjs';
 import { keysOf } from '../tools/measure/0214-copy-budget.mjs';
 import { INSTRUMENTS } from '../engine/plan.js';
 import {
-  STEP_INSTRUMENTS, Q1_TODAY, INVITE_BY_INSTRUMENT, INSTRUMENT_BY_INSTRUMENT,
+  STEP_INSTRUMENTS, Q1_TODAY, Q3_TODAY, INVITE_BY_INSTRUMENT, INSTRUMENT_BY_INSTRUMENT,
   STEP2_QUESTION_BY_INSTRUMENT, stepKeysFor,
 } from './v2StepKeys.js';
 
@@ -46,6 +46,7 @@ function fromMaterial() {
 test('K1 ★★지도의 모든 키가 재료표에서 **다시 계산한 것**과 같다', () => {
   const { find } = fromMaterial();
   assert.equal(Q1_TODAY, find('{q1}', 'today'), '{q1} · today 가 다르다');
+  assert.equal(Q3_TODAY, find('{q3}', 'today'), '{q3} · today 가 다르다');
   for (const inst of STEP_INSTRUMENTS) {
     assert.equal(INVITE_BY_INSTRUMENT[inst], find('{invite}', inst), `{invite} · ${inst} 가 다르다`);
     assert.equal(INSTRUMENT_BY_INSTRUMENT[inst], find('{instrument}', inst), `{instrument} · ${inst} 가 다르다`);

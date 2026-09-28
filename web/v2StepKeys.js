@@ -23,6 +23,9 @@ export const STEP_INSTRUMENTS = Object.freeze(['dice', 'pendulum', 'crystal', 'a
 /** 걸음 ① — `{q1}` · today 면. */
 export const Q1_TODAY = 'step.q1-q2-q3.1';
 
+/** 걸음 ③ — `{q3}` · today 면(09장 §3 배치 · `0309 §3` 2 ③ — 뽑기 전 상태에 선다). */
+export const Q3_TODAY = 'step.q1-q2-q3.5';
+
 /** 걸음 ① — `{invite}` × 도구(① 화면 안에서 넘어간다 · 걸음 안 셈). */
 export const INVITE_BY_INSTRUMENT = Object.freeze({
   dice: 'step.invite-instrument.1',

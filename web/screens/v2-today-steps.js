@@ -45,7 +45,7 @@ import { ensureV2Styles, stepBar } from './v2-skeleton-bits.js';
 import { toolShape } from './v2-shapes.js';
 import {
   stepKeysFor, INTERP_STEP2_BY_BAND, FLOW_BY_BRANCH, REVEALED, PILLAR_KEYS, ACTION_LABEL_KEY,
-  POSITION_KEYS, cardNameKey, FINAL_BY_AGREE_BAND, SCORE_BY_BAND,
+  POSITION_KEYS, cardNameKey, FINAL_BY_AGREE_BAND, SCORE_BY_BAND, Q3_TODAY,
 } from '../v2StepKeys.js';
 
 /** 이 화면이 쓰는 팩 이름 하나. */
@@ -75,7 +75,20 @@ export function stepTexts(pack, instrument) {
     instrument,
     step1: { q: pick(keys.step1.q), invite: pick(keys.step1.invite) },
     step2: { instrument: pick(keys.step2.instrument), q: pick(keys.step2.q) },
+    /* ★걸음 ③ = {q3}(today · 09장 §3) — 도구와 무관하다. */
+    step3: { q: pick(Q3_TODAY) },
   };
+}
+
+/**
+ * ★걸음 머리 카드 — **알약 한 덩어리**(컴프 4b·5a 의 한 줄 · 0309 §3 2).
+ * 조각을 한 상자에 담는다 — 형제로 흩으면 바탕이 조각마다 갈려 두 동강으로 보인다.
+ */
+function headCard(...parts) {
+  const h = document.createElement('div');
+  h.className = 'v2-step__head';
+  for (const p of parts) h.appendChild(p);
+  return h;
 }
 
 /**
@@ -316,10 +329,13 @@ export function renderV2TodaySteps(person, when) {
     s2.setAttribute('data-step', '2');
     s2.hidden = true;                                   // ① 에서 넘어가야 보인다
     s2.appendChild(stepBar(2));
-    /* ★0277 §1 승인 — 컴프의 도구 칸 라벨과 걸음 표시. 글자는 컴프와 바이트 동일. */
-    s2.appendChild(line('t-caption v2-step__count', stepCountText(2, 4)));
-    s2.appendChild(line('t-caption v2-step__label', t('v2steps.instrumentLabel')));
-    s2.appendChild(line('t-body v2-step__instrument', texts.step2.instrument));
+    /* ★0277 §1 승인 — 컴프의 도구 칸 라벨과 걸음 표시. 글자는 컴프와 바이트 동일.
+       ★★0309 §3 2 — 값이 **알약 안**에 선다(컴프 4b: 라벨 · 값 · 빈 칸 · 걸음 수). */
+    s2.appendChild(headCard(
+      line('t-caption v2-step__label', t('v2steps.instrumentLabel')),
+      line('t-body v2-step__instrument', texts.step2.instrument),
+      line('t-caption v2-step__count', stepCountText(2, 4)),
+    ));
     s2.appendChild(line('t-h2 v2-step__q', texts.step2.q));
     /* ★★**도구 그림**(컴프 `4b-0`·`4c-0`·`4d-0`) — 질문 아래 · 버튼 위, 컴프 그대로의 자리다.
        ⛔주사위는 컴프에 걸음 ② 프레임이 **없어서** `null` 이 온다(지어 주지 않는다 · `0305 §2` 2). */
@@ -385,6 +401,8 @@ export function renderV2TodaySteps(person, when) {
       /* ⚠️복원 경로가 이 손을 **다시 누를 수 있다**(`act.click()`) ⇒ 지금 선 그림을 들고 있다가 간다.
          ⛔앞 판 변수를 그대로 쓰면 두 번째에 「자식이 아니다」로 터진다. */
       const acted = toolShape(texts.instrument, 'acted');
+      /* ★★펜듈럼 기울기 = 배지와 **같은 값**(0309 §3 2 · 09장 §3 「기울기는 그 부호다」) — 옷이 회전으로 푼다. */
+      if (acted && r.badge) acted.setAttribute('data-tilt', r.badge);
       /* ⚠️★**바꿔 끼울 손이 없는 문서가 있다** — 최소 DOM 판(`0278-walk`)의 대역에는 `replaceChild` 가 없다.
          그 판은 **흐름만** 재고 그림은 안 본다(그림은 진짜 브라우저 판이 캡처로 든다).
          ⛔조용히 지나가는 것이 아니라 **못 바꾼다는 사실**을 조건으로 적는다. */
@@ -394,6 +412,7 @@ export function renderV2TodaySteps(person, when) {
       }
       react.hidden = false;
       act.hidden = true;
+      q3pre.hidden = false;                             // ★뽑기 전 상태 — {q3} 와 뽑기(컴프 4b ④)
       draw.hidden = false;                              // 걸음 ③ 으로 가는 문이 열린다
       /* ★도구 결과(ⓑ)를 남긴다 — 10장 §1 「이미 정해진 판단을 **여는 방식**」 ·
          저장하는 이유는 **「같은 날 다시 열었을 때 같은 장면」 하나뿐**이다(§1 ★). */
@@ -409,8 +428,13 @@ export function renderV2TodaySteps(person, when) {
     s3.setAttribute('data-step', '3');
     s3.hidden = true;
     s3.appendChild(stepBar(3));
-    /* ★걸음 ③ 머리(컴프 `5a`) — 같은 틀의 걸음 수. ⛔왼쪽 라벨(「타로 · 고정」)은 **새 글자**라 안 지었다. */
-    s3.appendChild(line('t-caption v2-step__count', stepCountText(3, 4)));
+    /* ★걸음 ③ 머리(컴프 `5a`) — 라벨 「타로」(판정 0309 가 정한 새 글자 · i18n) + 걸음 수, 알약 한 덩어리. */
+    s3.appendChild(headCard(
+      line('t-caption v2-step__label', t('v2steps.tarotLabel')),
+      line('t-caption v2-step__count', stepCountText(3, 4)),
+    ));
+    /* ★{q3} — 컴프 5a 두 프레임 모두 머리 아래에 선다(09장 §3 배치: 걸음 ③ = {q3}). */
+    s3.appendChild(line('t-h2 v2-step__q', texts.step3.q));
     const s4 = document.createElement('div');
     s4.className = 'v2-step v2-step--4';
     s4.setAttribute('data-step', '4');
@@ -441,6 +465,11 @@ export function renderV2TodaySteps(person, when) {
     draw.className = 'btn btn--primary v2-step__draw';
     draw.hidden = true;
     draw.textContent = t('v2steps.drawCta');
+    /* ★★뽑기 전 상태의 {q3}(2026-09-28 · 0309 §3 2 ③ · 컴프 4b ④ 「다음」: {q3} · 뽑기).
+       ⚠️앞 판은 {q3} 가 화면 **어디에도 없었다** — 09장 §3 배치(걸음 ③ = {q3})를 어긴 결함이었다.
+       뽑기 버튼과 **함께** 열리고 함께 내려간다(같은 장면의 두 조각). */
+    const q3pre = line('t-h2 v2-step__q v2-step__q3', texts.step3.q);
+    q3pre.hidden = true;
     /**
      * 걸음 ③·④ 를 채운다 — ★**뽑기에서도, 새로고침 복원에서도 같은 길**을 탄다.
      * ⛔두 벌로 그리면 「복원한 장면」과 「방금 그린 장면」이 조용히 갈린다.
@@ -471,6 +500,7 @@ export function renderV2TodaySteps(person, when) {
       s4.appendChild(line('t-h2 v2-step__final', f.final));
       s4.appendChild(line('v2-step__score', f.score));
       draw.hidden = true;
+      q3pre.hidden = true;
     };
 
     draw.addEventListener('click', () => {
@@ -480,6 +510,7 @@ export function renderV2TodaySteps(person, when) {
       openCards(picks);
       showStep(3);                                      // ★걸음 ② 가 내려간다
     });
+    s2.appendChild(q3pre);
     s2.appendChild(draw);
     body.appendChild(s3);
     body.appendChild(s4);
