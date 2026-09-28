@@ -596,7 +596,8 @@
   background: var(--v2-surface-card);
   border: 1.5px solid var(--v2-cta-bg);
   border-radius: var(--v2-radius-card-l);
-  padding: var(--v2-space-screen);
+  /* ★★8b 여백(`0311 §3` 8-4 · §10-4) = 7b 반응 카드와 같은 20 — 그 값을 가진 토큰 이름 `space-card`(앞 판 26/22 = space-screen). */
+  padding: var(--v2-space-card);
   display: flex;
   flex-direction: column;
   gap: var(--v2-gap-14);

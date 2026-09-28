@@ -142,7 +142,7 @@ function measureInPage({ labels, counts, groupHeads }) {
  * 뽑은 카드의 방향 알약 글자(0311 §5 2-b · 2-c 수락).
  * ⚠️걸음 칸은 `data-filled`(stepBar 의 계약)로 센다 — 색으로 세면 토큰이 바뀔 때 조용히 틀린다.
  */
-function screenFacts({ stepName2, counts }) {
+function screenFacts({ stepName2, counts, cardLabels = [] }) {
   const vis = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
   const txt = (el) => (el.textContent || '').replace(/\s+/g, ' ').trim();
   const steps = [...document.querySelectorAll('.v2-steps [data-step]')].filter(vis);
@@ -164,6 +164,11 @@ function screenFacts({ stepName2, counts }) {
     /* 걸음 칸 밖 aria-hidden 무리 중 **크기 있는 자식 셋**을 든 것 — 카드 뒷면 줄(5a ①) 후보. */
     backRows: step ? [...step.querySelectorAll('[aria-hidden="true"]')].filter((e) => vis(e) && e.children.length === 3
       && [...e.children].every((c) => c.getBoundingClientRect().height > 40)).length : 0,
+    /* 라벨 잎의 **부모 카드** 안쪽 여백(계산값) — 걸음 ④ 「오늘 한 문장」 카드 ↔ 반응 카드(8-4). */
+    cardPadding: Object.fromEntries(cardLabels.map((l) => {
+      const lab = leaves.find((e) => txt(e) === l);
+      return [l, lab ? getComputedStyle(lab.parentElement).padding : null];
+    })),
   };
 }
 
@@ -188,7 +193,7 @@ function walk() {
         if (!STATES[name]) return;
         const inst = await page.locator('[data-instrument]').first().getAttribute('data-instrument');
         const got = await page.evaluate(measureInPage, { labels, counts, groupHeads });
-        const screen = await page.evaluate(screenFacts, { stepName2: ko.stepName.replace('{n}', '2'), counts });
+        const screen = await page.evaluate(screenFacts, { stepName2: ko.stepName.replace('{n}', '2'), counts, cardLabels: [ko.finalLabel, ko.step4Signal] });
         seen.push({ instrument: inst, state: STATES[name], ...got, screen });
       },
     });
@@ -285,4 +290,17 @@ test('A3 ★★방향 알약 3(정방향도) · 뒷면 셋 · ③→④ 「다�
   t.diagnostic(`표본 방향: ${SAMPLES.map((s, i) => `${s.instrument}=${kinds[i]}`).join(' · ')}`);
   assert.ok(kinds.includes('mixed'), '★정·역 섞인 표본이 없다(한 표본으로 초록 금지)');
   assert.ok(kinds.includes('allUp'), '★전부 정방향 표본이 없다(정방향 알약을 못 잰다)');
+});
+
+/* ── ★★수락 2-f 8-4(`0311 §3` 8-4 · §10-4) — 걸음 ④ 「오늘 한 문장」 카드 여백 = 반응 카드 여백(20 · space-card) ─────
+   계산값으로 잰다(토큰 이름이 아니라 **화면에 선 여백**). 앞 판은 26/22(space-screen)였다. */
+test('A4 ★★걸음 ④ 한 문장 카드 여백 = 반응 카드 여백 — 네 도구', OPTS, async () => {
+  const { seen } = await walk();
+  const four = seen.filter((s) => s.state === '④');
+  assert.equal(four.length, 4, '걸음 ④ 를 네 도구에서 다 못 봤다');
+  for (const s of four) {
+    const p = s.screen.cardPadding;
+    assert.ok(p[ko.finalLabel] && p[ko.step4Signal], `${s.instrument}: 두 카드를 못 찾았다 — ${JSON.stringify(p)}`);
+    assert.equal(p[ko.finalLabel], p[ko.step4Signal], `★${s.instrument}: 한 문장 카드 여백 ${p[ko.finalLabel]} ≠ 반응 카드 ${p[ko.step4Signal]}`);
+  }
 });
