@@ -28,6 +28,7 @@
   --v2-line-default: #E4DFD6;   /* 선택지 테두리 · 빈 문장 점선(걸음④) */
   --v2-step-track-empty: #E4DFD6;   /* 걸음 표시 안 찬 칸 (3px · 네 칸) */
   --v2-step-track-filled: #C9843F;   /* 걸음 표시 찬 칸 */
+  --v2-tarot-card-line: 1.5px solid #7C74A8;   /* 타로 카드 테두리 */
   /* ── 7i · 색 · 앰버(v2 주조) ── */
   --v2-cta-bg: #C9843F;   /* 주 버튼(굴리기 · 뽑기 · 추를 잡기 · 읽기) · 도구 몸 테두리 1.5px · 신호 점 */
   --v2-cta-fg: #FFFFFF;   /* 주 버튼 글자 */
@@ -43,6 +44,9 @@
   --v2-object-glass-active: radial-gradient(circle at 34% 30%, #FFFFFF 0%, #F6E6CF 62%, #E9D6B9 100%);   /* 수정구 구 (4c · 7d) */
   --v2-object-glass-glow: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(251,238,220,0) 70%);   /* 수정구 구 (4c · 7d) */
   --v2-signal-label: #96835F;   /* 「{layer} 운」 · 「신호」 라벨 글자 · 「구르는 중」 */
+  --v2-object-glass-shell: linear-gradient(150deg, rgba(255,255,255,.88), rgba(246,230,207,.72));   /* 수정구 구 겉막 */
+  --v2-object-glass-streak-a: rgba(255,255,255,.75);   /* 수정구 빛 줄 a */
+  --v2-object-glass-streak-b: rgba(255,255,255,.6);   /* 수정구 빛 줄 b */
   /* ── 7i · 색 · 해석 ── */
   --v2-interp: #5A6BC4;   /* 「풀이」(옛 「해석」) 라벨 글자 + 점 7px */
   --v2-interp-soft: #EEF0FA;   /* (7d 「겉」 알약은 쉬운 말 개정으로 빠짐) */
