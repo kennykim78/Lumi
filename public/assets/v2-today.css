@@ -430,12 +430,61 @@
 .v2-step__interp-label { color: var(--v2-interp); }
 
 .v2-step__signal,
-.v2-step__interp,
-.v2-step__pillar {
+.v2-step__interp {
   margin: 0;
   font-size: var(--v2-text-body-size);
   line-height: var(--v2-text-body-line);
   color: var(--v2-ink-primary);
+}
+
+/* ── ★★만세력 기둥 카드 — 라벨 + 값 한 벌(2026-09-28 · `0311 §5` 2-e · 컴프 `4d` ③) ─────────────
+   네 칸 한 줄 · 칸 = 반경 tile(14) · 물건 바탕 · CTA 색 1.5 테두리 · 가운데 · 사이 8 · 안쪽 8.
+   시주 빈 자리 = 가라앉은 바탕 · 기본 선 1 점선(컴프 4d ③ 「빈 자리」 칸). 라벨 11.5/700 앰버 글자.
+   ⚠️값 글자 크기는 컴프가 슬롯(자리표시)으로만 그렸다 — 선택지 글자 토큰(option 16/600)을 쓴다(보고에 적는다). */
+.v2-step__pillars { display: flex; gap: var(--v2-gap-8); }
+.v2-step__pillar {
+  flex: 1;
+  min-width: 0;
+  height: 118px;                                 /* 컴프 4d ③ 칸 높이 */
+  box-sizing: border-box;
+  border-radius: var(--v2-radius-tile);
+  background: var(--v2-object-fill);
+  border: 1.5px solid var(--v2-cta-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--v2-gap-8);
+  padding: var(--v2-gap-8);
+}
+.v2-step__pillar--empty {
+  background: var(--v2-surface-sunken);
+  border: 1px dashed var(--v2-line-default);
+}
+.v2-step__pillar-label {
+  margin: 0;
+  font-size: var(--v2-text-badge-size);
+  font-weight: var(--v2-text-badge-weight);
+  color: var(--v2-accent-ink);
+  text-align: center;
+  word-break: keep-all;
+}
+.v2-step__pillar-value {
+  margin: 0;
+  font-size: var(--v2-text-option-size);
+  font-weight: var(--v2-text-option-weight);
+  color: var(--v2-ink-primary);
+}
+/* 시주 빈 자리 한 줄 — 컴프 4d ③ 알약(가라앉은 바탕 · 옅은 선 · 반경 bar). ⛔「partial」 영어 배지는 옮기지 않았다(영어 배지 0 · 7h). */
+.v2-step__precision {
+  margin: 0;
+  background: var(--v2-surface-sunken);
+  border: 1px solid var(--v2-line-subtle);
+  border-radius: var(--v2-radius-bar);
+  padding: 10px 13px;                            /* 컴프 4d ③ 값 — 표에 이름 없음(보고 0312 목록) */
+  font-size: var(--v2-text-badge-size);
+  line-height: var(--v2-text-body-s-line);
+  color: var(--v2-ink-tertiary);
 }
 
 /* ── 펜듈럼 배지(좋은 쪽 / 조심할 쪽) ───────────────────────────── */
