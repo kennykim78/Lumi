@@ -46,8 +46,9 @@ import { toolShape } from './v2-shapes.js';
 import {
   stepKeysFor, INTERP_STEP2_BY_BAND, FLOW_BY_BRANCH, REVEALED, PILLAR_KEYS, ACTION_LABEL_KEY,
   POSITION_KEYS, cardNameKey, FINAL_BY_AGREE_BAND, SIGNAL_STEP4_BY_AGREE, INTERP_STEP4_BY_AGREE, Q3_TODAY,
-  INTERP_STEP1_BY_STRENGTH,
+  INTERP_STEP1_BY_STRENGTH, PRECISION_BIRTHTIME,
 } from '../v2StepKeys.js';
+import { pillarName, PACK as GANJI_PACK } from '../v2Ganji.js';
 
 /** 이 화면이 쓰는 팩 이름 하나. */
 export const PACK = 'step';
@@ -132,7 +133,7 @@ function headCard(...parts) {
  *   실측(0277): 격자 300 중 수정구가 선 102 판 전부 **정확히 하나**였다 — 다만
  *   ★그건 「이 격자에 안 나왔다」이지 「못 난다」가 아니다(층은 서로 독립이다).
  */
-export function stepTwoReaction(pack, trace, instrument) {
+export function stepTwoReaction(pack, trace, instrument, ganjiPack = null) {
   const band = trace.today.favor.band;
   const interpKey = INTERP_STEP2_BY_BAND[band];
   if (!interpKey) throw new Error(`v2-today-steps: no interp for band '${band}'`);
@@ -188,6 +189,18 @@ export function stepTwoReaction(pack, trace, instrument) {
          컴프 4d: 「時柱를 모르면 그 칸만 빈 자리로 남고 나머지 세 기둥은 그대로 나옵니다 — 잠기지 않습니다」. */
       hour: p.hour ? pick(PILLAR_KEYS.h) : null,
     };
+    /* ★★**라벨 ↔ 값 짝**(2026-09-28 · `0311 §5` 2-e · T5) — 앞 판은 기둥 **라벨만** 세웠고 간지 값이 0 이었다.
+       09장 §2 44행: `{pillar_*}` = `calendar.pillars.*` **사실** · 팩 칸은 「기둥 라벨 고정」 ⇒ 값은 트레이스에서 온다.
+       ★간지 이름은 04장 표기(한글 두 자 · `v2Ganji.pillarName`) — ⛔여기서 글자를 만들지 않는다.
+       ⛔간지 팩이 없으면 값을 **지어내지 않는다** — 값 칸을 null 로 두고 화면이 그 사실로 멈춘다. */
+    if (ganjiPack) {
+      out.pillarValues = {
+        year: pillarName(ganjiPack, p.year), month: pillarName(ganjiPack, p.month), day: pillarName(ganjiPack, p.day),
+        hour: p.hour ? pillarName(ganjiPack, p.hour) : null,
+      };
+    }
+    /* 時柱 없으면 빈 자리 + `{precisionNote}`(09장 §2 44행 · 컴프 4d ③). */
+    if (!p.hour) out.precisionNote = pick(PRECISION_BIRTHTIME);
     return out;
   }
   throw new TypeError(`v2-today-steps: unknown instrument '${instrument}'`);
@@ -322,8 +335,8 @@ export function renderV2TodaySteps(person, when) {
   body.className = 'v2-steps__body';
   root.appendChild(body);
 
-  Promise.all([loadV2Pack(PACK), loadV2Pack('tarot')]).then(([pack, tarotPack]) => {
-    if (!pack || !tarotPack) {                          // 팩을 못 실었다 — ⛔빈 화면으로 두지 않는다
+  Promise.all([loadV2Pack(PACK), loadV2Pack('tarot'), loadV2Pack(GANJI_PACK)]).then(([pack, tarotPack, ganjiPack]) => {
+    if (!pack || !tarotPack || !ganjiPack) {   // 팩을 못 실었다 — ⛔빈 화면으로 두지 않는다
       body.appendChild(line('t-body', t('v2steps.packMissing')));
       return;
     }
@@ -390,7 +403,7 @@ export function renderV2TodaySteps(person, when) {
     act.className = 'btn btn--primary v2-step__act';
     act.textContent = t(ACTION_LABEL_KEY[texts.instrument]);
     act.addEventListener('click', () => {
-      const r = stepTwoReaction(pack, trace, texts.instrument);
+      const r = stepTwoReaction(pack, trace, texts.instrument, ganjiPack);
       react.setAttribute('data-band', r.band);
       if (r.badge) {
         /* ★★펜듈럼(7판 7c · 09장 §2-e): **틀 한 줄 + 배지 한 낱말**.
@@ -425,10 +438,28 @@ export function renderV2TodaySteps(person, when) {
         }
       }
       if (r.pillars) {
+        /* ★★**기둥 카드 = 라벨 + 값 한 벌**(2026-09-28 · `0311 §5` 2-e · 컴프 4d ③ 네 칸 한 줄).
+           ⚠️앞 판은 라벨 셋만 잇달아 세웠다(값 0 · T5). ⛔값이 없으면 라벨만 세우지 않는다 — 던진다(모르면 터진다).
+           시주를 모르면 그 칸은 **빈 카드**(글자 0 · 장식 · aria-hidden)이고 뜻은 아래 `{precisionNote}` 한 줄이 든다. */
+        const row = document.createElement('div');
+        row.className = 'v2-step__pillars';
         for (const k of ['year', 'month', 'day', 'hour']) {
-          if (!r.pillars[k]) continue;                // 시주 없음 = 빈 자리(⛔잠그지 않는다)
-          react.appendChild(line(`t-body v2-step__pillar v2-step__pillar--${k}`, r.pillars[k]));
+          const card = document.createElement('div');
+          card.className = `v2-step__pillar v2-step__pillar--${k}`;
+          if (!r.pillars[k]) {                        // 시주 없음 = 빈 자리(⛔잠그지 않는다)
+            card.className += ' v2-step__pillar--empty';
+            card.setAttribute('aria-hidden', 'true');
+            row.appendChild(card);
+            continue;
+          }
+          const value = r.pillarValues && r.pillarValues[k];
+          if (typeof value !== 'string' || !value) throw new Error(`v2-today-steps: pillar '${k}' has a label but no value`);
+          card.appendChild(line('t-caption v2-step__pillar-label', r.pillars[k]));
+          card.appendChild(line('t-body v2-step__pillar-value', value));
+          row.appendChild(card);
         }
+        react.appendChild(row);
+        if (r.precisionNote) react.appendChild(line('t-caption v2-step__precision', r.precisionNote));
       }
       /* ⛔수정구는 위에서 이미 짝지어 세웠다 — 두 번 세우면 같은 글자가 두 자리에 선다. */
       if (!paired) {

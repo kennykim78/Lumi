@@ -211,6 +211,38 @@ test('S10 ★★걸음 ① 풀이 = 재료표 오늘 ① × strength · 모르�
   assert.throws(() => stepOneInterp(pack, { judgment: { strength: { band: 'nope' } } }), /no step-1 interp/);
 });
 
+/* ★★만세력 기둥 라벨 ↔ 값 짝(2026-09-28 · `0311 §5` 2-e · T5).
+   ⛔`v2Ganji` 를 안 거치고 **디스크 간지 팩**에서 천간+지지 두 자를 직접 잇는다(04장 표기).
+   ★시각 **있는** 판은 화면에 못 선다(후보표: 만세력 = birthTime unknown · `engine/plan.js`) ⇒ 이 함수 수준에서만 잰다. */
+test('S11 ★★만세력 — 라벨 수 = 값 수 · 값 = 디스크 간지 · 시주 없으면 빈 자리 + {precisionNote} birthTime', () => {
+  const pack = packFromDisk();
+  const ganji = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/ganji.json'), 'utf8'));
+  const name = (p) => ganji[`ganji.stem.${p.stem}`] + ganji[`ganji.branch.${p.branch}`];
+  const table = material(400).table;
+  const keys = keysOf().filter((k) => k.startsWith('step.'));
+  const pRow = table.findIndex((r) => String(r.slot) === '{precisionNote}' && String(r.name).endsWith('birthTime'));
+  assert.ok(pRow >= 0, '재료표에 {precisionNote} · birthTime 이 없다');
+  for (const hour of [9, undefined]) {
+    const tr = judgeToday({ birth: '1990-05-17', hour, when: '2026-09-21' }, {});
+    const r = stepTwoReaction(pack, tr, 'almanac', ganji);
+    const labels = Object.values(r.pillars).filter(Boolean);
+    const values = Object.values(r.pillarValues).filter(Boolean);
+    assert.equal(values.length, labels.length, `★hour=${hour}: 라벨 ${labels.length} ↔ 값 ${values.length}`);
+    assert.equal(labels.length, hour === undefined ? 3 : 4);
+    for (const k of ['year', 'month', 'day']) assert.equal(r.pillarValues[k], name(tr.calendar.pillars[k]), `★${k} 기둥 값이 간지 팩과 다르다`);
+    if (hour === undefined) {
+      assert.equal(r.pillarValues.hour, null);
+      assert.equal(r.precisionNote, pack[keys[pRow]], '★시주 빈 자리 한 줄이 {precisionNote} · birthTime 이 아니다');
+    } else {
+      assert.equal(r.pillarValues.hour, name(tr.calendar.pillars.hour));
+      assert.equal('precisionNote' in r, false, '★시주가 있는데 빈 자리 한 줄이 섰다');
+    }
+  }
+  /* 간지 팩을 안 주면 값을 **지어내지 않는다**(값 칸 자체가 없다 — 화면이 그 사실로 멈춘다). */
+  const bare = stepTwoReaction(pack, judgeToday({ birth: '1990-05-17', when: '2026-09-21' }, {}), 'almanac');
+  assert.equal(bare.pillarValues, undefined);
+});
+
 test('S4 ⛔`why` 는 글자에 안 섞인다(제4조 · 10장 §7-3)', () => {
   const pack = packFromDisk();
   for (const inst of INSTRUMENTS) {
