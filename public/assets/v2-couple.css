@@ -124,3 +124,29 @@
   line-height: var(--v2-text-body-line);
   color: var(--v2-ink-primary);
 }
+
+/* ── `{score}` 배지 줄 — 컴프 `8f`(C4 ④ 틀 + 배지 줄 · `0309 §3-5`) ─────────────
+   점 · 틀 라벨 「나의 오늘」(7e ④ 틀 라벨 옷 = `.v2-step__badge-frame`) · 알약 `{score}` 하나.
+   ★줄은 걸음 카드 **밖** 가운데다 — 두 사람 이야기(관계 판정)와 한 카드에 안 섞인다. */
+.v2-step__score-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--v2-gap-8);
+  margin: var(--v2-gap-16) 0 0;
+}
+.v2-step__score-row[hidden] { display: none; }
+.v2-step__score-row::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: var(--v2-radius-dot);
+  background: var(--v2-cta-bg);             /* 표 「신호 점」 */
+}
+.v2-step__score-row .v2-step__score {
+  background: var(--v2-surface-sunken);
+  border: 1px solid var(--v2-line-subtle);
+  border-radius: var(--v2-radius-pill);
+  padding: var(--v2-space-chip);
+}

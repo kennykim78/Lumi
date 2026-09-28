@@ -298,6 +298,8 @@ export function renderV2CoupleSteps(person, when) {
 
 /** 걸음 넷을 얹는다 — ①만 보이고 나머지는 **다음** 으로 열린다(0278 §4 「가장 단순한 한 가지」). */
 function renderSteps(host, rows) {
+  /** 걸음 → 그 걸음 **뒤에 붙는 줄**(카드 밖) — 걸음이 열릴 때 같이 연다. */
+  const tails = new Map();
   const nodes = rows.map((r) => {
     const s = document.createElement('div');
     s.className = `v2-step v2-step--${r.n}`;
@@ -325,10 +327,21 @@ function renderSteps(host, rows) {
       s.appendChild(line('t-h2 v2-step__card', r.card.cardName));
       if (r.card.reversed) s.appendChild(line('v2-step__reversed', t('v2steps.reversed')));
     }
-    /* ★★이해 걸음 뒤의 배지 `{score}` — **A(나)의 오늘 favor**(09장 §2 48행 · `0286` §1-ⓕ).
-       ⇒ 앞 회차의 표지(`coupleScore`)가 내려갔다. ⛔숫자 0 — 밴드 낱말뿐이다(헌법 제8조). */
-    if (r.score) s.appendChild(line('v2-step__score', r.score));
     host.appendChild(s);
+    /* ★★이해 걸음 뒤의 배지 `{score}` — **A(나)의 오늘 favor**(09장 §2 48행 · `0286` §1-ⓕ).
+       ⇒ 앞 회차의 표지(`coupleScore`)가 내려갔다. ⛔숫자 0 — 밴드 낱말뿐이다(헌법 제8조).
+       ★★틀 라벨 「나의 오늘」이 앞에 선다(`0309 §3-5`·§8-1 · 컴프 8f = C4 ④ 틀 + 배지 줄) — 라벨이 없으면
+       두 사람 이야기 바로 밑에서 **관계 판정으로 읽혔다**. ⇒ 줄은 걸음 카드 **밖**(8f 배치 · 판정 문장과 안 섞인다).
+       ⛔글자는 7e ④·7f 에 이미 있는 `v2steps.myToday` 하나뿐(새 글자 0) · 걸음과 **같이** 숨고 같이 열린다. */
+    if (r.score) {
+      const row = document.createElement('div');
+      row.className = 'v2-step__score-row';
+      row.appendChild(line('t-caption v2-step__badge-frame v2-step__score-frame', t('v2steps.myToday')));
+      row.appendChild(line('v2-step__score', r.score));
+      row.hidden = s.hidden;
+      host.appendChild(row);
+      tails.set(s, row);
+    }
     return s;
   });
 
@@ -341,7 +354,9 @@ function renderSteps(host, rows) {
     next.textContent = t('v2steps.next');           // ★7판 7e 「다음」 — 표지가 내려갔다
     next.addEventListener('click', () => {
       s.hidden = true;
+      if (tails.has(s)) tails.get(s).hidden = true;
       nodes[i + 1].hidden = false;
+      if (tails.has(nodes[i + 1])) tails.get(nodes[i + 1]).hidden = false;
       next.hidden = true;
     });
     s.appendChild(next);
