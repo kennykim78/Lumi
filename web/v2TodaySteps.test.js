@@ -188,6 +188,29 @@ test('S9 ★구조적 불가 칸은 **던진다** — align|cross × neutral(09�
   assert.throws(() => stepFourTexts(step, { ...fake, final: { agree: 'nope' } }), /unknown agree/);
 });
 
+/* ★★걸음 ① 요약 줄의 풀이(2026-09-28 · `0311 §5` 2-a · 컴프 4a 「{q1} · {interp}」).
+   ⛔지도를 안 거치고 재료표 이름 「{interp} · 오늘 ① · <strength>」 에서 다시 계산한 키로 디스크 팩과 댄다. */
+test('S10 ★★걸음 ① 풀이 = 재료표 오늘 ① × strength · 모르는 갈래는 던진다', async () => {
+  const { stepOneInterp } = await import('./screens/v2-today-steps.js');
+  const pack = packFromDisk();
+  const table = material(400).table;
+  const keys = keysOf().filter((k) => k.startsWith('step.'));
+  const rows = table.map((r, i) => ({ slot: String(r.slot), name: String(r.name), key: keys[i] }));
+  const seen = new Set();
+  for (const birth of ['1990-05-17', '1985-12-24', '2001-03-03', '1978-08-30', '1995-11-11']) {
+    for (const hour of [undefined, 10]) {
+      const tr = judgeToday({ birth, hour, when: '2026-01-02' }, {});
+      const s = tr.judgment.strength.band;
+      const hit = rows.filter((r) => r.slot === '{interp}' && r.name.endsWith(`오늘 ① · ${s}`));
+      assert.equal(hit.length, 1, `재료표에서 오늘 ① · ${s} 가 ${hit.length} 건`);
+      assert.equal(stepOneInterp(pack, tr), pack[hit[0].key], `★${birth}/${hour}: 걸음 ① 풀이가 팩 값과 다르다`);
+      seen.add(s);
+    }
+  }
+  assert.ok(seen.size >= 2, `★표본의 strength 가 ${seen.size} 갈래뿐 — 한 갈래로 초록 금지`);
+  assert.throws(() => stepOneInterp(pack, { judgment: { strength: { band: 'nope' } } }), /no step-1 interp/);
+});
+
 test('S4 ⛔`why` 는 글자에 안 섞인다(제4조 · 10장 §7-3)', () => {
   const pack = packFromDisk();
   for (const inst of INSTRUMENTS) {

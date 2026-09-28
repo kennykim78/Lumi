@@ -46,6 +46,7 @@ import { toolShape } from './v2-shapes.js';
 import {
   stepKeysFor, INTERP_STEP2_BY_BAND, FLOW_BY_BRANCH, REVEALED, PILLAR_KEYS, ACTION_LABEL_KEY,
   POSITION_KEYS, cardNameKey, FINAL_BY_AGREE_BAND, SIGNAL_STEP4_BY_AGREE, INTERP_STEP4_BY_AGREE, Q3_TODAY,
+  INTERP_STEP1_BY_STRENGTH,
 } from '../v2StepKeys.js';
 
 /** 이 화면이 쓰는 팩 이름 하나. */
@@ -78,6 +79,29 @@ export function stepTexts(pack, instrument) {
     /* ★걸음 ③ = {q3}(today · 09장 §3) — 도구와 무관하다. */
     step3: { q: pick(Q3_TODAY) },
   };
+}
+
+/**
+ * ★★걸음 ① 풀이 — `{interp}` · 오늘 ① 은 **strength** 로 갈린다(09장 §2 46행 「오늘 ①4」 · `0311 §5` 2-a).
+ * 컴프 `4a` 머리 요약 줄 「걸음 1 · `{q1}` · `{interp}`」 의 값이다. ⛔DOM 없음 · ⛔모르는 갈래는 던진다.
+ */
+export function stepOneInterp(pack, trace) {
+  const band = trace && trace.judgment && trace.judgment.strength ? trace.judgment.strength.band : undefined;
+  const key = INTERP_STEP1_BY_STRENGTH[band];
+  if (!key) throw new Error(`v2-today-steps: no step-1 interp for strength '${band}'`);
+  const v = pack[key];
+  if (typeof v !== 'string') throw new Error(`v2-today-steps: pack key missing '${key}'`);
+  return v;
+}
+
+/** 「걸음 n」 — 요약 줄 라벨(컴프 `4a`·`4b` ④ · i18n `v2steps.stepName`). ⛔숫자만 갈아 끼운다. */
+export function stepNameText(n) {
+  return t('v2steps.stepName').replace('{n}', String(n));
+}
+
+/** ★요약 줄 값 — 조각을 「 · 」로 잇는다(컴프 `4a` 「{q1} · {interp}」 · `4c` ④ 「{instrument} · {revealed} · {interp}」). */
+export function summaryText(parts) {
+  return parts.filter((p) => typeof p === 'string' && p).join(' · ');
 }
 
 /**
@@ -317,13 +341,23 @@ export function renderV2TodaySteps(person, when) {
     s1.setAttribute('data-step', '1');
     /* ★컴프의 **걸음 표시 네 칸**(`4a`~`4d`·`5a` 머리) — ⛔글자 0 이라 지문이 안 움직인다. */
     s1.appendChild(stepBar(1));
-    /* ★★**걸음 머리 카드**(2026-09-27 · `0307 §2` 1 · 컴프 `4a`) — 오행 칩 + 「걸음 n / 4」.
-       ⛔새 글자 0: 칩은 i18n `element.*` **한 글자**이고 걸음 수는 `0277` 이 승인한 틀이다(숫자만 바뀐다).
-       ★오행은 **오늘의 천간**이다(`today.favor.why.stemEl`) — ⛔고르지 않고 트레이스가 든 값을 쓴다. */
-    s1.appendChild(line('v2-step__el', t(`element.${trace.today.favor.why.stemEl}`)));
-    s1.appendChild(line('t-caption v2-step__count', stepCountText(1, 4)));
-    s1.appendChild(line('t-h2 v2-step__q', texts.step1.q));
-    s1.appendChild(line('t-body v2-step__invite', texts.step1.invite));
+    /* ★★**걸음 ① = 컴프 `4a` 마크업**(2026-09-28 · `0311 §5` 2-a · T1):
+         머리 요약 줄 「걸음 1」(라벨) · 「{q1} · {interp}」(값) → `{invite}` → 「오늘의 도구 {instrument}」 카드 → 「걸음 2로」.
+       ⚠️앞 판은 머리에 **오행 한 글자**(라벨 없음 · 「화」·「수」)와 「걸음 1 / 4」를 격자 두 동강으로 세웠다 —
+         두 조각 사이 **격자 틈**이 빈 흰 알약으로 보였다(`0311 §2-1` T1 · 요소가 아니라 틈이었다).
+       ⛔컴프 머리 오른쪽 「일」 알약은 **답한 선택지 배지**다(3판 K1 「답한 뒤 · 접힘」) — 오늘 면 걸음 ① 에는
+         고르는 자리가 없어 **값이 없다** ⇒ 빈 알약을 세우지 않는다.
+       ⛔컴프 도구 카드 아래 「오늘 무엇으로 볼지는 이미 정해져 있습니다 …」 는 옮기지 않았다(습니다체 설명 줄 · 새 i18n 키 · 보고 감독자리). */
+    s1.appendChild(headCard(
+      line('t-caption v2-step__label', stepNameText(1)),
+      line('t-caption v2-step__summary', summaryText([texts.step1.q, stepOneInterp(pack, trace)])),
+    ));
+    s1.appendChild(line('t-h2 v2-step__invite', texts.step1.invite));
+    const tool = document.createElement('div');
+    tool.className = 'v2-step__tool';
+    tool.appendChild(line('t-caption v2-step__label', t('v2steps.instrumentLabel')));
+    tool.appendChild(line('t-body v2-step__instrument', texts.step2.instrument));
+    s1.appendChild(tool);
     body.appendChild(s1);
 
     /* ── 걸음 ② — instrument + 배치대로 질문 ──────────────────────── */
