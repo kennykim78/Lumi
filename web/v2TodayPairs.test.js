@@ -1,0 +1,189 @@
+/**
+ * ★★오늘 면 「라벨만 있고 값이 없다」 잠금 — 판정 `0311 §5-2` 새 잠금(진짜 브라우저).
+ *
+ * ★**한 줄**: 도구 넷 × 걸음 넷(①·②·②반응·③전·③후·④)의 **보이는** 화면에서
+ *   ⓐ 라벨마다 짝 값이 비어 있지 않다 · ⓑ 라벨 없는 한 글자 노드 0 · ⓒ 글자 없는 빈 상자(알약) 0.
+ *
+ * ★**왜 이 자가 있나**(`0311 §2-1` T1·T5 · 상위 조항): 걸음 ① 머리의 「화」·「수」 한 글자와
+ *   만세력 ② 의 「해의 기둥 · 달의 기둥 · 날의 기둥」(값 0)은 **어떤 자도 보지 않던 축**이었다 —
+ *   `v2TodayFace` F1 은 걸음 ②·③ 머리만 · `v2ReportParts` P1 은 리포트 문장↔부품만 봤다.
+ *
+ * ★**대조군은 화면 밖이다**(상수 ⑩): 라벨 어휘는 **디스크** i18n(`v2steps.*`)과 **재료표로 다시 계산한**
+ *   팩 키(`{pillar_*}` · `{position}`)에서 뜬다. ⛔화면 모듈의 상수를 수입하지 않는다.
+ *
+ * ★**짝의 정의**(구조로 묻는다 · 클래스 이름을 안 본다):
+ *   · 라벨 = 보이는 **글자 잎**(글자를 든 자식 요소가 없는 요소) 중 글자가 라벨 어휘인 것.
+ *   · 짝 값 = 같은 부모 안에서 그 라벨 **바로 뒤에 보이는 형제** — 글자가 있고 라벨도 걸음 수도 아니어야 한다.
+ *   · ★묶음 라벨(예외 · **목록 하나** · 센다): 수정구 겉 줄 `v2steps.crystalOuter` 만 — 바로 뒤가 **또 라벨이고
+ *     그 라벨이 값을 가지면** 묶음 머리다(「오늘 운」 → 「풀이」 → 값 · `0305 §2` 3 가 정한 겉 줄). 수를 찍는다.
+ *     ⛔규칙으로 일반화하지 않는다 — 일반화하면 만세력 「날의 기둥」 → 「풀이」 가 조용히 묶음으로 통과한다(첫 판 실측).
+ *   · 라벨은 **버튼이 아니다** — 자리 이름 「다음」(`next`)과 넘김 손 「다음」이 같은 글자다(첫 판 실측 오탐 5).
+ *   · 한 글자 = 글자 잎의 글자가 **한 자**이고 바로 앞 보이는 형제가 라벨이 아닌 것(버튼 제외).
+ *   · 빈 상자 = 보이는 요소 중 바탕색·바탕그림·테두리가 있는데 글자 0 인 것.
+ *     제외(센다): `aria-hidden` 안(장식 · 그림) · 걸음 칸(`4a` 네 칸 표시) · 버튼.
+ *
+ * ⚠️★**이 자가 안 보는 것**: 색·크기·여백(캡처) · 값의 **뜻**이 맞는가(배선은 F·S 시험들) · vi(스텁) ·
+ *   **격자 틈**처럼 요소가 아닌 빈 자리(`0311 §6` — HEAD 의 「빈 흰 알약」은 요소가 아니라 격자 틈이었다 · 보고에 적는다) ·
+ *   ★「타로」(`v2steps.tarotLabel`)는 **라벨로 안 센다** — 걸음 ③ 머리의 **도구 이름 자리**다(컴프 5a 「타로 · 고정」 =
+ *   ② 의 `{instrument}` 자리 · 판정 0309 가 한 낱말로 정했다). 이 분류를 여기 적어 둔다(조용히 빼지 않는다).
+ * ⚠️무겁다(브라우저 네 판). playwright 가 없으면 **건너뛴다**.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+import { material } from '../tools/measure/0234-step-material.mjs';
+import { keysOf } from '../tools/measure/0214-copy-budget.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+
+let SKIP = false;
+try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌더 검사 불가'; }
+
+const pack = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
+const ko = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8')).v2steps;
+
+/** 재료표 한 슬롯의 값들 — ⛔지도(v2StepKeys)를 안 거친다. */
+function slotValues(slot, names = null) {
+  const table = material(400).table;
+  const keys = keysOf().filter((k) => k.startsWith('step.'));
+  assert.equal(table.length, keys.length, '★재료표 ↔ 키 행 수가 다르다(자리 짝이 깨진다)');
+  return table.map((r, i) => ({ slot: String(r.slot), name: String(r.name), key: keys[i] }))
+    .filter((r) => r.slot === slot && (!names || names.includes(r.name)))
+    .map((r) => pack[r.key]);
+}
+
+/** 라벨 어휘 — 디스크에서만 뜬다. */
+function labelVocabulary() {
+  const layers = [ko.layerToday, ko.layerMonth, ko.layerYear, ko.layerDaeun];
+  const out = new Set([ko.instrumentLabel, ko.interpLabel, ko.finalLabel, ko.step4Signal, ko.crystalOuter, ko.signalLabel]);
+  for (const l of layers) {
+    out.add(ko.layerSignal.replace('{layer}', l));
+    out.add(ko.crystalInner.replace('{layer}', l));
+  }
+  /* 「걸음 n」 요약 라벨(컴프 4a · 4b ④) — i18n 에 있을 때만(없으면 그 노드도 없다). */
+  if (typeof ko.stepName === 'string') for (let n = 1; n <= 4; n += 1) out.add(ko.stepName.replace('{n}', String(n)));
+  for (const s of ['{pillar_y}', '{pillar_m}', '{pillar_d}', '{pillar_h}']) for (const v of slotValues(s)) out.add(v);
+  for (const v of slotValues('{position}', ['now', 'motion', 'next'])) out.add(v);
+  for (const v of out) assert.equal(typeof v, 'string', '★라벨 어휘에 빈 칸이 있다');
+  return [...out];
+}
+
+/** 걸음 수 글자(「걸음 n / 4」) — 값이 아니다. */
+function countTexts() {
+  return [1, 2, 3, 4].map((n) => ko.stepCount.replace('{n}', String(n)).replace('{total}', '4'));
+}
+
+/** 페이지 안에서 한 상태를 잰다 — ⛔클래스 이름을 안 본다(구조만). */
+function measureInPage({ labels, counts, groupHeads }) {
+  const LABELS = new Set(labels);
+  const GROUP_HEADS = new Set(groupHeads);
+  const COUNTS = new Set(counts);
+  const root = document.querySelector('.v2-steps');
+  const vis = (el) => {
+    if (!el || !el.getClientRects || el.getClientRects().length === 0) return false;
+    const cs = getComputedStyle(el);
+    return cs.visibility !== 'hidden' && cs.display !== 'none';
+  };
+  const txt = (el) => (el.textContent || '').replace(/\s+/g, ' ').trim();
+  const leaf = (el) => !!txt(el) && ![...el.children].some((c) => !!txt(c));
+  const hiddenDeco = (el) => !!el.closest('[aria-hidden="true"]');
+  const nextVis = (el) => { let n = el.nextElementSibling; while (n && !vis(n)) n = n.nextElementSibling; return n; };
+  const prevVis = (el) => { let n = el.previousElementSibling; while (n && !vis(n)) n = n.previousElementSibling; return n; };
+  const all = [...root.querySelectorAll('*')].filter(vis);
+  const bad = [];
+  let pairs = 0; let group = 0; let decoSkipped = 0;
+  /* ⛔버튼 글자는 라벨이 아니다 — 「다음」(자리 이름 `next`)과 「다음」(넘김 손)이 같은 글자다. */
+  const isLabel = (el) => leaf(el) && el.tagName !== 'BUTTON' && !el.closest('button') && LABELS.has(txt(el));
+  const hasValue = (lab) => {
+    const n = nextVis(lab);
+    if (!n) return false;
+    const v = txt(n);
+    return !!v && !LABELS.has(v) && !COUNTS.has(v);
+  };
+  for (const el of all) {
+    if (hiddenDeco(el)) continue;
+    if (isLabel(el)) {
+      if (hasValue(el)) { pairs += 1; continue; }
+      const n = nextVis(el);
+      if (GROUP_HEADS.has(txt(el)) && n && isLabel(n) && hasValue(n)) { group += 1; continue; }
+      bad.push({ kind: 'label-no-value', text: txt(el), next: n ? txt(n) : null });
+      continue;
+    }
+    if (leaf(el) && el.tagName !== 'BUTTON' && [...txt(el)].length === 1) {
+      const p = prevVis(el);
+      if (!(p && isLabel(p))) bad.push({ kind: 'bare-one-letter', text: txt(el) });
+    }
+  }
+  for (const el of all) {
+    if (el === root || el.tagName === 'BUTTON' || el.closest('button')) continue;
+    if (txt(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    const cs = getComputedStyle(el);
+    const bg = cs.backgroundColor;
+    const painted = (bg && bg !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(bg))
+      || (cs.backgroundImage && cs.backgroundImage !== 'none')
+      || ['Top', 'Right', 'Bottom', 'Left'].some((s) => parseFloat(cs[`border${s}Width`]) > 0 && cs[`border${s}Style`] !== 'none');
+    if (!painted) continue;
+    /* 걸음 칸(네 칸 표시)의 칸 — 컴프 4a 가 그린 글자 없는 장식이다. 부모가 같은 크기 형제 넷을 든다. */
+    const sibs = el.parentElement ? [...el.parentElement.children] : [];
+    const isBarCell = sibs.length === 4 && sibs.every((s) => !txt(s) && s.getBoundingClientRect().height <= 4);
+    if (hiddenDeco(el) || isBarCell) { decoSkipped += 1; continue; }
+    bad.push({ kind: 'empty-box', tag: el.tagName.toLowerCase(), w: Math.round(r.width), h: Math.round(r.height) });
+  }
+  return { bad, pairs, group, decoSkipped };
+}
+
+const STATES = Object.freeze({
+  '1-step1': '①', '2-step2': '②', '3-step2-reaction': '②반응',
+  '3p-step3-pre': '③전', '4-step3': '③후', '5-step4': '④',
+});
+
+let walked = null;
+function walk() {
+  walked ||= (async () => {
+    const { browserWalk } = await import('../tools/measure/0282-browser-walk.mjs');
+    const { SAMPLES } = await import('../tools/measure/0278-walk.mjs');
+    const labels = labelVocabulary();
+    const counts = countTexts();
+    const groupHeads = [ko.crystalOuter];
+    const seen = [];
+    const rows = await browserWalk(SAMPLES, {
+      shots: false,
+      outDir: mkdtempSync(join(tmpdir(), 'v2pairs-')),
+      onStep: async (page, name) => {
+        if (!STATES[name]) return;
+        const inst = await page.locator('[data-instrument]').first().getAttribute('data-instrument');
+        const got = await page.evaluate(measureInPage, { labels, counts, groupHeads });
+        seen.push({ instrument: inst, state: STATES[name], ...got });
+      },
+    });
+    return { SAMPLES, rows, seen };
+  })();
+  return walked;
+}
+
+const OPTS = { skip: SKIP, timeout: 240000 };
+
+test('L0 네 판 완주 — 못 걸으면 잠금이 뜻이 없다', OPTS, async () => {
+  const { rows } = await walk();
+  assert.equal(rows.length, 4);
+  for (const r of rows) assert.equal(r.reached, 4, `${r.instrument}: 완주 못 함 — ${r.stop}`);
+});
+
+test('L1 ★★라벨만 있고 값이 없다 0 · 라벨 없는 한 글자 0 · 빈 상자 0 — 도구 넷 × 걸음 넷', OPTS, async (t) => {
+  const { seen } = await walk();
+  const bad = seen.flatMap((s) => s.bad.map((b) => ({ at: `${s.instrument} ${s.state}`, ...b })));
+  const tools = new Set(seen.map((s) => s.instrument));
+  const states = new Set(seen.map((s) => s.state));
+  t.diagnostic(`잰 상태 ${seen.length} · 도구 ${tools.size} · 걸음 상태 ${[...states].join(' ')}`);
+  t.diagnostic(`짝 ${seen.reduce((a, s) => a + s.pairs, 0)} · 묶음 라벨(예외) ${seen.reduce((a, s) => a + s.group, 0)}`
+    + ` · 장식 제외(예외) ${seen.reduce((a, s) => a + s.decoSkipped, 0)}`);
+  t.diagnostic(`우는 자리 ${bad.length}: ${JSON.stringify(bad)}`);
+  assert.equal(tools.size, 4, '★도구 넷을 다 안 쟀다');
+  for (const st of ['①', '②', '②반응', '③후', '④']) assert.ok(states.has(st), `★걸음 상태 ${st} 를 안 쟀다`);
+  assert.deepEqual(bad, [], `★라벨↔값 짝이 깨진 자리 ${bad.length}`);
+});
