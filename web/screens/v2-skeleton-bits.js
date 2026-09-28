@@ -83,6 +83,21 @@ export function targetForm(inputId, onGo) {
   return form;
 }
 
+/**
+ * ★★**뒤로 가는 손 — 면 머리의 공용 부품**(2026-09-28 · `0311 §3 4-4` · 컴프 7j `icon-back`).
+ * 보드(`24ea57f`)가 먼저 세운 누를 수 있는 단추를 궁합 · 상대 보기가 **같이** 쓴다(⛔면마다 따로 짓지 않는다).
+ * ⛔어디로 가는지는 **부르는 면**이 정한다(면마다 돌아갈 자리가 다르다) — 이 부품은 단추만 짓는다.
+ * 옷은 공용 머리 층(`v2-head.css`)이 든다.
+ */
+export function backButton() {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'v2-steps__back';
+  b.textContent = t('v2steps.back');
+  b.setAttribute('aria-label', t('common.back'));
+  return b;
+}
+
 /** ★부르는 이름 한도 — 7판 7g 「부르는 이름 6자」(⛔수를 두 곳에 안 적는다). */
 export const NAME_MAX = 6;
 

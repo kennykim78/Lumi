@@ -27,7 +27,7 @@ import {
   BOARD_PACK, BOARD_PAIR_NONE, BOARD_ROLE_EVEN, BOARD_SIGNAL, BOARD_INTERP, lensBand,
 } from '../v2BoardKeys.js';
 /* ⛔`mark` 를 더 이상 안 쓴다 — 이 면의 표지 둘(`boardChrome`·`boardLensBand`)이 이 회차에 내려갔다. */
-import { SKELETON_ATTR, STEP_ATTR, NAME_MAX, line, ensureV2Styles } from './v2-skeleton-bits.js';
+import { SKELETON_ATTR, STEP_ATTR, NAME_MAX, line, backButton, ensureV2Styles } from './v2-skeleton-bits.js';
 /* ★뒤로 가는 손이 돌아갈 문의 주소 — 문이 든다(0309 §3 4). */
 import { DOOR_HASH } from './v2-door.js';
 
@@ -234,11 +234,7 @@ export function renderV2BoardLenses(person, when) {
      ⛔컴프 머리 오른쪽의 boardTitle mono 는 **주석**이라 안 짓는다. */
   const head = document.createElement('div');
   head.className = 'v2-steps__head';
-  const back = document.createElement('button');
-  back.type = 'button';
-  back.className = 'v2-steps__back';
-  back.textContent = t('v2steps.back');
-  back.setAttribute('aria-label', t('common.back'));
+  const back = backButton();                            // ★공용 부품(궁합 · 상대 보기와 같은 단추 · 0311 §3 4-4)
   head.appendChild(back);
   head.appendChild(line('t-h2 v2-steps__title', t('v2steps.boardTitle')));
   root.appendChild(head);

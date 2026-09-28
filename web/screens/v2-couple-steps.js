@@ -38,7 +38,9 @@ import { digitsToISO } from '../ui/birthField.js';
 /* ★부르는 이름 — **기기 안에만** · ⛔계산 인자로 안 간다(03장 한 줄 · `web/callName.js` 머리). */
 import { saveCallName, callNameOf } from '../callName.js';
 import { POSITION_KEYS, cardNameKey } from '../v2StepKeys.js';
-import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm, ensureV2Styles } from './v2-skeleton-bits.js';
+import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm, backButton, ensureV2Styles } from './v2-skeleton-bits.js';
+/* ★뒤로 가는 손이 상대 칸에서 돌아갈 문의 주소 — 문이 든다(보드와 같다). */
+import { DOOR_HASH } from './v2-door.js';
 import {
   COUPLE_STEPS, COUPLE_FACES, Q_COUPLE, Q_FIRST_BY_FACE, ATTRACT, TENSION_BY_BAND, FLOW_COUPLE_BY_BAND,
   UNDERSTAND_BY_BAND, STORY_BY_BAND, COUPLE_SIGNAL, COUPLE_INTERP, SCORE_BY_BAND,
@@ -212,10 +214,12 @@ export function renderV2CoupleSteps(person, when) {
   ensureV2Styles(document, 'couple');                   // ★v2 옷(토큰 + 공용 + 이 면의 로즈)
 
   /* ★★면 머리 글자가 왔다(2026-09-23 · `0293` · 7판 7e 「‹ (뒤로) · 궁합」) ⇒ 표지가 내려갔다.
-     ⛔뒤로 가는 길은 **글자만** 둔다 — 라우터를 여기서 만들지 않는다(문이 그 일을 한다). */
+     ★★**뒤로 가는 손 = 누를 수 있는 요소**(2026-09-28 · `0311 §3 4-4`) — 앞 판은 글자만 든 문단이라 눌러도 아무 일이
+     없었다(막다른 길). ⇒ 보드 면(`24ea57f`)과 **같은 부품**(`backButton` · 머리 옷은 공용 `v2-head.css`). */
   const head = document.createElement('div');
   head.className = 'v2-steps__head';
-  head.appendChild(line('v2-steps__back', t('v2steps.back')));
+  const back = backButton();
+  head.appendChild(back);
   head.appendChild(line('t-h2 v2-steps__title', t('v2steps.coupleTitle')));
   root.appendChild(head);
 
@@ -231,7 +235,7 @@ export function renderV2CoupleSteps(person, when) {
 
   /* ── 상대를 받는 자리 — 7판 7e 가 글자를 줬다(제목 · 생년월일 · 부르는 이름 · 다음 · 저장 안내).
        ⛔상호작용은 여전히 **가장 단순한 한 가지**다(칸 둘 + 버튼 하나 · 0278 §4). ── */
-  body.appendChild(targetForm('v2c-target', (digits, rawName) => {
+  const form = targetForm('v2c-target', (digits, rawName) => {
     const targetBirth = digitsToISO(digits);
     if (!targetBirth) {
       /* ⛔막다른 길로 두지 않는다 — 안 읽힌 것을 말한다(글자는 i18n · 7판엔 이 칸이 없어 기존 글자를 쓴다). */
@@ -243,6 +247,10 @@ export function renderV2CoupleSteps(person, when) {
     saveCallName(targetBirth, rawName);
     Promise.all([loadV2Pack(PACK), loadV2Pack('tarot')]).then(([pack, tarotPack]) => {
       if (!pack || !tarotPack) { steps.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
+      /* ★★**결과 걸음에서는 입력 칸을 숨긴다**(2026-09-28 · `0311 §3` 새 1 · 보드 `24ea57f` 꼴) —
+         앞 판은 관계 고르기·걸음 위에 상대 칸이 그대로 남았다(컴프 7e ①→③→④ 는 다른 장). 뒤로 가면 되돌린다(입력 보존). */
+      form.hidden = true;
+      steps.textContent = '';
       /* ★★**나 = A**(07장 §1-b · 09장 §1) — 첫 인자는 **화면의 주인**이다.
          끌림이 `relation.natal.aToB` 「이 사람이 **내게**」로 읽히려면 A 가 나여야 한다.
          ⛔뒤집으면 라벨 둘과 궁합 문구 서른이 **같이** 뒤집힌다(`0248-self-is-a` A3). */
@@ -259,14 +267,19 @@ export function renderV2CoupleSteps(person, when) {
         { tarot: { spread: drawn.picks.spread, picks: drawn.picks.cards } });
       /* ★A(나)의 오늘 favor — 배지의 출처다(09장 §2 48행). ⛔상대()의 날이 아니다. */
       const myBand = paired.a.today.favor ? paired.a.today.favor.band : null;
-      /* ★★**면 고르기**(7판 7e · 09장 §2-e): 걸음 ① **앞**에서 한 번 · 셋 + **고르지 않는 길** ·
-         고르면 그날 고정. ⛔면은 **렌즈**라 걸음·값·카드는 하나도 안 바뀐다(글자 하나만 갈린다). */
+      /* ★★**면 고르기**(7판 7e · 09장 §2-e): 걸음 ① **앞**에서 한 번 · 셋 + **고르지 않는 길**.
+         ⛔면은 **렌즈**라 걸음·값·카드는 하나도 안 바뀐다(글자 하나만 갈린다).
+         ★★고른 면 칩은 **머리 오른쪽**에 선다(컴프 7e ④ 「걸음 화면에서는 오른쪽에 고른 렌즈 칩」) — 앞 판은 걸음 카드 안에서
+         가로 막대로 늘었다(C2). 「오늘 고정」 글자는 **지웠다**(`0311 §3` 새 2 — 「그날 고정」은 겪는 규칙이지 말할 글자가 아니다). */
       const draw = (face) => {
         picker.hidden = true;
         steps.textContent = '';
+        setHeadChip(face);
         renderSteps(steps, coupleStepTexts(pack, paired.relation,
           cardTexts(pack, tarotPack, paired.tarot), myBand, face));
       };
+      /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */
+      picker.replaceChildren();
       picker.appendChild(line('t-h2 v2-steps__face-q', t('v2steps.faceQuestion')));
       for (const face of COUPLE_FACES) {
         const chip = document.createElement('button');
@@ -287,7 +300,30 @@ export function renderV2CoupleSteps(person, when) {
       picker.appendChild(skip);
       picker.hidden = false;
     });
-  }));
+  });
+  body.appendChild(form);
+
+  /** 머리 오른쪽의 고른 면 칩 — 고르지 않은 길이면 칩 0. */
+  const setHeadChip = (face) => {
+    const old = head.querySelector('.v2-step__face-chip');
+    if (old) old.remove();
+    if (!face) return;
+    const chip = line('v2-step__face-chip', t(FACE_LABEL_KEY[face]));
+    chip.setAttribute('data-face', face);
+    head.appendChild(chip);
+  };
+
+  /* ★뒤로 — 결과 걸음(고르기 · 걸음)이면 상대 칸으로(입력은 그대로) · 칸이면 문으로. */
+  back.addEventListener('click', () => {
+    if (form.hidden) {
+      form.hidden = false;
+      picker.hidden = true;
+      steps.textContent = '';
+      setHeadChip(null);
+      return;
+    }
+    location.hash = COUPLE_BACK_HASH;
+  });
 
   body.appendChild(picker);
   steps.className = 'v2-steps__steps';
@@ -295,6 +331,11 @@ export function renderV2CoupleSteps(person, when) {
 
   return root;
 }
+
+/**
+ * ★뒤로 가는 손이 **상대 칸에서** 가는 곳 — 문 하나(보드와 같다 · 문이 제 주소를 든다 · v2Door V2).
+ */
+export const COUPLE_BACK_HASH = DOOR_HASH;
 
 /** 걸음 넷을 얹는다 — ①만 보이고 나머지는 **다음** 으로 열린다(0278 §4 「가장 단순한 한 가지」). */
 function renderSteps(host, rows) {
@@ -308,13 +349,7 @@ function renderSteps(host, rows) {
     if (r.band) s.setAttribute('data-band', r.band);
     s.hidden = r.n !== 1;
     /* ★★걸음 ① 의 질문은 **고른 면**이 정한다(2026-09-23 · 7판 7e) — 고르는 자리가 걸음 ① **앞**에 섰다
-       ⇒ 앞 회차의 표지(`coupleFace`)가 내려갔다. 고른 뒤엔 칩 하나가 「오늘 고정」으로 남는다. */
-    if (r.step === 'attract' && r.face) {
-      const chip = line('v2-step__face-chip', t(FACE_LABEL_KEY[r.face]));
-      chip.setAttribute('data-face', r.face);
-      s.appendChild(chip);
-      s.appendChild(line('t-caption v2-step__face-fixed', t('v2steps.faceFixed')));
-    }
+       ⇒ 앞 회차의 표지(`coupleFace`)가 내려갔다. 고른 면 칩은 **머리 오른쪽**(7e ④ · `setHeadChip`)이다. */
     s.appendChild(line('t-h2 v2-step__q', r.q));
     s.appendChild(line('t-body v2-step__body', r.body));
     /* ⛔끌림에는 신호·해석이 **없다**(09장 §2-a 규약 5 꼬리) — 표지도 안 단다(임시가 아니라 규칙이다). */

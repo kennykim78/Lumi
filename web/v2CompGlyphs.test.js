@@ -89,7 +89,7 @@ const EXACT = Object.freeze({
   faceNote: '고른 관계에 따라 첫 질문이 달라져요. 오늘 하루는 그대로예요.',
   faceStart: '걸음 시작',
   faceSkip: '고르지 않고 볼게요',
-  faceFixed: '오늘 고정',
+  /* ★faceFixed 「오늘 고정」은 **지웠다**(2026-09-28 · `0311 §3` 새 2 — 면 칩만 남긴다 · 컴프 7e 는 브리프 §4 로 맞춘다). */
   myToday: '나의 오늘',
   curiousEnter: '상대의 오늘 보기 ›',
   curiousLine: '상대의 생일로 본 오늘 한 줄이에요',

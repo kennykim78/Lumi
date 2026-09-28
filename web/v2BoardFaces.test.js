@@ -258,9 +258,17 @@ test('F6 ★뒤로 가는 손 = 궁합 머리와 같은 부품 — 두 면 옷�
   /* ★뮤테이션 — 한 줄만 바꿔도 운다(안 그러면 위가 공허하다). */
   const mutated = board.replace('gap: var(--v2-gap-10);', 'gap: var(--v2-gap-12);');
   assert.notEqual(ruleBlock(mutated, sels[0]), ruleBlock(couple, sels[0]), '★뮤테이션이 안 운다');
-  const screen = readFileSync(join(ROOT, 'web/screens/v2-board-lenses.js'), 'utf8');
-  for (const cls of ['v2-steps__head', 'v2-steps__back', 'v2-steps__title']) {
-    assert.ok(screen.includes(`'${cls}'`) || screen.includes(`'t-h2 ${cls}'`), `★보드 화면이 ${cls} 를 안 쓴다`);
+  /* ★★2026-09-28 `0311 §3 4-4` — 뒤로 가는 손이 **공용 부품**(`backButton` · v2-skeleton-bits)으로 올라갔다.
+     ⇒ 면 화면 셋(보드 · 궁합 · 상대 보기)이 **그 부품을 부르는지**를 문다(⛔면마다 단추를 따로 짓지 않는다). */
+  const bits = readFileSync(join(ROOT, 'web/screens/v2-skeleton-bits.js'), 'utf8');
+  assert.ok(/export function backButton\(\)[\s\S]*?b\.type = 'button';[\s\S]*?'v2-steps__back'/.test(bits),
+    '★공용 부품 backButton 이 누를 수 있는 단추(v2-steps__back)를 안 짓는다');
+  for (const f of ['v2-board-lenses.js', 'v2-couple-steps.js', 'v2-curious-steps.js']) {
+    const screen = readFileSync(join(ROOT, 'web/screens', f), 'utf8');
+    assert.ok(/=\s*backButton\(\)/.test(screen), `★${f} 가 공용 뒤로 단추를 안 부른다`);
+    assert.ok(screen.includes("'v2-steps__head'"), `★${f} 가 머리 부품(v2-steps__head)을 안 쓴다`);
+    assert.equal(/createElement\('button'\)[^;]*;\s*\n[^\n]*\n[^\n]*'v2-steps__back'/.test(screen), false,
+      `★${f} 가 뒤로 단추를 따로 짓는다`);
   }
 });
 

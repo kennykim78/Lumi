@@ -20,7 +20,9 @@ import { digitsToISO } from '../ui/birthField.js';
 /* ★부르는 이름 — 기기 안에만 · ⛔계산 인자로 안 간다(03장 한 줄). */
 import { saveCallName } from '../callName.js';
 import { signal0KeyOf } from '../v2CuriousKeys.js';
-import { SKELETON_ATTR, STEP_ATTR, line, targetForm } from './v2-skeleton-bits.js';
+import { SKELETON_ATTR, STEP_ATTR, line, targetForm, backButton } from './v2-skeleton-bits.js';
+/* ★돌아갈 자리 — 문의 표가 든다(궁합 면 주소). */
+import { DOORS } from './v2-door.js';
 
 /** 이 화면이 쓰는 팩 이름 하나. */
 export const PACK = 'step';
@@ -54,9 +56,16 @@ export function renderV2CuriousSteps(when) {
   root.className = 'v2-steps v2-steps--curious';
   root.setAttribute('data-subject', 'target');          // 주어 격자 — 그 사람(2인칭 관찰)
 
-  /* ★★머리 글자가 왔다(2026-09-23 · `0293` · 7판 7f) — 「{상대 이름}의 오늘」.
-     ⛔이름은 **부르는 말**이다(03장) — 비면 자리 글자 「상대」가 서고, 계산에는 **안 들어간다**. */
-  const head = line('t-h2 v2-steps__title', t('v2steps.theirToday').replace('{name}', t('v2steps.namePlaceholder')));
+  /* ★★머리 = 컴프 7f 「‹ · {상대 이름}의 오늘」(2026-09-28 · `0311 §5` 5 · C1) — 앞 판은 제목 글자만 있었다.
+     ⛔이름은 **부르는 말**이다(03장) — 비면 자리 글자 「상대」가 서고, 계산에는 **안 들어간다**.
+     ★뒤로 가는 손 = 공용 부품(보드 · 궁합과 같은 단추) — 7f 「머리의 뒤로 · 아래 「궁합 걸음으로」 둘 다 연 자리로」. */
+  const head = document.createElement('div');
+  head.className = 'v2-steps__head';
+  const back = backButton();
+  back.addEventListener('click', () => { location.hash = CURIOUS_BACK_HASH; });
+  head.appendChild(back);
+  const title = line('t-h2 v2-steps__title', t('v2steps.theirToday').replace('{name}', t('v2steps.namePlaceholder')));
+  head.appendChild(title);
   root.appendChild(head);
 
   const body = document.createElement('div');
@@ -65,35 +74,57 @@ export function renderV2CuriousSteps(when) {
 
   const out = document.createElement('div');
 
-  body.appendChild(targetForm('v2cur-target', (digits, rawName) => {
+  const form = targetForm('v2cur-target', (digits, rawName) => {
     const birth = digitsToISO(digits);
     if (!birth) { out.appendChild(line('t-caption v2-step__note', t('v2steps.birthLabel'))); return; }
     /* ★부르는 이름 — **기기 안에만** · ⛔아래 `judgeToday` 는 **생일만** 받는다(03장 한 줄). */
     const name = saveCallName(birth, rawName) || t('v2steps.namePlaceholder');
-    head.textContent = t('v2steps.theirToday').replace('{name}', name);
+    title.textContent = t('v2steps.theirToday').replace('{name}', name);
     loadV2Pack(PACK).then((pack) => {
       if (!pack) { out.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
       /* ★그 사람의 오늘 — ⛔생시는 **안 받는다**(제3자 미수집 · 07장 §4 「제3자는 항상 시주가 없다」). */
       const trace = judgeToday({ birth, when }, {});
       const s0 = curiousSignal0(pack, trace);
+      /* ★★**한 줄 화면**(컴프 7f) — 입력 칸과 **다른 장**이다 ⇒ 결과가 서면 칸을 숨긴다(보드 `24ea57f` 꼴). */
+      form.hidden = true;
+      out.replaceChildren();
+
+      /* ★7f: 안내 한 줄이 카드 **위**에 선다(머리 바로 밑). */
+      out.appendChild(line('t-caption v2-step__note', t('v2steps.curiousLine')));
 
       const step = document.createElement('div');
       step.className = 'v2-step v2-step--1';
       step.setAttribute(STEP_ATTR, '1');
       step.setAttribute('data-signal0', s0.key);
       /* ★★**한 줄이 끝이다**(09장 §2-b · 0284 §1-ⓑ) — 걸음도 질문도 **없는 것이 맞다**.
-         ⇒ 앞 회차의 표지 둘(curiousSignal0 · curiousSteps)은 내려갔다: 못 지은 게 아니라 지을 것이 없었다. */
-      /* ★7판 7f: 카드 라벨(부르는 이름) · 한 줄 · 그리고 **돌아가는 길** 글자. */
+         카드 = 라벨 줄(점 + 부르는 이름) · 한 줄. */
       step.appendChild(line('t-caption v2-step__card-label', name));
       step.appendChild(line('t-h2 v2-step__signal0', s0.text));
-      step.appendChild(line('t-caption v2-step__note', t('v2steps.curiousLine')));
-      step.appendChild(line('t-caption v2-step__back', t('v2steps.curiousBack')));
       out.appendChild(step);
+
+      /* ★돌아가는 길 = **누를 수 있는 테두리 버튼**(7f 「궁합 걸음으로」) — 앞 판은 글자만 든 문단이었다. */
+      const toCouple = document.createElement('button');
+      toCouple.type = 'button';
+      toCouple.className = 'v2-curious__to-couple';
+      toCouple.textContent = t('v2steps.curiousBack');
+      toCouple.addEventListener('click', () => { location.hash = CURIOUS_BACK_HASH; });
+      out.appendChild(toCouple);
     });
-  }));
+  });
+  body.appendChild(form);
 
   out.className = 'v2-steps__steps';
   body.appendChild(out);
 
   return root;
 }
+
+/**
+ * ★돌아갈 자리 = **궁합 면**(7f 「둘 다 연 자리(걸음 ①)로」 · 09장 §2-b 「궁합 면 안의 상대 보기」).
+ * ⛔주소 글자를 여기 안 적는다 — 문의 표(`DOORS`)가 든다. 없으면 **터진다**(조용히 다른 곳으로 안 보낸다).
+ */
+export const CURIOUS_BACK_HASH = (() => {
+  const d = DOORS.find((x) => x.id === 'couple');
+  if (!d) throw new Error('v2-curious-steps: no couple door');
+  return d.hash;
+})();
