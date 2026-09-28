@@ -43,11 +43,17 @@ const die = (m) => { throw new Error(`0303-compare: ${m}`); };
  * ⚠️걸음 ④ 는 **오늘 면 프레임이 컴프에 없다**(`0300` 감독자리 ⓑ · `0301 §1-ⓑ` 로 받아들여졌다)
  *   ⇒ 그 줄은 **오른쪽만** 놓고 왼쪽에 「컴프에 없다」를 적는다(⛔빈칸을 그럴듯하게 안 채운다).
  */
+/**
+ * ★**incoming 판**(2026-09-28 · `0309 §9-4`) — RC16-D 의 `8a`(주사위 ②)·`8b`(걸음 ④)는 정본이 아니라
+ *   `_comp-import/incoming/` 에 앉는다(designer 는 정본을 못 다시 쓴다). ⛔정본만 읽던 앞 판은 두 줄에
+ *   「컴프에 없다」를 냈다(`_workspace/0309/compare/tool-before-fix.txt`) ⇒ 줄이 `src` 를 들면 그 파일에서 도려낸다.
+ */
+export const INCOMING_TODAY = '_comp-import/incoming/RC16-D-today-steps.dc.html';
 export const MAP = Object.freeze([
   { tool: 'dice', step: '1-step1', board: '4a', frame: 0 },
-  { tool: 'dice', step: '2-step2', board: null, frame: 0, why: '주사위 걸음 ② 프레임은 `turn-2 T2` 안이라 `4x` 이름이 없다' },
+  { tool: 'dice', step: '2-step2', board: '8a', frame: 0, src: INCOMING_TODAY },
   { tool: 'dice', step: '4-step3', board: '5a', frame: 0 },
-  { tool: 'dice', step: '5-step4', board: null, frame: 0, why: '오늘 면 걸음 ④ 프레임이 컴프에 **없다**' },
+  { tool: 'dice', step: '5-step4', board: '8b', frame: 0, src: INCOMING_TODAY },
   { tool: 'pendulum', step: '2-step2', board: '4b', frame: 0 },
   { tool: 'pendulum', step: '3-step2-reaction', board: '4b', frame: 2 },
   { tool: 'crystal', step: '2-step2', board: '4c', frame: 0 },
@@ -181,7 +187,7 @@ if (isMain(import.meta.url)) {
     if (!existsSync(join(shotDir, rel))) die(`캡처가 없다 — ${rel}`);
     let frameHtml = null;
     if (row.board) {
-      const frames = phoneFrames(cutBoard(src, row.board));
+      const frames = phoneFrames(cutBoard(row.src ? readFileSync(join(ROOT, row.src), 'utf8') : src, row.board));
       if (!frames[row.frame]) die(`\`${row.board}\` 에 프레임 #${row.frame} 이 없다(프레임 ${frames.length})`);
       frameHtml = frames[row.frame];
     }
