@@ -14,17 +14,18 @@
  *   3. 부품은 **속성**(`data-report-part`)으로만 찾는다 — 모양·글자·클래스로 안 찾는다.
  *   ⚠️방아쇠가 있는데 가리키는 것을 **모르면 터진다**(조용히 통과시키지 않는다 · 규율 4).
  *
- * ★**표본 넷**(시각 있음/없음 × 성별 있음/없음 · 같은 생일 · 같은 날):
- *   · 성별 없는 둘은 **앱이 스스로 계산한 핀**을 편다(저장소에는 생일·생시만 넣는다 — 사람이 온보딩에서 넣는 값).
- *   · ⚠️성별 있는 둘은 **핀을 주입한다** — 앱은 성별을 **안 묻는다**(`0164` 처분 · `identity.purgeSelfGender`)
- *     ⇒ 화면 길로는 만들 수 없는 상태다. 리포트는 **저장된 트레이스를 다시 그리는 면**이라(15장 §0)
- *     주입한 핀은 그 면이 실제로 받는 입력과 **같은 꼴**이다. 트레이스는 `judgeToday` 가 짓는다(손 JSON 0).
- *   · 첫 표본(시각·성별 있음)에만 카드 세 장을 싣는다 — 컴프 `6a`(전부 있음)의 짝이다.
+ * ★**표본 다섯**(2026-09-28 · `0311 §5` 3-c) — **뽑음 넷**(시각 있음/없음 × 성별 있음/없음 · 전부 카드 셋) + **안 뽑음 하나**:
+ *   · ⚠️뽑음 넷은 **핀을 주입한다** — 앱은 성별을 **안 묻고**(`0164` 처분 · `identity.purgeSelfGender`)
+ *     리포트로 카드를 **안 넘긴다**(`openReport` 는 판단자에 카드 없이 부른다) ⇒ 화면 길로는 못 만드는 상태다.
+ *     리포트는 **저장된 트레이스를 다시 그리는 면**이라(15장 §0) 주입한 핀은 그 면이 실제로 받는 입력과 **같은 꼴**이다.
+ *     ★핀 레코드는 **앱의 `openReport` 가 짓는다**(판단자만 바꾼다 · 손 JSON 0 — 손 핀이 R1 `{when}` 을 만들었다).
+ *   · 안 뽑음 하나(시각 있음 · 성별 모름)는 **앱이 스스로 계산한 핀**을 편다(저장소에는 생일·생시만).
+ *   · ★비교가 공정해야 층 부재가 결함인지 규칙인지 읽힌다 — 앞 판은 카드가 넷 중 하나에만 있었다(`0311 §2-2 R4`).
  *
  * ⚠️★**이 자가 안 보는 것**: 색·크기·여백(캡처로 사람이 본다) · 궁합 리포트(면이 아직 없다 · `{r_relation}`) ·
- *   vi(스텁) · 「용신」·「지금 대운」을 비우는 문장(`r_judgment.uncertain`·`r_precision.5`)은 **이 네 표본에서 안 선다**
- *   (가리키는 부품 규칙은 들어 있다 — 서는 표본이 오면 그대로 문다) · 대운 두 벌 **어느 쪽이 어느 방향인지**(글자 없음).
- * ⚠️무겁다(브라우저 네 판). playwright 가 없으면 **건너뛴다**.
+ *   vi(스텁) · 「용신」·「지금 대운」을 비우는 문장(`r_judgment.uncertain`·`r_precision.5`)은 **이 다섯 표본에서 안 선다**
+ *   (가리키는 부품 규칙은 들어 있다 — 서는 표본이 오면 그대로 문다) · 성별 모름 두 줄의 **지금 대운 값**(트레이스에 없다 · 11장 §2).
+ * ⚠️무겁다(브라우저 다섯 판). playwright 가 없으면 **건너뛴다**.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -35,8 +36,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
 import { judgeToday } from '../engine/judge.js';
 import { FAVOR_BANDS } from '../engine/yongshin.js';
-import { ENGINE_VERSION } from '../engine/version.js';
-import { pinKey } from './v2ReportPin.js';
+import { pinKey, openReport, _resetMemory } from './v2ReportPin.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
@@ -53,12 +53,19 @@ const WHEN = '2026-01-02';
 const BIRTH = '1990-05-17';
 const PICKS = Object.freeze({ spread: 'today-3', picks: ['fool', 'magician', 'sun'] });
 
-/** ★표본 넷 — 고정(무작위 0). `seeded` = 핀 주입(성별 있음 · 위 머리 참조). */
+/**
+ * ★표본 다섯(판정 `0311 §5` 3-c · R4) — **뽑음 넷**(시각 × 성별 네 조합 전부 카드 셋) + **안 뽑음 하나**.
+ *   ⚠️앞 판(넷)은 카드가 첫 표본에만 있어 「카드·한 문장 층이 넷 중 하나에만」이 결함인지 규칙인지 안 읽혔다.
+ *   `seeded` = 핀 주입 — 앱이 성별도 카드도 리포트로 안 넘긴다(앞 머리) ⇒ 뽑음 넷은 전부 주입이다.
+ *   ★주입 핀은 **앱의 `openReport` 가 짓는다**(판단자만 바꾼다) — 손으로 지은 핀이 R1 `{when}` 을 만들었다(`0311 §2-2`).
+ *   안 뽑음 하나 = 시각 있음 · 성별 모름 · **앱이 스스로 계산한 핀**(fresh).
+ */
 export const SAMPLES = Object.freeze([
   { id: 'hour+gender', hour: 10, gender: 'M', tarot: true, seeded: true },
-  { id: 'hour-nogender', hour: 10, gender: null, tarot: false, seeded: false },
-  { id: 'nohour+gender', hour: undefined, gender: 'F', tarot: false, seeded: true },
-  { id: 'nohour-nogender', hour: undefined, gender: null, tarot: false, seeded: false },
+  { id: 'hour-nogender', hour: 10, gender: null, tarot: true, seeded: true },
+  { id: 'nohour+gender', hour: undefined, gender: 'F', tarot: true, seeded: true },
+  { id: 'nohour-nogender', hour: undefined, gender: null, tarot: true, seeded: true },
+  { id: 'hour-nogender-nopick', hour: 10, gender: null, tarot: false, seeded: false },
 ]);
 
 /** 방아쇠 다섯 — 판정 `0309 §3-3` 수락 ① 의 낫표 그대로. */
@@ -66,10 +73,15 @@ const TRIGGERS = Object.freeze(['아래', '네 기둥', '세 기둥', '두 경�
 
 /** 그 표본이 화면에 낼 트레이스(사실) — ⛔화면 함수가 아니라 엔진이 짓는다. */
 function traceOf(s) {
-  const input = { birth: BIRTH, hour: s.hour, gender: s.gender, when: WHEN };
-  const trace = s.tarot ? judgeToday(input, { tarot: PICKS }) : judgeToday(input, {});
+  const trace = judgeOf(s, { birth: BIRTH, hour: s.hour, when: WHEN });
   trace.when = WHEN;
   return trace;
+}
+
+/** 표본의 판단자 — 앱이 넘기는 입력에 성별·카드만 더한다. */
+function judgeOf(s, input) {
+  const full = { ...input, gender: s.gender };
+  return s.tarot ? judgeToday(full, { tarot: PICKS }) : judgeToday(full, {});
 }
 
 /* ── 정적 서버(빈 포트) ─────────────────────────────────────────────── */
@@ -218,9 +230,13 @@ function walk() {
         const seed = { 'lumi:anonId': 'anon_fixed_harness', 'lumi:selfBirth': BIRTH };
         if (Number.isInteger(s.hour)) seed['lumi:selfBirthHour'] = String(s.hour);
         if (s.seeded) {
-          seed[pinKey({ birth: BIRTH, hour: s.hour }, WHEN)] = JSON.stringify({
-            engineVersion: ENGINE_VERSION, packVersions: null, packHash: null, savedAt: WHEN, trace,
-          });
+          /* ★앱이 핀을 짓는다 — `openReport` 에 판단자(성별·카드)만 주입(⛔레코드 모양을 손으로 안 적는다). */
+          _resetMemory();
+          const person = { birth: BIRTH, hour: s.hour };
+          const opened = openReport(person, WHEN, { judge: (input) => judgeOf(s, input), savedAt: WHEN });
+          assert.deepEqual(opened.trace, trace, `★${s.id}: 앱이 지은 핀의 트레이스가 표본 트레이스와 다르다`);
+          seed[pinKey(person, WHEN)] = JSON.stringify(opened.pin);
+          _resetMemory();
         }
         await ctx.addInitScript((kv) => { try { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); } catch { /* 차단 */ } }, seed);
         const page = await ctx.newPage();
@@ -245,9 +261,9 @@ function walk() {
 
 const OPTS = { skip: SKIP, timeout: 240000 };
 
-test('P0 표본 넷이 섰다 — 주입 표본은 주입한 핀을 폈다(stored) · 계산 표본은 새로 박았다(fresh)', OPTS, async (tc) => {
+test('P0 표본 다섯이 섰다 — 주입 표본은 주입한 핀을 폈다(stored) · 계산 표본은 새로 박았다(fresh)', OPTS, async (tc) => {
   const rows = await walk();
-  assert.equal(rows.length, 4);
+  assert.equal(rows.length, SAMPLES.length);
   for (const r of rows) {
     assert.ok(r.sections.length > 0, `${r.sample.id}: 섹션 0`);
     assert.equal(r.pinState, r.sample.seeded ? 'stored' : 'fresh', `${r.sample.id}: 핀 상태가 표본 조건과 다르다`);
@@ -257,7 +273,7 @@ test('P0 표본 넷이 섰다 — 주입 표본은 주입한 핀을 폈다(store
   }
 });
 
-test('P1 ★★가리키는 문장 ↔ 부품 — 방아쇠 문장마다 그 층 카드에 대응 부품이 있다(표본 넷 · 절대수)', OPTS, async (tc) => {
+test('P1 ★★가리키는 문장 ↔ 부품 — 방아쇠 문장마다 그 층 카드에 대응 부품이 있다(표본 전부 · 절대수)', OPTS, async (tc) => {
   const rows = await walk();
   const table = [];
   const crying = [];
@@ -290,7 +306,7 @@ test('P1 ★★가리키는 문장 ↔ 부품 — 방아쇠 문장마다 그 층
   /* ★양성 대조 — 이 네 표본이 방아쇠 문장 다섯 키를 **실제로 세운다**(0 이면 이 잠금은 공허하다). */
   const mustTrigger = ['report.r_calendar.1', 'report.r_calendar.2', 'report.r_natal.1',
     'report.r_precision.birthTime', 'report.r_precision.gender'];
-  for (const k of mustTrigger) assert.ok(triggeredKeys.has(k), `★표본 넷에서 ${k} 가 안 섰다 — 표본이 좁아졌다`);
+  for (const k of mustTrigger) assert.ok(triggeredKeys.has(k), `★표본에서 ${k} 가 안 섰다 — 표본이 좁아졌다`);
   assert.deepEqual(crying, [], `★문장이 가리키는 부품이 없다 ${crying.length} 줄(팩 키 ${cryKeys.size})`);
 });
 
@@ -453,4 +469,25 @@ test('P5 ★★0311 3-b — 대운 두 줄 이름 · 빈 알약 0 · 간지 열 
   /* ★양성 대조 — 표본 안에 성별 모름 · 시각 모름이 둘 다 있다(0 이면 이 잠금은 공허하다). */
   assert.ok(rows.some((r) => r.trace.input.gender === null), '★성별 모름 표본이 없다');
   assert.ok(rows.some((r) => r.trace.input.birthTime === null), '★시각 모름 표본이 없다');
+});
+
+/**
+ * ★P6 — 판정 `0311 §5` 3-c(R4) 표본 맞춤: **뽑음 넷**(시각 × 성별 네 조합)은 카드 층·한 문장 층이 **넷 다** 서고,
+ * **안 뽑음 하나**는 둘 다 **섹션째 없다**(규칙 · 09장 §2-d). ⛔한쪽만 서면 층 부재가 결함인지 규칙인지 안 읽힌다.
+ */
+test('P6 ★0311 3-c — 뽑음 넷 = 카드·한 문장 층 넷 다 · 안 뽑음 하나 = 둘 다 없음(네 조합 전부)', OPTS, async (tc) => {
+  const rows = await walk();
+  const picked = rows.filter((r) => r.sample.tarot);
+  const notPicked = rows.filter((r) => !r.sample.tarot);
+  assert.equal(picked.length, 4, `★뽑음 표본이 ${picked.length}`);
+  assert.equal(notPicked.length, 1, `★안 뽑음 표본이 ${notPicked.length}`);
+  /* 뽑음 넷이 시각 × 성별 네 조합을 **다** 덮는다. */
+  const combos = new Set(picked.map((r) => `${r.trace.input.birthTime !== null}|${r.trace.input.gender !== null}`));
+  assert.equal(combos.size, 4, '★뽑음 넷이 네 조합을 다 안 덮는다');
+  for (const r of rows) {
+    const ids = r.sections.map((s) => s.id);
+    const has = ['tarot', 'final'].map((id) => ids.includes(id));
+    tc.diagnostic(`[P6] ${r.sample.id.padEnd(22)} 카드 층 ${has[0] ? 1 : 0} · 한 문장 층 ${has[1] ? 1 : 0} · 핀 ${r.pinState}`);
+    assert.deepEqual(has, [r.sample.tarot, r.sample.tarot], `★${r.sample.id}: 카드·한 문장 층 유무가 뽑음과 다르다`);
+  }
 });
