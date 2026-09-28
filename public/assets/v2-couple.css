@@ -176,7 +176,7 @@
 .v2-curious__to-couple {
   width: 100%;
   min-height: var(--v2-control-h);
-  padding: 16px;
+  padding: var(--v2-space-cta);   /* 7i 「16px 안쪽 → 17 모음」(2026-09-29 · `0313 §11-3 2` · `0315 §5` 3 · 잠금 v2BoardCoupleTokens K1) */
   background: var(--v2-surface-card);
   border: 1.5px solid var(--v2-compat-accent);
   border-radius: var(--v2-radius-cta);
