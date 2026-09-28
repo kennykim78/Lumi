@@ -3,10 +3,12 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { exclusionWarn } from './_exclusion-warn.mjs';
+import { INCOMING_REL, INCOMING_SOURCES, loadSource, maskCopyOld } from './request-probe.mjs';
 import { probe, REQUESTS, SNAPSHOT, KINDS, kindCounts, awaitingReimport, kindRuleCoverage, RC2B_EVIDENCE,
   scopedCountOf, anchorSpan, scopeDivergence, needleHygiene,
   isPending, activeOf, pendingOf, anchorGrammarIdentity, ANCHOR_ID_RE } from './request-probe.mjs';
@@ -15,6 +17,12 @@ import { ARTBOARD_ID_BODY } from './comp-mirror-diff.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const P = join(ROOT, SNAPSHOT);
 const MISSING = !existsSync(P) && '컴프 스냅샷 부재 — 검사 불가';
+/* ★★2026-09-28(0309 §9-4 (a)) — **대장이 두 원천을 본다.** v1 스냅샷(`SNAPSHOT`) 행과 **incoming 원천** 행(`source`).
+ *   아래 옛 시험들의 수(미반영 1 · 대기 0 · 구간 19 …)는 **v1 스냅샷 축의 수**다 — 원천 행을 섞으면
+ *   「v1 에서 무엇이 바뀌었나」와 「새 원천이 들어왔나」가 한 수로 뭉친다. ⇒ **분모를 `V1` 로 좁혀 옛 수를 그대로 잠그고**,
+ *   원천 행은 아래 `I*` 시험이 **따로** 잠근다. ⛔자를 넓혀 초록이 아니다 — 옛 수는 한 글자도 안 바뀌었다. */
+const V1 = REQUESTS.filter((r) => !r.source);
+const SRC_ROWS = REQUESTS.filter((r) => r.source);
 
 test('등록 위생 — 모든 요청에 확인 문자열이 있다(대상 N 을 찍는다)', () => {
   assert.ok(REQUESTS.length >= 16);
@@ -44,7 +52,7 @@ test('등록 위생 — 모든 요청에 확인 문자열이 있다(대상 N 을
 });
 
 test('베이스라인 — ★재임포트 뒤 반영 23 / 미반영 1(통보 하나) · 재임포트 대기 0', { skip: MISSING }, () => {
-  const rows = probe(readFileSync(P, 'utf8'));
+  const rows = probe(readFileSync(P, 'utf8'), V1);
   // ★2026-08-19(0050 조건 4ⓑ) — **발신 전 등재는 미반영 목록에서 뺀다.**
   //   안 보낸 것을 「미반영」으로 세면 **보내지도 않고 답이 없다고 세는 꼴**이다.
   //   `probe` 는 전건을 돌려주고(위생 검사가 봐야 한다), 거르는 것은 **세는 쪽**이다.
@@ -138,7 +146,7 @@ test('kind 위생 — 전건이 축을 선언하고 판정 근거를 갖는다(u
 });
 
 test('★원래 결함 — 미반영을 성격으로 가른다(요청 3 · 통보 1) · 부채는 도착 축이 가른다', { skip: MISSING }, () => {
-  const rows = probe(readFileSync(P, 'utf8'));
+  const rows = probe(readFileSync(P, 'utf8'), V1);
   const kc = kindCounts(rows);
   // 뭉친 수 = 4. 성격으로 가르면 요청 3 · 통보 1 이고, **그 요청 3 은 전부 회신이 와 있다**
   //   → 도착 축에서 **무회신 부채 0**. 감독이 뭉친 수를 부채로 읽고 재요청을 낼 뻔했던 자리다.
@@ -153,14 +161,15 @@ test('★원래 결함 — 미반영을 성격으로 가른다(요청 3 · 통�
   // ★2026-08-19(0050 조건 4ⓑ) — 항등의 오른쪽이 **활성 등재**로 바뀐다.
   //   `kindCounts` 가 발신 전을 안 세므로 `REQUESTS.length` 와 맞추면 **발신 전 6건이 「조용히 빠진 것」으로 오독**된다.
   //   빠진 게 아니라 **다른 칸에 있다** — 그래서 두 수를 같이 단언한다.
-  assert.equal(kc['요청'] + kc['통보'] + kc.unknown, activeOf(REQUESTS).length);
+  assert.equal(kc['요청'] + kc['통보'] + kc.unknown, activeOf(V1).length);
   assert.equal(activeOf(REQUESTS).length + pendingOf(REQUESTS).length, REQUESTS.length, '합 항등 — 어디로도 안 샌다');
+  assert.equal(V1.length + SRC_ROWS.length, REQUESTS.length, '★두 원천의 합이 대장 전체다 — 어느 쪽으로도 안 샌다');
 });
 
 test('kind 뮤테이션 — 통보를 요청으로 바꾸면 부채 수가 늘어난다(축이 실제로 일한다)', { skip: MISSING }, () => {
   const src = readFileSync(P, 'utf8');
-  const flipped = REQUESTS.map((r) => (r.id === 'RC8-3' ? { ...r, kind: '요청' } : r));
-  assert.notDeepEqual(flipped, REQUESTS, '고착 — 주입이 입력을 안 바꿨다');
+  const flipped = V1.map((r) => (r.id === 'RC8-3' ? { ...r, kind: '요청' } : r));
+  assert.notDeepEqual(flipped, V1, '고착 — 주입이 입력을 안 바꿨다');
   assert.equal(kindCounts(probe(src, flipped)).미반영요청, 1, '분류를 바꿨는데 수가 그대로면 축이 죽은 것이다');
 });
 
@@ -169,7 +178,7 @@ test('kind 뮤테이션 — 통보를 요청으로 바꾸면 부채 수가 늘�
 
 test('A1 도착 축 — 회신 온 미반영은 **부채가 아니라 재임포트 대기**다', { skip: MISSING }, () => {
   const src = readFileSync(P, 'utf8');
-  const rows = probe(src);
+  const rows = probe(src, V1);
   const kc = kindCounts(rows);
   const wait = awaitingReimport(rows);
   // ★★2026-08-20 **재임포트 실행** — 대기 9건이 한꺼번에 **0**이 됐다. 산출물이 왔다.
@@ -187,7 +196,7 @@ test('A1 도착 축 — 회신 온 미반영은 **부채가 아니라 재임포�
   /* 뮤테이션 — 발신 전으로 되돌리면 항등의 분모가 줄어든다(칸이 살아 있다는 반증).
    * ★2026-08-20 — 되돌릴 대상을 **미반영으로 남은 것**(`RC8-3`)으로 바꿨다. 이미 반영된 항목을
    *   발신 전으로 되돌려 봐야 **미반영 수가 안 움직여** 검사가 죽은 것과 구별이 안 된다. */
-  const back = REQUESTS.map((r) => (r.id === 'RC8-3' ? { ...r, sent: undefined, pending: true } : r));
+  const back = V1.map((r) => (r.id === 'RC8-3' ? { ...r, sent: undefined, pending: true } : r));
   const rows2 = probe(src, back);
   assert.equal(pendingOf(rows2).length, 1);
   assert.equal(activeOf(rows2).filter((r) => !r.met).length, unmet - 1);
@@ -198,7 +207,7 @@ test('A2 뮤테이션 — `repliedAt` 이 대기와 부채를 가른다(축이 �
   /* ★2026-08-20 재임포트로 **대기가 0**이 됐다. 그러면 「하나를 지워 본다」로는 축을 못 흔든다 —
    *   지울 대상이 없기 때문이다. → **미반영으로 남은 하나**(`RC8-3` · 통보)를 요청으로 바꿔
    *   `repliedAt` 유무만 갈라 본다. ★**칸이 비었다고 검사를 지우면, 다음에 그 칸이 찰 때 아무도 안 본다.** */
-  const asRequest = (extra) => REQUESTS.map((r) => (r.id === 'RC8-3' ? { ...r, kind: '요청', ...extra } : r));
+  const asRequest = (extra) => V1.map((r) => (r.id === 'RC8-3' ? { ...r, kind: '요청', ...extra } : r));
   const noReply = kindCounts(probe(src, asRequest({ repliedAt: undefined })));
   assert.equal(noReply.무회신부채, 1, '회신이 없으면 **무회신 부채**다 — 우리가 안 보냈거나 상대가 안 줬다');
   assert.equal(noReply.재임포트대기, 0);
@@ -306,8 +315,12 @@ test('N3 `exclude` 는 구간 한정이 없어서 생긴 땜질이었다 — 처
 
 test('N4 전환 안전 — 정본을 구간으로 바꿔도 판정이 뒤집히는 항목 0', { skip: MISSING }, () => {
   const src = readFileSync(P, 'utf8');
-  const d = scopeDivergence(src);
-  assert.equal(d.total, REQUESTS.length, '계측 경로는 **전건**을 본다');
+  const d = scopeDivergence(src, V1);
+  assert.equal(d.total, V1.length, '계측 경로는 **전건**을 본다(v1 스냅샷 축 — 원천 행은 I 시험)');
+  // ★원천 행을 같이 넣어도 판정 뒤집힘은 0 이고, 원천 행은 **전부 unscopable**(앵커가 아트보드 id 가 아니다)이다.
+  const dAll = scopeDivergence(src);
+  assert.equal(dAll.verdictFlips.length, 0);
+  assert.equal(dAll.unscopable - d.unscopable, SRC_ROWS.length, '원천 행은 구간을 안 쓴다 — 원천 전체가 범위다');
   // ★**판정** 뒤집힘 0 — 이것이 전환을 안전하게 만든 근거이고 지금도 참이다.
   assert.equal(d.verdictFlips.length, 0, `판정이 뒤집히는 항목: ${d.verdictFlips.map((x) => x.id)}`);
   // ★**수**는 이제 1 건 갈린다 — `RC1-b-2` 의 exclude 를 처분해서(0038 조건 4) 전역이 그 1 을 다시 센다.
@@ -360,8 +373,8 @@ test('E1 `RC1-b-2` 에서 exclude 를 빼도 판정 불변 — 구간이 이미 
   assert.equal(row.scopedCount, 0, '구간(6h) 카운트가 0 이라 exclude 가 불필요했다');
   assert.equal(row.count, 1, '전역은 여전히 1 — exclude 가 막던 그 1 이다(사라진 게 아니다)');
   assert.equal(row.meter, '구간');
-  // 전체 판정도 불변
-  assert.equal(activeOf(probe(src, REQUESTS)).filter((x) => !x.met).length, 1);
+  // 전체 판정도 불변(v1 스냅샷 축)
+  assert.equal(activeOf(probe(src, V1)).filter((x) => !x.met).length, 1);
 });
 
 test('E2 재도입 조건 — 앵커 없는 짧은 니들이 오면 검사가 exclude 를 요구한다', { skip: MISSING }, () => {
@@ -426,4 +439,101 @@ test('G4 ★항등 짝이 붙어 있다 — 두 수를 대조한다(단정하지
     `배지 span ${id.spanIds} ↔ 문법 일치 ${id.matched} — 갈리면 문법이 좁거나 새 형태가 왔다`);
   assert.ok(id.spanIds > 0, '표본이 0 이면 이 대조는 아무것도 안 말한다');
   assert.equal(id.ok, true);
+});
+
+/* ══ I — 정본 밖 원천(`incoming/`) (2026-09-28 · 0309 §9-4 (a)) ══════════════════════
+ * ★RC16-D 는 정본이 아니라 라이브 `incoming/` 두 파일로 왔다. 니들은 **그 파일**을 본다.
+ *   `I1` = 지금 디스크 상태(★(a) 시점: 원천 **미반입** → 전부 「재임포트 대기」) ·
+ *   `I2`~`I5` = 합성 원천으로 **뮤테이션 대조**(검사가 실제로 가르는지 · 가린 구 칸을 세는지). */
+
+test('I1 ★(a) 시점 — 원천 미반입이면 RC16-D 11건이 **반영이 아니라 재임포트 대기**다', { skip: MISSING }, () => {
+  const s = loadSource('RC16-D');
+  assert.equal(s.present, false, '(a) 시점엔 `_comp-import/incoming/` 이 비어 있어야 한다 — 가져오기는 (b) 다');
+  assert.equal(SRC_ROWS.length, 11, '등재 = 판 여섯(8a~8f) + 있음 둘 + 없음 셋(0309 §9-4 (a))');
+  const rows = probe(readFileSync(P, 'utf8'), SRC_ROWS);
+  assert.equal(rows.filter((r) => r.met).length, 0, '★원천이 없는데 「반영」이 하나라도 뜨면 부재를 충족으로 읽은 것이다(표 ㉓)');
+  assert.ok(rows.every((r) => r.anchored === false && r.sourcePresent === false));
+  const kc = kindCounts(rows);
+  assert.equal(kc.재임포트대기, SRC_ROWS.length, '회신은 왔고 산출물은 로컬에 없다 — 우리 차례다(가져오기)');
+  assert.equal(kc.무회신부채, 0);
+});
+
+/** 합성 원천 — 임시 뿌리에 `incoming/` 두 파일을 쓴다(★문자열 잇기로 · 템플릿 리터럴 금지). */
+function fixtureRoot(today, copy) {
+  const root = mkdtempSync(join(tmpdir(), 'rp-incoming-'));
+  const dir = join(root, INCOMING_REL);
+  mkdirSync(dir, { recursive: true });
+  const [fToday, fCopy] = INCOMING_SOURCES['RC16-D'].files;
+  if (today !== null) writeFileSync(join(dir, fToday), today, 'utf8');
+  if (copy !== null) writeFileSync(join(dir, fCopy), copy, 'utf8');
+  return root;
+}
+const TODAY_OK = '<!-- REQ:RC16-D -->\n'
+  + '<div id="8a"></div><div id="8b"><span>오늘과 카드</span></div><div id="8c"></div>'
+  + '<div id="8d"><span>타로</span></div><div id="8e"><span>모르는 것</span></div><div id="8f"><span>나의 오늘</span></div>\n';
+const oldRow = (art, oldT, newT) => '<div data-artboard="' + art + '" style="display:contents;"><div>' + art + '</div>'
+  + '<div style="x" data-old="1">' + oldT + '</div><div style="x" data-new="1">' + newT + '</div></div>\n';
+const COPY_OK = '<!-- REQ:RC16-D -->\n' + oldRow('C4 ④', '두 사람의 결', '나의 오늘 (8f)')
+  + oldRow('5a', '타로 · 고정', '타로') + oldRow('6a·6b·6c', '정밀도', '모르는 것');
+
+test('I2 뮤테이션 — 합성 원천이 다 있으면 11/11 반영 · 한 파일이라도 빠지면 0/11', () => {
+  const ok = fixtureRoot(TODAY_OK, COPY_OK);
+  const noCopy = fixtureRoot(TODAY_OK, null);
+  try {
+    const s = loadSource('RC16-D', ok);
+    assert.equal(s.present, true);
+    assert.equal(s.masked, 3, '구 칸 셋을 가렸다 — **센다**');
+    const rows = probe('', SRC_ROWS, { sources: { 'RC16-D': s } });
+    assert.deepEqual(rows.filter((r) => !r.met).map((r) => r.id), [], '다 있으면 전부 반영이어야 한다');
+    // ★한 파일 부재 — 남은 파일에 앵커(`REQ:RC16-D`)가 있어도 「있다」가 되면 안 된다.
+    const half = loadSource('RC16-D', noCopy);
+    assert.equal(half.present, false);
+    const rows2 = probe('', SRC_ROWS, { sources: { 'RC16-D': half } });
+    assert.equal(rows2.filter((r) => r.met).length, 0, '★한 파일만 있어도 반영이 뜨면 원천 부재를 못 본다');
+  } finally { rmSync(ok, { recursive: true, force: true }); rmSync(noCopy, { recursive: true, force: true }); }
+});
+
+test('I3 뮤테이션 — ★구 칸을 **안 가리면** 없어야 할 니들 셋이 전부 빨갛다(가림이 실제로 일한다)', () => {
+  const root = fixtureRoot(TODAY_OK, COPY_OK);
+  try {
+    const s = loadSource('RC16-D', root);
+    const [fToday, fCopy] = INCOMING_SOURCES['RC16-D'].files;
+    const raw = { ...s, masked: 0,
+      text: readFileSync(join(root, INCOMING_REL, fToday), 'utf8') + '\n' + readFileSync(join(root, INCOMING_REL, fCopy), 'utf8') };
+    const guards = SRC_ROWS.filter((r) => r.expect === 'absent');
+    assert.equal(guards.length, 3);
+    assert.equal(probe('', guards, { sources: { 'RC16-D': s } }).filter((r) => r.met).length, 3, '가리면 초록');
+    assert.equal(probe('', guards, { sources: { 'RC16-D': raw } }).filter((r) => r.met).length, 0,
+      '★안 가리면 셋 다 빨갛다 — 교정 표는 정의상 옛 글자를 구 칸에 든다');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('I4 뮤테이션 — 새 판 본문에 옛 글자가 **돌아오면** 회귀 가드가 빨개진다 · 판 하나가 빠지면 그 판만', () => {
+  const back = fixtureRoot(TODAY_OK.split('<span>타로</span>').join('<span>타로 · 고정</span>'), COPY_OK);
+  const drop = fixtureRoot(TODAY_OK.split('<div id="8c"></div>').join(''), COPY_OK);
+  try {
+    const r1 = probe('', SRC_ROWS, { sources: { 'RC16-D': loadSource('RC16-D', back) } });
+    assert.deepEqual(r1.filter((r) => !r.met).map((r) => r.id), ['RC16-D-x3']);
+    const r2 = probe('', SRC_ROWS, { sources: { 'RC16-D': loadSource('RC16-D', drop) } });
+    assert.deepEqual(r2.filter((r) => !r.met).map((r) => r.id), ['RC16-D-8c']);
+  } finally { rmSync(back, { recursive: true, force: true }); rmSync(drop, { recursive: true, force: true }); }
+});
+
+test('I5 ★구 칸 안에 태그가 있으면 **던진다** — 모양을 모르면 가리지 않는다(폴백 0)', () => {
+  assert.throws(() => maskCopyOld('<div data-old="1">옛 <b>글자</b></div>'), /태그가 있다/);
+  const m = maskCopyOld('<div a="1" data-old="1">두 사람의 결</div><div data-new="1">나의 오늘</div>');
+  assert.equal(m.masked, 1);
+  assert.equal(m.text.includes('두 사람의 결'), false);
+  assert.equal(m.text.includes('나의 오늘'), true, '신 칸은 가리지 않는다');
+});
+
+test('I6 등록 위생 — 원천 행은 원천 글자로 잰다 · 회귀 가드는 **세고** 뺀다(사유 없는 선충족은 그대로 FAIL)', { skip: MISSING }, () => {
+  const src = readFileSync(P, 'utf8');
+  const hy = needleHygiene(SRC_ROWS, src);
+  assert.deepEqual(hy.problems, []);
+  assert.equal(hy.guardExempt, 3, '회귀 가드 셋 — 사유(`guard`)가 적힌 것만');
+  for (const r of SRC_ROWS.filter((x) => x.expect === 'absent')) assert.ok(r.guard && r.guard.length > 10, r.id);
+  // 뮤테이션 — 사유를 지우면 ⑦ 이 다시 문다.
+  const bare = SRC_ROWS.filter((x) => x.expect === 'absent').map((x) => ({ ...x, guard: undefined }));
+  assert.equal(needleHygiene(bare, src).problems.filter((p) => /규율 ⑦/.test(p)).length, 3);
 });

@@ -424,7 +424,12 @@ export async function predictionCoverage(preds = PREDICTIONS) {
    *   1판은 `awaitingReimport`(= 회신 온 것)만 봤다. 그러면 **회신 없는 미반영**(`RC8-3` 통보)이
    *   예측 밖에 남는다 — 그것도 **도착할 수 있는 것**이다. ★**「도착할 수 있는 것 전부」에는
    *   답을 안 준 것도 들어간다**(안 온다고 정해진 게 아니다). */
-  const waiting = rp.activeOf(rp.probe(live)).filter((r) => !r.met);
+  /* ★★2026-09-28(0309 §9-4 (a)) — **원천 행(`source` · incoming)은 이 정본의 도착이 아니다.**
+   *   그 행은 정본 교체로 뒤집히지 않고 `--incoming` 가져오기로 뒤집힌다 ⇒ 정본 예측표로 덮으라고 요구하면
+   *   **덮을 수 없는 것을 미등재로 센다.** 빼고 **센다**(`offSource`). */
+  const all = rp.activeOf(rp.probe(live)).filter((r) => !r.met);
+  const waiting = all.filter((r) => !r.source);
+  const offSource = all.length - waiting.length;
   const covered = new Set(preds.map((p) => p.art));
   const rows = waiting.map((r) => {
     const m = String(r.anchor || '').match(/id="([^"]+)"/);
@@ -435,7 +440,7 @@ export async function predictionCoverage(preds = PREDICTIONS) {
     const p = preds.find((x) => x.came.some((s) => s === r.needle) || x.gone.some((s) => s === r.needle));
     return { id: r.id, art: p ? p.art : null, covered: !!p, by: p ? '니들 문자열' : '—' };
   });
-  return { waiting: rows.length, missing: rows.filter((r) => !r.covered), rows };
+  return { waiting: rows.length, missing: rows.filter((r) => !r.covered), rows, offSource };
 }
 
 /**
@@ -459,6 +464,8 @@ export async function needleSnapshot(src, touched = null) {
   const artOf = (r) => (String(r.anchor || '').match(/id="([^"]+)"/) || [null, null])[1];
   const kept = [], skipped = [];
   for (const r of rows) {
+    // ★원천 행(incoming)은 이 정본 본문으로 안 뒤집힌다 — 빼고 센다(0309 §9-4 (a)).
+    if (r.source) { skipped.push(r.id); continue; }
     const art = artOf(r);
     const why = !r.met ? '미충족' : (touched && art && touched.has(art) ? '바뀐 장' : null);
     if (why) kept.push({ id: r.id, needle: r.needle, expect: r.expect, effective: r.effective, met: r.met, art, why });
@@ -651,7 +658,8 @@ if (isMain(import.meta.url)) {
       const pc = await predictionCoverage();
       console.error(`   ▸ 재임포트 대기 ${pc.waiting}건 · **예측 미등재 ${pc.missing.length}**`
         + `${pc.missing.length ? `(${pc.missing.map((r) => `${r.id}→${r.art || '앵커없음'}`).join(' · ')})` : ''}`
-        + ' — ★예측표는 **도착할 수 있는 것 전부**여야 한다');
+        + ' — ★예측표는 **도착할 수 있는 것 전부**여야 한다'
+        + `${pc.offSource ? ` · 원천(incoming) 대기 ${pc.offSource}건은 정본 밖(\`--incoming\` 몫 · 세고 뺐다)` : ''}`);
       process.exit(1);
     }
 

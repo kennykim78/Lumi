@@ -50,10 +50,16 @@ export const AXES = Object.freeze([
     tools: ['tools/request-probe.mjs'],
     async measure() {
       const rp = await import('./request-probe.mjs');
-      const rows = rp.activeOf(rp.probe(readFileSync(join(ROOT, SNAPSHOT), 'utf8')));
+      const all = rp.activeOf(rp.probe(readFileSync(join(ROOT, SNAPSHOT), 'utf8')));
+      /* ★★2026-09-28(0309 §9-4 (a)) — 이 축은 **이 스냅샷의 재임포트 뒤 값**이다. 대장에 **정본 밖 원천**(`source` · incoming)
+       *   행이 들어왔다 — 그 행은 이 스냅샷 교체로 안 뒤집힌다. 섞으면 「스냅샷 재임포트 대기 0」이 원천 대기로 흐려진다.
+       *   ⇒ **스냅샷 행만** 옛 칸에 세고, 원천 행은 **따로 한 칸**(`원천대기`)으로 든다(⛔빼고 안 세는 것이 아니다). */
+      const rows = all.filter((r) => !r.source);
       const kc = rp.kindCounts(rows);
+      const src = all.filter((r) => r.source);
       return { 요청: rows.length, 미반영: rows.filter((r) => !r.met).length,
-        재임포트대기: kc.재임포트대기, 무회신부채: kc.무회신부채 };
+        재임포트대기: kc.재임포트대기, 무회신부채: kc.무회신부채,
+        원천: src.length, 원천대기: rp.kindCounts(src).재임포트대기 };
     },
   },
   {

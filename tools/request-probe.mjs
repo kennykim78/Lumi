@@ -57,6 +57,66 @@ export const SNAPSHOT = '_comp-import/live-Yeona-Redesign.dc.html';
  */
 export const KINDS = Object.freeze(['요청', '통보', 'unknown']);
 
+/* ══ 정본 밖 원천 — `incoming/` (2026-09-28 · 0309 §9-4 (a)) ══════════════════
+ * ★designer 가 정본을 못 다시 쓴다(256 KiB 캡) → 새 판은 라이브 `incoming/` 에 **따로 쓴 파일**로 온다.
+ *   병합 전까지는 그것도 정본 ①의 일부다(`lumi-design-studio` §수락 뒤). 니들이 그 파일을 봐야 도착을 본다.
+ * ⚠️**파일 목록은 여기 한 곳**이다 — 가져오기(`comp-reimport --incoming`)가 같은 이름을 쓴다.
+ */
+export const INCOMING_REL = '_comp-import/incoming';
+export const INCOMING_SOURCES = Object.freeze({
+  'RC16-D': Object.freeze({
+    files: Object.freeze(['RC16-D-today-steps.dc.html', 'RC16-D-copy.dc.html']),
+    copy: 'RC16-D-copy.dc.html',   // ★구 칸을 가리고 센다(아래 `maskCopyOld`)
+  }),
+});
+
+/** RC16-D 공통 머리 — 발신·회신·등록일은 한 날이다(designer MCP 직접 쓰기 = 발신이자 도착). */
+const RC16D_META = Object.freeze({
+  asOf: '2026-09-28', sent: '2026-09-28', repliedAt: '2026-09-28',
+  atRegistration: 0,
+  atRegistrationOf: '로컬 `_comp-import/incoming/` 미반입(0309 §9-4 (b) 전) — 원천이 없어 0 이고 anchored=false 다',
+  kind: '요청',
+  kindWhy: '브리프 `_workspace/design/RC16-D/brief.md` — 새 아트보드·교정 표 **시안 요청**(0309 §8·§9) · 수락 = 0309 §9-1',
+});
+
+/**
+ * ★copy 교정 표의 **구 칸**(`data-old="1"`)을 가린다 — 표는 정의상 옛 글자를 든다.
+ * ⛔「문자열을 구조로 해석하는 코드」다: 칸 안에 태그가 있으면 모양을 모르므로 **던진다**(폴백 0).
+ * @returns {{text:string, masked:number}}
+ */
+export function maskCopyOld(src) {
+  let masked = 0;
+  const text = String(src).replace(/(<div\b[^>]*\bdata-old="1"[^>]*>)([\s\S]*?)(<\/div>)/g, (m, open, body, close) => {
+    if (body.includes('<')) throw new Error(`maskCopyOld: 구 칸 안에 태그가 있다 — 모양을 모른다(「${body.slice(0, 40)}」)`);
+    masked += 1;
+    return `${open}${close}`;
+  });
+  return { text, masked };
+}
+
+/** 원천 하나를 읽는다 — 없는 파일이 있으면 `present:false`(추측으로 채우지 않는다). */
+export function loadSource(name, root = ROOT) {
+  const def = INCOMING_SOURCES[name];
+  if (!def) throw new Error(`모르는 원천: ${name}`);
+  const parts = [];
+  let masked = 0, present = true;
+  for (const f of def.files) {
+    const p = join(root, INCOMING_REL, f);
+    if (!existsSync(p)) { present = false; continue; }
+    let t = readFileSync(p, 'utf8');
+    if (f === def.copy) { const m = maskCopyOld(t); t = m.text; masked += m.masked; }
+    parts.push(t);
+  }
+  return { name, text: present ? parts.join('\n') : '', present, masked, files: def.files.length };
+}
+
+/** 행의 건초더미 — `source` 가 있으면 원천, 없으면 넘겨받은 `src`. `sources` 로 주입 가능(시험). */
+function hayOf(r, src, sources) {
+  if (!r.source) return { text: src, present: true, masked: 0 };
+  const s = (sources && sources[r.source]) || loadSource(r.source);
+  return s;
+}
+
 export const REQUESTS = [
   // ★회신 도착(2026-08-18) — 「13e 가 정본, 13a 에 같은 폭 아웃라인 버튼을 그렸다」. **산출물은 재임포트 대기.**
   { id: 'RC8-1', what: '13a 스킵 컨트롤', needle: '카드 없이', expect: 'present', anchor: 'id="13a"',
@@ -209,6 +269,44 @@ export const REQUESTS = [
     asOf: '2026-08-21', sent: '2026-08-21', repliedAt: '2026-08-21',
     kind: '요청', kindWhy: 'RC12 회신 — 46px 낭독은 좁힘을 소리 내어 수행한다(불변 6)',
     kindOutside: '위 RC12-1 과 같다 — 원 발신문이 우리 손 밖에 있다' },
+  /* ══ RC16-D — v2 오늘 걸음 ②④ · 7i 이어 판 · 리포트 층 · 궁합 {score} 틀 (2026-09-28 · 0309 §9-4 (a)) ══
+   * ★**이 등재부터 니들이 정본 밖 파일을 본다**(`source`). designer 가 MCP 로 **`incoming/` 에 직접** 썼고
+   *   (정본 `Lumi v2 구조.dc.html` 695,034 B 무변경 · 256 KiB 캡이라 정본을 못 다시 쓴다) 감독이 수락했다.
+   *   ⇒ 이 니들들은 `SNAPSHOT`(v1 Yeona)도 v2 정본도 아니라 **`_comp-import/incoming/` 의 RC16-D 두 파일**에서 센다.
+   *   ⚠️`probe(src)` 의 `src` 는 **이 행들에 안 쓰인다** — 원천을 행이 들고 다닌다(`INCOMING_SOURCES`).
+   * ★**원천이 로컬에 없으면 「반영」이 아니다** — `anchored = false` → `met = false` → 회신이 있으니 **재임포트 대기**.
+   *   (a) 커밋 시점은 정확히 그 상태다(가져오기 = (b)). 앞 판 규율 표 ㉓(대상 부재 ↔ 조건 충족)의 원천 판본이다.
+   * ★**copy 교정 표의 「구」 칸은 가리고 센다** — 표는 정의상 옛 글자(「두 사람의 결」·「타로 · 고정」·「정밀도」)를
+   *   **구 칸에** 든다. 그걸 세면 없어야 할 니들이 영원히 빨갛다. ⛔조용히 빼지 않는다 — 가린 칸 수를 행마다 찍는다.
+   * ★absent 셋은 **도착 표지가 아니라 회귀 가드**다(r1·r2 판본에도 두 개는 0 이었다) — `guard` 로 적고 ⑦ 에서 **세고 뺀다**. */
+  { id: 'RC16-D-8a', what: '주사위 걸음 ② 새 판 8a', needle: 'id="8a"', expect: 'present', source: 'RC16-D', anchor: 'REQ:RC16-D',
+    presentWhy: '아트보드 id 는 해법 문구가 아니라 판의 존재 표지다 — 글자가 바뀌어도 안 사라진다',
+    ...RC16D_META },
+  { id: 'RC16-D-8b', what: '걸음 ④ 새 판 8b', needle: 'id="8b"', expect: 'present', source: 'RC16-D', anchor: 'REQ:RC16-D',
+    presentWhy: '아트보드 id — 판의 존재 표지', ...RC16D_META },
+  { id: 'RC16-D-8c', what: '7i 이어 판 8c(토큰 행 넷)', needle: 'id="8c"', expect: 'present', source: 'RC16-D', anchor: 'REQ:RC16-D',
+    presentWhy: '아트보드 id — 판의 존재 표지', ...RC16D_META },
+  { id: 'RC16-D-8d', what: '5a 글자 맞춤 판 8d', needle: 'id="8d"', expect: 'present', source: 'RC16-D', anchor: 'REQ:RC16-D',
+    presentWhy: '아트보드 id — 판의 존재 표지', ...RC16D_META },
+  { id: 'RC16-D-8e', what: '리포트 층 머리 판 8e', needle: 'id="8e"', expect: 'present', source: 'RC16-D', anchor: 'REQ:RC16-D',
+    presentWhy: '아트보드 id — 판의 존재 표지', ...RC16D_META },
+  { id: 'RC16-D-8f', what: '궁합 {score} 틀 판 8f', needle: 'id="8f"', expect: 'present', source: 'RC16-D', anchor: 'REQ:RC16-D',
+    presentWhy: '아트보드 id — 판의 존재 표지', ...RC16D_META },
+  { id: 'RC16-D-4', what: '8b 걸음 ④ 반응 카드 라벨', needle: '오늘과 카드', expect: 'present', source: 'RC16-D', anchor: 'REQ:RC16-D',
+    presentWhy: '감독이 정한 새 글자(0309 §8-3) — 「신호」 한 낱말이 무엇의 신호인지 말하지 않던 위험이 사라졌다는 표지',
+    ...RC16D_META },
+  { id: 'RC16-D-score', what: '8f {score} 앞 틀 라벨', needle: '나의 오늘', expect: 'present', source: 'RC16-D', anchor: 'REQ:RC16-D',
+    presentWhy: '{score} 가 관계 판정으로 읽히던 위험의 소멸 표지 — 라벨이 A 의 오늘 밴드임을 말한다(0309 §8-1)',
+    ...RC16D_META },
+  { id: 'RC16-D-x1', what: '8b 제목의 옛 층 머리 글자', needle: '정밀도', expect: 'absent', source: 'RC16-D', anchor: 'REQ:RC16-D',
+    guard: '회귀 가드 — r2 원격 판본(72,099 B)에 1회(8b 제목) · r3 가 0 으로 고쳤다(audit-r3 M0 → M4). 이 등재 시점 로컬 원천은 미반입이라 셀 수 없다',
+    ...RC16D_META },
+  { id: 'RC16-D-x2', what: 'C4 ④ 옛 틀 라벨', needle: '두 사람의 결', expect: 'absent', source: 'RC16-D', anchor: 'REQ:RC16-D',
+    guard: '회귀 가드 — 정본 C4 ④ 의 옛 글자(정본 2회)가 대체 판(8f)에 옮겨 오지 않았나. r1·r2·r3 today-steps 전부 0 이라 도착 표지가 못 된다',
+    ...RC16D_META },
+  { id: 'RC16-D-x3', what: '5a 옛 왼쪽 라벨', needle: '타로 · 고정', expect: 'absent', source: 'RC16-D', anchor: 'REQ:RC16-D',
+    guard: '회귀 가드 — 정본 5a 의 옛 글자(정본 1회)가 대체 판(8d)에 옮겨 오지 않았나. r1·r2·r3 today-steps 전부 0 이라 도착 표지가 못 된다',
+    ...RC16D_META },
 ];
 
 /* ══ 발신 전 등재 (2026-08-19 신설 · 지시 0050 조건 4ⓑ) ═════════════════════
@@ -353,10 +451,19 @@ export function lineOfAnchor(anchor, docPath = join(ROOT, '.Lumi_doc', 'design-r
   return at < 0 ? null : at + 1;
 }
 
-export function probe(src, requests = REQUESTS) {
+/** 원천을 한 번만 읽는다(행마다 다시 읽지 않게) — 주입이 있으면 그것을 쓴다. */
+function sourceCache(requests, sources) {
+  const out = { ...(sources || {}) };
+  for (const r of requests) if (r.source && !out[r.source]) out[r.source] = loadSource(r.source);
+  return out;
+}
+
+export function probe(src, requests = REQUESTS, { sources = null } = {}) {
+  const cache = sourceCache(requests, sources);
   return requests.map((r) => {
+    const h = hayOf(r, src, cache);
     // 제외 문구를 먼저 지우고 센다. **지운 개수를 같이 돌려준다** — 안 세면 제외가 눈감기가 된다.
-    let hay = src, excluded = 0;
+    let hay = h.text, excluded = 0;
     for (const ex of r.exclude || []) {
       let k = hay.indexOf(ex);
       while (k >= 0) { excluded += 1; hay = hay.slice(0, k) + hay.slice(k + ex.length); k = hay.indexOf(ex); }
@@ -369,7 +476,8 @@ export function probe(src, requests = REQUESTS) {
     //   실증: 옛 사본(`Yeona Redesign.dc.html` 132,042 B)에는 `두 장 동시` 0회 **이면서 `id="13g"` 도 0회**다.
     //   앵커 없이 `absent` 만 보면 **13g 가 통째로 없는 파일이 「반영됨」으로 읽힌다.**
     //   → **앵커가 선언됐는데 없으면 판정하지 않는다.**
-    const anchored = r.anchor ? src2.includes(r.anchor) : null;
+    // ★원천 행은 **파일이 다 있어야** 앵커가 선다 — 한 파일만 있으면 그 안의 앵커로 「있다」가 되어 버린다.
+    const anchored = r.anchor ? (h.present && src2.includes(r.anchor)) : (r.source ? h.present : null);
     // ★★정본은 **구간**이다 — 계약 선언은 `tools/_scope-contract.mjs` `SCOPE_CONTRACT` **한 곳**이다
     //   (2026-08-21 · 지시 0070 조건 3ⓐ. 두 도구가 같은 선언을 다른 자로 재던 것이 원인).
     //   원 전환은 지시 0034 조건 1ⓓ(2026-08-18) · 앵커 한정 확정은 0035. 선언이 `anchor + needle` 로 생겼으면
@@ -384,7 +492,10 @@ export function probe(src, requests = REQUESTS) {
       : (r.expect === 'present' ? effective > 0 : effective === 0);
     const near = first >= 0 ? src2.slice(Math.max(0, first - 60), first + 40).replace(/\s+/g, ' ') : '';
     const presentHits = (r.present || []).map((p) => ({ needle: p, count: src2.includes(p) ? 1 : 0 }));
-    return { ...r, count: n, scopedCount: scoped, effective, meter, met, near, excluded, anchored, presentHits };
+    // ★원천 행은 계측 경로에 **원천 이름**을 단다 — 「전역」이 v1 스냅샷 전역인지 incoming 전역인지 갈라 읽게.
+    const meter2 = r.source ? `원천 ${r.source}` : meter;
+    return { ...r, count: n, scopedCount: scoped, effective, meter: meter2, met, near, excluded, anchored, presentHits,
+      sourcePresent: r.source ? h.present : null, masked: h.masked || 0 };
   });
 }
 
@@ -470,7 +581,7 @@ export function scopeDivergence(src, requests = REQUESTS) {
     const scoped = scopedCountOf(src, r.anchor, r.needle);
     const scopedMet = scoped === null ? null
       : (global.anchored === false ? false : (r.expect === 'present' ? scoped > 0 : scoped === 0));
-    rows.push({ id: r.id, needle: r.needle, anchor: r.anchor || null, expect: r.expect,
+    rows.push({ id: r.id, needle: r.needle, anchor: r.anchor || null, expect: r.expect, source: r.source || null,
       globalCount: global.count, scopedCount: scoped,
       globalMet: global.met, scopedMet,
       countDiffers: scoped !== null && scoped !== global.count,
@@ -523,9 +634,11 @@ export const HYGIENE_AT_REG_SINCE = '2026-08-21';
  * 등록 위생 감사.
  * @returns {{problems:string[], grandfathered:number, checked:number, rules:number}}
  */
-export function needleHygiene(requests = REQUESTS, src = '', { names = null } = {}) {
+export function needleHygiene(requests = REQUESTS, srcAll = '', { names = null, sources = null } = {}) {
   const problems = [];
-  let grandfathered = 0, checked = 0, identityUnchecked = 0, identityExempt = 0, arrivedExempt = 0, atRegExempt = 0;
+  let grandfathered = 0, checked = 0, identityUnchecked = 0, identityExempt = 0, arrivedExempt = 0, atRegExempt = 0, guardExempt = 0;
+  // ★원천 행은 **원천 글자**로 잰다(v1 스냅샷으로 재면 incoming 니들이 전부 「없다」로 읽힌다).
+  const cache = srcAll ? sourceCache(requests, sources) : (sources || {});
   /** ⑦⑧ 전용 — 경계(`HYGIENE_AT_REG_SINCE`) 아래는 **세고 넘긴다**(소급하면 과거가 전부 빨개진다). */
   const addSinceHygiene = (r, code, msg) => {
     if (!r.asOf || r.asOf < HYGIENE_AT_REG_SINCE) { atRegExempt += 1; return; }
@@ -535,6 +648,7 @@ export function needleHygiene(requests = REQUESTS, src = '', { names = null } = 
     const old = !r.asOf || r.asOf < HYGIENE_SINCE;
     if (old) { grandfathered += 1; continue; }
     checked += 1;
+    const src = r.source ? ((cache[r.source] || {}).text || '') : srcAll;
     // ① 표 ㉓ — `absent` 는 앵커 없이 증거가 아니다(대상 부재 ↔ 조건 충족이 같은 0 이 된다).
     if (r.expect === 'absent' && !r.anchor) {
       problems.push(`\`${r.id}\` **absent 니들에 앵커가 없다** — 부재 검사는 앵커 없이 증거가 아니다(표 ㉓)`);
@@ -559,7 +673,9 @@ export function needleHygiene(requests = REQUESTS, src = '', { names = null } = 
      *   **등록과 동시에 초록**이었는데 면제로 빠졌다. ★**등록 시점 스냅샷이 없으면 그 둘은 원리적으로 안 갈린다.**
      *   → 처방은 추측이 아니라 **기록**이다: 새 등록은 `atRegistration`(등록 시점 실측)을 적는다(규율 ⑦). */
     const eff0 = src ? (scopedCountOf(src, r.anchor, r.needle) ?? (src.split(r.needle).length - 1)) : 0;
-    const metNow = r.expect === 'present' ? eff0 > 0 : eff0 === 0;
+    // ★원천이 **없으면** 0 은 「없다」가 아니라 「못 쟀다」다 — 도착으로 치지 않는다(표 ㉓ 의 원천 판본).
+    const srcPresent = r.source ? !!(cache[r.source] || {}).present : true;
+    const metNow = srcPresent && (r.expect === 'present' ? eff0 > 0 : eff0 === 0);
     const arrived = !!r.repliedAt && metNow;
     if (arrived) arrivedExempt += 1;
     // ③ present 니들이 **등록 시점에 이미 충족** = 도착을 못 보는 초록.
@@ -588,7 +704,11 @@ export function needleHygiene(requests = REQUESTS, src = '', { names = null } = 
      *   문자열만 보고는 못 가른다. 대신 **`presentWhy` 를 요구**해 사람이 그 답을 적게 한다(아래). */
     if (r.expect && typeof r.atRegistration === 'number') {
       const sat = r.expect === 'present' ? r.atRegistration > 0 : r.atRegistration === 0;
-      if (sat) {
+      /* ★**회귀 가드**(2026-09-28 · RC16-D) — 도착 표지가 아니라 「옛 글자가 새 판에 옮겨 오지 않았다」를 지키는 니들.
+       *   ⑦ 이 묻는 「도착 전부터 초록인가」에 **예**가 정답인 부류다(감독이 지정했다 · 0309 §9-4). ⛔조용히 빼지 않는다 —
+       *   `guard` 에 사유를 적은 것만 빼고 **세어 찍는다**. 사유 없는 선충족은 그대로 FAIL 이다. */
+      if (sat && r.guard) { guardExempt += 1; }
+      else if (sat) {
         addSinceHygiene(r, '⑦', `\`${r.id}\` **등록 시점 실측이 이미 기대를 충족했다**(\`${r.needle}\` · ${r.atRegistration}회)`
           + ' — **도착 전부터 초록**이라 아무것도 못 본다');
       }
@@ -629,7 +749,7 @@ export function needleHygiene(requests = REQUESTS, src = '', { names = null } = 
       }
     }
   }
-  return { problems, grandfathered, checked, identityUnchecked, identityExempt, arrivedExempt, atRegExempt,
+  return { problems, grandfathered, checked, identityUnchecked, identityExempt, arrivedExempt, atRegExempt, guardExempt,
     rules: names ? 8 : 7 };
 }
 
@@ -690,6 +810,7 @@ if (isMain(import.meta.url)) {
     + `${hy.identityUnchecked ? ` · ⚠️**이름 목록 없어 ⑥ 미검사 ${hy.identityUnchecked}건**` : ''}`
     + `${hy.identityExempt ? ` · 면제 ${hy.identityExempt}(사유 등재)` : ''}`
     + `${hy.arrivedExempt ? ` · **도착 면제 ${hy.arrivedExempt}**(회신 온 등록은 ③⑤ 대상이 아니다 — 관측 창)` : ''}`
+    + `${hy.guardExempt ? ` · **회귀 가드 ${hy.guardExempt}**(⑦ 선충족이 정답인 니들 · 사유 등재)` : ''}`
     + ` · 검사 대상 ${hy.checked}건 · **소급 제외 ${hy.grandfathered}건**(\`asOf\` < ${HYGIENE_SINCE})`
     + ` · **위반 ${hy.problems.length}**`);
   for (const p of hy.problems) console.log(`     ✗ ${p}`);
@@ -698,6 +819,14 @@ if (isMain(import.meta.url)) {
   console.log(`  계측 경로 — **구간(앵커 아트보드 안) ${scopedN}** · 전역(앵커 없음) ${rows.length - scopedN}`
     + ` · 두 방식이 갈리는 항목 **${rows.filter((r) => r.scopedCount !== null && r.scopedCount !== r.count).length}**`
     + ` (앵커는 「있나」만 보고 니들은 문서 전역으로 세던 것을 0034 에서 갈랐다)`);
+  // ★정본 밖 원천(incoming) — **파일이 다 있나 · 구 칸을 몇 개 가렸나**를 원천마다 찍는다(가린 것도 센다).
+  for (const name of Object.keys(INCOMING_SOURCES)) {
+    const s = loadSource(name);
+    const own = rows.filter((r) => r.source === name);
+    console.log(`  원천 \`${name}\` — \`${INCOMING_REL}/\` 파일 ${s.present ? s.files : '⛔부재'}/${s.files}`
+      + ` · 니들 ${own.length}(반영 ${own.filter((r) => r.met).length})`
+      + ` · copy 구 칸 가림 **${s.masked}**${s.present ? '' : ' · ⚠️원천이 없어 전부 「못 잼」 → 재임포트 대기로 센다'}`);
+  }
   const ab = rows.filter((r) => r.expect === 'absent');
   const abNoAnchor = ab.filter((r) => !r.anchor);
   console.log(`  absent 니들 ${ab.length}건 · **앵커 보유 ${ab.length - abNoAnchor.length}**`
