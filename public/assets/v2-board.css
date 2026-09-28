@@ -102,8 +102,11 @@
   flex-direction: column;
   align-items: center;
   gap: var(--v2-gap-8);
-  opacity: .5;
 }
+/* ★★흐림은 **얼굴 원에만**(2026-09-28 · `0311 §3 4-1`) — 컴프 7g 는 얼굴+이름 묶음 전체에 `opacity:.5` 를 줬고
+   그대로 옮긴 앞 판은 이름 글자가 흰 카드 위에서 대비 약 2:1 로 떨어졌다. ⇒ 이름은 **뮤트 글자 토큰**
+   (`ink-secondary` · 흰 바탕 대비 ≥ 4.5 — `web/v2BoardDress.test.js` 가 계산해 단언)으로 선다. */
+.v2-board__member:not([data-picked]) .v2-board__face { opacity: .5; }
 .v2-board__face {
   width: 58px;
   height: 58px;
@@ -145,8 +148,7 @@
   font-weight: var(--v2-weight-500);
   color: var(--v2-ink-secondary);
 }
-/* ── 강조 = 렌즈 ① 이 고른 쌍 — 흐림을 걷고 인디고로(7j `board-face-hi*` · `board-shadow-lumi-s`) ── */
-.v2-board__member[data-picked] { opacity: 1; }
+/* ── 강조 = 고른 렌즈의 쌍(처음 = 렌즈 ①) — 흐림 없이 인디고로(7j `board-face-hi*` · `board-shadow-lumi-s`) ── */
 .v2-board__member[data-picked] .v2-board__face {
   background: var(--v2-board-face-hi-tile);
   border: 1.5px solid var(--v2-board-accent);
@@ -172,38 +174,93 @@
   color: var(--v2-ink-tertiary);
 }
 
-/* ── 렌즈 — 컴프 `7g` 의 흰 카드 셋(고른 렌즈는 인디고 테두리) ───── */
-.v2-steps--board .v2-step {
+/* ── 결과 장 제목 「무엇이 궁금해요?」 — 컴프 `7g` ②~⑦ (7j `text-heading` 22/600) ── */
+.v2-board__ask {
+  margin: 0;
+  font-size: var(--v2-text-heading-size);
+  font-weight: var(--v2-text-heading-weight);
+  letter-spacing: var(--v2-text-heading-tracking);
+  color: var(--v2-ink-primary);
+}
+
+/* ── 렌즈 버튼 셋 — 컴프 `7g` 의 흰 버튼(고른 렌즈 = 인디고 바탕 + 1.5 인디고 테두리) ──
+   7h 「높이 52 · 64 → 56 · 렌즈 버튼 안쪽 15 → 17px」 = `control-h` · `space-cta` · 반경 18 = `radius-bar`. */
+.v2-board__lenses { display: flex; flex-direction: column; gap: var(--v2-gap-9); }
+.v2-board__lens {
+  width: 100%;
+  min-height: var(--v2-control-h);
+  padding: var(--v2-space-cta);
   background: var(--v2-surface-card);
   border: 1px solid var(--v2-line-default);
-  border-radius: var(--v2-radius-card-l);
-  padding: 22px 18px;
-  gap: var(--v2-gap-14);
+  border-radius: var(--v2-radius-bar);
+  color: var(--v2-ink-primary);
+  font: inherit;
+  font-size: var(--v2-text-final-size);
+  font-weight: var(--v2-weight-600);
+  text-align: left;
+  cursor: pointer;
 }
-.v2-steps--board .v2-step[data-band] { border: 1.5px solid var(--v2-board-accent); }
-/* ⛔그 렌즈가 안 서는 판은 **연한 채로** 둔다(규약 7 — 임시가 아니라 규칙대로 없는 것이다). */
-.v2-steps--board .v2-step[data-pair-none],
-.v2-steps--board .v2-step[data-stands-not] { border-color: var(--v2-line-default); }
+.v2-board__lens[aria-pressed="true"] {
+  background: var(--v2-board-soft);
+  border: 1.5px solid var(--v2-board-accent);
+}
 
-/* ── 쌍 이름 알약 — 컴프 `7g` 의 「이름 · 이름」 ─────────────────── */
-.v2-step__pair-names {
+/* ── 결과 카드 하나 — 컴프 `7g` ②~④(선 렌즈) · ⑤~⑦(확정 문장 한 장) ──────────
+   흰 카드 · 1px `line-subtle` · 반경 20 · 안쪽 16/18 · 사이 12. ⛔그림자 0(7g 그대로). */
+.v2-steps--board .v2-board__result {
+  background: var(--v2-surface-card);
+  border: 1px solid var(--v2-line-subtle);
+  border-radius: var(--v2-radius-cta);
+  padding: 16px 18px;
+  gap: var(--v2-gap-12);
+}
+.v2-steps--board .v2-board__result:not([data-band]) { padding: 18px; }
+.v2-board__result .v2-step__body {
   margin: 0;
-  align-self: flex-start;
+  font-size: var(--v2-text-final-size);
+  line-height: var(--v2-text-body-line);
+  font-weight: var(--v2-weight-500);
+  color: var(--v2-ink-primary);
+}
+
+/* ── 쌍 알약 둘 — 컴프 `7g` 결과 카드 머리(얼굴 강조와 같은 남색 · 판과 카드가 같은 쌍을 가리킨다) ── */
+.v2-board__pair { display: flex; align-items: center; gap: var(--v2-gap-8); }
+.v2-board__pill {
+  margin: 0;
   background: var(--v2-board-soft);
   color: var(--v2-board-ink);
   border-radius: var(--v2-radius-pill);
   padding: var(--v2-space-chip);
-  font-size: var(--v2-text-badge-size);
-  font-weight: var(--v2-text-chip-weight);
+  font-size: var(--v2-text-body-s-size);
+  font-weight: var(--v2-weight-700);
 }
-/* ── 렌즈 ② 버튼 글자 — ⛔누르는 자리는 아직 없다(글자만 선다) ──── */
-.v2-step__role-cta {
+.v2-board__pair-dot {
   margin: 0;
-  align-self: flex-start;
-  border: 1px solid var(--v2-board-accent);
-  color: var(--v2-board-accent);
-  border-radius: var(--v2-radius-pill);
-  padding: var(--v2-space-chip);
-  font-size: var(--v2-text-badge-size);
-  font-weight: var(--v2-text-chip-weight);
+  font-size: var(--v2-text-label-size);
+  color: var(--v2-ink-muted);
 }
+
+/* ── 두 줄 라벨 — 7j `board-signal-label`(글자 board-ink · 점 board-accent) ·
+   `board-interp-label`(글자 ink-secondary · 점 ink-muted) · 줄 위 가름선 `line-divider`(7g 1px 줄) ── */
+.v2-board__label {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--v2-gap-8);
+  padding-top: var(--v2-gap-12);
+  border-top: 1px solid var(--v2-line-divider);
+  font-size: var(--v2-text-label-size);
+  font-weight: var(--v2-text-label-weight);
+  letter-spacing: var(--v2-text-label-tracking);
+}
+.v2-board__label::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: var(--v2-radius-dot);
+}
+.v2-board__signal-label { color: var(--v2-board-ink); }
+.v2-board__signal-label::before { background: var(--v2-board-accent); }
+.v2-board__interp-label { color: var(--v2-ink-secondary); }
+.v2-board__interp-label::before { background: var(--v2-ink-muted); }
