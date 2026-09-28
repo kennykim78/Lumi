@@ -45,7 +45,7 @@ import { ensureV2Styles, stepBar } from './v2-skeleton-bits.js';
 import { toolShape } from './v2-shapes.js';
 import {
   stepKeysFor, INTERP_STEP2_BY_BAND, FLOW_BY_BRANCH, REVEALED, PILLAR_KEYS, ACTION_LABEL_KEY,
-  POSITION_KEYS, cardNameKey, FINAL_BY_AGREE_BAND, SCORE_BY_BAND, Q3_TODAY,
+  POSITION_KEYS, cardNameKey, FINAL_BY_AGREE_BAND, SIGNAL_STEP4_BY_AGREE, INTERP_STEP4_BY_AGREE, Q3_TODAY,
 } from '../v2StepKeys.js';
 
 /** 이 화면이 쓰는 팩 이름 하나. */
@@ -214,11 +214,12 @@ export function stepThreeTexts(stepPack, tarotPack, trace) {
 }
 
 /**
- * ★걸음 ④ **결론** — 한 문장 + 배지(0280 §2 · 컴프 보드 06).
+ * ★걸음 ④ **결론** — 한 문장 + 반응 카드(신호 · 풀이)(컴프 8b · 0309 §9-4 c).
  *
- * `{final}` 은 **(agree × band)**, `{score}` 는 **밴드**로 갈린다(재료표).
+ * `{final}` 은 **(agree × band)**, 반응 카드 `{signal}`·`{interp}` 는 **agree** 로 갈린다(09장 §2 46행 · 오늘 ④ 3 갈래).
  * ⚠️`agree` 는 `today` + `tarot` 의 **합류**(제6조 · 08장 §7)이고 엔진이 이미 냈다 — ⛔여기서 안 만든다.
- * ★**`{score}` 가 그려지는 자리가 바로 이 합류 걸음이다**(09장 §2-a 규약 8 이 묻는 그 자리).
+ * ★★배지 `{score}` 는 **내렸다**(2026-09-28) — 09장 §2 의 `{score}` 면은 **couple** 이고 컴프 8b 는 점수 0 이다.
+ *   앞 판은 여기서 favor 밴드 배지를 그렸다(0280). 궁합의 `{score}`(나의 오늘) 는 그대로다.
  */
 export function stepFourTexts(stepPack, trace) {
   const band = trace.today.favor.band;
@@ -230,13 +231,15 @@ export function stepFourTexts(stepPack, trace) {
     /* ★`align|cross × neutral` 은 09장 §2 가 「구조적 불가」로 적은 칸이다 — 오면 그게 발견이다. */
     throw new Error(`v2-today-steps: no {final} for ${agree} x ${band} (09 §2 calls it structurally impossible)`);
   }
-  const scoreKey = SCORE_BY_BAND[band];
   const pick = (key) => {
     const v = stepPack[key];
     if (typeof v !== 'string') throw new Error(`v2-today-steps: pack key missing '${key}'`);
     return v;
   };
-  return { agree, band, final: pick(finalKey), score: pick(scoreKey) };
+  return {
+    agree, band, final: pick(finalKey),
+    signal: pick(SIGNAL_STEP4_BY_AGREE[agree]), interp: pick(INTERP_STEP4_BY_AGREE[agree]),
+  };
 }
 
 /**
@@ -337,9 +340,11 @@ export function renderV2TodaySteps(person, when) {
       line('t-caption v2-step__count', stepCountText(2, 4)),
     ));
     s2.appendChild(line('t-h2 v2-step__q', texts.step2.q));
-    /* ★★**도구 그림**(컴프 `4b-0`·`4c-0`·`4d-0`) — 질문 아래 · 버튼 위, 컴프 그대로의 자리다.
-       ⛔주사위는 컴프에 걸음 ② 프레임이 **없어서** `null` 이 온다(지어 주지 않는다 · `0305 §2` 2). */
+    /* ★★**도구 그림**(컴프 `4b-0`·`4c-0`·`4d-0` · 주사위는 `8a` 굴리기 전) — 질문 아래 · 버튼 위, 컴프 그대로의 자리다. */
     let shapeNow = toolShape(texts.instrument, 'idle');
+    /* ★★주사위만 반응 뒤 손이 「다음」이다(컴프 8a 굴린 뒤 · 2026-09-28) — {q3}·뽑기는 걸음 ③ 화면(5a ①)에 선다.
+       ⚠️다른 셋은 그대로 반응 자리에 {q3}·뽑기가 선다(컴프 4b~4d ④) — 도구마다 컴프가 다르게 그렸다. */
+    const isDice = texts.instrument === 'dice';
     if (shapeNow) s2.appendChild(shapeNow);
 
     /* ★걸음 ② 행동 → 반응(0277 ■3 · 컴프 4b~4d 의 ②③). 글자는 컴프 · 값은 트레이스. */
@@ -412,8 +417,14 @@ export function renderV2TodaySteps(person, when) {
       }
       react.hidden = false;
       act.hidden = true;
-      q3pre.hidden = false;                             // ★뽑기 전 상태 — {q3} 와 뽑기(컴프 4b ④)
-      draw.hidden = false;                              // 걸음 ③ 으로 가는 문이 열린다
+      if (isDice) {
+        to3.hidden = false;                             // ★컴프 8a 굴린 뒤 — 「다음」 하나
+      } else if (!cardsOpen) {
+        q3pre.hidden = false;                           // ★뽑기 전 상태 — {q3} 와 뽑기(컴프 4b ④)
+      }
+      /* ⚠️복원 경로는 카드를 **먼저** 열고 이 손을 누른다 — 이미 뽑았으면 뽑기를 되살리지 않는다
+         (주사위는 뽑기가 걸음 ③ 화면 안이라 되살리면 카드 옆에 선다). */
+      if (!cardsOpen) draw.hidden = false;              // 걸음 ③ 으로 가는 문이 열린다(주사위는 걸음 ③ 화면 안)
       /* ★도구 결과(ⓑ)를 남긴다 — 10장 §1 「이미 정해진 판단을 **여는 방식**」 ·
          저장하는 이유는 **「같은 날 다시 열었을 때 같은 장면」 하나뿐**이다(§1 ★). */
       try { setScene('today', when, { tool: { id: texts.instrument, opened: true } }); } catch { /* 막혀도 선다 */ }
@@ -435,28 +446,46 @@ export function renderV2TodaySteps(person, when) {
     ));
     /* ★{q3} — 컴프 5a 두 프레임 모두 머리 아래에 선다(09장 §3 배치: 걸음 ③ = {q3}). */
     s3.appendChild(line('t-h2 v2-step__q', texts.step3.q));
+
+    /* ── ★★걸음 ④ — **따로 선 화면**(2026-09-28 · 컴프 8b · 0309 §9-4 c · §1 ⓕ) ───────────────
+       위계: 걸음 칸 → 머리 카드(「걸음 4 / 4」 하나 · ⛔왼쪽 요소 0 — 8b 가 일부러 비웠다 · §8-5) →
+       「오늘 한 문장」 카드 → 반응 카드(「오늘과 카드」 · 「풀이」) → 작은 카드 셋(되돌아보기 · 버튼 아님).
+       ⛔버튼 0 · 뒤로 0 · 점수 0(끝 걸음 · 걸음은 되돌리지 않는다 · 0300). 값은 openCards 가 채운다. */
     const s4 = document.createElement('div');
     s4.className = 'v2-step v2-step--4';
     s4.setAttribute('data-step', '4');
     s4.hidden = true;
+    s4.appendChild(stepBar(4));
+    s4.appendChild(headCard(line('t-caption v2-step__count', stepCountText(4, 4))));
 
     /**
-     * ★★**걸음마다 한 장 — 앞 걸음은 내려간다**(2026-09-23 · `0299 §2-1` · 컴프 `4a`~`4d`·`5a`).
+     * ★★**걸음마다 한 장 — 앞 걸음은 내려간다**(2026-09-23 · `0299 §2-1` · 컴프 `4a`~`4d`·`5a`·`8a`·`8b`).
      *
-     * ⚠️★**걸음 ④ 만 ③ 과 같은 장에 선다** — ⛔내가 고른 것이 아니라 **컴프에 손이 없다**:
-     *   `5a`(걸음 ③) 두 프레임의 버튼은 **「뽑기」 하나뿐**이고, 오늘 면의 **걸음 ④ 프레임 자체가 컴프에 없다**
-     *   (`5e` 는 「두 사람」 — 궁합의 합류다). 손을 지으면 **새 문구**이고 **글자 지문도 깨진다**(`0299 §6`·§2-4)
-     *   ⇒ ⛔짓지 않았다. 보고 `감독자리:` 로 올린다.
+     * ★★**걸음 ④ 도 제 장이다**(2026-09-28) — 앞 판은 컴프에 ④ 프레임이 없어 ③ 과 한 장에 섰다.
+     *   8b 가 ④ 를 따로 그렸으므로 ③ 에서 ④ 로 가는 손이 필요하다 ⇒ **「다음」**(v2steps.next · 8a 에 이미 있는 글자).
+     *   ⚠️그 손 자체는 컴프 5a ② 에 **그려져 있지 않다** — 보고 감독자리로 올린다(새 글자 0 · 모양은 주 버튼 그대로).
      *
-     * ⛔`hidden` 만 만진다 — 스타일은 토큰 층이 오기 전까지 안 건드린다(`0299 §2-5`).
+     * ⛔`hidden` 만 만진다.
      */
     const STEPS = [s1, s2, s3, s4];
     const showStep = (n) => {
       STEPS.forEach((el, i) => { el.hidden = (i + 1) !== n; });
-      if (n >= 3) s4.hidden = s3.hidden;                // ③·④ 는 한 장(컴프에 가르는 손이 없다)
       /* ★진행도(ⓒ)를 남긴다 — 10장 §1 「걸음 ②까지 봤다」 · §3 「그날 · 장면 복원용」. */
       try { setScene('today', when, { progress: { step: n } }); } catch { /* 저장이 막혀도 화면은 선다 */ }
     };
+
+    /* ★걸음 사이 손 둘 — 글자는 「다음」(8a 버튼 · 7h 도장 v2steps.next) · 모양은 주 버튼. */
+    const nextButton = (cls, to) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `btn btn--primary ${cls}`;
+      b.hidden = true;
+      b.textContent = t('v2steps.next');
+      b.addEventListener('click', () => { showStep(to); });
+      return b;
+    };
+    const to3 = nextButton('v2-step__to3', 3);          // 주사위 ② → ③(컴프 8a 굴린 뒤)
+    const to4 = nextButton('v2-step__to4', 4);          // ③ 카드 연 뒤 → ④(컴프 8b)
 
     /* ★카드는 **사용자가 고른다**(액션 ⓐ). 뽑기 = 그 선택을 넣는 자리이고,
        ⛔첫 선택은 고정이라 두 번째는 문을 못 넘는다(actionStore 가 든다 · 10장 §2). */
@@ -474,7 +503,9 @@ export function renderV2TodaySteps(person, when) {
      * 걸음 ③·④ 를 채운다 — ★**뽑기에서도, 새로고침 복원에서도 같은 길**을 탄다.
      * ⛔두 벌로 그리면 「복원한 장면」과 「방금 그린 장면」이 조용히 갈린다.
      */
+    let cardsOpen = false;                              // 카드를 이미 열었나(뽑기·복원 공통 · 뽑기 되살림 막기)
     const openCards = (picks) => {
+      cardsOpen = true;
       const full = judgeToday({ birth: person.birth, hour: person.hour, when },
         { tarot: { spread: picks.spread, picks: picks.cards } });
       /* ★★**카드 세 장은 한 줄에 선다**(컴프 `5a-1`) — 자리 라벨 위 · 카드 상자 · 방향 배지.
@@ -494,11 +525,38 @@ export function renderV2TodaySteps(person, when) {
         deck.appendChild(slot);
       }
       s3.appendChild(deck);
+      s3.appendChild(to4);
+      to4.hidden = false;                                // ★③ → ④ 손(카드를 연 뒤에만)
       const f = stepFourTexts(pack, full);
       s4.setAttribute('data-agree', f.agree);
-      s4.appendChild(line('t-caption v2-step__final-label', t('v2steps.finalLabel')));
-      s4.appendChild(line('t-h2 v2-step__final', f.final));
-      s4.appendChild(line('v2-step__score', f.score));
+      /* 컴프 8b ① 「오늘 한 문장」 카드. */
+      const finalCard = document.createElement('div');
+      finalCard.className = 'v2-step__final-card';
+      finalCard.appendChild(line('t-caption v2-step__final-label', t('v2steps.finalLabel')));
+      finalCard.appendChild(line('t-h2 v2-step__final', f.final));
+      s4.appendChild(finalCard);
+      /* 컴프 8b ② 반응 카드 — 걸음 ② 와 같은 틀(라벨 · 값 · 라벨 · 값). 위 줄 라벨 = 「오늘과 카드」(0309 §8-3). */
+      const card4 = document.createElement('div');
+      card4.className = 'v2-step__reaction';
+      card4.appendChild(line('t-caption v2-step__signal-label', t('v2steps.step4Signal')));
+      card4.appendChild(line('t-body v2-step__signal', f.signal));
+      card4.appendChild(line('t-caption v2-step__interp-label', t('v2steps.interpLabel')));
+      card4.appendChild(line('t-body v2-step__interp', f.interp));
+      s4.appendChild(card4);
+      /* 컴프 8b ③ 작은 카드 셋 — 자리 이름 위 · 카드 이름 상자(되돌아보기 · ⛔버튼 아님 · 방향 배지 없음). */
+      const mini = document.createElement('div');
+      mini.className = 'v2-step__mini-deck';
+      for (const c of stepThreeTexts(pack, tarotPack, full)) {
+        const m = document.createElement('div');
+        m.className = 'v2-step__mini';
+        m.appendChild(line('t-caption v2-step__position', c.position));
+        const box = document.createElement('div');
+        box.className = 'v2-step__mini-face';
+        box.appendChild(line('v2-step__mini-name', c.cardName));
+        m.appendChild(box);
+        mini.appendChild(m);
+      }
+      s4.appendChild(mini);
       draw.hidden = true;
       q3pre.hidden = true;
     };
@@ -510,8 +568,13 @@ export function renderV2TodaySteps(person, when) {
       openCards(picks);
       showStep(3);                                      // ★걸음 ② 가 내려간다
     });
-    s2.appendChild(q3pre);
-    s2.appendChild(draw);
+    if (isDice) {
+      s2.appendChild(to3);                              // ★컴프 8a — 반응 카드 아래 「다음」
+      s3.appendChild(draw);                             // ★뽑기 전 = 걸음 ③ 화면(컴프 5a ① · 8d)
+    } else {
+      s2.appendChild(q3pre);
+      s2.appendChild(draw);
+    }
     body.appendChild(s3);
     body.appendChild(s4);
 

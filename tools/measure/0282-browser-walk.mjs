@@ -72,10 +72,11 @@ async function visible(page, selector) {
  *
  * ⚠️★**앞 판은 한 화면 가정 위에 있었다** — 「걸음 ③ 이 보인다」만 물었고, 그때 걸음 ② 가
  *   **아직 같이 보이고 있어도** 초록이었다. ⇒ 나누고 나면 그 초록은 아무것도 안 지킨다.
- * ⚠️★**걸음 ④ 만 예외다** — 컴프에 ③→④ 로 가는 손이 없어 **한 장에 선다**(화면 쪽에 사유를 적었다).
- *   ⇒ `④` 를 볼 때 `③` 이 보이는 것은 **결함이 아니라 등재된 사실**이다(⛔조용히 눈감지 않는다).
+ * ★★**걸음 ④ 예외가 내려갔다**(2026-09-28 · `0309 §9-4 (c)` · 컴프 `8b`) — 앞 판은 컴프에 ④ 프레임이 없어
+ *   ③·④ 가 **한 장**에 섰고 여기에 `{ 4: [3] }` 로 등재돼 있었다. `8b` 가 ④ 를 **따로 그렸으므로**
+ *   ④ 에서 ③ 이 보이면 이제 **결함**이다(`0309 §1 ⓕ` 「걸음 ④ 캡처 = 걸음 ③」).
  */
-const STEP_TOGETHER = Object.freeze({ 4: [3] });
+const STEP_TOGETHER = Object.freeze({});
 async function onlyStep(page, n) {
   if (!await visible(page, `.v2-step--${n}`)) return `걸음 ${n} 이 안 보인다`;
   const allowed = STEP_TOGETHER[n] || [];
@@ -198,23 +199,37 @@ async function walkOne(browser, base, sample, opts = {}) {
     if (!await visible(page, '.v2-step__reaction')) return stop(2, '걸음 ② 반응이 안 열린다');
     await shot('3-step2-reaction', '.v2-step__reaction');
 
+    /* ★★주사위는 반응 뒤 「다음」으로 걸음 ③ 에 **먼저 선다**(2026-09-28 · 컴프 `8a` 굴린 뒤 · 뽑기 전 = 컴프 `5a` ①).
+       ⚠️다른 셋은 반응 자리에 {q3}·뽑기가 선다(컴프 `4b`~`4d` ④) — 그래서 **보이면** 누른다(도구가 가른다 · 화면이 정한다). */
+    if (await visible(page, '.v2-step__to3')) {
+      await page.locator('.v2-step__to3').click();
+      await page.waitForTimeout(200);
+      const bad3p = await onlyStep(page, 3);
+      if (bad3p) return stop(2, bad3p);
+      await shot('3p-step3-pre', '.v2-step--3');
+    }
+
     /* 걸음 ③ 뽑기 → 카드 셋 */
     if (!await visible(page, '.v2-step__draw')) return stop(2, '걸음 ③ 뽑기 버튼이 **안 보인다**');
     await page.locator('.v2-step__draw').click();
     await page.waitForTimeout(300);
     const bad3 = await onlyStep(page, 3);
     if (bad3) return stop(2, bad3);
-    const cards = await page.locator('.v2-step__card').count();
+    const cards = await page.locator('.v2-step--3 .v2-step__card').count();
     if (cards !== 3) return stop(3, `걸음 ③ 카드가 ${cards} 장(셋이어야 한다)`);
     await shot('4-step3', '.v2-step--3');
 
-    /* 걸음 ④ 결론 — 끝 화면 */
+    /* 걸음 ④ 결론 — ★따로 선 끝 화면(컴프 `8b`) · ③ 의 「다음」으로 간다 */
+    if (!await visible(page, '.v2-step__to4')) return stop(3, '걸음 ③→④ 버튼이 **안 보인다**');
+    await page.locator('.v2-step__to4').click();
+    await page.waitForTimeout(200);
     const bad4 = await onlyStep(page, 4);
     if (bad4) return stop(3, bad4);
-    const finalText = (await page.locator('.v2-step__final').first().textContent() || '').trim();
-    const scoreText = (await page.locator('.v2-step__score').first().textContent() || '').trim();
+    const finalText = (await page.locator('.v2-step--4 .v2-step__final').first().textContent() || '').trim();
+    /* ★`{score}` 는 오늘 면에 없다(09장 §2 `{score}` 면 = couple · `8b` 점수 0) — 대신 ④ 신호를 묻는다. */
+    const signalText = (await page.locator('.v2-step--4 .v2-step__signal').first().textContent() || '').trim();
     if (!finalText) return stop(3, '걸음 ④ 한 문장이 비었다');
-    if (!scoreText) return stop(3, '걸음 ④ 배지가 비었다');
+    if (!signalText) return stop(3, '걸음 ④ 신호(오늘과 카드)가 비었다');
     await shot('5-step4', '.v2-step--4');
 
     /* ★★**새로고침하면 그날 멈춘 걸음으로**(2026-09-23 · `0299 §2-2` · 10장 §1 ⓒ·§3 「장면 복원용」).
@@ -232,7 +247,7 @@ async function walkOne(browser, base, sample, opts = {}) {
     });
 
     await ctx.close();
-    return { ...sample, reached: 4, stop: null, finalText, scoreText, backTo };
+    return { ...sample, reached: 4, stop: null, finalText, signalText, backTo };
   } catch (e) {
     await shot('stop-error').catch(() => {});
     await ctx.close();

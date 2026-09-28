@@ -59,12 +59,16 @@ export const RENDER_AXIS = 'rendered = stepRead + slotRead (⛔packRead 는 나�
  *
  * ⚠️이 판정은 **오늘 면**에 대한 것이다. 궁합 면(`{score}` 두 사람의 결)은 **아직 안 그린다**.
  */
+/* ★★**거둔다**(2026-09-28 · `0309 §9-4 (c)`) — 오늘 면 걸음 ④ 는 이제 `{score}` 를 **안 그린다**:
+   09장 §2 의 `{score}` 행은 면 = **couple** 이고 컴프 `8b`(오늘 걸음 ④)는 점수 0 이다. 이 판정은
+   **당시(0280)에는 참**이었다(그때 코드가 그렸다) — 지우지 않고 `withdrawn` 으로 적는다(이력 보존). */
 export const SCORE_VERDICT = Object.freeze({
   answeredAt: '0280',
   face: 'today',
   drawnAt: '걸음 ④(결론) = today + tarot 합류(09장 §1)',
   verdict: '합류 걸음 뒤에 그려진다 — 장과 코드가 맞다',
   pending: '궁합 면은 `0286` 에서 답했다 — `SCORE_VERDICT_COUPLE`(면마다 다시 판정한다)',
+  withdrawn: '0309 §9-4 (c) — 오늘 면은 {score} 를 안 그린다(09장 §2 {score} 면 = couple · 컴프 8b 점수 0)',
 });
 
 /**

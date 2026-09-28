@@ -122,6 +122,19 @@ export const SCORE_BY_BAND = Object.freeze({
   caution: 'step.score.4', hard: 'step.score.5',
 });
 
+/**
+ * ★★걸음 ④ 반응 카드 — `{signal}`·`{interp}` 는 **agree** 로 갈린다(09장 §2 46행 · 오늘 ④ 3 갈래 · 컴프 `8b`).
+ * ⚠️앞 판에는 이 지도가 **없었다** — 걸음 ④ 가 한 문장과 배지만 그렸다(`0309 §9-4 (c)` 감독 지적 · 실측 확인).
+ * ⚠️★배지 `{score}` 는 오늘 면에 **없다**(09장 §2 `{score}` 면 = couple · `8b` 점수 0) — `SCORE_BY_BAND` 는 궁합·리포트가 쓴다.
+ * 라벨은 「오늘과 카드」(i18n `v2steps.step4Signal` · `0309 §8-3`) · 「풀이」.
+ */
+export const SIGNAL_STEP4_BY_AGREE = Object.freeze({
+  align: 'step.signal-interp.10', cross: 'step.signal-interp.11', open: 'step.signal-interp.12',
+});
+export const INTERP_STEP4_BY_AGREE = Object.freeze({
+  align: 'step.signal-interp.52', cross: 'step.signal-interp.53', open: 'step.signal-interp.54',
+});
+
 /** 도구별 행동 버튼의 **i18n 키**(글자는 컴프 · `0277` §1 방식). */
 export const ACTION_LABEL_KEY = Object.freeze({
   dice: 'v2steps.actDice',

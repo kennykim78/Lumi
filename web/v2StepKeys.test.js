@@ -81,3 +81,18 @@ test('K4 ★열여섯 키가 서로 다르다 — 한 칸을 두 자리에 쓰�
   assert.equal(all.length, 13, '★키 수가 13(=1+4+4+4)이 아니다');
   assert.equal(new Set(all).size, all.length, '★같은 팩 키가 두 자리에 앉았다');
 });
+
+/* ★★걸음 ④ 신호·풀이(2026-09-28 · `0309 §9-4 (c)` · 감독 지적: 「④ 신호 매핑이 없어 보인다」 — 실측 **없었다**).
+   09장 §2 46행: 오늘 ④ 는 `agree` 3 갈래 × 슬롯 2(`step.signal-interp.10~12` · `52~54`).
+   ⛔지도를 안 거치고 재료표 이름(「… · 오늘 ④ · <agree>」)에서 다시 계산해 댄다. */
+test('K5 ★★걸음 ④ `{signal}`·`{interp}` × agree 3 — 재료표에서 다시 계산한 키와 같다', async () => {
+  const { SIGNAL_STEP4_BY_AGREE, INTERP_STEP4_BY_AGREE } = await import('./v2StepKeys.js');
+  const { find } = fromMaterial();
+  assert.ok(SIGNAL_STEP4_BY_AGREE && INTERP_STEP4_BY_AGREE, '★걸음 ④ 신호·풀이 지도가 없다');
+  for (const agree of ['align', 'cross', 'open']) {
+    assert.equal(SIGNAL_STEP4_BY_AGREE[agree], find('{signal}', `오늘 ④ · ${agree}`), `{signal} ④ · ${agree}`);
+    assert.equal(INTERP_STEP4_BY_AGREE[agree], find('{interp}', `오늘 ④ · ${agree}`), `{interp} ④ · ${agree}`);
+  }
+  assert.deepEqual(Object.keys(SIGNAL_STEP4_BY_AGREE).sort(), ['align', 'cross', 'open']);
+  assert.deepEqual(Object.keys(INTERP_STEP4_BY_AGREE).sort(), ['align', 'cross', 'open']);
+});

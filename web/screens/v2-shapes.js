@@ -2,13 +2,14 @@
 //
 // ★★**짓지 않는다.** 여기 있는 모양은 전부 컴프가 그린 것이고, 이 파일이 하는 일은
 //   그 **중첩과 비율을 그대로 옮기는 것**뿐이다. 색·그림자·반경은 `tokens-v2.css`(= 컴프 표의 생성물)로 간다.
-//   ⛔새 모양을 더하거나 컴프에 없는 도구에 그림을 지어 주지 않는다(주사위 걸음 ② 는 컴프에 프레임이 없다).
+//   ⛔새 모양을 더하거나 컴프에 없는 도구에 그림을 지어 주지 않는다.
+//   ★주사위 걸음 ② 는 2026-09-28 컴프 8a(incoming RC16-D)가 그렸다 — 그 마크업을 옮겼다(0309 §9-4 c).
 //
 // ★★**글자가 0 이다.** 부품은 전부 **장식**이라 `aria-hidden` 이고 `textContent` 를 안 쓴다 —
 //   그래서 화면 글자 지문(`0297-today-glyphs`)이 **한 자도 안 움직인다**. 그게 이 파일의 계약이다.
 //
 // ⚠️★**이 파일이 안 하는 것**: 값을 읽는 것(트레이스·팩을 모른다) · 상태(고른 것·열린 것) ·
-//   컴프에 없는 부품(걸음 ④ 프레임 · 주사위 걸음 ②)을 짓는 것.
+//   컴프에 없는 부품을 짓는 것.
 //
 // ⚠️주석에 backtick 을 안 쓴다 — qa 의 screen literal 검사가 backtick 을 문자열 구분자로 읽는다.
 
@@ -54,9 +55,26 @@ export function toolShape(instrument, variant = 'idle') {
     part(box, 'v2-shape__rib v2-shape__rib--last');
     return box;
   }
-  /* ⛔주사위 — 컴프에 걸음 ② 프레임이 **없다**. 지어 주지 않고 **없다고 돌려준다**. */
+  if (instrument === 'dice') {
+    /* ★★컴프 8a(2026-09-28 · incoming RC16-D): 3×3 격자 판 + 눈.
+       굴리기 전 = 눈 셋(대각선 · 연한 색) · 굴린 뒤 = 눈 다섯(네 모서리 + 가운데 · 앰버).
+       ⚠️눈의 수는 **그림**이다 — 값({flow} 지지 12)과 짝이 없다(값은 반응 카드가 든다 · 글자 0). */
+    const cells = variant === 'acted' ? DICE_PIPS.acted : DICE_PIPS.idle;
+    for (const [col, row] of cells) {
+      const pip = part(box, 'v2-shape__pip');
+      pip.setAttribute('data-cell', `${col}${row}`);
+    }
+    return box;
+  }
+  /* ⛔모르는 도구 — 컴프에 그림이 **없다**. 지어 주지 않고 **없다고 돌려준다**. */
   return null;
 }
 
+/** ★주사위 눈 자리 — 컴프 8a 의 grid-column / grid-row 그대로(열, 행 · 1..3). */
+export const DICE_PIPS = Object.freeze({
+  idle: Object.freeze([[1, 1], [2, 2], [3, 3]]),
+  acted: Object.freeze([[1, 1], [3, 1], [2, 2], [1, 3], [3, 3]]),
+});
+
 /** ★컴프에 그림이 있는 도구 — 바깥이 값으로 물을 수 있게 내놓는다(⛔목록을 두 곳에 안 적는다). */
-export const SHAPED = Object.freeze(['pendulum', 'crystal', 'almanac']);
+export const SHAPED = Object.freeze(['dice', 'pendulum', 'crystal', 'almanac']);

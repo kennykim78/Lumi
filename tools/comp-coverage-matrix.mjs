@@ -2039,10 +2039,12 @@ export function matrix(live, statusList = ART_STATUS) {
  * ⚠️상태는 **사람이 선언**한다(v1 `ART_STATUS` 와 같다). `미대조` = 코드가 글자를 먼저 맞췄지만 **이 판과 캡처 대조를 안 했다**
  *   — 「구현됨」이라 적으면 대조한 척이 된다. ⚠️증거 축(i18n 라벨)은 **안 돈다**(v2 판은 슬롯 자리표시라 라벨이 거의 없다).
  */
-export const INCOMING_STATUSES = Object.freeze(['미구현', '미대조', '비화면']);
+/* ★`착지`(2026-09-28 · `0309 §9-4 (c)`) = 코드가 이 판을 옮겼고 **DOM 시험이 문다**(캡처 대조는 별 축 · `미대조` 와 다르다). */
+export const INCOMING_STATUSES = Object.freeze(['미구현', '미대조', '비화면', '착지']);
 export const INCOMING_STATUS = Object.freeze({
-  'RC16-D:8a': { status: '미구현', impl: '', note: '주사위 걸음 ② — T2 ①·③ 대체 · 이식 = `0309 §9-4 (c)`' },
-  'RC16-D:8b': { status: '미구현', impl: '', note: '걸음 ④ 「오늘과 카드」 — T4 ③·④ 대체 · 이식 = (c)' },
+  /* ★★8a·8b 미구현 → 착지(2026-09-28 · `0309 §9-4 (c)` · 잠금 `web/v2TodayFace.test.js` F4·F5 · 절대수 시험 IN3). */
+  'RC16-D:8a': { status: '착지', impl: 'web/screens/v2-today-steps.js', note: '주사위 걸음 ② 두 상태(굴리기 전 눈 셋 · 굴린 뒤 눈 다섯 + 7b ③ 반응 카드 + 「다음」) — 그림 `web/screens/v2-shapes.js` · DOM 잠금 F4' },
+  'RC16-D:8b': { status: '착지', impl: 'web/screens/v2-today-steps.js', note: '걸음 ④ 따로 선 화면(머리 왼쪽 0 · 한 문장 · 「오늘과 카드」·풀이 · 작은 카드 셋 · 버튼·점수 0) — DOM 잠금 F5 · ③→④ 손 「다음」은 컴프 밖(보고 감독자리)' },
   'RC16-D:8c': { status: '비화면', impl: 'tools/measure/0301-tokens-v2-gen.mjs', note: '7i 이어 표(토큰 행 넷) — 화면이 아니라 표 · 읽는 자 = 생성기(7i 73 + 4 = 77) · `--write` = (c)' },
   'RC16-D:8d': { status: '미대조', impl: 'web/screens/v2-today-steps.js', note: '5a 「타로」 — 코드가 `0309 §3` 2 에서 글자를 먼저 맞췄다 · 이 판과의 캡처 대조 0' },
   'RC16-D:8e': { status: '미대조', impl: 'web/screens/v2-report-sections.js', note: '리포트 층 머리(6a·6b·6c) — 코드가 `0309 §3` 3 에서 먼저 맞췄다 · 이 판과의 캡처 대조 0' },

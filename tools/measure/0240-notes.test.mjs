@@ -6,6 +6,11 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 import {
   measure as renderMeasure, SLOT_EXCLUDED, RENDER_ROOTS, REOPEN_WHEN,
   SCORE_VERDICT, SCORE_VERDICT_COUPLE, commentMask,
@@ -67,6 +72,10 @@ test('N1 ★★3-a — **반증 기회가 없다**는 것을 분모와 함께 �
   assert.match(SCORE_VERDICT_COUPLE.drawnAt, /합류/, '★궁합 판정이 **어느 걸음**인지를 안 말한다');
   assert.match(SCORE_VERDICT_COUPLE.source, /favor/, '★궁합 배지의 **출처**가 안 적혔다');
   assert.match(SCORE_VERDICT.pending, /0286/, '★앞 판정의 `pending` 이 아직 「안 그린다」로 남아 있다');
+  /* ★★오늘 면 판정은 **거뒀다**(2026-09-28 · `0309 §9-4 (c)` · 컴프 8b 점수 0) — 거둔 사유가 적혀 있어야 한다. */
+  assert.match(SCORE_VERDICT.withdrawn || '', /0309/, '★오늘 면 {score} 판정을 거둔 기록이 없다');
+  assert.equal(readFileSync(join(ROOT, 'web/screens/v2-today-steps.js'), 'utf8').includes('SCORE_BY_BAND'), false,
+    '★오늘 면이 다시 `{score}` 지도를 읽는다 — 거둔 판정과 어긋난다');
   /* ★옛 스트림은 **살아 있다** — 0 이면 「배선이 없다」와 「제품이 없다」를 못 가른다. */
   assert.ok(m.legacy.length > 10, '★옛 스트림 호출이 0 — 대조군이 죽었다');
 });

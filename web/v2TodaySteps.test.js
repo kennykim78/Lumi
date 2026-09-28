@@ -175,9 +175,10 @@ test('S8 ★★걸음 ③·④ — 카드 이름·한 문장·배지가 **디스
   const four = stepFourTexts(step, full);
   assert.equal(four.band, full.today.favor.band);
   assert.equal(four.agree, full.final.agree);
-  assert.ok(four.final.length > 0 && four.score.length > 0);
-  /* ★`{score}` 는 **밴드**로 갈린다 — 재료표 이름이 밴드 그대로다. */
-  assert.equal(four.score, step[`step.score.${['good', 'smooth', 'neutral', 'caution', 'hard'].indexOf(four.band) + 1}`]);
+  assert.ok(four.final.length > 0 && four.signal.length > 0 && four.interp.length > 0);
+  /* ★★`{score}` 는 오늘 면에 **없다**(2026-09-28 · 09장 §2 `{score}` 면 = couple · 컴프 8b 점수 0).
+     앞 판은 여기서 밴드 배지를 댔다. 키 짝(재료표 ↔ 지도)은 `v2StepKeys.test.js` K5 가 든다. */
+  assert.equal('score' in four, false, '★걸음 ④ 가 다시 `{score}` 를 낸다');
 });
 
 test('S9 ★구조적 불가 칸은 **던진다** — align|cross × neutral(09장 §2)', () => {

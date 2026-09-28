@@ -11,7 +11,8 @@
  * ★**걸음은 사람의 입력으로만 간다** — `0282-browser-walk` 를 그대로 타고 `onStep` 으로 듣기만 한다.
  *
  * ⚠️★**이 자가 안 보는 것**: 색·크기·여백(사람이 캡처로 본다) · vi(스텁) · 다른 면 ·
- *   걸음 ④(머리 카드가 컴프에 없다) · 회전의 **크기**(부호만 잰다 — 12deg 는 컴프 4b ② 값).
+ *   회전의 **크기**(부호만 잰다 — 12deg 는 컴프 4b ② 값).
+ *   ★★2026-09-28 · `0309 §9-4 (c)` — 컴프 `8a`(주사위 ② 두 상태)·`8b`(걸음 ④ 따로 선 화면)를 F4·F5 가 문다.
  * ⚠️무겁다(브라우저 다섯 판). playwright 가 없으면 **건너뛴다** — 러너가 건너뛴 사실을 찍는다.
  */
 import test from 'node:test';
@@ -90,6 +91,72 @@ async function visibleState(page) {
   });
 }
 
+/** ★주사위 그림 — 컴프 `8a` 두 상태(굴리기 전 눈 셋 · 굴린 뒤 눈 다섯). 장식이라 글자 0 이어야 한다. */
+async function diceShape(page) {
+  return page.evaluate(() => {
+    const els = [...document.querySelectorAll('.v2-step--2 .v2-shape--dice')];
+    return els.map((el) => ({
+      variant: el.classList.contains('v2-shape--acted') ? 'acted' : (el.classList.contains('v2-shape--idle') ? 'idle' : '?'),
+      pips: el.querySelectorAll('.v2-shape__pip').length,
+      text: (el.textContent || '').trim(),
+      hidden: el.getAttribute('aria-hidden'),
+      visible: !!el.offsetParent,
+    }));
+  });
+}
+
+/** ★반응 카드 한 장 — 라벨·값 **차례 그대로**(보이는 p 만). */
+async function reactionCard(page, scope) {
+  return page.evaluate((sel) => {
+    const cards = [...document.querySelectorAll(sel)].filter((el) => !!el.offsetParent);
+    return cards.map((c) => [...c.querySelectorAll('p')].filter((p) => !!p.offsetParent).map((p) => ({
+      cls: p.className, text: (p.textContent || '').trim(),
+    })));
+  }, scope);
+}
+
+/** ★걸음 ④ 한 판 — 보이는 걸음 · 머리 카드 · 버튼 · 글자 · 카드 셋 · 점수 노드. */
+async function stepFour(page) {
+  return page.evaluate(() => {
+    const vis = (el) => !!el && !!el.offsetParent;
+    const s4 = document.querySelector('.v2-step--4');
+    const pick = (sel) => [...s4.querySelectorAll(sel)].filter(vis).map((e) => (e.textContent || '').trim());
+    return {
+      visibleSteps: [1, 2, 3, 4].filter((n) => vis(document.querySelector(`.v2-step--${n}`))),
+      buttons: [...document.querySelectorAll('.v2-steps button')].filter(vis).map((b) => b.textContent.trim()),
+      texts: [...s4.querySelectorAll('p')].filter(vis).map((p) => ({ cls: p.className, text: (p.textContent || '').trim() })),
+      finalLabel: pick('.v2-step__final-label'),
+      final: pick('.v2-step__final'),
+      signalLabel: pick('.v2-step__reaction .v2-step__signal-label'),
+      signal: pick('.v2-step__reaction .v2-step__signal'),
+      interpLabel: pick('.v2-step__reaction .v2-step__interp-label'),
+      interp: pick('.v2-step__reaction .v2-step__interp'),
+      miniPositions: pick('.v2-step__mini .v2-step__position'),
+      miniNames: pick('.v2-step__mini .v2-step__mini-name'),
+      scoreNodes: s4.querySelectorAll('.v2-step__score').length,
+    };
+  });
+}
+
+/** 「오늘과 카드」 — ★판정 파일 낫표에서 집는다(`0309 §8-3` 결정 줄 · 글자를 시험에 베껴 적지 않는다). */
+function orderedStep4Label() {
+  const src = readFileSync(join(ROOT, '.Lumi_doc/supervisor/0309-order-the-report-must-show-what-it-says.md'), 'utf8');
+  const row = src.split('\n').filter((l) => l.includes('걸음 ④ 반응 카드 위 줄 라벨 ='));
+  assert.equal(row.length, 1, `★판정 0309 에서 걸음 ④ 라벨 줄이 ${row.length} 개`);
+  const m = row[0].match(/라벨 = \*\*「([^」]+)」\*\*/);
+  assert.ok(m, '★판정 0309 에서 걸음 ④ 라벨을 못 찾았다');
+  return m[1];
+}
+
+/** 재료표 한 슬롯의 (이름 → 값) 전부 — ⛔지도를 안 거친다. */
+function packRows(slot) {
+  const table = material(400).table;
+  const keys = keysOf().filter((k) => k.startsWith('step.'));
+  assert.equal(table.length, keys.length, '★재료표 ↔ 키 행 수가 다르다');
+  return table.map((r, i) => ({ slot: String(r.slot), name: String(r.name), value: pack[keys[i]] }))
+    .filter((r) => r.slot === slot);
+}
+
 /** 추의 회전 부호 — computed transform 의 matrix(a,b,…) 에서 b(= sin θ) 부호. none 이면 0. */
 async function pendulumSign(page) {
   return page.evaluate(() => {
@@ -115,7 +182,7 @@ function walk() {
       shots: false,
       outDir,
       onStep: async (page, name) => {
-        if (!['2-step2', '3-step2-reaction', '4-step3'].includes(name)) return;
+        if (!['2-step2', '3-step2-reaction', '3p-step3-pre', '4-step3', '5-step4'].includes(name)) return;
         const inst = await page.locator('[data-instrument]').first().getAttribute('data-instrument');
         /* 시계는 표본의 날에 고정돼 있다(walk) — 로컬 날짜로 판을 가른다. */
         const day = await page.evaluate(() => {
@@ -124,12 +191,30 @@ function walk() {
         });
         const key = `${inst}@${day}`;
         const got = seen.get(key) || {};
-        if (name === '2-step2') got.head2 = await headCard(page, 2);
+        if (name === '2-step2') {
+          got.head2 = await headCard(page, 2);
+          got.idle = await visibleState(page);
+          if (inst === 'dice') got.diceIdle = await diceShape(page);
+        }
         if (name === '3-step2-reaction') {
           got.pre = await visibleState(page);
           if (inst === 'pendulum') got.tilt = await pendulumSign(page);
+          if (inst === 'dice') {
+            got.diceActed = await diceShape(page);
+            got.react2 = await reactionCard(page, '.v2-step--2 .v2-step__reaction');
+          }
         }
-        if (name === '4-step3') got.head3 = await headCard(page, 3);
+        /* ★주사위만 뽑기 전이 걸음 ③ 화면에 선다(컴프 `8a` 「다음」 → `5a` ①) — 그 판의 뽑기 전은 여기서 읽는다. */
+        if (name === '3p-step3-pre') got.pre3 = await visibleState(page);
+        if (name === '4-step3') {
+          got.head3 = await headCard(page, 3);
+          got.deck = await page.evaluate(() => [...document.querySelectorAll('.v2-step--3 .v2-step__card')]
+            .map((e) => (e.textContent || '').trim()));
+        }
+        if (name === '5-step4') {
+          got.head4 = await headCard(page, 4);
+          got.four = await stepFour(page);
+        }
         seen.set(key, got);
       },
     });
@@ -191,11 +276,95 @@ test('F3 ★걸음 ③ 뽑기 전 — {q3} 문장과 「뽑기」가 보인다(�
   const drawCta = ko.v2steps.drawCta;
   let checked = 0;
   for (const s of SAMPLES) {
-    const pre = (seen.get(`${s.instrument}@${s.when}`) || {}).pre;
+    const got = seen.get(`${s.instrument}@${s.when}`) || {};
+    /* ★★주사위는 뽑기 전이 **걸음 ③ 화면**이다(2026-09-28 · 컴프 `8a` 굴린 뒤 = 「다음」 · `5a` ① = {q3}·뽑기). */
+    const pre = s.instrument === 'dice' ? got.pre3 : got.pre;
     assert.ok(pre, `${s.instrument}: 뽑기 전 상태를 못 들었다`);
     assert.ok(pre.texts.includes(q3), `★${s.instrument}: 뽑기 전에 {q3} 가 안 보인다`);
     assert.ok(pre.buttons.includes(drawCta), `★${s.instrument}: 뽑기 전에 「${drawCta}」가 안 보인다`);
     checked += 1;
   }
   assert.equal(checked, 4);
+});
+
+/* ── ★★RC16-D 이식(2026-09-28 · `0309 §9-4 (c)`) — 컴프 `8a`·`8b` 를 DOM 으로 잠근다 ─────────────
+   ⚠️안 보는 것: 색·크기(캡처 `_workspace/0309/screens-8/`) · 주사위 눈의 **수가 값을 싣는가**(컴프가 그린 장식이다 —
+   `{flow}` 는 지지 12 갈래라 눈 1~6 과 짝이 없다 · 눈은 그림이고 값은 반응 카드가 든다). */
+
+test('F4 ★★주사위 걸음 ② 두 상태(컴프 `8a`) — 굴리기 전 눈 셋 · 굴린 뒤 눈 다섯 + 반응 카드 「오늘 운」·「풀이」 + 「다음」', OPTS, async () => {
+  const { SAMPLES, seen } = await walk();
+  const s = SAMPLES.find((x) => x.instrument === 'dice');
+  const got = seen.get(`dice@${s.when}`);
+  assert.ok(got, '주사위 판을 못 들었다');
+  // 굴리기 전
+  assert.deepEqual(got.diceIdle, [{ variant: 'idle', pips: 3, text: '', hidden: 'true', visible: true }],
+    `★굴리기 전 그림이 컴프 8a 와 다르다 — ${JSON.stringify(got.diceIdle)}`);
+  assert.deepEqual(got.idle.buttons, [ko.v2steps.actDice], '★굴리기 전 버튼이 「굴리기」 하나가 아니다');
+  // 굴린 뒤
+  assert.deepEqual(got.diceActed, [{ variant: 'acted', pips: 5, text: '', hidden: 'true', visible: true }],
+    `★굴린 뒤 그림이 컴프 8a 와 다르다 — ${JSON.stringify(got.diceActed)}`);
+  assert.deepEqual(got.pre.buttons, [ko.v2steps.next], `★굴린 뒤 버튼이 「${ko.v2steps.next}」 하나가 아니다 — ${got.pre.buttons}`);
+  const q3 = packValue('{q3}', 'today');
+  assert.equal(got.pre.texts.includes(q3), false, '★굴린 뒤(걸음 ②)에 {q3} 가 섰다 — 컴프 8a 에는 없다');
+  // 반응 카드 = 7b ③(「오늘 운」 {flow} · 「풀이」 {interp})
+  const trace = judgeToday({ birth: s.birth, hour: s.hour, when: s.when }, {});
+  const flow = packValue('{flow}', `지지 ${trace.flow.day.pillar.branch}`);
+  const interp = packValue('{interp}', `오늘 ② · ${trace.today.favor.band}`);
+  const todayLuck = ko.v2steps.layerSignal.replace('{layer}', ko.v2steps.layerToday);
+  assert.equal(got.react2.length, 1, `★반응 카드가 ${got.react2.length} 장`);
+  assert.deepEqual(got.react2[0].map((p) => p.text), [todayLuck, flow, ko.v2steps.interpLabel, interp],
+    '★반응 카드 글자·차례가 7b ③ 과 다르다');
+  // 뽑기 전 = 걸음 ③ 화면(`5a` ①)
+  assert.ok(got.pre3, '★「다음」 뒤 걸음 ③ 뽑기 전 화면을 못 들었다');
+  assert.deepEqual(got.pre3.buttons, [ko.v2steps.drawCta], '★걸음 ③ 뽑기 전 버튼이 「뽑기」 하나가 아니다');
+});
+
+test('F5 ★★걸음 ④(컴프 `8b`) — ③ 과 **다른 화면** · 머리 카드 왼쪽 0 · 한 문장 · 오늘과 카드 · 카드 셋 · 버튼 0 · 숫자 0', OPTS, async (t) => {
+  const { SAMPLES, seen } = await walk();
+  const label4 = orderedStep4Label();
+  const count4 = ko.v2steps.stepCount.replace('{n}', '4').replace('{total}', '4');
+  const sig = packRows('{signal}').filter((r) => r.name.includes('오늘 ④'));
+  const itp = packRows('{interp}').filter((r) => r.name.includes('오늘 ④'));
+  const fin = packRows('{final}');
+  const pos = packRows('{position}');
+  assert.equal(sig.length, 3, '★재료표 오늘 ④ {signal} 이 셋이 아니다');
+  assert.equal(itp.length, 3, '★재료표 오늘 ④ {interp} 이 셋이 아니다');
+  const agrees = new Set();
+  let checked = 0;
+  for (const s of SAMPLES) {
+    const got = seen.get(`${s.instrument}@${s.when}`) || {};
+    const f = got.four;
+    assert.ok(f, `${s.instrument}: 걸음 ④ 를 못 들었다`);
+    // ③ 과 다른 화면
+    assert.deepEqual(f.visibleSteps, [4], `★${s.instrument}: 걸음 ④ 에 보이는 걸음이 ${f.visibleSteps} — ④ 하나여야 한다`);
+    // 머리 카드 — 걸음 수 하나(왼쪽 요소 0 · 빈 칸 0)
+    assert.equal(got.head4.count, 1, `★${s.instrument}: 걸음 ④ 머리 알약이 한 덩어리가 아니다`);
+    assert.deepEqual(got.head4.parts.map((p) => [p.text, p.visible]), [[count4, true]],
+      `★${s.instrument}: 걸음 ④ 머리 카드 = 「걸음 4 / 4」 하나여야 한다 — ${JSON.stringify(got.head4.parts)}`);
+    // 버튼 0 · 점수 0 · 숫자 0(머리 걸음 수 밖)
+    assert.deepEqual(f.buttons, [], `★${s.instrument}: 걸음 ④ 에 버튼 ${f.buttons}`);
+    assert.equal(f.scoreNodes, 0, `★${s.instrument}: 걸음 ④ 에 점수 배지가 있다`);
+    const digits = f.texts.filter((p) => !p.cls.includes('v2-step__count') && /[0-9]/.test(p.text));
+    assert.deepEqual(digits, [], `★${s.instrument}: 걸음 ④ 에 숫자 글자`);
+    // 한 문장 · 오늘과 카드 · 풀이 — 같은 agree 로 짝이 맞는다
+    assert.deepEqual(f.finalLabel, [ko.v2steps.finalLabel]);
+    assert.deepEqual(f.signalLabel, [label4], `★${s.instrument}: ④ 신호 라벨이 「${label4}」가 아니다`);
+    assert.deepEqual(f.interpLabel, [ko.v2steps.interpLabel]);
+    assert.equal(f.signal.length, 1);
+    const si = sig.find((r) => r.value === f.signal[0]);
+    assert.ok(si, `★${s.instrument}: ④ 신호가 재료표 오늘 ④ 세 줄 밖 — '${f.signal[0]}'`);
+    const agree = si.name.split(' · ').pop();
+    agrees.add(agree);
+    assert.deepEqual(f.interp, [itp.find((r) => r.name.endsWith(`· ${agree}`)).value], `★${s.instrument}: ④ 풀이가 신호와 짝이 안 맞는다(${agree})`);
+    const band = judgeToday({ birth: s.birth, hour: s.hour, when: s.when }, {}).today.favor.band;
+    const want = fin.find((r) => r.name === `${agree} × ${band}`);
+    assert.ok(want, `재료표에 {final} ${agree} × ${band} 가 없다`);
+    assert.deepEqual(f.final, [want.value], `★${s.instrument}: 한 문장이 (${agree} × ${band}) 가 아니다`);
+    // 작은 카드 셋 — 자리 이름 · 걸음 ③ 에서 뽑은 그 카드
+    assert.deepEqual(f.miniPositions, ['now', 'motion', 'next'].map((n) => pos.find((r) => r.name === n).value));
+    assert.deepEqual(f.miniNames, got.deck, `★${s.instrument}: 작은 카드 셋이 걸음 ③ 카드와 다르다`);
+    checked += 1;
+  }
+  assert.equal(checked, 4);
+  t.diagnostic('④ agree 표본: ' + [...agrees].join(', '));
 });

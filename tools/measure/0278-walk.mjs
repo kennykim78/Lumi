@@ -122,6 +122,11 @@ export async function walkToday(sample) {
   /* ── 걸음 ③ 타로 — ★**뽑기를 실제로 누른다**(자리가 있는 것으로는 안 센다) ─────────
      ⚠️앞 판은 `.v2-step--3` 이 **있는지**만 봤다. 걸음 ③ 이 배선되자 그 노드는 **숨은 채로도 존재**해서
      ⛔**누르지 않고 4/4 가 나왔다**(거짓 완주). ⇒ 「보이나 + 내용이 찼나」까지 본다(`OPEN-1 §6`). */
+  /* ★★주사위는 반응 뒤 「다음」이 먼저다(2026-09-28 · 컴프 `8a` 굴린 뒤) — 있으면 **누른다**(사람의 입력).
+     ⚠️다른 셋은 이 손이 숨어 있다(반응 자리에 뽑기가 선다 · 컴프 `4b`~`4d` ④). */
+  const has = (n, cls) => typeof n.className === 'string' && n.className.split(' ').includes(cls);
+  const to3 = root.find((n) => has(n, 'v2-step__to3'));
+  if (to3 && !to3.hidden && !to3.click()) return { ...sample, reached: 2, stop: '걸음 ②→③ 「다음」이 안 눌린다' };
   const draw = root.find((n) => n.className && n.className.includes('v2-step__draw'));
   if (!draw || draw.hidden) return { ...sample, reached: 2, stop: '걸음 ③ 뽑기 버튼이 없거나 숨어 있다' };
   if (!draw.click()) return { ...sample, reached: 2, stop: '걸음 ③ 뽑기 버튼이 안 눌린다' };
@@ -134,13 +139,18 @@ export async function walkToday(sample) {
   }
   if (cards.some((c) => !c.textContent)) return { ...sample, reached: 3, stop: '걸음 ③ 카드 이름이 비었다' };
 
-  /* ── 걸음 ④ 결론 — 끝 화면. 한 문장과 배지가 **찼나**. ───────────────────── */
+  /* ── 걸음 ④ 결론 — ★따로 선 끝 화면(컴프 `8b`) · ③ 의 「다음」을 **누른다**. 한 문장과 ④ 신호가 **찼나**.
+     ⚠️`{score}` 는 오늘 면에 없다(09장 §2 `{score}` 면 = couple · `8b` 점수 0) — 앞 판은 배지를 물었다. */
+  const to4 = root.find((n) => has(n, 'v2-step__to4'));
+  if (!to4 || to4.hidden) return { ...sample, reached: 3, stop: '걸음 ③→④ 「다음」이 없거나 숨어 있다' };
+  if (!to4.click()) return { ...sample, reached: 3, stop: '걸음 ③→④ 「다음」이 안 눌린다' };
   const s4 = root.find((n) => n.className && n.className.includes('v2-step--4'));
   if (!s4 || s4.hidden) return { ...sample, reached: 3, stop: '걸음 ④(결론)가 안 열린다' };
-  const fin = s4.find((n) => n.className && n.className.includes('v2-step__final'));
-  const score = s4.find((n) => n.className && n.className.includes('v2-step__score'));
+  if (!s3.hidden) return { ...sample, reached: 3, stop: '걸음 ④ 인데 걸음 ③ 이 아직 서 있다(한 장 · 0309 §1 ⓕ)' };
+  const fin = s4.find((n) => has(n, 'v2-step__final'));
+  const sig = s4.find((n) => has(n, 'v2-step__signal'));
   if (!fin || !fin.textContent) return { ...sample, reached: 3, stop: '걸음 ④ 한 문장이 비었다' };
-  if (!score || !score.textContent) return { ...sample, reached: 3, stop: '걸음 ④ 배지가 비었다' };
+  if (!sig || !sig.textContent) return { ...sample, reached: 3, stop: '걸음 ④ 신호(오늘과 카드)가 비었다' };
 
   return { ...sample, reached: 4, stop: null };
 }
