@@ -37,6 +37,9 @@ const ko = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
 function packValue(slot, ends) {
   const table = material(400).table;
   const keys = keysOf().filter((k) => k.startsWith('step.'));
+  /* ★자리 짝은 행 수 == 키 수일 때만 뜻이 선다(`v2CoupleKeys` · `v2BoardLenses` 의 `fromMaterial` 과 같은 꼴 · 0309 qa gap 2). */
+  assert.equal(table.length, keys.length,
+    `★재료표 ${table.length} 행 ↔ 키 ${keys.length} — 같은 장으로 편 것이 아니다(자리 짝이 깨진다)`);
   const hit = table.map((r, i) => ({ slot: String(r.slot), name: String(r.name), key: keys[i] }))
     .filter((r) => r.slot === slot && r.name.endsWith(ends));
   assert.equal(hit.length, 1, `재료표에서 ${slot}·${ends} 가 ${hit.length} 건`);

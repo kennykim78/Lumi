@@ -26,7 +26,9 @@ import { isMain } from '../_is-main.mjs';
 import { SAMPLES } from './0278-walk.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
-const PORT = 4192;
+/* ★포트는 OS 가 고른다(2026-09-28 · `0309` qa gap 1) — 고정 `4192` 였을 때 두 실행이 겹치면
+   둘째가 EADDRINUSE 로 죽고, listen 약속에 error 길이 없어 부르는 쪽(`web/v2TodayFace.test.js`)이
+   **시험마다 240초씩 매달렸다**. ⇒ `listen(0)` + 받은 포트를 `serve()` 가 돌려준다 · error 는 reject. */
 const VIEWPORT = { width: 430, height: 932 };
 /* ★회차마다 자리를 옮긴다 — 덮어쓰면 **앞 회차의 증거가 사라진다**(`0282-faces-walk` 와 같은 규약). */
 const OUT = join(ROOT, '_workspace/0299/screens');
@@ -49,7 +51,13 @@ function serve() {
       res.end(body);
     } catch { res.writeHead(404).end('not found'); }
   });
-  return new Promise((r) => server.listen(PORT, '127.0.0.1', () => r(server)));
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      server.off('error', reject);
+      resolve({ server, base: `http://127.0.0.1:${server.address().port}` });
+    });
+  });
 }
 
 /** 보이는가 — ⛔존재가 아니라 **가시성**이다(이 자가 더하는 축). */
@@ -85,7 +93,7 @@ async function onlyStep(page, n) {
  *   「가시성 판정이 실제로 우는가」를 보이려고만 쓴다(`_workspace/0282/visibility-mutation.mjs`).
  *   ⛔정상 실행 경로는 `null` 이다 — 본 판은 화면을 **안 건드린다**.
  */
-async function walkOne(browser, sample, opts = {}) {
+async function walkOne(browser, base, sample, opts = {}) {
   const dir = join(opts.outDir || OUT, sample.instrument);
   mkdirSync(dir, { recursive: true });
   const ctx = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2, locale: 'ko-KR' });
@@ -122,7 +130,7 @@ async function walkOne(browser, sample, opts = {}) {
        ⛔`localStorage`·전역 주입과는 다르다 — 사용자가 **그 날에 여는 것**과 같다.
        ⚠️그래도 **대신 해 준 것**이므로 출력에 적는다(`0278` §3 은 숨기지 말라고 했다). */
     await page.clock.setFixedTime(new Date(`${sample.when}T09:00:00`));
-    await page.goto(`http://127.0.0.1:${PORT}/public/index.html#/`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${base}/public/index.html#/`, { waitUntil: 'domcontentloaded' });
 
     /* ── 온보딩 — ⛔저장소 주입 0. 생일을 **타이핑**한다(사람의 입력). ───────────── */
     const birth = page.locator('#onb-birth');
@@ -158,7 +166,7 @@ async function walkOne(browser, sample, opts = {}) {
     await page.waitForTimeout(400);
 
     /* ── 문 뒤 라우트로 — ⚠️링크가 없어서 주소로 간다(사양 · `0275` ■2). ─────────── */
-    await page.goto(`http://127.0.0.1:${PORT}/public/index.html#/v2/today`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${base}/public/index.html#/v2/today`, { waitUntil: 'domcontentloaded' });
 
     /* ★**기다리는 것과 건너뛰는 것은 다르다** — 앱이 팩을 받아 그릴 때까지 **기다린다**.
        ⛔못 그리면 그때는 **멈춤**으로 적는다(시간 초과를 성공으로 치지 않는다 · `0278` §3). */
@@ -252,11 +260,12 @@ function duplicateShots(dir) {
 
 export async function browserWalk(samples = SAMPLES, opts = {}) {
   const { chromium } = await import('playwright');
-  const server = await serve();
-  const browser = await chromium.launch();
+  const { server, base } = await serve();
+  let browser;
+  try { browser = await chromium.launch(); } catch (e) { server.close(); throw e; }
   const rows = [];
   try {
-    for (const s of samples) rows.push(await walkOne(browser, s, opts));
+    for (const s of samples) rows.push(await walkOne(browser, base, s, opts));
   } finally {
     await browser.close();
     server.close();

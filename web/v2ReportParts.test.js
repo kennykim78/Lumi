@@ -88,7 +88,11 @@ function serve() {
     res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
     res.end(body);
   });
-  return new Promise((r) => server.listen(0, '127.0.0.1', () => r(server)));
+  /* 포트는 OS 할당(0) — 그래도 listen 이 실패하면 reject 해야 부르는 시험이 240초 매달리지 않는다(0309 qa gap 1). */
+  return new Promise((r, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => { server.off('error', reject); r(server); });
+  });
 }
 
 /** 한 섹션의 원자료 — 노드 차례 그대로(줄 · 부품 · 머리). */
