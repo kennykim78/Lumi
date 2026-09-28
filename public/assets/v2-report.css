@@ -272,12 +272,21 @@
   font-weight: var(--v2-weight-700);
   color: var(--v2-ink-primary);
 }
-.v2-report__card-reversed {
+.v2-report__card-reversed,
+.v2-report__card-upright {
   font-size: var(--v2-text-micro-size);
   font-weight: var(--v2-text-badge-weight);
+  border-radius: var(--v2-radius-pill);
+  padding: 1px 7px;
+}
+.v2-report__card-reversed {
   color: var(--v2-ink-tertiary);
   background: var(--v2-surface-muted);
   border: 1px solid var(--v2-line-default);
-  border-radius: var(--v2-radius-pill);
-  padding: 1px 7px;
+}
+/* ★정방향 알약(`0313 §3` 리포트-3) — 오늘 면 `.v2-step__upright` 와 같은 토큰 둘(라일락 글자·선 · ⛔손 값 새로 0).
+   ⛔색으로 좋고 나쁨을 말하지 않는다(5a 주석) — 모양은 역방향 알약과 같고 색 역할만 다르다. */
+.v2-report__card-upright {
+  color: var(--v2-precision-ink);
+  border: 1px solid var(--v2-precision-line);
 }

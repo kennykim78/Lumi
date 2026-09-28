@@ -66,6 +66,9 @@ export const SAMPLES = Object.freeze([
   { id: 'nohour+gender', hour: undefined, gender: 'F', tarot: true, seeded: true },
   { id: 'nohour-nogender', hour: undefined, gender: null, tarot: true, seeded: true },
   { id: 'hour-nogender-nopick', hour: 10, gender: null, tarot: false, seeded: false },
+  /* ★정방향이 낀 뽑음 하나(2026-09-28 · `0313 §3` 리포트-3) — 위 넷은 PICKS 가 이 날 **셋 다 역방향**이라
+     정방향 알약을 장으로 못 갈랐다. 덱 순 첫 섞인 셋(`_workspace/0313/report-picks.mjs` · 정·역·정). */
+  { id: 'hour+gender-mixed', hour: 10, gender: 'M', tarot: true, seeded: true, picks: ['magician', 'high_priestess', 'empress'] },
 ]);
 
 /** 방아쇠 다섯 — 판정 `0309 §3-3` 수락 ① 의 낫표 그대로. */
@@ -83,7 +86,8 @@ function traceOf(s) {
 /** 표본의 판단자 — 앱이 넘기는 입력에 성별·카드만 더한다. */
 function judgeOf(s, input) {
   const full = { ...input, gender: s.gender };
-  return s.tarot ? judgeToday(full, { tarot: PICKS }) : judgeToday(full, {});
+  const picks = s.picks ? { spread: PICKS.spread, picks: s.picks } : PICKS;
+  return s.tarot ? judgeToday(full, { tarot: picks }) : judgeToday(full, {});
 }
 
 /* ── 정적 서버(빈 포트) ─────────────────────────────────────────────── */
@@ -425,6 +429,32 @@ test('P4 없는 층은 노드 0 · 대운 줄 = 1(성별 모름도 · §11) · �
 });
 
 /**
+ * ★★P9 — 리포트 카드 방향 알약(판정 `0313 §3` 리포트-3 · 오늘 면 T3 와 같은 고침) — 카드마다 정·역 한 알약.
+ *   기대 = **트레이스**(`positions[].reversed`) + 디스크 i18n(`tarot.upright` · `v2steps.reversed`) · 화면 상수 수입 0.
+ *   ⛔한 방향으로만 초록 금지 — 표본에 정방향 카드 ≥1 · 역방향 카드 ≥1 을 먼저 단언한다.
+ */
+test('P9 ★★리포트 카드 방향 알약 — 카드마다 하나(정방향도) · 정·역 = 트레이스', OPTS, async (tc) => {
+  const rows = await walk();
+  const UP = KO.tarot.upright;
+  const REV = KO.v2steps.reversed;
+  let up = 0; let rev = 0; const bad = [];
+  for (const r of rows) {
+    if (!r.trace.tarot) continue;
+    const byId = Object.fromEntries(r.sections.map((sec) => [sec.id, sec]));
+    const cards = (byId.tarot ? byId.tarot.nodes : []).filter((n) => n.kind === 'part' && n.part === 'card');
+    r.trace.tarot.positions.forEach((p, i) => {
+      const name = TAROT[`tarot.${p.card.id}.display.name`];
+      const want = `${name}${p.reversed ? REV : UP}`;
+      if (p.reversed) rev += 1; else up += 1;
+      if (!cards[i] || cards[i].text !== want) bad.push(`${r.sample.id} #${i} 「${cards[i] ? cards[i].text : '(없음)'}」 ≠ 「${want}」`);
+    });
+  }
+  tc.diagnostic(`[P9] 카드 정방향 ${up} · 역방향 ${rev} · 어긋남 ${bad.length}`);
+  assert.ok(up >= 1 && rev >= 1, `★표본에 정·역이 다 없다(정 ${up} · 역 ${rev})`);
+  assert.deepEqual(bad, [], `★방향 알약이 트레이스와 다르다 ${bad.length}`);
+});
+
+/**
  * ★★P5 — 판정 `0311 §5` 3-b 수락(R2 · R3 · 3b-1 · 3b-3). 값은 **트레이스**(사실)와 **디스크** 글자로 다시 잰다.
  * ⚠️이유 한 줄의 갈래는 **팩 문장의 뜻**으로 가른다(⛔지도 `DAEUN_REASON` 을 안 부른다 — 같은 코드로 같은 답 금지).
  */
@@ -612,11 +642,12 @@ test('P6 ★0311 3-c — 뽑음 넷 = 카드·한 문장 층 넷 다 · 안 뽑�
   const rows = await walk();
   const picked = rows.filter((r) => r.sample.tarot);
   const notPicked = rows.filter((r) => !r.sample.tarot);
-  assert.equal(picked.length, 4, `★뽑음 표본이 ${picked.length}`);
+  /* ★뽑음 넷 → **다섯**(2026-09-28 · `0313 §3` 리포트-3 — 정방향이 낀 뽑음 `hour+gender-mixed` 하나 더 · P9 가 쓴다). */
+  assert.equal(picked.length, 5, `★뽑음 표본이 ${picked.length}`);
   assert.equal(notPicked.length, 1, `★안 뽑음 표본이 ${notPicked.length}`);
-  /* 뽑음 넷이 시각 × 성별 네 조합을 **다** 덮는다. */
+  /* 뽑음이 시각 × 성별 네 조합을 **다** 덮는다(다섯째는 hour+gender 조합의 다른 뽑음이다). */
   const combos = new Set(picked.map((r) => `${r.trace.input.birthTime !== null}|${r.trace.input.gender !== null}`));
-  assert.equal(combos.size, 4, '★뽑음 넷이 네 조합을 다 안 덮는다');
+  assert.equal(combos.size, 4, '★뽑음이 네 조합을 다 안 덮는다');
   for (const r of rows) {
     const ids = r.sections.map((s) => s.id);
     const has = ['tarot', 'final'].map((id) => ids.includes(id));

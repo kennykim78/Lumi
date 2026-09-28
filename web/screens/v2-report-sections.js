@@ -415,7 +415,9 @@ function tarotParts(trace, packs) {
   for (const p of trace.tarot.positions) {
     const card = part('span', 'v2-report__card', 'card');
     card.appendChild(node('span', 'v2-report__card-name', packText(packs.tarot, cardNameKey(p.card.id))));
+    /* ★★정방향도 알약으로 적는다(2026-09-28 · `0313 §3` 리포트-3 · 오늘 면 T3 와 같은 고침 · 같은 글자 키 둘). */
     if (p.reversed) card.appendChild(node('span', 'v2-report__card-reversed', t('v2steps.reversed')));
+    else card.appendChild(node('span', 'v2-report__card-upright', t('tarot.upright')));
     row.appendChild(card);
   }
   return row;
