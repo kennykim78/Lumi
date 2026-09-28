@@ -157,3 +157,23 @@ test('G7-3 ★★도장 꼬리 — 7h 가 스스로 말하는 조건 넷', () =>
   assert.equal(/^[A-Za-z]+$/.test(I18N.badgeYes), false, '★배지가 영어로 돌아갔다(제4조)');
   assert.equal(/^[A-Za-z]+$/.test(I18N.badgeNo), false, '★배지가 영어로 돌아갔다(제4조)');
 });
+
+/* ── ★★RC16-D 새 글자 하나(2026-09-28 · `0309 §8-3` 감독 결정 · 컴프 `8b` · `incoming/`) ─────────────
+   대조군 둘 다 저장소 **바깥 판**이다: 판정 파일의 낫표 + 라이브 `incoming/RC16-D-today-steps.dc.html` 8b.
+   ⚠️안 보는 것: 그 글자가 걸음 ④ 에 **쓰였는지**(배선은 `web/v2TodayFace.test.js` F5 가 든다) · vi(스텁). */
+test('G8 ★★「오늘과 카드」 — i18n `v2steps.step4Signal` = 판정 0309 §8-3 = 컴프 8b', () => {
+  const order = readFileSync(join(ROOT, '.Lumi_doc/supervisor/0309-order-the-report-must-show-what-it-says.md'), 'utf8');
+  const row = order.split('\n').filter((l) => l.includes('걸음 ④ 반응 카드 위 줄 라벨 ='));
+  assert.equal(row.length, 1, `판정 0309 에서 걸음 ④ 라벨 줄이 ${row.length} 개`);
+  const decided = (row[0].match(/라벨 = \*\*「([^」]+)」\*\*/) || [])[1];
+  assert.ok(decided, '판정 0309 §8-3 에서 글자를 못 집었다');
+  const inc = readFileSync(join(ROOT, '_comp-import', 'incoming', 'RC16-D-today-steps.dc.html'), 'utf8');
+  const at = inc.indexOf('<div id="8b"');
+  const end = inc.indexOf('<!-- 8c -->', at);
+  assert.ok(at > 0 && end > at, '★incoming 에 8b 가 없다');
+  const eightB = inc.slice(at, end);
+  assert.ok(eightB.includes('>' + decided + '<'), `★컴프 8b 에 「${decided}」 칸이 없다`);
+  assert.equal(I18N.step4Signal, decided, '★i18n `v2steps.step4Signal` 이 감독 결정 글자와 다르다');
+  const vi = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')).v2steps;
+  assert.ok(typeof vi.step4Signal === 'string' && vi.step4Signal.startsWith('[VI-TODO]'), '★vi 패리티(스텁)가 없다');
+});
