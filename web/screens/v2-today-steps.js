@@ -106,9 +106,10 @@ export function stepNameText(n) {
  */
 export function instrumentNameText(instrument) {
   const key = INSTRUMENT_NAME_KEY[instrument];
-  const v = key ? t(key) : undefined;
-  if (typeof v !== 'string' || !v || v === key) throw new Error(`v2-today-steps: unknown instrument name '${instrument}'`);
-  return v;
+  /* ⛔모르는 **도구**면 던진다. 사전이 비어 키가 되돌아오는 것(`t()` 최후 폴백 · 최소 DOM 판 `0278-walk`)은
+     화면의 다른 `t()` 와 같이 둔다 — 첫 판은 그것까지 던져 i18n 없는 흐름 걷기(W2·W3)를 멈췄다. */
+  if (!key) throw new Error(`v2-today-steps: unknown instrument name '${instrument}'`);
+  return t(key);
 }
 /* ⛔키를 문자열 틀로 조립하지 않는다 — contract 의 정적 사용처 스캔이 못 본다(`unused` 로 뜬다 · ACTION_LABEL_KEY 와 같은 꼴). */
 const INSTRUMENT_NAME_KEY = Object.freeze({
