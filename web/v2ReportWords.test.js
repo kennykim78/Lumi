@@ -84,15 +84,29 @@ function headTable() {
 /** 층 슬롯 → i18n 키 끝(`r_input` → `input`). */
 const layerKey = (slot) => slot.replace(/^r_/, '');
 
-test('W1 ★★리포트 팩 13문장 == 판정 0309 §2-3 「바꿀 글자」(판정 파일에서 읽는다)', () => {
+/**
+ * ★뒤 판정 `0313 §4` 가 다시 간 리포트 줄 — `{key: 새 글자}`(사슬 끝 · 2026-09-28).
+ * 제 눈: 「| `report.」 로 시작하는 줄의 첫 백틱 칸 = 키 · 넷째 칸(「새 글자」) = 글자.
+ */
+const ORDER_0313 = read(`${SUP}/${readdirSync(join(ROOT, SUP)).find((f) => f.startsWith('0313-order-'))}`);
+const LATER = Object.fromEntries(ORDER_0313.split('\n').filter((l) => l.startsWith('| `report.'))
+  .map((l) => { const c = l.split('|').slice(1, -1).map((x) => x.trim()); return [c[0].split('`')[1], bare(c[2])]; }));
+
+test('W1 ★★리포트 팩 13문장 == 판정 0309 §2-3 「바꿀 글자」 · 뒤 판정이 다시 간 줄은 사슬 끝과 대조', () => {
   const rows = swapTable();
   assert.equal(rows.length, 13, `★바꿈표가 ${rows.length} 행 — 13 이어야 한다`);
+  /* ★`0313 §4` 가 `report.r_precision.gender` 하나를 다시 갈았다(리포트-1 · 거짓 「두 경우」 → 「한 줄뿐」). */
+  assert.deepEqual(Object.keys(LATER), ['report.r_precision.gender'], '★0313 이 다시 간 리포트 줄이 그 하나가 아니다');
   const bad = [];
+  let later = 0;
   for (const r of rows) {
     assert.ok(r.key in REPORT, `★리포트 팩에 없는 키 — ${r.key}`);
     assert.notEqual(r.now, r.next, `★표가 같은 글자를 적었다 — ${r.key}`);
-    if (REPORT[r.key] !== r.next) bad.push(`${r.key}: 팩 「${REPORT[r.key]}」 ≠ 표 「${r.next}」`);
+    const want = r.key in LATER ? LATER[r.key] : r.next;
+    if (r.key in LATER) { later += 1; assert.notEqual(want, r.next, `★0313 글자가 0309 와 같다 — ${r.key}`); }
+    if (REPORT[r.key] !== want) bad.push(`${r.key}: 팩 「${REPORT[r.key]}」 ≠ 표 「${want}」`);
   }
+  assert.equal(later, 1, '★사슬 끝 대조가 한 줄이 아니다');
   assert.deepEqual(bad, [], `★팩이 표와 다르다 ${bad.length}/13`);
 });
 

@@ -82,11 +82,18 @@ test('Z3 ★★항등 **405 = 405 + 0** · 걸음 예산 **219** 는 지금 장�
      (`{attract}` 첫 갈래) ⇒ 항등에서 **한 번만** 센다(안 빼면 합이 1 크다 · 그 1 이 미아가 된다). */
   /* ★★**266 → 253**(2026-09-28 · `0309 §2-3`) — 새 표 꼴(`키 · 지금 · 바꿀 글자`)로 리포트 **13** 자리가
      더 갈렸다. 항등은 아래 줄이 그대로 문다(키 표 줄 수가 같이 늘어야 닫힌다). */
-  assert.equal(R.same, 253, `★그 밖 바이트 동일이 253 이 아니다 — ${R.same}`);
+  /* ★★**253 → 247**(2026-09-28 · `0313 §4`) — 키 표가 10 줄을 더 갈았다(step 9 · report 1). 그중 셋은
+     앞 표가 이미 간 자리다(`step.invite-instrument.8`·`step.q_pend-q_crystal-q_almanac.3` ← `0301` ·
+     `report.r_precision.gender` ← `0303`·`0309`) ⇒ 걸음 쪽에서 새로 빠지는 자리 **7**.
+     ★그리고 옛 253 은 **줄**로 뺐다 — `report.r_precision.gender` 를 두 번(0303·0309) 빼서 1 작았고,
+     항등도 줄로 더해 그 1 이 상쇄돼 **초록이었다**(`0313` 이 걸음 쪽에 겹침을 만들자 407 ≠ 405 로 드러났다).
+     ⇒ 빼기·항등을 **자리(파일·키)** 로 고쳤다: 253 −7 +1 = **247**. 겹침(줄 − 자리) = **4**(gender 2 · 걸음 2). */
+  assert.equal(R.same, 247, `★그 밖 바이트 동일이 247 이 아니다 — ${R.same}`);
+  assert.equal(R.keyAmended.length - R.keyPlaces, 4, `★키 표 사슬 겹침(같은 자리 두 번 이상 갈음)이 4 가 아니다 — ${R.keyAmended.length - R.keyPlaces}`);
   assert.ok(R.keyAmended.length > 0, '★키 표로 갈린 자리가 0 — 그러면 아래 항등이 옛 꼴로 돌아간 것이다');
   assert.ok(R.handAmended.length > 0, '★손 팩으로 내려간 정정이 0 — 그 통이 공허하다');
   assert.equal(R.seatedAmended, 1, `★앉은 자리 가운데 키 표가 덮은 것이 1 이 아니다 — ${R.seatedAmended}`);
-  assert.equal(R.same + (R.seated.length - R.seatedAmended) + R.keyAmended.length, R.keys,
+  assert.equal(R.same + (R.seated.length - R.seatedAmended) + R.keyPlaces, R.keys,
     '★바이트 동일 + 앉은 것(겹친 것 빼고) + 키 표로 갈린 것이 키와 안 닫힌다');
   /* ★**손 팩 줄은 디스크가 답이다** — 이 뼈대가 안 쓰니 **표 글자와 같은지**를 여기서 문다
      (상수 ⑩ — 잠그려는 것 **밖**의 글자, 즉 발주 표와 디스크를 맞댄다). */

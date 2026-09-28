@@ -58,7 +58,21 @@ export const AMEND_ORDERS = Object.freeze(['0295', '0297']);
  *
  * ★키로 적으면 번호·슬롯 짝을 댈 일이 없다 — **키가 곧 자리**다(장이 갈래를 내려도 안 밀린다).
  */
-export const KEY_AMEND_ORDERS = Object.freeze(['0301', '0303', '0309']);
+export const KEY_AMEND_ORDERS = Object.freeze(['0301', '0303', '0309', '0313']);
+
+/**
+ * ★★**키 표 안의 팩 밖 줄**(2026-09-28 · `0313 §4`) — 그 표는 팩 키 9 에 **팩이 아닌 줄 둘**을 같이 적었다:
+ *   `v2steps.crystalFrame`(i18n 틀 · 층 슬롯) · 「도구 이름 넷」(09장 154행 글자 · i18n).
+ *   ⇒ 이 자는 **팩만** 덮는다. 팩 밖 줄은 **이름으로 적고 개수를 센다**(⛔조용한 건너뜀 0 · 상위 조항 5):
+ *   ⛔목록에 없는 팩 밖 줄은 `routeKeyAmend` 가 「팩에 없는 키」로 던진다 · 목록에 있는데 표에 없으면 던진다(썩은 예외 0).
+ *   `head` = 키 칸의 첫 백틱 토막(없으면 칸 글자 전체)의 **앞머리**다.
+ */
+export const KEY_AMEND_NOT_PACK = Object.freeze({
+  '0313': Object.freeze([
+    Object.freeze({ head: 'v2steps.crystalFrame', why: 'i18n 틀(층 슬롯 {layer}) — 팩 아님 · web 이 LAYER_KEY 로 채운다' }),
+    Object.freeze({ head: '도구 이름 넷', why: '09장 154행 글자 — 팩 아님 · i18n 키' }),
+  ]),
+});
 
 /**
  * ★★**키 표는 이제 `step.json` 밖으로도 간다**(2026-09-26 · `0303 §3`) — 그 표에는
@@ -168,18 +182,23 @@ export function amendRows(orders = AMEND_ORDERS, table = material(400, CHAPTER09
  * 뒤 발주의 **키 표** — 머리가 `키 · 새 글자`(`0301 §3`).
  * ⛔절 제목을 안 믿는다 — **표 머리**를 본다.
  */
-export function keyAmendTables(md) {
+export function keyAmendTables(md, skip = null) {
   const out = [];
   for (const t of tablesOf(md).tables) {
     if (strip(t.header[0]) !== '키') continue;
     /* ★★**세 번째 표 꼴 — 「키 · 지금 · 바꿀 글자」**(2026-09-28 · `0309 §2-2-3`).
        옛 글자를 **같이** 적은 표다 ⇒ 덮기 전에 팩 값이 그 「지금」 칸과 **같아야** 한다(`was`).
        ⛔다르면 `applyKeyAmend` 가 던진다 — 표를 쓴 뒤 팩이 움직였으면 그 사실을 조용히 덮지 않는다. */
-    const withWas = strip(t.header[1]) === '지금' && /^바꿀/.test(strip(t.header[2] || ''));
+    /* ★`0313 §4` 는 셋째 칸 머리를 「새 글자」로 적었다(`0309` 는 「바꿀 글자」) — 둘 다 같은 꼴이다. */
+    const withWas = strip(t.header[1]) === '지금' && /^(바꿀|새)/.test(strip(t.header[2] || ''));
     if (!withWas && !/^새/.test(strip(t.header[1]))) continue;
     const rows = [];
     for (const r of t.rows.slice(2)) {
-      const key = strip(r.cells[0]);
+      /* ★키 칸에 **주석이 붙는다**(`0313`: 「`step.invite-instrument.4`(만세력 ① 초대)」) — 첫 백틱 토막이 키다.
+         백틱이 없으면 옛 꼴(칸 전체가 키). ⛔괄호를 정규식으로 깎지 않는다(주석 꼴이 바뀌면 조용히 틀린다). */
+      const tick = /^\s*\*{0,2}`([^`]+)`/.exec(String(r.cells[0]));
+      const key = tick ? tick[1].trim() : strip(r.cells[0]);
+      if (skip && skip(key, r)) continue;
       const text = plain(r.cells[withWas ? 2 : 1]);
       /* 키에는 **대문자가 섞인다**(`step.precisionNote-fillLater.2`) — 꼴만 보고 뜻은 안 본다. */
       if (!/^[a-z][A-Za-z0-9_.-]*$/.test(key)) die(`팩 키 꼴이 아니다 — 「${key}」(줄 ${r.line})`);
@@ -243,8 +262,14 @@ export function diskHandoff(files, { dir = DIR, taken = keyAmendedKeys(), skip =
 export function keyAmendRows(orders = KEY_AMEND_ORDERS) {
   const out = [];
   for (const seq of orders) {
-    const tables = keyAmendTables(readFileSync(orderPath(seq), 'utf8'));
+    const notPack = KEY_AMEND_NOT_PACK[seq] || [];
+    const hit = new Map(notPack.map((x) => [x.head, 0]));
+    const skip = notPack.length
+      ? (key) => { const x = notPack.find((n) => key.startsWith(n.head)); if (!x) return false; hit.set(x.head, hit.get(x.head) + 1); return true; }
+      : null;
+    const tables = keyAmendTables(readFileSync(orderPath(seq), 'utf8'), skip);
     if (!tables.length) die(`발주 ${seq} 에서 키 표(\`키 · 새 글자\`)를 못 찾았다`);
+    for (const [head, n] of hit) if (n !== 1) die(`★팩 밖 줄 「${head}」 이 발주 ${seq} 표에 ${n} 번 있다(1 이어야 한다 · 썩은 예외 또는 겹침)`);
     const rows = tables.flatMap((t) => t.rows);
     const seen = new Set();
     for (const r of rows) {

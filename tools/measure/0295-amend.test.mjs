@@ -16,6 +16,7 @@ import { buildPatched as build0242 } from './0242-pack-patch.mjs';
 import {
   buildAmended, amendRows, amendTables, applyAmend, AMEND_ORDERS, DIR,
   routeKeyAmend, pickQuote, diskHandoff, keyAmendTables, applyKeyAmend,
+  keyAmendRows, KEY_AMEND_NOT_PACK,
 } from './0295-pack-amend.mjs';
 import { orderPath, stepKeys } from './0238-order-copy.mjs';
 import { material } from './0234-step-material.mjs';
@@ -192,4 +193,25 @@ test('A11 — ★「지금」 칸 표: 읽고 · 팩 값이 「지금」과 다�
   assert.ok(eye.length > 0, '★제 눈 대조군이 비었다');
   assert.deepEqual(real.rows.map((r) => r.key), eye, '★파서가 읽은 키가 줄 목록과 다르다');
   assert.ok(real.rows.every((r) => r.was && r.was !== r.text), '★「지금」 칸을 못 들었거나 새 글자와 같다');
+});
+
+test('A12 — ★`0313 §4` 표: 머리 「새 글자」 · 키 칸 주석 · 팩 밖 줄은 이름으로 세고 넘긴다(뮤테이션)', () => {
+  const md0313 = readFileSync(orderPath('0313'), 'utf8');
+  /* 제 눈 — §4 표의 줄 가운데 **백틱으로 시작하고 `step.`/`report.` 로 시작하는** 키(파서 수입 0). */
+  const eye = md0313.split('\n').filter((l) => /^\| `(step|report)\./.test(l)).map((l) => l.split('`')[1]);
+  assert.equal(eye.length, 10, `★제 눈 대조군 ${eye.length}(팩 키 9 + 리포트 1 이어야 한다)`);
+  const rows = keyAmendRows(['0313']);
+  assert.deepEqual(rows.map((r) => r.key), eye, '★파서가 읽은 팩 키가 줄 목록과 다르다');
+  assert.ok(rows.every((r) => r.was && r.was !== r.text), '★「지금」 칸을 못 들었거나 새 글자와 같다');
+  /* ★팩 밖 줄 둘 — 이름으로 적혀 있다(⛔조용한 건너뜀 0). */
+  assert.deepEqual(KEY_AMEND_NOT_PACK['0313'].map((x) => x.head), ['v2steps.crystalFrame', '도구 이름 넷']);
+  /* 뮤테이션 ① — 셋째 칸 머리가 「새…」·「바꿀…」이 아니면 안 집힌다. */
+  const tiny = ['| 키 | 지금 | 새 글자 |', '|---|---|---|', '| `k.a`(주석) | 옛 | **새** |', ''].join('\n');
+  const [t] = keyAmendTables(tiny);
+  assert.deepEqual(t.rows.map((r) => [r.key, r.was, r.text]), [['k.a', '옛', '새']], '★주석 붙은 키 칸을 못 읽었다');
+  assert.equal(keyAmendTables(tiny.replace('새 글자', '비고')).length, 0);
+  /* 뮤테이션 ② — 팩 밖 줄을 건너뛰지 않으면 키 꼴 검사에서 던진다(목록이 실제로 일한다). */
+  const withForeign = ['| 키 | 지금 | 새 글자 |', '|---|---|---|', '| 도구 이름 넷(조각) | — | 가 |', ''].join('\n');
+  assert.throws(() => keyAmendTables(withForeign), /팩 키 꼴이 아니다/);
+  assert.equal(keyAmendTables(withForeign, (k) => k.startsWith('도구 이름 넷'))[0].rows.length, 0);
 });

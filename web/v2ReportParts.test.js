@@ -69,7 +69,9 @@ export const SAMPLES = Object.freeze([
 ]);
 
 /** 방아쇠 다섯 — 판정 `0309 §3-3` 수락 ① 의 낫표 그대로. */
-const TRIGGERS = Object.freeze(['아래', '네 기둥', '세 기둥', '두 경우', '비워']);
+/* ★`한 줄`(2026-09-28 · `0313 §4` 리포트-1): 새 `report.r_precision.gender` 「…달라지는 곳은 10년 운 한 줄뿐이에요.」 가
+   가리키는 부품 = 시기별 운 층의 **대운 줄 하나**. 옛 「두 경우」(대운 줄 2 — 없는 부품 · KNOWN_FALSE 로 묶였던 거짓)를 갈음한다. */
+const TRIGGERS = Object.freeze(['아래', '네 기둥', '세 기둥', '두 경우', '비워', '한 줄']);
 
 /** 그 표본이 화면에 낼 트레이스(사실) — ⛔화면 함수가 아니라 엔진이 짓는다. */
 function traceOf(s) {
@@ -218,6 +220,10 @@ function requirements(tpl, sectionId, byId, lineIndex) {
     if (!(tpl.includes('10년 운') || tpl.includes('대운'))) throw new Error(`「두 경우」가 무엇의 두 경우인지 못 읽었다 — '${tpl}'`);
     out.push({ need: '두 경우 = 시기별 운 층 대운 줄 2', ok: partsIn('flow', (n) => n.part === 'flow-row' && n.flow === 'daeun').length === 2 });
   }
+  if (tpl.includes('한 줄')) {
+    if (!(tpl.includes('10년 운') || tpl.includes('대운'))) throw new Error(`「한 줄」이 무엇의 한 줄인지 못 읽었다 — '${tpl}'`);
+    out.push({ need: '한 줄 = 시기별 운 층 대운 줄 1', ok: partsIn('flow', (n) => n.part === 'flow-row' && n.flow === 'daeun').length === 1 });
+  }
   return out;
 }
 
@@ -308,23 +314,12 @@ test('P1 ★★가리키는 문장 ↔ 부품 — 방아쇠 문장마다 그 층
     shown += sShown; triggered += sTrig;
     table.push(`${r.sample.id.padEnd(16)} 선 줄 ${sShown} · 방아쇠 줄 ${sTrig} · 우는 줄 ${sCry}`);
   }
-  /* ⚠️★**알려진 거짓 문장 1 키 · 감독 판정 대기**(0311 §11 이 낳았다 · 세고 적는다 · 규칙 5):
-     팩 `report.r_precision.gender` 는 「…두 경우를 다 적었어요」인데 §11-1 판정 B 로 대운 줄은 **한 줄**이 됐다 ⇒
-     이 문장이 가리키는 부품(대운 줄 2)이 **없다** — 잠금이 옳게 운다. 팩 글자는 이 트랙 몫이 아니다(0311 §11-2 은 i18n 넷만).
-     ⇒ 예외는 **그 키 × 그 요구 × 성별 모름 표본 전부**로만 좁히고 수를 단언한다.
-     ★팩에서 「두 경우」가 빠지면 이 예외는 **스스로 빨개진다**(죽은 예외로 남지 않는다 — 그때 이 블록을 지운다). */
-  const KNOWN_FALSE = Object.freeze([{ key: 'report.r_precision.gender', need: '두 경우 = 시기별 운 층 대운 줄 2' }]);
-  for (const k of KNOWN_FALSE) assert.ok(PACK[k.key].includes('두 경우'), `★${k.key} 에서 「두 경우」가 빠졌다 — 예외 KNOWN_FALSE 를 지워라`);
-  /* 정확히 그 한 요구만 운 줄 — 다른 요구가 같이 울면(`need / need`) 예외가 아니다. */
-  const isKnown = (c) => KNOWN_FALSE.some((k) => c.endsWith(` · ${k.key} · ${k.need}`) && c.split(' · ').length === 3);
-  const known = crying.filter(isKnown);
-  const genderNull = rows.filter((r) => r.trace.input.gender === null).map((r) => r.sample.id);
-  assert.deepEqual(known.map((c) => c.split(' · ')[0]), genderNull, '★알려진 거짓 문장이 성별 모름 표본 전부에서만 울어야 한다');
-  crying = crying.filter((c) => !isKnown(c));
+  /* ★예외 0(2026-09-28 · `0313 §3` 리포트-1 — KNOWN_FALSE 를 풀었다): 옛 `report.r_precision.gender`
+     「…두 경우를 다 적었어요」는 없는 부품(대운 줄 2)을 가리켰고 1 키 예외로 묶여 **거짓을 초록으로 가렸다**.
+     새 글자는 「10년 운 한 줄」 = 대운 줄 1 을 가리키고 그 부품은 선다 ⇒ 예외 없이 다른 문장과 같은 잣대. */
   const cryKeys = new Set(crying.map((c) => c.split(' · ')[1]));
-  tc.diagnostic(`[P1] 표본 ${rows.length} · 선 줄 ${shown} · 방아쇠 줄 ${triggered} · 우는 줄 ${crying.length} · 우는 팩 키 ${cryKeys.size} · 알려진 거짓(예외 · 감독 대기) ${known.length} 줄 / ${KNOWN_FALSE.length} 키`);
+  tc.diagnostic(`[P1] 표본 ${rows.length} · 선 줄 ${shown} · 방아쇠 줄 ${triggered} · 우는 줄 ${crying.length} · 우는 팩 키 ${cryKeys.size} · 예외 0`);
   for (const l of table) tc.diagnostic(`[P1]   ${l}`);
-  for (const c of known) tc.diagnostic(`[P1]   예외(알려진 거짓): ${c}`);
   for (const c of crying) tc.diagnostic(`[P1]   우는 줄: ${c}`);
   /* ★양성 대조 — 이 네 표본이 방아쇠 문장 다섯 키를 **실제로 세운다**(0 이면 이 잠금은 공허하다). */
   const mustTrigger = ['report.r_calendar.1', 'report.r_calendar.2', 'report.r_natal.1',

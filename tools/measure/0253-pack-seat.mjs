@@ -279,13 +279,20 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
      **통째로** 「바이트 동일」에 더했다. 키 표가 리포트·타로로 나간 지금 그건 **거짓 수**다
      (움직인 자리를 안 움직였다고 세운다) ⇒ **갈린 자리를 뺀다**(⛔뺀 수를 조용히 두지 않는다 —
      아래 항등 `same + 앉은 것 + 키 표로 갈린 것 = 키` 가 한쪽만 움직이면 운다). */
-  const amendedOther = keyAmended.filter((a) => a.file !== 'step.json').length;
+  /* ★★**줄 ≠ 자리**(2026-09-28 · `0313 §4`) — 키 표 사슬이 **같은 키를 두 번** 갈 수 있다
+     (`0313` 이 `0309`·`0301` 이 간 자리 셋을 다시 갈았다: `step.invite-instrument.8` ·
+     `step.q_pend-q_crystal-q_almanac.3` · `report.r_precision.gender`). 앞 판은 **줄 수**로 빼고 더해
+     항등이 407 ≠ 405 로 깨졌다(걸음 쪽 둘이 두 번 세졌다) ⇒ 빼기·항등은 **자리(파일·키)** 로 센다 ·
+     줄 수(`keyAmended.length`)는 사슬 목록으로 그대로 남는다(⛔조용한 덮기 0). */
+  const placeOf = (a) => `${a.file}|${a.key}`;
+  const keyPlaces = new Set(keyAmended.map(placeOf)).size;
+  const amendedOther = new Set(keyAmended.filter((a) => a.file !== 'step.json').map(placeOf)).size;
   const same = carried + otherFiles.reduce((n, f) => n + f.count, 0) - amendedOther;
   /* ★★**앉은 자리도 키 표가 덮는다**(2026-09-26 · `0303 §3`) — `{attract}` 첫 갈래가 그랬다.
      그 한 자리는 `seated` 와 `keyAmended` **양쪽에** 있다 ⇒ 항등에서 **한 번만** 세야 한다
      (⛔안 빼면 합이 키보다 **1** 크고, 그 1 이 어디서 왔는지 다음 사람이 못 찾는다). */
-  const seatedAmended = keyAmended.filter((a) => a.file === 'step.json'
-    && seated.some((s) => s.key === a.key)).length;
+  const seatedAmended = new Set(keyAmended.filter((a) => a.file === 'step.json'
+    && seated.some((s) => s.key === a.key)).map(placeOf)).size;
   const aAfter = seated.filter((s) => !hasPredicate(sentences(s.text)[0]));
 
   files.push({
@@ -300,9 +307,9 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
       + `걷은 키 **${removed.length}** · 앉은 키 **${seated.length}** · ⛔그 밖의 **${same}** 자리는 **값이 바이트 동일**하고 `
       + `그중 **${renamed.length}** 은 같은 행 뒤 자리라 **이름이 한 칸 당겨졌습니다**.\n`
       + `- 예산(써야 하는 것) = 키 − ⓐ58 = **${keys - 58}** · 걸음 예산 **${newKeys.length}**\n`
-      + `- ★★**뒤 발주가 앞 발주를 대체한 자리 ${base.places + keyAmended.length}** · `
+      + `- ★★**뒤 발주가 앞 발주를 대체한 자리 ${base.places + keyPlaces}** · `
       + `번호 표 사슬 **${base.amended.length}** 줄 + 키 표 **${keyAmended.length}** 줄`
-      + '(⛔조용한 덮기 0 · ⛔가운데를 안 건너뛴다 · `0295 §1` · `0297 §1` · `0301 §3` · `0303 §3` · `0309 §2-3`):\n'
+      + '(⛔조용한 덮기 0 · ⛔가운데를 안 건너뛴다 · `0295 §1` · `0297 §1` · `0301 §3` · `0303 §3` · `0309 §2-3` · `0313 §4`):\n'
       /* ⛔**중첩 템플릿 금지** — `tools/strip-strings.mjs` 가 `${…}` 안의 백틱에서 **터진다**
          (2026-09-23 실측 · `qa` 의 `stripComments` 가 「템플릿이 안 닫힌다」로 울었다). */
       + amendLines(base.amended).map((l) => `  - ${l}\n`).join('')
@@ -319,7 +326,7 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
   });
   return {
     files, keys, filled, empty, stage, before, step, removed, seated, renamed, same, carried, aAfter,
-    amended: base.amended, places: base.places, keyAmended, handAmended, seatedAmended,
+    amended: base.amended, places: base.places, keyAmended, keyPlaces, handAmended, seatedAmended,
     stepBudget: newKeys.length, oldKeys, newKeys, plan,
   };
 }
