@@ -291,7 +291,7 @@ export const SEE_TIMINGS = [];
  * @returns {string[]} 찍은 줄(테스트가 「있음」을 볼 수 있게 반환도 한다)
  */
 export function reportSeeTimings(log = console.log) {
-  if (!SEE_TIMINGS.length) return [];
+  if (!SEE_TIMINGS.length && !BOOT_TIMINGS.length) return [];
   const ok = SEE_TIMINGS.filter((s) => s.ok);
   const bad = SEE_TIMINGS.filter((s) => !s.ok);
   /* ⚠️★예산은 **호출부마다 다르다**(기본 2500 · 합류 대기는 더 길다) —
@@ -310,6 +310,13 @@ export function reportSeeTimings(log = console.log) {
     for (const s of bad) out.push(`     · "${s.text}" ${s.ms}ms / 예산 ${s.budget}ms`);
     out.push('     ⇒ ★「기다림이 모자랐나」와 「화면이 없나」는 이 수로 갈린다 — 예산을 다 썼으면 앞쪽을 의심해라.');
   }
+  /* ★부팅(예산 밖)도 같이 찍는다 — 뺀 구간을 안 보이게 두면 「예산이 줄었다」가 아니라 「눈을 가렸다」가 된다. */
+  if (BOOT_TIMINGS.length) {
+    const bw = BOOT_TIMINGS.reduce((m, b) => (b.ms > m.ms ? b : m));
+    const noIdle = BOOT_TIMINGS.filter((b) => !b.idle).length;
+    out.push(`  부팅(예산 밖 · 상한 ${BOOT_CEIL_MS}ms) ${BOOT_TIMINGS.length}회 — 최장 ${bw.ms}ms ← ${bw.where}`
+      + ` · networkidle 못 닿음 ${noIdle}`);
+  }
   for (const l of out) log(l);
   return out;
 }
@@ -326,6 +333,32 @@ async function sees(page, text, ms = 2500) {
     return false;
   }
 }
+/**
+ * ★★**부팅은 예산 밖이다**(2026-09-28 · 판정 `0313 §5 1` — 대기 예산을 부하에서 뗀다).
+ *   재 본 것(`_workspace/0313/rw2-probe*.txt` · 고치기 전): join.html 을 domcontentloaded 로 연 뒤
+ *   「모임에 합류하기」가 보이기까지 — 부하 0 은 최대 557ms, 바쁜 루프 워커 8 × 병렬 4 프로세스에서는
+ *   최대 **3,509ms**(24판 중 1판이 예산 2,500 을 넘겼다 = `0312` r2 RW2 의 2,517ms 와 같은 꼴).
+ *   ★같은 24판에서 **networkidle 뒤 남은 대기는 24/24 가 0ms** — 늘어난 시간은 전부 앱 부팅
+ *   (모듈 평가 + 같은 프로세스 목 서버의 팩 fetch)이었고, 화면 자체가 늦게 그려진 판은 없다.
+ *   ⇒ 부팅(환경)을 **먼저 끝까지 기다리고**(상한 `BOOT_CEIL_MS` · 넘으면 판정하지 않고 적기만 한다)
+ *     그 뒤에 `sees()` 의 예산을 연다. ⛔예산 값(2500/5000/6000…)은 **그대로다** — 넓힌 것이 아니라
+ *     예산이 재는 구간에서 부팅을 뺐다. 부팅 시간은 `BOOT_TIMINGS` 에 남겨 `reportSeeTimings` 가 같이 찍는다.
+ *   ⚠️**자리는 하나만** — 게스트 판의 join.html 진입(`0312` r2 RW2 가 빨개진 그 자리). 호스트 진입(예산 6000)과
+ *     교차 게스트(예산 5000)는 흔들린 적이 없어 안 걸었다(RW5 의 `0310` 흔들림은 「방 만들기」 클릭 자리 · 다른 부류).
+ *   ⚠️★**못 고친 것**(같은 부하 · `_workspace/0313/rw-load-{head,after}-*.txt` · 바쁜 워커 8 + 시험 4 동시):
+ *     HEAD RW2 빨강 2/4(진입 2,627·2,902ms) → 뒤 1/4(부팅 뒤에도 2,635ms — 극부하에서 networkidle 이
+ *     모듈 사슬 사이 500ms 틈에 먼저 서는 것으로 본다 · 미확인). ⇒ 흔들림 **0 이 아니다** — 스위트 안 수는 게이트 두 회차가 센다.
+ */
+export const BOOT_CEIL_MS = 20000;
+/** @type {{where:string, ms:number, idle:boolean}[]} */
+export const BOOT_TIMINGS = [];
+async function boot(page, where) {
+  const t0 = Date.now();
+  let idle = true;
+  try { await page.waitForLoadState('networkidle', { timeout: BOOT_CEIL_MS }); } catch { idle = false; }
+  BOOT_TIMINGS.push({ where, ms: Date.now() - t0, idle });
+}
+
 /**
  * ★**멈춘 자리에서 화면을 찍는다** — 「안이어짐」을 셀레터 실수와 가르려면 **그때 무엇이 떠 있었나**가 필요하다.
  * ⚠️ 이 회차에 하네스 셀렉터가 **세 번** 틀렸고 그때마다 제품 결함처럼 보였다.
@@ -401,6 +434,7 @@ async function walk(browser, round, opt = {}) {
      *   코드 수동 입력 폼이 떴다 — 그래서 코드 방식 두 판이 「합류」에서 조용히 어긋났다.
      *   **하네스의 결함이었다.** 두 형태가 다르다는 사실 자체가 이 회차의 관측 하나다. */
     await page.goto(`${base()}/public/join.html?room=${room.roomId}`, { waitUntil: 'domcontentloaded' });
+    await boot(page, '게스트 join.html');
     if (!(await sees(page, '모임에 합류하기'))) {
       stop('진입', '화면없음', '합류 폼이 안 뜬다');
       return { ...round, done, stopAt, stopKind, stopWhy, errors, at: await snap(page) };
