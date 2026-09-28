@@ -6,10 +6,10 @@
  *
  * Usage: node .claude/skills/lumi-qa/golden-lint.selftest.mjs
  */
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { runGoldenLint, l8Scan } from "./golden-lint.mjs";
+import { runGoldenLint, l8Scan, v2ReportLines } from "./golden-lint.mjs";
 
 const dir = mkdtempSync(join(tmpdir(), "golden-selftest-"));
 const put = (f, o) => writeFileSync(join(dir, f), JSON.stringify(o, null, 2), "utf8");
@@ -146,7 +146,31 @@ writeFileSync(i18nPath, JSON.stringify({
   personDetailState: { needBirthForSignal: "생년월일을 더하면 오늘 신호를 볼 수 있어요" },
 }, null, 2), "utf8");
 
+// ── `_v2` 판단 칸 팩(0315 §12-1) — 셀 규칙만 · 풀 규칙 미적용 ─────────────────
+//   v2cell.3 = 「잊지 마세요」(L1 forbid 양성) · v2cell.6 = 「맞았나요?」(L8 양성)
+//   v2cell.1~6 은 전부 「오늘」로 시작 — 풀 규칙(L2 시작어)을 걸었다면 100% 로 울 자리(음성 대조).
+const V2_FIX = {
+  "v2cell.1": "오늘은 말이 먼저 나가요.",
+  "v2cell.2": "오늘은 손이 먼저 가요.",
+  "v2cell.3": "오늘은 나를 챙기는 것도 잊지 마세요.",
+  "v2cell.4": "오늘은 느리게 가도 돼요.",
+  "v2cell.5": "오늘은 한 가지만 골라 봐요.",
+  "v2cell.6": "오늘 이 말, 맞았나요?",
+};
+mkdirSync(join(dir, "_v2"));
+writeFileSync(join(dir, "_v2", "v2fix.json"), JSON.stringify(V2_FIX, null, 2), "utf8");
+// 대조군: 같은 여섯을 **풀**(배열)로 두면 L2 가 운다 — 위 음성 단언이 공허하지 않다는 증거.
+put("v2aspool.json", { pool: Object.values(V2_FIX) });
+
 const res = runGoldenLint({ dir, locale: "fixture", i18n: i18nPath });
+const v2Rows = Object.values(res.findings).flat().filter((f) => f.where.includes("/_v2/"));
+// 값이 문자열이 아닌 `_v2` 칸 → **던져야** 한다(모르면 터진다).
+const badDir = mkdtempSync(join(tmpdir(), "golden-selftest-v2bad-"));
+mkdirSync(join(badDir, "_v2"));
+writeFileSync(join(badDir, "_v2", "nested.json"), JSON.stringify({ "a.b": { c: "오늘은 쉬어요." } }, null, 2), "utf8");
+let v2Throws = false;
+try { runGoldenLint({ dir: badDir, locale: "fixture", i18n: false }); } catch (e) { v2Throws = /문자열이 아니다/.test(e.message); }
+rmSync(badDir, { recursive: true, force: true });
 const ids = (k) => res.findings[k].map((f) => `${f.sev} ${f.where} ${f.why || f.text}`);
 const L7 = res.findings.L7;
 const hit = (keyFrag, id) => L7.some((f) => f.where.includes(keyFrag) && (!id || f.id === id));
@@ -236,6 +260,17 @@ const expect = [
   ["L8− 빈도 어휘 '자주 공명한 엔진'", l8Scan("자주 공명한 엔진").length === 0],
   ["L8− 서수 어휘 '가장 오래 남은 문장'", l8Scan("가장 오래 남은 문장").length === 0],
   ["L8 전량 WARN-class", res.findings.L8.every((f) => f.sev === "WARN")],
+  // ── `_v2` 판단 칸(0315 §12-1) — 셀 규칙은 울고 · 풀 규칙은 안 걸리고 · 위치는 키 + 실제 줄 ──
+  // 기대 줄은 **픽스처 글자에서 구한다**(⛔줄 번호를 박지 않는다 — 위치 지목은 내용으로).
+  ["_v2 L1 forbid 양성 (키 이름 + 실제 줄)", v2Rows.some((f) => f.sev === "FAIL" && f.id === "forbid"
+    && f.where === `fixture/_v2/v2fix.json:${JSON.stringify(V2_FIX, null, 2).split("\n").findIndex((l) => l.includes('"v2cell.3"')) + 1} v2cell.3`)],
+  ["_v2 L8 양성 (셀마다)", v2Rows.some((f) => f.id === "hit-question" && f.where.endsWith("v2cell.6"))],
+  ["_v2 대조군: 같은 여섯을 풀로 두면 L2 가 운다", res.findings.L2.some((f) => f.where.includes("v2aspool.json"))],
+  ["_v2 풀 규칙 L2~L5 미적용 (「오늘」 6/6 인데 0)", !["L2", "L3", "L4", "L5"].some((k) => res.findings[k].some((f) => f.where.includes("_v2")))],
+  ["_v2 셀 절대수 6 / 6 · 파일 1", res.v2.cells === 6 && res.v2.keys === 6 && res.v2.files === 1],
+  ["_v2 출력에 풀 규칙 미적용 줄", v2ReportLines(res.v2).some((l) => l.includes("풀 규칙 L2~L5 미적용"))],
+  ["_v2 출력에 L7 맹점 두 줄", v2ReportLines(res.v2).filter((l) => l.includes("L7 맹점")).length === 2],
+  ["_v2 문자열 아닌 칸 → 던진다", v2Throws],
 ];
 
 let bad = 0;

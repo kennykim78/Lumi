@@ -13,6 +13,9 @@
  *   L6 태그 셀당 ≤2 · 15종 목록 외 (§11)           — FAIL-class ("= 위반")
  *   L7 제목 층 비유 어휘 (Brand Bible §4 직관성)   — **전부 WARN-class**
  *
+ *   ★`content/<locale>/_v2/` (판단 칸 팩 · 2026-09-29 `0315 §12-1`) — **셀 규칙만**(L1·L6·L8·L7 제목층 키) 건다.
+ *     풀 규칙 L2~L5 는 안 건다(판단 칸 ≠ 회전 풀) — 출력에 그 사실과 셀 절대수를 찍는다.
+ *
  * ── 판정 정책(중요) ─────────────────────────────────────────────────────
  * 기본 실행은 **exit 0**(비차단). 골든 v1.3 은 §5 서두에서 "적용 범위 = 신규·증량 셀부터,
  * 기존 풀의 소급 재집필은 하지 않는다(§13 운영규칙 4-③)" 라고 못박았고, 작업지시서 v7 CW-B 도
@@ -533,6 +536,44 @@ export const l7IsUsed = (toks, key) => {
   return false;
 };
 
+// ---- `_v2` 판단 칸 팩 — 셀 규칙만 (감독 `0315 §12-1` · 2026-09-29) ------------
+// ★`content/<locale>/_v2/*.json` 은 **판단 한 칸 = 문구 한 줄**(09장 §2 「문구 키」 · 결정론 조회)이다 —
+//   같은 자리에서 돌아가며 뽑히는 **풀이 아니다**. ⇒ 풀 규칙(L2~L5)은 잴 대상이 없다
+//   (키 식구를 묶어 풀을 만들면 **묶는 방식**을 잰 수가 나온다 — 0315 모의 221 풀 중 5셀 미만 205).
+//   ⇒ **셀 하나로 판정되는 규칙만** 건다 · 걸지 않는 규칙은 출력에 **이름으로** 적는다(조용한 생략 0).
+// ★채널은 따로 두지 않는다 — `_v2` 위반은 **기존 findings** 에 그대로 들어간다(「_v2 는 빨개도 된다」는 두 번째 기준 0).
+// ★위치는 **실제 파일 줄 + 키 이름**(`ko/_v2/tarot.json:32 tarot.empress.rev.core`) — 모의가 찍은 줄은 파일 줄이 아니었다.
+// ⚠️모르면 터진다: 값이 문자열이 아닌 칸 · 키 줄을 정확히 한 줄로 못 찾는 칸 · JSON 파싱 실패 → 예외.
+export const V2_DIR_NAME = "_v2";
+/** `_v2` 에 거는 셀 규칙(이름은 출력에 그대로 찍힌다). */
+export const V2_CELL_RULES = Object.freeze([
+  `L1 hard ${BLACKLIST_HARD.length}종(셀마다)`,
+  `L1 반복형 ${BLACKLIST_REPEAT.length}종(파일당 합)`,
+  "L6 스키마(오브젝트 셀만 — _v2 는 문자열 칸뿐이라 대상 0)",
+  `L8 공명 ${L8_LEXICON.length}종(셀마다)`,
+  "L7(제목층 키만)",
+]);
+/** `_v2` 에 **안** 거는 풀 규칙. */
+export const V2_POOL_RULES_OFF = Object.freeze(["L2", "L3", "L4", "L5"]);
+
+/** `_v2` 파일 하나 → [{key, value, line}] (실제 파일 줄 · 1-based). 모르면 던진다. */
+export function v2Cells(file, rawText) {
+  let data;
+  try { data = JSON.parse(rawText); } catch (e) { throw new Error(`golden _v2: ${file} JSON 파싱 실패 — ${e.message}`); }
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error(`golden _v2: ${file} 가 평평한 객체가 아니다`);
+  const lines = rawText.split(SPLIT_LINES);
+  const out = [];
+  for (const [key, value] of Object.entries(data)) {
+    if (typeof value !== "string") throw new Error(`golden _v2: ${file} ${key} 값이 문자열이 아니다(${typeof value}) — 판단 칸 한 줄 전제가 깨졌다`);
+    const head = `${JSON.stringify(key)}:`;
+    const at = [];
+    lines.forEach((l, i) => { if (l.trim().startsWith(head)) at.push(i + 1); });
+    if (at.length !== 1) throw new Error(`golden _v2: ${file} ${key} 키 줄이 ${at.length} 개다(정확히 1 이어야 위치를 찍는다)`);
+    out.push({ key, value, line: at[0] });
+  }
+  return out;
+}
+
 // ---- 린트 본체 ----------------------------------------------------------
 const pct = (r) => `${(r * 100).toFixed(0)}%`;
 const clip = (s, n = 44) => (s.length > n ? `${s.slice(0, n)}…` : s);
@@ -543,7 +584,9 @@ export function runGoldenLint({ locale = "ko", only = null, dir: dirOverride = n
   const stats = { files: 0, pools: 0, cells: 0, taggedCells: 0, objectCells: 0, skippedSmallPools: 0 };
   const l7 = { title: 0, caption: 0, other: 0, evidence: 0, contentSlots: 0,
                orphans: [], unclassified: [], evidenceNs: [], i18nFile: null };
-  if (!existsSync(dir)) return { findings, stats, l7, locale, missing: true };
+  // `_v2` 판단 칸 팩 — 셀 규칙만(`0315 §12-1`). skipped = 안 본 사유(출력에 찍는다 · 조용한 0 금지).
+  const v2 = { dir: join(dir, V2_DIR_NAME), files: 0, keys: 0, cells: 0, title: 0, skipped: null, perFile: {} };
+  if (!existsSync(dir)) return { findings, stats, l7, v2: { ...v2, skipped: "content 디렉터리 없음" }, locale, missing: true };
 
   const files = readdirSync(dir)
     .filter((f) => /\.json$/.test(f) && !f.startsWith("_"))
@@ -694,6 +737,50 @@ export function runGoldenLint({ locale = "ko", only = null, dir: dirOverride = n
     }
   }
 
+  // ── `_v2` 판단 칸 — 셀 규칙만 (`0315 §12-1`) ─────────────────────────────
+  //    위 파일 루프는 `readdirSync(dir)` 의 **최상위 .json** 만 본다 ⇒ `_v2/` 디렉터리는 원리적으로 안 들어온다.
+  //    그래서 여기서 **따로 걷는다**(넓힘 전 = 451 셀 무관측).
+  if (only) v2.skipped = `--file=${only} 지정(콘텐츠 팩 한 파일만)`;
+  else if (!existsSync(v2.dir)) {
+    // ★모르면 터진다: ko 정본에는 `_v2` 가 있어야 한다 — 없으면 경로가 틀린 것이지 「위반 0」이 아니다.
+    if (!dirOverride && locale === "ko") throw new Error(`golden _v2: ${v2.dir} 가 없다(ko 정본에는 있어야 한다)`);
+    v2.skipped = `${locale}/${V2_DIR_NAME} 없음`;
+  } else {
+    const v2files = readdirSync(v2.dir).filter((f) => f.endsWith(".json")).sort();
+    if (!v2files.length) throw new Error(`golden _v2: ${v2.dir} 에 .json 이 0 개다`);
+    for (const file of v2files) {
+      const cells = v2Cells(file, readFileSync(join(v2.dir, file), "utf8"));
+      v2.files++;
+      v2.keys += cells.length;
+      let hangul = 0;
+      const rep = new Map(BLACKLIST_REPEAT.map((r) => [r.id, 0]));
+      for (const { key, value, line } of cells) {
+        if (!hasHangul(value)) continue;
+        hangul++;
+        const where = `${locale}/${V2_DIR_NAME}/${file}:${line} ${key}`;
+        for (const r of BLACKLIST_HARD) {
+          const m = value.match(r.re);
+          if (m) findings.L1.push({ sev: "FAIL", where, id: r.id, text: m[0], why: r.why });
+        }
+        for (const r of BLACKLIST_REPEAT) rep.set(r.id, rep.get(r.id) + (value.match(r.re) || []).length);
+        for (const v of l8Scan(value))
+          findings.L8.push({ sev: "WARN", where, id: v.id, text: v.hit, why: v.why });
+        if (l7Layer(key) === "title") {
+          v2.title++;
+          for (const v of l7Scan(key, value))
+            findings.L7.push({ sev: "WARN", where, id: v.id, text: value, why: `${v.why} ⟨"${v.hit}"⟩ · _v2 제목층 키` });
+        }
+      }
+      for (const r of BLACKLIST_REPEAT) {
+        const n = rep.get(r.id);
+        if (n >= r.min)
+          findings.L1.push({ sev: "WARN", where: `${locale}/${V2_DIR_NAME}/${file}`, id: r.id, text: `×${n}`, why: r.why });
+      }
+      v2.cells += hangul;
+      v2.perFile[file] = { keys: cells.length, cells: hangul };
+    }
+  }
+
   // ── L7-a content 제목 슬롯 (화이트리스트 한정) ──────────────────────────
   // ★출력에 **셀 수와 슬롯 정의 수를 함께** 찍는다(2026-07-29): 셀 수만 보면
   //   "등재했는데 대상 셀이 0" 과 "애초에 등재를 안 함" 이 수치상 구별되지 않는다.
@@ -769,7 +856,22 @@ export function runGoldenLint({ locale = "ko", only = null, dir: dirOverride = n
       }
     }
   }
-  return { findings, stats, l7, locale, missing: false };
+  return { findings, stats, l7, v2, locale, missing: false };
+}
+
+/** `_v2` 출력 줄(CLI · 셀프테스트가 같은 글자를 본다). */
+export function v2ReportLines(v2) {
+  const at = `${V2_DIR_NAME}`;
+  if (v2.skipped) return [`${at} — 안 봄: ${v2.skipped}`];
+  const files = Object.entries(v2.perFile).map(([f, g]) => `${f} ${g.cells}`).join(" · ");
+  return [
+    `${at} 판단 칸(셀 규칙만 · 0315 §12-1): 파일 ${v2.files} · 셀 ${v2.cells} / ${v2.keys}(한글 셀 / 키) — ${files}`,
+    `  · 건 셀 규칙: ${V2_CELL_RULES.join(" · ")}`,
+    `  · 풀 규칙 ${V2_POOL_RULES_OFF[0]}~${V2_POOL_RULES_OFF[V2_POOL_RULES_OFF.length - 1]} 미적용(${at} = 판단 칸 한 줄 · 판단 칸 ≠ 회전 풀) · 파일 ${v2.files} · 셀 ${v2.keys}`,
+    `  · ⚠️L7 맹점 ①: ${at} L7 제목층 ${v2.title} 셀` + (v2.title ? "" : ` — 이 규칙은 ${at} 를 사실상 안 본다`),
+    "  · ⚠️L7 맹점 ②: L7 은 사전 낱말만 본다 — 문장 비유(N3 「열린 쪽」·N4 「내 손이」 꼴)는 원리적으로 못 본다 · 그 축 = director 걷기의 3초 칸",
+    `  · 위치 = <locale>/${at}/<파일>:<실제 줄> <키>`,
+  ];
 }
 
 export function summarize(res) {
@@ -909,6 +1011,7 @@ if (isMain(import.meta.url)) {
     };
     console.log(`Lumi Golden Lint (A-3) — content/${locale}${only ? `/${only}` : ""} · 골든 v1.3 §5~§14`);
     console.log(`스캔: ${res.stats.files} 파일 · ${res.stats.pools} 풀 · ${res.stats.cells} 셀 (오브젝트 셀 ${res.stats.objectCells} · tags 보유 ${res.stats.taggedCells})`);
+    for (const l of v2ReportLines(res.v2)) console.log(l);
     const ALL = process.argv.includes("--all");
     const L7_DETAIL = process.argv.includes("--l7");
     for (const k of ["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8"]) {
