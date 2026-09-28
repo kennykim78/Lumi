@@ -31,15 +31,14 @@ try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌
 /**
  * strength 넷 표본 — `_workspace/0315/strength-samples.mjs` 가 찾은 첫 판(결정론 · 생시 모름 = 온보딩 생시 칸을 안 고름 · 날 2026-01-02).
  * ⚠️uncertain 은 절입일(월지 후보 둘)이라 생시를 알면 안 선다 — 넷 다 생시 모름으로 맞췄다.
- * ★★**uncertain 은 지금 화면이 안 선다**(2026-09-29 실측 · `_workspace/0315/uncertain-probe.mjs`): 용신이 없어 `today.favor` 가 null 이고
- *   `engine/plan.js` `planFromTrace` 가 `favor.value` 를 읽다 던진다 → `#/v2/today` 가 빈 화면(pageerror). 엔진 결함이라 이 트랙이
- *   못 고친다(⛔engine/) ⇒ `screen: false` 로 **적고 세며**, M3 가 그 결함을 문다(고쳐지면 M3 가 울어 M1 에 넣으라고 말한다).
+ * ★uncertain 은 `today.favor` 가 null 인 날이다 — 전에는 `planFromTrace` 가 던져 화면이 안 섰고(M3 가 그 결함을 물었다) ·
+ *   엔진 `f86a0c5`(`0315 §12-3` · 판단 없음 = 후보 아님 → 만세력) 뒤 화면이 서서 M1 에 넣고 M3 를 지웠다(`0315 §12-5 3`).
  */
 const WHEN = '2026-01-02';
 const SAMPLES = Object.freeze([
   { strength: 'balanced', birth: '1980-01-02', screen: true },
   { strength: 'strong', birth: '1980-01-01', screen: true },
-  { strength: 'uncertain', birth: '1980-01-06', screen: false },
+  { strength: 'uncertain', birth: '1980-01-06', screen: true },
   { strength: 'weak', birth: '1980-01-04', screen: true },
 ]);
 const ON_SCREEN = SAMPLES.filter((s) => s.screen);
@@ -167,9 +166,9 @@ test('M0 ★대조군 — strength 넷의 풀이가 팩에 있고 · 가장 긴 
   assert.equal([...interpOf(LONGEST.strength)].length, 26, `★가장 긴 풀이 ${LONGEST.strength} 가 26자가 아니다`);
 });
 
-test('M1 ★★430px · 화면에 서는 strength 셋(balanced·strong·weak) — 걸음 ① 요약 값 == 풀이 · 넘침 0', OPTS, async () => {
+test('M1 ★★430px · strength 넷(balanced·strong·uncertain·weak) — 걸음 ① 요약 값 == 풀이 · 넘침 0', OPTS, async () => {
   const { at430 } = await walkAll();
-  assert.equal(at430.length, 3, '★잰 표본이 셋이 아니다(uncertain 은 M3)');
+  assert.equal(at430.length, 4, '★잰 표본이 넷이 아니다');
   const bad = [];
   for (const r of at430) {
     assert.ok(r.m, `${r.strength}: 걸음 ① 요약 줄이 없다`);
@@ -178,16 +177,6 @@ test('M1 ★★430px · 화면에 서는 strength 셋(balanced·strong·weak) �
     else if (r.m.sw > r.m.cw) bad.push(`${r.strength}: 넘침 scrollWidth ${r.m.sw} > clientWidth ${r.m.cw}`);
   }
   assert.deepEqual(bad, [], `★걸음 ① 요약 줄 ${bad.length}/${at430.length}`);
-});
-
-test('M3 ★uncertain 표본은 지금 화면이 안 선다(엔진 결함 등재) — 고쳐지면 여기가 울고 M1 에 넣어야 한다', async () => {
-  const { judgeToday } = await import('../engine/judge.js');
-  const { planFromTrace } = await import('../engine/plan.js');
-  const s = SAMPLES.find((x) => x.strength === 'uncertain');
-  const tr = judgeToday({ birth: s.birth, when: WHEN }, {});
-  assert.equal(tr.judgment.strength.band, 'uncertain', '★표본이 uncertain 이 아니다');
-  assert.equal(tr.today.favor, null, '★uncertain 인데 today.favor 가 섰다 — 결함 전제가 바뀌었다');
-  assert.throws(() => planFromTrace(tr, WHEN), '★planFromTrace 가 이제 던지지 않는다 — uncertain 을 M1 에 넣고(screen: true) 이 시험을 지워라');
 });
 
 test('M2 ★★360px · 26자 풀이 — 줄 수 2 · 넘침 0 · 낱말 안 끊김 0 · ③전 걸음 2 요약 줄 = 줄 수 1', OPTS, async () => {
