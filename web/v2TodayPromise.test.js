@@ -65,6 +65,7 @@ const { initI18n } = await import('./i18nClient.js');
 await initI18n('ko');
 const { renderV2TodaySteps, INSTRUMENT_ATTR } = await import('./screens/v2-today-steps.js');
 const { REVEALED, INVITE_BY_INSTRUMENT } = await import('./v2StepKeys.js');
+const { strictKeys } = await import('../tools/_strict-keys.mjs');
 
 const pack = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
 
@@ -106,7 +107,9 @@ test('P1 ★★펜듈럼 상태 넷(① 초대 · ② · ②반응 · ③전) �
 });
 
 test('P2 ★★수정구 올해 칸(+ · −)에 정도 낱말(조금·크게·아주) 0 — 칸은 부호로만 갈린다', () => {
-  const keys = [REVEALED.year['+'], REVEALED.year['-']];
+  /* ★없는 칸을 읽으면 터진다(silent-read S6 · 부호 칸 셋 = `+`·`-`·`0`). */
+  const year = strictKeys(REVEALED.year, ['+', '-', '0'], 'v2TodayPromise: REVEALED.year');
+  const keys = [year['+'], year['-']];
   assert.equal(new Set(keys).size, 2, '올해 칸 키가 둘이 아니다');
   const bad = keys.filter((k) => {
     assert.equal(typeof pack[k], 'string', `팩에 없는 키 — ${k}`);
