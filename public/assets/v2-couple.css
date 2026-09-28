@@ -114,8 +114,8 @@
 .v2-step__score-row[hidden] { display: none; }
 .v2-step__score-row::before {
   content: '';
-  width: 7px;
-  height: 7px;
+  width: var(--v2-size-dot);
+  height: var(--v2-size-dot);
   flex: none;
   border-radius: var(--v2-radius-dot);
   background: var(--v2-cta-bg);             /* 표 「신호 점」 */
@@ -160,8 +160,8 @@
 }
 .v2-steps--curious .v2-step__card-label::before {
   content: '';
-  width: 7px;
-  height: 7px;
+  width: var(--v2-size-dot);
+  height: var(--v2-size-dot);
   flex: none;
   border-radius: var(--v2-radius-dot);
   background: var(--v2-compat-accent);

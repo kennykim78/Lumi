@@ -44,3 +44,22 @@ test('K1 ★7f 「궁합 걸음으로」 안쪽 = var(--v2-space-cta)(7i 「16px
   const got = declsOf('public/assets/v2-couple.css', '.v2-curious__to-couple', 'padding');
   assert.deepEqual(got, ['var(--v2-space-cta)'], `★7f 안쪽이 이름이 아니다 — ${got.join(' | ')}`);
 });
+
+/** 점 부품 셋 — 보드 라벨 점 · 궁합 점수 줄 점 · 그 사람 카드 라벨 점(`0315 §5` 3 · 10b · 7j `size-dot` 세 자리). */
+const DOTS = Object.freeze([
+  ['public/assets/v2-board.css', '.v2-board__label::before'],
+  ['public/assets/v2-couple.css', '.v2-step__score-row::before'],
+  ['public/assets/v2-couple.css', '.v2-steps--curious .v2-step__card-label::before'],
+]);
+
+test('K2 ★점 부품 셋의 폭·높이 = var(--v2-size-dot)(값 무변경 이름 교체)', () => {
+  tokenDeclared('--v2-size-dot');
+  const bad = [];
+  for (const [file, sel] of DOTS) {
+    for (const prop of ['width', 'height']) {
+      const got = declsOf(file, sel, prop);
+      if (got.length !== 1 || got[0] !== 'var(--v2-size-dot)') bad.push(`${sel} ${prop}: ${got.join(' | ') || '(없음)'}`);
+    }
+  }
+  assert.deepEqual(bad, [], `★점 부품이 이름을 안 부른다 ${bad.length}/6`);
+});

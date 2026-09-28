@@ -220,8 +220,8 @@
 }
 .v2-board__label::before {
   content: '';
-  width: 7px;
-  height: 7px;
+  width: var(--v2-size-dot);
+  height: var(--v2-size-dot);
   flex: none;
   border-radius: var(--v2-radius-dot);
 }
