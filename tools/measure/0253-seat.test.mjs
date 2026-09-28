@@ -90,8 +90,10 @@ test('Z3 ★★항등 **405 = 405 + 0** · 걸음 예산 **219** 는 지금 장�
      ⇒ 빼기·항등을 **자리(파일·키)** 로 고쳤다: 253 −7 +1 = **247**. 겹침(줄 − 자리) = **4**(gender 2 · 걸음 2). */
   /* ★★**247 → 243**(2026-09-29 · `0315 §4`) — 키 표가 걸음 6 줄을 더 갈았다. 그중 둘(`step.revealed.4`·`.5`)은
      `0301` 이 이미 간 자리다 ⇒ 새로 빠지는 자리 **4** · 겹침(줄 − 자리) 4 → **6**. */
-  assert.equal(R.same, 243, `★그 밖 바이트 동일이 243 이 아니다 — ${R.same}`);
-  assert.equal(R.keyAmended.length - R.keyPlaces, 6, `★키 표 사슬 겹침(같은 자리 두 번 이상 갈음)이 6 이 아니다 — ${R.keyAmended.length - R.keyPlaces}`);
+  /* ★★**243 → 238**(2026-09-29 · `0315 §12-1`) — 키 표가 tarot 6 줄을 더 갈았다. 그중 하나(`tarot.high_priestess.rev.core`)는
+     `0303` 이 이미 간 자리다 ⇒ 새로 빠지는 자리 **5** · 겹침(줄 − 자리) 6 → **7**. */
+  assert.equal(R.same, 238, `★그 밖 바이트 동일이 238 이 아니다 — ${R.same}`);
+  assert.equal(R.keyAmended.length - R.keyPlaces, 7, `★키 표 사슬 겹침(같은 자리 두 번 이상 갈음)이 7 이 아니다 — ${R.keyAmended.length - R.keyPlaces}`);
   assert.ok(R.keyAmended.length > 0, '★키 표로 갈린 자리가 0 — 그러면 아래 항등이 옛 꼴로 돌아간 것이다');
   assert.ok(R.handAmended.length > 0, '★손 팩으로 내려간 정정이 0 — 그 통이 공허하다');
   assert.equal(R.seatedAmended, 1, `★앉은 자리 가운데 키 표가 덮은 것이 1 이 아니다 — ${R.seatedAmended}`);

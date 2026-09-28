@@ -224,8 +224,62 @@ test('A13 — ★`0315 §4` 표: 팩 여섯 키 바이트 == 표 「새 글자�
     return [c[0].split('`')[1], c[2].replace(/^\*\*/, '').replace(/\*\*$/, '')];
   });
   assert.equal(eye.length, 6, `★제 눈 대조군 ${eye.length}(§4 여섯 키여야 한다)`);
-  assert.deepEqual(keyAmendRows(['0315']).map((r) => [r.key, r.text]), eye, '★파서가 읽은 줄이 제 눈과 다르다');
+  /* ★같은 판정 `§12-1` 이 **둘째 키 표**(`tarot.*` 여섯)를 더했다(2026-09-29) — 파서는 표 둘을 다 읽는다.
+     ⇒ 이 시험은 §4 몫(`step.*`)만 견준다 · tarot 몫은 A14 가 문다(⛔한 시험이 두 표를 뭉쳐 세지 않는다). */
+  const parsed = keyAmendRows(['0315']).filter((r) => r.key.startsWith('step.'));
+  assert.deepEqual(parsed.map((r) => [r.key, r.text]), eye, '★파서가 읽은 줄이 제 눈과 다르다');
   const step = JSON.parse(readFileSync(join(DIR, 'step.json'), 'utf8'));
   const bad = eye.filter(([k, v]) => step[k] !== v).map(([k, v]) => `${k}: 팩 「${step[k]}」 ≠ 표 「${v}」`);
   assert.deepEqual(bad, [], `★디스크 팩이 0315 §4 와 다르다 ${bad.length}/6`);
+});
+
+test('A14 — ★`0315 §12-1` 표: tarot 여섯 키 바이트 == 표 「새 글자」(제 눈 · 디스크 팩)', () => {
+  const md0315 = readFileSync(orderPath('0315'), 'utf8');
+  /* 제 눈 — 「| `tarot.」 로 시작하는 줄 · 첫 백틱 토막 = 키 · 셋째 칸(「새 글자」)에서 굵게 표시만 벗긴다(파서 수입 0). */
+  const eye = md0315.split('\n').filter((l) => l.startsWith('| `tarot.')).map((l) => {
+    const c = l.split('|').slice(1, -1).map((x) => x.trim());
+    return [c[0].split('`')[1], c[2].replace(/^\*\*/, '').replace(/\*\*$/, '')];
+  });
+  assert.equal(eye.length, 6, `★제 눈 대조군 ${eye.length}(§12-1 여섯 키여야 한다)`);
+  const parsed = keyAmendRows(['0315']).filter((r) => r.key.startsWith('tarot.'));
+  assert.deepEqual(parsed.map((r) => [r.key, r.text]), eye, '★파서가 읽은 줄이 제 눈과 다르다');
+  const tarot = JSON.parse(readFileSync(join(DIR, 'tarot.json'), 'utf8'));
+  const bad = eye.filter(([k, v]) => tarot[k] !== v).map(([k, v]) => `${k}: 팩 「${tarot[k]}」 ≠ 표 「${v}」`);
+  assert.deepEqual(bad, [], `★디스크 팩이 0315 §12-1 과 다르다 ${bad.length}/6`);
+});
+
+/**
+ * A15 — ★★`_v2` 셀에 golden `forbid`·`ought` **0**(`0315 §12-5 2` · 울릴 것 먼저 · HEAD 빨강 6).
+ *
+ * ★자는 **golden 자신**이다(`runGoldenLint` 에 `_v2` 디렉터리를 뿌리로 준다) — ⛔정규식을 여기 베끼지 않는다
+ *   (베끼면 golden 이 넓어지거나 좁아져도 이 시험은 모른다).
+ * ★공허 방지: ① 파일 5 를 실제로 읽었는가 ② `_v2` 사본 한 칸에 「잊지 마세요」를 넣으면 **1** 로 우는가(양성 대조).
+ * ⚠️안 보는 것: 규범 단정 밖 L1(운명·100%…)은 이 시험의 몫이 아니다(golden `_v2` 넓힘 = `§12-5 4`) · 풀 규칙 L2~L5.
+ */
+test('A15 — ★`_v2` 셀에 golden forbid·ought 0 (+ 사본 한 칸 뮤테이션 → 1)', async () => {
+  const { runGoldenLint } = await import('../../.claude/skills/lumi-qa/golden-lint.mjs');
+  const { mkdtempSync, readdirSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const NORM = new Set(['forbid', 'ought']);
+  const normOf = (dir) => {
+    const res = runGoldenLint({ dir, locale: 'ko', i18n: false });
+    return { files: res.stats.files, rows: res.findings.L1.filter((f) => f.sev === 'FAIL' && NORM.has(f.id)) };
+  };
+  const now = normOf(DIR);
+  assert.equal(now.files, 5, `★\`_v2\` 파일 5 를 읽어야 한다 — ${now.files}`);
+  assert.deepEqual(now.rows.map((f) => `${f.where} ${f.id} ⟨${f.text}⟩`), [], `★\`_v2\` 규범 단정 ${now.rows.length}`);
+
+  const tmp = mkdtempSync(join(tmpdir(), 'v2-norm-'));
+  try {
+    for (const f of readdirSync(DIR).filter((n) => n.endsWith('.json'))) {
+      writeFileSync(join(tmp, f), readFileSync(join(DIR, f), 'utf8'));
+    }
+    const t = JSON.parse(readFileSync(join(tmp, 'tarot.json'), 'utf8'));
+    t['tarot.sun.rev.core'] = `${t['tarot.sun.rev.core']} 잊지 마세요.`;
+    writeFileSync(join(tmp, 'tarot.json'), `${JSON.stringify(t, null, 2)}\n`);
+    const mut = normOf(tmp);
+    assert.equal(mut.rows.length, 1, `★뮤테이션 한 칸이 1 로 안 운다 — ${mut.rows.length}(자가 \`_v2\` 를 안 본다)`);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });
