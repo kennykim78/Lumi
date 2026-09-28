@@ -24,7 +24,9 @@ import { dirname, join, normalize } from 'node:path';
 import { fixedContextOptions, fixClock, clockBanner } from './harness-clock.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
-const PORT = 4191;
+/* ★포트는 OS 가 고른다(`0313 §5 1` · 커밋 232450c 꼴) — 고정 4191 은 `0282-faces-walk` 와 같은 번호라
+   둘이 겹치면 둘째가 EADDRINUSE 로 죽었다. `listen(0)` + error→reject · 받은 포트로 `BASE` 를 채운다. */
+let BASE = '';
 const VIEWPORT = { width: 430, height: 932 };
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
@@ -48,10 +50,17 @@ function startServer() {
       res.end(buf);
     } catch { res.writeHead(404).end('not found'); }
   });
-  return new Promise((r) => server.listen(PORT, '127.0.0.1', () => r(server)));
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      server.off('error', reject);
+      BASE = `http://127.0.0.1:${server.address().port}`;
+      resolve(server);
+    });
+  });
 }
 
-const URL_OF = (hash) => `http://127.0.0.1:${PORT}/public/index.html${hash}`;
+const URL_OF = (hash) => `${BASE}/public/index.html${hash}`;
 
 /** 화면별 수집기 — 켜고, 도달시키고, 끈다. */
 function collector(page) {
@@ -75,7 +84,8 @@ async function measure(page, id, what, reach, marker) {
 }
 
 const server = await startServer();
-const browser = await chromium.launch();
+let browser;
+try { browser = await chromium.launch(); } catch (e) { server.close(); throw e; }
 try {
   console.log(clockBanner());
   const ctx = await browser.newContext(fixedContextOptions({ viewport: VIEWPORT }));

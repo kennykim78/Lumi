@@ -34,7 +34,8 @@ const ROUND = (process.argv.find((a) => a.startsWith('--round=')) || '--round=03
 export const OUT = join(ROOT, `_workspace/${ROUND}/compare`);
 /** 걸음 캡처가 있는 자리 — `0282-browser-walk` 의 산출(⛔두 번 걷지 않는다). */
 export const SHOTS = join(ROOT, '_workspace/0299/screens');
-const PORT = 4193;
+/* ★포트는 OS 가 고른다(`0313 §5 1` · 커밋 232450c 꼴) — 고정 포트는 동시 실행 시 EADDRINUSE 로 죽는다.
+   `serve()` 가 `listen(0)` + error→reject 로 받은 `base` 를 돌려준다. */
 const die = (m) => { throw new Error(`0303-compare: ${m}`); };
 
 /**
@@ -146,7 +147,13 @@ function serve(pages) {
       res.end(body);
     } catch { res.writeHead(404).end('not found'); }
   });
-  return new Promise((r) => server.listen(PORT, '127.0.0.1', () => r(server)));
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      server.off('error', reject);
+      resolve({ server, base: `http://127.0.0.1:${server.address().port}` });
+    });
+  });
 }
 
 /** 나란한 한 장의 HTML — 왼쪽 컴프(마크업 그대로) · 오른쪽 화면(캡처 png). */
@@ -204,14 +211,15 @@ if (isMain(import.meta.url)) {
   }
 
   const { chromium } = await import('playwright');
-  const server = await serve(pages);
-  const browser = await chromium.launch();
+  const { server, base } = await serve(pages);
+  let browser;
+  try { browser = await chromium.launch(); } catch (e) { server.close(); throw e; }
   const made = [];
   try {
     const ctx = await browser.newContext({ viewport: { width: 960, height: 1100 }, deviceScaleFactor: 2, locale: 'ko-KR' });
     const page = await ctx.newPage();
     for (const r of rows) {
-      await page.goto(`http://127.0.0.1:${PORT}${r.path}`, { waitUntil: 'networkidle' });
+      await page.goto(`${base}${r.path}`, { waitUntil: 'networkidle' });
       await page.locator('.wrap').screenshot({ path: join(OUT, r.out) });
       made.push(r.out);
     }

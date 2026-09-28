@@ -31,7 +31,10 @@ import { isMain } from '../_is-main.mjs';
 import { tempCountByFace } from '../../web/skeletonTemp.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
-const PORT = 4191;
+/* ★포트는 OS 가 고른다(`0313 §5 1` · 커밋 232450c 꼴) — 고정 4191 은 `comp13-render-probe` 와 같은 번호라
+   둘이 겹치면 둘째가 EADDRINUSE 로 죽고 listen 약속이 안 풀렸다. `listen(0)` + error→reject ·
+   받은 포트로 `BASE` 를 채운다(⚠️한 프로세스 안에서 `facesWalk` 를 동시에 두 번 부르지 않는다는 전제). */
+let BASE = '';
 const VIEWPORT = { width: 430, height: 932 };
 
 const MIME = {
@@ -62,10 +65,17 @@ function serve() {
     res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
     res.end(body);
   });
-  return new Promise((r) => server.listen(PORT, '127.0.0.1', () => r(server)));
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      server.off('error', reject);
+      BASE = `http://127.0.0.1:${server.address().port}`;
+      resolve(server);
+    });
+  });
 }
 
-const url = (hash) => `http://127.0.0.1:${PORT}/public/index.html${hash}`;
+const url = (hash) => `${BASE}/public/index.html${hash}`;
 
 /** 온보딩을 **손으로** 지난다 — ⛔저장소 주입 0. */
 async function passOnboarding(page) {
@@ -382,7 +392,8 @@ export const PASSES = 3;
 export async function facesWalk(passes = PASSES) {
   const { chromium } = await import('playwright');
   const server = await serve();
-  const browser = await chromium.launch();
+  let browser;
+  try { browser = await chromium.launch(); } catch (e) { server.close(); throw e; }
   const rows = [];
   try {
     for (const f of FACES) {
