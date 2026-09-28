@@ -14,6 +14,12 @@
 
 import { SKELETON_ATTR, mark } from './v2-skeleton-bits.js';
 
+/**
+ * ★문 자신의 주소 — 문 뒤의 면이 「뒤로」 돌아올 곳(0309 §3 4 · 보드 면 뒤로 가는 손).
+ * ⛔주소 글자는 **문만** 든다(v2Door V2 가 문 밖의 이 글자를 링크로 센다) — 문 뒤의 면은 이 이름으로 부른다.
+ */
+export const DOOR_HASH = '#/v2';
+
 /** ★바깥이 읽는 자리 — 문이 내놓는 링크(하네스가 이 이름으로 센다). */
 export const DOOR_LINK_ATTR = 'data-door';
 

@@ -8,7 +8,7 @@
 // ★값은 09장 §4 가 **값으로 적어 둔 규칙**에서 온다(web/v2BoardKeys.js) — 난수 0 · 결정론.
 //
 // ⚠️★안 지은 것(⛔지어내지 않았다 · 전부 skeletonTemp 에 등재):
-//   · 사람 넣는 칸 — 컴프가 안 그렸다(생일 칸 둘 + 버튼 하나로 이었다).
+//   · (내려갔다 · 0309 §3 4) 사람 넣는 칸 — 이제 7g ① 의 빼기 · 「+ 한 사람 더」로 2~5명을 받는다.
 //   · 렌즈의 signal·interp 밴드 — 여는 층이 「쌍 여럿의 directional·current」라 어느 것인지 장에 없다.
 //   · 사람을 가리키는 글자 — 09장 §2 가 이름 슬롯을 갈래 0 으로 두고 「이름은 입력이지 문구가 아니다」라 적었다.
 //     그런데 이 칸은 생일만 받는다 ⇒ 「이 사이」가 **어느 사이인지** 화면이 말하지 못한다.
@@ -28,6 +28,8 @@ import {
 } from '../v2BoardKeys.js';
 /* ⛔`mark` 를 더 이상 안 쓴다 — 이 면의 표지 둘(`boardChrome`·`boardLensBand`)이 이 회차에 내려갔다. */
 import { SKELETON_ATTR, STEP_ATTR, NAME_MAX, line, ensureV2Styles } from './v2-skeleton-bits.js';
+/* ★뒤로 가는 손이 돌아갈 문의 주소 — 문이 든다(0309 §3 4). */
+import { DOOR_HASH } from './v2-door.js';
 
 /** 이 화면이 쓰는 팩 이름 하나. */
 export const PACK = 'step';
@@ -134,6 +136,87 @@ export function boardLensTexts(pack, pairs, boardPack = null, me = 0) {
 }
 
 /**
+ * ★뒤로 가는 손이 **구성원 칸에서** 가는 곳 — 문 하나(v2-door 가 이 면으로 오는 유일한 입구다).
+ * ⚠️결과 장에서 누르면 구성원 칸으로 돌아간다(컴프 7g ① 과 ② 는 다른 장이다).
+ * ⛔주소 글자를 여기 안 적는다 — 문이 제 주소를 든다(v2Door V2).
+ */
+export const BOARD_BACK_HASH = DOOR_HASH;
+
+/**
+ * ★구성원 칸 수 = 나를 뺀 사람 수 — 7h 한도 「나 포함 5명」 ⇒ 나 밖 1~4.
+ * 처음은 둘(앞 회차 판 그대로 · 완주 하네스가 칸 둘을 전제한다).
+ */
+export const OTHERS_MIN = 1;
+export const OTHERS_MAX = 4;
+export const OTHERS_START = 2;
+
+/** ★바깥이 읽는 자리 — 얼굴 하나 · 강조(하네스가 이 이름으로 센다). */
+export const MEMBER_ATTR = 'data-member';
+export const PICKED_ATTR = 'data-picked';
+
+function span(cls) {
+  const s = document.createElement('span');
+  s.className = cls;
+  return s;
+}
+
+/**
+ * ★얼굴 하나 — 컴프 7g ② 의 루미 얼굴(타일 · 얼굴 · 눈 둘 · 입 하나).
+ * ⛔인자를 안 받는다 — 표정은 **모두 같다**(헌법 제4조 · 표정 차이는 판단을 만든다).
+ *   강조는 이 노드 **밖**(감싸는 자리의 속성)에서 옷으로만 선다 ⇒ 이 마크업은 구성원마다 바이트 동일이다.
+ */
+export function faceGlyph() {
+  const tile = span('v2-board__face');
+  tile.setAttribute('aria-hidden', 'true');
+  const disc = span('v2-board__face-disc');
+  disc.appendChild(span('v2-board__eye v2-board__eye--l'));
+  disc.appendChild(span('v2-board__eye v2-board__eye--r'));
+  disc.appendChild(span('v2-board__mouth'));
+  tile.appendChild(disc);
+  return tile;
+}
+
+/**
+ * ★줄 나눔 — 컴프 7g ② 는 다섯을 **둘 · 셋** 두 줄로 놓았다(앞 줄 = 내림 절반).
+ * ⚠️컴프가 그린 것은 다섯뿐이다 — 넷은 같은 꼴(둘 · 둘), 셋 이하는 한 줄로 둔다(보고 목록).
+ * @param {number} n 얼굴 수(나 포함)
+ */
+export function faceRows(n) {
+  if (n <= 3) return [n];
+  const first = Math.floor(n / 2);
+  return [first, n - first];
+}
+
+/**
+ * ★얼굴 줄 — 구성원마다 얼굴 하나 · 이름 하나(입력 순 · 나 = 0 번).
+ * ★강조 = **렌즈 ① 이 고른 쌍**만(0309 §1 ⓑ) — 고른 쌍이 없는 날(후보 0)은 강조 0.
+ * @param {string[]} labels 부르는 말(나 · 부르는 이름 · 사람 N) — ⛔계산에 안 들어간다
+ * @param {number[]|null} picked 렌즈 ① 의 쌍(입력 순 두 자리)
+ */
+export function boardFaces(labels, picked) {
+  const card = document.createElement('div');
+  card.className = 'v2-board__faces';
+  const on = new Set(picked || []);
+  let at = 0;
+  for (const count of faceRows(labels.length)) {
+    const row = document.createElement('div');
+    row.className = 'v2-board__face-row';
+    for (let k = 0; k < count; k += 1, at += 1) {
+      const m = span('v2-board__member');
+      m.setAttribute(MEMBER_ATTR, String(at));
+      if (on.has(at)) m.setAttribute(PICKED_ATTR, '1');
+      m.appendChild(faceGlyph());
+      const nm = span('v2-board__name');
+      nm.textContent = labels[at];
+      m.appendChild(nm);
+      row.appendChild(m);
+    }
+    card.appendChild(row);
+  }
+  return card;
+}
+
+/**
  * 화면을 그린다. ⛔라우터 말고는 아무도 안 부른다(링크 0).
  * @param {{birth:string, hour?:number}} person 나
  * @param {string} when 'YYYY-MM-DD'
@@ -146,45 +229,99 @@ export function renderV2BoardLenses(person, when) {
 
   /* ★★**보드 머리 글자가 왔다**(2026-09-23 · 09장 §2-e · 컴프 7g 도장 · `0295` 판정정정):
      `{boardTitle}` =「오늘의 사이」 — ⚠️앞 제안 「오늘의 관계판」은 **무효**가 됐다(디자인 대안 채택).
-     ⇒ 앞 회차의 표지(`boardChrome`)가 내려갔다. */
-  root.appendChild(line('t-h1 v2-board__title', t('v2steps.boardTitle')));
+     ⇒ 앞 회차의 표지(`boardChrome`)가 내려갔다.
+     ★★**뒤로 가는 손**(2026-09-28 · 0309 §1 ⓓ) — 궁합 머리와 **같은 부품**(v2-steps__head · __back · __title).
+     ⛔컴프 머리 오른쪽의 boardTitle mono 는 **주석**이라 안 짓는다. */
+  const head = document.createElement('div');
+  head.className = 'v2-steps__head';
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'v2-steps__back';
+  back.textContent = t('v2steps.back');
+  back.setAttribute('aria-label', t('common.back'));
+  head.appendChild(back);
+  head.appendChild(line('t-h2 v2-steps__title', t('v2steps.boardTitle')));
+  root.appendChild(head);
 
   const body = document.createElement('div');
   body.className = 'v2-steps__body';
   root.appendChild(body);
 
+  /* ★결과 장 — 컴프 7g ② 는 구성원 칸(①)과 **다른 장**이다 ⇒ 결과가 서면 칸을 숨기고, 뒤로 가면 되돌린다. */
   const out = document.createElement('div');
   out.className = 'v2-steps__steps';
+  out.hidden = true;
 
-  /* ── 사람 받는 자리 — ★컴프가 안 그린 상호작용이라 **가장 단순한 한 가지**(생일 칸 둘 + 버튼 하나).
-       ⛔n 을 늘리는 자리(더하기 버튼 등)를 지어내지 않는다 — 모양은 디자인 방향이다. */
-  /* ★★구성원 칸에 글자가 왔다(2026-09-23 · `0293` · 7판 7g): 나 · 사람 N · 부르는 이름 · 안내.
-     ⇒ 앞 회차의 표지(`boardTarget`)가 내려갔다. ⛔인원을 늘리는 자리는 여전히 안 지어낸다
-     (7g 는 「+ 한 사람 더 · 최대 5」를 말하지만 그 상호작용은 **다음 회차 몫**이라 글자만 둔다). */
+  /* ★★구성원 칸에 글자가 왔다(2026-09-23 · 0293 · 7판 7g): 나 · 사람 N · 부르는 이름 · 안내.
+     ⇒ 앞 회차의 표지(boardTarget)가 내려갔다.
+     ★★인원을 늘리고 줄이는 자리가 이 회차에 섰다(0309 §3 4 · 컴프 7g ① 의 − · 「+ 한 사람 더」) —
+     앞 판이 「다음 회차 몫」이라 글자만 두던 것이다. ⚠️칸의 옷(회색 묶음 카드 · 2/6 세기)은 안 옮겼다(보고 목록). */
   const form = document.createElement('div');
   form.className = 'v2-skeleton__target';
   form.appendChild(line('t-caption v2-board__me', `${t('v2steps.boardMe')} · ${t('v2steps.boardMeNote')}`));
-  const names = [];
-  const inputs = [0, 1].map((n) => {
+  /* ★★**인원을 늘리고 줄인다**(2026-09-28 · 0309 §3 4 — 얼굴 수 = 구성원 수 · 2~5) —
+     7g ① 의 빼기(−) · 「+ 한 사람 더」. 글자는 둘 다 이미 있다(7h 확정 · 새 글자 0).
+     ★자리 글자 「사람 N」의 N 은 **나를 1 로 센 자리**다(7g ① 「나 · 지원 · 사람 3 · 사람 4」).
+     ⚠️칸이 빠지면 뒤 칸의 N 과 id 가 앞으로 당겨진다(id 는 하네스가 차례로 찾는다). */
+  const list = document.createElement('div');
+  list.className = 'v2-board__rows';
+  form.appendChild(list);
+  const rows = [];
+  const add = document.createElement('button');
+  add.type = 'button';
+  add.className = 'v2-board__add';
+  add.textContent = t('v2steps.boardAdd');
+  const renumber = () => {
+    rows.forEach((r, k) => {
+      r.birth.id = `v2b-member${k + 1}`;
+      r.name.id = `v2b-name${k + 1}`;
+      r.label.textContent = t('v2steps.boardPerson').replace('{n}', String(k + 2));
+      /* ⛔마지막 한 칸은 못 뺀다(나 혼자는 보드가 아니다) — 누를 수 없는 단추는 **안 그린다**. */
+      r.remove.hidden = rows.length <= OTHERS_MIN;
+    });
+    add.hidden = rows.length >= OTHERS_MAX;
+  };
+  const addRow = () => {
+    const wrap = document.createElement('div');
+    wrap.className = 'v2-board__row';
+    const label = line('t-caption v2-board__person', '');
     const el = document.createElement('input');
-    el.id = `v2b-member${n + 1}`;
     el.type = 'text';
     el.inputMode = 'numeric';
     el.maxLength = 10;
     el.className = 'v2-skeleton__target-input';
-    /* ★자리 글자 = 「사람 N」(7g) — ⛔비면 **넣은 순서대로** 부른다(이름을 지어내지 않는다). */
-    form.appendChild(line('t-caption v2-board__person', t('v2steps.boardPerson').replace('{n}', String(n + 1))));
-    form.appendChild(el);
     const nm = document.createElement('input');
-    nm.id = `v2b-name${n + 1}`;
     nm.type = 'text';
     nm.maxLength = NAME_MAX;
     nm.className = 'v2-skeleton__name-input';
-    form.appendChild(nm);
-    names.push(nm);
-    return el;
-  });
+    const rm = document.createElement('button');
+    rm.type = 'button';
+    rm.className = 'v2-board__remove';
+    rm.textContent = t('v2steps.boardRemove');
+    rm.setAttribute('aria-label', t('feedback.delete'));
+    wrap.appendChild(label);
+    wrap.appendChild(el);
+    wrap.appendChild(nm);
+    wrap.appendChild(rm);
+    const r = { wrap, label, birth: el, name: nm, remove: rm };
+    rm.addEventListener('click', () => {
+      if (rows.length <= OTHERS_MIN) return;
+      rows.splice(rows.indexOf(r), 1);
+      wrap.remove();
+      renumber();
+    });
+    rows.push(r);
+    list.appendChild(wrap);
+    renumber();
+  };
+  for (let k = 0; k < OTHERS_START; k += 1) addRow();
+  add.addEventListener('click', () => { if (rows.length < OTHERS_MAX) addRow(); });
+  form.appendChild(add);
   form.appendChild(line('t-caption v2-board__name-help', t('v2steps.boardNameHelp')));
+  /* ⛔안 읽힌 칸을 말하는 줄은 **하나**다(앞 판은 누를 때마다 한 줄씩 쌓였다). */
+  const note = line('t-caption v2-step__note', t('v2steps.birthLabel'));
+  note.hidden = true;
+  form.appendChild(note);
   const go = document.createElement('button');
   go.type = 'button';
   go.className = 'btn btn--primary v2-skeleton__go';
@@ -193,21 +330,40 @@ export function renderV2BoardLenses(person, when) {
   body.appendChild(form);
   body.appendChild(out);
 
+  /* ★뒤로 — 결과 장이면 구성원 칸으로(입력은 그대로) · 칸이면 문으로. */
+  back.addEventListener('click', () => {
+    if (form.hidden) {
+      form.hidden = false;
+      out.hidden = true;
+      return;
+    }
+    location.hash = BOARD_BACK_HASH;
+  });
+
   go.addEventListener('click', () => {
-    const births = inputs.map((el) => digitsToISO(el.value));
-    if (births.some((b) => !b)) { out.appendChild(line('t-caption v2-step__note', t('v2steps.birthLabel'))); return; }
+    const births = rows.map((r) => digitsToISO(r.birth.value));
+    if (births.some((b) => !b)) { note.hidden = false; return; }
+    note.hidden = true;
     /* ★부르는 이름 — 기기 안에만 · ⛔아래 `allPairs` 는 **생일만** 받는다(03장 한 줄). */
-    births.forEach((b, i) => saveCallName(b, names[i].value));
-    /* ★부를 말 — 비면 자리 글자 「사람 N」(7g). 「나」는 늘 「나」다. */
+    births.forEach((b, i) => saveCallName(b, rows[i].name.value));
+    /* ★부를 말 — 비면 자리 글자 「사람 N」(7g · N = 나를 1 로 센 자리). 「나」는 늘 「나」다. */
     const label = [t('v2steps.boardMe'),
-      ...births.map((b, i) => callNameOf(b) || t('v2steps.boardPerson').replace('{n}', String(i + 1)))];
+      ...births.map((b, i) => callNameOf(b) || t('v2steps.boardPerson').replace('{n}', String(i + 2)))];
     Promise.all([loadV2Pack(PACK), loadV2Pack(BOARD_PACK)]).then(([pack, boardPack]) => {
+      out.replaceChildren();
+      form.hidden = true;
+      out.hidden = false;
       if (!pack || !boardPack) { out.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
       /* ★나를 0 번으로 — 「내가 주는 쪽」이 나를 가리키려면 입력 순의 첫째가 나여야 한다. */
       const people = [{ birth: person.birth, hour: person.hour }, ...births.map((birth) => ({ birth }))];
       const pairs = allPairs(people, when);
+      const lensRows = boardLensTexts(pack, pairs, boardPack);
 
-      for (const row of boardLensTexts(pack, pairs, boardPack)) {
+      /* ★★**얼굴 줄**(0309 §1 ⓑ · 컴프 7g ②) — 강조 = 렌즈 ① 이 고른 쌍만(없는 날은 0). */
+      const first = lensRows.find((r) => r.lens === 'pair');
+      out.appendChild(boardFaces(label, first && first.pair ? first.pair : null));
+
+      for (const row of lensRows) {
         const sec = document.createElement('div');
         sec.className = `v2-step v2-step--${row.n}`;
         sec.setAttribute(STEP_ATTR, String(row.n));

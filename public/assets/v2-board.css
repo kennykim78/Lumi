@@ -5,9 +5,8 @@
  *   먼저 오고 이 파일은 **그 면의 색과 자리**만 바꾼다(⛔같은 규칙을 두 번 적지 않는다).
  * ★색은 전부 표의 **`board-*`**(7j) 다 — ⛔코드가 지은 값 0.
  *
- * ⚠️**이 파일이 안 하는 것**: 글자를 바꾸는 것 · 다른 면 · `tokens.css`(v1) 를 읽는 것 ·
- *   ★**얼굴 그림**(컴프 `7g` 의 루미 얼굴 58px) — 화면에 그 자리가 **없다**(구성원은 칸으로 받는다) ⇒
- *   없는 자리에 옷을 지어 입히지 않는다(보고 목록).
+ * ⚠️**이 파일이 안 하는 것**: 글자를 바꾸는 것 · 다른 면 · `tokens.css`(v1) 를 읽는 것.
+ * ★2026-09-28 `0309 §3` 4 — **얼굴 줄**(컴프 `7g` ② 의 루미 얼굴 58px)이 섰다 · 뒤로 가는 손 · 인원 ± .
  */
 
 /* ── 면 바탕 — 머리 물들임이 **인디고**다(표 `board-surface-tint`) ── */
@@ -15,12 +14,150 @@
   background: var(--v2-board-surface-tint), var(--v2-surface-page);
 }
 
-/* ── 면 이름 — 컴프 `7g` 머리(뒤로 가는 손은 이 화면에 아직 없다 · 목록) ── */
-.v2-board__title {
+/* ── 면 머리 — 뒤로 가는 동그란 손 + 면 이름(컴프 `7g` 머리 · ★궁합 머리와 **같은 부품**) ──
+   ⚠️아래 셋은 `v2-couple.css` 의 같은 이름 규칙과 **글자 그대로 같다**(`web/v2BoardFaces.test.js` F6 이 문다).
+   ⇒ 두 면 옷이 따로 붙으므로 여기에도 적었다 — 공용 층(`v2-today.css`)으로 올리는 것은 궁합 면이 비었을 때(보고). */
+.v2-steps__head {
+  display: flex;
+  align-items: center;
+  gap: var(--v2-gap-10);
   margin: 0 0 var(--v2-gap-8);
+}
+.v2-steps__back {
+  margin: 0;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--v2-radius-dot);
+  background: var(--v2-surface-card);
+  border: 1px solid var(--v2-line-default);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--v2-ink-secondary);
+  line-height: 1;
+}
+.v2-steps__title {
+  margin: 0;
   font-size: var(--v2-text-head-size);
   font-weight: var(--v2-text-head-weight);
   letter-spacing: var(--v2-text-head-tracking);
+}
+/* ★이 면의 손은 **누르는 단추**다 — 단추 기본 글꼴·여백을 걷고 7j `icon-back` 합성의 글자 크기(22px)를 준다. */
+.v2-steps--board button.v2-steps__back {
+  font: inherit;
+  font-size: 22px;
+  padding: 0 0 3px;
+  cursor: pointer;
+}
+
+/* ── 인원 ± — 컴프 `7g` ① 의 빼기(44px 동그라미) · 「+ 한 사람 더」(인디고 점선) ── */
+.v2-board__rows { display: flex; flex-direction: column; gap: var(--v2-gap-10); }
+.v2-board__row { display: flex; flex-direction: column; gap: var(--v2-gap-8); }
+.v2-board__remove {
+  align-self: flex-end;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--v2-radius-dot);
+  background: var(--v2-surface-card);
+  border: 1px solid var(--v2-line-default);
+  color: var(--v2-ink-tertiary);
+  font: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+.v2-board__add {
+  min-height: 56px;
+  background: transparent;
+  border: 1.5px dashed var(--v2-board-line-dashed);
+  border-radius: var(--v2-radius-bar);
+  color: var(--v2-board-accent);
+  font: inherit;
+  font-size: var(--v2-text-final-size);
+  font-weight: var(--v2-weight-600);
+  cursor: pointer;
+}
+
+/* ── 결과 장 — 얼굴 카드 · 렌즈 카드 사이(컴프 `7g` ② 장 안 블록 사이 = `space-screen-gap`) ── */
+.v2-steps--board .v2-steps__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-space-screen-gap);
+}
+
+/* ── 얼굴 줄 — 컴프 `7g` ② 의 흰 카드 · 얼굴 타일 58px · 얼굴 40px ──────────
+   ★표정은 **모두 같다**(헌법 제4조) — 강조는 감싸는 자리의 `[data-picked]` 에서 **색·테두리·그늘**로만 선다. */
+.v2-board__faces {
+  background: var(--v2-surface-card);
+  border: 1px solid var(--v2-line-default);
+  border-radius: var(--v2-radius-card-l);
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-gap-14);
+}
+.v2-board__face-row { display: flex; justify-content: center; gap: var(--v2-gap-16); }
+.v2-board__member {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--v2-gap-8);
+  opacity: .5;
+}
+.v2-board__face {
+  width: 58px;
+  height: 58px;
+  border-radius: var(--v2-radius-dot);
+  background: var(--v2-lumi-tile);
+  border: 1px solid var(--v2-lumi-face-line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.v2-board__face-disc {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--v2-radius-dot);
+  background: var(--v2-lumi-face-fill);
+}
+.v2-board__eye {
+  position: absolute;
+  top: 17px;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--v2-radius-dot);
+  background: var(--v2-lumi-face-ink);
+}
+.v2-board__eye--l { left: 11px; }
+.v2-board__eye--r { left: 25px; }
+.v2-board__mouth {
+  position: absolute;
+  left: 15px;
+  top: 22px;
+  width: 10px;
+  height: 5px;
+  border-bottom: 2px solid var(--v2-lumi-face-ink);
+  border-radius: var(--v2-radius-mouth);
+}
+.v2-board__name {
+  font-size: var(--v2-text-label-size);
+  font-weight: var(--v2-weight-500);
+  color: var(--v2-ink-secondary);
+}
+/* ── 강조 = 렌즈 ① 이 고른 쌍 — 흐림을 걷고 인디고로(7j `board-face-hi*` · `board-shadow-lumi-s`) ── */
+.v2-board__member[data-picked] { opacity: 1; }
+.v2-board__member[data-picked] .v2-board__face {
+  background: var(--v2-board-face-hi-tile);
+  border: 1.5px solid var(--v2-board-accent);
+  box-shadow: var(--v2-board-shadow-lumi-s);
+}
+.v2-board__member[data-picked] .v2-board__face-disc { background: var(--v2-board-face-hi); }
+.v2-board__member[data-picked] .v2-board__eye { background: var(--v2-board-ink); }
+.v2-board__member[data-picked] .v2-board__mouth { border-bottom-color: var(--v2-board-ink); }
+.v2-board__member[data-picked] .v2-board__name {
+  font-weight: var(--v2-weight-700);
+  color: var(--v2-board-ink);
 }
 
 /* ── 구성원을 받는 칸 — 공용 칸 위에 **인디고**만 덮는다 ─────────── */
