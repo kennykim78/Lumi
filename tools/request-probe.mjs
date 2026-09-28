@@ -31,7 +31,7 @@ import { ARTBOARD_ID_BODY, badgeIdentity } from './comp-mirror-diff.mjs';
 // ★장별 렌더 형태는 **컴프에서 파생**한다 — 사람이 기억하지 않게(`0090` 조건 1).
 import { shapeViolations } from './artboard-shape.mjs';
 // ★정본 밖 원천(`incoming/`)의 파일 목록·구 칸 문법은 잎 모듈 한 곳(`0309 §9-4 (b)`).
-import { INCOMING_REL, maskCopyOld, filesOfReq, copyFileOf } from './_comp-incoming.mjs';
+import { INCOMING_REL, maskCopyOld, filesOfReq, copyFileOf, v2BoardSpan } from './_comp-incoming.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 export const SNAPSHOT = '_comp-import/live-Yeona-Redesign.dc.html';
@@ -68,6 +68,17 @@ export const KINDS = Object.freeze(['요청', '통보', 'unknown']);
 export { INCOMING_REL, maskCopyOld };
 export const INCOMING_SOURCES = Object.freeze({
   'RC16-D': Object.freeze({ files: Object.freeze(filesOfReq('RC16-D')), copy: copyFileOf('RC16-D') }),
+  'RC17-E': Object.freeze({ files: Object.freeze(filesOfReq('RC17-E')), copy: copyFileOf('RC17-E') }),
+});
+
+/** RC17-E 공통 머리 — 발신 = designer MCP 직접 쓰기(r1 17:30 · r3 18:01) · 감독 수락 `0311 §12`(18:14) · 한 날. */
+const RC17E_META = Object.freeze({
+  asOf: '2026-09-28', sent: '2026-09-28', repliedAt: '2026-09-28',
+  atRegistration: 0,
+  atRegistrationOf: '원천 부재 기준(RC16-D 와 같은 자) — 가져오기 커밋 609a4dc 의 부모에는 `_comp-import/incoming/` 에 RC17-E 가 없다 → 0. '
+    + '★등재는 가져오기 **뒤**다(`0311 §12-4` 순서 1→3) — 그래서 지금 값이 아니라 원천이 들어오기 전 값을 적는다',
+  kind: '요청',
+  kindWhy: '브리프 `_workspace/design/RC17-E/brief.md` §8·§9 — 새 판 넷 + 교정 표 **시안 요청**(0311 §3·§10·§11) · 수락 = 0311 §12',
 });
 
 /** RC16-D 공통 머리 — 발신·회신·등록일은 한 날이다(designer MCP 직접 쓰기 = 발신이자 도착). */
@@ -292,6 +303,34 @@ export const REQUESTS = [
   { id: 'RC16-D-x3', what: '5a 옛 왼쪽 라벨', needle: '타로 · 고정', expect: 'absent', source: 'RC16-D', anchor: 'REQ:RC16-D',
     guard: '회귀 가드 — 정본 5a 의 옛 글자(정본 1회)가 대체 판(8d)에 옮겨 오지 않았나. r1·r2·r3 today-steps 전부 0 이라 도착 표지가 못 된다',
     ...RC16D_META },
+  /* ══ RC17-E — 걸음 ②③ 뒤 「다음」 · 대운 한 줄 · 보드 얼굴 줄 n=3·4 (2026-09-28 · 0311 §12-4 3) ══
+   * 원천 = `_comp-import/incoming/` RC17-E 두 파일(`source: 'RC17-E'`). 니들 9 = 판 넷 + 「다음」 둘 + 없어야 둘 + 있어야 하나.
+   * ★「다음」·대운 니들은 **판 구간**으로 센다(앵커 `id="9a"` 등) — v2 판 구간은 `anchorSpan` 이 div 균형 닫힘으로 자른다
+   *   (앞 판은 문서 끝까지 물어 9a 앵커가 9b 의 「다음」을 셌다). 「다음」은 **버튼 글자**로 잡는다(`>다음</button>`) —
+   *   9a 머리 「「다음」」·9b 자리 이름 「다음」(타로 세 자리)과 같은 글자라 낱말로는 버튼 부재를 못 본다. */
+  { id: 'RC17-E-9a', what: '걸음 ② 반응 뒤 「다음」 판 9a', needle: 'id="9a"', expect: 'present', source: 'RC17-E', anchor: 'REQ:RC17-E',
+    presentWhy: '아트보드 id — 판의 존재 표지', ...RC17E_META },
+  { id: 'RC17-E-9b', what: '걸음 ③ 뽑은 뒤 「다음」 판 9b', needle: 'id="9b"', expect: 'present', source: 'RC17-E', anchor: 'REQ:RC17-E',
+    presentWhy: '아트보드 id — 판의 존재 표지', ...RC17E_META },
+  { id: 'RC17-E-9c', what: '리포트 대운 한 줄 판 9c', needle: 'id="9c"', expect: 'present', source: 'RC17-E', anchor: 'REQ:RC17-E',
+    presentWhy: '아트보드 id — 판의 존재 표지', ...RC17E_META },
+  { id: 'RC17-E-9d', what: '보드 얼굴 줄 n=3·4 판 9d', needle: 'id="9d"', expect: 'present', source: 'RC17-E', anchor: 'REQ:RC17-E',
+    presentWhy: '아트보드 id — 판의 존재 표지', ...RC17E_META },
+  { id: 'RC17-E-9a-next', what: '9a 반응 카드 아래 넘김 버튼', needle: '>다음</button>', expect: 'present', source: 'RC17-E', anchor: 'id="9a"',
+    presentWhy: '걸음 ② 반응 뒤 막다른 길(넘길 손 없음)이 사라졌다는 표지 — 버튼 요소의 글자라 제목·자리 이름의 「다음」과 안 섞인다',
+    ...RC17E_META },
+  { id: 'RC17-E-9b-next', what: '9b 뽑은 뒤 넘김 버튼', needle: '>다음</button>', expect: 'present', source: 'RC17-E', anchor: 'id="9b"',
+    presentWhy: '걸음 ③ 뽑은 뒤 넘길 손이 있다는 표지 — 타로 자리 이름 「다음」(지금·움직임·다음)과 버튼을 가른다',
+    ...RC17E_META },
+  { id: 'RC17-E-x1', what: '9c 대운 방향별 줄 이름(남)', needle: '남성이라면', expect: 'absent', source: 'RC17-E', anchor: 'id="9c"',
+    guard: '회귀 가드 — 성별 모름 대운 두 줄(0311 §11-1 무효) 이름. r1·r2 steps 에 1 · r3 가 0 으로(판정 B 한 줄). 원천 부재 기준 0 이라 도착 표지가 못 된다',
+    ...RC17E_META },
+  { id: 'RC17-E-x2', what: '9c 대운 방향별 줄 이름(여)', needle: '여성이라면', expect: 'absent', source: 'RC17-E', anchor: 'id="9c"',
+    guard: '회귀 가드 — 위와 같다(r1·r2 에 1 · r3 가 0). 원천 부재 기준 0 이라 도착 표지가 못 된다',
+    ...RC17E_META },
+  { id: 'RC17-E-reason', what: '9c 대운 줄 이유 자리', needle: '{daeunReason}', expect: 'present', source: 'RC17-E', anchor: 'id="9c"',
+    presentWhy: '대운 줄이 밴드 알약 대신 이유 한 줄을 든다는 표지(0311 §11-1 — 모르는 값을 채워 정밀한 척하지 않는다)',
+    ...RC17E_META },
 ];
 
 /* ══ 발신 전 등재 (2026-08-19 신설 · 지시 0050 조건 4ⓑ) ═════════════════════
@@ -533,6 +572,11 @@ export function anchorSpan(src, anchor) {
   //   ⚠️ **왼쪽 경계는 안 건드린다** — 구간은 여전히 「앵커 위치부터」다(계약 그대로).
   //   고친 것은 **오른쪽**뿐이다: 「다음 배지까지」 → 「다음 아트보드 주석 · 그룹 끝 · 다음 배지 중 먼저」.
   const id = anchor.match(/id="([^"]+)"/);
+  /* ★★**v2 판(원천 incoming) 문법**(2026-09-28 · `0311 §12-4 3`) — v2 판은 배지 span 이 없어 아래 두 길이 다
+   *   「문서 끝」을 냈다(RC17-E `id="9a"` 구간이 9b 의 「다음」까지 물었다). v2 판이면 **div 균형 닫힘**까지 자른다.
+   *   ⚠️왼쪽 경계는 계약 그대로 「앵커 위치부터」다. v1 스냅샷엔 이 문법이 0 이라 v1 행은 안 움직인다(N4 가 문다). */
+  const v2 = id ? v2BoardSpan(src, id[1]) : null;
+  if (v2 && v2.start <= at && at < v2.end) return { start: at, end: v2.end };
   const seg = id ? artboardSlice(src, id[1]) : null;
   if (seg) {
     const segAt = src.indexOf(seg.html);
@@ -561,9 +605,14 @@ export function scopedCountOf(src, anchor, needle) {
  */
 export function scopeDivergence(src, requests = REQUESTS) {
   const rows = [];
+  /* ★원천 행(`source`)은 구간을 **원천 글자에서** 잰다(2026-09-28 · `0311 §12-4 3`). 앞 판은 넘겨받은 v1 스냅샷에서 쟀다 —
+   *   RC16-D 행은 앵커가 `REQ:…` 라 구간이 늘 `null` 이어서 드러나지 않았고, RC17-E 가 판 id 앵커(`id="9a"`)를 달자
+   *   **v1 의 다른 9a**(글자가 같은 다른 판)를 물어 판정 뒤집힘 3 을 냈다. `probe` 는 이미 원천 글자로 잰다 — 두 계측기의 관측 대상을 맞춘다. */
+  const cache = sourceCache(requests, null);
   for (const r of requests) {
-    const global = probe(src, [r])[0];
-    const scoped = scopedCountOf(src, r.anchor, r.needle);
+    const global = probe(src, [r], { sources: cache })[0];
+    const hay = r.source ? ((cache[r.source] || {}).text || '') : src;
+    const scoped = scopedCountOf(hay, r.anchor, r.needle);
     const scopedMet = scoped === null ? null
       : (global.anchored === false ? false : (r.expect === 'present' ? scoped > 0 : scoped === 0));
     rows.push({ id: r.id, needle: r.needle, anchor: r.anchor || null, expect: r.expect, source: r.source || null,

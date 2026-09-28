@@ -19,7 +19,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { ARTBOARD_ID_BODY } from './comp-mirror-diff.mjs';
+import { ARTBOARD_ID_BODY, elementEnd } from './comp-mirror-diff.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 export const INCOMING_REL = '_comp-import/incoming';
@@ -89,6 +89,20 @@ export function v2Boards(src) {
   if (comments !== ids.length) problems.push('판 주석 ' + comments + ' ≠ 판 ' + ids.length + ' — 주석 없는 판이나 판 없는 주석이 있다');
   for (const b of ids) if (b.id !== b.label) problems.push('판 id ' + b.id + ' ≠ 라벨 ' + b.label);
   return { ids: ids.map((b) => b.id), divIds, comments, problems };
+}
+
+/**
+ * ★**v2 판 하나의 구간** — `<div id="9a" data-screen-label="9a"` 여는 태그부터 **div 균형 닫힘**까지(`elementEnd`).
+ *   ★왜: 니들 구간(`request-probe.anchorSpan`)은 v1 배지(`<span id>`) 문법만 알았다 — v2 판에는 배지가 없어
+ *   「다음 배지까지」가 **문서 끝**이 됐다(`id="9a"` 앵커가 9b·9c·9d·교정 표까지 물었다 · 2026-09-28 실측).
+ *   id 가 라벨과 다르면(v2 판 문법이 아니면) `null` — 추측으로 자르지 않는다.
+ * @returns {{start:number, end:number}|null}
+ */
+export function v2BoardSpan(src, id) {
+  const text = String(src);
+  const start = text.indexOf('<div id="' + id + '" data-screen-label="' + id + '"');
+  if (start < 0) return null;
+  return { start, end: elementEnd(text, start) };
 }
 
 /**

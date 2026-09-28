@@ -22,7 +22,10 @@ const MISSING = !existsSync(P) && '컴프 스냅샷 부재 — 검사 불가';
  *   「v1 에서 무엇이 바뀌었나」와 「새 원천이 들어왔나」가 한 수로 뭉친다. ⇒ **분모를 `V1` 로 좁혀 옛 수를 그대로 잠그고**,
  *   원천 행은 아래 `I*` 시험이 **따로** 잠근다. ⛔자를 넓혀 초록이 아니다 — 옛 수는 한 글자도 안 바뀌었다. */
 const V1 = REQUESTS.filter((r) => !r.source);
-const SRC_ROWS = REQUESTS.filter((r) => r.source);
+/* ★2026-09-28(0311 §12-4 3) — 원천이 **둘**이 됐다(RC16-D · RC17-E). 아래 `I*` 는 RC16-D 의 수(11 · 가드 3)를 잠그므로
+ *   분모를 **원천 이름으로** 좁힌다(옛 판은 `r.source` 전부였다 — RC17-E 9 가 섞이면 11 이 20 이 된다). RC17-E 는 `J*` 가 따로. */
+const SRC_ROWS = REQUESTS.filter((r) => r.source === 'RC16-D');
+const SRC17 = REQUESTS.filter((r) => r.source === 'RC17-E');
 
 test('등록 위생 — 모든 요청에 확인 문자열이 있다(대상 N 을 찍는다)', () => {
   assert.ok(REQUESTS.length >= 16);
@@ -163,7 +166,8 @@ test('★원래 결함 — 미반영을 성격으로 가른다(요청 3 · 통�
   //   빠진 게 아니라 **다른 칸에 있다** — 그래서 두 수를 같이 단언한다.
   assert.equal(kc['요청'] + kc['통보'] + kc.unknown, activeOf(V1).length);
   assert.equal(activeOf(REQUESTS).length + pendingOf(REQUESTS).length, REQUESTS.length, '합 항등 — 어디로도 안 샌다');
-  assert.equal(V1.length + SRC_ROWS.length, REQUESTS.length, '★두 원천의 합이 대장 전체다 — 어느 쪽으로도 안 샌다');
+  // ★2026-09-28(0311 §12-4 3) — 원천이 둘이다(RC16-D · RC17-E). 셋의 합이 대장 전체여야 한다.
+  assert.equal(V1.length + SRC_ROWS.length + SRC17.length, REQUESTS.length, '★스냅샷 + 두 원천의 합이 대장 전체다 — 어느 쪽으로도 안 샌다');
 });
 
 test('kind 뮤테이션 — 통보를 요청으로 바꾸면 부채 수가 늘어난다(축이 실제로 일한다)', { skip: MISSING }, () => {
@@ -320,7 +324,15 @@ test('N4 전환 안전 — 정본을 구간으로 바꿔도 판정이 뒤집히�
   // ★원천 행을 같이 넣어도 판정 뒤집힘은 0 이고, 원천 행은 **전부 unscopable**(앵커가 아트보드 id 가 아니다)이다.
   const dAll = scopeDivergence(src);
   assert.equal(dAll.verdictFlips.length, 0);
-  assert.equal(dAll.unscopable - d.unscopable, SRC_ROWS.length, '원천 행은 구간을 안 쓴다 — 원천 전체가 범위다');
+  /* ★2026-09-28(0311 §12-4 3) — RC17-E 부터 원천 행도 **판 구간**을 쓴다(앵커 `id="9a"` 등 · v2 판 구간 = div 균형 닫힘).
+   *   ⇒ 원천 행 = 구간 없음(앵커 `REQ:…` · 원천 전체가 범위) + 구간 있음(앵커가 판 id). 둘을 **따로** 센다.
+   *   ⚠️`scopeDivergence` 는 원천 행의 구간을 **원천 글자에서** 잰다 — 앞 판은 v1 스냅샷에서 재서 `id="9a"` 를
+   *   v1 의 다른 9a 로 읽고 판정 뒤집힘 3 을 냈다(이 회차 실측 · 글자가 같은 다른 판). */
+  const srcAll = REQUESTS.filter((r) => r.source);
+  const srcScoped = srcAll.filter((r) => ANCHOR_ID_RE.test(r.anchor || ''));
+  assert.equal(dAll.unscopable - d.unscopable, srcAll.length - srcScoped.length, '구간 없는 원천 행 = 앵커가 판 id 가 아닌 것');
+  assert.deepEqual(srcScoped.map((r) => r.id), ['RC17-E-9a-next', 'RC17-E-9b-next', 'RC17-E-x1', 'RC17-E-x2', 'RC17-E-reason']);
+  assert.ok(dAll.rows.filter((x) => srcScoped.some((r) => r.id === x.id)).every((x) => x.scopedCount !== null), '판 구간 원천 행은 구간을 잡는다');
   // ★**판정** 뒤집힘 0 — 이것이 전환을 안전하게 만든 근거이고 지금도 참이다.
   assert.equal(d.verdictFlips.length, 0, `판정이 뒤집히는 항목: ${d.verdictFlips.map((x) => x.id)}`);
   // ★**수**는 이제 1 건 갈린다 — `RC1-b-2` 의 exclude 를 처분해서(0038 조건 4) 전역이 그 1 을 다시 센다.
@@ -541,4 +553,91 @@ test('I6 등록 위생 — 원천 행은 원천 글자로 잰다 · 회귀 가�
   // 뮤테이션 — 사유를 지우면 ⑦ 이 다시 문다.
   const bare = SRC_ROWS.filter((x) => x.expect === 'absent').map((x) => ({ ...x, guard: undefined }));
   assert.equal(needleHygiene(bare, src).problems.filter((p) => /규율 ⑦/.test(p)).length, 3);
+});
+
+/* ══ J — RC17-E 원천 (2026-09-28 · 0311 §12-4 3) ══════════════════════════════════════
+ * 니들 9 = 판 넷(`id="9a"`~`9d`) + 넘김 버튼 둘(9a·9b · `>다음</button>` · 판 구간) + 없어야 둘(9c 「남성이라면」·「여성이라면」 · 회귀 가드)
+ *   + 있어야 하나(9c `{daeunReason}`). ★「다음」·대운 니들은 **판 구간**으로 센다 — v2 판은 배지 span 이 없어서
+ *   이 회차 전의 `anchorSpan` 은 `id="9a"` 구간을 **문서 끝**까지 잡았다(9a 버튼이 없어도 9b 버튼이 초록을 줬다). */
+const INC17 = join(ROOT, INCOMING_REL);
+const INC17_MISSING = !SRC17.length || !INCOMING_SOURCES['RC17-E']
+  || !INCOMING_SOURCES['RC17-E'].files.every((f) => existsSync(join(INC17, f))) ? 'RC17-E 원천 부재 — 검사 불가' : false;
+/** 합성 원천 — 진짜 RC17-E 두 파일에 뮤테이션 하나를 걸어 임시 뿌리에 쓴다. */
+function root17(mutSteps) {
+  const [fSteps, fCopy] = INCOMING_SOURCES['RC17-E'].files;
+  const steps = readFileSync(join(INC17, fSteps), 'utf8');
+  const next = mutSteps ? mutSteps(steps) : steps;
+  if (mutSteps) assert.notEqual(next, steps, '고착 — 뮤테이션이 입력을 안 바꿨다');
+  const root = mkdtempSync(join(tmpdir(), 'rp-rc17e-'));
+  mkdirSync(join(root, INCOMING_REL), { recursive: true });
+  writeFileSync(join(root, INCOMING_REL, fSteps), next, 'utf8');
+  writeFileSync(join(root, INCOMING_REL, fCopy), readFileSync(join(INC17, fCopy), 'utf8'), 'utf8');
+  return root;
+}
+const unmet17 = (root) => probe('', SRC17, { sources: { 'RC17-E': loadSource('RC17-E', root) } }).filter((r) => !r.met).map((r) => r.id);
+/** 판 하나의 **한 칸만** 바꾼다 — `from` 이 그 판 구간 안에 정확히 `count` 번이어야 한다(아니면 던진다) · 바꾸는 것은 첫째 하나. */
+function inBoard(id, from, to, count = 1) {
+  return (s) => {
+    const a = s.indexOf('<div id="' + id + '" data-screen-label="' + id + '"');
+    assert.ok(a >= 0, id + ' 판이 없다');
+    const nextBoard = s.slice(a + 1).search(new RegExp('<div id="' + ARTBOARD_ID_BODY + '" data-screen-label='));
+    const b = nextBoard < 0 ? s.length : a + 1 + nextBoard;
+    const seg = s.slice(a, b);
+    assert.equal(seg.split(from).length - 1, count, id + ' 안의 「' + from + '」 가 ' + count + ' 번이 아니다');
+    return s.slice(0, a) + seg.replace(from, to) + s.slice(b);
+  };
+}
+
+test('J1 ★RC17-E 원천 — 니들 9 전부 반영 · 구 칸 가림 = 교정 표 줄 7', { skip: INC17_MISSING }, () => {
+  assert.deepEqual(SRC17.map((r) => r.id), ['RC17-E-9a', 'RC17-E-9b', 'RC17-E-9c', 'RC17-E-9d',
+    'RC17-E-9a-next', 'RC17-E-9b-next', 'RC17-E-x1', 'RC17-E-x2', 'RC17-E-reason'], '등재 = 0311 §12-4 3 의 니들');
+  const s = loadSource('RC17-E');
+  assert.equal(s.present, true);
+  assert.equal(s.masked, (readFileSync(join(INC17, INCOMING_SOURCES['RC17-E'].copy), 'utf8').match(/data-artboard="/g) || []).length);
+  const rows = probe('', SRC17);
+  assert.deepEqual(rows.filter((r) => !r.met).map((r) => r.id), []);
+  // 판 구간 니들은 구간으로 쟀다 — 버튼 둘은 각 판 안에서 1 · 이유 자리는 9c 두 틀에 1씩 = 2.
+  const by = Object.fromEntries(rows.map((r) => [r.id, r.effective]));
+  assert.equal(by['RC17-E-9a-next'], 1);
+  assert.equal(by['RC17-E-9b-next'], 1);
+  assert.equal(by['RC17-E-reason'], 2);
+  console.log('   RC17-E 원천 — 반영 ' + rows.filter((r) => r.met).length + '/' + rows.length + ' · 구 칸 가림 ' + s.masked);
+});
+
+test('J2 ★뮤테이션 — 9a 버튼을 지우면 9a 만 운다(9b 버튼이 대신 초록을 주지 않는다 · v2 판 구간)', { skip: INC17_MISSING }, () => {
+  const roots = [];
+  try {
+    const ok = root17(null); roots.push(ok);
+    assert.deepEqual(unmet17(ok), [], '대조군 — 진짜 두 파일 사본은 9/9');
+    const no9a = root17(inBoard('9a', '>다음</button>', '></button>')); roots.push(no9a);
+    assert.deepEqual(unmet17(no9a), ['RC17-E-9a-next']);
+    const no9b = root17(inBoard('9b', '>다음</button>', '></button>')); roots.push(no9b);
+    assert.deepEqual(unmet17(no9b), ['RC17-E-9b-next']);
+    // ★구간이 판에서 끝나는가(원인 층) — `id="9a"` 구간 끝은 9b 판 시작보다 앞이다.
+    const src = loadSource('RC17-E').text;
+    const sp = anchorSpan(src, 'id="9a"');
+    assert.ok(sp && sp.end <= src.indexOf('<div id="9b"'), '9a 구간이 9b 까지 문다');
+  } finally { for (const r of roots) rmSync(r, { recursive: true, force: true }); }
+});
+
+test('J3 ★뮤테이션 — 옛 두 줄 이름이 9c 에 돌아오면 가드가 운다 · 9d 에 있으면 안 운다(구간) · 이유 자리를 지우면 운다', { skip: INC17_MISSING }, () => {
+  const roots = [];
+  try {
+    // 9c 는 두 틀(성별 모름 · 시각 모름)이라 줄 이름 「대운」이 둘 — 첫 틀(성별 모름) 하나만 옛 이름으로 되돌린다.
+    const back = root17(inBoard('9c', '>대운<', '>대운 · 남성이라면<', 2)); roots.push(back);
+    assert.deepEqual(unmet17(back), ['RC17-E-x1']);
+    const elsewhere = root17(inBoard('9d', '>n=3<', '>남성이라면<')); roots.push(elsewhere);
+    assert.deepEqual(unmet17(elsewhere), [], '9c 밖의 글자는 9c 가드가 세지 않는다');
+    const noReason = root17((s) => s.split('{daeunReason}').join('{daeun}')); roots.push(noReason);
+    assert.deepEqual(unmet17(noReason), ['RC17-E-reason']);
+  } finally { for (const r of roots) rmSync(r, { recursive: true, force: true }); }
+});
+
+test('J4 등록 위생 — RC17-E 9 위반 0 · 회귀 가드 = 없어야 전부(사유 없는 선충족은 그대로 FAIL)', { skip: MISSING || INC17_MISSING }, () => {
+  const src = readFileSync(P, 'utf8');
+  const hy = needleHygiene(SRC17, src);
+  assert.deepEqual(hy.problems, []);
+  assert.equal(hy.guardExempt, SRC17.filter((r) => r.expect === 'absent').length, '회귀 가드 = 없어야 니들 전부(사유 등재)');
+  const bare = SRC17.filter((x) => x.expect === 'absent').map((x) => ({ ...x, guard: undefined }));
+  assert.equal(needleHygiene(bare, src).problems.filter((p) => /규율 ⑦/.test(p)).length, bare.length);
 });
