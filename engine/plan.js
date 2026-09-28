@@ -64,21 +64,29 @@ export const MAX_CANDIDATES = INSTRUMENTS.length - (EXCLUSIVE_PAIR.length - 1);
  * ★조건 넷 — 09장 §3 **정의대로**. 차례는 `INSTRUMENTS` 와 같다.
  * ⚠️`why` 는 **이 표를 읽는 사람**을 위한 것이고 ⛔`plan` 출력에는 안 들어간다(화면에도 안 나간다 · §7-3).
  */
+/*
+ * ★★**day 쪽 null 도 「후보 아님」이다**(0315 §12-3 · 09장 §2 규약 7 · 헌법 제3조).
+ *   `strength.band === 'uncertain'` 이면 용신이 없고 `today.favor`(= `flow.day.favor` · 같은 객체)가 `null` 이다 —
+ *   그 null 은 **「모른다」라는 값**이지 0 이 아니다. 조건 1·2·3 은 그 날 **거짓**이고, 생시 모름이면
+ *   조건 4(만세력)만 선다. ⛔0 으로 채우지 않는다 · ⛔`pendulumTilt` 의 throw 는 그대로다(섰다면 후보표 결함).
+ *   ⚠️앞 판은 여기서 `favor.value` 를 읽다 던져 `#/v2/today` 가 빈 화면이었다(`engine/plan.test.js` `T12`).
+ */
 export const CONDITIONS = Object.freeze([
   Object.freeze({
     id: 'dice',
     // `flow.day` 가 이동·변화 신호(favor 절대값 >= 2)
-    holds: (t) => Math.abs(t.flow.day.favor.value) >= 2,
+    holds: (t) => !!t.flow.day.favor && Math.abs(t.flow.day.favor.value) >= 2,
   }),
   Object.freeze({
     id: 'pendulum',
     // `today.favor.band` 가 경계(값 +-1) — 예/아니오가 뜻이 있는 날
-    holds: (t) => Math.abs(t.today.favor.value) === 1,
+    holds: (t) => !!t.today.favor && Math.abs(t.today.favor.value) === 1,
   }),
   Object.freeze({
     id: 'crystal',
     // `today.context` 에 `daeun`/`year` 가 `day` 와 부호 반대 — 숨은 신호가 실제로 있는 날
     holds: (t) => {
+      if (!t.today.favor) return false;                     // ⛔day null 도 「후보 아님」(위 주석)
       const day = Math.sign(t.today.favor.value);
       if (day === 0) return false;
       return (t.today.context || []).some((layer) => {

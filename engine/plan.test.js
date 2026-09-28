@@ -245,3 +245,26 @@ test('T7 what this lock cannot see, written down so green is not read too widely
     .filter((c) => c.includes('almanac'));
   assert.ok(withUnknown.length > 0, 'birthTime=unknown never produces a candidate — condition 4 is dead');
 });
+
+test('T12 ★uncertain day (favor null) — conditions 1-3 are not candidates, the day goes to almanac (0315 §12-3)', () => {
+  /* ★장(09장 §2 규약 7 · 헌법 제3조): `today.favor === null` 은 「모른다」라는 값이다 —
+     ⛔0 으로 채우지 않는다. null 은 「후보 아님」이다(86행이 context 층에 이미 쓰는 원리를 day 쪽에도).
+     표본: 절입일 + 생시 모름(05장 138행) → 이 날의 도구는 만세력 하나. 기대값은 손으로 적는다. */
+  const when = '2026-01-02';
+  const t = judgeToday({ birth: '1980-01-06', hour: undefined, when }, {});
+  // 표본이 정말 uncertain 인가 — 아니면 아래 단언은 이 갈래를 안 본다(공허).
+  assert.equal(t.judgment.strength.band, 'uncertain', 'sample is no longer uncertain — T12 is vacuous');
+  assert.equal(t.today.favor, null, 'sample favor is not null — T12 is vacuous');
+  assert.equal(t.today.favor, t.flow.day.favor, 'today.favor and flow.day.favor diverged (T6 premise)');
+  let plan;
+  assert.doesNotThrow(() => { plan = planFromTrace(t, when); }, 'plan threw on a favor-null day');
+  assert.deepEqual(plan.instrument.why.candidates, ['almanac']);
+  assert.equal(plan.instrument.why.picked, 'almanac');
+  assert.equal(plan.instrument.id, 'almanac');
+  /* 손 트레이스로도 — 조건 넷 중 앞 셋이 null 을 0 이나 값으로 읽지 않는가(birthTime known → 후보 0 → 폴백). */
+  const nullKnown = { flow: { day: { favor: null } }, today: { favor: null, context: [] }, input: { confidence: { birthTime: 'known' } } };
+  nullKnown.today.favor = nullKnown.flow.day.favor;
+  for (const c of CONDITIONS.slice(0, 3)) {
+    assert.equal(c.holds(nullKnown), false, `condition ${c.id} held on favor null`);
+  }
+});
