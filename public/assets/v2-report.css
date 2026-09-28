@@ -59,8 +59,8 @@
 
 /* ── 층 머리 줄 · 부품 (`0309 §3-3` 3-b · 컴프 `6a`~`6c` · RC16-D `8e`) ─────────
  * ★층 번호 0 · 오른쪽 mono 슬롯 이름 0(컴프 주석) — 이름 한 줄만.
- * ★색은 전부 표 값 토큰. ⚠️밴드 배지 바탕(컴프 6a 값)은 단독 토큰이 없다 → 가장 가까운
- *   `--v2-accent-soft` 를 쓴다(토큰 밖 값 · 감독자리로 올린다 · ⛔새 값 0).
+ * ★색은 전부 표 값 토큰. 밴드 배지 바탕 = `--v2-band-soft`(2026-09-28 · `0313 §11-3 1` · 7j 이어 10d 가 이름을 세웠다 —
+ *   앞 판은 이름이 없어 가까운 `--v2-accent-soft` 로 대신 칠했다 · 잠금 `web/v2BandSoft.test.js` B1).
  */
 .v2-report__head {
   display: flex;
@@ -79,7 +79,7 @@
   font-size: var(--v2-text-badge-size);
   font-weight: var(--v2-text-badge-weight);
   color: var(--v2-accent-ink);
-  background: var(--v2-accent-soft);
+  background: var(--v2-band-soft);
   border: 1.5px solid var(--v2-cta-bg);
   border-radius: var(--v2-radius-pill);
   padding: 4px 10px;
