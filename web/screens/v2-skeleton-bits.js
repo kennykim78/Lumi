@@ -121,8 +121,15 @@ export const FACE_STYLES = Object.freeze({
   report: 'v2-report.css',
 });
 /**
+ * ★★**면 머리 공용 층**(2026-09-28 · `0311 §3 4-3`) — 뒤로 단추 + 면 이름 규칙 한 벌. 보드 · 궁합(상대 보기 포함)이 받는다.
+ * ⛔오늘 · 리포트 면은 안 받는다(그 면의 머리는 다른 부품이다 — 받게 하면 그 면의 화면이 이 회차에 조용히 바뀐다).
+ * 면 옷 **앞**에 붙는다(면 옷이 머리 위에 제 색을 얹을 수 있게).
+ */
+export const HEAD_STYLE = 'v2-head.css';
+export const HEAD_FACES = Object.freeze(['couple', 'board']);
+/**
  * @param {Document} doc
- * @param {string} [face] `FACE_STYLES` 의 열쇠 — 주면 그 면의 옷을 **한 장 더** 붙인다.
+ * @param {string} [face] `FACE_STYLES` 의 열쇠 — 주면 그 면의 옷을 **한 장 더** 붙인다(머리 쓰는 면은 `HEAD_STYLE` 도).
  */
 export function ensureV2Styles(doc = document, face = '') {
   /* ★★**옷을 놓을 자리가 없는 문서가 있다** — 최소 DOM 판(0278-walk)의 대역은 head 도 querySelector 도 없다.
@@ -135,7 +142,8 @@ export function ensureV2Styles(doc = document, face = '') {
      qa 의 screen literal 검사가 **문자열 안 한글을 위반으로 센다**(오류 문구도 예외가 없다).
      ⛔그 검사에 예외를 파지 않았다 — 자를 넓혀 초록을 만드는 길이기 때문이다. */
   if (face && !FACE_STYLES[face]) throw new Error(`ensureV2Styles: unknown face — ${face}`);
-  for (const name of [...V2_STYLES, ...(face ? [FACE_STYLES[face]] : [])]) {
+  const extra = face ? [...(HEAD_FACES.includes(face) ? [HEAD_STYLE] : []), FACE_STYLES[face]] : [];
+  for (const name of [...V2_STYLES, ...extra]) {
     if (doc.querySelector(`link[data-v2-style="${name}"]`)) continue;
     const link = doc.createElement('link');
     link.rel = 'stylesheet';

@@ -250,14 +250,25 @@ function ruleBlock(css, sel) {
   return lines.slice(at[0], end + 1).join('\n');
 }
 
-test('F6 ★뒤로 가는 손 = 궁합 머리와 같은 부품 — 두 면 옷의 머리 규칙 셋이 글자 그대로 같다', () => {
-  const board = readFileSync(join(ROOT, 'public/assets/v2-board.css'), 'utf8').replace(/\r\n/g, '\n');
-  const couple = readFileSync(join(ROOT, 'public/assets/v2-couple.css'), 'utf8').replace(/\r\n/g, '\n');
+/* ★★2026-09-28 `0311 §3 4-3` — 머리 규칙 셋이 **공용 머리 층 한 벌**(`v2-head.css`)로 올라갔다.
+   앞 판은 두 면 옷에 두 벌을 적고 「글자 그대로 같다」를 물었다 — 이제는 **한 벌만 있고 면 옷엔 0** 을 문다. */
+test('F6 ★뒤로 가는 손 = 공용 부품 · 머리 규칙 셋은 공용 층에 한 벌 · 면 옷엔 0', () => {
+  const read = (f) => readFileSync(join(ROOT, 'public/assets', f), 'utf8').replace(/\r\n/g, '\n');
+  const head = read('v2-head.css');
   const sels = ['.v2-steps__head', '.v2-steps__back', '.v2-steps__title'];
-  for (const sel of sels) assert.equal(ruleBlock(board, sel), ruleBlock(couple, sel), `★${sel} 가 두 면에서 갈렸다`);
-  /* ★뮤테이션 — 한 줄만 바꿔도 운다(안 그러면 위가 공허하다). */
-  const mutated = board.replace('gap: var(--v2-gap-10);', 'gap: var(--v2-gap-12);');
-  assert.notEqual(ruleBlock(mutated, sels[0]), ruleBlock(couple, sels[0]), '★뮤테이션이 안 운다');
+  for (const sel of sels) assert.ok(ruleBlock(head, sel).length > 0);
+  for (const f of ['v2-board.css', 'v2-couple.css', 'v2-report.css', 'v2-today.css']) {
+    const css = read(f);
+    for (const sel of sels) {
+      const lines = css.split('\n').filter((l) => l.trim().startsWith(sel) && /[{,]\s*$/.test(l));
+      assert.deepEqual(lines, [], `★${f} 에 ${sel} 규칙이 다시 섰다 — 공용 층 한 벌만 둔다`);
+    }
+  }
+  assert.ok(/\.v2-steps__back \{[\s\S]*?font-size: 22px;[\s\S]*?cursor: pointer;/.test(head), '★공용 뒤로가 단추 옷(22px · pointer)이 아니다');
+  /* ★머리 층을 **받는 면**이 정해져 있다 — 보드 · 궁합(상대 보기 포함). */
+  const bitsSrc = readFileSync(join(ROOT, 'web/screens/v2-skeleton-bits.js'), 'utf8');
+  assert.ok(bitsSrc.includes("HEAD_STYLE = 'v2-head.css'") && bitsSrc.includes("HEAD_FACES = Object.freeze(['couple', 'board'])"),
+    '★머리 공용 층을 받는 면 목록이 없다');
   /* ★★2026-09-28 `0311 §3 4-4` — 뒤로 가는 손이 **공용 부품**(`backButton` · v2-skeleton-bits)으로 올라갔다.
      ⇒ 면 화면 셋(보드 · 궁합 · 상대 보기)이 **그 부품을 부르는지**를 문다(⛔면마다 단추를 따로 짓지 않는다). */
   const bits = readFileSync(join(ROOT, 'web/screens/v2-skeleton-bits.js'), 'utf8');

@@ -1,0 +1,42 @@
+/**
+ * LUMI v2 — **면 머리 공용 층** (`0311 §3 4-3·4-4` · 컴프 `7e`·`7f`·`7g` 머리 · 7j `icon-back`)
+ *
+ * ★보드 · 궁합 · 상대 보기가 **같은 머리 부품**을 쓴다 — 뒤로 가는 동그란 단추(`backButton()`) + 면 이름.
+ *   앞 판은 같은 규칙 셋을 `v2-board.css` · `v2-couple.css` 에 **두 벌** 적고 시험(F6)이 글자 동일을 물었다.
+ *   ⇒ 한 벌로 올렸다. `ensureV2Styles` 가 머리를 쓰는 면(궁합 · 보드)에만 붙인다(⛔오늘 · 리포트 면은 안 받는다).
+ * ★값은 전부 `tokens-v2.css`(`var(--v2-*)`) — ⛔코드가 지은 색 0.
+ *
+ * ⚠️**이 파일이 안 하는 것**: 면 색(각 면 옷이 든다) · 글자(i18n) · 오늘 면 머리(`v2-today.css` · 다른 부품).
+ */
+
+.v2-steps__head {
+  display: flex;
+  align-items: center;
+  gap: var(--v2-gap-10);
+  margin: 0 0 var(--v2-gap-8);
+}
+/* ★누르는 단추다 — 단추 기본 글꼴·여백을 걷고 7j `icon-back` 합성(44 동그라미 · 22px · ink-secondary)을 입힌다. */
+.v2-steps__back {
+  font: inherit;                     /* ⚠️맨 앞 — 뒤의 font-size · line-height 를 덮지 않게 */
+  margin: 0;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--v2-radius-dot);
+  background: var(--v2-surface-card);
+  border: 1px solid var(--v2-line-default);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--v2-ink-secondary);
+  line-height: 1;
+  font-size: 22px;
+  padding: 0 0 3px;
+  cursor: pointer;
+}
+.v2-steps__title {
+  margin: 0;
+  font-size: var(--v2-text-head-size);
+  font-weight: var(--v2-text-head-weight);
+  letter-spacing: var(--v2-text-head-tracking);
+}

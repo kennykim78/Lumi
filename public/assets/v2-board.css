@@ -14,42 +14,7 @@
   background: var(--v2-board-surface-tint), var(--v2-surface-page);
 }
 
-/* ── 면 머리 — 뒤로 가는 동그란 손 + 면 이름(컴프 `7g` 머리 · ★궁합 머리와 **같은 부품**) ──
-   ⚠️아래 셋은 `v2-couple.css` 의 같은 이름 규칙과 **글자 그대로 같다**(`web/v2BoardFaces.test.js` F6 이 문다).
-   ⇒ 두 면 옷이 따로 붙으므로 여기에도 적었다 — 공용 층(`v2-today.css`)으로 올리는 것은 궁합 면이 비었을 때(보고). */
-.v2-steps__head {
-  display: flex;
-  align-items: center;
-  gap: var(--v2-gap-10);
-  margin: 0 0 var(--v2-gap-8);
-}
-.v2-steps__back {
-  margin: 0;
-  width: 44px;
-  height: 44px;
-  flex: none;
-  border-radius: var(--v2-radius-dot);
-  background: var(--v2-surface-card);
-  border: 1px solid var(--v2-line-default);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--v2-ink-secondary);
-  line-height: 1;
-}
-.v2-steps__title {
-  margin: 0;
-  font-size: var(--v2-text-head-size);
-  font-weight: var(--v2-text-head-weight);
-  letter-spacing: var(--v2-text-head-tracking);
-}
-/* ★이 면의 손은 **누르는 단추**다 — 단추 기본 글꼴·여백을 걷고 7j `icon-back` 합성의 글자 크기(22px)를 준다. */
-.v2-steps--board button.v2-steps__back {
-  font: inherit;
-  font-size: 22px;
-  padding: 0 0 3px;
-  cursor: pointer;
-}
+/* ── 면 머리 — 뒤로 가는 동그란 손 + 면 이름 — ★공용 머리 층 `v2-head.css` 로 올라갔다(2026-09-28 · `0311 §3 4-3`) ── */
 
 /* ── 인원 ± — 컴프 `7g` ① 의 빼기(44px 동그라미) · 「+ 한 사람 더」(인디고 점선) ── */
 .v2-board__rows { display: flex; flex-direction: column; gap: var(--v2-gap-10); }

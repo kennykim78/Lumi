@@ -20,7 +20,7 @@ import { digitsToISO } from '../ui/birthField.js';
 /* ★부르는 이름 — 기기 안에만 · ⛔계산 인자로 안 간다(03장 한 줄). */
 import { saveCallName } from '../callName.js';
 import { signal0KeyOf } from '../v2CuriousKeys.js';
-import { SKELETON_ATTR, STEP_ATTR, line, targetForm, backButton } from './v2-skeleton-bits.js';
+import { SKELETON_ATTR, STEP_ATTR, line, targetForm, backButton, ensureV2Styles } from './v2-skeleton-bits.js';
 /* ★돌아갈 자리 — 문의 표가 든다(궁합 면 주소). */
 import { DOORS } from './v2-door.js';
 
@@ -55,6 +55,9 @@ export function renderV2CuriousSteps(when) {
   const root = document.createElement('section');
   root.className = 'v2-steps v2-steps--curious';
   root.setAttribute('data-subject', 'target');          // 주어 격자 — 그 사람(2인칭 관찰)
+  /* ★★v2 옷(2026-09-28 · `0311 §5` 5 · C1) — 앞 판은 이 부름이 없어 **옷 0**(맨 HTML)으로 섰다.
+     상대 보기는 **궁합 면 안의 경로**다(09장 §2-b) ⇒ 궁합 면의 옷(로즈 · 머리 공용 층)을 같이 받는다. */
+  ensureV2Styles(document, 'couple');
 
   /* ★★머리 = 컴프 7f 「‹ · {상대 이름}의 오늘」(2026-09-28 · `0311 §5` 5 · C1) — 앞 판은 제목 글자만 있었다.
      ⛔이름은 **부르는 말**이다(03장) — 비면 자리 글자 「상대」가 서고, 계산에는 **안 들어간다**.
