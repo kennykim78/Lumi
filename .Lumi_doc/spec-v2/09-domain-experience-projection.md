@@ -51,7 +51,7 @@
 | `{q_couple1..4}` `{q_friend1}` `{q_lover1}` `{q_work1}` | 면 × 걸음 문구 키 | 문구 키 | couple(friend·lover·work) | 공용 4 + 면별 첫 질문 3(friend·lover·work) = **7** | 면은 파라미터 |
 | `{boardPair}` `{boardRole}` `{boardWatch}` | §4 순위 규칙의 1위 쌍 · 사람 · 주의 쌍 | 판단 | board | `{boardPair}` 1 · `{boardRole}` 2(주는 쪽·받는 쪽) · `{boardWatch}` 2(있다·없다) = **5** | 보드 3 렌즈 |
 | `{p1}`…`{p5}` | 방 구성원 이름(입력 · 표현) | 입력 | board | ⛔0 — 이름은 입력이지 문구가 아니다 = **0** | 6인 이상은 미지 |
-| ★`{daeun}` | `flow.daeun.current.pillar` + `current.favor.band` · `currentReason` | 사실+판단 | today | `current.favor.band` 5 + `currentReason` 3 = **8** | **RC15 신설(44)** · 만세력 4d 안 「지금 흐름」 한 줄 · `gender null` → 방향 둘 = 두 줄 + `{precisionNote}` · `before-first` → 「아직 첫 대운 전」 |
+| ★`{daeun}` | `flow.daeun.current.pillar` + `current.favor.band` · `currentReason` | 사실+판단 | today | `current.favor.band` 5 + `currentReason` 3 = **8** | **RC15 신설(44)** · 만세력 4d 안 「지금 흐름」 한 줄 · ~~`gender null` → 방향 둘 = 두 줄 + `{precisionNote}`~~ ★`gender null` → **한 줄 + `currentReason` 'gender-unknown' 문장**(2026-09-28 `0311 §11` 감독 정정 · 방향 둘은 **트레이스**(`direction`·`age`·`sequence` 2-배열)에만 있고 11장 §2 가 `current: null` 로 정했다 — 「지금 몇 번째」가 방향마다 달라 하나를 고르지 않으니 **화면도 방향별 「지금」을 말하지 않는다** · 규약 7 「널의 이유는 `currentReason` 이 말한다」와 같은 말 · 모르는 것 칩은 `{r_precision}` 이 맡는다 — 같은 말을 두 곳에서 안 한다) · `before-first` → 「아직 첫 대운 전」 |
 
 ### 2-a. ★조건 축 규약 (`0213 §7-1` ⓐ · 이 표가 예산의 정본)
 
