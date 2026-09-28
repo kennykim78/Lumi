@@ -528,6 +528,88 @@ test('P7 ★0311 §11-2 2 — 성별 모름 대운 줄 모양 == 시각 모름 �
 });
 
 /**
+ * ★★P8 — 잠금 「성별 모름이면 화면에 대운 밴드가 서지 않는다」(판정 `0311 §11-2 3` · 성별 모름 표본 전부 · 시각 있음·없음).
+ * ⚠️★HEAD 에서도 초록이다(지금도 알약이 없다) ⇒ 초록만으로는 잠금이 아니다 — **울릴 것을 같은 시험 안에서 만든다**:
+ *   성별 모름 트레이스에 **방향별 가짜 `current`**(성별 M · F 로 엔진이 낸 진짜 지금 대운 — 가정 방향 둘)를
+ *   주입해 같은 앱 경로(`openReport` → 핀 → 화면)로 그리면 **매 변이마다** 울어야 한다(검출 수 = 변이 수를 단언).
+ *   ⛔판정 자를 화면 코드에서 빌리지 않는다 — 부품 속성(`data-report-part="band"` · `data-flow="daeun"`)만 센다.
+ * ⚠️안 보는 것: 알약 **밖**의 밴드 표현(글자 속 「좋아요」 등 — 이유 한 줄은 P5 가 팩 글자와 대조한다).
+ */
+function daeunBandsWhenGenderUnknown(rows) {
+  const out = [];
+  for (const r of rows) {
+    if (r.trace.input.gender !== null) continue;
+    const flow = r.sections.find((s) => s.id === 'flow');
+    const n = flow ? flow.nodes.filter((x) => x.kind === 'part' && x.part === 'band' && x.flow === 'daeun').length : 0;
+    if (n > 0) out.push(`${r.sample.id}${r.mutant ? `+${r.mutant}` : ''}: 대운 알약 ${n}`);
+  }
+  return out;
+}
+
+test('P8 ★★잠금 — 성별 모름이면 대운 밴드 0 · 방향별 가짜 current 변이는 전부 운다(검출력)', { ...OPTS, timeout: 360000 }, async (tc) => {
+  const rows = await walk();
+  const real = daeunBandsWhenGenderUnknown(rows);
+  const gNull = rows.filter((r) => r.trace.input.gender === null);
+  assert.ok(gNull.some((r) => r.trace.input.birthTime === null) && gNull.some((r) => r.trace.input.birthTime !== null),
+    '★성별 모름 표본이 시각 있음·없음 둘 다를 안 덮는다');
+  assert.deepEqual(real, [], `★성별 모름인데 대운 밴드가 섰다: ${real.join(' / ')}`);
+  /* 변이 — 방향별 가짜 current(M · F). 시각 있는 진짜 지금 대운을 빌려 시각 없는 표본에도 꽂는다(가짜라서 된다). */
+  const fake = {};
+  for (const g of ['M', 'F']) {
+    fake[g] = judgeToday({ birth: BIRTH, hour: 10, when: WHEN, gender: g }, {}).flow.daeun.current;
+    assert.ok(fake[g] && fake[g].favor && fake[g].favor.band, `★성별 ${g} 트레이스에 지금 대운이 없다 — 변이를 못 만든다`);
+  }
+  const mutants = await walkMutants(SAMPLES.filter((s) => s.gender === null), fake);
+  const caught = daeunBandsWhenGenderUnknown(mutants);
+  tc.diagnostic(`[P8] 실표본 성별 모름 ${gNull.length} · 대운 알약 선 표본 ${real.length} · 변이 ${mutants.length} · 운 변이 ${caught.length}`);
+  for (const c of caught) tc.diagnostic(`[P8]   운 변이: ${c}`);
+  assert.equal(mutants.length, gNull.length * 2, '★변이 수 = 성별 모름 표본 × 방향 2');
+  assert.equal(caught.length, mutants.length, `★변이 ${mutants.length} 중 ${caught.length} 만 울었다 — 잠금이 눈멀었다`);
+});
+
+/** 성별 모름 표본 × 방향(M·F) — 트레이스에 그 방향의 가짜 current 를 꽂은 핀을 **앱 경로**로 그린다. */
+async function walkMutants(samples, fake) {
+  const { chromium } = await import('playwright');
+  const server = await serve();
+  const port = server.address().port;
+  const browser = await chromium.launch();
+  const out = [];
+  try {
+    for (const s of samples) {
+      for (const g of ['M', 'F']) {
+        const judge = (input) => {
+          const tr = judgeOf(s, input);
+          tr.flow.daeun.current = structuredClone(fake[g]);
+          return tr;
+        };
+        const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 1, locale: 'ko-KR' });
+        const seed = { 'lumi:anonId': 'anon_fixed_harness', 'lumi:selfBirth': BIRTH };
+        if (Number.isInteger(s.hour)) seed['lumi:selfBirthHour'] = String(s.hour);
+        _resetMemory();
+        const person = { birth: BIRTH, hour: s.hour };
+        const opened = openReport(person, WHEN, { judge, savedAt: WHEN });
+        assert.ok(opened.trace.flow.daeun.current, `★${s.id}+${g}: 변이가 핀에 안 실렸다`);
+        seed[pinKey(person, WHEN)] = JSON.stringify(opened.pin);
+        _resetMemory();
+        await ctx.addInitScript((kv) => { try { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); } catch { /* 차단 */ } }, seed);
+        const page = await ctx.newPage();
+        await page.clock.setFixedTime(new Date(`${WHEN}T09:00:00`));
+        await page.goto(`http://127.0.0.1:${port}/public/index.html#/v2/report`, { waitUntil: 'domcontentloaded' });
+        await page.locator('[data-report-section]').first().waitFor({ state: 'attached', timeout: 20000 });
+        await page.waitForTimeout(200);
+        const got = await readPage(page);
+        out.push({ sample: s, mutant: g, trace: opened.trace, ...got });
+        await ctx.close();
+      }
+    }
+  } finally {
+    await browser.close();
+    server.close();
+  }
+  return out;
+}
+
+/**
  * ★P6 — 판정 `0311 §5` 3-c(R4) 표본 맞춤: **뽑음 넷**(시각 × 성별 네 조합)은 카드 층·한 문장 층이 **넷 다** 서고,
  * **안 뽑음 하나**는 둘 다 **섹션째 없다**(규칙 · 09장 §2-d). ⛔한쪽만 서면 층 부재가 결함인지 규칙인지 안 읽힌다.
  */
