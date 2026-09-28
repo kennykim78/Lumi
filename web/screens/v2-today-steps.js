@@ -246,7 +246,11 @@ export function stepThreeTexts(stepPack, tarotPack, trace) {
     const position = stepPack[posKey];
     if (typeof name !== 'string') throw new Error(`v2-today-steps: pack key missing '${nameKey}'`);
     if (typeof position !== 'string') throw new Error(`v2-today-steps: pack key missing '${posKey}'`);
-    return { id: p.id, position, cardName: name, reversed: !!p.reversed };
+    /* ★★카드 뜻 = 트레이스가 든 키(`positions[].meaningKey` · 09장 §2 46행 · 판정 `0313 §2` D5).
+       ⛔화면이 키를 고르지 않는다 · ⛔`display.head` 로 갈음하지 않는다(08장 57행 「display 는 뜻이 아니다」). */
+    const meaning = tarotPack[p.meaningKey];
+    if (typeof meaning !== 'string' || !meaning) throw new Error(`v2-today-steps: pack key missing '${p.meaningKey}'`);
+    return { id: p.id, position, cardName: name, reversed: !!p.reversed, meaning };
   });
 }
 
@@ -631,6 +635,8 @@ export function renderV2TodaySteps(person, when) {
         if (c.reversed) face.appendChild(line('v2-step__reversed', t('v2steps.reversed')));
         else face.appendChild(line('v2-step__upright', t('tarot.upright')));
         slot.appendChild(face);
+        /* ★카드 **아래** 뜻 한 줄(컴프 `10c` 뽑은 뒤 · `0313 §11-2`) — 「뜻」 라벨 글자 0 · 조합 한 줄 0. */
+        slot.appendChild(line('t-caption v2-step__mean', c.meaning));
         deck.appendChild(slot);
       }
       s3.appendChild(deck);

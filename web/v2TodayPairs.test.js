@@ -294,6 +294,37 @@ test('A3 ★★방향 알약 3(정방향도) · 뒷면 셋 · ③→④ 「다�
   assert.ok(kinds.includes('allUp'), '★전부 정방향 표본이 없다(정방향 알약을 못 잰다)');
 });
 
+/* ── ★★D5 카드 뜻(`0313 §2` · §5 2-c · 09장 §2 46행 · 컴프 `10c` 뽑은 뒤) — 카드마다 뜻 한 줄 ─────────────
+   「라벨만·값 없음」 잠금의 짝: 뽑은 뒤 카드 셋 각각의 **뜻**(`positions[].meaningKey` 의 팩 글자)이 화면에 보인다.
+   기대 뜻은 **엔진 + 디스크 팩**에서 따로 다시 계산한다(덱 순서 + judgeToday · 화면 함수 0 · A3 와 같은 길).
+   ⛔`display.head` 로 갈음 금지(08장 57행) — 뜻 글자가 머리 글자와 같으면 운다. 「뜻」 라벨 글자 0(§11-2).
+   조합 한 줄(`tarot.combos`)은 **자리째 없다**(문구 미집필) — 이 시험은 그것을 안 본다. */
+test('A5 ★★걸음 ③ 뽑은 뒤 카드마다 뜻 한 줄 — 네 도구 × 카드 셋 · 뜻 = 엔진 meaningKey 의 팩 글자', OPTS, async (t) => {
+  const { SAMPLES, seen } = await walk();
+  const { judgeToday } = await import('../engine/judge.js');
+  const { deckOrder } = await import('../engine/tarot2/spread.js');
+  const tarot = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/tarot.json'), 'utf8'));
+  const missing = [];
+  let cards = 0;
+  for (const s of SAMPLES) {
+    const picks = deckOrder(`p:${s.birth}`, s.when).slice(0, 3);
+    const tr = judgeToday({ birth: s.birth, hour: s.hour, when: s.when }, { tarot: { spread: 'today-3', picks } });
+    const after = seen.find((x) => x.instrument === s.instrument && x.state === '③후');
+    assert.ok(after, `${s.instrument}: ③후를 못 들었다`);
+    for (const p of tr.tarot.positions) {
+      cards += 1;
+      const mean = tarot[p.meaningKey];
+      assert.equal(typeof mean, 'string', `★팩에 뜻이 없다 — ${p.meaningKey}`);
+      assert.notEqual(mean, tarot[`tarot.${p.card.id}.display.head`], `★${p.meaningKey}: 뜻이 display.head 와 같다`);
+      if (!after.screen.leaves.includes(mean)) missing.push(`${s.instrument} ${p.id} ${p.meaningKey}`);
+    }
+    assert.equal(after.screen.leaves.includes('뜻'), false, `★${s.instrument}: 「뜻」 라벨 글자가 섰다(새 글자 금지)`);
+  }
+  t.diagnostic(`카드 ${cards} · 뜻 없는 카드 ${missing.length}: ${missing.join(' | ')}`);
+  assert.equal(cards, SAMPLES.length * 3, '★카드 수가 표본 × 3 이 아니다');
+  assert.deepEqual(missing, [], `★뜻 없는 카드 ${missing.length}/${cards}`);
+});
+
 /* ── ★★수락 2-f 8-4(`0311 §3` 8-4 · §10-4) — 걸음 ④ 「오늘 한 문장」 카드 여백 = 반응 카드 여백(20 · space-card) ─────
    계산값으로 잰다(토큰 이름이 아니라 **화면에 선 여백**). 앞 판은 26/22(space-screen)였다. */
 test('A4 ★★걸음 ④ 한 문장 카드 여백 = 반응 카드 여백 — 네 도구', OPTS, async () => {
