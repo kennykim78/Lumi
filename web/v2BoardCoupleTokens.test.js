@@ -63,3 +63,15 @@ test('K2 ★점 부품 셋의 폭·높이 = var(--v2-size-dot)(값 무변경 이
   }
   assert.deepEqual(bad, [], `★점 부품이 이름을 안 부른다 ${bad.length}/6`);
 });
+
+test('K3 ★보드 결과 카드 안쪽 = var(--v2-space-board-result) · 확정 문장 한 장 = var(--v2-space-board-result-solo)', () => {
+  tokenDeclared('--v2-space-board-result');
+  tokenDeclared('--v2-space-board-result-solo');
+  const file = 'public/assets/v2-board.css';
+  const lens = declsOf(file, '.v2-steps--board .v2-board__result', 'padding');
+  const solo = declsOf(file, '.v2-steps--board .v2-board__result:not([data-band])', 'padding');
+  const bad = [];
+  if (lens.join('|') !== 'var(--v2-space-board-result)') bad.push(`렌즈 결과 카드 안쪽: ${lens.join(' | ')}`);
+  if (solo.join('|') !== 'var(--v2-space-board-result-solo)') bad.push(`확정 문장 카드 안쪽: ${solo.join(' | ')}`);
+  assert.deepEqual(bad, [], `★보드 결과 카드 안쪽이 이름을 안 부른다 ${bad.length}/2`);
+});

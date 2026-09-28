@@ -176,10 +176,10 @@
   background: var(--v2-surface-card);
   border: 1px solid var(--v2-line-subtle);
   border-radius: var(--v2-radius-cta);
-  padding: 16px 18px;
+  padding: var(--v2-space-board-result);
   gap: var(--v2-gap-12);
 }
-.v2-steps--board .v2-board__result:not([data-band]) { padding: 18px; }
+.v2-steps--board .v2-board__result:not([data-band]) { padding: var(--v2-space-board-result-solo); }
 .v2-board__result .v2-step__body {
   margin: 0;
   font-size: var(--v2-text-final-size);
