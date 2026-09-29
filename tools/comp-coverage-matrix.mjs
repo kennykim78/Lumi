@@ -2061,8 +2061,11 @@ export const INCOMING_STATUS = Object.freeze({
   'RC18-F:10b': { status: '착지', impl: 'web/screens/v2-today-steps.js', note: '수정구 ② 반응 두 짝(「오늘 운」↔풀이 · 「{layer} 운」↔신호) + 틀 「오늘 운과 {layer} 운이 반대예요」 · 질문 줄 유지 ↔ 잠금 `web/v2CrystalFrame.test.js` C1·C2 · `web/v2TodayPairs.test.js` L1(묶음 예외 0) · 이행 `0313 §5` 2-b · ⚠️라벨 앞 점 = 오늘 면 CSS 에 부품 없음(안 지음 · 0314) · 짝 사이 가는 줄 = 캡처 축' },
   'RC18-F:10c': { status: '착지', impl: 'web/screens/v2-today-steps.js', note: '걸음 ③ 뽑은 뒤 카드 아래 뜻 칸 3 · 「뜻」 라벨 0 · 조합 한 줄 0 · keep-all ↔ 잠금 `web/v2TodayPairs.test.js` A5(뜻 = meaningKey 팩 글자) · A3(방향 알약 3) · A2(뽑기 전 요약 줄) · A6(요약 줄 도구 이름) · 이행 `0313 §5` 2-c·2-d · ★머리 카드 「타로 · 걸음 3 / 4」 는 코드가 옳다(§11-2 · 10c 에도 있다)' },
   /* ★★RC19-G(2026-09-29 · `0315 §11-3 1` · 수락 `0315 §11`). 11a = 10a 이어 판(머리 요약 줄 값 `{interp}` 하나 · 두 줄 접힘 ·
-   *   말줄임 0). 코드는 아직 「걸음 1 {q1} · {interp}」 한 줄 말줄임이다 — N1 옮김은 `§11-3 3`(제품 커밋)의 일 ⇒ **미구현**. */
-  'RC19-G:11a': { status: '미구현', impl: '', note: '걸음 ① 요약 줄 = summaryText([stepOneInterp(…)]) · {q1} 뺌 · 두 줄 접힘(keep-all · 말줄임 0 · 라벨 윗줄) · ③전 걸음 2 요약 줄은 한 줄 말줄임 그대로 — 이행 대기 `0315 §11-3 3`' },
+   *   말줄임 0). 도착 때(0ee6e01) 「코드는 아직 {q1} · {interp} 한 줄 말줄임」으로 **미구현**이라 적었는데 ⛔틀린 선언이었다 —
+   *   N1 옮김(`§11-3 3`)은 **380a672 로 먼저 섰다**(반입 전 · 수락된 로컬 판 기준). ★2026-09-29 `0317` 덤 — 코드와 판을 대 보니 **착지**:
+   *   판 마크업 「걸음 1 | {interp}」(값 조각 하나 · keep-all 3 · 말줄임 0) ↔ 코드 `summaryText([stepOneInterp(pack, trace)])`
+   *   (v2-today-steps.js 걸음 ① 머리) + `public/assets/v2-today.css` 걸음 ① 값 노드 keep-all·말줄임 해제 ↔ DOM 잠금 M1·M2. */
+  'RC19-G:11a': { status: '착지', impl: 'web/screens/v2-today-steps.js', note: '걸음 ① 요약 줄 = summaryText([stepOneInterp(…)]) · {q1} 뺌 · 두 줄 접힘(keep-all · 말줄임 0 · 라벨 윗줄) · ③전 걸음 2 요약 줄은 한 줄 말줄임 그대로 ↔ 잠금 `web/v2TodayStepOneSummary.test.js` M1(430px 값 == 풀이 · 넘침 0) · M2(360px 두 줄 · 넘침 0 · ③전 요약 한 줄) · 이행 380a672 · ⚠️판의 「실값 예(가장 긴 26자)」 글자는 `0317 §4-2` 로 43 이 바뀌어 낡았다(지금 가장 긴 것 28자 · 판은 디자인 소유 · 뼈대는 그대로)' },
   'RC17-E:9d': { status: '착지', impl: 'web/screens/v2-board-lenses.js', note: '보드 얼굴 줄 n=3 [3] · n=4 [2,2](판 마크업 행 수) ↔ 잠금 `web/v2BoardDress.test.js` W1 결정표 · 이행 eff6cf0 `faceRows`' },
 });
 
