@@ -246,21 +246,48 @@ export const CONTINUATIONS = Object.freeze([
   /* ★7j 이어 `10d`(2026-09-28 · `0313 §11-4`·`§12-3 3` · RC18-F-copy) — 새 이름 넷(band-soft · space-board-result ·
    *   space-board-result-solo · size-dot) · 7f → space-cta 모음(7i 것과 같은 값이라 새 줄 0). 잠금 = 시험 T6·T7. */
   Object.freeze({ board: '7j', from: '10d', file: 'RC18-F-copy.dc.html' }),
+  /* ★★교정 `RC19G-copy`(2026-09-29 · `0315 §11-2 ③`·`§11-3 2` · RC19-G-copy) — 10d band-soft 「쓰는 자리 · 요소」 칸 교정.
+   *   ⛔이어 붙이기가 **아니다**(`mode:'replace'`): 이어로 넣으면 같은 역할 행이 **둘**이 되고 `build` 의 `seen` 이 먼저 온
+   *   옛 행만 남겨 옛 주석이 산다(예외 0 · 초록). 교정은 **글자 칸(쓰는 자리 · 비고)만** 갈아 끼운다 — 값·이름·CSS 값이
+   *   옛 행과 바이트 다르면 던진다(새 값은 새 이어 판의 일). 잠금 = 시험 T8·T9. */
+  Object.freeze({ board: '7j', from: 'RC19G-copy', file: 'RC19-G-copy.dc.html', mode: 'replace' }),
 ]);
+
+/** 이어 판의 뜻 — 없으면 이어 붙이기. ⛔목록 밖이면 던진다(모르는 뜻을 이어 붙이기로 떨구지 않는다). */
+export const CONTINUATION_MODES = Object.freeze(['append', 'replace']);
 
 const readIncoming = (file) => (existsSync(incomingPath(file)) ? readFileSync(incomingPath(file), 'utf8') : null);
 
 /**
  * 표 전부 — 정본 판 + 이어 판. 이어 행은 **자기 구획의 마지막 행 뒤**에 끼운다(구획 머리가 두 번 서지 않게).
+ * ★`mode:'replace'`(교정) — 판의 행마다 대상 표에서 **같은 역할 행이 정확히 1** 이어야 하고(0 · 2 이상 던짐) ·
+ *   구획·값·이름·CSS 값이 옛 행과 **바이트 같아야** 한다(아니면 던짐). 갈아 끼우는 것은 글자 칸(`where` · `note`)뿐 ·
+ *   `from` 은 옛 것을 두고 `corrected` 에 교정 판 id 를 남긴다(언제 무엇이 바뀌었나가 행에 남는다).
  * @param {(file:string)=>string|null} read 이어 판 원문(시험이 뮤테이션 사본을 넣는다)
+ * @param {ReadonlyArray<object>} conts 이어 등재(시험이 뮤테이션 사본을 넣는다)
  */
-export function withContinuations(src, read = readIncoming) {
+export function withContinuations(src, read = readIncoming, conts = CONTINUATIONS) {
   const out = [];
   for (const b of BOARDS) {
     const rows = tableOf(src, b.id);
-    for (const c of CONTINUATIONS.filter((x) => x.board === b.id)) {
+    for (const c of conts.filter((x) => x.board === b.id)) {
       const inc = read(c.file);
       if (inc == null) die(`이어 판 \`${c.from}\` 의 파일이 없다 — \`_comp-import/incoming/${c.file}\`(가져오기: \`comp-reimport --incoming\`)`);
+      const mode = c.mode || 'append';
+      if (!CONTINUATION_MODES.includes(mode)) die(`이어 판 \`${c.from}\` 의 뜻 「${mode}」 는 목록 밖(${CONTINUATION_MODES.join('/')})`);
+      if (mode === 'replace') {
+        for (const r of tableOf(inc, c.from)) {
+          const hits = [];
+          rows.forEach((x, i) => { if (x.role === r.role) hits.push(i); });
+          if (hits.length !== 1) die(`교정 판 \`${c.from}\` 의 역할 「${r.role}」 — ${b.id} 에 같은 역할 행이 ${hits.length} 이다(정확히 1 이어야 한다)`);
+          const o = rows[hits[0]];
+          for (const [k, label] of [['section', '구획'], ['role', '이름'], ['value', '값'], ['css', 'CSS 값']]) {
+            if (o[k] !== r[k]) die(`교정 판 \`${c.from}\` 의 「${r.role}」 ${label} 이 옛 행과 다르다 — 「${o[k]}」 ≠ 「${r[k]}」(교정은 글자 칸만 · 새 값은 새 이어 판의 일)`);
+          }
+          rows[hits[0]] = { ...o, where: r.where, note: r.note, corrected: c.from };
+        }
+        continue;
+      }
       const secs = new Set(rows.map((r) => r.section));
       for (const r of tableOf(inc, c.from)) {
         if (!secs.has(r.section)) die(`이어 판 \`${c.from}\` 의 구획 「${r.section}」 은 ${b.id} 에 없는 구획이다 — 새 구획은 정본에서만 선다`);
@@ -274,8 +301,8 @@ export function withContinuations(src, read = readIncoming) {
   return out;
 }
 
-export function build(src = readFileSync(COMP, 'utf8'), read = readIncoming) {
-  const rows = withContinuations(src, read);
+export function build(src = readFileSync(COMP, 'utf8'), read = readIncoming, conts = CONTINUATIONS) {
+  const rows = withContinuations(src, read, conts);
   const seen = new Map();
   const out = [];
   const component = [];
@@ -314,7 +341,7 @@ export function build(src = readFileSync(COMP, 'utf8'), read = readIncoming) {
     onlyMine: mine.filter((r) => !theirsSet.has(key(r))),
   };
   /* ★hex 대조는 **정본 + 이어 판**에서 — 이어 행의 값은 이어 판에 적혀 있다. */
-  const incText = CONTINUATIONS.map((c) => read(c.file) || '').join('\n');
+  const incText = conts.map((c) => read(c.file) || '').join('\n');
   return { rows, out, component, conditional, empty, diff, audit: hexAudit(rows, src + '\n' + incText) };
 }
 
@@ -360,11 +387,17 @@ if (isMain(import.meta.url)) {
   console.log('');
   say('표 행(7i + 7j)', b.rows.length);
   /* ★이어 판 절대수 — 정본 몫과 이어 몫을 **갈라** 찍는다(합만 찍으면 어디서 늘었는지 안 보인다). */
-  for (const c of CONTINUATIONS) {
+  for (const c of CONTINUATIONS.filter((x) => (x.mode || 'append') === 'append')) {
     const all = b.rows.filter((r) => r.board === c.board);
     const cont = all.filter((r) => r.from === c.from).length;
     say(`  ${c.board} = 정본 + 이어 ${c.from}`, `${all.length - cont} + ${cont} = ${all.length}  (\`incoming/${c.file}\`)`);
   }
+  /* ★교정 절대수 — 이어 수와 **따로**(교정은 행을 늘리지 않는다 · 합에 섞으면 안 보인다). */
+  for (const c of CONTINUATIONS.filter((x) => x.mode === 'replace')) {
+    const fixed = b.rows.filter((r) => r.corrected === c.from);
+    say(`  ${c.board} 교정 ${c.from}`, `${fixed.length} 행 · 글자 칸만(${fixed.map((r) => r.role).join(' · ')})  (\`incoming/${c.file}\`)`);
+  }
+  say('★교정 합', `${b.rows.filter((r) => r.corrected).length} 행 (이어 합 ${b.rows.filter((r) => r.from).length} 과 따로)`);
   say('★만든 토큰', b.out.length);
   say('  갈래', `선언 그대로 ${b.out.filter((t) => t.kind === '선언').length} · 글자 묶음 편 것 ${b.out.filter((t) => t.kind === '묶음').length}`);
   say('⛔토큰으로 안 편 줄', `컴포넌트 ${b.component.length} · 조건부 ${b.conditional.length} · 선언 없음 ${b.empty.length}`);

@@ -169,7 +169,7 @@
   --v2-text-input-weight: 400;   /* 보드 부르는 이름 칸 */
   --v2-radius-tag: 8px;   /* 「모름」 태그 · 「열리는 중」 · 작은 굴리기 */
   --v2-space-row: 15px 16px 15px 16px;   /* 리포트 층 줄 (6a · 6b · 6c) */
-  --v2-band-soft: #FBEEDC;   /* 8e · 6a 밴드 배지 바탕 — v2-report.css:82(지금 --v2-accent-soft #F7EBDA 로 대신 씀 · 작업 트랙이 이 값으로 옮긴다) */
+  --v2-band-soft: #FBEEDC;   /* 쓰는 자리: public/assets/v2-report.css:82(리포트 밴드 배지 바탕) */
   --v2-space-board-result: 16px 18px 16px 18px;   /* 7g ②~④ 렌즈 결과 카드 안쪽 — v2-board.css:179 */
   --v2-space-board-result-solo: 18px;   /* 7g ⑤~⑦ 확정 문장 카드 안쪽 — v2-board.css:182 */
   --v2-size-dot: 7px;   /* 보드 라벨 점 — v2-board.css:223 */

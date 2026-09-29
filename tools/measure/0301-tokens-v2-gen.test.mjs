@@ -13,7 +13,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { build, css, OUT, tableOf, CONTINUATIONS, withContinuations } from './0301-tokens-v2-gen.mjs';
-import { incomingPath } from '../_comp-incoming.mjs';
+import { incomingPath, parseCopyTable } from '../_comp-incoming.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const CANON = join(ROOT, '_comp-import/live-Lumi-v2.dc.html');
@@ -132,4 +132,58 @@ test('T7 ★뮤테이션 — 10d 한 행(space-board-result-solo)을 지운 사�
   assert.equal(from10d(b.rows), from10d(build().rows) - 1, '한 행을 지웠는데 이어 행이 하나 줄지 않았다');
   assert.deepEqual(b.out.filter((t) => t.from === '10d').map((t) => t.name).sort(),
     ['--v2-band-soft', '--v2-size-dot', '--v2-space-board-result']);
+});
+
+/* ── ★★10d 교정 `RC19G-copy`(2026-09-29 · `0315 §11-2 ③`·`§11-3 2` · RC19-G-copy) — **글자 칸만 갈아 끼운다** ─────────
+   band-soft 「쓰는 자리 · 요소」 칸이 거짓 현재형(「지금 … 대신 씀」 · 코드가 d8a96f3 에서 옮겼다)이었다.
+   ★잠금은 생성기를 베끼지 않는다 — 기대 글자 = 교정 표 **신 칸**을 `parseCopyTable`(가져오기 회계의 자)로 읽은 것.
+   ★이어 붙이기로 넣으면 `withContinuations` 가 같은 역할 행을 **하나 더** 끼우고 `build` 의 `seen` 이 먼저 온 것(옛 주석)만
+   남긴다 — 예외 0 · 초록 · 문법 성공·의미 틀림(`§11-2 ③`). 그래서 뜻은 `mode:'replace'` 하나다. */
+const RC19G = 'RC19-G-copy.dc.html';
+const MISSING_G = !existsSync(incomingPath(RC19G)) && 'RC19-G-copy 부재';
+const soft = (text) => {
+  const hit = text.split('\n').filter((l) => l.trim().startsWith('--v2-band-soft:'));
+  assert.equal(hit.length, 1, '--v2-band-soft 가 ' + hit.length + ' 줄 — 1 이어야 한다');
+  const m = /\/\* (.*) \*\/\s*$/.exec(hit[0]);
+  assert.ok(m, '--v2-band-soft 줄에 주석이 없다: ' + hit[0]);
+  return m[1];
+};
+const newCell = () => {
+  const rows = parseCopyTable(readFileSync(incomingPath(RC19G), 'utf8'));
+  assert.equal(rows.length, 1, '교정 표 행 ' + rows.length + ' — 1 이어야 한다');
+  return rows[0];
+};
+
+test('T8 ★★디스크 `--v2-band-soft` 주석 == 10d 교정 신 칸 글자 · 옛 칸 글자 0', { skip: MISSING || MISSING_F || MISSING_G }, () => {
+  const { old, neu } = newCell();
+  const disk = readFileSync(OUT, 'utf8');
+  assert.equal(soft(disk), neu, '★band-soft 주석이 교정 신 칸이 아니다');
+  assert.equal(disk.includes(old), false, '★옛 칸 글자(거짓 현재형)가 생성물에 남아 있다');
+});
+
+test('T9 ★뮤테이션 — mode 지움(이어 붙이기) → 옛 주석 생존 · 역할 틀림 → 던짐 · 값 1 바이트 → 던짐', { skip: MISSING || MISSING_F || MISSING_G }, () => {
+  const canon = readFileSync(CANON, 'utf8');
+  const real = readFileSync(incomingPath(RC19G), 'utf8');
+  const readWith = (text) => (f) => (f === RC19G ? text : readFileSync(incomingPath(f), 'utf8'));
+  const { old, neu } = newCell();
+  const rep = CONTINUATIONS.filter((c) => c.mode === 'replace');
+  assert.deepEqual(rep.map((c) => [c.board, c.from, c.file]), [['7j', 'RC19G-copy', RC19G]], '★replace 등재가 7j ← RC19G-copy 하나가 아니다');
+  // 대조군 — 진짜 등재 · 진짜 판은 신 칸 · 교정 1.
+  const ok = build(canon, readWith(real));
+  assert.equal(soft(css(ok)), neu);
+  assert.equal(ok.rows.filter((r) => r.corrected === 'RC19G-copy').length, 1, '교정 행 1');
+  // ① mode 를 지우면(= 이어 붙이기) band-soft 행이 둘이 되고 css 는 옛 주석을 남긴다 — 잠금이 운다.
+  const noMode = CONTINUATIONS.map((c) => (c.mode ? { board: c.board, from: c.from, file: c.file } : c));
+  const appended = build(canon, readWith(real), noMode);
+  assert.equal(appended.rows.filter((r) => r.board === '7j' && r.role === 'band-soft').length, 2, '이어 붙이기 = 같은 역할 행 둘');
+  assert.equal(soft(css(appended)), old, '★mode 를 지웠는데 옛 주석이 안 살았다 — 뮤테이션이 무작동');
+  assert.notEqual(soft(css(appended)), neu);
+  // ② 대상 역할 이름을 틀리면 7j 에 같은 역할 행이 0 → 던진다.
+  const badRole = real.split('>band-soft</div>').join('>band-softx</div>');
+  assert.notEqual(badRole, real, '고착 — 뮤테이션이 입력을 안 바꿨다');
+  assert.throws(() => build(canon, readWith(badRole)), /같은 역할 행이 0/);
+  // ③ 값 칸 1 바이트를 바꾸면 옛 행과 다르다 → 던진다(교정 표는 글자 칸만 고친다).
+  const badVal = real.split('<span>#FBEEDC</span>').join('<span>#FBEEDD</span>');
+  assert.notEqual(badVal, real, '고착 — 뮤테이션이 입력을 안 바꿨다');
+  assert.throws(() => build(canon, readWith(badVal)), /값 .* 옛 행과 다르다/);
 });
