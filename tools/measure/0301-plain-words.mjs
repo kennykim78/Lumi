@@ -44,11 +44,14 @@ const die = (m) => { throw new Error(`0301-plain-words: ${m}`); };
  */
 export const SHAPES = Object.freeze([
   { word: '라 해요', re: /라\s*해요/, why: '전언 꼴 — 「~라 해요」(누가 말하는지 흐려진다 · §1-3)' },
-  { word: '흐르다', re: /(?<![가-힣])흐르/, why: '어간 「흐르」로 잡는다(흐르는 · 흐르고 · 흐릅니다)' },
+  /* ★ㄹ-불규칙 — 어간 「흐르」 한 음절 줄로는 「흘러·흐른·흐를·흐릅」을 **못 문다**(「릅」은 「르」와 다른 음절).
+     첫 판 주석이 「흐릅니다를 잡는다」고 적었지만 거짓이었다 → `0317 §2-2 W7` · 잠금 `0301-plain-words.test.mjs`. */
+  { word: '흐르다', re: /(?<![가-힣])(?:흐르|흐른|흐를|흐릅|흘러|흘렀)/, why: 'ㄹ-불규칙 활용 여섯(흐르는 · 흐른 · 흐를 · 흐릅니다 · 흘러요 · 흘렀다) · 「흘리다」는 다른 낱말이라 안 문다' },
   { word: '마디', re: /(?<![가-힣])마디(?![가-힣])/, why: '「큰 마디」 꼴 · 앞뒤 한글 경계로 합성어 배제' },
   { word: '바람', re: /(?<![가-힣])바람(?![가-힣])/, why: '⚠️「바람이 분다」 비유 · 「바라다」의 명사형과 겹칠 수 있다(세어서 올린다)' },
   { word: '소리를 내다', re: /소리를\s*내/, why: '「소리를 낸다 · 소리를 내요」 꼴' },
-  { word: '문이 열리다', re: /문이\s*열/, why: '「문이 열려요 · 문이 열린다」 꼴' },
+  /* ★「문이」만 물면 타동 꼴 「문을 열어요」를 못 본다(`0317 §2-2 W7` · `tarot.world.up.work`). */
+  { word: '문이 열리다', re: /문[이을]\s*열/, why: '「문이 열려요 · 문을 열어요」 꼴(자동·타동 둘)' },
   { word: '사이', re: /(?<![가-힣])사이(이|가|는|은|를|를|의|에|에서|로|도)?(?![가-힣])/, why: '★**관계 뜻**만 금지인데 기계는 못 가른다 — 장이 「사람이 본다」고 적었다(세어서 올린다)' },
 ]);
 
@@ -166,7 +169,7 @@ export function scan(lex = lexicon(), rows = cells()) {
      오늘 면으로 셌다 — 판정 §3 이 그 범위를 **다음 회차 표**라고 적어 둔 바로 그 줄이다. */
   const faces = todayKeys();
   const today = hits.filter((h) => h.file === 'step.json' && faces.has(h.key));
-  return { cells: rows.length, hits, today, byWord: [...byWord.entries()].sort((a, b) => b[1] - a[1]) };
+  return { files: new Set(rows.map((c) => c.file)).size, cells: rows.length, hits, today, byWord: [...byWord.entries()].sort((a, b) => b[1] - a[1]) };
 }
 
 /**
@@ -251,6 +254,8 @@ if (isMain(import.meta.url)) {
   say('사전(장 §1-1 에서 읽음)', `${lex.length} 종 — ★**`
     + `L7 수입 ${lex.filter((l) => l.from.startsWith('L7')).length}**(검증된 경계) · `
     + `꼴 ${lex.filter((l) => l.from === '꼴').length} · 낱말 ${lex.filter((l) => l.from === '낱말').length}`);
+  /* ★커버리지 절대수 — 파일 수를 같이 찍는다(`0317 §6 2` · 비율·「통과」만 찍으면 빈 스캔과 구별이 안 된다). */
+  say('훑은 파일(v2 팩)', r.files);
   say('훑은 문장(v2 팩)', r.cells);
   say('★금지어가 든 문장', r.hits.length);
   say('  그중 오늘 면 몫', r.today.length);
