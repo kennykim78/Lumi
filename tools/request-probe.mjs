@@ -70,6 +70,17 @@ export const INCOMING_SOURCES = Object.freeze({
   'RC16-D': Object.freeze({ files: Object.freeze(filesOfReq('RC16-D')), copy: copyFileOf('RC16-D') }),
   'RC17-E': Object.freeze({ files: Object.freeze(filesOfReq('RC17-E')), copy: copyFileOf('RC17-E') }),
   'RC18-F': Object.freeze({ files: Object.freeze(filesOfReq('RC18-F')), copy: copyFileOf('RC18-F') }),
+  'RC19-G': Object.freeze({ files: Object.freeze(filesOfReq('RC19-G')), copy: copyFileOf('RC19-G') }),
+});
+
+/** RC19-G 공통 머리 — 발신 = designer MCP 직접 쓰기(r1 · 반려 0) · 감독 수락 `0315 §11` · 한 날. */
+const RC19G_META = Object.freeze({
+  asOf: '2026-09-29', sent: '2026-09-29', repliedAt: '2026-09-29',
+  atRegistration: 0,
+  atRegistrationOf: '원천 부재 기준(RC16-D~RC18-F 와 같은 자) — 가져오기 커밋의 부모에는 `_comp-import/incoming/` 에 RC19-G 가 없다 → 0. '
+    + '★가져오기와 등재가 **한 커밋**이다(`0315 §11-3 1`) — 그래서 지금 값이 아니라 원천이 들어오기 전 값을 적는다',
+  kind: '요청',
+  kindWhy: '브리프 `_workspace/design/RC19-G/brief.md` §1·§2 — 10a 이어 판 11a + 10d 교정 표 한 행 **시안 요청**(0315 §2-2 N1) · 수락 = 0315 §11',
 });
 
 /** RC18-F 공통 머리 — 발신 = designer MCP 직접 쓰기(r1 반려 → r2) · 감독 수락 `0313 §12` · 한 날. */
@@ -358,6 +369,20 @@ export const REQUESTS = [
   { id: 'RC18-F-tarot', what: '10c 걸음 ③ 머리 카드 「타로」', needle: '>타로</span>', expect: 'present', source: 'RC18-F', anchor: 'id="10c"',
     presentWhy: '머리 카드 「타로 · 걸음 3 / 4」 가 ③ 전·후에 남았다는 표지(r1 반려 사유 · `0313 §11-2`) — 판 안 3 틀',
     ...RC18F_META },
+  /* ══ RC19-G — 걸음 ① 요약 줄 11a + 10d 교정 한 행 (2026-09-29 · 0315 §11-3 1) ══
+   * 원천 = `_comp-import/incoming/` RC19-G 두 파일(`source: 'RC19-G'`). 니들 4 = 판 11a · 요약 줄 슬롯 `{interp}` 1(판 구간 ·
+   *   슬롯 판만 · 실값 판 둘은 실제 글자) · 회귀 가드 `{q1}` 0(판 구간) · 10d 교정 새 칸 글자(copy 원천 · 구 칸은 가림). */
+  { id: 'RC19-G-11a', what: '걸음 ① 요약 줄 판 11a(10a 이어)', needle: 'id="11a"', expect: 'present', source: 'RC19-G', anchor: 'REQ:RC19-G',
+    presentWhy: '아트보드 id — 판의 존재 표지(v1 정본 11a 와 다른 파일 · 원천이 incoming 이라 안 섞인다)', ...RC19G_META },
+  { id: 'RC19-G-interp', what: '11a 요약 줄 값 슬롯 `{interp}`', needle: '{interp}</span>', expect: 'present', source: 'RC19-G', anchor: 'id="11a"',
+    presentWhy: '요약 줄 값이 풀이 슬롯 하나라는 표지(`0315 §11-1` E2 · 1) — 주석 칸의 `{interp}` 는 `</span>` 가 안 붙어 안 센다',
+    ...RC19G_META },
+  { id: 'RC19-G-x1', what: '11a 요약 줄의 물음 슬롯 `{q1}`', needle: '{q1}', expect: 'absent', source: 'RC19-G', anchor: 'id="11a"',
+    guard: '회귀 가드 — 10a 요약 줄 「걸음 1 {q1} · {interp}」 의 {q1}(N1 · 답할 자리 없는 물음). 원천 부재 기준 0 이라 도착 표지가 못 된다',
+    ...RC19G_META },
+  { id: 'RC19-G-soft', what: '10d 교정 — band-soft 쓰는 자리 새 칸', needle: '쓰는 자리: public/assets/v2-report.css:82', expect: 'present', source: 'RC19-G', anchor: 'REQ:RC19-G',
+    presentWhy: '교정 표 신 칸 글자(구 칸 「대신 씀」 거짓 현재형은 가림으로 빠진다) — 생성기 replace 가 이 글자를 tokens-v2.css 주석으로 옮긴다(`0315 §11-3 2`)',
+    ...RC19G_META },
 ];
 
 /* ══ 발신 전 등재 (2026-08-19 신설 · 지시 0050 조건 4ⓑ) ═════════════════════

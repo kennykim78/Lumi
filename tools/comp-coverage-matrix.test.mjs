@@ -1322,16 +1322,18 @@ test('IN1 ★incoming 판 전수가 선언과 **양방향**으로 맞는다 — 
  *   `web/v2CoupleScoreLabel.test.js` S1~S3). 착지 2 → 3 · 미구현 1 → 0. */
 /* ★2026-09-28 `0311 §12-4` — RC17-E 넷(9a·9b·9c·9d)이 들어오자마자 **착지**(코드가 먼저 섰고 DOM 시험이 문다 ·
  *   이식 대조 = 판 마크업 사실 ↔ 잠금 기대값 · 새로 지을 것 0). 착지 3 → 7 · 판 6 → 10 · 미구현 0 그대로. */
-test('IN3 ★incoming 상태별 절대수 — 착지 10 · 미대조 2 · 비화면 1 · 미구현 0', { skip: INC_MISSING }, () => {
+/* ★2026-09-29 `0315 §11-3 1` — RC19-G `11a` 도착 = **미구현**(코드는 아직 `{q1}` · `{interp}` 한 줄 말줄임 · N1 옮김 = §11-3 3).
+ *   판 13 → 14 · 미구현 0 → 1. */
+test('IN3 ★incoming 상태별 절대수 — 착지 10 · 미대조 2 · 비화면 1 · 미구현 1', { skip: INC_MISSING }, () => {
   const m = incomingMatrix();
   const by = (s) => m.rows.filter((r) => r.status === s).map((r) => r.key).sort();
-  assert.equal(m.rows.length, 13, '★incoming 판 = RC16-D 6 + RC17-E 4 + RC18-F 3(0313 §12-3 1)');
+  assert.equal(m.rows.length, 14, '★incoming 판 = RC16-D 6 + RC17-E 4 + RC18-F 3 + RC19-G 1(0315 §11-3 1)');
   assert.deepEqual(by('착지'), ['RC16-D:8a', 'RC16-D:8b', 'RC16-D:8f', 'RC17-E:9a', 'RC17-E:9b', 'RC17-E:9c', 'RC17-E:9d',
     'RC18-F:10a', 'RC18-F:10b', 'RC18-F:10c'],
   '★착지 판이 8a·8b·8f + 9a~9d + 10a~10c 가 아니다');
   assert.deepEqual(by('미대조'), ['RC16-D:8d', 'RC16-D:8e']);
   assert.deepEqual(by('비화면'), ['RC16-D:8c']);
-  assert.deepEqual(by('미구현'), []);
+  assert.deepEqual(by('미구현'), ['RC19-G:11a']);
   for (const r of m.rows.filter((x) => x.status === '착지')) {
     assert.ok(existsSync(join(ROOT, r.impl)), `${r.key} 착지인데 impl 이 없다`);
   }

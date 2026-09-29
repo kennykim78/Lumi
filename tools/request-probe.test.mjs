@@ -28,6 +28,8 @@ const SRC_ROWS = REQUESTS.filter((r) => r.source === 'RC16-D');
 const SRC17 = REQUESTS.filter((r) => r.source === 'RC17-E');
 /* ★2026-09-28(0313 §12-3 2) — 셋째 원천 RC18-F. `K*` 가 따로 잠근다. */
 const SRC18 = REQUESTS.filter((r) => r.source === 'RC18-F');
+/* ★2026-09-29(0315 §11-3 1) — 넷째 원천 RC19-G. `L*` 가 따로 잠근다. */
+const SRC19 = REQUESTS.filter((r) => r.source === 'RC19-G');
 
 test('등록 위생 — 모든 요청에 확인 문자열이 있다(대상 N 을 찍는다)', () => {
   assert.ok(REQUESTS.length >= 16);
@@ -170,7 +172,8 @@ test('★원래 결함 — 미반영을 성격으로 가른다(요청 3 · 통�
   assert.equal(activeOf(REQUESTS).length + pendingOf(REQUESTS).length, REQUESTS.length, '합 항등 — 어디로도 안 샌다');
   // ★2026-09-28(0311 §12-4 3) — 원천이 둘이다(RC16-D · RC17-E). 셋의 합이 대장 전체여야 한다.
   // ★2026-09-28(0313 §12-3 2) — 원천이 셋이다(+ RC18-F).
-  assert.equal(V1.length + SRC_ROWS.length + SRC17.length + SRC18.length, REQUESTS.length, '★스냅샷 + 세 원천의 합이 대장 전체다 — 어느 쪽으로도 안 샌다');
+  // ★2026-09-29(0315 §11-3 1) — 원천이 넷이다(+ RC19-G).
+  assert.equal(V1.length + SRC_ROWS.length + SRC17.length + SRC18.length + SRC19.length, REQUESTS.length, '★스냅샷 + 네 원천의 합이 대장 전체다 — 어느 쪽으로도 안 샌다');
 });
 
 test('kind 뮤테이션 — 통보를 요청으로 바꾸면 부채 수가 늘어난다(축이 실제로 일한다)', { skip: MISSING }, () => {
@@ -335,7 +338,7 @@ test('N4 전환 안전 — 정본을 구간으로 바꿔도 판정이 뒤집히�
   const srcScoped = srcAll.filter((r) => ANCHOR_ID_RE.test(r.anchor || ''));
   assert.equal(dAll.unscopable - d.unscopable, srcAll.length - srcScoped.length, '구간 없는 원천 행 = 앵커가 판 id 가 아닌 것');
   assert.deepEqual(srcScoped.map((r) => r.id), ['RC17-E-9a-next', 'RC17-E-9b-next', 'RC17-E-x1', 'RC17-E-x2', 'RC17-E-reason',
-    'RC18-F-frame', 'RC18-F-tarot']);
+    'RC18-F-frame', 'RC18-F-tarot', 'RC19-G-interp', 'RC19-G-x1']);
   assert.ok(dAll.rows.filter((x) => srcScoped.some((r) => r.id === x.id)).every((x) => x.scopedCount !== null), '판 구간 원천 행은 구간을 잡는다');
   // ★**판정** 뒤집힘 0 — 이것이 전환을 안전하게 만든 근거이고 지금도 참이다.
   assert.equal(d.verdictFlips.length, 0, `판정이 뒤집히는 항목: ${d.verdictFlips.map((x) => x.id)}`);
@@ -696,5 +699,59 @@ test('K2 ★뮤테이션 — 10b 틀을 지우면 frame 만 · 10c 머리 「타
 
 test('K3 등록 위생 — RC18-F 5 위반 0', { skip: MISSING || INC18_MISSING }, () => {
   const hy = needleHygiene(SRC18, readFileSync(P, 'utf8'));
+  assert.deepEqual(hy.problems, []);
+});
+
+/* ══ L — RC19-G 원천 (2026-09-29 · 0315 §11-3 1) ══════════════════════════════════════
+ * 니들 4 = 판 11a · 요약 줄 슬롯 `{interp}</span>`(판 구간 1 = 슬롯 판) · 회귀 가드 `{q1}` 0(판 구간) ·
+ *   10d 교정 신 칸 글자(copy 원천 · 구 칸 가림 1). */
+const INC19_MISSING = !SRC19.length || !INCOMING_SOURCES['RC19-G']
+  || !INCOMING_SOURCES['RC19-G'].files.every((f) => existsSync(join(INC17, f))) ? 'RC19-G 원천 부재 — 검사 불가' : false;
+function root19(mutSteps, mutCopy) {
+  const [fSteps, fCopy] = INCOMING_SOURCES['RC19-G'].files;
+  const steps = readFileSync(join(INC17, fSteps), 'utf8');
+  const copy = readFileSync(join(INC17, fCopy), 'utf8');
+  const nextS = mutSteps ? mutSteps(steps) : steps;
+  const nextC = mutCopy ? mutCopy(copy) : copy;
+  if (mutSteps) assert.notEqual(nextS, steps, '고착 — 뮤테이션이 steps 를 안 바꿨다');
+  if (mutCopy) assert.notEqual(nextC, copy, '고착 — 뮤테이션이 copy 를 안 바꿨다');
+  const root = mkdtempSync(join(tmpdir(), 'rp-rc19g-'));
+  mkdirSync(join(root, INCOMING_REL), { recursive: true });
+  writeFileSync(join(root, INCOMING_REL, fSteps), nextS, 'utf8');
+  writeFileSync(join(root, INCOMING_REL, fCopy), nextC, 'utf8');
+  return root;
+}
+const unmet19 = (root) => probe('', SRC19, { sources: { 'RC19-G': loadSource('RC19-G', root) } }).filter((r) => !r.met).map((r) => r.id);
+
+test('L1 ★RC19-G 원천 — 니들 4 전부 반영 · 슬롯 1 · 가드 0 · 구 칸 가림 1', { skip: INC19_MISSING }, () => {
+  assert.deepEqual(SRC19.map((r) => r.id), ['RC19-G-11a', 'RC19-G-interp', 'RC19-G-x1', 'RC19-G-soft'], '등재 = 0315 §11-3 1 의 니들');
+  const s = loadSource('RC19-G');
+  assert.equal(s.present, true);
+  assert.equal(s.masked, 1, '10d 교정 한 행 — 구 칸 1');
+  const rows = probe('', SRC19);
+  assert.deepEqual(rows.filter((r) => !r.met).map((r) => r.id), []);
+  const by = Object.fromEntries(rows.map((r) => [r.id, r.effective]));
+  assert.equal(by['RC19-G-interp'], 1, '슬롯 판 하나(실값 판 둘은 실제 글자 · 주석 칸은 </span> 없음)');
+  assert.equal(by['RC19-G-x1'], 0);
+  assert.equal(by['RC19-G-soft'], 1);
+  console.log('   RC19-G 원천 — 반영 ' + rows.filter((r) => r.met).length + '/' + rows.length);
+});
+
+test('L2 ★뮤테이션 — 슬롯을 지우면 interp 만 · {q1} 을 되살리면 x1 만 · 신 칸을 옛 글자로 두면 soft 만 운다', { skip: INC19_MISSING }, () => {
+  const roots = [];
+  try {
+    const ok = root19(null, null); roots.push(ok);
+    assert.deepEqual(unmet19(ok), [], '대조군 — 진짜 두 파일 사본은 4/4');
+    const noSlot = root19(inBoard('11a', '{interp}</span>', '{instrument}</span>')); roots.push(noSlot);
+    assert.deepEqual(unmet19(noSlot), ['RC19-G-interp']);
+    const q1Back = root19(inBoard('11a', '>{interp}</span>', '>{q1} · {interp}</span>')); roots.push(q1Back);
+    assert.deepEqual(unmet19(q1Back), ['RC19-G-x1']);
+    const oldCell = root19(null, (c) => c.split('쓰는 자리: public/assets/v2-report.css:82').join('지금 --v2-accent-soft 로 대신 씀')); roots.push(oldCell);
+    assert.deepEqual(unmet19(oldCell), ['RC19-G-soft']);
+  } finally { for (const r of roots) rmSync(r, { recursive: true, force: true }); }
+});
+
+test('L3 등록 위생 — RC19-G 4 위반 0', { skip: MISSING || INC19_MISSING }, () => {
+  const hy = needleHygiene(SRC19, readFileSync(P, 'utf8'));
   assert.deepEqual(hy.problems, []);
 });

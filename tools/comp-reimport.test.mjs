@@ -507,9 +507,15 @@ const R18_MISSING = MISSING || INC_MISSING || (!existsSync(join(INC, 'RC17-E-cop
 
 test('R18 ★RC17-E 교정 7 줄 — 대조됨 4(이음 2) · 대조 불가 2 · 없음 1(사유 등재) · 줄마다 대상 판', { skip: R18_MISSING }, async () => {
   const inc = await import('./_comp-incoming.mjs');
-  const rt = inc.rowTargetStatus();
-  assert.deepEqual(rt.problems, []);
-  assert.deepEqual(rt.skipped, ['RC16-D-copy.dc.html'], 'rowTargets 없는 copy = RC16-D(옛 자 몫 · 센다)');
+  const all = inc.rowTargetStatus();
+  assert.deepEqual(all.problems, []);
+  assert.deepEqual(all.skipped, ['RC16-D-copy.dc.html'], 'rowTargets 없는 copy = RC16-D(옛 자 몫 · 센다)');
+  /* ★2026-09-29(0315 §11-3 1) — 행별 대상 판 줄이 RC17-E 7 + RC19-G 1 = 8 이 됐다. 이 시험은 **RC17-E 몫만** 잰다
+   *   (요청으로 좁힌다 · 좁힌 수는 아래에 찍는다). RC19-G 한 줄 = 10d(`incoming/RC18-F-copy`) · 구·신 둘 다 괄호 서술 ⇒ 대조 불가. */
+  assert.equal(all.rows.length, 8, '★행별 대상 판 줄 = RC17-E 7 + RC19-G 1');
+  assert.deepEqual(all.rows.filter((r) => r.req === 'RC19-G').map((r) => [r.art, r.state, r.board, r.target]),
+    [['10d band-soft 쓰는 자리 · 요소', '대조 불가', '10d', 'incoming/RC18-F-copy.dc.html']]);
+  const rt = { ...all, rows: all.rows.filter((r) => r.req === 'RC17-E') };
   const got = Object.fromEntries(rt.rows.map((r) => [r.art, [r.state, r.via, r.target]]));
   assert.deepEqual(got, R18_EXPECT);
   const n = (s) => rt.rows.filter((r) => r.state === s).length;

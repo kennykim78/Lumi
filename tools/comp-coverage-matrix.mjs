@@ -2060,6 +2060,9 @@ export const INCOMING_STATUS = Object.freeze({
   'RC18-F:10a': { status: '착지', impl: 'web/screens/v2-today-steps.js', note: '걸음 ① 초대(4a 이어 · 설명 줄 0 · 「일」 알약 0 · 요약 줄·초대·도구 카드·「걸음 2로」) ↔ 잠금 `web/v2TodayPairs.test.js` L1(① 한 글자 0 · 빈 상자 0) · `web/v2TodaySteps.test.js` S10(① 풀이) · 이행 `0311 §5` 2-a' },
   'RC18-F:10b': { status: '착지', impl: 'web/screens/v2-today-steps.js', note: '수정구 ② 반응 두 짝(「오늘 운」↔풀이 · 「{layer} 운」↔신호) + 틀 「오늘 운과 {layer} 운이 반대예요」 · 질문 줄 유지 ↔ 잠금 `web/v2CrystalFrame.test.js` C1·C2 · `web/v2TodayPairs.test.js` L1(묶음 예외 0) · 이행 `0313 §5` 2-b · ⚠️라벨 앞 점 = 오늘 면 CSS 에 부품 없음(안 지음 · 0314) · 짝 사이 가는 줄 = 캡처 축' },
   'RC18-F:10c': { status: '착지', impl: 'web/screens/v2-today-steps.js', note: '걸음 ③ 뽑은 뒤 카드 아래 뜻 칸 3 · 「뜻」 라벨 0 · 조합 한 줄 0 · keep-all ↔ 잠금 `web/v2TodayPairs.test.js` A5(뜻 = meaningKey 팩 글자) · A3(방향 알약 3) · A2(뽑기 전 요약 줄) · A6(요약 줄 도구 이름) · 이행 `0313 §5` 2-c·2-d · ★머리 카드 「타로 · 걸음 3 / 4」 는 코드가 옳다(§11-2 · 10c 에도 있다)' },
+  /* ★★RC19-G(2026-09-29 · `0315 §11-3 1` · 수락 `0315 §11`). 11a = 10a 이어 판(머리 요약 줄 값 `{interp}` 하나 · 두 줄 접힘 ·
+   *   말줄임 0). 코드는 아직 「걸음 1 {q1} · {interp}」 한 줄 말줄임이다 — N1 옮김은 `§11-3 3`(제품 커밋)의 일 ⇒ **미구현**. */
+  'RC19-G:11a': { status: '미구현', impl: '', note: '걸음 ① 요약 줄 = summaryText([stepOneInterp(…)]) · {q1} 뺌 · 두 줄 접힘(keep-all · 말줄임 0 · 라벨 윗줄) · ③전 걸음 2 요약 줄은 한 줄 말줄임 그대로 — 이행 대기 `0315 §11-3 3`' },
   'RC17-E:9d': { status: '착지', impl: 'web/screens/v2-board-lenses.js', note: '보드 얼굴 줄 n=3 [3] · n=4 [2,2](판 마크업 행 수) ↔ 잠금 `web/v2BoardDress.test.js` W1 결정표 · 이행 eff6cf0 `faceRows`' },
 });
 

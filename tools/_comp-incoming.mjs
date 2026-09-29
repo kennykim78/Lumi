@@ -69,6 +69,18 @@ export const INCOMING_KNOWN = Object.freeze([
     boards: Object.freeze(['10a', '10b', '10c']) }),
   Object.freeze({ file: 'RC18-F-copy.dc.html', req: 'RC18-F', role: 'copy', canon: 'live-Lumi-v2.dc.html',
     copyRows: 0, rowTargets: Object.freeze({}) }),
+  /* ★RC19-G(2026-09-29 · 감독 수락 `0315 §11` · 반려 0 · 가져오기 `§11-3 1`) — 11a 걸음 ① 초대(10a 이어 · 머리 요약 줄
+   *   값 = `{interp}` 하나 · 두 줄까지 접힘 · 말줄임 0). ⚠️v1 정본의 11a~11e 와 **다른 파일**(머리 주석이 스스로 말한다).
+   *   copy 파일 = 10d(RC18-F-copy) 교정 표 **한 행**(band-soft 「쓰는 자리 · 요소」 칸만) — 대상 판 10d 는 정본이 아니라
+   *   `incoming/RC18-F-copy` 에 있다. 구·신 칸 둘 다 괄호 서술이라 글자로 대지 않는다(`대조 불가` 로 센다).
+   *   ★이 표는 생성기(`measure/0301-tokens-v2-gen` · `mode:'replace'`)가 **글자 칸 교정**으로 읽는다(§11-3 2). */
+  Object.freeze({ file: 'RC19-G-steps.dc.html', req: 'RC19-G', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['11a']) }),
+  Object.freeze({ file: 'RC19-G-copy.dc.html', req: 'RC19-G', role: 'copy', canon: 'live-Lumi-v2.dc.html',
+    copyRows: 1,
+    rowTargets: Object.freeze({
+      '10d band-soft 쓰는 자리 · 요소': Object.freeze({ target: 'incoming/RC18-F-copy.dc.html' }),
+    }) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);
