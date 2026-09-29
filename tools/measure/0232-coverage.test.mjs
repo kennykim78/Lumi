@@ -15,7 +15,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, chmodSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
@@ -65,11 +65,14 @@ test('V4 — ★★**뮤테이션: 하네스를 죽이면 그 라우트를 안 �
   try { git(['worktree', 'remove', wt, '--force']); } catch { /* 없으면 그만 */ }
   git(['worktree', 'add', '-q', '--detach', wt, 'HEAD']);
   /* ★★**내가 만든 관리 항목을 내가 지웠는지 확인한다**(판정 `0321` §5 6).
-   *   ⚠️앞 판은 지우기 실패를 `catch {}` 로 삼켰다 — Windows 에서 **다른 프로세스가 관리 폴더 안 파일을
-   *   공유-삭제 없이 잡고 있으면**(동시에 도는 git 이 ORIG_HEAD 를 읽는 순간 등) `worktree remove --force` 는
-   *   일부만 지우고 `.git/worktrees/<id>` 를 남긴다(ORIG_HEAD·refs·logs) → 다음 회차 add 는 같은 이름이
-   *   차 있어 `lumi-cov-mutN` 을 새로 판다 ⇒ **소리 없이 하나씩 쌓였다**(0321 기준 217).
-   *   ⇒ 관리 폴더 경로를 **만들 때** 받아 두고, 지운 뒤 **없음을 확인**한다. 남았으면 던진다(모르면 터진다).
+   *   ⚠️앞 판은 지우기 실패를 `catch {}` 로 삼켰다. 실패의 꼴(원자료 `_workspace/0321/leak-cause.txt`):
+   *   이 기계에서는 폴더에 **읽기 전용(R) 속성**이 뒤늦게 붙는다(설정 주체 모름 · `web/`·`.git/refs` 에도 있다).
+   *   Git for Windows 는 R 붙은 폴더를 못 지워 `worktree remove --force` 가 `.git/worktrees/<id>` 를
+   *   ORIG_HEAD·logs·refs 째 남기고(`Permission denied`) → 다음 회차 add 는 같은 이름이 차 있어
+   *   `lumi-cov-mutN` 을 새로 판다 ⇒ **소리 없이 하나씩 쌓였다**(0321 기준 217). 남의 핸들(공유-삭제 없이
+   *   파일을 잡은 프로세스)도 같은 꼴을 낸다.
+   *   ⇒ ① 지우기 전 **내 관리 폴더의** R 을 푼다(아는 원인) ② 관리 폴더 경로를 **만들 때** 받아 두고,
+   *   지운 뒤 **없음을 확인**한다. 남았으면 던진다(모르는 원인은 터진다).
    *   ⛔재시도·대기 없음 — 남은 것을 이름과 내용으로 말하고 빨개진다(치우기는 `git worktree prune`). */
   const admin = git(['-C', wt, 'rev-parse', '--absolute-git-dir']).trim();
   let body = null;
@@ -90,6 +93,12 @@ test('V4 — ★★**뮤테이션: 하네스를 죽이면 그 라우트를 안 �
   } catch (e) {
     body = e;
   }
+  // ① R 풀기 — 내가 만든 관리 폴더와 그 아래 폴더만(Windows 에서 chmod 쓰기 비트 = 읽기 전용 속성 해제)
+  const writable = (d) => {
+    chmodSync(d, 0o777);
+    for (const e of readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) writable(join(d, e.name));
+  };
+  if (existsSync(admin)) writable(admin);
   let removeErr = '';
   try { git(['worktree', 'remove', wt, '--force']); } catch (e) { removeErr = String(e.stderr || e.message).trim(); }
   const leftAdmin = existsSync(admin) ? readdirSync(admin) : null;
@@ -98,7 +107,7 @@ test('V4 — ★★**뮤테이션: 하네스를 죽이면 그 라우트를 안 �
   assert.ok(leftAdmin === null && !leftTree,
     `★사본 worktree 를 만들고 **다 못 지웠다** — 관리 폴더 ${admin} ${leftAdmin === null ? '없음' : `남음[${leftAdmin.join(', ')}]`}`
     + ` · 사본 폴더 ${leftTree ? '남음' : '없음'} · remove: ${removeErr || '(출력 없음)'}`
-    + ' — 다른 프로세스가 그 안 파일을 잡고 있었다(Windows). 치우기: git worktree prune');
+    + ' — R 은 풀었다 ⇒ 다른 원인(남의 핸들 등 · Windows). 치우기: git worktree prune');
 });
 
 test('V5 — ★잣대가 **너무 넓지 않다**(멀쩡한 자를 죽었다고 안 한다)', () => {
