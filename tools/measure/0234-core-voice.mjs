@@ -135,7 +135,20 @@ export function predicateRisk(list = rows()) {
    썩은 등재는 두지 않는다). `READ_OUT` 은 비우고 옛 두 줄은 `READ_OUT_RETIRED_0317` 에 **기록으로만** 둔다(아무도 안 읽는다).
    ⚠️새로 후보가 된 자리(`tarot.emperor.up.core` · `tarot.death.up.core`)는 **등재하지 않았다** — 「읽어서 뺄지」는 감독 자리다
    (이 자는 보고서 `left` 로 찍는다 · 시험은 등재 ⊆ 후보만 든다). */
-export const READ_OUT = Object.freeze([]);
+/* ★★**새 등재 둘**(2026-09-29 · `0319 §3 2` — 감독이 읽고 뺐다) — 둘 다 첫 마디가 **서술어**로 끝난다
+   (체언 종결 아님 · 오독 없음 · 짧아서 길이 잣대에 걸렸을 뿐). 옛 두 줄 기록(`READ_OUT_RETIRED_0317`)은 그대로 둔다. */
+export const READ_OUT = Object.freeze([
+  {
+    key: 'tarot.emperor.up.core',
+    why: '「기준이 분명해요.」 — 서술어로 끝난다(형용사 `분명하다` + `요` · 체언 종결 아님) ⇒ ¬A 가 **맞다**(오독 아님). '
+      + '★후보로 걸린 이유는 「짧고 `요` 로 끝난다」뿐이다 — `0319` 가 읽음',
+  },
+  {
+    key: 'tarot.death.up.core',
+    why: '「하나가 끝나요.」 — 서술어로 끝난다(동사 `끝나다` + `요` · 체언 종결 아님) ⇒ ¬A 가 **맞다**(오독 아님). '
+      + '★후보로 걸린 이유는 「짧고 `요` 로 끝난다」뿐이다 — `0319` 가 읽음',
+  },
+]);
 const READ_OUT_RETIRED_0317 = Object.freeze([
   {
     key: 'tarot.high_priestess.up.core',

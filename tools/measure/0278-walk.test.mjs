@@ -56,3 +56,38 @@ test('W4 ★★완주는 **누른 뒤에만** 난다 — 노드가 있다고 ✅
   assert.match(src, /s4\.hidden/, '★걸음 ④ 의 숨김 상태를 안 본다');
   assert.match(src, /cards\.length !== 3/, '★카드 **셋**을 안 센다');
 });
+
+/**
+ * W5 — ★★`0319 §6 2` L2: ④ open 풀이(`step.signal-interp.54` 「이런 날은 위의 한 문장을 기준으로 하면 돼요.」)가
+ *   가리키는 **「위의 한 문장」이 성립한다** — 걸음 ④ DOM 에서 「오늘 한 문장」 카드(`v2-step__final-card`)가
+ *   반응 카드(`v2-step__reaction` · `{signal}`·`{interp}`)보다 **앞**이다(컴프 `8b` 두 카드 순서).
+ * ★원자료 = 그린 뿌리의 **자식 순서**(appendChild 차례 · 캡처 아님). 표본 넷 전부 · 그중 open 이 하나 이상이어야 공허하지 않다.
+ * ★공허 방지: 같은 자식 목록을 **뒤집은 사본**에 같은 판정을 걸면 **운다**(판정이 순서를 실제로 본다).
+ * ⚠️안 보는 것: 진짜 브라우저의 **보이는 위치**(CSS `order`·`flex-direction` 이 뒤집어도 이 자는 모른다 —
+ *   지금 두 카드에 그런 규칙 0 · 보이는 순서는 `web/v2TodayPairs.test.js` 실렌더 축) · 글자가 무엇인가(그건 L3 · `0295-amend` A18).
+ */
+test('W5 ★★걸음 ④ — 「오늘 한 문장」 카드가 반응 카드보다 앞이다(`0319 §6 2` L2 · open 표본 포함)', async () => {
+  const { installEnv, walkToday } = await import('./0278-walk.mjs');
+  installEnv();
+  const has = (n, cls) => typeof n.className === 'string' && n.className.split(' ').includes(cls);
+  /** 판정 — 자식 목록에서 두 카드가 **각각 하나뿐**이고 한 문장이 앞인가. 모르면(없거나 둘) 던진다. */
+  const finalFirst = (kids) => {
+    const fi = kids.flatMap((c, i) => (has(c, 'v2-step__final-card') ? [i] : []));
+    const ri = kids.flatMap((c, i) => (has(c, 'v2-step__reaction') ? [i] : []));
+    if (fi.length !== 1 || ri.length !== 1) throw new Error(`★두 카드가 하나씩이 아니다 — 한 문장 ${fi.length} · 반응 ${ri.length}`);
+    return fi[0] < ri[0];
+  };
+  const agrees = [];
+  for (const s of SAMPLES) {
+    const sink = {};
+    const row = await walkToday(s, sink);
+    assert.equal(row.reached, 4, `★${s.instrument}: 걸음 ④ 에 못 닿았다 — ${row.stop}`);
+    const s4 = sink.root.find((n) => has(n, 'v2-step--4'));
+    assert.ok(s4, `★${s.instrument}: 걸음 ④ 노드가 없다`);
+    agrees.push(s4.getAttribute('data-agree'));
+    assert.ok(finalFirst(s4.children), `★${s.instrument}(${s4.getAttribute('data-agree')}): 반응 카드가 「오늘 한 문장」보다 앞이다 — 「위의 한 문장」이 거짓이 된다`);
+    /* 공허 방지 — 뒤집은 사본은 운다. */
+    assert.equal(finalFirst([...s4.children].reverse()), false, `★${s.instrument}: 뒤집어도 초록 — 판정이 순서를 안 본다`);
+  }
+  assert.ok(agrees.includes('open'), `★open 표본 0 — 이 잠금이 드는 칸(④ open)을 한 번도 안 걸었다 · ${agrees.join(',')}`);
+});

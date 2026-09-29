@@ -311,8 +311,13 @@ test('A16 — ★`0317 §4` 표: 마흔하나 키 바이트 == 표 「새 글자
   const parsed = keyAmendRows(['0317']);
   assert.deepEqual(parsed.map((r) => [r.key, r.text]), eye, '★파서가 읽은 줄이 제 눈과 다르다');
   const packs = { step: JSON.parse(readFileSync(join(DIR, 'step.json'), 'utf8')), tarot: JSON.parse(readFileSync(join(DIR, 'tarot.json'), 'utf8')) };
-  const bad = eye.filter(([k, v]) => packs[k.split('.')[0]][k] !== v).map(([k, v]) => `${k}: 팩 「${packs[k.split('.')[0]][k]}」 ≠ 표 「${v}」`);
-  assert.deepEqual(bad, [], `★디스크 팩이 0317 §4 와 다르다 ${bad.length}/${eye.length}`);
+  /* ★★소유권 이동(2026-09-29 · `0319 §4-1`) — 뒤 판정이 다시 간 자리(`step.signal-interp.54` · X1)는 디스크 대조에서 빼고
+     **뒤 판정 잠금(A18)** 이 문다. ⛔조용히 빼지 않는다 — 넘긴 자리를 이름으로 든다(0 이면 이 줄이 공허하다). */
+  const later = new Set(keyAmendRows(['0319']).map((r) => r.key));
+  const handed = eye.filter(([k]) => later.has(k));
+  assert.deepEqual(handed.map(([k]) => k), ['step.signal-interp.54'], '★0319 로 넘어간 0317 §4 자리가 달라졌다');
+  const bad = eye.filter(([k]) => !later.has(k)).filter(([k, v]) => packs[k.split('.')[0]][k] !== v).map(([k, v]) => `${k}: 팩 「${packs[k.split('.')[0]][k]}」 ≠ 표 「${v}」`);
+  assert.deepEqual(bad, [], `★디스크 팩이 0317 §4 와 다르다 ${bad.length}/${eye.length - handed.length}`);
 });
 
 /**
@@ -335,4 +340,52 @@ test('A17 — ★★타로 뜻 core·self 에 「자리」 0 · 「니다」 0(+
   const k0 = cells[0];
   const mut = hitsOf({ ...tarot, [k0]: `${tarot[k0]} 자리예요.` });
   assert.equal(mut.length, 1, '★뮤테이션 한 칸이 안 운다');
+});
+
+/**
+ * A18 — ★`0319 §6 2` L3: `0319 §4` 표 여섯 칸 바이트 == 표 「새 글자」(제 눈 · 파서 · 디스크 팩).
+ * ★제 눈 — 「| `step.」·「| `tarot.」 로 시작하는 줄 · 칸 셋(키 · 지금 · 새 글자) · 셋째 칸 굵게만 벗긴다(⛔생성기 파서 수입 0 · 파서는 따로 불러 댄다).
+ * ★울릴 것 먼저: HEAD(5731384) 팩에서 6/6 빨강.
+ * ⚠️안 보는 것: 새 글자가 **좋은가**(golden `--strict`·L7·`0301-plain-words` 가 먼저 본다) · 「지금」 칸 == 옛 팩(그건 `applyKeyAmend` 가 덮기 전에 문다).
+ */
+test('A18 — ★`0319 §4` 표: 여섯 키 바이트 == 표 「새 글자」(제 눈 · 파서 · 디스크 팩)', () => {
+  const md = readFileSync(orderPath('0319'), 'utf8');
+  const eye = md.split('\n').filter((l) => l.startsWith('| `step.') || l.startsWith('| `tarot.')).map((l) => {
+    const c = l.split('|').slice(1, -1).map((x) => x.trim());
+    assert.equal(c.length, 3, `★칸이 셋(키 · 지금 · 새 글자)이 아니다 — ${l}`);
+    return [c[0].split('`')[1], c[2].replace(/^\*\*/, '').replace(/\*\*$/, '')];
+  });
+  assert.ok(eye.some(([k]) => k.startsWith('step.')) && eye.some(([k]) => k.startsWith('tarot.')),
+    `★제 눈 대조군이 한쪽이 비었다 — ${eye.map(([k]) => k).join(', ')}`);
+  const parsed = keyAmendRows(['0319']);
+  assert.deepEqual(parsed.map((r) => [r.key, r.text]), eye, '★파서가 읽은 줄이 제 눈과 다르다');
+  const packs = {};
+  const packOf = (k) => (packs[k.split('.')[0]] ||= JSON.parse(readFileSync(join(DIR, `${k.split('.')[0]}.json`), 'utf8')));
+  const bad = eye.filter(([k, v]) => packOf(k)[k] !== v).map(([k, v]) => `${k}: 팩 「${packOf(k)[k]}」 ≠ 표 「${v}」`);
+  assert.deepEqual(bad, [], `★디스크 팩이 0319 §4 와 다르다 ${bad.length}/${eye.length}`);
+});
+
+/**
+ * A19 — ★★`0319 §6 2` L1 · §4-1 규칙: **④ open 풀이는 행동을 말하지 않는다** — 결정을 권하지도 미루지도 않는다
+ *   (위 `{final}` open 여섯 줄은 밴드마다 권하는 행동이 반대라 어느 행동 글자든 누군가와 부딪힌다 · X1).
+ * ★칸은 **지도에서** 집는다(`INTERP_STEP4_BY_AGREE.open` · ⛔키 이름을 글자로 박지 않는다).
+ * ★행동 동사는 **어간 + 활용형**으로 본다 — 판정서가 적은 어간(`정하`·`고르`·`미루`·`서두르`·`넘기`·`하세요`)만
+ *   글자로 찾으면 「서둘러」(르 불규칙)·「골라」·「미뤄」·「넘겨」를 **원리적으로 못 본다**(golden ought 와 같은 병 · `0319 §6 1`).
+ *   ⇒ HEAD 「아직 어느 쪽도 아니니 **서둘러 정하**지 않아도 돼요.」 = 동사 **둘**(판정서 어간 글자 그대로면 「정하」 하나만 선다).
+ * ★공허 방지: 새 글자 끝에 「지금 골라 보세요.」 → 운다.
+ * ⚠️안 보는 것: 목록 밖 행동 동사(「기다리」·「해 보」 등) · 뜻으로 행동을 권하는 문장(기계는 어휘만).
+ */
+test('A19 — ★★④ open 풀이에 행동 동사 0(어간 + 활용형 · + 한 칸 뮤테이션 → 운다)', async () => {
+  const { INTERP_STEP4_BY_AGREE } = await import('../../web/v2StepKeys.js');
+  const key = INTERP_STEP4_BY_AGREE.open;
+  assert.ok(key, '★지도에 open 풀이 칸이 없다');
+  const ACTION = [
+    ['정하', /정하|정해|정했/], ['고르', /고르|골라|골랐/], ['미루', /미루|미뤄|미뤘/],
+    ['서두르', /서두르|서둘러|서둘렀/], ['넘기', /넘기|넘겨|넘겼/], ['하세요', /하세요/],
+  ];
+  const verbsOf = (s) => ACTION.filter(([, re]) => re.test(s)).map(([n]) => n);
+  const step = diskStep();
+  assert.equal(typeof step[key], 'string', `★팩에 ${key} 가 없다`);
+  assert.deepEqual(verbsOf(step[key]), [], `★${key} 「${step[key]}」 에 행동 동사`);
+  assert.deepEqual(verbsOf(`${step[key]} 지금 골라 보세요.`), ['고르'], '★뮤테이션 한 칸이 안 운다');
 });

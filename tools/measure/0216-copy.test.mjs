@@ -56,7 +56,16 @@ test('S1 — every sentence in the pack is byte-identical to the order (nothing 
     }
     assert.equal(tarot[k], v, `§2-a ${k} 가 발주와 다르다`);
   }
-  for (const [k, v] of c.heads) assert.equal(tarot[k], v.text, `§2-b ${k} 가 발주와 다르다`);
+  /* ★★`display.head` 도 키 표가 가져간다(2026-09-29 · `0319 §4-2` `tarot.lovers.display.head` — 머리 칸 첫 소유 이동).
+     ⇒ 위 `c.tarot` 과 같은 통으로 든다(「바뀌었다」 · 센다). 글자 값은 새 소유자 `0295-amend` A18 이 문다. */
+  for (const [k, v] of c.heads) {
+    if (TAKEN_KEYTABLE.has(k)) {
+      assert.notEqual(tarot[k], v.text, `${k} 는 키 표가 가져간 자리인데 옛 문장 그대로다`);
+      takenTable += 1;
+      continue;
+    }
+    assert.equal(tarot[k], v.text, `§2-b ${k} 가 발주와 다르다`);
+  }
   /* ★면제가 **공허하지 않다** — 가져간 자리가 이 팩에 실제로 있어야 한다(위 39줄과 같은 규율). */
   assert.ok([...c.tarot.keys()].some((k) => TAKEN_0236.has(k)), '`0236` 면제 목록이 이 팩과 안 맞물린다');
   // ★뒤 회차가 가져간 자리가 **실제로 있다**(0 이면 이 면제가 공허하고, 그건 그것대로 신호다)

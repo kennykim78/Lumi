@@ -60,8 +60,8 @@ class El {
   get text() { return this.all(() => true).map((n) => n._text).filter(Boolean); }
 }
 
-/** 전송만 대신한다 — ⛔앱 상태는 안 건드린다. */
-function installEnv() {
+/** 전송만 대신한다 — ⛔앱 상태는 안 건드린다. (export = `walkToday(s, sink)` 를 한 판씩 부르는 잠금용 · `0319 §6 2` L2) */
+export function installEnv() {
   globalThis.document = { createElement: (tag) => new El(tag) };
   globalThis.fetch = async (url) => {
     const p = fileURLToPath(url);
@@ -95,12 +95,17 @@ export const SAMPLES = Object.freeze([
 /** 오늘 면의 걸음 — 끝 화면은 ④(결론). */
 export const TODAY_STEPS = Object.freeze(['① 첫 신호', '② 도구', '③ 타로', '④ 결론']);
 
-/** 한 판 — 사람의 입력만 넣고 어디까지 가는지 본다. */
-export async function walkToday(sample) {
+/**
+ * 한 판 — 사람의 입력만 넣고 어디까지 가는지 본다.
+ * ★`sink`(선택 · 2026-09-29 `0319 §6 2` L2) — 주면 `sink.root` 에 그린 뿌리를 둔다(DOM **순서**를 원자료로 읽는 잠금용).
+ *   ⛔돌려주는 줄의 꼴은 안 바꾼다(W1~W4 · 완주 표 그대로).
+ */
+export async function walkToday(sample, sink = null) {
   /* ⛔속성 이름을 글자로 안 적는다 — **화면이 선언한 상수를 수입한다**(silent-read 규약). */
   const { renderV2TodaySteps, INSTRUMENT_ATTR } = await import('../../web/screens/v2-today-steps.js');
   const person = { birth: sample.birth, hour: sample.hour };
   const root = renderV2TodaySteps(person, sample.when);
+  if (sink) sink.root = root;
   await new Promise((r) => setTimeout(r, 0));          // 팩 promise 한 틱(⛔건너뛰기 아님)
 
   const got = root.find((n) => n.attrs[INSTRUMENT_ATTR]);

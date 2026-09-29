@@ -17,7 +17,7 @@
   "tarot.devil.rev.love": "왜 못 놓는지가 보이기 시작해요. 보이면 반은 풀린 거예요.",
   "tarot.devil.rev.work": "매인 데서 빠져나오는 자리예요. 다음 자리를 먼저 정하세요.",
   "tarot.devil.up.core": "알면서도 끊지 못하는 습관이나 관계가 있어요. 그게 무엇인지부터 적어 봐요.",
-  "tarot.devil.up.love": "끌리는 힘이 센 관계예요. 그 힘이 어디서 오는지는 봐야 해요.",
+  "tarot.devil.up.love": "끌리는 힘이 센 관계예요. 그 힘이 어디서 오는지 한 번 살펴봐요.",
   "tarot.devil.up.work": "놓기 어려운 일에 매여 있어요. 조건을 다시 읽어 보세요.",
   "tarot.emperor.display.head": "틀을 정하면 편해져요",
   "tarot.emperor.display.name": "황제",
@@ -79,14 +79,14 @@
   "tarot.justice.up.core": "주고받은 것을 공평하게 따져 볼 일이 있어요. 한쪽으로 기울면 그만큼 티가 나요.",
   "tarot.justice.up.love": "주고받는 게 맞는 관계예요. 서로 공평하다고 느껴요.",
   "tarot.justice.up.work": "원인과 결과가 또렷한 자리예요. 한 대로 돌아와요.",
-  "tarot.lovers.display.head": "둘 중 하나를 골라야 해요",
+  "tarot.lovers.display.head": "둘 중 하나를 고를 때예요",
   "tarot.lovers.display.name": "연인",
   "tarot.lovers.rev.core": "소통이 엇갈리기 쉬워요. 솔직하게 이야기하세요.",
   "tarot.lovers.rev.love": "한쪽이 아직 안 정했어요. 답을 재촉하면 더 늦어져요.",
   "tarot.lovers.rev.self": "둘 다 놓지 못하고 있어요. 그래서 어느 쪽도 진행이 안 돼요.",
   "tarot.lovers.up.core": "둘 중 하나를 고르게 돼요. 따지는 것보다 마음이 끌리는 쪽이 있어요.",
   "tarot.lovers.up.love": "서로를 고른 관계예요. 고르는 일이 한 번으로 끝나지는 않아요.",
-  "tarot.lovers.up.self": "둘 중 하나를 골라야 해요. 고르면 나머지는 놓는 거예요.",
+  "tarot.lovers.up.self": "둘 중 하나를 고를 때예요. 고르면 나머지는 놓게 돼요.",
   "tarot.magician.display.head": "가진 걸로 충분해요",
   "tarot.magician.display.name": "마법사",
   "tarot.magician.rev.core": "집중이 흩어지기 쉬워요. 한 가지에 힘을 모으세요.",
@@ -148,5 +148,5 @@
   "tarot.world.rev.core": "마지막 한 걸음이 남았어요. 조금만 더.",
   "tarot.world.rev.work": "거의 다 왔는데 안 끝내고 있어요. 마지막 한 칸이 남았어요.",
   "tarot.world.up.core": "한 가지를 끝까지 해냈어요. 겪은 것이 그대로 내 힘이 돼요.",
-  "tarot.world.up.work": "한 바퀴가 닫히는 자리예요. 마무리가 다음 문을 열어요."
+  "tarot.world.up.work": "한 가지 일이 끝나 가는 때예요. 잘 마무리하면 다음 일이 쉬워져요."
 }
