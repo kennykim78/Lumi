@@ -15,7 +15,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
@@ -64,6 +64,15 @@ test('V4 — ★★**뮤테이션: 하네스를 죽이면 그 라우트를 안 �
   const git = (a) => execFileSync('git', a, { cwd: ROOT, stdio: 'pipe', encoding: 'utf8' });
   try { git(['worktree', 'remove', wt, '--force']); } catch { /* 없으면 그만 */ }
   git(['worktree', 'add', '-q', '--detach', wt, 'HEAD']);
+  /* ★★**내가 만든 관리 항목을 내가 지웠는지 확인한다**(판정 `0321` §5 6).
+   *   ⚠️앞 판은 지우기 실패를 `catch {}` 로 삼켰다 — Windows 에서 **다른 프로세스가 관리 폴더 안 파일을
+   *   공유-삭제 없이 잡고 있으면**(동시에 도는 git 이 ORIG_HEAD 를 읽는 순간 등) `worktree remove --force` 는
+   *   일부만 지우고 `.git/worktrees/<id>` 를 남긴다(ORIG_HEAD·refs·logs) → 다음 회차 add 는 같은 이름이
+   *   차 있어 `lumi-cov-mutN` 을 새로 판다 ⇒ **소리 없이 하나씩 쌓였다**(0321 기준 217).
+   *   ⇒ 관리 폴더 경로를 **만들 때** 받아 두고, 지운 뒤 **없음을 확인**한다. 남았으면 던진다(모르면 터진다).
+   *   ⛔재시도·대기 없음 — 남은 것을 이름과 내용으로 말하고 빨개진다(치우기는 `git worktree prune`). */
+  const admin = git(['-C', wt, 'rev-parse', '--absolute-git-dir']).trim();
+  let body = null;
   try {
     const target = join(wt, 'tools/wordbreak-sweep.mjs');
     const before = readFileSync(target, 'utf8');
@@ -78,9 +87,18 @@ test('V4 — ★★**뮤테이션: 하네스를 죽이면 그 라우트를 안 �
     const lost = rs.filter((r) => !bent.hit.has(r));
     assert.ok(lost.length > 0, '★하네스를 죽였는데 안 도는 라우트가 안 늘었다 — 이 잠금이 공허하다');
     assert.deepEqual(lost, rs.filter((r) => !live.hit.has(r)), '죽인 것과 뺀 것이 같은 결과라야 한다');
-  } finally {
-    try { git(['worktree', 'remove', wt, '--force']); } catch { /* 지워졌으면 그만 */ }
+  } catch (e) {
+    body = e;
   }
+  let removeErr = '';
+  try { git(['worktree', 'remove', wt, '--force']); } catch (e) { removeErr = String(e.stderr || e.message).trim(); }
+  const leftAdmin = existsSync(admin) ? readdirSync(admin) : null;
+  const leftTree = existsSync(wt);
+  if (body) throw body;
+  assert.ok(leftAdmin === null && !leftTree,
+    `★사본 worktree 를 만들고 **다 못 지웠다** — 관리 폴더 ${admin} ${leftAdmin === null ? '없음' : `남음[${leftAdmin.join(', ')}]`}`
+    + ` · 사본 폴더 ${leftTree ? '남음' : '없음'} · remove: ${removeErr || '(출력 없음)'}`
+    + ' — 다른 프로세스가 그 안 파일을 잡고 있었다(Windows). 치우기: git worktree prune');
 });
 
 test('V5 — ★잣대가 **너무 넓지 않다**(멀쩡한 자를 죽었다고 안 한다)', () => {
