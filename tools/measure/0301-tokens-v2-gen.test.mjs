@@ -13,7 +13,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { build, css, OUT, tableOf, CONTINUATIONS, withContinuations } from './0301-tokens-v2-gen.mjs';
-import { incomingPath, parseCopyTable } from '../_comp-incoming.mjs';
+import { incomingPath, parseCopyTable, knownOf } from '../_comp-incoming.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const CANON = join(ROOT, '_comp-import/live-Lumi-v2.dc.html');
@@ -150,7 +150,9 @@ const soft = (text) => {
 };
 const newCell = () => {
   const rows = parseCopyTable(readFileSync(incomingPath(RC19G), 'utf8'));
-  assert.equal(rows.length, 1, '교정 표 행 ' + rows.length + ' — 1 이어야 한다');
+  /* 행 수는 **등재에서** 댄다(count-locks L4 — 훑은 결과를 리터럴로 잠그지 않는다). */
+  assert.equal(rows.length, knownOf(RC19G).copyRows, '교정 표 행 ' + rows.length + ' ≠ 등재 copyRows');
+  assert.ok(rows.length >= 1, '교정 표에서 한 행도 못 읽었으면 이 잠금은 공허하다');
   return rows[0];
 };
 
@@ -175,7 +177,9 @@ test('T9 ★뮤테이션 — mode 지움(이어 붙이기) → 옛 주석 생존
   // ① mode 를 지우면(= 이어 붙이기) band-soft 행이 둘이 되고 css 는 옛 주석을 남긴다 — 잠금이 운다.
   const noMode = CONTINUATIONS.map((c) => (c.mode ? { board: c.board, from: c.from, file: c.file } : c));
   const appended = build(canon, readWith(real), noMode);
-  assert.equal(appended.rows.filter((r) => r.board === '7j' && r.role === 'band-soft').length, 2, '이어 붙이기 = 같은 역할 행 둘');
+  /* ★절대수가 아니라 **대조군 + 1** 로 문다(count-locks L4 · T7 과 같은 꼴). */
+  const softRows = (b) => b.rows.filter((r) => r.board === '7j' && r.role === 'band-soft');
+  assert.equal(softRows(appended).length, softRows(ok).length + 1, '이어 붙이기 = 같은 역할 행이 하나 더');
   assert.equal(soft(css(appended)), old, '★mode 를 지웠는데 옛 주석이 안 살았다 — 뮤테이션이 무작동');
   assert.notEqual(soft(css(appended)), neu);
   // ② 대상 역할 이름을 틀리면 7j 에 같은 역할 행이 0 → 던진다.
