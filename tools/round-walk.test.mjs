@@ -87,26 +87,25 @@ test('RW4 ★안 걸은 것을 이름으로 든다 — 빈 목록이면 「전�
 
 /* ★★`0319 §5`(B) — **판별 자체의 잠금**(브라우저 없음 · 가짜 로케이터).
  *   옛 자는 예산이 끝나면 「없다」였다 → 이 시험의 「늦음」 칸이 **안보임** 으로 가서 운다(뮤테이션 대조).
- *   ★가짜는 `waitFor({timeout})` · `or` · `first` 만 흉내낸다 — 정해진 ms 뒤에 보이거나(appearAt) 끝내 안 보인다(null). */
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-function fakeWait(atAbs) {
-  return async ({ timeout }) => {
-    assert.ok(timeout > 0, `★timeout 0 은 Playwright 에서 무한 대기다 — 넘기면 안 된다(${timeout})`);
-    const left = atAbs - Date.now();
-    if (left <= timeout) { await sleep(Math.max(0, left)); return; }
-    await sleep(timeout);
-    throw new Error('timeout');
-  };
-}
-function fakeLoc(appearAt) {
-  const at = appearAt == null ? Infinity : Date.now() + appearAt;
-  return fakeFrom(at);
-}
-function fakeFrom(at) {
+ *   ★가짜는 `waitFor({timeout})` · `or` · `first` 만 흉내낸다 — 가상 시각 `at` 에 보이거나(null = 끝내 안 보인다).
+ *   ⚠️★**진짜 시계를 안 쓴다**(2026-09-29 · 첫 판 실측): 첫 판은 `setTimeout` 으로 60ms 예산을 흉내냈고
+ *     극부하(바쁜 워커 8 × 시험 4)에서 4판 중 2판이 울었다(타이머가 늦게 깨 「늦음」이 「보임」이 됨 ·
+ *     `_workspace/0319/rw/rw-load-new-{2,4}.txt`) — ★**부하에서만 우는 자를 내가 하나 더 만들었다.**
+ *     ⇒ 한 경우의 가짜들이 **가상 시계 하나**를 나눠 쓴다: 기다림은 `timeout` 만큼 시계를 밀고, 보이면 그 시각에 선다.
+ *     받은 `timeout` 은 `seen` 에 남긴다(「상한까지 기다렸나」를 진짜 ms 대신 **넘긴 값**으로 본다). */
+function fakeClock() { return { t: 0, seen: [] }; }
+function fakeLoc(clk, appearAt) { return fakeFrom(clk, appearAt == null ? Infinity : appearAt); }
+function fakeFrom(clk, at) {
   const loc = {
     at,
-    waitFor: fakeWait(at),
-    or: (other) => fakeFrom(Math.min(at, other.at)),
+    async waitFor({ timeout }) {
+      assert.ok(timeout > 0, `★timeout 0 은 Playwright 에서 무한 대기다 — 넘기면 안 된다(${timeout})`);
+      clk.seen.push(timeout);
+      if (at <= clk.t + timeout) { clk.t = Math.max(clk.t, at); return; }
+      clk.t += timeout;
+      throw new Error('timeout');
+    },
+    or: (other) => fakeFrom(clk, Math.min(at, other.at)),
     first: () => loc,
   };
   return loc;
@@ -116,44 +115,57 @@ test('RW8 ★★판별 — 늦게 보인 것은 멈춤이 아니다 · 끝내 �
   assert.deepEqual([...SEE_KINDS], ['보임', '늦음', '안보임']);
   assert.equal(SEE_CEIL_MS, BOOT_CEIL_MS, '★상한은 새 수가 아니다 — 부팅 상한 그대로');
   const before = SEE_TIMINGS.length;
-  const a = await seeFirst([{ loc: fakeLoc(10), label: 'a', budget: 120 }], 400);
-  assert.equal(a.kind, '보임');
-  assert.equal(a.ok, true);
-  const b = await seeFirst([{ loc: fakeLoc(200), label: 'b', budget: 60 }], 400);
-  assert.equal(b.kind, '늦음', `★예산 60 을 넘겨 200 에 보였다 — 늦음이어야 한다(옛 자는 여기서 멈췄다) · 실제 ${b.kind}`);
-  assert.equal(b.ok, false, '늦음은 예산 축에서는 실패다(ok=false)');
-  assert.ok(b.ms >= 190 && b.ms < 400, `늦음의 ms 는 보인 시각이다: ${b.ms}`);
-  const c = await seeFirst([{ loc: fakeLoc(null), label: 'c', budget: 60 }], 250);
-  assert.equal(c.kind, '안보임');
-  assert.ok(c.ms >= 240, `안보임은 상한까지 기다린 뒤다: ${c.ms}`);
-  // 둘 중 하나(옛 `a || b`) — 둘째가 예산 안이면 보임 · 예산은 차례로 쓴다
-  const d = await seeFirst([{ loc: fakeLoc(null), label: 'd1', budget: 50 },
-    { loc: fakeLoc(70), label: 'd2', budget: 60 }], 400);
-  assert.equal(d.kind, '보임');
-  assert.equal(d.text, 'd2');
-  assert.equal(d.budget, 110, '★둘째의 예산은 앞 예산을 더한 누적이다(옛 차례 그대로)');
-  // 둘 다 예산을 넘기고 둘째가 늦게 — 늦음(어느 하나라도 · 없는 쪽에서 상한을 다 쓰지 않는다)
-  const e = await seeFirst([{ loc: fakeLoc(null), label: 'e1', budget: 40 },
-    { loc: fakeLoc(180), label: 'e2', budget: 40 }], 400);
-  assert.equal(e.kind, '늦음');
-  assert.ok(e.ms < 300, `없는 쪽에서 상한을 다 쓰면 안 된다: ${e.ms}`);
-  assert.equal(SEE_TIMINGS.length - before, 5, '한 번 부를 때 기록 한 줄');
-  SEE_TIMINGS.length = before;
-  await assert.rejects(() => seeFirst([{ loc: fakeLoc(0), label: 'z', budget: 0 }], 400), /양수/,
-    '★예산 0 = 무한 대기 — 모르면 터진다');
-  await assert.rejects(() => seeFirst([], 400), /후보/);
-  // 찍는 줄 — 늦음과 안보임이 따로 선다
-  SEE_TIMINGS.push({ text: 'L', ms: 3000, ok: false, kind: '늦음', budget: 2500 },
-    { text: 'M', ms: 20001, ok: false, kind: '안보임', budget: 2500 });
-  const lines = reportSeeTimings(() => {});
-  // `from` — 뒤 시험이 앞 시험의 기록을 안 섞는다
-  const tail = reportSeeTimings(() => {}, before + 1);
-  SEE_TIMINGS.length = before;
-  assert.ok(tail.some((l) => l.includes('안 보임 1 —')) && !tail.some((l) => l.includes('늦음 1 —')),
-    '★from 이 기록을 안 자른다 — 앞 시험의 늦음이 섞였다');
-  assert.ok(lines.some((l) => l.includes('늦음 1 —')), '늦음 줄이 없다');
-  assert.ok(lines.some((l) => l.includes('안 보임 1 —')), '안 보임 줄이 없다');
-  assert.ok(lines.some((l) => l.includes('· 늦음 1 · 안보임 1 /')), '판별 합 줄이 없다');
+  /* ⚠️★기록은 **finally 에서** 되돌린다 — 첫 판은 단언이 던지면 가짜 기록(b·c·e)이 배열에 남아
+   *   뒤 시험(RW2)의 「판별」 줄을 오염시켰다(`rw-load-new-{2,4}.txt` 의 `[RW2] … 안보임 1` 이 그것). */
+  try {
+    let k = fakeClock();
+    const a = await seeFirst([{ loc: fakeLoc(k, 10), label: 'a', budget: 120 }], 400);
+    assert.equal(a.kind, '보임');
+    assert.equal(a.ok, true);
+    k = fakeClock();
+    const b = await seeFirst([{ loc: fakeLoc(k, 200), label: 'b', budget: 60 }], 400);
+    assert.equal(b.kind, '늦음', `★예산 60 을 넘겨 200 에 보였다 — 늦음이어야 한다(옛 자는 여기서 멈췄다) · 실제 ${b.kind}`);
+    assert.equal(b.ok, false, '늦음은 예산 축에서는 실패다(ok=false)');
+    assert.equal(k.t, 200, `늦음은 보인 시각에 선다(상한까지 안 기다린다): 가상 ${k.t}`);
+    k = fakeClock();
+    const c = await seeFirst([{ loc: fakeLoc(k, null), label: 'c', budget: 60 }]);   // 상한 = SEE_CEIL_MS
+    assert.equal(c.kind, '안보임');
+    assert.equal(k.seen.length, 2, `예산 한 번 + 상한까지 한 번: ${k.seen}`);
+    /* 둘째 timeout = 상한 − 진짜 경과(가짜라 거의 0) — 부하 여유 5초를 두고 본다(진짜 시계에 안 기댄다). */
+    assert.ok(k.seen[1] > SEE_CEIL_MS - 5000 && k.seen[1] <= SEE_CEIL_MS,
+      `★안보임은 상한까지 이어 기다린 뒤다(넘긴 timeout ${k.seen[1]} · 상한 ${SEE_CEIL_MS})`);
+    // 둘 중 하나(옛 `a || b`) — 둘째가 예산 안이면 보임 · 예산은 차례로 쓴다
+    k = fakeClock();
+    const d = await seeFirst([{ loc: fakeLoc(k, null), label: 'd1', budget: 50 },
+      { loc: fakeLoc(k, 70), label: 'd2', budget: 60 }], 400);
+    assert.equal(d.kind, '보임');
+    assert.equal(d.text, 'd2');
+    assert.equal(d.budget, 110, '★둘째의 예산은 앞 예산을 더한 누적이다(옛 차례 그대로)');
+    // 둘 다 예산을 넘기고 둘째가 늦게 — 늦음(어느 하나라도 · 없는 쪽에서 상한을 다 쓰지 않는다)
+    k = fakeClock();
+    const e = await seeFirst([{ loc: fakeLoc(k, null), label: 'e1', budget: 40 },
+      { loc: fakeLoc(k, 180), label: 'e2', budget: 40 }], 400);
+    assert.equal(e.kind, '늦음');
+    assert.equal(k.t, 180, `없는 쪽에서 상한을 다 쓰면 안 된다: 가상 ${k.t}`);
+    assert.equal(SEE_TIMINGS.length - before, 5, '한 번 부를 때 기록 한 줄');
+    SEE_TIMINGS.length = before;
+    await assert.rejects(() => seeFirst([{ loc: fakeLoc(fakeClock(), 0), label: 'z', budget: 0 }], 400), /양수/,
+      '★예산 0 = 무한 대기 — 모르면 터진다');
+    await assert.rejects(() => seeFirst([], 400), /후보/);
+    // 찍는 줄 — 늦음과 안보임이 따로 선다
+    SEE_TIMINGS.push({ text: 'L', ms: 3000, ok: false, kind: '늦음', budget: 2500 },
+      { text: 'M', ms: 20001, ok: false, kind: '안보임', budget: 2500 });
+    const lines = reportSeeTimings(() => {});
+    // `from` — 뒤 시험이 앞 시험의 기록을 안 섞는다
+    const tail = reportSeeTimings(() => {}, before + 1);
+    assert.ok(tail.some((l) => l.includes('안 보임 1 —')) && !tail.some((l) => l.includes('늦음 1 —')),
+      '★from 이 기록을 안 자른다 — 앞 시험의 늦음이 섞였다');
+    assert.ok(lines.some((l) => l.includes('늦음 1 —')), '늦음 줄이 없다');
+    assert.ok(lines.some((l) => l.includes('안 보임 1 —')), '안 보임 줄이 없다');
+    assert.ok(lines.some((l) => l.includes('· 늦음 1 · 안보임 1 /')), '판별 합 줄이 없다');
+  } finally {
+    SEE_TIMINGS.length = before;
+  }
 });
 
 test('RW2 ★★뮤테이션 — 한 걸음을 끊으면 그 판이 거기서 멈춘다', { skip: SKIP, timeout: 240000 }, async () => {
