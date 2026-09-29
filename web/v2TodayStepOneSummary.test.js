@@ -161,9 +161,11 @@ function walkAll() {
 
 const OPTS = { skip: SKIP, timeout: 240000 };
 
-test('M0 ★대조군 — strength 넷의 풀이가 팩에 있고 · 가장 긴 것이 26자', () => {
+test('M0 ★대조군 — strength 넷의 풀이가 팩에 있고 · 가장 긴 것이 28자', () => {
   for (const s of SAMPLES) assert.equal(typeof interpOf(s.strength), 'string', `팩에 ${s.strength} 풀이가 없다`);
-  assert.equal([...interpOf(LONGEST.strength)].length, 26, `★가장 긴 풀이 ${LONGEST.strength} 가 26자가 아니다`);
+  /* ★26 → **28**(2026-09-29 · `0317 §4-2`) — `step.signal-interp.43`(balanced) 글자가 바뀌었다
+     (「힘이 알맞으니 무리하지 않고 하던 대로 하면 돼요.」). 가장 긴 것은 여전히 balanced · M2(360px 두 줄)가 새 글자로 잰다. */
+  assert.equal([...interpOf(LONGEST.strength)].length, 28, `★가장 긴 풀이 ${LONGEST.strength} 가 28자가 아니다`);
 });
 
 test('M1 ★★430px · strength 넷(balanced·strong·uncertain·weak) — 걸음 ① 요약 값 == 풀이 · 넘침 0', OPTS, async () => {

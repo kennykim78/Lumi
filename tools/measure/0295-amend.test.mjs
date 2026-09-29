@@ -229,8 +229,13 @@ test('A13 — ★`0315 §4` 표: 팩 여섯 키 바이트 == 표 「새 글자�
   const parsed = keyAmendRows(['0315']).filter((r) => r.key.startsWith('step.'));
   assert.deepEqual(parsed.map((r) => [r.key, r.text]), eye, '★파서가 읽은 줄이 제 눈과 다르다');
   const step = JSON.parse(readFileSync(join(DIR, 'step.json'), 'utf8'));
-  const bad = eye.filter(([k, v]) => step[k] !== v).map(([k, v]) => `${k}: 팩 「${step[k]}」 ≠ 표 「${v}」`);
-  assert.deepEqual(bad, [], `★디스크 팩이 0315 §4 와 다르다 ${bad.length}/6`);
+  /* ★★소유권 이동(2026-09-29 · `0317 §4-2`) — 뒤 판정이 다시 간 자리(`step.signal-interp.54`)는 디스크 대조에서 빼고
+     **뒤 판정 잠금(A16)** 이 문다. ⛔조용히 빼지 않는다 — 넘긴 수를 따로 든다(0 이면 이 줄이 공허하다). */
+  const later = new Set(keyAmendRows(['0317']).map((r) => r.key));
+  const handed = eye.filter(([k]) => later.has(k));
+  assert.deepEqual(handed.map(([k]) => k), ['step.signal-interp.54'], '★0317 로 넘어간 0315 §4 자리가 달라졌다');
+  const bad = eye.filter(([k]) => !later.has(k)).filter(([k, v]) => step[k] !== v).map(([k, v]) => `${k}: 팩 「${step[k]}」 ≠ 표 「${v}」`);
+  assert.deepEqual(bad, [], `★디스크 팩이 0315 §4 와 다르다 ${bad.length}/${eye.length - handed.length}`);
 });
 
 test('A14 — ★`0315 §12-1` 표: tarot 여섯 키 바이트 == 표 「새 글자」(제 눈 · 디스크 팩)', () => {
@@ -284,4 +289,50 @@ test('A15 — ★`_v2` 셀에 golden forbid·ought 0 (+ 사본 한 칸 뮤테이
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+/**
+ * A16 — ★`0317 §4-2`·`§4-3` 표: step 넷 + tarot 서른일곱 = 마흔하나 키 바이트 == 표 「새 글자」(제 눈 · 파서 · 디스크 팩).
+ * ★제 눈 — 「| `step.」·「| `tarot.」 로 시작하는 줄 · 첫 백틱 토막 = 키 · 새 글자 칸 = 칸이 넷(키·지금·새·근거)이면 셋째 ·
+ *   둘(키·새)이면 둘째 — 굵게 표시만 벗긴다(⛔생성기 파서 수입 0 · 파서는 따로 불러 댄다).
+ * ⚠️안 보는 것: 새 글자가 **좋은가**(감독 자리 · golden·L7·plain-words 가 먼저 본다) · §4-1 새 칸 둘(그건 0253-seat Z2 · 발주 표 꼴이 다르다).
+ */
+test('A16 — ★`0317 §4` 표: 마흔하나 키 바이트 == 표 「새 글자」(제 눈 · 파서 · 디스크 팩)', () => {
+  const md = readFileSync(orderPath('0317'), 'utf8');
+  const eye = md.split('\n').filter((l) => l.startsWith('| `step.') || l.startsWith('| `tarot.')).map((l) => {
+    const c = l.split('|').slice(1, -1).map((x) => x.trim());
+    const text = c.length >= 4 ? c[2] : c[1];
+    return [c[0].split('`')[1], text.replace(/^\*\*/, '').replace(/\*\*$/, '')];
+  });
+  const stepN = eye.filter(([k]) => k.startsWith('step.')).length;
+  const tarotN = eye.filter(([k]) => k.startsWith('tarot.')).length;
+  assert.equal(stepN + tarotN, eye.length);
+  assert.ok(stepN > 0 && tarotN > 0, `★제 눈 대조군이 한쪽이 비었다 — step ${stepN} · tarot ${tarotN}`);
+  const parsed = keyAmendRows(['0317']);
+  assert.deepEqual(parsed.map((r) => [r.key, r.text]), eye, '★파서가 읽은 줄이 제 눈과 다르다');
+  const packs = { step: JSON.parse(readFileSync(join(DIR, 'step.json'), 'utf8')), tarot: JSON.parse(readFileSync(join(DIR, 'tarot.json'), 'utf8')) };
+  const bad = eye.filter(([k, v]) => packs[k.split('.')[0]][k] !== v).map(([k, v]) => `${k}: 팩 「${packs[k.split('.')[0]][k]}」 ≠ 표 「${v}」`);
+  assert.deepEqual(bad, [], `★디스크 팩이 0317 §4 와 다르다 ${bad.length}/${eye.length}`);
+});
+
+/**
+ * A17 — ★★타로 뜻 `core`·`self`(오늘 면이 읽는 층 · `engine/tarot2/spread.js` today 축)에 「자리」 0 · 「니다」 0
+ *   (`0317 §4-3` 규칙 ⓑ「~자리예요」 틀 0 · ⓒ 해요체 · §6 5 ① · 울릴 것 먼저 = HEAD 빨강 28 = 자리 20 · 니다 8 합집합).
+ * ★자는 키 이름 `.(up|rev).(core|self)` 끝(판정서가 쓴 그 자) · 분모를 찍는다(0 이면 공허).
+ * ★뮤테이션: 한 칸 끝에 「자리예요.」 → 그 한 칸이 운다.
+ * ⚠️안 보는 것: `love`·`work`·`display.head`(궁합·리포트 면 · 이월 · `0317 §2-3`) · 「자리」의 다른 뜻(자리 = 좌석 등 · 기계는 안 가른다 — 지금 0).
+ */
+test('A17 — ★★타로 뜻 core·self 에 「자리」 0 · 「니다」 0(+ 한 칸 뮤테이션 → 1)', () => {
+  const tarot = JSON.parse(readFileSync(join(DIR, 'tarot.json'), 'utf8'));
+  const hitsOf = (o) => Object.entries(o)
+    .filter(([k]) => /\.(up|rev)\.(core|self)$/.test(k))
+    .filter(([, v]) => v.includes('자리') || v.includes('니다'))
+    .map(([k, v]) => `${k} ⟨${v}⟩`);
+  const cells = Object.keys(tarot).filter((k) => /\.(up|rev)\.(core|self)$/.test(k));
+  assert.ok(cells.length > 0, '★core·self 칸 0 — 자가 공허하다');
+  const now = hitsOf(tarot);
+  assert.deepEqual(now, [], `★core·self ${cells.length} 칸 중 「자리」·「니다」 ${now.length}`);
+  const k0 = cells[0];
+  const mut = hitsOf({ ...tarot, [k0]: `${tarot[k0]} 자리예요.` });
+  assert.equal(mut.length, 1, '★뮤테이션 한 칸이 안 운다');
 });

@@ -130,7 +130,13 @@ export function predicateRisk(list = rows()) {
  * ★**읽어서 뺀 것** — 후보였지만 **오독이 아닌** 자리. ⛔사유를 적고 센다(`0232 READ_OUT` 선례).
  * ⚠️등재는 **근거를 확인한다** — 그 키가 실제로 후보로 잡혀야 한다(안 잡히면 던진다).
  */
-export const READ_OUT = Object.freeze([
+/* ★★**내린 등재 둘**(2026-09-29 · `0317 §4-3`) — `tarot.high_priestess.up.core`(「직관을 믿으세요.」) ·
+   `tarot.lovers.up.core`(「고르는 자리예요.」) 는 판정 `0317` 이 글자를 갈아 **더 이상 후보가 아니다**(근거가 사라졌다 ·
+   썩은 등재는 두지 않는다). `READ_OUT` 은 비우고 옛 두 줄은 `READ_OUT_RETIRED_0317` 에 **기록으로만** 둔다(아무도 안 읽는다).
+   ⚠️새로 후보가 된 자리(`tarot.emperor.up.core` · `tarot.death.up.core`)는 **등재하지 않았다** — 「읽어서 뺄지」는 감독 자리다
+   (이 자는 보고서 `left` 로 찍는다 · 시험은 등재 ⊆ 후보만 든다). */
+export const READ_OUT = Object.freeze([]);
+const READ_OUT_RETIRED_0317 = Object.freeze([
   {
     key: 'tarot.high_priestess.up.core',
     why: '「직관을 믿으세요.」 — `요` 로 끝나지만 **체언이 아니라 권유문**이다. ⇒ ¬A 가 **맞다**(오독 아님). '
