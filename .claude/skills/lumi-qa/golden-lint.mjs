@@ -874,6 +874,16 @@ export function v2ReportLines(v2) {
   ];
 }
 
+/**
+ * ★qa 게이트 `golden lint` 요약 줄에 붙는 `_v2` 절대수 조각(`0317 §3 9` · `§6 3`).
+ *   사람이 보는 줄은 qa 한 줄이다 — CLI 출력에만 찍으면 「안 봤다」와 「0」이 게이트에서 안 갈린다.
+ *   잠금 = `tools/measure/0317-golden-v2-line.test.mjs`(수는 팩을 **따로** 세어 댄다 · `_v2` 스캔을 끄면 운다).
+ */
+export function v2GateSuffix(v2) {
+  if (v2.skipped) return `${V2_DIR_NAME} 안 봄: ${v2.skipped}`;
+  return `${V2_DIR_NAME} ${v2.files}파일/${v2.cells}셀 · 풀 규칙 미적용 · L7 제목층 ${v2.title}`;
+}
+
 export function summarize(res) {
   const all = Object.values(res.findings).flat();
   return {

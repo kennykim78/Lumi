@@ -20,7 +20,7 @@ import { execSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync, existsSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { runGoldenLint, summarize as summarizeGolden, L7_CONTENT_SLOTS } from "./golden-lint.mjs";
+import { runGoldenLint, summarize as summarizeGolden, L7_CONTENT_SLOTS, v2GateSuffix } from "./golden-lint.mjs";
 import { findMismatches, extractMarkupBlocks } from "../../../tools/markup-wellformed.mjs";
 import { PAIRS as COMP_PAIRS, compareBind, loadTokens as loadCompTokens } from "../../../tools/comp-mirror-diff.mjs";
 import { PAIR_EXCEPTIONS as COMP_EXCEPTIONS, mapRows as compMapRows, MARGIN_WARN } from "../../../tools/comp-mirror-diff.mjs";
@@ -767,9 +767,11 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     const res = runGoldenLint({ locale: "ko" });
     const s = summarizeGolden(res);
     const by = Object.entries(s.byLint).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(" · ");
-    if (!s.fail && !s.warn) add("PASS", "golden lint", `${res.stats.cells} ko cells clean (§5~§14)`);
+    // ★`_v2` 절대수를 이 줄에 찍는다(`0317 §3 9`) — CLI 에만 있으면 스캔이 꺼져도 게이트 줄은 그대로다.
+    //   잠금 = `tools/measure/0317-golden-v2-line.test.mjs`(두 갈래 다 붙었는지 · 수는 팩을 따로 세어 댄다).
+    if (!s.fail && !s.warn) add("PASS", "golden lint", `${res.stats.cells} ko cells clean (§5~§14) · ${v2GateSuffix(res.v2)}`);
     else add("WARN", "golden lint",
-      `${s.fail} FAIL-class · ${s.warn} WARN-class (${by}) — advisory: 레거시 소급 금지(§13-4③), 신규 셀은 golden-lint --strict`);
+      `${s.fail} FAIL-class · ${s.warn} WARN-class (${by}) — advisory: 레거시 소급 금지(§13-4③), 신규 셀은 golden-lint --strict · ${v2GateSuffix(res.v2)}`);
   }
 }
 
