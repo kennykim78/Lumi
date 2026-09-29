@@ -9,7 +9,7 @@
 import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { runGoldenLint, l8Scan, v2ReportLines } from "./golden-lint.mjs";
+import { runGoldenLint, l8Scan, v2ReportLines, l1HardIds } from "./golden-lint.mjs";
 
 const dir = mkdtempSync(join(tmpdir(), "golden-selftest-"));
 const put = (f, o) => writeFileSync(join(dir, f), JSON.stringify(o, null, 2), "utf8");
@@ -148,7 +148,8 @@ writeFileSync(i18nPath, JSON.stringify({
 
 // ── `_v2` 판단 칸 팩(0315 §12-1) — 셀 규칙만 · 풀 규칙 미적용 ─────────────────
 //   v2cell.3 = 「잊지 마세요」(L1 forbid 양성) · v2cell.6 = 「맞았나요?」(L8 양성)
-//   v2cell.1~6 은 전부 「오늘」로 시작 — 풀 규칙(L2 시작어)을 걸었다면 100% 로 울 자리(음성 대조).
+//   v2cell.7 = 「골라야 해요」(L1 ought 축약 활용 양성 · `0319 §6 1` — 옛 자는 원리적으로 못 봤다)
+//   v2cell.1~7 은 전부 「오늘」로 시작 — 풀 규칙(L2 시작어)을 걸었다면 100% 로 울 자리(음성 대조).
 const V2_FIX = {
   "v2cell.1": "오늘은 말이 먼저 나가요.",
   "v2cell.2": "오늘은 손이 먼저 가요.",
@@ -156,10 +157,32 @@ const V2_FIX = {
   "v2cell.4": "오늘은 느리게 가도 돼요.",
   "v2cell.5": "오늘은 한 가지만 골라 봐요.",
   "v2cell.6": "오늘 이 말, 맞았나요?",
+  "v2cell.7": "오늘은 둘 중 하나를 골라야 해요.",
 };
+
+// ── L1 ought 축약 활용(`0319 §6 1`) — 뮤테이션 대조 ──────────────────────────
+//   OUGHT_OLD 는 **옛 자의 글자 그대로**(2026-08-11 판)다 — 새 자를 베낀 것이 아니라 대조군이다:
+//   양성 표본마다 「옛 자는 안 울고 새 자(`l1HardIds`)는 운다」를 같이 단언해 표본이 공허하지 않음을 보인다.
+const OUGHT_OLD = new RegExp("([가-힣]+(어야|아야|여야|해야|셔야)\\s*(한다|합니다|해요|하는|하고|하며|해)|해야만)");
+const OUGHT_CONTRACTED = [   // 「아/어」가 앞 음절에 녹은 꼴 — 옛 자 0 · 새 자 전부
+  "둘 중 하나를 골라야 해요.", "그 힘이 어디서 오는지는 봐야 해요.", "지금 가야 해요.", "마음을 써야 해요.",
+  "먼저 와야 해요.", "답을 줘야 해요.", "준비가 돼야 해요.", "조금 더 기다려야 합니다.",
+  "한 번 더 살펴야 하는 날", "골라야만 해요.",
+];
+const OUGHT_KEPT = [         // 옛 자가 잡던 꼴 — 새 자도 그대로 잡아야 한다(소실 0)
+  "오늘은 쉬어야 합니다.", "서로 존중해야 합니다.", "해야만 한다.", "조심하셔야 해요.",
+];
+const OUGHT_NEG = [          // 당위 아님 — 새 자가 서면 오탐
+  "둘 중 하나를 고를 때예요.", "한 번 살펴봐요.", "천천히 해도 돼요.", "내가 고르면 돼요.",
+  "그건 아니야.", "이 분야예요.", "고르면 나머지는 놓게 돼요.", "야해요.",
+];
+const OUGHT_BLIND = [        // ⚠️알고 안 보는 꼴(보조용언 목록 밖) — 새 자도 0 · 이 줄이 바뀌면 머리 주석도 바꿔라
+  "꼭 챙겨야 할 것", "지금 가야 돼요.",
+];
+const hasOught = (s) => l1HardIds(s).includes("ought");
 mkdirSync(join(dir, "_v2"));
 writeFileSync(join(dir, "_v2", "v2fix.json"), JSON.stringify(V2_FIX, null, 2), "utf8");
-// 대조군: 같은 여섯을 **풀**(배열)로 두면 L2 가 운다 — 위 음성 단언이 공허하지 않다는 증거.
+// 대조군: 같은 일곱을 **풀**(배열)로 두면 L2 가 운다 — 위 음성 단언이 공허하지 않다는 증거.
 put("v2aspool.json", { pool: Object.values(V2_FIX) });
 
 const res = runGoldenLint({ dir, locale: "fixture", i18n: i18nPath });
@@ -265,9 +288,18 @@ const expect = [
   ["_v2 L1 forbid 양성 (키 이름 + 실제 줄)", v2Rows.some((f) => f.sev === "FAIL" && f.id === "forbid"
     && f.where === `fixture/_v2/v2fix.json:${JSON.stringify(V2_FIX, null, 2).split("\n").findIndex((l) => l.includes('"v2cell.3"')) + 1} v2cell.3`)],
   ["_v2 L8 양성 (셀마다)", v2Rows.some((f) => f.id === "hit-question" && f.where.endsWith("v2cell.6"))],
-  ["_v2 대조군: 같은 여섯을 풀로 두면 L2 가 운다", res.findings.L2.some((f) => f.where.includes("v2aspool.json"))],
-  ["_v2 풀 규칙 L2~L5 미적용 (「오늘」 6/6 인데 0)", !["L2", "L3", "L4", "L5"].some((k) => res.findings[k].some((f) => f.where.includes("_v2")))],
-  ["_v2 셀 절대수 6 / 6 · 파일 1", res.v2.cells === 6 && res.v2.keys === 6 && res.v2.files === 1],
+  ["_v2 대조군: 같은 일곱을 풀로 두면 L2 가 운다", res.findings.L2.some((f) => f.where.includes("v2aspool.json"))],
+  ["_v2 풀 규칙 L2~L5 미적용 (「오늘」 7/7 인데 0)", !["L2", "L3", "L4", "L5"].some((k) => res.findings[k].some((f) => f.where.includes("_v2")))],
+  ["_v2 셀 절대수 7 / 7 · 파일 1", res.v2.cells === 7 && res.v2.keys === 7 && res.v2.files === 1],
+  // ── L1 ought 축약 활용 (`0319 §6 1`) ─────────────────────────────────────
+  ["_v2 L1 ought 축약 양성 「골라야 해요」 (v2cell.7)", v2Rows.some((f) => f.sev === "FAIL" && f.id === "ought" && f.where.endsWith("v2cell.7") && f.text === "골라야 해요")],
+  ["_v2 커버리지 줄 ought 1/7 · forbid 1/7 (절대수)", v2ReportLines(res.v2).some((l) => l.includes("ought 1/7") && l.includes("forbid 1/7"))],
+  [`ought 축약 대조군: 옛 자 0/${OUGHT_CONTRACTED.length}`, OUGHT_CONTRACTED.every((s) => !OUGHT_OLD.test(s))],
+  [`ought 축약 새 자 ${OUGHT_CONTRACTED.length}/${OUGHT_CONTRACTED.length}`, OUGHT_CONTRACTED.every(hasOught)],
+  [`ought 옛 꼴 소실 0 (${OUGHT_KEPT.length}/${OUGHT_KEPT.length} · 옛 자도 ${OUGHT_KEPT.length})`, OUGHT_KEPT.every(hasOught) && OUGHT_KEPT.every((s) => OUGHT_OLD.test(s))],
+  [`ought 음성 오탐 0/${OUGHT_NEG.length}`, OUGHT_NEG.every((s) => !hasOught(s))],
+  [`ought 알려진 맹점 ${OUGHT_BLIND.length} 은 여전히 0 (주석과 일치)`, OUGHT_BLIND.every((s) => !hasOught(s))],
+  ["l1HardIds 문자열 아님 → 던진다", (() => { try { l1HardIds(null); return false; } catch { return true; } })()],
   ["_v2 출력에 풀 규칙 미적용 줄", v2ReportLines(res.v2).some((l) => l.includes("풀 규칙 L2~L5 미적용"))],
   ["_v2 출력에 L7 맹점 두 줄", v2ReportLines(res.v2).filter((l) => l.includes("L7 맹점")).length === 2],
   ["_v2 문자열 아닌 칸 → 던진다", v2Throws],

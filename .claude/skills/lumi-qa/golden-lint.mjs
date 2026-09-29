@@ -76,7 +76,15 @@ const BLACKLIST_HARD = [
   //   `쉬어야 합니다` 를 못 봤고(그건 `반드시` 가 잡은 것이다), `미루지 마세요` 도 놓쳤다.
   //   → 어간을 열어 `~어야/아야/여야 + 하다` 와 `~지 마세요` 일반형으로 넓혔다.
   //   **접두사 오통과의 반대 방향** — 좁은 형태도 같은 병이다.
-  { id: "ought", re: /([가-힣]+(어야|아야|여야|해야|셔야)\s*(한다|합니다|해요|하는|하고|하며|해)|해야만)/,
+  // ⚠️ 두 번째 판도 **좁았다**(2026-09-29 `0319 §6 1` · 실물 `tarot.lovers.up.self` 「골라야 해요」):
+  //   `(어야|아야|여야|해야|셔야)` 는 음절 「어·아·여·해·셔」가 **글자로 남을 때만** 문다 —
+  //   「아/어」가 앞 음절에 녹은 축약 활용(골라야·봐야·가야·써야·와야·줘야·돼야·기다려야·살펴야)은
+  //   원리적으로 못 봤다(HEAD `_v2` 4 칸 · v1 ko 13 줄 · vi 1 줄 무관측).
+  //   → 어미 음절을 열거하지 않고 **「한글 음절 + 야(만) + 당위 보조용언」** 으로 연다(옛 다섯은 이 꼴의 부분집합).
+  //   오탐 전수(v1 ko·vi 11,733 줄 + `_v2` 453 셀): 새로 걸린 18 이 전부 당위 · 오탐 0 · 옛 적중 소실 0.
+  //   ⚠️여전히 안 보는 꼴: 보조용언이 `할`·`돼요`·`된다` 인 것(「챙겨야 할」·「가야 돼요」) — 목록 밖이라 FAIL 로 안 선다.
+  //   ⚠️이론상 오탐: 호격 「민수야 해 봐」(이름+야+해) — 팩 전수 0 이라 좁히지 않았다(나오면 좁힌다).
+  { id: "ought", re: /([가-힣]+야만?\s*(한다|합니다|해요|하는|하고|하며|해)|해야만)/,
     why: "규범 단정 — 당위 부과 (§5 · 운명 단정과 다른 축 · 판단은 사용자 몫)" },
   { id: "forbid", re: /([가-힣]+지\s*마(세요|십시오|라)|하면\s*안\s*(된다|됩니다|돼요))/,
     why: "규범 단정 — 금지형 (§5 · 관찰로 바꿔 쓴다)" },
@@ -585,7 +593,7 @@ export function runGoldenLint({ locale = "ko", only = null, dir: dirOverride = n
   const l7 = { title: 0, caption: 0, other: 0, evidence: 0, contentSlots: 0,
                orphans: [], unclassified: [], evidenceNs: [], i18nFile: null };
   // `_v2` 판단 칸 팩 — 셀 규칙만(`0315 §12-1`). skipped = 안 본 사유(출력에 찍는다 · 조용한 0 금지).
-  const v2 = { dir: join(dir, V2_DIR_NAME), files: 0, keys: 0, cells: 0, title: 0, skipped: null, perFile: {} };
+  const v2 = { dir: join(dir, V2_DIR_NAME), files: 0, keys: 0, cells: 0, title: 0, skipped: null, perFile: {}, hardCells: {} };
   if (!existsSync(dir)) return { findings, stats, l7, v2: { ...v2, skipped: "content 디렉터리 없음" }, locale, missing: true };
 
   const files = readdirSync(dir)
@@ -760,7 +768,10 @@ export function runGoldenLint({ locale = "ko", only = null, dir: dirOverride = n
         const where = `${locale}/${V2_DIR_NAME}/${file}:${line} ${key}`;
         for (const r of BLACKLIST_HARD) {
           const m = value.match(r.re);
-          if (m) findings.L1.push({ sev: "FAIL", where, id: r.id, text: m[0], why: r.why });
+          if (m) {
+            findings.L1.push({ sev: "FAIL", where, id: r.id, text: m[0], why: r.why });
+            v2.hardCells[r.id] = (v2.hardCells[r.id] || 0) + 1;
+          }
         }
         for (const r of BLACKLIST_REPEAT) rep.set(r.id, rep.get(r.id) + (value.match(r.re) || []).length);
         for (const v of l8Scan(value))
@@ -859,6 +870,15 @@ export function runGoldenLint({ locale = "ko", only = null, dir: dirOverride = n
   return { findings, stats, l7, v2, locale, missing: false };
 }
 
+/**
+ * L1 hard 규칙 중 이 글자에 서는 id 목록(셀프테스트·측정 도구용 · 정규식을 베끼지 않고 이 자를 부른다).
+ * ★한 줄 문자열만 받는다 — 줄 나누기는 부르는 쪽 몫(`runGoldenLint` 는 v1 을 줄 단위 · `_v2` 를 셀 단위로 본다).
+ */
+export function l1HardIds(text) {
+  if (typeof text !== "string") throw new Error(`golden l1HardIds: 문자열이 아니다(${typeof text})`);
+  return BLACKLIST_HARD.filter((r) => r.re.test(text)).map((r) => r.id);
+}
+
 /** `_v2` 출력 줄(CLI · 셀프테스트가 같은 글자를 본다). */
 export function v2ReportLines(v2) {
   const at = `${V2_DIR_NAME}`;
@@ -867,6 +887,8 @@ export function v2ReportLines(v2) {
   return [
     `${at} 판단 칸(셀 규칙만 · 0315 §12-1): 파일 ${v2.files} · 셀 ${v2.cells} / ${v2.keys}(한글 셀 / 키) — ${files}`,
     `  · 건 셀 규칙: ${V2_CELL_RULES.join(" · ")}`,
+    // ★커버리지 절대수(`0319 §6 1`) — 규칙마다 적중 셀 / 한글 셀 · 0 도 찍는다(「안 봄」과 「0」을 가른다).
+    `  · L1 hard 적중 셀: ${BLACKLIST_HARD.map((r) => `${r.id} ${v2.hardCells?.[r.id] || 0}/${v2.cells}`).join(" · ")}`,
     `  · 풀 규칙 ${V2_POOL_RULES_OFF[0]}~${V2_POOL_RULES_OFF[V2_POOL_RULES_OFF.length - 1]} 미적용(${at} = 판단 칸 한 줄 · 판단 칸 ≠ 회전 풀) · 파일 ${v2.files} · 셀 ${v2.keys}`,
     `  · ⚠️L7 맹점 ①: ${at} L7 제목층 ${v2.title} 셀` + (v2.title ? "" : ` — 이 규칙은 ${at} 를 사실상 안 본다`),
     "  · ⚠️L7 맹점 ②: L7 은 사전 낱말만 본다 — 문장 비유(N3 「열린 쪽」·N4 「내 손이」 꼴)는 원리적으로 못 본다 · 그 축 = director 걷기의 3초 칸",
