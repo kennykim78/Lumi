@@ -400,6 +400,20 @@ export function branchesOf(row, ctx) {
           out.push({ slot: s, name: `${s} · ${p.name}`, face: p.face, step: p.step, stepWhy: 'R3 문면', opens: p.opens });
         }
       }
+      /* ★★**한 슬롯만 서는 null 칸**(2026-09-29 · `0317 §5 A` · 09장 §2 46행 꼬리 `+ `{interp}` 오늘 ② (uncertain × null) 1`).
+         `{signal0}` 행과 같은 꼴 — uncertain 날은 `today.favor` 가 null 이라 밴드가 없다(규약 7 · 값이 「모름」).
+         `{signal}` 은 서지 않는다 ⇒ **슬롯 곱 밖**의 한 칸이다. ★키 공간은 **행 끝에 붙는다**(⛔기존 키 번호 이동 0).
+         ⛔모르면 터진다: 슬롯이 이 행에 없거나 · 걸음이 오늘 ② 가 아니거나 · 강약 값이 트레이스에 없거나 · 수가 1 이 아니면. */
+      for (const x of row.axis.matchAll(/`(\{\w+\})` 오늘 ([①②③④]) \((\w+) × null\) (\d+)/g)) {
+        const [, xs, mark, strength, n] = x;
+        if (!row.slots.includes(xs)) die(`null 칸의 슬롯 ${xs} 가 이 행에 없다`);
+        if (mark !== '②') die(`null 칸이 오늘 ② 가 아니다 — ${mark}(favor null 은 ② 여는 층)`);
+        if (!V.strength.includes(strength)) die(`null 칸의 강약 ${strength} 이 트레이스에 없다`);
+        if (Number(n) !== 1) die(`null 칸 수가 1 이 아니다 — ${n}`);
+        const fr = todayFrameFor(frames, names, mark);
+        out.push({ slot: xs, name: `${xs} · 오늘 ${mark} · null`, face: 'today', step: fr.step, stepWhy: 'R3 문면',
+          opens: [T('judgment.strength.band', strength), T('today.favor', 'null')] });
+      }
       break;
     }
 
@@ -412,13 +426,23 @@ export function branchesOf(row, ctx) {
       const cut = row.note.indexOf('언제나');
       if (cut < 0) die('`{final}` 비고의 「언제나」를 못 찾았다 — 구조적 불가를 못 읽는다');
       const banned = [...row.note.slice(0, cut).matchAll(/`([a-z]+) × ([a-z]+)`/g)].map((m) => [m[1], m[2]]);
+      /* ★★**null 칸**(2026-09-29 · `0317 §5 A` · 조건 축 꼬리 `+ (open × null) 1`) — favor 가 null 이면
+         `agree` 는 언제나 `open`(08장 §7) ⇒ 한 칸뿐이다. ★행 **끝에** 붙는다(⛔기존 키 번호 이동 0). */
+      const nulls = [...row.axis.matchAll(/\((\w+) × null\) (\d+)/g)].map((m) => ({ agree: m[1], n: Number(m[2]) }));
+      for (const x of nulls) {
+        if (!V.agree.includes(x.agree)) die(`\`{final}\` null 칸의 agree ${x.agree} 가 트레이스에 없다`);
+        if (x.n !== 1) die(`\`{final}\` null 칸 수가 1 이 아니다 — ${x.n}`);
+      }
       const total = V.agree.length * V.favor.length;
-      if (total - banned.length !== row.declared) {
-        die(`\`{final}\` 검산 실패 — ${V.agree.length}×${V.favor.length}−${banned.length} ≠ ${row.declared}`);
+      if (total - banned.length + nulls.length !== row.declared) {
+        die(`\`{final}\` 검산 실패 — ${V.agree.length}×${V.favor.length}−${banned.length}+${nulls.length} ≠ ${row.declared}`);
       }
       for (const a of V.agree) for (const f of V.favor) {
         if (banned.some(([x, y]) => x === a && y === f)) continue;
         out.push({ slot: one, name: `${a} × ${f}`, opens: [T('final.agree', a), T('today.favor.band', f)] });
+      }
+      for (const x of nulls) {
+        out.push({ slot: one, name: `${x.agree} × null`, opens: [T('final.agree', x.agree), T('today.favor', 'null')] });
       }
       break;
     }

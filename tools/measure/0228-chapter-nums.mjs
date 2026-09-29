@@ -59,6 +59,8 @@ export function finalCell(md = read(CH09)) {
   return {
     grid: pick(line, /=\s*(\d+)\s*\*\*\s*−/, '{final} 곱(구조 빼기 전)'),
     impossible: pick(line, /구조적 불가\s*(\d+)/, '{final} 구조적 불가'),
+    /** ★곱 밖 null 칸(`0317 §5 A` · 「+ (open × null) 1」) — favor null 이면 agree 는 언제나 open. 없으면 0(옛 장). */
+    nulls: [...line.matchAll(/\((\w+) × null\) (\d+)/g)].reduce((n, m) => n + Number(m[2]), 0),
     /** ★**마지막** `= **N**` — 꼬리말이 붙어도 총계를 문다(`0222 §1` 의 그 규칙). */
     declared: Number([...line.matchAll(/=\s*\*\*(\d+)\*\*/g)].map((m) => m[1]).pop()
       ?? (() => { throw new Error('0228-chapter-nums: `{final}` 선언(= **N**)을 못 읽었다'); })()),
@@ -85,8 +87,9 @@ if (isMain(import.meta.url)) {
   console.log('`{final}` 칸의 산수:');
   say('  곱(구조 빼기 전)', f.grid);
   say('  구조적 불가', f.impossible);
+  say('  곱 밖 null 칸', f.nulls);
   say('  ★선언', f.declared);
-  say('  장이 자기 안에서 닫히나', f.grid - f.impossible === f.declared ? '닫힌다' : '⛔안 닫힌다');
+  say('  장이 자기 안에서 닫히나', f.grid - f.impossible + f.nulls === f.declared ? '닫힌다' : '⛔안 닫힌다');
   console.log('');
   console.log('08장 §5 — 모양과 자리:');
   say('  모양', b.shape);

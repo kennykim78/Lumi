@@ -112,3 +112,17 @@ test('K6 ★★걸음 ① `{interp}` × strength · 만세력 `{precisionNote}` 
   }
   assert.equal(PRECISION_BIRTHTIME, find('{precisionNote}', 'birthTime'), '{precisionNote} · birthTime');
 });
+
+/* ★★uncertain 날 null 칸 둘(2026-09-29 · `0317 §5 A` · §6 4) — 09장 §2 가 행 **끝에** 붙였다:
+   `{interp}` 오늘 ② (uncertain × null) 1 · `{final}` (open × null) 1.
+   ⛔지도를 안 거치고 재료표 이름(「… · 오늘 ② · null」 · 「open × null」)에서 다시 계산한다.
+   ★기존 키 번호가 안 움직였는지도 든다 — 새 키는 그 행의 **마지막 번호**여야 한다. */
+test('K7 ★★uncertain null 칸 둘 — `{interp}` 오늘 ② · null · `{final}` open × null 이 재료표와 같고 행 끝이다', async () => {
+  const { INTERP_STEP2_BY_BAND, FINAL_BY_AGREE_BAND } = await import('./v2StepKeys.js');
+  const { find, rows } = fromMaterial();
+  assert.equal(INTERP_STEP2_BY_BAND.null, find('{interp}', '오늘 ② · null'), '{interp} ② · null');
+  assert.equal(FINAL_BY_AGREE_BAND.open.null, find('{final}', 'open × null'), '{final} open × null');
+  const last = (prefix) => rows.filter((r) => r.key.startsWith(prefix)).map((r) => r.key).pop();
+  assert.equal(INTERP_STEP2_BY_BAND.null, last('step.signal-interp.'), '★null 칸이 행 끝이 아니다(기존 번호가 밀렸다)');
+  assert.equal(FINAL_BY_AGREE_BAND.open.null, last('step.final.'), '★null 칸이 행 끝이 아니다(기존 번호가 밀렸다)');
+});

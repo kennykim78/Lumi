@@ -9,7 +9,8 @@
  *   ⇒ 재료표가 움직이면 **이 지도가 운다**. 제품은 `tools/` 를 수입할 수 없어서 이 꼴이 됐다.
  *
  * ★**09장 §3 배치**(감독이 `0275` 에서 박았다 · today 면):
- *   · 걸음 ① = `{q1}`(today) · `{invite}` 는 **걸음을 더 세지 않고** ① 화면 안에서 넘어간다
+ *   · 걸음 ① 의 물음 자리는 `{invite}` 가 갈음한다(2026-09-29 · `0317` · 09장 §3) — `{q1}` today 칸은 오늘 면에서
+ *     읽히지 않는다(칸·키는 둔다) · `{invite}` 는 **걸음을 더 세지 않고** ① 화면 안에서 넘어간다
  *   · 걸음 ② = 도구가 `dice` 면 `{q2}`(today) · `pendulum`·`crystal`·`almanac` 이면
  *     각각 `{q_pend}`·`{q_crystal}`·`{q_almanac}` 이 **`{q2}` 를 갈음**한다
  *   · 걸음 ③ = `{q3}`(today) — ⛔이 회차 밖(타로)
@@ -64,6 +65,9 @@ export const INTERP_STEP2_BY_BAND = Object.freeze({
   neutral: 'step.signal-interp.49',
   caution: 'step.signal-interp.50',
   hard: 'step.signal-interp.51',
+  /* ★★uncertain 날(`today.favor === null`) — 09장 §2 46행 꼬리 `{interp}` 오늘 ② (uncertain × null) 1
+     (2026-09-29 · `0317 §5 A`) · 행 **끝** 자리(⛔기존 번호 이동 0). 호출부는 favor 가 null 이면 이 칸을 읽는다. */
+  null: 'step.signal-interp.85',
 });
 
 /**
@@ -124,14 +128,15 @@ export const POSITION_KEYS = Object.freeze({
 export const cardNameKey = (cardId) => `tarot.${cardId}.display.name`;
 
 /**
- * 걸음 ④ 한 문장 — `{final}` 은 **(agree × band)** 로 갈린다(재료표 13칸).
+ * 걸음 ④ 한 문장 — `{final}` 은 **(agree × band)** 로 갈린다(재료표 14칸 = 13 + open × null · `0317`).
  * ⚠️★`align`·`cross` 에는 **`neutral` 이 없다** — 09장 §2 가 「구조적 불가 2」로 적었다
  *   (`BAND_SIGN.neutral === 0` 이면 `agree` 가 언제나 `open`). ⇒ 그 두 칸은 **없는 것이 맞다**.
  */
 export const FINAL_BY_AGREE_BAND = Object.freeze({
   align: Object.freeze({ good: 'step.final.1', smooth: 'step.final.2', caution: 'step.final.3', hard: 'step.final.4' }),
   cross: Object.freeze({ good: 'step.final.5', smooth: 'step.final.6', caution: 'step.final.7', hard: 'step.final.8' }),
-  open: Object.freeze({ good: 'step.final.9', smooth: 'step.final.10', neutral: 'step.final.11', caution: 'step.final.12', hard: 'step.final.13' }),
+  /* ★`null` = uncertain 날(favor null · agree 는 언제나 open) — 09장 §2 `{final}` 꼬리 (open × null) 1(`0317 §5 A`) · 행 끝. */
+  open: Object.freeze({ good: 'step.final.9', smooth: 'step.final.10', neutral: 'step.final.11', caution: 'step.final.12', hard: 'step.final.13', null: 'step.final.14' }),
 });
 
 /** 걸음 ④ 배지 — `{score}` 는 **밴드**로 갈린다(재료표 5칸). */

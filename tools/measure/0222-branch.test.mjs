@@ -139,10 +139,15 @@ test('F2 — ★`{final}` 처분이 **항등으로 닫힌다**: 실측 + 구조 
    *   즉 장이 적은 **선언은 13** 이고 `15` 는 **빼기 전의 곱**이다. 옛 줄은 그 둘을 뭉개 놓았다.
    *   ⇒ 칸의 **산수 세 토막을 장에서 읽어**(`0228-chapter-nums.finalCell`) 각각에 매단다. */
   const fin = finalCell();
-  assert.equal(fin.grid - fin.impossible, fin.declared, '★09장 `{final}` 칸이 **자기 안에서** 안 닫힌다');
+  /* ★★`0317 §5 A` — 칸에 **곱 밖 null 칸**(「+ (open × null) 1」)이 붙었다: favor null 이면 agree 는 언제나 open.
+   *   ⇒ 항등은 **곱(null 없는 격자)** 위에서 그대로 닫히고, 선언은 그 위에 null 칸을 더한 수다. */
+  assert.equal(fin.grid - fin.impossible + fin.nulls, fin.declared, '★09장 `{final}` 칸이 **자기 안에서** 안 닫힌다');
   assert.equal(got + struct + sample, fin.grid, `항등이 안 닫힌다 — 실측 ${got} + 구조 ${struct} + 표본 ${sample} ≠ 곱 ${fin.grid}`);
   assert.equal(struct, fin.impossible, '★구조적 불가가 09장이 뺀 수와 다르다');
-  assert.equal(got + sample, fin.declared, '★실측 + 표본미도달이 09장 선언과 다르다');
+  assert.equal(got + sample + fin.nulls, fin.declared, '★실측 + 표본미도달 + null 칸이 09장 선언과 다르다');
+  /* null 칸은 표본에서 **실제로 선다**(uncertain 날 · 없으면 장이 없는 칸을 적은 것이다). */
+  const nullSeen = [...seen.keys()].filter((k) => k.endsWith('× null'));
+  assert.equal(nullSeen.length, fin.nulls, `★null 칸 선언 ${fin.nulls} ≠ 표본에 선 null 칸 ${nullSeen.join(' · ')}`);
   /* ⚠️`sample`(선언됐는데 표본에 안 나온 것)은 **장이 아니라 표본**이 정한다 —
    *   `N = 400` · 2026-09-11 실측. `N` 을 키우면 줄어들 수 있다(0 이 되면 전수 도달이다). */
   assert.equal(sample, 4, `표본 미도달이 달라졌다(N=${N} 실측 · 2026-09-11)`);

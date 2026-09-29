@@ -153,14 +153,38 @@ export const BINDING_OVERRIDE = Object.freeze({
   }),
 });
 
+/**
+ * ★★**슬롯 곱 밖의 null 칸**(2026-09-29 · `0317 §5 A` · 09장 §2 46행 꼬리
+ *   「… × 슬롯 2 = **84** + `{interp}` 오늘 ② (uncertain × null) 1 = **85**」).
+ *   uncertain 날은 `today.favor` 가 null 이라 밴드가 없다 — 값이 「모름」인 칸이다(규약 7 · `{signal0}` 행과 같은 꼴).
+ *   `{signal}` 은 서지 않는다 ⇒ **`slotFactor` 로 곱하지 않는다**(⛔부분에 섞으면 2 로 세어진다).
+ *   ⛔합이 칸 선언과 안 맞으면 `assertParts` 가 던진다 — 장이 이 칸을 내리면 여기가 운다.
+ */
+export const NULL_CELLS = Object.freeze({
+  'signal+interp': Object.freeze([
+    Object.freeze({ name: '`{interp}` 오늘 ② (uncertain × null)', declared: 1, how: 'uncertainNull' }),
+  ]),
+});
+
+/** uncertain 날(`strength.band === 'uncertain'` · `today.favor === null`)이 표본에 있나 — 있으면 그 null 칸이 선다. */
+export function uncertainNull(rows) {
+  const hit = rows.filter((r) => r.trace.judgment?.strength?.band === 'uncertain' && r.trace.today?.favor === null).length;
+  return { nonNull: hit ? 1 : 0, withNull: hit ? 1 : 0, nullable: false, rows: hit };
+}
+
 export function bindings() {
   const out = {};
   for (const [k, v] of Object.entries(B0220)) {
     if (BINDING_OVERRIDE[k]) out[k] = BINDING_OVERRIDE[k];
     else out[k] = PART_OVERRIDE[k] ? { ...v, parts: PART_OVERRIDE[k] } : v;
+    if (NULL_CELLS[k]) out[k] = { ...out[k], nullCells: NULL_CELLS[k] };
   }
   return out;
 }
+
+/** 부분 합(× 슬롯) + 슬롯 곱 밖 null 칸. */
+const partsSum = (b) => b.parts.reduce((n, p) => n + p.declared, 0) * b.slotFactor
+  + (b.nullCells || []).reduce((n, c) => n + c.declared, 0);
 
 /** `{attract}` 갈래 — 트레이스의 `relation.natal.aToB` 를 `0253-attract-rule` 규칙으로 가른다(사본 0). null 은 갈래가 아니다(규약 7). */
 export function attractPresence(rows) {
@@ -184,7 +208,7 @@ export function assertParts(decls = declarations(), binds = bindings()) {
     const key = d.slots.join('+');
     const b = binds[key];
     if (!b || b.how !== 'parts') continue;
-    const sum = b.parts.reduce((n, p) => n + p.declared, 0) * b.slotFactor;
+    const sum = partsSum(b);
     if (sum !== declaredOfV2(d.axis)) {
       throw new Error(`0222-branch-audit: 부분 선언의 합이 칸 선언과 다르다 — ${key}: `
         + `부분 합 ${sum} vs 칸 ${declaredOfV2(d.axis)}. ★09장이 움직였는데 부분을 안 고쳤다(조용히 틀릴 자리다)`);
@@ -209,6 +233,7 @@ function run(b, rows, index) {
     }
     case 'unknowns': return unknowns(rows);
     case 'attractPresence': return attractPresence(rows);
+    case 'uncertainNull': return uncertainNull(rows);
     case 'hourPillar': return hourPillar(rows);
     case 'yongshinMethod': return yongshinMethod(rows);
     case 'parts': {
@@ -217,13 +242,17 @@ function run(b, rows, index) {
       const unmeasured = parts.filter((p) => !p.got || p.got.missing);
       const sum = (k) => measurable.reduce((n, p) => n + p.got[k] * (p.times || 1), 0);
       const f = b.slotFactor;
+      /* ★슬롯 곱 밖 null 칸(`NULL_CELLS`) — 곱하지 않고 더한다. */
+      const nulls = (b.nullCells || []).map((c) => ({ ...c, got: run(c, rows, index) }));
+      const nsum = (k) => nulls.reduce((n, c) => n + c.got[k], 0);
       return {
-        nonNull: sum('nonNull') * f,
-        withNull: sum('withNull') * f,
+        nonNull: sum('nonNull') * f + nsum('nonNull'),
+        withNull: sum('withNull') * f + nsum('withNull'),
         nullable: measurable.some((p) => p.got.nullable),
         parts,
+        nullCells: nulls,
         partial: unmeasured.length > 0,
-        declaredMeasured: measurable.reduce((n, p) => n + p.declared, 0) * f,
+        declaredMeasured: measurable.reduce((n, p) => n + p.declared, 0) * f + nulls.reduce((n, c) => n + c.declared, 0),
         declaredUnmeasured: unmeasured.reduce((n, p) => n + p.declared, 0) * f,
         slotFactor: f,
       };

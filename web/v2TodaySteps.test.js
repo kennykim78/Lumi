@@ -245,10 +245,10 @@ test('S11 ★★만세력 — 라벨 수 = 값 수 · 값 = 디스크 간지 · 
 
 /* ★★uncertain 날(2026-09-29 · `0315 §12-3`·`§12-5 3`) — `today.favor === null` 은 **「모른다」라는 값**이다(헌법 제3조 · 09장 §2 규약 7).
    엔진 `f86a0c5` 뒤 이 날의 도구는 **만세력 하나**다 — 화면이 favor 를 읽다 던지면 안 된다.
-   ⛔비슷한 밴드로 채우지 않는다: `{interp} · 오늘 ②` 와 `{final}` 은 **밴드로만 갈리는 칸**이라 null 줄이 없다 = **장의 빈칸**(감독 `0316`).
-   ⇒ 그 두 값은 **null**(빈 칸 그대로)이고, 장에 자리가 있는 칸(④ `{signal}`·`{interp}` = agree open)은 선다.
+   ⛔비슷한 밴드로 채우지 않는다 — ★`0317 §5 A` 가 장에 null 칸 둘을 열었다(`{interp}` 오늘 ② (uncertain × null) · `{final}` open × null).
+   ⇒ 그 두 값은 **그 null 칸의 팩 글자**다(앞 판은 null = 빈 칸 · uncertain 걷기 빈 노드 3 의 뿌리) · 밴드는 null 그대로.
    ⛔null favor 로 만세력 밖의 도구가 서면 후보표 결함이다 — 운다. */
-test('S12 ★★uncertain 날(favor null) — 만세력 ②·④ 가 던지지 않고 · 장에 없는 칸은 null · 있는 칸은 팩 값', () => {
+test('S12 ★★uncertain 날(favor null) — 만세력 ②·④ 가 던지지 않고 · null 칸 둘은 재료표 null 칸의 팩 값 · 밴드는 null', () => {
   const pack = packFromDisk();
   const ganji = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/ganji.json'), 'utf8'));
   const tarot = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/tarot.json'), 'utf8'));
@@ -258,18 +258,6 @@ test('S12 ★★uncertain 날(favor null) — 만세력 ②·④ 가 던지지 �
   assert.equal(tr.judgment.strength.band, 'uncertain', '★표본이 uncertain 이 아니다');
   assert.equal(tr.today.favor, null, '★uncertain 인데 favor 가 섰다 — 전제가 바뀌었다');
 
-  const r = stepTwoReaction(pack, tr, 'almanac', ganji);
-  assert.equal(r.band, null, '★favor 가 없는데 밴드가 섰다(비슷한 밴드로 채웠다)');
-  assert.equal(r.interp, null, '★`{interp} · 오늘 ②` 에 null 줄이 없는데 글자가 섰다(지어냈다)');
-  assert.equal(Object.values(r.pillarValues).filter(Boolean).length, 3, '★만세력 세 기둥 값이 안 섰다');
-  assert.equal(typeof r.precisionNote, 'string', '★시주 빈 자리 한 줄이 없다');
-
-  const full = judgeToday({ birth: person.birth, when }, { tarot: { spread: SPREAD, picks: pickThree(person, when) } });
-  assert.equal(stepThreeTexts(pack, tarot, full).length, 3, '★걸음 ③ 카드가 셋이 아니다');
-  const four = stepFourTexts(pack, full);
-  assert.equal(four.agree, 'open', '★favor null 인데 agree 가 open 이 아니다(mergeFinal)');
-  assert.equal(four.band, null);
-  assert.equal(four.final, null, '★`{final}` 13 칸에 favor null 줄이 없는데 글자가 섰다(지어냈다)');
   /* ⛔지도를 안 거치고 재료표 이름에서 다시 계산한 키로 댄다. */
   const table = material(400).table;
   const keys = keysOf().filter((k) => k.startsWith('step.'));
@@ -278,6 +266,20 @@ test('S12 ★★uncertain 날(favor null) — 만세력 ②·④ 가 던지지 �
     assert.ok(i >= 0, `재료표에 ${name} 이 없다`);
     return keys[i];
   };
+  const r = stepTwoReaction(pack, tr, 'almanac', ganji);
+  assert.equal(r.band, null, '★favor 가 없는데 밴드가 섰다(비슷한 밴드로 채웠다)');
+  assert.equal(r.interp, pack[keyOf('{interp}', '{interp} · 오늘 ② · null')], '★② 풀이가 null 칸 팩 값이 아니다(0317 §5 A)');
+  assert.ok(r.interp, '★② 풀이가 비었다(빈 칸)');
+  assert.equal(Object.values(r.pillarValues).filter(Boolean).length, 3, '★만세력 세 기둥 값이 안 섰다');
+  assert.equal(typeof r.precisionNote, 'string', '★시주 빈 자리 한 줄이 없다');
+
+  const full = judgeToday({ birth: person.birth, when }, { tarot: { spread: SPREAD, picks: pickThree(person, when) } });
+  assert.equal(stepThreeTexts(pack, tarot, full).length, 3, '★걸음 ③ 카드가 셋이 아니다');
+  const four = stepFourTexts(pack, full);
+  assert.equal(four.agree, 'open', '★favor null 인데 agree 가 open 이 아니다(mergeFinal)');
+  assert.equal(four.band, null);
+  assert.equal(four.final, pack[keyOf('{final}', 'open × null')], '★④ 한 문장이 open × null 칸 팩 값이 아니다(0317 §5 A)');
+  assert.ok(four.final, '★④ 한 문장이 비었다(빈 칸)');
   assert.equal(four.signal, pack[keyOf('{signal}', '{signal} · 오늘 ④ · open')], '★④ 신호가 open 칸 팩 값이 아니다');
   assert.equal(four.interp, pack[keyOf('{interp}', '{interp} · 오늘 ④ · open')], '★④ 풀이가 open 칸 팩 값이 아니다');
 

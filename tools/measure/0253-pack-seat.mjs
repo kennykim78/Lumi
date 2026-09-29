@@ -97,8 +97,49 @@ export function attractRows(md = readFileSync(orderPath('0253'), 'utf8')) {
   return rows.map((r, i) => ({ ...r, id: ATTRACT_BRANCHES[i].id }));
 }
 
+/**
+ * ★★**새 칸을 앉히는 발주 — 차례대로**(2026-09-29 · `0317 §4-1`). 장이 **행 끝에** 갈래를 붙이면
+ *   (`{interp}` 오늘 ② null · `{final}` open × null) 그 자리에 **앉힐 글자의 출처**가 발주의 「칸 · 새 글자」 표다.
+ *   ⛔글자를 여기 적지 않는다 — 발주 파일에서 파싱한다.
+ */
+export const NEW_SEAT_ORDERS = Object.freeze(['0317']);
+
+/** 칸 이름 — 서식(굵게 · 백틱 · 별)을 떼고 공백을 하나로. ⛔정규식에 백틱을 타이핑하지 않는다(strip-strings). */
+const seatName = (s) => String(s).split(String.fromCharCode(96)).join('').replace(/[*★⛔⚠️]/g, '').replace(/\s+/g, ' ').trim();
+
+/**
+ * 발주의 **「칸 · 새 글자」 표** — 한 줄 = 새 갈래 하나(`{name, text, order, line}`).
+ * ★칸 칸 = 재료표 갈래 이름(`{interp} · 오늘 ② · null`) 또는 `슬롯 · 갈래 이름`(`{final} · open × null`).
+ * ⛔표를 못 찾으면 던진다 · 칸이 비거나 글자가 비면 던진다 · 같은 칸이 두 번이면 던진다.
+ */
+export function newSeatRows(orders = NEW_SEAT_ORDERS) {
+  const strip = (s) => String(s).replace(/[*★⛔⚠️]/g, '').trim();
+  const out = [];
+  for (const seq of orders) {
+    const md = readFileSync(orderPath(seq), 'utf8');
+    const found = tablesOf(md).tables.filter((t) => strip(t.header[0]) === '칸' && /^새/.test(strip(t.header[1] || '')));
+    if (found.length !== 1) die(`발주 ${seq} 에서 「칸 · 새 글자」 표를 하나로 못 찾았다 — ${found.length}`);
+    for (const r of found[0].rows.slice(2)) {
+      const name = seatName(r.cells[0]);
+      const text = plain(r.cells[1]);
+      if (!name) die(`칸이 비었다 — 발주 ${seq} 줄 ${r.line}`);
+      if (!text) die(`글자가 비었다 — 발주 ${seq} ${name}`);
+      if (out.some((o) => o.name === name)) die(`같은 칸이 두 번 — ${name}`);
+      out.push({ name, text, order: seq, line: r.line });
+    }
+  }
+  return out;
+}
+
+/** 재료표 갈래(`{slot, name}`) → 새 칸 줄. 칸 이름은 갈래 이름 그대로이거나 `슬롯 · 갈래 이름`. ⛔없거나 둘이면 던진다. */
+export function newSeatFor(s, rows) {
+  const hit = rows.filter((r) => r.name === s.name || r.name === `${s.slot} · ${s.name}`);
+  if (hit.length !== 1) die(`새 갈래 「${s.name}」 의 글자가 ${hit.length} 줄이다(1 이어야 한다 · 앉힐 글자의 출처)`);
+  return hit[0];
+}
+
 /** ★옛 자리 → 새 자리 — **갈래 이름**으로 잇는다. 걷는 것 · 앉히는 것 · 옮기는 것을 가른다. */
-export function seatPlan(oldTable = material(400, CHAPTER09_BEFORE_0253).table, newTable = material(400).table) {
+export function seatPlan(oldTable = material(400, CHAPTER09_BEFORE_0253).table, newTable = material(400).table, extra = newSeatRows()) {
   const count = (t) => t.reduce((m, r) => m.set(r.name, (m.get(r.name) || 0) + 1), new Map());
   const oldN = count(oldTable);
   const newN = count(newTable);
@@ -120,9 +161,15 @@ export function seatPlan(oldTable = material(400, CHAPTER09_BEFORE_0253).table, 
      `{attract}` 문구 표뿐이기 때문이다(다른 슬롯에 새 갈래가 서면 **앉힐 글자가 없다**).
      ⇒ ⛔이것은 「슬롯을 박은 것」이 아니라 **출처의 한계**다 — 좁힌 것은 **걷는 쪽**이었다.
      ★그리고 이 줄이 「갈래 이름만 바뀐 판」(걷기 1 · 앉기 1 · 수는 그대로)을 **문다**. */
-  if (seated.some((r) => r.slot !== SLOT)) {
-    die(`\`${SLOT}\` 밖에서 새로 서는 갈래가 있다(앉힐 글자의 출처가 없다) — ${seated.filter((r) => r.slot !== SLOT).map((r) => r.name).join(', ')}`);
+  /* ★★`0317 §4-1` — `{attract}` 밖의 새 갈래는 **발주의 「칸 · 새 글자」 표에 있을 때만** 선다(출처가 둘이 됐다).
+     ⛔표에도 없으면 예전처럼 던진다 · ⛔표에 있는데 장에 안 선 줄도 던진다(썩은 줄 0). */
+  const outside = seated.filter((r) => r.slot !== SLOT);
+  const noSource = outside.filter((r) => !extra.some((x) => x.name === r.name || x.name === `${r.slot} · ${r.name}`));
+  if (noSource.length) {
+    die(`\`${SLOT}\` 밖에서 새로 서는 갈래가 있다(앉힐 글자의 출처가 없다) — ${noSource.map((r) => r.name).join(', ')}`);
   }
+  const unused = extra.filter((x) => !outside.some((r) => x.name === r.name || x.name === `${r.slot} · ${r.name}`));
+  if (unused.length) die(`발주 새 칸 줄이 장에 안 섰다 — ${unused.map((x) => x.name).join(', ')}`);
   const drift = declaredDrift(oldTable, newTable);
   const wrong = drift.filter((d) => d.rowDelta !== d.declDelta);
   if (wrong.length) {
@@ -223,7 +270,15 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
   }
   const removed = plan.removed.map((r) => ({ ...r, key: oldKeys[r.oldN - 1], text: before[oldKeys[r.oldN - 1]] }));
   const byId = new Map(rows.map((r) => [r.id, r]));
+  const extra = newSeatRows();
   const seated = plan.seated.map((s) => {
+    /* ★`0317 §4-1` — `{attract}` 밖 새 갈래는 발주 「칸 · 새 글자」 표에서 집는다(행 끝 자리 · 기존 키 번호 이동 0). */
+    if (s.slot !== SLOT) {
+      const x = newSeatFor(s, extra);
+      const key = newKeys[s.newN - 1];
+      step[key] = x.text;
+      return { ...s, key, text: x.text, label: `${x.order} ${x.name}`, order: x.order };
+    }
     const id = s.name.slice(`${SLOT} · `.length);
     const r = byId.get(id) || die(`앉힐 갈래의 문구가 발주에 없다 — ${s.name}`);
     const key = newKeys[s.newN - 1];
@@ -294,6 +349,9 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
   const seatedAmended = new Set(keyAmended.filter((a) => a.file === 'step.json'
     && seated.some((s) => s.key === a.key)).map(placeOf)).size;
   const aAfter = seated.filter((s) => !hasPredicate(sentences(s.text)[0]));
+  /* ★앉은 갈래를 출처별로 가른다 — `{attract}`(발주 `0253`) · 행 끝 새 칸(발주 `0317 §4-1`). */
+  const seatedAttract = seated.filter((s) => s.slot === SLOT);
+  const seatedNew = seated.filter((s) => s.slot !== SLOT);
 
   files.push({
     path: 'README.md',
@@ -303,9 +361,11 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
       + `- ★**타로 뜻 자리 ${live.length} 이 전부 찼습니다**(\`core\` 44 · ⓑ 62).\n`
       + '- ★★**걸음이 다 찼습니다 — 빈 자리 0.** 다음은 제품 배선(13장)입니다.\n'
       + '- ★발주 `0242` 가 문구 3 을 갈아 끼웠습니다(#22 `{q3}` · #62·#63 `{position}`).\n'
-      + `- ★★**발주 \`0253\` 이 \`{attract}\` 를 ${removed.length} → ${seated.length} 으로 바꿨습니다**(용신 有無 × 희신 有無) — `
-      + `걷은 키 **${removed.length}** · 앉은 키 **${seated.length}** · ⛔그 밖의 **${same}** 자리는 **값이 바이트 동일**하고 `
+      + `- ★★**발주 \`0253\` 이 \`{attract}\` 를 ${removed.length} → ${seatedAttract.length} 으로 바꿨습니다**(용신 有無 × 희신 有無) — `
+      + `걷은 키 **${removed.length}** · 앉은 키 **${seatedAttract.length}** · ⛔그 밖의 **${same}** 자리는 **값이 바이트 동일**하고 `
       + `그중 **${renamed.length}** 은 같은 행 뒤 자리라 **이름이 한 칸 당겨졌습니다**.\n`
+      + `- ★★**발주 \`0317\` 이 새 칸 ${seatedNew.length} 을 행 끝에 앉혔습니다**(uncertain 날 · favor null · 기존 키 번호 이동 0):\n`
+      + seatedNew.map((s) => `  - \`${s.key}\` \`${s.slot}\` ${s.name} — ★「${s.text}」\n`).join('')
       + `- 예산(써야 하는 것) = 키 − ⓐ58 = **${keys - 58}** · 걸음 예산 **${newKeys.length}**\n`
       + `- ★★**뒤 발주가 앞 발주를 대체한 자리 ${base.places + keyPlaces}** · `
       + `번호 표 사슬 **${base.amended.length}** 줄 + 키 표 **${keyAmended.length}** 줄`

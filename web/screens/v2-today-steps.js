@@ -157,19 +157,17 @@ export function stepTwoReaction(pack, trace, instrument, ganjiPack = null) {
     return v;
   };
   /* ★★favor null = 「모른다」라는 값(2026-09-29 · `0315 §12-3` · 헌법 제3조 · 09장 §2 규약 7) — 그 날의 도구는 만세력 하나다.
-     ⛔비슷한 밴드로 채우지 않는다: `{interp} · 오늘 ②` 는 밴드 5 칸뿐이라 null 줄이 없다(장의 빈칸 · 감독 `0316`) ⇒ 값 null.
+     ⛔비슷한 밴드로 채우지 않는다 — 장이 null 칸을 열었다(`0317 §5 A` · `{interp}` 오늘 ② (uncertain × null) 1)
+     ⇒ `INTERP_STEP2_BY_BAND.null` 을 읽는다(「모른다」를 말하는 글자 · 밴드는 null 그대로).
      ⛔만세력 밖의 도구가 이 날에 서면 후보표 결함이다 — 운다. */
   const favor = trace.today.favor;
   if (!favor && instrument !== 'almanac') {
     throw new Error(`v2-today-steps: favor is null but '${instrument}' stands (0315 §12-3: only almanac)`);
   }
   const band = favor ? favor.band : null;
-  let interp = null;
-  if (favor) {
-    const interpKey = INTERP_STEP2_BY_BAND[band];
-    if (!interpKey) throw new Error(`v2-today-steps: no interp for band '${band}'`);
-    interp = pick(interpKey);
-  }
+  const interpKey = favor ? INTERP_STEP2_BY_BAND[band] : INTERP_STEP2_BY_BAND.null;
+  if (!interpKey) throw new Error(`v2-today-steps: no interp for band '${band}'`);
+  const interp = pick(interpKey);
   const out = { instrument, band, interp, badge: null, signal: null, pillars: null };
 
   if (instrument === 'dice') {
@@ -301,11 +299,13 @@ export function stepFourTexts(stepPack, trace) {
     return v;
   };
   /* ★★favor null(2026-09-29 · `0315 §12-3`) — mergeFinal 은 `agree:'open'` 을 낸다. 반응 카드(agree 로 갈린다)는 선다.
-     ⛔`{final}` 13 칸에 favor null 줄이 없다(장의 빈칸 · 감독 `0316`) ⇒ 값 null — 비슷한 밴드로 채우지 않는다. */
+     ★장이 null 칸을 열었다(`0317 §5 A` · `{final}` (open × null) 1) ⇒ `FINAL_BY_AGREE_BAND.open.null` — 비슷한 밴드로 채우지 않는다. */
   if (!favor) {
     if (agree !== 'open') throw new Error(`v2-today-steps: favor is null but agree is '${agree}' (mergeFinal gives open)`);
+    const nullKey = byAgree.null;
+    if (!nullKey) throw new Error('v2-today-steps: no {final} for open x null (09 §2 0317)');
     return {
-      agree, band: null, final: null,
+      agree, band: null, final: pick(nullKey),
       signal: pick(SIGNAL_STEP4_BY_AGREE[agree]), interp: pick(INTERP_STEP4_BY_AGREE[agree]),
     };
   }

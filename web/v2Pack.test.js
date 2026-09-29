@@ -83,7 +83,9 @@ test('V2 the packs are flat string maps, and the counts are what the pack README
      (차 0 은 「없음」이 아니라 **기울지 않았다는 사실**이다 · 09장 §2-e). 슬롯 예산 밖은 그대로다. */
   /* ★ganji **22 → 44**(2026-09-28 · `0309 §3 3-a`) — 04장 §2·§3 의 십성 10 · 십이운성 12 이름이 들어왔다
      (글자 대조는 `web/v2ReportWords.test.js` W3 이 04장과 댄다). */
-  const want = { step: 219, report: 36, tarot: 150, ganji: 44, board: 2 };
+  /* ★step **219 → 221**(2026-09-29 · `0317 §5 A`) — 09장 §2 가 uncertain null 칸 둘을 **행 끝에** 붙였다
+     (`step.signal-interp.85` · `step.final.14` · 기존 키 번호 이동 0) ⇒ 슬롯 합 405 → **407**(장 §2 72행). */
+  const want = { step: 221, report: 36, tarot: 150, ganji: 44, board: 2 };
   const SLOT_PACKS = ['step', 'report', 'tarot'];
   let total = 0;
   let nonSlot = 0;
@@ -102,7 +104,7 @@ test('V2 the packs are flat string maps, and the counts are what the pack README
     if (SLOT_PACKS.includes(name)) total += Object.keys(pack).length;
     else nonSlot += Object.keys(pack).length;
   }
-  assert.equal(total, 405, 'total v2 slot key count moved from 405 — re-read the pack README and 09/08장');
+  assert.equal(total, 407, 'total v2 slot key count moved from 407 — re-read the pack README and 09/08장');
   assert.equal(nonSlot, 46, '슬롯 밖 팩 수가 움직였다 — 04장 이름 표 44(간지 22 + 십성 10 + 십이운성 12) + 09장 보드 문구 2');
 });
 
