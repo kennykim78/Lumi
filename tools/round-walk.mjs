@@ -290,26 +290,37 @@ export const SEE_TIMINGS = [];
  *   **눈을 가리려는 것이 아니다**(`0180 §1` 감독 판정).
  * @returns {string[]} 찍은 줄(테스트가 「있음」을 볼 수 있게 반환도 한다)
  */
-export function reportSeeTimings(log = console.log) {
-  if (!SEE_TIMINGS.length && !BOOT_TIMINGS.length) return [];
-  const ok = SEE_TIMINGS.filter((s) => s.ok);
-  const bad = SEE_TIMINGS.filter((s) => !s.ok);
+export function reportSeeTimings(log = console.log, from = 0) {
+  /* `from` — 기다림 기록을 이 자리부터 찍는다(`0319 §5`(B) · 한 프로세스 안 여러 시험이 한 배열을 쌓는다 —
+   *   안 자르면 뒤 시험 줄에 앞 시험의 안보임이 섞인다). 기본 0 = 옛 판 그대로(누적). 부팅 기록은 누적 그대로. */
+  const SEE = SEE_TIMINGS.slice(from);
+  if (!SEE.length && !BOOT_TIMINGS.length) return [];
+  const ok = SEE.filter((s) => s.ok);
+  /* ★`0319 §5`(B) — 예산을 못 지킨 것을 **둘로** 가른다. 옛 판은 한 칸(「안 보인 것」)이었고
+   *   그 칸이 「늦게 보였다」와 「끝내 없었다」를 같이 담아 **느림을 멈춤으로** 읽었다. */
+  const late = SEE.filter((s) => s.kind === '늦음');
+  const bad = SEE.filter((s) => s.kind === '안보임');
   /* ⚠️★예산은 **호출부마다 다르다**(기본 2500 · 합류 대기는 더 길다) —
    *   하나로 뭉뚱그려 찍으면 「6,013ms 가 예산 2,500ms 를 넘겼다」처럼 **거짓말이 된다.**
    *   ⇒ 성공은 **자기 예산 대비 비율**로, 실패는 **자기 예산과 함께** 찍는다. */
   const worst = ok.length ? ok.reduce((m, s) => (s.ms / s.budget > m.ms / m.budget ? s : m)) : null;
-  const budgets = [...new Set(SEE_TIMINGS.map((s) => s.budget))].sort((a, b) => a - b);
-  const out = [`  ── ★화면 대기 실측(${SEE_TIMINGS.length}회 · 예산 ${budgets.join('/')}ms) ──`];
+  const budgets = [...new Set(SEE.map((s) => s.budget))].sort((a, b) => a - b);
+  const out = [`  ── ★화면 대기 실측(${SEE.length}회 · 예산 ${budgets.join('/')}ms) ──`];
   if (worst) {
     const pct = Math.round((worst.ms / worst.budget) * 100);
     out.push(`  보인 것 ${ok.length} — 예산 대비 최악 **${worst.ms}ms / ${worst.budget}ms = ${pct}%**`
       + `${pct > 50 ? ' ⚠️여유가 얇다' : ' (여유 넉넉)'}  ← "${worst.text}"`);
   }
-  if (bad.length) {
-    out.push(`  ⛔안 보인 것 ${bad.length} — 각자 **자기 예산을 다 쓰고** 실패했다:`);
-    for (const s of bad) out.push(`     · "${s.text}" ${s.ms}ms / 예산 ${s.budget}ms`);
-    out.push('     ⇒ ★「기다림이 모자랐나」와 「화면이 없나」는 이 수로 갈린다 — 예산을 다 썼으면 앞쪽을 의심해라.');
+  if (late.length) {
+    out.push(`  ⚠️늦음 ${late.length} — 예산은 넘겼고 상한 ${SEE_CEIL_MS}ms 안에 **보였다**(멈춤 아님 · 예산 축):`);
+    for (const s of late) out.push(`     · "${s.text}" ${s.ms}ms / 예산 ${s.budget}ms`);
   }
+  if (bad.length) {
+    out.push(`  ⛔안 보임 ${bad.length} — 상한 ${SEE_CEIL_MS}ms 안에 **끝내 없었다**(멈춤):`);
+    for (const s of bad) out.push(`     · "${s.text}" ${s.ms}ms / 예산 ${s.budget}ms`);
+  }
+  out.push(`  판별 — 보임 ${ok.length} · 늦음 ${late.length} · 안보임 ${bad.length} / 기다림 ${SEE.length}`
+    + ' (★멈춤은 안보임만 · 늦음은 예산 축)');
   /* ★부팅(예산 밖)도 같이 찍는다 — 뺀 구간을 안 보이게 두면 「예산이 줄었다」가 아니라 「눈을 가렸다」가 된다. */
   if (BOOT_TIMINGS.length) {
     const bw = BOOT_TIMINGS.reduce((m, b) => (b.ms > m.ms ? b : m));
@@ -321,17 +332,73 @@ export function reportSeeTimings(log = console.log) {
   return out;
 }
 
-/** 화면에 그 문자열이 보이나 — 짧은 대기 포함. ★걸린 시간을 `SEE_TIMINGS` 에 남긴다. */
-async function sees(page, text, ms = 2500) {
-  const t0 = Date.now();
-  try {
-    await page.locator(`text=${text}`).first().waitFor({ state: 'visible', timeout: ms });
-    SEE_TIMINGS.push({ text, ms: Date.now() - t0, ok: true, budget: ms });
-    return true;
-  } catch {
-    SEE_TIMINGS.push({ text, ms: Date.now() - t0, ok: false, budget: ms });
-    return false;
+/**
+ * ★★**멈춤은 「안 보임」으로만 선다 — 「늦음」은 예산 축이다**(2026-09-29 · 판정 `0319 §5`(B)).
+ *
+ *   옛 판은 예산(2500/5000/6000…)이 끝나는 순간 「없다」로 판정하고 판을 멈췄다. 그래서
+ *   **느린 화면과 없는 화면이 같은 칸**에 들어갔다 — 실측(`_workspace/0317/rw-load-final-{2,3}.txt:30`):
+ *   RW2 끊음 판이 「합류 폼이 안 뜬다」로 **진입**에서 멈췄는데, 멈춘 **바로 그 자리의 화면 스냅**에
+ *   「모임에 합류하기」가 이미 떠 있었다(2583 · 2767ms / 예산 2500). 뮤테이션의 판별력
+ *   (「끊은 곳에서 멈추는가」)이 부하에 먹힌 자리다.
+ *
+ *   ⇒ 예산 안에 보이면 **보임**. 예산을 넘기면 **같은 대기를 상한까지 이어** 본다 —
+ *     그 안에 보이면 **늦음**(판은 이어 걷고 예산 넘김은 `SEE_TIMINGS` 에 남는다),
+ *     상한까지 끝내 없으면 **안보임**(판이 멈춘다).
+ *   ⛔예산 값·상한 값·재시도·시험 타임아웃 **무접촉** — 상한은 새 수가 아니라 부팅 상한 `BOOT_CEIL_MS` 다
+ *     (판정문이 「안 보임 = 부팅 상한 20,000ms 안에 끝내 없음」으로 정의했다).
+ *   ⚠️★**측정기 변경이다**(CLAUDE.md 실행 규칙 6) — 옛 자의 「멈춤」 수와 새 자의 수를 **나란히** 인용한다.
+ *   ⚠️끊은 판(없는 셀렉터)은 이제 예산이 아니라 **상한까지** 기다린 뒤 멈춘다 — 판 하나가 그만큼 길어진다.
+ *
+ * `cands` — 먼저 보이는 하나를 찾는다(`[{ loc, label, budget }]`). 예산은 **차례로** 쓴다(옛 `a || b` 와 같다 —
+ *   `합류 완료`(5000) 뒤에 `케미를 완성했어요`(3000)). 늦음 판별은 **어느 하나라도**(`locator.or`) 로 본다.
+ *   ★`or` 를 쓰는 이유: 둘 중 하나는 **원래 안 뜨는 쪽**이라(파티 ↔ 페어) 각각을 상한까지 기다리면
+ *   없는 쪽에서 상한을 다 쓴다.
+ * @returns {Promise<{text:string, ms:number, ok:boolean, kind:'보임'|'늦음'|'안보임', budget:number}>}
+ */
+export const SEE_KINDS = Object.freeze(['보임', '늦음', '안보임']);
+export async function seeFirst(cands, ceil = SEE_CEIL_MS) {
+  if (!Array.isArray(cands) || !cands.length) throw new Error('round-walk: seeFirst — 후보가 없다');
+  for (const c of cands) {
+    /* ⛔Playwright 의 `timeout: 0` 은 「안 기다림」이 아니라 **무한 대기**다 — 모르면 터진다. */
+    if (!(c.budget > 0)) throw new Error(`round-walk: seeFirst — 예산이 양수가 아니다(${c.label}: ${c.budget})`);
   }
+  const t0 = Date.now();
+  let spent = 0;
+  for (const c of cands) {
+    spent += c.budget;
+    try {
+      await c.loc.waitFor({ state: 'visible', timeout: c.budget });
+      const rec = { text: c.label, ms: Date.now() - t0, ok: true, kind: '보임', budget: spent };
+      SEE_TIMINGS.push(rec);
+      return rec;
+    } catch { /* 이 후보는 예산 안에 안 보였다 — 다음 후보 */ }
+  }
+  const label = cands.map((c) => c.label).join(' | ');
+  const any = cands.length === 1 ? cands[0].loc : cands.map((c) => c.loc).reduce((a, b) => a.or(b)).first();
+  const rest = ceil - (Date.now() - t0);
+  let kind = '안보임';
+  if (rest > 0) {
+    try { await any.waitFor({ state: 'visible', timeout: rest }); kind = '늦음'; } catch { /* 상한까지 없다 */ }
+  }
+  const rec = { text: label, ms: Date.now() - t0, ok: false, kind, budget: spent };
+  SEE_TIMINGS.push(rec);
+  return rec;
+}
+
+/** 화면에 그 문자열이 보이나 — ★판별은 `seeFirst`(보임·늦음 = 참 · 안보임 = 거짓). */
+async function sees(page, text, ms = 2500) {
+  return (await seeFirst([{ loc: page.locator(`text=${text}`).first(), label: text, budget: ms }])).kind !== '안보임';
+}
+/** 둘 중 먼저 보이는 것 — 옛 `sees(a) || sees(b)` 의 예산 순서를 그대로 쓴다. */
+async function seesEither(page, [a, am], [b, bm]) {
+  return (await seeFirst([
+    { loc: page.locator(`text=${a}`).first(), label: a, budget: am },
+    { loc: page.locator(`text=${b}`).first(), label: b, budget: bm },
+  ])).kind !== '안보임';
+}
+/** 로케이터가 보이나 — 옛 `waitFor(...).then(()=>true).catch(()=>false)` 자리. */
+async function seesLoc(loc, label, ms) {
+  return (await seeFirst([{ loc, label, budget: ms }])).kind !== '안보임';
 }
 /**
  * ★★**부팅은 예산 밖이다**(2026-09-28 · 판정 `0313 §5 1` — 대기 예산을 부하에서 뗀다).
@@ -350,6 +417,8 @@ async function sees(page, text, ms = 2500) {
  *     모듈 사슬 사이 500ms 틈에 먼저 서는 것으로 본다 · 미확인). ⇒ 흔들림 **0 이 아니다** — 스위트 안 수는 게이트 두 회차가 센다.
  */
 export const BOOT_CEIL_MS = 20000;
+/** ★「안 보임」의 상한 — 새 수가 아니라 부팅 상한 그대로(`0319 §5`(B) 정의). */
+export const SEE_CEIL_MS = BOOT_CEIL_MS;
 /** @type {{where:string, ms:number, idle:boolean}[]} */
 export const BOOT_TIMINGS = [];
 async function boot(page, where) {
@@ -377,9 +446,11 @@ const snap = async (page) => {
   } catch { return '(화면을 못 읽었다)'; }
 };
 
+/* ★보이기를 기다리는 몫은 `seeFirst` 로 판별한다(`0319 §5`(B)) — 늦으면 이어 기다려 누르고, 안 보이면 거짓. */
 const clickIf = async (page, sel, ms = 1500) => {
-  try { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: ms }); await l.click(); return true; }
-  catch { return false; }
+  const l = page.locator(sel).first();
+  if ((await seeFirst([{ loc: l, label: sel, budget: ms }])).kind === '안보임') return false;
+  try { await l.click(); return true; } catch { return false; }
 };
 
 /**
@@ -480,8 +551,7 @@ async function walk(browser, round, opt = {}) {
     done.push('합류');
 
     /* ── ③ 대기 — 합류 완료 화면(파티) 또는 완성 화면(페어) ── */
-    const waited = await sees(page, '합류 완료', 5000)
-      || await sees(page, '케미를 완성했어요', 3000);
+    const waited = await seesEither(page, ['합류 완료', 5000], ['케미를 완성했어요', 3000]);
     if (!waited) {
       stop('대기', '안이어짐', '합류 뒤 대기/완료 화면이 안 뜬다');
       return { ...round, done, stopAt, stopKind, stopWhy, errors, at: await snap(page) };
@@ -506,8 +576,7 @@ async function walk(browser, round, opt = {}) {
     done.push('개시');
 
     /* ── ⑤ 판 — 보드가 그려졌나 ── */
-    const board = await page.locator('.board-card, .board-roles').first()
-      .waitFor({ state: 'visible', timeout: 6000 }).then(() => true).catch(() => false);
+    const board = await seesLoc(page.locator('.board-card, .board-roles').first(), '.board-card, .board-roles', 6000);
     if (!board) {
       stop('판', '안이어짐', '보드 카드가 안 그려진다');
       return { ...round, done, stopAt, stopKind, stopWhy, errors, at: await snap(page) };
@@ -531,8 +600,7 @@ async function walk(browser, round, opt = {}) {
      *   ⇒ **스냅을 붙인 값이 그 자리에서 났다.** 정규식 하나로 본다. */
     /* ⚠️★`:visible` — 위 호스트 걸음과 같은 이유다(2026-09-02 · 0154). 숨은 첫 매치에 묶이면
      *   **보이지 않는 것을 기다리다** 「없다」로 판정한다. */
-    const keep = await page.locator('button:visible', { hasText: /공유|저장/ })
-      .first().waitFor({ state: 'visible', timeout: 3000 }).then(() => true).catch(() => false);
+    const keep = await seesLoc(page.locator('button:visible', { hasText: /공유|저장/ }).first(), 'button 공유|저장', 3000);
     if (!keep) {
       stop('결과·보관', '안이어짐', '판 뒤에 남길(공유·저장) 자리가 없다');
       return { ...round, done, stopAt, stopKind, stopWhy, errors, cards, at: await snap(page) };
@@ -649,7 +717,7 @@ async function walkHost(browser, round, opt = {}) {
         stop('합류', '안이어짐', '[교차] 게스트가 합류 버튼을 못 눌렀다');
         return out({ guestAt: await snap(guest) });
       }
-      const ok = await sees(guest, '합류 완료', 6000) || await sees(guest, '케미를 완성했어요', 4000);
+      const ok = await seesEither(guest, ['합류 완료', 6000], ['케미를 완성했어요', 4000]);
       if (!ok) {
         stop('대기', '안이어짐', '[교차] 게스트가 합류 뒤 대기/완성 화면에 못 닿는다');
         return out({ guestAt: await snap(guest) });
@@ -682,7 +750,7 @@ async function walkHost(browser, round, opt = {}) {
       const unlocked = await sees(page, '완성됐어요', GUEST_FOLLOW_MS);
       if (!unlocked) {
         stop('개시', '안이어짐',
-          `[소프트잠금] 상대가 합류했는데 ${Math.round(GUEST_FOLLOW_MS / 1000)}초 안에 해금이 안 된다`);
+          `[소프트잠금] 상대가 합류했는데 상한 ${Math.round(SEE_CEIL_MS / 1000)}초 안에 해금이 안 된다(예산 ${Math.round(GUEST_FOLLOW_MS / 1000)}초)`);
         return out();
       }
     } else if (!(await clickIf(page, openBoardSelector, 6000))) {
@@ -734,8 +802,7 @@ async function walkHost(browser, round, opt = {}) {
      *   ⚠️ 소프트잠금은 **보드 카드가 아니다** — 2인 궁합 결과(축 막대·점수)다.
      *   ★같은 걸음 이름 아래 **다른 산출물**을 센다. 그 사실을 여기 적는다. */
     const boardSel = soft ? '.result-view' : '.board-card, .board-roles';
-    const board = await page.locator(boardSel).first()
-      .waitFor({ state: 'visible', timeout: 8000 }).then(() => true).catch(() => false);
+    const board = await seesLoc(page.locator(boardSel).first(), boardSel, 8000);
     if (!board) { stop('판', '안이어짐', '호스트 화면에 결과가 안 그려진다'); return out(); }
     done.push('판');
     /* ⚠️ 소프트잠금 결과는 **카드 클래스가 한 가지가 아니다**(`card`·`discovery-chips`·섹션).
@@ -756,8 +823,7 @@ async function walkHost(browser, round, opt = {}) {
      *   ★그리고 그 사실이 **앞 판의 초록이 무엇이었는지**를 말해 준다 — 이 걸음은 그동안
      *   **보드의 공유가 아니라 대기실의 초대 공유**를 잡고도 통과하고 있었다(실측: 보드에는
      *   「공유」·「전체 공유하기」·「저장하기」×5 가 따로 있다). ⇒ 이제 **보이는 것만** 센다. */
-    const keep = await page.locator('button:visible', { hasText: /공유|저장/ })
-      .first().waitFor({ state: 'visible', timeout: 4000 }).then(() => true).catch(() => false);
+    const keep = await seesLoc(page.locator('button:visible', { hasText: /공유|저장/ }).first(), 'button 공유|저장', 4000);
     if (!keep) { stop('결과·보관', '안이어짐', '판 뒤에 남길 자리가 없다'); return out({ cards }); }
     done.push('결과·보관');
 
@@ -780,7 +846,9 @@ async function walkHost(browser, round, opt = {}) {
     if (round.role === 'cross') {
       /* ⚠️★**폴링의 시간축이 여기서 커진다**(지시 `0100` 조건 1ⓖ). 게스트 화면은
        *   호스트가 개시한 뒤 **폴링으로만** 갱신된다. 하네스는 폴링을 **기다린다** —
-       *   기다린 시간을 수로 남긴다(안 남기면 「따라온다」가 몇 초짜리인지 모른다). */
+       *   기다린 시간을 수로 남긴다(안 남기면 「따라온다」가 몇 초짜리인지 모른다).
+       *   ⚠️`0319 §5`(B) 판별을 **안 건다** — 여기 거짓은 멈춤이 아니라 「자동 추종 ↔ 직접 열기」 갈래다
+       *   (늦게 따라와도 아래 직접 열기가 받는다 · `GUEST_FOLLOW_MS` 가 그 갈래의 뜻을 정한다). */
       const t0 = Date.now();
       const guestSees = await guest.locator('.board-card, .board-roles').first()
         .waitFor({ state: 'visible', timeout: GUEST_FOLLOW_MS }).then(() => true).catch(() => false);
@@ -792,8 +860,7 @@ async function walkHost(browser, round, opt = {}) {
             `[교차] 호스트가 열었는데 게스트가 ${Math.round(GUEST_FOLLOW_MS / 1000)}초 안에 결과에 못 닿는다`);
           return out({ cards, guestWaitedMs: waited, guestAt: await snap(guest) });
         }
-        const after = await guest.locator('.board-card').first()
-          .waitFor({ state: 'visible', timeout: 6000 }).then(() => true).catch(() => false);
+        const after = await seesLoc(guest.locator('.board-card').first(), '.board-card', 6000);
         if (!after) {
           stop('결과·보관', '안이어짐', '[교차] 게스트가 직접 열어도 보드가 안 그려진다');
           return out({ cards, guestWaitedMs: waited, guestAt: await snap(guest) });

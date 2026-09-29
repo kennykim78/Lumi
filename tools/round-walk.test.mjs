@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { STEPS, STOP_KINDS, ROUNDS, walkOne, roundLevel, NOT_WALKED,
   POLL_WAIT_MS, GUEST_FOLLOW_MS, NEEDS_SERVER_FIELD, roundHeadline,
-  reportSeeTimings } from './round-walk.mjs';
+  reportSeeTimings, seeFirst, SEE_KINDS, SEE_CEIL_MS, BOOT_CEIL_MS, SEE_TIMINGS } from './round-walk.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 // Playwright 브라우저가 없으면 이 파일 전체를 건너뛴다 — ★건너뛴 사실은 러너가 찍는다.
@@ -85,6 +85,77 @@ test('RW4 ★안 걸은 것을 이름으로 든다 — 빈 목록이면 「전�
   assert.ok(GUEST_FOLLOW_MS >= 3 * POLL_WAIT_MS, '게스트 추종 대기가 폴링 몇 번보다 짧으면 못 기다린 것이다');
 });
 
+/* ★★`0319 §5`(B) — **판별 자체의 잠금**(브라우저 없음 · 가짜 로케이터).
+ *   옛 자는 예산이 끝나면 「없다」였다 → 이 시험의 「늦음」 칸이 **안보임** 으로 가서 운다(뮤테이션 대조).
+ *   ★가짜는 `waitFor({timeout})` · `or` · `first` 만 흉내낸다 — 정해진 ms 뒤에 보이거나(appearAt) 끝내 안 보인다(null). */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function fakeWait(atAbs) {
+  return async ({ timeout }) => {
+    assert.ok(timeout > 0, `★timeout 0 은 Playwright 에서 무한 대기다 — 넘기면 안 된다(${timeout})`);
+    const left = atAbs - Date.now();
+    if (left <= timeout) { await sleep(Math.max(0, left)); return; }
+    await sleep(timeout);
+    throw new Error('timeout');
+  };
+}
+function fakeLoc(appearAt) {
+  const at = appearAt == null ? Infinity : Date.now() + appearAt;
+  return fakeFrom(at);
+}
+function fakeFrom(at) {
+  const loc = {
+    at,
+    waitFor: fakeWait(at),
+    or: (other) => fakeFrom(Math.min(at, other.at)),
+    first: () => loc,
+  };
+  return loc;
+}
+
+test('RW8 ★★판별 — 늦게 보인 것은 멈춤이 아니다 · 끝내 없는 것만 멈춤이다(0319 §5 B)', async () => {
+  assert.deepEqual([...SEE_KINDS], ['보임', '늦음', '안보임']);
+  assert.equal(SEE_CEIL_MS, BOOT_CEIL_MS, '★상한은 새 수가 아니다 — 부팅 상한 그대로');
+  const before = SEE_TIMINGS.length;
+  const a = await seeFirst([{ loc: fakeLoc(10), label: 'a', budget: 120 }], 400);
+  assert.equal(a.kind, '보임');
+  assert.equal(a.ok, true);
+  const b = await seeFirst([{ loc: fakeLoc(200), label: 'b', budget: 60 }], 400);
+  assert.equal(b.kind, '늦음', `★예산 60 을 넘겨 200 에 보였다 — 늦음이어야 한다(옛 자는 여기서 멈췄다) · 실제 ${b.kind}`);
+  assert.equal(b.ok, false, '늦음은 예산 축에서는 실패다(ok=false)');
+  assert.ok(b.ms >= 190 && b.ms < 400, `늦음의 ms 는 보인 시각이다: ${b.ms}`);
+  const c = await seeFirst([{ loc: fakeLoc(null), label: 'c', budget: 60 }], 250);
+  assert.equal(c.kind, '안보임');
+  assert.ok(c.ms >= 240, `안보임은 상한까지 기다린 뒤다: ${c.ms}`);
+  // 둘 중 하나(옛 `a || b`) — 둘째가 예산 안이면 보임 · 예산은 차례로 쓴다
+  const d = await seeFirst([{ loc: fakeLoc(null), label: 'd1', budget: 50 },
+    { loc: fakeLoc(70), label: 'd2', budget: 60 }], 400);
+  assert.equal(d.kind, '보임');
+  assert.equal(d.text, 'd2');
+  assert.equal(d.budget, 110, '★둘째의 예산은 앞 예산을 더한 누적이다(옛 차례 그대로)');
+  // 둘 다 예산을 넘기고 둘째가 늦게 — 늦음(어느 하나라도 · 없는 쪽에서 상한을 다 쓰지 않는다)
+  const e = await seeFirst([{ loc: fakeLoc(null), label: 'e1', budget: 40 },
+    { loc: fakeLoc(180), label: 'e2', budget: 40 }], 400);
+  assert.equal(e.kind, '늦음');
+  assert.ok(e.ms < 300, `없는 쪽에서 상한을 다 쓰면 안 된다: ${e.ms}`);
+  assert.equal(SEE_TIMINGS.length - before, 5, '한 번 부를 때 기록 한 줄');
+  SEE_TIMINGS.length = before;
+  await assert.rejects(() => seeFirst([{ loc: fakeLoc(0), label: 'z', budget: 0 }], 400), /양수/,
+    '★예산 0 = 무한 대기 — 모르면 터진다');
+  await assert.rejects(() => seeFirst([], 400), /후보/);
+  // 찍는 줄 — 늦음과 안보임이 따로 선다
+  SEE_TIMINGS.push({ text: 'L', ms: 3000, ok: false, kind: '늦음', budget: 2500 },
+    { text: 'M', ms: 20001, ok: false, kind: '안보임', budget: 2500 });
+  const lines = reportSeeTimings(() => {});
+  // `from` — 뒤 시험이 앞 시험의 기록을 안 섞는다
+  const tail = reportSeeTimings(() => {}, before + 1);
+  SEE_TIMINGS.length = before;
+  assert.ok(tail.some((l) => l.includes('안 보임 1 —')) && !tail.some((l) => l.includes('늦음 1 —')),
+    '★from 이 기록을 안 자른다 — 앞 시험의 늦음이 섞였다');
+  assert.ok(lines.some((l) => l.includes('늦음 1 —')), '늦음 줄이 없다');
+  assert.ok(lines.some((l) => l.includes('안 보임 1 —')), '안 보임 줄이 없다');
+  assert.ok(lines.some((l) => l.includes('· 늦음 1 · 안보임 1 /')), '판별 합 줄이 없다');
+});
+
 test('RW2 ★★뮤테이션 — 한 걸음을 끊으면 그 판이 거기서 멈춘다', { skip: SKIP, timeout: 240000 }, async () => {
   /* 「개시」 컨트롤을 못 찾게 만든다(셀렉터를 있지도 않은 훅으로 바꾼다).
    *   ★기대 — `5인-코드` 가 **개시에서 · 안이어짐**으로 멈춘다.
@@ -98,6 +169,10 @@ test('RW2 ★★뮤테이션 — 한 걸음을 끊으면 그 판이 거기서 �
   assert.equal(ok.stopAt, null, `대조군이 이미 멈춘다: ${ok.stopAt} · ${ok.stopWhy}`);
   assert.equal(ok.done.length, STEPS.length);
 
+  /* ★`0319 §5`(B) — 늦음은 멈춤이 아니라 **예산 축**이다: 세어 찍고 판정은 안 한다(WARN · 문턱 무접촉). */
+  console.log(`[RW2·예산] 대조군 늦음 ${SEE_TIMINGS.filter((s) => s.kind === '늦음').length}`
+    + ' — ★멈춤 아님 · 예산 축(WARN · 문턱 무접촉)');
+  const cutFrom = SEE_TIMINGS.length;
   const cut = await walkOne({ people: 5, mode: 'code', id: 'mut-끊음' },
     { openBoardSelector: '[data-act="no-such-hook"]' });
   /* ★★**끊은 판의 대기도 찍는다**(`0255 §5`) — 옛 판은 **대조군 것만** 찍어서, 정작 빨개진 자리(끊은 판)의
@@ -107,6 +182,11 @@ test('RW2 ★★뮤테이션 — 한 걸음을 끊으면 그 판이 거기서 �
     `끊었는데 ${cut.stopAt} 에서 멈췄다 — 갈래 ${cut.stopKind} · 사유 ${cut.stopWhy || '(없음)'} · 화면 ${String(cut.at || '').slice(0, 60)}`);
   assert.equal(cut.stopKind, '안이어짐');
   assert.deepEqual(cut.done, ['진입', '합류', '대기']);
+  /* ★`0319 §5`(B) — 끊은 판은 **안보임** 으로 멈춰야 한다(늦음이면 끊은 곳이 아니라 느린 곳이다). */
+  const cutSee = SEE_TIMINGS.slice(cutFrom).filter((s) => s.text === '[data-act="no-such-hook"]');
+  assert.equal(cutSee.length, 1, `끊은 셀렉터 기다림 ${cutSee.length}`);
+  assert.equal(cutSee[0].kind, '안보임', `끊은 자리 판별 ${cutSee[0].kind}`);
+  assert.ok(cutSee[0].ms >= SEE_CEIL_MS - 50, `상한까지 기다리지 않았다: ${cutSee[0].ms}`);
   // ★멈춘 자리에서 화면을 남긴다 — 셀렉터 실수와 제품 결함을 가르는 유일한 재료다.
   assert.ok(cut.at && cut.at.length > 10, '멈춘 자리의 화면이 안 찍혔다');
 });
@@ -115,12 +195,23 @@ test('RW5 ★★뮤테이션 — **호스트 쪽** 한 걸음을 끊으면 교�
   { skip: SKIP, timeout: 300000 }, async () => {
     /* 지시 `0100` 조건 1ⓔ. ★교차 판은 두 관점을 잇는데, **호스트 쪽이 끊기면 게스트도 못 간다.**
      *   그 전파가 실제로 일어나는지 본다 — 안 일어나면 교차 판은 **두 반쪽을 나란히 둔 것**뿐이다. */
+    const from = SEE_TIMINGS.length;
     const ok = await walkOne({ people: 5, mode: 'code', role: 'cross', id: 'mut-교차-정상' });
+    /* ★`0319 §5`(B) — RW5 도 대기를 **단언 앞에서** 찍는다(옛 판은 RW5 가 빨개져도 대기가 안 남았다 ·
+     *   `0317` qa r1 RW5 「진입」 멈춤이 늦음인지 안보임인지 원자료로 못 가른 까닭). */
+    reportSeeTimings((l) => console.log(`[RW5] ${l}`), from);
+    console.log(`[RW5·예산] 대조군 늦음 ${SEE_TIMINGS.slice(from).filter((s) => s.kind === '늦음').length}`
+      + ' — ★멈춤 아님 · 예산 축(WARN · 문턱 무접촉)');
     assert.equal(ok.stopAt, null, `대조군이 이미 멈춘다: ${ok.stopAt} · ${ok.stopWhy}`);
 
+    const cutFrom = SEE_TIMINGS.length;
     const cut = await walkOne({ people: 5, mode: 'code', role: 'cross', id: 'mut-교차-끊음' },
       { openBoardSelector: '[data-act="no-such-hook"]' });
-    assert.equal(cut.stopAt, '개시', `끊었는데 ${cut.stopAt} 에서 멈췄다`);
+    reportSeeTimings((l) => console.log(`[RW5·끊음] ${l}`), cutFrom);
+    assert.equal(cut.stopAt, '개시', `끊었는데 ${cut.stopAt} 에서 멈췄다 — 사유 ${cut.stopWhy || '(없음)'}`);
     assert.equal(cut.stopKind, '안이어짐');
     assert.deepEqual(cut.done, ['진입', '합류', '대기'], '호스트가 못 열면 그 뒤 걸음은 안 걸린다');
+    const cutSee = SEE_TIMINGS.slice(cutFrom).filter((s) => s.text === '[data-act="no-such-hook"]');
+    assert.equal(cutSee.length, 1, `끊은 셀렉터 기다림 ${cutSee.length}`);
+    assert.equal(cutSee[0].kind, '안보임', `끊은 자리 판별 ${cutSee[0].kind}`);
   });
