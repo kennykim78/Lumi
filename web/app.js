@@ -186,6 +186,8 @@ import { renderV2ReportSections } from './screens/v2-report-sections.js';
 import { renderV2BoardLenses } from './screens/v2-board-lenses.js';
 /* ★문 하나(`0284` §3) — `#/v2`. ⛔v1 에서 링크 0(주소를 아는 사람만 온다). */
 import { renderV2Door } from './screens/v2-door.js';
+/* ★오늘 면 교체(`0321` §4) — `#/today` 껍질 갈래(순수). */
+import { todayShell } from './todayShell.js';
 
 /** 2~3초 폴링 주기(lumi-plan-v2 §1.2 B). */
 const POLL_INTERVAL_MS = 2500;
@@ -7906,6 +7908,15 @@ function resolve(hash) {
     case 'today':
       // W1-5: ?s=<situation> 있으면 상황 복원(리로드·공유). 없으면 홈에서 설정한 모듈 var 유지.
       return () => {
+        /* ★오늘 면 교체(판정 `0321` §4 · K-001 ①) — 갈래는 `todayShell`(주소 + 내 생일)이 가른다.
+         *   v2 면 v1 이 소비하며 지우던 전역 셋을 **갈래가 먼저 지운다**(안 지우면 다음 라우트로 샌다).
+         *   ⛔v1 갈래(회사 3b · 그 밖 `?s=` · 생일 없는 폼)는 아래 줄 그대로다. */
+        if (todayShell(q, !!getSelfBirth()) === 'v2') {
+          _situation = null;
+          _todayEmphasis = null;
+          _resultOpen = false;
+          return renderV2TodayStepsRoute();
+        }
         if (q.s) {
           _situation = q.s;
           _todayEmphasis = situationEmphasis(q.s);
@@ -7953,9 +7964,9 @@ function resolve(hash) {
       //   `parseQuery` 가 `with` 를 안 만든다(보고 0039). 배선 = R3 착수 · `13g` 선행 필요.
       return () => renderRitual(q);
     /* ★걸음 B(`0275` ■2) — **문 뒤의 라우트**. 링크가 **어디에도 없다**(탭바·홈·딥링크 0).
-     *   `#/v2/today` = `#/today` 의 걸음 ① + ②(컴프 `4a`·`4b~4d`). 걸음 ③(타로)·④(결론)가
-     *   아직 없어 반쪽 흐름이라 ⛔**v1 `#/today` 를 안 건드린다** — ①~④ 가 다 서는 회차에 한 번에 바꾼다.
-     *   ⇒ 두 껍질의 경계가 **이 한 줄**로 남는다(되돌리기 싸다). */
+     *   `#/v2/today` = 오늘 면 걸음 ①~④(컴프 `4a`·`4b~4d`·`8b`) · 이 주소는 그대로 남는다.
+     *   ★`#/today` 는 이제 `todayShell` 이 가른다(판정 `0321` §4) — 무상황·심심 + 내 생일 = v2 오늘 면 ·
+     *   회사 3b(`?s=work`)·그 밖 `?s=`·생일 없음 = v1. 되돌리기 = 교체 커밋 revert 한 번. */
     case 'v2':
       /* ★문 하나(`0284` §3) — 면들로 가는 **유일한 입구**. ⛔v1 에서 이리로 오는 링크는 0 이다. */
       if (!seg[1]) return () => renderV2Door();
