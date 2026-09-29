@@ -151,15 +151,26 @@ function headCard(...parts) {
  *   ★그건 「이 격자에 안 나왔다」이지 「못 난다」가 아니다(층은 서로 독립이다).
  */
 export function stepTwoReaction(pack, trace, instrument, ganjiPack = null) {
-  const band = trace.today.favor.band;
-  const interpKey = INTERP_STEP2_BY_BAND[band];
-  if (!interpKey) throw new Error(`v2-today-steps: no interp for band '${band}'`);
   const pick = (key) => {
     const v = pack[key];
     if (typeof v !== 'string') throw new Error(`v2-today-steps: pack key missing '${key}'`);
     return v;
   };
-  const out = { instrument, band, interp: pick(interpKey), badge: null, signal: null, pillars: null };
+  /* ★★favor null = 「모른다」라는 값(2026-09-29 · `0315 §12-3` · 헌법 제3조 · 09장 §2 규약 7) — 그 날의 도구는 만세력 하나다.
+     ⛔비슷한 밴드로 채우지 않는다: `{interp} · 오늘 ②` 는 밴드 5 칸뿐이라 null 줄이 없다(장의 빈칸 · 감독 `0316`) ⇒ 값 null.
+     ⛔만세력 밖의 도구가 이 날에 서면 후보표 결함이다 — 운다. */
+  const favor = trace.today.favor;
+  if (!favor && instrument !== 'almanac') {
+    throw new Error(`v2-today-steps: favor is null but '${instrument}' stands (0315 §12-3: only almanac)`);
+  }
+  const band = favor ? favor.band : null;
+  let interp = null;
+  if (favor) {
+    const interpKey = INTERP_STEP2_BY_BAND[band];
+    if (!interpKey) throw new Error(`v2-today-steps: no interp for band '${band}'`);
+    interp = pick(interpKey);
+  }
+  const out = { instrument, band, interp, badge: null, signal: null, pillars: null };
 
   if (instrument === 'dice') {
     const branch = trace.flow.day.pillar.branch;
@@ -280,20 +291,30 @@ export function stepThreeTexts(stepPack, tarotPack, trace) {
  *   앞 판은 여기서 favor 밴드 배지를 그렸다(0280). 궁합의 `{score}`(나의 오늘) 는 그대로다.
  */
 export function stepFourTexts(stepPack, trace) {
-  const band = trace.today.favor.band;
+  const favor = trace.today.favor;
   const agree = trace.final.agree;
   const byAgree = FINAL_BY_AGREE_BAND[agree];
   if (!byAgree) throw new Error(`v2-today-steps: unknown agree '${agree}'`);
-  const finalKey = byAgree[band];
-  if (!finalKey) {
-    /* ★`align|cross × neutral` 은 09장 §2 가 「구조적 불가」로 적은 칸이다 — 오면 그게 발견이다. */
-    throw new Error(`v2-today-steps: no {final} for ${agree} x ${band} (09 §2 calls it structurally impossible)`);
-  }
   const pick = (key) => {
     const v = stepPack[key];
     if (typeof v !== 'string') throw new Error(`v2-today-steps: pack key missing '${key}'`);
     return v;
   };
+  /* ★★favor null(2026-09-29 · `0315 §12-3`) — mergeFinal 은 `agree:'open'` 을 낸다. 반응 카드(agree 로 갈린다)는 선다.
+     ⛔`{final}` 13 칸에 favor null 줄이 없다(장의 빈칸 · 감독 `0316`) ⇒ 값 null — 비슷한 밴드로 채우지 않는다. */
+  if (!favor) {
+    if (agree !== 'open') throw new Error(`v2-today-steps: favor is null but agree is '${agree}' (mergeFinal gives open)`);
+    return {
+      agree, band: null, final: null,
+      signal: pick(SIGNAL_STEP4_BY_AGREE[agree]), interp: pick(INTERP_STEP4_BY_AGREE[agree]),
+    };
+  }
+  const band = favor.band;
+  const finalKey = byAgree[band];
+  if (!finalKey) {
+    /* ★`align|cross × neutral` 은 09장 §2 가 「구조적 불가」로 적은 칸이다 — 오면 그게 발견이다. */
+    throw new Error(`v2-today-steps: no {final} for ${agree} x ${band} (09 §2 calls it structurally impossible)`);
+  }
   return {
     agree, band, final: pick(finalKey),
     signal: pick(SIGNAL_STEP4_BY_AGREE[agree]), interp: pick(INTERP_STEP4_BY_AGREE[agree]),
@@ -450,7 +471,7 @@ export function renderV2TodaySteps(person, when) {
     act.textContent = t(ACTION_LABEL_KEY[texts.instrument]);
     act.addEventListener('click', () => {
       const r = stepTwoReaction(pack, trace, texts.instrument, ganjiPack);
-      react.setAttribute('data-band', r.band);
+      if (r.band) react.setAttribute('data-band', r.band);   // ⛔favor null 날은 밴드가 없다(문자열 「null」 금지)
       if (r.badge) {
         /* ★★펜듈럼(7판 7c · 09장 §2-e): **틀 한 줄 + 배지 한 낱말**.
            틀은 「오늘의 결」이고 배지는 「순조로운 쪽 / 살필 쪽」 — ⛔YES/NO 는 제4조에서 내려갔다.
