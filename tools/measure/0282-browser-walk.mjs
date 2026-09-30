@@ -60,6 +60,51 @@ function serve() {
   });
 }
 
+/**
+ * ★`page.goto` **늦음 / 안 보임 판별**(2026-09-30 · `0323 §6-B ③` · RW 가족 「못 가른 하나」).
+ *
+ * 부하에서 이 자는 `page.goto: Timeout 30000ms` 로 멈췄는데(`0318` · `_workspace/0317/final-node-test.txt:2449`)
+ * 초과 **뒤 관측이 없어서** 「탐색이 늦었다」와 「문서는 섰는데 화면이 안 보인다」를 못 갈랐다.
+ * ⇒ 초과한 **바로 그 순간**의 문서 상태를 한 번 읽어 가른다(⛔더 기다리지 않는다 · 타임아웃·재시도 무변경 —
+ *   판정은 여전히 「멈춤」이다. 더하는 것은 **왜 멈췄나 한 줄**뿐).
+ * 순수 — 입력 = 초과 순간 스냅샷(`page.evaluate` 결과 · 못 읽으면 `null`) · 목표 URL.
+ * @param {{ready:string, href:string, kids:number}|null} snap
+ * @param {string} target
+ * @returns {string}
+ */
+export function gotoVerdict(snap, target) {
+  if (!snap) return '판별 불가 — 초과 순간 문서를 못 읽었다';
+  if (snap.ready === 'loading' || snap.href !== target) {
+    return `늦음 — 탐색이 안 끝났다(readyState ${snap.ready} · 목표 주소 ${snap.href === target ? '도착' : '미도착'})`;
+  }
+  if (snap.kids > 0) return `늦음 — 문서·화면은 섰다(#app 자식 ${snap.kids}) · 기다린 이벤트만 초과`;
+  return `안 보임 — 문서는 섰는데(readyState ${snap.ready}) #app 이 비었다`;
+}
+
+/** `page.goto` + 걸린 시간 · 초과면 판별 한 줄을 남기고 **그대로 다시 던진다**(멈춤은 멈춤이다). */
+async function timedGoto(page, url, where, log) {
+  const t0 = Date.now();
+  try {
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    log.push({ where, ms: Date.now() - t0, verdict: '제때' });
+  } catch (e) {
+    const ms = Date.now() - t0;
+    const snap = await page.evaluate(() => {
+      const app = document.getElementById('app');
+      return { ready: document.readyState, href: location.href, kids: app ? app.childElementCount : 0 };
+    }).catch(() => null);
+    log.push({ where, ms, verdict: gotoVerdict(snap, url) });
+    throw e;
+  }
+}
+
+/** 판별 줄 — 판마다 한 줄(`goto #/ 412ms 제때 · goto #/v2/today 31ms 제때`). */
+export function gotoLine(row) {
+  const log = row.gotoLog || [];
+  if (log.length === 0) return `${row.instrument}: goto 0 회 — 판별 줄 없음`;
+  return `${row.instrument}: ${log.map((g) => `goto ${g.where} ${g.ms}ms ${g.verdict}`).join(' · ')}`;
+}
+
 /** 보이는가 — ⛔존재가 아니라 **가시성**이다(이 자가 더하는 축). */
 async function visible(page, selector) {
   const el = page.locator(selector).first();
@@ -99,6 +144,7 @@ async function walkOne(browser, base, sample, opts = {}) {
   mkdirSync(dir, { recursive: true });
   const ctx = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2, locale: 'ko-KR' });
   const page = await ctx.newPage();
+  const gotoLog = []; // ★`0323 §6-B ③` — 판마다 goto 판별 줄(늦음/안 보임)
   /**
    * 한 장. `sel` 을 주면 ★**그 걸음의 블록만** 찍고, 안 주면 **화면 전체**를 찍는다.
    *
@@ -123,7 +169,7 @@ async function walkOne(browser, base, sample, opts = {}) {
     if (!sel) { await page.screenshot({ path }); return; }
     await page.locator(sel).first().screenshot({ path });
   };
-  const stop = async (where, why) => { await shot(`stop-${where}`); await ctx.close(); return { ...sample, reached: where, stop: why }; };
+  const stop = async (where, why) => { await shot(`stop-${where}`); await ctx.close(); return { ...sample, reached: where, stop: why, gotoLog }; };
 
   try {
     /* ★**시계를 고정한다 — 환경이지 앱 상태가 아니다.**
@@ -131,7 +177,7 @@ async function walkOne(browser, base, sample, opts = {}) {
        ⛔`localStorage`·전역 주입과는 다르다 — 사용자가 **그 날에 여는 것**과 같다.
        ⚠️그래도 **대신 해 준 것**이므로 출력에 적는다(`0278` §3 은 숨기지 말라고 했다). */
     await page.clock.setFixedTime(new Date(`${sample.when}T09:00:00`));
-    await page.goto(`${base}/public/index.html#/`, { waitUntil: 'domcontentloaded' });
+    await timedGoto(page, `${base}/public/index.html#/`, "#/", gotoLog);
 
     /* ── 온보딩 — ⛔저장소 주입 0. 생일을 **타이핑**한다(사람의 입력). ───────────── */
     const birth = page.locator('#onb-birth');
@@ -167,7 +213,7 @@ async function walkOne(browser, base, sample, opts = {}) {
     await page.waitForTimeout(400);
 
     /* ── 문 뒤 라우트로 — ⚠️링크가 없어서 주소로 간다(사양 · `0275` ■2). ─────────── */
-    await page.goto(`${base}/public/index.html#/v2/today`, { waitUntil: 'domcontentloaded' });
+    await timedGoto(page, `${base}/public/index.html#/v2/today`, "#/v2/today", gotoLog);
 
     /* ★**기다리는 것과 건너뛰는 것은 다르다** — 앱이 팩을 받아 그릴 때까지 **기다린다**.
        ⛔못 그리면 그때는 **멈춤**으로 적는다(시간 초과를 성공으로 치지 않는다 · `0278` §3). */
@@ -247,11 +293,11 @@ async function walkOne(browser, base, sample, opts = {}) {
     });
 
     await ctx.close();
-    return { ...sample, reached: 4, stop: null, finalText, signalText, backTo };
+    return { ...sample, reached: 4, stop: null, finalText, signalText, backTo, gotoLog };
   } catch (e) {
     await shot('stop-error').catch(() => {});
     await ctx.close();
-    return { ...sample, reached: -1, stop: `던졌다 — ${String(e.message).split('\n')[0].slice(0, 90)}` };
+    return { ...sample, reached: -1, stop: `던졌다 — ${String(e.message).split('\n')[0].slice(0, 90)}`, gotoLog };
   }
 }
 
@@ -303,6 +349,8 @@ if (isMain(import.meta.url)) {
   }
   console.log('');
   console.log(`  끝까지 **${done} / ${rows.length}** · 멈춤 **${rows.length - done}**`);
+  /* ★판마다 goto 판별 줄(`0323 §6-B ③`) — 초과가 없으면 「제때」와 걸린 ms 만 선다. */
+  for (const r of rows) console.log(`  goto 판별 — ${gotoLine(r)}`);
   console.log('');
   console.log('  ⚠️저장소 주입 0 — 생일을 **타이핑**해서 온보딩을 지났다(사람의 입력).');
   console.log('  ⚠️대신 해 준 것: **시계 고정**(표본의 날에 선다) · 전송은 로컬 서버. ⛔앱 상태는 안 건드렸다.');

@@ -206,8 +206,12 @@ function walk() {
 
 const OPTS = { skip: SKIP, timeout: 240000 };
 
-test('L0 네 판 완주 — 못 걸으면 잠금이 뜻이 없다', OPTS, async () => {
+test('L0 네 판 완주 — 못 걸으면 잠금이 뜻이 없다', OPTS, async (t) => {
   const { rows } = await walk();
+  /* ★판마다 goto 판별 줄(`0323 §6-B ③` · RW 가족) — 부하에서 `page.goto` 가 넘치면 「늦음/안 보임」이 여기 선다.
+     ⚠️단언이 아니다(판정 = 아래 완주) · 매 판 **찍기만** 한다. */
+  const { gotoLine } = await import('../tools/measure/0282-browser-walk.mjs');
+  for (const r of rows) t.diagnostic(`goto 판별 — ${gotoLine(r)}`);
   assert.equal(rows.length, 4);
   for (const r of rows) assert.equal(r.reached, 4, `${r.instrument}: 완주 못 함 — ${r.stop}`);
 });
