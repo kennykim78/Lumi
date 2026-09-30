@@ -29,7 +29,8 @@
 | | 이해 | 넷의 합류 → `{understand}` · `{story}` | Reveal(P0 탭 · P1 수정구) |
 | **보드(n인)** | 3 질문(렌즈) | `relation` n(n−1)/2 쌍의 `directional`·`current` | 관계판 · 액션 무관 |
 
-★면(friend/lover/work)은 **파라미터**다 — 걸음·층·도구 같고 **질문 슬롯만** 다르다(`{q_friend1}` `{q_lover1}` `{q_work1}` · 07장 `Context`).
+★면(friend/lover/work)은 **파라미터**다 — 걸음·층·도구·카드(`picks`)·밴드는 같고 **다른 것은 둘**이다: ① 질문 슬롯(`{q_friend1}` `{q_lover1}` `{q_work1}` · 07장 `context`) ② ★카드 뜻 축(08장 §5 `FACE_AXES` 가 정본 — `work` → `work` · `friend`·`lover`·`couple` → `love` · 빗나가면 `core` · 슬롯 `{cardMeaning}`). 면은 **고른 뒤** 타로 트레이스에 들어간다(카드는 그대로 · 뜻 키만 — 렌즈 · 제5조-b).
+⚠️★**정정(2026-09-30 · director · `0329 §2-4` · 장↔장 아홉째)**: 이 줄이 「질문 슬롯만 다르다」라 적었고 화면이 그대로 따라 면을 `judgePair` 에 안 넘겼다(`work` 면 뜻 셀이 닿지 않음 · qa `_workspace/0328/03_qa_194d69d.md` ③). 08장 §5 가 이미 면마다 뜻 축을 열고 있었다. ⚠️`friend`·`lover`·`none` 의 걸음 ②~④ 가 같은 것은 **이 장의 설계**다 — v1 의 「카테고리마다 고유」 기록과 부딪히는지는 궁합 걷기 2(`0330`)에서 감독이 본다.
 
 ## 2. 슬롯 45 ↔ 트레이스 필드 (★RC15 5판 뒤 43 → 44 · `{daeun}` 신설 · ★`0328 §4-4` 뒤 44 → 45 · `{cardMeaning}` 신설)
 

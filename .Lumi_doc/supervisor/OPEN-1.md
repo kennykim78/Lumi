@@ -217,6 +217,8 @@ sh tools/smoke.sh                                # ③ 3/3 초록 재확인
 
 > ★★★**개정(2026-09-30 · `0326`)** — ① ⛔**배포 중단**(Kenny 09-30 · edurun 이 Cafe24 작업 중 · 재개 신호 = Kenny) — 묶음 전체 보류 ② ★**`npm run deploy` 는 작업 트리를 싣는다**(`tools/deploy.sh:29-30`) ⇒ 재개 체크: 싣는 경로 작업 트리 변경 **0** · `sql/migrate.sql` 의 `opened_at` 문장 **커밋됨**(지금 미커밋 · K-008 답 뒤 한 커밋) · 코드 검사부는 `0326 §3-④` ③ ★**싣는 목록 ≠ `-- api cron sql`** — 스크립트는 `content`(0326 실측 26 · `legal.json` 포함 · 화면은 이 사본을 안 읽는다)도 싣고 `sql/migrate-opened_at.sql` 은 **안 싣는다** → 대상 수는 스크립트의 목록에서 뽑는다 ④ 키 = `~/.ssh/wemeetshop_key_20260930.pem`(09-30 재발급 · 위 예시 고침) · **R3 는 `0485dc3` 판 스크립트의 기본 키가 만료 키** → `LUMI_SSH_KEY=~/.ssh/wemeetshop_key_20260930.pem npm run deploy` ⑤ 리포트 핀 = 저장 시점 「첫 표시」·「한 번만」 교정이 같은 묶음(`0326 §3-①`) ⑥ 체크 ①~⑨ = `KENNY.md` K-006.
 
+> ★★★**개정(2026-09-30 · `0329 §4` · 재개 뒤 새 문안)** — ① 화면은 **이미 나갔다**(K-009 · 8cbd66c→2319325) ⇒ 묶음 = **서버만** ② ★**순서 고침**: `npm run deploy` → **smoke ①** → (✗ 면 mv 하지 않고 멈춤 → R3) → `mv` → **smoke ②** — 새 `api/config_path.php` 는 첫 후보 `~/lumi_config/config.local.php` 를 잡으므로 smoke ① 초록이면 임시 파일은 이미 안 읽힌다 ③ ★**R2(mv 되돌리기)는 CORS 를 못 살린다** — 배포 순간 CORS 는 `~/lumi_config` 파일의 `cors_allowed_origins` 를 읽는다 ⇒ 묻기 전 SSH 읽기로 그 파일에 Vercel origin 이 있는지 센다(K-006 M2 ⓑ · 0 이면 설정 한 줄 쓰기가 붙은 새 문안) ④ 7/14 단서(`~/www` 로테이션 = edurun 쪽 mv 추정)와 같은 그림 — 지금 프로덕 CORS 는 웹 폴더 안 임시 파일에 기대고 있다 · 배포 뒤엔 웹 밖만 읽는다 ⑤ 싣는 목록 = `tools/deploy-precheck.sh <서버판>` 출력(09-30 16:2x 34 = api 6 · content 26 · cron 1 · sql 1) ⑥ 체크 ①~⑩ + M1~M4 = `KENNY.md` K-006(0329 판).
+
 ---
 
 ## 6-c. 실사용 QA 발견 — **Kenny 가 적는 자리** (2026-09-01 신설)
