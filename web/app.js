@@ -7552,6 +7552,21 @@ async function runOnboarding(root) {
   await new Promise((resolve) => renderOnboardingProfile(root, minAge, resolve));
 }
 
+/**
+ * ★v2 면 다섯의 **셸 거터 탈출**(판정 `0329 §2-3` · 이중 거터).
+ * v2 면은 제 거터 `--v2-space-screen`(24 · 컴프 화면 틀 안쪽)를 스스로 둔다. 그런데 `#app` 은 v1 셸 `.app`
+ * (좌우 `--space-xl` 24)이라 그대로 그리면 한쪽 48 · 430 에서 내용 폭 334(컴프 382)가 된다.
+ * ⇒ v1 풀블리드 모듈과 같은 호스트 `.screen-bleed`(base.css · 음수 마진)를 면 뿌리에 단다 — 새 토큰 값 0 ·
+ * 면 모듈(web/screens/v2-*)은 셸을 모른 채 둔다(셸 사정은 셸이 푼다). 생일 없는 홈 링크 폴백(v1 `.stack`)에는 안 단다.
+ * 잠금 = `web/v2Gutter.test.js`(G2 뮤테이션이 아래 한 줄을 뺀 사본으로 운다 — 줄 글자를 바꾸면 그 시험도 같이).
+ * @param {HTMLElement} node v2 면 뿌리(`.v2-steps` · `.v2-report`)
+ * @returns {HTMLElement}
+ */
+function bleedV2Face(node) {
+  node.classList.add('screen-bleed'); // 0329-gutter
+  return node;
+}
+
 /** 미정의 라우트. */
 /**
  * ★걸음 B(`0275` ■2) — `#/v2/today` 의 진입점. ⛔링크 0(문 뒤).
@@ -7572,7 +7587,7 @@ function renderV2TodayStepsRoute() {
   }
   const rawHour = getSelfBirthHour();
   const hour = typeof rawHour === 'number' ? rawHour : undefined;
-  return renderV2TodaySteps({ birth, hour }, todayStr());
+  return bleedV2Face(renderV2TodaySteps({ birth, hour }, todayStr()));
 }
 
 /**
@@ -7593,7 +7608,7 @@ function renderV2CoupleStepsRoute() {
   }
   const rawHour = getSelfBirthHour();
   const hour = typeof rawHour === 'number' ? rawHour : undefined;
-  return renderV2CoupleSteps({ birth, hour }, todayStr());
+  return bleedV2Face(renderV2CoupleSteps({ birth, hour }, todayStr()));
 }
 
 /** ★뼈대(`0282` §3) — `#/v2/report` 의 진입점. ⛔링크 0(문 뒤). 나를 집어 층을 편다. */
@@ -7608,7 +7623,7 @@ function renderV2ReportRoute() {
   }
   const rawHour = getSelfBirthHour();
   const hour = typeof rawHour === 'number' ? rawHour : undefined;
-  return renderV2ReportSections({ birth, hour }, todayStr());
+  return bleedV2Face(renderV2ReportSections({ birth, hour }, todayStr()));
 }
 
 /** ★뼈대(`0282` §3) — `#/v2/board` 의 진입점. ⛔링크 0(문 뒤). 나를 **0 번**으로 넣는다. */
@@ -7623,7 +7638,7 @@ function renderV2BoardRoute() {
   }
   const rawHour = getSelfBirthHour();
   const hour = typeof rawHour === 'number' ? rawHour : undefined;
-  return renderV2BoardLenses({ birth, hour }, todayStr());
+  return bleedV2Face(renderV2BoardLenses({ birth, hour }, todayStr()));
 }
 
 function renderNotFound() {
@@ -8093,7 +8108,7 @@ function resolve(hash) {
        *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */
       if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute();
       /* ★뼈대(`0282` §3) — `#/v2/curious`. ⚠️**나를 안 묻는다**(그 사람만 본다) ⇒ 생일 게이트 0. */
-      if (seg[1] === 'curious') return () => renderV2CuriousSteps(todayStr());
+      if (seg[1] === 'curious') return () => bleedV2Face(renderV2CuriousSteps(todayStr()));
       /* ★뼈대(`0282` §3) — `#/v2/report`. 걸음이 없는 면(층을 차례로 편다 · 09장 §2-d). */
       if (seg[1] === 'report') return () => renderV2ReportRoute();
       /* ★뼈대(`0282` §3) — `#/v2/board`. 렌즈 셋(09장 §1·§4) · ★액션 무관. */
