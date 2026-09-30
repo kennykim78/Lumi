@@ -13,6 +13,13 @@
  *      `report.archive.notKept` 글자 · 홈 링크 · `report_reopen` 0.
  *   L5 아카이브 공유 카드 점수 = 저장 점수(`answers.report.score`) · 공유 누름 동안 `generatePairwise` 0.
  *   L6 궁합 → 리포트 첫 열람 DOM 보이는 글자 3회 동일(+ `--baseline=<dir>` 이면 그 판과 바이트 동일).
+ *   ── 0326 §5-A 2 더함(L1~L6 단언 무수정 · 새 컨텍스트만 씀) ──
+ *   L7 궁합 결과(친목·소개팅 각 1)만 보고 리포트를 **안 연다** → `lumi:reports` 0 건.
+ *      양성 대조: 리포트 버튼이 섰다(안 섰으면 「0」이 공허 → INVALID).
+ *   L8 같은 두 사람·같은 날 친목 리포트 열기 → 소개팅 리포트 열기 → 레코드 1 · `#/report` 재열람 렌즈 콜아웃 = 친목 판 ·
+ *      `when` = 첫 판 날짜. 양성 대조: 두 판 렌즈 글자가 다르다(같으면 가를 자 없음 → INVALID).
+ *   L9 답 없는 옛 레코드(L6 판과 같은 pairKey)가 있는 채로 첫 열람 → 그 키 레코드 1 · 답 있음(HEAD 초록 = 대조군).
+ *   ⚠️L7~L9 는 「저장 시점·덮기 규율」을 본다 — 저장된 답의 **값**은 L1~L6 몫.
  *
  * ⛔안 보는 것: 색·레이아웃(글자·svg 속성만) · vi(ko 고정) · 옷(`t()` 라벨) 변화 · 용량 초과 경로(단위 시험 몫) ·
  *   v2 리포트(`#/v2/report`).
@@ -183,9 +190,9 @@ const counters = (page) => page.evaluate(() => ({ ...(globalThis.__pin324 || {})
 const pick = (c) => Object.fromEntries(SPIES.map((k) => [k, c[k] || 0]));
 const sumOf = (c) => SPIES.reduce((a, k) => a + (c[k] || 0), 0);
 
-/** 궁합(소개팅) → 결과 → 「자세한 리포트 보기」 → 첫 열람 본문. */
-async function firstOpen(browser, time) {
-  const { ctx, page, errors } = await openPage(browser, { time });
+/** 궁합(소개팅) → 결과 → 「자세한 리포트 보기」 → 첫 열람 본문. `reports` = 미리 넣을 레코드(0326 L9 · 기본 없음). */
+async function firstOpen(browser, time, seedReports) {
+  const { ctx, page, errors } = await openPage(browser, { time, reports: seedReports });
   await page.goto(`${BASE}/public/index.html#/couple?s=date&p=p2`, { waitUntil: 'domcontentloaded' });
   await settle(page);
   await page.fill('#app input[type=text]', '19940302');
@@ -199,6 +206,31 @@ async function firstOpen(browser, time) {
   await ctx.close();
   return { text, reports, errors };
 }
+
+/**
+ * 0326 — 같은 page 에서 궁합 한 판(상황 `situation`). `openReport` 면 리포트 본문까지 연다.
+ * ★양성 대조 재료: `hasReportBtn`(리포트 버튼이 섰나 — 안 섰으면 「레코드 0」이 공허하다) · `lens`(렌즈 콜아웃 글자).
+ * 저장은 비동기 계산 뒤에 일어날 수 있다 ⇒ 읽기 전에 1초 더 기다린다(HEAD 빨강이 이 창이 충분함을 보인다).
+ */
+async function coupleVisit(page, situation, openReport) {
+  await page.goto(`${BASE}/public/index.html#/couple?s=${situation}&p=p2`, { waitUntil: 'domcontentloaded' });
+  await settle(page);
+  await page.fill('#app input[type=text]', '19940302');
+  await page.waitForTimeout(300);
+  await page.click('#app [data-act="submit"]');
+  await settle(page);
+  const hasReportBtn = (await page.locator('#app [data-act="report"]').count()) > 0;
+  let lens = null;
+  if (openReport && hasReportBtn) {
+    await page.click('#app [data-act="report"]');
+    await settle(page, '.report-view');
+    lens = await page.evaluate(() => { const n = document.querySelector('.report-view .report-view__lens'); return n ? n.innerText : null; });
+  }
+  await page.waitForTimeout(1000);
+  const reports = await page.evaluate(() => localStorage.getItem('lumi:reports'));
+  return { hasReportBtn, lens, reports };
+}
+const recCount = (recJson) => { try { const a = JSON.parse(recJson); return Array.isArray(a) ? a.length : 0; } catch { return 0; } };
 
 /** `#/report` 재열람(레코드 주입) — 글자 · 계수 · gtag · 눈썹. */
 async function reopen(browser, time, reports, { share = false } = {}) {
@@ -322,6 +354,54 @@ try {
 
   const errs = [...firsts.flatMap((f) => f.errors), ...r0.errors, ...r8.errors, ...fm.errors, ...rm.errors];
   check('pageerror 0', errs.length === 0, errs.slice(0, 3).join(' | '));
+
+  // ── 0326 L7 안 연 리포트 → 레코드 0(친목·소개팅 각 1 · 새 컨텍스트) ─────
+  const errs2 = [];
+  for (const s of ['bond', 'date']) {
+    const { ctx, page, errors } = await openPage(browser, { time: T0 });
+    const v = await coupleVisit(page, s, false);
+    await ctx.close();
+    errs2.push(...errors);
+    await put(`L7-${s}-record.json`, v.reports || 'null');
+    if (!v.hasReportBtn) { console.log(`INVALID  L7 ${s} — 리포트 버튼이 안 섰다(레코드 0 이 공허하다)`); process.exitCode = 2; }
+    check(`L7 ${s} 결과만 보고 리포트 안 염 → 레코드 0`, v.hasReportBtn && recCount(v.reports) === 0,
+      `레코드 ${recCount(v.reports)}`);
+  }
+
+  // ── 0326 L8 같은 두 사람·같은 날 친목 리포트 → 소개팅 리포트 → 레코드 1 · 답 = 첫 판 ─────
+  {
+    const { ctx, page, errors } = await openPage(browser, { time: T0 });
+    const vb = await coupleVisit(page, 'bond', true);
+    const vd = await coupleVisit(page, 'date', true);
+    await page.goto(`${BASE}/public/index.html#/report`, { waitUntil: 'domcontentloaded' });
+    await settle(page);
+    const lensReopen = await page.evaluate(() => { const n = document.querySelector('#app .report-view__lens'); return n ? n.innerText : null; });
+    await ctx.close();
+    errs2.push(...errors);
+    await put('L8-record.json', vd.reports || 'null');
+    await put('L8-lens.txt', `bond:${vb.lens}\ndate:${vd.lens}\nreopen:${lensReopen}\n`);
+    /* 양성 대조 — 두 판의 렌즈가 같으면 「첫 판」을 글자로 가를 수 없다 */
+    const distinct = !!vb.lens && !!vd.lens && vb.lens !== vd.lens;
+    if (!distinct) { console.log('INVALID  L8 — 친목·소개팅 렌즈 콜아웃이 갈리지 않는다(가를 자 없음)'); process.exitCode = 2; }
+    check('L8 같은 키 두 번 열어도 레코드 1', recCount(vd.reports) === 1, `레코드 ${recCount(vd.reports)}`);
+    check('L8 남은 답 = 첫 판(재열람 렌즈 = 친목 렌즈)', distinct && lensReopen === vb.lens,
+      `재열람 ${lensReopen === vb.lens ? '친목' : lensReopen === vd.lens ? '소개팅' : '(다른 글자)'}`);
+    check('L8 남은 when = 첫 판 날짜', recWhen(vd.reports) === T0.slice(0, 10), `when ${recWhen(vd.reports)}`);
+  }
+
+  // ── 0326 L9 답 없는 옛 레코드가 있는 키로 첫 열람 → 답 있는 레코드로 바뀐다(HEAD 초록 = 대조군) ─────
+  {
+    const key = JSON.parse(f1.reports)[0].pairKey;
+    const oldRec = { pairKey: key, orderId: null, claimToken: null, pair: pairRec, meta: { engineVersion: '1.0.0', packVersions: { report: 9 } }, ts: Date.parse(T0) - 1 };
+    const f9 = await firstOpen(browser, T0, JSON.stringify([oldRec]));
+    errs2.push(...f9.errors);
+    await put('L9-record.json', f9.reports || 'null');
+    const same = (() => { try { return JSON.parse(f9.reports).filter((r) => r && r.pairKey === key); } catch { return []; } })();
+    check('L9 옛 레코드 키로 첫 열람 → 그 키 레코드 1 · 답 있음', same.length === 1
+      && !!(same[0].answers && same[0].answers.report && typeof same[0].answers.report === 'object'),
+    `그 키 ${same.length} · 답 ${same[0] ? !!same[0].answers : '-'}`);
+  }
+  check('pageerror 0(L7~L9)', errs2.length === 0, errs2.slice(0, 3).join(' | '));
 } finally {
   await browser.close();
   server.close();

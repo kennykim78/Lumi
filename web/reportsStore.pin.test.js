@@ -6,6 +6,10 @@
  *   P2 「답」(`answers`)과 계산 날짜(`when`)가 **레코드에 그대로 남는다**(재열람이 그것만 그린다).
  *   P3 가득 차면(`QuotaExceededError`) `saved:false` + 이유 · ⛔**오래된 것을 말없이 지우지 않는다**(있던 레코드 그대로).
  *   P4 답 없는 레코드(옛 꼴)는 `answers:null`·`when:null` 로 읽힌다(판별 = 답의 유무 · 버전 도장 아님).
+ *   ── 0326 §3-① 더함(P1~P4 무수정) ── 핀은 **한 번만**(v2 `savePinOnce` 와 같은 규율 · 15장 §0 「리포트는 기록」):
+ *   P5 `pinReportOnce` — 같은 `pairKey` 에 **답 있는** 레코드가 있으면 덮지 않는다(`kept:true` · 저장소 바이트 = 답·when·ts·순서 그대로).
+ *   P6 `pinReportOnce` — 같은 키에 **답 없는** 옛 레코드만 있으면 덮는다(`kept:false` · 그 키 1 건 · 새 답·when).
+ *   ⚠️`saveReport` 자체의 「같은 키 갱신」 규약(`reportsStore.test.js`)은 그대로 — 한 번만은 새 입구의 몫이다.
  * ⛔안 보는 것: 화면(재열람 분기·공유 카드는 `tools/measure/0324-report-pin.mjs` L1~L6 실브라우저 몫) ·
  *   레코드 바이트(같은 자가 실측해 찍는다).
  * ★각 시험 파일은 별 프로세스다 — 가짜 `localStorage` 를 여기서만 세운다(`reportsStore.test.js` 는 메모리 폴백 경로를 본다).
@@ -76,4 +80,34 @@ test('P4 답 없는 옛 레코드는 answers:null · when:null 로 읽힌다', (
   const rec = listReports().find((x) => x.pairKey === 'pin-old');
   assert.equal(rec.answers, null);
   assert.equal(rec.when, null);
+});
+
+/* ── 0326 P5·P6 — 새 입구(구조분해에 섞지 않는다: 없으면 `undefined` 로 P5·P6 만 빨갛다) ── */
+const { pinReportOnce } = await import('./reportsStore.js');
+const ANSWERS2 = {
+  report: { score: 12, band: 'caution', sections: [{ key: 'summary', text: 'y' }] },
+  forecastPoints: [{ value: 9 }],
+  weekAction: 'v',
+};
+
+test('P5 같은 키에 답 있는 레코드가 있으면 덮지 않는다(답·when·ts·순서 그대로)', () => {
+  assert.equal(typeof pinReportOnce, 'function', 'pinReportOnce 가 있다');
+  const first = pinReportOnce({ pairKey: 'pin-p5', answers: ANSWERS, when: '2026-09-30' });
+  assert.deepEqual(first, { saved: true, reason: null, kept: false }, '첫 핀 = 새로 저장');
+  saveReport({ pairKey: 'pin-p5-next', answers: ANSWERS, when: '2026-09-30' }); // pin-p5 가 맨 앞이 아니게
+  const before = store.raw.get('lumi:reports');
+  const again = pinReportOnce({ pairKey: 'pin-p5', answers: ANSWERS2, when: '2026-10-01' });
+  assert.deepEqual(again, { saved: true, reason: null, kept: true }, '두 번째 = 있던 것 유지');
+  assert.equal(store.raw.get('lumi:reports'), before, '저장소 바이트 그대로(답·when·ts·순서)');
+});
+
+test('P6 같은 키에 답 없는 옛 레코드만 있으면 덮는다', () => {
+  assert.equal(typeof pinReportOnce, 'function', 'pinReportOnce 가 있다');
+  saveReport({ pairKey: 'pin-p6', orderId: 'ord6', claimToken: 'tok6' }); // 옛 꼴(답 없음)
+  const r = pinReportOnce({ pairKey: 'pin-p6', answers: ANSWERS, when: '2026-09-30' });
+  assert.deepEqual(r, { saved: true, reason: null, kept: false }, '옛 레코드는 덮는다');
+  const same = listReports().filter((x) => x.pairKey === 'pin-p6');
+  assert.equal(same.length, 1, '그 키 1 건');
+  assert.deepEqual(same[0].answers, ANSWERS, '새 답');
+  assert.equal(same[0].when, '2026-09-30', '새 when');
 });
