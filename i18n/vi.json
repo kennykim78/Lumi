@@ -1006,13 +1006,14 @@
     },
     "review": {
       "title": "[VI-TODO] Báo cáo của tôi",
-      "cta": "[VI-TODO] Xem lại dòng chảy tuần này",
-      "eyebrow": "[VI-TODO] Xem lại dòng chảy tuần này · {target}"
+      "cta": "[VI-TODO] Xem lại báo cáo",
+      "eyebrow": "[VI-TODO] Báo cáo đã mở ngày {date} · {target}"
     },
     "archive": {
       "empty": "[VI-TODO] Chưa có báo cáo nào được mở",
       "stale": "[VI-TODO] Không thể dựng lại báo cáo trên thiết bị này",
-      "emptyHint": "[VI-TODO] Báo cáo mối quan hệ bạn đã mở sẽ được lưu tại đây."
+      "emptyHint": "[VI-TODO] Báo cáo mối quan hệ bạn đã mở sẽ được lưu tại đây.",
+      "notKept": "[VI-TODO] Báo cáo này chưa được lưu giữ nguyên như lần mở đầu tiên. Mở lại báo cáo từ phần hợp nhau thì từ lúc đó sẽ được lưu nguyên."
     },
     "version": {
       "stamp": "[VI-TODO] Phiên bản tạo · engine {engine} · report pack {report}"
