@@ -1849,3 +1849,9 @@ hunk **2개 · 전부 `1d` · -6/+6줄**. 아트보드 71 · 신규 0 · 소실 
 - ✅ **가져오기**(`§11-3 1`): `node tools/comp-reimport.mjs --incoming` 종료 0 — 파일 8 · **영수증 sha256 대조 ✔ 6**(RC17-E 2 + RC18-F 2 + RC19-G 2 · RC16-D 2 는 영수증에 없음) · 판 14 · 교정 줄 28(RC19-G 1) · 니들(원천) 29/29 · 문제 0. ⚠️바이트는 **로컬 동일본**(`_workspace/design/RC19-G/out/`) — 가져온 작업 트랙에 MCP 가 없었다.
 - ✅ **카피 예외 27 → 28**(copy 파일 3 → 4): RC19-G 1 행 = 행별 대상 판 `incoming/RC18-F-copy.dc.html` 판 10d — **대조 불가 1**(구·신 칸 둘 다 괄호 서술 · 옛 자도 같은 판정 1). 행별 대상 판 자 합: 줄 7 → 8 · 대조됨 4 · 대조 불가 2 → 3 · 없음 1.
 - ⬜ **착지 0/1**(`comp-coverage-matrix` incoming 축 `RC19-G:11a` = **미구현**): 코드는 아직 「걸음 1 {q1} · {interp}」 한 줄 말줄임 — N1 옮김 = `§11-3 3`. incoming 미구현 0 → 1.
+
+## ⬜ COMP-PENDING `couple-null-note` — **궁합 걸음이 빠진 판의 안내 한 줄**(2026-09-30 · 판정 `0328 §4-1` · 그리는 곳 = 브리프 `RC20-H` §2)
+
+- 자리: `#/v2/couple` 머리 아래 · 첫 걸음 위 한 줄(기존 부품 `t-caption v2-step__note`) · 코드 `web/screens/v2-couple-steps.js`(`data-comp-pending="couple-null-note"`).
+- 판: 어느 사람의 `strength.band === 'uncertain'` 인가로 셋 — 나(`v2steps.coupleNullMe`) · 상대(`coupleNullThem`) · 둘 다(`coupleNullBoth` · 설 걸음 0 + 머리 뒤로 가기). 상대 쪽이 걸리면 아래에 기존 `{precisionNote}` 시각 줄(`t-caption v2-step__precision` · 새 글자 아님).
+- 컴프에 이 판이 없다(`0328 §2` S7) → 정식 시안 도착·수락 뒤 표지를 내린다. ⛔새 토큰 값 0.

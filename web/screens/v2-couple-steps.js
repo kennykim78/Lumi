@@ -37,7 +37,7 @@ import { stampOf } from '../selfStamp.js';
 import { digitsToISO } from '../ui/birthField.js';
 /* ★부르는 이름 — **기기 안에만** · ⛔계산 인자로 안 간다(03장 한 줄 · `web/callName.js` 머리). */
 import { saveCallName, callNameOf } from '../callName.js';
-import { POSITION_KEYS, cardNameKey } from '../v2StepKeys.js';
+import { POSITION_KEYS, cardNameKey, PRECISION_BIRTHTIME } from '../v2StepKeys.js';
 import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm, backButton, ensureV2Styles } from './v2-skeleton-bits.js';
 /* ★뒤로 가는 손이 상대 칸에서 돌아갈 문의 주소 — 문이 든다(보드와 같다). */
 import { DOOR_HASH } from './v2-door.js';
@@ -106,21 +106,28 @@ export function coupleStepTexts(pack, relation, cards = null, myFavorBand = null
     return v;
   };
 
+  /* ★★**여는 층이 null 인 걸음은 서지 않는다**(2026-09-30 · 판정 0328 §4-1 · 09장 §2-a 규약 7).
+     앞 판은 null 에서 **걸음 전체를 던져** 화면이 뒤로·제목 두 줄만 남았다(막다른 길).
+     ⇒ 선 걸음만 차례로 서고 번호도 **선 걸음 수로** 센다. ⛔비슷한 밴드로 채우지 않는다(제3조). */
+  const stood = COUPLE_STEPS.filter((step) => stepStands(step, relation));
+
   /* ★09장 §2-a 규약 5 꼬리(`0284`)가 둘을 박았다 — 긴장 = `aToB` · 흐름 = **`bToA`**(카드 위치 B→A 와 같은 방향).
-     `current` 는 `{flow_couple}` 몫이라 밴드로 안 쓴다 ⇒ 앞 회차의 임시(`flowBand`)가 내려갔다. */
-  const tensionBand = bandOf(relation.directional.aToB, 'tension');
-  const flowBand = bandOf(relation.directional.bToA, 'flow');
-  const understand = understandBand(relation.directional);
+     `current` 는 `{flow_couple}` 몫이라 밴드로 안 쓴다 ⇒ 앞 회차의 임시(`flowBand`)가 내려갔다.
+     ⛔안 선 걸음의 밴드는 **묻지도 않는다**(묻는 자는 null 에서 여전히 던진다). */
+  const has = (step) => stood.includes(step);
+  const tensionBand = has('tension') ? bandOf(relation.directional.aToB, 'tension') : null;
+  const flowBand = has('flow') ? bandOf(relation.directional.bToA, 'flow') : null;
+  const understand = has('understand') ? understandBand(relation.directional) : null;
 
   const band = { attract: null, tension: tensionBand, flow: flowBand, understand };
   const body = {
-    attract: pick(ATTRACT[attractKeyOf(relation.natal.aToB)]),
-    tension: pick(TENSION_BY_BAND[tensionBand]),
-    flow: pick(FLOW_COUPLE_BY_BAND[flowBand]),
-    understand: pick(UNDERSTAND_BY_BAND[understand]),
+    attract: has('attract') ? pick(ATTRACT[attractKeyOf(relation.natal.aToB)]) : null,
+    tension: has('tension') ? pick(TENSION_BY_BAND[tensionBand]) : null,
+    flow: has('flow') ? pick(FLOW_COUPLE_BY_BAND[flowBand]) : null,
+    understand: has('understand') ? pick(UNDERSTAND_BY_BAND[understand]) : null,
   };
 
-  return COUPLE_STEPS.map((step, i) => ({
+  return stood.map((step, i) => ({
     step,
     n: i + 1,
     band: band[step],
@@ -190,6 +197,40 @@ function scoreKeyOf(band) {
   const key = SCORE_BY_BAND[band];
   if (!key) throw new Error(`v2-couple-steps: no {score} for band '${band}'`);
   return key;
+}
+
+/**
+ * ★걸음이 서는가 — 여는 층(09장 §1)이 있는가(판정 0328 §4-1 · 09장 §2-a 규약 7).
+ *   ① 끌림 natal.aToB · ② 긴장 directional.aToB · ③ 흐름 directional.bToA · ④ 이해 = 두 방향 중 하나라도(07장 §4-1-2).
+ */
+function stepStands(step, relation) {
+  const d = relation.directional;
+  if (step === 'attract') return !!relation.natal.aToB;
+  if (step === 'tension') return !!d.aToB;
+  if (step === 'flow') return !!d.bToA;
+  if (step === 'understand') return !!(d.aToB || d.bToA);
+  throw new Error(`v2-couple-steps: unknown step '${step}'`);
+}
+
+/** 빠진 까닭 한 줄의 키 — i18n(화면 소유 글자 · 판정 0328 §4-1 · ⛔step 팩 예산 무접촉). */
+export const COUPLE_NULL_KEY = Object.freeze({
+  me: 'v2steps.coupleNullMe', them: 'v2steps.coupleNullThem', both: 'v2steps.coupleNullBoth',
+});
+
+/**
+ * ★걸음이 빠진 까닭 — **어느 사람의 strength.band 가 uncertain 인가**로 고른다(판정 0328 §4-1 ⚠️).
+ * ⛔걸음 이름으로 고르지 않는다(방향 모형이 틀리면 필드가 이긴다).
+ * precision = 상대 쪽이 걸렸고 상대의 태어난 시각이 없다 — 그 미지가 이 층을 실제로 바꾸는 판이라
+ * 기존 {precisionNote} 시각 줄(03장 §4 · 새 글자 아님)을 붙인다.
+ * @param {{a:object, b:object}} paired judgePair 결과
+ * @returns {{key:string, precision:boolean}|null} 둘 다 정해졌으면 null
+ */
+export function coupleNullNote(paired) {
+  const a = paired.a.judgment.strength.band === 'uncertain';
+  const b = paired.b.judgment.strength.band === 'uncertain';
+  if (!a && !b) return null;
+  const key = a && b ? COUPLE_NULL_KEY.both : (a ? COUPLE_NULL_KEY.me : COUPLE_NULL_KEY.them);
+  return { key, precision: b && !!paired.b.judgment.strength.hourMissing };
 }
 
 /** 방향 하나의 밴드 — 없으면 던진다(⛔비슷한 밴드로 안 채운다 · 제3조). */
@@ -275,6 +316,19 @@ export function renderV2CoupleSteps(person, when) {
         picker.hidden = true;
         steps.textContent = '';
         setHeadChip(face);
+        /* ★★빠진 걸음이 있으면 까닭을 **한 번** 말한다(판정 0328 §4-1 · 03장 §4 「말한다 · 채우지 않는다」) —
+           머리 아래 첫 걸음 위 한 줄. 설 걸음이 0 이어도 이 줄 + 머리 뒤로 가기가 남는다(막다른 길 0). */
+        const nullNote = coupleNullNote(paired);
+        if (nullNote) {
+          const note = line('t-caption v2-step__note', t(nullNote.key));
+          note.setAttribute('data-comp-pending', 'couple-null-note');
+          steps.appendChild(note);
+          if (nullNote.precision) {
+            const pv = pack[PRECISION_BIRTHTIME];
+            if (typeof pv !== 'string') throw new Error(`v2-couple-steps: pack key missing '${PRECISION_BIRTHTIME}'`);
+            steps.appendChild(line('t-caption v2-step__precision', pv));
+          }
+        }
         renderSteps(steps, coupleStepTexts(pack, paired.relation,
           cardTexts(pack, tarotPack, paired.tarot), myBand, face));
       };
