@@ -8,6 +8,7 @@
 # 동작: 백엔드(api·content·cron·index.php·.htaccess) + sql/ 를 tar 로 올리고(scp 아님·삭제 없음),
 #       서버에서 sql/apply-migrations.sh(멱등 mysql < migrate.sql)를 실행한다.
 #       config.local.php 는 올리지 않는다(서버 것 보존).
+#       싣기 전에 tools/deploy-precheck.sh(SSH 없음)가 싣는 경로의 커밋 안 된 변경을 막는다(0326 §3-④).
 #
 # 키: 기본 ~/.ssh/wemeetshop_key_20260930.pem (2026-09-30 재발급 · 옛 cafe24_hevoca.pem 만료 · edurun 과 동일).
 #     LUMI_SSH_KEY 로 override 가능. ⛔키 파일은 저장소에 두지 않는다(.git/info/exclude `*.pem`).
@@ -21,6 +22,12 @@ DEPLOY_DIR=www/lumi
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+
+# ── 사전검사(0326 §3-④ · SSH 없음): 싣는 경로 작업 트리 변경이 있으면 여기서 중단 · 서버판 주면 폴더별 수 ──
+#   ★싣는 목록의 단일 원천 = **아래 staging 의 cp·rm·find 줄 그 자체**다 — 사전검사가 이 파일의 그 줄을 읽는다
+#   (tools/deny-guard.test.mjs deploySurface 와 같은 문법). ⛔그 줄을 변수로 바꾸지 마라 — 두 파서가 다 못 읽는다.
+echo "→ pre-check: 싣는 경로 작업 트리(서버판 = LUMI_SERVER_REV · 비면 목록 생략)"
+sh "$ROOT/tools/deploy-precheck.sh" "${LUMI_SERVER_REV:-}"
 
 [ -f "$KEY" ] || { echo "SSH key not found: $KEY (set LUMI_SSH_KEY)" >&2; exit 1; }
 
@@ -75,7 +82,7 @@ CANON_ON_SERVER=$($SSH "[ -f $DEPLOY_DIR/api/config_path.php ] && echo yes || ec
 SHIM_ON_SERVER=$($SSH "[ -f $DEPLOY_DIR/api/config.local.php ] && echo yes || echo no")
 if [ "$CANON_ON_SERVER" = "yes" ] && [ "$SHIM_ON_SERVER" = "yes" ]; then
   echo "  ⚠️  정본(api/config_path.php)이 올라갔는데 **임시 파일이 아직 있다**."
-  echo "      이제 cors.php 가 스스로 ~/lumi_config 를 찾는다 — 임시는 지워라:"
+  echo "      이제 cors.php 가 스스로 ~/lumi_config 를 찾는다 — 임시는 옮겨라:"
   echo "        ssh -i $KEY $SSH_USER@$SSH_HOST 'mv ~/www/lumi/api/config.local.php ~/lumi_config/tmp-<날짜>.php'"
   echo "        sh tools/smoke.sh          # 세 줄 다 ✓ 여야 한다"
 elif [ "$CANON_ON_SERVER" = "yes" ]; then
