@@ -81,6 +81,12 @@ export const INCOMING_KNOWN = Object.freeze([
     rowTargets: Object.freeze({
       '10d band-soft 쓰는 자리 · 요소': Object.freeze({ target: 'incoming/RC18-F-copy.dc.html' }),
     }) }),
+  /* ★RC20-H(2026-09-30 · 감독 수락 `0328 §15` · 반려 1 · K3 0 · 가져오기 `§15-1 1`) — **파일 하나**(copy 파일 없음 ·
+   *   교정 표 0 ⇒ 카피 예외 새 행 0). 12a = 5b 이어 판(궁합 걸음 ②③ 카드 틀 · 틀 라벨 「나」·`{상대 이름}` · 틀 안
+   *   `{cardMeaning}` 한 줄 · ② = 상대 틀 ← · ③ = 나 틀 → = 07장 §1-b) · 12b = 궁합 면 걸음이 빠진 판의 안내 한 줄
+   *   (`{coupleNull}` · 머리 = ‹ · 궁합 · 관계 칩 · `{precisionNote}` 캡션 한 줄). 절대수 = designer r2 `audit.raw.txt`. */
+  Object.freeze({ file: 'RC20-H-couple.dc.html', req: 'RC20-H', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['12a', '12b']) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);

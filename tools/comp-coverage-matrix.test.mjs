@@ -1326,16 +1326,18 @@ test('IN1 ★incoming 판 전수가 선언과 **양방향**으로 맞는다 — 
  *   판 13 → 14 · 미구현 0 → 1. */
 /* ★2026-09-29 `0317` 덤 — `11a` **미구현 → 착지**: 도착 때 선언이 틀렸다(N1 은 380a672 로 이미 섰다 · 판 「걸음 1 | {interp}」 ↔
  *   코드 summaryText([stepOneInterp]) · 잠금 web/v2TodayStepOneSummary.test.js M1·M2). 착지 10 → 11 · 미구현 1 → 0. */
-test('IN3 ★incoming 상태별 절대수 — 착지 11 · 미대조 2 · 비화면 1 · 미구현 0', { skip: INC_MISSING }, () => {
+/* ★2026-09-30 `0328 §15-1 1` — RC20-H `12a`·`12b` 도착 = **미구현**(카드 틀·{cardMeaning}·캡션 모양 = §15-1 3·4·5).
+ *   판 14 → 16 · 미구현 0 → 2. */
+test('IN3 ★incoming 상태별 절대수 — 착지 11 · 미대조 2 · 비화면 1 · 미구현 2', { skip: INC_MISSING }, () => {
   const m = incomingMatrix();
   const by = (s) => m.rows.filter((r) => r.status === s).map((r) => r.key).sort();
-  assert.equal(m.rows.length, 14, '★incoming 판 = RC16-D 6 + RC17-E 4 + RC18-F 3 + RC19-G 1(0315 §11-3 1)');
+  assert.equal(m.rows.length, 16, '★incoming 판 = RC16-D 6 + RC17-E 4 + RC18-F 3 + RC19-G 1 + RC20-H 2(0328 §15-1 1)');
   assert.deepEqual(by('착지'), ['RC16-D:8a', 'RC16-D:8b', 'RC16-D:8f', 'RC17-E:9a', 'RC17-E:9b', 'RC17-E:9c', 'RC17-E:9d',
     'RC18-F:10a', 'RC18-F:10b', 'RC18-F:10c', 'RC19-G:11a'],
   '★착지 판이 8a·8b·8f + 9a~9d + 10a~10c + 11a 가 아니다');
   assert.deepEqual(by('미대조'), ['RC16-D:8d', 'RC16-D:8e']);
   assert.deepEqual(by('비화면'), ['RC16-D:8c']);
-  assert.deepEqual(by('미구현'), []);
+  assert.deepEqual(by('미구현'), ['RC20-H:12a', 'RC20-H:12b']);
   for (const r of m.rows.filter((x) => x.status === '착지')) {
     assert.ok(existsSync(join(ROOT, r.impl)), `${r.key} 착지인데 impl 이 없다`);
   }

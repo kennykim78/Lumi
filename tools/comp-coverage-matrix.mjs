@@ -2066,6 +2066,12 @@ export const INCOMING_STATUS = Object.freeze({
    *   판 마크업 「걸음 1 | {interp}」(값 조각 하나 · keep-all 3 · 말줄임 0) ↔ 코드 `summaryText([stepOneInterp(pack, trace)])`
    *   (v2-today-steps.js 걸음 ① 머리) + `public/assets/v2-today.css` 걸음 ① 값 노드 keep-all·말줄임 해제 ↔ DOM 잠금 M1·M2. */
   'RC19-G:11a': { status: '착지', impl: 'web/screens/v2-today-steps.js', note: '걸음 ① 요약 줄 = summaryText([stepOneInterp(…)]) · {q1} 뺌 · 두 줄 접힘(keep-all · 말줄임 0 · 라벨 윗줄) · ③전 걸음 2 요약 줄은 한 줄 말줄임 그대로 ↔ 잠금 `web/v2TodayStepOneSummary.test.js` M1(430px 값 == 풀이 · 넘침 0) · M2(360px 두 줄 · 넘침 0 · ③전 요약 한 줄) · 이행 380a672 · ⚠️판의 「실값 예(가장 긴 26자)」 글자는 `0317 §4-2` 로 43 이 바뀌어 낡았다(지금 가장 긴 것 28자 · 판은 디자인 소유 · 뼈대는 그대로)' },
+  /* ★★RC20-H(2026-09-30 · `0328 §15-1 1` · 수락 `0328 §15` · 반려 1). 12a = 5b 이어 판(궁합 ②③ 카드 틀 · 「나」·{상대 이름} ·
+   *   ② 상대 틀 ← · ③ 나 틀 → · 틀 안 {cardMeaning}) · 12b = 궁합 널 안내 캡션 + {precisionNote} 캡션. 코드는 아직
+   *   카드 = 자리 캡션 + 이름 한 낱말 + 역방향 알약 · 널 안내는 섰지만(d587ac3) 표지 couple-null-note 상태 ⇒ 둘 다 **미구현**
+   *   (이행 = §15-1 3·4·5 · 막대·두 짝 라벨은 §5-B 2 몫이라 착지 판정에 같이 든다). */
+  'RC20-H:12a': { status: '미구현', impl: '', note: '궁합 ②③ 카드 틀 — 왼쪽 나 · 오른쪽 상대 · ② = 상대 틀 ← · ③ = 나 틀 → · 틀 안 {position}·{cardName}·정역 배지·{cardMeaning}(keep-all · 말줄임 0) — 이행 대기 `0328 §15-1` 3·4' },
+  'RC20-H:12b': { status: '미구현', impl: '', note: '궁합 널 안내 = 캡션 한 줄 · 바로 아래 {precisionNote} 캡션 한 줄(알약 0) · 막대 칸 수 = 선 걸음 수 — 이행 대기 `0328 §15-1` 5(글자는 d587ac3 에 섰다)' },
   'RC17-E:9d': { status: '착지', impl: 'web/screens/v2-board-lenses.js', note: '보드 얼굴 줄 n=3 [3] · n=4 [2,2](판 마크업 행 수) ↔ 잠금 `web/v2BoardDress.test.js` W1 결정표 · 이행 eff6cf0 `faceRows`' },
 });
 

@@ -70,6 +70,8 @@ designer 는 정본(`Lumi v2 구조.dc.html`)을 **다시 못 쓴다**(256 KiB �
 같은 경로(로컬 동일본 `_workspace/design/RC18-F/out/` · 원격 serve 원문과 IDENTICAL = `verify-r2.raw.txt` · sha256 영수증 대조 ✔ 2).
 넷째 **RC19-G**(2026-09-29 · 수락 `0315 §11`): `RC19-G-steps.dc.html` 9,714 B(판 11a = 10a 이어 · ⚠️v1 정본 11a 와 다른 판) · `RC19-G-copy.dc.html` 4,658 B(**10d 교정 표 한 행** · band-soft 쓰는 자리 칸) · etag 둘 `1790611830046146`.
 같은 경로(로컬 동일본 `_workspace/design/RC19-G/out/` · 원격 serve 원문과 IDENTICAL = `verify.raw.txt` · sha256 영수증 대조 ✔ 2).
+다섯째 **RC20-H**(2026-09-30 · 수락 `0328 §15` · 반려 1): `RC20-H-couple.dc.html` 48,205 B **한 파일**(판 12a = 5b 이어 궁합 카드 틀 · 12b = 궁합 널 안내 · copy 파일 없음 ⇒ 교정 줄 0) · etag `1790746097737722`.
+같은 경로(로컬 동일본 `_workspace/design/RC20-H/out/` · 원격 serve 원문과 IDENTICAL = `verify2.raw.txt` · sha256 영수증 대조 ✔ 1).
 
 ## 나머지 파일
 

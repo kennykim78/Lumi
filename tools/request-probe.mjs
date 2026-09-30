@@ -71,6 +71,17 @@ export const INCOMING_SOURCES = Object.freeze({
   'RC17-E': Object.freeze({ files: Object.freeze(filesOfReq('RC17-E')), copy: copyFileOf('RC17-E') }),
   'RC18-F': Object.freeze({ files: Object.freeze(filesOfReq('RC18-F')), copy: copyFileOf('RC18-F') }),
   'RC19-G': Object.freeze({ files: Object.freeze(filesOfReq('RC19-G')), copy: copyFileOf('RC19-G') }),
+  'RC20-H': Object.freeze({ files: Object.freeze(filesOfReq('RC20-H')), copy: copyFileOf('RC20-H') }),
+});
+
+/** RC20-H 공통 머리 — 발신 = designer MCP 직접 쓰기(r1 반려 → r2) · 감독 수락 `0328 §15` · 한 날. */
+const RC20H_META = Object.freeze({
+  asOf: '2026-09-30', sent: '2026-09-30', repliedAt: '2026-09-30',
+  atRegistration: 0,
+  atRegistrationOf: '원천 부재 기준(RC16-D~RC19-G 와 같은 자) — 가져오기 커밋의 부모에는 `_comp-import/incoming/` 에 RC20-H 가 없다 → 0. '
+    + '★가져오기와 등재가 **한 커밋**이다(`0328 §15-1 1`)',
+  kind: '요청',
+  kindWhy: '브리프 `_workspace/design/RC20-H/brief.md` §1·§2 — 5b 이어 판 12a + 궁합 널 안내 12b **시안 요청**(0328 §4-4·§6) · 수락 = 0328 §15',
 });
 
 /** RC19-G 공통 머리 — 발신 = designer MCP 직접 쓰기(r1 · 반려 0) · 감독 수락 `0315 §11` · 한 날. */
@@ -383,6 +394,17 @@ export const REQUESTS = [
   { id: 'RC19-G-soft', what: '10d 교정 — band-soft 쓰는 자리 새 칸', needle: '쓰는 자리: public/assets/v2-report.css:82', expect: 'present', source: 'RC19-G', anchor: 'REQ:RC19-G',
     presentWhy: '교정 표 신 칸 글자(구 칸 「대신 씀」 거짓 현재형은 가림으로 빠진다) — 생성기 replace 가 이 글자를 tokens-v2.css 주석으로 옮긴다(`0315 §11-3 2`)',
     ...RC19G_META },
+  /* ══ RC20-H — 궁합 카드 틀 12a · 걸음이 빠진 판의 안내 12b (2026-09-30 · 0328 §15-1 1) ══
+   * 원천 = `_comp-import/incoming/RC20-H-couple.dc.html` 한 파일(copy 파일 없음 · `source: 'RC20-H'`).
+   * 니들 2(`0328 §15-1 1` 이 고른 둘) = 12a 틀 라벨 「나」(5b 의 「A」 를 대신한 글자 · 판 구간) ·
+   *   12b 면 머리 「궁합」(‹ · 궁합 · 관계 칩 셋 · 판 구간). ★둘 다 **라벨 노드 통째**(`>…</span>`)로 잰다 —
+   *   글자 한두 자라 맨몸으로 세면 「나에게」·「궁합 걸음」 같은 **남의 자리**를 센다. */
+  { id: 'RC20-H-me', what: '12a 카드 틀 라벨 「나」(5b 「A」 대신 · 07장 §1-b)', needle: '>나</span>', expect: 'present', source: 'RC20-H', anchor: 'id="12a"',
+    presentWhy: '틀 라벨이 A/B 가 아니라 「나」·{상대 이름} 이라는 표지(`0328 §14` r1 반려 ① · r2 수락 `§15`) — 라벨 노드 통째라 「나에게」(주석)는 안 센다',
+    ...RC20H_META },
+  { id: 'RC20-H-title', what: '12b 궁합 면 머리 「궁합」', needle: '>궁합</span>', expect: 'present', source: 'RC20-H', anchor: 'id="12b"',
+    presentWhy: '면 머리 = ‹ · 궁합 · 관계 칩 셋(「오늘 고정」 없음 · r1 반려 ②) — 머리 노드 통째라 판 제목 「궁합 면 ·」 는 안 센다',
+    ...RC20H_META },
 ];
 
 /* ══ 발신 전 등재 (2026-08-19 신설 · 지시 0050 조건 4ⓑ) ═════════════════════

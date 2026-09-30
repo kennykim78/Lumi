@@ -30,6 +30,8 @@ const SRC17 = REQUESTS.filter((r) => r.source === 'RC17-E');
 const SRC18 = REQUESTS.filter((r) => r.source === 'RC18-F');
 /* ★2026-09-29(0315 §11-3 1) — 넷째 원천 RC19-G. `L*` 가 따로 잠근다. */
 const SRC19 = REQUESTS.filter((r) => r.source === 'RC19-G');
+/* ★2026-09-30(0328 §15-1 1) — 다섯째 원천 RC20-H. `M*` 가 따로 잠근다. */
+const SRC20 = REQUESTS.filter((r) => r.source === 'RC20-H');
 
 test('등록 위생 — 모든 요청에 확인 문자열이 있다(대상 N 을 찍는다)', () => {
   assert.ok(REQUESTS.length >= 16);
@@ -173,7 +175,8 @@ test('★원래 결함 — 미반영을 성격으로 가른다(요청 3 · 통�
   // ★2026-09-28(0311 §12-4 3) — 원천이 둘이다(RC16-D · RC17-E). 셋의 합이 대장 전체여야 한다.
   // ★2026-09-28(0313 §12-3 2) — 원천이 셋이다(+ RC18-F).
   // ★2026-09-29(0315 §11-3 1) — 원천이 넷이다(+ RC19-G).
-  assert.equal(V1.length + SRC_ROWS.length + SRC17.length + SRC18.length + SRC19.length, REQUESTS.length, '★스냅샷 + 네 원천의 합이 대장 전체다 — 어느 쪽으로도 안 샌다');
+  // ★2026-09-30(0328 §15-1 1) — 원천이 다섯이다(+ RC20-H).
+  assert.equal(V1.length + SRC_ROWS.length + SRC17.length + SRC18.length + SRC19.length + SRC20.length, REQUESTS.length, '★스냅샷 + 다섯 원천의 합이 대장 전체다 — 어느 쪽으로도 안 샌다');
 });
 
 test('kind 뮤테이션 — 통보를 요청으로 바꾸면 부채 수가 늘어난다(축이 실제로 일한다)', { skip: MISSING }, () => {
@@ -338,7 +341,7 @@ test('N4 전환 안전 — 정본을 구간으로 바꿔도 판정이 뒤집히�
   const srcScoped = srcAll.filter((r) => ANCHOR_ID_RE.test(r.anchor || ''));
   assert.equal(dAll.unscopable - d.unscopable, srcAll.length - srcScoped.length, '구간 없는 원천 행 = 앵커가 판 id 가 아닌 것');
   assert.deepEqual(srcScoped.map((r) => r.id), ['RC17-E-9a-next', 'RC17-E-9b-next', 'RC17-E-x1', 'RC17-E-x2', 'RC17-E-reason',
-    'RC18-F-frame', 'RC18-F-tarot', 'RC19-G-interp', 'RC19-G-x1']);
+    'RC18-F-frame', 'RC18-F-tarot', 'RC19-G-interp', 'RC19-G-x1', 'RC20-H-me', 'RC20-H-title']);
   assert.ok(dAll.rows.filter((x) => srcScoped.some((r) => r.id === x.id)).every((x) => x.scopedCount !== null), '판 구간 원천 행은 구간을 잡는다');
   // ★**판정** 뒤집힘 0 — 이것이 전환을 안전하게 만든 근거이고 지금도 참이다.
   assert.equal(d.verdictFlips.length, 0, `판정이 뒤집히는 항목: ${d.verdictFlips.map((x) => x.id)}`);
@@ -753,5 +756,66 @@ test('L2 ★뮤테이션 — 슬롯을 지우면 interp 만 · {q1} 을 되살�
 
 test('L3 등록 위생 — RC19-G 4 위반 0', { skip: MISSING || INC19_MISSING }, () => {
   const hy = needleHygiene(SRC19, readFileSync(P, 'utf8'));
+  assert.deepEqual(hy.problems, []);
+});
+
+/* ══ M — RC20-H 원천 (2026-09-30 · 0328 §15-1 1) ══════════════════════════════════════
+ * 파일 **하나**(copy 없음 · 가림 0). 니들 2 = 12a 틀 라벨 「나」(판 구간 6 = 프레임 6) · 12b 머리 「궁합」(판 구간 6 = 프레임 6).
+ *   ★「나」 는 파일 전역 9(12b 프레임 셋의 나 틀이 더 있다) — 구간이 12a 만 센다는 것을 수로 잠근다. */
+const INC20_MISSING = !SRC20.length || !INCOMING_SOURCES['RC20-H']
+  || !INCOMING_SOURCES['RC20-H'].files.every((f) => existsSync(join(INC17, f))) ? 'RC20-H 원천 부재 — 검사 불가' : false;
+/** 판 하나 안의 **모든** 자리를 바꾼다 — 판 구간 안 개수가 `count` 가 아니면 던진다(고착 방지). */
+function allInBoard(id, from, to, count) {
+  return (s) => {
+    const a = s.indexOf('<div id="' + id + '" data-screen-label="' + id + '"');
+    assert.ok(a >= 0, id + ' 판이 없다');
+    const nextBoard = s.slice(a + 1).search(new RegExp('<div id="' + ARTBOARD_ID_BODY + '" data-screen-label='));
+    const b = nextBoard < 0 ? s.length : a + 1 + nextBoard;
+    const seg = s.slice(a, b);
+    assert.equal(seg.split(from).length - 1, count, id + ' 안의 「' + from + '」 가 ' + count + ' 번이 아니다');
+    return s.slice(0, a) + seg.split(from).join(to) + s.slice(b);
+  };
+}
+function root20(mut) {
+  const [f] = INCOMING_SOURCES['RC20-H'].files;
+  const src = readFileSync(join(INC17, f), 'utf8');
+  const next = mut ? mut(src) : src;
+  if (mut) assert.notEqual(next, src, '고착 — 뮤테이션이 원천을 안 바꿨다');
+  const root = mkdtempSync(join(tmpdir(), 'rp-rc20h-'));
+  mkdirSync(join(root, INCOMING_REL), { recursive: true });
+  writeFileSync(join(root, INCOMING_REL, f), next, 'utf8');
+  return root;
+}
+const unmet20 = (root) => probe('', SRC20, { sources: { 'RC20-H': loadSource('RC20-H', root) } }).filter((r) => !r.met).map((r) => r.id);
+
+test('M1 ★RC20-H 원천 — 니들 2 전부 반영 · 판 구간 6·6 · 가림 0(copy 없음)', { skip: INC20_MISSING }, () => {
+  assert.deepEqual(SRC20.map((r) => r.id), ['RC20-H-me', 'RC20-H-title'], '등재 = 0328 §15-1 1 의 니들 둘');
+  assert.equal(INCOMING_SOURCES['RC20-H'].files.length, 1, '파일 하나');
+  assert.equal(INCOMING_SOURCES['RC20-H'].copy, null, 'copy 파일 없음');
+  const s = loadSource('RC20-H');
+  assert.equal(s.present, true);
+  assert.equal(s.masked, 0);
+  const rows = probe('', SRC20);
+  assert.deepEqual(rows.filter((r) => !r.met).map((r) => r.id), []);
+  const by = Object.fromEntries(rows.map((r) => [r.id, [r.effective, r.count]]));
+  assert.deepEqual(by['RC20-H-me'], [6, 9], '「나」 판 구간 6(12a 프레임 6) · 파일 전역 9(12b 나 틀 3)');
+  assert.deepEqual(by['RC20-H-title'], [6, 6], '「궁합」 머리 = 12b 프레임 6');
+  console.log('   RC20-H 원천 — 반영 ' + rows.filter((r) => r.met).length + '/' + rows.length);
+});
+
+test('M2 ★뮤테이션 — 12a 라벨을 「A」 로 되돌리면 me 만 · 12b 머리 「궁합」 을 바꾸면 title 만 운다', { skip: INC20_MISSING }, () => {
+  const roots = [];
+  try {
+    const ok = root20(null); roots.push(ok);
+    assert.deepEqual(unmet20(ok), [], '대조군 — 진짜 파일 사본은 2/2');
+    const backToA = root20(allInBoard('12a', '>나</span>', '>A</span>', 6)); roots.push(backToA);
+    assert.deepEqual(unmet20(backToA), ['RC20-H-me']);
+    const noTitle = root20(allInBoard('12b', '>궁합</span>', '>궁합 · 오늘 고정</span>', 6)); roots.push(noTitle);
+    assert.deepEqual(unmet20(noTitle), ['RC20-H-title']);
+  } finally { for (const r of roots) rmSync(r, { recursive: true, force: true }); }
+});
+
+test('M3 등록 위생 — RC20-H 2 위반 0', { skip: MISSING || INC20_MISSING }, () => {
+  const hy = needleHygiene(SRC20, readFileSync(P, 'utf8'));
   assert.deepEqual(hy.problems, []);
 });
