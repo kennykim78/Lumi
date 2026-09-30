@@ -177,7 +177,8 @@ import {
   shareLinkDisplay,
 } from './shareClient.js';
 import { mountShareSheet, tierLabel } from './screens/share-sheet.js';
-/* ★걸음 B(`0275` ■2) — 문 뒤의 `#/v2/today`. ⛔v1 화면 어디서도 안 부른다. */
+/* ★걸음 B(`0275` ■2) — 문 뒤의 `#/v2/today`. ⛔v1 화면 어디서도 안 부른다.
+ *   ★단 `#/today` 가 `todayShell` 로 부른다(판정 `0321` §4 · 생일 없는 폼 제출 뒤 착지 `0323` §6-A 1). */
 import { renderV2TodaySteps } from './screens/v2-today-steps.js';
 /* ★뼈대(`0282` §3) — 문 뒤의 `#/v2/couple`·`#/v2/curious`. ⛔v1 라우트 무접촉. */
 import { renderV2CoupleSteps } from './screens/v2-couple-steps.js';
@@ -2590,6 +2591,15 @@ function renderToday() {
     const date = todayStr();
     const language = getLanguage();
     const user = getSoloUser(birth, { language, country: getCountry(), today: date });
+    /* ★생일 없는 첫 사용자의 착지(판정 `0323` §6-A 1 · `0326` §5-B) — 폼(v1)은 그대로 · **제출 뒤**만
+     *   `todayShell` 에 맡긴다. 위 `getSoloUser` 가 생일을 저장했으므로(부산물 · 불변 #5) 주소가 무상황·심심이면
+     *   v2 오늘 면으로 다시 그린다 — 같은 날 같은 사람이 「오늘」을 두 엔진으로 받지 않게(다시 방문과 같은 답).
+     *   회사·그 밖 `?s=` 는 아래 v1 결과 그대로(주소가 정본 · 전역 `_situation` 으로 가르지 않는다). */
+    if (input && todayShell(parseQuery(String(location.hash).split('?')[1] || ''), true) === 'v2') {
+      markCoreComplete(); // v2 는 계측 0(14장) — 도달한 사람을 drop_off 로 세지 않는다
+      mount();
+      return;
+    }
 
     // W1-4: 결과 슬롯 스켈레톤(레이아웃 시프트 방지) — 팩 로드 동안 회색 박스.
     resultSlot.replaceChildren(loadingSkeleton());
