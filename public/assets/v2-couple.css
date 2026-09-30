@@ -71,10 +71,68 @@
   background: var(--v2-compat-soft);
   color: var(--v2-compat-ink);
 }
-.v2-steps--couple .v2-step__reversed {
-  background: var(--v2-compat-soft);
-  color: var(--v2-compat-ink);
+/* ★(2026-09-30 · `0328 §15-1 3`) 앞 판의 「역방향 = 로즈 알약」 규칙은 내렸다 — 알약이 두 틀 안으로 들어가면서
+   12a 의 역방향 알약은 **중립 회색**(오늘 면 걸음 ③ 알약과 같은 값)이다. 알약 옷은 공용 `.v2-step__deck` 규칙이 든다. */
+
+/* ── ★★카드 두 틀 — 컴프 `12a`(RC20-H r2 · 5b 이어 판 · `0328 §15-1 3`) ────────────────────────────
+   왼쪽 = 나 · 오른쪽 = 상대 · 카드 = 주는 쪽 틀(흰 · 1.5 compat-accent · 반경 18 · 최소 높이 166 · 안쪽 10 · 사이 8) ·
+   받는 쪽 = 빈 틀(118 × 166 · sunken · 1px 점선 line-default) · 라벨 11.5/700(든 쪽 compat-ink · 받는 쪽 tertiary) ·
+   화살표 20/600 compat-muted · 줄 = 가운데 · 사이 12 · 위아래 8.
+   ★틀 안 글자(자리 · 이름 · 정역 알약)는 오늘 면 걸음 ③ 카드의 **공용 규칙**(`.v2-step__deck …` · v2-today.css)을 그대로 입는다.
+   ⚠️표에 이름이 없는 컴프 값 = 목록: 반경 18(radius-bar 와 값만 같다 · 이름 뜻이 달라 안 빌림) · 166 · 118 · 안쪽 10 ·
+   사이 8·12 는 표(gap-8·gap-12) · 화살표 20. 색은 전부 표 이름(⛔인라인 hex 0). */
+.v2-step__pair {
+  align-items: center;
+  justify-content: center;
+  gap: var(--v2-gap-12);
+  padding: var(--v2-gap-8) 0;
 }
+.v2-step__pair-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--v2-gap-8);
+  flex: none;
+}
+.v2-step__pair-side[data-holds="1"] { flex: 1; min-width: 0; }
+.v2-step__pair-label {
+  margin: 0;
+  font-size: var(--v2-text-badge-size);
+  font-weight: var(--v2-text-badge-weight);
+  color: var(--v2-ink-tertiary);
+}
+.v2-step__pair-side[data-holds="1"] .v2-step__pair-label { color: var(--v2-compat-ink); }
+.v2-step__pair-frame {
+  width: 100%;
+  min-height: 166px;
+  box-sizing: border-box;
+  border-radius: 18px;
+  background: var(--v2-surface-card);
+  border: 1.5px solid var(--v2-compat-accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--v2-gap-8);
+  padding: 10px;
+}
+.v2-step__pair-empty {
+  width: 118px;
+  height: 166px;
+  box-sizing: border-box;
+  border-radius: 18px;
+  background: var(--v2-surface-sunken);
+  border: 1px dashed var(--v2-line-default);
+}
+.v2-step__pair-arrow {
+  flex: none;
+  font-size: 20px;
+  font-weight: var(--v2-weight-600);
+  line-height: 1;
+  color: var(--v2-compat-muted);
+}
+.v2-step__pair-arrow[data-dir="to-me"]::before { content: '\2190'; }
+.v2-step__pair-arrow[data-dir="to-them"]::before { content: '\2192'; }
 
 /* ── 면 칩(고른 관계) — 컴프 `7e` 의 렌즈 칩 ──────────────────────── */
 .v2-step__face-chip {

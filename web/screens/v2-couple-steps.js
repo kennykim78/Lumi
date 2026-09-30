@@ -164,6 +164,18 @@ export const FACE_LABEL_KEY = Object.freeze({
 export const CARD_POSITION_OF = Object.freeze({ tension: 'aToB', flow: 'bToA' });
 
 /**
+ * ★★걸음 → 카드를 **든 틀**(주는 쪽 · 판정 0328 §15-1 3 · 컴프 12a · 07장 §1-b).
+ *   aToB 는 이름과 반대로 「그 사람이 나에게」(나 = A · 0248) ⇒ ② 긴장 = **상대 틀** · 화살표 ←(상대 → 나).
+ *   bToA = 「내가 그 사람에게」 ⇒ ③ 흐름 = **나 틀** · 화살표 →. 5b 의 A→B 표기는 12a 가 대신한다.
+ *   ⛔5b 방향(A 틀 → B)으로 짓지 않는다 — 그러면 틀 안 자리 글자와 화살표가 반대를 말한다(0328 §14 ①).
+ *   잠금: web/v2CoupleCardFrame.test.js F1~F4(대조군 = 자리 글자 머리 · 이 줄을 맞바꾼 사본이 운다).
+ */
+export const CARD_HOLDER_OF = Object.freeze({ tension: 'them', flow: 'me' });
+
+/** 두 틀의 차례 — 왼쪽 = 나 · 오른쪽 = 상대(7e #3 「나의 오늘」·「{상대 이름}의 오늘」 순서 · 12a). */
+export const PAIR_SIDES = Object.freeze(['me', 'them']);
+
+/**
  * ★두 사람의 카드 둘 — **엔진이 늘어놓은 쌍의 덱**의 앞 둘(08장 · `0284`).
  *
  * 시드는 `pairDeckId`(두 사람 id 를 **정렬해 이음**) + 날이라 ★**누가 열어도 같은 배치**다.
@@ -285,7 +297,11 @@ export function renderV2CoupleSteps(person, when) {
     }
     /* ★★**부르는 이름은 기기 안에만**(03장 한 줄 · 7판 7e) — ⛔계산 인자에 **안 넣는다**.
        아래 `judgePair` 가 받는 것은 **생일뿐**이고, 이름은 **틀 라벨**로만 간다. */
-    saveCallName(targetBirth, rawName);
+    /* ★틀 라벨(12a) — 부르는 이름이 없으면 칸의 자리표시 글자(「상대」 · 상대 보기 면과 같은 폴백 · 새 글자 0). */
+    const labels = {
+      me: t('me'),
+      them: saveCallName(targetBirth, rawName) || t('v2steps.namePlaceholder'),
+    };
     Promise.all([loadV2Pack(PACK), loadV2Pack('tarot')]).then(([pack, tarotPack]) => {
       if (!pack || !tarotPack) { steps.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
       /* ★★**결과 걸음에서는 입력 칸을 숨긴다**(2026-09-28 · `0311 §3` 새 1 · 보드 `24ea57f` 꼴) —
@@ -330,7 +346,7 @@ export function renderV2CoupleSteps(person, when) {
           }
         }
         renderSteps(steps, coupleStepTexts(pack, paired.relation,
-          cardTexts(pack, tarotPack, paired.tarot), myBand, face));
+          cardTexts(pack, tarotPack, paired.tarot), myBand, face), labels);
       };
       /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */
       picker.replaceChildren();
@@ -391,8 +407,55 @@ export function renderV2CoupleSteps(person, when) {
  */
 export const COUPLE_BACK_HASH = DOOR_HASH;
 
+/**
+ * ★★카드 걸음의 **두 틀**(컴프 12a · 판정 0328 §15-1 3) — 왼쪽 나 · 오른쪽 상대 · 카드는 주는 쪽 틀에 · 받는 쪽은 빈 틀.
+ *   틀 안 = 자리 → 카드 이름 → 정역 알약(오늘 면 걸음 ③ 카드와 같은 부품 · 5b 「모양은 오늘 면과 같습니다」).
+ *   화살표는 글자가 아니라 옷이 든다(data-dir · ⛔JS 에 기호 글자 0). 받는 틀 안 「받는 자리 · 카드 없음」은
+ *   컴프 글자인데 i18n 키가 없어 **빈 틀만** 선다(0328 §7 새 글자 0 · 보고에 올림).
+ * @param {'tension'|'flow'} step
+ * @param {{position:string, cardName:string, reversed:boolean}} card
+ * @param {{me:string, them:string}} labels
+ */
+function cardPair(step, card, labels) {
+  const holder = CARD_HOLDER_OF[step];
+  if (!holder) throw new Error(`v2-couple-steps: no card holder for step '${step}'`);
+  const row = document.createElement('div');
+  row.className = 'v2-step__deck v2-step__pair';
+  for (const side of PAIR_SIDES) {
+    const col = document.createElement('div');
+    col.className = 'v2-step__pair-side';
+    col.setAttribute('data-side', side);
+    col.appendChild(line('t-caption v2-step__pair-label', labels[side]));
+    if (side === holder) {
+      col.setAttribute('data-holds', '1');
+      const frame = document.createElement('div');
+      frame.className = 'v2-step__pair-frame';
+      frame.appendChild(line('t-caption v2-step__position', card.position));
+      frame.appendChild(line('t-h2 v2-step__card', card.cardName));
+      /* 정역 둘 다 알약(12a · 오늘 면 T3 와 같은 글자 키 · 새 키 0). */
+      if (card.reversed) frame.appendChild(line('v2-step__reversed', t('v2steps.reversed')));
+      else frame.appendChild(line('v2-step__upright', t('tarot.upright')));
+      col.appendChild(frame);
+    } else {
+      const empty = document.createElement('div');
+      empty.className = 'v2-step__pair-empty';
+      col.appendChild(empty);
+    }
+    row.appendChild(col);
+    if (side === PAIR_SIDES[0]) {
+      const arrow = document.createElement('span');
+      arrow.className = 'v2-step__pair-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      /* 카드 틀 → 받는 틀: 상대가 들면 ←(나에게) · 내가 들면 →(그 사람에게). */
+      arrow.setAttribute('data-dir', holder === 'them' ? 'to-me' : 'to-them');
+      row.appendChild(arrow);
+    }
+  }
+  return row;
+}
+
 /** 걸음 넷을 얹는다 — ①만 보이고 나머지는 **다음** 으로 열린다(0278 §4 「가장 단순한 한 가지」). */
-function renderSteps(host, rows) {
+function renderSteps(host, rows, labels) {
   /** 걸음 → 그 걸음 **뒤에 붙는 줄**(카드 밖) — 걸음이 열릴 때 같이 연다. */
   const tails = new Map();
   const nodes = rows.map((r) => {
@@ -410,12 +473,9 @@ function renderSteps(host, rows) {
     if (r.signal) s.appendChild(line('t-body v2-step__signal', r.signal));
     if (r.interp) s.appendChild(line('t-body v2-step__interp', r.interp));
     if (r.story) s.appendChild(line('t-body v2-step__story', r.story));
-    /* ★긴장·흐름은 카드 자리다(09장 §1 · 위치 `aToB`·`bToA`) — 08장이 `pair-2` 시드를 박아 섰다. */
-    if (r.card) {
-      s.appendChild(line('t-caption v2-step__position', r.card.position));
-      s.appendChild(line('t-h2 v2-step__card', r.card.cardName));
-      if (r.card.reversed) s.appendChild(line('v2-step__reversed', t('v2steps.reversed')));
-    }
+    /* ★긴장·흐름은 카드 자리다(09장 §1 · 위치 `aToB`·`bToA`) — 08장이 `pair-2` 시드를 박아 섰다.
+       ★★두 틀(12a · 0328 §15-1 3) — 앞 판은 자리·이름·역방향 알약이 걸음 카드에 맨몸으로 쌓였다(0328 §2 S3). */
+    if (r.card) s.appendChild(cardPair(r.step, r.card, labels));
     host.appendChild(s);
     /* ★★이해 걸음 뒤의 배지 `{score}` — **A(나)의 오늘 favor**(09장 §2 48행 · `0286` §1-ⓕ).
        ⇒ 앞 회차의 표지(`coupleScore`)가 내려갔다. ⛔숫자 0 — 밴드 낱말뿐이다(헌법 제8조).
