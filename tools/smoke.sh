@@ -56,7 +56,7 @@ esac
 canon=$(curl -s -o /dev/null -w '%{http_code}' "$API/config_path.php" || echo 000)
 if [ "$canon" != "404" ] && [ "$canon" != "000" ]; then
   echo "  ⚠ 정본(api/config_path.php)이 서버에 있다 → 임시 CORS 파일을 지울 때다:"
-  echo "      ssh … 'rm ~/www/lumi/api/config.local.php'  (그 뒤 이 스모크 3줄 재확인)"
+  echo "      ssh … 'mv ~/www/lumi/api/config.local.php ~/lumi_config/tmp-<날짜>.php'  (그 뒤 이 스모크 3줄 재확인)"
 else
   echo "  · 정본 미배포(config_path.php → $canon) — 임시 CORS 파일이 헤더를 들고 있다(정상)"
 fi

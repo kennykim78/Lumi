@@ -76,7 +76,7 @@ SHIM_ON_SERVER=$($SSH "[ -f $DEPLOY_DIR/api/config.local.php ] && echo yes || ec
 if [ "$CANON_ON_SERVER" = "yes" ] && [ "$SHIM_ON_SERVER" = "yes" ]; then
   echo "  ⚠️  정본(api/config_path.php)이 올라갔는데 **임시 파일이 아직 있다**."
   echo "      이제 cors.php 가 스스로 ~/lumi_config 를 찾는다 — 임시는 지워라:"
-  echo "        ssh -i $KEY $SSH_USER@$SSH_HOST 'rm $DEPLOY_DIR/api/config.local.php'"
+  echo "        ssh -i $KEY $SSH_USER@$SSH_HOST 'mv ~/www/lumi/api/config.local.php ~/lumi_config/tmp-<날짜>.php'"
   echo "        sh tools/smoke.sh          # 세 줄 다 ✓ 여야 한다"
 elif [ "$CANON_ON_SERVER" = "yes" ]; then
   echo "  ✓ 정본만 있다(임시 없음) — 이 항목은 끝났다. 이 블록은 지워도 된다."
