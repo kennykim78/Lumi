@@ -193,7 +193,7 @@ function render(allIs) {
   L.push('| (99) 궁합 2인(`0204`) | 12 셀 | 12 | 0 | 0 |');
   L.push(`| **합** | | **${tarotA + 12}** | **${sum(step) + sum(rep) + tarotB + tarotC}** | **${unk(step).length + unk(rep).length}** |`);
   L.push('');
-  L.push('## 걸음 슬롯 44 — 슬롯별');
+  L.push(`## 걸음 슬롯 ${step.length} — 슬롯별`);
   L.push('');
   L.push('| 슬롯 | 면 | 조건 축(읽힌 것) | 자리 |');
   L.push('|---|---|---|---|');

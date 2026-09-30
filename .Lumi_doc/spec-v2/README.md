@@ -18,7 +18,7 @@
 | 06 | `06-luck-time-flow.md` | 코드 | 6/7 | L2 ✅ | 세운·월운·일진 · 대운(`round-min1` · `current`) · §3 ⓐ 일진이 정한다 · §2-1 favor 인용 정정 |
 | 07 | `07-interaction-model.md` | 코드 | 7/7 | L2 ✅ | 관계 = natal·directional 두 방향 + current · 2급 `pairScore` ⓒ(0.5 = 뜻 · §8) · ⓓ 동반 |
 | 08 | `08-tarot-situation-model.md` | 감독 | 6/7 | L3 ✅코드 | `engine/tarot2/` 섰다(`0207`) · 온톨로지 22 × 축 4 · `today-3`/`pair-2` · 정역 해시 · 조합 4단 · `final.agree`(궁합 {a,b}) · 남은 칸 = 키→문장(13장) |
-| 09 | `09-domain-experience-projection.md` | 감독 | 6/7 | L3 | 걸음 뼈대 · **슬롯 44**(RC15 `{daeun}`) ↔ 필드(+`면` 열) · **§2-d `{r_*}` 12** · §2-b 화면→슬롯(리포트 면) · §2-c `domain`→면 · 도구 · 보드 순위 |
+| 09 | `09-domain-experience-projection.md` | 감독 | 6/7 | L3 | 걸음 뼈대 · **슬롯 45**(RC15 `{daeun}`) ↔ 필드(+`면` 열) · **§2-d `{r_*}` 12** · §2-b 화면→슬롯(리포트 면) · §2-c `domain`→면 · 도구 · 보드 순위 |
 | 10 | `10-action-state-and-seed.md` | 감독 | 6/7 | L3 | 액션 세 갈래(사실 만듦/렌즈/진행도) · 첫 선택 고정 둘 · 저장 자리·수명 · 시드는 순서만 |
 | 11 | `11-reason-trace.md` | 감독 | 7/7 | 계약 | ★정본 · 층 여섯 · 불변 셋 · `daeun.current`·`currentReason` · 핀 = 트레이스 저장 |
 | 12 | `12-snapshot-golden.md` | 코드 | 7/7 | 검증 | `external/`·`derived/` · 태그 보존 · REASON · ㊳ |

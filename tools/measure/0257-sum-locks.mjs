@@ -134,7 +134,7 @@ export const FIXED = Object.freeze([
     how: '축별 분포 합 = `present` — `dist` 는 `checkShape` 참인 판에서만 차므로 null 이 새면 어긋난다',
     note: '★앞 회차 전수가 「T2·T3 가 문다」로 적은 자리다 — **그 판정이 틀렸다**(둘은 다른 축)' },
   { file: 'tools/measure/0253-comp-binding.test.mjs', expr: 'M.stepPresent.length + M.stepMissing.length', buckets: 'stepPresent · stepMissing',
-    how: '`stepMissing` 은 **이름으로**(`deepEqual([])`) · `stepPresent` 는 **수로**(44) 각각 닫는다',
+    how: '`stepMissing` 은 **이름으로**(`deepEqual([])`) · `stepPresent` 는 **수로**(45) 각각 닫는다',
     note: '같은 병이 `CB3` 에서 795 셀을 숨겼다(상수 ⑨ 가 선 근거)' },
 ]);
 
