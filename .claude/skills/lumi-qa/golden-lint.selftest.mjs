@@ -176,8 +176,18 @@ const OUGHT_NEG = [          // 당위 아님 — 새 자가 서면 오탐
   "둘 중 하나를 고를 때예요.", "한 번 살펴봐요.", "천천히 해도 돼요.", "내가 고르면 돼요.",
   "그건 아니야.", "이 분야예요.", "고르면 나머지는 놓게 돼요.", "야해요.",
 ];
-const OUGHT_BLIND = [        // ⚠️알고 안 보는 꼴(보조용언 목록 밖) — 새 자도 0 · 이 줄이 바뀌면 머리 주석도 바꿔라
-  "꼭 챙겨야 할 것", "지금 가야 돼요.",
+// ── L1 ought 보조용언 `할`·`돼요`·`된다`(`0323 §6-B ①` · `0326 §5-B`) — 뮤테이션 대조 ──────────
+//   OUGHT_PREV 는 **바로 앞 판(2026-09-29 `0319`) 자의 글자 그대로** — 양성 표본마다 「앞 판은 안 울고 새 자는 운다」.
+const OUGHT_PREV = new RegExp("([가-힣]+야만?\\s*(한다|합니다|해요|하는|하고|하며|해)|해야만)");
+const OUGHT_AUX = [          // 앞 판이 「안 보는 꼴」이라 적었던 것 — 앞 판 0 · 새 자 전부
+  "꼭 챙겨야 할 것", "지금 가야 돼요.", "오늘 안에 끝내야 된다.", "먼저 말해야 됩니다.",
+  "기다려야 되는 날", "그냥 넘겨야 돼.",
+];
+const OUGHT_VOCATIVE = [     // ⚠️이론상 오탐(호격 이름+야) — 팩 전수 0 이라 좁히지 않았다 · **안다고** 단언한다(좁히면 빨개진다)
+  "민수야 해 봐.", "민수야 할 말 있어.",
+];
+const OUGHT_BLIND = [        // ⚠️알고 안 보는 꼴(다짐형 `~야지`·`~야겠어요`) — 새 자도 0 · 이 줄이 바뀌면 머리 주석도 바꿔라
+  "이제 가야지.", "오늘은 쉬어야겠어요.",
 ];
 const hasOught = (s) => l1HardIds(s).includes("ought");
 mkdirSync(join(dir, "_v2"));
@@ -298,6 +308,10 @@ const expect = [
   [`ought 축약 새 자 ${OUGHT_CONTRACTED.length}/${OUGHT_CONTRACTED.length}`, OUGHT_CONTRACTED.every(hasOught)],
   [`ought 옛 꼴 소실 0 (${OUGHT_KEPT.length}/${OUGHT_KEPT.length} · 옛 자도 ${OUGHT_KEPT.length})`, OUGHT_KEPT.every(hasOught) && OUGHT_KEPT.every((s) => OUGHT_OLD.test(s))],
   [`ought 음성 오탐 0/${OUGHT_NEG.length}`, OUGHT_NEG.every((s) => !hasOught(s))],
+  [`ought 보조용언 대조군: 앞 판 0/${OUGHT_AUX.length}`, OUGHT_AUX.every((s) => !OUGHT_PREV.test(s))],
+  [`ought 보조용언 새 자 ${OUGHT_AUX.length}/${OUGHT_AUX.length}`, OUGHT_AUX.every(hasOught)],
+  [`ought 앞 판 적중 소실 0 (${OUGHT_KEPT.length + OUGHT_CONTRACTED.length} · 앞 판도 전부)`, [...OUGHT_KEPT, ...OUGHT_CONTRACTED].every((s) => OUGHT_PREV.test(s) && hasOught(s))],
+  [`ought 호격 이론상 오탐 ${OUGHT_VOCATIVE.length} 은 운다 (알고 둔 오탐 · 주석과 일치)`, OUGHT_VOCATIVE.every(hasOught)],
   [`ought 알려진 맹점 ${OUGHT_BLIND.length} 은 여전히 0 (주석과 일치)`, OUGHT_BLIND.every((s) => !hasOught(s))],
   ["l1HardIds 문자열 아님 → 던진다", (() => { try { l1HardIds(null); return false; } catch { return true; } })()],
   ["_v2 출력에 풀 규칙 미적용 줄", v2ReportLines(res.v2).some((l) => l.includes("풀 규칙 L2~L5 미적용"))],
