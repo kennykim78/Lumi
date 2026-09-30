@@ -212,6 +212,8 @@ sh tools/smoke.sh                                # ③ 3/3 초록 재확인
 
 > ★★**개정(2026-09-30 · `0323 §4-2` · K-005)** — 실측: 서버 판 = `0485dc3`(07-21) · HEAD 와 다른 파일 **8** · 임시 파일 `~/www/lumi/api/config.local.php` **있음**(09-02) · 정본 `~/lumi_config/config.local.php`(07-14 · Vercel origin 이 들었는지 **안 봄**). ⇒ 세트는 **네 줄**: ① `npm run deploy` ② ②의 `rm` 대신 **`mv ~/www/lumi/api/config.local.php ~/lumi_config/tmp-0930.php`**(웹 밖으로 · 되돌릴 수 있게 · ⛔웹 안에 `.bak` 로 두지 마라 — DB 비밀번호가 내려받힌다) ③ `sql/migrate-opened_at.sql`(★`tools/deploy.sh:29` 는 `migrate.sql` **만** 올린다) ④ smoke 3/3 — CORS ✗ 면 ②를 되돌린다. 실행은 K4(`README §11-b` 끝 줄 · Kenny 직접 지시).
 
+> ★★★**개정(2026-09-30 · `0324` · K-005 ⓒ 「핀 먼저, 그다음 한꺼번에」)** — ① ★**「리포트 핀 patch」에 서버 쪽은 없다**: `0202`(09-07 15:5x 유료 해제) 뒤 v1 리포트는 `api/report.php` 호출 **0** · 레코드는 기기 `lumi:reports` 전용 ⇒ 핀 = **`web/` 만**(저장한 답을 그린다 · 옛 레코드 재계산 0 · 판별 = 답의 유무 — `ENGINE_VERSION` 은 O7 이후 범프 0 이라 도장이 판을 못 가른다) · `_workspace/0196/migrate-report-trace.sql` ①~③ 은 **과금 복귀 때까지 보류**. 09-07 00:55 줄을 그 뒤 15:5x 결정과 **대지 않고** 들고 있었다(감독) ② `migrate-opened_at` 은 **`sql/migrate.sql` 에 엮는다**(`AFTER` 없음 · `0324 §4`) → `npm run deploy` 가 칸 추가까지 ③ ⇒ **묶음 = 프론트 push(핀 포함) → `npm run deploy` → `mv` → smoke 3/3** · 되돌리기 R1 프론트 · R2 설정 · R3 서버 코드(`0485dc3` 워크트리 재배포 + 공유 글자 30 되돌림 짝) — 정본 `0324 §6` ④ 「7일」 글자는 **그대로**(HEAD 서버 판 = 7 · 이미 만든 행은 만들 때 기한 · 최장 배포일+30) ⑤ 실행 = **K-006**(체크 = `README §11-b` 배포 문안 체크리스트 첫 적용).
+
 ---
 
 ## 6-c. 실사용 QA 발견 — **Kenny 가 적는 자리** (2026-09-01 신설)
