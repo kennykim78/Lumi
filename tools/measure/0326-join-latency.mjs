@@ -37,7 +37,8 @@ const OUT = arg('out', join(ROOT, '_workspace', '0326', 'b9'));
 const BUDGET = 2500;
 const CEIL = 20000;
 const TEXT = '모임에 합류하기';
-const SEED = { 'lumi:selfBirth': '1993-05-21', 'lumi:selfName': '민수', 'lumi:ageConfirmed': '1', 'lumi:anonId': 'walk-anon-0001' };
+const SELF_BIRTH = '1993-05-21';
+const SEED = { 'lumi:selfBirth': SELF_BIRTH, 'lumi:selfName': '민수', 'lumi:ageConfirmed': '1', 'lumi:anonId': 'walk-anon-0001' };
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -51,7 +52,7 @@ function serve() {
       if (handled) return;
     }
     if (url.pathname === '/config.js' || url.pathname === '/public/config.js') {
-      res.writeHead(200, { 'content-type': MIME['.js'] }).end('window.LUMI_CONFIG = { apiBase: "", gaId: "" };\n');
+      res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' }).end('window.LUMI_CONFIG = { apiBase: "", gaId: "" };\n');
       return;
     }
     const file = normalize(join(ROOT, decodeURIComponent(url.pathname)));
@@ -78,7 +79,7 @@ async function once(browser, base, i) {
   const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 430, height: 932 } }));
   await fixClock(ctx);
   await ctx.addInitScript((seed) => { try { for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); } catch { /* 없음 */ } }, SEED);
-  const r = await ctx.request.post(`${base}/api/room.php?action=create`, { data: { kind: 'pair', birth: SEED['lumi:selfBirth'], nickname: '호스트', closeFriends: false } });
+  const r = await ctx.request.post(`${base}/api/room.php?action=create`, { data: { kind: 'pair', birth: SELF_BIRTH, nickname: '호스트', closeFriends: false } });
   const room = await r.json();
   if (!room || !room.roomId) { await ctx.close(); throw new Error(`INVALID: 목이 방을 안 만들었다 ${JSON.stringify(room)}`); }
   const page = await ctx.newPage();
