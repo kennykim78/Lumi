@@ -201,8 +201,9 @@
 
 ```sh
 npm run deploy                                   # ① 정본이 서버로 간다
-ssh -i ~/.ssh/cafe24_hevoca.pem wemeetshop@wemeetshop.mycafe24.com \
-  'rm ~/www/lumi/api/config.local.php'           # ② 임시 파일을 지운다
+ssh -i ~/.ssh/wemeetshop_key_20260930.pem wemeetshop@wemeetshop.mycafe24.com \
+  'mv ~/www/lumi/api/config.local.php ~/lumi_config/tmp-<날짜>.php'   # ② 임시 파일을 웹 밖으로 옮긴다
+# ↑ 0326 고침: 키 = 09-30 재발급(옛 cafe24_hevoca.pem 만료) · rm → mv(09-30 개정 · 되돌릴 수 있게 · ⛔웹 안 .bak 금지)
 sh tools/smoke.sh                                # ③ 3/3 초록 재확인
 ```
 
@@ -213,6 +214,8 @@ sh tools/smoke.sh                                # ③ 3/3 초록 재확인
 > ★★**개정(2026-09-30 · `0323 §4-2` · K-005)** — 실측: 서버 판 = `0485dc3`(07-21) · HEAD 와 다른 파일 **8** · 임시 파일 `~/www/lumi/api/config.local.php` **있음**(09-02) · 정본 `~/lumi_config/config.local.php`(07-14 · Vercel origin 이 들었는지 **안 봄**). ⇒ 세트는 **네 줄**: ① `npm run deploy` ② ②의 `rm` 대신 **`mv ~/www/lumi/api/config.local.php ~/lumi_config/tmp-0930.php`**(웹 밖으로 · 되돌릴 수 있게 · ⛔웹 안에 `.bak` 로 두지 마라 — DB 비밀번호가 내려받힌다) ③ `sql/migrate-opened_at.sql`(★`tools/deploy.sh:29` 는 `migrate.sql` **만** 올린다) ④ smoke 3/3 — CORS ✗ 면 ②를 되돌린다. 실행은 K4(`README §11-b` 끝 줄 · Kenny 직접 지시).
 
 > ★★★**개정(2026-09-30 · `0324` · K-005 ⓒ 「핀 먼저, 그다음 한꺼번에」)** — ① ★**「리포트 핀 patch」에 서버 쪽은 없다**: `0202`(09-07 15:5x 유료 해제) 뒤 v1 리포트는 `api/report.php` 호출 **0** · 레코드는 기기 `lumi:reports` 전용 ⇒ 핀 = **`web/` 만**(저장한 답을 그린다 · 옛 레코드 재계산 0 · 판별 = 답의 유무 — `ENGINE_VERSION` 은 O7 이후 범프 0 이라 도장이 판을 못 가른다) · `_workspace/0196/migrate-report-trace.sql` ①~③ 은 **과금 복귀 때까지 보류**. 09-07 00:55 줄을 그 뒤 15:5x 결정과 **대지 않고** 들고 있었다(감독) ② `migrate-opened_at` 은 **`sql/migrate.sql` 에 엮는다**(`AFTER` 없음 · `0324 §4`) → `npm run deploy` 가 칸 추가까지 ③ ⇒ **묶음 = 프론트 push(핀 포함) → `npm run deploy` → `mv` → smoke 3/3** · 되돌리기 R1 프론트 · R2 설정 · R3 서버 코드(`0485dc3` 워크트리 재배포 + 공유 글자 30 되돌림 짝) — 정본 `0324 §6` ④ 「7일」 글자는 **그대로**(HEAD 서버 판 = 7 · 이미 만든 행은 만들 때 기한 · 최장 배포일+30) ⑤ 실행 = **K-006**(체크 = `README §11-b` 배포 문안 체크리스트 첫 적용).
+
+> ★★★**개정(2026-09-30 · `0326`)** — ① ⛔**배포 중단**(Kenny 09-30 · edurun 이 Cafe24 작업 중 · 재개 신호 = Kenny) — 묶음 전체 보류 ② ★**`npm run deploy` 는 작업 트리를 싣는다**(`tools/deploy.sh:29-30`) ⇒ 재개 체크: 싣는 경로 작업 트리 변경 **0** · `sql/migrate.sql` 의 `opened_at` 문장 **커밋됨**(지금 미커밋 · K-008 답 뒤 한 커밋) · 코드 검사부는 `0326 §3-④` ③ ★**싣는 목록 ≠ `-- api cron sql`** — 스크립트는 `content`(0326 실측 26 · `legal.json` 포함 · 화면은 이 사본을 안 읽는다)도 싣고 `sql/migrate-opened_at.sql` 은 **안 싣는다** → 대상 수는 스크립트의 목록에서 뽑는다 ④ 키 = `~/.ssh/wemeetshop_key_20260930.pem`(09-30 재발급 · 위 예시 고침) · **R3 는 `0485dc3` 판 스크립트의 기본 키가 만료 키** → `LUMI_SSH_KEY=~/.ssh/wemeetshop_key_20260930.pem npm run deploy` ⑤ 리포트 핀 = 저장 시점 「첫 표시」·「한 번만」 교정이 같은 묶음(`0326 §3-①`) ⑥ 체크 ①~⑨ = `KENNY.md` K-006.
 
 ---
 
