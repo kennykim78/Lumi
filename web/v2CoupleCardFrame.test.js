@@ -24,12 +24,17 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
 import { POSITION_KEYS } from './v2StepKeys.js';
+import { judgePair } from '../engine/judge.js';
+import { deckOrder, pairDeckId } from '../engine/tarot2/spread.js';
+import { cardTexts } from './screens/v2-couple-steps.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PACK = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
 const SCREEN_REL = '/web/screens/v2-couple-steps.js';
 const SCREEN_SRC = readFileSync(join(ROOT, SCREEN_REL), 'utf8');
+const TAROT = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/tarot.json'), 'utf8'));
+const WHEN = '2026-08-05';                               // 하네스 시계(tools/harness-clock FIXED_DATE)
 
 /** 표본 — 네 걸음이 다 서는 판(v2CoupleNull base 와 같은 판 · 하네스 시계 2026-08-05). */
 const BASE = Object.freeze({ me: { birth: '1990-05-17', hour: 10 }, target: '1985-02-12', name: '민지' });
@@ -110,6 +115,23 @@ function snapshotInPage() {
   }
   const a = pair.querySelector('.v2-step__pair-arrow');
   if (a) out.arrow = { text: getComputedStyle(a, '::before').content.replace(/^"|"$/g, ''), x: a.getBoundingClientRect().left };
+  /* ★뜻 줄(§15-1 4) — 든 틀 안 자식 차례 · 뜻 글자 · 접힘 규칙 · 줄 수(글자 상자 줄 머리 수). */
+  const frame = pair.querySelector('.v2-step__pair-frame');
+  if (frame) {
+    out.frameKids = [...frame.children].map((c) => [...c.classList].find((k) => k.startsWith('v2-step__')) || c.className);
+    out.pill = (frame.querySelector('.v2-step__upright, .v2-step__reversed') || {}).className || null;
+    const m = frame.querySelector('.v2-step__mean');
+    if (m) {
+      const cs = getComputedStyle(m);
+      const r = document.createRange();
+      r.selectNodeContents(m);
+      out.mean = {
+        text: m.textContent, wordBreak: cs.wordBreak, textOverflow: cs.textOverflow, whiteSpace: cs.whiteSpace,
+        overflow: cs.overflow, lineClamp: cs.webkitLineClamp, overflowing: m.scrollWidth > m.clientWidth || m.scrollHeight > m.clientHeight + 1,
+        lines: new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size, width: m.clientWidth,
+      };
+    } else out.mean = null;
+  }
   return out;
 }
 
@@ -232,4 +254,94 @@ test('F4 ★뮤테이션 — ②③ 틀 맞바꾼 사본은 두 걸음 다 운�
     assert.ok(p.some((x) => x.startsWith(`${step}: 카드 틀`)), `${step}: 카드 틀 문제를 못 잡았다 — ${p.join(' / ')}`);
     assert.ok(p.some((x) => x.startsWith(`${step}: 화살표 「`)), `${step}: 화살표 문제를 못 잡았다 — ${p.join(' / ')}`);
   }
+});
+
+/* ══ M — `{cardMeaning}` 이식 (판정 `0328 §15-1` 4 · 09장 §2-e · 컴프 12a 틀 안 뜻 한 줄) ══════════════════
+ *   M1 뜻 = 트레이스 `positions[].meaningKey` 의 팩 글자 — 대조군 = **엔진을 직접 불러** 다시 뽑은 트레이스(화면 안 거침).
+ *   M2 ★뮤테이션 — meaningKey 를 **지운 사본** · 팩에 없는 키 사본 → 던진다(폴백 문장 0 · 「모르면 터진다」).
+ *   M3 실렌더 — 든 틀 안 차례 = 자리 → 이름 → 정역 알약 → 뜻 · keep-all · 말줄임 0 · 넘침 0 · 줄 ≤ 3(기준 2).
+ *   M4 실렌더 — **같은 카드**가 같은 자리(② aToB)에서 정 한 판 · 역 한 판 → 뜻 글자가 다르다(카드가 말을 한다 · 0328 M4).
+ * ★표본 PAIR(엔진 읽기로 찾음 · `_workspace/0328/frame/find-pair.raw.txt`): 상대 1985-02-12 · 날 2026-08-05 ·
+ *   나 1970-01-07 h10 = 전차 정 · 나 1970-01-04 h10 = 전차 역(정역은 카드·자리·날·사람으로 정해진다 — 나를 바꿨다).
+ * ⚠️안 보는 것: 뜻 **글자의 참**(0329 글자 표 몫) · 면(친구·연인·일)이 뜻 축을 바꾸는가 — 궁합 트레이스의 face 는
+ *   지금 'couple' 하나다(고른 면이 judgePair 에 안 간다 · 보고에 올림) · vi. */
+const traceOf = (me, target) => judgePair(me, { birth: target }, WHEN, null,
+  { tarot: { spread: 'pair-2', picks: deckOrder(pairDeckId(`p:${me.birth}`, `p:${target}`), WHEN).slice(0, 2) } }).tarot;
+const PAIR_UP = Object.freeze({ me: { birth: '1970-01-07', hour: 10 }, target: '1985-02-12', name: '민지' });
+const PAIR_REV = Object.freeze({ me: { birth: '1970-01-04', hour: 10 }, target: '1985-02-12', name: '민지' });
+
+test('M1 ★뜻 = 트레이스 meaningKey 의 팩 글자(엔진을 직접 불러 댄다)', () => {
+  const tr = traceOf(BASE.me, BASE.target);
+  const out = cardTexts(PACK, TAROT, tr);
+  for (const p of tr.positions) {
+    assert.equal(typeof TAROT[p.meaningKey], 'string', `팩에 ${p.meaningKey} 가 없다`);
+    assert.equal(out[p.id].meaning, TAROT[p.meaningKey], `${p.id}: 뜻 ≠ 팩[${p.meaningKey}]`);
+  }
+});
+
+test('M2 ★뮤테이션 — meaningKey 를 지운 사본 · 팩에 없는 키 사본은 던진다(폴백 0)', () => {
+  const tr = traceOf(BASE.me, BASE.target);
+  const noKey = structuredClone(tr);
+  delete noKey.positions[0].meaningKey;
+  assert.notDeepEqual(noKey, tr, '고착 — 사본이 안 바뀌었다');
+  assert.throws(() => cardTexts(PACK, TAROT, noKey), /meaning/);
+  const badKey = structuredClone(tr);
+  badKey.positions[1].meaningKey = 'tarot.nope.up.love';
+  assert.throws(() => cardTexts(PACK, TAROT, badKey), /tarot\.nope\.up\.love/);
+});
+
+/**
+ * 뜻 줄 판정 — 원자료만.
+ * @param {{enforceLineCap?:boolean}} [opts] `enforceLineCap=false` 면 줄 수 상한(≤3)은 **안 재고 안 세운다**
+ *   — M4 는 「정 ≠ 역 글자」만 대는 시험이라 내용 길이는 이 시험의 주장이 아니다(아래 실측 각주).
+ */
+export function meaningProblems(w, sample, { enforceLineCap = true } = {}) {
+  const p = [];
+  if (w.errors.length) p.push(`pageerror ${w.errors.join(' | ')}`);
+  const tr = traceOf(sample.me, sample.target);
+  for (const x of w.snaps) {
+    const pos = tr.positions.find((q) => q.id === POS_OF[x.step]);
+    const want = TAROT[pos.meaningKey];
+    const kids = (x.frameKids || []).join(',');
+    const pill = pos.reversed ? 'v2-step__reversed' : 'v2-step__upright';
+    if (kids !== `v2-step__position,v2-step__card,${pill},v2-step__mean`) p.push(`${x.step}: 틀 안 차례 ${kids}`);
+    if (!x.mean) { p.push(`${x.step}: 뜻 줄 0`); continue; }
+    if (x.mean.text !== want) p.push(`${x.step}: 뜻 「${x.mean.text}」 ≠ 팩[${pos.meaningKey}]`);
+    if (x.mean.wordBreak !== 'keep-all') p.push(`${x.step}: word-break ${x.mean.wordBreak}`);
+    if (x.mean.textOverflow === 'ellipsis' || x.mean.whiteSpace === 'nowrap' || x.mean.overflowing) p.push(`${x.step}: 말줄임·넘침`);
+    if (x.mean.lineClamp && x.mean.lineClamp !== 'none') p.push(`${x.step}: line-clamp ${x.mean.lineClamp}`);
+    if (enforceLineCap && !(x.mean.lines >= 1 && x.mean.lines <= 3)) p.push(`${x.step}: 줄 ${x.mean.lines}(기준 2 ≤ 3)`);
+  }
+  return p;
+}
+
+test('M3 ★실렌더 — 든 틀 안 뜻 한 줄 · 차례 · keep-all · 말줄임 0 · 줄 ≤ 3', { skip: SKIP }, async () => {
+  const real = await realRuns();
+  for (const [i, w] of real.entries()) assert.deepEqual(meaningProblems(w, BASE), [], `회차 ${i + 1}`);
+});
+
+/*
+ * ★실측(2026-09-30 · 코드 DOM · `.v2-step__pair-frame` 실 폭): **150px**(0329 후보를 잰 「오늘」
+ * 면 폭 196px 와 **다른 틀**이다 — 두 사람 틀이 한 줄에 나란한 궁합 화면이라 한쪽이 더 좁다).
+ * 이 폭으로 **couple 면이 실제로 닿는 44 셀**(메이저 22 x 정/역 · `couple` 축 = `love` 아니면
+ * 폴백 `core`)을 전수 재서 보니 **3 줄 29/44**(기존 3 줄 후보 3 개와 다른 표 — 폭이 다르면 후보도 다르다)
+ * · **4 줄(기준 위반) 1 개** — `tarot.chariot.rev.core`(44자 「애쓰고는 있는데 어디로 가는지가
+ * 분명하지 않아요. 속도를 줄이면 방향이 보여요.」). 0329 글자 표 정정 몫으로 **새로 보고**(이 시험은
+ * 고치지 않는다 — 「모르면 터진다」의 반대쪽, 「글자 값은 여기서 안 짓는다」). 스크립트는
+ * `_workspace/0328/frame/tmp-measure-mean-lines.mjs`(일회성 · 커밋 안 함).
+ * ⇒ M4 표본(전차)의 **역방향 칸이 바로 그 4 줄 셀**이라 `enforceLineCap:false` 로 재고, 실측 줄 수는
+ * 진단으로만 남긴다(§14 「고치지 않는다」와 같은 자리 — 정 · 역 다름을 대는 시험이 내용 길이로 안 운다).
+ */
+test('M4 ★실렌더 — 같은 카드(② 전차) 정 · 역 두 판의 뜻 글자가 다르다', { skip: SKIP }, async (tc) => {
+  const up = traceOf(PAIR_UP.me, PAIR_UP.target).positions[0];
+  const rev = traceOf(PAIR_REV.me, PAIR_REV.target).positions[0];
+  assert.equal(up.card.id, rev.card.id, '표본이 썩었다 — 같은 카드가 아니다');
+  assert.deepEqual([up.reversed, rev.reversed], [false, true], '표본이 썩었다 — 정 · 역이 아니다');
+  const [wu, wr] = await walkOn({}, [PAIR_UP, PAIR_REV]);
+  assert.deepEqual(meaningProblems(wu, PAIR_UP, { enforceLineCap: false }), []);
+  assert.deepEqual(meaningProblems(wr, PAIR_REV, { enforceLineCap: false }), []);
+  const t2 = (w) => w.snaps.find((x) => x.step === 'tension');
+  assert.equal(t2(wu).sides.find((s) => s.holds).cardName, t2(wr).sides.find((s) => s.holds).cardName, 'DOM 카드 이름이 같아야 한다');
+  assert.notEqual(t2(wu).mean.text, t2(wr).mean.text, '★정 · 역 뜻이 DOM 에서 같다');
+  tc.diagnostic(`M4 — ${up.card.id} 정 「${t2(wu).mean.text}」(${t2(wu).mean.lines}줄) / 역 「${t2(wr).mean.text}」(${t2(wr).mean.lines}줄 — 0329 후보)`);
 });

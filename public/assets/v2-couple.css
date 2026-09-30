@@ -131,6 +131,13 @@
   line-height: 1;
   color: var(--v2-compat-muted);
 }
+/* ★{cardMeaning} 한 줄(`0328 §15-1 4` · 12a 실값 판 = 13 · 1.5 · ink-secondary · 가운데 · keep-all) — 공용 뜻 줄
+   `.v2-step__deck .v2-step__mean`(폭 100% · keep-all)을 입고 크기·색만 12a 값. ⛔말줄임·줄 자르기 0(틀만 자란다). */
+.v2-step__pair-frame .v2-step__mean {
+  font-size: var(--v2-text-body-s-size);
+  line-height: var(--v2-text-body-s-line);
+  color: var(--v2-ink-secondary);
+}
 .v2-step__pair-arrow[data-dir="to-me"]::before { content: '\2190'; }
 .v2-step__pair-arrow[data-dir="to-them"]::before { content: '\2192'; }
 

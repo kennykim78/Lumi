@@ -199,7 +199,15 @@ export function cardTexts(stepPack, tarotPack, tarot) {
     const cardName = tarotPack[nameKey];
     if (typeof position !== 'string') throw new Error(`v2-couple-steps: pack key missing '${posKey}'`);
     if (typeof cardName !== 'string') throw new Error(`v2-couple-steps: pack key missing '${nameKey}'`);
-    out[p.id] = { position, cardName, reversed: !!p.reversed };
+    /* ★★{cardMeaning} — 그 자리 카드의 뜻 한 줄(판정 0328 §15-1 4 · 09장 §2-e · 컴프 12a 틀 안).
+       키는 **트레이스가 든다**(positions[].meaningKey · 정역 · 면 축 · 08장 §5) — ⛔화면이 키를 고르지 않는다.
+       ⛔키가 없거나 팩에 없으면 **던진다** — 비슷한 뜻·카드 이름으로 채우지 않는다(모르면 터진다). */
+    if (typeof p.meaningKey !== 'string' || !p.meaningKey) {
+      throw new Error(`v2-couple-steps: tarot position '${p.id}' has no meaningKey (09 §2-e cardMeaning)`);
+    }
+    const meaning = tarotPack[p.meaningKey];
+    if (typeof meaning !== 'string' || !meaning) throw new Error(`v2-couple-steps: pack key missing '${p.meaningKey}'`);
+    out[p.id] = { position, cardName, reversed: !!p.reversed, meaning };
   }
   return out;
 }
@@ -413,7 +421,7 @@ export const COUPLE_BACK_HASH = DOOR_HASH;
  *   화살표는 글자가 아니라 옷이 든다(data-dir · ⛔JS 에 기호 글자 0). 받는 틀 안 「받는 자리 · 카드 없음」은
  *   컴프 글자인데 i18n 키가 없어 **빈 틀만** 선다(0328 §7 새 글자 0 · 보고에 올림).
  * @param {'tension'|'flow'} step
- * @param {{position:string, cardName:string, reversed:boolean}} card
+ * @param {{position:string, cardName:string, reversed:boolean, meaning:string}} card
  * @param {{me:string, them:string}} labels
  */
 function cardPair(step, card, labels) {
@@ -435,6 +443,8 @@ function cardPair(step, card, labels) {
       /* 정역 둘 다 알약(12a · 오늘 면 T3 와 같은 글자 키 · 새 키 0). */
       if (card.reversed) frame.appendChild(line('v2-step__reversed', t('v2steps.reversed')));
       else frame.appendChild(line('v2-step__upright', t('tarot.upright')));
+      /* ★{cardMeaning} 한 줄 — 정역 알약 **아래** · 라벨 0(12a) · keep-all · 말줄임 0(오늘 면 뜻 줄과 같은 부품). */
+      frame.appendChild(line('t-caption v2-step__mean', card.meaning));
       col.appendChild(frame);
     } else {
       const empty = document.createElement('div');
