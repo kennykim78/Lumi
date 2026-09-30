@@ -161,7 +161,7 @@ import {
 } from './history.js';
 /* ⛔`reportClient` 를 **안 부른다**(지시 `0202` · 리포트 = 최종).
  *   모듈 자체는 남긴다 — 결제가 돌아올 때 되살릴 수 있어야 한다(발주 §1 「해제 ≠ 삭제」). */
-import { saveReport, latestReport, clearReports } from './reportsStore.js';
+import { saveReport, latestReport, clearReports, storedAnswers } from './reportsStore.js';
 import { clearRitual, getRitual, setRitual } from './ritualStore.js';
 import { drawDeck, drawLine } from './ritualDeck.js';
 import { mountRitualPick } from './screens/ritual-pick.js';
@@ -849,6 +849,24 @@ function weekdayLabel() {
  * 날짜 문자열은 **Intl 로케일 데이터**로 생성(하드코딩 0 · 불변 #2). 언어(콘텐츠 로케일)→BCP47 태그.
  * 국가(country)는 달력/규제 축이라 여기선 언어만 사용(분리 원칙). Intl 미지원/실패 → 요일 라벨 폴백. */
 const LOCALE_TAG = { ko: 'ko-KR', vi: 'vi-VN' };
+/**
+ * ★0324 "9월 30일"(ko) / "30 tháng 9"(vi) — 저장된 `YYYY-MM-DD` 의 월·일(요일 없이 · `fullDateLabel` 꼴).
+ * 리포트 재열람 아이브로 `{date}` 용. 빈값/형식 밖 → ''(크래시 0).
+ * @param {string|null} iso
+ * @returns {string}
+ */
+function monthDayLabel(iso) {
+  if (!iso) return '';
+  const d = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return '';
+  const lang = getLanguage();
+  try {
+    return new Intl.DateTimeFormat(LOCALE_TAG[lang] || lang, { month: 'long', day: 'numeric' }).format(d);
+  } catch {
+    return '';
+  }
+}
+
 /**
  * "6월 30일 수요일"(ko) / "Thứ Tư, 30 tháng 6"(vi) — month long · day numeric · weekday long.
  * @param {Date} [d=new Date()]
@@ -4699,17 +4717,28 @@ function reportCta(pairKey, pair, previewCtx, hooks) {
   });
   box.appendChild(back);
 
-  /* 본문 — 로컬 계산 → 바로 렌더. 실패해도 화면이 비지 않게 안내를 남긴다. */
+  /* 본문 — 로컬 계산 → 바로 렌더. 실패해도 화면이 비지 않게 안내를 남긴다.
+   * ★핀(15장 §0 v2 · ★0324 §3-②) — **열 때** 그 화면의 **답 전부**와 계산 날짜(`when`)를 남긴다.
+   *   재열람(`renderReportArchive`)은 이것만 그린다(엔진 호출 0). `claimToken`·`orderId` 는 없다.
+   *   ★쓰기 실패(가득 참·차단)는 **속성으로** 든다(`data-pin-unsaved` · `v2ReportPin` 과 같은 꼴 · ⛔새 글자 0). */
   (async () => {
     try {
-      const view = await reportResult(pair, undefined, previewCtx && previewCtx.eyebrow
+      const view = await reportResult(pair, previewCtx && previewCtx.eyebrow
         ? { eyebrow: previewCtx.eyebrow }
         : undefined);
       resultSlot.replaceChildren(view);
-      /* ★핀(15장 §0 v2) — **열 때마다** 그 시점 판을 남긴다. `claimToken`·`orderId` 는 없다.
-       *   ⚠️재렌더(`renderStoredTrace`)는 09/13 뒤다 — 이 회차는 **저장까지**(저장 없이 배포 없음). */
+      // ★핀(0324 §3-②) — 답 전부 + when 저장 · 실패는 속성으로(⛔새 글자 0).
       if (pairKey) {
-        saveReport({ pairKey, pair: pairRecordOf(pair), meta: view.__reportMeta });
+        const pin = view.__reportPin;
+        const kept = saveReport({
+          pairKey,
+          pair: pairRecordOf(pair),
+          meta: view.__reportMeta,
+          answers: pin ? pin.answers : null,
+          when: pin ? pin.when : null,
+        });
+        view.setAttribute('data-pin', 'fresh');
+        if (!kept.saved) view.setAttribute('data-pin-unsaved', kept.reason || '1');
         observeReportRead(view, pairKey);
         instrumentReportView(view, { pair_key: pairKey });
       }
@@ -4723,26 +4752,50 @@ function reportCta(pairKey, pair, previewCtx, hooks) {
 }
 
 /**
- * 결제 완료 실본문. 궁합의 두 Person·ctx 재사용(원시 생년 재전송 금지) →
- * loadReportPack(로케일) → generateReport(a, b, ctx, {report: pack}) →
- * 각 섹션 text 조사 해소(applyLocaleText) → ReportView. 팩/입력 부재 시 graceful 안내.
- * @param {{a: object, b: object, ctx: string}} [pair]
- * @param {object|null} [metaOverride] O7 버전 스탬프(재열람 = 생성 당시 meta · null = 구레코드)
- * @param {{eyebrow?:string, archiveMode?:boolean}} [opts] 표시 전용 오버라이드. eyebrow = TL;DR 아이브로 교체
- *   archiveMode = 재열람(#/report) — 5그룹 전면 펼침(컴프 6h). 최초 열람은 미전달 → 현행 접힘.
- *   (아카이브 = `report.review.eyebrow` "이번 주 리포트 다시 보기 · {상대}님" · 1e 구매 직후 = "이번 주 코치 …".
- *    컴프 6h 원문 그대로 — CTA(`report.review.cta`)와 문구가 겹치지만 컴프가 정본이다.)
+ * 리포트 **첫 열람** 본문. 궁합의 두 Person·ctx 재사용(원시 생년 재전송 금지) →
+ * loadReportPack(로케일) → 「답」 계산(`computeReportAnswers`) → 「옷」 입혀 그리기(`renderReportAnswers`).
+ * 팩/입력 부재 시 graceful 안내.
+ *
+ * ★0324 핀 — 이 함수는 **처음 열 때만** 부른다. 재열람(`#/report`)은 저장된 답으로 `renderReportAnswers` 만 부른다
+ *   (엔진·결정론 픽 호출 0). 시계는 **여기서 한 번**(`when`) 읽고 예보의 기준일로 같이 쓴다.
+ *   `view.__reportPin = {answers, when}` 을 caller(`reportCta`)가 `saveReport` 에 싣는다. 답은 **그리기 전에**
+ *   JSON 사본을 떠 둔다(그리는 쪽이 객체를 건드려도 저장본은 계산 그대로).
+ * @param {{a: object, b: object, ctx: string, situation?: string}} [pair]
+ * @param {{eyebrow?:string}} [opts] 표시 전용 오버라이드. eyebrow = TL;DR 아이브로 교체(친구 진입 변형).
  *   미전달 시 기존 코치 아이브로 그대로(회귀 0) · 본문 15섹션·점수·시드 무관(표시 라벨 1개).
  * @returns {Promise<HTMLElement>}
  */
-async function reportResult(pair, metaOverride, opts) {
+async function reportResult(pair, opts) {
   const language = getLanguage();
   // pack.report 풀 로드(404/빈 → null → 엔진 sections:[] → ReportView empty 안내).
   const pack = await loadReportPack(language);
   // O7 결과 버전 스탬프(경량·web 가산 — 엔진 generateReport 출력은 미변경/freeze).
-  //   metaOverride === undefined → 신규 생성(현재 버전 스탬프) · 객체 → 재열람(생성 당시 버전) ·
-  //   null → 재열람인데 저장 meta 없음(구레코드) → 스탬프 생략(graceful).
-  const meta = metaOverride === undefined ? currentReportMeta(language) : metaOverride;
+  const meta = currentReportMeta(language);
+  // ★0324 — 답을 계산한 날짜: **한 번의 시계 읽기**(예보 7점의 기준일과 같다).
+  const when = todayStr();
+  const answers = computeReportAnswers(pair, pack, when);
+  const pinned = pair && pair.a && pair.b ? { answers: JSON.parse(JSON.stringify(answers)), when } : null;
+  const view = renderReportAnswers(answers, pair, meta, opts, language);
+  // 신규 생성 caller(reportCta)가 saveReport 에 meta·답·when 을 그대로 실어 저장 → 재열람은 이것만 그린다.
+  view.__reportMeta = meta || null;
+  view.__reportPin = pinned;
+  return view;
+}
+
+/**
+ * ★0324 「답」 — 이 화면이 **엔진 호출·결정론 픽**으로 얻는 값 전부(재열람 때 다시 만들지 않는 것).
+ *   ① `report`   = `generateReport` 출력 통째(점수·밴드·15섹션·reasons·header·hero·phases·dialog·forecast·
+ *                  hourHabit·numPair·facts·breakdown·lens·element …)
+ *   ② `forecastPoints` = `forecastPointsFor` 7점(`generatePairwise` × 7 · 기준일 = `when`)
+ *   ③ `weekAction` = `pickSeededLine`(`hashSeed('reportaction:…')`) 주간 행동 한 줄
+ *   (+ 저장 레코드의 `when` = 계산 날짜)
+ * ⛔`t()` 라벨·조사 해소·슬롯 라벨(「옷」)은 여기 없다 — `renderReportAnswers` 가 그릴 때 입힌다(얼리지 않는다).
+ * @param {{a: object, b: object, ctx: string, situation?: string}} [pair]
+ * @param {object|null} pack report 팩
+ * @param {string} when 'YYYY-MM-DD'
+ * @returns {{report: object, forecastPoints: Array<{value:number}>, weekAction: string}}
+ */
+function computeReportAnswers(pair, pack, when) {
   const a = pair && pair.a;
   const b = pair && pair.b;
   // 입력 부재(비정상 진입) → 빈 리포트로 graceful(크래시 0).
@@ -4753,6 +4806,39 @@ async function reportResult(pair, metaOverride, opts) {
     a && b
       ? generateReport(a, b, pair.ctx, { report: pack }, undefined, situation)
       : { score: 0, band: 'mid', sections: [] };
+  // W3-2 forecast 스파크라인 포인트 — 다가오는 7일 궁합 점수(결정론·엔진 순수 · 기준일 = when).
+  const forecastPoints = a && b ? forecastPointsFor(a, b, when) : [];
+  // 6h/1e "이번 주 행동" 콜아웃 문구 — 짧은 명령문 셀(report.weekAction).
+  //   ★ 왜 별도 풀인가: 예전엔 forecast.week(4문장 예보 문단)를 그대로 넣어 (1) 콜아웃이 문단이 되고
+  //     (2) 아래 "이번 주 예보" 섹션과 글자 그대로 중복되고 (3) [복사]가 그 문단을 통째로 복사했다.
+  //     컴프 6h 는 짧은 행동 라벨("먼저 안부 묻기")이다.
+  //   ★ 엔진 무접촉: generateReport 출력에 필드를 더하지 않는다(15섹션 freeze). 표시 계층에서
+  //     팩을 읽어 결정론 픽(격리 salt `reportaction:` · 기존 시드 스트림과 무충돌 · rand 미소비).
+  const weekActionPool = (a && b && pack && pack.weekAction && pack.weekAction[report.band]) || [];
+  const weekAction = weekActionPool.length
+    ? pickSeededLine(
+        weekActionPool,
+        hashSeed(`reportaction:${[a.id, b.id].sort().join('|')}:${pair.ctx}`)
+      )
+    : '';
+  return { report, forecastPoints, weekAction };
+}
+
+/**
+ * ★0324 「옷」을 입혀 그린다 — 저장된(또는 방금 계산한) 답만 읽는다. ⛔엔진·결정론 픽 호출 0.
+ * 「옷」(얼리지 않는 것): `t()` 라벨 전부 · 조사 해소(`applyLocaleText`) · 슬롯 라벨(`resolveSlots` + `t`) ·
+ *   밴드/등급/섹션/차트/렌즈/오행관계 라벨 · 마스코트 kind · 상대 표시명(저장 pair 의 닉네임).
+ * @param {{report: object, forecastPoints: Array<{value:number}>, weekAction: string}} answers
+ * @param {{b?: {nickname?: string}, situation?: string}|null} pair 표시명·상황만 읽는다(원시 pair 레코드여도 된다)
+ * @param {object|null} meta O7 버전 스탬프(재열람 = 생성 당시 meta · null = 없음)
+ * @param {{eyebrow?:string, archiveMode?:boolean}} [opts] eyebrow = TL;DR 아이브로 교체 · archiveMode = 재열람(5그룹 펼침 · 컴프 6h)
+ * @param {string} language 콘텐츠 로케일
+ * @returns {HTMLElement}
+ */
+function renderReportAnswers(answers, pair, meta, opts, language) {
+  const report = answers.report;
+  const b = pair && pair.b;
+  const situation = pair && pair.situation;
 
   // ★ 조사 해소: 엔진 섹션 text(조사쌍 마커 포함)를 화면 직전 로케일 처리(엔진/콘텐츠 불변).
   //   레거시 4섹션·reasons 는 슬롯 미포함(동결 풀) → 기존 처리(applyLocaleText) 유지.
@@ -4808,26 +4894,15 @@ async function reportResult(pair, metaOverride, opts) {
 
   // W3-2 오행 관계 다이어그램 라벨(facts 있을 때만) — 노드=원소명·화살표=관계 라벨(t 주입).
   const elementLabels = reportElementLabels(report);
-  // W3-2 forecast 스파크라인 포인트 — 다가오는 7일 궁합 점수 재계산(무저장·결정론·엔진 순수).
-  const forecastPoints = a && b ? forecastPointsFor(a, b) : [];
+  // W3-2 forecast 스파크라인 포인트 — 답(첫 열람 때 계산 · 재열람은 저장본).
+  const forecastPoints = Array.isArray(answers.forecastPoints) ? answers.forecastPoints : [];
 
   // 콤프 1e eyebrow/캡션 상대 표시명 — 온디바이스 자기 데이터(닉네임)만 화면 표시(서버/GA4 미유입).
   //   부재(비정상 진입) → 익명 라벨 폴백. PII: 표시명은 소유자에게만 노출(People 목록 규약과 동일).
   const reportTargetName = (b && b.nickname) || t('people.anonymous');
 
-  // 6h/1e "이번 주 행동" 콜아웃 문구 — 짧은 명령문 셀(report.weekAction).
-  //   ★ 왜 별도 풀인가: 예전엔 forecast.week(4문장 예보 문단)를 그대로 넣어 (1) 콜아웃이 문단이 되고
-  //     (2) 아래 "이번 주 예보" 섹션과 글자 그대로 중복되고 (3) [복사]가 그 문단을 통째로 복사했다.
-  //     컴프 6h 는 짧은 행동 라벨("먼저 안부 묻기")이다.
-  //   ★ 엔진 무접촉: generateReport 출력에 필드를 더하지 않는다(15섹션 freeze). 표시 계층에서
-  //     팩을 읽어 결정론 픽(격리 salt `reportaction:` · 기존 시드 스트림과 무충돌 · rand 미소비).
-  const weekActionPool = (a && b && pack && pack.weekAction && pack.weekAction[report.band]) || [];
-  const weekActionText = weekActionPool.length
-    ? pickSeededLine(
-        weekActionPool,
-        hashSeed(`reportaction:${[a.id, b.id].sort().join('|')}:${pair.ctx}`)
-      )
-    : '';
+  // 6h/1e "이번 주 행동" 콜아웃 문구 — 답(`computeReportAnswers` ③).
+  const weekActionText = answers.weekAction || '';
 
   const view = ReportView({
     report: displayReport,
@@ -4894,8 +4969,6 @@ async function reportResult(pair, metaOverride, opts) {
     // O7 아카이브 하단 각주(작게) — 생성 당시 엔진/팩 버전. meta 부재(구레코드 재열람) → '' → 미표시.
     versionStamp: reportVersionStamp(meta),
   });
-  // 신규 생성 caller(구매 완료)가 saveReport 에 meta 를 그대로 실어 저장 → 재열람 시 재현.
-  view.__reportMeta = meta || null;
   return view;
 }
 
@@ -4939,34 +5012,29 @@ function pairRecordOf(pair) {
 }
 
 /**
- * W3-4 저장 pair 레코드 → 재계산용 pair(Person 재구성). 필드 부재(구 레코드) → null(graceful).
- * @param {{a:object,b:object,ctx:string,situation?:string}} rawPair
- * @returns {{a:object,b:object,ctx:string,situation?:string}|null}
+ * W3-4 저장 pair 레코드가 **짝을 갖췄나**(두 사람 생일까지). 필드 부재(구 레코드) → false.
+ * ★0324: 예전 `rebuildReportPair`(Person 재구성 → 재계산) 자리 — 재열람이 재계산을 안 하므로 **판별만** 남았다.
+ * @param {{a:object,b:object}|null} rawPair
+ * @returns {boolean}
  */
-function rebuildReportPair(rawPair) {
-  if (!rawPair || !rawPair.a || !rawPair.b || !rawPair.a.birth || !rawPair.b.birth) return null;
-  return {
-    a: personFromRaw(rawPair.a),
-    b: personFromRaw(rawPair.b),
-    ctx: rawPair.ctx,
-    situation: rawPair.situation,
-  };
+function isCompleteReportPair(rawPair) {
+  return !!(rawPair && rawPair.a && rawPair.b && rawPair.a.birth && rawPair.b.birth);
 }
 
 /**
  * REQ-4 아카이브 공유 — 구매 리포트 요약을 9:16 카드 이미지로 공유(saveShareCardImage 재사용·신규 렌더러 0).
  * ★ 프라이버시: 카드에 실리는 값 = 표시명(나=t('me') 고정·상대=닉네임) · 점수 · 등급 · 상황 공간색 뿐.
  *   리포트 본문 15섹션·생일·생시·성별·pairKey·claimToken·원시 id 는 한 글자도 진입하지 않는다.
- *   점수 = generatePairwise(situation 제외) — 리포트 본문 점수와 동일(freeze·본문과 일치).
- * @param {{a:object,b:object,ctx:string,situation?:string}} rawPair 저장된 최소 pair 레코드
+ *   ★0324: 점수 = **저장된 답**의 `report.score`(첫 열람 때 본 점수) — ⛔`generatePairwise` 재호출 0.
+ * @param {object} rec 저장 레코드(`answers` 가 있어야 한다 · 없으면 아무것도 안 한다)
  */
-async function shareReportSummaryCard(rawPair) {
-  const pair = rebuildReportPair(rawPair);
-  if (!pair) return;
+async function shareReportSummaryCard(rec) {
+  const answers = storedAnswers(rec);
+  if (!answers) return;
+  const rawPair = rec.pair || {};
   // 공유카드 공간색·제목은 bond/date 만 지원(2인 관계 리포트=친목/소개팅) — 그 외는 bond 로 폴백.
-  const situation = pair.situation === 'date' ? 'date' : 'bond';
-  const pw = generatePairwise(pair.a, pair.b, pair.ctx); // situation 제외 → 리포트 본문 점수와 일치
-  const score = pw.score;
+  const situation = rawPair.situation === 'date' ? 'date' : 'bond';
+  const score = answers.report.score;
   const partnerName = (rawPair.b && rawPair.b.nickname) || '';
   const { pairLabel } = shareNamesFor(situation, partnerName);
   await saveShareCardImage({
@@ -5011,24 +5079,30 @@ function reportReviewSection() {
  *
  * 구성 = **껍데기(컴프 6h 셸: ‹ · "구매한 리포트" · 공유) + 본문(기존 ReportView 15섹션 5그룹)**.
  *   본문 슬롯을 모듈이 소유하면 15섹션 → 5문단 후퇴라, 셸만 모듈에서 취하고 본문은
- *   `reportResult()`(→ ReportView)를 그대로 재사용한다(freeze 계약 무접촉).
- * ★ 결정론: 재열람은 저장 pair 로컬 재계산 + 생성 당시 meta(O7) — 시드·캐시키 무접촉.
+ *   `renderReportAnswers()`(→ ReportView)를 그대로 재사용한다(freeze 계약 무접촉).
+ * ★★0324 핀: 재열람은 **저장된 답만 그린다** — ⛔`generateReport`·`generatePairwise`·`forecastPointsFor`·
+ *   `pickSeededLine` 호출 0. 옛 레코드(답 없음 · 판별 = 답의 유무)는 **아무 값도 새로 만들지 않고**
+ *   `report.archive.notKept` 한 줄 + 홈 링크(⛔`report_reopen` 안 쏜다 — 본문이 없다).
  * ★ 프라이버시: claimToken·pairKey 는 URL·DOM 에 유입하지 않는다(계측 파라미터 해시만).
- * ★ 막다른 길 금지: 구매 이력 없음/구레코드(재계산 불가) → 안내 + 홈 링크 폴백.
+ * ★ 막다른 길 금지: 이력 없음/짝 없음/보관 안 됨 → 안내 + 홈 링크 폴백.
  * @returns {HTMLElement}
  */
 function renderReportArchive() {
   const wrap = el('section', 'stack');
   const latest = latestReport();
-  const pair = latest ? rebuildReportPair(latest.pair) : null;
+  const answers = storedAnswers(latest);
 
-  // 이력 없음(미구매·기기 변경·저장소 초기화) 또는 재계산 불가(구레코드) → 폴백 화면.
-  if (!latest || !pair) {
+  // 이력 없음 · 짝 없음 · 답 없음(옛 레코드) → 폴백 화면(재계산 0).
+  if (!latest || !answers) {
     wrap.appendChild(screenHeader(t('report.review.title')));
-    // 정적 키(계약 검증 가능 · 동적 t() 회피): 이력 없음 vs 구레코드(재계산 불가)를 분기.
-    const note = latest ? t('report.archive.stale') : t('report.archive.empty');
-    wrap.appendChild(el('p', 't-body-relaxed t-muted', note));
-    wrap.appendChild(el('p', 't-caption t-faint', t('report.archive.emptyHint')));
+    // 정적 키(계약 검증 가능 · 동적 t() 회피): 이력 없음 / 짝 레코드 없음 / 보관 안 됨(답 없음).
+    if (latest && isCompleteReportPair(latest.pair)) {
+      wrap.appendChild(el('p', 't-body-relaxed t-muted', t('report.archive.notKept')));
+    } else {
+      const note = latest ? t('report.archive.stale') : t('report.archive.empty');
+      wrap.appendChild(el('p', 't-body-relaxed t-muted', note));
+      wrap.appendChild(el('p', 't-caption t-faint', t('report.archive.emptyHint')));
+    }
     const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
     home.setAttribute('href', '#/');
     wrap.appendChild(home);
@@ -5046,7 +5120,8 @@ function renderReportArchive() {
         location.hash = '#/';
       },
       // REQ-4 공유 = 9:16 요약 카드(표시명·점수·등급·공간색만 · 본문·PII·토큰 미유입).
-      onShare: () => shareReportSummaryCard(latest.pair),
+      // ★0324: 점수 = 저장된 답(재호출 0).
+      onShare: () => shareReportSummaryCard(latest),
     }
   );
   if (!bodySlot) return wrap;
@@ -5056,13 +5131,19 @@ function renderReportArchive() {
   //   마운트에 두면 홈 링크 탭·직접 진입·딥링크·앞/뒤로가기가 모두 1:1 로 잡히고,
   //   종속 이벤트(scroll_depth·section_expand)가 항상 이 뒤에 오는 순서 불변이 복원된다.
   track('report_reopen', {});
-  // O7 재열람 = 생성 당시 버전 표시(현재 버전 재계산 아님). 저장 meta 없으면(구레코드) null →
-  //   reportResult 가 스탬프 생략(graceful).
-  // 컴프 6h 아카이브 아이브로("이번 주 리포트 다시 보기 · {상대}님") — 표시 라벨 1개만 교체.
+  // O7 재열람 = 생성 당시 버전 표시(현재 버전 재계산 아님). 저장 meta 없으면 null → 스탬프 생략(graceful).
+  // ★0324 아이브로 = 「{date}에 연 리포트 · {상대}님」 — 핀 뒤 재열람은 **그날의 답**이다(「이번 주」는 다음 주에 거짓).
+  //   {date} = 저장한 `when` 의 월·일(요일 없이 · `fullDateLabel` 꼴).
+  const rawPair = latest.pair || {};
   const archiveEyebrow = t('report.review.eyebrow', {
-    target: (pair.b && pair.b.nickname) || t('people.anonymous'),
+    date: monthDayLabel(latest.when),
+    target: (rawPair.b && rawPair.b.nickname) || t('people.anonymous'),
   });
-  reportResult(pair, latest.meta || null, { eyebrow: archiveEyebrow, archiveMode: true }).then((view) => {
+  // 라우트 마운트 뒤에 붙인다(예전 비동기 렌더와 같은 순서 — 계측 정리 체인이 라우트에 걸린다).
+  Promise.resolve().then(() => {
+    const view = renderReportAnswers(answers, rawPair, latest.meta || null,
+      { eyebrow: archiveEyebrow, archiveMode: true }, getLanguage());
+    view.setAttribute('data-pin', 'stored');
     bodySlot.replaceChildren(view);
     // 로드 중 라우트를 떠났으면 계측 배선 생략(스크롤 리스너 누수 0).
     if (!host.isConnected) return;
@@ -5103,13 +5184,15 @@ const REPORT_ELEMENT_REL_KEY = {
 /**
  * W3-2 forecast 스파크라인 포인트 — 다가오는 7일 각 날짜를 ctx 로 generatePairwise 재계산(무저장).
  * ★ 순수 재계산(엔진 소비만·저장 0·상황 미전달 = date 기반 추이). score 결정론 → 같은 페어·주간 동일.
+ * ★0324: 기준일은 인자(`when` · 첫 열람의 한 번의 시계 읽기) — 재열람은 이 함수를 부르지 않고 저장 7점을 쓴다.
  * @param {object} a self Person
  * @param {object} b partner Person
- * @returns {Array<{value:number}>} 7포인트(오늘→+6일)
+ * @param {string} [when] 기준일 'YYYY-MM-DD'(부재 → 오늘)
+ * @returns {Array<{value:number}>} 7포인트(기준일→+6일)
  */
-function forecastPointsFor(a, b) {
+function forecastPointsFor(a, b, when) {
   const enginePack = { chemistry: [] };
-  const base = new Date(`${todayStr()}T00:00:00`);
+  const base = new Date(`${when || todayStr()}T00:00:00`);
   const pts = [];
   for (let i = 0; i < 7; i++) {
     const d = new Date(base.getTime() + i * 86400000);
