@@ -37,7 +37,7 @@ ALTER TABLE saved_people
 --   이후 **컬럼 추가 시엔 위와 같이 `ADD COLUMN IF NOT EXISTS` 규칙을 반드시 따를 것**
 --   (CREATE 재실행은 no-op).
 --   ★ 프라이버시: 표시 4필드(name_a·name_b·score·tier)만 — birth/성별/실명/원시 id/리포트 본문/
---     축별 상세 점수/room_id 컬럼 없음. TTL 30일(무기한 보관 금지 · share.php lazy DELETE + cron).
+--     축별 상세 점수/room_id 컬럼 없음. TTL 7일(무기한 보관 금지 · share.php lazy DELETE + cron).
 CREATE TABLE IF NOT EXISTS lumi_shares (
   id          VARCHAR(32)       NOT NULL,
   code        VARCHAR(12)       NOT NULL,
@@ -51,3 +51,8 @@ CREATE TABLE IF NOT EXISTS lumi_shares (
   UNIQUE KEY uniq_share_code (code),
   KEY idx_share_expires (expires_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 0324: rooms.opened_at — 호스트가 보드를 연 시각(게스트 자동 따라가기 · web/join.js room.openedAt).
+--   NULL = 아직 안 열림 · 기존 행 NULL(회귀 0) · 칸 추가만 · AFTER 없음(프로덕 칸 순서 미측정).
+ALTER TABLE rooms
+  ADD COLUMN IF NOT EXISTS opened_at DATETIME DEFAULT NULL;

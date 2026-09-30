@@ -346,9 +346,6 @@ test('G9 ★★소멸 조건 — 예외가 제 회차를 넘겨 살면 감독이
  * 주석이 말하는 수(`saysPattern`) ↔ 코드가 쓰는 수(`codeFile`/`codePattern`).
  */
 export const LOCKED_CONTRADICTIONS = Object.freeze([
-  { file: 'sql/migrate.sql', saysPattern: /TTL (\d+)일/,
-    codeFile: 'api/share.php', codePattern: /const SHARE_TTL_DAYS = (\d+);/,
-    what: '공유 링크 TTL' },
   { file: 'sql/schema.sql', saysPattern: /expires_at: (\d+)일 TTL/,
     codeFile: 'api/share.php', codePattern: /const SHARE_TTL_DAYS = (\d+);/,
     what: '공유 링크 TTL(컬럼 설명)' },
