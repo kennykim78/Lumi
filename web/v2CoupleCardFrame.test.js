@@ -93,6 +93,43 @@ function serve(overrides = {}) {
   });
 }
 
+/**
+ * ★글꼴 적재 대기 + 단언(판정 `0330 §2-7`·§3-3 · `0328 §15` r1 교훈 「글꼴 적재 확인 없음」).
+ * 실측(`_workspace/0330/fonts/probe-before-*.txt`): woff2 를 막거나 1.5초 늦추면 이 시험의 원자료가
+ * 뜻 폭 150→153 · x 232→234.7 · 134→135.4 로 바뀐다 = `0330` 전수에서 흔들린 값 그대로(폴백 글꼴로 잰 값).
+ * 그래서 재기 전에 ① 레이아웃을 한 번 강제해 보이는 글자의 글꼴 적재를 걸고 ② `document.fonts.ready` 를 기다리고
+ * ③ 잴 글자마다 계산된 글꼴(굵기·크기)과 **그 글자**로 `document.fonts.check` 를 단언한다.
+ * ⚠️`check` 는 공허하게 참일 수 있다 — 실측(`probe-after-abort.txt`): woff2 를 막아 면이 전부 `error` 여도
+ * `check` 는 7/7 참이었다(「적재 안 됨」 0). 그래서 굵기가 같은 `Noto Sans KR` 면이 실제로 `loaded` 인지도
+ * 따로 센다(그 실측에서 7/7 이 이쪽으로 잡혔다). 하나라도 어긋나면 문제 목록을 돌려주고 밖에서 **던진다**(폴백 0).
+ * ⛔고정 타임아웃을 늘려서 끄지 않는다.
+ */
+async function fontsInPage() {
+  const FAMILY = 'Noto Sans KR';
+  const step = [...document.querySelectorAll('[data-couple-step]')].find((e) => !!e.offsetParent);
+  if (!step) return { family: FAMILY, checked: 0, problems: [] };
+  document.body.getBoundingClientRect();                  // 레이아웃 강제 → 보이는 글자의 글꼴 적재가 걸린다
+  await document.fonts.ready;
+  const loaded = [...document.fonts].filter((f) => f.family.replace(/["']/g, '') === FAMILY && f.status === 'loaded');
+  const problems = [];
+  let checked = 0;
+  const probe = (el, text) => {
+    if (!text || !text.trim()) return;
+    const cs = getComputedStyle(el);
+    const first = cs.fontFamily.split(',')[0].trim().replace(/["']/g, '');
+    if (first !== FAMILY) { problems.push(`글꼴 ${first} ≠ ${FAMILY} 「${text}」`); return; }
+    const spec = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} "${FAMILY}"`;
+    checked += 1;
+    if (!document.fonts.check(spec, text)) problems.push(`적재 안 됨 ${spec} 「${text}」`);
+    if (!loaded.some((f) => String(f.weight) === String(cs.fontWeight))) problems.push(`loaded 면 0 — ${spec}`);
+  };
+  const sel = '.v2-step__position, .v2-step__pair-label, .v2-step__card, .v2-step__upright, .v2-step__reversed, .v2-step__mean';
+  for (const el of step.querySelectorAll(sel)) probe(el, el.textContent);
+  const a = step.querySelector('.v2-step__pair-arrow');
+  if (a) probe(a, getComputedStyle(a, '::before').content.replace(/^"|"$/g, ''));
+  return { family: FAMILY, checked, loadedFaces: loaded.length, problems };
+}
+
 /** 보이는 걸음 하나의 카드 틀 원자료(화면이 무엇을 그렸나 — 판정은 밖에서). */
 function snapshotInPage() {
   const step = [...document.querySelectorAll('[data-couple-step]')].find((e) => !!e.offsetParent);
@@ -163,7 +200,11 @@ async function walk(browser, base, s) {
     await page.waitForTimeout(300);
     const snaps = [];
     for (let i = 0; i < 4; i += 1) {
-      snaps.push(await page.evaluate(snapshotInPage));
+      const fonts = await page.evaluate(fontsInPage);
+      if (fonts.problems.length) throw new Error(`글꼴 적재 실패(재기 전) — ${fonts.problems.join(' / ')}`);
+      const snap = await page.evaluate(snapshotInPage);
+      /* 적재 여부를 원자료에 같이 찍는다(3 회 비교에 들어간다). */
+      snaps.push(snap && { ...snap, fonts: { family: fonts.family, checked: fonts.checked, loadedFaces: fonts.loadedFaces } });
       const next = page.locator('.v2-step:not([hidden]) .v2-step__next');
       if (!(await next.count())) break;
       await next.first().click();
@@ -239,8 +280,10 @@ async function walkOn(overrides, samples) {
 let runs = null;
 const realRuns = () => (runs ||= walkOn({}, [BASE, BASE, BASE]));
 
-test('F1~F3 ★★실렌더 × 3 — 왼쪽 나 · 오른쪽 상대 · ② 상대 틀 ← · ③ 나 틀 → · 받는 틀 빈 칸 · pageerror 0', { skip: SKIP }, async () => {
+test('F1~F3 ★★실렌더 × 3 — 왼쪽 나 · 오른쪽 상대 · ② 상대 틀 ← · ③ 나 틀 → · 받는 틀 빈 칸 · pageerror 0', { skip: SKIP }, async (tc) => {
   const real = await realRuns();
+  /* ★원자료를 판정 전에 찍는다(0330 §3-3 · 요약 줄이 아니라 원자료 전체) — 흔들리면 어느 필드인지 보인다. */
+  for (const [i, w] of real.entries()) tc.diagnostic(`RAW 회차 ${i + 1} ${JSON.stringify(w.snaps)}`);
   for (const [i, w] of real.entries()) assert.deepEqual(frameProblems(w, BASE.name), [], `회차 ${i + 1}`);
   /* 원자료 3 회 동일(요약이 아니라 원자료 전체). */
   assert.deepEqual(real[1].snaps, real[0].snaps, '회차 2 원자료 ≠ 회차 1');
