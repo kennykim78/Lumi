@@ -161,7 +161,7 @@ import {
 } from './history.js';
 /* ⛔`reportClient` 를 **안 부른다**(지시 `0202` · 리포트 = 최종).
  *   모듈 자체는 남긴다 — 결제가 돌아올 때 되살릴 수 있어야 한다(발주 §1 「해제 ≠ 삭제」). */
-import { saveReport, latestReport, clearReports, storedAnswers } from './reportsStore.js';
+import { pinReportOnce, latestReport, clearReports, storedAnswers } from './reportsStore.js';
 import { clearRitual, getRitual, setRitual } from './ritualStore.js';
 import { drawDeck, drawLine } from './ritualDeck.js';
 import { mountRitualPick } from './screens/ritual-pick.js';
@@ -606,6 +606,8 @@ function reportPreviewSwap(resultSlot, ctaBox) {
       n.hidden = true;
     });
     ctaBox.hidden = false;
+    // ★0326 §3-① 표시 신호 — 리포트 본문이 처음 보이는 자리(핀은 여기서 한 번 · 계산 전이면 계산 끝에).
+    if (typeof ctaBox.__reportShown === 'function') ctaBox.__reportShown();
     scrollToTop();
   };
   const exit = ({ keepBox = false } = {}) => {
@@ -4687,7 +4689,7 @@ function friendPreviewCtx(partnerName) {
  *
  * ── 남은 것 ────────────────────────────────────────────────────────────
  *   · **뷰 스왑**(`hooks.onPreviewBack`) — 결과 ↔ 리포트 전면 교체와 되돌아가기는 결제와 무관한 UX 다.
- *   · **핀 저장**(15장 §0 v2) — 열 때마다 `saveReport` 로 그 시점 판을 남긴다.
+ *   · **핀 저장**(15장 §0 v2 · 0326 §3-①) — 본문이 **처음 보일 때 한 번** `pinReportOnce`(답 있는 같은 키는 안 덮는다).
  *     ★「산 것이 조용히 달라진다」가 「**본 것**이 조용히 달라진다」로 바뀔 뿐 같은 병이다.
  *   · 계측 — `report_view` 계열은 그대로(구매 단계 계측은 발생하지 않는다).
  *
@@ -4721,24 +4723,44 @@ function reportCta(pairKey, pair, previewCtx, hooks) {
    * ★핀(15장 §0 v2 · ★0324 §3-②) — **열 때** 그 화면의 **답 전부**와 계산 날짜(`when`)를 남긴다.
    *   재열람(`renderReportArchive`)은 이것만 그린다(엔진 호출 0). `claimToken`·`orderId` 는 없다.
    *   ★쓰기 실패(가득 참·차단)는 **속성으로** 든다(`data-pin-unsaved` · `v2ReportPin` 과 같은 꼴 · ⛔새 글자 0). */
+  /* ★0326 §3-① — 저장은 **「계산 끝」 그리고 「본문이 처음 보임」** 두 조건이 다 선 순간 한 번.
+   *   계산(`reportResult`)은 지금 자리·순서 그대로(L6 무접촉) — 미루는 것은 `pinReportOnce` 와 `data-pin` 뿐.
+   *   표시 신호 = caller 가 박스를 보일 때 부르는 `box.__reportShown()`(뷰 스왑 `show` · 사람 상세 펼침). */
+  let computedView = null;
+  let shown = false;
+  let pinned = false;
+  const pinIfSeen = () => {
+    if (pinned || !shown || !computedView || !pairKey) return;
+    pinned = true;
+    const view = computedView;
+    const pin = view.__reportPin;
+    // 같은 키에 답 있는 레코드가 있으면 덮지 않는다(첫 판이 기록 · 답 없는 옛 레코드만 덮는다).
+    const kept = pinReportOnce({
+      pairKey,
+      pair: pairRecordOf(pair),
+      meta: view.__reportMeta,
+      answers: pin ? pin.answers : null,
+      when: pin ? pin.when : null,
+    });
+    // 'kept' = 이 화면은 새로 계산했고 저장소엔 먼저 본 판이 그대로다(v2 'stored' 와 다르다 — 저장본을 그린 게 아니다).
+    view.setAttribute('data-pin', kept.kept ? 'kept' : 'fresh');
+    if (!kept.saved) view.setAttribute('data-pin-unsaved', kept.reason || '1');
+  };
+  box.__reportShown = () => {
+    shown = true;
+    pinIfSeen();
+  };
+
   (async () => {
     try {
       const view = await reportResult(pair, previewCtx && previewCtx.eyebrow
         ? { eyebrow: previewCtx.eyebrow }
         : undefined);
       resultSlot.replaceChildren(view);
-      // ★핀(0324 §3-②) — 답 전부 + when 저장 · 실패는 속성으로(⛔새 글자 0).
+      // ★핀(0324 §3-② → 0326 §3-①) — 답 전부 + when · 저장은 첫 표시 뒤로(pinIfSeen) · 실패는 속성으로(⛔새 글자 0).
       if (pairKey) {
-        const pin = view.__reportPin;
-        const kept = saveReport({
-          pairKey,
-          pair: pairRecordOf(pair),
-          meta: view.__reportMeta,
-          answers: pin ? pin.answers : null,
-          when: pin ? pin.when : null,
-        });
-        view.setAttribute('data-pin', 'fresh');
-        if (!kept.saved) view.setAttribute('data-pin-unsaved', kept.reason || '1');
+        computedView = view;
+        pinIfSeen();
         observeReportRead(view, pairKey);
         instrumentReportView(view, { pair_key: pairKey });
       }
@@ -4758,7 +4780,7 @@ function reportCta(pairKey, pair, previewCtx, hooks) {
  *
  * ★0324 핀 — 이 함수는 **처음 열 때만** 부른다. 재열람(`#/report`)은 저장된 답으로 `renderReportAnswers` 만 부른다
  *   (엔진·결정론 픽 호출 0). 시계는 **여기서 한 번**(`when`) 읽고 예보의 기준일로 같이 쓴다.
- *   `view.__reportPin = {answers, when}` 을 caller(`reportCta`)가 `saveReport` 에 싣는다. 답은 **그리기 전에**
+ *   `view.__reportPin = {answers, when}` 을 caller(`reportCta`)가 첫 표시 때 `pinReportOnce` 에 싣는다. 답은 **그리기 전에**
  *   JSON 사본을 떠 둔다(그리는 쪽이 객체를 건드려도 저장본은 계산 그대로).
  * @param {{a: object, b: object, ctx: string, situation?: string}} [pair]
  * @param {{eyebrow?:string}} [opts] 표시 전용 오버라이드. eyebrow = TL;DR 아이브로 교체(친구 진입 변형).
@@ -4776,7 +4798,7 @@ async function reportResult(pair, opts) {
   const answers = computeReportAnswers(pair, pack, when);
   const pinned = pair && pair.a && pair.b ? { answers: JSON.parse(JSON.stringify(answers)), when } : null;
   const view = renderReportAnswers(answers, pair, meta, opts, language);
-  // 신규 생성 caller(reportCta)가 saveReport 에 meta·답·when 을 그대로 실어 저장 → 재열람은 이것만 그린다.
+  // 신규 생성 caller(reportCta)가 첫 표시 때 pinReportOnce 에 meta·답·when 을 그대로 실어 저장 → 재열람은 이것만 그린다.
   view.__reportMeta = meta || null;
   view.__reportPin = pinned;
   return view;
@@ -6617,6 +6639,9 @@ function renderPersonDetail(id) {
               reportSlot.dataset.built = '1';
             }
             reportSlot.hidden = false;
+            // ★0326 §3-① 표시 신호 — 누르는 순간 펼쳐 보인다(핀은 한 번 · 재펼침은 no-op).
+            const box = reportSlot.firstElementChild;
+            if (box && typeof box.__reportShown === 'function') box.__reportShown();
             reportSlot.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
         },

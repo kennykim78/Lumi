@@ -64,21 +64,31 @@ test('RA1 ★아카이브를 채우는 자는 **하나뿐**이다(쓰는 문이 
 });
 
 test('RA2 ★★그 하나를 부르는 자리가 **결제 완료 경로 하나**다', () => {
+  /* ★★2026-09-30(판정 `0326` §3-①) — **또 뒤집혔다.** 「열 때마다 저장」은 결과만 봐도(리포트를 안 열어도)
+   *   저장했다(계산을 결과 때 미리 하므로). ⇒ 저장은 **「본문이 처음 보일 때 한 번」** · 같은 키 답 있으면 안 덮는다.
+   *   그 규율은 `reportsStore.pinReportOnce` 가 든다 ⇒ 화면 쪽 문은 **`saveReport` 또는 `pinReportOnce` 를 합쳐 한 곳**이다
+   *   (「쓰는 문이 하나」는 그대로 지킨다 · 좌표만 옮긴다). */
   const callers = productFiles()
     .filter((f) => f !== 'web/reportsStore.js')
     .flatMap((f) => stripComments(read(f)).split('\n')
       .map((line, i) => ({ f, n: i + 1, line }))
-      .filter((r) => /\bsaveReport\s*\(/.test(r.line)));
+      .filter((r) => /\b(?:saveReport|pinReportOnce)\s*\(/.test(r.line)));
   assert.equal(callers.length, 1,
-    `saveReport 호출부가 ${callers.length}곳이다 — ${callers.map((c) => `${c.f}:${c.n}`).join(' · ')}. `
+    `saveReport·pinReportOnce 호출부가 ${callers.length}곳이다 — ${callers.map((c) => `${c.f}:${c.n}`).join(' · ')}. `
     + '한 곳이 아니면 「구매해야만 쌓인다」가 더 이상 참이 아니다');
   /* ★★2026-09-07(지시 `0202` · Kenny) — **뜻이 뒤집혔다.** 옛 단언은 「결제 완료 직후여야 한다」였다.
    *   결제가 없어졌으니 그 자리는 **리포트를 여는 순간**이다(15장 §0 v2 핀: 열 때마다 저장).
-   *   ⇒ 「호출부가 하나」는 **그대로 지킨다**(쓰는 문이 늘면 잠금이 무너진다) · **어디냐만** 바꾼다. */
-  const at = APP_CODE.indexOf('saveReport(');
+   *   ⇒ 「호출부가 하나」는 **그대로 지킨다**(쓰는 문이 늘면 잠금이 무너진다) · **어디냐만** 바꾼다.
+   *   ~~`await reportResult(` 직후~~ ⇒ 0326: **첫 표시 신호(`shown`) 뒤**다. */
+  const at = APP_CODE.indexOf('pinReportOnce(');
+  assert.ok(at > 0, 'app.js 에 pinReportOnce 호출이 없다 — 좌표가 깨졌다');
   const before = APP_CODE.slice(Math.max(0, at - 400), at);
-  assert.match(before, /await reportResult\(/,
-    'saveReport 가 **본문을 그린 직후**가 아니다 — 핀은 「열 때 저장」이다(15장 §0 v2)');
+  assert.match(before, /!shown/,
+    'pinReportOnce 가 **첫 표시 신호** 뒤가 아니다 — 핀은 「본 것」만 지킨다(0326 §3-①)');
+  /* 가게 쪽 — `pinReportOnce` 가 `saveReport` 를 부르는 **유일한** 자리다(가게 안 문도 하나). */
+  const STORE_CODE = stripComments(STORE);
+  assert.equal((STORE_CODE.match(/\bsaveReport\s*\(/g) || []).length, 2,
+    'reportsStore.js 의 saveReport( 는 정의 1 + pinReportOnce 안 호출 1 이어야 한다');
   // ⛔결제 계측은 이제 아무 데도 없다 — 그 사실을 값으로 든다(선언은 analytics.js 에 남아 있다).
   assert.equal(/trackReportPurchase\(/.test(APP_CODE), false,
     'app.js 에 결제 계측이 남아 있다 — 해제(0202)가 덜 됐다');

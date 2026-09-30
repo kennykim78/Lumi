@@ -111,6 +111,21 @@ export function saveReport(rec) {
 }
 
 /**
+ * ★0326 §3-① — **핀은 한 번만**(v2 `savePinOnce` 와 같은 규율 · 15장 §0 「리포트는 기록」).
+ *   같은 `pairKey` 에 **답 있는** 레코드가 있으면 ⛔덮지 않는다(답·`when`·`ts`·순서 그대로 → `kept:true`).
+ *   **답 없는** 옛 레코드뿐이면 `saveReport` 로 덮는다(그때부터 보관된다 · `report.archive.notKept` 가 약속한 그대로).
+ *   ⚠️`saveReport` 자체의 「같은 키 갱신」 규약은 그대로 둔다 — 「한 번만」은 이 입구의 몫이다.
+ * @param {object} rec `saveReport` 와 같은 모양
+ * @returns {{saved:boolean, reason:string|null, kept:boolean}}
+ */
+export function pinReportOnce(rec) {
+  if (rec && rec.pairKey && storedAnswers(getReportRecord(rec.pairKey))) {
+    return { saved: true, reason: null, kept: true };
+  }
+  return { ...saveReport(rec), kept: false };
+}
+
+/**
  * ★0324 — 레코드에 **핀된 답**이 있나. 판별은 답의 유무 하나다(`meta.engineVersion` 으로 가르지 않는다 — 전부 `1.0.0`).
  * @param {object|null} rec
  * @returns {object|null} 답(`{report, forecastPoints, weekAction}`) 또는 null
