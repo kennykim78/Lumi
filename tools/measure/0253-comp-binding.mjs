@@ -7,7 +7,15 @@
  *
  * ── 무엇을 세나 ─────────────────────────────────────────────────────
  *   ⓐ 컴프 `live-Lumi-v2` — **보드**(turn 안 `<div id="4a">` · `<span id="C1">` 배지) · 보드마다 **폰 프레임**(= 상태 한 장) · **슬롯**(글자 `{name}`).
- *      슬롯은 **09장 이름만** 센다(§2 걸음 44 · §2-d 리포트 12) — 컴프 안 다른 중괄호는 슬롯이 아니다.
+ *      슬롯은 **09장 이름만** 센다(§2 걸음 · §2-d 리포트 12 · 수는 장에서) — 컴프 안 다른 중괄호는 슬롯이 아니다.
+ *   ⓐ' ★**`incoming/` 판**(2026-10-01 · 지시 `0330 §2-4` CB4 (b) 1 단계) — 정본 밖으로 온 디자인 파일도 병합 전까지
+ *      **정본 ①의 일부**다(`tools/_comp-incoming.mjs` 머리). 옛 판은 정본 한 파일만 봐서 RC20-H 가 들고 온 `{cardMeaning}` 을
+ *      「컴프에 자리 없음」으로 셌다(관측 대상이 좁았다). ⇒ **걸음 슬롯 축**(`stepPresent`/`stepMissing`)만 정본 + `INCOMING_KNOWN`
+ *      의 `role:'boards'` 파일 **전부**에서 센다(파일 목록·경로는 그 모듈에서만 · 사본 0 · 판 열쇠 `${req}:${art}` —
+ *      RC19-G `11a` 가 v1 정본 `11a` 와 글자가 같다). 판 문법은 `v2Boards`/`v2BoardSpan`(그 모듈 정본) — `boardsOf` 는
+ *      `<div id="12a"`(두 자리 수)를 못 문다.
+ *      ⚠️**라우트 축(`BOARD_ROUTE` · 폰 · 옛 셀 통 · 리포트 슬롯)은 정본 파일만 본다** — 좁힘을 출력에 적고 수로 잠근다
+ *      (`routeAxis.line` 「라우트 축 = 정본 파일 판 N · incoming 판 16 안 봄」 · 2 단계 = `OPEN-1` 백로그).
  *   ⓑ 제품 v1 — `web/app.js resolve()` 의 **라우트 갈래**(`case '…'` + 홈).
  *   ⓒ ★**대응**(`BOARD_ROUTE`) — 보드 → v1 라우트. ⛔**판단이 든 선언**이라 행마다 **근거 등급**을 단다:
  *      **V** = 코드·장이 말한다 · **G** = 보드 제목으로 짐작했다. ⛔모르는 보드가 오면 **던진다**(대응을 지어내지 않는다).
@@ -23,7 +31,8 @@
  *
  * 실행: node tools/measure/0253-comp-binding.mjs [--comp=_comp-import/live-Lumi-v2.dc.html]
  */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { INCOMING_KNOWN, incomingPath, v2Boards, v2BoardSpan } from '../_comp-incoming.mjs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
@@ -165,7 +174,37 @@ export function expandGlob(slot, reportSlots) {
   return reportSlots;
 }
 
-export function measure(html = readFileSync(join(ROOT, COMP), 'utf8')) {
+/**
+ * ★**`incoming/` 판을 읽는다**(`0330 §2-4` · 걸음 슬롯 축 전용) — `INCOMING_KNOWN` 의 `role:'boards'` 파일 **전부**.
+ *   ⛔파일이 없거나 · 판 문법 문제가 있거나 · 읽은 판이 등재와 다르거나 · 판 구간을 못 자르면 **던진다**(조용히 0 이 아니다).
+ *   판 열쇠 = `${req}:${art}`(RC19-G `11a` ↔ v1 정본 `11a` 글자 충돌 · 같은 열쇠 둘이면 던진다).
+ * @returns {{files:string[], boards:{key:string, req:string, art:string, file:string, slots:string[]}[]}}
+ */
+export function incomingBoards(known = INCOMING_KNOWN, root = ROOT) {
+  const files = known.filter((k) => k.role === 'boards');
+  if (!files.length) die('`INCOMING_KNOWN` 에 role:\'boards\' 파일이 0 — 등재표를 못 읽었다');
+  const boards = [];
+  for (const k of files) {
+    const p = incomingPath(k.file, root);
+    if (!existsSync(p)) die(`incoming 판 파일 부재 \`${k.file}\` — 등재됐는데 디스크에 없다(조용히 0 으로 세지 않는다)`);
+    const src = readFileSync(p, 'utf8');
+    const v = v2Boards(src);
+    if (v.problems.length) die(`\`${k.file}\` 판 문법 — ${v.problems.join(' · ')}`);
+    if (v.ids.join(',') !== k.boards.join(',')) die(`\`${k.file}\` 판 ${v.ids.join('·')} ≠ 등재 ${k.boards.join('·')}`);
+    for (const art of v.ids) {
+      const span = v2BoardSpan(src, art);
+      if (!span) die(`\`${k.file}\` 판 ${art} 구간을 못 잘랐다`);
+      const text = src.slice(span.start, span.end);
+      boards.push({ key: `${k.req}:${art}`, req: k.req, art, file: k.file,
+        slots: [...new Set([...text.matchAll(SLOT_RE)].map((s) => `{${s[1]}}`))].sort() });
+    }
+  }
+  const keys = boards.map((b) => b.key);
+  if (new Set(keys).size !== keys.length) die(`incoming 판 열쇠가 겹친다 — ${keys.filter((x, i) => keys.indexOf(x) !== i).join(', ')}`);
+  return { files: files.map((k) => k.file), boards };
+}
+
+export function measure(html = readFileSync(join(ROOT, COMP), 'utf8'), incoming = incomingBoards()) {
   const bs = boardsOf(html);
   const unmapped = bs.filter((b) => !(b.key in BOARD_ROUTE)).map((b) => `${b.key} 「${b.title.slice(0, 30)}」`);
   const stale = Object.keys(BOARD_ROUTE).filter((k) => !bs.some((b) => b.key === k));
@@ -176,6 +215,18 @@ export function measure(html = readFileSync(join(ROOT, COMP), 'utf8')) {
   const stepSlots = [...new Set(stepRows().flatMap((r) => r.slots))];
   const reportSlots = rowsOf().report.map((r) => r.slots[0]);
   const inComp = new Set(bs.flatMap((b) => b.slots));
+  /* ★걸음 슬롯 축만 incoming 까지 — 정본 ① = 정본 파일 + incoming 판(병합 전). 리포트 슬롯·라우트·옛 셀 통은 정본 파일만. */
+  const inIncoming = new Set(incoming.boards.flatMap((b) => b.slots));
+  const seated = (s) => inComp.has(s) || inIncoming.has(s);
+  const stepPresent = stepSlots.filter(seated);
+  const stepPresentCanon = stepSlots.filter((s) => inComp.has(s));
+  const stepIncomingOnly = stepSlots.filter((s) => !inComp.has(s) && inIncoming.has(s));
+  const routeAxis = {
+    canonBoards: bs.length, incomingUnseen: incoming.boards.length,
+    line: `라우트 축 = 정본 파일 판 ${bs.length} · incoming 판 ${incoming.boards.length} 안 봄`,
+  };
+  const seatLine = `걸음 슬롯 앉음 ${stepPresent.length}/${stepSlots.length}(정본 파일 ${stepPresentCanon.length} · incoming ${stepIncomingOnly.length})`
+    + ` · 읽은 파일 ${1 + incoming.files.length}(정본 1 · incoming ${incoming.files.length}) · incoming 판 ${incoming.boards.length}`;
   const screens = bs.filter((b) => b.phones > 0);
   const toV1 = screens.filter((b) => BOARD_ROUTE[b.key].route);
   const fresh = screens.filter((b) => !BOARD_ROUTE[b.key].route);
@@ -203,7 +254,9 @@ export function measure(html = readFileSync(join(ROOT, COMP), 'utf8')) {
   return {
     comp: { path: COMP, bytes: Buffer.byteLength(html, 'utf8'), sha256: createHash('sha256').update(html).digest('hex') },
     boards: bs, screens: screens.length, phones: screens.reduce((n, b) => n + b.phones, 0),
-    stepSlots: stepSlots.length, stepPresent: stepSlots.filter((s) => inComp.has(s)), stepMissing: stepSlots.filter((s) => !inComp.has(s)),
+    stepSlots: stepSlots.length, stepPresent, stepMissing: stepSlots.filter((s) => !seated(s)),
+    stepPresentCanon, stepIncomingOnly, incoming: { files: incoming.files, boards: incoming.boards.map((b) => b.key) },
+    routeAxis, seatLine,
     reportSlots: reportSlots.length, reportPresent: reportSlots.filter((s) => inComp.has(s)),
     toV1: toV1.length, fresh: fresh.map((b) => b.key), targets, v1Screens, routes, uncovered,
     guessed: bs.filter((b) => BOARD_ROUTE[b.key].how === 'G').map((b) => b.key),
@@ -218,6 +271,9 @@ export function report(m = measure()) {
   L.push(`> \`node tools/measure/0253-comp-binding.mjs\` 가 만든 **생성물**입니다. ⛔짓지 않았습니다 — 쟀습니다. 컴프 \`${m.comp.path}\` · ${m.comp.bytes.toLocaleString('en-US')} B · sha256 ${m.comp.sha256.slice(0, 16)}…`);
   L.push('');
   L.push(`보드 **${m.boards.length}** · 화면 보드 **${m.screens}** · 상태(폰) **${m.phones}** · 걸음 슬롯 **${m.stepPresent.length} / ${m.stepSlots}**(없음: ${m.stepMissing.join(' · ') || '—'}) · 리포트 슬롯 **${m.reportPresent.length} / ${m.reportSlots}**`);
+  L.push('');
+  L.push(`★${m.seatLine}(${m.incoming.files.join(' · ')})`);
+  L.push(`⚠️${m.routeAxis.line} — 아래 표·통은 정본 파일 판만(2 단계 = \`OPEN-1\`)`);
   L.push('');
   L.push('| 보드 | 제목 | 폰 | 슬롯 | → v1 라우트 | v1 컴프 | 근거 |');
   L.push('|---|---|---|---|---|---|---|');
@@ -252,6 +308,8 @@ if (isMain(import.meta.url)) {
   say('컴프', `${comp} · ${m.comp.bytes} B · sha256 ${m.comp.sha256.slice(0, 16)}…`);
   say('보드 · 화면 보드 · 상태(폰)', `${m.boards.length} · ${m.screens} · ${m.phones}`);
   say('걸음 슬롯 · 리포트 슬롯', `${m.stepPresent.length}/${m.stepSlots} (없음 ${m.stepMissing.join(' ') || '—'}) · ${m.reportPresent.length}/${m.reportSlots}`);
+  say('걸음 슬롯 축(정본 ① = 정본 + incoming)', m.seatLine);
+  say('⚠️좁힘', m.routeAxis.line);
   say('화면 보드 → v1 · 새 화면', `${m.toV1} · ${m.fresh.length} (${m.fresh.join(' ')})`);
   say('갈아 끼울 v1 라우트 · v1 화면', `${m.targets.length} (${m.targets.join(' ')}) · ${m.v1Screens.length}`);
   say('v1 라우트 갈래 · v2 보드 없음', `${m.routes.length} · ${m.uncovered.length} (${m.uncovered.map((c) => `#/${c}`).join(' ')})`);

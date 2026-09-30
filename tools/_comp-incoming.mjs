@@ -6,7 +6,8 @@
  *   그것도 정본 ①의 일부다. 그런데 도구들은 정본 두 파일만 봤다 — **`incoming/` 은 어느 자에도 안 걸렸다.**
  *   ⇒ 로컬 자리 `_comp-import/incoming/` 과 **등재표**를 여기 **한 곳**에 둔다(잎 모듈 · 사본 0).
  *   읽는 쪽: `comp-reimport --incoming`(가져오기 회계) · `request-probe`(니들 원천) ·
- *   `comp-coverage-matrix`(아트보드 축) · `measure/0301-tokens-v2-gen`(7i 이어 판) · `measure/0301-comp-text-diff`(카피 예외).
+ *   `comp-coverage-matrix`(아트보드 축) · `measure/0301-tokens-v2-gen`(7i 이어 판) · `measure/0301-comp-text-diff`(카피 예외) ·
+ *   `measure/0253-comp-binding`(걸음 슬롯 축 · 여섯째 · `0330 §2-4` — ⚠️라우트 축은 incoming 판을 **안 본다**고 출력에 적고 수로 잠근다).
  *
  * ★**가져오기는 이 모듈이 안 한다** — MCP(`mcp__claude_design__list_files`/`read_file`)는 **메인/에이전트가** 부르고
  *   받은 바이트를 디스크에 놓는다(`comp-reimport.mjs` 머리 ①~④ 와 같다). 이 모듈은 **놓인 것을 검증·회계**한다:

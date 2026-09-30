@@ -4,14 +4,16 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { boardsOf, isPhone, measure, BOARD_ROUTE, v1Routes, expandGlob } from './0253-comp-binding.mjs';
+import { boardsOf, isPhone, measure, BOARD_ROUTE, v1Routes, expandGlob, COMP } from './0253-comp-binding.mjs';
+import { INCOMING_KNOWN, incomingPath } from '../_comp-incoming.mjs';
 import { rowsOf } from './0214-copy-budget.mjs';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { slotSectionHeading } from '../ds-bundle.mjs';
 
-const CHAPTER09 = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '.Lumi_doc', 'spec-v2', '09-domain-experience-projection.md');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const CHAPTER09 = join(ROOT, '.Lumi_doc', 'spec-v2', '09-domain-experience-projection.md');
 const M = measure();
 
 test('CB1 ★파서 — turn 안 보드 · 폰 프레임 · 09장 밖 중괄호도 일단 줍는다(거르기는 measure) · turn 밖 보드는 던진다', () => {
@@ -73,11 +75,16 @@ test('CB5 ★★글로브를 글자로 대면 **문다** — 합만 닫는 검�
   assert.ok((M.byRoute['#/report'] || 0) > 1000, `★\`#/report\` 로 간 셀이 ${M.byRoute['#/report'] || 0} — 글로브가 안 펴진 꼴이다`);
 });
 
-test('CB4 ★09장 슬롯만 센다 — 걸음 슬롯 = 09장 §2 제목의 수 · 리포트 슬롯 12(분모는 장에서)', () => {
+test('CB4 ★09장 슬롯만 센다 — 걸음 슬롯 = 09장 §2 제목의 수 · 정본 ① = 정본 파일 + incoming 판 · 리포트 슬롯 12', (t) => {
   /* ★`0329` — 옛 판은 `44` 를 박았고 `0328 §4-4` 가 `{cardMeaning}` 을 더하자(44 → 45) 거짓 빨강이 났다.
-   *   이 잠금의 뜻은 「절대수 44」가 아니라 「**장이 선언한 걸음 슬롯이 전부 컴프에 앉는다**」다
-   *   ⇒ 분모를 **장의 §2 제목**에서 읽는다(`slotSectionHeading` · `measure` 의 `stepRows` 와 다른 길).
-   *   ⚠️제목 ↔ 표 어긋남은 `slotSection` 이 던진다(`tools/slot-heading.test.mjs` SH3). */
+   *   이 잠금의 뜻은 「절대수 44」가 아니라 「**장이 선언한 걸음 슬롯이 전부 컴프에 앉는다**」다 ⇒ 분모를 **장의 §2 제목**에서 읽는다.
+   *   ⚠️★**독립이 아니다**(`0330 §2-4` 정정) — 옛 주석은 이 분모가 `measure` 의 `stepRows` 와 「다른 길」이라 적었다. 틀렸다:
+   *   `slotSectionHeading` 은 `slotSection` 의 제목 반쪽이고 `stepRows`(`0234-step-material`)도 **같은 `slotSection`** 을 부른다
+   *   (제목 수 = 표 수는 `slotSection` 이 이미 던져서 강제한다 · `tools/slot-heading.test.mjs` SH3) ⇒ 아래 `stepSlots === declared` 는
+   *   같은 파서의 두 출구를 맞댄 것이다. **정말 다른 길로 수를 세는 다리는 `0220 B1`**(`0228-chapter-nums` 가 **다른 정규식**으로
+   *   장이 스스로 적은 「§2 슬롯」 수를 긁어 `declarations()` 와 견준다) — 파서가 둘 다 같이 틀리면 여기는 초록이고 거기가 운다.
+   * ★★`0330 §2-4` CB4 (b) 1 단계 — **incoming 도 정본 ①의 일부다**(`tools/_comp-incoming.mjs` 머리). 옛 판은 정본 파일 하나만 봐서
+   *   RC20-H 가 들고 온 `{cardMeaning}`(12a 에 앉아 있다)을 「컴프에 자리 없음」으로 셌다 — 관측 대상이 좁았다(상위 조항). */
   const declared = slotSectionHeading(readFileSync(CHAPTER09, 'utf8')).declared;
   assert.ok(declared >= 40, `제목 수 ${declared} — 파싱이 비면 아래가 공허하다`);
   assert.equal(M.stepSlots, declared);
@@ -88,4 +95,30 @@ test('CB4 ★09장 슬롯만 센다 — 걸음 슬롯 = 09장 §2 제목의 수 
    *   ⇒ **통마다 닫는다** — 없는 것은 이름으로, 있는 것은 수로. (같은 병이 `CB3` 에서 795 셀을 숨겼다.) */
   assert.deepEqual(M.stepMissing, [], `★컴프에 자리가 없는 걸음 슬롯이 생겼다 — ${M.stepMissing.join(' · ')}`);
   assert.equal(M.stepPresent.length, declared, '★걸음 슬롯이 전부 컴프에 앉지 않는다');
+
+  /* ★★incoming 다리 — **구현을 베끼지 않고** 정의대로 다시 잰다: 등재표에서 판 수를 더하고, 파일 **전문**에 슬롯 글자가 있는지 본다
+   *   (`measure` 는 판 구간 `v2BoardSpan` 안만 본다 · 여기는 파일 전체 `includes` — 다른 길이다). */
+  const known = INCOMING_KNOWN.filter((k) => k.role === 'boards');
+  const nBoards = known.reduce((n, k) => n + k.boards.length, 0);
+  assert.equal(M.incoming.files.length, known.length, '★읽은 incoming 판 파일 수가 등재와 다르다');
+  assert.equal(M.incoming.boards.length, nBoards, '★읽은 incoming 판 수가 등재표의 합과 다르다');
+  assert.deepEqual(M.incoming.boards, known.flatMap((k) => k.boards.map((a) => `${k.req}:${a}`)), '★판 열쇠는 req:art 다(0330 §2-4)');
+  const canonText = readFileSync(join(ROOT, COMP), 'utf8');
+  const incText = known.map((k) => readFileSync(incomingPath(k.file), 'utf8')).join('\n');
+  const names = [...M.stepPresent, ...M.stepMissing];
+  const incOnly = names.filter((s) => !canonText.includes(s) && incText.includes(s)).sort();
+  assert.deepEqual([...M.stepIncomingOnly].sort(), incOnly, '★incoming 에만 앉은 슬롯이 전문 대조와 다르다');
+  /* ★통마다 닫는다(상수 ⑨ · `0257`) — incoming 통은 위에서 **이름으로**, 정본 파일 통은 아래 문장의 **수로**(declared − incoming). */
+  assert.deepEqual([...M.stepPresentCanon].sort(), names.filter((s) => canonText.includes(s)).sort(), '★정본 파일에 앉은 슬롯이 전문 대조와 다르다');
+  assert.equal(M.seatLine,
+    `걸음 슬롯 앉음 ${declared}/${declared}(정본 파일 ${declared - incOnly.length} · incoming ${incOnly.length})`
+    + ` · 읽은 파일 ${1 + known.length}(정본 1 · incoming ${known.length}) · incoming 판 ${nBoards}`);
+
+  /* ★★좁힘을 **문장과 수로** 잠근다 — 라우트 축(`BOARD_ROUTE` · 폰 · 옛 셀 통)은 정본 파일 판만 본다(2 단계 = `OPEN-1`).
+   *   16 은 손 수가 아니라 등재표 합이다 — 그래도 **절대수로 한 번 더** 든다: incoming 이 새로 오면 이 줄이 울어서
+   *   「안 보는 판이 늘었다」를 사람이 보고 고친다(조용히 넓어지는 좁힘을 막는다). */
+  assert.equal(M.routeAxis.line, `라우트 축 = 정본 파일 판 ${M.boards.length} · incoming 판 ${nBoards} 안 봄`);
+  assert.equal(M.routeAxis.incomingUnseen, 16, '★라우트 축이 안 보는 incoming 판이 16 이 아니다 — 새 incoming 이 왔거나 좁힘 문장이 틀렸다');
+  t.diagnostic(M.seatLine);
+  t.diagnostic(M.routeAxis.line);
 });
