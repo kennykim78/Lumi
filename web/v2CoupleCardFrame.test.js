@@ -98,37 +98,153 @@ function serve(overrides = {}) {
  * 실측(`_workspace/0330/fonts/probe-before-*.txt`): woff2 를 막거나 1.5초 늦추면 이 시험의 원자료가
  * 뜻 폭 150→153 · x 232→234.7 · 134→135.4 로 바뀐다 = `0330` 전수에서 흔들린 값 그대로(폴백 글꼴로 잰 값).
  * 그래서 재기 전에 ① 레이아웃을 한 번 강제해 보이는 글자의 글꼴 적재를 걸고 ② `document.fonts.ready` 를 기다리고
- * ③ 잴 글자마다 계산된 글꼴(굵기·크기)과 **그 글자**로 `document.fonts.check` 를 단언한다.
- * ⚠️`check` 는 공허하게 참일 수 있다 — 실측(`probe-after-abort.txt`): woff2 를 막아 면이 전부 `error` 여도
- * `check` 는 7/7 참이었다(「적재 안 됨」 0). 그래서 굵기가 같은 `Noto Sans KR` 면이 실제로 `loaded` 인지도
- * 따로 센다(그 실측에서 7/7 이 이쪽으로 잡혔다). 하나라도 어긋나면 문제 목록을 돌려주고 밖에서 **던진다**(폴백 0).
+ * ③ 잴 **글자 하나하나**(코드포인트)마다 그 글자를 덮는 면이 실제로 적재됐는지 단언한다.
+ * ⚠️`document.fonts.check` 는 공허하게 참이다 — 실측(`probe-after-abort.txt`): 면이 전부 `error` 여도 7/7 참. 그래서 안 쓴다.
+ * ⚠️「같은 굵기 면이 하나라도 loaded」도 공허하다 — `fonts.css` 는 Noto Sans KR 를 **124 개 unicode-range 조각**으로
+ *   나눈다. 잰 글자를 덮는 조각만 실패하면 다른 조각이 loaded 라 초록인 채 폴백으로 잰다(qa `0330` mutD 실측:
+ *   조각 7 개 삭제 → 뜻 폭 153 · x 234.734375 · 135.3671875 · 294.6328125 = 흔들린 값 그대로 · 시험 초록).
+ * 그래서 판정(밖 · `fontProblems`)은 글자마다: **같은 굵기·모양이고 unicodeRange 가 그 글자를 덮는** Noto 면 중
+ *   `loaded` 가 하나 이상 · `error` 는 0(겹치는 조각 — 공백·마침표는 조각 2 개가 덮는다 — 중 하나라도 404 면 운다).
+ *   덮는 면이 0 이면 그것도 운다(모르면 터진다). 잰 글자 수 = 원자료 글자에서 **따로** 센 수와 같아야 한다(> 0) —
+ *   선택자가 바뀌어 단언이 조용히 빠지는 것을 막는다.
+ * 이 함수는 **자료만** 돌려준다(판정은 밖에서 · 페이지 안에는 파서가 없다).
  * ⛔고정 타임아웃을 늘려서 끄지 않는다.
  */
 async function fontsInPage() {
   const FAMILY = 'Noto Sans KR';
   const step = [...document.querySelectorAll('[data-couple-step]')].find((e) => !!e.offsetParent);
-  if (!step) return { family: FAMILY, checked: 0, problems: [] };
   document.body.getBoundingClientRect();                  // 레이아웃 강제 → 보이는 글자의 글꼴 적재가 걸린다
   await document.fonts.ready;
-  const loaded = [...document.fonts].filter((f) => f.family.replace(/["']/g, '') === FAMILY && f.status === 'loaded');
-  const problems = [];
-  let checked = 0;
-  const probe = (el, text) => {
-    if (!text || !text.trim()) return;
+  const probes = [];
+  const probe = (el, cls, text) => {
     const cs = getComputedStyle(el);
-    const first = cs.fontFamily.split(',')[0].trim().replace(/["']/g, '');
-    if (first !== FAMILY) { problems.push(`글꼴 ${first} ≠ ${FAMILY} 「${text}」`); return; }
-    const spec = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} "${FAMILY}"`;
-    checked += 1;
-    if (!document.fonts.check(spec, text)) problems.push(`적재 안 됨 ${spec} 「${text}」`);
-    if (!loaded.some((f) => String(f.weight) === String(cs.fontWeight))) problems.push(`loaded 면 0 — ${spec}`);
+    probes.push({ cls, text, first: cs.fontFamily.split(',')[0].trim().replace(/["']/g, ''),
+      style: cs.fontStyle, weight: String(cs.fontWeight), size: cs.fontSize });
   };
-  const sel = '.v2-step__position, .v2-step__pair-label, .v2-step__card, .v2-step__upright, .v2-step__reversed, .v2-step__mean';
-  for (const el of step.querySelectorAll(sel)) probe(el, el.textContent);
-  const a = step.querySelector('.v2-step__pair-arrow');
-  if (a) probe(a, getComputedStyle(a, '::before').content.replace(/^"|"$/g, ''));
-  return { family: FAMILY, checked, loadedFaces: loaded.length, problems };
+  if (step) {
+    const sel = '.v2-step__position, .v2-step__pair-label, .v2-step__card, .v2-step__upright, .v2-step__reversed, .v2-step__mean';
+    for (const el of step.querySelectorAll(sel)) {
+      probe(el, [...el.classList].find((k) => k.startsWith('v2-step__')), el.textContent);
+    }
+    const a = step.querySelector('.v2-step__pair-arrow');
+    if (a) probe(a, 'v2-step__pair-arrow', getComputedStyle(a, '::before').content.replace(/^"|"$/g, ''));
+  }
+  const faces = [...document.fonts].filter((f) => f.family.replace(/["']/g, '') === FAMILY)
+    .map((f) => ({ style: f.style, weight: String(f.weight), range: f.unicodeRange, status: f.status }));
+  return { family: FAMILY, step: step ? step.getAttribute('data-couple-step') : null, probes, faces };
 }
+
+/**
+ * CSS `unicode-range` 값 → `[시작, 끝]` 구간 목록. 범위(`U+AC00-D7A3`) · 한 점(`U+20`) · 와일드카드(`U+4??` =
+ * U+400-4FF) · 대소문자 무관 · 쉼표 구분. ★모르는 꼴이면 **던진다**(0 매치로 조용히 통과하지 않게).
+ * @param {string} s
+ * @returns {Array<[number, number]>}
+ */
+export function parseUnicodeRange(s) {
+  if (typeof s !== 'string' || !s.trim()) throw new Error(`unicode-range 빈 값: ${JSON.stringify(s)}`);
+  const HEX = '[0-9a-fA-F]';
+  const one = new RegExp(`^[uU]\\+(${HEX}{1,6})(?:-(${HEX}{1,6}))?$`);
+  const wild = new RegExp(`^[uU]\\+(${HEX}{0,5})(\\?{1,6})$`);
+  return s.split(',').map((raw) => {
+    const part = raw.trim();
+    let lo; let hi;
+    const w = wild.exec(part);
+    const m = one.exec(part);
+    if (w && w[1].length + w[2].length <= 6) {
+      lo = parseInt(w[1] + '0'.repeat(w[2].length), 16);
+      hi = parseInt(w[1] + 'F'.repeat(w[2].length), 16);
+    } else if (m) {
+      lo = parseInt(m[1], 16);
+      hi = m[2] === undefined ? lo : parseInt(m[2], 16);
+    } else throw new Error(`unicode-range 조각을 못 읽는다: 「${part}」 (전체 「${s}」)`);
+    if (!(lo <= hi) || hi > 0x10FFFF) throw new Error(`unicode-range 조각이 뒤집혔거나 범위 밖: 「${part}」`);
+    return [lo, hi];
+  });
+}
+
+/** 걸음 원자료가 말하는 **잰 글자** — 탐침(페이지)과 따로, 스냅숏 필드 + i18n 에서 다시 세운다. */
+function expectedProbeTexts(snap) {
+  const holder = snap.sides.find((s) => s.holds);
+  const pill = snap.pill === 'v2-step__reversed' ? KO.v2steps.reversed : KO.tarot.upright;
+  return [
+    ['v2-step__position', snap.position], ...snap.sides.map((s) => ['v2-step__pair-label', s.label]),
+    ['v2-step__card', holder && holder.cardName], [snap.pill, pill],
+    ['v2-step__mean', snap.mean && snap.mean.text], ['v2-step__pair-arrow', snap.arrow && snap.arrow.text],
+  ];
+}
+
+/**
+ * ★글꼴 판정 — 원자료만(`fontsInPage` 결과 + 같은 걸음 스냅숏). 문제 목록 + 원자료에 넣을 결정론 요약.
+ * @param {{family:string, probes:object[], faces:object[]}} f
+ * @param {object|null} snap 카드 걸음이면 스냅숏(잰 글자 수 대조) · 아니면 null(덮개만 본다)
+ */
+export function fontProblems(f, snap) {
+  const p = [];
+  const faces = f.faces.map((x) => ({ ...x, ranges: parseUnicodeRange(x.range) }));
+  if (!faces.length) p.push(`${f.family} 면 0`);
+  let glyphs = 0;
+  for (const pr of f.probes) {
+    if (pr.first !== f.family) { p.push(`글꼴 ${pr.first} ≠ ${f.family} 「${pr.text}」`); continue; }
+    for (const ch of pr.text) {
+      const cp = ch.codePointAt(0);
+      glyphs += 1;
+      const cover = faces.filter((x) => x.weight === pr.weight && x.style === pr.style
+        && x.ranges.some(([lo, hi]) => cp >= lo && cp <= hi));
+      const tag = `U+${cp.toString(16).toUpperCase().padStart(4, '0')} 「${ch}」 ${pr.style} ${pr.weight} (${pr.cls})`;
+      if (!cover.length) p.push(`덮는 면 0 — ${tag}`);
+      else if (!cover.some((x) => x.status === 'loaded')) p.push(`덮는 면 loaded 0 (${cover.map((x) => x.status).join(',')}) — ${tag}`);
+      const bad = cover.filter((x) => x.status === 'error').length;
+      if (bad) p.push(`덮는 면 error ${bad} — ${tag}`);
+    }
+  }
+  if (snap) {
+    const want = expectedProbeTexts(snap);
+    const key = (xs) => xs.map(([c, t]) => `${c}=${t}`).sort().join(' | ');
+    const got = f.probes.map((x) => [x.cls, x.text]);
+    if (key(got) !== key(want)) p.push(`${snap.step}: 잰 글자 ${key(got)} ≠ 원자료 ${key(want)}`);
+    const wantGlyphs = want.reduce((n, [, t]) => n + [...(t || '')].length, 0);
+    if (!(glyphs > 0) || glyphs !== wantGlyphs) p.push(`${snap.step}: 잰 글자 수 ${glyphs} ≠ 원자료 ${wantGlyphs}`);
+  }
+  return { problems: p, summary: { family: f.family, probes: f.probes.length, glyphs } };
+}
+
+test('FT ★unicode-range 파서 · 글자별 덮개 판정(순수 · 브라우저 없음)', () => {
+  assert.deepEqual(parseUnicodeRange('U+ac00-d7a3, U+20'), [[0xAC00, 0xD7A3], [0x20, 0x20]]);
+  assert.deepEqual(parseUnicodeRange('u+4??'), [[0x400, 0x4FF]]);
+  assert.deepEqual(parseUnicodeRange('U+0-10FFFF'), [[0, 0x10FFFF]]);
+  for (const bad of ['', 'U+', 'U+XYZ', 'U+12?4', 'U+10-5', 'U+4??-5FF', 'AC00-D7A3', 'U+110000', 'U+20,,U+30']) {
+    assert.throws(() => parseUnicodeRange(bad), /unicode-range/, `던져야 한다: 「${bad}」`);
+  }
+  /* 판정 — 표본: 「민」(U+BBFC) · 공백(두 조각이 겹쳐 덮는다). */
+  const face = (range, status, weight = '400') => ({ style: 'normal', weight, range, status });
+  const probe = { cls: 'v2-step__pair-label', text: '민 ', first: 'Noto Sans KR', style: 'normal', weight: '400', size: '11px' };
+  const ok = [face('U+bbf0-bbff', 'loaded'), face('U+20-7e', 'loaded'), face('U+20, U+2e', 'unloaded')];
+  const run = (faces) => fontProblems({ family: 'Noto Sans KR', probes: [probe], faces }, null);
+  assert.deepEqual(run(ok).problems, []);
+  assert.equal(run(ok).summary.glyphs, 2);
+  /* 뮤테이션 — 덮는 조각만 404(다른 굵기·다른 조각은 loaded 여도 운다 = 옛 판정의 구멍). */
+  const holed = [face('U+bbf0-bbff', 'error'), face('U+bbf0-bbff', 'loaded', '700'), face('U+ac00-bbef', 'loaded'), ...ok.slice(1)];
+  assert.ok(run(holed).problems.some((x) => x.startsWith('덮는 면 loaded 0') && x.includes('U+BBFC')), run(holed).problems.join(' / '));
+  assert.ok(run(holed).problems.some((x) => x.startsWith('덮는 면 error 1')));
+  /* 겹치는 조각 중 하나가 error 면(다른 하나가 loaded 여도) 운다. */
+  const overlapErr = [ok[0], ok[1], face('U+20, U+2e', 'error')];
+  const oe = run(overlapErr).problems;
+  assert.ok(oe.length === 1 && oe[0].startsWith('덮는 면 error 1 — U+0020'), oe.join(' / '));
+  /* 덮는 면 0 · 모르는 range 는 던진다. */
+  assert.ok(run([ok[1]]).problems.some((x) => x.startsWith('덮는 면 0') && x.includes('U+BBFC')));
+  assert.throws(() => run([...ok, face('U+??-FF', 'loaded')]), /unicode-range/);
+  /* 잰 글자 수 대조 — 탐침이 하나 빠지면 운다(선택자가 조용히 줄어드는 것). */
+  const snap = { step: 'tension', position: 'A', pill: 'v2-step__upright', sides: [{ label: '나', holds: false, cardName: null }, { label: '민 ', holds: true, cardName: 'B' }],
+    mean: { text: 'C' }, arrow: { text: '←' } };
+  const full = [['v2-step__position', 'A'], ['v2-step__pair-label', '나'], ['v2-step__pair-label', '민 '], ['v2-step__card', 'B'],
+    ['v2-step__upright', KO.tarot.upright], ['v2-step__mean', 'C'], ['v2-step__pair-arrow', '←']]
+    .map(([cls, text]) => ({ ...probe, cls, text }));
+  const all = [face('U+0-10FFFF', 'loaded')];
+  assert.deepEqual(fontProblems({ family: 'Noto Sans KR', probes: full, faces: all }, snap).problems, []);
+  const short = fontProblems({ family: 'Noto Sans KR', probes: full.filter((x) => x.cls !== 'v2-step__mean'), faces: all }, snap).problems;
+  assert.ok(short.some((x) => x.includes('잰 글자 수')), short.join(' / '));
+  assert.ok(short.some((x) => x.includes('잰 글자 v2-step')), short.join(' / '));
+});
 
 /** 보이는 걸음 하나의 카드 틀 원자료(화면이 무엇을 그렸나 — 판정은 밖에서). */
 function snapshotInPage() {
@@ -199,18 +315,26 @@ async function walk(browser, base, s) {
     await page.locator('[data-face="none"]').first().click({ timeout: 20000 });
     await page.waitForTimeout(300);
     const snaps = [];
+    const loadedFaces = [];                              // 진단 전용(비교 밖) — 아래 각주
     for (let i = 0; i < 4; i += 1) {
       const fonts = await page.evaluate(fontsInPage);
-      if (fonts.problems.length) throw new Error(`글꼴 적재 실패(재기 전) — ${fonts.problems.join(' / ')}`);
       const snap = await page.evaluate(snapshotInPage);
-      /* 적재 여부를 원자료에 같이 찍는다(3 회 비교에 들어간다). */
-      snaps.push(snap && { ...snap, fonts: { family: fonts.family, checked: fonts.checked, loadedFaces: fonts.loadedFaces } });
+      if (snap && snap.step !== fonts.step) throw new Error(`글꼴 탐침 걸음 ${fonts.step} ≠ 스냅숏 걸음 ${snap.step}`);
+      const judged = fontProblems(fonts, snap && POS_OF[snap.step] && snap.pair ? snap : null);
+      if (judged.problems.length) throw new Error(`글꼴 적재 실패(재기 전) — ${judged.problems.join(' / ')}`);
+      /* 원자료(3 회 비교)에는 **텍스트로 정해지는** 요약만 넣는다 — 탐침 수 · 잰 글자 수.
+       * ★`loadedFaces`(페이지 전체에서 loaded 인 Noto 면 수)는 뺐다: 조각은 쓰일 때만 게으르게 내려받으므로
+       * 이 수는 「잰 글자」가 아니라 화면 전체 글자와 적재 시점에 달린다(같은 판 두 걸음에서 54 · 58 로 이미 달랐다).
+       * 이 시험의 주장(잰 글자마다 덮는 면 loaded)과 다른 축이라 비교에 넣으면 부하에 흔들리는 새 소스만 된다.
+       * 대신 진단 줄(FONTS 회차 · 비교 밖)에 찍는다. */
+      snaps.push(snap && { ...snap, fonts: judged.summary });
+      loadedFaces.push(`${fonts.step}:${fonts.faces.filter((x) => x.status === 'loaded').length}/${fonts.faces.length}`);
       const next = page.locator('.v2-step:not([hidden]) .v2-step__next');
       if (!(await next.count())) break;
       await next.first().click();
       await page.waitForTimeout(100);
     }
-    return { snaps: snaps.filter((x) => x && POS_OF[x.step]), errors };
+    return { snaps: snaps.filter((x) => x && POS_OF[x.step]), errors, loadedFaces };
   } finally {
     await ctx.close();
   }
@@ -284,6 +408,7 @@ test('F1~F3 ★★실렌더 × 3 — 왼쪽 나 · 오른쪽 상대 · ② 상�
   const real = await realRuns();
   /* ★원자료를 판정 전에 찍는다(0330 §3-3 · 요약 줄이 아니라 원자료 전체) — 흔들리면 어느 필드인지 보인다. */
   for (const [i, w] of real.entries()) tc.diagnostic(`RAW 회차 ${i + 1} ${JSON.stringify(w.snaps)}`);
+  for (const [i, w] of real.entries()) tc.diagnostic(`FONTS 회차 ${i + 1} (비교 밖) loaded/전체 ${w.loadedFaces.join(' ')}`);
   for (const [i, w] of real.entries()) assert.deepEqual(frameProblems(w, BASE.name), [], `회차 ${i + 1}`);
   /* 원자료 3 회 동일(요약이 아니라 원자료 전체). */
   assert.deepEqual(real[1].snaps, real[0].snaps, '회차 2 원자료 ≠ 회차 1');
