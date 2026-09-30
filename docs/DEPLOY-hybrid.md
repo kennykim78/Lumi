@@ -89,7 +89,7 @@ edurun(hevoca)이 쓰는 동일 Cafe24 계정(`wemeetshop`, 뉴아우토반 일�
 ```
 npm run deploy
 ```
-키는 기본 `~/.ssh/cafe24_hevoca.pem`(edurun 동일). 다른 키는 `LUMI_SSH_KEY=/path npm run deploy`.
+키는 기본 `~/.ssh/wemeetshop_key_20260930.pem`(2026-09-30 재발급 · edurun 동일 · 옛 `cafe24_hevoca.pem` 만료 · ⛔저장소에 두지 않는다 — `.git/info/exclude` `*.pem`). 다른 키는 `LUMI_SSH_KEY=/path npm run deploy`.
 스키마 변경 시 `sql/migrate.sql` 에 컬럼추가 문장을 append 하면 다음 배포에 멱등 반영.
 
 ### auto-on-push 를 원하면 (선택) — self-hosted 러너

@@ -9,10 +9,11 @@
 #       서버에서 sql/apply-migrations.sh(멱등 mysql < migrate.sql)를 실행한다.
 #       config.local.php 는 올리지 않는다(서버 것 보존).
 #
-# 키: 기본 ~/.ssh/cafe24_hevoca.pem (edurun 과 동일). LUMI_SSH_KEY 로 override 가능.
+# 키: 기본 ~/.ssh/wemeetshop_key_20260930.pem (2026-09-30 재발급 · 옛 cafe24_hevoca.pem 만료 · edurun 과 동일).
+#     LUMI_SSH_KEY 로 override 가능. ⛔키 파일은 저장소에 두지 않는다(.git/info/exclude `*.pem`).
 set -eu
 
-KEY="${LUMI_SSH_KEY:-$HOME/.ssh/cafe24_hevoca.pem}"
+KEY="${LUMI_SSH_KEY:-$HOME/.ssh/wemeetshop_key_20260930.pem}"
 SSH_HOST=wemeetshop.mycafe24.com
 SSH_USER=wemeetshop
 SSH_PORT=22
