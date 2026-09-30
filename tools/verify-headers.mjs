@@ -23,6 +23,8 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { fixedContextOptions, fixClock, clockBanner, FIXED_DATE } from './harness-clock.mjs';
+/* ★`0323` §3 1 (나) — 「1d 오늘」 헤더 CTA 는 v1 이다. `#/today` 가 v2 오늘 면이면 **던진다**. */
+import { expectShell } from './_today-shell-guard.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PORT = 5204, BASE = `http://127.0.0.1:${PORT}`;
 const SEED = { 'lumi:anonId': 'anon_fixed_harness', 'lumi:selfBirth': '1993-05-21', 'lumi:selfName': '민수', 'lumi:selfGender': 'male', 'lumi:ageConfirmed': '1',
@@ -46,6 +48,7 @@ const CASES = [
 for (const [id, hash, birth, cta] of CASES) {
   await page.goto(`${BASE}/public/index.html${hash}`, { waitUntil: 'networkidle', timeout: 30000 });
   await page.waitForTimeout(700);
+  if (hash.startsWith('#/today')) await expectShell(page, 'v1', `verify-headers ${id}`);
   if (birth) { await page.fill('#app input[type=text]', birth).catch(() => {}); await page.waitForTimeout(300); }
   const b = page.getByRole('button', { name: cta });
   if (await b.count()) await b.first().click({ timeout: 5000 }).catch(() => {});

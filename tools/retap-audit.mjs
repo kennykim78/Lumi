@@ -45,6 +45,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 
 import { fixedContextOptions, fixClock, clockBanner, FIXED_DATE } from './harness-clock.mjs';
+/* ★`0323` §3 1 (나) — 「1d 오늘 결과 뷰」 재탭을 잰다. `#/today` 가 v2 오늘 면이면 **던진다**. */
+import { expectShell } from './_today-shell-guard.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PORT = 5193;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -215,6 +217,7 @@ async function auditRoute(browser, { hash, doc, label, target }) {
   const url = doc ? `${BASE}/public/${doc}` : `${BASE}/public/index.html${hash}`;
   await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
   await page.waitForTimeout(1200);
+  if (!doc && hash.startsWith('#/today')) await expectShell(page, 'v1', `retap-audit ${label}`);
   const first = await count(page);
   // 화면의 첫 액션을 두 번 눌러 형제 숨김이 일어나는지 본다(파괴 버튼 제외).
   const tapped = await tapIfAny(page, /보기|열기|확인|시작|복사|저장|공유|더 보기/, 1000);

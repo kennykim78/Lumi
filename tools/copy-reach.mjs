@@ -42,6 +42,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, relative } from 'node:path';
 import { isMain } from './_is-main.mjs';
 import { reachableModules } from './reachability.mjs';
+/* ★`0323` §3 1 (나) — 「오늘 입력/결과」 칸은 v1 1d 글자 도달을 센다. `#/today` 가 v2 오늘 면이면 **던진다**. */
+import { expectShell } from './_today-shell-guard.mjs';
 import { addSourceTokens, l7IsUsed } from '../.claude/skills/lumi-qa/golden-lint.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -277,6 +279,7 @@ async function browserPass({ locale = 'ko' } = {}) {
     for (const [label, hash, opt = {}] of OPEN1_ROUTES) {
       await page.goto(`http://127.0.0.1:${PORT}/public/index.html${hash}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await page.waitForTimeout(700);
+      if (hash.startsWith('#/today')) await expectShell(page, 'v1', `copy-reach ${label}`);
       const clicked = [];
       for (const want of (opt.clicks || [])) {
         const ok = await page.evaluate((nm) => {

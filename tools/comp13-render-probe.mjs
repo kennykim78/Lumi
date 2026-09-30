@@ -22,6 +22,8 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { fixedContextOptions, fixClock, clockBanner } from './harness-clock.mjs';
+/* ★`0323` §3 1 (나) — 13e·13d 는 v1 1d 스테이지다. `#/today` 가 v2 오늘 면이면 **던진다**. */
+import { expectShell, ShellMismatch } from './_today-shell-guard.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 /* ★포트는 OS 가 고른다(`0313 §5 1` · 커밋 232450c 꼴) — 고정 4191 은 `0282-faces-walk` 와 같은 번호라
@@ -76,7 +78,10 @@ const results = [];
 async function measure(page, id, what, reach, marker) {
   const c = collector(page);
   let reached = false, err = '';
-  try { await reach(); reached = await marker(); } catch (e) { err = String(e && e.message ? e.message : e); }
+  try { await reach(); reached = await marker(); } catch (e) {
+    if (e instanceof ShellMismatch) throw e; // 껍질이 다르면 「도달 실패」 한 줄로 삼키지 않는다(`0323` §3 1)
+    err = String(e && e.message ? e.message : e);
+  }
   await page.waitForTimeout(400);
   c.off();
   results.push({ id, what, reached, err, pageerror: c.pe, consoleError: c.ce, requestfailed: c.rf });
@@ -131,6 +136,7 @@ try {
     async () => {
       await page.goto(URL_OF('#/today'), { waitUntil: 'networkidle', timeout: 30000 });
       await page.waitForTimeout(900);
+      await expectShell(page, 'v1', 'comp13-render-probe 13e #/today');
       await page.getByRole('button', { name: '오늘의 나 보기', exact: false }).first().click({ timeout: 8000 });
       await page.waitForTimeout(1000);
     },

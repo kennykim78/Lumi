@@ -25,6 +25,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 
 import { fixedContextOptions, fixClock, clockBanner, FIXED_DATE } from './harness-clock.mjs';
+/* ★`0323` §3 1 (나) — 8b·1d 는 v1 컴프 패리티다. `#/today` 가 v2 오늘 면이면 **던진다**(v2 를 8b/1d 로 이름 붙이지 않는다). */
+import { expectShell } from './_today-shell-guard.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PORT = 4189;
 const VIEWPORT = { width: 430, height: 932 };
@@ -124,6 +126,7 @@ async function captureImpl(browser, routes, seedPeople) {
     await page.goto(`http://127.0.0.1:${PORT}/public/index.html${hash}`, { waitUntil: 'networkidle', timeout: 30000 });
     await page.waitForSelector('h1, h2, .result-view, .mood-header, .screen', { timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(600);
+    if (hash.startsWith('#/today')) await expectShell(page, 'v1', `parity-capture ${id} ${hash}`);
     if (opt.reveal) {
       // Ensure any date/text input carries a valid value (fire real input events), then click
       // the exact submit CTA by accessible name (avoids segmented tabs). Swaps form → result view.

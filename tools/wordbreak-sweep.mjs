@@ -16,7 +16,7 @@
  *
  * ★안 보는 것(좁힌 범위를 출력에도 적는다 — 상위 조항 ①)
  *   · 줄 수·리듬·고아 단어 — 사람이 캡처로 본다.
- *   · 폼 제출 뒤 **결과 뷰**는 today/couple 만 연다(나머지는 진입 화면 상태만).
+ *   · 폼 제출 뒤 **결과 뷰**는 work(3b) 만 연다(나머지는 진입 화면 상태만 · 오늘은 v2 걸음 ① 착지만).
  *   · vi 로케일 · 다크 모드 · 실 API 화면(모임 보드 실합류).
  *
  *   node tools/wordbreak-sweep.mjs [--repeat=1]
@@ -27,6 +27,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { fixedContextOptions, fixClock, clockBanner } from './harness-clock.mjs';
+import { expectShell } from './_today-shell-guard.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const OUT = join(ROOT, '_workspace');
@@ -38,8 +39,11 @@ const REPEAT = Number((process.argv.find((a) => a.startsWith('--repeat=')) || '-
 /** 표면 목록 — `web/app.js resolve()` 의 라우트 전수 + 무설치 합류(별도 문서). */
 const SURFACES = [
   { id: 'home', url: '#/' },
-  { id: 'today-entry', url: '#/today?s=bored' },
-  { id: 'today-result', url: '#/today?s=bored', submit: true },
+  /* ★(가) `0323` §3 1 — `#/today?s=bored`(생일 심음)는 교체(2b1f6e0) 뒤 **v2 오늘 면**이다. 옛 두 줄
+   *   `today-entry`·`today-result` 는 v1 1d 이름으로 v2 를 쟀고 `submit` 은 버튼이 없어 조용히 건너뛰었다.
+   *   ⇒ 사실대로 한 줄(`v2-today` · 걸음 ① 착지)로 다시 쓰고 `shell: 'v2'` 로 **껍질을 단언**한다(아니면 던진다).
+   *   ⚠️안 보는 것: v2 걸음 ②~④(누름으로만 닿는다). `render-coverage` 는 이 주소로 `#/today` 커버를 센다(주소 불변). */
+  { id: 'v2-today', url: '#/today?s=bored', shell: 'v2' },
   { id: 'work-entry', url: '#/today?s=work' },
   { id: 'work-result', url: '#/today?s=work', submit: true },
   { id: 'friend-entry', url: '#/couple?s=bond' },
@@ -162,6 +166,7 @@ async function visit(browser, s) {
   const url = s.path ? `${BASE}${s.path}` : `${BASE}/public/index.html${s.url}`;
   await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
   await page.waitForTimeout(700);
+  if (s.shell) await expectShell(page, s.shell, `wordbreak-sweep ${s.id}`);
   if (s.submit) {
     const b = page.locator('[data-act="submit"]');
     if (await b.count()) await b.first().click({ timeout: 5000 }).catch(() => {});
@@ -230,7 +235,7 @@ if (!ov.length) console.log('   (없음 — 전 표면이 body 의 keep-all 을 
 for (const [k, v] of ov) console.log(`   ${v}× ${k}`);
 
 console.log('\n⚠️ 이 스윕이 **안 보는 것**: 줄 수·리듬·고아 단어(사람이 캡처로) · vi 로케일 · 다크 모드 ·');
-console.log('   실 API 결과 화면(모임 보드 실합류·유료 리포트 결제 후) · 폼 제출 결과는 today/work 만.');
+console.log('   실 API 결과 화면(모임 보드 실합류·유료 리포트 결제 후) · 폼 제출 결과는 work 만 · 오늘 = v2 걸음 ① 착지만.');
 
 writeFileSync(join(OUT, 'wordbreak-sweep.json'), JSON.stringify(all, null, 2));
 console.log(`\n원자료 → _workspace/wordbreak-sweep.json`);

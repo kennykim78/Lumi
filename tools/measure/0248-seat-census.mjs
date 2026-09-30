@@ -33,6 +33,8 @@ import { fixedContextOptions, fixClock } from '../harness-clock.mjs';
 import { clusters } from './0244-bucket-census.mjs';
 import { engineProbe, loaderProbe } from './0246-first-bucket.mjs';
 import { isMain } from '../_is-main.mjs';
+/* ★`0323` §3 1 (나) — 8b·1d 는 v1 아트보드 자리 판정이다. `#/today` 가 v2 오늘 면이면 **던진다**. */
+import { expectShell } from '../_today-shell-guard.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const PORT = 4248;
@@ -150,6 +152,7 @@ export async function runOnce(files, { routes = ROUTES, pick = null, marks = [] 
       await page.goto(`http://127.0.0.1:${PORT}/public/index.html${hash}`, { waitUntil: 'networkidle', timeout: 30000 });
       await page.waitForSelector('h1, h2, .result-view, .mood-header, .screen', { timeout: 8000 }).catch(() => {});
       await page.waitForTimeout(600);
+      if (hash.startsWith('#/today')) await expectShell(page, 'v1', `0248-seat-census ${id} ${hash}`);
       let clicked = null;
       if (opt.reveal) {
         /* ★★첫 판은 `parity-capture` 의 **옛 이름표**(「오늘의 흐름 보기」…)로 눌렀다 — L7 교정 뒤라 **하나도 안 맞았고**

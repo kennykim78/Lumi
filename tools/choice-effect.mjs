@@ -28,6 +28,8 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { isMain } from './_is-main.mjs';
+/* ★`0323` §3 1 (나) — v1 1d 를 누르는 자다. `#/today` 가 v2 오늘 면이면 **던진다**(조용히 v2 를 v1 이름으로 재지 않는다). */
+import { expectShell } from './_today-shell-guard.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PORT = 4251;
@@ -153,6 +155,7 @@ async function renderOnce(browser, mk, { route, clicks = [], seed }) {
   const page = await ctx.newPage();
   await page.goto(`http://127.0.0.1:${PORT}/public/index.html${route}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForTimeout(800);
+  if (route.startsWith('#/today')) await expectShell(page, 'v1', `choice-effect ${route}`);
   const trail = [];
   for (const want of clicks) {
     const ok = await page.evaluate((nm) => {

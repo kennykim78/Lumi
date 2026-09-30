@@ -24,6 +24,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { fixedContextOptions, fixClock, clockBanner, FIXED_DATE } from './harness-clock.mjs';
+/* ★`0323` §3 1 (나) — W3 리드는 v1 1d 결과다. `#/today?s=bored` 가 v2 오늘 면이면 **던진다**. */
+import { expectShell } from './_today-shell-guard.mjs';
 // ★정본에서 수입한다 — 이 표를 손으로 적으면 정본이 움직일 때 조용히 거짓이 된다(`0080 §2ⓑ`).
 import { LEAD_REASON } from '../web/reasonSource.js';
 
@@ -214,6 +216,7 @@ async function runOnce(browser, scenario, shot) {
   page.on('console', (m) => m.type() === 'error' && errors.push(`console:${m.text()}`));
   await page.goto(`${BASE}/public/index.html#/today?s=bored`, { waitUntil: 'networkidle', timeout: 30000 });
   await page.waitForTimeout(600);
+  await expectShell(page, 'v1', `verify-w3-lead ${scenario}`);
   const submit = page.locator('[data-act="submit"]');
   if (await submit.count()) await submit.first().click({ timeout: 5000 }).catch(() => {});
   await page.waitForSelector('[data-subject="self"] h1[data-anchor="hero"]', { timeout: 15000 });
