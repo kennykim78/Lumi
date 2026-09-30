@@ -1,0 +1,79 @@
+/**
+ * reportsStore.pin.test.js — **v1 리포트 핀의 저장 쪽 잠금**(0324 §3-② · 무DOM · node --test).
+ *
+ * ★무엇을 잠그나(관측 대상을 먼저 적는다):
+ *   P1 `saveReport` 가 **`{saved, reason}` 을 돌려준다**(지금까지 `undefined` — 쓰기 실패가 말없이 메모리로 넘어갔다).
+ *   P2 「답」(`answers`)과 계산 날짜(`when`)가 **레코드에 그대로 남는다**(재열람이 그것만 그린다).
+ *   P3 가득 차면(`QuotaExceededError`) `saved:false` + 이유 · ⛔**오래된 것을 말없이 지우지 않는다**(있던 레코드 그대로).
+ *   P4 답 없는 레코드(옛 꼴)는 `answers:null`·`when:null` 로 읽힌다(판별 = 답의 유무 · 버전 도장 아님).
+ * ⛔안 보는 것: 화면(재열람 분기·공유 카드는 `tools/measure/0324-report-pin.mjs` L1~L6 실브라우저 몫) ·
+ *   레코드 바이트(같은 자가 실측해 찍는다).
+ * ★각 시험 파일은 별 프로세스다 — 가짜 `localStorage` 를 여기서만 세운다(`reportsStore.test.js` 는 메모리 폴백 경로를 본다).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+/** 가짜 저장소 — `full` 이면 `lumi:reports` 쓰기만 `QuotaExceededError`(탐침 키는 통과). */
+function fakeStorage() {
+  const m = new Map();
+  const s = {
+    full: false,
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => {
+      if (s.full && k === 'lumi:reports') {
+        const e = new Error('quota');
+        e.name = 'QuotaExceededError';
+        throw e;
+      }
+      m.set(k, String(v));
+    },
+    removeItem: (k) => { m.delete(k); },
+    raw: m,
+  };
+  return s;
+}
+const store = fakeStorage();
+globalThis.localStorage = store;
+
+const { saveReport, latestReport, listReports } = await import('./reportsStore.js');
+
+const ANSWERS = {
+  report: { score: 61, band: 'mid', sections: [{ key: 'summary', text: 'x' }] },
+  forecastPoints: [{ value: 1 }, { value: 2 }],
+  weekAction: 'w',
+};
+
+test('P1 saveReport 는 {saved, reason} 을 돌려준다', () => {
+  const r = saveReport({ pairKey: 'pin-a', pair: null, meta: null, answers: ANSWERS, when: '2026-09-30' });
+  assert.deepEqual(r, { saved: true, reason: null });
+  const bad = saveReport({ answers: ANSWERS });
+  assert.equal(bad.saved, false, 'pairKey 없는 입력 = 저장 안 됨(말한다)');
+  assert.equal(typeof bad.reason, 'string');
+});
+
+test('P2 답과 when 이 레코드에 그대로 남는다', () => {
+  saveReport({ pairKey: 'pin-b', answers: ANSWERS, when: '2026-09-30' });
+  const rec = latestReport();
+  assert.equal(rec.pairKey, 'pin-b');
+  assert.deepEqual(rec.answers, ANSWERS, '답 전부');
+  assert.equal(rec.when, '2026-09-30', '계산 날짜');
+  /* 실제 저장소 바이트에도 있다(메모리 폴백이 아니라) */
+  assert.ok(JSON.parse(store.raw.get('lumi:reports'))[0].answers, '저장소에 답이 있다');
+});
+
+test('P3 가득 차면 saved:false + 이유 · 있던 레코드는 말없이 지워지지 않는다', () => {
+  const before = JSON.parse(store.raw.get('lumi:reports'));
+  store.full = true;
+  const r = saveReport({ pairKey: 'pin-c', answers: ANSWERS, when: '2026-09-30' });
+  store.full = false;
+  assert.equal(r.saved, false);
+  assert.equal(r.reason, 'QuotaExceededError');
+  assert.deepEqual(JSON.parse(store.raw.get('lumi:reports')), before, '저장소의 옛 레코드 그대로');
+});
+
+test('P4 답 없는 옛 레코드는 answers:null · when:null 로 읽힌다', () => {
+  saveReport({ pairKey: 'pin-old', orderId: 'ord', claimToken: 'tok' });
+  const rec = listReports().find((x) => x.pairKey === 'pin-old');
+  assert.equal(rec.answers, null);
+  assert.equal(rec.when, null);
+});
