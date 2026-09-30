@@ -7,7 +7,7 @@ description: Lumi 감독 루프 — Cowork 왕복과 Kenny 의 프롬프트 릴�
 
 **목표: Kenny 가 프롬프트를 나르지 않는다.** 판단은 코드 안의 두 자리(작업 트랙 = lumi-build 팀, 심사석 = `lumi-director`)가 닫고, 디자인은 `lumi-designer` 가 MCP 로 직접 그린다. Kenny 는 **Kenny 게이트**에서만 부른다.
 
-**실행 모드: 서브 에이전트.** 메인 스레드가 오케스트레이터 — `lumi-director`·`lumi-designer` 를 `Agent` 로 부르고(`model: "opus"`), 커밋·MCP 전송 권한 확인은 메인이 한다. 판정의 정본은 파일(`.Lumi_doc/supervisor/`)이다 — 반환값은 요약일 뿐.
+**실행 모드: 서브 에이전트.** 메인 스레드가 오케스트레이터 — `lumi-director`·`lumi-designer` 를 `Agent` 로 부르고(**늘 `model: "opus"`** — 판단 자리라 내리지 않는다), 커밋·MCP 전송 권한 확인은 메인이 한다. 작업 트랙 에이전트의 모델은 `lumi-build` 「모델 배정」 표를 따른다(보고서·캡처·게이트·반입 = Sonnet · 설계가 필요한 구현·검증 = Opus · 동시 에이전트 둘 이하). 판정의 정본은 파일(`.Lumi_doc/supervisor/`)이다 — 반환값은 요약일 뿐.
 
 ## 1. 언제 감독을 부르나 (이것 말고는 부르지 않는다)
 

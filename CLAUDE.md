@@ -68,7 +68,7 @@ B0(병렬·비개발: 케미카드 SNS 검증) · **B1 스캐폴딩**(Cafe24 PHP
 
 **파이프라인:** idea → `superpowers:brainstorming` → BMAD plan(`docs/bmad/`) → 스토리별 구현(`lumi-build`) → 완료 전 검증.
 
-**감독·디자인 (2026-09-28 · Cowork 폐지):** 갈림길(`.Lumi_doc/supervisor/README.md §10-b`)·웨이브 종료·디자인 필요/도착 시 **`lumi-direct`** 스킬로 코드 안 감독 `lumi-director` 를 부른다. 시안은 `lumi-designer` 가 **`lumi-design-studio`** 절차로 클로드 디자인 MCP 에 직접 쓴다. **Kenny 에게는 `lumi-direct` §4 Kenny 게이트(K1~K6)만 묻고**, 판정이 나오면 멈추지 않고 이어서 실행한다.
+**감독·디자인 (2026-09-28 · Cowork 폐지):** 갈림길(`.Lumi_doc/supervisor/README.md §10-b`)·웨이브 종료·디자인 필요/도착 시 **`lumi-direct`** 스킬로 코드 안 감독 `lumi-director` 를 부른다. 시안은 `lumi-designer` 가 **`lumi-design-studio`** 절차로 클로드 디자인 MCP 에 직접 쓴다. **Kenny 에게는 `lumi-direct` §4 Kenny 게이트(K1~K6)만 묻고**, 판정이 나오면 멈추지 않고 이어서 실행한다. **모델 배정(2026-09-30):** 감독·디자이너·qa-verifier·설계가 필요한 구현 = Opus / 보고서·캡처·게이트 실행·반입·작은 이월·이어받기 = Sonnet(Sonnet 코드 커밋은 Opus qa-verifier 가 반드시 검증) — 표는 `lumi-build`.
 
 ### ★★상위 조항: 검사의 관측 대상 (2026-08-04 승격)
 
