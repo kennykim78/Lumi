@@ -210,6 +210,8 @@ sh tools/smoke.sh                                # ③ 3/3 초록 재확인
 > ⚠️★**①만 하고 ②를 안 해도 당장은 동작한다.** 그래서 더 위험하다 — **아무도 안 운다.**
 ★**확인은 「배포했다」가 아니라 `smoke.sh` **3/3**이다.**
 
+> ★★**개정(2026-09-30 · `0323 §4-2` · K-005)** — 실측: 서버 판 = `0485dc3`(07-21) · HEAD 와 다른 파일 **8** · 임시 파일 `~/www/lumi/api/config.local.php` **있음**(09-02) · 정본 `~/lumi_config/config.local.php`(07-14 · Vercel origin 이 들었는지 **안 봄**). ⇒ 세트는 **네 줄**: ① `npm run deploy` ② ②의 `rm` 대신 **`mv ~/www/lumi/api/config.local.php ~/lumi_config/tmp-0930.php`**(웹 밖으로 · 되돌릴 수 있게 · ⛔웹 안에 `.bak` 로 두지 마라 — DB 비밀번호가 내려받힌다) ③ `sql/migrate-opened_at.sql`(★`tools/deploy.sh:29` 는 `migrate.sql` **만** 올린다) ④ smoke 3/3 — CORS ✗ 면 ②를 되돌린다. 실행은 K4(`README §11-b` 끝 줄 · Kenny 직접 지시).
+
 ---
 
 ## 6-c. 실사용 QA 발견 — **Kenny 가 적는 자리** (2026-09-01 신설)
