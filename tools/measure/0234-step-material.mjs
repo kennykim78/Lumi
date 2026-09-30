@@ -36,7 +36,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { mdTable, expandSlots } from '../ds-bundle.mjs';
+import { mdTable, expandSlots, slotSection } from '../ds-bundle.mjs';
 import { corpus } from './0218-report-golden.mjs';
 import { leafIndex } from './0220-branch-audit.mjs';
 import { TODAY_POSITIONS, PAIR_POSITIONS } from '../../engine/tarot2/spread.js';
@@ -77,16 +77,22 @@ export function declaredOf(cell) {
   return eq[eq.length - 1];
 }
 
-/** §2 — 슬롯 44 행 17. */
+/**
+ * §2 — 슬롯 표. ★제목을 **수까지 통째로** 찾지 않는다(`0329` — 44 → 45 개정에 `절을 못 찾았다` 로 터졌다).
+ *   `slotSection` 이 `## 2.` + `↔ 트레이스 필드` 한 줄만 고르고(0·2+ 이면 던진다)
+ *   **표를 센 슬롯 = 제목의 수** 를 단언한다. 옛 `17 행 · 44 슬롯` 고정 수는 **제목의 수**로 옮겼다
+ *   (행 수는 장이 선언하지 않는다 — 대신 슬롯 0 인 행을 파싱 실패로 던진다).
+ */
 export function stepRows(md = md09()) {
-  const t = mdTable(md, '## 2. 슬롯 44 ↔ 트레이스 필드');
+  const t = slotSection(md);
   const rows = t.body.map((r) => ({
     slots: expandSlots(r[0]), source: r[1], kind: r[2], faceCell: r[3], axis: r[4], note: r[5],
     declared: declaredOf(r[4]),
   }));
-  if (rows.length !== 17) die(`§2 가 17 행이 아니다 — ${rows.length}`);
+  const empty = rows.filter((r) => r.slots.length === 0);
+  if (empty.length) die(`§2 에 슬롯 0 인 행이 ${empty.length} — 첫 칸 파싱 실패`);
   const slots = rows.flatMap((r) => r.slots);
-  if (slots.length !== 44) die(`§2 슬롯이 44 가 아니다 — ${slots.length}`);
+  if (slots.length !== t.declared) die(`§2 슬롯이 제목(${t.declared})과 다르다 — ${slots.length}`);
   return rows;
 }
 
@@ -527,6 +533,12 @@ export function branchesOf(row, ctx) {
       }
       break;
     }
+
+    /* ⑪ `{cardMeaning}` — ★갈래 **0**(09장 §2 47행 조건 축 「갈래는 타로 쪽에서 이미 셈 … = **0**」 ·
+     *   §2-e 151행 `0328 §4-4`). `{cardName}` 과 같은 꼴(규약 4) — 이 칸에서 펼 갈래가 없다.
+     *   ⛔「0 이니까 아무거나」가 아니다: 아래 `out.length !== row.declared` 가 **선언 0** 과 맞대 본다. */
+    case '{cardMeaning}':
+      break;
 
     default:
       die(`펴는 법을 모르는 칸 — ${key}`);

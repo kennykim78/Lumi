@@ -52,6 +52,51 @@ export function mdTable(md, headingStartsWith) {
 }
 
 /**
+ * ★09장 §2 「슬롯 N ↔ 트레이스 필드」 절 제목 — **수를 빼고 고정된 부분으로** 찾는다(`0329`).
+ *
+ * ⚠️★사고: `0234-step-material`·`0220-branch-audit` 이 제목을 **수까지 통째로**(`## 2. 슬롯 44 ↔ …`)
+ *   찾았다. `dbecaf0` 이 슬롯을 44 → 45 로 늘리며 제목을 고치자 두 자가 `절을 못 찾았다` 로 터져
+ *   `node --test` 65 가 빨개졌다. 번들 생성기(`buildBundle`)는 `## 2. 슬롯` 앞머리만 찾아서 살았다.
+ * ⇒ 절은 **`## 2.` 로 시작하고 `↔ 트레이스 필드` 를 담은 줄** 하나로 고른다.
+ *   ⛔0 개·2 개 이상이면 던진다(모르면 터진다 — 첫 매치로 조용히 고르지 않는다).
+ * ★수는 버리지 않는다 — 제목에서 **따로 읽어** `slotSection` 이 표를 센 수와 맞댄다.
+ */
+export const SLOT_HEADING = Object.freeze({ prefix: '## 2.', stable: '↔ 트레이스 필드' });
+
+/** @returns {{ heading: string, declared: number }} heading = 제목 줄 전체 · declared = 제목의 N */
+export function slotSectionHeading(md) {
+  const hits = String(md).split('\n')
+    .map((l) => l.replace(/\r$/, ''))
+    .filter((l) => l.startsWith(SLOT_HEADING.prefix) && l.includes(SLOT_HEADING.stable));
+  if (hits.length !== 1) {
+    throw new Error(`ds-bundle: 슬롯 절 제목이 ${hits.length} 개다(1 이어야 한다) — 「${SLOT_HEADING.prefix} … ${SLOT_HEADING.stable}」`);
+  }
+  const m = hits[0].match(/^## 2\.\s*슬롯\s+(\d+)\s*↔ 트레이스 필드/);
+  if (!m) throw new Error(`ds-bundle: 슬롯 절 제목에서 수를 못 읽었다 — ${hits[0].slice(0, 60)}`);
+  return { heading: hits[0], declared: Number(m[1]) };
+}
+
+/** 제목의 수 ↔ 표를 센 수. ⛔어긋나면 던진다(조용히 한쪽을 믿지 않는다). */
+export function assertSlotCount(declared, counted, where = '09장 §2') {
+  if (!Number.isInteger(declared) || !Number.isInteger(counted) || declared !== counted) {
+    throw new Error(`ds-bundle: ${where} 제목은 슬롯 ${declared} 인데 표를 세면 ${counted} — 한쪽이 낡았다`);
+  }
+  return counted;
+}
+
+/**
+ * 09장 §2 표 — 제목을 고정 부분으로 찾고, **표를 센 슬롯 수 = 제목의 수** 를 단언한 뒤 돌려준다.
+ * @param {(cell: string) => string[]} [expand] 첫 칸 → 슬롯 이름들(부르는 자의 펼치기 규칙 · 기본 `expandSlots`)
+ */
+export function slotSection(md, expand = expandSlots) {
+  const { heading, declared } = slotSectionHeading(md);
+  const t = mdTable(md, heading);
+  const counted = t.body.reduce((n, r) => n + expand(r[0]).length, 0);
+  assertSlotCount(declared, counted);
+  return { ...t, heading, declared };
+}
+
+/**
  * 슬롯 이름 뽑기 + **범위 펼치기**. 09장 §2 는 두 곳에서 범위를 쓴다:
  *   `{q_couple1..4}`(한 이름 안의 범위) · `{p1}`…`{p5}`(두 이름 사이의 말줄임).
  * ⛔펼치지 않으면 43 이 37 로 세어진다 — 실측으로 확인한 자리다.
@@ -206,8 +251,9 @@ export function buildBundle(src = readSources()) {
 
   /* ① Slots — 09장 §2 표 그대로 + 펼친 슬롯 이름 + (읽히는 것만) 면 */
   /* ⚠️★절 제목의 수(「슬롯 43」)는 **낡을 수 있다** — RC15 가 `{daeun}` 을 더해 44 가 됐는데
-   *   제목은 43 그대로였다(실측 `0210`). ⇒ 제목이 아니라 **표를 세고**, 표 밑의 **선언**과 맞대 본다. */
-  const t2 = mdTable(md09, '## 2. 슬롯');
+   *   제목은 43 그대로였다(실측 `0210`). ⇒ 제목이 아니라 **표를 세고**, 표 밑의 **선언**과 맞대 본다.
+   * ★`0329` — 이제 제목의 수도 **표와 맞댄다**(`slotSection` · 어긋나면 던진다). 제목은 수를 빼고 찾는다. */
+  const t2 = slotSection(md09);
   stats.slotsDeclared = declaredSlots(md09);
   /* ⚠️★비고는 **끝에서** 읽는다 — 이유와 잠금은 `slotRowsOf`·`lastCell` 머리말에. */
   const { rows: slotRows, slots, faceKnown } = slotRowsOf(t2.body);

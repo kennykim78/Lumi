@@ -6,7 +6,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boardsOf, isPhone, measure, BOARD_ROUTE, v1Routes, expandGlob } from './0253-comp-binding.mjs';
 import { rowsOf } from './0214-copy-budget.mjs';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { slotSectionHeading } from '../ds-bundle.mjs';
 
+const CHAPTER09 = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '.Lumi_doc', 'spec-v2', '09-domain-experience-projection.md');
 const M = measure();
 
 test('CB1 ★파서 — turn 안 보드 · 폰 프레임 · 09장 밖 중괄호도 일단 줍는다(거르기는 measure) · turn 밖 보드는 던진다', () => {
@@ -68,13 +73,19 @@ test('CB5 ★★글로브를 글자로 대면 **문다** — 합만 닫는 검�
   assert.ok((M.byRoute['#/report'] || 0) > 1000, `★\`#/report\` 로 간 셀이 ${M.byRoute['#/report'] || 0} — 글로브가 안 펴진 꼴이다`);
 });
 
-test('CB4 ★09장 슬롯만 센다 — 걸음 슬롯 44 · 리포트 슬롯 12(분모는 장에서)', () => {
-  assert.equal(M.stepSlots, 44);
+test('CB4 ★09장 슬롯만 센다 — 걸음 슬롯 = 09장 §2 제목의 수 · 리포트 슬롯 12(분모는 장에서)', () => {
+  /* ★`0329` — 옛 판은 `44` 를 박았고 `0328 §4-4` 가 `{cardMeaning}` 을 더하자(44 → 45) 거짓 빨강이 났다.
+   *   이 잠금의 뜻은 「절대수 44」가 아니라 「**장이 선언한 걸음 슬롯이 전부 컴프에 앉는다**」다
+   *   ⇒ 분모를 **장의 §2 제목**에서 읽는다(`slotSectionHeading` · `measure` 의 `stepRows` 와 다른 길).
+   *   ⚠️제목 ↔ 표 어긋남은 `slotSection` 이 던진다(`tools/slot-heading.test.mjs` SH3). */
+  const declared = slotSectionHeading(readFileSync(CHAPTER09, 'utf8')).declared;
+  assert.ok(declared >= 40, `제목 수 ${declared} — 파싱이 비면 아래가 공허하다`);
+  assert.equal(M.stepSlots, declared);
   assert.equal(M.reportSlots, 12);
   assert.equal(M.stepPresent.length + M.stepMissing.length, M.stepSlots);
   /* ★★상수 ⑨(`0257 §6-b`) — **합만 닫으면 통이 뒤바뀌어도 초록이다.** 위 한 줄은 두 통의 합만 본다:
    *   `stepPresent` 에 있어야 할 것이 `stepMissing` 으로 넘어가도 합은 그대로 44 다.
    *   ⇒ **통마다 닫는다** — 없는 것은 이름으로, 있는 것은 수로. (같은 병이 `CB3` 에서 795 셀을 숨겼다.) */
   assert.deepEqual(M.stepMissing, [], `★컴프에 자리가 없는 걸음 슬롯이 생겼다 — ${M.stepMissing.join(' · ')}`);
-  assert.equal(M.stepPresent.length, 44, '★걸음 슬롯이 전부 컴프에 앉지 않는다');
+  assert.equal(M.stepPresent.length, declared, '★걸음 슬롯이 전부 컴프에 앉지 않는다');
 });

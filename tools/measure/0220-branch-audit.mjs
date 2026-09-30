@@ -38,6 +38,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { corpus } from './0218-report-golden.mjs';
+import { slotSectionHeading, assertSlotCount } from '../ds-bundle.mjs';
 import { isMain } from '../_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
@@ -89,9 +90,14 @@ export function declaredOf(cell) {
 
 /** 09장 §2(17 칸 · 44 슬롯) + §2-d(12 칸 · 12 슬롯). */
 export function declarations(md = readFileSync(CHAPTER, 'utf8')) {
-  const step = tableAfter(md, '## 2. 슬롯 44 ↔ 트레이스 필드', '### 2-a.').map((r) => ({
+  /* ★제목을 **수까지 통째로** 찾지 않는다(`0329` — 44 → 45 개정에 `절을 못 찾았다` 로 터졌다).
+   *   `slotSectionHeading` 이 `## 2.` + `↔ 트레이스 필드` 한 줄만 고르고(0·2+ 이면 던진다),
+   *   이 자의 펼치기(`slotsOf`)로 센 수를 **제목의 수**와 맞댄다(어긋나면 던진다). */
+  const { heading, declared: headingCount } = slotSectionHeading(md);
+  const step = tableAfter(md, heading, '### 2-a.').map((r) => ({
     where: '§2', slots: slotsOf(r[0]), source: r[1], kind: r[2], face: r[3], axis: r[4], declared: declaredOf(r[4]),
   }));
+  assertSlotCount(headingCount, step.reduce((n, r) => n + r.slots.length, 0), '0220-branch-audit 09장 §2');
   const report = tableAfter(md, '## 2-d. 리포트 면 슬롯', '★**리포트는 재렌더다**').map((r) => ({
     where: '§2-d', slots: slotsOf(r[0]), source: r[1], kind: r[2], face: '리포트', axis: r[3], declared: declaredOf(r[3]),
   }));
@@ -178,6 +184,15 @@ export const BINDINGS = Object.freeze({
     //   (첫 판은 `slots.length` 로 어림해 2 를 곱했고 「선언 < 실측」이라는 **거짓 어긋남**을 냈다.)
     how: 'arity', slotFactor: 1, path: 'tarot.positions[].id',
     why: '`{position}` = 자리 5 · `{cardName}` 은 **타로 갈래에서 센다**(§2-a 규약 4) ⇒ 이 칸에서 잴 것은 `{position}` 뿐',
+  },
+  cardMeaning: {
+    // ★`0329` — 09장 §2 47행(`0328 §4-4` 신설). 종류 「**사실**(카드는 사실 · 제1조)」 · 조건 축 「갈래는
+    //   **타로 쪽에서 이미 셈**(규약 4 · `{cardName}` 과 같은 꼴) = **0**」 ⇒ `{cardName}` 처럼 이 칸에서 잴 갈래가 없다.
+    //   ⛔`tarot.positions[].meaningKey` 의 값 수(표본 200 에서 30)를 재면 선언 0 과 **거짓 어긋남**이 난다
+    //   (`{position}{cardName}` 배수 사고와 같은 꼴). 코드가 실제로 채우는 자리 = `web/screens/v2-couple-steps.js`
+    //   `p.meaningKey` → `tarotPack[p.meaningKey]`(194d69d · 없으면 던진다).
+    how: 'no', cls: UNMEASURABLE.SEAT,
+    why: '종류 「사실(카드)」 · 조건 축 「갈래는 타로 쪽에서 이미 셈 = **0**」(09장 §2 47행 · 규약 4) — 출처 `tarot.positions[].meaningKey` 를 코드(`v2-couple-steps.js`)가 그대로 읽는다',
   },
   'signal+interp': {
     how: 'parts',

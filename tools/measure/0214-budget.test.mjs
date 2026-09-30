@@ -19,9 +19,11 @@ test('Q1 — every row of 09 ch. §2 and §2-d declares its own N (no `?` left)'
   assert.deepEqual(report.filter((r) => r.n === null).map((r) => r.slots.join(' ')), [],
     '09장 §2-d 에 `= **N**` 이 없는 행이 있다');
   // and the rows really were parsed — an empty table would also satisfy the two above
+  // ★row identity is pinned on purpose (a parse slip would still close any count) — `{cardMeaning}` added by
+  //   09 ch. §2 line 47 (`0328 §4-4` · `0329`), directly under `{position}{cardName}`.
   assert.deepEqual(step.map((r) => r.slots[0]), [
     '{signal0}', '{q1}', '{invite}', '{flow}', '{q_pend}', '{revealed}', '{pillar_y}',
-    '{position}', '{signal}', '{final}', '{score}', '{precisionNote}', '{attract}',
+    '{position}', '{cardMeaning}', '{signal}', '{final}', '{score}', '{precisionNote}', '{attract}',
     '{q_couple1}', '{boardPair}', '{p1}', '{daeun}',
   ]);
   assert.deepEqual(report.map((r) => r.slots[0]), [
