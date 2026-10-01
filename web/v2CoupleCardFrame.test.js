@@ -27,6 +27,7 @@ import { POSITION_KEYS } from './v2StepKeys.js';
 import { judgePair } from '../engine/judge.js';
 import { deckOrder, pairDeckId } from '../engine/tarot2/spread.js';
 import { cardTexts } from './screens/v2-couple-steps.js';
+import { fontsInPage, parseUnicodeRange, fontCoverageProblems } from './v2FontProbe.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PACK = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
@@ -93,78 +94,17 @@ function serve(overrides = {}) {
   });
 }
 
-/**
- * ★글꼴 적재 대기 + 단언(판정 `0330 §2-7`·§3-3 · `0328 §15` r1 교훈 「글꼴 적재 확인 없음」).
- * 실측(`_workspace/0330/fonts/probe-before-*.txt`): woff2 를 막거나 1.5초 늦추면 이 시험의 원자료가
- * 뜻 폭 150→153 · x 232→234.7 · 134→135.4 로 바뀐다 = `0330` 전수에서 흔들린 값 그대로(폴백 글꼴로 잰 값).
- * (⚠️이 수들은 **거터 고침 전(`0329` B1) 기하**다 — 거터 뒤 본 글꼴 값은 뜻 폭 198 · 화살표 x 256 · 나 틀 x 134:
- *  `_workspace/0329/gutter/cardframe-after.txt` RAW. 줄 왼쪽이 −24 · 든 틀 폭이 +48 이라
- *  든 틀 중심은 제자리(−24 + 48/2)이고, 든 틀 **오른쪽**에 선 것(③ 화살표 232→256 · ③ 빈 틀 323→347)은 +24 ·
- *  **왼쪽**에 선 것(② 빈 틀 107→83 · ② 화살표 178→154)은 −24 옮긴다.)
- * 그래서 재기 전에 ① 레이아웃을 한 번 강제해 보이는 글자의 글꼴 적재를 걸고 ② `document.fonts.ready` 를 기다리고
- * ③ 잴 **글자 하나하나**(코드포인트)마다 그 글자를 덮는 면이 실제로 적재됐는지 단언한다.
- * ⚠️`document.fonts.check` 는 공허하게 참이다 — 실측(`probe-after-abort.txt`): 면이 전부 `error` 여도 7/7 참. 그래서 안 쓴다.
- * ⚠️「같은 굵기 면이 하나라도 loaded」도 공허하다 — `fonts.css` 는 Noto Sans KR 를 **124 개 unicode-range 조각**으로
- *   나눈다. 잰 글자를 덮는 조각만 실패하면 다른 조각이 loaded 라 초록인 채 폴백으로 잰다(qa `0330` mutD 실측:
- *   조각 7 개 삭제 → 뜻 폭 153 · x 234.734375 · 135.3671875 · 294.6328125 = 흔들린 값 그대로 · 시험 초록).
- * 그래서 판정(밖 · `fontProblems`)은 글자마다: **같은 굵기·모양이고 unicodeRange 가 그 글자를 덮는** Noto 면 중
- *   `loaded` 가 하나 이상 · `error` 는 0(겹치는 조각 — 공백·마침표는 조각 2 개가 덮는다 — 중 하나라도 404 면 운다).
- *   덮는 면이 0 이면 그것도 운다(모르면 터진다). 잰 글자 수 = 원자료 글자에서 **따로** 센 수와 같아야 한다(> 0) —
- *   선택자가 바뀌어 단언이 조용히 빠지는 것을 막는다.
- * 이 함수는 **자료만** 돌려준다(판정은 밖에서 · 페이지 안에는 파서가 없다).
- * ⛔고정 타임아웃을 늘려서 끄지 않는다.
+/*
+ * ★2026-10-01(`0329 §3` B3) — `fontsInPage` · `parseUnicodeRange` · 커버리지 판정 몸은
+ * **`./v2FontProbe.js` 로 옮겼다**(이 파일 전체를 `import` 하면 아래 모든 `test(...)`(실브라우저
+ * 3 회 포함)가 **그대로 돈다** — `node:test` 는 CLI `--test` 없이도 즉시 실행된다(실측).
+ * `0329 §3` B3 의 전 셀 측정 도구(`tools/measure/` 아래 신규 · 파일명은 `silent-read` 오탐을
+ * 피하려 글자로 안 적는다)가 전 셀 352 개에 **같은 방법**을 써야 해서 시험 파일 자체는 못
+ * 불러온다 ⇒ 순수 몸만 공유 모듈로 빼고 **여기서 불러 쓴다**(재구현 0).
+ * 이 파일 안의 `fontProblems(f, snap)` **서명·동작·순서는 그대로**다 — 커버리지 판정은
+ * `fontCoverageProblems` 위임, 스냅숏 자기검증(`expectedProbeTexts`)은 여기 그대로 남는다
+ * (이 스냅숏 모양은 이 파일 전용이라 공유 모듈이 몰라도 된다).
  */
-async function fontsInPage() {
-  const FAMILY = 'Noto Sans KR';
-  const step = [...document.querySelectorAll('[data-couple-step]')].find((e) => !!e.offsetParent);
-  document.body.getBoundingClientRect();                  // 레이아웃 강제 → 보이는 글자의 글꼴 적재가 걸린다
-  await document.fonts.ready;
-  const probes = [];
-  const probe = (el, cls, text) => {
-    const cs = getComputedStyle(el);
-    probes.push({ cls, text, first: cs.fontFamily.split(',')[0].trim().replace(/["']/g, ''),
-      style: cs.fontStyle, weight: String(cs.fontWeight), size: cs.fontSize });
-  };
-  if (step) {
-    const sel = '.v2-step__position, .v2-step__pair-label, .v2-step__card, .v2-step__upright, .v2-step__reversed, .v2-step__mean';
-    for (const el of step.querySelectorAll(sel)) {
-      probe(el, [...el.classList].find((k) => k.startsWith('v2-step__')), el.textContent);
-    }
-    const a = step.querySelector('.v2-step__pair-arrow');
-    if (a) probe(a, 'v2-step__pair-arrow', getComputedStyle(a, '::before').content.replace(/^"|"$/g, ''));
-  }
-  const faces = [...document.fonts].filter((f) => f.family.replace(/["']/g, '') === FAMILY)
-    .map((f) => ({ style: f.style, weight: String(f.weight), range: f.unicodeRange, status: f.status }));
-  return { family: FAMILY, step: step ? step.getAttribute('data-couple-step') : null, probes, faces };
-}
-
-/**
- * CSS `unicode-range` 값 → `[시작, 끝]` 구간 목록. 범위(`U+AC00-D7A3`) · 한 점(`U+20`) · 와일드카드(`U+4??` =
- * U+400-4FF) · 대소문자 무관 · 쉼표 구분. ★모르는 꼴이면 **던진다**(0 매치로 조용히 통과하지 않게).
- * @param {string} s
- * @returns {Array<[number, number]>}
- */
-export function parseUnicodeRange(s) {
-  if (typeof s !== 'string' || !s.trim()) throw new Error(`unicode-range 빈 값: ${JSON.stringify(s)}`);
-  const HEX = '[0-9a-fA-F]';
-  const one = new RegExp(`^[uU]\\+(${HEX}{1,6})(?:-(${HEX}{1,6}))?$`);
-  const wild = new RegExp(`^[uU]\\+(${HEX}{0,5})(\\?{1,6})$`);
-  return s.split(',').map((raw) => {
-    const part = raw.trim();
-    let lo; let hi;
-    const w = wild.exec(part);
-    const m = one.exec(part);
-    if (w && w[1].length + w[2].length <= 6) {
-      lo = parseInt(w[1] + '0'.repeat(w[2].length), 16);
-      hi = parseInt(w[1] + 'F'.repeat(w[2].length), 16);
-    } else if (m) {
-      lo = parseInt(m[1], 16);
-      hi = m[2] === undefined ? lo : parseInt(m[2], 16);
-    } else throw new Error(`unicode-range 조각을 못 읽는다: 「${part}」 (전체 「${s}」)`);
-    if (!(lo <= hi) || hi > 0x10FFFF) throw new Error(`unicode-range 조각이 뒤집혔거나 범위 밖: 「${part}」`);
-    return [lo, hi];
-  });
-}
 
 /** 걸음 원자료가 말하는 **잰 글자** — 탐침(페이지)과 따로, 스냅숏 필드 + i18n 에서 다시 세운다. */
 function expectedProbeTexts(snap) {
@@ -179,28 +119,13 @@ function expectedProbeTexts(snap) {
 
 /**
  * ★글꼴 판정 — 원자료만(`fontsInPage` 결과 + 같은 걸음 스냅숏). 문제 목록 + 원자료에 넣을 결정론 요약.
+ * 커버리지(글자마다 덮는 면이 loaded 인가)는 `fontCoverageProblems`(`./v2FontProbe.js`)가 재고,
+ * 이 함수는 그 위에 **이 파일 전용** 스냅숏 자기검증(잰 글자 집합 · 잰 글자 수)만 얹는다.
  * @param {{family:string, probes:object[], faces:object[]}} f
  * @param {object|null} snap 카드 걸음이면 스냅숏(잰 글자 수 대조) · 아니면 null(덮개만 본다)
  */
 export function fontProblems(f, snap) {
-  const p = [];
-  const faces = f.faces.map((x) => ({ ...x, ranges: parseUnicodeRange(x.range) }));
-  if (!faces.length) p.push(`${f.family} 면 0`);
-  let glyphs = 0;
-  for (const pr of f.probes) {
-    if (pr.first !== f.family) { p.push(`글꼴 ${pr.first} ≠ ${f.family} 「${pr.text}」`); continue; }
-    for (const ch of pr.text) {
-      const cp = ch.codePointAt(0);
-      glyphs += 1;
-      const cover = faces.filter((x) => x.weight === pr.weight && x.style === pr.style
-        && x.ranges.some(([lo, hi]) => cp >= lo && cp <= hi));
-      const tag = `U+${cp.toString(16).toUpperCase().padStart(4, '0')} 「${ch}」 ${pr.style} ${pr.weight} (${pr.cls})`;
-      if (!cover.length) p.push(`덮는 면 0 — ${tag}`);
-      else if (!cover.some((x) => x.status === 'loaded')) p.push(`덮는 면 loaded 0 (${cover.map((x) => x.status).join(',')}) — ${tag}`);
-      const bad = cover.filter((x) => x.status === 'error').length;
-      if (bad) p.push(`덮는 면 error ${bad} — ${tag}`);
-    }
-  }
+  const { problems: p, glyphs, summary } = fontCoverageProblems(f);
   if (snap) {
     const want = expectedProbeTexts(snap);
     const key = (xs) => xs.map(([c, t]) => `${c}=${t}`).sort().join(' | ');
@@ -209,7 +134,7 @@ export function fontProblems(f, snap) {
     const wantGlyphs = want.reduce((n, [, t]) => n + [...(t || '')].length, 0);
     if (!(glyphs > 0) || glyphs !== wantGlyphs) p.push(`${snap.step}: 잰 글자 수 ${glyphs} ≠ 원자료 ${wantGlyphs}`);
   }
-  return { problems: p, summary: { family: f.family, probes: f.probes.length, glyphs } };
+  return { problems: p, summary };
 }
 
 test('FT ★unicode-range 파서 · 글자별 덮개 판정(순수 · 브라우저 없음)', () => {
@@ -282,10 +207,20 @@ function snapshotInPage() {
       const cs = getComputedStyle(m);
       const r = document.createRange();
       r.selectNodeContents(m);
+      /* ★qa ⑤(`0329 §3` B3) — 뜻 줄 계산 스타일(font-size·line-height·color)을 단언하려면
+         `--v2-ink-secondary` 의 **해석값**이 필요하다(토큰 리터럴 hex 와 `getComputedStyle().color`
+         의 `rgb(...)` 서식이 달라 글자로는 못 맞댄다). 임시 노드로 **같은 변수**를 입혀 브라우저가
+         해석한 값을 뜬다 — 토큰 값을 이 시험에 베끼지 않는다(값이 바뀌어도 이 시험은 안 썩는다). */
+      const probe = document.createElement('span');
+      probe.style.cssText = 'color: var(--v2-ink-secondary)';
+      document.body.appendChild(probe);
+      const inkSecondaryResolved = getComputedStyle(probe).color;
+      probe.remove();
       out.mean = {
         text: m.textContent, wordBreak: cs.wordBreak, textOverflow: cs.textOverflow, whiteSpace: cs.whiteSpace,
         overflow: cs.overflow, lineClamp: cs.webkitLineClamp, overflowing: m.scrollWidth > m.clientWidth || m.scrollHeight > m.clientHeight + 1,
         lines: new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size, width: m.clientWidth,
+        fontSize: cs.fontSize, lineHeight: cs.lineHeight, color: cs.color, inkSecondaryResolved,
       };
     } else out.mean = null;
   }
@@ -482,6 +417,11 @@ export function meaningProblems(w, sample, { enforceLineCap = true } = {}) {
     if (x.mean.wordBreak !== 'keep-all') p.push(`${x.step}: word-break ${x.mean.wordBreak}`);
     if (x.mean.textOverflow === 'ellipsis' || x.mean.whiteSpace === 'nowrap' || x.mean.overflowing) p.push(`${x.step}: 말줄임·넘침`);
     if (x.mean.lineClamp && x.mean.lineClamp !== 'none') p.push(`${x.step}: line-clamp ${x.mean.lineClamp}`);
+    /* ★qa ⑤(`0329 §3` B3) — 뜻 줄 계산 스타일 단언(실값 판 = 12a · `v2-couple.css` `.v2-step__pair-frame .v2-step__mean`).
+       색은 토큰 리터럴과 안 맞대고 **해석값**(스냅숏이 같은 노드에서 뜬 `inkSecondaryResolved`)과 맞댄다. */
+    if (x.mean.fontSize !== '13px') p.push(`${x.step}: 뜻 줄 font-size ${x.mean.fontSize} ≠ 13px`);
+    if (x.mean.lineHeight !== '19.5px') p.push(`${x.step}: 뜻 줄 line-height ${x.mean.lineHeight} ≠ 19.5px`);
+    if (x.mean.color !== x.mean.inkSecondaryResolved) p.push(`${x.step}: 뜻 줄 color ${x.mean.color} ≠ --v2-ink-secondary(${x.mean.inkSecondaryResolved})`);
     if (enforceLineCap && !(x.mean.lines >= 1 && x.mean.lines <= 3)) p.push(`${x.step}: 줄 ${x.mean.lines}(기준 2 ≤ 3)`);
   }
   return p;
@@ -525,4 +465,39 @@ test('M4 ★실렌더 — 같은 카드(② 전차) 정 · 역 두 판의 뜻 �
   assert.equal(t2(wu).sides.find((s) => s.holds).cardName, t2(wr).sides.find((s) => s.holds).cardName, 'DOM 카드 이름이 같아야 한다');
   assert.notEqual(t2(wu).mean.text, t2(wr).mean.text, '★정 · 역 뜻이 DOM 에서 같다');
   tc.diagnostic(`M4 — ${up.card.id} 정 「${t2(wu).mean.text}」(${t2(wu).mean.lines}줄) / 역 「${t2(wr).mean.text}」(${t2(wr).mean.lines}줄 — 0329 후보)`);
+});
+
+/**
+ * M5 ★뮤테이션(순수 · 브라우저 없음) — qa ⑤(`0329 §3` B3) 스타일 단언이 **한 값만** 틀려도 운다.
+ * 실브라우저를 다시 안 띄운다 — 올바른 스냅숏 하나를 손으로 지어(값은 M3 가 실측으로 보증) 한 필드씩
+ * 흔든 사본을 먹인다. 양성 대조(흔들기 전 = 문제 0)가 먼저 서야 뮤테이션이 뜻을 가진다.
+ */
+test('M5 ★뮤테이션 — 뜻 줄 스타일(font-size·line-height·color) 한 값을 바꾸면 운다', () => {
+  const tr = traceOf(BASE.me, BASE.target);
+  const pos = tr.positions.find((q) => q.id === POS_OF.tension);
+  const text = TAROT[pos.meaningKey];
+  const pill = pos.reversed ? 'v2-step__reversed' : 'v2-step__upright';
+  const okColor = 'rgb(110, 106, 99)';
+  const good = {
+    step: 'tension',
+    frameKids: ['v2-step__position', 'v2-step__card', pill, 'v2-step__mean'],
+    mean: {
+      text, wordBreak: 'keep-all', textOverflow: 'clip', whiteSpace: 'normal', overflow: 'visible',
+      lineClamp: 'none', overflowing: false, lines: 2, width: 198,
+      fontSize: '13px', lineHeight: '19.5px', color: okColor, inkSecondaryResolved: okColor,
+    },
+  };
+  const w = (snap) => ({ errors: [], snaps: [snap] });
+  /* 양성 대조 — 흔들기 전엔 문제 0(대조군이 안 서면 아래 뮤테이션은 아무것도 증명 못 한다). */
+  assert.deepEqual(meaningProblems(w(good), BASE), []);
+  const bad = (patch) => ({ ...good, mean: { ...good.mean, ...patch } });
+  const fontSizeBad = meaningProblems(w(bad({ fontSize: '14px' })), BASE);
+  assert.ok(fontSizeBad.some((x) => x.includes('font-size 14px ≠ 13px')), fontSizeBad.join(' / '));
+  const lineHeightBad = meaningProblems(w(bad({ lineHeight: '21px' })), BASE);
+  assert.ok(lineHeightBad.some((x) => x.includes('line-height 21px ≠ 19.5px')), lineHeightBad.join(' / '));
+  const colorBad = meaningProblems(w(bad({ color: 'rgb(1, 2, 3)' })), BASE);
+  assert.ok(colorBad.some((x) => x.includes(`color rgb(1, 2, 3) ≠ --v2-ink-secondary(${okColor})`)), colorBad.join(' / '));
+  /* 토큰이 바뀌어도(해석값이 같이 움직이면) 안 운다 — 리터럴이 아니라 해석값과 맞대는 설계를 잠근다. */
+  const tokenMoved = meaningProblems(w(bad({ color: 'rgb(9, 9, 9)', inkSecondaryResolved: 'rgb(9, 9, 9)' })), BASE);
+  assert.deepEqual(tokenMoved, []);
 });

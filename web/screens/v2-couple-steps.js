@@ -430,8 +430,12 @@ export const COUPLE_BACK_HASH = DOOR_HASH;
  * @param {'tension'|'flow'} step
  * @param {{position:string, cardName:string, reversed:boolean, meaning:string}} card
  * @param {{me:string, them:string}} labels
+ *
+ * ★2026-10-01(`0329 §3` B3) — **내보냈다**(여기만 몸이고 복제본 0) · `tools/measure/0329-couple-meaning-linecap.mjs`
+ *   가 전 셀(면 4 × 카드 22 × 정역 2 × 자리 2)을 **합성 카드로** 이 틀에 직접 그려 뜻 줄 수를 잰다 ·
+ *   화면 흐름(`draw`)은 **무변경** — 이 함수의 동작·서명·호출부는 그대로다.
  */
-function cardPair(step, card, labels) {
+export function cardPair(step, card, labels) {
   const holder = CARD_HOLDER_OF[step];
   if (!holder) throw new Error(`v2-couple-steps: no card holder for step '${step}'`);
   const row = document.createElement('div');

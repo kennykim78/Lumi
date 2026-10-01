@@ -168,6 +168,15 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
     add(r.ok && !empty ? "PASS" : "FAIL", "tests",
       empty ? `${detail} — ★0개 실행: 통과가 아니라 **검사 안 함**이다` : detail,
       r.ok ? "" : tail(r.out));
+    /* ★qa ⑥(`0329 §3` B3) — skip > 0 이면 **WARN 한 줄**(개수 · 사유 첫 줄). node:test spec
+     *   리포터가 건너뛴 시험을 `﹣ <이름> (…ms) # <사유>` 로 찍는다(U+FE63 머리 · `execSync`
+     *   파이프로 캡처해도 이 파일에서 쓰는 포맷 — 실측). 사유가 여러 줄이면 **첫 줄만**(둘째
+     *   줄부터는 라벨 없이 떨어진다 · `playwright 부재` 류가 전형). ⚠️못 뜨면 **0 으로 뭉개지
+     *   않고** 추출 실패라고 적는다(「모른다」≠「0」). */
+    if (counted && skip > 0) {
+      const skipLine = r.out.match(/^﹣.*#\s*(.+)$/m);
+      add("WARN", "tests skipped", `skip ${skip} — ${skipLine ? skipLine[1] : "사유 추출 실패(리포터 형식이 바뀌었나?)"}`);
+    }
   }
 }
 
