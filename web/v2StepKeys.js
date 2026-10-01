@@ -57,29 +57,31 @@ export const STEP2_QUESTION_BY_INSTRUMENT = Object.freeze({
 /* ─── 걸음 ② 뒷부분(행동 → 반응) · 0277 ■3 ──────────────────────────────── */
 
 /** 걸음 ② 해석 — `{interp} · 오늘 ② · <band>`(재료표). band 는 `today.favor.band`.
- *  ★52~56 → **47~51**(2026-09-22 · `0288` 마이그레이션) — 09장이 궁합 ① 끌림 열 줄을 내려서
- *  같은 식구의 뒤 자리가 **열 칸 당겨졌다**. ⛔글자는 그대로다(자리로 짝지었다). */
+ *  ★52~56 → 47~51(`0288` 마이그레이션) → **32~36**(2026-10-01 · `0332` — 궁합 ②③④ 의 `{signal}`
+ *  15 칸이 화면에서 내려가며 `{interp}` 식구의 뒤 자리가 **열다섯 칸 더 당겨졌다**). ⛔글자는 그대로다(자리로 짝지었다). */
 export const INTERP_STEP2_BY_BAND = Object.freeze({
-  good: 'step.signal-interp.47',
-  smooth: 'step.signal-interp.48',
-  neutral: 'step.signal-interp.49',
-  caution: 'step.signal-interp.50',
-  hard: 'step.signal-interp.51',
+  good: 'step.signal-interp.32',
+  smooth: 'step.signal-interp.33',
+  neutral: 'step.signal-interp.34',
+  caution: 'step.signal-interp.35',
+  hard: 'step.signal-interp.36',
   /* ★★uncertain 날(`today.favor === null`) — 09장 §2 46행 꼬리 `{interp}` 오늘 ② (uncertain × null) 1
-     (2026-09-29 · `0317 §5 A`) · 행 **끝** 자리(⛔기존 번호 이동 0). 호출부는 favor 가 null 이면 이 칸을 읽는다. */
-  null: 'step.signal-interp.85',
+     (2026-09-29 · `0317 §5 A`) · 행 **끝** 자리(⛔기존 번호 이동 0 — 식구가 줄어드는 만큼 행 끝 번호만 따라 당겨진다).
+     ★85 → **70**(`0332`). 호출부는 favor 가 null 이면 이 칸을 읽는다. */
+  null: 'step.signal-interp.70',
 });
 
 /**
  * ★★걸음 ① 풀이 — `{interp} · 오늘 ① · <strength>`(재료표) · strength 는 `judgment.strength.band`
  * (09장 §2 46행 「오늘 ①4」 · 2026-09-28 · `0311 §5` 2-a). 컴프 `4a` 머리 요약 줄 「걸음 1 · {q1} · {interp}」 의 값이다.
  * ⚠️앞 판에는 이 지도가 **없었다** — 걸음 ① 머리에 오행 한 글자(라벨 없음)를 세웠다(`0311 §2-1` T1).
+ * ★43~46 → **28~31**(2026-10-01 · `0332` — 궁합 ②③④ `{signal}` 15 칸 내림으로 열다섯 칸 당겨졌다).
  */
 export const INTERP_STEP1_BY_STRENGTH = Object.freeze({
-  balanced: 'step.signal-interp.43',
-  strong: 'step.signal-interp.44',
-  uncertain: 'step.signal-interp.45',
-  weak: 'step.signal-interp.46',
+  balanced: 'step.signal-interp.28',
+  strong: 'step.signal-interp.29',
+  uncertain: 'step.signal-interp.30',
+  weak: 'step.signal-interp.31',
 });
 
 /**
@@ -151,11 +153,13 @@ export const SCORE_BY_BAND = Object.freeze({
  * ⚠️★배지 `{score}` 는 오늘 면에 **없다**(09장 §2 `{score}` 면 = couple · `8b` 점수 0) — `SCORE_BY_BAND` 는 궁합·리포트가 쓴다.
  * 라벨은 「오늘과 카드」(i18n `v2steps.step4Signal` · `0309 §8-3`) · 「풀이」.
  */
+/* ★`{signal}` 오늘 ④ 는 식구 **앞머리**(오늘 블록 1~12)에 있어 `0332`(궁합 ②③④ 내림)로 안 움직였다. */
 export const SIGNAL_STEP4_BY_AGREE = Object.freeze({
   align: 'step.signal-interp.10', cross: 'step.signal-interp.11', open: 'step.signal-interp.12',
 });
+/** ★52~54 → **37~39**(2026-10-01 · `0332` — 궁합 ②③④ `{signal}` 15 칸 내림으로 열다섯 칸 당겨졌다). */
 export const INTERP_STEP4_BY_AGREE = Object.freeze({
-  align: 'step.signal-interp.52', cross: 'step.signal-interp.53', open: 'step.signal-interp.54',
+  align: 'step.signal-interp.37', cross: 'step.signal-interp.38', open: 'step.signal-interp.39',
 });
 
 /** 도구별 행동 버튼의 **i18n 키**(글자는 컴프 · `0277` §1 방식). */

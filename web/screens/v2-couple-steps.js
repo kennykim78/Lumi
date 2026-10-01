@@ -43,7 +43,7 @@ import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm, backButton, ensureV2S
 import { DOOR_HASH } from './v2-door.js';
 import {
   COUPLE_STEPS, COUPLE_FACES, Q_COUPLE, Q_FIRST_BY_FACE, ATTRACT, TENSION_BY_BAND, FLOW_COUPLE_BY_BAND,
-  UNDERSTAND_BY_BAND, STORY_BY_BAND, COUPLE_SIGNAL, COUPLE_INTERP, SCORE_BY_BAND,
+  UNDERSTAND_BY_BAND, STORY_BY_BAND, COUPLE_INTERP, SCORE_BY_BAND,
 } from '../v2CoupleKeys.js';
 
 /** 이 화면이 쓰는 팩 이름 하나(카드 이름만 `tarot` 팩에서 온다). */
@@ -140,8 +140,9 @@ export function coupleStepTexts(pack, relation, cards = null, myFavorBand = null
     q: step === 'attract' && face ? pick(Q_FIRST_BY_FACE[face]) : pick(Q_COUPLE[step]),
     body: body[step],
     /* ★★**끌림에는 신호·해석이 서지 않는다**(09장 §2-a 규약 5 꼬리 · `0284`) — 임시가 아니라 **규칙**이다.
-       그 걸음의 내용은 `{q_couple1}` + `{attract}` 뿐이다. ⇒ 앞 회차의 표지(`attractBand`)가 내려갔다. */
-    signal: COUPLE_SIGNAL[step] ? pick(COUPLE_SIGNAL[step][band[step]]) : null,
+       그 걸음의 내용은 `{q_couple1}` + `{attract}` 뿐이다. ⇒ 앞 회차의 표지(`attractBand`)가 내려갔다.
+       ★★**`{signal}` 은 궁합 걸음 전체에서 지운다**(2026-10-01 · `0332 §3` B3) — `{interp}` 가 같은 밴드
+       갈래를 들어 빼도 잃는 층이 없다(09장 §2-e · 층 표로 확인). `COUPLE_SIGNAL` 지도·팩 키 둘 다 걷었다. */
     interp: COUPLE_INTERP[step] ? pick(COUPLE_INTERP[step][band[step]]) : null,
     /* ★이해 걸음만 `{story}` 가 따라붙는다(09장 §1 — 합류 걸음). */
     story: step === 'understand' ? pick(STORY_BY_BAND[understand]) : null,
@@ -508,10 +509,11 @@ function renderSteps(host, rows, labels, onStep) {
     s.appendChild(line('t-h2 v2-step__q', r.q));
     s.appendChild(line('t-body v2-step__body', r.body));
     /* ⛔끌림에는 신호·해석이 **없다**(09장 §2-a 규약 5 꼬리) — 표지도 안 단다(임시가 아니라 규칙이다). */
-    /* ★★{signal} 내렸다(2026-10-01 · 판정 0329 §3 B8 · 0328 §5-B 3 · 0288 꼴) — 층 표(_workspace/0329/layer-table/)가
-       3/3 걸음에서 {signal} 과 {interp} 가 **같은 밴드 필드**를 읽는다는 전제를 확인해 같은 뜻을 두 번 말하던
-       줄을 지웠다. ⛔값 계산은 그대로(coupleStepTexts 의 signal 필드 무접촉 · 팩 키 step.signal-interp.13~27
-       는 지우지 않는다 — 09장 §2 재료표 교정은 감독 몫). {interp} 만 선다. */
+    /* ★★{signal} 렌더 안 함(2026-10-01 · 0329 §3 B8 · 0328 §5-B 3) → **값 계산 자체를 걷었다**(2026-10-01 ·
+       0332 §3 B3) — 층 표(`.Lumi_doc/gap-evidence/0329-couple-layer-table.md`)가 3/3 걸음에서 {signal} 과
+       {interp} 가 **같은 밴드 필드**를 읽는다는 전제를 확인해 09장 §2 49행이 궁합 ②③④ 의 {signal} 을
+       예산에서 뺐다(85 → 70). `coupleStepTexts` 의 `signal` 필드·팩 키 `step.signal-interp.13~27`
+       둘 다 이 커밋에서 걷혔다(0288 꼴 보존 — `.Lumi_doc/retired/0288-step-keys.json`). {interp} 만 선다. */
     if (r.interp) s.appendChild(line('t-body v2-step__interp', r.interp));
     if (r.story) s.appendChild(line('t-body v2-step__story', r.story));
     /* ★긴장·흐름은 카드 자리다(09장 §1 · 위치 `aToB`·`bToA`) — 08장이 `pair-2` 시드를 박아 섰다.

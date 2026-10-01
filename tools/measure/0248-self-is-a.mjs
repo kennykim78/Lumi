@@ -25,6 +25,10 @@ import { dirname, join, normalize } from 'node:path';
 import { measure as posMeasure, POSITION_NOTE } from './0242-position-note.mjs';
 import { copy } from './0240-order-copy.mjs';
 import { stepKeys } from './0238-order-copy.mjs';
+/* ★★`keys[n-1]` 은 **옛(0238) 장 주소**다 — 그 뒤로 두 번 자리가 움직였다
+ *   (`0286` 궁합 ① 신호·해석 · `0332` 궁합 ②③④ `{signal}`). `keyMoves()` 로 **지금** 주소를 찾고,
+ *   옮김표에 없으면(`removed`) 그 자리는 **걷혔다**는 뜻이다(⛔조용히 빈 글자로 안 읽는다). */
+import { keyMoves } from './0253-pack-seat.mjs';
 import { isMain } from '../_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
@@ -39,17 +43,36 @@ export function firstArg(text) {
   return j < 0 ? null : rest.slice(0, j).trim();
 }
 
-/** ★**2-c** — 「나 = B」로 뒤집히면 같이 뒤집히는 키(읽어서 만든다). */
+/**
+ * ★**2-c** — 「나 = B」로 뒤집히면 같이 뒤집히는 키(읽어서 만든다).
+ *
+ * ★★**30 → 10 + 걷힌 20**(2026-10-01 · `0332 §3` B3): 이 30 은 애초에 「궁합 ①②③ × (signal·interp)」
+ *   였다. `0286` 이 ① 의 신호·해석(10) 을 걷었고, `0332` 가 ②③ 의 **신호**(10)를 **더** 걷었다
+ *   (④ 는 이 목록 밖 · interp ②③ 는 **안 걷혔다** — 그래서 10 이 산다). ⇒ ⛔조용히 30 을 유지하지 않는다 —
+ *   `moves.to` 에 없는 자리는 **걷힌 것**으로 갈라 `retired` 통에 담는다(옛키 그대로 · 글자는 0288 꼴
+ *   보존 파일에 있다).
+ */
 export function flipsIfB() {
   const step = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
   const keys = stepKeys();
+  const moves = keyMoves();
   const labels = POSITION_NOTE.keys.map((k) => ({ key: k, text: step[k] ?? null, what: '`{position}` 라벨' }));
-  const copies = copy().directional.map((n) => ({ key: keys[n - 1], n, text: step[keys[n - 1]] ?? null, what: '방향을 타는 궁합 문구' }));
-  return { labels, copies, total: labels.length + copies.length };
+  const all = copy().directional.map((n) => {
+    const oldKey = keys[n - 1];
+    const nowKey = moves.to.get(oldKey) || null;
+    return {
+      oldKey, n, key: nowKey, text: nowKey ? (step[nowKey] ?? null) : null,
+      retired: !nowKey, what: '방향을 타는 궁합 문구',
+    };
+  });
+  const copies = all.filter((x) => !x.retired);
+  const retired = all.filter((x) => x.retired);
+  return { labels, copies, retired, total: labels.length + copies.length };
 }
 
-export const FLIP_HEADER = '⚠️★★**「나 = B」로 뒤집으면 같이 뒤집히는 것** — `{position}` 라벨 2 + 방향을 타는 궁합 문구 30(`#76~90 · #123~137`). '
-  + '⛔그 대가를 모르고 뒤집지 마라 — 뒤집으려면 `0242-pack-patch` 로 **32 자리를 다시 갈아 끼우는 발주**가 먼저다.';
+export const FLIP_HEADER = '⚠️★★**「나 = B」로 뒤집으면 같이 뒤집히는 것** — `{position}` 라벨 2 + 방향을 타는 궁합 문구 '
+  + '**10**(`#76~90 · #123~137` 중 **20** 은 걷혔다 — `0286` 궁합 ① 10 + `0332` 궁합 ②③ `{signal}` 10). '
+  + '⛔그 대가를 모르고 뒤집지 마라 — 뒤집으려면 `0242-pack-patch` 로 **12 자리를 다시 갈아 끼우는 발주**가 먼저다.';
 
 export function measureAll() {
   const live = posMeasure();

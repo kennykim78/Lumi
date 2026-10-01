@@ -41,6 +41,7 @@ import { declaredOfV2 } from './0222-branch-audit.mjs';
 import { markupIn } from './0222-order-copy.mjs';
 import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
 import { CHAPTER09_BEFORE_0286 } from './0286-chapter-pin.mjs';
+import { CHAPTER09_BEFORE_0332, STEP_BEFORE_0332 } from './0332-chapter-pin.mjs';
 import { ATTRACT_BRANCHES } from './0253-attract-rule.mjs';
 import { isMain } from '../_is-main.mjs';
 
@@ -218,33 +219,88 @@ export function keyMoves(plan = seatPlan()) {
 }
 
 /**
+ * ★★**디스크 핀 사슬**(2026-10-01 · `0332` — 둘째 이사가 생기자 **핀 하나로는 모자랐다**).
+ *
+ * ⚠️`CHAPTER09_BEFORE_0286` 하나만 보면 **이번 회차에 내려가는 갈래**(궁합 ②③④ `{signal}`)의
+ *   「지금 디스크 주소」를 **그 핀이 서 있던(①도 아직 안 내려간) 옛 좌표**로 잘못 읽는다 —
+ *   ①이 그 핀 안에서는 아직 13~17 을 차지하고 있어 ②③④ 가 뒤로 밀려 있기 때문이다.
+ * ⇒ **최신 핀부터** 본다 — 이번에 막 떠난 자리는 최신 핀(`0332`, 「떠나기 직전」)이 정확하고,
+ *   그보다 먼저 떠난 자리(0286·0253)는 최신 핀에 **이름 자체가 없어** 자연히 더 옛 핀으로 내려간다.
+ *   순서가 틀리면 틀린 핀이 먼저 먹어 **엉뚱한 주소**를 내므로 핀은 반드시 **최신 → 과거**.
+ */
+export const DISK_PINS = Object.freeze([
+  { order: '0332', md: CHAPTER09_BEFORE_0332, step: STEP_BEFORE_0332 },
+  { order: '0286', md: CHAPTER09_BEFORE_0286, step: null },
+]);
+
+/**
  * ★★**내리는 글자를 버리지 않는다**(2026-09-22 · `0288` §1-ⓐ-2 · §5 「고아 글자 버리기 0」).
  *
  * 걷히는 갈래의 글자를 **옛 주소와 함께** 적어 둔다 — 되살릴 일이 생기면 여기서 집는다.
- * ★주소가 **둘**인 이유: 걷히는 것 중 열은 **지금 디스크 팩**(`0286` 전 판본 주소 · 229)에 서 있고,
- *   다섯(`{attract}` 옛 갈래)은 **`0253` 때 이미 내려가** 디스크에 없다(생성 사슬에만 있다).
+ * ★주소가 **둘**인 이유: 걷히는 것 중 일부는 **지금 디스크 팩**(가장 가까운 핀 주소)에 서 있고,
+ *   그보다 먼저 내려간 것(`{attract}` 옛 갈래 · `0286` 전 핀에도 없는 궁합 ① 등)은
+ *   **그 핀에도 없어** 디스크에 없다(생성 사슬에만 있다).
  *   ⇒ `onDisk` 가 `null` 이면 「이 회차에 내려간 것이 아니다」라는 뜻이다(⛔0 으로 뭉개지 않는다).
  */
 export function retiredRows(plan = seatPlan()) {
   const oldKeys = oldStepKeys();
   const beforeStep = JSON.parse(build0295('full').files.find((f) => f.path === 'step.json').body);
-  /* 디스크 팩의 주소 = `0286` **전** 판본으로 편 걸음 키(229) — 팩이 서 있던 그 판본이다. */
-  const diskTable = material(400, CHAPTER09_BEFORE_0286).table;
-  const diskKeys = keysOf({ md: CHAPTER09_BEFORE_0286 }).filter((k) => k.startsWith('step.'));
-  if (diskTable.length !== diskKeys.length) die(`디스크 판본 재료표 ${diskTable.length} ≠ 키 ${diskKeys.length}`);
-  /* ⚠️★**글자는 디스크에서 집지 않는다**(2026-09-22 실측 — 첫 판이 그러다 **틀린 글자**를 적었다):
-       `--write` 는 팩을 **먼저 덮어쓰고** 이 자를 부른다 ⇒ 그때 디스크의 그 주소에는
-       **옮겨 들어온 다른 갈래의 글자**가 앉아 있다. 같은 키가 **다른 뜻**이 되는 그 회차라 더 그렇다.
-     ⇒ 글자는 **생성 사슬**(`0242` 산출 · 옛 주소)에서 집는다 — 언제 불러도 같다(순서 의존 0). */
+  /* ★핀마다 재료표·키를 한 번씩 계산해 둔다(최신 → 과거 차례 그대로). */
+  const pins = DISK_PINS.map((p) => {
+    const table = material(400, p.md).table;
+    const keys = keysOf({ md: p.md }).filter((k) => k.startsWith('step.'));
+    if (table.length !== keys.length) die(`디스크 핀 ${p.order} 재료표 ${table.length} ≠ 키 ${keys.length}`);
+    return { ...p, table, keys };
+  });
+  /* ⚠️★**글자는 (옛) 생성 사슬에서 집지 않는다 — 핀이 들고 있으면 핀의 글자를 쓴다**(2026-10-01 · `0332`).
+       `beforeStep`(`0242` 생성 사슬)은 **키 표(`0301`~`0319`) 정정 이전** 글자라 그 뒤 고쳐진 문장을
+       못 담는다(실측 — 「궁합 흐름 · smooth」가 `beforeStep` 에선 옛 문장, 실제 디스크는 다른 문장이었다).
+       최신 핀(`0332`)은 **`--write` 가 디스크를 덮기 직전**의 실제 문장 사본(`STEP_BEFORE_0332`)을
+       들고 있으니 그 자리는 **그 사본**에서 집는다. 핀에 `step` 사본이 없으면(= 더 옛 핀) 예전 그대로
+       `beforeStep`(생성 사슬 · 옛 주소)에서 집는다 — ⛔디스크에서 안 집는 것은 그 핀만의 사정이다. */
   return plan.removed.map((r) => {
-    const j = diskTable.findIndex((x) => x.name === r.name);
+    let 디스크키 = null;
+    let pin = null;
+    for (const p of pins) {
+      const j = p.table.findIndex((x) => x.name === r.name);
+      if (j >= 0) { 디스크키 = p.keys[j]; pin = p; break; }
+    }
+    const 글자 = (pin && pin.step && 디스크키 in pin.step) ? pin.step[디스크키] : beforeStep[oldKeys[r.oldN - 1]];
     return {
       갈래: r.name,
       슬롯: r.slot,
       옛키: oldKeys[r.oldN - 1],
-      디스크키: j < 0 ? null : diskKeys[j],
-      글자: beforeStep[oldKeys[r.oldN - 1]],
+      디스크키,
+      글자,
     };
+  });
+}
+
+/**
+ * ★★**키 표(`KEY_AMEND_ORDERS`)의 주소를 지금 공간으로 옮긴다**(2026-10-01 · `0332`).
+ *
+ * ⚠️`0301`~`0319` 가 적은 `step.*` 키는 **그 발주가 쓰일 때 서 있던 주소**다(`0295-pack-amend`
+ *   머리 — 「키 표는 `0253` 뒤(새 공간)」). 그 발주들은 전부 `0286` **이후**에 쓰였으니 그 공간은
+ *   `CHAPTER09_BEFORE_0332`(이번 이사 **직전**)의 주소이지, 이번 이사가 끝난 **지금** 주소가 아니다.
+ *   ⇒ 그 핀의 재료표에서 **이름**을 찾고, 지금 재료표에서 **같은 이름**의 자리를 다시 찾아 키를 바꾼다
+ *   (★자리로 짝짓는다, 번호로 짝짓지 않는다 — `0288` 규율 그대로). `report.*`·`tarot.*`·`board.*` 처럼
+ *   `step.` 로 시작 안 하거나 이번 이사가 안 건드린 자리는 **그대로**(핀에 이름이 없으면 원래 키를 쓴다).
+ */
+export function translateKeyAmendAddr(rows, from = CHAPTER09_BEFORE_0332) {
+  const preKeys = keysOf({ md: from }).filter((k) => k.startsWith('step.'));
+  const preTable = material(400, from).table;
+  if (preTable.length !== preKeys.length) die(`핀 재료표 ${preTable.length} ≠ 키 ${preKeys.length}`);
+  const curKeys = keysOf().filter((k) => k.startsWith('step.'));
+  const curTable = material(400).table;
+  if (curTable.length !== curKeys.length) die(`지금 재료표 ${curTable.length} ≠ 키 ${curKeys.length}`);
+  const curKeyByName = new Map(curTable.map((r, i) => [r.name, curKeys[i]]));
+  return rows.map((r) => {
+    const idx = preKeys.indexOf(r.key);
+    if (idx < 0) return r;                       // step.* 가 아니거나 이번 이사 전부터 이미 없던 키
+    const name = preTable[idx].name;
+    const now = curKeyByName.get(name);
+    if (!now || now === r.key) return r;          // 이사가 안 건드렸거나 이름이 지금 장에 없다(다른 데서 던진다)
+    return { ...r, key: now };
   });
 }
 
@@ -304,7 +360,7 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
   for (const h of HAND_SEATED) {
     owners.set(h.file, new Set(Object.keys(JSON.parse(readFileSync(join(DIR, h.file), 'utf8')))));
   }
-  const routed = routeKeyAmend(keyAmendRows(), owners);
+  const routed = routeKeyAmend(translateKeyAmendAddr(keyAmendRows()), owners);
   const keyAmended = [];
   const handAmended = [];
   for (const [path, rs] of routed) {
@@ -429,11 +485,17 @@ if (isMain(import.meta.url)) {
   writeFileSync(join(RETIRED_DIR, RETIRED_FILE), `${JSON.stringify({
     _생성: '`node tools/measure/0253-pack-seat.mjs --write` 가 만든 **생성물** — 손으로 고치지 마세요.',
     _무엇: '09장이 갈래를 내리면서 **자리를 잃은 글자**. 되살릴 일이 생기면 여기서 집는다(⛔버리지 않는다).',
-    _주소가둘: '`디스크키` = `0286` 전 판본 주소(팩이 서 있던 자리) · `옛키` = `0253` 전 판본 주소. '
-      + '`디스크키` 가 `null` 이면 이 회차에 내려간 것이 아니다(`{attract}` 옛 다섯은 `0253` 때 내려갔다).',
+    _주소가둘: '`디스크키` = **가장 가까운 디스크 핀**(`tools/measure/0253-pack-seat.mjs DISK_PINS` · 최신 → 과거) '
+      + '주소(팩이 그 핀이 서 있던 순간 서 있던 자리) · `옛키` = `0253` 전 판본 주소. '
+      + '`디스크키` 가 `null` 이면 어느 핀에도 없다(`{attract}` 옛 다섯은 `0253` 때 내려갔다 — 핀 자체가 없다).',
     _번호와자리: '★**번호로 본 고아와 자리로 본 내려감은 다르다** — 번호로는 `step.signal-interp.85~94` 가 '
-      + '짝이 없지만, **자리로 보면** 내려가는 것은 `13~17`(`{signal}` 궁합 끌림)·`60~64`(`{interp}` 궁합 끌림)다. '
-      + '85~94 의 글자는 **다른 주소로 옮겨 가 살아 있다**(⛔번호는 열쇠가 아니다).',
+      + '짝이 없지만, **자리로 보면** `0286` 회차에 내려간 것은 `13~17`(`{signal}` 궁합 끌림)·`60~64`(`{interp}` 궁합 '
+      + '끌림)다. 85~94 의 글자는 **다른 주소로 옮겨 가 살아 있다**(⛔번호는 열쇠가 아니다).',
+    _둘째이사: '★★**`0332`(2026-10-01) — 둘째 이사.** 궁합 ②③④ 의 `{signal}` 15 칸(`step.signal-interp.13~27`'
+      + ' · 긴장·흐름·이해 각 5)이 **화면에 안 선다**(09장 §2 49행)고 장이 정해 내려갔다. 이 파일은 **누적**이다 — '
+      + '`내린수`·`이전회차에내려간수`·`행`은 매 회차 **전수 다시 계산**된다(0253 전부터 지금까지 걷힌 전부 · '
+      + '조용한 덮기 0). `디스크키` 가 `13~27` 인 줄이 이번 회차 몫 · `13~17`·`60~64` 가 둘(0286·0332)인 것은 '
+      + '**우연한 번호 겹침**이다(다른 때 다른 뜻으로 그 번호를 썼다 — `글자` 칸이 서로 다르다).',
     내린수: retired.filter((x) => x.디스크키).length,
     이전회차에내려간수: retired.filter((x) => !x.디스크키).length,
     행: retired,

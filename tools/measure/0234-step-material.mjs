@@ -401,9 +401,35 @@ export function branchesOf(row, ctx) {
       }
       const declared47 = Number((row.axis.match(/합 \*\*(\d+)\*\*/) || [])[1]);
       if (parts.length !== declared47) die(`걸음 밴드 합이 ${declared47} 이 아니다 — ${parts.length}`);
-      for (const s of row.slots) {
-        for (const p of parts) {
-          out.push({ slot: s, name: `${s} · ${p.name}`, face: p.face, step: p.step, stepWhy: 'R3 문면', opens: p.opens });
+      /* ★★**`{signal}` 은 궁합 걸음에서 화면에 안 선다**(2026-10-01 · `0332 §3-a` · 09장 §2 49행 개정).
+         ⚠️★**두 판본을 다 읽는다**(위 ①②③④ 선택과 같은 규율) — 옛 문면은 슬롯별 갈래 수를 **안 적는다**
+         (`× 슬롯 2 = **N**` 한 수를 양쪽에 똑같이 쓴다) ⇒ 그 글자가 없으면 **옛 꼴**로 양쪽 다 `parts` 전부.
+         새 문면은 `` `{interp}` **42** + `{signal}` **27**(…) `` 처럼 **슬롯마다 다른 수**를 적는다 ⇒
+         그 글자가 있으면 **`{signal}` 에서 궁합 파트를 뺀다**(09장 글자가 「화면에 안 선다」라고 직접 말한 것).
+         ⛔추정 0 — 양쪽 수가 안 맞으면 던진다. */
+      const perSlot = {
+        interp: row.axis.match(/`\{interp\}`\s*\*\*(\d+)\*\*/),
+        signal: row.axis.match(/`\{signal\}`\s*\*\*(\d+)\*\*/),
+      };
+      if (perSlot.interp && perSlot.signal) {
+        const interpN = Number(perSlot.interp[1]);
+        const signalN = Number(perSlot.signal[1]);
+        const signalParts = parts.filter((p) => p.face !== 'couple');
+        if (parts.length !== interpN) die(`\`{interp}\` 갈래가 ${interpN} 이 아니다 — ${parts.length}`);
+        if (signalParts.length !== signalN) die(`\`{signal}\` 갈래가 ${signalN} 이 아니다 — ${signalParts.length}`);
+        const byPartsSlot = { '{interp}': parts, '{signal}': signalParts };
+        for (const s of row.slots) {
+          const mine = byPartsSlot[s] || die(`\`{signal}{interp}\` 슬롯 이름을 못 읽었다 — ${s}`);
+          for (const p of mine) {
+            out.push({ slot: s, name: `${s} · ${p.name}`, face: p.face, step: p.step, stepWhy: 'R3 문면', opens: p.opens });
+          }
+        }
+      } else {
+        /* ★옛 꼴 — 슬롯 둘이 **같은 parts** 를 그대로 든다(`0332` 전 장 · `0253-chapter-pin`·`0286-chapter-pin` 재생). */
+        for (const s of row.slots) {
+          for (const p of parts) {
+            out.push({ slot: s, name: `${s} · ${p.name}`, face: p.face, step: p.step, stepWhy: 'R3 문면', opens: p.opens });
+          }
         }
       }
       /* ★★**한 슬롯만 서는 null 칸**(2026-09-29 · `0317 §5 A` · 09장 §2 46행 꼬리 `+ `{interp}` 오늘 ② (uncertain × null) 1`).

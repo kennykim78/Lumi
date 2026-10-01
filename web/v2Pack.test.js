@@ -84,8 +84,10 @@ test('V2 the packs are flat string maps, and the counts are what the pack README
   /* ★ganji **22 → 44**(2026-09-28 · `0309 §3 3-a`) — 04장 §2·§3 의 십성 10 · 십이운성 12 이름이 들어왔다
      (글자 대조는 `web/v2ReportWords.test.js` W3 이 04장과 댄다). */
   /* ★step **219 → 221**(2026-09-29 · `0317 §5 A`) — 09장 §2 가 uncertain null 칸 둘을 **행 끝에** 붙였다
-     (`step.signal-interp.85` · `step.final.14` · 기존 키 번호 이동 0) ⇒ 슬롯 합 405 → **407**(장 §2 72행). */
-  const want = { step: 221, report: 36, tarot: 150, ganji: 44, board: 2 };
+     (`step.signal-interp.85` · `step.final.14` · 기존 키 번호 이동 0) ⇒ 슬롯 합 405 → **407**(장 §2 72행).
+     ★step **221 → 206**(2026-10-01 · `0332 §3` B3) — 09장 §2 49행이 궁합 ②③④ 의 `{signal}` 15 칸을
+     화면에서 내렸다(`step.signal-interp.13~27`) ⇒ 슬롯 합 407 → **392**(장 §2 74행). */
+  const want = { step: 206, report: 36, tarot: 150, ganji: 44, board: 2 };
   const SLOT_PACKS = ['step', 'report', 'tarot'];
   let total = 0;
   let nonSlot = 0;
@@ -104,7 +106,7 @@ test('V2 the packs are flat string maps, and the counts are what the pack README
     if (SLOT_PACKS.includes(name)) total += Object.keys(pack).length;
     else nonSlot += Object.keys(pack).length;
   }
-  assert.equal(total, 407, 'total v2 slot key count moved from 407 — re-read the pack README and 09/08장');
+  assert.equal(total, 392, 'total v2 slot key count moved from 392 — re-read the pack README and 09/08장');
   assert.equal(nonSlot, 46, '슬롯 밖 팩 수가 움직였다 — 04장 이름 표 44(간지 22 + 십성 10 + 십이운성 12) + 09장 보드 문구 2');
 });
 

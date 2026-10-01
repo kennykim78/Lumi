@@ -46,12 +46,16 @@ test('A2 ★★대조 파일 — 자가 **실제로** 문다(부르는 줄 2 · 
   assert.equal(firstArg('judgePair()'), null, '★인자가 없는데 무언가를 지어냈다');
 });
 
-test('A3 ★2-c 「나 = B」로 뒤집히면 같이 뒤집히는 것 — 라벨 2 + 문구 30 이 **팩에 있다** · 머리에 찍힌다', () => {
+test('A3 ★2-c 「나 = B」로 뒤집히면 같이 뒤집히는 것 — 라벨 2 + 문구 10(살아있는 것) 이 **팩에 있다** · 걷힌 20 은 따로 센다', () => {
+  /* ★30 → **10 + 걷힌 20**(2026-10-01 `0332 §3` B3) — `0286`(궁합 ① 10) + `0332`(궁합 ②③ {signal} 10)
+     이 걷은 자리는 **팩에 없는 것이 맞다**(조용히 사라진 게 아니라 이사로 떠난 것 — `moves.removed` 로 확인). */
   const f = flipsIfB();
   assert.equal(f.labels.length, 2);
-  assert.equal(f.copies.length, 30);
+  assert.equal(f.copies.length, 10, `★살아있는 「방향을 타는 궁합 문구」가 10 이 아니다 — ${f.copies.length}`);
+  assert.equal(f.retired.length, 20, `★걷힌 자리가 20 이 아니다 — ${f.retired.length}`);
   for (const x of [...f.labels, ...f.copies]) assert.ok(x.text, `★뒤집힐 자리가 팩에 없다 — ${x.key}`);
+  for (const x of f.retired) assert.equal(x.key, null, `★걷힌 자리인데 지금 키가 있다 — ${x.oldKey}`);
   assert.equal(new Set([...f.labels, ...f.copies].map((x) => x.key)).size, f.total, '★같은 키가 두 번 세졌다');
   assert.match(FLIP_HEADER, /라벨 2/);
-  assert.match(FLIP_HEADER, /문구 30/);
+  assert.match(FLIP_HEADER, /문구 \*\*10\*\*/);
 });

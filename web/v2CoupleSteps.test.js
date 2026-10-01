@@ -92,12 +92,27 @@ test('P2 ★★끌림 걸음에는 신호·해석이 **서지 않는다**(09장 
      이제 장이 답했다: 그 걸음의 내용은 `{q_couple1}` + `{attract}` **뿐**이다 ⇒ **규칙**이다. */
   const { relation } = judgePair(ME, YOU, WHEN, null);
   const rows = coupleStepTexts(PACK, relation);
-  assert.equal(rows[0].signal, null, '★끌림이 {signal} 을 골랐다 — 무슨 밴드로 골랐나');
+  assert.equal(rows[0].signal, undefined, '★끌림이 {signal} 필드를 들고 있다 — 걷힌 필드다');
   assert.equal(rows[0].interp, null, '★끌림이 {interp} 를 골랐다');
-  /* 나머지 셋은 **골랐어야** 한다 — 안 그러면 위 단언이 「아무것도 안 고른다」를 잠근다. */
+  /* 나머지 셋은 **{interp} 만** 골랐어야 한다 — 안 그러면 위 단언이 「아무것도 안 고른다」를 잠근다. */
   for (const r of rows.slice(1)) {
-    assert.ok(r.signal && r.interp, `★${r.step} 걸음이 신호·해석을 못 골랐다`);
+    assert.ok(r.interp, `★${r.step} 걸음이 해석을 못 골랐다`);
   }
+});
+
+test('P2-b ★★★궁합 걸음 전체에 `{signal}` 이 **없다**(2026-10-01 · `0332 §3` B3) — `{interp}` 만 선다', () => {
+  /* ★`0329 §3` B8 은 「값은 계산하되 렌더만 안 한다」였다 — 이제 계산 자체를 걷었다.
+     ⇒ 네 걸음 **전부**에서 `r.signal` 필드 자체가 없어야 한다(⛔`null` 로 남기는 것도 「아직 고른다」는 흔적이다). */
+  const { relation } = judgePair(ME, YOU, WHEN, null);
+  const rows = coupleStepTexts(PACK, relation);
+  assert.equal(rows.length, 4, '★걸음이 넷이 아니다');
+  for (const r of rows) {
+    assert.equal(Object.hasOwn(r, 'signal'), false, `★${r.step} 걸음이 아직 {signal} 필드를 든다 — 계산이 안 걷혔다`);
+  }
+  /* ⛔화면 소스에도 `COUPLE_SIGNAL`·`signal:` 계산이 없어야 한다(주석을 걷고 **따옴표/식별자**로 본다). */
+  const code = SCREEN.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  assert.equal(code.includes('COUPLE_SIGNAL'), false, '★화면이 아직 COUPLE_SIGNAL 을 불러온다');
+  assert.equal(/\bsignal\s*:/.test(code), false, '★화면이 아직 signal: 계산 줄을 갖고 있다');
 });
 
 test('P3 ★★규칙이 없으면 **던진다** — 비슷한 값으로 안 채운다(제3조)', () => {

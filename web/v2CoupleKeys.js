@@ -97,23 +97,22 @@ export const SCORE_BY_BAND = Object.freeze({
 });
 
 /**
- * 걸음 × 밴드 → `{signal}`(재료표 「궁합 긴장·흐름·이해」 차례).
- * ⛔**끌림은 없다** — 여는 층에 밴드가 없다(09장 §2-a 규약 5 꼬리 · 그 열 줄은 낡은 행).
+ * ★★**`{signal}` 은 궁합 걸음에서 화면에 안 선다 — 지도에서 걷었다**(2026-10-01 · `0332 §3` B3 ·
+ *   `0332 §2-1`·`§9`·`§10` · 09장 §2 49행 개정 · 0288 꼴로 `.Lumi_doc/retired/0288-step-keys.json` 에 보존).
+ *
+ * ⚠️**옛 `COUPLE_SIGNAL`(걸음×밴드 → `{signal}`)은 지웠다** — 「`{interp}` 가 `{signal}` 과 같은 밴드
+ *   갈래를 든다(빼도 잃는 층 0)」(09장 §2-e)는 전제가 층 표(`.Lumi_doc/gap-evidence/0329-couple-layer-table.md`)로
+ *   확인됐다(0329 §3 B6 — 세 걸음 다 같은 필드). 팩 키 `step.signal-interp.13~27`(긴장·흐름·이해 각 5)도
+ *   같은 커밋에서 걷혔다 — ⛔되살리려면 보존 파일에서 집는다(번호로 짝짓지 않는다).
  */
-/* ★18·23·28 → **13·18·23**(2026-09-22 · `0288`): 09장이 궁합 ① 끌림 다섯 줄을 내리자
-   같은 식구의 뒤 자리가 **다섯 칸 당겨졌다**. ⛔글자는 그대로다(자리 이름으로 짝지었다). */
-export const COUPLE_SIGNAL = Object.freeze({
-  tension: byBand(SI_FAMILY, 13),
-  flow: byBand(SI_FAMILY, 18),
-  understand: byBand(SI_FAMILY, 23),
-});
 
-/** 걸음 × 밴드 → `{interp}`. ⛔끌림은 없다(위와 같은 이유). */
-/* ★65·70·75 → **55·60·65**(`0288`) — `{signal}` 쪽 다섯 + `{interp}` 쪽 다섯 = **열 칸** 당겨졌다. */
+/** 걸음 × 밴드 → `{interp}`. ⛔끌림은 없다(여는 층에 밴드가 없다 · 09장 §2-a 규약 5 꼬리). */
+/* ★65·70·75 → 55·60·65(`0288`) → **40·45·50**(2026-10-01 · `0332` — 같은 식구 안의 `{signal}` 궁합
+   ②③④ 15 칸이 걷히며 그 뒤 `{interp}` 자리가 **열다섯 칸 더 당겨졌다**). */
 export const COUPLE_INTERP = Object.freeze({
-  tension: byBand(SI_FAMILY, 55),
-  flow: byBand(SI_FAMILY, 60),
-  understand: byBand(SI_FAMILY, 65),
+  tension: byBand(SI_FAMILY, 40),
+  flow: byBand(SI_FAMILY, 45),
+  understand: byBand(SI_FAMILY, 50),
 });
 
 /* ⚠️★**내렸다 — `ATTRACT_ORPHAN_FIRST`**(2026-09-22 · `0288` ③).

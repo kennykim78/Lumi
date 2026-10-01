@@ -16,7 +16,7 @@ import { report as voiceReport, ASK_EXEMPT, RULED_KINDS } from './0240-voice.mjs
 import { verdict } from './0240-direction.mjs';
 import { patchRows } from './0242-pack-patch.mjs';
 import { keyAmendRows, diskHandoff } from './0295-pack-amend.mjs';
-import { keyMoves } from './0253-pack-seat.mjs';
+import { keyMoves, translateKeyAmendAddr } from './0253-pack-seat.mjs';
 import { sentences, hasPredicate } from './0234-core-voice.mjs';
 import { markupIn } from './0222-order-copy.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
@@ -171,7 +171,9 @@ test('U10 ★결정론 + ★★**`0240` 이 앉힌 115 중 109 는 디스크에 
   let handed = 0;
   let handed01 = 0;
   let handed53 = 0;
-  const keyAmended = new Set(keyAmendRows().map((r) => r.key));
+  /* ★★`keyAmendRows()` 의 키는 **`0332` 직전** 주소다(그 발주들이 쓰일 때 서 있던 자리) — `now` 는
+     **지금**(`0332` 뒤) 주소라 그대로 대면 딴 자리를 묻는다. 같은 번역기로 옮겨서 댄다(`0253-pack-seat`). */
+  const keyAmended = new Set(translateKeyAmendAddr(keyAmendRows()).map((r) => r.key));
   for (const s of SEAT.seated) {
     if (patched.has(s.key)) { handed += 1; continue; }
     if (moves.removed.has(s.key)) { handed53 += 1; continue; }
@@ -185,9 +187,11 @@ test('U10 ★결정론 + ★★**`0240` 이 앉힌 115 중 109 는 디스크에 
   }
   /* ★★**주장이 또 좁아졌다**(2026-09-22 · `0288` 마이그레이션): `0286` 이 장에서 궁합 ① 끌림의
      `{signal}`·`{interp}` **열 줄**을 접었고 그중 열이 **내가 앉힌 115 안에 있었다**.
-     ⇒ 넘긴 자리 5 → **15** · 들고 있는 자리 109 → **99**. ⛔주장을 버린 게 아니라 **더 좁게** 든다. */
+     ⇒ 넘긴 자리 5 → **15** · 들고 있는 자리 109 → **99**. ⛔주장을 버린 게 아니라 **더 좁게** 든다.
+     ★★**15 → 30**(2026-10-01 `0332 §3` B3) — 궁합 ②③④ `{signal}` 15 칸이 또 걷혔고, 그 열다섯도
+     **내가 앉힌 115 안에 있었다**(0240 이 식구 전체를 앉혔었다) ⇒ `0253` 로 넘긴 자리가 또 늘었다. */
   assert.equal(handed, 1, `★\`0242\` 에 넘긴 자리가 1 이 아니다 — ${handed}`);
-  assert.equal(handed53, 15, `★\`0253\` 에 넘긴 자리가 15 가 아니다 — ${handed53}`);
+  assert.equal(handed53, 30, `★\`0253\` 에 넘긴 자리가 30 이 아니다 — ${handed53}`);
   assert.ok(handed01 > 0, '★`0301` 키 표에 넘긴 자리가 0 — 그러면 이 통이 공허하다');
   assert.equal(held + handed + handed01 + handed53, SEAT.seated.length, '★넷의 합이 앉힌 수와 안 닫힌다');
 });

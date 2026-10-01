@@ -21,8 +21,21 @@ import {
 import { orderPath, stepKeys } from './0238-order-copy.mjs';
 import { material } from './0234-step-material.mjs';
 import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
+/* ★★**이 자의 키는 `0332` 직전 주소다 — 지금 디스크와 다르다**(2026-10-01).
+ *   `0301`~`0319` 의 키는 「그 발주가 쓰일 때 서 있던 주소」(`0295-pack-amend` 머리)이고,
+ *   그건 궁합 ②③④ `{signal}` 15 칸이 걷히기 **직전** 주소다. 디스크는 이미 걷힌 뒤(지금) 주소라
+ *   `step.signal-interp.*` 류 키를 **그대로** 디스크에 대면 딴 자리를 묻는다.
+ *   ⇒ `0253-pack-seat.mjs` 의 같은 번역기로 대조 전에 옮긴다(자리로 짝짓는다 · `0288` 규율). */
+import { translateKeyAmendAddr } from './0253-pack-seat.mjs';
 
 const PACK_KEY = 'step.q_pend-q_crystal-q_almanac.1';
+
+/**
+ * ★이 발주들의 키를 **지금** 디스크 주소로 옮긴다(위 `0332` 메모 참조) — 이름 없이 디스크를 못 댄다.
+ * ⚠️**한 번에 묶어 옮긴다** — `translateKeyAmendAddr` 는 호출마다 재료표를 다시 펴므로(가볍지 않다),
+ *   키 하나씩 부르면 시험이 10 초대로 느려진다(실측). `eye` 전체를 한 번에 번역해 **맵으로** 쓴다.
+ */
+const toNowMap = (keys) => new Map(translateKeyAmendAddr(keys.map((key) => ({ key }))).map((r, i) => [keys[i], r.key]));
 
 /**
  * ★**제 눈으로 읽는다** — 그 판정 §1 표의 43행 세 번째 칸. ⛔생성기 파서 수입 0.
@@ -234,7 +247,8 @@ test('A13 — ★`0315 §4` 표: 팩 여섯 키 바이트 == 표 「새 글자�
   const later = new Set(keyAmendRows(['0317']).map((r) => r.key));
   const handed = eye.filter(([k]) => later.has(k));
   assert.deepEqual(handed.map(([k]) => k), ['step.signal-interp.54'], '★0317 로 넘어간 0315 §4 자리가 달라졌다');
-  const bad = eye.filter(([k]) => !later.has(k)).filter(([k, v]) => step[k] !== v).map(([k, v]) => `${k}: 팩 「${step[k]}」 ≠ 표 「${v}」`);
+  const now13 = toNowMap(eye.map(([k]) => k));
+  const bad = eye.filter(([k]) => !later.has(k)).filter(([k, v]) => step[now13.get(k)] !== v).map(([k, v]) => `${k}: 팩 「${step[now13.get(k)]}」 ≠ 표 「${v}」`);
   assert.deepEqual(bad, [], `★디스크 팩이 0315 §4 와 다르다 ${bad.length}/${eye.length - handed.length}`);
 });
 
@@ -316,7 +330,8 @@ test('A16 — ★`0317 §4` 표: 마흔하나 키 바이트 == 표 「새 글자
   const later = new Set(keyAmendRows(['0319']).map((r) => r.key));
   const handed = eye.filter(([k]) => later.has(k));
   assert.deepEqual(handed.map(([k]) => k), ['step.signal-interp.54'], '★0319 로 넘어간 0317 §4 자리가 달라졌다');
-  const bad = eye.filter(([k]) => !later.has(k)).filter(([k, v]) => packs[k.split('.')[0]][k] !== v).map(([k, v]) => `${k}: 팩 「${packs[k.split('.')[0]][k]}」 ≠ 표 「${v}」`);
+  const now16 = toNowMap(eye.map(([k]) => k));
+  const bad = eye.filter(([k]) => !later.has(k)).filter(([k, v]) => packs[k.split('.')[0]][now16.get(k)] !== v).map(([k, v]) => `${k}: 팩 「${packs[k.split('.')[0]][now16.get(k)]}」 ≠ 표 「${v}」`);
   assert.deepEqual(bad, [], `★디스크 팩이 0317 §4 와 다르다 ${bad.length}/${eye.length - handed.length}`);
 });
 
@@ -361,7 +376,8 @@ test('A18 — ★`0319 §4` 표: 여섯 키 바이트 == 표 「새 글자」(�
   assert.deepEqual(parsed.map((r) => [r.key, r.text]), eye, '★파서가 읽은 줄이 제 눈과 다르다');
   const packs = {};
   const packOf = (k) => (packs[k.split('.')[0]] ||= JSON.parse(readFileSync(join(DIR, `${k.split('.')[0]}.json`), 'utf8')));
-  const bad = eye.filter(([k, v]) => packOf(k)[k] !== v).map(([k, v]) => `${k}: 팩 「${packOf(k)[k]}」 ≠ 표 「${v}」`);
+  const now18 = toNowMap(eye.map(([k]) => k));
+  const bad = eye.filter(([k, v]) => packOf(k)[now18.get(k)] !== v).map(([k, v]) => `${k}: 팩 「${packOf(k)[now18.get(k)]}」 ≠ 표 「${v}」`);
   assert.deepEqual(bad, [], `★디스크 팩이 0319 §4 와 다르다 ${bad.length}/${eye.length}`);
 });
 

@@ -128,8 +128,10 @@ export const PART_OVERRIDE = Object.freeze({
     /* ★궁합 걸음이 관계 밴드를 연다 — 장이 「각 **5**」로 고쳤다(옛 「각 3」).
        ★★**넷 → 셋**(2026-09-22 · `0286` §1-ⓐ · 09장 §2 46행): **①끌림은 0** 이다 —
        여는 층 `natal.aToB` 에 밴드가 **없기** 때문이다(규약 5 꼬리) ⇒ 20 → **15**.
-       ⚠️이 부분 선언이 안 따라오면 자가 「부분 합 94 vs 칸 84」로 **던진다**(그렇게 잡혔다). */
-    { name: '궁합 ②③④(각 5)', declared: 15, how: 'relationBands', per: 1, times: 3 },
+       ⚠️이 부분 선언이 안 따라오면 자가 「부분 합 94 vs 칸 84」로 **던진다**(그렇게 잡혔다).
+       ★★**`{signal}` 에서는 걷혔다**(2026-10-01 · `0332 §3` B3 · 09장 §2 49행) — `excludeFromSignal`
+       이 그 사실을 적는다(⇒ `partsSum`/`run` 의 「parts」 처리가 이 칸에서만 **슬롯마다 다른 합**을 낸다). */
+    { name: '궁합 ②③④(각 5)', declared: 15, how: 'relationBands', per: 1, times: 3, excludeFromSignal: true },
     {
       name: '보드 3렌즈(각 5)', declared: 15, how: 'no', cls: UNMEASURABLE.OUTSIDE,
       why: '보드 순위는 §4 규칙 소관 — 트레이스에 `board` 층이 없다',
@@ -182,9 +184,21 @@ export function bindings() {
   return out;
 }
 
-/** 부분 합(× 슬롯) + 슬롯 곱 밖 null 칸. */
-const partsSum = (b) => b.parts.reduce((n, p) => n + p.declared, 0) * b.slotFactor
-  + (b.nullCells || []).reduce((n, c) => n + c.declared, 0);
+/**
+ * 부분 합(× 슬롯) + 슬롯 곱 밖 null 칸.
+ * ★★**슬롯마다 다른 합**(2026-10-01 · `0332 §3` B3) — 어느 부분이 `excludeFromSignal` 면
+ *   「슬롯 2 × 공통 합」 모양이 아니라 **`{interp}`(전부 + null) + `{signal}`(제외분 뺀 것)** 로 센다.
+ *   ⛔`slotFactor` 를 그대로 곱하지 않는다 — 곱이면 양쪽 슬롯이 같은 수를 내는 칸에만 맞는 모양이다.
+ */
+const partsSum = (b) => {
+  const all = b.parts.reduce((n, p) => n + p.declared, 0);
+  const nulls = (b.nullCells || []).reduce((n, c) => n + c.declared, 0);
+  if (b.parts.some((p) => p.excludeFromSignal)) {
+    const excluded = b.parts.filter((p) => p.excludeFromSignal).reduce((n, p) => n + p.declared, 0);
+    return (all + nulls) + (all - excluded);           // {interp}(전부+null) + {signal}(제외분 뺀 것)
+  }
+  return all * b.slotFactor + nulls;
+};
 
 /** `{attract}` 갈래 — 트레이스의 `relation.natal.aToB` 를 `0253-attract-rule` 규칙으로 가른다(사본 0). null 은 갈래가 아니다(규약 7). */
 export function attractPresence(rows) {
@@ -240,19 +254,35 @@ function run(b, rows, index) {
       const parts = b.parts.map((p) => ({ ...p, got: run(p, rows, index) }));
       const measurable = parts.filter((p) => p.got && !p.got.missing);
       const unmeasured = parts.filter((p) => !p.got || p.got.missing);
-      const sum = (k) => measurable.reduce((n, p) => n + p.got[k] * (p.times || 1), 0);
-      const f = b.slotFactor;
+      const sum = (list, k) => list.reduce((n, p) => n + p.got[k] * (p.times || 1), 0);
       /* ★슬롯 곱 밖 null 칸(`NULL_CELLS`) — 곱하지 않고 더한다. */
       const nulls = (b.nullCells || []).map((c) => ({ ...c, got: run(c, rows, index) }));
       const nsum = (k) => nulls.reduce((n, c) => n + c.got[k], 0);
+      /* ★★**슬롯마다 다른 합**(2026-10-01 `0332 §3` B3 · `partsSum` 과 같은 규율) —
+         `excludeFromSignal` 이 있으면 「전부 × slotFactor」가 아니라 `{interp}`(전부+null) +
+         `{signal}`(제외분 뺀 것) 로 센다. 없으면 옛 모양 그대로(슬롯 2 × 공통 합). */
+      const hasSplit = b.parts.some((p) => p.excludeFromSignal);
+      const signalParts = hasSplit ? measurable.filter((p) => !p.excludeFromSignal) : measurable;
+      const f = b.slotFactor;
+      const nonNull = hasSplit
+        ? (sum(measurable, 'nonNull') + nsum('nonNull')) + sum(signalParts, 'nonNull')
+        : sum(measurable, 'nonNull') * f + nsum('nonNull');
+      const withNull = hasSplit
+        ? (sum(measurable, 'withNull') + nsum('withNull')) + sum(signalParts, 'withNull')
+        : sum(measurable, 'withNull') * f + nsum('withNull');
+      const declaredAll = measurable.reduce((n, p) => n + p.declared, 0);
+      const declaredExcluded = measurable.filter((p) => p.excludeFromSignal).reduce((n, p) => n + p.declared, 0);
+      const declaredMeasured = hasSplit
+        ? (declaredAll + nulls.reduce((n, c) => n + c.declared, 0)) + (declaredAll - declaredExcluded)
+        : declaredAll * f + nulls.reduce((n, c) => n + c.declared, 0);
       return {
-        nonNull: sum('nonNull') * f + nsum('nonNull'),
-        withNull: sum('withNull') * f + nsum('withNull'),
+        nonNull,
+        withNull,
         nullable: measurable.some((p) => p.got.nullable),
         parts,
         nullCells: nulls,
         partial: unmeasured.length > 0,
-        declaredMeasured: measurable.reduce((n, p) => n + p.declared, 0) * f + nulls.reduce((n, c) => n + c.declared, 0),
+        declaredMeasured,
         declaredUnmeasured: unmeasured.reduce((n, p) => n + p.declared, 0) * f,
         slotFactor: f,
       };

@@ -64,12 +64,16 @@ function byBand(start) {
 
 /* ★★**자리가 당겨졌다**(2026-09-22 · `0288` 마이그레이션 · ⛔글자는 그대로):
    09장이 궁합 ① 끌림의 `{signal}` 다섯 · `{interp}` 다섯을 내리자 같은 식구의 뒤 자리가 밀려 왔다.
-   `{signal}` 33·38·43 → **28·33·38**(앞에서 다섯이 빠졌다) ·
-   `{interp}` 80·85·90 → **70·75·80**(앞에서 열이 빠졌다 — 신호 쪽 다섯 + 해석 쪽 다섯). */
+   `{signal}` 33·38·43 → 28·33·38(`0288`) ·
+   `{interp}` 80·85·90 → 70·75·80(`0288`).
+   ★★**둘째로 당겨졌다**(2026-10-01 · `0332` — 궁합 ②③④ 의 `{signal}` 15 칸이 화면에서 내려가며
+   같은 식구의 뒤 자리가 **열다섯 칸 더** 밀려 왔다 · 보드는 걷힘 당사자가 아니다 — 자리만 옮겨 왔다):
+   `{signal}` 28·33·38 → **13·18·23**(앞에서 열다섯이 더 빠졌다) ·
+   `{interp}` 70·75·80 → **55·60·65**(앞에서 열다섯이 더 빠졌다). */
 /** 렌즈 × 밴드 → `{signal}`(재료표 「보드 렌즈 1·2·3」 차례). */
-export const BOARD_SIGNAL = Object.freeze({ pair: byBand(28), role: byBand(33), watch: byBand(38) });
+export const BOARD_SIGNAL = Object.freeze({ pair: byBand(13), role: byBand(18), watch: byBand(23) });
 /** 렌즈 × 밴드 → `{interp}`. */
-export const BOARD_INTERP = Object.freeze({ pair: byBand(70), role: byBand(75), watch: byBand(80) });
+export const BOARD_INTERP = Object.freeze({ pair: byBand(55), role: byBand(60), watch: byBand(65) });
 
 /**
  * ★★**렌즈마다의 밴드를 **어느 값에서** 집나**(2026-09-23 · 09장 §2-e · `0295 §2` · 이 장의 빈칸이었다).

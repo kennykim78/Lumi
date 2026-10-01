@@ -83,7 +83,7 @@ test('K4 ★열여섯 키가 서로 다르다 — 한 칸을 두 자리에 쓰�
 });
 
 /* ★★걸음 ④ 신호·풀이(2026-09-28 · `0309 §9-4 (c)` · 감독 지적: 「④ 신호 매핑이 없어 보인다」 — 실측 **없었다**).
-   09장 §2 46행: 오늘 ④ 는 `agree` 3 갈래 × 슬롯 2(`step.signal-interp.10~12` · `52~54`).
+   09장 §2 46행: 오늘 ④ 는 `agree` 3 갈래 × 슬롯 2(`step.signal-interp.10~12` · 52~54(`0288`) → **37~39**(`0332`)).
    ⛔지도를 안 거치고 재료표 이름(「… · 오늘 ④ · <agree>」)에서 다시 계산해 댄다. */
 test('K5 ★★걸음 ④ `{signal}`·`{interp}` × agree 3 — 재료표에서 다시 계산한 키와 같다', async () => {
   const { SIGNAL_STEP4_BY_AGREE, INTERP_STEP4_BY_AGREE } = await import('./v2StepKeys.js');

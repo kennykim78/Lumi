@@ -25,11 +25,13 @@ test('CP2 ★git 이 있으면 사본 == 커밋의 블롭(바이트) — 없으�
   assert.equal(blob, CHAPTER09_BEFORE_0253, '★사본이 옛 커밋의 09장과 다르다');
 });
 
-test('CP3 ★★옛 장과 지금 장은 **세 칸**이 갈린다 — 궁합 25→24(`0253`) · 신호·해석 94→84→85(`0286`·`0317`) · 한 문장 13→14(`0317`) · 걸음 230 → 221', () => {
-  /* ★★**이사가 세 번 있었다**(2026-09-22 · `0288` 에서 이 줄을 넓혔다 · 2026-09-29 `0317 §5 A` 에서 또):
+test('CP3 ★★옛 장과 지금 장은 **세 칸**이 갈린다 — 궁합 25→24(`0253`) · 신호·해석 94→84→85→70(`0286`·`0317`·`0332`) · 한 문장 13→14(`0317`) · 걸음 230 → 206', () => {
+  /* ★★**이사가 네 번 있었다**(2026-09-22 · `0288` 에서 이 줄을 넓혔다 · 2026-09-29 `0317 §5 A` 에서 또 ·
+       2026-10-01 `0332 §3` B3 에서 또):
        `0253` 이 `{attract}` 를 5 → 4(행 25 → 24 · 걸음 230 → **229**) ·
        `0286` 이 궁합 ① 끌림의 `{signal}`·`{interp}` 열 줄을 접었다(94 → 84 · 229 → **219**) ·
-       `0317` 이 uncertain 날 null 칸 둘을 **행 끝에** 붙였다(`{interp}` 오늘 ② +1 · `{final}` open × null +1 · 219 → **221**).
+       `0317` 이 uncertain 날 null 칸 둘을 **행 끝에** 붙였다(`{interp}` 오늘 ② +1 · `{final}` open × null +1 · 219 → **221**) ·
+       `0332` 이 궁합 ②③④ 의 `{signal}` 15 칸을 화면에서 내렸다(85 → **70** · 221 → **206**).
      ⛔「하나만 갈린다」로 두면 **다음 이사를 못 본다** — 그래서 **다 적는다**. */
   /* ★★`0329` — 넷째 이사는 **행 신설**이다: `0328 §4-4` 가 `{cardMeaning}` 행을 `{position}{cardName}` **바로 아래**에
        끼웠다(09장 §2 47행 · 조건 축 = **0**). 옛 판은 **자리(인덱스)로** 짝지어 행 수 같음을 요구했는데,
@@ -47,11 +49,11 @@ test('CP3 ★★옛 장과 지금 장은 **세 칸**이 갈린다 — 궁합 25�
   assert.deepEqual(oldRows.filter((r) => !newBy.has(keyOf(r))).map(keyOf), [], '★빠진 행이 있다');
   const diff = oldRows.map((r) => ({ slots: keyOf(r), from: r.n, to: newBy.get(keyOf(r)).n })).filter((d) => d.from !== d.to);
   assert.deepEqual(diff, [
-    { slots: '{signal}{interp}', from: 94, to: 85 },
+    { slots: '{signal}{interp}', from: 94, to: 70 },
     { slots: '{final}', from: 13, to: 14 },
     { slots: '{attract}{tension}{flow_couple}{understand}{story}', from: 25, to: 24 },
   ]);
   assert.equal(keysOf({ md: CHAPTER09_BEFORE_0253 }).filter((k) => k.startsWith('step.')).length, PIN.stepKeys);
-  assert.equal(keysOf().filter((k) => k.startsWith('step.')).length, PIN.stepKeys - 11 + 2,
-    '★걸음 키가 230 − 1(0253) − 10(0286) + 2(0317) = 221 이 아니다');
+  assert.equal(keysOf().filter((k) => k.startsWith('step.')).length, PIN.stepKeys - 11 + 2 - 15,
+    '★걸음 키가 230 − 1(0253) − 10(0286) + 2(0317) − 15(0332) = 206 이 아니다');
 });
