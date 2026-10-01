@@ -52,6 +52,7 @@ import { unrouted as unroutedScreens, landedScreens } from "../../../tools/scree
 import { stripStrings } from "../../../tools/strip-strings.mjs";
 import { strictKeys } from "../../../tools/_strict-keys.mjs";
 import { audit as silentReadAudit, FAKE_INTERP_KNOWN } from "../../../tools/silent-read.mjs";
+import { skipVerdict } from "../../../tools/qa-skip-verdict.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const FAST = process.argv.includes("--fast");
@@ -173,10 +174,10 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
      *   파이프로 캡처해도 이 파일에서 쓰는 포맷 — 실측). 사유가 여러 줄이면 **첫 줄만**(둘째
      *   줄부터는 라벨 없이 떨어진다 · `playwright 부재` 류가 전형). ⚠️못 뜨면 **0 으로 뭉개지
      *   않고** 추출 실패라고 적는다(「모른다」≠「0」). */
-    if (counted && skip > 0) {
-      const skipLine = r.out.match(/^﹣.*#\s*(.+)$/m);
-      add("WARN", "tests skipped", `skip ${skip} — ${skipLine ? skipLine[1] : "사유 추출 실패(리포터 형식이 바뀌었나?)"}`);
-    }
+    /* ★qa 구멍 4(0329 §3 B3) — skip 수를 못 뽑으면(null) 침묵하지 않고 「skip 수 모름」 WARN. 판정은
+     *   `tools/qa-skip-verdict.mjs`(순수 · `tools/qa-skip-verdict.test.mjs` 가 상시 든다). */
+    const sv = skipVerdict({ counted, skip, out: r.out });
+    if (sv) add(sv.level, sv.label, sv.detail);
   }
 }
 

@@ -7,16 +7,27 @@
  *   L4 360(참고) — pageerror 0 · 글꼴 커버리지 0 결함(판정 대상 아님 · 분포만 찍는다).
  *   L5 ★뮤테이션 — 셀 하나를 늘인 사본은 `줄>3` 으로 넘어가고, 그 결과를 `KNOWN_OVER_CAP` 과 맞대면 운다.
  *   L6 ★뮤테이션 — `KNOWN_OVER_CAP` 에서 한 칸을 빼거나(비어 있으면) 가짜 칸을 더하면 운다.
+ *   L7 ★상한 경계(순수) — 3 줄 = 안 넘침 · 4 줄 = 넘침(`> 3` → `> 4` 뮤테이션이 운다 · qa 구멍 2).
+ *   L8 ★종료 코드(실제 프로세스) — INVALID 는 2 · 불일치는 1(잡히지 않은 throw 가 1 로 떨어지던 것 · qa 구멍 3).
+ *   L9 ★그려진 글꼴 판정(순수) — 안 물은 행 · 시스템 글꼴 런 · 다른 이름은 던진다(qa 구멍 1 · 실렌더 쪽은 L2·L4 가 CDP 로 든다).
  * ⚠️**이 자가 안 보는 것**: 뜻 글자의 참(0330/0331 몫) · 픽셀·색(사람이 본다) · vi.
  * ⚠️무겁다(브라우저 × 2 회 — 430·360). playwright 가 없으면 건너뛴다.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { MAJORS } from '../../engine/tarot2/ontology.js';
 import {
   FACES, POSITIONS, ORIENTS, buildCells, cellOf, measureViewport,
   assertFontsLoaded, lineDistribution, overCapKeys, compareOverCap, KNOWN_OVER_CAP,
+  EXIT, exitForCompare,
 } from './0329-couple-meaning-linecap.mjs';
+
+const TOOL = join(dirname(fileURLToPath(import.meta.url)), '0329-couple-meaning-linecap.mjs');
 
 let SKIP = false;
 try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌더 검사 불가'; }
@@ -106,4 +117,57 @@ test('L6 ★뮤테이션 — KNOWN_OVER_CAP 에서 한 칸을 빼거나(없으�
     assert.equal(cmp.ok, false, '가짜 칸을 더했는데도 대조가 선다');
     assert.ok(cmp.missing.includes(fake));
   }
+});
+
+/*
+ * ★L7 — 상한 **경계** 잠금(0329 §3 B3 qa 구멍 2 · 순수 · 브라우저 없음). qa 실측: `lines > 3` 을 `> 4` 로
+ *   바꿔도 전부 초록이었다(실측 430 분포에 4 줄 칸이 0 이라 L3·L5 가 경계를 못 가른다 — L5 의 늘인 칸은 4 줄을
+ *   훌쩍 넘는다). 경계 양쪽 값을 **손으로 박아** 댄다: 3 줄 = 안 넘침 · 4 줄 = 넘침.
+ */
+test('L7 ★상한 경계 — overCapKeys: 3 줄은 안 넘치고 4 줄은 넘친다(> 4 뮤테이션이 운다)', () => {
+  assert.deepEqual(overCapKeys([{ key: 'a', lines: 3 }]), []);
+  assert.deepEqual(overCapKeys([{ key: 'b', lines: 4 }]), ['b']);
+  assert.deepEqual(overCapKeys([{ key: 'z', lines: 5 }, { key: 'b', lines: 4 }, { key: 'a', lines: 3 }, { key: 'c', lines: 1 }]), ['b', 'z']);
+});
+
+/*
+ * ★L8 — 종료 코드(0329 §3 B3 qa 구멍 3). 헤더 표: 0 일치 · 1 집합 불일치 · 2 INVALID. qa 실측: 잡히지 않은 throw 가
+ *   노드 기본값 **1** 로 떨어져 「집합 불일치」와 구별되지 않았다. ★실제 프로세스를 띄워 종료 코드를 잰다(브라우저 전에
+ *   던지는 두 길 — 둘 다 2 여야 한다 · ⛔1 이면 옛 결함 재발).
+ */
+test('L8 ★종료 코드 — 불일치 1 · INVALID 2 가 실제 프로세스에서 갈린다', () => {
+  assert.deepEqual({ ...EXIT }, { OK: 0, MISMATCH: 1, INVALID: 2 });
+  assert.equal(exitForCompare({ ok: true, missing: [], extra: [] }), 0);
+  assert.equal(exitForCompare({ ok: false, missing: [], extra: ['x'] }), 1);
+  assert.equal(exitForCompare(undefined), 1, '모르는 대조 결과는 「일치」가 아니다');
+  const dir = mkdtempSync(join(tmpdir(), 'linecap-exit-'));
+  try {
+    /* ① 팩을 못 읽는다(LUMI_ROOT 가 빈 디렉터리) — 옛 판은 import 시점에 던져 1 이었다. */
+    const a = spawnSync(process.execPath, [TOOL, `--out=${join(dir, 'outA')}`], { env: { ...process.env, LUMI_ROOT: dir }, encoding: 'utf8', timeout: 60000 });
+    assert.equal(a.status, 2, `LUMI_ROOT 빈 곳 → ${a.status}\n${a.stderr}`);
+    assert.match(a.stderr, /INVALID\(2\)/);
+    /* ② 산출 디렉터리를 못 만든다(--out 이 파일 밑) — main() 안에서 던진 것. */
+    const file = join(dir, 'plain-file');
+    writeFileSync(file, 'x');
+    const b = spawnSync(process.execPath, [TOOL, `--out=${join(file, 'sub')}`], { encoding: 'utf8', timeout: 60000 });
+    assert.equal(b.status, 2, `--out 파일 밑 → ${b.status}\n${b.stderr}`);
+    assert.match(b.stderr, /INVALID\(2\)/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+/* ★L9 — 그려진 글꼴을 안 물은 행 · 시스템 글꼴 런은 assertFontsLoaded 가 던진다(0329 §3 B3 qa 구멍 1 · 순수). */
+test('L9 ★글꼴 판정 — platform 없음 · 시스템 런 · 다른 이름은 던지고 Noto custom 은 선다', () => {
+  const base = {
+    key: 'none|tension|fool|up',
+    probe: { cls: 'v2-step__mean', text: '가 나', first: 'Noto Sans KR', style: 'normal', weight: '400' },
+    faces: [{ style: 'normal', weight: '400', range: 'U+0-10FFFF', status: 'loaded' }],
+  };
+  const noto = { familyName: 'Noto Sans KR Thin', isCustomFont: true, glyphCount: 3 };
+  assert.doesNotThrow(() => assertFontsLoaded([{ ...base, platform: [{ runs: [noto] }] }]));
+  assert.throws(() => assertFontsLoaded([{ ...base }]), /platform 없음/);
+  assert.throws(() => assertFontsLoaded([{ ...base, platform: [{ runs: [noto, { familyName: 'Malgun Gothic', isCustomFont: false, glyphCount: 2 }] }] }]), /Malgun Gothic\(system\)/);
+  assert.throws(() => assertFontsLoaded([{ ...base, platform: [{ runs: [{ familyName: 'Segoe UI', isCustomFont: true, glyphCount: 1 }] }] }]), /Segoe UI/);
+  assert.throws(() => assertFontsLoaded([{ ...base, platform: [] }]), /노드 0 ≠ 잰 노드 1/);
 });

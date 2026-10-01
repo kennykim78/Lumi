@@ -109,3 +109,80 @@ export function fontCoverageProblems(f) {
   }
   return { problems: p, glyphs, summary: { family: f.family, probes: f.probes.length, glyphs } };
 }
+
+/*
+ * ★★실제로 **그려진** 글꼴 — CDP `CSS.getPlatformFontsForNode`(0329 §3 B3 qa 구멍 mutF · mutH).
+ *
+ * ★왜 위 커버리지 판정만으로는 모자랐나(qa 실측 `_workspace/0330/qa-877eac5/pf-*.txt`):
+ *   · **mutF** — 덮는 조각 woff2 를 **다른 조각의 바이트**(유효한 woff2 · 엉뚱한 글자)로 갈아도 그 면은
+ *     `status = loaded` 다. 커버리지는 「덮는 면이 loaded」만 보므로 초록인데, 실제 글자는 시스템 글꼴
+ *     (Malgun Gothic · Segoe UI)로 그려졌다.
+ *   · **mutH** — `fonts.css` 에 `@font-face { font-family: 'Noto Sans KR'; src: local(Malgun Gothic) }` 를
+ *     덧대면 계산 스타일의 `font-family` 첫 이름도 · 면 상태도 다 맞는데 그려진 글꼴은 시스템 글꼴이다.
+ *   두 경우 모두 `document.fonts`(선언 층)는 맞고 **렌더 층**만 틀렸다 — 그래서 렌더 층을 직접 묻는다.
+ * ★판정: 잰 노드마다 글리프 런(run)이 **전부** `isCustomFont === true` 이고 `familyName` 이
+ *   `Noto Sans KR` 로 **시작**해야 한다(woff2 의 내부 이름이 「Noto Sans KR Thin」 — 가변 글꼴의 기본
+ *   인스턴스 이름이라 「같다」가 아니라 「시작한다」 · qa 실측). 글자가 있는데 런이 0 이면 그것도 운다.
+ * ⚠️이 판정이 안 보는 것: 글리프 **수**가 글자 수와 같은가(공백·줄바꿈이 런 셈에 들어가고 빠지는 규칙이
+ *   렌더러 몫이라 대지 않는다) · 의사 요소(`::before` 화살표 — 노드가 아니라 CDP 로 따로 못 집는다).
+ */
+
+/** 그려진 글꼴 판정의 기준 — 런의 `familyName` 머리. */
+export const PLATFORM_FAMILY_PREFIX = 'Noto Sans KR';
+
+/**
+ * CDP 세션을 연다(`DOM`·`CSS` 도메인 켬). playwright `page` 를 받는다(크로미움 전용).
+ * @param {import('playwright').Page} page
+ */
+export async function openPlatformFontProbe(page) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('DOM.enable');
+  await cdp.send('CSS.enable');
+  return cdp;
+}
+
+/**
+ * 선택자에 맞는 노드마다 그려진 글꼴 런을 문서 차례로 돌려준다(자료만 · 판정은 `platformFontProblems`).
+ * 매번 `DOM.getDocument` 로 뿌리를 새로 받는다(DOM 이 바뀐 뒤 옛 nodeId 를 쓰지 않게).
+ * @param {{send:Function}} cdp `openPlatformFontProbe` 결과
+ * @param {string} selector
+ * @returns {Promise<Array<{runs:Array<{familyName:string,isCustomFont:boolean,glyphCount:number}>}>>}
+ */
+export async function platformFontsFor(cdp, selector) {
+  const { root } = await cdp.send('DOM.getDocument', { depth: 0 });
+  const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector });
+  const out = [];
+  for (const nodeId of nodeIds) {
+    const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
+    out.push({ runs: fonts.map((f) => ({ familyName: f.familyName, isCustomFont: f.isCustomFont, glyphCount: f.glyphCount })) });
+  }
+  return out;
+}
+
+/**
+ * ★그려진 글꼴 판정 — 순수. `texts[i]` 는 `nodes[i]` 가 담은 글자(호출부가 같은 선택자 · 같은 차례로 뜬 값).
+ *   개수가 다르면 운다(선택자가 조용히 줄거나 는 것). 글자(공백 아님)가 있는데 런 0 → 운다.
+ *   런 하나라도 시스템 글꼴이거나 이름 머리가 다르면 운다.
+ * @param {string[]} texts @param {Array<{runs:object[]}>} nodes @param {string[]} [tags] 문제 줄에 붙일 이름
+ * @returns {{problems:string[], runs:number, glyphs:number}}
+ */
+export function platformFontProblems(texts, nodes, tags = []) {
+  const p = [];
+  if (!Array.isArray(texts) || !Array.isArray(nodes)) throw new Error('platformFontProblems: 배열이 아니다');
+  if (texts.length !== nodes.length) p.push(`그려진 글꼴 노드 ${nodes.length} ≠ 잰 노드 ${texts.length}`);
+  let runs = 0; let glyphs = 0;
+  const n = Math.min(texts.length, nodes.length);
+  for (let i = 0; i < n; i += 1) {
+    const tag = tags[i] || `#${i}`;
+    const text = String(texts[i] ?? '');
+    const rs = nodes[i].runs || [];
+    if (text.trim() && !rs.length) p.push(`그려진 글꼴 런 0 — ${tag} 「${text}」`);
+    for (const r of rs) {
+      runs += 1; glyphs += r.glyphCount || 0;
+      if (r.isCustomFont !== true || typeof r.familyName !== 'string' || !r.familyName.startsWith(PLATFORM_FAMILY_PREFIX)) {
+        p.push(`그려진 글꼴 ${r.familyName}(${r.isCustomFont ? 'custom' : 'system'})×${r.glyphCount} ≠ ${PLATFORM_FAMILY_PREFIX}*(custom) — ${tag} 「${text}」`);
+      }
+    }
+  }
+  return { problems: p, runs, glyphs };
+}

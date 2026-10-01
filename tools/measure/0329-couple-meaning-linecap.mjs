@@ -30,19 +30,26 @@
  *   면이 ①의 질문을 바꾸는가(그건 다른 축) · 실제 사용자가 그 면·카드 조합에 도달하는 **빈도**
  *   (이 자는 「닿을 수 있는 칸 전부」를 재지, 「자주 보이는 칸」을 안 가른다).
  *
+ * ★★**그려진 글꼴**(0329 §3 B3 qa 구멍 mutF · mutH) — 위 커버리지는 선언 층(`document.fonts`)만 본다. 덮는
+ *   woff2 를 엉뚱한 글자의 유효한 woff2 로 갈거나(mutF) `local()` 별칭을 Noto 이름으로 덧대면(mutH) 선언 층은
+ *   전부 맞는데 실제로는 시스템 글꼴로 그려진다. 그래서 칸마다 잰 노드(`.v2-step__mean`)를 CDP
+ *   `CSS.getPlatformFontsForNode` 로 물어 **런 전부가 custom · `Noto Sans KR` 머리**인지 단언한다
+ *   (`web/v2FontProbe.js` `platformFontsFor`/`platformFontProblems` · 시험 파일과 같은 몸).
+ *
  * 실행: node tools/measure/0329-couple-meaning-linecap.mjs [--out=_workspace/0329/linecap]
- * 종료 코드: 0 = `KNOWN_OVER_CAP` 과 측정 집합이 같다 · 1 = 다르다(새 초과 또는 고쳐진 초과) · 2 = INVALID(글꼴·필수 전제 실패).
+ * 종료 코드: 0 = `KNOWN_OVER_CAP` 과 측정 집합이 같다 · 1 = 다르다(새 초과 또는 고쳐진 초과) · 2 = INVALID(글꼴·필수 전제 실패 ·
+ *   ★**던진 것은 전부 2** — 잡히지 않은 throw 가 노드 기본값 1 로 떨어져 「집합 불일치」와 섞이지 않게 `main()` 밖에서 받는다 ·
+ *   팩 읽기도 지연시켜 `import` 시점 throw 가 없다 · 시험 L8 이 실제 프로세스 종료 코드로 든다).
  */
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
-import { chromium } from 'playwright';
 import { MAJORS } from '../../engine/tarot2/ontology.js';
 import { themeFor } from '../../engine/tarot2/spread.js';
 import { POSITION_KEYS, cardNameKey } from '../../web/v2StepKeys.js';
-import { fontCoverageProblems } from '../../web/v2FontProbe.js';
+import { fontCoverageProblems, openPlatformFontProbe, platformFontsFor, platformFontProblems } from '../../web/v2FontProbe.js';
 import { fixedContextOptions, fixClock } from '../harness-clock.mjs';
 import { isMain } from '../_is-main.mjs';
 
@@ -51,9 +58,19 @@ const ROOT = normalize(process.env.LUMI_ROOT || HERE);
 const arg = (k, d) => { const m = process.argv.find((a) => a.startsWith(`--${k}=`)); return m ? m.slice(k.length + 3) : d; };
 const OUT = arg('out', join(HERE, '_workspace', '0329', 'linecap'));
 
-const PACK = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
-const TAROT = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/tarot.json'), 'utf8'));
-const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
+/** ★종료 코드 — 헤더 표 그대로(0 일치 · 1 집합 불일치 · 2 INVALID). */
+export const EXIT = Object.freeze({ OK: 0, MISMATCH: 1, INVALID: 2 });
+/** 집합 대조 결과 → 종료 코드(순수). */
+export const exitForCompare = (cmp) => (cmp && cmp.ok === true ? EXIT.OK : EXIT.MISMATCH);
+
+/* ★팩은 **처음 쓸 때** 읽는다 — 모듈 최상위에서 읽으면 `LUMI_ROOT` 가 틀렸을 때 `import` 단계에서 던져
+   `main()` 의 INVALID(2) 처리 밖으로 새고 노드 기본값 1(= 집합 불일치)로 떨어진다. */
+let packs = null;
+const loadPacks = () => (packs ||= {
+  PACK: JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8')),
+  TAROT: JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/tarot.json'), 'utf8')),
+  KO: JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8')),
+});
 
 /** 면 넷(08장 §5 `FACE_AXES` · `none` = 안 고른 길). */
 export const FACES = Object.freeze(['none', 'friend', 'lover', 'work']);
@@ -73,6 +90,7 @@ const ME_BIRTH = '1990-05-17';
  * @param {string} face @param {'tension'|'flow'} pos @param {object} card `MAJORS` 의 한 행 @param {'up'|'rev'} orient
  */
 export function cellOf(face, pos, card, orient) {
+  const { PACK, TAROT } = loadPacks();
   const axis = themeFor(card, engineFaceOf(face)).axis;
   const meaningKey = card.meaning[orient === 'rev' ? 'reversed' : 'upright'][axis];
   const meaning = TAROT[meaningKey];
@@ -137,6 +155,8 @@ function serve() {
  * @returns {Promise<{results:object[], errors:string[]}>}
  */
 export async function measureViewport(cells, viewport) {
+  /* playwright 는 쓸 때 부른다 — 없으면 여기서 던져 `main()` 의 INVALID(2)로 간다(import 시점 1 이 아니라). */
+  const { chromium } = await import('playwright');
   const browser = await chromium.launch();
   const srv = await serve();
   try {
@@ -159,20 +179,27 @@ export async function measureViewport(cells, viewport) {
     await page.locator('[data-face="none"]').first().click({ timeout: 20000 });
     await page.locator('[data-couple-step="tension"]').waitFor({ state: 'attached' });
 
-    const payload = cells.map((c) => ({
-      key: c.key, pos: c.pos, cardName: c.cardName, reversed: c.orient === 'rev',
-      meaning: c.meaning, positionLabel: c.positionLabel,
-    }));
-    const batch = await page.evaluate(async ({ cells: pageCells, meLabel, them }) => {
-      /* ⛔재구현 0 — 틀을 짓는 실제 함수를 그대로 부른다. 같은 origin 이라 모듈 캐시가 app.js 가
-         이미 올린 것과 **같은 인스턴스**다(중복 실행 0). */
+    /* ⛔재구현 0 — 틀을 짓는 실제 함수를 그대로 부른다. 같은 origin 이라 모듈 캐시가 app.js 가
+       이미 올린 것과 **같은 인스턴스**다(중복 실행 0). ★칸 하나씩 그리고(페이지) → 그 칸의 잰 노드를
+       CDP 로 묻는다(바깥) — 그려진 글꼴은 페이지 안에서 못 묻는다(CDP 전용 · 0329 §3 B3 qa mutF·mutH). */
+    await page.evaluate(async () => {
       const mod = await import('/web/screens/v2-couple-steps.js');
       /* ★전환은 이 자의 관심이 아니다(F1~F4·FA1~FA4 가 본다) — 두 카드 걸음을 강제로 보이게 한다. */
       const host = document.querySelector('[data-couple-step="tension"]');
       if (!host) throw new Error('카드 걸음 host 를 못 찾았다');
       document.querySelectorAll('[data-couple-step]').forEach((el) => { el.hidden = false; });
-      const out = [];
-      for (const c of pageCells) {
+      window.__linecap = { mod, host };
+    });
+    const cdp = await openPlatformFontProbe(page);
+    const { KO } = loadPacks();
+    const batch = [];
+    for (const cell of cells) {
+      const one = {
+        key: cell.key, pos: cell.pos, cardName: cell.cardName, reversed: cell.orient === 'rev',
+        meaning: cell.meaning, positionLabel: cell.positionLabel,
+      };
+      const got = await page.evaluate(async ({ c, meLabel, them }) => {
+        const { mod, host } = window.__linecap;
         host.setAttribute('data-couple-step', c.pos);
         const old = host.querySelector('.v2-step__pair');
         const row = mod.cardPair(c.pos, { position: c.positionLabel, cardName: c.cardName, reversed: c.reversed, meaning: c.meaning },
@@ -183,22 +210,25 @@ export async function measureViewport(cells, viewport) {
         await document.fonts.ready;
         const frame = row.querySelector('.v2-step__pair-frame');
         const mean = frame.querySelector('.v2-step__mean');
+        document.querySelectorAll('[data-linecap-probe]').forEach((el) => el.removeAttribute('data-linecap-probe'));
+        mean.setAttribute('data-linecap-probe', '1');        // CDP 가 집을 표지(이 칸의 잰 노드 하나)
         const r = document.createRange();
         r.selectNodeContents(mean);
         const lines = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
         const cs = getComputedStyle(mean);
         const faces = [...document.fonts].filter((f) => f.family.replace(/["']/g, '') === 'Noto Sans KR')
           .map((f) => ({ style: f.style, weight: String(f.weight), range: f.unicodeRange, status: f.status }));
-        out.push({
+        return {
           key: c.key, lines, width: mean.clientWidth, text: mean.textContent,
           fontSize: cs.fontSize, lineHeight: cs.lineHeight, color: cs.color,
           probe: { cls: 'v2-step__mean', text: mean.textContent, first: cs.fontFamily.split(',')[0].trim().replace(/["']/g, ''),
             style: cs.fontStyle, weight: String(cs.fontWeight) },
           faces,
-        });
-      }
-      return out;
-    }, { cells: payload, meLabel: KO.me, them: TARGET_NAME });
+        };
+      }, { c: one, meLabel: KO.me, them: TARGET_NAME });
+      got.platform = await platformFontsFor(cdp, '[data-linecap-probe]');
+      batch.push(got);
+    }
 
     return { results: batch, errors };
   } finally {
@@ -207,12 +237,19 @@ export async function measureViewport(cells, viewport) {
   }
 }
 
-/** ★글꼴 — 칸마다 `fontCoverageProblems`(공유 몸 · 재구현 0)로 커버리지를 본다. 하나라도 모자라면 던진다. */
+/**
+ * ★글꼴 — 칸마다 ① `fontCoverageProblems`(선언 층 · 덮는 면 loaded) ② `platformFontProblems`(렌더 층 · 그려진
+ *   글꼴 런 전부 Noto custom)를 본다(공유 몸 · 재구현 0). 하나라도 모자라면 던진다. ★`platform` 이 없는 행은
+ *   **결함으로 센다**(안 물었으면 「통과」가 아니라 「안 봄」이다 — 모르면 터진다).
+ */
 export function assertFontsLoaded(results) {
   const bad = [];
   for (const row of results) {
     const judged = fontCoverageProblems({ family: 'Noto Sans KR', probes: [row.probe], faces: row.faces });
     if (judged.problems.length) bad.push(`${row.key}: ${judged.problems.join(' / ')}`);
+    if (!Array.isArray(row.platform)) { bad.push(`${row.key}: 그려진 글꼴을 안 물었다(platform 없음)`); continue; }
+    const pf = platformFontProblems([row.probe.text], row.platform, [`${row.key} v2-step__mean`]);
+    if (pf.problems.length) bad.push(`${row.key}: ${pf.problems.join(' / ')}`);
   }
   if (bad.length) throw new Error(`INVALID: 글꼴 적재 실패 ${bad.length}건 — ${bad.slice(0, 5).join(' | ')}`);
 }
@@ -248,7 +285,11 @@ export function compareOverCap(measured, known) {
  */
 export const KNOWN_OVER_CAP = Object.freeze([]);
 
-if (isMain(import.meta.url)) {
+/**
+ * 실행 몸 — 종료 코드를 **돌려준다**(`process.exitCode` 는 아래 한 곳에서만 정한다). 던지면 바깥이 INVALID(2)로 받는다.
+ * @returns {Promise<number>}
+ */
+export async function main() {
   const cells = buildCells();
   mkdirSync(OUT, { recursive: true });
   const say = (k, v) => console.log(`${String(k).padEnd(28)} ${v}`);
@@ -284,10 +325,18 @@ if (isMain(import.meta.url)) {
     for (const x of cmp.missing) console.log(`  missing: ${x}`);
     for (const x of cmp.extra) console.log(`  extra:   ${x}`);
     console.log(`산출: ${OUT}`);
-    process.exit(1);
+    return exitForCompare(cmp);
   }
   say('KNOWN_OVER_CAP 일치', `${over430.length === 0 ? '빈 집합' : `${over430.length}개`} 로 선다`);
   say('산출', OUT);
   console.log('');
   console.log('PASS(측정)');
+  return exitForCompare(cmp);
+}
+
+if (isMain(import.meta.url)) {
+  main().then((code) => { process.exitCode = code; }, (err) => {
+    console.error(`INVALID(${EXIT.INVALID}): ${err && err.stack ? err.stack : err}`);
+    process.exitCode = EXIT.INVALID;
+  });
 }

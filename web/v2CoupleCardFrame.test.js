@@ -27,7 +27,7 @@ import { POSITION_KEYS } from './v2StepKeys.js';
 import { judgePair } from '../engine/judge.js';
 import { deckOrder, pairDeckId } from '../engine/tarot2/spread.js';
 import { cardTexts } from './screens/v2-couple-steps.js';
-import { fontsInPage, parseUnicodeRange, fontCoverageProblems } from './v2FontProbe.js';
+import { fontsInPage, parseUnicodeRange, fontCoverageProblems, openPlatformFontProbe, platformFontsFor, platformFontProblems } from './v2FontProbe.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PACK = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
@@ -106,6 +106,10 @@ function serve(overrides = {}) {
  * (이 스냅숏 모양은 이 파일 전용이라 공유 모듈이 몰라도 된다).
  */
 
+/** ★그려진 글꼴을 묻는 클래스 — `fontsInPage` 의 선택자와 같은 여섯(화살표는 의사 요소라 노드로 못 집는다 · 빠진다).
+ *  ⛔손으로 맞춘 사본이다 — 어긋나면 노드 수 ≠ 탐침 수로 운다(FP 시험이 그 어긋남을 든다). */
+export const PLATFORM_CLASSES = Object.freeze(['v2-step__position', 'v2-step__pair-label', 'v2-step__card', 'v2-step__upright', 'v2-step__reversed', 'v2-step__mean']);
+
 /** 걸음 원자료가 말하는 **잰 글자** — 탐침(페이지)과 따로, 스냅숏 필드 + i18n 에서 다시 세운다. */
 function expectedProbeTexts(snap) {
   const holder = snap.sides.find((s) => s.holds);
@@ -173,6 +177,29 @@ test('FT ★unicode-range 파서 · 글자별 덮개 판정(순수 · 브라우�
   const short = fontProblems({ family: 'Noto Sans KR', probes: full.filter((x) => x.cls !== 'v2-step__mean'), faces: all }, snap).problems;
   assert.ok(short.some((x) => x.includes('잰 글자 수')), short.join(' / '));
   assert.ok(short.some((x) => x.includes('잰 글자 v2-step')), short.join(' / '));
+});
+
+test('FP ★그려진 글꼴 판정(순수 · 브라우저 없음) — 시스템 글꼴 런 · 다른 이름 · 런 0 · 노드 수 어긋남이 운다', () => {
+  const noto = (n) => ({ familyName: 'Noto Sans KR Thin', isCustomFont: true, glyphCount: n });
+  /* 양성 대조 — 전부 Noto custom 이면 0(대조군이 안 서면 아래는 아무것도 증명 못 한다). */
+  const clean = platformFontProblems(['민지', ' ', '나'], [{ runs: [noto(2)] }, { runs: [] }, { runs: [noto(1)] }]);
+  assert.deepEqual(clean.problems, []);
+  assert.equal(clean.glyphs, 3);
+  /* mutF 꼴(qa pf-mutF) — 글꼴은 loaded 인데 일부 글자가 시스템 글꼴로 그려졌다. */
+  const mutF = platformFontProblems(['말하지'], [{ runs: [noto(1), { familyName: 'Malgun Gothic', isCustomFont: false, glyphCount: 2 }] }]);
+  assert.ok(mutF.problems.length === 1 && mutF.problems[0].includes('Malgun Gothic(system)'), mutF.problems.join(' / '));
+  /* mutH 꼴 — 이름이 Noto 로 시작해도 시스템이면 운다 · custom 이어도 이름 머리가 다르면 운다. */
+  assert.equal(platformFontProblems(['가'], [{ runs: [{ familyName: 'Noto Sans KR', isCustomFont: false, glyphCount: 1 }] }]).problems.length, 1);
+  assert.equal(platformFontProblems(['가'], [{ runs: [{ familyName: 'Pretendard', isCustomFont: true, glyphCount: 1 }] }]).problems.length, 1);
+  /* 글자가 있는데 런 0 · 노드 수 어긋남(선택자가 조용히 줄었다). */
+  assert.ok(platformFontProblems(['가'], [{ runs: [] }]).problems[0].startsWith('그려진 글꼴 런 0'));
+  assert.ok(platformFontProblems(['가', '나'], [{ runs: [noto(1)] }]).problems.some((x) => x.includes('노드 1 ≠ 잰 노드 2')));
+  /* ★사본 잠금 — PLATFORM_CLASSES == fontsInPage 선택자의 클래스(어긋나면 실렌더에서 노드 수 ≠ 탐침 수로 운다 · 여기서 먼저 든다). */
+  const m = /const sel = '([^']+)'/.exec(String(fontsInPage));
+  if (!m) throw new Error('fontsInPage 의 선택자 줄을 못 찾았다 — 형태가 바뀌었다');
+  const fromSel = m[1].split(',').map((x) => x.trim());
+  assert.ok(fromSel.every((x) => x.startsWith('.')), `클래스 선택자가 아닌 조각 — ${fromSel.join(' | ')}`);
+  assert.deepEqual(fromSel.map((x) => x.slice(1)), [...PLATFORM_CLASSES]);
 });
 
 /** 보이는 걸음 하나의 카드 틀 원자료(화면이 무엇을 그렸나 — 판정은 밖에서). */
@@ -255,12 +282,24 @@ async function walk(browser, base, s) {
     await page.waitForTimeout(300);
     const snaps = [];
     const loadedFaces = [];                              // 진단 전용(비교 밖) — 아래 각주
+    const platform = [];                                 // 진단 전용(비교 밖) — 그려진 글꼴 노드·런·글리프 수
+    const cdp = await openPlatformFontProbe(page);
     for (let i = 0; i < 4; i += 1) {
       const fonts = await page.evaluate(fontsInPage);
       const snap = await page.evaluate(snapshotInPage);
       if (snap && snap.step !== fonts.step) throw new Error(`글꼴 탐침 걸음 ${fonts.step} ≠ 스냅숏 걸음 ${snap.step}`);
       const judged = fontProblems(fonts, snap && POS_OF[snap.step] && snap.pair ? snap : null);
       if (judged.problems.length) throw new Error(`글꼴 적재 실패(재기 전) — ${judged.problems.join(' / ')}`);
+      /* ★★그려진 글꼴(0329 §3 B3 qa 구멍 mutF · mutH) — 선언 층(위)이 맞아도 렌더 층이 시스템 글꼴일 수 있다.
+         같은 걸음 · 같은 클래스(화살표 의사 요소 제외)를 같은 차례로 CDP 에 묻고, 노드 수가 탐침 수와 같아야 한다. */
+      const nodeProbes = fonts.probes.filter((x) => x.cls !== 'v2-step__pair-arrow');
+      if (fonts.step) {
+        const sel = `[data-couple-step="${fonts.step}"] :is(${PLATFORM_CLASSES.map((c) => `.${c}`).join(', ')})`;
+        const nodes = await platformFontsFor(cdp, sel);
+        const pf = platformFontProblems(nodeProbes.map((x) => x.text), nodes, nodeProbes.map((x) => `${fonts.step} ${x.cls}`));
+        if (pf.problems.length) throw new Error(`그려진 글꼴 실패(재기 전) — ${pf.problems.join(' / ')}`);
+        platform.push(`${fonts.step}:${nodes.length}노드/${pf.runs}런/${pf.glyphs}글리프`);
+      } else if (nodeProbes.length) throw new Error('걸음 없이 탐침만 있다 — 그려진 글꼴을 물을 자리를 모른다');
       /* 원자료(3 회 비교)에는 **텍스트로 정해지는** 요약만 넣는다 — 탐침 수 · 잰 글자 수.
        * ★`loadedFaces`(페이지 전체에서 loaded 인 Noto 면 수)는 뺐다: 조각은 쓰일 때만 게으르게 내려받으므로
        * 이 수는 「잰 글자」가 아니라 화면 전체 글자와 적재 시점에 달린다(같은 판 두 걸음에서 54 · 58 로 이미 달랐다).
@@ -273,7 +312,7 @@ async function walk(browser, base, s) {
       await next.first().click();
       await page.waitForTimeout(100);
     }
-    return { snaps: snaps.filter((x) => x && POS_OF[x.step]), errors, loadedFaces };
+    return { snaps: snaps.filter((x) => x && POS_OF[x.step]), errors, loadedFaces, platform };
   } finally {
     await ctx.close();
   }
@@ -348,6 +387,8 @@ test('F1~F3 ★★실렌더 × 3 — 왼쪽 나 · 오른쪽 상대 · ② 상�
   /* ★원자료를 판정 전에 찍는다(0330 §3-3 · 요약 줄이 아니라 원자료 전체) — 흔들리면 어느 필드인지 보인다. */
   for (const [i, w] of real.entries()) tc.diagnostic(`RAW 회차 ${i + 1} ${JSON.stringify(w.snaps)}`);
   for (const [i, w] of real.entries()) tc.diagnostic(`FONTS 회차 ${i + 1} (비교 밖) loaded/전체 ${w.loadedFaces.join(' ')}`);
+  for (const [i, w] of real.entries()) tc.diagnostic(`PLATFORM 회차 ${i + 1} (비교 밖) ${w.platform.join(' ') || '0'}`);
+  for (const w of real) assert.ok(w.platform.some((x) => x.startsWith('tension:')) && w.platform.some((x) => x.startsWith('flow:')), '그려진 글꼴을 카드 걸음에서 한 번도 안 물었다 — 하네스가 조용히 무작동');
   for (const [i, w] of real.entries()) assert.deepEqual(frameProblems(w, BASE.name), [], `회차 ${i + 1}`);
   /* 원자료 3 회 동일(요약이 아니라 원자료 전체). */
   assert.deepEqual(real[1].snaps, real[0].snaps, '회차 2 원자료 ≠ 회차 1');
