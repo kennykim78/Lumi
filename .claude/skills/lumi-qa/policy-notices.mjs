@@ -280,6 +280,29 @@ export const PROMISE_INSTRUMENTS = [
     instrument: 'tools/expiry-clock.test.mjs', measurable: true,
     note: '★`EC5` 가 전역 스윕·접근 경로·CLI 게이트를 든다(`0128`). `tools/true-for-now.mjs` 의'
       + ' `room-purge-on-traffic` 은 **트래픽 축**을 따로 등재한다. ⚠️`cron/` 이 실서버에서 도는지는 **모른다**' },
+  /* ── 공유 링크(`0332 §3 A1` · 2026-10-01) ──────────────────────────────
+   * ⚠️★이 다섯 줄의 잣대는 **시험이 아니라 약속을 지키는 코드 자체**(`api/share.php`)다 — 공유 링크를
+   *   실행해서 재는 시험이 없다(`api/` 잠김 · 실서버 행 수는 `true-for-now` `share-ttl-lazy` 가 「모른다」로 든다).
+   *   그래서 표식이 「언급」이 아니라 **값·모양까지** 박는다 — 값이 바뀌면 운다(뮤테이션 `TTL 7 → 30` 이 운다).
+   *   ⛔안 본다: 그 코드가 **실서버에서 실행되는지** · 이미 만든 행의 `expires_at`. */
+  { id: 'share-fields', needle: '두 사람의 표시 이름·점수·등급이', claim: '공유 링크는 표시 이름 둘·점수·등급만 서버에 남긴다',
+    instrument: 'api/share.php', measurable: true,
+    note: '`api/share.php:271` INSERT 열 목록(`name_a, name_b, score, tier` + 내부 `id·code·expires_at`)' },
+  { id: 'share-7d', needle: '서버에 7일 동안 보관된 뒤 파기됩니다', claim: '공유 링크 기록은 7일 뒤 파기된다',
+    instrument: 'api/share.php', measurable: true,
+    note: '`api/share.php:61` `SHARE_TTL_DAYS = 7` → `:273` `DATE_ADD(NOW(), INTERVAL ? DAY)` · 조회는 `:298` `expires_at > NOW()`' },
+  { id: 'share-purge-lazy', needle: '함께 처리되므로 조금 늦어질 수 있습니다', claim: '공유 링크 파기는 접속이 있을 때 함께(늦을 수 있다)',
+    instrument: 'api/share.php', measurable: true,
+    note: '`api/share.php:262-263` create 경로 1/20 확률 `DELETE … expires_at < NOW()` (+ `cron/cleanup.php:50` 백업 · 실서버 미가동).'
+      + ' ⚠️**방아쇠는 「공유 생성」뿐**이다 — 방의 `cleanup_expired_rooms` 처럼 아무 접근이나 쓸어 가지 않는다.'
+      + ' 만료 행은 `:298` 에서 즉시 안 보인다. 실서버 잔존량은 `true-for-now` `share-ttl-lazy`' },
+  { id: 'share-no-birth', needle: '이 기록에는 생년월일이 담기지 않으며', claim: '공유 링크 기록에 생년월일 없음',
+    instrument: 'api/share.php', measurable: true,
+    note: '`api/share.php:271` INSERT 열에 birth 없음 · 입력은 `:234-237` 화이트리스트 4키만(`:13` 은 주석 계약)' },
+  { id: 'share-not-user-deleted', needle: "'내 데이터 삭제'로는 지워지지 않습니다", claim: '「내 데이터 삭제」는 공유 링크를 안 지운다',
+    instrument: 'api/share.php', measurable: true,
+    note: '`api/share.php:82-91` switch 가 `create`·`get` 둘뿐(삭제 action 없음) · 클라 `web/app.js:7272` `clearAllLocal()` 은'
+      + ' `share` 를 부르지 않는다(이 표식은 서버 쪽만 본다)' },
   { id: 'delete-local', needle: "'내 데이터 삭제' 기능으로 이용자가 직접 삭제", claim: '기기 데이터는 직접 삭제할 수 있다',
     instrument: 'web/deleteData.test.js', measurable: true },
   { id: 'delete-server-now', needle: '서버에서도 즉시 삭제됩니다', claim: '저장한 사람은 서버에서도 즉시 삭제',
@@ -335,6 +358,12 @@ export const PROMISE_PROBES = Object.freeze({
   'no-ad-profiling': /third-party-only-ga4/,
   'room-6h': /expires_at/,
   'purge-on-access': /cleanup_expired_rooms/,
+  // 공유 링크(`0332 §3 A1`) — 잣대가 코드 자체라 **값·모양**을 박는다(언급이 아니다).
+  'share-fields': /INSERT INTO lumi_shares \(id, code, name_a, name_b, score, tier, expires_at\)/,
+  'share-7d': /const SHARE_TTL_DAYS = 7;/,
+  'share-purge-lazy': /if \(random_int\(1, 20\) === 1\) \{\s*q\('DELETE FROM lumi_shares WHERE expires_at < NOW\(\)'\);/,
+  'share-no-birth': /INSERT INTO lumi_shares \(id, code, name_a, name_b, score, tier, expires_at\)/,
+  'share-not-user-deleted': /switch \(\$action\) \{\s*case 'create':\s*share_create\(\);\s*break;\s*case 'get':\s*share_get\(\);\s*break;\s*default:/,
   'delete-local': /clearAllLocal/,
   'delete-server-now': /action=delete|ownerId/,
   'no-sale': /origin|출처|제3자/,
@@ -360,7 +389,10 @@ export function countPolicySentences(legal) {
 }
 
 /** 등재가 방침을 따라잡고 있는지의 기준선. ★방침이 늘면 이 수를 **같이** 올려야 한다. */
-export const PROMISE_SENTENCE_BASELINE = 22;
+export const PROMISE_SENTENCE_BASELINE = 23;
+// ★22 → 23(`0332 §3 A1` · 2026-10-01) — §4 에 공유 링크 두 문장이 들어왔는데 **+1** 로 센다:
+//   분할 정규식 `(?<=[다요]\.)` 이 「…있습니다).」의 `)` 뒤에서 안 자른다 → 두 문장이 한 덩어리.
+//   등재는 그 덩어리를 약속 **다섯**(`share-*`)으로 나눴다 — 기준선은 「문장 수」지 「약속 수」가 아니다.
 
 /**
  * 약속↔잣대 표를 검사한다.

@@ -1,7 +1,7 @@
 {
   "version": 3,
   "privacy": {
-    "updatedAt": "2026-07-03",
+    "updatedAt": "2026-10-01",
     "reviewNotice": "[VI-TODO] Bản thảo này cần được chuyên gia pháp lý rà soát trước khi áp dụng (LEGAL-REVIEW).",
     "intro": "[VI-TODO] Yeona (sau đây gọi là 'Dịch vụ') trân trọng quyền riêng tư của người dùng và tuân thủ các quy định pháp luật liên quan. Chính sách này giải thích Dịch vụ thu thập, sử dụng, lưu trữ và hủy thông tin nào và như thế nào. Dịch vụ được thiết kế để sử dụng ẩn danh mà không cần đăng nhập hay tài khoản.",
     "sections": [
@@ -19,7 +19,7 @@
       },
       {
         "heading": "[VI-TODO] 4. Lưu trữ và hủy dữ liệu",
-        "body": "[VI-TODO] Dữ liệu phòng tiệc tự động xóa sau một thời gian (hủy tự động khi phòng hết hạn). Dữ liệu lưu trên thiết bị (ngày sinh, biệt danh, người đã lưu, lịch sử) có thể tự xóa qua chức năng 'Xóa dữ liệu của tôi' trong Cài đặt, đồng thời yêu cầu xóa dữ liệu liên quan đã gửi lên máy chủ. Nếu đổi thiết bị hoặc xóa bộ nhớ trình duyệt, người đã lưu, lịch sử và báo cáo đã mua sẽ không được chuyển sang thiết bị mới (thiết bị mới dùng mã định danh ẩn danh mới nên không có cách khôi phục). [VI-TODO] 또한 새 익명 식별자가 발급되므로, 같은 날 다시 열어도 궁합·오늘의 카드 결과가 이전과 달라질 수 있습니다."
+        "body": "[VI-TODO] Dữ liệu phòng tiệc tự động xóa sau một thời gian (hủy tự động khi phòng hết hạn). [VI-TODO] 공유 링크를 만들면 링크에 보이는 두 사람의 표시 이름·점수·등급이 서버에 7일 동안 보관된 뒤 파기됩니다(파기는 서비스 접속이 있을 때 함께 처리되므로 조금 늦어질 수 있습니다). 이 기록에는 생년월일이 담기지 않으며, '내 데이터 삭제'로는 지워지지 않습니다. Dữ liệu lưu trên thiết bị (ngày sinh, biệt danh, người đã lưu, lịch sử) có thể tự xóa qua chức năng 'Xóa dữ liệu của tôi' trong Cài đặt, đồng thời yêu cầu xóa dữ liệu liên quan đã gửi lên máy chủ. Nếu đổi thiết bị hoặc xóa bộ nhớ trình duyệt, người đã lưu, lịch sử và báo cáo đã mua sẽ không được chuyển sang thiết bị mới (thiết bị mới dùng mã định danh ẩn danh mới nên không có cách khôi phục). [VI-TODO] 또한 새 익명 식별자가 발급되므로, 같은 날 다시 열어도 궁합·오늘의 카드 결과가 이전과 달라질 수 있습니다."
       },
       {
         "heading": "[VI-TODO] 5. Cung cấp cho bên thứ ba",
