@@ -74,6 +74,9 @@
 }
 .v2-steps--couple .v2-step--4 { border-color: var(--v2-compat-accent); }
 .v2-steps--couple .v2-step__bar > span[data-filled="1"] { background: var(--v2-compat-accent); }
+/* ★걸음 레일 자리(0332 §3 B2 · 컴프 7e ④ · RC21-I 13a) — 머리 **위** · 레일 → 머리 사이 = 7i space-screen 세로 사이(16).
+   폭 = 내용 폭(블록) · 높이 3 · 칸 사이 5 · 빈 칸 색은 공용 규칙(v2-today.css) 그대로. ⛔새 값 0. */
+.v2-steps--couple > .v2-step__bar { margin: 0 0 var(--v2-space-screen-gap); }
 .v2-steps--couple .v2-step__reaction { box-shadow: var(--v2-compat-shadow-object-m); }
 .v2-steps--couple .v2-step__badge[data-tilt="yes"] {
   background: var(--v2-compat-soft);

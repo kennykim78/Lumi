@@ -38,7 +38,7 @@ import { digitsToISO } from '../ui/birthField.js';
 /* ★부르는 이름 — **기기 안에만** · ⛔계산 인자로 안 간다(03장 한 줄 · `web/callName.js` 머리). */
 import { saveCallName, callNameOf } from '../callName.js';
 import { POSITION_KEYS, cardNameKey, PRECISION_BIRTHTIME } from '../v2StepKeys.js';
-import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm, backButton, ensureV2Styles } from './v2-skeleton-bits.js';
+import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm, backButton, ensureV2Styles, stepBar } from './v2-skeleton-bits.js';
 /* ★뒤로 가는 손이 상대 칸에서 돌아갈 문의 주소 — 문이 든다(보드와 같다). */
 import { DOOR_HASH } from './v2-door.js';
 import {
@@ -287,6 +287,15 @@ export function renderV2CoupleSteps(person, when) {
   head.appendChild(line('t-h2 v2-steps__title', t('v2steps.coupleTitle')));
   root.appendChild(head);
 
+  /* ★★걸음 레일(2026-10-01 · 판정 0332 §3 B2 · B7 ① · 컴프 7e ④ · 12b · RC21-I 13a) — 머리 **위** · 칸 수 = **선 걸음 수**
+     (12b 칸 2 · 칸 3 · 선 걸음 0 이면 레일 0) · 찬 칸 = 지금 걸음까지. 상대 칸 · 관계 고르기 화면엔 없다(7e 첫 세 판).
+     부품은 오늘 면과 같은 stepBar(글자 0 · aria-hidden) · 자리와 색은 옷(v2-couple.css). 잠금 web/v2CoupleRail.test.js. */
+  const setRail = (at, total) => {
+    const old = root.querySelector(':scope > .v2-step__bar');
+    if (old) old.remove();
+    if (total > 0) root.insertBefore(stepBar(at, total), head);
+  };
+
   const body = document.createElement('div');
   body.className = 'v2-steps__body';
   root.appendChild(body);
@@ -342,6 +351,7 @@ export function renderV2CoupleSteps(person, when) {
       const draw = (face) => {
         picker.hidden = true;
         steps.textContent = '';
+        setRail(0, 0);
         setHeadChip(face);
         const paired = judgePair(me, { birth: targetBirth }, when, null,
           { tarot: { spread: drawn.picks.spread, picks: drawn.picks.cards, face } });
@@ -361,7 +371,7 @@ export function renderV2CoupleSteps(person, when) {
           }
         }
         renderSteps(steps, coupleStepTexts(pack, paired.relation,
-          cardTexts(pack, tarotPack, paired.tarot), myBand, face), labels);
+          cardTexts(pack, tarotPack, paired.tarot), myBand, face), labels, setRail);
       };
       /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */
       picker.replaceChildren();
@@ -408,6 +418,7 @@ export function renderV2CoupleSteps(person, when) {
       form.hidden = false;
       picker.hidden = true;
       steps.textContent = '';
+      setRail(0, 0);
       setHeadChip(null);
       return;
     }
@@ -480,7 +491,9 @@ export function cardPair(step, card, labels) {
 }
 
 /** 걸음 넷을 얹는다 — ①만 보이고 나머지는 **다음** 으로 열린다(0278 §4 「가장 단순한 한 가지」). */
-function renderSteps(host, rows, labels) {
+function renderSteps(host, rows, labels, onStep) {
+  /* ★레일 — 걸음 ① 을 열 때 한 번 · 「다음」 마다 다시(선 걸음 0 이면 total 0 = 레일 0). */
+  onStep(1, rows.length);
   /** 걸음 → 그 걸음 **뒤에 붙는 줄**(카드 밖) — 걸음이 열릴 때 같이 연다. */
   const tails = new Map();
   const nodes = rows.map((r) => {
@@ -535,6 +548,7 @@ function renderSteps(host, rows, labels) {
       nodes[i + 1].hidden = false;
       if (tails.has(nodes[i + 1])) tails.get(nodes[i + 1]).hidden = false;
       next.hidden = true;
+      onStep(i + 2, nodes.length);
     });
     s.appendChild(next);
   });
