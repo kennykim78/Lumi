@@ -64,6 +64,14 @@
 .v2-steps--couple .v2-step__draw,
 .v2-steps--couple .v2-skeleton__go { background: var(--v2-compat-accent); }
 .v2-steps--couple .v2-skeleton__target-input { border-color: var(--v2-compat-accent); }
+/* ★상대 칸 자리표시 색(`0329 §3` B7 · 컴프 `7e` ① · 「YYYY.MM.DD」·「상대」) = 표 `ink-placeholder` — 앞 판은 생년월일 칸이
+   글자 없는 빈 상자였고 이름 칸 자리 글자는 v1 셸의 자리표시 색을 탔다. opacity 1 = 브라우저 기본 흐림을 걷는 값(새 값 아님).
+   ⚠️컴프 이름 칸 글자 16 은 이름 있는 토큰이 없어 **멈췄다**(코드 15 = `text-input-size` 그대로 · 보고). 잠금 web/v2CouplePartnerCell.test.js. */
+.v2-steps--couple .v2-skeleton__target-input::placeholder,
+.v2-steps--couple .v2-skeleton__name-input::placeholder {
+  color: var(--v2-ink-placeholder);
+  opacity: 1;
+}
 .v2-steps--couple .v2-step--4 { border-color: var(--v2-compat-accent); }
 .v2-steps--couple .v2-step__bar > span[data-filled="1"] { background: var(--v2-compat-accent); }
 .v2-steps--couple .v2-step__reaction { box-shadow: var(--v2-compat-shadow-object-m); }

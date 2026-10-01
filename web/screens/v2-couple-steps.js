@@ -386,6 +386,10 @@ export function renderV2CoupleSteps(person, when) {
       picker.hidden = false;
     });
   });
+  /* ★★상대 칸 자리표시(2026-10-01 · 판정 0329 §3 B7 · 0328 §5-B 2 · §2 S6 · 컴프 7e 첫 판) — 앞 판은 생년월일 칸이
+     **빈 상자**였다. 글자는 i18n 의 생년월일 꼴 키(온보딩과 같은 키 · 새 글자 0) · 색은 옷(v2-couple.css 의 placeholder 토큰).
+     ⛔공용 targetForm 은 안 바꾼다(상대 보기 면의 같은 칸은 이 회차 밖). 잠금: web/v2CouplePartnerCell.test.js C1·C2. */
+  form.querySelector('.v2-skeleton__target-input').placeholder = t('birth.hintFormat');
   body.appendChild(form);
 
   /** 머리 오른쪽의 고른 면 칩 — 고르지 않은 길이면 칩 0. */

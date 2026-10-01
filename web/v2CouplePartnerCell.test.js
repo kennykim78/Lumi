@@ -1,0 +1,174 @@
+/**
+ * 궁합 상대 칸 **자리표시** 잠금 — ★판정 `0329 §3` B7 · `0328 §5-B 2`(부품 「상대 칸 자리표시」) · `0328 §2` S6 · 컴프 `7e` ①.
+ *
+ *   C1 생년월일 칸의 자리표시 글자 = 컴프 7e ① 의 칸 안 글자(「빈 상자」였다 · S6) — 글자는 i18n `birth.hintFormat`(새 글자 0).
+ *   C2 자리표시 **색** = 컴프 7e ① 의 자리 글자 색 — 생년월일 칸 · 부르는 이름 칸 둘 다 · 그 값이 해석된
+ *      `--v2-ink-placeholder` 와 같다(토큰 경유 · 인라인 hex 0).
+ *   C3 생년월일 자리표시의 크기·굵기·자간 = 컴프(대조군 — 칸 옷은 앞 회차에 이미 섰다 · 자리표시가 그 옷을 탄다).
+ *   C4 부르는 이름 칸의 자리표시 글자 = 컴프(대조군 · 이미 섰다).
+ *   C0 글꼴 — `web/v2FontProbe.js` 로 적재 대기 + 그려진 글꼴(CDP) 확인 뒤에 잰다.
+ *
+ * ★대조군 = **컴프를 직접 렌더해 잰 값**(`_comp-import/live-Lumi-v2.dc.html` 7e 첫 판) — ⛔값을 이 파일에 베끼지 않는다.
+ *   컴프 칸은 라벨 글자(`v2steps.birthLabel`·`v2steps.nameLabel`)로 집는다 — 못 찾으면 던진다.
+ * ⚠️★**이 자가 안 보는 것**: 부르는 이름 칸 글자 크기(컴프 16 · 코드 15 = `--v2-text-input-size` — 16 에 맞는 이름 있는 토큰이
+ *   없어 **멈춘 값** · 보고) · 컴프의 「0/6」 셈 · 「(선택)」 색 갈림 · 태어난 시 · 성별(K-002 C 4 몫) · 상대 보기 면의 같은 칸 ·
+ *   보드 면 칸 · 360 뷰포트 · vi.
+ * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다. 서버는 `listen(0)` + error→reject.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize, extname } from 'node:path';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
+
+let SKIP = false;
+try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌더 검사 불가'; }
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
+};
+function serve() {
+  const server = createServer(async (req, res) => {
+    const path = decodeURIComponent((req.url || '/').split('?')[0]);
+    const file = normalize(join(ROOT, path));
+    if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+    let body;
+    try { body = await readFile(file); } catch { res.writeHead(404).end('not found'); return; }
+    res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
+    res.end(body);
+  });
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      server.off('error', reject);
+      resolve({ server, base: `http://127.0.0.1:${server.address().port}` });
+    });
+  });
+}
+
+/** 라벨 글자 → 그 칸의 자리표시 노드를 잰다(페이지 안 · 바깥 변수 0). */
+function compCellsInPage(labels) {
+  const board = document.getElementById('7e');
+  if (!board) return { error: 'no 7e' };
+  const frame = [...board.querySelectorAll('div')].find((d) => d.style.width === '430px');
+  if (!frame) return { error: 'no 430 frame' };
+  const cell = (label) => {
+    const lab = [...frame.querySelectorAll('div')].find((d) => d.textContent.trim() === label && d.children.length <= 1);
+    if (!lab) return null;
+    const box = lab.nextElementSibling;
+    const span = box && box.querySelector('span');
+    if (!span) return null;
+    const cs = getComputedStyle(span);
+    return { text: span.textContent, color: cs.color, fontSize: cs.fontSize, fontWeight: cs.fontWeight, letterSpacing: cs.letterSpacing };
+  };
+  return { frameWidth: frame.getBoundingClientRect().width, birth: cell(labels.birth), name: cell(labels.name) };
+}
+
+function codeCellsInPage() {
+  const ph = (id) => {
+    const el = document.getElementById(id);
+    if (!el) return null;
+    const p = getComputedStyle(el, '::placeholder');
+    return { placeholder: el.placeholder, color: p.color, fontSize: p.fontSize, fontWeight: p.fontWeight, letterSpacing: p.letterSpacing,
+      inputFontSize: getComputedStyle(el).fontSize };
+  };
+  const root = document.querySelector('.v2-steps--couple');
+  const probe = document.createElement('div');
+  probe.style.color = 'var(--v2-ink-placeholder)';
+  root.appendChild(probe);
+  const token = getComputedStyle(probe).color;
+  probe.remove();
+  const labels = [...root.querySelectorAll('.v2-skeleton__target-title, .v2-skeleton__target-label, .v2-skeleton__name-label')].map((e) => e.textContent);
+  return { token, birth: ph('v2c-target'), name: ph('v2c-target-name'), labels };
+}
+
+let walked = null;
+function walk() {
+  walked ||= (async () => {
+    const { chromium } = await import('playwright');
+    const { fixedContextOptions, fixClock } = await import('../tools/harness-clock.mjs');
+    const { fontsInPage, openPlatformFontProbe, platformFontsFor, platformFontProblems } = await import('./v2FontProbe.js');
+    const { server, base } = await serve();
+    const browser = await chromium.launch();
+    try {
+      /* 컴프 7e ① */
+      const cctx = await browser.newContext({ viewport: { width: 1600, height: 1200 } });
+      const cpage = await cctx.newPage();
+      await cpage.goto(`${base}/_comp-import/live-Lumi-v2.dc.html`, { waitUntil: 'load' });
+      await cpage.evaluate(() => document.fonts.ready);
+      const comp = await cpage.evaluate(compCellsInPage, { birth: KO.v2steps.birthLabel, name: KO.v2steps.nameLabel });
+      await cctx.close();
+
+      /* 코드 — 궁합 면 상대 칸(430) */
+      const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 430, height: 932 } }));
+      await fixClock(ctx);
+      await ctx.addInitScript((seed) => {
+        localStorage.clear();
+        for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+      }, { 'lumi:anonId': 'anon_fixed_0329b7', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1990-05-17', 'lumi:selfBirthHour': '10' });
+      const page = await ctx.newPage();
+      page.setDefaultTimeout(15000);
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
+      await page.goto(`${base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded' });
+      await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
+      const fonts = await page.evaluate(fontsInPage);    // ★글꼴 적재 대기(공유 몸)
+      const code = await page.evaluate(codeCellsInPage);
+      const cdp = await openPlatformFontProbe(page);
+      const sel = '.v2-steps--couple .v2-skeleton__target-title, .v2-steps--couple .v2-skeleton__target-label, .v2-steps--couple .v2-skeleton__name-label';
+      const nodes = await platformFontsFor(cdp, sel);
+      const platform = platformFontProblems(code.labels, nodes, code.labels);
+      await ctx.close();
+      return { comp, code, errors, fonts, platform };
+    } finally {
+      await browser.close();
+      server.close();
+    }
+  })();
+  return walked;
+}
+
+test('C0 ★대조군·글꼴 — 컴프 7e ① 두 칸을 라벨로 찾았다 · 코드 쪽 글꼴이 실제로 그려졌다(CDP)', { skip: SKIP }, async () => {
+  const r = await walk();
+  assert.equal(r.comp.error, undefined, `컴프 판 ${r.comp.error}`);
+  assert.equal(r.comp.frameWidth, 430, '컴프 7e ① 틀 폭이 430 이 아니다');
+  assert.ok(r.comp.birth && r.comp.birth.text, '컴프 7e ① 생년월일 칸 자리 글자를 못 찾았다 — 대조군이 썩었다');
+  assert.ok(r.comp.name && r.comp.name.text, '컴프 7e ① 부르는 이름 칸 자리 글자를 못 찾았다 — 대조군이 썩었다');
+  assert.deepEqual(r.errors, [], 'pageerror');
+  assert.ok(r.fonts.faces.length > 0, 'Noto Sans KR 면 0');
+  assert.equal(r.code.labels.length, 3, `잰 라벨 ${r.code.labels.length}`);
+  assert.deepEqual(r.platform.problems, [], '그려진 글꼴이 Noto Sans KR 가 아니다');
+});
+
+test('C1 ★★생년월일 칸 자리표시 글자 = 컴프 7e ① · 출처 = i18n `birth.hintFormat`(새 글자 0)', { skip: SKIP }, async () => {
+  const r = await walk();
+  assert.equal(KO.birth.hintFormat, r.comp.birth.text, '★i18n 키 값이 컴프 글자와 다르다 — 키를 잘못 골랐다');
+  assert.equal(r.code.birth.placeholder, r.comp.birth.text, '생년월일 칸 자리표시가 컴프와 다르다(빈 상자)');
+});
+
+test('C2 ★★자리표시 색 = 컴프 7e ① · 생년월일 · 부르는 이름 둘 다 · 해석된 `--v2-ink-placeholder`', { skip: SKIP }, async () => {
+  const r = await walk();
+  assert.equal(r.comp.birth.color, r.comp.name.color, '컴프 두 칸 자리 글자 색이 다르다 — 대조군 전제가 깨졌다');
+  assert.equal(r.code.token, r.comp.birth.color, '--v2-ink-placeholder 해석값이 컴프 자리 글자 색과 다르다 — 토큰이 아니다');
+  assert.equal(r.code.birth.color, r.comp.birth.color, '생년월일 자리표시 색이 컴프와 다르다');
+  assert.equal(r.code.name.color, r.comp.name.color, '부르는 이름 자리표시 색이 컴프와 다르다');
+});
+
+test('C3 생년월일 자리표시 크기·굵기·자간 = 컴프(대조군 · 칸 옷을 탄다)', { skip: SKIP }, async () => {
+  const r = await walk();
+  const pick = (o) => ({ fontSize: o.fontSize, fontWeight: o.fontWeight, letterSpacing: o.letterSpacing });
+  assert.deepEqual(pick(r.code.birth), pick(r.comp.birth));
+});
+
+test('C4 부르는 이름 자리표시 글자 = 컴프(대조군) · ⚠️글자 크기는 안 문다(멈춘 값 — 기록만)', { skip: SKIP }, async (t) => {
+  const r = await walk();
+  assert.equal(r.code.name.placeholder, r.comp.name.text);
+  t.diagnostic(`부르는 이름 글자 크기 — 컴프 ${r.comp.name.fontSize} · 코드 ${r.code.name.fontSize}(이름 있는 토큰 없음 · 멈춤)`);
+});
