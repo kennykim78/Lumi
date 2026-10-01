@@ -172,6 +172,87 @@ test('B ★목록 거쳐 재진입 — 열림 + 상자 바이트가 HEAD 와 같
   assert.equal(sha(pathB.second.boxHtml), HEAD_BC_BOX_SHA256, '★경로 B 의 상자 내용이 고치기 전(HEAD)과 달라졌다');
 });
 
+/* ── D 핀은 한 번 · 상자는 하나(qa 0329 B5 후속) ───────────────────────────────────────────
+ * ★앞 판 A~C 는 「열렸다」와 B·C 해시만 봐서 `reportCta` 의 `pinned` 가드를 지워도 초록이었다
+ *   (재열림마다 `pinIfSeen` 이 다시 돌아도 열림·해시는 같다). 그래서 **쓰기 횟수 · 레코드 수 ·
+ *   `data-pin` · 상자 정체성**을 열기 → 뒤로 → 열기 → 뒤로 → 열기 다섯 걸음 내내 직접 잰다.
+ *   - `lumi:reports` setItem 호출 수 = 1 · 레코드 수 = 1(첫 표시 때 한 번만 쓴다)
+ *   - `data-pin` = `fresh` 그대로(가드가 없으면 두 번째 `pinReportOnce` 가 「이미 있다」로 `kept` 를 덮어쓴다)
+ *   - 다시 연 상자 = 첫 상자와 **같은 노드**(재열람이 새 상자를 짓지 않는다 — 다시 계산 0) */
+async function walkPinOnce() {
+  const { chromium } = await import('playwright');
+  const { server, base } = await serve();
+  const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, timezoneId: 'Asia/Seoul', locale: 'ko-KR' });
+    await ctx.addInitScript((seed) => {
+      localStorage.clear();
+      for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+      /* 시드를 다 넣은 **뒤** 계측을 건다(시드 쓰기는 세지 않는다). */
+      window.__reportWrites = 0;
+      const orig = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) {
+        if (this === window.localStorage && k === 'lumi:reports') window.__reportWrites += 1;
+        return orig.call(this, k, v);
+      };
+    }, SEED);
+    const page = await ctx.newPage();
+    await page.clock.setFixedTime(new Date('2026-09-30T09:00:00+09:00'));
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
+    await page.goto(`${base}/public/index.html#/people/p2`, { waitUntil: 'domcontentloaded' });
+    await openDetail(page);
+    const snap = (label) => page.evaluate(([label, back]) => {
+      const btn = [...document.querySelectorAll('button')].find((b) => b.textContent === back);
+      const box = btn ? btn.closest('section') : null;
+      if (box && !window.__firstBox) window.__firstBox = box;
+      const view = box ? box.querySelector('[data-pin]') : null;
+      let records = null;
+      try { records = JSON.parse(localStorage.getItem('lumi:reports') || '[]').length; } catch { records = 'unparsable'; }
+      return {
+        label,
+        boxFound: !!box,
+        boxVisible: !!(box && !box.hidden && box.offsetParent),
+        sameBox: !!box && box === window.__firstBox,
+        dataPin: view ? view.getAttribute('data-pin') : null,
+        writes: window.__reportWrites,
+        records,
+      };
+    }, [label, BACK_LABEL]);
+    const log = [];
+    for (let i = 1; i <= 3; i++) {
+      await clickReport(page);
+      log.push(await snap(`open${i}`));
+      if (i < 3) {
+        await page.locator('button', { hasText: BACK_LABEL }).first().click();
+        await page.waitForTimeout(300);
+        log.push(await snap(`back${i}`));
+      }
+    }
+    await ctx.close();
+    return { log, errors };
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+
+test('D ★★열기→뒤로→열기→뒤로→열기 — 핀 쓰기 1 · 레코드 1 · data-pin=fresh 유지 · 같은 상자(pinned 가드 잠금)', OPTS, async () => {
+  const { log, errors } = await walkPinOnce();
+  assert.deepEqual(errors, [], `pageerror ${JSON.stringify(errors)}`);
+  assert.deepEqual(log.map((s) => s.label), ['open1', 'back1', 'open2', 'back2', 'open3'], '걸음 수가 다르다 — 표본이 썩었다');
+  for (const s of log) {
+    const at = JSON.stringify(s);
+    assert.equal(s.boxFound, true, `상자가 없다 ${at}`);
+    assert.equal(s.sameBox, true, `★다시 연 상자가 첫 상자와 다른 노드다 ${at}`);
+    assert.equal(s.writes, 1, `★lumi:reports setItem 횟수가 1 이 아니다 ${at}`);
+    assert.equal(s.records, 1, `★lumi:reports 레코드 수가 1 이 아니다 ${at}`);
+    assert.equal(s.dataPin, 'fresh', `★data-pin 이 fresh 가 아니다(핀이 두 번 돌았다) ${at}`);
+  }
+  /* 열림/닫힘이 실제로 오갔다 — 아니면 위 다섯 줄은 한 상태를 다섯 번 잰 것이다(공허). */
+  assert.deepEqual(log.map((s) => s.boxVisible), [true, false, true, false, true], `열기/뒤로가 실제로 오가지 않았다 ${JSON.stringify(log)}`);
+});
+
 test('C ★브라우저 뒤로 — 열림 + 상자 바이트가 HEAD 와 같다(무변경 가드)', OPTS, async () => {
   const { pathC } = await all();
   assert.equal(pathC.secondOpened, true, `★경로 C 가 깨졌다 ${JSON.stringify({ ...pathC.second, boxHtml: undefined })}`);
