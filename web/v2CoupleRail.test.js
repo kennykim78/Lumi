@@ -8,6 +8,9 @@
  *   R4 ★색 = 컴프 7e ④ 의 찬 칸 · 빈 칸(해석된 값 · 토큰 경유).
  *   R5 ★칸 수 = **선 걸음 수**(다섯 판: 4 · 4(면 고름) · 3 · 2 · 0) · 찬 칸 = 지금 걸음까지(「다음」 마다) —
  *      컴프 12b 에 칸 2 · 칸 3 판과 레일 없는 판이 있다(그 규칙의 원본).
+ *   R6 ★레일 없는 화면(상대 칸 · 고르기 · 뒤로 · 다시 고르기)의 머리 y = 컴프 7e ①②③ 의 머리 y —
+ *      `0332 B2` qa 의 살아남은 변이 MB2(머리 위 16 을 늘 줌) · MC(뒤로에서 레일을 안 지움)를 잡는다(R1 의 뒤로 · 다시 고르기 0 과 함께).
+ *      ⚠️뒤로 = 마지막 걸음에서 한 번 · 다시 걸어 걸음 ②(선 걸음 0 이면 ①)에서 한 번.
  *
  * ★대조군 = **컴프를 직접 렌더해 잰 값**(`_comp-import/live-Lumi-v2.dc.html` 7e · `_comp-import/incoming/RC20-H-couple.dc.html` 12b ·
  *   `_comp-import/incoming/RC21-I-couple.dc.html` 13a) — ⛔값을 이 파일에 베끼지 않는다. 판은 구조(430 틀 · 3px 칸 줄 ·
@@ -71,8 +74,11 @@ function compRailsInPage(boardId) {
     frames: frames.map((f) => {
       const label = f.previousElementSibling ? f.previousElementSibling.textContent.trim() : '';
       const bar = [...f.children].find((k) => k.children.length && [...k.children].every((c) => c.style.height === '3px'));
-      if (!bar) return { label, bar: null };
       const fr = f.getBoundingClientRect();
+      /* 머리 = 틀의 **바로 아래 자식** 중 뒤로 표시(‹)를 든 첫 줄 · dy = 틀 안쪽(테두리 안) 기준 — 코드 headDy 와 같은 자. */
+      const headEl = [...f.children].find((k) => k.textContent.includes('‹'));
+      const headDy = headEl ? headEl.getBoundingClientRect().y - fr.y - f.clientTop : null;
+      if (!bar) return { label, headDy, bar: null };
       const cs = getComputedStyle(f);
       const padL = parseFloat(cs.paddingLeft);
       const padR = parseFloat(cs.paddingRight);
@@ -85,6 +91,7 @@ function compRailsInPage(boardId) {
       });
       return {
         label,
+        headDy,
         bar: {
           dx: r.x - fr.x - f.clientLeft, dy: r.y - fr.y - f.clientTop, w: r.width, h: r.height,
           contentW: f.clientWidth - padL - padR,
@@ -114,6 +121,8 @@ function codeRailInPage() {
     stood: shownSteps.length,
     at: visible ? Number(visible.getAttribute('data-step')) || (shownSteps.indexOf(visible) + 1) : null,
     contentW: root.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+    /* 머리 y — 틀 안쪽 기준(컴프 headDy 와 같은 자) · 레일 유무가 머리를 미는지 보는 축. */
+    headDy: hr.y - rr.y - root.clientTop,
   };
   const bar = bars[0];
   if (bar) {
@@ -189,6 +198,24 @@ function walk() {
           await nx.first().click();
           states.push({ state: `step${i}`, ...(await page.evaluate(codeRailInPage)) });
         }
+        /* ★뒤로 → 다시 고르기(0332 B2 qa MC) — 마지막 걸음에서 한 번 · 다시 걸어 **걸음 ②** 에서 한 번.
+           뒤로는 상대 칸(입력 그대로)으로 · 「다음」은 고르기로 — 두 화면 다 레일 0 · 머리 = 컴프 7e ①②③ 자리(R6). */
+        const backAndRepick = async (tag) => {
+          await page.locator('.v2-steps--couple .v2-steps__back').click();
+          await page.locator('#v2c-target').waitFor({ state: 'visible' });
+          states.push({ state: `back@${tag}`, ...(await page.evaluate(codeRailInPage)) });
+          await page.locator('.v2-skeleton__go').click();
+          await page.locator(`.v2-steps__picker [data-face="${s.face}"]`).first().waitFor({ state: 'visible' });
+          states.push({ state: `repick@${tag}`, ...(await page.evaluate(codeRailInPage)) });
+        };
+        await backAndRepick('last');
+        await page.locator(`.v2-steps__picker [data-face="${s.face}"]`).first().click();
+        await page.locator('.v2-steps__steps > *').first().waitFor({ state: 'attached' });
+        const nx2 = page.locator('.v2-step:not([hidden]) .v2-step__next');
+        let reTag = '1';
+        if (await nx2.count()) { await nx2.first().click(); reTag = '2'; }
+        states.push({ state: `restep${reTag}`, ...(await page.evaluate(codeRailInPage)) });
+        await backAndRepick(reTag);
         code[name] = { states, errors, faces: fonts.faces.length };
         await ctx.close();
       }
@@ -208,6 +235,17 @@ function comp7e4(r) {
   assert.equal(hit.length, 1, `컴프 7e 에서 「레일 → 머리」 판이 ${hit.length} 개 — 대조군이 썩었다`);
   return hit[0].bar;
 }
+/** 7e ①②③ — 레일 없는 입력·고르기 판. 이름 첫 글자로 **하나씩** 집는다(못 찾거나 둘이면 던진다). */
+function comp7eInputs(r) {
+  assert.equal(r.comp['7e'].error, undefined, `컴프 ${r.comp['7e'].error}`);
+  return ['①', '②', '③'].map((g) => {
+    const hit = r.comp['7e'].frames.filter((f) => f.label.startsWith(g));
+    assert.equal(hit.length, 1, `컴프 7e ${g} 판이 ${hit.length} 개 — 대조군이 썩었다`);
+    return hit[0];
+  });
+}
+/** 레일이 서면 안 되는 상태 — 상대 칸 · 고르기 · 뒤로(상대 칸) · 다시 고르기. */
+const inputState = (st) => st === 'form' || st === 'picker' || st.startsWith('back@') || st.startsWith('repick@');
 const stepStates = (c) => c.states.filter((s) => s.state.startsWith('step'));
 /** 레일을 잰 걸음 화면 — ⛔0 이면 아래 R2~R4 가 공허하게 초록이 된다 ⇒ 0 이면 던진다. */
 function railed(v, at) {
@@ -229,14 +267,22 @@ test('R0 ★대조군·글꼴 — 컴프 7e ④ 레일 · 12b 칸 수 판 · 코
   }
 });
 
-test('R1 ★걸음 화면에 레일 하나 · 머리 앞 · 상대 칸 · 관계 고르기 화면엔 0(컴프 7e ①②③)', { skip: SKIP }, async () => {
+test('R1 ★걸음 화면에 레일 하나 · 머리 앞 · 상대 칸 · 관계 고르기 화면엔 0(컴프 7e ①②③) · 뒤로 · 다시 고르기도 0', { skip: SKIP }, async () => {
   const r = await walk();
-  const compNoRail = r.comp['7e'].frames.filter((f) => !f.bar).length;
-  assert.ok(compNoRail >= 1, '컴프 7e 에 레일 없는 판(①②③)이 없다 — 대조군이 썩었다');
+  /* ⛔「레일 없는 판 ≥1」은 7e ④ 안의 테두리 없는 겹틀 하나로도 참이었다(0332 B2 qa) ⇒ ①②③ 을 이름으로 집어 각각 0 을 단언. */
+  const noRail = comp7eInputs(r);
+  for (const f of noRail) assert.equal(f.bar, null, `컴프 7e ${f.label.slice(0, 12)} 에 레일이 있다 — 대조군 전제`);
   for (const [name, v] of Object.entries(r.code)) {
-    for (const s of v.states.filter((x) => x.state === 'form' || x.state === 'picker')) {
+    for (const s of v.states.filter((x) => inputState(x.state))) {
       assert.equal(s.bars, 0, `${name}/${s.state} — 입력·고르기 화면에 레일이 섰다`);
     }
+    const stood = stepStates(v)[0].stood;
+    for (const s of v.states.filter((x) => x.state.startsWith('restep'))) {
+      assert.equal(s.bars, stood > 0 ? 1 : 0, `${name}/${s.state} — 다시 걸은 화면 레일 ${s.bars}`);
+    }
+    assert.equal(v.states.filter((x) => x.state.startsWith('back@')).length, 2, `${name} — 뒤로 상태 둘(마지막 · 다시 걸은 걸음)을 못 쟀다`);
+    assert.equal(v.states.filter((x) => x.state.startsWith('repick@')).length, 2, `${name} — 다시 고르기 상태 둘을 못 쟀다`);
+    if (stood >= 2) assert.ok(v.states.some((x) => x.state === 'back@2'), `${name} — 걸음 ② → 뒤로 상태를 못 쟀다`);
     for (const s of stepStates(v).filter((x) => x.stood > 0)) {
       assert.equal(s.bars, 1, `${name}/${s.state} — 걸음 화면 레일 ${s.bars}(컴프 1)`);
       assert.equal(s.bar.beforeHead, true, `${name}/${s.state} — 레일이 머리 앞에 없다`);
@@ -319,4 +365,21 @@ test('R5 ★칸 수 = 선 걸음 수 · 찬 칸 = 지금 걸음까지 · 선 걸
   }
   const c = comp7e4(r);
   assert.equal(c.cells, 4, '컴프 7e ④ 칸 4(걸음 넷 판) — 대조군');
+});
+
+test('R6 ★레일 없는 화면의 머리 y = 컴프 7e ①②③ 의 머리 y(상대 칸 · 고르기 · 뒤로 · 다시 고르기) — 0332 B2 qa MB2 · MC', { skip: SKIP }, async () => {
+  const r = await walk();
+  /* 대조군 — ①②③ 머리 y 가 셋 다 있고 같다(입력 판의 머리 자리 하나). ⛔값은 컴프에서 잰다 · 이 파일에 안 베낀다. */
+  const ys = comp7eInputs(r).map((f) => f.headDy);
+  for (const y of ys) assert.equal(typeof y, 'number', `컴프 7e ①②③ 머리를 못 찾았다 — 대조군이 썩었다(${ys})`);
+  assert.equal(new Set(ys).size, 1, `컴프 7e ①②③ 머리 y 가 서로 다르다 ${ys} — 대조군 전제`);
+  const want = ys[0];
+  /* ⛔「레일이 없을 때도 머리 위 16」(MB2) · 「뒤로 뒤 레일이 남아 머리를 민다」(MC) 둘 다 여기서 빨개진다. */
+  const c = comp7e4(r);
+  assert.notEqual(c.dy + c.h + c.gapToNext, want, '컴프 전제: 레일이 서면 머리가 내려간다(같으면 이 자가 MB2 를 못 가른다)');
+  for (const [name, v] of Object.entries(r.code)) {
+    const xs = v.states.filter((x) => inputState(x.state));
+    assert.ok(xs.length >= 6, `${name} — 레일 없는 상태 ${xs.length}(상대 칸 · 고르기 · 뒤로 둘 · 다시 고르기 둘)`);
+    for (const s of xs) assert.equal(s.headDy, want, `${name}/${s.state} 머리 y ${s.headDy} ≠ 컴프 7e ①②③ ${want}`);
+  }
 });
