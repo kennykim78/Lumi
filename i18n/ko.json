@@ -127,6 +127,11 @@
     "actDice": "굴리기",
     "signalLabel": "신호",
     "interpLabel": "풀이",
+    "coupleStepLabel": {
+      "tension": "긴장",
+      "flow": "요즘 관계",
+      "understand": "이해"
+    },
     "badgeYes": "좋은 쪽",
     "badgeNo": "조심할 쪽",
     "drawCta": "뽑기",

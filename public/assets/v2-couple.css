@@ -209,6 +209,43 @@
   color: var(--v2-ink-primary);
 }
 
+/* ── ★★두 짝 라벨 — 컴프 RC21-I 13a(②) · 13c(③) · 13d ⓒ(④) · 판정 0332 §9-1 D2 ─────────────────
+   라벨 줄 = 점 7(size-dot) + 사이 8 + 글자 12/700/.02em(text-label) · 걸음 라벨 = compat-ink 글자 · compat-accent 점 ·
+   풀이 = interp 글자·점(13c 주석 「12a 그대로」) · 라벨 줄 → 슬롯 12(gap-12 · 컴프 카드 안 사이) ·
+   풀이 위 가름선 = 1px line-divider · 앞 슬롯 → 선 12 · 선 → 풀이 줄 12(보드 라벨 v2-board.css 와 같은 꼴).
+   ★걸음(.v2-step)의 세로 사이는 space-screen-gap(16)이라 라벨 쪽 여백을 gap-12 − space-screen-gap 으로 당겨
+     컴프 사이 12 를 낸다(두 토큰에서 나온 값 · 새 값 0). line-height normal = 초기값(컴프 라벨 줄 높이와 같은 값 · 새 값 아님).
+   ⚠️컴프의 흰 카드 틀(안쪽 18/20)은 짓지 않았다 — 안쪽 18/20 에 이름 있는 토큰이 없다(보고 · 멈춤).
+   잠금: web/v2CoupleStepLabel.test.js L3(컴프를 직접 렌더해 잰 값과 같다). */
+.v2-steps--couple .v2-step__step-label,
+.v2-steps--couple .v2-step__interp-label {
+  display: flex;
+  align-items: center;
+  gap: var(--v2-gap-8);
+  margin: 0 0 calc(var(--v2-gap-12) - var(--v2-space-screen-gap));
+  font-size: var(--v2-text-label-size);
+  font-weight: var(--v2-text-label-weight);
+  letter-spacing: var(--v2-text-label-tracking);
+  line-height: normal;
+}
+.v2-steps--couple .v2-step__step-label::before,
+.v2-steps--couple .v2-step__interp-label::before {
+  content: '';
+  width: var(--v2-size-dot);
+  height: var(--v2-size-dot);
+  flex: none;
+  border-radius: var(--v2-radius-dot);
+}
+.v2-steps--couple .v2-step__step-label { color: var(--v2-compat-ink); }
+.v2-steps--couple .v2-step__step-label::before { background: var(--v2-compat-accent); }
+.v2-steps--couple .v2-step__interp-label {
+  margin-top: calc(var(--v2-gap-12) - var(--v2-space-screen-gap));
+  padding-top: var(--v2-gap-12);
+  border-top: 1px solid var(--v2-line-divider);
+  color: var(--v2-interp);
+}
+.v2-steps--couple .v2-step__interp-label::before { background: var(--v2-interp); }
+
 /* ── `{score}` 배지 줄 — 컴프 `8f`(C4 ④ 틀 + 배지 줄 · `0309 §3-5`) ─────────────
    점 · 틀 라벨 「나의 오늘」(7e ④ 틀 라벨 옷 = `.v2-step__badge-frame`) · 알약 `{score}` 하나.
    ★줄은 걸음 카드 **밖** 가운데다 — 두 사람 이야기(관계 판정)와 한 카드에 안 섞인다. */

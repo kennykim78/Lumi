@@ -127,6 +127,11 @@
     "actDice": "[VI-TODO] Gieo",
     "signalLabel": "[VI-TODO] Tín hiệu",
     "interpLabel": "[VI-TODO] Diễn giải",
+    "coupleStepLabel": {
+      "tension": "[VI-TODO] 긴장",
+      "flow": "[VI-TODO] 요즘 관계",
+      "understand": "[VI-TODO] 이해"
+    },
     "badgeYes": "[VI-TODO] Phía tốt",
     "badgeNo": "[VI-TODO] Phía cần lưu ý",
     "drawCta": "[VI-TODO] Rút bài",

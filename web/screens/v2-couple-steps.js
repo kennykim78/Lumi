@@ -164,6 +164,18 @@ export const FACE_LABEL_KEY = Object.freeze({
   friend: 'v2steps.faceFriend', lover: 'v2steps.faceLover', work: 'v2steps.faceWork',
 });
 
+/**
+ * ★★걸음 ②③④ 라벨 키(2026-10-02 · 판정 0332 §9-1 D2 · §2-1 ③ 감독 글자 · 컴프 RC21-I 13a · 13c · 13d) —
+ *   라벨 = 걸음 이름 하나(조사 0) · 둘째 줄 라벨은 기존 v2steps.interpLabel(풀이) 하나를 같이 쓴다.
+ *   ⛔끌림(①)은 여기 없다 — 굴린 뒤 판(13b)은 D3 몫이다(이 표에 없는 걸음은 라벨 0).
+ *   잠금: web/v2CoupleStepLabel.test.js(글자 = ko 키 = 컴프 · 자리 · 옷).
+ */
+export const STEP_LABEL_KEY = Object.freeze({
+  tension: 'v2steps.coupleStepLabel.tension',
+  flow: 'v2steps.coupleStepLabel.flow',
+  understand: 'v2steps.coupleStepLabel.understand',
+});
+
 /** 걸음 → 그 걸음의 카드 자리(08장 `PAIR_POSITIONS` 이름 그대로). ⛔글자를 두 곳에 안 적는다. */
 export const CARD_POSITION_OF = Object.freeze({ tension: 'aToB', flow: 'bToA' });
 
@@ -507,6 +519,9 @@ function renderSteps(host, rows, labels, onStep) {
     /* ★★걸음 ① 의 질문은 **고른 면**이 정한다(2026-09-23 · 7판 7e) — 고르는 자리가 걸음 ① **앞**에 섰다
        ⇒ 앞 회차의 표지(`coupleFace`)가 내려갔다. 고른 면 칩은 **머리 오른쪽**(7e ④ · `setHeadChip`)이다. */
     s.appendChild(line('t-h2 v2-step__q', r.q));
+    /* ★★두 짝 라벨(0332 §9-1 D2 · 13a · 13c · 13d) — 걸음 라벨은 본문 **바로 앞** · 풀이 라벨은 {interp} **바로 앞**.
+       글자는 i18n 키뿐(STEP_LABEL_KEY · v2steps.interpLabel) · 점·가름선·사이는 옷(v2-couple.css). */
+    if (STEP_LABEL_KEY[r.step]) s.appendChild(line('t-caption v2-step__step-label', t(STEP_LABEL_KEY[r.step])));
     s.appendChild(line('t-body v2-step__body', r.body));
     /* ⛔끌림에는 신호·해석이 **없다**(09장 §2-a 규약 5 꼬리) — 표지도 안 단다(임시가 아니라 규칙이다). */
     /* ★★{signal} 렌더 안 함(2026-10-01 · 0329 §3 B8 · 0328 §5-B 3) → **값 계산 자체를 걷었다**(2026-10-01 ·
@@ -514,6 +529,7 @@ function renderSteps(host, rows, labels, onStep) {
        {interp} 가 **같은 밴드 필드**를 읽는다는 전제를 확인해 09장 §2 49행이 궁합 ②③④ 의 {signal} 을
        예산에서 뺐다(85 → 70). `coupleStepTexts` 의 `signal` 필드·팩 키 `step.signal-interp.13~27`
        둘 다 이 커밋에서 걷혔다(0288 꼴 보존 — `.Lumi_doc/retired/0288-step-keys.json`). {interp} 만 선다. */
+    if (r.interp) s.appendChild(line('t-caption v2-step__interp-label', t('v2steps.interpLabel')));
     if (r.interp) s.appendChild(line('t-body v2-step__interp', r.interp));
     if (r.story) s.appendChild(line('t-body v2-step__story', r.story));
     /* ★긴장·흐름은 카드 자리다(09장 §1 · 위치 `aToB`·`bToA`) — 08장이 `pair-2` 시드를 박아 섰다.
