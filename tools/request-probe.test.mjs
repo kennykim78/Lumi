@@ -879,3 +879,39 @@ test('O3 등록 위생 — RC21-I 3 위반 0', { skip: MISSING || INC21_MISSING 
   const hy = needleHygiene(SRC21, readFileSync(P, 'utf8'));
   assert.deepEqual(hy.problems, []);
 });
+
+/* ══ O4 — 정확 수 축(`scopedExact` · 2026-10-01 · 0332 §10-2 D1 qa G2) ══════════════════════════════
+ * 「> 0」 판정은 13d 화면 글자가 지워지고 **주석 하나만 남아도**(N2) 초록이었다 — 자는 O1(테스트) · sha 영수증뿐이었다.
+ * 이제 **도구 자신**(`probe` 의 `met`)이 운다. 뮤테이션 = qa 원자료 `_workspace/0332/qa-d1/mut-needles.raw.txt` 의 N1·N2·N3·N5·N6·N7.
+ * ★대조: 같은 뮤테이션을 정확 수를 뺀 등재로 재면 **전부 초록**이다(이 축이 무는 것이지 다른 축이 무는 게 아니다). */
+test('O4 ★정확 수 — 13d 화면 글자만 지우거나(주석만 남김) · 주석만 지우거나 · 13e 하나 빼거나 더하거나 · 13b 하나 더하면 그 니들만 운다', { skip: INC21_MISSING }, () => {
+  const M = '두 사람 운을 합치는 중이에요';
+  const H = '태어난 시 <span style="color:#A6A199;">(선택)</span>';
+  assert.deepEqual(SRC21.map((r) => [r.id, r.scopedExact]), [['RC21-I-attract', 1], ['RC21-I-merge', 2], ['RC21-I-hour', 3]],
+    '정확 수 = 0332 §10-2 D1 director 실측 수(1·2·3) — 니들을 수에 맞춰 고치지 않는다');
+  const loose = SRC21.map((r) => ({ ...r, scopedExact: undefined }));
+  const unmetWith = (root, reqs) => probe('', reqs, { sources: { 'RC21-I': loadSource('RC21-I', root) } }).filter((r) => !r.met).map((r) => r.id);
+  const cases = [
+    ['N1 13b 「끌림」 하나 더', allInBoard('13b', '>끌림<', '>끌림</span><span>끌림<', 1), 'RC21-I-attract'],
+    ['N2 13d 화면 글자 지움 · 주석만 남김', allInBoard('13d', 'font-weight:600;">' + M + '</span>', 'font-weight:600;">다른 글자</span>', 1), 'RC21-I-merge'],
+    ['N3 13d 주석만 지움 · 화면 남김', allInBoard('13d', '「' + M + '」', '「다른 글자」', 1), 'RC21-I-merge'],
+    ['N5 13e 셋 중 하나 뺌', inBoard('13e', H, '태어난 시', 3), 'RC21-I-hour'],
+    ['N6 13e 셋 중 둘 뺌', (s) => inBoard('13e', H, '태어난 시', 2)(inBoard('13e', H, '태어난 시', 3)(s)), 'RC21-I-hour'],
+    ['N7 13e 하나 더', inBoard('13e', H, H + H, 3), 'RC21-I-hour'],
+  ];
+  const roots = [];
+  try {
+    for (const [name, mut, id] of cases) {
+      const root = root21(mut); roots.push(root);
+      assert.deepEqual(unmetWith(root, SRC21), [id], name + ' — 정확 수 축이 그 니들만 물어야 한다');
+      assert.deepEqual(unmetWith(root, loose), [], name + ' — 대조: 정확 수를 빼면 초록(> 0 만 보던 옛 자)이어야 이 축이 무는 것이다');
+      const row = probe('', SRC21, { sources: { 'RC21-I': loadSource('RC21-I', root) } }).find((r) => r.id === id);
+      assert.equal(row.exactMiss, true, name + ' — exactMiss 표지');
+    }
+    // 위생 — 판 id 앵커 없는 행 · absent 행 · 0 에 정확 수를 달면 등록에서 운다.
+    const bad = [{ ...SRC21[0], id: 'X-1', anchor: 'REQ:RC21-I' }, { ...SRC21[0], id: 'X-2', expect: 'absent' }, { ...SRC21[0], id: 'X-3', scopedExact: 0 }];
+    const hy = needleHygiene(bad, '', { sources: { 'RC21-I': loadSource('RC21-I') } });
+    for (const id of ['X-1', 'X-2', 'X-3']) assert.ok(hy.problems.some((p) => p.includes('`' + id + '` scopedExact')), id + ' 위생 위반을 못 문다');
+  } finally { for (const r of roots) rmSync(r, { recursive: true, force: true }); }
+  console.log('   RC21-I 정확 수 뮤테이션 ' + cases.length + '/' + cases.length + ' 빨강 · 정확 수 뺀 대조 ' + cases.length + '/' + cases.length + ' 초록');
+});

@@ -73,7 +73,8 @@ designer 는 정본(`Lumi v2 구조.dc.html`)을 **다시 못 쓴다**(256 KiB �
 다섯째 **RC20-H**(2026-09-30 · 수락 `0328 §15` · 반려 1): `RC20-H-couple.dc.html` 48,205 B **한 파일**(판 12a = 5b 이어 궁합 카드 틀 · 12b = 궁합 널 안내 · copy 파일 없음 ⇒ 교정 줄 0) · etag `1790746097737722`.
 같은 경로(로컬 동일본 `_workspace/design/RC20-H/out/` · 원격 serve 원문과 IDENTICAL = `verify2.raw.txt` · sha256 영수증 대조 ✔ 1).
 여섯째 **RC21-I**(2026-10-01 · 수락 `0332 §9`·`§10` · 반려 1 · r2): `RC21-I-couple.dc.html` 52,814 B(판 13a~13f — 레일·걸음①·라벨·드러내기·태어난 시·입력 글자 크기 표) · `RC21-I-copy.dc.html` 11,679 B(교정 표 20) · etag 둘 `1790836509998146`.
-이번엔 가져온 쪽이 director MCP `list_files`+`read_file` 직접(`0332 §10-1` 실측) — 디자이너 로컬 사본(`_workspace/design/RC21-I/r2/`)과 sha256 동일.
+같은 경로(바이트 = 디자이너 로컬 r2 사본 `_workspace/design/RC21-I/r2/` · sha256 = `check-r2.json` r2 값 · 영수증 대조 ✔ 2). 크기·etag 는 director MCP `list_files` 실측(`0332 §10-1`)이고, MCP `read_file` 로 sha256 을 교차 대조한 것은 **couple 파일 하나뿐**이다(copy 파일은 MCP 교차 대조 0 — 2026-10-01 qa G1 정정).
+copy 교정 표 C1~C4 줄은 정본의 turn-2 스펙 배지 `<span id>` 를 가리킨다 — 판이 아니라 **스펙 섹션**(배지 조부모 div)에서 잰다(`idShape:'span'` · span 줄 8). ⚠️첫 판의 「같은 라벨은 5b·4e·12a 가 잰다」는 반만 참이었다(C1 「발견 · 끌림」·C2 「발견 · 긴장」·C3 「발견 · 요즘 관계」·C1 해석→「」 넷은 짝 줄이 없다).
 
 ## 나머지 파일
 

@@ -583,3 +583,111 @@ test('R18-b ★뮤테이션 — 대상 판을 정본으로 적으면 던진다(�
     assert.equal(attr.rows[1].state, '대조 불가');
   } finally { for (const r of roots) rmSync(r, { recursive: true, force: true }); }
 });
+
+/* ══ R19 — RC21-I 교정 표 (2026-10-01 · 0332 §10-2 D1 · qa G3·G4 닫음) ══════════════════════════════
+ * ★기대값은 **원본 바이트를 손으로 읽어** 적었다(구현을 베끼지 않는다): copy 표 20 줄의 신 칸 = `data-new` 본문 글자만 —
+ *   C1 해석 줄 = 빈 칸(설명 「칸째 없음 — 끌림 걸음에 {interp} 0 · 13b」 은 `title` 속성) · 7e 줄 = 「시」(설명 「분 칸 지움 · 시 고르기 — 13e」 은 `title`).
+ *   행별 대상 판: 정본 5b·4e·7e · RC20-H 12a·12b 판 노드에 구 칸 글자가 **노드 하나로** 있다 · C1~C4 = 정본 turn-2 스펙 섹션
+ *   (`<span id="C1">` 「궁합 · 걸음 1」 의 조부모 div)에 「발견 · 끌림」·「해석」 등이 노드 하나로 있다 ⇒ 20 줄 전부 구 유지(노드).
+ * ⚠️이 자가 못 보는 것: 짧은 신 칸(「끌림」·「긴장」)은 같은 섹션의 다른 노드에도 있다 — 구 칸이 다른 글자로 바뀌어도 「신 도착」 이 뜬다.
+ *   ⇒ 상태 표 전체를 여기서 잠근다(바뀌면 이 시험이 운다 · 다음 사람이 「신 도착」 을 사실로 읽기 전에 손으로 다시 읽게). */
+const RC21I_COPY_EXPECT = Object.freeze([
+  ['C1', '발견 · 끌림', '끌림'], ['C1', '해석', ''], ['C2', '발견 · 긴장', '긴장'], ['C2', '해석', '풀이'],
+  ['C3', '발견 · 요즘 관계', '요즘 관계'], ['C3', '해석', '풀이'], ['C4', '발견 · 이해', '이해'], ['C4', '해석', '풀이'],
+  ['5b', '신호 · 긴장', '긴장'], ['5b', '신호 · 요즘 관계', '요즘 관계'], ['5b', '해석', '풀이'],
+  ['4e ②', '안개가 걷히는 중', '두 사람 운을 합치는 중이에요'], ['4e ③', '발견 · 이해', '이해'], ['4e ③', '해석', '풀이'],
+  ['12a', '신호 · 긴장', '긴장'], ['12a', '신호 · 요즘 관계', '요즘 관계'], ['12a', '해석', '풀이'],
+  ['12b', '신호 · 요즘 관계', '요즘 관계'], ['12b', '해석', '풀이'], ['7e ① 태어난 시 칸', '시 · 분', '시'],
+]);
+const R19_MISSING = MISSING || INC_MISSING || (!existsSync(join(INC, 'RC21-I-copy.dc.html')) && 'RC21-I copy 부재');
+
+test('R19 ★RC21-I 교정 20 줄 — 칸 값 = data-new 글자만(C1 해석 = 「」 · 7e = 「시」 · title 0) · 행별 20 전부 구 유지 · span 줄 8', { skip: R19_MISSING }, async () => {
+  const inc = await import('./_comp-incoming.mjs');
+  const src = readFileSync(join(INC, 'RC21-I-copy.dc.html'), 'utf8');
+  // 전제: 설명 title 이 **칸 위에 실제로 있다**(없으면 아래 「title 0」 단언이 공허하다).
+  assert.ok(src.includes('data-new="1" title="칸째 없음 — 끌림 걸음에 {interp} 0 · 13b"></div>'), '전제 — C1 해석 신 칸 = 빈 본문 + title');
+  assert.ok(src.includes('data-new="1" title="분 칸 지움 · 시 고르기 — 13e">시</div>'), '전제 — 7e 신 칸 = 「시」 + title');
+  const rows = inc.parseCopyTable(src);
+  assert.deepEqual(rows.map((r) => [r.art, r.old, r.neu]), RC21I_COPY_EXPECT.map((x) => [...x]));
+  assert.equal(rows[1].neu, '', '★C1 해석 = 빈 칸 — title 을 읽으면 FAIL(0332 §10-2 D1 ③)');
+  assert.equal(rows[19].neu, '시', '★7e = 「시」 — title 을 읽으면 FAIL');
+  const all = inc.rowTargetStatus();
+  assert.deepEqual(all.problems, []);
+  const mine = all.rows.filter((r) => r.req === 'RC21-I');
+  assert.deepEqual(mine.map((r) => [r.art, r.state, r.via, r.board, r.section]), RC21I_COPY_EXPECT.map(([art]) => {
+    const span = /^C\d$/.test(art);
+    const board = span ? null : art.split(' ')[0];
+    return [art, '구 유지', '노드', board, span ? art : null];
+  }));
+  const sp = inc.spanRowSummary(all);
+  assert.equal(sp.count, 8, '★span 줄 8(C1~C4 × 구·신 두 줄) — 바뀌면 사유를 적고 고친다');
+  assert.deepEqual(sp.sections, ['C1', 'C2', 'C3', 'C4']);
+  // 옛 자(전역)도 나란히 — 20 전부 구 유지.
+  const old = inc.exceptionStatus(readFileSync(join(IMPORT_DIR, 'live-Lumi-v2.dc.html'), 'utf8'), inc.copyExceptions().rows.filter((r) => r.req === 'RC21-I'));
+  assert.equal(old.filter((r) => r.state === '구 유지').length, 20);
+  console.log('   RC21-I 행별 ' + mine.length + ' 구 유지 ' + mine.filter((r) => r.state === '구 유지').length + ' · span 줄 ' + sp.count + ' · C1 해석 신 칸 ' + JSON.stringify(rows[1].neu) + ' · 7e 신 칸 ' + JSON.stringify(rows[19].neu));
+});
+
+test('R19-b ★뮤테이션 — title 의 `>`(T3) · 따옴표 없는 값 · 같은 속성 두 번 · span 오용(R1·R3·R4·R5·R6) · 섹션 글자 바뀜(R7·R8) · 지움 · 넓은 섹션', { skip: R19_MISSING }, async () => {
+  const inc = await import('./_comp-incoming.mjs');
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  // ── 칸 문법 (픽스처) ──
+  const row = (cell) => '<div data-artboard="7e x" style="display:contents;"><div>7e</div><div data-old="1">시 · 분</div>' + cell + '</div>';
+  const parse1 = (cell) => inc.parseCopyTable('<!-- REQ:ZZ x -->\n' + row(cell))[0].neu;
+  assert.equal(parse1('<div data-new="1" title="분 칸 지움 · 시 고르기">시</div>'), '시', '대조군');
+  assert.equal(parse1('<div data-new="1" title="분 칸 지움 > 시 고르기">시</div>'), '시', '★T3 — title 의 `>` 가 칸 글자로 새지 않는다(옛 문법은 「시 고르기">시」)');
+  assert.equal(parse1('<div title="a > b" data-new="1">시</div>'), '시', 'T4 — title 이 앞에 와도 읽는다(옛 문법은 「신 0」 으로 던졌다)');
+  assert.equal(parse1("<div data-new=\"1\" title='작은따옴표 > 값'>시</div>"), '시', '작은따옴표 값');
+  assert.equal(parse1('<div data-new="1" title="빈 칸 설명"></div>'), '', '★빈 본문은 빈 칸 — title 로 채우지 않는다');
+  assert.throws(() => parse1('<div data-new=1 title="x">시</div>'), /모호/, '따옴표 없는 값 → 던진다');
+  assert.throws(() => parse1('<div data-new="1" data-new="1">시</div>'), /두 번/, '같은 속성 두 번 → 던진다');
+  assert.throws(() => parse1('<div data-new="1">시">시</div>'), /모호/, '칸 글자에 `">` → 던진다(속성 꼬리가 샌 꼴)');
+  // 진짜 파일 — 7e title 에 `>` 를 넣어도 7e = 「시」(qa T3 원재료).
+  const real = readFileSync(join(INC, 'RC21-I-copy.dc.html'), 'utf8');
+  const t3 = real.replace('title="분 칸 지움 · 시 고르기 — 13e"', 'title="분 칸 지움 > 시 고르기"');
+  assert.notEqual(t3, real, '고착 — 뮤테이션이 입력을 안 바꿨다');
+  assert.equal(inc.parseCopyTable(t3)[19].neu, '시');
+  assert.equal(inc.maskCopyOld(t3).masked, 20, '가리기도 같은 문법(구 칸 20)');
+  // ── span 줄 (진짜 파일 사본 root) ──
+  const LIVE = readFileSync(join(IMPORT_DIR, 'live-Lumi-v2.dc.html'), 'utf8');
+  const R20 = readFileSync(join(INC, 'RC20-H-couple.dc.html'), 'utf8');
+  const base = inc.INCOMING_KNOWN.find((k) => k.file === 'RC21-I-copy.dc.html');
+  const roots = [];
+  const mk = (live = LIVE) => {
+    const r = mkdtempSync(join(tmpdir(), 'ci-rc21i-')); roots.push(r);
+    mkdirSync(join(r, '_comp-import', 'incoming'), { recursive: true });
+    writeFileSync(join(r, '_comp-import', 'live-Lumi-v2.dc.html'), live, 'utf8');
+    writeFileSync(join(r, '_comp-import', 'incoming', 'RC20-H-couple.dc.html'), R20, 'utf8');
+    writeFileSync(join(r, '_comp-import', 'incoming', 'RC21-I-copy.dc.html'), real, 'utf8');
+    return r;
+  };
+  const known = (patch) => { const rt = { ...base.rowTargets }; patch(rt); return [{ ...base, rowTargets: rt }]; };
+  /** C1 섹션(배지 C1 ~ 배지 C2) 안에서만 바꾼다 — 바뀐 수를 단언한다. */
+  const inC1 = (from, to) => {
+    const a = LIVE.indexOf('<span id="C1"'); const b = LIVE.indexOf('<span id="C2"');
+    const seg = LIVE.slice(a, b);
+    assert.equal(seg.split(from).length - 1, 1, 'C1 섹션 안 「' + from + '」 가 하나가 아니다');
+    return LIVE.slice(0, a) + seg.replace(from, to) + LIVE.slice(b);
+  };
+  const c1 = (rt) => rt.rows.filter((r) => r.art === 'C1').map((r) => [r.state, r.via]);
+  try {
+    const ok = mk();
+    const r0 = inc.rowTargetStatus(ok, [base]);
+    assert.deepEqual(c1(r0), [['구 유지', '노드'], ['구 유지', '노드']], '대조군');
+    assert.equal(inc.spanRowSummary(r0).count, 8);
+    assert.throws(() => inc.rowTargetStatus(ok, known((rt) => { rt['5b'] = { target: 'live-Lumi-v2.dc.html', idShape: 'span' }; })), /판 id 꼴/, 'R1 5b 에 span → 던진다');
+    assert.throws(() => inc.rowTargetStatus(ok, known((rt) => { for (const k of Object.keys(rt)) rt[k] = { target: rt[k].target, idShape: 'span' }; })), /판 id 꼴/, 'R3 전부 span → 던진다');
+    assert.throws(() => inc.rowTargetStatus(ok, known((rt) => { rt.C1 = { target: 'incoming/RC20-H-couple.dc.html', idShape: 'span' }; })), /span id="C1">` 가 없다/, 'R4 span 없는 대상 → 던진다');
+    assert.throws(() => inc.rowTargetStatus(ok, known((rt) => { rt.C1 = { target: 'incoming/NOPE.dc.html', idShape: 'span' }; })), /대상 파일 부재/, 'R5 없는 대상 → 던진다');
+    assert.throws(() => inc.rowTargetStatus(ok, known((rt) => { rt.C1 = { target: 'live-Lumi-v2.dc.html', idShape: 'Span' }; })), /모른다/, 'R6 철자 틀림 → 던진다');
+    // R7 정본 C1 라벨이 신 칸으로 바뀜 → 신 도착 · R8 무관한 글자 → 신 도착(⚠️짧은 「끌림」 이 섹션 다른 노드에 있다 — 위 R19 상태 표가 문다).
+    assert.deepEqual(c1(inc.rowTargetStatus(mk(inC1('>발견 · 끌림<', '>끌림<')), [base]))[0], ['신 도착', '노드'], 'R7');
+    assert.deepEqual(c1(inc.rowTargetStatus(mk(inC1('>발견 · 끌림<', '>ZZZ<')), [base]))[0], ['신 도착', '노드'], 'R8 — 상태가 움직인다(R19 상태 표가 빨개진다)');
+    // 지움 — C1 섹션의 「해석」 노드를 지우면 C1 해석 줄(신 = 「」) = 신 도착(지움).
+    assert.deepEqual(c1(inc.rowTargetStatus(mk(inC1('>해석<', '><')), [base]))[1], ['신 도착', '지움']);
+    // 섹션이 남의 배지를 물면 너무 넓다 · 배지가 둘이면 섹션을 모른다 → 던진다.
+    assert.throws(() => inc.rowTargetStatus(mk(inC1('>발견 · 끌림<', '><span id="C9">x</span>발견 · 끌림<')), [base]), /너무 넓다/);
+    assert.throws(() => inc.rowTargetStatus(mk(LIVE + '<span id="C1">x</span>'), [base]), /2 개/);
+  } finally { for (const r of roots) rmSync(r, { recursive: true, force: true }); }
+});

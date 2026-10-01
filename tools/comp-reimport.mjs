@@ -54,7 +54,7 @@ import { artboardIds, badgeIdentity } from './comp-mirror-diff.mjs';
 // ★자리표시 정규화는 **한 곳에서 판다** — 여기 다시 적으면 그것이 사본이다(`0080 §2ⓑ`).
 import { toTemplate } from './template-literal.mjs';
 // ★정본 밖 도착분(`incoming/`)의 자리·등재·회계는 잎 모듈 한 곳(`0309 §9-4 (b)`).
-import { INCOMING_REL, LISTING, incomingAudit, copyExceptions, exceptionStatus, rowTargetStatus } from './_comp-incoming.mjs';
+import { INCOMING_REL, LISTING, incomingAudit, copyExceptions, exceptionStatus, rowTargetStatus, spanRowSummary } from './_comp-incoming.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 export const IMPORT_DIR = join(ROOT, '_comp-import');
@@ -669,8 +669,11 @@ if (isMain(import.meta.url)) {
           + ` — **대조됨 ${n('구 유지') + n('신 도착')}**(구 유지 ${n('구 유지')} · 신 도착 ${n('신 도착')} · 그중 이음 ${joined})`
           + ` · **대조 불가 ${n('대조 불가')}**(글자 칸 없음 · attr ${rt.rows.filter((x) => x.attr).length}) · **없음 ${n('없음')}**`
           + `(사유 등재 ${rt.rows.filter((x) => x.state === '없음' && x.absentWhy).length})`);
+        /* ★span 줄(옛 스펙 배지 · `idShape:'span'`)은 **따로 한 줄**로 센다 — 판 자가 아니라 스펙 섹션 자로 잰 줄이다(qa G3). */
+        { const sp = spanRowSummary(rt);
+          console.log(`    span 줄 **${sp.count}**(스펙 섹션 ${sp.sections.join('·') || '없음'}) — 사유: ${sp.why}`); }
         for (const r of rt.rows) {
-          console.log(`      ${r.state === '없음' ? '⬜' : '·'} ${r.req} 「${r.art}」 → \`${r.target}\` 판 ${r.board} — ${r.state}${r.via ? `(${r.via})` : ''}`
+          console.log(`      ${r.state === '없음' ? '⬜' : '·'} ${r.req} 「${r.art}」 → \`${r.target}\` ${r.board ? `판 ${r.board}` : `스펙 섹션 span ${r.section}`} — ${r.state}${r.via ? `(${r.via})` : ''}`
             + `${r.parts ? ` · 관측: 「 · 」 나열 원소 ${r.parts.have}/${r.parts.of} 가 판에 따로 있다(판정 밖)` : ''}`
             + `${r.absentWhy ? ` · 등재: ${r.absentWhy}` : ''}${r.attr ? ` · attr: ${r.attr}` : ''}`);
         }

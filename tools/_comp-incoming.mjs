@@ -104,14 +104,17 @@ export const INCOMING_KNOWN = Object.freeze([
   Object.freeze({ file: 'RC21-I-copy.dc.html', req: 'RC21-I', role: 'copy', canon: 'live-Lumi-v2.dc.html',
     copyRows: 20,
     rowTargets: Object.freeze({
+      /* ★C1~C4 = 정본 turn-2 스펙 배지 `<span id="C…">`(v2 `<div id>` 판이 아니다) — 판 자 대신 **스펙 섹션**(배지의 조부모 div)
+       *   텍스트 노드로 잰다(`specSectionTextNodes` · qa G3). ⚠️옛 사유 「같은 라벨은 5b·4e·12a 가 잰다」는 반만 참이었다 —
+       *   C1 「발견 · 끌림」 · C2 「발견 · 긴장」 · C3 「발견 · 요즘 관계」 · C1 해석 → 「」 넷은 짝 줄이 없다(5b·12a 는 「신호 · …」). */
       'C1': Object.freeze({ target: 'live-Lumi-v2.dc.html', idShape: 'span',
-        idShapeWhy: '`<span id="C1">` turn-2 스펙 배지 — v2 `<div id>` 판이 아니다(판으로 못 찾는다). 같은 라벨은 5b·4e 줄이 실제 판에서 잰다' }),
+        idShapeWhy: '`<span id="C1">` turn-2 스펙 배지(궁합 · 걸음 1) — v2 판이 아니라 스펙 섹션(배지 조부모 div)에서 잰다' }),
       'C2': Object.freeze({ target: 'live-Lumi-v2.dc.html', idShape: 'span',
-        idShapeWhy: '위 C1 과 같다 — `<span id="C2">` turn-2 스펙 배지. 같은 라벨은 5b 줄이 잰다' }),
+        idShapeWhy: '`<span id="C2">` turn-2 스펙 배지(궁합 · 걸음 2) — 스펙 섹션에서 잰다' }),
       'C3': Object.freeze({ target: 'live-Lumi-v2.dc.html', idShape: 'span',
-        idShapeWhy: '위 C1 과 같다 — `<span id="C3">` turn-2 스펙 배지. 같은 라벨은 5b 줄이 잰다' }),
+        idShapeWhy: '`<span id="C3">` turn-2 스펙 배지(궁합 · 걸음 3) — 스펙 섹션에서 잰다' }),
       'C4': Object.freeze({ target: 'live-Lumi-v2.dc.html', idShape: 'span',
-        idShapeWhy: '위 C1 과 같다 — `<span id="C4">` turn-2 스펙 배지. 같은 라벨은 4e ③·12a 줄이 잰다' }),
+        idShapeWhy: '`<span id="C4">` turn-2 스펙 배지(궁합 · 걸음 4) — 스펙 섹션에서 잰다' }),
       '5b': Object.freeze({ target: 'live-Lumi-v2.dc.html' }),
       '4e ②': Object.freeze({ target: 'live-Lumi-v2.dc.html' }),
       '4e ③': Object.freeze({ target: 'live-Lumi-v2.dc.html' }),
@@ -131,9 +134,48 @@ export const copyFileOf = (req) => (INCOMING_KNOWN.find((k) => k.req === req && 
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 
 /* ★**구 칸 · 신 칸 문법은 여기 한 곳**이다 — 가리기(`maskCopyOld`)와 읽기(`parseCopyTable`)가 **같은 자**를 쓴다.
- *   (두 벌이면 한쪽만 넓어진다 · `0078` 의 문법 사본 사고와 같은 형태) */
-const OLD_CELL = /(<div\b[^>]*\bdata-old="1"[^>]*>)([\s\S]*?)(<\/div>)/g;
-const NEW_CELL = /(<div\b[^>]*\bdata-new="1"[^>]*>)([\s\S]*?)(<\/div>)/g;
+ *   (두 벌이면 한쪽만 넓어진다 · `0078` 의 문법 사본 사고와 같은 형태)
+ * ★★**여는 태그는 속성 단위로 읽는다**(2026-10-01 · `0332 §10-2` D1 qa G4 · T3). 앞 판은 `<div\b[^>]*\bdata-new="1"[^>]*>` 였다 —
+ *   RC21-I 부터 칸에 설명 `title="…"` 이 붙는데, 그 값 안에 `>` 가 있으면 `[^>]*` 가 **속성 값 안에서 태그를 닫아**
+ *   `title` 꼬리(「시 고르기">시」)가 칸 글자로 새었다(뮤테이션 T3 실측 · 예외 0 · 문법은 성공하고 뜻은 틀린 자리).
+ *   ⇒ 따옴표를 아는 문법으로 여는 태그를 읽고(`DIV_OPEN`) 속성을 **이름=값** 으로 가른다(`divAttrs`).
+ *   ⛔못 읽는 꼴(따옴표 없는 값 · 같은 속성 두 번)은 **던진다** — `<div` 수와 읽은 여는 태그 수가 다르면 모호하다.
+ *   ⛔칸 글자는 **본문 노드뿐**이다 — `title` 은 어느 경우에도 칸 값이 아니다(비어 있어도 · R19 가 문다). */
+const DIV_OPEN = /<div((?:\s+[^\s=>"'/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'))?)*)\s*>/g;
+const ATTR_ONE = /([^\s=>"'/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'))?/g;
+
+/** 여는 태그 속성 꼬리 → `Map(이름 → 값)`. 같은 이름이 두 번이면 **던진다**(어느 쪽이 칸 표지인지 모른다). */
+function divAttrs(tail) {
+  const out = new Map();
+  for (const m of String(tail).matchAll(ATTR_ONE)) {
+    if (out.has(m[1])) throw new Error('copy 칸 문법: 속성 「' + m[1] + '」 가 두 번 — 모호하다');
+    out.set(m[1], m[2] !== undefined ? m[2] : (m[3] !== undefined ? m[3] : ''));
+  }
+  return out;
+}
+
+/** `<div` 여는 태그 전수(따옴표를 안다). ⛔`<div` 등장 수 ≠ 읽은 수면 **던진다**(못 읽은 태그 = 모호). */
+function divOpens(text) {
+  const raw = (String(text).match(/<div(?=[\s>])/g) || []).length;
+  const opens = [...String(text).matchAll(DIV_OPEN)].map((m) => ({ start: m.index, end: m.index + m[0].length, attrs: divAttrs(m[1]) }));
+  if (opens.length !== raw) {
+    throw new Error('copy 칸 문법: `<div` ' + raw + ' 중 여는 태그 ' + opens.length + ' 만 읽었다 — 속성 꼴이 모호하다(따옴표 없는 값 등)');
+  }
+  return opens;
+}
+
+/** 표지 속성(`data-old`·`data-new`)이 `"1"` 인 칸 전수 — `{start, from, close, body}`(`from`..`close` = 본문). */
+function copyCells(text, flag) {
+  const t = String(text);
+  const out = [];
+  for (const o of divOpens(t)) {
+    if (o.attrs.get(flag) !== '1') continue;
+    const close = t.indexOf('</div>', o.end);
+    if (close < 0) throw new Error('copy 칸 문법: ' + flag + ' 칸이 닫히지 않는다');
+    out.push({ start: o.start, from: o.end, close, body: t.slice(o.end, close) });
+  }
+  return out;
+}
 
 /**
  * ★copy 교정 표의 **구 칸**(`data-old="1"`)을 비운다 — 표는 정의상 옛 글자를 든다(니들이 그걸 세면 영원히 빨갛다).
@@ -141,13 +183,16 @@ const NEW_CELL = /(<div\b[^>]*\bdata-new="1"[^>]*>)([\s\S]*?)(<\/div>)/g;
  * @returns {{text:string, masked:number}}
  */
 export function maskCopyOld(src) {
-  let masked = 0;
-  const text = String(src).replace(new RegExp(OLD_CELL.source, 'g'), (m, open, body, close) => {
-    if (body.includes('<')) throw new Error('maskCopyOld: 구 칸 안에 태그가 있다 — 모양을 모른다(「' + body.slice(0, 40) + '」)');
-    masked += 1;
-    return open + close;
-  });
-  return { text, masked };
+  const t = String(src);
+  const cells = copyCells(t, 'data-old');
+  let text = '', at = 0;
+  for (const c of cells) {
+    if (c.body.includes('<')) throw new Error('maskCopyOld: 구 칸 안에 태그가 있다 — 모양을 모른다(「' + c.body.slice(0, 40) + '」)');
+    text += t.slice(at, c.from);
+    at = c.close;
+  }
+  text += t.slice(at);
+  return { text, masked: cells.length };
 }
 
 /**
@@ -191,20 +236,23 @@ export function v2BoardSpan(src, id) {
 export function parseCopyTable(src) {
   const text = String(src);
   const rows = [];
-  const starts = [...text.matchAll(/<div data-artboard="([^"]*)"[^>]*>/g)];
+  const starts = divOpens(text).filter((o) => o.attrs.has('data-artboard'))
+    .map((o) => ({ index: o.start, end: o.end, art: o.attrs.get('data-artboard') }));
   for (let i = 0; i < starts.length; i += 1) {
-    const from = starts[i].index + starts[i][0].length;
+    const from = starts[i].end;
     const to = i + 1 < starts.length ? starts[i + 1].index : text.length;
     const body = text.slice(from, to);
-    const olds = [...body.matchAll(new RegExp(OLD_CELL.source, 'g'))].map((x) => x[2]);
-    const news = [...body.matchAll(new RegExp(NEW_CELL.source, 'g'))].map((x) => x[2]);
+    const olds = copyCells(body, 'data-old').map((c) => c.body);
+    const news = copyCells(body, 'data-new').map((c) => c.body);
     if (olds.length !== 1 || news.length !== 1) {
-      throw new Error('parseCopyTable: 「' + starts[i][1] + '」 줄의 구 ' + olds.length + ' · 신 ' + news.length + ' — 하나씩이어야 한다');
+      throw new Error('parseCopyTable: 「' + starts[i].art + '」 줄의 구 ' + olds.length + ' · 신 ' + news.length + ' — 하나씩이어야 한다');
     }
     for (const c of [olds[0], news[0]]) {
-      if (c.includes('<')) throw new Error('parseCopyTable: 「' + starts[i][1] + '」 칸 안에 태그가 있다 — 모양을 모른다');
+      if (c.includes('<')) throw new Error('parseCopyTable: 「' + starts[i].art + '」 칸 안에 태그가 있다 — 모양을 모른다');
+      /* ★`>`·`"` 가 칸 글자에 있으면 여는 태그가 덜 닫혔을 수 있다(속성 꼬리가 샌 꼴 · T3) — 모양을 모르면 던진다. */
+      if (/[>"]/.test(c)) throw new Error('parseCopyTable: 「' + starts[i].art + '」 칸 글자에 `>`·`"` 가 있다 — 속성 꼬리가 샜을 수 있다(모호)');
     }
-    rows.push({ art: starts[i][1], old: olds[0].trim(), neu: news[0].trim() });
+    rows.push({ art: starts[i].art, old: olds[0].trim(), neu: news[0].trim() });
   }
   const declared = (text.match(/data-artboard="/g) || []).length;
   if (declared !== rows.length) {
@@ -341,6 +389,36 @@ export function boardTextNodes(src, id) {
   return [...seg.matchAll(/>([^<]+)</g)].map((m) => m[1].replace(/\s+/g, ' ').trim()).filter(Boolean);
 }
 
+/**
+ * ★★**옛 스펙 섹션 하나의 텍스트 노드**(2026-10-01 · `0332 §10-2` D1 qa G3) — `<span id="C1">` 배지(turn-2 「궁합 · 걸음 1」)는
+ *   v2 `<div id>` 판이 아니다. 섹션 = 배지 span 의 **조부모 div**(부모 = 배지 줄 · 조부모 = 그 걸음의 스펙 묶음)를
+ *   div 균형 닫힘까지(`elementEnd`). ⛔추측으로 자르지 않는다 — 셋 중 하나라도 어긋나면 **던진다**:
+ *   ⓐ `<span id="…">` 가 정확히 **하나** ⓑ 조상 div 가 둘 이상 ⓒ 섹션 안 `<span id` 배지 = 자기 하나(남의 배지를 물면 너무 넓다).
+ * @returns {string[]} 텍스트 노드(주석 제외 · 공백 접기)
+ */
+export function specSectionTextNodes(src, id) {
+  const text = String(src);
+  const tag = '<span id="' + id + '"';
+  const n = text.split(tag).length - 1;
+  if (n !== 1) throw new Error('specSection: `' + tag + '` 가 ' + n + ' 개 — 하나여야 섹션을 안다');
+  const at = text.indexOf(tag);
+  const anc = [];
+  for (let p = text.lastIndexOf('<div', at); p >= 0 && anc.length < 2; p = text.lastIndexOf('<div', p - 1)) {
+    if (!/[\s>]/.test(text[p + 4] || '')) continue;
+    const e = elementEnd(text, p);
+    if (e > at) anc.push([p, e]);
+  }
+  if (anc.length < 2) throw new Error('specSection: `' + tag + '` 의 조부모 div 가 없다 — 섹션 모양을 모른다');
+  const seg = text.slice(anc[1][0], anc[1][1]).replace(/<!--[\s\S]*?-->/g, '');
+  const badges = seg.match(/<span id="[^"]*"/g) || [];
+  if (badges.length !== 1 || badges[0] !== tag) {
+    throw new Error('specSection: `' + tag + '` 섹션이 배지 ' + badges.length + ' 개를 문다(' + badges.join(' ') + ') — 너무 넓다');
+  }
+  return [...seg.matchAll(/>([^<]+)</g)].map((m) => m[1].replace(/\s+/g, ' ').trim()).filter(Boolean);
+}
+/** `rowTargets` 의 `idShape` 로 쓸 수 있는 꼴(그 밖은 던진다 · 철자 틀림 포함). */
+export const ID_SHAPES = Object.freeze(['span']);
+
 /** 칸 글자가 노드 하나(`노드`) 또는 이웃 노드를 「 · 」로 이은 것(`이음`)과 같은 자리 수. */
 export function cellHits(nodes, cell) {
   let node = 0, joined = 0;
@@ -389,23 +467,30 @@ export function rowTargetStatus(root = ROOT, known = INCOMING_KNOWN) {
     for (const a of declared) if (!arts.includes(a)) throw new Error('rowTargetStatus: 등재한 줄 「' + a + '」 가 `' + k.file + '` 표에 없다');
     for (const r of table) {
       const t = k.rowTargets[r.art];
-      /* ★★**옛 스펙 섹션의 `<span id>` 배지는 이 자의 범위 밖이다**(2026-10-01 · `0332 §10-2` D1 · RC21-I `C1`~`C4`).
-       *   `boardTextNodes` 는 `<div id="…">` 꼴 v2 판만 찾는다 — "turn-2" 데모 섹션의 `<span id="C1">`(궁합 걸음 스펙
-       *   설명 배지)은 `ROW_BOARD_RE`(`\d+[a-z]…`)에도 안 걸리고 `<div id>` 도 아니라서 **판으로 못 찾는다**.
-       *   같은 라벨 변경은 실제 v2 판(5b·4e ②·4e ③·12a·12b)에 **따로** 등재돼 있어 거기서 정밀하게 잡힌다 —
-       *   이 줄은 **추측으로 판을 짓지 않고** `idShape:'span'` 로 범위 밖임을 선언한다(상태 = 대조 불가 ·
-       *   옛 전역 자 `exceptionStatus` 가 이 줄을 이미 「구 유지」로 잡는다 · `comp-reimport --incoming` 출력 참조). */
-      if (t.idShape === 'span') {
-        rows.push({ req: k.req, art: r.art, board: null, target: t.target, attr: null, absentWhy: null,
-          oldText: null, newText: null, state: '대조 불가', via: null, parts: null, hitsOld: null, hitsNew: null,
-          idShapeNote: t.idShapeWhy || null });
-        continue;
+      /* ★★**옛 스펙 섹션의 `<span id>` 배지**(2026-10-01 · `0332 §10-2` D1 · RC21-I `C1`~`C4` · qa G3 로 다시 지음).
+       *   첫 판은 이 줄을 「범위 밖 · 대조 불가」로 선언만 했고 근거로 「같은 라벨은 5b·4e·12a 줄이 잰다」를 적었다 —
+       *   **반만 참**이었다: C1 「발견 · 끌림」 · C2 「발견 · 긴장」 · C3 「발견 · 요즘 관계」 · C1 해석 → 「」 넷은 짝이 **없다**
+       *   (5b·12a 는 「신호 · …」 를 든다). 그리고 `idShape:'span'` 은 **아무 줄에나** 붙어도 초록이었다(뮤테이션 R1·R3·R4·R5 0 울림).
+       *   ⇒ 이제 **잰다**: 섹션 = 배지 span 의 조부모 div(`specSectionTextNodes`) · 판정은 판 줄과 같은 자(`cellHits`).
+       *   ⛔`span` 을 쓸 수 있는 줄 = 앞머리가 판 id 꼴이 **아니고**(판 꼴이면 판 자로 재라) 대상 파일에 `<span id="줄">` 이 **실제로 있는** 줄뿐 —
+       *   아니면 던진다(철자 틀린 꼴 포함). */
+      let nodes, board = null, section = null;
+      if (t.idShape !== undefined) {
+        if (!ID_SHAPES.includes(t.idShape)) throw new Error('rowTargetStatus: 줄 「' + r.art + '」 idShape 「' + t.idShape + '」 를 모른다(' + ID_SHAPES.join('·') + ' 만)');
+        if (ROW_BOARD_RE.test(r.art)) throw new Error('rowTargetStatus: 줄 「' + r.art + '」 는 판 id 꼴이다 — idShape:span 으로 판 자를 피하지 마라');
+        const src = load(t.target);
+        if (!src.includes('<span id="' + r.art + '"')) {
+          throw new Error('rowTargetStatus: 줄 「' + r.art + '」 idShape:span 인데 대상 `' + t.target + '` 에 `<span id="' + r.art + '">` 가 없다');
+        }
+        nodes = specSectionTextNodes(src, r.art);
+        section = r.art;
+      } else {
+        const m = ROW_BOARD_RE.exec(r.art);
+        if (!m) throw new Error('rowTargetStatus: 줄 「' + r.art + '」 앞머리가 판 id 가 아니다 — 판을 모른다');
+        board = m[1];
+        nodes = boardTextNodes(load(t.target), board);
+        if (!nodes) throw new Error('rowTargetStatus: 대상 `' + t.target + '` 에 판 ' + board + ' 가 없다(줄 「' + r.art + '」) — 대상 판을 잘못 적었다');
       }
-      const m = ROW_BOARD_RE.exec(r.art);
-      if (!m) throw new Error('rowTargetStatus: 줄 「' + r.art + '」 앞머리가 판 id 가 아니다 — 판을 모른다');
-      const board = m[1];
-      const nodes = boardTextNodes(load(t.target), board);
-      if (!nodes) throw new Error('rowTargetStatus: 대상 `' + t.target + '` 에 판 ' + board + ' 가 없다(줄 「' + r.art + '」) — 대상 판을 잘못 적었다');
       const oldText = !t.attr && !DESCRIPTIVE.test(r.old) && r.old.length > 0;
       const newText = !DESCRIPTIVE.test(r.neu) && r.neu.length > 0;
       const ho = oldText ? cellHits(nodes, r.old) : null;
@@ -415,21 +500,32 @@ export function rowTargetStatus(root = ROOT, known = INCOMING_KNOWN) {
       let state, via = null;
       if (found(ho)) { state = '구 유지'; via = how(ho); }
       else if (found(hn)) { state = '신 도착'; via = how(hn); }
+      /* ★신 칸이 **빈 칸**(지움 · RC21-I C1 해석 → 「」)이면 「구 칸 글자가 구간에서 사라졌다」가 곧 도착이다 — 빈 글자는 찾을 수 없으니
+       *   「없음」으로 떨어뜨리면 지움이 영원히 빨갛다. ⚠️이 길은 「다른 글자로 바뀜」과 못 가른다(출력 `지움` 으로 적는다). */
+      else if (oldText && r.neu === '') { state = '신 도착'; via = '지움'; }
       else if (!oldText && !newText) state = '대조 불가';
       else state = '없음';
       /* 관측(판정 밖): 「없음」 줄의 구 칸이 「 · 」 나열이면 원소가 판에 **따로** 몇 개 있나 — 상태를 움직이지 않는다. */
       const parts = state === '없음' && oldText && r.old.includes(' · ')
         ? { have: r.old.split(' · ').filter((p) => nodes.includes(p)).length, of: r.old.split(' · ').length } : null;
-      rows.push({ req: k.req, art: r.art, board, target: t.target, attr: t.attr || null, absentWhy: t.absentWhy || null,
-        oldText, newText, state, via, parts, hitsOld: ho, hitsNew: hn });
+      rows.push({ req: k.req, art: r.art, board, section, target: t.target, attr: t.attr || null, absentWhy: t.absentWhy || null,
+        oldText, newText, state, via, parts, hitsOld: ho, hitsNew: hn,
+        idShape: t.idShape || null, idShapeNote: t.idShape ? (t.idShapeWhy || null) : null });
     }
   }
   /* ★문제 — 사유 없는 「없음」(대상 판을 잘못 적었거나 글자가 사라졌다) · 사유가 있는데 「없음」이 아닌 줄(등재가 썩었다). */
   for (const r of rows) {
-    if (r.state === '없음' && !r.absentWhy) problems.push('「' + r.art + '」 없음 — 글자 칸이 대상 판 ' + r.board + ' 에 안 맞는다(사유 미등재)');
+    if (r.state === '없음' && !r.absentWhy) problems.push('「' + r.art + '」 없음 — 글자 칸이 대상 ' + (r.board ? '판 ' + r.board : '스펙 섹션 ' + r.section) + ' 에 안 맞는다(사유 미등재)');
     if (r.state !== '없음' && r.absentWhy) problems.push('「' + r.art + '」 는 ' + r.state + ' 인데 absentWhy 가 남아 있다 — 등재가 썩었다');
   }
   return { rows, files, skipped, problems };
+}
+
+/** ★span 줄 회계 — 개수와 사유를 **따로** 낸다(`comp-reimport --incoming` 이 한 줄로 찍는다 · R19 가 수를 잠근다). */
+export function spanRowSummary(rt) {
+  const span = rt.rows.filter((r) => r.idShape === 'span');
+  return { count: span.length, sections: [...new Set(span.map((r) => r.section))],
+    why: '정본 turn-2 스펙 배지 `<span id>` — v2 `<div id>` 판이 아니라 스펙 섹션(배지 조부모 div · 다른 배지 0)에서 잰다' };
 }
 
 /**

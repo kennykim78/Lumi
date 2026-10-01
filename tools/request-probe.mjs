@@ -421,13 +421,17 @@ export const REQUESTS = [
    * 니들 셋(`0332 §10-2 D1` 이 고른 것 · 반입 자 실측 수) = 13b 걸음 ① 「끌림」 라벨(판 구간 1) ·
    *   13d ⓑ 「두 사람 운을 합치는 중이에요」(판 구간 2 — r2 수락 문구 · 은유 「안개가 걷히는 중」 교체) ·
    *   13e 「태어난 시 (선택)」(판 구간 3 — 분 칸 지움 · 시 단위만). */
+  /* ★정확 수(`scopedExact`) = `0332 §10-2` D1 의 director 실측 수 그대로(1 · 2 · 3) — 「> 0」 로는 화면 글자가 빠지고 주석만 남은 꼴을 못 본다(qa G2). */
   { id: 'RC21-I-attract', what: '13b 걸음 ① 굴린 뒤 라벨 「끌림」', needle: '>끌림<', expect: 'present', source: 'RC21-I', anchor: 'id="13b"',
+    scopedExact: 1,
     presentWhy: '7e ④ 이어 판 — 주사위를 굴린 뒤에도 걸음 ① 라벨이 「끌림」 하나로 선다는 표지(09장 §2-e 라벨 줄 정정 · `0332 §2-1` ③)',
     ...RC21I_META },
   { id: 'RC21-I-merge', what: '13d ⓑ 드러내기 진행 글자 「두 사람 운을 합치는 중이에요」', needle: '두 사람 운을 합치는 중이에요', expect: 'present', source: 'RC21-I', anchor: 'id="13d"',
+    scopedExact: 2,
     presentWhy: '은유(Kenny 09-23 금지) 「안개가 걷히는 중」을 대신한 감독 글자(`0332 §2-1` ④) — r2 수락',
     ...RC21I_META },
   { id: 'RC21-I-hour', what: '13e 태어난 시 칸 자리 글자 「(선택)」', needle: '태어난 시 <span style="color:#A6A199;">(선택)</span>', expect: 'present', source: 'RC21-I', anchor: 'id="13e"',
+    scopedExact: 3,
     presentWhy: '생시 칸 입력 꼴 = 시 단위(0..23)만 · 분 칸 지움(`0332 §2-2` B9) — 라벨 바로 뒤 자리 글자 노드까지 통째로 잰다',
     ...RC21I_META },
 ];
@@ -611,13 +615,20 @@ export function probe(src, requests = REQUESTS, { sources = null } = {}) {
     const scoped = scopedCountOf(src2, r.anchor, r.needle);
     const meter = scoped === null ? '전역' : '구간';
     const effective = scoped === null ? n : scoped;
+    /* ★★**정확 수 축**(2026-10-01 · `0332 §10-2` D1 qa G2) — `present` 는 「> 0」 만 봤다. 그래서 13d 화면 글자가 지워지고
+     *   **주석 하나만 남아도**(N2) · 13e 세 자리 중 하나가 빠져도(N5·N6) · 하나 더 붙어도(N7) 초록이었다(자는 O1 · sha 영수증뿐).
+     *   행에 `scopedExact: N` 이 있으면 **판 구간 수가 정확히 N** 일 때만 반영이다. ⛔구간을 못 잡는 행에 달면(전역 수) 반영 0 —
+     *   정확 수는 판 구간의 약속이다(추측으로 전역에 대지 않는다). 어긋남은 `exactMiss` 로 따로 든다. */
+    const hasExact = r.scopedExact !== undefined && r.scopedExact !== null;
+    const exactMiss = hasExact && (scoped === null || scoped !== r.scopedExact);
     const met = anchored === false ? false
-      : (r.expect === 'present' ? effective > 0 : effective === 0);
+      : exactMiss ? false
+        : (r.expect === 'present' ? effective > 0 : effective === 0);
     const near = first >= 0 ? src2.slice(Math.max(0, first - 60), first + 40).replace(/\s+/g, ' ') : '';
     const presentHits = (r.present || []).map((p) => ({ needle: p, count: src2.includes(p) ? 1 : 0 }));
     // ★원천 행은 계측 경로에 **원천 이름**을 단다 — 「전역」이 v1 스냅샷 전역인지 incoming 전역인지 갈라 읽게.
     const meter2 = r.source ? `원천 ${r.source}` : meter;
-    return { ...r, count: n, scopedCount: scoped, effective, meter: meter2, met, near, excluded, anchored, presentHits,
+    return { ...r, count: n, scopedCount: scoped, effective, meter: meter2, met, exactMiss, near, excluded, anchored, presentHits,
       sourcePresent: r.source ? h.present : null, masked: h.masked || 0 };
   });
 }
@@ -791,6 +802,11 @@ export function needleHygiene(requests = REQUESTS, srcAll = '', { names = null, 
     // ★★**재도입 조건**(지시 0038 조건 4ⓑ) — `RC1-b-2` 에서 `exclude` 를 뺀 근거는
     //   「**앵커가 있어서** 구간으로 센다」였다. 그러니 **앵커 없는 짧은 니들이 들어오면 그 근거가 사라진다** →
     //   검사가 그 자리에서 **`exclude` 를 요구한다.** 규칙을 지우지 않고 **조건으로 되살린 자리**다.
+    /* ★정확 수(`scopedExact`)는 **판 구간 약속**이다 — 판 id 앵커가 없으면 구간이 없어 그 수가 무엇의 수인지 모른다(qa G2). */
+    if (r.scopedExact !== undefined && r.scopedExact !== null
+      && (!Number.isInteger(r.scopedExact) || r.scopedExact < 1 || r.expect !== 'present' || !r.anchor || !ANCHOR_ID_RE.test(r.anchor))) {
+      problems.push(`\`${r.id}\` scopedExact ${r.scopedExact} — 판 id 앵커가 있는 present 니들의 1 이상 정수만 된다(판 구간 수)`);
+    }
     if (r.needle.length < 3 && !(r.exclude || []).length && !r.anchor) {
       problems.push(`\`${r.id}\` 니들 \`${r.needle}\` 이 ${r.needle.length}자인데 앵커도 exclude 도 없다 — 무관한 자리를 센다`
         + ' · **`exclude` 를 붙이거나 앵커를 달아라**(2026-08-18 에 `RC1-b-2` 의 exclude 를 뺀 근거가 앵커였다 — 앵커가 없으면 그 근거가 없다)');
@@ -960,6 +976,10 @@ if (isMain(import.meta.url)) {
       + ` · 니들 ${own.length}(반영 ${own.filter((r) => r.met).length})`
       + ` · copy 구 칸 가림 **${s.masked}**${s.present ? '' : ' · ⚠️원천이 없어 전부 「못 잼」 → 재임포트 대기로 센다'}`);
   }
+  { const ex = rows.filter((r) => r.scopedExact !== undefined && r.scopedExact !== null);
+    console.log(`  정확 수 축(scopedExact · 판 구간 수 == N) — 니들 **${ex.length}**`
+      + `${ex.length ? `(${ex.map((r) => `${r.id}=${r.scopedExact}`).join(' · ')})` : ''} · 어긋남 **${ex.filter((r) => r.exactMiss).length}**`
+      + ` · 나머지 ${rows.length - ex.length} 은 「> 0 / == 0」 만 본다(정확 수 미선언)`); }
   const ab = rows.filter((r) => r.expect === 'absent');
   const abNoAnchor = ab.filter((r) => !r.anchor);
   console.log(`  absent 니들 ${ab.length}건 · **앵커 보유 ${ab.length - abNoAnchor.length}**`
@@ -970,7 +990,8 @@ if (isMain(import.meta.url)) {
     // ★판정에 쓴 수를 찍는다 — 옛 판은 **전역 `count`** 를 찍었는데 판정은 `effective`(구간) 로 했다.
     //   ★라벨이 내용과 다른 말을 하는 자리였다(실측 4 인데 판정은 1 로 났다).
     console.log(`  ${mark} ${r.id.padEnd(13)} ${r.what.padEnd(26)} "${r.needle}" ${r.expect === 'absent' ? '없어야' : '있어야'}`
-      + ` · 실측 ${r.effective}(${r.meter})${r.meter === '구간' && r.count !== r.effective ? ` · 전역 ${r.count}` : ''}`);
+      + ` · 실측 ${r.effective}(${r.meter})${r.meter === '구간' && r.count !== r.effective ? ` · 전역 ${r.count}` : ''}`
+      + `${r.scopedExact !== undefined && r.scopedExact !== null ? ` · 정확 수 ${r.scopedExact}${r.exactMiss ? ` ⛔구간 ${r.scopedCount}` : ' ✔'}` : ''}`);
     if (!r.met && r.near) console.log(`       ↳ ${r.near}`);
     if (r.met && r.expect === 'absent' && r.count > 0) console.log(`       ↳ ${r.near}`);
   }
