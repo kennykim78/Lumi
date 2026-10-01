@@ -523,6 +523,10 @@ function renderSteps(host, rows, labels, onStep) {
        글자는 i18n 키뿐(STEP_LABEL_KEY · v2steps.interpLabel) · 점·가름선·사이는 옷(v2-couple.css). */
     if (STEP_LABEL_KEY[r.step]) s.appendChild(line('t-caption v2-step__step-label', t(STEP_LABEL_KEY[r.step])));
     s.appendChild(line('t-body v2-step__body', r.body));
+    /* ★★{story} 자리 = 이해 칸 안 · {understand} **바로 뒤** · 새 라벨 0(2026-10-02 · 판정 0332 §9-1 D4 · §9 네 자리 결정 2 ·
+       컴프 RC21-I 13d ⓒ r2 · 09장 §1 「이해 = 넷의 합류 → {understand} · {story}」 = 한 칸의 한 몸).
+       앞 판은 {interp} 뒤였다 — 풀이는 ②③④ 두 짝 꼴대로 **카드 마지막**에 남는다. 잠금: web/v2CoupleRevealLayout.test.js R1. */
+    if (r.story) s.appendChild(line('t-body v2-step__story', r.story));
     /* ⛔끌림에는 신호·해석이 **없다**(09장 §2-a 규약 5 꼬리) — 표지도 안 단다(임시가 아니라 규칙이다). */
     /* ★★{signal} 렌더 안 함(2026-10-01 · 0329 §3 B8 · 0328 §5-B 3) → **값 계산 자체를 걷었다**(2026-10-01 ·
        0332 §3 B3) — 층 표(`.Lumi_doc/gap-evidence/0329-couple-layer-table.md`)가 3/3 걸음에서 {signal} 과
@@ -531,7 +535,6 @@ function renderSteps(host, rows, labels, onStep) {
        둘 다 이 커밋에서 걷혔다(0288 꼴 보존 — `.Lumi_doc/retired/0288-step-keys.json`). {interp} 만 선다. */
     if (r.interp) s.appendChild(line('t-caption v2-step__interp-label', t('v2steps.interpLabel')));
     if (r.interp) s.appendChild(line('t-body v2-step__interp', r.interp));
-    if (r.story) s.appendChild(line('t-body v2-step__story', r.story));
     /* ★긴장·흐름은 카드 자리다(09장 §1 · 위치 `aToB`·`bToA`) — 08장이 `pair-2` 시드를 박아 섰다.
        ★★두 틀(12a · 0328 §15-1 3) — 앞 판은 자리·이름·역방향 알약이 걸음 카드에 맨몸으로 쌓였다(0328 §2 S3). */
     if (r.card) s.appendChild(cardPair(r.step, r.card, labels));

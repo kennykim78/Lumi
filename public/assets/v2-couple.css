@@ -245,6 +245,11 @@
   color: var(--v2-interp);
 }
 .v2-steps--couple .v2-step__interp-label::before { background: var(--v2-interp); }
+/* ★{story} = 이해 칸 안 {understand} 바로 뒤(0332 §9-1 D4 · 13d ⓒ r2) — 컴프 카드 안 사이 12 = 라벨과 같은 당김
+   (gap-12 − space-screen-gap · 두 토큰에서 나온 값 · 새 값 0). 잠금: web/v2CoupleRevealLayout.test.js R1. */
+.v2-steps--couple .v2-step__body + .v2-step__story {
+  margin-top: calc(var(--v2-gap-12) - var(--v2-space-screen-gap));
+}
 
 /* ── `{score}` 배지 줄 — 컴프 `8f`(C4 ④ 틀 + 배지 줄 · `0309 §3-5`) ─────────────
    점 · 틀 라벨 「나의 오늘」(7e ④ 틀 라벨 옷 = `.v2-step__badge-frame`) · 알약 `{score}` 하나.
