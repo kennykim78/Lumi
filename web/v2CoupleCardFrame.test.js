@@ -435,8 +435,8 @@ test('F4 ★뮤테이션 — ②③ 틀 맞바꾼 사본은 두 걸음 다 운�
  *   M4 실렌더 — **같은 카드**가 같은 자리(② aToB)에서 정 한 판 · 역 한 판 → 뜻 글자가 다르다(카드가 말을 한다 · 0328 M4).
  * ★표본 PAIR(엔진 읽기로 찾음 · `_workspace/0328/frame/find-pair.raw.txt`): 상대 1985-02-12 · 날 2026-08-05 ·
  *   나 1970-01-07 h10 = 전차 정 · 나 1970-01-04 h10 = 전차 역(정역은 카드·자리·날·사람으로 정해진다 — 나를 바꿨다).
- * ⚠️안 보는 것: 뜻 **글자의 참**(0329 글자 표 몫) · 면(친구·연인·일)이 뜻 축을 바꾸는가 — 궁합 트레이스의 face 는
- *   지금 'couple' 하나다(고른 면이 judgePair 에 안 간다 · 보고에 올림) · vi. */
+ * ⚠️안 보는 것: 뜻 **글자의 참**(0329 글자 표 몫) · 면(친구·연인·일)이 뜻 축을 바꾸는가 — 이 파일은 고르지 않는 길
+ *   (`none` = 기본 면 `couple`)만 걷는다 · 면 축은 옆 파일 `v2CoupleFace` 잠금(0329 §3 B2 · 고른 면이 judgePair 에 간다) · vi. */
 const traceOf = (me, target) => judgePair(me, { birth: target }, WHEN, null,
   { tarot: { spread: 'pair-2', picks: deckOrder(pairDeckId(`p:${me.birth}`, `p:${target}`), WHEN).slice(0, 2) } }).tarot;
 const PAIR_UP = Object.freeze({ me: { birth: '1970-01-07', hour: 10 }, target: '1985-02-12', name: '민지' });

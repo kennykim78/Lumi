@@ -133,7 +133,10 @@ export function coupleStepTexts(pack, relation, cards = null, myFavorBand = null
     band: band[step],
     /* ★★**면을 고르면 걸음 ① 의 질문이 갈린다**(2026-09-23 · 09장 §2-e · 7판 7e):
        면은 셋(friend·lover·work) · **고르지 않는 길**이 있고 그때는 공용 `{q_couple1}` 이다.
-       ⛔면은 **렌즈**다 — 그 밖의 걸음·밴드·카드·배지는 **하나도 안 바뀐다**(아래 값들이 `face` 를 안 본다). */
+       ★면은 **파라미터**다(09장 §1 정정 줄 · 판정 0329 §2-4) — 걸음·층·도구·카드(`picks`)·밴드는 같고 **다른 것은 둘**:
+       ① 이 질문 슬롯 ② 카드 뜻 축(08장 §5 `FACE_AXES` · `work` → work · `friend`·`lover`·`couple` → love · 빗나가면 core).
+       ②는 여기가 아니라 **트레이스**가 든다(`cards` 의 `meaning` = `positions[].meaningKey` · 화면이 면을 `judgePair` 에 넘긴다).
+       ⛔이 함수의 나머지 값(밴드·본문·신호·해석·배지)은 `face` 를 안 본다. */
     q: step === 'attract' && face ? pick(Q_FIRST_BY_FACE[face]) : pick(Q_COUPLE[step]),
     body: body[step],
     /* ★★**끌림에는 신호·해석이 서지 않는다**(09장 §2-a 규약 5 꼬리 · `0284`) — 임시가 아니라 **규칙**이다.
@@ -328,18 +331,22 @@ export function renderV2CoupleSteps(person, when) {
       /* ★도장은 **이 화면이 그리는 나**다(`0290` §2-② · (104)) — 상대는 이미 키(`pairId`)에 있다. */
       const drawn = setPicksOnce('couple', when,
         { spread: SPREAD, cards: pickTwo(person.birth, targetBirth, when) }, pairId, stampOf(person));
-      const paired = judgePair(me, { birth: targetBirth }, when, null,
-        { tarot: { spread: drawn.picks.spread, picks: drawn.picks.cards } });
-      /* ★A(나)의 오늘 favor — 배지의 출처다(09장 §2 48행). ⛔상대()의 날이 아니다. */
-      const myBand = paired.a.today.favor ? paired.a.today.favor.band : null;
       /* ★★**면 고르기**(7판 7e · 09장 §2-e): 걸음 ① **앞**에서 한 번 · 셋 + **고르지 않는 길**.
-         ⛔면은 **렌즈**라 걸음·값·카드는 하나도 안 바뀐다(글자 하나만 갈린다).
+         ★★면은 **고른 뒤** 타로 트레이스에 들어간다(2026-10-01 · 판정 0329 §2-4 · §3 B2 · 09장 §1 정정 줄 · 08장 §5 `FACE_AXES`):
+         앞 판은 `judgePair` 를 면을 고르기 **전에** 불러 `work` 면 뜻 셀이 닿지 않았다. ⇒ 트레이스를 `draw(face)` 안에서 짓는다.
+         ⛔카드(`picks`)는 그대로다 — 위 `setPicksOnce` 가 돌려준 값(10장 §2 첫 선택 고정) · **뜻 키만** 면을 따른다(렌즈 · 제5조-b).
+         고르지 않는 길(`null`) = 엔진이 스프레드 기본 면 `couple` 로 짓는다(08장 `DEFAULT_FACE` · `none` → love 축).
+         ⛔면은 **저장하지 않는다** — 다시 고르면 같은 카드에 다른 렌즈(잠금 web/v2CoupleFace.test.js FA1~FA4).
          ★★고른 면 칩은 **머리 오른쪽**에 선다(컴프 7e ④ 「걸음 화면에서는 오른쪽에 고른 렌즈 칩」) — 앞 판은 걸음 카드 안에서
          가로 막대로 늘었다(C2). 「오늘 고정」 글자는 **지웠다**(`0311 §3` 새 2 — 「그날 고정」은 겪는 규칙이지 말할 글자가 아니다). */
       const draw = (face) => {
         picker.hidden = true;
         steps.textContent = '';
         setHeadChip(face);
+        const paired = judgePair(me, { birth: targetBirth }, when, null,
+          { tarot: { spread: drawn.picks.spread, picks: drawn.picks.cards, face } });
+        /* ★A(나)의 오늘 favor — 배지의 출처다(09장 §2 48행). ⛔상대()의 날이 아니다. */
+        const myBand = paired.a.today.favor ? paired.a.today.favor.band : null;
         /* ★★빠진 걸음이 있으면 까닭을 **한 번** 말한다(판정 0328 §4-1 · 03장 §4 「말한다 · 채우지 않는다」) —
            머리 아래 첫 걸음 위 한 줄. 설 걸음이 0 이어도 이 줄 + 머리 뒤로 가기가 남는다(막다른 길 0). */
         const nullNote = coupleNullNote(paired);
