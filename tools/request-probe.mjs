@@ -72,6 +72,17 @@ export const INCOMING_SOURCES = Object.freeze({
   'RC18-F': Object.freeze({ files: Object.freeze(filesOfReq('RC18-F')), copy: copyFileOf('RC18-F') }),
   'RC19-G': Object.freeze({ files: Object.freeze(filesOfReq('RC19-G')), copy: copyFileOf('RC19-G') }),
   'RC20-H': Object.freeze({ files: Object.freeze(filesOfReq('RC20-H')), copy: copyFileOf('RC20-H') }),
+  'RC21-I': Object.freeze({ files: Object.freeze(filesOfReq('RC21-I')), copy: copyFileOf('RC21-I') }),
+});
+
+/** RC21-I 공통 머리 — 발신 = director MCP 직접 쓰기(r1 반려 1 → r2) · 감독 수락 `0332 §9`·`§10` · 가져오기 `§10-2 D1`. */
+const RC21I_META = Object.freeze({
+  asOf: '2026-10-01', sent: '2026-10-01', repliedAt: '2026-10-01',
+  atRegistration: 0,
+  atRegistrationOf: '원천 부재 기준(RC16-D~RC20-H 와 같은 자) — 가져오기 커밋의 부모에는 `_comp-import/incoming/` 에 RC21-I 가 없다 → 0. '
+    + '★가져오기와 등재가 **한 커밋**이다(`0332 §10-2 D1`)',
+  kind: '요청',
+  kindWhy: '브리프 `_workspace/design/RC21-I/brief.md` §1~§5 — 걸음 레일·라벨·드러내기·태어난 시·입력 글자 크기 **시안 요청**(0332 §2-1·§3 B1) · 수락 = `0332 §9`(r1 반려 1) · `0332 §10`(r2)',
 });
 
 /** RC20-H 공통 머리 — 발신 = designer MCP 직접 쓰기(r1 반려 → r2) · 감독 수락 `0328 §15` · 한 날. */
@@ -405,6 +416,20 @@ export const REQUESTS = [
   { id: 'RC20-H-title', what: '12b 궁합 면 머리 「궁합」', needle: '>궁합</span>', expect: 'present', source: 'RC20-H', anchor: 'id="12b"',
     presentWhy: '면 머리 = ‹ · 궁합 · 관계 칩 셋(「오늘 고정」 없음 · r1 반려 ②) — 머리 노드 통째라 판 제목 「궁합 면 ·」 는 안 센다',
     ...RC20H_META },
+  /* ══ RC21-I — 걸음 레일 16 · 걸음 ① 끌림 · 드러내기 세 상태 · 태어난 시(선택) · 입력 글자 크기 (2026-10-01 · 0332 §9·§10) ══
+   * 원천 = `_comp-import/incoming/RC21-I-couple.dc.html` 한 파일(판 6 · `source: 'RC21-I'`) + 교정 표(copy 파일 · 니들 밖).
+   * 니들 셋(`0332 §10-2 D1` 이 고른 것 · 반입 자 실측 수) = 13b 걸음 ① 「끌림」 라벨(판 구간 1) ·
+   *   13d ⓑ 「두 사람 운을 합치는 중이에요」(판 구간 2 — r2 수락 문구 · 은유 「안개가 걷히는 중」 교체) ·
+   *   13e 「태어난 시 (선택)」(판 구간 3 — 분 칸 지움 · 시 단위만). */
+  { id: 'RC21-I-attract', what: '13b 걸음 ① 굴린 뒤 라벨 「끌림」', needle: '>끌림<', expect: 'present', source: 'RC21-I', anchor: 'id="13b"',
+    presentWhy: '7e ④ 이어 판 — 주사위를 굴린 뒤에도 걸음 ① 라벨이 「끌림」 하나로 선다는 표지(09장 §2-e 라벨 줄 정정 · `0332 §2-1` ③)',
+    ...RC21I_META },
+  { id: 'RC21-I-merge', what: '13d ⓑ 드러내기 진행 글자 「두 사람 운을 합치는 중이에요」', needle: '두 사람 운을 합치는 중이에요', expect: 'present', source: 'RC21-I', anchor: 'id="13d"',
+    presentWhy: '은유(Kenny 09-23 금지) 「안개가 걷히는 중」을 대신한 감독 글자(`0332 §2-1` ④) — r2 수락',
+    ...RC21I_META },
+  { id: 'RC21-I-hour', what: '13e 태어난 시 칸 자리 글자 「(선택)」', needle: '태어난 시 <span style="color:#A6A199;">(선택)</span>', expect: 'present', source: 'RC21-I', anchor: 'id="13e"',
+    presentWhy: '생시 칸 입력 꼴 = 시 단위(0..23)만 · 분 칸 지움(`0332 §2-2` B9) — 라벨 바로 뒤 자리 글자 노드까지 통째로 잰다',
+    ...RC21I_META },
 ];
 
 /* ══ 발신 전 등재 (2026-08-19 신설 · 지시 0050 조건 4ⓑ) ═════════════════════

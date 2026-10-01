@@ -115,10 +115,11 @@ test('CB4 ★09장 슬롯만 센다 — 걸음 슬롯 = 09장 §2 제목의 수 
     + ` · 읽은 파일 ${1 + known.length}(정본 1 · incoming ${known.length}) · incoming 판 ${nBoards}`);
 
   /* ★★좁힘을 **문장과 수로** 잠근다 — 라우트 축(`BOARD_ROUTE` · 폰 · 옛 셀 통)은 정본 파일 판만 본다(2 단계 = `OPEN-1`).
-   *   16 은 손 수가 아니라 등재표 합이다 — 그래도 **절대수로 한 번 더** 든다: incoming 이 새로 오면 이 줄이 울어서
-   *   「안 보는 판이 늘었다」를 사람이 보고 고친다(조용히 넓어지는 좁힘을 막는다). */
+   *   22 는 손 수가 아니라 등재표 합이다 — 그래도 **절대수로 한 번 더** 든다: incoming 이 새로 오면 이 줄이 울어서
+   *   「안 보는 판이 늘었다」를 사람이 보고 고친다(조용히 넓어지는 좁힘을 막는다).
+   *   ★2026-10-01(`0332 §10-2 D1`) — RC21-I 여섯 판(13a~13f) 도착으로 16 → 22. */
   assert.equal(M.routeAxis.line, `라우트 축 = 정본 파일 판 ${M.boards.length} · incoming 판 ${nBoards} 안 봄`);
-  assert.equal(M.routeAxis.incomingUnseen, 16, '★라우트 축이 안 보는 incoming 판이 16 이 아니다 — 새 incoming 이 왔거나 좁힘 문장이 틀렸다');
+  assert.equal(M.routeAxis.incomingUnseen, 22, '★라우트 축이 안 보는 incoming 판이 22 가 아니다 — 새 incoming 이 왔거나 좁힘 문장이 틀렸다');
   t.diagnostic(M.seatLine);
   t.diagnostic(M.routeAxis.line);
 });

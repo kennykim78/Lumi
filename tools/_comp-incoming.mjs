@@ -88,6 +88,37 @@ export const INCOMING_KNOWN = Object.freeze([
    *   (`{coupleNull}` · 머리 = ‹ · 궁합 · 관계 칩 · `{precisionNote}` 캡션 한 줄). 절대수 = designer r2 `audit.raw.txt`. */
   Object.freeze({ file: 'RC20-H-couple.dc.html', req: 'RC20-H', role: 'boards', canon: 'live-Lumi-v2.dc.html',
     boards: Object.freeze(['12a', '12b']) }),
+  /* ★RC21-I(2026-10-01 · director MCP 직접 쓰기 r1 반려 1 → r2 수락 · `0332 §9`·`§10` · 가져오기 `§10-2 D1`) — **판 여섯**
+   *   (13a = 12a ② 이어 판(레일↔질문 간격 16 하나) · 13b = 7e ④ 이어 판(걸음 ① 굴린 뒤 · 주사위 눈 다섯 · 라벨 「끌림」)
+   *   · 13c = 12a ③ 정방향 이어 판(두 짝 새 라벨 — 걸음 이름 + 「풀이」) · 13d = 4e 이어 판(드러내기 세 상태 · r2 에서
+   *   `{story}` 를 `{understand}` 뒤로 · 배지 줄 = 8f 라벨 「나의 오늘」 그대로) · 13e = 7e ① 이어 판(태어난 시 = 시
+   *   단위 0..23 · 분 칸 지움 · 「몰라요」 1급 · 성별 칸 K-011 답 전 그대로) · 13f = 7j 이어 표(입력 글자 크기 토큰))
+   *   + **copy 파일**(교정 표 20 행 · 라벨 다섯 = 09장 §2-e 라벨 줄 정정 · `data-new` 는 글자만(C1 해석 행 = 빈 칸 ·
+   *   7e 행 = 「시」) · 설명은 `title` 속성 + 표 아래 `data-role="note"` 1(슬롯 축 자(CB4)는 `role:'boards'` 만 읽어
+   *   이 note 와 copy 파일 전체가 그 축 밖이다 — 사본 0 · 별도 단언 불요). 절대수 = 디자이너 `check-r2.json`
+   *   r2 값(couple sha256 `46bc60ae…` · copy sha256 `8356c932…` · copy dataNewCount 20). */
+  Object.freeze({ file: 'RC21-I-couple.dc.html', req: 'RC21-I', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['13a', '13b', '13c', '13d', '13e', '13f']) }),
+  /* ★교정 표 10 고유 줄(20 행 · 짝마다 구 · 신) — 대상 판: C1~C4·5b·4e(②③)·7e(①)는 **정본**에 있다 ·
+   *   12a·12b 는 정본에 없다 — `incoming/RC20-H-couple.dc.html` 에 있다(0328 §15-1 1). */
+  Object.freeze({ file: 'RC21-I-copy.dc.html', req: 'RC21-I', role: 'copy', canon: 'live-Lumi-v2.dc.html',
+    copyRows: 20,
+    rowTargets: Object.freeze({
+      'C1': Object.freeze({ target: 'live-Lumi-v2.dc.html', idShape: 'span',
+        idShapeWhy: '`<span id="C1">` turn-2 스펙 배지 — v2 `<div id>` 판이 아니다(판으로 못 찾는다). 같은 라벨은 5b·4e 줄이 실제 판에서 잰다' }),
+      'C2': Object.freeze({ target: 'live-Lumi-v2.dc.html', idShape: 'span',
+        idShapeWhy: '위 C1 과 같다 — `<span id="C2">` turn-2 스펙 배지. 같은 라벨은 5b 줄이 잰다' }),
+      'C3': Object.freeze({ target: 'live-Lumi-v2.dc.html', idShape: 'span',
+        idShapeWhy: '위 C1 과 같다 — `<span id="C3">` turn-2 스펙 배지. 같은 라벨은 5b 줄이 잰다' }),
+      'C4': Object.freeze({ target: 'live-Lumi-v2.dc.html', idShape: 'span',
+        idShapeWhy: '위 C1 과 같다 — `<span id="C4">` turn-2 스펙 배지. 같은 라벨은 4e ③·12a 줄이 잰다' }),
+      '5b': Object.freeze({ target: 'live-Lumi-v2.dc.html' }),
+      '4e ②': Object.freeze({ target: 'live-Lumi-v2.dc.html' }),
+      '4e ③': Object.freeze({ target: 'live-Lumi-v2.dc.html' }),
+      '12a': Object.freeze({ target: 'incoming/RC20-H-couple.dc.html' }),
+      '12b': Object.freeze({ target: 'incoming/RC20-H-couple.dc.html' }),
+      '7e ① 태어난 시 칸': Object.freeze({ target: 'live-Lumi-v2.dc.html' }),
+    }) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);
@@ -358,6 +389,18 @@ export function rowTargetStatus(root = ROOT, known = INCOMING_KNOWN) {
     for (const a of declared) if (!arts.includes(a)) throw new Error('rowTargetStatus: 등재한 줄 「' + a + '」 가 `' + k.file + '` 표에 없다');
     for (const r of table) {
       const t = k.rowTargets[r.art];
+      /* ★★**옛 스펙 섹션의 `<span id>` 배지는 이 자의 범위 밖이다**(2026-10-01 · `0332 §10-2` D1 · RC21-I `C1`~`C4`).
+       *   `boardTextNodes` 는 `<div id="…">` 꼴 v2 판만 찾는다 — "turn-2" 데모 섹션의 `<span id="C1">`(궁합 걸음 스펙
+       *   설명 배지)은 `ROW_BOARD_RE`(`\d+[a-z]…`)에도 안 걸리고 `<div id>` 도 아니라서 **판으로 못 찾는다**.
+       *   같은 라벨 변경은 실제 v2 판(5b·4e ②·4e ③·12a·12b)에 **따로** 등재돼 있어 거기서 정밀하게 잡힌다 —
+       *   이 줄은 **추측으로 판을 짓지 않고** `idShape:'span'` 로 범위 밖임을 선언한다(상태 = 대조 불가 ·
+       *   옛 전역 자 `exceptionStatus` 가 이 줄을 이미 「구 유지」로 잡는다 · `comp-reimport --incoming` 출력 참조). */
+      if (t.idShape === 'span') {
+        rows.push({ req: k.req, art: r.art, board: null, target: t.target, attr: null, absentWhy: null,
+          oldText: null, newText: null, state: '대조 불가', via: null, parts: null, hitsOld: null, hitsNew: null,
+          idShapeNote: t.idShapeWhy || null });
+        continue;
+      }
       const m = ROW_BOARD_RE.exec(r.art);
       if (!m) throw new Error('rowTargetStatus: 줄 「' + r.art + '」 앞머리가 판 id 가 아니다 — 판을 모른다');
       const board = m[1];
