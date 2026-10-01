@@ -53,6 +53,7 @@ import { stripStrings } from "../../../tools/strip-strings.mjs";
 import { strictKeys } from "../../../tools/_strict-keys.mjs";
 import { audit as silentReadAudit, FAKE_INTERP_KNOWN } from "../../../tools/silent-read.mjs";
 import { skipVerdict } from "../../../tools/qa-skip-verdict.mjs";
+import { isTimeoutError, testsTimeoutMs, testsVerdict } from "../../../tools/qa-tests-verdict.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const FAST = process.argv.includes("--fast");
@@ -60,11 +61,17 @@ const JSON_OUT = process.argv.includes("--json");
 
 const results = [];
 const add = (status, name, detail, log) => results.push({ status, name, detail, log });
+/* ★0332 qa-b4b5 — 타임아웃을 실패와 가른다(`timedOut` · 판정 = tools/qa-tests-verdict.mjs `isTimeoutError`).
+ *   옛 판은 둘 다 `ok:false` 라 상한 초과가 「failed — 개수 미추출」로 읽혔다. `durationMs` 는 매 실행 찍는다. */
 function run(cmd, cwd = ROOT, timeout = 240000) {
+  const t0 = Date.now();
   try {
     const out = execSync(cmd, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout });
-    return { ok: true, out };
-  } catch (e) { return { ok: false, out: `${e.stdout || ""}${e.stderr || ""}` }; }
+    return { ok: true, out, timedOut: false, durationMs: Date.now() - t0 };
+  } catch (e) {
+    const durationMs = Date.now() - t0;
+    return { ok: false, out: `${e.stdout || ""}${e.stderr || ""}`, timedOut: isTimeoutError(e, { durationMs, timeoutMs: timeout }), durationMs };
+  }
 }
 const tail = (s, n = 15) => s.trim().split(/\r?\n/).slice(-n).join("\n");
 const norm = (p) => p.replace(/\\/g, "/");
@@ -149,7 +156,11 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
      *   **테스트 축이 「개수 미추출」로 빨개졌다**(통과했는데 시간 때문에). ⚠️ 상한을 늘리는 것은
      *   느림을 가리는 흔한 수라서 근거를 적는다 — **멈춤은 여전히 잡힌다**(600s 를 넘기면 같은 자리에서
      *   빨개지고, 그 문구가 「실패」와 「개수 미추출」을 갈라 말한다). 수가 늘면 다시 잰다. */
-    const r = run("npm test --silent", ROOT, 600000);
+    /* ★2026-10-01(0332 qa-b4b5) — 600s → **1200s · `LUMI_QA_TEST_TIMEOUT_MS` 로 조정**. 같은 수(≈테스트 수 고정)가
+     *   기계 부하에 따라 263s~787s 로 흔들려 600s 상한이 거짓 FAIL 을 냈다. 넘기면 여전히 FAIL 이지만 라벨은
+     *   「TIMEOUT Ns (판정 불가)」 — 「개수 미추출」·「실패」와 갈린다. 매 실행 `duration_ms` 를 detail 에 찍는다. */
+    const timeoutMs = testsTimeoutMs(process.env);
+    const r = run("npm test --silent", ROOT, timeoutMs);
     /* ★ 대상 N 을 찍는다(2026-08-10) — 그전엔 `passed` 한 낱말뿐이라 **0개를 돌고 exit 0** 인 상태와
      *   776개가 통과한 상태가 **출력에서 같아 보였다.** 검사의 관측 대상이 판정(exit code)뿐이고
      *   모집단은 안 봤다는 뜻이다.
@@ -157,18 +168,10 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
      *     빠지면 N 이 조용히 줄 뿐 여기서는 실패로 보이지 않는다 · N 의 추이로만 드러난다).
      *   리포터별 요약 접두가 다르다 — spec `ℹ tests N` · tap `# tests N` → 둘 다 받는다.
      *   못 뽑으면 **침묵하지 않고** 못 뽑았다고 적는다(형식이 바뀐 것도 신호다). */
-    const num = (k) => { const m = r.out.match(new RegExp(`^[\\u2139#]\\s+${k}\\s+(\\d+)\\s*$`, "m")); return m ? +m[1] : null; };
-    const n = num("tests"), pass = num("pass"), fail = num("fail"), skip = num("skipped"), todo = num("todo");
-    const counted = n !== null && pass !== null && fail !== null;
-    const detail = counted
-      ? `${pass}/${n} pass · fail ${fail} · skip ${skip ?? "?"} · todo ${todo ?? "?"}`
-      : `${r.ok ? "passed" : "failed"} — ★개수 미추출: 요약 줄(\`ℹ|# tests N\`)이 stdout 에 없다`
-        + "(리포터 형식 변경 또는 러너가 요약 없이 종료 — 판정은 종료 코드로만 냈다)";
-    // 0개를 돌고 통과한 것은 통과가 아니다 — 모집단이 비면 판정이 아무것도 보장하지 않는다.
-    const empty = counted && n === 0;
-    add(r.ok && !empty ? "PASS" : "FAIL", "tests",
-      empty ? `${detail} — ★0개 실행: 통과가 아니라 **검사 안 함**이다` : detail,
-      r.ok ? "" : tail(r.out));
+    //   판정(개수 추출 · 0개 · TIMEOUT · duration_ms)은 tools/qa-tests-verdict.mjs(순수 · qa-tests-verdict.test.mjs 가 든다).
+    const tv = testsVerdict({ ok: r.ok, timedOut: r.timedOut, out: r.out, durationMs: r.durationMs, timeoutMs });
+    const { counted, skip } = tv;
+    add(tv.status, "tests", tv.detail, r.ok ? "" : tail(r.out));
     /* ★qa ⑥(`0329 §3` B3) — skip > 0 이면 **WARN 한 줄**(개수 · 사유 첫 줄). node:test spec
      *   리포터가 건너뛴 시험을 `﹣ <이름> (…ms) # <사유>` 로 찍는다(U+FE63 머리 · `execSync`
      *   파이프로 캡처해도 이 파일에서 쓰는 포맷 — 실측). 사유가 여러 줄이면 **첫 줄만**(둘째
