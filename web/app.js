@@ -6640,7 +6640,12 @@ function renderPersonDetail(id) {
           }
         },
         onOpenReport: () => {
-          if (reportSlot.hidden) {
+          // ★0329 §2-8 — `reportCta` 의 박스 안 「← 다시 보기」는 **박스 자신**(`box.hidden`)만 닫는다
+          //   (`reportCta` 는 `hooks.onPreviewBack` 없이 호출돼 바깥 `reportSlot` 을 모른다).
+          //   그래서 가드가 `reportSlot.hidden` 만 보면 그 뒤로는 늘 "이미 열려 있다"로 읽혀 다시 안 열렸다.
+          //   박스 자체의 숨김도 같이 봐야 재열람이 된다.
+          const builtBox = reportSlot.dataset.built ? reportSlot.firstElementChild : null;
+          if (reportSlot.hidden || (builtBox && builtBox.hidden)) {
             if (!reportSlot.dataset.built) {
               const tp = personFromRaw(fresh);
               const ctxDate = todayStr();
@@ -6649,8 +6654,9 @@ function renderPersonDetail(id) {
               reportSlot.dataset.built = '1';
             }
             reportSlot.hidden = false;
-            // ★0326 §3-① 표시 신호 — 누르는 순간 펼쳐 보인다(핀은 한 번 · 재펼침은 no-op).
             const box = reportSlot.firstElementChild;
+            if (box) box.hidden = false;
+            // ★0326 §3-① 표시 신호 — 누르는 순간 펼쳐 보인다(핀은 한 번 · 재펼침은 no-op).
             if (box && typeof box.__reportShown === 'function') box.__reportShown();
             reportSlot.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
