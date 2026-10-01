@@ -47,19 +47,10 @@ case "$hdr" in
   *)  fail "CORS ACAO 없음 — 브라우저에서 **전 api 가 차단**된다(서버 config 의 cors_allowed_origins 확인)" ;;
 esac
 
-# 4) ★안내(판정 아님) — 정본이 배포됐나 = **임시 CORS 파일을 지울 때가 됐나**(0152 조건 2ⓑ).
-#    ⚠️★**이 줄은 FAIL 을 만들지 않는다** — 두 상태 다 정상이다(정본 전엔 임시가 CORS 를 든다).
-#    ⚠️★**임시 파일의 존재는 여기서 원리적으로 못 본다**: `.htaccess` 가 `config.local.php` 라는
-#      **이름**을 막아 **부재에도 403** 이다(실측 2026-09-02 — 서버에 없는 `config.local.example.php`
-#      도 403). ⇒ 이 줄이 보는 것은 **방아쇠(정본 도착)**이고, **치웠는지는 `npm run deploy` 의
-#      사후 점검(SSH)만 본다.** 보는 것과 못 보는 것을 같이 적는다.
-canon=$(curl -s -o /dev/null -w '%{http_code}' "$API/config_path.php" || echo 000)
-if [ "$canon" != "404" ] && [ "$canon" != "000" ]; then
-  echo "  ⚠ 정본(api/config_path.php)이 서버에 있다 → 임시 CORS 파일을 지울 때다:"
-  echo "      ssh … 'mv ~/www/lumi/api/config.local.php ~/lumi_config/tmp-<날짜>.php'  (그 뒤 이 스모크 3줄 재확인)"
-else
-  echo "  · 정본 미배포(config_path.php → $canon) — 임시 CORS 파일이 헤더를 들고 있다(정상)"
-fi
+# ★(2026-10-01 지웠다 · `0332 §3` B5 · OPEN-1 §6-b2) 여기 있던 4번째 줄 — 「정본이 배포됐나 = 임시
+#   CORS 파일을 지울 때가 됐나」 안내 — 는 그 mv 가 K-006 으로 이미 끝나서(`api/config_path.php`
+#   가 이제 상시 배포돼 있다) 조건이 **영구히 참**이 돼 「지울 때다」를 매번 무조건 찍고 있었다
+#   (`KENNY.md` K-006 실측 · 10-01 확인). 할 일이 끝난 안내라 지웠다 — 스모크는 이제 3 줄.
 
 [ "$FAIL" = "0" ] && echo "✓ smoke OK ($BASE)" || echo "✗ smoke FAILED ($BASE)"
 exit "$FAIL"
