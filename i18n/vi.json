@@ -160,6 +160,8 @@
     "namePlaceholder": "[VI-TODO] Người ấy",
     "nameHelp": "[VI-TODO] Tối đa 6 ký tự",
     "storageNote": "[VI-TODO] Thông tin chỉ lưu trên máy này",
+    "hourPlaceholder": "[VI-TODO] Giờ",
+    "hourValue": "[VI-TODO] {h} giờ",
     "faceFriend": "[VI-TODO] Bạn bè",
     "faceLover": "[VI-TODO] Người yêu",
     "faceWork": "[VI-TODO] Công việc",

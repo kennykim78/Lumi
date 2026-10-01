@@ -37,6 +37,8 @@ import { stampOf } from '../selfStamp.js';
 import { digitsToISO } from '../ui/birthField.js';
 /* ★부르는 이름 — **기기 안에만** · ⛔계산 인자로 안 간다(03장 한 줄 · `web/callName.js` 머리). */
 import { saveCallName, callNameOf } from '../callName.js';
+/* ★상대의 태어난 시 — **기기 안에만** · 시 단위 0..23 · 계산 자리는 judgePair 의 상대 hour 하나(0332 §9-1 D5 · 13e). */
+import { savePartnerHour, normalizeHour, HOURS } from '../partnerHour.js';
 import { POSITION_KEYS, cardNameKey, PRECISION_BIRTHTIME } from '../v2StepKeys.js';
 import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm, backButton, ensureV2Styles, stepBar } from './v2-skeleton-bits.js';
 /* ★뒤로 가는 손이 상대 칸에서 돌아갈 문의 주소 — 문이 든다(보드와 같다). */
@@ -335,6 +337,12 @@ export function renderV2CoupleSteps(person, when) {
       me: t('me'),
       them: saveCallName(targetBirth, rawName) || t('v2steps.namePlaceholder'),
     };
+    /* ★★**상대의 태어난 시**(0332 §9-1 D5 · 13e · K-002) — 엔진에 가는 값은 0..23 또는 **없음** 둘뿐.
+       없음(빈 칸 · 몰라요) = 상대 객체에 hour 열쇠 자체가 없다 ⇒ 이 칸이 오기 전과 **같은 입력**(바이트 동일).
+       ⛔시드 자리(pairDeckId · pickTwo · setPicksOnce · stampOf · 부르는 이름 키)에는 **안 간다** — 그 자리들은 생일만 받는다.
+       잠금 web/v2CoupleHour.test.js. */
+    const targetHour = savePartnerHour(targetBirth, hour.value());
+    const them = targetHour == null ? { birth: targetBirth } : { birth: targetBirth, hour: targetHour };
     Promise.all([loadV2Pack(PACK), loadV2Pack('tarot')]).then(([pack, tarotPack]) => {
       if (!pack || !tarotPack) { steps.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
       /* ★★**결과 걸음에서는 입력 칸을 숨긴다**(2026-09-28 · `0311 §3` 새 1 · 보드 `24ea57f` 꼴) —
@@ -366,7 +374,7 @@ export function renderV2CoupleSteps(person, when) {
         steps.textContent = '';
         setRail(0, 0);
         setHeadChip(face);
-        const paired = judgePair(me, { birth: targetBirth }, when, null,
+        const paired = judgePair(me, them, when, null,
           { tarot: { spread: drawn.picks.spread, picks: drawn.picks.cards, face } });
         /* ★A(나)의 오늘 favor — 배지의 출처다(09장 §2 48행). ⛔상대()의 날이 아니다. */
         const myBand = paired.a.today.favor ? paired.a.today.favor.band : null;
@@ -413,6 +421,12 @@ export function renderV2CoupleSteps(person, when) {
      **빈 상자**였다. 글자는 i18n 의 생년월일 꼴 키(온보딩과 같은 키 · 새 글자 0) · 색은 옷(v2-couple.css 의 placeholder 토큰).
      ⛔공용 targetForm 은 안 바꾼다(상대 보기 면의 같은 칸은 이 회차 밖). 잠금: web/v2CouplePartnerCell.test.js C1·C2. */
   form.querySelector('.v2-skeleton__target-input').placeholder = t('birth.hintFormat');
+  /* ★★태어난 시 칸(0332 §9-1 D5 · 컴프 13e) — 부르는 이름 아래 · 저장 안내 위(13e 순서). 공용 targetForm 은 안 바꾼다
+     (그 사람 보기 면에는 이 칸이 없다). ⛔성별 칸 0(K-011 · 2026-10-01 Kenny 결정 ① 뺀다). */
+  const hour = hourCell('v2c-target');
+  const storageNote = form.querySelector('.v2-skeleton__storage-note');
+  if (!storageNote) throw new Error('v2-couple-steps: storage note missing — the hour row has no place (13e order)');
+  form.insertBefore(hour.el, storageNote);
   body.appendChild(form);
 
   /** 머리 오른쪽의 고른 면 칩 — 고르지 않은 길이면 칩 0. */
@@ -443,6 +457,76 @@ export function renderV2CoupleSteps(person, when) {
   body.appendChild(steps);
 
   return root;
+}
+
+/** ★태어난 시 칸의 상태 속성 — 옷(v2-couple.css)과 시험이 이 이름으로 읽는다. 값 = empty · set · unknown. */
+export const HOUR_STATE_ATTR = 'data-hour-state';
+
+/**
+ * ★★상대의 태어난 시 칸(0332 §9-1 D5 · 컴프 RC21-I 13e ⓞⓐⓑ).
+ *   · 한 줄 = 왼쪽 「몰라요」 단추 + 오른쪽 시 고르기(기기 기본 고르기 · 0시 ~ 23시 스물넷 · 24시 꼴 한 가지).
+ *   · ⛔분 칸 0(엔진은 시만 쓴다 · 쓰지 않는 제3자 정보는 받지 않는다 · 14장).
+ *   · 「몰라요」는 1급 — 누르면 고른 시를 **지우고** 시 칸이 점선 빈 칸으로 물러난다(ⓑ) · 시 칸을 다시 누르면 풀린다.
+ *   · 값 = 0..23 또는 null(빈 칸 · 몰라요) — 둘 다 null 이라 엔진 입력이 같다(03장: 「모름」 = null).
+ * 글자: 라벨 birth.hourLabel · 단추 onboarding.hourUnknownValue · 자리 글자 v2steps.hourPlaceholder · 보기 v2steps.hourValue.
+ * @param {string} inputId 상대 칸 id(고르기 칸 id = 그 뒤에 -hour)
+ * @returns {{el:HTMLElement, value:()=>number|null}}
+ */
+export function hourCell(inputId) {
+  const row = document.createElement('div');
+  row.className = 'v2-couple__hour';
+  row.setAttribute('data-role', 'hourRow');
+  const label = t('birth.hourLabel');
+  row.appendChild(line('t-caption v2-couple__hour-label', label));
+
+  const strip = document.createElement('div');
+  strip.className = 'v2-couple__hour-line';
+  const unknown = document.createElement('button');
+  unknown.type = 'button';
+  unknown.className = 'v2-couple__hour-unknown';
+  unknown.textContent = t('onboarding.hourUnknownValue');
+  strip.appendChild(unknown);
+
+  const pick = document.createElement('div');
+  pick.className = 'v2-couple__hour-pick';
+  const select = document.createElement('select');
+  select.id = `${inputId}-hour`;
+  select.className = 'v2-couple__hour-select';
+  select.setAttribute('aria-label', label);
+  const none = document.createElement('option');
+  none.value = '';
+  none.textContent = t('v2steps.hourPlaceholder');
+  select.appendChild(none);
+  const fmt = t('v2steps.hourValue');
+  for (let h = 0; h < HOURS; h += 1) {
+    const o = document.createElement('option');
+    o.value = String(h);
+    o.textContent = fmt.replace('{h}', String(h));
+    select.appendChild(o);
+  }
+  pick.appendChild(select);
+  strip.appendChild(pick);
+  row.appendChild(strip);
+
+  const setState = (s) => {
+    row.setAttribute(HOUR_STATE_ATTR, s);
+    unknown.setAttribute('aria-pressed', s === 'unknown' ? 'true' : 'false');
+  };
+  setState('empty');
+  unknown.addEventListener('click', () => {
+    select.value = '';                                   // ★몰라요 = 고른 시를 지운다(값이 남지 않는다)
+    setState('unknown');
+  });
+  /* 시 칸을 다시 누르면 몰라요가 풀린다(13e 둘째 주석) — 누르기 · 키보드 둘 다. */
+  select.addEventListener('focus', () => {
+    if (row.getAttribute(HOUR_STATE_ATTR) === 'unknown') setState('empty');
+  });
+  select.addEventListener('change', () => setState(select.value === '' ? 'empty' : 'set'));
+
+  return {
+    el: row,
+    value: () => (row.getAttribute(HOUR_STATE_ATTR) === 'set' ? normalizeHour(select.value) : null),
+  };
 }
 
 /**

@@ -75,6 +75,80 @@
   color: var(--v2-ink-placeholder);
   opacity: 1;
 }
+/* ★★상대의 태어난 시 칸(`0332 §9-1` D5 · 컴프 RC21-I `13e` ⓞⓐⓑ) — 한 줄 = 왼쪽 「몰라요」 + 오른쪽 시 고르기 · 분 칸 0.
+   ⓞ 고르기 전 = 흰 칸 · 자리 글자 색 / ⓐ 시를 고른 판 = 1.5 로즈 테두리 · 세모 로즈 / ⓑ 몰라요 = 단추 로즈 칠 · 시 칸 점선 빈 칸.
+   글자 크기: 라벨 = 이름 칸 라벨과 같은 13(`--v2-text-body-s-size` · v2-today.css 의 같은 빌림) · 고르기 = 표 `text-input`
+   (16 · `13f` 「쓰는 자리」에 이 칸이 있다 · iPhone 확대 막이) · ⚠️「몰라요」 15 는 이름 있는 자리 토큰이 없어
+   **크기만 빌렸다**(`--v2-text-final-size` = 15 · 역할 주석은 결론 문장 — 감독 확인 대기 · 보고). 잠금 web/v2CoupleHour.test.js. */
+.v2-steps--couple .v2-couple__hour { display: flex; flex-direction: column; gap: var(--v2-gap-9); }
+.v2-steps--couple .v2-couple__hour-label {
+  margin: 0;
+  font-size: var(--v2-text-body-s-size);
+  color: var(--v2-ink-secondary);
+}
+.v2-steps--couple .v2-couple__hour-line { display: flex; gap: var(--v2-gap-8); }
+.v2-steps--couple .v2-couple__hour-unknown {
+  flex: none;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 16px;
+  border-radius: var(--v2-radius-bar);
+  border: 1px solid var(--v2-line-subtle);
+  background: var(--v2-surface-card);
+  color: var(--v2-ink-secondary);
+  font: inherit;
+  font-size: var(--v2-text-final-size);
+  cursor: pointer;
+}
+.v2-steps--couple .v2-couple__hour[data-hour-state="unknown"] .v2-couple__hour-unknown {
+  border: 1.5px solid var(--v2-compat-accent);
+  background: var(--v2-compat-accent);
+  color: var(--v2-ink-on-accent);
+  font-weight: var(--v2-weight-600);
+}
+.v2-steps--couple .v2-couple__hour-pick { flex: 1; position: relative; display: flex; }
+.v2-steps--couple .v2-couple__hour-select {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 16px 38px 16px 18px;
+  border: 1px solid var(--v2-line-subtle);
+  border-radius: var(--v2-radius-bar);
+  background: var(--v2-surface-card);
+  color: var(--v2-ink-placeholder);
+  font: inherit;                                         /* 이름 칸(v2-today.css)과 같은 상속 — 줄높이까지 같아야 칸 높이가 같다 */
+  font-size: var(--v2-text-input-size);
+  font-weight: var(--v2-text-input-weight);
+  cursor: pointer;
+}
+.v2-steps--couple .v2-couple__hour-select option { color: var(--v2-ink-primary); }
+.v2-steps--couple .v2-couple__hour-pick::after {
+  content: '';
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  margin-top: -3px;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--v2-ink-muted);
+  pointer-events: none;
+}
+.v2-steps--couple .v2-couple__hour[data-hour-state="set"] .v2-couple__hour-select {
+  border: 1.5px solid var(--v2-compat-accent);
+  color: var(--v2-ink-primary);
+}
+.v2-steps--couple .v2-couple__hour[data-hour-state="set"] .v2-couple__hour-pick::after { border-top-color: var(--v2-compat-accent); }
+.v2-steps--couple .v2-couple__hour[data-hour-state="unknown"] .v2-couple__hour-select {
+  border: 1px dashed var(--v2-line-default);
+  background: var(--v2-surface-sunken);
+  color: var(--v2-ink-faint);
+}
+.v2-steps--couple .v2-couple__hour[data-hour-state="unknown"] .v2-couple__hour-pick::after { border-top-color: var(--v2-ink-faint); }
 .v2-steps--couple .v2-step--4 { border-color: var(--v2-compat-accent); }
 .v2-steps--couple .v2-step__bar > span[data-filled="1"] { background: var(--v2-compat-accent); }
 /* ★걸음 레일 자리(0332 §3 B2 · 컴프 7e ④ · RC21-I 13a) — 머리 **위** · 레일 → 머리 사이 = 7i space-screen 세로 사이(16).

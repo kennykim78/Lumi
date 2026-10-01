@@ -160,6 +160,8 @@
     "namePlaceholder": "상대",
     "nameHelp": "6자까지",
     "storageNote": "입력한 정보는 이 기기에만 저장돼요",
+    "hourPlaceholder": "시",
+    "hourValue": "{h}시",
     "faceFriend": "친구",
     "faceLover": "연인",
     "faceWork": "일",
