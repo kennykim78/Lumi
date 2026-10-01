@@ -7,12 +7,16 @@
  *   C3 생년월일 자리표시의 크기·굵기·자간 = 컴프(대조군 — 칸 옷은 앞 회차에 이미 섰다 · 자리표시가 그 옷을 탄다).
  *   C4 부르는 이름 칸의 자리표시 글자 = 컴프(대조군 · 이미 섰다).
  *   C0 글꼴 — `web/v2FontProbe.js` 로 적재 대기 + 그려진 글꼴(CDP) 확인 뒤에 잰다.
+ *   G1(`0332 §2-10`) 「그 사람 보기」(curious) 부르는 이름 칸 자리표시 색도 같은 토큰(표 용도 = 입력 자리 글자 일반 ·
+ *      생년월일 칸은 이 면에 자리표시 글자 자체가 없어 색 비교 대상이 아니다 — 기록만).
+ *   G2 생년월일 자리표시 글자 출처 = `t('birth.hintFormat')` — i18n 값을 바꾼 응답을 먹여 화면이 따라가는지 본다
+ *      (하드코딩 값이면 안 따라간다 · `0332 §3 B4` M4).
  *
  * ★대조군 = **컴프를 직접 렌더해 잰 값**(`_comp-import/live-Lumi-v2.dc.html` 7e 첫 판) — ⛔값을 이 파일에 베끼지 않는다.
  *   컴프 칸은 라벨 글자(`v2steps.birthLabel`·`v2steps.nameLabel`)로 집는다 — 못 찾으면 던진다.
  * ⚠️★**이 자가 안 보는 것**: 부르는 이름 칸 글자 크기(컴프 16 · 코드 15 = `--v2-text-input-size` — 16 에 맞는 이름 있는 토큰이
- *   없어 **멈춘 값** · 보고) · 컴프의 「0/6」 셈 · 「(선택)」 색 갈림 · 태어난 시 · 성별(K-002 C 4 몫) · 상대 보기 면의 같은 칸 ·
- *   보드 면 칸 · 360 뷰포트 · vi.
+ *   없어 **멈춘 값** · 보고) · 컴프의 「0/6」 셈 · 「(선택)」 색 갈림 · 태어난 시 · 성별(K-002 C 4 몫) · 「그 사람 보기」 면의
+ *   글자·크기·자간(G1 은 색만) · 보드 면 칸 · 360 뷰포트 · vi.
  * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다. 서버는 `listen(0)` + error→reject.
  */
 import test from 'node:test';
@@ -25,6 +29,8 @@ import { dirname, join, normalize, extname } from 'node:path';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
+/** G2(`0332 §2-10`) — i18n 값을 바꿔 화면이 따라가는지 보는 사본 값(새 글자 아님 · 비교용 센티넬). */
+const G2_SENTINEL = '0332-G2-mut-sentinel';
 
 let SKIP = false;
 try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌더 검사 불가'; }
@@ -71,7 +77,7 @@ function compCellsInPage(labels) {
   return { frameWidth: frame.getBoundingClientRect().width, birth: cell(labels.birth), name: cell(labels.name) };
 }
 
-function codeCellsInPage() {
+function codeCellsInPage({ rootSelector = '.v2-steps--couple', birthId = 'v2c-target', nameId = 'v2c-target-name' } = {}) {
   const ph = (id) => {
     const el = document.getElementById(id);
     if (!el) return null;
@@ -79,14 +85,14 @@ function codeCellsInPage() {
     return { placeholder: el.placeholder, color: p.color, fontSize: p.fontSize, fontWeight: p.fontWeight, letterSpacing: p.letterSpacing,
       inputFontSize: getComputedStyle(el).fontSize };
   };
-  const root = document.querySelector('.v2-steps--couple');
+  const root = document.querySelector(rootSelector);
   const probe = document.createElement('div');
   probe.style.color = 'var(--v2-ink-placeholder)';
   root.appendChild(probe);
   const token = getComputedStyle(probe).color;
   probe.remove();
   const labels = [...root.querySelectorAll('.v2-skeleton__target-title, .v2-skeleton__target-label, .v2-skeleton__name-label')].map((e) => e.textContent);
-  return { token, birth: ph('v2c-target'), name: ph('v2c-target-name'), labels };
+  return { token, birth: ph(birthId), name: ph(nameId), labels };
 }
 
 let walked = null;
@@ -125,8 +131,27 @@ function walk() {
       const sel = '.v2-steps--couple .v2-skeleton__target-title, .v2-steps--couple .v2-skeleton__target-label, .v2-steps--couple .v2-skeleton__name-label';
       const nodes = await platformFontsFor(cdp, sel);
       const platform = platformFontProblems(code.labels, nodes, code.labels);
+
+      /* G1(`0332 §2-10`) — 「그 사람 보기」(curious) 같은 칸 색. */
+      const page2 = await ctx.newPage();
+      await page2.goto(`${base}/public/index.html#/v2/curious`, { waitUntil: 'domcontentloaded' });
+      await page2.locator('#v2cur-target').waitFor({ state: 'visible', timeout: 20000 });
+      const curious = await page2.evaluate(codeCellsInPage, { rootSelector: '.v2-steps--curious', birthId: 'v2cur-target', nameId: 'v2cur-target-name' });
+
+      /* G2 — 자리표시 글자 출처 = t('birth.hintFormat')(i18n 값을 바꾸면 화면도 따라가야 한다 · 하드코딩이면 안 따라간다). */
+      const page3 = await ctx.newPage();
+      await page3.route('**/i18n/ko.json', async (route) => {
+        const res = await route.fetch();
+        const json = await res.json();
+        json.birth = { ...json.birth, hintFormat: G2_SENTINEL };
+        await route.fulfill({ response: res, json });
+      });
+      await page3.goto(`${base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded' });
+      await page3.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
+      const mutPlaceholder = await page3.locator('#v2c-target').getAttribute('placeholder');
+
       await ctx.close();
-      return { comp, code, errors, fonts, platform };
+      return { comp, code, errors, fonts, platform, curious, mutPlaceholder };
     } finally {
       await browser.close();
       server.close();
@@ -171,4 +196,16 @@ test('C4 부르는 이름 자리표시 글자 = 컴프(대조군) · ⚠️글�
   const r = await walk();
   assert.equal(r.code.name.placeholder, r.comp.name.text);
   t.diagnostic(`부르는 이름 글자 크기 — 컴프 ${r.comp.name.fontSize} · 코드 ${r.code.name.fontSize}(이름 있는 토큰 없음 · 멈춤)`);
+});
+
+test('G1 ★★「그 사람 보기」(curious) 부르는 이름 칸 자리표시 색도 같은 토큰 `--v2-ink-placeholder`(`0332 §2-10` · `0331 §5-10`)', { skip: SKIP }, async (t) => {
+  const r = await walk();
+  assert.equal(r.curious.name.color, r.code.token, '그 사람 보기 부르는 이름 자리표시 색이 토큰과 다르다');
+  /* ★생년월일 칸은 이 면에 자리표시 글자가 아예 없다(placeholder 속성 0) — 색을 물을 대상 자체가 없다(기록만). */
+  t.diagnostic(`그 사람 보기 생년월일 칸 placeholder="${r.curious.birth.placeholder}"(비었으면 색 비교 대상 아님)`);
+});
+
+test("G2 ★★생년월일 자리표시 글자 출처 = t('birth.hintFormat')(i18n 값을 바꾸면 화면도 따라간다 — 하드코딩이면 여기서 빨개진다)", { skip: SKIP }, async () => {
+  const r = await walk();
+  assert.equal(r.mutPlaceholder, G2_SENTINEL, '자리표시가 바뀐 i18n 값을 안 따라간다 — 하드코딩 의심(`0332 §3 B4` M4)');
 });
