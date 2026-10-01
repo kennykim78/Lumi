@@ -22,7 +22,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildSeated, seatPlan, attractRows, declaredDrift, retiredRows, HAND_SEATED, DIR, newSeatRows } from './0253-pack-seat.mjs';
+import { buildSeated, seatPlan, attractRows, declaredDrift, retiredRows, HAND_SEATED, DIR, newSeatRows, splitKeyAmendAddr, retiredNames } from './0253-pack-seat.mjs';
+import { keyAmendRows } from './0295-pack-amend.mjs';
+import { CHAPTER09_BEFORE_0332 } from './0332-chapter-pin.mjs';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { duplicatePairs } from './0242-pack-patch.mjs';
 import { keysOf } from './0214-copy-budget.mjs';
 import { material } from './0234-step-material.mjs';
@@ -152,7 +156,11 @@ test('Z3 ★★항등 **392 = 392 + 0** · 걸음 예산 **206** 는 지금 장�
      또 이 수를 흔들면 그때 다시 재고, **왜**는 `R.keyAmended`/`R.keyPlaces` 원자료를 펴서 본다(여기서
      추정하지 않는다). 항등(아래)이 닫히면 둘의 **합**은 맞는 것이다. */
   assert.equal(R.same, 186, `★그 밖 바이트 동일이 186 이 아니다 — ${R.same}`);
-  assert.equal(R.keyAmended.length - R.keyPlaces, 17, `★키 표 사슬 겹침(같은 자리 두 번 이상 갈음)이 17 이 아니다 — ${R.keyAmended.length - R.keyPlaces}`);
+  /* ★★**17 → 12**(2026-10-01 · `0332 §3` B3 qa) — 17 중 5 는 **거짓 겹침**이었다: `0303` 의 「궁합 흐름 {signal}」
+     다섯 줄이 이름이 지금 장에 없는데도 옛 키(`step.signal-interp.18~22`)로 통과해 **보드 렌즈 2 {signal}** 자리를
+     먼저 덮었고, 그 자리를 진짜 줄(옛 `33~37` → 지금 `18~22`)이 다시 덮었다(최종 값이 맞은 것은 줄 차례 덕).
+     번역기가 그 다섯을 **버리고 센다**(`R.keyDropped` · Z7) ⇒ 겹침 12 · 자리(`keyPlaces`)는 그대로(같은 다섯 자리였다). */
+  assert.equal(R.keyAmended.length - R.keyPlaces, 12, `★키 표 사슬 겹침(같은 자리 두 번 이상 갈음)이 12 가 아니다 — ${R.keyAmended.length - R.keyPlaces}`);
   assert.ok(R.keyAmended.length > 0, '★키 표로 갈린 자리가 0 — 그러면 아래 항등이 옛 꼴로 돌아간 것이다');
   assert.ok(R.handAmended.length > 0, '★손 팩으로 내려간 정정이 0 — 그 통이 공허하다');
   assert.equal(R.seatedAmended, 1, `★앉은 자리 가운데 키 표가 덮은 것이 1 이 아니다 — ${R.seatedAmended}`);
@@ -252,4 +260,87 @@ test('Z6 ★결정론 + **디스크가 이 자의 산출이다**(소유권이 `0
   const extra = readdirSync(DIR).filter((p) => !R.files.some((f) => f.path === p));
   assert.deepEqual(extra.sort(), HAND_SEATED.map((h) => h.file).sort(), '★등재에도 뼈대에도 없는 파일이 디스크에 있다');
   for (const h of HAND_SEATED) assert.ok(h.why.length > 20, `★등재에 사유가 없다 — ${h.file}`);
+});
+
+/* ── 0332 §3 B3 qa — 번역기 · 보존 글자 잠금 ──────────────────────────────── */
+const ROOT = join(DIR, '..', '..', '..');
+/** 키 → 재료표 이름(공간 하나). 번역기를 안 부르고 **다시 잰다**(구현을 베끼지 않는다). */
+const nameAt = (md) => {
+  const keys = keysOf(md ? { md } : undefined).filter((k) => k.startsWith('step.'));
+  const table = material(400, md).table;
+  assert.equal(table.length, keys.length, '재료표와 키 수가 다르다');
+  return new Map(keys.map((k, i) => [k, table[i].name]));
+};
+
+test('Z7 ★★번역기는 이름이 지금 장에 없는 줄을 **버리고 센다** — 옛 키로 통과 0 · 차례를 바꿔도 같다 · 모르면 던진다(`0332 §3` B3 qa · M2g)', () => {
+  const rows = keyAmendRows().map((r) => ({ ...r, src: r.key }));
+  const retired = retiredNames(PLAN);
+  const { kept, dropped } = splitKeyAmendAddr(rows, CHAPTER09_BEFORE_0332, retired);
+  /* ★버린 줄 = 이름이 지금 장에 없고 장이 내린 갈래인 줄 — 손 목록이 아니라 **다시 잰 이름**으로 대조한다. */
+  const pre = nameAt(CHAPTER09_BEFORE_0332);
+  const cur = nameAt();
+  const curNames = new Set(cur.values());
+  const wantDropped = rows.filter((r) => pre.has(r.key) && !curNames.has(pre.get(r.key)));
+  assert.ok(wantDropped.length > 0, '★지금 장에 없는 이름의 키 표 줄이 0 — 이 시험이 공허하다(대조군 사라짐)');
+  assert.deepEqual(dropped.map((d) => d.src), wantDropped.map((r) => r.key), '★버린 줄이 다시 잰 것과 다르다');
+  for (const d of dropped) assert.ok(retired.has(d.name), `★버린 줄이 장이 내린 갈래가 아니다 — ${d.name}`);
+  assert.equal(kept.length + dropped.length, rows.length, '★들어간 줄 = 남긴 줄 + 버린 줄 이 안 닫힌다');
+  /* ★★남긴 걸음 줄은 **옛 이름 == 새 자리 이름** — 옛 키로 통과하면(앞 판) 여기서 운다. */
+  const bad = kept.filter((r) => r.src.startsWith('step.') && cur.get(r.key) !== pre.get(r.src))
+    .map((r) => `${r.order} ${r.src} 「${pre.get(r.src)}」 → ${r.key} 「${cur.get(r.key)}」`);
+  assert.deepEqual(bad, [], '★남긴 줄이 다른 이름의 자리로 갔다');
+  /* ★생성기가 같은 다섯을 버렸고 README·반환값에 센다(Z6 이 디스크 README 를 문다). */
+  assert.deepEqual(R.keyDropped.map((d) => d.key), wantDropped.map((r) => r.key));
+  /* ★M2g — 차례를 뒤집어도 남긴 줄·버린 줄의 **집합**이 같다(차례에 기대는 값이 없다). */
+  const flip = splitKeyAmendAddr([...rows].reverse(), CHAPTER09_BEFORE_0332, retired);
+  const asSet = (xs) => xs.map((x) => JSON.stringify([x.order, x.src, x.key, x.text])).sort();
+  assert.deepEqual(asSet(flip.kept), asSet(kept), '★차례를 뒤집자 남긴 줄이 달라졌다');
+  assert.deepEqual(asSet(flip.dropped), asSet(dropped), '★차례를 뒤집자 버린 줄이 달라졌다');
+  /* ★모르면 던진다 — 내린 갈래 목록이 비면(= 그 이름을 아무도 모른다) 통과시키지 않는다 · 핀에 없는 걸음 키도. */
+  assert.throws(() => splitKeyAmendAddr(rows, CHAPTER09_BEFORE_0332, new Set()), /내린 갈래에도 없다/);
+  assert.throws(() => splitKeyAmendAddr([{ key: 'step.없는-식구.1', order: 'x' }], CHAPTER09_BEFORE_0332, retired), /핀\(0332\) 공간에 없다/);
+});
+
+/**
+ * Z8 — ★★보존 글자는 **내려가기 직전 팩 글자와 바이트 같다**(`0332 §3` B3 qa · M2c — 앞 판은 아무도 안 물었다).
+ * ★대조군 = 고정 입력 `fixtures/0288-retired-at-retirement.json`(`git show <rev>:content/ko/_v2/step.json` 사본 ·
+ *   해시를 박는다) · git 이 있으면 **커밋 블롭과 다시 댄다**(없으면 그 사실을 적고 건너뛴다 — 해시가 든다).
+ * ⚠️안 보는 것: 글자가 **좋은가** · `vi` · 보존 파일의 `_` 머리 설명문.
+ */
+const RETIRED_FIXTURE = new URL('./fixtures/0288-retired-at-retirement.json', import.meta.url);
+const RETIRED_FIXTURE_SHA256 = '79de5fcaf8e0962b5ca80adde523fd4aa18b2fb9de6a012fcec70465f70b2cbc';
+const FROZEN = JSON.parse(readFileSync(RETIRED_FIXTURE, 'utf8'));
+
+test('Z8 ★고정 입력은 박은 해시 그대로 · 줄마다 내린 회차가 있다(`0253` 5 · `0288` 10 · `0332` 15)', () => {
+  assert.equal(createHash('sha256').update(readFileSync(RETIRED_FIXTURE)).digest('hex'), RETIRED_FIXTURE_SHA256, '★고정 입력이 흔들렸다');
+  assert.equal(FROZEN.행.length, PLAN.removed.length, '★고정 입력 줄 수 ≠ 걷은 갈래 수');
+  const by = FROZEN.행.reduce((m, r) => m.set(r.내린회차, (m.get(r.내린회차) || 0) + 1), new Map());
+  assert.deepEqual([...by].sort(), [['0253', 5], ['0288', 10], ['0332', 15]]);
+  assert.equal(new Set(FROZEN.행.map((r) => r.갈래)).size, FROZEN.행.length, '★같은 갈래가 두 번');
+});
+
+test('Z8-git ★git 이 있으면 고정 입력 == 커밋 블롭의 글자(30/30) — 없으면 그 사실을 적고 넘어간다', (t) => {
+  const packs = {};
+  for (const rev of new Set(FROZEN.행.map((r) => r.rev))) {
+    try {
+      packs[rev] = JSON.parse(execFileSync('git', ['show', `${rev}:${FROZEN.path}`], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+    } catch {
+      t.skip(`git 에 ${rev} 가 없다(얕은 체크아웃) — 해시(Z8)만 든다`);
+      return;
+    }
+  }
+  const bad = FROZEN.행.filter((r) => packs[r.rev][r.key] !== r.글자).map((r) => `${r.rev}:${r.key} ${r.갈래}`);
+  assert.deepEqual(bad, [], '★고정 입력이 커밋 블롭과 다르다');
+  t.diagnostic(`git 대조 ${FROZEN.행.length - bad.length}/${FROZEN.행.length}`);
+});
+
+test('Z8-b ★★생성기(`retiredRows`)와 디스크 보존 파일의 글자가 고정 입력과 바이트 같다(30/30 · M2c 가 운다)', () => {
+  const want = new Map(FROZEN.행.map((r) => [r.갈래, r.글자]));
+  const check = (rows, where) => {
+    assert.equal(rows.length, want.size, `${where}: 줄 수 ${rows.length} ≠ ${want.size}`);
+    const bad = rows.filter((r) => want.get(r.갈래) !== r.글자).map((r) => `${r.갈래}: 「${r.글자}」 ≠ 「${want.get(r.갈래)}」`);
+    assert.deepEqual(bad, [], `★${where} 보존 글자가 내려가기 직전 팩과 다르다`);
+  };
+  check(retiredRows(PLAN), '생성기');
+  check(JSON.parse(readFileSync(join(ROOT, '.Lumi_doc', 'retired', '0288-step-keys.json'), 'utf8')).행, '디스크');
 });

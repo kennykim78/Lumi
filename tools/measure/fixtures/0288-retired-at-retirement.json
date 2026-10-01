@@ -1,0 +1,222 @@
+{
+  "_생성": "`_workspace/0332/b3-fix/freeze-retired.mjs` 가 `git show <rev>:content/ko/_v2/step.json` 에서 뜬 **고정 입력** — 손으로 고치지 마세요(0332 §3 B3 qa).",
+  "_무엇": "보존 파일(`.Lumi_doc/retired/0288-step-keys.json`) 30 줄 각각이 **내려가기 직전 팩에 서 있던 글자**. 보존 파일·생성기(`retiredRows`)가 이 값과 바이트 같아야 한다.",
+  "path": "content/ko/_v2/step.json",
+  "revs": {
+    "r0253": "9d8e4f3",
+    "r0288": "4da9652",
+    "r0332": "aa4f390"
+  },
+  "행": [
+    {
+      "갈래": "{signal} · 궁합 끌림 · good",
+      "내린회차": "0288",
+      "rev": "4da9652",
+      "key": "step.signal-interp.13",
+      "글자": "이 사람이 내게 오는 결이 처음부터 밝아요."
+    },
+    {
+      "갈래": "{signal} · 궁합 끌림 · smooth",
+      "내린회차": "0288",
+      "rev": "4da9652",
+      "key": "step.signal-interp.14",
+      "글자": "이 사람이 내게 오는 결이 부드럽게 놓여 있어요."
+    },
+    {
+      "갈래": "{signal} · 궁합 끌림 · neutral",
+      "내린회차": "0288",
+      "rev": "4da9652",
+      "key": "step.signal-interp.15",
+      "글자": "이 사람이 내게 오는 결이 한쪽으로 안 기울어요."
+    },
+    {
+      "갈래": "{signal} · 궁합 끌림 · caution",
+      "내린회차": "0288",
+      "rev": "4da9652",
+      "key": "step.signal-interp.16",
+      "글자": "이 사람이 내게 오는 결이 조금 걸려 있어요."
+    },
+    {
+      "갈래": "{signal} · 궁합 끌림 · hard",
+      "내린회차": "0288",
+      "rev": "4da9652",
+      "key": "step.signal-interp.17",
+      "글자": "이 사람이 내게 오는 결이 뻑뻑하게 서 있어요."
+    },
+    {
+      "갈래": "{signal} · 궁합 긴장 · good",
+      "내린회차": "0332",
+      "rev": "aa4f390",
+      "key": "step.signal-interp.13",
+      "글자": "지금 이 사람이 보내는 힘이 순하게 닿아요."
+    },
+    {
+      "갈래": "{signal} · 궁합 긴장 · smooth",
+      "내린회차": "0332",
+      "rev": "aa4f390",
+      "key": "step.signal-interp.14",
+      "글자": "지금 이 사람이 보내는 힘이 무리 없이 닿아요."
+    },
+    {
+      "갈래": "{signal} · 궁합 긴장 · neutral",
+      "내린회차": "0332",
+      "rev": "aa4f390",
+      "key": "step.signal-interp.15",
+      "글자": "지금 이 사람이 보내는 힘이 세지도 약하지도 않아요."
+    },
+    {
+      "갈래": "{signal} · 궁합 긴장 · caution",
+      "내린회차": "0332",
+      "rev": "aa4f390",
+      "key": "step.signal-interp.16",
+      "글자": "지금 이 사람이 보내는 힘이 조금 세게 와요."
+    },
+    {
+      "갈래": "{signal} · 궁합 긴장 · hard",
+      "내린회차": "0332",
+      "rev": "aa4f390",
+      "key": "step.signal-interp.17",
+      "글자": "지금 이 사람이 보내는 힘이 부딪히게 와요."
+    },
+    {
+      "갈래": "{signal} · 궁합 흐름 · good",
+      "내린회차": "0332",
+      "rev": "aa4f390",
+      "key": "step.signal-interp.18",
+      "글자": "내가 이 사람에게 주는 영향이 좋아요."
+    },
+    {
+      "갈래": "{signal} · 궁합 흐름 · smooth",
+      "내린회차": "0332",
+      "rev": "aa4f390",
+      "key": "step.signal-interp.19",
+      "글자": "내가 주는 영향이 막힘없이 잘 전해져요."
+    },
+    {
+      "갈래": "{signal} · 궁합 흐름 · neutral",
+      "내린회차": "0332",
+      "rev": "aa4f390",
+      "key": "step.signal-interp.20",
+      "글자": "내가 주는 영향이 조용히 전해져요."
+    },
+    {
+      "갈래": "{signal} · 궁합 흐름 · caution",
+      "내린회차": "0332",
+      "rev": "aa4f390",
+      "key": "step.signal-interp.21",
+      "글자": "내가 주는 영향이 어딘가에서 막혀요."
+    },
+    {
+      "갈래": "{signal} · 궁합 흐름 · hard",
+      "내린회차": "0332",
+      "rev": "aa4f390",
+      "key": "step.signal-interp.22",
+      "글자": "내가 주는 영향이 잘 전해지지 않아요."
+    },
+    {
+      "갈래": "{signal} · 궁합 이해 · good",
+      "내린회차": "0332",
+      "rev": "aa4f390",
+      "key": "step.signal-interp.23",
+      "글자": "두 방향이 같이 열려 있어요."
+    },
+    {
+      "갈래": "{signal} · 궁합 이해 · smooth",
+      "내린회차": "0332",
+      "rev": "aa4f390",
+      "key": "step.signal-interp.24",
+      "글자": "두 방향이 부드럽게 맞물려요."
+    },
+    {
+      "갈래": "{signal} · 궁합 이해 · neutral",
+      "내린회차": "0332",
+      "rev": "aa4f390",
+      "key": "step.signal-interp.25",
+      "글자": "두 방향이 특별히 당기지도 밀지도 않아요."
+    },
+    {
+      "갈래": "{signal} · 궁합 이해 · caution",
+      "내린회차": "0332",
+      "rev": "aa4f390",
+      "key": "step.signal-interp.26",
+      "글자": "두 방향이 한 군데서 어긋나요."
+    },
+    {
+      "갈래": "{signal} · 궁합 이해 · hard",
+      "내린회차": "0332",
+      "rev": "aa4f390",
+      "key": "step.signal-interp.27",
+      "글자": "두 방향이 서로 다른 데를 봐요."
+    },
+    {
+      "갈래": "{interp} · 궁합 끌림 · good",
+      "내린회차": "0288",
+      "rev": "4da9652",
+      "key": "step.signal-interp.60",
+      "글자": "이 사람 쪽에서 오는 것이 편해서 애써 맞출 게 적어요."
+    },
+    {
+      "갈래": "{interp} · 궁합 끌림 · smooth",
+      "내린회차": "0288",
+      "rev": "4da9652",
+      "key": "step.signal-interp.61",
+      "글자": "이 사람이 다가오는 방식이 부담스럽지 않아요."
+    },
+    {
+      "갈래": "{interp} · 궁합 끌림 · neutral",
+      "내린회차": "0288",
+      "rev": "4da9652",
+      "key": "step.signal-interp.62",
+      "글자": "이 사람 쪽에서 먼저 크게 움직이지는 않아요."
+    },
+    {
+      "갈래": "{interp} · 궁합 끌림 · caution",
+      "내린회차": "0288",
+      "rev": "4da9652",
+      "key": "step.signal-interp.63",
+      "글자": "이 사람이 오는 속도가 나보다 빠를 수 있어요."
+    },
+    {
+      "갈래": "{interp} · 궁합 끌림 · hard",
+      "내린회차": "0288",
+      "rev": "4da9652",
+      "key": "step.signal-interp.64",
+      "글자": "이 사람이 오는 결을 받아내는 데 품이 들어요."
+    },
+    {
+      "갈래": "{attract} · good",
+      "내린회차": "0253",
+      "rev": "9d8e4f3",
+      "key": "step.attract-tension-flow_couple-understand-story.1",
+      "글자": "타고난 결이 서로 잘 붙는 사이예요."
+    },
+    {
+      "갈래": "{attract} · smooth",
+      "내린회차": "0253",
+      "rev": "9d8e4f3",
+      "key": "step.attract-tension-flow_couple-understand-story.2",
+      "글자": "처음부터 모난 데가 적은 사이예요."
+    },
+    {
+      "갈래": "{attract} · neutral",
+      "내린회차": "0253",
+      "rev": "9d8e4f3",
+      "key": "step.attract-tension-flow_couple-understand-story.3",
+      "글자": "끌림이 세지도 약하지도 않아요."
+    },
+    {
+      "갈래": "{attract} · caution",
+      "내린회차": "0253",
+      "rev": "9d8e4f3",
+      "key": "step.attract-tension-flow_couple-understand-story.4",
+      "글자": "끌리는 만큼 걸리는 것도 있는 사이예요."
+    },
+    {
+      "갈래": "{attract} · hard",
+      "내린회차": "0253",
+      "rev": "9d8e4f3",
+      "key": "step.attract-tension-flow_couple-understand-story.5",
+      "글자": "가까워지는 데 힘이 드는 사이예요."
+    }
+  ]
+}

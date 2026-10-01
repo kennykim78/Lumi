@@ -35,7 +35,9 @@ const PACK_KEY = 'step.q_pend-q_crystal-q_almanac.1';
  * ⚠️**한 번에 묶어 옮긴다** — `translateKeyAmendAddr` 는 호출마다 재료표를 다시 펴므로(가볍지 않다),
  *   키 하나씩 부르면 시험이 10 초대로 느려진다(실측). `eye` 전체를 한 번에 번역해 **맵으로** 쓴다.
  */
-const toNowMap = (keys) => new Map(translateKeyAmendAddr(keys.map((key) => ({ key }))).map((r, i) => [keys[i], r.key]));
+/* ★★짝은 **줄이 들고 간 원래 키**(`src`)로 짓는다 — 자리(인덱스)로 짓지 않는다(2026-10-01 · `0332 §3` B3 qa).
+   번역기가 내린 갈래의 줄을 **버리게** 되어 들어간 줄과 나온 줄의 차례가 어긋날 수 있다. 버린 키는 맵에 없다(→ `undefined` 로 운다). */
+const toNowMap = (keys) => new Map(translateKeyAmendAddr(keys.map((key) => ({ key, src: key }))).map((r) => [r.src, r.key]));
 
 /**
  * ★**제 눈으로 읽는다** — 그 판정 §1 표의 43행 세 번째 칸. ⛔생성기 파서 수입 0.

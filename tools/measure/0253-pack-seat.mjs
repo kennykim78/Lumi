@@ -284,9 +284,21 @@ export function retiredRows(plan = seatPlan()) {
  *   `CHAPTER09_BEFORE_0332`(이번 이사 **직전**)의 주소이지, 이번 이사가 끝난 **지금** 주소가 아니다.
  *   ⇒ 그 핀의 재료표에서 **이름**을 찾고, 지금 재료표에서 **같은 이름**의 자리를 다시 찾아 키를 바꾼다
  *   (★자리로 짝짓는다, 번호로 짝짓지 않는다 — `0288` 규율 그대로). `report.*`·`tarot.*`·`board.*` 처럼
- *   `step.` 로 시작 안 하거나 이번 이사가 안 건드린 자리는 **그대로**(핀에 이름이 없으면 원래 키를 쓴다).
+ *   `step.` 로 시작 안 하는 자리(`report.*`·`tarot.*`·`board.*`)는 **그대로**.
+ *
+ * ★★**이름이 지금 장에 없는 줄은 버린다 — 통과시키지 않는다**(2026-10-01 · `0332 §3` B3 qa · 원자료
+ *   `_workspace/0332/qa-b3/13-build-M2g.txt`). 앞 판은 그런 줄을 **옛 키 그대로** 돌려줬다
+ *   (「다른 데서 던진다」고 주석에 적었지만 **어디서도 안 던졌다**). 그 옛 키(`step.signal-interp.18~22` ·
+ *   `0303` 「궁합 흐름 {signal}」)는 이사 뒤 **보드 렌즈 2 {signal}** 의 주소라 남의 자리에 글자를 덮었고,
+ *   최종 값이 맞은 것은 **줄 차례 덕**(뒤 줄이 다시 덮었다)이었다 — 차례만 바꾸면(M2g) 팩이 틀렸다.
+ *   ⇒ 이름이 지금 장에 없으면 **장이 내린 갈래(`retired`)인지** 확인하고 `dropped` 로 따로 낸다 ·
+ *     내린 갈래도 아니면 **던진다**(모르면 터진다). `step.*` 인데 핀에 없는 키도 던진다(폴백 0).
+ * @param {Array} rows 키 표 줄(`{key, …}`)
+ * @param {string} from 키 표가 적힌 공간의 장(핀)
+ * @param {Set<string>} retired 장이 내린 갈래 이름(`seatPlan().removed` 의 `name`)
+ * @returns {{kept: Array, dropped: Array}} `kept` = 지금 주소로 옮긴 줄 · `dropped` = 내린 갈래에 붙어 버린 줄(`name` 포함)
  */
-export function translateKeyAmendAddr(rows, from = CHAPTER09_BEFORE_0332) {
+export function splitKeyAmendAddr(rows, from = CHAPTER09_BEFORE_0332, retired = retiredNames()) {
   const preKeys = keysOf({ md: from }).filter((k) => k.startsWith('step.'));
   const preTable = material(400, from).table;
   if (preTable.length !== preKeys.length) die(`핀 재료표 ${preTable.length} ≠ 키 ${preKeys.length}`);
@@ -294,14 +306,29 @@ export function translateKeyAmendAddr(rows, from = CHAPTER09_BEFORE_0332) {
   const curTable = material(400).table;
   if (curTable.length !== curKeys.length) die(`지금 재료표 ${curTable.length} ≠ 키 ${curKeys.length}`);
   const curKeyByName = new Map(curTable.map((r, i) => [r.name, curKeys[i]]));
-  return rows.map((r) => {
+  const kept = [];
+  const dropped = [];
+  for (const r of rows) {
+    if (!String(r.key).startsWith('step.')) { kept.push(r); continue; }
     const idx = preKeys.indexOf(r.key);
-    if (idx < 0) return r;                       // step.* 가 아니거나 이번 이사 전부터 이미 없던 키
+    if (idx < 0) die(`키 표의 걸음 키가 핀(${from === CHAPTER09_BEFORE_0332 ? '0332' : '주어진 장'}) 공간에 없다 — ${r.key}(발주 ${r.order ?? '?'})`);
     const name = preTable[idx].name;
     const now = curKeyByName.get(name);
-    if (!now || now === r.key) return r;          // 이사가 안 건드렸거나 이름이 지금 장에 없다(다른 데서 던진다)
-    return { ...r, key: now };
-  });
+    if (now) { kept.push(now === r.key ? r : { ...r, key: now }); continue; }
+    if (!retired.has(name)) die(`이름이 지금 장에도 내린 갈래에도 없다 — ${r.key} 「${name}」(발주 ${r.order ?? '?'})`);
+    dropped.push({ ...r, name });
+  }
+  return { kept, dropped };
+}
+
+/** 장이 내린 갈래 이름 — `seatPlan().removed`(옛 장 → 지금 장 · 이름으로 짝지은 결과). */
+export function retiredNames(plan = seatPlan()) {
+  return new Set(plan.removed.map((r) => r.name));
+}
+
+/** `splitKeyAmendAddr` 의 `kept` 만 — ⚠️버린 줄은 **세지 않는다**(세려면 `splitKeyAmendAddr` 를 불러라). */
+export function translateKeyAmendAddr(rows, from = CHAPTER09_BEFORE_0332, retired = retiredNames()) {
+  return splitKeyAmendAddr(rows, from, retired).kept;
 }
 
 export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPlan()) {
@@ -360,7 +387,10 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
   for (const h of HAND_SEATED) {
     owners.set(h.file, new Set(Object.keys(JSON.parse(readFileSync(join(DIR, h.file), 'utf8')))));
   }
-  const routed = routeKeyAmend(translateKeyAmendAddr(keyAmendRows()), owners);
+  /* ★★`0332 §3` B3 qa — 내린 갈래에 붙은 키 표 줄은 **버리고 센다**(⛔옛 키로 통과 0 · `splitKeyAmendAddr` 머리). */
+  const split = splitKeyAmendAddr(keyAmendRows(), CHAPTER09_BEFORE_0332, retiredNames(plan));
+  const keyDropped = split.dropped;
+  const routed = routeKeyAmend(split.kept, owners);
   const keyAmended = [];
   const handAmended = [];
   for (const [path, rs] of routed) {
@@ -433,6 +463,10 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
       + `- ★**손으로 앉힌 팩에 붙는 정정 ${handAmended.length} 줄은 이 뼈대가 쓰지 않습니다**`
       + '(그 파일은 생성물이 아닙니다 · ⛔조용히 뺀 것이 아니라 **세어서 적습니다** · 값은 잠금이 뭅니다):\n'
       + handAmended.map((a) => `  - \`${a.order}\` \`${a.file}\` \`${a.key}\` — ★「${a.text}」\n`).join('')
+      + `- ★**장이 내린 갈래에 붙은 키 표 ${keyDropped.length} 줄은 버렸습니다**`
+      + '(그 갈래는 지금 장에 자리가 없습니다 · 글자는 `.Lumi_doc/retired/0288-step-keys.json` 이 듭니다 · '
+      + '⛔옛 키로 남의 자리에 덮지 않습니다 · `0332 §3` B3 qa):\n'
+      + keyDropped.map((a) => `  - \`${a.order}\` \`${a.key}\`(0332 직전 주소) ${a.name} — ★「${a.text}」\n`).join('')
       + '- 문장은 전부 발주에서 **파싱**해 왔습니다 — 코드가 만든 문장 0.\n'
       + `- 팩 값에 마크다운 서식 **${markupIn(tarot).length + markupIn(step).length}** — 팩 값은 화면에 그대로 나갑니다.\n\n`
       + '⚠️`contract` 는 이 디렉터리를 **아직 보지 않습니다**(13장 §6-1).\n'
@@ -442,7 +476,7 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
   });
   return {
     files, keys, filled, empty, stage, before, step, removed, seated, renamed, same, carried, aAfter,
-    amended: base.amended, places: base.places, keyAmended, keyPlaces, handAmended, seatedAmended,
+    amended: base.amended, places: base.places, keyAmended, keyPlaces, handAmended, seatedAmended, keyDropped,
     stepBudget: newKeys.length, oldKeys, newKeys, plan,
   };
 }
