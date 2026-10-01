@@ -251,10 +251,32 @@ export const CONTINUATIONS = Object.freeze([
    *   옛 행만 남겨 옛 주석이 산다(예외 0 · 초록). 교정은 **글자 칸(쓰는 자리 · 비고)만** 갈아 끼운다 — 값·이름·CSS 값이
    *   옛 행과 바이트 다르면 던진다(새 값은 새 이어 판의 일). 잠금 = 시험 T8·T9. */
   Object.freeze({ board: '7j', from: 'RC19G-copy', file: 'RC19-G-copy.dc.html', mode: 'replace' }),
+  /* ★★덮어쓰기 `13f`(2026-10-02 · `0332 §9-1 D6` · RC21-I) — 7j 표 꼴로 `text-input` 15 → 16(iOS 확대 사유) 을 제안하고
+   *   날짜 두 행(text-input-date 30 · text-input-date-s 18)을 「그대로」 **다시 적었다**.
+   *   ⛔이어 붙이기면 같은 이름 행이 둘 → `build` 의 `seen` 이 옛 행(15)만 남긴다(예외 0 · 초록) ⇒ `mode:'overwrite'`.
+   *   ⛔교정(`replace`)도 아니다 — 값이 바뀐다. `changes` = 값을 바꾸는 행(지시 D6 · 이 밖의 행은 값·CSS 값·쓰는 자리가
+   *   정본과 **바이트 같아야** 한다 = no-op · 다르면 던짐). 새 이름은 받지 않는다(13f 비고 「새 이름 0」 · 지시에 허용 없음).
+   *   잠금 = 시험 T10~T15. */
+  Object.freeze({ board: '7j', from: '13f', file: 'RC21-I-couple.dc.html', mode: 'overwrite', changes: Object.freeze(['text-input']) }),
 ]);
 
 /** 이어 판의 뜻 — 없으면 이어 붙이기. ⛔목록 밖이면 던진다(모르는 뜻을 이어 붙이기로 떨구지 않는다). */
-export const CONTINUATION_MODES = Object.freeze(['append', 'replace']);
+export const CONTINUATION_MODES = Object.freeze(['append', 'replace', 'overwrite']);
+
+/**
+ * ★덮어쓰기 행의 **값 칸 ↔ CSS 값 칸** 이 같은 것을 말하는가 — ⛔하나라도 어긋나면 던진다(어느 쪽이 맞는지 기계는 모른다).
+ *   값 칸은 `classify` 의 「글자」 꼴(`16px · 400`)이어야 하고 CSS 값 칸은 글자 묶음(`font-size` … 넷)이어야 한다 —
+ *   그 밖의 꼴은 이 덮어쓰기가 **모르는** 입력이라 던진다(13f 세 행이 전부 글자 묶음이다 · 넓힐 때는 이 자리를 먼저 넓혀라).
+ */
+function checkOverwriteRow(from, r) {
+  const v = classify(r.role, r.value);
+  if (v.kind !== '글자') die(`덮어쓰기 판 \`${from}\` 의 「${r.role}」 값 칸 「${r.value}」 을 글자 꼴로 못 읽었다(${v.kind})`);
+  const c = parseCss(r.css);
+  if (c.kind !== '묶음' || c.tailNote) die(`덮어쓰기 판 \`${from}\` 의 「${r.role}」 CSS 값 칸이 글자 묶음이 아니다(${c.kind}) — 「${r.css}」`);
+  const fromValue = v.props.map(([n, x]) => `${n}=${x}`).sort().join(' ');
+  const fromCss = c.decls.map(([k, x]) => `${r.role}-${TEXT_PROPS[k]}=${x}`).sort().join(' ');
+  if (fromValue !== fromCss) die(`덮어쓰기 판 \`${from}\` 의 「${r.role}」 값 칸과 CSS 값 칸이 다르다 — 「${fromValue}」 ≠ 「${fromCss}」`);
+}
 
 const readIncoming = (file) => (existsSync(incomingPath(file)) ? readFileSync(incomingPath(file), 'utf8') : null);
 
@@ -266,15 +288,50 @@ const readIncoming = (file) => (existsSync(incomingPath(file)) ? readFileSync(in
  * @param {(file:string)=>string|null} read 이어 판 원문(시험이 뮤테이션 사본을 넣는다)
  * @param {ReadonlyArray<object>} conts 이어 등재(시험이 뮤테이션 사본을 넣는다)
  */
-export function withContinuations(src, read = readIncoming, conts = CONTINUATIONS) {
+export function withContinuations(src, read = readIncoming, conts = CONTINUATIONS, stats = []) {
   const out = [];
   for (const b of BOARDS) {
     const rows = tableOf(src, b.id);
+    const canonCount = rows.length;
     for (const c of conts.filter((x) => x.board === b.id)) {
       const inc = read(c.file);
       if (inc == null) die(`이어 판 \`${c.from}\` 의 파일이 없다 — \`_comp-import/incoming/${c.file}\`(가져오기: \`comp-reimport --incoming\`)`);
       const mode = c.mode || 'append';
       if (!CONTINUATION_MODES.includes(mode)) die(`이어 판 \`${c.from}\` 의 뜻 「${mode}」 는 목록 밖(${CONTINUATION_MODES.join('/')})`);
+      if (mode === 'overwrite') {
+        /* ★덮어쓰기 — ⛔모르면 던진다: 판 안 같은 이름 둘 · 대상에 없는 이름(새 이름 받지 않음) · 대상에 같은 이름 둘 이상 ·
+           값 칸 ↔ CSS 값 칸 어긋남 · `changes` 행이 안 바뀜 · `changes` 밖 행이 한 바이트라도 바뀜 · `changes` 이름이 판에 없음.
+           자리·구획은 정본 행 것을 지킨다(판의 구획 이름은 판 안 묶음 이름이라 **읽지 않는다** — `sectionsIgnored` 로 센다). */
+        const changes = c.changes || [];
+        const table = tableOf(inc, c.from);
+        const names = new Map();
+        for (const r of table) names.set(r.role, (names.get(r.role) || 0) + 1);
+        for (const [n, k] of names) if (k > 1) die(`덮어쓰기 판 \`${c.from}\` 안에 같은 이름 행이 ${k} — 「${n}」`);
+        for (const n of changes) if (!names.has(n)) die(`덮어쓰기 등재 \`${c.from}\` changes 의 「${n}」 이 판에 없다`);
+        const st = { board: b.id, from: c.from, file: c.file, canon: canonCount, read: table.length,
+          overwritten: [], noop: [], added: 0, sectionsIgnored: [...new Set(table.map((r) => r.section))] };
+        for (const r of table) {
+          const hits = [];
+          rows.forEach((x, i) => { if (x.role === r.role) hits.push(i); });
+          if (hits.length === 0) die(`덮어쓰기 판 \`${c.from}\` 의 「${r.role}」 — ${b.id} 에 없는 이름이다(새 이름은 받지 않는다 · 정본/이어 판의 일)`);
+          if (hits.length > 1) die(`덮어쓰기 판 \`${c.from}\` 의 「${r.role}」 — ${b.id} 에 같은 이름 행이 ${hits.length}`);
+          checkOverwriteRow(c.from, r);
+          const o = rows[hits[0]];
+          if (changes.includes(r.role)) {
+            if (o.value === r.value && o.css === r.css) die(`덮어쓰기 판 \`${c.from}\` 의 「${r.role}」 — 바꾼다고 등재했는데 값이 정본과 같다`);
+            rows[hits[0]] = { ...o, value: r.value, css: r.css, where: r.where, note: r.note, overwritten: c.from,
+              was: Object.freeze({ value: o.value, css: o.css, where: o.where }) };
+            st.overwritten.push(r.role);
+            continue;
+          }
+          for (const [k, label] of [['value', '값'], ['css', 'CSS 값'], ['where', '쓰는 자리']]) {
+            if (o[k] !== r[k]) die(`덮어쓰기 판 \`${c.from}\` 의 「${r.role}」 은 「그대로」 행인데 ${label} 이 정본과 다르다 — 「${o[k]}」 ≠ 「${r[k]}」(바꾸려면 changes 에 등재)`);
+          }
+          st.noop.push(r.role);
+        }
+        stats.push(st);
+        continue;
+      }
       if (mode === 'replace') {
         for (const r of tableOf(inc, c.from)) {
           const hits = [];
@@ -302,7 +359,8 @@ export function withContinuations(src, read = readIncoming, conts = CONTINUATION
 }
 
 export function build(src = readFileSync(COMP, 'utf8'), read = readIncoming, conts = CONTINUATIONS) {
-  const rows = withContinuations(src, read, conts);
+  const overwrites = [];
+  const rows = withContinuations(src, read, conts, overwrites);
   const seen = new Map();
   const out = [];
   const component = [];
@@ -342,7 +400,7 @@ export function build(src = readFileSync(COMP, 'utf8'), read = readIncoming, con
   };
   /* ★hex 대조는 **정본 + 이어 판**에서 — 이어 행의 값은 이어 판에 적혀 있다. */
   const incText = conts.map((c) => read(c.file) || '').join('\n');
-  return { rows, out, component, conditional, empty, diff, audit: hexAudit(rows, src + '\n' + incText) };
+  return { rows, out, component, conditional, empty, diff, overwrites, audit: hexAudit(rows, src + '\n' + incText) };
 }
 
 const GENERATED = '이 파일은 `tools/measure/0301-tokens-v2-gen.mjs` 가 컴프 `7i`·`7j` 표에서 만든 **생성물**입니다'
@@ -398,6 +456,13 @@ if (isMain(import.meta.url)) {
     say(`  ${c.board} 교정 ${c.from}`, `${fixed.length} 행 · 글자 칸만(${fixed.map((r) => r.role).join(' · ')})  (\`incoming/${c.file}\`)`);
   }
   say('★교정 합', `${b.rows.filter((r) => r.corrected).length} 행 (이어 합 ${b.rows.filter((r) => r.from).length} 과 따로)`);
+  /* ★덮어쓰기 절대수 — 정본 행 · 판에서 읽은 행 · 덮음 · 같음(no-op) · 새 이름(받지 않음 = 0)을 **갈라** 찍는다. */
+  for (const o of b.overwrites) {
+    say(`  ${o.board} 덮어쓰기 ${o.from}`, `정본 ${o.canon} 행 · 판에서 읽음 ${o.read} · 덮음 ${o.overwritten.length} · 같음(no-op) ${o.noop.length} · 새 이름 ${o.added}  (\`incoming/${o.file}\`)`);
+    for (const r of b.rows.filter((x) => x.overwritten === o.from)) console.log(`   · 덮음 ${r.role} — 「${r.was.value}」 → 「${r.value}」`);
+    if (o.noop.length) console.log(`   · 같음 ${o.noop.join(' · ')}`);
+    console.log(`   · 안 읽은 칸: 판의 구획 이름 ${o.sectionsIgnored.length}(${o.sectionsIgnored.join(' · ')}) — 자리·구획은 정본 행 것 · 비고 칸(생성물에 안 나감)`);
+  }
   say('★만든 토큰', b.out.length);
   say('  갈래', `선언 그대로 ${b.out.filter((t) => t.kind === '선언').length} · 글자 묶음 편 것 ${b.out.filter((t) => t.kind === '묶음').length}`);
   say('⛔토큰으로 안 편 줄', `컴포넌트 ${b.component.length} · 조건부 ${b.conditional.length} · 선언 없음 ${b.empty.length}`);

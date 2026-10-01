@@ -1332,7 +1332,9 @@ test('IN1 ★incoming 판 전수가 선언과 **양방향**으로 맞는다 — 
  *   `0332 §3` B2·§9-1 D2~D6 이행 대기). 판 16 → 22 · 미구현 2 → 8. */
 /* ★2026-10-01 `0332 §10-2` ⑤ — RC21-I `13a` **미구현 → 착지**(B2 19fc60f · 레일 머리 앞 · 레일→머리 16 · 잠금
  *   `web/v2CoupleRail.test.js` R1~R5). 착지 11 → 12 · 미구현 8 → 7. */
-test('IN3 ★incoming 상태별 절대수 — 착지 12 · 미대조 2 · 비화면 1 · 미구현 7', { skip: INC_MISSING }, () => {
+/* ★2026-10-02 `0332 §9-1 D6` — RC21-I `13f` **미구현 → 비화면**(8c 와 같은 꼴 · 7j 덮어쓰기 표 · 읽는 자 = 생성기 ·
+ *   잠금 = `tools/measure/0301-tokens-v2-gen.test.mjs` T10~T15). 비화면 1 → 2 · 미구현 7 → 6. */
+test('IN3 ★incoming 상태별 절대수 — 착지 12 · 미대조 2 · 비화면 2 · 미구현 6', { skip: INC_MISSING }, () => {
   const m = incomingMatrix();
   const by = (s) => m.rows.filter((r) => r.status === s).map((r) => r.key).sort();
   assert.equal(m.rows.length, 22, '★incoming 판 = RC16-D 6 + RC17-E 4 + RC18-F 3 + RC19-G 1 + RC20-H 2 + RC21-I 6(0332 §10-2 D1)');
@@ -1340,9 +1342,9 @@ test('IN3 ★incoming 상태별 절대수 — 착지 12 · 미대조 2 · 비화
     'RC18-F:10a', 'RC18-F:10b', 'RC18-F:10c', 'RC19-G:11a', 'RC21-I:13a'],
   '★착지 판이 8a·8b·8f + 9a~9d + 10a~10c + 11a + 13a 가 아니다');
   assert.deepEqual(by('미대조'), ['RC16-D:8d', 'RC16-D:8e']);
-  assert.deepEqual(by('비화면'), ['RC16-D:8c']);
+  assert.deepEqual(by('비화면'), ['RC16-D:8c', 'RC21-I:13f']);
   assert.deepEqual(by('미구현'), ['RC20-H:12a', 'RC20-H:12b',
-    'RC21-I:13b', 'RC21-I:13c', 'RC21-I:13d', 'RC21-I:13e', 'RC21-I:13f']);
+    'RC21-I:13b', 'RC21-I:13c', 'RC21-I:13d', 'RC21-I:13e']);
   for (const r of m.rows.filter((x) => x.status === '착지')) {
     assert.ok(existsSync(join(ROOT, r.impl)), `${r.key} 착지인데 impl 이 없다`);
   }

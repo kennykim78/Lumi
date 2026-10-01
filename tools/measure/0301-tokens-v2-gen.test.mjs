@@ -175,7 +175,9 @@ test('T9 ★뮤테이션 — mode 지움(이어 붙이기) → 옛 주석 생존
   assert.equal(soft(css(ok)), neu);
   assert.equal(ok.rows.filter((r) => r.corrected === 'RC19G-copy').length, 1, '교정 행 1');
   // ① mode 를 지우면(= 이어 붙이기) band-soft 행이 둘이 되고 css 는 옛 주석을 남긴다 — 잠금이 운다.
-  const noMode = CONTINUATIONS.map((c) => (c.mode ? { board: c.board, from: c.from, file: c.file } : c));
+  /* ★지우는 것은 **교정(replace) 등재의 mode 만**(2026-10-02 · `0332 §9-1 D6`) — 13f(`overwrite`)까지 지우면 13f 가 이어 붙이기로
+     떨어져 「7j 에 없는 구획」으로 먼저 던지고 이 뮤테이션은 교정 축을 못 본다. */
+  const noMode = CONTINUATIONS.map((c) => (c.mode === 'replace' ? { board: c.board, from: c.from, file: c.file } : c));
   const appended = build(canon, readWith(real), noMode);
   /* ★절대수가 아니라 **대조군 + 1** 로 문다(count-locks L4 · T7 과 같은 꼴). */
   const softRows = (b) => b.rows.filter((r) => r.board === '7j' && r.role === 'band-soft');
@@ -190,4 +192,123 @@ test('T9 ★뮤테이션 — mode 지움(이어 붙이기) → 옛 주석 생존
   const badVal = real.split('<span>#FBEEDC</span>').join('<span>#FBEEDD</span>');
   assert.notEqual(badVal, real, '고착 — 뮤테이션이 입력을 안 바꿨다');
   assert.throws(() => build(canon, readWith(badVal)), /값 .* 옛 행과 다르다/);
+});
+
+/* ── ★★7j 덮어쓰기 `13f`(2026-10-02 · `0332 §9-1 D6` · RC21-I) — **같은 이름 행은 덮어쓴다** ─────────────
+   13f 는 7j 표 꼴(다섯 칸)로 `text-input` 15 → 16 을 제안하고, 날짜 두 행(30 · 18)을 「그대로」 다시 적었다.
+   ⛔이어 붙이면 같은 이름 행이 둘이 되고 `build` 의 `seen` 이 먼저 온 옛 행(15)만 남긴다 — 예외 0 · 초록(T9 ① 과 같은 꼴).
+   ★기대값 출처: `16px` 은 지시(D6 「`--v2-text-input-size: 16px`」) · 바뀌는 이름 = **정본 7j 와 13f 를 `tableOf` 로 따로 읽어
+   값이 다른 행**(생성기의 덮어쓰기 코드를 거치지 않는다 — 베끼지 않는다) · 그 밖의 줄 = 13f 를 안 읽은 대조군 그대로.
+   ⚠️안 보는 것: 그 토큰을 **쓰는 화면**의 계산된 글자 크기(실렌더 · `_workspace/0332/d6/` 측정이 든다). */
+const RC21I = 'RC21-I-couple.dc.html';
+const MISSING_I = !existsSync(incomingPath(RC21I)) && 'RC21-I-couple 부재';
+const OW = CONTINUATIONS.find((c) => c.from === '13f');
+/** 13f 를 뺀 등재 = 「생성기가 incoming 13f 를 안 읽는다」 대조군. */
+const no13f = () => CONTINUATIONS.filter((c) => c.from !== '13f');
+/** 13f 판 덩이 안에서만 바꾼다 — 바늘이 덩이 안에 **정확히 1** 이 아니면 던진다(조용한 무작동 금지). */
+const mut13f = (text, from, to) => {
+  const at = text.indexOf('<div id="13f"');
+  assert.ok(at > 0, '13f 판을 못 찾았다');
+  const head = text.slice(0, at);
+  const block = text.slice(at);
+  assert.equal(block.split(from).length - 1, 1, '바늘 「' + from + '」 이 13f 안에 1 이 아니다');
+  const out = head + block.replace(from, to);
+  assert.notEqual(out, text, '고착 — 뮤테이션이 입력을 안 바꿨다');
+  return out;
+};
+const tokenLines = (text, name) => text.split('\n').filter((l) => l.trim().startsWith(name + ':'));
+
+test('T10 ★★13f 덮어쓰기 — 등재 · 절대수(읽음 · 덮음 · 같음 · 새 이름 0) · text-input-size 16 · 디스크 한 줄', { skip: MISSING || MISSING_I }, () => {
+  assert.ok(OW, '★CONTINUATIONS 에 7j ← 13f 가 없다(생성기가 incoming 13f 를 안 읽는다)');
+  assert.deepEqual([OW.board, OW.file, OW.mode], ['7j', RC21I, 'overwrite']);
+  const canon = readFileSync(CANON, 'utf8');
+  const main = tableOf(canon, '7j');
+  const inc = tableOf(readFileSync(incomingPath(RC21I), 'utf8'), '13f');
+  assert.ok(inc.length >= 1, '13f 에서 한 행도 못 읽었으면 이 잠금은 공허하다');
+  /* 독립 재계산 — 정본 행과 값이 다른 13f 행(생성기 덮어쓰기 코드를 거치지 않는다). */
+  const changed = inc.filter((r) => { const o = main.find((x) => x.role === r.role); return o && (o.value !== r.value || o.css !== r.css); }).map((r) => r.role);
+  assert.deepEqual(changed, ['text-input'], '★13f 가 값을 바꾸는 행은 text-input 하나여야 한다(지시 D6)');
+  assert.deepEqual([...OW.changes], changed, '★등재 changes 가 실제로 값이 바뀌는 행과 다르다');
+  const b = build();
+  const ow = b.overwrites.find((o) => o.from === '13f');
+  console.log('   13f 읽음 ' + ow.read + ' · 덮음 ' + ow.overwritten.length + ' · 같음(no-op) ' + ow.noop.length + ' · 새 이름 ' + ow.added);
+  assert.equal(ow.read, inc.length);
+  assert.deepEqual(ow.overwritten, changed);
+  assert.equal(ow.noop.length, inc.length - changed.length);
+  assert.equal(ow.added, 0);
+  /* 덮어쓰기는 행을 늘리지 않는다 — 대조군(13f 안 읽음)과 행 수 같다. */
+  const ctl = build(canon, undefined, no13f());
+  assert.equal(b.rows.length, ctl.rows.length, '★덮어쓰기가 행을 늘렸다(이어 붙인 것이다)');
+  /* ★절대수가 아니라 **대조군과 같은 수**로 문다(count-locks L4 · 덮어쓰기는 같은 이름 행을 늘리지 않는다). */
+  const tiRows = (x) => x.rows.filter((r) => r.role === 'text-input' && r.board === '7j');
+  assert.equal(tiRows(b).length, tiRows(ctl).length, '★text-input 행 수가 대조군과 다르다(이어 붙인 것이다)');
+  assert.equal(b.out.find((t) => t.name === '--v2-text-input-size').val, '16px');
+  assert.equal(ctl.out.find((t) => t.name === '--v2-text-input-size').val, '15px', '대조군(13f 안 읽음)이 15 가 아니면 이 잠금은 공허하다');
+  const disk = readFileSync(OUT, 'utf8');
+  const hit = tokenLines(disk, '--v2-text-input-size');
+  assert.equal(hit.length, 1, '--v2-text-input-size 디스크 ' + hit.length + ' 줄');
+  assert.ok(hit[0].includes(': 16px;'), '디스크 값이 16 이 아니다: ' + hit[0]);
+  /* 이름 중복 0 — 디스크 선언 이름이 모두 한 번. */
+  const names = disk.split('\n').map((l) => /^\s*(--v2-[A-Za-z0-9-]+):/.exec(l)).filter(Boolean).map((m) => m[1]);
+  assert.equal(new Set(names).size, names.length, '★디스크에 같은 토큰 이름이 둘 이상');
+});
+
+test('T11 ★★다른 토큰 바이트 0 변경 — 대조군(13f 안 읽음)과 다른 줄은 text-input 두 줄뿐 · 날짜 두 행 그대로', { skip: MISSING || MISSING_I }, () => {
+  const canon = readFileSync(CANON, 'utf8');
+  const got = css(build()).split('\n');
+  const ctl = css(build(canon, undefined, no13f())).split('\n');
+  assert.equal(got.length, ctl.length, '줄 수가 다르다');
+  const diff = [];
+  got.forEach((l, i) => { if (l !== ctl[i]) diff.push([ctl[i], l]); });
+  console.log('   대조군과 다른 줄 ' + diff.length + ' / ' + got.length);
+  assert.deepEqual(diff.map(([o]) => /^\s*(--v2-[A-Za-z0-9-]+):/.exec(o)?.[1]), ['--v2-text-input-size', '--v2-text-input-weight'],
+    '★text-input 두 줄 밖이 바뀌었다');
+  assert.ok(diff[0][0].includes(': 15px;') && diff[0][1].includes(': 16px;'), '크기 15 → 16 이 아니다');
+  assert.equal(diff[1][0].split('/*')[0], diff[1][1].split('/*')[0], 'weight 값이 바뀌었다(주석 = 쓰는 자리 칸만 바뀌어야 한다)');
+  for (const n of ['--v2-text-input-date-size', '--v2-text-input-date-weight', '--v2-text-input-date-tracking',
+    '--v2-text-input-date-s-size', '--v2-text-input-date-s-weight', '--v2-text-input-date-s-tracking']) {
+    assert.deepEqual(tokenLines(got.join('\n'), n), tokenLines(ctl.join('\n'), n), n + ' 가 바뀌었다(「그대로」 행)');
+  }
+});
+
+test('T12 ★뮤테이션 — 13f 값 칸 망가짐(CSS 값 반쪽 · 값 ↔ CSS 값 어긋남) → 던진다', { skip: MISSING || MISSING_I }, () => {
+  const canon = readFileSync(CANON, 'utf8');
+  const real = readFileSync(incomingPath(RC21I), 'utf8');
+  const readWith = (text) => (f) => (f === RC21I ? text : readFileSync(incomingPath(f), 'utf8'));
+  assert.ok(build(canon, readWith(real)).out.length > 0, '대조군 — 진짜 판은 선다');
+  const half = mut13f(real, '<span>font-size: 16px; font-weight: 400;</span>', '<span>font-size: 16px; font-weight 400;</span>');
+  assert.throws(() => build(canon, readWith(half)), /반만 읽었다|못 읽었다/);
+  const skew = mut13f(real, '<span>16px · 400</span>', '<span>17px · 400</span>');
+  assert.throws(() => build(canon, readWith(skew)), /값 칸과 CSS 값 칸이 다르다/);
+  const junk = mut13f(real, '<span>16px · 400</span>', '<span>16px · 400 · 크게</span>');
+  assert.throws(() => build(canon, readWith(junk)), /값 칸/);
+});
+
+test('T13 ★뮤테이션 — 13f 안에 같은 이름 행이 둘 → 던진다', { skip: MISSING || MISSING_I }, () => {
+  const canon = readFileSync(CANON, 'utf8');
+  const real = readFileSync(incomingPath(RC21I), 'utf8');
+  const readWith = (text) => (f) => (f === RC21I ? text : readFileSync(incomingPath(f), 'utf8'));
+  const dup = mut13f(real, '>text-input-date-s</div>', '>text-input-date</div>');
+  assert.throws(() => build(canon, readWith(dup)), /같은 이름 행이 2/);
+});
+
+test('T14 ★뮤테이션 — 13f 에 7j 에 없는 이름 → 던진다(조용히 새 토큰으로 붙이지 않는다)', { skip: MISSING || MISSING_I }, () => {
+  const canon = readFileSync(CANON, 'utf8');
+  const real = readFileSync(incomingPath(RC21I), 'utf8');
+  const readWith = (text) => (f) => (f === RC21I ? text : readFileSync(incomingPath(f), 'utf8'));
+  const unknown = mut13f(real, '>text-input-date-s</div>', '>text-input-date-xs</div>');
+  assert.throws(() => build(canon, readWith(unknown)), /7j 에 없는 이름/);
+});
+
+test('T15 ★뮤테이션 — 「그대로」 날짜 행 값이 바뀜 → 던진다 · 등재 changes 행이 안 바뀜 → 던진다', { skip: MISSING || MISSING_I }, () => {
+  const canon = readFileSync(CANON, 'utf8');
+  const real = readFileSync(incomingPath(RC21I), 'utf8');
+  const readWith = (text) => (f) => (f === RC21I ? text : readFileSync(incomingPath(f), 'utf8'));
+  /* 값 칸·CSS 값 칸을 **같이** 바꾼다(어긋남 검사가 아니라 「그대로」 검사가 울어야 한다). */
+  let moved = mut13f(real, '<span>30px · 300 · .02em</span>', '<span>31px · 300 · .02em</span>');
+  moved = mut13f(moved, '<span>font-size: 30px; font-weight: 300; letter-spacing: .02em;</span>', '<span>font-size: 31px; font-weight: 300; letter-spacing: .02em;</span>');
+  assert.throws(() => build(canon, readWith(moved)), /그대로/);
+  let stale = mut13f(real, '<span>16px · 400</span>', '<span>15px · 400</span>');
+  stale = mut13f(stale, '<span>font-size: 16px; font-weight: 400;</span>', '<span>font-size: 15px; font-weight: 400;</span>');
+  assert.throws(() => build(canon, readWith(stale)), /바꾼다고 등재/);
 });

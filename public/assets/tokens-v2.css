@@ -165,8 +165,8 @@
   --v2-text-input-date-s-size: 18px;   /* 보드 구성원 생년월일 칸 */
   --v2-text-input-date-s-weight: 300;   /* 보드 구성원 생년월일 칸 */
   --v2-text-input-date-s-tracking: .02em;   /* 보드 구성원 생년월일 칸 */
-  --v2-text-input-size: 15px;   /* 보드 부르는 이름 칸 */
-  --v2-text-input-weight: 400;   /* 보드 부르는 이름 칸 */
+  --v2-text-input-size: 16px;   /* 보드 부르는 이름 칸 · 궁합 상대 부르는 이름 칸(7e ①) · 궁합 상대 태어난 시 고르기 칸(13e) */
+  --v2-text-input-weight: 400;   /* 보드 부르는 이름 칸 · 궁합 상대 부르는 이름 칸(7e ①) · 궁합 상대 태어난 시 고르기 칸(13e) */
   --v2-radius-tag: 8px;   /* 「모름」 태그 · 「열리는 중」 · 작은 굴리기 */
   --v2-space-row: 15px 16px 15px 16px;   /* 리포트 층 줄 (6a · 6b · 6c) */
   --v2-band-soft: #FBEEDC;   /* 쓰는 자리: public/assets/v2-report.css:82(리포트 밴드 배지 바탕) */

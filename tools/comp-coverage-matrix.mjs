@@ -2082,7 +2082,7 @@ export const INCOMING_STATUS = Object.freeze({
   'RC21-I:13c': { status: '미구현', impl: '', note: '12a ③ 정방향 이어 판 — 걸음 ②③④ 라벨 = 걸음 이름 넷(끌림·긴장·요즘 관계·이해) + 둘째 줄 「풀이」(`v2steps.interpLabel`) — 이행 대기 `0332 §9-1` D2' },
   'RC21-I:13d': { status: '미구현', impl: '', note: '4e 이어 판 — 드러내기 세 상태(r2 수락 · `{story}` 를 `{interp}` 뒤 → `{understand}` 뒤로 · 배지 줄은 8f 라벨 「나의 오늘」 그대로 카드 밖) · 진행 글자 「두 사람 운을 합치는 중이에요」(은유 교체) — 이행 대기 `0332 §9-1` D4' },
   'RC21-I:13e': { status: '미구현', impl: '', note: '7e ① 이어 판 — 태어난 시 = 시 단위 0..23 고르기 · 분 칸 0 · 「몰라요」 1급 · 저장 로컬 · 성별 칸은 K-011 답 전 그대로 — 이행 대기 `0332 §9-1` D5(B9)' },
-  'RC21-I:13f': { status: '미구현', impl: '', note: '7j 이어 표 — 입력 글자 크기 토큰(`--v2-text-input-size` 15 → 16 · 시 고르기 칸까지 포함) — 이행 대기 `0332 §9-1` D6(생성기가 incoming 13f 표를 읽게)' },
+  'RC21-I:13f': { status: '비화면', impl: 'tools/measure/0301-tokens-v2-gen.mjs', note: '7j 덮어쓰기 표(입력 글자 크기 토큰) — 화면이 아니라 표 · 읽는 자 = 생성기 `mode:\'overwrite\'`(판 3 행 · 덮음 1 = text-input 15 → 16 · 같음 2 = 날짜 두 행 · 새 이름 0) · `0332 §9-1` D6 · 잠금 = 생성기 시험 T10~T15' },
 });
 
 /**
