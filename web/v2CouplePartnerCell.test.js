@@ -5,7 +5,8 @@
  *   C2 자리표시 **색** = 컴프 7e ① 의 자리 글자 색 — 생년월일 칸 · 부르는 이름 칸 둘 다 · 그 값이 해석된
  *      `--v2-ink-placeholder` 와 같다(토큰 경유 · 인라인 hex 0).
  *   C3 생년월일 자리표시의 크기·굵기·자간 = 컴프(대조군 — 칸 옷은 앞 회차에 이미 섰다 · 자리표시가 그 옷을 탄다).
- *   C4 부르는 이름 칸의 자리표시 글자 = 컴프(대조군 · 이미 섰다).
+ *   C4 부르는 이름 칸의 자리표시 글자 = 컴프(대조군 · 이미 섰다) · ★글자 크기 = 컴프(칸 · 자리표시 둘 다 —
+ *      D6(a1e9be1)이 `--v2-text-input-size` 를 16 으로 올리고 배선이 칸에 걸었다 · 기록만이던 줄이 단언이 됐다).
  *   C0 글꼴 — `web/v2FontProbe.js` 로 적재 대기 + 그려진 글꼴(CDP) 확인 뒤에 잰다.
  *   G1(`0332 §2-10`) 「그 사람 보기」(curious) 부르는 이름 칸 자리표시 색도 같은 토큰(표 용도 = 입력 자리 글자 일반 ·
  *      생년월일 칸은 이 면에 자리표시 글자 자체가 없어 색 비교 대상이 아니다 — 기록만).
@@ -14,8 +15,8 @@
  *
  * ★대조군 = **컴프를 직접 렌더해 잰 값**(`_comp-import/live-Lumi-v2.dc.html` 7e 첫 판) — ⛔값을 이 파일에 베끼지 않는다.
  *   컴프 칸은 라벨 글자(`v2steps.birthLabel`·`v2steps.nameLabel`)로 집는다 — 못 찾으면 던진다.
- * ⚠️★**이 자가 안 보는 것**: 부르는 이름 칸 글자 크기(컴프 16 · 코드 15 = `--v2-text-input-size` — 16 에 맞는 이름 있는 토큰이
- *   없어 **멈춘 값** · 보고) · 컴프의 「0/6」 셈 · 「(선택)」 색 갈림 · 태어난 시 · 성별(K-002 C 4 몫) · 「그 사람 보기」 면의
+ * ⚠️★**이 자가 안 보는 것**: 부르는 이름 칸 글자 **굵기·자간**(크기는 C4 가 문다 · 넷 전부는 web/v2NameInputSize.test.js) ·
+ *   칸 라벨 크기(→ web/v2NameInputSize.test.js N2) · 컴프의 「0/6」 셈 · 「(선택)」 색 갈림 · 태어난 시 · 성별(K-002 C 4 몫) · 「그 사람 보기」 면의
  *   글자·크기·자간(G1 은 색만) · 보드 면 칸 · 360 뷰포트 · vi.
  * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다. 서버는 `listen(0)` + error→reject.
  */
@@ -192,10 +193,12 @@ test('C3 생년월일 자리표시 크기·굵기·자간 = 컴프(대조군 · 
   assert.deepEqual(pick(r.code.birth), pick(r.comp.birth));
 });
 
-test('C4 부르는 이름 자리표시 글자 = 컴프(대조군) · ⚠️글자 크기는 안 문다(멈춘 값 — 기록만)', { skip: SKIP }, async (t) => {
+test('C4 부르는 이름 자리표시 글자 = 컴프(대조군) · ★글자 크기 = 컴프 7e ①(칸 · 자리표시 — D6 배선)', { skip: SKIP }, async (t) => {
   const r = await walk();
   assert.equal(r.code.name.placeholder, r.comp.name.text);
-  t.diagnostic(`부르는 이름 글자 크기 — 컴프 ${r.comp.name.fontSize} · 코드 ${r.code.name.fontSize}(이름 있는 토큰 없음 · 멈춤)`);
+  t.diagnostic(`부르는 이름 글자 크기 — 컴프 ${r.comp.name.fontSize} · 코드 칸 ${r.code.name.inputFontSize} · 자리표시 ${r.code.name.fontSize}`);
+  assert.equal(r.code.name.inputFontSize, r.comp.name.fontSize, '부르는 이름 칸 글자 크기가 컴프와 다르다');
+  assert.equal(r.code.name.fontSize, r.comp.name.fontSize, '부르는 이름 자리표시 크기가 컴프와 다르다');
 });
 
 test('G1 ★★「그 사람 보기」(curious) 부르는 이름 칸 자리표시 색도 같은 토큰 `--v2-ink-placeholder`(`0332 §2-10` · `0331 §5-10`)', { skip: SKIP }, async (t) => {

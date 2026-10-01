@@ -390,10 +390,13 @@
   line-height: var(--v2-text-question-l-line);
   letter-spacing: var(--v2-text-question-l-tracking);
 }
+/* ★칸 라벨 = 13(컴프 `7e` ① · `13e` ⓞ 「생년월일」·「부르는 이름 (선택)」 · `0332` D6 qa 권고 2).
+   ⚠️토큰 **크기만 빌렸다** — `--v2-text-body-s-size` 의 역할 주석은 「첫 신호 {signal0}」다(라벨 자리 이름이 표에 없다).
+   빌림이 맞는지는 감독 확인 대기(보고). 굵기·줄높이는 그 토큰에서 안 가져온다. */
 .v2-steps .v2-skeleton__target-label,
 .v2-steps .v2-skeleton__name-label {
   margin: 0;
-  font-size: var(--v2-text-input-size);
+  font-size: var(--v2-text-body-s-size);
   color: var(--v2-ink-secondary);
 }
 .v2-steps .v2-skeleton__target-input,
@@ -406,6 +409,12 @@
   padding: 16px 18px;
   color: var(--v2-ink-primary);
   font: inherit;
+}
+/* ★부르는 이름 칸 글자 = 표 `text-input`(16 · 400 — `13f` 「쓰는 자리」 보드 · 궁합 상대 이름 칸 · `0332` D6 qa 권고 1).
+   궁합 · 그 사람 보기 · 보드(둘) = 넷. ⛔자간은 안 건다(`13f` 가 letter-spacing 0 을 지웠다). 잠금 web/v2NameInputSize.test.js. */
+.v2-steps .v2-skeleton__name-input {
+  font-size: var(--v2-text-input-size);
+  font-weight: var(--v2-text-input-weight);
 }
 .v2-steps .v2-skeleton__target-input {
   border: 1.5px solid var(--v2-cta-bg);
