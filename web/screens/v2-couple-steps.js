@@ -491,7 +491,10 @@ function renderSteps(host, rows, labels) {
     s.appendChild(line('t-h2 v2-step__q', r.q));
     s.appendChild(line('t-body v2-step__body', r.body));
     /* ⛔끌림에는 신호·해석이 **없다**(09장 §2-a 규약 5 꼬리) — 표지도 안 단다(임시가 아니라 규칙이다). */
-    if (r.signal) s.appendChild(line('t-body v2-step__signal', r.signal));
+    /* ★★{signal} 내렸다(2026-10-01 · 판정 0329 §3 B8 · 0328 §5-B 3 · 0288 꼴) — 층 표(_workspace/0329/layer-table/)가
+       3/3 걸음에서 {signal} 과 {interp} 가 **같은 밴드 필드**를 읽는다는 전제를 확인해 같은 뜻을 두 번 말하던
+       줄을 지웠다. ⛔값 계산은 그대로(coupleStepTexts 의 signal 필드 무접촉 · 팩 키 step.signal-interp.13~27
+       는 지우지 않는다 — 09장 §2 재료표 교정은 감독 몫). {interp} 만 선다. */
     if (r.interp) s.appendChild(line('t-body v2-step__interp', r.interp));
     if (r.story) s.appendChild(line('t-body v2-step__story', r.story));
     /* ★긴장·흐름은 카드 자리다(09장 §1 · 위치 `aToB`·`bToA`) — 08장이 `pair-2` 시드를 박아 섰다.
