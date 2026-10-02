@@ -266,6 +266,8 @@ const OPTS = { skip: SKIP, timeout: 240000 };
  * ⇒ {score} 0(규약 8 은 favor 가 있을 때만). 배지 있는 표본이 둘 미만이면 R2·R3 은 공허하다 — R0 이 센다.
  */
 const HAS_BADGE = Object.freeze({ base: true, onlyB: true, onlyA: false });
+/** 표본별 걸음 ① 카드 유무 — onlyA 는 용신이 안 선다(밴드 uncertain · 0332 §9-1 D3 qa G3). */
+const HAS_ATTRACT = Object.freeze({ base: true, onlyB: true, onlyA: false });
 const COMP_ORDER = Object.freeze(['label:이해', 'slot:{understand}', 'slot:{story}', 'rule', 'label:풀이', 'slot:{interp}']);
 
 test('R0 ★대조군·글꼴 — 컴프 13d ⓒ 차례 · 배지 줄 카드 밖 · 13d 줄 옷 = 8f 줄 옷 · 코드 글꼴 커버리지 · pageerror 0', OPTS, async (t) => {
@@ -319,7 +321,7 @@ test('R2 ★배지 줄 = 카드 밖 「나의 오늘」 + {score} — 앞 형제
   for (const [name, v] of Object.entries(r.code)) {
     const c = v.card;
     /* 제외 하나(셈 머리) — 걸음 ① 카드 틀 라벨: 문서에 0 또는 1 · 걸음 ④ 에선 안 보인다. */
-    assert.ok(c.cardLabelLeaves <= 1, `${name} 걸음 ① 카드 「${LABEL}」 ${c.cardLabelLeaves}`);
+    assert.equal(c.cardLabelLeaves, HAS_ATTRACT[name] ? 1 : 0, `${name} 걸음 ① 카드 「${LABEL}」 ${c.cardLabelLeaves}`);
     assert.equal(c.cardLabelVisible, 0, `${name} 걸음 ④ 에서 걸음 ① 카드 라벨이 보인다`);
     if (!HAS_BADGE[name]) {
       /* 내 오늘 favor 가 없는 판(나의 생시 없음) = 배지 0 · 라벨만 남지 않는다(맨몸 라벨 0). */

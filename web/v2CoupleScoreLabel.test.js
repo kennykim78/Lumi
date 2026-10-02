@@ -164,7 +164,7 @@ test('S1 ★★걸음 ④ 에서 `{score}` 배지 바로 앞 형제가 틀 라�
     assert.ok(SCORES.includes(a.scoreText), `${r.sample.id}: 배지 글자가 밴드 다섯 밖 — '${a.scoreText}'`);
     assert.equal(a.labelCount, 1, `${r.sample.id}: 「${LABEL}」 노드 ${a.labelCount}(하나여야 한다)`);
     /* 제외 하나(위 readScoreArea 머리) — 걸음 ① 카드 틀 라벨은 끌림 걸음이 서는 표본에서 문서에 1 · 걸음 ④ 에선 안 보인다. */
-    assert.ok(a.cardLabelCount <= 1, `${r.sample.id}: 걸음 ① 카드 「${LABEL}」 ${a.cardLabelCount}`);
+    assert.equal(a.cardLabelCount, 1, `${r.sample.id}: 걸음 ① 카드 「${LABEL}」 ${a.cardLabelCount}`);
     assert.equal(a.cardLabelVisible, 0, `${r.sample.id}: 걸음 ④ 에서 걸음 ① 카드 라벨이 보인다`);
     assert.equal(a.prevIsLabel, true, `${r.sample.id}: 배지 바로 앞 형제가 라벨이 아니다`);
     assert.equal(a.labelVisible, 1, `${r.sample.id}: 라벨이 안 보인다`);
@@ -188,7 +188,7 @@ test('S3 이해 걸음 전에는 라벨·배지가 안 보인다(자리 = 09장 
     const a = r.atStep1;
     assert.equal(a.labelVisible, 0, `${r.sample.id}: 걸음 ① 에서 라벨이 보인다`);
     /* 걸음 ① 의 「나의 오늘」은 배지 틀이 아니라 {signal0} 카드 틀이다(7e ④ · 13b · 제외 하나) — 그쪽 수만 따로 센다. */
-    assert.ok(a.cardLabelVisible <= 1, `${r.sample.id}: 걸음 ① 카드 라벨 ${a.cardLabelVisible}`);
+    assert.equal(a.cardLabelVisible, 1, `${r.sample.id}: 걸음 ① 카드 라벨 ${a.cardLabelVisible}`);
     assert.equal(a.scoreVisible, false, `${r.sample.id}: 걸음 ① 에서 배지가 보인다`);
   }
 });
