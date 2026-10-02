@@ -17,6 +17,7 @@
 // ★★장이 채운 것(2026-09-22 · 0284·0286) — ⇒ 임시 다섯이 내려갔다:
 //   · 끌림 걸음에는 {signal}·{interp} 가 **서지 않는다**(09장 §2-a 규약 5 꼬리) — 임시가 아니라 규칙이다.
 //   · 흐름 = directional.bToA · current 는 {flow_couple} 몫(같은 줄).
+//     ★2026-10-02(07장 §4-1-3 · 0334 §3 C1ⓑ): 흐름 밴드 = 엔진 relation.flowStep.to(bToA 를 두 사람의 오늘 합으로 한 단 옮김).
 //   · pair-2 덱 시드 = **두 사람 id 정렬해 이음** + dayIndex(08장) ⇒ 긴장·흐름에 카드가 선다.
 //   · 저장 키 = lumi:action:couple:<pairId>:<date>(10장 §3) ⇒ **첫 선택 고정이 궁합에도 선다**.
 //   · {score} = **A(나)의 오늘 favor**(09장 §2 48행) ⇒ 이해 걸음 뒤 배지.
@@ -119,10 +120,13 @@ export function coupleStepTexts(pack, relation, cards = null, myFavorBand = null
 
   /* ★09장 §2-a 규약 5 꼬리(`0284`)가 둘을 박았다 — 긴장 = `aToB` · 흐름 = **`bToA`**(카드 위치 B→A 와 같은 방향).
      `current` 는 `{flow_couple}` 몫이라 밴드로 안 쓴다 ⇒ 앞 회차의 임시(`flowBand`)가 내려갔다.
-     ⛔안 선 걸음의 밴드는 **묻지도 않는다**(묻는 자는 null 에서 여전히 던진다). */
+     ⛔안 선 걸음의 밴드는 **묻지도 않는다**(묻는 자는 null 에서 여전히 던진다).
+     ★★흐름 밴드 = 엔진 relation.flowStep.to(2026-10-02 · 07장 §4-1-3 · 0334 §3 C1ⓑ) — bToA 밴드를 두 사람의
+     오늘 합으로 한 단 옮긴 값이다(헌법 제6조 「정적 궁합만으로 지금을 말하지 않는다」). 화면은 **읽기만** 한다
+     (불변 #1 — 판단을 web 에 두지 않는다 · 앞 판의 bToA 직독 줄이 내려갔다). 필드가 없으면 던진다(모르면 터진다). */
   const has = (step) => stood.includes(step);
   const tensionBand = has('tension') ? bandOf(relation.directional.aToB, 'tension') : null;
-  const flowBand = has('flow') ? bandOf(relation.directional.bToA, 'flow') : null;
+  const flowBand = has('flow') ? bandOf(relation.flowStep ? { band: relation.flowStep.to } : null, 'flow') : null;
   const understand = has('understand') ? understandBand(relation.directional) : null;
 
   const band = { attract: null, tension: tensionBand, flow: flowBand, understand };

@@ -77,15 +77,29 @@ const SAMPLES = Object.freeze([
   { me: ME_B, target: '1960-02-14' },   // flow:good
   { me: ME_B, target: '1960-03-07' },   // understand:good
   { me: ME_B, target: '1960-04-20' },   // flow:hard
+  { me: ME_B, target: '1960-01-07' },   // ★flow:caution — 07장 §4-1-3 뒤 흐름이 오늘 합으로 옮겨 01-22 의 caution 이 neutral 로 갔다(0334 C1ⓑ)
 ].map(Object.freeze));
 const WHEN = '2026-08-05'; // 하네스 시계와 같다(`_workspace/0329/qa-signal/` 원자료가 이 날짜로 땄다).
 
+/**
+ * ★★흐름 밴드 = 07장 §4-1-3(2026-10-02 · `0334 §3` C1ⓑ) — bToA 밴드를 두 사람의 오늘 합으로 한 단 옮긴 값.
+ * ⛔엔진 필드(`relation.flowStep`)를 베끼지 않는다 — 장 글자대로 **다시 잰다**(차례·단계·문턱을 여기 따로 적는다).
+ */
+const FLOW_ORDER = Object.freeze(['hard', 'caution', 'neutral', 'smooth', 'good']);
+const FLOW_STAGE = Object.freeze({ hard: -2, caution: -1, neutral: 0, smooth: 1, good: 2 });
+function flowTodayBand(relation) {
+  const from = relation.directional.bToA.band;
+  let s = 0;
+  for (const side of [relation.current.a, relation.current.b]) if (side) s += FLOW_STAGE[side.band];
+  const at = FLOW_ORDER.indexOf(from) + (s >= 2 ? 1 : (s <= -2 ? -1 : 0));
+  return FLOW_ORDER[Math.max(0, Math.min(4, at))];
+}
 function expectedBands(relation) {
   const d = relation.directional;
   const understand = d.aToB && d.bToA
     ? (d.aToB.value <= d.bToA.value ? d.aToB.band : d.bToA.band)
     : (d.aToB ? d.aToB.band : d.bToA.band);
-  return { tension: d.aToB.band, flow: d.bToA.band, understand };
+  return { tension: d.aToB.band, flow: flowTodayBand(relation), understand };
 }
 
 test('L2 ★★엔진 재계산 밴드가 15/15 칸을 덮는다(시드가 흘러 표본이 줄면 던진다)', () => {

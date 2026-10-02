@@ -7,10 +7,10 @@
  *   ⇒ 같은 판정을 다시 세운다. 다만 바늘은 이제 **팩이 아니라 보존 파일**에서 집는다
  *   (`.Lumi_doc/retired/0288-step-keys.json` · 걷힌 글자는 거기에만 산다 · ⛔리터럴 복사 0).
  *
- * P0   표본 7 페어가 네 걸음 전부 서고 · 엔진 재계산 밴드가 **15/15 칸**(②③④ × 밴드 5)을 덮는다(미만이면 던진다).
+ * P0   표본 8 페어가 네 걸음 전부 서고 · 엔진 재계산 밴드가 **15/15 칸**(②③④ × 밴드 5)을 덮는다(미만이면 던진다).
  * P0-b 보존 파일의 궁합 ②③④ `{signal}` 15 문장이 칸마다 하나씩 · 비지 않고 · 겹치지 않고 · 지금 팩 어디에도 없다
  *      · ②③④ `{interp}` 15 칸은 팩에 있고 그 안에 바늘이 없다(바늘이 공허하거나 거짓 빨강이 되지 않는다).
- * P1 ★★실렌더 × 3 × 7 페어 — ②③④ 에 `.v2-step__signal` 노드 0 · 문서 어디에도(숨은 노드 textContent ·
+ * P1 ★★실렌더 × 3 × 8 페어 — ②③④ 에 `.v2-step__signal` 노드 0 · 문서 어디에도(숨은 노드 textContent ·
  *      **모든 요소의 모든 속성 값**) 보존 15 문장 0 · `{interp}` 는 서고 팩과 바이트 동일 · 덮은 칸 15/15 ·
  *      pageerror 0 · 원자료 3 회 동일.
  * P2 ①끌림은 그대로 — `{signal}`·`{interp}` 둘 다 없음(규약 5 꼬리).
@@ -68,7 +68,7 @@ function retiredSignalNeedles(rows = RETIRED.행) {
 const SIGNAL_NEEDLES = retiredSignalNeedles();
 
 /**
- * 표본 7 페어 — qa 가 찾은 시드(`_workspace/0329/qa-signal/02-seeds.json`·`03-seeds2.json`)에서 15 칸을 덮는 묶음.
+ * 표본 8 페어 — qa 가 찾은 시드(`_workspace/0329/qa-signal/02-seeds.json`·`03-seeds2.json`)에서 15 칸을 덮는 묶음.
  * ★밴드는 여기 적지 않는다 — P0 이 `judgePair` 로 **다시 재서** 센다.
  */
 const ME_A = Object.freeze({ birth: '1990-05-17', hour: 10 });
@@ -81,16 +81,31 @@ const SAMPLES = Object.freeze([
   { me: ME_A, target: '1960-04-15' },
   { me: ME_B, target: '1960-03-07' },
   { me: ME_B, target: '1960-04-20' },
+  /* ★flow:caution — 07장 §4-1-3(0334 C1ⓑ) 뒤 흐름이 오늘 합으로 옮겨 앞 표본 일곱이 caution 칸을 잃었다 ⇒ 여덟째. */
+  { me: ME_B, target: '1960-01-07' },
 ].map(Object.freeze));
 const WHEN = '2026-08-05'; // 하네스 시계(tools/harness-clock FIXED_DATE)와 같다.
 
+/**
+ * ★★흐름 밴드 = 07장 §4-1-3(2026-10-02 · `0334 §3` C1ⓑ) — bToA 밴드를 두 사람의 오늘 합으로 한 단 옮긴 값.
+ * ⛔엔진 필드(`relation.flowStep`)를 베끼지 않는다 — 장 글자대로 **다시 잰다**(차례·단계·문턱을 여기 따로 적는다).
+ */
+const FLOW_ORDER = Object.freeze(['hard', 'caution', 'neutral', 'smooth', 'good']);
+const FLOW_STAGE = Object.freeze({ hard: -2, caution: -1, neutral: 0, smooth: 1, good: 2 });
+function flowTodayBand(relation) {
+  const from = relation.directional.bToA.band;
+  let s = 0;
+  for (const side of [relation.current.a, relation.current.b]) if (side) s += FLOW_STAGE[side.band];
+  const at = FLOW_ORDER.indexOf(from) + (s >= 2 ? 1 : (s <= -2 ? -1 : 0));
+  return FLOW_ORDER[Math.max(0, Math.min(4, at))];
+}
 /** ②③④ 걸음 → 밴드 산식(09장 §1 · ⛔화면 값을 베끼지 않고 다시 잰다). */
 function expectedBands(relation) {
   const d = relation.directional;
   const understand = d.aToB && d.bToA
     ? (d.aToB.value <= d.bToA.value ? d.aToB.band : d.bToA.band)
     : (d.aToB ? d.aToB.band : d.bToA.band);
-  return { tension: d.aToB.band, flow: d.bToA.band, understand };
+  return { tension: d.aToB.band, flow: flowTodayBand(relation), understand };
 }
 const bandsOf = (s) => expectedBands(judgePair(s.me, { birth: s.target }, WHEN, null).relation);
 
@@ -107,7 +122,7 @@ function assertFullCoverage(cells, where) {
   }
 }
 
-test('P0 ★표본 7 페어가 네 걸음 전부 서고 · 엔진 재계산 밴드가 15/15 칸을 덮는다(미만이면 던진다)', () => {
+test('P0 ★표본 8 페어가 네 걸음 전부 서고 · 엔진 재계산 밴드가 15/15 칸을 덮는다(미만이면 던진다)', () => {
   for (const s of SAMPLES) {
     const { relation } = judgePair(s.me, { birth: s.target }, WHEN, null);
     assert.ok(relation.natal.aToB, `${s.me.birth}×${s.target}: 끌림이 안 선다 — 표본을 바꿔라`);
@@ -340,7 +355,7 @@ const realRuns = () => (runs ||= (async () => {
   return out;
 })());
 
-test('P1 ★★실렌더 × 3 × 7 페어 — ②③④ signal 노드 0 · 문서 어디에도 보존 15 문장 0 · {interp} 팩과 바이트 동일 · 15/15 · pageerror 0', { skip: SKIP }, async (tc) => {
+test('P1 ★★실렌더 × 3 × 8 페어 — ②③④ signal 노드 0 · 문서 어디에도 보존 15 문장 0 · {interp} 팩과 바이트 동일 · 15/15 · pageerror 0', { skip: SKIP }, async (tc) => {
   const bandsList = SAMPLES.map(bandsOf);
   const real = await realRuns();
   for (const [i, run] of real.entries()) {
