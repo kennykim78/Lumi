@@ -42,7 +42,11 @@ import { savePartnerHour, normalizeHour, HOURS } from '../partnerHour.js';
 import { POSITION_KEYS, cardNameKey, PRECISION_BIRTHTIME } from '../v2StepKeys.js';
 import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm, backButton, ensureV2Styles, stepBar } from './v2-skeleton-bits.js';
 /* ★뒤로 가는 손이 상대 칸에서 돌아갈 문의 주소 — 문이 든다(보드와 같다). */
-import { DOOR_HASH } from './v2-door.js';
+import { DOOR_HASH, DOORS } from './v2-door.js';
+/* ★걸음 ① 두 카드의 {signal0} — 「상대 보기」와 **같은 함수**(같은 슬롯 · 다른 트레이스 · 09장 §2-e · 13b 주석). */
+import { curiousSignal0 } from './v2-curious-steps.js';
+/* ★걸음 ① 주사위 그림(7e ④ 굴리기 전 · 13b 굴린 뒤) — 값을 안 받는다(눈 = 그림 · 0332 §9 결정 1). */
+import { coupleDiceShape } from './v2-shapes.js';
 import {
   COUPLE_STEPS, COUPLE_FACES, Q_COUPLE, Q_FIRST_BY_FACE, ATTRACT, TENSION_BY_BAND, FLOW_COUPLE_BY_BAND,
   UNDERSTAND_BY_BAND, STORY_BY_BAND, COUPLE_INTERP, SCORE_BY_BAND,
@@ -169,10 +173,11 @@ export const FACE_LABEL_KEY = Object.freeze({
 /**
  * ★★걸음 ②③④ 라벨 키(2026-10-02 · 판정 0332 §9-1 D2 · §2-1 ③ 감독 글자 · 컴프 RC21-I 13a · 13c · 13d) —
  *   라벨 = 걸음 이름 하나(조사 0) · 둘째 줄 라벨은 기존 v2steps.interpLabel(풀이) 하나를 같이 쓴다.
- *   ⛔끌림(①)은 여기 없다 — 굴린 뒤 판(13b)은 D3 몫이다(이 표에 없는 걸음은 라벨 0).
- *   잠금: web/v2CoupleStepLabel.test.js(글자 = ko 키 = 컴프 · 자리 · 옷).
+ *   ★★끌림(①) = 「끌림」(2026-10-02 · 판정 0332 §9-1 D3 · 컴프 RC21-I 13b) — **굴린 뒤에만** 선다 · 짝 하나(풀이 0).
+ *   잠금: web/v2CoupleStepLabel.test.js(②③④ 글자 = ko 키 = 컴프 · 자리 · 옷) · web/v2CoupleRoll.test.js R3(①).
  */
 export const STEP_LABEL_KEY = Object.freeze({
+  attract: 'v2steps.coupleStepLabel.attract',
   tension: 'v2steps.coupleStepLabel.tension',
   flow: 'v2steps.coupleStepLabel.flow',
   understand: 'v2steps.coupleStepLabel.understand',
@@ -391,8 +396,11 @@ export function renderV2CoupleSteps(person, when) {
             steps.appendChild(line('t-caption v2-step__precision', pv));
           }
         }
+        /* ★걸음 ① 두 카드의 {signal0}(7e ④ · 13b) — 나 = paired.a · 상대 = paired.b(같은 슬롯 · 다른 트레이스).
+           ⛔끌림 걸음이 안 서면 **묻지 않는다**(카드는 그 걸음의 장이다 — 0332 §9-1 D3 「끌림 걸음 0 이면 이 블록 0」). */
+        const todays = () => ({ me: curiousSignal0(pack, paired.a).text, them: curiousSignal0(pack, paired.b).text });
         renderSteps(steps, coupleStepTexts(pack, paired.relation,
-          cardTexts(pack, tarotPack, paired.tarot), myBand, face), labels, setRail);
+          cardTexts(pack, tarotPack, paired.tarot), myBand, face), labels, setRail, todays);
       };
       /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */
       picker.replaceChildren();
@@ -587,8 +595,45 @@ export function cardPair(step, card, labels) {
   return row;
 }
 
+/** ★걸음 ① 두 카드의 그 사람 보기 주소 — 문의 표가 든다(⛔주소 글자를 여기 안 적는다 · 없으면 터진다). */
+export const COUPLE_CURIOUS_HASH = (() => {
+  const d = DOORS.find((x) => x.id === 'couple/curious');
+  if (!d) throw new Error('v2-couple-steps: no couple/curious door');
+  return d.hash;
+})();
+
+/**
+ * ★★걸음 ① 의 두 카드(정본 7e ④ · 컴프 RC21-I 13b 「두 카드 — 남습니다」) — 왼쪽 「나의 오늘」 · 오른쪽 「{상대 이름}의 오늘」.
+ *   두 틀이 **같은 슬롯 {signal0}** 을 하나씩 든다(같은 슬롯 · 다른 트레이스 · 09장 §2-e 「상대 보기」) ·
+ *   오른쪽 틀만 「상대의 오늘 보기 ›」(이동이지 걸음 행동이 아니다 · 7f). 굴리기 전·뒤 **같은 자리**에 남는다.
+ *   ⛔글자는 i18n 키뿐(v2steps.myToday · theirToday · curiousEnter) — 새 글자 0. 옷 = v2-couple.css.
+ * @param {{me:string, them:string}} signal0 두 사람의 {signal0} 글자
+ * @param {{me:string, them:string}} labels 틀 라벨의 이름(부르는 이름 · 비면 자리 글자)
+ */
+export function todayPair(signal0, labels) {
+  const row = document.createElement('div');
+  row.className = 'v2-couple__today';
+  for (const side of PAIR_SIDES) {
+    const card = document.createElement('div');
+    card.className = 'v2-couple__today-card';
+    card.setAttribute('data-side', side);
+    const label = side === 'me' ? t('v2steps.myToday') : t('v2steps.theirToday').replace('{name}', labels.them);
+    card.appendChild(line('v2-couple__today-label', label));
+    card.appendChild(line('v2-couple__today-signal', signal0[side]));
+    if (side === 'them') {
+      const a = document.createElement('a');
+      a.className = 'v2-couple__today-link';
+      a.setAttribute('href', COUPLE_CURIOUS_HASH);
+      a.textContent = t('v2steps.curiousEnter');
+      card.appendChild(a);
+    }
+    row.appendChild(card);
+  }
+  return row;
+}
+
 /** 걸음 넷을 얹는다 — ①만 보이고 나머지는 **다음** 으로 열린다(0278 §4 「가장 단순한 한 가지」). */
-function renderSteps(host, rows, labels, onStep) {
+function renderSteps(host, rows, labels, onStep, todays) {
   /* ★레일 — 걸음 ① 을 열 때 한 번 · 「다음」 마다 다시(선 걸음 0 이면 total 0 = 레일 0). */
   onStep(1, rows.length);
   /** 걸음 → 그 걸음 **뒤에 붙는 줄**(카드 밖) — 걸음이 열릴 때 같이 연다. */
@@ -600,13 +645,58 @@ function renderSteps(host, rows, labels, onStep) {
     s.setAttribute('data-couple-step', r.step);
     if (r.band) s.setAttribute('data-band', r.band);
     s.hidden = r.n !== 1;
+    /* ★★걸음 ① 끌림 = **굴리기**(2026-10-02 · 판정 0332 §9-1 D3 · 정본 7e ④ → 컴프 RC21-I 13b).
+       굴리기 전(7e ④): 두 카드 → 가름선 → 질문 → 주사위(마름모) → 「굴리기」. 라벨 · {attract} · 「다음」 숨음.
+       굴린 뒤(13b): 주사위는 **멈춘 그림**으로 그 자리(눈 다섯) · 아래 라벨 「끌림」 + {attract} 한 줄 · 「굴리기」 → 「다음」 ·
+       두 카드 · 질문은 자리를 지킨다. ⛔풀이 0 · 풀이 위 가름선 0(끌림에는 {interp} 가 안 선다 · 09장 §2-a 규약 5 꼬리).
+       ★{attract} 는 이미 정해진 값이다(coupleStepTexts · 결정론) — 굴리기는 **여는 방식**이지 새 값이 아니다.
+       ⛔굴린 상태를 저장하지 않는다(다시 열면 굴리기 전 · 시드·캐시 키 무접촉). 잠금 web/v2CoupleRoll.test.js. */
+    const rollGate = r.step === 'attract';
+    if (rollGate) {
+      s.appendChild(todayPair(todays(), labels));
+      const rule = document.createElement('div');
+      rule.className = 'v2-couple__today-rule';
+      rule.setAttribute('aria-hidden', 'true');
+      s.appendChild(rule);
+    }
     /* ★★걸음 ① 의 질문은 **고른 면**이 정한다(2026-09-23 · 7판 7e) — 고르는 자리가 걸음 ① **앞**에 섰다
        ⇒ 앞 회차의 표지(`coupleFace`)가 내려갔다. 고른 면 칩은 **머리 오른쪽**(7e ④ · `setHeadChip`)이다. */
     s.appendChild(line('t-h2 v2-step__q', r.q));
+    let die = null;
+    let roll = null;
+    if (rollGate) {
+      die = coupleDiceShape('idle');
+      s.appendChild(die);
+      roll = document.createElement('button');
+      roll.type = 'button';
+      roll.className = 'btn btn--primary v2-step__act';
+      roll.textContent = t('v2steps.actDice');              // ★7e ④ 「굴리기」 — 오늘 면 주사위와 같은 키(새 글자 0)
+      s.appendChild(roll);
+    }
     /* ★★두 짝 라벨(0332 §9-1 D2 · 13a · 13c · 13d) — 걸음 라벨은 본문 **바로 앞** · 풀이 라벨은 {interp} **바로 앞**.
        글자는 i18n 키뿐(STEP_LABEL_KEY · v2steps.interpLabel) · 점·가름선·사이는 옷(v2-couple.css). */
-    if (STEP_LABEL_KEY[r.step]) s.appendChild(line('t-caption v2-step__step-label', t(STEP_LABEL_KEY[r.step])));
-    s.appendChild(line('t-body v2-step__body', r.body));
+    const stepLabel = STEP_LABEL_KEY[r.step] ? line('t-caption v2-step__step-label', t(STEP_LABEL_KEY[r.step])) : null;
+    if (stepLabel) s.appendChild(stepLabel);
+    const bodyLine = line('t-body v2-step__body', r.body);
+    s.appendChild(bodyLine);
+    if (rollGate) {
+      if (stepLabel) stepLabel.hidden = true;
+      bodyLine.hidden = true;
+      s.setAttribute('data-rolled', '0');
+      roll.addEventListener('click', () => {
+        const acted = coupleDiceShape('acted');
+        if (typeof s.replaceChild === 'function') {           // 최소 DOM 대역(0278-walk)에는 없다 — 그 판은 흐름만 잰다
+          s.replaceChild(acted, die);
+          die = acted;
+        }
+        if (stepLabel) stepLabel.hidden = false;
+        bodyLine.hidden = false;
+        roll.hidden = true;
+        s.setAttribute('data-rolled', '1');
+        const nx = s.querySelector(':scope > .v2-step__next');
+        if (nx) nx.hidden = false;
+      });
+    }
     /* ★★{story} 자리 = 이해 칸 안 · {understand} **바로 뒤** · 새 라벨 0(2026-10-02 · 판정 0332 §9-1 D4 · §9 네 자리 결정 2 ·
        컴프 RC21-I 13d ⓒ r2 · 09장 §1 「이해 = 넷의 합류 → {understand} · {story}」 = 한 칸의 한 몸).
        앞 판은 {interp} 뒤였다 — 풀이는 ②③④ 두 짝 꼴대로 **카드 마지막**에 남는다. 잠금: web/v2CoupleRevealLayout.test.js R1. */
@@ -647,6 +737,7 @@ function renderSteps(host, rows, labels, onStep) {
     next.type = 'button';
     next.className = 'btn btn--primary v2-step__next';
     next.textContent = t('v2steps.next');           // ★7판 7e 「다음」 — 표지가 내려갔다
+    if (s.getAttribute('data-rolled') === '0') next.hidden = true;   // ★걸음 ① 은 굴린 뒤에 「다음」(13b)
     next.addEventListener('click', () => {
       s.hidden = true;
       if (tails.has(s)) tails.get(s).hidden = true;

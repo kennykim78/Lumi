@@ -63,11 +63,16 @@ function serve() {
   });
 }
 
-/** 라벨·배지의 원자료 — 문서 전체에서 센다(⛔걸음 카드 안만 보면 카드 밖으로 옮긴 것을 못 센다). */
+/** 라벨·배지의 원자료 — 문서 전체에서 센다(⛔걸음 카드 안만 보면 카드 밖으로 옮긴 것을 못 센다).
+ *  ★제외 목록 **하나**(실행 규칙 5 — 세고 적는다): 걸음 ① 두 카드의 왼쪽 틀 라벨(`.v2-couple__today-card` 안 ·
+ *   정본 7e ④ · 컴프 13b 「나의 오늘」 · 0332 §9-1 D3) — 같은 글자의 **다른 요소**다(배지 틀이 아니라 {signal0} 카드 틀).
+ *   컴프도 둘을 다 그린다(7e ④ 카드 · 8f 배지 줄). 제외한 수는 `cardLabelCount`·`cardLabelVisible` 로 따로 세고 단언한다. */
 async function readScoreArea(page, label) {
   return page.evaluate((lab) => {
-    const leaves = [...document.body.querySelectorAll('*')]
+    const all = [...document.body.querySelectorAll('*')]
       .filter((el) => el.children.length === 0 && el.textContent.trim() === lab);
+    const inCard = all.filter((el) => !!el.closest('.v2-couple__today-card'));
+    const leaves = all.filter((el) => !inCard.includes(el));
     const scores = [...document.querySelectorAll('.v2-step__score')];
     const score = scores[0] || null;
     const prev = score ? score.previousElementSibling : null;
@@ -76,6 +81,8 @@ async function readScoreArea(page, label) {
       ? row.querySelectorAll('.v2-step__story, .v2-step__signal, .v2-step__interp, .v2-step__body, .v2-step__q').length
       : -1;
     return {
+      cardLabelCount: inCard.length,
+      cardLabelVisible: inCard.filter((el) => !!el.offsetParent).length,
       labelCount: leaves.length,
       labelVisible: leaves.filter((el) => !!el.offsetParent).length,
       scoreCount: scores.length,
@@ -119,6 +126,9 @@ function walk() {
         await page.locator('.v2-step--1').waitFor({ state: 'visible', timeout: 20000 });
         const atStep1 = await readScoreArea(page, LABEL);
         for (let n = 1; n <= 3; n += 1) {
+          /* ★걸음 ① 은 굴린 뒤에 「다음」이 선다(0332 §9-1 D3 · 13b) — 사람처럼 굴린다. */
+          const roll = page.locator(`.v2-step--${n} .v2-step__act:visible`);
+          if (await roll.count()) await roll.first().click();
           await page.locator(`.v2-step--${n} .v2-step__next`).click();
           await page.waitForTimeout(120);
         }
@@ -153,6 +163,9 @@ test('S1 ★★걸음 ④ 에서 `{score}` 배지 바로 앞 형제가 틀 라�
     assert.equal(a.scoreCount, 1, `${r.sample.id}: 배지 수 ${a.scoreCount}`);
     assert.ok(SCORES.includes(a.scoreText), `${r.sample.id}: 배지 글자가 밴드 다섯 밖 — '${a.scoreText}'`);
     assert.equal(a.labelCount, 1, `${r.sample.id}: 「${LABEL}」 노드 ${a.labelCount}(하나여야 한다)`);
+    /* 제외 하나(위 readScoreArea 머리) — 걸음 ① 카드 틀 라벨은 끌림 걸음이 서는 표본에서 문서에 1 · 걸음 ④ 에선 안 보인다. */
+    assert.ok(a.cardLabelCount <= 1, `${r.sample.id}: 걸음 ① 카드 「${LABEL}」 ${a.cardLabelCount}`);
+    assert.equal(a.cardLabelVisible, 0, `${r.sample.id}: 걸음 ④ 에서 걸음 ① 카드 라벨이 보인다`);
     assert.equal(a.prevIsLabel, true, `${r.sample.id}: 배지 바로 앞 형제가 라벨이 아니다`);
     assert.equal(a.labelVisible, 1, `${r.sample.id}: 라벨이 안 보인다`);
     assert.equal(a.scoreVisible, true, `${r.sample.id}: 배지가 안 보인다`);
@@ -174,6 +187,8 @@ test('S3 이해 걸음 전에는 라벨·배지가 안 보인다(자리 = 09장 
   for (const r of rows) {
     const a = r.atStep1;
     assert.equal(a.labelVisible, 0, `${r.sample.id}: 걸음 ① 에서 라벨이 보인다`);
+    /* 걸음 ① 의 「나의 오늘」은 배지 틀이 아니라 {signal0} 카드 틀이다(7e ④ · 13b · 제외 하나) — 그쪽 수만 따로 센다. */
+    assert.ok(a.cardLabelVisible <= 1, `${r.sample.id}: 걸음 ① 카드 라벨 ${a.cardLabelVisible}`);
     assert.equal(a.scoreVisible, false, `${r.sample.id}: 걸음 ① 에서 배지가 보인다`);
   }
 });

@@ -307,6 +307,9 @@ async function walk(browser, base, s) {
        * 대신 진단 줄(FONTS 회차 · 비교 밖)에 찍는다. */
       snaps.push(snap && { ...snap, fonts: judged.summary });
       loadedFaces.push(`${fonts.step}:${fonts.faces.filter((x) => x.status === 'loaded').length}/${fonts.faces.length}`);
+      /* ★걸음 ① 은 굴린 뒤에 「다음」이 선다(0332 §9-1 D3 · 13b) — 사람처럼 굴린다. */
+      const roll = page.locator('.v2-step:not([hidden]) .v2-step__act:visible');
+      if (await roll.count()) await roll.first().click();
       const next = page.locator('.v2-step:not([hidden]) .v2-step__next');
       if (!(await next.count())) break;
       await next.first().click();

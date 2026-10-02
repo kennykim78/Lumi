@@ -137,7 +137,12 @@ async function walk(browser, base) {
       return { headRight: head.right, chipRight: r.right, chipW: r.width, headW: head.width };
     });
     await page.screenshot({ path: join(SHOTS, 'couple-step1.png'), fullPage: true });
-    for (const n of [1, 2, 3]) await page.locator(`.v2-step--${n} .v2-step__next`).click();
+    for (const n of [1, 2, 3]) {
+      /* ★걸음 ① 은 굴린 뒤에 「다음」이 선다(0332 §9-1 D3 · 13b) — 사람처럼 굴린다. */
+      const roll = page.locator(`.v2-step--${n} .v2-step__act:visible`);
+      if (await roll.count()) await roll.first().click();
+      await page.locator(`.v2-step--${n} .v2-step__next`).click();
+    }
     await page.locator('.v2-step--4').waitFor({ state: 'visible', timeout: 20000 });
     const myToday = await page.evaluate((names) => {
       const f = document.querySelector('.v2-step__score-frame');

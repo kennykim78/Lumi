@@ -1,4 +1,4 @@
-// v2 오늘 면 **부품 그림** — 컴프 `4b`·`4c`·`4d` 의 마크업을 그대로 옮긴 것 (판정 `0305 §2` 2)
+// v2 오늘 면 **부품 그림** — 컴프 `4b`·`4c`·`4d` 의 마크업을 그대로 옮긴 것 (판정 `0305 §2` 2) · 궁합 면 걸음 ① 주사위(7e ④ · 13b)
 //
 // ★★**짓지 않는다.** 여기 있는 모양은 전부 컴프가 그린 것이고, 이 파일이 하는 일은
 //   그 **중첩과 비율을 그대로 옮기는 것**뿐이다. 색·그림자·반경은 `tokens-v2.css`(= 컴프 표의 생성물)로 간다.
@@ -75,6 +75,28 @@ export const DICE_PIPS = Object.freeze({
   idle: Object.freeze([[1, 1], [2, 2], [3, 3]]),
   acted: Object.freeze([[1, 1], [3, 1], [2, 2], [1, 3], [3, 3]]),
 });
+
+/**
+ * ★★궁합 면 걸음 ① 끌림의 주사위(2026-10-02 · 판정 0332 §9-1 D3 · §9 네 자리 결정 1).
+ *   굴리기 전 = 정본 7e ④ 그림(판 안 마름모 하나) · 굴린 뒤 = 컴프 RC21-I 13b 「멈춤」 그림(눈 다섯 = DICE_PIPS.acted).
+ *   ⚠️★눈은 **그림**이다 — 끌림 값과 짝 0. 그래서 이 함수는 **값을 받지 않는다**(받을 자리가 없으면 짝지을 수도 없다).
+ *   옷(장밋빛 · 96 판)은 v2-couple.css 의 v2-shape--couple 이 든다. 잠금 web/v2CoupleRoll.test.js R1·R2·R6.
+ * @param {'idle'|'acted'} variant
+ * @returns {HTMLElement}
+ */
+export function coupleDiceShape(variant) {
+  if (variant === 'acted') {
+    const box = toolShape('dice', 'acted');
+    box.classList.add('v2-shape--couple');
+    return box;
+  }
+  if (variant !== 'idle') throw new Error(`v2-shapes: unknown couple dice variant '${variant}'`);
+  const box = document.createElement('span');
+  box.className = 'v2-shape v2-shape--dice v2-shape--idle v2-shape--couple';
+  box.setAttribute('aria-hidden', 'true');
+  part(box, 'v2-shape__gem');
+  return box;
+}
 
 /** ★컴프에 그림이 있는 도구 — 바깥이 값으로 물을 수 있게 내놓는다(⛔목록을 두 곳에 안 적는다). */
 export const SHAPED = Object.freeze(['dice', 'pendulum', 'crystal', 'almanac']);

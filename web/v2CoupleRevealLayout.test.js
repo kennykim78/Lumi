@@ -8,7 +8,7 @@
  *   R1 ★{story} 자리 — 코드 이해 걸음 안 차례 = 걸음 라벨 → 본문({understand}) → {story} → 풀이 라벨 → {interp} (**붙어서**) ·
  *      {story} 하나 · 새 라벨 0(라벨 수 = 걸음 라벨 하나 + 풀이 라벨 하나) · 본문 → {story} 사이 = 컴프 {understand} → {story} 사이.
  *   R2 ★배지 줄 = 카드 밖 「나의 오늘」 + {score} — 줄의 바로 앞 형제 = 이해 걸음(카드) · 줄은 걸음 카드 안에 없다 ·
- *      「나의 오늘」 노드 문서 전체 1 · 줄 글자 = 라벨 + 배지뿐 · 라벨 글자 = ko `v2steps.myToday` = 컴프 13d·8f 라벨 글자 ·
+ *      「나의 오늘」 노드 문서 전체 1(★제외 하나 = 걸음 ① 카드 틀 라벨 · 0332 §9-1 D3 · 따로 셈) · 줄 글자 = 라벨 + 배지뿐 · 라벨 글자 = ko `v2steps.myToday` = 컴프 13d·8f 라벨 글자 ·
  *      카드 → 줄 사이 = 컴프 카드 → 줄 사이.
  *   R3 ★배지 줄 옷 = 컴프 13d ⓒ — 점(크기·색·반경) · 라벨(크기·굵기·색·글꼴) · 알약(크기·굵기·색·바탕·테두리·반경·안쪽) ·
  *      줄 정렬(가로 가운데 · 세로 가운데 · 사이) · 줄 너비 = 앞 카드 너비.
@@ -156,8 +156,14 @@ function codeCardInPage(label) {
   const story = step.querySelector(':scope > .v2-step__story');
   const rows = [...document.querySelectorAll('.v2-step__score-row')].filter((e) => !!e.offsetParent);
   const row = rows[0] || null;
-  const leaves = [...document.body.querySelectorAll('*')].filter((el) => el.children.length === 0 && el.textContent.trim() === label);
+  /* ★제외 하나(실행 규칙 5): 걸음 ① 두 카드의 왼쪽 틀 라벨(.v2-couple__today-card · 정본 7e ④ · 13b · 0332 §9-1 D3)은
+     같은 글자의 다른 요소({signal0} 카드 틀)라 배지 라벨 셈에서 뺀다 — 뺀 수는 cardLabelLeaves 로 따로 남긴다. */
+  const allLeaves = [...document.body.querySelectorAll('*')].filter((el) => el.children.length === 0 && el.textContent.trim() === label);
+  const cardLeaves = allLeaves.filter((el) => !!el.closest('.v2-couple__today-card'));
+  const leaves = allLeaves.filter((el) => !cardLeaves.includes(el));
   return {
+    cardLabelLeaves: cardLeaves.length,
+    cardLabelVisible: cardLeaves.filter((el) => !!el.offsetParent).length,
     step: 'understand',
     order: {
       stepLabel: idx('.v2-step__step-label'), body: idx('.v2-step__body'), story: idx('.v2-step__story'),
@@ -222,6 +228,9 @@ function walk() {
         await page.locator('.v2-steps__steps > *').first().waitFor({ state: 'attached' });
         for (let i = 0; i < 4; i += 1) {
           if (await page.locator('[data-couple-step="understand"]:not([hidden])').count()) break;
+          /* ★걸음 ① 은 굴린 뒤에 「다음」이 선다(0332 §9-1 D3 · 13b) — 사람처럼 굴린다. */
+          const roll = page.locator('.v2-step:not([hidden]) .v2-step__act:visible');
+          if (await roll.count()) await roll.first().click();
           const nx = page.locator('.v2-step:not([hidden]) .v2-step__next');
           if (!(await nx.count())) break;
           await nx.first().click();
@@ -309,6 +318,9 @@ test('R2 ★배지 줄 = 카드 밖 「나의 오늘」 + {score} — 앞 형제
   assert.equal(LABEL, r.comp.badge8f.label.text, 'ko v2steps.myToday ≠ 컴프 8f 라벨');
   for (const [name, v] of Object.entries(r.code)) {
     const c = v.card;
+    /* 제외 하나(셈 머리) — 걸음 ① 카드 틀 라벨: 문서에 0 또는 1 · 걸음 ④ 에선 안 보인다. */
+    assert.ok(c.cardLabelLeaves <= 1, `${name} 걸음 ① 카드 「${LABEL}」 ${c.cardLabelLeaves}`);
+    assert.equal(c.cardLabelVisible, 0, `${name} 걸음 ④ 에서 걸음 ① 카드 라벨이 보인다`);
     if (!HAS_BADGE[name]) {
       /* 내 오늘 favor 가 없는 판(나의 생시 없음) = 배지 0 · 라벨만 남지 않는다(맨몸 라벨 0). */
       assert.equal(c.scoreRows, 0, `${name} favor 없는 판에 배지 줄 ${c.scoreRows}`);

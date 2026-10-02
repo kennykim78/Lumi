@@ -173,6 +173,12 @@ function walk() {
         await page.locator('.v2-step--1').waitFor({ state: 'visible' });
         push('couple', 'friend', 'step1', await bodyText(page));
         for (let n = 1; n <= 3; n += 1) {
+          /* ★걸음 ① 은 굴린 뒤에 「다음」이 선다(0332 §9-1 D3 · 13b) — 사람처럼 굴린다(굴린 뒤 글자도 센다). */
+          const roll = page.locator(`.v2-step--${n} .v2-step__act:visible`);
+          if (await roll.count()) {
+            await roll.first().click();
+            push('couple', 'friend', `step${n}-rolled`, await bodyText(page));
+          }
           await page.locator(`.v2-step--${n} .v2-step__next`).click();
           await page.locator(`.v2-step--${n + 1}`).waitFor({ state: 'visible' });
           push('couple', 'friend', `step${n + 1}`, await bodyText(page));

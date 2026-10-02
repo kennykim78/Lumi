@@ -218,6 +218,9 @@ function walk() {
         const steps = [];
         const fonts = [];
         for (let i = 0; i < 4; i += 1) {
+          /* ★걸음 ① 은 굴린 뒤에 라벨·「다음」이 선다(0332 §9-1 D3 · 13b) — 굴린 뒤를 잰다(①의 글자 옷 잠금은 web/v2CoupleRoll.test.js). */
+          const roll = page.locator('.v2-step:not([hidden]) .v2-step__act:visible');
+          if (await roll.count()) await roll.first().click();
           const f = await page.evaluate(fontsInPage);            // ★글꼴 적재 대기(공유 몸) · 걸음마다
           const m = await page.evaluate(codeLabelsInPage);
           if (!m.step) break;

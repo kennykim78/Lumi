@@ -192,7 +192,13 @@ function walk() {
         await page.locator('.v2-steps__steps > *').first().waitFor({ state: 'attached' });
         await page.evaluate(fontsInPage);
         states.push({ state: 'step1', ...(await page.evaluate(codeRailInPage)) });
+        /* ★걸음 ① 은 굴린 뒤에 「다음」이 선다(0332 §9-1 D3 · 13b) — 사람처럼 굴린다(레일은 굴려도 그대로). */
+        const rollIfAny = async () => {
+          const roll = page.locator('.v2-step:not([hidden]) .v2-step__act:visible');
+          if (await roll.count()) await roll.first().click();
+        };
         for (let i = 2; i <= 4; i += 1) {
+          await rollIfAny();
           const nx = page.locator('.v2-step:not([hidden]) .v2-step__next');
           if (!(await nx.count())) break;
           await nx.first().click();
@@ -211,6 +217,7 @@ function walk() {
         await backAndRepick('last');
         await page.locator(`.v2-steps__picker [data-face="${s.face}"]`).first().click();
         await page.locator('.v2-steps__steps > *').first().waitFor({ state: 'attached' });
+        await rollIfAny();
         const nx2 = page.locator('.v2-step:not([hidden]) .v2-step__next');
         let reTag = '1';
         if (await nx2.count()) { await nx2.first().click(); reTag = '2'; }

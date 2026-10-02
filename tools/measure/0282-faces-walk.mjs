@@ -145,6 +145,9 @@ async function walkCouple(page) {
   for (let n = 1; n <= 4; n += 1) {
     if (!await visible(page, `.v2-step--${n}`)) return { reached: n - 1, total: 4, stop: `걸음 ${n} 이 안 열린다` };
     if (n === 4) break;
+    /* ★걸음 ① 은 굴린 뒤에 「다음」이 선다(0332 §9-1 D3 · 13b) — 사람은 굴린다(완주의 정의). */
+    const roll = page.locator(`.v2-step--${n} .v2-step__act`);
+    if (await roll.count() && await roll.first().isVisible()) await roll.first().click();
     const next = page.locator(`.v2-step--${n} .v2-step__next`);
     if (!await next.isVisible()) return { reached: n, total: 4, stop: `걸음 ${n}→${n + 1} 버튼이 **안 보인다**` };
     await next.click();
