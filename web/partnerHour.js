@@ -6,7 +6,9 @@
  *
  * ★★**계산에 들어가는 자리는 하나** — `judgePair` 의 상대 `hour`(사주 축 정밀화 · 불변 #3 P5 규칙).
  *   ⛔시드(쌍 덱 id · 카드 배치 · 액션 키 · 도장 · 부르는 이름 키)에는 **안 들어간다** — 그 자리들은 생일만 받는다.
- *   잠금: `web/partnerHour.test.js`(이 모듈) · `web/v2CoupleHour.test.js`(화면 · 네트워크 · 시드 인자).
+ *   잠금: `web/v2CoupleHour.test.js` H0(이 모듈 · 순수 · 키 · 지우기 · 수입 0) · H1~H8(화면 · 네트워크 · 시드 인자) ·
+ *   `web/v2CoupleHourRefill.test.js`(다시 채우기 · 데이터 삭제의 인메모리 폴백) · `web/v2CoupleHourGa4.test.js`(분석 값 0).
+ *   ★다시 읽는 자리 = 궁합 상대 칸(`web/screens/v2-couple-steps.js` · 생년월일 여덟 자리 → `partnerHourOf` → 시 칸).
  *
  * ★**자리와 수명**: `localStorage` `lumi:v2hour:<생일>` · 부르는 이름(`web/callName.js`)과 같은 꼴 ·
  *   「몰라요」 또는 빈 칸이면 **지운다**(⛔「모름」을 값으로 남기지 않는다 — 엔진 입력은 0..23 또는 없음 둘뿐).
@@ -81,7 +83,26 @@ export function partnerHourOf(birth) {
   return normalizeHour(raw);
 }
 
-/** ⛔시험·데이터 삭제용 — in-memory 폴백을 비운다. */
+/** ⛔시험용 — in-memory 폴백을 비운다. */
 export function _resetMemory() {
   _memory = new Map();
+}
+
+/**
+ * ★「내 데이터 삭제」(`clearAllLocal`)에서 부른다 — **인메모리 폴백까지** 지운다(`clearReports`·`clearRitual` 선례).
+ *   `lumi:*` 일괄 삭제는 저장소가 막힌 환경의 `_memory` 를 못 본다 ⇒ 여기서 비운다 · 저장소의 이 접두 키도 같이 지운다.
+ *   잠금: `web/v2CoupleHourRefill.test.js` R4 · `web/deleteData.test.js` DD3.
+ */
+export function clearPartnerHours() {
+  _memory = new Map();
+  const store = safeStorage();
+  if (!store) return;
+  try {
+    const keys = [];
+    for (let i = 0; i < store.length; i += 1) {
+      const k = store.key(i);
+      if (k && k.indexOf(KEY_PREFIX + ':') === 0) keys.push(k);
+    }
+    for (const k of keys) store.removeItem(k);
+  } catch { /* 삭제 실패 무음 */ }
 }

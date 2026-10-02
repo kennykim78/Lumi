@@ -80,7 +80,26 @@ export function callNameOf(birth) {
   return trimName(raw);
 }
 
-/** ⛔시험·데이터 삭제용 — in-memory 폴백을 비운다. */
+/** ⛔시험용 — in-memory 폴백을 비운다. */
 export function _resetMemory() {
   _memory = new Map();
+}
+
+/**
+ * ★「내 데이터 삭제」(`clearAllLocal`)에서 부른다 — **인메모리 폴백까지** 지운다(`clearReports`·`clearRitual` 선례).
+ *   `lumi:*` 일괄 삭제는 저장소가 막힌 환경의 `_memory` 를 못 본다 ⇒ 여기서 비운다 · 저장소의 이 접두 키도 같이 지운다.
+ *   잠금: `web/v2CoupleHourRefill.test.js` R5 · `web/deleteData.test.js` DD3.
+ */
+export function clearCallNames() {
+  _memory = new Map();
+  const store = safeStorage();
+  if (!store) return;
+  try {
+    const keys = [];
+    for (let i = 0; i < store.length; i += 1) {
+      const k = store.key(i);
+      if (k && k.indexOf(KEY_PREFIX + ':') === 0) keys.push(k);
+    }
+    for (const k of keys) store.removeItem(k);
+  } catch { /* 삭제 실패 무음 */ }
 }

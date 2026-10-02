@@ -19,6 +19,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join as pjoin } from 'node:path';
+import { stripComments } from '../tools/strip-strings.mjs';
 
 const ROOT = pjoin(dirname(fileURLToPath(import.meta.url)), '..');
 const APP = readFileSync(pjoin(ROOT, 'web/app.js'), 'utf8');
@@ -52,9 +53,10 @@ test('DD2 ★접두 하나로 지운다 — 새 키가 생겨도 같이 지워�
 });
 
 test('DD3 ★인메모리 폴백도 정리한다(차단 환경에서 잔존 0)', () => {
-  const body = clearBody();
-  for (const fn of ['clearSelfMemory', 'clearReports', 'clearRitual']) {
-    assert.ok(body.includes(fn), `★${fn} 를 안 부른다 — 저장소가 막힌 환경에서 값이 남는다`);
+  /* ★말하는 줄(주석)이 아니라 하는 줄(부름)로 묻는다 — 주석을 걷은 본문에서 「이름(」 을 찾는다(0332 D5 qa 틈 4). */
+  const body = stripComments(clearBody(), 'clearAllLocal');
+  for (const fn of ['clearSelfMemory', 'clearReports', 'clearRitual', 'clearPartnerHours', 'clearCallNames']) {
+    assert.match(body, new RegExp('\\b' + fn + '\\s*\\(\\s*\\)'), `★${fn} 를 안 부른다 — 저장소가 막힌 환경에서 값이 남는다`);
   }
 });
 

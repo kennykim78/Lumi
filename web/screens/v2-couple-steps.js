@@ -38,7 +38,7 @@ import { digitsToISO } from '../ui/birthField.js';
 /* ★부르는 이름 — **기기 안에만** · ⛔계산 인자로 안 간다(03장 한 줄 · `web/callName.js` 머리). */
 import { saveCallName, callNameOf } from '../callName.js';
 /* ★상대의 태어난 시 — **기기 안에만** · 시 단위 0..23 · 계산 자리는 judgePair 의 상대 hour 하나(0332 §9-1 D5 · 13e). */
-import { savePartnerHour, normalizeHour, HOURS } from '../partnerHour.js';
+import { savePartnerHour, partnerHourOf, normalizeHour, HOURS } from '../partnerHour.js';
 import { POSITION_KEYS, cardNameKey, PRECISION_BIRTHTIME } from '../v2StepKeys.js';
 import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm, backButton, ensureV2Styles, stepBar } from './v2-skeleton-bits.js';
 /* ★뒤로 가는 손이 상대 칸에서 돌아갈 문의 주소 — 문이 든다(보드와 같다). */
@@ -435,6 +435,15 @@ export function renderV2CoupleSteps(person, when) {
   const storageNote = form.querySelector('.v2-skeleton__storage-note');
   if (!storageNote) throw new Error('v2-couple-steps: storage note missing — the hour row has no place (13e order)');
   form.insertBefore(hour.el, storageNote);
+  /* ★★저장된 시 다시 채우기(0332 D5 qa 틈 1 · K-002 「이 기기에만 저장」 = 다시 쓴다) — 생년월일 칸이 여덟 자리가 되면
+     그 생일로 저장된 시를 읽어 시 칸을 채운다. 저장 값이 없으면 **아무것도 안 한다**(빈 칸 판 = HEAD 와 바이트 동일).
+     ⛔사람이 고른 시 · 「몰라요」는 덮지 않는다(hourCell.refill 규칙) · 읽기만 한다(네트워크 0 · 시드 무접촉).
+     잠금 web/v2CoupleHourRefill.test.js. */
+  const birthInput = form.querySelector('.v2-skeleton__target-input');
+  birthInput.addEventListener('input', () => {
+    const b = digitsToISO(birthInput.value);
+    hour.refill(b ? partnerHourOf(b) : null);
+  });
   body.appendChild(form);
 
   /** 머리 오른쪽의 고른 면 칩 — 고르지 않은 길이면 칩 0. */
@@ -478,7 +487,9 @@ export const HOUR_STATE_ATTR = 'data-hour-state';
  *   · 값 = 0..23 또는 null(빈 칸 · 몰라요) — 둘 다 null 이라 엔진 입력이 같다(03장: 「모름」 = null).
  * 글자: 라벨 birth.hourLabel · 단추 onboarding.hourUnknownValue · 자리 글자 v2steps.hourPlaceholder · 보기 v2steps.hourValue.
  * @param {string} inputId 상대 칸 id(고르기 칸 id = 그 뒤에 -hour)
- * @returns {{el:HTMLElement, value:()=>number|null}}
+ * ★refill(h) — 저장된 시로 칸을 채운다(0332 D5 qa 틈 1). 사람이 고른 시 · 「몰라요」는 안 덮는다 ·
+ *   다시 채운 시가 서 있는데 생일이 바뀌어 저장 값이 없으면 빈 칸으로 되돌린다 · 그 밖의 null 은 아무것도 안 한다.
+ * @returns {{el:HTMLElement, value:()=>number|null, refill:(h:number|null)=>void}}
  */
 export function hourCell(inputId) {
   const row = document.createElement('div');
@@ -521,19 +532,42 @@ export function hourCell(inputId) {
     unknown.setAttribute('aria-pressed', s === 'unknown' ? 'true' : 'false');
   };
   setState('empty');
+  /* ★지금 서 있는 시가 **다시 채운 값**인가(사람이 고른 값과 가른다 — 사람 손은 덮지 않는다). */
+  let refilled = false;
   unknown.addEventListener('click', () => {
     select.value = '';                                   // ★몰라요 = 고른 시를 지운다(값이 남지 않는다)
+    refilled = false;
     setState('unknown');
   });
   /* 시 칸을 다시 누르면 몰라요가 풀린다(13e 둘째 주석) — 누르기 · 키보드 둘 다. */
   select.addEventListener('focus', () => {
     if (row.getAttribute(HOUR_STATE_ATTR) === 'unknown') setState('empty');
   });
-  select.addEventListener('change', () => setState(select.value === '' ? 'empty' : 'set'));
+  select.addEventListener('change', () => {
+    refilled = false;
+    setState(select.value === '' ? 'empty' : 'set');
+  });
+
+  const refill = (h) => {
+    const st = row.getAttribute(HOUR_STATE_ATTR);
+    if (st === 'unknown' || (st === 'set' && !refilled)) return;   // ⛔사람이 정한 것은 안 덮는다
+    const v = normalizeHour(h);
+    if (v == null) {
+      if (!refilled) return;                             // ★저장 값 없음 + 손 안 댄 칸 = 아무것도 안 한다(바이트 동일)
+      select.value = '';
+      refilled = false;
+      setState('empty');
+      return;
+    }
+    select.value = String(v);
+    refilled = true;
+    setState('set');
+  };
 
   return {
     el: row,
     value: () => (row.getAttribute(HOUR_STATE_ATTR) === 'set' ? normalizeHour(select.value) : null),
+    refill,
   };
 }
 

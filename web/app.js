@@ -163,6 +163,9 @@ import {
  *   모듈 자체는 남긴다 — 결제가 돌아올 때 되살릴 수 있어야 한다(발주 §1 「해제 ≠ 삭제」). */
 import { pinReportOnce, latestReport, clearReports, storedAnswers } from './reportsStore.js';
 import { clearRitual, getRitual, setRitual } from './ritualStore.js';
+/* ★v2 궁합 상대의 태어난 시 · 부르는 이름 — 데이터 삭제가 인메모리 폴백까지 지운다(0332 D5 qa 틈 4). */
+import { clearPartnerHours } from './partnerHour.js';
+import { clearCallNames } from './callName.js';
 import { drawDeck, drawLine } from './ritualDeck.js';
 import { mountRitualPick } from './screens/ritual-pick.js';
 import { mountRitualCard } from './screens/ritual-card.js';
@@ -7279,6 +7282,9 @@ function clearAllLocal() {
   // 리추얼·저널(사용자가 적은 문장 = 최민감)도 초기화 — 같은 이유로 early return 앞에서 호출한다.
   //   `lumi:*` 일괄 삭제만으로는 **차단 환경의 인메모리 폴백**이 남는다(clearReports 선례).
   clearRitual();
+  // v2 궁합 상대의 태어난 시 · 부르는 이름(제3자 정보)도 같은 이유로 early return 앞에서 지운다(0332 D5 qa 틈 4).
+  clearPartnerHours();
+  clearCallNames();
   let store = null;
   try {
     store = typeof localStorage !== 'undefined' ? localStorage : null;
