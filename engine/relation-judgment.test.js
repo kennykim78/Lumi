@@ -73,7 +73,8 @@ test('R4 no combined score, no text, and context is carried but unused', () => {
   const other = relationJudgment(A, B, { date: DATE, context: 'date' });
   assert.deepEqual({ ...other, why: null }, { ...r, why: null });
   // 문장 0 — 출력 어디에도 문자열 뜻이 없다(키와 밴드 이름뿐).
-  assert.deepEqual(Object.keys(r).sort(), ['current', 'directional', 'natal', 'why']);
+  // ★`flowStep` = 07장 §4-1-3 가산 필드(`0334 §3` C1ⓑ · 밴드 이름과 수만 · 문장 0) — 값은 `relation-flowstep.test.js` 가 문다.
+  assert.deepEqual(Object.keys(r).sort(), ['current', 'directional', 'flowStep', 'natal', 'why']);
 });
 
 test('R6 ★the second-class score is derived, symmetric, and NOT normalised (ch.07 s4 · order 0196)', () => {

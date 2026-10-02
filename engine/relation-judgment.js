@@ -15,8 +15,53 @@
  * 순수 · rng 0 · DOM/저장/네트워크 0 · Date 0 · 한글 리터럴 0 · 소비자 0.
  * @module engine/relation-judgment
  */
-import { favorOf } from './yongshin.js';
+import { favorOf, FAVOR_BANDS } from './yongshin.js';
 import { luckAt } from './luck.js';
+
+/* ══ 흐름 걸음의 「오늘」 — 07장 §4-1-3 (2026-10-02 · 감독 `0334 §2-1` · §3 C1ⓑ) ═════════
+ *
+ * ★헌법 제6조 「정적 궁합만으로 「지금」을 말하지 않는다」의 규칙 절이다.
+ *   흐름 걸음(③) 밴드 = `directional.bToA.band` 를 **오늘 합 `s`** 로 한 단 옮긴 값.
+ *   `s` = `current.a.band` · `current.b.band` 의 favor 단계 합(hard −2 · caution −1 · neutral 0 · smooth +1 · good +2) ·
+ *   `s ≥ +2` → 한 단 위 · `s ≤ −2` → 한 단 아래 · 그 밖 그대로 · 5 단 끝에서 멈춘다.
+ * ⚠️`current` 한쪽이 `null` 이면 그쪽은 **합에 넣지 않는다**(0 으로 채우지 않는다 · 제3조).
+ * ⛔`bToA` 가 `null` 이면 걸음이 **서지 않는다** — `current` 로 세우지 않는다(구조 없이 「오늘」만 말하지 않는다).
+ * ⛔min 을 쓰지 않는다 — 값이 셋이면 부정 쪽으로 쏠린다(`0334 §2-1` 표 20% → 77%).
+ * ★트레이스(제7조): `{from, s, step, to}` — `step` 은 옮기려던 단(−1·0·+1) · `to` 는 끝에서 멈춘 뒤의 밴드.
+ *   그래서 끝에 막힌 판은 `step ≠ 0 && to === from` 으로 읽힌다(「왜 안 움직였나」가 값에 남는다).
+ * 측정: `_workspace/0334/c1/w60/` (규칙 원문 = `measure.mjs` `candidate`). */
+
+/** favor 5 단 — 나쁜 쪽부터(`FAVOR_BANDS` 의 거울 · 차례를 두 곳에 적지 않는다). */
+export const FLOW_BAND_ORDER = Object.freeze(FAVOR_BANDS.map((b) => b.band).reverse());
+/** favor 단계 — neutral 이 0 이고 한 칸마다 1(`FLOW_BAND_ORDER` 의 자리 − neutral 자리). */
+const FLOW_STAGE_ZERO = FLOW_BAND_ORDER.indexOf('neutral');
+/** 한 단 옮기는 문턱(`|s| ≥ 2`). ★수는 여기 한 곳(07장 §4-2). */
+export const FLOW_SHIFT_AT = 2;
+
+const flowStageOf = (band) => {
+  const i = FLOW_BAND_ORDER.indexOf(band);
+  if (i < 0) throw new Error(`flowStepOf: unknown band '${band}'`);
+  return i;
+};
+
+/**
+ * 흐름 걸음 밴드 — 07장 §4-1-3.
+ * @param {{band:string}|null} bToA `directional.bToA`
+ * @param {{a:{band:string}|null, b:{band:string}|null}} current 두 사람 각자의 오늘
+ * @returns {{from:string, s:number, step:-1|0|1, to:string}|null} `bToA` 가 없으면 `null`
+ */
+export function flowStepOf(bToA, current) {
+  if (!bToA) return null;
+  const at = flowStageOf(bToA.band);
+  let s = 0;
+  for (const side of [current.a, current.b]) {
+    if (!side) continue;                         // ⛔null 은 합에서 뺀다(0 으로 안 채운다)
+    s += flowStageOf(side.band) - FLOW_STAGE_ZERO;
+  }
+  const step = s >= FLOW_SHIFT_AT ? 1 : (s <= -FLOW_SHIFT_AT ? -1 : 0);
+  const to = FLOW_BAND_ORDER[Math.max(0, Math.min(FLOW_BAND_ORDER.length - 1, at + step))];
+  return { from: bToA.band, s, step, to };
+}
 
 /**
  * 한 사람의 용신 체계가 **상대 원국**에서 얼마나 채워지나 — `NatalCompat` 한 방향.
@@ -45,7 +90,7 @@ export function natalSupport(judgment, otherNatal) {
  * @param {{natal:object, judgment:object}} b
  * @param {{date?:string, context?:string}} [opts] `context`(친구·연인·직장·모임)는
  *   ★**받아서 되돌려 줄 뿐 값을 안 바꾼다**(09장 뒤). 슬롯 이름이 곧 출력의 모양이라 지금 자리를 잡아 둔다.
- * @returns {{natal:object, directional:object, current:object, why:object}}
+ * @returns {{natal:object, directional:object, current:object, why:object, flowStep:object|null}}
  */
 export function relationJudgment(a, b, opts = {}) {
   const { date, context = null } = opts;
@@ -79,6 +124,9 @@ export function relationJudgment(a, b, opts = {}) {
       // ⚠️`0196` 조건 2 로 **파생 점수**가 생겼지만 여기 얹지 않는다(`pairScore` 는 밖에서 부른다).
       combinedScore: null,
     },
+    /* ④ ★흐름 걸음의 「오늘」(07장 §4-1-3 · `0334`) — 가산 필드 · **끝에 하나**(앞의 키·값은 바이트 그대로).
+     *   읽는 것은 위에서 이미 낸 `directional.bToA` 와 `current` 뿐이다(새 계산 · 새 시드 0). */
+    flowStep: flowStepOf(directional.bToA, current),
   };
 }
 
