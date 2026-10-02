@@ -11,6 +11,7 @@ seq:        0333
 감독자리:    §4 표(결정 패킷 15 + 종결 확인 1 — 영수증 11 항목(#10 은 §10-3 기결이라 종결 확인만) + D3 G1·G5 전용 둘 + D3 G2·G3·G6·낡은 주석 묶음 + 가드 우회 3 회째 RULES 등재 여부).
 Kenny자리:    §5 — K-010(Q1·Q2)·K-011 **결정 표 기재 요청**(답은 이미 났고 실행도 끝났다 · 새로 물을 것 0) + push `2319325..69cb46d` 실행 기록.
 읽은지시서:   `.Lumi_doc/supervisor/0332-order-ship-the-screen-and-the-line-then-shape.md` · 37,198 B · sha256 3f9eaa8ebda4c43f1ec6761a1bdebecf5f70608b3830c6412ffd9fb6fce787c4
+              ↳ 두 해시(사후 보강 · 메인 · audit 두해시 지적): 채우기 전 4a68ac6 판 18,879 B sha256 2cc4aeed49cca542d9d6773daab6d1f79ffa77bedcaaea6a58caf95922ab9dee · 채운 뒤 a7cc075 판 18,898 B sha256 bd67e4aee88c2e31976207d4dac8fbbabcea602580116da1e073e0b8e548d962 — 위 37,198 B 는 §9·§10 이 더해진 뒤 보고가 실제로 읽은 판
 읽은스냅샷:   `_comp-import/live-Lumi-v2.dc.html` 695,034 B · sha256 e96c83cb7663ebf6fb9d9cc72e23f9cf088bac9204deff500feaa20335ac4413 — **0331 때와 바이트 동일**(이 창 재임포트 0). `_comp-import/incoming/RC21-I-couple.dc.html` 52,814 B sha256 46bc60aecbfddb31949ec5b1272d4417ed975e1f34308261f38309d99a49941a · `RC21-I-copy.dc.html` sha256 8356c932192db17c481944f28f8063ababeafaca02bbf8533a893877cdcf30dd — `0332 §10-2` 가 적은 r2 값과 바이트 동일(직접 재계산).
 ---
 
