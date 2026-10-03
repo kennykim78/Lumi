@@ -20,16 +20,24 @@ const CANON = join(ROOT, '_comp-import/live-Lumi-v2.dc.html');
 const CONT = CONTINUATIONS[0];
 const MISSING = (!existsSync(CANON) || !existsSync(incomingPath(CONT.file))) && '정본 또는 incoming 부재';
 
-test('T1 ★7i = 정본 7i + 이어 8c — 절대수를 찍고 합이 맞는다', { skip: MISSING }, () => {
+test('T1 ★7i = 정본 7i + 이어(append 전부) — 절대수를 찍고 합이 맞는다', { skip: MISSING }, () => {
+  /* ★★2026-10-02(`0334 §10-3` · RC22-J) — 7i 로 가는 append 이어가 `8c` 하나에서 **셋**(8c·14a·14b)으로 늘었다.
+     ⛔`CONTINUATIONS[0]`(= 8c) 하나만 더하면 14a·14b 가 「새거나 겹친」 것처럼 보여 이 잠금이 울어버린다 —
+     그래서 **7i 로 가는 append 전부**를 훑어 더한다(replace 14c 는 행을 늘리지 않으니 0으로 빠진다). */
   const canon = readFileSync(CANON, 'utf8');
   const main = tableOf(canon, '7i').length;
-  const cont = tableOf(readFileSync(incomingPath(CONT.file), 'utf8'), CONT.from).length;
+  const appends = CONTINUATIONS.filter((c) => c.board === '7i' && (c.mode || 'append') === 'append');
+  assert.ok(appends.length > 0, '7i 로 가는 append 이어가 없으면 이 시험은 공허하다');
+  const cont = appends.reduce((n, c) => n + tableOf(readFileSync(incomingPath(c.file), 'utf8'), c.from).length, 0);
   const b = build();
   const seven = b.rows.filter((r) => r.board === '7i');
-  console.log('   7i 정본 ' + main + ' + 이어 ' + CONT.from + ' ' + cont + ' = ' + seven.length + ' · 표 전체 ' + b.rows.length);
+  console.log('   7i 정본 ' + main + ' + 이어(' + appends.map((c) => c.from).join('·') + ') ' + cont + ' = ' + seven.length + ' · 표 전체 ' + b.rows.length);
   assert.ok(cont > 0, '이어 판에서 한 행도 못 읽었으면 이 시험은 공허하다');
   assert.equal(seven.length, main + cont, '★7i 행 = 정본 + 이어 — 한 행도 새거나 겹치지 않는다');
-  assert.equal(seven.filter((r) => r.from === CONT.from).length, cont, '이어 행에 출처(`from`)가 붙는다');
+  for (const c of appends) {
+    const n = tableOf(readFileSync(incomingPath(c.file), 'utf8'), c.from).length;
+    assert.equal(seven.filter((r) => r.from === c.from).length, n, '이어 행(' + c.from + ')에 출처(`from`)가 붙는다');
+  }
 });
 
 test('T2 ★이어 행은 **자기 구획 안**에 선다 — 7i 에 없는 구획이면 던진다', { skip: MISSING }, () => {
@@ -168,16 +176,22 @@ test('T9 ★뮤테이션 — mode 지움(이어 붙이기) → 옛 주석 생존
   const real = readFileSync(incomingPath(RC19G), 'utf8');
   const readWith = (text) => (f) => (f === RC19G ? text : readFileSync(incomingPath(f), 'utf8'));
   const { old, neu } = newCell();
+  /* ★★2026-10-02(`0334 §10-3` · RC22-J r2) — `replace` 등재가 **둘**로 늘었다(7j ← RC19G-copy · 7i ← 14c).
+     이 시험은 **RC19G-copy 축만** 본다 — `noMode` 를 전체 replace 에 걸면 14c 도 이어 붙이기로 떨어져(7i 「글자
+     크기」 구획은 이미 있어 던지지 않는다 · 조용히 중복 행만 생긴다) band-soft 축과 무관한 잡음이 섞인다. */
   const rep = CONTINUATIONS.filter((c) => c.mode === 'replace');
-  assert.deepEqual(rep.map((c) => [c.board, c.from, c.file]), [['7j', 'RC19G-copy', RC19G]], '★replace 등재가 7j ← RC19G-copy 하나가 아니다');
+  assert.deepEqual(rep.map((c) => [c.board, c.from, c.file]), [
+    ['7j', 'RC19G-copy', RC19G],
+    ['7i', '14c', 'RC22-J-tokens.dc.html'],
+  ], '★replace 등재가 7j ← RC19G-copy · 7i ← 14c(RC22-J) 둘이 아니다');
   // 대조군 — 진짜 등재 · 진짜 판은 신 칸 · 교정 1.
   const ok = build(canon, readWith(real));
   assert.equal(soft(css(ok)), neu);
   assert.equal(ok.rows.filter((r) => r.corrected === 'RC19G-copy').length, 1, '교정 행 1');
   // ① mode 를 지우면(= 이어 붙이기) band-soft 행이 둘이 되고 css 는 옛 주석을 남긴다 — 잠금이 운다.
-  /* ★지우는 것은 **교정(replace) 등재의 mode 만**(2026-10-02 · `0332 §9-1 D6`) — 13f(`overwrite`)까지 지우면 13f 가 이어 붙이기로
-     떨어져 「7j 에 없는 구획」으로 먼저 던지고 이 뮤테이션은 교정 축을 못 본다. */
-  const noMode = CONTINUATIONS.map((c) => (c.mode === 'replace' ? { board: c.board, from: c.from, file: c.file } : c));
+  /* ★지우는 것은 **RC19G-copy 교정 등재의 mode 만**(2026-10-02 · `0332 §9-1 D6` · 범위를 좁힌 이유는 위 주석) —
+     13f(`overwrite`)까지 지우면 13f 가 이어 붙이기로 떨어져 「7j 에 없는 구획」으로 먼저 던지고 이 뮤테이션은 교정 축을 못 본다. */
+  const noMode = CONTINUATIONS.map((c) => (c.mode === 'replace' && c.from === 'RC19G-copy' ? { board: c.board, from: c.from, file: c.file } : c));
   const appended = build(canon, readWith(real), noMode);
   /* ★절대수가 아니라 **대조군 + 1** 로 문다(count-locks L4 · T7 과 같은 꼴). */
   const softRows = (b) => b.rows.filter((r) => r.board === '7j' && r.role === 'band-soft');
@@ -311,4 +325,57 @@ test('T15 ★뮤테이션 — 「그대로」 날짜 행 값이 바뀜 → 던�
   let stale = mut13f(real, '<span>16px · 400</span>', '<span>15px · 400</span>');
   stale = mut13f(stale, '<span>font-size: 16px; font-weight: 400;</span>', '<span>font-size: 15px; font-weight: 400;</span>');
   assert.throws(() => build(canon, readWith(stale)), /바꾼다고 등재/);
+});
+
+/* ── ★★RC22-J(2026-10-02 · director r1 반려 1(표 꼴) → r2 수락 · `0334 §9`·`§10` · 가져오기 `§10-3`) ─────────────
+ * 7i 이어 `14a`(space-card-s 18px 20px) · `14b`(space-card-pair 16px 15px) · 7i 교정 `14c`(text-body-s 용도 += 입력 칸
+ * 라벨 · 궁합 걸음 이름 칸 라벨 · 값/CSS 값 그대로) · 7j 이어 `14e`(control-h-min 44px · text-input-choice 15px/400).
+ * ★**울릴 것 먼저**(`0334 §10-3` 3) — 이 아래 셋은 `CONTINUATIONS` 에 14a·14b·14c·14e 를 더하기 **전**에는 빨갛다:
+ *   T16 은 `text-body-s.where` 가 옛 값 그대로라 교정 전 문구와 어긋나 던지고, T17 은 `b.out` 에 새 이름이 없어 던진다.
+ *   (T18 ⓒ 은 손대지 않는 값이라 등재 전에도 이미 푸르다 — 「안 바뀐 축도 독립 재현으로 같이 잰다」.) */
+const RC22J = 'RC22-J-tokens.dc.html';
+const MISSING_J = !existsSync(incomingPath(RC22J)) && 'RC22-J-tokens 부재';
+
+test('T16 ★RC22-J 14c 교정(ⓐ) — text-body-s 쓰는 자리(where) 용도 확장 · 값 · CSS 값은 그대로(교정은 글자 칸만)', { skip: MISSING || MISSING_J }, () => {
+  assert.ok(CONTINUATIONS.some((c) => c.board === '7i' && c.from === '14c' && c.file === RC22J && c.mode === 'replace'),
+    '★CONTINUATIONS 에 7i ← 14c(replace) 가 없다');
+  const b = build();
+  const row = b.rows.find((r) => r.board === '7i' && r.role === 'text-body-s');
+  assert.ok(row, 'text-body-s 행이 없다');
+  assert.equal(row.where, '첫 신호 {signal0} · 입력 칸 라벨 · 궁합 걸음 이름 칸 라벨', '★14c 교정 where 가 다르다');
+  assert.equal(row.value, '13px · 1.5', '★교정은 글자 칸만 — 값이 바뀌면 안 된다');
+  assert.equal(row.css, '합성 font-size: 13px; line-height: 1.5;', '★교정은 글자 칸만 — CSS 값이 바뀌면 안 된다');
+  assert.equal(row.corrected, '14c', '★출처(corrected)가 14c 로 안 남는다');
+});
+
+test('T17 ★RC22-J 새 이름 넷(ⓑ) — space-card-s · space-card-pair · control-h-min · text-input-choice 값 바이트', { skip: MISSING || MISSING_J }, () => {
+  assert.ok(CONTINUATIONS.some((c) => c.board === '7i' && c.from === '14a' && c.file === RC22J), '★CONTINUATIONS 에 7i ← 14a 가 없다');
+  assert.ok(CONTINUATIONS.some((c) => c.board === '7i' && c.from === '14b' && c.file === RC22J), '★CONTINUATIONS 에 7i ← 14b 가 없다');
+  assert.ok(CONTINUATIONS.some((c) => c.board === '7j' && c.from === '14e' && c.file === RC22J), '★CONTINUATIONS 에 7j ← 14e 가 없다');
+  const b = build();
+  const got = Object.fromEntries(b.out.filter((t) => ['14a', '14b', '14e'].includes(t.from)).map((t) => [t.name, t.val]));
+  assert.deepEqual(got, {
+    '--v2-space-card-s': '18px 20px 18px 20px',
+    '--v2-space-card-pair': '16px 15px 16px 15px',
+    '--v2-control-h-min': '44px',
+    '--v2-text-input-choice-size': '15px',
+    '--v2-text-input-choice-weight': '400',
+  }, '★RC22-J 가 세운 새 토큰이 표(14a·14b·14e)와 다르다 — text-input-choice 는 글자 묶음이라 두 줄(-size·-weight)로 편다');
+  const names = new Set(Object.keys(got).map((n) => n.replace(/-(size|weight)$/, '')));
+  assert.equal(names.size, 4, '★이름 접두 기준 4 이름(space-card-s·space-card-pair·control-h-min·text-input-choice) 이 아니다');
+});
+
+test('T18 ★RC22-J ⓒ — space-card 20 · text-final 15/1.7 그대로(값 · CSS 값 · 출처 무변경)', { skip: MISSING || MISSING_J }, () => {
+  const b = build();
+  const card = b.rows.find((r) => r.board === '7i' && r.role === 'space-card');
+  assert.ok(card, 'space-card 행이 없다');
+  assert.equal(card.value, '20px');
+  assert.equal(card.css, '--space-card: 20px;');
+  assert.equal(card.from, undefined, '★space-card 는 정본 행 — 이어·교정 출처가 붙으면 안 된다');
+  assert.equal(card.corrected, undefined, '★space-card 는 교정 대상이 아니다');
+  const finalSize = b.out.find((t) => t.name === '--v2-text-final-size');
+  const finalLine = b.out.find((t) => t.name === '--v2-text-final-line');
+  assert.ok(finalSize && finalLine, 'text-final 토큰이 없다');
+  assert.equal(finalSize.val, '15px');
+  assert.equal(finalLine.val, '1.7');
 });

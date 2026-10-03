@@ -2086,6 +2086,15 @@ export const INCOMING_STATUS = Object.freeze({
   'RC21-I:13d': { status: '미구현', impl: '', note: '4e 이어 판 — 드러내기 세 상태 · ★**부분**: ⓒ(r2 · `{story}` = `{understand}` 바로 뒤 · 배지 줄 8f 「나의 오늘」 카드 밖)는 615534a(`0332 §9-1` D4 · 잠금 `web/v2CoupleRevealLayout.test.js` R0~R3)로 섰다 · ⓐ 누르기 전 · ⓑ 진행 중(진행 글자 「두 사람 운을 합치는 중이에요」)은 **미구현** — 코드의 이해 걸음에 드러내기 상태가 없다(D4 멈춤 · 감독 자리)' },
   'RC21-I:13e': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '7e ① 이어 판 — 태어난 시 = 시 단위 0..23 고르기 · 분 칸 0 · 「몰라요」 1급 · 이 기기에만(`web/partnerHour.js` · 같은 생일 다시 넣으면 다시 채움) · 성별 칸 0(K-011) ↔ DOM 잠금 `web/v2CoupleHour.test.js` H0~H8(13e ⓞⓐⓑ 를 직접 렌더해 잰 값) · `web/v2CoupleHourRefill.test.js` R0~R5 · `web/v2CoupleHourGa4.test.js` G0~G2 · 이행 4b2d052(`0332 §9-1` D5 · B9)' },
   'RC21-I:13f': { status: '비화면', impl: 'tools/measure/0301-tokens-v2-gen.mjs', note: '7j 덮어쓰기 표(입력 글자 크기 토큰) — 화면이 아니라 표 · 읽는 자 = 생성기 `mode:\'overwrite\'`(판 3 행 · 덮음 1 = text-input 15 → 16 · 같음 2 = 날짜 두 행 · 새 이름 0) · `0332 §9-1` D6 · 잠금 = 생성기 시험 T10~T15 · ★쓰는 자리 배선 2/3 — 이름 칸 넷 16(궁합 · 그 사람 보기 · 보드 둘 · 잠금 `web/v2NameInputSize.test.js` N1) · 시 칸 = 13e(D5 4b2d052 · 고르기 글자 `--v2-text-input-size` · 잠금 `web/v2CoupleHour.test.js` H7) ⇒ 배선 3/3' },
+  /* ★★RC22-J(2026-10-02 · `0334 §9`·`§10` · 반려 1(표 꼴) → r2 수락 · 가져오기 `§10-3` 6). 토큰 판 다섯(14a~14e) —
+   *   화면 구현 축 **밖**(토큰 생성기가 읽는 표/주석)이라 전부 `비화면`. 14a·14b·14c·14e 는 생성기 `CONTINUATIONS` 가
+   *   읽는 표(잠금 = `tools/measure/0301-tokens-v2-gen.test.mjs` T16~T18) · 14d 는 표가 아니라 주석(생성기 등재 0 ·
+   *   이 매트릭스만 판 전수로 받는다 — `comp-reimport --incoming` 판 전수 대조용, 위 생성기 파일 주석 참고). */
+  'RC22-J:14a': { status: '비화면', impl: 'tools/measure/0301-tokens-v2-gen.mjs', note: '7i 이어 표 — space-card-s(18px 20px · 라벨 카드 안쪽) 새 행 · space-card 20 은 그대로(확인 행 · 표 밖) · 잠금 = 생성기 시험 T17·T18' },
+  'RC22-J:14b': { status: '비화면', impl: 'tools/measure/0301-tokens-v2-gen.mjs', note: '7i 이어 표 — space-card-pair(16px 15px · 두 사람 나란한 카드 안쪽) 새 행 · 판 고유값(링크 줄 보정·주사위 96·마름모 34 등)은 표 밖 비고 · 잠금 = 생성기 시험 T17' },
+  'RC22-J:14c': { status: '비화면', impl: 'tools/measure/0301-tokens-v2-gen.mjs', note: '7i 교정 표(`mode:\'replace\'`) — text-body-s 「쓰는 자리 · 요소」 칸에 입력 칸 라벨·궁합 걸음 이름 칸 라벨 용도 더함(값·CSS 값 바이트 그대로) · 잠금 = 생성기 시험 T16' },
+  'RC22-J:14d': { status: '비화면', impl: 'tools/measure/0301-tokens-v2-gen.mjs', note: '주석뿐(표 아님) — 「7g 보드 이름 칸 15 = 13f 16 이 대신한다」 결정 기록 · 생성기 `CONTINUATIONS` 등재 0(재임포트 대조 예외 — 위 생성기 파일 끝 주석 참고) · 7g 자체는 고치지 않음' },
+  'RC22-J:14e': { status: '비화면', impl: 'tools/measure/0301-tokens-v2-gen.mjs', note: '7j 이어 표(세 면 공통 · 새 역할) — control-h-min(44px · 누르는 자리 최소 높이) · text-input-choice(15px/400 · 입력 칸 옆 고르기 버튼 「몰라요」) 새 행 둘(14b·14c 결정을 옮겨 적음) · 잠금 = 생성기 시험 T17' },
 });
 
 /**

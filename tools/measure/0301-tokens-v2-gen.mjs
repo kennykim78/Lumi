@@ -258,6 +258,19 @@ export const CONTINUATIONS = Object.freeze([
    *   정본과 **바이트 같아야** 한다 = no-op · 다르면 던짐). 새 이름은 받지 않는다(13f 비고 「새 이름 0」 · 지시에 허용 없음).
    *   잠금 = 시험 T10~T15. */
   Object.freeze({ board: '7j', from: '13f', file: 'RC21-I-couple.dc.html', mode: 'overwrite', changes: Object.freeze(['text-input']) }),
+  /* ★이어 `14a`·`14b`(2026-10-02 · `0334 §10-3` 4 · RC22-J r2 수락) — 7i 「간격」 구획에 새 행 둘:
+   *   space-card-s(18px 20px · 라벨 카드 안쪽) · space-card-pair(16px 15px · 두 사람 나란한 카드 안쪽). 값 바꾼 행 0. */
+  Object.freeze({ board: '7i', from: '14a', file: 'RC22-J-tokens.dc.html' }),
+  Object.freeze({ board: '7i', from: '14b', file: 'RC22-J-tokens.dc.html' }),
+  /* ★교정 `14c`(RC22-J) — 7i `text-body-s` 「쓰는 자리 · 요소」 칸에 용도 더함(입력 칸 라벨 · 궁합 걸음 이름 칸 라벨).
+   *   값·CSS 값은 옛 행과 바이트 같다(교정은 글자 칸만 · `mode:'replace'`). */
+  Object.freeze({ board: '7i', from: '14c', file: 'RC22-J-tokens.dc.html', mode: 'replace' }),
+  /* ★이어 `14e`(RC22-J) — 7j 「세 면 공통 · 새 역할」 구획에 새 행 둘(14b·14c 결정을 옮겨 적음):
+   *   control-h-min(44px · 누르는 자리 최소 높이) · text-input-choice(15px/400 · 입력 칸 옆 고르기 버튼). 값 바꾼 행 0. */
+  Object.freeze({ board: '7j', from: '14e', file: 'RC22-J-tokens.dc.html' }),
+  /* ★재임포트 대조 예외(`0334 §10-3` 4) — `14d` 는 표가 아니라 주석뿐(「7g 이름 칸 15 = 13f 16 이 대신한다」) ⇒
+   *   이 생성기의 `CONTINUATIONS` 에는 **등재 0**. `_comp-incoming.mjs` `INCOMING_KNOWN` 쪽은 판 5개(14a~14e)를
+   *   전부 들고 있다(파일 안 판 전수 대조용) — 둘의 등재 범위가 다른 것은 의도다(표 소비 축 ≠ 판 전수 축). */
 ]);
 
 /** 이어 판의 뜻 — 없으면 이어 붙이기. ⛔목록 밖이면 던진다(모르는 뜻을 이어 붙이기로 떨구지 않는다). */

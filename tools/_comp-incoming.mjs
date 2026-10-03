@@ -122,6 +122,15 @@ export const INCOMING_KNOWN = Object.freeze([
       '12b': Object.freeze({ target: 'incoming/RC20-H-couple.dc.html' }),
       '7e ① 태어난 시 칸': Object.freeze({ target: 'live-Lumi-v2.dc.html' }),
     }) }),
+  /* ★RC22-J(2026-10-02 · director r1 반려 1(표 꼴만) → r2 수락 · `0334 §9`·`§10` · 가져오기 `§10-3`) — **토큰 판**(copy 파일 없음).
+   *   14a = 7i 이어 표(카드 안쪽 space-card 20 그대로 + 새 행 space-card-s 18px 20px) · 14b = 7i 이어 표(판 고유값 —
+   *   space-card-pair 16px 15px · control-h-min 44px · 주사위 96 · 마름모 34 · 위아래 10/4) · 14c = 7i 교정 표(text-body-s
+   *   용도 += 입력 칸 라벨·궁합 걸음 이름 칸 라벨 · 새 행 text-input-choice 15px/400 · text-final 그대로) · 14d = 7j 이어
+   *   주석(「7g 이름 칸 15 = 13f 16 이 대신」 · 표 아님 · 등재 0) · 14e = 7j 이어 표(세 면 공통 · 새 역할 ·
+   *   control-h-min · text-input-choice). 절대수 = director `0334 §10-1`(sha256 `30b5c61a…` · 26,042B) ·
+   *   r1 표 꼴 반려(구획 이름 정본 미게재·`control-h`/`text-input` 구획 오분류·한 표 뜻 혼재) → r2 수락(`0334 §10-2`). */
+  Object.freeze({ file: 'RC22-J-tokens.dc.html', req: 'RC22-J', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['14a', '14b', '14c', '14d', '14e']) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);
