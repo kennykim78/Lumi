@@ -168,13 +168,15 @@ export function setPicksOnce(face, when, picks, pairId = null, self = selfStamp(
 /**
  * ⓑⓒ — 도구 결과·진행도. ★**덮어써도 된다**(사실이 아니라 장면이다 · 10장 §1).
  * ⛔`picks` 는 여기로 못 들어온다 — 그 자리는 `setPicksOnce` 하나다.
+ * ★궁합은 `pairId` 를 넷째 자리로 받는다(`setPicksOnce` 와 같은 차례 · 10장 §3 「같은 키 안」 · `0334 §3` B1) —
+ *   ⛔새 키를 짓지 않는다: `picks` 가 앉은 그 키(`lumi:action:couple:<pairId>:<date>`)에 장면을 더한다.
  */
-export function setScene(face, when, patch, self = selfStamp()) {
+export function setScene(face, when, patch, pairId = null, self = selfStamp()) {
   if (!patch || typeof patch !== 'object') throw new TypeError('actionStore: patch must be an object');
   if ('picks' in patch) throw new TypeError('actionStore: picks goes through setPicksOnce (10 §2 first-choice-fixed)');
-  const cur = readAction(face, when, null, self);
-  writeRaw(face, when, { ...cur, ...patch, [STAMP_FIELD]: self });
-  return readAction(face, when, null, self);
+  const cur = readAction(face, when, pairId, self);
+  writeRaw(face, when, { ...cur, ...patch, [STAMP_FIELD]: self }, pairId);
+  return readAction(face, when, pairId, self);
 }
 
 /** 한 자리를 지운다 — 저장소와 폴백 **둘 다**(한쪽만 지우면 다음 읽기가 되살린다). */

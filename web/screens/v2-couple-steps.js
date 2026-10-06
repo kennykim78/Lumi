@@ -33,7 +33,7 @@ import { t } from '../i18nClient.js';
 import { loadV2Pack } from '../v2Pack.js';
 import { judgePair } from '../../engine/judge.js';
 import { deckOrder, pairDeckId } from '../../engine/tarot2/spread.js';
-import { setPicksOnce } from '../actionStore.js';
+import { setPicksOnce, setScene, readAction } from '../actionStore.js';
 import { stampOf } from '../selfStamp.js';
 import { digitsToISO } from '../ui/birthField.js';
 /* ★부르는 이름 — **기기 안에만** · ⛔계산 인자로 안 간다(03장 한 줄 · `web/callName.js` 머리). */
@@ -403,8 +403,20 @@ export function renderV2CoupleSteps(person, when) {
         /* ★걸음 ① 두 카드의 {signal0}(7e ④ · 13b) — 나 = paired.a · 상대 = paired.b(같은 슬롯 · 다른 트레이스).
            ⛔끌림 걸음이 안 서면 **묻지 않는다**(카드는 그 걸음의 장이다 — 0332 §9-1 D3 「끌림 걸음 0 이면 이 블록 0」). */
         const todays = () => ({ me: curiousSignal0(pack, paired.a).text, them: curiousSignal0(pack, paired.b).text });
+        /* ★★굴린 장면(ⓑ)을 **picks 와 같은 키 안**에 남기고 되읽는다(2026-10-03 · 판정 0334 §2-3 G1 (A) · §3 B1 ·
+           10장 §1 ⓑ 「같은 날 다시 열었을 때 같은 장면」 · §3 「같은 키 안」 · §5 「저장에서 온다(재계산 아님)」).
+           ⛔새 키 0 · ⛔시드·픽·{attract}·카드 무접촉 — 남는 것은 `tool.rolled` 하나다. 날이 바뀌면 키의 날짜가 달라 굴리기 전.
+           도장은 위 setPicksOnce 와 **같은** stampOf(person) — 다르면 readAction 이 그 키(picks 포함)를 버린다.
+           잠금 web/v2CoupleRollRestore.test.js. */
+        const savedTool = readAction('couple', when, pairId, stampOf(person)).tool;
+        const scene = {
+          rolled: !!(savedTool && savedTool.rolled === true),
+          save: () => {
+            try { setScene('couple', when, { tool: { rolled: true } }, pairId, stampOf(person)); } catch { /* 막혀도 선다 */ }
+          },
+        };
         renderSteps(steps, coupleStepTexts(pack, paired.relation,
-          cardTexts(pack, tarotPack, paired.tarot), myBand, face), labels, setRail, todays);
+          cardTexts(pack, tarotPack, paired.tarot), myBand, face), labels, setRail, todays, scene);
       };
       /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */
       picker.replaceChildren();
@@ -671,7 +683,9 @@ export function todayPair(signal0, labels) {
 }
 
 /** 걸음 넷을 얹는다 — ①만 보이고 나머지는 **다음** 으로 열린다(0278 §4 「가장 단순한 한 가지」). */
-function renderSteps(host, rows, labels, onStep, todays) {
+function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false, save: () => {} }) {
+  /** 굴린 장면으로 바꾸는 손 — 버튼과 복원이 **같은 손**을 쓴다(장면이 두 벌로 갈라지지 않게). */
+  let applyRolled = null;
   /* ★레일 — 걸음 ① 을 열 때 한 번 · 「다음」 마다 다시(선 걸음 0 이면 total 0 = 레일 0). */
   onStep(1, rows.length);
   /** 걸음 → 그 걸음 **뒤에 붙는 줄**(카드 밖) — 걸음이 열릴 때 같이 연다. */
@@ -688,7 +702,8 @@ function renderSteps(host, rows, labels, onStep, todays) {
        굴린 뒤(13b): 주사위는 **멈춘 그림**으로 그 자리(눈 다섯) · 아래 라벨 「끌림」 + {attract} 한 줄 · 「굴리기」 → 「다음」 ·
        두 카드 · 질문은 자리를 지킨다. ⛔풀이 0 · 풀이 위 가름선 0(끌림에는 {interp} 가 안 선다 · 09장 §2-a 규약 5 꼬리).
        ★{attract} 는 이미 정해진 값이다(coupleStepTexts · 결정론) — 굴리기는 **여는 방식**이지 새 값이 아니다.
-       ⛔굴린 상태를 저장하지 않는다(다시 열면 굴리기 전 · 시드·캐시 키 무접촉). 잠금 web/v2CoupleRoll.test.js. */
+       ★★굴린 상태는 **저장한다**(2026-10-03 · 판정 0334 §2-3 G1 (A) · §3 B1 · 10장 §1 ⓑ·§3) — picks 와 같은 키 안 `tool.rolled` ·
+       같은 날 다시 열면 굴린 장면 · 날이 바뀌면 굴리기 전 · 시드·캐시 키 무접촉. 잠금 web/v2CoupleRoll.test.js · web/v2CoupleRollRestore.test.js. */
     const rollGate = r.step === 'attract';
     if (rollGate) {
       s.appendChild(todayPair(todays(), labels));
@@ -721,7 +736,7 @@ function renderSteps(host, rows, labels, onStep, todays) {
       if (stepLabel) stepLabel.hidden = true;
       bodyLine.hidden = true;
       s.setAttribute('data-rolled', '0');
-      roll.addEventListener('click', () => {
+      applyRolled = () => {
         const acted = coupleDiceShape('acted');
         if (typeof s.replaceChild === 'function') {           // 최소 DOM 대역(0278-walk)에는 없다 — 그 판은 흐름만 잰다
           s.replaceChild(acted, die);
@@ -733,6 +748,10 @@ function renderSteps(host, rows, labels, onStep, todays) {
         s.setAttribute('data-rolled', '1');
         const nx = s.querySelector(':scope > .v2-step__next');
         if (nx) nx.hidden = false;
+      };
+      roll.addEventListener('click', () => {
+        applyRolled();
+        scene.save();                                          // ★ⓑ 장면을 남긴다(같은 키 안 · 0334 §3 B1)
       });
     }
     /* ★★{story} 자리 = 이해 칸 안 · {understand} **바로 뒤** · 새 라벨 0(2026-10-02 · 판정 0332 §9-1 D4 · §9 네 자리 결정 2 ·
@@ -786,4 +805,7 @@ function renderSteps(host, rows, labels, onStep, todays) {
     });
     s.appendChild(next);
   });
+  /* ★복원 — 「다음」이 붙은 **뒤**에 같은 손을 누른다(멈춘 눈 · 「끌림」 · {attract} · 「다음」 · 「굴리기」 0).
+     ⛔버튼을 누르지 않는다(저장을 다시 쓰지 않는다) · 움직임 0(멈춘 그림을 바로 앉힌다). */
+  if (scene.rolled && applyRolled) applyRolled();
 }
