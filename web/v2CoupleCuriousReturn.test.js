@@ -333,6 +333,57 @@ test('G8 범위 — 상대 보기에 있는 동안 날이 바뀌면 돌아와도
   }
 });
 
+/**
+ * G9 — 상대 보기에 있는 동안 내 생일이 바뀌면(다른 탭처럼 `lumi:selfBirth` 를 바꾼다) 머리 「‹」 로 돌아와도
+ * **옛 나로 계산한 잡은 면을 붙이지 않고 새로 연다**(열쇠 = 나 · 날 · `sceneKeyOf(person, when)` — 뮤테이션 Q4 `sceneKeyOf({},when)` 가 놓친 자리).
+ * 걸음 ① 에서 링크 → 상대 보기 → 저장소의 내 생일을 바꿈 → 머리 뒤로. 표본 1회(결정론 · 시계 고정 · G6 의 3 회 동일과 별개).
+ */
+const OTHER_SELF = '1991-01-01';
+async function g9Once(browser, base) {
+  const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, timezoneId: FIXED_TZ, locale: 'ko-KR' });
+  await ctx.clock.setFixedTime(new Date(`${FIXED_DATE}T09:00:00+09:00`));
+  const seed = { 'lumi:anonId': ANON, 'lumi:ageConfirmed': '1', 'lumi:selfBirth': SAMPLE.me.birth,
+    'lumi:selfBirthHour': String(SAMPLE.me.hour) };
+  await ctx.addInitScript(({ sd }) => {
+    localStorage.clear();
+    for (const [k, v] of Object.entries(sd)) localStorage.setItem(k, v);
+  }, { sd: seed });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(15000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
+  await page.goto(`${base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded' });
+  await openStepOne(page);
+  const before = await page.evaluate(sceneInPage);
+  await page.locator('[data-couple-step="attract"] .v2-couple__today-link').click();
+  await page.locator('.v2-steps--curious').waitFor({ state: 'attached' });
+  await page.evaluate((b) => localStorage.setItem('lumi:selfBirth', b), OTHER_SELF);
+  const selfNow = await page.evaluate(() => localStorage.getItem('lumi:selfBirth'));
+  await page.locator('.v2-steps--curious .v2-steps__head .v2-steps__back').click();
+  await page.locator('.v2-steps--couple').waitFor({ state: 'attached' });
+  await page.waitForTimeout(50);
+  const back = await page.evaluate(sceneInPage);
+  await ctx.close();
+  return { before, selfNow, back, errors };
+}
+
+test('G9 범위 — 상대 보기에 있는 동안 내 생일이 바뀌면 돌아와도 새로 연다(옛 나의 면을 붙이지 않는다)', { skip: SKIP }, async (t) => {
+  const { chromium } = await import('playwright');
+  const { server, base } = await serve();
+  const browser = await chromium.launch();
+  let r;
+  try { r = await g9Once(browser, base); } finally { await browser.close(); server.close(); }
+  t.diagnostic(`RAW ${JSON.stringify({ selfNow: r.selfNow, errors: r.errors, before: { vis: r.before.visibleSteps, me: r.before.todayCards[0] }, back: { form: r.back.formVisible, vis: r.back.visibleSteps, me: r.back.todayCards[0] ?? null } })}`);
+  assert.deepEqual(r.errors, [], 'pageerror');
+  /* 대조군 — 출발은 걸음 ① 이고 저장소의 내 생일은 정말 바뀌었다(안 바뀌었으면 이 단언이 공허하다). */
+  assert.deepEqual(r.before.visibleSteps, ['attract'], '전제 — 출발이 걸음 ① 이 아니다');
+  assert.equal(r.selfNow, OTHER_SELF, '전제 — 내 생일이 안 바뀌었다');
+  assert.equal(r.back.error, undefined, `돌아온 판에 궁합 면이 없다(${r.back.error})`);
+  assert.equal(r.back.formVisible, true, '★내 생일이 바뀌었는데 옛 나의 잡은 면을 붙였다 — 상대 칸(새로 연 면)이 아니다');
+  assert.deepEqual(r.back.visibleSteps, [], '★내 생일이 바뀌었는데 걸음이 보인다(옛 나로 계산한 장면)');
+  assert.deepEqual(r.back.todayCards, [], '★옛 나의 오늘 카드가 남았다');
+});
+
 test('G6 ★원자료 3 회 동일(시계 · anonId · 생일 · 표본 고정)', { skip: SKIP }, async () => {
   const runs = await walk();
   assert.equal(runs.length, RUNS);
