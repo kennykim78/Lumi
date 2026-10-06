@@ -2070,8 +2070,13 @@ export const INCOMING_STATUS = Object.freeze({
    *   ② 상대 틀 ← · ③ 나 틀 → · 틀 안 {cardMeaning}) · 12b = 궁합 널 안내 캡션 + {precisionNote} 캡션. 코드는 아직
    *   카드 = 자리 캡션 + 이름 한 낱말 + 역방향 알약 · 널 안내는 섰지만(d587ac3) 표지 couple-null-note 상태 ⇒ 둘 다 **미구현**
    *   (이행 = §15-1 3·4·5 · 막대·두 짝 라벨은 §5-B 2 몫이라 착지 판정에 같이 든다). */
-  'RC20-H:12a': { status: '미구현', impl: '', note: '궁합 ②③ 카드 틀 — 왼쪽 나 · 오른쪽 상대 · ② = 상대 틀 ← · ③ = 나 틀 → · 틀 안 {position}·{cardName}·정역 배지·{cardMeaning}(keep-all · 말줄임 0) — 이행 대기 `0328 §15-1` 3·4' },
-  'RC20-H:12b': { status: '미구현', impl: '', note: '궁합 널 안내 = 캡션 한 줄 · 바로 아래 {precisionNote} 캡션 한 줄(알약 0) · 막대 칸 수 = 선 걸음 수 — 이행 대기 `0328 §15-1` 5(글자는 d587ac3 에 섰다)' },
+  /* ★2026-10-06 `0334 §3` A2 — 12a·12b **미구현 → 착지**(코드는 이미 서 있었다 · 표가 안 따라왔다 · qa 지적). 12a = b1852ae(카드 두 틀 ·
+   *   ② 상대 틀 ← · ③ 나 틀 →) + 194d69d({cardMeaning} 틀 안 뜻 줄) ↔ 잠금 `web/v2CoupleCardFrame.test.js` F0~F4·M1~M5 ·
+   *   12b = 4b189fd·b83e783(안내 줄 + {precisionNote} 같은 캡션 · 알약 0 · 컴프 실측색) ↔ `web/v2CoupleCaptionShape.test.js` P0~P4 ·
+   *   막대 칸 수 = 선 걸음 수 ↔ `web/v2CoupleRail.test.js` R5(13a). ⚠️이 자가 안 보는 것(잠금 파일 머리가 적었다): 12a 「받는 자리 · 카드 없음」
+   *   글자(i18n 키 없음 · 빈 틀만) · 픽셀(캡처 축). 안내 줄의 `data-comp-pending="couple-null-note"` 표지는 별도 장부(design-requests)라 그대로. */
+  'RC20-H:12a': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '궁합 ②③ 카드 틀 — 왼쪽 나 · 오른쪽 상대 · ② = 상대 틀 ← · ③ = 나 틀 → · 틀 안 {position}·{cardName}·정역 배지·{cardMeaning}(keep-all · 말줄임 0) ↔ DOM 잠금 `web/v2CoupleCardFrame.test.js` F0~F4(틀·화살표·뮤테이션)·M1~M5(뜻 줄) · 이행 b1852ae·194d69d(`0328 §15-1` 3·4) · 「받는 자리 · 카드 없음」 글자는 키 없어 빈 틀만' },
+  'RC20-H:12b': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '궁합 널 안내 = 캡션 한 줄 · 바로 아래 {precisionNote} 캡션 한 줄(알약 0) · 막대 칸 수 = 선 걸음 수 ↔ DOM 잠금 `web/v2CoupleCaptionShape.test.js` P0~P4(컴프 12b 를 직접 렌더해 잰 색·사이) · `web/v2CoupleRail.test.js` R5(칸 수) · 이행 4b189fd·b83e783(`0328 §15-1` 5 · `0329` B4)' },
   'RC17-E:9d': { status: '착지', impl: 'web/screens/v2-board-lenses.js', note: '보드 얼굴 줄 n=3 [3] · n=4 [2,2](판 마크업 행 수) ↔ 잠금 `web/v2BoardDress.test.js` W1 결정표 · 이행 eff6cf0 `faceRows`' },
   /* ★★RC21-I(2026-10-01 · `0332 §9`·`§10` · 반려 1 · K3 0 · 가져오기 `§10-2 D1`). 도착 때 여섯 판 전부 **미구현**
    *   (이행 = `0332 §3` D 줄·§9-1 D2~D6). 13a(레일 16)는 B2 19fc60f 가 서서 「착지」로 올렸다(아래 줄) · 13b~13f 는 미구현 그대로. */
@@ -2083,7 +2088,9 @@ export const INCOMING_STATUS = Object.freeze({
    *   안 지었다 ⇒ 판의 셋 중 하나라 `착지` 를 쓰면 옮긴 척이 된다 · 이 표에 `부분` 상태가 없어 **미구현 그대로**(note 가 ⓒ 착지를 든다). */
   'RC21-I:13b': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '7e ④ 이어 판 — 걸음 ① 굴린 뒤(주사위 `acted` 눈 다섯 그대로 · 라벨 「끌림」 + `{attract}` 한 칸 · 풀이 칸 0 · 두 카드 남김) ↔ DOM 잠금 `web/v2CoupleRoll.test.js` R0~R7(7e ④ · 13b 를 직접 렌더해 잰 값) · 이행 26e371e(`0332 §9-1` D3) · 그림 `web/screens/v2-shapes.js` coupleDiceShape' },
   'RC21-I:13c': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '12a ③ 정방향 이어 판 — 걸음 ②③④ 라벨 = 걸음 이름(긴장·요즘 관계·이해) + 둘째 줄 「풀이」(`v2steps.interpLabel`) ↔ DOM 잠금 `web/v2CoupleStepLabel.test.js` L0~L4(13a · 13c · 13d ⓒ 를 직접 렌더해 잰 값) · 이행 6b37faf(`0332 §9-1` D2) · ①「끌림」 라벨은 13b(D3)' },
-  'RC21-I:13d': { status: '미구현', impl: '', note: '4e 이어 판 — 드러내기 세 상태 · ★**부분**: ⓒ(r2 · `{story}` = `{understand}` 바로 뒤 · 배지 줄 8f 「나의 오늘」 카드 밖)는 615534a(`0332 §9-1` D4 · 잠금 `web/v2CoupleRevealLayout.test.js` R0~R3)로 섰다 · ⓐ 누르기 전 · ⓑ 진행 중(진행 글자 「두 사람 운을 합치는 중이에요」)은 **미구현** — 코드의 이해 걸음에 드러내기 상태가 없다(D4 멈춤 · 감독 자리)' },
+  /* ★2026-10-06 `0334 §3` A2 — 13d **미구현 → 착지**: ⓒ = 615534a(D4) · ⓐⓑ = f31bbc8(`0334 §3` B2 · 구 + 「구를 만지기」 · 진행 글자
+   *   「두 사람 운을 합치는 중이에요」 · 저장·복원 `tool.revealed`) — 세 상태 모두 섰다. */
+  'RC21-I:13d': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '4e 이어 판 — 드러내기 세 상태 ⓐ 누르기 전(질문 · 구 · 「구를 만지기」 · 구 안 글자 0) · ⓑ 진행 중(「두 사람 운을 합치는 중이에요」 · 버튼 잠김) · ⓒ 드러난 뒤(`{story}` = `{understand}` 바로 뒤 · 배지 줄 8f 카드 밖) ↔ DOM 잠금 `web/v2CoupleReveal.test.js` V0~V7(ⓐⓑⓒ 를 직접 렌더해 잰 값) · `web/v2CoupleRevealLayout.test.js` R0~R3 · 이행 615534a(ⓒ · `0332 §9-1` D4) · f31bbc8(ⓐⓑ · `0334 §3` B2)' },
   'RC21-I:13e': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '7e ① 이어 판 — 태어난 시 = 시 단위 0..23 고르기 · 분 칸 0 · 「몰라요」 1급 · 이 기기에만(`web/partnerHour.js` · 같은 생일 다시 넣으면 다시 채움) · 성별 칸 0(K-011) ↔ DOM 잠금 `web/v2CoupleHour.test.js` H0~H8(13e ⓞⓐⓑ 를 직접 렌더해 잰 값) · `web/v2CoupleHourRefill.test.js` R0~R5 · `web/v2CoupleHourGa4.test.js` G0~G2 · 이행 4b2d052(`0332 §9-1` D5 · B9)' },
   'RC21-I:13f': { status: '비화면', impl: 'tools/measure/0301-tokens-v2-gen.mjs', note: '7j 덮어쓰기 표(입력 글자 크기 토큰) — 화면이 아니라 표 · 읽는 자 = 생성기 `mode:\'overwrite\'`(판 3 행 · 덮음 1 = text-input 15 → 16 · 같음 2 = 날짜 두 행 · 새 이름 0) · `0332 §9-1` D6 · 잠금 = 생성기 시험 T10~T15 · ★쓰는 자리 배선 2/3 — 이름 칸 넷 16(궁합 · 그 사람 보기 · 보드 둘 · 잠금 `web/v2NameInputSize.test.js` N1) · 시 칸 = 13e(D5 4b2d052 · 고르기 글자 `--v2-text-input-size` · 잠금 `web/v2CoupleHour.test.js` H7) ⇒ 배선 3/3' },
   /* ★★RC22-J(2026-10-02 · `0334 §9`·`§10` · 반려 1(표 꼴) → r2 수락 · 가져오기 `§10-3` 6). 토큰 판 다섯(14a~14e) —

@@ -1339,16 +1339,18 @@ test('IN1 ★incoming 판 전수가 선언과 **양방향**으로 맞는다 — 
  *   ⓐⓑ 미구현이라 **미구현 그대로**(이 표에 부분 상태가 없다 · note 가 ⓒ 착지를 든다). 착지 12 → 15 · 미구현 6 → 3. */
 /* ★2026-10-02 `0334 §10-3` 6 — RC22-J 다섯(14a~14e) 도착 = **비화면**(토큰 생성기가 읽는 표/주석 · 화면 구현 축 밖 ·
  *   13f 와 같은 꼴). 판 22 → 27 · 비화면 2 → 7. */
-test('IN3 ★incoming 상태별 절대수 — 착지 15 · 미대조 2 · 비화면 7 · 미구현 3', { skip: INC_MISSING }, () => {
+/* ★2026-10-06 `0334 §3` A2 — RC20-H `12a`·`12b`(코드는 b1852ae·194d69d·4b189fd·b83e783 로 이미 섰다 · 표가 안 따라왔다) +
+ *   RC21-I `13d`(ⓒ 615534a · ⓐⓑ f31bbc8) **미구현 → 착지**. 착지 15 → 18 · 미구현 3 → 0(판 27 · 미대조 2 · 비화면 7 불변). */
+test('IN3 ★incoming 상태별 절대수 — 착지 18 · 미대조 2 · 비화면 7 · 미구현 0', { skip: INC_MISSING }, () => {
   const m = incomingMatrix();
   const by = (s) => m.rows.filter((r) => r.status === s).map((r) => r.key).sort();
   assert.equal(m.rows.length, 27, '★incoming 판 = RC16-D 6 + RC17-E 4 + RC18-F 3 + RC19-G 1 + RC20-H 2 + RC21-I 6 + RC22-J 5(0334 §10-3)');
   assert.deepEqual(by('착지'), ['RC16-D:8a', 'RC16-D:8b', 'RC16-D:8f', 'RC17-E:9a', 'RC17-E:9b', 'RC17-E:9c', 'RC17-E:9d',
-    'RC18-F:10a', 'RC18-F:10b', 'RC18-F:10c', 'RC19-G:11a', 'RC21-I:13a', 'RC21-I:13b', 'RC21-I:13c', 'RC21-I:13e'],
-  '★착지 판이 8a·8b·8f + 9a~9d + 10a~10c + 11a + 13a·13b·13c·13e 가 아니다');
+    'RC18-F:10a', 'RC18-F:10b', 'RC18-F:10c', 'RC19-G:11a', 'RC20-H:12a', 'RC20-H:12b', 'RC21-I:13a', 'RC21-I:13b', 'RC21-I:13c', 'RC21-I:13d', 'RC21-I:13e'],
+  '★착지 판이 8a·8b·8f + 9a~9d + 10a~10c + 11a + 12a·12b + 13a·13b·13c·13d·13e 가 아니다');
   assert.deepEqual(by('미대조'), ['RC16-D:8d', 'RC16-D:8e']);
   assert.deepEqual(by('비화면'), ['RC16-D:8c', 'RC21-I:13f', 'RC22-J:14a', 'RC22-J:14b', 'RC22-J:14c', 'RC22-J:14d', 'RC22-J:14e']);
-  assert.deepEqual(by('미구현'), ['RC20-H:12a', 'RC20-H:12b', 'RC21-I:13d']);
+  assert.deepEqual(by('미구현'), []);
   for (const r of m.rows.filter((x) => x.status === '착지')) {
     assert.ok(existsSync(join(ROOT, r.impl)), `${r.key} 착지인데 impl 이 없다`);
   }
