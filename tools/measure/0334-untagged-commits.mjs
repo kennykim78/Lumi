@@ -23,7 +23,9 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 
 export const TAGS = Object.freeze(['live', 'tool', 'doc', 'door']);
 export const CODE_PATHS = Object.freeze(['web', 'public', 'content', 'i18n', 'engine']);
-export const REPORT_GLOB = ':(glob).Lumi_doc/supervisor/*-report-*.md';
+/** README §2 이름 꼴 `NNNN-report-*.md`(숫자 4자리 + `-report-`) · `supervisor/` 최상위만(`:(glob)` 의 `*` 는 `/` 를 안 넘는다).
+ *  ⚠️옛 글롭 `*-report-*.md` 는 `0324-order-pin-the-report-…md`(지시서) 같은 이름까지 앵커로 잡았다. */
+export const REPORT_GLOB = ':(glob).Lumi_doc/supervisor/[0-9][0-9][0-9][0-9]-report-*.md';
 
 const TAG_RE = new RegExp('\\[(?:' + TAGS.join('|') + ')\\]');
 export const hasTag = (subject) => TAG_RE.test(subject);
@@ -31,8 +33,8 @@ export const hasTag = (subject) => TAG_RE.test(subject);
 const git = (cwd, args) => execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 
 /** 앵커 = 보고 파일을 마지막으로 추가한 커밋. 없으면 던진다. */
-export function findAnchor(cwd = ROOT) {
-  const out = git(cwd, ['log', '--diff-filter=A', '--format=%H%x09%s', '-1', '--', REPORT_GLOB]).trim();
+export function findAnchor(cwd = ROOT, glob = REPORT_GLOB) {
+  const out = git(cwd, ['log', '--diff-filter=A', '--format=%H%x09%s', '-1', '--', glob]).trim();
   if (!out) throw new Error('앵커 없음 — .Lumi_doc/supervisor/NNNN-report-*.md 추가 커밋을 못 찾았다');
   const [hash, ...rest] = out.split('\t');
   return { hash, subject: rest.join('\t') };
