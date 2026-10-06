@@ -170,6 +170,7 @@ function walk() {
         await page.locator('.v2-steps__face[data-face="friend"]').first().waitFor({ state: 'visible' });
         push('couple', 'friend', 'face', await bodyText(page));
         await page.locator('.v2-steps__face[data-face="friend"]').click();
+        await page.locator('.v2-steps__picker .v2-steps__face-start').click();   // 7e ③ — 줄은 고르기만 · 걸음 시작이 선다(0334 B3)
         await page.locator('.v2-step--1').waitFor({ state: 'visible' });
         push('couple', 'friend', 'step1', await bodyText(page));
         for (let n = 1; n <= 3; n += 1) {

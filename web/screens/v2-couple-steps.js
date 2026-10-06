@@ -427,24 +427,53 @@ export function renderV2CoupleSteps(person, when) {
       };
       /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */
       picker.replaceChildren();
-      picker.appendChild(line('t-h2 v2-steps__face-q', t('v2steps.faceQuestion')));
+      /* ★★**7e ③ 판 꼴**(2026-10-06 · 판정 0334 §2-7 (A) · §3 B3): 질문 → 줄 셋(라디오 점 + 이름) → 글자 링크 → 캡션 → 「걸음 시작」.
+         줄을 누르면 **고르기만** 한다(판 = 고른 줄 하나 · 라디오) · 「걸음 시작」이 고른 면으로 선다 ·
+         아무것도 안 고르고 「걸음 시작」 = 고르지 않는 길(막다른 길 0 · 링크와 같은 길) · 링크 = 바로 고르지 않는 길.
+         ⛔새 글자 0(i18n 키 그대로) · ⛔면은 여전히 저장하지 않는다(draw 무변경). 잠금 web/v2CoupleFacePicker.test.js. */
+      const q = line('v2-steps__face-q', t('v2steps.faceQuestion'));
+      q.id = 'v2c-face-q';
+      picker.appendChild(q);
+      const group = document.createElement('div');
+      group.className = 'v2-steps__faces';
+      group.setAttribute('role', 'radiogroup');
+      group.setAttribute('aria-labelledby', q.id);
+      let chosen = null;
       for (const face of COUPLE_FACES) {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'btn v2-steps__face';
-        chip.setAttribute('data-face', face);
-        chip.textContent = t(FACE_LABEL_KEY[face]);
-        chip.addEventListener('click', () => draw(face));
-        picker.appendChild(chip);
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'v2-steps__face';
+        row.setAttribute('data-face', face);
+        row.setAttribute('role', 'radio');
+        row.setAttribute('aria-checked', 'false');
+        const dot = document.createElement('span');
+        dot.className = 'v2-steps__face-dot';
+        dot.setAttribute('aria-hidden', 'true');
+        const name = document.createElement('span');
+        name.className = 'v2-steps__face-name';
+        name.textContent = t(FACE_LABEL_KEY[face]);
+        row.append(dot, name);
+        row.addEventListener('click', () => {
+          chosen = face;
+          for (const r of group.children) r.setAttribute('aria-checked', String(r === row));
+        });
+        group.appendChild(row);
       }
-      picker.appendChild(line('t-caption v2-steps__face-note', t('v2steps.faceNote')));
+      picker.appendChild(group);
       const skip = document.createElement('button');
       skip.type = 'button';
-      skip.className = 'btn v2-steps__face-skip';
+      skip.className = 'v2-steps__face-skip';
       skip.setAttribute('data-face', 'none');
       skip.textContent = t('v2steps.faceSkip');
       skip.addEventListener('click', () => draw(null));     // ⛔안 고른 길 — 공용 질문으로 선다
       picker.appendChild(skip);
+      picker.appendChild(line('v2-steps__face-note', t('v2steps.faceNote')));
+      const start = document.createElement('button');
+      start.type = 'button';
+      start.className = 'v2-steps__face-start';
+      start.textContent = t('v2steps.faceStart');
+      start.addEventListener('click', () => draw(chosen));  // 안 고르면 null = 고르지 않는 길
+      picker.appendChild(start);
       picker.hidden = false;
     });
   });

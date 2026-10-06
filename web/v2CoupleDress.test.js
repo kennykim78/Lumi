@@ -126,6 +126,7 @@ async function walk(browser, base) {
     await page.locator('#v2c-target-name').fill(TARGET.name);
     await page.locator('.v2-skeleton__go').click();
     await page.locator('.v2-steps__face[data-face="lover"]').click();
+    await page.locator('.v2-steps__picker .v2-steps__face-start').click();   // 7e ③ — 줄은 고르기만 · 걸음 시작이 선다(0334 B3)
     await page.locator('.v2-step--1').waitFor({ state: 'visible', timeout: 20000 });
     await page.waitForFunction(() => !!document.querySelector('link[data-v2-style="v2-couple.css"]')
       && getComputedStyle(document.querySelector('.v2-steps__back')).width === '44px');

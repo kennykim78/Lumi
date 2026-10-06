@@ -123,6 +123,7 @@ function walk() {
         const chip = page.locator(s.face === 'none' ? '.v2-steps__face-skip' : `.v2-steps__face[data-face="${s.face}"]`);
         await chip.waitFor({ state: 'visible', timeout: 20000 });
         await chip.click();
+        if (s.face !== 'none') await page.locator('.v2-steps__picker .v2-steps__face-start').click();   // 7e ③(0334 B3)
         await page.locator('.v2-step--1').waitFor({ state: 'visible', timeout: 20000 });
         const atStep1 = await readScoreArea(page, LABEL);
         for (let n = 1; n <= 3; n += 1) {

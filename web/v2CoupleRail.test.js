@@ -189,6 +189,7 @@ function walk() {
         await page.locator(`[data-face="${s.face}"]`).first().waitFor({ state: 'visible' });
         states.push({ state: 'picker', ...(await page.evaluate(codeRailInPage)) });
         await page.locator(`.v2-steps__picker [data-face="${s.face}"]`).first().click();
+        if (s.face !== 'none') await page.locator('.v2-steps__picker .v2-steps__face-start').click();   // 7e ③(0334 B3)
         await page.locator('.v2-steps__steps > *').first().waitFor({ state: 'attached' });
         await page.evaluate(fontsInPage);
         states.push({ state: 'step1', ...(await page.evaluate(codeRailInPage)) });
@@ -216,6 +217,7 @@ function walk() {
         };
         await backAndRepick('last');
         await page.locator(`.v2-steps__picker [data-face="${s.face}"]`).first().click();
+        if (s.face !== 'none') await page.locator('.v2-steps__picker .v2-steps__face-start').click();   // 7e ③(0334 B3)
         await page.locator('.v2-steps__steps > *').first().waitFor({ state: 'attached' });
         await rollIfAny();
         const nx2 = page.locator('.v2-step:not([hidden]) .v2-step__next');

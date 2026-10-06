@@ -203,6 +203,7 @@ async function walk(browser, base, s) {
       }
       await page.locator('.v2-skeleton__go').click();
       await page.locator(`.v2-steps__picker [data-face="${face}"]`).click({ timeout: 20000 });
+      if (face !== 'none') await page.locator('.v2-steps__picker .v2-steps__face-start').click();   // 7e ③(0334 B3)
       await page.locator('[data-couple-step]').first().waitFor({ state: 'attached' });
       byFace[face] = await page.evaluate(stepsInPage);
       stores[face] = await page.evaluate(storeInPage);

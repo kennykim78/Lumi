@@ -141,6 +141,7 @@ async function walkCouple(page) {
   await chip.waitFor({ state: 'visible', timeout: 20000 });
   if (!await chip.isVisible()) return { reached: 0, total: 4, stop: '면 고르는 칩이 **안 보인다**' };
   await chip.click();
+  await page.locator('.v2-steps__picker .v2-steps__face-start').click();   // 7e ③ — 줄은 고르기만 · 걸음 시작이 선다(0334 B3)
   await page.locator('.v2-step--1').waitFor({ state: 'visible', timeout: 20000 });
   for (let n = 1; n <= 4; n += 1) {
     if (!await visible(page, `.v2-step--${n}`)) return { reached: n - 1, total: 4, stop: `걸음 ${n} 이 안 열린다` };

@@ -104,6 +104,7 @@ async function walkCouple(browser, base) {
     await page.locator('.v2-steps__face').first().waitFor({ state: 'visible', timeout: 20000 });
     const atPicker = { form: await vis(page, '.v2-steps--couple .v2-skeleton__target') };
     await page.locator('.v2-steps__face[data-face="lover"]').click();
+    await page.locator('.v2-steps__picker .v2-steps__face-start').click();   // 7e ③ — 줄은 고르기만 · 걸음 시작이 선다(0334 B3)
     await page.locator('.v2-step--1').waitFor({ state: 'visible', timeout: 20000 });
     const atStep1 = await page.evaluate(() => {
       const root = document.querySelector('.v2-steps--couple');

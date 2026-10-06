@@ -18,44 +18,85 @@
    이 면이 더하는 것은 **머리 오른쪽의 고른 면 칩**뿐이다(컴프 7e ④). */
 .v2-steps__head .v2-step__face-chip { margin-left: auto; flex: none; align-self: center; }
 
-/* ── 관계 고르기 — 컴프 `7e` 의 칩 줄 ─────────────────────────────── */
-.v2-steps__picker { display: flex; flex-wrap: wrap; gap: var(--v2-gap-8); align-items: center; }
+/* ── ★★관계 고르기 — 컴프 `7e` ③ 판 꼴(2026-10-06 · 판정 0334 §2-7 (A) · §3 B3) ──────────
+   질문 → 줄 셋(라디오 점 + 이름 · 고른 줄 = 로즈 바탕 + 1.5 로즈 테두리 + 6 로즈 점) → 글자 링크 → 캡션 → 「걸음 시작」.
+   값 규약 RULES 19(0334 §2-4): 표에 있는 값 = 토큰 · 판에만 있는 값 = 리터럴 + 꼬리 주석 comp-literal 7e
+   (목록 _workspace/0334/b3/comp-literals.txt · 절대수 · 줄높이 normal = 판 줄높이 지정 없음 — 줄 이름 · 링크 · 버튼).
+   ⚠️토큰 **값 빌림**(2-5 선례 · 값 = 판 · 용도 칸은 디자인 몫): 질문 자간 = question-s-tracking(-0.02em · 판 7e) ·
+     줄 이름 17/600 = text-cta · 링크 14 = text-body-size · 캡션 줄높이 1.6 = text-body-line · 줄 모서리 18 = radius-bar ·
+     안 고른 점 테두리 = ink-faint. 잠금 web/v2CoupleFacePicker.test.js(컴프를 직접 렌더해 잰 값과 같다). */
+.v2-steps__picker { display: flex; flex-direction: column; gap: var(--v2-space-screen-gap); }
 .v2-steps__face-q {
-  margin: 0;
-  width: 100%;
-  font-size: var(--v2-text-question-s-size);
-  font-weight: var(--v2-text-question-s-weight);
-  line-height: var(--v2-text-question-s-line);
+  margin: 6px 0 0; /* comp-literal 7e */
+  font-size: var(--v2-text-question-l-size);
+  font-weight: var(--v2-text-question-l-weight);
+  line-height: var(--v2-text-question-l-line);
   letter-spacing: var(--v2-text-question-s-tracking);
+  color: var(--v2-ink-primary);
 }
-.v2-steps__face,
-.v2-steps__face-skip {
-  flex: 1;
-  min-width: 0;
-  text-align: center;
+.v2-steps__faces { display: flex; flex-direction: column; gap: var(--v2-gap-10); }
+.v2-steps__face {
+  display: flex;
+  align-items: center;
+  gap: var(--v2-gap-12);
+  min-height: var(--v2-control-h);
   background: var(--v2-surface-card);
-  color: var(--v2-ink-secondary);
-  border: 1px solid var(--v2-line-subtle);
-  border-radius: var(--v2-radius-tile);
-  padding: 13px 0;
-  font-size: var(--v2-text-input-size);
+  border: 1px solid var(--v2-line-default); /* comp-literal 7e */
+  border-radius: var(--v2-radius-bar);
+  padding: 0 18px; /* comp-literal 7e */
+  text-align: left;
   cursor: pointer;
 }
-/* ★「안 고른 길」이 **채워진 칩**이다(컴프 `7e` 의 「몰라요」 그대로).
-   ⛔`aria-pressed` 규칙을 쓰지 않았다 — 이 화면은 **고르면 곧바로 칩 줄이 내려가서**
-   「고른 상태」가 화면에 남지 않는다(아무도 안 쓰는 규칙을 두면 그게 죽은 옷이다). */
-.v2-steps__face-skip {
-  background: var(--v2-compat-accent);
-  color: var(--v2-ink-on-accent);
-  border: 1.5px solid var(--v2-compat-accent);
+.v2-steps__face[aria-checked="true"] {
+  background: var(--v2-compat-tint);
+  border: 1.5px solid var(--v2-compat-accent); /* comp-literal 7e */
+}
+.v2-steps__face-dot {
+  width: 20px; /* comp-literal 7e */
+  height: 20px; /* comp-literal 7e */
+  flex: none;
+  border-radius: var(--v2-radius-dot);
+  border: 1.5px solid var(--v2-ink-faint); /* comp-literal 7e */
+  background: var(--v2-surface-card);
+}
+.v2-steps__face[aria-checked="true"] .v2-steps__face-dot {
+  border: 6px solid var(--v2-compat-accent); /* comp-literal 7e */
+}
+.v2-steps__face-name {
+  font-size: var(--v2-text-cta-size);
   font-weight: var(--v2-text-cta-weight);
+  line-height: normal; /* comp-literal 7e */
+  color: var(--v2-ink-primary);
+}
+.v2-steps__face-skip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--v2-control-h-min);
+  font-size: var(--v2-text-body-size);
+  font-weight: var(--v2-weight-600);
+  line-height: normal; /* comp-literal 7e */
+  color: var(--v2-compat-accent);
+  cursor: pointer;
 }
 .v2-steps__face-note {
   margin: 0;
-  width: 100%;
   font-size: var(--v2-text-body-s-size);
-  line-height: var(--v2-text-body-s-line);
+  line-height: var(--v2-text-body-line);
   color: var(--v2-ink-tertiary);
+}
+.v2-steps__face-start {
+  width: 100%;
+  min-height: var(--v2-control-h);
+  padding: var(--v2-space-cta);
+  border: none;
+  border-radius: var(--v2-radius-cta);
+  background: var(--v2-compat-accent);
+  color: var(--v2-ink-on-accent);
+  font-size: var(--v2-text-cta-size);
+  font-weight: var(--v2-text-cta-weight);
+  line-height: normal; /* comp-literal 7e */
+  cursor: pointer;
 }
 
 /* ── 걸음 — 공용 걸음 카드 위에 **로즈**만 덮는다 ───────────────── */
