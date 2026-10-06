@@ -173,6 +173,8 @@ import { clearCallNames } from './callName.js';
 /* ★v2 액션 장면(궁합 키 = 상대 생일) · 그날 plan — 같은 이유로 인메모리 폴백까지 지운다(0334 B1/B2 qa). */
 import { clearActions } from './actionStore.js';
 import { clearPlans } from './planStore.js';
+/* ★v2 궁합 면 상대 보기 왕복의 연 자리(상대 칸 값 = 제3자 생일 · 메모리) — 삭제가 같이 놓는다(0334 B4). */
+import { dropCoupleScene } from './v2CoupleHold.js';
 import { drawDeck, drawLine } from './ritualDeck.js';
 import { mountRitualPick } from './screens/ritual-pick.js';
 import { mountRitualCard } from './screens/ritual-card.js';
@@ -7317,6 +7319,7 @@ function clearAllLocal() {
   clearSettings();
   resetAnonId();
   clearActiveParty();
+  dropCoupleScene();
   let store = null;
   try {
     store = typeof localStorage !== 'undefined' ? localStorage : null;

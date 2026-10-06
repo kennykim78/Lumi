@@ -58,7 +58,7 @@ test('DD2 ★접두 하나로 지운다 — 새 키가 생겨도 같이 지워�
  *   **본문**을 (app.js 의 import 를 따라) 찾아, 그 본문이 다시 대입·비우는 `_이름` 을 모은다. 도출 ⊆ 정리 여야 한다.
  *   ⇒ 나중에 누가 `_memory` 폴백을 새로 들이고 훅을 안 달면 **여기가 빨개진다**(뮤테이션으로 확인 · 0334 mem-clear).
  * ⚠️★**이 자가 안 보는 것**(상위 조항 — 좁힌 범위를 적는다):
- *   · `_memory` 로 시작하지 **않는** 이름의 폴백 — 아래 `NON_CONVENTION` 표에 **손으로** 적은 것만 본다(2개).
+ *   · `_memory` 로 시작하지 **않는** 이름의 폴백 — 아래 `NON_CONVENTION` 표에 **손으로** 적은 것만 본다(3개).
  *   · 함수 안(지역) 폴백 · 클로저 · 다른 접두의 캐시(`_cache`·`_packs` — 공개 콘텐츠/계산 memo · 저장소 폴백 아님).
  *   · 훅이 **실제로** 비우는지(실렌더) — 그건 `web/deleteMemoryFallback.test.js` 가 본다.
  */
@@ -86,9 +86,10 @@ function memoryFallbackInventory() {
   return found;
 }
 
-/** `_memory` 로 시작하지 않는 폴백(손으로 적은 표 · 2개). `hook` 이 null 이면 면제(사유 필수). */
+/** `_memory` 로 시작하지 않는 폴백(손으로 적은 표 · 3개). `hook` 이 null 이면 면제(사유 필수). */
 const NON_CONVENTION = [
   { id: 'web/app.js:_activeParty', hook: true, why: '방 핸들(sessionStorage 폴백 · 방 id·참여 코드) — clearActiveParty' },
+  { id: 'web/v2CoupleHold.js:_held', hook: true, why: '궁합 면 상대 보기 왕복의 연 자리(DOM · 상대 칸 값 = 제3자 생일 · 메모리만) — dropCoupleScene(0334 B4)' },
   { id: 'web/flags.js:_overrides', hook: null, why: '시험 스위치(?test=) 캐시 — 사용자 데이터 아님 · 「이 판은 켜진 채로」가 계약' },
 ];
 /** 도출 집합 안의 면제(사유 필수 · 개수를 찍는다). */

@@ -46,6 +46,8 @@ import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm, backButton, ensureV2S
 import { DOOR_HASH, DOORS } from './v2-door.js';
 /* ★걸음 ① 두 카드의 {signal0} — 「상대 보기」와 **같은 함수**(같은 슬롯 · 다른 트레이스 · 09장 §2-e · 13b 주석). */
 import { curiousSignal0 } from './v2-curious-steps.js';
+/* ★상대 보기 왕복 동안 연 자리를 드는 손(0334 §2-13 G6 · 7f) — 메모리만 · 저장 0. */
+import { holdCoupleScene, takeCoupleScene } from '../v2CoupleHold.js';
 /* ★걸음 ① 주사위 그림(7e ④ 굴리기 전 · 13b 굴린 뒤) — 값을 안 받는다(눈 = 그림 · 0332 §9 결정 1). */
 import { coupleDiceShape, coupleCrystalShape } from './v2-shapes.js';
 import {
@@ -296,6 +298,13 @@ function bandOf(direction, what) {
  * @returns {HTMLElement}
  */
 export function renderV2CoupleSteps(person, when) {
+  /* ★★상대 보기에서 돌아오면 **연 자리 그대로**(2026-10-06 · 판정 0334 §2-13 G6 · §3 B4 · 컴프 7f
+     「둘 다 연 자리(걸음 ①)로 돌아가고 걸음 진행은 그대로입니다」) — 링크를 누른 순간의 이 면을 다시 붙인다.
+     앞 판은 두 길 다 새로 그려 상대 칸(빈 칸)으로 떨어졌다(굴린 장면은 같은 상대를 다시 넣어야 복원).
+     ⛔새로 계산 0 · 저장 0 · 같은 나 · 같은 날일 때만(열쇠가 다르면 새로 그린다). 잠금 web/v2CoupleCuriousReturn.test.js. */
+  const holdKey = sceneKeyOf(person, when);
+  const kept = takeCoupleScene(holdKey);
+  if (kept) return kept;
   const root = document.createElement('section');
   root.className = 'v2-steps v2-steps--couple';
   root.setAttribute('data-subject', 'pair');            // 주어 격자 — 궁합 면은 둘
@@ -538,8 +547,26 @@ export function renderV2CoupleSteps(person, when) {
   steps.className = 'v2-steps__steps';
   body.appendChild(steps);
 
+  /* ★「상대의 오늘 보기 ›」를 누르는 순간 이 면을 잡는다(7f 왕복 · 위 takeCoupleScene 의 짝) — 이동은 링크가 그대로 한다. */
+  root.addEventListener('click', (ev) => {
+    const a = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('.v2-couple__today-link') : null;
+    if (a) holdCoupleScene(holdKey, root, COUPLE_FACE_HASH, COUPLE_CURIOUS_HASH);
+  });
+
   return root;
 }
+
+/** 연 자리 열쇠 — 나(생일 · 시) · 날. ⛔상대는 넣지 않는다(잡힌 면이 이미 든다). */
+function sceneKeyOf(person, when) {
+  return [person.birth, person.hour == null ? '' : String(person.hour), when].join('|');
+}
+
+/** ★궁합 면 주소 — 문의 표가 든다(상대 보기에서 돌아오는 자리 · 없으면 터진다). */
+export const COUPLE_FACE_HASH = (() => {
+  const d = DOORS.find((x) => x.id === 'couple');
+  if (!d) throw new Error('v2-couple-steps: no couple door');
+  return d.hash;
+})();
 
 /** ★태어난 시 칸의 상태 속성 — 옷(v2-couple.css)과 시험이 이 이름으로 읽는다. 값 = empty · set · unknown. */
 export const HOUR_STATE_ATTR = 'data-hour-state';
