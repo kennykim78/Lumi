@@ -1,0 +1,220 @@
+/**
+ * ★★「내 데이터 삭제」가 **저장소가 막힌 환경의 인메모리 폴백**까지 지우나 — v2 액션 장면 · 그날 plan(0334 B1/B2 qa).
+ *
+ *   qa 실측(`_workspace/0334/qa-b1/check5-delete.raw.txt` C5.probeBlocked): 저장소가 막히면 궁합 장면이
+ *   `actionStore` 의 `_memory` 에만 있고(키 = `lumi:action:couple:p:<상대 생일>|…` · 제3자 생일) `lumi:*` 일괄 삭제가 그걸 못 봐서
+ *   삭제 뒤 같은 사람을 다시 열면 굴린 장면이 **되살아났다**(`rolled = 1`). `planStore` 도 같은 꼴(도장 = 내 생일).
+ *
+ *   M1 전제 — 두 모듈의 저장소 탐침을 던지게 해 폴백으로 몬다 · `lumi:action:` 저장소 키 0 · 폴백 키 ≥ 1(plan · 궁합) ·
+ *      궁합 폴백 키에 상대 생일이 든다 · 대조군: 삭제 **전** 같은 사람을 다시 열면 굴린 장면(폴백 복원이 살아 있다 — 아래 0 이 공허하지 않다).
+ *   M2 ★삭제 뒤 두 폴백이 **비었다**(`_memoryKeys()` = []).
+ *   M3 ★삭제 뒤 같은 사람을 다시 열면 **굴리기 전**(마름모 · 「굴리기」 보임 · data-rolled 0).
+ *   M4 원자료 3 회 동일(시계 · 생일 · 표본 · 다시 읽기 0).
+ *
+ * ★다시 읽기(reload)를 **쓰지 않는다** — 다시 읽으면 모듈이 새로 떠 `_memory` 가 저절로 빈다(그러면 M2·M3 이 공허하다).
+ *   화면 이동은 전부 해시로 한다(같은 문서 · 같은 모듈 인스턴스).
+ * ⚠️★**이 자가 안 보는 것**: 다른 인메모리 폴백(`savedPeople` · `v2ReportPin` · `history` 등 — 이 자의 축 밖) ·
+ *   저장소가 열린 환경(그 길은 `lumi:*` 일괄 삭제가 지운다 · `web/deleteData.test.js`) · 서버 · vi · 360.
+ * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다. 서버는 `listen(0)` + error→reject.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize, extname } from 'node:path';
+import { FIXED_TIME, FIXED_TZ } from '../tools/harness-clock.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
+const CONFIRM_YES = KO.settings.deleteConfirmYes;
+
+let SKIP = false;
+try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌더 검사 불가'; }
+
+const SAMPLE = Object.freeze({ me: { birth: '1990-05-17', hour: 10 }, target: '1985-02-12', face: 'none' });
+const RUNS = 3;
+const ANON = 'anon_fixed_0334gap2';
+/* ⚠️탐침 이름은 두 모듈의 `safeStorage()` 와 같아야 한다 — 다르면 폴백으로 안 몰려 이 자가 공허해진다(M1 이 「저장소 키 0」으로 든다). */
+const PROBES = ['__lumi_aprobe__', '__lumi_pprobe__'];
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.woff2': 'font/woff2',
+};
+function serve() {
+  const server = createServer(async (req, res) => {
+    const path = decodeURIComponent((req.url || '/').split('?')[0]);
+    const file = normalize(join(ROOT, path));
+    if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+    let body;
+    try { body = await readFile(file); } catch { res.writeHead(404).end('not found'); return; }
+    res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
+    res.end(body);
+  });
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      server.off('error', reject);
+      resolve({ server, base: `http://127.0.0.1:${server.address().port}` });
+    });
+  });
+}
+
+/** 두 폴백의 키 — 앱이 쓰는 **같은 모듈 인스턴스**(같은 URL)를 import 한다. */
+function memoryInPage() {
+  return Promise.all([import('/web/actionStore.js'), import('/web/planStore.js')])
+    .then(([a, p]) => ({ action: a._memoryKeys(), plan: p._memoryKeys() }));
+}
+
+function sceneInPage() {
+  const vis = (el) => !!el && el.getBoundingClientRect().height > 0;
+  const step = document.querySelector('[data-couple-step="attract"]');
+  if (!step) return { error: 'no attract step' };
+  const die = step.querySelector('.v2-shape--dice');
+  return {
+    rolled: step.getAttribute('data-rolled'),
+    die: die ? (die.classList.contains('v2-shape--acted') ? 'acted' : 'idle') : null,
+    rollVisible: vis(step.querySelector('.v2-step__act')),
+  };
+}
+
+const actionStorageKeys = (page) => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('lumi:action:')));
+
+/** 해시로 궁합 면에 들어가 같은 사람을 고른다(⛔다시 읽기 0). */
+async function enterCouple(page) {
+  await page.evaluate(() => { location.hash = '#/'; });
+  await page.waitForTimeout(300);
+  await page.evaluate(() => { location.hash = '#/v2/couple'; });
+  await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
+  await page.locator('#v2c-target').click();
+  await page.locator('#v2c-target').type(SAMPLE.target.replace(/-/g, ''), { delay: 5 });
+  await page.locator('.v2-skeleton__go').click();
+  const chip = page.locator(`.v2-steps__picker [data-face="${SAMPLE.face}"]`).first();
+  await chip.waitFor({ state: 'visible' });
+  await chip.click();
+  await page.locator('[data-couple-step="attract"]').waitFor({ state: 'attached' });
+}
+
+async function deleteMyData(page) {
+  await page.evaluate(() => { location.hash = '#/settings'; });
+  const row = page.locator('[data-row="delete"]');
+  await row.first().waitFor({ state: 'visible', timeout: 20000 });
+  await row.first().click();
+  const open = page.locator('[data-slot="delete"] button.btn--primary');
+  await open.first().waitFor({ state: 'visible' });
+  await open.first().click();
+  const yes = page.locator('[role="dialog"] button, [role="alertdialog"] button').filter({ hasText: CONFIRM_YES });
+  await yes.first().waitFor({ state: 'visible' });
+  await yes.first().click();
+  await page.waitForFunction(() => !Object.keys(localStorage).some((k) => k === 'lumi:selfBirth'), null, { timeout: 15000 });
+  await page.waitForTimeout(300);
+}
+
+async function oneRun(browser, base) {
+  const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, timezoneId: FIXED_TZ, locale: 'ko-KR' });
+  await ctx.clock.setFixedTime(new Date(FIXED_TIME));
+  const seed = { 'lumi:anonId': ANON, 'lumi:ageConfirmed': '1', 'lumi:selfBirth': SAMPLE.me.birth,
+    'lumi:selfBirthHour': String(SAMPLE.me.hour) };
+  await ctx.addInitScript(({ sd, probes }) => {
+    const orig = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (probes.includes(String(k))) throw new Error('blocked');
+      return orig.call(this, k, v);
+    };
+    localStorage.clear();
+    for (const [k, v] of Object.entries(sd)) localStorage.setItem(k, v);
+  }, { sd: seed, probes: PROBES });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(15000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
+
+  /* 오늘 면 — plan 이 폴백에 앉는다. */
+  await page.goto(`${base}/public/index.html#/v2/today`, { waitUntil: 'domcontentloaded' });
+  await page.locator('[data-instrument]').first().waitFor({ state: 'attached', timeout: 20000 });
+  /* 궁합 면 — 굴린다(장면이 폴백에 앉는다). */
+  await enterCouple(page);
+  await page.locator('[data-couple-step="attract"] .v2-step__act').click();
+  const rolled = await page.evaluate(sceneInPage);
+  /* 대조군 — 삭제 전 같은 사람을 다시 열면 굴린 장면(폴백 복원이 산다). */
+  await enterCouple(page);
+  const control = await page.evaluate(sceneInPage);
+  const memBefore = await page.evaluate(memoryInPage);
+  const storageBefore = await actionStorageKeys(page);
+
+  await deleteMyData(page);
+  const memAfter = await page.evaluate(memoryInPage);
+
+  /* 같은 「나」로 다시 선다(삭제가 생일을 지웠다) · ⛔다시 읽기 0. */
+  await page.evaluate((sd) => { for (const [k, v] of Object.entries(sd)) localStorage.setItem(k, v); }, seed);
+  await enterCouple(page);
+  const reentered = await page.evaluate(sceneInPage);
+  const memReentered = await page.evaluate(memoryInPage);
+  await ctx.close();
+  return { rolled, control, memBefore, storageBefore, memAfter, reentered, memReentered, errors };
+}
+
+let walked = null;
+function walk() {
+  walked ||= (async () => {
+    const { chromium } = await import('playwright');
+    const { server, base } = await serve();
+    const browser = await chromium.launch();
+    try {
+      const runs = [];
+      for (let i = 0; i < RUNS; i += 1) runs.push(await oneRun(browser, base));
+      return runs;
+    } finally {
+      await browser.close();
+      server.close();
+    }
+  })();
+  return walked;
+}
+
+const OPTS = { skip: SKIP, timeout: 300000 };
+
+test('M1 ★전제 — 폴백으로 몰렸다 · 폴백에 plan · 궁합 키(상대 생일) · 대조군: 삭제 전 다시 열면 굴린 장면 · pageerror 0', OPTS, async (t) => {
+  const runs = await walk();
+  t.diagnostic(`RAW ${JSON.stringify(runs[0])}`);
+  for (const [i, r] of runs.entries()) {
+    const at = `회차 ${i + 1}`;
+    assert.deepEqual(r.errors, [], `${at} pageerror`);
+    assert.equal(r.rolled.rolled, '1', `${at} 굴렸는데 굴린 장면이 아니다`);
+    assert.deepEqual(r.storageBefore, [], `${at} 저장소에 액션 키가 있다 — 폴백으로 안 몰렸다(이 자가 공허하다)`);
+    assert.ok(r.memBefore.plan.length >= 1, `${at} plan 폴백이 비었다 — 오늘 면이 plan 을 안 앉혔다(clearPlans 를 못 잰다)`);
+    assert.ok(r.memBefore.action.some((k) => k.startsWith('lumi:action:couple:') && k.includes(SAMPLE.target)),
+      `${at} 궁합 폴백 키에 상대 생일이 없다 ${JSON.stringify(r.memBefore.action)}`);
+    assert.equal(r.control.rolled, '1', `${at} 대조군 — 삭제 전 다시 열었는데 굴리기 전이다(폴백 복원이 죽어 있으면 M3 의 0 이 공허하다)`);
+  }
+});
+
+test('M2 ★★삭제 뒤 두 폴백이 비었다(제3자 생일 키 잔존 0)', OPTS, async () => {
+  const runs = await walk();
+  for (const [i, r] of runs.entries()) {
+    const at = `회차 ${i + 1}`;
+    assert.deepEqual(r.memAfter.action, [], `${at} 삭제 뒤 actionStore 폴백이 남았다 ${JSON.stringify(r.memAfter.action)} — clearAllLocal 이 clearActions 를 안 불렀다`);
+    assert.deepEqual(r.memAfter.plan, [], `${at} 삭제 뒤 planStore 폴백이 남았다 ${JSON.stringify(r.memAfter.plan)} — clearAllLocal 이 clearPlans 를 안 불렀다`);
+  }
+});
+
+test('M3 ★★삭제 뒤 같은 사람을 다시 열면 굴리기 전 — 장면이 되살아나지 않는다', OPTS, async () => {
+  const runs = await walk();
+  for (const [i, r] of runs.entries()) {
+    const at = `회차 ${i + 1}`;
+    assert.equal(r.reentered.error, undefined, `${at} ${r.reentered.error}`);
+    assert.equal(r.reentered.rolled, '0', `${at} 삭제 뒤 다시 열었더니 굴린 장면이 되살아났다(인메모리 폴백 잔존)`);
+    assert.equal(r.reentered.die, 'idle', `${at} 삭제 뒤 주사위 ${r.reentered.die}`);
+    assert.equal(r.reentered.rollVisible, true, `${at} 삭제 뒤 「굴리기」 안 보임`);
+  }
+});
+
+test('M4 ★원자료 3 회 동일', OPTS, async () => {
+  const runs = await walk();
+  assert.equal(runs.length, RUNS);
+  for (let i = 1; i < runs.length; i += 1) assert.deepEqual(runs[i], runs[0], `회차 ${i + 1} 원자료 ≠ 회차 1`);
+});

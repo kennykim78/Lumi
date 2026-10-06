@@ -12,9 +12,11 @@
  *   V3 ★ⓒ 드러난 뒤 — 차례가 idle → busy → done(건너뛰기 0) · 버튼 0 · 진행 글자 0 · 멈춘 구(112) · 결과 글자 보임 ·
  *      ★ⓒ 글자 = 누르기 **전** DOM 에 이미 있던 글자(드러내기는 여는 방식 · 새 값 0 · 10장 §1 ⓑ) · 배지 줄 보임 · 질문 작게(컴프 ⓒ).
  *   V4 ★저장·복원 — 같은 키 안 `tool` 에 `revealed:true` 하나만 더함(굴린 장면 `rolled` 보존 · 새 키 0 · 다른 필드 불변) ·
- *      같은 날 다시 열면 이해 걸음이 **바로 ⓒ**(누르지 않음 · busy 를 안 지남) · ⓒ 글자 = 처음 ⓒ · 다음 날은 ⓐ.
+ *      같은 날 다시 열면 이해 걸음이 **바로 ⓒ**(누르지 않음 · busy 를 안 지남) · ⓒ 글자 = 처음 ⓒ · 다음 날은 ⓐ ·
+ *      다시 열기의 `lumi:action:` 쓰기 0(setItem 을 감싸 센다 · 대조군 = 다음 날 판 ≥ 1 · 0334 B1/B2 qa M5).
  *   V5 ★reduced-motion — `prefers-reduced-motion: reduce` 에서도 차례 idle → busy → done · ⓒ 글자 동일 · 움직임 0.
- *   V6 ★다른 표본(onlyA · 끌림 걸음 없음 · 이해 = 셋째 걸음) — 같은 세 상태 · 질문 크기 ⓐ 26 ↔ ⓒ 20(걸음 번호와 무관).
+ *   V6 ★다른 표본(onlyA · 끌림 걸음 없음 · 이해 = 셋째 걸음) — 같은 세 상태 · 질문 크기 ⓐ 26 ↔ ⓒ 20(걸음 번호와 무관) ·
+ *      저장 꼴 = `tool:{revealed:true}` 하나(`rolled` 필드 없음 · 0334 B2 qa).
  *   V7 원자료 3 회 동일(실행 규칙 5 · 상태 전부 고정: 시계 · anonId · 생일 · 표본).
  *
  * ★대조군 = **컴프를 직접 렌더해 잰 값** — ⛔값을 이 파일에 베끼지 않는다. 판은 `id="13d"` 아래 폭 430 틀 셋(차례 ⓐⓑⓒ) ·
@@ -261,13 +263,26 @@ async function oneRun(browser, base) {
       r.fontsRaw = { family: f.family, faces: f.faces, busyProgress: busySnap && busySnap.progress ? busySnap.progress.text : null };
       if (name === 'base' && motion === 'no-preference') {
         /* 같은 날 다시 열기 — 이해 걸음까지 걸으면 바로 ⓒ 여야 한다(누르지 않는다). */
+        /* ★다시 열기부터 `lumi:action:` 쓰기를 센다(0334 B1/B2 qa M5) — 복원이 손(클릭)을 거치면 같은 값으로 다시 쓰여
+           「저장 값 불변」으로는 못 가른다. 문서마다 0 에서 센다. */
+        await ctx.addInitScript((pre) => {
+          window.__actionWrites = [];
+          const orig = Storage.prototype.setItem;
+          Storage.prototype.setItem = function (k, v) {
+            if (String(k).startsWith(pre)) window.__actionWrites.push(String(k));
+            return orig.call(this, k, v);
+          };
+        }, ACTION_PREFIX);
+        const writesOf = () => page.evaluate(() => (window.__actionWrites ? window.__actionWrites.length : -1));
         r.reopenReached = await walkToUnderstand(page, base, s, true);
         r.reopened = await page.evaluate(revealInPage, { mode: 'code' });
+        r.writesReopened = await writesOf();
         r.storeReopened = await storeOf(page);
         /* 다음 날 — ⓐ. */
         await ctx.clock.setFixedTime(new Date(NEXT_TIME));
         r.nextReached = await walkToUnderstand(page, base, s, true);
         r.nextDay = await page.evaluate(revealInPage, { mode: 'code' });
+        r.writesNextDay = await writesOf();
       }
       /* 글꼴 커버리지 — 탐침 = ⓐ 버튼 글자 · ⓑ 진행 글자(그 상태가 선 순간 잰 계산 글꼴 · 굵기 · 크기). */
       r.fontProbe = { family: f.family, faces: f.faces, probes };
@@ -438,6 +453,9 @@ test('V4 ★저장·복원 — 같은 키 안 tool.revealed 하나 · 새 키 0 
   assert.equal(m.scoreRow && m.scoreRow.visible, true, '다시 연 ⓒ 배지 줄 안 보임');
   assert.deepEqual(dress(m), dress(v.done), '다시 연 ⓒ 옷 ≠ 처음 ⓒ');
   assert.deepEqual(JSON.parse(v.storeReopened[key]), a, '다시 열었더니 저장 값이 바뀌었다');
+  /* ★다시 열기는 액션 키에 안 쓴다(0334 B1/B2 qa M5) · 대조군 = 다음 날 판(새 키 picks + 굴리기 = 쓰기 ≥ 1 · 세는 자가 죽어 있으면 운다). */
+  assert.ok(v.writesNextDay >= 1, `대조군 — 다음 날 판의 쓰기 ${v.writesNextDay} — 세는 자가 안 돈다(0 이 공허하다)`);
+  assert.equal(v.writesReopened, 0, `같은 날 다시 열었더니 액션 키 쓰기 ${v.writesReopened} — 복원이 저장을 다시 썼다(손으로 복원했다)`);
   assert.equal(v.nextReached, true, '다음 날 이해 걸음에 못 닿았다');
   assert.equal(v.nextDay.state, 'idle', `다음 날인데 상태 ${v.nextDay.state} — 날을 넘어 복원했다(10장 §3 수명 = 그날)`);
 });
@@ -458,6 +476,17 @@ test('V6 ★onlyA(이해 = 셋째 걸음) — 같은 세 상태 · 질문 ⓐ = 
   const r = runs[0];
   const v = r.code['onlyA:no-preference'];
   assert.deepEqual([v.idle.state, ...v.seq.map((x) => x.state)], ['idle', 'busy', 'done'], 'onlyA 상태 차례');
+  /* ★굴리지 않고 드러낸 판의 저장 꼴(0334 B2 qa) — 끌림 걸음이 없으니 `rolled` 는 **없다**(false 도 아니다) · 같은 키 하나 · tool 밖 불변. */
+  const key = keyOf(SAMPLES.onlyA, FIXED_DATE);
+  assert.deepEqual(Object.keys(v.storeAfter).filter((k) => k.startsWith(ACTION_PREFIX)), [key], 'onlyA 액션 키 ≠ 궁합 키 하나');
+  const b = JSON.parse(v.storeBefore[key]);
+  const a = JSON.parse(v.storeAfter[key]);
+  assert.equal(b.tool, null, `onlyA 누르기 전부터 장면이 있다 ${JSON.stringify(b.tool)}`);
+  assert.deepEqual(a.tool, { revealed: true }, `onlyA 누른 뒤 장면 ${JSON.stringify(a.tool)} ≠ {revealed:true}(rolled 없음)`);
+  assert.equal(Object.prototype.hasOwnProperty.call(a.tool, 'rolled'), false, 'onlyA 장면에 rolled 필드가 있다');
+  const { tool: _a, ...aRest } = a;
+  const { tool: _b, ...bRest } = b;
+  assert.deepEqual(aRest, bRest, 'onlyA 드러냈더니 tool 밖 필드가 바뀌었다');
   assert.equal(v.idle.q.size, r.comp[0].q.size, 'onlyA ⓐ 질문 크기 ≠ 컴프 ⓐ');
   assert.equal(v.done.q.size, r.comp[2].q.size, 'onlyA ⓒ 질문 크기 ≠ 컴프 ⓒ');
   assert.notEqual(r.comp[0].q.size, r.comp[2].q.size, '대조군 — 컴프 ⓐ·ⓒ 질문 크기가 같다(이 단언이 공허)');

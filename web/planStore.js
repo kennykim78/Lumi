@@ -168,3 +168,27 @@ function forget(key) {
 export function _resetMemory() {
   _memory = new Map();
 }
+
+/**
+ * ★「내 데이터 삭제」(`clearAllLocal`)에서 부른다 — **인메모리 폴백까지** 지운다(`actionStore.clearActions` 와 같은 꼴 · 0334 B1/B2 qa).
+ *   레코드의 도장은 「나」의 생일·생시에서 나온다 — 저장소가 막힌 환경에선 `_memory` 에만 있고 `lumi:*` 일괄 삭제가 못 본다.
+ *   잠금: `web/deleteMemoryFallback.test.js` · `web/deleteData.test.js` DD3.
+ */
+export function clearPlans() {
+  _memory = new Map();
+  const store = safeStorage();
+  if (!store) return;
+  try {
+    const keys = [];
+    for (let i = 0; i < store.length; i += 1) {
+      const k = store.key(i);
+      if (k && k.indexOf(KEY_PREFIX + ':') === 0) keys.push(k);
+    }
+    for (const k of keys) store.removeItem(k);
+  } catch { /* 삭제 실패 무음 */ }
+}
+
+/** ⛔시험용 — 폴백에 남은 키 목록(삭제가 정말 비웠는지 잴 자리 · 값은 안 내보낸다). */
+export function _memoryKeys() {
+  return [..._memory.keys()];
+}

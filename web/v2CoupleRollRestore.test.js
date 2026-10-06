@@ -11,6 +11,8 @@
  *      그 값은 굴리기 전 값에 `tool:{rolled:true}` **하나만** 더한 것 · 다른 키 값 바이트 동일 · 다시 열어도 저장소 불변.
  *   S4 {attract} · 카드 · 걸음 글자 전체 = 굴리지 않은 새 판(저장소 빈 컨텍스트)과 바이트 동일 ·
  *      액션 상태를 지우고 다시 열어도 같은 글자(10장 §1 ⇒ 검사 · 0334 B1 수락 「actionState 를 지우고 다시 계산해도 바이트 동일」).
+ *   S6 같은 날 다시 열기 = `lumi:action:` 쓰기 0(`Storage.prototype.setItem` 을 다시 열기 단계부터 감싸 센다 · 대조군 = 지우고 다시 연 판 ≥ 1) —
+ *      손(클릭)으로 복원하면 같은 값으로 다시 쓰여 S3 「값 불변」이 못 가른다(0334 B1 qa M5).
  *   S5 원자료 3 회 동일(실행 규칙 5 · 상태 전부 고정: 시계 · anonId · 생일 · 표본).
  *
  * ⚠️★**이 자가 안 보는 것**: 면을 고른 길(표본은 「고르지 않음」 하나 · 면은 저장하지 않으므로 같은 키) · 걸음 ②③④ 진행도(ⓒ — 저장 안 함 · B2 몫) ·
@@ -154,8 +156,21 @@ async function walkOnce(browser, base) {
   const after = await page.evaluate(sceneInPage);
   const storeAfter = await page.evaluate(storageInPage);
 
+  /* ★다시 열기 단계부터 `lumi:action:` 쓰기를 센다(0334 B1 qa M5) — 복원이 손(클릭)을 거치면 **같은 값으로 다시 쓰여**
+     S3 의 「값 불변」은 못 가른다. 문서마다 새로 센다(다시 읽기 = 새 문서 · 카운터 0 에서 시작). */
+  await ctx.addInitScript((pre) => {
+    window.__actionWrites = [];
+    const orig = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (String(k).startsWith(pre)) window.__actionWrites.push(String(k));
+      return orig.call(this, k, v);
+    };
+  }, ACTION_PREFIX);
+  const writesOf = () => page.evaluate(() => (window.__actionWrites ? window.__actionWrites.length : -1));
+
   await openCouple(page, base, true);
   const reopened = await page.evaluate(sceneInPage);
+  const writesReopened = await writesOf();
   const storeReopened = await page.evaluate(storageInPage);
 
   await page.evaluate((pre) => {
@@ -163,12 +178,14 @@ async function walkOnce(browser, base) {
   }, ACTION_PREFIX);
   await openCouple(page, base, true);
   const wiped = await page.evaluate(sceneInPage);
+  const writesWiped = await writesOf();
 
   /* 다시 굴려 두고 하루 민다 — 「앞날에 굴린 것」이 있는 상태에서 다음 날이 굴리기 전인가. */
   await page.locator('[data-couple-step="attract"] .v2-step__act').click();
   const storeRolledAgain = await page.evaluate(storageInPage);
   await openCouple(page, base, true);
   const sameDayAgain = await page.evaluate(sceneInPage);
+  const writesSameDayAgain = await writesOf();
   await ctx.clock.setFixedTime(new Date(NEXT_TIME));
   await openCouple(page, base, true);
   const nextDay = await page.evaluate(sceneInPage);
@@ -176,6 +193,7 @@ async function walkOnce(browser, base) {
   await ctx.close();
 
   return { unrolled, before, after, reopened, wiped, sameDayAgain, nextDay,
+    writes: { reopened: writesReopened, wiped: writesWiped, sameDayAgain: writesSameDayAgain },
     store: { before: storeBefore, after: storeAfter, reopened: storeReopened, rolledAgain: storeRolledAgain, nextDay: storeNextDay },
     errors };
 }
@@ -275,6 +293,17 @@ test('S3 ★★저장 = 같은 키 안 `tool.rolled` 하나 — 새 키 0 · 다
     /* ⚠️다시 읽기(reload)는 방문 수(`lumi:visits`)를 올린다 — 앱 부팅의 일이라 비교 밖 · 액션 키만 본다(제외 1 · 세고 적는다). */
     assert.deepEqual(actionKeys(reopened), actionKeys(after), `${at} 다시 열었더니 액션 키 집합이 바뀌었다`);
     assert.equal(reopened[keyOf(FIXED_DATE)], after[keyOf(FIXED_DATE)], `${at} 다시 열기가 궁합 키 값을 바꿨다`);
+  }
+});
+
+test('S6 ★★같은 날 다시 열기는 `lumi:action:` 에 **안 쓴다** — 복원은 손(클릭)이 아니다(0334 B1 qa M5)', { skip: SKIP }, async () => {
+  const runs = await walk();
+  for (const [i, r] of runs.entries()) {
+    const at = `회차 ${i + 1}`;
+    /* 대조군 — 액션 상태를 지우고 다시 열면 picks 를 다시 앉힌다(쓰기 ≥ 1) · 세는 자가 죽어 있으면 여기서 운다. */
+    assert.ok(r.writes.wiped >= 1, `${at} 대조군 — 지우고 다시 연 판의 쓰기 ${r.writes.wiped} — 세는 자가 안 돈다(0 이 공허하다)`);
+    assert.equal(r.writes.reopened, 0, `${at} 같은 날 다시 열었더니 액션 키 쓰기 ${r.writes.reopened} — 복원이 저장을 다시 썼다(손으로 복원했다 · setPicksOnce 는 kept 라 0 이어야 한다)`);
+    assert.equal(r.writes.sameDayAgain, 0, `${at} 둘째 같은 날 다시 열기 쓰기 ${r.writes.sameDayAgain}`);
   }
 });
 
