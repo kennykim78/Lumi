@@ -7090,18 +7090,24 @@ function settingsBuildEditor(rowKey, moduleEl) {
   if (rowKey === 'birth') {
     const box = el('div', 'stack--tight stack');
     box.appendChild(el('p', 't-caption t-muted', t('settings.selfBirthHint')));
-    const input = el('input', 'input');
-    input.type = 'date';
-    const cur = getSelfBirth();
-    if (cur) input.value = cur;
-    box.appendChild(input);
+    // 표준 생년월일 입력(텍스트 SoT + 자체 피커) — 네이티브 date 금지(0334 §3 B7). 저장값은 같은 'YYYY-MM-DD'.
+    const input = BirthInput({
+      groupLabel: '',
+      birthLabel: t('birth.label'),
+      birthHint: t('birth.hint'),
+      showNickname: false,
+      max: todayStr(),
+      value: getSelfBirth() || '',
+      pickerLabels: buildBirthPickerLabels(),
+    });
+    box.appendChild(input.el);
     const note = el('p', 'form-note');
     note.hidden = true;
     const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
     saveBtn.type = 'button';
     saveBtn.addEventListener('click', () => {
-      const birth = input.value;
-      if (!birth) { note.hidden = false; note.textContent = t('today.needBirth'); return; }
+      const { birth } = input.read();
+      if (!birth || !input.isValid()) { note.hidden = false; note.textContent = t('today.needBirth'); return; }
       getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
       note.hidden = false; note.textContent = t('settings.selfBirthSaved');
       refresh();
