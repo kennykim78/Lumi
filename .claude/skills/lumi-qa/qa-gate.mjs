@@ -799,6 +799,16 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
   } catch (e) { add("WARN", "dark cells", `확인 불가: ${e.message}`); }
 }
 
+// 7-a2. ★꼬리표 없는 코드 커밋(`0334 §3 D2`) — 앵커 = 마지막 보고 도착 커밋 · 절대수+목록 · ⛔FAIL 없음(옛 커밋은 못 고친다)
+//    0 이면 PASS · 1 이상이면 WARN · git 호출 실패(앵커 없음 포함)도 WARN(확인 불가).
+{
+  try {
+    const { gateLine } = await import(new URL("../../../tools/measure/0334-untagged-commits.mjs", import.meta.url).href);
+    const g = gateLine();
+    add(g.count ? "WARN" : "PASS", "untagged commits", g.text);
+  } catch (e) { add("WARN", "untagged commits", `확인 불가: ${e.message}`); }
+}
+
 // 7-b. 컴프 스냅샷 동기 + etag 읽은 시각 (D-4 · #7 · 2026-08-11)
 //   ★추적을 시작한 순간 **새 실패 경로**가 생겼다 — 재임포트하고 커밋을 잊으면 CI 가 옛 컴프로 돈다.
 //   그리고 `etag`(대상의 시계) 옆에 **읽은 시각**(관측자의 시계)이 없으면 인과를 못 가른다.
