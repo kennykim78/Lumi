@@ -60,9 +60,10 @@ test('V3 — ★안 도는 라우트가 **0** 이다(2-a 에 1 로 드러났던 
 });
 
 test('V4 — ★★**뮤테이션: 하네스를 죽이면 그 라우트를 안 도는 것으로 센다**(사본에서)', () => {
-  const wt = 'C:/tmp/lumi-cov-mut';
+  /* ★이름은 실행마다 유일(pid·시각·난수) — 고정 이름은 동시 스위트 실행끼리 `fatal: already exists` 로 부딪쳤고,
+   *   앞 판의 「먼저 지우기」는 남의 실행 중인 사본까지 지웠다. 그래서 선제 remove 도 뺐다(내 이름은 새것이다). */
+  const wt = `C:/tmp/lumi-cov-mut-${process.pid}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const git = (a) => execFileSync('git', a, { cwd: ROOT, stdio: 'pipe', encoding: 'utf8' });
-  try { git(['worktree', 'remove', wt, '--force']); } catch { /* 없으면 그만 */ }
   git(['worktree', 'add', '-q', '--detach', wt, 'HEAD']);
   /* ★★**내가 만든 관리 항목을 내가 지웠는지 확인한다**(판정 `0321` §5 6).
    *   ⚠️앞 판은 지우기 실패를 `catch {}` 로 삼켰다. 실패의 꼴(원자료 `_workspace/0321/leak-cause.txt`):
