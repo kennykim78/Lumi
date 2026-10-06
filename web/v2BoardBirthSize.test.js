@@ -103,6 +103,33 @@ function codeBoardCellsInPage() {
   return { token, births, names, personLabels };
 }
 
+/** 채워진 칸 — 첫 생년월일 칸에 값을 넣은 뒤 칸 글자 색·크기를 잰다(자리표시 pseudo 가 아니라 칸 자체). */
+function filledBirthInPage() {
+  const root = document.querySelector('.v2-steps--board');
+  const el = root.querySelector('#v2b-member1');
+  const probe = document.createElement('div');
+  probe.style.color = 'var(--v2-ink-primary)';
+  root.appendChild(probe);
+  const primary = getComputedStyle(probe).color;
+  probe.remove();
+  const cs = getComputedStyle(el);
+  return { value: el.value, color: cs.color, fontSize: cs.fontSize, primary };
+}
+
+/** 칸 늘리기 → 늘리기 → 첫 칸 빼기 뒤 — 보이는 칸의 id · 라벨 · 이름 자리글자(renumber 가 새로 고치는지). */
+function rowsAfterEditInPage() {
+  const root = document.querySelector('.v2-steps--board');
+  root.querySelector('.v2-board__add').click();
+  root.querySelector('.v2-board__add').click();
+  root.querySelector('.v2-board__remove').click();
+  return [...root.querySelectorAll('.v2-board__row')].map((row) => ({
+    birthId: row.querySelector('.v2-skeleton__target-input').id,
+    nameId: row.querySelector('.v2-skeleton__name-input').id,
+    label: row.querySelector('.v2-board__person').textContent,
+    namePlaceholder: row.querySelector('.v2-skeleton__name-input').placeholder,
+  }));
+}
+
 let walked = null;
 function walk() {
   walked ||= (async () => {
@@ -133,8 +160,11 @@ function walk() {
       await page.locator('#v2b-member1').waitFor({ state: 'visible', timeout: 20000 });
       const fonts = await page.evaluate(fontsInPage);   // ★글꼴 적재 대기(공유 몸)
       const code = await page.evaluate(codeBoardCellsInPage);
+      await page.locator('#v2b-member1').fill('1990.05.17');
+      const filled = await page.evaluate(filledBirthInPage);
+      const edited = await page.evaluate(rowsAfterEditInPage);
       await ctx.close();
-      return { comp, code, errors, fonts };
+      return { comp, code, errors, fonts, filled, edited };
     } finally {
       await browser.close();
       server.close();
@@ -162,6 +192,9 @@ test('S1 ★★보드 구성원 생년월일 칸 글자 = 컴프 7g ①(표 `tex
   for (const b of r.code.births) {
     assert.equal(b.inputFontSize, r.comp.fontSize, `${b.id} 생년월일 칸 글자 크기가 컴프와 다르다`);
     assert.notEqual(b.inputFontSize, '30px', `${b.id} 생년월일 칸이 여전히 상대 칸 값(30)을 쓴다 — 결함 그대로`);
+    /* 제목이 「크기·굵기·자간」 — 컴프 값과 같아야 한다(컴프 7g 를 직접 잰 값 · 베낀 숫자 0). */
+    assert.equal(b.inputFontWeight, r.comp.fontWeight, `${b.id} 생년월일 칸 굵기가 컴프와 다르다`);
+    assert.equal(b.inputLetterSpacing, r.comp.letterSpacing, `${b.id} 생년월일 칸 자간이 컴프와 다르다`);
   }
 });
 
@@ -186,4 +219,23 @@ test('S3 ★★자리글자 넷 — 생년월일 `birth.hintFormat` 둘 + 부르
     assert.equal(n.placeholder, r.code.personLabels[i], `${n.id} 부르는 이름 자리글자가 바로 옆 라벨과 다른 말이다`);
     assert.equal(n.color, r.code.token, `${n.id} 부르는 이름 자리글자 색이 --v2-ink-placeholder 가 아니다`);
   }
+});
+
+test('S4 ★★빼도 자리글자가 안 낡는다 — 늘리기 → 늘리기 → 첫 칸 빼기 뒤 이름 자리글자 = 그 줄 라벨 · 라벨/id 는 차례(사람 2.. · member1..)', { skip: SKIP }, async () => {
+  const r = await walk();
+  assert.equal(r.edited.length, 3, '늘리기 2 · 빼기 1 뒤 칸 수가 3 이 아니다');
+  for (const [k, row] of r.edited.entries()) {
+    assert.equal(row.birthId, `v2b-member${k + 1}`, `${k + 1} 번째 생년월일 칸 id 가 차례가 아니다`);
+    assert.equal(row.nameId, `v2b-name${k + 1}`, `${k + 1} 번째 이름 칸 id 가 차례가 아니다`);
+    assert.equal(row.label, KO.v2steps.boardPerson.replace('{n}', String(k + 2)), `${k + 1} 번째 라벨이 차례(사람 ${k + 2})가 아니다`);
+    assert.equal(row.namePlaceholder, row.label, `${row.nameId} 이름 자리글자가 옆 라벨과 다르다(낡았다) — renumber 가 새로 안 고친다`);
+  }
+});
+
+test('S5 ★★채워진 생년월일 칸 = 글자 색 `--v2-ink-primary`(자리표시 색이 새지 않는다) · 크기 18 그대로', { skip: SKIP }, async () => {
+  const r = await walk();
+  assert.ok(r.filled.value.length > 0, '칸이 안 채워졌다 — 이 자가 무작동이다');
+  assert.equal(r.filled.color, r.filled.primary, '채워진 생년월일 칸 글자 색이 --v2-ink-primary 가 아니다');
+  assert.notEqual(r.filled.color, r.code.token, '채워진 칸이 자리표시 색(회색)이다');
+  assert.equal(r.filled.fontSize, r.comp.fontSize, '채워진 생년월일 칸 글자 크기가 컴프 18 과 다르다');
 });
