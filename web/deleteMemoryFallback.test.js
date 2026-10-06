@@ -288,3 +288,27 @@ test('M4 ★원자료 3 회 동일', OPTS, async () => {
   assert.equal(runs.length, RUNS);
   for (let i = 1; i < runs.length; i += 1) assert.deepEqual(runs[i], runs[0], `회차 ${i + 1} 원자료 ≠ 회차 1`);
 });
+
+/* M5 ★(0334 mem-clear qa · 뮤테이션 D2) 연령 확인 · 매운맛 폴백 — 저장소가 막힌 채 켜고 → 삭제 → 폴백이 비었다.
+ *   브라우저가 아니라 **모듈 직접**(`settingsStore` 는 DOM 없음 · 시계/시드 무관 · 무겁지 않아 playwright 없이도 돈다).
+ *   ⚠️`web/deleteData.test.js` DD3 는 소스 꼴만 본다(비우는 우변인가) — 여기가 **값**을 본다.
+ *   ⚠️이 자가 안 보는 것: 저장소가 열린 환경(`lumi:*` 일괄 삭제) · 실제 「삭제」 버튼 경로(M2/M3 가 다른 폴백으로 본다). */
+test('M5 ★삭제(clearSettings) 뒤 연령 확인·매운맛 폴백이 비었다 — 저장소 차단 환경', async () => {
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { setItem() { throw new Error('blocked'); }, removeItem() { throw new Error('blocked'); }, getItem() { throw new Error('blocked'); } },
+  });
+  try {
+    const s = await import('./settingsStore.js');
+    s.confirmAge();
+    s.setSpicyOptOut(true);
+    assert.equal(s.isAgeConfirmed(), true, '전제 — 차단 환경에서 연령 확인이 폴백에 앉아야 한다(이 자가 공허하다)');
+    assert.equal(s.isSpicyOptedOut(), true, '전제 — 차단 환경에서 매운맛 옵트아웃이 폴백에 앉아야 한다');
+    s.clearSettings();
+    assert.equal(s.isAgeConfirmed(), false, '★삭제 뒤 연령 확인 폴백이 남았다 — clearSettings 가 _memoryAge 를 안 비운다');
+    assert.equal(s.isSpicyOptedOut(), false, '★삭제 뒤 매운맛 옵트아웃 폴백이 남았다 — clearSettings 가 _memorySpicy 를 안 비운다');
+  } finally {
+    if (had) Object.defineProperty(globalThis, 'localStorage', had); else delete globalThis.localStorage;
+  }
+});

@@ -81,7 +81,7 @@ function memoryFallbackInventory() {
     const raw = readFileSync(file, 'utf8');
     if (!raw.includes('_memory')) continue;   // 글자가 없으면 선언도 없다(주석 걷기는 비싸다 — 있는 파일만)
     const src = stripComments(raw, rel(file));
-    for (const m of src.matchAll(/^(?:let|const|var)\s+(_memory\w*)\b/gm)) found.push(`${rel(file)}:${m[1]}`);
+    for (const m of src.matchAll(/^(?:export\s+)?(?:let|const|var)\s+(_memory\w*)\b/gm)) found.push(`${rel(file)}:${m[1]}`);
   }
   return found;
 }
@@ -127,6 +127,11 @@ function importMap() {
   return map;
 }
 
+/** ★「비운다」= 대입의 우변이 **실제로 비우는 꼴**일 때만(0334 mem-clear qa · 뮤테이션 D2: `_x = _x;` 가 통과하던 구멍).
+ *  실측 14 훅(대입 18줄)이 쓰는 꼴: `null` · `new Map()` · 객체 리터럴(`{ ritual: null, journal: null }`) · `.clear()`(위 정규식 별도 가지).
+ *  같은 족의 `undefined`·`new Set()`·`[]`·`{}`·`''`·`false`·`0` 도 허용한다. ⛔식별자·호출·자기 대입(`_x = _x`)은 비움이 아니다. */
+const EMPTYING_RHS = /^(?:null|undefined|new\s+(?:Map|Set|WeakMap|WeakSet)\(\s*\)|\[\s*\]|\{\s*(?:\w+\s*:\s*(?:null|undefined|false|0|''|\[\s*\]|new\s+(?:Map|Set)\(\s*\))\s*,?\s*)*\}|''|""|false|0)$/;
+
 /** clearAllLocal 이 **이른 반환 앞에서** 부르는 함수들이 비우는 `file:_이름` 집합. */
 function clearedByDelete() {
   const body = stripComments(clearBody(), 'clearAllLocal');
@@ -143,7 +148,10 @@ function clearedByDelete() {
     const fb = functionBody(src, target.name, target.file);
     assert.ok(fb, `${fn} 의 정의를 ${target.file} 에서 못 찾았다(빈 본문은 무엇이든 통과시킨다)`);
     hooks.push(fn);
-    for (const m of fb.matchAll(/\b(_\w+)\s*(?:=(?!=)|\.clear\s*\()/g)) cleared.add(`${target.file}:${m[1]}`);
+    for (const m of fb.matchAll(/\b(_\w+)\s*(?:=(?!=)([^;\n]*)|\.clear\s*\()/g)) {
+      if (m[2] !== undefined && !EMPTYING_RHS.test(m[2].trim())) continue;   // 자기 대입·다른 변수 대입은 비움이 아니다
+      cleared.add(`${target.file}:${m[1]}`);
+    }
   }
   return { cleared, hooks };
 }
