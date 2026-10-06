@@ -356,10 +356,15 @@ svg {
   padding: 0 var(--space-md);
   flex: 1 1 0;
 }
+/* ★0334 B7 qa — 일 격자가 패널 밖으로 샜다(360 전 호스트 금·토 열 · 430 설정 토 열 11px).
+     원인: `.tap`(min-width 48 · 이 파일 뒤쪽) 이 칸 폭을 48 로 박고, `1fr`(= minmax(auto,1fr)) 는
+     그 min-content 아래로 못 줄어 격자가 7×48+6×4 = 360px 로 섰다. 요일 머리(span)는 패널 폭으로 나뉘어 어긋났다.
+   ⇒ 두 격자 다 `minmax(0, 1fr)` — 열 = (패널 안쪽 − 6×gap) / 7 · 머리와 칸이 같은 열을 쓴다(정렬).
+     칸 폭은 `min(44px, 100%)` — 열이 44 이상이면 44 하한(§7.5 A1), 모자라면 열 폭까지(높이는 .tap 48 그대로). */
 .birth-picker__weekdays,
 .birth-picker__grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--space-xs);
 }
 .birth-picker__weekday {
@@ -371,9 +376,13 @@ svg {
 .birth-picker__spacer {
   min-height: 44px;
 }
+.birth-picker__day,
+.birth-picker__day.tap {
+  min-width: min(44px, 100%);
+  width: 100%;
+}
 .birth-picker__day {
   min-height: 44px;
-  min-width: 44px;
   padding: 0;
   border: 0;
   border-radius: var(--radius-sm);

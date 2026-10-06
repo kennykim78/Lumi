@@ -4,8 +4,10 @@
  *   T1 네이티브 `input[type=date]` 가 설정 화면 어디에도 없다(HEAD 에선 있었다 = 빨강).
  *   T2 타이핑 '1990.05.17' → 저장 → `lumi:selfBirth` = '1990-05-17'(이전과 같은 ISO 문자열) · 성공 문구 그대로.
  *   T3 피커(연 select + 월 select + 일 칸) 로 고른 날 → 저장 → 같은 ISO.
- *   T4 미래·달력에 없는 날·만 10세 미만 → 기존 인라인 문구(`today.needBirth`) · 저장값 불변.
- *   T5 다른 행(이름·생시·언어)의 편집기 DOM 에 생일 입력 부품이 새지 않았다 + 덤프(`B7_DUMP` 가 있으면 파일로).
+ *   T4 미래·오늘·달력에 없는 날·만 10세 미만·덜 적음 → `birth.invalid` · 빈 값만 `today.needBirth` · 저장값 불변
+ *      (0334 B7 qa: 값이 보이는데 「넣어주세요」는 틀린 말이었다).
+ *   T5 다른 행(이름·생시·언어·삭제)의 편집기·행 outerHTML 이 **부모 커밋 고정본**과 바이트 같다
+ *      (`settingsBirthInput.parent-rows.json` · 덤프는 `B7_DUMP` 가 있으면 파일로). 뮤테이션 M4(이름 placeholder 'MUT') = 빨강.
  *
  * ⚠️ 안 보는 것: 생일 외 행의 픽셀 · vi · 실제 모바일 키패드. 무겁다(브라우저) — playwright 없으면 건너뛴다.
  */
@@ -48,6 +50,20 @@ function serve() {
 }
 
 const SEED_BIRTH = '1985-03-02';
+const OTHER_ROWS = ['name', 'hour', 'language', 'delete'];
+/* T4 [입력, 기대 문구] — 시계 고정 2026-08-05(harness-clock). 값이 보이게 들어 있으면 birth.invalid(0334 B7 qa). */
+const REJECTS = [
+  ['2027.01.01', KO.birth.invalid], // 미래
+  ['2026.08.05', KO.birth.invalid], // 오늘(만 10세 미만)
+  ['1990.02.31', KO.birth.invalid], // 달력에 없는 날
+  ['2020.01.01', KO.birth.invalid], // 만 10세 미만
+  ['1990.05', KO.birth.invalid], // 덜 적음
+  ['', KO.today.needBirth], // 빈 값
+];
+/* T5 기대값 = **부모 커밋(e6eed43^ = 702d769)** 에서 같은 걸음으로 뜬 다른 행들의 outerHTML(손 편집 0).
+ *   생성: 부모 worktree 에 이 시험을 복사해 `B7_DUMP=<파일>` 로 한 번 돌린 덤프 → `_parent` 블록.
+ *   ⚠️ 다른 행을 일부러 바꾸면 이 고정본도 같이 다시 떠야 한다(그 커밋의 부모에서). */
+const PARENT_EXPECT = JSON.parse(readFileSync(join(ROOT, 'web/settingsBirthInput.parent-rows.json'), 'utf8'));
 let walked = null;
 function walk() {
   walked ||= (async () => {
@@ -105,7 +121,7 @@ function walk() {
 
       // T4 거부
       r.rejects = [];
-      for (const bad of ['2027.01.01', '1990.02.31', '2020.01.01', '']) {
+      for (const bad of REJECTS.map((x) => x[0])) {
         await text.fill(bad);
         await save.click();
         r.rejects.push({ bad, stored: await stored(), note: (await note.textContent()).trim() });
@@ -115,9 +131,9 @@ function walk() {
 
       // T5 다른 행 DOM
       const others = {};
-      for (const k of ['name', 'hour', 'language']) {
+      for (const k of OTHER_ROWS) {
         await page.locator(`[data-row="${k}"]`).click();
-        others[k] = await page.locator(`[data-slot="${k}"]`).evaluate((s) => s.innerHTML);
+        others[k] = await page.locator(`[data-slot="${k}"]`).evaluate((s) => s.outerHTML);
       }
       r.others = others;
       r.otherRows = await page.evaluate(() => [...document.querySelectorAll('[data-row]')].filter((e) => e.dataset.row !== 'birth').map((e) => e.outerHTML).join('\n'));
@@ -157,22 +173,26 @@ test('T3 ★피커로 고른 날 → 같은 ISO 문자열 저장', { skip: SKIP 
   assert.equal(r.picked.note, KO.settings.selfBirthSaved);
 });
 
-test('T4 ★미래·없는 날·만 10세 미만·빈 값 → 기존 인라인 문구 · 저장값 불변', { skip: SKIP }, async () => {
+test('T4 ★미래·오늘·없는 날·만 10세 미만·덜 적음 → birth.invalid · 빈 값만 today.needBirth · 저장값 불변', { skip: SKIP }, async () => {
   const r = await walk();
-  assert.equal(r.rejects.length, 4);
-  for (const x of r.rejects) {
+  assert.equal(r.rejects.length, REJECTS.length);
+  for (const [i, x] of r.rejects.entries()) {
+    assert.equal(x.bad, REJECTS[i][0]);
     assert.equal(x.stored, '1992-03-14', `'${x.bad}' 가 저장을 바꿨다`);
-    assert.equal(x.note, KO.today.needBirth, `'${x.bad}' 거부 문구`);
+    assert.equal(x.note, REJECTS[i][1], `'${x.bad}' 거부 문구`);
   }
 });
 
-test('T5 다른 행(이름·생시·언어) 편집기에 생일 부품이 새지 않았다', { skip: SKIP }, async () => {
+test('T5 ★다른 행(이름·생시·언어·삭제) 편집기·행 outerHTML = 부모 커밋 그대로', { skip: SKIP }, async () => {
   const r = await walk();
-  for (const k of ['name', 'hour', 'language']) {
+  if (process.env.B7_DUMP) {
+    writeFileSync(process.env.B7_DUMP, `${JSON.stringify({ others: r.others, otherRows: r.otherRows }, null, 1)}\n`);
+  }
+  assert.deepEqual(Object.keys(PARENT_EXPECT.others), OTHER_ROWS, '고정본 행 목록');
+  for (const k of OTHER_ROWS) {
     assert.ok(r.others[k].length > 0, `${k} 편집기가 안 섰다`);
     assert.ok(!r.others[k].includes('birth-picker'), `${k} 편집기에 피커가 샜다`);
+    assert.equal(r.others[k], PARENT_EXPECT.others[k], `${k} 편집기 outerHTML 이 부모 커밋과 다르다`);
   }
-  if (process.env.B7_DUMP) {
-    writeFileSync(process.env.B7_DUMP, `${JSON.stringify(r.others, null, 1)}\n${r.otherRows}\n`);
-  }
+  assert.equal(r.otherRows, PARENT_EXPECT.otherRows, '생일 밖 행 버튼 outerHTML 이 부모 커밋과 다르다');
 });
