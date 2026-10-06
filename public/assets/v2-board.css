@@ -129,6 +129,22 @@
 
 /* ── 구성원을 받는 칸 — 공용 칸 위에 **인디고**만 덮는다 ─────────── */
 .v2-steps--board .v2-skeleton__target-input { border-color: var(--v2-board-accent); }
+/* ★★구성원 생년월일 칸 글자 크기 = 표 `text-input-date-s`(18 · 「보드 구성원 생년월일 칸」 전용 — 0334 §2-8 B6 1).
+   ⚠️공용 칸(`v2-today.css` `.v2-steps .v2-skeleton__target-input`)은 상대 칸 값 `text-input-date`(30)를 건다 —
+   그 값은 궁합·그 사람 보기 전용이라 보드만 여기서 -s 값으로 덮는다(결함이던 30 적용을 끊는다).
+   잠금 web/v2BoardBirthSize.test.js. */
+.v2-steps--board .v2-skeleton__target-input {
+  font-size: var(--v2-text-input-date-s-size);
+  font-weight: var(--v2-text-input-date-s-weight);
+  letter-spacing: var(--v2-text-input-date-s-tracking);
+}
+/* ★★자리표시 색 = 표 `--v2-ink-placeholder`(「입력 자리 글자 — YYYY.MM.DD · 「상대」 · 「사람 3」」 · 궁합·그 사람 보기와
+   같은 값 — `v2-couple.css` 의 같은 선택자 쌍 · 0334 §2-8 B6 3). */
+.v2-steps--board .v2-skeleton__target-input::placeholder,
+.v2-steps--board .v2-skeleton__name-input::placeholder {
+  color: var(--v2-ink-placeholder);
+  opacity: 1;
+}
 .v2-steps--board .v2-skeleton__go { background: var(--v2-board-accent); }
 .v2-board__me,
 .v2-board__person,

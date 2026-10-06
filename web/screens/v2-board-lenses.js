@@ -271,7 +271,13 @@ export function renderV2BoardLenses(person, when) {
     rows.forEach((r, k) => {
       r.birth.id = `v2b-member${k + 1}`;
       r.name.id = `v2b-name${k + 1}`;
-      r.label.textContent = t('v2steps.boardPerson').replace('{n}', String(k + 2));
+      const personLabel = t('v2steps.boardPerson').replace('{n}', String(k + 2));
+      r.label.textContent = personLabel;
+      /* ★★자리글자(0334 §2-8 B6 3 · 컴프 7g ① 「YYYY.MM.DD」·「사람 N」) — 생년월일 칸은 늘 같은 꼴(새 글자 0 ·
+         `birth.hintFormat` 재사용) · 부르는 이름 칸은 **바로 옆 라벨과 같은 말**(비우면 그 자리 글자로 불린다는 뜻 ·
+         `v2steps.boardNameHelp` 「비우면 넣은 순서대로 불러요」와 같은 값). 색은 표 `--v2-ink-placeholder`(v2-board.css). */
+      r.birth.placeholder = t('birth.hintFormat');
+      r.name.placeholder = personLabel;
       /* ⛔마지막 한 칸은 못 뺀다(나 혼자는 보드가 아니다) — 누를 수 없는 단추는 **안 그린다**. */
       r.remove.hidden = rows.length <= OTHERS_MIN;
     });
