@@ -16,8 +16,9 @@
  *   R7 용신 없음 판(끌림 걸음 0) — 주사위 · 카드 · 「굴리기」 · 끌림 라벨 0 · 남은 걸음이 첫 걸음으로 선다(0332 §9-1 D3 수락).
  *
  * ★대조군 = **컴프를 직접 렌더해 잰 값**(13b = `_comp-import/incoming/RC21-I-couple.dc.html` · 7e = `_comp-import/live-Lumi-v2.dc.html`) — ⛔값을 이 파일에 베끼지 않는다.
- * ⚠️★**이 자가 안 보는 것**: 라벨 + `{attract}` 를 감싼 **흰 카드 틀**(D2 와 같이 안쪽 18/20 토큰이 없어 짓지 않았다) ·
- *   세로 사이(카드↔가름선↔질문↔주사위↔라벨 — 흰 틀이 없어 다르다 · 라벨→본문 12 만 잰다) · 질문 글자 옷 · 머리·레일 ·
+ * ⚠️★**이 자가 안 보는 것**: 라벨 + `{attract}` 를 감싼 **흰 카드 틀**의 옷·자리(0334 §3 B5 — web/v2CoupleWhiteCard.test.js 가 든다 ·
+ *   이 자는 라벨 → 본문이 그 틀 안 형제인지만 R5 에서 본다) ·
+ *   세로 사이(카드↔가름선↔질문↔주사위 — 라벨→본문 12 만 잰다 · 주사위 → 흰 틀은 WhiteCard W2) · 질문 글자 옷 · 머리·레일 ·
  *   카드의 폭·높이({signal0} 실글자 대 컴프 자리 칩 — 글자 길이가 다르다 · 사이 9 · 안쪽 · 테두리는 잰다) · {signal0} 글자 옷 ·
  *   그 사람 보기 링크가 가서 무엇을 보이는가(그 면은 생일을 다시 받는다 — 이 회차 밖) · 360 뷰포트 · vi · 다크 · 면 고른 길(표본 전부 「고르지 않음」) ·
  *   굴린 상태의 저장·복원(0334 §3 B1 — 같은 키 안 `tool.rolled` · 복원은 별도 실렌더 자가 든다 · 여기는 매 표본 저장소를 비운다).
@@ -229,7 +230,7 @@ function codeStepOneInPage() {
   const cardsGap = cardEls.length === 2 ? round(cardEls[1].getBoundingClientRect().left - cardEls[0].getBoundingClientRect().right) : null;
   const rules = [...step.querySelectorAll('.v2-couple__today-rule')].filter(vis);
   const label = [...step.querySelectorAll('.v2-step__step-label')].filter(vis);
-  const body = step.querySelector(':scope > .v2-step__body');
+  const body = step.querySelector(':scope > .v2-couple__card > .v2-step__body');   // ★흰 카드 틀 안(0334 §3 B5 · 13b)
   const roll = step.querySelector('.v2-step__act');
   const next = step.querySelector('.v2-step__next');
   const q = step.querySelector('.v2-step__q');
@@ -266,6 +267,9 @@ function codeStepOneInPage() {
     rollVisible: vis(roll), rollText: roll ? roll.textContent : null,
     nextVisible: vis(next), nextText: next ? next.textContent : null,
     order: { cards: idx(cardEls[0]), rule: idx(rules[0]), q: idx(q), die: idx(die), label: idx(label[0]), body: idx(body), next: idx(next) },
+    /* ★라벨 · {attract} 는 흰 카드 틀 하나 안이다(0334 §3 B5 · 13b) — 걸음 자식 차례로는 둘이 같은 자리(틀)라 틀 안 차례를 따로 든다. */
+    labelThenBody: !!(label[0] && body && label[0].nextElementSibling === body && label[0].parentElement === body.parentElement
+      && label[0].parentElement.classList.contains('v2-couple__card')),
     probes: [...step.querySelectorAll('.v2-step__step-label, .v2-couple__today-label, .v2-couple__today-link')].filter(vis).map((el) => {
       const cs = getComputedStyle(el);
       return { cls: [...el.classList].join(' '), text: el.textContent, first: cs.fontFamily.split(',')[0].trim().replace(/["']/g, ''),
@@ -502,8 +506,11 @@ test('R5 ★차례 = 13b — 카드 → 가름선 → 질문 → 주사위 → �
     const m = v.after;
     const o = m.order;
     assert.ok(Object.values(o).every((x) => x >= 0), `${name} 차례 자리 없음 ${JSON.stringify(o)}`);
-    assert.ok(o.cards < o.rule && o.rule < o.q && o.q < o.die && o.die < o.label && o.label < o.body && o.body < o.next,
+    /* ★0334 §3 B5 — 라벨 · 본문은 흰 카드 틀 하나(컴프 13b 도 라벨이 카드 안이라 co.label = 카드 자리) → 걸음 차례에서 같은 자리 ·
+       틀 안 차례(라벨 → 본문)는 labelThenBody 가 든다. 앞 판의 `o.label < o.body`(맨몸 형제)는 이 꼴로 바뀌었다. */
+    assert.ok(o.cards < o.rule && o.rule < o.q && o.q < o.die && o.die < o.label && o.label === o.body && o.body < o.next,
       `${name} 차례 ${JSON.stringify(o)}`);
+    assert.equal(m.labelThenBody, true, `${name} 흰 카드 틀 안 라벨 → {attract} 아님`);
     assert.equal(m.rules, 1, `${name} 가름선 ${m.rules}(카드 ↔ 질문 하나 · 풀이 위 0)`);
     assert.equal(m.rule.borderColor === c.rule.borderColor || m.rule.bg === c.rule.bg, true, `${name} 가름선 색`);
     assert.equal(m.rule.h, c.rule.h, `${name} 가름선 두께`);

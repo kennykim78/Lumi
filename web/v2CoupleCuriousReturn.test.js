@@ -90,7 +90,7 @@ function sceneInPage() {
     die: die ? [...die.classList].filter((c) => c === 'v2-shape--idle' || c === 'v2-shape--acted').join(' ') : null,
     rollVisible: attract ? vis(attract.querySelector('.v2-step__act')) : null,
     labelVisible: attract ? vis(attract.querySelector('.v2-step__step-label')) : null,
-    bodyVisible: attract ? vis(attract.querySelector(':scope > .v2-step__body')) : null,
+    bodyVisible: attract ? vis(attract.querySelector(':scope > .v2-couple__card > .v2-step__body')) : null,   // ★흰 카드 틀 안(0334 §3 B5)
     nextVisible: attract ? vis(attract.querySelector(':scope > .v2-step__next')) : null,
     reveal: understand ? understand.getAttribute('data-reveal') : null,
     chip: chip ? chip.getAttribute('data-face') : null,

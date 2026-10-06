@@ -293,7 +293,8 @@ export function signalDropProblems(w, bands) {
 }
 
 /* ── 뮤테이션 사본(디스크 무접촉 · 서버가 대신 준다) ─────────────────── */
-const INTERP_ANCHOR = "    if (r.interp) s.appendChild(line('t-body v2-step__interp', r.interp));";
+/* ★2026-10-07(0334 §3 B5) — {interp} 는 흰 카드 틀(card) 안에 붙는다 · 앵커·꽂는 줄도 card 로(같은 그릇 · 뮤턴트 뜻 그대로). */
+const INTERP_ANCHOR = "    if (r.interp) card.appendChild(line('t-body v2-step__interp', r.interp));";
 /** 앵커 앞에 한 줄을 꽂는다 — 앵커가 정확히 한 곳이 아니면 던진다(고착 방지). */
 function insertBeforeInterp(src, added) {
   const n = src.split(INTERP_ANCHOR).length - 1;
@@ -307,11 +308,11 @@ function insertBeforeInterp(src, added) {
 const NEEDLE_BY_STEP = JSON.stringify(Object.fromEntries(SI_STEPS.map((st) => [st, SIGNAL_NEEDLES.find((n) => n.step === st).text])));
 /** M3b — `.v2-step__signal` 노드를 되살린다(qa 꼴 그대로 · 글자는 `r.interp` — 노드 판정만 운다). */
 export function nodeSignalLine(src) {
-  return insertBeforeInterp(src, "    if (r.interp) s.appendChild(line('t-body v2-step__signal', r.interp));");
+  return insertBeforeInterp(src, "    if (r.interp) card.appendChild(line('t-body v2-step__signal', r.interp));");
 }
 /** M-text — 보존 문장을 **다른 클래스 숨은 노드**에 그린다(노드 판정은 못 보고 글자 판정만 본다). */
 export function hiddenTextLine(src) {
-  return insertBeforeInterp(src, `    { const _n = (${NEEDLE_BY_STEP})[r.step]; if (_n) { const _h = line('t-body v2-step__whisper', _n); _h.hidden = true; s.appendChild(_h); } }`);
+  return insertBeforeInterp(src, `    { const _n = (${NEEDLE_BY_STEP})[r.step]; if (_n) { const _h = line('t-body v2-step__whisper', _n); _h.hidden = true; card.appendChild(_h); } }`);
 }
 /** M-aria — 보이는 글자 없이 `aria-label` 에만 넣는다. */
 export function ariaLine(src) {

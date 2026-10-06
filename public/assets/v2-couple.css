@@ -119,8 +119,10 @@
 /* ★★상대의 태어난 시 칸(`0332 §9-1` D5 · 컴프 RC21-I `13e` ⓞⓐⓑ) — 한 줄 = 왼쪽 「몰라요」 + 오른쪽 시 고르기 · 분 칸 0.
    ⓞ 고르기 전 = 흰 칸 · 자리 글자 색 / ⓐ 시를 고른 판 = 1.5 로즈 테두리 · 세모 로즈 / ⓑ 몰라요 = 단추 로즈 칠 · 시 칸 점선 빈 칸.
    글자 크기: 라벨 = 이름 칸 라벨과 같은 13(`--v2-text-body-s-size` · v2-today.css 의 같은 빌림) · 고르기 = 표 `text-input`
-   (16 · `13f` 「쓰는 자리」에 이 칸이 있다 · iPhone 확대 막이) · ⚠️「몰라요」 15 는 이름 있는 자리 토큰이 없어
-   **크기만 빌렸다**(`--v2-text-final-size` = 15 · 역할 주석은 결론 문장 — 감독 확인 대기 · 보고). 잠금 web/v2CoupleHour.test.js. */
+   (16 · `13f` 「쓰는 자리」에 이 칸이 있다 · iPhone 확대 막이) · 「몰라요」 15/400 = 표 `text-input-choice`(RC22-J 14c ·
+   앞 판의 `text-final` 크기 빌림을 걷었다 · 0334 §3 B5). 잠금 web/v2CoupleHour.test.js.
+   ⚠️RULES 19 ④(표에도 판에도 없는 값 · 멈춤 · 목록 _workspace/0334/comp-literals.txt): 시 칸 오른쪽 안쪽 38 · 세모 margin-top −3 —
+     판 13e 는 세모를 칸 안 flex(오른쪽 18 · 사이 10)로 놓고 코드는 네이티브 select 위에 절대 위치로 놓아 생긴 셈값(18+10+10 · 6÷2). */
 .v2-steps--couple .v2-couple__hour { display: flex; flex-direction: column; gap: var(--v2-gap-9); }
 .v2-steps--couple .v2-couple__hour-label {
   margin: 0;
@@ -133,17 +135,18 @@
   display: flex;
   align-items: center;
   margin: 0;
-  padding: 0 16px;
+  padding: 0 16px; /* comp-literal 13e */
   border-radius: var(--v2-radius-bar);
-  border: 1px solid var(--v2-line-subtle);
+  border: 1px solid var(--v2-line-subtle); /* comp-literal 13e */
   background: var(--v2-surface-card);
   color: var(--v2-ink-secondary);
   font: inherit;
-  font-size: var(--v2-text-final-size);
+  font-size: var(--v2-text-input-choice-size);
+  font-weight: var(--v2-text-input-choice-weight);
   cursor: pointer;
 }
 .v2-steps--couple .v2-couple__hour[data-hour-state="unknown"] .v2-couple__hour-unknown {
-  border: 1.5px solid var(--v2-compat-accent);
+  border: 1.5px solid var(--v2-compat-accent); /* comp-literal 13e */
   background: var(--v2-compat-accent);
   color: var(--v2-ink-on-accent);
   font-weight: var(--v2-weight-600);
@@ -155,8 +158,8 @@
   width: 100%;
   box-sizing: border-box;
   margin: 0;
-  padding: 16px 38px 16px 18px;
-  border: 1px solid var(--v2-line-subtle);
+  padding: 16px 38px 16px 18px;                          /* ⚠️RULES 19 ④ 38 — 위 머리 주석 · 멈춤 */
+  border: 1px solid var(--v2-line-subtle); /* comp-literal 13e */
   border-radius: var(--v2-radius-bar);
   background: var(--v2-surface-card);
   color: var(--v2-ink-placeholder);
@@ -169,23 +172,23 @@
 .v2-steps--couple .v2-couple__hour-pick::after {
   content: '';
   position: absolute;
-  right: 18px;
+  right: 18px; /* comp-literal 13e */
   top: 50%;
-  margin-top: -3px;
+  margin-top: -3px;                                      /* ⚠️RULES 19 ④ −3 — 위 머리 주석 · 멈춤 */
   width: 0;
   height: 0;
-  border-left: 5px solid transparent;
-  border-right: 5px solid transparent;
-  border-top: 6px solid var(--v2-ink-muted);
+  border-left: 5px solid transparent; /* comp-literal 13e */
+  border-right: 5px solid transparent; /* comp-literal 13e */
+  border-top: 6px solid var(--v2-ink-muted); /* comp-literal 13e */
   pointer-events: none;
 }
 .v2-steps--couple .v2-couple__hour[data-hour-state="set"] .v2-couple__hour-select {
-  border: 1.5px solid var(--v2-compat-accent);
+  border: 1.5px solid var(--v2-compat-accent); /* comp-literal 13e */
   color: var(--v2-ink-primary);
 }
 .v2-steps--couple .v2-couple__hour[data-hour-state="set"] .v2-couple__hour-pick::after { border-top-color: var(--v2-compat-accent); }
 .v2-steps--couple .v2-couple__hour[data-hour-state="unknown"] .v2-couple__hour-select {
-  border: 1px dashed var(--v2-line-default);
+  border: 1px dashed var(--v2-line-default); /* comp-literal 13e */
   background: var(--v2-surface-sunken);
   color: var(--v2-ink-faint);
 }
@@ -208,8 +211,9 @@
    받는 쪽 = 빈 틀(118 × 166 · sunken · 1px 점선 line-default) · 라벨 11.5/700(든 쪽 compat-ink · 받는 쪽 tertiary) ·
    화살표 20/600 compat-muted · 줄 = 가운데 · 사이 12 · 위아래 8.
    ★틀 안 글자(자리 · 이름 · 정역 알약)는 오늘 면 걸음 ③ 카드의 **공용 규칙**(`.v2-step__deck …` · v2-today.css)을 그대로 입는다.
-   ⚠️표에 이름이 없는 컴프 값 = 목록: 반경 18(radius-bar 와 값만 같다 · 이름 뜻이 달라 안 빌림) · 166 · 118 · 안쪽 10 ·
-   사이 8·12 는 표(gap-8·gap-12) · 화살표 20. 색은 전부 표 이름(⛔인라인 hex 0). */
+   ⚠️표에 이름이 없는 컴프 값 = RULES 19 ② 꼬리 주석 comp-literal 12a(목록 _workspace/0334/comp-literals.txt): 166 · 118 · 안쪽 10 ·
+   테두리 1.5 · 점선 1 · 반경 18(radius-bar 와 값만 같다 · 용도가 달라 안 빌림 = 「같은 값 · 다른 용도」 목록) ·
+   화살표 20(text-question-s 와 값만 같다 · 같은 목록). 사이 8·12 는 표(gap-8·gap-12). 색은 전부 표 이름(⛔인라인 hex 0). */
 .v2-step__pair {
   align-items: center;
   justify-content: center;
@@ -233,29 +237,29 @@
 .v2-step__pair-side[data-holds="1"] .v2-step__pair-label { color: var(--v2-compat-ink); }
 .v2-step__pair-frame {
   width: 100%;
-  min-height: 166px;
+  min-height: 166px; /* comp-literal 12a */
   box-sizing: border-box;
-  border-radius: 18px;
+  border-radius: 18px; /* comp-literal 12a */
   background: var(--v2-surface-card);
-  border: 1.5px solid var(--v2-compat-accent);
+  border: 1.5px solid var(--v2-compat-accent); /* comp-literal 12a */
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--v2-gap-8);
-  padding: 10px;
+  padding: 10px; /* comp-literal 12a */
 }
 .v2-step__pair-empty {
-  width: 118px;
-  height: 166px;
+  width: 118px; /* comp-literal 12a */
+  height: 166px; /* comp-literal 12a */
   box-sizing: border-box;
-  border-radius: 18px;
+  border-radius: 18px; /* comp-literal 12a */
   background: var(--v2-surface-sunken);
-  border: 1px dashed var(--v2-line-default);
+  border: 1px dashed var(--v2-line-default); /* comp-literal 12a */
 }
 .v2-step__pair-arrow {
   flex: none;
-  font-size: 20px;
+  font-size: 20px; /* comp-literal 12a */
   font-weight: var(--v2-weight-600);
   line-height: 1;
   color: var(--v2-compat-muted);
@@ -328,16 +332,15 @@
    라벨 줄 = 점 7(size-dot) + 사이 8 + 글자 12/700/.02em(text-label) · 걸음 라벨 = compat-ink 글자 · compat-accent 점 ·
    풀이 = interp 글자·점(13c 주석 「12a 그대로」) · 라벨 줄 → 슬롯 12(gap-12 · 컴프 카드 안 사이) ·
    풀이 위 가름선 = 1px line-divider · 앞 슬롯 → 선 12 · 선 → 풀이 줄 12(보드 라벨 v2-board.css 와 같은 꼴).
-   ★걸음(.v2-step)의 세로 사이는 space-screen-gap(16)이라 라벨 쪽 여백을 gap-12 − space-screen-gap 으로 당겨
-     컴프 사이 12 를 낸다(두 토큰에서 나온 값 · 새 값 0). line-height normal = 초기값(컴프 라벨 줄 높이와 같은 값 · 새 값 아님).
-   ⚠️컴프의 흰 카드 틀(안쪽 18/20)은 짓지 않았다 — 안쪽 18/20 에 이름 있는 토큰이 없다(보고 · 멈춤).
+   ★★라벨 · 슬롯은 **흰 카드 틀** 안이다(아래 `.v2-couple__card` · 0334 §3 B5) — 카드 안 사이 gap-12 가 컴프 사이 12 를 낸다
+     (앞 판의 「gap-12 − space-screen-gap」 당김은 카드가 없던 판의 셈 — 걷었다). line-height normal = 초기값(새 값 아님).
    잠금: web/v2CoupleStepLabel.test.js L3(컴프를 직접 렌더해 잰 값과 같다). */
 .v2-steps--couple .v2-step__step-label,
 .v2-steps--couple .v2-step__interp-label {
   display: flex;
   align-items: center;
   gap: var(--v2-gap-8);
-  margin: 0 0 calc(var(--v2-gap-12) - var(--v2-space-screen-gap));
+  margin: 0;
   font-size: var(--v2-text-label-size);
   font-weight: var(--v2-text-label-weight);
   letter-spacing: var(--v2-text-label-tracking);
@@ -354,17 +357,29 @@
 .v2-steps--couple .v2-step__step-label { color: var(--v2-compat-ink); }
 .v2-steps--couple .v2-step__step-label::before { background: var(--v2-compat-accent); }
 .v2-steps--couple .v2-step__interp-label {
-  margin-top: calc(var(--v2-gap-12) - var(--v2-space-screen-gap));
   padding-top: var(--v2-gap-12);
-  border-top: 1px solid var(--v2-line-divider);
+  border-top: 1px solid var(--v2-line-divider); /* comp-literal 13a */
   color: var(--v2-interp);
 }
 .v2-steps--couple .v2-step__interp-label::before { background: var(--v2-interp); }
-/* ★{story} = 이해 칸 안 {understand} 바로 뒤(0332 §9-1 D4 · 13d ⓒ r2) — 컴프 카드 안 사이 12 = 라벨과 같은 당김
-   (gap-12 − space-screen-gap · 두 토큰에서 나온 값 · 새 값 0). 잠금: web/v2CoupleRevealLayout.test.js R1. */
-.v2-steps--couple .v2-step__body + .v2-step__story {
-  margin-top: calc(var(--v2-gap-12) - var(--v2-space-screen-gap));
+/* ★{story} = 이해 칸 안 {understand} 바로 뒤(0332 §9-1 D4 · 13d ⓒ r2) — 컴프 카드 안 사이 12 = 흰 카드 틀의 gap-12
+   (앞 판의 당김은 걷었다 · 0334 §3 B5). 잠금: web/v2CoupleRevealLayout.test.js R1. */
+
+/* ── ★★흰 카드 틀 — 컴프 RC21-I 13b ①(라벨 + {attract}) · 13a ② · 13c ③ · 13d ⓒ ④(라벨 카드) · 판정 0334 §2-4 · §3 B5 ────
+   흰(surface-card) · 1px line-subtle · 반경 24(radius-card) · 안쪽 18/20 = 표 `space-card-s`(RC22-J 14a · 용도 칸 「궁합 걸음 흰 카드 틀」) ·
+   안 사이 12(gap-12). 자리 = ②③ 카드 두 틀 **뒤** · ① 멈춘 주사위 뒤 · ④ 구 뒤. ① 은 굴리기 전엔 틀째 숨는다(7e ④).
+   테두리 1 = 판 값(RULES 19 ② · comp-literal 13a). 잠금 web/v2CoupleWhiteCard.test.js(컴프를 직접 렌더해 잰 값과 같다). */
+.v2-couple__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-gap-12);
+  box-sizing: border-box;
+  background: var(--v2-surface-card);
+  border: 1px solid var(--v2-line-subtle); /* comp-literal 13a */
+  border-radius: var(--v2-radius-card);
+  padding: var(--v2-space-card-s);
 }
+.v2-couple__card[hidden] { display: none; }
 
 /* ── ★★걸음 ① 끌림 — 굴리기 전(정본 7e ④) · 굴린 뒤(컴프 RC21-I 13b) · 판정 0332 §9-1 D3 ─────────────────
    두 카드 = 사이 9(gap-9) · 흰 · 1px line-subtle · 반경 24(radius-card) · 안의 사이 10(gap-10) · 라벨 줄 = 점 7 + 8 + 11.5/700(text-badge) ·
@@ -373,9 +388,11 @@
    가름선 = 1px line-divider(카드 ↔ 질문 · 7e ④ · 13b 같은 자리 하나). ⛔풀이 위 가름선 0(끌림엔 풀이가 없다).
    주사위 = 96 판 · 반경 24 · object-fill · 안쪽 16 · 굴리기 전 테두리 1.5 compat-line + 마름모(34 · 흰 · 1.5 compat-accent · 반경 8 · 45°) ·
      굴린 뒤 테두리 1.5 compat-accent · 그림자 compat-shadow-object-m · 눈 10 compat-accent(자리는 v2-today.css 의 data-cell 규칙 그대로).
-   ⚠️표에 이름이 없는 컴프 값 = 목록: 카드 안쪽 16 15 · 링크 줄 44 · 링크 바깥 −4 −4 −8 · 링크 안쪽 0 4 · 주사위 96 · 마름모 34 ·
-     주사위 위아래 10(굴리기 전) · 4(굴린 뒤). 색은 전부 표 이름(⛔인라인 hex 0 · 새 토큰 값 0).
-   ⚠️컴프의 라벨 + {attract} 흰 카드 틀(안쪽 18/20)은 D2 와 같이 짓지 않았다(안쪽 값에 이름 있는 토큰이 없다 · 보고).
+   ★표 값(RC22-J 14b · 0334 §3 B5): 카드 안쪽 16 15 = `space-card-pair` · 링크 줄 44 = `control-h-min`.
+   ⚠️판 고유값(RC22-J 14b 「표에 안 올림」 · RULES 19 ② 꼬리 주석 comp-literal 7e/13b): 링크 바깥 −4 −4 −8 · 링크 안쪽 0 4 ·
+     주사위 96 · 마름모 34 · 주사위 위아래 10(굴리기 전 · gap-10 과 값만 같다) · 4(굴린 뒤) · 테두리 1 · 1.5 · 가름선 1.
+     색은 전부 표 이름(⛔인라인 hex 0 · 새 토큰 값 0).
+   ★라벨 + {attract} 는 흰 카드 틀(`.v2-couple__card` · 위) 안이다(0334 §3 B5).
    잠금: web/v2CoupleRoll.test.js(컴프를 직접 렌더해 잰 값과 같다). */
 .v2-couple__today { display: flex; gap: var(--v2-gap-9); }
 .v2-couple__today-card {
@@ -386,9 +403,9 @@
   gap: var(--v2-gap-10);
   box-sizing: border-box;
   background: var(--v2-surface-card);
-  border: 1px solid var(--v2-line-subtle);
+  border: 1px solid var(--v2-line-subtle); /* comp-literal 13b */
   border-radius: var(--v2-radius-card);
-  padding: 16px 15px;
+  padding: var(--v2-space-card-pair);
 }
 .v2-couple__today-label {
   margin: 0;
@@ -419,42 +436,42 @@
 .v2-couple__today-link {
   display: flex;
   align-items: center;
-  min-height: 44px;
-  margin: -4px -4px -8px;
-  padding: 0 4px;
+  min-height: var(--v2-control-h-min);
+  margin: -4px -4px -8px; /* comp-literal 13b */
+  padding: 0 4px; /* comp-literal 13b */
   font-size: var(--v2-text-body-s-size);
   font-weight: var(--v2-weight-600);
   letter-spacing: normal;
   color: var(--v2-compat-accent);
   text-decoration: none;
 }
-.v2-couple__today-rule { height: 1px; background: var(--v2-line-divider); }
+.v2-couple__today-rule { height: 1px; /* comp-literal 13b */ background: var(--v2-line-divider); }
 .v2-shape--dice.v2-shape--couple {
-  width: 96px;
-  height: 96px;
+  width: 96px; /* comp-literal 7e */
+  height: 96px; /* comp-literal 7e */
   box-sizing: border-box;
   align-self: center;
   border-radius: var(--v2-radius-card);
   background: var(--v2-compat-object-fill);
-  border: 1.5px solid var(--v2-compat-line);
+  border: 1.5px solid var(--v2-compat-line); /* comp-literal 7e */
   box-shadow: none;
   padding: var(--v2-gap-16);
-  margin-block: 10px;
+  margin-block: 10px; /* comp-literal 7e */
 }
 .v2-shape--dice.v2-shape--couple.v2-shape--idle { display: flex; align-items: center; justify-content: center; }
 .v2-shape--couple .v2-shape__gem {
-  width: 34px;
-  height: 34px;
+  width: 34px; /* comp-literal 7e */
+  height: 34px; /* comp-literal 7e */
   box-sizing: border-box;
   border-radius: var(--v2-radius-tag);
   background: var(--v2-surface-card);
-  border: 1.5px solid var(--v2-compat-accent);
+  border: 1.5px solid var(--v2-compat-accent); /* comp-literal 7e */
   transform: rotate(45deg);
 }
 .v2-shape--dice.v2-shape--couple.v2-shape--acted {
   border-color: var(--v2-compat-accent);
   box-shadow: var(--v2-compat-shadow-object-m);
-  margin-block: 4px;
+  margin-block: 4px; /* comp-literal 13b */
 }
 .v2-shape--couple.v2-shape--acted .v2-shape__pip { background: var(--v2-compat-accent); }
 
@@ -484,7 +501,7 @@
 .v2-shape--crystal.v2-shape--couple .v2-shape__film { background: linear-gradient(150deg, rgba(255,255,255,.88), rgba(250,237,239,.72)); /* comp-literal 13d */ }
 .v2-shape--crystal.v2-shape--couple .v2-shape__stand { background: var(--v2-compat-line); }
 .v2-shape--crystal.v2-shape--couple.v2-shape--busy .v2-shape__orb {
-  border: 1.5px solid var(--v2-compat-line-active);
+  border: 1.5px solid var(--v2-compat-line-active); /* comp-literal 13d */
   box-shadow: var(--v2-compat-shadow-object-l);
 }
 .v2-shape--crystal.v2-shape--couple.v2-shape--busy .v2-shape__film { background: linear-gradient(150deg, rgba(255,255,255,.55), rgba(250,237,239,.4)); /* comp-literal 13d */ }
@@ -494,15 +511,12 @@
 .v2-shape--crystal.v2-shape--couple.v2-shape--acted { gap: var(--v2-gap-9); }
 .v2-shape--crystal.v2-shape--couple.v2-shape--acted .v2-shape__orb {
   background: var(--v2-compat-glass);
-  border: 1.5px solid var(--v2-compat-accent);
+  border: 1.5px solid var(--v2-compat-accent); /* comp-literal 13d */
   box-shadow: var(--v2-compat-shadow-object-m);
 }
-/* ★ⓐⓑ 에는 결과 글자가 안 보인다(13d) — 노드는 그대로(같은 글자 · 같은 차례) · 옷이 숨긴다 · ⓒ 에서 원래 옷으로 선다. */
-.v2-steps--couple [data-couple-step="understand"][data-reveal]:not([data-reveal="done"]) > .v2-step__step-label,
-.v2-steps--couple [data-couple-step="understand"][data-reveal]:not([data-reveal="done"]) > .v2-step__body,
-.v2-steps--couple [data-couple-step="understand"][data-reveal]:not([data-reveal="done"]) > .v2-step__story,
-.v2-steps--couple [data-couple-step="understand"][data-reveal]:not([data-reveal="done"]) > .v2-step__interp-label,
-.v2-steps--couple [data-couple-step="understand"][data-reveal]:not([data-reveal="done"]) > .v2-step__interp { display: none; }
+/* ★ⓐⓑ 에는 결과 글자가 안 보인다(13d) — 노드는 그대로(같은 글자 · 같은 차례) · 옷이 숨긴다 · ⓒ 에서 원래 옷으로 선다.
+   ★결과 글자는 흰 카드 틀 안이라(0334 §3 B5) **틀째** 숨긴다(빈 흰 틀이 ⓐⓑ 에 남지 않게). */
+.v2-steps--couple [data-couple-step="understand"][data-reveal]:not([data-reveal="done"]) > .v2-couple__card { display: none; }
 .v2-step__progress { margin: 0; }
 .v2-step__progress[hidden] { display: none; }
 .v2-steps--couple .v2-step__progress {
@@ -547,7 +561,7 @@
 }
 .v2-step__score-row .v2-step__score {
   background: var(--v2-surface-sunken);
-  border: 1px solid var(--v2-line-subtle);
+  border: 1px solid var(--v2-line-subtle); /* comp-literal 13d */
   border-radius: var(--v2-radius-pill);
   padding: var(--v2-space-chip);
 }
@@ -569,7 +583,7 @@
 }
 .v2-steps--curious .v2-step--1 {
   background: var(--v2-surface-card);
-  border: 1px solid var(--v2-line-subtle);
+  border: 1px solid var(--v2-line-subtle); /* comp-literal 7f */
   border-radius: var(--v2-radius-card);
   padding: var(--v2-space-card);
   gap: var(--v2-gap-12);
@@ -603,7 +617,7 @@
   min-height: var(--v2-control-h);
   padding: var(--v2-space-cta);   /* 7i 「16px 안쪽 → 17 모음」(2026-09-29 · `0313 §11-3 2` · `0315 §5` 3 · 잠금 v2BoardCoupleTokens K1) */
   background: var(--v2-surface-card);
-  border: 1.5px solid var(--v2-compat-accent);
+  border: 1.5px solid var(--v2-compat-accent); /* comp-literal 7f */
   border-radius: var(--v2-radius-cta);
   color: var(--v2-compat-accent);
   font: inherit;

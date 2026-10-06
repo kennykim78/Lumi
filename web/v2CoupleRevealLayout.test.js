@@ -16,7 +16,7 @@
  * ★대조군 = **컴프를 직접 렌더해 잰 값** — ⛔값을 이 파일에 베끼지 않는다. 판은 `id` 로 · 라벨은 `data-role="pairLabel"` ·
  *   배지 줄은 `data-role="score"`(13d) · 8f 는 「나의 오늘」 글자 잎의 부모로 집는다(못 찾거나 수가 다르면 던진다).
  * ⚠️★**이 자가 안 보는 것**: 13d ⓐⓑ(누르기 전·진행 중 — 0334 B2 의 드러내기 세 상태 잠금이 든다 · 이 자는 「구를 만지기」 뒤 ⓒ 만 잰다) · 구(수정구) ·
- *   흰 카드 틀(D2 와 같은 사유 — 안쪽 18/20 토큰 없음) · {story}·{understand} 글자 옷(본문 옷은 D2 밖이고 두 슬롯이 한 규칙) ·
+ *   흰 카드 틀 옷(0334 §3 B5 — web/v2CoupleWhiteCard.test.js · R1 차례는 그 틀 자식으로 잰다) · {story}·{understand} 글자 옷(본문 옷은 D2 밖이고 두 슬롯이 한 규칙) ·
  *   다른 걸음 · 360 뷰포트 · vi · 다크 · 면 고른 길(표본은 전부 「고르지 않음」) · 배지 **어느 밴드인가**(`v2CoupleSteps.test.js` P6).
  * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다. 서버는 `listen(0)` + error→reject.
  */
@@ -150,10 +150,12 @@ function codeCardInPage(label) {
   const round = (v) => Math.round(v * 100) / 100;
   const step = [...document.querySelectorAll('[data-couple-step="understand"]')].find((e) => !!e.offsetParent);
   if (!step) return { step: null };
-  const kids = [...step.children];
+  /* ★이해 → {understand} → {story} → 풀이 → {interp} 는 흰 카드 틀 안이다(0334 §3 B5 · 13d ⓒ) — 차례는 틀 자식으로 잰다. */
+  const card = step.querySelector(':scope > .v2-couple__card');
+  const kids = card ? [...card.children] : [];
   const idx = (sel) => kids.findIndex((k) => k.matches(sel));
-  const body = step.querySelector(':scope > .v2-step__body');
-  const story = step.querySelector(':scope > .v2-step__story');
+  const body = card ? card.querySelector(':scope > .v2-step__body') : null;
+  const story = card ? card.querySelector(':scope > .v2-step__story') : null;
   const rows = [...document.querySelectorAll('.v2-step__score-row')].filter((e) => !!e.offsetParent);
   const row = rows[0] || null;
   /* ★제외 하나(실행 규칙 5): 걸음 ① 두 카드의 왼쪽 틀 라벨(.v2-couple__today-card · 정본 7e ④ · 13b · 0332 §9-1 D3)은

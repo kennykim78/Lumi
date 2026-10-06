@@ -841,13 +841,25 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
       roll.textContent = t('v2steps.actDice');              // ★7e ④ 「굴리기」 — 오늘 면 주사위와 같은 키(새 글자 0)
       s.appendChild(roll);
     }
+    /* ★긴장·흐름은 카드 자리다(09장 §1 · 위치 `aToB`·`bToA`) — 08장이 `pair-2` 시드를 박아 섰다.
+       ★★두 틀(12a · 0328 §15-1 3) — 앞 판은 자리·이름·역방향 알약이 걸음 카드에 맨몸으로 쌓였다(0328 §2 S3).
+       ★★자리 = 질문 **바로 뒤 · 흰 카드 틀 앞**(2026-10-07 · 판정 0334 §2-4 · §3 B5 · 컴프 RC21-I 13a ② · 13c ③) —
+       앞 판은 {interp} 뒤(카드 틀이 없던 판)였다. 잠금 web/v2CoupleWhiteCard.test.js W2. */
+    if (r.card) s.appendChild(cardPair(r.step, r.card, labels));
+    /* ★★흰 카드 틀(2026-10-07 · 판정 0334 §2-4 · §3 B5 · 컴프 RC21-I 13b ① · 13a ② · 13c ③ · 13d ⓒ ④) —
+       라벨 → 본문 → ({story}) → 풀이 라벨 → {interp} 를 **한 카드**가 든다(흰 · 1px line-subtle · 반경 24 · 안쪽 space-card-s 18/20 ·
+       사이 gap-12). ① 은 라벨 + {attract} 만(풀이 0). 옷 = v2-couple.css `.v2-couple__card`. 잠금 web/v2CoupleWhiteCard.test.js. */
+    const card = document.createElement('div');
+    card.className = 'v2-couple__card';
     /* ★★두 짝 라벨(0332 §9-1 D2 · 13a · 13c · 13d) — 걸음 라벨은 본문 **바로 앞** · 풀이 라벨은 {interp} **바로 앞**.
        글자는 i18n 키뿐(STEP_LABEL_KEY · v2steps.interpLabel) · 점·가름선·사이는 옷(v2-couple.css). */
     const stepLabel = STEP_LABEL_KEY[r.step] ? line('t-caption v2-step__step-label', t(STEP_LABEL_KEY[r.step])) : null;
-    if (stepLabel) s.appendChild(stepLabel);
+    if (stepLabel) card.appendChild(stepLabel);
     const bodyLine = line('t-body v2-step__body', r.body);
-    s.appendChild(bodyLine);
+    card.appendChild(bodyLine);
+    s.appendChild(card);
     if (rollGate) {
+      card.hidden = true;                                      // ★굴리기 전(7e ④)엔 카드 틀째 없다
       if (stepLabel) stepLabel.hidden = true;
       bodyLine.hidden = true;
       s.setAttribute('data-rolled', '0');
@@ -857,6 +869,7 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
           s.replaceChild(acted, die);
           die = acted;
         }
+        card.hidden = false;
         if (stepLabel) stepLabel.hidden = false;
         bodyLine.hidden = false;
         roll.hidden = true;
@@ -872,15 +885,15 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
     /* ★★{story} 자리 = 이해 칸 안 · {understand} **바로 뒤** · 새 라벨 0(2026-10-02 · 판정 0332 §9-1 D4 · §9 네 자리 결정 2 ·
        컴프 RC21-I 13d ⓒ r2 · 09장 §1 「이해 = 넷의 합류 → {understand} · {story}」 = 한 칸의 한 몸).
        앞 판은 {interp} 뒤였다 — 풀이는 ②③④ 두 짝 꼴대로 **카드 마지막**에 남는다. 잠금: web/v2CoupleRevealLayout.test.js R1. */
-    if (r.story) s.appendChild(line('t-body v2-step__story', r.story));
+    if (r.story) card.appendChild(line('t-body v2-step__story', r.story));
     /* ⛔끌림에는 신호·해석이 **없다**(09장 §2-a 규약 5 꼬리) — 표지도 안 단다(임시가 아니라 규칙이다). */
     /* ★★{signal} 렌더 안 함(2026-10-01 · 0329 §3 B8 · 0328 §5-B 3) → **값 계산 자체를 걷었다**(2026-10-01 ·
        0332 §3 B3) — 층 표(`.Lumi_doc/gap-evidence/0329-couple-layer-table.md`)가 3/3 걸음에서 {signal} 과
        {interp} 가 **같은 밴드 필드**를 읽는다는 전제를 확인해 09장 §2 49행이 궁합 ②③④ 의 {signal} 을
        예산에서 뺐다(85 → 70). `coupleStepTexts` 의 `signal` 필드·팩 키 `step.signal-interp.13~27`
        둘 다 이 커밋에서 걷혔다(0288 꼴 보존 — `.Lumi_doc/retired/0288-step-keys.json`). {interp} 만 선다. */
-    if (r.interp) s.appendChild(line('t-caption v2-step__interp-label', t('v2steps.interpLabel')));
-    if (r.interp) s.appendChild(line('t-body v2-step__interp', r.interp));
+    if (r.interp) card.appendChild(line('t-caption v2-step__interp-label', t('v2steps.interpLabel')));
+    if (r.interp) card.appendChild(line('t-body v2-step__interp', r.interp));
     if (revealGate) {
       /* ★「구를 만지기」 — 13d ⓐ 버튼 자리(구 아래 · 걸음 맨 끝).
          결과 글자(라벨 · {understand} · {story} · 풀이 · {interp})는 ⓒ 까지 **옷이 숨긴다**(v2-couple.css 의 data-reveal 규칙 ·
@@ -916,9 +929,6 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
         setTimeout(applyRevealed, REVEAL_DWELL_MS);
       });
     }
-    /* ★긴장·흐름은 카드 자리다(09장 §1 · 위치 `aToB`·`bToA`) — 08장이 `pair-2` 시드를 박아 섰다.
-       ★★두 틀(12a · 0328 §15-1 3) — 앞 판은 자리·이름·역방향 알약이 걸음 카드에 맨몸으로 쌓였다(0328 §2 S3). */
-    if (r.card) s.appendChild(cardPair(r.step, r.card, labels));
     host.appendChild(s);
     /* ★★이해 걸음 뒤의 배지 `{score}` — **A(나)의 오늘 favor**(09장 §2 48행 · `0286` §1-ⓕ).
        ⇒ 앞 회차의 표지(`coupleScore`)가 내려갔다. ⛔숫자 0 — 밴드 낱말뿐이다(헌법 제8조).

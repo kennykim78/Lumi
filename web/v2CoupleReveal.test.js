@@ -24,7 +24,7 @@
  * ⚠️테두리 **굵기 1.5 ↔ 1** 은 못 가른다 — 이 브라우저는 1.5px 를 계산값 1px 로 내린다(배율 1 · 2 둘 다 실측 · 컴프 ⓑ 도 1px 로 그려진다).
  *   ⇒ 옷 비교의 테두리는 **색**까지만 본다(ⓐ compat-line ↔ ⓑ compat-line-active 는 색이 달라 갈린다).
  * ★정규화 1 — 그라데이션 계산값의 **0% · 100% 끝 멈춤**(`#FFF` ≡ `#FFF 0%`)만 지운다(토큰 표는 끝 멈춤을 적고 판은 생략한다 · 같은 그림).
- * ⚠️★**이 자가 안 보는 것**: ⓐⓑⓒ 화면 틀(흰 카드 틀 · B5 몫) · 질문 → 구 세로 사이(판 틀 min-height 600 의 flex:1 가운데 맞춤이라
+ * ⚠️★**이 자가 안 보는 것**: ⓐⓑⓒ 화면 틀(흰 카드 틀 · 0334 §3 B5 — web/v2CoupleWhiteCard.test.js W1~W3 · ⓐ 틀 0 도 거기서) · 질문 → 구 세로 사이(판 틀 min-height 600 의 flex:1 가운데 맞춤이라
  *   판에서 잴 수 없다) · ⓑ 가 **몇 ms** 머무는가(값 출처 없음 — 보고) · 360 뷰포트 · vi · 다크 · 면 고른 길 · ⓒ 차례·배지 줄 옷
  *   (`v2CoupleRevealLayout.test.js` R0~R3 이 든다).
  * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다. 서버는 `listen(0)` + error→reject.
@@ -158,9 +158,11 @@ function revealInPage({ mode, frame }) {
   };
   if (mode === 'code') {
     const pick = (sel) => { const el = root.querySelector(sel); return el ? { text: el.textContent.trim(), visible: vis(el) } : null; };
+    /* ★결과 글자는 흰 카드 틀 안이다(0334 §3 B5 · 13d ⓒ) — 틀 자식으로 집는다(틀이 없으면 null — 단언이 운다). */
     out.result = {
-      stepLabel: pick(':scope > .v2-step__step-label'), body: pick(':scope > .v2-step__body'), story: pick(':scope > .v2-step__story'),
-      interpLabel: pick(':scope > .v2-step__interp-label'), interp: pick(':scope > .v2-step__interp'),
+      stepLabel: pick(':scope > .v2-couple__card > .v2-step__step-label'), body: pick(':scope > .v2-couple__card > .v2-step__body'),
+      story: pick(':scope > .v2-couple__card > .v2-step__story'),
+      interpLabel: pick(':scope > .v2-couple__card > .v2-step__interp-label'), interp: pick(':scope > .v2-couple__card > .v2-step__interp'),
     };
     const row = root.nextElementSibling && root.nextElementSibling.classList.contains('v2-step__score-row') ? root.nextElementSibling : null;
     out.scoreRow = row ? { text: row.textContent.replace(/\s+/g, ''), visible: vis(row) } : null;

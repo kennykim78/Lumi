@@ -16,8 +16,9 @@
  *
  * ★대조군 = **컴프를 직접 렌더해 잰 값**(`_comp-import/incoming/RC21-I-couple.dc.html`) — ⛔값을 이 파일에 베끼지 않는다.
  *   판은 `id` 로 · 라벨은 `data-role="pairLabel"` 로 집는다(못 찾거나 수가 다르면 던진다).
- * ⚠️★**이 자가 안 보는 것**: 흰 카드 틀(배경·테두리·반경·안쪽 18/20 — 안쪽 값에 토큰이 없어 짓지 않았다 · 보고) ·
- *   카드 두 틀이 카드 **위**에 서는 차례(13a·13c) · `{story}` 자리(D4) · ①끌림 라벨(D3) · 가로 x 위치(카드 안쪽이 없어 다르다) ·
+ * ★2026-10-07(0334 §3 B5): 라벨 · 슬롯이 **흰 카드 틀 안**으로 들어갔다 — L2 의 차례·형제는 카드(`.v2-couple__card`) 자식으로 잰다.
+ * ⚠️★**이 자가 안 보는 것**: 흰 카드 틀 자체(옷 · 안쪽 18/20 · 걸음 안 자리 — web/v2CoupleWhiteCard.test.js 가 든다) ·
+ *   `{story}` 자리(D4) · ①끌림 라벨(D3) · 가로 x 위치 ·
  *   360 뷰포트 · vi 글자 · 다크 · 면 고른 길(표본은 전부 「고르지 않음」).
  * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다. 서버는 `listen(0)` + error→reject.
  */
@@ -130,7 +131,9 @@ function codeLabelsInPage() {
   const vis = (el) => !!el && el.getBoundingClientRect().height > 0;
   const step = [...root.querySelectorAll('[data-couple-step]')].find(vis);
   if (!step) return { step: null };
-  const kids = [...step.children];
+  /* ★라벨 · 슬롯은 흰 카드 틀 안이다(0334 §3 B5 · 컴프 13a·13c·13d 의 카드 안 차례) — 차례·형제는 카드 자식으로 잰다(없으면 [] — 단언이 운다). */
+  const card = step.querySelector(':scope > .v2-couple__card');
+  const kids = card ? [...card.children] : [];
   const measure = (el) => {
     const cs = getComputedStyle(el);
     const b = getComputedStyle(el, '::before');
@@ -164,8 +167,8 @@ function codeLabelsInPage() {
   };
   const stepLabels = [...step.querySelectorAll('.v2-step__step-label')];
   const interpLabels = [...step.querySelectorAll('.v2-step__interp-label')];
-  const body = step.querySelector(':scope > .v2-step__body');
-  const interp = step.querySelector(':scope > .v2-step__interp');
+  const body = card ? card.querySelector(':scope > .v2-step__body') : null;
+  const interp = card ? card.querySelector(':scope > .v2-step__interp') : null;
   return {
     step: step.getAttribute('data-couple-step'),
     stepLabels: stepLabels.map(measure),

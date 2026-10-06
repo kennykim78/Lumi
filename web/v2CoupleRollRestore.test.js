@@ -74,7 +74,7 @@ function sceneInPage() {
   const step = root.querySelector('[data-couple-step="attract"]');
   if (!step) return { error: 'no attract step' };
   const die = step.querySelector('.v2-shape--dice');
-  const body = step.querySelector(':scope > .v2-step__body');
+  const body = step.querySelector(':scope > .v2-couple__card > .v2-step__body');   // ★흰 카드 틀 안(0334 §3 B5)
   const label = step.querySelector('.v2-step__step-label');
   return {
     rolled: step.getAttribute('data-rolled'),
