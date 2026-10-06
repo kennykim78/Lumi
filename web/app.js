@@ -14,6 +14,7 @@ import {
   getMinAge,
   isSpicyOptedOut,
   setSpicyOptOut,
+  clearSettings,
 } from './settingsStore.js';
 import { loadFlags, flag, applyFlagOverrides } from './flags.js';
 import {
@@ -94,7 +95,7 @@ import { mountReportArchive } from './screens/report-archive.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, loadLeadPack, loadRitualPack, getPackVersion } from './contentClient.js';
 import { memo } from './engineCache.js';
-import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, clearSelfMemory, getAnonId } from './identity.js';
+import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, clearSelfMemory, getAnonId, resetAnonId } from './identity.js';
 import { computeNumerology, computeSuri, nameSchemeOf, personalDayNumber } from './numerology.js';
 import { pickActionMentCell } from './actionMent.js';
 import { generateDaily } from '../engine/fortune.js';
@@ -104,7 +105,7 @@ import { starSign } from '../engine/starsign.js';
 import { zodiacIndex } from '../engine/zodiac.js';
 import { zodiacHarmony } from '../engine/zodiacHarmony.js';
 import { drawTarot } from '../engine/tarot.js';
-import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice } from './savedPeople.js';
+import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople } from './savedPeople.js';
 import { resolutionOf, levelRank } from './resolution.js';
 import { applyLocaleText, resolveSlots } from './localeText.js';
 import { createRoom, getRoom, setRoomFlags, isError } from './roomClient.js';
@@ -158,7 +159,10 @@ import {
   getHistory,
   deltaCell,
   pickDeltaLine,
+  clearHistory,
 } from './history.js';
+/* ★v2 리포트 핀(키 = 사람 생일) — 데이터 삭제가 인메모리 폴백까지 지운다(0334 mem-clear). */
+import { clearPins } from './v2ReportPin.js';
 /* ⛔`reportClient` 를 **안 부른다**(지시 `0202` · 리포트 = 최종).
  *   모듈 자체는 남긴다 — 결제가 돌아올 때 되살릴 수 있어야 한다(발주 §1 「해제 ≠ 삭제」). */
 import { pinReportOnce, latestReport, clearReports, storedAnswers } from './reportsStore.js';
@@ -7303,6 +7307,16 @@ function clearAllLocal() {
   //   안 지우면 저장소가 막힌 환경에서 같은 사람을 다시 열 때 굴린·드러낸 장면이 되살아난다.
   clearActions();
   clearPlans();
+  // ★0334 mem-clear — 인메모리 폴백 전수(`web/deleteData.test.js` DD3 가 `_memory*` 를 훑어 도출한다):
+  //   저장한 사람(제3자 생일) · 지난 모임(별명·페어 점수) · v2 리포트 핀(생일 키) · 연령 확인/매운맛 · 익명 id ·
+  //   방 핸들(세션 · 방 id·참여 코드). 저장소가 열린 환경에서 `lumi:*` 일괄 삭제가 만드는 결과와 **같게** 한다.
+  //   ⚠️`resetAnonId` 는 id **생성 방식**을 안 바꾼다 — 열린 환경은 이미 `lumi:anonId` 삭제로 새 id 를 받는다(대칭).
+  clearPeople();
+  clearHistory();
+  clearPins();
+  clearSettings();
+  resetAnonId();
+  clearActiveParty();
   let store = null;
   try {
     store = typeof localStorage !== 'undefined' ? localStorage : null;

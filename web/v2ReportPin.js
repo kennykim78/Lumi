@@ -169,3 +169,23 @@ export function openReport(person, when, deps = {}) {
 export function _resetMemory() {
   _memory = new Map();
 }
+
+/**
+ * ★「내 데이터 삭제」(`clearAllLocal`)에서 부른다 — **인메모리 폴백까지** 지운다(`clearPlans` 선례 · 0334 mem-clear).
+ *   핀 키는 사람의 생일을 담는다(`lumi:v2report:<생일>…`) — 저장소가 막혔거나 가득 찬 환경에선 그 핀이
+ *   `_memory` 에만 있고 `lumi:*` 일괄 삭제가 못 본다 ⇒ 여기서 비운다 · 저장소의 이 접두 키도 같이 지운다.
+ *   잠금: `web/deleteData.test.js` DD3 · `web/deleteMemoryFallback.test.js` M2.
+ */
+export function clearPins() {
+  _memory = new Map();
+  const store = safeStorage();
+  if (!store) return;
+  try {
+    const keys = [];
+    for (let i = 0; i < store.length; i += 1) {
+      const k = store.key(i);
+      if (k && k.indexOf(KEY_PREFIX + ':') === 0) keys.push(k);
+    }
+    for (const k of keys) store.removeItem(k);
+  } catch { /* 삭제 실패 무음 */ }
+}

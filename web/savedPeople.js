@@ -93,6 +93,24 @@ function writeAll(list) {
   }
 }
 
+/**
+ * ★「내 데이터 삭제」(`clearAllLocal`)에서 부른다 — **인메모리 폴백까지** 지운다(`clearPartnerHours` 선례 · 0334 mem-clear).
+ *   저장소가 막힌 환경에선 저장한 사람(제3자 생일·별명·성향 태그)이 `_memoryPeople` 에만 있고
+ *   `lumi:*` 일괄 삭제가 그걸 못 본다 ⇒ 여기서 비운다 · 저장소의 이 키도 같이 지운다.
+ *   ⛔서버 삭제 동기(`_deleteSyncs`)는 안 건드린다 — 그건 데이터가 아니라 「지웠는지」의 결과다.
+ *   잠금: `web/deleteData.test.js` DD3 · `web/deleteMemoryFallback.test.js` M2.
+ */
+export function clearPeople() {
+  _memoryPeople = null;
+  const store = safeStorage();
+  if (!store) return;
+  try {
+    store.removeItem(PEOPLE_KEY);
+  } catch {
+    /* 삭제 실패 무음 */
+  }
+}
+
 /** relation 정규화: 화이트리스트 밖이면 undefined. @param {*} r @returns {string|undefined} */
 function normalizeRelation(r) {
   return RELATIONS.includes(r) ? r : undefined;

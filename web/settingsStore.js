@@ -46,6 +46,25 @@ function safeStorage() {
   }
 }
 
+/**
+ * ★「내 데이터 삭제」(`clearAllLocal`)에서 부른다 — **인메모리 폴백까지** 지운다(0334 mem-clear).
+ *   저장소가 열린 환경에선 `lumi:*` 일괄 삭제가 연령 확인·매운맛 옵트아웃을 지운다 — 막힌 환경에서도
+ *   **같은 결과**가 되게 폴백을 비운다(안 비우면 삭제 뒤에도 그 세션은 「확인했다」로 남는다).
+ *   잠금: `web/deleteData.test.js` DD3.
+ */
+export function clearSettings() {
+  _memoryAge = null;
+  _memorySpicy = null;
+  const store = safeStorage();
+  if (!store) return;
+  try {
+    store.removeItem(AGE_KEY);
+    store.removeItem(SPICY_OPT_OUT_KEY);
+  } catch {
+    /* 삭제 실패 무음 */
+  }
+}
+
 /* ── 연령 동의 ─────────────────────────────────────────────────────── */
 
 /** 연령 동의를 이미 마쳤는지(재방문 시 게이트 재노출 방지). @returns {boolean} */

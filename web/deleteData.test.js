@@ -16,9 +16,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join as pjoin } from 'node:path';
+import { dirname, join as pjoin, relative, sep } from 'node:path';
 import { stripComments } from '../tools/strip-strings.mjs';
 
 const ROOT = pjoin(dirname(fileURLToPath(import.meta.url)), '..');
@@ -52,11 +52,120 @@ test('DD2 ★접두 하나로 지운다 — 새 키가 생겨도 같이 지워�
     `★\`lumi:\` 접두 검사가 ${prefixes.length}곳 — 두 저장소 각각에 있어야 한다`);
 });
 
-test('DD3 ★인메모리 폴백도 정리한다(차단 환경에서 잔존 0)', () => {
-  /* ★말하는 줄(주석)이 아니라 하는 줄(부름)로 묻는다 — 주석을 걷은 본문에서 「이름(」 을 찾는다(0332 D5 qa 틈 4). */
+/* ── DD3 · 인메모리 폴백 전수(0334 mem-clear) ────────────────────────────────────────────────
+ * ★기대 집합을 **손으로 적지 않는다** — `web/` 아래 모든 모듈(시험 제외)에서 **모듈 최상위**의
+ *   `let|const|var _memory…` 선언을 훑어 도출한다. 그다음 `clearAllLocal` 이 **이른 반환 앞에서** 부르는 함수들의
+ *   **본문**을 (app.js 의 import 를 따라) 찾아, 그 본문이 다시 대입·비우는 `_이름` 을 모은다. 도출 ⊆ 정리 여야 한다.
+ *   ⇒ 나중에 누가 `_memory` 폴백을 새로 들이고 훅을 안 달면 **여기가 빨개진다**(뮤테이션으로 확인 · 0334 mem-clear).
+ * ⚠️★**이 자가 안 보는 것**(상위 조항 — 좁힌 범위를 적는다):
+ *   · `_memory` 로 시작하지 **않는** 이름의 폴백 — 아래 `NON_CONVENTION` 표에 **손으로** 적은 것만 본다(2개).
+ *   · 함수 안(지역) 폴백 · 클로저 · 다른 접두의 캐시(`_cache`·`_packs` — 공개 콘텐츠/계산 memo · 저장소 폴백 아님).
+ *   · 훅이 **실제로** 비우는지(실렌더) — 그건 `web/deleteMemoryFallback.test.js` 가 본다.
+ */
+const WEB = pjoin(ROOT, 'web');
+function walkJs(dir, out = []) {
+  for (const ent of readdirSync(dir, { withFileTypes: true })) {
+    const p = pjoin(dir, ent.name);
+    if (ent.isDirectory()) { if (ent.name !== 'node_modules') walkJs(p, out); continue; }
+    if (!/\.m?js$/.test(ent.name) || /\.test\.m?js$/.test(ent.name)) continue;
+    out.push(p);
+  }
+  return out;
+}
+const rel = (p) => relative(ROOT, p).split(sep).join('/');
+
+/** 도출 — 모듈 최상위 `_memory*` 선언 전수. `file:name` 집합. */
+function memoryFallbackInventory() {
+  const found = [];
+  for (const file of walkJs(WEB)) {
+    const raw = readFileSync(file, 'utf8');
+    if (!raw.includes('_memory')) continue;   // 글자가 없으면 선언도 없다(주석 걷기는 비싸다 — 있는 파일만)
+    const src = stripComments(raw, rel(file));
+    for (const m of src.matchAll(/^(?:let|const|var)\s+(_memory\w*)\b/gm)) found.push(`${rel(file)}:${m[1]}`);
+  }
+  return found;
+}
+
+/** `_memory` 로 시작하지 않는 폴백(손으로 적은 표 · 2개). `hook` 이 null 이면 면제(사유 필수). */
+const NON_CONVENTION = [
+  { id: 'web/app.js:_activeParty', hook: true, why: '방 핸들(sessionStorage 폴백 · 방 id·참여 코드) — clearActiveParty' },
+  { id: 'web/flags.js:_overrides', hook: null, why: '시험 스위치(?test=) 캐시 — 사용자 데이터 아님 · 「이 판은 켜진 채로」가 계약' },
+];
+/** 도출 집합 안의 면제(사유 필수 · 개수를 찍는다). */
+const EXEMPT = {
+  'web/contentClient.js:_memoryStore': '공개 콘텐츠 팩 캐시(lumi:pack:) — 사용자 데이터 0',
+  'web/contentClient.js:_memorySession': '매니페스트 확인 표식(로케일 이름뿐) — 사용자 데이터 0',
+};
+/* ★절대 개수 잠금(0334 mem-clear 실측): `_memory*` 모듈 최상위 선언 = 17 (면제 2 · 훅 대상 15).
+ *   새 폴백을 들이면 이 수도 같이 고친다 — 그 손질이 「삭제 훅을 달았나」를 묻는 자리다. */
+const INVENTORY_TOTAL = 17;
+
+function functionBody(src, name, label) {
+  const at = src.search(new RegExp('(?:^|\\n)(?:export\\s+)?function\\s+' + name + '\\s*\\('));
+  if (at < 0) return null;
+  const open = src.indexOf('{', src.indexOf('(', at));
+  let depth = 0;
+  for (let i = open; i < src.length; i += 1) {
+    if (src[i] === '{') depth += 1;
+    else if (src[i] === '}') { depth -= 1; if (depth === 0) return src.slice(open, i + 1); }
+  }
+  throw new Error(`${label}: ${name} 본문의 닫는 괄호를 못 찾았다`);
+}
+
+/** app.js 의 named import → { 이름: 'web/x.js' }. */
+function importMap() {
+  const map = {};
+  const src = stripComments(APP, 'web/app.js');
+  for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*'(\.\/[^']+)'/g)) {
+    const file = rel(pjoin(WEB, m[2]));
+    for (const part of m[1].split(',')) {
+      const bits = part.trim().split(/\s+as\s+/);
+      if (bits[0]) map[(bits[1] || bits[0]).trim()] = { file, name: bits[0].trim() };
+    }
+  }
+  return map;
+}
+
+/** clearAllLocal 이 **이른 반환 앞에서** 부르는 함수들이 비우는 `file:_이름` 집합. */
+function clearedByDelete() {
   const body = stripComments(clearBody(), 'clearAllLocal');
-  for (const fn of ['clearSelfMemory', 'clearReports', 'clearRitual', 'clearPartnerHours', 'clearCallNames', 'clearActions', 'clearPlans']) {
-    assert.match(body, new RegExp('\\b' + fn + '\\s*\\(\\s*\\)'), `★${fn} 를 안 부른다 — 저장소가 막힌 환경에서 값이 남는다`);
+  const early = body.indexOf('if (!store) return');
+  assert.ok(early > 0, '이른 반환(`if (!store) return`)을 못 찾았다 — 좌표가 깨졌다');
+  const head = body.slice(0, early);
+  const imports = importMap();
+  const calls = [...head.matchAll(/^\s*(\w+)\s*\(\s*\)\s*;/gm)].map((m) => m[1]);
+  const cleared = new Set();
+  const hooks = [];
+  for (const fn of calls) {
+    const target = imports[fn] || { file: 'web/app.js', name: fn };
+    const src = stripComments(readFileSync(pjoin(ROOT, target.file), 'utf8'), target.file);
+    const fb = functionBody(src, target.name, target.file);
+    assert.ok(fb, `${fn} 의 정의를 ${target.file} 에서 못 찾았다(빈 본문은 무엇이든 통과시킨다)`);
+    hooks.push(fn);
+    for (const m of fb.matchAll(/\b(_\w+)\s*(?:=(?!=)|\.clear\s*\()/g)) cleared.add(`${target.file}:${m[1]}`);
+  }
+  return { cleared, hooks };
+}
+
+test('DD3 ★인메모리 폴백도 정리한다 — 도출한 전수 ⊆ 삭제 훅이 비우는 것(차단 환경에서 잔존 0)', (t) => {
+  const inv = memoryFallbackInventory();
+  const { cleared, hooks } = clearedByDelete();
+  t.diagnostic(`INVENTORY ${inv.length} ${JSON.stringify(inv)}`);
+  t.diagnostic(`HOOKS ${hooks.length} ${JSON.stringify(hooks)}`);
+  t.diagnostic(`EXEMPT ${Object.keys(EXEMPT).length} · NON_CONVENTION ${NON_CONVENTION.length}`);
+  assert.equal(inv.length, INVENTORY_TOTAL,
+    `★\`_memory*\` 폴백이 ${inv.length}개다(잠금 ${INVENTORY_TOTAL}) — 새 폴백이면 삭제 훅을 달고 이 수를 고쳐라 ${JSON.stringify(inv)}`);
+  for (const id of Object.keys(EXEMPT)) assert.ok(inv.includes(id), `면제 ${id} 가 더는 없다 — 낡은 면제를 지워라`);
+  const missing = inv.filter((id) => !EXEMPT[id] && !cleared.has(id));
+  assert.deepEqual(missing, [], `★삭제가 안 비우는 인메모리 폴백 — 저장소가 막힌 환경에서 값이 남는다: ${JSON.stringify(missing)}`);
+  for (const nc of NON_CONVENTION) {
+    assert.ok(nc.why, `${nc.id} 사유 없음`);
+    if (nc.hook) assert.ok(cleared.has(nc.id), `★${nc.id} 를 삭제가 안 비운다(${nc.why})`);
+  }
+  /* 이름 잠금(전 회차 7 + 이 회차 6) — 도출이 무너져도 최소한 이 부름들은 남아야 한다. */
+  for (const fn of ['clearSelfMemory', 'clearReports', 'clearRitual', 'clearPartnerHours', 'clearCallNames', 'clearActions', 'clearPlans',
+    'clearPeople', 'clearHistory', 'clearPins', 'clearSettings', 'resetAnonId', 'clearActiveParty']) {
+    assert.ok(hooks.includes(fn), `★${fn} 를 이른 반환 앞에서 안 부른다`);
   }
 });
 

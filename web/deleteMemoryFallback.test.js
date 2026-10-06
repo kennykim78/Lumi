@@ -13,7 +13,10 @@
  *
  * ★다시 읽기(reload)를 **쓰지 않는다** — 다시 읽으면 모듈이 새로 떠 `_memory` 가 저절로 빈다(그러면 M2·M3 이 공허하다).
  *   화면 이동은 전부 해시로 한다(같은 문서 · 같은 모듈 인스턴스).
- * ⚠️★**이 자가 안 보는 것**: 다른 인메모리 폴백(`savedPeople` · `v2ReportPin` · `history` 등 — 이 자의 축 밖) ·
+ *   M2b(0334 mem-clear) 저장한 사람(제3자 생일) · 지난 모임 · 리포트 핀 폴백 — 삭제 뒤 · 다시 들어온 뒤 0.
+ *      ⚠️이 셋은 화면이 아니라 **같은 모듈을 직접 불러** 앉힌다(사람 저장은 공유 탐침이라 그 순간에만 막는다).
+ * ⚠️★**이 자가 안 보는 것**: 익명 id · 연령 확인/매운맛 · 방 핸들 · 「나」의 PII 폴백(탐침을 막으면 면이 안 선다 —
+ *   그 배선은 `web/deleteData.test.js` DD3 의 **도출 전수**가 소스로 든다) ·
  *   저장소가 열린 환경(그 길은 `lumi:*` 일괄 삭제가 지운다 · `web/deleteData.test.js`) · 서버 · vi · 360.
  * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다. 서버는 `listen(0)` + error→reject.
  */
@@ -37,7 +40,13 @@ const SAMPLE = Object.freeze({ me: { birth: '1990-05-17', hour: 10 }, target: '1
 const RUNS = 3;
 const ANON = 'anon_fixed_0334gap2';
 /* ⚠️탐침 이름은 두 모듈의 `safeStorage()` 와 같아야 한다 — 다르면 폴백으로 안 몰려 이 자가 공허해진다(M1 이 「저장소 키 0」으로 든다). */
-const PROBES = ['__lumi_aprobe__', '__lumi_pprobe__'];
+const PROBES = ['__lumi_aprobe__', '__lumi_pprobe__', '__lumi_hprobe__', '__lumi_rprobe__'];
+/* ★`savedPeople` 의 탐침은 `identity` 와 **같은 이름**(`__lumi_probe__`)이다 — 상시로 막으면 「나」의 생일까지 폴백으로 가
+ *   오늘·궁합 면이 안 선다. ⇒ 저장한 사람을 **쓰고 읽는 순간에만** 막는다(`window.__lumiExtraBlock`). */
+const SHARED_PROBE = '__lumi_probe__';
+/** 리포트 핀·지난 모임 표본(고정 · 사람 = 상대 생일). */
+const WHEN = '2026-01-15';
+const HISTORY_ROOM = 'room_fixed_0334mem';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -64,11 +73,41 @@ function serve() {
   });
 }
 
-/** 두 폴백의 키 — 앱이 쓰는 **같은 모듈 인스턴스**(같은 URL)를 import 한다. */
-function memoryInPage() {
-  return Promise.all([import('/web/actionStore.js'), import('/web/planStore.js')])
-    .then(([a, p]) => ({ action: a._memoryKeys(), plan: p._memoryKeys() }));
+/** 다섯 폴백의 내용 — 앱이 쓰는 **같은 모듈 인스턴스**(같은 URL)를 import 한다.
+ *  저장한 사람은 공유 탐침을 그 순간에만 막고 읽는다(그래야 저장소가 아니라 폴백을 읽는다). ⛔무작위 값(id)은 안 담는다. */
+function memoryInPage(arg) {
+  return Promise.all([import('/web/actionStore.js'), import('/web/planStore.js'), import('/web/savedPeople.js'),
+    import('/web/history.js'), import('/web/v2ReportPin.js')])
+    .then(([a, p, s, h, r]) => {
+      window.__lumiExtraBlock = [arg.shared];
+      try {
+        return {
+          action: a._memoryKeys(), plan: p._memoryKeys(),
+          people: s.listPeople().map((x) => x.birth),
+          history: h.listHistory().map((x) => x.roomId),
+          pin: r.readPin({ birth: arg.target }, arg.when) ? 1 : 0,
+        };
+      } finally { window.__lumiExtraBlock = []; }
+    });
 }
+
+/** 저장소가 막힌 채로 사람 저장(제3자 생일) · 지난 모임 기록 · 리포트 핀을 박는다(화면 대신 같은 모듈을 직접 부른다). */
+function seedOthersInPage(arg) {
+  return Promise.all([import('/web/savedPeople.js'), import('/web/history.js'), import('/web/v2ReportPin.js')])
+    .then(([s, h, r]) => {
+      window.__lumiExtraBlock = [arg.shared];
+      try {
+        s.savePerson({ nickname: 'P0334', birth: arg.target, relation: 'friend' });
+        h.saveHistory({ roomId: arg.room, date: arg.when, memberNicknames: ['A', 'B'], topPairs: [], closeFriends: false });
+        const out = r.savePinOnce({ birth: arg.target }, arg.when, { fixed: 1 }, { savedAt: 'fixed' });
+        return { pinSaved: out.saved, pinReason: out.reason };
+      } finally { window.__lumiExtraBlock = []; }
+    });
+}
+
+/** 다섯 폴백 대상의 **저장소** 키 — 폴백으로 몰렸으면 0 이어야 한다(아니면 이 자가 공허하다). */
+const otherStorageKeys = (page) => page.evaluate(() => Object.keys(localStorage)
+  .filter((k) => k === 'lumi:people' || k === 'lumi:history' || k.startsWith('lumi:v2report:')));
 
 function sceneInPage() {
   const vis = (el) => !!el && el.getBoundingClientRect().height > 0;
@@ -119,10 +158,13 @@ async function oneRun(browser, base) {
   await ctx.clock.setFixedTime(new Date(FIXED_TIME));
   const seed = { 'lumi:anonId': ANON, 'lumi:ageConfirmed': '1', 'lumi:selfBirth': SAMPLE.me.birth,
     'lumi:selfBirthHour': String(SAMPLE.me.hour) };
+  /* ★저장한 사람은 서버 백업을 쏜다(best-effort) — 이 자는 **밖으로 한 발도** 안 나간다(제 서버 밖·api 는 막는다). */
+  await ctx.route((url) => !String(url).startsWith(base) || /\/api\//.test(String(url)), (r) => r.abort());
   await ctx.addInitScript(({ sd, probes }) => {
     const orig = Storage.prototype.setItem;
+    window.__lumiExtraBlock = [];
     Storage.prototype.setItem = function (k, v) {
-      if (probes.includes(String(k))) throw new Error('blocked');
+      if (probes.includes(String(k)) || window.__lumiExtraBlock.includes(String(k))) throw new Error('blocked');
       return orig.call(this, k, v);
     };
     localStorage.clear();
@@ -143,19 +185,29 @@ async function oneRun(browser, base) {
   /* 대조군 — 삭제 전 같은 사람을 다시 열면 굴린 장면(폴백 복원이 산다). */
   await enterCouple(page);
   const control = await page.evaluate(sceneInPage);
-  const memBefore = await page.evaluate(memoryInPage);
+  /* 저장한 사람(제3자 생일) · 지난 모임 · 리포트 핀 — 저장소가 막힌 채로 폴백에 앉힌다. */
+  const arg = { shared: SHARED_PROBE, target: SAMPLE.target, when: WHEN, room: HISTORY_ROOM };
+  const seeded = await page.evaluate(seedOthersInPage, arg);
+  const memBefore = await page.evaluate(memoryInPage, arg);
   const storageBefore = await actionStorageKeys(page);
+  const otherStorageBefore = await otherStorageKeys(page);
 
   await deleteMyData(page);
-  const memAfter = await page.evaluate(memoryInPage);
+  const memAfter = await page.evaluate(memoryInPage, arg);
 
   /* 같은 「나」로 다시 선다(삭제가 생일을 지웠다) · ⛔다시 읽기 0. */
   await page.evaluate((sd) => { for (const [k, v] of Object.entries(sd)) localStorage.setItem(k, v); }, seed);
   await enterCouple(page);
+  /* 다시 들어온 뒤 사람 목록·지난 모임 화면도 한 번씩 연다(그 길이 폴백을 되살리지 않는지). */
+  await page.evaluate(() => { location.hash = '#/people'; });
+  await page.waitForTimeout(400);
+  await page.evaluate((room) => { location.hash = `#/history/${room}`; }, HISTORY_ROOM);
+  await page.waitForTimeout(400);
+  await enterCouple(page);
   const reentered = await page.evaluate(sceneInPage);
-  const memReentered = await page.evaluate(memoryInPage);
+  const memReentered = await page.evaluate(memoryInPage, arg);
   await ctx.close();
-  return { rolled, control, memBefore, storageBefore, memAfter, reentered, memReentered, errors };
+  return { rolled, control, seeded, memBefore, storageBefore, otherStorageBefore, memAfter, reentered, memReentered, errors };
 }
 
 let walked = null;
@@ -190,6 +242,24 @@ test('M1 ★전제 — 폴백으로 몰렸다 · 폴백에 plan · 궁합 키(�
     assert.ok(r.memBefore.action.some((k) => k.startsWith('lumi:action:couple:') && k.includes(SAMPLE.target)),
       `${at} 궁합 폴백 키에 상대 생일이 없다 ${JSON.stringify(r.memBefore.action)}`);
     assert.equal(r.control.rolled, '1', `${at} 대조군 — 삭제 전 다시 열었는데 굴리기 전이다(폴백 복원이 죽어 있으면 M3 의 0 이 공허하다)`);
+    /* 0334 mem-clear — 저장한 사람·지난 모임·리포트 핀도 **폴백에** 앉았다(저장소 키 0 · 폴백 ≥ 1). */
+    assert.deepEqual(r.otherStorageBefore, [], `${at} 사람/모임/핀이 저장소에 갔다 — 폴백으로 안 몰렸다(이 자가 공허하다)`);
+    assert.equal(r.seeded.pinSaved, false, `${at} 핀이 저장소에 박혔다 — 폴백으로 안 몰렸다`);
+    assert.deepEqual(r.memBefore.people, [SAMPLE.target], `${at} 저장한 사람 폴백에 상대 생일이 없다 ${JSON.stringify(r.memBefore.people)}`);
+    assert.deepEqual(r.memBefore.history, [HISTORY_ROOM], `${at} 지난 모임 폴백이 비었다`);
+    assert.equal(r.memBefore.pin, 1, `${at} 리포트 핀 폴백이 비었다`);
+  }
+});
+
+test('M2b ★★삭제 뒤 저장한 사람(제3자 생일) · 지난 모임 · 리포트 핀 폴백이 비었다 · 다시 들어와도 되살아나지 않는다 (0334 mem-clear)', OPTS, async () => {
+  const runs = await walk();
+  for (const [i, r] of runs.entries()) {
+    const at = `회차 ${i + 1}`;
+    for (const [label, mem] of [['삭제 뒤', r.memAfter], ['다시 들어온 뒤', r.memReentered]]) {
+      assert.deepEqual(mem.people, [], `${at} ${label} savedPeople 폴백에 ${JSON.stringify(mem.people)} — clearAllLocal 이 clearPeople 을 안 불렀다`);
+      assert.deepEqual(mem.history, [], `${at} ${label} history 폴백에 ${JSON.stringify(mem.history)} — clearHistory 를 안 불렀다`);
+      assert.equal(mem.pin, 0, `${at} ${label} v2ReportPin 폴백에 핀이 남았다 — clearPins 를 안 불렀다`);
+    }
   }
 });
 
