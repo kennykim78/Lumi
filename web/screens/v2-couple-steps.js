@@ -466,7 +466,20 @@ export function renderV2CoupleSteps(person, when) {
   birthInput.addEventListener('input', () => {
     const b = digitsToISO(birthInput.value);
     hour.refill(b ? partnerHourOf(b) : null);
+    /* ★★저장된 부르는 이름 다시 채우기(0334 §3 A3 · 시 칸과 같은 꼴) — 그 생일로 저장된 이름이 있고 이름 칸이 **비었거나 다시 채운 값**일 때만 채운다.
+       ⛔사람이 친 이름은 안 덮는다 · 생일이 바뀌어 저장 값이 없으면 **다시 채운 값만** 지운다 · 저장 값 없음 + 손 안 댄 칸 = 아무것도 안 한다(HEAD 와 바이트 동일).
+       읽기만 한다(네트워크 0 · 시드 무접촉 · 이름은 계산 인자가 아니다). 잠금 web/v2CoupleNameRefill.test.js. */
+    const savedName = b ? callNameOf(b) : null;
+    if (savedName) {
+      if (nameInput.value === '' || nameRefilled) { nameInput.value = savedName; nameRefilled = true; }
+    } else if (nameRefilled) {
+      nameInput.value = '';
+      nameRefilled = false;
+    }
   });
+  const nameInput = form.querySelector('.v2-skeleton__name-input');
+  let nameRefilled = false;
+  nameInput.addEventListener('input', () => { nameRefilled = false; });   // 사람 손이 닿으면 더는 「다시 채운 값」이 아니다
   body.appendChild(form);
 
   /** 머리 오른쪽의 고른 면 칩 — 고르지 않은 길이면 칩 0. */
