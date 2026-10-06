@@ -133,6 +133,10 @@ function walk() {
           await page.waitForTimeout(120);
         }
         await page.locator('.v2-step--4').waitFor({ state: 'visible', timeout: 20000 });
+        /* ★★걸음 ④ 이해는 드러내기 세 상태다(0334 §3 B2 · 13d) — 배지 줄은 ⓒ 에 선다 → 「구를 만지기」를 누르고 ⓑ 가 끝나길 기다린다. */
+        const touch = page.locator('[data-couple-step="understand"]:not([hidden]) .v2-step__act:visible');
+        if (await touch.count()) await touch.first().click();
+        await page.locator('[data-reveal="busy"]').waitFor({ state: 'detached', timeout: 15000 });
         const atStep4 = await readScoreArea(page, LABEL);
         if (shots) await page.screenshot({ path: join(ROOT, shots, `couple-step4-${s.id}.png`), fullPage: true });
         out.push({ sample: s, atStep1, atStep4 });

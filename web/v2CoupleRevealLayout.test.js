@@ -15,7 +15,7 @@
  *
  * ★대조군 = **컴프를 직접 렌더해 잰 값** — ⛔값을 이 파일에 베끼지 않는다. 판은 `id` 로 · 라벨은 `data-role="pairLabel"` ·
  *   배지 줄은 `data-role="score"`(13d) · 8f 는 「나의 오늘」 글자 잎의 부모로 집는다(못 찾거나 수가 다르면 던진다).
- * ⚠️★**이 자가 안 보는 것**: 13d ⓐⓑ(누르기 전·진행 중 — 코드에 이해 걸음 드러내기 상태가 없다 · D4 보고) · 구(수정구) ·
+ * ⚠️★**이 자가 안 보는 것**: 13d ⓐⓑ(누르기 전·진행 중 — 0334 B2 의 드러내기 세 상태 잠금이 든다 · 이 자는 「구를 만지기」 뒤 ⓒ 만 잰다) · 구(수정구) ·
  *   흰 카드 틀(D2 와 같은 사유 — 안쪽 18/20 토큰 없음) · {story}·{understand} 글자 옷(본문 옷은 D2 밖이고 두 슬롯이 한 규칙) ·
  *   다른 걸음 · 360 뷰포트 · vi · 다크 · 면 고른 길(표본은 전부 「고르지 않음」) · 배지 **어느 밴드인가**(`v2CoupleSteps.test.js` P6).
  * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다. 서버는 `listen(0)` + error→reject.
@@ -235,6 +235,10 @@ function walk() {
           if (!(await nx.count())) break;
           await nx.first().click();
         }
+        /* ★★이해 걸음은 드러내기 세 상태다(0334 §3 B2 · 13d ⓐⓑⓒ) — 사람처럼 「구를 만지기」를 누르고 ⓒ 까지 기다린다(이 자는 ⓒ 를 잰다). */
+        const touch = page.locator('[data-couple-step="understand"]:not([hidden]) .v2-step__act:visible');
+        if (await touch.count()) await touch.first().click();
+        await page.locator('[data-couple-step="understand"][data-reveal="done"]').waitFor({ state: 'attached', timeout: 15000 });
         const f = await page.evaluate(fontsInPage);          // ★글꼴 적재 대기(공유 몸)
         const card = await page.evaluate(codeCardInPage, LABEL);
         const badge = await page.evaluate(badgeStyleInPage, { mode: 'code' });

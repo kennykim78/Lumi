@@ -221,6 +221,8 @@ function walk() {
           /* ★걸음 ① 은 굴린 뒤에 라벨·「다음」이 선다(0332 §9-1 D3 · 13b) — 굴린 뒤를 잰다(①의 글자 옷 잠금은 web/v2CoupleRoll.test.js). */
           const roll = page.locator('.v2-step:not([hidden]) .v2-step__act:visible');
           if (await roll.count()) await roll.first().click();
+          /* ★★걸음 ④ 「구를 만지기」도 같은 손이다(0334 §3 B2 · 13d) — ⓑ 진행 중이 끝나 ⓒ 가 선 뒤에 잰다. */
+          await page.locator('[data-reveal="busy"]').waitFor({ state: 'detached', timeout: 15000 });
           const f = await page.evaluate(fontsInPage);            // ★글꼴 적재 대기(공유 몸) · 걸음마다
           const m = await page.evaluate(codeLabelsInPage);
           if (!m.step) break;

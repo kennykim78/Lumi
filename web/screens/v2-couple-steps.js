@@ -40,14 +40,14 @@ import { digitsToISO } from '../ui/birthField.js';
 import { saveCallName, callNameOf } from '../callName.js';
 /* ★상대의 태어난 시 — **기기 안에만** · 시 단위 0..23 · 계산 자리는 judgePair 의 상대 hour 하나(0332 §9-1 D5 · 13e). */
 import { savePartnerHour, partnerHourOf, normalizeHour, HOURS } from '../partnerHour.js';
-import { POSITION_KEYS, cardNameKey, PRECISION_BIRTHTIME } from '../v2StepKeys.js';
+import { POSITION_KEYS, cardNameKey, PRECISION_BIRTHTIME, ACTION_LABEL_KEY } from '../v2StepKeys.js';
 import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm, backButton, ensureV2Styles, stepBar } from './v2-skeleton-bits.js';
 /* ★뒤로 가는 손이 상대 칸에서 돌아갈 문의 주소 — 문이 든다(보드와 같다). */
 import { DOOR_HASH, DOORS } from './v2-door.js';
 /* ★걸음 ① 두 카드의 {signal0} — 「상대 보기」와 **같은 함수**(같은 슬롯 · 다른 트레이스 · 09장 §2-e · 13b 주석). */
 import { curiousSignal0 } from './v2-curious-steps.js';
 /* ★걸음 ① 주사위 그림(7e ④ 굴리기 전 · 13b 굴린 뒤) — 값을 안 받는다(눈 = 그림 · 0332 §9 결정 1). */
-import { coupleDiceShape } from './v2-shapes.js';
+import { coupleDiceShape, coupleCrystalShape } from './v2-shapes.js';
 import {
   COUPLE_STEPS, COUPLE_FACES, Q_COUPLE, Q_FIRST_BY_FACE, ATTRACT, TENSION_BY_BAND, FLOW_COUPLE_BY_BAND,
   UNDERSTAND_BY_BAND, STORY_BY_BAND, COUPLE_INTERP, SCORE_BY_BAND,
@@ -407,12 +407,19 @@ export function renderV2CoupleSteps(person, when) {
            10장 §1 ⓑ 「같은 날 다시 열었을 때 같은 장면」 · §3 「같은 키 안」 · §5 「저장에서 온다(재계산 아님)」).
            ⛔새 키 0 · ⛔시드·픽·{attract}·카드 무접촉 — 남는 것은 `tool.rolled` 하나다. 날이 바뀌면 키의 날짜가 달라 굴리기 전.
            도장은 위 setPicksOnce 와 **같은** stampOf(person) — 다르면 readAction 이 그 키(picks 포함)를 버린다.
-           잠금 web/v2CoupleRollRestore.test.js. */
+           잠금 web/v2CoupleRollRestore.test.js.
+           ★★걸음 ④ 드러낸 장면도 **같은 키 같은 tool** 안 revealed 하나(2026-10-06 · 판정 0334 §2-6 「진행도 저장은 2-3 과 같은 키」 · §3 B2 ·
+           10장 §1 ⓑ 수정구 = 렌즈 액션). 저장은 **합친다** — 굴린 장면(rolled)과 드러낸 장면(revealed)이 서로를 지우지 않게.
+           잠금 web/v2CoupleReveal.test.js V4. */
         const savedTool = readAction('couple', when, pairId, stampOf(person)).tool;
         const scene = {
           rolled: !!(savedTool && savedTool.rolled === true),
-          save: () => {
-            try { setScene('couple', when, { tool: { rolled: true } }, pairId, stampOf(person)); } catch { /* 막혀도 선다 */ }
+          revealed: !!(savedTool && savedTool.revealed === true),
+          save: (patch) => {
+            try {
+              const cur = readAction('couple', when, pairId, stampOf(person)).tool;
+              setScene('couple', when, { tool: { ...(cur || {}), ...patch } }, pairId, stampOf(person));
+            } catch { /* 막혀도 선다 */ }
           },
         };
         renderSteps(steps, coupleStepTexts(pack, paired.relation,
@@ -682,10 +689,27 @@ export function todayPair(signal0, labels) {
   return row;
 }
 
+/**
+ * ★이해 걸음 드러내기 상태 속성 — 옷(v2-couple.css)과 시험이 이 이름으로 읽는다.
+ *   값 = idle(ⓐ 누르기 전) · busy(ⓑ 진행 중) · done(ⓒ 드러난 뒤) · 컴프 RC21-I 13d.
+ */
+export const REVEAL_ATTR = 'data-reveal';
+
+/**
+ * ★ⓑ 진행 중이 머무는 시간(ms) — ⚠️**표에도 판에도 값이 없다**(13d 는 세 상태의 그림만 그렸다 · RULES 19 ④ 후보 · 0334 B2 보고).
+ *   ⓑ 를 「짓는다」(0334 §2-6)가 이 자리를 요구해 가장 짧게 읽히는 값 하나로 두었다 — 디자인 RC 가 값을 주면 이 한 줄만 바뀐다.
+ *   ★움직임이 아니라 **상태가 머무는 시간**이다 — reduced-motion 에서도 차례(ⓐ → ⓑ → ⓒ)는 같다(움직임은 원래 0).
+ */
+export const REVEAL_DWELL_MS = 1200;
+
 /** 걸음 넷을 얹는다 — ①만 보이고 나머지는 **다음** 으로 열린다(0278 §4 「가장 단순한 한 가지」). */
-function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false, save: () => {} }) {
+function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false, revealed: false, save: () => {} }) {
   /** 굴린 장면으로 바꾸는 손 — 버튼과 복원이 **같은 손**을 쓴다(장면이 두 벌로 갈라지지 않게). */
   let applyRolled = null;
+  /** 드러낸 장면(ⓒ)으로 바꾸는 손 — ⓑ 끝과 복원이 **같은 손**을 쓴다. */
+  let applyRevealed = null;
+  /** 걸음 뒤 줄(배지 줄)이 지금 숨어야 하나 — 걸음이 숨었거나 이해 걸음이 아직 안 드러났으면 숨는다(13d ⓐⓑ 에 배지 줄 0). */
+  const tailHidden = (s) => s.hidden || (s.hasAttribute(REVEAL_ATTR) && s.getAttribute(REVEAL_ATTR) !== 'done');
   /* ★레일 — 걸음 ① 을 열 때 한 번 · 「다음」 마다 다시(선 걸음 0 이면 total 0 = 레일 0). */
   onStep(1, rows.length);
   /** 걸음 → 그 걸음 **뒤에 붙는 줄**(카드 밖) — 걸음이 열릴 때 같이 연다. */
@@ -715,6 +739,28 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
     /* ★★걸음 ① 의 질문은 **고른 면**이 정한다(2026-09-23 · 7판 7e) — 고르는 자리가 걸음 ① **앞**에 섰다
        ⇒ 앞 회차의 표지(`coupleFace`)가 내려갔다. 고른 면 칩은 **머리 오른쪽**(7e ④ · `setHeadChip`)이다. */
     s.appendChild(line('t-h2 v2-step__q', r.q));
+    /* ★★걸음 ④ 이해 = **드러내기 세 상태**(2026-10-06 · 판정 0334 §2-6 · §3 B2 · 컴프 RC21-I 13d ⓐⓑⓒ).
+       ⓐ 질문 · 구(오늘 면 수정구 부품 · 장밋빛) · 「구를 만지기」(v2steps.actCrystal = 오늘 면 수정구 손과 같은 키) — ⛔안내 글자 0.
+       ⓑ 구 = 고리 둘 · 받침 아래 「두 사람 운을 합치는 중이에요」(v2steps.mergeProgress) · 버튼은 그 자리에 잠긴다.
+       ⓒ 멈춘 구(112) + 지금 있는 것(D4 615534a 차례 · 8f 배지 줄 그대로) · 버튼 0 · 진행 글자 0.
+       ★결과 글자는 ⓐ 부터 DOM 에 **이미 있다**(숨음) — 드러내기는 여는 방식이지 새 값이 아니다(10장 §1 ⓑ · 엔진·시드·팩 무접촉).
+       ★드러낸 장면은 **같은 키 안 tool.revealed**(B1 과 같은 저장 · 같은 날 다시 열면 바로 ⓒ · 날이 바뀌면 ⓐ).
+       ⛔구 안 글자 0(장 09 §2-e). 잠금 web/v2CoupleReveal.test.js. */
+    const revealGate = r.step === 'understand';
+    let orb = null;
+    let reveal = null;
+    let progress = null;
+    if (revealGate) {
+      reveal = document.createElement('div');
+      reveal.className = 'v2-couple__reveal';
+      orb = coupleCrystalShape('idle');
+      reveal.appendChild(orb);
+      progress = line('t-caption v2-step__progress', t('v2steps.mergeProgress'));
+      progress.setAttribute('role', 'status');
+      progress.hidden = true;
+      reveal.appendChild(progress);
+      s.appendChild(reveal);
+    }
     let die = null;
     let roll = null;
     if (rollGate) {
@@ -751,7 +797,7 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
       };
       roll.addEventListener('click', () => {
         applyRolled();
-        scene.save();                                          // ★ⓑ 장면을 남긴다(같은 키 안 · 0334 §3 B1)
+        scene.save({ rolled: true });                          // ★ⓑ 장면을 남긴다(같은 키 안 · 0334 §3 B1)
       });
     }
     /* ★★{story} 자리 = 이해 칸 안 · {understand} **바로 뒤** · 새 라벨 0(2026-10-02 · 판정 0332 §9-1 D4 · §9 네 자리 결정 2 ·
@@ -766,6 +812,41 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
        둘 다 이 커밋에서 걷혔다(0288 꼴 보존 — `.Lumi_doc/retired/0288-step-keys.json`). {interp} 만 선다. */
     if (r.interp) s.appendChild(line('t-caption v2-step__interp-label', t('v2steps.interpLabel')));
     if (r.interp) s.appendChild(line('t-body v2-step__interp', r.interp));
+    if (revealGate) {
+      /* ★「구를 만지기」 — 13d ⓐ 버튼 자리(구 아래 · 걸음 맨 끝).
+         결과 글자(라벨 · {understand} · {story} · 풀이 · {interp})는 ⓒ 까지 **옷이 숨긴다**(v2-couple.css 의 data-reveal 규칙 ·
+         ⓐⓑ = display none) — 노드는 ⓐ 부터 그대로 있다(같은 글자 · 같은 차례 · D4 잠금의 앵커 줄 무변경). */
+      const touch = document.createElement('button');
+      touch.type = 'button';
+      touch.className = 'btn btn--primary v2-step__act';
+      touch.textContent = t(ACTION_LABEL_KEY.crystal);
+      s.appendChild(touch);
+      s.setAttribute(REVEAL_ATTR, 'idle');
+      const swapOrb = (variant) => {
+        const next = coupleCrystalShape(variant);
+        if (typeof reveal.replaceChild === 'function') {      // 최소 DOM 대역(0278-walk)에는 없다 — 그 판은 흐름만 잰다
+          reveal.replaceChild(next, orb);
+          orb = next;
+        }
+      };
+      applyRevealed = () => {
+        swapOrb('acted');
+        progress.hidden = true;
+        touch.hidden = true;
+        touch.disabled = false;
+        s.setAttribute(REVEAL_ATTR, 'done');
+        if (tails.has(s)) tails.get(s).hidden = tailHidden(s);
+      };
+      touch.addEventListener('click', () => {
+        if (s.getAttribute(REVEAL_ATTR) !== 'idle') return;   // ⛔ⓑ·ⓒ 에서 두 번 안 탄다
+        swapOrb('busy');
+        progress.hidden = false;
+        touch.disabled = true;                                  // ★ⓑ 버튼은 그 자리에 잠긴다(13d ⓑ)
+        s.setAttribute(REVEAL_ATTR, 'busy');
+        scene.save({ revealed: true });                         // ★드러낸 장면을 남긴다(같은 키 안 · 0334 §3 B2)
+        setTimeout(applyRevealed, REVEAL_DWELL_MS);
+      });
+    }
     /* ★긴장·흐름은 카드 자리다(09장 §1 · 위치 `aToB`·`bToA`) — 08장이 `pair-2` 시드를 박아 섰다.
        ★★두 틀(12a · 0328 §15-1 3) — 앞 판은 자리·이름·역방향 알약이 걸음 카드에 맨몸으로 쌓였다(0328 §2 S3). */
     if (r.card) s.appendChild(cardPair(r.step, r.card, labels));
@@ -780,7 +861,7 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
       row.className = 'v2-step__score-row';
       row.appendChild(line('t-caption v2-step__badge-frame v2-step__score-frame', t('v2steps.myToday')));
       row.appendChild(line('v2-step__score', r.score));
-      row.hidden = s.hidden;
+      row.hidden = tailHidden(s);
       host.appendChild(row);
       tails.set(s, row);
     }
@@ -799,7 +880,7 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
       s.hidden = true;
       if (tails.has(s)) tails.get(s).hidden = true;
       nodes[i + 1].hidden = false;
-      if (tails.has(nodes[i + 1])) tails.get(nodes[i + 1]).hidden = false;
+      if (tails.has(nodes[i + 1])) tails.get(nodes[i + 1]).hidden = tailHidden(nodes[i + 1]);
       next.hidden = true;
       onStep(i + 2, nodes.length);
     });
@@ -808,4 +889,6 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
   /* ★복원 — 「다음」이 붙은 **뒤**에 같은 손을 누른다(멈춘 눈 · 「끌림」 · {attract} · 「다음」 · 「굴리기」 0).
      ⛔버튼을 누르지 않는다(저장을 다시 쓰지 않는다) · 움직임 0(멈춘 그림을 바로 앉힌다). */
   if (scene.rolled && applyRolled) applyRolled();
+  /* ★드러낸 장면 복원 — 같은 손(멈춘 구 · 결과 글자 · 배지 줄 · 버튼 0 · 진행 글자 0) · ⛔ⓑ 를 안 지난다 · 저장을 다시 쓰지 않는다. */
+  if (scene.revealed && applyRevealed) applyRevealed();
 }

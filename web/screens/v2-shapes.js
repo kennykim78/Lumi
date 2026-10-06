@@ -98,5 +98,36 @@ export function coupleDiceShape(variant) {
   return box;
 }
 
+/** ★궁합 걸음 ④ 이해 구의 세 판 — 컴프 RC21-I 13d 의 ⓐ 누르기 전 · ⓑ 진행 중 · ⓒ 드러난 뒤. */
+export const COUPLE_CRYSTAL_VARIANTS = Object.freeze(['idle', 'busy', 'acted']);
+
+/**
+ * ★★궁합 면 걸음 ④ 이해의 구(2026-10-06 · 판정 0334 §2-6 · §3 B2 · 컴프 RC21-I 13d ⓐⓑⓒ).
+ *   ⓐ idle  = 오늘 면 수정구와 **같은 부품**(구 + 겉막 + 빛 두 줄 + 받침 · 4c) — 옷만 장밋빛(v2-couple.css).
+ *   ⓑ busy  = 구 + 겉막 + **고리 둘**(빛 줄 0) + 받침 — 13d ⓑ 의 그림.
+ *   ⓒ acted = 오늘 면 수정구 행동 뒤와 같은 부품(112 · 막·빛 숨음 · 4c-2) — 13d ⓒ 의 멈춘 구.
+ *   ⚠️★글자 0 · 값 0 — 구 안은 비운다(장 09 §2-e 수정구 「구 안 글자 0」 · 13d 둘째 주석). 진행 글자는 구 **밖**(부르는 쪽이 단다).
+ *   옷 = v2-couple.css 의 v2-shape--couple. 잠금 web/v2CoupleReveal.test.js.
+ * @param {'idle'|'busy'|'acted'} variant
+ * @returns {HTMLElement}
+ */
+export function coupleCrystalShape(variant) {
+  if (!COUPLE_CRYSTAL_VARIANTS.includes(variant)) throw new Error(`v2-shapes: unknown couple crystal variant '${variant}'`);
+  if (variant !== 'busy') {
+    const box = toolShape('crystal', variant);
+    box.classList.add('v2-shape--couple');
+    return box;
+  }
+  const box = document.createElement('span');
+  box.className = 'v2-shape v2-shape--crystal v2-shape--busy v2-shape--couple';
+  box.setAttribute('aria-hidden', 'true');
+  const orb = part(box, 'v2-shape__orb');
+  part(orb, 'v2-shape__film');
+  part(orb, 'v2-shape__ring v2-shape__ring--a');
+  part(orb, 'v2-shape__ring v2-shape__ring--b');
+  part(box, 'v2-shape__stand');
+  return box;
+}
+
 /** ★컴프에 그림이 있는 도구 — 바깥이 값으로 물을 수 있게 내놓는다(⛔목록을 두 곳에 안 적는다). */
 export const SHAPED = Object.freeze(['dice', 'pendulum', 'crystal', 'almanac']);
