@@ -42,6 +42,7 @@
 | **RC20-H** | **v2 궁합 카드 틀 12a(5b 이어 · 「나」·`{상대 이름}` · ② 상대 틀 ← · ③ 나 틀 → · 틀 안 `{cardMeaning}`) · 궁합 널 안내 12b(`{coupleNull}` 캡션 + `{precisionNote}` 캡션)**(2026-09-30 · designer MCP 직접 쓰기 r2 · 감독 수락 `0328 §15` · 반려 1 · K3 없음) | **시안 도착 ✅**(라이브 `incoming/` 한 파일) · **로컬 가져오기 ✅** `0328 §15-1 1`(니들 2/2) · **구현 착지 ⬜** 12a = `§15-1 3·4` · 12b = `§15-1 5` | 12a·12b(incoming) | 아래 §RC20-H · 니들 2 |
 | **RC21-I** | **걸음 레일 16(12a ② 이어) · 걸음 ① 끌림(7e ④ 이어) · 걸음 ②③④ 라벨(12a ③ 이어) · 드러내기 세 상태(4e 이어) · 태어난 시 시 단위(7e ① 이어) · 입력 글자 크기 표(7j 이어)**(2026-10-01 · director MCP 직접 쓰기 r1 반려 → r2 · 감독 수락 `0332 §9`·`§10` · 반려 1 · K3 없음) | **시안 도착 ✅**(라이브 `incoming/` 두 파일) · **로컬 가져오기 ✅** `0332 §10-2 D1`(니들 3/3) · **구현 착지 ⬜** D2~D6(`0332 §9-1`) | 13a~13f(incoming) | 아래 §RC21-I · 니들 3 |
 | **RC22-J** | **7i 이어 표 14a(space-card-s) · 14b(space-card-pair) · 교정 14c(text-body-s 용도) · 7g 이름 칸 주석 14d · 7j 이어 표 14e(control-h-min · text-input-choice)**(2026-10-02 · director MCP 직접 쓰기 r1 반려(표 꼴) → r2 · 감독 수락 `0334 §9`·`§10` · 반려 1 · K3 없음) | **시안 도착 ✅**(라이브 `incoming/` 한 파일) · **로컬 가져오기 ✅** `0334 §10-3 1`(니들 0 — 토큰 판, 화면 글자 없음) · **구현 착지 ✅ 5/5(비화면)**(생성기 `CONTINUATIONS` 4건 + 14d 주석 기록 1건 · `0334 §10-3` 2~6) | 14a~14e(incoming) | 아래 §RC22-J · 니들 0 |
+| **RC23-K** | **값 판 여섯 — 15a v1 type.input 16 · 15b 궁합 ④ 멈춘 값 처분 · 15c 7i 이어(radius-two-card · space-two-card · text-two-card-arrow) · 15d 이해 머묾 1200ms · 15e 생일 피커 일 격자 §7.5 예외 · 15f 7e ③ 캡션 줄바꿈**(2026-10-07 · director MCP 직접 쓰기 r1 · 감독 수락 `0336 §9` · 반려 0 · K3 없음 · 새 화면 0 · 새 글자 0) | **시안 도착 ✅**(라이브 `incoming/` 한 파일) · **로컬 가져오기 ✅** `0336 §9-4` R0(니들 0) · **구현 착지 ⬜ 1/6**(15c 생성기 ✅ R1 · 15a R2 · 15e R3 · 15b R4 · 15d R5 · 15f R6) | 15a~15f(incoming) | 아래 §RC23-K · 니들 0 |
 | **RC2-b** | **13h 저녁 회수 어휘**(2026-07-28 결정 확정 → 미전달분) | **요청 반영 ✅ 1/1**(2026-08-11 실측 `오늘, 이 말이 생각났나요?`) · **구현 착지 ⬜ 미착수** | 13h | 아래 §13h. 프레임 계약 유지·어휘만 교체 |
 
 ## 요청서 (컴프 부재 → 신축 필요 시 아래에 추가)
@@ -1928,3 +1929,17 @@ hunk **2개 · 전부 `1d` · -6/+6줄**. 아트보드 71 · 신규 0 · 소실 
 - ✅ **반영 5/5(비화면)**(`comp-coverage-matrix` incoming 축): `RC22-J:14a`~`14e` 전부 **비화면**(화면 구현 축 밖 — 토큰 생성기 `tools/measure/0301-tokens-v2-gen.mjs` 가 읽는 표/주석). `CONTINUATIONS` 에 14a·14b(7i 이어)·14c(7i 교정 `mode:'replace'`)·14e(7j 이어) 4건 등재(14d 는 표가 아니라 주석 — 등재 0 · 재임포트 대조 예외 1줄로 생성기 파일 끝에 기록). 비화면 2 → **7**.
 - ✅ **생성기 실행**(`0334 §10-3` 3~5): 울릴 것 먼저(T16~T18 작성 → 등재 전 RED 확인 → 등재 후 GREEN, 기존 T1·T9 는 관측 범위가 좁았던 구식 잠금이라 함께 일반화) · 행 수 **120**(dry run 120 과 일치) · `public/assets/tokens-v2.css` diff = 신규 5줄(space-card-s·space-card-pair·control-h-min·text-input-choice-size·text-input-choice-weight) + text-body-s 주석 2줄(-size·-line) + 헤더 「합성 N 자리」 집계 1줄(47→50) 외 0 — **Main 판정(코디네이터 경유)으로 승인**: 지시서의 "새 줄 넷 + 주석 한 줄"은 느슨한 표현이었고, 실제 요건은 "네 새 이름 + text-body-s 교정이 기계적으로 낳는 것 외에는 아무것도 안 바뀐다"였다. 세 편차 전부 그 결정론적 산물(text-input-choice 가 글자 묶음이라 `-size`/`-weight` 두 토큰으로 펴짐 · text-body-s 도 같은 이유로 두 줄 · 헤더 집계는 합성 표시 신규 3건의 자동 재계산)로 확인 — `qa ds bundle` PASS(카드 16 · 어긋남 0) · `ds-bundle` 재생성 0 diff(이 요청은 ds-bundle 소스 집합 밖).
 - 잠금: `tools/measure/0301-tokens-v2-gen.test.mjs` T16(ⓐ text-body-s where)·T17(ⓑ 새 이름 넷 값 바이트)·T18(ⓒ space-card/text-final 불변) · `tools/comp-coverage-matrix.test.mjs` IN3(비화면 7건 절대수).
+
+## ✅ RC23-K — **값 판 여섯(15a~15f) · 새 화면 0 · 새 글자 0**(발신 = **2026-10-07** · `lumi-designer` **MCP 직접 쓰기**(r1) · 코드 안 · **감독 수락** `0336 §9`(r1 판정 · 반려 0 · K3 0))
+
+- 브리프: `_workspace/design/RC23-K/brief.md`(director). 판: **15a** v1 타입 표 이어(type.input 16/24/400 · 입력 칸 68곳) · **15b** 궁합 ④ 멈춘 값 처분표(판 값 5 · 코드가 지움 2) · **15c** 7i 이어(새 행 셋) · **15d** 이해 머묾 1200ms(reduced-motion 도) · **15e** 생일 피커 일 격자 §7.5 A1 예외(열 폭 = 안 폭 ÷ 7 · 행 48) · **15f** 7e ③ 캡션 줄바꿈 자리(글자 변경 0).
+
+| 파일 | 크기 | etag | 요지 |
+|---|---|---|---|
+| `incoming/RC23-K-values.dc.html` | **25,729** | `1791333898658752` | 아트보드 **15a**~**15f** 여섯 · 새 이름 셋(`radius-two-card` 18px · `space-two-card` 10px · `text-two-card-arrow` 20px/600 — 15c) |
+
+- 원자료: 디자이너 로컬 사본 sha256 `e65b75eb82b1d2896b313f48af6343dd66c11bba4bff63430dae5bb28e98b746`(25,729B) = director `0336 §9-1` 기대값 · 작업 트랙 MCP `list_files(incoming)` 로 etag·크기 재확인 일치(다른 incoming 12 파일 무변경). ⚠️MCP `read_file` 전문은 인라인이라 sha256 바이트 대조는 못 했다.
+- ✅ **가져오기**(R0 · `7f2b245`): `comp-reimport --incoming` 종료 0 · 문제 0 · 판 **6** · 니들 34/34.
+- ✅ **반영 1/6**: 15c = 생성기 `CONTINUATIONS` 등재(R1) · 행 **123**(120→123) · 토큰 **163**(159→163) · 합성 대조 차이 **30**(29→30 · 새 1 = `text-two-card-arrow` — 판은 「합성」·생성기는 두 속성이라 목록에만 · 고치지 않는다) · `tokens-v2.css` diff = 새 토큰 줄 넷(`--v2-radius-two-card` 18px · `--v2-space-two-card` 10px · `--v2-text-two-card-arrow-size` 20px · `-weight` 600) + 헤더 「합성 N 자리」 집계 1줄(50→51 · RC22-J 와 같은 결정론적 산물). `qa ds bundle` 어긋남 0 · 재생성 0 diff(이 요청은 ds-bundle 소스 집합 밖). 잠금 = 생성기 시험 T19~T21(등재 전 T19·T21 빨강 확인 · T20 대조군은 푸름).
+- ⬜ **미구현 5**(`comp-coverage-matrix` incoming 축 · 비화면 1 · 판 27→33): 15a(R2) · 15e(R3) · 15b(R4) · 15d(R5) · 15f(R6) — 값을 코드에 배선하는 일(`0336 §9-4`). 판 15a 값 변경 자리 6(10b·10c 연/월 15→16 · 7b·4c 검색 14→16)·15e 의 10b 일 격자 기하는 **재임포트 대조 예외 둘**(생성기 파일 끝 주석)로 적었다.
+- ⏸ **v1 라이브 재가져오기 보류**: R0 ③ 재받기에서 v1 라이브가 로컬보다 +10 B(1824행 성별 칩 `기타` → `말하지 않음`) — director 판정 대기(원자료 `_workspace/0336/r0r1/v1-diff.txt`).

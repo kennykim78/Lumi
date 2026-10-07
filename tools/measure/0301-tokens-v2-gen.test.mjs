@@ -379,3 +379,49 @@ test('T18 ★RC22-J ⓒ — space-card 20 · text-final 15/1.7 그대로(값 · 
   assert.equal(finalSize.val, '15px');
   assert.equal(finalLine.val, '1.7');
 });
+
+/* ── ★★RC23-K(2026-10-07 · director r1 수락 · `0336 §9` · 반입 `§9-4` R1) ─────────────────────────────────────
+ * 7i 이어 `15c` — 새 행 셋(radius-two-card 18px · space-two-card 10px · text-two-card-arrow 20px/600).
+ * ★**울릴 것 먼저**(`0336 §9-4` R1) — T19 는 `CONTINUATIONS` 에 `15c` 를 더하기 **전**에는 빨갛다(`b.out` 에 새 이름이 없다).
+ *   T20(ⓑ 옛 행 불변)은 손대지 않는 값이라 등재 전에도 푸르다 — 「안 바뀐 축도 독립 재현으로 같이 잰다」(대조군).
+ * ⚠️안 보는 것: 쓰는 자리 배선(빌림 풀기 = R4 · `web/v2CoupleCompLiterals.test.js`). 15a·15e(v1 판)는 이 생성기가 안 읽는다. */
+const RC23K = 'RC23-K-values.dc.html';
+const MISSING_K = !existsSync(incomingPath(RC23K)) && 'RC23-K-values 부재';
+
+test('T19 ★RC23-K 새 이름 셋(ⓐ) — radius-two-card · space-two-card · text-two-card-arrow 값 바이트 · 출처 15c', { skip: MISSING || MISSING_K }, () => {
+  assert.ok(CONTINUATIONS.some((c) => c.board === '7i' && c.from === '15c' && c.file === RC23K && (c.mode || 'append') === 'append'),
+    '★CONTINUATIONS 에 7i ← 15c 가 없다');
+  const b = build();
+  const got = Object.fromEntries(b.out.filter((t) => t.from === '15c').map((t) => [t.name, t.val]));
+  assert.deepEqual(got, {
+    '--v2-radius-two-card': '18px',
+    '--v2-space-two-card': '10px',
+    '--v2-text-two-card-arrow-size': '20px',
+    '--v2-text-two-card-arrow-weight': '600',
+  }, '★RC23-K 가 세운 새 토큰이 표(15c)와 다르다 — text-two-card-arrow 는 글자 묶음이라 두 줄(-size·-weight)로 편다');
+  assert.equal(new Set(Object.keys(got).map((n) => n.replace(/-(size|weight)$/, ''))).size, 3, '★이름 접두 기준 3 이름이 아니다');
+});
+
+test('T20 ★RC23-K ⓑ — radius-bar 18 · text-question-s 20 그대로(값이 같아도 행은 따로 · 옛 행 출처 무변경)', { skip: MISSING || MISSING_K }, () => {
+  const b = build();
+  const bar = b.out.find((t) => t.name === '--v2-radius-bar');
+  const qs = b.out.find((t) => t.name === '--v2-text-question-s-size');
+  assert.ok(bar && qs, 'radius-bar · text-question-s 토큰이 없다');
+  assert.equal(bar.val, '18px');
+  assert.equal(qs.val, '20px');
+  assert.equal(bar.from, undefined, '★radius-bar 는 정본 행 — 이어 출처가 붙으면 안 된다');
+  assert.equal(qs.from, undefined, '★text-question-s 는 정본 행 — 이어 출처가 붙으면 안 된다');
+});
+
+test('T21 ★RC23-K 15c 는 표 한 뜻(새 행) — 교정·그대로 행 0 · 구획이 7i 정본 이름(반경 · 간격 · 글자 크기 · 굵기 · 행간)', { skip: MISSING || MISSING_K }, () => {
+  const b = build();
+  const rows = b.rows.filter((r) => r.board === '7i' && r.from === '15c');
+  /* ★행 순서는 7i 안 구획 순서를 따른다(글자 → 반경 → 간격) — 이어 행은 자기 구획 끝에 서지 판 순서가 아니다. 순서 말고 짝(이름 ↔ 구획)을 잠근다. */
+  assert.deepEqual(Object.fromEntries(rows.map((r) => [r.role, r.section])), {
+    'radius-two-card': '반경',
+    'space-two-card': '간격',
+    'text-two-card-arrow': '글자 크기 · 굵기 · 행간',
+  }, '★15c 행이 새 셋이 아니거나 구획이 7i 정본 이름이 아니다');
+  assert.deepEqual(rows.map((r) => r.role).sort(), ['radius-two-card', 'space-two-card', 'text-two-card-arrow'], '★같은 이름 행이 겹쳐 서면 안 된다');
+  assert.ok(rows.every((r) => r.corrected === undefined), '★15c 는 교정 표가 아니다');
+});
