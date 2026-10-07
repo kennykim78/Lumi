@@ -44,6 +44,8 @@ export const BOARD_FILE = Object.freeze({
  *   `same` = 같은 가족 토큰에 같은 값이 있으나 용도가 다른 것(① 아님의 사유 · 세고 적는다).
  */
 export const COMP_LITERALS = Object.freeze([
+  /* 7e ① 상대 칸 제목 자간(0336 §2-6 결정 4(c) · A8) */
+  { sel: '.v2-steps--couple .v2-skeleton__target-title', decls: ['letter-spacing: -0.02em'], board: '7e', ev: ['font-weight:600;margin:6px 0 0;letter-spacing:-0.02em;line-height:1.4;">상대를 알려 주세요'], what: '상대 칸 제목 자간' },
   /* 7e ③ 관계 고르기(B3 · 0334 §2-7) */
   { sel: '.v2-steps__face-q', decls: ['margin: 6px 0 0'], board: '7e', ev: ['margin:6px 0 0'], what: '질문 위' },
   { sel: '.v2-steps__face', decls: ['border: 1px solid var(--v2-line-default)'], board: '7e', ev: ['border:1px solid {line-default}'], what: '줄 테두리' },

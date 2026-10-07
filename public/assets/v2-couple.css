@@ -18,6 +18,13 @@
    이 면이 더하는 것은 **머리 오른쪽의 고른 면 칩**뿐이다(컴프 7e ④). */
 .v2-steps__head .v2-step__face-chip { margin-left: auto; flex: none; align-self: center; }
 
+/* ── 상대 칸 제목 「상대를 알려 주세요」 자간 — 컴프 `7e` ① 판 값 −0.02em(0336 §2-6 결정 4(c) · A8) ──
+   토큰 `question-l-tracking`(−0.03em)은 안 바꾼다 — 공용 층(그 사람 보기)이 같은 토큰을 쓴다.
+   궁합 면에서만 판 값 리터럴로 덮는다(RULES 19 ②). 잠금 web/v2CoupleTargetTitleTracking.test.js. */
+.v2-steps--couple .v2-skeleton__target-title {
+  letter-spacing: -0.02em; /* comp-literal 7e */
+}
+
 /* ── ★★관계 고르기 — 컴프 `7e` ③ 판 꼴(2026-10-06 · 판정 0334 §2-7 (A) · §3 B3) ──────────
    질문 → 줄 셋(라디오 점 + 이름 · 고른 줄 = 로즈 바탕 + 1.5 로즈 테두리 + 6 로즈 점) → 글자 링크 → 캡션 → 「걸음 시작」.
    값 규약 RULES 19(0334 §2-4): 표에 있는 값 = 토큰 · 판에만 있는 값 = 리터럴 + 꼬리 주석 comp-literal 7e
