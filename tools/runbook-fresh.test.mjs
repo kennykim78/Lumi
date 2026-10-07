@@ -41,8 +41,17 @@ test('RB2 ★가리키는 파일이 실재한다 — 이름이 바뀌면 여기�
   const paths = [...new Set((md.match(/\b(?:sql|api|web|tools|docs)\/[\w./-]+/g) || []))]
     .filter((p) => !p.startsWith('_workspace'));
   assert.ok(paths.length >= 3, `절차서가 파일을 ${paths.length}개만 가리킨다 — 너무 얇다`);
-  const missing = paths.filter((p) => !existsSync(join(ROOT, p)));
+  /* ★서버 전용(gitignored 비밀) 경로는 clean checkout 에 원리적으로 없다(0336 §10-7).
+   *   존재를 보지 않고, 대신 **추적되는 `.example` 짝**이 있는지 본다. 목록은 명시 · 모르는 경로는 아래서 운다. */
+  const SERVER_ONLY = new Map([['api/config.local.php', 'api/config.local.example.php']]);
+  const serverOnly = paths.filter((p) => SERVER_ONLY.has(p));
+  const tracked = paths.filter((p) => !SERVER_ONLY.has(p));
+  const twinMissing = serverOnly.map((p) => SERVER_ONLY.get(p)).filter((t) => !existsSync(join(ROOT, t)));
+  assert.deepEqual(twinMissing, [], '★서버 전용 경로의 .example 짝이 없다');
+  const missing = tracked.filter((p) => !existsSync(join(ROOT, p)));
   assert.deepEqual(missing, [], '★절차서가 없는 파일을 가리킨다 — 그대로 따라 하면 실패한다');
+  console.log(`# RB2 추적 경로 ${tracked.length}개 실재 확인 · gitignored server-only path ${serverOnly.length}개는 존재를 안 본다`
+    + ` (.example 짝 ${serverOnly.length}개만 확인)`);
 });
 
 test('RB3 ★SQL 이 실제 마이그레이션과 같다 — 컬럼 이름이 갈리면 운다', () => {
