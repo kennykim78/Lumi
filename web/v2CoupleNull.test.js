@@ -162,7 +162,7 @@ async function walkSample(browser, base, s) {
     await page.waitForTimeout(300);
     const first = await page.evaluate(() => {
       const root = document.querySelector('.v2-steps--couple');
-      const note = root.querySelector('[data-comp-pending="couple-null-note"]');
+      const note = root.querySelector('[data-role="coupleNull"]');
       const nodes = [...root.querySelectorAll('[data-couple-step]')];
       return {
         note: note ? note.textContent : null,

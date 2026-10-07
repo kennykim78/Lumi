@@ -1854,7 +1854,10 @@ hunk **2개 · 전부 `1d` · -6/+6줄**. 아트보드 71 · 신규 0 · 소실 
 - ✅ **카피 예외 27 → 28**(copy 파일 3 → 4): RC19-G 1 행 = 행별 대상 판 `incoming/RC18-F-copy.dc.html` 판 10d — **대조 불가 1**(구·신 칸 둘 다 괄호 서술 · 옛 자도 같은 판정 1). 행별 대상 판 자 합: 줄 7 → 8 · 대조됨 4 · 대조 불가 2 → 3 · 없음 1.
 - ⬜ **착지 0/1**(`comp-coverage-matrix` incoming 축 `RC19-G:11a` = **미구현**): 코드는 아직 「걸음 1 {q1} · {interp}」 한 줄 말줄임 — N1 옮김 = `§11-3 3`. incoming 미구현 0 → 1.
 
-## ⬜ COMP-PENDING `couple-null-note` — **궁합 걸음이 빠진 판의 안내 한 줄**(2026-09-30 · 판정 `0328 §4-1` · 그리는 곳 = 브리프 `RC20-H` §2)
+## ✅ `couple-null-note` — **궁합 걸음이 빠진 판의 안내 한 줄**(2026-10-07 닫음 · `0336 §2-6` 결정 3 (A) · 12b 는 `RC20-H` 로 `0328 §15` 수락 · 표지 → 영구 훅 `data-role="coupleNull"` · 코드·CSS·시험에서 `couple-null-note` 0)
+- ✅ 증거: 12b 착지 커밋 b1852ae · 194d69d · 4b189fd · b83e783 · 잠금 시험 `v2CoupleCardFrame` F0–F4/M1–M5 · `v2CoupleCaptionShape` P0–P4 · `v2CoupleRail` R5 · 아래는 닫기 전 기록.
+
+## (닫힘) `couple-null-note` — **궁합 걸음이 빠진 판의 안내 한 줄**(2026-09-30 · 판정 `0328 §4-1` · 그리는 곳 = 브리프 `RC20-H` §2)
 
 - 자리: `#/v2/couple` 머리 아래 · 첫 걸음 위 한 줄(기존 부품 `t-caption v2-step__note`) · 코드 `web/screens/v2-couple-steps.js`(`data-comp-pending="couple-null-note"`).
 - 판: 어느 사람의 `strength.band === 'uncertain'` 인가로 셋 — 나(`v2steps.coupleNullMe`) · 상대(`coupleNullThem`) · 둘 다(`coupleNullBoth` · 설 걸음 0 + 머리 뒤로 가기). 상대 쪽이 걸리면 아래에 기존 `{precisionNote}` 시각 줄(`t-caption v2-step__precision` · 새 글자 아님).

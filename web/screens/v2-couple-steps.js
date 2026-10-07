@@ -404,7 +404,7 @@ export function renderV2CoupleSteps(person, when) {
         const nullNote = coupleNullNote(paired);
         if (nullNote) {
           const note = line('t-caption v2-step__note', t(nullNote.key));
-          note.setAttribute('data-comp-pending', 'couple-null-note');
+          note.setAttribute('data-role', 'coupleNull');
           steps.appendChild(note);
           if (nullNote.precision) {
             const pv = pack[PRECISION_BIRTHTIME];

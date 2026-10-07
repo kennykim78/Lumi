@@ -1,7 +1,7 @@
 /**
  * 궁합 12b **캡션 모양** 잠금 — ★판정 `0329 §2-6`·§3 B4 · `0328 §15-1` 5 · 컴프 `RC20-H` 12b.
  *
- *   P1 「빠진 까닭」 안내(`couple-null-note`)와 `{precisionNote}`(태어난 시각 줄)는 **같은 캡션 부품**이다
+ *   P1 「빠진 까닭」 안내(`data-role=coupleNull`)와 `{precisionNote}`(태어난 시각 줄)는 **같은 캡션 부품**이다
  *      — 알약(배경·테두리·반경·안쪽여백) **0**이고, 둘의 글자 크기·굵기·줄 높이·색이 **같다**.
  *   P2 ★그 전엔 `.v2-step__precision` 이 오늘 면(4d)과 **같은 클래스**를 공유해 궁합 면에서도 알약으로
  *      샜다(`public/assets/v2-today.css:560` 「컴프 4d ③ 알약」 — 궁합 12b 는 다른 컴프다). 이 시험은
@@ -130,7 +130,7 @@ function walkCouple() {
           color: cs.color,
         });
         const root = document.querySelector('.v2-steps--couple');
-        const note = root.querySelector('[data-comp-pending="couple-null-note"]');
+        const note = root.querySelector('[data-role="coupleNull"]');
         const precision = root.querySelector('.v2-steps__steps .v2-step__precision');
         /* 시각 줄 다음에 **보이는** 형제(숨은 걸음은 높이 0 — 건너뛴다). */
         let next = precision && precision.nextElementSibling;
