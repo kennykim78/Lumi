@@ -142,7 +142,7 @@ export function joinFormHtml(ctx) {
   pass ? t('join.pass.ordinal').replace('{n}', String(c.ordinal || 2)) : t('common.optional')
 }</span></div>
             <div style="background:var(--color-surface);border-radius:18px;padding:15px 20px;">
-              <input data-role="nick" autocomplete="off" aria-label="${esc(t('birth.nickname'))}" placeholder="${esc(t('birth.nicknameShort'))}" style="width:100%;border:none;background:transparent;font-size:16px;color:var(--color-text);outline:none;">
+              <input data-role="nick" autocomplete="off" aria-label="${esc(t('birth.nickname'))}" placeholder="${esc(t('birth.nicknameShort'))}" style="width:100%;border:none;background:transparent;font-size:var(--type-input-size);color:var(--color-text);outline:none;">
             </div>
           </div>
           ${

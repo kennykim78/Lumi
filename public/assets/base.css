@@ -363,7 +363,9 @@ svg {
    ⇒ 두 격자 다 `minmax(0, 1fr)` — 열 = (패널 안쪽 − 6×gap) / 7 · 머리와 칸이 같은 열을 쓴다(정렬).
      (0336 R3: 칸 폭 = 열 폭 전부 · min-width 44 폐지 — 아래 15e 주석) */
 /* ★RC23-K 15e(0336 §9 R3) — 일 격자 §7.5 A1 예외: 열 폭 = 패널 안 폭 ÷ 7 · 가로 사이 0(열 폭 전부가 누르는 자리)
-   · 행 높이 48 로 보전 · 세로 사이 6 · 선택 칸 반경 10(10b 그대로). min-width 44 는 지웠다. */
+   · 행 높이 48 로 보전 · 세로 사이 6 · 선택 칸 반경 10 · 굵기 600(15e `.day.on` · 10b 그대로).
+   min-width 44 는 지웠다. 높이 48 은 `.tap`(min-height 48 · 뒤쪽)과 **같은 값이라 겹쳐 죽은 줄이 되지 않게**
+   `.birth-picker__day.tap` 에 함께 건다(특이도 2 클래스 > `.tap` 1) — 이 줄만 바꿔도 높이가 따라간다. */
 .birth-picker__weekdays,
 .birth-picker__grid {
   display: grid;
@@ -387,13 +389,13 @@ svg {
 .birth-picker__day.tap {
   min-width: 0; /* .tap 48 을 이긴다 — 칸 폭 = 열 폭(15e) */
   width: 100%;
+  height: 48px; /* comp-literal 15e */
+  min-height: 48px; /* comp-literal 15e — .tap 을 이기는 특이도(G6) */
 }
 .birth-picker__day {
-  height: 48px; /* comp-literal 15e */
-  min-height: 48px; /* comp-literal 15e */
   padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 10px; /* comp-literal 15e(.day · 반경 토큰 10 없음 — --radius-sm 8 아님) */
   background: transparent;
   color: var(--color-text);
   font-size: var(--type-body-size);
@@ -415,6 +417,7 @@ svg {
 .birth-picker__day[aria-pressed='true'] {
   background-color: var(--color-primary);
   color: var(--color-on-primary);
+  font-weight: 600; /* comp-literal 15e .day.on */
 }
 .birth-picker__day:focus-visible {
   outline: 2px solid var(--color-primary);

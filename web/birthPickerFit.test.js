@@ -10,7 +10,9 @@
  *   잠그는 것(호스트 × 폭 마다):
  *     F1 격자의 모든 칸(날짜 · 빈칸)이 패널 안쪽(테두리·패딩 안) 과 화면 안에 있다.
  *     F2 요일 머리 7개의 가운데가 첫 줄 칸 7개의 가운데와 1px 안에서 맞는다.
- *     F3 날짜 칸 높이 ≥ 44 · 폭 = 열 폭(열 폭이 44 이상이면 ≥ 44).
+ *     F3 ★RC23-K 15e(0336 R3) 일 격자 — 칸 높이 **= 48**(±0.5 · `.tap` 48 과 겹쳐 죽은 줄이 되지 않게
+ *        `.birth-picker__day.tap` 에 건다 · 이 줄만 44 로 바꿔도 빨개진다) · 폭 = 패널 안 폭 ÷ 7(±0.5) ·
+ *        가로 사이 0 · 세로 사이 6 · **선택 칸 반경 10 · 굵기 600**(15e `.day.on` — 눌린 칸 계산값 · 호스트별).
  *     F4 토요일 칸이 그 자리에서 실제로 눌린다(elementFromPoint) → 텍스트 SoT 에 그 날이 들어간다.
  *
  * ⚠️ 안 보는 것: 픽셀 · 다크 · vi · 실제 모바일 터치 이벤트 · 파티 호스트/사람 추가 시트(같은 BirthInput 이지만 미순회).
@@ -156,6 +158,12 @@ function walk() {
             if (hit.isSelf) {
               await page.mouse.click(hit.x, hit.y);
               r.sat.textAfter = await page.evaluate(() => [...document.querySelectorAll('input[inputmode="numeric"]')].map((i) => i.value));
+              r.selected = await picker.evaluate((p) => {
+                const b = p.querySelector('.birth-picker__day[aria-pressed="true"]');
+                if (!b) return null;
+                const cs = getComputedStyle(b);
+                return { day: b.dataset.day, radius: cs.borderTopLeftRadius, weight: cs.fontWeight };
+              });
             }
           } catch (e) { r.walkError = String(e.message).split('\n')[0]; }
           out.push(r);
@@ -203,7 +211,7 @@ test('F2 요일 머리 7개가 날짜 열 가운데에 맞는다(±1px)', { skip
   }
 });
 
-test('F3 ★RC23-K 15e 일 격자 — 칸 높이 48 · 폭 = 패널 안 폭 ÷ 7(±0.5) · 가로 사이 0 · 세로 사이 6', { skip: SKIP }, async () => {
+test('F3 ★RC23-K 15e 일 격자 — 칸 높이 48 · 폭 = 패널 안 폭 ÷ 7(±0.5) · 가로 사이 0 · 세로 사이 6 · 선택 칸 반경 10 · 굵기 600', { skip: SKIP }, async () => {
   const rs = await walk();
   for (const r of rs) {
     assert.equal(r.gap, 0, `${label(r)} 가로 사이 ${r.gap}`);
@@ -214,6 +222,10 @@ test('F3 ★RC23-K 15e 일 격자 — 칸 높이 48 · 폭 = 패널 안 폭 ÷ 7
       assert.ok(Math.abs(c.w - col) <= 0.5, `${label(r)} ${c.day}일 폭 ${c.w} (안 폭÷7 = ${col.toFixed(1)})`);
     }
     assert.ok(r.gridScrollW <= r.gridW + 0.5, `${label(r)} 격자 넘침 scrollW ${r.gridScrollW} > ${r.gridW}`);
+    /* 선택 칸 — 눌린 뒤 `aria-pressed=true` 칸이 있어야 이 단언이 산다(없으면 자가 썩음 = 실패). */
+    assert.ok(r.selected, `${label(r)} 눌린 칸(aria-pressed)이 없다 — 선택 단언이 안 섰다`);
+    assert.equal(r.selected.radius, '10px', `${label(r)} 선택 칸 반경 ${r.selected.radius} (10px 이어야 — --radius-sm 8 아님)`);
+    assert.equal(r.selected.weight, '600', `${label(r)} 선택 칸 굵기 ${r.selected.weight} (600 이어야)`);
   }
 });
 

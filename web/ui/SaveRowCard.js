@@ -81,7 +81,7 @@ export function SaveRowCard({
   select.setAttribute('aria-label', relationLabel || '');
   select.setAttribute('style',
     'flex:1;min-width:0;background:var(--color-surface);border:1px solid var(--color-border);' +
-    'border-radius:14px;padding:12px 14px;font-size:14px;color:var(--color-text);' +
+    'border-radius:14px;padding:12px 14px;font-size:var(--type-input-size);color:var(--color-text);' +
     'min-height:48px;-webkit-appearance:none;appearance:none;cursor:pointer;');
   for (const opt of relationOptions) {
     const o = document.createElement('option');

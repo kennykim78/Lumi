@@ -97,12 +97,12 @@ export function onboardingHtml(ctx) {
             <label style="${FIELD_LABEL}display:block;" for="onb-name">${t('onboarding.nameRow')}</label>
             <input id="onb-name" data-role="name" type="text" autocomplete="off" maxlength="20"
               value="${esc(c.name)}" placeholder="${t('onboarding.namePlaceholder')}"
-              style="${TEXT_INPUT}border:1px solid var(--color-border);padding:16px 18px;font-size:16px;">
+              style="${TEXT_INPUT}border:1px solid var(--color-border);padding:16px 18px;font-size:var(--type-input-size);">
           </div>
           <div>
             <label style="${FIELD_LABEL}display:block;" for="onb-hour">${t('onboarding.hourRow')} <span style="color:var(--color-text-faint);">${t('common.optional')}</span></label>
             <select id="onb-hour" data-role="hour"
-              style="${TEXT_INPUT}border:1px solid var(--color-border);padding:16px 18px;font-size:16px;min-height:48px;cursor:pointer;">
+              style="${TEXT_INPUT}border:1px solid var(--color-border);padding:16px 18px;font-size:var(--type-input-size);min-height:48px;cursor:pointer;">
               ${options}
             </select>
           </div>

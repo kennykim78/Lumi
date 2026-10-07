@@ -10,12 +10,17 @@
  *   I1 ★★키 화면 다섯에서 확대 대상 칸(input 글자류 · select · textarea) **전부** 계산 글자 ≥ 16
  *      (보이는 칸 + 숨은 DOM 칸 둘 다 — 전수와 같은 잣대).
  *   I2 `.input` 계산 글자 = `--type-input-size` 해석값(토큰을 탄다 · 리터럴 16 이 아니다).
+ *   I0b ★R2/R3 qa G1·G2 — 결과 뷰(`#/couple?s=date|bond&r=1` · 상대 생일 제출 뒤)의 `select.save-row-card__select` 가
+ *      실제로 렌더됐다 + 모임 보드 저장 행(`SavePersonRow`)은 정적 마운트로 `.save-person-row__select` 를 잰다.
+ *      (I1 이 둘 다 전수에 넣는다 — 인라인 `font-size:14px` 가 돌아오면 I1 이 빨개진다.)
  *   I3 ⛔`--type-body-size` = 15px 그대로(본문은 올리지 않는다 · 15a 결정).
  *
- * ★관측 범위(이 자가 **안 보는 것**): 키 화면 다섯(온보딩 · 사람 목록+추가 시트 · 모임 별명 시트 ·
+ * ★관측 범위(이 자가 **안 보는 것**): 키 화면 다섯 + 결과 뷰 둘 + 정적 마운트 하나(온보딩 · 사람 목록+추가 시트 · 모임 별명 시트 ·
  *   설정 행 전부 · join.html)만 돈다 — 전수 46 시나리오는 `_workspace/0336/r2/census.mjs` 가 본다.
  *   Chromium 계산값이다(실제 iOS Safari 아님 · UA 기본값은 엔진마다 다르다). ko · 430 · 라이트만.
- *   결과 뷰 안 입력 · 방/구매 상태 뒤 화면 · v2 면은 안 본다. 버튼(성별 칸 등)은 확대가 없어 범위 밖.
+ *   결과 뷰는 couple date·bond(상대 생일 제출 = sessionStorage resume 로 재현)만 본다 —
+ *   회사·curious·리포트 결과 뷰는 안 본다. 모임 보드 저장 행은 **실방이 아니라 정적 마운트**(`SavePersonRow` 를 페이지에
+ *   붙여 잼 · 보드 화면 경로는 안 밟는다). 방/구매 상태 뒤 화면 · v2 면은 안 본다. 버튼(성별 칸 등)은 확대가 없어 범위 밖.
  * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다. 서버는 `listen(0)` + error→reject.
  */
 import test from 'node:test';
@@ -65,6 +70,9 @@ const SEEDS = {
   people: { ...BASE_SEED, 'lumi:people': JSON.stringify(PEOPLE) },
 };
 
+/* 결과 뷰 재현 — `resumeSave('couple',…)` 가 쓰는 sessionStorage 키(app.js). 상대 생일 제출과 같은 경로. */
+const resumeCouple = (s) => ({ 'lumi:resume:couple': JSON.stringify({ mode: 'partner', b: '1995-08-15', s }) });
+
 /* 상태 액션 — 전수(census.mjs)와 같은 걸음 · 페이지 안 클릭만. */
 const ACTIONS = {
   pickers: async (page) => {
@@ -90,6 +98,14 @@ const ACTIONS = {
     await page.evaluate(() => { const b = document.querySelector('[data-act="add"]'); if (b) b.click(); });
     await page.waitForTimeout(400);
   },
+  mountSaveRows: async (page) => {
+    await page.evaluate(async () => {
+      const a = await import('/web/ui/SaveRowCard.js');
+      const b = await import('/web/ui/SavePersonRow.js');
+      const opts = { person: { nickname: 'x', birth: '1995-08-15' }, tone: 'date', hint: 'h', saveLabel: 's', savedLabel: 'd', relationLabel: 'r', relationOptions: [{ value: 'friend', label: 'f' }], defaultRelation: 'friend', onSave() {} };
+      document.body.append(a.SaveRowCard(opts), b.SavePersonRow(opts));
+    });
+  },
   partyNick: async (page) => {
     await page.evaluate(() => { const b = document.querySelector('[data-act="editNickname"]'); if (b) b.click(); });
     await page.waitForTimeout(400);
@@ -101,6 +117,9 @@ const SCENARIOS = [
   { id: 'people+add', url: '/public/index.html#/people', seed: 'people', acts: ['peopleAdd', 'pickers'] },
   { id: 'party nickname sheet', url: '/public/index.html#/party', seed: 'self', acts: ['partyNick'] },
   { id: 'settings rows', url: '/public/index.html#/settings', seed: 'people', acts: ['settingsRows', 'pickers'] },
+  { id: 'result couple date', url: '/public/index.html#/couple?s=date&r=1', seed: 'self', session: resumeCouple('date'), acts: [] },
+  { id: 'result couple bond', url: '/public/index.html#/couple?s=bond&r=1', seed: 'self', session: resumeCouple('bond'), acts: [] },
+  { id: 'party save rows (static mount)', url: '/public/index.html#/legal/terms', seed: 'self', acts: ['mountSaveRows'] },
   { id: 'join.html', url: '/public/join.html', seed: 'none', acts: ['pickers'] },
 ];
 
@@ -138,6 +157,8 @@ function collectInPage() {
       dotInput: firstInput ? parseFloat(getComputedStyle(firstInput).fontSize) : null,
       nickSheet: fsOf('.feedback-sheet__body input.birth-field'),
       peopleSearch: fsOf('input[data-act="search"]'),
+      saveRowCardSelect: fsOf('select.save-row-card__select'),
+      savePersonRowSelect: fsOf('select.save-person-row__select'),
     },
     tokenInputSize: root.getPropertyValue('--type-input-size').trim(),
     tokenBodySize: root.getPropertyValue('--type-body-size').trim(),
@@ -156,9 +177,13 @@ function walk() {
       for (const sc of SCENARIOS) {
         const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 430, height: 932 } }));
         await fixClock(ctx);
-        await ctx.addInitScript((seed) => {
-          try { localStorage.clear(); for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); } catch {}
-        }, SEEDS[sc.seed]);
+        await ctx.addInitScript(({ seed, session }) => {
+          try {
+            localStorage.clear();
+            for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+            if (session && !sessionStorage.getItem('v1fs-seeded')) { sessionStorage.setItem('v1fs-seeded', '1'); for (const [k, v] of Object.entries(session)) sessionStorage.setItem(k, v); }
+          } catch {}
+        }, { seed: SEEDS[sc.seed], session: sc.session || null });
         const page = await ctx.newPage();
         page.setDefaultTimeout(15000);
         const errors = [];
@@ -188,6 +213,12 @@ test('I0 ★대조군 — 출처 셋(`.input` · 별명 시트 `input.birth-fiel
   assert.ok(by['onboarding'].probes.dotInput != null, '온보딩에 .input 칸이 없다 — 자가 썩었다');
   assert.ok(by['people+add'].probes.peopleSearch?.visible, '사람 목록 검색 칸이 안 보인다 — 자가 썩었다');
   assert.ok(by['party nickname sheet'].probes.nickSheet?.visible, '모임 별명 시트 칸이 안 열렸다 — 자가 썩었다');
+  const rc = (id) => by[id];
+  for (const id of ['result couple date', 'result couple bond']) {
+    assert.ok(rc(id).probes.saveRowCardSelect?.visible, `${id}: 결과 뷰에 저장 행 select 가 안 보인다 — 결과 뷰가 안 섰다(자가 썩음)`);
+  }
+  const st = rc('party save rows (static mount)').probes;
+  assert.ok(st.saveRowCardSelect && st.savePersonRowSelect, '정적 마운트 저장 행 select 가 없다 — 자가 썩었다');
   const total = R.reduce((a, r) => a + r.fields.length, 0);
   /* 전수 원자료(0334 C2) 기준 이 다섯 화면의 확대 대상 칸 = 최소 20 — 크게 줄면 걸음이 안 밟힌 것. */
   assert.ok(total >= 20, `확대 대상 칸 ${total} — 걸음이 덜 밟혔다`);
