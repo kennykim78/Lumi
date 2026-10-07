@@ -295,8 +295,9 @@ svg {
   border-radius: var(--radius-md);
   background-color: var(--color-surface);
   color: var(--color-text);
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-line);
+  font-size: var(--type-input-size); /* RC23-K 15a type.input 16 — iOS 확대 밖(전에는 type.body 15 를 빌렸다) */
+  line-height: var(--type-input-line);
+  font-weight: var(--type-input-weight);
   width: 100%;
 }
 .input::placeholder {

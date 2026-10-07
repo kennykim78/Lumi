@@ -5705,6 +5705,10 @@ function renderPartyCreateComp() {
             const box = el('div', 'stack stack--tight');
             const input = el('input', 'birth-field');
             input.type = 'text';
+            /* RC23-K 15a type.input 16 — 글자 크기 선언이 없어 브라우저 기본 13.33(iOS 확대)이었다(0334 C2). */
+            input.style.fontSize = 'var(--type-input-size)';
+            input.style.lineHeight = 'var(--type-input-line)';
+            input.style.fontWeight = 'var(--type-input-weight)';
             input.value = roomNickname || '';
             input.setAttribute('aria-label', t('feedback.nicknameTitle'));
             input.maxLength = 20;

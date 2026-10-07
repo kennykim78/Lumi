@@ -83,6 +83,7 @@
   --type-h2-size: 22px;       --type-h2-line: 28px;       --type-h2-weight: 600; /* F3: 20/26→22/28(컴프 정렬) */
   --type-body-size: 15px;     --type-body-line: 24px;     --type-body-weight: 400; /* 컴프 개정2: 본문 workhorse 15/24(~1.6) */
   --type-body-relaxed-size: 15px; --type-body-relaxed-line: 26px; --type-body-relaxed-weight: 400; /* body 종속 15/26(~1.73) */
+  --type-input-size: 16px;    --type-input-line: 24px;    --type-input-weight: 400; /* RC23-K 15a: 입력 칸만(input·select·textarea) 16/24 — iOS 확대(16 미만) 밖 · body 15 그대로 */
   --type-label-size: 14px;    --type-label-line: 18px;    --type-label-weight: 500;
   --type-caption-size: 13px;  --type-caption-line: 18px;  --type-caption-weight: 400; /* 컴프 개정2: meta 최다 13/18 */
 

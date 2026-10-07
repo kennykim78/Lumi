@@ -103,6 +103,7 @@ LUMI는 전통적인 "신비롭고 복잡한 운세앱"의 외형을 **철저히
 | `type.body` | 15 / **24 (~1.6)** | 400 | 본문·운세 텍스트 (개정2 컴프 정렬·16→15) |
 | `type.bodyRelaxed` | 15 / 26 (~1.73) | 400 | `FragmentBody` 시적 가독성 (body 종속) |
 | `type.label` | 14 / 18 | 500 | 버튼·라벨 |
+| `type.input` | 16 / 24 | 400 | 입력 칸만(input · select · textarea) — iOS 확대(16 미만) 밖 · `type.body` 15 를 빌리던 것을 대신(RC23-K 15a · 본문 15 그대로) |
 | `type.caption` | 13 / 18 | 400 | 캡션·푸터 (개정2 컴프 정렬·12→13) |
 
 - **숫자 표기:** 점수 등 수치는 `font-variant-numeric: tabular-nums`(iOS SF 자동, **Android는 명시 적용**)로 자릿수 고정 → 변동 시 떨림 방지. 별도 monospace 폰트는 쓰지 않는다.
@@ -225,7 +226,7 @@ AI/디자이너가 그래픽 에셋(아이콘·빈 화면 일러스트·카드 �
 
 | # | 항목 | 하한/규칙 | 검증 방법 |
 |---|------|-----------|-----------|
-| A1 | **터치 타깃** | 인터랙티브 요소(버튼·칩·탭·셀렉트·토글·복사/재시도·링크) **≥44×44px**(design 지향 48). 공용 `.btn`(48)·`.tap`(48)·`.tabbar__item`(56)·`.self-chip`(48) 재사용으로 확보. 개별 `min-height`를 44 미만으로 낮추지 않는다. | CSS `min-height`/`.tap` 부착 여부 grep |
+| A1 | **터치 타깃** | 인터랙티브 요소(버튼·칩·탭·셀렉트·토글·복사/재시도·링크) **≥44×44px**(design 지향 48). 공용 `.btn`(48)·`.tap`(48)·`.tabbar__item`(56)·`.self-chip`(48) 재사용으로 확보. 개별 `min-height`를 44 미만으로 낮추지 않는다.<br>**예외(RC23-K 15e)** — 7 열 일 격자(생일 피커)는 폭 360~430 에서 44×7 을 낼 수 없다 → 열 폭 = 패널 안 폭 ÷ 7(가로 사이 0 · 열 폭 전부가 누르는 자리) · 행 높이 48 로 보전 · 세로 사이 6. | CSS `min-height`/`.tap` 부착 여부 grep |
 | A2 | **대비(§7.4)** | 본문 `type.body` 이상 AA **4.5:1**, 큰 텍스트 3:1. band `*.bg` 위 텍스트는 `color.text`. 값은 tokens.css SSOT에서만 파생(인라인 hex 0). | 토큰 대비 계산(§7.4 표) |
 | A3 | **폰트 rem 스케일(OS 글자 크기 반영)** | 브라우저/OS 글자 크기 설정을 반영하려면 type 사이즈가 `rem` 기반이어야 한다(px는 미반영). **현행 tokens.css `--type-*`는 px** → 고정 픽셀 컨테이너(`board-card 240`·`tabbar 56`·차트 폭 등) 다수와 얽혀 **일괄 rem 전환은 오버플로 회귀 위험**. → **권고(미적용)**: rem 전환 시 (a) `html` 기준 16px 유지, (b) type 사이즈+line-height를 rem/unitless로 동시 전환, (c) 고정 px 컨테이너를 `min`/`max`+rem로 동반 감사. 브라우저 확대(Ctrl+/핀치 줌)는 px로도 동작하므로 하한은 충족. | 매뉴얼(브라우저 글자 크기 확대 테스트) |
 | A4 | **포커스 가시성** | 모든 포커스 가능 요소에 `:focus-visible` 아웃라인. 전역 `:focus-visible{outline:2px solid var(--color-primary)}`(base.css)가 button·링크·칩·input 공통 커버. **`outline:none/0` 금지**(제거 시 대체 표시 필수). | grep `outline:none` = 0 확인 |
