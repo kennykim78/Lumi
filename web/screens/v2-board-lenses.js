@@ -27,7 +27,7 @@ import {
   BOARD_PACK, BOARD_PAIR_NONE, BOARD_ROLE_EVEN, BOARD_SIGNAL, BOARD_INTERP, lensBand,
 } from '../v2BoardKeys.js';
 /* ⛔`mark` 를 더 이상 안 쓴다 — 이 면의 표지 둘(`boardChrome`·`boardLensBand`)이 이 회차에 내려갔다. */
-import { SKELETON_ATTR, STEP_ATTR, NAME_MAX, line, backButton, ensureV2Styles } from './v2-skeleton-bits.js';
+import { SKELETON_ATTR, STEP_ATTR, NAME_MAX, line, backButton, ensureV2Styles, wireNameRefill } from './v2-skeleton-bits.js';
 /* ★뒤로 가는 손이 돌아갈 문의 주소 — 문이 든다(0309 §3 4). */
 import { DOOR_HASH } from './v2-door.js';
 
@@ -296,6 +296,8 @@ export function renderV2BoardLenses(person, when) {
     nm.type = 'text';
     nm.maxLength = NAME_MAX;
     nm.className = 'v2-skeleton__name-input';
+    /* ★저장된 부르는 이름 다시 채우기(0336 §2-2 ② · 궁합 · 상대 보기와 한 손) — 제출 때 빈 칸 = 사람이 지웠다. */
+    wireNameRefill(el, nm);
     const rm = document.createElement('button');
     rm.type = 'button';
     rm.className = 'v2-board__remove';

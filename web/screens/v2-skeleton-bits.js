@@ -8,6 +8,32 @@
 //   backtick 을 문자열 구분자로 읽어서 주석 속 한글을 노출 리터럴로 센다.
 
 import { t } from '../i18nClient.js';
+import { digitsToISO } from '../ui/birthField.js';
+import { callNameOf } from '../callName.js';
+
+/**
+ * ★★부르는 이름 다시 채우기 — 이름 칸이 있는 곳 전부(궁합 · 상대 보기 · 보드)가 이 한 손을 쓴다(판정 0336 §2-2 ② · 0334 §3 A3 꼴).
+ *   생년월일 칸이 여덟 자리가 되면 그 생일로 저장된 이름을 읽어 이름 칸이 **비었거나 다시 채운 값**일 때만 채운다.
+ *   ⇒ 제출 때 빈 칸은 **사람이 지웠다**만 뜻한다(저장 호출의 「비면 지운다」가 사람 손일 때만 돈다).
+ *   ⛔사람이 친 이름은 안 덮는다 · 생일이 바뀌어 저장 값이 없으면 **다시 채운 값만** 지운다 · 저장 값 없음 + 손 안 댄 칸 = 아무것도 안 한다.
+ *   읽기만 한다(네트워크 0 · 저장 0 · 시드 무접촉 · 이름은 계산 인자가 아니다). 잠금 web/v2CoupleNameRefill.test.js · web/v2PartnerDoor.test.js.
+ * @param {HTMLInputElement} birthInput 생년월일 칸
+ * @param {HTMLInputElement} nameInput 부르는 이름 칸
+ */
+export function wireNameRefill(birthInput, nameInput) {
+  let refilled = false;
+  nameInput.addEventListener('input', () => { refilled = false; });   // 사람 손이 닿으면 더는 다시 채운 값이 아니다
+  birthInput.addEventListener('input', () => {
+    const b = digitsToISO(birthInput.value);
+    const saved = b ? callNameOf(b) : null;
+    if (saved) {
+      if (nameInput.value === '' || refilled) { nameInput.value = saved; refilled = true; }
+    } else if (refilled) {
+      nameInput.value = '';
+      refilled = false;
+    }
+  });
+}
 
 /** ★바깥이 읽는 자리 — 임시 표지의 속성 이름(하네스·자가 이 상수를 수입한다). */
 export const SKELETON_ATTR = 'data-skeleton';
@@ -70,6 +96,7 @@ export function targetForm(inputId, onGo) {
   name.placeholder = t('v2steps.namePlaceholder');
   name.className = 'v2-skeleton__name-input';
   form.appendChild(name);
+  wireNameRefill(input, name);                          // ★저장된 부르는 이름 다시 채우기(0336 §2-2 ② · 궁합 · 상대 보기 둘 다)
   form.appendChild(line('t-caption v2-skeleton__name-help', t('v2steps.nameHelp')));
   form.appendChild(line('t-caption v2-skeleton__storage-note', t('v2steps.storageNote')));
 

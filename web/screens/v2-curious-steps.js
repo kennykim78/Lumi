@@ -18,7 +18,9 @@ import { loadV2Pack } from '../v2Pack.js';
 import { judgeToday } from '../../engine/judge.js';
 import { digitsToISO } from '../ui/birthField.js';
 /* ★부르는 이름 — 기기 안에만 · ⛔계산 인자로 안 간다(03장 한 줄). */
-import { saveCallName } from '../callName.js';
+import { saveCallName, callNameOf } from '../callName.js';
+/* ★궁합 면이 넘긴 상대 — 왕복 손(메모리만 · 0336 §2-2 ①). */
+import { heldPartner } from '../v2CoupleHold.js';
 import { signal0KeyOf } from '../v2CuriousKeys.js';
 import { SKELETON_ATTR, STEP_ATTR, line, targetForm, backButton, ensureV2Styles } from './v2-skeleton-bits.js';
 /* ★돌아갈 자리 — 문의 표가 든다(궁합 면 주소). */
@@ -77,16 +79,12 @@ export function renderV2CuriousSteps(when) {
 
   const out = document.createElement('div');
 
-  const form = targetForm('v2cur-target', (digits, rawName) => {
-    const birth = digitsToISO(digits);
-    if (!birth) { out.appendChild(line('t-caption v2-step__note', t('v2steps.birthLabel'))); return; }
-    /* ★부르는 이름 — **기기 안에만** · ⛔아래 `judgeToday` 는 **생일만** 받는다(03장 한 줄). */
-    const name = saveCallName(birth, rawName) || t('v2steps.namePlaceholder');
+  /** 그 사람의 오늘 한 줄을 세운다 — 폼 제출 · 궁합 면이 넘긴 상대 두 길이 **같은 손**을 쓴다. */
+  const show = (who, name) => {
     title.textContent = t('v2steps.theirToday').replace('{name}', name);
     loadV2Pack(PACK).then((pack) => {
       if (!pack) { out.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
-      /* ★그 사람의 오늘 — ⛔생시는 **안 받는다**(제3자 미수집 · 07장 §4 「제3자는 항상 시주가 없다」). */
-      const trace = judgeToday({ birth, when }, {});
+      const trace = judgeToday(who, {});
       const s0 = curiousSignal0(pack, trace);
       /* ★★**한 줄 화면**(컴프 7f) — 입력 칸과 **다른 장**이다 ⇒ 결과가 서면 칸을 숨긴다(보드 `24ea57f` 꼴). */
       form.hidden = true;
@@ -113,8 +111,30 @@ export function renderV2CuriousSteps(when) {
       toCouple.addEventListener('click', () => { location.hash = CURIOUS_BACK_HASH; });
       out.appendChild(toCouple);
     });
+  };
+
+  const form = targetForm('v2cur-target', (digits, rawName) => {
+    const birth = digitsToISO(digits);
+    if (!birth) { out.appendChild(line('t-caption v2-step__note', t('v2steps.birthLabel'))); return; }
+    /* ★부르는 이름 — **기기 안에만** · ⛔아래 `judgeToday` 는 **생일만** 받는다(03장 한 줄).
+       ★빈 칸 = 사람이 지웠다(공용 칸이 저장된 이름을 다시 채운다 · 0336 §2-2 ②). */
+    const name = saveCallName(birth, rawName) || t('v2steps.namePlaceholder');
+    /* ★그 사람의 오늘 — ⛔이 폼은 생시를 **안 받는다**(제3자 미수집 · 07장 §4 「제3자는 항상 시주가 없다」). */
+    show({ birth, when }, name);
   });
+  /* ★생년월일 칸 자리 글자 = 7e ① 상대 칸과 같은 키(판정 0336 §2-2 ③ · 새 글자 0 · 색은 이미 같은 표 값 — 0332 §2-10 G1). */
+  form.querySelector('.v2-skeleton__target-input').placeholder = t('birth.hintFormat');
   body.appendChild(form);
+
+  /* ★★궁합 면 「상대의 오늘 보기 ›」로 왔으면 **폼 없이** 그 사람의 오늘(판정 0336 §2-2 ① · 0334 §2-10 「폼은 주소 직접 진입에서만」).
+     상대는 왕복 손(v2CoupleHold · 메모리만)이 든 것 — ⛔주소에 생일 0 · 새 키 0 · 네트워크 0 · 저장 호출 0(이름을 **읽기만** 한다).
+     태어난 시는 궁합 면이 이미 받은 값이 있을 때만 같이 넘긴다 — 걸음 ① 오른쪽 카드와 **같은 입력**(같은 한 줄)이다. */
+  const held = heldPartner();
+  if (held) {
+    form.hidden = true;
+    const who = held.hour == null ? { birth: held.birth, when } : { birth: held.birth, hour: held.hour, when };
+    show(who, callNameOf(held.birth) || t('v2steps.namePlaceholder'));
+  }
 
   out.className = 'v2-steps__steps';
   body.appendChild(out);

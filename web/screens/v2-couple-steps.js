@@ -37,7 +37,7 @@ import { setPicksOnce, setScene, readAction } from '../actionStore.js';
 import { stampOf } from '../selfStamp.js';
 import { digitsToISO } from '../ui/birthField.js';
 /* ★부르는 이름 — **기기 안에만** · ⛔계산 인자로 안 간다(03장 한 줄 · `web/callName.js` 머리). */
-import { saveCallName, callNameOf } from '../callName.js';
+import { saveCallName } from '../callName.js';
 /* ★상대의 태어난 시 — **기기 안에만** · 시 단위 0..23 · 계산 자리는 judgePair 의 상대 hour 하나(0332 §9-1 D5 · 13e). */
 import { savePartnerHour, partnerHourOf, normalizeHour, HOURS } from '../partnerHour.js';
 import { POSITION_KEYS, cardNameKey, PRECISION_BIRTHTIME, ACTION_LABEL_KEY } from '../v2StepKeys.js';
@@ -339,6 +339,8 @@ export function renderV2CoupleSteps(person, when) {
   picker.className = 'v2-steps__picker';
   picker.hidden = true;
 
+  /** 지금 상대(생일 · 시) — 「상대의 오늘 보기 ›」를 누를 때 연 자리와 같이 잡힌다(⛔저장 0 · 주소 0). */
+  let current = null;
   /* ── 상대를 받는 자리 — 7판 7e 가 글자를 줬다(제목 · 생년월일 · 부르는 이름 · 다음 · 저장 안내).
        ⛔상호작용은 여전히 **가장 단순한 한 가지**다(칸 둘 + 버튼 하나 · 0278 §4). ── */
   const form = targetForm('v2c-target', (digits, rawName) => {
@@ -361,6 +363,7 @@ export function renderV2CoupleSteps(person, when) {
        잠금 web/v2CoupleHour.test.js. */
     const targetHour = savePartnerHour(targetBirth, hour.value());
     const them = targetHour == null ? { birth: targetBirth } : { birth: targetBirth, hour: targetHour };
+    current = them;                                     // ★「상대의 오늘 보기 ›」가 넘길 상대(메모리만 · 0336 §2-2 ①)
     Promise.all([loadV2Pack(PACK), loadV2Pack('tarot')]).then(([pack, tarotPack]) => {
       if (!pack || !tarotPack) { steps.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
       /* ★★**결과 걸음에서는 입력 칸을 숨긴다**(2026-09-28 · `0311 §3` 새 1 · 보드 `24ea57f` 꼴) —
@@ -504,20 +507,9 @@ export function renderV2CoupleSteps(person, when) {
   birthInput.addEventListener('input', () => {
     const b = digitsToISO(birthInput.value);
     hour.refill(b ? partnerHourOf(b) : null);
-    /* ★★저장된 부르는 이름 다시 채우기(0334 §3 A3 · 시 칸과 같은 꼴) — 그 생일로 저장된 이름이 있고 이름 칸이 **비었거나 다시 채운 값**일 때만 채운다.
-       ⛔사람이 친 이름은 안 덮는다 · 생일이 바뀌어 저장 값이 없으면 **다시 채운 값만** 지운다 · 저장 값 없음 + 손 안 댄 칸 = 아무것도 안 한다(HEAD 와 바이트 동일).
-       읽기만 한다(네트워크 0 · 시드 무접촉 · 이름은 계산 인자가 아니다). 잠금 web/v2CoupleNameRefill.test.js. */
-    const savedName = b ? callNameOf(b) : null;
-    if (savedName) {
-      if (nameInput.value === '' || nameRefilled) { nameInput.value = savedName; nameRefilled = true; }
-    } else if (nameRefilled) {
-      nameInput.value = '';
-      nameRefilled = false;
-    }
+    /* ★★저장된 부르는 이름 다시 채우기(0334 §3 A3)는 공용 칸이 든다(targetForm → wireNameRefill · 0336 §2-2 ② —
+       상대 보기 · 보드와 **한 손**). 잠금 web/v2CoupleNameRefill.test.js · web/v2PartnerDoor.test.js. */
   });
-  const nameInput = form.querySelector('.v2-skeleton__name-input');
-  let nameRefilled = false;
-  nameInput.addEventListener('input', () => { nameRefilled = false; });   // 사람 손이 닿으면 더는 「다시 채운 값」이 아니다
   body.appendChild(form);
 
   /** 머리 오른쪽의 고른 면 칩 — 고르지 않은 길이면 칩 0. */
@@ -550,7 +542,7 @@ export function renderV2CoupleSteps(person, when) {
   /* ★「상대의 오늘 보기 ›」를 누르는 순간 이 면을 잡는다(7f 왕복 · 위 takeCoupleScene 의 짝) — 이동은 링크가 그대로 한다. */
   root.addEventListener('click', (ev) => {
     const a = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('.v2-couple__today-link') : null;
-    if (a) holdCoupleScene(holdKey, root, COUPLE_FACE_HASH, COUPLE_CURIOUS_HASH);
+    if (a) holdCoupleScene(holdKey, root, COUPLE_FACE_HASH, COUPLE_CURIOUS_HASH, current);
   });
 
   return root;

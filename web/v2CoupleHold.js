@@ -13,7 +13,7 @@
  * @module web/v2CoupleHold
  */
 
-/** @type {{key:string, node:HTMLElement}|null} */
+/** @type {{key:string, node:HTMLElement, partner:{birth:string, hour?:number}|null}|null} */
 let _held = null;
 
 /**
@@ -22,9 +22,11 @@ let _held = null;
  * @param {HTMLElement} node 궁합 면 뿌리
  * @param {string} homeHash 궁합 면 주소(돌아오면 넘긴다)
  * @param {string} awayHash 상대 보기 주소(머무는 동안 들고 있다)
+ * @param {{birth:string, hour?:number}|null} [partner] ★지금 상대(생일 · 태어난 시) — 상대 보기가 **폼 없이** 그 사람의 오늘을 보인다
+ *   (판정 0336 §2-2 ① · ⛔주소에 생일 0 · 새 키 0 · 네트워크 0 — 같은 메모리 손이 든다).
  */
-export function holdCoupleScene(key, node, homeHash, awayHash) {
-  _held = { key, node };
+export function holdCoupleScene(key, node, homeHash, awayHash, partner = null) {
+  _held = { key, node, partner: partner && partner.birth ? { ...partner } : null };
   if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
   const onChange = () => {
     if (location.hash === awayHash) return;               // 아직 상대 보기 — 들고 있다
@@ -39,6 +41,15 @@ export function takeCoupleScene(key) {
   const h = _held;
   _held = null;
   return h && h.key === key ? h.node : null;
+}
+
+/**
+ * ★잡아 둔 상대를 **본다**(넘기지 않는다 — 돌아오는 길이 면을 넘겨받아야 하므로 놓지 않는다 · 판정 0336 §2-2 ①).
+ *   상대 보기가 그릴 때 부른다 · 없으면 null(주소 직접 진입 · 다시 읽기 → 폼).
+ * @returns {{birth:string, hour?:number}|null}
+ */
+export function heldPartner() {
+  return _held && _held.partner ? { ..._held.partner } : null;
 }
 
 /** 놓는다 — 「내 데이터 삭제」가 부른다(상대 칸 값 = 제3자 생일이 메모리에 남지 않게 · 0334 mem-clear 꼴). */
