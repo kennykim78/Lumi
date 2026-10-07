@@ -82,6 +82,19 @@ export function isEligibleBirth(iso, opts = {}) {
 }
 
 /**
+ * 내 생일(self) 판정 — 온보딩·설정 공용(0336 A5). minAge 는 호출부가 getMinAge(country)(KR 13·VN 16)로 준다.
+ * 형식·실재·미래·연도 하한은 위젯 공통 하한(DEFAULT_MIN_AGE)으로 먼저 거르고, 그 뒤 국가 연령 미달만 갈라 낸다.
+ * @param {string} iso 'YYYY-MM-DD'
+ * @param {number} minAge 이 country 최소연령
+ * @param {string} [asOf]
+ * @returns {'ok'|'invalid'|'tooYoung'}
+ */
+export function selfBirthVerdict(iso, minAge, asOf) {
+  if (!isEligibleBirth(iso, { asOf })) return 'invalid';
+  return ageOf(iso, asOf) < minAge ? 'tooYoung' : 'ok';
+}
+
+/**
  * 'YYYY-MM-DD' → 'YYYY.MM.DD'(프리필 표시용 · 빈값이면 '').
  * @param {string} iso
  * @returns {string}

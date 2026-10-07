@@ -49,7 +49,7 @@ import { sectionIcon } from './ui/sectionIcon.js';
 import { ReportView } from './ui/ReportView.js';
 import { ShareCard } from './ui/ShareCard.js';
 import { BirthInput, HourSelect } from './ui/BirthInput.js';
-import { isEligibleBirth, digitsToISO, isoToDisplay } from './ui/birthField.js';
+import { isEligibleBirth, digitsToISO, isoToDisplay, selfBirthVerdict } from './ui/birthField.js';
 import { TodayCard } from './ui/TodayCard.js';
 // (RoomCode 컴포넌트는 6c/6d 컴프 모듈이 코드·QR·공유를 소유하면서 소비처 0 — import 제거. 파일은 잔존.)
 import { ConnectionBanner } from './ui/ConnectionBanner.js';
@@ -7118,14 +7118,17 @@ function settingsBuildEditor(rowKey, moduleEl) {
     note.hidden = true;
     const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
     saveBtn.type = 'button';
-    saveBtn.addEventListener('click', () => {
+    saveBtn.addEventListener('click', async () => {
       const { birth } = input.read();
       // 0334 B7 qa — 값이 눈에 보이게 들어 있는데 「넣어주세요」는 틀린 말이다.
       //   빈 칸 → today.needBirth · 무언가 적혔는데 못 쓰는 값(미래·오늘·만 10세 미만·없는 날·덜 적음) → birth.invalid
       //   (renderToday·couple 과 같은 갈래 · 컴프 10 「연령 미달은 인라인 문구 birth.invalid」 · 새 문구 0).
       const typed = (input.el.querySelector('input[inputmode="numeric"]') || {}).value || '';
       if (!birth && !typed.trim()) { note.hidden = false; note.textContent = t('today.needBirth'); return; }
-      if (!birth || !input.isValid()) { note.hidden = false; note.textContent = t('birth.invalid'); return; }
+      // 0336 A5 — 온보딩과 같은 연령 상수(getMinAge: KR 13·VN 16)·같은 판정(selfBirthVerdict). 미달 문구 = feedback.birthTooYoung.
+      const verdict = birth ? selfBirthVerdict(birth, await getMinAge(getCountry())) : 'invalid';
+      if (verdict === 'tooYoung') { note.hidden = false; note.textContent = t('feedback.birthTooYoung'); return; }
+      if (verdict !== 'ok') { note.hidden = false; note.textContent = t('birth.invalid'); return; }
       getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
       note.hidden = false; note.textContent = t('settings.selfBirthSaved');
       refresh();
@@ -7527,13 +7530,14 @@ function renderOnboardingProfile(root, minAge, onDone) {
     }
     const birth = normalizeBirth(raw);
     // 형식·실재 날짜·미래 차단·연도 하한(기존 규칙 그대로 · isPlausibleBirth 재사용).
-    if (!birth || !isPlausibleBirth(birth)) {
+    const verdict = birth ? selfBirthVerdict(birth, minAge) : 'invalid'; // 설정과 같은 공용 판정(0336 A5)
+    if (verdict === 'invalid') {
       showNote(t('birth.invalid'));
       form.focusBirth();
       return;
     }
-    // 연령 게이트 통합: 만 나이 < minAge → 차단(홈 진입 금지). VN 16세는 config seam(이번 스코프 KR).
-    if (ageFromBirth(birth) < minAge) {
+    // 연령 게이트 통합: 만 나이 < minAge → 차단(홈 진입 금지). minAge = getMinAge(country) KR 13 · VN 16.
+    if (verdict === 'tooYoung') {
       showNote(t('onboarding.tooYoung', { age: minAge }));
       return;
     }

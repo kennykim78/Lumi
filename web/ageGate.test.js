@@ -91,8 +91,11 @@ test('AG-VN3 ★★경계에서 갈린다 — 베트남 15세는 막히고 16세
 
 test('AG-VN4 ★게이트가 그 값을 **실제로 쓴다**(소스 모양 · 배선이 끊기면 운다)', () => {
   const app = readFileSync(pjoin(ROOT, 'web/app.js'), 'utf8');
-  assert.match(app, /ageFromBirth\(birth\) < minAge/,
-    '연령 비교가 사라졌다 — 최소연령을 계산만 하고 안 쓰면 게이트가 없는 것이다');
+  // 0336 A5: 비교가 app.js 에서 공용 판정(birthField.selfBirthVerdict)으로 옮겨 갔다 — 온보딩·설정이 같은 함수를 쓴다.
+  assert.match(app, /selfBirthVerdict\(birth, minAge\)[\s\S]{0,400}verdict === 'tooYoung'/,
+    '온보딩이 공용 연령 판정을 안 쓴다 — 최소연령을 계산만 하고 안 쓰면 게이트가 없는 것이다');
+  const bf = readFileSync(pjoin(ROOT, 'web/ui/birthField.js'), 'utf8');
+  assert.match(bf, /ageOf\(iso, asOf\) < minAge/, '공용 판정의 연령 비교가 사라졌다');
   assert.match(app, /getMinAge\(getCountry\(\)\)/,
     '나라별 최소연령을 안 읽는다 — 그러면 베트남에서도 13 으로 연다');
 });
