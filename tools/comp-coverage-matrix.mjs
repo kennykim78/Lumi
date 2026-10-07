@@ -2111,7 +2111,7 @@ export const INCOMING_STATUS = Object.freeze({
   'RC23-K:15c': { status: '비화면', impl: 'tools/measure/0301-tokens-v2-gen.mjs', note: '7i 이어 표 — radius-two-card 18px · space-two-card 10px · text-two-card-arrow 20px/600 새 행 셋 · 생성기 `CONTINUATIONS`(R1) · 쓰는 자리 배선(빌림 풀기)은 R4' },
   'RC23-K:15d': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '이해 걸음 ⓑ 머묾 1200ms(reduced-motion 도 1200) — `REVEAL_DWELL_MS = 1200` 출처 주석 `RC23-K 15d` ↔ 잠금 `web/v2CoupleReveal.test.js` V8(정적 상수·분기 0 + 실렌더 click→done 실측 두 motion) · R5(`§9-4`)' },
   'RC23-K:15e': { status: '미구현', impl: '', note: '생일 피커 일 격자 §7.5 A1 예외 — 열 폭 = 안 폭 ÷ 7 · 가로 사이 0 · 행 높이 48 · 세로 사이 6 · R3(`§9-4`) · design.md §7.5 한 줄은 R2' },
-  'RC23-K:15f': { status: '미구현', impl: '', note: '7e ③ 캡션 두 줄(`v2steps.faceNote` 키 둘로 · 글자 변경 0) · R6(`§9-4` · A1 뒤)' },
+  'RC23-K:15f': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '7e ③ 캡션 두 줄 — `v2steps.faceNote` → faceNote1·faceNote2(「달라져요.」 뒤 `<br>` · 사이 공백 0 · 글자 변경 0) ↔ 잠금 `web/v2CoupleFacePicker.test.js` F2(예외 0)·F2y·F6 · R6(`§9-4`)' },
 });
 
 /**

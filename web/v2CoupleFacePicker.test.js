@@ -15,12 +15,13 @@
  *   F5 원자료 3 회 동일(시계 · anonId · 생일 고정).
  *
  * ★정규화·제외(세고 적는다 — 실행 규칙 5):
- *   정규화 1 — 캡션 글자 공백 제거(판 `<br>` ↔ i18n 한 줄의 「. 」).
+ *   정규화 1 — 캡션 글자 공백 제거(판의 html 들여쓰기 공백 · 줄 구조·공백 0 은 F2y 가 따로 든다).
+ *   예외 0 — 옛 F2x(캡션 높이 1 줄 ↔ 2 줄)는 15f(키 둘 + `<br>`)로 지웠다.
  *   제외 1 — 판 틀의 머리 줄(‹ 궁합) · 코드 머리는 고르는 자리 밖(공용 머리 · v2CoupleBack 이 든다).
  *   제외 2 — 판의 빈 늘림(`flex:1`) 과 캡션→버튼 사이: 판 틀 min-height 600 에 매달린 값이라 판에서 잴 수 없다.
  *   제외 3 — 폭은 절대값이 아니라 「칸을 꽉 채운다」로 본다(판 틀 테두리 1 ×2 때문에 판 안쪽 380 ↔ 코드 382).
  * ⚠️★**이 자가 안 보는 것**: 글꼴 이름(판 = 웹 글꼴 · 코드 = 시스템) · 테두리 굵기 1.5 ↔ 1(이 브라우저는 1.5 를 계산값 1 로
- *   내린다 — v2CoupleReveal 머리 주석 · 색으로만 가른다) · 캡션 줄 바꿈 자리(판 `<br>` · 코드는 폭이 정한다 — 높이만 본다) ·
+ *   내린다 — v2CoupleReveal 머리 주석 · 색으로만 가른다) ·
  *   360 뷰포트 · vi · 다크 · 포커스 링.
  * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다. 서버는 `listen(0)` + error→reject.
  */
@@ -136,6 +137,12 @@ function pickerInPage({ mode, k }) {
     q: txt(q), rows: rows.map((r) => txt(r)), link: txt(link),
     caption: caption.textContent.replace(/\s+/g, ''),     // 정규화 1
     start: txt(button),
+  };
+  /* 15f — 캡션의 줄 구조: `<br>` 수 · 글자 마디(줄) · 이은 원문(공백이 끼었는지). */
+  out.captionLines = {
+    br: caption.querySelectorAll('br').length,
+    lines: [...caption.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).filter(Boolean),
+    raw: caption.textContent,
   };
   const gap = (a, b) => round(R(b).top - R(a).bottom);
   /* 줄 하나 — 점 = 줄 안 첫 요소 · 이름 = 글자 든 요소. */
@@ -311,7 +318,7 @@ test('F0 대조군 — 컴프 7e ③ 틀을 찾았다 · 판 글자 = ko 키(새
   assert.equal(r.comp.error, null, `컴프 7e ③ 대조군이 썩었다: ${r.comp.error}`);
   assert.deepEqual(r.comp.texts, {
     q: KO.faceQuestion, rows: [KO.faceFriend, KO.faceLover, KO.faceWork], link: KO.faceSkip,
-    caption: KO.faceNote.replace(/\s+/g, ''), start: KO.faceStart,
+    caption: (KO.faceNote1 + KO.faceNote2).replace(/\s+/g, ''), start: KO.faceStart,
   });
   /* 판의 「고른 줄」 은 둘째(연인) 하나 — 코드도 연인을 고른 판과 잰다. */
   const bgs = r.comp.dress.rows.map((x) => x.bg);
@@ -328,14 +335,12 @@ test('F1 ★차례 — 질문 → 줄 묶음 → 링크 → 캡션 → 걸음 �
   assert.deepEqual(r.codeErrors, []);
 });
 
-/* ★예외(세고 적는다 — 실행 규칙 5) — 판과 다른 값 중 **이 회차가 못 맞추는 것**. 각 예외는 아래 F2x 가 그 꼴 그대로인지 따로 단언한다
-   (예외가 사라지거나 다른 꼴로 바뀌면 울린다).
-   1 caption.h — 판 캡션은 두 문장 사이에 `<br>` 이 있어 2 줄(41.6) · 코드는 i18n 한 줄(`v2steps.faceNote`)이라 폭이 정한다(1 줄 20.8).
-     줄 바꿈 자리는 **글자 구조**라 값이 아니다 — 글자 키를 고치면 「새 글자 0」 밖이다(보고 · 감독 몫). */
-const EXCEPTIONS = Object.freeze([{ part: 'caption', field: 'h' }]);
+/* ★예외 0 — 옛 예외(caption.h: 판 2 줄 ↔ 코드 1 줄 · F2x)는 **RC23-K 15f**(`v2steps.faceNote` → faceNote1 · faceNote2 · `<br>`)로 사라졌다.
+   캡션 높이도 다른 값과 똑같이 판과 같아야 한다(예외 목록은 비었고 빈 채로 둔다 — 다시 생기면 이유를 적고 넣어라). */
+const EXCEPTIONS = Object.freeze([]);
 const without = (o, field) => { const { [field]: _drop, ...rest } = o; return rest; };
 
-test('F2 ★값 — 질문 · 줄 · 라디오 점 · 링크 · 캡션 · 버튼 · 사이 = 컴프 7e ③ 을 렌더해 잰 값(예외 1 · 세어 적음)', OPTS, async (t) => {
+test('F2 ★값 — 질문 · 줄 · 라디오 점 · 링크 · 캡션(높이 포함) · 버튼 · 사이 = 컴프 7e ③ 을 렌더해 잰 값(예외 0)', OPTS, async (t) => {
   const [r] = await walk();
   assert.equal(r.code.error, null, `코드 고르는 자리를 못 쟀다: ${r.code.error}`);
   const c = r.comp.dress;
@@ -356,12 +361,28 @@ test('F2 ★값 — 질문 · 줄 · 라디오 점 · 링크 · 캡션 · 버튼
   t.diagnostic(`VALUES compared ${compared} · exceptions ${EXCEPTIONS.length} (${EXCEPTIONS.map((e) => `${e.part}.${e.field}`).join(', ')})`);
 });
 
-test('F2x 예외 1 caption.h 의 꼴 — 판 = 줄높이 × 2 · 코드 = 줄높이 × 1 (다른 꼴이면 예외가 아니라 결함)', OPTS, async () => {
+test('F2y ★15f 캡션 두 줄 — 판·코드 모두 2 줄(줄높이 × 2) · `<br>` 1 · 줄 = 키 둘 · 줄 사이 공백 0 · 예외 목록 0', OPTS, async () => {
+  assert.equal(EXCEPTIONS.length, 0, 'F2x 캡션 높이 예외가 되살아났다 — 15f 는 판과 같은 2 줄이다');
   const [r] = await walk();
   const line = parseFloat(r.comp.dress.caption.line);
   assert.equal(parseFloat(r.code.dress.caption.line), line);
   assert.ok(Math.abs(r.comp.dress.caption.h - 2 * line) < 0.6, `판 캡션이 2 줄이 아니다: ${r.comp.dress.caption.h}`);
-  assert.ok(Math.abs(r.code.dress.caption.h - line) < 0.6, `코드 캡션이 1 줄이 아니다: ${r.code.dress.caption.h}`);
+  assert.ok(Math.abs(r.code.dress.caption.h - 2 * line) < 0.6, `코드 캡션이 2 줄이 아니다: ${r.code.dress.caption.h}`);
+  assert.equal(r.code.captionLines.br, 1, '코드 캡션 `<br>` 수');
+  assert.equal(r.comp.captionLines.br, 1, '판 캡션 `<br>` 수');
+  assert.deepEqual(r.code.captionLines.lines, [KO.faceNote1, KO.faceNote2], '코드 캡션 줄 ≠ 키 둘');
+  assert.deepEqual(r.comp.captionLines.lines, [KO.faceNote1, KO.faceNote2], '판 캡션 줄 ≠ 키 둘(판이 바뀌었다)');
+  assert.equal(r.code.captionLines.raw, KO.faceNote1 + KO.faceNote2, '두 줄 사이에 공백이 끼었다');
+});
+
+test('F6 ★15f 글자 변경 0 — faceNote1 + 「 」 + faceNote2 = 옛 faceNote 바이트 동일(ko · vi) · 옛 키 0', () => {
+  const OLD_KO = '고른 관계에 따라 첫 질문이 달라져요. 오늘 하루는 그대로예요.';
+  const OLD_VI = '[VI-TODO] Câu hỏi đầu đổi theo quan hệ đã chọn. Cả ngày vẫn giữ nguyên.';
+  const VI = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')).v2steps;
+  assert.equal(`${KO.faceNote1} ${KO.faceNote2}`, OLD_KO);
+  assert.equal(`${VI.faceNote1} ${VI.faceNote2}`, OLD_VI);
+  assert.ok(KO.faceNote1.endsWith('달라져요.') && !KO.faceNote2.startsWith(' ') && !KO.faceNote1.endsWith(' '), '줄바꿈 자리 = 「달라져요.」 뒤');
+  assert.ok(!('faceNote' in KO) && !('faceNote' in VI), '옛 키 faceNote 가 남아 있다');
 });
 
 test('F3 ★손 — 줄 = 고르기만 · 걸음 시작 = 고른 면 · 안 고르고 시작 = 고르지 않는 길 · 링크 = 바로', OPTS, async () => {

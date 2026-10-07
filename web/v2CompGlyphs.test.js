@@ -87,7 +87,6 @@ const EXACT = Object.freeze({
   faceLover: '연인',
   faceWork: '일',
   faceQuestion: '오늘은 어떤 관계로 볼까요?',
-  faceNote: '고른 관계에 따라 첫 질문이 달라져요. 오늘 하루는 그대로예요.',
   faceStart: '걸음 시작',
   faceSkip: '고르지 않고 볼게요',
   /* ★faceFixed 「오늘 고정」은 **지웠다**(2026-09-28 · `0311 §3` 새 2 — 면 칩만 남긴다 · 컴프 7e 는 브리프 §4 로 맞춘다). */
@@ -131,6 +130,10 @@ test('G7-1 ★★글자 그대로 — i18n 값이 컴프 `7h` 셀과 **바이트
     if (!set.has(cell)) missing.push(`${key} → ${cell}`);
   }
   assert.deepEqual(missing, [], '★컴프 7h 에 없는 글자를 i18n 에 넣었다(지어낸 문구다)');
+  /* RC23-K 15f — 옛 키 `faceNote` 는 둘(faceNote1 · faceNote2)로 갈렸다: 「. 」 로 이으면 옛 값과 바이트 동일(새 글자 0). */
+  assert.equal(`${I18N.faceNote1} ${I18N.faceNote2}`, '고른 관계에 따라 첫 질문이 달라져요. 오늘 하루는 그대로예요.');
+  assert.ok(!('faceNote' in I18N), '옛 키 faceNote 가 남아 있다');
+  assert.ok(set.has(`${I18N.faceNote1} ${I18N.faceNote2}`),'★컴프 7h 에 faceNote 글자가 없다');
 });
 
 test('G7-2 ★자리표시는 **조립해서** 맞춘다(⛔약한 잣대라 수를 찍는다)', () => {

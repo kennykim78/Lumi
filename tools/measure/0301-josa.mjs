@@ -130,7 +130,7 @@ export function changed() {
   });
   const i18n = JSON.parse(readFileSync(I18N, 'utf8')).v2steps;
   for (const k of ['layerSignal', 'crystalFrame', 'crystalOuter', 'crystalInner', 'interpLabel',
-    'badgeYes', 'badgeNo', 'faceQuestion', 'faceNote', 'boardRoleCta', 'boardTitle', 'boardStart', 'layerDaeun']) {
+    'badgeYes', 'badgeNo', 'faceQuestion', 'faceNote1', 'faceNote2','boardRoleCta', 'boardTitle', 'boardStart', 'layerDaeun']) {
     if (!(k in i18n)) die(`i18n 에 없는 키 — v2steps.${k}`);
     rows.push({ where: `i18n v2steps.${k}`, text: i18n[k] });
   }

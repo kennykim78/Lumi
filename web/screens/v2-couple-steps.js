@@ -479,7 +479,11 @@ export function renderV2CoupleSteps(person, when) {
       skip.textContent = t('v2steps.faceSkip');
       skip.addEventListener('click', () => draw(null));     // ⛔안 고른 길 — 공용 질문으로 선다
       picker.appendChild(skip);
-      picker.appendChild(line('v2-steps__face-note', t('v2steps.faceNote')));
+      /* RC23-K 15f — 7e ③ 캡션 두 줄: 「달라져요.」 뒤에서 끊고(`<br>`) 두 줄 사이 공백 0. 키 둘(faceNote1 · faceNote2) · 글자 변경 0. */
+      const note = line('v2-steps__face-note', t('v2steps.faceNote1'));
+      note.appendChild(document.createElement('br'));
+      note.appendChild(document.createTextNode(t('v2steps.faceNote2')));
+      picker.appendChild(note);
       const start = document.createElement('button');
       start.type = 'button';
       start.className = 'v2-steps__face-start';
