@@ -10,11 +10,15 @@
  *   PD ★보드 — 이름 칸을 안 건드리고 제출 → 저장된 이름 그대로(칸이 다시 채워진다).
  *   PE ★다시 채운 칸을 사람이 비우고 제출 → 지워진다(삭제 기능은 산다) — 궁합 · 상대 보기 · 보드 셋.
  *        ⚠️「다시 채운 칸」이 전제다 — 다시 채워지지 않은 판은 이 시험이 그 전제에서 운다(빈 칸 제출은 원래 지웠다).
+ *   PF ★잡은 상대는 돌아오면 놓인다(qa 0336 A1 G1 · 변이 Q2「take 가 상대를 남긴다」가 24개 시험을 다 살아 넘었다) —
+ *        링크 → 상대 보기 → 「궁합 걸음으로」 → 궁합 → **주소 직접** 상대 보기 = 폼(저장된 「하늘」이 아니다) ·
+ *        링크 → 상대 보기 → 브라우저 뒤로 → 브라우저 앞으로 = 폼. 상대 보기가 폼 없이 열리는 건 **링크로 온 한 번뿐**이다.
  *
  * ★정규화·제외(실행 규칙 5): 정규화 0 · 제외 0. 요청 셈 = `page.on('request')` 전부(정적 파일 포함) — 왕복 창 안에서 0 이어야 한다
  *   (팩·모듈은 왕복 전에 이미 받았다 · 캐시된 모듈 재요청이 없다는 것까지 본다).
  * ⚠️★**이 자가 안 보는 것**: 다시 읽기(reload) 뒤 상대 보기(메모리 0 → 폼 · 의도) · 저장소 차단 · 붙여넣기·자동 완성(input 사건 없음) ·
- *   vi · 다크 · 360 뷰포트 · 옷(색·간격) · 보드 셋째 이상 칸.
+ *   vi · 다크 · 360 뷰포트 · 옷(색·간격) · 보드 셋째 이상 칸 · PF 는 「폼이 보인다/안 보인다」(높이>0)와 제목·한 줄만 본다 —
+ *   다른 곳(보드·설정 등)을 거쳐 오는 길(G7 · v2CoupleHold 잠금 쪽)은 안 본다.
  * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다. 서버는 listen(0) + error→reject.
  */
 import test from 'node:test';
@@ -184,6 +188,50 @@ async function coupleClear(browser, base) {
   } finally { await ctx.close(); }
 }
 
+/** PF — 돌아온 뒤 주소 직접 진입 / 브라우저 뒤로·앞으로. 상대 보기가 폼인지(높이>0)만 잰다. */
+async function curState(page) {
+  await page.waitForTimeout(300);
+  return page.evaluate(() => {
+    const root = document.querySelector('.v2-steps--curious');
+    if (!root) return { curious: false, hash: location.hash };
+    const vis = (el) => !!el && el.getBoundingClientRect().height > 0;
+    const sig = root.querySelector('.v2-step__signal0');
+    return { curious: true, formVisible: vis(root.querySelector('.v2-skeleton__target')), title: (root.querySelector('.v2-steps__title') || {}).textContent ?? null, signal: sig ? sig.textContent : null, hash: location.hash };
+  });
+}
+async function staleRun(browser, base) {
+  const out = {};
+  {
+    const { ctx, page, errors } = await open(browser, base, '#/v2/couple', SEED);
+    try {
+      await coupleStepOne(page, { name: NAME, hour: null });
+      await page.locator('[data-couple-step="attract"] .v2-couple__today-link').click();
+      out.viaLink = await curState(page);
+      await page.locator('.v2-curious__to-couple').click();
+      await page.locator('.v2-steps--couple').waitFor({ state: 'attached' });
+      await page.evaluate(() => { location.hash = '#/v2/curious'; });
+      await page.waitForTimeout(350);
+      out.afterCoupleDirect = await curState(page);
+      out.errorsA = errors;
+    } finally { await ctx.close(); }
+  }
+  {
+    const { ctx, page, errors } = await open(browser, base, '#/v2/couple', SEED);
+    try {
+      await coupleStepOne(page, { name: NAME, hour: null });
+      await page.locator('[data-couple-step="attract"] .v2-couple__today-link').click();
+      await curState(page);
+      await page.goBack();
+      await page.waitForTimeout(400);
+      out.backAt = await page.evaluate(() => ({ hash: location.hash, attract: !!document.querySelector('.v2-steps--couple [data-couple-step="attract"]') }));
+      await page.goForward();
+      out.afterForward = await curState(page);
+      out.errorsB = errors;
+    } finally { await ctx.close(); }
+  }
+  return out;
+}
+
 let walked = null;
 function walk() {
   walked ||= (async () => {
@@ -199,6 +247,7 @@ function walk() {
         board: await boardRun(browser, base, false),
         boardClear: await boardRun(browser, base, true),
         coupleClear: await coupleClear(browser, base),
+        stale: await staleRun(browser, base),
       };
     } finally {
       await browser.close();
@@ -260,4 +309,21 @@ test('PE ★다시 채운 칸을 사람이 비우고 제출 → 지워진다(궁
     assert.equal(o[k].refilled, NAME, `${k} ★전제 — 칸이 저장된 이름으로 다시 채워지지 않았다`);
     assert.equal(o[k].stored, null, `${k} ★사람이 비웠는데 이름이 남았다 — 삭제 기능이 죽었다`);
   }
+});
+
+test('PF ★잡은 상대는 돌아오면 놓인다 — 「궁합 걸음으로」 · 브라우저 뒤로 뒤 상대 보기 직접 진입은 폼', { skip: SKIP }, async (t) => {
+  const o = (await walk()).stale;
+  t.diagnostic(`RAW stale ${JSON.stringify(o)}`);
+  assert.deepEqual([...o.errorsA, ...o.errorsB], [], 'pageerror');
+  assert.equal(o.viaLink.formVisible, false, '대조군 — 링크로 온 상대 보기는 폼 없이 열린다(이 시험의 전제)');
+  assert.equal(o.viaLink.title, theirToday(NAME), '대조군 — 제목');
+  const form = theirToday(NAME);
+  assert.equal(o.afterCoupleDirect.hash, '#/v2/curious', '직접 진입 주소');
+  assert.equal(o.afterCoupleDirect.formVisible, true, `★「궁합 걸음으로」 뒤 직접 진입이 폼이 아니다 — 잡은 상대(${JSON.stringify(o.afterCoupleDirect.title)})가 남았다`);
+  assert.notEqual(o.afterCoupleDirect.title, form, '★옛 상대 이름이 제목에 남았다');
+  assert.equal(o.afterCoupleDirect.signal, null, '★옛 상대의 한 줄이 남았다');
+  assert.equal(o.backAt.attract, true, '브라우저 뒤로 = 걸음 ① 으로 돌아온다(전제)');
+  assert.equal(o.afterForward.formVisible, true, `★뒤로 뒤 앞으로가 폼이 아니다 — 잡은 상대(${JSON.stringify(o.afterForward.title)})가 남았다`);
+  assert.notEqual(o.afterForward.title, form, '★옛 상대 이름이 제목에 남았다(앞으로)');
+  assert.equal(o.afterForward.signal, null, '★옛 상대의 한 줄이 남았다(앞으로)');
 });
