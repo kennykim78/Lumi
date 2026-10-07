@@ -303,6 +303,17 @@ export const PROMISE_INSTRUMENTS = [
     instrument: 'api/share.php', measurable: true,
     note: '`api/share.php:82-91` switch 가 `create`·`get` 둘뿐(삭제 action 없음) · 클라 `web/app.js:7272` `clearAllLocal()` 은'
       + ' `share` 를 부르지 않는다(이 표식은 서버 쪽만 본다)' },
+  /* ── 궁합 상대의 부르는 이름·태어난 시(K-013 Q1 · 2026-10-07 · 1번 (7)) ──────────
+   * ⚠️안 본다: vi([VI-TODO]) · 「화면 표시에만」(부르는 이름이 계산에 안 들어간다)은 표식이 없다 — 이름은 시드에 안 들어가는
+   *   계약(불변 #3)이 따로 든다. 「계산에만」은 쓰는 자리 둘(`judgePair` · `judgeToday` · `web/partnerHour.js` 머리)까지. */
+  { id: 'partner-device-only', needle: '같은 상대를 다시 넣을 때 채워 주기 위해 이 기기에만 저장되며', claim: '상대 부르는 이름·시는 다시 채우기용으로 기기에만',
+    instrument: 'web/v2CoupleHourRefill.test.js', measurable: true, note: '다시 채우기(`partnerHourOf`·`callNameOf`) 실렌더' },
+  { id: 'partner-no-send', needle: '서버로 보내지 않습니다', claim: '상대 부르는 이름·시는 서버로 안 보낸다',
+    instrument: 'web/v2CoupleHour.test.js', measurable: true, note: "H0 모듈 네트워크 0 + 실렌더 `page.on('request')`" },
+  { id: 'partner-hour-use', needle: '태어난 시는 궁합과 그 상대의 오늘 보기 계산에만', claim: '상대 시는 궁합·상대의 오늘 계산에만',
+    instrument: 'web/v2PartnerDoor.test.js', measurable: true, note: 'PA 「상대의 오늘」 한 줄 = 걸음 ① 카드(시 넘김)' },
+  { id: 'partner-delete-together', needle: "두 값 모두 '내 데이터 삭제'로 함께 지워집니다", claim: '삭제가 상대 이름·시도 지운다',
+    instrument: 'web/deleteData.test.js', measurable: true, note: 'DD3 훅 목록(`clearPartnerHours`·`clearCallNames`)' },
   { id: 'delete-local', needle: "'내 데이터 삭제' 기능으로 이용자가 직접 삭제", claim: '기기 데이터는 직접 삭제할 수 있다',
     instrument: 'web/deleteData.test.js', measurable: true },
   { id: 'delete-server-now', needle: '서버에서도 즉시 삭제됩니다', claim: '저장한 사람은 서버에서도 즉시 삭제',
@@ -364,6 +375,10 @@ export const PROMISE_PROBES = Object.freeze({
   'share-purge-lazy': /if \(random_int\(1, 20\) === 1\) \{\s*q\('DELETE FROM lumi_shares WHERE expires_at < NOW\(\)'\);/,
   'share-no-birth': /INSERT INTO lumi_shares \(id, code, name_a, name_b, score, tier, expires_at\)/,
   'share-not-user-deleted': /switch \(\$action\) \{\s*case 'create':\s*share_create\(\);\s*break;\s*case 'get':\s*share_get\(\);\s*break;\s*default:/,
+  'partner-device-only': /partnerHourOf/,
+  'partner-no-send': /page\.on\('request'/,
+  'partner-hour-use': /hour/,
+  'partner-delete-together': /clearPartnerHours[\s\S]*clearCallNames|clearCallNames[\s\S]*clearPartnerHours/,
   'delete-local': /clearAllLocal/,
   'delete-server-now': /action=delete|ownerId/,
   'no-sale': /origin|출처|제3자/,
@@ -389,7 +404,8 @@ export function countPolicySentences(legal) {
 }
 
 /** 등재가 방침을 따라잡고 있는지의 기준선. ★방침이 늘면 이 수를 **같이** 올려야 한다. */
-export const PROMISE_SENTENCE_BASELINE = 23;
+export const PROMISE_SENTENCE_BASELINE = 24;
+// ★23 → 24(K-013 Q1 · 2026-10-07) — 1번 (7) 두 문장이 **+1**: 앞 문장이 (6) 끝 「…등).」 뒤에 붙어 한 덩어리(위 22→23 과 같은 까닭).
 // ★22 → 23(`0332 §3 A1` · 2026-10-01) — §4 에 공유 링크 두 문장이 들어왔는데 **+1** 로 센다:
 //   분할 정규식 `(?<=[다요]\.)` 이 「…있습니다).」의 `)` 뒤에서 안 자른다 → 두 문장이 한 덩어리.
 //   등재는 그 덩어리를 약속 **다섯**(`share-*`)으로 나눴다 — 기준선은 「문장 수」지 「약속 수」가 아니다.

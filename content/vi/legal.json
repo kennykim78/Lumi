@@ -1,13 +1,13 @@
 {
   "version": 3,
   "privacy": {
-    "updatedAt": "2026-10-01",
+    "updatedAt": "2026-10-07",
     "reviewNotice": "[VI-TODO] Bản thảo này cần được chuyên gia pháp lý rà soát trước khi áp dụng (LEGAL-REVIEW).",
     "intro": "[VI-TODO] Yeona (sau đây gọi là 'Dịch vụ') trân trọng quyền riêng tư của người dùng và tuân thủ các quy định pháp luật liên quan. Chính sách này giải thích Dịch vụ thu thập, sử dụng, lưu trữ và hủy thông tin nào và như thế nào. Dịch vụ được thiết kế để sử dụng ẩn danh mà không cần đăng nhập hay tài khoản.",
     "sections": [
       {
         "heading": "[VI-TODO] 1. Các mục thông tin cá nhân thu thập",
-        "body": "[VI-TODO] Dịch vụ chỉ thu thập thông tin tối thiểu trong phạm vi người dùng tự nhập. (1) Ngày sinh — dùng để tính vận mệnh, độ hợp và chemistry. (2) Biệt danh (tùy chọn) — chỉ để hiển thị, không nhập vẫn dùng được. (3) Thông tin người đã lưu — nếu người dùng chọn lưu, biệt danh và ngày sinh của người đó được lưu trên thiết bị và cũng có thể được sao lưu lên máy chủ dịch vụ theo mã định danh ẩn danh (thông tin bên thứ ba được thu thập tối thiểu và mặc định giữ riêng tư). (4) Dữ liệu tham gia phòng tiệc — ngày sinh, biệt danh nhập khi vào phòng. (5) Định danh thiết bị ẩn danh — một mã ẩn danh lưu trong bộ nhớ trình duyệt (localStorage). (6) Thống kê sử dụng ẩn danh — các chỉ số tổng hợp ẩn danh để cải thiện dịch vụ."
+        "body": "[VI-TODO] Dịch vụ chỉ thu thập thông tin tối thiểu trong phạm vi người dùng tự nhập. (1) Ngày sinh — dùng để tính vận mệnh, độ hợp và chemistry. (2) Biệt danh (tùy chọn) — chỉ để hiển thị, không nhập vẫn dùng được. (3) Thông tin người đã lưu — nếu người dùng chọn lưu, biệt danh và ngày sinh của người đó được lưu trên thiết bị và cũng có thể được sao lưu lên máy chủ dịch vụ theo mã định danh ẩn danh (thông tin bên thứ ba được thu thập tối thiểu và mặc định giữ riêng tư). (4) Dữ liệu tham gia phòng tiệc — ngày sinh, biệt danh nhập khi vào phòng. (5) Định danh thiết bị ẩn danh — một mã ẩn danh lưu trong bộ nhớ trình duyệt (localStorage). (6) Thống kê sử dụng ẩn danh — các chỉ số tổng hợp ẩn danh để cải thiện dịch vụ. [VI-TODO] (7) 궁합·보드에서 입력한 상대의 부르는 이름과 태어난 시(선택) — 같은 상대를 다시 넣을 때 채워 주기 위해 이 기기에만 저장되며(상대의 생년월일로 찾습니다) 서버로 보내지 않습니다. 태어난 시는 궁합과 그 상대의 오늘 보기 계산에만, 부르는 이름은 화면 표시에만 쓰이며, 두 값 모두 '내 데이터 삭제'로 함께 지워집니다."
       },
       {
         "heading": "[VI-TODO] 2. Phương thức thu thập",
