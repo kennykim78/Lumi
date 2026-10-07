@@ -257,3 +257,10 @@ B5 자체(`5f178a5`)는 **수락**한다(구조·잠금 verified · 잠금 약�
 ### 10-6. 지표
 
 에스컬레이션 1(트리거 A 성격 · 메인 재호출) · Kenny 새 물음 1(K-013 · 등재 예고 이행 · Q 둘 한 번에) · 결정 기록 1(K-012 · 추천과 다름) · 뒤집힘 0 · 내 초안 결함 1(0334 §4 「궁합 계산에만」 — A1 뒤 거짓 · 물기 전에 잡음) · 예상 먼저 적기 누락 1 · K2 판정 0(장이 정함) · 디자인 발주 0.
+
+### 10-7. K-013 체크 ⑤ 빨강 — **환경 귀속 수락 · 지금 묻는다** (10-07 · 재호출 · director)
+
+- 예상(원자료 전): RB2 가 gitignored 파일 하나를 「가리키는 파일 실재」로 세는 것이면 3af957c 내용과 무관한 환경 실패다. 실제: 맞음 — `tools/runbook-fresh.test.mjs:41-45` 는 절차서 본문의 `api/…` 경로를 `existsSync` 로만 본다 · worktree 실패 원자료 = `actual: [ 'api/config.local.php' ]` 하나(`_workspace/0336/k013/node-test-raw3.txt:2909`) · 메인 트리 같은 시험 5/5(`runbook-fresh-maintree.txt`) · 메인 트리 tools/docs/sql 은 3af957c 와 diff 0 → 시험과 시험이 읽는 추적 파일이 그 해시 바이트다. qa-gate 1 FAIL 도 같은 RB2(`check5-gates.txt:17`). 그 밖 fail 0.
+- 판정: ⑤ 「단독 fail 0」의 뜻은 **추적 내용에 귀속되는 실패 0** 이다. 충족. 다시 돌리지 않는다 — 비밀 설정을 junction 으로 붙여 초록을 만드는 것은 같은 사실(파일이 메인에 있다)을 한 번 더 재는 것뿐이고, 비밀을 다른 경로에 노출한다. R3 커밋 뒤 메인 트리 재측정은 다른 해시라 ⑥(잰 해시 그대로 push)과 어긋난다.
+- 남는 결함(비블로킹 · 다음 tool 줄 · Sonnet · Opus qa): RB2 는 clean checkout 에서 원리적으로 못 통과한다 — 절차서가 서버에만 있는 비밀 파일을 가리키는 것은 정상이다. gitignored 경로는 `.example` 짝(`api/config.local.example.php`) 실재로 대신 보거나 「서버 전용」 목록으로 세어 출력에 개수를 찍는다(CLAUDE.md 실행 규칙 5). 다음 clean-worktree 체크부터 이 예외를 적을 필요가 없어진다.
+- Q2 `{· 그 밖 체크 ④ 줄}` = **빈 칸**(문 밖 OPEN 줄은 ①~③ 이 전부 덮음 · `check4-door-table.txt:49-50` · 엔진 트레이스 바이트 동일 → 줄 더할 것 없음).
