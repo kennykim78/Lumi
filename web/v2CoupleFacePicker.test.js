@@ -380,7 +380,10 @@ test('F6 ★15f 글자 변경 0 — faceNote1 + 「 」 + faceNote2 = 옛 faceNo
   const OLD_VI = '[VI-TODO] Câu hỏi đầu đổi theo quan hệ đã chọn. Cả ngày vẫn giữ nguyên.';
   const VI = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')).v2steps;
   assert.equal(`${KO.faceNote1} ${KO.faceNote2}`, OLD_KO);
-  assert.equal(`${VI.faceNote1} ${VI.faceNote2}`, OLD_VI);
+  /* ★G3 — 두 줄 모두 [VI-TODO] 표지가 붙는다(번역 대기). 표지를 벗겨 합친 글자 = 옛 값(표지 벗김) 바이트 동일. */
+  const strip = (s) => s.replace(/\[VI-TODO\] ?/g, '');
+  assert.ok(VI.faceNote1.startsWith('[VI-TODO]') && VI.faceNote2.startsWith('[VI-TODO]'), 'vi 두 줄 모두 [VI-TODO] 표지');
+  assert.equal(`${strip(VI.faceNote1)} ${strip(VI.faceNote2)}`, strip(OLD_VI));
   assert.ok(KO.faceNote1.endsWith('달라져요.') && !KO.faceNote2.startsWith(' ') && !KO.faceNote1.endsWith(' '), '줄바꿈 자리 = 「달라져요.」 뒤');
   assert.ok(!('faceNote' in KO) && !('faceNote' in VI), '옛 키 faceNote 가 남아 있다');
 });
