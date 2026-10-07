@@ -7118,6 +7118,9 @@ function settingsBuildEditor(rowKey, moduleEl) {
     note.hidden = true;
     const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
     saveBtn.type = 'button';
+    // 국가별 최소연령은 편집기를 세울 때 미리 읽는다 → 저장 탭은 동기 그대로(준비 전 탭만 한 번 기다림).
+    let minAge = null;
+    const minAgeReady = getMinAge(getCountry()).then((n) => { minAge = n; });
     saveBtn.addEventListener('click', async () => {
       const { birth } = input.read();
       // 0334 B7 qa — 값이 눈에 보이게 들어 있는데 「넣어주세요」는 틀린 말이다.
@@ -7126,7 +7129,8 @@ function settingsBuildEditor(rowKey, moduleEl) {
       const typed = (input.el.querySelector('input[inputmode="numeric"]') || {}).value || '';
       if (!birth && !typed.trim()) { note.hidden = false; note.textContent = t('today.needBirth'); return; }
       // 0336 A5 — 온보딩과 같은 연령 상수(getMinAge: KR 13·VN 16)·같은 판정(selfBirthVerdict). 미달 문구 = feedback.birthTooYoung.
-      const verdict = birth ? selfBirthVerdict(birth, await getMinAge(getCountry())) : 'invalid';
+      if (minAge == null) await minAgeReady;
+      const verdict = birth ? selfBirthVerdict(birth, minAge) : 'invalid';
       if (verdict === 'tooYoung') { note.hidden = false; note.textContent = t('feedback.birthTooYoung'); return; }
       if (verdict !== 'ok') { note.hidden = false; note.textContent = t('birth.invalid'); return; }
       getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
