@@ -361,12 +361,18 @@ svg {
      원인: `.tap`(min-width 48 · 이 파일 뒤쪽) 이 칸 폭을 48 로 박고, `1fr`(= minmax(auto,1fr)) 는
      그 min-content 아래로 못 줄어 격자가 7×48+6×4 = 360px 로 섰다. 요일 머리(span)는 패널 폭으로 나뉘어 어긋났다.
    ⇒ 두 격자 다 `minmax(0, 1fr)` — 열 = (패널 안쪽 − 6×gap) / 7 · 머리와 칸이 같은 열을 쓴다(정렬).
-     칸 폭은 `min(44px, 100%)` — 열이 44 이상이면 44 하한(§7.5 A1), 모자라면 열 폭까지(높이는 .tap 48 그대로). */
+     (0336 R3: 칸 폭 = 열 폭 전부 · min-width 44 폐지 — 아래 15e 주석) */
+/* ★RC23-K 15e(0336 §9 R3) — 일 격자 §7.5 A1 예외: 열 폭 = 패널 안 폭 ÷ 7 · 가로 사이 0(열 폭 전부가 누르는 자리)
+   · 행 높이 48 로 보전 · 세로 사이 6 · 선택 칸 반경 10(10b 그대로). min-width 44 는 지웠다. */
 .birth-picker__weekdays,
 .birth-picker__grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--space-xs);
+  column-gap: 0;
+  row-gap: 6px; /* comp-literal 15e */
+}
+.birth-picker__weekdays {
+  row-gap: 0;
 }
 .birth-picker__weekday {
   text-align: center;
@@ -375,15 +381,16 @@ svg {
   color: var(--color-text-faint);
 }
 .birth-picker__spacer {
-  min-height: 44px;
+  min-height: 48px; /* comp-literal 15e */
 }
 .birth-picker__day,
 .birth-picker__day.tap {
-  min-width: min(44px, 100%);
+  min-width: 0; /* .tap 48 을 이긴다 — 칸 폭 = 열 폭(15e) */
   width: 100%;
 }
 .birth-picker__day {
-  min-height: 44px;
+  height: 48px; /* comp-literal 15e */
+  min-height: 48px; /* comp-literal 15e */
   padding: 0;
   border: 0;
   border-radius: var(--radius-sm);

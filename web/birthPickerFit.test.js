@@ -124,6 +124,7 @@ function walk() {
               return {
                 panel: { l: round(pr.left), r: round(pr.right), innerL: round(inner.l), innerR: round(inner.r), innerW: round(inner.r - inner.l) },
                 gap: parseFloat(gcs.columnGap) || 0,
+                rowGap: parseFloat(gcs.rowGap) || 0,
                 gridW: round(grid.getBoundingClientRect().width),
                 gridScrollW: grid.scrollWidth,
                 cells: cells.map((c) => ({ ...c, l: round(c.l), r: round(c.r), w: round(c.w), h: round(c.h) })),
@@ -202,14 +203,17 @@ test('F2 요일 머리 7개가 날짜 열 가운데에 맞는다(±1px)', { skip
   }
 });
 
-test('F3 날짜 칸 높이 ≥ 44 · 폭 = 열 폭(열이 44 이상이면 ≥ 44)', { skip: SKIP }, async () => {
+test('F3 ★RC23-K 15e 일 격자 — 칸 높이 48 · 폭 = 패널 안 폭 ÷ 7(±0.5) · 가로 사이 0 · 세로 사이 6', { skip: SKIP }, async () => {
   const rs = await walk();
   for (const r of rs) {
-    const col = (r.panel.innerW - 6 * r.gap) / 7;
+    assert.equal(r.gap, 0, `${label(r)} 가로 사이 ${r.gap}`);
+    assert.equal(r.rowGap, 6, `${label(r)} 세로 사이 ${r.rowGap}`);
+    const col = r.panel.innerW / 7;
     for (const c of r.cells.filter((x) => x.btn)) {
-      assert.ok(c.h >= 44, `${label(r)} ${c.day}일 높이 ${c.h}`);
-      assert.ok(c.w >= Math.min(44, col) - 0.5, `${label(r)} ${c.day}일 폭 ${c.w} (열 폭 ${col.toFixed(1)})`);
+      assert.ok(Math.abs(c.h - 48) <= 0.5, `${label(r)} ${c.day}일 높이 ${c.h} (48 이어야)`);
+      assert.ok(Math.abs(c.w - col) <= 0.5, `${label(r)} ${c.day}일 폭 ${c.w} (안 폭÷7 = ${col.toFixed(1)})`);
     }
+    assert.ok(r.gridScrollW <= r.gridW + 0.5, `${label(r)} 격자 넘침 scrollW ${r.gridScrollW} > ${r.gridW}`);
   }
 });
 
