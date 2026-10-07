@@ -58,7 +58,7 @@ test('DD2 ★접두 하나로 지운다 — 새 키가 생겨도 같이 지워�
  *   **본문**을 (app.js 의 import 를 따라) 찾아, 그 본문이 다시 대입·비우는 `_이름` 을 모은다. 도출 ⊆ 정리 여야 한다.
  *   ⇒ 나중에 누가 `_memory` 폴백을 새로 들이고 훅을 안 달면 **여기가 빨개진다**(뮤테이션으로 확인 · 0334 mem-clear).
  * ⚠️★**이 자가 안 보는 것**(상위 조항 — 좁힌 범위를 적는다):
- *   · `_memory` 로 시작하지 **않는** 이름의 폴백 — 아래 `NON_CONVENTION` 표에 **손으로** 적은 것만 본다(3개).
+ *   · `_memory` 로 시작하지 **않는** 이름의 폴백 — 아래 `NON_CONVENTION` 표에 **손으로** 적은 것만 본다(4개).
  *   · 함수 안(지역) 폴백 · 클로저 · 다른 접두의 캐시(`_cache`·`_packs` — 공개 콘텐츠/계산 memo · 저장소 폴백 아님).
  *   · 훅이 **실제로** 비우는지(실렌더) — 그건 `web/deleteMemoryFallback.test.js` 가 본다.
  */
@@ -86,10 +86,11 @@ function memoryFallbackInventory() {
   return found;
 }
 
-/** `_memory` 로 시작하지 않는 폴백(손으로 적은 표 · 3개). `hook` 이 null 이면 면제(사유 필수). */
+/** `_memory` 로 시작하지 않는 폴백(손으로 적은 표 · 4개). `hook` 이 null 이면 면제(사유 필수). */
 const NON_CONVENTION = [
   { id: 'web/app.js:_activeParty', hook: true, why: '방 핸들(sessionStorage 폴백 · 방 id·참여 코드) — clearActiveParty' },
   { id: 'web/v2CoupleHold.js:_held', hook: true, why: '궁합 면 상대 보기 왕복의 연 자리(DOM · 상대 칸 값 = 제3자 생일 · 메모리만) — dropCoupleScene(0334 B4)' },
+  { id: 'web/engineCache.js:_cache', hook: true, why: '엔진 결과 memo(지운 사람의 생일에서 나온 계산 결과 · 메모리만) — invalidateEngineCache(0336 §2-4)' },
   { id: 'web/flags.js:_overrides', hook: null, why: '시험 스위치(?test=) 캐시 — 사용자 데이터 아님 · 「이 판은 켜진 채로」가 계약' },
 ];
 /** 도출 집합 안의 면제(사유 필수 · 개수를 찍는다). */
@@ -132,6 +133,17 @@ function importMap() {
  *  같은 족의 `undefined`·`new Set()`·`[]`·`{}`·`''`·`false`·`0` 도 허용한다. ⛔식별자·호출·자기 대입(`_x = _x`)은 비움이 아니다. */
 const EMPTYING_RHS = /^(?:null|undefined|new\s+(?:Map|Set|WeakMap|WeakSet)\(\s*\)|\[\s*\]|\{\s*(?:\w+\s*:\s*(?:null|undefined|false|0|''|\[\s*\]|new\s+(?:Map|Set)\(\s*\))\s*,?\s*)*\}|''|""|false|0)$/;
 
+/** ★0336 A2 · 필드별 — 0 이 **유효한 값**인 필드(생시 0 = 자시 · 생일 · 이름 · 나이)는 `0`·`false`·`''` 을 비움으로 안 센다.
+ *  「지웠다」가 「자시로 바꿨다」로 통과하던 구멍(B5 qa ③ · 변이 `_memorySelfHour = 0`). 이런 이름은 `null`/`undefined`/빈 컨테이너만 비움이다. */
+const ZERO_VALID_FIELD = /hour|birth|name|gender|age|day|index/i;
+const SCALAR_EMPTY = /^(?:false|0|''|"")$/;
+export function isEmptying(varName, rhs) {
+  const r = String(rhs).trim();
+  if (!EMPTYING_RHS.test(r)) return false;
+  if (ZERO_VALID_FIELD.test(varName) && SCALAR_EMPTY.test(r)) return false;
+  return true;
+}
+
 /** clearAllLocal 이 **이른 반환 앞에서** 부르는 함수들이 비우는 `file:_이름` 집합. */
 function clearedByDelete() {
   const body = stripComments(clearBody(), 'clearAllLocal');
@@ -149,7 +161,7 @@ function clearedByDelete() {
     assert.ok(fb, `${fn} 의 정의를 ${target.file} 에서 못 찾았다(빈 본문은 무엇이든 통과시킨다)`);
     hooks.push(fn);
     for (const m of fb.matchAll(/\b(_\w+)\s*(?:=(?!=)([^;\n]*)|\.clear\s*\()/g)) {
-      if (m[2] !== undefined && !EMPTYING_RHS.test(m[2].trim())) continue;   // 자기 대입·다른 변수 대입은 비움이 아니다
+      if (m[2] !== undefined && !isEmptying(m[1], m[2])) continue;   // 자기 대입·다른 변수 대입은 비움이 아니다
       cleared.add(`${target.file}:${m[1]}`);
     }
   }
@@ -173,7 +185,7 @@ test('DD3 ★인메모리 폴백도 정리한다 — 도출한 전수 ⊆ 삭제
   }
   /* 이름 잠금(전 회차 7 + 이 회차 6) — 도출이 무너져도 최소한 이 부름들은 남아야 한다. */
   for (const fn of ['clearSelfMemory', 'clearReports', 'clearRitual', 'clearPartnerHours', 'clearCallNames', 'clearActions', 'clearPlans',
-    'clearPeople', 'clearHistory', 'clearPins', 'clearSettings', 'resetAnonId', 'clearActiveParty']) {
+    'clearPeople', 'clearHistory', 'clearPins', 'clearSettings', 'resetAnonId', 'clearActiveParty', 'invalidateEngineCache']) {
     assert.ok(hooks.includes(fn), `★${fn} 를 이른 반환 앞에서 안 부른다`);
   }
 });
@@ -196,4 +208,12 @@ test('DD5 ★내보내기는 **있다**(약속만 있고 없는 것이 아니다
   assert.ok(APP.includes('exportLocalData'), '내보내기 호출부가 없다');
   const ko = JSON.parse(readFileSync(pjoin(ROOT, 'i18n/ko.json'), 'utf8'));
   assert.ok(String(ko.settings && ko.settings.exportData || '').trim(), '내보내기 라벨이 없다');
+});
+
+test('DD3b ★필드별 비움 — 0 이 유효한 필드(생시 · 생일 · 이름)에서 0/false/빈문자는 비움이 아니다(0336 A2)', () => {
+  for (const name of ['_memorySelfHour', '_memorySelfBirth', '_memorySelfName', '_held_day'])
+    for (const rhs of ['0', 'false', "''"]) assert.equal(isEmptying(name, rhs), false, `${name} = ${rhs} 가 비움으로 통과한다`);
+  for (const name of ['_memorySelfHour', '_memorySelfName']) assert.equal(isEmptying(name, 'null'), true);
+  assert.equal(isEmptying('_resultOpen', 'false'), true, '대조군: 불리언 상태는 false 가 비움');
+  assert.equal(isEmptying('_memorySelfHour', '_memorySelfHour'), false, '자기 대입은 비움이 아니다');
 });

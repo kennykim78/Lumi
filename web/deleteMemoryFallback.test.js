@@ -312,3 +312,22 @@ test('M5 ★삭제(clearSettings) 뒤 연령 확인·매운맛 폴백이 비었�
     if (had) Object.defineProperty(globalThis, 'localStorage', had); else delete globalThis.localStorage;
   }
 });
+
+test('Q5 ★값 잠금 — 저장소 차단 + 생시 7 을 둔 뒤 삭제 → getSelfBirthHour() === null (0336 A2 · 0 은 자시라 유효값)', async () => {
+  const id = await import('./identity.js');
+  // 노드엔 localStorage 가 없어(또는 잠겨) safeStorage() === null → 메모리 폴백 경로다.
+  const saved = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new Error('blocked'); } });
+  try {
+    id.setSelfBirthHour(7);
+    assert.equal(id.getSelfBirthHour(), 7, '대조군: 차단 환경에서 폴백이 7 을 들고 있다');
+    id.clearSelfMemory();
+    assert.strictEqual(id.getSelfBirthHour(), null, '★삭제 뒤 생시가 null 이 아니다(0 = 자시로 바뀌면 안 된다)');
+    id.setSelfBirthHour(0);
+    assert.strictEqual(id.getSelfBirthHour(), 0, '대조군: 0(자시)은 유효 값');
+    id.clearSelfMemory();
+    assert.strictEqual(id.getSelfBirthHour(), null);
+  } finally {
+    if (saved) Object.defineProperty(globalThis, 'localStorage', saved); else delete globalThis.localStorage;
+  }
+});

@@ -94,7 +94,7 @@ import { mountTodayEntry } from './screens/today-entry.js';
 import { mountReportArchive } from './screens/report-archive.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, loadLeadPack, loadRitualPack, getPackVersion } from './contentClient.js';
-import { memo } from './engineCache.js';
+import { memo, invalidate as invalidateEngineCache } from './engineCache.js';
 import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, clearSelfMemory, getAnonId, resetAnonId } from './identity.js';
 import { computeNumerology, computeSuri, nameSchemeOf, personalDayNumber } from './numerology.js';
 import { pickActionMentCell } from './actionMent.js';
@@ -7324,6 +7324,8 @@ function clearAllLocal() {
   resetAnonId();
   clearActiveParty();
   dropCoupleScene();
+  // ★0336 §2-4 엔진 결과 memo — 지운 사람의 생일에서 나온 계산 결과가 메모리에 남지 않게(early return 앞).
+  invalidateEngineCache();
   let store = null;
   try {
     store = typeof localStorage !== 'undefined' ? localStorage : null;
