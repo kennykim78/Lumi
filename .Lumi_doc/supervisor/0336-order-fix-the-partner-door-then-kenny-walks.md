@@ -149,3 +149,52 @@ B5 자체(`5f178a5`)는 **수락**한다(구조·잠금 verified · 잠금 약�
 ## 8. 지표 (`README §10-f` · 받은 것 = 보고 0335 + 커밋 31 + 메인 전달 넷)
 
 에스컬레이션 0(트리거 B 정규) · Kenny 새 물음 **0**(K-012 문안 개정 1 · 묻는 시점 한 칸 뒤로) · 뒤집힘 1(작업 트랙 처분 「K-012 이 턴 끝」 → A1 뒤) · qa 면제 1(A1 · 조건 셋 공개) · 보고보다 넓힌 범위 1(보드 호출부) · 디자인 발주 1(RC23-K) · 내 발주 결함 0(이 회차에서 확인된 것) · 꼬리표 오분류 1(`8822890` `[live]` → `[tool]` 이 맞음 · 옛 커밋이라 안 고침).
+
+## 9. RC23-K r1 — **수락 · 닫음 · 반려 0 · K3 0** (10-07 09:52 · 트리거 D · director)
+
+> 예상(증거 전 · 스크래치 `rc23k-predictions.txt`): 수락 70% · 반려 사유 후보 = 표 섞임 · 15a 줄높이 24 출처 · `right:18` 이 셈값 승인인가 · 15e 48 의 근거 · 새 이름 셋은 내 판정(Kenny 아님).
+> 실제: 수락 = **맞음**. 줄높이 24 = `type.body` 와 같은 값(`.Lumi_doc/design.md:103` · `public/assets/tokens.css:84`) · `right:18` = 13e 시 칸 `padding:16px 18px` 의 오른쪽(판 4 곳) = 판 값으로 적혔다 · 48 = `design.md §7.5` A1 「design 지향 48」 원문. 넷 다 근거가 있다.
+
+### 9-1. 본 것(직접)
+
+- MCP `list_files`(depth −1): `incoming/RC23-K-values.dc.html` etag **`1791333898658752`** 25,729 B · 정본 `Lumi v2 구조.dc.html` `1790391051604458` 와 RC16-D~RC22-J 열두 파일 etag 는 `0334 §10-1` 과 같다(다른 파일 무변경). `_workspace/design/RC23-K/out/RC23-K-values.dc.html` 25,729 B · sha256 **`e65b75eb82b1d2896b313f48af6343dd66c11bba4bff63430dae5bb28e98b746`**(director 셸). ⚠️`capture.raw.json` `same:false` 는 serve URL 이 감싼 응답(46,098 B)과 비교한 결과다. `verify-remote` 구획·스타일 비교는 같음 · 목록 크기도 같음. 바이트 동일 확인은 반입 1 의 sha 대조로 한다.
+- 전문을 읽었다(149 줄 · 자리표시 0 · 새 글자 0 — 15a 틀 글자 「예) 나」「이름으로 검색」「1997년」은 4b·10b·4c 판 글자다). 캡처 `15a-input-430.png` · `15e-grid-360.png` 를 직접 봤다. 일 칸 39.4×48 · 넘침 0 · 위계와 브랜드 인상은 10b 그대로.
+- **15b 「normal」 사실 확인**: 로컬 정본 sha256 `e96c83cb7663…` 에서 7e 「고르지 않고 볼게요」·「걸음 시작」의 조상 사슬은 `section#turn-7 > div#7e > …` 다. 그 사슬에 인라인 `line-height` 0 · 스타일 블록 `line-height` 규칙 0 ⇒ 판에 그려진 값 = `normal` 이 맞다.
+- **15c 생성기 dry run**(director 셸 · 실 `withContinuations`/`build` + 가상 등재 `{board:'7i', from:'15c'}` · 파일 쓰기 0): 던짐 0 · 행 120 → **123**(구획 「반경」·「간격」·「글자 크기 · 굵기 · 행간」 = 7i 에 있는 이름) · 토큰 159 → **163** · 합성 대조 29 → **30**(새 1 = `text-two-card-arrow` — 판은 「합성」, 생성기는 두 속성이라 합성으로 안 봄 · 목록만 · 고치지 않는다).
+
+### 9-2. 브리프 §5 여섯 칸 — 전부 통과
+
+| # | 판정 | 근거 |
+|---|---|---|
+| 1 | 통과 | 파일 하나 · 다른 etag 무변경 · 자리표시 0 |
+| 2 | 통과 | 15c 한 표 = 「7i 새 행」 한 뜻(교정·그대로 행 0) · 구획 셋 정본 이름(dry run) · 15a 는 v1 `design.md §2.5` 표(생성기 밖) |
+| 3 | 통과 | 15a~15f 빈 칸 0 · 값을 바꾸는 행 = 15a 판 자리 6(10b·10c 연/월 15→16 · 7b·4c 검색 14→16) 사유·곳 수 있음 |
+| 4 | 통과 | 15f 글자 = 정본 7e `…달라져요.<br>오늘 하루는 그대로예요.` 바이트 같음 |
+| 5 | 통과 | 15a 430 · 15e 360 |
+| 6 | 통과 | 1 회째 수락 |
+
+### 9-3. 결정 처분 · 열린 점 여덟
+
+- **새 이름 셋 승인**: `radius-two-card` · `space-two-card` · `text-two-card-arrow`. 가족 접두(`radius-` · `space-` · `text-`)가 맞다. ⚠️`space-card-pair`(14b · 두 사람 나란한 카드 16/15)와 이름이 가깝지만 **다른 부품**이다(12a 든 틀/빈 틀). 「쓰는 자리」 칸이 둘을 가른다. 판을 다시 돌려 이름을 바꾸는 비용이 혼동 비용보다 크다 → 그대로 간다.
+- 열린 점: ① 48 수락 ② 10b 판이 넘친다 → 15e 가 10b 일 격자 기하를 대신한다(재임포트 대조 예외 1 줄) ③ 37.4×32 는 옛 측정이다 → R3 가 다시 잰다 ④ v1 생일 텍스트 칸(코드 16 ↔ v1 판 22~30)은 RC23-K 범위 밖이다. 16 이상이라 확대 결함도 아니다 → **v1 화면 정합 후보로 OPEN-1 에 한 줄**(지금 안 고친다) ⑤ A3 재분류 뒤 목록이 15b 의 일곱과 다르면 **다른 줄만** director 재호출 ⑥ 승인(위) ⑦ v1 라이브 456,850 ↔ 로컬 456,840(+10 B) — 이 회차 밖에서 누가 v1 을 고쳤다 → R0 ② ⑧ 반입 = 작업 트랙(아래).
+- ★**내 브리프 결함 1**: 15e 에 「§7.5 한 줄은 **감독이 옮긴다**」고 적었다. `design.md` 는 감독 소유 파일이 아니다(README §1-b · deny-guard editor-only). ⇒ **작업 트랙이 R2 에서 아래 글자 그대로 넣는다**(새 화면 글자가 아니라 SSOT 문서 줄이다).
+  > `design.md §7.5` A1 행 비고 뒤 한 줄: 「**예외(RC23-K 15e)** — 7 열 일 격자(생일 피커)는 폭 360~430 에서 44×7 을 낼 수 없다 → 열 폭 = 패널 안 폭 ÷ 7(가로 사이 0 · 열 폭 전부가 누르는 자리) · 행 높이 48 로 보전 · 세로 사이 6.」
+
+### 9-4. 반입·배선 순서 (작업 트랙 · 한 커밋 한 축 · 동시 둘 이하 · A1 이 잡은 파일은 A1 뒤)
+
+| # | 할 일 | 꼬리 | 모델 | 수락(관측 가능) | A1 과 |
+|---|---|---|---|---|---|
+| R0 | ① `comp-reimport --incoming` RC23-K 한 파일 → **sha256 `e65b75eb…b746` · 25,729 B · etag `1791333898658752`**. 다르면 멈추고 director 재호출 · `_listing.json` etag 기록. ② `tools/_comp-incoming.mjs` `INCOMING_KNOWN` += `RC23-K-values.dc.html`(`role:'boards'` · 판 `15a`~`15f` · `req:'RC23-K'` · `canon` = v2 정본 · 15a·15e 는 v1 대상이라고 주석). ③ v1 라이브 재임포트 → +10 B diff 원자료를 커밋 본문에 붙인다(화면 글자·배치가 바뀌었으면 멈춤 · director) | `[tool]` | Sonnet · Opus qa | sha 같음 · 판 전수 6 | 겹침 0 |
+| R1 | 생성기 — **울릴 것 먼저**: ⓐ `tokens-v2.css` 에 새 이름 셋 · 값 바이트(`18px` · `10px` · `20px`/`600`) ⓑ `radius-bar` 18 · `text-question-s` 20 행 그대로 → 등재 전 빨강을 본다. `CONTINUATIONS` += `{board:'7i', from:'15c', file:'RC23-K-values.dc.html'}`(주석 「0336 §9」). 실행 → 행 **123** · 토큰 **163** · 합성 대조 **30**(새 줄 = `text-two-card-arrow` 하나) · `tokens-v2.css` diff = 새 토큰 줄 넷 외 0(아니면 멈춤) · `qa ds bundle` · `ds-bundle` 재생성(손 편집 0). `comp-coverage-matrix` += `RC23-K:15a`~`15f`(값 판 · 화면 구현 축 밖이면 그렇게 적고 개수 출력). 재임포트 대조 예외 += 두 줄(「10b·10c 연/월 · 7b·4c 검색 글자 = 15a 16 이 대신」 · 「10b 일 격자 기하 = 15e 가 대신」). `design-requests` RC23-K 등재(반려 0 · 닫힘) | `[tool]` | Sonnet · Opus qa | 위 세 수 = dry run 과 같음 | 겹침 0 |
+| R2 | **15a** v1 입력 16 — `design.md §2.5` 새 행 `type.input` 16/24/400 + §7.5 예외 줄(9-3 글자 그대로) · `tokens.css` `--type-input-size/line/weight` · `base.css:298` `.input` → `--type-input-*` · 별명 시트 `input.birth-field` · `web/screens/people-list.js:150` 검색 인라인 14 → 토큰 · ⛔`--type-body-*` 값 0 변경 | `[live]` | Sonnet · **Opus** qa | iOS 전수 재실행(`_workspace/0334/ios-census` 같은 자 · 3 회 바이트 동일) **68 → 0** · v2 면 0 그대로 · 본문 15 grep 무변경 | 겹침 0(A1 파일 아님) |
+| R3 | **15e** 일 격자 — `base.css` `.birth-picker__day` `min-height:44px` → 48 · `.tap` `min-width:min(44px,100%)` 제거 · 가로 사이 0 · 세로 사이 6 · 선택 칸 반경 10 그대로 | `[live]` | Sonnet · Opus qa | 폭 360/430 실렌더: 칸 폭 = 패널 안 폭 ÷ 7(±0.5) · 높이 48 · 넘침 0 · 3 회 동일 | R2 뒤(같은 `base.css`) |
+| R4 | **15b + 15c 배선**(`v2-couple.css`) — ⓐ `right:18` · `padding-right:38` · `line-height:normal` ×3 = 리터럴 그대로 · 꼬리 `comp-literal RC23-K 15b (13e\|7e)` ⓑ `:264` `line-height:1` 과 세모 `margin-top:-3` **삭제**. 가운데 맞춤은 다른 수단으로 유지 ⓒ 18/10/20 빌림 → `var(--v2-radius-two-card)` · `var(--v2-space-two-card)` · `var(--v2-text-two-card-arrow-*)` · `comp-literals.txt` ④ 줄과 빌림 줄 삭제(전후 절대수) | `[live]` | Sonnet · **Opus** qa | 삭제 전후 실렌더: 세모 세로 중심 = 칸 중심 ±0.5 px · 화살표 상자 위치 전후 ±0.5 px · 계산값 = 판 값 · `v2CoupleCompLiterals.test` 「같은 값·다른 용도」 넷 → 0 | **A3 → A8 뒤**(같은 css) · A3 목록 ≠ 일곱이면 멈춤(9-3 ⑤) |
+| R5 | **15d** — `web/screens/v2-couple-steps.js:764` `REVEAL_DWELL_MS = 1200` **값은 이미 판과 같다** · 출처 주석 `RC23-K 15d` 와 잠금 시험(reduced-motion 에서도 1200 · ⓐ→ⓑ→ⓒ 차례) | `[live]` | Sonnet · Opus qa | 사본에서 값을 바꾸면 시험 빨강 | **A1 뒤**(같은 파일) |
+| R6 | **15f** — `v2steps.faceNote` 를 키 둘로(줄 1 「고른 관계에 따라 첫 질문이 달라져요.」 · 줄 2 「오늘 하루는 그대로예요.」 · ko 글자 바이트 = 지금 키를 「. 」 뒤에서 나눈 것 · vi 도 같은 자리에서 나눔 · `[VI-TODO]` 유지) · `:482` 두 줄 렌더(`<br>` 꼴이든 두 블록이든 줄 사이 공백 0) · 옛 키 삭제 | `[live]` | Sonnet · Opus qa | 430 실렌더 줄 2 · 새 글자 0(두 키 이어 붙이면 옛 값과 같음 — 시험) · i18n 패리티 · contract 0 blocking | **A1 뒤**(같은 파일) |
+
+★순서: R0 → R1 은 A1 과 나란히 가도 된다(파일 겹침 0 · 동시 둘 이하). R2 → R3 은 A1 과 나란히 가도 된다. R4 는 A3·A8 뒤다. R5 → R6 은 A1 이 닫힌 뒤 같은 파일에서 차례로 간다. **K-012 를 묻는 조건(§3 K)은 바꾸지 않는다** — R 줄은 K 의 전제가 아니다. 단 R3 은 걷기 길(생일 피커) 위에 있으므로 **K 를 묻기 전에 R3 이 들어갔으면** §3 K ⑤ 걷기 재실행이 그 HEAD 에서 돈다(따로 걷지 않는다).
+⛔금지는 §5 그대로다. `--type-body-*` · `text-question-s` · `radius-bar` 값 0 변경 · `engine/` 0 · push 0.
+
+### 9-5. 지표
+
+디자인 반려 0 · 수락 1 · K3 0 · Kenny 0 · 뒤집힘 0 · 내 브리프 결함 +1(§7.5 「감독이 옮긴다」 = 소유 밖) · 디자이너가 브리프보다 넓힌 것 1(15a 판 자리 6 의 값 변경을 곳 수와 함께 · 수락) · 예상 줄 먼저 적음 1.
