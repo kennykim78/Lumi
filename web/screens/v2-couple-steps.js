@@ -757,9 +757,10 @@ export function todayPair(signal0, labels) {
 export const REVEAL_ATTR = 'data-reveal';
 
 /**
- * ★ⓑ 진행 중이 머무는 시간(ms) — ⚠️**표에도 판에도 값이 없다**(13d 는 세 상태의 그림만 그렸다 · RULES 19 ④ 후보 · 0334 B2 보고).
- *   ⓑ 를 「짓는다」(0334 §2-6)가 이 자리를 요구해 가장 짧게 읽히는 값 하나로 두었다 — 디자인 RC 가 값을 주면 이 한 줄만 바뀐다.
- *   ★움직임이 아니라 **상태가 머무는 시간**이다 — reduced-motion 에서도 차례(ⓐ → ⓑ → ⓒ)는 같다(움직임은 원래 0).
+ * ★ⓑ 진행 중이 머무는 시간(ms) — 출처 **RC23-K 15d**(ⓑ「두 사람 운을 합치는 중이에요」 → ⓒ = 1200ms · reduced-motion 도 1200ms).
+ *   (13d 는 세 상태의 그림만 그렸고 시간이 없었다 — 15d 가 그 칸을 채웠다 · 판 값 = 이 값 · 값 바꾼 것 0.)
+ *   ★움직임이 아니라 **상태가 머무는 시간**이다 — reduced-motion 에서도 줄이지 않는다(차례 ⓐ → ⓑ → ⓒ 도 같다 · 움직임은 원래 0).
+ *   ⛔이 값을 `matchMedia('(prefers-reduced-motion…)')` 로 가르지 않는다 — 잠금: web/v2CoupleReveal.test.js V8.
  */
 export const REVEAL_DWELL_MS = 1200;
 

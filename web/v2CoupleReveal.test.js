@@ -17,6 +17,7 @@
  *   V5 ★reduced-motion — `prefers-reduced-motion: reduce` 에서도 차례 idle → busy → done · ⓒ 글자 동일 · 움직임 0.
  *   V6 ★다른 표본(onlyA · 끌림 걸음 없음 · 이해 = 셋째 걸음) — 같은 세 상태 · 질문 크기 ⓐ 26 ↔ ⓒ 20(걸음 번호와 무관) ·
  *      저장 꼴 = `tool:{revealed:true}` 하나(`rolled` 필드 없음 · 0334 B2 qa).
+ *   V8 ★15d 머묾 — ⓑ→ⓒ = 1200ms · reduced-motion 도 1200(정적 상수·분기 0 + 실렌더 실측 · RC23-K 15d).
  *   V7 원자료 3 회 동일(실행 규칙 5 · 상태 전부 고정: 시계 · anonId · 생일 · 표본).
  *
  * ★대조군 = **컴프를 직접 렌더해 잰 값** — ⛔값을 이 파일에 베끼지 않는다. 판은 `id="13d"` 아래 폭 430 틀 셋(차례 ⓐⓑⓒ) ·
@@ -25,7 +26,7 @@
  *   ⇒ 옷 비교의 테두리는 **색**까지만 본다(ⓐ compat-line ↔ ⓑ compat-line-active 는 색이 달라 갈린다).
  * ★정규화 1 — 그라데이션 계산값의 **0% · 100% 끝 멈춤**(`#FFF` ≡ `#FFF 0%`)만 지운다(토큰 표는 끝 멈춤을 적고 판은 생략한다 · 같은 그림).
  * ⚠️★**이 자가 안 보는 것**: ⓐⓑⓒ 화면 틀(흰 카드 틀 · 0334 §3 B5 — web/v2CoupleWhiteCard.test.js W1~W3 · ⓐ 틀 0 도 거기서) · 질문 → 구 세로 사이(판 틀 min-height 600 의 flex:1 가운데 맞춤이라
- *   판에서 잴 수 없다) · ⓑ 가 **몇 ms** 머무는가(값 출처 없음 — 보고) · 360 뷰포트 · vi · 다크 · 면 고른 길 · ⓒ 차례·배지 줄 옷
+ *   판에서 잴 수 없다) · (ⓑ 머묾 ms 는 V8 이 든다 — 15d) · 360 뷰포트 · vi · 다크 · 면 고른 길 · ⓒ 차례·배지 줄 옷
  *   (`v2CoupleRevealLayout.test.js` R0~R3 이 든다).
  * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다. 서버는 `listen(0)` + error→reject.
  */
@@ -201,10 +202,22 @@ async function touchAndRecord(page) {
   await page.evaluate(() => {
     const step = [...document.querySelectorAll('[data-couple-step="understand"]')].find((e) => !!e.offsetParent);
     window.__rv = [];
+    /* 15d 머묾 — 벽시계로 재지 않는다(부하에서 흔들린다). 눌린 순간부터 busy 관찰까지(같은 동기 턴)에 핸들러가 setTimeout 에 넘긴 지연값을 받아 적는다. */
+    window.__rvT = [];
+    let inClick = false;
+    const origSetTimeout = window.setTimeout;
+    window.setTimeout = function patched(fn, ms, ...rest) {
+      if (inClick) window.__rvT.push(ms);
+      return origSetTimeout.call(this, fn, ms, ...rest);
+    };
+    document.addEventListener('click', () => { inClick = true; }, true);   // 캡처 단계 = 핸들러보다 앞
     new MutationObserver(() => {
       const st = step.getAttribute('data-reveal');
       const last = window.__rv[window.__rv.length - 1];
-      if (!last || last.state !== st) window.__rv.push({ state: st, snap: window.__revealSnap({ mode: 'code' }) });
+      if (!last || last.state !== st) {
+        if (st === 'busy') inClick = false;                          // busy 관찰 = 핸들러 동기 구간 끝
+        window.__rv.push({ state: st, snap: window.__revealSnap({ mode: 'code' }) });
+      }
     }).observe(step, { attributes: true, attributeFilter: ['data-reveal'] });
   });
   /* ⚠️손이 없는(또는 안 보이는) 판(HEAD — 세 상태 이전 · ⓐ 를 건너뛴 판)은 던지지 않고 빈 차례를 돌려준다 — 그래야 단언이 「무엇이 없는가」로 운다. */
@@ -223,7 +236,7 @@ const storeOf = (page) => page.evaluate(() => Object.fromEntries(Object.keys(loc
 async function oneRun(browser, base) {
   const { fixedContextOptions, fixClock } = await import('../tools/harness-clock.mjs');
   const { fontsInPage } = await import('./v2FontProbe.js');
-  const run = { code: {} };
+  const run = { code: {}, dwell: {} };
 
   const cctx = await browser.newContext({ viewport: { width: 1600, height: 1200 } });
   const cpage = await cctx.newPage();
@@ -255,6 +268,7 @@ async function oneRun(browser, base) {
       r.idle = await page.evaluate(revealInPage, { mode: 'code' });
       r.storeBefore = await storeOf(page);
       r.seq = await touchAndRecord(page);
+      run.dwell[`${name}:${motion}`] = await page.evaluate(() => window.__rvT || []);   // ⛔raw 밖(시각은 회차마다 다르다)
       r.done = await page.evaluate(revealInPage, { mode: 'code' });
       r.storeAfter = await storeOf(page);
       /* 글꼴 탐침 — 진행 글자(busy 순간의 옷)와 버튼 글자(ⓐ). */
@@ -492,6 +506,29 @@ test('V6 ★onlyA(이해 = 셋째 걸음) — 같은 세 상태 · 질문 ⓐ = 
   assert.equal(v.idle.q.size, r.comp[0].q.size, 'onlyA ⓐ 질문 크기 ≠ 컴프 ⓐ');
   assert.equal(v.done.q.size, r.comp[2].q.size, 'onlyA ⓒ 질문 크기 ≠ 컴프 ⓒ');
   assert.notEqual(r.comp[0].q.size, r.comp[2].q.size, '대조군 — 컴프 ⓐ·ⓒ 질문 크기가 같다(이 단언이 공허)');
+});
+
+/* ★RC23-K 15d — ⓑ 머묾 = 1200ms · reduced-motion 도 1200ms. 정적(상수·분기 없음) + 실렌더(busy→done 실측 · 두 motion · 3 회). */
+const DWELL_SRC = readFileSync(join(ROOT, 'web/screens/v2-couple-steps.js'), 'utf8');
+const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/.*$/gm, '');
+
+test('V8 ★15d 머묾 1200ms — 정적(상수 1200 · reduced-motion 분기 0 · 출처 주석) + 실렌더(두 motion 모두 핸들러 setTimeout 지연 = 1200 · 벽시계 아님)', OPTS, async (t) => {
+  assert.match(DWELL_SRC, /^export const REVEAL_DWELL_MS = 1200;$/m, 'REVEAL_DWELL_MS ≠ 1200(15d 판 값)');
+  assert.ok(DWELL_SRC.includes('RC23-K 15d'), '출처 주석 「RC23-K 15d」 없음');
+  const code = stripComments(DWELL_SRC);
+  assert.equal((code.match(/REVEAL_DWELL_MS/g) || []).length, 2, '머묾 상수 사용처가 정의 + setTimeout 하나가 아니다');
+  assert.ok(/setTimeout\(applyRevealed, REVEAL_DWELL_MS\)/.test(code), 'setTimeout 이 상수 그대로가 아니다');
+  assert.ok(!/matchMedia|prefers-reduced-motion/.test(code), '이 파일 코드에 reduced-motion 분기가 있다 — 15d 는 reduced-motion 도 1200 이다');
+  const runs = await walk();
+  const seen = [];
+  for (const [i, run] of runs.entries()) {
+    for (const motion of ['no-preference', 'reduce']) {
+      const d = run.dwell[`base:${motion}`];          // 눌린 동기 턴에 핸들러가 setTimeout 에 넘긴 지연값들(결정적 · 벽시계 아님)
+      seen.push(`${motion}#${i + 1}=${JSON.stringify(d)}`);
+      assert.deepEqual(d, [1200], `회차 ${i + 1} ${motion} 눌린 턴의 setTimeout 지연 ${JSON.stringify(d)} ≠ [1200](15d · reduced-motion 도 1200)`);
+    }
+  }
+  t.diagnostic(`DWELL ${seen.join(' ')}`);
 });
 
 test('V7 ★원자료 3 회 동일(시계 · anonId · 생일 · 표본 고정)', OPTS, async () => {
