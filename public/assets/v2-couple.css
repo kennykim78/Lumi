@@ -121,7 +121,7 @@
    글자 크기: 라벨 = 이름 칸 라벨과 같은 13(`--v2-text-body-s-size` · v2-today.css 의 같은 빌림) · 고르기 = 표 `text-input`
    (16 · `13f` 「쓰는 자리」에 이 칸이 있다 · iPhone 확대 막이) · 「몰라요」 15/400 = 표 `text-input-choice`(RC22-J 14c ·
    앞 판의 `text-final` 크기 빌림을 걷었다 · 0334 §3 B5). 잠금 web/v2CoupleHour.test.js.
-   ⚠️RULES 19 ④(표에도 판에도 없는 값 · 멈춤 · 목록 _workspace/0334/comp-literals.txt): 시 칸 오른쪽 안쪽 38 · 세모 margin-top −3 —
+   ⚠️RULES 19 ④(표에도 판에도 없는 값 · 멈춤 · 목록 _workspace/0334/comp-literals.txt): 시 칸 오른쪽 안쪽 38 · 세모 margin-top −3 · 세모 right 18 · 화살표 line-height 1(뒤 둘 = 0336 A3 재분류 · R4 가 15b 값으로 바꾼다) —
      판 13e 는 세모를 칸 안 flex(오른쪽 18 · 사이 10)로 놓고 코드는 네이티브 select 위에 절대 위치로 놓아 생긴 셈값(18+10+10 · 6÷2). */
 .v2-steps--couple .v2-couple__hour { display: flex; flex-direction: column; gap: var(--v2-gap-9); }
 .v2-steps--couple .v2-couple__hour-label {
@@ -172,7 +172,7 @@
 .v2-steps--couple .v2-couple__hour-pick::after {
   content: '';
   position: absolute;
-  right: 18px; /* comp-literal 13e */
+  right: 18px;                                           /* ⚠️RULES 19 ④ 18 — 판 증거 없음(0336 §2-5 ⑤) · 멈춤 · RC23-K 15b */
   top: 50%;
   margin-top: -3px;                                      /* ⚠️RULES 19 ④ −3 — 위 머리 주석 · 멈춤 */
   width: 0;
@@ -261,7 +261,7 @@
   flex: none;
   font-size: 20px; /* comp-literal 12a */
   font-weight: var(--v2-weight-600);
-  line-height: 1;
+  line-height: 1;                                        /* ⚠️RULES 19 ④ 1 — 판 증거 없음(0336 §2-5 ⑤) · 멈춤 · RC23-K 15b */
   color: var(--v2-compat-muted);
 }
 /* ★{cardMeaning} 한 줄(`0328 §15-1 4` · 12a 실값 판 = 13 · 1.5 · ink-secondary · 가운데 · keep-all) — 공용 뜻 줄
