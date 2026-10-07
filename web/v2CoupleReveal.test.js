@@ -206,7 +206,18 @@ async function touchAndRecord(page) {
     window.__rvT = [];
     let inClick = false;
     const origSetTimeout = window.setTimeout;
+    /* ★G1(0336 R5/R6 qa) — 지연값만으론 「타이머는 1200 인데 done 은 마이크로태스크로 일찍」(M1·M1b)을 못 가른다. 그 타이머의 콜백을 감싸
+       **콜백이 불린 순간**의 상태(data-reveal)와 그때까지 관찰된 차례를 적는다 — 올바른 구현이면 콜백 진입 때 아직 busy(done 은 콜백이 세운다). */
+    window.__rvF = [];
     window.setTimeout = function patched(fn, ms, ...rest) {
+      if (inClick && typeof fn === 'function') {
+        window.__rvT.push(ms);
+        const wrapped = function dwellCb(...a) {
+          window.__rvF.push({ ms, attrAtEntry: step.getAttribute('data-reveal'), seenAtEntry: window.__rv.map((x) => x.state) });
+          return fn.apply(this, a);
+        };
+        return origSetTimeout.call(this, wrapped, ms, ...rest);
+      }
       if (inClick) window.__rvT.push(ms);
       return origSetTimeout.call(this, fn, ms, ...rest);
     };
@@ -236,7 +247,7 @@ const storeOf = (page) => page.evaluate(() => Object.fromEntries(Object.keys(loc
 async function oneRun(browser, base) {
   const { fixedContextOptions, fixClock } = await import('../tools/harness-clock.mjs');
   const { fontsInPage } = await import('./v2FontProbe.js');
-  const run = { code: {}, dwell: {} };
+  const run = { code: {}, dwell: {}, dwellFire: {} };
 
   const cctx = await browser.newContext({ viewport: { width: 1600, height: 1200 } });
   const cpage = await cctx.newPage();
@@ -269,6 +280,7 @@ async function oneRun(browser, base) {
       r.storeBefore = await storeOf(page);
       r.seq = await touchAndRecord(page);
       run.dwell[`${name}:${motion}`] = await page.evaluate(() => window.__rvT || []);   // ⛔raw 밖(시각은 회차마다 다르다)
+      run.dwellFire[`${name}:${motion}`] = await page.evaluate(() => window.__rvF || []);
       r.done = await page.evaluate(revealInPage, { mode: 'code' });
       r.storeAfter = await storeOf(page);
       /* 글꼴 탐침 — 진행 글자(busy 순간의 옷)와 버튼 글자(ⓐ). */
@@ -526,6 +538,14 @@ test('V8 ★15d 머묾 1200ms — 정적(상수 1200 · reduced-motion 분기 0 
       const d = run.dwell[`base:${motion}`];          // 눌린 동기 턴에 핸들러가 setTimeout 에 넘긴 지연값들(결정적 · 벽시계 아님)
       seen.push(`${motion}#${i + 1}=${JSON.stringify(d)}`);
       assert.deepEqual(d, [1200], `회차 ${i + 1} ${motion} 눌린 턴의 setTimeout 지연 ${JSON.stringify(d)} ≠ [1200](15d · reduced-motion 도 1200)`);
+      /* ★G1 — ⓑ 가 실제로 그 타이머 끝까지 선다: 1200 타이머 콜백이 불린 순간 아직 busy(done 아님 · 차례에 done 없음) → 콜백 뒤에야 done. 벽시계 아님. */
+      const f = run.dwellFire[`base:${motion}`];
+      assert.equal(f.length, 1, `회차 ${i + 1} ${motion} 머묾 타이머 콜백이 ${f.length} 번 불렸다(≠1)`);
+      assert.equal(f[0].ms, 1200, `회차 ${i + 1} ${motion} 콜백의 지연 ${f[0].ms} ≠ 1200`);
+      assert.equal(f[0].attrAtEntry, 'busy', `회차 ${i + 1} ${motion} 1200 타이머 콜백 진입 때 상태 ${f[0].attrAtEntry} ≠ busy(done 이 타이머보다 먼저 섰다 — 머묾 0)`);
+      assert.deepEqual(f[0].seenAtEntry, ['busy'], `회차 ${i + 1} ${motion} 콜백 진입 전 관찰된 차례 ${JSON.stringify(f[0].seenAtEntry)} ≠ ["busy"]`);
+      const seq = run.code[`base:${motion}`].seq.map((x) => x.state);
+      assert.deepEqual(seq, ['busy', 'done'], `회차 ${i + 1} ${motion} 차례 ${JSON.stringify(seq)}`);
     }
   }
   t.diagnostic(`DWELL ${seen.join(' ')}`);
