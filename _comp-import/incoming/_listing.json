@@ -84,6 +84,13 @@
       "etag": "1790919963421510",
       "sha256": "30b5c61a8a916fb2f80dc96e699831004b40a5a52643a8cf0cd3b88b24b39b13",
       "fetchedVia": "local-copy (0334 §10-3 1) — 바이트 = _workspace/design/RC22-J/r2/RC22-J-tokens.dc.html(디자이너 로컬 r2 사본) · 크기·etag·sha256 = `0334 §10-1` director MCP list_files(depth -1) + read_file 전문 교차 대조(director 셸 sha256sum · `0334 §10` 그대로) · 작업 트랙 재확인: 로컬 사본 sha256 동일(위와 바이트 일치)"
+    },
+    {
+      "path": "incoming/RC23-K-values.dc.html",
+      "size": 25729,
+      "etag": "1791333898658752",
+      "sha256": "e65b75eb82b1d2896b313f48af6343dd66c11bba4bff63430dae5bb28e98b746",
+      "fetchedVia": "local-copy (0336 §9-4 R0) — 바이트 = _workspace/design/RC23-K/out/RC23-K-values.dc.html(디자이너 로컬 사본 · director 셸 sha256 일치 · 작업 트랙 재확인 동일) · 크기·etag = MCP list_files(incoming) 실측(기대값과 일치 · 다른 incoming 12 파일 etag·크기 무변경) · MCP read_file 전문 열람(인라인 결과라 sha256 바이트 대조는 못 함)"
     }
   ]
 }

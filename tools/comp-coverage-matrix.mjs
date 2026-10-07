@@ -2102,6 +2102,16 @@ export const INCOMING_STATUS = Object.freeze({
   'RC22-J:14c': { status: '비화면', impl: 'tools/measure/0301-tokens-v2-gen.mjs', note: '7i 교정 표(`mode:\'replace\'`) — text-body-s 「쓰는 자리 · 요소」 칸에 입력 칸 라벨·궁합 걸음 이름 칸 라벨 용도 더함(값·CSS 값 바이트 그대로) · 잠금 = 생성기 시험 T16' },
   'RC22-J:14d': { status: '비화면', impl: 'tools/measure/0301-tokens-v2-gen.mjs', note: '주석뿐(표 아님) — 「7g 보드 이름 칸 15 = 13f 16 이 대신한다」 결정 기록 · 생성기 `CONTINUATIONS` 등재 0(재임포트 대조 예외 — 위 생성기 파일 끝 주석 참고) · 7g 자체는 고치지 않음' },
   'RC22-J:14e': { status: '비화면', impl: 'tools/measure/0301-tokens-v2-gen.mjs', note: '7j 이어 표(세 면 공통 · 새 역할) — control-h-min(44px · 누르는 자리 최소 높이) · text-input-choice(15px/400 · 입력 칸 옆 고르기 버튼 「몰라요」) 새 행 둘(14b·14c 결정을 옮겨 적음) · 잠금 = 생성기 시험 T17' },
+  /* ★★RC23-K(2026-10-07 · `0336 §9` · 반입 `§9-4` R0 · 반려 0). **값 판** 여섯(15a~15f) — 새 화면 0 · 새 글자 0.
+   *   15c 만 생성기가 읽는 표(`CONTINUATIONS` · R1 · 화면 구현 축 밖 = 비화면). 나머지 다섯은 **값을 코드에 배선하는 일**이
+   *   남았다(R2~R6 · `0336 §9-4`) → **미구현**(E버킷)으로 센다 — 화면이 없다는 이유로 비화면에 숨기지 않는다
+   *   (값이 코드에 안 들어갔으면 판 쪽 할 일이 남은 것). 착지하면 이 선언을 착지로 올린다. */
+  'RC23-K:15a': { status: '미구현', impl: '', note: 'v1 타입 표 이어 — type.input 16/24/400 · 입력 칸 .input 66 + input.birth-field 1 + 검색 인라인 14 1 = 68 곳 · R2(`§9-4`)' },
+  'RC23-K:15b': { status: '미구현', impl: '', note: '궁합 면 ④ 멈춘 값 처분표 — 판 값 5(right 18 · padding-right 38 · line-height normal ×3) · 코드가 지움 2(화살표 line-height 1 · 세모 margin-top −3) · R4(`§9-4` · A3·A8 뒤)' },
+  'RC23-K:15c': { status: '비화면', impl: 'tools/measure/0301-tokens-v2-gen.mjs', note: '7i 이어 표 — radius-two-card 18px · space-two-card 10px · text-two-card-arrow 20px/600 새 행 셋 · 생성기 `CONTINUATIONS`(R1) · 쓰는 자리 배선(빌림 풀기)은 R4' },
+  'RC23-K:15d': { status: '미구현', impl: '', note: '이해 걸음 ⓑ 머묾 1200ms(reduced-motion 도 1200) — 값은 코드 `REVEAL_DWELL_MS = 1200` 과 이미 같다 · 출처 주석 + 잠금 시험이 남음 · R5(`§9-4` · A1 뒤)' },
+  'RC23-K:15e': { status: '미구현', impl: '', note: '생일 피커 일 격자 §7.5 A1 예외 — 열 폭 = 안 폭 ÷ 7 · 가로 사이 0 · 행 높이 48 · 세로 사이 6 · R3(`§9-4`) · design.md §7.5 한 줄은 R2' },
+  'RC23-K:15f': { status: '미구현', impl: '', note: '7e ③ 캡션 두 줄(`v2steps.faceNote` 키 둘로 · 글자 변경 0) · R6(`§9-4` · A1 뒤)' },
 });
 
 /**

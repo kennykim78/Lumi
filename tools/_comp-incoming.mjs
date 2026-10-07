@@ -131,6 +131,13 @@ export const INCOMING_KNOWN = Object.freeze([
    *   r1 표 꼴 반려(구획 이름 정본 미게재·`control-h`/`text-input` 구획 오분류·한 표 뜻 혼재) → r2 수락(`0334 §10-2`). */
   Object.freeze({ file: 'RC22-J-tokens.dc.html', req: 'RC22-J', role: 'boards', canon: 'live-Lumi-v2.dc.html',
     boards: Object.freeze(['14a', '14b', '14c', '14d', '14e']) }),
+  /* ★RC23-K(2026-10-07 · director r1 수락 · 반려 0 · `0336 §9` · 반입 `§9-4` R0) — **값 판**(copy 파일 없음 · 새 화면 0 · 새 글자 0).
+   *   15a = v1 타입 표 이어(type.input 16/24/400) · 15b = 궁합 면 ④ 멈춘 값 처분표 · 15c = 7i 이어 표(radius-two-card 18 ·
+   *   space-two-card 10 · text-two-card-arrow 20/600) · 15d = 이해 머묾 시간(1200ms) · 15e = 생일 피커 일 격자 §7.5 예외 ·
+   *   15f = 7e ③ 캡션 줄바꿈 copy. ⚠️15a·15e 는 **v1 대상**(생성기가 읽는 표는 15c 하나뿐 — `canon` 은 v2 정본이라 적었다).
+   *   절대수 = director `0336 §9-1`(sha256 `e65b75eb…b746` · 25,729B · etag `1791333898658752`). */
+  Object.freeze({ file: 'RC23-K-values.dc.html', req: 'RC23-K', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['15a', '15b', '15c', '15d', '15e', '15f']) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);
