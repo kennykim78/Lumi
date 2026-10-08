@@ -26,6 +26,33 @@ export const NODE_TEST_PATTERNS = [
  *   여기서도 빼야 목록이 기본 탐색 ∖ ignored 와 같다(안 빼면 `.claude/` 셀프테스트가 새로 끼어든다). */
 const skipped = (p) => /(^|\/)(node_modules(\/|$)|\.)/.test(p);
 
+/**
+ * 인자를 「플래그」와 「위치 인자(파일·글롭)」로 가른다(`0338 §3 T3-b`).
+ * ★값을 받는 플래그의 **분리형 값**(`--test-name-pattern X`)을 위치 인자로 오독하면 「명시 목록이 왔다」로 보고
+ *   목록 합치기를 건너뛴다 → ignored 사본이 다시 돈다. 그래서 값 받는 플래그 표를 둔다.
+ * ⚠️표에 없는 값 받는 플래그의 분리형 값은 위치 인자로 읽힌다(= 합치지 않고 그대로 넘김 · 옛 동작). 그때를
+ *   조용히 두지 않도록 호출부가 「위치 인자 N개」를 찍는다. `=` 형(`--flag=v`)은 항상 안전하다.
+ * `--` 이후는 전부 위치 인자.
+ */
+export const VALUE_FLAGS = new Set([
+  '--test-name-pattern', '--test-skip-pattern', '--test-reporter', '--test-reporter-destination',
+  '--test-concurrency', '--test-timeout', '--test-shard', '--test-isolation', '--experimental-test-isolation',
+  '--test-coverage-include', '--test-coverage-exclude', '--test-coverage-branches', '--test-coverage-functions',
+  '--test-coverage-lines', '--import', '--require', '-r', '--env-file', '--stack-size', '--max-old-space-size',
+]);
+export function splitArgs(args) {
+  const flags = [], positional = [];
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === '--') { positional.push(...args.slice(i + 1)); break; }
+    if (a.startsWith('-') && a.length > 1) {
+      flags.push(a);
+      if (!a.includes('=') && VALUE_FLAGS.has(a) && i + 1 < args.length) flags.push(args[++i]);
+    } else positional.push(a);
+  }
+  return { flags, positional };
+}
+
 export function isDefaultTestFile(p) {
   const f = p.replace(/\\/g, '/');
   if (skipped(f)) return false;
