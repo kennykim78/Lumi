@@ -179,7 +179,7 @@
 .v2-steps--couple .v2-couple__hour-pick::after {
   content: '';
   position: absolute;
-  right: 18px;                                           /* ⚠️RULES 19 ④ 18 — 판 증거 없음(0336 §2-5 ⑤) · 멈춤 · RC23-K 15b */
+  right: 18px;                                           /* ⚠️RULES 19 ④ 18 — §2-5 ⑤ 지시로 ④ · 15b 는 판 값 판정 → R4 처분 */
   top: 50%;
   margin-top: -3px;                                      /* ⚠️RULES 19 ④ −3 — 위 머리 주석 · 멈춤 */
   width: 0;

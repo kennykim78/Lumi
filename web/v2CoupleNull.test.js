@@ -107,6 +107,35 @@ test('N3 ★글자 셋 = 판정서 글자 그대로 · vi 패리티 [VI-TODO]', 
   }
 });
 
+/**
+ * ★컴프 12b 가 안내 줄에 붙인 훅 이름 — 대조군은 **컴프 파일**이다(0336 qa-batch a4 · 3548ce6 후속).
+ *   12b 판 안에서 `precisionNote` 바로 앞 `data-role` 값 = 안내 줄(CaptionShape P2 가 같은 순서를 렌더로 잰다).
+ *   코드·CSS·시험이 한꺼번에 같은 이름으로 바뀌어도 컴프가 안 바뀌면 이 값과 어긋나 운다.
+ */
+const COMP_NULL_ROLE = (() => {
+  const html = readFileSync(join(ROOT, '_comp-import/incoming/RC20-H-couple.dc.html'), 'utf8');
+  const ids = [...html.matchAll(/id="(\d+[a-z][\w-]*)"/g)];
+  const k = ids.findIndex((m) => m[1] === '12b');
+  assert.ok(k >= 0, '★컴프에 12b 판이 없다 — 대조군이 비었다');
+  const slice = html.slice(ids[k].index, k + 1 < ids.length ? ids[k + 1].index : html.length);
+  const roles = [...slice.matchAll(/data-role="([^"]+)"/g)].map((m) => m[1]);
+  const at = roles.indexOf('precisionNote');
+  assert.ok(at > 0, '★컴프 12b 에 precisionNote 가 없다 — 대조군이 썩었다');
+  return roles[at - 1];
+})();
+
+test('N5 ★훅 이름 = 컴프 12b 이름 — 코드가 다는 data-role · CSS 선택자가 컴프와 같다', () => {
+  assert.ok(COMP_NULL_ROLE && COMP_NULL_ROLE !== 'precisionNote', '컴프 안내 줄 훅을 못 뽑았다');
+  const js = readFileSync(join(ROOT, 'web/screens/v2-couple-steps.js'), 'utf8');
+  const at = js.indexOf('const nullNote = coupleNullNote(paired);');
+  assert.ok(at > 0, '★화면 코드에 안내 줄 자리가 없다');
+  const m = /note\.setAttribute\('data-role', '([^']+)'\)/.exec(js.slice(at, at + 600));
+  assert.ok(m, '★안내 줄에 data-role 을 다는 줄을 못 찾았다');
+  assert.equal(m[1], COMP_NULL_ROLE, `코드 훅 「${m[1]}」 ≠ 컴프 12b 「${COMP_NULL_ROLE}」`);
+  const css = readFileSync(join(ROOT, 'public/assets/v2-couple.css'), 'utf8');
+  assert.ok(css.includes(`> [data-role="${COMP_NULL_ROLE}"]`), `v2-couple.css 가 컴프 훅 「${COMP_NULL_ROLE}」 선택자를 안 쓴다`);
+});
+
 /* ── N4 실렌더 ─────────────────────────────────────────────────────────── */
 let SKIP = false;
 try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌더 검사 불가'; }
@@ -160,9 +189,9 @@ async function walkSample(browser, base, s) {
     await page.locator('.v2-skeleton__go').click();
     await page.locator('[data-face="none"]').first().click({ timeout: 20000 });
     await page.waitForTimeout(300);
-    const first = await page.evaluate(() => {
+    const first = await page.evaluate((role) => {
       const root = document.querySelector('.v2-steps--couple');
-      const note = root.querySelector('[data-role="coupleNull"]');
+      const note = root.querySelector(`[data-role="${role}"]`);
       const nodes = [...root.querySelectorAll('[data-couple-step]')];
       return {
         note: note ? note.textContent : null,
@@ -172,7 +201,7 @@ async function walkSample(browser, base, s) {
         nums: nodes.map((e) => e.getAttribute('data-step')),
         visible: nodes.filter((e) => !!e.offsetParent).map((e) => e.getAttribute('data-couple-step')),
       };
-    });
+    }, COMP_NULL_ROLE);
     /* 「다음」으로 끝까지 — 본 걸음을 센다. */
     const seen = [...first.visible];
     for (let i = 0; i < 6; i += 1) {

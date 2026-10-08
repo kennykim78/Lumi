@@ -13,8 +13,9 @@
  *      값이 RC22-J 판 글자와 같다 · 「몰라요」가 `text-final` 빌림을 걷었다 · 화면 모듈(v2-couple-steps.js) 인라인 px 0.
  *   S6 ★뮤테이션(순수) — 토큰을 리터럴로 되돌린 사본 · 꼬리를 하나 지운 사본 · 꼬리를 단 ① 사본 · 판 값을 바꾼 사본이 **운다**.
  *
- * ★0336 A3: rem · em 도 16 기준 px 로 환산해 같은 표로 분류한다(qa Q2 `gap: 0.75rem` 생존의 폐쇄) ·
- *   **단위 없는 값 범위 밖**(line-height: 1 · 숫자만) — 출력 SCOPE 줄 + `unitlessOutOfScope` 셈 · ④ 목록 수 = CSS 표지 수(S1~S4 가 단언).
+ * ★0336 A3: rem · em 도 길이 리터럴로 분류한다(qa Q2 `gap: 0.75rem` 생존의 폐쇄) · S2 같은 값 판정은 rem 만 16 기준 px 환산 —
+ *   **em 은 요소 font-size 의존이라 환산·판정하지 않고 `emOutOfSameValue` 로 따로 센다** ·
+ *   **단위 없는 값 범위 밖**(line-height · opacity · z-index · flex 의 숫자만) — 출력 SCOPE 줄 + `unitlessOutOfScope` 셈 · ④ 목록 수 = CSS 표지 수(S1~S4 가 단언).
  * ⚠️★**이 자가 안 보는 것**: 길이 아닌 리터럴(색 rgba · 줄높이 normal · 그라데이션)은 **꼬리가 달린 것만** 센다(꼬리 없는 px 밖 값은 안 찾는다) ·
  *   판 증거는 **글자가 그 판 안에 있다**까지다(그 글자가 같은 요소의 값인지는 실렌더 잠금 몫 — v2CoupleWhiteCard · v2CoupleRoll 등) ·
  *   「같은 값 · 다른 용도」 판정은 표의 용도 칸을 사람이 읽은 결과다(자는 목록이 닫혀 있는지만 본다) · 다른 면 CSS · vi.
@@ -120,7 +121,7 @@ export const STOPPED = Object.freeze([
   { sel: '.v2-steps--couple .v2-couple__hour-select', decl: 'padding: 16px 38px 16px 18px', why: '오른쪽 38 = 판 13e 칸 오른쪽 안쪽 18 + 사이 10 + 세모 10 — 판은 세모를 칸 안 flex 로 놓고 코드는 네이티브 select 위 절대 위치' },
   { sel: '.v2-steps--couple .v2-couple__hour-pick::after', decl: 'margin-top: -3px', why: '−3 = 세모 높이 6 ÷ 2(세로 가운데 셈) — 판 13e 는 flex align-items 로 가운데' },
   /* 0336 §2-5 ⑤ · A3 재분류 — 판 증거 없음(R4 가 RC23-K 15b 값으로 바꾸고 지운다) */
-  { sel: '.v2-steps--couple .v2-couple__hour-pick::after', decl: 'right: 18px', why: '판 13e 는 세모를 칸 안 flex(오른쪽 안쪽 18)로 놓는다 — 코드는 절대 위치 right 라 같은 18 이어도 판 증거가 아니다(RC23-K 15b)' },
+  { sel: '.v2-steps--couple .v2-couple__hour-pick::after', decl: 'right: 18px', why: '§2-5 ⑤ 지시로 ④ · 15b 는 판 값 판정 → R4 처분 (판 13e 는 세모를 칸 안 flex 로 놓고 코드는 절대 위치 right)' },
   { sel: '.v2-step__pair-arrow', decl: 'line-height: 1', why: '판 12a 에 화살표 line-height 글자가 없다(15b 가 지움 · 가운데 맞춤은 다른 수단) — 단위 없는 값이라 px 자 밖이지만 표지는 선언 단위로 단다' },
 ]);
 
@@ -133,17 +134,20 @@ export function parseTokens(src) {
   return out;
 }
 
-/** ★0336 A3 — px 뿐 아니라 rem · em 도 길이 리터럴로 센다(기준 16 → px). 단위 없는 값(line-height: 1 · 숫자만)은 범위 밖. */
+/** ★0336 A3 — px 뿐 아니라 rem · em 도 길이 리터럴로 분류한다(S1·S3·S4). 같은 값 판정(S2)은 rem 만 16 기준 px 로 환산 — em 은 요소 font-size 의존이라 환산하지 않는다. 단위 없는 값은 범위 밖. */
 const PX = /(^|[\s(,])-?\d*\.?\d+(?:px|rem|em)\b/;
 const REM_BASE = 16;
-/** 값 안 rem·em 을 px 글자로 바꾼다(0.75rem → 12px). */
+/** 값 안 rem 을 px 글자로 바꾼다(0.75rem → 12px). ★em 은 안 바꾼다(요소 font-size 의존 — 16 이라 가정하면 조용히 틀린 판정). */
 export function toPx(value) {
-  return value.replace(/(-?\d*\.?\d+)(rem|em)\b/g, (_, n) => `${+(parseFloat(n) * REM_BASE).toFixed(4)}px`);
+  return value.replace(/(-?\d*\.?\d+)rem\b/g, (_, n) => `${+(parseFloat(n) * REM_BASE).toFixed(4)}px`);
 }
-/** 단위 없는 값 선언(범위 밖 · 세어 출력에 적는다): line-height 가 숫자만. */
-const isUnitless = (d) => d.prop === 'line-height' && /^-?\d*\.?\d+$/.test(d.value);
+/** em 단위가 든 값(같은 값 판정 밖 — 따로 센다). rem 의 「em」은 앞이 r 이라 숫자 바로 뒤 em 만 문다. */
+export const hasEm = (value) => /\d(em)\b/.test(value);
+/** 단위 없는 값 선언(범위 밖 · 세어 출력에 적는다): SCOPE 가 이름 붙인 속성(line-height · opacity · z-index · flex)이 숫자만. */
+const UNITLESS_PROPS = ['line-height', 'opacity', 'z-index', 'flex'];
+const isUnitless = (d) => UNITLESS_PROPS.includes(d.prop) && /^-?\d*\.?\d+(\s+-?\d*\.?\d+){0,2}$/.test(d.value);
 /** ★출력에 적는 범위 — 이 자가 안 보는 것. */
-export const SCOPE = '길이 단위 px·rem·em 만 분류한다(rem·em 은 16 기준 px 로 환산) — 단위 없는 값 범위 밖(line-height: 1 · 숫자만 · opacity · z-index · flex)';
+export const SCOPE = '길이 단위 px·rem·em 만 분류한다 · rem 은 16 기준 px 환산 · em 은 요소 font-size 의존이라 같은 값 판정 범위 밖(따로 센다) — 단위 없는 값 범위 밖(line-height: 1 · 숫자만 · opacity · z-index · flex)';
 
 /**
  * CSS → 선언 목록(줄 · 선택자 · 속성 · 값 · 글자 · 꼬리 판 id · ④ 표지) + 꼬리 목록.
@@ -214,13 +218,14 @@ const FAMILIES = [
 ];
 /** ★같은 가족 토큰 중 **같은 값**(4 값 펼침이 같거나 · 둘 다 한 값으로 같거나). */
 export function sameValueTokens(prop, value, tokens) {
+  if (hasEm(value)) return [];   // em 은 font-size 의존 — 같은 값이라 판정하지 않는다(S2 밖 · emOutOfSameValue 로 센다)
   const fam = FAMILIES.find(([p]) => p.test(prop));
   if (!fam) return [];
   const mine = expand4(toPx(value));
   const uniform = mine.every((x) => x === mine[0]) ? mine[0] : null;
   const out = [];
   for (const [name, t] of tokens) {
-    if (!fam[1].test(name)) continue;
+    if (!fam[1].test(name) || hasEm(t.value)) continue;
     const theirs = expand4(toPx(t.value));
     const tu = theirs.every((x) => x === theirs[0]) ? theirs[0] : null;
     if (mine.join(' ') === theirs.join(' ') || (uniform !== null && uniform === tu)) out.push(name);
@@ -292,7 +297,7 @@ export function judgeCss(css, tokens, { table = COMP_LITERALS, stopped = STOPPED
   }
   return {
     problems: p,
-    counts: { literalPx: lit.length, tails: tails.length, table: table.length, stopped: stopDecls.length, sameValueOtherUse: sameCount, firstClassLiteral: firstOne.length, absentEvidence: absent, loose: loose.length, stopMarkers, unitlessOutOfScope: decls.filter(isUnitless).length },
+    counts: { literalPx: lit.length, tails: tails.length, table: table.length, stopped: stopDecls.length, sameValueOtherUse: sameCount, firstClassLiteral: firstOne.length, absentEvidence: absent, loose: loose.length, stopMarkers, unitlessOutOfScope: decls.filter(isUnitless).length, emOutOfSameValue: decls.filter((d) => hasEm(d.value)).length },
     scope: SCOPE,
   };
 }
@@ -383,7 +388,16 @@ test('S6 ★뮤테이션(순수) — 되돌린 토큰 · 지운 꼬리 · 꼬리
   const badTable = COMP_LITERALS.map((e) => (e.sel === '.v2-step__pair-empty' && e.decls[0] === 'width: 118px' ? { ...e, ev: ['width:120px;height:166px'] } : e));
   assert.ok(judgeCss(CSS, TOKENS, { boards, table: badTable }).problems.some((x) => x.startsWith('S4 판 12a')), 'S4 증거 뮤테이션을 못 잡았다');
   /* 환산 단위 잠금 + 범위 문장. */
-  assert.equal(toPx('0.75rem 1.5em'), '12px 24px');
+  assert.equal(toPx('0.75rem 1.5em'), '12px 1.5em');   // em 은 환산 0
+  /* ★em 뮤테이션 — 16 가정이면 0.6em == 9.6px 로 같은 값이라 판정된다. font-size 가 16 이 아니면 틀린 판정이므로 판정 자체를 안 한다. */
+  const synth = new Map([['gap-9-6', { value: '9.6px', use: '' }], ['gap-em', { value: '0.6em', use: '' }]]);
+  assert.deepEqual(sameValueTokens('gap', '0.6em', synth), [], '0.6em 이 16 기준으로 조용히 판정됐다');
+  assert.deepEqual(sameValueTokens('gap', '9.6px', synth), ['gap-9-6'], '대조군(px)이 안 선다');
+  const emCss = swap('gap: var(--v2-gap-12);\n  box-sizing: border-box;\n  background: var(--v2-surface-card);', 'gap: 0.75em; /* comp-literal 13a */\n  box-sizing: border-box;\n  background: var(--v2-surface-card);');
+  const emR = judgeCss(emCss, TOKENS, { boards });
+  assert.ok(!emR.problems.some((x) => x.startsWith('S2 ①')), 'em 이 S2 같은 값으로 판정됐다');
+  assert.equal(emR.counts.emOutOfSameValue, pos.counts.emOutOfSameValue + 1, 'em 셈이 안 늘었다');
+  assert.match(pos.scope, /em 은 요소 font-size 의존이라 같은 값 판정 범위 밖\(따로 센다\)/);
   assert.deepEqual(sameValueTokens('gap', '0.75rem', TOKENS), ['gap-12']);
   assert.match(pos.scope, /단위 없는 값 범위 밖/);
   assert.ok(pos.counts.unitlessOutOfScope >= 1, '단위 없는 값 셈 0 — 범위 밖 항목을 안 센다');
