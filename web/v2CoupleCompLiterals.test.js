@@ -366,7 +366,7 @@ test('S1~S4 ★RULES 19 — 분류 안 된 px 0 · ① 리터럴 0 · 목록 = �
 });
 
 test('S3′ 목록 파일(_workspace) ② 행 수 = CSS 꼬리 수 · 행 = 목록', (t) => {
-  if (!existsSync(join(ROOT, LIST_REL))) { t.diagnostic(`${LIST_REL} 없음(작업 사본 밖 · gitignore) — 저장소 안 목록(COMP_LITERALS)만 잰다`); return; }
+  if (!existsSync(join(ROOT, LIST_REL))) { t.skip(`${LIST_REL} 없음(작업 사본 밖 · gitignore) — 목록 파일 ② 행 수 = CSS 꼬리 수는 안 쟀다(저장소 안 목록 COMP_LITERALS 는 S1~S4 가 잰다)`); return; }
   const rows = listRows(read(LIST_REL));
   const { tails } = scanCss(CSS);
   assert.equal(rows.length, tails.length, `목록 파일 ② ${rows.length} ≠ CSS 꼬리 ${tails.length}`);
