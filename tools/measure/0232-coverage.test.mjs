@@ -15,16 +15,18 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { dirname, join, normalize } from 'node:path';
+import { dirname, join, normalize, basename, resolve } from 'node:path';
 import { HARNESSES, harnessHealth, harnessRoutes, appRoutes, coverage } from '../render-coverage.mjs';
 import { stripComments } from '../strip-strings.mjs';
 import { runInWorktree } from '../_worktree-run.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const routes = () => appRoutes(readFileSync(join(ROOT, 'web/app.js'), 'utf8'));
+/** V4 의 사본 판 — V4b 가 그 판의 정리를 따로 본다. */
+let v4Run = null;
 
 test('V1 — ★하네스 건강을 **실제로** 잰다(파싱되나) · 지금은 전부 돈다', () => {
   const h = harnessHealth();
@@ -85,12 +87,41 @@ test('V4 — ★★**뮤테이션: 하네스를 죽이면 그 라우트를 안 �
     assert.ok(lost.length > 0, '★하네스를 죽였는데 안 도는 라우트가 안 늘었다 — 이 잠금이 공허하다');
     assert.deepEqual(lost, rs.filter((x) => !live.hit.has(x)), '죽인 것과 뺀 것이 같은 결과라야 한다');
   }, { tag: 'lumi-cov-mut' });
+  v4Run = r;
   // ① 뮤테이션 판정 — 정리와 무관하게 먼저 낸다.
   if (r.error) throw r.error;
   // ② 정리 판정 — 보고하되 ① 을 빨갛게 하지 않는다(단언이 아니라 출력).
   t.diagnostic(`cleanup.ok=${r.cleanup.ok} · ${r.cleanup.detail}`);
   if (!r.cleanup.ok) process.stderr.write(`⚠️ [0232-coverage V4] 정리 실패(뮤테이션 판정 아님): ${r.cleanup.detail}\n`);
   assert.equal(typeof r.cleanup.ok, 'boolean', '정리 판정이 나와야 한다(값은 진단으로 낸다)');
+});
+
+test('V4b — ★★**정리 판정: 사본 worktree 가 새지 않는다**(`.git/worktrees` 항목·사본 폴더가 남으면 빨강)', () => {
+  /* ★`0336 Kenny 결정 · A7/B4`(2026-10-08) — V4 는 정리 실패를 진단으로만 냈다(결정 8). 그러면 **새는 사본이 쌓여도
+   *   아무것도 안 운다**. ⇒ 정리를 **따로** 단언한다 — V4 의 뮤테이션 판정은 그대로 두고, 정리만 여기서 빨개진다.
+   * ★도구의 `cleanup.ok` 만 믿지 않고 **나무를 직접 본다**: 공통 git 폴더 `worktrees` 아래 각 항목의 `gitdir` 이 사본을 가리키나 ·
+   *   `git worktree list` 에 사본이 있나 · 사본 폴더가 디스크에 남았나.
+   * V4 가 돌았으면 그 판을 보고(같은 사본), 이름 걸러 V4 를 안 돌렸으면 빈 일로 사본을 하나 만들어 본다. */
+  const r = v4Run ?? runInWorktree(ROOT, () => {}, { tag: 'lumi-cov-clean' });
+  const fwd = (s) => s.split('\\').join('/');
+  const wt = fwd(r.cleanup.wt);
+  const name = basename(wt);
+  const common = normalize(resolve(ROOT, execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: ROOT, encoding: 'utf8' }).trim()));
+  const admins = join(common, 'worktrees');
+  const leakedAdmins = existsSync(admins)
+    ? readdirSync(admins).filter((d) => {
+      const g = join(admins, d, 'gitdir');
+      return d === name || (existsSync(g) && fwd(readFileSync(g, 'utf8')).includes(name));
+    })
+    : [];
+  const listed = fwd(execFileSync('git', ['worktree', 'list', '--porcelain'], { cwd: ROOT, encoding: 'utf8' })).split('\n').filter((l) => l.startsWith('worktree ') && l.includes(name));
+  const leaks = [
+    ...leakedAdmins.map((d) => `관리 폴더 ${join(admins, d)}`),
+    ...listed.map((l) => `git worktree list: ${l}`),
+    ...(existsSync(wt) ? [`사본 폴더 ${wt}`] : []),
+  ];
+  assert.deepEqual(leaks, [], `★사본 worktree 가 샜다 — ${r.cleanup.detail} — 치우기: git worktree prune`);
+  assert.equal(r.cleanup.ok, true, `도구의 정리 판정도 참이어야 한다: ${r.cleanup.detail}`);
 });
 
 test('V5 — ★잣대가 **너무 넓지 않다**(멀쩡한 자를 죽었다고 안 한다)', () => {
