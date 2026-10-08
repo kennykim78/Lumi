@@ -117,6 +117,9 @@ export const DENY_BASH = [
   { re: /(^|[;&|]\s*)git\s+add\s+(-A\b|--all\b|\.(\s|$))/, why: '`git add -A` 는 무엇이 들어갔는지 안 보인다 — 경로를 명시해라' },
   { re: /npm\s+run\s+deploy\b/, why: '배포는 SSH 로 실서버에 나간다 — **되돌릴 수 없다**' },
   { re: /tools[\\/]deploy\.sh/, why: '배포 스크립트 직접 실행 — 위와 같다' },
+  // 0338 §3 T6 — 이름으로 프로세스를 죽이면 남이 돌리는 node(시험 판)까지 죽는다. 자기가 띄운 PID 로만.
+  { re: /(^|[;&|(]\s*)(?:pkill|killall)\b/, why: '`pkill`/`killall` 은 이름으로 죽인다 — 남의 node 까지 죽는다. 자기가 띄운 PID 로만 멈춰라(0338 T6)' },
+  { re: /(^|[;&|(]\s*)taskkill\b[^;&|]*\bnode(?:\.exe)?\b/i, why: '`taskkill … node` 는 모든 node 를 죽인다. 자기가 띄운 PID 로만 멈춰라(0338 T6)' },
 ];
 
 /** ★`Bash` 우회의 **흔한 형태만** — 전수가 아니다(위 ⚠️②). */

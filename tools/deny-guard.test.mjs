@@ -57,6 +57,8 @@ const MUST_BLOCK = [
   ['히어독으로 .md 고치기', 'Bash', { command: "python - <<'PY'\nopen('.Lumi_doc/design-requests.md','w').write('x')\nPY" }],
   ['`--input-type=module` 로 .json 고치기', 'Bash', {
     command: 'node --input-type=module -e "fs.writeFileSync(\'package.json\', j)"' }],
+  // 0338 §3 T6 — 프로세스를 이름으로 죽이면 남의 node(시험 판)까지 죽는다. 자기가 띄운 PID 로만.
+  ['pkill 로 node 죽이기', 'Bash', { command: 'pkill -f "node --test"' }],
 ];
 
 /** ★통과해야 하는 것 — 다 막으면 그건 가드가 아니라 파업이다(좁히다 다 죽이지 않았다). */
@@ -91,6 +93,8 @@ const MUST_PASS = [
   ['순수 조회 `node -e`', 'Bash', { command: 'node -e "console.log(require(\'./package.json\').version)"' }],
   ['`.mjs` 를 읽기만 하는 히어독', 'Bash', { command: "python - <<'PY'\nprint(open('tools/citation-deps.mjs').read()[:80])\nPY" }],
   ['테스트 실행(경로에 .mjs 가 있다)', 'Bash', { command: 'node --test tools/citation-deps.test.mjs' }],
+  // 0338 §3 T6 — 무관 명령 통과(자기 PID 로 죽이기·pkill 을 인용만 한 메시지는 막지 않는다)
+  ['PID 로 자기 프로세스 멈추기', 'Bash', { command: 'kill 12345' }],
 ];
 
 test('G1 ★막아야 하는 것이 전부 막힌다 — 순수 판정', () => {
@@ -98,7 +102,7 @@ test('G1 ★막아야 하는 것이 전부 막힌다 — 순수 판정', () => {
   assert.deepEqual(missed, [], `안 막힌 금지: ${missed.join(', ')}`);
   // ★2026-08-20(지시 0062 조건 3) — **16 → 20**(히어독/`-e` 안의 저장소 파일 편집 4종 추가).
   //   감독 예상 「나」 지목이 「막는 목록 +2 이상」이었다 — 실측 **+4**.
-  assert.equal(MUST_BLOCK.length, 20, '금지 케이스 수가 바뀌면 사유와 함께 고쳐라');
+  assert.equal(MUST_BLOCK.length, 21,'금지 케이스 수가 바뀌면 사유와 함께 고쳐라');
 });
 
 test('G2 통과해야 하는 것이 통과한다 — 다 막으면 가드가 아니라 파업이다', () => {
