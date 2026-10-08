@@ -2068,8 +2068,9 @@ export const INCOMING_STATUS = Object.freeze({
   'RC19-G:11a': { status: '착지', impl: 'web/screens/v2-today-steps.js', note: '걸음 ① 요약 줄 = summaryText([stepOneInterp(…)]) · {q1} 뺌 · 두 줄 접힘(keep-all · 말줄임 0 · 라벨 윗줄) · ③전 걸음 2 요약 줄은 한 줄 말줄임 그대로 ↔ 잠금 `web/v2TodayStepOneSummary.test.js` M1(430px 값 == 풀이 · 넘침 0) · M2(360px 두 줄 · 넘침 0 · ③전 요약 한 줄) · 이행 380a672 · ⚠️판의 「실값 예(가장 긴 26자)」 글자는 `0317 §4-2` 로 43 이 바뀌어 낡았다(지금 가장 긴 것 28자 · 판은 디자인 소유 · 뼈대는 그대로)' },
   /* ★★RC20-H(2026-09-30 · `0328 §15-1 1` · 수락 `0328 §15` · 반려 1). 12a = 5b 이어 판(궁합 ②③ 카드 틀 · 「나」·{상대 이름} ·
    *   ② 상대 틀 ← · ③ 나 틀 → · 틀 안 {cardMeaning}) · 12b = 궁합 널 안내 캡션 + {precisionNote} 캡션. 코드는 아직
-   *   카드 = 자리 캡션 + 이름 한 낱말 + 역방향 알약 · 널 안내는 섰지만(d587ac3) 표지는 영구 훅 data-role="coupleNull"(3548ce6 · 옛 couple-null-note 표지 걷음) ⇒ 둘 다 **미구현**
-   *   (이행 = §15-1 3·4·5 · 막대·두 짝 라벨은 §5-B 2 몫이라 착지 판정에 같이 든다). */
+   *   카드 = 자리 캡션 + 이름 한 낱말 + 역방향 알약 · 널 안내는 섰지만(d587ac3) 표지는 옛 `data-comp-pending="couple-null-note"` 였다 ⇒ 둘 다 **미구현**
+   *   (이행 = §15-1 3·4·5 · 막대·두 짝 라벨은 §5-B 2 몫이라 착지 판정에 같이 든다).
+   *   ★2026-10-07 `3548ce6`(0336 §3 A6 이월 · 옛 줄에서 떼어 옮김) — 이 표지는 영구 훅 `data-role="coupleNull"` 로 바뀌었고 옛 `couple-null-note` 표지는 걷혔다(위 09-30 판단은 그 전 상태). */
   /* ★2026-10-06 `0334 §3` A2 — 12a·12b **미구현 → 착지**(코드는 이미 서 있었다 · 표가 안 따라왔다 · qa 지적). 12a = b1852ae(카드 두 틀 ·
    *   ② 상대 틀 ← · ③ 나 틀 →) + 194d69d({cardMeaning} 틀 안 뜻 줄) ↔ 잠금 `web/v2CoupleCardFrame.test.js` F0~F4·M1~M5 ·
    *   12b = 4b189fd·b83e783(안내 줄 + {precisionNote} 같은 캡션 · 알약 0 · 컴프 실측색) ↔ `web/v2CoupleCaptionShape.test.js` P0~P4 ·
@@ -2107,8 +2108,8 @@ export const INCOMING_STATUS = Object.freeze({
    *   남았다(R2~R6 · `0336 §9-4`) → **미구현**(E버킷)으로 센다 — 화면이 없다는 이유로 비화면에 숨기지 않는다
    *   (값이 코드에 안 들어갔으면 판 쪽 할 일이 남은 것). 착지하면 이 선언을 착지로 올린다. */
   'RC23-K:15a': { status: '미구현', impl: '', note: 'v1 타입 표 이어 — type.input 16/24/400 · 입력 칸 .input 66 + input.birth-field 1 + 검색 인라인 14 1 = 68 곳 · R2(`§9-4`)' },
-  'RC23-K:15b': { status: '미구현', impl: '', note: '궁합 면 ④ 멈춘 값 처분표 — 판 값 5(right 18 · padding-right 38 · line-height normal ×3) · 코드가 지움 2(화살표 line-height 1 · 세모 margin-top −3) · R4(`§9-4` · A3·A8 뒤)' },
-  'RC23-K:15c': { status: '비화면', impl: 'tools/measure/0301-tokens-v2-gen.mjs', note: '7i 이어 표 — radius-two-card 18px · space-two-card 10px · text-two-card-arrow 20px/600 새 행 셋 · 생성기 `CONTINUATIONS`(R1) · 쓰는 자리 배선(빌림 풀기)은 R4' },
+  'RC23-K:15b': { status: '착지', impl: 'public/assets/v2-couple.css', note: '궁합 면 ④ 멈춘 값 처분표 — 판 값 5(right 18 · padding-right 38 · line-height normal ×3 = 리터럴 + 꼬리 comp-literal RC23-K 15b) · 코드가 지움 2(화살표 line-height 1 · 세모 margin-top −3 → translateY(-50%)) ↔ 잠금 `web/v2CoupleCompLiterals.test.js` S7(④ 0 · 15b 꼬리 5) · `web/v2CoupleRc23kValues.test.js` V1~V4(실렌더 세모·화살표 자리 전후 같음 · 계산값 = 판 글자) · R4(`§9-4`)' },
+  'RC23-K:15c': { status: '착지', impl: 'public/assets/v2-couple.css', note: '7i 이어 표 — radius-two-card 18px · space-two-card 10px · text-two-card-arrow 20px/600 새 행 셋 · 생성기 `CONTINUATIONS`(R1 · tools/measure/0301-tokens-v2-gen.mjs) · 쓰는 자리 배선(두 틀 반경 · 든 틀 안쪽 · 화살표 = var(--v2-…two-card…) · 빌림 넷 풀림) ↔ 잠금 `web/v2CoupleCompLiterals.test.js` S7 · `web/v2CoupleRc23kValues.test.js` V4 · R4(`§9-4`)' },
   'RC23-K:15d': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '이해 걸음 ⓑ 머묾 1200ms(reduced-motion 도 1200) — `REVEAL_DWELL_MS = 1200` 출처 주석 `RC23-K 15d` ↔ 잠금 `web/v2CoupleReveal.test.js` V8(정적 상수·분기 0 + 실렌더 두 motion: 눌린 턴 setTimeout 지연=1200 · 그 콜백 진입 시 아직 busy(차례에 done 없음) → 콜백 뒤 done · 벽시계·가상시계 미사용 · 1200ms 실경과 시간은 재지 않음) · R5(`§9-4`)' },
   'RC23-K:15e': { status: '미구현', impl: '', note: '생일 피커 일 격자 §7.5 A1 예외 — 열 폭 = 안 폭 ÷ 7 · 가로 사이 0 · 행 높이 48 · 세로 사이 6 · R3(`§9-4`) · design.md §7.5 한 줄은 R2' },
   'RC23-K:15f': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '7e ③ 캡션 두 줄 — `v2steps.faceNote` → faceNote1·faceNote2(「달라져요.」 뒤 `<br>` · 사이 공백 0 · 글자 변경 0) ↔ 잠금 `web/v2CoupleFacePicker.test.js` F2(예외 0)·F2y·F6 · R6(`§9-4`)' },

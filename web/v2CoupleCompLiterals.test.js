@@ -12,6 +12,12 @@
  *   S5 ★표 값 넷을 읽는다 — `space-card-s` · `space-card-pair` · `control-h-min` · `text-input-choice` 가 CSS 에서 읽히고,
  *      값이 RC22-J 판 글자와 같다 · 「몰라요」가 `text-final` 빌림을 걷었다 · 화면 모듈(v2-couple-steps.js) 인라인 px 0.
  *   S6 ★뮤테이션(순수) — 토큰을 리터럴로 되돌린 사본 · 꼬리를 하나 지운 사본 · 꼬리를 단 ① 사본 · 판 값을 바꾼 사본이 **운다**.
+ *   S7 ★RC23-K 15b · 15c(0336 §9-4 R4) — ④ 0 · 15b 판 값 다섯 = 꼬리 · 15c 토큰 넷을 읽는다 · 뮤테이션(토큰→리터럴 · 15b 값 ±1)이 운다.
+ *
+ * ★0336 §9-4 R4(RC23-K 15b · 15c): ④ 멈춤 4 → **0** — 15b 가 일곱을 처분했다. 판 값 다섯(세모 right 18 · 시 칸 오른쪽 안쪽 38 ·
+ *   줄높이 normal 셋)은 리터럴 그대로 꼬리 `comp-literal RC23-K 15b (13e|7e)`(판 id = 15b · 괄호 = 그 값이 그려진 판) ·
+ *   「판에 넣지 않음」 둘(화살표 line-height 1 · 세모 margin-top −3)은 지웠다(자리 잠금 = web/v2CoupleRc23kValues.test.js V1·V2).
+ *   15c 새 행 셋으로 「같은 값 · 다른 용도」 빌림 넷(반경 18 ×2 · 안쪽 10 · 화살표 20)이 토큰이 됐다(5 → 1 · 남은 하나 = 14b 판 고유 주사위 10).
  *
  * ★0336 A3: rem · em 도 길이 리터럴로 분류한다(qa Q2 `gap: 0.75rem` 생존의 폐쇄) · S2 같은 값 판정은 rem 만 16 기준 px 환산 —
  *   **em 은 요소 font-size 의존이라 환산·판정하지 않고 `emOutOfSameValue` 로 따로 센다** ·
@@ -37,6 +43,7 @@ export const BOARD_FILE = Object.freeze({
   '12a': 'incoming/RC20-H-couple.dc.html',
   '13a': 'incoming/RC21-I-couple.dc.html', '13b': 'incoming/RC21-I-couple.dc.html', '13c': 'incoming/RC21-I-couple.dc.html',
   '13d': 'incoming/RC21-I-couple.dc.html', '13e': 'incoming/RC21-I-couple.dc.html',
+  '15b': 'incoming/RC23-K-values.dc.html',
 });
 
 /**
@@ -56,33 +63,27 @@ export const COMP_LITERALS = Object.freeze([
   { sel: '.v2-steps__face-dot', decls: ['height: 20px'], board: '7e', ev: ['width:20px;height:20px'], what: '라디오 점 높이' },
   { sel: '.v2-steps__face-dot', decls: ['border: 1.5px solid var(--v2-ink-faint)'], board: '7e', ev: ['border:1.5px solid {ink-faint}'], what: '점 테두리' },
   { sel: '.v2-steps__face[aria-checked="true"] .v2-steps__face-dot', decls: ['border: 6px solid var(--v2-compat-accent)'], board: '7e', ev: ['border:6px solid {compat-accent}'], what: '고른 점' },
-  { sel: '.v2-steps__face-name', decls: ['line-height: normal'], board: '7e', absent: 'line-height', what: '줄 이름 줄높이' },
-  { sel: '.v2-steps__face-skip', decls: ['line-height: normal'], board: '7e', absent: 'line-height', what: '링크 줄높이' },
-  { sel: '.v2-steps__face-start', decls: ['line-height: normal'], board: '7e', absent: 'line-height', what: '걸음 시작 줄높이' },
+  { sel: '.v2-steps__face-name', decls: ['line-height: normal'], board: '15b', ev: ['<div class="pk">line-height: normal</div><div class="wh">v2-couple.css:68 .v2-steps__face-name</div><div class="wh">판 값 7e'], what: '줄 이름 줄높이(15b 판 값 · 7e 판이 줄높이를 안 적음 = normal)' },
+  { sel: '.v2-steps__face-skip', decls: ['line-height: normal'], board: '15b', ev: ['<div class="pk">line-height: normal</div><div class="wh">v2-couple.css:78 .v2-steps__face-skip</div><div class="wh">판 값 7e'], what: '링크 줄높이(15b 판 값 · 7e 판이 줄높이를 안 적음 = normal)' },
+  { sel: '.v2-steps__face-start', decls: ['line-height: normal'], board: '15b', ev: ['<div class="pk">line-height: normal</div><div class="wh">v2-couple.css:98 .v2-steps__face-start</div><div class="wh">판 값 7e'], what: '걸음 시작 줄높이(15b 판 값 · 7e 판이 줄높이를 안 적음 = normal)' },
   /* 13e 상대 태어난 시 칸(0332 §9-1 D5) */
   { sel: '.v2-steps--couple .v2-couple__hour-unknown', decls: ['padding: 0 16px'], board: '13e', ev: ['padding:0 16px;border-radius:18px;font-size:15px'], what: '「몰라요」 안쪽' },
   { sel: '.v2-steps--couple .v2-couple__hour-unknown', decls: ['border: 1px solid var(--v2-line-subtle)'], board: '13e', ev: ['border:1px solid {line-subtle};">'], what: '「몰라요」 테두리' },
   { sel: '.v2-steps--couple .v2-couple__hour[data-hour-state="unknown"] .v2-couple__hour-unknown', decls: ['border: 1.5px solid var(--v2-compat-accent)'], board: '13e', ev: ['font-weight:600;border:1.5px solid {compat-accent};">'], what: '고른 「몰라요」 테두리' },
+  { sel: '.v2-steps--couple .v2-couple__hour-select', decls: ['padding: 16px 38px 16px 18px'], board: '15b', ev: ['<div class="pk">padding-right: 38px</div><div class="wh">v2-couple.css 시 칸 select padding 16px 38px 16px 18px</div><div class="wh">판 값 13e'], what: '시 칸 안쪽(오른쪽 38 = 18 + 세모 10 + 사이 10 · 15b 판 값)' },
   { sel: '.v2-steps--couple .v2-couple__hour-select', decls: ['border: 1px solid var(--v2-line-subtle)'], board: '13e', ev: ['data-role="hourPick" style="flex:1;background:{surface-card};border:1px solid {line-subtle}'], what: '시 칸 테두리' },
+  { sel: '.v2-steps--couple .v2-couple__hour-pick::after', decls: ['right: 18px'], board: '15b', ev: ['<div class="pk">right: 18px</div><div class="wh">v2-couple.css:175 .v2-couple__hour-pick::after</div><div class="wh">판 값 13e'], what: '세모 오른쪽(13e 시 칸 padding 16px 18px 의 오른쪽 · 15b 판 값)' },
   { sel: '.v2-steps--couple .v2-couple__hour-pick::after', decls: ['border-left: 5px solid transparent'], board: '13e', ev: ['border-left:5px solid transparent'], what: '세모 왼' },
   { sel: '.v2-steps--couple .v2-couple__hour-pick::after', decls: ['border-right: 5px solid transparent'], board: '13e', ev: ['border-right:5px solid transparent'], what: '세모 오른' },
   { sel: '.v2-steps--couple .v2-couple__hour-pick::after', decls: ['border-top: 6px solid var(--v2-ink-muted)'], board: '13e', ev: ['border-top:6px solid {ink-muted}'], what: '세모 높이' },
   { sel: '.v2-steps--couple .v2-couple__hour[data-hour-state="set"] .v2-couple__hour-select', decls: ['border: 1.5px solid var(--v2-compat-accent)'], board: '13e', ev: ['data-role="hourPick" style="flex:1;background:{surface-card};border:1.5px solid {compat-accent}'], what: '고른 시 칸 테두리' },
   { sel: '.v2-steps--couple .v2-couple__hour[data-hour-state="unknown"] .v2-couple__hour-select', decls: ['border: 1px dashed var(--v2-line-default)'], board: '13e', ev: ['border:1px dashed {line-default}'], what: '물러난 시 칸 점선' },
-  /* 12a 카드 두 틀(0328 §15-1 3) */
+  /* 12a 카드 두 틀(0328 §15-1 3) — 반경 18 ×2 · 안쪽 10 · 화살표 20/600 은 RC23-K 15c 토큰(0336 R4 · 여기서 빠짐) */
   { sel: '.v2-step__pair-frame', decls: ['min-height: 166px'], board: '12a', ev: ['min-height:166px'], what: '든 틀 최소 높이' },
-  { sel: '.v2-step__pair-frame', decls: ['border-radius: 18px'], board: '12a', ev: ['border-radius:18px;background:{surface-card};border:1.5px solid {compat-accent}'], what: '든 틀 반경',
-    same: { token: 'radius-bar', why: '표 용도 「오늘의 도구 줄 · 요약 줄」 ≠ 카드 틀' } },
   { sel: '.v2-step__pair-frame', decls: ['border: 1.5px solid var(--v2-compat-accent)'], board: '12a', ev: ['border-radius:18px;background:{surface-card};border:1.5px solid {compat-accent}'], what: '든 틀 테두리' },
-  { sel: '.v2-step__pair-frame', decls: ['padding: 10px'], board: '12a', ev: ['padding:10px;'], what: '든 틀 안쪽',
-    same: { token: 'gap-10', why: '표 gap-* 용도 = 사이 · 이 값은 틀 안쪽' } },
   { sel: '.v2-step__pair-empty', decls: ['width: 118px'], board: '12a', ev: ['width:118px;height:166px'], what: '빈 틀 폭' },
   { sel: '.v2-step__pair-empty', decls: ['height: 166px'], board: '12a', ev: ['width:118px;height:166px'], what: '빈 틀 높이' },
-  { sel: '.v2-step__pair-empty', decls: ['border-radius: 18px'], board: '12a', ev: ['width:118px;height:166px;border-radius:18px'], what: '빈 틀 반경',
-    same: { token: 'radius-bar', why: '표 용도 「오늘의 도구 줄 · 요약 줄」 ≠ 카드 틀' } },
   { sel: '.v2-step__pair-empty', decls: ['border: 1px dashed var(--v2-line-default)'], board: '12a', ev: ['background:{surface-sunken};border:1px dashed {line-default}'], what: '빈 틀 점선' },
-  { sel: '.v2-step__pair-arrow', decls: ['font-size: 20px'], board: '12a', ev: ['font-size:20px;color:{compat-muted}'], what: '화살표 크기',
-    same: { token: 'text-question-s-size', why: '표 용도 「반응 화면 위 질문」 ≠ 화살표' } },
   /* 13a ②(13c ③ · 13d ⓒ 같은 꼴) 흰 카드 틀 · 풀이 위 가름선(0334 §3 B5) */
   { sel: '.v2-steps--couple .v2-step__interp-label', decls: ['border-top: 1px solid var(--v2-line-divider)'], board: '13a', ev: ['height:1px;background:{line-divider}'], what: '풀이 위 가름선 두께' },
   { sel: '.v2-couple__card', decls: ['border: 1px solid var(--v2-line-subtle)'], board: '13a', ev: ['background:{surface-card};border:1px solid {line-subtle};border-radius:24px;padding:18px 20px'], what: '흰 카드 틀 테두리' },
@@ -118,11 +119,8 @@ export const COMP_LITERALS = Object.freeze([
 
 /** ★④ 멈춤 — 표에도 판에도 없는 값(그 값 하나만 멈춤 · 보고 · 디자인 RC 대기). CSS 같은 줄에 `RULES 19 ④` 표지. */
 export const STOPPED = Object.freeze([
-  { sel: '.v2-steps--couple .v2-couple__hour-select', decl: 'padding: 16px 38px 16px 18px', why: '오른쪽 38 = 판 13e 칸 오른쪽 안쪽 18 + 사이 10 + 세모 10 — 판은 세모를 칸 안 flex 로 놓고 코드는 네이티브 select 위 절대 위치' },
-  { sel: '.v2-steps--couple .v2-couple__hour-pick::after', decl: 'margin-top: -3px', why: '−3 = 세모 높이 6 ÷ 2(세로 가운데 셈) — 판 13e 는 flex align-items 로 가운데' },
-  /* 0336 §2-5 ⑤ · A3 재분류 — 판 증거 없음(R4 가 RC23-K 15b 값으로 바꾸고 지운다) */
-  { sel: '.v2-steps--couple .v2-couple__hour-pick::after', decl: 'right: 18px', why: '§2-5 ⑤ 지시로 ④ · 15b 는 판 값 판정 → R4 처분 (판 13e 는 세모를 칸 안 flex 로 놓고 코드는 절대 위치 right)' },
-  { sel: '.v2-step__pair-arrow', decl: 'line-height: 1', why: '판 12a 에 화살표 line-height 글자가 없다(15b 가 지움 · 가운데 맞춤은 다른 수단) — 단위 없는 값이라 px 자 밖이지만 표지는 선언 단위로 단다' },
+  /* 0336 §9-4 R4 — RC23-K 15b 가 일곱을 처분해 0. 판 값 다섯(38 · right 18 · 줄높이 normal 셋) = 위 ② 의 15b 행 ·
+     판에 넣지 않음 둘(margin-top −3 · 화살표 line-height 1) = CSS 에서 지움. 새 ④ 가 생기면 여기 적고 같은 줄에 표지. */
 ]);
 
 /* ── 순수 몸 ─────────────────────────────────────────────────────────── */
@@ -188,7 +186,7 @@ export function scanCss(src) {
   const tails = [];
   let stopMarkers = 0;
   for (const c of comments) {
-    const m = /comp-literal\s+(\S+)\s*\*\/$/.exec(c.text);
+    const m = /comp-literal\s+(?:RC\d+-[A-Z]\s+)?(\S+)(?:\s+\(\w+\))?\s*\*\/$/.exec(c.text);   // 「comp-literal 12a」 · 「comp-literal RC23-K 15b (13e)」
     const stop = /RULES 19 ④/.test(c.text) && !/\n/.test(c.text);
     if (!m && !stop) continue;
     const line = lineOf(c.at);
@@ -401,7 +399,46 @@ test('S6 ★뮤테이션(순수) — 되돌린 토큰 · 지운 꼬리 · 꼬리
   assert.deepEqual(sameValueTokens('gap', '0.75rem', TOKENS), ['gap-12']);
   assert.match(pos.scope, /단위 없는 값 범위 밖/);
   assert.ok(pos.counts.unitlessOutOfScope >= 1, '단위 없는 값 셈 0 — 범위 밖 항목을 안 센다');
-  /* ④ 쪽 — 표지 없는 셈값이 운다. */
-  const unStopped = swap('margin-top: -3px;                                      /* ⚠️RULES 19 ④ −3 — 위 머리 주석 · 멈춤 */', 'margin-top: -3px;');
-  assert.ok(judgeCss(unStopped, TOKENS, { boards }).problems.some((x) => x.startsWith('S1 분류 안 된')), '④ 표지 뮤테이션을 못 잡았다');
+  /* ④ 쪽 — 목록(0)에 없는 표지가 운다 · 표지 없는 셈값(지운 −3 을 되돌린 사본)이 운다. */
+  const stray = swap('right: 18px; /* comp-literal RC23-K 15b (13e) */', 'right: 18px; /* ⚠️RULES 19 ④ 18 */');
+  assert.ok(judgeCss(stray, TOKENS, { boards }).problems.some((x) => x.startsWith('④ 표지가 목록에 없다')), '④ 표지 뮤테이션을 못 잡았다');
+  const backMinus3 = swap('  top: 50%;\n  transform: translateY(-50%);', '  top: 50%;\n  margin-top: -3px;\n  transform: translateY(-50%);');
+  assert.ok(judgeCss(backMinus3, TOKENS, { boards }).problems.some((x) => x.startsWith('S1 분류 안 된')), '되돌린 −3 을 못 잡았다');
+});
+
+test('S7 ★RC23-K 15b · 15c(0336 §9-4 R4) — ④ 0 · 15b 다섯 = 꼬리 · 15c 토큰 · 뮤테이션(토큰→리터럴 · 15b 값 ±1) 운다', (t) => {
+  const r = judgeCss(CSS, TOKENS, { boards });
+  const t15 = scanCss(CSS).tails.filter((x) => x.board === '15b');
+  t.diagnostic(`15b 꼬리 ${t15.length} · ④ ${r.counts.stopped} · 같은 값·다른 용도 ${r.counts.sameValueOtherUse} · 판 증거 없음 ${r.counts.absentEvidence}`);
+  assert.equal(r.counts.stopped, 0, '④ 멈춤이 남았다');
+  assert.equal(STOPPED.length, 0);
+  assert.equal(t15.length, 5, '15b 판 값 다섯 꼬리');
+  assert.equal(r.counts.absentEvidence, 0, '「판 증거 없음」 이 남았다 — 15b 가 판 값으로 정했다');
+  assert.equal(r.counts.sameValueOtherUse, 1, '「같은 값 · 다른 용도」 = 14b 주사위 하나만');
+  for (const [n, v] of Object.entries({ 'radius-two-card': '18px', 'space-two-card': '10px', 'text-two-card-arrow-size': '20px', 'text-two-card-arrow-weight': '600' })) {
+    assert.equal(TOKENS.get(n)?.value, v, `tokens-v2 ${n}`);
+    assert.ok(CSS.includes(`var(--v2-${n})`), `v2-couple.css 가 ${n} 을 안 읽는다`);
+  }
+  const rc = read('_comp-import/incoming/RC23-K-values.dc.html');
+  for (const g of ['--radius-two-card: 18px;', '--space-two-card: 10px;', 'font-size: 20px; font-weight: 600;']) assert.ok(rc.includes(g), `RC23-K 판에 「${g}」 없음 — 대조군이 썩었다`);
+  const swap = (from, to) => {
+    const n = CSS.split(from).length - 1;
+    if (n !== 1) throw new Error(`뮤테이션 자리 ${n} 곳 — 「${from}」`);
+    return CSS.replace(from, to);
+  };
+  const cases = [
+    ['15c 반경 토큰 → 리터럴(꼬리 없음)', swap('border-radius: var(--v2-radius-two-card);\n  background: var(--v2-surface-card);', 'border-radius: 18px;\n  background: var(--v2-surface-card);'), /S1 분류 안 된/],
+    ['15c 안쪽 토큰 → 리터럴 + 꼬리', swap('padding: var(--v2-space-two-card);', 'padding: 10px; /* comp-literal 12a */'), /S2 ① 리터럴|S3 꼬리 ↔ 목록/],
+    ['15c 화살표 토큰 → 리터럴(꼬리 없음)', swap('font-size: var(--v2-text-two-card-arrow-size);', 'font-size: 20px;'), /S1 분류 안 된/],
+    ['15b right 18 → 19', swap('right: 18px; /* comp-literal RC23-K 15b (13e) */', 'right: 19px; /* comp-literal RC23-K 15b (13e) */'), /S3 꼬리 ↔ 목록/],
+    ['15b right 18 → 17', swap('right: 18px; /* comp-literal RC23-K 15b (13e) */', 'right: 17px; /* comp-literal RC23-K 15b (13e) */'), /S3 꼬리 ↔ 목록/],
+    ['15b 38 → 39', swap('padding: 16px 38px 16px 18px; /* comp-literal RC23-K 15b (13e) */', 'padding: 16px 39px 16px 18px; /* comp-literal RC23-K 15b (13e) */'), /S3 꼬리 ↔ 목록/],
+    ['15b 38 → 37', swap('padding: 16px 38px 16px 18px; /* comp-literal RC23-K 15b (13e) */', 'padding: 16px 37px 16px 18px; /* comp-literal RC23-K 15b (13e) */'), /S3 꼬리 ↔ 목록/],
+    ['15b 꼬리 판 id → 13e', swap('right: 18px; /* comp-literal RC23-K 15b (13e) */', 'right: 18px; /* comp-literal 13e */'), /S3 판 id/],
+  ];
+  for (const [name, css, re] of cases) {
+    assert.notEqual(css, CSS, `${name}: 고착`);
+    const m = judgeCss(css, TOKENS, { boards });
+    assert.ok(m.problems.some((x) => re.test(x)), `${name}: 못 잡았다 — ${m.problems.join(' / ') || '0'}`);
+  }
 });

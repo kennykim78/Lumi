@@ -28,7 +28,8 @@
 /* ── ★★관계 고르기 — 컴프 `7e` ③ 판 꼴(2026-10-06 · 판정 0334 §2-7 (A) · §3 B3) ──────────
    질문 → 줄 셋(라디오 점 + 이름 · 고른 줄 = 로즈 바탕 + 1.5 로즈 테두리 + 6 로즈 점) → 글자 링크 → 캡션 → 「걸음 시작」.
    값 규약 RULES 19(0334 §2-4): 표에 있는 값 = 토큰 · 판에만 있는 값 = 리터럴 + 꼬리 주석 comp-literal 7e
-   (목록 _workspace/0334/b3/comp-literals.txt · 절대수 · 줄높이 normal = 판 줄높이 지정 없음 — 줄 이름 · 링크 · 버튼).
+   (목록 _workspace/0334/comp-literals.txt · 절대수 · 줄높이 normal 셋(줄 이름 · 링크 · 버튼) = RC23-K 15b 판 값 「판이 줄높이를
+   적지 않았다 = 그려진 값 normal」 — 꼬리 comp-literal RC23-K 15b (7e)).
    ⚠️토큰 **값 빌림**(2-5 선례 · 값 = 판 · 용도 칸은 디자인 몫): 질문 자간 = question-s-tracking(-0.02em · 판 7e) ·
      줄 이름 17/600 = text-cta · 링크 14 = text-body-size · 캡션 줄높이 1.6 = text-body-line · 줄 모서리 18 = radius-bar ·
      안 고른 점 테두리 = ink-faint. 잠금 web/v2CoupleFacePicker.test.js(컴프를 직접 렌더해 잰 값과 같다). */
@@ -72,7 +73,7 @@
 .v2-steps__face-name {
   font-size: var(--v2-text-cta-size);
   font-weight: var(--v2-text-cta-weight);
-  line-height: normal; /* comp-literal 7e */
+  line-height: normal; /* comp-literal RC23-K 15b (7e) */
   color: var(--v2-ink-primary);
 }
 .v2-steps__face-skip {
@@ -82,7 +83,7 @@
   min-height: var(--v2-control-h-min);
   font-size: var(--v2-text-body-size);
   font-weight: var(--v2-weight-600);
-  line-height: normal; /* comp-literal 7e */
+  line-height: normal; /* comp-literal RC23-K 15b (7e) */
   color: var(--v2-compat-accent);
   cursor: pointer;
 }
@@ -102,7 +103,7 @@
   color: var(--v2-ink-on-accent);
   font-size: var(--v2-text-cta-size);
   font-weight: var(--v2-text-cta-weight);
-  line-height: normal; /* comp-literal 7e */
+  line-height: normal; /* comp-literal RC23-K 15b (7e) */
   cursor: pointer;
 }
 
@@ -128,8 +129,10 @@
    글자 크기: 라벨 = 이름 칸 라벨과 같은 13(`--v2-text-body-s-size` · v2-today.css 의 같은 빌림) · 고르기 = 표 `text-input`
    (16 · `13f` 「쓰는 자리」에 이 칸이 있다 · iPhone 확대 막이) · 「몰라요」 15/400 = 표 `text-input-choice`(RC22-J 14c ·
    앞 판의 `text-final` 크기 빌림을 걷었다 · 0334 §3 B5). 잠금 web/v2CoupleHour.test.js.
-   ⚠️RULES 19 ④(표에도 판에도 없는 값 · 멈춤 · 목록 _workspace/0334/comp-literals.txt): 시 칸 오른쪽 안쪽 38 · 세모 margin-top −3 · 세모 right 18 · 화살표 line-height 1(뒤 둘 = 0336 A3 재분류 · R4 가 15b 값으로 바꾼다) —
-     판 13e 는 세모를 칸 안 flex(오른쪽 18 · 사이 10)로 놓고 코드는 네이티브 select 위에 절대 위치로 놓아 생긴 셈값(18+10+10 · 6÷2). */
+   ★RC23-K 15b(0336 §9-4 R4 · ④ 멈춘 값 처분): 세모 right 18 = 판 값(13e 시 칸 padding 16px 18px 의 오른쪽) · 시 칸 오른쪽 안쪽 38 = 판 값
+     (18 + 세모 폭 10 + 사이 10 · 13e gap:10px) — 꼬리 comp-literal RC23-K 15b (13e). 세모 margin-top −3 은 **판에 넣지 않음 · 지웠다** —
+     판의 뜻은 세로 가운데(13e align-items:center)라 가운데 맞춤을 `top: 50%` + `translateY(-50%)`(제 높이의 반 · 길이 값 0)로 낸다.
+     잠금 web/v2CoupleRc23kValues.test.js V1(실렌더 픽셀 · 세모 가운데 = 칸 가운데 ±0.5 · 오른쪽 안쪽 = 판 right). */
 .v2-steps--couple .v2-couple__hour { display: flex; flex-direction: column; gap: var(--v2-gap-9); }
 .v2-steps--couple .v2-couple__hour-label {
   margin: 0;
@@ -165,7 +168,7 @@
   width: 100%;
   box-sizing: border-box;
   margin: 0;
-  padding: 16px 38px 16px 18px;                          /* ⚠️RULES 19 ④ 38 — 위 머리 주석 · 멈춤 */
+  padding: 16px 38px 16px 18px; /* comp-literal RC23-K 15b (13e) */
   border: 1px solid var(--v2-line-subtle); /* comp-literal 13e */
   border-radius: var(--v2-radius-bar);
   background: var(--v2-surface-card);
@@ -179,9 +182,9 @@
 .v2-steps--couple .v2-couple__hour-pick::after {
   content: '';
   position: absolute;
-  right: 18px;                                           /* ⚠️RULES 19 ④ 18 — §2-5 ⑤ 지시로 ④ · 15b 는 판 값 판정 → R4 처분 */
+  right: 18px; /* comp-literal RC23-K 15b (13e) */
   top: 50%;
-  margin-top: -3px;                                      /* ⚠️RULES 19 ④ −3 — 위 머리 주석 · 멈춤 */
+  transform: translateY(-50%);                           /* 세로 가운데(13e align-items:center) — RC23-K 15b 가 −3 셈값을 지웠다 */
   width: 0;
   height: 0;
   border-left: 5px solid transparent; /* comp-literal 13e */
@@ -218,9 +221,11 @@
    받는 쪽 = 빈 틀(118 × 166 · sunken · 1px 점선 line-default) · 라벨 11.5/700(든 쪽 compat-ink · 받는 쪽 tertiary) ·
    화살표 20/600 compat-muted · 줄 = 가운데 · 사이 12 · 위아래 8.
    ★틀 안 글자(자리 · 이름 · 정역 알약)는 오늘 면 걸음 ③ 카드의 **공용 규칙**(`.v2-step__deck …` · v2-today.css)을 그대로 입는다.
-   ⚠️표에 이름이 없는 컴프 값 = RULES 19 ② 꼬리 주석 comp-literal 12a(목록 _workspace/0334/comp-literals.txt): 166 · 118 · 안쪽 10 ·
-   테두리 1.5 · 점선 1 · 반경 18(radius-bar 와 값만 같다 · 용도가 달라 안 빌림 = 「같은 값 · 다른 용도」 목록) ·
-   화살표 20(text-question-s 와 값만 같다 · 같은 목록). 사이 8·12 는 표(gap-8·gap-12). 색은 전부 표 이름(⛔인라인 hex 0). */
+   ⚠️표에 이름이 없는 컴프 값 = RULES 19 ② 꼬리 주석 comp-literal 12a(목록 _workspace/0334/comp-literals.txt): 166 · 118 ·
+   테두리 1.5 · 점선 1. ★표 값(RC23-K 15c · 7i 이어 · 0336 §9-4 R4): 반경 18 ×2 = radius-two-card · 안쪽 10 = space-two-card ·
+   화살표 20/600 = text-two-card-arrow-*(앞 판의 radius-bar · gap-10 · text-question-s 「같은 값 · 다른 용도」 빌림을 걷었다).
+   화살표 줄높이 1 은 15b 가 지웠다(flex 줄 가운데 · 줄높이는 자리를 안 바꾼다 — 잠금 web/v2CoupleRc23kValues.test.js V2).
+   사이 8·12 는 표(gap-8·gap-12). 색은 전부 표 이름(⛔인라인 hex 0). */
 .v2-step__pair {
   align-items: center;
   justify-content: center;
@@ -246,7 +251,7 @@
   width: 100%;
   min-height: 166px; /* comp-literal 12a */
   box-sizing: border-box;
-  border-radius: 18px; /* comp-literal 12a */
+  border-radius: var(--v2-radius-two-card);
   background: var(--v2-surface-card);
   border: 1.5px solid var(--v2-compat-accent); /* comp-literal 12a */
   display: flex;
@@ -254,21 +259,20 @@
   align-items: center;
   justify-content: center;
   gap: var(--v2-gap-8);
-  padding: 10px; /* comp-literal 12a */
+  padding: var(--v2-space-two-card);
 }
 .v2-step__pair-empty {
   width: 118px; /* comp-literal 12a */
   height: 166px; /* comp-literal 12a */
   box-sizing: border-box;
-  border-radius: 18px; /* comp-literal 12a */
+  border-radius: var(--v2-radius-two-card);
   background: var(--v2-surface-sunken);
   border: 1px dashed var(--v2-line-default); /* comp-literal 12a */
 }
 .v2-step__pair-arrow {
   flex: none;
-  font-size: 20px; /* comp-literal 12a */
-  font-weight: var(--v2-weight-600);
-  line-height: 1;                                        /* ⚠️RULES 19 ④ 1 — 판 증거 없음(0336 §2-5 ⑤) · 멈춤 · RC23-K 15b */
+  font-size: var(--v2-text-two-card-arrow-size);
+  font-weight: var(--v2-text-two-card-arrow-weight);
   color: var(--v2-compat-muted);
 }
 /* ★{cardMeaning} 한 줄(`0328 §15-1 4` · 12a 실값 판 = 13 · 1.5 · ink-secondary · 가운데 · keep-all) — 공용 뜻 줄
