@@ -1,8 +1,9 @@
 /**
  * 0336 §3 A5 — 설정「내 생일」과 온보딩은 같은 연령 상수(KR 13 · VN 16)·같은 판정을 쓴다(결정 12(e)),
- * 연령 미달 거절 문구는 feedback.birthTooYoung(12(d) · 새 글자 0).
- * 관측 범위: 순수 판정 함수 경계(asOf 주입) + 두 호출부 소스 구조(같은 판정 함수·상수 정의처 수).
- * 못 보는 것: 실제 DOM 클릭 경로(소스 구조 단언으로만 묶었다 — 브라우저 확인은 별도).
+ * 연령 미달 거절 문구는 설정도 온보딩과 같은 onboarding.tooYoung({age})(0336 A5 · 새 글자 0).
+ * 관측 범위: 순수 판정 함수 경계(asOf 주입) + 두 호출부 소스 구조(같은 판정 함수·상수 정의처 수)
+ *   + 상수 두 출처 — locale/{kr,vn}/config.json 의 minAge 와 settingsStore 폴백(fetch 실패 시 값)이 같은 말을 하는지.
+ * 못 보는 것: 실제 DOM 클릭 경로(소스 구조 단언으로만 묶었다 — 실렌더 경계는 settingsBirthInput.test.js T6a/T6b).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -56,12 +57,24 @@ function between(src, startRe, endRe) {
   return rest.slice(0, e + 1);
 }
 
-test('설정 내 생일 편집기 — 같은 판정·같은 상수·birthTooYoung · 리터럴 10 없음', () => {
+test('locale config.json minAge == settingsStore 폴백값(fetch 실패 경로)', async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error('offline'); };
+  try {
+    for (const [country, dir] of [['KR', 'kr'], ['VN', 'vn']]) {
+      const cfg = JSON.parse(readFileSync(pjoin(WEB, '..', 'locale', dir, 'config.json'), 'utf8'));
+      assert.equal(await getMinAge(country), cfg.minAge, `${country}: 폴백값 != config.json minAge`);
+    }
+  } finally { globalThis.fetch = real; }
+});
+
+test('설정 내 생일 편집기 — 같은 판정·같은 상수·onboarding.tooYoung · 리터럴 10 없음', () => {
   const editor = between(APP, /function settingsBuildEditor\(/, /\n\}\n/);
   const body = between(editor, /rowKey === 'birth'\) \{/, /rowKey === 'name'\) \{/);
   assert.match(body, /getMinAge\(/, '설정이 getMinAge(국가별 상수)를 쓰지 않는다');
   assert.match(body, /selfBirthVerdict\(/, '설정이 공용 판정을 쓰지 않는다');
-  assert.match(body, /feedback\.birthTooYoung/, '연령 미달 문구가 feedback.birthTooYoung 가 아니다');
+  assert.match(body, /onboarding\.tooYoung/, '연령 미달 문구가 온보딩과 같은 onboarding.tooYoung 이 아니다');
+  assert.doesNotMatch(body, /feedback\.birthTooYoung/, '고정 만 10세 문구가 남아 있다');
   assert.doesNotMatch(body, /minAge:\s*10|isValid\(\)/, '설정에 만 10세 하한 경로가 남아 있다');
 });
 

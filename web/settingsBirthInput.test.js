@@ -147,6 +147,93 @@ function walk() {
   return walked;
 }
 
+/* T6 국가별 최소연령 경계 — 실렌더(설정 편집기 클릭). 시계 고정 2026-08-05(harness-clock) → 경계는 FIXED_DATE 에서 유도.
+ *   KR 13: 2013.08.05 정확 13세 ok · 2013.08.06 12세 거절. VN 16(lumi:lang=vi): 2010.08.05 ok · 2010.08.06·2013.08.05 거절.
+ *   거절 문구 = t('onboarding.tooYoung',{age}) (온보딩과 같은 키 · 하한은 15가 아니라 국가 상수). */
+const VI = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8'));
+const tooYoungText = (dict, age) => dict.onboarding.tooYoung.replace('{age}', String(age));
+const dot = (iso) => iso.replaceAll('-', '.');
+const shiftYears = (iso, y) => `${Number(iso.slice(0, 4)) - y}${iso.slice(4)}`;
+const nextDay = (iso) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
+let FIXED_DATE_V = null;
+function walkMinAge(lang, cases) {
+  return (async () => {
+    const { chromium } = await import('playwright');
+    const { fixedContextOptions, fixClock, FIXED_DATE } = await import('../tools/harness-clock.mjs');
+    FIXED_DATE_V = FIXED_DATE;
+    const { server, base } = await serve();
+    const browser = await chromium.launch();
+    try {
+      const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 430, height: 932 } }));
+      await fixClock(ctx);
+      await ctx.addInitScript((seed) => {
+        if (sessionStorage.getItem('t6seeded')) return;
+        sessionStorage.setItem('t6seeded', '1');
+        localStorage.clear();
+        for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+      }, { 'lumi:anonId': 'anon_fixed_0336a5', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': SEED_BIRTH, ...(lang ? { 'lumi:lang': lang } : {}) });
+      const page = await ctx.newPage();
+      page.setDefaultTimeout(15000);
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
+      await page.goto(`${base}/public/index.html#/settings`, { waitUntil: 'domcontentloaded' });
+      await page.locator('[data-row="birth"]').waitFor({ state: 'visible', timeout: 20000 });
+      await page.locator('[data-row="birth"]').click();
+      const slot = page.locator('[data-slot="birth"]');
+      await slot.waitFor({ state: 'visible' });
+      const text = slot.locator('input[inputmode="numeric"]');
+      const save = slot.locator('button.btn--ghost');
+      const note = slot.locator('.form-note');
+      const out = [];
+      for (const iso of cases) {
+        await page.evaluate((v) => localStorage.setItem('lumi:selfBirth', v), SEED_BIRTH);
+        await text.fill(dot(iso));
+        await save.click();
+        out.push({ iso, stored: await page.evaluate(() => localStorage.getItem('lumi:selfBirth')), note: (await note.textContent()).trim() });
+      }
+      await ctx.close();
+      return { errors, out };
+    } finally {
+      await browser.close();
+      server.close();
+    }
+  })();
+}
+function boundaries(minAge) {
+  const ok = shiftYears(FIXED_DATE_V, minAge);
+  return { ok, bad: nextDay(ok) };
+}
+let kr = null; let vn = null;
+
+test('T6a ★설정 KR 하한 13 — 정확 13세 통과 · 하루 모자라면 거절 · 문구 = onboarding.tooYoung{age:13}', { skip: SKIP }, async () => {
+  const { FIXED_DATE } = await import('../tools/harness-clock.mjs');
+  FIXED_DATE_V = FIXED_DATE;
+  const b = boundaries(13);
+  assert.equal(b.ok, '2013-08-05');
+  kr ||= await walkMinAge(null, [b.ok, b.bad]);
+  assert.deepEqual(kr.errors, []);
+  assert.equal(kr.out[0].stored, b.ok, 'KR 만 13세 정확이 거절됐다');
+  assert.equal(kr.out[0].note, KO.settings.selfBirthSaved);
+  assert.equal(kr.out[1].stored, SEED_BIRTH, 'KR 만 12세가 저장됐다');
+  assert.equal(kr.out[1].note, tooYoungText(KO, 13));
+  assert.notEqual(kr.out[1].note, KO.feedback.birthTooYoung, '거짓 문구(만 10세) 회귀');
+});
+
+test('T6b ★설정 VN 하한 16(lumi:lang=vi) — 2010.08.05 통과 · 2010.08.06·2013.08.05 거절 · 문구 vi onboarding.tooYoung{age:16}', { skip: SKIP }, async () => {
+  const { FIXED_DATE } = await import('../tools/harness-clock.mjs');
+  FIXED_DATE_V = FIXED_DATE;
+  const b = boundaries(16);
+  assert.equal(b.ok, '2010-08-05');
+  vn ||= await walkMinAge('vi', [b.ok, b.bad, '2013-08-05']);
+  assert.deepEqual(vn.errors, []);
+  assert.equal(vn.out[0].stored, b.ok, 'VN 만 16세 정확이 거절됐다');
+  assert.equal(vn.out[0].note, VI.settings.selfBirthSaved);
+  for (const i of [1, 2]) {
+    assert.equal(vn.out[i].stored, SEED_BIRTH, `VN ${vn.out[i].iso} 가 저장됐다`);
+    assert.equal(vn.out[i].note, tooYoungText(VI, 16), `VN ${vn.out[i].iso} 거절 문구`);
+  }
+});
+
 test('T1 ★네이티브 input[type=date] 0 · 표준 BirthInput(숫자 텍스트 + 피커) 로 교체', { skip: SKIP }, async () => {
   const r = await walk();
   assert.deepEqual(r.errors, [], 'pageerror');

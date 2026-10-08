@@ -7128,10 +7128,10 @@ function settingsBuildEditor(rowKey, moduleEl) {
       //   (renderToday·couple 과 같은 갈래 · 컴프 10 「연령 미달은 인라인 문구 birth.invalid」 · 새 문구 0).
       const typed = (input.el.querySelector('input[inputmode="numeric"]') || {}).value || '';
       if (!birth && !typed.trim()) { note.hidden = false; note.textContent = t('today.needBirth'); return; }
-      // 0336 A5 — 온보딩과 같은 연령 상수(getMinAge: KR 13·VN 16)·같은 판정(selfBirthVerdict). 미달 문구 = feedback.birthTooYoung.
+      // 0336 A5 — 온보딩과 같은 연령 상수(getMinAge: KR 13·VN 16)·같은 판정(selfBirthVerdict). 미달 문구 = onboarding.tooYoung({age}) — 온보딩과 같은 키(고정 만 10세 문구는 실제 하한과 달라 거짓).
       if (minAge == null) await minAgeReady;
       const verdict = birth ? selfBirthVerdict(birth, minAge) : 'invalid';
-      if (verdict === 'tooYoung') { note.hidden = false; note.textContent = t('feedback.birthTooYoung'); return; }
+      if (verdict === 'tooYoung') { note.hidden = false; note.textContent = t('onboarding.tooYoung', { age: minAge }); return; }
       if (verdict !== 'ok') { note.hidden = false; note.textContent = t('birth.invalid'); return; }
       getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
       note.hidden = false; note.textContent = t('settings.selfBirthSaved');
