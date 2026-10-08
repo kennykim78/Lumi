@@ -33,12 +33,34 @@ const OLD = join(IMPORT_DIR, 'live-Yeona-Redesign.jul21-backup.dc.html');
  */
 const OLD_COPIES = ['prev-live-baseline.dc.html', 'Yeona Redesign.dc.html'];
 const BACKUPS_MIN = 10;
-const backupCount = existsSync(IMPORT_DIR) ? readdirSync(IMPORT_DIR).filter((f) => /-backup/.test(f)).length : 0;
-const oldMissing = OLD_COPIES.filter((f) => !existsSync(join(IMPORT_DIR, f)));
-const oldNote = oldMissing.length ? ' · 옛 사본 없음 ' + oldMissing.join(', ') : '';
-const BACKUPS_MISSING = (backupCount < BACKUPS_MIN || oldMissing.length > 0)
-  && '입력 없음(미추적): _comp-import 백업 ' + backupCount + '/' + BACKUPS_MIN + oldNote
-  + ' — gitignore 대용량 · 깨끗한 사본에선 안 돈다';
+
+/* ★★`0336 Kenny 결정 · A7/B4`(2026-10-08) — 「백업 >= 10」 이 **SKIP 문턱**이 돼 있었다. 그러면 백업이 **일부만**
+ *   남은 사본(1~9 장 · 아는 옛 사본 하나 빠짐)도 조용히 SKIP 으로 빠졌다 — 입력이 **망가진** 것과 **애초에 없는**
+ *   것이 같아졌다. ⇒ 셋으로 가른다:
+ *   - `none`    백업 0 장 · 아는 옛 사본 0 개(깨끗한 checkout)       → 이유를 찍고 SKIP
+ *   - `full`    백업 >= BACKUPS_MIN · 아는 옛 사본 전부               → 돈다
+ *   - `partial` 그 사이 전부                                          → ★FAIL(전처럼 운다 · 무엇이 빠졌는지 이름)
+ *   순수 함수라 R0-b 가 깨끗한 사본에서도 표로 잠근다. */
+function classifyBackupInputs({ backupCount, knownMissing, knownTotal, min = BACKUPS_MIN }) {
+  if (backupCount === 0 && knownMissing.length === knownTotal) {
+    return { state: 'none', reason: '입력 없음(미추적): _comp-import 백업 0 장 · 아는 옛 사본 0 개 — gitignore 대용량 · 깨끗한 사본에선 안 돈다' };
+  }
+  if (backupCount >= min && knownMissing.length === 0) return { state: 'full', reason: '' };
+  return {
+    state: 'partial',
+    reason: '★입력이 일부만 있다(망가진 사본 · SKIP 아님): _comp-import 백업 ' + backupCount + '/' + min
+      + (knownMissing.length ? ' · 아는 옛 사본 없음 ' + knownMissing.join(', ') : ''),
+  };
+}
+const KNOWN_OLD = [...OLD_COPIES, 'live-Yeona-Redesign.jul21-backup.dc.html'];   // 마지막 = R3 의 OLD
+const BACKUP_INPUTS = classifyBackupInputs({
+  backupCount: existsSync(IMPORT_DIR) ? readdirSync(IMPORT_DIR).filter((f) => /-backup/.test(f)).length : 0,
+  knownMissing: KNOWN_OLD.filter((f) => !existsSync(join(IMPORT_DIR, f))),
+  knownTotal: KNOWN_OLD.length,
+});
+const BACKUPS_NONE = BACKUP_INPUTS.state === 'none' && BACKUP_INPUTS.reason;
+/** 일부만 있으면 운다 — R1-b · R2 첫 줄. */
+const requireBackups = () => { if (BACKUP_INPUTS.state === 'partial') assert.fail(BACKUP_INPUTS.reason); };
 
 /* ★★2026-08-26 — **자식 프로세스가 부모의 로그를 덮고 있었다.**
  *   이 도구는 교체 뒤 게이트로 `node --test` 를 돌고, 그 안에서 `R3` 이 **이 도구를 다시 실행**한다
@@ -117,13 +139,28 @@ test('R1 ★새 export 가 없으면 **조용히 성공하지 않는다** — ex
 });
 
 /* ★`0336 §3 B4` — R1 에서 **백업에 기대는 한 줄만** 떼어 냈다(나머지 R1 은 깨끗한 사본에서도 돈다). */
-test('R1-b ★뺀 후보 목록에 **백업**이 사유와 함께 찍힌다', { skip: MISSING || BACKUPS_MISSING }, () => {
+test('R0-b ★백업 입력 판정 — **없음만 SKIP**, 일부만 있으면 FAIL(`0336 Kenny 결정`)', () => {
+  const k = (missing) => ({ knownMissing: missing, knownTotal: 3, min: 10 });
+  const all = ['a', 'b', 'c'];
+  assert.equal(classifyBackupInputs({ backupCount: 0, ...k(all) }).state, 'none', '깨끗한 checkout 은 SKIP');
+  assert.match(classifyBackupInputs({ backupCount: 0, ...k(all) }).reason, /^입력 없음\(미추적\)/);
+  assert.equal(classifyBackupInputs({ backupCount: 24, ...k([]) }).state, 'full');
+  assert.equal(classifyBackupInputs({ backupCount: 10, ...k([]) }).state, 'full', '문턱 = min 포함');
+  for (const n of [1, 5, 9]) assert.equal(classifyBackupInputs({ backupCount: n, ...k([]) }).state, 'partial', `백업 ${n} 장은 망가진 사본`);
+  assert.equal(classifyBackupInputs({ backupCount: 24, ...k(['b']) }).state, 'partial', '아는 옛 사본 하나 빠짐');
+  assert.equal(classifyBackupInputs({ backupCount: 0, ...k(['a', 'b']) }).state, 'partial', '백업 0 이어도 옛 사본이 하나 있으면 일부');
+  assert.match(classifyBackupInputs({ backupCount: 24, ...k(['b']) }).reason, /아는 옛 사본 없음 b/);
+});
+
+test('R1-b ★뺀 후보 목록에 **백업**이 사유와 함께 찍힌다', { skip: MISSING || BACKUPS_NONE }, () => {
+  requireBackups();
   const r = run(`--canon=${CANON}`);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /백업/);
 });
 
-test('R2 ★「새」는 이름이 아니라 시계로 정한다 — 옛 사본은 후보가 아니다', { skip: MISSING || BACKUPS_MISSING }, () => {
+test('R2 ★「새」는 이름이 아니라 시계로 정한다 — 옛 사본은 후보가 아니다', { skip: MISSING || BACKUPS_NONE }, () => {
+  requireBackups();
   const f = findNewExport();
   assert.equal(f.path, null, `새 export 가 없어야 한다: ${f.path}`);
   const names = f.skipped.map((x) => x.f);
@@ -135,7 +172,9 @@ test('R2 ★「새」는 이름이 아니라 시계로 정한다 — 옛 사본�
   assert.ok(f.skipped.filter((x) => x.why === '백업').length >= 10);
 });
 
-test('R3 ★있을 때의 경로 — 옛 백업을 새 export 인 척 `--dry`(정본 무접촉)', { skip: MISSING || (!existsSync(OLD) && '입력 없음(미추적): _comp-import 백업 live-Yeona-Redesign.jul21-backup.dc.html — gitignore 대용량') }, () => {
+test('R3 ★있을 때의 경로 — 옛 백업을 새 export 인 척 `--dry`(정본 무접촉)', { skip: MISSING || BACKUPS_NONE }, () => {
+  // 백업이 아예 없으면 SKIP(위) · 다른 입력은 있는데 OLD 만 없으면 망가진 사본 → 운다.
+  if (!existsSync(OLD)) assert.fail(BACKUP_INPUTS.reason);
   const before = statSync(CANON_PATH);
   const r = run(OLD, `--canon=${CANON}`, '--dry');
   assert.match(r.stdout, /회계\(전 → 후\)/);
