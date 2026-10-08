@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { hasTag, findAnchor, untaggedSinceReport, gateLine, TAGS, REPORT_GLOB } from './0334-untagged-commits.mjs';
+import { hasTag, findAnchor, untaggedSinceReport, gateLine, gateVerdict, parseArgs, DEFAULT_BACK, TAGS, REPORT_GLOB } from './0334-untagged-commits.mjs';
 
 const sh = (cwd, ...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { cwd, encoding: 'utf8' });
 let n = 0;
@@ -108,7 +108,7 @@ test('U3 앵커 이후 · 다섯 경로 · 무표만 센다', () => {
     commit(d, '.Lumi_doc/supervisor/0001-report-a.md', 'docs: 보고 1 [doc]');
     commit(d, 'web/old2.js', 'feat: 이전 보고 뒤 무표 A');
     commit(d, '.Lumi_doc/supervisor/0002-report-b.md', 'docs: 보고 2 [doc]');
-    const base = untaggedSinceReport(d);
+    const base = untaggedSinceReport(d, { back: 0 }); // back 0 = 옛 창(최신 앵커 뒤만)
     assert.equal(base.untagged.length, 0, '최신 앵커 뒤엔 아직 없다');
     assert.match(base.anchor.subject, /보고 2/);
     commit(d, 'web/x.js', 'feat: 무표 web');
@@ -116,12 +116,107 @@ test('U3 앵커 이후 · 다섯 경로 · 무표만 센다', () => {
     commit(d, 'docs/x.md', 'docs: 코드 밖 무표');
     commit(d, 'i18n/x.json', 'fix: 무표 i18n');
     commit(d, 'public/x.css', 'fix: 문 [door]');
-    const r = untaggedSinceReport(d);
+    const r = untaggedSinceReport(d, { back: 0 });
     assert.equal(r.scanned, 4);
     assert.deepEqual(r.untagged.map((c) => c.subject).sort(), ['feat: 무표 web', 'fix: 무표 i18n']);
     // 뮤테이션: 무표 하나 더 → 정확히 +1
     commit(d, 'content/x.json', 'feat: 무표 content');
-    assert.equal(untaggedSinceReport(d).untagged.length, r.untagged.length + 1);
-    assert.match(gateLine(d).text, /앵커 = [0-9a-f]{7}/);
+    assert.equal(untaggedSinceReport(d, { back: 0 }).untagged.length, r.untagged.length + 1);
+    assert.match(gateLine(d, { back: 0 }).text, /앵커 = [0-9a-f]{7}/);
   } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+// ---- 0336 A6 — 창을 넓힌다(결정 6): 기본 = 앵커 두 개 이전부터 누적(상수 3 · 까닭은 도구 주석) · `--since <hash>` · 모르면 WARN(조용한 0 금지) ----
+/** 보고 4 개 · 사이마다 무표 하나(u1~u4). 최신 앵커 r4(back 0) · r3(1) · r2(2) · r1(3). */
+function fourAnchors() {
+  const d = repo();
+  commit(d, 'web/u1.js', 'feat: u1 무표');
+  commit(d, '.Lumi_doc/supervisor/0001-report-a.md', 'docs: 보고 1 [doc]');
+  const r1 = headHash(d);
+  commit(d, 'web/u2.js', 'feat: u2 무표');
+  commit(d, '.Lumi_doc/supervisor/0002-report-b.md', 'docs: 보고 2 [doc]');
+  const r2 = headHash(d);
+  commit(d, 'web/u3.js', 'feat: u3 무표');
+  commit(d, '.Lumi_doc/supervisor/0003-report-c.md', 'docs: 보고 3 [doc]');
+  commit(d, 'web/u4.js', 'feat: u4 무표');
+  commit(d, '.Lumi_doc/supervisor/0004-report-d.md', 'docs: 보고 4 [doc]');
+  return { d, r1, r2 };
+}
+const subj = (r) => r.untagged.map((c) => c.subject).sort();
+
+test('W1 기본 창 = 앵커 DEFAULT_BACK(3) 개 앞부터 누적 — u2·u3·u4 · 옛 창(back 0)은 0 · back 2 는 u3·u4', () => {
+  const { d, r1, r2 } = fourAnchors();
+  try {
+    assert.equal(DEFAULT_BACK, 3);
+    const r = untaggedSinceReport(d);
+    assert.deepEqual(subj(r), ['feat: u2 무표', 'feat: u3 무표', 'feat: u4 무표']);
+    assert.equal(r.window.start.hash, r1, '창 시작 = 최신에서 DEFAULT_BACK 개 거슬러 올라간 앵커');
+    assert.equal(untaggedSinceReport(d, { back: 0 }).untagged.length, 0, '옛 창은 이 셋을 못 본다(이 시험의 양성 대조)');
+    const two = untaggedSinceReport(d, { back: 2 });
+    assert.equal(two.window.start.hash, r2);
+    assert.deepEqual(subj(two), ['feat: u3 무표', 'feat: u4 무표']);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('W2 --since <hash> — 그 커밋 뒤부터 · 앵커 개수와 무관(기본 창과 다른 창)', () => {
+  const { d, r2 } = fourAnchors();
+  try {
+    const r = untaggedSinceReport(d, { since: r2 });
+    assert.deepEqual(subj(r), ['feat: u3 무표', 'feat: u4 무표']);
+    assert.equal(r.window.mode, 'since');
+    assert.deepEqual(parseArgs(['--since', 'abc1234']), { since: 'abc1234' });
+    assert.deepEqual(parseArgs(['--since=abc1234']), { since: 'abc1234' });
+    assert.deepEqual(parseArgs([]), {});
+    assert.throws(() => parseArgs(['--since']), /--since/);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('W3 앵커가 모자라면 가장 오래된 앵커부터(조용히 줄이지 않고 short 로 적는다)', () => {
+  const d = repo();
+  try {
+    commit(d, 'web/a.js', 'feat: a 무표');
+    commit(d, '.Lumi_doc/supervisor/0001-report-a.md', 'docs: 보고 1 [doc]');
+    commit(d, 'web/b.js', 'feat: b 무표');
+    const r = untaggedSinceReport(d);
+    assert.deepEqual(subj(r), ['feat: b 무표']);
+    assert.equal(r.window.short, true);
+    assert.match(gateVerdict(d).text, /앵커가 3 개 거슬러 올라갈 만큼 없어/);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('W4 판정 — 무표 0 이면 PASS · 하나라도 있으면 WARN(FAIL 경로 없음)', () => {
+  const { d } = fourAnchors();
+  try {
+    const warn = gateVerdict(d);
+    assert.equal(warn.level, 'WARN');
+    assert.equal(warn.count, 3);
+    assert.match(warn.text, /창 = 최신에서 앵커 3 개 앞부터/);
+    assert.equal(gateVerdict(d, { back: 0 }).level, 'PASS');
+    assert.ok(!['FAIL'].includes(warn.level));
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('W5 확인 불가 WARN 경로 — 앵커 없음 · 모르는 --since · git 저장소 아님 · 존재하지 않는 폴더 — 전부 WARN, 0·PASS 로 안 떨어진다', () => {
+  const noAnchor = repo();
+  const notGit = mkdtempSync(join(tmpdir(), 'untag-nogit-'));
+  const { d } = fourAnchors();
+  try {
+    commit(noAnchor, 'web/a.js', 'feat: a');
+    const cases = [
+      ['앵커 없음', gateVerdict(noAnchor)],
+      ['모르는 since', gateVerdict(d, { since: 'deadbeefdeadbeefdeadbeefdeadbeefdeadbeef' })],
+      ['git 아님', gateVerdict(notGit)],
+      ['폴더 없음', gateVerdict(join(notGit, 'nope'))],
+    ];
+    for (const [name, v] of cases) {
+      assert.equal(v.level, 'WARN', name + ' → WARN 이어야 한다(조용한 PASS/0 금지)');
+      assert.match(v.text, /^확인 불가: /, name);
+      assert.equal(v.count, null, name + ' → 개수를 0 으로 지어내지 않는다');
+    }
+    // 이유를 **이름으로** 적는다 — git 이 우연히 던진 글자가 아니라 「since 를 못 찾았다」·「앵커 없음」이어야 읽는 사람이 원인을 안다.
+    assert.match(cases[0][1].text, /앵커 없음/);
+    assert.match(cases[1][1].text, /--since .* 못 찾았다/);
+  } finally {
+    for (const x of [noAnchor, notGit, d]) rmSync(x, { recursive: true, force: true });
+  }
 });

@@ -799,13 +799,13 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
   } catch (e) { add("WARN", "dark cells", `확인 불가: ${e.message}`); }
 }
 
-// 7-a2. ★꼬리표 없는 코드 커밋(`0334 §3 D2`) — 앵커 = 마지막 보고 도착 커밋 · 절대수+목록 · ⛔FAIL 없음(옛 커밋은 못 고친다)
-//    0 이면 PASS · 1 이상이면 WARN · git 호출 실패(앵커 없음 포함)도 WARN(확인 불가).
+// 7-a2. ★꼬리표 없는 코드 커밋(`0334 §3 D2` · 창 넓힘 `0336 A6`) — 창 = 앵커 두 개 이전부터 누적 · 절대수+목록 · ⛔FAIL 없음(옛 커밋은 못 고친다)
+//    0 이면 PASS · 1 이상이면 WARN · git 호출 실패·앵커/--since 못 찾음도 WARN(확인 불가) — 판정은 `gateVerdict`(던지지 않는다 · 시험 W5).
 {
   try {
-    const { gateLine } = await import(new URL("../../../tools/measure/0334-untagged-commits.mjs", import.meta.url).href);
-    const g = gateLine();
-    add(g.count ? "WARN" : "PASS", "untagged commits", g.text);
+    const { gateVerdict } = await import(new URL("../../../tools/measure/0334-untagged-commits.mjs", import.meta.url).href);
+    const v = gateVerdict();
+    add(v.level, "untagged commits", v.text);
   } catch (e) { add("WARN", "untagged commits", `확인 불가: ${e.message}`); }
 }
 
