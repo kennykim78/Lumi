@@ -21,7 +21,7 @@ FAIL이 하나라도 있으면 exit 비0 — 프리커밋 게이트로 안전.
 | eslint | 설정 생기기 전 auto-SKIP |
 | tsc --noEmit | tsconfig 있을 때만(engine types.d.ts/checkJs) |
 | **php -l** | `api/`·`cron/` PHP 파스(php PATH에 있을 때; 없으면 SKIP) |
-| tests | engine `node --test`(실 스크립트 생기기 전 SKIP) |
+| tests | 전수 `npm test`(= `tools/suite-run.mjs` · 잠금 + git 이 아는 시험 목록 · ignored 제외 개수·이름 출력). 경로 인자 없는 `node --test` 는 전수가 아니다(`.gitignore` 를 몰라 `_workspace` 사본까지 돈다) |
 | inline hex | `web/`·`public/`의 토큰 밖 `#rrggbb` — design.md 토큰(`public/assets`) 사용 |
 | console.log | engine/web 프로덕션 로그 누수 |
 | **engine hangul** | ★불변 #1 — `engine/`에 한글 리터럴 = 로케일 누수 |
@@ -34,7 +34,7 @@ FAIL이 하나라도 있으면 exit 비0 — 프리커밋 게이트로 안전.
 1. 빠른 읽기 `--fast` 먼저; QA 완료 선언 전 전체.
 2. FAIL 섹션만 로그 꼬리 출력 → 그것만 읽고 고치고 재실행. 통과한 파일은 안 연다.
 3. 정적 게이트가 못 잡는 것:
-   - **엔진 결정론(§3.4)** → `qa-verifier` + `lumi-test`(`node --test`).
+   - **엔진 결정론(§3.4)** → `qa-verifier` + `lumi-test`(전수 `npm test` · 단독 `node --test <파일>`).
    - **실행 웹 / design.md 시각** → `lumi-run`(`php -S`/정적) + `lumi-screens`(Playwright).
    - **SQL 인젝션 / 결제 / 방 프라이버시** → `security-auditor`.
    - **i18n 키 커버리지 / 콘텐츠 팩 스키마** → `lumi-contract`.

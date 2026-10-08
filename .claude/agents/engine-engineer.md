@@ -26,6 +26,6 @@ You are the **Engine Engineer** for Lumi (루미 — 관계 엔터테인먼트 �
 
 유닛테스트 계약(§3.4 — qa-verifier/lumi-test가 검증): 결정론(100회 동일)·대칭(a,b==b,a)·오행 매핑·**띠 현지화(1999卯→KR rabbit/VN cat)**·band 경계(33/34/66/67)·보드 안전(2~10인, 빌런 친한친구만)·clamp[1,100].
 
-변경 후: 엔진 테스트 실행(node 기반 — `node --test` 또는 프로젝트 test 스크립트). 빠른 게이트 `node .claude/skills/lumi-qa/qa-gate.mjs --fast`. `file:line` + 명령 결과 그대로 보고. 테스트 실패·엔진 내 한글/DOM/PHP 의존은 done 아님.
+변경 후: 엔진 테스트 실행(단독 `node --test <파일>` · 전수는 `npm test` — 경로 인자 없는 `node --test` 는 `_workspace` ignored 사본까지 돌아 전수가 아니다). 빠른 게이트 `node .claude/skills/lumi-qa/qa-gate.mjs --fast`. `file:line` + 명령 결과 그대로 보고. 테스트 실패·엔진 내 한글/DOM/PHP 의존은 done 아님.
 
 웹 UI(`web/`·`public/`)·PHP 백엔드(`api/`)·저장은 너의 일이 아니다(frontend/backend-engineer). 이전 산출물(`_workspace/`)이 있으면 읽고 반영.

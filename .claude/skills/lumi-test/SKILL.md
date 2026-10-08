@@ -12,9 +12,11 @@ description: Scaffold and run automated tests for Lumi — portable engine unit 
 Lumi에서 가장 높은 리스크·가장 순수한 로직은 **포터블 엔진**(`engine/*.js`)이다. 결정론이 깨지면 결과가 폴링/재진입마다 바뀌어 신뢰가 붕괴된다(비즈니스 핵심). 엔진은 순수 JS·무의존이라 **Node 내장 러너**로 충분(번들러·jest 불필요):
 
 ```bash
-node --test                     # engine/**/*.test.js 실행
-# package.json scripts.test = "node --test"  → lumi-qa 게이트 tests 칸이 SKIP→실게이트로 전환
+npm test                        # ★전수 — tools/suite-run.mjs(잠금 + git 이 아는 시험만 · ignored 제외 개수·이름 출력)
+node --test engine/fortune.test.js   # 단독 확인 — 파일을 꼭 준다
 ```
+
+⛔**경로 인자 없는 `node --test` 를 전수로 쓰지 않는다**(2026-10-08 Kenny 결정 · `0336`) — Node 24 기본 탐색은 `.gitignore` 를 몰라 `_workspace` 증거 사본까지 돈다(가짜 빨강 RB1~RB5). `_workspace` 에 남기는 시험 사본은 `.txt` 로.
 
 테스트는 `engine/__tests__/` 또는 `engine/<name>.test.js`. `import` ESM(엔진과 동일).
 
