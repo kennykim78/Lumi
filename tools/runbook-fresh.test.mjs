@@ -17,6 +17,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DOC = join(ROOT, 'docs', 'RUNBOOK-opened_at.md');
@@ -46,10 +47,18 @@ test('RB2 ★가리키는 파일이 실재한다 — 이름이 바뀌면 여기�
   const SERVER_ONLY = new Map([['api/config.local.php', 'api/config.local.example.php']]);
   const serverOnly = paths.filter((p) => SERVER_ONLY.has(p));
   const tracked = paths.filter((p) => !SERVER_ONLY.has(p));
+  /* (a) 면제 키는 전부 절차서가 실제로 가리킨다 — 안 가리키는 면제는 낡은 면제다. */
+  const unreferenced = [...SERVER_ONLY.keys()].filter((k) => !paths.includes(k));
+  assert.deepEqual(unreferenced, [], '★SERVER_ONLY 면제가 절차서에 없다 — 낡은 면제(지우거나 절차서를 고쳐라)');
+  /* (b) 면제 키는 진짜 gitignored 다 — 추적되는 파일을 면제로 숨기지 못한다. */
+  const gitOk = (args) => spawnSync('git', args, { cwd: ROOT }).status === 0;
+  const notIgnored = [...SERVER_ONLY.keys()].filter((k) => !gitOk(['check-ignore', '-q', k]));
+  assert.deepEqual(notIgnored, [], '★SERVER_ONLY 면제인데 gitignored 가 아니다');
   const twinMissing = serverOnly.map((p) => SERVER_ONLY.get(p)).filter((t) => !existsSync(join(ROOT, t)));
   assert.deepEqual(twinMissing, [], '★서버 전용 경로의 .example 짝이 없다');
-  const missing = tracked.filter((p) => !existsSync(join(ROOT, p)));
-  assert.deepEqual(missing, [], '★절차서가 없는 파일을 가리킨다 — 그대로 따라 하면 실패한다');
+  /* 「추적」은 실제 추적(git ls-files) — gitignored 파일이 로컬에 있다고 추적으로 세지 않는다. */
+  const missing = tracked.filter((p) => !existsSync(join(ROOT, p)) || !gitOk(['ls-files', '--error-unmatch', p]));
+  assert.deepEqual(missing, [], '★절차서가 추적되지 않는(없거나 gitignored) 파일을 가리킨다 — clean checkout 에서 따라 하면 실패한다');
   console.log(`# RB2 추적 경로 ${tracked.length}개 실재 확인 · gitignored server-only path ${serverOnly.length}개는 존재를 안 본다`
     + ` (.example 짝 ${serverOnly.length}개만 확인)`);
 });

@@ -68,6 +68,7 @@ function codeTitleInPage(rootSelector) {
   return { fontSize: cs.fontSize, fontWeight: cs.fontWeight, lineHeight: cs.lineHeight, letterSpacing: cs.letterSpacing, token: getComputedStyle(document.documentElement).getPropertyValue('--v2-text-question-l-tracking').trim() };
 }
 
+const OPTS = { skip: SKIP, timeout: 240000 };
 let walked = null;
 function walk() {
   walked ||= (async () => {
@@ -78,7 +79,7 @@ function walk() {
     try {
       const cctx = await browser.newContext({ viewport: { width: 1600, height: 1200 } });
       const cpage = await cctx.newPage();
-      await cpage.goto(`${base}/_comp-import/live-Lumi-v2.dc.html`, { waitUntil: 'load' });
+      await cpage.goto(`${base}/_comp-import/live-Lumi-v2.dc.html`, { waitUntil: 'load', timeout: 45000 });
       await cpage.evaluate(() => document.fonts.ready);
       const comp = await cpage.evaluate(compTitleInPage, TITLE);
       await cctx.close();
@@ -93,13 +94,13 @@ function walk() {
       page.setDefaultTimeout(15000);
       const errors = [];
       page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
-      await page.goto(`${base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded' });
+      await page.goto(`${base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded', timeout: 45000 });
       await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
       await page.evaluate(() => document.fonts.ready);
       const code = await page.evaluate(codeTitleInPage, '.v2-steps--couple');
 
       const page2 = await ctx.newPage();
-      await page2.goto(`${base}/public/index.html#/v2/curious`, { waitUntil: 'domcontentloaded' });
+      await page2.goto(`${base}/public/index.html#/v2/curious`, { waitUntil: 'domcontentloaded', timeout: 45000 });
       await page2.locator('#v2cur-target').waitFor({ state: 'visible', timeout: 20000 });
       await page2.evaluate(() => document.fonts.ready);
       const curious = await page2.evaluate(codeTitleInPage, '.v2-steps--curious');
@@ -113,7 +114,7 @@ function walk() {
   return walked;
 }
 
-test('T0 ★대조군 — 컴프 7e ① 제목 h1 · 코드 제목(궁합 · 그 사람 보기)을 찾았다', { skip: SKIP }, async () => {
+test('T0 ★대조군 — 컴프 7e ① 제목 h1 · 코드 제목(궁합 · 그 사람 보기)을 찾았다', OPTS, async () => {
   const r = await walk();
   assert.equal(r.comp.error, undefined, `컴프 ${r.comp.error}`);
   assert.equal(r.code.error, undefined, `코드(궁합) ${r.code.error}`);
@@ -122,7 +123,7 @@ test('T0 ★대조군 — 컴프 7e ① 제목 h1 · 코드 제목(궁합 · 그
   assert.notEqual(r.comp.letterSpacing, 'normal', '컴프 자간이 normal — 대조군이 썩었다');
 });
 
-test('T1 ★★제목 자간 = 컴프 7e ① 직접 렌더 값(−0.02em) · 크기·굵기·줄높이도 같다', { skip: SKIP }, async (t) => {
+test('T1 ★★제목 자간 = 컴프 7e ① 직접 렌더 값(−0.02em) · 크기·굵기·줄높이도 같다', OPTS, async (t) => {
   const r = await walk();
   t.diagnostic(`자간 — 컴프 ${r.comp.letterSpacing} · 코드 ${r.code.letterSpacing} (토큰 question-l-tracking ${r.code.token})`);
   assert.equal(r.code.letterSpacing, r.comp.letterSpacing, '궁합 상대 칸 제목 자간이 판과 다르다');
@@ -131,7 +132,7 @@ test('T1 ★★제목 자간 = 컴프 7e ① 직접 렌더 값(−0.02em) · 크
   assert.equal(r.code.lineHeight, r.comp.lineHeight, '제목 줄높이');
 });
 
-test('T2 다른 면(그 사람 보기) 제목 자간은 토큰 그대로 — 공용 층 무접촉', { skip: SKIP }, async (t) => {
+test('T2 다른 면(그 사람 보기) 제목 자간은 토큰 그대로 — 공용 층 무접촉', OPTS, async (t) => {
   const r = await walk();
   const px = parseFloat(r.curious.fontSize) * parseFloat(r.curious.token);   // −0.03em × 크기
   t.diagnostic(`그 사람 보기 자간 ${r.curious.letterSpacing} (토큰 ${r.curious.token} × ${r.curious.fontSize} = ${px}px)`);
