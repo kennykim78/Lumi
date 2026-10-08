@@ -16,6 +16,8 @@
  *   남는가(Windows 는 cmd.exe 만 죽인다) · 시험 내용.
  */
 
+import { OVERLAP_PHRASE } from './_suite-lock.mjs';
+
 export const DEFAULT_TESTS_TIMEOUT_MS = 1200000;
 export const TESTS_TIMEOUT_ENV = 'LUMI_QA_TEST_TIMEOUT_MS';
 
@@ -59,6 +61,10 @@ export function testsVerdict({ ok, timedOut = false, out, durationMs, timeoutMs 
       status: 'FAIL', counted: false, skip: null, timedOut: true,
       detail: `TIMEOUT ${Math.round(timeoutMs / 1000)}s (판정 불가) — 상한 안에 러너가 안 끝났다(실패가 아니라 **판정을 못 냈다** · 상한 = ${TESTS_TIMEOUT_ENV})${dur}`,
     };
+  }
+  // ★겹침(0336 A7) — 잠금 문이 시험 전에 막았다. 시험이 깨진 것도 판정 불가도 아니라 **돌지 않았다**.
+  if (!ok && String(out || '').includes(OVERLAP_PHRASE)) {
+    return { status: 'FAIL', counted: false, skip: null, timedOut: false, detail: `${OVERLAP_PHRASE} — 다른 전수/qa-gate 가 도는 중이라 tests 축을 안 돌렸다(끝난 뒤 다시)${dur}` };
   }
   const counted = n !== null && pass !== null && fail !== null;
   let detail = counted

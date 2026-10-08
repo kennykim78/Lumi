@@ -22,13 +22,14 @@
  *
  * ⛔**고치지 않는다 — 센다**(발주 3 · 고칠지는 감독이 목록을 보고 정한다).
  *
- * 실행: node tools/measure/0232-gate-audit.mjs [--qa=<이미 받아 둔 qa 출력>] [--wt=C:/tmp/lumi-gate]
+ * 실행: node tools/measure/0232-gate-audit.mjs [--qa=<이미 받아 둔 qa 출력>] [--wt=<사본 경로 · 없으면 실행마다 유일한 이름>]
  */
 import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { isMain } from '../_is-main.mjs';
+import { runInWorktree } from '../_worktree-run.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || `--${k}=${d}`).split('=').slice(1).join('=');
@@ -158,19 +159,17 @@ export function audit(qaOut, wt) {
 
 if (isMain(import.meta.url)) {
   const qaFile = arg('qa', '');
-  const wt = arg('wt', 'C:/tmp/lumi-gate');
-  const git = (a) => execFileSync('git', a, { cwd: ROOT, stdio: 'pipe', encoding: 'utf8' });
+  const wtArg = arg('wt', '');   // 비우면 실행마다 유일한 이름(`_worktree-run.mjs` · 0336 A7 결정 9)
 
   const qaOut = qaFile && existsSync(qaFile)
     ? readFileSync(qaFile, 'utf8')
     : (() => { throw new Error('0232-gate-audit: `--qa=<파일>` 로 `qa` 출력을 주라(게이트를 두 번 돌리지 않는다)'); })();
 
-  try { git(['worktree', 'remove', wt, '--force']); } catch { /* 없으면 그만 */ }
-  git(['worktree', 'add', '-q', '--detach', wt, 'HEAD']);
-  let r;
-  try { r = audit(qaOut, wt); } finally {
-    try { git(['worktree', 'remove', wt, '--force']); } catch { /* 지워졌으면 그만 */ }
-  }
+  // 선제 remove 없음 — 남의 실행 중인 사본을 지웠다. 정리 실패는 판정이 아니라 보고다.
+  const run = runInWorktree(ROOT, (wt) => audit(qaOut, wt), { tag: 'lumi-gate', ...(wtArg ? { wt: wtArg } : {}) });
+  if (!run.cleanup.ok) console.error(`⚠️ [0232-gate-audit] 정리 실패(감사 판정 아님): ${run.cleanup.detail}`);
+  if (run.error) throw run.error;
+  const r = run.value;
 
   const by = Object.fromEntries(BUCKETS.map((b) => [b, r.rows.filter((x) => x.bucket === b)]));
   const say = (k, v) => console.log(`${String(k).padEnd(30)} ${v}`);

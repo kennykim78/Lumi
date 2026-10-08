@@ -15,12 +15,13 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, existsSync, readdirSync, chmodSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { HARNESSES, harnessHealth, harnessRoutes, appRoutes, coverage } from '../render-coverage.mjs';
 import { stripComments } from '../strip-strings.mjs';
+import { runInWorktree } from '../_worktree-run.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const routes = () => appRoutes(readFileSync(join(ROOT, 'web/app.js'), 'utf8'));
@@ -59,25 +60,17 @@ test('V3 — ★안 도는 라우트가 **0** 이다(2-a 에 1 로 드러났던 
   assert.ok(c.routes.length > 0 && c.covered.length === c.routes.length);
 });
 
-test('V4 — ★★**뮤테이션: 하네스를 죽이면 그 라우트를 안 도는 것으로 센다**(사본에서)', () => {
-  /* ★이름은 실행마다 유일(pid·시각·난수) — 고정 이름은 동시 스위트 실행끼리 `fatal: already exists` 로 부딪쳤고,
-   *   앞 판의 「먼저 지우기」는 남의 실행 중인 사본까지 지웠다. 그래서 선제 remove 도 뺐다(내 이름은 새것이다). */
-  const wt = `C:/tmp/lumi-cov-mut-${process.pid}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-  const git = (a) => execFileSync('git', a, { cwd: ROOT, stdio: 'pipe', encoding: 'utf8' });
-  git(['worktree', 'add', '-q', '--detach', wt, 'HEAD']);
-  /* ★★**내가 만든 관리 항목을 내가 지웠는지 확인한다**(판정 `0321` §5 6).
-   *   ⚠️앞 판은 지우기 실패를 `catch {}` 로 삼켰다. 실패의 꼴(원자료 `_workspace/0321/leak-cause.txt`):
-   *   이 기계에서는 폴더에 **읽기 전용(R) 속성**이 뒤늦게 붙는다(설정 주체 모름 · `web/`·`.git/refs` 에도 있다).
-   *   Git for Windows 는 R 붙은 폴더를 못 지워 `worktree remove --force` 가 `.git/worktrees/<id>` 를
-   *   ORIG_HEAD·logs·refs 째 남기고(`Permission denied`) → 다음 회차 add 는 같은 이름이 차 있어
-   *   `lumi-cov-mutN` 을 새로 판다 ⇒ **소리 없이 하나씩 쌓였다**(0321 기준 217). 남의 핸들(공유-삭제 없이
-   *   파일을 잡은 프로세스)도 같은 꼴을 낸다.
-   *   ⇒ ① 지우기 전 **내 관리 폴더의** R 을 푼다(아는 원인) ② 관리 폴더 경로를 **만들 때** 받아 두고,
-   *   지운 뒤 **없음을 확인**한다. 남았으면 던진다(모르는 원인은 터진다).
-   *   ⛔재시도·대기 없음 — 남은 것을 이름과 내용으로 말하고 빨개진다(치우기는 `git worktree prune`). */
-  const admin = git(['-C', wt, 'rev-parse', '--absolute-git-dir']).trim();
-  let body = null;
-  try {
+test('V4 — ★★**뮤테이션: 하네스를 죽이면 그 라우트를 안 도는 것으로 센다**(사본에서)', (t) => {
+  /* ★이름은 실행마다 유일(pid·시각·난수) — `tools/_worktree-run.mjs`. 고정 이름은 동시 스위트 실행끼리
+   *   `fatal: already exists` 로 부딪쳤고, 앞 판의 「먼저 지우기」는 남의 실행 중인 사본까지 지웠다.
+   *
+   * ★★**두 판정을 가른다**(`0336 §3 A7` · 결정 8). ① **뮤테이션 판정** = `r.error` — 사본에서 하네스를 죽였더니
+   *   라우트를 안 도는 것으로 세나. ② **정리 판정** = `r.cleanup` — 사본을 다 치웠나.
+   *   옛 판은 ② 를 ① 의 단언 끝에 묶어, 전수 부하 때 `.git/worktrees/<id>` 가 `Permission denied` 로 안 지워지면
+   *   (원자료 `_workspace/0321/leak-cause.txt` · 이 기계의 읽기 전용 속성/남의 핸들) **뮤테이션이 맞았는데 빨개졌다**.
+   *   ⇒ ② 의 실패는 **숨기지 않고**(진단 + stderr + 남은 이름) ① 을 빨갛게 하지 않는다. 치우기: `git worktree prune`.
+   *   ⛔재시도·대기 없음. */
+  const r = runInWorktree(ROOT, (wt) => {
     const target = join(wt, 'tools/wordbreak-sweep.mjs');
     const before = readFileSync(target, 'utf8');
     // ★사본에서만 깨뜨린다 — 진짜 나무는 안 건드린다.
@@ -88,27 +81,16 @@ test('V4 — ★★**뮤테이션: 하네스를 죽이면 그 라우트를 안 �
     // 그 자가 혼자 떠받치던 라우트가 **안 도는 것**으로 떨어진다.
     const live = harnessRoutes(wt, HARNESSES.filter((h) => !h.includes('wordbreak-sweep')));
     const rs = appRoutes(readFileSync(join(wt, 'web/app.js'), 'utf8'));
-    const lost = rs.filter((r) => !bent.hit.has(r));
+    const lost = rs.filter((x) => !bent.hit.has(x));
     assert.ok(lost.length > 0, '★하네스를 죽였는데 안 도는 라우트가 안 늘었다 — 이 잠금이 공허하다');
-    assert.deepEqual(lost, rs.filter((r) => !live.hit.has(r)), '죽인 것과 뺀 것이 같은 결과라야 한다');
-  } catch (e) {
-    body = e;
-  }
-  // ① R 풀기 — 내가 만든 관리 폴더와 그 아래 폴더만(Windows 에서 chmod 쓰기 비트 = 읽기 전용 속성 해제)
-  const writable = (d) => {
-    chmodSync(d, 0o777);
-    for (const e of readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) writable(join(d, e.name));
-  };
-  if (existsSync(admin)) writable(admin);
-  let removeErr = '';
-  try { git(['worktree', 'remove', wt, '--force']); } catch (e) { removeErr = String(e.stderr || e.message).trim(); }
-  const leftAdmin = existsSync(admin) ? readdirSync(admin) : null;
-  const leftTree = existsSync(wt);
-  if (body) throw body;
-  assert.ok(leftAdmin === null && !leftTree,
-    `★사본 worktree 를 만들고 **다 못 지웠다** — 관리 폴더 ${admin} ${leftAdmin === null ? '없음' : `남음[${leftAdmin.join(', ')}]`}`
-    + ` · 사본 폴더 ${leftTree ? '남음' : '없음'} · remove: ${removeErr || '(출력 없음)'}`
-    + ' — R 은 풀었다 ⇒ 다른 원인(남의 핸들 등 · Windows). 치우기: git worktree prune');
+    assert.deepEqual(lost, rs.filter((x) => !live.hit.has(x)), '죽인 것과 뺀 것이 같은 결과라야 한다');
+  }, { tag: 'lumi-cov-mut' });
+  // ① 뮤테이션 판정 — 정리와 무관하게 먼저 낸다.
+  if (r.error) throw r.error;
+  // ② 정리 판정 — 보고하되 ① 을 빨갛게 하지 않는다(단언이 아니라 출력).
+  t.diagnostic(`cleanup.ok=${r.cleanup.ok} · ${r.cleanup.detail}`);
+  if (!r.cleanup.ok) process.stderr.write(`⚠️ [0232-coverage V4] 정리 실패(뮤테이션 판정 아님): ${r.cleanup.detail}\n`);
+  assert.equal(typeof r.cleanup.ok, 'boolean', '정리 판정이 나와야 한다(값은 진단으로 낸다)');
 });
 
 test('V5 — ★잣대가 **너무 넓지 않다**(멀쩡한 자를 죽었다고 안 한다)', () => {

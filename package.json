@@ -5,7 +5,7 @@
   "description": "LUMI — 시간대별 오늘의 운세 / 관계 엔터테인먼트 플랫폼 (웹 우선, 빌드리스 ESM)",
   "type": "module",
   "scripts": {
-    "test": "node --test",
+    "test": "node tools/suite-run.mjs",
     "dev": "node tools/dev-server.mjs",
     "test:e2e": "node tests/e2e/run.mjs",
     "qa": "node .claude/skills/lumi-qa/qa-gate.mjs",

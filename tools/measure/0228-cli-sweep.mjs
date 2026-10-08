@@ -26,6 +26,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { isMain } from '../_is-main.mjs';
+import { runInWorktree } from '../_worktree-run.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || `--${k}=${d}`).split('=').slice(1).join('=');
@@ -219,24 +220,25 @@ export const FLAKY = Object.freeze([
 export const NOT_COUNTED = '⓪ 기준 없음(종료 2)';
 
 /** ★사본을 만들고 · 돌리고 · **버린다**. 진짜 나무가 안 다치는 것이 이 절차의 요점이다. */
-export function sweepInWorktree(at = 'C:/tmp/lumi-sweep') {
-  const git = (a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' });
-  try { git(['worktree', 'remove', at, '--force']); } catch { /* 없으면 그만 */ }
-  git(['worktree', 'add', '-q', '--detach', at, 'HEAD']);
-  try {
-    const rows = sweep(at);
+export function sweepInWorktree(at) {
+  /* ★이름은 실행마다 유일(`_worktree-run.mjs`) — 옛 고정 사본 이름은 동시 실행끼리 부딪쳤고, 선제 remove 는
+   *   남의 사본을 지웠다(0336 A7 결정 9). `at` 을 직접 주면 그 경로를 그대로 쓴다(이미 있으면 add 가 큰 소리로 실패). */
+  const r = runInWorktree(ROOT, (wt) => {
+    const rows = sweep(wt);
     // ★사본이 **얼마나 더러워졌나** — 「사본에서 돌린다」가 값을 한 증거다.
-    const dirty = execFileSync('git', ['-C', at, 'status', '--short'], { encoding: 'utf8' })
+    const dirty = execFileSync('git', ['-C', wt, 'status', '--short'], { encoding: 'utf8' })
       .split('\n').filter(Boolean).length;
     return { rows, dirty };
-  } finally {
-    try { git(['worktree', 'remove', at, '--force']); } catch { /* 지워졌으면 그만 */ }
-  }
+  }, { tag: 'lumi-sweep', ...(at ? { wt: at } : {}) });
+  // 정리 실패는 판정이 아니다 — 숨기지 않고 말한다.
+  if (!r.cleanup.ok) console.error(`⚠️ [0228-cli-sweep] 정리 실패(스윕 판정 아님): ${r.cleanup.detail}`);
+  if (r.error) throw r.error;
+  return r.value;
 }
 
 if (isMain(import.meta.url)) {
   const out = arg('out', '_workspace/0228');
-  const { rows, dirty } = sweepInWorktree(arg('wt', 'C:/tmp/lumi-sweep'));
+  const { rows, dirty } = sweepInWorktree(arg('wt', ''));
   const by = Object.fromEntries(BUCKETS.map((b) => [b, rows.filter((r) => r.bucket === b)]));
   const L = [];
   L.push('# CLI 전수 — **아무도 안 돌린 자** (생성물 · `0228` 조건 3-b)');
