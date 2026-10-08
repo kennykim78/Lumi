@@ -135,13 +135,20 @@ const EMPTYING_RHS = /^(?:null|undefined|new\s+(?:Map|Set|WeakMap|WeakSet)\(\s*\
 
 /** ★0336 A2 · 필드별 — 0 이 **유효한 값**인 필드(생시 0 = 자시 · 생일 · 이름 · 나이)는 `0`·`false`·`''` 을 비움으로 안 센다.
  *  「지웠다」가 「자시로 바꿨다」로 통과하던 구멍(B5 qa ③ · 변이 `_memorySelfHour = 0`). 이런 이름은 `null`/`undefined`/빈 컨테이너만 비움이다. */
-const ZERO_VALID_FIELD = /hour|birth|name|gender|age|day|index/i;
-const SCALAR_EMPTY = /^(?:false|0|''|"")$/;
+/* ★0336 A2 qa-batch — 부분문자열 정규식(`age` 가 `_memoryAge` 불리언을 잡던 오탐)을 **명시 표**로 바꿨다.
+ *   인벤토리(web/ `_memory*` 스칼라 · 이 회차 실측): identity.js 의 `_memoryId`(익명 id) · `_memorySelfBirth` · `_memorySelfHour` ·
+ *   `_memorySelfName` = 0·빈문자가 유효한 스칼라 → **`null`/`undefined` 만** 비움(빈 컨테이너 `[]`·`{}`·`new Map()` 도 비움 아님).
+ *   `_memoryAge`·`_memorySpicy`(settingsStore.js) = 불리언(`=== true` 로 읽음) → `false` 가 곧 비움(면제).
+ *   컨테이너 폴백(Map/Set/배열/객체)은 일반 규칙(EMPTYING_RHS). ⚠️표에 없는 새 스칼라는 일반 규칙을 따른다 —
+ *   아래 DD3c 가 표의 이름이 인벤토리에 실제 있는지(낡은 항목)와 스칼라 `= null` 초기화 폴백이 표에 있는지를 본다. */
+export const ZERO_VALID_SCALARS = new Set(['_memoryId', '_memorySelfBirth', '_memorySelfHour', '_memorySelfName', '_held_day']);
+export const BOOLEAN_FIELDS = new Set(['_memoryAge', '_memorySpicy']);
+const NULLISH_ONLY = /^(?:null|undefined)$/;
 export function isEmptying(varName, rhs) {
   const r = String(rhs).trim();
-  if (!EMPTYING_RHS.test(r)) return false;
-  if (ZERO_VALID_FIELD.test(varName) && SCALAR_EMPTY.test(r)) return false;
-  return true;
+  if (ZERO_VALID_SCALARS.has(varName)) return NULLISH_ONLY.test(r);   // 0·false·''·[]·{}·new Map() 전부 비움 아님
+  if (BOOLEAN_FIELDS.has(varName)) return NULLISH_ONLY.test(r) || r === 'false';
+  return EMPTYING_RHS.test(r);
 }
 
 /** clearAllLocal 이 **이른 반환 앞에서** 부르는 함수들이 비우는 `file:_이름` 집합. */
@@ -210,10 +217,28 @@ test('DD5 ★내보내기는 **있다**(약속만 있고 없는 것이 아니다
   assert.ok(String(ko.settings && ko.settings.exportData || '').trim(), '내보내기 라벨이 없다');
 });
 
-test('DD3b ★필드별 비움 — 0 이 유효한 필드(생시 · 생일 · 이름)에서 0/false/빈문자는 비움이 아니다(0336 A2)', () => {
-  for (const name of ['_memorySelfHour', '_memorySelfBirth', '_memorySelfName', '_held_day'])
-    for (const rhs of ['0', 'false', "''"]) assert.equal(isEmptying(name, rhs), false, `${name} = ${rhs} 가 비움으로 통과한다`);
-  for (const name of ['_memorySelfHour', '_memorySelfName']) assert.equal(isEmptying(name, 'null'), true);
-  assert.equal(isEmptying('_resultOpen', 'false'), true, '대조군: 불리언 상태는 false 가 비움');
-  assert.equal(isEmptying('_memorySelfHour', '_memorySelfHour'), false, '자기 대입은 비움이 아니다');
+test('DD3b ★필드별 비움 — 0 이 유효한 스칼라(생시 · 생일 · 이름 · id)는 null/undefined 만 비움이다(0336 A2)', () => {
+  for (const name of ZERO_VALID_SCALARS)
+    for (const rhs of ['0', 'false', "''", '[]', '{}', 'new Map()', 'new Set()', '_x'])
+      assert.equal(isEmptying(name, rhs), false, `${name} = ${rhs} 가 비움으로 통과한다`);
+  for (const name of ZERO_VALID_SCALARS)
+    for (const rhs of ['null', 'undefined']) assert.equal(isEmptying(name, rhs), true, `${name} = ${rhs} 는 비움`);
+  // 불리언은 면제 — `_memoryAge = false` 는 올바른 비움(M5 대조).
+  for (const name of BOOLEAN_FIELDS) {
+    assert.equal(isEmptying(name, 'false'), true, `${name} = false 는 올바른 비움이다(불리언)`);
+    assert.equal(isEmptying(name, 'null'), true);
+    assert.equal(isEmptying(name, `${name}`), false, '자기 대입은 비움이 아니다');
+  }
+  assert.equal(isEmptying('_resultOpen', 'false'), true, '대조군: 표 밖 일반 필드는 일반 규칙');
+  assert.equal(isEmptying('_memory', 'new Map()'), true);
+  assert.equal(isEmptying('_memory', '_memory'), false);
+});
+
+test('DD3c ★표↔인벤토리 — 표의 이름은 실제 선언이어야 하고, 스칼라(`= null`) 폴백은 표에 있어야 한다', () => {
+  const inv = memoryFallbackInventory().map((id) => id.split(':')[1]);
+  for (const n of [...ZERO_VALID_SCALARS].filter((x) => x !== '_held_day').concat([...BOOLEAN_FIELDS]))
+    assert.ok(inv.includes(n), `표의 ${n} 이 인벤토리에 없다 — 낡은 항목`);
+  // 이름에 hour|birth|name|gender|age|day|index|id 가 든 폴백은 사람이 표에 분류했는지 확인한다(분류 누락 = 구 오탐/미탐의 원인).
+  for (const n of inv.filter((x) => /hour|birth|name|gender|age|day|index|id$/i.test(x)))
+    assert.ok(ZERO_VALID_SCALARS.has(n) || BOOLEAN_FIELDS.has(n), `${n} 을 ZERO_VALID_SCALARS/BOOLEAN_FIELDS 에 분류하라`);
 });

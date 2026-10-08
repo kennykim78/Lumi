@@ -43,6 +43,21 @@ test('undefined 반환도 캐시(재실행 방지)', () => {
   assert.equal(has('u'), true);
 });
 
+test('invalidate() 전체 비움 — 2건 memo 뒤 size()===0 · has() 둘 다 false (삭제 훅 계약 · 0336 A2)', () => {
+  invalidate();
+  memo('del-a', () => ({ birth: '1985-02-12' }));
+  memo('del-b', () => 2);
+  assert.equal(size(), 2, '전제: 2건이 들어 있다');
+  invalidate();
+  assert.equal(size(), 0, '★invalidate() 뒤 캐시가 비어야 한다(삭제한 사람의 계산 결과 잔존 0)');
+  assert.equal(has('del-a'), false);
+  assert.equal(has('del-b'), false);
+  // 재호출은 fn 을 다시 돈다(죽은 분기 `if (false) clear` 가 아니라 실제로 비웠다는 증거).
+  let calls = 0;
+  memo('del-a', () => ++calls);
+  assert.equal(calls, 1);
+});
+
 test('invalidate(key) 후 재계산', () => {
   invalidate();
   let calls = 0;
