@@ -16,7 +16,10 @@ import {
 } from './0234-gate-denominator.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
-const QA = join(ROOT, '_workspace', '0234', 'qa-arrival.txt');
+/* ★`0336 §3 B4`(결정 7 (A)) — 그 회차 qa 출력(`_workspace/0234/qa-arrival.txt` · gitignore)의
+ *   **바이트 그대로 추적 사본**(sha256 은 `fixtures/README.md` 행). 깨끗한 사본에서 D5·D6·D7 이 빨갰고
+ *   D9 는 `existsSync` 로 **조용히 통과**했다 — 이제 입력이 늘 있으니 그 우회로도 뺐다. */
+const QA = join(ROOT, 'tools', 'measure', 'fixtures', '0234-qa-arrival.txt');
 
 test('D1 ★어순 둘 다 읽는다 — 「13 라우트」와 「라우트 13」(양성·음성)', () => {
   assert.equal(denominatorWide('13 라우트 · 위반 0').n, 13);
@@ -96,7 +99,7 @@ test('D10 ★★옛 자가 **자기가 무엇인지 말한다**(`0236` 조건 2-
 });
 
 test('D9 ★산출이 「자2 의 수 = 그 항목의 분모」로 읽히지 않게 **경고를 달았다**', () => {
-  if (!existsSync(QA)) return;
+  assert.ok(existsSync(QA), `★고정 입력이 없다: ${QA} — 조용히 통과하지 않는다`);
   const { L } = report(readFileSync(QA, 'utf8'));
   const md = L.join('\n');
   assert.ok(/증거이지 그 항목의 분모가 아니다/.test(md),

@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { RULES, rows, unmatched } from './0198-cell-map.mjs';
-import { table, evidenceOf, slotsOf, overlap } from './0244-rule-table.mjs';
+import { table, evidenceOf, slotsOf, overlap, report } from './0244-rule-table.mjs';
 import { perFile, clusters, realDenominator, notBuildScreens, NOT_BUILD_RULES } from './0244-bucket-census.mjs';
 import { gap, cardName, CARDNAME_NOTE } from './0244-tarot-gap.mjs';
 import { readers, contradictions, selfTest, dsBundle, packCheck } from './0244-stale-check.mjs';
@@ -47,7 +47,10 @@ test('C3 ★★1-c 는 **축이 둘**이다 — 축 A 만 보고 「도장 0」�
   assert.equal(inChapter, withSlot.length, '★슬롯을 가리키는데 장에 없는 규칙이 생겼다 — 그것이 값이다');
   /* ★★축 B — **이 셀들이 그 슬롯으로 간다는 근거**는 ⛔원리적으로 못 본다.
    *   ⇒ 도장 대상은 **슬롯을 가리키는 규칙 전부**다(그 사실을 자가 적었는지 든다). */
-  const md = readFileSync(join(ROOT, '_workspace/0244/rule-table.md'), 'utf8');
+  /* ★`0336 §3 B4`(결정 7 (A)) — 디스크의 `_workspace/0244/rule-table.md`(gitignore) 대신 **그 파일을 쓰는
+   *   함수의 출력**을 직접 든다(CLI 는 report(t) 에 줄바꿈 하나를 붙여 그대로 쓴다). 깨끗한 사본에서 입력 없음으로 빨갰고,
+   *   디스크 사본은 **옛 실행의 산출**이라 생성기가 바뀌어도 초록일 수 있었다 — 지금 생성기를 문다. */
+  const md = report(t);
   assert.match(md, /축이 둘이다/, '★축을 안 갈랐다 — 그러면 「도장 0」이 거짓이 된다');
   assert.match(md, /원리적으로 못 본다/, '★못 보는 축을 안 적었다');
 });

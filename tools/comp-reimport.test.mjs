@@ -8,7 +8,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, readdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { measure, checkPredictions, unexpectedChanges, backupName, findNewExport,
@@ -21,6 +22,23 @@ const TOOL = join(ROOT, 'tools', 'comp-reimport.mjs');
 const CANON_PATH = join(IMPORT_DIR, CANON);
 const MISSING = !existsSync(CANON_PATH) && '컴프 스냅샷 부재';
 const OLD = join(IMPORT_DIR, 'live-Yeona-Redesign.jul21-backup.dc.html');
+
+/*
+ * ★★`0336 §3 B4`(결정 7 (B)) — **옛 사본·백업은 추적하지 않는다**(`.gitignore` · 한 장 0.3~0.7 MB × 20+).
+ *   그래서 깨끗한 사본에서는 그 파일들에 기대는 단언이 **입력 없음**으로 빨갰다(R1·R2·R6).
+ *   ⇒ 기대는 단언만 **이유를 찍고 SKIP** 한다 — node 요약 `ℹ skipped N` 과 qa-gate `tests` 줄 `skip N` 에 **센다**.
+ *   ⛔조용히 통과하지 않는다: 이유 문자열이 `입력 없음(미추적)` 으로 시작한다(grep 으로 셀 수 있다).
+ *   ★R6 의 백업 이름 단언은 **임시 폴더 픽스처**로 옮겨 SKIP 없이 늘 돈다(입력을 스스로 만든다).
+ *   ⚠️못 보는 것: 백업이 **있는** 작업 사본에서만 R1-b·R2·R3 이 돈다 — 깨끗한 사본의 초록은 그 셋을 안 본다.
+ */
+const OLD_COPIES = ['prev-live-baseline.dc.html', 'Yeona Redesign.dc.html'];
+const BACKUPS_MIN = 10;
+const backupCount = existsSync(IMPORT_DIR) ? readdirSync(IMPORT_DIR).filter((f) => /-backup/.test(f)).length : 0;
+const oldMissing = OLD_COPIES.filter((f) => !existsSync(join(IMPORT_DIR, f)));
+const oldNote = oldMissing.length ? ' · 옛 사본 없음 ' + oldMissing.join(', ') : '';
+const BACKUPS_MISSING = (backupCount < BACKUPS_MIN || oldMissing.length > 0)
+  && '입력 없음(미추적): _comp-import 백업 ' + backupCount + '/' + BACKUPS_MIN + oldNote
+  + ' — gitignore 대용량 · 깨끗한 사본에선 안 돈다';
 
 /* ★★2026-08-26 — **자식 프로세스가 부모의 로그를 덮고 있었다.**
  *   이 도구는 교체 뒤 게이트로 `node --test` 를 돌고, 그 안에서 `R3` 이 **이 도구를 다시 실행**한다
@@ -96,10 +114,16 @@ test('R1 ★새 export 가 없으면 **조용히 성공하지 않는다** — ex
   assert.match(r.stderr, /새 export 없음/);
   // ★뺀 후보를 **목록으로** 찍는다 — 안 찍으면 「없다」와 「걸러졌다」가 같아진다.
   assert.match(r.stderr, /뺀 후보 \d+/);
+});
+
+/* ★`0336 §3 B4` — R1 에서 **백업에 기대는 한 줄만** 떼어 냈다(나머지 R1 은 깨끗한 사본에서도 돈다). */
+test('R1-b ★뺀 후보 목록에 **백업**이 사유와 함께 찍힌다', { skip: MISSING || BACKUPS_MISSING }, () => {
+  const r = run(`--canon=${CANON}`);
+  assert.equal(r.status, 1);
   assert.match(r.stderr, /백업/);
 });
 
-test('R2 ★「새」는 이름이 아니라 시계로 정한다 — 옛 사본은 후보가 아니다', { skip: MISSING }, () => {
+test('R2 ★「새」는 이름이 아니라 시계로 정한다 — 옛 사본은 후보가 아니다', { skip: MISSING || BACKUPS_MISSING }, () => {
   const f = findNewExport();
   assert.equal(f.path, null, `새 export 가 없어야 한다: ${f.path}`);
   const names = f.skipped.map((x) => x.f);
@@ -111,7 +135,7 @@ test('R2 ★「새」는 이름이 아니라 시계로 정한다 — 옛 사본�
   assert.ok(f.skipped.filter((x) => x.why === '백업').length >= 10);
 });
 
-test('R3 ★있을 때의 경로 — 옛 백업을 새 export 인 척 `--dry`(정본 무접촉)', { skip: MISSING || !existsSync(OLD) }, () => {
+test('R3 ★있을 때의 경로 — 옛 백업을 새 export 인 척 `--dry`(정본 무접촉)', { skip: MISSING || (!existsSync(OLD) && '입력 없음(미추적): _comp-import 백업 live-Yeona-Redesign.jul21-backup.dc.html — gitignore 대용량') }, () => {
   const before = statSync(CANON_PATH);
   const r = run(OLD, `--canon=${CANON}`, '--dry');
   assert.match(r.stdout, /회계\(전 → 후\)/);
@@ -182,9 +206,20 @@ test('R5 예상 밖 변화 — **예측이 틀린 것과 예측을 안 한 것�
 });
 
 test('R6 백업 이름은 **덮지 않는다** · 예측은 **전부 검사 가능한 형태**다', { skip: MISSING }, () => {
-  const n = backupName(IMPORT_DIR, 'jul21');   // 이미 있는 날짜
-  assert.equal(n, 'live-Yeona-Redesign.jul21-backup-2.dc.html', '같은 이름이면 접미를 붙인다');
-  assert.equal(backupName(IMPORT_DIR, '9999'), 'live-Yeona-Redesign.9999-backup.dc.html');
+  /* ★`0336 §3 B4`(결정 7 (A)) — 「이미 있는 날짜」를 **진짜 백업(gitignore)에 기대지 않고** 임시 폴더에 만든다.
+   *   전에는 `IMPORT_DIR` 의 jul21 백업이 있어야 했고, 깨끗한 사본에서 접미 없는 이름이 나와 빨갰다. */
+  const dir = mkdtempSync(join(tmpdir(), 'ci-backupname-'));
+  try {
+    writeFileSync(join(dir, 'live-Yeona-Redesign.jul21-backup.dc.html'), '');
+    const n = backupName(dir, 'jul21', 'live-Yeona-Redesign.dc.html');   // 이미 있는 날짜
+    assert.equal(n, 'live-Yeona-Redesign.jul21-backup-2.dc.html', '같은 이름이면 접미를 붙인다');
+    writeFileSync(join(dir, n), '');
+    assert.equal(backupName(dir, 'jul21', 'live-Yeona-Redesign.dc.html'), 'live-Yeona-Redesign.jul21-backup-3.dc.html',
+      '둘째 접미도 덮지 않는다');
+    assert.equal(backupName(dir, '9999', 'live-Yeona-Redesign.dc.html'), 'live-Yeona-Redesign.9999-backup.dc.html');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
   /* ★★1판은 `PREDICTIONS.length === 7` 로 잠갔다. **그 수는 이력이 쌓이면 늘어난다** —
    *   맞은 예측을 `retired` 로 **남기기로 한 순간**(0064) 총계는 단조 증가가 됐고, 7 은 썩었다.
    *   ⇒ 재는 것은 **총계**가 아니라 **① 활성이 비어 있지 않은가 ② 전부 검사 가능한 형태인가**다. */

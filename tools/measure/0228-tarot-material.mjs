@@ -64,7 +64,10 @@ export function ritualCards() {
  * ★`0216 §2-c` 가 수리해 놓고 **자리를 못 정한** 세 줄(`TBD-ⓑ`).
  * ⛔주소를 손으로 적는 대신 **그 회차의 산출을 읽는다**(사본이 썩지 않게).
  */
-export const TBD_SOURCE = '_workspace/0216/migrate-run.md';
+/* ★`0336 §3 B4`(결정 7 (A)) — 그 회차 산출(`_workspace/0216/migrate-run.md` · gitignore)의
+ *   **바이트 그대로 추적 사본**이다(sha256 은 `fixtures/README.md` 행). 깨끗한 사본에서 M7·M8 이
+ *   입력 없음으로 빨갰다. 그 회차는 닫혔으므로 원본은 다시 안 바뀐다 — 사본이 썩을 자리가 없다. */
+export const TBD_SOURCE = 'tools/measure/fixtures/0216-migrate-run.md';
 export function tbdCells(md = readFileSync(join(ROOT, TBD_SOURCE), 'utf8')) {
   const out = [];
   for (const m of md.matchAll(/\|\s*`ritual\.([a-z_]+)\.lines\[(\d+)\]`\s*\|\s*\*\*TBD-ⓑ\*\*/g)) {

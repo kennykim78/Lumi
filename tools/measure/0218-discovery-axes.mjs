@@ -87,11 +87,19 @@ export const WHY = Object.freeze([
   },
 ]);
 
+/**
+ * ★고정 입력(`0336 §3 B4` · 결정 7 (A)) — `_workspace/0212/cell-map.json`(1.27 MB · gitignore)에서
+ *   **discovery ⓐ 행만** 떠 온 추적 사본이다(`cellId`·`shape`·`rule` 셋 · 이 자가 읽는 칸은 `shape` 하나).
+ *   ⛔`_workspace/` 를 읽던 때는 깨끗한 사본에서 D3·D4·D6 이 **입력 없음으로 빨갰다**.
+ *   원본 sha256 · 뜬 방법은 `fixtures/README.md` 행에 있다.
+ */
+export const CELLS_FIXTURE = 'tools/measure/fixtures/0212-cell-map-discovery.json';
+
 /** `cell-map` 의 discovery ⓐ 셀 69. */
 export function cells() {
-  const map = JSON.parse(readFileSync(join(ROOT, '_workspace', '0212', 'cell-map.json'), 'utf8'));
+  const map = JSON.parse(readFileSync(join(ROOT, CELLS_FIXTURE), 'utf8'));
   const rows = map.filter((r) => r.rule === 'a-discovery-why-traced');
-  if (!rows.length) throw new Error('0218-discovery-axes: cell-map 에 discovery ⓐ 셀이 0 — 먼저 `node tools/measure/0212-cell-map.mjs`');
+  if (!rows.length) throw new Error(`0218-discovery-axes: ${CELLS_FIXTURE} 에 discovery ⓐ 셀이 0`);
   return rows;
 }
 
