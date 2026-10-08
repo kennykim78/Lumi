@@ -138,11 +138,13 @@ const EMPTYING_RHS = /^(?:null|undefined|new\s+(?:Map|Set|WeakMap|WeakSet)\(\s*\
 /* ★0336 A2 qa-batch — 부분문자열 정규식(`age` 가 `_memoryAge` 불리언을 잡던 오탐)을 **명시 표**로 바꿨다.
  *   인벤토리(web/ `_memory*` 스칼라 · 이 회차 실측): identity.js 의 `_memoryId`(익명 id) · `_memorySelfBirth` · `_memorySelfHour` ·
  *   `_memorySelfName` = 0·빈문자가 유효한 스칼라 → **`null`/`undefined` 만** 비움(빈 컨테이너 `[]`·`{}`·`new Map()` 도 비움 아님).
- *   `_memoryAge`·`_memorySpicy`(settingsStore.js) = 불리언(`=== true` 로 읽음) → `false` 가 곧 비움(면제).
+ *   `_memorySpicy`(settingsStore.js) = 불리언(`setSpicyOptOut(false)` 가 `false` 를 쓴다) → `false` 가 곧 비움(면제).
+ *   `_memoryAge` 는 면제가 아니다(0338 T3-e): `null`·`true` 만 쓰고 `false` 를 쓰는 곳 0 → ZERO_VALID_SCALARS(null 만 비움). DD3d 가 근거를 코드에서 읽는다.
  *   컨테이너 폴백(Map/Set/배열/객체)은 일반 규칙(EMPTYING_RHS). ⚠️표에 없는 새 스칼라는 일반 규칙을 따른다 —
  *   아래 DD3c 가 표의 이름이 인벤토리에 실제 있는지(낡은 항목)와 스칼라 `= null` 초기화 폴백이 표에 있는지를 본다. */
-export const ZERO_VALID_SCALARS = new Set(['_memoryId', '_memorySelfBirth', '_memorySelfHour', '_memorySelfName']);
-export const BOOLEAN_FIELDS = new Set(['_memoryAge', '_memorySpicy']);
+// `_memoryAge` 도 여기다(0338 T3-e): `false` 를 쓰는 곳이 0(null·true 뿐)이라 `false` 는 유효값이 아니다 → null/undefined 만 비움.
+export const ZERO_VALID_SCALARS = new Set(['_memoryId', '_memorySelfBirth', '_memorySelfHour', '_memorySelfName', '_memoryAge']);
+export const BOOLEAN_FIELDS = new Set(['_memorySpicy']);
 const NULLISH_ONLY = /^(?:null|undefined)$/;
 export function isEmptying(varName, rhs) {
   const r = String(rhs).trim();
@@ -229,7 +231,7 @@ test('DD3b ★필드별 비움 — 0 이 유효한 스칼라(생시 · 생일 ·
       for (const rhs of ['null', 'undefined']) assert.equal(isEmptying(name, rhs), true, `${name} = ${rhs} 는 비움`);
   } finally { ZERO_VALID_SCALARS.delete('_held_day'); }
   assert.equal(ZERO_VALID_SCALARS.has('_held_day'), false, '합성 이름이 표에 남았다');
-  // 불리언은 면제 — `_memoryAge = false` 는 올바른 비움(M5 대조).
+  // 불리언은 면제 — `false` 를 실제로 쓰는 필드(`_memorySpicy`)만. `_memoryAge = false` 는 비움이 아니다(DD3d · M5).
   for (const name of BOOLEAN_FIELDS) {
     assert.equal(isEmptying(name, 'false'), true, `${name} = false 는 올바른 비움이다(불리언)`);
     assert.equal(isEmptying(name, 'null'), true);
@@ -238,6 +240,23 @@ test('DD3b ★필드별 비움 — 0 이 유효한 스칼라(생시 · 생일 ·
   assert.equal(isEmptying('_resultOpen', 'false'), true, '대조군: 표 밖 일반 필드는 일반 규칙');
   assert.equal(isEmptying('_memory', 'new Map()'), true);
   assert.equal(isEmptying('_memory', '_memory'), false);
+});
+
+/* ★0338 T3-e — 면제(BOOLEAN_FIELDS = `false` 를 비움으로 인정)는 **그 필드가 `false` 를 실제로 쓸 때만** 근거가 있다.
+ *   settingsStore.js 를 읽어 대입 우변을 센다: `_memoryAge` 는 `null`(초기·clearSettings) 과 `true`(confirmAge) 뿐, `false` 를 쓰는 곳 0 →
+ *   `false` 는 이 필드의 유효값이 아니다 → 면제를 걷는다(`_memoryAge = false` 로 바꾼 훅은 빨개야 한다 · M5).
+ *   `_memorySpicy` 는 `setSpicyOptOut(false)` 가 `!!optedOut` 로 false 를 쓴다 → 유효값 → 면제 유지. */
+test('DD3d ★면제 필드 목록을 찍고, 면제가 `false` 를 실제로 쓰는 필드에만 있다(0338 T3-e)', (t) => {
+  const src = stripComments(readFileSync(pjoin(WEB, 'settingsStore.js'), 'utf8'), 'web/settingsStore.js');
+  const names = [...BOOLEAN_FIELDS];
+  t.diagnostic(`EXEMPT_BOOLEAN ${names.length} ${JSON.stringify(names)}`);
+  for (const name of names) {
+    const rhs = [...src.matchAll(new RegExp(`\\b${name}\\s*=(?!=)\\s*([^;\\n]*)`, 'g'))].map((m) => m[1].trim());
+    const writesFalse = rhs.some((r) => r === 'false' || r.startsWith('!!'));
+    t.diagnostic(`  ${name} 대입 우변 ${JSON.stringify(rhs)} · false 를 쓴다=${writesFalse}`);
+    assert.ok(writesFalse, `★${name} 은 \`false\` 를 쓰는 곳이 0 이다(우변 ${JSON.stringify(rhs)}) — 면제 근거 없음. BOOLEAN_FIELDS 에서 걷어라`);
+  }
+  assert.equal(isEmptying('_memoryAge', 'false'), false, '`_memoryAge = false` 는 비움이 아니다(null 만)');
 });
 
 test('DD3c ★표↔인벤토리 — 표의 이름은 실제 선언이어야 하고, 이름 정규식(hour|birth|name|gender|age|day|index|id$)에 걸린 폴백은 표에 분류돼 있어야 한다(걸리지 않는 이름의 스칼라는 안 본다)', () => {
