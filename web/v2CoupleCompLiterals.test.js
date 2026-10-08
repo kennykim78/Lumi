@@ -186,15 +186,15 @@ export function scanCss(src) {
   const tails = [];
   let stopMarkers = 0;
   for (const c of comments) {
-    const m = /comp-literal\s+(?:RC\d+-[A-Z]\s+)?(\S+)(?:\s+\(\w+\))?\s*\*\/$/.exec(c.text);   // 「comp-literal 12a」 · 「comp-literal RC23-K 15b (13e)」
+    const m = /comp-literal\s+(?:(RC\d+-[A-Z])\s+)?(\S+)(?:\s+\(\w+\))?\s*\*\/$/.exec(c.text);   // 「comp-literal 12a」 · 「comp-literal RC23-K 15b (13e)」
     const stop = /RULES 19 ④/.test(c.text) && !/\n/.test(c.text);
     if (!m && !stop) continue;
     const line = lineOf(c.at);
     const on = decls.filter((d) => d.line === line && d.end < c.at);
     if (!on.length) throw new Error(`꼬리 주석 앞에 선언이 없다 — 줄 ${line}`);
     if (m) {
-      for (const d of on) d.tail = m[1];
-      tails.push({ line, board: m[1], sel: on[0].sel, decls: on.map((d) => d.text) });
+      for (const d of on) d.tail = m[2];
+      tails.push({ line, rc: m[1] || null, board: m[2], sel: on[0].sel, decls: on.map((d) => d.text) });
     } else { stopMarkers += 1; for (const d of on) d.stopped = true; }
   }
   return { decls, tails, stopMarkers };
@@ -247,7 +247,7 @@ const fillTokens = (s, tokens) => s.replace(/\{([a-z0-9-]+)\}/g, (_, n) => {
  * ★판정 — 문제 목록(빈 목록 = 맞다) + 셈. 화면·브라우저 0.
  * @returns {{problems:string[], counts:object}}
  */
-export function judgeCss(css, tokens, { table = COMP_LITERALS, stopped = STOPPED, boards = null } = {}) {
+export function judgeCss(css, tokens, { table = COMP_LITERALS, stopped = STOPPED, boards = null, registry = null } = {}) {
   const p = [];
   const { decls, tails, stopMarkers } = scanCss(css);
   const lit = decls.filter((d) => PX.test(d.value));
@@ -270,6 +270,17 @@ export function judgeCss(css, tokens, { table = COMP_LITERALS, stopped = STOPPED
   }
   table.forEach((e, i) => { if (!used.has(i)) p.push(`S3 목록 행에 꼬리가 없다 — ${e.sel} {${e.decls.join(' ; ')}}`); });
   if (tails.length !== table.length) p.push(`S3 꼬리 ${tails.length} ≠ 목록 ${table.length}`);
+  /* T3-a(0338 §2-4 2) 꼬리 접두 RC ∈ 등재 RC 목록(design-requests) · 판 id ∈ 그 RC 의 판 목록 */
+  let tailRcChecked = 0;
+  if (registry) {
+    for (const t of tails) {
+      if (!t.rc) continue;
+      tailRcChecked += 1;
+      const bs = registry.get(t.rc);
+      if (!bs) p.push(`T3 등재 안 된 RC ${t.rc} — 줄 ${t.line} ${t.sel} {${t.decls.join(' ; ')}}`);
+      else if (!bs.has(t.board)) p.push(`T3 판 ${t.board} 는 ${t.rc} 의 판 목록(${[...bs].sort().join(' ')})에 없다 — 줄 ${t.line} ${t.sel}`);
+    }
+  }
   /* S2 ① 0 — 같은 가족 같은 값은 「같은 값 · 다른 용도」로 적힌 것만 */
   let sameCount = 0;
   const firstOne = [];
@@ -295,9 +306,31 @@ export function judgeCss(css, tokens, { table = COMP_LITERALS, stopped = STOPPED
   }
   return {
     problems: p,
-    counts: { literalPx: lit.length, tails: tails.length, table: table.length, stopped: stopDecls.length, sameValueOtherUse: sameCount, firstClassLiteral: firstOne.length, absentEvidence: absent, loose: loose.length, stopMarkers, unitlessOutOfScope: decls.filter(isUnitless).length, emOutOfSameValue: decls.filter((d) => hasEm(d.value)).length },
+    counts: { tailRcChecked, literalPx: lit.length, tails: tails.length, table: table.length, stopped: stopDecls.length, sameValueOtherUse: sameCount, firstClassLiteral: firstOne.length, absentEvidence: absent, loose: loose.length, stopMarkers, unitlessOutOfScope: decls.filter(isUnitless).length, emOutOfSameValue: decls.filter((d) => hasEm(d.value)).length },
     scope: SCOPE,
   };
+}
+
+/**
+ * ★T3-a — design-requests.md 의 `## ... RCnn-X` 절마다 그 RC 의 판 id 를 읽는다: 제목 줄의 `15a~15f` 범위 · 절 안 굵은 `**15a**`.
+ * 제목 줄의 굵지 않은 판 id(예: RC22-J 제목의 「7i 이어 표」 — 이어받은 옛 판 이름)는 이 RC 의 판이 아니라 읽지 않는다.
+ * 등재 RC 가 0 이면 던진다(폴백으로 채우지 않는다). 안 보는 것: 굵지 않게 적힌 판 id · 절 밖에 적힌 판.
+ */
+export function parseRcRegistry(md) {
+  const reg = new Map();
+  for (const sec of md.split(/^(?=## )/m)) {
+    const head = sec.split('\n', 1)[0];
+    const m = /^##\s+\S*\s*(RC\d+-[A-Z])\b/.exec(head);
+    if (!m) continue;
+    const set = reg.get(m[1]) || new Set();
+    for (const r of head.matchAll(/\b(\d{1,2})([a-z])~\*{0,2}(?:\d{1,2})?([a-z])\b/g)) {
+      for (let c = r[2].charCodeAt(0); c <= r[3].charCodeAt(0); c += 1) set.add(r[1] + String.fromCharCode(c));
+    }
+    for (const r of sec.matchAll(/\*\*(\d{1,2}[a-z])\*\*/g)) set.add(r[1]);
+    reg.set(m[1], set);
+  }
+  if (!reg.size) throw new Error('등재 RC 0 — design-requests.md 에서 RC 절을 못 읽었다');
+  return reg;
 }
 
 /** `_workspace/0334/comp-literals.txt` 의 ② 행(머리 `#` 아닌 줄 중 `comp-literal` 행). */
@@ -317,7 +350,9 @@ const boards = (id) => {
 };
 
 test('S1~S4 ★RULES 19 — 분류 안 된 px 0 · ① 리터럴 0 · 목록 = 꼬리 · 판 증거', (t) => {
-  const r = judgeCss(CSS, TOKENS, { boards });
+  const r = judgeCss(CSS, TOKENS, { boards, registry: parseRcRegistry(read('.Lumi_doc/design-requests.md')) });
+  t.diagnostic(`T3-a 접두 꼬리 검증 ${r.counts.tailRcChecked}/${r.counts.tails}`);
+  assert.ok(r.counts.tailRcChecked > 0, 'T3-a 검증 0 — 자가 안 봤다');
   t.diagnostic(`SCOPE ${r.scope}`);
   t.diagnostic(`COUNTS ${JSON.stringify(r.counts)}`);
   t.diagnostic(`④ 목록 ${STOPPED.length} = CSS 표지 ${r.counts.stopMarkers}`);
@@ -404,6 +439,45 @@ test('S6 ★뮤테이션(순수) — 되돌린 토큰 · 지운 꼬리 · 꼬리
   assert.ok(judgeCss(stray, TOKENS, { boards }).problems.some((x) => x.startsWith('④ 표지가 목록에 없다')), '④ 표지 뮤테이션을 못 잡았다');
   const backMinus3 = swap('  top: 50%;\n  transform: translateY(-50%);', '  top: 50%;\n  margin-top: -3px;\n  transform: translateY(-50%);');
   assert.ok(judgeCss(backMinus3, TOKENS, { boards }).problems.some((x) => x.startsWith('S1 분류 안 된')), '되돌린 −3 을 못 잡았다');
+});
+
+test('S8 ★T3-a(0338 §2-4 2) — 꼬리 접두 RC 는 design-requests.md 등재 · 판 id 는 그 RC 의 판 목록 · 없는 RC/판 변이가 운다', (t) => {
+  const reg = parseRcRegistry(read('.Lumi_doc/design-requests.md'));
+  t.diagnostic(`등재 RC ${reg.size}: ${[...reg.keys()].join(' ')}`);
+  t.diagnostic(`RC23-K 판 ${reg.get('RC23-K') ? [...reg.get('RC23-K')].join(' ') : '없음'}`);
+  assert.deepEqual([...(reg.get('RC23-K') || [])].sort(), ['15a', '15b', '15c', '15d', '15e', '15f'], 'RC23-K 판 목록 읽기');
+  assert.ok(reg.get('RC22-J').has('14e') && !reg.get('RC22-J').has('15b'), 'RC22-J 판 목록 읽기');
+  const pos = judgeCss(CSS, TOKENS, { boards, registry: reg });
+  assert.deepEqual(pos.problems, [], '양성 대조 — 기존 꼬리 전수 초록');
+  const tails = scanCss(CSS).tails;
+  const prefixed = tails.filter((x) => x.rc);
+  t.diagnostic(`꼬리 ${tails.length} · 접두 있음 ${prefixed.length}(검증 ${pos.counts.tailRcChecked}) · 접두 없음 ${tails.length - prefixed.length} — 접두 없는 꼬리는 판 id 가 BOARD_FILE 에 있는지(S4)만 본다`);
+  assert.equal(prefixed.length, 5);
+  assert.equal(pos.counts.tailRcChecked, prefixed.length, '검증 수 ≠ 접두 꼬리 수 — 자가 안 봤다');
+  const swap = (from, to) => {
+    const n = CSS.split(from).length - 1;
+    if (n !== 1) throw new Error(`뮤테이션 자리 ${n} 곳 — 「${from}」`);
+    return CSS.replace(from, to);
+  };
+  const L = 'right: 18px; /* comp-literal RC23-K 15b (13e) */';
+  const cases = [
+    ['없는 RC', swap(L, 'right: 18px; /* comp-literal RC99-K 15b (13e) */'), /T3 .*RC99-K/],
+    ['등재 아닌 글자 RC', swap(L, 'right: 18px; /* comp-literal RC23-Z 15b (13e) */'), /T3 .*RC23-Z/],
+    ['RC 의 판 목록에 없는 판 id', swap(L, 'right: 18px; /* comp-literal RC23-K 15z (13e) */'), /T3 .*15z/],
+    ['다른 RC 의 판 id', swap(L, 'right: 18px; /* comp-literal RC22-J 15b (13e) */'), /T3 판 15b 는 RC22-J/],
+  ];
+  for (const [name, css, re] of cases) {
+    assert.notEqual(css, CSS, `${name}: 고착`);
+    const m = judgeCss(css, TOKENS, { boards, registry: reg });
+    assert.ok(m.problems.some((x) => re.test(x)), `${name}: 못 잡았다 — ${m.problems.join(' / ') || '0'}`);
+  }
+  /* 등재 쪽 변이 — 목록에서 RC23-K 를 뺀 사본 · 그 RC 에서 15b 를 뺀 사본: 접두 꼬리 다섯이 전부 운다 */
+  const noRc = new Map([...reg].filter(([k]) => k !== 'RC23-K'));
+  assert.equal(judgeCss(CSS, TOKENS, { boards, registry: noRc }).problems.filter((x) => x.startsWith('T3 ')).length, prefixed.length, '등재 RC 를 뺐는데 다섯이 다 안 운다');
+  const noBoard = new Map([...reg].map(([k, v]) => [k, k === 'RC23-K' ? new Set([...v].filter((b) => b !== '15b')) : v]));
+  assert.equal(judgeCss(CSS, TOKENS, { boards, registry: noBoard }).problems.filter((x) => x.startsWith('T3 ')).length, prefixed.length, '판 15b 를 뺐는데 다섯이 다 안 운다');
+  assert.throws(() => parseRcRegistry('아무 RC 도 없는 글'), /등재 RC 0/);
+  assert.equal(judgeCss(CSS, TOKENS, { boards }).counts.tailRcChecked, 0, 'registry 없이 부르면 T3 는 건너뛴다 — 그 사실을 센다');
 });
 
 test('S7 ★RC23-K 15b · 15c(0336 §9-4 R4) — ④ 0 · 15b 다섯 = 꼬리 · 15c 토큰 · 뮤테이션(토큰→리터럴 · 15b 값 ±1) 운다', (t) => {
