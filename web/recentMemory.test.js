@@ -257,19 +257,41 @@ test('★승격 — W-B 회귀 0: recentTrend 미전달이면 기존 우선순�
  */
 const RATIO_MAX = 3;
 
-/** 같은 판에서 재고 **최솟값**을 쓴다(부하 잡음 제거). */
-function costOf(fn, n = 200, rounds = 5) {
-  for (let i = 0; i < 20; i += 1) fn();                     // 워밍업(JIT)
-  let best = Infinity;
+/**
+ * ★0338 T3-d — **라운드마다 대조군·대상을 이웃해서 재고, 비율의 중앙값**을 쓴다.
+ * 옛 방식은 대조군 최솟값과 대상 최솟값을 **서로 다른 시각**에 따로 뽑아 나눴다 — 부하 지터가
+ * 한쪽 최솟값에만 실리면 비율이 어긋난다(전수 3 판 중 1 판 빨강). 이제 한 라운드 안의 두 블록은
+ * 같은 틱에 붙어 있고(순서는 라운드마다 번갈아 편향을 지운다), 튄 라운드는 중앙값이 버린다.
+ */
+function pairedMedianRatio(baselineFn, subjectFn, { rounds = 15, n = 40, warmup = 20, now = () => Number(process.hrtime.bigint()) / 1e6 } = {}) {
+  for (let i = 0; i < warmup; i += 1) { baselineFn(); subjectFn(); }
+  const block = (fn) => { const t0 = now(); for (let i = 0; i < n; i += 1) fn(); return now() - t0; };
+  const ratios = [];
   for (let r = 0; r < rounds; r += 1) {
-    const t0 = process.hrtime.bigint();
-    for (let i = 0; i < n; i += 1) fn();
-    best = Math.min(best, Number(process.hrtime.bigint() - t0) / 1e6 / n);
+    let b; let s;
+    if (r % 2 === 0) { b = block(baselineFn); s = block(subjectFn); } else { s = block(subjectFn); b = block(baselineFn); }
+    ratios.push(s / b);
   }
-  return best;
+  const sorted = [...ratios].sort((x, y) => x - y);
+  const mid = sorted.length >> 1;
+  const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  return { median, ratios };
 }
 
-test('비용 — 7일 재계산이 **대조군(같은 7일 직접 계산) 대비** 안에 있다 ⛔절대 ms 안 쓴다', () => {
+test('비용 잣대 — 한 라운드가 튀어도 중앙값 비율은 안 흔들린다(0338 T3-d · 가설: 같은 틱 섞임)', () => {
+  // 가짜 시계: 함수가 호출될 때마다 정해진 비용만큼 시계를 민다. 시계는 대조군·대상이 공유한다.
+  let clock = 0;
+  const now = () => clock;
+  let subjectCalls = 0;
+  const baseline = () => { clock += 1; };
+  const subject = () => { subjectCalls += 1; clock += subjectCalls > 10 && subjectCalls <= 20 ? 50 : 2; }; // 한 라운드만 25배
+  const r = pairedMedianRatio(baseline, subject, { rounds: 5, n: 10, warmup: 0, now });
+  assert.equal(r.ratios.length, 5, '라운드 수만큼 비율이 나온다');
+  assert.equal(Math.max(...r.ratios) > 10, true, '튄 라운드가 실제로 비율에 들어 있다(공허 방지)');
+  assert.equal(r.median, 2, `중앙값 ${r.median} — 튄 한 라운드(${r.ratios.map((x) => x.toFixed(2)).join(',')})에 끌려갔다`);
+});
+
+test('비용 — 7일 재계산이 **대조군(같은 7일 직접 계산) 대비** 안에 있다 ⛔절대 ms 안 쓴다', (t) => {
   const user = userOf('1994-03-11');
   const days = recentDates(DATE);
   assert.equal(days.length, RECENT_WINDOW, '대조군이 창과 다른 날수를 돈다');
@@ -277,10 +299,14 @@ test('비용 — 7일 재계산이 **대조군(같은 7일 직접 계산) 대비
   const baseline = () => { for (const d of days) generateDaily(user, d, FORTUNE, undefined, 'bored'); };
   const subject = () => recentTrend({ user, date: DATE, todayScore: 70, pack: FORTUNE, situation: 'bored' });
 
-  const base = costOf(baseline);
-  const ratio = costOf(subject) / base;
+  const measured = pairedMedianRatio(baseline, subject);
+  const ratio = measured.median;
+  // 잘리지 않게 전부 찍는다(0338 T3-d): 라운드별 비율 전체 + 중앙값 + 상한.
+  const line = `[recentMemory 비용비율] median=${ratio} rounds=${measured.ratios.length} `
+    + `ratios=[${measured.ratios.join(', ')}] RATIO_MAX=${RATIO_MAX}`;
+  t.diagnostic(line);
   assert.ok(ratio <= RATIO_MAX,
-    `재계산이 대조군의 ${ratio.toFixed(2)}배 — ${RATIO_MAX}배를 넘었다(같은 판에서 잰 비율이라 부하 탓이 아니다)`);
+    `재계산이 대조군의 ${ratio.toFixed(2)}배 — ${RATIO_MAX}배를 넘었다(라운드 중앙값 · ${line})`);
   assert.ok(ratio > 0.2,
     `재계산이 대조군의 ${ratio.toFixed(2)}배 — 너무 싸다. 일을 안 하고 있는지 본다(잣대가 공허해진다)`);
 
@@ -293,7 +319,11 @@ test('비용 — 7일 재계산이 **대조군(같은 7일 직접 계산) 대비
    *   ★이것은 자를 넓힌 것이 아니다 — 자는 그대로고 **양성 대조가 제 일을 하게** 고친 것이다. */
   const mult = Math.max(4, Math.ceil((RATIO_MAX * 2) / Math.max(ratio, 0.2)));
   const slow = () => { for (let i = 0; i < mult; i += 1) subject(); };
-  const slowRatio = costOf(slow, 60) / base;
+  // ★0338 T3-d 2차: 양성 대조도 **같은 자(라운드 짝 중앙값)** 로 잰다. 옛 코드는 여기만 최솟값/최솟값이라
+  //   중앙값 ratio 와 **종류가 다른 두 수를 비교**했다(전수 2 판째 1.80배로 빨강 · 중앙값 ratio 는 2.14 로 멀쩡했다).
+  const slowMeasured = pairedMedianRatio(baseline, slow);
+  const slowRatio = slowMeasured.median;
+  t.diagnostic(`[recentMemory 양성대조] median=${slowRatio} mult=${mult} ratios=[${slowMeasured.ratios.join(', ')}]`);
   assert.ok(slowRatio > RATIO_MAX,
     `★느린 가짜(창의 ${mult}배)가 ${slowRatio.toFixed(2)}배로 안 걸렸다 — 문턱이 너무 헐겁다`
     + `(실측 비율 ${ratio.toFixed(2)} 에서 뽑은 배수다)`);
