@@ -7124,7 +7124,7 @@ function settingsBuildEditor(rowKey, moduleEl) {
     saveBtn.addEventListener('click', async () => {
       const { birth } = input.read();
       // 0334 B7 qa — 값이 눈에 보이게 들어 있는데 「넣어주세요」는 틀린 말이다.
-      //   빈 칸 → today.needBirth · 무언가 적혔는데 못 쓰는 값(미래·오늘·만 10세 미만·없는 날·덜 적음) → birth.invalid
+      //   빈 칸 → today.needBirth · 무언가 적혔는데 못 쓰는 값(미래·오늘·없는 날·덜 적음) → birth.invalid · 국가 하한(KR 13·VN 16) 미달 → onboarding.tooYoung(아래 0336 A5)
       //   (renderToday·couple 과 같은 갈래 · 컴프 10 「연령 미달은 인라인 문구 birth.invalid」 · 새 문구 0).
       const typed = (input.el.querySelector('input[inputmode="numeric"]') || {}).value || '';
       if (!birth && !typed.trim()) { note.hidden = false; note.textContent = t('today.needBirth'); return; }

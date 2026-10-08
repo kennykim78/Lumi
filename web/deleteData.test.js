@@ -141,7 +141,7 @@ const EMPTYING_RHS = /^(?:null|undefined|new\s+(?:Map|Set|WeakMap|WeakSet)\(\s*\
  *   `_memoryAge`·`_memorySpicy`(settingsStore.js) = 불리언(`=== true` 로 읽음) → `false` 가 곧 비움(면제).
  *   컨테이너 폴백(Map/Set/배열/객체)은 일반 규칙(EMPTYING_RHS). ⚠️표에 없는 새 스칼라는 일반 규칙을 따른다 —
  *   아래 DD3c 가 표의 이름이 인벤토리에 실제 있는지(낡은 항목)와 스칼라 `= null` 초기화 폴백이 표에 있는지를 본다. */
-export const ZERO_VALID_SCALARS = new Set(['_memoryId', '_memorySelfBirth', '_memorySelfHour', '_memorySelfName', '_held_day']);
+export const ZERO_VALID_SCALARS = new Set(['_memoryId', '_memorySelfBirth', '_memorySelfHour', '_memorySelfName']);
 export const BOOLEAN_FIELDS = new Set(['_memoryAge', '_memorySpicy']);
 const NULLISH_ONLY = /^(?:null|undefined)$/;
 export function isEmptying(varName, rhs) {
@@ -218,11 +218,17 @@ test('DD5 ★내보내기는 **있다**(약속만 있고 없는 것이 아니다
 });
 
 test('DD3b ★필드별 비움 — 0 이 유효한 스칼라(생시 · 생일 · 이름 · id)는 null/undefined 만 비움이다(0336 A2)', () => {
-  for (const name of ZERO_VALID_SCALARS)
-    for (const rhs of ['0', 'false', "''", '[]', '{}', 'new Map()', 'new Set()', '_x'])
-      assert.equal(isEmptying(name, rhs), false, `${name} = ${rhs} 가 비움으로 통과한다`);
-  for (const name of ZERO_VALID_SCALARS)
-    for (const rhs of ['null', 'undefined']) assert.equal(isEmptying(name, rhs), true, `${name} = ${rhs} 는 비움`);
+  // ★합성 이름 `_held_day`(실제 인벤토리에 없다)는 표 규칙 자체를 재는 용도라 **이 시험 안에서만** 표에 넣었다 빼낸다 —
+  //   내보내는 ZERO_VALID_SCALARS 는 실제 선언만 든다(DD3c 가 「표의 이름 = 실제 선언」을 예외 없이 본다).
+  ZERO_VALID_SCALARS.add('_held_day');
+  try {
+    for (const name of ZERO_VALID_SCALARS)
+      for (const rhs of ['0', 'false', "''", '[]', '{}', 'new Map()', 'new Set()', '_x'])
+        assert.equal(isEmptying(name, rhs), false, `${name} = ${rhs} 가 비움으로 통과한다`);
+    for (const name of ZERO_VALID_SCALARS)
+      for (const rhs of ['null', 'undefined']) assert.equal(isEmptying(name, rhs), true, `${name} = ${rhs} 는 비움`);
+  } finally { ZERO_VALID_SCALARS.delete('_held_day'); }
+  assert.equal(ZERO_VALID_SCALARS.has('_held_day'), false, '합성 이름이 표에 남았다');
   // 불리언은 면제 — `_memoryAge = false` 는 올바른 비움(M5 대조).
   for (const name of BOOLEAN_FIELDS) {
     assert.equal(isEmptying(name, 'false'), true, `${name} = false 는 올바른 비움이다(불리언)`);
@@ -234,11 +240,12 @@ test('DD3b ★필드별 비움 — 0 이 유효한 스칼라(생시 · 생일 ·
   assert.equal(isEmptying('_memory', '_memory'), false);
 });
 
-test('DD3c ★표↔인벤토리 — 표의 이름은 실제 선언이어야 하고, 스칼라(`= null`) 폴백은 표에 있어야 한다', () => {
+test('DD3c ★표↔인벤토리 — 표의 이름은 실제 선언이어야 하고, 이름 정규식(hour|birth|name|gender|age|day|index|id$)에 걸린 폴백은 표에 분류돼 있어야 한다(걸리지 않는 이름의 스칼라는 안 본다)', () => {
   const inv = memoryFallbackInventory().map((id) => id.split(':')[1]);
-  for (const n of [...ZERO_VALID_SCALARS].filter((x) => x !== '_held_day').concat([...BOOLEAN_FIELDS]))
+  for (const n of [...ZERO_VALID_SCALARS, ...BOOLEAN_FIELDS])
     assert.ok(inv.includes(n), `표의 ${n} 이 인벤토리에 없다 — 낡은 항목`);
   // 이름에 hour|birth|name|gender|age|day|index|id 가 든 폴백은 사람이 표에 분류했는지 확인한다(분류 누락 = 구 오탐/미탐의 원인).
+  // ⚠️관측 범위 = **이름 정규식에 걸리는 폴백만**. 이름이 정규식 밖인 `= null` 스칼라(예: `_memoryToken`)는 이 시험이 못 본다.
   for (const n of inv.filter((x) => /hour|birth|name|gender|age|day|index|id$/i.test(x)))
     assert.ok(ZERO_VALID_SCALARS.has(n) || BOOLEAN_FIELDS.has(n), `${n} 을 ZERO_VALID_SCALARS/BOOLEAN_FIELDS 에 분류하라`);
 });

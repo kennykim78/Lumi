@@ -44,10 +44,12 @@ test('undefined 반환도 캐시(재실행 방지)', () => {
 });
 
 test('invalidate() 전체 비움 — 2건 memo 뒤 size()===0 · has() 둘 다 false (삭제 훅 계약 · 0336 A2)', () => {
-  invalidate();
+  // ★앞 시험이 남긴 항목 수를 **재서** 기준으로 쓴다 — 첫 `invalidate()` 가 0 으로 만든다는 가정에 기대지 않는다
+  //   (그 가정이 곧 이 시험이 증명할 대상이다 · 앞에 호출하면 「비웠다」가 공짜로 통과한다).
+  const base = size();
   memo('del-a', () => ({ birth: '1985-02-12' }));
   memo('del-b', () => 2);
-  assert.equal(size(), 2, '전제: 2건이 들어 있다');
+  assert.equal(size(), base + 2, `전제: 기준 ${base} 건 위에 2건이 더 들어 있다`);
   invalidate();
   assert.equal(size(), 0, '★invalidate() 뒤 캐시가 비어야 한다(삭제한 사람의 계산 결과 잔존 0)');
   assert.equal(has('del-a'), false);
