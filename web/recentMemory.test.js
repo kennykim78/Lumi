@@ -291,6 +291,24 @@ test('비용 잣대 — 한 라운드가 튀어도 중앙값 비율은 안 흔�
   assert.equal(r.median, 2, `중앙값 ${r.median} — 튄 한 라운드(${r.ratios.map((x) => x.toFixed(2)).join(',')})에 끌려갔다`);
 });
 
+/* ★0340 L1 ⓓ — 위 시험은 중앙값(2)이 **최솟값(2)과 같아서** 「중앙값→최솟값」 변이가 살아남았다(0338 qa-t3-d).
+ *   여기서는 라운드 비율을 전부 다르게 만들어 median ≠ min ≠ mean ≠ max 로 세운다: 라운드 비용 [3,2,4,5,9] → 비율 정렬 [2,3,4,5,9]. */
+test('비용 잣대 — 중앙값은 최솟값·평균·최댓값과 갈리는 자리에서 중앙값이다(0340 L1 ⓓ · 중앙값→최솟값 변이 사살)', () => {
+  let clock = 0;
+  const now = () => clock;
+  const costs = [3, 2, 4, 5, 9];
+  let call = 0;
+  const baseline = () => { clock += 1; };
+  const subject = () => { clock += costs[call]; call += 1; };
+  const r = pairedMedianRatio(baseline, subject, { rounds: 5, n: 1, warmup: 0, now });
+  const sorted = [...r.ratios].sort((a, b) => a - b);
+  assert.deepEqual(sorted, [2, 3, 4, 5, 9], '재료 비율이 의도와 다르다(자리 잠금)');
+  assert.equal(r.median, 4, `중앙값 ${r.median}`);
+  assert.notEqual(r.median, sorted[0], '중앙값이 최솟값과 같으면 이 시험은 최솟값 변이를 못 잡는다');
+  assert.notEqual(r.median, sorted.reduce((a, b) => a + b, 0) / sorted.length, '중앙값이 평균과 같다');
+  assert.notEqual(r.median, sorted[sorted.length - 1], '중앙값이 최댓값과 같다');
+});
+
 test('비용 — 7일 재계산이 **대조군(같은 7일 직접 계산) 대비** 안에 있다 ⛔절대 ms 안 쓴다', (t) => {
   const user = userOf('1994-03-11');
   const days = recentDates(DATE);
