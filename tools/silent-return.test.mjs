@@ -37,12 +37,11 @@ function walk(dir, out = []) {
   return out;
 }
 
-/** 알고도 둔 나머지(0338 T3-c 전수) — S3′ 은 `t.skip` 으로 고쳐 여기 없다. */
+/** 알고도 둔 나머지(0338 T3-c 전수) — S3′ 과 comp-arrival 뮤테이션 A(0340 L1 ⓒ)는 `t.skip` 으로 고쳐 여기 없다. */
 const OPEN = [
-  'tools/comp-arrival.test.mjs',
   'tools/value-slots.test.mjs',
 ];
-const OPEN_COUNT = 4; // comp-arrival 1 + value-slots 3 (V2 · V4 · V5)
+const OPEN_COUNT = 3; // value-slots 3 (V2 · V4 · V5)
 
 test('SR1 ★입력 부재 → 조용한 return 전수 — S3′ 은 t.skip 이라 없다 · 남은 꼴은 목록과 같다', () => {
   const found = new Map();
@@ -59,6 +58,11 @@ test('SR1 ★입력 부재 → 조용한 return 전수 — S3′ 은 t.skip 이�
 test('SR2 ★S3′ 은 t.skip 으로 센다(깨끗한 사본 skipped +1)', () => {
   const src = readFileSync(join(ROOT, 'web/v2CoupleCompLiterals.test.js'), 'utf8');
   assert.match(src, /test\('S3′[^\n]*\(t\) => \{\n\s*if \(!existsSync\(join\(ROOT, LIST_REL\)\)\) \{[^\n]*t\.skip\(/, 'S3′ 가 t.skip 이 아니다');
+});
+
+test('SR4 ★comp-arrival 뮤테이션 A 의 「옛 사본 부재」는 t.skip 으로 센다(깨끗한 사본 skipped +1 · 0340 L1 ⓒ)', () => {
+  const src = readFileSync(join(ROOT, 'tools/comp-arrival.test.mjs'), 'utf8');
+  assert.match(src, /뮤테이션 A[^\n]*\{ skip: MISSING \}, \(t\) => \{\n\s*if \(!existsSync\(join\(ROOT, OLD\)\)\) \{[^\n]*t\.skip\(/, '옛 사본 부재가 t.skip 이 아니다');
 });
 
 test('SR3 ★뮤테이션 — 탐지기가 꼴을 잡고 정직한 꼴·무관한 꼴은 안 잡는다', () => {

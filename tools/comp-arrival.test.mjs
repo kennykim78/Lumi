@@ -28,8 +28,8 @@ test('정본 — 앵커 있음 · sha256 기준선 동일(0026 재기준) · RC9
   assert.equal(r.rows[0].verdict, '반영');
 });
 
-test('★뮤테이션 A — 옛 사본은 「반영」이 아니라 「대상 부재」로 FAIL 한다(실사고 재현)', { skip: MISSING }, () => {
-  if (!existsSync(join(ROOT, OLD))) { console.log('   (옛 사본 부재 — 합성으로 대체)'); return; }
+test('★뮤테이션 A — 옛 사본은 「반영」이 아니라 「대상 부재」로 FAIL 한다(실사고 재현)', { skip: MISSING }, (t) => {
+  if (!existsSync(join(ROOT, OLD))) { t.skip('옛 사본 부재(_comp-import/Yeona Redesign.dc.html · 작업 사본 밖) — 합성 뮤테이션 B 가 대신 잰다; 실사고 재현은 안 쟀다'); return; }
   const r = inspect(OLD);
   assert.equal(r.rows[0].anchored, false, '옛 사본에 13g 가 있으면 이 뮤테이션이 성립하지 않는다');
   assert.equal(r.rows[0].absent[0].count, 0, '옛 사본에는 옛 문구도 없다 — 그래서 absent 단독이면 PASS 했다');
