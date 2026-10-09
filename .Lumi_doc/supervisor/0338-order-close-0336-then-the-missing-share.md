@@ -197,3 +197,59 @@ R0 ③(v1 라이브 재임포트)은 디자인 MCP 403 때문에 못 했다. 조
 ### 9-7. 지표(이 절)
 
 트리거 C 1 · Kenny 새 물음 0(K-016 예고만) · 결정 기록 2(K-014 · K-015) · 추천 불일치 1(K-014) · 범위 넓힘 1(「상대 이름 없이」 → 상대의 무엇이든 + 내 이름) · 새 글자 1(「오늘의 케미 한 문장」) · 디자인 발주 1(RC24-L 브리프 · 보내기는 D1) · 예상 7 중 맞음 6.
+
+## 10. ★K15 빨강 뒤 — 트리거 A(2026-10-09 09:2x · director 셸 `date` = `2026-10-09T09:21+0900`)
+
+> 받은 것: K15 체커 원자료 `_workspace/0338/k15/`(잰 해시 `fcd2b3e` · ①~⑤ 초록 · ⑥ 빨강 · ⑦ 막힘) · 메인 조치 셋(`61c1ae0` 감독 문서 · `01650fc` = `git merge --no-ff origin/main` · Opus qa 둘 = `_workspace/0338/qa-t6/verdict.txt` · `_workspace/0338/qa-legal/verdict.txt` 둘 다 CONDITIONAL).
+> 잰 것(director 셸 · 쓰기 직전): `git diff --name-status fcd2b3e 01650fc` = **M 2**(`.Lumi_doc/supervisor/0338-…md` · `KENNY.md`) · `git rev-parse 01650fc^{tree}` = `61c1ae0^{tree}` = `a6acc328…` · `git merge-base --is-ancestor origin/main 01650fc` = 참 · `origin/main` = `9e869c8` · `git rev-list --count origin/main..01650fc` = **41** · `git diff --name-only origin/main..01650fc` 최상위 = `.claude` 6 · `.Lumi_doc` 11 · `i18n` 2 · `package.json` 1 · `public` 4 · `tools` 28 · `web` 24(**api · cron · sql · engine · content · index.php · .htaccess = 0**).
+
+### 10-1. 예상(먼저 적음 · 원자료 열기 전) ↔ 실제
+
+| # | 예상 | 실제 | 가름 |
+|---|---|---|---|
+| F1 | diff 가 감독 문서뿐이면 ② 는 그대로 넘어간다 60% | **넘어가지 않는다** — 시험이 감독 문서를 **산 채로** 읽는다(§10-2) | 틀림 — 모형 교정: 「문서 diff = 시험 무관」은 이 저장소에서 거짓이다. `tools/order-conflict.mjs` `sweep()` 이 `.Lumi_doc/supervisor/*-order-*.md` **본문 전부**를 읽고, 바뀐 0338 이 그 안에 있다 |
+| F2 | qa CONDITIONAL 의 빈칸은 push(화면) 를 막지 않는다 80% | 막지 않는다(§10-3) | 맞음 |
+| F3 | Kenny 게이트가 하나 남는다 40% | 하나(PowerShell 이 가드 밖 = 안전장치 설정) | 맞음 |
+
+### 10-2. ② 는 넘어가는가 — **아니다 · `01650fc` 에서 ②·③ 을 다시 잰다**
+
+- ⑦ 「잰 해시 = push 해시」는 글자 그대로다. `fcd2b3e` 의 나무와 `01650fc` 의 나무는 다르다(감독 문서 2 파일).
+- 「문서만 다르다」로 넘기려면 그 문서를 읽는 시험이 0 이어야 한다. 0 이 아니다: `sweep()`(`tools/order-conflict.mjs:204-211` · 모든 `NNNN-order-*.md` 본문)을 `tools/order-conflict.test.mjs:86` · `tools/measure/0224-guard.test.mjs:22` · `tools/measure/0240-direction.test.mjs:48` 이 부르고, `tools/_round-naming.test.mjs:49,69` 와 `tools/measure/0222-widen.test.mjs:23-24` 가 감독 폴더를 직접 읽는다. 바뀐 `0338` 본문은 sweep 의 입력이다.
+- director 가 `01650fc` 에서 그 다섯 파일만 돌려 봤다: **42 pass / 0 fail**(⚠️출력을 `tail` 로 잘라 찍은 판이라 종료 코드는 근거가 아니다 — 참고값). 다섯 밖에서 감독 문서를 읽는 자를 전수로 세지는 않았다 → 부분 재측정으로 ② 를 대신하지 않는다.
+- **판정: ② `npm test` 직렬 2 판 + ③ `qa-gate` 1 판을 `01650fc` 에서 다시 돌린다**(겹치지 않게 · 원자료 `_workspace/0338/k15b/` · 각 판 앞뒤 `git rev-parse HEAD` 를 찍는다). ⚠️**메인 트리에서 돌리지 않는다** — 이 §10 과 KENNY 갱신이 메인 트리에 미커밋으로 있고, 바로 그 0338 본문을 `sweep()` 이 읽는다. `C:\tmp\k15b-01650fc-<시각>` worktree(`01650fc` 고정 · `node_modules` junction · 끝나면 junction 먼저 `rmdir` 뒤 worktree 제거)에서 돌리고 `git -C <wt> status --short` = 0 줄을 판마다 찍는다. ① flow-qa · ④ 프로덕 읽기 · ⑤ 서버·엔진 diff 는 넘어간다 — ① 은 `web/`·`public/` 나무가 `fcd2b3e` 와 바이트 같아서(diff 2 파일 모두 `.Lumi_doc`) · ④ 는 대상이 프로덕(`9e869c8`)이라 로컬 해시와 무관 · ⑤ 는 위 잰 값(0) 으로 `01650fc` 에서 이미 다시 쟀다.
+
+### 10-3. ⑥ — **충족으로 본다**(CONDITIONAL 둘은 push 를 막지 않는다)
+
+⑥ 의 글자는 「qa 원자료 경로가 있다」이고, 둘 다 경로와 `verdict.txt` 가 있다. 판정이 refuted 가 아니다. 빈칸이 push 를 막는지는 **무엇이 나가는가**로 가른다.
+- **T6 `fcd2b3e`**: 바뀐 것은 `.claude/hooks/deny-guard.mjs` · `tools/deny-guard.test.mjs` 뿐 — 사용자 화면 0. 훅은 이전보다 **좁아지지 않았다**(새 차단만 더함). 빈칸(taskkill 줄 잠금 0 · killall 시험 0 · 접두/줄바꿈/`cmd //c` 누락 · 따옴표 안 `|` 오탐 · PowerShell 미적용)은 전부 **로컬 안전장치의 넓이** 문제다. ⚠️T6 수락 기준 「변이 → 차단 시험 빨강」은 taskkill 줄에서 **실패**다 → T6 는 **미수락** 으로 두고 T6′ 로 잇는다(§10-5). push 와 무관.
+- **legal `d56dc46` = `9e869c8`**: 이미 `origin` 에 있다(patch-id `68e3aa2b` 둘 같음 · 블롭 5 해시 동일 — qa 실측). 이번 push 가 내보내는 legal 바이트는 0 이다. 빈칸(partner-hour-use 자가 「만」을 못 잼)은 **자의 넓이**이지 문장의 거짓이 아니다(qa 코드 대조 거짓 0). → T7(§10-5).
+- 그래서 ⑥ = 초록. ⑦ = `01650fc` 가 `origin/main` 의 자손이라 fast-forward · 강제 push 0.
+
+### 10-4. ★판정 — **PUSH `01650fc`**(조건 하나)
+
+- 메인이 §10-2 의 ②·③ 을 `01650fc` 에서 돌려 **둘 다 초록(npm test 2 판 fail 0 · qa-gate FAIL 0)** 이면 director 재호출 없이 PowerShell 에서 `git push origin 01650fc:main` **1 회**. 빨강이면 밀지 않고 재호출(원자료 경로 첨부).
+- push 사이에 `main` 에 커밋이 하나라도 더 들어가면(이 §10 을 싣는 도착 커밋 포함) **그 커밋은 싣지 않는다** — 해시는 `01650fc` 로 고정. ⚠️이 §10 과 KENNY 갱신의 도착 커밋은 push **뒤**에 친다(그래야 `01650fc` 가 HEAD 자손 관계를 유지하고 잰 나무가 그대로다). 먼저 쳤다면 그래도 `01650fc` 를 민다(그 커밋은 다음 push).
+- push 뒤 읽기: `git ls-remote origin main` = `01650fc…` · Vercel 반영 뒤 T2 셋(ⓐ~ⓒ) 한 번 더(읽기만 · `_workspace/0338/k15b/after-push/`).
+- Kenny 의 답 ① 「확인 통과하면 지금」 범위 안이다 — 다시 묻지 않는다. 범위가 33 → 41 로 는 것은 `[tool]` 5(T3-a~e)·T6·`[doc]` 2·merge 1 로, 화면 바이트를 늘린 커밋이 아니다(⚠️director 가 커밋별로 화면 파일 접촉을 세지는 않았다 — T3 다섯이 `tools/` 만인지는 0339 보고가 커밋별 `--name-only` 로 적는다).
+
+### 10-5. 다음 — 작업 트랙(push 와 나란히 · push 를 기다리지 않는다)
+
+| # | 할 일 | 모델 | 수락 |
+|---|---|---|---|
+| K15b | §10-2 · §10-4 | 메인(Sonnet 체크 · push 는 메인) | `_workspace/0338/k15b/` 원자료 · ls-remote 한 줄 |
+| T6′ | `[tool]` deny-guard 넓히기 — ⓐ 시험 MUST_BLOCK 에 `taskkill /F /IM node.exe` · `killall node` 각 1 (울릴 것 먼저: 지금 줄을 지운 사본에서 빨강을 본 뒤 넣는다) ⓑ 놓치는 형태: `sudo`·`xargs`·`env`·`timeout` 접두 · 절대경로 `/usr/bin/pkill` · 줄바꿈으로 이은 명령(m 플래그 또는 줄 단위 분할) · `cmd //c taskkill … node` ⓒ 오탐: 따옴표 안 `|` 를 파이프로 읽지 않게(`grep -E "x|pkill"` · `grep -n 'pkill|killall' <훅>` 통과) · 주석 `# … node` 무시 ⓓ 범위 옆(`pgrep|xargs kill` · `kill $(pgrep node)` · Bash 안 `powershell -c Stop-Process -Name node`)은 **차단 대상으로 넣는다**(같은 위험 · 이름으로 죽이기) | Opus · Opus qa | 각 줄 변이 → 해당 시험 빨강 · 오탐 둘 통과 · 개수 출력. 분류기가 훅 편집을 막으면 멈추고 「Kenny 적용 대기」 한 줄 |
+| T7 | `[tool]` legal 자 넓히기 — partner-hour-use 등재를 `v2CoupleHour` H1·H4 로 옮기거나 같이 등재 · 「만」을 재는 잠금 = `partnerHour` 를 import 하는 `web/` 파일 **허용 목록**(지금 값으로 단언 · 새 소비처가 생기면 빨강) · M1b(보드에 상대 시) 변이가 빨개지는 것을 본 뒤 커밋 | Sonnet · Opus qa | M1 · M1b 둘 다 빨강 · 허용 목록 개수 출력 |
+| — | §9-2 D0 · N1 은 그대로 | — | — |
+
+### 10-6. Kenny
+
+- **K-015**: 새 물음 0 — 답 ① 범위 안 · 결정 칸에 「10-09 §10 판정」을 덧붙였다.
+- **K-017 등재(비블로킹 · 안전장치 설정)** — PowerShell 도구가 deny-guard 밖이다(matcher · `decide()` 가 Bash 만). 가드가 막는 것(이름으로 죽이기 · push · 감독 파일 쓰기)이 PowerShell 로 다 통과한다. 그런데 **지금 Kenny 가 허락한 push 는 바로 그 길(PowerShell)로 간다** — 덮으면 그 길이 닫힌다. 권한 설정·훅 matcher 는 에이전트가 고칠 자리가 아니다 → Kenny. 문안·추천 = KENNY.md 열린 표.
+
+### 10-7. 못 본 것
+
+- `01650fc` 전수 `npm test` · qa-gate(메인이 §10-2 로 잰다) · 감독 문서를 읽는 시험의 **전수** 목록(다섯만 찾아 돌림) · T3 다섯 커밋별 화면 파일 접촉 · PowerShell 쪽 실제 우회 재현(qa 인용) · 프로덕 재확인(push 뒤).
+
+### 10-8. 지표
+
+트리거 A 1 · Kenny 새 물음 1(K-017 · 비블로킹) · 뒤집힘 0 · 예상 3 중 맞음 2 · 모형 교정 1(문서 diff ≠ 시험 무관) · T6 미수락 1(taskkill 줄 잠금 0).
