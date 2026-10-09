@@ -23,11 +23,11 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { dirname, join, normalize, extname } from 'node:path';
+import { dirname, join, normalize, extname, sep } from 'node:path';
 import { judgePair } from '../engine/judge.js';
 import { normalizeHour, savePartnerHour, partnerHourOf, partnerHourKey, HOURS, KEY_PREFIX, _resetMemory } from './partnerHour.js';
 
@@ -535,4 +535,74 @@ test('H8 ★글꼴 — 시 칸 글자 셋 × 세 상태 커버리지 + 그려진
     assert.deepEqual(f.problems, [], `${s} 글꼴`);
     t.diagnostic(`${s}: 노드 ${f.probes} · 글자 ${f.glyphs}`);
   }
+});
+
+/* ── H9 「계산에만」의 「만」 — 상대 시를 읽는 소비처 허용 목록 (0340 §3 L2 · T7) ───────────────────
+   ★H4 는 **궁합 걸음**의 시드 자리만 본다. 시를 읽는 **다른 화면**(보드 · 홈 …)이 생기면 H1~H8 은 전부 초록이다
+   (qa 변이 M1b: 보드가 `partnerHourOf` 로 시를 읽어 `allPairs` 에 넘겨도 33 + 40 시험이 하나도 안 울렸다).
+   ⇒ 「partnerHour 를 수입하는 web/ 비시험 파일」을 **지금 값으로 못 박는다**. 새 소비처가 생기면 빨개지고,
+   등재하려면 이 목록을 고치는 사람이 「그 소비처도 계산에만 쓰나」를 같이 확인해야 한다.
+   ⚠️이 자가 안 보는 것: 허용된 두 파일 **안에서** 시가 어디로 가는지(= H1~H4 가 본다) · web/ 밖(engine/ · tools/)의 소비처 ·
+   문자열을 조립해 만든 수입 경로. */
+const WEB_DIR = join(ROOT, 'web');
+export const PARTNER_HOUR_CONSUMERS = Object.freeze(['web/app.js', 'web/screens/v2-couple-steps.js']);
+const PARTNER_HOUR_OWNER = 'web/partnerHour.js';
+
+/** 주석을 지운 뒤 「하는 줄」만 본다 — 머리 주석의 `partnerHour.js` 언급이 수입으로 세이지 않게. */
+export function stripComments(src) {
+  return String(src).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '');
+}
+
+/** 이 소스가 partnerHour 모듈을 수입하는가(정적 · export-from · 동적) 또는 저장 키를 글자로 쥐고 있는가. */
+export function readsPartnerHour(src) {
+  const code = stripComments(src);
+  const viaModule = /(?:^|\n)\s*(?:import|export)\b[^;]*?\bfrom\s*['"][^'"]*\bpartnerHour(?:\.js)?['"]/.test(code)
+    || /(?:^|\n)\s*import\s*['"][^'"]*\bpartnerHour(?:\.js)?['"]/.test(code)
+    || /\bimport\s*\(\s*['"][^'"]*\bpartnerHour(?:\.js)?['"]\s*\)/.test(code);
+  const viaKey = /lumi:v2hour/.test(code);
+  return viaModule || viaKey;
+}
+
+function walkWeb(dir, out = []) {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) { if (e.name !== 'node_modules') walkWeb(p, out); } else if (/\.(?:js|mjs)$/.test(e.name) && !/\.test\.(?:js|mjs)$/.test(e.name)) out.push(p);
+  }
+  return out;
+}
+
+test('H9a ★스캐너 대조군 — 수입·동적 수입·export-from·키 글자는 잡고, 주석·문자열 속 언급은 안 잡는다', () => {
+  const hit = [
+    "import { partnerHourOf } from '../partnerHour.js';",
+    "import { partnerHourOf } from './partnerHour';",
+    "import * as ph from './partnerHour.js'\nph.x()",
+    "export { partnerHourOf } from './partnerHour.js';",
+    "import './partnerHour.js';",
+    "const m = await import('./partnerHour.js');",
+    "const k = localStorage.getItem('lumi:v2hour:1990-01-01');",
+    "/* 주석 */\nimport {\n  partnerHourOf,\n  HOURS,\n} from '../partnerHour.js';",
+  ];
+  const miss = [
+    "// import { partnerHourOf } from '../partnerHour.js';",
+    "/* import { partnerHourOf } from '../partnerHour.js';\n   lumi:v2hour */ const a = 1;",
+    " * `web/partnerHour.js` 가 읽는다",
+    "import { x } from './callName.js';",
+    "const s = 'partnerHourOf';",
+  ];
+  hit.forEach((s, i) => assert.equal(readsPartnerHour(s), true, `잡아야 한다 #${i}: ${s}`));
+  miss.forEach((s, i) => assert.equal(readsPartnerHour(s), false, `잡으면 안 된다 #${i}: ${s}`));
+});
+
+test('H9 ★★「계산에만」의 「만」 — partnerHour 를 수입하는 web/ 비시험 파일 = 허용 목록 둘 (새 소비처가 생기면 빨강)', (t) => {
+  const files = walkWeb(WEB_DIR).map((p) => p.slice(ROOT.length + 1).split(sep).join('/'));
+  assert.ok(files.length > 50, `★web/ 비시험 파일을 ${files.length}개만 훑었다 — 훑는 자가 썩었다`);
+  assert.ok(files.includes(PARTNER_HOUR_OWNER), '소유 모듈을 못 찾았다 — 경로가 바뀌었다');
+  const readers = files
+    .filter((f) => f !== PARTNER_HOUR_OWNER)
+    .filter((f) => readsPartnerHour(readFileSync(join(ROOT, f), 'utf8')))
+    .sort();
+  t.diagnostic(`훑은 web/ 비시험 파일 ${files.length} · 소비처 ${readers.length}: ${readers.join(' · ')}`);
+  assert.deepEqual(readers, [...PARTNER_HOUR_CONSUMERS].sort(),
+    '★상대 시를 읽는 새 화면이 생겼다(또는 사라졌다) — 「태어난 시는 궁합과 그 상대의 오늘 보기 계산에만」(legal) 의 「만」을 먼저 확인하고 이 목록을 고쳐라');
+  assert.equal(PARTNER_HOUR_CONSUMERS.length, 2, '허용 목록 개수');
 });
