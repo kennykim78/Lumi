@@ -686,6 +686,8 @@ size        <bytes>     참고 · 단독으로는 아무것도 보장하지 않�
 
 ⇒ 감독은 ⛔**처음부터 다시 탐색하지 않는다.** **제출된 판단을 비판·검증한다.**
 
+★**qa 판정 파일 형식(2026-10-09 · `0340 §2-3` 9)** — qa 디렉터리마다 `verdict.txt` 한 줄: `VERIFIED|CONDITIONAL|REFUTED · 모델 · 해시 · 날짜 · push: 막음|안 막음 · 근거 파일`. CONDITIONAL 은 조건을 산문으로 같이 적는다. `push:` 칸은 qa 가 먼저 적고, 감독이 뒤집을 수 있다(뒤집으면 센다).
+
 ### 10-e. 감독이 여전히 소유하는 것
 
 | 무엇 | 왜 감독인가 |
@@ -770,6 +772,7 @@ size        <bytes>     참고 · 단독으로는 아무것도 보장하지 않�
 | `agent_type` 이 없을 때 | ⛔**감독이 아닌 것으로 본다**(fail-closed) — 메인 스레드·구버전 CLI 포함 |
 | 배포 표면(`api/`·`sql/`·`cron/`·`index.php`·`.htaccess`·legal·`npm run deploy`) | ⛔**감독에게도 닫혀 있다** — 열리는 것은 **소유 파일뿐** |
 | `KENNY.md` | 감독 소유로 **등재** — 작업 트랙은 못 쓴다 |
+| ⚠️**PowerShell 도구** | ⛔**가드 밖**(매처 `Bash\|Edit\|Write\|MultiEdit\|NotebookEdit` · `decide()` 가 Bash 만 · 2026-10-09 qa-t6 실측) — 위 행들이 PowerShell 로는 전부 통과한다. **K-017**(`0340 §4`) · 매처 한 줄은 Kenny 손 |
 
 ★적용: Kenny 승인·적용(2026-09-28) · 훅 시험 **16/0**.
 ★**문을 여는 판정은 그 문을 지키는 시험의 표본 목록을 먼저 읽는다**(2026-09-30 · `0326 §2` 1 · K-007 실물): `ROUND_ALLOW` 로 열 파일이 `tools/deny-guard.test.mjs` `MUST_BLOCK` 표본과 같으면 G1 이 처음부터 빨갛다(`sql/` 표본 = `sql/migrate.sql`) — 그리고 그 시험 고침은 분류기 영역이라 작업 트랙·메인 둘 다 못 한다. ⇒ 열 파일이 표본과 겹치면 **그 판정 안에 Kenny 경로를 먼저 적는다**(ROUND_ALLOW 를 설계하지 않는다).
