@@ -34,7 +34,8 @@
  * 입력: stdin 에 훅 JSON. 출력: 허용이면 **exit 0**, 차단이면 **stderr + exit 2**.
  * ★입력 오류에 절대 throw 하지 않는다 — 가드가 세션을 깨면 안 된다(파싱 실패 = exit 0).
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 /** 감독 소유 파일 — **이름으로만** 근사한다(`README §1-b`). */
 export const SUPERVISOR_OWNED = [
@@ -294,10 +295,161 @@ export function editorOnlyViolation(cmd) {
   return null;
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★**PowerShell 분기**(2026-10-09 · 0340 §3 S2 · K-017 = ①).
+ *
+ * ⚠️★**잠든 분기다** — `settings.json` `PreToolUse` 매처에 `PowerShell` 이 들어가기 전까지
+ *   훅은 PowerShell 호출을 **받지 않는다**(S3 = Kenny 손). 잠든 동안 이 코드는 아무 호출도 안 막는다(해 0).
+ * 입력 필드 — `tool_name === 'PowerShell'` · 명령 = `tool_input.command`
+ *   (PowerShell 도구 스키마의 매개변수 이름이 `command` 이고, 훅 입력 `tool_input` 은 도구 매개변수 그대로다 · Bash 와 같은 칸).
+ *   ⇒ 매처가 깨어난 첫 호출에서 아래 `probeOnce()` 가 키 목록을 한 번 남겨 이 가정을 실측으로 바꾼다.
+ * K-017 ① — push 는 `PS_PUSH_ALLOW` **한 꼴만** 통과(명령 전체가 그 꼴이어야 한다 · `-f`·`--force*`·`+`·다른 refspec·이어 붙인 명령 = 차단).
+ * ⚠️ **못 보는 것**: `Invoke-Expression 'git push -f'`·`powershell -c "…"`(따옴표 머리) · 변수에 담은 명령 ·
+ *   스크립트 파일 실행(`.\x.ps1`) · 위 쓰기 동사 밖의 쓰기(.NET 스트림·`Export-*` 등). **전수가 아니다.**
+ * ══════════════════════════════════════════════════════════════════════════ */
+export const PS_PUSH_ALLOW = /^git[ \t]+push[ \t]+origin[ \t]+[0-9a-f]{7,40}:main$/;
+
+/** PowerShell 문법으로 뼈대를 만든다 — `'…'`(`''` 겹침) · `"…"`(백틱 탈출) · 백틱 탈출 · `#` 줄 주석 · `<# #>` 블록 주석 · `@' '@` 히어스트링.
+ *  ★백슬래시는 **탈출이 아니다**(경로 글자다). 따옴표 안 `|` 는 공백 · 따옴표 밖 줄바꿈은 `;`(Bash `execSkeleton` 과 같은 정책). */
+export function psSkeleton(cmd) {
+  const s = String(cmd);
+  let out = '';
+  let q = null;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) {
+      if (q === '"' && c === '`' && i + 1 < s.length) { out += c + s[i + 1]; i++; continue; }
+      if (c === q) {
+        if (s[i + 1] === q) { out += c + c; i++; continue; }   // `''` · `""` 겹침 = 글자
+        q = null; out += c; continue;
+      }
+      out += c === '|' ? ' ' : c;
+      continue;
+    }
+    if (c === '@' && (s[i + 1] === "'" || s[i + 1] === '"') && /^\r?\n/.test(s.slice(i + 2))) {   // 히어스트링 = 데이터
+      const end = s.indexOf('\n' + s[i + 1] + '@', i + 2);
+      out += ' <HERESTRING> ';
+      i = end < 0 ? s.length : end + 2;
+      continue;
+    }
+    if (c === '<' && s[i + 1] === '#') {                    // 블록 주석
+      const end = s.indexOf('#>', i + 2);
+      i = end < 0 ? s.length : end + 1;
+      out += ' ';
+      continue;
+    }
+    if (c === '`' && i + 1 < s.length) { out += c + s[i + 1]; i++; continue; }
+    if (c === "'" || c === '"') { q = c; out += c; continue; }
+    if (c === '#' && (i === 0 || /\s/.test(s[i - 1]))) {
+      while (i + 1 < s.length && s[i + 1] !== '\n') i++;
+      continue;
+    }
+    if (c === '\n') { out += ';\n'; continue; }
+    out += c;
+  }
+  return out;
+}
+
+const PS_CMD_POS = String.raw`(?:^|[;&|({}]\s*)`;
+const PS_AT = PS_CMD_POS + String.raw`(?:cmd(?:\.exe)?\s+[/-]{1,2}c\s+)*` + ABS;
+const PS_KILL = String.raw`(?:Stop-Process|spps|kill)\b`;
+const PS_GETP = String.raw`(?:Get-Process|gps|ps)\b`;
+
+/** PowerShell 에서 막는 동작. `git` 인자는 대소문자를 가리고, cmdlet 은 안 가린다(`i`). */
+export const DENY_PS = [
+  { re: new RegExp(PS_AT + String.raw`git(?:\.exe)?\s+add\s+(?:-A\b|--all\b|\.(?:\s|;|$))`), why: '`git add -A` 는 무엇이 들어갔는지 안 보인다 — 경로를 명시해라' },
+  { re: /npm(?:\.cmd)?\s+run\s+deploy\b/i, why: '배포는 SSH 로 실서버에 나간다 — **되돌릴 수 없다**' },
+  { re: /tools[\\/]deploy\.sh/i, why: '배포 스크립트 직접 실행 — 위와 같다' },
+  { re: new RegExp(PS_AT + PS_KILL + String.raw`[^;|\n]*\s-(?:n|na|nam|name|processname)\b`, 'i'), why: '`Stop-Process -Name`(spps·kill) 은 이름으로 죽인다 — 남의 node 까지 죽는다. 자기가 띄운 PID 로만(0340 S2)' },
+  { re: new RegExp(PS_AT + PS_GETP + String.raw`[^;\n]*\|\s*` + PS_KILL, 'i'), why: '`Get-Process … | Stop-Process` 는 이름으로 찾아 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
+  { re: new RegExp(PS_AT + PS_KILL + String.raw`[^;\n]*(?:\$?\()\s*` + PS_GETP, 'i'), why: '`Stop-Process -Id (Get-Process …)` 는 이름으로 찾아 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
+  { re: /(?:Get-Process|gps)\b[^;\n]*\.Kill\s*\(/i, why: '`(Get-Process …).Kill()` 은 이름으로 찾아 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
+  { re: new RegExp(PS_AT + String.raw`taskkill(?:\.exe)?\b[^;&|\n]*\bnode(?:\.exe)?\b`, 'i'), why: '`taskkill … node` 는 모든 node 를 죽인다. 자기가 띄운 PID 로만(0340 S2)' },
+  { re: new RegExp(PS_AT + String.raw`(?:pkill|killall)\b`, 'i'), why: '`pkill`/`killall` 은 이름으로 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
+];
+const PS_GIT_PUSH = new RegExp(PS_AT + String.raw`git(?:\.exe)?(?:\s+(?:-[Cc]\s+\S+|--?[\w-]+(?:=\S+)?))*\s+push\b`);
+
+const PS_WRITE_VERB = /^(?:set-content|sc|add-content|ac|out-file|tee-object|tee|new-item|ni|clear-content|clc|remove-item|rm|ri|del|erase|rd|rmdir|move-item|mv|mi|move|rename-item|ren|rni)$/i;
+const PS_COPY_VERB = /^(?:copy-item|cp|cpi|copy)$/i;
+const PS_DOTNET_WRITE = /::\s*(?:WriteAll|AppendAll|Copy|Move|Delete|Create|Replace|Open)\w*/i;
+
+/** 따옴표를 알고 `;`·`|`·줄바꿈으로 자른다. 따옴표 밖 `>`/`>>` 뒤 낱말은 쓰기 대상으로 모은다. */
+function psSegments(skel) {
+  const segs = [];
+  let cur = { text: '', redir: [] };
+  let q = null;
+  for (let i = 0; i < skel.length; i++) {
+    const c = skel[i];
+    if (q) { if (c === q) q = null; cur.text += c; continue; }
+    if (c === '`' && i + 1 < skel.length) { cur.text += c + skel[i + 1]; i++; continue; }
+    if (c === "'" || c === '"') { q = c; cur.text += c; continue; }
+    if (c === ';' || c === '|' || c === '\n') { segs.push(cur); cur = { text: '', redir: [] }; continue; }
+    if (c === '>') {
+      let j = i;
+      while (skel[j] === '>') j++;
+      while (/\s/.test(skel[j] || '')) j++;
+      let tok = '';
+      let tq = null;
+      for (; j < skel.length; j++) {
+        const d = skel[j];
+        if (tq) { if (d === tq) { tq = null; continue; } tok += d; continue; }
+        if (d === "'" || d === '"') { tq = d; continue; }
+        if (/[\s;|]/.test(d)) break;
+        tok += d;
+      }
+      if (tok) cur.redir.push(tok);
+      cur.text += ' ';
+      i = j - 1;
+      continue;
+    }
+    cur.text += c;
+  }
+  segs.push(cur);
+  return segs;
+}
+
+/** PowerShell 명령의 **쓰기 대상** 경로 — 쓰기 동사의 인자 · `Copy-Item` 은 대상(둘째 위치 또는 `-Destination`) · 리다이렉트 대상. */
+export function psWriteTargets(cmd) {
+  const out = [];
+  for (const seg of psSegments(psSkeleton(stripDataBodies(cmd)))) {
+    out.push(...seg.redir);
+    const text = seg.text.trim().replace(/^[&.]\s+/, '');
+    const verb = (text.match(/^\S+/) || [''])[0].replace(/^['"]+|['"]+$/g, '');
+    const ordered = pathsInCommand(text).map((p) => [text.indexOf(p), p]).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
+    if (PS_DOTNET_WRITE.test(text) || PS_WRITE_VERB.test(verb)) { out.push(...ordered); continue; }
+    if (PS_COPY_VERB.test(verb)) {
+      const dest = text.match(/(?:^|\s)-des\w*[\s:]+(['"]?)([^\s'"]+)\1/i);
+      if (dest) out.push(dest[2]); else out.push(...ordered.slice(1));
+    }
+  }
+  return out;
+}
+
+/** @returns {{deny:boolean, why?:string, rule?:string}} */
+export function decidePowerShell(cmd, meta = {}) {
+  const exec = psSkeleton(stripDataBodies(cmd));
+  if (PS_GIT_PUSH.test(exec) && !PS_PUSH_ALLOW.test(String(cmd).trim())) {
+    return { deny: true, rule: 'ps-push',
+      why: 'PowerShell push 는 `git push origin <7~40자리 해시>:main` 한 꼴만 통과한다(K-017 ①) — 강제 push·다른 refspec·이어 붙인 명령은 막는다' };
+  }
+  for (const r of DENY_PS) if (r.re.test(exec)) return { deny: true, why: r.why, rule: 'ps' };
+  const paths = psWriteTargets(cmd).filter((t) => !roundAllowed(t));
+  for (const r of DENY_PATHS) {
+    const hit = paths.find((t) => r.re.test(t));
+    if (hit) return { deny: true, why: `${r.why} (PowerShell 쓰기 · \`${hit}\`)`, rule: 'ps-write' };
+  }
+  if (paths.some(supervisorOwned) && !isSupervisorAgent(meta)) {
+    return { deny: true, rule: 'ps-owned', why: '감독 소유 파일 쓰기 — PowerShell (`읽은시각` 은 `Edit` 로 한 줄만)' };
+  }
+  return { deny: false };
+}
+
 /** @returns {{deny:boolean, why?:string, rule?:string}} */
 export function decide(tool, input, meta = {}) {
   const path = String(input?.file_path || input?.filePath || '');
   const cmd = String(input?.command || '');
+
+  if (tool === 'PowerShell' && cmd) return decidePowerShell(cmd, meta);
 
   if (tool === 'Bash' && cmd) {
     // ★데이터(히어독·메시지)를 뺀 뒤 **실행되는 부분만** 본다 — 금지어를 인용하는 것은 금지가 아니다.
@@ -340,11 +492,33 @@ export function decide(tool, input, meta = {}) {
   return { deny: false };
 }
 
+/**
+ * ★**입력 필드 탐침**(0340 S2 · 한 번만) — PowerShell 입력 칸 이름(`tool_name`·`tool_input.command`)은 **문서·스키마로 정한 가정**이다.
+ *   매처가 깨어난(S3) 첫 실제 호출에서 **키 이름만** 남겨 가정을 실측으로 바꾼다(명령 글자는 안 남긴다).
+ *   조건: 도구 이름에 `powershell` · `session_id` 가 있다(= Claude Code 가 보낸 진짜 훅 입력 · 시험 호출은 안 남긴다) · 파일이 아직 없다.
+ *   ⚠️ 실패는 삼킨다 — 탐침이 세션을 깨면 안 된다.
+ */
+function probeOnce(j) {
+  try {
+    if (!/powershell/i.test(String(j?.tool_name || j?.toolName || '')) || !j?.session_id) return;
+    const dir = join(process.env.CLAUDE_PROJECT_DIR || process.cwd(), '_workspace', '0340', 's3');
+    const file = join(dir, 'hook-input-probe.json');
+    if (existsSync(file)) return;
+    const ti = j.tool_input || j.toolInput || {};
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(file, JSON.stringify({
+      at: new Date().toISOString(), tool_name: j.tool_name ?? j.toolName, keys: Object.keys(j).sort(),
+      tool_input_keys: Object.keys(ti).sort(), command_type: typeof ti.command,
+    }, null, 2) + '\n');
+  } catch { /* 탐침은 조용히 실패한다 */ }
+}
+
 if (process.argv[1] && process.argv[1].endsWith('deny-guard.mjs')) {
   let raw = '';
   try { raw = readFileSync(0, 'utf8'); } catch { process.exit(0); }
   let j;
   try { j = JSON.parse(raw); } catch { process.exit(0); }   // 파싱 실패로 세션을 깨지 않는다
+  probeOnce(j);
   const v = decide(j?.tool_name || j?.toolName || '', j?.tool_input || j?.toolInput || {},
     { agentType: j?.agent_type || j?.agentType || '' });
   if (!v.deny) process.exit(0);

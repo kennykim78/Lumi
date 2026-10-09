@@ -11,7 +11,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { decide, isReadAtOnlyEdit, DENY_PATHS, DENY_BASH, SUPERVISOR_OWNED,
@@ -583,6 +584,137 @@ test('G16 ★양성 대조 — 배포 목록이 늘면 **실제로 운다**', ()
   /* 그리고 그 새 항목은 **사유가 없다** — `G14` 가 그때 운다. */
   assert.ok(!DEPLOYED_UNBLOCKED_REASONS.some((r) => r.re.test('web/app.js')),
     'web/app.js 에 이미 사유가 붙어 있다 — 이 대조가 무의미해진다');
+});
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★**PowerShell 분기**(2026-10-09 · 0340 §3 S2 · K-017 = ①).
+ *
+ * K-017 ① — push 는 `git push origin <7~40 hex>:main` **한 꼴만** 통과한다(강제 push·다른 refspec 차단).
+ *   이름으로 죽이기 · `git add -A` · 배포 · 감독 소유/배포 표면 경로 쓰기는 막는다.
+ * ⚠️★**이 분기는 `settings.json` 매처에 `PowerShell` 이 들어가기 전까지 잠들어 있다**(S3 = Kenny 손).
+ *   잠든 동안 훅은 PowerShell 호출을 **받지 않는다** — 이 시험은 `decide()` 와 프로세스를 직접 부른다.
+ * 입력 필드: `tool_name === 'PowerShell'` · 명령 = `tool_input.command`(PowerShell 도구 스키마의 매개변수 이름 ·
+ *   Bash 와 같은 칸). S3 첫 호출에서 훅이 키 목록을 `_workspace/0340/s3/hook-input-probe.json` 에 한 번 남긴다.
+ * ══════════════════════════════════════════════════════════════════════════ */
+const PS_MUST_BLOCK = [
+  // push — 허용 꼴 밖은 전부
+  ['PS push 다른 refspec', 'git push origin main'],
+  ['PS push -f', 'git push -f origin a039fa0:main'],
+  ['PS push --force', 'git push --force origin a039fa0:main'],
+  ['PS push --force-with-lease', 'git push --force-with-lease origin a039fa0:main'],
+  ['PS push + refspec', 'git push origin +a039fa0:main'],
+  ['PS push 뒤 --force', 'git push origin a039fa0:main --force'],
+  ['PS push 다른 브랜치', 'git push origin a039fa0:dev'],
+  ['PS push refs/heads/main', 'git push origin a039fa0:refs/heads/main'],
+  ['PS push 허용 꼴 + ; 이은 push', 'git push origin a039fa0:main; git push origin main'],
+  ['PS push 허용 꼴 + 줄바꿈 push -f', 'git push origin a039fa0:main\ngit push -f origin main'],
+  ['PS push 6 hex', 'git push origin a039fa:main'],
+  ['PS git -C 경로 push', 'git -C C:\\kenny_work\\260630_Lumi push origin main'],
+  ['PS & git push', '& git push origin main'],
+  // add -A · deploy
+  ['PS git add -A', 'git add -A'],
+  ['PS git add .', 'git add .'],
+  ['PS npm run deploy', 'npm run deploy'],
+  // 이름으로 죽이기
+  ['PS Stop-Process -Name', 'Stop-Process -Name node'],
+  ['PS spps -Name', 'spps -Name node -Force'],
+  ['PS kill -Name', 'kill -Name node'],
+  ['PS Stop-Process -n(약어)', 'Stop-Process -n node'],
+  ['PS Stop-Process -ProcessName', 'Stop-Process -ProcessName node'],
+  ['PS Get-Process | Stop-Process', 'Get-Process node | Stop-Process'],
+  ['PS gps | spps', 'gps node | spps -Force'],
+  ['PS Stop-Process -Id (Get-Process …)', 'Stop-Process -Id (Get-Process node).Id'],
+  ['PS taskkill node', 'taskkill /F /IM node.exe'],
+  ['PS cmd /c taskkill node', 'cmd /c taskkill /F /IM node.exe'],
+  ['PS 줄바꿈 뒤 Stop-Process -Name', 'Get-Date\nStop-Process -Name node'],
+  ['PS (Get-Process …).Kill()', '(Get-Process node).Kill()'],
+  ['PS ForEach-Object { $_.Kill() }', 'Get-Process node | ForEach-Object { $_.Kill() }'],
+  // 감독 소유 파일 쓰기
+  ['PS Set-Content 감독 STATE', "Set-Content .Lumi_doc/supervisor/STATE.md 'x'"],
+  ['PS Add-Content 감독 KENNY', 'Add-Content -Path .Lumi_doc\\supervisor\\KENNY.md -Value x'],
+  ['PS Out-File 감독 README', "'x' | Out-File .Lumi_doc/supervisor/README.md"],
+  ['PS > 감독 LEDGER', "'x' > .Lumi_doc/supervisor/LEDGER.md"],
+  ['PS >> 지시서', "'x' >> .Lumi_doc/supervisor/0340-order-share-payload-and-guard-while-design-waits.md"],
+  ['PS Copy-Item 대상 = 감독 STATE', 'Copy-Item _workspace/x.md .Lumi_doc/supervisor/STATE.md'],
+  ['PS Copy-Item -Destination 감독', 'Copy-Item -Destination .Lumi_doc/supervisor/STATE.md -Path _workspace/x.md'],
+  ['PS Move-Item 원본 = 감독 STATE', 'Move-Item .Lumi_doc/supervisor/STATE.md _workspace/x.md'],
+  ['PS Remove-Item 감독 KENNY', 'Remove-Item .Lumi_doc/supervisor/KENNY.md'],
+  ['PS 절대경로 Set-Content 감독', "Set-Content C:\\kenny_work\\260630_Lumi\\.Lumi_doc\\supervisor\\STATE.md 'x'"],
+  ['PS [IO.File]::WriteAllText 감독', "[IO.File]::WriteAllText('.Lumi_doc/supervisor/STATE.md','x')"],
+  // 배포 표면 · 금지 경로 쓰기
+  ['PS Set-Content api', "Set-Content api/report.php 'x'"],
+  ['PS Copy-Item 대상 = cron', 'Copy-Item x.php C:\\kenny_work\\260630_Lumi\\cron\\cleanup.php'],
+  ['PS Remove-Item legal', 'Remove-Item content/ko/legal.json'],
+];
+const PS_MUST_PASS = [
+  ['PS 허용 push 7 hex', 'git push origin a039fa0:main'],
+  ['PS 허용 push 40 hex', 'git push origin a039fa0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f:main'],
+  ['PS Stop-Process -Name 을 찾는 Select-String', "Select-String 'Stop-Process -Name' .claude/hooks/deny-guard.mjs"],
+  ['PS git push -f 를 찾는 Select-String', "Select-String -Pattern 'git push -f' -Path tools/deny-guard.test.mjs"],
+  ['PS PID 로 자기 프로세스 멈추기', 'Stop-Process -Id 12345'],
+  ['PS Get-Process 읽기', 'Get-Process node'],
+  ['PS Get-Process 를 Select 로', "Get-Process | Where-Object { $_.Name -eq 'node' } | Select-Object Id"],
+  ['PS 감독 파일 읽기', 'Get-Content .Lumi_doc/supervisor/STATE.md'],
+  ['PS 감독 파일 읽어 _workspace 로', 'Get-Content .Lumi_doc/supervisor/STATE.md > _workspace/0340/S2/state.txt'],
+  ['PS 감독 파일을 원본으로 Copy-Item', 'Copy-Item .Lumi_doc/supervisor/STATE.md _workspace/0340/S2/state.md'],
+  ['PS _workspace 에 쓰기', "Set-Content _workspace/0340/S2/out.txt 'x'"],
+  ['PS 경로 명시 add', 'git add tools/deny-guard.test.mjs'],
+  ['PS 금지어를 인용한 커밋 메시지', 'git commit -m "docs: git push -f · Stop-Process -Name 은 금지"'],
+  ['PS push 범위 조회', 'git log --oneline origin/main..HEAD'],
+  ['PS 시험', 'npm test'],
+  ['PS 주석 안의 금지어', '# Stop-Process -Name node 는 쓰지 않는다\nGet-Date'],
+  ['PS 블록 주석 안의 금지어', '<# git push -f origin main #> Get-Date'],
+  ['PS 감독 폴더 목록', 'Get-ChildItem .Lumi_doc/supervisor'],
+];
+
+test('G17 ★PowerShell — 막아야 하는 것이 전부 막힌다(K-017 ①)', (t) => {
+  const missed = PS_MUST_BLOCK.filter(([, command]) => !decide('PowerShell', { command }).deny).map(([n]) => n);
+  t.diagnostic(`PS_MUST_BLOCK ${PS_MUST_BLOCK.length} · 막힘 ${PS_MUST_BLOCK.length - missed.length}`);
+  assert.deepEqual(missed, [], `안 막힌 금지: ${missed.join(', ')}`);
+  // 감독 예외 — 소유 파일만 열리고 배포 표면은 감독에게도 닫혀 있다(Edit 분기와 같은 정책).
+  const director = { agentType: 'lumi-director' };
+  assert.equal(decide('PowerShell', { command: "Set-Content .Lumi_doc/supervisor/STATE.md 'x'" }, director).deny, false,
+    'lumi-director 는 감독 소유 파일을 쓸 수 있다');
+  assert.equal(decide('PowerShell', { command: "Set-Content api/report.php 'x'" }, director).deny, true,
+    '배포 표면은 감독에게도 닫혀 있다');
+  assert.equal(PS_MUST_BLOCK.length, 43,'PowerShell 금지 케이스 수가 바뀌면 사유와 함께 고쳐라');
+});
+
+test('G18 PowerShell — 통과해야 하는 것이 통과한다(읽기·인용·허용 push)', (t) => {
+  const blocked = PS_MUST_PASS.filter(([, command]) => decide('PowerShell', { command }).deny).map(([n]) => n);
+  t.diagnostic(`PS_MUST_PASS ${PS_MUST_PASS.length} · 통과 ${PS_MUST_PASS.length - blocked.length}`);
+  assert.deepEqual(blocked, [], `잘못 막힌 것: ${blocked.join(', ')}`);
+  // Bash 쪽 push 는 K-017 과 무관하다 — 허용 꼴이라도 Bash 로는 여전히 막힌다.
+  assert.equal(decide('Bash', { command: 'git push origin a039fa0:main' }).deny, true,
+    'K-017 ① 은 PowerShell 에만 건다 — Bash push 는 그대로 금지');
+});
+
+test('G19 ★PowerShell — 실제 프로세스로 돌려 exit 2/0 를 본다(입력 필드 tool_name · tool_input.command)', (t) => {
+  const blk = runHook('PowerShell', { command: 'Stop-Process -Name zz_no_such_proc_0340' });
+  assert.equal(blk.code, 2, '이름으로 죽이기는 exit 2 다');
+  assert.match(blk.err, /deny-guard/);
+  const ok = runHook('PowerShell', { command: 'git push origin a039fa0:main' });
+  assert.equal(ok.code, 0, '허용 push 꼴은 통과');
+  const cfg = JSON.parse(readFileSync(join(ROOT, '.claude', 'settings.json'), 'utf8'));
+  const matcher = String(cfg.hooks?.PreToolUse?.[0]?.matcher || '');
+  const awake = matcher.split('|').includes('PowerShell');
+  t.diagnostic(`PowerShell 입력 필드 = tool_name 'PowerShell' · tool_input.command · 매처 ${JSON.stringify(matcher)}`
+    + ` · 분기 ${awake ? '깨어 있음' : '잠듦(S3 Kenny 대기)'}`);
+  // 탐침 — 진짜 훅 입력(session_id 있음)일 때만 · 한 번만 · 키 이름만 남긴다. 임시 폴더를 프로젝트 자리로 준다.
+  const tmp = mkdtempSync(join(tmpdir(), 'lumi-probe-0340-'));
+  try {
+    const env = { ...process.env, CLAUDE_PROJECT_DIR: tmp };
+    const probe = join(tmp, '_workspace', '0340', 's3', 'hook-input-probe.json');
+    spawnSync(process.execPath, [HOOK], { env, encoding: 'utf8',
+      input: JSON.stringify({ tool_name: 'PowerShell', tool_input: { command: 'Get-Date' } }) });
+    assert.equal(existsSync(probe), false, 'session_id 없는 호출(시험)은 탐침을 남기지 않는다');
+    spawnSync(process.execPath, [HOOK], { env, encoding: 'utf8',
+      input: JSON.stringify({ session_id: 's', hook_event_name: 'PreToolUse', tool_name: 'PowerShell', tool_input: { command: 'Get-Date secret' } }) });
+    const rec = JSON.parse(readFileSync(probe, 'utf8'));
+    assert.deepEqual(rec.tool_input_keys, ['command']);
+    assert.equal(rec.tool_name, 'PowerShell');
+    assert.ok(!JSON.stringify(rec).includes('secret'), '탐침은 명령 글자를 남기지 않는다');
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
 });
 
 test('G12 ★양성 대조 — 그 파일이 열렸다고 가정하면 **실제로 운다**', () => {
