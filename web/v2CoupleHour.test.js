@@ -542,8 +542,10 @@ test('H8 ★글꼴 — 시 칸 글자 셋 × 세 상태 커버리지 + 그려진
    (qa 변이 M1b: 보드가 `partnerHourOf` 로 시를 읽어 `allPairs` 에 넘겨도 33 + 40 시험이 하나도 안 울렸다).
    ⇒ 「partnerHour 를 수입하는 web/ 비시험 파일」을 **지금 값으로 못 박는다**. 새 소비처가 생기면 빨개지고,
    등재하려면 이 목록을 고치는 사람이 「그 소비처도 계산에만 쓰나」를 같이 확인해야 한다.
-   ⚠️이 자가 안 보는 것: 허용된 두 파일 **안에서** 시가 어디로 가는지(= H1~H4 가 본다) · web/ 밖(engine/ · tools/)의 소비처 ·
-   문자열을 조립해 만든 수입 경로. */
+   ⚠️이 자는 **파일 단위**다(0342 §3 L2′). 안 보는 것: 허용된 두 파일 **안에서** 시가 어디로 가는지 —
+   `web/screens/v2-couple-steps.js` 안은 H1~H4 가 궁합 걸음 자리만 본다. 그러나 `web/app.js` 는 큰 파일이라 그 안에
+   새로 생기는 시 읽기(새 화면·보드 등)는 H9 도 H1~H4 도 못 본다(허용 파일이라 H9 초록 · H1~H4 는 궁합 걸음 밖).
+   · web/ 밖(engine/ · tools/)의 소비처 · 문자열을 조립해 만든 수입 경로. */
 const WEB_DIR = join(ROOT, 'web');
 export const PARTNER_HOUR_CONSUMERS = Object.freeze(['web/app.js', 'web/screens/v2-couple-steps.js']);
 const PARTNER_HOUR_OWNER = 'web/partnerHour.js';
@@ -593,7 +595,7 @@ test('H9a ★스캐너 대조군 — 수입·동적 수입·export-from·키 글
   miss.forEach((s, i) => assert.equal(readsPartnerHour(s), false, `잡으면 안 된다 #${i}: ${s}`));
 });
 
-test('H9 ★★「계산에만」의 「만」 — partnerHour 를 수입하는 web/ 비시험 파일 = 허용 목록 둘 (새 소비처가 생기면 빨강)', (t) => {
+test('H9 ★★「계산에만」의 「만」 — partnerHour 를 수입하는 web/ 비시험 파일 = 허용 목록 둘 (파일 단위 · 새 파일이 생기면 빨강 · 허용 파일 안의 새 읽기는 못 본다)', (t) => {
   const files = walkWeb(WEB_DIR).map((p) => p.slice(ROOT.length + 1).split(sep).join('/'));
   assert.ok(files.length > 50, `★web/ 비시험 파일을 ${files.length}개만 훑었다 — 훑는 자가 썩었다`);
   assert.ok(files.includes(PARTNER_HOUR_OWNER), '소유 모듈을 못 찾았다 — 경로가 바뀌었다');

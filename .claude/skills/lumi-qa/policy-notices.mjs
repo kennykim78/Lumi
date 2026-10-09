@@ -312,7 +312,7 @@ export const PROMISE_INSTRUMENTS = [
     instrument: 'web/v2CoupleHour.test.js', measurable: true, note: "H0 모듈 네트워크 0 + 실렌더 `page.on('request')`" },
   { id: 'partner-hour-use', needle: '태어난 시는 궁합과 그 상대의 오늘 보기 계산에만', claim: '상대 시는 궁합·상대의 오늘 계산에만',
     instrument: 'web/v2CoupleHour.test.js', measurable: true,
-    note: '★`0340 §3 L2` 이동 — 옛 자 `v2PartnerDoor.test.js` PA 는 「만」을 못 쟀다(qa M1 시드 누수 = PA 통과). H4 = 궁합 걸음의 시드 자리 · H9 = 시를 수입하는 web/ 비시험 파일 허용 목록(보드 등 새 소비처 = 빨강). 안 보는 것: 허용 두 파일 안의 흐름(H1~H4) · web/ 밖' },
+    note: '★`0340 §3 L2` 이동 — 옛 자 `v2PartnerDoor.test.js` PA 는 「만」을 못 쟀다(qa M1 시드 누수 = PA 통과). H4 = 궁합 걸음의 시드 자리 · H9 = 시를 수입하는 web/ 비시험 파일 허용 목록(**파일 단위** · 새 파일 소비처 = 빨강). 안 보는 것: 허용된 `web/app.js` 안에 새로 생기는 시 읽기(H9 도 H1~H4 도 못 본다 · 0342 §3 L2′) · `v2-couple-steps.js` 안의 궁합 걸음 밖 흐름 · web/ 밖' },
   { id: 'partner-delete-together', needle: "두 값 모두 '내 데이터 삭제'로 함께 지워집니다", claim: '삭제가 상대 이름·시도 지운다',
     instrument: 'web/deleteData.test.js', measurable: true, note: 'DD3 훅 목록(`clearPartnerHours`·`clearCallNames`)' },
   { id: 'delete-local', needle: "'내 데이터 삭제' 기능으로 이용자가 직접 삭제", claim: '기기 데이터는 직접 삭제할 수 있다',
