@@ -127,12 +127,15 @@ const WRAP = String.raw`(?:(?:${KILL_WRAPPERS.join('|')})(?:\s+[^\s;&|]+)*?\s+` 
 const ABS = String.raw`(?:[\w.~:-]*[\\/])*`;
 const AT_CMD = CMD_POS + WRAP + ABS;
 
-/** 금지된 셸 동작. */
+/** 금지된 셸 동작.
+ *  ★`raw: true`(0342 §3 S4-b) — 이 규칙은 뼈대 **둘 다**에 댄다: 따옴표 안 `|` 를 공백으로 바꾼 판과 **바꾸기 전** 판.
+ *   0340 S1 ⓒ 의 좁힘(grep 오탐 닫기)은 이름으로 죽이기 규칙을 위한 것이었는데, 같은 뼈대를 쓰던 push 규칙까지 좁혀
+ *   `sh -c "a|git push …"` 가 통과했다. 외부로 나가는 셋(push · `add -A` · 배포)은 **애매하면 막는 쪽**이다. */
 export const DENY_BASH = [
-  { re: /(^|[;&|]\s*)git\s+push\b/, why: '`git push` 는 외부로 나간다 — 회차 규약상 금지' },
-  { re: /(^|[;&|]\s*)git\s+add\s+(-A\b|--all\b|\.(\s|$))/, why: '`git add -A` 는 무엇이 들어갔는지 안 보인다 — 경로를 명시해라' },
-  { re: /npm\s+run\s+deploy\b/, why: '배포는 SSH 로 실서버에 나간다 — **되돌릴 수 없다**' },
-  { re: /tools[\\/]deploy\.sh/, why: '배포 스크립트 직접 실행 — 위와 같다' },
+  { re: /(^|[;&|]\s*)git\s+push\b/, raw: true, why: '`git push` 는 외부로 나간다 — 회차 규약상 금지' },
+  { re: /(^|[;&|]\s*)git\s+add\s+(-A\b|--all\b|\.(\s|$))/, raw: true, why: '`git add -A` 는 무엇이 들어갔는지 안 보인다 — 경로를 명시해라' },
+  { re: /npm\s+run\s+deploy\b/, raw: true, why: '배포는 SSH 로 실서버에 나간다 — **되돌릴 수 없다**' },
+  { re: /tools[\\/]deploy\.sh/, raw: true, why: '배포 스크립트 직접 실행 — 위와 같다' },
   // 0338 §3 T6 — 이름으로 프로세스를 죽이면 남이 돌리는 node(시험 판)까지 죽는다. 자기가 띄운 PID 로만.
   // 0340 S1 ⓑ — 같은 두 규칙을 「명령 자리」(`AT_CMD`) 위로 옮겼다(접두·경로·cmd //c·줄바꿈).
   { re: new RegExp(AT_CMD + String.raw`(?:pkill|killall)\b`), why: '`pkill`/`killall` 은 이름으로 죽인다 — 남의 node 까지 죽는다. 자기가 띄운 PID 로만 멈춰라(0338 T6)' },
@@ -231,8 +234,9 @@ export function stripDataBodies(cmd) {
  *      `\` 줄 잇기는 ①의 탈출 처리로 이어진 채 남는다.
  * ⚠️ **남는 구멍**(알고 남긴다): `sh -c "a|pkill node"` 는 이제 통과한다(따옴표 안 파이프 뒤의 명령).
  *   닫히지 않은 따옴표는 그 뒤 전부를 따옴표 안으로 본다 — `|` 만 잃고 `;`·`&` 는 그대로 센다.
+ *   ★단 push · `add -A` · 배포(`raw: true`)는 `{ keepQuotedPipe: true }` 판에도 댄다(0342 §3 S4-b) — 그 셋에는 이 구멍이 없다.
  */
-export function execSkeleton(cmd) {
+export function execSkeleton(cmd, { keepQuotedPipe = false } = {}) {
   const s = String(cmd);
   let out = '';
   let q = null;
@@ -241,7 +245,7 @@ export function execSkeleton(cmd) {
     if (q) {
       if (q === '"' && c === '\\' && i + 1 < s.length) { out += c + s[i + 1]; i++; continue; }
       if (c === q) { q = null; out += c; continue; }
-      out += c === '|' ? ' ' : c;           // ① 따옴표 안 `|` 는 파이프가 아니다
+      out += c === '|' && !keepQuotedPipe ? ' ' : c;   // ① 따옴표 안 `|` 는 파이프가 아니다(S4-b 판은 그대로 둔다)
       continue;
     }
     if (c === '\\' && i + 1 < s.length) { out += c + s[i + 1]; i++; continue; }
@@ -310,8 +314,9 @@ export function editorOnlyViolation(cmd) {
 export const PS_PUSH_ALLOW = /^git[ \t]+push[ \t]+origin[ \t]+[0-9a-f]{7,40}:main$/;
 
 /** PowerShell 문법으로 뼈대를 만든다 — `'…'`(`''` 겹침) · `"…"`(백틱 탈출) · 백틱 탈출 · `#` 줄 주석 · `<# #>` 블록 주석 · `@' '@` 히어스트링.
- *  ★백슬래시는 **탈출이 아니다**(경로 글자다). 따옴표 안 `|` 는 공백 · 따옴표 밖 줄바꿈은 `;`(Bash `execSkeleton` 과 같은 정책). */
-export function psSkeleton(cmd) {
+ *  ★백슬래시는 **탈출이 아니다**(경로 글자다). 따옴표 안 `|` 는 공백 · 따옴표 밖 줄바꿈은 `;`(Bash `execSkeleton` 과 같은 정책).
+ *  ★`{ keepQuotedPipe: true }` 는 따옴표 안 `|` 를 그대로 둔 판(0342 §3 S4-b — push · `add -A` · 배포 규칙만 이 판에도 댄다). */
+export function psSkeleton(cmd, { keepQuotedPipe = false } = {}) {
   const s = String(cmd);
   let out = '';
   let q = null;
@@ -323,7 +328,7 @@ export function psSkeleton(cmd) {
         if (s[i + 1] === q) { out += c + c; i++; continue; }   // `''` · `""` 겹침 = 글자
         q = null; out += c; continue;
       }
-      out += c === '|' ? ' ' : c;
+      out += c === '|' && !keepQuotedPipe ? ' ' : c;
       continue;
     }
     if (c === '@' && (s[i + 1] === "'" || s[i + 1] === '"') && /^\r?\n/.test(s.slice(i + 2))) {   // 히어스트링 = 데이터
@@ -357,9 +362,9 @@ const PS_GETP = String.raw`(?:Get-Process|gps|ps)\b`;
 
 /** PowerShell 에서 막는 동작. `git` 인자는 대소문자를 가리고, cmdlet 은 안 가린다(`i`). */
 export const DENY_PS = [
-  { re: new RegExp(PS_AT + String.raw`git(?:\.exe)?\s+add\s+(?:-A\b|--all\b|\.(?:\s|;|$))`), why: '`git add -A` 는 무엇이 들어갔는지 안 보인다 — 경로를 명시해라' },
-  { re: /npm(?:\.cmd)?\s+run\s+deploy\b/i, why: '배포는 SSH 로 실서버에 나간다 — **되돌릴 수 없다**' },
-  { re: /tools[\\/]deploy\.sh/i, why: '배포 스크립트 직접 실행 — 위와 같다' },
+  { re: new RegExp(PS_AT + String.raw`git(?:\.exe)?\s+add\s+(?:-A\b|--all\b|\.(?:\s|;|$))`), raw: true, why: '`git add -A` 는 무엇이 들어갔는지 안 보인다 — 경로를 명시해라' },
+  { re: /npm(?:\.cmd)?\s+run\s+deploy\b/i, raw: true, why: '배포는 SSH 로 실서버에 나간다 — **되돌릴 수 없다**' },
+  { re: /tools[\\/]deploy\.sh/i, raw: true, why: '배포 스크립트 직접 실행 — 위와 같다' },
   { re: new RegExp(PS_AT + PS_KILL + String.raw`[^;|\n]*\s-(?:n|na|nam|name|processname)\b`, 'i'), why: '`Stop-Process -Name`(spps·kill) 은 이름으로 죽인다 — 남의 node 까지 죽는다. 자기가 띄운 PID 로만(0340 S2)' },
   { re: new RegExp(PS_AT + PS_GETP + String.raw`[^;\n]*\|\s*` + PS_KILL, 'i'), why: '`Get-Process … | Stop-Process` 는 이름으로 찾아 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
   { re: new RegExp(PS_AT + PS_KILL + String.raw`[^;\n]*(?:\$?\()\s*` + PS_GETP, 'i'), why: '`Stop-Process -Id (Get-Process …)` 는 이름으로 찾아 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
@@ -428,11 +433,13 @@ export function psWriteTargets(cmd) {
 /** @returns {{deny:boolean, why?:string, rule?:string}} */
 export function decidePowerShell(cmd, meta = {}) {
   const exec = psSkeleton(stripDataBodies(cmd));
-  if (PS_GIT_PUSH.test(exec) && !PS_PUSH_ALLOW.test(String(cmd).trim())) {
+  // ★0342 §3 S4-b — 따옴표 안 `|` 를 그대로 둔 판. push · `add -A` · 배포(`raw`)만 이 판에도 댄다.
+  const rawPipe = psSkeleton(stripDataBodies(cmd), { keepQuotedPipe: true });
+  if ((PS_GIT_PUSH.test(exec) || PS_GIT_PUSH.test(rawPipe)) && !PS_PUSH_ALLOW.test(String(cmd).trim())) {
     return { deny: true, rule: 'ps-push',
       why: 'PowerShell push 는 `git push origin <7~40자리 해시>:main` 한 꼴만 통과한다(K-017 ①) — 강제 push·다른 refspec·이어 붙인 명령은 막는다' };
   }
-  for (const r of DENY_PS) if (r.re.test(exec)) return { deny: true, why: r.why, rule: 'ps' };
+  for (const r of DENY_PS) if (r.re.test(exec) || (r.raw && r.re.test(rawPipe))) return { deny: true, why: r.why, rule: 'ps' };
   const paths = psWriteTargets(cmd).filter((t) => !roundAllowed(t));
   for (const r of DENY_PATHS) {
     const hit = paths.find((t) => r.re.test(t));
@@ -455,7 +462,9 @@ export function decide(tool, input, meta = {}) {
     // ★데이터(히어독·메시지)를 뺀 뒤 **실행되는 부분만** 본다 — 금지어를 인용하는 것은 금지가 아니다.
     // ★그리고 따옴표 안 `|`·주석을 뺀 **뼈대**만 본다(0340 S1 ⓒ).
     const exec = execSkeleton(stripDataBodies(cmd));
-    for (const r of DENY_BASH) if (r.re.test(exec)) return { deny: true, why: r.why, rule: 'bash' };
+    // ★0342 §3 S4-b — 따옴표 안 `|` 를 그대로 둔 판. push · `add -A` · 배포(`raw`)만 이 판에도 댄다.
+    const rawPipe = execSkeleton(stripDataBodies(cmd), { keepQuotedPipe: true });
+    for (const r of DENY_BASH) if (r.re.test(exec) || (r.raw && r.re.test(rawPipe))) return { deny: true, why: r.why, rule: 'bash' };
     // 셸로 금지 경로에 **쓰는** 형태 — 어림이다(못 보는 것을 적어 뒀다).
     if (BASH_FILE_WRITE.test(cmd)) {
       // ★0104 §2ⓐ 한시 예외에 든 경로는 금지 판정에서 뺀다(표 밖은 그대로 막는다).

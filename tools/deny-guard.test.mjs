@@ -717,6 +717,42 @@ test('G19 ★PowerShell — 실제 프로세스로 돌려 exit 2/0 를 본다(�
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 });
 
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★**S4-b — 따옴표 안 `|` 처리가 push · `add -A` · deploy 규칙까지 좁히던 틈**(2026-10-09 · 0342 §3 S4-b).
+ *
+ * 0340 S1 ⓒ 가 따옴표 안 `|` 를 공백으로 바꿨다(grep 오탐을 닫으려고). 그 뼈대를 **모든** `DENY_BASH` 가 써서
+ *   `sh -c "a|git push …"` 의 push 가 명령 자리를 잃었다(HEAD c6a34e7 프로브: `_workspace/0342/S4-b/probe-head.txt`).
+ *   ⇒ 이 세 규칙(push · `add -A` · deploy)은 그 처리 **전** 판(따옴표 안 `|` 를 파이프로 둔 판)에도 댄다.
+ *   PowerShell 분기도 같은 처리(`psSkeleton`)를 쓴다 → 같은 커밋.
+ * ⚠️ 기존 MUST_BLOCK 33 · MUST_PASS 27 · PS 43/18 은 **손대지 않는다**(이 표본은 별도 목록).
+ * ⚠️ 못 보는 것: deploy 규칙은 원래 자리 앵커가 없어 HEAD 에서도 막혔다(이 표본은 회귀 잠금이다) ·
+ *   `bash -c 'echo "x|y"; git add -A'` 도 `;` 덕에 HEAD 에서 막혔다 → 「add -A 틈」은 `sh -c "a|git add -A"` 가 든다.
+ * ══════════════════════════════════════════════════════════════════════════ */
+const S4B_MUST_BLOCK = [
+  // §3-1 표본 셋(글자 그대로)
+  ['S4-b 따옴표 안 | 뒤 git push', 'Bash', 'sh -c "a|git push origin HEAD:main"'],
+  ['S4-b 따옴표 안 x|y 뒤 ; git add -A', 'Bash', `bash -c 'echo "x|y"; git add -A'`],
+  ['S4-b 따옴표 안 | 뒤 npm run deploy', 'Bash', 'sh -c "true|npm run deploy"'],
+  // add -A 규칙의 실제 틈(위 둘째 표본은 `;` 로 이미 막혔다)
+  ['S4-b 따옴표 안 | 뒤 git add -A', 'Bash', 'sh -c "a|git add -A"'],
+  // PowerShell 분기 — 같은 처리
+  ['S4-b PS 따옴표 안 | 뒤 git push', 'PowerShell', 'cmd /c "a|git push origin main"'],
+  ['S4-b PS 따옴표 안 | 뒤 git add -A', 'PowerShell', 'cmd /c "echo x|git add -A"'],
+  ['S4-b PS 따옴표 안 | 뒤 npm run deploy', 'PowerShell', 'cmd /c "true|npm run deploy"'],
+  ['S4-b PS powershell -c 안 | 뒤 git push', 'PowerShell', 'powershell -c "Get-Date|git push origin main"'],
+];
+
+test('G20 ★S4-b — 따옴표 안 `|` 뒤의 push · add -A · deploy 가 막힌다(0342 §3 S4-b)', (t) => {
+  const missed = S4B_MUST_BLOCK.filter(([, tool, command]) => !decide(tool, { command }).deny).map(([n]) => n);
+  t.diagnostic(`S4B_MUST_BLOCK ${S4B_MUST_BLOCK.length} · 막힘 ${S4B_MUST_BLOCK.length - missed.length}`);
+  assert.deepEqual(missed, [], `안 막힌 금지: ${missed.join(', ')}`);
+  // 좁힌 정책은 그대로 — pkill 류는 따옴표 안 `|` 를 여전히 파이프로 안 본다(0340 S1 ⓒ 오탐 재발 금지).
+  assert.equal(decide('Bash', { command: 'grep -E "x|pkill" tools/deny-guard.test.mjs' }).deny, false);
+  // 금지어를 **찾는** grep 은 push 라도 통과한다 — 명령 자리(`|` 바로 뒤)가 아니면 안 문다.
+  assert.equal(decide('Bash', { command: 'grep -n "git push" tools/deny-guard.test.mjs' }).deny, false);
+  assert.equal(S4B_MUST_BLOCK.length, 8, 'S4-b 표본 수가 바뀌면 사유와 함께 고쳐라');
+});
+
 test('G12 ★양성 대조 — 그 파일이 열렸다고 가정하면 **실제로 운다**', () => {
   /* ★이게 없으면 `G11` 은 「한 번도 울어 본 적 없는 초록」이다.
      방아쇠만 참으로 바꿔 본다(파일도 `ROUND_ALLOW` 도 안 건드린다). */
