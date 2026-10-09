@@ -31,6 +31,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
+import * as SELF from './v2CoupleCompLiterals.test.js';   // S9 가 아래 export 를 이름으로 읽는다(없으면 단언이 빨개진다 — import 자체는 안 터진다)
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const CSS_REL = 'public/assets/v2-couple.css';
@@ -278,6 +279,7 @@ export function judgeCss(css, tokens, { table = COMP_LITERALS, stopped = STOPPED
       tailRcChecked += 1;
       const bs = registry.get(t.rc);
       if (!bs) p.push(`T3 등재 안 된 RC ${t.rc} — 줄 ${t.line} ${t.sel} {${t.decls.join(' ; ')}}`);
+      else if (bs.size === 0) p.push(`T3 RC ${t.rc} 의 판 목록이 빈 집합이다(판 id 를 못 읽었거나 아직 안 적었다) — 줄 ${t.line} ${t.sel}`);
       else if (!bs.has(t.board)) p.push(`T3 판 ${t.board} 는 ${t.rc} 의 판 목록(${[...bs].sort().join(' ')})에 없다 — 줄 ${t.line} ${t.sel}`);
     }
   }
@@ -332,6 +334,15 @@ export function parseRcRegistry(md) {
   if (!reg.size) throw new Error('등재 RC 0 — design-requests.md 에서 RC 절을 못 읽었다');
   return reg;
 }
+
+/**
+ * ★0340 L1 ⓐ — 판 목록이 **빈 집합**으로 읽히는 등재 RC(design-requests.md 에 굵은 판 id 도 `15a~15f` 범위도 없다).
+ * 이 RC 는 접두 꼬리의 판 id 를 검증할 근거가 없다(T3 는 이 RC 를 접두로 단 꼬리를 운다). 면제 = 현재 이 RC 를 접두로 단 꼬리가 0 이라는 뜻이지 「검증됐다」가 아니다.
+ * 새 빈 RC 가 생기면 `unexemptedEmptyRcs` 가 비지 않아 S9 가 운다 — 이 목록에 사유와 함께 더하거나 design-requests 에 판 id 를 적는다.
+ */
+export const EMPTY_BOARD_RC_EXEMPT = Object.freeze(['RC13-A', 'RC16-D', 'RC17-E', 'RC18-F', 'RC19-G']);
+export const emptyBoardRcs = (reg) => [...reg].filter(([, s]) => s.size === 0).map(([k]) => k).sort();
+export const unexemptedEmptyRcs = (reg) => emptyBoardRcs(reg).filter((k) => !EMPTY_BOARD_RC_EXEMPT.includes(k));
 
 /** `_workspace/0334/comp-literals.txt` 의 ② 행(머리 `#` 아닌 줄 중 `comp-literal` 행). */
 export function listRows(txt) {
@@ -444,6 +455,7 @@ test('S6 ★뮤테이션(순수) — 되돌린 토큰 · 지운 꼬리 · 꼬리
 test('S8 ★T3-a(0338 §2-4 2) — 꼬리 접두 RC 는 design-requests.md 등재 · 판 id 는 그 RC 의 판 목록 · 없는 RC/판 변이가 운다', (t) => {
   const reg = parseRcRegistry(read('.Lumi_doc/design-requests.md'));
   t.diagnostic(`등재 RC ${reg.size}: ${[...reg.keys()].join(' ')}`);
+  t.diagnostic(`빈 판 목록 RC ${emptyBoardRcs(reg).length}/${reg.size}: ${emptyBoardRcs(reg).join(' ')} (면제 ${EMPTY_BOARD_RC_EXEMPT.length}) — 이 RC 는 접두 꼬리의 판 id 를 검증할 근거가 없다`);
   t.diagnostic(`RC23-K 판 ${reg.get('RC23-K') ? [...reg.get('RC23-K')].join(' ') : '없음'}`);
   assert.deepEqual([...(reg.get('RC23-K') || [])].sort(), ['15a', '15b', '15c', '15d', '15e', '15f'], 'RC23-K 판 목록 읽기');
   assert.ok(reg.get('RC22-J').has('14e') && !reg.get('RC22-J').has('15b'), 'RC22-J 판 목록 읽기');
@@ -478,6 +490,23 @@ test('S8 ★T3-a(0338 §2-4 2) — 꼬리 접두 RC 는 design-requests.md 등�
   assert.equal(judgeCss(CSS, TOKENS, { boards, registry: noBoard }).problems.filter((x) => x.startsWith('T3 ')).length, prefixed.length, '판 15b 를 뺐는데 다섯이 다 안 운다');
   assert.throws(() => parseRcRegistry('아무 RC 도 없는 글'), /등재 RC 0/);
   assert.equal(judgeCss(CSS, TOKENS, { boards }).counts.tailRcChecked, 0, 'registry 없이 부르면 T3 는 건너뛴다 — 그 사실을 센다');
+});
+
+test('S9 ★T3-a 잔여(0340 L1 ⓐ) — 판 목록이 빈 RC 는 이름·개수를 찍고 · 명시 면제 목록과 같아야 하고 · 빈 RC 를 접두로 단 꼬리는 운다', (t) => {
+  const reg = parseRcRegistry(read('.Lumi_doc/design-requests.md'));
+  const empties = [...reg].filter(([, s]) => s.size === 0).map(([k]) => k).sort();
+  t.diagnostic(`빈 판 목록 RC ${empties.length}/${reg.size}: ${empties.join(' ')}`);
+  assert.ok(Array.isArray(SELF.EMPTY_BOARD_RC_EXEMPT), 'EMPTY_BOARD_RC_EXEMPT 면제 목록이 없다');
+  assert.equal(SELF.EMPTY_BOARD_RC_EXEMPT.length, new Set(SELF.EMPTY_BOARD_RC_EXEMPT).size, '면제 목록에 중복');
+  assert.deepEqual([...SELF.EMPTY_BOARD_RC_EXEMPT].sort(), empties, '빈 판 목록 RC 가 면제 목록과 다르다 — 새 빈 RC 는 면제 목록에 이유와 함께 더하거나 design-requests 에 굵은 판 id 를 적어라');
+  assert.deepEqual(SELF.unexemptedEmptyRcs(reg), []);
+  /* 변이: 판 id 없는 새 RC 절이 생기면 면제 밖 빈 RC 로 잡힌다 */
+  const grown = parseRcRegistry(`${read('.Lumi_doc/design-requests.md')}\n## RC99-Z 판 id 없는 새 요청\n본문\n`);
+  assert.deepEqual(SELF.unexemptedEmptyRcs(grown), ['RC99-Z'], '새 빈 RC 를 못 잡았다');
+  /* 변이: 접두로 단 RC 의 판 목록이 빈 집합이면 「빈 집합」 사유로 운다 */
+  const emptied = new Map([...reg].map(([k, v]) => [k, k === 'RC23-K' ? new Set() : v]));
+  const m = judgeCss(CSS, TOKENS, { boards, registry: emptied });
+  assert.equal(m.problems.filter((x) => /T3 .*빈 집합/.test(x)).length, scanCss(CSS).tails.filter((x) => x.rc === 'RC23-K').length, '빈 집합 RC 접두 꼬리가 사유 있게 안 운다');
 });
 
 test('S7 ★RC23-K 15b · 15c(0336 §9-4 R4) — ④ 0 · 15b 다섯 = 꼬리 · 15c 토큰 · 뮤테이션(토큰→리터럴 · 15b 값 ±1) 운다', (t) => {
