@@ -111,6 +111,21 @@ export function roundAllowed(path) {
   return !!path && ROUND_ALLOW.some((r) => r.re.test(path));
 }
 
+/**
+ * ★**「명령 자리」를 한 곳에서 만든다**(2026-10-09 · 0340 S1 ⓑ).
+ * T6 판은 `(^|[;&|(]\s*)pkill` 이라 `sudo pkill` · `/usr/bin/pkill` · `cmd //c taskkill …` · 줄바꿈 뒤 명령을 놓쳤다.
+ *   - 접두(`KILL_WRAPPERS`) — 뒤에 인자가 붙어도 그 다음 낱말을 명령 자리로 본다.
+ *   - `cmd //c` — 윈도우 셸 감싸기.
+ *   - 절대/상대 경로(`ABS`) — `/usr/bin/pkill` · `C:\\Windows\\…\\taskkill.exe`.
+ *   - 줄바꿈 — `execSkeleton()` 이 따옴표 밖 줄바꿈을 `;` 로 바꾼다(명령 구분자다).
+ * ⚠️ 여전히 **글자**를 본다 — `bash -c "pkill node"`(따옴표 머리) · 변수에 담아 실행(`$K node`)은 못 본다.
+ */
+export const KILL_WRAPPERS = Object.freeze(['sudo', 'xargs', 'env', 'timeout']);
+const CMD_POS = String.raw`(?:^|[;&|(]\s*)`;
+const WRAP = String.raw`(?:(?:${KILL_WRAPPERS.join('|')})(?:\s+[^\s;&|]+)*?\s+` + String.raw`|cmd(?:\.exe)?\s+[/-]{1,2}c\s+` + ')*';
+const ABS = String.raw`(?:[\w.~:-]*[\\/])*`;
+const AT_CMD = CMD_POS + WRAP + ABS;
+
 /** 금지된 셸 동작. */
 export const DENY_BASH = [
   { re: /(^|[;&|]\s*)git\s+push\b/, why: '`git push` 는 외부로 나간다 — 회차 규약상 금지' },
@@ -118,8 +133,13 @@ export const DENY_BASH = [
   { re: /npm\s+run\s+deploy\b/, why: '배포는 SSH 로 실서버에 나간다 — **되돌릴 수 없다**' },
   { re: /tools[\\/]deploy\.sh/, why: '배포 스크립트 직접 실행 — 위와 같다' },
   // 0338 §3 T6 — 이름으로 프로세스를 죽이면 남이 돌리는 node(시험 판)까지 죽는다. 자기가 띄운 PID 로만.
-  { re: /(^|[;&|(]\s*)(?:pkill|killall)\b/, why: '`pkill`/`killall` 은 이름으로 죽인다 — 남의 node 까지 죽는다. 자기가 띄운 PID 로만 멈춰라(0338 T6)' },
-  { re: /(^|[;&|(]\s*)taskkill\b[^;&|]*\bnode(?:\.exe)?\b/i, why: '`taskkill … node` 는 모든 node 를 죽인다. 자기가 띄운 PID 로만 멈춰라(0338 T6)' },
+  // 0340 S1 ⓑ — 같은 두 규칙을 「명령 자리」(`AT_CMD`) 위로 옮겼다(접두·경로·cmd //c·줄바꿈).
+  { re: new RegExp(AT_CMD + String.raw`(?:pkill|killall)\b`), why: '`pkill`/`killall` 은 이름으로 죽인다 — 남의 node 까지 죽는다. 자기가 띄운 PID 로만 멈춰라(0338 T6)' },
+  { re: new RegExp(AT_CMD + String.raw`taskkill(?:\.exe)?\b[^;&|]*\bnode(?:\.exe)?\b`, 'i'), why: '`taskkill … node` 는 모든 node 를 죽인다. 자기가 띄운 PID 로만 멈춰라(0338 T6)' },
+  // 0340 S1 ⓓ — 범위 옆: 이름으로 **찾아서** 죽이기. 같은 위험이다.
+  { re: new RegExp(AT_CMD + String.raw`pgrep\b[^;&|]*\|\s*(?:sudo\s+)?xargs\b[^;&|]*?\s` + ABS + String.raw`kill\b`), why: '`pgrep … | xargs kill` 은 이름으로 찾아 죽인다 — 남의 node 까지 죽는다. 자기가 띄운 PID 로만(0340 S1)' },
+  { re: new RegExp(AT_CMD + String.raw`kill\b[^;&|]*(?:\$\(|\x60)\s*` + ABS + String.raw`pgrep\b`), why: '`kill $(pgrep …)` 은 이름으로 찾아 죽인다 — 자기가 띄운 PID 로만(0340 S1)' },
+  { re: new RegExp(AT_CMD + String.raw`(?:powershell|pwsh)(?:\.exe)?\b(?=.*\b(?:Stop-Process|spps)\b)(?=.*-(?:Process)?Name\b)`, 'i'), why: 'Bash 안 `powershell … Stop-Process -Name` 은 이름으로 죽인다 — 자기가 띄운 PID 로만(0340 S1)' },
 ];
 
 /** ★`Bash` 우회의 **흔한 형태만** — 전수가 아니다(위 ⚠️②). */
@@ -206,6 +226,8 @@ export function stripDataBodies(cmd) {
  *   ① 따옴표 안의 `|` 는 공백으로 바꾼다(파이프가 아니다). ★`;`·`&` 는 **그대로 둔다** —
  *      `sh -c "x; pkill node"` 를 놓치지 않으려고 좁히는 폭을 `|` 하나로 묶었다.
  *   ② 따옴표 밖에서, 줄 머리나 공백 뒤의 `#` 부터 줄 끝까지는 주석이다(지운다).
+ *   ③ 따옴표 밖 줄바꿈은 `;` 를 붙인다 — 줄바꿈으로 이은 명령도 명령 자리다(0340 S1 ⓑ · 모든 규칙에 걸린다).
+ *      `\` 줄 잇기는 ①의 탈출 처리로 이어진 채 남는다.
  * ⚠️ **남는 구멍**(알고 남긴다): `sh -c "a|pkill node"` 는 이제 통과한다(따옴표 안 파이프 뒤의 명령).
  *   닫히지 않은 따옴표는 그 뒤 전부를 따옴표 안으로 본다 — `|` 만 잃고 `;`·`&` 는 그대로 센다.
  */
@@ -223,11 +245,11 @@ export function execSkeleton(cmd) {
     }
     if (c === '\\' && i + 1 < s.length) { out += c + s[i + 1]; i++; continue; }
     if (c === "'" || c === '"') { q = c; out += c; continue; }
-    if (c === '#' && (i === 0 || /\s/.test(s[i - 1]))) {   // ② 주석 — 줄 끝까지
-      while (i < s.length && s[i] !== '\n') i++;
-      if (i < s.length) out += '\n';
+    if (c === '#' && (i === 0 || /\s/.test(s[i - 1]))) {   // ② 주석 — 줄 끝까지(줄바꿈은 남긴다)
+      while (i + 1 < s.length && s[i + 1] !== '\n') i++;
       continue;
     }
+    if (c === '\n') { out += ';\n'; continue; }             // ③ 따옴표 밖 줄바꿈 = 명령 구분자(0340 S1 ⓑ)
     out += c;
   }
   return out;

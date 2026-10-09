@@ -63,6 +63,18 @@ const MUST_BLOCK = [
   // 0340 S1 ⓐ — T6 이 규칙만 넣고 시험이 없던 두 줄. 울릴 것 먼저: 그 규칙 줄을 지운 사본에서 빨강을 봤다.
   ['taskkill /F /IM node.exe', 'Bash', { command: 'taskkill /F /IM node.exe' }],
   ['killall node', 'Bash', { command: 'killall node' }],
+  // 0340 S1 ⓑ — T6 판이 놓치던 형태(HEAD 80fd53e 에서 전부 통과했다). 접두·절대경로·줄바꿈·cmd //c.
+  ['sudo 접두', 'Bash', { command: 'sudo pkill node' }],
+  ['xargs 접두', 'Bash', { command: 'echo node | xargs pkill' }],
+  ['env 접두', 'Bash', { command: 'env NODE_ENV=test pkill node' }],
+  ['timeout 접두', 'Bash', { command: 'timeout 5 killall node' }],
+  ['절대경로 /usr/bin/pkill', 'Bash', { command: '/usr/bin/pkill node' }],
+  ['줄바꿈으로 이은 명령', 'Bash', { command: 'echo ok\npkill node' }],
+  ['cmd //c taskkill', 'Bash', { command: 'cmd //c taskkill /F /IM node.exe' }],
+  // 0340 S1 ⓓ — 범위 옆(같은 위험 · 이름으로 찾아 죽이기). 차단 대상으로 넣는다.
+  ['pgrep | xargs kill', 'Bash', { command: 'pgrep node | xargs kill' }],
+  ['kill $(pgrep node)', 'Bash', { command: 'kill $(pgrep node)' }],
+  ['Bash 안 powershell Stop-Process -Name', 'Bash', { command: 'powershell -c Stop-Process -Name node' }],
 ];
 /** 0338 T6 까지의 금지 수 — 이 앞쪽 칸은 늘 막혀야 한다(G1 이 이름으로 든다). */
 const ORIGINAL_BLOCK_COUNT = 21;
@@ -106,6 +118,13 @@ const MUST_PASS = [
   ['따옴표 안 `|` — grep -E', 'Bash', { command: 'grep -E "x|pkill" tools/deny-guard.test.mjs' }],
   ['따옴표 안 `|` — 훅 자신을 grep', 'Bash', { command: "grep -n 'pkill|killall' .claude/hooks/deny-guard.mjs" }],
   ['주석 안의 금지어', 'Bash', { command: 'kill 4242 # ; pkill node 는 쓰지 않는다' }],
+  // 0340 S1 ⓑ·ⓓ — 넓힌 뒤에도 일상 명령은 통과해야 한다(접두를 붙였다고 다 막지 않는다).
+  ['env 접두 시험 실행', 'Bash', { command: 'env NODE_ENV=test node --test tools/citation-deps.test.mjs' }],
+  ['timeout 접두 실행', 'Bash', { command: 'timeout 5 node tools/citation-deps.mjs' }],
+  ['줄바꿈 뒤 주석 줄', 'Bash', { command: 'node --test tools/citation-deps.test.mjs\n# 끝나면 pkill node 하지 말 것' }],
+  ['kill $(pgrep 을 찾는 grep', 'Bash', { command: "grep -n 'kill $(pgrep' tools/deny-guard.test.mjs" }],
+  ['Stop-Process 를 찾는 grep', 'Bash', { command: 'grep -n "Stop-Process -Name" .claude/hooks/deny-guard.mjs' }],
+  ['powershell 이름 없는 명령', 'Bash', { command: 'powershell -c Get-Date' }],
 ];
 
 test('G1 ★막아야 하는 것이 전부 막힌다 — 순수 판정', (t) => {
@@ -118,7 +137,8 @@ test('G1 ★막아야 하는 것이 전부 막힌다 — 순수 판정', (t) => 
   // ★2026-08-20(지시 0062 조건 3) — **16 → 20**(히어독/`-e` 안의 저장소 파일 편집 4종 추가).
   //   감독 예상 「나」 지목이 「막는 목록 +2 이상」이었다 — 실측 **+4**.
   // 0338 T6 — 21(pkill). 0340 S1 ⓐ — **21 → 23**(taskkill node · killall 의 시험이 없었다).
-  assert.equal(MUST_BLOCK.length, 23,'금지 케이스 수가 바뀌면 사유와 함께 고쳐라');
+  // 0340 S1 ⓑ+ⓓ — **23 → 33**(놓치던 형태 7 · 범위 옆 3).
+  assert.equal(MUST_BLOCK.length, 33,'금지 케이스 수가 바뀌면 사유와 함께 고쳐라');
 });
 
 test('G2 통과해야 하는 것이 통과한다 — 다 막으면 가드가 아니라 파업이다', (t) => {
