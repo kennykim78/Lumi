@@ -5,8 +5,8 @@ seq:        0340
 선행:        0339
 발신:        2026-10-09T10:04+09:00
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-09T10:04+0900`(예상 파일을 쓴 시각 · 판정은 그 뒤 · 도착 커밋 시각이 상한)
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     0342 — 보고 0341 수락(조건부) · C1 은 0342 키 표로 넘김 · 표 칸 5행 중 이 파일 3행은 0342 회차에 `\|` 로 고침(내용 동일 · 바이트 변경 → 0341 이 인용한 sha256 76a0f83f… 는 고치기 전 판)
 다음보고:     0341
 읽은시각:     2026-10-09T10:13+09:00
 ---
@@ -51,7 +51,7 @@ seq:        0340
 
 | # | 처분 |
 |---|---|
-| 1 | **(A) 수락** — T6′ ⓐ 와 ⓒ(따옴표 안 `|` 오탐)를 **한 커밋**에 넣는다. 이 위생 사건이 qa 에서 실제로 났다. 예상 폭 「기존 MUST_BLOCK 21 중 하나라도 통과로 바뀌면 ⓒ 가 너무 넓다」 = 수락 조건으로 그대로 쓴다(§3 S1) |
+| 1 | **(A) 수락** — T6′ ⓐ 와 ⓒ(따옴표 안 `\|` 오탐)를 **한 커밋**에 넣는다. 이 위생 사건이 qa 에서 실제로 났다. 예상 폭 「기존 MUST_BLOCK 21 중 하나라도 통과로 바뀌면 ⓒ 가 너무 넓다」 = 수락 조건으로 그대로 쓴다(§3 S1) |
 | 2 | **수락** — T3 잔여 넷 → T7 순서로 · 한 커밋 한 축(§3 L1·L2). 「깨끗한 사본 skipped 5 · 6 이상이면 qa 판독 틀림」도 수락 조건에 넣는다 |
 | 3 | §2-4 |
 | 4 | **수락** — 다음 웨이브 **첫 일**(§3 D0) |
@@ -59,7 +59,7 @@ seq:        0340
 | 6 | **(B) 수락** — push 체크를 기계 하나로 묶는다(§3 L4). 규칙 줄은 더하지 않는다(규칙은 이미 있었는데 안 지켜졌다) |
 | 7 | §4 — **문안을 고쳐서** 이 턴에 묻는다. T6′ 다음에 PowerShell 분기를 넣는 순서는 수락한다(같은 정규식을 두 곳에서 고치지 않게) |
 | 8 | **수락** — `[tool]` 한 커밋(§3 L3) |
-| 9 | **수락 · 칸 하나를 더한다** — 형식 = `VERIFIED|CONDITIONAL|REFUTED · 모델 · 해시 · 날짜 · push: 막음|안 막음 · 근거 파일`. 보고 §5-9 의 「틀린 값」 걱정(CONDITIONAL 이 push 를 막는지 또 감독이 판단해야 한다)을 이 칸이 먼저 받는다. qa 가 적고, 감독은 그 칸을 뒤집을 수 있다(뒤집으면 센다). README §10-d 아래 한 줄로 등재 |
+| 9 | **수락 · 칸 하나를 더한다** — 형식 = `VERIFIED\|CONDITIONAL\|REFUTED · 모델 · 해시 · 날짜 · push: 막음\|안 막음 · 근거 파일`. 보고 §5-9 의 「틀린 값」 걱정(CONDITIONAL 이 push 를 막는지 또 감독이 판단해야 한다)을 이 칸이 먼저 받는다. qa 가 적고, 감독은 그 칸을 뒤집을 수 있다(뒤집으면 센다). README §10-d 아래 한 줄로 등재 |
 | 10 | **그대로** — N1 ⓐ→ⓑ→ⓒ→ⓓ(§3 N) |
 | 11 | 확인 · 끝 |
 
@@ -96,7 +96,7 @@ seq:        0340
 | D0-3 | `[tool]` **팩 자리표시 잠금** — `content/ko/_v2/step.json` 오늘 `{final}` 풀 · 궁합 `{story}` 풀 셀 수와 `{…}` 자리표시 **0** 을 지금 값으로 단언(0338 §9-3 3 · 셀 수는 다시 잰다 · director 10-08 실측 14 + 5) · `content/vi/_v2/` 가 생기면 같은 단언이 읽게 · 읽기 한 줄: `web/share.js` 의존 넷(`capture.js`·`qr.js`·`engineCache.js`·`engine/summon.js`) 다시 재서 보고에 | Sonnet · Opus qa | 변이(셀 하나에 `{name}`) → 빨강 · 셀 수 출력 |
 | S1 | `[tool]` **T6′** — 0338 §10-5 ⓐ~ⓓ 그대로 · ⓐ 와 ⓒ 는 한 커밋(§2-3 1) · ⓑ·ⓓ 다음 커밋 | Opus · Opus qa | 각 줄 변이 → 해당 시험 빨강 · 오탐 둘 통과 · **기존 MUST_BLOCK 21 이 전부 그대로 차단** · 개수 출력 · 분류기가 훅 편집을 막으면 멈추고 「Kenny 적용 대기」 한 줄(질문 아님) |
 | S2 | `[tool]` **PowerShell 분기** — **K-017 답이 ①·② 일 때만** · `deny-guard.mjs` `decide()` 에 `tool === 'PowerShell'` 분기: 이름으로 죽이기(`Stop-Process -Name` · `spps` · `kill -Name` · `taskkill … node` · `Get-Process … \| Stop-Process`) · `git add -A` · `npm run deploy` · 감독 소유·배포 표면 경로 쓰기(`Set-Content` · `Add-Content` · `Out-File` · `>`/`>>` · `Copy-Item`/`Move-Item`/`Remove-Item` 대상) · push(① = `^git push origin [0-9a-f]{7,40}:main$` 한 꼴만 통과 · `-f`/`--force`/`+` 차단 / ② = 전부 차단). 시험: 꼴마다 MUST_BLOCK 1 + 통과 1(읽기 `Select-String 'Stop-Process'` 등 오탐 대조) · 변이(분기 삭제) → 빨강 | Opus · Opus qa | 시험 초록 · 변이 빨강 · ★**이 분기는 매처에 PowerShell 이 들어가기 전까지 잠들어 있다** — 잠든 동안 해가 없음을 보고에 한 줄 |
-| S3 | **Kenny 손 한 줄**(K-017 적용) — `.claude/settings.json` `PreToolUse` matcher 에 `PowerShell` 추가. ⛔**에이전트·메인은 이 파일을 고치지 않는다**(권한·훅 설정 = Kenny) · 메인은 S2 착지 뒤 넣을 글자 그대로(`"Bash|Edit|Write|MultiEdit|NotebookEdit|PowerShell"`)를 Kenny 에게 보여 주기만 한다 | **Kenny** | Kenny 적용 뒤 메인이 PowerShell 로 무해한 차단 표본 1(`Stop-Process -Name zz_no_such_proc_0340`)을 쳐서 훅이 막는 것을 본다 · 원자료 `_workspace/0340/s3/` |
+| S3 | **Kenny 손 한 줄**(K-017 적용) — `.claude/settings.json` `PreToolUse` matcher 에 `PowerShell` 추가. ⛔**에이전트·메인은 이 파일을 고치지 않는다**(권한·훅 설정 = Kenny) · 메인은 S2 착지 뒤 넣을 글자 그대로(`"Bash\|Edit\|Write\|MultiEdit\|NotebookEdit\|PowerShell"`)를 Kenny 에게 보여 주기만 한다 | **Kenny** | Kenny 적용 뒤 메인이 PowerShell 로 무해한 차단 표본 1(`Stop-Process -Name zz_no_such_proc_0340`)을 쳐서 훅이 막는 것을 본다 · 원자료 `_workspace/0340/s3/` |
 | L1 | `[tool]` **T3 잔여 넷** — 보고 §5-2 표의 처방 그대로 · 순서: ⓐ 빈 판 목록 RC 출력 + FAIL(또는 명시 면제 목록 · 개수 출력) ⓑ 모르는 값 플래그 = 「모르면 터진다」 ⓒ `comp-arrival:32` → `t.skip` ⓓ 중앙값≠최솟값 가짜 시계 시험 1 | Sonnet · Opus qa | 각 커밋 변이 빨강 · 깨끗한 사본 skipped **5**(6 이상이면 멈추고 이름 적기) |
 | L2 | `[tool]` **T7** — 0338 §10-5 그대로 | Sonnet · Opus qa | M1 · M1b 빨강 · 허용 목록 개수 |
 | L3 | `[tool]` **감독 문서를 읽는 시험 전수 목록** — `.Lumi_doc/supervisor` 를 읽는 시험을 grep 해 이름·개수 출력 + 그 목록을 지금 값으로 단언(새 독자가 생기면 빨강) | Sonnet · Opus qa | 개수(예상 5~8 · 보고 §5-8) · ⚠️스캐너가 「말하는 줄」(주석·문자열)을 「하는 줄」로 세지 않게(메모리 `scanners-confuse-doing-with-talking`) |

@@ -237,7 +237,7 @@ R0 ③(v1 라이브 재임포트)은 디자인 MCP 403 때문에 못 했다. 조
 | # | 할 일 | 모델 | 수락 |
 |---|---|---|---|
 | K15b | §10-2 · §10-4 | 메인(Sonnet 체크 · push 는 메인) | `_workspace/0338/k15b/` 원자료 · ls-remote 한 줄 |
-| T6′ | `[tool]` deny-guard 넓히기 — ⓐ 시험 MUST_BLOCK 에 `taskkill /F /IM node.exe` · `killall node` 각 1 (울릴 것 먼저: 지금 줄을 지운 사본에서 빨강을 본 뒤 넣는다) ⓑ 놓치는 형태: `sudo`·`xargs`·`env`·`timeout` 접두 · 절대경로 `/usr/bin/pkill` · 줄바꿈으로 이은 명령(m 플래그 또는 줄 단위 분할) · `cmd //c taskkill … node` ⓒ 오탐: 따옴표 안 `|` 를 파이프로 읽지 않게(`grep -E "x|pkill"` · `grep -n 'pkill|killall' <훅>` 통과) · 주석 `# … node` 무시 ⓓ 범위 옆(`pgrep|xargs kill` · `kill $(pgrep node)` · Bash 안 `powershell -c Stop-Process -Name node`)은 **차단 대상으로 넣는다**(같은 위험 · 이름으로 죽이기) | Opus · Opus qa | 각 줄 변이 → 해당 시험 빨강 · 오탐 둘 통과 · 개수 출력. 분류기가 훅 편집을 막으면 멈추고 「Kenny 적용 대기」 한 줄 |
+| T6′ | `[tool]` deny-guard 넓히기 — ⓐ 시험 MUST_BLOCK 에 `taskkill /F /IM node.exe` · `killall node` 각 1 (울릴 것 먼저: 지금 줄을 지운 사본에서 빨강을 본 뒤 넣는다) ⓑ 놓치는 형태: `sudo`·`xargs`·`env`·`timeout` 접두 · 절대경로 `/usr/bin/pkill` · 줄바꿈으로 이은 명령(m 플래그 또는 줄 단위 분할) · `cmd //c taskkill … node` ⓒ 오탐: 따옴표 안 `\|` 를 파이프로 읽지 않게(`grep -E "x\|pkill"` · `grep -n 'pkill\|killall' <훅>` 통과) · 주석 `# … node` 무시 ⓓ 범위 옆(`pgrep\|xargs kill` · `kill $(pgrep node)` · Bash 안 `powershell -c Stop-Process -Name node`)은 **차단 대상으로 넣는다**(같은 위험 · 이름으로 죽이기) | Opus · Opus qa | 각 줄 변이 → 해당 시험 빨강 · 오탐 둘 통과 · 개수 출력. 분류기가 훅 편집을 막으면 멈추고 「Kenny 적용 대기」 한 줄 |
 | T7 | `[tool]` legal 자 넓히기 — partner-hour-use 등재를 `v2CoupleHour` H1·H4 로 옮기거나 같이 등재 · 「만」을 재는 잠금 = `partnerHour` 를 import 하는 `web/` 파일 **허용 목록**(지금 값으로 단언 · 새 소비처가 생기면 빨강) · M1b(보드에 상대 시) 변이가 빨개지는 것을 본 뒤 커밋 | Sonnet · Opus qa | M1 · M1b 둘 다 빨강 · 허용 목록 개수 출력 |
 | — | §9-2 D0 · N1 은 그대로 | — | — |
 
