@@ -30,8 +30,8 @@ const skipped = (p) => /(^|\/)(node_modules(\/|$)|\.)/.test(p);
  * 인자를 「플래그」와 「위치 인자(파일·글롭)」로 가른다(`0338 §3 T3-b`).
  * ★값을 받는 플래그의 **분리형 값**(`--test-name-pattern X`)을 위치 인자로 오독하면 「명시 목록이 왔다」로 보고
  *   목록 합치기를 건너뛴다 → ignored 사본이 다시 돈다. 그래서 값 받는 플래그 표를 둔다.
- * ⚠️표에 없는 값 받는 플래그의 분리형 값은 위치 인자로 읽힌다(= 합치지 않고 그대로 넘김 · 옛 동작). 그때를
- *   조용히 두지 않도록 호출부가 「위치 인자 N개」를 찍는다. `=` 형(`--flag=v`)은 항상 안전하다.
+ * ⚠️표에 없는 값 받는 플래그의 분리형 값은 여기서는 위치 인자로 읽힌다. 그대로 두지 않도록 호출부가
+ *   `unknownFlagValueSuspects`(아래 · 0340 L1 ⓑ)로 먼저 걸러 **던진다**. `=` 형(`--flag=v`)은 항상 안전하다.
  * `--` 이후는 전부 위치 인자.
  */
 export const VALUE_FLAGS = new Set([
@@ -51,6 +51,28 @@ export function splitArgs(args) {
     } else positional.push(a);
   }
   return { flags, positional };
+}
+
+/**
+ * ★`0340 §3 L1 ⓑ` 「모르면 터진다」 — VALUE_FLAGS 밖의 `--flag value` 후보를 모은다.
+ * 플래그(`=` 없음 · 표 밖) 바로 뒤 인자가 플래그가 아니고, 실제 파일(`exists`)도 글롭 글자(`* ? [ ] { }`)도 아니면
+ * 그 값은 목록이 아니라 **모르는 플래그의 값**일 가능성이 크다 — 위치 인자로 읽으면 합치기를 건너뛰어 ignored 사본이 다시 돈다.
+ * ⚠️안 보는 것: 값이 우연히 실제 파일 이름이거나 글롭 글자를 가진 모르는 플래그의 분리형 값(그때는 옛 동작 그대로) · `--` 이후.
+ */
+export function unknownFlagValueSuspects(args, exists = existsSync) {
+  const out = [];
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === '--') break;
+    if (!(a.startsWith('-') && a.length > 1) || a.includes('=')) continue;
+    if (VALUE_FLAGS.has(a)) { i++; continue; }
+    const v = args[i + 1];
+    if (v === undefined || (v.startsWith('-') && v.length > 1)) continue;
+    if (/[*?[\]{}]/.test(v) || exists(v)) continue;
+    out.push({ flag: a, value: v });
+    i++;
+  }
+  return out;
 }
 
 export function isDefaultTestFile(p) {

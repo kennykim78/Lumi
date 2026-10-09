@@ -6,7 +6,7 @@
  */
 import { spawn } from 'node:child_process';
 import { tryAcquire, overlapMessage, OVERLAP_EXIT, lockFile } from './_suite-lock.mjs';
-import { suiteFiles, splitArgs } from './_suite-files.mjs';
+import { suiteFiles, splitArgs, unknownFlagValueSuspects } from './_suite-files.mjs';
 
 const kind = process.env.LUMI_SUITE_LOCK_KIND || 'suite';
 const lock = tryAcquire({ kind });
@@ -30,6 +30,15 @@ for (const s of ['SIGINT', 'SIGTERM', 'SIGBREAK']) process.on(s, () => { release
  *   위치 인자(파일·글롭)가 하나라도 있으면 사용자가 목록을 정한 것이니 그대로 넘기고, 그 개수를 찍는다. */
 const argv = process.argv.slice(2);
 const { flags, positional } = splitArgs(argv);
+/* ★`0340 §3 L1 ⓑ` 모르면 터진다 — VALUE_FLAGS 밖 플래그 뒤의 비파일 값은 위치 인자로 읽지 않고 던진다. */
+const suspects = unknownFlagValueSuspects(argv);
+if (suspects.length > 0) {
+  release();
+  console.error(`★모르는 값 플래그 후보 ${suspects.length}개 — 값을 위치 인자(파일)로 읽어 ignored 사본을 다시 돌릴 수 있어 멈춘다:`);
+  for (const s of suspects) console.error(`   - ${s.flag} ${s.value}`);
+  console.error('   → 값 받는 플래그면 tools/_suite-files.mjs VALUE_FLAGS 에 더하거나 `--flag=값` 형으로 줘라.');
+  process.exit(1);
+}
 let args = argv;
 if (positional.length > 0) {
   console.error(`ℹ 위치 인자 ${positional.length}개 — 목록을 만들지 않고 그대로 넘긴다`);

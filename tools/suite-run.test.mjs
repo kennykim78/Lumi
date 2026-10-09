@@ -7,7 +7,7 @@
  *
  * ★여기서 재는 것: 임시 git 저장소에서 **ignored 폴더의 `x-test.mjs` 가 실제로 안 도는가**(표식 파일로 본다 —
  *   목록을 베끼지 않는다) · 제외를 **세고 이름을 찍는가** · 인자가 있으면 그대로 넘기는가.
- * ⚠️안 보는 것: 진짜 저장소 전수(무겁다 · 커밋 본문) · 값 받는 플래그 표(`VALUE_FLAGS`)에 없는 플래그의 **분리형 값**(위치 인자로 읽혀 합치기를 건너뛴다 — 그때 「위치 인자 N개」가 찍힌다).
+ * ⚠️안 보는 것: 진짜 저장소 전수(무겁다 · 커밋 본문) · 값 받는 플래그 표(`VALUE_FLAGS`)에 없는 플래그의 **분리형 값**(`splitArgs` 는 위치 인자로 읽는다 — 0340 L1 ⓑ 부터 `unknownFlagValueSuspects` 가 파일·글롭이 아닌 값을 먼저 걸러 던진다. 값이 우연히 실제 파일명/글롭 글자면 못 거른다).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -131,6 +131,37 @@ test('S6 — splitArgs 이름 표(순수): 값 받는 플래그의 분리형 값
     [['--', '--weird.test.mjs'], [], ['--weird.test.mjs']],
   ];
   for (const [inp, f, p] of rows) assert.deepEqual(splitArgs(inp), { flags: f, positional: p }, JSON.stringify(inp));
+});
+
+/* ★`0340 §3 L1 ⓑ` — 「모르면 터진다」: VALUE_FLAGS 밖 플래그 뒤에 파일도 글롭도 아닌 값이 오면, 그 값은 위치 인자(목록)가 아니라
+ *   모르는 플래그의 값일 가능성이 크다 → 조용히 위치 인자로 읽어 ignored 사본을 다시 돌리지 않고 **던진다**(0338 qa-t3-b gap). */
+test('S7 — ★모르는 값 플래그: 플래그 뒤 값이 파일·글롭이 아니면 후보로 잡는다(순수)', async () => {
+  const mod = await import('./_suite-files.mjs');
+  assert.equal(typeof mod.unknownFlagValueSuspects, 'function', 'unknownFlagValueSuspects 가 없다');
+  const exists = (p) => p === 'a.test.mjs';
+  const f = (args) => mod.unknownFlagValueSuspects(args, exists);
+  assert.deepEqual(f(['--test-mystery', 'untracked']), [{ flag: '--test-mystery', value: 'untracked' }], '모르는 플래그 + 값');
+  assert.deepEqual(f(['--test-mystery', 'a.test.mjs']), [], '뒤가 실제 파일이면 목록이다');
+  assert.deepEqual(f(['--test-mystery', 'tools/*.test.mjs']), [], '글롭이면 목록이다');
+  assert.deepEqual(f(['--test-mystery=x']), [], '= 형은 안전');
+  assert.deepEqual(f(['--test-name-pattern', 'untracked']), [], '아는 값 플래그');
+  assert.deepEqual(f(['--test-only']), [], '값 없는 플래그');
+  assert.deepEqual(f(['--test-mystery', '--test-only']), [], '뒤가 플래그');
+  assert.deepEqual(f(['--', '--test-mystery', 'zzz']), [], '-- 이후는 전부 위치 인자');
+  assert.deepEqual(f(['--a', 'v1', '--b', 'v2']), [{ flag: '--a', value: 'v1' }, { flag: '--b', value: 'v2' }], '둘 다 센다');
+});
+
+test('S7b — ★모르는 값 플래그를 실제로 주면 던진다(종료 1 · 이름이 찍히고 · 시험은 안 돈다)', () => {
+  const dir = fakeRepo();
+  try {
+    const r = runSuite(dir, ['--test-mystery', 'untracked']);
+    const out = r.stdout + r.stderr;
+    assert.equal(r.status, 1, `종료 코드 ${r.status}\n${out}`);
+    assert.match(out, /모르는 값 플래그 후보 1개/);
+    assert.match(out, /--test-mystery untracked/);
+    assert.equal(existsSync(join(dir, 'tracked.ran')), false, '던졌는데 시험이 돌았다');
+    assert.equal(existsSync(join(dir, 'ignored.ran')), false);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('S4 — 패턴은 Node 기본 탐색과 같다(순수 함수 · 이름 표)', async () => {
