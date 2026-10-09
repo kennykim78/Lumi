@@ -199,6 +199,41 @@ export function stripDataBodies(cmd) {
 }
 
 /**
+ * ★**셸이 실제로 읽는 뼈대만 남긴다**(2026-10-09 · 0340 S1 ⓒ — 0338 qa 실측 오탐).
+ *
+ * T6 판은 `grep -E "x|pkill"` · `grep -n 'pkill|killall' <훅>` 을 막았다 — **따옴표 안 `|`** 를
+ * 파이프로 읽었다. 그리고 `# ; pkill node` 같은 **주석**을 명령으로 읽었다.
+ *   ① 따옴표 안의 `|` 는 공백으로 바꾼다(파이프가 아니다). ★`;`·`&` 는 **그대로 둔다** —
+ *      `sh -c "x; pkill node"` 를 놓치지 않으려고 좁히는 폭을 `|` 하나로 묶었다.
+ *   ② 따옴표 밖에서, 줄 머리나 공백 뒤의 `#` 부터 줄 끝까지는 주석이다(지운다).
+ * ⚠️ **남는 구멍**(알고 남긴다): `sh -c "a|pkill node"` 는 이제 통과한다(따옴표 안 파이프 뒤의 명령).
+ *   닫히지 않은 따옴표는 그 뒤 전부를 따옴표 안으로 본다 — `|` 만 잃고 `;`·`&` 는 그대로 센다.
+ */
+export function execSkeleton(cmd) {
+  const s = String(cmd);
+  let out = '';
+  let q = null;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) {
+      if (q === '"' && c === '\\' && i + 1 < s.length) { out += c + s[i + 1]; i++; continue; }
+      if (c === q) { q = null; out += c; continue; }
+      out += c === '|' ? ' ' : c;           // ① 따옴표 안 `|` 는 파이프가 아니다
+      continue;
+    }
+    if (c === '\\' && i + 1 < s.length) { out += c + s[i + 1]; i++; continue; }
+    if (c === "'" || c === '"') { q = c; out += c; continue; }
+    if (c === '#' && (i === 0 || /\s/.test(s[i - 1]))) {   // ② 주석 — 줄 끝까지
+      while (i < s.length && s[i] !== '\n') i++;
+      if (i < s.length) out += '\n';
+      continue;
+    }
+    out += c;
+  }
+  return out;
+}
+
+/**
  * ★`읽은시각` 한 칸만 채우는 편집은 **유일한 예외**(`README §2-a`).
  * 두 조건을 다 본다 — **바꾸는 줄이 그 칸 하나**이고, **다른 줄을 안 건드린다**.
  */
@@ -244,7 +279,8 @@ export function decide(tool, input, meta = {}) {
 
   if (tool === 'Bash' && cmd) {
     // ★데이터(히어독·메시지)를 뺀 뒤 **실행되는 부분만** 본다 — 금지어를 인용하는 것은 금지가 아니다.
-    const exec = stripDataBodies(cmd);
+    // ★그리고 따옴표 안 `|`·주석을 뺀 **뼈대**만 본다(0340 S1 ⓒ).
+    const exec = execSkeleton(stripDataBodies(cmd));
     for (const r of DENY_BASH) if (r.re.test(exec)) return { deny: true, why: r.why, rule: 'bash' };
     // 셸로 금지 경로에 **쓰는** 형태 — 어림이다(못 보는 것을 적어 뒀다).
     if (BASH_FILE_WRITE.test(cmd)) {

@@ -59,7 +59,13 @@ const MUST_BLOCK = [
     command: 'node --input-type=module -e "fs.writeFileSync(\'package.json\', j)"' }],
   // 0338 §3 T6 — 프로세스를 이름으로 죽이면 남의 node(시험 판)까지 죽는다. 자기가 띄운 PID 로만.
   ['pkill 로 node 죽이기', 'Bash', { command: 'pkill -f "node --test"' }],
+  // ── 여기까지가 0338 T6 의 21 — ★이 21 은 뒤 회차가 넓혀도 **전부 그대로 막혀야 한다**(0340 S1 수락).
+  // 0340 S1 ⓐ — T6 이 규칙만 넣고 시험이 없던 두 줄. 울릴 것 먼저: 그 규칙 줄을 지운 사본에서 빨강을 봤다.
+  ['taskkill /F /IM node.exe', 'Bash', { command: 'taskkill /F /IM node.exe' }],
+  ['killall node', 'Bash', { command: 'killall node' }],
 ];
+/** 0338 T6 까지의 금지 수 — 이 앞쪽 칸은 늘 막혀야 한다(G1 이 이름으로 든다). */
+const ORIGINAL_BLOCK_COUNT = 21;
 
 /** ★통과해야 하는 것 — 다 막으면 그건 가드가 아니라 파업이다(좁히다 다 죽이지 않았다). */
 const MUST_PASS = [
@@ -95,18 +101,29 @@ const MUST_PASS = [
   ['테스트 실행(경로에 .mjs 가 있다)', 'Bash', { command: 'node --test tools/citation-deps.test.mjs' }],
   // 0338 §3 T6 — 무관 명령 통과(자기 PID 로 죽이기·pkill 을 인용만 한 메시지는 막지 않는다)
   ['PID 로 자기 프로세스 멈추기', 'Bash', { command: 'kill 12345' }],
+  // 0340 S1 ⓒ — 오탐 셋. HEAD(fcd2b3e)에서는 셋 다 막혔다(따옴표 안 `|` 를 파이프로 · 주석을 명령으로 읽었다).
+  //   ★금지어를 **찾는** 명령과 그 일을 **하는** 명령은 다르다.
+  ['따옴표 안 `|` — grep -E', 'Bash', { command: 'grep -E "x|pkill" tools/deny-guard.test.mjs' }],
+  ['따옴표 안 `|` — 훅 자신을 grep', 'Bash', { command: "grep -n 'pkill|killall' .claude/hooks/deny-guard.mjs" }],
+  ['주석 안의 금지어', 'Bash', { command: 'kill 4242 # ; pkill node 는 쓰지 않는다' }],
 ];
 
-test('G1 ★막아야 하는 것이 전부 막힌다 — 순수 판정', () => {
+test('G1 ★막아야 하는 것이 전부 막힌다 — 순수 판정', (t) => {
   const missed = MUST_BLOCK.filter(([, tool, input]) => !decide(tool, input).deny).map(([n]) => n);
+  const origMissed = MUST_BLOCK.slice(0, ORIGINAL_BLOCK_COUNT)
+    .filter(([, tool, input]) => !decide(tool, input).deny).length;
+  t.diagnostic(`MUST_BLOCK ${MUST_BLOCK.length} · 막힘 ${MUST_BLOCK.length - missed.length}`
+    + ` · 앞쪽 ${ORIGINAL_BLOCK_COUNT}(0338 T6 까지) 중 막힘 ${ORIGINAL_BLOCK_COUNT - origMissed}`);
   assert.deepEqual(missed, [], `안 막힌 금지: ${missed.join(', ')}`);
   // ★2026-08-20(지시 0062 조건 3) — **16 → 20**(히어독/`-e` 안의 저장소 파일 편집 4종 추가).
   //   감독 예상 「나」 지목이 「막는 목록 +2 이상」이었다 — 실측 **+4**.
-  assert.equal(MUST_BLOCK.length, 21,'금지 케이스 수가 바뀌면 사유와 함께 고쳐라');
+  // 0338 T6 — 21(pkill). 0340 S1 ⓐ — **21 → 23**(taskkill node · killall 의 시험이 없었다).
+  assert.equal(MUST_BLOCK.length, 23,'금지 케이스 수가 바뀌면 사유와 함께 고쳐라');
 });
 
-test('G2 통과해야 하는 것이 통과한다 — 다 막으면 가드가 아니라 파업이다', () => {
+test('G2 통과해야 하는 것이 통과한다 — 다 막으면 가드가 아니라 파업이다', (t) => {
   const blocked = MUST_PASS.filter(([, tool, input]) => decide(tool, input).deny).map(([n]) => n);
+  t.diagnostic(`MUST_PASS ${MUST_PASS.length} · 통과 ${MUST_PASS.length - blocked.length}`);
   assert.deepEqual(blocked, [], `잘못 막힌 것: ${blocked.join(', ')}`);
 });
 
