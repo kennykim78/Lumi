@@ -23,6 +23,8 @@
 | 3 | **소환 (Summon)** | Invite / Story | 9:16 Canvas PNG (점수 없음) | `buildSummonShareData` (`share.js:134`) | `renderShareCard` | 브랜드·제목·소환 headline/sub·(모임=방 QR) | `summonType`=zodiac/element **인덱스/키만**, person 원시 필드·birth 미참조. 소개팅(date)은 방/QR 없음 → 당사자 노출 0, 상대 무통지(일방향) | 대기실: `summon_share`/`_done` (surface=`wait`). 소개팅: `date_share`/`_done` (surface=`couple`) |
 | 4 | **재소집 (Reconvene)** | Invite | 9:16 Canvas PNG (소환 재사용) | `buildSummonShareData` (재사용) | `renderShareCard` | 브랜드·제목·재소집 headline/sub·방 QR | 소환과 동일. 익명이라 멤버 자동복원 불가 → **재입장 벡터(방 링크)만** 제공(정직). 호스트 전용 | `reconvene_share`/`_done` (surface=`board`) |
 | 5 | **방 QR (Room QR)** | Invite | QR 매트릭스 (이미지 캡처 없음) | — (`qr.js toMatrix`) | 카드 푸터 임베드 `drawFooter` (`capture.js:337`); 독립 QR = `ui/RoomCode.js` | 무설치 합류 딥링크 `join.html?room=<id>` (`urls.js joinUrlFor`) | QR 내용 = roomId 딥링크 **뿐**. 표시명/생일/토큰 없음. 독립 공유는 `navigator.share({url})`/clipboard(이미지 아님) | — (링크 공유는 kind 미부착; 합류는 `room_join` via) |
+| 6 | **v2 오늘 카드** | Result (v2 오늘 면 끝) | 9:16 (1080×1920) · 이미지 하나 · 서버 기록 0 | `buildV2TodayShare` (`web/v2Share.js` · 0340 D0-2 · 배선 0) | 판 대기 (RC24-L `16c`) | 머리 라벨 「오늘 한 문장」 · 그날의 `{final}` 한 문장(판 8b ① 그 글자) · 날짜(그날 · 연월일) · 워드마크 · 아래 줄 「나도 보기 →」 | ⛔생년월일 · 태어난 시 · 내 이름(부르는 이름 포함) · 점수·밴드 배지 · 도구 이름 · 타로 카드 이름 · 「오늘과 카드」·「풀이」 줄 · QR · 방 링크 | 없음 — K-016 전 (`today_share` 재사용 금지 · 0338 §9-3 4) · 상태 = 판 대기(RC24-L) |
+| 7 | **v2 궁합 카드** | Result (v2 궁합 면 ④ ⓒ 끝) | 9:16 (1080×1920) · 이미지 하나 · 서버 기록 0 | `buildV2CoupleShare` (`web/v2Share.js` · 0340 D0-2 · 배선 0) | 판 대기 (RC24-L `16d`) | 머리 라벨(새 글자 · §4) · 그날의 `{story}` 한 문장(13d ⓒ 그 글자) · 날짜 · 워드마크 · 아래 줄 「나도 보기 →」 | ⛔위 왼쪽(#6) 전부 + **상대의 무엇이든**: 상대 이름 · 생일 · 태어난 시 · 「{상대 이름}의 오늘」 틀 · 고른 면(친구·연인·일 — 관계 종류가 곧 상대에 대한 정보다) · 카드 쌍(긴장·흐름) · `{understand}` · 풀이 · 「나의 오늘」 배지 | 없음 — K-016 전 · 상태 = 판 대기(RC24-L) |
 | — | **리포트 (Report)** | Report | **티저 텍스트만** | — | — (**capture 경로 없음**) | 결제 전 **목차 미리보기**(`reportCta:2464` → `reportPreview`) | 유료 본문·2인 관계 리포트 **이미지화 금지**. `ReportView`에 share/capture 0 | `report_purchase` 퍼널(공유 아님) |
 
 ---
@@ -60,3 +62,4 @@
 | 날짜 | 변경 | 사유 |
 |------|------|------|
 | 2026-07-06 | 최초 인벤토리(O8) — 5 표면 + 리포트 티저 규율, 코드 100% 대조 | 공유율 KPI 표면 단일 진실원 |
+| 2026-10-09 | #6 v2 오늘 카드 · #7 v2 궁합 카드 등재(코드 0 · 판 대기) — 담는 것/안 담는 것 = `_workspace/design/RC24-L/brief.md` §2 (글자 그대로 · 「§4」 = 그 브리프 §4) | 규율 1 「등재 후 제작」 · 0340 §3 D0-1 · Kenny K-014 답 ② |
