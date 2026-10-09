@@ -243,7 +243,10 @@ export function execSkeleton(cmd, { keepQuotedPipe = false } = {}) {
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
     if (q) {
-      if (q === '"' && c === '\\' && i + 1 < s.length) { out += c + s[i + 1]; i++; continue; }
+      if (q === '"' && c === '\\' && i + 1 < s.length) {
+        // ①′ 큰따옴표 안 `\|` 는 글자 `\|`(BRE 교대) — 파이프가 아니다(0342 S4-a). 탈출 쌍은 복사하되 `|` 는 좁힌 판에서 공백.
+        out += c + (s[i + 1] === '|' && !keepQuotedPipe ? ' ' : s[i + 1]); i++; continue;
+      }
       if (c === q) { q = null; out += c; continue; }
       out += c === '|' && !keepQuotedPipe ? ' ' : c;   // ① 따옴표 안 `|` 는 파이프가 아니다(S4-b 판은 그대로 둔다)
       continue;

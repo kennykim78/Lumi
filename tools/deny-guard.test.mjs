@@ -753,6 +753,31 @@ test('G20 ★S4-b — 따옴표 안 `|` 뒤의 push · add -A · deploy 가 막�
   assert.equal(S4B_MUST_BLOCK.length, 8, 'S4-b 표본 수가 바뀌면 사유와 함께 고쳐라');
 });
 
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★**S4-a — BRE 교대 `\|` 오탐**(2026-10-09 · 0342 §3 S4-a).
+ *
+ * `grep -n "pkill\|killall" <훅>` 가 막혔다 — 큰따옴표 안 `\|` 는 셸에게 **글자 `\|`** 인데(파이프 아님·BRE 교대),
+ *   `execSkeleton` 이 탈출 쌍을 그대로 복사해 `|` 가 남았고 그 뒤 `killall` 이 명령 자리가 됐다.
+ *   ⇒ 따옴표 안 `\|` 도 좁힌 판에서는 공백으로 바꾼다. `raw: true`(push 등) 판은 그대로 둔다(애매하면 막는다).
+ * ⚠️ 기존 MUST_PASS 27 은 손대지 않는다(별도 목록). 따옴표 **밖** `\|` 는 이번 범위가 아니다.
+ * ══════════════════════════════════════════════════════════════════════════ */
+const S4A_MUST_PASS = [
+  ['S4-a BRE 교대 \\| — 훅 자신을 grep', 'Bash', 'grep -n "pkill\\|killall" .claude/hooks/deny-guard.mjs'],
+];
+const S4A_STILL_BLOCK = [
+  ['S4-a 대조 — 따옴표 안 ; 뒤 pkill', 'Bash', 'sh -c "x; pkill node"'],
+  ['S4-a 대조 — \\| 앞 BRE 가 있어도 push 는 raw 판이 막는다', 'Bash', 'sh -c "a\\|git push origin HEAD:main"'],
+];
+
+test('G21 ★S4-a — 큰따옴표 안 BRE `\\|` 를 파이프로 읽지 않는다(0342 §3 S4-a)', (t) => {
+  const blocked = S4A_MUST_PASS.filter(([, tool, command]) => decide(tool, { command }).deny).map(([n]) => n);
+  t.diagnostic(`S4A_MUST_PASS ${S4A_MUST_PASS.length} · 통과 ${S4A_MUST_PASS.length - blocked.length}`);
+  assert.deepEqual(blocked, [], `막힌 정상 명령: ${blocked.join(', ')}`);
+  const missed = S4A_STILL_BLOCK.filter(([, tool, command]) => !decide(tool, { command }).deny).map(([n]) => n);
+  assert.deepEqual(missed, [], `풀리면 안 되는 금지가 풀림: ${missed.join(', ')}`);
+  assert.equal(S4A_MUST_PASS.length, 1, 'S4-a 표본 수가 바뀌면 사유와 함께 고쳐라');
+});
+
 test('G12 ★양성 대조 — 그 파일이 열렸다고 가정하면 **실제로 운다**', () => {
   /* ★이게 없으면 `G11` 은 「한 번도 울어 본 적 없는 초록」이다.
      방아쇠만 참으로 바꿔 본다(파일도 `ROUND_ALLOW` 도 안 건드린다). */
