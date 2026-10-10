@@ -11,9 +11,9 @@ seq:        0349
 감독자리:    §5 결정 항목(G 재지시 방법 · 고아 나무 처분 · qa 빌더 도구 부재) · §6 예상 대조 · §7 못 본 것
 Kenny자리:    S3 한 줄(아직 안 넣음) · 위생 한 줄(`git worktree prune -v`) · 고아 PID 정리(이번엔 G 를 막고 있어 **선택 아님**) · 부탁 1(디자인 새 세션 · 세 번째 403) — 질문 아님.
 읽은지시서:   .Lumi_doc/supervisor/0348-order-wave-0346-accepted-design-n0-first-then-l6-boundary.md · 15,244 B · sha256 c5703a3473dfb4f68591a40cb6c0ae79acb66f5f78e2e4effee5e6cccfa359ab
-              ↳ 두 blob id: 도착 e087921 판 blob e3e5238c49122ce2520968d7ab2ec5ae0ab69661 · 읽은시각 채운 21fe74a 판 blob d8f74f50e931bc34d53065f153e1b36af8677b87(`git rev-parse <커밋>:<경로>`) · 디스크 판 바이트 15,244 B 는 21fe74a 판과 같다(HEAD 8cafd6a 에서 이 파일 안 바뀜).
+              ↳ 두 blob id: 도착 e087921 판 blob e3e5238c49122ce2520968d7ab2ec5ae0ab69661 · 15,225 B · sha256 dbffe3c064cff08ff921c89959434d58f774a3d88147199524ef598e36842f61 · 읽은시각 채운 21fe74a 판 blob d8f74f50e931bc34d53065f153e1b36af8677b87 · 15,244 B · sha256 c5703a3473dfb4f68591a40cb6c0ae79acb66f5f78e2e4effee5e6cccfa359ab(`git rev-parse <커밋>:<경로>` · `git show <커밋>:<경로> | sha256sum`) · 디스크 판은 21fe74a 판과 같다(HEAD 에서 이 파일 안 바뀜).
 읽은스냅샷:   _comp-import/live-Lumi-v2.dc.html · 695,034 B · sha256 e96c83cb7663ebf6fb9d9cc72e23f9cf088bac9204deff500feaa20335ac4413 — 0345 · 0347 때와 바이트 동일(이 실행에 디자인 MCP 호출 0 · 라이브 재조회 0 → 정본 재임포트 0 · 디스크 sha256 을 쓰기 직전 다시 쟀다)
-커밋직후:     (보고 커밋 뒤 채운다 — 같은 보고 수정 커밋이 `bridge-round` · `0228-guard` 단독 결과로 이 칸을 대체한다)
+커밋직후:     보고 커밋 243b423(2026-10-10T21:47:31+09:00) 직후 단독 둘 — `node --test tools/bridge-round.test.mjs` **27/29 · exit 1**(실패 C7 · C9 = 둘 다 이 보고 머리의 `읽은지시서` 에 sha256 이 하나뿐이라 `두해시` 지적 1건 · 원자료 `_workspace/0348/bridge-after-0349.txt`) · `node --test tools/measure/0228-guard.test.mjs` 4/4 · exit 0(`_workspace/0348/guard-after-0349.txt`). 이 칸을 채운 수정 커밋 뒤 판은 아래 줄 아님(원자료 `_workspace/0348/bridge-after-0349-fix.txt` · `guard-after-0349-fix.txt` — 0348 §2-2 규약).
 ---
 
 # 보고 0349 — 0348 웨이브: L6″ 착지(VERIFIED) · N0 = 403 세 번째 · D1~D4 보류 · G 막힘
