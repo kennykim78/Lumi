@@ -156,7 +156,40 @@ test('P9 경계 플래그가 없고 기본 경계(c292500)가 이 사본에 없�
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
-test('P6 실제 재현 — 9e869c8..01650fc = 41 커밋 · 76 파일 · 서버·엔진·콘텐츠 0', (t) => {
+test('P11 「꼬리표 자리 위반」 — 경계 뒤 제목 끝에 단 [live] 는 위반 줄로 센다 · RED·형식 이전과 합치지 않는다 (0344 §3 L6)', () => {
+  const { d } = fixture();
+  try {
+    const edge = commit(d, 'web/a.js', '[tool] 경계');
+    const tail = commit(d, 'web/b.js', '[tool] 뒤에 단 꼬리표 [live]');
+    const r = run(d, tail, '--format-boundary', edge);
+    assert.equal(r.status, 0, '위반은 RED 가 아니다: ' + r.stdout + r.stderr);
+    assert.match(r.stdout, new RegExp('꼬리표 자리 위반 ' + tail.slice(0, 7)), r.stdout);
+    assert.match(r.stdout, /꼬리표 자리 위반 1개/, r.stdout);
+    assert.match(r.stdout, /RED 0개/, r.stdout);
+    assert.match(r.stdout, /형식 이전 0개/, r.stdout);
+    assert.match(r.stdout, /live 0개/, r.stdout);
+    // 경계의 조상인 같은 꼴은 위반으로 세지 않는다(소급 0)
+    const r2 = run(d, edge, '--format-boundary', tail);
+    assert.match(r2.stdout, /꼬리표 자리 위반 0개/, r2.stdout);
+    // 앞머리 [live] 는 위반이 아니다
+    const head = commit(d, 'web/c.js', '[live] 앞머리');
+    const r3 = run(d, head, '--format-boundary', edge);
+    assert.doesNotMatch(r3.stdout, new RegExp('꼬리표 자리 위반 ' + head.slice(0, 7)), r3.stdout);
+    assert.match(r3.stdout, /꼬리표 자리 위반 1개/, r3.stdout); // 위반은 tail 하나뿐
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('P12 실제 범위 9e869c8..01650fc — 꼬리표 자리 위반 0 · 형식 이전 13 · RED 0 그대로 (0344 §3 L6)', (t) => {
+  try { for (const h of ['01650fc', '9e869c8', 'c292500']) sh(REPO, 'cat-file', '-e', h + '^{commit}'); }
+  catch { return t.skip('01650fc/9e869c8/c292500 이 이 사본에 없다'); }
+  const r = run(REPO, '01650fc', '--base', '9e869c8');
+  assert.equal(r.status, 0, r.stdout);
+  assert.match(r.stdout, /형식 이전 13개/, r.stdout);
+  assert.match(r.stdout, /RED 0개/, r.stdout);
+  assert.match(r.stdout, /꼬리표 자리 위반 0개/, r.stdout);
+});
+
+test('P6 실제 재현— 9e869c8..01650fc = 41 커밋 · 76 파일 · 서버·엔진·콘텐츠 0', (t) => {
   try { sh(REPO, 'cat-file', '-e', '01650fc^{commit}'); sh(REPO, 'cat-file', '-e', '9e869c8^{commit}'); }
   catch { return t.skip('01650fc/9e869c8 이 이 사본에 없다'); }
   const r = run(REPO, '01650fc', '--base', '9e869c8');

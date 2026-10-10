@@ -13,6 +13,8 @@
  *      단 경계 커밋(기본 `c292500` · `--format-boundary <rev>`)의 조상인 `[live]` 는 RED 가 아니라
  *      「형식 이전」(verdict.txt 형식이 생기기 전)으로 **따로** 센다 — RED 와 합치지 않는다(0342 §3 L4′ · 소급 0).
  *      경계는 git 조상 관계로 정한다(문자열 날짜 아님). 기본 경계가 이 사본에 없으면 아무것도 형식 이전으로 세지 않는다(엄격 쪽).
+ *   6. 제목에 `[live]` 가 있는데 앞머리가 아닌 커밋(경계 뒤)은 「꼬리표 자리 위반」 줄로 센다 — RED·형식 이전과 합치지 않고
+ *      exit 도 바꾸지 않는다(0344 §3 L6). 앞머리 꼬리표만 읽는 4·5 는 이 꼴을 원리적으로 못 본다.
  *
  * ⚠️ 못 보는 것(출력 끝에도 찍는다):
  *   · verdict.txt 의 내용(VERIFIED/CONDITIONAL/REFUTED · push 막음/안 막음)은 읽지 않는다 — 해시를 언급하는 파일이 있는지만 본다.
@@ -104,11 +106,13 @@ export function precheck({ hash, base, git, cwd = process.cwd(), verdicts, forma
   const subjects = revs.length ? git('log', '--no-walk=unsorted', '--format=%H%x09%s', ...revs).split('\n').filter(Boolean).map((l) => { const i = l.indexOf('\t'); return [l.slice(0, i), l.slice(i + 1)]; }) : [];
   const tags = new Map();
   const lives = [];
+  const misplaced = []; // 제목에 [live] 가 있는데 앞머리가 아닌 것 — 앞머리 꼬리표만 읽는 위 집계에는 안 잡힌다
   for (const [h, s] of subjects) {
     const m = /^\[([^\]]+)\]/.exec(s);
     const tag = m ? `[${m[1]}]` : '무표';
     tags.set(tag, (tags.get(tag) || 0) + 1);
     if (tag === '[live]') lives.push([h, s]);
+    else if (s.includes('[live]')) misplaced.push([h, s]);
   }
   for (const [t, n] of [...tags].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))) lines.push(`tag ${t} ${n}`);
   const vs = verdicts || readVerdicts(cwd);
@@ -123,6 +127,10 @@ export function precheck({ hash, base, git, cwd = process.cwd(), verdicts, forma
     else { red++; liveRed++; lines.push(`live RED ${h.slice(0, 7)} verdict.txt 없음 — ${s}`); }
   }
   lines.push(`live ${lives.length}개 · RED ${liveRed}개 · 형식 이전 ${preFormat.length}개${boundaryNote}`);
+  // 꼬리표 자리 위반 — 경계 뒤(형식 이전 아님)만 센다 · RED·형식 이전과 합치지 않고 exit 도 바꾸지 않는다(0344 §3 L6)
+  const badTail = misplaced.filter(([h]) => !isPreFormat(h));
+  for (const [h, s] of badTail) lines.push(`꼬리표 자리 위반 ${h.slice(0, 7)} ${s}`);
+  lines.push(`꼬리표 자리 위반 ${badTail.length}개 (제목 앞머리가 아닌 [live] · 경계 뒤만 · RED 아님)`);
   lines.push('못 봄: verdict 내용(VERIFIED/CONDITIONAL) · 원격 실제 상태(ls-remote 로 따로) · [live] 외 꼬리표의 qa');
   return { lines, red };
 }
