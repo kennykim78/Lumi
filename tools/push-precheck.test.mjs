@@ -200,6 +200,34 @@ test('P13 「꼬리표 자리 위반」 = 제목 끝 꼬리표만 — 산문 속
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
+test('P15 경계의 조상인 「제목 끝 [live]」 커밋이 범위 안에 있어도 꼬리표 자리 위반 0 — 소급 0 (0348 §3 L6″)', () => {
+  const { d } = fixture();
+  try {
+    const x = commit(d, 'web/x.js', '[tool] 경계 앞에 단 꼬리표 [live]'); // 경계의 조상 · 범위 안
+    const edge = commit(d, 'web/e.js', '[tool] 경계');
+    const r = run(d, edge, '--format-boundary', edge);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /commits 2\b/, '범위 안에 x 가 들어 있어야 이 시험이 뜻이 있다: ' + r.stdout);
+    assert.doesNotMatch(r.stdout, new RegExp('꼬리표 자리 위반 ' + x.slice(0, 7)), r.stdout);
+    assert.match(r.stdout, /꼬리표 자리 위반 0개/, r.stdout);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('P16 `[live] … [live]` 꼴 — 앞머리 꼬리표가 있으면 끝 꼬리표는 위반이 아니다 (0348 §3 L6″)', () => {
+  const { d } = fixture();
+  try {
+    const edge = commit(d, 'web/a.js', '[tool] 경계');
+    const h = commit(d, 'web/b.js', '[live] fix 공유 조립 [live]');
+    mkdirSync(join(d, '_workspace', 'w', 'qa-a'), { recursive: true });
+    writeFileSync(join(d, '_workspace', 'w', 'qa-a', 'verdict.txt'), `VERIFIED · ${h.slice(0, 7)} · 근거\n`);
+    const r = run(d, h, '--format-boundary', edge);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /live 1개 · RED 0개/, r.stdout);
+    assert.match(r.stdout, /꼬리표 자리 위반 0개/, r.stdout);
+    assert.doesNotMatch(r.stdout, new RegExp('꼬리표 자리 위반 ' + h.slice(0, 7)), r.stdout);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
 test('P14 실제 범위 01650fc..42ebcab — 꼬리표 자리 위반 = 1 (2b70651 만) (0346 §3 L6′)', (t) => {
   try { for (const h of ['01650fc', '42ebcab', 'c292500']) sh(REPO, 'cat-file', '-e', h + '^{commit}'); }
   catch { return t.skip('01650fc/42ebcab/c292500 이 이 사본에 없다 — skip = 이 사본에서는 실제 범위 잠금 없음'); }

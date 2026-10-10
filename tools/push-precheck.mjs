@@ -13,7 +13,7 @@
  *      단 경계 커밋(기본 `c292500` · `--format-boundary <rev>`)의 조상인 `[live]` 는 RED 가 아니라
  *      「형식 이전」(verdict.txt 형식이 생기기 전)으로 **따로** 센다 — RED 와 합치지 않는다(0342 §3 L4′ · 소급 0).
  *      경계는 git 조상 관계로 정한다(문자열 날짜 아님). 기본 경계가 이 사본에 없으면 아무것도 형식 이전으로 세지 않는다(엄격 쪽).
- *   6. 제목 **끝**에 `[live]` (또는 `[live] (…)`)가 달렸는데 앞머리가 아닌 커밋(경계 뒤 · 산문 속 언급은 제외)은 「꼬리표 자리 위반」 줄로 센다 — RED·형식 이전과 합치지 않고
+ *   6. 제목 **끝**에 `[live]` (또는 `[live] (…)`)가 달렸는데 앞머리가 아닌 커밋(경계 뒤 · 산문 속 언급은 제외 · 앞머리가 `[live]` 면 끝 꼬리표도 위반 아님)은 「꼬리표 자리 위반」 줄로 센다 — RED·형식 이전과 합치지 않고
  *      exit 도 바꾸지 않는다(0344 §3 L6). 앞머리 꼬리표만 읽는 4·5 는 이 꼴을 원리적으로 못 본다.
  *
  * ⚠️ 못 보는 것(출력 끝에도 찍는다):
@@ -108,7 +108,7 @@ export function precheck({ hash, base, git, cwd = process.cwd(), verdicts, forma
   const subjects = revs.length ? git('log', '--no-walk=unsorted', '--format=%H%x09%s', ...revs).split('\n').filter(Boolean).map((l) => { const i = l.indexOf('\t'); return [l.slice(0, i), l.slice(i + 1)]; }) : [];
   const tags = new Map();
   const lives = [];
-  const misplaced = []; // 제목에 [live] 가 있는데 앞머리가 아닌 것 — 앞머리 꼬리표만 읽는 위 집계에는 안 잡힌다
+  const misplaced = []; // 제목 끝 꼬리표 [live] 가 달렸는데 앞머리가 [live] 가 아닌 것(산문 속 언급 제외) — 앞머리 꼬리표만 읽는 위 집계에는 안 잡힌다
   for (const [h, s] of subjects) {
     const m = /^\[([^\]]+)\]/.exec(s);
     const tag = m ? `[${m[1]}]` : '무표';
