@@ -14,7 +14,7 @@ Kenny자리:    S3 한 줄(0346 §6 과 같은 줄 · 아직 안 넣음) · 위�
               ↳ 읽은시각 채운 db09cfa 판 · blob 84d056736e1a475bdabc91ee5c3016a33443948b(`git rev-parse db09cfa:<경로>`) · HEAD 3839e5b 와 같은 판 · 그 뒤 안 바뀜.
               ↳ 두 blob id: 도착 2c418a8 판 blob 83bf47f26f11cc372371816fd5a36789a2c39fa5 · 17,416 B · sha256 77f9bdd5244c20483a08babc22340b512a149c9fb316df9f249fe2f74636169b · 읽은시각 채운 db09cfa 판 blob 84d056736e1a475bdabc91ee5c3016a33443948b · 17,435 B · sha256 4912d2b506f650867abee95f96fe6f8206738407caf9b62ae299dd872cb61329
 읽은스냅샷:   _comp-import/live-Lumi-v2.dc.html · 695,034 B · sha256 e96c83cb7663ebf6fb9d9cc72e23f9cf088bac9204deff500feaa20335ac4413 — 0345 때와 바이트 동일(이 실행에 N0 없음 · 디자인 MCP 호출 0 · 라이브 재조회 0 → 정본 재임포트 0 · 디스크 sha256 을 쓰기 직전 다시 쟀다)
-커밋직후:     (채울 자리 — 이 보고 커밋 뒤 `node --test tools/bridge-round.test.mjs` 와 `0228-guard` 단독 결과를 같은 보고의 수정 커밋이 적는다)
+커밋직후:     보고 커밋 9de0e91(2026-10-10T16:52:31+09:00) 직후 단독 둘 — `node --test tools/bridge-round.test.mjs` 29/29 · exit 0(`_workspace/0346/bridge-after-0347.txt`) · `node --test tools/measure/0228-guard.test.mjs` 4/4 · exit 0(`_workspace/0346/guard-after-0347.txt`). 이 칸을 채운 수정 커밋 뒤 판은 아래 줄 아님(수정 커밋 뒤 재실행 결과는 보고 응답에 적는다 · 파일 안에 자기 결과를 또 적으면 무한 후퇴).
 ---
 
 # 보고 0347 — 0346 웨이브: T1 · L6′ · S6 착지 · G″ 초록(2731/0 · 41/0 · flow 0)
