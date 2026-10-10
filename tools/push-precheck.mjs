@@ -10,6 +10,9 @@
  *   3. 서버·엔진·콘텐츠 디렉터리(api·sql·cron·engine·content) 별 변경 파일 수
  *   4. 꼬리표별 커밋 수 (`[tool]` `[live]` `[doc]` … · 꼬리표 없으면 「무표」)
  *   5. 범위 안 `[live]` 커밋마다 verdict.txt 가 있는가 — 없으면 커밋 이름을 RED 로 찍는다
+ *      단 경계 커밋(기본 `c292500` · `--format-boundary <rev>`)의 조상인 `[live]` 는 RED 가 아니라
+ *      「형식 이전」(verdict.txt 형식이 생기기 전)으로 **따로** 센다 — RED 와 합치지 않는다(0342 §3 L4′ · 소급 0).
+ *      경계는 git 조상 관계로 정한다(문자열 날짜 아님). 기본 경계가 이 사본에 없으면 아무것도 형식 이전으로 세지 않는다(엄격 쪽).
  *
  * ⚠️ 못 보는 것(출력 끝에도 찍는다):
  *   · verdict.txt 의 내용(VERIFIED/CONDITIONAL/REFUTED · push 막음/안 막음)은 읽지 않는다 — 해시를 언급하는 파일이 있는지만 본다.
@@ -23,6 +26,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { isMain } from './_is-main.mjs';
 
+export const DEFAULT_FORMAT_BOUNDARY = 'c292500';
 export const SERVER_DIRS = ['api', 'sql', 'cron', 'engine', 'content'];
 const MAX_DEPTH = 5;
 
@@ -51,7 +55,7 @@ export class PrecheckError extends Error {}
 /**
  * @returns {{lines:string[], red:number}}
  */
-export function precheck({ hash, base, git, cwd = process.cwd(), verdicts }) {
+export function precheck({ hash, base, git, cwd = process.cwd(), verdicts, formatBoundary }) {
   if (!hash) throw new PrecheckError('해시 인자가 없다');
   git = git || defaultGit(cwd);
   const rp = (rev) => {
@@ -63,6 +67,19 @@ export function precheck({ hash, base, git, cwd = process.cwd(), verdicts }) {
   const baseFull = rp(baseRev);
   const lines = [];
   let red = 0;
+  // 형식 이전 경계 — 명시한 값을 모르면 터진다 · 기본값이 없으면 엄격(형식 이전 0)
+  let boundaryFull = null;
+  let boundaryNote = '';
+  if (formatBoundary) boundaryFull = rp(formatBoundary);
+  else {
+    try { boundaryFull = rp(DEFAULT_FORMAT_BOUNDARY); }
+    catch (e) { if (e instanceof PrecheckError) boundaryNote = ` · 경계 ${DEFAULT_FORMAT_BOUNDARY} 없음 — 형식 이전으로 세지 않았다`; else throw e; }
+  }
+  const isPreFormat = (h) => {
+    if (!boundaryFull) return false;
+    try { git('merge-base', '--is-ancestor', h, boundaryFull); return true; }
+    catch (e) { if (e && e.status === 1) return false; throw e; }
+  };
 
   // 1. 조상 여부 (status 1 = 아니다 · 그 밖의 오류는 터진다)
   let isAnc;
@@ -95,27 +112,33 @@ export function precheck({ hash, base, git, cwd = process.cwd(), verdicts }) {
   }
   for (const [t, n] of [...tags].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))) lines.push(`tag ${t} ${n}`);
   const vs = verdicts || readVerdicts(cwd);
-  for (const [h, s] of lives) {
+  const preFormat = [];
+  const postLives = [];
+  for (const l of lives) (isPreFormat(l[0]) ? preFormat : postLives).push(l);
+  for (const [h, s] of preFormat) lines.push(`live 형식이전 ${h.slice(0, 7)} ${s}`);
+  let liveRed = 0;
+  for (const [h, s] of postLives) {
     const hit = vs.find((v) => v.text.includes(h) || v.text.includes(h.slice(0, 7)));
     if (hit) lines.push(`live OK ${h.slice(0, 7)} ${hit.path}`);
-    else { red++; lines.push(`live RED ${h.slice(0, 7)} verdict.txt 없음 — ${s}`); }
+    else { red++; liveRed++; lines.push(`live RED ${h.slice(0, 7)} verdict.txt 없음 — ${s}`); }
   }
-  lines.push(`live ${lives.length}개 · RED ${lives.filter(([h]) => !vs.some((v) => v.text.includes(h) || v.text.includes(h.slice(0, 7)))).length}개`);
+  lines.push(`live ${lives.length}개 · RED ${liveRed}개 · 형식 이전 ${preFormat.length}개${boundaryNote}`);
   lines.push('못 봄: verdict 내용(VERIFIED/CONDITIONAL) · 원격 실제 상태(ls-remote 로 따로) · [live] 외 꼬리표의 qa');
   return { lines, red };
 }
 
 function main(argv) {
-  let hash; let base;
+  let hash; let base; let formatBoundary;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--base') base = argv[++i];
+    else if (argv[i] === '--format-boundary') { formatBoundary = argv[++i]; if (!formatBoundary) { console.error('--format-boundary 값이 없다'); return 2; } }
     else if (argv[i].startsWith('--')) { console.error('모르는 플래그: ' + argv[i]); return 2; }
     else if (!hash) hash = argv[i];
     else { console.error('위치 인자가 하나가 넘는다: ' + argv[i]); return 2; }
   }
   if (base === undefined && argv.includes('--base')) { console.error('--base 값이 없다'); return 2; }
   try {
-    const { lines, red } = precheck({ hash, base });
+    const { lines, red } = precheck({ hash, base, formatBoundary });
     console.log(lines.join('\n'));
     return red ? 1 : 0;
   } catch (e) {

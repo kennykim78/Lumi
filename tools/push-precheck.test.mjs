@@ -114,6 +114,48 @@ test('P5 git 하위명령은 읽기만 — push 0', async () => {
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
+test('P7 「형식 이전」 — 경계(--format-boundary)의 조상인 [live] 는 RED 가 아니라 따로 센다 · 경계 뒤 [live] 는 RED (0342 §3 L4′)', () => {
+  const { d } = fixture();
+  try {
+    const old1 = commit(d, 'web/a.js', '[live] 형식 이전 하나');
+    const old2 = commit(d, 'web/b.js', '[live] 형식 이전 둘');
+    const edge = old2; // 경계 = old2 (자기 자신도 조상으로 친다)
+    const r0 = run(d, edge, '--format-boundary', edge);
+    assert.equal(r0.status, 0, r0.stdout + r0.stderr);
+    assert.match(r0.stdout, /형식 이전 2개/, r0.stdout);
+    assert.match(r0.stdout, /RED 0개/, r0.stdout);
+    assert.match(r0.stdout, new RegExp('live 형식이전 ' + old1.slice(0, 7)));
+    assert.doesNotMatch(r0.stdout, /live RED/);
+    const post = commit(d, 'web/c.js', '[live] 경계 뒤 가짜');
+    const r1 = run(d, post, '--format-boundary', edge);
+    assert.equal(r1.status, 1, r1.stdout + r1.stderr);
+    assert.match(r1.stdout, new RegExp('live RED ' + post.slice(0, 7)));
+    assert.match(r1.stdout, /RED 1개/, r1.stdout);
+    assert.match(r1.stdout, /형식 이전 2개/, r1.stdout);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('P8 경계를 모르면 터진다(exit 2) · 경계 값 없음도 터진다', () => {
+  const { d } = fixture();
+  try {
+    const h = commit(d, 'web/a.js', '[live] x');
+    assert.equal(run(d, h, '--format-boundary', 'deadbeefdeadbeef').status, 2);
+    assert.equal(run(d, h, '--format-boundary').status, 2);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('P9 경계 플래그가 없고 기본 경계(c292500)가 이 사본에 없으면 아무것도 형식 이전으로 세지 않는다(엄격 쪽) — 줄에 그 사실을 적는다', () => {
+  const { d } = fixture();
+  try {
+    const h = commit(d, 'web/a.js', '[live] 없는 것');
+    const r = run(d, h);
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stdout, /live RED/);
+    assert.match(r.stdout, /형식 이전 0개/);
+    assert.match(r.stdout, /경계 c292500 없음/);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
 test('P6 실제 재현 — 9e869c8..01650fc = 41 커밋 · 76 파일 · 서버·엔진·콘텐츠 0', (t) => {
   try { sh(REPO, 'cat-file', '-e', '01650fc^{commit}'); sh(REPO, 'cat-file', '-e', '9e869c8^{commit}'); }
   catch { return t.skip('01650fc/9e869c8 이 이 사본에 없다'); }
@@ -121,4 +163,14 @@ test('P6 실제 재현 — 9e869c8..01650fc = 41 커밋 · 76 파일 · 서버·
   assert.match(r.stdout, /commits 41\b/, r.stdout);
   assert.match(r.stdout, /files 76\b/, r.stdout);
   for (const dir of ['api', 'sql', 'cron', 'engine', 'content']) assert.match(r.stdout, new RegExp('dir ' + dir + ' 0\\b'), dir);
+});
+
+test('P10 실제 재현 — 9e869c8..01650fc 의 [live] 는 전부 c292500 의 조상 → 형식 이전 13 · RED 0 · exit 0 (0342 §3 L4′)', (t) => {
+  try { for (const h of ['01650fc', '9e869c8', 'c292500']) sh(REPO, 'cat-file', '-e', h + '^{commit}'); }
+  catch { return t.skip('01650fc/9e869c8/c292500 이 이 사본에 없다'); }
+  const r = run(REPO, '01650fc', '--base', '9e869c8');
+  assert.equal(r.status, 0, r.stdout);
+  assert.match(r.stdout, /형식 이전 13개/, r.stdout);
+  assert.match(r.stdout, /RED 0개/, r.stdout);
+  assert.doesNotMatch(r.stdout, /live RED/, r.stdout);
 });
