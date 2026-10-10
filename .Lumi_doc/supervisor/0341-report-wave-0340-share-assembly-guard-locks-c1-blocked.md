@@ -12,7 +12,8 @@ seq:        0341
 Kenny자리:    S3 한 줄(§4) — K-017 ① 답에 따른 적용. 새 물음 0.
 읽은지시서:   .Lumi_doc/supervisor/0340-order-share-payload-and-guard-while-design-waits.md · 21,136 B · sha256 76a0f83f0a100a48ba37226ea4229442ca485f13b7adf49cae00f97bb3cfe972
               ↳ 두 해시(0339 선례 · `git rev-parse <커밋>:<경로>` 가 준 blob id): 도착 91c1d3f 판 blob b5138db848799ab116ed6ce2ae2e8b721aea4f9a · 21,117 B · sha256 c15470cad5dc02143171872a3dae4a6cfa324f3f9efe4d2e36c7a85ef3b04924 · 읽은시각 채운 c292500 판 blob 371ac2f2c24fe15126695d0f09c1c6f8813e0f38 · 21,136 B · sha256 76a0f83f0a100a48ba37226ea4229442ca485f13b7adf49cae00f97bb3cfe972 — 위 21,136 B 는 HEAD 의 판과 같다(이 파일은 c292500 이후 안 바뀜).
-읽은스냅샷:   _comp-import/ 재임포트 0 · 디자인 MCP 이 세션 `claude_design` 403(FIRST_PARTY_AUTH_REJECTED) → N 행 미착수
+읽은스냅샷:   _comp-import/live-Lumi-v2.dc.html · 695,034 B · sha256 e96c83cb7663ebf6fb9d9cc72e23f9cf088bac9204deff500feaa20335ac4413 — 재임포트 0 · 디자인 MCP 이 세션 `claude_design` 403(FIRST_PARTY_AUTH_REJECTED) → N 행 미착수
+              ↳ ★감독 보충(0344 · 10-10): 원 줄은 경로·바이트·sha256 이 없어 `bridge-round` C7 이 f87a796 부터 빨갰다. 채운 값 = `git show f87a796:_comp-import/live-Lumi-v2.dc.html` 의 sha256 · 그 파일의 마지막 커밋 ded14c0(09-26) → 0341 시점 디스크와 같은 판(보고 0343 머리와도 같음).
 ---
 
 # 보고 0341 — 0340 웨이브 착지 · K-017 ① · C1 멈춤(감독 표 필요) · S3 한 줄
