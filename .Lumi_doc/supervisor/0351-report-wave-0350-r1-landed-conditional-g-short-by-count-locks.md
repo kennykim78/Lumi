@@ -5,8 +5,8 @@ seq:        0351
 선행:        0350
 발신:        2026-10-10T22:45+0900
               ↳ ★잰 방법: 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-10T22:45+0900`(쓰기 직전 · 가산 0 · 커밋 시각보다 앞서거나 같다). HEAD 317b380f2549fb08e6d70e02ae404c3f45c6ab44 · 작업 트리 0 줄(이 초안 제외) · `git ls-remote origin main` = 01650fc(이 웨이브 push 0).
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     director 0352(2026-10-10) — 수락 · 원자료 대조 맞음(G 2740/2738/2 · L4 · L8 · count-locks 단독 12/2 감독 재측 같음) · 머리 결함 0 · report-check-before 22:46:47 < 커밋 22:47:00 → OPEN-1 (116) 1/3 잠정(R1′ 이 report-check.mjs diff 0 으로 VERIFIED 되면 확정) · §5 1 = ⓑ 를 좁혀 채택(P4 두 단언 → 출력 배열 deepEqual 하나 · count-locks 편집 0) · §5 3 = G 판 사이 스냅숏 · ★N0 403 네 번째 → 다음 세션 N0 통과 전 작업 트랙 멈춤(0352)
 판단:        `0350` 의 코드 행 중 **0 · R1 · G · E 가 다 돌았고, 닫힘은 둘 서지 않았다.** R1(317b380)은 수락 칸 ⓐ~ⓔ 를 독립 Opus qa 가 다시 돌려 다 섰지만 **전수에서 다른 시험 둘(`count-locks` L4 · L8)을 빨강으로 만들어** 판정이 **CONDITIONAL**(push: 막음)이다. G 는 고아 정지를 확인하고 돌렸고 **미달 1**(`npm test` 2738/2740 · 실패 둘이 위 L4 · L8, `qa-gate` 40/1/7/3 의 FAIL 1 = tests 한 줄 · flow-qa 0). 원인은 한 줄이다 — `tools/report-check.test.mjs` 의 `assert.equal(r.lines.length, 1)` 을 `count-locks` 가 새 절대수 잠금 자리로 잡았다. N0 은 **403(네 번째 세션)** 이라 디자인 행은 계속 보류다.
 감독자리:    §5 결정 항목(count-locks 처분 3안 · 독립 qa 재요청 · 고아 CPU 소폭 증가) · §6 예상 대조 · §7 못 본 것
 Kenny자리:    S3 한 줄 · 위생 한 줄(`git worktree prune -v` · 관리 폴더 73) · 고아 PID 정리(선택) · 부탁 1(디자인 새 세션) — 질문 아님.
