@@ -13,7 +13,7 @@ Kenny자리:    S3 한 줄 · 위생 한 줄(`git worktree prune -v` · 관리 �
 읽은지시서:   .Lumi_doc/supervisor/0350-order-design-session-first-meanwhile-report-check-and-g.md · 17,815 B · sha256 b5da035e69e758b92b21e1bf34c4c5148b1bb9a7101ea1bba4cfba466834ad9c
               ↳ 두 blob id: 도착 19bbaa4 판 blob 9fad641ae59ae9d85b5907114a73631aaa8b5b35 · 17,774 B · sha256 df03ef6cb42ccb52b204acb69e613ff1d8784293be5b0db1ab26690082b32d20 · 읽은시각 채운 73f5a64 판 blob b080eabb3fa7a5413c92ec3127b149b549bb9070 · 17,815 B · sha256 b5da035e69e758b92b21e1bf34c4c5148b1bb9a7101ea1bba4cfba466834ad9c(`git rev-parse <커밋>:<경로>` · `git show <커밋>:<경로> | sha256sum`) · 디스크 판은 73f5a64 판과 같다(HEAD 에서 이 파일 안 바뀜).
 읽은스냅샷:   _comp-import/live-Lumi-v2.dc.html · 695,034 B · sha256 e96c83cb7663ebf6fb9d9cc72e23f9cf088bac9204deff500feaa20335ac4413 — 0349 때와 바이트 동일(이 실행에 디자인 MCP 호출 0 · 라이브 재조회 0 → 정본 재임포트 0 · 디스크 sha256 을 쓰기 직전 다시 쟀다)
-커밋직후:     — (보고 커밋 뒤 단독 `bridge-round` · `0228-guard` 를 돌려 머리만 고치는 후속 커밋으로 채운다)
+커밋직후:     보고 커밋 9d72aa2(2026-10-10T22:47:00+09:00) 직후 단독 둘 — `node --test tools/bridge-round.test.mjs` **29/29 · exit 0** · `node --test tools/measure/0228-guard.test.mjs` **4/4 · exit 0**(원자료 `_workspace/0350/bridge-after-0351.txt` · `guard-after-0351.txt`). 이 칸을 채운 수정 커밋 뒤 판은 `_workspace/0350/bridge-after-0351-fix.txt` · `guard-after-0351-fix.txt`.
 ---
 
 # 보고 0351 — 0350 웨이브: report-check 착지(CONDITIONAL) · G 미달 1(count-locks 2) · N0 = 403 네 번째
