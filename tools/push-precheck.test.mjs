@@ -179,9 +179,38 @@ test('P11 「꼬리표 자리 위반」 — 경계 뒤 제목 끝에 단 [live] 
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
+test('P13 「꼬리표 자리 위반」 = 제목 끝 꼬리표만 — 산문 속 [live] 언급·앞머리는 0 · 끝 `[live]` 또는 `[live] (…)` 는 1 (0346 §3 L6′)', () => {
+  const { d } = fixture();
+  try {
+    const edge = commit(d, 'web/a.js', '[tool] 경계');
+    const count = (msg) => {
+      const h = commit(d, 'web/' + Math.random().toString(36).slice(2) + '.js', msg);
+      const r = run(d, h, '--format-boundary', edge);
+      const m = /꼬리표 자리 위반 (\d+)개/.exec(r.stdout);
+      assert.ok(m, r.stdout);
+      // 위반은 이 커밋 하나만 본다 — 직전 커밋들이 위반이면 누적되므로 해당 커밋 줄 유무로 가른다
+      return new RegExp('꼬리표 자리 위반 ' + h.slice(0, 7)).test(r.stdout) ? 1 : 0;
+    };
+    assert.equal(count('[tool] push-precheck 는 [live] 가 있는데 앞머리가 아닌 커밋을 센다'), 0, '산문 속 언급');
+    assert.equal(count('[tool] 산문 끝이 아닌 [live] 는 세지 않는다 (0346 §3 L6′)'), 0, '산문 + 꼬리 괄호');
+    assert.equal(count('[live] 앞머리 (0346 §3 L6′)'), 0, '앞머리');
+    assert.equal(count('feat: 공유 조립 [live] (0340 §3 D0-2)'), 1, '끝 꼬리표 + 괄호');
+    assert.equal(count('feat: 공유 조립 [live]'), 1, '끝 꼬리표');
+    assert.equal(count('feat: 공유 조립 [live]  '), 1, '끝 꼬리표 + 공백');
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('P14 실제 범위 01650fc..42ebcab — 꼬리표 자리 위반 = 1 (2b70651 만) (0346 §3 L6′)', (t) => {
+  try { for (const h of ['01650fc', '42ebcab', 'c292500']) sh(REPO, 'cat-file', '-e', h + '^{commit}'); }
+  catch { return t.skip('01650fc/42ebcab/c292500 이 이 사본에 없다 — skip = 이 사본에서는 실제 범위 잠금 없음'); }
+  const r = run(REPO, '42ebcab', '--base', '01650fc');
+  assert.match(r.stdout, /꼬리표 자리 위반 1개/, r.stdout);
+  assert.match(r.stdout, /꼬리표 자리 위반 2b70651/, r.stdout);
+});
+
 test('P12 실제 범위 9e869c8..01650fc — 꼬리표 자리 위반 0 · 형식 이전 13 · RED 0 그대로 (0344 §3 L6)', (t) => {
   try { for (const h of ['01650fc', '9e869c8', 'c292500']) sh(REPO, 'cat-file', '-e', h + '^{commit}'); }
-  catch { return t.skip('01650fc/9e869c8/c292500 이 이 사본에 없다'); }
+  catch { return t.skip('01650fc/9e869c8/c292500 이 이 사본에 없다 — skip = 이 사본에서는 실제 범위 잠금 없음'); }
   const r = run(REPO, '01650fc', '--base', '9e869c8');
   assert.equal(r.status, 0, r.stdout);
   assert.match(r.stdout, /형식 이전 13개/, r.stdout);
