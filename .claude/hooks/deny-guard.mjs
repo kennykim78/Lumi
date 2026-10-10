@@ -376,7 +376,7 @@ export const DENY_PS = [
   { re: new RegExp(PS_AT + PS_KILL + String.raw`[^;|\n]*\s-(?:n|na|nam|name|processname)\b`, 'i'), why: '`Stop-Process -Name`(spps·kill) 은 이름으로 죽인다 — 남의 node 까지 죽는다. 자기가 띄운 PID 로만(0340 S2)' },
   { re: new RegExp(PS_AT + PS_GETP + String.raw`[^;\n]*\|\s*` + PS_KILL, 'i'), why: '`Get-Process … | Stop-Process` 는 이름으로 찾아 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
   { re: new RegExp(PS_AT + PS_KILL + String.raw`[^;\n]*(?:\$?\()\s*` + PS_GETP, 'i'), why: '`Stop-Process -Id (Get-Process …)` 는 이름으로 찾아 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
-  { re: /\b(?:Get-Process|gps|ps)\b[^;\n]*\.Kill\s*\(/i, why: '`(Get-Process …).Kill()` 은 이름으로 찾아 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
+  { re: /(?<![$\w.-])(?:Get-Process|gps|ps)\b[^;\n]*\.Kill\s*\(/i, why: '`(Get-Process …).Kill()` 은 이름으로 찾아 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
   { re: new RegExp(PS_AT + String.raw`taskkill(?:\.exe)?\b[^;&|\n]*\bnode(?:\.exe)?\b`, 'i'), why: '`taskkill … node` 는 모든 node 를 죽인다. 자기가 띄운 PID 로만(0340 S2)' },
   { re: new RegExp(PS_AT + String.raw`(?:pkill|killall)\b`, 'i'), why: '`pkill`/`killall` 은 이름으로 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
 ];

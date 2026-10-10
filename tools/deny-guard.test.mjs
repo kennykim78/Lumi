@@ -830,6 +830,49 @@ test('G23 S5 — 허용 꼴·인자 안 글자는 여전히 통과한다(0344 §
   assert.equal(S5_MUST_PASS.length, 2, 'S5 통과 표본 수가 바뀌면 사유와 함께 고쳐라');
 });
 
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★**S6 — (a) Bash 대문자 `git add` 표본 · (b) `$ps.Kill()` 오탐 해제**(0346 §3 S6 · 0345 §6 4 (a)(b)).
+ *
+ * (a) S5 가 Bash add 규칙에 `i` 를 달았지만 표본은 PowerShell `Git add -A` 와 `sh -c "a|git add ."` 뿐이었다 —
+ *     Bash `Git add -A` · `GIT add .` 는 **이 규칙의 `i` 가 지키는데 아무 시험도 안 본다**(변이 M7 = `i` 삭제가 초록이었다).
+ * (b) `.Kill()` 규칙의 `ps` 는 `\b` 만 앞에 있어 **변수 `$ps`** 의 `ps` 에도 걸렸다 — 자기가 띄운 `$ps = Start-Process … -PassThru` 의
+ *     `$ps.Kill()` 은 PID 로 끝내는 정당한 꼴인데 막혔다. 앞에 `$` · 낱말 문자 · `.` 가 붙은 `ps` 는 별칭이 아니다.
+ * ⚠️ 기존 MUST_BLOCK 33 · MUST_PASS 27 · PS 43/18 · S4B 8 · S5 8/3/2 는 **손대지 않는다**(별도 목록).
+ * ⚠️ 못 보는 것(등재만): `$ps` 가 이름으로 찾은 프로세스(`$ps = Get-Process node`)면 `$ps.Kill()` 은 이제 통과한다 —
+ *   앞 줄의 `Get-Process` 와 같은 명령줄(`;` 없이)에 있을 때만 잡힌다. 변수 추적은 안 한다.
+ * ══════════════════════════════════════════════════════════════════════════ */
+const S6_BASH_ADD_MUST_BLOCK = [
+  ['S6 Bash Git add -A(대문자 G)', 'Bash', 'Git add -A'],
+  ['S6 Bash GIT add .(전부 대문자)', 'Bash', 'GIT add .'],
+];
+const S6_PS_KILL_MUST_PASS = [
+  ['S6 PS $ps.Kill()(자기 변수)', 'PowerShell', '$ps = Start-Process node -PassThru; $ps.Kill()'],
+  ['S6 PS $ps.Kill() 단독', 'PowerShell', '$ps.Kill()'],
+];
+const S6_PS_KILL_STILL_BLOCK = [
+  ['S6 PS ps node | ForEach-Object { $_.Kill() }', 'PowerShell', 'ps node | ForEach-Object { $_.Kill() }'],
+  ['S6 PS (Get-Process node).Kill()', 'PowerShell', '(Get-Process node).Kill()'],
+  ['S6 PS gps node | % { $_.Kill() }', 'PowerShell', 'gps node | % { $_.Kill() }'],
+];
+
+test('G24 ★S6(a) — Bash 대문자 `Git add -A` · `GIT add .` 가 막힌다(0346 §3 S6)', (t) => {
+  const missed = S6_BASH_ADD_MUST_BLOCK.filter(([, tool, command]) => !decide(tool, { command }).deny).map(([n]) => n);
+  t.diagnostic(`S6_BASH_ADD_MUST_BLOCK ${S6_BASH_ADD_MUST_BLOCK.length} · 막힘 ${S6_BASH_ADD_MUST_BLOCK.length - missed.length}`);
+  assert.deepEqual(missed, [], `안 막힌 금지: ${missed.join(', ')}`);
+  assert.equal(S6_BASH_ADD_MUST_BLOCK.length, 2, 'S6 표본 수가 바뀌면 사유와 함께 고쳐라');
+});
+
+test('G25 ★S6(b) — `$ps.Kill()` 은 통과하고 이름으로 찾아 죽이는 꼴은 여전히 막힌다(0346 §3 S6)', (t) => {
+  const blocked = S6_PS_KILL_MUST_PASS.filter(([, tool, command]) => decide(tool, { command }).deny).map(([n]) => n);
+  const missed = S6_PS_KILL_STILL_BLOCK.filter(([, tool, command]) => !decide(tool, { command }).deny).map(([n]) => n);
+  t.diagnostic(`S6_PS_KILL_MUST_PASS ${S6_PS_KILL_MUST_PASS.length} · 통과 ${S6_PS_KILL_MUST_PASS.length - blocked.length}`
+    + ` · S6_PS_KILL_STILL_BLOCK ${S6_PS_KILL_STILL_BLOCK.length} · 막힘 ${S6_PS_KILL_STILL_BLOCK.length - missed.length}`);
+  assert.deepEqual(blocked, [], `잘못 막힌 것: ${blocked.join(', ')}`);
+  assert.deepEqual(missed, [], `풀리면 안 되는 금지가 풀림: ${missed.join(', ')}`);
+  assert.equal(S6_PS_KILL_MUST_PASS.length, 2, 'S6 통과 표본 수가 바뀌면 사유와 함께 고쳐라');
+  assert.equal(S6_PS_KILL_STILL_BLOCK.length, 3, 'S6 유지 금지 표본 수가 바뀌면 사유와 함께 고쳐라');
+});
+
 test('G12 ★양성 대조 — 그 파일이 열렸다고 가정하면 **실제로 운다**', () => {
   /* ★이게 없으면 `G11` 은 「한 번도 울어 본 적 없는 초록」이다.
      방아쇠만 참으로 바꿔 본다(파일도 `ROUND_ALLOW` 도 안 건드린다). */
