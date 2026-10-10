@@ -50,6 +50,19 @@ export { DIR };
 const die = (msg) => { throw new Error(`0253-pack-seat: ${msg}`); };
 const SLOT = '{attract}';
 
+/* ★README 의 「뒤 발주가 대체한 자리」 발주 열거 — 키 표 쪽은 `KEY_AMEND_ORDERS` 에서 **만든다**(0344 §3 R1).
+   발주를 키 표에 더하면 열거도 는다(손으로 늘리지 않는다). 절 번호는 **꾸밈**일 뿐이라 이 지도에 없으면 발주 번호만 적는다.
+   앞 둘(`0295`·`0297`)은 번호 표 쪽(옛 공간) 고정 머리다. */
+const AMEND_HEAD = Object.freeze(['0295 §1', '0297 §1']);
+const AMEND_SECTIONS = Object.freeze({
+  '0301': ['§3'], '0303': ['§3'], '0309': ['§2-3'], '0313': ['§4'], '0315': ['§4', '§12-1'],
+  '0317': ['§4'], '0319': ['§4'], '0342': ['§4'],
+});
+export const amendOrderList = (orders = KEY_AMEND_ORDERS) => [
+  ...AMEND_HEAD,
+  ...orders.flatMap((o) => (AMEND_SECTIONS[o] || ['']).map((s) => (s ? `${o} ${s}` : o))),
+].map((x) => `\`${x}\``).join(' · ');
+
 /**
  * ★**보존 파일이 앉는 자리**(2026-09-23 · `0290` §1-ⓕ) — `.Lumi_doc/retired/`.
  *
@@ -455,7 +468,7 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
       + `- 예산(써야 하는 것) = 키 − ⓐ58 = **${keys - 58}** · 걸음 예산 **${newKeys.length}**\n`
       + `- ★★**뒤 발주가 앞 발주를 대체한 자리 ${base.places + keyPlaces}** · `
       + `번호 표 사슬 **${base.amended.length}** 줄 + 키 표 **${keyAmended.length}** 줄`
-      + '(⛔조용한 덮기 0 · ⛔가운데를 안 건너뛴다 · `0295 §1` · `0297 §1` · `0301 §3` · `0303 §3` · `0309 §2-3` · `0313 §4` · `0315 §4` · `0315 §12-1` · `0317 §4` · `0319 §4`):\n'
+      + `(⛔조용한 덮기 0 · ⛔가운데를 안 건너뛴다 · ${amendOrderList()}):\n`
       /* ⛔**중첩 템플릿 금지** — `tools/strip-strings.mjs` 가 `${…}` 안의 백틱에서 **터진다**
          (2026-09-23 실측 · `qa` 의 `stripComments` 가 「템플릿이 안 닫힌다」로 울었다). */
       + amendLines(base.amended).map((l) => `  - ${l}\n`).join('')

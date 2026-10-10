@@ -23,7 +23,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildSeated, seatPlan, attractRows, declaredDrift, retiredRows, HAND_SEATED, DIR, newSeatRows, splitKeyAmendAddr, retiredNames } from './0253-pack-seat.mjs';
-import { keyAmendRows } from './0295-pack-amend.mjs';
+import { keyAmendRows, KEY_AMEND_ORDERS } from './0295-pack-amend.mjs';
 import { CHAPTER09_BEFORE_0332 } from './0332-chapter-pin.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -353,4 +353,18 @@ test('Z8-b ★★생성기(`retiredRows`)와 디스크 보존 파일의 글자�
   };
   check(retiredRows(PLAN), '생성기');
   check(JSON.parse(readFileSync(join(ROOT, '.Lumi_doc', 'retired', '0288-step-keys.json'), 'utf8')).행, '디스크');
+});
+
+test('R1 ★README 의 발주 열거는 `KEY_AMEND_ORDERS` 에서 나온다 — 키 표 발주가 하나 늘면 열거도 는다(0344 §3 R1)', () => {
+  const orders = [...KEY_AMEND_ORDERS];
+  const line = (body) => body.split('\n').find((l) => l.includes('가운데를 안 건너뛴다'));
+  const gen = buildSeated().files.find((f) => f.path === 'README.md').body;
+  const disk = readFileSync(join(DIR, 'README.md'), 'utf8');
+  for (const [where, body] of [['생성기', gen], ['디스크', disk]]) {
+    const l = line(body);
+    assert.ok(l, `${where}: 열거 줄이 없다`);
+    const missing = orders.filter((o) => !l.includes(o));
+    assert.deepEqual(missing, [], `★${where} README 열거에 없는 키 표 발주: ${missing.join(' ')}`);
+  }
+  assert.ok(orders.includes('0342'), '0342 가 키 표 발주에 있어야 한다');
 });
