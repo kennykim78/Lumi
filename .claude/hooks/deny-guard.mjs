@@ -131,9 +131,11 @@ const AT_CMD = CMD_POS + WRAP + ABS;
  *  ★`raw: true`(0342 §3 S4-b) — 이 규칙은 뼈대 **둘 다**에 댄다: 따옴표 안 `|` 를 공백으로 바꾼 판과 **바꾸기 전** 판.
  *   0340 S1 ⓒ 의 좁힘(grep 오탐 닫기)은 이름으로 죽이기 규칙을 위한 것이었는데, 같은 뼈대를 쓰던 push 규칙까지 좁혀
  *   `sh -c "a|git push …"` 가 통과했다. 외부로 나가는 셋(push · `add -A` · 배포)은 **애매하면 막는 쪽**이다. */
+// ★0344 §3 S5 — push · add 는 대소문자를 안 가린다(`i` · 윈도우는 `Git`·`GIT` 도 git 을 실행한다).
+//   add 의 `.` 은 뒤가 공백/끝뿐 아니라 닫는 따옴표·구분자여도 「전부」다(`sh -c "a|git add ."` 를 놓쳤다).
 export const DENY_BASH = [
-  { re: /(^|[;&|]\s*)git\s+push\b/, raw: true, why: '`git push` 는 외부로 나간다 — 회차 규약상 금지' },
-  { re: /(^|[;&|]\s*)git\s+add\s+(-A\b|--all\b|\.(\s|$))/, raw: true, why: '`git add -A` 는 무엇이 들어갔는지 안 보인다 — 경로를 명시해라' },
+  { re: /(^|[;&|]\s*)git\s+push\b/i, raw: true, why: '`git push` 는 외부로 나간다 — 회차 규약상 금지' },
+  { re: /(^|[;&|]\s*)git\s+add\s+(-A\b|--all\b|\.(?=\s|$|['";&|)]))/i, raw: true, why: '`git add -A` 는 무엇이 들어갔는지 안 보인다 — 경로를 명시해라' },
   { re: /npm\s+run\s+deploy\b/, raw: true, why: '배포는 SSH 로 실서버에 나간다 — **되돌릴 수 없다**' },
   { re: /tools[\\/]deploy\.sh/, raw: true, why: '배포 스크립트 직접 실행 — 위와 같다' },
   // 0338 §3 T6 — 이름으로 프로세스를 죽이면 남이 돌리는 node(시험 판)까지 죽는다. 자기가 띄운 PID 로만.
@@ -362,20 +364,23 @@ const PS_CMD_POS = String.raw`(?:^|[;&|({}]\s*)`;
 const PS_AT = PS_CMD_POS + String.raw`(?:cmd(?:\.exe)?\s+[/-]{1,2}c\s+)*` + ABS;
 const PS_KILL = String.raw`(?:Stop-Process|spps|kill)\b`;
 const PS_GETP = String.raw`(?:Get-Process|gps|ps)\b`;
+/** ★0344 §3 S5 — git 실행 이름. PowerShell 은 `& 'git'` · `& "C:\…\git.exe"` 처럼 **따옴표에 든 이름**도 실행한다.
+ *  대소문자는 규칙의 `i` 플래그가 맡는다(`Git` · `GIT.exe`). */
+const PS_GIT = String.raw`(?:'(?:[^'\n]*[\\/])?git(?:\.exe)?'|"(?:[^"\n]*[\\/])?git(?:\.exe)?"|git(?:\.exe)?)`;
 
-/** PowerShell 에서 막는 동작. `git` 인자는 대소문자를 가리고, cmdlet 은 안 가린다(`i`). */
+/** PowerShell 에서 막는 동작. git 이름·cmdlet 은 대소문자를 안 가린다(`i` · 0344 S5 — 윈도우는 `Git` 도 실행한다). */
 export const DENY_PS = [
-  { re: new RegExp(PS_AT + String.raw`git(?:\.exe)?\s+add\s+(?:-A\b|--all\b|\.(?:\s|;|$))`), raw: true, why: '`git add -A` 는 무엇이 들어갔는지 안 보인다 — 경로를 명시해라' },
+  { re: new RegExp(PS_AT + PS_GIT + String.raw`\s+add\s+(?:-A\b|--all\b|\.(?:\s|;|$))`, 'i'), raw: true, why: '`git add -A` 는 무엇이 들어갔는지 안 보인다 — 경로를 명시해라' },
   { re: /npm(?:\.cmd)?\s+run\s+deploy\b/i, raw: true, why: '배포는 SSH 로 실서버에 나간다 — **되돌릴 수 없다**' },
   { re: /tools[\\/]deploy\.sh/i, raw: true, why: '배포 스크립트 직접 실행 — 위와 같다' },
   { re: new RegExp(PS_AT + PS_KILL + String.raw`[^;|\n]*\s-(?:n|na|nam|name|processname)\b`, 'i'), why: '`Stop-Process -Name`(spps·kill) 은 이름으로 죽인다 — 남의 node 까지 죽는다. 자기가 띄운 PID 로만(0340 S2)' },
   { re: new RegExp(PS_AT + PS_GETP + String.raw`[^;\n]*\|\s*` + PS_KILL, 'i'), why: '`Get-Process … | Stop-Process` 는 이름으로 찾아 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
   { re: new RegExp(PS_AT + PS_KILL + String.raw`[^;\n]*(?:\$?\()\s*` + PS_GETP, 'i'), why: '`Stop-Process -Id (Get-Process …)` 는 이름으로 찾아 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
-  { re: /(?:Get-Process|gps)\b[^;\n]*\.Kill\s*\(/i, why: '`(Get-Process …).Kill()` 은 이름으로 찾아 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
+  { re: /\b(?:Get-Process|gps|ps)\b[^;\n]*\.Kill\s*\(/i, why: '`(Get-Process …).Kill()` 은 이름으로 찾아 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
   { re: new RegExp(PS_AT + String.raw`taskkill(?:\.exe)?\b[^;&|\n]*\bnode(?:\.exe)?\b`, 'i'), why: '`taskkill … node` 는 모든 node 를 죽인다. 자기가 띄운 PID 로만(0340 S2)' },
   { re: new RegExp(PS_AT + String.raw`(?:pkill|killall)\b`, 'i'), why: '`pkill`/`killall` 은 이름으로 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
 ];
-const PS_GIT_PUSH = new RegExp(PS_AT + String.raw`git(?:\.exe)?(?:\s+(?:-[Cc]\s+\S+|--?[\w-]+(?:=\S+)?))*\s+push\b`);
+const PS_GIT_PUSH = new RegExp(PS_AT + PS_GIT + String.raw`(?:\s+(?:-[Cc]\s+\S+|--?[\w-]+(?:=\S+)?))*\s+push\b`, 'i');
 
 const PS_WRITE_VERB = /^(?:set-content|sc|add-content|ac|out-file|tee-object|tee|new-item|ni|clear-content|clc|remove-item|rm|ri|del|erase|rd|rmdir|move-item|mv|mi|move|rename-item|ren|rni)$/i;
 const PS_COPY_VERB = /^(?:copy-item|cp|cpi|copy)$/i;

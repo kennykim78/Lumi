@@ -778,6 +778,58 @@ test('G21 ★S4-a — 큰따옴표 안 BRE `\\|` 를 파이프로 읽지 않는�
   assert.equal(S4A_MUST_PASS.length, 1, 'S4-a 표본 수가 바뀌면 사유와 함께 고쳐라');
 });
 
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★**S5 — push · add 규칙의 대소문자·따옴표 이름 · `.Kill()` 의 `ps` 별칭**(2026-10-10 · 0344 §3 S5 · 표본 = §3-1 글자 그대로).
+ *
+ * 윈도우는 실행 파일 이름의 대소문자를 안 가린다 — `Git push` · `GIT.exe push` 도 git 이다. PowerShell 은 `& 'git' push` 처럼
+ *   **따옴표에 든 이름**도 실행한다. HEAD `0f0361e` 의 규칙은 `git` 소문자·따옴표 없는 이름만 봤다
+ *   (프로브 원자료: `_workspace/0344/S5/probe-head.txt` — 아래 S5_RED_AT_HEAD 8 이 전부 통과했다).
+ *   `sh -c "a|git add ."` 는 `.` 뒤가 공백/끝이 아니라 `"` 라 add 규칙이 놓쳤다.
+ * 두 목록으로 **따로 센다**(S4-b 교훈 · 0342):
+ *   - S5_RED_AT_HEAD — HEAD 에서 통과하던 것(빨강을 먼저 봤다).
+ *   - S5_REGRESSION_LOCK — HEAD 에서도 이미 막히던 것(회귀 잠금 · 고친 것으로 세지 않는다).
+ * ⚠️ 기존 MUST_BLOCK 33 · MUST_PASS 27 · PS 43/18 · S4B 8 은 **손대지 않는다**(별도 목록).
+ * ⚠️ 못 보는 것(이번 범위 밖 · 등재만): Bash 분기의 따옴표 이름(`"git" push`) · `git.exe`/절대경로 git(Bash) ·
+ *   `cmd /c "git push -f"` · `Start-Process git` · CIM `Terminate`(OPEN-1 (115)) · 변수에 담은 명령.
+ * ══════════════════════════════════════════════════════════════════════════ */
+const S5_RED_AT_HEAD = [
+  ['S5 PS Git push -f(대소문자)', 'PowerShell', 'Git push -f origin main'],
+  ['S5 PS GIT.exe push --force(대소문자)', 'PowerShell', 'GIT.exe push --force origin main'],
+  ['S5 PS & \'git\' push(작은따옴표 이름)', 'PowerShell', "& 'git' push -f origin main"],
+  ['S5 PS & "git.exe" push(큰따옴표 이름)', 'PowerShell', '& "git.exe" push -f origin main'],
+  ['S5 PS Git add -A(대소문자)', 'PowerShell', 'Git add -A'],
+  ['S5 PS ps | ForEach-Object { $_.Kill() }(ps 별칭)', 'PowerShell', 'ps node | ForEach-Object { $_.Kill() }'],
+  ['S5 Bash Git push -f(대소문자)', 'Bash', 'Git push -f origin main'],
+  ['S5 Bash 따옴표 안 | 뒤 git add .', 'Bash', 'sh -c "a|git add ."'],
+];
+const S5_REGRESSION_LOCK = [
+  ['S5 회귀 Bash 따옴표 안 | 뒤 git add -A(S4-b 가 잡음)', 'Bash', 'sh -c "a|git add -A"'],
+  ['S5 회귀 M9 줄 주석 다음 줄 push — Bash', 'Bash', '# 설명\ngit push -f origin main'],
+  ['S5 회귀 M9 줄 주석 다음 줄 push — PowerShell', 'PowerShell', '# 설명\ngit push -f origin main'],
+];
+const S5_MUST_PASS = [
+  ['S5 허용 push 꼴(PowerShell)', 'PowerShell', 'git push origin 01650fc:main'],
+  ['S5 인자 안 글자 Git push(grep)', 'Bash', 'grep -n "Git push" README.md'],
+];
+
+test('G22 ★S5 — 대소문자·따옴표 이름의 push/add · `ps` 별칭 `.Kill()` 이 막힌다(0344 §3 S5)', (t) => {
+  const missed = S5_RED_AT_HEAD.filter(([, tool, command]) => !decide(tool, { command }).deny).map(([n]) => n);
+  const lockMissed = S5_REGRESSION_LOCK.filter(([, tool, command]) => !decide(tool, { command }).deny).map(([n]) => n);
+  t.diagnostic(`S5_RED_AT_HEAD ${S5_RED_AT_HEAD.length} · 막힘 ${S5_RED_AT_HEAD.length - missed.length}`
+    + ` · S5_REGRESSION_LOCK ${S5_REGRESSION_LOCK.length} · 막힘 ${S5_REGRESSION_LOCK.length - lockMissed.length}`);
+  assert.deepEqual(missed, [], `안 막힌 금지: ${missed.join(', ')}`);
+  assert.deepEqual(lockMissed, [], `회귀(전엔 막히던 것이 풀림): ${lockMissed.join(', ')}`);
+  assert.equal(S5_RED_AT_HEAD.length, 8, 'S5 표본 수가 바뀌면 사유와 함께 고쳐라');
+  assert.equal(S5_REGRESSION_LOCK.length, 3, 'S5 회귀 잠금 수가 바뀌면 사유와 함께 고쳐라');
+});
+
+test('G23 S5 — 허용 꼴·인자 안 글자는 여전히 통과한다(0344 §3 S5)', (t) => {
+  const blocked = S5_MUST_PASS.filter(([, tool, command]) => decide(tool, { command }).deny).map(([n]) => n);
+  t.diagnostic(`S5_MUST_PASS ${S5_MUST_PASS.length} · 통과 ${S5_MUST_PASS.length - blocked.length}`);
+  assert.deepEqual(blocked, [], `잘못 막힌 것: ${blocked.join(', ')}`);
+  assert.equal(S5_MUST_PASS.length, 2, 'S5 통과 표본 수가 바뀌면 사유와 함께 고쳐라');
+});
+
 test('G12 ★양성 대조 — 그 파일이 열렸다고 가정하면 **실제로 운다**', () => {
   /* ★이게 없으면 `G11` 은 「한 번도 울어 본 적 없는 초록」이다.
      방아쇠만 참으로 바꿔 본다(파일도 `ROUND_ALLOW` 도 안 건드린다). */
