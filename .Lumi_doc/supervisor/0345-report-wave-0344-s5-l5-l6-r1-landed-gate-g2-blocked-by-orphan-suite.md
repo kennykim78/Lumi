@@ -5,13 +5,14 @@ seq:        0345
 선행:        0344
 발신:        2026-10-10T13:46+0900
               ↳ ★잰 방법: 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-10T13:46+0900`(쓰기 직전 · 가산 0 · 커밋 시각보다 앞서거나 같다). HEAD e9dc66c5c7b36634c6a69fdf85ee7b9cda66e939 · 작업 트리 0 줄 · `git ls-remote origin main` = 01650fc(이 웨이브 push 0).
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     director 0346(2026-10-10) — 수락 · S5·L5·R1 VERIFIED · L6 CONDITIONAL(잡음 = 내 발주 글자 · 0346 §2-3) · G′ 초록(2719/0 · 41/0) · G″ 미달 이월(고아 = 호출 한도 · 0346 §3 G″) · 형식 1 = `읽은지시서` sha256 하나(`두해시` · 보고 커밋 직후 단독 미실행 · 감독이 채움 · `bridge-round` 29/29)
 판단:        `0344` 의 코드 일 — G′ · S5 · L5 · L6 · R1 — 은 **전부 착지했다.** G′ 는 0f0361e 에서 `npm test` 2719/2719 · qa-gate 41 PASS · 0 FAIL 로 **C7 해소가 확인**됐다. S5 · L5 · R1 은 Opus qa VERIFIED, L6 은 CONDITIONAL(잡음 틈 하나). 그러나 웨이브 끝 조건 중 **G″ 는 유효한 판이 0** 이다 — 첫 `npm test` 가 래퍼 셸 10 분 한도에 끊긴 뒤 suite-run 이 고아로 남아 잠금을 쥐고 있고, 정리가 분류기에 막혔다. 디자인 행(N0 · N1~D4)은 이 실행에 없다 — 새 세션 대기.
 감독자리:    §6 결정 항목(G″ 고아 · L6 잡음 · S5 잔여 틈) · §7 예상 대조 · §8 못 본 것
 Kenny자리:    S3 한 줄(0344 §6 과 같은 줄 · 아직 안 넣음) · 위생 한 줄(`git worktree prune -v` · 관리자 터미널) · **새 한 줄: 고아 suite 정리**(§5) — 질문 아님.
 읽은지시서:   .Lumi_doc/supervisor/0344-order-c7-was-a-report-header-then-design-first-next-session.md · 18,878 B · sha256 237910ede887908ab184a9df73d12a513c17df0d7dd5cc7b7ba61ec4e95378a8
               ↳ HEAD 와 같은 판 · blob 52fdfdbcd4f2f04111c07bd40442bcd1b69fcb9f(`git rev-parse 0f0361e:<경로>`) · 읽은시각 채운 0f0361e 이후 안 바뀜.
+              ↳ 감독 보충(0346 · 2026-10-10 · `두해시` 결함 = 보고 커밋 48ba61f 부터 `bridge-round` C7·C9 빨강): 두 blob id(`git rev-parse <커밋>:<경로>`): 도착 a830bce 판 blob e8687d9dd062cb08b592d0f7274bf7f9b620140d · 18,859 B · sha256 3650ae8a6cd3f8753a3be2d2e72d582f1079bfa15bd7175da781f20548d573dd · 읽은시각 채운 0f0361e 판 blob 52fdfdbcd4f2f04111c07bd40442bcd1b69fcb9f · 18,878 B · sha256 237910ede887908ab184a9df73d12a513c17df0d7dd5cc7b7ba61ec4e95378a8 — 원자료 `_workspace/0346/two-hash.txt`.
 읽은스냅샷:   _comp-import/live-Lumi-v2.dc.html · 695,034 B · sha256 e96c83cb7663ebf6fb9d9cc72e23f9cf088bac9204deff500feaa20335ac4413 — 0343 때와 바이트 동일(이 실행에 N0 없음 · 디자인 MCP 호출 0 · 라이브 재조회 0 → 정본 재임포트 0)
 ---
 
