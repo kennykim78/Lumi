@@ -3,9 +3,11 @@
  * `npm test` 의 실체 — 잠금(`_suite-lock.mjs`)을 잡고 `node --test` 를 돌린다(`0336 §3 A7`).
  * qa-gate 의 tests 축도 `npm test` 를 부르므로 **같은 문**을 지난다. 겹치면 「겹침」을 찍고 종료 75.
  * 위치 인자(파일)가 없으면 — 플래그만 와도 — git 이 아는 시험 파일 목록을 플래그 뒤에 붙여 넘기고(ignored 제외 · 개수·이름 출력), 위치 인자가 있으면 그대로 넘긴다. 환경변수 `LUMI_SUITE_LOCK_KIND` 로 주인 이름을 적는다(기본 `suite`).
+ * 조상(래퍼) 하나라도 죽으면 자기 자식 나무를 PID 로 끝내고 잠금을 풀고 종료 76(`0346 §3 T1` · `tools/_proc-tree.mjs`).
  */
 import { spawn } from 'node:child_process';
-import { tryAcquire, overlapMessage, OVERLAP_EXIT, lockFile } from './_suite-lock.mjs';
+import { tryAcquire, overlapMessage, OVERLAP_EXIT, lockFile, pidAlive } from './_suite-lock.mjs';
+import { readProcTable, ancestorChain, killTree } from './_proc-tree.mjs';
 import { suiteFiles, splitArgs, unknownFlagValueSuspects } from './_suite-files.mjs';
 
 const kind = process.env.LUMI_SUITE_LOCK_KIND || 'suite';
@@ -55,6 +57,34 @@ if (positional.length > 0) {
   args = [...flags, ...files];
 }
 
+/* ★`0346 §3 T1` 고아 방지 — 0344 G″ 에서 래퍼(파이프의 읽는 쪽)가 600 s 한도에 죽었는데 바로 위 부모 `cmd.exe` 는 살아 있어서,
+ *   이 판은 그걸 모르고 잠금을 쥔 채 일곱 프로세스가 유휴로 남았다(`stdio:'inherit'` 라 파이프가 닫힌 것도 모른다).
+ *   ⇒ 시작할 때 **조상 사슬 전체**를 적고, 하나라도 죽으면 자기 자식 나무를 **PID 로** 끝내고 잠금을 푼다(이름으로 죽이기 0 · 남의 node 0).
+ *   표를 못 읽으면 감시를 바로 위 부모 하나로 **좁히고 그 사실을 찍는다**. `LUMI_SUITE_ORPHAN_WATCH=0` 이면 끈다(찍는다). */
+const ORPHAN_EXIT = 76;
+const WATCH_MS = Number(process.env.LUMI_SUITE_WATCH_MS) || 2000;
+for (const s of [process.stdout, process.stderr]) s.on('error', () => { /* 읽는 쪽이 죽은 파이프(EPIPE) — 정리 전에 터지지 않게 */ });
+let ancestors = [];
+if (process.env.LUMI_SUITE_ORPHAN_WATCH === '0') {
+  console.error('ℹ 고아 감시 꺼짐(LUMI_SUITE_ORPHAN_WATCH=0) — 래퍼가 죽어도 이 판은 스스로 안 끝난다');
+} else {
+  try { ancestors = ancestorChain(readProcTable(), process.pid); } catch (e) { console.error(`★조상 표를 못 읽었다(${e.message}) — 감시를 바로 위 부모 하나로 좁힌다`); }
+  if (ancestors.length === 0) ancestors = [process.ppid];
+  console.error(`ℹ 고아 감시: 조상 ${ancestors.length}개(${ancestors.join(' ')}) · ${WATCH_MS} ms 간격 — 하나라도 죽으면 자식 나무를 PID 로 끝내고 잠금을 푼다`);
+}
+
 const child = spawn(process.execPath, ['--test', ...args], { stdio: 'inherit' });
+if (ancestors.length > 0) {
+  const timer = setInterval(() => {
+    const dead = ancestors.find((p) => !pidAlive(p));
+    if (dead === undefined) return;
+    clearInterval(timer);
+    console.error(`⛔ 고아 — 조상 pid ${dead} 가 죽었다 · 자식 나무(pid ${child.pid})를 PID 로 끝내고 잠금을 푼다(종료 ${ORPHAN_EXIT})`);
+    killTree(child.pid);
+    release();
+    process.exit(ORPHAN_EXIT);
+  }, WATCH_MS);
+  timer.unref();
+}
 child.on('exit', (code, signal) => { release(); process.exit(code ?? (signal ? 1 : 0)); });
 child.on('error', (e) => { release(); console.error(e); process.exit(1); });
