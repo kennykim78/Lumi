@@ -306,7 +306,8 @@ test('K10 G1 색·글꼴 꼴 검사 — 꼴 밖은 던진다(캔버스는 잘못
   assert.throws(() => readCardColors('today', withVar('--v2-cta-bg', 'notacolor')), Error);
   assert.throws(() => parseTintStart('linear-gradient(180deg, ' + H('F9E8D6') + ' 0, rgba(1,2,3) 200px)'), Error);
   // 글꼴: 비면(K7) · 서체 이름이 없거나 명령 문자가 섞이면 던진다.
-  for (const f of ['12', '   ', 'a;b', 'serif; color:red', 'a\nb']) {
+  // (줄바꿈은 던지지 않고 공백으로 접는다 — K11 실토큰 · 0352 D4 qa G1 fix.)
+  for (const f of ['12', '   ', 'a;b', 'serif; color:red', 'a{b', 'a}b']) {
     assert.throws(() => readCardColors('today', withVar('--font-family', f)), Error, `글꼴 조용히 지나감: ${JSON.stringify(f)}`);
   }
   // 올바른 꼴은 그대로 통과(렌더 불변).
@@ -321,6 +322,30 @@ test('K10 G1 색·글꼴 꼴 검사 — 꼴 밖은 던진다(캔버스는 잘못
   assert.throws(() => layoutV2ShareCard(ctx, { sentence: 'S' }, { label: 'L', cta: 'C', date: '' }, '12'), Error);
   assert.throws(() => layoutV2ShareCard(ctx, { sentence: 'S' }, { label: 'L', cta: 'C', date: '' }, ''), Error);
   t.diagnostic(`[K10] 망가뜨린 변수·값 ${bad.length}개 모두 던짐 · 통과 꼴 ${good.length}개`);
+});
+
+test('K11 실토큰 글꼴 — tokens.css 의 --font-family(두 줄 · 줄바꿈째) 가 그대로 읽혀도 통과 · 공백은 하나로 접힌다', (t) => {
+  // 실브라우저 getPropertyValue 는 선언 글자를 줄바꿈째 돌려준다(qa-D4-G1 프로브). 픽스처가 한 줄이라 K6/K7/K10 이 못 봤다.
+  const css = readFileSync(join(ROOT, 'public', 'assets', 'tokens.css'), 'utf8');
+  const m = /--font-family:([^;]*);/.exec(css);
+  if (!m) throw new Error('K11: tokens.css 에 --font-family 선언이 없다');
+  const raw = m[1];
+  assert.ok(/[\r\n]/.test(raw), 'K11 전제: 실토큰이 줄바꿈을 품어야 이 시험이 뜻이 있다(한 줄로 바뀌었으면 시험을 다시 본다)');
+  const expect = raw.replace(/\s+/g, ' ').trim();
+  assert.ok(!/[\r\n]/.test(expect) && /sans-serif$/.test(expect));
+  const withFont = (n) => (n === '--font-family' ? raw : read(n));
+  for (const kind of ['today', 'couple']) {
+    assert.equal(readCardColors(kind, withFont).font, expect, `${kind}: 실토큰 글꼴이 정규화되지 않았다`);
+    const { canvas, calls } = fakeCanvas();
+    renderV2ShareCard(canvas, { kind, labelKey: 'x', sentence: '첫 어절 둘째 어절', date: '2026-10-12' },
+      { label: 'LBL', cta: 'CTA', date: 'DATE' }, { read: withFont });
+    const fonts = calls.filter((c) => c.op === 'fillText').map((c) => c.font);
+    assert.equal(fonts.length, 6);
+    for (const f of fonts) assert.ok(!/[\r\n]/.test(f) && f.endsWith(expect), `${kind}: 캔버스 font 에 줄바꿈 · ${JSON.stringify(f)}`);
+  }
+  // 줄바꿈·탭 섞인 글꼴도 접혀 통과 · ; { } 는 여전히 던진다(K10).
+  assert.equal(readCardColors('today', (n) => (n === '--font-family' ? '"A B",\n\t  serif' : read(n))).font, '"A B", serif');
+  t.diagnostic(`[K11] 실토큰 줄바꿈 ${(raw.match(/\n/g) || []).length}개 · 정규화 길이 ${expect.length}`);
 });
 
 test('K8 날짜 — Intl 연월일 ko = 판 16c 날짜 글자 · 형식 밖 / 잘못된 태그 → 빈 글자', (t) => {

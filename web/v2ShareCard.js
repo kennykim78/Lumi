@@ -123,7 +123,16 @@ function colorAlpha(color) {
   return alpha;
 }
 
-/** 글꼴 속기(`<무게> <크기>px <서체>`)의 최소 꼴 — px 크기와 서체가 있고 선언을 끊는 글자(; { } 줄바꿈)가 없다. */
+/**
+ * 글꼴 글자의 공백 정규화 — 모든 공백 연속(줄바꿈 포함)을 공백 하나로 접고 양끝을 자른다.
+ * 실브라우저 getPropertyValue('--font-family') 는 tokens.css 가 두 줄로 쓴 값을 줄바꿈째 돌려준다.
+ * 캔버스도 공백을 접으므로 렌더는 같다 — 검사 전에 접는다(0352 D4 qa G1 fix).
+ */
+function normalizeFont(s) {
+  return String(s).replace(/\s+/g, ' ').trim();
+}
+
+/** 글꼴 속기(`<무게> <크기>px <서체>`)의 최소 꼴 — px 크기와 서체가 있고 선언을 끊는 글자(; { } 줄바꿈)가 없다. 정규화 뒤에 부른다. */
 function assertFont(font, where) {
   if (typeof font !== 'string' || !/^[0-9]{3} [0-9]+(?:\.[0-9]+)?px .*[A-Za-z]/.test(font) || /[;{}\n\r]/.test(font)) {
     throw new Error(`v2ShareCard: bad font form (${where}) '${String(font)}'`);
@@ -178,7 +187,7 @@ export function readCardColors(kind, read) {
     return val;
   };
   const out = {};
-  for (const [k, name] of Object.entries(COMMON_VARS)) out[k] = k === 'font' ? get(name) : getColor(name);
+  for (const [k, name] of Object.entries(COMMON_VARS)) out[k] = k === 'font' ? normalizeFont(get(name)) : getColor(name);
   assertFont(`400 16px ${out.font}`, COMMON_VARS.font);
   out.tint = face.tintIsGradient ? parseTintStart(get(face.tint)).start : getColor(face.tint);
   out.border = getColor(face.border);
@@ -216,7 +225,7 @@ function fontBox(ctx, text) {
 }
 
 function setFont(ctx, weight, size, family, trackingEm) {
-  const font = `${weight} ${size}px ${family}`;
+  const font = normalizeFont(`${weight} ${size}px ${family}`);
   assertFont(font, 'setFont');
   ctx.font = font;
   if ('letterSpacing' in ctx) ctx.letterSpacing = `${size * trackingEm}px`;
