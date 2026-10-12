@@ -17,7 +17,7 @@ export function onboardingInfoStaticHtml() {
             <div style="display:flex;gap:8px;">
               <span style="flex:1;text-align:center;background:var(--color-primary);color:#fff;border:1.5px solid var(--color-primary);border-radius:14px;padding:13px 0;font-size:15px;font-weight:600;">여성</span>
               <span style="flex:1;text-align:center;background:var(--color-surface);color:var(--color-text-muted);border:1px solid var(--color-border);border-radius:14px;padding:13px 0;font-size:15px;">남성</span>
-              <span style="flex:1;text-align:center;background:var(--color-surface);color:var(--color-text-muted);border:1px solid var(--color-border);border-radius:14px;padding:13px 0;font-size:15px;">기타</span>
+              <span style="flex:1;text-align:center;background:var(--color-surface);color:var(--color-text-muted);border:1px solid var(--color-border);border-radius:14px;padding:13px 0;font-size:15px;">말하지 않음</span>
             </div>
           </div>
           <div>
