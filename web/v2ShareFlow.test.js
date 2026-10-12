@@ -347,3 +347,70 @@ test('F1~F5 v2 공유 버튼 실렌더', OPTS, async (t) => {
     server.close();
   }
 });
+
+/**
+ * F6 ★옷 = 판 16a · 16b — 버튼 계산값을 판을 직접 렌더해 잰 값과 댄다(값을 이 파일에 베끼지 않는다 · 0352 §10-5 D4-5).
+ *   칸 = 높이 · 줄 높이 · 앞 형제와의 사이 · 바탕 · 테두리 · 글자색 · 크기 · 굵기 · 둥글기 · 최소 높이 · 안쪽 · 글자 · 폭 = 앞 형제 폭.
+ *   ⚠️제외(세고 적는다 · 1): 절대 폭 — 판 틀은 테두리 1px 을 안에 품어 안쪽 폭이 380, 코드 면은 382(작은 카드 셋 줄도 같은 차이 ·
+ *   버튼 탓이 아니다) ⇒ 「폭 = 앞 형제 폭」으로 바꿔 잰다.
+ */
+function btnStyle(btn) {
+  const r = (v) => Math.round(v * 100) / 100;
+  const cs = getComputedStyle(btn);
+  const br = btn.getBoundingClientRect();
+  const pr = btn.previousElementSibling.getBoundingClientRect();
+  return {
+    h: r(br.height), lh: cs.lineHeight, gap: r(br.top - pr.bottom), fillsPrev: r(br.width) === r(pr.width),
+    bg: cs.backgroundColor, border: `${cs.borderTopWidth} ${cs.borderTopStyle} ${cs.borderTopColor}`, color: cs.color,
+    size: cs.fontSize, weight: cs.fontWeight, radius: cs.borderTopLeftRadius, minH: cs.minHeight,
+    pad: `${cs.paddingTop} ${cs.paddingRight} ${cs.paddingBottom} ${cs.paddingLeft}`, text: btn.textContent.trim(),
+  };
+}
+
+test('F6 버튼 옷 = 판 16a(오늘) · 16b(궁합) 실측', OPTS, async (t) => {
+  const { chromium } = await import('playwright');
+  const { server, base } = await serve();
+  const browser = await chromium.launch();
+  try {
+    const cctx = await browser.newContext({ viewport: { width: 2400, height: 1600 } });
+    const cpage = await cctx.newPage();
+    await cpage.goto(`${base}/_comp-import/incoming/RC24-L-share.dc.html`, { waitUntil: 'load' });
+    await cpage.evaluate(() => document.fonts.ready);
+    const comp = await cpage.evaluate((src) => {
+      const fn = new Function(`return (${src})`)();
+      const out = {};
+      for (const id of ['16a', '16b']) {
+        const b = document.getElementById(id).querySelectorAll('[data-variant="full"] button[data-role="share"]');
+        if (b.length !== 1) return { error: `${id} full buttons ${b.length}` };
+        out[id] = fn(b[0]);
+      }
+      return out;
+    }, btnStyle.toString());
+    await cctx.close();
+    assert.ok(!comp.error, comp.error);
+
+    const { ctx, page } = await newPage(browser, { flagOn: true, time: `${TODAY_DAY}T09:00:00+09:00` });
+    await walkToday(page, base);
+    await page.evaluate(() => document.fonts.ready);
+    const today = await page.evaluate((src) => new Function(`return (${src})`)()(document.querySelector('.v2-share-btn')), btnStyle.toString());
+    assert.ok(await walkCoupleToUnderstand(page, base), '궁합 이해 걸음에 못 닿았다');
+    await page.locator('[data-couple-step="understand"] .v2-step__act').click();
+    await page.locator('.v2-share-btn').first().waitFor({ state: 'visible' });
+    const couple = await page.evaluate((src) => new Function(`return (${src})`)()(document.querySelector('.v2-share-btn')), btnStyle.toString());
+    await ctx.close();
+
+    const diffs = [];
+    let n = 0;
+    for (const [name, code, want] of [['today↔16a', today, comp['16a']], ['couple↔16b', couple, comp['16b']]]) {
+      for (const k of Object.keys(want)) {
+        n += 1;
+        if (String(code[k]) !== String(want[k])) diffs.push(`${name}.${k}: 판 ${want[k]} · 코드 ${code[k]}`);
+      }
+    }
+    t.diagnostic(`[F6] 칸 ${n}(= ${Object.keys(comp['16a']).length} × 2) · 제외 1(절대 폭) · 어긋남 ${diffs.length}${diffs.length ? ': ' + diffs.join(' | ') : ''}`);
+    assert.deepEqual(diffs, []);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+});

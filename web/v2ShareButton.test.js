@@ -126,10 +126,12 @@ test('S4 일하는 동안 disabled + aria-busy · 두 번째 누름 무시 · �
   await Promise.resolve();
   assert.equal(btn.disabled, true);
   assert.equal(btn.getAttribute('aria-busy'), 'true');
-  await btn.click();                                   // 일하는 중 두 번째 누름
+  /* 일하는 중 두 번째 누름 — ⛔기다리지 않는다(가드가 없으면 두 번째도 같은 문에 걸려 서로 기다린다 · 0352 D4 뮤테이션 M3c 가 그렇게 멈췄다). */
+  const second = btn.click();
+  await Promise.resolve();
   assert.equal(log.build.length, 1, '두 번째 누름이 조립을 한 번 더 탔다');
   release();
-  await first;
+  await Promise.all([first, second]);
   assert.equal(btn.disabled, false);
   assert.equal(btn.hasAttribute('aria-busy'), false);
   assert.equal(log.share.length, 1);

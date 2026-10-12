@@ -700,6 +700,7 @@
   font-family: inherit;
   font-size: var(--v2-text-cta-size);
   font-weight: var(--v2-text-cta-weight);
+  line-height: normal;                           /* 판 16a/16b 버튼은 줄 높이를 안 적었다(= normal) — 상속 24px 이면 높이 60 ↔ 판 61(D4-5 실측) */
   cursor: pointer;
 }
 .v2-share-btn[hidden] { display: none; }
