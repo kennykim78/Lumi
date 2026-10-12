@@ -99,21 +99,35 @@ function splitTopLevel(s) {
   return out;
 }
 
-const HEX6 = /^#[0-9A-Fa-f]{6}$/;
-const RGB_FN = /^rgba?\(([^()]*)\)$/;
+const HEX_COLOR = /^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/;
+const RGB_FN = /^(rgba?)\(([^()]*)\)$/;
 const POSITION = /^(?:0|[0-9]+(?:\.[0-9]+)?(?:px|%))$/;
+const NUM = /^[0-9]+(?:\.[0-9]+)?$/;
 
-/** 색 하나가 꼴에 맞나 — `#rrggbb` 또는 `rgb(r,g,b)` / `rgba(r,g,b,a)`. 반환 = 알파(0..1). 꼴 밖이면 던진다. */
+/**
+ * 색 하나가 꼴에 맞나 — `#rgb` · `#rrggbb` · `rgb(r,g,b)`(성분 3) · `rgba(r,g,b,a)`(성분 4) · r,g,b ∈ [0,255] · a ∈ [0,1].
+ * 반환 = 알파(0..1). 꼴 밖이면 던진다. (캔버스는 잘못된 fillStyle 을 조용히 무시하고 앞 값을 쓴다 — 그래서 여기서 막는다.)
+ */
 function colorAlpha(color) {
-  if (HEX6.test(color)) return 1;
+  if (HEX_COLOR.test(color)) return 1;
   const m = RGB_FN.exec(color);
   if (!m) throw new Error(`parseTintStart: unknown color form '${color}'`);
-  const parts = m[1].split(',').map((p) => p.trim());
-  if (parts.length !== 3 && parts.length !== 4) throw new Error(`parseTintStart: bad rgb arity '${color}'`);
+  const parts = m[2].split(',').map((p) => p.trim());
+  if (parts.length !== (m[1] === 'rgba' ? 4 : 3)) throw new Error(`parseTintStart: bad rgb arity '${color}'`);
   for (const p of parts) {
-    if (!/^[0-9]+(?:\.[0-9]+)?$/.test(p)) throw new Error(`parseTintStart: bad rgb component '${color}'`);
+    if (!NUM.test(p)) throw new Error(`parseTintStart: bad rgb component '${color}'`);
   }
-  return parts.length === 4 ? Number(parts[3]) : 1;
+  if (parts.slice(0, 3).some((p) => Number(p) > 255)) throw new Error(`parseTintStart: rgb component out of range '${color}'`);
+  const alpha = parts.length === 4 ? Number(parts[3]) : 1;
+  if (alpha > 1) throw new Error(`parseTintStart: alpha out of range '${color}'`);
+  return alpha;
+}
+
+/** 글꼴 속기(`<무게> <크기>px <서체>`)의 최소 꼴 — px 크기와 서체가 있고 선언을 끊는 글자(; { } 줄바꿈)가 없다. */
+function assertFont(font, where) {
+  if (typeof font !== 'string' || !/^[0-9]{3} [0-9]+(?:\.[0-9]+)?px .*[A-Za-z]/.test(font) || /[;{}\n\r]/.test(font)) {
+    throw new Error(`v2ShareCard: bad font form (${where}) '${String(font)}'`);
+  }
 }
 
 /**
@@ -158,11 +172,17 @@ export function readCardColors(kind, read) {
     if (!val) throw new Error(`v2ShareCard: css variable ${name} is empty`);
     return val;
   };
+  const getColor = (name) => {
+    const val = get(name);
+    colorAlpha(val);
+    return val;
+  };
   const out = {};
-  for (const [k, name] of Object.entries(COMMON_VARS)) out[k] = get(name);
-  out.tint = face.tintIsGradient ? parseTintStart(get(face.tint)).start : get(face.tint);
-  out.border = get(face.border);
-  out.label = get(face.label);
+  for (const [k, name] of Object.entries(COMMON_VARS)) out[k] = k === 'font' ? get(name) : getColor(name);
+  assertFont(`400 16px ${out.font}`, COMMON_VARS.font);
+  out.tint = face.tintIsGradient ? parseTintStart(get(face.tint)).start : getColor(face.tint);
+  out.border = getColor(face.border);
+  out.label = getColor(face.label);
   return out;
 }
 
@@ -196,7 +216,9 @@ function fontBox(ctx, text) {
 }
 
 function setFont(ctx, weight, size, family, trackingEm) {
-  ctx.font = `${weight} ${size}px ${family}`;
+  const font = `${weight} ${size}px ${family}`;
+  assertFont(font, 'setFont');
+  ctx.font = font;
   if ('letterSpacing' in ctx) ctx.letterSpacing = `${size * trackingEm}px`;
 }
 

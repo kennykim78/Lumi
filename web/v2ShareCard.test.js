@@ -238,11 +238,11 @@ test('K5 4 줄 상한 — 5 줄 문장은 던지고 4 줄은 선다(글자 크�
 });
 
 const VARS = Object.freeze({
-  '--v2-surface-page': 'c-page', '--v2-surface-card': 'c-card', '--v2-ink-primary': 'c-ink1',
-  '--v2-ink-tertiary': 'c-ink3', '--v2-ink-secondary': 'c-ink2', '--color-primary': 'c-moon', '--font-family': 'f-fam',
+  '--v2-surface-page': 'rgb(10,10,10)', '--v2-surface-card': 'rgb(11,11,11)', '--v2-ink-primary': 'rgb(16,16,16)',
+  '--v2-ink-tertiary': 'rgb(48,48,48)', '--v2-ink-secondary': 'rgb(32,32,32)', '--color-primary': 'rgb(64,64,64)', '--font-family': 'system-ui, sans-serif',
   '--v2-surface-tint': 'linear-gradient(180deg, rgb(9, 8, 7) 0, rgba(9,8,7,0) 200px)',
-  '--v2-cta-bg': 'c-cta', '--v2-signal-label': 'c-signal',
-  '--v2-compat-tint': 'c-ctint', '--v2-compat-accent': 'c-caccent', '--v2-compat-ink': 'c-cink',
+  '--v2-cta-bg': 'rgb(80,80,80)', '--v2-signal-label': 'rgb(96,96,96)',
+  '--v2-compat-tint': 'rgb(112,112,112)', '--v2-compat-accent': 'rgb(128,128,128)', '--v2-compat-ink': 'rgb(144,144,144)',
 });
 const read = (name) => VARS[name] || '';
 
@@ -256,15 +256,15 @@ test('K6 그린 글자 = 라벨 · 문장 · 날짜 · CTA · 워드마크 뿐 �
     const texts = calls.filter((c) => c.op === 'fillText');
     assert.deepEqual(texts.map((c) => c.text), ['LBL', '첫 어절 둘째 어절', 'DATE', 'CTA', 'ye', 'na']);
     const fillOf = (s) => texts.find((c) => c.text === s).fill;
-    assert.equal(fillOf('LBL'), kind === 'today' ? 'c-signal' : 'c-cink');
-    assert.equal(fillOf('첫 어절 둘째 어절'), 'c-ink1');
-    assert.equal(fillOf('DATE'), 'c-ink3');
-    assert.equal(fillOf('CTA'), 'c-ink2');
-    assert.equal(fillOf('ye'), 'c-ink1');
-    assert.equal(calls.find((c) => c.op === 'stroke').stroke, kind === 'today' ? 'c-cta' : 'c-caccent');
-    assert.equal(calls.find((c) => c.op === 'fillRect').fill, kind === 'today' ? 'rgb(9, 8, 7)' : 'c-ctint');
-    assert.ok(calls.some((c) => c.op === 'fillRect' && c.comp === 'destination-over' && c.fill === 'c-page'));
-    assert.ok(calls.some((c) => c.op === 'fill' && c.fill === 'c-moon'), '워드마크 달이 --color-primary 가 아니다');
+    assert.equal(fillOf('LBL'), kind === 'today' ? 'rgb(96,96,96)' : 'rgb(144,144,144)');
+    assert.equal(fillOf('첫 어절 둘째 어절'), 'rgb(16,16,16)');
+    assert.equal(fillOf('DATE'), 'rgb(48,48,48)');
+    assert.equal(fillOf('CTA'), 'rgb(32,32,32)');
+    assert.equal(fillOf('ye'), 'rgb(16,16,16)');
+    assert.equal(calls.find((c) => c.op === 'stroke').stroke, kind === 'today' ? 'rgb(80,80,80)' : 'rgb(128,128,128)');
+    assert.equal(calls.find((c) => c.op === 'fillRect').fill, kind === 'today' ? 'rgb(9, 8, 7)' : 'rgb(112,112,112)');
+    assert.ok(calls.some((c) => c.op === 'fillRect' && c.comp === 'destination-over' && c.fill === 'rgb(10,10,10)'));
+    assert.ok(calls.some((c) => c.op === 'fill' && c.fill === 'rgb(64,64,64)'), '워드마크 달이 --color-primary 가 아니다');
   }
   const { canvas, calls } = fakeCanvas();
   renderV2ShareCard(canvas, { kind: 'today', sentence: 'S', date: '2026-10-12' }, { label: 'L', cta: 'C', date: '' }, { read });
@@ -280,6 +280,47 @@ test('K7 변수가 비면 던진다 · 모르는 kind · 빈 라벨 던진다', 
   const { canvas } = fakeCanvas();
   assert.throws(() => renderV2ShareCard(canvas, { kind: 'friend', sentence: 'S' }, { label: 'L', cta: 'C', date: '' }, { read }));
   assert.throws(() => renderV2ShareCard(canvas, { kind: 'today', sentence: 'S' }, { label: '', cta: 'C', date: '' }, { read }));
+});
+
+test('K10 G1 색·글꼴 꼴 검사 — 꼴 밖은 던진다(캔버스는 잘못된 fillStyle 을 조용히 무시한다) · 올바른 꼴은 통과', (t) => {
+  const withVar = (name, val) => (n) => (n === name ? val : read(n));
+  const bad = [];
+  // 색 변수 하나씩 망가뜨린다 — 오늘 면 · 궁합 면 모두(궁합 틴트 포함).
+  const colorVars = [
+    ['today', '--v2-surface-page'], ['today', '--v2-surface-card'], ['today', '--v2-ink-primary'],
+    ['today', '--v2-ink-tertiary'], ['today', '--v2-ink-secondary'], ['today', '--color-primary'],
+    ['today', '--v2-cta-bg'], ['today', '--v2-signal-label'],
+    ['couple', '--v2-compat-tint'], ['couple', '--v2-compat-accent'], ['couple', '--v2-compat-ink'],
+  ];
+  const H = (s) => ['#', s].join('');
+  const junk = ['notacolor', 'rgba(1,2,3)', 'rgb(1,2,3,0.5)', 'rgb(1,2)', 'rgb(256,0,0)', 'rgba(1,2,3,1.5)', H('12'), H('12345'), H('gggggg'),
+    'linear-gradient(180deg, ' + H('111111') + ' 0, ' + H('222222') + ' 9px)', 'rgb(1,2,x)'];
+  for (const [kind, name] of colorVars) {
+    for (const j of junk) {
+      bad.push(`${kind} ${name} ${j}`);
+      assert.throws(() => readCardColors(kind, withVar(name, j)), Error, `조용히 지나감: ${name} = ${j}`);
+    }
+  }
+  // 큐에이 프로브 3종(그대로).
+  assert.throws(() => readCardColors('couple', withVar('--v2-compat-tint', 'linear-gradient(180deg,' + H('000') + ' 0,' + H('fff') + ' 1px)')), Error);
+  assert.throws(() => readCardColors('today', withVar('--v2-cta-bg', 'notacolor')), Error);
+  assert.throws(() => parseTintStart('linear-gradient(180deg, ' + H('F9E8D6') + ' 0, rgba(1,2,3) 200px)'), Error);
+  // 글꼴: 비면(K7) · 서체 이름이 없거나 명령 문자가 섞이면 던진다.
+  for (const f of ['12', '   ', 'a;b', 'serif; color:red', 'a\nb']) {
+    assert.throws(() => readCardColors('today', withVar('--font-family', f)), Error, `글꼴 조용히 지나감: ${JSON.stringify(f)}`);
+  }
+  // 올바른 꼴은 그대로 통과(렌더 불변).
+  const good = [H('fff'), H('F9E8D6'), 'rgb(1, 2, 3)', 'rgba(9,8,7,0)', 'rgba(1,2,3,0.5)', 'rgb(0,255,0)'];
+  for (const g of good) {
+    assert.equal(readCardColors('couple', withVar('--v2-compat-tint', g)).tint, g);
+    assert.equal(readCardColors('today', withVar('--v2-cta-bg', g)).border, g);
+  }
+  assert.equal(readCardColors('today', withVar('--font-family', '"Pretendard Variable", system-ui, sans-serif')).font, '"Pretendard Variable", system-ui, sans-serif');
+  // 조립된 font 속기도 검사 — setFont 가 px 크기 없는 글자를 못 만든다.
+  const { ctx } = fakeCanvas();
+  assert.throws(() => layoutV2ShareCard(ctx, { sentence: 'S' }, { label: 'L', cta: 'C', date: '' }, '12'), Error);
+  assert.throws(() => layoutV2ShareCard(ctx, { sentence: 'S' }, { label: 'L', cta: 'C', date: '' }, ''), Error);
+  t.diagnostic(`[K10] 망가뜨린 변수·값 ${bad.length}개 모두 던짐 · 통과 꼴 ${good.length}개`);
 });
 
 test('K8 날짜 — Intl 연월일 ko = 판 16c 날짜 글자 · 형식 밖 / 잘못된 태그 → 빈 글자', (t) => {
