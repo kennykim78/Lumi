@@ -8,8 +8,8 @@
  * 출력(얼린 객체) = `{ kind, labelKey, sentence, date }`
  *   - `kind`     — `'today' | 'couple'` (카드 종류 · 관계 면 friend/lover/work 아님)
  *   - `labelKey` — 머리 라벨 i18n 키. 오늘 = `v2steps.finalLabel`(8b ① 라벨과 같다).
- *                  궁합 = **`null`** — 새 글자 「오늘의 케미 한 문장」의 키는 copy 표(RC24-L · D3) 뒤에 선다
- *                  (`0340 §5` i18n 새 키 0 · 재임포트 전에 넣으면 카피 정본이 둘 된다).
+ *                  궁합 = `v2steps.coupleShareLabel` — 새 글자 「오늘의 케미 한 문장」(copy 표 RC24-L 재임포트 `d8ca686`
+ *                  뒤에 섰다 · `0352 §10 D4-1` · ko 글자 = copy 표 `data-new="1"` 행 · 잠금 `web/v2Share.test.js` D4-1).
  *   - `sentence` — 화면이 이미 보인 그 한 문장(채워진 글자).
  *   - `date`     — 그날 `YYYY-MM-DD`. 사람이 읽는 꼴(연월일)은 렌더(D4)가 로케일로 만든다 — 여기 글자 0(불변 #2).
  *
@@ -23,6 +23,7 @@
  */
 
 const TODAY_LABEL_KEY = 'v2steps.finalLabel';
+const COUPLE_LABEL_KEY = 'v2steps.coupleShareLabel';
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const PLACEHOLDER = /\{[^{}]*\}/;
 
@@ -65,5 +66,5 @@ export function buildV2TodayShare({ final, date }) {
 
 /** 궁합 카드(표면 #7) — `{story}` 한 문장 + 날짜. 상대에 대한 것은 아무것도 꺼내지 않는다. */
 export function buildV2CoupleShare({ story, date }) {
-  return assemble('couple', null, story, 'story', date);
+  return assemble('couple', COUPLE_LABEL_KEY, story, 'story', date);
 }

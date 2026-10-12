@@ -75,10 +75,28 @@ test('D0-2 ① 오늘 — 출력 = 손으로 적은 네 칸 그대로(라벨 키
   assert.ok(Object.isFrozen(out), '출력이 얼어 있지 않다 — 받은 쪽이 칸을 더할 수 있다');
 });
 
-test('D0-2 ② 궁합 — 출력 = 네 칸 그대로 · 라벨 키는 copy 표(D3) 전이라 null', () => {
+test('D0-2 ② 궁합 — 출력 = 네 칸 그대로 · 라벨 키 = v2steps.coupleShareLabel(copy 표 RC24-L · 0352 §10 D4-1)', () => {
   const out = buildV2CoupleShare({ story: STORY, date: DATE });
-  assert.deepEqual({ ...out }, { kind: 'couple', labelKey: null, sentence: STORY, date: DATE });
+  assert.deepEqual({ ...out }, { kind: 'couple', labelKey: 'v2steps.coupleShareLabel', sentence: STORY, date: DATE });
   assert.ok(Object.isFrozen(out));
+});
+
+/* ★D4-1 — 라벨 키가 **사전에 실재**하고 ko 글자가 copy 표(RC24-L-copy `data-new="1"` 행)와 같은가.
+ *   기대 글자는 사전에서 베끼지 않고 **재임포트된 copy 표**에서 읽는다(코드는 디자인을 만들지 않는다). */
+test('D4-1 궁합 라벨 키 — ko = copy 표 새 글자 · vi = [VI-TODO] 표지 · 두 사전 모두 실재', (t) => {
+  const copy = readFileSync(join(ROOT, '_comp-import/incoming/RC24-L-copy.dc.html'), 'utf8');
+  const rows = [...copy.matchAll(/<tr data-new="1">([\s\S]*?)<\/tr>/g)];
+  assert.equal(rows.length, 1, `copy 표 새 글자 행이 1 이 아니다(${rows.length})`);
+  const cells = [...rows[0][1].matchAll(/<td>([\s\S]*?)<\/td>/g)].map((m) => m[1]);
+  const want = cells[1];
+  const get = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
+  const ko = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
+  const vi = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8'));
+  const key = buildV2CoupleShare({ story: STORY, date: DATE }).labelKey;
+  t.diagnostic(`[D4-1] copy 표 새 글자 「${want}」 · ko 「${get(ko, key)}」 · vi 「${get(vi, key)}」`);
+  assert.equal(get(ko, key), want);
+  assert.equal(typeof get(vi, key), 'string');
+  assert.ok(get(vi, key).startsWith('[VI-TODO]'), 'vi 값에 [VI-TODO] 표지가 없다');
 });
 
 test('D0-2 ③ 오늘 — 가짜 결과를 통째로 펼쳐 넘겨도 직렬화에 담지 않을 것 0', (t) => {
