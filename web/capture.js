@@ -452,7 +452,7 @@ function drawMascot(ctx, tk, kind, cx, cy, size) {
  * @param {number} baselineY 텍스트 베이스라인 y
  * @param {number} size 폰트 px
  */
-function drawWordmark(ctx, tk, cx, baselineY, size) {
+export function drawWordmark(ctx, tk, cx, baselineY, size) {
   const prevAlign = ctx.textAlign;
   ctx.font = `600 ${size}px ${tk.fontFamily}`;
   ctx.textAlign = 'left';
