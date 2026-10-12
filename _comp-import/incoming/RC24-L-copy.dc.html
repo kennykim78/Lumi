@@ -1,0 +1,68 @@
+<!-- REQ:RC24-L brief:_workspace/design/RC24-L/brief.md author:lumi-designer · v2 · 공유 · copy 표(브리프 §4) -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;background:#E7E4DD;-webkit-font-smoothing:antialiased;font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  a{color:#5A6BC4;text-decoration:none;}
+  a:hover{color:#48579e;}
+  button{font-family:inherit;}
+  ::-webkit-scrollbar{height:6px;width:6px;}
+  ::-webkit-scrollbar-thumb{background:#D8D3C9;border-radius:99px;}
+  .bd{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:#FBFAF7;padding:3px 9px;border-radius:999px;}
+  .bam{background:#96835F;}
+  .bro{background:#A9647A;}
+  .bv1{background:#5A6BC4;}
+  .hd{display:flex;align-items:center;gap:10px;}
+  .ht{font-size:14px;color:#6E6A63;font-weight:500;}
+  .row{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;}
+  .col{display:flex;flex-direction:column;gap:9px;}
+  .cl{font-size:12px;font-weight:700;color:#8C877F;}
+  .nts{width:100%;max-width:980px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#A6A199;line-height:1.6;}
+  .cut{font-size:11px;color:#C4BFB6;text-align:center;padding:14px 0 12px;}
+  .clr{height:48px;flex:none;position:relative;margin:0 24px;border-left:1px dashed #C4BFB6;}
+  .clr span{position:absolute;left:6px;top:15px;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#A6A199;}
+  .ti{width:22px;height:22px;border-radius:50%;background:#E4DFD6;}
+  .cw{width:324px;height:576px;flex:none;overflow:hidden;border:1px solid #DED9D0;border-radius:12px;}
+  .tb{border-collapse:collapse;width:980px;font-size:13px;color:#2B2A28;background:#FFFFFF;border:1px solid #ECE8E1;}
+  .tb th,.tb td{border:1px solid #ECE8E1;padding:10px 12px;text-align:left;vertical-align:top;line-height:1.6;}
+  .tb th{background:#F6F4EF;font-size:12px;color:#6E6A63;font-weight:700;}
+</style>
+</helmet>
+
+<section id="turn-16-copy" style="padding:56px 64px 40px;min-width:max-content;">
+  <div style="margin-bottom:36px;max-width:980px;">
+    <div style="font-size:13px;font-weight:700;color:#C9843F;letter-spacing:0.04em;margin-bottom:10px;">RC24-L · copy</div>
+    <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0 0 12px;color:#2B2A28;"><a href="#16a">16a</a> · <a href="#16b">16b</a> · <a href="#16c">16c</a> · <a href="#16d">16d</a> · <a href="#16e">16e</a></h2>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:48px;">
+    <div id="RC24-L-copy" data-screen-label="RC24-L copy" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd bam">copy</span><span class="ht">RC24-L 글자 — 브리프 §4 표 그대로 + 줄바꿈 · 줄 수 상한 · vi</span></div>
+      <table class="tb" data-role="copy"><thead><tr><th>자리</th><th>글자(ko)</th><th>키</th><th>vi</th><th>줄바꿈 · 줄 수 상한</th><th>대안(디자이너)</th></tr></thead><tbody>
+        <tr data-new="0"><td>끝 버튼(두 면 같음)</td><td>공유하기</td><td>common.share (기존)</td><td>[VI-TODO]</td><td>한 줄</td><td>—</td></tr>
+        <tr data-new="0"><td>오늘 카드 머리 라벨</td><td>오늘 한 문장</td><td>v2steps.finalLabel (기존 · 8b ① 라벨과 같다)</td><td>[VI-TODO]</td><td>한 줄</td><td>—</td></tr>
+        <tr data-new="1"><td>궁합 카드 머리 라벨</td><td>오늘의 케미 한 문장</td><td>★새 글자 1 — 키 이름은 작업 트랙(D4)</td><td>[VI-TODO]</td><td>한 줄</td><td>— (감독 글자 그대로 · 대안 없음)</td></tr>
+        <tr data-new="0"><td>카드 아래 줄</td><td>나도 보기 →</td><td>share.sheet.cardCtaAction (기존)</td><td>[VI-TODO]</td><td>한 줄</td><td>—</td></tr>
+        <tr data-new="0"><td>이미지 저장으로 떨어질 때 토스트</td><td>저장했어요</td><td>feedback.saved (기존)</td><td>[VI-TODO]</td><td>한 줄 고정(넘치면 말줄임 · 기존 토스트)</td><td>—</td></tr>
+        <tr data-new="0"><td>공유를 마쳤을 때 토스트</td><td>공유했어요</td><td>feedback.shared (기존)</td><td>[VI-TODO]</td><td>한 줄 고정(넘치면 말줄임 · 기존 토스트)</td><td>—</td></tr>
+        <tr data-new="0"><td>카드 문장 {final} · {story}</td><td>(팩 문장 그대로)</td><td>step.final.* · step.*understand-story.*</td><td>[VI-TODO]</td><td>52px · 줄 높이 1.7 · keep-all · 줄 수 상한 4 줄 · 줄바꿈 위치는 판이 정하지 않음</td><td>—</td></tr>
+      </tbody></table>
+      <div class="nts"><div data-role="note">새 글자 = 「오늘의 케미 한 문장」 하나(그 밖 다섯 = 기존 키 · 새 글자 0).</div><div data-role="note">카드 문장 줄 수 상한과 글자 크기는 판 16c · 16d 의 값과 같다.</div></div>
+    </div>
+  </div>
+</section>
+</x-dc>
+</body>
+</html>

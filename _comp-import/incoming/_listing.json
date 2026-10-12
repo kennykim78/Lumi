@@ -91,6 +91,20 @@
       "etag": "1791333898658752",
       "sha256": "e65b75eb82b1d2896b313f48af6343dd66c11bba4bff63430dae5bb28e98b746",
       "fetchedVia": "local-copy (0336 §9-4 R0) — 바이트 = _workspace/design/RC23-K/out/RC23-K-values.dc.html(디자이너 로컬 사본 · director 셸 sha256 일치 · 작업 트랙 재확인 동일) · 크기·etag = MCP list_files(incoming) 실측(기대값과 일치 · 다른 incoming 12 파일 etag·크기 무변경) · MCP read_file 전문 열람(인라인 결과라 sha256 바이트 대조는 못 함)"
+    },
+    {
+      "path": "incoming/RC24-L-share.dc.html",
+      "size": 38788,
+      "etag": "1791770708715847",
+      "sha256": "bc51ff51fb795177bf2b0b720f96be674c60001942fabc68ebd36698d3a18360",
+      "fetchedVia": "local-copy (0352 §10-4 D3) — 바이트 = _workspace/design/RC24-L/out/RC24-L-share.dc.html(디자이너 로컬 사본 · 디자이너 verify-remote diffs 0 · director 기대 sha256 접두 bc51ff51 일치) · 크기·etag = MCP list_files(incoming) 실측(director 기대값과 일치 · 다른 incoming 13 파일 etag·크기 무변경) · MCP read_file 전문 열람(인라인 결과라 sha256 바이트 대조는 못 함)"
+    },
+    {
+      "path": "incoming/RC24-L-copy.dc.html",
+      "size": 5351,
+      "etag": "1791769850742867",
+      "sha256": "626ea7402c7a5fb3b959a1eccacad258e8b0c8cacff891219b9804991d787a82",
+      "fetchedVia": "local-copy (0352 §10-4 D3) — 바이트 = _workspace/design/RC24-L/out/RC24-L-copy.dc.html(디자이너 로컬 사본 · director 기대 sha256 접두 626ea740 일치) · 크기·etag = MCP list_files(incoming) 실측 일치 · MCP read_file 전문 열람(인라인 결과라 sha256 바이트 대조는 못 함)"
     }
   ]
 }

@@ -138,6 +138,14 @@ export const INCOMING_KNOWN = Object.freeze([
    *   절대수 = director `0336 §9-1`(sha256 `e65b75eb…b746` · 25,729B · etag `1791333898658752`). */
   Object.freeze({ file: 'RC23-K-values.dc.html', req: 'RC23-K', role: 'boards', canon: 'live-Lumi-v2.dc.html',
     boards: Object.freeze(['15a', '15b', '15c', '15d', '15e', '15f']) }),
+  /* ★RC24-L(2026-10-12 · director r1 수락 · 반려 0 · `0352 §10` · 반입 `§10-4` D3) — **v2 공유**(판 파일 + copy 파일).
+   *   16a = 8b 끝 버튼 · 16b = 13d ⓒ 끝 버튼 · 16c = 오늘 카드 9:16 · 16d = 궁합 카드 9:16 · 16e = 시트 없음 저장+토스트 ·
+   *   16f = 담는 것/담지 않는 것 표. copy 파일 = 글자 표(새 글자 1 · `data-artboard` 교정 행 없음 ⇒ copyRows 0).
+   *   절대수 = director `0352 §10`(share 38,788B · sha256 `bc51ff51…` · etag `1791770708715847` / copy 5,351B · sha256 `626ea740…` · etag `1791769850742867`). */
+  Object.freeze({ file: 'RC24-L-share.dc.html', req: 'RC24-L', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['16a', '16b', '16c', '16d', '16e', '16f']) }),
+  Object.freeze({ file: 'RC24-L-copy.dc.html', req: 'RC24-L', role: 'copy', canon: 'live-Lumi-v2.dc.html',
+    copyRows: 0, rowTargets: Object.freeze({}) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);

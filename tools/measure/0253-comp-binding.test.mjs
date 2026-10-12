@@ -119,9 +119,10 @@ test('CB4 ★09장 슬롯만 센다 — 걸음 슬롯 = 09장 §2 제목의 수 
    *   「안 보는 판이 늘었다」를 사람이 보고 고친다(조용히 넓어지는 좁힘을 막는다).
    *   ★2026-10-01(`0332 §10-2 D1`) — RC21-I 여섯 판(13a~13f) 도착으로 16 → 22.
    *   ★2026-10-02(`0334 §10-3` 1 · RC22-J) — 다섯 판(14a~14e) 도착으로 22 → 27.
-   *   ★2026-10-07(`0336 §9-4` R0 · RC23-K) — 여섯 판(15a~15f) 도착으로 27 → 33. */
+   *   ★2026-10-07(`0336 §9-4` R0 · RC23-K) — 여섯 판(15a~15f) 도착으로 27 → 33.
+   *   ★2026-10-12(`0352 §10-4` D3 · RC24-L) — 여섯 판(16a~16f) 도착으로 33 → 39. */
   assert.equal(M.routeAxis.line, `라우트 축 = 정본 파일 판 ${M.boards.length} · incoming 판 ${nBoards} 안 봄`);
-  assert.equal(M.routeAxis.incomingUnseen, 33, '★라우트 축이 안 보는 incoming 판이 33 이 아니다 — 새 incoming 이 왔거나 좁힘 문장이 틀렸다');
+  assert.equal(M.routeAxis.incomingUnseen, 39, '★라우트 축이 안 보는 incoming 판이 39 가 아니다 — 새 incoming 이 왔거나 좁힘 문장이 틀렸다');
   t.diagnostic(M.seatLine);
   t.diagnostic(M.routeAxis.line);
 });

@@ -2113,6 +2113,14 @@ export const INCOMING_STATUS = Object.freeze({
   'RC23-K:15d': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '이해 걸음 ⓑ 머묾 1200ms(reduced-motion 도 1200) — `REVEAL_DWELL_MS = 1200` 출처 주석 `RC23-K 15d` ↔ 잠금 `web/v2CoupleReveal.test.js` V8(정적 상수·분기 0 + 실렌더 두 motion: 눌린 턴 setTimeout 지연=1200 · 그 콜백 진입 시 아직 busy(차례에 done 없음) → 콜백 뒤 done · 벽시계·가상시계 미사용 · 1200ms 실경과 시간은 재지 않음) · R5(`§9-4`)' },
   'RC23-K:15e': { status: '미구현', impl: '', note: '생일 피커 일 격자 §7.5 A1 예외 — 열 폭 = 안 폭 ÷ 7 · 가로 사이 0 · 행 높이 48 · 세로 사이 6 · R3(`§9-4`) · design.md §7.5 한 줄은 R2' },
   'RC23-K:15f': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '7e ③ 캡션 두 줄 — `v2steps.faceNote` → faceNote1·faceNote2(「달라져요.」 뒤 `<br>` · 사이 공백 0 · 글자 변경 0) ↔ 잠금 `web/v2CoupleFacePicker.test.js` F2(예외 0)·F2y·F6 · R6(`§9-4`)' },
+  /* ★RC24-L(2026-10-12 · `0352 §10-4` D3) — v2 공유 판 여섯(16a~16f) 도착 = **전부 미구현**(D4-1~D4-5 이행 대기 · 플래그 `features.v2Share=false` 착지 예정).
+   *   16f 는 표(담는 것/담지 않는 것)지만 코드 프라이버시 잠금 시험의 기준이라 E버킷으로 센다. 판 33 → 39 · 미구현 2 → 8. */
+  'RC24-L:16a': { status: '미구현', impl: '', note: '8b 이어 — 오늘 걸음 ④ 끝 「공유하기」 테두리 버튼 하나(작은 카드 셋 줄 다음 · 사이 16 · 버튼 아래 48 → 탭바) · D4-3' },
+  'RC24-L:16b': { status: '미구현', impl: '', note: '13d ⓒ 이어 — 궁합 걸음 ④ ⓒ 「나의 오늘」 배지 줄 다음 「공유하기」(궁합 결 색) · ⓐⓑ 에는 없음 · D4-3' },
+  'RC24-L:16c': { status: '미구현', impl: '', note: '오늘 카드 9:16(1080x1920) — 「오늘 한 문장」 + {final} + 날짜 + 워드마크 + 「나도 보기 →」 · 점수 0 · D4-2' },
+  'RC24-L:16d': { status: '미구현', impl: '', note: '궁합 카드 9:16 — 「오늘의 케미 한 문장」(새 글자 1) + {story} + 날짜 + 워드마크 · 상대 정보 0 · D4-1·D4-2' },
+  'RC24-L:16e': { status: '미구현', impl: '', note: '공유 시트 없음 → 이미지 저장 + 「저장했어요」 / 시트 마침 → 「공유했어요」 토스트 (9a 공용 크롬 무변경 · 겹침 수용 `0352 §10-3` ①) · D4-3' },
+  'RC24-L:16f': { status: '미구현', impl: '', note: '담는 것 · 담지 않는 것 표(K-014 넓힌 읽기 · 프라이버시 잠금 시험의 기준) · D4-3 ⓑ' },
 });
 
 /**
