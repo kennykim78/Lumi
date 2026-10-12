@@ -39,8 +39,7 @@ test('P4 둘 다 초록이면 한 줄 · exit 0 · 두 시험 모두 실제로 �
   const r = runReportCheck({ run: (t) => { called.push(t.key); return { text: OK(t.key === 'bridge' ? 29 : 4), status: 0 }; } });
   assert.deepEqual(called, ['bridge', 'guard']);
   assert.equal(r.exit, 0);
-  assert.equal(r.lines[0], 'report-check bridge 29/29 guard 4/4 exit 0');
-  assert.equal(r.lines.length, 1);
+  assert.deepEqual(r.lines, ['report-check bridge 29/29 guard 4/4 exit 0']);
 });
 
 test('P5 하나라도 빨강이면 exit 1 + 다음 줄에 실패 이름 (한쪽만 빨강이어도)', () => {
