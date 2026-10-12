@@ -13,7 +13,7 @@ Kenny자리:    S3 한 줄(아직 대기 — settings.json 에 `PowerShell` 매�
 읽은지시서:   .Lumi_doc/supervisor/0352-order-design-session-first-work-track-stops-until-n0.md · 32,966 B · sha256 19836289287afb08236f559fb48b54c092e55a83dd0dd48a9d4433edaf4452b7
               ↳ 두 blob id: 도착 7752027 판 blob 7c648c111addf459a53cace19328b6a6a5ef511b · 18,015 B · sha256 0ce0d54c827ad0551eea30776d62ccaf84c10495802795048a690b5d79f99bb7 · 읽은시각 채운 1d60945 판 blob b35c8d96dc6f22ef520c2ea4e4ab1ca1f833f1c9 · 18,034 B · sha256 2ea251eaf4558761cd9cec5e56529925288067077b0d071c2a50a86c8aa162e6. ★내가 실제로 읽은 판은 이 둘이 아니라 **§10 이 붙은 b7419d8 판** blob 9896f02dafacdcfa79d6b092f979554be4dbfee1 · 32,966 B(위 sha256 · 디스크 판과 같다 · 작업 트리 diff 0). 앞의 둘은 머리 규약대로 적고, 읽은 판은 따로 적는다.
 읽은스냅샷:   _comp-import/live-Lumi-v2.dc.html · 695,034 B · sha256 e96c83cb7663ebf6fb9d9cc72e23f9cf088bac9204deff500feaa20335ac4413(쓰기 직전 디스크 재측 · 0351 때와 바이트 동일) · 보조: _comp-import/live-Yeona-Redesign.dc.html(v1) 456,850 B · sha256 14768c534b2266dd576baf97f96c23ad95c238349a3662e373501c1f840788a5(N1 이 10:39 에 다시 쓴 판 · 메인 메모의 byte match 456,850 과 크기 일치) · 이 실행에서 내가 디자인 MCP 를 부른 것 0.
-커밋직후:     (보고 커밋 직후 단독 둘 — `bridge-round` · `0228-guard` — 을 돌려 헤더만 고치는 수정 커밋에서 이 칸을 채운다)
+커밋직후:     보고 커밋 ad01c3e(2026-10-12T18:06:20+09:00) 직후 단독 둘 — `node --test tools/bridge-round.test.mjs` **29/29 · exit 0** · `node --test tools/measure/0228-guard.test.mjs` **4/4 · exit 0**(원자료 `_workspace/0352/bridge-after-0353.txt` · `guard-after-0353.txt`). 이 칸을 채운 수정 커밋 뒤 판은 `_workspace/0352/bridge-after-0353-fix.txt` · `guard-after-0353-fix.txt`.
 ---
 
 # 보고 0353 — 0352: N0 통과 · R1′ · N1 · D3 · D4 닫힘(D4 계측 0 · 플래그 꺼짐) · G 미달 9(단독 재실행 초록)
