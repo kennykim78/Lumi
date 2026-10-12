@@ -7,7 +7,7 @@
  *
  * 본문은 대부분 t() placeholder + // B3/B4 — 실제 엔진 배선은 후속 트랙.
  */
-import { initI18n, t, getLanguage, getCountry, setLanguage } from './i18nClient.js';
+import { initI18n, t, getLanguage, getCountry, setLanguage, LOCALE_TAG } from './i18nClient.js';
 import {
   isAgeConfirmed,
   confirmAge,
@@ -862,8 +862,8 @@ function weekdayLabel() {
 
 /* ── 로케일 안전 날짜 포맷(컴프 1d eyebrow "6월 30일 수요일") ─────────────
  * 날짜 문자열은 **Intl 로케일 데이터**로 생성(하드코딩 0 · 불변 #2). 언어(콘텐츠 로케일)→BCP47 태그.
- * 국가(country)는 달력/규제 축이라 여기선 언어만 사용(분리 원칙). Intl 미지원/실패 → 요일 라벨 폴백. */
-const LOCALE_TAG = { ko: 'ko-KR', vi: 'vi-VN' };
+ * 국가(country)는 달력/규제 축이라 여기선 언어만 사용(분리 원칙). Intl 미지원/실패 → 요일 라벨 폴백.
+ * LOCALE_TAG 표는 i18nClient.js 로 옮겼다(v2 공유 카드 날짜와 같은 표 · 0352 §10 D4-3 · 값 무변경). */
 /**
  * ★0324 "9월 30일"(ko) / "30 tháng 9"(vi) — 저장된 `YYYY-MM-DD` 의 월·일(요일 없이 · `fullDateLabel` 꼴).
  * 리포트 재열람 아이브로 `{date}` 용. 빈값/형식 밖 → ''(크래시 0).

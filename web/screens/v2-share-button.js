@@ -1,0 +1,84 @@
+// v2 공유 버튼 — 판 RC24-L 16a(오늘 ④ 끝) · 16b(궁합 ⓒ 끝) · 16e(시트 없음 → 저장 + 토스트) · 판정 0352 §10-5 D4-3.
+//
+// ★플래그 features.v2Share 가 true 일 때만 선다(false = DOM 0 · locale/kr · locale/vn = false · web/flags.js 기본 false).
+//   켜는 것은 push 와 함께 K-gate(K4 · K-016) — 이 회차는 문 닫힌 채 착지한다.
+// ★누르면: buildV2*Share(화면이 이미 보인 그 한 문장 + 그 면이 그린 plan 의 날짜) → renderV2ShareCard → shareOrDownload.
+//   결과 shared = 토스트 feedback.shared · downloaded = 토스트 feedback.saved · cancelled = 토스트 0.
+//   ⛔shareTitle · shareText 를 넘기지 않는다(시트에 글자 · 링크가 같이 나가는 길 0 · 이미지 하나).
+//   ⛔api/share.php 0 · 서버 쓰기 0 · 저장 0 · 계측 0(K-016 전 · web/analytics.js import 0 · v1 today_share · trackCardShareTap 재사용 0).
+// ★일하는 동안 disabled + aria-busy(두 번 눌러 이미지 둘 · 시트 둘 0). 실패(던짐)는 화면에 아무 글자도 안 띄운다 — 버튼만 살린다.
+// ★받는 손 = 문장 하나 + 날짜 하나뿐이다. 사람 · 트레이스 · 결과 객체를 받을 자리가 없다(프라이버시 · 16f 표).
+//
+// ⚠️이 파일 주석에 backtick 을 안 쓴다 — qa-gate 의 screen literal 검사가 backtick 을 문자열 구분자로 읽는다.
+// ⚠️던지는 글자에 한글을 안 쓴다(screen literal 검사).
+
+import { t, getLanguage, LOCALE_TAG } from '../i18nClient.js';
+import { flag } from '../flags.js';
+import { buildV2TodayShare, buildV2CoupleShare } from '../v2Share.js';
+import { renderV2ShareCard, shareDateLabel } from '../v2ShareCard.js';
+import { shareOrDownload } from '../share.js';
+import { toast } from '../ui/feedback/toast.js';
+
+/** 플래그 이름 하나 — 읽는 쪽(시험)이 이 상수를 수입한다. */
+export const V2_SHARE_FLAG = 'v2Share';
+
+/** 내려받기 파일 이름(사람이 읽는 글자 아님 · 기존 공유 경로와 같은 꼴). */
+const FILE_NAME = Object.freeze({ today: 'yeona-today.png', couple: 'yeona-couple.png' });
+
+const DEFAULT_DEPS = Object.freeze({
+  buildToday: buildV2TodayShare,
+  buildCouple: buildV2CoupleShare,
+  render: renderV2ShareCard,
+  share: shareOrDownload,
+  toast,
+  canvas: () => document.createElement('canvas'),
+});
+let deps = DEFAULT_DEPS;
+
+/** 시험 전용 — 손 바꿔 끼우기(스파이). 인자 없이 부르면 원래대로. */
+export function _setV2ShareDepsForTest(over) {
+  deps = over ? Object.freeze({ ...DEFAULT_DEPS, ...over }) : DEFAULT_DEPS;
+}
+
+/**
+ * 버튼 하나를 만든다 — 플래그가 꺼져 있으면 null(DOM 0).
+ * @param {'today'|'couple'} kind
+ * @param {string} sentence 화면이 이미 보인 한 문장(오늘 {final} · 궁합 {story})
+ * @param {string} date 그 면이 그린 plan 의 날짜 YYYY-MM-DD(탭 시각 아님)
+ * @returns {HTMLButtonElement|null}
+ */
+export function v2ShareButton(kind, sentence, date) {
+  if (kind !== 'today' && kind !== 'couple') throw new Error(`v2ShareButton: unknown kind ${kind}`);
+  if (!flag(V2_SHARE_FLAG)) return null;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = kind === 'couple' ? 'v2-share-btn v2-share-btn--couple' : 'v2-share-btn';
+  btn.setAttribute('data-role', 'share');
+  btn.setAttribute('data-subject', 'meta');
+  btn.textContent = t('common.share');
+  btn.addEventListener('click', async () => {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true');
+    try {
+      const built = kind === 'today' ? deps.buildToday({ final: sentence, date }) : deps.buildCouple({ story: sentence, date });
+      const lang = getLanguage();
+      const labels = {
+        label: t(built.labelKey),
+        cta: t('share.sheet.cardCtaAction'),
+        date: shareDateLabel(built.date, LOCALE_TAG[lang] || lang),
+      };
+      const canvas = deps.canvas();
+      deps.render(canvas, built, labels);
+      const result = await deps.share(canvas, { fileName: FILE_NAME[kind] });
+      if (result === 'shared') deps.toast(t('feedback.shared'));
+      else if (result === 'downloaded') deps.toast(t('feedback.saved'));
+    } catch {
+      /* 화면에 던진 글자를 띄우지 않는다(OPEN-1 (113) ⓑ · 불변 #2) — 버튼만 다시 살린다. */
+    } finally {
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+    }
+  });
+  return btn;
+}

@@ -171,7 +171,11 @@ function walkFiles(dir, acc = []) {
   return acc;
 }
 
-test('D0-2 ⑦ import 0 — web/ · public/ 어느 파일도 v2Share 를 부르지 않는다(D4 전)', (t) => {
+/* ★D4-3(0352 §10-5) — 부르는 파일은 **버튼 모듈 하나뿐**이다. 화면 둘(오늘 · 궁합)은 버튼 모듈만 부르고 조립 함수를 직접 안 부른다
+ *   (넘기는 인자가 한 자리에서만 정해진다 — 프라이버시 잠금 `web/v2ShareButton.test.js` 가 그 자리를 문다). */
+const ALLOWED_IMPORTERS = ['web/screens/v2-share-button.js'];
+
+test('D0-2 ⑦ import — web/ · public/ 에서 v2Share 를 부르는 파일 = 버튼 모듈 하나뿐(D4-3)', (t) => {
   const SELF = new Set(['web/v2Share.js', 'web/v2Share.test.js']);
   const files = ['web', 'public'].flatMap((d) => walkFiles(join(ROOT, d)));
   const rel = (p) => relative(ROOT, p).split(sep).join('/');
@@ -188,7 +192,7 @@ test('D0-2 ⑦ import 0 — web/ · public/ 어느 파일도 v2Share 를 부르�
   t.diagnostic(`[D0-2 ⑦] 본 파일 ${files.length - skipped.length}개 · 뺀 것 ${skipped.length}개(${skipped.join(' · ')}) · import 한 파일 ${hits.length}개${hits.length ? ': ' + hits.join(' · ') : ''}`);
   assert.equal(skipped.length, 2, '모듈이나 이 시험 파일이 없다 — 뺄 목록이 어긋났다');
   assert.ok(files.length - skipped.length > 100, '본 파일이 너무 적다 — 걷기가 틀렸다');
-  assert.deepEqual(hits, []);
+  assert.deepEqual(hits, ALLOWED_IMPORTERS);
 });
 
 test('D0-2 ⑦-b import 잣대 자기 시험 — 네 꼴은 잡고 말하는 줄은 안 잡는다', () => {

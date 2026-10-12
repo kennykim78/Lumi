@@ -54,6 +54,7 @@ import {
   COUPLE_STEPS, COUPLE_FACES, Q_COUPLE, Q_FIRST_BY_FACE, ATTRACT, TENSION_BY_BAND, FLOW_COUPLE_BY_BAND,
   UNDERSTAND_BY_BAND, STORY_BY_BAND, COUPLE_INTERP, SCORE_BY_BAND,
 } from '../v2CoupleKeys.js';
+import { v2ShareButton } from './v2-share-button.js';
 
 /** 이 화면이 쓰는 팩 이름 하나(카드 이름만 `tarot` 팩에서 온다). */
 export const PACK = 'step';
@@ -425,6 +426,7 @@ export function renderV2CoupleSteps(person, when) {
            잠금 web/v2CoupleReveal.test.js V4. */
         const savedTool = readAction('couple', when, pairId, stampOf(person)).tool;
         const scene = {
+          date: when,                                    // ★공유 카드 날짜 = 이 면이 그린 날(탭 시각 아님 · 0352 §10-5 D4-3)
           rolled: !!(savedTool && savedTool.rolled === true),
           revealed: !!(savedTool && savedTool.revealed === true),
           save: (patch) => {
@@ -780,6 +782,8 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
   onStep(1, rows.length);
   /** 걸음 → 그 걸음 **뒤에 붙는 줄**(카드 밖) — 걸음이 열릴 때 같이 연다. */
   const tails = new Map();
+  /** 걸음 → ⓒ 끝 공유 버튼(판 RC24-L 16b · 0352 §10-5 D4-3) — 배지 줄과 **같이** 숨고 같이 열린다 · ⓐⓑ 엔 DOM 0. */
+  const shares = new Map();
   const nodes = rows.map((r) => {
     const s = document.createElement('div');
     s.className = `v2-step v2-step--${r.n}`;
@@ -915,6 +919,17 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
         touch.disabled = false;
         s.setAttribute(REVEAL_ATTR, 'done');
         if (tails.has(s)) tails.get(s).hidden = tailHidden(s);
+        /* ★★공유 버튼 — ⓒ 에서만 짓는다(「나의 오늘」 배지 줄 **다음 형제** · 판 16b) · 플래그 꺼지면 DOM 0.
+           넘기는 것 = 이 칸이 이미 보인 {story} 한 문장 + 이 면이 그린 날 — 상대 · 면 · {understand} · 풀이 · 배지는 안 넘긴다. */
+        if (!shares.has(s) && r.story) {
+          const btn = v2ShareButton('couple', r.story, scene.date);
+          if (btn) {
+            const after = tails.get(s) || s;
+            host.insertBefore(btn, after.nextSibling);
+            btn.hidden = tailHidden(s);
+            shares.set(s, btn);
+          }
+        }
       };
       touch.addEventListener('click', () => {
         if (s.getAttribute(REVEAL_ATTR) !== 'idle') return;   // ⛔ⓑ·ⓒ 에서 두 번 안 탄다
@@ -955,8 +970,10 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
     next.addEventListener('click', () => {
       s.hidden = true;
       if (tails.has(s)) tails.get(s).hidden = true;
+      if (shares.has(s)) shares.get(s).hidden = true;
       nodes[i + 1].hidden = false;
       if (tails.has(nodes[i + 1])) tails.get(nodes[i + 1]).hidden = tailHidden(nodes[i + 1]);
+      if (shares.has(nodes[i + 1])) shares.get(nodes[i + 1]).hidden = tailHidden(nodes[i + 1]);
       next.hidden = true;
       onStep(i + 2, nodes.length);
     });

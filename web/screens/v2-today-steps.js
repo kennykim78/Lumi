@@ -49,6 +49,7 @@ import {
   INTERP_STEP1_BY_STRENGTH, PRECISION_BIRTHTIME,
 } from '../v2StepKeys.js';
 import { pillarName, PACK as GANJI_PACK } from '../v2Ganji.js';
+import { v2ShareButton } from './v2-share-button.js';
 
 /** 이 화면이 쓰는 팩 이름 하나. */
 export const PACK = 'step';
@@ -715,6 +716,10 @@ export function renderV2TodaySteps(person, when) {
         mini.appendChild(m);
       }
       s4.appendChild(mini);
+      /* ★★공유 버튼(판 RC24-L 16a · 0352 §10-5 D4-3) — 작은 카드 셋 줄 **다음 형제**(같은 사이) · 플래그 꺼지면 DOM 0.
+         넘기는 것 = 화면에 이미 보인 그 한 문장 + 그 면이 그린 plan 의 날짜(when · 탭 시각 아님). */
+      const shareBtn = v2ShareButton('today', f.final, when);
+      if (shareBtn) s4.appendChild(shareBtn);
       draw.hidden = true;
       /* ★뽑은 뒤 걸음 2 요약 줄은 내려간다(5a ② 에 없다) — 머리 알약은 「타로」 하나만 남는다.
          ⚠️최소 DOM 판(`0278-walk`)의 대역에는 removeChild 가 없다 — 그 판은 숨김으로 같은 뜻을 든다. */

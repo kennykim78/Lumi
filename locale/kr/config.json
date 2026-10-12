@@ -12,6 +12,7 @@
     "spicyDefault": false,
     "lunarCalendar": false,
     "installPrompt": true,
-    "discoveryWhyEnabled": false
+    "discoveryWhyEnabled": false,
+    "v2Share": false
   }
 }

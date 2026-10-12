@@ -15,6 +15,13 @@ const FALLBACK_LOCALE = 'ko';
 const LOCALE_COUNTRY = { ko: 'KR', vi: 'VN' };
 
 /**
+ * 언어(콘텐츠 로케일) → BCP47 태그 — Intl 날짜 글자용(하드코딩 0 · 불변 #2).
+ * 국가(country)는 달력/규제 축이라 여기선 언어만(분리 원칙). 앞 판은 web/app.js 안 상수였다 —
+ * v2 공유 카드 날짜(0352 §10-3 ②)가 같은 표를 써야 해서 이 모듈로 옮겼다(값 무변경).
+ */
+export const LOCALE_TAG = Object.freeze({ ko: 'ko-KR', vi: 'vi-VN' });
+
+/**
  * 사용자가 설정에서 고른 언어를 저장하는 localStorage 키(T3 언어 전환).
  * 저장돼 있으면 navigator.language 자동감지보다 우선(사용자 명시 선택 존중).
  */
