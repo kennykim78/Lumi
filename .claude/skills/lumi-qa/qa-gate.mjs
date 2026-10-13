@@ -172,7 +172,7 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
     const tv = testsVerdict({ ok: r.ok, timedOut: r.timedOut, out: r.out, durationMs: r.durationMs, timeoutMs });
     const { counted, skip } = tv;
     /* ★0356 T3 — 실패면 이름 전부(tail 15 줄은 0355 에서 fail 8 중 7 의 이름을 잃었다) + 원문 전체를 파일로.
-     *   fail n ≠ 찍은 이름 수면 그 단계를 FAIL(INVALID)로 — 집계와 이름을 따로 뽑아 대조한다. 실패 0 판은 출력 불변. */
+     *   fail n + cancelled m ≠ 찍은 이름 수면 상세에 ★INVALID 줄을 붙인다(판정은 이미 FAIL · 집계와 이름을 따로 뽑아 대조). 실패 0 판은 출력 불변. */
     let testsLog = "";
     if (!r.ok) {
       // 겹침·TIMEOUT 판(tv.ran === false)은 시험이 안 돌았다 — 직전 진짜 실패 원문을 덮지 않는다.
