@@ -13,7 +13,7 @@ Kenny자리:    없음(K-016 ① · K-018 ① 은 6312a23 에 기록 · push 는
 읽은지시서:   .Lumi_doc/supervisor/0354-order-g-again-under-load-then-turn-share-on-and-push.md · 19,267 B · sha256 1e9365c0ac934d0e63ea04b7bf9db92b8d0611a3c8b02fd5d2009e53373002ad
               ↳ 두 blob id: 도착 21085db 판 blob eb686486d92e69f545c024eb2f9f3456de4452a5 · 19,248 B · sha256 871573f97d0a0919c901d35c8a90eeb72b8aa4a810f174f2e6022b4bcd255e63 · 읽은시각 채운 842c243 판 blob 96af49ff11dce6fe672c22cec68ecce428860d96 · 19,267 B · sha256 1e9365c0ac934d0e63ea04b7bf9db92b8d0611a3c8b02fd5d2009e53373002ad(= 위 디스크 값 · 내가 읽은 판)
 읽은스냅샷:   _comp-import/live-Lumi-v2.dc.html · 695,034 B · sha256 e96c83cb7663ebf6fb9d9cc72e23f9cf088bac9204deff500feaa20335ac4413(0353 과 바이트 동일) · 보조 v1 _comp-import/live-Yeona-Redesign.dc.html 456,850 B · sha256 14768c534b2266dd576baf97f96c23ad95c238349a3662e373501c1f840788a5
-커밋직후:     (보고 커밋 직후 단독 둘 — `bridge-round` · `0228-guard` — 을 돌려 헤더만 고치는 수정 커밋에서 이 칸을 채운다)
+커밋직후:     보고 커밋 9750357(2026-10-13T16:01:25+09:00) 직후 단독 둘 — `node --test tools/bridge-round.test.mjs` **29/29 · exit 0** · `node --test tools/measure/0228-guard.test.mjs` **4/4 · exit 0**(원자료 `_workspace/0354/bridge-after-0355.txt` · `guard-after-0355.txt`). 커밋 전 `npm run report-check` exit 0(`_workspace/0354/report-check-before-0355.txt`).
 ---
 
 # 보고 0355 — 0354: W1 · F · T1 닫힘 · 공유 결함 넷 고침(F5 · 대기실 키 원문 · 포커스 · 연타) · G′ 미달(S8 재발 · qa-gate 8) · push 0
