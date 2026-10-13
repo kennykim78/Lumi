@@ -1,7 +1,7 @@
 // v2 공유 버튼 — 판 RC24-L 16a(오늘 ④ 끝) · 16b(궁합 ⓒ 끝) · 16e(시트 없음 → 저장 + 토스트) · 판정 0352 §10-5 D4-3.
 //
-// ★플래그 features.v2Share 가 true 일 때만 선다(false = DOM 0 · locale/kr · locale/vn = false · web/flags.js 기본 false).
-//   켜는 것은 push 와 함께 K-gate(K4 · K-016) — 이 회차는 문 닫힌 채 착지한다.
+// ★플래그 features.v2Share 가 true 일 때만 선다(false = DOM 0 · locale/kr = true(0354 F · K-018 ①) · locale/vn = false · web/flags.js 기본 false).
+//   0352 회차는 문 닫힌 채 착지했고, 0354 F 가 KR 만 켰다(VN 은 vi `_v2` 팩이 없어 꺼둠).
 // ★누르면: buildV2*Share(화면이 이미 보인 그 한 문장 + 그 면이 그린 plan 의 날짜) → renderV2ShareCard → shareOrDownload.
 //   결과 shared = 토스트 feedback.shared · downloaded = 토스트 feedback.saved · cancelled = 토스트 0.
 //   ⛔shareTitle · shareText 를 넘기지 않는다(시트에 글자 · 링크가 같이 나가는 길 0 · 이미지 하나).

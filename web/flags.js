@@ -53,7 +53,7 @@ const DEFAULT_FLAGS = Object.freeze({
    *   ⛔문자열은 안 지운다(발주) — **가리는 조건을 붙이는 것**이지 없애는 게 아니다. */
   debugVersionStamp: false,
   /* ★2026-10-12(판정 `0352 §10-5 D4-3`) — v2 공유 버튼(오늘 ④ 끝 · 궁합 ⓒ 끝 · 판 RC24-L 16a/16b).
-   *   **기본 false** · 국가 설정 둘 다 false — 문 닫힌 채 착지한다. 켜는 것은 push 와 함께 K-gate(K4 · K-016).
+   *   **기본 false**(설정 미로드 폴백) · 국가 설정 kr = true(0354 F · K-018 ①) · vn = false.
    *   시험은 `lumi:flagOverrides` 로 브라우저 1대에서만 켠다(⛔`?test=` 별칭 없음 — URL 로 못 켠다). */
   v2Share: false,
 });
