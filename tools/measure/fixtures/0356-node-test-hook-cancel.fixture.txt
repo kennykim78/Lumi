@@ -1,0 +1,34 @@
+▶ 훅 실패 묶음
+  ✖ 훅 뒤 시험1
+  ✖ 훅 뒤 시험2
+✖ 훅 실패 묶음 (3.7009ms)
+ℹ tests 2
+ℹ suites 1
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 2
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2813.5537
+
+✖ failing tests:
+
+test at b\hook.test.mjs:4:3
+✖ 훅 뒤 시험1
+  'test did not finish before its parent and was cancelled'
+
+test at b\hook.test.mjs:5:3
+✖ 훅 뒤 시험2
+  'test did not finish before its parent and was cancelled'
+
+test at b\hook.test.mjs:2:1
+✖ 훅 실패 묶음 (3.7009ms)
+  Error: before 터짐
+      at SuiteContext.<anonymous> (file:///C:/tmp/t3qa/b/hook.test.mjs:3:24)
+      at TestHook.runInAsyncScope (node:async_hooks:214:14)
+      at TestHook.run (node:internal/test_runner/test:1106:25)
+      at TestHook.run (node:internal/test_runner/test:1427:18)
+      at TestHook.run (node:internal/util:584:20)
+      at Suite.runHook (node:internal/test_runner/test:1024:20)
+      at Suite.run (node:internal/test_runner/test:1510:18)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)

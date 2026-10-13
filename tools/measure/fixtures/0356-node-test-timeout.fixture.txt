@@ -1,0 +1,52 @@
+✖ 최상위 실패 P (5.7051ms)
+✖ 최상위 실패 Q (0.6953ms)
+✖ 시간 넘김 R (53.313ms)
+✔ 통과 S (1.5387ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 1
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2244.8032
+
+✖ failing tests:
+
+test at c\to.test.mjs:3:1
+✖ 최상위 실패 P (5.7051ms)
+  AssertionError [ERR_ASSERTION]: p
+      at TestContext.<anonymous> (file:///C:/tmp/t3qa/c/to.test.mjs:3:33)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.start (node:internal/test_runner/test:1003:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at c\to.test.mjs:4:1
+✖ 최상위 실패 Q (0.6953ms)
+  AssertionError [ERR_ASSERTION]: q
+      at TestContext.<anonymous> (file:///C:/tmp/t3qa/c/to.test.mjs:4:33)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at c\to.test.mjs:5:1
+✖ 시간 넘김 R (53.313ms)
+  'test timed out after 50ms'

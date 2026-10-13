@@ -14,7 +14,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isTimeoutError, testsTimeoutMs, testsVerdict, failLog, DEFAULT_TESTS_TIMEOUT_MS, TESTS_TIMEOUT_ENV } from './qa-tests-verdict.mjs';
+import { isTimeoutError, testsTimeoutMs, testsVerdict, failLog, testsFailDetail, DEFAULT_TESTS_TIMEOUT_MS, TESTS_TIMEOUT_ENV } from './qa-tests-verdict.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // 실측 모양(probe-timeout.raw.txt 에서 옮김)
@@ -71,7 +71,7 @@ test('T4 상한 = 1200s 기본 · 환경변수 · 못 읽으면 터진다', () =
 
 test('T5 duration_ms 매 판정 · 기존 판정 보존', () => {
   const pass = testsVerdict({ ok: true, out: SUMMARY, durationMs: 263000, timeoutMs: 1200000 });
-  assert.deepEqual(pass, { status: 'PASS', detail: '5/5 pass · fail 0 · skip 0 · todo 0 · duration_ms 263000', counted: true, skip: 0, fail: 0, timedOut: false });
+  assert.deepEqual(pass, { status: 'PASS', detail: '5/5 pass · fail 0 · skip 0 · todo 0 · duration_ms 263000', counted: true, skip: 0, fail: 0, cancelled: 0, timedOut: false });
   const miss = testsVerdict({ ok: false, out: 'boom', durationMs: 42, timeoutMs: 1200000 });
   assert.equal(miss.status, 'FAIL');
   assert.match(miss.detail, /^failed — ★개수 미추출/);
@@ -85,7 +85,7 @@ test('T5 duration_ms 매 판정 · 기존 판정 보존', () => {
 test('T6 qa-gate 가 이 판정을 부른다 — 옛 인라인 판정 · 600000 상한 0', () => {
   const src = readFileSync(join(ROOT, '.claude/skills/lumi-qa/qa-gate.mjs'), 'utf8');
   const count = (s) => src.split(s).length - 1;
-  assert.equal(count('import { isTimeoutError, testsTimeoutMs, testsVerdict, failLog } from "../../../tools/qa-tests-verdict.mjs";'), 1, 'import 줄');
+  assert.equal(count('import { isTimeoutError, testsTimeoutMs, testsVerdict, testsFailDetail } from "../../../tools/qa-tests-verdict.mjs";'), 1, 'import 줄');
   assert.equal(count('timedOut: isTimeoutError(e, { durationMs, timeoutMs: timeout })'), 1, 'run() 이 타임아웃을 가른다');
   assert.equal(count('const timeoutMs = testsTimeoutMs(process.env);'), 1, '상한을 환경변수에서 읽는다');
   assert.equal(count('const r = run("npm test --silent", ROOT, timeoutMs);'), 1, 'tests 축이 그 상한을 쓴다');
@@ -117,16 +117,18 @@ test('T7 실패 8 개 원문 → 이름 8/8 이 상세에 찍힌다(tail 15 줄�
   assert.equal(fl.names.length, 8);
   assert.equal(fl.invalid, false);
   for (const x of N8) assert.ok(fl.text.includes(x.name) && fl.text.includes(x.at), `이름/위치 누락: ${x.name}`);
-  assert.match(fl.text, /^실패 이름 8개 \(요약 fail 8\)/);
+  assert.match(fl.text, /^실패 이름 8개 \(요약 fail 8 \+ cancelled 0\)/);
 });
 
-test('T8 중복 제거 · 헤더 `✖ failing tests:` 는 이름 아님 · fail 수 ≠ 이름 수면 INVALID', () => {
+test('T8 같은 위치+이름은 개수로 · 헤더 `✖ failing tests:` 는 이름 아님 · 기대 ≠ 이름 수면 INVALID', () => {
   const dup = fixture8([`test at ${N8[0].at}`, `✖ ${N8[0].name} (3ms)`].join('\n'));
-  assert.equal(failLog(dup, 8).names.length, 8, '같은 파일:줄+이름은 한 번만');
+  assert.equal(failLog(dup, 9).names.length, 8, '항목은 8 · 첫 항목 ×2');
+  assert.equal(failLog(dup, 9).got, 9);
+  assert.equal(failLog(dup, 9).invalid, false);
   assert.ok(!failLog(dup, 8).names.some((x) => /failing tests/.test(x.name)));
   const bad = failLog(fixture8(), 9);
   assert.equal(bad.invalid, true);
-  assert.match(bad.text, /★INVALID: 요약 fail 9 ≠ 추출한 이름 8/);
+  assert.match(bad.text, /★INVALID: 요약 fail 9 \+ cancelled 0 = 9 ≠ 추출한 이름 8/);
 });
 
 test('T9 실패 0 판은 불변 — failLog null · fail 0', () => {
@@ -134,11 +136,61 @@ test('T9 실패 0 판은 불변 — failLog null · fail 0', () => {
   assert.equal(testsVerdict({ ok: true, out: SUMMARY, durationMs: 5, timeoutMs: 1000 }).fail, 0);
 });
 
+/* ── 0356 T3 qa 후속 — 실제 node --test v24 원문(fixture) ─────────────────────────────────
+ *   손으로 만든 최상위 쌍은 cancelled · 부모 취소 · 루프 중복 · 하위 시험을 원리적으로 못 본다. */
+const FX = (n) => readFileSync(join(ROOT, 'tools/measure/fixtures', `0356-node-test-${n}.fixture.txt`), 'utf8');
+const verdictOf = (out) => testsVerdict({ ok: false, out, durationMs: 1, timeoutMs: 1000 });
+
+test('T11 시간 넘김(cancelled) — 기대 = fail + cancelled · 이름 3/3 · INVALID 아님', () => {
+  const out = FX('timeout'), tv = verdictOf(out);
+  assert.equal(tv.fail, 2); assert.equal(tv.cancelled, 1);
+  const fl = failLog(out, tv.fail, tv.cancelled);
+  assert.equal(fl.got, 3); assert.equal(fl.invalid, false);
+  assert.match(fl.text, /시간 넘김 R/);
+});
+
+test('T12 부모 취소로 끝난 시험((ms) 없음)도 이름 3/3 · suite 훅 실패는 요약이 안 세므로 INVALID 로 드러난다', () => {
+  const out = FX('hook-cancel'), tv = verdictOf(out);
+  const fl = failLog(out, tv.fail, tv.cancelled);
+  assert.deepEqual(fl.names.map((x) => x.name), ['훅 뒤 시험1', '훅 뒤 시험2', '훅 실패 묶음']);
+  assert.equal(fl.expected, 2, '요약 fail 0 + cancelled 2 — suite 훅 실패 자체는 어느 칸에도 안 센다');
+  assert.equal(fl.invalid, true);
+  assert.match(fl.text, /suite 훅/);
+});
+
+test('T13 같은 위치·이름 루프 — 접지 않고 ×3 으로 센다', () => {
+  const out = FX('loop-dup'), tv = verdictOf(out);
+  const fl = failLog(out, tv.fail, tv.cancelled);
+  assert.equal(tv.fail, 3);
+  assert.equal(fl.names.length, 1); assert.equal(fl.names[0].count, 3);
+  assert.equal(fl.got, 3); assert.equal(fl.invalid, false);
+  assert.match(fl.text, /반복 시험 ×3/);
+});
+
+test('T14 하위 시험(t.test) — 잎은 열 0 에 찍혀 전부 잡히고, 부모 집계 차이는 INVALID + 「안 보는 것」 문장으로 드러난다', () => {
+  const out = FX('subtest'), tv = verdictOf(out);
+  const fl = failLog(out, tv.fail, tv.cancelled);
+  for (const leaf of ['자식 A2 실패', '자식 B1 실패', '손자 B2a 실패', '최상위 D 실패']) assert.ok(fl.names.some((x) => x.name === leaf), leaf);
+  assert.equal(fl.invalid, true, '부모를 세는 요약 vs 잎만 찍는 목록 — 어긋남을 감추지 않는다');
+  assert.match(fl.text, /안 보는 것: 하위 시험\(t\.test\)/);
+});
+
+test('T15 testsFailDetail — 이름이 상세 텍스트에 실제로 실린다 · 돌지 않은 판은 꼬리 폴백', () => {
+  const out = FX('timeout'), tv = verdictOf(out);
+  const d = testsFailDetail(out, tv);
+  for (const n of ['최상위 실패 P', '최상위 실패 Q', '시간 넘김 R']) assert.ok(d.text.includes(n), n);
+  assert.equal(d.invalid, false);
+  const ov = testsVerdict({ ok: false, out: '겹침', durationMs: 1, timeoutMs: 1000, timedOut: true });
+  assert.equal(ov.ran, false);
+  assert.ok(!testsFailDetail(FX('timeout'), ov).text.startsWith('실패 이름'), 'TIMEOUT 판에 이름 요약을 붙이지 않는다');
+});
+
 test('T10 qa-gate 가 이름 로그 + 원문 파일을 실제로 쓴다', () => {
   const src = readFileSync(join(ROOT, '.claude/skills/lumi-qa/qa-gate.mjs'), 'utf8');
   const count = (s) => src.split(s).length - 1;
-  assert.equal(count('const fl = failLog(r.out, tv.fail);'), 1);
+  assert.equal(count('testsLog = testsFailDetail(r.out, tv).text;'), 1, '상세 로그 = 조립 함수 값 그대로(이름이 로그에 실린다)');
   assert.equal(count('"qa-gate-tests-last.txt"'), 1);
+  assert.equal(count('if (tv.ran !== false) {'), 1, '겹침·TIMEOUT 판은 원문 파일을 덮지 않는다');
   assert.equal(count('add(tv.status, "tests", tv.detail, testsLog);'), 1);
   assert.equal(count('add(tv.status, "tests", tv.detail, r.ok ? "" : tail(r.out));'), 0, '옛 tail 15 줄 로그가 남아 있다');
 });

@@ -1,0 +1,196 @@
+▶ 부모 A
+  ✔ 자식 A1 통과 (3.2976ms)
+  ✖ 자식 A2 실패 (14.4938ms)
+✖ 부모 A (128.3807ms)
+▶ 부모 B
+  ✖ 자식 B1 실패 (168.9925ms)
+  ▶ 자식 B2
+    ✖ 손자 B2a 실패 (0.4686ms)
+  ✖ 자식 B2 (1.2192ms)
+✖ 부모 B (171.9274ms)
+▶ 묶음 C
+  ✖ C1 실패 (1.2554ms)
+  ✔ C2 통과 (0.4995ms)
+✖ 묶음 C (7.5602ms)
+✖ 최상위 D 실패 (1.1527ms)
+✖ 최상위 E 실패 (0.3824ms)
+✔ 통과 F (0.3095ms)
+✖ 같은 이름 (0.4753ms)
+✖ 같은 이름 (0.4125ms)
+✖ 타임아웃 G (80.7841ms)
+﹣ 스킵 H (1.1646ms) # 이유
+✖ 투두 I (0.3694ms) # TODO
+ℹ tests 17
+ℹ suites 1
+ℹ pass 3
+ℹ fail 11
+ℹ cancelled 1
+ℹ skipped 1
+ℹ todo 1
+ℹ duration_ms 2693.6173
+
+✖ failing tests:
+
+test at a\sub.test.mjs:5:11
+✖ 자식 A2 실패 (14.4938ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///C:/tmp/t3qa/a/sub.test.mjs:5:43)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.start (node:internal/test_runner/test:1003:17)
+      at TestContext.test (node:internal/test_runner/test:378:20)
+      at TestContext.<anonymous> (file:///C:/tmp/t3qa/a/sub.test.mjs:5:11)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at a\sub.test.mjs:8:11
+✖ 자식 B1 실패 (168.9925ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(false)
+  
+      at TestContext.<anonymous> (file:///C:/tmp/t3qa/a/sub.test.mjs:8:43)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.start (node:internal/test_runner/test:1003:17)
+      at TestContext.test (node:internal/test_runner/test:378:20)
+      at TestContext.<anonymous> (file:///C:/tmp/t3qa/a/sub.test.mjs:8:11)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at a\sub.test.mjs:10:14
+✖ 손자 B2a 실패 (0.4686ms)
+  Error: boom
+      at TestContext.<anonymous> (file:///C:/tmp/t3qa/a/sub.test.mjs:10:46)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.start (node:internal/test_runner/test:1003:17)
+      at TestContext.test (node:internal/test_runner/test:378:20)
+      at TestContext.<anonymous> (file:///C:/tmp/t3qa/a/sub.test.mjs:10:14)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.start (node:internal/test_runner/test:1003:17)
+      at TestContext.test (node:internal/test_runner/test:378:20)
+
+test at a\sub.test.mjs:14:3
+✖ C1 실패 (1.2554ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'a' !== 'b'
+  
+      at TestContext.<anonymous> (file:///C:/tmp/t3qa/a/sub.test.mjs:14:30)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.start (node:internal/test_runner/test:1003:17)
+      at node:internal/test_runner/test:1514:71
+      at node:internal/per_context/primordials:483:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:451:29)
+      at node:internal/per_context/primordials:483:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'a',
+    expected: 'b',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at a\sub.test.mjs:17:1
+✖ 최상위 D 실패 (1.1527ms)
+  AssertionError [ERR_ASSERTION]: d
+      at TestContext.<anonymous> (file:///C:/tmp/t3qa/a/sub.test.mjs:17:33)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Suite.postRun (node:internal/test_runner/test:1235:19)
+      at Suite.run (node:internal/test_runner/test:1531:10)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at a\sub.test.mjs:18:1
+✖ 최상위 E 실패 (0.3824ms)
+  Error: e
+      at TestContext.<anonymous> (file:///C:/tmp/t3qa/a/sub.test.mjs:18:32)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+
+test at a\sub.test.mjs:20:1
+✖ 같은 이름 (0.4753ms)
+  AssertionError [ERR_ASSERTION]: x1
+      at TestContext.<anonymous> (file:///C:/tmp/t3qa/a/sub.test.mjs:20:30)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at a\sub.test.mjs:21:1
+✖ 같은 이름 (0.4125ms)
+  AssertionError [ERR_ASSERTION]: x2
+      at TestContext.<anonymous> (file:///C:/tmp/t3qa/a/sub.test.mjs:21:30)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at a\sub.test.mjs:22:1
+✖ 타임아웃 G (80.7841ms)
+  'test timed out after 50ms'
+
+test at a\sub.test.mjs:24:1
+✖ 투두 I (0.3694ms) # TODO
+  Error: todo fail
+      at TestContext.<anonymous> (file:///C:/tmp/t3qa/a/sub.test.mjs:24:44)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7)

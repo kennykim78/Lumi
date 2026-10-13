@@ -48,32 +48,57 @@ const num = (out, k) => {
 };
 
 /**
- * 0356 T3 — `✖ failing tests:` 구역의 **최상위 실패 이름 전부**(파일:줄 · 이름 · 중복 제거).
+ * 0356 T3 — `✖ failing tests:` 구역의 **실패 이름 전부**(파일:줄 · 이름 · 개수).
  *   옛 qa-gate 는 FAIL 상세를 `tail()` 15 줄만 남겨 0355 에서 fail 8 중 7 의 이름을 잃었다.
- *   모양(실측 `_workspace/0355/G2/npm-test-1.txt:3140-3141`): 열 0 `test at <파일>:<줄>:<칸>` 바로 아래 줄 열 0
- *   `✖ <이름> (<ms>ms)`. 두 줄 쌍일 때만 센다(들여쓴 중첩 줄 · 헤더 `✖ failing tests:` 는 쌍이 아니다).
- * ⚠️이 추출이 안 보는 것: 들여쓴 하위 시험 실패(최상위 쌍만) — 그래서 호출부가 요약 `fail n` 과 대조한다.
+ *   모양(실측 node v24.7.0 · 원문 `tools/measure/fixtures/0356-node-test-*.fixture.txt`): 열 0 `test at <파일>:<줄>:<칸>`
+ *   바로 아래 줄 열 0 `✖ <이름> (<ms>ms)`. 부모 취소로 끝난 시험은 `(ms)` 가 **없다** → 그것도 이름이다.
+ *   하위 시험(t.test)의 실패 잎도 열 0 에 찍힌다(들여쓰기 없음) — 추출은 잎을 잡는다.
+ *   같은 위치·같은 이름이 여러 번 찍히면(루프 안 같은 이름) 접지 않고 `count` 로 센다.
+ * ⚠️안 보는 것(출력에도 적는다): 하위 시험(t.test)은 요약 `fail` 이 **부모까지** 세지만 목록은 잎만 찍는다 —
+ *   그 꼴은 INVALID 로 드러난다(저장소 사용 0 · 고치지 않음). 형식이 바뀌어도 INVALID 로 드러난다.
  */
 export function failNames(out) {
-  const re = /^test at (.+?)\r?\n✖ (.+?) \(([\d.]+)ms\)[ \t]*\r?$/gm;
-  const seen = new Set(), names = [];
+  const re = /^test at (.+?)\r?\n✖ (.+?)(?: \(([\d.]+)ms\))?[ \t]*\r?$/gm;
+  const idx = new Map(), names = [];
   for (const m of String(out || '').matchAll(re)) {
     const key = `${m[1]}\u0000${m[2]}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    names.push({ at: m[1], name: m[2] });
+    if (idx.has(key)) { idx.get(key).count++; continue; }
+    const e = { at: m[1], name: m[2], count: 1 };
+    idx.set(key, e);
+    names.push(e);
   }
   return names;
 }
 
-/** FAIL 상세 로그 — 이름 전부 + 개수 + (fail n 과 어긋나면 INVALID 줄). 이름이 하나도 없으면 null(호출부가 tail 폴백). */
-export function failLog(out, fail) {
+const sumCount = (names) => names.reduce((a, x) => a + x.count, 0);
+const tailN = (s, n) => String(s).trim().split(/\r?\n/).slice(-n).join('\n');
+
+/**
+ * FAIL 상세 로그 — 이름 전부 + 개수 + (기대 수와 어긋나면 INVALID 줄). 기대 = `ℹ fail` + `ℹ cancelled`
+ *   (Node 24 는 시간 넘김·부모 취소를 cancelled 로 세고 fail 에 안 넣지만 ✖ 목록에는 찍는다).
+ *   이름이 하나도 없고 기대도 0 이면 null(호출부가 tail 폴백).
+ */
+export function failLog(out, fail, cancelled = 0) {
   const names = failNames(out);
-  if (!names.length && !(fail > 0)) return null;
-  const lines = [`실패 이름 ${names.length}개 (요약 fail ${fail ?? '?'})`, ...names.map((x, i) => `${i + 1}. ${x.at} — ${x.name}`)];
-  const invalid = fail !== null && fail !== undefined && names.length !== fail;
-  if (invalid) lines.push(`★INVALID: 요약 fail ${fail} ≠ 추출한 이름 ${names.length} — 이름 목록이 불완전하다(하위 시험·형식 변경). 원문 = _workspace/qa-gate-tests-last.txt`);
-  return { text: lines.join('\n'), names, invalid };
+  const got = sumCount(names);
+  const expected = (fail ?? 0) + (cancelled ?? 0);
+  if (!names.length && !(expected > 0)) return null;
+  const lines = [
+    `실패 이름 ${got}개 (요약 fail ${fail ?? '?'} + cancelled ${cancelled ?? 0})`,
+    ...names.map((x, i) => `${i + 1}. ${x.at} — ${x.name}${x.count > 1 ? ` ×${x.count}` : ''}`),
+  ];
+  const invalid = fail !== null && fail !== undefined && got !== expected;
+  if (invalid) {
+    lines.push(`★INVALID: 요약 fail ${fail} + cancelled ${cancelled ?? 0} = ${expected} ≠ 추출한 이름 ${got} — 목록이 요약과 어긋난다. `
+      + '안 보는 것: 하위 시험(t.test)은 요약이 부모까지 세고 목록은 잎만 찍는다(그 꼴이면 이 줄이 뜬다) · suite 훅(before/after) 실패는 요약이 어느 칸에도 안 센다 · 리포터 형식 변경. 원문 = _workspace/qa-gate-tests-last.txt');
+  }
+  return { text: lines.join('\n'), names, invalid, got, expected };
+}
+
+/** qa-gate tests 단계의 FAIL 상세 조립(순수). 돌지 않은 판(겹침·TIMEOUT)이거나 이름이 없으면 꼬리 15줄 폴백. */
+export function testsFailDetail(out, tv) {
+  const fl = tv.ran === false ? null : failLog(out, tv.fail, tv.cancelled);
+  return { text: fl ? fl.text + '\n' + tailN(out, 5) : tailN(out, 15), invalid: !!fl?.invalid };
 }
 
 /**
@@ -87,13 +112,13 @@ export function testsVerdict({ ok, timedOut = false, out, durationMs, timeoutMs 
   const n = num(out, 'tests'), pass = num(out, 'pass'), fail = num(out, 'fail'), skip = num(out, 'skipped'), todo = num(out, 'todo');
   if (timedOut) {
     return {
-      status: 'FAIL', counted: false, skip: null, timedOut: true,
+      status: 'FAIL', counted: false, skip: null, timedOut: true, ran: false,
       detail: `TIMEOUT ${Math.round(timeoutMs / 1000)}s (판정 불가) — 상한 안에 러너가 안 끝났다(실패가 아니라 **판정을 못 냈다** · 상한 = ${TESTS_TIMEOUT_ENV})${dur}`,
     };
   }
   // ★겹침(0336 A7) — 잠금 문이 시험 전에 막았다. 시험이 깨진 것도 판정 불가도 아니라 **돌지 않았다**.
   if (!ok && String(out || '').includes(OVERLAP_PHRASE)) {
-    return { status: 'FAIL', counted: false, skip: null, timedOut: false, detail: `${OVERLAP_PHRASE} — 다른 전수/qa-gate 가 도는 중이라 tests 축을 안 돌렸다(끝난 뒤 다시)${dur}` };
+    return { status: 'FAIL', counted: false, skip: null, timedOut: false, ran: false, detail: `${OVERLAP_PHRASE} — 다른 전수/qa-gate 가 도는 중이라 tests 축을 안 돌렸다(끝난 뒤 다시)${dur}` };
   }
   const counted = n !== null && pass !== null && fail !== null;
   let detail = counted
@@ -103,5 +128,5 @@ export function testsVerdict({ ok, timedOut = false, out, durationMs, timeoutMs 
   // 0개를 돌고 통과한 것은 통과가 아니다 — 모집단이 비면 판정이 아무것도 보장하지 않는다.
   const empty = counted && n === 0;
   if (empty) detail += ' — ★0개 실행: 통과가 아니라 **검사 안 함**이다';
-  return { status: ok && !empty ? 'PASS' : 'FAIL', detail: detail + dur, counted, skip, fail, timedOut: false };
+  return { status: ok && !empty ? 'PASS' : 'FAIL', detail: detail + dur, counted, skip, fail, cancelled: num(out, 'cancelled') ?? 0, timedOut: false };
 }
