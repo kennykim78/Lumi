@@ -33,6 +33,9 @@ try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌
 /** 디스크 팩 · ko i18n — ⛔로더를 안 거친다. */
 const pack = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
 const ko = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
+/* 걸음 ④ 버튼 기대값 — KR 설정 파일에서 읽는다(베낀 값 0 · 0354 F 가 v2Share 를 켰다 · 끄면 [] 로 돌아간다). */
+const krFeatures = JSON.parse(readFileSync(join(ROOT, 'locale/kr/config.json'), 'utf8')).features;
+const STEP4_BUTTONS = krFeatures.v2Share === true ? [ko.common.share] : [];
 
 /** ⛔지도(v2StepKeys)를 안 거치고 재료표에서 키를 다시 계산한다. */
 function packValue(slot, ends) {
@@ -319,7 +322,7 @@ test('F4 ★★주사위 걸음 ② 두 상태(컴프 `8a`) — 굴리기 전 �
   assert.deepEqual(got.pre3.buttons, [ko.v2steps.drawCta], '★걸음 ③ 뽑기 전 버튼이 「뽑기」 하나가 아니다');
 });
 
-test('F5 ★★걸음 ④(컴프 `8b`) — ③ 과 **다른 화면** · 머리 카드 왼쪽 0 · 한 문장 · 오늘과 카드 · 카드 셋 · 버튼 0 · 숫자 0', OPTS, async (t) => {
+test('F5 ★★걸음 ④(컴프 `8b`) — ③ 과 **다른 화면** · 머리 카드 왼쪽 0 · 한 문장 · 오늘과 카드 · 카드 셋 · 버튼 = KR 공유 하나 · 숫자 0', OPTS, async (t) => {
   const { SAMPLES, seen } = await walk();
   const label4 = orderedStep4Label();
   const count4 = ko.v2steps.stepCount.replace('{n}', '4').replace('{total}', '4');
@@ -341,8 +344,8 @@ test('F5 ★★걸음 ④(컴프 `8b`) — ③ 과 **다른 화면** · 머리 �
     assert.equal(got.head4.count, 1, `★${s.instrument}: 걸음 ④ 머리 알약이 한 덩어리가 아니다`);
     assert.deepEqual(got.head4.parts.map((p) => [p.text, p.visible]), [[count4, true]],
       `★${s.instrument}: 걸음 ④ 머리 카드 = 「걸음 4 / 4」 하나여야 한다 — ${JSON.stringify(got.head4.parts)}`);
-    // 버튼 0 · 점수 0 · 숫자 0(머리 걸음 수 밖)
-    assert.deepEqual(f.buttons, [], `★${s.instrument}: 걸음 ④ 에 버튼 ${f.buttons}`);
+    // 버튼 = KR 설정의 공유 하나(꺼지면 0) · 점수 0 · 숫자 0(머리 걸음 수 밖)
+    assert.deepEqual(f.buttons, STEP4_BUTTONS, `★${s.instrument}: 걸음 ④ 버튼 ${JSON.stringify(f.buttons)} ≠ ${JSON.stringify(STEP4_BUTTONS)}`);
     assert.equal(f.scoreNodes, 0, `★${s.instrument}: 걸음 ④ 에 점수 배지가 있다`);
     const digits = f.texts.filter((p) => !p.cls.includes('v2-step__count') && /[0-9]/.test(p.text));
     assert.deepEqual(digits, [], `★${s.instrument}: 걸음 ④ 에 숫자 글자`);
