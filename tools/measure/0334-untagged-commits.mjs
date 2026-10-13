@@ -31,7 +31,8 @@ import { isMain } from '../_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 
-export const TAGS = Object.freeze(['live', 'tool', 'doc', 'door']);
+// 0356 T4 — `web` 추가: 판정서(0352 §10 · 0354 §3)가 시킨 꼬리표인데 자가 몰라 무표로 샜다.
+export const TAGS = Object.freeze(['live', 'tool', 'doc', 'door', 'web']);
 export const CODE_PATHS = Object.freeze(['web', 'public', 'content', 'i18n', 'engine']);
 /** 기본 창 = 최신 앵커에서 이만큼 거슬러 올라간 앵커부터(0336 §2-6 결정 6). 0 = 옛 창(최신 앵커 뒤만).
  *  ★3 인 까닭(해석 · 숫자 하나라 뒤집기 쉽다): 지시서의 「앵커 두 개 이전」은 **0335 보고가 아직 앵커가 아니던 때**(최신 = 0333 `dbbb61e`)에서

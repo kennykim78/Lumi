@@ -30,6 +30,9 @@ test('U1 태그 판정 — 네 태그 인정 · 없으면 아니다', () => {
   assert.equal(hasTag('feat: x (0334)'), false);
   assert.equal(hasTag('feat: x [live'), false);
   assert.equal(hasTag('feat: x [other]'), false);
+  // 0356 T4 — `[web]` 은 판정서가 시킨 정식 꼬리표다(자가 모르면 무표로 샌다). TAGS 루프와 별개로 이름을 박는다.
+  assert.equal(hasTag('[web] 4c 검색 칸'), true, '[web]');
+  assert.ok(TAGS.includes('web'));
 });
 
 test('U2 앵커 없으면 던진다(전체 이력 폴백 없음)', () => {

@@ -9,7 +9,7 @@
  *   2. 범위(`base..해시`) 커밋 수 · 파일 수 · <해시>^{tree}
  *   3. 서버·엔진·콘텐츠 디렉터리(api·sql·cron·engine·content) 별 변경 파일 수
  *   4. 꼬리표별 커밋 수 (`[tool]` `[live]` `[doc]` … · 꼬리표 없으면 「무표」)
- *   5. 범위 안 `[live]` 커밋마다 verdict.txt 가 있는가 — 없으면 커밋 이름을 RED 로 찍는다
+ *   5. 범위 안 `[live]` · `[web]` 커밋마다(0356 T4 — `[web]` 추가 · 줄은 `web …` 으로 따로) verdict.txt 가 있는가 — 없으면 커밋 이름을 RED 로 찍는다
  *      단 경계 커밋(기본 `c292500` · `--format-boundary <rev>`)의 조상인 `[live]` 는 RED 가 아니라
  *      「형식 이전」(verdict.txt 형식이 생기기 전)으로 **따로** 센다 — RED 와 합치지 않는다(0342 §3 L4′ · 소급 0).
  *      경계는 git 조상 관계로 정한다(문자열 날짜 아님). 기본 경계가 이 사본에 없으면 아무것도 형식 이전으로 세지 않는다(엄격 쪽).
@@ -108,12 +108,14 @@ export function precheck({ hash, base, git, cwd = process.cwd(), verdicts, forma
   const subjects = revs.length ? git('log', '--no-walk=unsorted', '--format=%H%x09%s', ...revs).split('\n').filter(Boolean).map((l) => { const i = l.indexOf('\t'); return [l.slice(0, i), l.slice(i + 1)]; }) : [];
   const tags = new Map();
   const lives = [];
+  const webs = []; // 0356 T4 — `[web]` 도 `[live]` 와 같게 판정 파일을 요구한다(옛엔 비켜 갔다)
   const misplaced = []; // 제목 끝 꼬리표 [live] 가 달렸는데 앞머리가 [live] 가 아닌 것(산문 속 언급 제외) — 앞머리 꼬리표만 읽는 위 집계에는 안 잡힌다
   for (const [h, s] of subjects) {
     const m = /^\[([^\]]+)\]/.exec(s);
     const tag = m ? `[${m[1]}]` : '무표';
     tags.set(tag, (tags.get(tag) || 0) + 1);
     if (tag === '[live]') lives.push([h, s]);
+    else if (tag === '[web]') webs.push([h, s]);
     else if (TAIL_LIVE.test(s)) misplaced.push([h, s]);
   }
   for (const [t, n] of [...tags].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))) lines.push(`tag ${t} ${n}`);
@@ -129,6 +131,18 @@ export function precheck({ hash, base, git, cwd = process.cwd(), verdicts, forma
     else { red++; liveRed++; lines.push(`live RED ${h.slice(0, 7)} verdict.txt 없음 — ${s}`); }
   }
   lines.push(`live ${lives.length}개 · RED ${liveRed}개 · 형식 이전 ${preFormat.length}개${boundaryNote}`);
+  // `[web]` — 형식·경계 규칙은 `[live]` 와 같다(경계 조상은 형식 이전 · RED 아님). 줄은 합치지 않고 따로 낸다.
+  const preWeb = [];
+  const postWebs = [];
+  for (const w of webs) (isPreFormat(w[0]) ? preWeb : postWebs).push(w);
+  for (const [h, s] of preWeb) lines.push(`web 형식이전 ${h.slice(0, 7)} ${s}`);
+  let webRed = 0;
+  for (const [h, s] of postWebs) {
+    const hit = vs.find((v) => v.text.includes(h) || v.text.includes(h.slice(0, 7)));
+    if (hit) lines.push(`web OK ${h.slice(0, 7)} ${hit.path}`);
+    else { red++; webRed++; lines.push(`web RED ${h.slice(0, 7)} verdict.txt 없음 — ${s}`); }
+  }
+  lines.push(`web ${webs.length}개 · RED ${webRed}개 · 형식 이전 ${preWeb.length}개`);
   // 꼬리표 자리 위반 — 경계 뒤(형식 이전 아님)만 센다 · RED·형식 이전과 합치지 않고 exit 도 바꾸지 않는다(0344 §3 L6)
   const badTail = misplaced.filter(([h]) => !isPreFormat(h));
   for (const [h, s] of badTail) lines.push(`꼬리표 자리 위반 ${h.slice(0, 7)} ${s}`);

@@ -246,6 +246,31 @@ test('P12 실제 범위 9e869c8..01650fc — 꼬리표 자리 위반 0 · 형식
   assert.match(r.stdout, /꼬리표 자리 위반 0개/, r.stdout);
 });
 
+test('P17 `[web]` 도 `[live]` 와 같게 판정 파일을 요구한다 — 없으면 RED(exit 1) · 있으면 OK · 경계 조상은 형식 이전(RED 아님) (0356 T4)', () => {
+  const { d } = fixture();
+  try {
+    const old = commit(d, 'web/o.js', '[web] 형식 이전 웹');
+    const edge = old; // 경계 = old
+    const r0 = run(d, edge, '--format-boundary', edge);
+    assert.equal(r0.status, 0, '경계 조상 [web] 은 RED 아님: ' + r0.stdout + r0.stderr);
+    assert.match(r0.stdout, /web 1개 · RED 0개 · 형식 이전 1개/, r0.stdout);
+    assert.match(r0.stdout, new RegExp('web 형식이전 ' + old.slice(0, 7)), r0.stdout);
+    const w1 = commit(d, 'web/a.js', '[web] 있는 것');
+    const w2 = commit(d, 'web/b.js', '[web] 없는 것');
+    mkdirSync(join(d, '_workspace', 'w', 'qa-a'), { recursive: true });
+    writeFileSync(join(d, '_workspace', 'w', 'qa-a', 'verdict.txt'), `VERIFIED · ${w1.slice(0, 7)} · 근거\n`);
+    const r = run(d, w2, '--format-boundary', edge);
+    assert.equal(r.status, 1, '판정 없는 [web] 이 있으면 빨강: ' + r.stdout + r.stderr);
+    assert.match(r.stdout, new RegExp('web OK ' + w1.slice(0, 7) + '.*verdict\\.txt'), r.stdout);
+    assert.match(r.stdout, new RegExp('web RED ' + w2.slice(0, 7) + '.*없는 것'), r.stdout);
+    assert.match(r.stdout, /web 3개 · RED 1개 · 형식 이전 1개/, r.stdout);
+    // [live] 줄은 그대로(합치지 않는다)
+    assert.match(r.stdout, /live 0개 · RED 0개 · 형식 이전 0개/, r.stdout);
+    writeFileSync(join(d, '_workspace', 'w', 'qa-a', 'verdict.txt'), `VERIFIED · ${w1.slice(0, 7)} ${w2.slice(0, 7)}\n`);
+    assert.equal(run(d, w2, '--format-boundary', edge).status, 0);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
 test('P6 실제 재현— 9e869c8..01650fc = 41 커밋 · 76 파일 · 서버·엔진·콘텐츠 0', (t) => {
   try { sh(REPO, 'cat-file', '-e', '01650fc^{commit}'); sh(REPO, 'cat-file', '-e', '9e869c8^{commit}'); }
   catch { return t.skip('01650fc/9e869c8 이 이 사본에 없다'); }
