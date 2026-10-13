@@ -1377,3 +1377,25 @@ test('IN2 ★뮤테이션 — 선언 하나를 빼면 「미등재」 · 없는 
   const more = { ...INCOMING_STATUS, 'RC16-D:9z': { status: '미구현', impl: '', note: '없는 판' } };
   assert.ok(incomingMatrix(more).fails.some((f) => f.includes('RC16-D:9z') && /판 없음/.test(f)));
 });
+
+/* ★0354 T1 — E 버킷 범위 줄. 「미구현 M」 만 찍으면 분모(라이브 N)와 정본 밖 incoming 판(K)이 안 보인다 —
+ *   incoming 판 안의 미구현은 M 에 안 들어간다(정본 순회 밖). 세 수는 전부 계산이다(박지 않는다). */
+test('T1a E 버킷 범위 줄 — 순수 함수 · 세 수는 입력에서 계산', async () => {
+  const { eBucketLine } = await import('./comp-coverage-matrix.mjs');
+  assert.equal(typeof eBucketLine, 'function', 'eBucketLine 이 export 돼야 한다');
+  const rows = [{ status: '미구현' }, { status: '구현됨(미러)' }, { status: '미구현' }, { status: '비화면' }];
+  const im = { rows: [{}, {}, {}, {}, {}] };
+  assert.equal(eBucketLine(rows, im), 'E 버킷 = 라이브 아트보드 4 중 미구현 2 · incoming 판 5 는 E 버킷 밖');
+  assert.equal(eBucketLine([], { rows: [] }), 'E 버킷 = 라이브 아트보드 0 중 미구현 0 · incoming 판 0 는 E 버킷 밖');
+});
+
+test('T1b 현재 값 74 · 15 · 39 가 CLI 출력에 한 줄로 찍힌다', { skip: LIVE_MISSING && '컴프 스냅샷 부재 — 검사 불가' }, async () => {
+  const { eBucketLine } = await import('./comp-coverage-matrix.mjs');
+  const { rows } = matrix(LIVE);
+  const line = eBucketLine(rows, incomingMatrix());
+  assert.equal(line, 'E 버킷 = 라이브 아트보드 74 중 미구현 15 · incoming 판 39 는 E 버킷 밖');
+  const { spawnSync } = await import('node:child_process');
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools', 'comp-coverage-matrix.mjs')], { encoding: 'utf8', cwd: ROOT });
+  const hits = r.stdout.split('\n').filter((l) => l === line);
+  assert.deepEqual(hits, [line], 'CLI 출력에 그 줄이 정확히 1 번');
+});

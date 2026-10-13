@@ -2281,6 +2281,13 @@ export function waveOf(art) {
   return null;
 }
 
+/** E 버킷 범위 줄(0354 T1) — 세 수 전부 입력에서 계산한다(박지 않는다).
+ *  M = 정본 순회(rows) 안의 미구현 · K = incoming 판 수(정본 순회 밖이라 M 에 안 들어간다). */
+export function eBucketLine(rows, im) {
+  const m = rows.filter((r) => r.status === '미구현').length;
+  return `E 버킷 = 라이브 아트보드 ${rows.length} 중 미구현 ${m} · incoming 판 ${im.rows.length} 는 E 버킷 밖`;
+}
+
 const ORDER = (a, b) => {
   const n = (s) => [parseInt(s, 10), s.slice(String(parseInt(s, 10)).length)];
   const [an, al] = n(a.art), [bn, bl] = n(b.art);
@@ -2358,6 +2365,7 @@ if (isMain(import.meta.url)) {
     console.log(`incoming 판 **${im.rows.length}**(${im.rows.map((r) => r.key).join('·') || '없음'})`
       + ` · 선언 ${Object.keys(INCOMING_STATUS).length} · ${INCOMING_STATUSES.map((s) => `${s} ${by(s)}`).join(' · ')}`
       + `${im.missingFiles.length ? ` · ⛔파일 부재 ${im.missingFiles.join(', ')}` : ''}`);
+    console.log(eBucketLine(rows, im));
     for (const f of im.fails) fails.push(f); }
   // ★소멸 조건 감사는 **웨이브와 무관하게** 상시 돈다 — 정본 부패는 웨이브를 가리지 않는다.
   const cw = closeWhenAudit(rows, live);
