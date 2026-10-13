@@ -1,7 +1,7 @@
 // v2 공유 버튼 — 판 RC24-L 16a(오늘 ④ 끝) · 16b(궁합 ⓒ 끝) · 16e(시트 없음 → 저장 + 토스트) · 판정 0352 §10-5 D4-3.
 //
 // ★플래그 features.v2Share 가 true 일 때만 선다(false = DOM 0 · locale/kr = true(0354 F · K-018 ①) · locale/vn = false · web/flags.js 기본 false).
-//   0352 회차는 문 닫힌 채 착지했고, 0354 F 가 KR 만 켰다(VN 은 vi `_v2` 팩이 없어 꺼둠).
+//   0352 회차는 문 닫힌 채 착지했고, 0354 F 가 KR 만 켰다(VN 은 vi 의 _v2 팩이 없어 꺼둠).
 // ★누르면: buildV2*Share(화면이 이미 보인 그 한 문장 + 그 면이 그린 plan 의 날짜) → renderV2ShareCard → shareOrDownload.
 //   결과 shared = 토스트 feedback.shared · downloaded = 토스트 feedback.saved · cancelled = 토스트 0.
 //   ⛔shareTitle · shareText 를 넘기지 않는다(시트에 글자 · 링크가 같이 나가는 길 0 · 이미지 하나).
@@ -25,6 +25,9 @@ export const V2_SHARE_FLAG = 'v2Share';
 /** 내려받기 파일 이름(사람이 읽는 글자 아님 · 기존 공유 경로와 같은 꼴). */
 const FILE_NAME = Object.freeze({ today: 'yeona-today.png', couple: 'yeona-couple.png' });
 
+/** 끝난 뒤 이만큼은 누름을 무시한다 — 작업(캔버스 그리기)이 메인 스레드를 막는 동안 쌓인 키가 끝나자마자 한 번 더 돌던 길(0355 qa-fix). */
+export const SHARE_COOLDOWN_MS = 500;
+
 const DEFAULT_DEPS = Object.freeze({
   buildToday: buildV2TodayShare,
   buildCouple: buildV2CoupleShare,
@@ -32,6 +35,8 @@ const DEFAULT_DEPS = Object.freeze({
   share: shareOrDownload,
   toast,
   canvas: () => document.createElement('canvas'),
+  now: () => performance.now(),   // 단조 시계 — 벽시계(Date)는 기기 시계가 뒤로 가면 버튼을 한동안 죽인다
+
 });
 let deps = DEFAULT_DEPS;
 
@@ -56,9 +61,11 @@ export function v2ShareButton(kind, sentence, date) {
   btn.setAttribute('data-role', 'share');
   btn.setAttribute('data-subject', 'meta');
   btn.textContent = t('common.share');
+  let doneAt = -Infinity;
   btn.addEventListener('click', async () => {
-    if (btn.disabled) return;
-    /* 키보드로 누른 경우 disabled 가 포커스를 빼앗는다 → 끝나면 돌려준다(0355 a11y) · 포커스 없던 누름은 안 끌어온다. */
+    if (btn.disabled || deps.now() - doneAt < SHARE_COOLDOWN_MS) return;
+    /* disabled 가 포커스를 빼앗는다 → 누를 때 버튼에 포커스가 있었으면 끝나고 돌려준다(0355 a11y · 링은 :focus-visible 이 가른다 —
+       크로미움은 마우스 누름도 버튼을 포커스하지만 링은 안 뜬다) · 포커스가 다른 데 있던 누름은 안 끌어온다. */
     const hadFocus = document.activeElement === btn;
     btn.disabled = true;
     btn.setAttribute('aria-busy', 'true');
@@ -80,6 +87,7 @@ export function v2ShareButton(kind, sentence, date) {
     } finally {
       btn.disabled = false;
       btn.removeAttribute('aria-busy');
+      doneAt = deps.now();
       if (hadFocus) btn.focus();
     }
   });

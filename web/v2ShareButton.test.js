@@ -198,6 +198,30 @@ test('S8 포커스 — 키보드로 누른 뒤(포커스 있음) 끝나면 버�
   _resetFlags();
 });
 
+test('S9 끝난 직후 누름 무시(쿨다운) — 작업이 메인 스레드를 막는 동안 쌓인 두 번째 Enter 가 끝나자마자 한 번 더 돌던 길 0 · 쿨다운 지나면 다시 돈다(0355 qa-fix)', async () => {
+  on();
+  let clock = 1000;
+  const log = spies('downloaded');
+  _setV2ShareDepsForTest({ ...{ buildToday: (a) => { log.build.push(a); return { kind: 'today', labelKey: 'k', sentence: a.final, date: a.date }; } },
+    render: () => {}, share: (c, o) => { log.share.push(o); return Promise.resolve('downloaded'); }, toast: () => {}, canvas: () => ({}), now: () => clock });
+  const { SHARE_COOLDOWN_MS } = await import('./screens/v2-share-button.js');
+  assert.ok(Number.isFinite(SHARE_COOLDOWN_MS) && SHARE_COOLDOWN_MS > 0, '쿨다운 상수가 없다');
+  const btn = v2ShareButton('today', '문장', DATE);
+  await btn.click();
+  assert.equal(log.share.length, 1);
+  clock += 1;                                  // 끝난 직후(쌓여 있던 키)
+  await btn.click();
+  assert.equal(log.share.length, 1, '끝난 직후 누름이 한 번 더 돌았다');
+  clock += SHARE_COOLDOWN_MS - 2;              // 아직 안
+  await btn.click();
+  assert.equal(log.share.length, 1, '쿨다운 안 누름이 돌았다');
+  clock += 1;                                  // 끝난 뒤 정확히 쿨다운 = 다시 돈다
+  await btn.click();
+  assert.equal(log.share.length, 2, '쿨다운 지난 누름이 막혔다(버튼이 죽었다)');
+  _setV2ShareDepsForTest();
+  _resetFlags();
+});
+
 test('S6 조립 인자 = 두 칸뿐 · date = 지을 때 받은 날(누를 때 자정을 넘겨도)', async () => {
   on();
   const RealDate = globalThis.Date;

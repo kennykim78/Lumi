@@ -232,7 +232,10 @@ test('F1~F5 v2 공유 버튼 실렌더', OPTS, async (t) => {
       assert.equal(s.gtag, 0);
       assert.equal(s.dataLayerDelta, 0);
 
-      /* F3 더블탭 */
+      /* F3 더블탭 — 앞 F2 누름의 쿨다운(SHARE_COOLDOWN_MS · 페이지가 쓰는 그 모듈에서 읽는다)이 지난 뒤 누른다(0355 COOL). */
+      const cooldown = await page.evaluate(() => import('/web/screens/v2-share-button.js').then((m) => m.SHARE_COOLDOWN_MS));
+      assert.ok(Number.isFinite(cooldown) && cooldown > 0, '쿨다운 상수를 페이지에서 못 읽었다');
+      await page.waitForTimeout(cooldown + 50);
       await installSpies(page, { result: 'cancelled', delayMs: 600 });
       const btn = page.locator('.v2-share-btn');
       await btn.click();
