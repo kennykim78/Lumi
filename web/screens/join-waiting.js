@@ -54,8 +54,8 @@ function joinRosterRow(m, i) {
   return `<div style="display:flex;align-items:center;gap:12px;"><div style="width:40px;height:40px;border-radius:50%;background:${av.bg};color:${av.fg};display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;">${esc(m && m.initial)}</div><span style="font-size:15px;font-weight:500;flex:1;">${esc(m && m.name)}${badge}</span></div>`;
 }
 
-/** 아직 합류 중 펄스 행. */
-const WAITING_ROW = `<div style="display:flex;align-items:center;gap:12px;"><div style="width:40px;height:40px;border-radius:50%;background:var(--color-surface-alt);display:flex;align-items:center;justify-content:center;gap:2.5px;">
+/** 아직 합류 중 펄스 행 — 함수로 둔다: 최상위 상수면 t() 가 import 시점(사전 적재 전)에 굳어 키 원문이 찍힌다(0355 J1). */
+const waitingRow = () => `<div style="display:flex;align-items:center;gap:12px;"><div style="width:40px;height:40px;border-radius:50%;background:var(--color-surface-alt);display:flex;align-items:center;justify-content:center;gap:2.5px;">
                 <span style="width:4px;height:4px;border-radius:50%;background:var(--friend-gender-unset-ring);animation:yeonaPulse 1.2s ease-in-out infinite;"></span><span style="width:4px;height:4px;border-radius:50%;background:var(--friend-gender-unset-ring);animation:yeonaPulse 1.2s ease-in-out infinite .2s;"></span><span style="width:4px;height:4px;border-radius:50%;background:var(--friend-gender-unset-ring);animation:yeonaPulse 1.2s ease-in-out infinite .4s;"></span>
               </div><span style="font-size:14px;color:var(--color-text-faint);flex:1;">${t('party.waitingMembers')}</span></div>`;
 
@@ -69,7 +69,7 @@ export function joinWaitingHtml(ctx) {
   const members = Array.isArray(c.members) ? c.members : [];
   const count = c.count != null ? c.count : members.length;
   const waiting = c.waiting !== false;
-  const roster = members.map(joinRosterRow).join('') + (waiting ? WAITING_ROW : '');
+  const roster = members.map(joinRosterRow).join('') + (waiting ? waitingRow() : '');
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div style="background:linear-gradient(var(--situation-party),rgba(249,232,214,0));padding:34px 24px 8px;display:flex;flex-direction:column;align-items:center;gap:14px;">
           <span style="position:relative;width:56px;height:56px;display:inline-block;"><svg viewBox="0 0 54 54" width="56" height="56"><line x1="27" y1="10.5" x2="27" y2="3" stroke="var(--illus-curry-body)" stroke-width="2.6" stroke-linecap="round"/><line x1="38.67" y1="15.33" x2="43.97" y2="10.03" stroke="var(--illus-curry-body)" stroke-width="2.6" stroke-linecap="round"/><line x1="43.5" y1="27" x2="51" y2="27" stroke="var(--illus-curry-body)" stroke-width="2.6" stroke-linecap="round"/><line x1="38.67" y1="38.67" x2="43.97" y2="43.97" stroke="var(--illus-curry-body)" stroke-width="2.6" stroke-linecap="round"/><line x1="27" y1="43.5" x2="27" y2="51" stroke="var(--illus-curry-body)" stroke-width="2.6" stroke-linecap="round"/><line x1="15.33" y1="38.67" x2="10.03" y2="43.97" stroke="var(--illus-curry-body)" stroke-width="2.6" stroke-linecap="round"/><line x1="10.5" y1="27" x2="3" y2="27" stroke="var(--illus-curry-body)" stroke-width="2.6" stroke-linecap="round"/><line x1="15.33" y1="15.33" x2="10.03" y2="10.03" stroke="var(--illus-curry-body)" stroke-width="2.6" stroke-linecap="round"/><circle cx="27" cy="27" r="16" fill="var(--mascot-sun-body)"/><circle cx="21.25" cy="24.25" r="2.25" fill="var(--mascot-sun-ink)"/><circle cx="32.25" cy="24.25" r="2.25" fill="var(--mascot-sun-ink)"/><ellipse cx="19" cy="30" rx="3" ry="2" fill="var(--mascot-sun-cheek)"/><ellipse cx="35" cy="30" rx="3" ry="2" fill="var(--mascot-sun-cheek)"/><path d="M22 27 Q27 33 32 27" fill="none" stroke="var(--mascot-sun-ink)" stroke-width="2" stroke-linecap="round"/></svg></span>
