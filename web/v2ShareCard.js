@@ -224,10 +224,25 @@ function fontBox(ctx, text) {
   return { ascent: a, descent: d, height: a + d };
 }
 
+/** 되읽기 기준 글꼴 — 카드 글자 크기(≥30px)와 겹치지 않는 1px 이라, 받아들여진 값과 같게 읽힐 수 없다. */
+const FONT_SENTINEL = '1px serif';
+
+/**
+ * 글꼴을 쓰고 **되읽는다**(0354 W1). 캔버스는 틀린 `font` 를 조용히 무시하고 전 값을 둔다 → 꼴 검사를 통과한
+ * 서체 글자도(`inherit` · `serif,` · `var(--x)` …) 카드를 다른 글꼴로 내보낼 수 있다. 기준값을 먼저 쓰고 새 값을 쓴 뒤
+ * 읽은 값이 기준값 그대로이거나 크기가 없으면 거절로 보고 **던진다**(폴백 0 · 「모르면 터진다」).
+ * 정규형은 브라우저마다 다르므로(무게 생략 · 따옴표) 글자 비교 대신 「바뀌었는가 + 크기가 남았는가」로 가른다.
+ */
 function setFont(ctx, weight, size, family, trackingEm) {
   const font = normalizeFont(`${weight} ${size}px ${family}`);
   assertFont(font, 'setFont');
+  ctx.font = FONT_SENTINEL;
+  const before = ctx.font;
   ctx.font = font;
+  const got = ctx.font;
+  if (got === before || !String(got).includes(`${size}px`)) {
+    throw new Error(`v2ShareCard: font rejected by canvas '${font}' (read back '${String(got)}')`);
+  }
   if ('letterSpacing' in ctx) ctx.letterSpacing = `${size * trackingEm}px`;
 }
 
