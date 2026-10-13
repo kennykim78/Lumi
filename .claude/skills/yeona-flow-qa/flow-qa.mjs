@@ -49,6 +49,9 @@ const SEED = { birth: '1993-05-21', name: '민수', ageConfirmed: '1' };
 const ROUTES = ['#/', '#/today', '#/couple', '#/people', '#/ritual', '#/settings', '#/curious', '#/report', '#/board', '#/v2', '#/v2/today', '#/v2/couple', '#/v2/curious', '#/v2/report', '#/v2/board'];
 const NATIVE_DIALOG = /(?<![.\w])(?:window\.)?(?:alert|confirm|prompt)\s*\(/;
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+// 0356 T5ⓐ — 관측 창을 출력에 적는다. 이 자는 진입 직후 표면만 본다(걸음 ④/ⓒ 는 안 간다 · 공유 탭은 SAFE_TAP 밖).
+// 안 적으면 「flow 0 = 공유 걸음도 봤다」로 읽힌다. 창을 넓히는 일(SUBJECT_GRID·SAFE_TAP)은 T5ⓑ 다 — 여기선 문구만.
+export const OBSERVATION_WINDOW = '관측 창: 진입 직후 · 걸음 ④/ⓒ 미도달 · 공유 탭 제외';
 const SAFE_TAP = /복사|저장|공유|보기|확인|시작|더 보기|열기/;
 const UNSAFE_TAP = /삭제|나가기|초기화|재설정|로그아웃|delete|remove/;
 
@@ -276,7 +279,7 @@ for (const r of rows) {
   const subj = Array.isArray(r.subjects) && r.subjects.length ? r.subjects.join('/') : '—';
   md.push(`| ${r.route} | ${r.actionable} | ${r.deadEnd ? '⛔' : '✓'} | ${r.scrollTop} | ${r.tap} | ${r.reloadActionable} | ${r.leak ? '⛔' : '✓'} | ${subj} |`);
 }
-md.push('', `> 커버리지: 순회 ${ROUTES.length} 라우트 × {정상·탭·리로드}. **미순회(다음 회전): 빈 상태·에러(fetch 차단)·뒤로가기·더블탭·폼보존·시트/다이얼로그 포커스트랩** — 대상 컴포넌트 배선 후 확장.`, '');
+md.push('', `> ${OBSERVATION_WINDOW}`, '', `> 커버리지: 순회 ${ROUTES.length} 라우트 × {정상·탭·리로드}. **미순회(다음 회전): 빈 상태·에러(fetch 차단)·뒤로가기·더블탭·폼보존·시트/다이얼로그 포커스트랩** — 대상 컴포넌트 배선 후 확장.`, '');
 md.push('## ③ 주어 격자 판정 (안 A · WARN · SSOT §A/§A-2)');
 md.push(`- 주어 불일치(subject-mismatch): **${subjectMismatch.length}건** (WARN — exit 코드 미반영)`);
 md.push(`- 라우트별 허용표: ${Object.entries(SUBJECT_GRID).map(([k, v]) => `\`${k}\`=[${v.join('/')}]`).join(' · ')}`);
@@ -293,9 +296,10 @@ await writeFile(join(outDir, 'flow-qa-report.md'), md.join('\n'), 'utf8');
 // ★ subject-mismatch = WARN → exit 코드 미반영(BLOCKING 금지). 블로킹 위반만 게이트를 깬다.
 const blocking = violations.filter((v) => !WARN_KINDS.has(v.kind));
 const warnings = violations.filter((v) => WARN_KINDS.has(v.kind));
-if (JSON_OUT) console.log(JSON.stringify({ violations, blocking, warnings, rows, staticRes }, null, 2));
+if (JSON_OUT) console.log(JSON.stringify({ observationWindow: OBSERVATION_WINDOW, violations, blocking, warnings, rows, staticRes }, null, 2));
 else {
   console.log(`flow-qa: ${blocking.length} blocking · ${warnings.length} warn · report → _workspace/flow-qa-report.md`);
+  console.log(`  ${OBSERVATION_WINDOW}`);
   for (const v of blocking) console.log(`  [${v.kind}] ${v.where} — ${v.detail}`);
   for (const v of warnings) console.log(`  [WARN ${v.kind}] ${v.where} — ${v.detail}`);
 }
