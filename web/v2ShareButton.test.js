@@ -1,7 +1,7 @@
 /**
  * `web/screens/v2-share-button.js` 잠금 — 판정 `0352 §10-5 D4-3` · `D4-4`(노드 · 가짜 DOM · 빠름).
  *
- *   S1 ★플래그 — 국가 설정 kr · vn 둘 다 `features.v2Share === false` · 코드 기본(폴백) false · 꺼지면 버튼 null(DOM 0) · 켜면 하나.
+ *   S1 ★플래그 — 국가 설정 kr = true(0354 F · K-018 ①) · vn = false · 코드 기본(폴백) false · 꺼지면 버튼 null(DOM 0) · 켜면 하나.
  *   S2 꼴 — `<button type="button" class="v2-share-btn[ v2-share-btn--couple]" data-role="share" data-subject="meta">` · 글자 = t('common.share') · 인라인 스타일 0.
  *   S3 ★흐름 — build → render → share(canvas, {fileName}) · shared = 토스트 feedback.shared · downloaded = feedback.saved · cancelled = 토스트 0 ·
  *      share 두 번째 인자 열쇠 = fileName 하나(⛔shareTitle · shareText 0).
@@ -62,13 +62,20 @@ function spies(shareResult = 'downloaded') {
   return log;
 }
 
-test('S1 플래그 — kr · vn 설정 false · 코드 기본 false · 꺼지면 null · 켜면 하나', () => {
-  for (const c of ['kr', 'vn']) {
-    const cfg = JSON.parse(readFileSync(join(ROOT, `locale/${c}/config.json`), 'utf8'));
-    assert.equal(cfg.features.v2Share, false, `${c} 설정이 false 가 아니다`);
-  }
+test('S1 플래그 — kr 설정 true · vn 설정 false · 코드 기본 false · KR 설정으로 버튼 각 1 · VN · 폴백 0', () => {
+  const cfgOf = (c) => JSON.parse(readFileSync(join(ROOT, `locale/${c}/config.json`), 'utf8'));
+  assert.equal(cfgOf('kr').features.v2Share, true, 'kr 설정이 true 가 아니다(0354 F · K-018 ①)');
+  assert.equal(cfgOf('vn').features.v2Share, false, 'vn 설정이 false 가 아니다');
   assert.equal(parseFeatures(null).v2Share, false, '코드 기본(폴백)이 false 가 아니다');
+  /* ⓐ 국가 설정을 실제 파일에서 읽어 앉힌다(베낀 값 0) — 오늘 · 궁합 각 1 / VN · 폴백 각 0. */
   _resetFlags();
+  _setFlagsForTest(cfgOf('kr').features);
+  assert.ok(v2ShareButton('today', '문장', DATE), 'KR 설정에서 오늘 버튼이 없다');
+  assert.ok(v2ShareButton('couple', '문장', DATE), 'KR 설정에서 궁합 버튼이 없다');
+  _setFlagsForTest(cfgOf('vn').features);
+  assert.equal(v2ShareButton('today', '문장', DATE), null);
+  assert.equal(v2ShareButton('couple', '문장', DATE), null);
+  _resetFlags();                       // 폴백(설정 미로드)
   assert.equal(v2ShareButton('today', '문장', DATE), null);
   assert.equal(v2ShareButton('couple', '문장', DATE), null);
   _setFlagsForTest({ v2Share: false });

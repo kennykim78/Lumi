@@ -1,0 +1,79 @@
+✔ ageFromBirth — 생일 경계(만 13세 정확=13, 하루 전=12) (3.655ms)
+✔ ageFromBirth — 월/일 미도래 시 -1 보정 (0.5472ms)
+✔ ageFromBirth — asOf 미지정 시 오늘 기준(호출부 계약 유지) (57.869ms)
+✔ AG-VN1 ★나라마다 최소연령이 다르다 — VN 16 · KR 13(대조군) (0.8184ms)
+✔ AG-VN2 ★로케일 config 가 폴백과 **같은 말을 한다**(둘이 갈리면 어느 쪽이 참인지 모른다) (2.4966ms)
+✔ AG-VN3 ★★경계에서 갈린다 — 베트남 15세는 막히고 16세는 통과 (0.6784ms)
+✔ AG-VN4 ★게이트가 그 값을 **실제로 쓴다**(소스 모양 · 배선이 끊기면 운다) (18.1999ms)
+✔ PO1 ① KR 은 과금이 꺼져 있다 — Kenny 결정(2026-08-26)이 정본이다 (8.6751ms)
+✔ PO2 ② VN 은 안 변했다(대조군 · 회귀 0) (2.2356ms)
+✔ PO3 ③ `flags.js` **기본값은 불변**이다 — 안전측 true 는 다른 지역의 것이다 (1.5861ms)
+✔ PO4 ★라벨이 비면 **버튼을 안 그린다** — 빈 원색 버튼을 남기지 않는다 (2.0015ms)
+✔ PO5 ★두 마운트 자리에 **같은 게이트**가 걸렸다(경로에 따라 갈리면 안 된다) (10.4641ms)
+✔ RA1 ★아카이브를 채우는 자는 **하나뿐**이다(쓰는 문이 늘면 운다) (468.2401ms)
+✔ RA2 ★★그 하나를 부르는 자리가 **결제 완료 경로 하나**다 (475.7947ms)
+✔ RA3 ★★★그 경로는 `premiumEnabled` 뒤에 있다(★과금이 켜지면 이 줄이 뜻을 잃는다) (2.951ms)
+✔ RA4 ★아카이브 두 진입이 **기록을 요구한다**(없으면 되돌아간다) (0.9432ms)
+✔ RA5 ★두 이벤트는 **아카이브 안에서만** 난다(밖으로 새면 운다) (2.8174ms)
+✔ D0-2 ① 오늘 — 출력 = 손으로 적은 네 칸 그대로(라벨 키 · 문장 · 날짜 · 면 종류) (5.2311ms)
+✔ D0-2 ② 궁합 — 출력 = 네 칸 그대로 · 라벨 키 = v2steps.coupleShareLabel(copy 표 RC24-L · 0352 §10 D4-1) (0.7499ms)
+✔ D4-1 궁합 라벨 키 — ko = copy 표 새 글자 · vi = [VI-TODO] 표지 · 두 사전 모두 실재 (32.5091ms)
+ℹ [D4-1] copy 표 새 글자 「오늘의 케미 한 문장」 · ko 「오늘의 케미 한 문장」 · vi 「[VI-TODO] 오늘의 케미 한 문장」
+✔ D0-2 ③ 오늘 — 가짜 결과를 통째로 펼쳐 넘겨도 직렬화에 담지 않을 것 0 (0.7327ms)
+ℹ [D0-2 ③] 바늘 47개 · 샌 것 0개
+✔ D0-2 ④ 궁합 — 가짜 결과를 통째로 펼쳐 넘겨도 직렬화에 담지 않을 것 0 (1.1834ms)
+ℹ [D0-2 ④] 바늘 47개 · 샌 것 0개
+✔ D0-2 ⑤ 둘째 위치 인자로 사람 객체를 밀어 넣어도 0 — 받을 손이 하나뿐이다 (0.6351ms)
+✔ D0-2 ⑥ 모르면 터진다 — 빈 문장 · 문자열 아님 · 남은 자리표시 · 틀린 날짜 (6.5843ms)
+ℹ [D0-2 ⑥] 터져야 할 입력 15개 · 터진 것 15개
+✔ D0-2 ⑦ import — web/ · public/ 에서 v2Share 를 부르는 파일 = 버튼 모듈 하나뿐(D4-3) (1154.2277ms)
+ℹ [D0-2 ⑦] 본 파일 290개 · 뺀 것 2개(web/v2Share.js · web/v2Share.test.js) · import 한 파일 2개: web/screens/v2-share-button.js · web/v2ShareFlow.test.js
+✔ D0-2 ⑦-b import 잣대 자기 시험 — 네 꼴은 잡고 말하는 줄은 안 잡는다 (1.4805ms)
+✔ S1 플래그 — kr 설정 true · vn 설정 false · 코드 기본 false · KR 설정으로 버튼 각 1 · VN · 폴백 0 (12.1903ms)
+✔ S2 꼴 — 버튼 · 클래스 하나(+궁합 수식) · data-role · data-subject meta · 글자 t(common.share) · 인라인 스타일 0 (0.9427ms)
+✔ S3 흐름 — shared / downloaded / cancelled 토스트 · share 인자 = fileName 하나 (116.4607ms)
+✔ S4 일하는 동안 disabled + aria-busy · 두 번째 누름 무시 · 끝나면 풀림 (2.3514ms)
+✔ S5 실패 — 던져도 토스트 0 · 글자 그대로 · 다시 살아남 · 문서에 새 요소 0 (4.4449ms)
+✔ S6 조립 인자 = 두 칸뿐 · date = 지을 때 받은 날(누를 때 자정을 넘겨도) (2.0416ms)
+✔ S7 계측 0(D4-4) — 버튼 경로 import 닫힘에 analytics.js 0 · 계측 글자 0 (333.1332ms)
+ℹ [S7] 닫힘 14 파일: engine/element.js · engine/summon.js · engine/zodiacHarmony.js · web/capture.js · web/engineCache.js · web/flags.js · web/i18nClient.js · web/qr.js · web/screens/v2-share-button.js · web/share.js · web/ui/feedback/toast.js · web/ui/mascot.js · web/v2Share.js · web/v2ShareCard.js
+ℹ [S7] 새 경로 3 파일(주석·문자열 뺀 코드) × 낱말 5 · 걸린 것 0
+✔ K1 기하 상수 = 판 data-card 넷(칸마다 · 절대수) (82.8273ms)
+ℹ [K1] 판 카드 4 · 비교 칸 112 = 28 × 4 · 어긋남 0 · 판에서 안 온 상수 1(sentenceMaxLines)
+✔ K2 물들임 시작색 파서 — 토큰 첫 정지 = 판 16c 시작색 · 꼴 밖은 전부 던진다 (26.3491ms)
+ℹ [K2] 토큰 정지 2개 읽음 · 시작색 #F9E8D6 · 판 #F9E8D6
+ℹ [K2] 꼴 밖 13개 · 던진 것 13개
+✔ K3 궁합 물들임 = --v2-compat-tint = 판 16d 시작색(단색 변수) (2.2926ms)
+✔ K4 문장 19 전수 — 오늘 {final} 14 · 궁합 {story} 5 · 전부 58 자 이하 (2.7515ms)
+ℹ [K4] 문장 19 · 최장 58자(step.final.13) · 58 초과 0
+✔ K5 4 줄 상한 — 5 줄 문장은 던지고 4 줄은 선다(글자 크기 줄이기 0) (2.8208ms)
+✔ K6 그린 글자 = 라벨 · 문장 · 날짜 · CTA · 워드마크 뿐 · 색 = 변수 값 · 날짜 빈 글자면 날짜 줄 0 (15.1667ms)
+✔ K7 변수가 비면 던진다 · 모르는 kind · 빈 라벨 던진다 (2.822ms)
+✔ K10 G1 색·글꼴 꼴 검사 — 꼴 밖은 던진다(캔버스는 잘못된 fillStyle 을 조용히 무시한다) · 올바른 꼴은 통과 (94.1862ms)
+ℹ [K10] 망가뜨린 변수·값 121개 모두 던짐 · 통과 꼴 6개
+✔ K11 실토큰 글꼴 — tokens.css 의 --font-family(두 줄 · 줄바꿈째) 가 그대로 읽혀도 통과 · 공백은 하나로 접힌다 (4.5247ms)
+ℹ [K11] 실토큰 줄바꿈 1개 · 정규화 길이 129
+✔ K12 글꼴 되읽기 — 캔버스가 조용히 거절한 서체는 던진다(qa 12 + 재측정 7 전수) · 받은 서체는 그대로 그린다 (13.1368ms)
+ℹ [K12] 거절 값 12/12 잡음 · 재측정 포함 19/19
+✔ K8 날짜 — Intl 연월일 ko = 판 16c 날짜 글자 · 형식 밖 / 잘못된 태그 → 빈 글자 (164.3475ms)
+ℹ [K8] ko 「2026년 10월 12일」 · 판 「2026년 10월 12일」 · vi 「12 tháng 10, 2026」
+✔ K9 JS hex 0 · drawWordmark = capture.js export 재사용 (5.2893ms)
+✔ F1~F5 v2 공유 버튼 실렌더 (80696.7301ms)
+ℹ [F1] 꺼짐 — 오늘 ④ 버튼 0 · 궁합 ⓒ 버튼 0 · pageerror 0
+ℹ [F2] 오늘 — 버튼 1 · ④ 안 true · 앞 형제 v2-step__mini-deck · 마지막 true
+ℹ [F2] 조립 인자 [{"final":"운은 조심하라고 나왔는데 카드는 아직 한쪽을 가리키지 않았어요. 작게 해 보고 정하세요.","date":"2026-01-02"}] · 카드 [{"w":1080,"h":1920,"opts":["fileName"],"png":146894}] · fillText 8 · gtag 0 · dataLayer +0 · 토스트 「저장했어요」
+ℹ [F3] 일하는 중 {"disabled":true,"aria":"true"} · 끝 {"disabled":false,"aria":null} · 조립 1 회 · 카드 1
+ℹ [F4] ⓐ 버튼 0 · ⓑ(busy) 버튼 0 · ⓒ 버튼 1 · 앞 형제 v2-step__score-row · 클래스 v2-share-btn v2-share-btn--couple
+ℹ [F5] 제외 바늘 2: 나(한 글자)
+ℹ [F5] 바늘 24(입력 13 + 화면 17 · 칸별 {"understand":1,"interp":1,"interpLabel":1,"stepLabel":1,"score":1,"myToday":1,"faceChip":1,"cards":2,"cardMeans":2,"pairLabels":4,"todayPair":4}) · 인자+fillText 에 걸린 것 0
+ℹ [F4] 다시 열기 — 상태 done · 버튼 1 · 보임 true · pageerror 0
+✔ F6 버튼 옷 = 판 16a(오늘) · 16b(궁합) 실측 (61346.7302ms)
+ℹ [F6] 칸 26(= 13 × 2) · 제외 1(절대 폭) · 어긋남 0
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 145797.3101

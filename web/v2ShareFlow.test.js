@@ -1,8 +1,8 @@
 /**
  * v2 공유 버튼 실렌더 잠금 — 판정 `0352 §10-5 D4-3` ⓐ~ⓒ · `D4-4`(브라우저 · 430 · 시계·anonId·생일 고정).
  *
- *   F1 ★플래그 꺼짐(국가 설정 그대로) — 오늘 ④ · 궁합 ⓒ 끝까지 가도 `.v2-share-btn` 0.
- *   F2 ★오늘 켬 — 버튼 1 · 자리 = `.v2-step--4` 안 작은 카드 셋 줄 **다음 형제** · 글자 = ko common.share ·
+ *   F1 ★플래그 꺼짐(오버라이드 false = VN 설정 · 폴백과 같은 꼴 · 0354 F: KR 설정은 이제 true) —오늘 ④ · 궁합 ⓒ 끝까지 가도 `.v2-share-btn` 0.
+ *   F2 ★오늘 켬(KR 설정 그대로 · 오버라이드 0) —버튼 1 · 자리 = `.v2-step--4` 안 작은 카드 셋 줄 **다음 형제** · 글자 = ko common.share ·
  *      누르면 조립 인자 = `{final, date}` 두 칸 · final = 화면 「오늘 한 문장」 글자 · ★date = 그 면이 그린 날(자정 넘겨 눌러도 그날) ·
  *      카드 1080×1920 · 그린 글자 = 라벨(ko finalLabel) · 문장 줄(이으면 final) · 날짜 · CTA · ye · na 뿐 · 토스트 = ko feedback.saved ·
  *      gtag / dataLayer 0 회(D4-4).
@@ -67,7 +67,9 @@ async function newPage(browser, { flagOn, time }) {
     'lumi:anonId': ANON, 'lumi:ageConfirmed': '1', 'lumi:selfBirth': ME.birth,
     'lumi:selfBirthHour': String(ME.hour), 'lumi:selfName': ME.name,
   };
-  if (flagOn) seed['lumi:flagOverrides'] = JSON.stringify({ v2Share: true });
+  /* 0354 F — KR 설정이 v2Share=true 로 착지했다. 켬 = 오버라이드 0(국가 설정 그대로 · 진짜 문) ·
+   * 꺼짐 = 오버라이드 false(VN 설정 · 폴백과 같은 꼴). */
+  if (!flagOn) seed['lumi:flagOverrides'] = JSON.stringify({ v2Share: false });
   await ctx.addInitScript(({ sd, anon }) => {
     if (localStorage.getItem('lumi:anonId') !== anon) {
       localStorage.clear();

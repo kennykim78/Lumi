@@ -1,0 +1,74 @@
+✔ L1 ★원래 결함 — 주석을 쓰면 늘어나는 수를 잠그면 안 된다 (126.2205ms)
+✔ L2 ★★규율이 문장으로 잠겨 있다(조건 3ⓓ) (0.7288ms)
+✔ L3 ★세 갈래로 갈라 센다 — 0 은 언제나 신호다 (1749.2316ms)
+✖ L4 ★★남는 소음이 0 이다 — 대리가 문 것은 전부 읽어서 확인했다 (583.9667ms)
+✔ L5 ★대리는 대리다 — 이름으로 세면 이름에 속는다 (0.6494ms)
+✔ L7 ★★잣대를 이름에서 형태·경로로 좁혔다(지시 0088 조건 4ⓐ) (1503.5237ms)
+✖ L8 ★★잔여 오탐 0 — 좁힌 뒤에도 손 등재가 필요한 만큼만(조건 4ⓒ) (1450.451ms)
+✔ L9 ★★자기 파일 제외가 규율이다(조건 4ⓑ) (1.353ms)
+✔ L10 ★★CLI 가 **실제로 돈다**(모듈 초록과 다른 축) (3318.591ms)
+✔ L11 ★CLI 통은 `narrowKind` 의 **치역 전부**를 덮는다(새 갈래가 생기면 빨개진다) (680.7785ms)
+✔ L6 ★추출기가 바닥·상한을 잠금으로 세지 않는다 (0.9012ms)
+✔ L12 ★★문자열 안의 단언은 **안 센다** — 양성·음성 둘 다 (0.8133ms)
+✔ L13 ★인구조사가 낸 행은 **하나도 빠짐없이 문자열 밖**이다(실물 불변식) (618.702ms)
+✔ L14 ★고침의 크기 — 옛 잣대(자리를 안 묻는다)와 **나란히** 잰다(실물에서 갈리나) (1213.2692ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 12
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14960.8235
+
+✖ failing tests:
+
+test at tools\count-locks.test.mjs:58:1
+✖ L4 ★★남는 소음이 0 이다 — 대리가 문 것은 전부 읽어서 확인했다 (583.9667ms)
+  AssertionError [ERR_ASSERTION]: 훑은 결과를 절대수로 잠근 자리가 새로 생겼다 — 바닥으로 바꾸거나 신호임을 등재해라
+  + actual - expected
+  
+  + [
+  +   'tools/comp-coverage-matrix.test.mjs:1400 hits'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/kenny_work/260630_Lumi/tools/count-locks.test.mjs:61:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'tools/comp-coverage-matrix.test.mjs:1400 hits' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools\count-locks.test.mjs:100:1
+✖ L8 ★★잔여 오탐 0 — 좁힌 뒤에도 손 등재가 필요한 만큼만(조건 4ⓒ) (1450.451ms)
+  AssertionError [ERR_ASSERTION]: 좁힌 잣대로도 안 갈리는 자리가 새로 생겼다 — 등재하거나 잣대를 더 좁혀라
+  + actual - expected
+  
+  + [
+  +   'tools/comp-coverage-matrix.test.mjs:1400 hits'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/kenny_work/260630_Lumi/tools/count-locks.test.mjs:104:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'tools/comp-coverage-matrix.test.mjs:1400 hits' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
