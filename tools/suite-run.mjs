@@ -7,7 +7,7 @@
  */
 import { spawn } from 'node:child_process';
 import { tryAcquire, overlapMessage, OVERLAP_EXIT, lockFile, pidAlive } from './_suite-lock.mjs';
-import { readProcTable, ancestorChain, killTree } from './_proc-tree.mjs';
+import { readProcTable, readProcTableAsync, ancestorChain, killTree, REREAD } from './_proc-tree.mjs';
 import { suiteFiles, splitArgs, unknownFlagValueSuspects } from './_suite-files.mjs';
 
 const kind = process.env.LUMI_SUITE_LOCK_KIND || 'suite';
@@ -60,17 +60,57 @@ if (positional.length > 0) {
 /* ★`0346 §3 T1` 고아 방지 — 0344 G″ 에서 래퍼(파이프의 읽는 쪽)가 600 s 한도에 죽었는데 바로 위 부모 `cmd.exe` 는 살아 있어서,
  *   이 판은 그걸 모르고 잠금을 쥔 채 일곱 프로세스가 유휴로 남았다(`stdio:'inherit'` 라 파이프가 닫힌 것도 모른다).
  *   ⇒ 시작할 때 **조상 사슬 전체**를 적고, 하나라도 죽으면 자기 자식 나무를 **PID 로** 끝내고 잠금을 푼다(이름으로 죽이기 0 · 남의 node 0).
- *   표를 못 읽으면 감시를 바로 위 부모 하나로 **좁히고 그 사실을 찍는다**. `LUMI_SUITE_ORPHAN_WATCH=0` 이면 끈다(찍는다). */
+ *   `LUMI_SUITE_ORPHAN_WATCH=0` 이면 끈다(찍는다).
+ * ★`0356 T2` 첫 표 읽기가 실패해도 부모 하나로 **눌러앉지 않는다**. 옛 판은 한도(15 s)를 넘기면 감시를 `process.ppid` 하나로
+ *   좁힌 채 끝까지 갔다 — 부하 아래서 표 읽기가 늦으면(실측 21.6 s · `_workspace/0356/T2/`) 바로 위 부모(cmd.exe)는 살아 있으니
+ *   감시가 영원히 안 울고 0344 G″ 와 같은 고아가 남는다(S8 빨강 「넷 다 살아 있음」 = 이 꼴). ⇒ 부모 하나를 지키는 **동안**
+ *   표를 비동기로 다시 읽어 읽히면 넓힌다. 끝내 못 읽으면 ★로 크게 찍는다(던지지 않는다 — 느린 기계에서 전수를 죽이지 않는다). */
 const ORPHAN_EXIT = 76;
 const WATCH_MS = Number(process.env.LUMI_SUITE_WATCH_MS) || 2000;
+const { tries: REREAD_TRIES, timeoutMs: REREAD_TIMEOUT_MS, gapMs: REREAD_GAP_MS } = REREAD;   // 까닭은 `_proc-tree.mjs` REREAD 주석
 for (const s of [process.stdout, process.stderr]) s.on('error', () => { /* 읽는 쪽이 죽은 파이프(EPIPE) — 정리 전에 터지지 않게 */ });
 let ancestors = [];
+let cancelReread = null;
+process.on('exit', () => { if (cancelReread) cancelReread(); });
+const chainText = (a) => `조상 ${a.length}개(${a.join(' ')})`;
+
+/** 첫 읽기 실패 뒤 — 부모 하나를 지키는 동안 표를 비동기로 다시 읽어 넓힌다. 판의 끝을 막지 않는다(_proc-tree 가 unref). */
+function rereadAndWiden(attempt = 1) {
+  const t0 = Date.now();
+  const r = readProcTableAsync(REREAD_TIMEOUT_MS);
+  cancelReread = r.cancel;
+  r.promise.then((table) => {
+    cancelReread = null;
+    const ms = Date.now() - t0;
+    const chain = ancestorChain(table, process.pid);
+    if (chain.length === 0) {
+      console.error(`★★ 고아 감시: 끝내 좁음 — 다시 읽은 표(${attempt}회째 ${ms} ms)에 조상 사슬이 0 · 부모 ${process.ppid} 하나만 본다 → 그 위 래퍼가 죽어도 이 판은 스스로 안 끝나고 잠금을 쥔다`);
+      return;
+    }
+    ancestors = chain;
+    console.error(`ℹ 고아 감시: 넓힘 — 다시 읽기 ${attempt}회째 ${ms} ms · ${chainText(ancestors)}`);
+  }, (e) => {
+    cancelReread = null;
+    const ms = Date.now() - t0;
+    if (attempt < REREAD_TRIES) { setTimeout(() => rereadAndWiden(attempt + 1), REREAD_GAP_MS).unref(); return; }
+    console.error(`★★ 고아 감시: 끝내 좁음 — 표 다시 읽기 ${attempt}회 모두 실패(마지막 ${ms} ms · ${e.message}) · 부모 ${process.ppid} 하나만 본다 → 그 위 래퍼가 죽어도 이 판은 스스로 안 끝나고 잠금을 쥔다`);
+  });
+}
+
 if (process.env.LUMI_SUITE_ORPHAN_WATCH === '0') {
   console.error('ℹ 고아 감시 꺼짐(LUMI_SUITE_ORPHAN_WATCH=0) — 래퍼가 죽어도 이 판은 스스로 안 끝난다');
 } else {
-  try { ancestors = ancestorChain(readProcTable(), process.pid); } catch (e) { console.error(`★조상 표를 못 읽었다(${e.message}) — 감시를 바로 위 부모 하나로 좁힌다`); }
+  const t0 = Date.now();
+  let firstErr = null;
+  try { ancestors = ancestorChain(readProcTable(), process.pid); } catch (e) { firstErr = e; }
+  const ms = Date.now() - t0;
   if (ancestors.length === 0) ancestors = [process.ppid];
-  console.error(`ℹ 고아 감시: 조상 ${ancestors.length}개(${ancestors.join(' ')}) · ${WATCH_MS} ms 간격 — 하나라도 죽으면 자식 나무를 PID 로 끝내고 잠금을 푼다`);
+  if (firstErr) {
+    console.error(`ℹ 고아 감시: 좁음(잠시) — 첫 표 읽기 실패 ${ms} ms(${firstErr.message}) · 부모 ${process.ppid} 하나를 지키며 표를 비동기로 다시 읽는다(최대 ${REREAD_TRIES}회 · 회당 ${REREAD_TIMEOUT_MS} ms) · ${WATCH_MS} ms 간격`);
+    rereadAndWiden();
+  } else {
+    console.error(`ℹ 고아 감시: ${chainText(ancestors)} · 표 읽기 ${ms} ms · ${WATCH_MS} ms 간격 — 하나라도 죽으면 자식 나무를 PID 로 끝내고 잠금을 푼다`);
+  }
 }
 
 const child = spawn(process.execPath, ['--test', ...args], { stdio: 'inherit' });

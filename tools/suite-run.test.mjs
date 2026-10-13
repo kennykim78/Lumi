@@ -173,7 +173,7 @@ test('S7b — ★모르는 값 플래그를 실제로 주면 던진다(종료 1 
  * ★gp → mid 는 `detached: true` 다 — 윈도우의 Node(libuv)는 자식을 「부모가 닫히면 같이 죽는」 작업 객체에 넣는다.
  *   그 꼴이면 gp 를 죽이는 순간 아래가 전부 강제 종료돼 잠금만 남는다(첫 HEAD 판이 그랬다 · `_workspace/0346/T1/red-at-head-nodetach.txt`).
  *   0344 G″ 의 고아 일곱은 살아 남았다 → 래퍼 아래가 그 작업 객체 밖이었다. 그 꼴을 재려고 떼어 낸다.
- * ⚠️안 보는 것: 조상 표를 못 읽는 환경의 좁힌 감시(출력에 찍힌다) · posix 의 나무 끝내기(이 기계는 윈도우) · 재사용된 PID. */
+ * ⚠️안 보는 것: 다시 읽기 창 안에서 죽은 조상(아래 0356 T2 주석) · posix 의 나무 끝내기(이 기계는 윈도우) · 재사용된 PID. */
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 const waitFor = async (pred, ms) => {
   const end = Date.now() + ms;
@@ -181,10 +181,26 @@ const waitFor = async (pred, ms) => {
   return pred();
 };
 
-test('S8 — ★래퍼(조부모)가 죽으면 바로 위 부모가 살아 있어도 30 s 안에 잠금 0 · 자식 PID 0', async () => {
+/* ★`0356 T2` — S8 은 gp 를 죽이기 **전에** 감시가 자리 잡기를 기다린다(suite-run stderr 의 `ℹ 고아 감시: 조상 N개` · `넓힘` · `★★ 끝내 좁음`).
+ *   첫 표 읽기가 실패하면 감시는 잠시 부모 하나로 좁았다가 비동기 다시 읽기로 넓힌다 — 그 창 안에서 죽은 조상은 표에 없어
+ *   사슬에 못 든다(도구의 안 보는 것 · `_proc-tree.mjs` 머리). 실제 고아(0344 G″)는 래퍼가 600 s 한도에 죽은 꼴이라 창 밖이다.
+ *   ⇒ 자리 잡기 대기는 30 s 정리 판정과 **따로** 센다(정리 30 s 는 그대로). 끝내 좁음이면 그 줄을 들고 빨강.
+ * ★gp 가 mid 의 stderr 를 버리지 않고 파일로 남긴다 — 빨강이면 `고아 감시` 줄이 단언 메시지에 붙는다(다음 빨강이 원인을 들고 온다).
+ * ★S8n = 시험 손잡이 `LUMI_PROC_TABLE_TIMEOUT_MS=1` 로 첫 읽기를 결정론으로 실패시킨 판 — 다시 읽기가 없으면 「넷 다 살아 있음」으로 운다. */
+const { REREAD } = await import('./_proc-tree.mjs');
+/* 자리 잡기 대기 = 첫 동기 읽기 한도(15 s) + 다시 읽기 최악(횟수 × (한도 + 간격)) + 여유 30 s — 이 안에 넓힘도 ★도 없으면 도구가 멈춘 것이다. */
+const WATCH_SETTLE_MS = 15000 + REREAD.tries * (REREAD.timeoutMs + REREAD.gapMs) + 30000;
+const watchLines = (file) => (existsSync(file) ? readFileSync(file, 'utf8') : '').split(/\r?\n/).filter((l) => l.includes('고아 감시') || l.includes('조상 표'));
+const WATCH_SETTLED = /ℹ 고아 감시: (조상 \d+개|넓힘)|★★ 고아 감시: 끝내 좁음/;
+
+test('S8 — ★래퍼(조부모)가 죽으면 바로 위 부모가 살아 있어도 30 s 안에 잠금 0 · 자식 PID 0', () => orphanCase({}));
+test('S8n — ★첫 표 읽기 실패(손잡이)여도 다시 읽어 넓히고, 래퍼가 죽으면 30 s 안에 잠금 0 · 자식 PID 0', () => orphanCase({ LUMI_PROC_TABLE_TIMEOUT_MS: '1' }));
+
+async function orphanCase(extraEnv) {
   const dir = mkdtempSync(join(tmpdir(), 'lumi-suite-orphan-'));
   const lock = join(dir, 'suite.lock');
   const pidsFile = join(dir, 'pids.json');
+  const errFile = join(dir, 'suite-stderr.txt');
   const recorded = [];
   writeFileSync(join(dir, 'sleep.test.mjs'),
     `import { writeFileSync } from 'node:fs';\nimport { test } from 'node:test';\n`
@@ -196,24 +212,29 @@ test('S8 — ★래퍼(조부모)가 죽으면 바로 위 부모가 살아 있�
     + `writeFileSync(${JSON.stringify(join(dir, 'suite.pid'))}, String(c.pid));\n`
     + `setInterval(() => {}, 1000);\n`);   // cmd.exe 처럼 — 자식이 끝나도 스스로는 안 죽는다(시험이 끝에 치운다)
   writeFileSync(join(dir, 'gp.mjs'),
-    `import { spawn } from 'node:child_process';\n`
+    `import { spawn } from 'node:child_process';\nimport { appendFileSync } from 'node:fs';\n`
     + `const m = spawn(process.execPath, [${JSON.stringify(join(dir, 'mid.mjs'))}], { stdio: ['ignore', 'pipe', 'pipe'], cwd: ${JSON.stringify(dir)}, detached: true, windowsHide: true });\n`
-    + `m.stdout.on('data', () => {}); m.stderr.on('data', () => {});\n`
+    + `m.stdout.on('data', () => {}); m.stderr.on('data', (d) => appendFileSync(${JSON.stringify(errFile)}, d));\n`
     + `setInterval(() => {}, 1000);\n`);
-  const gp = spawn(process.execPath, [join(dir, 'gp.mjs')], { stdio: 'ignore', cwd: dir, env: childEnv(dir) });
+  const env = { ...childEnv(dir), ...extraEnv };
+  const gp = spawn(process.execPath, [join(dir, 'gp.mjs')], { stdio: 'ignore', cwd: dir, env });
   recorded.push(gp.pid);
+  const why = () => `\n  고아 감시 줄:\n    ${watchLines(errFile).join('\n    ') || '(없음)'}`;
   try {
     const started = await waitFor(() => existsSync(pidsFile) && existsSync(lock), 30000);
-    assert.equal(started, true, 'fixture 시험이 안 떴다(측정 환경)');
+    assert.equal(started, true, `fixture 시험이 안 떴다(측정 환경)${why()}`);
     const { worker, runner } = JSON.parse(readFileSync(pidsFile, 'utf8'));
     const mid = Number(readFileSync(join(dir, 'mid.pid'), 'utf8'));
     const suite = Number(readFileSync(join(dir, 'suite.pid'), 'utf8'));
     recorded.push(mid, suite, runner, worker);
     assert.equal(JSON.parse(readFileSync(lock, 'utf8')).pid, suite, '잠금 주인이 suite-run 이 아니다');
+    const settled = await waitFor(() => watchLines(errFile).some((l) => WATCH_SETTLED.test(l)), WATCH_SETTLE_MS);
+    assert.equal(settled, true, `★고아 감시가 ${WATCH_SETTLE_MS} ms 안에 자리 잡지 않았다(좁은 채 멈춤)${why()}`);
+    assert.equal(watchLines(errFile).some((l) => l.includes('끝내 좁음')), false, `★고아 감시가 끝내 좁다${why()}`);
     process.kill(gp.pid);   // 래퍼를 PID 로 죽인다 — 이 시험이 띄운 프로세스만
     const cleaned = await waitFor(() => !existsSync(lock) && ![suite, runner, worker].some(alive), 30000);
     const left = { lock: existsSync(lock), suite: alive(suite), runner: alive(runner), worker: alive(worker) };
-    assert.equal(cleaned, true, `★30 s 안에 안 치워졌다: ${JSON.stringify(left)}`);
+    assert.equal(cleaned, true, `★30 s 안에 안 치워졌다: ${JSON.stringify(left)}${why()}`);
     assert.equal(alive(mid), true, '★바로 위 부모(mid)가 먼저 죽었다 — 이 시험은 「부모 생존 꼴」을 못 들었다');
   } finally {
     for (const pid of recorded.reverse()) { try { process.kill(pid); } catch { /* 이미 없다 */ } }
@@ -223,7 +244,7 @@ test('S8 — ★래퍼(조부모)가 죽으면 바로 위 부모가 살아 있�
     await waitFor(() => { try { rmSync(dir, { recursive: true, force: true }); rmErr = null; return true; } catch (e) { rmErr = e; return false; } }, 15000);
     if (rmErr) console.error(`ℹ 임시 폴더를 못 지웠다(${rmErr.code}): ${dir}`);
   }
-});
+}
 
 test('S10 — 조상 사슬(순수 · 이름 표): 재사용 PID(부모가 더 늦게 태어남) · 시스템 · 표에 없음 · 순환에서 멈춘다', async () => {
   const { parseProcTable, ancestorChain } = await import('./_proc-tree.mjs');
