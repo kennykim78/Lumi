@@ -53,7 +53,7 @@ import { stripStrings } from "../../../tools/strip-strings.mjs";
 import { strictKeys } from "../../../tools/_strict-keys.mjs";
 import { audit as silentReadAudit, FAKE_INTERP_KNOWN } from "../../../tools/silent-read.mjs";
 import { skipVerdict } from "../../../tools/qa-skip-verdict.mjs";
-import { isTimeoutError, testsTimeoutMs, testsVerdict } from "../../../tools/qa-tests-verdict.mjs";
+import { isTimeoutError, testsTimeoutMs, testsVerdict, failLog } from "../../../tools/qa-tests-verdict.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const FAST = process.argv.includes("--fast");
@@ -171,7 +171,16 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
     //   판정(개수 추출 · 0개 · TIMEOUT · duration_ms)은 tools/qa-tests-verdict.mjs(순수 · qa-tests-verdict.test.mjs 가 든다).
     const tv = testsVerdict({ ok: r.ok, timedOut: r.timedOut, out: r.out, durationMs: r.durationMs, timeoutMs });
     const { counted, skip } = tv;
-    add(tv.status, "tests", tv.detail, r.ok ? "" : tail(r.out));
+    /* ★0356 T3 — 실패면 이름 전부(tail 15 줄은 0355 에서 fail 8 중 7 의 이름을 잃었다) + 원문 전체를 파일로.
+     *   fail n ≠ 찍은 이름 수면 그 단계를 FAIL(INVALID)로 — 집계와 이름을 따로 뽑아 대조한다. 실패 0 판은 출력 불변. */
+    let testsLog = "";
+    if (!r.ok) {
+      try { mkdirSync(join(ROOT, "_workspace"), { recursive: true }); writeFileSync(join(ROOT, "_workspace", "qa-gate-tests-last.txt"), r.out); } catch { /* 원문 저장 실패는 이름 출력을 막지 않는다 */ }
+      const fl = failLog(r.out, tv.fail);
+      testsLog = fl ? fl.text + "\n" + tail(r.out, 5) : tail(r.out);
+      if (fl?.invalid) tv.status = "FAIL";
+    }
+    add(tv.status, "tests", tv.detail, testsLog);
     /* ★qa ⑥(`0329 §3` B3) — skip > 0 이면 **WARN 한 줄**(개수 · 사유 첫 줄). node:test spec
      *   리포터가 건너뛴 시험을 `﹣ <이름> (…ms) # <사유>` 로 찍는다(U+FE63 머리 · `execSync`
      *   파이프로 캡처해도 이 파일에서 쓰는 포맷 — 실측). 사유가 여러 줄이면 **첫 줄만**(둘째

@@ -48,6 +48,35 @@ const num = (out, k) => {
 };
 
 /**
+ * 0356 T3 — `✖ failing tests:` 구역의 **최상위 실패 이름 전부**(파일:줄 · 이름 · 중복 제거).
+ *   옛 qa-gate 는 FAIL 상세를 `tail()` 15 줄만 남겨 0355 에서 fail 8 중 7 의 이름을 잃었다.
+ *   모양(실측 `_workspace/0355/G2/npm-test-1.txt:3140-3141`): 열 0 `test at <파일>:<줄>:<칸>` 바로 아래 줄 열 0
+ *   `✖ <이름> (<ms>ms)`. 두 줄 쌍일 때만 센다(들여쓴 중첩 줄 · 헤더 `✖ failing tests:` 는 쌍이 아니다).
+ * ⚠️이 추출이 안 보는 것: 들여쓴 하위 시험 실패(최상위 쌍만) — 그래서 호출부가 요약 `fail n` 과 대조한다.
+ */
+export function failNames(out) {
+  const re = /^test at (.+?)\r?\n✖ (.+?) \(([\d.]+)ms\)[ \t]*\r?$/gm;
+  const seen = new Set(), names = [];
+  for (const m of String(out || '').matchAll(re)) {
+    const key = `${m[1]}\u0000${m[2]}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    names.push({ at: m[1], name: m[2] });
+  }
+  return names;
+}
+
+/** FAIL 상세 로그 — 이름 전부 + 개수 + (fail n 과 어긋나면 INVALID 줄). 이름이 하나도 없으면 null(호출부가 tail 폴백). */
+export function failLog(out, fail) {
+  const names = failNames(out);
+  if (!names.length && !(fail > 0)) return null;
+  const lines = [`실패 이름 ${names.length}개 (요약 fail ${fail ?? '?'})`, ...names.map((x, i) => `${i + 1}. ${x.at} — ${x.name}`)];
+  const invalid = fail !== null && fail !== undefined && names.length !== fail;
+  if (invalid) lines.push(`★INVALID: 요약 fail ${fail} ≠ 추출한 이름 ${names.length} — 이름 목록이 불완전하다(하위 시험·형식 변경). 원문 = _workspace/qa-gate-tests-last.txt`);
+  return { text: lines.join('\n'), names, invalid };
+}
+
+/**
  * tests 축 한 줄.
  * @param {{ok:boolean, timedOut?:boolean, out:string, durationMs:number, timeoutMs:number}} r
  * @returns {{status:'PASS'|'FAIL', detail:string, counted:boolean, skip:number|null, timedOut:boolean}}
@@ -74,5 +103,5 @@ export function testsVerdict({ ok, timedOut = false, out, durationMs, timeoutMs 
   // 0개를 돌고 통과한 것은 통과가 아니다 — 모집단이 비면 판정이 아무것도 보장하지 않는다.
   const empty = counted && n === 0;
   if (empty) detail += ' — ★0개 실행: 통과가 아니라 **검사 안 함**이다';
-  return { status: ok && !empty ? 'PASS' : 'FAIL', detail: detail + dur, counted, skip, timedOut: false };
+  return { status: ok && !empty ? 'PASS' : 'FAIL', detail: detail + dur, counted, skip, fail, timedOut: false };
 }
