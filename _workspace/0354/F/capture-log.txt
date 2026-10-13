@@ -1,4 +1,0 @@
-today buttons=1
-couple buttons=1
-gtag=0
-pageerrors=0
