@@ -28,8 +28,13 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 function el(tag) {
   const attrs = new Map();
   const listeners = [];
+  let disabled = false;
   return {
-    tagName: tag.toUpperCase(), type: '', className: '', textContent: '', disabled: false, hidden: false,
+    tagName: tag.toUpperCase(), type: '', className: '', textContent: '', hidden: false,
+    /* 브라우저처럼 — 포커스된 버튼이 disabled 되면 포커스를 잃는다(0355 qa-flow a11y 실측) · disabled 면 focus() 무시. */
+    get disabled() { return disabled; },
+    set disabled(v) { disabled = !!v; if (disabled && globalThis.document.activeElement === this) globalThis.document.activeElement = null; },
+    focus() { if (!disabled) globalThis.document.activeElement = this; },
     setAttribute(k, v) { attrs.set(k, String(v)); },
     getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; },
     hasAttribute(k) { return attrs.has(k); },
@@ -40,7 +45,7 @@ function el(tag) {
   };
 }
 const created = [];
-globalThis.document = { createElement: (tag) => { const e = el(tag); created.push(e); return e; } };
+globalThis.document = { activeElement: null, createElement: (tag) => { const e = el(tag); created.push(e); return e; } };
 
 const { v2ShareButton, _setV2ShareDepsForTest, V2_SHARE_FLAG } = await import('./screens/v2-share-button.js');
 const { _setFlagsForTest, _resetFlags, parseFeatures } = await import('./flags.js');
@@ -167,6 +172,28 @@ test('S5 실패 — 던져도 토스트 0 · 글자 그대로 · 다시 살아�
     assert.equal(btn.hasAttribute('aria-busy'), false);
     assert.equal(created.length, before, `${where} 실패에 요소가 새로 생겼다`);
   }
+  _setV2ShareDepsForTest();
+  _resetFlags();
+});
+
+test('S8 포커스 — 키보드로 누른 뒤(포커스 있음) 끝나면 버튼으로 돌아온다 · 성공·실패 둘 다 · 포커스 없던 누름은 안 끌어온다(0355 qa-flow a11y)', async () => {
+  on();
+  for (const result of ['downloaded', 'fail']) {
+    spies(result === 'fail' ? () => Promise.reject(new Error('x')) : 'downloaded');
+    const btn = v2ShareButton('today', '문장', DATE);
+    btn.focus();
+    assert.equal(document.activeElement, btn, '가짜 DOM 자기 시험 — focus() 가 안 먹는다');
+    await btn.click();
+    assert.equal(document.activeElement, btn, `${result}: 끝난 뒤 포커스가 버튼으로 안 돌아왔다`);
+  }
+  /* 대조 — 포커스가 다른 데 있던 누름(포인터)은 끝나도 포커스를 가져오지 않는다. */
+  spies('downloaded');
+  const btn = v2ShareButton('today', '문장', DATE);
+  const other = { name: 'other' };
+  document.activeElement = other;
+  await btn.click();
+  assert.equal(document.activeElement, other, '포커스 없던 누름이 포커스를 끌어왔다');
+  document.activeElement = null;
   _setV2ShareDepsForTest();
   _resetFlags();
 });

@@ -58,6 +58,8 @@ export function v2ShareButton(kind, sentence, date) {
   btn.textContent = t('common.share');
   btn.addEventListener('click', async () => {
     if (btn.disabled) return;
+    /* 키보드로 누른 경우 disabled 가 포커스를 빼앗는다 → 끝나면 돌려준다(0355 a11y) · 포커스 없던 누름은 안 끌어온다. */
+    const hadFocus = document.activeElement === btn;
     btn.disabled = true;
     btn.setAttribute('aria-busy', 'true');
     try {
@@ -78,6 +80,7 @@ export function v2ShareButton(kind, sentence, date) {
     } finally {
       btn.disabled = false;
       btn.removeAttribute('aria-busy');
+      if (hadFocus) btn.focus();
     }
   });
   return btn;
