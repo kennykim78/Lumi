@@ -349,13 +349,17 @@ test('K11 실토큰 글꼴 — tokens.css 의 --font-family(두 줄 · 줄바꿈
 });
 
 /**
- * 실 Chromium 캔버스가 조용히 거절하는 서체 글자 12(0354 W1 · `_workspace/0354/W1/probe-candidates-HEAD.txt` 실측).
- * 전부 HEAD 의 꼴 검사(assertFont)를 통과한다 — 캔버스는 거절하면 전 값을 그대로 두므로 카드가 다른 글꼴로 나가도 아무것도 안 운다.
+ * 실 Chromium 캔버스가 조용히 거절하는 서체 글자 — 전부 HEAD 의 꼴 검사(assertFont)를 통과한다.
+ * 캔버스는 거절하면 전 값을 그대로 두므로 카드가 다른 글꼴로 나가도 아무것도 안 운다.
+ *   QA_REJECTED  = 0352 qa 가 찾은 12(`_workspace/0352/qa-D4-G1-fix/probe-7da1846.json` · 거절∧꼴 통과 행 그대로).
+ *   MORE_REJECTED = 0354 W1 재측정에서 더 나온 7(`_workspace/0354/W1/probe-candidates-HEAD.txt`).
  */
-const CANVAS_REJECTED_FAMILIES = Object.freeze([
-  'serif,', ', serif', 'serif,,sans-serif', 'inherit', 'initial', 'default',
-  '12abc, serif', '"a" "b"', 'serif !important', 'var(--x)', 'serif / 2', 'calc(1px)',
+const QA_REJECTED = Object.freeze([
+  'serif,', ', serif', 'inherit', 'initial', 'var(--x)', 'Arial !important',
+  'a / b', '"A" "B"', '3d serif', 'serif) x', 'Ar(ial', 'sans-serif x',
 ]);
+const MORE_REJECTED = Object.freeze(['serif,,sans-serif', 'default', '12abc, serif', '"a" "b"', 'serif !important', 'serif / 2', 'calc(1px)']);
+const CANVAS_REJECTED_FAMILIES = Object.freeze([...QA_REJECTED, ...MORE_REJECTED]);
 
 /** 거절을 흉내 내는 가짜 문맥 — 서체 부분이 거절 목록이면 font 를 안 바꾼다(실캔버스와 같이 전 값 유지 · 던지지 않음). */
 function rejectingCanvas() {
@@ -371,14 +375,17 @@ function rejectingCanvas() {
   return f;
 }
 
-test('K12 글꼴 되읽기 — 캔버스가 조용히 거절한 서체는 던진다(거절 12 전수) · 받은 서체는 그대로 그린다', (t) => {
-  assert.equal(CANVAS_REJECTED_FAMILIES.length, 12);
+test('K12 글꼴 되읽기 — 캔버스가 조용히 거절한 서체는 던진다(qa 12 + 재측정 7 전수) · 받은 서체는 그대로 그린다', (t) => {
+  assert.equal(QA_REJECTED.length, 12);
+  assert.equal(MORE_REJECTED.length, 7);
+  assert.equal(new Set(CANVAS_REJECTED_FAMILIES).size, 19);
   // 가짜가 정말 거절하는지 먼저 본다(공허한 잣대 방지).
   const probe = rejectingCanvas().ctx;
   probe.font = '500 52px serif';
   probe.font = '500 52px inherit';
   assert.equal(probe.font, '500 52px serif', '가짜 문맥이 거절을 흉내 내지 않는다');
   let caught = 0;
+  let caughtQa = 0;
   const silent = [];
   for (const fam of CANVAS_REJECTED_FAMILIES) {
     const { canvas } = rejectingCanvas();
@@ -388,16 +395,24 @@ test('K12 글꼴 되읽기 — 캔버스가 조용히 거절한 서체는 던진
       renderV2ShareCard(canvas, { kind: 'today', sentence: 'S', date: '2026-10-12' }, { label: 'L', cta: 'C', date: 'D' }, { read: r });
       silent.push(fam);
     } catch (e) {
-      if (/font rejected by canvas/.test(e.message)) caught += 1;
-      else silent.push(`${fam} (다른 오류: ${e.message})`);
+      if (/font rejected by canvas/.test(e.message)) {
+        caught += 1;
+        if (QA_REJECTED.includes(fam)) caughtQa += 1;
+      } else silent.push(`${fam} (다른 오류: ${e.message})`);
     }
   }
-  t.diagnostic(`[K12] 거절 값 ${caught}/${CANVAS_REJECTED_FAMILIES.length} 잡음`);
+  t.diagnostic(`[K12] 거절 값 ${caughtQa}/${QA_REJECTED.length} 잡음 · 재측정 포함 ${caught}/${CANVAS_REJECTED_FAMILIES.length}`);
   assert.deepEqual(silent, [], `조용히 지나감: ${JSON.stringify(silent)}`);
   // 받은 서체(실토큰 꼴)는 거절 문맥에서도 그대로 — 되읽기가 거짓 경보를 내지 않는다.
   const { canvas, calls } = rejectingCanvas();
   renderV2ShareCard(canvas, { kind: 'couple', sentence: 'S', date: '2026-10-12' }, { label: 'L', cta: 'C', date: 'D' }, { read });
   assert.equal(calls.filter((c) => c.op === 'fillText').length, 6);
+  // 기준값의 몫 — 문맥의 font 가 이미 첫 쓰기 값(문장 500 52px)과 같아도 거짓 경보 0(기준값 없이 「바뀌었는가」만 보면 운다).
+  const primed = rejectingCanvas();
+  primed.ctx.font = '500 52px system-ui, sans-serif';
+  assert.equal(primed.ctx.font, '500 52px system-ui, sans-serif');
+  renderV2ShareCard(primed.canvas, { kind: 'today', sentence: 'S', date: '2026-10-12' }, { label: 'L', cta: 'C', date: 'D' }, { read });
+  assert.equal(primed.calls.filter((c) => c.op === 'fillText').length, 6);
 });
 
 test('K8 날짜 — Intl 연월일 ko = 판 16c 날짜 글자 · 형식 밖 / 잘못된 태그 → 빈 글자', (t) => {
