@@ -60,3 +60,11 @@ test('W6 깊은 걸음 — 다운로드를 세고 · 못 닿으면 BLOCK · 내�
   assert.match(SRC, /\.v2-step--4/, '오늘 걸음 ④ 선택자가 없다');
   assert.match(SRC, /data-reveal="done"/, '궁합 ⓒ 선택자가 없다');
 });
+
+test('W7 공유 버튼 제외는 구조다(라벨 정규식 밖) · 양성 대조 손잡이는 기본 끔(0356 T5ⓑ qa G1 · 미검증 1)', () => {
+  /* sweep 이 누를 버튼 후보에서 [data-role="share"] 를 라벨과 무관하게 뺀다. */
+  assert.ok(SRC.includes(`.filter((b) => !b.closest('[data-role="share"]'))`), 'sweep 후보에서 공유 버튼을 구조로 빼지 않는다');
+  /* 양성 대조 — 켜야만 누른다(기본 판 download 0 · 켠 판 BLOCK download · 원자료 _workspace/0356/T5bfix/). */
+  assert.ok(SRC.includes(`const POSITIVE_SHARE_TAP = process.env.FLOWQA_POSITIVE_SHARE_TAP === '1';`), '양성 대조 손잡이가 없거나 기본이 켜져 있다');
+  assert.ok(SRC.includes('if (POSITIVE_SHARE_TAP && row.shareVisible)'), '공유를 누르는 길이 손잡이 밖에 있다');
+});

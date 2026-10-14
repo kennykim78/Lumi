@@ -212,7 +212,9 @@ async function sweep(base, page) {
     let tapVerdict = 'n/a';
     const btn = await page.evaluate((rx) => {
       const vis = (e) => e && e.offsetParent !== null;
-      const btns = Array.from(document.querySelectorAll('button, [role="button"], a.btn--block')).filter(vis);
+      /* 공유 버튼은 라벨과 무관하게 뺀다(0356 T5ⓑ qa G1 — SAFE_TAP 정규식만으론 라벨이 「저장」 계열로 바뀌면 눌린다). */
+      const btns = Array.from(document.querySelectorAll('button, [role="button"], a.btn--block')).filter(vis)
+        .filter((b) => !b.closest('[data-role="share"]'));
       const safe = new RegExp(rx.safe), unsafe = new RegExp(rx.unsafe);
       const pick = btns.find((b) => safe.test(b.textContent || '') && !unsafe.test(b.textContent || ''));
       if (!pick) return null;
@@ -253,6 +255,8 @@ async function sweep(base, page) {
 // 새 컨텍스트(저장소 비움 + 시드)로 걷는다 — sweep 이 남긴 진행 상태가 걸음을 건너뛰게 하지 않도록.
 const DEEP_TARGET_BIRTH = '19850212';
 const deepRows = [];   // {surface, route, reached, stop, shareVisible, subjects}
+/** ★양성 대조 손잡이(0356 T5ⓑ qa) — `FLOWQA_POSITIVE_SHARE_TAP=1` 이면 오늘 걸음 ④ 에서 공유를 눌러 BLOCK `download` 가 떠야 한다. 기본 끔. */
+const POSITIVE_SHARE_TAP = process.env.FLOWQA_POSITIVE_SHARE_TAP === '1';
 const downloads = [];  // download 이벤트 원자료 — 1 이상이면 BLOCK(공유 탭 제외가 지켜지는지의 관측)
 async function clickWhenVisible(page, sel, ms = 200) {
   const el = page.locator(`${sel}:visible`).first();
@@ -277,6 +281,12 @@ async function deepToday(page, base, route) {
       row.reached = true;
       row.shareVisible = await page.locator('.v2-step--4 [data-role="share"]:visible').count();
       row.subjects = judgeSubjects(await collectSubjects(page));
+      if (POSITIVE_SHARE_TAP && row.shareVisible) {
+        /* ★양성 대조(기본 끔) — 공유를 실제로 눌러 download BLOCK 이 이 자에게 보이는지(「download 0 = 안 눌렀다」의 근거). */
+        const dl = page.waitForEvent('download', { timeout: 5000 }).catch(() => null);
+        await page.locator('.v2-step--4 [data-role="share"]:visible').first().click().catch(() => {});
+        await dl;
+      }
     }
   } catch (e) { row.stop = `던졌다 — ${String(e.message).split('\n')[0].slice(0, 90)}`; }
   return row;
