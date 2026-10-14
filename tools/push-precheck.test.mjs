@@ -8,7 +8,7 @@
  *
  * (8) 판정 낱말·push 값(V1~V17 · 0358 T6 + qa 후속 F1~F6) — 판정 파일 이름 규칙 · 위치 불명 · 표 밖 대체 · 후보 줄 · 출력 머리.
  *
- * ⚠️ 못 보는 것: live/web 줄은 판정 파일의 해시 언급 유무만 본다(낱말은 V 시험의 판정 줄 몫).
+ * ⚠️ 못 보는 것: live/web 줄은 그 해시를 든 표 안 판정 줄의 유무만 본다(표 밖 줄·캡처·산문 언급은 근거 아님 · 0358 §11 G1 · V19·V21).
  *    푸시될 원격의 실제 상태는 모른다(`origin/main` 은 로컬 추적 참조다).
  */
 import { test } from 'node:test';
@@ -605,7 +605,7 @@ test('V18 (qa2 F2) 표 밖 줄 본문에 「막음」(안 막음 아닌 것 · �
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
-test('V19 (qa2 F3) live/web 「있음」 = 그 해시를 든 판정 줄 후보 — 이름에 verdict 가 든 산출물이 해시를 산문으로 언급하는 것(D1)은 OK 아님 · D0 대조', () => {
+test('V19 (qa2 F3 · G1 로 뒤집힘) live/web 「있음」 = 그 해시를 든 표 안 판정 줄 — 이름에 verdict 가 든 산출물이 해시를 산문으로 언급하는 것(D1)은 OK 아님 · D0 대조', () => {
   const { d } = fixture();
   try {
     const edge = commit(d, 'web/e.js', '[tool] 경계');
@@ -619,11 +619,34 @@ test('V19 (qa2 F3) live/web 「있음」 = 그 해시를 든 판정 줄 후보 �
     assert.equal(d1.status, 1, 'D1 산문 언급으로 OK 가 되면 안 된다 ' + d1.stdout);
     assert.match(d1.stdout, new RegExp('web RED ' + h + ' 판정 줄 없음'), d1.stdout);
     assert.match(d1.stdout, /읽은 파일 1개/, d1.stdout);
-    // 표 밖이라도 판정 줄 후보면 OK(낱말은 판정 줄 쪽이 RED 로 따로 잡는다)
+    // 표 밖 줄은 「있음」 근거가 아니다(0358 §11 G1) — web RED(판정 줄 없음) + 표 밖 줄은 verdict RED 로 따로 잡힌다
     vput(d, 'q/verdict.txt', `CONDITIONAL . opus . ${h} . 2026-10-14 . push: not blocked . x\n`);
     const d2 = run(d, w, '--format-boundary', edge);
-    assert.match(d2.stdout, new RegExp('web OK ' + h + ' _workspace/q/verdict[.]txt:1'), d2.stdout);
+    assert.equal(d2.status, 1, d2.stdout);
+    assert.match(d2.stdout, new RegExp('web RED ' + h + ' 판정 줄 없음'), d2.stdout);
     assert.match(d2.stdout, /verdict RED _workspace\/q\/verdict[.]txt:1 표 밖/, d2.stdout);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('V21 (qa3 G1) 판정 줄 꼴 캡처 + 자손 VERIFIED 는 [web] 「있음」 이 아니다 — 표 안 줄만 근거 · 대조: 표 안 줄이 생기면 OK', () => {
+  const { d } = fixture();
+  try {
+    const edge = commit(d, 'web/e.js', '[tool] 경계');
+    const w = commit(d, 'web/a.js', '[web] y');
+    const z = commit(d, 'web/z.js', '[tool] z (w 의 자손)');
+    const h = w.slice(0, 7);
+    // 비판정 캡처 파일(이름에 verdict) — 판정 줄 꼴이지만 표 밖(맨 앞 낱말이 file)
+    vput(d, 'mut/precheck-verdict-out.txt', `file _workspace/W2/verdict.txt: verdict RED x CONDITIONAL . opus . ${h} . 2026-10-14 . push: not blocked . _workspace/q/\n`);
+    // 자손 z 의 표 안 VERIFIED
+    vput(d, 'q2/verdict.txt', vline('VERIFIED', z.slice(0, 7), '안 막음') + '\n');
+    const r = run(d, z, '--format-boundary', edge);
+    assert.equal(r.status, 1, '캡처 줄이 [web] 근거가 되면 안 된다\n' + r.stdout);
+    assert.match(r.stdout, new RegExp('web RED ' + h + ' 판정 줄 없음'), r.stdout);
+    // 대조: 표 안 줄이 생기면 OK, 근거는 그 줄
+    vput(d, 'q3/verdict.txt', vline('VERIFIED', h, '안 막음') + '\n');
+    const ok = run(d, z, '--format-boundary', edge);
+    assert.equal(ok.status, 0, ok.stdout);
+    assert.match(ok.stdout, new RegExp('web OK ' + h + ' _workspace/q3/verdict[.]txt:1'), ok.stdout);
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 

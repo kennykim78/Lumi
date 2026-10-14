@@ -181,9 +181,9 @@ export function judgeVerdicts({ files, revs, isAncestor }) {
     }
     if (r.vm[2] && !resolve(r.vm[2]).length) red.push(`${r.where} 「${r.vm[2]} 와 함께」 인데 그 해시가 push 범위 밖 — ${names}`);
   }
-  // live/web 용(F3) — 범위 안 해시 → 그 해시를 든 판정 줄 후보의 첫 자리(표 안·표 밖 무관 · 산문 언급 파일은 후보가 아니라 안 든다)
+  // live/web 용(F3) — 범위 안 해시 → 그 해시를 든 **표 안** 판정 줄의 첫 자리(표 안만 · 0358 §11 G1 · 표 밖 줄·캡처 파일은 「있음」 근거가 아니다)
   const byHash = new Map();
-  for (const r of recs) for (const h of r.inRange) if (!byHash.has(h)) byHash.set(h, r.where);
+  for (const r of recs) if (!r.problems.length) for (const h of r.inRange) if (!byHash.has(h)) byHash.set(h, r.where);
   return { counts, red, superseded, shapeRed, outOfRange, unplaced, unplacedInRange, total: recs.length, byHash };
 }
 
@@ -270,7 +270,7 @@ export function precheck({ hash, base, git, cwd = process.cwd(), formatBoundary,
   for (const [h, s] of postLives) {
     const hit = vj.byHash.get(h);
     if (hit) lines.push(`live OK ${h.slice(0, 7)} ${hit}`);
-    else { red++; liveRed++; lines.push(`live RED ${h.slice(0, 7)} 판정 줄 없음(그 해시를 든 판정 줄 후보 0) — ${s}`); }
+    else { red++; liveRed++; lines.push(`live RED ${h.slice(0, 7)} 판정 줄 없음(그 해시를 든 표 안 판정 줄 0) — ${s}`); }
   }
   lines.push(`live ${lives.length}개 · RED ${liveRed}개 · 형식 이전 ${preFormat.length}개${boundaryNote}`);
   // `[web]` — 형식·경계 규칙은 `[live]` 와 같다(경계 조상은 형식 이전 · RED 아님). 줄은 합치지 않고 따로 낸다.
@@ -282,7 +282,7 @@ export function precheck({ hash, base, git, cwd = process.cwd(), formatBoundary,
   for (const [h, s] of postWebs) {
     const hit = vj.byHash.get(h);
     if (hit) lines.push(`web OK ${h.slice(0, 7)} ${hit}`);
-    else { red++; webRed++; lines.push(`web RED ${h.slice(0, 7)} 판정 줄 없음(그 해시를 든 판정 줄 후보 0) — ${s}`); }
+    else { red++; webRed++; lines.push(`web RED ${h.slice(0, 7)} 판정 줄 없음(그 해시를 든 표 안 판정 줄 0) — ${s}`); }
   }
   lines.push(`web ${webs.length}개 · RED ${webRed}개 · 형식 이전 ${preWeb.length}개`);
   // 꼬리표 자리 위반 — 경계 뒤(형식 이전 아님)만 센다 · RED·형식 이전과 합치지 않고 exit 도 바꾸지 않는다(0344 §3 L6)
@@ -296,7 +296,7 @@ export function precheck({ hash, base, git, cwd = process.cwd(), formatBoundary,
   for (const m of vj.red) { red++; lines.push(`verdict RED ${m}`); }
   const inTable = VERDICT_WORDS.reduce((s, w) => s + vj.counts[w], 0);
   lines.push(`verdict 범위 안 ${inTable + vj.shapeRed}개 (표 안 ${inTable} · 표 밖 ${vj.shapeRed} · 그중 위치 불명 · 범위 안 ${vj.unplacedInRange}) · RED ${vj.red.length}개 · 대체됨 ${vj.superseded.length}개 · 범위 밖 ${vj.outOfRange}개 · 위치 불명(줄에 hex 0) ${vj.unplaced.length}개 · 후보 줄 ${vj.total}개`);
-  lines.push(`못 봄: 이름·확장자 바꾸기(이름에서 verdict 빼기 · 뺀 확장자 ${VERDICT_SKIP_EXT.join(' ')} 로 바꾸기)로 숨긴 판정 파일 — 이름 규칙의 원리적 한계 · verdict 본문(조건이 실제로 닫혔는가 · 괄호 단서는 「막음」 유무만) · 후보 줄 꼴이 아닌 판정(표 낱말로 시작 안 하고 push: 도 없는 줄) · live/web 은 판정 줄 후보 유무만(낱말은 위 판정) · 원격 실제 상태(ls-remote 로 따로) · [live]·[web] 외 꼬리표의 qa 유무`);
+  lines.push(`못 봄: 이름·확장자 바꾸기(이름에서 verdict 빼기 · 뺀 확장자 ${VERDICT_SKIP_EXT.join(' ')} 로 바꾸기)로 숨긴 판정 파일 — 이름 규칙의 원리적 한계 · verdict 본문(조건이 실제로 닫혔는가 · 괄호 단서는 「막음」 유무만) · 후보 줄 꼴이 아닌 판정(표 낱말로 시작 안 하고 push: 도 없는 줄) · live/web 은 표 안 판정 줄 유무만(표 밖 줄의 대체는 범위 안 자손 VERIFIED 를 아무것이나 받는다 — 같은 대상인지 안 봄 · live/web 판정은 안 바꾼다) · 원격 실제 상태(ls-remote 로 따로) · [live]·[web] 외 꼬리표의 qa 유무`);
   return { lines, red };
 }
 
