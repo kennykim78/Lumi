@@ -56,7 +56,22 @@ export function widenOutcome(chain, ppid) {
   return 'wide';
 }
 
-const PS_TABLE ='Get-CimInstance Win32_Process | ForEach-Object { "{0} {1} {2}" -f $_.ProcessId,$_.ParentProcessId,$_.CreationDate.ToFileTimeUtc() }';
+/** 조상 사슬 글자(suite-run 출력과 같은 꼴). */
+export const chainText = (a) => `조상 ${a.length}개(${a.join(' ')})`;
+
+/**
+ * 다시 읽기 한 판의 출력 줄과 넓힐지(순수 · 0356 T2 qa GAP-1 조건). suite-run 은 이 줄을 찍고 widen 일 때만 사슬을 바꾼다 —
+ * 분기를 suite-run 에 두면 「분기 삭제」 뮤테이션이 시험에 안 걸렸다(qa mut/GAP1-S11-m-parentOnly-branch-removed-STILL-GREEN).
+ */
+export function rereadReport(chain, ppid, attempt, ms) {
+  const outcome = widenOutcome(chain, ppid);
+  const tail = '→ 그 위 래퍼가 죽어도 이 판은 스스로 안 끝나고 잠금을 쥔다';
+  if (outcome === 'none') return { outcome, widen: false, line: `★★ 고아 감시: 끝내 좁음 — 다시 읽은 표(${attempt}회째 ${ms} ms)에 조상 사슬이 0 · 부모 ${ppid} 하나만 본다 ${tail}` };
+  if (outcome === 'parentOnly') return { outcome, widen: false, line: `★★ 고아 감시: 끝내 좁음 — 다시 읽은 사슬(${attempt}회째 ${ms} ms)이 부모 ${ppid} 하나뿐(넓힌 것 0 · 그 위 조상이 이미 죽었을 수 있다) ${tail}` };
+  return { outcome, widen: true, line: `ℹ 고아 감시: 넓힘 — 다시 읽기 ${attempt}회째 ${ms} ms · ${chainText(chain)}` };
+}
+
+const PS_TABLE = 'Get-CimInstance Win32_Process | ForEach-Object { "{0} {1} {2}" -f $_.ProcessId,$_.ParentProcessId,$_.CreationDate.ToFileTimeUtc() }';
 
 /** 시작 시 동기 표 읽기 한도(ms). 기본 15,000 · ★시험 손잡이 `LUMI_PROC_TABLE_TIMEOUT_MS`(0356 T2) — 작게 주면 첫 읽기가 결정론으로 실패한다. */
 export function procTableTimeoutMs() {

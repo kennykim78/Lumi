@@ -265,9 +265,22 @@ test('S11 — 다시 읽기 결과 판정(순수): 사슬 0 = none · 사슬이 
   assert.equal(widenOutcome([100], 100), 'parentOnly', '부모 하나뿐인 사슬을 넓힘으로 셌다(좁은 판이 넓은 판처럼 찍힌다)');
   assert.equal(widenOutcome([100, 50], 100), 'wide');
   assert.equal(widenOutcome([200], 100), 'wide', '부모가 아닌 조상 하나는 넓힘이다(첫 판이 지키던 것과 다르다)');
-  /* 배선 — suite-run 이 이 판정으로 ★ 줄을 고른다(같은 정규식 WATCH_SETTLED 가 ★★ 줄을 「자리 잡음」으로 읽는다). */
+  /* 출력 줄 · 넓힐지 = 순수 rereadReport(값으로 잠근다 · qa 조건 — 분기를 suite-run 에 두면 분기 삭제가 안 걸렸다). */
+  const { rereadReport } = mod;
+  const none = rereadReport([], 100, 1, 9);
+  const parentOnly = rereadReport([100], 100, 2, 9);
+  const wide = rereadReport([100, 50], 100, 1, 9);
+  assert.deepEqual([none.widen, parentOnly.widen, wide.widen], [false, false, true], '넓힘 여부가 틀렸다(부모 하나뿐을 넓혔다?)');
+  for (const r of [none, parentOnly]) {
+    assert.ok(r.line.startsWith('★★ 고아 감시: 끝내 좁음'), `좁은 판이 ★★ 가 아니다: ${r.line}`);
+    assert.ok(WATCH_SETTLED.test(r.line), `S8 의 자리 잡음 정규식이 이 줄을 못 읽는다: ${r.line}`);
+  }
+  assert.match(parentOnly.line, /부모 100 하나뿐/);
+  assert.ok(wide.line.startsWith('ℹ 고아 감시: 넓힘') && wide.line.includes('조상 2개(100 50)') && WATCH_SETTLED.test(wide.line));
+  /* 배선 — suite-run 은 그 줄을 찍고 widen 일 때만 사슬을 바꾼다(다른 길 0). */
   const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'suite-run.mjs'), 'utf8');
-  assert.match(src, /widenOutcome\(chain, process\.ppid\)/, 'suite-run 이 widenOutcome 을 안 쓴다');
+  assert.match(src, /const rep = rereadReport\(chain, process\.ppid, attempt, ms\);\s*console\.error\(rep\.line\);\s*if \(rep\.widen\) ancestors = chain;/, 'suite-run 이 rereadReport 결과대로만 찍고 넓히지 않는다');
+  assert.equal(src.indexOf('ancestors = chain'), src.lastIndexOf('ancestors = chain'), 'suite-run 에 rereadReport 를 거치지 않는 넓힘 길이 있다(위 정규식이 하나는 보장한다 · 둘째가 있으면 운다)');
 });
 
 test('S9 — 정상 끝 경로: 실패한 시험의 종료 코드를 그대로 넘기고 잠금을 푼다', () => {

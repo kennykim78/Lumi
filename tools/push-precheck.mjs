@@ -19,7 +19,8 @@
  * ⚠️ 못 보는 것(출력 끝에도 찍는다):
  *   · verdict.txt 의 내용(VERIFIED/CONDITIONAL/REFUTED · push 막음/안 막음)은 읽지 않는다 — 해시를 언급하는 파일이 있는지만 본다.
  *   · `origin/main` 은 로컬 추적 참조다 — 원격의 실제 현재 값이 아니다(`git ls-remote` 로 따로 대라).
- *   · `[live]` 가 아닌 꼬리표의 qa 유무는 안 본다.
+ *   · `[live]` · `[web]` 이 아닌 꼬리표(`[tool]` · `[doc]` · `[door]`)의 qa 유무는 안 본다.
+ *   · `[web]` 커밋 제목 끝에 `[live]` 가 같이 달리면 `[web]` 으로만 센다(꼬리표 자리 위반에 안 셈 · 판정 파일은 요구한다).
  *
  * 종료: 0 전부 초록 · 1 RED 있음 · 2 모르는 해시/인자 부족/base 를 모름(모르면 터진다).
  */
@@ -147,7 +148,7 @@ export function precheck({ hash, base, git, cwd = process.cwd(), verdicts, forma
   const badTail = misplaced.filter(([h]) => !isPreFormat(h));
   for (const [h, s] of badTail) lines.push(`꼬리표 자리 위반 ${h.slice(0, 7)} ${s}`);
   lines.push(`꼬리표 자리 위반 ${badTail.length}개 (제목 끝에 단 [live] · 앞머리 아님 · 산문 언급 제외 · 경계 뒤만 · RED 아님)`);
-  lines.push('못 봄: verdict 내용(VERIFIED/CONDITIONAL) · 원격 실제 상태(ls-remote 로 따로) · [live] 외 꼬리표의 qa');
+  lines.push('못 봄: verdict 내용(VERIFIED/CONDITIONAL) · 원격 실제 상태(ls-remote 로 따로) · [live]·[web] 외 꼬리표의 qa');
   return { lines, red };
 }
 

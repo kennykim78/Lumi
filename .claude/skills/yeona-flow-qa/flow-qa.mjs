@@ -49,7 +49,8 @@ const SEED = { birth: '1993-05-21', name: '민수', ageConfirmed: '1' };
 const ROUTES = ['#/', '#/today', '#/couple', '#/people', '#/ritual', '#/settings', '#/curious', '#/report', '#/board', '#/v2', '#/v2/today', '#/v2/couple', '#/v2/curious', '#/v2/report', '#/v2/board'];
 const NATIVE_DIALOG = /(?<![.\w])(?:window\.)?(?:alert|confirm|prompt)\s*\(/;
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
-// 0356 T5ⓐ — 관측 창을 출력에 적는다. 이 자는 진입 직후 표면만 본다(걸음 ④/ⓒ 는 안 간다 · 공유 탭은 SAFE_TAP 밖).
+// 0356 T5ⓐ — 관측 창을 출력에 적는다. 이 자는 진입 직후 표면만 본다(걸음 ④/ⓒ 는 안 간다 — 그래서 공유 버튼을 만나지 않는다).
+// ⚠️「공유 탭 제외」는 지금 구조로 보장되지 않는다 — SAFE_TAP 은 아직 「공유」를 포함한다. 빼는 일은 T5ⓑ(창을 넓힐 때 같이).
 // 안 적으면 「flow 0 = 공유 걸음도 봤다」로 읽힌다. 창을 넓히는 일(SUBJECT_GRID·SAFE_TAP)은 T5ⓑ 다 — 여기선 문구만.
 export const OBSERVATION_WINDOW = '관측 창: 진입 직후 · 걸음 ④/ⓒ 미도달 · 공유 탭 제외';
 const SAFE_TAP = /복사|저장|공유|보기|확인|시작|더 보기|열기/;

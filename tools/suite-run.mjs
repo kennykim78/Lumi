@@ -7,7 +7,7 @@
  */
 import { spawn } from 'node:child_process';
 import { tryAcquire, overlapMessage, OVERLAP_EXIT, lockFile, pidAlive } from './_suite-lock.mjs';
-import { readProcTable, readProcTableAsync, ancestorChain, widenOutcome, killTree, REREAD } from './_proc-tree.mjs';
+import { readProcTable, readProcTableAsync, ancestorChain, rereadReport, chainText, killTree, REREAD } from './_proc-tree.mjs';
 import { suiteFiles, splitArgs, unknownFlagValueSuspects } from './_suite-files.mjs';
 
 const kind = process.env.LUMI_SUITE_LOCK_KIND || 'suite';
@@ -72,7 +72,6 @@ for (const s of [process.stdout, process.stderr]) s.on('error', () => { /* 읽�
 let ancestors = [];
 let cancelReread = null;
 process.on('exit', () => { if (cancelReread) cancelReread(); });
-const chainText = (a) => `조상 ${a.length}개(${a.join(' ')})`;
 
 /** 첫 읽기 실패 뒤 — 부모 하나를 지키는 동안 표를 비동기로 다시 읽어 넓힌다. 판의 끝을 막지 않는다(_proc-tree 가 unref). */
 function rereadAndWiden(attempt = 1) {
@@ -83,18 +82,10 @@ function rereadAndWiden(attempt = 1) {
     cancelReread = null;
     const ms = Date.now() - t0;
     const chain = ancestorChain(table, process.pid);
-    const outcome = widenOutcome(chain, process.ppid);
-    if (outcome === 'none') {
-      console.error(`★★ 고아 감시: 끝내 좁음 — 다시 읽은 표(${attempt}회째 ${ms} ms)에 조상 사슬이 0 · 부모 ${process.ppid} 하나만 본다 → 그 위 래퍼가 죽어도 이 판은 스스로 안 끝나고 잠금을 쥔다`);
-      return;
-    }
-    if (outcome === 'parentOnly') {
-      /* 넓힌 것 0 — 다시 읽기 창 안에서 그 위 조상이 죽었을 수 있다(0356 T2 qa GAP-1 · e1b run 3). 감시는 부모 하나 그대로. */
-      console.error(`★★ 고아 감시: 끝내 좁음 — 다시 읽은 사슬(${attempt}회째 ${ms} ms)이 부모 ${process.ppid} 하나뿐(넓힌 것 0 · 그 위 조상이 이미 죽었을 수 있다) → 그 위 래퍼가 죽어도 이 판은 스스로 안 끝나고 잠금을 쥔다`);
-      return;
-    }
-    ancestors = chain;
-    console.error(`ℹ 고아 감시: 넓힘 — 다시 읽기 ${attempt}회째 ${ms} ms · ${chainText(ancestors)}`);
+    /* 줄 고르기 · 넓힐지 = 순수 rereadReport(0356 T2 qa GAP-1 — 사슬 0 · [ppid] 하나 = ★★ · 그 밖 = 넓힘). */
+    const rep = rereadReport(chain, process.ppid, attempt, ms);
+    console.error(rep.line);
+    if (rep.widen) ancestors = chain;
   }, (e) => {
     cancelReread = null;
     const ms = Date.now() - t0;
