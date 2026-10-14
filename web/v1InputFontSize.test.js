@@ -121,6 +121,11 @@ const SCENARIOS = [
   { id: 'result couple bond', url: '/public/index.html#/couple?s=bond&r=1', seed: 'self', session: resumeCouple('bond'), acts: [] },
   { id: 'party save rows (static mount)', url: '/public/index.html#/legal/terms', seed: 'self', acts: ['mountSaveRows'] },
   { id: 'join.html', url: '/public/join.html', seed: 'none', acts: ['pickers'] },
+  /* 0358 W3 — 글꼴 전수용 라우트 묶음(I5) · 위 크기 시험(I0~I4)의 걸음과 분리: 이 시나리오들은 I5 만 쓴다. */
+  { id: 'fam couple date', url: '/public/index.html#/couple?s=date', seed: 'self', acts: ['pickers'], famOnly: true },
+  { id: 'fam couple bond', url: '/public/index.html#/couple?s=bond', seed: 'self', acts: ['pickers'], famOnly: true },
+  { id: 'fam curious', url: '/public/index.html#/curious', seed: 'people', acts: ['pickers'], famOnly: true },
+  { id: 'fam people/p_lock1', url: '/public/index.html#/people/p_lock1', seed: 'people', acts: [], famOnly: true },
 ];
 
 /** 페이지 안 — 확대 대상 칸 전부(보이는 것 + 숨은 DOM)의 계산 글자 · 출처 대조군 · 토큰 해석값. */
@@ -143,8 +148,9 @@ function collectInPage() {
     const cs = getComputedStyle(e);
     const r = e.getBoundingClientRect();
     const visible = cs.display !== 'none' && cs.visibility !== 'hidden' && (r.width > 0 || r.height > 0) && !e.closest('[hidden]');
-    fields.push({ name: name(e), fontSize: parseFloat(cs.fontSize), visible });
+    fields.push({ name: name(e), fontSize: parseFloat(cs.fontSize), visible, family: cs.fontFamily });
   });
+  /* 0358 W3 — fields 각 칸에 계산 글꼴(family)을 같이 싣는다(I5). 체크박스·라디오 등은 TEXTLIKE 밖 = 글자 없음 = 집합 밖. */
   const fsOf = (sel) => {
     const e = document.querySelector(sel);
     return e ? { fontSize: parseFloat(getComputedStyle(e).fontSize), visible: !!e.offsetParent || getComputedStyle(e).position === 'fixed' } : null;
@@ -162,6 +168,12 @@ function collectInPage() {
     },
     /* 0356 W2 — 사람 검색 칸 글꼴 = body 글꼴(input 은 UA 기본 Arial · 담당 규칙 = base.css 의 P3 `.people-search { font: inherit }`). */
     peopleSearchFamily: (() => { const e = document.querySelector('input[data-act="search"]'); return e ? getComputedStyle(e).fontFamily : null; })(),
+    /* 0358 W3 I6 — 높이 잠금용: 글자 칸의 id·글자 크기·등폭 여부·상자 높이 + Noto 적재 확인. */
+    boxes: [...document.querySelectorAll('input,select')].map((e) => {
+      const cs = getComputedStyle(e);
+      return { tag: e.tagName.toLowerCase(), id: e.id, size: parseFloat(cs.fontSize), mono: /monospace/i.test(cs.fontFamily), height: e.getBoundingClientRect().height };
+    }),
+    notoLoaded: document.fonts.check('300 30px "Noto Sans KR"'),
     bodyFamily: getComputedStyle(document.body).fontFamily,
     tokenInputSize: root.getPropertyValue('--type-input-size').trim(),
     tokenBodySize: root.getPropertyValue('--type-body-size').trim(),
@@ -255,4 +267,60 @@ test('I4 ★사람 검색 칸 글꼴 = body 글꼴(0356 W2 — 전엔 UA 기본 
   assert.ok(p.peopleSearchFamily, '사람 검색 칸을 못 찾았다 — 자가 썩었다');
   assert.ok(p.bodyFamily && !/^arial$/i.test(p.bodyFamily.trim()), `body 글꼴이 이상하다: ${p.bodyFamily}`);
   assert.equal(p.peopleSearchFamily, p.bodyFamily, `사람 검색 칸 글꼴이 body 와 다르다: ${p.peopleSearchFamily}`);
+});
+
+/* 0358 W3 — I5 ★입력 칸 글꼴 = body 글꼴(전수). 정본 글꼴 하나(design.md:93) · 전엔 `input`·`select`·`textarea` 가 UA 기본 Arial 이었다.
+ *   I4 는 사람 검색 칸 하나만 봤다 — 이 시험은 위 시나리오 묶음(join.html 포함)의 글자 들어가는 칸 **전부**를 센다.
+ *   절대수(EXPECT_FIELDS)는 칸 수가 바뀌면 일부러 빨개진다 — 걸음이 덜 밟힌 것과 새 칸이 생긴 것을 같이 알린다.
+ *   ★안 보는 것: 체크박스(settings-switch)는 글자가 없어 집합 밖(영향 없음) · 크기·줄높이는 I1~I3 · 계산 글꼴 문자열 비교이지 실제 그려진 글리프 아님. */
+const EXPECT_FIELDS = 45;
+test('I5 ★입력 칸 글꼴 — 글자 칸 전부 body 글꼴(Arial 0) · 라우트 묶음 절대수', { skip: SKIP }, async (t) => {
+  const R = await walk();
+  const rows = R.flatMap((r) => r.fields.map((f) => ({ id: r.id, ...f, body: r.bodyFamily })));
+  /* 이름 있는 예외 1 — join.html 참여 코드 칸은 인라인 style 로 등폭(ui-monospace)을 일부러 고른다(컴프 4a/join: 숫자 자릿수 정렬). */
+  const mono = rows.filter((f) => /monospace/i.test(f.family));
+  const bad = rows.filter((f) => f.family !== f.body && !/monospace/i.test(f.family));
+  t.diagnostic(`글자 칸 ${rows.length} · 글꼴 다른 칸 ${bad.length} · 등폭 예외 ${mono.length} · join.html ${rows.filter((f) => f.id === 'join.html').length}`);
+  assert.deepEqual(mono.map((f) => f.id), ['join.html'], '등폭 예외는 join.html 참여 코드 칸 하나뿐이어야 한다');
+  assert.equal(rows.length, EXPECT_FIELDS, `글자 칸 절대수가 ${rows.length} (기대 ${EXPECT_FIELDS}) — 걸음이 덜 밟혔거나 칸이 바뀌었다`);
+  assert.ok(rows.some((f) => f.id === 'join.html'), 'join.html 칸이 없다 — 자가 썩었다');
+  assert.ok(!/^arial$/i.test(String(rows[0]?.body || '').trim()), 'body 글꼴이 Arial 이다 — 자가 썩었다');
+  assert.deepEqual(bad.map((f) => `${f.id}: ${f.name} ${f.family}`), [], `body 글꼴이 아닌 글자 칸 ${bad.length}`);
+});
+
+/* 0358 W3 — I6 ★입력 칸 높이 = 판(컴프) 실측 ±1. 글꼴을 앱 글꼴로 바꾸면 `line-height: normal` 칸의 줄 상자가 같이 바뀐다.
+ *   판 값 = `_workspace/0358/W3/comp-measure.txt`(판 조각을 판 문서 머리 그대로 렌더 · Noto Sans KR · 430 라이트).
+ *   ★Noto 가 안 오면 normal 줄 상자가 판과 다른 값이 되고 그걸 초록으로 받으면 잣대가 없는 것이다 → SKIP 이 아니라 실패.
+ *   알려진 차이 1: select#onb-hour 는 60 (판 58 + 2 · select UA 내부 상자 · OPEN-1 (119)) — 58 로 맞추지 않는다.
+ *   ★안 보는 것: 430 라이트 하나 · 칸 상자만(주변 패딩·테두리 아님 — join 이름 칸 상자 54 ↔ 판 56 은 옛 차이) · Chromium 계산값. */
+test('I6 ★입력 칸 높이 — 판 일치 6 · 알려진 차이 1', { skip: SKIP }, async (t) => {
+  const R = await walk();
+  assert.ok(R.length > 0 && R.every((r) => r.notoLoaded), 'Noto 미적재 — 높이 판정 불가');
+  const by = Object.fromEntries(R.map((r) => [r.id, r]));
+  const one = (id, pred, what) => {
+    const hit = by[id].boxes.filter(pred);
+    assert.equal(hit.length, 1, `${what}: ${id} 에서 ${hit.length} 칸 — 자가 썩었다`);
+    return hit[0].height;
+  };
+  const got = {
+    'onb-birth': one('onboarding', (b) => b.id === 'onb-birth', 'onb-birth'),
+    'onb-name': one('onboarding', (b) => b.id === 'onb-name', 'onb-name'),
+    'couple 생일(26px)': one('fam couple date', (b) => b.tag === 'input' && b.size === 26, 'couple 생일'),
+    'join 생일(30px)': one('join.html', (b) => b.tag === 'input' && b.size === 30 && !b.mono, 'join 생일'),
+    'join 이름(16px)': one('join.html', (b) => b.tag === 'input' && b.size === 16 && !b.id, 'join 이름'),
+  };
+  const comp = { 'onb-birth': 82, 'onb-name': 58, 'couple 생일(26px)': 37, 'join 생일(30px)': 44, 'join 이름(16px)': 24 };
+  const hour = one('onboarding', (b) => b.id === 'onb-hour', 'onb-hour');
+  const bad = [];
+  let match = 0;
+  for (const [k, v] of Object.entries(comp)) { if (Math.abs(got[k] - v) <= 1) match++; else bad.push(`${k}: ${got[k]} (판 ${v})`); }
+  /* 여섯 칸 중 판 일치 5 + 소개팅·친목 생일 칸은 같은 칸 꼴이라 친목도 센다 → 6 */
+  const bondH = one('fam couple bond', (b) => b.tag === 'input' && b.size === 26, 'couple 친목 생일');
+  if (Math.abs(bondH - 37) <= 1) match++; else bad.push(`couple 친목 생일: ${bondH} (판 37)`);
+  const known = hour === 60 ? 1 : 0;
+  if (!known) bad.push(`onb-hour: ${hour} (알려진 차이 기대 60 · 판 58)`);
+  t.diagnostic(`판 일치 ${match} · 알려진 차이 ${known} (onb-hour ${hour} ↔ 판 58)`);
+  assert.deepEqual(bad, [], `높이가 판과 다르다 ${bad.length}건`);
+  assert.equal(match, 6);
+  assert.equal(known, 1);
 });

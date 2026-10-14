@@ -53,6 +53,14 @@ button {
   border: none;
 }
 
+/* 0358 W3 — 입력 칸 글꼴 = 앱 글꼴 하나(design.md:93). UA 기본(Arial)이 샌 것을 막는다.
+ * ⛔`font` 단축 금지: .input 의 크기·줄높이·굵기 토큰을 덮는다. 패밀리만. */
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 a {
   color: var(--color-primary);
   text-decoration: none;
