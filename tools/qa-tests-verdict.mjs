@@ -102,6 +102,23 @@ export function testsFailDetail(out, tv) {
 }
 
 /**
+ * 0358 T7 — `_workspace/qa-gate-tests-last.txt` 에 이번 판이 무엇을 남기나(순수).
+ *   실측 사고: 0356 G‴ 판 A 가 초록이라 파일을 안 썼고, 직전 G″ 의 빨강 원문이 남아 「G‴ 원자료」처럼 보였다.
+ *   고른 길 = ② (초록이어도 머리 한 줄을 쓴다). ① 「시작 때 지운다」를 안 고른 까닭: 시작 시점엔 이 판이
+ *   겹침·TIMEOUT(ran:false)일지 모른다 — 그 판이 직전 진짜 실패 원문(3a42a75)까지 지워 버리면 증거가 사라진다.
+ *   ② 는 판이 실제로 돌았을 때만(ran !== false) 덮으므로 두 요구가 충돌하지 않는다.
+ *   · 돌았고 초록 → 한 줄 머리 `# qa-gate tests: PASS (이 판 = 초록) · HEAD · 시각 · 요약` (옛 빨강은 사라진다)
+ *   · 돌았고 빨강 → 원문 그대로(기존 동작 · 파일 존재 = 가장 최근 돈 판의 실패)
+ *   · 돌지 않음(겹침·TIMEOUT) → write:false — 직전 원문을 그대로 둔다. 이때 파일은 「더 이전에 돈 판」의 것일 수 있다
+ *     (머리에 HEAD · 시각이 있는 초록 머리는 그걸 스스로 말한다 · 빨강 원문은 머리가 없으니 mtime 으로 읽는다).
+ * ⚠️안 보는 것: 빨강 원문에 HEAD·시각 머리를 붙이지 않았다(원문 바이트 보존 · INVALID 줄이 이 파일을 가리킨다).
+ */
+export function testsLastFile({ ok, tv, out, head = '?', at = new Date().toISOString() }) {
+  if (tv && tv.ran === false) return { write: false, content: null };
+  if (!ok) return { write: true, content: String(out ?? '') };  return { write: true, content: `# qa-gate tests: PASS (이 판 = 초록 · 실패 원문 없음) · HEAD ${head} · ${at} · ${tv?.detail ?? ''}\n` };
+}
+
+/**
  * tests 축 한 줄.
  * @param {{ok:boolean, timedOut?:boolean, out:string, durationMs:number, timeoutMs:number}} r
  * @returns {{status:'PASS'|'FAIL', detail:string, counted:boolean, skip:number|null, timedOut:boolean}}

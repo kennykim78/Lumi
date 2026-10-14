@@ -14,7 +14,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isTimeoutError, testsTimeoutMs, testsVerdict, failLog, testsFailDetail, DEFAULT_TESTS_TIMEOUT_MS, TESTS_TIMEOUT_ENV } from './qa-tests-verdict.mjs';
+import { testsLastFile, isTimeoutError, testsTimeoutMs, testsVerdict, failLog, testsFailDetail, DEFAULT_TESTS_TIMEOUT_MS, TESTS_TIMEOUT_ENV } from './qa-tests-verdict.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // 실측 모양(probe-timeout.raw.txt 에서 옮김)
@@ -85,7 +85,7 @@ test('T5 duration_ms 매 판정 · 기존 판정 보존', () => {
 test('T6 qa-gate 가 이 판정을 부른다 — 옛 인라인 판정 · 600000 상한 0', () => {
   const src = readFileSync(join(ROOT, '.claude/skills/lumi-qa/qa-gate.mjs'), 'utf8');
   const count = (s) => src.split(s).length - 1;
-  assert.equal(count('import { isTimeoutError, testsTimeoutMs, testsVerdict, testsFailDetail } from "../../../tools/qa-tests-verdict.mjs";'), 1, 'import 줄');
+  assert.equal(count('import { isTimeoutError, testsTimeoutMs, testsVerdict, testsFailDetail, testsLastFile } from "../../../tools/qa-tests-verdict.mjs";'), 1, 'import 줄');
   assert.equal(count('timedOut: isTimeoutError(e, { durationMs, timeoutMs: timeout })'), 1, 'run() 이 타임아웃을 가른다');
   assert.equal(count('const timeoutMs = testsTimeoutMs(process.env);'), 1, '상한을 환경변수에서 읽는다');
   assert.equal(count('const r = run("npm test --silent", ROOT, timeoutMs);'), 1, 'tests 축이 그 상한을 쓴다');
@@ -190,7 +190,28 @@ test('T10 qa-gate 가 이름 로그 + 원문 파일을 실제로 쓴다', () => 
   const count = (s) => src.split(s).length - 1;
   assert.equal(count('testsLog = testsFailDetail(r.out, tv).text;'), 1, '상세 로그 = 조립 함수 값 그대로(이름이 로그에 실린다)');
   assert.equal(count('"qa-gate-tests-last.txt"'), 1);
-  assert.equal(count('if (tv.ran !== false) {'), 1, '겹침·TIMEOUT 판은 원문 파일을 덮지 않는다');
+  assert.equal(count('testsLastFile({ ok: r.ok, tv, out: r.out, head })'), 1, '파일 내용 = 순수 함수 값(겹침·TIMEOUT 은 write:false)');
+  assert.equal(count('if (lf.write) {'), 1);
   assert.equal(count('add(tv.status, "tests", tv.detail, testsLog);'), 1);
   assert.equal(count('add(tv.status, "tests", tv.detail, r.ok ? "" : tail(r.out));'), 0, '옛 tail 15 줄 로그가 남아 있다');
+});
+
+test('T16 0358 T7 — 초록 판 뒤 옛 빨강 원문이 남지 않는다 · 겹침/TIMEOUT 판은 직전 원문을 지우지 않는다', () => {
+  // 모의 판 순서: 빨강 → 초록 → 빨강 → 겹침. 파일 = qa-gate 가 하는 그대로(write:true 일 때만 덮는다).
+  let file = null;
+  const apply = (r) => { const lf = testsLastFile({ ...r, head: 'abc1234', at: '2026-10-14T00:00:00.000Z' }); if (lf.write) file = lf.content; return lf; };
+  const redOut = 'ℹ tests 5\nℹ pass 4\nℹ fail 1\nℹ skipped 0\nℹ todo 0\ntest at x.test.mjs:1:1\n✖ 옛 실패 (1ms)\n';
+  apply({ ok: false, tv: verdictOf(redOut), out: redOut });
+  assert.equal(file, redOut, '빨강 판 = 원문 그대로');
+  const greenOut = SUMMARY + '\n';
+  apply({ ok: true, tv: verdictOf(greenOut), out: greenOut });
+  assert.ok(!file.includes('옛 실패'), '초록 판 뒤 옛 빨강 원문이 남았다');
+  assert.match(file, /^# qa-gate tests: PASS \(이 판 = 초록/);
+  assert.ok(file.includes('HEAD abc1234') && file.includes('2026-10-14T00:00:00.000Z'));
+  // 겹침·TIMEOUT 판은 write:false — 파일을 건드리지 않는다.
+  apply({ ok: false, tv: verdictOf(redOut), out: redOut });
+  const before = file;
+  const ov = testsVerdict({ ok: false, out: '겹침', durationMs: 1, timeoutMs: 1000, timedOut: true });
+  assert.equal(apply({ ok: false, tv: ov, out: '겹침' }).write, false);
+  assert.equal(file, before, '돌지 않은 판이 직전 진짜 실패 원문을 덮었다');
 });

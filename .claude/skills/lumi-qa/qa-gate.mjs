@@ -53,7 +53,7 @@ import { stripStrings } from "../../../tools/strip-strings.mjs";
 import { strictKeys } from "../../../tools/_strict-keys.mjs";
 import { audit as silentReadAudit, FAKE_INTERP_KNOWN } from "../../../tools/silent-read.mjs";
 import { skipVerdict } from "../../../tools/qa-skip-verdict.mjs";
-import { isTimeoutError, testsTimeoutMs, testsVerdict, testsFailDetail } from "../../../tools/qa-tests-verdict.mjs";
+import { isTimeoutError, testsTimeoutMs, testsVerdict, testsFailDetail, testsLastFile } from "../../../tools/qa-tests-verdict.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const FAST = process.argv.includes("--fast");
@@ -174,11 +174,17 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
     /* ★0356 T3 — 실패면 이름 전부(tail 15 줄은 0355 에서 fail 8 중 7 의 이름을 잃었다) + 원문 전체를 파일로.
      *   fail n + cancelled m ≠ 찍은 이름 수면 상세에 ★INVALID 줄을 붙인다(판정은 이미 FAIL · 집계와 이름을 따로 뽑아 대조). 실패 0 판은 출력 불변. */
     let testsLog = "";
-    if (!r.ok) {
-      // 겹침·TIMEOUT 판(tv.ran === false)은 시험이 안 돌았다 — 직전 진짜 실패 원문을 덮지 않는다.
-      if (tv.ran !== false) {
-        try { mkdirSync(join(ROOT, "_workspace"), { recursive: true }); writeFileSync(join(ROOT, "_workspace", "qa-gate-tests-last.txt"), r.out); } catch { /* 원문 저장 실패는 이름 출력을 막지 않는다 */ }
+    // ★0358 T7 — 초록 판도 머리 한 줄을 써서 옛 빨강 원문이 이번 판 것처럼 남지 않게 한다(testsLastFile 주석).
+    //   겹침·TIMEOUT 판(tv.ran === false)은 안 돌았다 — 직전 진짜 실패 원문을 덮지 않는다.
+    {
+      let head = "?";
+      try { head = execSync("git rev-parse --short HEAD", { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { /* HEAD 모름은 ? */ }
+      const lf = testsLastFile({ ok: r.ok, tv, out: r.out, head });
+      if (lf.write) {
+        try { mkdirSync(join(ROOT, "_workspace"), { recursive: true }); writeFileSync(join(ROOT, "_workspace", "qa-gate-tests-last.txt"), lf.content); } catch { /* 원문 저장 실패는 이름 출력을 막지 않는다 */ }
       }
+    }
+    if (!r.ok) {
       testsLog = testsFailDetail(r.out, tv).text;
     }
     add(tv.status, "tests", tv.detail, testsLog);
