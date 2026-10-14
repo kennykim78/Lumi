@@ -238,26 +238,54 @@ test('P14 실제 범위 01650fc..42ebcab — 꼬리표 자리 위반 = 1 (2b7065
   assert.match(r.stdout, /꼬리표 자리 위반 2b70651/, r.stdout);
 });
 
-test('P12 실제 범위 9e869c8..01650fc — 꼬리표 자리 위반 0 · 형식 이전 13 · RED 0 그대로 (0344 §3 L6)', (t) => {
+test('P12 실제 범위 9e869c8..01650fc — 꼬리표 자리 위반 0 · 형식 이전 13 · 판정 파일 0 이면 RED 0 · 0338 판정 7 줄(문자열 fixture)이면 RED = 그 7 줄뿐 (0344 §3 L6 · 0358 T6 qa2 F1)', async (t) => {
   try { for (const h of ['01650fc', '9e869c8', 'c292500']) sh(REPO, 'cat-file', '-e', h + '^{commit}'); }
   catch { return t.skip('01650fc/9e869c8/c292500 이 이 사본에 없다 — skip = 이 사본에서는 실제 범위 잠금 없음'); }
-  const r = run(REPO, '01650fc', '--base', '9e869c8');
-  // 0358 T6 qa 후속 F4 — 이 범위의 0338 qa 판정 7 줄(push: 칸 없음 · 모델 칸 빠짐)이 후보가 되어 표 밖 RED 7 → exit 1.
-  // live·꼬리표 잠금은 그대로다. 판정 RED 는 이름으로 잠근다(늘거나 줄면 빨강).
-  assert.equal(r.status, 1, r.stdout);
-  assert.match(r.stdout, /live 13개 · RED 0개 · 형식 이전 13개/, r.stdout);
-  assert.match(r.stdout, /꼬리표 자리 위반 0개/, r.stdout);
-  assertOld0338Red(r.stdout);
+  // 판정 파일은 gitignore 된 로컬 _workspace 에 의존하지 않는다 — 주입한다(깨끗한 clone 에서도 같은 값)
+  const empty = await realRange([]);
+  assert.equal(empty.red, 0, empty.out);
+  assert.match(empty.out, /live 13개 · RED 0개 · 형식 이전 13개/, empty.out);
+  assert.match(empty.out, /꼬리표 자리 위반 0개/, empty.out);
+  assert.match(empty.out, /읽은 파일 0개/, empty.out);
+  const with0338 = await realRange(OLD_0338_FILES());
+  assert.match(with0338.out, /live 13개 · RED 0개 · 형식 이전 13개/, with0338.out);
+  assert.match(with0338.out, /꼬리표 자리 위반 0개/, with0338.out);
+  assertOld0338Red(with0338);
 });
 
-function assertOld0338Red(out) {
+/** 0338 qa 판정 7 줄 — 2026-10-14 로컬 `_workspace/0338/<dir>/verdict.txt` 1번 줄 원문을 그대로 옮겼다(gitignore 라 저장소엔 없다). */
+function OLD_0338_FILES() {
+  const L = [
+    ['qa-legal', 'CONDITIONAL · 9e869c8=d56dc46 · ko 문장 KENNY K-013 행과 바이트 동일·(6) 뒤 1번 끝·JSON 파싱·변경 = 그 두 필드+_versions+등재뿐·코드 대조 거짓 0 / 단 partner-hour-use 자(/hour/·v2PartnerDoor PA)는 「계산에만」의 「만」을 못 잰다(M1 시드 누수=PA 통과·H4만 울림, M1b 보드 누수=33+40 시험 전부 통과)'],
+    ['qa-t3-a', 'CONDITIONAL · d241208 · 변이 8(파일 3 RC99-K/15z/RC22-J 15b + 검사기 5) 전부 빨강·실패 수=이름 수·기존 꼬리 5/53 초록·6/6 3회 exit 0·기존 잠금 약화 0 — 단 등재 9 RC 중 5(RC13-A·RC16-D~RC19-G)의 판 목록이 빈 집합으로 읽히는데 출력에 안 찍힌다'],
+    ['qa-t3-b', 'CONDITIONAL · fc4ab4e · 수락(npm test -- --test-name-pattern=X 로 ignored 0·실행 목록 314개 출력)·옛 동작 변이 S5/S5b 빨강 2=이름 2·옛 S1~S4 초록 — 단, VALUE_FLAGS 밖 값 플래그(--disable-warning X)는 ignored 사본을 다시 돌림(실측) · M2/M3 in-place 변이는 Edit/Write 비활성으로 못 함'],
+    ['qa-t3-c', 'VERIFIED · 1bb12e2 · 깨끗한 사본 npm test 직렬 1판 exit 0 · tests 2671 · fail 0 · skipped 4(R1-b·R2·R3·S3′) · S3′ 되돌림 뮤테이션 SR1·SR2 fail 2 · 같은 꼴 4 곳 이름 확인(실제로 깨끗한 사본에서 도는 건 comp-arrival:32 하나)'],
+    ['qa-t3-d', 'VERIFIED · 6e9ac4d · 직렬 npm test 3판 2672/2672 fail 0(중앙값 1.32·1.63·0.81, 15라운드 전부+RATIO_MAX 끝까지 출력) · 변이 max/mean/4x/5x/no-op 빨강 · 4x 회귀에 새 자 3/3 vs 옛 자 2/3로 잠금 약화 없음 · 남은 틈: 중앙값→최솟값 변이는 살아남음'],
+    ['qa-t3-e', 'VERIFIED · d09d6f8 · M5(_memoryAge=false in clearSettings) parent 14/14 green -> head DD3 only red(1 fail=1 name); exemption re-add M6 red(DD3b+DD3d); parent-red controls M8/M9/M12 stay red at head (no lock weakened); DD3d prints EXEMPT_BOOLEAN 1 ["_memorySpicy"]; _memoryAge rhs = null,null,true only'],
+    ['qa-t6', 'CONDITIONAL · fcd2b3e · basic pkill/killall/taskkill-node forms blocked and suite 16/16 (G1 21), but taskkill rule deletion leaves suite green (unlocked), killall untested, PowerShell tool not covered by hook matcher, FN sudo/xargs/abs-path/newline/cmd-c, FP grep "x|pkill" (hit live in this qa)'],
+  ];
+  return L.map(([dir, line]) => ({ path: `_workspace/0338/${dir}/verdict.txt`, text: line + '\n' }));
+}
+
+async function realRange(verdictFiles) {
+  const { precheck } = await import('./push-precheck.mjs');
+  const { lines, red } = precheck({ hash: '01650fc', base: '9e869c8', cwd: REPO, verdictFiles });
+  return { out: lines.join('\n'), red };
+}
+
+/** RED 줄 집합을 정확히 단언한다 — 종료 코드 1 이 다른 RED 를 가리지 못하게(그 7 줄뿐 · 전체 red 수 = 7). */
+function assertOld0338Red({ out, red }) {
   const OLD_0338_RED = ['qa-legal d56dc46', 'qa-t3-a d241208', 'qa-t3-b fc4ab4e', 'qa-t3-c 1bb12e2', 'qa-t3-d 6e9ac4d', 'qa-t3-e d09d6f8', 'qa-t6 fcd2b3e'];
-  const reds = out.split('\n').filter((l) => l.startsWith('verdict RED '));
+  const reds = out.split('\n').filter((l) => /^(verdict |live |web )?RED /.test(l) || l.startsWith('verdict RED '));
+  assert.equal(red, OLD_0338_RED.length, '전체 RED 수 ' + out);
   assert.equal(reds.length, OLD_0338_RED.length, out);
-  for (const k of OLD_0338_RED) {
-    const [dir, h] = k.split(' ');
-    assert.ok(reds.some((l) => l.startsWith('verdict RED _workspace/0338/' + dir + '/verdict.txt:1 위치 불명 · 범위 안 ') && l.includes(' — ' + h + ' — ')), k + '\n' + out);
+  const seen = new Set();
+  for (const l of reds) {
+    const k = OLD_0338_RED.find((kk) => { const [dir, h] = kk.split(' '); return l.startsWith('verdict RED _workspace/0338/' + dir + '/verdict.txt:1 위치 불명 · 범위 안 ') && l.includes(' — ' + h + ' — '); });
+    assert.ok(k, '기대 밖 RED 줄: ' + l);
+    seen.add(k);
   }
+  assert.equal(seen.size, OLD_0338_RED.length, out);
 }
 
 test('P17 `[web]` 도 `[live]` 와 같게 판정 파일을 요구한다 — 없으면 RED(exit 1) · 있으면 OK · 경계 조상은 형식 이전(RED 아님) (0356 T4)', () => {
@@ -541,6 +569,77 @@ test('V16 「 . 」 구분 줄은 낱말·값이 표 안이어도 표 밖 RED(�
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
+test('V18 (qa2 F2) 표 밖 줄 본문에 「막음」(안 막음 아닌 것 · 괄호 안 포함)이 있으면 같은 해시 VERIFIED 로는 안 풀린다 — 자손으로만 · A0 · A5 대조군', () => {
+  const { d } = fixture();
+  try {
+    const x = commit(d, 'web/x.js', '[tool] x');
+    const y = commit(d, 'web/y.js', '[tool] y (x 의 자손)');
+    const h = x.slice(0, 7);
+    const V = (w, v, sep = ' · ') => [w, 'opus', h, '2026-10-14', 'push: ' + v, '_workspace/q/'].join(sep);
+    const same = V('VERIFIED', '안 막음');
+    const cases = [
+      ['A0 표 안 CONDITIONAL 막음(대조)', [V('CONDITIONAL', '막음'), same].join('\n')],
+      ['A1 괄호 사유', V('CONDITIONAL', '막음(사유 — 회귀 1)')],
+      ['A2 점 구분', V('CONDITIONAL', '막음', ' . ')],
+      ['A3 파이프', `VERIFIED | opus | ${h} | 2026-10-14 | push: 막음`],
+      ['A4 모델 칸 빠짐', `CONDITIONAL · ${h} · 2026-10-14 · push: 막음 · x`],
+      ['A5 REFUTED 시작(대조)', `REFUTED · ${h} · 2026-10-14 · push: 막음 · x`],
+      ['A6 괄호 안 단독이면 막음', V('CONDITIONAL', '안 막음(deadbee 와 함께일 때만 · 단독이면 막음)')],
+    ];
+    for (const [name, body] of cases) {
+      vput(d, 'q/verdict.txt', body + '\n');
+      vput(d, 'q2/verdict.txt', same + '\n');
+      const r = run(d, y);
+      assert.equal(r.status, 1, name + ' — 같은 해시 VERIFIED 로 풀리면 안 된다\n' + r.stdout);
+      assert.match(r.stdout, /verdict RED _workspace\/q\/verdict[.]txt:1 /, name + '\n' + r.stdout);
+      if (!name.startsWith('A0')) assert.match(r.stdout, /푸는 법: 자손 커밋에/, name + '\n' + r.stdout);
+      // 자손 VERIFIED 면 풀린다(A0 은 표 안 줄이라 기존 규칙 · 자손이면 역시 풀린다)
+      vput(d, 'q2/verdict.txt', V('VERIFIED', '안 막음').replace(h, y.slice(0, 7)) + '\n');
+      const ok = run(d, y);
+      assert.equal(ok.status, 0, name + ' — 자손 VERIFIED 면 풀려야 한다\n' + ok.stdout);
+    }
+    // 「안 막음」만 든 표 밖 줄은 그대로 같은 해시로 풀린다(S1 꼴 유지)
+    vput(d, 'q/verdict.txt', V('CONDITIONAL', 'not blocked(안 막음)') + '\n');
+    vput(d, 'q2/verdict.txt', same + '\n');
+    assert.equal(run(d, y).status, 0, '안 막음 만 있으면 같은 해시로 대체');
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('V19 (qa2 F3) live/web 「있음」 = 그 해시를 든 판정 줄 후보 — 이름에 verdict 가 든 산출물이 해시를 산문으로 언급하는 것(D1)은 OK 아님 · D0 대조', () => {
+  const { d } = fixture();
+  try {
+    const edge = commit(d, 'web/e.js', '[tool] 경계');
+    const w = commit(d, 'web/a.js', '[web] y');
+    const h = w.slice(0, 7);
+    const d0 = run(d, w, '--format-boundary', edge);
+    assert.equal(d0.status, 1, 'D0 ' + d0.stdout);
+    assert.match(d0.stdout, new RegExp('web RED ' + h), d0.stdout);
+    vput(d, 'mut/T4-precheck-no-verdict-files.txt', `web RED ${h} 판정 파일(이름에 verdict) 없음 — [web] y\n`);
+    const d1 = run(d, w, '--format-boundary', edge);
+    assert.equal(d1.status, 1, 'D1 산문 언급으로 OK 가 되면 안 된다 ' + d1.stdout);
+    assert.match(d1.stdout, new RegExp('web RED ' + h + ' 판정 줄 없음'), d1.stdout);
+    assert.match(d1.stdout, /읽은 파일 1개/, d1.stdout);
+    // 표 밖이라도 판정 줄 후보면 OK(낱말은 판정 줄 쪽이 RED 로 따로 잡는다)
+    vput(d, 'q/verdict.txt', `CONDITIONAL . opus . ${h} . 2026-10-14 . push: not blocked . x\n`);
+    const d2 = run(d, w, '--format-boundary', edge);
+    assert.match(d2.stdout, new RegExp('web OK ' + h + ' _workspace/q/verdict[.]txt:1'), d2.stdout);
+    assert.match(d2.stdout, /verdict RED _workspace\/q\/verdict[.]txt:1 표 밖/, d2.stdout);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('V20 (qa2 F4) 이름에서 verdict 를 빼거나 뺀 확장자로 바꾸면 안 읽는다 — 원리적 한계를 고치지 않고 「못 봄」 줄에 적는다', () => {
+  const { d } = fixture();
+  try {
+    const a = commit(d, 'web/a.js', '[tool] a');
+    vput(d, 'W2/old-judgment.txt', vline('REFUTED', a.slice(0, 7), '막음') + '\n');
+    vput(d, 'W2/verdict.png', vline('REFUTED', a.slice(0, 7), '막음') + '\n');
+    const r = run(d, a);
+    assert.equal(r.status, 0, '한계 그대로(안 읽힌다): ' + r.stdout);
+    assert.match(r.stdout, /읽은 파일 0개/, r.stdout);
+    assert.match(r.stdout, /못 봄: 이름·확장자 바꾸기\(이름에서 verdict 빼기 · 뺀 확장자 png jpg jpeg gif webp json zip 로 바꾸기\)로 숨긴 판정 파일 — 이름 규칙의 원리적 한계/, r.stdout);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
 test('V17 [web] 판정 유무도 이름 규칙을 따른다 — verdict-<h>.txt 만 있어도 web OK (0358 Q0 b74b280 꼴)', () => {
   const { d } = fixture();
   try {
@@ -590,12 +689,14 @@ test('P6 실제 재현— 9e869c8..01650fc = 41 커밋 · 76 파일 · 서버·�
   for (const dir of ['api', 'sql', 'cron', 'engine', 'content']) assert.match(r.stdout, new RegExp('dir ' + dir + ' 0\\b'), dir);
 });
 
-test('P10 실제 재현 — 9e869c8..01650fc 의 [live] 는 전부 c292500 의 조상 → 형식 이전 13 · RED 0 · exit 0 (0342 §3 L4′)', (t) => {
+test('P10 실제 재현 — 9e869c8..01650fc 의 [live] 는 전부 c292500 의 조상 → 형식 이전 13 · live RED 0 · 판정 파일 0 이면 RED 0(exit 0 몫) · 0338 판정 7 줄 fixture 면 RED = 그 7 줄뿐 (0342 §3 L4′ · 0358 T6 qa2 F1)', async (t) => {
   try { for (const h of ['01650fc', '9e869c8', 'c292500']) sh(REPO, 'cat-file', '-e', h + '^{commit}'); }
   catch { return t.skip('01650fc/9e869c8/c292500 이 이 사본에 없다'); }
-  const r = run(REPO, '01650fc', '--base', '9e869c8');
-  assert.equal(r.status, 1, '0338 판정 표 밖 RED 7 (F4 · P12 참고): ' + r.stdout);
-  assert.match(r.stdout, /live 13개 · RED 0개 · 형식 이전 13개/, r.stdout);
-  assert.doesNotMatch(r.stdout, /live RED/, r.stdout);
-  assertOld0338Red(r.stdout);
+  const empty = await realRange([]);
+  assert.equal(empty.red, 0, empty.out);
+  assert.match(empty.out, /live 13개 · RED 0개 · 형식 이전 13개/, empty.out);
+  assert.doesNotMatch(empty.out, /live RED/, empty.out);
+  const with0338 = await realRange(OLD_0338_FILES());
+  assert.doesNotMatch(with0338.out, /live RED/, with0338.out);
+  assertOld0338Red(with0338);
 });
