@@ -204,7 +204,8 @@ test('T16 0358 T7 — 초록 판 뒤 옛 빨강 원문이 남지 않는다 · �
   apply({ ok: false, tv: verdictOf(redOut), out: redOut });
   assert.equal(file, redOut, '빨강 판 = 원문 그대로');
   const greenOut = SUMMARY + '\n';
-  apply({ ok: true, tv: verdictOf(greenOut), out: greenOut });
+  /* 초록 판의 축 판정은 같은 ok 로 낸다(qa-gate 그대로) — verdictOf 는 ok:false 라 초록 출력도 FAIL 로 판정해 모순 입력이 된다(T17 이 드러냄). */
+  apply({ ok: true, tv: testsVerdict({ ok: true, out: greenOut, durationMs: 1, timeoutMs: 1000 }), out: greenOut });
   assert.ok(!file.includes('옛 실패'), '초록 판 뒤 옛 빨강 원문이 남았다');
   assert.match(file, /^# qa-gate tests: PASS \(이 판 = 초록/);
   assert.ok(file.includes('HEAD abc1234') && file.includes('2026-10-14T00:00:00.000Z'));
@@ -214,4 +215,15 @@ test('T16 0358 T7 — 초록 판 뒤 옛 빨강 원문이 남지 않는다 · �
   const ov = testsVerdict({ ok: false, out: '겹침', durationMs: 1, timeoutMs: 1000, timedOut: true });
   assert.equal(apply({ ok: false, tv: ov, out: '겹침' }).write, false);
   assert.equal(file, before, '돌지 않은 판이 직전 진짜 실패 원문을 덮었다');
+});
+
+test('T17 0358 T7 qa F1 — 종료 0 인데 축 판정이 FAIL(0 개 실행)이면 파일 머리가 PASS 라고 말하지 않는다 · 원문을 같이 남긴다', () => {
+  const zeroOut = 'ℹ tests 0\nℹ pass 0\nℹ fail 0\nℹ skipped 0\nℹ todo 0\n';
+  const tv = verdictOf(zeroOut);
+  assert.equal(tv.status, 'FAIL', '자기 시험 — 0 개 실행 판의 축 판정이 FAIL 이 아니다');
+  const lf = testsLastFile({ ok: true, tv, out: zeroOut, head: 'abc1234', at: '2026-10-14T00:00:00.000Z' });
+  assert.equal(lf.write, true);
+  assert.ok(!/^# qa-gate tests: PASS/.test(lf.content), `축 FAIL 인데 머리가 PASS 다: ${lf.content.split('\n')[0]}`);
+  assert.match(lf.content, /^# qa-gate tests: FAIL/);
+  assert.ok(lf.content.includes('HEAD abc1234') && lf.content.includes(zeroOut), '머리(HEAD·시각) 뒤에 원문이 없다');
 });

@@ -115,7 +115,10 @@ export function testsFailDetail(out, tv) {
  */
 export function testsLastFile({ ok, tv, out, head = '?', at = new Date().toISOString() }) {
   if (tv && tv.ran === false) return { write: false, content: null };
-  if (!ok) return { write: true, content: String(out ?? '') };  return { write: true, content: `# qa-gate tests: PASS (이 판 = 초록 · 실패 원문 없음) · HEAD ${head} · ${at} · ${tv?.detail ?? ''}\n` };
+  if (!ok) return { write: true, content: String(out ?? '') };
+  /* 머리 낱말은 종료 코드가 아니라 축 판정(tv.status)에서 — 종료 0 이어도 0 개 실행이면 축은 FAIL 이다(0358 T7 qa F1). */
+  if (tv?.status === 'PASS') return { write: true, content: `# qa-gate tests: PASS (이 판 = 초록 · 실패 원문 없음) · HEAD ${head} · ${at} · ${tv.detail ?? ''}\n` };
+  return { write: true, content: `# qa-gate tests: FAIL (종료 0 이지만 축 판정 FAIL · 아래 원문) · HEAD ${head} · ${at} · ${tv?.detail ?? ''}\n${String(out ?? '')}` };
 }
 
 /**
