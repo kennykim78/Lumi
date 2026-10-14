@@ -1346,16 +1346,21 @@ test('IN1 ★incoming 판 전수가 선언과 **양방향**으로 맞는다 — 
 /* ★2026-10-08 `0336 §9-4` R4 — RC23-K 15b(④ 처분 · 판 값 다섯 꼬리 · 둘 지움) · 15c(쓰는 자리 배선 · 빌림 넷 풀림) **→ 착지**
  *   (impl = public/assets/v2-couple.css). 착지 20 → 22 · 비화면 8 → 7 · 미구현 3 → 2. */
 /* ★2026-10-12 `0352 §10-4` D3 — RC24-L 여섯(16a~16f) 도착 = 전부 **미구현**(D4 이행 대기). 판 33 → 39 · 미구현 2 → 8(+6). */
-test('IN3 ★incoming 상태별 절대수 — 착지 22 · 미대조 2 · 비화면 7 · 미구현 8', { skip: INC_MISSING }, () => {
+/* ★2026-10-14 `0358` C1 — 선언이 낡았다(「한 일을 못 본 것」 · 0334 A2 와 같은 꼴 두 번째): RC23-K `15a`(10ab482·25072b4) · `15e`(00ad76c·25072b4) +
+ *   RC24-L `16a`~`16f`(D4 · a9a41f1·245256c·979cd60·48b5d69) 여덟이 코드에 이미 섰고 잠금 시험이 문다 → **미구현 → 착지**.
+ *   각 행 note 에 착지 커밋·잠금 시험 이름·430 실렌더 대조(`_workspace/0358/C1/`)를 적었다. 착지 22 → 30 · 미구현 8 → 0
+ *   (판 39 · 미대조 2 · 비화면 7 불변 · E 버킷 15 는 라이브 아트보드 쪽이라 이 이동과 무관). */
+test('IN3 ★incoming 상태별 절대수 — 착지 30 · 미대조 2 · 비화면 7 · 미구현 0', { skip: INC_MISSING }, () => {
   const m = incomingMatrix();
   const by = (s) => m.rows.filter((r) => r.status === s).map((r) => r.key).sort();
   assert.equal(m.rows.length, 39, '★incoming 판 = RC16-D 6 + RC17-E 4 + RC18-F 3 + RC19-G 1 + RC20-H 2 + RC21-I 6 + RC22-J 5 + RC23-K 6(0336 §9-4 R0) + RC24-L 6(0352 §10-4 D3)');
   assert.deepEqual(by('착지'), ['RC16-D:8a', 'RC16-D:8b', 'RC16-D:8f', 'RC17-E:9a', 'RC17-E:9b', 'RC17-E:9c', 'RC17-E:9d',
-    'RC18-F:10a', 'RC18-F:10b', 'RC18-F:10c', 'RC19-G:11a', 'RC20-H:12a', 'RC20-H:12b', 'RC21-I:13a', 'RC21-I:13b', 'RC21-I:13c', 'RC21-I:13d', 'RC21-I:13e', 'RC23-K:15b', 'RC23-K:15c', 'RC23-K:15d', 'RC23-K:15f'],
-  '★착지 판이 8a·8b·8f + 9a~9d + 10a~10c + 11a + 12a·12b + 13a·13b·13c·13d·13e + 15b·15c(0336 R4) + 15d(0336 R5) + 15f(R6) 가 아니다');
+    'RC18-F:10a', 'RC18-F:10b', 'RC18-F:10c', 'RC19-G:11a', 'RC20-H:12a', 'RC20-H:12b', 'RC21-I:13a', 'RC21-I:13b', 'RC21-I:13c', 'RC21-I:13d', 'RC21-I:13e', 'RC23-K:15a', 'RC23-K:15b', 'RC23-K:15c', 'RC23-K:15d', 'RC23-K:15e', 'RC23-K:15f',
+    'RC24-L:16a', 'RC24-L:16b', 'RC24-L:16c', 'RC24-L:16d', 'RC24-L:16e', 'RC24-L:16f'],
+  '★착지 판이 8a·8b·8f + 9a~9d + 10a~10c + 11a + 12a·12b + 13a~13e + 15a~15f(0336 R2~R6 · 0358 C1 로 15a·15e 올림) + 16a~16f(0352 D4 · 0358 C1) 가 아니다');
   assert.deepEqual(by('미대조'), ['RC16-D:8d', 'RC16-D:8e']);
   assert.deepEqual(by('비화면'), ['RC16-D:8c', 'RC21-I:13f', 'RC22-J:14a', 'RC22-J:14b', 'RC22-J:14c', 'RC22-J:14d', 'RC22-J:14e']);
-  assert.deepEqual(by('미구현'), ['RC23-K:15a', 'RC23-K:15e', 'RC24-L:16a', 'RC24-L:16b', 'RC24-L:16c', 'RC24-L:16d', 'RC24-L:16e', 'RC24-L:16f']);
+  assert.deepEqual(by('미구현'), []);
   for (const r of m.rows.filter((x) => x.status === '착지')) {
     assert.ok(existsSync(join(ROOT, r.impl)), `${r.key} 착지인데 impl 이 없다`);
   }
