@@ -303,10 +303,6 @@ svg {
 .input::placeholder {
   color: var(--color-text-faint);
 }
-/* 4c 사람 검색 칸 — input 은 UA 기본 글꼴(Arial)이라 body 글꼴을 상속시킨다(0356 W2) */
-.people-search {
-  font-family: inherit;
-}
 /* 엔트리 numeric 생일 입력(인라인 스타일 · .input 미사용) placeholder = faint. */
 .app input::placeholder {
   color: var(--color-text-faint);
@@ -2024,7 +2020,7 @@ svg {
   border-radius: var(--radius-md);
   background-color: var(--color-surface-alt);
   color: var(--color-text);
-  font: inherit;
+  font: inherit; /* ★0356 W2 — 이 한 줄이 검색 칸 글꼴(UA 기본 Arial → body)을 맡는다 · 4489b88 부터 있었으나 쓰는 요소 0 이었다가 bf36af3 이 class 를 달아 깨어났다 · 잠금 web/v1InputFontSize.test.js I4 */
 }
 .people-search::placeholder {
   color: var(--color-text-faint);

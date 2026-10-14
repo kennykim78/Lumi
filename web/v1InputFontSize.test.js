@@ -160,6 +160,9 @@ function collectInPage() {
       saveRowCardSelect: fsOf('select.save-row-card__select'),
       savePersonRowSelect: fsOf('select.save-person-row__select'),
     },
+    /* 0356 W2 — 사람 검색 칸 글꼴 = body 글꼴(input 은 UA 기본 Arial · 담당 규칙 = base.css 의 P3 `.people-search { font: inherit }`). */
+    peopleSearchFamily: (() => { const e = document.querySelector('input[data-act="search"]'); return e ? getComputedStyle(e).fontFamily : null; })(),
+    bodyFamily: getComputedStyle(document.body).fontFamily,
     tokenInputSize: root.getPropertyValue('--type-input-size').trim(),
     tokenBodySize: root.getPropertyValue('--type-body-size').trim(),
   };
@@ -244,4 +247,12 @@ test('I2 `.input` 계산 글자 = `--type-input-size` 해석값(토큰을 탄다
 test('I3 ⛔`--type-body-size` = 15px 그대로(15a — 본문은 올리지 않는다)', { skip: SKIP }, async () => {
   const R = await walk();
   for (const r of R) assert.equal(r.tokenBodySize, '15px', `${r.id} — --type-body-size 가 바뀌었다`);
+});
+
+test('I4 ★사람 검색 칸 글꼴 = body 글꼴(0356 W2 — 전엔 UA 기본 Arial · 크기만 보던 I1~I3 은 이 축을 못 봤다)', { skip: SKIP }, async () => {
+  const R = await walk();
+  const p = R.find((r) => r.id === 'people+add');
+  assert.ok(p.peopleSearchFamily, '사람 검색 칸을 못 찾았다 — 자가 썩었다');
+  assert.ok(p.bodyFamily && !/^arial$/i.test(p.bodyFamily.trim()), `body 글꼴이 이상하다: ${p.bodyFamily}`);
+  assert.equal(p.peopleSearchFamily, p.bodyFamily, `사람 검색 칸 글꼴이 body 와 다르다: ${p.peopleSearchFamily}`);
 });
