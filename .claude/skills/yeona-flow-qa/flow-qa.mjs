@@ -49,11 +49,12 @@ const SEED = { birth: '1993-05-21', name: '민수', ageConfirmed: '1' };
 const ROUTES = ['#/', '#/today', '#/couple', '#/people', '#/ritual', '#/settings', '#/curious', '#/report', '#/board', '#/v2', '#/v2/today', '#/v2/couple', '#/v2/curious', '#/v2/report', '#/v2/board'];
 const NATIVE_DIALOG = /(?<![.\w])(?:window\.)?(?:alert|confirm|prompt)\s*\(/;
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
-// 0356 T5ⓐ — 관측 창을 출력에 적는다. 이 자는 진입 직후 표면만 본다(걸음 ④/ⓒ 는 안 간다 — 그래서 공유 버튼을 만나지 않는다).
-// ⚠️「공유 탭 제외」는 지금 구조로 보장되지 않는다 — SAFE_TAP 은 아직 「공유」를 포함한다. 빼는 일은 T5ⓑ(창을 넓힐 때 같이).
-// 안 적으면 「flow 0 = 공유 걸음도 봤다」로 읽힌다. 창을 넓히는 일(SUBJECT_GRID·SAFE_TAP)은 T5ⓑ 다 — 여기선 문구만.
-export const OBSERVATION_WINDOW = '관측 창: 진입 직후 · 걸음 ④/ⓒ 미도달 · 공유 탭 제외';
-const SAFE_TAP = /복사|저장|공유|보기|확인|시작|더 보기|열기/;
+// 0356 T5ⓐ→T5ⓑ — 관측 창을 출력에 적는다. 안 적으면 「flow 0 = 공유 걸음도 봤다」로 읽힌다.
+// 창 = 진입 직후 표면 + 깊은 걸음 둘(deepWalk): 오늘 걸음 ④(`#/today` · `#/v2/today`) · 궁합 ⓒ(`#/v2/couple`) 에서 공유 버튼(data-subject="meta")까지 **도달**한다.
+// ⚠️도달만 한다 — 공유 버튼은 **누르지 않는다**(실제 내려받기 방지). SAFE_TAP 에서 「공유」를 뺐고, 깊은 걸음 컨텍스트는 download 이벤트를 세어 1 이상이면 BLOCK 이다.
+// ⚠️못 보는 것: 공유 카드 이미지 본문 · 공유 시트 · 걸음 ①~③ 중간 화면의 주어(deepWalk 는 도달 판정 + 닿은 화면의 주어만 본다).
+export const OBSERVATION_WINDOW = '관측 창: 진입 직후 + 오늘 걸음 ④ · 궁합 ⓒ(공유 버튼까지 도달 · 탭은 안 함) · 공유 탭 제외';
+const SAFE_TAP = /복사|저장|보기|확인|시작|더 보기|열기/;
 const UNSAFE_TAP = /삭제|나가기|초기화|재설정|로그아웃|delete|remove/;
 
 // ── 주어 격자(Subject Grid) 기계 판정 — 안 A(결정론·WARN) ──────────────────
@@ -64,7 +65,7 @@ const UNSAFE_TAP = /삭제|나가기|초기화|재설정|로그아웃|delete|rem
 // ★ WARN 등급: subject-mismatch 는 exit 코드를 올리지 않는다(BLOCKING 금지 · 첫 도입 보수).
 const SUBJECT_GRID = {
   '#/': ['meta', 'link'], // 홈 2a = 라우터/전체 요약
-  '#/today': ['self', 'link'], // 오늘 1d(self) + 회사 3b(self·?s=work)
+  '#/today': ['self', 'meta', 'link'], // 오늘 1d(self) + 회사 3b(self·?s=work) · meta = v2 오늘 ④ 공유 버튼(0356 T5ⓑ)
   '#/couple': ['pair', 'link'], // 3a 친목 · 3c 소개팅 (유일한 관계 본문 표면)
   '#/curious': ['target', 'link'], // 6f 그 사람의 오늘(2인칭 관찰)
   '#/people': ['meta', 'link'], // 4c 명부 · 4d 상세
@@ -78,11 +79,11 @@ const SUBJECT_GRID = {
   //   ⚠️두 마디 등재가 **이긴다**(아래 `full`) — 그래서 `#/v2/today` 는 제 줄로 1인칭이다.
   '#/v2': ['meta', 'link'],
   // ★0275 ■2: 걸음 B — 오늘 면 걸음 ①·② 라 주어는 `#/today` 와 같은 **1인칭**이다.
-  '#/v2/today': ['self', 'link'],
+  '#/v2/today': ['self', 'meta', 'link'], // meta = 걸음 ④ 공유 버튼(web/screens/v2-share-button.js · 0356 T5ⓑ)
   // ★0282 §3: 문 뒤 궁합 뼈대 — 주어는 `#/couple` 과 같은 **둘**이다.
   //   ⚠️문 하나(`#/v2`)에 면이 여럿이라 **두 마디까지** 보고 고른다(아래 `full`) — 안 그러면
   //   `#/v2` 한 줄이 self·pair 를 **둘 다 허용**해서 어느 면이 어긋나도 안 운다(자가 무뎌진다).
-  '#/v2/couple': ['pair', 'link'],
+  '#/v2/couple': ['pair', 'meta', 'link'], // meta = ⓒ 공유 버튼(0356 T5ⓑ)
   // ★0282 §3: 문 뒤 「그 사람」 뼈대 — 주어는 `#/curious` 와 같은 **2인칭 관찰**이다.
   '#/v2/curious': ['target', 'link'],
   // ★0282 §3: 문 뒤 리포트 뼈대 — **혼자 보는** 리포트라 1인칭이다(궁합 리포트는 `{r_relation}` 이 서는 다른 판).
@@ -146,6 +147,40 @@ function startServer() {
   return new Promise((r) => server.listen(PORT, '127.0.0.1', () => r(server)));
 }
 
+// 주어 격자 수집: 실제 location.hash → 베이스 라우트 + 가시 [data-subject] 값 목록. (sweep · deepWalk 공용)
+const collectSubjects = (page) => page.evaluate(() => {
+  const hash = location.hash || '#/';
+  const path = hash.split('?')[0];
+  const m = path.match(/^#\/([^/]*)/);
+  const base = m && m[1] ? '#/' + m[1] : '#/';
+  // 두 마디(`#/v2/couple`) — 문 하나 뒤에 면이 여럿인 자리를 가른다. 없으면 `base` 로 떨어진다.
+  const m2 = path.match(/^#\/([^/]+)\/([^/]+)/);
+  const full = m2 ? `#/${m2[1]}/${m2[2]}` : base;
+  const subs = Array.from(document.querySelectorAll('[data-subject]'))
+    .filter((e) => e && e.offsetParent !== null)
+    .map((e) => e.getAttribute('data-subject'));
+  return { base, full, subs };
+});
+// Node 측 대조(WARN). 반환 = 이 라우트에서 관찰된 주어 목록(리포트 열용).
+const judgeSubjects = (info) => {
+  // ★두 마디가 등재돼 있으면 **그것**이 이긴다(좁은 쪽) — 없으면 한 마디로 떨어진다.
+  const where = SUBJECT_GRID[info.full] ? info.full : info.base;
+  const allowed = SUBJECT_GRID[where];
+  for (const s of info.subs) {
+    if (allowed && !allowed.includes(s)) {
+      const key = `${where}|${s}`;
+      if (subjectSeen.has(key)) continue;
+      subjectSeen.add(key);
+      violations.push({
+        kind: 'subject-mismatch', warn: true, where,
+        detail: `data-subject="${s}" ∉ [${allowed.join(',')}]`,
+        prescription: '§A 주어 격자 위반 — B=이동 / C=삭제 / D=요약+링크로 축소',
+      });
+    }
+  }
+  return info.subs;
+};
+
 // ---------- ②③④ playwright sweep ----------
 async function sweep(base, page) {
   const url = (r) => `${base}/public/index.html${r}`;
@@ -163,40 +198,6 @@ async function sweep(base, page) {
     };
   });
 
-  // 주어 격자 수집: 실제 location.hash → 베이스 라우트 + 가시 [data-subject] 값 목록.
-  const collectSubjects = () => page.evaluate(() => {
-    const hash = location.hash || '#/';
-    const path = hash.split('?')[0];
-    const m = path.match(/^#\/([^/]*)/);
-    const base = m && m[1] ? '#/' + m[1] : '#/';
-    // 두 마디(`#/v2/couple`) — 문 하나 뒤에 면이 여럿인 자리를 가른다. 없으면 `base` 로 떨어진다.
-    const m2 = path.match(/^#\/([^/]+)\/([^/]+)/);
-    const full = m2 ? `#/${m2[1]}/${m2[2]}` : base;
-    const subs = Array.from(document.querySelectorAll('[data-subject]'))
-      .filter((e) => e && e.offsetParent !== null)
-      .map((e) => e.getAttribute('data-subject'));
-    return { base, full, subs };
-  });
-  // Node 측 대조(WARN). 반환 = 이 라우트에서 관찰된 주어 목록(리포트 열용).
-  const judgeSubjects = (info) => {
-    // ★두 마디가 등재돼 있으면 **그것**이 이긴다(좁은 쪽) — 없으면 한 마디로 떨어진다.
-    const where = SUBJECT_GRID[info.full] ? info.full : info.base;
-    const allowed = SUBJECT_GRID[where];
-    for (const s of info.subs) {
-      if (allowed && !allowed.includes(s)) {
-        const key = `${where}|${s}`;
-        if (subjectSeen.has(key)) continue;
-        subjectSeen.add(key);
-        violations.push({
-          kind: 'subject-mismatch', warn: true, where,
-          detail: `data-subject="${s}" ∉ [${allowed.join(',')}]`,
-          prescription: '§A 주어 격자 위반 — B=이동 / C=삭제 / D=요약+링크로 축소',
-        });
-      }
-    }
-    return info.subs;
-  };
-
   for (const route of ROUTES) {
     // normal
     await page.goto(url(route), { waitUntil: 'networkidle', timeout: 40000 }).catch(() => {});
@@ -205,7 +206,7 @@ async function sweep(base, page) {
     const deadEnd = n.actionable === 0;
     if (deadEnd) violations.push({ kind: 'dead-end', where: route, detail: 'actionable=0', prescription: '복구 CTA(돌아가기/홈) 추가 — 계층 1/2' });
     if (n.scrollTop > 4) violations.push({ kind: 'scroll-not-top', where: route, detail: `scrollTop=${n.scrollTop}`, prescription: '전환 직후 scrollTo(0,0)' });
-    const subA = judgeSubjects(await collectSubjects()); // 진입 직후 표면
+    const subA = judgeSubjects(await collectSubjects(page)); // 진입 직후 표면
 
     // feedback-on-tap: safe primary button → mutation within 1s
     let tapVerdict = 'n/a';
@@ -233,7 +234,7 @@ async function sweep(base, page) {
     }
 
     // 탭으로 결과 뷰가 열렸을 수 있으므로(리빌) 표면 주어 재수집.
-    const subB = judgeSubjects(await collectSubjects());
+    const subB = judgeSubjects(await collectSubjects(page));
     const subjects = [...new Set([...subA, ...subB])];
 
     // reload state
@@ -245,6 +246,86 @@ async function sweep(base, page) {
 
     rows.push({ route, actionable: n.actionable, deadEnd, scrollTop: n.scrollTop, tap: tapVerdict, reloadActionable: r.actionable, leak, subjects });
   }
+}
+
+// ---------- ⑤ 깊은 걸음(0356 T5ⓑ) — 오늘 걸음 ④ · 궁합 ⓒ 까지 걷고 공유 버튼에 **도달**한다(누르지 않는다) ----------
+// 걷는 길은 tools/measure/0282-browser-walk.mjs(오늘) · web/v2CoupleReveal.test.js walkToUnderstand(궁합)와 같은 손이다 — 눌러도 되는 것만(다음 · 굴리기 · 뽑기 · 구를 만지기).
+// 새 컨텍스트(저장소 비움 + 시드)로 걷는다 — sweep 이 남긴 진행 상태가 걸음을 건너뛰게 하지 않도록.
+const DEEP_TARGET_BIRTH = '19850212';
+const deepRows = [];   // {surface, route, reached, stop, shareVisible, subjects}
+const downloads = [];  // download 이벤트 원자료 — 1 이상이면 BLOCK(공유 탭 제외가 지켜지는지의 관측)
+async function clickWhenVisible(page, sel, ms = 200) {
+  const el = page.locator(`${sel}:visible`).first();
+  if (!(await el.count())) return false;
+  await el.click();
+  await page.waitForTimeout(ms);
+  return true;
+}
+async function deepToday(page, base, route) {
+  const row = { surface: `오늘 걸음 ④ (${route})`, route, reached: false, stop: null, shareVisible: 0, subjects: [] };
+  try {
+    await page.goto(`${base}/public/index.html${route}`, { waitUntil: 'domcontentloaded', timeout: 40000 });
+    await page.locator('[data-instrument]').first().waitFor({ state: 'attached', timeout: 20000 });
+    const seq = ['.v2-step__next', '.v2-step__act', '.v2-step__to3', '.v2-step__draw', '.v2-step__to4']; // to3 는 도구에 따라 없다(보이면 누른다)
+    for (const sel of seq) {
+      if (await page.locator('.v2-step--4:visible').count()) break;
+      const ok = await clickWhenVisible(page, sel);
+      if (!ok && sel !== '.v2-step__to3') { row.stop = `${sel} 가 안 보인다`; break; }
+    }
+    if (!row.stop && !(await page.locator('.v2-step--4:visible').count())) row.stop = '걸음 ④ 가 안 보인다';
+    if (!row.stop) {
+      row.reached = true;
+      row.shareVisible = await page.locator('.v2-step--4 [data-role="share"]:visible').count();
+      row.subjects = judgeSubjects(await collectSubjects(page));
+    }
+  } catch (e) { row.stop = `던졌다 — ${String(e.message).split('\n')[0].slice(0, 90)}`; }
+  return row;
+}
+async function deepCouple(page, base) {
+  const route = '#/v2/couple';
+  const row = { surface: '궁합 ⓒ (#/v2/couple)', route, reached: false, stop: null, shareVisible: 0, subjects: [] };
+  try {
+    await page.goto(`${base}/public/index.html${route}`, { waitUntil: 'domcontentloaded', timeout: 40000 });
+    const target = page.locator('#v2c-target');
+    await target.waitFor({ state: 'visible', timeout: 20000 });
+    await target.click();
+    await target.type(DEEP_TARGET_BIRTH, { delay: 5 });
+    await page.locator('.v2-skeleton__go').click();
+    const none = page.locator('.v2-steps__picker [data-face="none"]').first();
+    await none.waitFor({ state: 'visible', timeout: 20000 });
+    await none.click();
+    await page.locator('.v2-steps__steps > *').first().waitFor({ state: 'attached', timeout: 20000 });
+    const understand = '[data-couple-step="understand"]:not([hidden])';
+    for (let i = 0; i < 6 && !(await page.locator(understand).count()); i += 1) {
+      await clickWhenVisible(page, '.v2-step:not([hidden]):not([data-couple-step="understand"]) .v2-step__act');
+      if (!(await clickWhenVisible(page, '.v2-step:not([hidden]) .v2-step__next'))) break;
+    }
+    if (!(await page.locator(understand).count())) row.stop = '이해 걸음에 못 닿았다';
+    else if (!(await clickWhenVisible(page, `${understand} .v2-step__act`, 100))) row.stop = '이해 걸음의 손(구를 만지기)이 안 보인다';
+    else {
+      await page.locator('[data-couple-step="understand"][data-reveal="done"]').waitFor({ state: 'attached', timeout: 15000 });
+      await page.waitForTimeout(100);
+      row.reached = true;
+      row.shareVisible = await page.locator('[data-role="share"]:visible').count();
+      row.subjects = judgeSubjects(await collectSubjects(page));
+    }
+  } catch (e) { row.stop = `던졌다 — ${String(e.message).split('\n')[0].slice(0, 90)}`; }
+  return row;
+}
+async function deepWalk(browser, base) {
+  const ctx = await browser.newContext(fixedContextOptions({ viewport: VIEWPORT, deviceScaleFactor: 2 }));
+  try {
+    await fixClock(ctx);
+    await ctx.addInitScript((s) => { try { if (localStorage.getItem('lumi:anonId') === 'anon_fixed_harness') return; localStorage.clear(); localStorage.setItem('lumi:anonId', 'anon_fixed_harness'); localStorage.setItem('lumi:selfBirth', s.birth); localStorage.setItem('lumi:selfName', s.name); localStorage.setItem('lumi:ageConfirmed', s.ageConfirmed); } catch {} }, SEED);
+    const page = await ctx.newPage();
+    page.on('download', (d) => downloads.push(d.suggestedFilename()));
+    const perr = [];
+    page.on('pageerror', (e) => perr.push(String(e && e.message)));
+    deepRows.push(await deepToday(page, base, '#/today'));
+    deepRows.push(await deepToday(page, base, '#/v2/today'));
+    deepRows.push(await deepCouple(page, base));
+    for (const e of perr) violations.push({ kind: 'pageerror', where: '(deepWalk)', detail: e.slice(0, 80), prescription: '런타임 에러 수정' });
+  } finally { await ctx.close(); }
 }
 
 // ---------- run ----------
@@ -259,9 +340,15 @@ try {
   const page = await ctx.newPage();
   const perr = [];
   page.on('pageerror', (e) => perr.push(String(e && e.message)));
+  page.on('download', (d) => downloads.push(d.suggestedFilename()));
   await sweep(base, page);
   for (const e of perr) violations.push({ kind: 'pageerror', where: '(sweep)', detail: e.slice(0, 80), prescription: '런타임 에러 수정' });
   await ctx.close();
+  await deepWalk(browser, base);
+  for (const r of deepRows) {
+    if (!r.reached || r.shareVisible < 1) violations.push({ kind: 'window-unreached', where: r.surface, detail: `reached=${r.reached} shareVisible=${r.shareVisible}${r.stop ? ` stop=${r.stop}` : ''}`, prescription: '관측 창 문구가 거짓이 된다 — 걸음 ④/ⓒ 도달 경로(선택자·시드)를 고치거나 창 문구를 좁혀라' });
+  }
+  if (downloads.length) violations.push({ kind: 'download', where: '(deepWalk)', detail: `download 이벤트 ${downloads.length}건: ${downloads.join(',')}`, prescription: '공유 버튼을 눌렀다 — SAFE_TAP 에서 공유 제외 확인' });
 } catch (e) { violations.push({ kind: 'harness', where: '(run)', detail: String(e && e.message), prescription: '하네스/타깃 확인' }); }
 finally { await browser.close(); if (server) server.close(); }
 
@@ -281,6 +368,9 @@ for (const r of rows) {
   md.push(`| ${r.route} | ${r.actionable} | ${r.deadEnd ? '⛔' : '✓'} | ${r.scrollTop} | ${r.tap} | ${r.reloadActionable} | ${r.leak ? '⛔' : '✓'} | ${subj} |`);
 }
 md.push('', `> ${OBSERVATION_WINDOW}`, '', `> 커버리지: 순회 ${ROUTES.length} 라우트 × {정상·탭·리로드}. **미순회(다음 회전): 빈 상태·에러(fetch 차단)·뒤로가기·더블탭·폼보존·시트/다이얼로그 포커스트랩** — 대상 컴포넌트 배선 후 확장.`, '');
+md.push('', '### 깊은 걸음 (0356 T5ⓑ · 공유 버튼 도달 · 탭 안 함)', '| 표면 | 도달 | 공유 버튼(가시) | 주어 | 멈춘 자리 |', '|---|---|---|---|---|');
+for (const r of deepRows) md.push(`| ${r.surface} | ${r.reached ? '✓' : '⛔'} | ${r.shareVisible} | ${r.subjects.length ? r.subjects.join('/') : '—'} | ${r.stop || '—'} |`);
+md.push('', `- download 이벤트(전 순회): **${downloads.length}건**`, '');
 md.push('## ③ 주어 격자 판정 (안 A · WARN · SSOT §A/§A-2)');
 md.push(`- 주어 불일치(subject-mismatch): **${subjectMismatch.length}건** (WARN — exit 코드 미반영)`);
 md.push(`- 라우트별 허용표: ${Object.entries(SUBJECT_GRID).map(([k, v]) => `\`${k}\`=[${v.join('/')}]`).join(' · ')}`);
@@ -297,10 +387,11 @@ await writeFile(join(outDir, 'flow-qa-report.md'), md.join('\n'), 'utf8');
 // ★ subject-mismatch = WARN → exit 코드 미반영(BLOCKING 금지). 블로킹 위반만 게이트를 깬다.
 const blocking = violations.filter((v) => !WARN_KINDS.has(v.kind));
 const warnings = violations.filter((v) => WARN_KINDS.has(v.kind));
-if (JSON_OUT) console.log(JSON.stringify({ observationWindow: OBSERVATION_WINDOW, violations, blocking, warnings, rows, staticRes }, null, 2));
+if (JSON_OUT) console.log(JSON.stringify({ observationWindow: OBSERVATION_WINDOW, violations, blocking, warnings, rows, deepRows, downloads, staticRes }, null, 2));
 else {
   console.log(`flow-qa: ${blocking.length} blocking · ${warnings.length} warn · report → _workspace/flow-qa-report.md`);
   console.log(`  ${OBSERVATION_WINDOW}`);
+  console.log(`  깊은 걸음 도달 ${deepRows.filter((r) => r.reached && r.shareVisible >= 1).length}/${deepRows.length} · download ${downloads.length}건`);
   for (const v of blocking) console.log(`  [${v.kind}] ${v.where} — ${v.detail}`);
   for (const v of warnings) console.log(`  [WARN ${v.kind}] ${v.where} — ${v.detail}`);
 }
