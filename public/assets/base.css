@@ -303,6 +303,10 @@ svg {
 .input::placeholder {
   color: var(--color-text-faint);
 }
+/* 4c 사람 검색 칸 — input 은 UA 기본 글꼴(Arial)이라 body 글꼴을 상속시킨다(0356 W2) */
+.people-search {
+  font-family: inherit;
+}
 /* 엔트리 numeric 생일 입력(인라인 스타일 · .input 미사용) placeholder = faint. */
 .app input::placeholder {
   color: var(--color-text-faint);

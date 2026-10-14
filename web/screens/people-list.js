@@ -147,7 +147,7 @@ export function peopleListHtml(ctx) {
           </div>
           ${
             showControls
-              ? `<input data-act="search" type="search" placeholder="${esc(t('people.searchPlaceholder'))}" aria-label="${esc(t('people.searchPlaceholder'))}" style="background:var(--color-surface-alt);border:none;border-radius:14px;padding:11px 16px;font-size:var(--type-input-size);line-height:var(--type-input-line);font-weight:var(--type-input-weight);color:var(--color-text);width:100%;box-sizing:border-box;" />
+              ? `<input class="people-search" data-act="search" type="search"placeholder="${esc(t('people.searchPlaceholder'))}" aria-label="${esc(t('people.searchPlaceholder'))}" style="background:var(--color-surface-alt);border:none;border-radius:14px;padding:11px 16px;font-size:var(--type-input-size);line-height:var(--type-input-line);font-weight:var(--type-input-weight);color:var(--color-text);width:100%;box-sizing:border-box;" />
           <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;">
             ${filters.map(filterChip).join('\n            ')}
           </div>`
