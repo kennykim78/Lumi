@@ -9,7 +9,7 @@
  *   2. 범위(`base..해시`) 커밋 수 · 파일 수 · <해시>^{tree}
  *   3. 서버·엔진·콘텐츠 디렉터리(api·sql·cron·engine·content) 별 변경 파일 수
  *   4. 꼬리표별 커밋 수 (`[tool]` `[live]` `[doc]` … · 꼬리표 없으면 「무표」)
- *   5. 범위 안 `[live]` · `[web]` 커밋마다(0356 T4 — `[web]` 추가 · 줄은 `web …` 으로 따로) verdict.txt 가 있는가 — 없으면 커밋 이름을 RED 로 찍는다
+ *   5. 범위 안 `[live]` · `[web]` 커밋마다(0356 T4 — `[web]` 추가 · 줄은 `web …` 으로 따로) 그 해시를 언급하는 판정 파일(7번 이름 규칙 · 0358 T6 qa 후속 — 옛엔 verdict.txt 만)이 있는가 — 없으면 커밋 이름을 RED 로 찍는다
  *      단 경계 커밋(기본 `c292500` · `--format-boundary <rev>`)의 조상인 `[live]` 는 RED 가 아니라
  *      「형식 이전」(verdict.txt 형식이 생기기 전)으로 **따로** 센다 — RED 와 합치지 않는다(0342 §3 L4′ · 소급 0).
  *      경계는 git 조상 관계로 정한다(문자열 날짜 아님). 기본 경계가 이 사본에 없으면 아무것도 형식 이전으로 세지 않는다(엄격 쪽).
@@ -18,7 +18,7 @@
  *
  * ⚠️ 못 보는 것(출력 끝에도 찍는다):
  *   · (5)의 live/web 줄은 해시를 언급하는 verdict.txt 가 있는지만 본다 — 내용은 7번이 읽는다.
- *   7. 판정 낱말(0358 T6): `_workspace/**` 의 `verdict*.txt|md` 판정 줄 `<낱말> · <모델> · <해시> · <날짜> · push: <값> · <경로>` 를 읽어
+ *   7. 판정 낱말(0358 T6): `_workspace/**` 의 이름에 verdict 가 든 파일(대소문자 무시 · 확장자 무관 · 바이너리·데이터 확장자 제외)의 판정 줄 `<낱말> · <모델> · <해시> · <날짜> · push: <값> · <경로>` 를 읽어
  *      낱말 ∈ {VERIFIED CONDITIONAL REFUTED} · 값 ∈ {안 막음 · 막음 · `<해시> 와 함께`} — RED = REFUTED · 막음 · 함께 해시가 범위 밖 · 표 밖(옛 꼴).
  *      여러 줄 규칙은 `judgeVerdicts` 주석(한 해시 안은 최악이 이김 · 자손 VERIFIED 가 있어야 대체됨).
  *   · `origin/main` 은 로컬 추적 참조다 — 원격의 실제 현재 값이 아니다(`git ls-remote` 로 따로 대라).
@@ -40,31 +40,28 @@ export const TAIL_LIVE = /\[live\](?:\s*\([^()]*\))?\s*$/;
 
 const defaultGit = (cwd) => (...a) => execFileSync('git', a, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
-/** `_workspace` 아래 verdict.txt 전부 → [{path, text}] (node_modules·.git 제외 · 깊이 상한). */
-export function readVerdicts(cwd) {
-  const root = join(cwd, '_workspace');
-  const out = [];
-  const walk = (dir, depth) => {
-    let ents;
-    try { ents = readdirSync(dir, { withFileTypes: true }); } catch { return; }
-    for (const e of ents) {
-      const p = join(dir, e.name);
-      if (e.isDirectory()) { if (depth < MAX_DEPTH && e.name !== 'node_modules' && e.name !== '.git') walk(p, depth + 1); }
-      else if (e.name === 'verdict.txt') { try { out.push({ path: relative(cwd, p).replace(/\\/g, '/'), text: readFileSync(p, 'utf8') }); } catch { /* 못 읽으면 없는 것으로 센다 */ } }
-    }
-  };
-  try { statSync(root); } catch { return out; }
-  walk(root, 0);
-  return out;
-}
-
-/** 판정 파일 이름 규칙(0358 T6 ⓓ) — `verdict.txt` 만이 아니다: `verdict.md` · `verdict-<해시>.txt` · `verdict-sonnet-self.txt`. `verdict.mjs`(코드)는 아니다. */
-export const VERDICT_NAME = /^verdict.*\.(txt|md)$/;
+/**
+ * 판정 파일 이름 규칙(0358 T6 qa 후속 F3) — 이름에 `verdict` 가 들어가면(대소문자 무시 · 확장자 무관) 판정 파일이다.
+ * `qa-verdict-<해시>.txt` · `B2-verdict.md` · `verdict.txt.bak` · `verdict.mjs` 도 읽는다(이름 바꾸기로 숨기는 길 0).
+ * 단 바이너리·데이터 확장자(VERDICT_SKIP_EXT)는 뺀다 — 뺀 목록은 출력 머리에 찍는다.
+ */
+export const VERDICT_SKIP_EXT = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'json', 'zip'];
+export const isVerdictName = (name) => {
+  if (!name.toLowerCase().includes('verdict')) return false;
+  const dot = name.lastIndexOf('.');
+  const ext = dot >= 0 ? name.slice(dot + 1).toLowerCase() : '';
+  return !VERDICT_SKIP_EXT.includes(ext);
+};
 /** 판정 낱말 표(0358 T6) — 표 밖이면 RED(추측 폴백 0). */
 export const VERDICT_WORDS = ['VERIFIED', 'CONDITIONAL', 'REFUTED'];
+/** push 값 표 — 이 셋 밖이면 표 밖. */
+export const PUSH_VALUES = ['안 막음', '막음', '<해시> 와 함께'];
 const HEX = /^[0-9a-f]{7,40}$/;
+/** 줄 안 아무 데의 hex(7~40) — 더 긴 hex 의 일부는 뽑지 않는다. 정규식 리터럴의 역슬래시 함정을 피해 문자열로 세운다. */
+const HEX_ANY_SRC = '(?<![0-9a-fA-F])[0-9a-f]{7,40}(?![0-9a-fA-F])';
+const hexIn = (s) => s.match(new RegExp(HEX_ANY_SRC, 'g')) || [];
 
-/** `_workspace` 아래 이름 규칙(VERDICT_NAME)에 맞는 파일 전부 → [{path, text}]. */
+/** `_workspace` 아래 이름 규칙(isVerdictName)에 맞는 파일 전부 → [{path, text}]. */
 export function readVerdictFiles(cwd) {
   const root = join(cwd, '_workspace');
   const out = [];
@@ -74,7 +71,7 @@ export function readVerdictFiles(cwd) {
     for (const e of ents) {
       const p = join(dir, e.name);
       if (e.isDirectory()) { if (depth < MAX_DEPTH && e.name !== 'node_modules' && e.name !== '.git') walk(p, depth + 1); }
-      else if (VERDICT_NAME.test(e.name)) { try { out.push({ path: relative(cwd, p).replace(/\\/g, '/'), text: readFileSync(p, 'utf8') }); } catch { /* 못 읽으면 없는 것 */ } }
+      else if (isVerdictName(e.name)) { try { out.push({ path: relative(cwd, p).replace(/\\/g, '/'), text: readFileSync(p, 'utf8') }); } catch { /* 못 읽으면 없는 것 */ } }
     }
   };
   try { statSync(root); } catch { return out; }
@@ -86,14 +83,19 @@ export function readVerdictFiles(cwd) {
  * 판정 줄 → 범위 안 판정 낱말 집계 + RED (0358 §3 T6).
  *
  * 판정 줄 = `<낱말> · <모델> · <해시…> · <날짜> · push: <값> · <경로>` (첫 줄 꼴 · 한 파일에 여러 줄 가능).
- * 후보 줄 = ` · ` 또는 ` . ` 가 있고 `push:` 가 든 줄, 또는 `REFUTED` 로 시작하는 줄 (그 밖의 산문·`push: 0` 같은 줄은 안 본다).
+ * 후보 줄 = ① ` · ` 또는 ` . ` 가 있고 `push:` 가 든 줄 ② `REFUTED` 로 시작하는 줄
+ *          ③ 표 낱말 + 구분자(` · ` 또는 ` | `)로 시작하는 줄 — `push:` 가 없어도(0358 T6 qa 후속 F4 · `push 막음` · `… · 막음` 꼴).
+ *          그 밖의 산문·`push: 0` 같은 줄은 안 본다.
  *
  * 규칙:
  *  · 해시 칸의 각 해시(7~40 hex · 공백 구분)를 범위(revs) 앞머리 일치로 푼다. 범위 안 해시가 하나라도 있으면 「범위 안 판정」.
- *  · 낱말 ∈ VERDICT_WORDS · 값 ∈ {`안 막음` · `막음` · `<해시> 와 함께`} 아니면 RED(표 밖 = 「옛 꼴」).
- *    ex) `not blocked` · `안 막음(0ab5214 와 함께일 때만 …)` · `PASS` · `SELF-CHECK` — 괄호 단서는 사람이 읽는 말이라 기계가 못 푼다(추측 0).
- *    해시 칸에서 hex 를 하나도 못 뽑는 줄은 범위를 알 수 없다 → RED 가 아니라 「위치 불명」으로 따로 센다(없는 척하지 않는다).
- *  · RED = REFUTED · `push: 막음` · `<해시> 와 함께` 의 해시가 범위 밖 · 표 밖.
+ *  · 낱말 ∈ VERDICT_WORDS · 구분자 ` · ` · 값 ∈ PUSH_VALUES 아니면 표 밖(= 「옛 꼴」).
+ *    ex) `not blocked` · `안 막음(0ab5214 와 함께일 때만 …)` · `PASS` · `SELF-CHECK` · ` . ` 구분 — 괄호 단서는 사람이 읽는 말이라 기계가 못 푼다(추측 0).
+ *  · ★위치 불명(F1): 해시 칸에서 hex 를 못 뽑는 줄은 **줄 전체**에서 hex 를 뽑는다 — 그중 하나라도 범위 안이면 표 밖 RED(「위치 불명 · 범위 안」).
+ *    줄 어디에도 hex 가 없으면 RED 가 아니라 「위치 불명」으로 세고 그 줄 경로를 출력에 찍는다(없는 척하지 않는다).
+ *  · ★표 밖 대체(F2): 표 밖 줄(범위 안)은 같은 해시 또는 범위 안 자손 해시에 표 안 `VERIFIED · … · push: 안 막음` 줄이 있으면 「대체됨」.
+ *    단 표 밖 줄이 REFUTED 로 시작하면 자손으로만 대체된다(같은 해시 VERIFIED 로는 안 됨 — 최악이 이긴다).
+ *  · RED = REFUTED · `push: 막음` · `<해시> 와 함께` 의 해시가 범위 밖 · 표 밖(대체 안 된 것).
  *  · ★한 커밋에 판정 줄이 여럿일 때: 줄은 자기 해시의 것이다. 같은 해시 안의 줄끼리는 서로 지우지 못한다(최악이 이긴다 —
  *    같은 해시에 REFUTED 와 VERIFIED 가 같이 있으면 날짜·줄 순서를 추측하지 않고 REFUTED 가 남는다).
  *    REFUTED/막음 은 **그 해시의 자손(다른 커밋)인 범위 안 해시에 VERIFIED + `안 막음`** 줄이 있을 때만 「대체됨」으로 RED 가 아니다
@@ -109,7 +111,8 @@ export function judgeVerdicts({ files, revs, isAncestor }) {
     f.text.split(/\r?\n/).forEach((raw, i) => {
       const line = raw.trim();
       if (!line) return;
-      const cand = ((/ [·.] /.test(line)) && line.includes('push:')) || line.startsWith('REFUTED');
+      const startsWord = VERDICT_WORDS.some((w) => line.startsWith(w + ' · ') || line.startsWith(w + ' | '));
+      const cand = ((/ [·.] /.test(line)) && line.includes('push:')) || line.startsWith('REFUTED') || startsWord;
       if (!cand) return;
       const fields = line.split(/ [·.] /);
       const where = `${f.path}:${i + 1}`;
@@ -117,27 +120,44 @@ export function judgeVerdicts({ files, revs, isAncestor }) {
       const hashField = fields[2] || '';
       const toks = hashField.trim().split(/\s+/).filter(Boolean);
       const strictHashes = toks.length > 0 && toks.every((t) => HEX.test(t));
-      const fuzzy = (hashField.match(/[0-9a-f]{7,40}/g) || []);
-      const inRange = [...new Set((strictHashes ? toks : fuzzy).flatMap(resolve))];
+      const fieldHex = hexIn(hashField);
+      const unplacedField = !strictHashes && fieldHex.length === 0; // 해시 칸에서 hex 0 → 줄 전체에서 뽑는다(F1)
+      const lineHex = unplacedField ? hexIn(line) : fieldHex;
+      const inRange = [...new Set((strictHashes ? toks : lineHex).flatMap(resolve))];
       const valueRaw = (fields[4] || '').trim();
       const vm = /^push: (안 막음|막음|([0-9a-f]{7,40}) 와 함께)$/.exec(valueRaw);
       const problems = [];
       if (fields.length < 5) problems.push('칸 5개 미만');
+      else if (!line.startsWith(fields.slice(0, 5).join(' · '))) problems.push('구분자가 「 · 」 가 아니다');
       if (!VERDICT_WORDS.includes(word)) problems.push(`낱말 표 밖「${word.slice(0, 30)}」`);
       if (!strictHashes) problems.push('해시 칸이 7~40 hex 만이 아니다');
       if (!vm) problems.push(`push 값 표 밖「${valueRaw.slice(0, 40)}」`);
-      recs.push({ where, word, vm, inRange, problems, noHash: !strictHashes && fuzzy.length === 0, outOfRange: inRange.length === 0 && (strictHashes || fuzzy.length > 0) });
+      recs.push({ where, word, vm, inRange, problems, unplacedField, refutedStart: line.startsWith('REFUTED'), anyHex: strictHashes || lineHex.length > 0 });
     });
   }
   const red = [];
   const superseded = [];
   const counts = Object.fromEntries(VERDICT_WORDS.map((w) => [w, 0]));
-  let shapeRed = 0; let outOfRange = 0; const unplaced = [];
+  let shapeRed = 0; let outOfRange = 0; const unplaced = []; let unplacedInRange = 0;
   const passers = recs.filter((r) => !r.problems.length && r.word === 'VERIFIED' && r.vm[1] === '안 막음' && r.inRange.length);
   for (const r of recs) {
-    if (r.noHash) { unplaced.push(r.where); continue; }
-    if (r.outOfRange) { outOfRange++; continue; }
-    if (r.problems.length) { shapeRed++; red.push(`${r.where} 표 밖(옛 꼴) — ${r.problems.join(' · ')} — ${r.inRange.map((h) => h.slice(0, 7)).join(' ')}`); continue; }
+    if (!r.inRange.length) { if (r.anyHex) outOfRange++; else unplaced.push(r.where); continue; }
+    if (r.problems.length) {
+      // 표 밖(F2) — 같은 해시 또는 자손의 표 안 VERIFIED·안 막음 이 대체한다 · REFUTED 시작 줄은 자손만(최악이 이긴다)
+      shapeRed++;
+      if (r.unplacedField) unplacedInRange++;
+      const label = r.unplacedField ? '위치 불명 · 범위 안' : '표 밖(옛 꼴)';
+      const covers = (x) => passers.some((p) => p.inRange.some((y) => (r.refutedStart ? y !== x : true) && (y === x || isAncestor(x, y))));
+      const free = r.inRange.filter((x) => !covers(x));
+      const names7 = r.inRange.map((h) => h.slice(0, 7)).join(' ');
+      if (free.length) {
+        const fix = r.refutedStart
+          ? '푸는 법: 자손 커밋에 표 안 VERIFIED · 안 막음 판정 줄을 새 파일로 · 또는 옛 파일을 qa 가 고침'
+          : '푸는 법: 같은 해시에 표 안 판정 줄을 새 파일로 · 또는 옛 파일을 qa 가 고침';
+        red.push(`${r.where} ${label} — ${r.problems.join(' · ')} — ${free.map((h) => h.slice(0, 7)).join(' ')} — ${fix}`);
+      } else superseded.push(`${r.where} ${label} 대체됨 — ${names7}`);
+      continue;
+    }
     counts[r.word]++;
     const names = r.inRange.map((h) => h.slice(0, 7)).join(' ');
     const why = [];
@@ -150,7 +170,7 @@ export function judgeVerdicts({ files, revs, isAncestor }) {
     }
     if (r.vm[2] && !resolve(r.vm[2]).length) red.push(`${r.where} 「${r.vm[2]} 와 함께」 인데 그 해시가 push 범위 밖 — ${names}`);
   }
-  return { counts, red, superseded, shapeRed, outOfRange, unplaced, total: recs.length };
+  return { counts, red, superseded, shapeRed, outOfRange, unplaced, unplacedInRange, total: recs.length };
 }
 
 export class PrecheckError extends Error {}
@@ -170,6 +190,10 @@ export function precheck({ hash, base, git, cwd = process.cwd(), verdicts, forma
   const baseFull = rp(baseRev);
   const lines = [];
   let red = 0;
+  // 출력 머리(F3·F5) — 판정 파일 찾는 규칙 · 뺀 확장자 · 낱말 표 · push 값 표
+  const vfiles = verdictFiles || readVerdictFiles(cwd);
+  lines.push(`verdict 파일 찾는 규칙: _workspace/** 안 파일 이름에 verdict(대소문자 무시 · 확장자 무관 · 깊이 ≤${MAX_DEPTH}) · 뺀 확장자 ${VERDICT_SKIP_EXT.join(' ')} · 판정 줄 = 「 · 」/「 . 」 로 나뉘고 push: 가 든 줄 · REFUTED 로 시작 · 표 낱말 + 「 · 」/「 | 」 로 시작 · 읽은 파일 ${vfiles.length}개`);
+  lines.push(`verdict 표: 낱말 ${VERDICT_WORDS.join(' · ')} · push 값 ${PUSH_VALUES.join(' · ')} · 구분자 「 · 」 — 밖이면 표 밖`);
   // 형식 이전 경계 — 명시한 값을 모르면 터진다 · 기본값이 없으면 엄격(형식 이전 0)
   let boundaryFull = null;
   let boundaryNote = '';
@@ -218,7 +242,8 @@ export function precheck({ hash, base, git, cwd = process.cwd(), verdicts, forma
     else if (TAIL_LIVE.test(s)) misplaced.push([h, s]);
   }
   for (const [t, n] of [...tags].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))) lines.push(`tag ${t} ${n}`);
-  const vs = verdicts || readVerdicts(cwd);
+  // live/web 도 판정 파일 이름 규칙(F3)을 따른다 — 옛엔 verdict.txt 만 읽어 `verdict-<해시>.txt` 를 못 봤다(0358 Q0 b74b280)
+  const vs = verdicts || vfiles;
   const preFormat = [];
   const postLives = [];
   for (const l of lives) (isPreFormat(l[0]) ? preFormat : postLives).push(l);
@@ -227,7 +252,7 @@ export function precheck({ hash, base, git, cwd = process.cwd(), verdicts, forma
   for (const [h, s] of postLives) {
     const hit = vs.find((v) => v.text.includes(h) || v.text.includes(h.slice(0, 7)));
     if (hit) lines.push(`live OK ${h.slice(0, 7)} ${hit.path}`);
-    else { red++; liveRed++; lines.push(`live RED ${h.slice(0, 7)} verdict.txt 없음 — ${s}`); }
+    else { red++; liveRed++; lines.push(`live RED ${h.slice(0, 7)} 판정 파일(이름에 verdict) 없음 — ${s}`); }
   }
   lines.push(`live ${lives.length}개 · RED ${liveRed}개 · 형식 이전 ${preFormat.length}개${boundaryNote}`);
   // `[web]` — 형식·경계 규칙은 `[live]` 와 같다(경계 조상은 형식 이전 · RED 아님). 줄은 합치지 않고 따로 낸다.
@@ -239,7 +264,7 @@ export function precheck({ hash, base, git, cwd = process.cwd(), verdicts, forma
   for (const [h, s] of postWebs) {
     const hit = vs.find((v) => v.text.includes(h) || v.text.includes(h.slice(0, 7)));
     if (hit) lines.push(`web OK ${h.slice(0, 7)} ${hit.path}`);
-    else { red++; webRed++; lines.push(`web RED ${h.slice(0, 7)} verdict.txt 없음 — ${s}`); }
+    else { red++; webRed++; lines.push(`web RED ${h.slice(0, 7)} 판정 파일(이름에 verdict) 없음 — ${s}`); }
   }
   lines.push(`web ${webs.length}개 · RED ${webRed}개 · 형식 이전 ${preWeb.length}개`);
   // 꼬리표 자리 위반 — 경계 뒤(형식 이전 아님)만 센다 · RED·형식 이전과 합치지 않고 exit 도 바꾸지 않는다(0344 §3 L6)
@@ -247,18 +272,18 @@ export function precheck({ hash, base, git, cwd = process.cwd(), verdicts, forma
   for (const [h, s] of badTail) lines.push(`꼬리표 자리 위반 ${h.slice(0, 7)} ${s}`);
   lines.push(`꼬리표 자리 위반 ${badTail.length}개 (제목 끝에 단 [live] · 앞머리 아님 · 산문 언급 제외 · 경계 뒤만 · RED 아님)`);
   // 판정 낱말(0358 T6) — 위 live/web 줄은 「파일이 있는가」만 본다. 여기서 비로소 낱말·push 값을 읽는다.
-  const vfiles = verdictFiles || readVerdictFiles(cwd);
   const isAncestor = (a, b) => {
     try { git('merge-base', '--is-ancestor', a, b); return true; }
     catch (e) { if (e && e.status === 1) return false; throw e; }
   };
   const vj = judgeVerdicts({ files: vfiles, revs, isAncestor });
-  lines.push(`verdict 파일 찾는 규칙: _workspace/** 안 이름이 ${VERDICT_NAME} (verdict.txt 만이 아니다 · 깊이 ≤${MAX_DEPTH}) · 판정 줄 = 「 · 」 또는 「 . 」 로 나뉘고 push: 가 든 줄 또는 REFUTED 로 시작 · 읽은 파일 ${vfiles.length}개`);
   for (const w of VERDICT_WORDS) lines.push(`verdict ${w} ${vj.counts[w]}`);
   for (const m of vj.superseded) lines.push(`verdict 대체됨 ${m}`);
+  for (const m of vj.unplaced) lines.push(`verdict 위치 불명 ${m} (줄에 hex 0 · RED 아님)`);
   for (const m of vj.red) { red++; lines.push(`verdict RED ${m}`); }
-  lines.push(`verdict 범위 안 ${VERDICT_WORDS.reduce((s, w) => s + vj.counts[w], 0) + vj.shapeRed}개 (표 안 ${VERDICT_WORDS.reduce((s, w) => s + vj.counts[w], 0)} · 표 밖 ${vj.shapeRed}) · RED ${vj.red.length}개 · 대체됨 ${vj.superseded.length}개 · 범위 밖 ${vj.outOfRange}개 · 위치 불명(해시 칸에서 hex 0) ${vj.unplaced.length}개 · 후보 줄 ${vj.total}개`);
-  lines.push('못 봄: verdict 본문(조건이 실제로 닫혔는가 · 괄호 단서) · 후보 줄 꼴이 아닌 판정 · 원격 실제 상태(ls-remote 로 따로) · [live]·[web] 외 꼬리표의 qa 유무');
+  const inTable = VERDICT_WORDS.reduce((s, w) => s + vj.counts[w], 0);
+  lines.push(`verdict 범위 안 ${inTable + vj.shapeRed}개 (표 안 ${inTable} · 표 밖 ${vj.shapeRed} · 그중 위치 불명 · 범위 안 ${vj.unplacedInRange}) · RED ${vj.red.length}개 · 대체됨 ${vj.superseded.length}개 · 범위 밖 ${vj.outOfRange}개 · 위치 불명(줄에 hex 0) ${vj.unplaced.length}개 · 후보 줄 ${vj.total}개`);
+  lines.push('못 봄: verdict 본문(조건이 실제로 닫혔는가 · 괄호 단서) · 후보 줄 꼴이 아닌 판정(표 낱말로 시작 안 하고 push: 도 없는 줄) · 표 밖 줄의 「막음」(REFUTED 시작만 자손 대체로 묶는다) · live/web 은 해시 언급 파일 유무만 · 원격 실제 상태(ls-remote 로 따로) · [live]·[web] 외 꼬리표의 qa 유무');
   return { lines, red };
 }
 
