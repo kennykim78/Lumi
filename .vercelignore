@@ -15,3 +15,19 @@ docs/
 .Lumi_doc/
 .claude/
 .playwright-mcp/
+
+# 0358 V1 (K-019 ①) — 공개 서빙 면 축소: 클라가 읽지 않는 내부 파일 (정적 의존 0 실측 · _workspace/0358/V1/)
+# 남긴다: sw.js public/ web/ engine/ i18n/ content/ locale/ api/ (api/ 는 위 Cafe24 전용 줄이 따로 뺀다)
+tools/
+_comp-import/
+design-system/
+tests/
+scripts/
+.bridge/
+_docs/
+_quarantine/
+.github/
+CLAUDE.md
+.mcp.json
+package.json
+package-lock.json
