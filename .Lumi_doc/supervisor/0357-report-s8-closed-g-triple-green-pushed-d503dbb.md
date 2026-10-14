@@ -13,7 +13,7 @@ Kenny자리:    없음(K-018 ① 조건 충족 → push 함). 손 정리 둘: `C
 읽은지시서:   .Lumi_doc/supervisor/0356-order-s8-narrowed-watch-then-g-double-prime-and-push.md · 26,526 B · sha256 b55970f9ff490463ecee28627649d7fd48dc4fdf7bc7c5f0026998c5643baffc
               ↳ 세 blob id: 도착 686ddbe 판 blob bf3689ff6190fc3ca80fd52993d04abfec2de2b5 · 23,142 B · sha256 d3dcd31b71b0f4627a7828c7f55485ebfcc60f121886f561ee4822914d13adba · 읽은시각 채운 ddc33af 판 blob afa939e8eccb5eaddafa37e90e5f9fbcbd72fa83 · 23,169 B · sha256 2bc7cfe446373be44794f019f9328c8e88acf95c1055b29dc971959b0d2d6745 · §10 덧판정 50877c1 판 blob 373ea28007b12c6b40a1e78be2d5745a8988935e · 26,526 B · sha256 b55970f9ff490463ecee28627649d7fd48dc4fdf7bc7c5f0026998c5643baffc(= 위 디스크 값 · 내가 마지막에 읽은 판)
 읽은스냅샷:   _comp-import/live-Lumi-v2.dc.html · 695,034 B · sha256 e96c83cb7663ebf6fb9d9cc72e23f9cf088bac9204deff500feaa20335ac4413(0355 와 바이트 동일 · 이번 회차 디자인 MCP 호출 0)
-커밋직후:     (보고 커밋 직후 단독 둘 — `bridge-round` · `0228-guard` — 을 돌려 헤더만 고치는 수정 커밋에서 이 칸을 채운다)
+커밋직후:     보고 커밋 f18bdc7(2026-10-14T17:22:52+09:00) 직후 단독 둘 — `node --test tools/bridge-round.test.mjs` **29/29 · exit 0** · `node --test tools/measure/0228-guard.test.mjs` **4/4 · exit 0**(원자료 `_workspace/0356/bridge-after-0357.txt` · `guard-after-0357.txt`). 커밋 전 `npm run report-check` exit 0(`_workspace/0356/report-check-before-0357.txt`).
 ---
 
 # 보고 0357 — 0356: S8 가설 확인·고침 · qa-gate 이름 전부 · G″ 결정론 1 → G‴ 초록 → push d503dbb · 프로덕 qa · W2 · T5ⓑ
