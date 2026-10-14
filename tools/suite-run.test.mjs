@@ -257,6 +257,19 @@ test('S10 — 조상 사슬(순수 · 이름 표): 재사용 PID(부모가 더 �
   assert.deepEqual(ancestorChain(table, 40, 2), [30, 20], 'maxDepth');
 });
 
+test('S11 — 다시 읽기 결과 판정(순수): 사슬 0 = none · 사슬이 [ppid] 하나 = parentOnly(넓힌 것 0 — 0356 T2 qa GAP-1) · 그 밖 = wide', async () => {
+  const mod = await import('./_proc-tree.mjs');
+  assert.equal(typeof mod.widenOutcome, 'function', 'widenOutcome 이 없다');
+  const { widenOutcome } = mod;
+  assert.equal(widenOutcome([], 100), 'none');
+  assert.equal(widenOutcome([100], 100), 'parentOnly', '부모 하나뿐인 사슬을 넓힘으로 셌다(좁은 판이 넓은 판처럼 찍힌다)');
+  assert.equal(widenOutcome([100, 50], 100), 'wide');
+  assert.equal(widenOutcome([200], 100), 'wide', '부모가 아닌 조상 하나는 넓힘이다(첫 판이 지키던 것과 다르다)');
+  /* 배선 — suite-run 이 이 판정으로 ★ 줄을 고른다(같은 정규식 WATCH_SETTLED 가 ★★ 줄을 「자리 잡음」으로 읽는다). */
+  const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'suite-run.mjs'), 'utf8');
+  assert.match(src, /widenOutcome\(chain, process\.ppid\)/, 'suite-run 이 widenOutcome 을 안 쓴다');
+});
+
 test('S9 — 정상 끝 경로: 실패한 시험의 종료 코드를 그대로 넘기고 잠금을 푼다', () => {
   const dir = mkdtempSync(join(tmpdir(), 'lumi-suite-exit-'));
   try {

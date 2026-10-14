@@ -45,7 +45,18 @@ export function ancestorChain(table, pid, maxDepth = 16) {
   return chain;
 }
 
-const PS_TABLE = 'Get-CimInstance Win32_Process | ForEach-Object { "{0} {1} {2}" -f $_.ProcessId,$_.ParentProcessId,$_.CreationDate.ToFileTimeUtc() }';
+/**
+ * 다시 읽은 사슬의 판정(순수 · 0356 T2 qa GAP-1). 'none' = 사슬 0 · 'parentOnly' = [ppid] 하나 · 'wide' = 그 밖.
+ * ★parentOnly 는 넓힘이 아니다 — 첫 판이 이미 지키던 부모 하나와 같다(다시 읽기 창 안에서 그 위 조상이 죽으면 이 꼴이 되고,
+ *   그 판은 래퍼가 죽어도 안 운다). 그래서 ℹ 「넓힘」이 아니라 ★ 로 찍는다.
+ */
+export function widenOutcome(chain, ppid) {
+  if (chain.length === 0) return 'none';
+  if (chain.length === 1 && chain[0] === ppid) return 'parentOnly';
+  return 'wide';
+}
+
+const PS_TABLE ='Get-CimInstance Win32_Process | ForEach-Object { "{0} {1} {2}" -f $_.ProcessId,$_.ParentProcessId,$_.CreationDate.ToFileTimeUtc() }';
 
 /** 시작 시 동기 표 읽기 한도(ms). 기본 15,000 · ★시험 손잡이 `LUMI_PROC_TABLE_TIMEOUT_MS`(0356 T2) — 작게 주면 첫 읽기가 결정론으로 실패한다. */
 export function procTableTimeoutMs() {
