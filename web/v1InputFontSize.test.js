@@ -158,6 +158,20 @@ async function collectInPage() {
   };
   const root = getComputedStyle(document.documentElement);
   const firstInput = document.querySelector('.input');
+  /* ★Noto 적재 = 잴 칸의 **실제 글자**(placeholder · value · select 의 option 글자) + 표본을 덮는 웹 글꼴 면이 전부 loaded.
+   *   `document.fonts.check` 는 공허하게 참이다(web/v2FontProbe.js:24 · qa mut3: woff2 404 인데 참).
+   *   `fonts.load(font, text)` 는 그 글자의 unicode-range 를 덮는 면만 돌려준다 — 0 개(fonts.css 없음)도 실패, error 면도 실패.
+   *   ★잴 칸 글자를 런타임에 모은다(0358 f7dda9c qa G1 — 고정 표본은 「닉네임」의 「닉」 조각을 못 덮었다).
+   *   ★높이(boxes)를 재기 **전에** 기다린다(qa G2 — 뒤에 걸면 「적재할 수 있다」만 보고 「잴 때 적재돼 있었다」는 못 본다). */
+  const cellText = [...document.querySelectorAll('input,select')]
+    .map((e) => (e.getAttribute('placeholder') || '') + (e.value || '') + (e.tagName === 'SELECT' ? [...e.options].map((o) => o.text).join('') : ''))
+    .join('');
+  const notoFaces = [];
+  for (const w of ['300', '400']) {
+    let faces = [];
+    try { faces = await document.fonts.load(`${w} 16px "Noto Sans KR"`, '0123456789. ' + cellText); } catch (e) { notoFaces.push({ w, err: String(e) }); continue; }
+    notoFaces.push({ w, n: faces.length, bad: faces.filter((f) => f.status !== 'loaded').length });
+  }
   return {
     fields,
     probes: {
@@ -174,19 +188,7 @@ async function collectInPage() {
       const cs = getComputedStyle(e);
       return { tag: e.tagName.toLowerCase(), id: e.id, size: parseFloat(cs.fontSize), mono: /monospace/i.test(cs.fontFamily), height: e.getBoundingClientRect().height };
     }),
-    /* ★Noto 적재 = 잴 글자를 실제로 덮는 웹 글꼴 면이 전부 loaded(0358 W3 qa 조건 1).
-     *   `document.fonts.check` 는 공허하게 참이다(web/v2FontProbe.js:24 · qa mut3: woff2 404 인데 참).
-     *   `fonts.load(font, text)` 는 그 글자의 unicode-range 를 덮는 면만 돌려준다 — 0 개(fonts.css 없음)도 실패, error 면도 실패. */
-    notoFaces: await (async () => {
-      const TEXT = '0123456789.년월일시 김하늘민수지민 Kim abc';
-      const out = [];
-      for (const w of ['300', '400']) {
-        let faces = [];
-        try { faces = await document.fonts.load(`${w} 16px "Noto Sans KR"`, TEXT); } catch (e) { out.push({ w, err: String(e) }); continue; }
-        out.push({ w, n: faces.length, bad: faces.filter((f) => f.status !== 'loaded').length });
-      }
-      return out;
-    })(),
+    notoFaces,   // 위에서 boxes 를 재기 전에 기다린 값
     bodyFamily: getComputedStyle(document.body).fontFamily,
     tokenInputSize: root.getPropertyValue('--type-input-size').trim(),
     tokenBodySize: root.getPropertyValue('--type-body-size').trim(),
