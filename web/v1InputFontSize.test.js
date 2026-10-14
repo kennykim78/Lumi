@@ -121,15 +121,16 @@ const SCENARIOS = [
   { id: 'result couple bond', url: '/public/index.html#/couple?s=bond&r=1', seed: 'self', session: resumeCouple('bond'), acts: [] },
   { id: 'party save rows (static mount)', url: '/public/index.html#/legal/terms', seed: 'self', acts: ['mountSaveRows'] },
   { id: 'join.html', url: '/public/join.html', seed: 'none', acts: ['pickers'] },
-  /* 0358 W3 — 글꼴 전수용 라우트 묶음(I5) · 위 크기 시험(I0~I4)의 걸음과 분리: 이 시나리오들은 I5 만 쓴다. */
-  { id: 'fam couple date', url: '/public/index.html#/couple?s=date', seed: 'self', acts: ['pickers'], famOnly: true },
-  { id: 'fam couple bond', url: '/public/index.html#/couple?s=bond', seed: 'self', acts: ['pickers'], famOnly: true },
-  { id: 'fam curious', url: '/public/index.html#/curious', seed: 'people', acts: ['pickers'], famOnly: true },
-  { id: 'fam people/p_lock1', url: '/public/index.html#/people/p_lock1', seed: 'people', acts: [], famOnly: true },
+  /* 0358 W3 — 글꼴 전수(I5) 때문에 더한 라우트 넷. ★I5 만 쓰는 것이 아니다 — 같은 걸음을 I0 · I1 · I6 도 돈다(모든 시나리오가 한 walk 를 공유).
+   *   (옛 `famOnly` 표지는 읽는 곳이 0 이라 뺐다 · 0358 W3 qa 조건 2) */
+  { id: 'fam couple date', url: '/public/index.html#/couple?s=date', seed: 'self', acts: ['pickers'] },
+  { id: 'fam couple bond', url: '/public/index.html#/couple?s=bond', seed: 'self', acts: ['pickers'] },
+  { id: 'fam curious', url: '/public/index.html#/curious', seed: 'people', acts: ['pickers'] },
+  { id: 'fam people/p_lock1', url: '/public/index.html#/people/p_lock1', seed: 'people', acts: [] },
 ];
 
 /** 페이지 안 — 확대 대상 칸 전부(보이는 것 + 숨은 DOM)의 계산 글자 · 출처 대조군 · 토큰 해석값. */
-function collectInPage() {
+async function collectInPage() {
   const TEXTLIKE = new Set(['text', 'search', 'tel', 'url', 'email', 'password', 'number', 'date', 'datetime-local', 'month', 'week', 'time', '']);
   const name = (e) => {
     let s = e.tagName.toLowerCase();
@@ -173,7 +174,19 @@ function collectInPage() {
       const cs = getComputedStyle(e);
       return { tag: e.tagName.toLowerCase(), id: e.id, size: parseFloat(cs.fontSize), mono: /monospace/i.test(cs.fontFamily), height: e.getBoundingClientRect().height };
     }),
-    notoLoaded: document.fonts.check('300 30px "Noto Sans KR"'),
+    /* ★Noto 적재 = 잴 글자를 실제로 덮는 웹 글꼴 면이 전부 loaded(0358 W3 qa 조건 1).
+     *   `document.fonts.check` 는 공허하게 참이다(web/v2FontProbe.js:24 · qa mut3: woff2 404 인데 참).
+     *   `fonts.load(font, text)` 는 그 글자의 unicode-range 를 덮는 면만 돌려준다 — 0 개(fonts.css 없음)도 실패, error 면도 실패. */
+    notoFaces: await (async () => {
+      const TEXT = '0123456789.년월일시 김하늘민수지민 Kim abc';
+      const out = [];
+      for (const w of ['300', '400']) {
+        let faces = [];
+        try { faces = await document.fonts.load(`${w} 16px "Noto Sans KR"`, TEXT); } catch (e) { out.push({ w, err: String(e) }); continue; }
+        out.push({ w, n: faces.length, bad: faces.filter((f) => f.status !== 'loaded').length });
+      }
+      return out;
+    })(),
     bodyFamily: getComputedStyle(document.body).fontFamily,
     tokenInputSize: root.getPropertyValue('--type-input-size').trim(),
     tokenBodySize: root.getPropertyValue('--type-body-size').trim(),
@@ -295,7 +308,8 @@ test('I5 ★입력 칸 글꼴 — 글자 칸 전부 body 글꼴(Arial 0) · 라�
  *   ★안 보는 것: 430 라이트 하나 · 칸 상자만(주변 패딩·테두리 아님 — join 이름 칸 상자 54 ↔ 판 56 은 옛 차이) · Chromium 계산값. */
 test('I6 ★입력 칸 높이 — 판 일치 6 · 알려진 차이 1', { skip: SKIP }, async (t) => {
   const R = await walk();
-  assert.ok(R.length > 0 && R.every((r) => r.notoLoaded), 'Noto 미적재 — 높이 판정 불가');
+  const fontBad = R.flatMap((r) => r.notoFaces.filter((f) => f.err || !(f.n > 0) || f.bad > 0).map((f) => `${r.id} w${f.w} ${JSON.stringify(f)}`));
+  assert.deepEqual(fontBad, [], 'Noto 웹 글꼴 면 미적재(0 개 · error · 던짐) — 높이 판정 불가');
   const by = Object.fromEntries(R.map((r) => [r.id, r]));
   const one = (id, pred, what) => {
     const hit = by[id].boxes.filter(pred);
