@@ -296,7 +296,7 @@ export function precheck({ hash, base, git, cwd = process.cwd(), formatBoundary,
   for (const m of vj.red) { red++; lines.push(`verdict RED ${m}`); }
   const inTable = VERDICT_WORDS.reduce((s, w) => s + vj.counts[w], 0);
   lines.push(`verdict 범위 안 ${inTable + vj.shapeRed}개 (표 안 ${inTable} · 표 밖 ${vj.shapeRed} · 그중 위치 불명 · 범위 안 ${vj.unplacedInRange}) · RED ${vj.red.length}개 · 대체됨 ${vj.superseded.length}개 · 범위 밖 ${vj.outOfRange}개 · 위치 불명(줄에 hex 0) ${vj.unplaced.length}개 · 후보 줄 ${vj.total}개`);
-  lines.push(`못 봄: 이름·확장자 바꾸기(이름에서 verdict 빼기 · 뺀 확장자 ${VERDICT_SKIP_EXT.join(' ')} 로 바꾸기)로 숨긴 판정 파일 — 이름 규칙의 원리적 한계 · verdict 본문(조건이 실제로 닫혔는가 · 괄호 단서는 「막음」 유무만) · 후보 줄 꼴이 아닌 판정(표 낱말로 시작 안 하고 push: 도 없는 줄) · live/web 은 표 안 판정 줄 유무만(표 밖 줄의 대체는 범위 안 자손 VERIFIED 를 아무것이나 받는다 — 같은 대상인지 안 봄 · live/web 판정은 안 바꾼다) · 원격 실제 상태(ls-remote 로 따로) · [live]·[web] 외 꼬리표의 qa 유무`);
+  lines.push(`못 봄: 이름·확장자 바꾸기(이름에서 verdict 빼기 · 뺀 확장자 ${VERDICT_SKIP_EXT.join(' ')} 로 바꾸기)로 숨긴 판정 파일 — 이름 규칙의 원리적 한계 · verdict 본문(조건이 실제로 닫혔는가 · 괄호 단서는 「막음」 유무만) · 후보 줄 꼴이 아닌 판정(표 낱말로 시작 안 하고 push: 도 없는 줄) · live/web 은 표 안 판정 줄 유무만(표 밖 줄의 대체는 범위 안 자손 VERIFIED 를 아무것이나 받는다 — 같은 대상인지 안 봄 · live/web 판정은 안 바꾼다) · 표 안 CONDITIONAL/REFUTED 줄도 live/web 있음 근거다 — 시험은 VERIFIED 근거만 잠근다(낱말로 좁혀도 안 운다 · 0358 qa4 C1) · 이름에 verdict 가 든 캡처가 표 안 꼴 판정 줄을 그대로 베끼면 그 캡처가 근거가 된다(0358 qa4 O1 · 이름 규칙 한계와 같은 뿌리) · 원격 실제 상태(ls-remote 로 따로) · [live]·[web] 외 꼬리표의 qa 유무`);
   return { lines, red };
 }
 
