@@ -271,6 +271,142 @@ test('P17 `[web]` 도 `[live]` 와 같게 판정 파일을 요구한다 — 없�
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
+// ── 0358 T6 — 판정 낱말을 읽는다 ──────────────────────────────────────────────
+// fixture 는 전부 인라인 문자열(파일 fixture 0 — tools/measure/fixtures/README.md 등재 대상 없음)이고 [tool] 커밋이라 live/web 요구와 섞이지 않는다.
+const vput = (d, rel, body) => put(d, join('_workspace', rel), body);
+const vline = (word, hash, value) => `${word} · opus · ${hash} · 2026-10-14 · push: ${value} · _workspace/x/`;
+
+test('V1 REFUTED 판정이 범위 안 해시에 있으면 RED(exit 1) — 이전 자는 이 판정을 못 봤다 (0358 T6 ⓐ)', () => {
+  const { d } = fixture();
+  try {
+    const a = commit(d, 'web/a.js', '[tool] a');
+    vput(d, 'q/verdict.txt', vline('REFUTED', a.slice(0, 7), '안 막음') + '\n');
+    const r = run(d, a);
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stdout, new RegExp('verdict RED .*REFUTED — ' + a.slice(0, 7)), r.stdout);
+    assert.match(r.stdout, /verdict REFUTED 1\b/, r.stdout);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('V2 `push: 막음` 은 낱말이 VERIFIED 여도 RED', () => {
+  const { d } = fixture();
+  try {
+    const a = commit(d, 'web/a.js', '[tool] a');
+    vput(d, 'q/verdict.txt', vline('VERIFIED', a.slice(0, 7), '막음') + '\n');
+    const r = run(d, a);
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stdout, /verdict RED .*push: 막음/, r.stdout);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('V3 `<해시> 와 함께` — 그 해시가 push 범위 밖이면 RED · 안이면 초록', () => {
+  const { d, base } = fixture();
+  try {
+    const a = commit(d, 'web/a.js', '[tool] a');
+    const b = commit(d, 'web/b.js', '[tool] b');
+    vput(d, 'q/verdict.txt', vline('CONDITIONAL', b.slice(0, 7), `${a.slice(0, 7)} 와 함께`) + '\n');
+    assert.equal(run(d, b).status, 0, '함께 해시가 범위 안');
+    const out = run(d, b, '--base', a); // 범위 = a..b → a 는 범위 밖
+    assert.equal(out.status, 1, out.stdout);
+    assert.match(out.stdout, new RegExp(`「${a.slice(0, 7)} 와 함께」 인데 그 해시가 push 범위 밖`), out.stdout);
+    assert.ok(base);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('V4 낱말/값이 표 밖이면 RED(옛 꼴) — `not blocked` · PASS · 괄호 단서 · 점 구분 · 추측 폴백 0', () => {
+  const { d } = fixture();
+  try {
+    const a = commit(d, 'web/a.js', '[tool] a');
+    const h = a.slice(0, 7);
+    vput(d, 'q/verdict.txt', [
+      `CONDITIONAL . opus . ${h} . 2026-10-14 . push: not blocked . x`,
+      vline('PASS', h, '안 막음'),
+      vline('VERIFIED', h, '안 막음(0ab5214 와 함께일 때만 · 단독이면 막음)'),
+      vline('VERIFIED', h, '안 막음'),
+    ].join('\n') + '\n');
+    const r = run(d, a);
+    assert.equal(r.status, 1, r.stdout);
+    assert.equal((r.stdout.match(/verdict RED .*표 밖\(옛 꼴\)/g) || []).length, 3, r.stdout);
+    assert.match(r.stdout, /낱말 표 밖「PASS」/, r.stdout);
+    assert.match(r.stdout, /verdict VERIFIED 1\b/, r.stdout);
+    assert.match(r.stdout, /표 밖 3\)/, r.stdout);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('V5 여러 줄 — 자손 커밋의 VERIFIED+안 막음 이 있어야 REFUTED 가 대체됨 · 같은 해시의 VERIFIED 는 REFUTED 를 못 지운다 (최악이 이긴다)', () => {
+  const { d } = fixture();
+  try {
+    const x = commit(d, 'web/x.js', '[tool] x');
+    const y = commit(d, 'web/y.js', '[tool] y (x 의 자손)');
+    vput(d, 'q/verdict.txt', vline('REFUTED', x.slice(0, 7), '막음') + '\n');
+    vput(d, 'q/verdict-y.txt', vline('VERIFIED', y.slice(0, 7), '안 막음') + '\n');
+    const ok = run(d, y);
+    assert.equal(ok.status, 0, ok.stdout);
+    assert.match(ok.stdout, new RegExp('verdict 대체됨 .*대체됨 — ' + x.slice(0, 7)), ok.stdout);
+    assert.match(ok.stdout, /RED 0개 · 대체됨 1개/, ok.stdout);
+    // 같은 해시 안: 자기 자신은 자손이 아니다
+    vput(d, 'q/verdict-y.txt', vline('VERIFIED', x.slice(0, 7), '안 막음') + '\n');
+    const bad = run(d, y);
+    assert.equal(bad.status, 1, bad.stdout);
+    // 자손이 CONDITIONAL 이면 대체 못 한다
+    vput(d, 'q/verdict-y.txt', vline('CONDITIONAL', y.slice(0, 7), '안 막음') + '\n');
+    assert.equal(run(d, y).status, 1);
+    // 자손이 아닌 가지의 VERIFIED 도 못 한다
+    sh(d, 'checkout', '-q', '-b', 'side', x + '~1');
+    const z = commit(d, 'web/z.js', '[tool] z (x 와 형제)');
+    vput(d, 'q/verdict-y.txt', vline('VERIFIED', z.slice(0, 7), '안 막음') + '\n');
+    sh(d, 'checkout', '-q', 'main');
+    sh(d, 'merge', '-q', '--no-ff', '-m', '[tool] merge', 'side');
+    assert.equal(run(d, 'HEAD').status, 1, '형제 VERIFIED 는 x 를 대체하지 못한다');
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('V6 이름 다른 판정 파일(verdict.md · verdict-<해시>.txt)도 읽는다 · verdict.mjs 는 안 읽는다 · 출력 머리에 규칙 한 줄', () => {
+  const { d } = fixture();
+  try {
+    const a = commit(d, 'web/a.js', '[tool] a');
+    const b = commit(d, 'web/b.js', '[tool] b');
+    vput(d, 'q1/verdict.md', vline('REFUTED', b.slice(0, 7), '안 막음') + '\n');
+    vput(d, 'q2/verdict-' + a.slice(0, 7) + '.txt', vline('VERIFIED', a.slice(0, 7), '안 막음') + '\n');
+    vput(d, 'q3/verdict.mjs', vline('REFUTED', a.slice(0, 7), '막음') + '\n');
+    const r = run(d, b);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /verdict 파일 찾는 규칙: .*verdict\.txt 만이 아니다.*읽은 파일 2개/, r.stdout);
+    assert.match(r.stdout, /verdict VERIFIED 1\b/, r.stdout);
+    assert.match(r.stdout, /verdict REFUTED 1\b/, r.stdout);
+    assert.match(r.stdout, /q1\/verdict\.md:1 REFUTED/, r.stdout);
+    assert.doesNotMatch(r.stdout, /verdict\.mjs/, r.stdout);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('V7 범위 밖 해시의 판정은 센 뒤 RED 로 안 친다 · 해시 칸에 hex 가 없는 줄은 「위치 불명」으로 따로', () => {
+  const { d } = fixture();
+  try {
+    const a = commit(d, 'web/a.js', '[tool] a');
+    const b = commit(d, 'web/b.js', '[tool] b');
+    vput(d, 'q/verdict.txt', [vline('REFUTED', a.slice(0, 7), '막음'), `REFUTED · opus · 커밋 없음 · 2026-10-14 · push: 막음 · x`].join('\n') + '\n');
+    const r = run(d, b, '--base', a);
+    assert.equal(r.status, 0, r.stdout);
+    assert.match(r.stdout, /범위 밖 1개 · 위치 불명\(해시 칸에서 hex 0\) 1개/, r.stdout);
+    assert.match(r.stdout, /verdict REFUTED 0\b/, r.stdout);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('V8 낱말별 개수 — 범위 안 판정을 세 낱말로 가른다', () => {
+  const { d } = fixture();
+  try {
+    const a = commit(d, 'web/a.js', '[tool] a');
+    const b = commit(d, 'web/b.js', '[tool] b');
+    const c = commit(d, 'web/c.js', '[tool] c');
+    vput(d, 'q/verdict.txt', [vline('VERIFIED', a.slice(0, 7), '안 막음'), vline('VERIFIED', b.slice(0, 7), '안 막음'), vline('CONDITIONAL', c.slice(0, 7), '안 막음')].join('\n') + '\n');
+    const r = run(d, c);
+    assert.equal(r.status, 0, r.stdout);
+    assert.match(r.stdout, /verdict VERIFIED 2\b/);
+    assert.match(r.stdout, /verdict CONDITIONAL 1\b/);
+    assert.match(r.stdout, /verdict REFUTED 0\b/);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
 test('P6 실제 재현— 9e869c8..01650fc = 41 커밋 · 76 파일 · 서버·엔진·콘텐츠 0', (t) => {
   try { sh(REPO, 'cat-file', '-e', '01650fc^{commit}'); sh(REPO, 'cat-file', '-e', '9e869c8^{commit}'); }
   catch { return t.skip('01650fc/9e869c8 이 이 사본에 없다'); }
