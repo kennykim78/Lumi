@@ -95,6 +95,7 @@ export const TOOLS = [
   ['tools/measure/0259-plan-fixture.mjs', '일회성검증'],  // `plan` 픽스처(10장 §7) — 한계를 `LIMITS` 한 상수에서 헤더·출력 양쪽으로
   ['tools/parity-capture.mjs', '생성기'],
   ['tools/handoff.mjs', '생성기'],
+  ['tools/lunar-table-gen.mjs', '생성기'],  // 0360 L2 — KASI 원표 → locale/kr/lunarTable.js(판정을 내지 않는다 · 동치는 engine/lunar.test.js)
   ['tools/comp-block-manifest.mjs', '소스데이터'],
   ['tools/_is-main.mjs', '인프라'],       // 진입점 판정 헬퍼 — 판정을 내지 않는다(실행 배관)
   ['tools/_pack-write-gate.mjs', '인프라'],  // 쓰기 **자리** 게이트 — 주인 자리가 여기 한 곳에만 있다(`0259 §6-e` 1)
