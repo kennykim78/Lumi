@@ -36,18 +36,38 @@ trace = {
 |---|---|---|---|
 | `input` | `birthDate` `birthTime` `birthPlace` `calendar` `leapMonth` `gender` `confidence{…}` · ★음력일 때만 `lunarDate` · 윤달 모름 ∧ 두 후보일 때만 `birthCandidates[평달양력, 윤달양력]`(`0360` 덧판정 L1) | 사실(입력) | 03장 · 음력이면 `birthDate` = 변환한 양력 · 두 후보면 `birthDate: null`(정해지지 않았다) · ⛔양력 사용자에게 새 키 0(바이트 동일) |
 | `calendar` | `pillars{year,month,day,hour?}`(각 `{stem,branch}`) `termYear` `anchor:'ipchun(convention)'` `precision{month,day,reason}` | 사실 · ★`anchor` 는 **규약 표지** | 02장 · 자정 절입은 `month` 축 · 야자시는 `day` 축 |
-| `natal` | `dayStem` `elements{counts,dominant,lacking}` `tenGods[]` `twelveStages[]` `hidden[]` | 사실 | 04장 · 본기만 · 火土同宮 |
+| `natal` | `dayStem` `elements{counts,dominant,lacking}` `tenGods[]` `twelveStages[]` `hidden[]` | 사실 | 04장 · 본기만 · 火土同宮 · ★윤달 모름 ∧ 두 후보 = `natal: {}`(층 이름은 남고 필드 0 · §2-b) |
 | `judgment` | `strength{score,band,parts[],rooted[],hourMissing}` `yongshin{el,hee,gi,gu,han,method,why}` | ★판단 | 05장 · `method ∈ eokbu/johu/jeonwang-strong/jeonwang-weak` · `band:'uncertain'` 이면 `yongshin:null` |
-| `flow` | `day{pillar,favor}` `month{…}` `year{…}` `daeun{direction,ageRaw,age,sequence[],current,currentReason,precision?}` | 운 | 06장 · `favor{value,band,why}` · `gender null` → `daeun.direction:[…둘]` · ★**`current = {index, pillar, favor, startAge, endAge}`**(`0195 §7-①` · 만나이 = `when` − 생일 · `gender null` 이면 `current: null`(★방향별 `current` 를 **두지 않는다** — 2026-09-28 `0311 §11` 감독 판정 B: 가정 방향의 밴드 둘 중 하나는 반드시 거짓이고 팩 `step.daeun.1~5` 는 단정문이다 · 제3조) · 생시 없음이면 `age` 가 없어 `current: null` + partial) · ★**`currentReason ∈ 'gender-unknown' \| 'hour-unknown' \| 'before-first' \| null`**(`0197 §3-③` · 셋째 「첫 대운 전」은 미지가 아니라 **사실** — partial 을 안 붙인다 · `current` 가 있으면 `null`) |
+| `flow` | `day{pillar,favor}` `month{…}` `year{…}` `daeun{direction,ageRaw,age,sequence[],current,currentReason,precision?}` | 운 | 06장 · `favor{value,band,why}` · `gender null` → `daeun.direction:[…둘]` · ★**`current = {index, pillar, favor, startAge, endAge}`**(`0195 §7-①` · 만나이 = `when` − 생일 · `gender null` 이면 `current: null`(★방향별 `current` 를 **두지 않는다** — 2026-09-28 `0311 §11` 감독 판정 B: 가정 방향의 밴드 둘 중 하나는 반드시 거짓이고 팩 `step.daeun.1~5` 는 단정문이다 · 제3조) · 생시 없음이면 `age` 가 없어 `current: null` + partial) · ★**`currentReason ∈ 'leap-unknown' \| 'gender-unknown' \| 'hour-unknown' \| 'before-first' \| null`**(`0197 §3-③` · 셋째 「첫 대운 전」은 미지가 아니라 **사실** — partial 을 안 붙인다 · `current` 가 있으면 `null` · ★`'leap-unknown'`(2026-10-15 `0360` 덧판정 L3) = 윤달 모름 ∧ 두 후보 — 생일이 하나로 안 서서 나이가 없다 · 원인이 여럿이면 **이 순서의 앞 것 하나**(가장 윗단 원인 · 생일 > 성별 > 생시)) · 윤달 모름 ∧ 두 후보 꼴 = §2-b |
 | `today` | `favor` `context[]` `method:'day-decides'` | 판단(합류) | 06장 §3 ⓐ · **합산 0** · `context` 의 `daeun` 칸은 `flow.daeun.current.favor`(없으면 `null` — 09장 도구 선택은 null 을 「후보 아님」으로 읽는다) |
 | `relation` | `natal{aToB,bToA}` `directional{aToB,bToA}` `current{a,b}` `why` | 판단 | 07장 · 점수 없음(2급 점수는 제안 단계) |
 
 ### 2-b. 후보 두 벌을 한 벌로 (윤달 모름 · 2026-10-15 `0360` 덧판정 L1)
 
 ★**트레이스는 하나다** — `candidates:[a,b]` 로 두 벌을 펼치지 않는다(두 벌이면 표현층이 둘 중 하나를 고르게 되고, 그것이 평달 가정이다).
-- **사실 층**(`calendar` · `natal`): 두 후보로 각각 계산한 뒤 **필드마다 깊은 비교** — 같으면 남기고, 다르면 **키를 뺀다**(`calendar.pillars` 는 기둥마다 · `natal` 은 최상위 필드마다 · 시주 없음 관례와 같은 꼴). `precision` 에 `calendar: 'partial'` 이 원인으로 붙어 위로 흐른다(§3-2).
-- **판단 층**: 합치지 않는다 — **기존 `uncertain` 판과 같은 꼴**(`strength.band:'uncertain'` · `yongshin:null` · `flow.*.favor` · `today.favor` = 그 판이 내는 그대로). 필드 이름 집합은 기존 uncertain 판과 같아야 한다(새 키 0).
-- **잠금**: ① 두 후보에 같은 날을 주면 **사실 층**(`calendar.pillars` · `natal`) = 그 날 한 벌 트레이스의 사실 층과 바이트 동일(합치기의 항등원 · 판단 층은 규칙대로 uncertain — 실제 두 후보는 늘 일간이 달라 이 경우가 안 난다) ② 양력 입력 · 메타 없음 = HEAD 바이트 동일 ③ 결정론(같은 입력 → 같은 JSON).
+★★**규칙 두 줄**(2026-10-15 `0360` 덧판정 L3 · 실측 `_workspace/0360/L3/probe-*.txt` 로 옛 「필드마다 깊은 비교」를 바꿨다 — 그 규칙은 `natal.dayStem` 은 남기고 `calendar.pillars.day` 는 빼는 판을 669 쌍에서 냈다(트레이스 자기모순 · `probe-pillars.txt` natalSurvivors 의 dayStem 포함 칸 합 622+42+5 · 생시 12 시도 620+42+7) · `natal.elements` 가 **우연히** 같은 쌍을 남겼다 — 생시 없음 66(19+42+5) · 12 시 50(1+42+7)):
+1. **1차 사실만 깊은 비교** — `calendar.pillars` 의 **기둥 단위**(`{stem,branch}` 통째 · 반쪽 기둥 0) · `calendar.termYear`. 같으면 남고 다르면 키가 없다.
+2. **나머지는 원천을 따른다** — 값을 비교하지 않고, **그 값이 나온 자리가 다 남았나**로 정한다. 우연히 같은 값은 사실이 아니다(같은 숫자가 다른 이유로 나왔다).
+
+| 자리 | 원천 | 두 후보일 때 | 모양 |
+|---|---|---|---|
+| `calendar.pillars.<k>` | 그 기둥 | 기둥마다 깊은 비교(규칙 1) | 다르면 **키 없음**(시주 없음 꼴) |
+| `calendar.termYear` · `anchor` | 연 · 규약 | 같으면 남김 · 다르면 키 없음 | — |
+| `calendar.precision` | — | `{month:'partial', day:'partial', reason}` · `reason` = `'leap-unknown'` 앞에 두 후보 사유의 합집합(기존 `+` 이음 · 정해진 순서) | partial 이 이긴다(§3-2 · 덮어쓰기 아님 — 원인이 하나 더 붙는다) |
+| `natal.*` 전부 | 기둥 전부(일간 · 오행 수 · 십성 · 운성 · 지장간) | **기둥이 하나라도 빠지면 통째로 비운다** | `natal: {}`(층 이름 고정 §1 · 필드 0) |
+| `judgment.strength` | 기둥 전부 | `band:'uncertain'` · `score:null` · `parts:null` · `rooted:null` · `hourMissing` = 입력 그대로 | **키 집합 = 기존 uncertain 판**(값만 null — 판단층은 키를 빼지 않는다 · 선례 `yongshin:null` · `current:null`) |
+| `judgment.yongshin` | 밴드 | `null` | — |
+| `flow.day/month/year` | `when` | `pillar` 그대로(사람과 무관) · `favor` = 용신 null 이 내는 그대로(`null`) | — |
+| `flow.daeun.direction` | 연간 + 성별 | 연주가 남으면 그대로 · 빠지면 `null` | 키 집합 그대로 |
+| `flow.daeun.sequence` | 월주 + 방향 | 월주가 남으면 그대로(성별 null 이면 두 배열 그대로) · 빠지면 `null` | 〃 |
+| `flow.daeun.ageRaw` · `age` | **생일 날짜**(절입까지 거리) | `null`(성별 null 이면 `[null,null]` · 생시 없음 선례와 같은 꼴) | 〃 |
+| `flow.daeun.current` · `currentReason` · `precision` | 나이 | `current:null` · `currentReason:'leap-unknown'` · `flow.daeun.precision:'partial'` | 〃 |
+| `today` | `flow.day` · `current` | 그대로 흐른다(`favor:null` · `context` 의 daeun 칸 `null`) | — |
+| `input` | 사용자 | `calendar:'lunar'` · `leapMonth:null` · `lunarDate` · `birthCandidates[평달, 윤달]` · `birthDate:null` · `confidence.calendar:'partial'` | §2 `input` 행 |
+
+- ⛔**판단층·운층에 어느 한 후보의 숫자를 내지 않는다** — 그것이 평달 가정이다(03장 §1 「⛔평달로 가정하지 않는다」). 기존 05장 §6 uncertain 판은 `score`·`parts` 를 한 후보 숫자로 낸다 — 그건 05장 §6 의 몫이고(OPEN-1 (125)) 이 갈래는 그 꼴을 **키 이름 집합만** 빌린다.
+- **엔진 입력 계약(모르면 터진다)**: `birthCandidates` 는 길이 2 · 서로 다른 날 · `calendar:'lunar'` ∧ `leapMonth:null` 일 때만 — 어긋나면 `TypeError`(조용히 한 후보로 떨어지지 않는다). 사실 필드가 없는 트레이스를 받아야 값을 내는 함수(`personFromTrace` · `dayElementOf` 같은 일간 소비처)는 **채우지 말고 던진다** — 화면이 그 갈래를 부르기 전에 길을 갈라야 한다(그 결정은 그 면의 문을 여는 회차 · OPEN-1 (125)).
+- **잠금**: ① **합치기 함수**(엔진 안 · 입력 계약은 같은 날 둘을 막으니 `judgeToday` 가 아니라 그 함수 단위로)에 같은 날의 한 벌 트레이스 둘을 주면 사실 층(`calendar.pillars` · `termYear` · `natal`) = 그 한 벌과 바이트 동일(빠진 기둥 0 ⇒ 규칙 2 가 아무것도 안 뺀다 · 합치기의 항등원 · 판단 층은 규칙대로 uncertain/null — 실제 두 후보는 일지가 늘 달라 이 경우가 안 난다) ② 양력 입력 · 메타 없음 = HEAD 바이트 동일 ③ 결정론(같은 입력 → 같은 JSON) ④ 키 이름 집합: `judgment`·`flow` = 기존 uncertain 판과 기계 대조 · `natal` = `{}` ⑤ 규칙 2 를 값 비교로 바꾸면 빨강(우연 일치 쌍 픽스처 하나 — 오행 수가 같은 쌍).
 
 ## 3. 불변 셋 (잠금 자리)
 
