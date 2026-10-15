@@ -586,6 +586,7 @@ size        <bytes>     참고 · 단독으로는 아무것도 보장하지 않�
     보고 초안·스크래치는 **세션 스크래치(저장소 밖)**. 창 시작·끝 `git status --short` 0 을 `exit-codes.txt` 에 같이 찍는다.
     실물: `0318` r1 N9 — 초안을 `.Lumi_doc/supervisor/` 에 58초 두었다 옮겨 `0240-count-shape` 가 목록을 읽은 뒤 파일을 못 열었다(ENOENT) · r3 로 대체.
     ⚠️「다른 에이전트 0」(lumi-build 병렬 위생)은 **남의 손**만 막았다 — 이 줄은 **자기 손**을 막는다.
+12. ★**worktree · 사본의 정션(`node_modules` 등)은 `cmd /c rmdir <경로>` 로만 푼다 — PowerShell `Remove-Item` 계열 금지**(2026-10-15 · `0360 §2-1` 4 · 보고 0359 §4-4 실물: 메인이 `Remove-Item` 차단에 걸려 정션이 남은 순간이 한 번 · 원본 무손상). 지우기 전에 `fsutil reparsepoint query <경로>` 로 정션인지 본다(정션 안을 지우면 **원본 `node_modules` 가 지워진다**). 메인은 qa 위임 글 머리에 이 줄을 넣는다.
 
 ### 8-c. 회차마다 틀리기 쉬운 것 (포인터)
 
