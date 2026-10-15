@@ -150,5 +150,11 @@ export function planFromTrace(trace, when) {
  * @param {string} when 'YYYY-MM-DD'
  */
 export function planFor(person, when) {
-  return planFromTrace(judgeToday({ birth: person.birth, hour: person.hour, when }, {}), when);
+  const input = { birth: person.birth, hour: person.hour, when };
+  /* ★음력 메타를 실은 사람이면 그대로 넘긴다(판정 `0360` §11-5 · Q-4) — 없으면 옛 서명과 같은 입력이다. */
+  for (const k of LUNAR_KEYS) if (person[k] !== undefined) input[k] = person[k];
+  return planFromTrace(judgeToday(input, {}), when);
 }
+
+/** `planFor` 가 `judgeToday` 로 넘기는 음력 칸(11장 §2 input 행). */
+const LUNAR_KEYS = Object.freeze(['calendar', 'leapMonth', 'lunarDate', 'birthCandidates']);

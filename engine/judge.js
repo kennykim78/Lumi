@@ -126,9 +126,16 @@ function confidenceOf({ hour, birthPlace, gender, calendar, leapMonth }) {
  * @returns {object} 11장 §1 의 층 여섯(+ `tarot`·`final`)
  */
 export function judgeToday({ birth, hour, gender = null, when, birthPlace = null,
-  calendar = 'solar', leapMonth = null, name }, options) {
+  calendar = 'solar', leapMonth = null, lunarDate, birthCandidates, name }, options) {
   if (!when) throw new TypeError('judgeToday: `when` is required — this engine never reads the clock');
   void name;                                        // ⛔의도적으로 안 쓴다(위 주석)
+  /* ★윤달 「몰라요」 ∧ 두 후보 — 한 벌로 합친다(11장 §2-b). 없으면 아래 옛 길 그대로(양력 바이트 동일). */
+  if (birthCandidates !== undefined) {
+    return judgeLeapUnknown({ birth, hour, gender, when, birthPlace, calendar, leapMonth, lunarDate, birthCandidates }, options);
+  }
+  if (lunarDate !== undefined && (calendar !== 'lunar' || !isIsoDate(lunarDate))) {
+    throw new TypeError('judgeToday: lunarDate only with calendar lunar (YYYY-MM-DD)');
+  }
 
   const [by, bm, bd] = birth.split('-').map(Number);
   const hasHour = hasHourOf(hour);
@@ -233,6 +240,8 @@ export function judgeToday({ birth, hour, gender = null, when, birthPlace = null
     birthPlace,
     calendar,
     leapMonth,
+    // ★음력일 때만(11장 §2 input 행) — 양력 사용자에게 새 키 0(바이트 동일)
+    ...(lunarDate !== undefined ? { lunarDate } : {}),
     gender: gender === 'M' || gender === 'F' ? gender : null,
     confidence: confidenceOf({ hour, birthPlace, gender, calendar, leapMonth }),
   };
@@ -280,5 +289,158 @@ export function judgePair(a, b, when, context = null, options) {
   };
 }
 
-/** 일간 오행 — 표현층이 다시 세지 않게 파생만 노출한다(사실). */
-export const dayElementOf = (trace) => STEM_EL[trace.natal.dayStem];
+/* ── ★윤달 「몰라요」 ∧ 두 후보 — **트레이스 한 벌로 합치기** (11장 §2-b · 판정 `0360` §11) ─────────
+ *   규칙 두 줄:
+ *   1. **1차 사실만 깊은 비교** — `calendar.pillars` 의 기둥 단위(`{stem,branch}` 통째) · `termYear` · `anchor`.
+ *      같으면 남고 다르면 **키가 없다**(시주 없음 꼴).
+ *   2. **나머지는 원천을 따른다** — 값을 비교하지 않는다. 그 값이 나온 기둥이 다 남았나로만 정한다
+ *      (우연히 같은 값은 사실이 아니다 · `judge.leap.test.js` M5).
+ *   ⛔판단층·운층에 **어느 한 후보의 숫자**를 내지 않는다(그것이 평달 가정이다 · 03장 §1). 키 집합은
+ *     기존 uncertain 판 그대로 · 값만 null(선례 `yongshin:null` · `current:null` · `ageRaw:[null,null]`).
+ */
+
+/** `flow.daeun.currentReason` 의 윤달 갈래(11장 §2 flow 행 · 차례 leap > gender > hour 의 맨 앞). */
+export const LEAP_REASON = 'leap-unknown';
+
+/** `calendar.precision.reason` 토큰의 정해진 차례(`saju.js precisionAt` 이 잇는 차례 그대로). */
+const PRECISION_REASON_ORDER = Object.freeze(['out-of-range', 'term-day-no-hour', 'midnight-term', 'late-ja-hour']);
+
+/** 깊은 비교 — 두 후보는 같은 코드가 같은 키 차례로 지었으므로 직렬화 비교가 곧 구조 비교다. */
+const sameFact = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+
+function mergedReason(a, b) {
+  const tokens = new Set();
+  for (const r of [a, b]) {
+    if (r === null || r === undefined) continue;
+    for (const tok of String(r).split('+')) {
+      if (!PRECISION_REASON_ORDER.includes(tok)) throw new TypeError(`judge: unknown precision reason '${tok}'`);
+      tokens.add(tok);
+    }
+  }
+  return [LEAP_REASON, ...PRECISION_REASON_ORDER.filter((tok) => tokens.has(tok))].join('+');
+}
+
+/**
+ * 한 벌 트레이스 둘(평달 · 윤달 후보) → 합친 층 다섯(`input` 은 부르는 쪽이 짓는다).
+ * ★잠금 ① — 같은 트레이스 둘을 주면 사실 층이 그 한 벌과 바이트 동일(항등원).
+ * @param {object} a `judgeToday` 한 벌(평달 후보) @param {object} b 한 벌(윤달 후보)
+ * @returns {{calendar:object, natal:object, judgment:object, flow:object, today:object}}
+ */
+export function mergeLeapCandidates(a, b) {
+  for (const k of ['day', 'month', 'year']) {
+    // 운층 기둥은 `when` 에서 나온다 — 다르면 두 후보가 다른 날로 계산됐다(모르면 터진다).
+    if (!sameFact(a.flow[k].pillar, b.flow[k].pillar)) throw new TypeError('judge: candidates were judged on different days');
+  }
+  if (a.input.gender !== b.input.gender || a.input.birthTime !== b.input.birthTime) {
+    throw new TypeError('judge: candidates differ in a non-date input');
+  }
+
+  /* ── 사실 · 규칙 1 ── */
+  const pillars = {};
+  let dropped = false;
+  for (const k of PILLARS) {
+    const inA = k in a.calendar.pillars;
+    const inB = k in b.calendar.pillars;
+    if (!inA && !inB) continue;                     // 시주 없음 — 원래 없는 기둥은 「빠진」 것이 아니다
+    if (inA && inB && sameFact(a.calendar.pillars[k], b.calendar.pillars[k])) pillars[k] = a.calendar.pillars[k];
+    else dropped = true;
+  }
+  const cal = { pillars };
+  if (sameFact(a.calendar.termYear, b.calendar.termYear)) cal.termYear = a.calendar.termYear;
+  if (sameFact(a.calendar.anchor, b.calendar.anchor)) cal.anchor = a.calendar.anchor;
+  cal.precision = {
+    month: 'partial',
+    day: 'partial',
+    reason: mergedReason(a.calendar.precision.reason, b.calendar.precision.reason),
+  };
+
+  /* ── 사실 · 규칙 2 — natal 은 기둥 전부에서 나온다 ── */
+  const nat = dropped ? {} : a.natal;
+
+  /* ── 판단 — 키 유지 · 값 null ── */
+  const jud = {
+    strength: {
+      score: null,
+      band: 'uncertain',
+      parts: null,
+      rooted: null,
+      hourMissing: a.judgment.strength.hourMissing,
+    },
+    yongshin: null,
+  };
+
+  /* ── 운 ── */
+  const twoWays = a.input.gender === null;          // 성별 모름 = 네 칸이 2-배열(11장 §2)
+  const unknownAge = twoWays ? [null, null] : null;
+  const dayFlow = (k) => ({ pillar: a.flow[k].pillar, favor: favorOf(null, a.flow[k].pillar.stem, a.flow[k].pillar.branch) });
+  const flow = {
+    day: dayFlow('day'),
+    month: dayFlow('month'),
+    year: dayFlow('year'),
+    daeun: {
+      direction: 'year' in pillars ? a.flow.daeun.direction : null,
+      ageRaw: unknownAge,
+      age: twoWays ? [null, null] : null,
+      sequence: 'month' in pillars ? a.flow.daeun.sequence : null,
+      current: null,
+      currentReason: LEAP_REASON,
+      precision: 'partial',
+    },
+  };
+
+  const today = {
+    favor: flow.day.favor,                          // ★같은 객체(plan T6)
+    context: CONTEXT_LAYERS.map((layer) => ({
+      layer,
+      favor: layer === 'daeun' ? null : (flow[layer].favor ?? null),
+    })),
+    method: TODAY_METHOD,
+  };
+  return { calendar: cal, natal: nat, judgment: jud, flow, today };
+}
+
+/** 'YYYY-MM-DD' 꼴인가 — 정규식 리터럴 없이(편집기가 역슬래시를 바이트로 굳히는 사고를 피한다). */
+const isIsoDate = (s) => typeof s === 'string' && s.length === 10 && s[4] === '-' && s[7] === '-'
+  && [0, 1, 2, 3, 5, 6, 8, 9].every((i) => s.charCodeAt(i) >= 48 && s.charCodeAt(i) <= 57);
+
+/** 두 후보 갈래 — 입력 계약(11장 §2-b · 모르면 터진다) 뒤 한 벌 둘을 지어 합친다. */
+function judgeLeapUnknown(p, options) {
+  const { birth, hour, gender = null, when, birthPlace = null, calendar, leapMonth, lunarDate, birthCandidates } = p;
+  if (!Array.isArray(birthCandidates) || birthCandidates.length !== 2
+    || !isIsoDate(birthCandidates[0]) || !isIsoDate(birthCandidates[1])
+    || birthCandidates[0] === birthCandidates[1]) {
+    throw new TypeError('judgeToday: birthCandidates must be two different YYYY-MM-DD dates');
+  }
+  if (calendar !== 'lunar' || leapMonth !== null) {
+    throw new TypeError('judgeToday: birthCandidates only with calendar lunar and leapMonth null');
+  }
+  if (!isIsoDate(lunarDate)) throw new TypeError('judgeToday: birthCandidates need lunarDate');
+  const one = (b) => judgeToday({ birth: b, hour, gender, when, birthPlace });
+  const merged = mergeLeapCandidates(one(birthCandidates[0]), one(birthCandidates[1]));
+  const input = {
+    birthDate: null,                                // 정해지지 않았다(11장 §2 input 행)
+    birthTime: hasHourOf(hour) ? hour : null,
+    birthPlace,
+    calendar,
+    leapMonth,
+    lunarDate,
+    birthCandidates: [birthCandidates[0], birthCandidates[1]],
+    gender: gender === 'M' || gender === 'F' ? gender : null,
+    confidence: confidenceOf({ hour, birthPlace, gender, calendar, leapMonth }),
+  };
+  const trace = { input, ...merged };
+  if (options === undefined) return trace;
+  // 덱 자리 = 평달 후보 양력(10장 §7-6 · 사람 id 이지 사실 주장이 아니다)
+  const tarot = tarotOf(options.tarot, birth ?? birthCandidates[0], when);
+  return { ...trace, tarot, final: mergeFinal(trace.today.favor, tarot) };
+}
+
+/**
+ * 일간 오행 — 표현층이 다시 세지 않게 파생만 노출한다(사실).
+ * ⛔일간이 없는 트레이스(윤달 모름 ∧ 두 후보 · `natal: {}`)에서는 **던진다** — 채우지 않는다(11장 §2-b).
+ */
+export const dayElementOf = (trace) => {
+  const stem = trace && trace.natal ? trace.natal.dayStem : undefined;
+  if (!Number.isInteger(stem)) throw new TypeError('dayElementOf: this trace has no day stem (natal is empty)');
+  return STEM_EL[stem];
+};
