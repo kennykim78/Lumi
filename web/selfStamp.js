@@ -28,13 +28,35 @@ export const STAMP_FIELD = 'self';
 
 /**
  * 사람 → 도장. ⛔없는 값은 `-` 로 **자리만** 채운다(「모른다」와 「없다」를 같은 칸에 둔다).
+ *
+ * ★★셋째 칸 = **음력 메타**(10장 §7-6 · 판정 `0360` §9 D-6 · §11-5) — 결과를 바꾸는 입력이다:
+ *   윤달 「몰라요」를 「아니요」로 풀면 양력 저장값은 같아도 트레이스가 한 벌로 바뀐다 ⇒ 도장이 달라야 한다.
+ *   ⛔메타가 **음력일 때만** 붙는다 — 양력 사용자(메타 없음 · `cal:'solar'`)의 도장은 **바이트 동일**(`selfStamp.test.js` S1).
+ *   ⚠️`selfStamp()` 는 아직 메타를 안 읽는다 — `lumi:selfBirthCal` 읽기 함수와 배선은 O1 몫이다.
  * @param {{birth?:string, hour?:number}|null} person
+ * @param {{cal:'solar'|'lunar', lunar?:string, leap?:boolean|null}|null} [cal] `lumi:selfBirthCal` 꼴(L1 ⓒ)
  */
-export function stampOf(person) {
+export function stampOf(person, cal) {
   const birth = person && person.birth ? String(person.birth) : '-';
   const hour = person && Number.isInteger(person.hour) ? String(person.hour) : '-';
+  const cells = [birth, hour];
+  const meta = lunarCell(cal);
+  if (meta !== null) cells.push(meta);
   /* ⚠️★구분자는 **코드로 짓는다** — escape 로 타이핑하면 편집기가 **진짜 바이트**로 굳힌다(`K1` 실측). */
-  return hashSeed([birth, hour].join(String.fromCharCode(0))).toString(36);
+  return hashSeed(cells.join(String.fromCharCode(0))).toString(36);
+}
+
+/** 음력 메타 → 셋째 칸 글자(없으면 `null` = 칸 없음). ⛔모르는 꼴은 던진다(조용히 양력으로 치지 않는다). */
+function lunarCell(cal) {
+  if (cal === undefined || cal === null) return null;
+  if (typeof cal !== 'object') throw new TypeError('stampOf: calendar meta must be an object');
+  if (cal.cal === 'solar') return null;
+  if (cal.cal !== 'lunar' || typeof cal.lunar !== 'string' || !cal.lunar) {
+    throw new TypeError('stampOf: lunar meta needs cal lunar and a lunar date');
+  }
+  const leap = cal.leap === true ? 'leap' : cal.leap === false ? 'normal' : cal.leap === null ? 'unknown' : undefined;
+  if (leap === undefined) throw new TypeError('stampOf: lunar meta leap must be true, false or null');
+  return `lunar:${cal.lunar}:${leap}`;
 }
 
 /** 지금 기기의 「나」 도장 — `identity` 가 든 값 그대로(⛔여기서 고르지 않는다). */
