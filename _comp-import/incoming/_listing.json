@@ -105,6 +105,13 @@
       "etag": "1791769850742867",
       "sha256": "626ea7402c7a5fb3b959a1eccacad258e8b0c8cacff891219b9804991d787a82",
       "fetchedVia": "local-copy (0352 §10-4 D3) — 바이트 = _workspace/design/RC24-L/out/RC24-L-copy.dc.html(디자이너 로컬 사본 · director 기대 sha256 접두 626ea740 일치) · 크기·etag = MCP list_files(incoming) 실측 일치 · MCP read_file 전문 열람(인라인 결과라 sha256 바이트 대조는 못 함)"
+    },
+    {
+      "path": "incoming/RC25-M-onboarding.dc.html",
+      "size": 44367,
+      "etag": "1792033186815734",
+      "sha256": "2d3e0adde37601dd2b80d35df1fb7fc99a95d6005f2038261b821a8057c4f89a",
+      "fetchedVia": "mcp read_file (0360 §10-10 메인 할 일 1) — 라이브 incoming/ 을 MCP read_file 로 읽은 결과(인라인 · HTML 엔티티 이스케이프)를 서브에이전트 기록(JSONL)에서 코드로 꺼내 &lt; &gt; &amp; 복원 · 래퍼 꼬리 개행 1 제거 → 44,367 B = 기대 크기와 일치 · 손으로 옮겨 적지 않음 · etag = read_file 래퍼 실측(기대값 1792033186815734 와 일치) · 라이브 바이트 sha256 은 독립 대조 못 함(MCP 가 해시를 안 준다) · 원자료 _workspace/0360/import/"
     }
   ]
 }

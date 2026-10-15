@@ -146,6 +146,12 @@ export const INCOMING_KNOWN = Object.freeze([
     boards: Object.freeze(['16a', '16b', '16c', '16d', '16e', '16f']) }),
   Object.freeze({ file: 'RC24-L-copy.dc.html', req: 'RC24-L', role: 'copy', canon: 'live-Lumi-v2.dc.html',
     copyRows: 0, rowTargets: Object.freeze({}) }),
+  /* ★RC25-M(2026-10-15 · director 수락 `0360 §10` + `§10-10`(반려 1 · 17c-6 그 칸만 · K3 0) · 반입 `§10-10` 메인 할 일 1~4) —
+   *   **온보딩 내 정보**(판 파일 하나 · copy 파일 없음 · 글자 표는 17c 판 안). 17a = 처음 연 때(펼침) · 17b = 날 고른 뒤(접힘 · 390/360/430) ·
+   *   17c = 음력 상태 ②③④ + 표 밖 연도 · 17c-6 = 윤달 셋 「고른 상태」 보충(3 열 트랙). 프레임 12(17a 1 · 17b 3 · 17c 8 · `data-vp` 실측).
+   *   절대수 = 라이브 `read_file`(44,367B · etag `1792033186815734`). */
+  Object.freeze({ file: 'RC25-M-onboarding.dc.html', req: 'RC25-M', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['17a', '17b', '17c', '17c-6']) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);
@@ -229,7 +235,9 @@ export function v2Boards(src) {
   const re = new RegExp('<div id="(' + ARTBOARD_ID_BODY + ')" data-screen-label="([^"]*)"', 'g');
   const ids = [...text.matchAll(re)].map((m) => ({ id: m[1], label: m[2] }));
   const divIds = (text.match(/<div id="[^"]*" data-screen-label=/g) || []).length;
-  const comments = (text.match(new RegExp('\\n[ \\t]*<!-- (' + ARTBOARD_ID_BODY + ') -->', 'g')) || []).length;
+  /* ★2026-10-15(RC25-M `0360 §10-10`) — 판 주석 꼴 = `<!-- 17c -->` 또는 **괄호 덧말 하나** `<!-- 17c-6 (보충 · 0360 §10-4) -->`
+   *   (디자이너 보충 판이 덧말을 달고 도착했다 · 바이트는 라이브 정본이라 못 고친다). 괄호 밖 글자·괄호 둘은 여전히 안 센다. */
+  const comments = (text.match(new RegExp('\\n[ \\t]*<!-- (' + ARTBOARD_ID_BODY + ')(?: \\([^()\\n]*\\))? -->', 'g')) || []).length;
   const problems = [];
   if (divIds !== ids.length) problems.push('판 문법이 좁다 — data-screen-label 판 ' + divIds + ' > 문법 일치 ' + ids.length);
   if (comments !== ids.length) problems.push('판 주석 ' + comments + ' ≠ 판 ' + ids.length + ' — 주석 없는 판이나 판 없는 주석이 있다');

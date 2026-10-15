@@ -767,3 +767,18 @@ test('R19-b ★뮤테이션 — title 의 `>`(T3) · 따옴표 없는 값 · 같
     assert.throws(() => inc.rowTargetStatus(mk(LIVE + '<span id="C1">x</span>'), [base]), /2 개/);
   } finally { for (const r of roots) rmSync(r, { recursive: true, force: true }); }
 });
+
+/* ★2026-10-15 `0360 §10-10` — 판 주석 꼴: `<!-- 17c-6 (덧말) -->` 괄호 덧말 **하나**까지만 센다(RC25-M 17c-6 이 그 꼴로 도착).
+ *   뮤테이션: 괄호 없는 글자 덧말 · 괄호 둘 · 중첩 괄호는 여전히 안 세어져 「판 주석 ≠ 판」으로 운다(좁힘이 아니라 넓힘의 경계). */
+test('IC-COMMENT ★v2Boards 판 주석 — 괄호 덧말 하나 허용 · 그 밖은 여전히 운다', async () => {
+  const inc = await import('./_comp-incoming.mjs');
+  const mk = (c) => '\n<div>\n    ' + c + '\n    <div id="17c-6" data-screen-label="17c-6" style="x"></div>\n</div>';
+  const ok = inc.v2Boards(mk('<!-- 17c-6 (보충 · 0360 §10-4) -->'));
+  assert.equal(ok.comments, 1); assert.deepEqual(ok.problems, []);
+  assert.equal(inc.v2Boards(mk('<!-- 17c-6 -->')).comments, 1, '덧말 없는 꼴은 그대로 센다');
+  for (const bad of ['<!-- 17c-6 보충 -->', '<!-- 17c-6 (a) (b) -->', '<!-- 17c-6 (a (b)) -->']) {
+    const r = inc.v2Boards(mk(bad));
+    assert.equal(r.comments, 0, bad);
+    assert.ok(r.problems.some((p) => /판 주석/.test(p)), bad);
+  }
+});
