@@ -485,6 +485,14 @@ const SURFACE_OWNS = {
   board: ["board", "party"],
   settings: ["settings"], "history-detail": ["history"], "share-sheet": ["share"],
   "connection-banner": [], "loading-skeleton": [],
+  // 0360 E4 (108): v2·리추얼 화면 14 — 소유 키는 소스가 실제 t() 로 읽는 SURFACE_DOMAINS 접두만 등재(나머지 접두 ritual·stage·v2steps 는 횡단 면제)
+  "context-stage": [], "ritual-pick": [], "ritual-card": [], "ritual-done": [],
+  "room-ritual-wait": ["people"],                              // people.anonymous
+  "v2-door": [], "v2-shapes": [], "v2-skeleton-bits": [], "v2-board-lenses": [],
+  "v2-curious-steps": [], "v2-today-steps": [],
+  "v2-couple-steps": ["onboarding"],                           // onboarding.hourUnknownValue
+  "v2-report-sections": ["onboarding"],                        // onboarding.hourRow
+  "v2-share-button": ["share"],                                // share.sheet.cardCtaAction
 };
 {
   const screensDir = join(ROOT, "web", "screens");
