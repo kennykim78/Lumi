@@ -141,7 +141,7 @@ export function joinFormHtml(ctx) {
    *   리터럴로 박으면 `template-literal` 축이 말한 그 오독이 된다(컴프의 값을 값으로 읽기). */
   pass ? t('join.pass.ordinal').replace('{n}', String(c.ordinal || 2)) : t('common.optional')
 }</span></div>
-            <div style="background:var(--color-surface);border-radius:18px;padding:15px 20px;">
+            <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:15px 20px;">
               <input data-role="nick" autocomplete="off" aria-label="${esc(t('birth.nickname'))}" placeholder="${esc(t('birth.nicknameShort'))}" style="width:100%;border:none;background:transparent;font-size:var(--type-input-size);color:var(--color-text);outline:none;">
             </div>
           </div>

@@ -186,7 +186,7 @@ async function collectInPage() {
     /* 0358 W3 I6 — 높이 잠금용: 글자 칸의 id·글자 크기·등폭 여부·상자 높이 + Noto 적재 확인. */
     boxes: [...document.querySelectorAll('input,select')].map((e) => {
       const cs = getComputedStyle(e);
-      return { tag: e.tagName.toLowerCase(), id: e.id, size: parseFloat(cs.fontSize), mono: /monospace/i.test(cs.fontFamily), height: e.getBoundingClientRect().height };
+      return { tag: e.tagName.toLowerCase(), id: e.id, size: parseFloat(cs.fontSize), mono: /monospace/i.test(cs.fontFamily), height: e.getBoundingClientRect().height, boxH: e.parentElement ? e.parentElement.getBoundingClientRect().height : null, boxBorder: e.parentElement ? parseFloat(getComputedStyle(e.parentElement).borderTopWidth) : null };
     }),
     notoFaces,   // 위에서 boxes 를 재기 전에 기다린 값
     bodyFamily: getComputedStyle(document.body).fontFamily,
@@ -307,8 +307,8 @@ test('I5 ★입력 칸 글꼴 — 글자 칸 전부 body 글꼴(Arial 0) · 라�
  *   판 값 = `_workspace/0358/W3/comp-measure.txt`(판 조각을 판 문서 머리 그대로 렌더 · Noto Sans KR · 430 라이트).
  *   ★Noto 가 안 오면 normal 줄 상자가 판과 다른 값이 되고 그걸 초록으로 받으면 잣대가 없는 것이다 → SKIP 이 아니라 실패.
  *   알려진 차이 1: select#onb-hour 는 60 (판 58 + 2 · select UA 내부 상자 · OPEN-1 (119)) — 58 로 맞추지 않는다.
- *   ★안 보는 것: 430 라이트 하나 · 칸 상자만(주변 패딩·테두리 아님 — join 이름 칸 상자 54 ↔ 판 56 은 옛 차이) · Chromium 계산값. */
-test('I6 ★입력 칸 높이 — 판 일치 6 · 알려진 차이 1', { skip: SKIP }, async (t) => {
+ *   ★안 보는 것: 430 라이트 하나 · 칸 상자만(주변 패딩·테두리 아님 — 단 join 이름 칸 상자는 0360 J1 부터 따로 잰다: 판 56) · Chromium 계산값. */
+test('I6 ★입력 칸 높이 — 판 일치 7 · 알려진 차이 1', { skip: SKIP }, async (t) => {
   const R = await walk();
   const fontBad = R.flatMap((r) => r.notoFaces.filter((f) => f.err || !(f.n > 0) || f.bad > 0).map((f) => `${r.id} w${f.w} ${JSON.stringify(f)}`));
   assert.deepEqual(fontBad, [], 'Noto 웹 글꼴 면 미적재(0 개 · error · 던짐) — 높이 판정 불가');
@@ -333,10 +333,15 @@ test('I6 ★입력 칸 높이 — 판 일치 6 · 알려진 차이 1', { skip: S
   /* 여섯 칸 중 판 일치 5 + 소개팅·친목 생일 칸은 같은 칸 꼴이라 친목도 센다 → 6 */
   const bondH = one('fam couple bond', (b) => b.tag === 'input' && b.size === 26, 'couple 친목 생일');
   if (Math.abs(bondH - 37) <= 1) match++; else bad.push(`couple 친목 생일: ${bondH} (판 37)`);
+  /* 0360 J1 — join 이름 칸 **상자**(입력 칸의 부모 = 흰 둥근 상자) = 판 `live-Yeona-Redesign.dc.html:1579` 56 (패딩 15+15 + 칸 24 + 테두리 1+1). */
+  const nameBox = by['join.html'].boxes.filter((b) => b.tag === 'input' && b.size === 16 && !b.id);
+  assert.equal(nameBox.length, 1, 'join 이름 상자: 자가 썩었다');
+  /* ±1 만으론 55(테두리 없음)도 56 으로 읽힌다 → 판의 테두리 1px 를 따로 단언한다. */
+  if (Math.abs(nameBox[0].boxH - 56) <= 1 && nameBox[0].boxBorder === 1) match++; else bad.push(`join 이름 상자: ${nameBox[0].boxH} 테두리 ${nameBox[0].boxBorder}px (판 56 · 1px)`);
   const known = hour === 60 ? 1 : 0;
   if (!known) bad.push(`onb-hour: ${hour} (알려진 차이 기대 60 · 판 58)`);
-  t.diagnostic(`판 일치 ${match} · 알려진 차이 ${known} (onb-hour ${hour} ↔ 판 58)`);
+  t.diagnostic(`판 일치 ${match} · 알려진 차이 ${known} (onb-hour ${hour} ↔ 판 58 · join 이름 상자 ${nameBox[0].boxH} ↔ 판 56)`);
   assert.deepEqual(bad, [], `높이가 판과 다르다 ${bad.length}건`);
-  assert.equal(match, 6);
+  assert.equal(match, 7);
   assert.equal(known, 1);
 });
