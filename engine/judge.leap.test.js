@@ -265,3 +265,56 @@ test('M10 a day that exists in only one of the two months — L2 returns ONE dat
     assert.equal(row.q.d, 30, 'only day 30 can be one-sided');
   }
 });
+
+/* ── G1 (0360 L3 qa) — `calendar.precision.reason` = 'leap-unknown' + 두 후보 사유 토큰의 합집합(정해진 순서) ──
+ * 11장 §2-b `calendar.precision` 행: 「`'leap-unknown'` 앞에 두 후보 사유의 합집합(기존 `+` 이음 · 정해진 순서)」.
+ * 「정해진 순서」 = 기존 `+` 이음 차례 = `saju.js precisionAt` 이 잇는 차례(범위밖 · 절입일-시없음 · 자정절입 · 야자시).
+ * 기대값은 두 후보를 **따로** `judgeToday` 로 판정해 얻은 사유를 이 정의대로 다시 계산한다(구현 mergedReason 을 베끼지 않는다).
+ * 못 보는 것: 위 차례 자체의 옳음(장은 「기존 이음」이라고만 적는다) · `out-of-range` 토큰(윤달 표 범위 안에선 안 나온다 → 통합 합집합엔 있으나 표본 0).
+ */
+const TOKEN_ORDER = ['out-of-range', 'term-day-no-hour', 'midnight-term', 'late-ja-hour'];
+
+function expectedLeapReason(row, hour) {
+  const reasons = row.dates.map((b) => judgeToday({ birth: b, hour, when: WHEN }).calendar.precision.reason);
+  const seen = new Set();
+  for (const r of reasons) if (r !== null) for (const tok of r.split('+')) seen.add(tok);
+  for (const tok of seen) assert.ok(TOKEN_ORDER.includes(tok), `unknown token ${tok}`);
+  return { reasons, expected: ['leap-unknown', ...TOKEN_ORDER.filter((tok) => seen.has(tok))].join('+') };
+}
+
+test('G1 precision.reason of the merged trace = leap-unknown + union of both candidates\' reason tokens, in fixed order', () => {
+  const stat = { total: 0, differing: 0, extraTermDay: 0, extraLateJa: 0, extraMidnight: 0, hasExtra: 0 };
+  for (const row of DAYS.two) {
+    for (const hour of [undefined, 12, 23]) {
+      const { reasons, expected } = expectedLeapReason(row, hour);
+      const got = judgeToday(leapInput(row, hour)).calendar.precision.reason;
+      assert.equal(got, expected, `${row.lunarDate} hour=${hour} candidates=${JSON.stringify(reasons)}`);
+      stat.total++;
+      if (reasons[0] !== reasons[1]) stat.differing++;
+      if (expected !== LEAP_REASON) stat.hasExtra++;
+      if (reasons.filter((r) => r && r.includes('term-day-no-hour')).length === 1) stat.extraTermDay++;
+      if (reasons.filter((r) => r && r.includes('midnight-term')).length === 1) stat.extraMidnight++;
+      if (hour === 23) stat.extraLateJa++;
+    }
+  }
+  // 양성 대조 — 표본이 공허하지 않다: 후보 사유가 서로 다른 경우 · 한쪽에만 있는 절입일 · 야자시 토큰이 실제로 든다.
+  assert.equal(stat.total, 959 * 3);
+  assert.ok(stat.differing > 0, 'no sample where the two candidate reasons differ — lock is vacuous');
+  assert.ok(stat.extraTermDay > 0, 'no sample with term-day-no-hour on one candidate only');
+  assert.ok(stat.extraLateJa > 0 && stat.hasExtra > stat.differing, 'no sample with extra tokens');
+});
+
+test('G1-b pinned sample — a candidate pair whose reasons differ (term-day-no-hour on one side) merges to the ordered union', () => {
+  const hit = DAYS.two.find((row) => {
+    const rs = row.dates.map((b) => judgeToday({ birth: b, when: WHEN }).calendar.precision.reason);
+    return rs[0] !== rs[1] && rs.some((r) => r && r.includes('term-day-no-hour'));
+  });
+  assert.ok(hit, 'no pair with term-day-no-hour on one side');
+  const { reasons, expected } = expectedLeapReason(hit, undefined);
+  assert.notEqual(reasons[0], reasons[1]);
+  assert.ok(expected.startsWith(`${LEAP_REASON}+`) && expected.includes('term-day-no-hour'));
+  assert.equal(judgeToday(leapInput(hit, undefined)).calendar.precision.reason, expected);
+  // 야자시 + 절입 사유가 겹쳐도 차례는 고정(late-ja-hour 가 맨 뒤)
+  const late = judgeToday(leapInput(hit, 23)).calendar.precision.reason;
+  assert.ok(late.endsWith('+late-ja-hour'), late);
+});
