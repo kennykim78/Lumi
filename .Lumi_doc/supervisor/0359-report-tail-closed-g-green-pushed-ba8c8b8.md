@@ -13,7 +13,7 @@ Kenny자리:    K-020 적용(안전장치 파일 두 곳 · 초안 `_workspace/0
 읽은지시서:   .Lumi_doc/supervisor/0358-order-close-the-share-wave-qa-the-tail-then-one-push-with-kenny.md · 39,560 B · sha256 20ef7b7c67c8255317f24abdc39365a33309eaaf49e499c90bc1568464b2e9b5
               ↳ 네 blob id: 도착 502673c 판 blob 71e1a1ef8388e441b9f9a377082e2766ee588803 · 26,822 B · sha256 054f5feb06da80cdb3c9682b02e8c03b2f349dc15cd6c25fb4fbf0e9caca71ec · 읽은시각 채운 17648bd 판 blob 76ab9dbc6a90a2d4ab4a73c0298646362eddc4f6 · 26,849 B · sha256 b30a123a12a351f3ce40f48ac6842abf586db4a365380ddc032a87d177a7f0fe · §10 덧판정 54417a6 판 blob cba690280788da987c85d3f7fcf728a929075cca · 32,417 B · sha256 8f766c527b4e9b8780fcf68ab1c08fcd55923f498d141f0fc1b4b237a329317c · §11 덧판정 ec6b279 판 blob 3e9f558e15fd56c41b42ede1eab0cb87be65bd51 · 39,560 B · sha256 20ef7b7c67c8255317f24abdc39365a33309eaaf49e499c90bc1568464b2e9b5(= 위 디스크 값 · 내가 마지막에 읽은 판)
 읽은스냅샷:   _comp-import/live-Lumi-v2.dc.html · 695,034 B · sha256 e96c83cb7663ebf6fb9d9cc72e23f9cf088bac9204deff500feaa20335ac4413(0357 과 같음 · 이번 회차 디자인 MCP 호출 0 · 판 실측은 감독이 §10 에서 직접)
-커밋직후:     (보고 커밋 직후 단독 둘 — `bridge-round` · `0228-guard` — 을 돌려 헤더만 고치는 수정 커밋에서 이 칸을 채운다)
+커밋직후:     보고 커밋 54ca671(2026-10-15T10:55:58+09:00) 직후 단독 둘 — `node --test tools/bridge-round.test.mjs` exit 0 · `node --test tools/measure/0228-guard.test.mjs` exit 0(원자료 `_workspace/0358/bridge-after-0359.txt` · `guard-after-0359.txt`). 커밋 전 `npm run report-check` exit 0(`_workspace/0358/report-check-before-0359.txt`).
 ---
 
 # 보고 0359 — 0358: 꼬리 넷 닫힘 · G 초록 · push ba8c8b8 · 프로덕 qa(FAIL 0) · 남은 하나 = 온보딩 CTA 8 px
