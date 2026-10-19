@@ -152,6 +152,11 @@ export const INCOMING_KNOWN = Object.freeze([
    *   절대수 = 라이브 `read_file`(44,367B · etag `1792033186815734`). */
   Object.freeze({ file: 'RC25-M-onboarding.dc.html', req: 'RC25-M', role: 'boards', canon: 'live-Lumi-v2.dc.html',
     boards: Object.freeze(['17a', '17b', '17c', '17c-6']) }),
+  /* ★RC25-N(2026-10-19 · director 수락 `0360 §14`(후보 ㄱ · 반려 0) · 반입 `§14-4` N-imp) — **설정 4e 「생일」 편집 슬롯 펼침**(판 파일 하나 · copy 파일 없음).
+   *   18a = 음력 · 윤달 「몰라요」 고름 · 달력 패널 접힘(390 · 360) · 18b = 양력 사용자(390 · 윤달 줄 없음). 프레임 3(18a-390 · 18a-360 · 18b-390 · `data-vp` 실측).
+   *   절대수 = 라이브 `read_file`(13,379B · etag `1792386126213656`). */
+  Object.freeze({ file: 'RC25-N-settings-birth.dc.html', req: 'RC25-N', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['18a', '18b']) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);

@@ -1,0 +1,180 @@
+<!-- REQ:RC25-N brief:_workspace/design/RC25-N/brief.md author:lumi-designer · v1 · 설정 4e 「생일」 편집 슬롯 펼침 · 후보 ㄱ(슬롯 바탕 = 카드 흰색 · 위 hairline) · 18a 음력 · 윤달 「몰라요」(390 · 360) · 18b 양력(390) -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;background:#E7E4DD;-webkit-font-smoothing:antialiased;font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  a{color:#5A6BC4;text-decoration:none;}
+  a:hover{color:#48579e;}
+  button{font-family:inherit;}
+  .bd{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:#FBFAF7;padding:3px 9px;border-radius:999px;background:#5A6BC4;}
+  .hd{display:flex;align-items:center;gap:10px;}
+  .ht{font-size:14px;color:#6E6A63;font-weight:500;}
+  .row{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;}
+  .col{display:flex;flex-direction:column;gap:9px;}
+  .fl{font-size:12px;font-weight:700;color:#8C877F;}
+  .nts{width:100%;max-width:980px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#A6A199;line-height:1.6;}
+  .ph{position:relative;flex:none;background:#FBFAF7;border:1px solid #DED9D0;border-radius:34px;color:#2B2A28;overflow:hidden;}
+  .sh{padding:34px 24px 0;}
+  .h1{font-size:26px;font-weight:600;margin:0;letter-spacing:-0.02em;}
+  .sb{padding:24px 24px 32px;display:flex;flex-direction:column;gap:24px;}
+  .gh{font-size:12px;color:#A6A199;font-weight:600;padding:0 4px 8px;letter-spacing:0.03em;}
+  .cd{background:#FFFFFF;border:1px solid #ECE8E1;border-radius:18px;overflow:hidden;}
+  .rw{padding:15px 18px;display:flex;align-items:center;gap:8px;font-size:15px;}
+  .rw + .rw,.ed + .rw{border-top:1px solid #ECE8E1;}
+  .rl{flex:1;min-width:0;}
+  .rv{color:#6E6A63;}
+  .rv.un{color:#A6A199;}
+  .cv{color:#A6A199;font-size:17px;line-height:1;}
+  .ed{background:#FFFFFF;border-top:1px solid #ECE8E1;padding:12px 18px 18px;display:flex;flex-direction:column;gap:14px;}
+  .hn{font-size:13px;line-height:18px;color:#6E6A63;}
+  .bf{display:flex;flex-direction:column;gap:9px;}
+  .lb{font-size:13px;color:#6E6A63;}
+  .in{min-height:48px;padding:0 16px;border:1px solid #ECE8E1;border-radius:16px;background:#FFFFFF;display:flex;align-items:center;font-size:16px;line-height:24px;color:#2B2A28;}
+  .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:#F3F1EC;border-radius:14px;}
+  .sg{min-height:44px;border:1px solid transparent;background:transparent;border-radius:10px;font-size:15px;color:#6E6A63;cursor:pointer;}
+  .sg.on{background:#FFFFFF;border-color:#DED9D0;color:#2B2A28;font-weight:600;}
+  .tg{align-self:flex-start;min-height:44px;padding:0 8px;border:none;background:transparent;color:#5A6BC4;font-size:14px;font-weight:500;cursor:pointer;}
+  .lp{display:flex;flex-direction:column;gap:6px;padding:4px 2px 0;}
+  .lq{font-size:15px;font-weight:600;line-height:24px;}
+  .lc{font-size:13px;line-height:18px;color:#6E6A63;}
+  .sv{width:100%;min-height:48px;border-radius:999px;background:#FFFFFF;border:1px solid #ECE8E1;color:#2B2A28;font-size:14px;font-weight:500;cursor:pointer;}
+</style>
+</helmet>
+
+<section id="turn-18" style="padding:56px 64px 40px;min-width:max-content;">
+  <div style="margin-bottom:36px;max-width:980px;">
+    <div style="font-size:13px;font-weight:700;color:#5A6BC4;letter-spacing:0.04em;margin-bottom:10px;">RC25-N · 4e 설정 · 「생일」 편집 슬롯 펼침 · 양력 · 음력 / 윤달 트랙(17c-6 그대로)</div>
+    <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0 0 12px;color:#2B2A28;"><a href="#18a">18a</a> · <a href="#18b">18b</a></h2>
+    <div style="font-size:15px;color:#6E6A63;line-height:1.7;">후보 ㄱ — 슬롯 바탕을 카드와 같은 흰색으로 두고, 행과의 구별은 위 · 아래 hairline 으로만 한다. 트랙(.seg / .sg / .sg.on)은 온보딩 17c-6 과 바이트 같은 꼴 — 흰 바탕 위라 낮은 판(#F3F1EC)이 다시 보인다. 새 값 0.</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:56px;">
+
+    <!-- 18a -->
+    <div id="18a" data-screen-label="18a" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">18a</span><span class="ht">RC25-N · 4e 「생일」 편집 슬롯 — 음력 · 윤달 있는 달(1995 음 8월) · 「몰라요」 고름 · 달력 패널 접힘</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">390</div>
+        <div class="ph" data-vp="18a-390" style="width:390px;">
+          <div class="sh"><h1 class="h1">설정</h1></div>
+          <div class="sb">
+            <div>
+              <div class="gh">내 정보</div>
+              <div class="cd">
+                <div class="rw"><span class="rl">생일</span><span class="rv">음력 1995.08.15</span><span class="cv">›</span></div>
+                <div class="ed" data-role="editor">
+                  <div class="hn">오늘의 케미 계산에 쓰는 내 생일이에요</div>
+                  <div class="bf" data-role="birthField">
+                    <div class="lb">생년월일</div>
+                    <div class="in" data-role="birth">1995.08.15</div>
+                    <div class="seg" role="radiogroup" aria-label="생일 달력" data-role="calendar"><button class="sg" role="radio" aria-checked="false">양력</button><button class="sg on" role="radio" aria-checked="true">음력</button></div>
+                    <button class="tg" aria-expanded="false" data-role="pickerToggle">달력으로 고르기</button>
+                    <div class="lp" role="group" aria-label="윤달 생일인가요?" data-role="leap">
+                      <div class="lq">윤달 생일인가요?</div>
+                      <div class="lc">그해 이 달에는 윤달이 한 번 더 있었어요.</div>
+                      <div class="seg" role="radiogroup" aria-label="윤달 생일인가요?" data-role="leapTrack" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px;"><button class="sg" role="radio" aria-checked="false">아니요</button><button class="sg" role="radio" aria-checked="false">윤달이에요</button><button class="sg on" role="radio" aria-checked="true">몰라요</button></div>
+                    </div>
+                  </div>
+                  <button class="sv" data-role="save">저장하기</button>
+                </div>
+                <div class="rw"><span class="rl">부르는 이름</span><span class="rv">나</span><span class="cv">›</span></div>
+                <div class="rw"><span class="rl">태어난 시</span><span class="rv un">모름</span><span class="cv">›</span></div>
+              </div>
+            </div>
+          </div>
+        </div></div>
+        <div class="col"><div class="fl">360</div>
+        <div class="ph" data-vp="18a-360" style="width:360px;">
+          <div class="sh"><h1 class="h1">설정</h1></div>
+          <div class="sb">
+            <div>
+              <div class="gh">내 정보</div>
+              <div class="cd">
+                <div class="rw"><span class="rl">생일</span><span class="rv">음력 1995.08.15</span><span class="cv">›</span></div>
+                <div class="ed" data-role="editor">
+                  <div class="hn">오늘의 케미 계산에 쓰는 내 생일이에요</div>
+                  <div class="bf" data-role="birthField">
+                    <div class="lb">생년월일</div>
+                    <div class="in" data-role="birth">1995.08.15</div>
+                    <div class="seg" role="radiogroup" aria-label="생일 달력" data-role="calendar"><button class="sg" role="radio" aria-checked="false">양력</button><button class="sg on" role="radio" aria-checked="true">음력</button></div>
+                    <button class="tg" aria-expanded="false" data-role="pickerToggle">달력으로 고르기</button>
+                    <div class="lp" role="group" aria-label="윤달 생일인가요?" data-role="leap">
+                      <div class="lq">윤달 생일인가요?</div>
+                      <div class="lc">그해 이 달에는 윤달이 한 번 더 있었어요.</div>
+                      <div class="seg" role="radiogroup" aria-label="윤달 생일인가요?" data-role="leapTrack" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px;"><button class="sg" role="radio" aria-checked="false">아니요</button><button class="sg" role="radio" aria-checked="false">윤달이에요</button><button class="sg on" role="radio" aria-checked="true">몰라요</button></div>
+                    </div>
+                  </div>
+                  <button class="sv" data-role="save">저장하기</button>
+                </div>
+                <div class="rw"><span class="rl">부르는 이름</span><span class="rv">나</span><span class="cv">›</span></div>
+                <div class="rw"><span class="rl">태어난 시</span><span class="rv un">모름</span><span class="cv">›</span></div>
+              </div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note">슬롯 바탕 = 카드와 같은 흰색(color.surface #FFFFFF) · 위 hairline(border-hairline = 1px color.border #ECE8E1) 한 줄 추가 · 아래는 지금처럼 다음 행의 위 hairline. 슬롯 안 여백 12 / 18 / 18 은 지금 코드 그대로.</div>
+        <div data-role="note">트랙 = 17c-6 그대로(판 color.surface-alt #F3F1EC · 패딩 4 · 사이 4 · 반경 판 14 / 칸 10 · 칸 44 · 15px · 고른 칸 흰 + color.border-strong #DED9D0 + 600). 흰 바탕 위라 낮은 판이 드러나 안 고른 칸(「양력」 · 「아니요」 · 「윤달이에요」)이 판 위 칸으로 읽힌다.</div>
+        <div data-role="note">열린 편집 자리로 읽히는 근거: 위 hairline 한 줄 + 슬롯 안에만 있는 테두리 칸(입력 칸 · 두 트랙 판 · 「저장하기」 테두리 알약). 행은 글자 · 값 · › 뿐이라 칸이 없다.</div>
+        <div data-role="note">「저장하기」 = 지금 코드의 btn--ghost 꼴(흰 · hairline · 알약 · 48 · 14px 500). 화면에서 채운 색 버튼 0 — 주 버튼 색은 「달력으로 고르기」 글자에만.</div>
+      </div>
+    </div>
+
+    <!-- 18b -->
+    <div id="18b" data-screen-label="18b" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">18b</span><span class="ht">RC25-N · 4e 「생일」 편집 슬롯 — 양력 사용자 · 「양력」 고름 · 윤달 줄 없음</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">390</div>
+        <div class="ph" data-vp="18b-390" style="width:390px;">
+          <div class="sh"><h1 class="h1">설정</h1></div>
+          <div class="sb">
+            <div>
+              <div class="gh">내 정보</div>
+              <div class="cd">
+                <div class="rw"><span class="rl">생일</span><span class="rv">1995.08.15</span><span class="cv">›</span></div>
+                <div class="ed" data-role="editor">
+                  <div class="hn">오늘의 케미 계산에 쓰는 내 생일이에요</div>
+                  <div class="bf" data-role="birthField">
+                    <div class="lb">생년월일</div>
+                    <div class="in" data-role="birth">1995.08.15</div>
+                    <div class="seg" role="radiogroup" aria-label="생일 달력" data-role="calendar"><button class="sg on" role="radio" aria-checked="true">양력</button><button class="sg" role="radio" aria-checked="false">음력</button></div>
+                    <button class="tg" aria-expanded="false" data-role="pickerToggle">달력으로 고르기</button>
+                  </div>
+                  <button class="sv" data-role="save">저장하기</button>
+                </div>
+                <div class="rw"><span class="rl">부르는 이름</span><span class="rv">나</span><span class="cv">›</span></div>
+                <div class="rw"><span class="rl">태어난 시</span><span class="rv un">모름</span><span class="cv">›</span></div>
+              </div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note">양력 사용자 = 윤달 줄 없음(03장 §2 · 음력일 때만). 행 값은 접두 없이 날짜만.</div>
+        <div data-role="note">같은 흰 슬롯을 「부르는 이름」 · 「태어난 시」 편집도 쓴다 — 그 둘은 트랙이 없고 입력 칸 · 고르기 칸(흰 · hairline 테두리)뿐이라 흰 바탕에서도 칸 테두리로 자리가 읽힌다. 바탕만 바뀌고 슬롯 꼴은 셋이 같다.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
