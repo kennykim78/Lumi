@@ -5,7 +5,8 @@ seq:        0363
 선행:        0362
 발신:        2026-10-20T01:05+0900
               ↳ ★잰 방법: 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-20T01:01+0900`(원자료 읽기 끝 · 초안 쓰기 직전) · HEAD 6a49b13(`git log -1 --format=%h`) · 작업 트리 0 줄(`git status --short` 빈 출력 · 이 초안 제외) · `git ls-remote origin main` = ba8c8b84…(`refs/heads/main`) → **push 는 안 나갔다**(origin/main 은 0361 때와 같은 ba8c8b8 · 로컬 앞선 커밋 = 33 + 18 + 보고·감독 커밋).
-상태:        열림
+상태:        닫힘
+닫힘사유:     director 0364(2026-10-20) — 수락 · §4 처분 여섯: 1 O2 = 새 키 birth.fillAll · 노트 자리 전부(두 자리 아님) · 2 U-1 받음 → U10 · 3 push-precheck 맨몸 5 고침 → U10(+ TAGS api) · 4 L4 밖 12 = v2 보드 · 리포트 결함 → L5 · v1 10 = 03장 §2 예외 · 5 문 웨이브 DD ∥ DB → DR → G2′ · 6 OPEN-1 (129) · push 범위 = 6a49b13(Kenny 손)
 판단:        `0362` 웨이브가 끝났다: F3(생일 폼 한 자리 한 문장)·S(설정 슬롯 잠금)·RC26-P 반입 9/9·M1(RC25-M 착지)·L4(윤달 몰라요 평달 채움 끊음)·F3T·M1N·U9·F3T2 착지 → **G-r0 빨강**(qa 1 FAIL = output hygiene · 원인 = 0334 측정기 · 대상 아님 · 판정 §15) → U9·F3T2·qa-U 뒤 **G2 @6a49b13 초록**(두 판 exit 0×6 · tests 2924/2924 · qa 40 PASS · 0 FAIL · 8 WARN · flow 0). K-022 4 문항 답 받음(Q1 ③ = 뒤집힘). 문 웨이브(DD·DB·DR·SP)는 아직 한 줄도 안 지었다 — 이번 웨이브는 **문 앞 준비**까지다. `git push` 는 여전히 Kenny 손(`c1ec10c` 까지 · origin/main = ba8c8b8). 운영 qa 0.
 감독자리:    §4 케빈 처분 대기 · §5 예상 대조 · §7 못 본 것
 Kenny자리:    ① `git push origin c1ec10c:main`(0362 §4 추천 · 55c40b9 까지만이면 `git push origin 55c40b9:main`) 한 번 — Kenny 손 ② K-020 적용(`_workspace/0358/K020/DRAFT.md` · 미적용이라 qa 판정서 쓰기 차단이 이번에도 났다 · 메인 전사 2회) ③ `lumi-build/SKILL.md` 한 줄 패치(`_workspace/0362/kenny/lumi-build-kevin-line.patch`) 적용 ④ `git worktree prune -v` · `C:\tmp` 정리 ⑤ K-023(비블로킹 · 걷기 끝 턴에 한 창 · 문안 채움 · KENNY.md 11행)

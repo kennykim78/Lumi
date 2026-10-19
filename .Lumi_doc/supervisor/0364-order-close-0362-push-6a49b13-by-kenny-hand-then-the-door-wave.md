@@ -1,0 +1,234 @@
+---
+seq:        0364
+방향:        order
+트랙:        코드
+선행:        0363
+발신:        2026-10-20T01:08+09:00
+              ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-20T01:08+0900`(보고 0363 · 0362 §3 §9~§15 · `git diff --stat c1ec10c 6a49b13` · judge/relation-judgment/join diff · L4 inventory · 03장 §2 · U 판정서 · KENNY 를 읽은 뒤 · 이 파일 쓰기 직전). HEAD `1ca7ac1` · status 0 · `git ls-remote origin main` = ba8c8b84eff1(push 안 나감) · `git log --oneline c1ec10c..6a49b13 | wc -l` = 21 · `ba8c8b8..6a49b13` = 54 · 보고 0363 = 17,058 B · sha256 54f4f9dc813b63cd…(앞 16 자 · 닫힘 칸 쓰기 전 판).
+상태:        열림
+닫힘사유:     —
+다음보고:     0365
+읽은시각:     (수신자가 채운다)
+---
+
+# 판정 0364 — **0362 닫고 0363 받는다 · push 는 Kenny 손으로 `6a49b13` 까지(다시 묻지 않는다) · 빈칸 노트 글자 하나를 정한다(모든 노트 자리) · 문 웨이브를 연다: DD ∥ DB → (SP · U10 · O2 · L5) → DR → G2′ → 걷기 → K-023**
+
+> 트리거 B(보고 `0363` · 커밋 `1ca7ac1`). 직접 읽음: 보고 0363 전문 · 0362 §0~§4 · §9~§15 전문 · `git diff --stat c1ec10c 6a49b13`(19 파일 · 서버 0 · i18n 0) · `engine/judge.js` · `engine/relation-judgment.js` · `web/join.js` 그 범위 diff 전문 · `_workspace/0362/L4/inventory.txt:1-80` · 03장 §1 표 · §2 전문 · `_workspace/0362/qa/U/verdict-271a75f+6a49b13.txt:1-25` · `_workspace/0362/U9/subject-sites.txt` · `web/join.js:722-745 · :840-870` · `web/app.js:1045-1060 · :3830-3875` · i18n ko `birth.*` · `join.error.*` · `complete.*` · `v2steps.coupleNull*` · `web/screens/v2-door.js:1-60` · `.vercelignore` · `.claude/hooks/deny-guard.mjs:40-60` · README §2 · §11-e · KENNY 머리 · K-020~K-023 행 · OPEN-1 (124)~(128) · `git worktree list`.
+
+## 0. 한 줄
+
+G2 @`6a49b13` 두 판 초록(40/0/8/3 · 2924/2924 · flow 0 · Z19 일치) ⇒ **0362 닫고 0363 받는다.** push 는 **`6a49b13` 으로 넓힌다** — 더해지는 것은 생일 폼 문장 줄임(새 글자 0 · 39b4ac3 과 같은 규칙) · 윤달 「몰라요」 v2 궁합 평달 채움 고침(L4) · 시험 · 도구뿐이고, L4 가 고친 결함은 **같은 미push 범위(c1ec10c 의 음력 입력)가 처음 만드는 사람**에게만 산다 ⇒ c1ec10c 만 밀면 결함을 싣고 나간다. Kenny 가 손으로 치므로 명령이 동의다(0362 §1 ② 그대로 · 다시 묻지 않는다). O2 는 두 자리가 아니라 **노트 자리 전부**다(F3 규칙 뒤 노트에 서는 갈래는 빈칸 · 덜 적음뿐인데 `birth.invalid` 는 「미래 날짜」를 말한다) → 새 키 하나 `birth.fillAll`. L4 밖 12 = v2 보드 · 리포트 둘은 결함(L5) · v1 열 개는 03장 §2 의 v1 예외(결함 아님 · 기록). 문 웨이브 시작.
+
+## 1. 예상(먼저 적은 것 · 증거 전) ↔ 실제
+
+| # | 예상 | 실제 | 판 |
+|---|---|---|---|
+| E1 | push 를 `6a49b13` 으로 넓힘 · 다시 안 묻는다(K-021 문안 범위 안이면) | 넓힘 · 안 묻는다 — 단 근거가 「문안 범위 안」이 아니라 **「L4 는 c1ec10c 가 처음 만드는 결함을 닫는다」**(origin 에는 음력 입력 자체가 없다 → 기존 결과 바뀌는 사람 0) | 맞음(근거 하나 더) |
+| E2 | O2 = 보고가 짚은 두 자리(join :730 · :849) | **노트 자리 전부** — `birth.invalid` 를 노트로 쓰는 자리 `web/app.js` 열 이상 + join 둘. F3 규칙(인라인 갈래 = 노트 0)이 서고 나니 노트가 서는 갈래는 빈칸 · 덜 적음 · 연령 미달뿐인데 그 글은 「미래 날짜는 넣을 수 없어요」 | 틀림(좁았다 · 상위 조항 · 내 0362 §14-1 이 join 두 자리로 이름 붙였다 = 0362 §2-2 1 과 같은 꼴 **두 번째**) |
+| E3 | L4 밖 12 = 전부 결함 · 행 둘(v2 · v1) | v2 보드 B1 · 리포트 B2 = 결함 · **v1 열 개 = 03장 §2 「v1 = 평달 후보 하나 · 그 사실은 로컬 메타가 든다」 로 장이 정한 예외** | 반쯤 |
+| E4 | 위생 사고 = 새 규칙 필요 없음 · K-020 미적용 | 같음 — 처방(K-020 ①)은 10-14 에 정해졌고 초안도 있다 · 6 일째 Kenny 손 | 맞음 |
+
+★내 모형이 틀린 곳: E2 — 「글이 맞나」를 **처방 자리 이름**으로 봤다. 규칙(F3)이 바뀌면 **그 규칙이 남긴 글이 어디서나 다른 뜻이 된다**는 것을 안 봤다(규칙의 하류 = 글).
+
+## 2. 처분
+
+### 2-1. 0362 닫기 · 0363 받기 · push
+
+1. **0362 닫음 · 0363 받음.** G-r0 빨강 = 측정기(0334 맨몸 인용 · §15) → U9 · F3T2 · qa-U(CONDITIONAL · push 안 막음) → **G2 @`6a49b13`**: 판 둘 exit 0×6 · qa 40/0/8/3 · tests 2924/2924 · flow 0 · 시작 = 끝 HEAD · status 0 · 표 읽기 시작/끝 두 번 지킴(`_workspace/0362/G2/meta.txt`). Z19 = **맞음**(untagged 2 · hygiene PASS · 두 판 같음 · 제외 구간 +3 은 G-r0 구간 수를 안 대 판정 불가).
+2. **push 대상 = `6a49b13`(추천) · `c1ec10c` 도 틀리지 않다.** 근거: ⓐ `6a49b13` = G2 HEAD ⓑ c1ec10c 뒤 코드 = F3/F3T(생일 폼 문장 수만 준다 · 새 글자 0 · `web/app.js` · `friend-entry.js` · `join.js` +2) · L4(`engine/judge.js` · `relation-judgment.js` · `v2-couple-steps.js` — 양력 · 윤달 확정 사용자 관계 바이트 동일 = qa-L4 ② · 표본 ≥ 300) · 시험 · 도구 · 판 반입(`_comp-import/` 는 `.vercelignore:22` 로 안 나간다) — 서버 0 · i18n 0 · 문 코드 0 ⓒ ★L4 가 고친 「윤달 몰라요 → 평달 채움」은 **음력 입력이 있어야 생기는 사람**에게만 산다. origin(`ba8c8b8`)엔 음력 입력이 없다 ⇒ **지금 결과가 바뀌는 사용자 0** · c1ec10c 만 밀면 그 사람을 만들고 결함을 같이 싣는다 ⓓ Kenny 가 손으로 친다(명령 = 동의 · 두 명령을 나란히 주고 추천을 적는다). ⛔그 뒤 문서 커밋(`1ca7ac1` · 이 판정 도착 커밋)은 안 싣는다 — 감사 자가 읽는 데이터라 G 밖이다(RULES 17).
+   - ⚠️Kenny 에게 같이 적을 사실 한 줄: 「주소로만 열리는 새 보드 · 새 리포트 화면은 윤달 '몰라요' 분을 아직 평달로 계산합니다 — 메뉴에서 닿지 않고, 문을 열기 전에 고칩니다(L5).」
+3. **PQ(프로덕 qa)** = Kenny push 뒤 · `qa-verifier` Opus · 0362 §3-c PQ 위임 글 그대로 · 대상 해시만 Kenny 가 민 것(`git ls-remote` 로 먼저 확인). ★Opus 자리가 비는 즉시 **다른 qa 보다 먼저**.
+
+### 2-2. 보고 §4 처분 여섯
+
+| # | 처분 | 근거 · 행 |
+|---|---|---|
+| 1 O2 | **새 글자 하나 — 노트 자리 전부**(행 **O2**) | 새 키 `birth.fillAll` = ko 「**생년월일을 모두 넣어 주세요**」 · vi 「**Vui lòng nhập đầy đủ ngày sinh**」. 빈칸 · 덜 적음 둘 다 참인 한 문장(「모두」 = 연 · 월 · 일 · 3 초 테스트 통과 · 금칙어 0). 자리 = 노트가 빈칸 · 덜 적음 갈래에서 `birth.invalid` 또는 `birth.label`(라벨을 문장처럼)을 쓰는 곳 **전수**. ⛔그대로 둘 것: 피커 인라인(`labels.invalid` · 미래 · 범위 밖 — 맞는 말) · 온보딩 빈칸 `onboarding.birthRequired`(맞는 말 · 같은 뜻) · 연령 미달 문장 · 서버 오류 매핑(`join.js:256` · `:804` — 목록만). `birth.invalid` 키 글자 자체는 안 바꾼다(인라인이 쓴다) |
+| 2 U-1 | **받음 · 행 U10** | qa 처방 그대로 — 부모 서식에서 `·  ·` 가 실제로 생기는 순서를 전제 단언(cut 커밋을 최신순 첫 자리로) · 시험 한 줄 |
+| 3 push-precheck 맨몸 5 | **고친다 · 같은 행 U10** | U9 규약(「바깥 글자 = 백틱 인용」)을 git 제목을 내보내는 **자 전부**에 — 지금 남은 자리는 push-precheck 다섯뿐(subject-sites 9 = 0334 안 4 ✓ + 밖 5). hygiene 스캔 대상인지와 무관하게 같은 규약(다음 자가 이 출력을 qa 요약에 실으면 같은 빨강이 온다 · 0356 T4 · 0362 §15 두 번 겪었다) |
+| 4 L4 밖 12 | **B1 · B2 = 결함 → 행 L5 · v1 C 10 = 장 예외 · 고치지 않음** | 03장 §2(「v1 레거시 소비처 … ⇒ v1 = 평달 후보 하나 · 그 사실은 로컬 메타 `lumi:selfBirthCal` 의 꼴 자체가 들고 있다 · v2 = 위 합치기」). v2 보드 · 리포트는 v2 면이라 합치기가 규칙이다. 둘 다 문 뒤(`v2-door.js` · v1 링크 0)라 급하지 않으나 **걷기 전에** 닫는다(Kenny 가 문 뒤를 걷는다). ⚠️C6 · C8 · C9(v1 방 → 서버에 평달 양력)는 v1 그대로 · 새 v2 방은 DB 의 `members.cal` 로 메타를 나른다 |
+| 5 문 웨이브 | **연다 — §3 표** | 선행 충족: L4 ✓(2d2f6ed) · RC26-P 수락 ✓(0362 §13 O1 · 반입 decdbb1) · K-022 ✓. DD ∥ DB 동시 시작(파일 0 겹침 · Opus 둘) |
+| 6 OPEN-1 | **갱신함**(이 판정 커밋 안) | (125)ⓐ 닫힘(L4) · (124) 상대 음력 = DD · DR 로 · (127)ⓑ 「파일별 duration 원자료에 없다」 기록 · 착수 조건 = 상한 75 % 넘을 때(지금 30 % 대) — junit 출력은 G 자를 바꾸는 일이라 지금 안 한다 · (128) 그대로(DD qa 관점 하나) · 새 (129) = 이 판정 처분 묶음 |
+
+### 2-3. 위생 · 정리
+
+1. **qa 판정서 쓰기 차단(메인 전사 2 회 · qa-U 뮤테이션 m3 차단 3 회)** — **새 규칙 0 · 새 훅 0.** 처방은 K-020 ①(10-14 결정 · 초안 `_workspace/0358/K020/DRAFT.md`)이고 **적용이 Kenny 손**이다. 이 웨이브엔 qa-DB · SA-DB(보안) · qa-DR 이 있어 **독립 뮤테이션이 막히면 판정 값이 깎인다** ⇒ Kenny 손 목록 ② 를 **qa-DB 시작 전**으로 올려 적는다. 적용 전까지: 0358 §2-3 4 규칙 그대로 · 메인이 대신 돌린 뮤테이션은 판정서 「메인 덧」으로 이름 붙인다(M1 꼴).
+2. **D0 서브에이전트 셸 가드 경로 읽기** — 머리 표준 줄에 이미 있는 금지의 위반. 새 글자 0 · 이번 위임 글도 같은 머리.
+3. **worktree 3(`C:/tmp/lumi-b2-lock` · `lumi-base-036ded1` · `qa-0354-w1`) + `C:\tmp\m1mut-main`** — Kenny 손 그대로(권한 잠금). 이 웨이브 위임 글은 「쓰고 나면 정션 먼저 풀고 지운다」(README §8-b 12) 그대로.
+
+## 3. 웨이브 행 표 — 문 웨이브
+
+★순서: **0** → **A**: DD ∥ DB ∥ U10(밖 patch) → (DD · DB 커밋) → **B**: qa-DD ∥ qa-DB ∥ 쓰는 줄 하나 직렬 [SP → U10 적용 → O2 → L5] → **C**: DR ∥ SA-DB ∥ (쓰는 줄 = DR) → **D**: qa-DR ∥ qa-S(U10 · O2 · L5) → **G2′**(혼자) → **E 0365** → director 트리거 B(걷기 대본 · K-023). PQ 는 Kenny push 가 오는 즉시 빈 Opus 자리 첫째.
+★동시 상한(README §11-e): **셋 · Opus ≤ 2.** 저장소에 쓰는 Opus 둘(DD ∥ DB)은 파일 0 겹침이라 허용 · 셋째(U10)는 Sonnet · 저장소 밖. B · D 의 셋째 = 메인/ Sonnet 쓰는 줄 하나(qa 는 worktree 읽기만). ⛔한도로 끊기면 그 회차부터 둘.
+
+| 행 | 무엇 | 에이전트 · 구현 모델 | qa(모델 · 관점) | 같이 도는 것 | 쓰는 파일 | done |
+|---|---|---|---|---|---|---|
+| 0 | 도착 커밋 → 읽은시각 → 가드 둘 · report-check 단독 | 메인 · Sonnet | — | 혼자 | 감독 파일(커밋만) | `_workspace/0364/0/` exit 원자료 |
+| DD | 문 D-a~h(플래그 `v2CoupleDoor` · KR 도 false) · 상대 주입 · 상대 음력 | `frontend-engineer` · **Opus** | qa-DD **Opus** | DB ∥ U10 | `web/app.js` · `web/screens/v2-couple-steps.js` · `web/flags.js` · `locale/*/config.json` · 새 시험 | red → green · `[web]` 1 |
+| DB | 서버 델타 칸 셋 · 앞뒤 호환 · dedup UPDATE · 목 백엔드 같은 키 | `backend-engineer` · **Opus** | qa-DB **Opus** → **SA-DB `security-auditor` Opus** | DD ∥ U10 | `api/room.php` · `sql/schema.sql` · `sql/migrate.sql` · `tools/mock-api*`(목) · 정적 시험 · 수동 하네스 | red → green · php -l · `[api]` 1 · ⛔배포 0 |
+| U10 | U-1 단언 한 줄 + push-precheck 제목 백틱 5 | `general-purpose` · **Sonnet** | qa-S **Opus** | A 셋째(저장소 밖) | `C:\tmp\lumi-0364-U10\` → 패치 | 패치 + red/green 원자료 · 메인이 B 에서 적용 · `[tool]` 1 |
+| SP | 장 반영 — 09장 `§2-f 두 사람 방` · 10장 §3 두 줄 · §5 한 줄(`_workspace/0362/P1/section.md` + 0362 §10-1 고침 다섯 + §12-3 · §13 처분) | 메인 · **Sonnet** | — (감독이 다음 B 에서 읽는다) | B 쓰는 줄 첫째 | `.Lumi_doc/spec-v2/09*` · `10*` | 붙인 직후 그 장을 읽는 자 단독(§8-b 10 ③) exit 원자료 · `[doc]` 1 |
+| O2 | `birth.fillAll` 노트 자리 전수 | `frontend-engineer` · **Sonnet** | qa-S **Opus** | B 쓰는 줄(SP · U10 적용 뒤) | `web/app.js` · `web/join.js` · `web/screens/*-entry.js`(있으면) · `i18n/{ko,vi}.json` · 시험 | `[web]` 1 |
+| L5 | v2 보드 B1 · v2 리포트 B2 — 나를 통째(후보 · 달력 메타)로 넘긴다 | `frontend-engineer` · **Sonnet** | qa-S **Opus** | B 쓰는 줄(O2 뒤) | `web/screens/v2-board-lenses.js` · `web/screens/v2-report-sections.js` · 새 시험 | `[web]` 1 |
+| DR | v2 두 사람 방 클라이언트(19a~19h) | `frontend-engineer` · **Opus** | qa-DR **Opus** | SA-DB ∥ | `web/roomClient.js` · `web/join.js` · 새 `web/screens/v2-room*.js` · i18n 15 키 · 시험 | 430 PNG 3 · `[web]` 1 |
+| SA-DB | 보안 — 입력 모양 · IDOR · 시(PII)의 첫 서버 길 · 앞뒤 호환 경로 · 로그 유출 | `security-auditor` · **Opus** | — | DR ∥ | `_workspace/0364/qa/SA-DB/` | CRIT/HIGH 0 이면 DR 계속 · ≥ 1 이면 director |
+| G2′ | 두 판(0362 G2 run 꼴 · 판마다 시작 · 끝 표 읽기) + flow-qa | 메인 · Sonnet | — | **혼자** | `_workspace/0364/G/` | 시작 = 끝 HEAD · exit 여섯 |
+| E | 보고 0365 | Sonnet | — | 혼자 | 보고 파일 | report-check · 가드 둘 단독 exit 0 |
+
+### 3-b. 수락 기준 · 금지
+
+- ★위임 글 머리 표준 줄(모든 행 · 0362 §3-b 그대로): 「가드 경로 읽기 = Read/Grep · 셸 인자로 가드 경로 넘기기 0 · push · deploy · 서버 쓰기 0 · **전수 `npm test` · qa-gate · flow-qa 0 — 전수는 G 혼자다(다른 창의 표 읽기 ms 와 qa 판정을 흔든다 · 0361 에서 두 번 겹쳤다) · 단독 시험은 바꾼 파일의 것만** · 정션 = README §8-b 12 · 프로세스 종료 = RULES 18」.
+- 코드 커밋마다 Opus qa `verdict-<해시>.txt`(K-020 적용 전 = 메인 전사 · 원자료 덮기 0 · 대신 돌린 뮤테이션 = 「메인 덧」).
+- ★꼬리표: `[web]` · `[api]` · `[tool]` · `[doc]` — **`api` 는 0334 TAGS 에 없다**(`tools/measure/0334-untagged-commits.mjs:38` = live · tool · doc · door · web · engine — director Grep 실측) ⇒ U10 ③ 이 같은 패치에 넣는다(0356 T4 · 0362 §15 의 내 규칙 「새 꼬리표를 시킬 때 TAGS 행을 같이」 · DB 커밋이 U10 적용보다 먼저라 그 사이 untagged WARN 이 1 늘 수 있다 — 받고 적는다 · FAIL 아님 · U10 적용 뒤 사라져야 맞다).
+- ⛔새 글자: O2 `birth.fillAll` 하나 + DR 15 키 밖 0(필요하면 멈추고 이름 · 파일:줄) · 새 토큰 0 · `engine/` 0(L5 는 화면 인자만) · 시드 · 캐시 키 · 기존 `lumi:*` 무변경.
+- ⛔플래그 켜는 커밋 0 · push 0 · 배포 · migrate 실행 · 서버 접속 0(K-023) · 계측 호출 0(K-016) · 빨간 판 다시 돌려 고르기 0.
+
+### 3-c. 위임 글 (그대로 · 머리 표준 줄을 앞에 붙인다)
+
+**0 — 메인(Sonnet)**
+```
+0364 §3 행 0. 판정 = .Lumi_doc/supervisor/0364-order-close-0362-push-6a49b13-by-kenny-hand-then-the-door-wave.md.
+1) 도착 커밋: 감독 쓰기 파일을 이름으로 add(0364 판정 · KENNY.md · OPEN-1.md · STATE.md · 0362 판정(머리 닫힘) · 0363 보고(머리 닫힘)) · git commit -F <스크래치 메시지 파일> · 제목 「docs(supervisor): 0364 판정 도착 — 0362 닫힘 · push 6a49b13 Kenny 손 · 문 웨이브 [doc]」.
+2) 판정 머리 읽은시각 채움(그 한 칸만) → 커밋 1.
+3) 단독: node --test tools/measure/0224-guard.test.mjs · node --test tools/measure/0228-guard.test.mjs · npm run report-check → exit 원자료 _workspace/0364/0/.
+4) 빨강이면 이름 · 줄로 director 재호출(A 행은 시작해도 된다 · 파일 겹침 0).
+5) 같은 턴에 Kenny 손 목록(0364 §4)을 한 덩어리로 알린다 — 질문 아님.
+```
+
+**DD — frontend-engineer · Opus**
+```
+0364 §3 DD = 0362 §10-4 DD 위임 글 그대로 + 아래 덧. 판정 근거 = 0362 §9-4 D-a~h · §10-4.
+덧 ① L4 는 착지했다(2d2f6ed) — 상대 주입 길은 judgeCouple 의 「후보 · 달력 칸을 싣는」 꼴(v2-couple-steps.js · L4)을 상대 쪽에도 그대로 쓴다. 상대 윤달 몰라요 ∧ 두 후보면 aToB null · 노트 = v2steps.coupleNullThem(둘 다면 coupleNullBoth) — 키 셋은 이미 있다(i18n/ko.json:165-167) · 새 글자 0.
+덧 ② D-h 상대 음력 칸 = 나와 같은 피커 옵션(달력 칸 보임 = 그 나라 음력 표 있음 · VN 숨김) · 「나」 전용 주석(app.js 「다른 넷엔 부르지 않는다」)이 있으면 이 판정을 인용해 고친다.
+덧 ③ 울릴 것에 하나 더: 플래그 켠 사본에서 상대 윤달 몰라요(959 쌍 중 표본 ≥ 30) → 노트 them 1 · 화면 끝단 값이 상대 평달 후보만의 값과 같은 셀 0.
+덧 ④ D-g 관점(보관함 재열람 pair_key 같음)은 0362 그대로 — OPEN-1 (128).
+쓰기 = 위 표 파일만 · DB 와 파일 0 겹침(api/ sql/ tools/mock-api 0).
+done: red → green · 바꾼 파일 기존 시험 단독 exit 0 · git diff --stat · 커밋 안 함 — 「[web] 0364 DD v2 궁합 문(플래그 꺼짐) · 상대 주입 · 상대 음력」.
+```
+
+**DB — backend-engineer · Opus**
+```
+0364 §3 DB = 0362 §10-4 DB 위임 글 그대로 + 아래 덧. 근거 = _workspace/0362/P1/section.md §3-a · §3-c · 갈림 G3 · G5 · G7(0362 §10-2 = A).
+덧 ① 목 백엔드: npm run dev 의 목 api(tools/ 의 mock-api · dev-server)가 같은 키 셋(hour · cal · day)을 같은 검증으로 왕복한다 — 걷기(K-022 Q4)는 목 백엔드로 한다(0362 §9-5). 목과 room.php 의 응답 키 집합이 같음을 시험 하나로.
+덧 ② 시험 자리: DB 가 필요한 왕복(칸 없는 DB · 칸 있는 DB · 400 · 409 · 410 · 재합류 COUNT · UPDATE)은 npm test 에 넣지 않는다 — 수동 하네스(tools/ 아래 · 머리에 「원자료 = _workspace/0364/DB/*.txt」)로 돌리고 원자료를 남긴다. npm test 에는 정적 시험만(migrate.sql · schema.sql 의 칸 셋 · ADD COLUMN IF NOT EXISTS 꼴 · 파괴 키워드 0 · 목 키 집합).
+덧 ③ 로컬 DB = 메모리 「로컬 PHP 백엔드」 꼴(Docker MariaDB 3307 · config.local.php 는 끝나면 원복 · 원복을 diff 로 보인다).
+⛔web/ 0 · 카드 · 면 · picks 칸 0 · memberId 를 시드로 내는 길 0 · 배포 · 서버 접속 · migrate 실행 0.
+done: red → green · php -l · git diff --stat · 커밋 안 함 — 「[api] 0364 DB 두 사람 방 서버 델타 — hour · cal · day 칸(추가만) · 앞뒤 호환 · 목 같은 키」.
+```
+
+**U10 — general-purpose · Sonnet (저장소 밖)**
+```
+0364 §3 U10. 쓰기 = C:\tmp\lumi-0364-U10\ 의 HEAD worktree 만 · 저장소 쓰기 0 · 산출 = 패치 파일 하나 + 원자료 · 끝나면 정션 먼저 풀고 worktree 지움.
+1) U-1(qa-U 판정 _workspace/0362/qa/U/verdict-271a75f+6a49b13.txt ②): tools/measure/0334-untagged-commits.test.mjs U9b 에 단언 한 줄 — 합성 cut 커밋을 최신순 첫 자리에 두고 「부모(옛) 서식이면 ·  · 이 생긴다」를 전제로 단언 → 고친 서식에서 findings 0. 울리는지: 옛 서식 사본에서 새 단언 빨강(집계 = 이름 수 · 무작동이면 INVALID).
+2) tools/push-precheck.mjs :268 · :273 · :280 · :285 · :290 제목 출력 = 백틱 인용(제목 안 백틱은 ' 로) — 0334 formatUntagged 꼴 · 그 시험(없으면 새로) 에 합성 제목(null · 60 자 cut)으로 output-hygiene scan findings 0 단언 · 옛 줄 사본에서 빨강.
+3) 0334 TAGS 에 'api' 를 넣는다(지금 없다 · :38) · U9a 꼴 단언 하나(hasTag('[api] x') · TAGS.includes('api')) · 옛 TAGS 사본에서 빨강.
+⛔output-hygiene.mjs · LEAK_TOKENS · EMPTY_SHAPES · WARN/FAIL 정책 변경 0.
+done: 패치 · red/green 원자료 경로 · 바뀐 파일 목록. 메인 적용 커밋 「[tool] 0364 U10 untagged 서식 잠금 · push-precheck 제목 백틱 인용」.
+```
+
+**SP — 메인 · Sonnet**
+```
+0364 §3 SP = 0362 §10-1 장 반영. 원문 = _workspace/0362/P1/section.md §1 · §2-a · §2-b 결론 두 줄 · §2-c 표 · R1~R6 표 + 0362 §10-1 고침 다섯(글자 그대로) + 0362 §12-3 · §13-2 처분(19g① 「다시 시도」 삭제 → 15 키 · 규칙 ⑧ 머리 줄 한 줄).
+자리: 09장 새 절 §2-f 두 사람 방 · 10장 §3 표 두 줄 · 10장 §5 「다른 기기」 행 한 줄. 15장 · 03장 무변경.
+⛔원문에 없는 문장 0 · 판정과 section.md 가 다르면 판정 글자 · 둘 다 없으면 멈추고 director.
+붙인 직후: Grep 으로 09 · 10 장을 읽는 시험 전수(절대수) → 각각 단독 · qa ds bundle(09장 표 자) 단독 · exit 원자료 _workspace/0364/SP/. 커밋 「[doc] 0364 SP 09장 §2-f 두 사람 방 · 10장 §3 §5」.
+```
+
+**O2 — frontend-engineer · Sonnet**
+```
+0364 §2-2 1 O2. 시작: SP · U10 적용 커밋 뒤 status 0.
+새 키 하나: i18n/ko.json birth.fillAll = 「생년월일을 모두 넣어 주세요」 · i18n/vi.json birth.fillAll = 「Vui lòng nhập đầy đủ ngày sinh」(글자 = 0364 판정 · 바꾸지 않는다).
+첫 손(원자료 _workspace/0364/O2/inventory.txt): 폼 노트가 빈칸 · 덜 적음 갈래에서 t('birth.invalid') 또는 t('birth.label') 을 쓰는 자리 전수(파일:줄 절대수 · 갈래) — 출발점 _workspace/0362/F3/inventory.txt 13 자리 + Grep. 그대로 둘 자리를 따로 적는다: 피커 인라인 labels.invalid · 온보딩 빈칸 onboarding.birthRequired · 연령 미달 문장 · 서버 오류 매핑 join.js:256 · :804.
+★울릴 것 먼저: 자리마다 빈칸 · 199502 제출 → 노트 글 = birth.fillAll(HEAD 빨강 · 원자료 _workspace/0364/O2/red.txt · 집계 = 이름 수). 기존 시험이 노트 글 「birth.invalid」 를 박아 둔 단언은 이 판정 인용과 함께 새 키로 고친다(고친 단언 목록을 원자료에) · 인라인 · 연령 미달 단언은 바이트 무변경.
+⛔birth.invalid 글자 변경 0 · 노트 서는 갈래 변경 0(F3 · F3T 규칙 그대로) · 요청 본문 · 시드 · lumi:* 무변경 · engine/ api/ 0.
+done: red → green · 바꾼 파일 기존 시험 단독 exit 0 · i18n parity(contract 단독) · git diff --stat · 커밋 「[web] 0364 O2 생일 노트 빈칸 · 덜 적음 = 한 문장(birth.fillAll) · 자리 N」.
+```
+
+**L5 — frontend-engineer · Sonnet**
+```
+0364 §2-2 4 L5 — 윤달 「몰라요」 ∧ 두 후보인 나를 v2 보드 · v2 리포트가 평달 후보로 채우는 결함(_workspace/0362/L4/inventory.txt B1 · B2). 근거 03장 §2(v2 = 합치기) · L4 커밋 2d2f6ed 의 꼴.
+고친 모양: B1 web/screens/v2-board-lenses.js:362 people[0] = 나를 통째로(후보 · 달력 칸 · L4 의 judgeCouple 꼴) → judgePair 가 합친 트레이스를 받는다(엔진은 L4 가 이미 null 방향을 낸다) · B2 web/screens/v2-report-sections.js:149 openReport 입력에 LUNAR_KEYS 를 싣는다(v2-today-steps.js:58-60 judgeInput 꼴).
+★울릴 것 먼저: 959 쌍 표본 ≥ 30 × (보드 2 인 · 3 인) · 리포트 — HEAD 빨강(평달 후보 단독 값과 같은 셀 > 0) → 고친 뒤 0 · 양력 · 윤달 확정 사용자 보드/리포트 출력 바이트 = HEAD(표본 ≥ 100).
+★멈춤: 리포트 핀(v2ReportPin)의 키 · 판 번호 · 저장 꼴을 바꿔야 서면 쓰지 말고 멈추고 이름 · 파일:줄로 보고(15장 · director 몫). 이미 박힌 핀을 다시 열면 핀이 이긴다(바뀌지 않는다)를 단언 하나로.
+⛔새 글자 0(null 방향 문장이 없는 슬롯이면 멈춤) · engine/ 0 · 시드 · 덱 · 도장 무변경.
+done: red → green · 바꾼 파일 기존 시험 단독 exit 0 · git diff --stat · 커밋 「[web] 0364 L5 윤달 몰라요 v2 보드 · 리포트 — 평달로 채우지 않는다」.
+```
+
+**DR — frontend-engineer · Opus**
+```
+0364 §3 DR = 0362 §12-7 DR 위임 글 그대로 + 0362 §13-2 규칙 ⑧ 한 줄 + 「판 = _comp-import/ RC26-P(r1 수락본 · etag 1792411049853332)」 + 아래 덧.
+시작 조건: DD · DB 커밋 · qa-DD · qa-DB 가 VERIFIED 또는 push 안 막는 CONDITIONAL · O2 · L5 커밋 뒤(join.js 겹침) · status 0.
+덧 ① 19b 게스트 생일 칸 = 나와 같은 피커(음력 · 윤달 몰라요 · D-h) · 합류 몸에 cal 을 싣는다(DB 키) · 빈칸 · 덜 적음 노트 = birth.fillAll(O2).
+덧 ② 방 공유층 입력 = 두 사람 트레이스(L4 · DD 상대 주입 길) — 한쪽이 윤달 몰라요면 노트 me/them/both · 두 기기 같은 노트(R1 꼴 시험).
+덧 ③ 서버 키가 없는 응답(마이그레이션 안 간 서버 · DB 앞뒤 호환 옛 꼴)이면 v2 방은 서지 않고 19g ③(cantOpen + 홈으로) — 막다른 길 0 · 시험 하나.
+덧 ④ SA-DB 가 CRIT/HIGH 를 내면 그 지적이 클라 몸 키에 닿는지 보고 멈춘다(director).
+done: 0362 §12-7 그대로(red → green · 430 PNG 19a · 19c · 19h 실 렌더 · 커밋 「[web] 0364 DR v2 두 사람 방(플래그 꺼짐)」).
+```
+
+**SA-DB — security-auditor · Opus**
+```
+0364 §3 SA-DB. 대상 = DB 커밋(해시는 메인). 쓰기 = _workspace/0364/qa/SA-DB/ 만(막히면 반환문 → 메인 전사).
+관점: ① 입력 모양 검증 우회(hour · cal · day · 타입 · 길이 · 유니코드 · SQL) ② IDOR — 다른 방 · 다른 멤버의 hour · cal 을 읽거나 고치는 길(get · join dedup UPDATE · FOR UPDATE 안팎) ③ 시(PII)의 첫 서버 길 — 저장 · 응답 · 로그 · 오류 메시지 · TTL 파기(cron/cleanup)가 새 칸도 지우나 ④ 앞뒤 호환 폴백(PDO 예외 → 옛 칸)이 오류 내용을 응답에 흘리나 ⑤ rate_limit 이 새 몸 키에도 그대로인가 ⑥ party 방 응답에 새 키가 붙어 v1 클라가 깨지나.
+첫 줄 「CRIT n · HIGH n · MED n · LOW n · opus · 해시 · 날짜 · push: 막음|안 막음」 · 못 본 것.
+```
+
+**qa-DD · qa-DB · qa-S · qa-DR — qa-verifier · Opus**
+```
+0364 §3 qa-<행>. 대상 = 그 행 커밋(해시는 메인) · 기준 = 그 행 위임 글 + 0364 §3-b.
+공통: ① 울릴 것이 진짜 우나 — 내 사본에서 고침 되돌림 뮤테이션 ≥ 1(집계 = 이름 수 · 무작동이면 INVALID) ② 전후 원자료(부모 worktree ↔ 새) ③ 금지 칸(새 글자 · 시드 · lumi:* · engine · api 범위) diff 로 확인 ④ pageerror 0(화면 행).
+qa-DD 덧: 플래그 꺼짐 = HEAD 와 화면 끝단 바이트 같음(라우트 넷 · 홈) · 켠 사본 #/couple 넷 → v2 · 뒤로 가기 막다른 길 0 · 상대 윤달 몰라요 노트 them · 보관함 리포트 pair_key 켜짐/꺼짐 같음.
+qa-DB 덧: 칸 없는 DB · 칸 있는 DB 왕복을 내 하네스로 다시(로컬 DB · 원복 확인) · party 응답에 붙은 키 목록 = 보고 목록 · 목 백엔드 키 집합 = room.php.
+qa-S 덧(U10 · O2 · L5): U10 = 옛 서식에서 빨강 재현 · push-precheck 출력 hygiene findings 0 · O2 = inventory 절대수를 내 Grep 으로 따로 · 그대로 둘 자리 바이트 무변경 · L5 = 959 표본 평달 단독 값 새는 셀 0 · 양력 · 윤달 확정 바이트 같음 · 핀 재열람 무변경.
+qa-DR 덧: 0362 §12-7 「울릴 것 먼저」 전 항목 · 규칙 ⑧(360 · 7 자 이름 머리 줄 높이) · 두 기기(두 브라우저 컨텍스트) 공유층 바이트 같음 · 개인층 카드 서버 몸 0.
+쓰기 _workspace/0364/qa/<행>/ 만 · verdict-<해시>.txt 첫 줄 「VERIFIED|CONDITIONAL|REFUTED · opus · 해시 · 날짜 · push: 막음|안 막음」 · 못 본 것.
+```
+
+**G2′ — 메인 · Sonnet**
+```
+0364 §3 G2′. 조건: DR · qa-DR · qa-S · SA-DB 끝(VERIFIED 또는 push 안 막는 CONDITIONAL · SA-DB CRIT/HIGH 0) · 혼자 · 창 동안 저장소 쓰기 0. 꼴 = _workspace/0362/G2/ run 그대로(두 판 · qa · 쉼 30 s · npm test · flow-qa · 판마다 시작 · 끝 표 읽기 ms · 상한 env unset). 쓰기 _workspace/0364/G/ 만. 빨강은 이름으로 갈래 · 다시 돌려 고르기 0 · 다른 FAIL 이면 멈추고 director.
+```
+
+**E — Sonnet**
+```
+0364 §3 E. 보고 0365 — 머리 README §2(읽은지시서 = 이 판정 · 경로 · 바이트 · sha256) · 행별 해시 · qa 판정 경로 · SA-DB · G 원자료 · PQ(있으면) · 못 본 것 · §5 예상 대조(이 판정 §5). 커밋 전 npm run report-check · 0224-guard · 0228-guard 단독 exit 0 원자료. 끝나면 director 트리거 B(걷기 대본 · K-023).
+```
+
+## 4. Kenny
+
+- **지금 묻는 것 0.** push 범위는 Kenny 가 치는 명령으로 정해진다(두 명령 · 추천 첫째). K-023 = 그대로 비블로킹(걷기 끝 한 창 · 블로킹 대상 = 문+방 push · Cafe24 배포 · migrate).
+- **Kenny 손(질문 아님 · 메인이 같은 턴에 한 덩어리로)** — 순서 = 급한 차례:
+  1. `git push origin 6a49b13:main`(추천) — `c1ec10c` 만이면 `git push origin c1ec10c:main`. 더해지는 것(c1ec10c 뒤): 생일 칸 오류 문장이 친목 폼 · 사람 추가에서도 한 줄로 · 윤달 「몰라요」 분이 새 궁합(주소로만 열림)에서 평달로 계산되던 것 고침 · 나머지는 시험 · 도구. 서버 · 새 글자 0. ⚠️주소로만 열리는 새 보드 · 새 리포트는 윤달 「몰라요」 분을 아직 평달로 계산합니다 — 메뉴에서 닿지 않고, 문을 열기 전에 고칩니다.
+  2. **K-020 적용**(`_workspace/0358/K020/DRAFT.md`) — ★이번 웨이브의 보안 · 서버 검증(qa-DB · SA-DB) 전에. 미적용이면 qa 가 자기 판정과 실험을 못 써 검증이 독립이 아니게 된다(0363 에 세 번).
+  3. `lumi-build/SKILL.md` 한 줄 패치(`_workspace/0362/kenny/lumi-build-kevin-line.patch`) — 권함.
+  4. `git worktree prune -v` · worktree 셋(`C:/tmp/lumi-b2-lock` · `C:/tmp/lumi-base-036ded1` · `C:/tmp/qa-0354-w1`) · `C:\tmp\m1mut-main` · `C:\tmp` 사본 정리 · (그대로) S3 매처.
+
+## 5. 이번 웨이브 예상 · 틀렸다는 신호
+
+| # | 예상(무엇을 세나) | 틀렸다는 신호 |
+|---|---|---|
+| W1 | O2 노트 자리(빈칸 · 덜 적음 · 바뀌는 자리) 10~16 · 65 % | ≤ 5 → F3 · F3T 가 이미 노트를 다른 키로 돌린 자리가 많다 = 내 E2 가 과장 · ≥ 20 → 노트가 폼 밖(설정 · 리포트)에도 있다 |
+| W2 | DB 앞뒤 호환에서 빨강 ≥ 1(옛 칸 서버 500 · 0362 Z6 이월) 50 % | 0 → room.php 가 이미 칸 없는 서버를 견딘다 |
+| W3 | DD 「새 글자 필요」 멈춤 0 · 80 % | 멈춤 → 상대 음력 칸 주어 글자(「이 사람의 생일」)가 피커 키에 없다 |
+| W4 | SA-DB CRIT/HIGH 0 · MED ≥ 1(시 PII 로그 · TTL 파기 칸 누락 중 하나) 60 % | HIGH ≥ 1 → DR 멈춤 · K-023 문안 (3) 을 내가 다시 쓴다 |
+| W5 | L5 핀 멈춤 0 · 70 % | 멈춤 → 리포트 핀이 입력 꼴을 키에 박는다 = 15장 판 번호 판단(나) |
+| W6 | G2′ fail 0 · qa 40/0 + 새 WARN ≤ 1(`[api]` untagged 가능) · 65 % | 다른 FAIL → 멈춤 · 나 |
+
+구조(README §8-c): W1 = `app.js` 의 `birth.invalid` 노트 자리 Grep(:2639 · :3840 · :3870 · :4216 · :4247 · :4489 · :4583 · :5909 · :6549 · :7225 · :7640) 11 + join 2 에서 인라인 전용 자리를 뺀 추정 — **내가 갈래별로 세지 않았다**(O2 가 센다). W2 · W3 = 0362 Z6 · Z7 이월(그때 못 셈).
+
+## 6. 디자인
+
+없음 — DR 판 = RC26-P(수락 · 반입). O2 새 글자 한 줄은 폼 노트(기존 `.form-note` 꼴)라 판 0. 걷기 뒤 RC 가 필요하면 그때(트리거 C).
+
+## 7. 못 본 것
+
+- 화면 0 — `render_preview` · 캡처 0. O2 글자는 3 초 테스트를 내 눈으로만(사람 0 · 걷기에서 보인다).
+- O2 노트 자리를 갈래별로 안 셌다(Grep 줄 11 + 2 · 인라인 전용 자리 분리 0).
+- `tools/mock-api` 가 지금 kind=pair · 409 · 410 을 어떻게 내는지 안 읽었다(DB 덧 ① 은 「같은 키」만 시킨다).
+- v2 리포트 핀이 입력 꼴을 키에 박는지 안 읽었다(L5 멈춤 조건으로 넘김).
+- push 뒤 PQ 범위 = 0362 §3-c 그대로 — 윤달 몰라요 사용자로 v2 보드/리포트 주소를 직접 여는 판은 PQ 에 넣지 않았다(문 뒤 · L5 몫).
+- OPEN-1 (101)~(123) 착지 전수 — 이번에도 안 했다.
+- G2 관측 창 = 같은 날 같은 세션 · 날짜 변수 미고정(보고 §3-2 그대로).
+
+## 8. 지표 (`README §10-f` · 받은 것 = 보고 0363 + 커밋 18 + 보고 커밋 1)
+
+트리거 B 1 · 에스컬레이션 0 · Kenny 새 물음 **0** · Kenny 손 4 · 결정 옮김 0 · 뒤집힘 0 · 넓힘 2(push `c1ec10c` → `6a49b13` · O2 두 자리 → 노트 자리 전부) · 좁힘 1(L4 밖 12 → 결함 2 · 장 예외 10) · 보고 추천 6 중 그대로 4 · 넓힘 1(O2) · 좁힘 1(L4 밖) · **감독 자기 결함 1**(0362 §14-1 이 O2 를 join 두 자리로 이름 붙였다 — 0362 §2-2 1 과 같은 꼴 두 번째) · 새 글자 1(`birth.fillAll` ko · vi) · 디자인 발주 0 · 예상 E 4 중 맞음 2 · 반쯤 1 · 틀림 1 · 0362 §9-8 · §10-6 · §12-9 · §13-7 · §14-5 · §15-9 대조 = 보고 §5 가 W1~W6 · Z17 · Z19 를 냈다(맞음 4 · 반쯤 2 · 틀림 2 · 못 셈 1) — Y1 · Y2 틀림(0362 §10-0 에서 이미 기록) · Z5 반쯤(r0 반려 1/2) · Z6 · Z7 이월(W2 · W3) · Z13~Z16 = 0362 §13 기록 · Z18 못 셈(보고가 안 냄).
