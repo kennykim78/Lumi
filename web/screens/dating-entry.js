@@ -110,12 +110,14 @@ export function mountDatingEntry(container, ctx, handlers = {}) {
   const birthInput = container.querySelector('[data-role="partnerBirth"]');
   // datepicker 제거(PC·모바일) → 숫자 키패드 직접 기입. input 이벤트에서 'YYYY.MM.DD' 자동 포맷.
   const readPartnerBirth = () => (birthInput ? digitsToISO(birthInput.value) : '');
+  let picker = null;
   if (birthInput) {
     birthInput.addEventListener('input', () => {
       birthInput.value = formatBirthDigits(birthInput.value);
+      if (typeof handlers.onBirthInput === 'function') handlers.onBirthInput();
     });
     // 연·월 select + 일 그리드 패널을 자리표에 주입(컴프 카드 마크업 무수정 · D2).
-    mountBirthPicker(container.querySelector('[data-birth-picker="partnerBirth"]'), {
+    picker = mountBirthPicker(container.querySelector('[data-birth-picker="partnerBirth"]'), {
       input: birthInput,
       labels: birthPickerLabels(),
     });
@@ -129,5 +131,7 @@ export function mountDatingEntry(container, ctx, handlers = {}) {
     });
   }
 
-  return { readPartnerBirth };
+  /** 칸을 다시 검사해 피커 인라인 오류를 세운다 → 'ok' | 'error' | 'none'(0361 L1: 'error' 면 폼 노트 0). */
+  const validateBirth = () => (picker ? picker.validate() : 'none');
+  return { readPartnerBirth, validateBirth };
 }

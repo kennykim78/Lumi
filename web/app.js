@@ -3829,8 +3829,10 @@ function renderCoupleEntry(situation, query = {}) {
   };
 
   // 나 × 상대 즉시 결과(직접 입력 · 저장·리포트 유지).
+  let datingEntry = null; // 0361 L1 — 소개팅 진입 폼의 피커 판정(인라인이 선 갈래는 폼 노트 0)
   const revealWithPartner = async (partnerBirth) => {
     if (!isPlausibleBirth(partnerBirth)) {
+      if (datingEntry && datingEntry.validateBirth() === 'error') { note.hidden = true; note.textContent = ''; return; }
       showNote(t('birth.invalid'));
       return;
     }
@@ -3890,10 +3892,11 @@ function renderCoupleEntry(situation, query = {}) {
   };
 
   if (situation === 'date') {
-    mountDatingEntry(
+    datingEntry = mountDatingEntry(
       formHost,
       { selfInitial, selfName: selfDisplay, selfBirth: selfBirthDisplay },
       {
+        onBirthInput: () => { note.hidden = true; }, // 0361 L1 — 칸 입력 때 노트 숨김
         onBack: () => {
           location.hash = '#/';
         },
@@ -5866,6 +5869,7 @@ function renderPartyCreate() {
     cta.disabled = !readHost().birth;
   };
   if (hostInput) hostInput.el.addEventListener('input', syncGate);
+  if (hostInput) hostInput.el.addEventListener('input', () => { note.hidden = true; }); // 0361 L1 — 칸 입력 때 노트 숨김
   syncGate();
 
   cta.addEventListener('click', async () => {
@@ -5875,6 +5879,8 @@ function renderPartyCreate() {
       return;
     }
     if (!host.valid) {
+      /* 0361 L1 — 칸 인라인 오류가 선 갈래(양력 없는 날 · 미래)는 아래 노트 0(한 자리에 한 피드백). 인라인이 없으면 노트가 말한다. */
+      if (hostInput && hostInput.validate() === 'error') { note.hidden = true; note.textContent = ''; return; }
       note.hidden = false;
       note.textContent = t('birth.invalid');
       return;
@@ -7162,6 +7168,9 @@ function settingsBuildEditor(rowKey, moduleEl) {
     box.appendChild(input.el);
     const note = el('p', 'form-note');
     note.hidden = true;
+    /* 0361 L2 — 생일 칸에 글자가 오면 아래 노트는 걷힌다(온보딩 input 리스너와 같은 꼴 · 다시 저장하면 새로 선다). */
+    const numericField = input.el.querySelector('input[inputmode="numeric"]');
+    if (numericField) numericField.addEventListener('input', () => { note.hidden = true; note.textContent = ''; });
     const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
     saveBtn.type = 'button';
     // 국가별 최소연령은 편집기를 세울 때 미리 읽는다 → 저장 탭은 동기 그대로(준비 전 탭만 한 번 기다림).

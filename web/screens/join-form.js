@@ -187,12 +187,16 @@ export function mountJoinForm(container, ctx, handlers = {}) {
   const joinBtn = q('[data-act="join"]');
 
   // datepicker 제거(PC·모바일) → 숫자 키패드 직접 기입. input 이벤트에서 'YYYY.MM.DD' 자동 포맷.
+  let picker = null;
   if (birthInput) {
     birthInput.addEventListener('input', () => {
       birthInput.value = formatBirthDigits(birthInput.value);
+      // 0361 L1 — 칸 입력 때 아래 노트는 걷힌다(빠져나갈 길이 떠 있는 서버 오류 노트는 그대로).
+      const slot = q('[data-role="note-escape"]');
+      if (note && (!slot || slot.hidden)) { note.hidden = true; note.textContent = ''; }
     });
     // 연·월 select + 일 그리드 패널을 자리표에 주입(컴프 카드 마크업 무수정 · D2).
-    mountBirthPicker(q('[data-birth-picker="birth"]'), {
+    picker = mountBirthPicker(q('[data-birth-picker="birth"]'), {
       input: birthInput,
       labels: birthPickerLabels(),
     });
@@ -237,6 +241,15 @@ export function mountJoinForm(container, ctx, handlers = {}) {
       a.textContent = escape.label;
       slot.appendChild(a);
       slot.hidden = false;
+    },
+    /**
+     * 0361 L1 — 칸을 다시 검사해 피커 인라인 오류가 서면 true(그 갈래는 폼 노트 0 · 한 자리에 한 피드백).
+     * 인라인이 안 서는 갈래(빈칸 · 덜 적음)는 false → 호출부가 노트로 말한다.
+     */
+    birthInlineUp: () => {
+      const up = !!picker && picker.validate() === 'error';
+      if (up && note) { note.hidden = true; note.textContent = ''; }
+      return up;
     },
     busy: (b) => {
       if (joinBtn) joinBtn.disabled = !!b;

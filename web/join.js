@@ -728,7 +728,7 @@ function renderForm(root, roomId) {
       onJoin: async ({ code, birth: b, nickname, valid }) => {
         if (!roomId && !code) return void form.showError(t('join.needCode'));
         if (!b) return void form.showError(t('birth.label'));
-        if (!valid) return void form.showError(t('birth.invalid'));
+        if (!valid) return void (form.birthInlineUp() || form.showError(t('birth.invalid')));
         form.busy(true);
         const res = await joinRoom({
           roomId: roomId || undefined,
