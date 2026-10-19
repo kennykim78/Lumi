@@ -1028,3 +1028,8 @@ Kenny: ⛔「놀이를 버릴 것인가」가 아니라 ★**「놀이에 엔진
 - **무엇** ⓐ 일간이 있어야 서는 면(v2 궁합 `personFromTrace` = 던진다 · v2 리포트 `dayStemName(…, undefined)` · `{birthDate}` = null)에 윤달 몰라요 ∧ 두 후보인 내가 들어오는 길 — ⛔한 후보로 채우지 않는다 · 화면이 부르기 전에 갈라야 한다 ⓑ `currentReason:'leap-unknown'` 문장 **`step.daeun.9` = 「윤달 생일인지 몰라서 10년 운을 정할 수 없어요.」**(감독 글자 · 정해짐 · 착지 안 함) + `DAEUN_REASON` 한 줄 + 09장 `{daeun}` 갈래 8→9 + 12장 골든 표 `flow.daeun.current` 갈래 ⓒ 기존 05 §6 uncertain 판(절입일 + 생시 없음)이 `score`·`parts` 를 **한 후보 숫자**로 낸다(`probe-uncertain-sample.txt` · 72.39) — 윤달 갈래는 null 로 정했고 이 판은 손 0(소비처 오늘 면 0 · 리포트 면 미확인) ⓓ L3 qa ⑥ 의 수(일간 같은 669 쌍 중 밴드 같은 쌍)를 여기에 적는다.
 - **착수** ⓐ = K-022(궁합 문) · 리포트 면 문 열기 회차 ⓑ = 대운 줄이 문 밖으로 나오는 회차(감독이 09·12 표를 같은 커밋에) ⓒ = 리포트 면 문 열기 전 감독 판정(05 §6 을 고칠지) ⓓ = L3 qa.
 
+## 32. **(126) 생일 피커 — 자가 못 보는 셋 · 실 낭독기 0 · 설정 슬롯 판** (2026-10-19 · 감독 등재 · `0360 §13`)
+
+- **무엇** ⓐ **실 낭독기 0** — 윤달 줄 읽어 주기(O1 ⑥ · D2)는 접근성 트리 순서로만 섰다(VoiceOver · TalkBack · NVDA 원자료 0) · 화살표 키(D3)도 ARIA 꼴로만 ⓑ **I6 은 피커 값을 원리적으로 못 본다** — 입력 상자 높이 8 개만 잰다 · 패널 · select · 요일 · 접힌 줄 값의 번짐은 계산 스타일 원자료(`_workspace/0360/O1/qa/B/e2e-head.json` · `e2e-now.json`)만 본다 · I6 의 known 은 상수 0 ⓒ **contract unused 270 중 실사용 키** `birth.lunarDateLabel` · `birth.leapMonthMark`(주입 `tr` 호출 · contract 는 `t(` 리터럴만 센다) — ⛔청소 회차는 이 둘을 지우지 않는다 · 지우면 울리는 시험이 이미 있다(`web/lunarCalendar.test.js:165-166` 글자 바이트 · `web/selfBirthField.test.js:366`) ⓓ **설정 4e 생일 편집 슬롯 판** = RC25-N(D4 · 트리거 C).
+- **착수** ⓐ = 실기기 qa 회차(프로덕 qa 에 낭독기 한 판을 넣을 수 있는 때) ⓑ = 피커 값을 잣대로 쓰는 시험이 생기는 회차(그때 자의 창을 넓힌다) ⓒ = contract 가 간접 호출을 세게 되는 회차 · 또는 다음 i18n 청소 ⓓ = RC25-N 수락(트리거 D) 뒤 `[web]` 한 커밋.
+

@@ -431,3 +431,107 @@ lumi-build 제약 ⑥ 「둘 이하」는 09-28·29 **Opus 한도 도중 종료*
 - 디자인: 없음. Kenny: **없음**(상한 · 모델 배분은 Kenny 가 감독에게 맡긴 것 · K1~K6 아님 · K-022 는 0361 에 올린다 · K-021 그대로).
 - 못 본 것: O1 이 지금 어느 단계인지(`_workspace/0360/O1/red-lunarCalendar.txt` 하나 = 빨강 단계로 추정 · 이 파일 · README · RULES · STATE 를 쓴 시각이 O1 의 시험 창과 겹치는지 안 쟀다 · 쓴 것은 기존 파일 편집뿐 · 새 파일 0) · G1 qa 원자료 `raw-*.txt` 전문 · R1 표 전문(머리만) · 셋째 자리를 연 뒤 실제 한도 소모.
 - 지표: 트리거 = Kenny 상설 지시(에스컬레이션 아님) · Kenny 0 · 새 글자 0(장 셀 1 = 어순 정정) · 감독 자기 결함 1(§11-2 의 11장 셀 「앞에」 어순 · qa 가 잡음) · 병렬 줄 2 · 상한 2 → 3.
+
+---
+
+## 13. 덧판정 — O1 qa 두 판 (트리거 A · `§12-5` 「O1 고침」 갈림 · 2026-10-19T13:54+0900 · 코드 0)
+
+*잰 방법: director 셸 `date` = `2026-10-19T13:47+0900`(예상 파일 `scratchpad/0360-13-prior.txt` 를 쓴 시각 · 판정 파일 둘 → 판 10a/10b · 4e · `BirthPicker.js:45-75 · 160-189 · 300-444` · `app.js:7540-7589` · `colors.txt` · 캡처 셋(설정 430 · K1 f02 · f04) 직접 대조 뒤) · HEAD `17f4542` · 작업 트리 = `lumi-build/SKILL.md` 1(관측 밖) + 이 회차 감독 쓰기.*
+
+### 13-0. 한 줄
+
+**push 를 막던 것은 결함이 아니라 내 판정 글자였다 — ⑤ 를 고쳐 받는다(가).** 남은 것 = 작은 고침 한 커밋(D1 · D2 · D3 · D5 · Sonnet) ∥ 설정 슬롯 판 하나(D4 · 트리거 C · RC25-N · 비블로킹). K1 안 올린다. `assumed:'normal'` 은 장을 고친다(코드 0). 고침 VERIFIED → G → P.
+
+### 13-1. 예상(`scratchpad/0360-13-prior.txt`) ↔ 실제
+
+| # | 예상 | 실제 | 판 |
+|---|---|---|---|
+| D1 | 고침 · Sonnet 75% | 그대로 | 맞음 |
+| D2 | 고침 · live 상자 상주 70% | 그대로 · 단 꼴은 **시각 숨김 live 노드**(상자 상주는 flex 사이 9 를 하나 더 만든다 · 360 오류+윤달 판 남는 1.9 px) | 맞음 |
+| D3 | 고침 55% / 이월 45% | 고침(같은 파일 · 같은 손) | 맞음 |
+| D4 | 트리거 C 50% | C — 편집 슬롯 자체가 판 4e 에 없다(4e = 행만 · 슬롯 바탕은 V6-3b 코드가 지음 `base.css:2359-2363`) | 맞음 |
+| D5 | 이월 60% | **고침** — D1 을 고치면 양력 없는 날도 인라인이 서서, 노트와 **같은 문장이 두 번** 서는 판이 늘 생긴다 | 틀림 |
+| B1 | (가) 60% | (가) — join 의 새 값 = 판 10a/10b 바이트(아래) | 맞음 |
+| B2 · B3 | 받음 | 받음 · B3 은 지우면 울리는 시험이 **이미 있다**(`web/lunarCalendar.test.js:165-166`) | 맞음 |
+| K1 | 안 올림 80% | 안 올림 | 맞음 |
+| 메타 | 장/코드 반반 | **장** — 한 후보만 있는 날(25)에서 `assumed:'normal'` 은 거짓 | 반쯤 |
+
+★**내 결함 둘**: ① `§10-3 ④` 번짐 목록에 join 을 빼먹었다 — 코드 트랙은 `.Lumi_doc/design-requests.md:115` 에 이미 「join 피커도 같은 값」이라 적었는데 내 판정이 안 따라갔다(표가 안 따라옴의 넷째 · 이번엔 판정 글자) ② RC25-M 브리프 §0 「설정 4e 는 코드가 같은 꼴로 따른다 — 그리지 않아도 된다」 — 슬롯 바탕을 안 봤다(D4 의 뿌리).
+
+### 13-2. 결함별 처분
+
+| 결함 | 처분 | 근거 · 글자 |
+|---|---|---|
+| **B1** (MED · push 막음) join 피커 값 번짐 | **받음 (가) · ⑤ 고친 글자** | 번진 값 = 패널 16/14/반경 18 · select 사이 10 · 반경 12 · 좌 14 · 높이 44 · 요일 12/20 · 접힌 줄 14/500 — 판 10b(`live-Yeona-Redesign.dc.html:2855-2860`) · 10a(`:2843-2848`)와 **같은 값**이다. 10a/10b 는 「생일 피커 컴포넌트」 판이고(캡션 「텍스트 입력이 SoT · 패널은 값 커밋만」) join 화면 판(`:1570~`)은 피커를 따로 그리지 않았다 ⇒ join 의 옛 값이 COMP-PENDING 추론값이었고 새 값이 판이다. (나)는 판 위반을 일부러 남기는 길 · 기각. ★**⑤ 고친 글자**: 「게스트 join — **요청 · 페이로드 · 수입 그래프의 음력 모듈 · 보드/로스터 DOM = 0** · 피커 계산 스타일 = 판 10a/10b · 음력 고르기 렌더 0」. qa-B 원자료가 이 글자를 이미 다 채웠다(`B/e2e-head.json` · `e2e-now.json` · 79↔79 · 본문 바이트 같음 · s3 바이트 같음 · `.birth-picker--self` 0). |
+| **D1** (LOW~MED) 양력 없는 날 → 깎여 접힘 | **고침 · Sonnet** | §10-3 ⑤ 「유효할 때만」 위반 · 자동 고침 금지(17c 원칙)를 양력도 따른다. 자리 = qa-A 가 짚은 `BirthPicker.js:416 · 337-344 · 431`. |
+| **D2** (MED · 미확인) 윤달 줄 live 상자 | **고침 · Sonnet** · 실 낭독기 = OPEN-1 (126)ⓐ | 늘 있는 시각 숨김 live 노드에 질문 글자를 넣는 꼴(레이아웃 0) · `leapWrap` 의 `aria-live` 는 뗀다(두 번 읽기 방지). 수락 = 접근성 트리 원자료(바꾸기 **전**에 live 노드가 트리에 있고 · 뒤에 글자가 들어감) — 실 낭독기 원자료는 이 회차에 못 낸다(못 본 것으로 적는다 · 거짓 PASS 0). |
+| **D3** (LOW) 화살표 키 없음 | **고침 · Sonnet** | `makeTrack`(`:50-75`) 한 곳 = 두 트랙 다 · ARIA radio 꼴: 로빙 tabindex(고른 칸 0 · 없으면 첫 칸 0 · 나머지 −1) · ←↑ / →↓ 이전/다음(감쌈) + 고름(= 누름과 같은 `onPick`) · Space/Enter 그대로. |
+| **D4** (LOW · 디자인) 설정 슬롯 바탕 = 트랙 판 | **디자인 · 트리거 C · 비블로킹** | 브리프 `_workspace/design/RC25-N/brief.md`(추천 = 슬롯 바탕 흰색 · 새 값 0). 고른 흰 칸은 보인다(캡처 `A/out-4-12/png/430-settings-reopen-lunar-unknown.png`) → 쓰기 막힘 0 → **이번 push 에 안 넣는다**(수락 뒤 `[web]` 한 커밋 · 0361 웨이브). OPEN-1 (126)ⓓ. |
+| **D5** (LOW · O1 이전부터) 노트 + 인라인 두 문장 | **고침 · Sonnet**(D1 과 같은 손) | 규칙(내가 정함 · design.md §10 「한 자리에 한 피드백」): **생일 칸에 인라인 오류가 서는 갈래(음력 둘 · 양력 없는 날 · 미래)는 아래 노트 0 · 인라인만**(음력 갈래 `app.js:7584-7588` 가 이미 그 꼴) · 아래 노트는 **빈칸(`onboarding.birthRequired`)만** · 생일 칸 입력 때 노트 숨김. 새 글자 0. |
+| **B2** (LOW) I6 은 피커 값을 못 봄 | **받음** + I6 머리 주석 「안 보는 것: 피커 패널 · select · 요일 · 접힌 줄 값」 한 줄(D 커밋에 같이) · OPEN-1 (126)ⓑ | 번짐 증거는 계산 스타일 원자료로만 인용한다(§10-3 ④ 의 「I6 차이 수 전후」는 좁은 자였다 — 내 지정). |
+| **B3** (LOW) contract unused 268→270 | **받음 · 일 0** · OPEN-1 (126)ⓒ | 두 키는 이미 바이트 잠금(`web/lunarCalendar.test.js:165-166` · `web/selfBirthField.test.js:366`) — 청소 회차가 지우면 운다. |
+| 관측 `assumed:'normal'` | **장 고침(코드 0)** — 03장 §2 마지막 줄 | 메타 `{cal,lunar,leap:null,solar}` 가 이미 그 사실을 든다 · 따로 칸을 두면 한 후보만 있는 날 25 에서 거짓이거나 표에서 늘 다시 낼 값을 두 번 든다. 이 회차에 내가 고쳤다(`.Lumi_doc/spec-v2/03-input-unknown-policy.md:40`) · 그 줄을 읽는 자 = `web/v2ReportWords.test.js:219`(`CH03.includes(…)` · `reportCalendarValue` 낱말만 · 이 줄과 무관) — 메인은 커밋 전에 그 시험 하나를 돌린다(README §8-b 10 ③). |
+
+### 13-3. §9-6 K1 — **안 올린다**
+
+본 것: `A/out-k1/png/390x844-k1-leapUnknown-hourUnknown-f02.png` · `-f04.png` 직접. 걸음 ② = 기둥 넷 중 하나(해 · 을해) + 빈 셋이 시주 빈 칸과 **같은 상태**(점선 · 같은 폭 · 같은 높이 · 일간 강조 0 · 줄 무너짐 0 · 트리거 C 조건 0) + 노트 둘(`.3` → `.1`) + 풀이 한 줄 「오늘 운은 이 기둥만으로는 어느 쪽인지 알 수 없어요.」 · 걸음 ③ 타로 셋 + 문장 셋 · 걸음 ④ 판단 두 줄 + 풀이 + 공유. **네 걸음 모두 말을 한다** — 비어 있는 것은 기둥 칸 셋뿐이고 그 셋은 이유를 바로 아래에서 말한다. 「비어 보인다」가 아니라 「모르는 만큼 비워 두고 왜 비었는지 말한다」 = 헌법 제3조 · Kenny 09-04 그대로. ⇒ K1 문안(§9-6)은 **쓰지 않는다** · 이 판정으로 닫는다.
+
+### 13-4. 지금 띄울 것 (동시 셋 · Opus 둘 상한 `README §11-e` 안)
+
+| 줄 | 무엇 | 에이전트 · 모델 | 파일(쓰기) | done | 뒤 qa |
+|---|---|---|---|---|---|
+| **F** | D1 · D2 · D3 · D5 + I6 주석 한 줄 | `frontend-engineer` · **Sonnet**(qa 가 자리 · 처방을 짚었고 규칙은 §13-2 가 정함 = 옮겨 넣기) | `web/ui/BirthPicker.js` · `web/app.js`(온보딩 노트 갈래만) · 그 시험 파일 · `web/v1InputFontSize.test.js`(주석 1 줄) · (`base.css` = 시각 숨김 클래스가 **없을 때만**) | 아래 위임 글 「done」 | **Q**(Opus) |
+| **N** | RC25-N 한 판(18a 390/360 · 18b 390) | `lumi-designer` · **Opus** | MCP `incoming/RC25-N-settings-birth.dc.html` 하나 · 캡처 `_workspace/design/RC25-N/` | 브리프 §3 회신 | director(트리거 D) |
+| **Q** | F 커밋 재검 | `qa-verifier` · **Opus** | `_workspace/0360/O1/qa/fix/` 만 | 아래 위임 글 | — |
+
+병렬: **F ∥ N** 지금(파일 겹침 0 · N 은 저장소에 브리프 밖 쓰기 0 · 로컬 node/Playwright 0). **Q** 는 F 커밋 뒤(그때 N 이 돌고 있어도 Opus 둘 = 상한 안). ⛔G 는 Q 가 끝나고 **혼자**(N 이 그때도 돌면 N 은 MCP 만 · 로컬 node · Playwright 0 — 표 읽기 ms 오염 0).
+
+### 13-5. G → P 조건
+
+1. Q = **VERIFIED**(또는 CONDITIONAL 이되 남은 결함이 전부 LOW 이고 push 를 안 막는다고 qa 가 첫 줄에 적음) · 작업 트리 0(감독 쓰기 커밋 포함).
+2. G = `§3` G 행 그대로(두 판 직렬 · flow-qa · 시작 = 끝 HEAD · exit 셋 0).
+3. P = K-021 체크 ①~⑥ — ② 는 O1 첫 판 A · B(CONDITIONAL) + **Q VERIFIED** 로 찬다(KENNY.md 칸에 적었다) · ⑤ 는 qa-A ③(225+40+135 쌍) 그대로. K-021 문안은 이 회차에 한 구절 고쳤다(「화면과 결과는 바뀌지 않고」 → 결과만 · 설정 칸과 달력 패널 모양이 바뀐다는 괄호) — 피커 번짐을 받았으니 「화면이 안 바뀐다」는 거짓이 됐다.
+4. RC25-N(D4)은 P 의 조건이 **아니다**. 도착이 P 보다 먼저여도 이번 push 에 넣지 않는다(push 1 회 · 커밋 사슬이 G 뒤에 늘지 않게).
+5. 하나라도 빨강이면 P 0 · director 재호출(빨간 판을 다시 돌려 초록을 고르지 않는다).
+
+### 13-6. 위임 글 (그대로 붙여 쓴다)
+
+**F — frontend-engineer · Sonnet**
+```
+0360 §13 F — O1 고침 넷(D1·D2·D3·D5) + I6 주석. 판정 = .Lumi_doc/supervisor/0360-order-first-screen-lunar-birthday-and-the-couple-door-table.md §13-2 · qa 원문 = _workspace/0360/O1/qa/A/verdict-O1-A.txt 「결함」 절.
+머리: 정션은 cmd /c rmdir 로만(PowerShell Remove-Item 금지 · 지우기 전 fsutil reparsepoint query). 프로세스 종료 = RULES 18. 가드 경로 읽기 = Read/Grep 만. push·deploy·서버 쓰기 0. 전수 npm test · qa-gate · flow-qa 0(G 몫) · 다른 Playwright 0.
+★울릴 것 먼저: 아래 넷의 시험을 HEAD 17f4542 코드에서 먼저 빨강으로 보고(원자료 _workspace/0360/O1/fix/red-*.txt) 그 뒤 고친다.
+D1 web/ui/BirthPicker.js — 양력 갈래 자동 고침 0. sync() :416 의 clampDay 를 음력 갈래(:410-414)와 같은 꼴로: 그 달에 없는 날이면 state.d = null(칸 글자는 안 고침). refreshValidity() 양력 갈래(:337-344)는 칸 글자 8 자리가 실재하지 않는 날이면 fieldError(input, labels.invalid) · 'error'. 깎기(clampDay)는 onSelectChange(:394)에만 남긴다. :431 은 그대로(이제 'error' 라 안 접힌다). 시험: 1995.02.30 · 1997.04.31 · 2023.02.29 → 펼친 채 · 인라인 1 · 날 강조 0 / 2000.02.29 · 1997.07.15 → 접힘(회귀). 공용 컴포넌트다 — join · 호스트 · 상대 칸도 같이 바뀌는 것이 맞다(양력 없는 날 = 오류 · 새 글자 0 · 기존 birth.invalid).
+D2 같은 파일 :175-177 · :319-321 — leapWrap 의 aria-live 를 떼고, 피커가 만들어질 때부터 늘 DOM 에 있는 시각 숨김 live 노드(aria-live=polite · display 를 끄지 않는 시각 숨김 · 레이아웃 0) 하나를 두고, 윤달 줄이 나타나는 순간 그 노드에 질문 글자(calLabels.leapQuestion)를 넣고 사라질 때 비운다. base.css 에 이미 있는 시각 숨김 클래스를 Grep 으로 찾아 쓰고, 없을 때만 새 규칙(새 토큰 0). 시험: 윤달 있는 달로 바꾸기 전에 live 노드가 있고 비었음 → 뒤에 질문 글자 1 회 · leapWrap 에 aria-live 0.
+D3 같은 파일 makeTrack(:50-75) — ARIA radio 꼴: 로빙 tabindex(aria-checked=true 칸 0 · 없으면 첫 칸 0 · 나머지 -1 · set() 때 갱신) · ArrowRight/ArrowDown = 다음 · ArrowLeft/ArrowUp = 이전(끝에서 감쌈) · 이동한 칸에 focus + onPick(그 값)(= 누름과 같은 길) · Space/Enter 는 지금 그대로. 시험: 양력 칸 초점 → → = 음력 고름 + 초점 / 윤달 셋 안 고름 → Tab 은 첫 칸 하나에만 선다.
+D5 web/app.js 온보딩(:7542-7589) — 규칙(감독): 생일 칸에 인라인 오류가 서는 갈래(음력 lunarInvalid · lunarOutOfRange · 양력 없는 날 · 미래)는 아래 노트 0 · 인라인만(음력 갈래 :7584-7588 꼴 그대로: note.hidden=true · validateBirth · focusBirth). 아래 노트는 빈칸(onboarding.birthRequired)만. 생일 칸에 input 이 오면 note.hidden=true. 설정 4e 저장 길(app.js 7160~7180 근처)에 같은 두 문장 판이 있는지 Grep/읽기로 확인만 하고, 있으면 같은 처방 · 없으면 「없음」 한 줄. 새 글자 0.
+I6 web/v1InputFontSize.test.js 머리 주석에 한 줄: 「안 보는 것: 피커 패널 · select · 요일 줄 · 접힌 줄의 계산 값(입력 상자 높이 8 개만 잰다 · 0360 §13 B2)」. 단언 0 변경.
+⛔새 i18n 키 0 · 새 디자인 토큰 0 · engine/ api/ sql/ 0 · lumi:* 키 0 · 설정 슬롯 바탕(D4) 손 0(디자인 대기).
+done: red-*.txt 넷(빨강 이름 · fail 수) → 같은 시험 초록(exit 0 원자료 _workspace/0360/O1/fix/green-*.txt) · 바꾼 파일의 기존 시험 단독 전부 exit 0 · git diff --stat 이 위 파일만. 커밋 안 함 — 메인이 파일 이름으로 add · 꼬리표 [web] · 제목 「[web] 0360 §13 O1 고침: 양력 없는 날 · 윤달 읽어 주기 · 고르기 화살표 · 노트 한 문장」.
+보고(짧게): 파일:줄 · red/green 경로 · 시각 숨김 클래스 이름(있던 것/새것) · D5 설정 확인 결과 · 못 본 것.
+```
+
+**N — lumi-designer · Opus**
+```
+0360 §13 N — RC25-N. 절차 = lumi-design-studio(get_claude_design_prompt + hifi-design 먼저). 브리프 = _workspace/design/RC25-N/brief.md 그대로(§0 먼저 확인 · 18a/18b id 0 회 확인 · 새 값 0 · 새 글자 0 · 정본 재작성 0 · 쓰는 곳 incoming/RC25-N-settings-birth.dc.html). 로컬 node · Playwright 0(같은 시각 G 가 표 읽기 ms 를 잴 수 있다) — 캡처는 render_preview. 회신 = 브리프 §3. 도착 뒤 메인이 director 재호출(트리거 D).
+```
+
+**Q — qa-verifier · Opus** (F 커밋 뒤)
+```
+0360 §13 Q — F 커밋 <해시> 재검. 정본 = 0360 §13-2(D1·D2·D3·D5·⑤ 고친 글자) · 앞 판 = _workspace/0360/O1/qa/A/verdict-O1-A.txt · B/verdict-O1-B.txt. 쓰기 = _workspace/0360/O1/qa/fix/ 만 · 판정 파일 verdict-<해시>.txt(첫 줄 = 판정 · 모델 · 해시 · 날짜 · push: 막음/안 막음 · 마지막 칸 = 원자료 경로 하나).
+머리: 정션은 cmd /c rmdir 로만 · 가드 경로 읽기 = Read/Grep 만 · 셸 인자로 가드 경로 넘기기 0 · push·deploy·서버 쓰기 0 · 전수 npm test · qa-gate · flow-qa 0(G 몫) · 서버 listen(0) · 앞 판 하네스(A/qa-*.mjs · B/e2e-part*.txt)는 네 것처럼 다시 써도 된다(구현자 스크립트 · 수치 인용 0).
+관점(조건 = 시계 2026-08-05T09:00+09:00 · Asia/Seoul · ko-KR · anonId 고정 · 앞 판과 같음):
+D1 — 온보딩 양력 1995.02.30 · 1997.04.31 · 2023.02.29 = 펼친 채 · 인라인 1 · 노트 0 · 날 강조 0 / 2000.02.29 · 1997.07.15 = 접힘. 같은 입력을 join(?room=) · 호스트 폼 · 설정에서 한 번씩(공용 컴포넌트). ⑪ 전환 판(1995.02.30 양력→음력→양력) 다시: 양력으로 돌아오면 칸 오류 1.
+D2 — 접근성 트리 원자료(CDP Accessibility.getFullAXTree 또는 page.accessibility.snapshot): 윤달 있는 달로 바꾸기 전에 live 노드가 트리에 있고 비었음 · 뒤에 질문 글자 · leapWrap aria-live 0. 실 낭독기는 못 봄으로 적는다(OPEN-1 (126)ⓐ).
+D3 — 키보드: 두 트랙 각각 Tab 정지 1 · 화살표 4 방향 · 감쌈 · 화살표가 고름(aria-checked · 칸 다시 검사) · Space/Enter. ⑥ Tab 차례 다시 세고 앞 판(41 걸음)과의 차이를 수로.
+D5 — 한 화면 한 문장: 양력 없는 날 · 미래 · 음력 오류 둘 · 빈칸 각각 「시작하기」 눌러 보이는 오류 문장 수 = 1 · 앞 판 재현 순서(양력 1995.02.30 시작하기 → 음력 1995.08.31) = 1.
+회귀 — ① 「시작하기」 아래 끝 651.1 · ② 776.1 · ⑩ 오류+윤달 798.1(360) 이 그대로(±0.5 · 시각 숨김 노드가 레이아웃 0 인지) · ⑤ 고친 글자(0360 §13-2 B1): join 요청 다중집합 · 본문 바이트 · 보드/로스터 DOM · 음력 모듈 GET 0 · 피커 계산 값 = 판 10a/10b(패널 16/14/18 · select 44/12/10/좌 14 · 요일 12/20 · 접힌 줄 14/500) · ③ 단골 바이트는 씨앗 1 × 라우트 15 로 줄여 bc880f3 기준 대조.
+done: 관점마다 원자료 파일 · 판정 첫 줄. 반환(짧게): 판정 · 결함(있으면 자리) · 못 본 것.
+```
+
+### 13-7. 디자인 · Kenny · 못 본 것 · 지표
+
+- 디자인: **RC25-N** — `_workspace/design/RC25-N/brief.md` · lumi-designer 호출 요청(F 와 병렬) · 등재 = 코드 트랙 `design-requests.md` RC25-N 행(메인).
+- Kenny: **새 물음 0.** K1(§9-6) = 안 올림으로 닫음. K-021 = 문안 한 구절 고침(§13-5 3) · 조건부 그대로.
+- 못 본 것: join 판 `:1570~` 를 피커가 없는 판으로 읽었다(그 화면에 펼친 패널 판이 따로 있는지 v2 정본 · incoming 은 안 셌다) · 실 낭독기 0 · 설정 슬롯 다크 · B3 의 두 키 이름은 qa-B 의 산수 추정 그대로(contract 전체 목록 안 봄 · 잠금 시험이 있어 판정에 무관) · 03장 줄을 읽는 다른 자는 `web/v2ReportWords.test.js` 하나만 Grep 으로 셌다(`.md` 를 읽는 도구 전수 아님) · F 가 D5 를 고치면 QA-012(노트를 보이는 자리로 끌어옴) 가 받던 갈래가 빈칸 하나로 준다 — 인라인 오류는 칸 바로 아래라 화면 밖 문제가 없다고 봤다(360×640 은 안 쟀다).
+- 지표: 트리거 A 1 · Kenny 0 · 결함 9 중 고침 4 · 받음 3(B1 은 글자 고침) · 디자인 1 · 장 고침 1 · **감독 자기 결함 2**(§10-3 ④ join 누락 · RC25-M 브리프 §0 설정 바탕) · 새 글자 0 · 예상 9 중 맞음 7 · 반쯤 1 · 틀림 1 · 디자인 발주 1(RC25-N).
