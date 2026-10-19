@@ -363,3 +363,98 @@ done: red → green · 바꾼 파일의 기존 시험 단독 exit 0 · git diff 
 ### 9-10. 지표
 
 트리거 A 1 · **뒤집힘 1(K-022 Q1 · Kenny)** · Kenny 새 물음 0 · 결정 옮김 1(K-022) · 새 등재 K-023(비블로킹) · OPEN-1 (128) 새 · (125)ⓐ 글자 정정 · **감독 자기 결함 1**(OPEN-1 :1028 「던진다」 — 화면이 넘기는 인자를 안 봤다) · 새 글자 0 · 디자인 발주 0(브리프 = P1 수락 뒤) · 예상 X 5 중 맞음 1 · 틀림 3 · 판정 불가 1.
+
+## 10. 덧판정 — P1 도착 · **장 절 수락(고침 다섯) · 갈림 일곱 = A · 시를 서버로 보내는 것은 K-023 안의 따로 한 줄 · 브리프 RC26-P 발주**
+
+> 트리거 A+C(§9-6 P1 「끝나면 director 재호출」). 발신 2026-10-19T20:21+0900(director 셸 `date` · HEAD `1da1e0b` · status = `web/settingsEditorSlot.test.js` 수정 1 = S 진행 중). 직접 읽음: `_workspace/0362/P1/section.md` 전문(31,773 B · 원본 `C:\tmp\lumi-0362-P1\`) · ko legal 팩 (7) 문장(node 로 뽑음) · KENNY K-002 · K-011 · K-023 행 · 09장 :46 · :52 · :153 · i18n ko `v2steps.*` · `party.*` 일부 · 이전 브리프 RC25-N · 컴프 아트보드 id 분포(v2 · incoming · `19[a-h]` 0 회). ⛔P1 원자료(`scripts/*-out.txt`)는 안 열었다 — 수는 section.md 의 것.
+
+### 10-0. 예상(section.md 를 열기 전에 적은 것) ↔ 실제
+
+| # | 예상 | 실제 | 판 |
+|---|---|---|---|
+| Z1 | G3 = 방의 날 칸이 맞다(자정에서 공유층이 갈린다) | `rooms.day` 추천 · 자정 넘으면 `relation.current` 10,000/12,000 다름 | 맞음 |
+| Z2 | ★G2 `members.hour` 는 그대로 받으면 안 된다 — P5(2026-07-05)가 「생시 = 로컬 전용 · 서버 미전송」으로 정했다 → PII 흐름의 새 길 = K4 | section.md G2 는 「legal 을 연다」까지 적고 **Kenny 행 0** · P5 결정 · legal (7) 「서버로 보내지 않습니다」를 인용 안 함 | 반쯤 맞음 — (7)은 「내가 넣은 **상대** 시」라 방(자기 시를 자기가 보냄)에선 글자로 거짓이 되진 않는다. 그러나 **자기 시가 서버로 가는 길은 처음**이다 → 아래 10-2 G2 |
+| Z3 | `members.cal` 은 필요(03장 :24) | 최소 델타 1 = cal · 근거 = v1 호스트 · 게스트 모두 평달 양력 하나 | 맞음 |
+| Z4 | 「새 슬롯 0」이 자정 라벨(G4)과 부딪힌다 | 부딪히지 않는다 — 방 글자는 **슬롯이 아니라 화면 소유 글자**(09장 §2-e 널 걸음 문장과 같은 「팩 예산 밖」) | 틀림 — 내 모형이 「새 글자 = 새 슬롯」으로 뭉쳤다 |
+
+★내 §9-2 ⓓ 「지금처럼 생일 · 시 · 표시 이름」 = **내 글자 오류**(서버는 시를 안 나른다 · `schema.sql:35-45` · `room.php:117-118`). 같은 꼴 둘째(§9 X3 에 이어 — 「서버가 무엇을 나르나」를 코드로 안 보고 기억으로 적었다). Y1(칼럼 0~1) · Y2(갈림 ≤ 3) 틀림 — 둘 다 이 오류에서 나왔다.
+
+### 10-1. P1 = **수락**(고침 다섯 · 장 반영 글 = section.md §1 · §2-a · §2-c 에 아래를 덧댄 것)
+
+1. §1 머리 「공유층 = 두 생일(+ 시 · 음력 메타)」 → 「(+ **방에 보낸** 시 · 음력 메타)」 — 시는 K-023 ② 가 빠질 수 있다(10-2 G2).
+2. §1-b 「새 i18n 키 **후보**」 → **확정 16 키**(브리프 RC26-P §2 표 = 정본 · 글자는 이 판정). §1-a ①~④ 의 「꼴」 문장은 그 키로 갈음.
+3. §1-a ② 개인층 칸에 한 줄: **방 화면에 `v2steps.storageNote`(「이 기기에만 저장돼요」) 0 · 그 자리 = `party.ttlNotice`**(방에서는 생일이 서버를 6 시간 지난다 — 거짓 고지 금지 · 제3조).
+4. §2-a 끝에 G4 규칙: 방의 날 ≠ 기기 오늘이면 「나의 오늘」 · 「{name}의 오늘」 라벨 0 → `v2room.dayFrameMe` · `dayFrameThem` + `v2room.dayChip`.
+5. §3-c 「`cal` 이 표가 안 읽는 메타면 던진다 → 막다른 길 대신 화면」 → 글자 = `v2room.cantOpen` + `common.goHome`.
+
+장 반영 자리: **09장 새 절 `§2-f 두 사람 방`**(§1 전체 + §2-a · §2-b 결론 두 줄 + 울릴 시험 R1~R6 표) · **10장 §3 표에 두 줄**(section.md §2-c 표 그대로) · **10장 §5 「다른 기기」 행 한 줄**(§2-c 끝 글). 15장 = 무변경(G6 A · 등재만). 03장 = 무변경(:40 v1 예외 그대로 · 방은 v2 라 :24 를 따른다 — §2-f 안에 한 줄로 이미 있다).
+
+### 10-2. 갈림 일곱 처분
+
+| # | 처분 | 한 줄 |
+|---|---|---|
+| G1 | **A** | 공유층 = `relation` 거울 같음(1000/1000) · 걸음 글자는 보는 사람 투영 · `flowStep` 은 시험이 「같다」로 잠그지 않는다(R1) |
+| G2 | **A · 단, K-023 안 따로 한 줄(K4 · PII)** | 같은 두 사람이 직접 궁합과 방에서 다른 관계를 보면 안 된다(아는 시를 버리면 03장 §4 의 「모르는 척」) — 그래서 A. ★그러나 **자기 시가 서버로 가는 첫 길**이다(P5 「생시 로컬 전용」 · 서버 6 시간 보관) → 내가 정하지 않는다. 짓기는 A 로(되돌리기 = 클라 상수 하나 `ROOM_SENDS_HOUR` + 19b 시 칸 숨김 · 서버 칸은 NULL 로 무해) · K-023 선택지에 「② 시는 빼고 내보낸다」. ②가 골라지면 그때 시 없는 방의 정밀 줄 글자를 내가 쓴다(지금 쓰지 않는다 — 안 쓸 글자) |
+| G3 | **A** `rooms.day` | 각 기기 오늘 = 자정에서 83 % 갈림 · `created_at`+시간대 = PHP/DB/클라 세 곳(`room.php:194` 사고 꼴). 검증 = 실재 날짜 ∧ DB 기준 ±1 일 |
+| G4 | **A** | 글자 셋 확정(브리프 §2 `dayChip` · `dayFrameMe` · `dayFrameThem`) · B(TTL 자정 자르기)는 legal 「6시간」을 연다 |
+| G5 | **A** | `kind='pair'` + `day` NOT NULL = v2 방. 옛 클라 · 옛 서버 호환이 이유(Vercel 캐시 사고) |
+| G6 | **A** | 등재만 · K-023 문안에 「배포 직후 6 시간 안의 두 사람 방은 먼저 새로고침한 기기만 새 계산」 한 줄 |
+| G7 | **A** | dedup 키 그대로 · 맞으면 `hour` · `cal` UPDATE(락 안 한 줄) |
+
+legal 초안(section.md §5) = **채택**(:10 (4) · (7) 덧붙임 · :18 (2) · :22 첫 문장 · vi 0) · 단 :10 (4) · :22 의 「태어난 시」 구절은 K-023 ② 면 빠진다(두 판을 K-023 문안에 둘 다 적는다). :22 「공유 링크 … 7일」 무접촉(§9-4 D-f). section.md §7 의 ko legal :14(v2 궁합 카드가 기기에 남는데 문장 없음) = 같은 legal 창에 한 줄 더할 후보 → K-023 에 같이(새 결정 아님 · 사실 고지).
+
+### 10-3. K-023 = **문안 채움**(KENNY.md 행 갱신 · 여전히 비블로킹 · 묻는 때 = Q4 걷기 끝 한 창)
+
+선택지 셋(문안 전문 = KENNY K-023 행): ① 내보낸다(시 포함 · 추천) ② 내보낸다 · 태어난 시는 서버로 안 보낸다 ③ 지금은 안. 옛 뼈대의 「화면만 · 서버 나중」은 뺐다 — 문은 방 없이 안 연다(K-022 Q1 ③)라 그 안은 사실상 ③ 이다. 서버 델타 = 칸 셋(`members.hour` · `members.cal` · `rooms.day` · 추가만 · 기존 행 NULL) · ②면 hour 칸은 비어 있는 채.
+
+### 10-4. 순서 · 병렬 · 모델(README §11-e · 0362 사슬 S → qa-F3S → M1 → qa-M1 → L4 → qa-L4 → G → E 와 겹침)
+
+| 행 | 무엇 | 에이전트 · 구현 모델 | qa | 같이 도는 것 | 쓰는 파일 | 언제 |
+|---|---|---|---|---|---|---|
+| DZ | RC26-P 시안 | `lumi-designer` · **Opus** | 감독(트리거 D) | **지금** — 단 Opus 동시 둘 안에서(지금 qa-F3S 가 돌면 그 뒤 · S 가 저장소에 쓰는 동안 셋째 자리는 못 쓴다 · §11-e) · ⛔G 창 동안 멈춤 | 디자인 MCP `incoming/RC26-P-pair-room.dc.html` · `_workspace/design/RC26-P/` | 지금 ~ G 앞 |
+| SP | 장 반영(10-1 자리 셋) | 메인 · **Sonnet** | — | 혼자 · ★붙인 직후 그 장을 읽는 자 단독(`qa ds bundle` · 09장 표 자 · `count-locks`) — §8-b 10 | `.Lumi_doc/spec-v2/09*` · `10*` | **E(0363) 뒤 · G 창 밖** |
+| DD | 문 D-a~h(플래그 `v2CoupleDoor` 꺼짐) + **상대 주입**(`renderV2CoupleSteps` 가 상대를 폼 말고도 받는다 — D-a `?p=` 와 방이 같은 손질 · 한 행으로 묶음) | `frontend-engineer` · **Opus** | qa-DD **Opus** | DB ∥ | `web/app.js`(라우팅 · 홈 카드) · `web/screens/v2-couple-steps.js` · `web/flags.js` · `locale/*/config.json` · 시험 | E 뒤 |
+| DB | 서버 델타(칸 셋 · create/join/get · 앞뒤 호환 · dedup UPDATE) | `backend-engineer` · **Opus** | qa-DB **Opus**(+ security-auditor 관점: 입력 모양 검증 · IDOR 0) | DD ∥(파일 0 겹침) | `api/room.php` · `sql/schema.sql` · `sql/migrate.sql` · 시험 | E 뒤 · ⛔배포 0(K-023) |
+| DR | 방 클라이언트(19a~19h · R1~R6 · `roomClient` 몸 키 · join 문서 v2) | `frontend-engineer` · **Opus** | qa-DR **Opus** | 혼자 | `web/roomClient.js` · `web/join.js` · 새 `web/screens/v2-room*.js` · i18n 16 키 · 시험 | **DD · DB · L4 착지 + RC26-P 수락 뒤** — 위임 글은 트리거 D 판정에서 쓴다 |
+| G2′ | 문 웨이브 G 두 판 | 메인 · Sonnet | — | 혼자 | — | DR 뒤 → 걷기(K-022 Q4 · 대본 = 나) → K-023 |
+
+**DD — frontend-engineer · Opus**
+```
+0362 §10-4 DD — v2 궁합 문(D-a~h · 0362 §9-4 표) · 플래그 v2CoupleDoor(KR true · VN false · 폴백 false) — ★이 커밋에서 KR 도 false 로 둔다(켜는 것은 문 웨이브 끝 push 한 번 · K-022 Q1 ③). 머리 표준 줄 = 0362 §3-b 첫 줄.
+할 일: D-a 라우팅(#/couple → #/v2/couple 갈음 이동 · history replace · ?face=friend|lover · ?p=<id>) · D-b 홈 카드(bond→friend · date→lover) · D-c v1 링크 둘 · D-e(v1 코드 지우지 않음) · D-h 상대 칸 음력 피커(나와 같은 컴포넌트 · 윤달 몰라요) · ★상대 주입: renderV2CoupleSteps 가 상대를 폼 말고 인자로도 받는다(?p= 와 다음 행 DR 의 방이 같은 길을 쓴다 · _workspace/0362/P1/section.md §7 넷째 줄). D-d(soloStart → v2 방)는 DR 몫 — 이 행은 손대지 않는다. D-f · D-g = 코드 0.
+울릴 것 먼저: 플래그 켠 사본에서 #/couple(쿼리 없음 · ?s=bond · ?s=date · ?p=) 넷이 v2 로 가고 뒤로 가기 막다른 길 0 / 꺼진 판 = HEAD 와 화면 끝단 바이트 같음(v1 그대로) / ?p= 로 들어온 상대가 폼 입력과 같은 judgePair 입력(트레이스 바이트) / 보관함 리포트 재열람이 플래그 켜짐 · 꺼짐에서 같은 pair_key(0362 §9-4 D-g 관점 · 진입 폼 경로로 산 리포트 1 건).
+⛔새 i18n 글자 0(필요하면 멈추고 이름 · 파일:줄로 보고) · 시드 · 캐시 키 · lumi:* 무변경 · api/ sql/ 0 · 플래그 켜는 커밋 0.
+done: red → green · 바꾼 파일 기존 시험 단독 exit 0 · 커밋 안 함 — 「[web] 0362 DD v2 궁합 문(플래그 꺼짐) · 상대 주입 · 상대 음력」.
+```
+
+**DB — backend-engineer · Opus**
+```
+0362 §10-4 DB — 두 사람 방 서버 델타. 근거 = _workspace/0362/P1/section.md §3-a · §3-c · 갈림 G3 · G5 · G7(전부 A · 0362 §10-2). 머리 표준 줄 = 0362 §3-b 첫 줄 · ⛔배포 · 서버 접속 · migrate 실행 0(K-023).
+할 일: migrate.sql 에 ADD COLUMN IF NOT EXISTS 셋(members.hour TINYINT NULL · members.cal VARCHAR(24) NULL · rooms.day CHAR(10) NULL) · schema.sql CREATE 에도 같은 셋 · room.php create 가 hour · cal · day 를 받고 join 이 hour · cal · get 이 셋을 돌려준다 · 검증은 모양만(hour 0..23 정수 아니면 NULL · cal 은 NULL 또는 'lunar:YYYY-MM-DD:leap|normal|unknown' 아니면 400 · day 실재 날짜 ∧ DB 기준 ±1 일 아니면 400) · 재합류 dedup 키(room · birth · nickname) 그대로 · 맞으면 hour · cal UPDATE(FOR UPDATE 락 안) · ★앞뒤 호환: 새 칸 SELECT/INSERT 는 opened_at 꼴(PDO 예외 → 옛 칸으로 다시) — 마이그레이션 안 간 서버에서 create · join · get 이 500 으로 죽지 않는다(2026-07-08 rooms.kind 사고).
+울릴 것 먼저(로컬 XAMPP 또는 Docker MariaDB · 메모리 「로컬 PHP 백엔드」): 칸 없는 DB 에서 새 클라 몸 → 200(옛 꼴 응답) / 칸 있는 DB → 셋 왕복 / 잘못된 cal → 400 / kind='pair' 상한 2 · 409 · 410 · 멱등 재합류 COUNT 2 불변(HEAD 와 같음) / 재합류에서 hour 고침 → UPDATE / party 방 응답 바이트 = HEAD(새 키 null 이 붙는 것 말고 0 — 붙는 키를 목록으로 적어라).
+⛔web/ 0 · 카드 · 면 · picks 칸 0 · memberId 를 시드로 내는 길 0.
+done: red → green · php -l · 커밋 안 함 — 「[api] 0362 DB 두 사람 방 서버 델타 — hour · cal · day 칸(추가만) · 앞뒤 호환」.
+```
+
+### 10-5. Kenny
+
+- **지금 묻는 것 0.** K-023 = 문안 채움(비블로킹 · Q4 걷기 끝 한 창 · 블로킹 대상 = 문+방 push · Cafe24 배포 · migrate). G2 의 「시를 서버로」는 그 창 안 선택지 ② 로 따로 보인다.
+
+### 10-6. 예상 · 틀렸다는 신호
+
+| # | 예상 | 틀렸다는 신호 |
+|---|---|---|
+| Z5 | RC26-P 첫 회신 수락 1 회(반려 0~1) 60 % | 기준 1(반쪽이 결과로 읽힘) 반려 → 「나의 오늘」 한 틀이 초대보다 약하다 = 내 §1 표의 순서가 판에 안 섰다 |
+| Z6 | DB 앞뒤 호환에서 빨강 ≥ 1(옛 칸 서버 500) 50 % | 0 → room.php 가 이미 칸 없는 서버를 견딘다(`opened_at` 꼴이 create 에도 있었다) |
+| Z7 | DD 에서 「새 글자 필요」 멈춤 0 80 % | 멈춤 → D-h 상대 음력 칸에 「이 사람」 주어 글자가 피커 키에 없다 |
+
+### 10-7. 못 본 것
+
+- P1 원자료(`mirror-out.txt` · `midnight-out.txt`) · 실렌더 0 · v1 6c/6d 캡처 0(브리프 근거 = 문서뿐).
+- vi 언어 게스트가 KR 호스트의 v2 방에 들어오는 경우(section.md §7) — 처분 안 함 · DR 위임 글에서 정한다(트리거 D 판정).
+- 같은 기기 「나」 두 사람(온보딩한 사람이 게스트로 들어옴)의 도장 충돌 · 호스트가 하루 방 둘 — DR 관점으로 넘김.
+- legal :10 (4) 의 「음력 생일(윤달 여부 포함)」이 「생년월일」과 다른 수집 항목인지 법 쪽 판단 — LEGAL-REVIEW(B7) 몫 · 나는 사실 고지로만 봤다.
+
+### 10-8. 지표
+
+트리거 A+C 1 · 수락 1(고침 5) · 뒤집힘 0 · **감독 자기 결함 1**(§9-2 ⓓ 「지금처럼 시」 — 기억으로 적은 서버 칸) · 새 글자 16(브리프 §2) · 디자인 발주 1(RC26-P) · Kenny 새 물음 0 · K-023 문안 채움 1 · 예상 Z 4 중 맞음 2 · 반쯤 1 · 틀림 1.
