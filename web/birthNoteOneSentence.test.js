@@ -176,6 +176,8 @@ function walk() {
           if (s.n === 2) {
             await run('mixed A199502 B19950230', ['199502', '19950230']);
             await run('mixed A19950230 Bempty', ['19950230', '']);
+            // 0362 §15 F3T2 G-b — 8 자리인데 칸 판정이 error/none 인 입력(일 00)은 needBoth 를 지나 cta D1 갈래로 온다.
+            await run('mixed A19950230 B19950001', ['19950230', '19950001']);
           }
           // 친목 모드 전환
           if (s.mode) {
@@ -183,6 +185,8 @@ function walk() {
             await page.locator(`[data-mode="${s.mode}"]`).first().click();
             await page.waitForTimeout(300);
             r.cases['after switch'] = await visState(page);
+            // 0362 §15 F3T2 G-a — 글자 수만 세지 않는다: 노트 상자 자체가 hidden 이어야 한다(빈 상자가 서 있으면 안 된다).
+            r.cases['after switch'].noteBoxShown = await page.evaluate(() => [...document.querySelectorAll('.form-note, [data-role="note"]')].filter((e) => e.hidden === false).length);
           }
         } catch (e) { r.fail = String(e.message).split('\n')[0]; }
         out.sites[name] = r;
@@ -263,6 +267,9 @@ test('S4 ★두 칸 섞임(D1) — 인라인 1 + 노트 1 (칸 단위)', { skip:
       if (!c || c.errs !== 1 || c.notes !== 1) bad.push(`${name} ${k} ${JSON.stringify(c)}`);
     }
   }
+  // G-b — renderCouple cta 갈래(D1): 인라인 1 + 노트 1
+  const cc = r.sites.couple.cases['mixed A19950230 B19950001'];
+  if (!cc || cc.errs !== 1 || cc.notes !== 1) bad.push(`couple cta mixed A19950230 B19950001 ${JSON.stringify(cc)}`);
   assert.deepEqual(bad, []);
 });
 
@@ -274,6 +281,7 @@ test('S5 ★친목 모드 전환(O1) — 전환 뒤 노트 0 (나와 친구 ↔ 
     const after = r.sites[name].cases['after switch'];
     if (!before || before.notes !== 1) bad.push(`${name} 전환 전 노트가 안 섰다(전제 실패) ${JSON.stringify(before)}`);
     if (!after || after.notes !== 0) bad.push(`${name} 전환 뒤 ${JSON.stringify(after)}`);
+    if (!after || after.noteBoxShown !== 0) bad.push(`${name} 전환 뒤 note.hidden !== true (보이는 노트 상자 ${after && after.noteBoxShown})`);
   }
   assert.deepEqual(bad, []);
 });
