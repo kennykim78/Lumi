@@ -161,7 +161,8 @@ function screenInPage() {
       inputs: row.querySelectorAll('input, textarea').length,
       options: sel ? [...sel.options].map((o) => [o.value, o.textContent]) : [],
     } : null,
-    formInputs: [...root.querySelectorAll('.v2-skeleton__target input, .v2-skeleton__target select')].map((e) => `${e.tagName}:${e.type}:${e.id}`),
+    /* ★생일 칸 피커(0362 §9-4 D-h · 0364 §3 DD 덧 ②)의 연·월 고르기 = 같은 생일 칸의 컨트롤러 — PICKER: 접두로 갈라 센다(H6). */
+    formInputs: [...root.querySelectorAll('.v2-skeleton__target input, .v2-skeleton__target select')].map((e) => `${e.closest('.birth-picker') ? 'PICKER:' : ''}${e.tagName}:${e.type}:${e.id}`),
     trace: globalThis.__d5 || [],
   };
 }
@@ -476,8 +477,12 @@ test('H6 ★★분 칸 0 — 시 줄 고르기 1 · 입력 0 · 선택지 = 자�
   assert.equal(row.inputs, 0, '★시 줄에 입력 칸(분)');
   const fmt = KO.v2steps.hourValue;
   assert.deepEqual(row.options, [['', KO.v2steps.hourPlaceholder], ...[...Array(24).keys()].map((h) => [String(h), fmt.replace('{h}', String(h))])], '선택지 25');
-  assert.deepEqual(runs[0].none.before.formInputs, ['INPUT:text:v2c-target', 'INPUT:text:v2c-target-name', 'SELECT:select-one:v2c-target-hour'],
+  const fields = runs[0].none.before.formInputs;
+  assert.deepEqual(fields.filter((f) => !f.startsWith('PICKER:')), ['INPUT:text:v2c-target', 'INPUT:text:v2c-target-name', 'SELECT:select-one:v2c-target-hour'],
     '★폼 입력 칸 = 생일 · 이름 · 시 셋(분 0 · 성별 0 — K-011)');
+  /* 피커 몫 = 연·월 select 정확히 2(같은 생일 칸의 컨트롤러 · 새 데이터 칸 0 · 0362 §9-4 D-h · 0364 §3 DD 덧 ②). */
+  assert.deepEqual(fields.filter((f) => f.startsWith('PICKER:')), ['PICKER:SELECT:select-one:', 'PICKER:SELECT:select-one:'],
+    '★생일 칸 피커가 연·월 고르기 둘이 아니다');
 });
 
 test('H7 ★★컴프 13e ⓞⓐⓑ 꼴 = 코드 빈 · 고름 · 몰라요 — 글자 · 크기 · 색 · 칸 옷 · 한 줄 배치', { skip: SKIP }, async (t) => {

@@ -35,13 +35,17 @@ import { judgePair } from '../../engine/judge.js';
 import { deckOrder, pairDeckId } from '../../engine/tarot2/spread.js';
 import { setPicksOnce, setScene, readAction } from '../actionStore.js';
 import { stampOf } from '../selfStamp.js';
-import { digitsToISO } from '../ui/birthField.js';
+import { digitsToISO, isoToDisplay } from '../ui/birthField.js';
+/* ★상대 생일 칸의 달력 고르기(판정 0364 덧 ② · 0362 §9-4 D-h) — 「나」와 같은 피커 · 달력 옵션은 라우트가 준다(표 있는 나라만). */
+import { BirthPicker } from '../ui/BirthPicker.js';
+/* ★음력 상대 → 판단 입력 하나(「나」와 같은 손 · 0360 §9 Q-4) — 윤달 「몰라요」 ∧ 두 후보면 후보를 싣는다. */
+import { judgeInputOf } from '../lunarJudgeInput.js';
 /* ★부르는 이름 — **기기 안에만** · ⛔계산 인자로 안 간다(03장 한 줄 · `web/callName.js` 머리). */
-import { saveCallName } from '../callName.js';
+import { saveCallName, callNameOf } from '../callName.js';
 /* ★상대의 태어난 시 — **기기 안에만** · 시 단위 0..23 · 계산 자리는 judgePair 의 상대 hour 하나(0332 §9-1 D5 · 13e). */
 import { savePartnerHour, partnerHourOf, normalizeHour, HOURS } from '../partnerHour.js';
 import { POSITION_KEYS, cardNameKey, PRECISION_BIRTHTIME, ACTION_LABEL_KEY } from '../v2StepKeys.js';
-import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm, backButton, ensureV2Styles, stepBar } from './v2-skeleton-bits.js';
+import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm, backButton, ensureV2Styles, stepBar, NAME_MAX } from './v2-skeleton-bits.js';
 /* ★뒤로 가는 손이 상대 칸에서 돌아갈 문의 주소 — 문이 든다(보드와 같다). */
 import { DOOR_HASH, DOORS } from './v2-door.js';
 /* ★걸음 ① 두 카드의 {signal0} — 「상대 보기」와 **같은 함수**(같은 슬롯 · 다른 트레이스 · 09장 §2-e · 13b 주석). */
@@ -296,15 +300,91 @@ const LEAP_UNKNOWN_KEYS = Object.freeze(['calendar', 'leapMonth', 'lunarDate', '
  *   앞 판은 `{birth, hour}` 만 넘겨 평달 후보 하나의 결과가 노트 없이 섰다. 엔진이 한 벌로 합친다(11장 §2-b).
  *   그 밖(양력 · 윤달 확정)은 앞 판 그대로 `{birth, hour}`(판단 출력 바이트 동일).
  *   ⛔덱 시드(`pairDeckId` · `pickTwo` 의 `person.birth`)는 여기 없다 — 사람 id 이지 사실이 아니라 그대로다.
+ * ★★**상대도 같은 꼴**(판정 0364 §3 DD 덧 ① · 0362 §9-4 D-h): 상대가 윤달 「몰라요」 ∧ 두 후보면 후보 · 달력 칸을 싣는다
+ *   → 상대 쪽 일주를 읽는 방향(aToB)이 null · 노트 = coupleNullThem(둘 다면 coupleNullBoth). 그 밖은 앞 판 그대로
+ *   {birth} 또는 {birth, hour}(판단 출력 바이트 동일 · 부르는 이름 같은 다른 칸은 판단에 안 간다).
  * @param {{birth:string, hour?:number, birthCandidates?:string[]}} person 나(`v2PersonOf` 결과)
- * @param {{birth:string, hour?:number}} them 상대
+ * @param {{birth:string, hour?:number, birthCandidates?:string[]}} them 상대(폼 · 주입 · partnerOf 결과)
  * @param {string} when
  * @param {object} [options] `judgePair` 의 다섯째 인자 그대로(`{tarot:{spread, picks, face}}`)
  */
 export function judgeCouple(person, them, when, options) {
   const me = { birth: person.birth, hour: person.hour };
   if (person.birthCandidates !== undefined) for (const k of LEAP_UNKNOWN_KEYS) me[k] = person[k];
-  return judgePair(me, them, when, null, options);
+  const other = them.hour === undefined || them.hour === null ? { birth: them.birth } : { birth: them.birth, hour: them.hour };
+  if (them.birthCandidates !== undefined) for (const k of LEAP_UNKNOWN_KEYS) other[k] = them[k];
+  return judgePair(me, other, when, null, options);
+}
+
+/** ★문 플래그 이름(web/flags.js · locale config features) — 라우터 · 홈 카드 · v1 링크 둘이 이 이름 하나로 묻는다. */
+export const COUPLE_DOOR_FLAG = 'v2CoupleDoor';
+
+/** ★v1 상황 → v2 면(판정 0362 §9-4 D-b · K-022 Q2 ①) — 친목 = 친구 · 소개팅 = 연인. 그 밖 상황 = 면 없음(고르지 않는 길). */
+export const FACE_OF_SITUATION = Object.freeze({ bond: 'friend', date: 'lover' });
+
+/** v2 라우트가 받는 면 — friend · lover 둘(D-a). ⛔work 는 주소로 안 받는다(v1 에서 오는 길이 없다). */
+const DOOR_FACES = Object.freeze(['friend', 'lover']);
+
+/**
+ * ★v1 궁합 주소의 쿼리 → v2 궁합 주소(판정 0362 §9-4 D-a · D-b · D-c). 순수 · DOM 0.
+ * @param {{s?:string|null, p?:string|null}} q v1 라우터의 parseQuery 결과(s · p 만 본다 · r 은 버린다)
+ * @returns {string} 예 '#/v2/couple?face=friend&p=p2'
+ */
+export function coupleDoorHash({ s = null, p = null } = {}) {
+  const params = new URLSearchParams();
+  const face = Object.prototype.hasOwnProperty.call(FACE_OF_SITUATION, s) ? FACE_OF_SITUATION[s] : null;
+  if (face) params.set('face', face);
+  if (p) params.set('p', p);
+  const qs = params.toString();
+  return qs ? `${COUPLE_FACE_HASH}?${qs}` : COUPLE_FACE_HASH;
+}
+
+/**
+ * ★v2 궁합 주소의 쿼리 읽기(D-a) — face = friend|lover 아니면 null · p = 저장된 사람 id(없으면 null). 순수.
+ * @param {string} queryStr 해시의 물음표 뒤
+ * @returns {{face:string|null, p:string|null}}
+ */
+export function v2CoupleQueryOf(queryStr) {
+  let params;
+  try { params = new URLSearchParams(queryStr || ''); } catch { return { face: null, p: null }; }
+  const f = params.get('face');
+  return { face: DOOR_FACES.includes(f) ? f : null, p: params.get('p') || null };
+}
+
+/**
+ * ★상대 하나 — 생일 칸 읽기(양력 하나 + 음력 메타) · 시 → judgeCouple 이 받는 꼴(D-h · 덧 ①). 순수(표는 인자).
+ *   메타 없음 = {birth} 또는 {birth, hour}(폼 앞 판과 같은 꼴) · 음력 윤달 「몰라요」 ∧ 두 후보 = 후보 · 달력 칸을 싣는다 ·
+ *   음력 확정(예 · 아니요 · 한 후보) = 양력 그대로(나 쪽 L4 와 같은 규칙 — 저장 양력이 곧 그 날).
+ * @param {{birth:string, hour?:number|null, meta?:object|null}} read
+ * @param {object|null} table 음력 표(메타가 있을 때만 쓴다)
+ */
+export function partnerOf({ birth, hour = null, meta = null }, table = null) {
+  const base = hour === null || hour === undefined ? { birth } : { birth, hour };
+  if (!meta) return base;
+  const j = judgeInputOf({ birth, hour: base.hour, cal: meta }, table);
+  if (j.birthCandidates === undefined) return base;
+  for (const k of LEAP_UNKNOWN_KEYS) base[k] = j[k];
+  return base;
+}
+
+/**
+ * ★?p= 로 온 저장된 사람 → 주입 상대(D-a · D-c) — **폼에 같은 생일을 친 것과 같은 판단 입력**(시 = 그 생일로 이 기기에 남은 시 ·
+ *   폼의 시 칸 다시 채우기와 같은 값). 이름은 틀 라벨뿐(부르는 이름 → 별명 → 자리 글자 · ⛔판단 인자 아님).
+ *   생일이 YYYY-MM-DD 실재 날이 아니면 null(⇒ 폼으로 · 부분 생일 사다리 사람).
+ * ⛔저장 0 — 읽기만 한다(부르는 이름 · 시를 새로 쓰지 않는다 · 불변 #5).
+ * @param {{birth?:string, nickname?:string}|null} saved
+ * @returns {{birth:string, hour?:number, name:string}|null}
+ */
+export function partnerFromSaved(saved) {
+  const birth = saved && typeof saved.birth === 'string' ? saved.birth : '';
+  if (birth.length !== 10 || digitsToISO(birth) !== birth) return null;
+  /* 실재 날만(1994-02-30 같은 글자는 폼으로) — 달력으로 한 번 돌려 같은 글자인가. */
+  const real = new Date(`${birth}T00:00:00Z`);
+  if (Number.isNaN(real.getTime()) || real.toISOString().slice(0, 10) !== birth) return null;
+  const hour = partnerHourOf(birth);
+  const nick = typeof saved.nickname === 'string' ? saved.nickname.trim().slice(0, NAME_MAX) : '';
+  const name = callNameOf(birth) || nick;
+  return hour == null ? { birth, name } : { birth, hour, name };
 }
 
 /** 방향 하나의 밴드 — 없으면 던진다(⛔비슷한 밴드로 안 채운다 · 제3조). */
@@ -318,11 +398,25 @@ function bandOf(direction, what) {
 /**
  * 화면을 그린다. ⛔라우터 말고는 아무도 안 부른다(링크 0).
  *
+ * ★★주입(판정 0364 §3 DD · 0362 §10-4 · P1 section.md §7 넷째 줄) — 상대를 폼 말고 **인자로도** 받는다:
+ *   ?p= 저장된 사람(D-a · D-c)과 다음 행 DR 의 두 사람 방이 **같은 길**을 쓴다. 주입 상대는 폼을 건너뛰고 관계 고르기에서 선다 ·
+ *   ⛔주입 길은 저장 0(부르는 이름 · 시를 쓰지 않는다 — 방에서 받은 상대 정보를 기기에 남기지 않는다 · section.md §1-d).
+ *   뒤로 가면 상대 칸(양력 상대는 생일이 채워진 채 · 입력 보존과 같은 꼴).
  * @param {{birth:string, hour?:number}} person 나
  * @param {string} when 'YYYY-MM-DD'
+ * @param {{
+ *   face?: 'friend'|'lover'|null,
+ *   partner?: {birth:string, hour?:number, name?:string, birthCandidates?:string[]}|null,
+ *   partnerCalendar?: object|null,
+ *   pickerLabels?: object
+ * }} [opts] face = 관계 고르기에서 미리 골라 둘 면(저장 0 · 다시 고를 수 있다) · partner = 주입 상대(partnerOf 꼴 + 틀 라벨 이름) ·
+ *   partnerCalendar = 상대 생일 칸의 달력 옵션(「나」 칸과 같은 BirthPicker calendar 옵션 · 표 없는 나라 = null = 달력 칸 0) ·
+ *   pickerLabels = 그 피커의 글자(라우트가 t() 로 준다 · 이 모듈 리터럴 0)
  * @returns {HTMLElement}
  */
-export function renderV2CoupleSteps(person, when) {
+export function renderV2CoupleSteps(person, when, opts = {}) {
+  const initialFace = DOOR_FACES.includes(opts.face) ? opts.face : null;
+  const calOpt = opts.partnerCalendar && opts.partnerCalendar.table ? opts.partnerCalendar : null;
   /* ★★상대 보기에서 돌아오면 **연 자리 그대로**(2026-10-06 · 판정 0334 §2-13 G6 · §3 B4 · 컴프 7f
      「둘 다 연 자리(걸음 ①)로 돌아가고 걸음 진행은 그대로입니다」) — 링크를 누른 순간의 이 면을 다시 붙인다.
      앞 판은 두 길 다 새로 그려 상대 칸(빈 칸)으로 떨어졌다(굴린 장면은 같은 상대를 다시 넣어야 복원).
@@ -366,28 +460,11 @@ export function renderV2CoupleSteps(person, when) {
 
   /** 지금 상대(생일 · 시) — 「상대의 오늘 보기 ›」를 누를 때 연 자리와 같이 잡힌다(⛔저장 0 · 주소 0). */
   let current = null;
-  /* ── 상대를 받는 자리 — 7판 7e 가 글자를 줬다(제목 · 생년월일 · 부르는 이름 · 다음 · 저장 안내).
-       ⛔상호작용은 여전히 **가장 단순한 한 가지**다(칸 둘 + 버튼 하나 · 0278 §4). ── */
-  const form = targetForm('v2c-target', (digits, rawName) => {
-    const targetBirth = digitsToISO(digits);
-    if (!targetBirth) {
-      /* ⛔막다른 길로 두지 않는다 — 안 읽힌 것을 말한다(글자는 i18n · 7판엔 이 칸이 없어 기존 글자를 쓴다). */
-      steps.appendChild(line('t-caption v2-step__note', t('v2steps.birthLabel')));
-      return;
-    }
-    /* ★★**부르는 이름은 기기 안에만**(03장 한 줄 · 7판 7e) — ⛔계산 인자에 **안 넣는다**.
-       아래 `judgePair` 가 받는 것은 **생일뿐**이고, 이름은 **틀 라벨**로만 간다. */
-    /* ★틀 라벨(12a) — 부르는 이름이 없으면 칸의 자리표시 글자(「상대」 · 상대 보기 면과 같은 폴백 · 새 글자 0). */
-    const labels = {
-      me: t('me'),
-      them: saveCallName(targetBirth, rawName) || t('v2steps.namePlaceholder'),
-    };
-    /* ★★**상대의 태어난 시**(0332 §9-1 D5 · 13e · K-002) — 엔진에 가는 값은 0..23 또는 **없음** 둘뿐.
-       없음(빈 칸 · 몰라요) = 상대 객체에 hour 열쇠 자체가 없다 ⇒ 이 칸이 오기 전과 **같은 입력**(바이트 동일).
-       ⛔시드 자리(pairDeckId · pickTwo · setPicksOnce · stampOf · 부르는 이름 키)에는 **안 간다** — 그 자리들은 생일만 받는다.
-       잠금 web/v2CoupleHour.test.js. */
-    const targetHour = savePartnerHour(targetBirth, hour.value());
-    const them = targetHour == null ? { birth: targetBirth } : { birth: targetBirth, hour: targetHour };
+  /* ★★상대가 정해진 뒤의 길 하나 — 폼 제출과 주입(?p= · 두 사람 방)이 **같은 손**을 쓴다(0364 §3 DD 상대 주입).
+     them = judgeCouple 이 받는 꼴(partnerOf · partnerFromSaved) · labels = 틀 라벨(나 · 상대). ⛔이 안에서 저장하는 것은
+     액션 키(picks · 장면)뿐이다 — 앞 판 그대로. 덱 시드 · 액션 키의 상대 자리 = them.birth(저장 양력 · 사람 id · L4 와 같은 규칙). */
+  const begin = (them, labels) => {
+    const targetBirth = them.birth;
     current = them;                                     // ★「상대의 오늘 보기 ›」가 넘길 상대(메모리만 · 0336 §2-2 ①)
     Promise.all([loadV2Pack(PACK), loadV2Pack('tarot')]).then(([pack, tarotPack]) => {
       if (!pack || !tarotPack) { steps.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
@@ -473,14 +550,16 @@ export function renderV2CoupleSteps(person, when) {
       group.className = 'v2-steps__faces';
       group.setAttribute('role', 'radiogroup');
       group.setAttribute('aria-labelledby', q.id);
-      let chosen = null;
+      /* ★주소가 준 면(?face= · 홈 카드 bond → friend · date → lover · 0362 §9-4 D-b)은 **미리 골라 두기만** 한다 —
+         걸음은 「걸음 시작」을 눌러야 서고(같은 손) · 다른 줄 · 링크로 다시 고를 수 있다 · 저장 0. 없으면 앞 판 그대로(모두 false). */
+      let chosen = initialFace;
       for (const face of COUPLE_FACES) {
         const row = document.createElement('button');
         row.type = 'button';
         row.className = 'v2-steps__face';
         row.setAttribute('data-face', face);
         row.setAttribute('role', 'radio');
-        row.setAttribute('aria-checked', 'false');
+        row.setAttribute('aria-checked', String(face === chosen));
         const dot = document.createElement('span');
         dot.className = 'v2-steps__face-dot';
         dot.setAttribute('aria-hidden', 'true');
@@ -515,6 +594,37 @@ export function renderV2CoupleSteps(person, when) {
       picker.appendChild(start);
       picker.hidden = false;
     });
+  };
+  /* ── 상대를 받는 자리 — 7판 7e 가 글자를 줬다(제목 · 생년월일 · 부르는 이름 · 다음 · 저장 안내).
+       ⛔상호작용은 여전히 **가장 단순한 한 가지**다(칸 둘 + 버튼 하나 · 0278 §4). ── */
+  const form = targetForm('v2c-target', (digits, rawName) => {
+    /* ★★상대 생일 칸 읽기 — 달력 칸이 있으면(표 있는 나라 · D-h) 「나」 칸과 같은 읽기 하나(readBirthEntry · 음력 글자를
+       양력으로 바로 읽지 않는다) · 없으면 앞 판 그대로 digitsToISO. 음력 오류 둘은 칸 바로 아래 인라인(피커가 세운다 · 노트 0). */
+    const read = readPartnerBirth(digits);
+    if (read.status === 'lunarInvalid' || read.status === 'lunarOutOfRange') {
+      birthPicker.validate();
+      return;
+    }
+    const targetBirth = read.birth;
+    if (!targetBirth) {
+      /* ⛔막다른 길로 두지 않는다 — 안 읽힌 것을 말한다(글자는 i18n · 7판엔 이 칸이 없어 기존 글자를 쓴다). */
+      steps.appendChild(line('t-caption v2-step__note', t('v2steps.birthLabel')));
+      return;
+    }
+    /* ★★**부르는 이름은 기기 안에만**(03장 한 줄 · 7판 7e) — ⛔계산 인자에 **안 넣는다**.
+       아래 judgePair 가 받는 것은 **생일뿐**이고, 이름은 **틀 라벨**로만 간다. */
+    /* ★틀 라벨(12a) — 부르는 이름이 없으면 칸의 자리표시 글자(「상대」 · 상대 보기 면과 같은 폴백 · 새 글자 0). */
+    const labels = {
+      me: t('me'),
+      them: saveCallName(targetBirth, rawName) || t('v2steps.namePlaceholder'),
+    };
+    /* ★★**상대의 태어난 시**(0332 §9-1 D5 · 13e · K-002) — 엔진에 가는 값은 0..23 또는 **없음** 둘뿐.
+       없음(빈 칸 · 몰라요) = 상대 객체에 hour 열쇠 자체가 없다 ⇒ 이 칸이 오기 전과 **같은 입력**(바이트 동일).
+       ⛔시드 자리(pairDeckId · pickTwo · setPicksOnce · stampOf · 부르는 이름 키)에는 **안 간다** — 그 자리들은 생일만 받는다.
+       잠금 web/v2CoupleHour.test.js. */
+    const targetHour = savePartnerHour(targetBirth, hour.value());
+    /* ★★음력 윤달 「몰라요」 ∧ 두 후보면 후보를 싣는다(partnerOf · 0364 덧 ①) · 그 밖 = {birth} · {birth, hour}(앞 판 꼴). */
+    begin(partnerOf({ birth: targetBirth, hour: targetHour, meta: read.meta }, calOpt ? calOpt.table : null), labels);
   });
   /* ★★상대 칸 자리표시(2026-10-01 · 판정 0329 §3 B7 · 0328 §5-B 2 · §2 S6 · 컴프 7e 첫 판) — 앞 판은 생년월일 칸이
      **빈 상자**였다. 글자는 i18n 의 생년월일 꼴 키(온보딩과 같은 키 · 새 글자 0) · 색은 옷(v2-couple.css 의 placeholder 토큰).
@@ -531,8 +641,23 @@ export function renderV2CoupleSteps(person, when) {
      ⛔사람이 고른 시 · 「몰라요」는 덮지 않는다(hourCell.refill 규칙) · 읽기만 한다(네트워크 0 · 시드 무접촉).
      잠금 web/v2CoupleHourRefill.test.js. */
   const birthInput = form.querySelector('.v2-skeleton__target-input');
+  /* ★★상대 생일 칸의 달력 고르기(2026-10-20 · 판정 0364 §3 DD 덧 ② · 0362 §9-4 D-h · (124)) — 「나」 칸과 **같은 피커 옵션**
+     (양력 · 음력 · 음력 달 · 윤달 줄 「몰라요」 1급). 칸 보임 = 그 나라 음력 표가 있다(라우트가 주는 calendar 옵션 · VN = null = 피커 0 ·
+     이 판 그대로). 텍스트 칸이 SoT 이고 피커는 컨트롤러다(BirthPicker 머리) — 칸 · 다음 버튼 · 이름 칸 자리 무변경 · 피커는 칸 바로 뒤.
+     ⛔저장 0(상대 달력 메타는 기기에 안 남는다 · 새 lumi 키 0) · 새 글자 0(피커 글자 = 「나」 칸과 같은 키 · 라우트 주입). */
+  const birthPicker = calOpt
+    ? BirthPicker({ input: birthInput, labels: opts.pickerLabels || {}, calendar: calOpt })
+    : null;
+  if (birthPicker) birthInput.after(birthPicker.el);
+  /** 상대 칸 → 양력 하나 + 음력 메타(달력 칸 없음 = 앞 판 digitsToISO 그대로 · 메타 0). */
+  const readPartnerBirth = (text) => {
+    if (!birthPicker) return { status: 'ok', birth: digitsToISO(text), meta: null };
+    const r = calOpt.lunar.readBirthEntry(birthPicker.entry(), calOpt.table);
+    return r.status === 'ok' ? r : { status: r.status, birth: '', meta: null };
+  };
   birthInput.addEventListener('input', () => {
-    const b = digitsToISO(birthInput.value);
+    /* 다시 채우는 열쇠 = 칸을 **고른 달력대로** 읽은 양력(음력 칸 글자를 양력으로 읽지 않는다 · 시는 양력 생일로 저장된다). */
+    const b = readPartnerBirth(birthInput.value).birth;
     hour.refill(b ? partnerHourOf(b) : null);
     /* ★★저장된 부르는 이름 다시 채우기(0334 §3 A3)는 공용 칸이 든다(targetForm → wireNameRefill · 0336 §2-2 ② —
        상대 보기 · 보드와 **한 손**). 잠금 web/v2CoupleNameRefill.test.js · web/v2PartnerDoor.test.js. */
@@ -571,6 +696,20 @@ export function renderV2CoupleSteps(person, when) {
     const a = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('.v2-couple__today-link') : null;
     if (a) holdCoupleScene(holdKey, root, COUPLE_FACE_HASH, COUPLE_CURIOUS_HASH, current);
   });
+
+  /* ★★주입 상대(0364 §3 DD · ?p= · 두 사람 방) — 폼을 건너뛰고 관계 고르기에서 선다(폼 제출과 같은 begin).
+     양력 상대(후보 없음)는 칸에 생일을 채워 둔다 — 뒤로 가면 같은 사람이 든 칸(입력 보존 꼴 · 시 · 이름은 칸의 다시 채우기가 읽는다).
+     ⛔저장 0(saveCallName · savePartnerHour 를 안 부른다). 이름은 틀 라벨뿐. */
+  const injected = opts.partner && typeof opts.partner.birth === 'string' && opts.partner.birth ? opts.partner : null;
+  if (injected) {
+    const { name, ...them } = injected;
+    if (them.birthCandidates === undefined) {
+      birthInput.value = isoToDisplay(them.birth);
+      birthInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    form.hidden = true;
+    begin(them, { me: t('me'), them: name || t('v2steps.namePlaceholder') });
+  }
 
   return root;
 }

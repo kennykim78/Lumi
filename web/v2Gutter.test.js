@@ -100,6 +100,8 @@ function gutterInPage() {
   for (const e of root.querySelectorAll('*')) {
     const r = e.getBoundingClientRect();
     if (!(r.width > 0 && r.height > 0)) continue;
+    /* 시각 숨김 live 노드(.sr-only · 피커 윤달 낭독 0360 §13 D2)는 보이는 내용이 아니다 — 0364 §3 DD(상대 칸 피커 · D-h)로 들어왔다. */
+    if (e.classList && e.classList.contains('sr-only')) continue;
     if (!out.minBox || r.left < out.minBox.left) out.minBox = { left: r.left, cls: String(e.className || e.tagName) };
   }
   let glyphEl = null;

@@ -13,6 +13,7 @@
     "lunarCalendar": true,
     "installPrompt": true,
     "discoveryWhyEnabled": false,
-    "v2Share": false
+    "v2Share": false,
+    "v2CoupleDoor": false
   }
 }

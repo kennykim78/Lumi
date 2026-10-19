@@ -58,6 +58,11 @@ const DEFAULT_FLAGS = Object.freeze({
    *   **기본 false**(설정 미로드 폴백) · 국가 설정 kr = true(0354 F · K-018 ①) · vn = false.
    *   시험은 `lumi:flagOverrides` 로 브라우저 1대에서만 켠다(⛔`?test=` 별칭 없음 — URL 로 못 켠다). */
   v2Share: false,
+  /* ★2026-10-20(판정 `0364 §3 DD` · `0362 §9-4` D-a~h · K-022 Q1 ③) — v2 궁합 **문**: `#/couple`(쿼리 무관) → `#/v2/couple`
+   *   갈음 이동 · 홈 카드 bond/date · v1 링크 둘(그 사람 「나와의 케미 보기」 · 사람 상세)이 v2 로 간다.
+   *   **기본 false** · kr = false · vn = false — ⛔켜는 것은 두 사람 방과 한 번(문 웨이브 끝 push · K-022 Q1 ③).
+   *   VN 은 켜지 않는다(v2 걸음 팩이 한국어뿐 · 0362 §9-2). 꺼진 판 = v1 그대로(되돌리기 = 이 값). */
+  v2CoupleDoor: false,
 });
 
 /**

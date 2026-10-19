@@ -195,7 +195,7 @@ import { mountShareSheet, tierLabel } from './screens/share-sheet.js';
  *   ★단 `#/today` 가 `todayShell` 로 부른다(판정 `0321` §4 · 생일 없는 폼 제출 뒤 착지 `0323` §6-A 1). */
 import { renderV2TodaySteps } from './screens/v2-today-steps.js';
 /* ★뼈대(`0282` §3) — 문 뒤의 `#/v2/couple`·`#/v2/curious`. ⛔v1 라우트 무접촉. */
-import { renderV2CoupleSteps } from './screens/v2-couple-steps.js';
+import { renderV2CoupleSteps, coupleDoorHash, v2CoupleQueryOf, partnerFromSaved, COUPLE_DOOR_FLAG } from './screens/v2-couple-steps.js';
 import { renderV2CuriousSteps } from './screens/v2-curious-steps.js';
 import { renderV2ReportSections } from './screens/v2-report-sections.js';
 import { renderV2BoardLenses } from './screens/v2-board-lenses.js';
@@ -914,11 +914,29 @@ function situationOnSelect(s) {
     _todayEmphasis = s.route === '#/today' && Array.isArray(s.emphasis) ? s.emphasis : null;
     // W1-5: today/couple 은 ?s=<situation> 를 주소에 실어 리로드·공유 시 상황 복원.
     //   그 외(party 등)는 상황을 소비하지 않아 쿼리 미부착(누수 방지).
+    /* ★v2 궁합 문(판정 `0362 §9-4` D-b · `0364 §3 DD` · 플래그 꺼짐이면 아래 줄 그대로) — bond → 친구 · date → 연인 면.
+     *   v2 면은 _situation 을 안 소비한다 ⇒ 비운다(W7-2 누수 꼴 · 다음 라우트로 새지 않게). */
+    if (s.route === '#/couple' && flag(COUPLE_DOOR_FLAG) === true) {
+      _situation = null;
+      location.hash = coupleDoorHash({ s: s.situation });
+      return;
+    }
     const carries = s.route === '#/today' || s.route === '#/couple';
     // ★ W7-2 누수 수정: 상황을 소비하는 라우트(today/couple)에만 _situation 설정.
     _situation = carries ? s.situation : null; // 상황 렌즈(today·couple 이 소비)
     location.hash = carries ? `${s.route}?s=${s.situation}` : s.route;
   };
+}
+
+/**
+ * ★v1 「이 사람과 궁합」 링크 둘(그 사람 「나와의 케미 보기」 · 사람 상세 coupleHref) 의 주소 하나(판정 `0362 §9-4` D-c).
+ *   문 켜짐 = `#/v2/couple?p=<id>`(면 없음) · 꺼짐 = 앞 판 글자 그대로 `#/couple?p=<id>`(바이트 동일).
+ * @param {string} id 저장된 사람 id
+ * @returns {string}
+ */
+function coupleLinkFor(id) {
+  if (flag(COUPLE_DOOR_FLAG) === true) return coupleDoorHash({ p: id });
+  return `#/couple?p=${encodeURIComponent(id)}`;
 }
 
 const DAILY_RELATIONS = ['friend', 'partner', 'work', 'group'];
@@ -1055,8 +1073,9 @@ function buildBirthPickerLabels() {
   };
 }
 /**
- * ★「나」의 생일 칸 달력 옵션 — 온보딩 4b · 설정 4e **둘만**(판정 `0360` §3 O1 · §9 Q-1 · 03장 §1 「나」).
- *   ⛔다른 넷(상대 · 방 · join · 수동추가)엔 부르지 않는다 — 음력 칸 0.
+ * ★「나」의 생일 칸 달력 옵션 — 온보딩 4b · 설정 4e(판정 `0360` §3 O1 · §9 Q-1 · 03장 §1 「나」)
+ *   + ★v2 궁합 상대 칸(판정 `0362 §9-4` D-h · `0364 §3 DD` 덧 ② — 「음력 생일을 양력 칸에 넣으면 다른 사람의 결과」를 상대에 대는 일).
+ *   v1 상대 · 방 · join · 수동추가엔 여전히 부르지 않는다 — 음력 칸 0(두 사람 방 게스트 칸 = DR 몫 · D-h).
  *   칸 보임 = 그 나라 음력 표가 있다(표 없으면 null = 칸 없음 · 양력) · 플래그 `lunarCalendar` = 처음 골라진 칸만.
  * @param {{cal:'solar'|'lunar', leap:boolean|null}|null} [restore] 설정 다시 열기(메타 → 칸 · C9)
  * @returns {object|null} BirthPicker `calendar` 옵션
@@ -4707,7 +4726,7 @@ async function showCuriousResult(targetRaw, fromSaved, resultSlot, markResult, r
       //   mapRelationToLens 가 partner→소개팅(3c)·그 외→친목(3a)로 치환). 미저장 id 면 프리필 생략(graceful).
       //   ★ 프라이버시: couple 진입도 reveal 전까지 방/알림 0(직접입력 경로) → 상대 무통지 유지.
       onToCouple: () => {
-        location.hash = `#/couple?p=${encodeURIComponent(target.id)}`;
+        location.hash = coupleLinkFor(target.id); // ★0362 §9-4 D-c — 문 켜짐 = v2 · 꺼짐 = 앞 판 글자 그대로
       },
     }
   );
@@ -6866,7 +6885,7 @@ async function buildPersonDetailCtx(self, fresh, decodedId, rank, displayName) {
 
   const links =
     rank >= 3
-      ? { coupleHref: `#/couple?p=${encodeURIComponent(decodedId)}`, reportEnabled: true }
+      ? { coupleHref: coupleLinkFor(decodedId), reportEnabled: true } // ★0362 §9-4 D-c(문 꺼짐 = 앞 판 글자)
       : null;
 
   return { header, signal, spark, meetups, zodiacHint, links, copyLabel: t('signal.action.copy') };
@@ -7765,7 +7784,7 @@ function renderV2TodayStepsRoute() {
  * 오늘 면과 같은 자리를 집는다: **나**와 **오늘**. 상대는 화면이 **사람에게 받는다**
  * (⛔여기서 저장된 사람을 골라 주지 않는다 — 그 갈래는 컴프가 안 그렸다 · 임시 `coupleTarget`).
  */
-function renderV2CoupleStepsRoute() {
+function renderV2CoupleStepsRoute(queryStr = '') {
   const birth = getSelfBirth();
   if (!birth) {
     /* ⛔막다른 길 대신 홈 링크 — 오늘 면과 같은 꼴(면 제목 글자가 없어 `v2steps.title` 을 안 빌린다). */
@@ -7777,8 +7796,18 @@ function renderV2CoupleStepsRoute() {
   }
   const rawHour = getSelfBirthHour();
   const hour = typeof rawHour === 'number' ? rawHour : undefined;
+  /* ★주소 쿼리(판정 `0362 §9-4` D-a) — ?face=friend|lover = 관계 고르기에서 미리 골라 둠 · ?p=<저장 id> = 상대 주입
+   *   (폼에 같은 생일을 친 것과 같은 판단 입력 · 생일 꼴 아닌 사람 · 없는 id = 폼으로 · 저장 0).
+   *   상대 칸 달력 = 「나」 칸과 같은 옵션(D-h · 표 없는 나라 = null). */
+  const q = v2CoupleQueryOf(queryStr);
+  const saved = q.p ? listPeople().find((p) => p && p.id === q.p) : null;
   /* 음력 메타가 있으면 그 입력 그대로(v2PersonOf · §9 Q-4 · 양력 = {birth, hour} 바이트 동일). */
-  return bleedV2Face(renderV2CoupleSteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), todayStr()));
+  return bleedV2Face(renderV2CoupleSteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), todayStr(), {
+    face: q.face,
+    partner: partnerFromSaved(saved),
+    partnerCalendar: selfBirthCalendar(),
+    pickerLabels: buildBirthPickerLabels(),
+  }));
 }
 
 /** ★뼈대(`0282` §3) — `#/v2/report` 의 진입점. ⛔링크 0(문 뒤). 나를 집어 층을 편다. */
@@ -8232,6 +8261,16 @@ function resolve(hash) {
         return renderToday();
       };
     case 'couple':
+      /* ★v2 궁합 문(판정 `0362 §9-4` D-a · `0364 §3 DD` · K-022 Q1 ③) — 켜짐이면 `#/couple`(쿼리 무관 · `?s=` 북마크 포함)을
+       *   `#/v2/couple` 로 **갈음 이동**(history replace — 뒤로 가기는 앞 화면 · 막다른 길 0) · ?s=bond|date → 면 · ?p= → 상대.
+       *   v1 renderCouple 은 지우지 않는다(되돌리기 = 플래그 · VN). 꺼짐 = 아래 줄 그대로. */
+      if (flag(COUPLE_DOOR_FLAG) === true) {
+        return () => {
+          const to = coupleDoorHash(q);
+          try { history.replaceState(history.state, '', to); } catch { /* 막혀도 v2 면은 선다(주소만 옛 글자) */ }
+          return renderV2CoupleStepsRoute(to.slice(to.indexOf('?') + 1 || to.length));
+        };
+      }
       // W1-5: ?s=<situation> 있으면 상황 복원(친목/소개팅 렌즈). couple 은 emphasis 미사용.
       return () => {
         if (q.s) _situation = q.s;
@@ -8278,7 +8317,7 @@ function resolve(hash) {
       if (seg[1] === 'today') return () => renderV2TodayStepsRoute();
       /* ★뼈대(`0282` §3) — `#/v2/couple`. 같은 문 뒤이고 ⛔v1 `#/couple` 무접촉.
        *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */
-      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute();
+      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);
       /* ★뼈대(`0282` §3) — `#/v2/curious`. ⚠️**나를 안 묻는다**(그 사람만 본다) ⇒ 생일 게이트 0. */
       if (seg[1] === 'curious') return () => bleedV2Face(renderV2CuriousSteps(todayStr()));
       /* ★뼈대(`0282` §3) — `#/v2/report`. 걸음이 없는 면(층을 차례로 편다 · 09장 §2-d). */
