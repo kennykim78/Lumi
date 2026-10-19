@@ -383,3 +383,51 @@ R0 ④ 는 (109) 를 「열림(규칙 판정 내림 · 구현 대기)」으로 �
 | 키 | 지금 | 새 글자 |
 |---|---|---|
 | `step.precisionNote-fillLater.3` | 윤달이 갈리는 해라 달의 기둥에 폭이 있어요. | **윤달 생일인지 몰라서, 하나로 정해지지 않는 기둥은 비워 뒀어요.** |
+
+---
+
+## 12. 덧판정 — 병렬 · 모델 배분 (Kenny 상설 지시 2026-10-19 · 2026-10-19T10:03+0900 · 코드 0)
+
+### 12-0. 한 줄
+
+**O1 이 도는 동안 둘을 더 띄운다 — ⓐ G1-b(qa `b4136a6` CONDITIONAL 의 순서 축 잠금 · Sonnet · 저장소 밖 worktree 에서만 · 패치로 넘김) ⓑ K-022 문안 초안(director · Opus · 읽기만 · 저장소 밖에 씀).** 동시 상한 = **셋 · 그중 Opus 둘**(`README §11-e`). 그 밖 이월(E4 LOW · L2 틈 2 · J1 G1·G2)은 0361 로.
+
+### 12-1. 예상(증거 전) ↔ 실제
+
+- 예상: E4 미검증 · G1 후속 없음 · 병렬 후보 = E4 마무리 + K-022. 실제: **E4 = `d4a18d0` VERIFIED**(`_workspace/0360/E4/qa/verdict-d4a18d0.txt`) → 할 일 0 · 내가 몰랐던 **G1 CONDITIONAL**(`_workspace/0360/G1/qa/verdict-b4136a6.txt` · 순서 축 XO1~XO3 생존 · 감독 몫 = 11장 어순) 이 있었다. 반쯤.
+
+### 12-2. 상한 — 둘 → 셋(Opus 둘)
+
+lumi-build 제약 ⑥ 「둘 이하」는 09-28·29 **Opus 한도 도중 종료** 실측이고 모델 배정(09-30) **전**이다 ⇒ 셋째 자리는 **Sonnet · 저장소 쓰기 0(밖 worktree/`C:\tmp`) · 게이트 창 밖**일 때만 연다 · 한도로 한 번이라도 끊기면 그 회차부터 둘로 돌아간다(이어받기는 `git status` 부터).
+
+### 12-3. 지금 띄울 것 (O1 과 파일 · 게이트 창 겹침 0)
+
+| 줄 | 무엇 | 에이전트 · 모델 | 파일(쓰기) | done | 뒤 qa |
+|---|---|---|---|---|---|
+| ⓐ G1-b | `mergeLeapCandidates` reason **순서 축** 잠금 — 합성 쌍 1950-01-20(`midnight-term`) × 1950-01-06(`term-day-no-hour`) 두 순서 → `leap-unknown+term-day-no-hour+midnight-term` · 다중 토큰 단일 표본 1964-09-07 로 `PRECISION_REASON_ORDER` ↔ `precisionAt` 대조 · 다른 사유 절대수 54 잠금 · `judge.leap.test.js:317` 주석을 참으로(또는 지움) · 11장 §2-b 셀 글자 = §12-4 그대로 | `engine-engineer` · **Sonnet**(qa 가 표본 · 뮤턴트까지 글자로 적어 둠 = 옮겨 넣기) | **저장소 밖 worktree 에서만** `engine/judge.leap.test.js` · (주석 한 줄이면) `engine/judge.js` · `.Lumi_doc/spec-v2/11-reason-trace.md` 1 셀 → `C:\tmp\lumi-0360-g1b\out\g1b.patch` | XO1 · XO2 · XO3 **세 뮤턴트 각각 빨강**(이름 · 집계 따로 · 무작동이면 INVALID) · 원판 초록 · `engine/*.test.js` 단독 전부 exit 0 · 장 읽는 자(`ds-bundle --check` · `qa ds bundle` 해당 시험) 초록 · `engine/judge.js` 동작 바이트 0 | **Opus** qa(O1 qa-B 와 같은 에이전트가 커밋 뒤 겸함 · 뮤턴트 독립 재실행) |
+| ⓑ K-022 | R1 표로 **K-022 = v2 궁합 문 열기**(K1 + K5 · 묶어서 1 회) 문안 **초안** — 물을 것 셋(§4 예고) · 줄마다 R1 근거 · 추천 첫째 · 선택창 4 문항 이하 | `lumi-director` · **Opus** | `C:\tmp\lumi-0360-k022\K-022-draft.md` 하나(저장소 쓰기 0) | 초안 + 「R1 표에 없어 못 정한 것」 목록 | — (0361 이 KENNY.md 에 올릴 때 감독이 다시 본다) |
+
+⛔ⓐ 는 메인 트리에 아무것도 쓰지 않는다 — 패치는 **O1 커밋 뒤 · 게이트 창 밖**에 메인이 적용·커밋(`test(engine)` · 파일 이름으로 add). ⛔ⓐ ⓑ 둘 다 전수 `npm test` · qa-gate · flow-qa 0(제약 ③⑤ · O1 의 창과 겹치지 않게). worktree 는 `C:\tmp` · 정션은 README §8-b 12 · 끝에 지운다.
+
+### 12-4. 11장 §2 `calendar.precision` 셀 — 새 글자 (감독 글자 · ⓐ 가 옮긴다)
+
+지금: `` `reason` = `'leap-unknown'` 앞에 두 후보 사유의 합집합(기존 `+` 이음 · 정해진 순서) ``
+새: `` `reason` = 맨 앞 `'leap-unknown'` 하나 + 두 후보 사유의 합집합(기존 `+` 이음 · 차례 = `engine/saju.js` `precisionAt` 이 잇는 차례 `out-of-range` → `term-day-no-hour` → `midnight-term` → `late-ja-hour` · 후보 순서 무관) ``
+(「앞에」가 「그 앞에」로 읽혀 거꾸로였다 — 코드 · §11-6 · §11-0 은 처음부터 맨 앞. 동작 바뀜 0.)
+
+### 12-5. O1 뒤 사슬 — 모델 · 병렬
+
+| 줄 | 무엇 | 모델 | 같이 도는 것 |
+|---|---|---|---|
+| O1 qa | §3 ①~⑧ + §9-5 ⑨ + §10-8 ⑩~⑬ + L2 qa 틈 1(음력 1939 = 표 밖 · 숫자로 치면 닿는다) — **둘로 나눈다**: **qa-A**(사용자 · 화면: ①②③④⑥⑧⑩⑪⑫ · 캡처 430/390/360) ∥ **qa-B**(개발 · 프라이버시: ⑤⑦⑨⑬ + 1939 + ⓐ G1-b 커밋 검증) | **Opus × 2** | 둘뿐(Opus 둘 = 상한) · 서버는 `listen(0)` · 원자료 `_workspace/0360/O1/qa/A/` · `/B/` · 판정 파일 하나에 관점별 소제목(메인 전사 · K-020 전) |
+| O1 고침 | qa 가 **자리까지 짚은** 결함 = Sonnet(이어받기) · 배치 · 상태를 다시 정해야 하는 결함 = Opus · 만세력 빈 일주가 무너지면 = **트리거 C**(director) · 오늘 면이 비어 보이면 = §9-6 K1 문안으로 director | Sonnet / Opus | 고친 관점만 Opus qa 재검 |
+| G | 두 판(`npm run qa` · 쉼 · `npm test`) + flow-qa · 표 읽기 ms | **Sonnet** | ⛔**혼자**(저장소 쓰기 0 · 다른 node · Playwright 0 — 표 읽기 ms 가 CPU 를 잰다) |
+| P | K-021 체크(Sonnet) → 메인 물음 → ① 이면 push 1 회 → 프로덕 qa(사용자 넷 × 430/360) | 체크 Sonnet · 프로덕 qa **Opus** | 프로덕 qa ∥ **E 초안**(Sonnet · `C:\tmp` 에 · 프로덕 줄만 비워 둠) |
+| E | 보고 0361 — 초안에 프로덕 줄 채움 · `report-check` exit 0 · `0228-guard` · `0224-guard` | **Sonnet** | — |
+| 0361 | 웨이브 종료 심사 + K-022 등재(ⓑ 초안 · 추천 첫째) | director **Opus** | — |
+
+### 12-6. 디자인 · Kenny · 못 본 것 · 지표
+
+- 디자인: 없음. Kenny: **없음**(상한 · 모델 배분은 Kenny 가 감독에게 맡긴 것 · K1~K6 아님 · K-022 는 0361 에 올린다 · K-021 그대로).
+- 못 본 것: O1 이 지금 어느 단계인지(`_workspace/0360/O1/red-lunarCalendar.txt` 하나 = 빨강 단계로 추정 · 이 파일 · README · RULES · STATE 를 쓴 시각이 O1 의 시험 창과 겹치는지 안 쟀다 · 쓴 것은 기존 파일 편집뿐 · 새 파일 0) · G1 qa 원자료 `raw-*.txt` 전문 · R1 표 전문(머리만) · 셋째 자리를 연 뒤 실제 한도 소모.
+- 지표: 트리거 = Kenny 상설 지시(에스컬레이션 아님) · Kenny 0 · 새 글자 0(장 셀 1 = 어순 정정) · 감독 자기 결함 1(§11-2 의 11장 셀 「앞에」 어순 · qa 가 잡음) · 병렬 줄 2 · 상한 2 → 3.
