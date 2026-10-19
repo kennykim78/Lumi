@@ -2129,6 +2129,16 @@ export const INCOMING_STATUS = Object.freeze({
   /* ★RC25-N(2026-10-19 · `0360 §14-4` N-imp) — 설정 4e 「생일」 편집 슬롯 두 판(18a·18b) 도착 = 도착 때 미구현 → **0361 N-web 에서 착지**(슬롯 바탕 surface + 위 1px border). 판 43 → 45 · 미구현 6 → 4(착지 30 → 32). */
   'RC25-N:18a': { status: '착지', impl: 'public/assets/base.css', note: '[0361 N-web 착지 근거: .settings-editor 바탕 surface-alt → surface + border-top 1px --color-border · 잠금 `web/settingsEditorSlot.test.js` E1~E4(HEAD 빨강 3/4 → 초록 · 원자료 _workspace/0361/N-web/) · 트랙(BirthPicker) 무접촉 · 새 토큰 0 · 새 글자 0 · 픽셀 비교 아님] 설정 4e 「생일」 편집 슬롯 펼침 — 음력 · 윤달 「몰라요」 · 후보 ㄱ(슬롯 바탕 흰색 · 위 hairline) 390/360' },
   'RC25-N:18b': { status: '착지', impl: 'public/assets/base.css', note: '[0361 N-web 착지 근거: 18a 와 같은 규칙 하나(.settings-editor) · 잠금 E1~E4] 설정 4e 「생일」 편집 슬롯 펼침 — 양력 사용자(윤달 줄 없음) 390' },
+  /* ★RC26-P(2026-10-19 · `0362 §13-5`) — v2 두 사람 방 아홉 판(19a~19h · 19b-2 포함) 도착 = **전부 미구현**(구현 대기). 판 45 → 54 · 미구현 4 → 13(착지 32 · 미대조 2 · 비화면 7 불변). */
+  'RC26-P:19a': { status: '미구현', impl: '', note: '두 사람 방 v2 — 19a 호스트 반쪽 360/430 · 구현 대기' },
+  'RC26-P:19b': { status: '미구현', impl: '', note: '두 사람 방 v2 — 19b 360/430 · 구현 대기' },
+  'RC26-P:19b-2': { status: '미구현', impl: '', note: '두 사람 방 v2 — 19b-2 390 · 구현 대기' },
+  'RC26-P:19c': { status: '미구현', impl: '', note: '두 사람 방 v2 — 19c · 구현 대기' },
+  'RC26-P:19d': { status: '미구현', impl: '', note: '두 사람 방 v2 — 19d · 구현 대기' },
+  'RC26-P:19e': { status: '미구현', impl: '', note: '두 사람 방 v2 — 19e · 구현 대기' },
+  'RC26-P:19f': { status: '미구현', impl: '', note: '두 사람 방 v2 — 19f · 구현 대기' },
+  'RC26-P:19g': { status: '미구현', impl: '', note: '두 사람 방 v2 — 19g · 구현 대기' },
+  'RC26-P:19h': { status: '미구현', impl: '', note: '두 사람 방 v2 — 19h · 구현 대기' },
 });
 
 /**

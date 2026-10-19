@@ -1353,17 +1353,20 @@ test('IN1 ★incoming 판 전수가 선언과 **양방향**으로 맞는다 — 
 /* ★2026-10-19 `0361` N-web — RC25-N 두 판(18a·18b) **미구현 → 착지**(.settings-editor 바탕 surface + 위 hairline · 잠금 `web/settingsEditorSlot.test.js`). 착지 30 → 32 · 미구현 6 → 4(판 45 · 미대조 2 · 비화면 7 불변).
  * ★2026-10-19 `0360 §14-4` N-imp — RC25-N 두 판(18a·18b) 도착 = 전부 **미구현**(구현 대기). 판 43 → 45 · 미구현 4 → 6(착지 30 · 미대조 2 · 비화면 7 불변).
  * ★2026-10-15 `0360 §10-10` — RC25-M 네 판(17a·17b·17c·17c-6) 도착 = 전부 **미구현**(O1 이행 대기). 판 39 → 43 · 미구현 0 → 4(착지 30 · 미대조 2 · 비화면 7 불변). */
-test('IN3 ★incoming 상태별 절대수 — 착지 32 · 미대조 2 · 비화면 7 · 미구현 4', { skip: INC_MISSING }, () => {
+/* ★2026-10-19 `0362 §13-5` — RC26-P 아홉 판(19a·19b·19b-2·19c·19d·19e·19f·19g·19h) 도착 = 전부 **미구현**(구현 대기). 판 45 → 54 · 미구현 4 → 13(착지 32 · 미대조 2 · 비화면 7 불변).
+ *   `13b-ref` 는 `data-vp` 대조 판일 뿐 `<div id>` 판이 아니라 세지 않는다. */
+test('IN3 ★incoming 상태별 절대수 — 착지 32 · 미대조 2 · 비화면 7 · 미구현 13', { skip: INC_MISSING }, () => {
   const m = incomingMatrix();
   const by = (s) => m.rows.filter((r) => r.status === s).map((r) => r.key).sort();
-  assert.equal(m.rows.length, 45, '★incoming 판 = RC16-D 6 + RC17-E 4 + RC18-F 3 + RC19-G 1 + RC20-H 2 + RC21-I 6 + RC22-J 5 + RC23-K 6(0336 §9-4 R0) + RC24-L 6(0352 §10-4 D3) + RC25-M 4(0360 §10-10) + RC25-N 2(0360 §14-4)');
+  assert.equal(m.rows.length, 54, '★incoming 판 = RC16-D 6 + RC17-E 4 + RC18-F 3 + RC19-G 1 + RC20-H 2 + RC21-I 6 + RC22-J 5 + RC23-K 6(0336 §9-4 R0) + RC24-L 6(0352 §10-4 D3) + RC25-M 4(0360 §10-10) + RC25-N 2(0360 §14-4) + RC26-P 9(0362 §13-5)');
   assert.deepEqual(by('착지'), ['RC16-D:8a', 'RC16-D:8b', 'RC16-D:8f', 'RC17-E:9a', 'RC17-E:9b', 'RC17-E:9c', 'RC17-E:9d',
     'RC18-F:10a', 'RC18-F:10b', 'RC18-F:10c', 'RC19-G:11a', 'RC20-H:12a', 'RC20-H:12b', 'RC21-I:13a', 'RC21-I:13b', 'RC21-I:13c', 'RC21-I:13d', 'RC21-I:13e', 'RC23-K:15a', 'RC23-K:15b', 'RC23-K:15c', 'RC23-K:15d', 'RC23-K:15e', 'RC23-K:15f',
     'RC24-L:16a', 'RC24-L:16b', 'RC24-L:16c', 'RC24-L:16d', 'RC24-L:16e', 'RC24-L:16f', 'RC25-N:18a', 'RC25-N:18b'],
   '★착지 판이 8a·8b·8f + 9a~9d + 10a~10c + 11a + 12a·12b + 13a~13e + 15a~15f(0336 R2~R6 · 0358 C1 로 15a·15e 올림) + 16a~16f(0352 D4 · 0358 C1) + 18a·18b(0361 N-web) 가 아니다');
   assert.deepEqual(by('미대조'), ['RC16-D:8d', 'RC16-D:8e']);
   assert.deepEqual(by('비화면'), ['RC16-D:8c', 'RC21-I:13f', 'RC22-J:14a', 'RC22-J:14b', 'RC22-J:14c', 'RC22-J:14d', 'RC22-J:14e']);
-  assert.deepEqual(by('미구현'), ['RC25-M:17a', 'RC25-M:17b', 'RC25-M:17c', 'RC25-M:17c-6']);
+  assert.deepEqual(by('미구현'), ['RC25-M:17a', 'RC25-M:17b', 'RC25-M:17c', 'RC25-M:17c-6',
+    'RC26-P:19a', 'RC26-P:19b', 'RC26-P:19b-2', 'RC26-P:19c', 'RC26-P:19d', 'RC26-P:19e', 'RC26-P:19f', 'RC26-P:19g', 'RC26-P:19h']);
   for (const r of m.rows.filter((x) => x.status === '착지')) {
     assert.ok(existsSync(join(ROOT, r.impl)), `${r.key} 착지인데 impl 이 없다`);
   }
@@ -1397,11 +1400,11 @@ test('T1a E 버킷 범위 줄 — 순수 함수 · 세 수는 입력에서 계�
   assert.equal(eBucketLine([], { rows: [] }), 'E 버킷 = 라이브 아트보드 0 중 미구현 0 · incoming 판 0 는 E 버킷 밖');
 });
 
-test('T1b 현재 값 74 · 15 · 45 가 CLI 출력에 한 줄로 찍힌다', { skip: LIVE_MISSING && '컴프 스냅샷 부재 — 검사 불가' }, async () => {
+test('T1b 현재 값 74 · 15 · 54 가 CLI 출력에 한 줄로 찍힌다', { skip: LIVE_MISSING && '컴프 스냅샷 부재 — 검사 불가' }, async () => {
   const { eBucketLine } = await import('./comp-coverage-matrix.mjs');
   const { rows } = matrix(LIVE);
   const line = eBucketLine(rows, incomingMatrix());
-  assert.equal(line, 'E 버킷 = 라이브 아트보드 74 중 미구현 15 · incoming 판 45 는 E 버킷 밖');
+  assert.equal(line, 'E 버킷 = 라이브 아트보드 74 중 미구현 15 · incoming 판 54 는 E 버킷 밖');
   const { spawnSync } = await import('node:child_process');
   const r = spawnSync(process.execPath, [join(ROOT, 'tools', 'comp-coverage-matrix.mjs')], { encoding: 'utf8', cwd: ROOT });
   const hits = r.stdout.split('\n').filter((l) => l === line);

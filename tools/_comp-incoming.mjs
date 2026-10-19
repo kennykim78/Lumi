@@ -157,6 +157,12 @@ export const INCOMING_KNOWN = Object.freeze([
    *   절대수 = 라이브 `read_file`(13,379B · etag `1792386126213656`). */
   Object.freeze({ file: 'RC25-N-settings-birth.dc.html', req: 'RC25-N', role: 'boards', canon: 'live-Lumi-v2.dc.html',
     boards: Object.freeze(['18a', '18b']) }),
+  /* ★RC26-P(2026-10-19 · director 수락 `0362 §13`(갈래 O1 · r1b 수 확인) · 반입 `§13-5`) — **v2 두 사람 방**(판 파일 하나 · copy 파일 없음).
+   *   판 id 아홉 = 19a · 19b · 19b-2 · 19c · 19d · 19e · 19f · 19g · 19h(`<div id>` 실측 9/9). 프레임 `data-vp` = 19a-360 · 19a-430 · 19b-360 · 19b-430 · 19b2-390 · 19c · 19d · 19e · 19f · 19h
+   *   + `13b-ref` 대조 판(`data-vp` 만 · `<div id>` 판 아님 → 세지 않는다).
+   *   절대수 = 라이브 `read_file`(53,714B · etag `1792411049853332`). */
+  Object.freeze({ file: 'RC26-P-pair-room.dc.html', req: 'RC26-P', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['19a', '19b', '19b-2', '19c', '19d', '19e', '19f', '19g', '19h']) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);

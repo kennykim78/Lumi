@@ -1,0 +1,533 @@
+<!-- REQ:RC26-P brief:_workspace/design/RC26-P/brief.md author:lumi-designer · v2 · 두 사람 방 · 19a 호스트 반쪽(360·430) · 19b 게스트 합류 폼(360·430) · 19b-2 음력·윤달 몰라요·시 몰라요(390) · 19c 게스트 착지 = 7e ③ + 방 칩 · 19d 해금 순간(호스트) + 정지 판 · 19e 방 안 걸음 = 13b + 방 칩(13b 대조 판 곁) · 19f 다시 열기 행 · 19g 사라진 · 가득 찬 · 열 수 없는 방 · 19h 자정 넘은 방 -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;background:#E7E4DD;-webkit-font-smoothing:antialiased;font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  a{color:#A9647A;text-decoration:none;}
+  a:hover{color:#8E4A61;}
+  button{font-family:inherit;}
+  .bd{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:#FBFAF7;padding:3px 9px;border-radius:999px;background:#A9647A;}
+  .hd{display:flex;align-items:center;gap:10px;}
+  .ht{font-size:14px;color:#6E6A63;font-weight:500;}
+  .row{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap;}
+  .col{display:flex;flex-direction:column;gap:9px;}
+  .fl{font-size:12px;font-weight:700;color:#8C877F;}
+  .nts{width:100%;max-width:980px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#A6A199;line-height:1.6;}
+  .vp{position:relative;flex:none;background:linear-gradient(#FAEDEF,rgba(250,237,239,0) 200px),#FBFAF7;border:1px solid #DED9D0;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;color:#2B2A28;}
+  .sc{flex:1;min-height:0;padding:26px 24px;display:flex;flex-direction:column;gap:16px;}
+  .vl{position:absolute;left:0;right:0;height:0;border-top:1px dashed #A9647A;pointer-events:none;}
+  .vl span{position:absolute;right:6px;top:-17px;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#A9647A;background:#FBFAF7;padding:0 4px;}
+  .tab{height:56px;flex:none;background:#FFFFFF;border-top:1px solid #ECE8E1;display:flex;align-items:center;justify-content:space-around;}
+  .ti{width:22px;height:22px;border-radius:50%;background:#E4DFD6;}
+  .hr{display:flex;align-items:center;gap:10px;}
+  .bk{width:44px;height:44px;flex:none;border-radius:50%;background:#FFFFFF;border:1px solid #E4DFD6;display:flex;align-items:center;justify-content:center;font-size:22px;color:#6E6A63;line-height:1;padding-bottom:3px;}
+  .tt{font-size:16px;font-weight:600;letter-spacing:-0.01em;}
+  .sp{flex:1;}
+  .fc{font-size:12px;font-weight:700;color:#8E4A61;background:#F8E3EA;border-radius:999px;padding:4px 10px;}
+  .rcw{position:relative;display:flex;flex:none;}
+  .rc{font-size:11.5px;line-height:15px;font-weight:600;color:#6E6A63;background:#FFFFFF;border:1px solid #E4DFD6;border-radius:999px;padding:2px 9px;white-space:nowrap;}
+  .dvw{position:relative;height:1px;background:#F0ECE5;}
+  .dc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11.5px;line-height:15px;font-weight:600;color:#6E6A63;background:#F6F4EF;border:1px solid #E4DFD6;border-radius:999px;padding:2px 9px;white-space:nowrap;}
+  .rl{display:flex;gap:5px;}
+  .br{flex:1;height:3px;border-radius:999px;background:#E4DFD6;}
+  .br.on{background:#A9647A;}
+  .cd{background:#FFFFFF;border:1px solid #ECE8E1;border-radius:24px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;}
+  .cs{flex:1;background:#FFFFFF;border:1px solid #ECE8E1;border-radius:24px;padding:16px 15px;display:flex;flex-direction:column;gap:10px;}
+  .lr{display:flex;align-items:center;gap:8px;}
+  .dt{width:7px;height:7px;border-radius:50%;flex:none;}
+  .dtm{background:#C9843F;}
+  .dtc{background:#A9647A;}
+  .lm{font-size:11.5px;font-weight:700;color:#96835F;}
+  .lc2{font-size:11.5px;font-weight:700;color:#8E4A61;}
+  .slot{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:9px;display:block;padding:9px 10px;line-height:1.55;}
+  .slotl{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:10px 12px;line-height:1.6;}
+  .dv{height:1px;background:#F0ECE5;}
+  .q{font-size:20px;font-weight:600;line-height:1.45;letter-spacing:-0.02em;margin:0;}
+  .ln{font-size:14px;color:#6E6A63;line-height:1.6;}
+  .h1{font-size:26px;font-weight:600;margin:6px 0 0;letter-spacing:-0.02em;line-height:1.4;}
+  .cta{width:100%;min-height:56px;background:#A9647A;border:none;color:#FFFFFF;font-size:17px;font-weight:600;padding:17px;border-radius:20px;cursor:pointer;}
+  .cto{width:100%;min-height:56px;background:#FFFFFF;border:1.5px solid #A9647A;color:#8E4A61;font-size:17px;font-weight:600;padding:17px;border-radius:20px;cursor:pointer;}
+  .ttl{font-size:13px;color:#A6A199;text-align:center;line-height:1.6;}
+  .inv{background:#FFFFFF;border:1px solid #ECE8E1;border-radius:24px;padding:18px 20px;display:flex;flex-direction:column;gap:16px;}
+  .qrw{display:flex;align-items:center;gap:16px;}
+  .qr{width:96px;height:96px;flex:none;border-radius:14px;background:repeating-linear-gradient(135deg,#F1EFF7 0 6px,#FFFFFF 6px 12px);border:1px dashed #CFC8E4;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;}
+  .cdl{display:flex;flex-direction:column;gap:8px;min-width:0;}
+  .cdk{font-size:13px;color:#6E6A63;}
+  .cdv{font-family:ui-monospace,Menlo,monospace;font-size:22px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:4px 10px;align-self:flex-start;}
+  .wt{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:#8C877F;}
+  .wd3{display:flex;gap:3px;}
+  .wd3 span{width:5px;height:5px;border-radius:50%;background:#C4BFB6;}
+  .rad{display:flex;flex-direction:column;gap:10px;}
+  .ro{display:flex;align-items:center;gap:12px;min-height:56px;background:#FFFFFF;border:1px solid #E4DFD6;border-radius:18px;padding:0 18px;}
+  .ro.on{background:#FAEDEF;border:1.5px solid #A9647A;}
+  .rdo{width:20px;height:20px;border-radius:50%;flex:none;border:1.5px solid #C4BFB6;background:#FFFFFF;}
+  .ro.on .rdo{border:6px solid #A9647A;}
+  .rt{font-size:17px;font-weight:600;color:#2B2A28;}
+  .skip{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;font-weight:600;color:#A9647A;}
+  .note2{font-size:13px;color:#8C877F;line-height:1.6;}
+  .toast{position:absolute;left:16px;right:16px;bottom:88px;display:flex;align-items:center;gap:12px;background:#2B2A28;color:#FBFAF7;border-radius:16px;box-shadow:0 14px 34px rgba(43,42,40,0.10);padding:15px 16px;font-size:15px;font-weight:500;}
+  .tck{position:relative;flex:none;width:22px;height:22px;border-radius:50%;background:#4F9A86;}
+  .tck span{position:absolute;left:6px;top:7px;width:9px;height:5px;border-left:2px solid #FBFAF7;border-bottom:2px solid #FBFAF7;transform:rotate(-45deg);}
+  .ttx{flex:1;min-width:0;line-height:1.45;}
+  .fr{outline:2px solid #A9647A;outline-offset:4px;border-radius:6px;}
+  .dice{width:96px;height:96px;border-radius:24px;background:linear-gradient(160deg,#FFF6F8,#F6E3E8);border:1.5px solid #A9647A;box-shadow:0 8px 18px rgba(169,100,122,.16);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:center;padding:16px;}
+  .pip{width:10px;height:10px;border-radius:50%;background:#A9647A;}
+  .scr{padding:30px 24px 28px;display:flex;flex-direction:column;gap:22px;}
+  .jq{display:flex;flex-direction:column;gap:8px;}
+  .jh{font-size:26px;font-weight:600;margin:0;letter-spacing:-0.02em;line-height:1.35;}
+  .js{font-size:14px;color:#6E6A63;line-height:1.6;}
+  .lb{font-size:13px;color:#6E6A63;margin-bottom:9px;}
+  .bf{display:flex;flex-direction:column;gap:9px;}
+  .bf .lb{margin-bottom:0;}
+  .fa{color:#A6A199;}
+  .bi{background:#FFFFFF;border:1.5px solid #A9647A;border-radius:18px;padding:18px 20px;font-size:30px;font-weight:300;letter-spacing:0.02em;line-height:1.3;}
+  .phd{color:#CFC8BC;}
+  .tin{background:#FFFFFF;border:1px solid #ECE8E1;border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:6px;font-size:16px;line-height:24px;}
+  .tri{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #A6A199;flex:none;}
+  .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:#F3F1EC;border-radius:14px;}
+  .sg{min-height:44px;border:1px solid transparent;background:transparent;border-radius:10px;font-size:15px;color:#6E6A63;cursor:pointer;}
+  .sg.on{background:#FFFFFF;border-color:#DED9D0;color:#2B2A28;font-weight:600;}
+  .tg{align-self:flex-start;min-height:44px;padding:0 8px;border:none;background:transparent;color:#A9647A;font-size:14px;font-weight:500;cursor:pointer;}
+  .pn{display:flex;flex-direction:column;gap:14px;padding:16px;border:1px solid #ECE8E1;border-radius:18px;background:#FFFFFF;}
+  .sels{display:flex;gap:10px;}
+  .sel{flex:1;height:44px;background:#FFFFFF;border:1px solid #ECE8E1;border-radius:12px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;font-size:16px;color:#A6A199;}
+  .wds{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));}
+  .wd{text-align:center;font-size:12px;color:#A6A199;height:20px;display:flex;align-items:center;justify-content:center;}
+  .gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:6px;}
+  .day{height:48px;border-radius:10px;font-size:15px;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;color:#CFC8BC;}
+  .lp{display:flex;flex-direction:column;gap:6px;padding:4px 2px 0;}
+  .lq{font-size:15px;font-weight:600;line-height:24px;}
+  .lcp{font-size:13px;line-height:18px;color:#6E6A63;}
+  .hrw{display:flex;gap:8px;}
+  .hu{flex:none;display:flex;align-items:center;padding:0 16px;min-height:56px;border-radius:18px;font-size:15px;background:#FFFFFF;color:#6E6A63;border:1px solid #ECE8E1;}
+  .hu.on{background:#A9647A;color:#FFFFFF;font-weight:600;border:1.5px solid #A9647A;}
+  .hp{flex:1;background:#FFFFFF;border:1px solid #ECE8E1;border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:10px;font-size:16px;color:#CFC8BC;}
+  .hp.off{background:#F6F4EF;border:1px dashed #E4DFD6;color:#C4BFB6;}
+  .hp .tri{margin-left:auto;}
+  .ft{display:flex;flex-direction:column;gap:14px;margin-top:6px;}
+  .sk{background:#ECE8E1;border-radius:8px;}
+  .dr{min-height:48px;border-radius:999px;background:#FFFFFF;border:1px solid #ECE8E1;}
+  .rs{background:#FFFFFF;border:1px solid #EFD2DA;border-radius:20px;padding:12px 12px 12px 18px;display:flex;align-items:center;gap:10px;}
+  .rsq{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.45;}
+  .rsb{flex:none;min-height:44px;padding:0 16px;border:none;border-radius:999px;background:#F8E3EA;color:#8E4A61;font-size:14px;font-weight:600;cursor:pointer;}
+  .gc{flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px;padding:0 8px;}
+  .gs{font-size:20px;font-weight:600;line-height:1.45;letter-spacing:-0.02em;text-align:center;margin:0;}
+  .gb{display:flex;flex-direction:column;gap:10px;}
+  .mx{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#A9647A;}
+</style>
+</helmet>
+
+<section id="turn-19" style="padding:56px 64px 40px;min-width:max-content;">
+  <div style="margin-bottom:36px;max-width:980px;">
+    <div style="font-size:13px;font-weight:700;color:#A9647A;letter-spacing:0.04em;margin-bottom:10px;">RC26-P · v2 · 두 사람 방 · 걸음 앞뒤의 이동 + 방 머리 칩 · 점수 0 · 잠금 0 · 블러 0</div>
+    <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0 0 12px;color:#2B2A28;"><a href="#19a">19a</a> · <a href="#19b">19b</a> · <a href="#19b-2">19b-2</a> · <a href="#19c">19c</a> · <a href="#19d">19d</a> · <a href="#19e">19e</a> · <a href="#19f">19f</a> · <a href="#19g">19g</a> · <a href="#19h">19h</a></h2>
+    <div style="font-size:15px;color:#6E6A63;line-height:1.7;">걸음 화면(7e · 13a~13f)은 다시 그리지 않았다 — 19e · 19h 는 13b 를 그대로 옮기고 머리 칩만 얹었다. 각 판 머리의 수는 이 문서가 그려진 뒤 잰다(「재는 중」 자리).</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:56px;">
+
+    <!-- 19a -->
+    <div id="19a" data-screen-label="19a" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">19a</span><span class="ht">호스트 반쪽 — 나의 오늘 한 틀(위) · 초대(아래) · 탭바</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">360 × 800 · <span data-role="m" data-for="19a-360">첫 손잡이 아래 끝 = (재는 중)</span></div>
+        <div class="vp" data-vp="19a-360" data-h="800" style="width:360px;height:800px;">
+          <div class="sc">
+            <div class="hr"><span class="bk">‹</span><span class="tt">궁합</span></div>
+            <div class="cd" data-role="todayOne">
+              <div class="lr"><span class="dt dtm"></span><span class="lm">나의 오늘</span></div>
+              <span class="slotl">{signal0}</span>
+            </div>
+            <div class="ln">상대가 들어오면 두 사람의 관계가 열려요</div>
+            <p class="q">함께 볼 사람을 불러 볼까요?</p>
+            <div class="inv">
+              <button class="cto" data-role="firstHandle">초대 링크 공유</button>
+              <div class="qrw"><span class="qr">{qr}</span><div class="cdl"><span class="cdk">참여 코드</span><span class="cdv">{code}</span></div></div>
+            </div>
+            <div class="wt"><span class="wd3" aria-hidden="true"><span></span><span></span><span></span></span>상대를 기다리고 있어요</div>
+            <div class="ttl">이 방은 6시간 뒤 자동으로 사라져요 · 프라이버시를 위해 짧게만 열려요</div>
+          </div>
+          <div class="tab"><span class="ti"></span><span class="ti"></span><span class="ti"></span><span class="ti"></span></div>
+          <div class="vl" style="top:744px;" aria-hidden="true"><span>744 · 탭바 위</span></div>
+        </div></div>
+        <div class="col"><div class="fl">430 × 932 · <span data-role="m" data-for="19a-430">첫 손잡이 아래 끝 = (재는 중)</span></div>
+        <div class="vp" data-vp="19a-430" data-h="932" style="width:430px;height:932px;">
+          <div class="sc">
+            <div class="hr"><span class="bk">‹</span><span class="tt">궁합</span></div>
+            <div class="cd" data-role="todayOne">
+              <div class="lr"><span class="dt dtm"></span><span class="lm">나의 오늘</span></div>
+              <span class="slotl">{signal0}</span>
+            </div>
+            <div class="ln">상대가 들어오면 두 사람의 관계가 열려요</div>
+            <p class="q">함께 볼 사람을 불러 볼까요?</p>
+            <div class="inv">
+              <button class="cto" data-role="firstHandle">초대 링크 공유</button>
+              <div class="qrw"><span class="qr">{qr}</span><div class="cdl"><span class="cdk">참여 코드</span><span class="cdv">{code}</span></div></div>
+            </div>
+            <div class="wt"><span class="wd3" aria-hidden="true"><span></span><span></span><span></span></span>상대를 기다리고 있어요</div>
+            <div class="ttl">이 방은 6시간 뒤 자동으로 사라져요 · 프라이버시를 위해 짧게만 열려요</div>
+          </div>
+          <div class="tab"><span class="ti"></span><span class="ti"></span><span class="ti"></span><span class="ti"></span></div>
+        </div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note">차례 = 뒤로 · 「나의 오늘」 한 틀 → 「상대가 들어오면…」 한 줄 → 질문 → 초대 카드 → 기다림 줄 → 6 시간 안내. 화면 주인은 위의 한 틀이다(카드 폭 = 화면 폭 · 슬롯 글자 14 — 13b 두 틀의 12 보다 한 단계 크다 · 7e ④ 와 같은 점 · 라벨 꼴).</div>
+        <div data-role="note">한 틀 = 13b 두 틀의 왼쪽 틀을 화면 폭으로 편 것(흰 · hairline · 반경 24 · 점 = 오늘 면 호박 · 라벨 = signal-label). 상대 틀 자리는 비우지 않고 그리지 않는다(빈 틀 = 잠금처럼 읽힌다 · 기준 2).</div>
+        <div data-role="note">초대 = 한 행동의 세 손잡이를 카드 하나에: 「초대 링크 공유」(주 버튼 · 첫 손잡이) → 아래 줄 QR · 참여 코드. 버튼 꼴 = 테두리 꼴(r1 · 19g① 「홈으로」 에 있던 .cto 그대로 · 바탕 = 카드 바탕 흰 · 테두리 1.5 장밋빛 · 글자 장밋빛 진함 · 56 · 반경 20 · 새 값 0) — 채운 막대가 「나의 오늘」 틀보다 먼저 읽혀서 한 단계 낮췄다(0362 §12 ⑥).</div>
+        <div data-role="note">{qr} · {code} = 자리표시(QR 그림 · 여섯 자리 코드는 코드가 채운다 · v1 renderQrTo 동작). 기다림 점 셋 = 정지(움직임은 코드 · reduced-motion 이면 정지).</div>
+        <div data-role="note">⛔ 「입력한 정보는 이 기기에만 저장돼요」 0 — 그 자리가 party.ttlNotice.</div>
+      </div>
+    </div>
+
+    <!-- 19b -->
+    <div id="19b" data-screen-label="19b" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">19b</span><span class="ht">게스트 합류 폼 — join 문서 · 무설치 · 탭바 없음 · 처음 연 때(양력 · 패널 펼침 · 빈칸)</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">360 × 800 · <span data-role="m" data-for="19b-360">첫 손잡이 아래 끝 = (재는 중)</span></div>
+        <div class="vp" data-vp="19b-360" data-h="800" style="width:360px;min-height:800px;"><div class="scr">
+          <div class="hr" style="min-height:24px;"><span class="rc" data-role="roomChip">함께 보는 방 · {호스트 이름}</span></div>
+          <div class="jq"><h1 class="jh">생일을 알려 주세요</h1><div class="js">넣은 생일로 두 사람의 관계를 같이 봐요</div></div>
+          <div class="bf" data-role="birthField">
+            <div class="lb">생년월일</div>
+            <div class="bi" data-role="firstHandle"><span class="phd">YYYY.MM.DD</span></div>
+            <div class="seg" role="radiogroup" aria-label="생일 달력"><button class="sg on" role="radio" aria-checked="true">양력</button><button class="sg" role="radio" aria-checked="false">음력</button></div>
+            <div class="pn" role="group" aria-label="생년월일 선택">
+              <div class="sels"><div class="sel"><span>연</span><span class="tri"></span></div><div class="sel"><span>월</span><span class="tri"></span></div></div>
+              <div class="wds" aria-hidden="true"><span class="wd">일</span><span class="wd">월</span><span class="wd">화</span><span class="wd">수</span><span class="wd">목</span><span class="wd">금</span><span class="wd">토</span></div>
+              <div class="gr"><span class="day">1</span><span class="day">2</span><span class="day">3</span><span class="day">4</span><span class="day">5</span><span class="day">6</span><span class="day">7</span><span class="day">8</span><span class="day">9</span><span class="day">10</span><span class="day">11</span><span class="day">12</span><span class="day">13</span><span class="day">14</span><span class="day">15</span><span class="day">16</span><span class="day">17</span><span class="day">18</span><span class="day">19</span><span class="day">20</span><span class="day">21</span><span class="day">22</span><span class="day">23</span><span class="day">24</span><span class="day">25</span><span class="day">26</span><span class="day">27</span><span class="day">28</span><span class="day">29</span><span class="day">30</span><span class="day">31</span></div>
+            </div>
+          </div>
+          <div><div class="lb">부르는 이름</div><div class="tin"><span class="phd">예) 나</span></div></div>
+          <div><div class="lb">태어난 시 <span class="fa">(선택)</span></div><div class="hrw"><span class="hu">몰라요</span><div class="hp"><span>시</span><span class="tri"></span></div></div></div>
+          <div class="ft"><button class="cta" data-role="enter">들어가기</button><div class="ttl">이 방은 6시간 뒤 자동으로 사라져요 · 프라이버시를 위해 짧게만 열려요</div></div>
+        </div><div class="vl" style="top:800px;" aria-hidden="true"><span>800</span></div></div></div>
+        <div class="col"><div class="fl">430 × 932 · <span data-role="m" data-for="19b-430">첫 손잡이 아래 끝 = (재는 중)</span></div>
+        <div class="vp" data-vp="19b-430" data-h="932" style="width:430px;min-height:932px;"><div class="scr">
+          <div class="hr" style="min-height:24px;"><span class="rc" data-role="roomChip">함께 보는 방 · {호스트 이름}</span></div>
+          <div class="jq"><h1 class="jh">생일을 알려 주세요</h1><div class="js">넣은 생일로 두 사람의 관계를 같이 봐요</div></div>
+          <div class="bf" data-role="birthField">
+            <div class="lb">생년월일</div>
+            <div class="bi" data-role="firstHandle"><span class="phd">YYYY.MM.DD</span></div>
+            <div class="seg" role="radiogroup" aria-label="생일 달력"><button class="sg on" role="radio" aria-checked="true">양력</button><button class="sg" role="radio" aria-checked="false">음력</button></div>
+            <div class="pn" role="group" aria-label="생년월일 선택">
+              <div class="sels"><div class="sel"><span>연</span><span class="tri"></span></div><div class="sel"><span>월</span><span class="tri"></span></div></div>
+              <div class="wds" aria-hidden="true"><span class="wd">일</span><span class="wd">월</span><span class="wd">화</span><span class="wd">수</span><span class="wd">목</span><span class="wd">금</span><span class="wd">토</span></div>
+              <div class="gr"><span class="day">1</span><span class="day">2</span><span class="day">3</span><span class="day">4</span><span class="day">5</span><span class="day">6</span><span class="day">7</span><span class="day">8</span><span class="day">9</span><span class="day">10</span><span class="day">11</span><span class="day">12</span><span class="day">13</span><span class="day">14</span><span class="day">15</span><span class="day">16</span><span class="day">17</span><span class="day">18</span><span class="day">19</span><span class="day">20</span><span class="day">21</span><span class="day">22</span><span class="day">23</span><span class="day">24</span><span class="day">25</span><span class="day">26</span><span class="day">27</span><span class="day">28</span><span class="day">29</span><span class="day">30</span><span class="day">31</span></div>
+            </div>
+          </div>
+          <div><div class="lb">부르는 이름</div><div class="tin"><span class="phd">예) 나</span></div></div>
+          <div><div class="lb">태어난 시 <span class="fa">(선택)</span></div><div class="hrw"><span class="hu">몰라요</span><div class="hp"><span>시</span><span class="tri"></span></div></div></div>
+          <div class="ft"><button class="cta" data-role="enter">들어가기</button><div class="ttl">이 방은 6시간 뒤 자동으로 사라져요 · 프라이버시를 위해 짧게만 열려요</div></div>
+        </div><div class="vl" style="top:932px;" aria-hidden="true"><span>932</span></div></div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note">생일 폼 = 17a / 17c 의 칸 · 트랙 · 패널을 그대로 옮기고 강조색만 궁합 면 장밋빛으로(입력 칸 테두리 · 「달력으로 고르기」 · 고른 날 칸 · 주 버튼) — 7e ① 이 4b 칸을 빌릴 때와 같은 원리. 양력 · 음력 트랙 = 낮은 판 위 흰 칸(17c 그대로).</div>
+        <div data-role="note">태어난 시 = 13e 꼴(「몰라요」가 시 고르기보다 앞 · 같은 높이 · 1급). 부르는 이름 = 17c 칸 그대로(자리 글자 「예) 나」 — 게스트가 자기를 부르는 이름).</div>
+        <div data-role="note">머리 = 뒤로 · 면 제목 없음(무설치 문서는 들어온 곳이 없다) · 방 칩 하나만. 질문 아래 한 줄은 v2room.joinSub. ⛔ storageNote 0 → 그 자리가 ttlNotice.</div>
+        <div data-role="note">처음 열 때 패널이 펼쳐져 「들어가기」는 첫 화면 밖이다(17a 와 같다 · 먼저 할 일이 생일) — 기준 6 의 첫 손잡이 = 생년월일 칸. 날을 고르면 17b 처럼 접힌다.</div>
+      </div>
+    </div>
+
+    <!-- 19b-2 -->
+    <div id="19b-2" data-screen-label="19b-2" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">19b-2</span><span class="ht">같은 폼 — 음력 · 윤달 있는 달(1995 음 8월) · 윤달 「몰라요」 고름 · 시 「몰라요」 고름 · 패널 접힘</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">390 × 844 · <span data-role="m" data-for="19b2-390">들어가기 아래 끝 = (재는 중)</span></div>
+        <div class="vp" data-vp="19b2-390" data-h="844" data-probe="enter" style="width:390px;min-height:844px;"><div class="scr">
+          <div class="hr" style="min-height:24px;"><span class="rc" data-role="roomChip">함께 보는 방 · {호스트 이름}</span></div>
+          <div class="jq"><h1 class="jh">생일을 알려 주세요</h1><div class="js">넣은 생일로 두 사람의 관계를 같이 봐요</div></div>
+          <div class="bf" data-role="birthField">
+            <div class="lb">생년월일</div>
+            <div class="bi"><span>1995.08.15</span></div>
+            <div class="seg" role="radiogroup" aria-label="생일 달력"><button class="sg" role="radio" aria-checked="false">양력</button><button class="sg on" role="radio" aria-checked="true">음력</button></div>
+            <button class="tg" aria-expanded="false">달력으로 고르기</button>
+            <div class="lp" role="group" aria-label="윤달 생일인가요?">
+              <div class="lq">윤달 생일인가요?</div>
+              <div class="lcp">그해 이 달에는 윤달이 한 번 더 있었어요.</div>
+              <div class="seg" role="radiogroup" aria-label="윤달 생일인가요?" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px;"><button class="sg" role="radio" aria-checked="false">아니요</button><button class="sg" role="radio" aria-checked="false">윤달이에요</button><button class="sg on" role="radio" aria-checked="true">몰라요</button></div>
+            </div>
+          </div>
+          <div><div class="lb">부르는 이름</div><div class="tin"><span class="phd">예) 나</span></div></div>
+          <div><div class="lb">태어난 시 <span class="fa">(선택)</span></div><div class="hrw"><span class="hu on">몰라요</span><div class="hp off"><span>시</span><span class="tri"></span></div></div></div>
+          <div class="ft"><button class="cta" data-role="enter">들어가기</button><div class="ttl">이 방은 6시간 뒤 자동으로 사라져요 · 프라이버시를 위해 짧게만 열려요</div></div>
+        </div><div class="vl" style="top:844px;" aria-hidden="true"><span>844</span></div></div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note">윤달 셋 = 17c-6 트랙 그대로(3 열 · 고른 칸 흰 · 테두리 · 600 · aria-checked). 시 「몰라요」 고름 = 13e ⓑ 그대로(채운 장밋빛 · 시 칸은 점선 빈 칸으로 물러남). 「몰라요」 둘 다 축소 0 · 빨간색 0.</div>
+        <div data-role="note">새 꼴 0 — 상태만.</div>
+      </div>
+    </div>
+
+    <!-- 19c -->
+    <div id="19c" data-screen-label="19c" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">19c</span><span class="ht">게스트 착지 = 관계 고르기(7e ③ 그대로) + 머리 방 칩</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">390 × 844 · <span data-role="chip" data-for="19c">방 칩 = (재는 중)</span></div>
+        <div class="vp" data-vp="19c" data-h="844" style="width:390px;height:844px;"><div class="sc">
+          <div class="hr" data-role="head"><span class="bk">‹</span><span class="tt">궁합</span><span class="rcw"><span class="rc" data-role="roomChip">함께 보는 방 · {상대 이름}</span></span></div>
+          <h1 class="h1">오늘은 어떤 관계로 볼까요?</h1>
+          <div class="rad"><div class="ro"><span class="rdo"></span><span class="rt">친구</span></div><div class="ro on"><span class="rdo"></span><span class="rt">연인</span></div><div class="ro"><span class="rdo"></span><span class="rt">일</span></div></div>
+          <div class="skip">고르지 않고 볼게요</div>
+          <div class="note2">고른 관계에 따라 첫 질문이 달라져요.<br>오늘 하루는 그대로예요.</div>
+          <div class="sp"></div>
+          <button class="cta">걸음 시작</button>
+        </div></div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note">7e ③ 의 판을 글자 · 차례 · 간격까지 그대로 옮기고 머리 줄 「궁합」 뒤에 방 칩 하나만 더했다. 방 칩 = 흰 바탕 · hairline(line-default) · 보조 글자색 · 11.5 / 600 · 알약 — 면 칩(채운 compat-soft)과 꼴이 달라 「고른 관계」와 섞여 읽히지 않는다. 누르는 것이 아니다(손잡이 아님 · 높이 21).</div>
+        <div data-role="note">칩 자리 = 머리 줄 안(높이 44 그대로) — 머리 줄 아래 블록을 밀지 않는다.</div>
+      </div>
+    </div>
+
+    <!-- 19d -->
+    <div id="19d" data-screen-label="19d" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">19d</span><span class="ht">해금 순간(호스트) — 19a 가 조작 0 으로 관계 고르기로 바뀐 직후 + 토스트 · ② 정지 판</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">① 바뀐 직후 · 390 × 844 · <span data-role="chip" data-for="19d">방 칩 = (재는 중)</span></div>
+        <div class="vp" data-vp="19d" data-h="844" style="width:390px;height:844px;"><div class="sc">
+          <div class="hr" data-role="head"><span class="bk">‹</span><span class="tt">궁합</span><span class="rcw"><span class="rc" data-role="roomChip">함께 보는 방 · {상대 이름}</span></span></div>
+          <h1 class="h1">오늘은 어떤 관계로 볼까요?</h1>
+          <div class="rad"><div class="ro"><span class="rdo"></span><span class="rt">친구</span></div><div class="ro"><span class="rdo"></span><span class="rt">연인</span></div><div class="ro"><span class="rdo"></span><span class="rt">일</span></div></div>
+          <div class="skip">고르지 않고 볼게요</div>
+          <div class="note2">고른 관계에 따라 첫 질문이 달라져요.<br>오늘 하루는 그대로예요.</div>
+          <div class="sp"></div>
+          <button class="cta">걸음 시작</button>
+        </div>
+        <div class="tab"><span class="ti"></span><span class="ti"></span><span class="ti"></span><span class="ti"></span></div>
+        <div class="toast" role="status"><span class="tck"><span></span></span><span class="ttx">상대가 들어왔어요. 이제 같이 볼 수 있어요</span></div>
+        </div></div>
+        <div class="col"><div class="fl">② 정지 판(reduced-motion) · 390 × 844</div>
+        <div class="vp" style="width:390px;height:844px;"><div class="sc">
+          <div class="hr"><span class="bk">‹</span><span class="tt">궁합</span><span class="rcw"><span class="rc">함께 보는 방 · {상대 이름}</span></span></div>
+          <h1 class="h1 fr" data-role="focusLanding">오늘은 어떤 관계로 볼까요?</h1>
+          <div class="rad"><div class="ro"><span class="rdo"></span><span class="rt">친구</span></div><div class="ro"><span class="rdo"></span><span class="rt">연인</span></div><div class="ro"><span class="rdo"></span><span class="rt">일</span></div></div>
+          <div class="skip">고르지 않고 볼게요</div>
+          <div class="note2">고른 관계에 따라 첫 질문이 달라져요.<br>오늘 하루는 그대로예요.</div>
+          <div class="sp"></div>
+          <button class="cta">걸음 시작</button>
+        </div>
+        <div class="tab"><span class="ti"></span><span class="ti"></span><span class="ti"></span><span class="ti"></span></div>
+        <div class="toast" role="status"><span class="tck"><span></span></span><span class="ttx">상대가 들어왔어요. 이제 같이 볼 수 있어요</span></div>
+        </div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note">바뀌는 차례 = v1 restoreAfterAutoSwap 행동 그대로: 위치(맨 위) → 포커스(질문 줄) → 토스트 한 줄. 관계는 아무것도 골라져 있지 않다(호스트가 아직 안 골랐다 · 7e ③ 은 「연인」 고른 예시 판이었다).</div>
+        <div data-role="note">토스트 = 9a 정식화 꼴(16e 와 같은 값 · 차콜 카드 · 반경 16 · 좌우 16 · 아래 88 · 세이지 체크 22) — 글자가 두 문장이라 두 줄까지 감싼다(16e 는 한 줄 말줄임 · 이 글자는 잘리면 뜻이 반쪽이라 줄바꿈으로 둠 · 감독 판정 칸).</div>
+        <div data-role="note">② 정지 판 = 움직임 0: 반쪽 → 관계 고르기 화면을 겹침 · 미끄럼 없이 바로 바꾸고, 토스트도 올라오지 않고 그 자리에 선다. 포커스 테두리(장밋빛 2 · 간격 4)는 읽어 주기 착지점을 보이려고 그렸다 — 두 판의 다른 점은 움직임뿐이라 그림으로는 같다.</div>
+        <div data-role="note">⚠ 토스트(아래 88)가 「걸음 시작」 버튼 아래쪽과 겹친다 — 16e 와 같은 덧층이라 그대로 그렸다(감독 판정 칸). 방 칩 = 19c 와 같은 자리 · 같은 크기(호스트도 방 안이다 — 브리프 표 19d 칸에 칩이 없어 판정 칸).</div>
+      </div>
+    </div>
+
+    <!-- 19e -->
+    <div id="19e" data-screen-label="19e" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">19e</span><span class="ht">방 안 걸음 하나 — 13b(걸음 ① 끌림 · 굴린 뒤) 그대로 + 머리 방 칩만 · 오른쪽 = 13b 대조 판</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">19e · 390 × 844 · <span data-role="chip" data-for="19e">방 칩 = (재는 중)</span></div>
+        <div class="vp" data-vp="19e" data-h="844" style="width:390px;height:844px;"><div class="sc">
+          <div class="rl" data-role="rail"><span class="br on"></span><span class="br"></span><span class="br"></span><span class="br"></span></div>
+          <div class="hr" data-role="head"><span class="bk">‹</span><span class="tt">궁합</span><span class="rcw"><span class="rc" data-role="roomChip">함께 보는 방 · {상대 이름}</span></span><span class="sp"></span><span class="fc">연인</span></div>
+          <div style="display:flex;gap:9px;" data-role="pair"><div class="cs"><div class="lr"><span class="dt dtm"></span><span class="lm">나의 오늘</span></div><span class="slot">{signal0}</span></div><div class="cs"><div class="lr"><span class="dt dtc"></span><span class="lc2">{상대 이름}의 오늘</span></div><span class="slot">{signal0}</span><a href="#7f" style="display:flex;align-items:center;min-height:44px;margin:-4px -4px -8px;padding:0 4px;font-size:13px;font-weight:600;color:#A9647A;">상대의 오늘 보기 ›</a></div></div>
+          <div class="dv"></div>
+          <div style="font-size:26px;font-weight:600;line-height:1.4;letter-spacing:-0.03em;" data-role="question"><span style="font-family:ui-monospace,Menlo,monospace;font-size:18px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:4px 10px;">{q_lover1}</span></div>
+          <div style="display:flex;align-items:center;justify-content:center;padding:4px 0;"><span class="dice"><span class="pip" style="grid-column:1;grid-row:1;"></span><span class="pip" style="grid-column:3;grid-row:1;"></span><span class="pip" style="grid-column:2;grid-row:2;"></span><span class="pip" style="grid-column:1;grid-row:3;"></span><span class="pip" style="grid-column:3;grid-row:3;"></span></span></div>
+          <div class="cd"><div class="lr"><span class="dt dtc"></span><span style="font-size:12px;font-weight:700;color:#8E4A61;letter-spacing:.02em;">끌림</span></div><div class="slotl">{attract}</div></div>
+          <div class="sp"></div>
+          <button class="cta">다음</button>
+        </div></div></div>
+        <div class="col"><div class="fl">13b 대조(칩 없음 · 같은 390)</div>
+        <div class="vp" data-vp="13b-ref" data-h="844" style="width:390px;height:844px;"><div class="sc">
+          <div class="rl" data-role="rail"><span class="br on"></span><span class="br"></span><span class="br"></span><span class="br"></span></div>
+          <div class="hr" data-role="head"><span class="bk">‹</span><span class="tt">궁합</span><span class="sp"></span><span class="fc">연인</span></div>
+          <div style="display:flex;gap:9px;" data-role="pair"><div class="cs"><div class="lr"><span class="dt dtm"></span><span class="lm">나의 오늘</span></div><span class="slot">{signal0}</span></div><div class="cs"><div class="lr"><span class="dt dtc"></span><span class="lc2">{상대 이름}의 오늘</span></div><span class="slot">{signal0}</span><a href="#7f" style="display:flex;align-items:center;min-height:44px;margin:-4px -4px -8px;padding:0 4px;font-size:13px;font-weight:600;color:#A9647A;">상대의 오늘 보기 ›</a></div></div>
+          <div class="dv"></div>
+          <div style="font-size:26px;font-weight:600;line-height:1.4;letter-spacing:-0.03em;" data-role="question"><span style="font-family:ui-monospace,Menlo,monospace;font-size:18px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:4px 10px;">{q_lover1}</span></div>
+          <div style="display:flex;align-items:center;justify-content:center;padding:4px 0;"><span class="dice"><span class="pip" style="grid-column:1;grid-row:1;"></span><span class="pip" style="grid-column:3;grid-row:1;"></span><span class="pip" style="grid-column:2;grid-row:2;"></span><span class="pip" style="grid-column:1;grid-row:3;"></span><span class="pip" style="grid-column:3;grid-row:3;"></span></span></div>
+          <div class="cd"><div class="lr"><span class="dt dtc"></span><span style="font-size:12px;font-weight:700;color:#8E4A61;letter-spacing:.02em;">끌림</span></div><div class="slotl">{attract}</div></div>
+          <div class="sp"></div>
+          <button class="cta">다음</button>
+        </div></div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note" data-role2="diff"><span data-role="diff" data-a="19e" data-b="13b-ref">겹침 대조 = (재는 중)</span></div>
+        <div data-role="note">브리프 표의 예시는 「걸음 ② 긴장」이지만 기준 4 가 13b 와 겹쳐 보라고 해서 13b(걸음 ①)를 옮겼다 — 머리 줄은 네 걸음이 같은 꼴이라 칩 자리도 같다(19h 도 걸음 ① 이라 한 꼴로 맞춘다).</div>
+        <div data-role="note">칩 = 「궁합」 바로 뒤 · 면 칩은 오른쪽 끝 그대로. 390 에서 머리 줄 폭 = 뒤로 44 + 10 + 「궁합」 + 10 + 방 칩 + 빈칸 + 면 칩 — 넘치지 않는다(이름이 길면 방 칩이 줄어들지 않고 빈칸이 준다 · 이름 6 자 상한).</div>
+      </div>
+    </div>
+
+    <!-- 19f -->
+    <div id="19f" data-screen-label="19f" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">19f</span><span class="ht">다시 열기 — 문(#/v2) 목록 위 행 하나 · 「이어서 보기」</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">390 × 844</div>
+        <div class="vp" data-vp="19f" data-h="844" style="width:390px;height:844px;background:#FBFAF7;"><div class="sc">
+          <div class="sk" style="height:22px;width:130px;" aria-hidden="true"></div>
+          <div class="rs" data-role="resume"><span class="dt dtc"></span><span class="rsq">아직 열려 있는 방이 있어요</span><button class="rsb">이어서 보기</button></div>
+          <div class="dr" aria-hidden="true"></div>
+          <div class="dr" aria-hidden="true"></div>
+          <div class="dr" aria-hidden="true"></div>
+          <div class="dr" aria-hidden="true"></div>
+          <div class="dr" aria-hidden="true"></div>
+        </div>
+        <div class="tab"><span class="ti"></span><span class="ti"></span><span class="ti"></span><span class="ti"></span></div>
+        </div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note">빈 알약 다섯 = 지금 문 목록(btn--ghost · 흰 · hairline · 48 · 알약) — 라벨은 라우트 이름이라 그리지 않았다(글자 0 · 자리만). 머리 회색 막대 = 문 위 자리(글자 없음).</div>
+        <div data-role="note">행 = 문 알약과 같은 흰 바탕에 테두리만 궁합 면 선(compat-line)으로 · 반경 20(카드 기본) · 왼쪽 장밋빛 점 + 질문 한 줄 + 오른쪽 손잡이 「이어서 보기」(채운 compat-soft 알약 · 44 · 글자 compat-ink — 면 칩과 같은 짝 · 화면의 주 버튼이 아니다). 상대 이름 · 방 번호 · 남은 시간 0(글자 없음 · 개인 정보 0).</div>
+        <div data-role="note">자리 = 문 목록 맨 위(살아 있는 방이 있을 때만 · 없으면 행 0). 같은 날 방이 둘인 경우는 그리지 않았다(브리프 §5).</div>
+      </div>
+    </div>
+
+    <!-- 19g -->
+    <div id="19g" data-screen-label="19g" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">19g</span><span class="ht">사라진 방 · 가득 찬 방 · 열 수 없는 방 — 문장 + 손잡이만</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">① 사라진 방 · 390 × 844</div>
+        <div class="vp" style="width:390px;height:844px;"><div class="sc">
+          <div class="gc"><p class="gs">이 방은 이미 사라졌어요</p><div class="gb"><button class="cta">홈으로</button></div></div>
+        </div></div></div>
+        <div class="col"><div class="fl">② 가득 찬 방 · 390 × 844</div>
+        <div class="vp" style="width:390px;height:844px;"><div class="sc">
+          <div class="gc"><p class="gs">방 인원이 가득 찼어요</p><div class="gb"><button class="cta">홈으로</button></div></div>
+        </div></div></div>
+        <div class="col"><div class="fl">③ 열 수 없는 방 · 390 × 844</div>
+        <div class="vp" style="width:390px;height:844px;"><div class="sc">
+          <div class="gc"><p class="gs">이 방은 열 수 없어요</p><div class="gb"><button class="cta">홈으로</button></div></div>
+        </div></div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note">세 판 = 같은 틀: 궁합 면 바탕(위 물들임) · 가운데 문장 한 줄(20 / 600 · 질문 줄과 같은 크기) · 아래 손잡이. 아이콘 · 그림 · 자물쇠 0.</div>
+        <div data-role="note">① ② ③ 모두 「홈으로」 하나 · 채운 주 버튼(r1 · ① 의 재시도 손잡이 삭제 — 「사라졌어요」 와 서로 거짓말 · 망 실패는 앱 연결 배너 몫 · 0362 §12-3).</div>
+        <div data-role="note">뒤로 · 탭바 없음 — 게스트(join 문서)와 호스트(다시 열기에서 온 길) 둘 다 이 판 하나로 받는다(갈 곳은 손잡이가 정한다).</div>
+      </div>
+    </div>
+
+    <!-- 19h -->
+    <div id="19h" data-screen-label="19h" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">19h</span><span class="ht">자정 넘은 방 — 방의 날 ≠ 기기 오늘 · 두 틀과 질문 사이 구분선 위 날짜 칩 · 걸음 ① 두 틀 라벨 갈음</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">390 × 844 · <span data-role="chip" data-for="19h">방 칩 = (재는 중)</span></div>
+        <div class="vp" data-vp="19h" data-h="844" style="width:390px;height:844px;"><div class="sc">
+          <div class="rl" data-role="rail"><span class="br on"></span><span class="br"></span><span class="br"></span><span class="br"></span></div>
+          <div class="hr" data-role="head"><span class="bk">‹</span><span class="tt">궁합</span><span class="rcw"><span class="rc" data-role="roomChip">함께 보는 방 · {상대 이름}</span></span><span class="sp"></span><span class="fc">연인</span></div>
+          <div style="display:flex;gap:9px;" data-role="pair"><div class="cs"><div class="lr"><span class="dt dtm"></span><span class="lm">그날의 나</span></div><span class="slot">{signal0}</span></div><div class="cs"><div class="lr"><span class="dt dtc"></span><span class="lc2" data-role="themLabel">그날의 {상대 이름}</span></div><span class="slot">{signal0}</span><a href="#7f" style="display:flex;align-items:center;min-height:44px;margin:-4px -4px -8px;padding:0 4px;font-size:13px;font-weight:600;color:#A9647A;">상대의 오늘 보기 ›</a></div></div>
+          <div class="dvw" data-role="divider"><span class="dc" data-role="dayChip">10월 19일에 연 방</span></div>
+          <div style="font-size:26px;font-weight:600;line-height:1.4;letter-spacing:-0.03em;" data-role="question"><span style="font-family:ui-monospace,Menlo,monospace;font-size:18px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:4px 10px;">{q_lover1}</span></div>
+          <div style="display:flex;align-items:center;justify-content:center;padding:4px 0;"><span class="dice"><span class="pip" style="grid-column:1;grid-row:1;"></span><span class="pip" style="grid-column:3;grid-row:1;"></span><span class="pip" style="grid-column:2;grid-row:2;"></span><span class="pip" style="grid-column:1;grid-row:3;"></span><span class="pip" style="grid-column:3;grid-row:3;"></span></span></div>
+          <div class="cd"><div class="lr"><span class="dt dtc"></span><span style="font-size:12px;font-weight:700;color:#8E4A61;letter-spacing:.02em;">끌림</span></div><div class="slotl">{attract}</div></div>
+          <div class="sp"></div>
+          <button class="cta">다음</button>
+        </div></div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note"><span data-role="diff2" data-a="19h" data-b="13b-ref" data-name="{상대 이름}">겹침 대조(이름 「{상대 이름}」) = (재는 중)</span></div>
+        <div data-role="note"><span data-role="diff2" data-a="19h" data-b="13b-ref" data-name="가나다라마바사">겹침 대조(이름 「가나다라마바사」) = (재는 중)</span></div>
+        <div data-role="note"><span data-role="nomytoday">「나의 오늘」 글자 수 = (재는 중)</span></div>
+        <div data-role="note">r1 · 날짜 칩 = 두 틀과 질문 사이 구분선(13b 의 그 선) 위 라벨 · 가운데 · 선 위에 얹어 높이 0 을 더한다(구분선 상자 높이 1 그대로 · 칩은 그 위로 떠 있음) — 진행 칸 · 머리 · 두 틀 · 질문은 13b 와 같은 자리. 머리 줄 = 방 칩 · 면 칩만(19e 와 같다). 칩 꼴 그대로(surface-sunken 바탕 · hairline · 알약 · 11.5 / 600).</div>
+        <div data-role="note">두 틀 라벨 = v2room.dayFrameMe 「그날의 나」 · dayFrameThem 「그날의 {name}」(r1 · 13b 「나의 오늘」 · 「{name}의 오늘」 과 글자 수 같음). 점 · 색 · 크기는 13b 그대로. 판 안 자는 두 이름(「{상대 이름}」 · 「가나다라마바사」)을 19h · 13b 대조 판에 같이 넣고 재고 되돌린다(그려진 판의 글자는 「{상대 이름}」).</div>
+        <div data-role="note">⚠ 오른쪽 틀의 「상대의 오늘 보기 ›」(v2steps.curiousEnter)는 13b 글자 그대로 두었다 — 자정 뒤에는 「오늘」이 기기 오늘을 뜻해 이 링크 글자도 같은 결의 어긋남이 있다(기준 5 는 「나의 오늘」만 셈 · 감독 판정 칸 · 글자는 안 바꿨다).</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+  componentDidMount() {
+    const rel = (el, fr) => { const a = el.getBoundingClientRect(); const b = fr.getBoundingClientRect(); return { top: Math.round((a.top - b.top) * 10) / 10, left: Math.round((a.left - b.left) * 10) / 10, bottom: Math.round((a.bottom - b.top) * 10) / 10, w: Math.round(a.width * 10) / 10, h: Math.round(a.height * 10) / 10 }; };
+    const frame = (id) => document.querySelector('[data-vp="' + id + '"]');
+    const run = () => {
+      document.querySelectorAll('[data-role="m"]').forEach((out) => {
+        const id = out.getAttribute('data-for');
+        const f = frame(id);
+        if (!f) return;
+        const probe = f.getAttribute('data-probe') === 'enter' ? f.querySelector('[data-role="enter"]') : f.querySelector('[data-role="firstHandle"]');
+        if (!probe) return;
+        const r = rel(probe, f);
+        let h = Number(f.getAttribute('data-h'));
+        const tab = f.querySelector('.tab');
+        if (tab) h = h - tab.getBoundingClientRect().height;
+        const label = f.getAttribute('data-probe') === 'enter' ? '들어가기 아래 끝 = ' : '첫 손잡이 아래 끝 = ';
+        out.textContent = label + r.bottom + ' / ' + h + (r.bottom <= h ? ' · 안' : ' · 밖');
+      });
+      document.querySelectorAll('[data-role="chip"]').forEach((out) => {
+        const f = frame(out.getAttribute('data-for'));
+        if (!f) return;
+        const c = f.querySelector('[data-role="roomChip"]');
+        if (!c) return;
+        const r = rel(c, f);
+        out.textContent = '방 칩 = x ' + r.left + ' · y ' + r.top + ' · ' + r.w + ' × ' + r.h;
+      });
+      document.querySelectorAll('[data-role="diff"]').forEach((out) => {
+        const a = frame(out.getAttribute('data-a'));
+        const b = frame(out.getAttribute('data-b'));
+        if (!a || !b) return;
+        const keys = ['rail', 'head', 'pair', 'question'];
+        const parts = keys.map((k) => {
+          const ea = a.querySelector('[data-role="' + k + '"]');
+          const eb = b.querySelector('[data-role="' + k + '"]');
+          if (!ea || !eb) return k + ' ?';
+          return k + ' ' + Math.round((rel(ea, a).top - rel(eb, b).top) * 10) / 10;
+        });
+        out.textContent = '13b 대조 위치 차이(px) = ' + parts.join(' · ');
+      });
+      const r1 = (n) => Math.round(n * 10) / 10;
+      document.querySelectorAll('[data-role="diff2"]').forEach((out) => {
+        const a = frame(out.getAttribute('data-a'));
+        const b = frame(out.getAttribute('data-b'));
+        const name = out.getAttribute('data-name');
+        if (!a || !b || !name) return;
+        const them = a.querySelector('[data-role="themLabel"]');
+        const chipA = a.querySelector('[data-role="roomChip"]');
+        const refLabel = b.querySelector('.lc2');
+        if (!them || !chipA || !refLabel) { out.textContent = '겹침 대조(이름 「' + name + '」) = 자 없음'; return; }
+        const keep = [them.textContent, chipA.textContent, refLabel.textContent];
+        them.textContent = '그날의 ' + name;
+        chipA.textContent = '함께 보는 방 · ' + name;
+        refLabel.textContent = name + '의 오늘';
+        const keys = ['rail', 'head', 'pair', 'question'];
+        const parts = keys.map((k) => {
+          const ea = a.querySelector('[data-role="' + k + '"]');
+          const eb = b.querySelector('[data-role="' + k + '"]');
+          if (!ea || !eb) return k + ' ?';
+          return k + ' ' + r1(rel(ea, a).top - rel(eb, b).top);
+        });
+        const day = a.querySelector('[data-role="dayChip"]');
+        const pair = a.querySelector('[data-role="pair"]');
+        const qn = a.querySelector('[data-role="question"]');
+        let gaps = ' · 날짜 칩 ?';
+        if (day && pair && qn) {
+          const d = rel(day, a);
+          gaps = ' · 날짜 칩 위 끝 ↔ pair 아래 끝 = ' + r1(d.top - rel(pair, a).bottom) + ' · 날짜 칩 아래 끝 ↔ question 위 끝 = ' + r1(rel(qn, a).top - d.bottom);
+        }
+        them.textContent = keep[0]; chipA.textContent = keep[1]; refLabel.textContent = keep[2];
+        out.textContent = '겹침 대조(이름 「' + name + '」 · 13b 대조 판에도 같은 이름) 위치 차이(px) = ' + parts.join(' · ') + gaps;
+      });
+      document.querySelectorAll('[data-role="nomytoday"]').forEach((out) => {
+        const f = frame('19h');
+        if (!f) return;
+        const n = (f.textContent.split('나의 오늘').length - 1);
+        out.textContent = '19h 판 안 「나의 오늘」 글자 수 = ' + n;
+      });
+    };
+    const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    ready.then(() => requestAnimationFrame(run));
+  }
+}
+</script>
+</body>
+</html>
