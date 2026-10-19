@@ -21,7 +21,7 @@
  * @module web/selfStamp
  */
 import { hashSeed } from '../engine/seed.js';
-import { getSelfBirth, getSelfBirthHour } from './identity.js';
+import { getSelfBirth, getSelfBirthHour, getSelfBirthCal } from './identity.js';
 
 /** 레코드에 도장이 앉는 칸 이름 — ⛔두 곳에 글자로 적지 않는다. */
 export const STAMP_FIELD = 'self';
@@ -32,7 +32,7 @@ export const STAMP_FIELD = 'self';
  * ★★셋째 칸 = **음력 메타**(10장 §7-6 · 판정 `0360` §9 D-6 · §11-5) — 결과를 바꾸는 입력이다:
  *   윤달 「몰라요」를 「아니요」로 풀면 양력 저장값은 같아도 트레이스가 한 벌로 바뀐다 ⇒ 도장이 달라야 한다.
  *   ⛔메타가 **음력일 때만** 붙는다 — 양력 사용자(메타 없음 · `cal:'solar'`)의 도장은 **바이트 동일**(`selfStamp.test.js` S1).
- *   ⚠️`selfStamp()` 는 아직 메타를 안 읽는다 — `lumi:selfBirthCal` 읽기 함수와 배선은 O1 몫이다.
+ *   `selfStamp()` 는 `getSelfBirthCal()`(identity · 저장 양력과 짝일 때만)을 읽는다(O1).
  * @param {{birth?:string, hour?:number}|null} person
  * @param {{cal:'solar'|'lunar', lunar?:string, leap?:boolean|null}|null} [cal] `lumi:selfBirthCal` 꼴(L1 ⓒ)
  */
@@ -62,7 +62,8 @@ function lunarCell(cal) {
 /** 지금 기기의 「나」 도장 — `identity` 가 든 값 그대로(⛔여기서 고르지 않는다). */
 export function selfStamp() {
   const hour = getSelfBirthHour();
-  return stampOf({ birth: getSelfBirth(), hour: Number.isInteger(hour) ? hour : undefined });
+  /* 음력 메타 = 셋째 칸(D-6) — 양력 사용자는 메타가 없어 옛 두 칸 그대로(바이트 동일). */
+  return stampOf({ birth: getSelfBirth(), hour: Number.isInteger(hour) ? hour : undefined }, getSelfBirthCal());
 }
 
 /**

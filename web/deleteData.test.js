@@ -99,8 +99,9 @@ const EXEMPT = {
   'web/contentClient.js:_memorySession': '매니페스트 확인 표식(로케일 이름뿐) — 사용자 데이터 0',
 };
 /* ★절대 개수 잠금(0334 mem-clear 실측): `_memory*` 모듈 최상위 선언 = 17 (면제 2 · 훅 대상 15).
- *   새 폴백을 들이면 이 수도 같이 고친다 — 그 손질이 「삭제 훅을 달았나」를 묻는 자리다. */
-const INVENTORY_TOTAL = 17;
+ *   새 폴백을 들이면 이 수도 같이 고친다 — 그 손질이 「삭제 훅을 달았나」를 묻는 자리다.
+ *   0360 O1: +1 `identity.js:_memorySelfCal`(「나」 음력 메타 · `clearSelfMemory` 가 비운다) = 18 (면제 2 · 훅 대상 16). */
+const INVENTORY_TOTAL = 18;
 
 function functionBody(src, name, label) {
   const at = src.search(new RegExp('(?:^|\\n)(?:export\\s+)?function\\s+' + name + '\\s*\\('));

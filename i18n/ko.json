@@ -19,7 +19,17 @@
     "namePlaceholder": "예) 나",
     "welcome": "반가워요! 오늘의 이야기를 준비했어요",
     "welcomeSub": "오늘 나의 결을 하나씩 풀어드릴게요",
-    "edit": "수정"
+    "edit": "수정",
+    "calendarSolar": "양력",
+    "calendarLunar": "음력",
+    "calendarGroup": "생일 달력",
+    "leapQuestion": "윤달 생일인가요?",
+    "leapCaption": "그해 이 달에는 윤달이 한 번 더 있었어요.",
+    "leapNo": "아니요",
+    "leapYes": "윤달이에요",
+    "leapUnknown": "몰라요",
+    "lunarInvalid": "그해 음력에는 없는 날짜예요. 다시 확인해 주세요.",
+    "lunarOutOfRange": "음력은 1940~2030년 생일만 바꿀 수 있어요. 양력 생일로 넣어 주세요."
   },
   "common": {
     "next": "다음",
@@ -500,7 +510,9 @@
       "4": "목",
       "5": "금",
       "6": "토"
-    }
+    },
+    "lunarDateLabel": "음력 {date}",
+    "leapMonthMark": "(윤달)"
   },
   "saju": {
     "hourPrompt": "태어난 시를 알면 4주 사주가 완성돼요",

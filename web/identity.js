@@ -314,6 +314,61 @@ export function getSelfBirth() {
 }
 
 /**
+ * localStorage 내 "나"의 **음력 메타** 키(판정 `0360` §3 O1 · L1 ⓒ · 03장 §1 §2).
+ * ★ 불변 #3: 시드 계약은 그대로다 — `lumi:selfBirth` = **양력 하나**(음력 생일이면 그 양력 · 윤달 「몰라요」면 평달 후보).
+ *   이 키는 **음력으로 고른 사람에게만** 생긴다(양력 사용자 = 키 0 · 없음 = 양력).
+ *   꼴 `{v:1, cal:'lunar', lunar:'YYYY-MM-DD', leap:true|false|null, solar:'YYYY-MM-DD'}`(`web/lunarCalendar.js readBirthEntry`).
+ * ★ 로컬 전용 · 서버 0 · GA4 0(selfBirth/selfBirthHour 와 같은 계승) · 삭제는 `lumi:` 접두 + `clearSelfMemory`.
+ */
+const SELF_CAL_KEY = 'lumi:selfBirthCal';
+/** localStorage 차단 시 프로세스 수명 음력 메타 폴백(JSON 문자열|null). */
+let _memorySelfCal = null;
+
+/**
+ * "나"의 음력 메타 저장. 음력 메타가 아니면(null · 양력) **키를 지운다** — 양력 사용자에게 키를 만들지 않는다.
+ * @param {{v:1, cal:'lunar', lunar:string, leap:boolean|null, solar:string}|null} meta
+ */
+export function setSelfBirthCal(meta) {
+  const ok = !!meta && typeof meta === 'object' && meta.cal === 'lunar';
+  const toStore = ok ? JSON.stringify({ v: 1, cal: 'lunar', lunar: meta.lunar, leap: meta.leap, solar: meta.solar }) : null;
+  _memorySelfCal = toStore;
+  const store = safeStorage();
+  if (!store) return;
+  try {
+    if (toStore == null) store.removeItem(SELF_CAL_KEY);
+    else store.setItem(SELF_CAL_KEY, toStore);
+  } catch {
+    /* 메모리 폴백 유지 */
+  }
+}
+
+/**
+ * 저장된 "나"의 음력 메타 — **지금 저장된 양력과 짝일 때만**(다른 길이 생일을 바꿨으면 낡은 메타 = 없음 · 선례 withSelfHour).
+ * ⚠️읽기만 한다(지우지 않는다). 깨진 값 · 모르는 꼴 = 없음.
+ * @returns {{v:1, cal:'lunar', lunar:string, leap:boolean|null, solar:string}|null}
+ */
+export function getSelfBirthCal() {
+  const store = safeStorage();
+  let raw = null;
+  if (store) {
+    try {
+      raw = store.getItem(SELF_CAL_KEY);
+    } catch {
+      raw = null;
+    }
+  }
+  if (raw == null) raw = _memorySelfCal;
+  if (raw == null) return null;
+  let meta;
+  try { meta = JSON.parse(raw); } catch { return null; }
+  if (!meta || typeof meta !== 'object' || meta.cal !== 'lunar' || typeof meta.lunar !== 'string'
+    || !(meta.leap === true || meta.leap === false || meta.leap === null)) return null;
+  const birth = getSelfBirth();
+  if (!birth || meta.solar !== birth) return null;
+  return { v: 1, cal: 'lunar', lunar: meta.lunar, leap: meta.leap, solar: meta.solar };
+}
+
+/**
  * "나"의 로컬 PII 메모리 폴백(생일·생시·이름·성별)을 전부 초기화한다.
  * ★ localStorage 차단 환경에서 "데이터 삭제"가 세션 메모리까지 확실히 지우도록
  *   clearAllLocal 이 이 함수를 함께 호출한다(민감속성 성별 포함 잔존 0). 서버 무관·순수 로컬.
@@ -322,6 +377,7 @@ export function clearSelfMemory() {
   _memorySelfBirth = null;
   _memorySelfHour = null;
   _memorySelfName = null;
+  _memorySelfCal = null;
 }
 
 /**

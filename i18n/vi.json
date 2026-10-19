@@ -19,7 +19,17 @@
     "namePlaceholder": "VD) Tôi",
     "welcome": "Chào bạn! Đã chuẩn bị nhịp hôm nay rồi",
     "welcomeSub": "[VI-TODO] 오늘 나의 결을 하나씩 풀어드릴게요",
-    "edit": "Sửa"
+    "edit": "Sửa",
+    "calendarSolar": "[VI-TODO] 양력",
+    "calendarLunar": "[VI-TODO] 음력",
+    "calendarGroup": "[VI-TODO] 생일 달력",
+    "leapQuestion": "[VI-TODO] 윤달 생일인가요?",
+    "leapCaption": "[VI-TODO] 그해 이 달에는 윤달이 한 번 더 있었어요.",
+    "leapNo": "[VI-TODO] 아니요",
+    "leapYes": "[VI-TODO] 윤달이에요",
+    "leapUnknown": "[VI-TODO] 몰라요",
+    "lunarInvalid": "[VI-TODO] 그해 음력에는 없는 날짜예요. 다시 확인해 주세요.",
+    "lunarOutOfRange": "[VI-TODO] 음력은 1940~2030년 생일만 바꿀 수 있어요. 양력 생일로 넣어 주세요."
   },
   "common": {
     "next": "Tiếp",
@@ -500,7 +510,9 @@
       "4": "T5",
       "5": "T6",
       "6": "T7"
-    }
+    },
+    "lunarDateLabel": "[VI-TODO] 음력 {date}",
+    "leapMonthMark": "[VI-TODO] (윤달)"
   },
   "saju": {
     "hourPrompt": "[VI-TODO] Biết giờ sinh sẽ hoàn thiện tứ trụ",
