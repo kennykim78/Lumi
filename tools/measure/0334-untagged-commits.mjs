@@ -22,6 +22,8 @@
  *   창 **앞**(앵커 [DEFAULT_BACK] 이전)에 있는 무표 커밋 — 그건 `--since` 로 더 넓혀야 보인다.
  *   꼬리 판정은 제목 **어디든** 대괄호 태그 하나가 있으면 통과다.
  *
+ * 출력 서식: 바깥 글자(커밋 제목·앵커 제목)는 백틱 인용(output-hygiene 규약) · 0362 §15.
+ *
  * 실행: node tools/measure/0334-untagged-commits.mjs [--since <hash>]
  */
 import { execFileSync } from 'node:child_process';
@@ -32,7 +34,8 @@ import { isMain } from '../_is-main.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 
 // 0356 T4 — `web` 추가: 판정서(0352 §10 · 0354 §3)가 시킨 꼬리표인데 자가 몰라 무표로 샜다.
-export const TAGS = Object.freeze(['live', 'tool', 'doc', 'door', 'web']);
+// 0362 §15 U9 — `engine` 추가: 엔진 커밋이 `[engine]` 꼬리를 다는데 자가 몰라 무표로 샌 것.
+export const TAGS = Object.freeze(['live', 'tool', 'doc', 'door', 'web', 'engine']);
 export const CODE_PATHS = Object.freeze(['web', 'public', 'content', 'i18n', 'engine']);
 /** 기본 창 = 최신 앵커에서 이만큼 거슬러 올라간 앵커부터(0336 §2-6 결정 6). 0 = 옛 창(최신 앵커 뒤만).
  *  ★3 인 까닭(해석 · 숫자 하나라 뒤집기 쉽다): 지시서의 「앵커 두 개 이전」은 **0335 보고가 아직 앵커가 아니던 때**(최신 = 0333 `dbbb61e`)에서
@@ -92,9 +95,17 @@ export function untaggedSinceReport(cwd = ROOT, opts = {}) {
   return { window, anchor: window.start, scanned: rows.length, untagged: rows.filter((r) => !hasTag(r.subject)) };
 }
 
-function windowText(r) {
+/** 바깥 글자(커밋 제목)는 백틱 인용 — output-hygiene 규약(0362 §15). 제목 안 백틱은 `'` 로 바꾼다(인용 구간이 안 깨지게). */
+const quoteSubject = (s) => '`' + s.replace(/`/g, "'") + '`';
+
+/** 목록 서식 — 해시 + 백틱 인용 제목(60자 잘림). */
+export function formatUntagged(commits) {
+  return commits.map((c) => c.hash.slice(0, 7) + ' ' + quoteSubject(c.subject.slice(0, 60))).join(' · ');
+}
+
+export function windowText(r) {
   const w = r.window;
-  const where = '앵커 = ' + w.start.hash.slice(0, 7) + ' 「' + w.start.subject.slice(0, 40) + '」';
+  const where = '앵커 = ' + w.start.hash.slice(0, 7) + ' ' + quoteSubject(w.start.subject.slice(0, 40));
   if (w.mode === 'since') return '창 = --since 지정 · ' + where;
   if (w.short) return '창 = 앵커가 ' + w.back + ' 개 거슬러 올라갈 만큼 없어 가장 오래된 앵커부터(앵커 ' + w.anchors + '개 < ' + (w.back + 1) + ') · ' + where;
   return '창 = 최신에서 앵커 ' + w.back + ' 개 앞부터(누적) · ' + where;
@@ -103,7 +114,7 @@ function windowText(r) {
 /** qa 한 줄(WARN 이하) — 창·절대수·목록. 던질 수 있다(`gateVerdict` 가 감싼다). */
 export function gateLine(cwd = ROOT, opts = {}) {
   const r = untaggedSinceReport(cwd, opts);
-  const list = r.untagged.map((c) => c.hash.slice(0, 7) + ' ' + c.subject.slice(0, 60)).join(' · ');
+  const list = formatUntagged(r.untagged);
   const tagText = TAGS.map((t) => '[' + t + ']').join('/');
   return {
     count: r.untagged.length,
@@ -149,8 +160,8 @@ if (isMain(import.meta.url)) {
   console.log(v.level + ' · ' + v.text);
   if (v.count !== null) {
     const g = gateLine(ROOT, parseArgs(process.argv.slice(2)));
-    console.log('창 시작: ' + g.window.start.hash + ' ' + g.window.start.subject);
+    console.log('창 시작: ' + g.window.start.hash + ' ' + quoteSubject(g.window.start.subject));
     console.log('창 안 코드 커밋 ' + g.scanned + ' · 꼬리표 없음 ' + g.count);
-    for (const c of g.untagged) console.log('  ' + c.hash.slice(0, 7) + ' ' + c.subject);
+    for (const c of g.untagged) console.log('  ' + c.hash.slice(0, 7) + ' ' + quoteSubject(c.subject));
   }
 }

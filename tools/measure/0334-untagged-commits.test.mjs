@@ -8,7 +8,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { hasTag, findAnchor, untaggedSinceReport, gateLine, gateVerdict, parseArgs, DEFAULT_BACK, TAGS, REPORT_GLOB } from './0334-untagged-commits.mjs';
+import { scan } from '../output-hygiene.mjs';
+import { formatUntagged, hasTag, findAnchor, untaggedSinceReport, gateLine, gateVerdict, parseArgs, DEFAULT_BACK, TAGS, REPORT_GLOB } from './0334-untagged-commits.mjs';
 
 const sh = (cwd, ...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { cwd, encoding: 'utf8' });
 let n = 0;
@@ -196,6 +197,32 @@ test('W4 판정 — 무표 0 이면 PASS · 하나라도 있으면 WARN(FAIL 경
     assert.match(warn.text, /창 = 최신에서 앵커 3 개 앞부터/);
     assert.equal(gateVerdict(d, { back: 0 }).level, 'PASS');
     assert.ok(!['FAIL'].includes(warn.level));
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+// ---- 0362 §15 U9 — [engine] 꼬리표 인정 · 목록의 바깥 글자(제목)는 백틱 인용(output-hygiene 규약) ----
+test('U9a [engine] 은 정식 꼬리표다(자가 모르면 무표로 샌다 — 0356 T4 와 같은 꼴)', () => {
+  assert.equal(hasTag('[engine] x'), true, '[engine]');
+  assert.ok(TAGS.includes('engine'));
+});
+
+test('U9b 목록 줄 전체가 output-hygiene scan 을 통과한다 — 제목의 null · 「· 」 잘림 · 백틱이 맨몸으로 새지 않는다', () => {
+  const d = repo();
+  try {
+    commit(d, '.Lumi_doc/supervisor/0001-report-a.md', 'docs: 보고 null 앵커 [doc]');
+    // 60자에서 「· 」 로 잘리게 길이를 맞춘다(slice(0,60) 이 「· 」 로 끝난다).
+    const head = '[x] a — 평달(노트 · 방향 null) ';
+    const cut = head + 'z'.repeat(58 - head.length) + '· 소비처 꼬리';
+    assert.equal(cut.slice(0, 60).endsWith('· '), true, '시험 자료가 잘림 꼴이 아니다');
+    commit(d, 'engine/a.js', cut);
+    commit(d, 'web/b.js', 'fix: `백틱` 든 제목 null');
+    commit(d, 'web/c.js', 'fix: 평범한 제목');
+    const g = gateLine(d, { back: 0 });
+    assert.equal(g.count, 3);
+    const s = scan(g.text, 'U9b');
+    assert.deepEqual(s.findings, [], '맨몸 누출: ' + JSON.stringify(s.findings));
+    assert.ok(s.stripped >= 4, '인용 구간 ' + s.stripped + ' < 4(제목 3 + 앵커 1)');
+    assert.equal(formatUntagged([{ hash: 'abcdef123', subject: 'a`b' }]), "abcdef1 `a'b`");
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
