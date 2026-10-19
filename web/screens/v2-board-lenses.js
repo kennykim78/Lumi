@@ -39,6 +39,20 @@ export const LENS_ATTR = 'data-lens';
 
 export { SKELETON_ATTR, STEP_ATTR };
 
+/** 윤달 「몰라요」 ∧ 두 후보일 때 `judgePair` 로 넘기는 음력 칸(v2-couple-steps.js 의 LEAP_UNKNOWN_KEYS · v2-today-steps.js 의 LUNAR_KEYS 와 같은 이름). */
+const LEAP_UNKNOWN_KEYS = Object.freeze(['calendar', 'leapMonth', 'lunarDate', 'birthCandidates']);
+
+/**
+ * ★보드의 0 번 = 나. 윤달 「몰라요」 ∧ 두 후보(`birthCandidates`)면 후보 · 달력 칸을 **버리지 않는다**(판정 `0364 §2-2` L5 · 03장 §2 · L4 `judgeCouple` 꼴) —
+ * 엔진이 한 벌로 합친다(11장 §2-b). 그 밖(양력 · 윤달 확정)은 앞 판 그대로 `{birth, hour}`(바이트 동일).
+ * @param {{birth:string, hour?:number, birthCandidates?:string[]}} person
+ */
+export function boardMe(person) {
+  const me = { birth: person.birth, hour: person.hour };
+  if (person.birthCandidates !== undefined) for (const k of LEAP_UNKNOWN_KEYS) me[k] = person[k];
+  return me;
+}
+
 /**
  * 쌍 전부 — 입력 순서 그대로(⛔정렬 0 · 09장 §4 의 「구성원 입력 순」이 여기 기댄다).
  * @param {Array<{birth:string, hour?:number}>} people 나를 0 번으로
@@ -359,7 +373,7 @@ export function renderV2BoardLenses(person, when) {
       out.hidden = false;
       if (!pack || !boardPack) { out.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
       /* ★나를 0 번으로 — 「내가 주는 쪽」이 나를 가리키려면 입력 순의 첫째가 나여야 한다. */
-      const people = [{ birth: person.birth, hour: person.hour }, ...births.map((birth) => ({ birth }))];
+      const people = [boardMe(person), ...births.map((birth) => ({ birth }))];
       /* ★★**계산은 여기서 한 번**이다(0311 §5 4 · 헌법 5-b 액션 무관) — 아래 렌즈 버튼은 **이미 난 값**을
          골라 보여 줄 뿐이고 엔진을 다시 부르지 않는다(⇒ 버튼을 바꿔도 트레이스가 바이트 동일). */
       const pairs = allPairs(people, when);
