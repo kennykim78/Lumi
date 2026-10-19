@@ -53,7 +53,7 @@ trace = {
 |---|---|---|---|
 | `calendar.pillars.<k>` | 그 기둥 | 기둥마다 깊은 비교(규칙 1) | 다르면 **키 없음**(시주 없음 꼴) |
 | `calendar.termYear` · `anchor` | 연 · 규약 | 같으면 남김 · 다르면 키 없음 | — |
-| `calendar.precision` | — | `{month:'partial', day:'partial', reason}` · `reason` = `'leap-unknown'` 앞에 두 후보 사유의 합집합(기존 `+` 이음 · 정해진 순서) | partial 이 이긴다(§3-2 · 덮어쓰기 아님 — 원인이 하나 더 붙는다) |
+| `calendar.precision` | — | `{month:'partial', day:'partial', reason}` · `reason` = 맨 앞 `'leap-unknown'` 하나 + 두 후보 사유의 합집합(기존 `+` 이음 · 차례 = `engine/saju.js` `precisionAt` 이 잇는 차례 `out-of-range` → `term-day-no-hour` → `midnight-term` → `late-ja-hour` · 후보 순서 무관) | partial 이 이긴다(§3-2 · 덮어쓰기 아님 — 원인이 하나 더 붙는다) |
 | `natal.*` 전부 | 기둥 전부(일간 · 오행 수 · 십성 · 운성 · 지장간) | **기둥이 하나라도 빠지면 통째로 비운다** | `natal: {}`(층 이름 고정 §1 · 필드 0) |
 | `judgment.strength` | 기둥 전부 | `band:'uncertain'` · `score:null` · `parts:null` · `rooted:null` · `hourMissing` = 입력 그대로 | **키 집합 = 기존 uncertain 판**(값만 null — 판단층은 키를 빼지 않는다 · 선례 `yongshin:null` · `current:null`) |
 | `judgment.yongshin` | 밴드 | `null` | — |

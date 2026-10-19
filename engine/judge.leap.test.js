@@ -23,6 +23,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { judgeToday, mergeLeapCandidates, dayElementOf, LEAP_REASON } from './judge.js';
+import { precisionAt } from './saju.js';
 import { planFor, planFromTrace } from './plan.js';
 import { lunarToSolar, lunarMonthInfo } from './lunar.js';
 import { LUNAR_TABLE } from '../locale/kr/lunarTable.js';
@@ -314,7 +315,81 @@ test('G1-b pinned sample — a candidate pair whose reasons differ (term-day-no-
   assert.notEqual(reasons[0], reasons[1]);
   assert.ok(expected.startsWith(`${LEAP_REASON}+`) && expected.includes('term-day-no-hour'));
   assert.equal(judgeToday(leapInput(hit, undefined)).calendar.precision.reason, expected);
-  // 야자시 + 절입 사유가 겹쳐도 차례는 고정(late-ja-hour 가 맨 뒤)
+  // 야자시(23시) 후보 쌍 — late-ja-hour 가 맨 뒤. ★이 실표본엔 다중 토큰 합집합이 없다(0/23975) —
+  // 「겹침의 차례」는 이 시험이 아니라 아래 G1-c·G1-d·G1-e 의 합성 쌍이 잠근다.
   const late = judgeToday(leapInput(hit, 23)).calendar.precision.reason;
   assert.ok(late.endsWith('+late-ja-hour'), late);
+});
+
+/* ── G1-b 후속 (0360 §12-3 ⓐ) — reason 「순서 축」 잠금 ──
+ * 실표본(959일)은 다중 토큰 합집합이 0 이라 순서 상수·필터·삽입 순서를 바꿔도 안 울렸다(XO1~XO3 생존).
+ * 그래서 함수 단위 합성 쌍으로 직접 먹인다. 못 보는 것: out-of-range 가 다른 토큰과 한 후보 안에서
+ * 만나는 경로는 precisionAt 이 만들지 않는다(조기 반환) — 차례 상수의 맨 앞 자리는 소스 읽기로만 선다.
+ */
+const ORDER = ['out-of-range', 'term-day-no-hour', 'midnight-term', 'late-ja-hour'];
+
+test('G1-c function-level synthetic pair — midnight-term x term-day-no-hour merges to the ordered union in BOTH argument orders', () => {
+  const mid = judgeToday({ birth: '1950-01-20', when: WHEN });
+  const term = judgeToday({ birth: '1950-01-06', when: WHEN });
+  assert.equal(mid.calendar.precision.reason, 'midnight-term');
+  assert.equal(term.calendar.precision.reason, 'term-day-no-hour');
+  const want = 'leap-unknown+term-day-no-hour+midnight-term';
+  assert.equal(mergeLeapCandidates(mid, term).calendar.precision.reason, want);
+  assert.equal(mergeLeapCandidates(term, mid).calendar.precision.reason, want);
+});
+
+test('G1-d the order list equals the order precisionAt joins tokens (single multi-token sample 1964-09-07 + two pairs)', () => {
+  const reasonOf = (...args) => precisionAt(...args).reason.split('+');
+  const seqs = [
+    reasonOf(1964, 9, 7, false),        // term-day-no-hour + midnight-term
+    reasonOf(1950, 1, 20, true, 23),    // midnight-term + late-ja-hour
+    reasonOf(1899, 1, 1, true, 23),     // out-of-range + late-ja-hour
+  ];
+  assert.deepEqual(seqs[0], ['term-day-no-hour', 'midnight-term']);
+  assert.deepEqual(seqs[1], ['midnight-term', 'late-ja-hour']);
+  assert.deepEqual(seqs[2], ['out-of-range', 'late-ja-hour']);
+  // each precisionAt sequence is an in-order subsequence of ORDER
+  for (const s of seqs) {
+    const idx = s.map((t) => ORDER.indexOf(t));
+    assert.ok(idx.every((i) => i >= 0), `unknown token in ${s}`);
+    assert.deepEqual(idx, [...idx].sort((p, q) => p - q), `precisionAt order disagrees with ORDER: ${s}`);
+  }
+  // the merge of a real multi-token single trace with itself keeps precisionAt's order
+  const t = judgeToday({ birth: '1964-09-07', when: WHEN });
+  assert.equal(t.calendar.precision.reason, 'term-day-no-hour+midnight-term');
+  assert.equal(mergeLeapCandidates(t, t).calendar.precision.reason, 'leap-unknown+term-day-no-hour+midnight-term');
+});
+
+test('G1-e exhaustive synthetic subsets — every reason pair (16x16, both argument orders) merges to leap-unknown + ORDER-filtered union', () => {
+  const base = judgeToday({ birth: '1964-09-07', when: WHEN });
+  const subsets = [];
+  for (let m = 0; m < 16; m++) subsets.push(ORDER.filter((_, i) => m & (1 << i)));
+  const withReason = (toks) => {
+    const t = structuredClone(base);
+    t.calendar.precision.reason = toks.length ? toks.join('+') : null;
+    return t;
+  };
+  let n = 0;
+  for (const sa of subsets) {
+    for (const sb of subsets) {
+      const want = ['leap-unknown', ...ORDER.filter((tok) => sa.includes(tok) || sb.includes(tok))].join('+');
+      assert.equal(mergeLeapCandidates(withReason(sa), withReason(sb)).calendar.precision.reason, want, `${sa}|${sb}`);
+      n++;
+    }
+  }
+  assert.equal(n, 256);
+});
+
+test('G1-f absolute count — candidate pairs whose reasons differ (hours none/12/23 x 959 days) is 54', () => {
+  let total = 0;
+  let differing = 0;
+  for (const row of DAYS.two) {
+    for (const hour of [undefined, 12, 23]) {
+      const rs = row.dates.map((b) => judgeToday({ birth: b, hour, when: WHEN }).calendar.precision.reason);
+      total++;
+      if (rs[0] !== rs[1]) differing++;
+    }
+  }
+  assert.equal(total, 2877);
+  assert.equal(differing, 54);
 });

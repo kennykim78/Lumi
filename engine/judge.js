@@ -302,7 +302,7 @@ export function judgePair(a, b, when, context = null, options) {
 /** `flow.daeun.currentReason` 의 윤달 갈래(11장 §2 flow 행 · 차례 leap > gender > hour 의 맨 앞). */
 export const LEAP_REASON = 'leap-unknown';
 
-/** `calendar.precision.reason` 토큰의 정해진 차례(`saju.js precisionAt` 이 잇는 차례 그대로). */
+/** `calendar.precision.reason` 토큰의 정해진 차례(`saju.js precisionAt` 이 잇는 차례 그대로 · 후보 순서 무관 — `judge.leap.test.js` G1-c~e 가 합성 쌍으로 잠근다). */
 const PRECISION_REASON_ORDER = Object.freeze(['out-of-range', 'term-day-no-hour', 'midnight-term', 'late-ja-hour']);
 
 /** 깊은 비교 — 두 후보는 같은 코드가 같은 키 차례로 지었으므로 직렬화 비교가 곧 구조 비교다. */
