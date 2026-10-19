@@ -782,3 +782,91 @@ done: 새 시험 green · 바꾼 파일 기존 시험 단독 exit 0 · git diff 
 
 못 본 것: 저장소 DOM 시험 방식(jsdom 유무) 확인 0 · join:730 노트가 게스트 화면에 실제로 뜨는 렌더 0(코드만) · L4 진행 상태 · qa-L4 범위.
 지표: 트리거 A 1 · 처분 6(G 앞 막음 1 · 고침 2 · 이월 1 · note 2) · 감독 자기 결함 2(done 칸 「저장소 시험」 누락 · D5 한 칸 폼만 그림) · 새 글자 0 · Kenny 0.
+
+## 15. 덧판정 — G 빨강(qa 1 FAIL · output hygiene) · **측정기 결함 · 히스토리 안 고침 · [tool] U9 + 잠금 두 줄 F3T2 → 새 G(G2)**
+
+> 트리거 A(메인 재호출 2026-10-19 · §13-5 와 같은 규칙). 직접 읽음: `_workspace/0362/G/p1-qa.txt:44 · :57` · `_workspace/0362/G/meta.txt` · `tools/output-hygiene.mjs` 머리 · `.claude/skills/lumi-qa/qa-gate.mjs:1120-1135` · `tools/measure/0334-untagged-commits.mjs:35 · :95-125` · 그 시험 U1 · 이 판정 §9 L4 행(:303 · :331) · `_workspace/0362/qa/L4/verdict-2d2f6ed.txt` ④ · `_workspace/0362/qa/F3T/verdict-a5a89d2+dd12652.txt` G-a · G-b.
+
+### 15-0. 예상(열기 전) ↔ 실제
+- 예상: hygiene 가 untagged 줄의 **맨몸 인용**을 출력값으로 셌다 = 측정기 쪽 · `[engine]` 은 TAGS 에 없다 → 둘 다 맞음.
+- 예상 못 한 것: **`[engine]` 꼬리표와 「null」 이 든 제목 글자를 시킨 것이 나다**(§9 :303 「커밋 1 `[engine]`」 · :331 제목 글자 그대로). 0356 T4(`[web]` · 「판정서가 시킨 꼬리표인데 자가 몰랐다」)와 **같은 꼴 두 번째** = 감독 자기 결함 1.
+
+### 15-1. ① 갈래 — 측정기 결함(대상 아님)
+
+| 무엇 | 판정 | 근거 |
+|---|---|---|
+| `null@untagged` · `빈 칸@untagged` | **측정기 결함 — 0334 자가 바깥 글자(커밋 제목)를 맨몸으로 붙인다** | hygiene 규약 = 「인용은 백틱 · 맨몸은 출력값」(output-hygiene 머리). 0334 `gateLine` 은 제목을 `slice(0,60)` 해 맨몸으로 잇는다 → 제목 안 `null` = 맨몸 토큰 · 잘린 꼬리 「· 」 + 이음 「 · 」 = `·  ·`. **hygiene 는 규약대로 옳게 울었다** — 규약을 어긴 쪽이 0334. `windowText` 앵커 제목(`slice(0,40)`)도 같은 꼴(이번엔 안 울었을 뿐) |
+| 제목에 `null` 을 쓴 것 | **대상 결함 아님** | 커밋 제목은 자유 글이다. 제목 글자를 피하라는 규칙을 만들면 측정기 결함을 사람에게 떠넘긴다(상위 조항 · 관측 대상 좁힘을 사람이 메우는 꼴) |
+| `[engine]` 무표 | **감독 결함 → 측정기 쪽에서 닫는다** | 내가 시킨 정식 꼬리표 · `engine/` 은 CODE_PATHS 에 있는데 TAGS 에 없다 = 0356 T4 와 같은 처방(`web` 추가) |
+
+### 15-2. ② 처분
+- **히스토리 재작성 0.** push 전이라 K4 는 아니다. 그러나 `2d2f6ed` · `a5a89d2` · `dd12652` 는 qa-L4 · qa-F3T 판정서 이름과 본문(`par=2d2f6ed` · worktree 판)에 박혀 있다 — 다시 쓰면 **증거 사슬이 끊긴다.** 고칠 것은 측정기다.
+- **U9 — [tool] · 메인 Sonnet · 커밋 1**(아래 15-4). (a) `TAGS += 'engine'` (b) 바깥 글자 인용을 백틱으로 감싼다(제목 목록 + 앵커 제목 · 제목 안 백틱은 `'` 로 바꾼다). ★울릴 것 먼저 — 합성 커밋 제목으로 HEAD 에서 빨강.
+- **「받음」 0.** FAIL 을 받아 두면 다음 무표 커밋 제목이 같은 자리를 또 울리고, 진짜 보간 실패가 그 소음에 묻힌다.
+- 예상 결과(틀렸다는 신호 아래 Z19): untagged WARN 3 → **2**(17f4542 · b4136a6 · `test(engine):` 꼴 = 옛 커밋 · WARN 그대로) · output hygiene PASS · 제외 인라인 코드 구간 수 **+3 이상**(제목 2 + 앵커 1).
+
+### 15-3. ③ G 다시 — **새 G(G2)** 다 · 고르기 아님
+- 「빨간 판 다시 돌려 초록 고르기 금지」는 **같은 대상**을 다시 돌려 고르는 것을 막는다. 여기선 **대상이 바뀐다**(U9 · F3T2 커밋 → HEAD 다름) · 빨강의 원인이 원자료 줄로 특정됐고 · 고침이 **HEAD 에서 우는 잠금**을 든다. 그러므로 G2 = 새 G(두 판 · 같은 규칙).
+- 옛 G(`_workspace/0362/G/`)는 **지우지 않는다** — 빨간 기록 G-r0. G2 는 `_workspace/0362/G2/` · meta 첫 줄에 「G-r0 빨강 원인 = 0334 맨몸 인용(p1-qa.txt:44·:57) · 대상 해시 dd12652 → <새 HEAD>」.
+- G2 에서 output hygiene 말고 **다른 무엇이든** 빨강/두 판 다름 → 멈추고 나를 부른다(재실행 0).
+
+### 15-4. ④ 미결 둘 — G2 앞에 넣는다(싸고 · §14-1 G1 과 같은 논리)
+- **qa-F3T G-b**(renderCouple cta D1 고침이 시험 밖) = **§14 G1 MED 와 같은 꼴**(고쳤는데 안 우는 축). G 앞에서 G1 을 막은 이유가 그대로 선다 → **F3T2**. **G-a**(O1 한 줄만 되돌리면 안 움) = 단언 한 줄(`note.hidden === true`)로 닫힌다 → 같은 커밋.
+- **qa-L4 ④**(「47 = 전수」 단위) = 코드 아님 · 커밋 제목은 못 고친다(15-2). `_workspace/0362/L4/inventory` 에 「아니오」 6 행 추가 + 머리에 「원천 행 단위 47 · 줄 단위 53」 한 줄 → **메인 · Sonnet · 커밋 없음**(gitignore) · G2 와 무관하나 E 전에.
+
+### 15-5. 순서 · 모델(쓰는 줄 1 · Opus 1)
+
+`U9`(메인 Sonnet) → U9 커밋 → `F3T2`(frontend-engineer Sonnet) → F3T2 커밋 → **[qa-U Opus(U9 + F3T2) ∥ L4 inventory 고침(메인 · _workspace)]** → **G2**(혼자 · 두 판) → **E**(보고 · O2 · 0363 행) → **웨이브 종료 심사(나 · 트리거 B)** → 0363 지시.
+- G2 시작 조건 = qa-U VERIFIED 또는 push 안 막는 CONDITIONAL.
+
+### 15-6. 위임 글 — U9(메인 · Sonnet · 그대로)
+
+```
+0362 §15 U9 — 0334 untagged 자의 바깥 글자 인용을 백틱으로 · [engine] 꼬리표 인정. 시작: HEAD dd12652 · status 0 확인.
+근거: _workspace/0362/G/p1-qa.txt:44·:57 · tools/output-hygiene.mjs 머리(인용=백틱 규약) · 0356 T4 선례.
+1) 울릴 것 먼저 — tools/measure/0334-untagged-commits.test.mjs 에 시험 둘:
+   U9a: hasTag('[engine] x') === true · TAGS.includes('engine')(U1 처럼 이름을 박는다).
+   U9b: 목록 서식을 순수 함수로 꺼내(예: formatUntagged(commits) · windowText 는 그대로 export) 합성 커밋 셋 —
+        제목 「[x] a — 평달(노트 · 방향 null) · 소비처」(60자에서 「· 」로 잘리게 길이 맞춤) · 백틱 든 제목 · 평범한 제목 + 앵커 제목에 null —
+        으로 만든 줄 전체를 tools/output-hygiene.mjs scan() 에 넣어 findings 0 · stripped ≥ 4 단언.
+   HEAD(고치기 전)에서 U9a · U9b 빨강 원자료 → _workspace/0362/U9/red.txt (집계 = 실패 이름 수 · 다르면 INVALID).
+2) 고침: TAGS 에 'engine' · 제목 목록 각 항목 = 해시 + ' `' + 제목(백틱 → ')잘린 것 + '`' · windowText 앵커 제목도 같은 꼴. 머리 주석에 「바깥 글자는 백틱 인용(output-hygiene 규약) · 0362 §15」 한 줄 · 「안 보는 것」 칸 그대로.
+3) 같은 꼴 전수: qa-gate.mjs 와 tools/ 에서 git 제목(subject)을 qa 요약 줄에 싣는 자리를 Grep → 절대수 N 과 각 자리 「백틱 있음/없음」을 _workspace/0362/U9/subject-sites.txt 에. 없음인 자리가 0334 밖이면 고치지 말고 목록만(나에게 행으로).
+⛔output-hygiene.mjs · LEAK_TOKENS · EMPTY_SHAPES 변경 0(임계 낮추기 0) · WARN→FAIL/PASS 정책 변경 0.
+done: 그 시험 단독 exit 0 · node tools/measure/0334-untagged-commits.mjs 출력에서 2d2f6ed 빠짐 · 무표 2 · node tools/output-hygiene.mjs 로 그 출력 스캔 findings 0 · git diff --stat.
+커밋: 「[tool] 0362 §15 U9 untagged 인용 백틱 · [engine] 꼬리표 인정 — G 빨강 hygiene 2건 원인」.
+```
+
+### 15-7. 위임 글 — F3T2(frontend-engineer · Sonnet · 그대로)
+
+```
+0362 §15 F3T2 — web/birthNoteOneSentence 시험에 잠금 두 줄(시험 파일만). 시작: U9 커밋 뒤 status 0.
+근거: _workspace/0362/qa/F3T/verdict-a5a89d2+dd12652.txt G-a(:13 · :45) · G-b(:14 · :46).
+1) G-b: S4 에 couple 행 하나 — A=19950230 B=19950001 → 인라인 1 + 노트 1(renderCouple cta 갈래).
+2) G-a: 친목 모드 전환 뒤 단언에 note.hidden === true 를 더한다(글자 수만 세지 않는다).
+★울리는지: qa-F3T 사본 꼴 그대로 C:\tmp worktree 둘 — mcta(renderCouple cta D1 두 줄을 부모 꼴로) · mo1a(note.hidden = true 한 줄만 삭제) → 각각 새 단언 빨강 · 원자료 _workspace/0362/F3T2/red-*.txt(집계 = 이름 수 · 다르면 INVALID) · 사본 지움 · 메인 status 0.
+⛔web/app.js · friend-entry.js 등 제품 코드 0 · 새 i18n 0.
+done: 시험 단독 exit 0 · git diff --stat = 시험 파일 하나. 커밋: 「[web] 0362 §15 F3T2 잠금 두 줄 — couple 섞임 행(G-b) · 전환 뒤 note.hidden(G-a)」.
+```
+
+### 15-8. 위임 글 — qa-U(qa-verifier · Opus · 그대로)
+
+```
+0362 §15 qa-U. 대상 = U9 커밋 + F3T2 커밋(해시는 메인). 기준 = 0362 §15-6 · §15-7.
+① U9 뮤테이션 둘(사본 · 디스크 무변경 또는 C:\tmp): 백틱 감싸기 되돌림 → U9b 빨강 · TAGS 에서 engine 뺌 → U9a 빨강(집계 = 이름 수 · 무작동이면 INVALID)
+② U9b 합성 제목이 HEAD 에서 실제로 `·  ·` 와 맨몸 null 을 만들었는가(빨강이 그 이유로 났는가 — red.txt 원자료 대조)
+③ 0334 출력 전후: 목록 · 창 · 수 말고 바이트 같음(백틱 · 2d2f6ed 빠짐 말고) · qa-gate 의 untagged WARN 정책 무변경
+④ subject-sites.txt 절대수를 내 Grep 으로 따로 셈
+⑤ F3T2: diff = 시험 파일 하나 · mcta · mo1a 빨강 재현 · 기존 단언 바이트 무변경
+쓰기 _workspace/0362/qa/U/ 만 · 첫 줄 「VERIFIED|CONDITIONAL|REFUTED · opus · 해시 · 날짜 · push: 막음|안 막음」 · 못 본 것.
+```
+
+### 15-9. Kenny = 0 · 예상 · 못 본 것 · 지표
+
+| # | 예상 | 틀렸다는 신호 |
+|---|---|---|
+| Z19 | G2 qa = 40 PASS · 0 FAIL · 8 WARN · 3 SKIP · untagged 2 · 두 판 같음 · 75 % | 다른 FAIL · 다른 WARN 수 · 두 판 다름 → 멈춤 · 나 |
+| Z20 | subject-sites 에서 0334 밖 맨몸 제목 자리 ≥ 1 · 50 % | 0 이면 이 꼴은 0334 하나뿐 |
+
+못 본 것: qa-gate 다른 줄이 바깥 글자(파일 이름 · 사람 이름 · 콘텐츠 셀)를 맨몸으로 싣는 자리 전수 0(U9 ③ 은 git 제목만) · 0362 의 다른 판정에서 내가 시킨 꼬리표 전수 대조 0 · 17f4542 · b4136a6 을 누가 쳤는지.
+지표: 트리거 A 1 · 갈래 = 측정기 1 · 감독 자기 결함 1(`[engine]` 을 시키며 TAGS 확인 0 — 0356 T4 재발 · **새 꼬리표를 시킬 때는 같은 판정에 TAGS 추가 행을 같이 쓴다**) · 히스토리 재작성 0 · 처분 4(U9 · F3T2 · L4 inventory · G2) · 새 글자 0 · Kenny 0.
