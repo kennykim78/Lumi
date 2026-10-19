@@ -312,3 +312,90 @@ qa-DR 덧: 0362 §12-7 「울릴 것 먼저」 전 항목 · 규칙 ⑧(360 · 7
 - 정규식이 Windows 절대 경로(`c:\…\api\room.php`)에서 맞는지 실행 확인 0 — 기존 DENY_PATHS 와 같은 `(^|[\\/])` 꼴이라 맞을 것으로 봄.
 - K-020 초안(`_workspace/0358/K020/DRAFT.md`)이 같은 배열 근처를 고치는지 · 두 패치 충돌 — 안 읽었다(메인이 붙이기 전 대조).
 - 구현자 `sql-intended.txt` 전문 · 정적 시험 초안 — 안 읽었다(패킷 요약만).
+
+## 10. 덧판정 — 트리거 A · L5 B2(v2 리포트) 멈춤 (2026-10-20)
+
+> 받은 것: 메인 패킷(B1 = `bc15623` · B2 멈춤 · 원복 · 원자료 `_workspace/0364/L5/probe-report.txt` · `scripts/probe-report.mjs`). 직접 읽음: 03장 전문 · 09장 §2-d 전문 · §2 `{daeun}` 행 · §2-a 규약 7 · 12장 :130 · `web/v2ReportKeys.js` 전문 · `web/screens/v2-report-sections.js:40-424` · `web/v2StepKeys.js:179-189` · `engine/judge.js:325-347` · `web/v2ReportPin.js` 키 줄(:18 · :59-64) · `web/lunarCalendar.js:104-116 birthLabelOf` · 팩 `content/ko/_v2/report.json` r_* 12 줄 · `step.json` daeun.1~8 · precisionNote .3 · i18n `birth.lunarDateLabel` · 0360 §11-4 · OPEN-1 (125) :1029. **내 실측 1**(읽기 전용 · 스크립트 지움): 합친 트레이스(`1941` 음 6-1 · 생시 없음 / 12 시) = `input.birthDate null` · `lunarDate` · `birthCandidates` 둘 · `confidence.calendar 'partial'` · `pillars` = `year` 만(이 표본) · `natal {}` · `judgment.strength.band 'uncertain'` · `yongshin null` · `today.favor null` · `daeun.current null` · `currentReason 'leap-unknown'`.
+
+### 10-1. 예상(먼저) ↔ 실제
+
+| # | 예상 | 실제 | 판 |
+|---|---|---|---|
+| B1 | 처분 = 갈리는 층(원국 · 판단) 섹션째 내림 · 같은 층(연주 · 입력) 남김 | 원국만 섹션째 없다 · **판단은 남는다**(트레이스에 `uncertain` 이라는 **값**이 있다 — 09 §2-a 규약 7 「슬롯이 남는데 값이 없으면 갈래」) | 반쯤 |
+| B2 | 새 글자 필요 · 입력 줄 문장 슬롯 하나 | 입력 줄은 **새 글자 0**(`birth.lunarDateLabel` = 「음력 {date}」 · Q-3 `birthLabelOf` 가 이미 「나의 생일 글자 한 곳」) · 새 글자는 **기둥 줄 1 · 판단 줄 1** · 대운 사유는 **이미 정했다**(0360 §11-4 `step.daeun.9` · 착지 보류였다) · 고칠 글자 1(`r_precision.3` 「달을 하나로」 = 0360 이 걸음 팩에서 고친 그 결함이 리포트 팩에 남았다) | 틀림(좁았다 · 구현자가 본 던짐은 `dayStem` 하나지만 **대운 줄도 던진다** — `DAEUN_REASON` 에 `leap-unknown` 없음 · `:398`) |
+| B3 | 리포트는 메뉴에서 안 닿는다 → push 영향 0 · B2 는 0365 로 | 안 닿는다(`app.js:7826` 라우터만 · 「링크 0」) · push 영향 0 맞음 · **그러나 넘기지 않는다** — 0364 §2-2 4 「걷기 전에 닫는다」 · 결정이 이 판정으로 다 났으니 막는 것 0 | 반쯤 |
+| B4 | 핀 키 겹침 = 한 기기 한 「나」라 실해 작음 → OPEN-1 | 같음 · 키가 날짜를 든다(`lumi:v2report:<생일>[:h]:<날짜>`) ⇒ 겹침 = 같은 기기 · 같은 날 「나」를 양력 X ↔ 음력(평달 후보 X)으로 바꾼 경우뿐 · 그때 핀이 이기는 것은 15장 §0 의 뜻(「그때의 계산」) | 맞음 |
+
+★내 모형이 틀린 곳: B2 — 「멈춤 사유 = 구현자가 본 첫 던짐」으로 범위를 잡았다. **첫 던짐 뒤에 둘째 던짐이 줄 서 있었다**(대운 줄). 막힌 자리를 받을 때는 **그 갈래가 지나는 층 전부**를 트레이스로 한 번 흘려 본다(이번에 한 것 · 습관으로).
+
+### 10-2. 판정 ① — 층별 처분표 (윤달 「몰라요」 ∧ 두 후보 · `confidence.calendar === 'partial'` 일 때만)
+
+근거: 03 §2(「같은 사실만 선다 · 파생값은 원천을 따른다」 · natal 통째 빔 · 판단 uncertain · 숫자 null) · 03 §4(정밀도 문구는 결과를 바꾸는 층에서만 · 두 번 붙이지 않는다) · 09 §2-d(섹션째 없다 · `{r_precision}` = 한 번 모은다) · 09 §2-a 규약 7(널 규약) · 0360 §11-4.
+
+| 층 | 처분 | 문장 키 · 글자 | 부품 |
+|---|---|---|---|
+| `head` | 선다 | `r_head.1` 그대로 · `{birthDate}` = **`birth.lunarDateLabel`**(「음력 {date}」 · `birthLabelOf` 꼴 · 새 글자 0) | — |
+| `input` | 선다 | `r_input.1` 그대로 · 받은 것의 생일 = 위와 같은 글자 | 생일 줄 값 = 같은 글자 · 달력 줄 = 「음력」(이미 있음) · ⛔「윤달 모름」 칩 0(새 글자 · 사유는 `precision` 이 한 번 말한다) |
+| `calendar` | 선다 | ★**새 갈래 `report.r_calendar.3`** = 「**절기로 나눈 달을 기준으로, 하나로 정해지는 기둥만 세웠어요.**」(시각 유무 무관 · partial 이 앞선다) | 기둥 넷 · 없는 기둥 = 기존 빈 카드 꼴 |
+| `natal` | **섹션째 없다**(03 §2 「통째로 빈다」 · 규약 7 = 갈래 아님) | — | — |
+| `judgment` | 선다 | ★**새 갈래 `report.r_judgment.leap`** = 「**세기를 하나로 정하지 못했어요. 용신 자리는 비워 둡니다.**」 — ⛔`uncertain` 키를 빌리지 않는다(「달의 경계가 걸려」 = 이 갈래에선 거짓 사유) | 빈 배지(기존) |
+| `flow` | 선다 · 대운 문장 줄 없음(기존 `current` null 규칙) | 세운 · 월운 · 일진 `{pillar}` = `when` 의 기둥(그대로) | 대운 줄 사유 = **`step.daeun.9` = 「윤달 생일인지 몰라서 10년 운을 정할 수 없어요.」**(0360 §11-4 글자 그대로 · 착지) + `DAEUN_REASON['leap-unknown']` 한 줄 · 나머지 셋 = 빈 배지(favor null · 기존) |
+| `today` | 선다 | `r_today.uncertain` 그대로(사유 없는 문장 · 참) | 빈 배지 |
+| `tarot` · `final` · `relation` | 기존 그대로(없음) | — | — |
+| `precision` | 선다 · **첫 줄 = `r_precision.3`**(지금 아무도 안 고른다 → `confidence.calendar === 'partial'` 이면 고른다 · 차례 leap > 시각) · ★**글자 고침** = 「**윤달 생일인지 몰라서 태어난 날이 두 날로 갈려요. 두 날에서 같게 나오는 것만 적었어요.**」(옛 「달을 하나로 정하지 않았습니다」 = 일주가 늘 갈리는 것을 「달」로 줄인 0360 §9 의 그 결함) · 시각 줄 = 그대로 · ⛔**성별 줄 0**(대운이 이미 윤달로 비어 성별이 바꾸는 층이 없다 · 03 §4) | 칩 = 기존(시각 · 곳) |
+| `pin` | 기존 그대로 | — | — |
+
+- ★사유는 **`precision` 한 곳**에서만 말한다 — 기둥 · 판단 줄은 사실만(03 §4 「두 번 붙이지 않는다」). 대운 줄 `step.daeun.9` 는 사유를 든 채 정해진 글자(0360)라 예외 하나 — 그 줄은 「왜 비었나」 자리라 사유가 곧 내용이다.
+- 새 글자 = **둘**(`r_calendar.3` · `r_judgment.leap`) + 착지 하나(`step.daeun.9`) + 고침 하나(`r_precision.3`). 전부 ko 팩만(`content/ko/_v2/` · vi `_v2` 팩 없음 = 실측). Brand Bible §4 3 초 · §5 금칙어 0 · 점수 숫자 0(09 §2-d).
+- **디자인 = 트리거 C 아님** — 새 자리 0 · 같은 층 카드 · 빈 기둥/빈 배지 = 기존 판(6b) · 섹션째 없음 = 기존 규칙. 카피가 판에 그려져 있는지는 구현자가 Grep 으로 센다(아래 위임 글 ⑦) → 0365 에서 내가 RC 동기화 여부를 정한다(비블로킹).
+- **양력 · 윤달 확정 · 한 후보 확정(25 일) = HEAD 바이트 동일** — 래퍼는 partial 일 때만 음력 칸을 싣는다(B1 과 같은 잠금).
+
+### 10-3. 판정 ② — 자리 · 순서
+
+**넘기지 않는다 — 이 웨이브 · 쓰는 줄 지금(다음 칸)** · G2′ 앞. 근거: ⓐ 0364 §2-2 4 「걷기 전에 닫는다」(Kenny 가 문 뒤를 걷는다 · 주소로 열린다) ⓑ 막던 결정(처분표 · 글자)이 이 절로 다 났다 ⓒ 쓰는 줄이 비어 있다(SP · B1 끝 · U10 적용은 패치 대기 · O2 는 DD 커밋 뒤) ⓓ 파일 겹침 0(DD = app.js · v2-couple-steps · flags · config / B2 = 리포트 둘 · StepKeys · 팩 · 장 · 자).
+- **push 영향 0** — 리포트는 라우터만 부른다(`app.js:7826` · 메뉴 · 링크 0) · Kenny 손 push(`6a49b13`) 범위 밖 · 0364 §2-1 의 Kenny 한 줄(「새 보드 · 새 리포트는 … 문을 열기 전에 고칩니다」) 그대로 참 · 고칠 것 0.
+- 새 순서(§9-3 갱신): 쓰는 줄 = SP ✓ → L5 B1 ✓(`bc15623`) → **L5b**(지금) → U10 적용 → O2(DD 커밋 뒤) · qa-S 는 L5 를 **B1 + B2 한 판**으로(커밋 둘).
+
+| 행 | 무엇 | 에이전트 · 모델 | qa | 쓰는 파일 | done |
+|---|---|---|---|---|---|
+| **L5b** | v2 리포트 B2 — §10-2 처분표 + 장 반영(09 · 12 · 03 줄) 한 커밋 | `frontend-engineer` · **Sonnet**(처분 · 글자 · 장 문장이 다 정해졌다 = 옮기는 일) | qa-S **Opus**(L5 B1+B2) | `web/screens/v2-report-sections.js` · `web/v2ReportKeys.js` · `web/v2StepKeys.js`(`DAEUN_REASON` 한 줄) · `content/ko/_v2/report.json` · `content/ko/_v2/step.json` · `.Lumi_doc/spec-v2/09*` · `12*` · `03*` · 그 장/팩 표를 읽는 자(`tools/measure/*` · `tools/ds-bundle` 산출 · 고칠 때만) · 새 시험 | `[web]` 1 |
+
+### 10-4. 위임 글 — L5b (머리 표준 줄을 앞에 붙인다 · 0364 §3-b)
+
+```
+0364 §10 L5b — v2 리포트 B2(윤달 몰라요 ∧ 두 후보). 처분 = 0364 §10-2 표(글자 · 키 이름 그대로 · 바꾸지 않는다). 시작: status 0(bc15623 뒤 · DD 작업 트리와 파일 0 겹침).
+① 래퍼 reportJudgeOf: openReport 의 judge 를 감싸 confidence 가 partial 이 될 입력(음력 · leap null · 두 후보)일 때만 LUNAR_KEYS 를 싣는다(v2-today-steps.js:55-60 꼴 · judgeInputOf). 핀 키 · 판 번호 · 저장 꼴 무변경. 양력 · 윤달 확정 · 한 후보 확정은 judge 입력 바이트 = HEAD.
+② v2ReportKeys.reportSections: calendar = partial ? R_CALENDAR.partial('report.r_calendar.3') : 기존 · natal = natal.dayStem 이 정수가 아니면 key null(why 'leap: natal empty (03 §2)') · judgment = partial ∧ yongshin null ? R_JUDGMENT.leap('report.r_judgment.leap') : 기존 · precision = partial 이면 R_PRECISION.leapMonth 를 맨 앞 · 성별 줄 빼기 · 시각 줄 그대로.
+③ reportTexts · layerParts null 가드: dayStem 은 natal 섹션이 설 때만 계산 · {birthDate}(head) 와 받은 것 생일 · 입력 줄 생일 값 = partial 이면 t('birth.lunarDateLabel',{date:isoToDisplay(lunarDate)}) — web/lunarCalendar.js birthLabelOf 와 같은 글자(가능하면 그 함수를 부른다 · 새 함수면 같은 출력을 시험으로 대조).
+④ 대운: step.json 에 step.daeun.9 = 「윤달 생일인지 몰라서 10년 운을 정할 수 없어요.」 · v2StepKeys.DAEUN_REASON 에 'leap-unknown': 'step.daeun.9'.
+⑤ 팩: report.json 에 r_calendar.3 · r_judgment.leap 추가 · r_precision.3 글자 교체(§10-2 글자 그대로). 다른 키 바이트 무변경. 키 지도 주석의 「나머지 셋은 장이 값으로 안 적었다」 중 윤달은 이제 confidence.calendar 로 적혀 있다 — 그 한 줄만 고친다.
+⑥ 장(감독 글자 · 원문 그대로): 09 §2-d 표 {r_calendar} 갈래 칸 「시주 있음·없음 = 2」 → 「시주 있음·없음 + 윤달 몰라요(partial) = 3」 · {r_natal} 비고 끝에 「natal 이 비면(03 §2 윤달 몰라요) 섹션째 없다 — 규약 7 갈래 아님」 · {r_judgment} 갈래 칸 「method 4 + uncertain 1 + 윤달 몰라요 1 = 6」 · {r_precision} 비고 끝에 「윤달 = confidence.calendar partial 이 고른다(0364 §10)」 · 머리 줄 :10 과 §2-d 제목 · :132 의 합 36 → 38(「0364 §10 · r_calendar +1 · r_judgment +1」). 09 §2 {daeun} 갈래 칸 「currentReason 3 = 8」 → 「currentReason 4 = 9」(leap-unknown · 0360 §11-4 · 0364 §10 착지). 12장 :130 행 끝에 「· leap-unknown」. 03 §4 calendar: partial 행 끝에 「· 리포트 면은 {r_precision} 한 곳(0364 §10 · 기둥 · 판단 줄은 사실만)」. ⛔원문에 없는 문장 0 · 슬롯 수 45 · 12 무변경(갈래만).
+⑦ 울릴 것 먼저: 959 쌍 표본 ≥ 30(생시 없음 · 12 시 둘 다) → HEAD = 던짐 또는 평달 후보 단독 트레이스와 같은 셀 > 0(빨강 · 집계 = 이름 수) → 고친 뒤 던짐 0 · 맨 중괄호 0 · 「null」 글자 0 · natal 섹션 DOM 0 · precision 첫 줄 = r_precision.3 · 대운 사유 data-reason='leap-unknown'. 양력 · 윤달 확정 · 한 후보 확정 표본 ≥ 100 = reportTexts 출력 + DOM 바이트 HEAD 동일. 핀: 이미 박힌 핀(같은 키)을 다시 열면 핀이 이긴다 단언 하나. 덧 측정(고치지 않는다): 윤달 확정 음력 사용자 리포트의 입력 줄 달력 · 생일 값이 무엇인지 표본 3 을 원자료에(OPEN-1 (131)).
+⑧ 장 · 팩을 읽는 자 전수: Grep(r_calendar · r_judgment · r_precision · daeun · 「= 36」 · 「= 8」 · flow.daeun.current)으로 시험 · 자 절대수 → 각각 단독 · qa ds bundle 단독(09 표가 바뀐다 · 번들 재생성이 필요하면 tools/ds-bundle.mjs 로만 · DS 프로젝트 push 0 — 기록만) · golden-lint · contract 단독. 판에 옛 문장이 그려져 있는지: _comp-import/live-*.dc.html 에서 r_calendar.2 · r_judgment.uncertain · r_precision.3 옛 글자 Grep 절대수 → 원자료(0365 에서 감독이 RC 여부).
+⛔새 글자 = §10-2 의 둘 + step.daeun.9 + r_precision.3 고침 밖 0(필요하면 멈추고 이름 · 파일:줄) · i18n 0 · engine/ 0 · 시드 · 덱 · 도장 · lumi:* · 핀 키 무변경 · 자의 기대값을 고칠 때 장 인용 없이 고치기 0(판단이 갈리면 멈추고 director).
+done: red → green · 바꾼 파일 기존 시험 단독 exit 0 · git diff --stat · 원자료 _workspace/0364/L5b/ · 커밋 「[web] 0364 L5b 윤달 몰라요 v2 리포트 — 원국 섹션째 없음 · 기둥 · 판단 · 대운 사유 · 장 09 12 03」.
+```
+
+qa-S 덧(§3-c 에 더함): L5b = HEAD 사본에서 래퍼 되돌림 뮤테이션(던짐 재현) · §10-2 표 열 행을 DOM 으로 하나씩(섹션 유무 · 키) · 새 글자 넷이 팩 글자와 판정 글자 바이트 같음 · 장 숫자(38 · 9 · 3 · 6)를 자가 다시 센 값과 대조.
+
+### 10-5. 판정 ③ — 핀 키 겹침
+
+**고치지 않는다 · OPEN-1 (130) 등재.** 키 = `lumi:v2report:<생일>[:h<시>]:<날짜>`(`v2ReportPin.js:59-64`) — 날짜를 들어서 겹침은 **같은 기기 · 같은 날 · 「나」를 양력 X ↔ 음력 몰라요(평달 후보 X)로 바꾼 경우**뿐이고, 그때 옛 핀이 이기는 것은 15장 §0 「그때의 계산」의 뜻 그대로다(핀 줄이 그 사실을 말한다). 키에 달력을 넣는 것은 15장 판 번호 판단이고 지금 문 앞 사슬에 얹을 무게가 아니다. 착수 조건 = 리포트가 메뉴에서 닿는 회차(문 · 15장 깊이 채우기) 또는 「나」 달력 편집 경로가 같은 날 리포트와 만나는 걷기 관측.
+- 같이 등재 **(131)**: 윤달 **확정** 음력 사용자의 v2 리포트 입력 층 — `openReport` 가 `{birth, hour}` 만 넘겨 입력 줄이 양력으로 설 가능성(Q-3 「나의 생일 글자 한 곳」 밖) · L5b ⑦ 이 표본 3 을 잰다 → 0365 에서 처분(고치면 확정 사용자 바이트가 바뀌므로 L5b 와 섞지 않는다).
+
+### 10-6. Kenny
+
+**없음.** 새 글자는 감독 몫(Brand Bible §4 · §9) · 처분은 장 규칙 적용 · 넘기는 행위 0 · push 범위 영향 0. K-024 · K-020 은 §9-5 그대로.
+
+### 10-7. 지표 덧
+
+트리거 A 1 · 에스컬레이션 1 · Kenny 0 · 새 글자 2(+ 착지 1 · 고침 1) · 장 개정 3(09 · 12 · 03 줄) · 넓힘 1(던짐 하나 → 둘 · 대운 줄) · 좁힘 1(새 글자 「입력 줄」 → 0 · 있는 키) · 뒤집힘 0 · 감독 자기 결함 1(**`r_precision.3` 「달을 하나로」** — 0360 §9 에서 걸음 팩 `.3` 만 고치고 같은 뜻의 리포트 팩 줄을 안 찾았다 · 「같은 것을 말하는 다른 절」(README §10-e)을 **팩끼리**엔 안 했다).
+
+### 10-8. 못 본 것
+
+- 화면 0 — L5b 결과 캡처 · `render_preview` 0(qa-S 가 DOM 으로 본다 · 판 대조는 0365).
+- 내 실측 표본 = 한 생일(두 생시) · 연+월 · 연+시 남는 갈래 표본 0(구현자 ⑦ 이 959 로 잰다).
+- `tools/measure/*` 중 어느 자가 09 §2-d 합 · `{daeun}` 갈래를 숫자로 박았는지 — Grep 안 함(⑧ 이 센다).
+- `ds-bundle` 이 `{daeun}` 갈래 수를 카드에 싣는지 · DS 프로젝트 push 필요 여부 — 안 읽음.
+- 판(`live-*.dc.html`)에 리포트 문장이 그려져 있는지 — 안 셈(⑧).
+- v2 오늘 면이 `leap-unknown` 대운을 어떻게 그리는지 — 0360 §11-3 4 「대운 = 오늘 면 밖」 인용만 · 코드 확인 0.
