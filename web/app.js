@@ -3864,7 +3864,9 @@ function renderCoupleEntry(situation, query = {}) {
   // 8c2 — 친구 A × 친구 B(제3자 · displayOnly: 저장·리포트·소환·공유 0 · 프라이버시).
   const revealPair = async (birthA, birthB) => {
     if (!isPlausibleBirth(birthA) || !isPlausibleBirth(birthB)) {
-      if (pairEntry && pairEntry.validateBirth() === 'error') { note.hidden = true; note.textContent = ''; return; }
+      /* 0362 F3T D1 — 노트 숨김은 칸 단위: 인라인이 선 칸 말고 다른 칸이 빈칸 · 덜 적음('none')이면 노트도 선다(인라인 1 + 노트 1). */
+      const slots = pairEntry ? pairEntry.validateSlots() : null;
+      if (slots && (slots.a === 'error' || slots.b === 'error') && slots.a !== 'none' && slots.b !== 'none') { note.hidden = true; note.textContent = ''; return; }
       showNote(t('birth.invalid'));
       return;
     }
@@ -3953,6 +3955,8 @@ function renderCoupleEntry(situation, query = {}) {
         preserved.birthA = readEntryOverlay(inner, 'birthA');
         preserved.birthB = readEntryOverlay(inner, 'birthB');
       }
+      note.hidden = true; // 0362 F3T O1 — 모드 전환 = 새 폼 → 앞 폼의 노트는 걷힌다
+      note.textContent = '';
       if (m !== from) mountBond(m);
     };
     if (mode === 'pair') {
@@ -4235,9 +4239,10 @@ function renderCouple(query = {}) {
     }
     if (!a.valid || !inputB.isValid()) {
       // 0362 F3 — 칸 인라인 오류가 선 갈래는 폼 노트 0(두 칸 모두 검사해 둘 다 세운다).
-      const errA = selfMode() ? 'none' : inputA.validate();
+      // 0362 F3T D1 — 칸 단위: 다른 칸이 빈칸 · 덜 적음('none')이면 노트도 선다. 나(self) 칩은 이미 유효한 칸이라 'ok'.
+      const errA = selfMode() ? 'ok' : inputA.validate();
       const errB = inputB.validate();
-      if (errA === 'error' || errB === 'error') { note.hidden = true; note.textContent = ''; return; }
+      if ((errA === 'error' || errB === 'error') && errA !== 'none' && errB !== 'none') { note.hidden = true; note.textContent = ''; return; }
       note.hidden = false;
       note.textContent = t('birth.invalid');
       return;

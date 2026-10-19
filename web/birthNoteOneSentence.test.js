@@ -1,0 +1,279 @@
+/**
+ * 생일 폼 「한 자리 한 문장」 저장소 잠금 — 0362 §14 F3T (G1 · D1 · O1).
+ *
+ * 규칙(0360 §15-3 D5 + 0362 §14-1 D1 확장):
+ *   · 칸 인라인 오류(feedback-field-error)가 서는 갈래(양력 없는 날 · 미래 · 너무 이른 해 · 너무 어린 나이)는 폼 노트 0 → 보이는 문장 1.
+ *   · 인라인이 안 서는 갈래(덜 적음 · 빈칸)는 노트가 말한다 → 보이는 문장 1.
+ *   · 칸에 글자가 오면 노트는 걷힌다.
+ *   · 노트 숨김은 **칸 단위**다 — 두 칸 폼에서 인라인이 선 칸 말고 다른 칸이 빈칸 · 덜 적음이면 노트도 선다(인라인 1 + 노트 1).
+ *   · 친목 모드 전환(나와 친구 ↔ 친구와 친구) = 새 폼 → 노트 숨김(O1).
+ *
+ * 자리(절대수 12/12) — 39b4ac3 넷 + F3(12a45a8) 「이번 적용 8」 :
+ *   join 게스트 · 호스트 방 만들기 · 소개팅 상대 · 설정 생일 편집 (39b4ac3)
+ *   친목 「나와 친구」 · 친목 「친구와 친구」(A·B) · 오늘 폴백 · 궁합 폴백(A·B · cta) · curious 게이트 · curious 즉석 · People 수동추가 · 완성 초대 랜딩 (F3)
+ *   → 못 띄운 자리 0. 단 「궁합 폴백」 은 cta 경로만(소프트잠금 「혼자 시작」 경로는 별도 자리로 세지 않음 — 한 칸 폼 · 같은 규칙은 mixed 아닌 자리에서 본다).
+ *   온보딩(0360 D5)은 이 12 밖(별도 시험이 본다 — birthPickerFix0360 · selfBirthField).
+ *
+ * ⚠️안 보는 것: 픽셀 · 다크 · vi · 터치 · 음력 두 갈래(lunarInvalid/OutOfRange — 비-온보딩 폼엔 달력 옵션이 없어 서지 않는다) ·
+ *   소프트잠금 경로의 mixed(칸 하나) · 시계 고정 2026-08-05 밖. 방 API 는 최소 목(join 폼만 필요).
+ * ⚠️무겁다(브라우저). playwright 없으면 건너뛴다.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import fs from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize, extname } from 'node:path';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+let SKIP = false;
+try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌더 검사 불가'; }
+
+const KO = JSON.parse(await readFile(join(ROOT, 'i18n', 'ko.json'), 'utf8'));
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2',
+};
+
+function serve() {
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url || '/', 'http://x');
+    if (url.pathname.endsWith('.php')) {
+      const action = url.searchParams.get('action');
+      if (url.pathname.includes('room') && action === 'get') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ id: 'room0001', code: '100001', hostId: 'mem0001', kind: 'party', members: [{ id: 'mem0001', nickname: 'host', birth: '1990-04-10' }], country: 'KR', locale: 'ko', createdAt: 1785888000000, ttl: 21600, closeFriends: false, openedAt: null, nextPollMs: 2500 }));
+        return;
+      }
+      res.writeHead(404, { 'content-type': 'application/json' }).end('{"error":"unknown"}');
+      return;
+    }
+    const file = normalize(join(ROOT, decodeURIComponent(url.pathname)));
+    if (!file.startsWith(ROOT)) { res.writeHead(404).end('not found'); return; }
+    let body;
+    try { body = await readFile(file); } catch { res.writeHead(404).end('not found'); return; }
+    res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
+    res.end(body);
+  });
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      server.off('error', reject);
+      resolve({ server, base: `http://127.0.0.1:${server.address().port}` });
+    });
+  });
+}
+
+const SELF = { 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1990-05-17' };
+const NOSELF = { 'lumi:ageConfirmed': '1' };
+const btn = (p, txt) => p.locator('button', { hasText: txt }).first();
+const act = (p, a) => p.locator(`[data-act="${a}"]`).first();
+
+/** 자리 표. slots = 마지막 N 개 숫자 칸 수 · go = 폼이 서도록 만지는 앞 단계 · submit = 제출 탭. */
+const SITES = {
+  join:         { n: 1, seed: NOSELF, url: '/public/join.html?room=room0001', submit: (p) => act(p, 'join') },
+  host:         { n: 1, seed: NOSELF, url: '/public/index.html#/party', submit: (p) => btn(p, KO.party.create) },
+  dating:       { n: 1, seed: SELF, url: '/public/index.html#/couple?s=date', submit: (p) => act(p, 'submit') },
+  settings:     { n: 1, seed: SELF, url: '/public/index.html#/settings',
+                  go: async (p) => { await p.locator('[data-row="birth"]').click(); await p.locator('[data-slot="birth"]').waitFor({ state: 'visible' }); },
+                  submit: (p) => p.locator('[data-slot="birth"]').getByRole('button', { name: KO.common.save }) },
+  friendSelf:   { n: 1, seed: SELF, url: '/public/index.html#/couple?s=bond', submit: (p) => act(p, 'submit'), mode: 'pair' },
+  friendPair:   { n: 2, seed: SELF, url: '/public/index.html#/couple?s=bond',
+                  go: async (p) => { await p.locator('[data-mode="pair"]').first().click(); await p.waitForTimeout(300); },
+                  submit: (p) => act(p, 'submit'), mode: 'self' },
+  today:        { n: 1, seed: NOSELF, url: '/public/index.html#/today', submit: (p) => btn(p, KO.today.reveal) },
+  couple:       { n: 2, seed: NOSELF, url: '/public/index.html#/couple?s=bond', submit: (p) => btn(p, KO.signal.bond.cta) },
+  curiousGate:  { n: 1, seed: NOSELF, url: '/public/index.html#/curious', submit: (p) => btn(p, KO.curious.selfGateCta) },
+  curiousAdhoc: { n: 1, seed: SELF, url: '/public/index.html#/curious', submit: (p) => btn(p, KO.curious.reveal) },
+  peopleAdd:    { n: 1, seed: SELF, url: '/public/index.html#/people',
+                  go: async (p) => { await p.locator('[data-act="add"]').first().click(); await p.waitForTimeout(400); },
+                  submit: (p) => btn(p, KO.people.addSave) },
+  complete:     { n: 1, seed: NOSELF, url: '/public/join.html?complete=p1.tok1', submit: (p) => btn(p, KO.complete.submit) },
+};
+const SITE_COUNT = Object.keys(SITES).length; // 12
+
+const INLINE = ['19950230', '20270101', '18990101', '20200101'];
+const OK = '__ok__';
+
+async function visState(page) {
+  return page.evaluate(() => {
+    const vis = (e) => !!e && !e.hidden && e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden';
+    const errs = [...document.querySelectorAll('.feedback-field-error')].filter(vis).map((e) => e.textContent.trim());
+    const notes = [...document.querySelectorAll('.form-note, [data-role="note"]')].filter((e) => vis(e) && e.textContent.trim()).map((e) => e.textContent.trim());
+    return { errs: errs.length, notes: notes.length, noteText: notes };
+  });
+}
+
+async function fillSlots(page, n, values) {
+  const count = await page.evaluate(() => {
+    const ins = [...document.querySelectorAll('input[inputmode="numeric"]')].filter((e) => e.offsetParent !== null);
+    ins.forEach((e, i) => e.setAttribute('data-f3t-n', String(i)));
+    return ins.length;
+  });
+  const sels = [];
+  for (let i = 0; i < n; i++) {
+    const sel = `[data-f3t-n="${count - n + i}"]`;
+    sels.push(sel);
+    const v = values[i] === OK ? '19900101' : values[i];
+    await page.locator(sel).fill('');
+    if (v) await page.locator(sel).pressSequentially(v, { delay: 5 });
+  }
+  await page.waitForTimeout(80);
+  return sels;
+}
+
+let walked = null;
+function walk() {
+  walked ||= (async () => {
+    const { chromium } = await import('playwright');
+    const { fixedContextOptions, fixClock } = await import('../tools/harness-clock.mjs');
+    const { server, base } = await serve();
+    const browser = await chromium.launch();
+    const out = { sites: {}, errors: [] };
+    try {
+      const runSite = async (name, s) => {
+        const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 390, height: 844 } }));
+        await fixClock(ctx);
+        await ctx.addInitScript((seed) => {
+          if (sessionStorage.getItem('f3tSeeded')) return;
+          sessionStorage.setItem('f3tSeeded', '1');
+          localStorage.clear();
+          localStorage.setItem('lumi:anonId', 'anon_fixed_0362f3t');
+          for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+        }, s.seed);
+        const page = await ctx.newPage();
+        page.setDefaultTimeout(20000);
+        page.on('pageerror', (e) => out.errors.push(`${name}: ${String(e.message).split('\n')[0]}`));
+        const r = { cases: {} };
+        try {
+          await page.goto(base + s.url, { waitUntil: 'domcontentloaded' });
+          await page.locator('.birth-picker').first().waitFor({ state: 'attached', timeout: 20000 }).catch(async () => {
+            if (s.go) return;
+            throw new Error('picker not mounted');
+          });
+          await page.waitForTimeout(500);
+          if (s.go) { await s.go(page); await page.locator('.birth-picker').first().waitFor({ state: 'attached', timeout: 20000 }); await page.waitForTimeout(300); }
+          const run = async (key, values) => {
+            const sels = await fillSlots(page, s.n, values);
+            await s.submit(page).click({ timeout: 1500 }).catch(() => {});
+            await page.waitForTimeout(300);
+            r.cases[key] = await visState(page);
+            return sels;
+          };
+          // 한 칸 갈래(칸 하나가 나쁨 · 나머지는 OK)
+          const mk = (bad) => Array.from({ length: s.n }, (_, i) => (i === s.n - 1 ? bad : OK));
+          for (const d of INLINE) await run(`inline ${d}`, mk(d));
+          const sels = await run('less 199502', mk('199502'));
+          await run('empty', mk(''));
+          // 노트가 선 갈래에서 칸 입력 → 노트 0
+          await run('less again', mk('199502'));
+          await page.locator(sels[sels.length - 1]).pressSequentially('1', { delay: 5 });
+          await page.waitForTimeout(100);
+          r.cases['typed after note'] = await visState(page);
+          // 두 칸 섞임
+          if (s.n === 2) {
+            await run('mixed A199502 B19950230', ['199502', '19950230']);
+            await run('mixed A19950230 Bempty', ['19950230', '']);
+          }
+          // 친목 모드 전환
+          if (s.mode) {
+            await run('before switch (note up)', mk(''));
+            await page.locator(`[data-mode="${s.mode}"]`).first().click();
+            await page.waitForTimeout(300);
+            r.cases['after switch'] = await visState(page);
+          }
+        } catch (e) { r.fail = String(e.message).split('\n')[0]; }
+        out.sites[name] = r;
+        await ctx.close();
+      };
+      // 자리끼리는 독립(컨텍스트 분리) — 3 개씩 병렬. 키 순서는 SITES 표 순서로 되돌려 둔다.
+      const queue = Object.entries(SITES);
+      const worker = async () => { for (let it = queue.shift(); it; it = queue.shift()) await runSite(it[0], it[1]); };
+      await Promise.all([worker(), worker(), worker()]); // 동시 3 (12 동시는 정적 서버가 모듈 수백 개로 밀려 goto 시간초과)
+      out.sites = Object.fromEntries(Object.keys(SITES).map((k) => [k, out.sites[k]]));
+      if (process.env.F3T_LOG) fs.writeFileSync(process.env.F3T_LOG, JSON.stringify(out, null, 1));
+      return out;
+    } finally {
+      await browser.close();
+      server.close();
+    }
+  })();
+  return walked;
+}
+
+const sentences = (c) => c.errs + c.notes;
+
+test('S0 자리 12/12 — 전부 띄워졌고 pageerror 0', { skip: SKIP, timeout: 300000 }, async () => {
+  const r = await walk();
+  assert.equal(SITE_COUNT, 12);
+  const failed = Object.entries(r.sites).filter(([, v]) => v.fail).map(([k, v]) => `${k}: ${v.fail}`);
+  assert.deepEqual(failed, [], '못 띄운 자리');
+  assert.deepEqual(r.errors, []);
+});
+
+test('S1 인라인 갈래(없는 날 · 미래 · 이른 해 · 어린 나이) → 보이는 문장 1 · 노트 0', { skip: SKIP, timeout: 300000 }, async () => {
+  const r = await walk();
+  const bad = [];
+  for (const [name, v] of Object.entries(r.sites)) {
+    for (const d of INLINE) {
+      const c = v.cases[`inline ${d}`];
+      if (!c || sentences(c) !== 1 || c.notes !== 0 || c.errs !== 1) bad.push(`${name} ${d} ${JSON.stringify(c)}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('S2 덜 적음 199502 · 빈칸 → 노트 1 (인라인 0) — 한 문장', { skip: SKIP, timeout: 300000 }, async () => {
+  const r = await walk();
+  const bad = [];
+  for (const [name, v] of Object.entries(r.sites)) {
+    for (const k of ['less 199502', 'empty']) {
+      const c = v.cases[k];
+      // 단추가 잠겨 있는 자리(호스트 · 소프트 게이트)는 제출 자체가 안 서므로 문장 ≤ 1 만 잠근다.
+      if (!c || sentences(c) > 1 || c.errs !== 0) bad.push(`${name} ${k} ${JSON.stringify(c)}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('S2b 노트가 서는 자리 수(잠긴 단추 제외)를 절대수로 — 덜 적음에서 노트 1 인 자리 ≥ 10/12', { skip: SKIP, timeout: 300000 }, async () => {
+  const r = await walk();
+  const up = Object.entries(r.sites).filter(([, v]) => v.cases['less 199502'] && v.cases['less 199502'].notes === 1).map(([k]) => k);
+  assert.ok(up.length >= 10, `노트 1 자리 ${up.length}/12: ${up.join(',')}`);
+});
+
+test('S3 노트가 선 뒤 칸 입력 → 노트 0', { skip: SKIP, timeout: 300000 }, async () => {
+  const r = await walk();
+  const bad = [];
+  for (const [name, v] of Object.entries(r.sites)) {
+    const c = v.cases['typed after note'];
+    if (!c || c.notes !== 0) bad.push(`${name} ${JSON.stringify(c)}`);
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('S4 ★두 칸 섞임(D1) — 인라인 1 + 노트 1 (칸 단위)', { skip: SKIP, timeout: 300000 }, async () => {
+  const r = await walk();
+  const bad = [];
+  for (const name of ['friendPair', 'couple']) {
+    for (const k of ['mixed A199502 B19950230', 'mixed A19950230 Bempty']) {
+      const c = r.sites[name].cases[k];
+      if (!c || c.errs !== 1 || c.notes !== 1) bad.push(`${name} ${k} ${JSON.stringify(c)}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('S5 ★친목 모드 전환(O1) — 전환 뒤 노트 0 (나와 친구 ↔ 친구와 친구)', { skip: SKIP, timeout: 300000 }, async () => {
+  const r = await walk();
+  const bad = [];
+  for (const name of ['friendSelf', 'friendPair']) {
+    const before = r.sites[name].cases['before switch (note up)'];
+    const after = r.sites[name].cases['after switch'];
+    if (!before || before.notes !== 1) bad.push(`${name} 전환 전 노트가 안 섰다(전제 실패) ${JSON.stringify(before)}`);
+    if (!after || after.notes !== 0) bad.push(`${name} 전환 뒤 ${JSON.stringify(after)}`);
+  }
+  assert.deepEqual(bad, []);
+});

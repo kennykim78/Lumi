@@ -246,5 +246,7 @@ export function mountFriendEntryPair(container, ctx, handlers = {}) {
     const b = readBirthB.validate();
     return a === 'error' || b === 'error' ? 'error' : a === 'ok' && b === 'ok' ? 'ok' : 'none';
   };
-  return { readBirthA, readBirthB, validateBirth };
+  /** 칸마다 따로(0362 F3T D1 — 노트 숨김은 칸 단위). 두 칸 모두 검사해 둘 다 인라인을 세운다. */
+  const validateSlots = () => ({ a: readBirthA.validate(), b: readBirthB.validate() });
+  return { readBirthA, readBirthB, validateBirth, validateSlots };
 }
