@@ -112,6 +112,7 @@
 - **가드**: 토큰만(인라인 hex 0) · 셀 ≥44×44 · `aria-pressed` 선택 표시(색만 의미전달 금지 → 그리드 위치+aria 병행) · reduced-motion 가드 · 문구 전량 `t('birth.*')` 주입.
 - **연령 게이트는 패널이 표현하지 않는다**(D5): 만10세/13+ 미달은 셀 비활성이 아니라 기존 인라인 문구(`birth.invalid` · `onboarding.tooYoung`)로 안내 — 설명 없는 비활성=막다른 길 회피(design.md §10).
 - **현 구현(추론·회신 시 재조정)**: `web/ui/BirthPicker.js` + `base.css .birth-picker*` + i18n `birth.{yearLabel..weekday}` 11키. 실렌더에 `data-comp-pending="birth-picker"` 부착.
+- **✅ 정식화(0360 O1 · §10-3 ④)**: 판 10a(접힌 줄 14/500 · 44) · 10b(패널 16/14 · 반경 18) · 15e(select 44 · 16px · 반경 12 · 사이 10 · 요일 12/20 · 격자) · RC25-M 17c/17c-6(「나」 칸 달력 고르기 · 윤달 줄)로 값을 맞췄다 — `data-comp-pending="birth-picker"` **제거**(코드 0 회). 공용 컴포넌트라 호스트 · 수동추가 · 상대 · 설정 · join 피커도 같은 값(방향 같음 · 판 위반 해소). 음력 칸은 「나」(온보딩 4b · 설정 4e) 둘만.
 
 ### REQ-DISCOVERY 발견 표면 5종 — 컴프 11a~11e 픽셀 대조·완성 확인 — ✅ 반영 완료(2026-07-21)
 - **회신(라이브 컴프 turn-11)**: 라이브 아트보드에 **`<section id="turn-11">` "발견 경험 · 신규 표면 5종 · 기존 토큰·마스코트 톤"** 이 확정 시안으로 존재한다(`_comp-import/live-Yeona-Redesign.dc.html:2094-2189` · `id="11a".."11e"` 배지 + 각 표면 픽셀 카드 + 확정 캡션). "정식 편입 대기"/COMP-PENDING 주석 없음 → **프로덕션 확정 시안**. 아트보드별 판정:

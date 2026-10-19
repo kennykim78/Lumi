@@ -29,6 +29,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
+import { strictKeys } from '../tools/_strict-keys.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
@@ -306,13 +307,17 @@ test('I5 ★입력 칸 글꼴 — 글자 칸 전부 body 글꼴(Arial 0) · 라�
 /* 0358 W3 — I6 ★입력 칸 높이 = 판(컴프) 실측 ±1. 글꼴을 앱 글꼴로 바꾸면 `line-height: normal` 칸의 줄 상자가 같이 바뀐다.
  *   판 값 = `_workspace/0358/W3/comp-measure.txt`(판 조각을 판 문서 머리 그대로 렌더 · Noto Sans KR · 430 라이트).
  *   ★Noto 가 안 오면 normal 줄 상자가 판과 다른 값이 되고 그걸 초록으로 받으면 잣대가 없는 것이다 → SKIP 이 아니라 실패.
- *   알려진 차이 1: select#onb-hour 는 60 (판 58 + 2 · select UA 내부 상자 · OPEN-1 (119)) — 58 로 맞추지 않는다.
+ *   ~~알려진 차이 1: select#onb-hour 는 60~~ → **0360 O1 (119)ⓐ 로 닫힘**: 판 RC25-M 17b 가 select 를 그대로 두었다(.ti 58) ⇒ 칸 높이를 58 로 박았다.
+ *   ★0360 O1 — onb-birth 판 값 82(4b · 줄 높이 선언 없음) → **77**(RC25-M 17b `.bi` line-height 1.3 · 4b + 10c 합본이 이 화면의 정본 ·
+ *     판 4b 는 성별 행이 남은 낡은 판 · 0360 §2-1 1). 「시작하기」 아래 끝 652.1(17b · 판 스크립트)이 이 77 위에 선다.
  *   ★안 보는 것: 430 라이트 하나 · 칸 상자만(주변 패딩·테두리 아님 — 단 join 이름 칸 상자는 0360 J1 부터 따로 잰다: 판 56) · Chromium 계산값. */
-test('I6 ★입력 칸 높이 — 판 일치 7 · 알려진 차이 1', { skip: SKIP }, async (t) => {
+test('I6 ★입력 칸 높이 — 판 일치 8 · 알려진 차이 0', { skip: SKIP }, async (t) => {
   const R = await walk();
   const fontBad = R.flatMap((r) => r.notoFaces.filter((f) => f.err || !(f.n > 0) || f.bad > 0).map((f) => `${r.id} w${f.w} ${JSON.stringify(f)}`));
   assert.deepEqual(fontBad, [], 'Noto 웹 글꼴 면 미적재(0 개 · error · 던짐) — 높이 판정 불가');
-  const by = Object.fromEntries(R.map((r) => [r.id, r]));
+  /* 껍데기(strictKeys) — 시나리오 이름이 바뀌면 아래 join 상자 읽기가 조용히 undefined 가 되는 대신 터진다
+     (qa-gate silent read · HEAD ffbc59e 부터 FAIL 이던 한 줄 · 0360 O1 이 같은 시험을 고치며 닫음). */
+  const by = strictKeys(Object.fromEntries(R.map((r) => [r.id, r])), SCENARIOS.map((s) => s.id), 'I6 walk');
   const one = (id, pred, what) => {
     const hit = by[id].boxes.filter(pred);
     assert.equal(hit.length, 1, `${what}: ${id} 에서 ${hit.length} 칸 — 자가 썩었다`);
@@ -325,7 +330,7 @@ test('I6 ★입력 칸 높이 — 판 일치 7 · 알려진 차이 1', { skip: S
     'join 생일(30px)': one('join.html', (b) => b.tag === 'input' && b.size === 30 && !b.mono, 'join 생일'),
     'join 이름(16px)': one('join.html', (b) => b.tag === 'input' && b.size === 16 && !b.id, 'join 이름'),
   };
-  const comp = { 'onb-birth': 82, 'onb-name': 58, 'couple 생일(26px)': 37, 'join 생일(30px)': 44, 'join 이름(16px)': 24 };
+  const comp = { 'onb-birth': 77, 'onb-name': 58, 'couple 생일(26px)': 37, 'join 생일(30px)': 44, 'join 이름(16px)': 24 };
   const hour = one('onboarding', (b) => b.id === 'onb-hour', 'onb-hour');
   const bad = [];
   let match = 0;
@@ -338,10 +343,10 @@ test('I6 ★입력 칸 높이 — 판 일치 7 · 알려진 차이 1', { skip: S
   assert.equal(nameBox.length, 1, 'join 이름 상자: 자가 썩었다');
   /* ±1 만으론 55(테두리 없음)도 56 으로 읽힌다 → 판의 테두리 1px 를 따로 단언한다. */
   if (Math.abs(nameBox[0].boxH - 56) <= 1 && nameBox[0].boxBorder === 1) match++; else bad.push(`join 이름 상자: ${nameBox[0].boxH} 테두리 ${nameBox[0].boxBorder}px (판 56 · 1px)`);
-  const known = hour === 60 ? 1 : 0;
-  if (!known) bad.push(`onb-hour: ${hour} (알려진 차이 기대 60 · 판 58)`);
+  const known = 0;
+  if (Math.abs(hour - 58) <= 1) match++; else bad.push(`onb-hour: ${hour} (판 58 · RC25-M 17b .ti)`);
   t.diagnostic(`판 일치 ${match} · 알려진 차이 ${known} (onb-hour ${hour} ↔ 판 58 · join 이름 상자 ${nameBox[0].boxH} ↔ 판 56)`);
   assert.deepEqual(bad, [], `높이가 판과 다르다 ${bad.length}건`);
-  assert.equal(match, 7);
-  assert.equal(known, 1);
+  assert.equal(match, 8);
+  assert.equal(known, 0);
 });

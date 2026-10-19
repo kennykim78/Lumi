@@ -28,6 +28,10 @@ import { BirthPicker } from './BirthPicker.js';
  * @param {boolean} [opts.showPicker=true]  생년월일 선택 패널(연·월 select + 일 그리드) 노출.
  *   텍스트 input 이 SoT 이고 패널은 컨트롤러 — read()/isValid()/fill() 계약 불변(회귀 0).
  * @param {object} [opts.pickerLabels]  패널 라벨 묶음(t() 주입 · 불변 #2). 미전달 시 라벨 없는 패널.
+ * @param {'auto'|'collapsible'} [opts.pickerOpen='auto']  패널 여닫이 꼴. 기본 = 옛 꼴(접힘 · 칸 포커스/줄로 펼침).
+ *   'collapsible' = 「나」 생일 칸 안 B(RC25-M · 설정 4e 가 온보딩과 같은 꼴 · 판정 0360 O1).
+ * @param {object|null} [opts.calendar]  「나」 생일 칸만 — BirthPicker calendar 옵션(양력·음력 · 윤달). 미전달 = 음력 칸 0(회귀 0).
+ *   ⚠️주면 read().birth 는 달력 갈래를 아는 읽기(calendar.lunar.readBirthEntry)로 낸다 — 음력 칸을 digitsToISO 로 읽지 않는다(0360 §10-5).
  * @returns {{ el: HTMLElement, read: () => {birth:string, nickname:string, hour:(number|null)},
  *            readHour: () => (number|'unknown'|null), isValid: () => boolean, focus: () => void,
  *            fill: (raw:{birth?:string, nickname?:string}) => void }}
@@ -49,6 +53,8 @@ export function BirthInput({
   hourValue = null,
   showPicker = true,
   pickerLabels = null,
+  pickerOpen = 'auto',
+  calendar = null,
 }) {
   const group = document.createElement('div');
   group.className = 'person-group';
@@ -90,7 +96,7 @@ export function BirthInput({
   // read()/isValid() 읽기 경로는 그대로다(회귀 0). 기본 접힘(open:'auto') — 긴 폼 세로 길이 보호.
   let picker = null;
   if (showPicker) {
-    picker = BirthPicker({ input: birthInput, open: 'auto', labels: pickerLabels || {} });
+    picker = BirthPicker({ input: birthInput, open: pickerOpen, labels: pickerLabels || {}, calendar });
     group.appendChild(picker.el);
   }
 
@@ -124,6 +130,13 @@ export function BirthInput({
     group.appendChild(hourCtl.el);
   }
 
+  /** 달력 갈래를 아는 읽기 — calendar 없으면 옛 digitsToISO 그대로(바이트 동일). */
+  function readBirth() {
+    if (!calendar || !picker) return digitsToISO(birthInput.value);
+    const r = calendar.lunar.readBirthEntry(picker.entry(), picker.entry().cal === 'lunar' ? calendar.table : null);
+    return r.status === 'ok' ? r.birth : '';
+  }
+
   return {
     el: group,
     /**
@@ -133,7 +146,7 @@ export function BirthInput({
     read() {
       const h = hourCtl ? hourCtl.read() : null;
       return {
-        birth: digitsToISO(birthInput.value), // 'YYYY.MM.DD' 표시 → 'YYYY-MM-DD'(엔진 계약)
+        birth: readBirth(), // 'YYYY.MM.DD' 표시 → 'YYYY-MM-DD'(엔진 계약 · 음력 칸이면 표에서 찾은 양력)
         nickname: nickInput ? nickInput.value.trim() : '',
         hour: typeof h === 'number' ? h : null,
       };
@@ -150,7 +163,15 @@ export function BirthInput({
      * @returns {boolean}
      */
     isValid() {
-      return isEligibleBirth(digitsToISO(birthInput.value), { minAge: 10 });
+      return isEligibleBirth(readBirth(), { minAge: 10 });
+    },
+    /** 칸 그대로({text, cal, leap}) — 호출부가 readBirthEntry 로 상태(빈칸 · 음력 오류)까지 읽는다. */
+    readEntry() {
+      return picker ? picker.entry() : { text: birthInput.value, cal: 'solar', leap: null };
+    },
+    /** 칸을 다시 검사해 인라인 오류 줄을 세운다(피커 소유). */
+    validate() {
+      return picker ? picker.validate() : 'none';
     },
     focus() {
       birthInput.focus();

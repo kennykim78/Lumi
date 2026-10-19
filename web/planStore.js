@@ -148,7 +148,7 @@ export function readPlan(person, when, face = 'today') {
      이 레코드가 **지금 입력에서 나온 것**인가를 **도장**으로 묻는다. 다르면 버리고 다시 고른다.
      ⛔키 꼴은 안 바꿨다 · ⛔시계도 안 읽는다 — **열 때** 알아챈다(`web/selfStamp.js` 머리).
      ★같은 사람을 다시 저장해도 도장이 같아 **안 지워진다**(비교는 값이다). */
-  const stamp = stampOf(person);
+  const stamp = stampOf(person, person.cal);       // 음력 메타 = 셋째 칸(D-6 · 양력 사용자 `cal` 없음 = 옛 도장)
   const cached = readRaw(key);
   if (cached && isMine(cached, stamp)) return cached.plan;
   if (cached) forget(key);                       // 옛 입력의 계획 — ★남기지 않는다(입력과 안 맞는 출력)

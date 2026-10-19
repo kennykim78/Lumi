@@ -46,10 +46,20 @@ import { toolShape } from './v2-shapes.js';
 import {
   stepKeysFor, INTERP_STEP2_BY_BAND, FLOW_BY_BRANCH, REVEALED, PILLAR_KEYS, ACTION_LABEL_KEY,
   POSITION_KEYS, cardNameKey, FINAL_BY_AGREE_BAND, SIGNAL_STEP4_BY_AGREE, INTERP_STEP4_BY_AGREE, Q3_TODAY,
-  INTERP_STEP1_BY_STRENGTH, PRECISION_BIRTHTIME,
+  INTERP_STEP1_BY_STRENGTH, PRECISION_BIRTHTIME, PRECISION_LEAP,
 } from '../v2StepKeys.js';
 import { pillarName, PACK as GANJI_PACK } from '../v2Ganji.js';
 import { v2ShareButton } from './v2-share-button.js';
+
+/** 음력 칸 — 라우트가 `v2PersonOf` 로 실은 것만 `judgeToday` 로 넘긴다(`engine/plan.js planFor` 와 같은 칸 · 11장 §2 input 행). */
+const LUNAR_KEYS = Object.freeze(['calendar', 'leapMonth', 'lunarDate', 'birthCandidates']);
+
+/** 사람 → `judgeToday` 입력 — 양력 사용자는 옛 `{birth, hour, when}` 그대로(음력 칸이 없다). */
+function judgeInput(person, when) {
+  const input = { birth: person.birth, hour: person.hour, when };
+  for (const k of LUNAR_KEYS) if (person[k] !== undefined) input[k] = person[k];
+  return input;
+}
 
 /** 이 화면이 쓰는 팩 이름 하나. */
 export const PACK = 'step';
@@ -211,7 +221,10 @@ export function stepTwoReaction(pack, trace, instrument, ganjiPack = null) {
   if (instrument === 'almanac') {
     const p = trace.calendar.pillars || {};
     out.pillars = {
-      year: pick(PILLAR_KEYS.y), month: pick(PILLAR_KEYS.m), day: pick(PILLAR_KEYS.d),
+      /* ★★빠진 기둥 = 시주 빈 자리와 **같은 상태**(판정 `0360` §9 D-4 · 11장 §2-b) — 윤달 「몰라요」 두 후보에서
+         하나로 안 정해지는 기둥은 트레이스에 **키가 없다**(일주는 늘 · 대개 월주도). ⛔라벨만 세우지 않는다 · ⛔한 후보로 채우지 않는다.
+         양력 사용자는 셋 다 늘 있어 옛 꼴 그대로다. */
+      year: p.year ? pick(PILLAR_KEYS.y) : null, month: p.month ? pick(PILLAR_KEYS.m) : null, day: p.day ? pick(PILLAR_KEYS.d) : null,
       /* ⚠️시주는 **없을 수 있다** — 없으면 키 자체가 없다(judge.js: 빈 칸을 안 채운다).
          컴프 4d: 「時柱를 모르면 그 칸만 빈 자리로 남고 나머지 세 기둥은 그대로 나옵니다 — 잠기지 않습니다」. */
       hour: p.hour ? pick(PILLAR_KEYS.h) : null,
@@ -222,12 +235,21 @@ export function stepTwoReaction(pack, trace, instrument, ganjiPack = null) {
        ⛔간지 팩이 없으면 값을 **지어내지 않는다** — 값 칸을 null 로 두고 화면이 그 사실로 멈춘다. */
     if (ganjiPack) {
       out.pillarValues = {
-        year: pillarName(ganjiPack, p.year), month: pillarName(ganjiPack, p.month), day: pillarName(ganjiPack, p.day),
+        year: p.year ? pillarName(ganjiPack, p.year) : null,
+        month: p.month ? pillarName(ganjiPack, p.month) : null,
+        day: p.day ? pillarName(ganjiPack, p.day) : null,
         hour: p.hour ? pillarName(ganjiPack, p.hour) : null,
       };
     }
     /* 時柱 없으면 빈 자리 + `{precisionNote}`(09장 §2 44행 · 컴프 4d ③). */
-    if (!p.hour) out.precisionNote = pick(PRECISION_BIRTHTIME);
+    /* ★윤달 「몰라요」(입력에 두 후보) = `.3` 먼저 · 시주도 없으면 `.1` 이 뒤에(D-5). 양력 = `.1` 하나(옛 꼴). */
+    const notes = [];
+    if (Array.isArray(trace.input && trace.input.birthCandidates)) notes.push(pick(PRECISION_LEAP));
+    if (!p.hour) notes.push(pick(PRECISION_BIRTHTIME));
+    if (notes.length) {
+      out.precisionNote = notes[0];
+      out.precisionNotes = notes;
+    }
     return out;
   }
   throw new TypeError(`v2-today-steps: unknown instrument '${instrument}'`);
@@ -410,7 +432,7 @@ export function renderV2TodaySteps(person, when) {
     body.setAttribute(INSTRUMENT_ATTR, texts.instrument);
     /* 걸음 ② 반응이 읽을 트레이스 — ⛔도구는 이미 plan 이 정했다(여기서 다시 안 고른다).
        엔진은 순수·결정론이라 plan 이 본 것과 같은 값이다(10장 §7-4). */
-    const trace = judgeToday({ birth: person.birth, hour: person.hour, when }, {});
+    const trace = judgeToday(judgeInput(person, when), {});
 
     /* ── 걸음 ① — q1 + invite(① 화면 안 · 걸음 안 셈) ──────────────── */
     const s1 = document.createElement('div');
@@ -519,7 +541,7 @@ export function renderV2TodaySteps(person, when) {
           row.appendChild(card);
         }
         react.appendChild(row);
-        if (r.precisionNote) react.appendChild(line('t-caption v2-step__precision', r.precisionNote));
+        for (const note of r.precisionNotes || []) react.appendChild(line('t-caption v2-step__precision', note));
       }
       /* ⛔수정구는 위에서 이미 짝지어 세웠다 — 두 번 세우면 같은 글자가 두 자리에 선다. */
       if (!paired) {
@@ -659,7 +681,7 @@ export function renderV2TodaySteps(person, when) {
     let cardsOpen = false;                              // 카드를 이미 열었나(뽑기·복원 공통 · 뽑기 되살림 막기)
     const openCards = (picks) => {
       cardsOpen = true;
-      const full = judgeToday({ birth: person.birth, hour: person.hour, when },
+      const full = judgeToday(judgeInput(person, when),
         { tarot: { spread: picks.spread, picks: picks.cards } });
       /* ★★**카드 세 장은 한 줄에 선다**(컴프 `5a-1`) — 자리 라벨 위 · 카드 상자 · 방향 배지.
          ⛔글자를 더하거나 빼지 않는다: 자리 · 이름 · (역방향일 때만) 배지 — **차례도 그대로**다.
@@ -731,7 +753,7 @@ export function renderV2TodaySteps(person, when) {
     draw.addEventListener('click', () => {
       const chosen = pickThree(person, when);           // 사용자의 세 장(자리마다 하나)
       /* ★도장은 **이 화면이 그리는 사람**이다(`0290` §2-② · (104)) — ⛔저장소의 「나」를 따로 읽지 않는다. */
-      const { picks } = setPicksOnce('today', when, { spread: SPREAD, cards: chosen }, null, stampOf(person));
+      const { picks } = setPicksOnce('today', when, { spread: SPREAD, cards: chosen }, null, stampOf(person, person.cal));
       openCards(picks);
       showStep(3);                                      // ★걸음 ② 가 내려간다
     });
@@ -755,7 +777,7 @@ export function renderV2TodaySteps(person, when) {
     /* ── ★새로고침 복원 — 그날 멈춘 걸음으로(`0299 §2-2` · 10장 §1 ⓒ·§3) ─────────────
        ⛔새 저장 자리를 짓지 않았다: `progress`(ⓒ)·`tool`(ⓑ)은 **장이 적어 둔 칸**이고
          `readAction` 이 처음부터 둘 다 돌려주고 있었다(쓰는 사람이 없었을 뿐이다). */
-    const saved = readAction('today', when, null, stampOf(person));
+    const saved = readAction('today', when, null, stampOf(person, person.cal));
     if (saved.picks) openCards(saved.picks);            // 카드는 **고른 것이 사실**이다(첫 선택 고정)
     if (saved.tool && saved.tool.opened) act.click();   // 도구를 이미 열었으면 그 장면 그대로(ⓑ)
     const at = Number(saved.progress && saved.progress.step);

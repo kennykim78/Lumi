@@ -382,7 +382,7 @@ export function renderV2CoupleSteps(person, when) {
       const pairId = pairDeckId(`p:${person.birth}`, `p:${targetBirth}`);
       /* ★도장은 **이 화면이 그리는 나**다(`0290` §2-② · (104)) — 상대는 이미 키(`pairId`)에 있다. */
       const drawn = setPicksOnce('couple', when,
-        { spread: SPREAD, cards: pickTwo(person.birth, targetBirth, when) }, pairId, stampOf(person));
+        { spread: SPREAD, cards: pickTwo(person.birth, targetBirth, when) }, pairId, stampOf(person, person.cal));
       /* ★★**면 고르기**(7판 7e · 09장 §2-e): 걸음 ① **앞**에서 한 번 · 셋 + **고르지 않는 길**.
          ★★면은 **고른 뒤** 타로 트레이스에 들어간다(2026-10-01 · 판정 0329 §2-4 · §3 B2 · 09장 §1 정정 줄 · 08장 §5 `FACE_AXES`):
          앞 판은 `judgePair` 를 면을 고르기 **전에** 불러 `work` 면 뜻 셀이 닿지 않았다. ⇒ 트레이스를 `draw(face)` 안에서 짓는다.
@@ -424,15 +424,15 @@ export function renderV2CoupleSteps(person, when) {
            ★★걸음 ④ 드러낸 장면도 **같은 키 같은 tool** 안 revealed 하나(2026-10-06 · 판정 0334 §2-6 「진행도 저장은 2-3 과 같은 키」 · §3 B2 ·
            10장 §1 ⓑ 수정구 = 렌즈 액션). 저장은 **합친다** — 굴린 장면(rolled)과 드러낸 장면(revealed)이 서로를 지우지 않게.
            잠금 web/v2CoupleReveal.test.js V4. */
-        const savedTool = readAction('couple', when, pairId, stampOf(person)).tool;
+        const savedTool = readAction('couple', when, pairId, stampOf(person, person.cal)).tool;
         const scene = {
           date: when,                                    // ★공유 카드 날짜 = 이 면이 그린 날(탭 시각 아님 · 0352 §10-5 D4-3)
           rolled: !!(savedTool && savedTool.rolled === true),
           revealed: !!(savedTool && savedTool.revealed === true),
           save: (patch) => {
             try {
-              const cur = readAction('couple', when, pairId, stampOf(person)).tool;
-              setScene('couple', when, { tool: { ...(cur || {}), ...patch } }, pairId, stampOf(person));
+              const cur = readAction('couple', when, pairId, stampOf(person, person.cal)).tool;
+              setScene('couple', when, { tool: { ...(cur || {}), ...patch } }, pairId, stampOf(person, person.cal));
             } catch { /* 막혀도 선다 */ }
           },
         };

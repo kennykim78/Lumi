@@ -19,9 +19,11 @@
 //   name         string  프리필 이름 (없으면 '')
 //   hour         string  프리필 생시 select 값 ''|'0'..'23'
 //   hourOptions  {value:string,label:string}[]  12 시진(호스트 buildHourOptions 유래)
+//   calendar     BirthPicker calendar 옵션|null  「나」 생일 달력(양력·음력 · 표 없는 나라 = null · 판정 0360 §9 Q-1)
 //
 // mountOnboarding(container, ctx, handlers) → { read() }
-//   handlers = { onStart }. read() = { birth(정규화 전 원문), name, hour } (호스트가 검증).
+//   handlers = { onStart }. read() = { birth(정규화 전 원문), entry({text,cal,leap}), name, hour } (호스트가 검증).
+//   ★생일 읽기는 entry → web/lunarCalendar.js readBirthEntry 하나(음력 칸을 digitsToISO 로 바로 읽지 않는다 · 0360 §10-5).
 //   ⛔ 성별 칸은 **없앴다**(지시 `0164` §3) — 받아 놓고 아무 데도 안 쓰던 값이다.
 
 import { t } from '../i18nClient.js';
@@ -54,7 +56,8 @@ function esc(v) {
     .replace(/'/g, '&#39;');
 }
 
-const FIELD_LABEL = 'font-size:13px;color:var(--color-text-muted);margin-bottom:9px;';
+/* 라벨 줄 높이 = 판 4b .lb 그대로(선언 없음 = 글꼴 기본 · 0360 O1 판 대조 · 앞 판은 본문 줄 높이를 물려 받아 5px 컸다). */
+const FIELD_LABEL = 'font-size:13px;line-height:normal;color:var(--color-text-muted);margin-bottom:9px;';
 const TEXT_INPUT =
   'width:100%;box-sizing:border-box;background:var(--color-surface);border-radius:18px;' +
   'color:var(--color-text);outline:none;';
@@ -86,11 +89,11 @@ export function onboardingHtml(ctx) {
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div style="padding:40px 24px 28px;display:flex;flex-direction:column;gap:22px;">
           <h1 style="font-size:26px;font-weight:600;margin:0;letter-spacing:-0.02em;line-height:1.35;">${t('onboarding.title')}</h1>
-          <div>
-            <label style="${FIELD_LABEL}display:block;" for="onb-birth">${t('birth.label')}</label>
+          <div class="onb-birth">
+            <label class="onb-birth__label" for="onb-birth">${t('birth.label')}</label>
             <input id="onb-birth" data-role="birth" type="text" inputmode="numeric" autocomplete="bday" maxlength="10"
               value="${esc(c.birth)}" placeholder="${t('birth.hintFormat')}"
-              style="${TEXT_INPUT}border:1.5px solid var(--color-primary);padding:18px 20px;font-size:30px;font-weight:300;letter-spacing:0.02em;">
+              style="${TEXT_INPUT}border:1.5px solid var(--color-primary);padding:18px 20px;font-size:30px;line-height:1.3;font-weight:300;letter-spacing:0.02em;">
             <div data-birth-picker="birth"></div>
           </div>
           <div>
@@ -102,12 +105,12 @@ export function onboardingHtml(ctx) {
           <div>
             <label style="${FIELD_LABEL}display:block;" for="onb-hour">${t('onboarding.hourRow')} <span style="color:var(--color-text-faint);">${t('common.optional')}</span></label>
             <select id="onb-hour" data-role="hour"
-              style="${TEXT_INPUT}border:1px solid var(--color-border);padding:16px 18px;font-size:var(--type-input-size);min-height:48px;cursor:pointer;">
+              style="${TEXT_INPUT}border:1px solid var(--color-border);padding:16px 18px;font-size:var(--type-input-size);line-height:var(--type-input-line);height:58px;min-height:48px;cursor:pointer;">
               ${options}
             </select>
           </div>
           <div style="display:flex;flex-direction:column;gap:14px;margin-top:6px;">
-            <div style="font-size:13px;color:var(--color-text-faint);text-align:center;">${t('onboarding.trust')}</div>
+            <div style="font-size:13px;line-height:normal;color:var(--color-text-faint);text-align:center;">${t('onboarding.trust')}</div>
             <button data-act="start" type="button" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('onboarding.cta')}</button>
           </div>
         </div>
@@ -128,7 +131,8 @@ function maskBirth(raw) {
  * @param {HTMLElement} container
  * @param {object} ctx onboardingHtml ctx 계약
  * @param {{onStart?:Function}} [handlers]
- * @returns {{read: () => {birth:string, name:string, hour:string}, focusBirth: () => void}}
+ * @returns {{read: () => {birth:string, entry:{text:string,cal:string,leap:(boolean|null)}, name:string, hour:string},
+ *   focusBirth: () => void, validateBirth: () => string}}
  */
 export function mountOnboarding(container, ctx, handlers = {}) {
   container.innerHTML = onboardingHtml(ctx);
@@ -137,17 +141,20 @@ export function mountOnboarding(container, ctx, handlers = {}) {
   const nameEl = container.querySelector('[data-role="name"]');
   const hourEl = container.querySelector('[data-role="hour"]');
 
+  let picker = null;
   if (birthEl) {
     birthEl.addEventListener('input', () => {
       const masked = maskBirth(birthEl.value);
       if (masked !== birthEl.value) birthEl.value = masked;
     });
-    // 생일 단독 hero 화면 → 패널 항상 펼침(open:true · D3). 텍스트 input 이 SoT 라
-    // read().birth 는 여전히 **원문 표시문자열**이고 호스트 검증(normalizeBirth·13+ 게이트)은 무접촉.
-    mountBirthPicker(container.querySelector('[data-birth-picker="birth"]'), {
+    // ★RC25-M 안 B(17a · 17b · 판정 0360 §10-7) — 처음 펼침(10c) · 유효한 날이 정해지면 접혀 「달력으로 고르기」 한 줄 ·
+    //   다시 누르면 펼침 · sticky 0. 텍스트 input 이 SoT 라 read().birth 는 여전히 **원문 표시문자열**.
+    //   양력·음력 고르기 · 음력 달 패널 · 윤달 줄은 calendar 옵션이 있을 때만(표 없는 나라 = 칸 없음).
+    picker = mountBirthPicker(container.querySelector('[data-birth-picker="birth"]'), {
       input: birthEl,
-      open: true,
+      open: 'collapsible',
       labels: birthPickerLabels(),
+      calendar: (ctx && ctx.calendar) || null,
     });
   }
 
@@ -158,12 +165,17 @@ export function mountOnboarding(container, ctx, handlers = {}) {
     read() {
       return {
         birth: birthEl ? birthEl.value.trim() : '',
+        entry: picker ? picker.entry() : { text: birthEl ? birthEl.value : '', cal: 'solar', leap: null },
         name: nameEl ? nameEl.value.trim() : '',
         hour: hourEl ? hourEl.value : '',
       };
     },
     focusBirth() {
       if (birthEl && typeof birthEl.focus === 'function') birthEl.focus();
+    },
+    /** 생일 칸을 다시 검사해 인라인 오류 줄을 세운다(음력 오류 두 줄 · 피커 소유). */
+    validateBirth() {
+      return picker ? picker.validate() : 'none';
     },
   };
 }

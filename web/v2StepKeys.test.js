@@ -113,6 +113,13 @@ test('K6 ★★걸음 ① `{interp}` × strength · 만세력 `{precisionNote}` 
   assert.equal(PRECISION_BIRTHTIME, find('{precisionNote}', 'birthTime'), '{precisionNote} · birthTime');
 });
 
+/* ★윤달 「몰라요」 만세력 한 줄(0360 §9 D-5 · O1) — 재료표 「{precisionNote} · calendar 윤달」에서 다시 계산한다. */
+test('K6b 만세력 `{precisionNote}` calendar 윤달 — 재료표에서 다시 계산한 키와 같다', async () => {
+  const { PRECISION_LEAP } = await import('./v2StepKeys.js');
+  const { find } = fromMaterial();
+  assert.equal(PRECISION_LEAP, find('{precisionNote}', 'calendar 윤달'), '{precisionNote} · calendar 윤달');
+});
+
 /* ★★uncertain 날 null 칸 둘(2026-09-29 · `0317 §5 A` · §6 4) — 09장 §2 가 행 **끝에** 붙였다:
    `{interp}` 오늘 ② (uncertain × null) 1 · `{final}` (open × null) 1.
    ⛔지도를 안 거치고 재료표 이름(「… · 오늘 ② · null」 · 「open × null」)에서 다시 계산한다.

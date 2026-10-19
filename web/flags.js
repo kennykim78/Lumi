@@ -29,7 +29,9 @@ const COUNTRY_DIR = { KR: 'kr', VN: 'vn' };
  * ⚠️ 이건 UI 카피가 아니라 설정값이므로 하드코딩 0 원칙(불변 #2) 위반이 아니다.
  *  - premiumEnabled: 결제/리포트 퍼널 노출. **안전측 기본 true**(실패해도 KR 회귀 0).
  *  - spicyDefault  : 매운맛 기본 노출 여부(기본 off = 안전).
- *  - lunarCalendar : 음력 기본(소비처 배선 전 seam · 기본 off = solar).
+ *  - lunarCalendar : 「나」 생일 칸에서 **처음 골라져 있는 칸**이 음력인가(판정 `0360` §9 Q-1 · 기본 off = 양력).
+ *                    ⚠️보이느냐가 아니다 — 음력 칸은 **그 나라 음력 표가 있을 때만** 선다(`web/lunarCalendar.js calendarChoice`).
+ *                    표 없는 나라(VN · 지금)는 이 값이 true 여도 칸 없음 · 양력(효과 0 · `lunarCalendar.test.js` C7 잠금).
  *  - installPrompt : PWA 설치 유도 허용(기본 허용).
  */
 const DEFAULT_FLAGS = Object.freeze({

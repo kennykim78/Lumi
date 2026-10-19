@@ -90,6 +90,12 @@ export const INTERP_STEP1_BY_STRENGTH = Object.freeze({
  */
 export const PRECISION_BIRTHTIME = 'step.precisionNote-fillLater.1';
 
+/**
+ * ★윤달 「몰라요」 ∧ 두 후보 — 만세력 빠진 기둥의 한 줄 `{precisionNote} · calendar 윤달`(판정 `0360` §9 D-5 · 03장 §4).
+ * 시주 줄보다 **먼저** 선다(생시도 모르면 둘 다 · 둘 다 그 층을 바꾼다).
+ */
+export const PRECISION_LEAP = 'step.precisionNote-fillLater.3';
+
 /** 주사위 신호 — `{flow}` 는 **지지**(0~11)로 갈린다(재료표 「지지 0」…「지지 11」). */
 export const FLOW_BY_BRANCH = Object.freeze(
   Array.from({ length: 12 }, (_, i) => `step.flow.${i + 1}`),

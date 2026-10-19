@@ -321,8 +321,10 @@ svg {
 }
 
 /* ── 생년월일 피커 패널(BirthPicker) ───────────────────────────────
-   텍스트 input 이 SoT · 패널은 컨트롤러. 토큰만(인라인 hex 0) · 터치 44px(§7.5 A) ·
-   COMP-PENDING(birth-picker): 정식 시안 부재 → 컴프 어휘(surface·hairline·radius) 추론. */
+   텍스트 input 이 SoT · 패널은 컨트롤러. 토큰만(인라인 hex 0) · 터치 44px(§7.5 A).
+   ★판 = 10a(접힌 줄) · 10b(패널) · 15e(격자 · select) · RC25-M 17c / 17c-6(달력 고르기 · 윤달 줄) — 판정 `0360` §10-3 ④ · §10-7.
+   (옛 머리 「COMP-PENDING(birth-picker) 추론」은 10a~10c · 15e 도착으로 낡았다 — 값을 판으로 맞췄다.)
+   토큰 없는 판 값은 `comp-literal <판>` 주석으로 적는다. */
 .birth-picker {
   display: flex;
   flex-direction: column;
@@ -335,9 +337,94 @@ svg {
   border: 0;
   background: transparent;
   color: var(--color-primary);
-  font-size: var(--type-caption-size);
+  font-size: 14px; /* comp-literal 10a .tg(14/500 · 토큰 14 없음) */
+  font-weight: 500; /* comp-literal 10a */
   line-height: var(--type-caption-line);
   cursor: pointer;
+}
+.birth-picker__toggle[hidden] {
+  display: none;
+}
+
+/* ★「나」의 생일 칸(온보딩 4b · 설정 4e) — 달력 고르기 · 윤달 줄(RC25-M 17c · 17c-6). 다른 피커엔 이 클래스가 없다. */
+.birth-picker--self {
+  gap: 9px; /* comp-literal 17c .bf(묶음 안 사이 9) */
+}
+.birth-picker--self .birth-picker__toggle.tap {
+  min-height: 44px; /* 10a .tg 44 — `.tap` 48 을 이긴다 · 누르는 자리는 `.tap-hit` 가 48 로 키운다(§7.5 A1) */
+}
+.birth-picker__track {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  background-color: var(--color-surface-alt);
+  border-radius: 14px; /* comp-literal 17c .seg(반경 14 · 토큰 없음) */
+}
+.birth-picker__track--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* 17c-6 윤달 셋 = 같은 트랙 3 열 */
+  margin-top: 6px; /* comp-literal 17c-6 */
+}
+.birth-picker__opt {
+  min-height: 44px;
+  padding: 0 var(--space-xs);
+  border: var(--border-hairline-width) solid transparent;
+  background: transparent;
+  border-radius: 10px; /* comp-literal 17c .sg(반경 10 · 15e .day 와 같은 값) */
+  font: inherit;
+  font-size: var(--type-body-size);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.birth-picker__opt[aria-checked='true'] {
+  background-color: var(--color-surface);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+  font-weight: 600; /* comp-literal 17c .sg.on */
+}
+.birth-picker__opt:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.birth-picker__leap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px; /* comp-literal 17c .lp */
+  padding: var(--space-xs) 2px 0; /* comp-literal 17c .lp(4 2 0) */
+}
+.birth-picker__leap[hidden] {
+  display: none;
+}
+.birth-picker__leap-q {
+  margin: 0;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  font-weight: 600; /* comp-literal 17c .lq */
+  color: var(--color-text);
+}
+.birth-picker__leap-caption {
+  margin: 0;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--color-text-muted);
+}
+
+/* 온보딩 4b 생일 묶음 — 라벨 → 칸 → (오류 줄) → 달력 고르기 → 패널/접힌 줄 → (윤달 줄) · 사이 9(17c .bf). */
+.onb-birth {
+  display: flex;
+  flex-direction: column;
+  gap: 9px; /* comp-literal 17c .bf */
+}
+.onb-birth__label {
+  display: block;
+  font-size: var(--type-caption-size);
+  line-height: normal; /* 판 4b .lb — 줄 높이 선언 없음(글꼴 기본) */
+  color: var(--color-text-muted);
+}
+.onb-birth > .feedback-field-error {
+  margin-top: -5px; /* comp-literal 17c-4 .fe(위 −5) */
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
 }
 .birth-picker__toggle:focus-visible {
   outline: 2px solid var(--color-primary);
@@ -347,10 +434,10 @@ svg {
 .birth-picker__panel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
-  padding: var(--space-md);
+  gap: 14px; /* comp-literal 10b .pn(사이 14 · 토큰 없음) */
+  padding: var(--space-lg);
   border: var(--border-hairline);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-row);
   background-color: var(--color-surface);
 }
 .birth-picker__panel[hidden] {
@@ -358,11 +445,13 @@ svg {
 }
 .birth-picker__selects {
   display: flex;
-  gap: var(--space-sm);
+  gap: 10px; /* comp-literal 15e · 10b .sels */
 }
 .birth-picker__selects .input {
   min-height: 44px;
-  padding: 0 var(--space-md);
+  height: 44px; /* comp-literal 15e .sel */
+  padding: 0 14px; /* comp-literal 15e .sel */
+  border-radius: 12px; /* comp-literal 15e .sel(반경 12 · 토큰 없음) */
   flex: 1 1 0;
 }
 /* ★0334 B7 qa — 일 격자가 패널 밖으로 샜다(360 전 호스트 금·토 열 · 430 설정 토 열 11px).
@@ -386,9 +475,12 @@ svg {
 }
 .birth-picker__weekday {
   text-align: center;
-  font-size: var(--type-caption-size);
-  line-height: var(--type-caption-line);
+  font-size: 12px; /* comp-literal 15e .wd(12 · 토큰 없음) */
+  line-height: 20px; /* comp-literal 15e .wd(높이 20) */
   color: var(--color-text-faint);
+}
+.birth-picker__weekdays[hidden] {
+  display: none; /* 음력 달 = 요일 줄 없음(17c) */
 }
 .birth-picker__spacer {
   min-height: 48px; /* comp-literal 15e */

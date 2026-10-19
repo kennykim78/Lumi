@@ -81,7 +81,7 @@
 | 플래그 | kr | vn | 매핑 대상 |
 |---|---|---|---|
 | `premiumEnabled` | true | false→후 on | §3 리포트 CTA·티저 잠금 노출 |
-| `lunarCalendar` | false | true | §5 음력 UI |
+| `lunarCalendar` | false | true | §5 음력 UI — ★뜻을 좁혔다(판정 `0360` §9 Q-1): **「나」 생일 칸에서 처음 골라져 있는 칸**이 음력인가뿐이다. 음력 칸이 **보이는** 조건은 그 나라 음력 표(`locale/<c>/lunarTable.js`)가 있느냐다 — VN 은 표가 없어 true 여도 칸 없음 · 양력(효과 0 · `web/lunarCalendar.test.js` C7) |
 | `installPrompt` | (PWA) | Zalo 인앱 전제 재결정 | §4 |
 | `spicyDefault` | — | — | 매운맛 카드 기본값 |
 

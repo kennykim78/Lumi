@@ -95,7 +95,9 @@ import { mountReportArchive } from './screens/report-archive.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, loadLeadPack, loadRitualPack, getPackVersion } from './contentClient.js';
 import { memo, invalidate as invalidateEngineCache } from './engineCache.js';
-import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, clearSelfMemory, getAnonId, resetAnonId } from './identity.js';
+import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, clearSelfMemory, getAnonId, resetAnonId, getSelfBirthCal, setSelfBirthCal } from './identity.js';
+/* ★「나」 생일의 달력 갈래(판정 0360 O1) — 읽기 · 표시 · v2 입력을 이 모듈 하나로(호출부가 각자 조립하지 않는다). */
+import { readBirthEntry, lunarTableFor, lunarMonthView, calendarChoice, birthLabelOf, entryFromMeta, v2PersonOf, LUNAR_YEARS } from './lunarCalendar.js';
 import { computeNumerology, computeSuri, nameSchemeOf, personalDayNumber } from './numerology.js';
 import { pickActionMentCell } from './actionMent.js';
 import { generateDaily } from '../engine/fortune.js';
@@ -1051,6 +1053,42 @@ function buildBirthPickerLabels() {
     panelAria: t('birth.pickerAria'),
     invalid: t('birth.invalid'),
   };
+}
+/**
+ * ★「나」의 생일 칸 달력 옵션 — 온보딩 4b · 설정 4e **둘만**(판정 `0360` §3 O1 · §9 Q-1 · 03장 §1 「나」).
+ *   ⛔다른 넷(상대 · 방 · join · 수동추가)엔 부르지 않는다 — 음력 칸 0.
+ *   칸 보임 = 그 나라 음력 표가 있다(표 없으면 null = 칸 없음 · 양력) · 플래그 `lunarCalendar` = 처음 골라진 칸만.
+ * @param {{cal:'solar'|'lunar', leap:boolean|null}|null} [restore] 설정 다시 열기(메타 → 칸 · C9)
+ * @returns {object|null} BirthPicker `calendar` 옵션
+ */
+function selfBirthCalendar(restore = null) {
+  const country = getCountry();
+  const choice = calendarChoice({ country, lunarFlag: flag('lunarCalendar') === true });
+  if (!choice.lunarAvailable) return null;
+  const lunarRestore = !!restore && restore.cal === 'lunar';
+  return {
+    table: lunarTableFor(country),
+    lunar: { readBirthEntry, lunarMonthView, LUNAR_YEARS },
+    cal: restore ? restore.cal : choice.defaultCal,
+    ...(lunarRestore ? { leap: restore.leap } : {}),
+    labels: {
+      group: t('onboarding.calendarGroup'),
+      solar: t('onboarding.calendarSolar'),
+      lunar: t('onboarding.calendarLunar'),
+      leapQuestion: t('onboarding.leapQuestion'),
+      leapCaption: t('onboarding.leapCaption'),
+      leapNo: t('onboarding.leapNo'),
+      leapYes: t('onboarding.leapYes'),
+      leapUnknown: t('onboarding.leapUnknown'),
+      lunarInvalid: t('onboarding.lunarInvalid'),
+      lunarOutOfRange: t('onboarding.lunarOutOfRange'),
+    },
+  };
+}
+/** 「나」 생일 칸 → 양력 하나 + 메타(§10-5 · 달력 갈래를 아는 읽기 하나). 표 없는 나라 = 양력 읽기. */
+function readSelfBirthEntry(entry) {
+  const tbl = entry && entry.cal === 'lunar' ? lunarTableFor(getCountry()) : null;
+  return readBirthEntry(entry, tbl);
 }
 function pickSeededLine(pool, seed) {
   if (!Array.isArray(pool) || pool.length === 0) return '';
@@ -2167,13 +2205,14 @@ function selfChip({ label = '' } = {}) {
   const birth = getSelfBirth();
   if (!birth) return null;
   const display = selfDisplayName();
+  const birthText = birthLabelOf(birth, getSelfBirthCal(), (b) => b, t); // Q-3 — 음력 사용자 = 「음력 YYYY.MM.DD」(양력 = 그대로)
   const btn = el('button', 'card self-chip tap');
   btn.type = 'button';
-  btn.setAttribute('aria-label', `${display} · ${birth} · ${t('signal.selfChipEdit')}`);
+  btn.setAttribute('aria-label', `${display} · ${birthText} · ${t('signal.selfChipEdit')}`);
   if (label) btn.appendChild(el('span', 'self-chip__label t-caption t-muted', label));
   const row = el('div', 'self-chip__row');
   row.appendChild(el('span', 'self-chip__name t-h2', display));
-  row.appendChild(el('span', 'self-chip__birth t-caption t-muted num', birth));
+  row.appendChild(el('span', 'self-chip__birth t-caption t-muted num', birthText));
   btn.appendChild(row);
   btn.appendChild(el('span', 'self-chip__edit t-caption', t('signal.selfChipEdit')));
   btn.addEventListener('click', () => {
@@ -2866,7 +2905,7 @@ function renderToday() {
     const entryCtx = {
       selfInitial: (selfDisplay || '').trim().charAt(0),
       selfName: selfDisplay,
-      selfBirth: getSelfBirth().replace(/-/g, '. '),
+      selfBirth: birthLabelOf(getSelfBirth(), getSelfBirthCal(), (b) => b.replace(/-/g, '. '), t), // Q-3
     };
     const formHost = el('div', 'screen-bleed'); // 컴프 풀블리드 진입 모듈 → .app 거터 탈출
     wrap.appendChild(formHost);
@@ -3757,7 +3796,7 @@ function renderCoupleEntry(situation, query = {}) {
   const selfBirth = getSelfBirth();
   const selfDisplay = selfDisplayName();
   const selfInitial = (selfDisplay || '').trim().charAt(0);
-  const selfBirthDisplay = selfBirth ? selfBirth.replace(/-/g, '. ') : '';
+  const selfBirthDisplay = selfBirth ? birthLabelOf(selfBirth, getSelfBirthCal(), (b) => b.replace(/-/g, '. '), t) : ''; // Q-3
 
   const wrap = el('section', 'stack--loose stack');
   // bareResult: 결과는 friend.js/dating.js 바인드 모듈이 자체 크롬을 소유(뒤로·카테고리·마스코트·공유).
@@ -7054,7 +7093,8 @@ function renderSettings() {
 /* 슬롯 행 현재값 조회(comp 4e getValue 로직 그대로 · DOM 미접촉 순수 함수). */
 function settingsRowValue(rowKey) {
   if (rowKey === 'birth') {
-    const label = settingsBirthLabel(getSelfBirth());
+    const b = getSelfBirth();
+    const label = b ? birthLabelOf(b, getSelfBirthCal(), settingsBirthLabel, t) : null; // Q-3 — 양력 = settingsBirthLabel 꼴 그대로
     return label ? { valueText: label } : { valueText: t('settings.notSet'), unset: true };
   }
   if (rowKey === 'name') {
@@ -7104,14 +7144,20 @@ function settingsBuildEditor(rowKey, moduleEl) {
     const box = el('div', 'stack--tight stack');
     box.appendChild(el('p', 't-caption t-muted', t('settings.selfBirthHint')));
     // 표준 생년월일 입력(텍스트 SoT + 자체 피커) — 네이티브 date 금지(0334 §3 B7). 저장값은 같은 'YYYY-MM-DD'.
+    // ★온보딩 4b 와 같은 칸(W6 · 판정 0360 O1 ④) — 양력·음력 고르기 · 음력 달 · 윤달 줄 · 안 B 여닫이.
+    //   다시 열 때 = 음력 메타의 **음력 날짜 글자** · 음력 골라짐 · 윤달 답 복원(C9 · §10-5) — 양력 사용자는 옛 프리필 그대로.
+    const restore = entryFromMeta(getSelfBirthCal(), getSelfBirth() || '');
+    const calendar = selfBirthCalendar(restore);
     const input = BirthInput({
       groupLabel: '',
       birthLabel: t('birth.label'),
       birthHint: t('birth.hint'),
       showNickname: false,
       max: todayStr(),
-      value: getSelfBirth() || '',
+      value: calendar ? restore.text : (getSelfBirth() || ''),
       pickerLabels: buildBirthPickerLabels(),
+      pickerOpen: 'collapsible',
+      calendar,
     });
     box.appendChild(input.el);
     const note = el('p', 'form-note');
@@ -7122,7 +7168,13 @@ function settingsBuildEditor(rowKey, moduleEl) {
     let minAge = null;
     const minAgeReady = getMinAge(getCountry()).then((n) => { minAge = n; });
     saveBtn.addEventListener('click', async () => {
-      const { birth } = input.read();
+      const read = readSelfBirthEntry(input.readEntry()); // 달력 갈래를 아는 읽기 하나(§10-5)
+      if (read.status === 'lunarInvalid' || read.status === 'lunarOutOfRange') {
+        note.hidden = true;
+        input.validate(); // 음력 오류 두 줄 = 칸 바로 아래 인라인(온보딩과 같은 꼴)
+        return;
+      }
+      const birth = read.status === 'ok' ? read.birth : '';
       // 0334 B7 qa — 값이 눈에 보이게 들어 있는데 「넣어주세요」는 틀린 말이다.
       //   빈 칸 → today.needBirth · 무언가 적혔는데 못 쓰는 값(미래·오늘·없는 날·덜 적음) → birth.invalid · 국가 하한(KR 13·VN 16) 미달 → onboarding.tooYoung(아래 0336 A5)
       //   (renderToday·couple 과 같은 갈래 · 컴프 10 「연령 미달은 인라인 문구 birth.invalid」 · 새 문구 0).
@@ -7134,6 +7186,7 @@ function settingsBuildEditor(rowKey, moduleEl) {
       if (verdict === 'tooYoung') { note.hidden = false; note.textContent = t('onboarding.tooYoung', { age: minAge }); return; }
       if (verdict !== 'ok') { note.hidden = false; note.textContent = t('birth.invalid'); return; }
       getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
+      setSelfBirthCal(read.meta); // 음력이면 메타 · 양력이면 키를 지운다(로컬 · 서버 0)
       note.hidden = false; note.textContent = t('settings.selfBirthSaved');
       refresh();
     });
@@ -7494,13 +7547,6 @@ function renderOnboardingProfile(root, minAge, onDone) {
   privacy.href = '#/legal/privacy';
   wrap.appendChild(privacy);
 
-  /** 입력 원문("1997.03.15"·"1997-03-15"·"19970315") → 'YYYY-MM-DD'(저장 계약 형식). */
-  const normalizeBirth = (raw) => {
-    const d = String(raw || '').replace(/\D/g, '');
-    if (d.length !== 8) return '';
-    return `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
-  };
-
   const showNote = (msg) => {
     note.hidden = false;
     note.textContent = msg;
@@ -7525,14 +7571,23 @@ function renderOnboardingProfile(root, minAge, onDone) {
   };
 
   function onStart() {
-    const v = form.read(); // { birth(원문), name, hour }
+    const v = form.read(); // { birth(원문), entry({text,cal,leap}), name, hour }
     const raw = (v.birth || '').trim();
     if (!raw) {
       showNote(t('onboarding.birthRequired'));
       form.focusBirth(); // 막다른 길 방지 — 필수 필드로 포커스
       return;
     }
-    const birth = normalizeBirth(raw);
+    /* ★달력 갈래를 아는 읽기 하나(0360 §10-5) — 양력 = 옛 온보딩 정규화와 같은 값(digitsToISO) ·
+       음력 = 표에서 찾은 양력 하나 + 메타. ⛔음력 칸 글자를 양력으로 읽지 않는다. */
+    const read = readSelfBirthEntry(v.entry);
+    if (read.status === 'lunarInvalid' || read.status === 'lunarOutOfRange') {
+      note.hidden = true;
+      form.validateBirth(); // 음력 오류 두 줄 = 칸 바로 아래 인라인(17c-4 · 17c-5 · 자동 고침 0)
+      form.focusBirth();
+      return;
+    }
+    const birth = read.status === 'ok' ? read.birth : '';
     // 형식·실재 날짜·미래 차단·연도 하한(기존 규칙 그대로 · isPlausibleBirth 재사용).
     const verdict = birth ? selfBirthVerdict(birth, minAge) : 'invalid'; // 설정과 같은 공용 판정(0336 A5)
     if (verdict === 'invalid') {
@@ -7549,6 +7604,8 @@ function renderOnboardingProfile(root, minAge, onDone) {
     // 로컬 저장(서버 0): 생일(getSoloUser 부산물)·생시·이름. 전부 로컬 전용(불변 #3 PII).
     //   저장 키 계약: lumi:selfBirth · lumi:selfName · lumi:selfBirthHour. ⛔성별은 묻지 않는다(지시 0164 §3).
     getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
+    // 음력 메타(로컬 · 서버 0) — 음력으로 고른 사람에게만 키가 생긴다(양력 = 키 지움/없음 · L1 ⓕ 2). 양력 저장 **뒤**(짝 검사).
+    setSelfBirthCal(read.meta);
     // 생시 3상태: 'unknown'("몰라요" 명시 선택)은 1급 신호로 저장 → 사주 카드 재프롬프트 억제
     //   (구 BirthInput 계약 · 뭉개면 "몰라요" 고른 사용자가 오늘 화면에서 생시를 다시 질문받는다).
     //   '' = 미선택 → 미저장(강요 0 · 불변 #5).
@@ -7569,7 +7626,11 @@ function renderOnboardingProfile(root, minAge, onDone) {
   // 컴프 4b 직접 입력 폼 마운트(값 읽기 = form.read()). 프리필 0(첫 실행 · 강요 0).
   const form = mountOnboarding(
     moduleEl,
-    { birth: '', name: '', hour: '', hourOptions: buildHourOptions().map((o) => ({ value: String(o.value), label: o.label })) },
+    {
+      birth: '', name: '', hour: '',
+      hourOptions: buildHourOptions().map((o) => ({ value: String(o.value), label: o.label })),
+      calendar: selfBirthCalendar(), // 음력 · 윤달(표 있는 나라만 · 0360 O1)
+    },
     { onStart }
   );
 
@@ -7648,7 +7709,8 @@ function renderV2TodayStepsRoute() {
   }
   const rawHour = getSelfBirthHour();
   const hour = typeof rawHour === 'number' ? rawHour : undefined;
-  return bleedV2Face(renderV2TodaySteps({ birth, hour }, todayStr()));
+  /* 음력 메타가 있으면 그 입력 그대로(v2PersonOf · §9 Q-4 · 양력 = {birth, hour} 바이트 동일). */
+  return bleedV2Face(renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), todayStr()));
 }
 
 /**
@@ -7669,7 +7731,8 @@ function renderV2CoupleStepsRoute() {
   }
   const rawHour = getSelfBirthHour();
   const hour = typeof rawHour === 'number' ? rawHour : undefined;
-  return bleedV2Face(renderV2CoupleSteps({ birth, hour }, todayStr()));
+  /* 음력 메타가 있으면 그 입력 그대로(v2PersonOf · §9 Q-4 · 양력 = {birth, hour} 바이트 동일). */
+  return bleedV2Face(renderV2CoupleSteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), todayStr()));
 }
 
 /** ★뼈대(`0282` §3) — `#/v2/report` 의 진입점. ⛔링크 0(문 뒤). 나를 집어 층을 편다. */
@@ -7684,7 +7747,8 @@ function renderV2ReportRoute() {
   }
   const rawHour = getSelfBirthHour();
   const hour = typeof rawHour === 'number' ? rawHour : undefined;
-  return bleedV2Face(renderV2ReportSections({ birth, hour }, todayStr()));
+  /* 음력 메타가 있으면 그 입력 그대로(v2PersonOf · §9 Q-4 · 양력 = {birth, hour} 바이트 동일). */
+  return bleedV2Face(renderV2ReportSections(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), todayStr()));
 }
 
 /** ★뼈대(`0282` §3) — `#/v2/board` 의 진입점. ⛔링크 0(문 뒤). 나를 **0 번**으로 넣는다. */
@@ -7699,7 +7763,8 @@ function renderV2BoardRoute() {
   }
   const rawHour = getSelfBirthHour();
   const hour = typeof rawHour === 'number' ? rawHour : undefined;
-  return bleedV2Face(renderV2BoardLenses({ birth, hour }, todayStr()));
+  /* 음력 메타가 있으면 그 입력 그대로(v2PersonOf · §9 Q-4 · 양력 = {birth, hour} 바이트 동일). */
+  return bleedV2Face(renderV2BoardLenses(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), todayStr()));
 }
 
 function renderNotFound() {

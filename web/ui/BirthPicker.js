@@ -6,13 +6,21 @@
  *   역방향(타이핑) → `input` 이벤트 수신해 패널 동기화(`_syncing` 가드로 루프 차단).
  *   → 기존 읽기 경로(digitsToISO/read()) 마이그레이션 0건 · 시드 계약 birth='YYYY-MM-DD' 불변.
  *
+ * ★★「나」의 생일 칸 전용 두 가지(판 RC25-M 17a~17c-6 · 판정 `0360` §10-3 ⑤ · §10-7 · §10-10) —
+ *   **옵션을 안 주면 옛 동작 그대로**(상대 · 방 · join · 수동추가 피커 = 음력 칸 0):
+ *   · `open: 'collapsible'`(안 B) — 처음 펼침(정해진 값이 있으면 접힘) · 날 칸 누름 / 숫자 8 자리 완성이
+ *     **유효할 때만** 접힘 · 접히면 「달력으로 고르기」 한 줄 · 다시 누르면 펼침 · 펼친 동안 「접기」 줄 없음.
+ *     오류가 생기는 순간 접지 않는다 · 이미 접혀 있으면 그대로(17c-5).
+ *   · `calendar` — 양력 · 음력 고르기(트랙 2 열) · 음력 달 패널(29/30 · 요일 줄 없음 · 1 일이 첫 칸) ·
+ *     음력이고 그해 그달에 윤달이 있을 때만 윤달 줄(트랙 3 열 · 17c-6) · 음력 오류 두 줄(인라인).
+ *     ⛔음력 칸의 글자를 양력으로 읽지 않는다 — 읽기는 `entry()` → `web/lunarCalendar.js readBirthEntry` 하나(§10-5).
+ *     양력 ↔ 음력을 바꿔도 칸 글자는 지우지 않는다(뜻만 바뀌고 다시 검사) · 해·달이 바뀌면 윤달 답 초기화.
+ *
  * 불변 경계:
  *   - #2 모듈 내 노출 문자열 리터럴 0 — 전부 `labels` 주입(호출부 t()).
  *   - #5 저장·엔진·네트워크 호출 0(선택은 표시만 · localStorage/fetch 미사용).
  *   - D5 minAge 로 일자를 비활성화하지 않는다(막다른 길 회피). disable 대상 = 미래 날짜뿐.
  *   - 무효 조합은 design.md §10 계층 1(인라인 fieldError)로만 알린다.
- *
- * COMP-PENDING(birth-picker): 패널 정식 시안 부재 → `data-comp-pending` 부착 + design-requests 등재.
  */
 import {
   todayISO,
@@ -36,34 +44,72 @@ function fillLabel(tpl, vars) {
   return out;
 }
 
+let uid = 0;
+
+/** 고르기 트랙(양력·음력 2 열 · 윤달 3 열) — 같은 컴포넌트 꼴(§10-10 「둘을 한 컴포넌트로」). */
+function makeTrack(groupLabel, options, onPick) {
+  const track = document.createElement('div');
+  track.className = 'birth-picker__track';
+  track.setAttribute('role', 'radiogroup');
+  if (groupLabel && groupLabel.id) track.setAttribute('aria-labelledby', groupLabel.id);
+  else if (groupLabel) track.setAttribute('aria-label', String(groupLabel));
+  if (options.length === 3) track.classList.add('birth-picker__track--3');
+  const buttons = options.map((o) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'birth-picker__opt tap-hit'; // 판 44 칸 · 누르는 자리만 48(§7.5 A1 · .tap-hit)
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', 'false');
+    b.dataset.value = o.value;
+    b.textContent = o.label == null ? '' : String(o.label);
+    b.addEventListener('click', () => onPick(o.value));
+    track.appendChild(b);
+    return b;
+  });
+  return {
+    el: track,
+    set(value) {
+      for (const b of buttons) b.setAttribute('aria-checked', b.dataset.value === value ? 'true' : 'false');
+    },
+  };
+}
+
 /**
  * @param {{
  *   input: HTMLInputElement,
- *   open?: 'auto'|boolean,
+ *   open?: 'auto'|'collapsible'|boolean,
  *   asOf?: string,
  *   labels?: {
  *     year?:string, month?:string, day?:string,
  *     yearValue?:string, monthValue?:string, dayAria?:string,
  *     weekdays?:string[], openCta?:string, closeCta?:string,
  *     panelAria?:string, invalid?:string
- *   }
+ *   },
+ *   calendar?: {
+ *     table: object, lunar: {readBirthEntry, lunarMonthView, LUNAR_YEARS}, cal?: 'solar'|'lunar', leap?: boolean|null,
+ *     labels: { group:string, solar:string, lunar:string, leapQuestion:string, leapCaption:string,
+ *               leapNo:string, leapYes:string, leapUnknown:string, lunarInvalid:string, lunarOutOfRange:string }
+ *   }|null
  * }} opts
- * @returns {{el:HTMLElement, sync:()=>void, destroy:()=>void}}
+ * @returns {{el:HTMLElement, sync:()=>void, destroy:()=>void,
+ *   entry:()=>{text:string, cal:'solar'|'lunar', leap:boolean|null}, validate:()=>'ok'|'error'|'none'}}
  */
 export function BirthPicker(opts = {}) {
   const input = opts.input;
   const labels = opts.labels || {};
   const asOf = opts.asOf || todayISO();
   const openMode = opts.open === undefined ? 'auto' : opts.open;
+  const calOpt = opts.calendar && opts.calendar.table ? opts.calendar : null;
+  const calLabels = calOpt ? calOpt.labels || {} : {};
 
   const el = document.createElement('div');
   el.className = 'birth-picker';
-  el.setAttribute('data-comp-pending', 'birth-picker');
+  if (calOpt) el.classList.add('birth-picker--self');
 
-  // ── 토글(open:'auto' 에서만 노출) ───────────────────────────────
+  // ── 토글(open:'auto' · 'collapsible' 에서만 노출) ──────────────────
   const toggle = document.createElement('button');
   toggle.type = 'button';
-  toggle.className = 'birth-picker__toggle tap';
+  toggle.className = calOpt ? 'birth-picker__toggle tap tap-hit' : 'birth-picker__toggle tap';
 
   // ── 패널 ────────────────────────────────────────────────────────
   const panel = document.createElement('div');
@@ -96,25 +142,75 @@ export function BirthPicker(opts = {}) {
   grid.className = 'birth-picker__grid';
 
   panel.append(selects, weekdays, grid);
-  el.append(toggle, panel);
 
   // ── 상태 ────────────────────────────────────────────────────────
   /** @type {{y:number|null,m:number|null,d:number|null}} */
   const state = { y: null, m: null, d: null };
-  let expanded = openMode === true;
+  let expanded = openMode === true || openMode === 'collapsible';
   let syncing = false; // R6 루프 가드(마스킹 ↔ 동기화)
+  let cal = calOpt && calOpt.cal === 'lunar' ? 'lunar' : 'solar';
+  let leap = calOpt && (calOpt.leap === true || calOpt.leap === false) ? calOpt.leap : null;
+  let leapYM = null; // 윤달 답이 붙은 해·달 — 바뀌면 답을 비운다
+  /* `calendar.leap` undefined = 아직 안 답함 · null = 「몰라요」(설정 다시 열기에서 복원) · true/false. */
+  let leapAnswered = !!calOpt && cal === 'lunar' && calOpt.leap !== undefined;
+  const table = calOpt ? calOpt.table : null;
+  /* 음력 함수 묶음은 **호출부가 준다**(`web/lunarCalendar.js` 모듈) — 이 컴포넌트가 직접 수입하면 음력 칸이 없는
+     피커(join · 상대 · 수동추가)까지 표 · 엔진 음력 모듈을 받아 온다(게스트 join diff 0 · 0360 §3 O1 ⑤). */
+  const L = calOpt ? calOpt.lunar : null;
+  if (calOpt && (!L || typeof L.readBirthEntry !== 'function' || typeof L.lunarMonthView !== 'function' || !L.LUNAR_YEARS)) {
+    throw new TypeError('BirthPicker: calendar needs lunar { readBirthEntry, lunarMonthView, LUNAR_YEARS }');
+  }
+
+  // ── 달력 고르기(양력·음력) + 윤달 줄 — calendar 옵션일 때만 ─────────────
+  let calTrack = null;
+  let leapWrap = null;
+  let leapTrack = null;
+  if (calOpt) {
+    calTrack = makeTrack(calLabels.group, [
+      { value: 'solar', label: calLabels.solar },
+      { value: 'lunar', label: calLabels.lunar },
+    ], (v) => setCal(v));
+    calTrack.el.classList.add('birth-picker__calendar');
+
+    leapWrap = document.createElement('div');
+    leapWrap.className = 'birth-picker__leap';
+    leapWrap.setAttribute('aria-live', 'polite'); // 줄이 나타날 때 읽어 준다(§3 O1 ⑥)
+    const q = document.createElement('p');
+    q.className = 'birth-picker__leap-q';
+    q.id = `birth-leap-q-${++uid}`;
+    q.textContent = calLabels.leapQuestion == null ? '' : String(calLabels.leapQuestion);
+    const cap = document.createElement('p');
+    cap.className = 'birth-picker__leap-caption';
+    cap.textContent = calLabels.leapCaption == null ? '' : String(calLabels.leapCaption);
+    leapTrack = makeTrack(q, [
+      { value: 'no', label: calLabels.leapNo },
+      { value: 'yes', label: calLabels.leapYes },
+      { value: 'unknown', label: calLabels.leapUnknown },
+    ], (v) => setLeap(v === 'yes' ? true : v === 'no' ? false : null, true));
+    leapWrap._parts = [q, cap, leapTrack.el];
+    el.append(calTrack.el, toggle, panel, leapWrap);
+  } else {
+    el.append(toggle, panel);
+  }
 
   // 옵션 채우기(연도 = 내림차순 · 월 1..12)
-  const blankYear = document.createElement('option');
-  blankYear.value = '';
-  blankYear.textContent = labels.year == null ? '' : String(labels.year);
-  yearSel.appendChild(blankYear);
-  for (const y of birthYearOptions(asOf)) {
-    const o = document.createElement('option');
-    o.value = String(y);
-    o.textContent = fillLabel(labels.yearValue == null ? '{y}' : labels.yearValue, { y });
-    yearSel.appendChild(o);
+  function fillYears() {
+    yearSel.replaceChildren();
+    const blankYear = document.createElement('option');
+    blankYear.value = '';
+    blankYear.textContent = labels.year == null ? '' : String(labels.year);
+    yearSel.appendChild(blankYear);
+    let years = birthYearOptions(asOf);
+    /* 음력 연 범위 = 표(1940~2030) ∩ 지금 피커 연 범위 — 표 밖은 숫자로만 닿는다(§10-3 ③). */
+    if (cal === 'lunar') years = years.filter((y) => y >= L.LUNAR_YEARS.min && y <= L.LUNAR_YEARS.max);
+    for (const y of years) {
+      const o = document.createElement('option');
+      o.value = String(y);
+      o.textContent = fillLabel(labels.yearValue == null ? '{y}' : labels.yearValue, { y });
+      yearSel.appendChild(o);
+    }
   }
+  fillYears();
   const blankMonth = document.createElement('option');
   blankMonth.value = '';
   blankMonth.textContent = labels.month == null ? '' : String(labels.month);
@@ -133,6 +229,8 @@ export function BirthPicker(opts = {}) {
     } else if (openMode === false) {
       expanded = false;
       toggle.hidden = true;
+    } else if (openMode === 'collapsible') {
+      toggle.hidden = expanded; // 펼친 동안 「접기」 줄 없음(17b)
     } else {
       toggle.hidden = false;
     }
@@ -143,20 +241,54 @@ export function BirthPicker(opts = {}) {
     toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
   }
 
+  const lunarMode = () => cal === 'lunar' && !!table;
+
+  /** 자리 표시 31 칸(QA-013 계약 · 음력 달도 같은 모양 — 날 수는 연·월이 정해진 뒤에 선다). */
+  function pendingCells() {
+    for (let d = 1; d <= 31; d += 1) {
+      const sp = document.createElement('span');
+      sp.className = 'birth-picker__day birth-picker__day--pending';
+      sp.setAttribute('aria-hidden', 'true');
+      sp.textContent = String(d);
+      grid.appendChild(sp);
+    }
+  }
+
+  function dayButton(cell, disabled) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'birth-picker__day tap';
+    b.textContent = String(cell);
+    b.dataset.day = String(cell);
+    if (disabled) b.disabled = true;
+    b.setAttribute('aria-pressed', state.d === cell ? 'true' : 'false');
+    if (labels.dayAria) {
+      b.setAttribute('aria-label', fillLabel(labels.dayAria, { y: state.y, m: state.m, d: cell }));
+    }
+    b.addEventListener('click', onDayClick);
+    grid.appendChild(b);
+  }
+
   function renderGrid() {
     grid.replaceChildren();
+    /* 음력 달 = 요일 머리 줄 없음(양력 요일과 짝이 안 맞는다 · 17c 노트). */
+    weekdays.hidden = lunarMode();
     /* ★★QA-013(2026-09-02 · 지시 0156 조건 1ⓒ) — **연/월 전에는 격자가 통째로 비었다.**
      *   요일 머리만 있고 아래가 **빈 화면**이라, 사용자는 「고장」으로 읽는다(실측: `if (!y || !m) return`).
      *   ⇒ **날짜 자리를 미리 그린다**(비활성 · 31칸). 무엇이 채워질 자리인지 **모양으로** 말한다.
      *   ⚠️★**기본값을 넣지 않는다** — 생년월일에 임의 기본값을 넣으면 **안 고른 값이 제출**될 수 있다.
      *   ⚠️**새 문구 0** — 숫자와 비활성 상태만 쓴다(스크린리더에는 안 읽힌다 · `aria-hidden`). */
     if (!state.y || !state.m) {
-      for (let d = 1; d <= 31; d += 1) {
-        const sp = document.createElement('span');
-        sp.className = 'birth-picker__day birth-picker__day--pending';
-        sp.setAttribute('aria-hidden', 'true');
-        sp.textContent = String(d);
-        grid.appendChild(sp);
+      pendingCells();
+      return;
+    }
+    if (lunarMode()) {
+      const view = L.lunarMonthView(table, state.y, state.m);
+      if (!view) { pendingCells(); return; }
+      for (let d = 1; d <= view.days; d += 1) {
+        // D5: 미래 날짜만 비활성 — 그 음력 날의 (평달) 양력이 오늘 뒤면.
+        const r = L.readBirthEntry({ text: partsToISO({ y: state.y, m: state.m, d }), cal: 'lunar', leap: null }, table);
+        dayButton(d, r.status === 'ok' && r.birth > asOf);
       }
       return;
     }
@@ -169,37 +301,61 @@ export function BirthPicker(opts = {}) {
         grid.appendChild(sp);
         continue;
       }
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'birth-picker__day tap';
-      b.textContent = String(cell);
-      b.dataset.day = String(cell);
       const iso = partsToISO({ y: state.y, m: state.m, d: cell });
       // D5: 미래 날짜만 비활성(연령 게이트로는 막지 않는다).
-      if (iso > asOf) b.disabled = true;
-      b.setAttribute('aria-pressed', state.d === cell ? 'true' : 'false');
-      if (labels.dayAria) {
-        b.setAttribute('aria-label', fillLabel(labels.dayAria, { y: state.y, m: state.m, d: cell }));
-      }
-      b.addEventListener('click', onDayClick);
-      grid.appendChild(b);
+      dayButton(cell, iso > asOf);
     }
   }
 
+  /** 윤달 줄 — 음력이고 그해 그달에 윤달이 있을 때만(03장 §2). 해·달이 바뀌면 답을 비운다. */
+  function renderLeap() {
+    if (!leapWrap) return;
+    const ym = state.y && state.m ? `${state.y}-${state.m}` : null;
+    if (ym && leapYM && ym !== leapYM) { leap = null; leapAnswered = false; } // 다른 해·달 = 다른 물음
+    if (ym) leapYM = ym;
+    const view = lunarMode() && ym ? L.lunarMonthView(table, state.y, state.m) : null;
+    const show = !!(view && view.hasLeap);
+    const shown = leapWrap.childNodes.length > 0;
+    if (show && !shown) leapWrap.append(...leapWrap._parts);
+    else if (!show && shown) leapWrap.replaceChildren();
+    leapWrap.hidden = !show;
+    /* 안 고름 = checked 0(17c ③) · 「몰라요」를 누름 = 그 칸(17c-6) — 둘 다 값은 null(§10-3 ⑤). */
+    leapTrack.set(leap === true ? 'yes' : leap === false ? 'no' : (leapAnswered ? 'unknown' : ''));
+  }
+
+  /** 지금 칸의 판정 — 'ok' | 'error' | 'none'(빈칸 · 덜 친 칸). 오류 줄도 여기서 세운다. */
   function refreshValidity() {
+    if (lunarMode()) {
+      const r = L.readBirthEntry({ text: input ? input.value : '', cal: 'lunar', leap }, table);
+      if (r.status === 'lunarInvalid') { fieldError(input, calLabels.lunarInvalid); return 'error'; }
+      if (r.status === 'lunarOutOfRange') { fieldError(input, calLabels.lunarOutOfRange); return 'error'; }
+      if (r.status !== 'ok') { fieldError(input, null); return 'none'; }
+      if (labels.invalid && !isEligibleBirth(r.birth, { asOf })) { fieldError(input, labels.invalid); return 'error'; }
+      fieldError(input, null);
+      return 'ok';
+    }
     const iso = partsToISO(state);
     if (!iso) {
       fieldError(input, null);
-      return;
+      return 'none';
     }
-    if (labels.invalid && !isEligibleBirth(iso, { asOf })) fieldError(input, labels.invalid);
-    else fieldError(input, null);
+    if (labels.invalid && !isEligibleBirth(iso, { asOf })) { fieldError(input, labels.invalid); return 'error'; }
+    fieldError(input, null);
+    return 'ok';
+  }
+
+  /** 안 B — 유효한 날이 정해지면 접는다(오류면 그대로 · 17b 노트). */
+  function collapseIfDone(verdict) {
+    if (openMode !== 'collapsible' || !expanded || verdict !== 'ok') return false;
+    expanded = false;
+    applyExpanded();
+    return true;
   }
 
   /** 텍스트 input(SoT)에 커밋 + input 이벤트 발화. */
   function commit() {
     const iso = partsToISO(state);
-    if (!iso || !input) return;
+    if (!iso || !input) return 'none';
     syncing = true;
     try {
       input.value = isoToDisplay(iso);
@@ -207,7 +363,8 @@ export function BirthPicker(opts = {}) {
     } finally {
       syncing = false;
     }
-    refreshValidity();
+    renderLeap();
+    return refreshValidity();
   }
 
   function onDayClick(ev) {
@@ -217,20 +374,31 @@ export function BirthPicker(opts = {}) {
     for (const b of grid.querySelectorAll('.birth-picker__day')) {
       b.setAttribute('aria-pressed', Number(b.dataset.day) === day ? 'true' : 'false');
     }
-    commit();
+    const verdict = commit();
+    if (collapseIfDone(verdict) && !toggle.hidden) toggle.focus(); // 누른 칸이 사라진다 → 펼침 줄로
+  }
+
+  function lunarDayMax(y, m) {
+    const view = L.lunarMonthView(table, y, m);
+    return view ? view.days : 0;
   }
 
   function onSelectChange() {
     state.y = yearSel.value ? Number(yearSel.value) : null;
     state.m = monthSel.value ? Number(monthSel.value) : null;
     if (state.y && state.m && state.d) {
-      state.d = clampDay(state.y, state.m, state.d); // 1/31 → 2월 보정
+      if (lunarMode()) {
+        const max = lunarDayMax(state.y, state.m);
+        state.d = max ? Math.min(state.d, max) : state.d;
+      } else {
+        state.d = clampDay(state.y, state.m, state.d); // 1/31 → 2월 보정
+      }
     } else if (state.d && (!state.y || !state.m)) {
       // 연·월 미확정이면 일자 유지(그리드 미렌더).
     }
     renderGrid();
     if (state.y && state.m && state.d) commit();
-    else refreshValidity();
+    else { renderLeap(); refreshValidity(); }
   }
 
   /** input.value → 패널 상태 반영(프리필·타이핑 동기화). */
@@ -239,18 +407,28 @@ export function BirthPicker(opts = {}) {
     if (parts) {
       state.y = parts.y;
       state.m = parts.m;
-      state.d = parts.d && parts.m ? clampDay(parts.y, parts.m, parts.d) : null;
-      if (!daysInMonth(parts.y, parts.m)) { state.m = null; state.d = null; }
+      if (lunarMode()) {
+        /* ⛔음력 칸은 고치지 않는다(자동 고침 0) — 그 달에 없는 날이면 칸에 표시만 안 하고 오류 줄이 말한다. */
+        const max = parts.m >= 1 && parts.m <= 12 ? lunarDayMax(parts.y, parts.m) : 0;
+        if (!max) { state.m = parts.m >= 1 && parts.m <= 12 ? parts.m : null; state.d = null; }
+        else state.d = parts.d >= 1 && parts.d <= max ? parts.d : null;
+      } else {
+        state.d = parts.d && parts.m ? clampDay(parts.y, parts.m, parts.d) : null;
+        if (!daysInMonth(parts.y, parts.m)) { state.m = null; state.d = null; }
+      }
     }
-    yearSel.value = state.y ? String(state.y) : '';
+    yearSel.value = state.y ? String(state.y) : ''; // 목록 밖 해(음력 1938 등)면 select 는 빈 자리로 선다
     monthSel.value = state.m ? String(state.m) : '';
     renderGrid();
-    refreshValidity();
+    renderLeap();
+    return refreshValidity();
   }
 
   function onInputEvent() {
     if (syncing) return; // R6: 자기 커밋 반향 무시
-    sync();
+    const verdict = sync();
+    const digits = String(input.value || '').replace(/\D/g, '');
+    if (digits.length === 8) collapseIfDone(verdict); // 8 자리 완성 · 유효할 때만
   }
 
   function onFocus() {
@@ -262,6 +440,23 @@ export function BirthPicker(opts = {}) {
   function onToggle() {
     expanded = !expanded;
     applyExpanded();
+    if (openMode === 'collapsible' && expanded) yearSel.focus(); // 펼침 줄이 숨는다 → 패널 첫 칸으로
+  }
+
+  /** 양력 ↔ 음력 — 칸 글자는 그대로 · 뜻만 바뀌고 다시 검사(§10-3 ⑤). */
+  function setCal(next) {
+    if (!calOpt || (next !== 'solar' && next !== 'lunar') || next === cal) { if (calTrack) calTrack.set(cal); return; }
+    cal = next;
+    calTrack.set(cal);
+    fillYears();
+    sync();
+  }
+
+  function setLeap(next, byUser) {
+    leap = next;
+    if (byUser) leapAnswered = true;
+    renderLeap();
+    refreshValidity();
   }
 
   yearSel.addEventListener('change', onSelectChange);
@@ -272,8 +467,11 @@ export function BirthPicker(opts = {}) {
     input.addEventListener('focus', onFocus);
   }
 
+  if (calTrack) calTrack.set(cal);
+  const initial = sync();
+  /* 안 B 처음 = 펼침 · 단 정해진 값(설정 다시 열기 · 프리필)이면 접힌 채로 연다. */
+  if (openMode === 'collapsible' && initial === 'ok') expanded = false;
   applyExpanded();
-  sync();
 
   function destroy() {
     yearSel.removeEventListener('change', onSelectChange);
@@ -286,14 +484,26 @@ export function BirthPicker(opts = {}) {
     el.remove();
   }
 
-  return { el, sync, destroy };
+  return {
+    el,
+    sync,
+    destroy,
+    /** 칸 그대로 — 읽기는 호출부가 `readBirthEntry(entry(), table)` 로(§10-5 · 직행 `digitsToISO` 0). */
+    entry() {
+      return { text: input ? input.value : '', cal: calOpt ? cal : 'solar', leap: calOpt && cal === 'lunar' ? leap : null };
+    },
+    /** 지금 칸을 다시 검사하고 오류 줄을 세운다. */
+    validate() {
+      return refreshValidity();
+    },
+  };
 }
 
 /**
  * HTML 문자열 패턴 호출부용 — 자리표 `<div data-birth-picker="ROLE">` 에 마운트(D2).
  * @param {HTMLElement} hostEl 자리표 엘리먼트
  * @param {object} opts BirthPicker 옵션
- * @returns {{el:HTMLElement, sync:()=>void, destroy:()=>void}|null}
+ * @returns {ReturnType<typeof BirthPicker>|null}
  */
 export function mountBirthPicker(hostEl, opts = {}) {
   if (!hostEl || !opts.input) return null;
