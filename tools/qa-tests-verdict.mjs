@@ -18,7 +18,7 @@
 
 import { OVERLAP_PHRASE } from './_suite-lock.mjs';
 
-export const DEFAULT_TESTS_TIMEOUT_MS = 1200000;
+export const DEFAULT_TESTS_TIMEOUT_MS = 2400000;
 export const TESTS_TIMEOUT_ENV = 'LUMI_QA_TEST_TIMEOUT_MS';
 
 /** 상한(ms). 환경변수가 있으면 양의 정수여야 한다 — 못 읽으면 기본값으로 채우지 않고 터진다(「모르면 터진다」). */

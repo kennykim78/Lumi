@@ -159,6 +159,9 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
     /* ★2026-10-01(0332 qa-b4b5) — 600s → **1200s · `LUMI_QA_TEST_TIMEOUT_MS` 로 조정**. 같은 수(≈테스트 수 고정)가
      *   기계 부하에 따라 263s~787s 로 흔들려 600s 상한이 거짓 FAIL 을 냈다. 넘기면 여전히 FAIL 이지만 라벨은
      *   「TIMEOUT Ns (판정 불가)」 — 「개수 미추출」·「실패」와 갈린다. 매 실행 `duration_ms` 를 detail 에 찍는다. */
+    /* ★2026-10-19(0360 §15-4 T) — 1200s → **2400s**. 조용한 판이 1,064,775 ms 로 옛 상한의 89 % 였고
+     *   같은 HEAD 가 부하에 따라 864,888 → 1,542,655 ms(1.78×)로 흔들렸다(시험 2,895 개 · 원자료
+     *   `_workspace/0360/G2/`). 1,542,655 ms 는 1200s 를 넘어 거짓 TIMEOUT 이 된다. 판정 문구 · 환경변수는 불변. */
     const timeoutMs = testsTimeoutMs(process.env);
     const r = run("npm test --silent", ROOT, timeoutMs);
     /* ★ 대상 N 을 찍는다(2026-08-10) — 그전엔 `passed` 한 낱말뿐이라 **0개를 돌고 exit 0** 인 상태와
