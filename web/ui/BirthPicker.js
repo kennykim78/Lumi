@@ -54,7 +54,14 @@ function makeTrack(groupLabel, options, onPick) {
   if (groupLabel && groupLabel.id) track.setAttribute('aria-labelledby', groupLabel.id);
   else if (groupLabel) track.setAttribute('aria-label', String(groupLabel));
   if (options.length === 3) track.classList.add('birth-picker__track--3');
-  const buttons = options.map((o) => {
+  /* ARIA radio 꼴(0360 §13 D3) — 로빙 tabindex: 고른 칸 0 · 없으면 첫 칸 0 · 나머지 -1 (탭 정지 1).
+     ←↑ 이전 · →↓ 다음(끝에서 감쌈) = 초점 + 고름(누름과 같은 onPick). Space/Enter 는 버튼 기본(click). */
+  const rove = () => {
+    let at = buttons.findIndex((b) => b.getAttribute('aria-checked') === 'true');
+    if (at < 0) at = 0;
+    buttons.forEach((b, i) => { b.tabIndex = i === at ? 0 : -1; });
+  };
+  const buttons = options.map((o, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'birth-picker__opt tap-hit'; // 판 44 칸 · 누르는 자리만 48(§7.5 A1 · .tap-hit)
@@ -63,13 +70,24 @@ function makeTrack(groupLabel, options, onPick) {
     b.dataset.value = o.value;
     b.textContent = o.label == null ? '' : String(o.label);
     b.addEventListener('click', () => onPick(o.value));
+    b.addEventListener('keydown', (ev) => {
+      const step = (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') ? 1
+        : (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') ? -1 : 0;
+      if (!step) return;
+      ev.preventDefault();
+      const next = buttons[(i + step + buttons.length) % buttons.length];
+      next.focus();
+      onPick(next.dataset.value);
+    });
     track.appendChild(b);
     return b;
   });
+  rove();
   return {
     el: track,
     set(value) {
       for (const b of buttons) b.setAttribute('aria-checked', b.dataset.value === value ? 'true' : 'false');
+      rove();
     },
   };
 }
@@ -165,6 +183,7 @@ export function BirthPicker(opts = {}) {
   let calTrack = null;
   let leapWrap = null;
   let leapTrack = null;
+  let leapLive = null;
   if (calOpt) {
     calTrack = makeTrack(calLabels.group, [
       { value: 'solar', label: calLabels.solar },
@@ -174,7 +193,12 @@ export function BirthPicker(opts = {}) {
 
     leapWrap = document.createElement('div');
     leapWrap.className = 'birth-picker__leap';
-    leapWrap.setAttribute('aria-live', 'polite'); // 줄이 나타날 때 읽어 준다(§3 O1 ⑥)
+    /* 윤달 줄 읽어 주기(§3 O1 ⑥ · 0360 §13 D2) — 줄 자신에 aria-live 를 달면 새로 붙는 노드를 낭독기가 놓친다.
+       피커가 서는 때부터 늘 DOM 에 있는 시각 숨김 live 노드에 질문 글자를 넣고 뺀다(레이아웃 0 · `.sr-only`). */
+    leapLive = document.createElement('span');
+    leapLive.className = 'sr-only';
+    leapLive.setAttribute('aria-live', 'polite');
+    leapLive.setAttribute('aria-atomic', 'true');
     const q = document.createElement('p');
     q.className = 'birth-picker__leap-q';
     q.id = `birth-leap-q-${++uid}`;
@@ -188,7 +212,7 @@ export function BirthPicker(opts = {}) {
       { value: 'unknown', label: calLabels.leapUnknown },
     ], (v) => setLeap(v === 'yes' ? true : v === 'no' ? false : null, true));
     leapWrap._parts = [q, cap, leapTrack.el];
-    el.append(calTrack.el, toggle, panel, leapWrap);
+    el.append(calTrack.el, toggle, panel, leapWrap, leapLive);
   } else {
     el.append(toggle, panel);
   }
@@ -316,8 +340,13 @@ export function BirthPicker(opts = {}) {
     const view = lunarMode() && ym ? L.lunarMonthView(table, state.y, state.m) : null;
     const show = !!(view && view.hasLeap);
     const shown = leapWrap.childNodes.length > 0;
-    if (show && !shown) leapWrap.append(...leapWrap._parts);
-    else if (!show && shown) leapWrap.replaceChildren();
+    if (show && !shown) {
+      leapWrap.append(...leapWrap._parts);
+      leapLive.textContent = calLabels.leapQuestion == null ? '' : String(calLabels.leapQuestion);
+    } else if (!show && shown) {
+      leapWrap.replaceChildren();
+      leapLive.textContent = '';
+    }
     leapWrap.hidden = !show;
     /* 안 고름 = checked 0(17c ③) · 「몰라요」를 누름 = 그 칸(17c-6) — 둘 다 값은 null(§10-3 ⑤). */
     leapTrack.set(leap === true ? 'yes' : leap === false ? 'no' : (leapAnswered ? 'unknown' : ''));
@@ -334,7 +363,9 @@ export function BirthPicker(opts = {}) {
       fieldError(input, null);
       return 'ok';
     }
-    const iso = partsToISO(state);
+    /* 칸 글자 8 자리가 실재하지 않는 날(1995.02.30 등)이면 state 는 비어 있어도 판정은 칸 글자로(0360 §13 D1). */
+    const typed = input ? isoToParts(input.value) : null;
+    const iso = partsToISO(state) || (typed ? partsToISO(typed) : '');
     if (!iso) {
       fieldError(input, null);
       return 'none';
@@ -404,6 +435,8 @@ export function BirthPicker(opts = {}) {
   /** input.value → 패널 상태 반영(프리필·타이핑 동기화). */
   function sync() {
     const parts = input ? isoToParts(input.value) : null;
+    /* 칸 글자가 8 자리가 아니면(지우는 중 · 덜 적음) 날 칸은 비운다 — 안 비우면 앞서 고른 날의 강조와 오류가 남는다(0360 §13 D5). */
+    if (!parts) state.d = null;
     if (parts) {
       state.y = parts.y;
       state.m = parts.m;
@@ -413,8 +446,11 @@ export function BirthPicker(opts = {}) {
         if (!max) { state.m = parts.m >= 1 && parts.m <= 12 ? parts.m : null; state.d = null; }
         else state.d = parts.d >= 1 && parts.d <= max ? parts.d : null;
       } else {
-        state.d = parts.d && parts.m ? clampDay(parts.y, parts.m, parts.d) : null;
-        if (!daysInMonth(parts.y, parts.m)) { state.m = null; state.d = null; }
+        /* ⛔양력도 자동 고침 0(0360 §13 D1) — 그 달에 없는 날이면 날 칸을 비우고(강조 0) 칸 글자는 그대로 둔다.
+           오류 줄은 refreshValidity() 가 칸 글자로 말한다. 깎기(clampDay)는 select 를 바꿀 때(onSelectChange)만. */
+        const max = daysInMonth(parts.y, parts.m);
+        if (!max) { state.m = null; state.d = null; }
+        else state.d = parts.d >= 1 && parts.d <= max ? parts.d : null;
       }
     }
     yearSel.value = state.y ? String(state.y) : ''; // 목록 밖 해(음력 1938 등)면 select 는 빈 자리로 선다

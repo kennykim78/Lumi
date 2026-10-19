@@ -21,6 +21,7 @@
  *   결과 뷰는 couple date·bond(상대 생일 제출 = sessionStorage resume 로 재현)만 본다 —
  *   회사·curious·리포트 결과 뷰는 안 본다. 모임 보드 저장 행은 **실방이 아니라 정적 마운트**(`SavePersonRow` 를 페이지에
  *   붙여 잼 · 보드 화면 경로는 안 밟는다). 방/구매 상태 뒤 화면 · v2 면은 안 본다. 버튼(성별 칸 등)은 확대가 없어 범위 밖.
+ * 안 보는 것: 피커 패널 · select · 요일 줄 · 접힌 줄의 계산 값(입력 상자 높이 8 개만 잰다 · 0360 §13 B2).
  * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다. 서버는 `listen(0)` + error→reject.
  */
 import test from 'node:test';

@@ -124,7 +124,13 @@ function walk() {
       for (const bad of REJECTS.map((x) => x[0])) {
         await text.fill(bad);
         await save.click();
-        r.rejects.push({ bad, stored: await stored(), note: (await note.textContent()).trim() });
+        r.rejects.push({
+          bad,
+          stored: await stored(),
+          note: (await note.textContent()).trim(),
+          noteHidden: await note.isHidden(),
+          inline: await page.evaluate(() => [...document.querySelectorAll('.feedback-field-error__msg')].map((e) => e.textContent.trim())),
+        });
       }
 
       } catch (e) { r.walkError = String(e.message).split('\n')[0]; } // 구판(네이티브 date)에선 여기서 멈춘다 — T1 이 단언으로 빨개지게
@@ -266,7 +272,17 @@ test('T4 ★미래·오늘·없는 날·만 10세 미만·덜 적음 → birth.i
   for (const [i, x] of r.rejects.entries()) {
     assert.equal(x.bad, REJECTS[i][0]);
     assert.equal(x.stored, '1992-03-14', `'${x.bad}' 가 저장을 바꿨다`);
-    assert.equal(x.note, REJECTS[i][1], `'${x.bad}' 거부 문구`);
+    /* 0360 §13 D5 — 한 자리에 한 피드백: 인라인 오류가 서는 갈래(미래·없는 날·만 10세 미만)는 칸 아래 인라인만(노트 0) ·
+       덜 적음/빈 값은 인라인이 없어 노트가 말한다. 거부 문구는 어느 쪽이든 REJECTS 의 문장 하나. */
+    const inlineCase = ['2027.01.01', '2026.08.05', '1990.02.31', '2020.01.01'].includes(x.bad);
+    if (inlineCase) {
+      assert.equal(x.noteHidden, true, `'${x.bad}' 인라인이 서는데 노트도 섰다`);
+      assert.deepEqual(x.inline, [REJECTS[i][1]], `'${x.bad}' 인라인 거부 문구`);
+    } else {
+      assert.equal(x.noteHidden, false, `'${x.bad}' 노트가 안 섰다`);
+      assert.equal(x.note, REJECTS[i][1], `'${x.bad}' 거부 문구`);
+      assert.deepEqual(x.inline, [], `'${x.bad}' 인라인이 같이 섰다`);
+    }
   }
 });
 

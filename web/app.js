@@ -7184,7 +7184,11 @@ function settingsBuildEditor(rowKey, moduleEl) {
       if (minAge == null) await minAgeReady;
       const verdict = birth ? selfBirthVerdict(birth, minAge) : 'invalid';
       if (verdict === 'tooYoung') { note.hidden = false; note.textContent = t('onboarding.tooYoung', { age: minAge }); return; }
-      if (verdict !== 'ok') { note.hidden = false; note.textContent = t('birth.invalid'); return; }
+      if (verdict !== 'ok') {
+        /* 0360 §13 D5 — 인라인 오류가 선 갈래는 노트 0(한 자리에 한 피드백) · 덜 적음(birth 없음)은 노트가 말한다. */
+        if (birth && input.validate() === 'error') { note.hidden = true; note.textContent = ''; return; }
+        note.hidden = false; note.textContent = t('birth.invalid'); return;
+      }
       getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
       setSelfBirthCal(read.meta); // 음력이면 메타 · 양력이면 키를 지운다(로컬 · 서버 0)
       note.hidden = false; note.textContent = t('settings.selfBirthSaved');
@@ -7542,6 +7546,10 @@ function renderOnboardingProfile(root, minAge, onDone) {
   const note = el('p', 'form-note');
   note.hidden = true;
   wrap.appendChild(note);
+  // 0360 §13 D5 — 생일 칸에 글자가 오면 아래 노트는 걷는다(다시 누르면 다시 판정).
+  moduleEl.addEventListener('input', (ev) => {
+    if (ev.target && ev.target.matches && ev.target.matches('[data-role="birth"]')) note.hidden = true;
+  });
   // 신뢰 카피는 모듈이 소유(trust) — 개인정보처리방침 링크는 컴프 밖 컴플라이언스 유지(하단).
   const privacy = el('a', 't-caption t-muted', t('settings.privacy'));
   privacy.href = '#/legal/privacy';
@@ -7591,7 +7599,10 @@ function renderOnboardingProfile(root, minAge, onDone) {
     // 형식·실재 날짜·미래 차단·연도 하한(기존 규칙 그대로 · isPlausibleBirth 재사용).
     const verdict = birth ? selfBirthVerdict(birth, minAge) : 'invalid'; // 설정과 같은 공용 판정(0336 A5)
     if (verdict === 'invalid') {
-      showNote(t('birth.invalid'));
+      /* 0360 §13 D5 — 생일 칸에 인라인 오류가 서는 갈래(양력 없는 날 · 미래)는 아래 노트 0 · 인라인만(한 자리에 한 피드백).
+         양력이 8 자리 덜 찼으면(birth 없음) 인라인이 없으므로 노트가 말한다(막다른 길 방지). */
+      if (birth && form.validateBirth() === 'error') note.hidden = true;
+      else showNote(t('birth.invalid'));
       form.focusBirth();
       return;
     }

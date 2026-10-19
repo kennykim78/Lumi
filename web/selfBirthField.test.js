@@ -108,7 +108,10 @@ const state = (page) => page.evaluate(() => {
     calGroup: cal ? cal.getAttribute('aria-label') : null,
     leap: vis(leap) ? [...leap.querySelectorAll('[role="radio"]')].map((b) => `${b.textContent}:${b.getAttribute('aria-checked')}`) : null,
     leapWidths: vis(leap) ? [...leap.querySelectorAll('[role="radio"]')].map((b) => Math.round(b.getBoundingClientRect().width)) : null,
-    leapLive: leap ? leap.getAttribute('aria-live') : null,
+    /* 0360 §13 D2 — 읽어 주기는 늘 DOM 에 있는 시각 숨김 live 노드가 맡고 윤달 줄 자신은 aria-live 0(두 번 읽기 방지). */
+    leapLive: (q('.sr-only[aria-live]') || { getAttribute: () => null }).getAttribute('aria-live'),
+    leapLiveText: (q('.sr-only[aria-live]') || { textContent: null }).textContent,
+    leapWrapLive: leap ? leap.getAttribute('aria-live') : 'nowrap',
     leapQ: vis(leap) ? (leap.querySelector('.birth-picker__leap-q') || {}).textContent : null,
     error: err ? err.textContent.replace(/^!/, '') : null,
     startBottom: start ? Math.round(start.getBoundingClientRect().bottom * 10) / 10 : null,
@@ -332,6 +335,8 @@ test('R3 a leap month — the row shows unpicked · three answers save the right
     assert.deepEqual(x.errors, [], `${k} pageerror`);
     assert.equal(x.shown.leapQ, KO.onboarding.leapQuestion);
     assert.equal(x.shown.leapLive, 'polite', '나타날 때 읽어 준다');
+    assert.equal(x.shown.leapLiveText, KO.onboarding.leapQuestion, 'live 노드에 윤달 물음이 들어갔다');
+    assert.equal(x.shown.leapWrapLive, null, '윤달 줄 자신은 aria-live 0');
     assert.deepEqual(x.shown.leap, [`${KO.onboarding.leapNo}:false`, `${KO.onboarding.leapYes}:false`, `${KO.onboarding.leapUnknown}:false`], `${k} 안 고름 = checked 0`);
     assert.equal(new Set(x.shown.leapWidths).size, 1, `${k} 셋 같은 폭(몰라요 축소 0)`);
     assert.equal(x.land.stored.birth, want[k][0], `${k} 저장 양력`);
