@@ -257,6 +257,29 @@ export function judgeToday({ birth, hour, gender = null, when, birthPlace = null
 }
 
 /**
+ * 트레이스 한 벌 → `relationJudgment` 한쪽(`{natal:{counts, pillarCount, pillars:{day}}, judgment}`).
+ *
+ * ★읽는 자리는 `natal.elements.counts` · `calendar.pillars`(개수 + `day`) · `judgment.yongshin` 셋뿐이다 —
+ *   `sajuProfile` 이 내던 같은 값(같은 객체 · 같은 기둥)이라 양력 · 윤달 확정 사용자는 관계가 바이트 동일이다.
+ * ★윤달 「몰라요」 ∧ 두 후보(`input.birthCandidates`)면 합친 트레이스다 — 일주가 없고 `natal` 이 비어 있다
+ *   ⇒ `counts` · `pillars.day` 를 **`null`** 로 넘긴다(⛔한 후보로 채우지 않는다 · 03장 §1). 읽는 방향은 그쪽에서 `null` 이 된다.
+ * ⛔합친 트레이스가 아닌데 원국 · 일주가 없으면 **던진다**(모르면 터진다 — `null` 은 두 후보일 때만 뜻이 있다).
+ */
+function relationSideOf(trace) {
+  const merged = Array.isArray(trace.input.birthCandidates);
+  const p = trace.calendar.pillars;
+  const counts = trace.natal.elements ? trace.natal.elements.counts : null;
+  const day = p.day ? [p.day.stem, p.day.branch] : null;
+  if (!merged && (counts === null || day === null)) {
+    throw new TypeError('judge: a single-calendar trace must carry natal counts and a day pillar');
+  }
+  return {
+    natal: { counts, pillarCount: PILLARS.filter((k) => p[k]).length, pillars: { day } },
+    judgment: trace.judgment.yongshin,
+  };
+}
+
+/**
  * 두 사람 — 각자의 트레이스 + 07장 관계.
  *
  * ⛔**점수 합산 0**(15장 「점수 2급」이 정해지기 전까지 · 2급 점수는 `0195` 제안 단계).
@@ -270,9 +293,13 @@ export function judgeToday({ birth, hour, gender = null, when, birthPlace = null
 export function judgePair(a, b, when, context = null, options) {
   const ta = judgeToday({ ...a, when });
   const tb = judgeToday({ ...b, when });
+  /* ★★관계층의 원국은 **트레이스의 원국**이다(판정 `0362 §9-3` L4 · 03장 §1 · 11장 §2-b).
+   *   앞 판은 `sajuProfile(a.birth)` 를 다시 계산했다 — 윤달 「몰라요」 ∧ 두 후보인 사람은 `birth` 가 평달 후보라
+   *   **평달 원국**이 상대 방향(`natal.bToA` · `directional.bToA`)에 조용히 들어갔다(그것이 평달 가정이다).
+   *   ⇒ 합친 트레이스(두 후보 공통 기둥만)에서 읽는다. 일주가 빠진 쪽을 읽는 방향은 `null`(07장 §4 · 값 없음). */
   const relation = relationJudgment(
-    { natal: sajuProfile(a.birth, a.hour), judgment: ta.judgment.yongshin },
-    { natal: sajuProfile(b.birth, b.hour), judgment: tb.judgment.yongshin },
+    relationSideOf(ta),
+    relationSideOf(tb),
     { date: when, context },
   );
   if (options === undefined) return { a: ta, b: tb, relation };

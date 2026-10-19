@@ -73,6 +73,9 @@ export function flowStepOf(bToA, current) {
  */
 export function natalSupport(judgment, otherNatal) {
   if (!judgment) return null;                 // ⛔용신을 모르면 셀 수 없다(05장 §6)
+  /* ⛔상대 원국이 **값 없음**(`counts: null` — 윤달 「몰라요」 ∧ 두 후보의 합친 트레이스 · `judge.js relationSideOf`)이면
+   *   셀 자리가 없다 ⇒ 이 방향은 `null`(07장 §4 · 한 후보로 채우지 않는다 · 03장 §1). `undefined` 는 여전히 던진다. */
+  if (otherNatal.counts === null) return null;
   const c = otherNatal.counts;
   const yong = c[judgment.el] || 0;
   const hee = c[judgment.hee] || 0;
@@ -100,9 +103,11 @@ export function relationJudgment(a, b, opts = {}) {
 
   /* ② 방향성 — 상대의 **일주**(일간·일지)를 내 용신 체계에 대본다.
    *   ★일주를 쓰는 이유: 04장이 「일간이 그 사람의 기준점」이라 못 박았다(§1). */
+  /* ⛔상대 일주가 **값 없음**(`pillars.day: null` — 윤달 「몰라요」 ∧ 두 후보 · 두 후보의 일주는 늘 다르다)이면
+   *   대 볼 자리가 없다 ⇒ 그 방향은 `null`(07장 §4 · 값 없음). 일주가 있는 판은 앞 판과 같은 식 그대로. */
   const directional = {
-    aToB: a.judgment ? favorOf(a.judgment, b.natal.pillars.day[0], b.natal.pillars.day[1]) : null,
-    bToA: b.judgment ? favorOf(b.judgment, a.natal.pillars.day[0], a.natal.pillars.day[1]) : null,
+    aToB: a.judgment && b.natal.pillars.day !== null ? favorOf(a.judgment, b.natal.pillars.day[0], b.natal.pillars.day[1]) : null,
+    bToA: b.judgment && a.natal.pillars.day !== null ? favorOf(b.judgment, a.natal.pillars.day[0], a.natal.pillars.day[1]) : null,
   };
 
   /* ③ 오늘 각자의 흐름 — 관계가 아니라 **각자**의 값이다(합치지 않는다). */

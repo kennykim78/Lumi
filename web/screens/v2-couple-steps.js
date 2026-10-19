@@ -283,6 +283,30 @@ export function coupleNullNote(paired) {
   return { key, precision: b && !!paired.b.judgment.strength.hourMissing };
 }
 
+/** 윤달 「몰라요」 ∧ 두 후보일 때 `judgeToday` 로 넘기는 음력 칸(`v2PersonOf` → `judgeInputOf` 꼴 · v2-today-steps.js 의 LUNAR_KEYS 와 같은 이름). */
+const LEAP_UNKNOWN_KEYS = Object.freeze(['calendar', 'leapMonth', 'lunarDate', 'birthCandidates']);
+
+/**
+ * ★draw(face) 의 판단 한 번 — 나 × 상대 → `judgePair`(⛔DOM 0 · 그래서 시험이 바로 잰다).
+ *
+ * ★★**나 = A**(07장 §1-b · 09장 §1) — 첫 인자는 **화면의 주인**이다.
+ *   끌림이 `relation.natal.aToB` 「이 사람이 **내게**」로 읽히려면 A 가 나여야 한다.
+ *   ⛔뒤집으면 라벨 둘과 궁합 문구 서른이 **같이** 뒤집힌다(`0248-self-is-a` A3).
+ * ★★윤달 「몰라요」 ∧ 두 후보(`birthCandidates`)면 후보 · 달력 칸을 **버리지 않는다**(판정 `0362 §9-3` L4 · 03장 §1) —
+ *   앞 판은 `{birth, hour}` 만 넘겨 평달 후보 하나의 결과가 노트 없이 섰다. 엔진이 한 벌로 합친다(11장 §2-b).
+ *   그 밖(양력 · 윤달 확정)은 앞 판 그대로 `{birth, hour}`(판단 출력 바이트 동일).
+ *   ⛔덱 시드(`pairDeckId` · `pickTwo` 의 `person.birth`)는 여기 없다 — 사람 id 이지 사실이 아니라 그대로다.
+ * @param {{birth:string, hour?:number, birthCandidates?:string[]}} person 나(`v2PersonOf` 결과)
+ * @param {{birth:string, hour?:number}} them 상대
+ * @param {string} when
+ * @param {object} [options] `judgePair` 의 다섯째 인자 그대로(`{tarot:{spread, picks, face}}`)
+ */
+export function judgeCouple(person, them, when, options) {
+  const me = { birth: person.birth, hour: person.hour };
+  if (person.birthCandidates !== undefined) for (const k of LEAP_UNKNOWN_KEYS) me[k] = person[k];
+  return judgePair(me, them, when, null, options);
+}
+
 /** 방향 하나의 밴드 — 없으면 던진다(⛔비슷한 밴드로 안 채운다 · 제3조). */
 function bandOf(direction, what) {
   if (!direction || !direction.band) {
@@ -371,10 +395,7 @@ export function renderV2CoupleSteps(person, when) {
          앞 판은 관계 고르기·걸음 위에 상대 칸이 그대로 남았다(컴프 7e ①→③→④ 는 다른 장). 뒤로 가면 되돌린다(입력 보존). */
       form.hidden = true;
       steps.textContent = '';
-      /* ★★**나 = A**(07장 §1-b · 09장 §1) — 첫 인자는 **화면의 주인**이다.
-         끌림이 `relation.natal.aToB` 「이 사람이 **내게**」로 읽히려면 A 가 나여야 한다.
-         ⛔뒤집으면 라벨 둘과 궁합 문구 서른이 **같이** 뒤집힌다(`0248-self-is-a` A3). */
-      const me = { birth: person.birth, hour: person.hour };
+      /* ★★**나 = A** · 윤달 「몰라요」 후보를 버리지 않는다 — 판단은 `judgeCouple`(위 · 0362 §9-3 L4)이 한 번 한다. */
       /* ★★**첫 선택 고정이 궁합에도 선다**(2026-09-22 · 10장 §3 개정 · `0286` §1-ⓓ):
          키가 `lumi:action:couple:<pairId>:<date>` 가 됐다 ⇒ **같은 날 다른 상대는 다른 키**다.
          ⇒ 앞 회차의 임시(`couplePicksStore`)가 내려갔다 — 「저장하면 앞사람 카드가 뜬다」가 풀렸다.
@@ -396,7 +417,7 @@ export function renderV2CoupleSteps(person, when) {
         steps.textContent = '';
         setRail(0, 0);
         setHeadChip(face);
-        const paired = judgePair(me, them, when, null,
+        const paired = judgeCouple(person, them, when,
           { tarot: { spread: drawn.picks.spread, picks: drawn.picks.cards, face } });
         /* ★A(나)의 오늘 favor — 배지의 출처다(09장 §2 48행). ⛔상대()의 날이 아니다. */
         const myBand = paired.a.today.favor ? paired.a.today.favor.band : null;
