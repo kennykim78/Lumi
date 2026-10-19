@@ -2633,6 +2633,8 @@ function renderToday() {
     }
     if (input && !input.isValid()) {
       // P0-2: 미래·비정상 연도 차단(엔진에 무의미 입력 전달 방지). 칩 모드는 저장 시 검증됨.
+      // 0362 F3 — 칸 인라인 오류가 선 갈래는 폼 노트 0(한 자리에 한 피드백).
+      if (input.validate() === 'error') { note.hidden = true; note.textContent = ''; return; }
       note.hidden = false;
       note.textContent = t('birth.invalid');
       return;
@@ -2948,6 +2950,7 @@ function renderToday() {
       pickerLabels: buildBirthPickerLabels(),
     });
     wrap.appendChild(input.el);
+    input.el.addEventListener('input', () => { note.hidden = true; }); // 0362 F3 — 칸 입력 때 노트 숨김
     cta = el('button', 'btn btn--primary btn--block tap', t('today.reveal'));
     cta.type = 'button';
     cta.addEventListener('click', () => doReveal());
@@ -3829,7 +3832,8 @@ function renderCoupleEntry(situation, query = {}) {
   };
 
   // 나 × 상대 즉시 결과(직접 입력 · 저장·리포트 유지).
-  let datingEntry = null; // 0361 L1 — 소개팅 진입 폼의 피커 판정(인라인이 선 갈래는 폼 노트 0)
+  let datingEntry = null; // 0361 L1 — 소개팅 진입 폼의 피커 판정(인라인이 선 갈래는 폼 노트 0) · 0362 F3 — 친목 「나와 친구」 폼도 같은 자리
+  let pairEntry = null; // 0362 F3 — 친목 「친구와 친구」 폼(A·B 두 칸)
   const revealWithPartner = async (partnerBirth) => {
     if (!isPlausibleBirth(partnerBirth)) {
       if (datingEntry && datingEntry.validateBirth() === 'error') { note.hidden = true; note.textContent = ''; return; }
@@ -3860,6 +3864,7 @@ function renderCoupleEntry(situation, query = {}) {
   // 8c2 — 친구 A × 친구 B(제3자 · displayOnly: 저장·리포트·소환·공유 0 · 프라이버시).
   const revealPair = async (birthA, birthB) => {
     if (!isPlausibleBirth(birthA) || !isPlausibleBirth(birthB)) {
+      if (pairEntry && pairEntry.validateBirth() === 'error') { note.hidden = true; note.textContent = ''; return; }
       showNote(t('birth.invalid'));
       return;
     }
@@ -3955,10 +3960,11 @@ function renderCoupleEntry(situation, query = {}) {
       const savedHint = savable.length
         ? savable.slice(0, 2).map((p) => p.nickname || t('people.anonymous')).join(' · ')
         : '';
-      mountFriendEntryPair(
+      pairEntry = mountFriendEntryPair(
         inner,
         { birthA: preserved.birthA, birthB: preserved.birthB, savedHint },
         {
+          onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김
           onBack: () => {
             location.hash = '#/';
           },
@@ -3974,10 +3980,11 @@ function renderCoupleEntry(situation, query = {}) {
         }
       );
     } else {
-      mountFriendEntry(
+      datingEntry = mountFriendEntry(
         inner,
         { selfInitial, selfName: selfDisplay, selfBirth: selfBirthDisplay, friendBirth: preserved.friendBirth },
         {
+          onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김
           onBack: () => {
             location.hash = '#/';
           },
@@ -4192,11 +4199,15 @@ function renderCouple(query = {}) {
     softBtn.disabled = !readA().birth;
   };
   inputA.el.addEventListener('input', syncSoft);
+  inputA.el.addEventListener('input', () => { note.hidden = true; }); // 0362 F3 — 칸 입력 때 노트 숨김
+  inputB.el.addEventListener('input', () => { note.hidden = true; });
   syncSoft();
   softBtn.addEventListener('click', async () => {
     if (softStarted) return; // 중복 시작 차단(멱등)
     const a = readA();
     if (!a.birth || !a.valid) {
+      // 0362 F3 — 칸 인라인 오류가 선 갈래는 폼 노트 0(한 자리에 한 피드백).
+      if (!selfMode() && inputA.validate() === 'error') { note.hidden = true; note.textContent = ''; return; }
       note.hidden = false;
       note.textContent = t('birth.invalid');
       return;
@@ -4223,6 +4234,10 @@ function renderCouple(query = {}) {
       return;
     }
     if (!a.valid || !inputB.isValid()) {
+      // 0362 F3 — 칸 인라인 오류가 선 갈래는 폼 노트 0(두 칸 모두 검사해 둘 다 세운다).
+      const errA = selfMode() ? 'none' : inputA.validate();
+      const errB = inputB.validate();
+      if (errA === 'error' || errB === 'error') { note.hidden = true; note.textContent = ''; return; }
       note.hidden = false;
       note.textContent = t('birth.invalid');
       return;
@@ -4457,12 +4472,14 @@ function curiousSelfGate(onDone) {
   box.appendChild(input.el);
   const note = el('p', 'form-note');
   note.hidden = true;
+  input.el.addEventListener('input', () => { note.hidden = true; }); // 0362 F3 — 칸 입력 때 노트 숨김
   box.appendChild(note);
   const cta = el('button', 'btn btn--primary btn--block tap', t('curious.selfGateCta'));
   cta.type = 'button';
   cta.addEventListener('click', () => {
     const { birth } = input.read();
     if (!birth || !input.isValid()) {
+      if (birth && input.validate() === 'error') { note.hidden = true; note.textContent = ''; return; } // 0362 F3 — 인라인이 선 갈래는 노트 0
       note.hidden = false;
       note.textContent = t('birth.invalid');
       return;
@@ -4549,12 +4566,14 @@ function curiousTargetPicker(self, query, resultSlot, markResult, rv) {
   section.appendChild(input.el);
   const note = el('p', 'form-note');
   note.hidden = true;
+  input.el.addEventListener('input', () => { note.hidden = true; }); // 0362 F3 — 칸 입력 때 노트 숨김
   section.appendChild(note);
   const cta = el('button', 'btn btn--primary btn--block tap', t('curious.reveal'));
   cta.type = 'button';
   cta.addEventListener('click', () => {
     const { birth, nickname } = input.read();
     if (!birth || !input.isValid()) {
+      if (birth && input.validate() === 'error') { note.hidden = true; note.textContent = ''; return; } // 0362 F3 — 인라인이 선 갈래는 노트 0
       note.hidden = false;
       note.textContent = t('birth.invalid');
       return;
@@ -6497,6 +6516,7 @@ function peopleAddForm(onDone, opts = {}) {
 
   const note = el('p', 'form-note');
   note.hidden = true;
+  input.el.addEventListener('input', () => { note.hidden = true; }); // 0362 F3 — 칸 입력 때 노트 숨김
   section.appendChild(note);
 
   const saveBtn = el('button', 'btn btn--primary btn--block tap', t('people.addSave'));
@@ -6519,6 +6539,7 @@ function peopleAddForm(onDone, opts = {}) {
     }
     // 생일 입력했으면 유효성 검사(미래·비정상 연도 차단).
     if (birth && !input.isValid()) {
+      if (input.validate() === 'error') { note.hidden = true; note.textContent = ''; return; } // 0362 F3 — 인라인이 선 갈래는 노트 0
       note.hidden = false;
       note.textContent = t('birth.invalid');
       return;

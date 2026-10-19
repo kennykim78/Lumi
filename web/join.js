@@ -835,6 +835,7 @@ function renderComplete(root, payload) {
 
   const note = el('p', 'form-note');
   note.hidden = true;
+  birth.el.addEventListener('input', () => { note.hidden = true; }); // 0362 F3 — 칸 입력 때 노트 숨김
   wrap.appendChild(note);
 
   const cta = el('button', 'btn btn--primary btn--block tap', t('complete.submit'));
@@ -849,6 +850,7 @@ function renderComplete(root, payload) {
       return;
     }
     if (!birth.isValid()) {
+      if (birth.validate() === 'error') { note.hidden = true; note.textContent = ''; return; } // 0362 F3 — 인라인이 선 갈래는 노트 0
       note.hidden = false;
       note.textContent = t('birth.invalid');
       return;

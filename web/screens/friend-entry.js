@@ -111,21 +111,26 @@ export function friendEntryHtml(ctx) {
       </div>`;
 }
 
-function wireBirthOverlay(container, role) {
+function wireBirthOverlay(container, role, onInput) {
   const input = container.querySelector(`[data-role="${role}"]`);
+  let picker = null;
   // datepicker 제거(PC·모바일) → 숫자 키패드 직접 기입. input 이벤트에서 'YYYY.MM.DD' 자동 포맷.
   if (input) {
     input.addEventListener('input', () => {
       input.value = formatBirthDigits(input.value);
+      if (typeof onInput === 'function') onInput(); // 0362 F3 — 칸 입력 때 폼 노트 숨김
     });
     // 연·월 select + 일 그리드 패널을 자리표에 주입(컴프 카드 마크업 무수정 · D2).
     // 8c(friendBirth)·8c2(birthA·birthB) 3인스턴스가 이 경로 하나로 자동 커버된다.
-    mountBirthPicker(container.querySelector(`[data-birth-picker="${role}"]`), {
+    picker = mountBirthPicker(container.querySelector(`[data-birth-picker="${role}"]`), {
       input,
       labels: birthPickerLabels(),
     });
   }
-  return () => (input ? digitsToISO(input.value) : '');
+  const read = () => (input ? digitsToISO(input.value) : '');
+  /** 칸을 다시 검사해 피커 인라인 오류를 세운다 → 'ok' | 'error' | 'none'(0362 F3: 'error' 면 폼 노트 0). */
+  read.validate = () => (picker ? picker.validate() : 'none');
+  return read;
 }
 
 function wireModeTabs(container, handlers) {
@@ -155,14 +160,14 @@ export function mountFriendEntry(container, ctx, handlers = {}) {
   wire('[data-act="editInfo"]', handlers.onEditInfo);
   wire('[data-act="soloStart"]', handlers.onSoloStart);
   wireModeTabs(container, handlers);
-  const readFriendBirth = wireBirthOverlay(container, 'friendBirth');
+  const readFriendBirth = wireBirthOverlay(container, 'friendBirth', handlers.onBirthInput);
   const submit = container.querySelector('[data-act="submit"]');
   if (submit) {
     submit.addEventListener('click', () => {
       if (typeof handlers.onSubmit === 'function') handlers.onSubmit(readFriendBirth());
     });
   }
-  return { readFriendBirth };
+  return { readFriendBirth, validateBirth: () => readFriendBirth.validate() };
 }
 
 /* ─────────────────────────  8c2 · 친구와 친구  ───────────────────────── */
@@ -227,13 +232,19 @@ export function mountFriendEntryPair(container, ctx, handlers = {}) {
   wire('[data-act="back"]', handlers.onBack);
   wire('[data-act="pickSaved"]', handlers.onPickSaved);
   wireModeTabs(container, handlers);
-  const readBirthA = wireBirthOverlay(container, 'birthA');
-  const readBirthB = wireBirthOverlay(container, 'birthB');
+  const readBirthA = wireBirthOverlay(container, 'birthA', handlers.onBirthInput);
+  const readBirthB = wireBirthOverlay(container, 'birthB', handlers.onBirthInput);
   const submit = container.querySelector('[data-act="submit"]');
   if (submit) {
     submit.addEventListener('click', () => {
       if (typeof handlers.onSubmit === 'function') handlers.onSubmit(readBirthA(), readBirthB());
     });
   }
-  return { readBirthA, readBirthB };
+  /** 두 칸 모두 검사(둘 다 인라인을 세운다) → 하나라도 'error' 면 'error'. */
+  const validateBirth = () => {
+    const a = readBirthA.validate();
+    const b = readBirthB.validate();
+    return a === 'error' || b === 'error' ? 'error' : a === 'ok' && b === 'ok' ? 'ok' : 'none';
+  };
+  return { readBirthA, readBirthB, validateBirth };
 }
