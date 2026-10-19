@@ -584,3 +584,110 @@ F(`web/ui/BirthPicker.js` · `app.js`)와 N-web 는 파일이 다르다(N-web = 
 - Kenny: **없음**(K 게이트 해당 0 · 취향 갈림 없음 — ㄱ/ㄴ 은 감독 기준으로 갈림).
 - 못 본 것: `render_preview` 직접 0(디자이너 캡처 3 장 + 라이브 전문) · 다크 슬롯 · vi · 슬롯 안 오류 줄 · 「부르는 이름」 · 「태어난 시」 펼친 슬롯은 그림 없음(회신 문장만) · 다른 incoming 파일 etag 는 안 셌다 · 지금 코드의 `.settings-editor` 규칙 이름 · 패딩 12/18/18 은 디자이너 말 그대로(base.css 미확인 — N-web 이 Grep 으로 먼저 확인).
 - 지표: 트리거 D 1 · 수락 1 · 반려 0 · Kenny 0 · 지시 위반 1(캡처 도구 · 영향 0) · 예상 맞음 1/1.
+
+---
+
+## 15. 덧판정 — Q CONDITIONAL · G 판 2 「TIMEOUT 판정 불가」 (트리거 A · `§13-5` 5 · 2026-10-19T17:07+0900 · 코드 0)
+
+*잰 방법: 예상 `scratchpad/0360-15-prior.txt`(17:07 · 증거 전) → `_workspace/0360/O1/qa/fix/verdict-55c40b9.txt` 전문 · `_workspace/0360/G2/` 의 `meta.txt` · `run.sh` · `p1/p2-qa.txt`(판정 줄 51 ↔ 51 `diff`) · `p1/p2-test.txt` 꼬리 · `.claude/skills/lumi-qa/qa-gate.mjs:155-172` · 지난 G 의 `node-test.txt` 25 개 `duration_ms`(`_workspace/0313`~`0321`) · `web/app.js:5870-5884` · `:7160-7170` 직접. HEAD `55c40b9` = `git status` 0 · `origin/main` `ba8c8b8` 은 `55c40b9` 의 조상(빨리 감기 됨).*
+
+### 15-0. 한 줄
+
+**G 는 통과로 읽는다 — 다시 돌리지 않는다.** 판 2 의 빨강은 이름 있는 실패가 아니라 **자(상한)의 판정 불가**이고, 같은 판의 `npm test` 가 **같은 명령을 끝까지 돌려 2895/2895** 를 냈다. 상한은 0361 에서 고친다(`[tool]`). **L1 · L2 는 0361**(push 안 막음 · 사슬을 G 뒤로 늘리지 않는다) · **D5 는 내 글자를 고친다**(코드 0). P = **`55c40b9` 를 지정해 push** — 이 덧판정 커밋은 싣지 않는다.
+
+### 15-1. 예상 ↔ 실제
+
+| # | 예상 | 실제 | 판 |
+|---|---|---|---|
+| G 원인 | 자(상한) 70% · 이번 웨이브 몫은 작다 | 자 + **측정 시점(기계 부하)** · 웨이브 몫 ≈ 12 s / 1,065 s ≈ 1 %(상한) | 맞음 |
+| G 처분 | 상한 고친 뒤 두 판 새로 60% | **새로 안 돌림** — 같은 판 `npm test` 가 판정을 이미 든다(아래 15-2) | 틀림 |
+| L1 · L2 | 0361 65% | 0361 | 맞음 |
+| D5 | 받거나 0361 | **글자 고침(내 것)** · 코드 0 | 반쯤 |
+
+틀린 자리: 「판정 불가 = 다시 재야 한다」로 봤다. G 행은 tests 를 **한 판에 두 번**(qa 안 · `npm test`) 잰다 — 한 다리가 판정을 못 내도 다른 다리가 같은 명령의 판정을 든다. 그걸 G 행을 쓸 때 내가 안 적었다.
+
+### 15-2. G 판 2 — 처분
+
+**원자료(재실행 0):**
+
+| | 판 1 | 판 2 | 비 |
+|---|---|---|---|
+| qa 안 tests | PASS 2895/2895 · 1,064,775 ms | **TIMEOUT 1200 s (판정 불가)** · 1,200,382 ms | — |
+| `npm test` 단독 | 2895/2895 exit 0 · 864,888 ms | **2895/2895 exit 0 · 1,542,655 ms** | **1.78×** |
+| qa 나머지 판정 줄 50 | — | 판 1 과 **바이트 같음**(`diff` = tests 한 줄뿐) | — |
+| flow-qa | 0 · exit 0 | 0 · exit 0 | — |
+| 표 읽기 | 2,207 ms | 10,130 ms | **4.6×** |
+| 시험 S8n 한 개 | 16,467 ms | 35,575 ms | **2.2×** |
+
+HEAD 시작 = 끝 = `55c40b9` · status 0 · 두 판 사이 코드 0. ⇒ 판 2 창 전체가 느렸다(같은 대상 · 같은 자 · **다른 시각** = 실행 규칙 6 의 「측정 시점」). 원인 프로세스는 못 봤다(15-6).
+
+**판단:**
+1. **러너 · 대상 문제가 아니라 자의 상한 문제다.** 대상: 같은 HEAD 가 같은 판 안에서 완주 · 초록. 상한: 조용한 판에서 이미 89 %(1,065 / 1,200) · 같은 HEAD 의 부하 흔들림 1.78× — 흔들림이 여유(11 %)보다 크다. 다음 G 도 부하가 조금만 있으면 같은 자리에서 판정 불가가 난다.
+2. **이번 웨이브 몫 = 작다.** `55c40b9` 가 더한 실브라우저 시험 하나 ≈ 12 s(단독 · 병렬 풀 안이라 상한) ≈ 1 %. 그게 없어도 판 1 은 88 %. 늘어난 뿌리는 누적이다 — 지난 G 의 `npm test` 는 2,313~2,360 개 · 260~565 s(`_workspace/0313`~`0321` 25 판) → 지금 2,895 개 · 865 s(조용) · 1,543 s(부하).
+3. **「빨간 판을 다시 돌려 초록을 고르지 않는다」와의 관계** — 그 규칙이 막는 것은 **같은 자로 다시 재서 마음에 드는 판을 인용하는 것**이다. 이번엔 다시 재지 않는다. 판 2 의 tests 판정은 같은 판 `npm test` 다리가 이미 낸 것을 읽는다(같은 명령 `npm test` · 같은 N 2895 · 같은 HEAD). 판정 불가인 축을 「통과」로 고쳐 적지 않는다 — 원문 그대로 「qa 안 tests = 판정 불가 · `npm test` = 2895/2895」 두 줄로 적는다.
+4. **이 읽기가 서는 조건(앞으로도 이 넷 다 · 하나라도 빠지면 빨강 그대로 · director 재호출):** ⓐ 그 줄 라벨이 `TIMEOUT … (판정 불가)` 이다(이름 있는 실패 · 「개수 미추출」 · `INVALID` 는 해당 없음) ⓑ 같은 판 `npm test` exit 0 · `tests` = `pass` = 다른 판과 같은 N · fail 0 ⓒ qa 나머지 판정 줄이 다른 판과 **바이트 같음** ⓓ 시작 = 끝 HEAD · status 0. 이번 판 2 = 넷 다 참.
+5. **다음 G 의 조건(0361 부터):** 상한 고친 자로만(15-4 T · 그 전 G 는 `LUMI_QA_TEST_TIMEOUT_MS=2400000` 을 run.sh 에 박고 meta 에 적는다) · 판마다 시작 · 끝 표 읽기 ms 를 meta 에 찍는다(부하의 대리 값 · 이번엔 판 2 머리 한 번뿐이었다) · 두 판 사이 쉼 30 s 그대로.
+
+### 15-3. Q 결함 — 처분
+
+| 결함 | 처분 | 근거 |
+|---|---|---|
+| **L1** 공용 피커 D1 번짐 → join · 호스트 · 상대 폼에서 양력 없는 날 제출 시 같은 문장 2 줄 | **0361 F2 · Sonnet** · 이번 push 에 안 넣는다 | 막다른 길 0 · 잘못 저장 0 · 요청 0(qa 원자료 `out-dup/run-dup.json`) · **미래 날은 O1 전부터 2** — 옛 꼴이 넓어진 것이지 새 꼴이 아니다. 고치면 F2 → Q → G 두 판(≈ 2 시간+) 이 P 앞에 다시 선다 — LOW 둘을 위해 첫 화면(전 새 사용자 · 음력 사용자는 지금 남의 운세를 본다)을 미루지 않는다. 처방 = §13-2 D5 규칙을 그 세 폼에 그대로: 피커 인라인이 서는 갈래(양력 없는 날 · 미래)는 폼 노트 0. 자리 `web/screens/join-form.js` 노트 · `web/app.js:5877-5880` · `web/screens/dating-entry.js` 제출 노트 |
+| **L2** 설정 4e 노트가 칸 입력에 안 숨음 | **0361 F2**(같은 손) | `web/app.js:7163-7196` 에 온보딩 `:7549-7552` 꼴 input 리스너 하나. 저장을 다시 누르면 1 줄로 돌아온다(막힘 0). **내 위임 글 탓이다** — §13-6 F 의 D5 줄이 설정에 「같은 처방」을 걸었는데 「input 이 오면 숨김」을 처방 목록에 명시하지 않았다 |
+| **D5** 「덜 적음 = 노트 1」 ↔ 내 글자 「노트는 빈칸만」 | **내 글자를 고친다 · 코드 0** | qa (b): 덜 적음은 인라인 0 · aria-invalid 0 — 노트를 빼면 화면 피드백 0 = 막다른 길. 연령 미달도 같다. ★**고친 글자(§13-2 D5 를 갈음)**: 「생일 칸에 **인라인이 서는** 갈래(음력 둘 · 양력 없는 날 · 미래)는 아래 노트 0 · 인라인만. 아래 노트는 **인라인이 서지 않는** 갈래만 — 빈칸(`onboarding.birthRequired`) · 덜 적음(`birth.invalid`) · 연령 미달(`tooYoung`). 생일 칸 입력 때 노트 숨김.」 qa D5 원자료(일곱 갈래 각 1 문장)가 이 글자와 맞는다 |
+| (a) 7 자리일 때 월 select 가 날을 확정 안 함 | **받음 · 결함 아님** | 자동 고침 0(17c · §10-3 ⑤) 쪽 — 전엔 남은 날로 깎아 칸 글자를 덮었다(사용자가 안 친 날짜가 칸에 들어갔다). 칸 = SoT |
+
+### 15-4. 지금 띄울 것 · 그 뒤
+
+**지금(동시 1 · 혼자):**
+
+| 줄 | 무엇 | 에이전트 · 모델 | 쓰기 | done |
+|---|---|---|---|---|
+| **P** | K-021 체크 → `AskUserQuestion` → ① 이면 **`git push origin 55c40b9:main`**(refspec 고정 · 이 덧판정 커밋은 안 실림) → 프로덕 qa | 메인 체크 · 물음 = **Sonnet** · 프로덕 qa = `qa-verifier` **Opus** | 감독 쓰기 커밋 1(로컬만) · `_workspace/0360/P/` | 아래 위임 글 |
+
+**P 뒤(0361 · 병렬 · Opus 둘 상한 안):**
+
+| 줄 | 무엇 | 에이전트 · 모델 | 파일 | 병렬 |
+|---|---|---|---|---|
+| **E** | 보고 0361(`§3` E 행) | Sonnet | `.Lumi_doc/supervisor/reports/` | P 바로 뒤 · 단독 |
+| **N-imp** | `§14-4` 그대로 | `general-purpose` · Sonnet | `_comp-import/incoming/` | E 뒤 첫 일 |
+| **T** | qa 상한 1200 s → **2400 s** 기본값(근거 = 15-2 표 · 주석에 숫자) + `tools/qa-tests-verdict.test.mjs` T4 기본값 단언 갱신 · ⛔다른 판정 문구 · 라벨 0 변경 | `frontend-engineer` 아닌 **`general-purpose` · Sonnet** → qa **Opus**(뮤테이션: 상한 1 ms 로 주면 `TIMEOUT … 판정 불가` 라벨이 서는지 · 기본값 2,400,000) | `.claude/skills/lumi-qa/qa-gate.mjs` 주석 · `tools/qa-tests-verdict.mjs` · 그 시험 | N-imp 와 파일 겹침 0 → ∥ |
+| **F2** | L1 + L2 | `frontend-engineer` · **Sonnet** → qa **Opus** | `web/screens/join-form.js` · `web/app.js`(호스트 · 설정 노트만) · `web/screens/dating-entry.js` · 시험 | N-web(`base.css`) 과 ∥ · T 와 ∥(Opus qa 가 겹치면 둘째 qa 는 기다린다) |
+| **N-web** | `§14-4` 그대로 | Sonnet → qa Opus | `public/assets/base.css` | N-imp 커밋 뒤 |
+
+⛔G 는 F2 · N-web · T 가 다 커밋된 뒤 **새 상한 자로 한 번**(두 판 직렬).
+
+### 15-5. 위임 글
+
+**P — 메인(Sonnet) → 프로덕 qa(Opus)**
+```
+0360 §15 P. 판정 = .Lumi_doc/supervisor/0360-order-first-screen-lunar-birthday-and-the-couple-door-table.md §15 · K-021 = .Lumi_doc/supervisor/KENNY.md K-021 행.
+머리: 가드 경로 읽기 = Read/Grep · 셸 인자로 가드 경로 넘기기 0 · deploy · 서버 쓰기 0.
+1) 감독 쓰기(0360 §15 · KENNY.md K-021 ③ 각주 · OPEN-1 (127) · STATE 51 줄)를 파일 이름으로 add · [doc] 커밋 1 — 로컬만. 커밋 직후 node --test tools/measure/0224-guard.test.mjs 와 npm run report-check 단독(원자료 _workspace/0360/P/doc-guard.txt) — 빨강이어도 P 는 안 막는다(push 대상은 55c40b9 · 이 커밋 밖) · 빨강이면 0361 첫 줄.
+2) K-021 체크 ①~⑥ 을 _workspace/0360/P/k021-check.txt 에 칸마다 근거 경로로: ② = verdict-55c40b9.txt 첫 줄(CONDITIONAL · push: 안 막음 · §13-5 1 충족) · ③ = 0360 §15-2 의 네 조건 ⓐ~ⓓ 를 G2 원자료에서 다시 확인(p2-qa.txt tests 줄 라벨 · p2-test.txt tests/pass/fail · p1↔p2 qa 판정 줄 diff = tests 한 줄 · meta.txt 시작=끝) · 물을 때 G HEAD = push 대상 = 55c40b9 · ④ ⑤ = O1 원자료 그대로 · ⑥ = 같은 턴 다른 물음 0.
+3) 하나라도 비면 묻지 않고 멈춤 · director 재호출. 다 차면 KENNY.md K-021 문안 글자 그대로 AskUserQuestion(선택지 셋 · 첫째 추천).
+4) ① 이면 git push origin 55c40b9:main 1 회(다른 refspec · --force 0). 결과 원자료 _workspace/0360/P/push.txt(origin/main 이 55c40b9 인지 git rev-parse).
+5) 프로덕 qa — qa-verifier Opus: 사용자 넷(처음 온 사람 양력 · 처음 온 사람 음력 윤달 있는 달 · 단골 · 게스트 join) × 430/360 · 운영 오류 0 · 서버로 나간 생일 = 양력 하나. Vercel 배포가 55c40b9 를 반영했는지 먼저 확인(base.css ?v= 또는 BirthPicker.js 바이트) — 옛 판이면 기다리고 기다린 시간을 적는다(캐시 함정: Vercel CSS immutable). 쓰기 = _workspace/0360/P/prod/ 만 · verdict-prod-55c40b9.txt.
+②·③ 이외 수치 전사 0 — 원자료 경로로 인용.
+```
+
+**T — general-purpose · Sonnet (0361 · P 뒤)**
+```
+0360 §15-4 T — qa tests 상한 기본값 1200 s → 2400 s. 근거 = 0360 §15-2 표(조용한 판 1,064,775 ms = 89 % · 같은 HEAD 부하 흔들림 1.78× · 원자료 _workspace/0360/G2/). ★울릴 것 먼저: tools/qa-tests-verdict.test.mjs T4 의 기본값 단언을 2400000 으로 먼저 바꿔 HEAD 코드에서 빨강(원자료 _workspace/0361/T/red.txt) → tools/qa-tests-verdict.mjs 기본값 → 초록. qa-gate.mjs:155-161 주석 블록에 날짜 · 0360 §15 · 숫자 셋(1,064,775 / 864,888 → 1,542,655 / 2,895 개) 한 단락. ⛔라벨 · 판정 문구 · 환경변수 이름 · 다른 축 0 변경. 전수 npm test · qa-gate 0(G 몫). 커밋 안 함 — 꼬리표 [tool].
+```
+
+**F2 — frontend-engineer · Sonnet (0361 · P 뒤)**
+```
+0360 §15-3 L1 · L2. 규칙 = 0360 §15-3 D5 고친 글자(인라인이 서는 갈래는 폼 노트 0 · 노트는 인라인이 서지 않는 갈래만 · 생일 칸 입력 때 노트 숨김). qa 원문 = _workspace/0360/O1/qa/fix/verdict-55c40b9.txt 「결함」.
+머리: 가드 경로 읽기 = Read/Grep · push · deploy · 서버 쓰기 0 · 전수 npm test · qa-gate · flow-qa 0.
+★울릴 것 먼저(HEAD 에서 빨강 → _workspace/0361/F2/red-*.txt): L1 = join(?room=) · 호스트(#/party 폼 · web/app.js:5877-5880) · 상대(#/couple?s=date · web/screens/dating-entry.js) 에서 1995.02.30 · 2027.01.01 제출 → 보이는 오류 문장 수 1(지금 2) / 덜 적음 1995.02 · 빈칸 → 1(노트 · 회귀). L2 = 설정 4e 덜 적음 저장(노트) → 칸에 한 글자 → 노트 0(web/app.js:7163-7196 · 온보딩 :7549-7552 꼴 input 리스너).
+⛔새 i18n 키 0 · 새 토큰 0 · BirthPicker.js 0(공용 컴포넌트의 인라인은 맞다 — 폼 쪽 노트만) · engine/ api/ sql/ 0 · .settings-editor 바탕 0(N-web 몫).
+done: red → green 원자료 · 바꾼 파일의 기존 시험 단독 exit 0 · git diff --stat 이 위 파일만. 커밋 안 함 — [web] · 「[web] 0361 생일 폼 한 자리 한 문장 — join · 호스트 · 상대 · 설정 노트」.
+```
+
+### 15-6. 디자인 · Kenny · 못 본 것 · 지표
+
+- 디자인: 없음(RC25-N 은 §14 로 닫힘).
+- Kenny: **새 물음 0.** K-021 은 15-5 P 그대로(③ 은 이 절 15-2 로 읽는다 — KENNY.md ③ 각주). **Kenny 손(질문 아님)**: 메인이 G 전에 되돌린 `lumi-build/SKILL.md` 한 줄(「병렬·모델은 케빈 · 상한 README §11-e」 · scratchpad 패치) — 자동 모드가 그 커밋을 막았으니 Kenny 가 적용하거나 버린다. 내 판단: **적용 권함**(§12 Kenny 상설 지시의 기록이다 · 판정 영향 0 · 비블로킹).
+- 못 본 것: 판 2 창의 부하 원인 프로세스(작업 관리자 · 다른 세션 · OS 갱신 — 원자료 0 · 표 읽기 ms 4.6× 가 대리 값일 뿐) · 판 1 qa 의 표 읽기 ms(그 출력에 줄이 없다) · 시험 파일별 시간 순위(어느 파일이 865 s 를 먹나 — OPEN-1 (127)) · L1 의 360 폭 · vi · 수동추가(People +) 자리의 같은 꼴 · `55c40b9` 뒤 커밋이 0224-guard 외 감독 파일을 읽는 시험 16 파일(`supervisor` Grep 수)에 미칠 영향(push 대상 밖이라 P 에 무관 · 0361 첫 G 가 본다).
+- 지표: 트리거 A 1 · Kenny 0 · 재실행 0 · 결함 4 중 이월 2 · 글자 고침 1(D5 · **감독 자기 결함**: §13-2 D5 글자가 연령 미달 · 덜 적음 갈래를 빠뜨림 + §13-6 F 위임 글이 설정 input 숨김을 명시 안 함 = **2**) · 받음 1 · 예상 4 중 맞음 2 · 반쯤 1 · 틀림 1.
