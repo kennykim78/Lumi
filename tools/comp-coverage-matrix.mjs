@@ -2126,9 +2126,9 @@ export const INCOMING_STATUS = Object.freeze({
   'RC25-M:17b': { status: '미구현', impl: '', note: '온보딩 — 날을 고른 뒤(패널 접힘 · 「달력으로 고르기」 한 줄 · 「시작하기」 뷰포트 안) 390/360/430 · O1' },
   'RC25-M:17c': { status: '미구현', impl: '', note: '온보딩 음력 상태 ② 윤달 없는 달 ③ 윤달 있는 달(윤달 줄) ④ 날짜 오류 + 표 밖 연도 + 글자 대조표 · O1' },
   'RC25-M:17c-6': { status: '미구현', impl: '', note: '윤달 셋 「고른 상태」 보충(3 열 트랙 · 「몰라요」 고름) — 17c-3 흰 칸 셋 ↔ 17c-6 트랙 꼴 차이는 O1 때 판 대조 예외 1건 등재 · O1' },
-  /* ★RC25-N(2026-10-19 · `0360 §14-4` N-imp) — 설정 4e 「생일」 편집 슬롯 두 판(18a·18b) 도착 = **전부 미구현**(구현 대기). 판 43 → 45 · 미구현 4 → 6. */
-  'RC25-N:18a': { status: '미구현', impl: '', note: '설정 4e 「생일」 편집 슬롯 펼침 — 음력 · 윤달 「몰라요」 · 후보 ㄱ(슬롯 바탕 흰색 · 위 hairline) 390/360' },
-  'RC25-N:18b': { status: '미구현', impl: '', note: '설정 4e 「생일」 편집 슬롯 펼침 — 양력 사용자(윤달 줄 없음) 390' },
+  /* ★RC25-N(2026-10-19 · `0360 §14-4` N-imp) — 설정 4e 「생일」 편집 슬롯 두 판(18a·18b) 도착 = 도착 때 미구현 → **0361 N-web 에서 착지**(슬롯 바탕 surface + 위 1px border). 판 43 → 45 · 미구현 6 → 4(착지 30 → 32). */
+  'RC25-N:18a': { status: '착지', impl: 'public/assets/base.css', note: '[0361 N-web 착지 근거: .settings-editor 바탕 surface-alt → surface + border-top 1px --color-border · 잠금 `web/settingsEditorSlot.test.js` E1~E4(HEAD 빨강 3/4 → 초록 · 원자료 _workspace/0361/N-web/) · 트랙(BirthPicker) 무접촉 · 새 토큰 0 · 새 글자 0 · 픽셀 비교 아님] 설정 4e 「생일」 편집 슬롯 펼침 — 음력 · 윤달 「몰라요」 · 후보 ㄱ(슬롯 바탕 흰색 · 위 hairline) 390/360' },
+  'RC25-N:18b': { status: '착지', impl: 'public/assets/base.css', note: '[0361 N-web 착지 근거: 18a 와 같은 규칙 하나(.settings-editor) · 잠금 E1~E4] 설정 4e 「생일」 편집 슬롯 펼침 — 양력 사용자(윤달 줄 없음) 390' },
 });
 
 /**

@@ -2356,10 +2356,12 @@ svg {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
-/* 드릴다운 편집 슬롯 — 카드 안 톤차 배경. 닫힘=hidden. */
+/* 드릴다운 편집 슬롯 — 카드(surface)와 같은 바탕 + 위 1px hairline (판 RC25-N 18a/18b 후보 ㄱ).
+ * 안쪽 트랙 판(.birth-picker__track = surface-alt)이 흰 슬롯 위에서 톤차로 보인다. 닫힘=hidden. */
 .settings-editor {
   padding: var(--space-md) 18px 18px;
-  background-color: var(--color-surface-alt);
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-border);
 }
 
 /* ── V6-3b People 상세 상단 내비(comp 4d) — ‹ 뒤로 + 중앙 라벨 ── */
