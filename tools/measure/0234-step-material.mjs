@@ -552,7 +552,7 @@ export function branchesOf(row, ctx) {
       const pick = { 'current.favor.band': V.daeunFavor, currentReason: V.daeunReason };
       for (const s of spec) {
         let vals = pick[s.path] || die(`\`${s.path}\` 값을 못 얻었다`);
-        /* ★명시 예외 1(목록에 적고 센다 · 0364 §10): 여섯째 이유 `leap-unknown`(09장 `{daeun}` 갈래 9 · 0360 §11-4)은
+        /* ★명시 예외 1(코드가 더하는 하나 — 출력에 목록·개수를 내지 않는다 · 0364 §10): 넷째 이유 `leap-unknown`(09장 `{daeun}` 갈래 9 · 0360 §11-4)은
          *   **음력 입력에서만** 난다 — 이 코퍼스는 양력 표본이라 트레이스에 안 서고, 엔진 `CURRENT_REASONS`(luck.js)도 셋이다(엔진 0).
          *   장이 `currentReason` 을 어휘보다 **정확히 하나 더** 선언했을 때만 그 하나를 더한다(옛 장 판본 = 더하지 않는다 ·
          *   하나 이상 어긋나면 아래 die 가 그대로 문다). */

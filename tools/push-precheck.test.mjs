@@ -318,6 +318,7 @@ test('P18 제목을 싣는 다섯 줄(live·web 형식이전/RED · 꼬리표 �
   const { d } = fixture();
   try {
     const cut = ('[web] a — 평달(노트 · 방향 null) ' + 'z'.repeat(40)).slice(0, 60);
+    const oldLive = commit(d, 'web/ol.js', '[live] 형식 이전 null'); // 경계 앞 [live] — push-precheck.mjs 의 live 형식이전 줄을 실제로 지나게
     const old = commit(d, 'web/o.js', '[web] 형식 이전 null');
     const l1 = commit(d, 'web/a.js', '[live] 판정 없는 null');
     const w1 = commit(d, 'web/b.js', cut);
@@ -325,11 +326,11 @@ test('P18 제목을 싣는 다섯 줄(live·web 형식이전/RED · 꼬리표 �
     const t1 = commit(d, 'web/e.js', '[tool] 뒤에 단 꼬리표 null [live]');
     const r = run(d, t1, '--format-boundary', old);
     const out = r.stdout;
-    for (const re of [/web 형식이전 /, /live RED /, /web RED /, /꼬리표 자리 위반 [0-9a-f]{7} /]) assert.match(out, re, String(re) + '\n' + out);
+    for (const re of [/live 형식이전 /, /web 형식이전 /, /live RED /, /web RED /, /꼬리표 자리 위반 [0-9a-f]{7} /]) assert.match(out, re, String(re) + '\n' + out);
     const s = scan(out, 'P18');
     assert.deepEqual(s.findings, [], '맨몸 누출: ' + JSON.stringify(s.findings));
-    assert.ok(s.stripped >= 4, '인용 구간 ' + s.stripped + ' < 4');
-    assert.ok(w1 && w2 && l1);
+    assert.ok(s.stripped >= 5, '인용 구간 ' + s.stripped + ' < 5');
+    assert.ok(w1 && w2 && l1 && oldLive);
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 

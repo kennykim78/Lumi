@@ -404,7 +404,7 @@ function natalParts(trace, packs) {
 /**
  * 시기별 운 네 줄 + 밴드 배지. ★대운은 **지금 선 대운**이 있으면 한 줄(배지 채움).
  * ★★없으면(0311 §5 3-b · 3b-4 · §11 판정 B 한 줄) — ⛔빈 배지 0 · ⛔간지 열 나열 0:
- *   「대운」 한 줄 + 배지 자리에 **이유 한 줄**(팩 step.daeun.6~8 · `currentReason` 3).
+ *   「대운」 한 줄 + 배지 자리에 **이유 한 줄**(팩 step.daeun.6~9 · `currentReason` 4 — 0364 §11-2).
  *   ★성별 모름도 **같은 모양**이다(이유 키만 gender-unknown) — 시각 모름과 한 모양.
  *     트레이스의 방향 둘(`direction`·`age`·`sequence` 2-배열)은 화면에 안 낸다(09장 `{daeun}` · 11장 §2 current: null).
  *     ⛔방향을 고르지 않는다 · ⛔방향별 「지금」을 말하지 않는다(가정 밴드 둘 중 하나는 거짓 — 제3조).
@@ -427,7 +427,7 @@ function flowParts(trace, packs) {
   return box;
 }
 
-/** 지금 대운이 없는 이유 한 줄(팩 step.daeun.6~8) — ★모르면 터진다. */
+/** 지금 대운이 없는 이유 한 줄(팩 step.daeun.6~9 · 이유 4 — 0364 §11-2) — ★모르면 터진다. */
 function daeunReason(currentReason, stepPack) {
   const key = DAEUN_REASON[currentReason];
   if (!key) throw new Error(`v2-report-sections: unknown daeun currentReason '${currentReason}'`);
