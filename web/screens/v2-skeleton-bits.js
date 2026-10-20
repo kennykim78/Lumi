@@ -17,14 +17,18 @@ import { callNameOf } from '../callName.js';
  *   ⇒ 제출 때 빈 칸은 **사람이 지웠다**만 뜻한다(저장 호출의 「비면 지운다」가 사람 손일 때만 돈다).
  *   ⛔사람이 친 이름은 안 덮는다 · 생일이 바뀌어 저장 값이 없으면 **다시 채운 값만** 지운다 · 저장 값 없음 + 손 안 댄 칸 = 아무것도 안 한다.
  *   읽기만 한다(네트워크 0 · 저장 0 · 시드 무접촉 · 이름은 계산 인자가 아니다). 잠금 web/v2CoupleNameRefill.test.js · web/v2PartnerDoor.test.js.
+ *   ★키 규칙(0364 §12-8 ②): 다시 채우기가 읽는 키 == 제출 때 saveCallName 이 쓰는 키. 칸이 음력을 고를 수 있으면(상대 칸 · KR)
+ *   호출부가 readBirth 를 줘서 그 칸의 제출 읽기와 같은 양력으로 읽는다(음력 글자를 양력으로 읽지 않는다).
  * @param {HTMLInputElement} birthInput 생년월일 칸
  * @param {HTMLInputElement} nameInput 부르는 이름 칸
+ * @param {(text:string)=>string} [readBirth] 칸 글자 → 양력 ISO(못 읽으면 빈 글자) · 없으면 digitsToISO(앞 판 그대로)
+ * @returns {() => void} 지금 칸 값으로 다시 채우기를 한 번 더 돈다(달력 · 윤달 고름은 input 사건을 안 내서 호출부가 부른다)
  */
-export function wireNameRefill(birthInput, nameInput) {
+export function wireNameRefill(birthInput, nameInput, readBirth = digitsToISO) {
   let refilled = false;
   nameInput.addEventListener('input', () => { refilled = false; });   // 사람 손이 닿으면 더는 다시 채운 값이 아니다
-  birthInput.addEventListener('input', () => {
-    const b = digitsToISO(birthInput.value);
+  const refresh = () => {
+    const b = readBirth(birthInput.value);
     const saved = b ? callNameOf(b) : null;
     if (saved) {
       if (nameInput.value === '' || refilled) { nameInput.value = saved; refilled = true; }
@@ -32,7 +36,9 @@ export function wireNameRefill(birthInput, nameInput) {
       nameInput.value = '';
       refilled = false;
     }
-  });
+  };
+  birthInput.addEventListener('input', refresh);
+  return refresh;
 }
 
 /** ★바깥이 읽는 자리 — 임시 표지의 속성 이름(하네스·자가 이 상수를 수입한다). */
@@ -69,8 +75,9 @@ export function mark(id, slot) {
  * @param {string} inputId 칸의 id(하네스가 이 이름으로 찾는다)
  * @param {(digits:string, name:string)=>void} onGo 사람이 눌렀을 때 — 받은 것은 **타이핑된 그대로**다
  *   (둘째 인자 = **부르는 이름** · ⛔계산 인자와 **자리가 다르다** · 03장)
+ * @param {(text:string)=>string} [readBirth] 이름 다시 채우기의 생일 읽개(wireNameRefill 셋째 인자) · 없으면 digitsToISO
  */
-export function targetForm(inputId, onGo) {
+export function targetForm(inputId, onGo, readBirth) {
   const form = document.createElement('div');
   form.className = 'v2-skeleton__target';
   /* ★★**글자가 왔다**(2026-09-23 · 0293 · 7판 7e) — 제목 · 생년월일 · 부르는 이름 · 다음 · 저장 안내.
@@ -96,7 +103,8 @@ export function targetForm(inputId, onGo) {
   name.placeholder = t('v2steps.namePlaceholder');
   name.className = 'v2-skeleton__name-input';
   form.appendChild(name);
-  wireNameRefill(input, name);                          // ★저장된 부르는 이름 다시 채우기(0336 §2-2 ② · 궁합 · 상대 보기 둘 다)
+  form.refreshNameRefill = wireNameRefill(input, name, readBirth);   // ★셋째 인자 = 칸 글자 → 양력(없으면 앞 판 digitsToISO · 0364 §12-8) · 달력 고름이 바뀌면 호출부가 refreshNameRefill 을 부른다
+  // ★저장된 부르는 이름 다시 채우기(0336 §2-2 ② · 궁합 · 상대 보기 둘 다)
   form.appendChild(line('t-caption v2-skeleton__name-help', t('v2steps.nameHelp')));
   form.appendChild(line('t-caption v2-skeleton__storage-note', t('v2steps.storageNote')));
 

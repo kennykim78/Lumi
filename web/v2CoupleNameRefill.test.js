@@ -16,6 +16,8 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
 import { callNameKey } from './callName.js';
+import { lunarToSolar } from '../engine/lunar.js';
+import { LUNAR_TABLE } from '../locale/kr/lunarTable.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const ME = { birth: '1990-05-12', hour: 10 };
@@ -141,6 +143,24 @@ function walk() {
           out.n3Errors = errors;
         } finally { await ctx.close(); }
       }
+      /* N5 — 0364 §12-8 ② 네 모드(양력 · 음력 윤달 아니요 · 윤달이에요 · 몰라요). 다시 채우기 키 == 제출 저장 키.
+         WRONG_KEY = 음력 글자를 양력으로 잘못 읽은 키(qa-DD LOW 919fa7e 재현: 2023-02-10). 거기 남의 이름을 심는다. */
+      out.modes = {};
+      for (const mode of MODES) {
+        const { ctx, page, errors } = await openCouple(browser, base, MODE_SEED);
+        try {
+          const cal = page.locator('.v2-skeleton__target .birth-picker__calendar');
+          out.modes[mode.id] = { tracks: await cal.count() };
+          if (mode.lunar) await page.locator('.v2-skeleton__target .birth-picker__calendar [data-value="lunar"]').click();
+          await typeBirth(page, mode.typed);
+          if (mode.leap) await page.locator(`.v2-skeleton__target .birth-picker__leap [data-value="${mode.leap}"]`).click();
+          out.modes[mode.id].cell = await page.evaluate(cellInPage);
+          await page.locator('.v2-skeleton__go').click();
+          await page.locator('.v2-steps__picker').waitFor({ state: 'attached' });
+          out.modes[mode.id].after = await page.evaluate(cellInPage);
+          out.modes[mode.id].errors = errors;
+        } finally { await ctx.close(); }
+      }
       return out;
     } finally {
       await browser.close();
@@ -149,6 +169,20 @@ function walk() {
   })();
   return walked;
 }
+
+/* ── N5 의 장면: 2023 음력 2월 10일(그해 윤2월 있음). 세 양력 날을 엔진으로 구한다(손으로 박지 않는다). ── */
+const WRONG_KEY = callNameKey('2023-02-10');
+const solarOf = (leap) => lunarToSolar(LUNAR_TABLE, { y: 2023, m: 2, d: 10, leap }).dates;
+const [FLAT_SOLAR, LEAP_SOLAR] = [solarOf(null)[0], solarOf(null)[1]];
+const MODES = [
+  { id: 'solar', lunar: false, typed: TARGET, leap: null, expectKey: callNameKey(TARGET) },
+  { id: 'lunar-no', lunar: true, typed: '2023-02-10', leap: 'no', expectKey: callNameKey(FLAT_SOLAR) },
+  { id: 'lunar-leap', lunar: true, typed: '2023-02-10', leap: 'yes', expectKey: callNameKey(LEAP_SOLAR) },
+  { id: 'lunar-unknown', lunar: true, typed: '2023-02-10', leap: 'unknown', expectKey: callNameKey(FLAT_SOLAR) },
+];
+const MODE_NAMES = { [callNameKey(TARGET)]: 'SOLAR', [callNameKey(FLAT_SOLAR)]: 'FLAT', [callNameKey(LEAP_SOLAR)]: 'LEAP', [WRONG_KEY]: 'WRONGNAME' };
+const MODE_SEED = { ...SEED, ...MODE_NAMES };
+const nameKeys = (s) => Object.fromEntries(Object.entries(s).filter(([k]) => k.startsWith('lumi:v2name')));
 
 test('N1 ★★저장 → 새로 고침 → 같은 생일 = 저장된 이름 · 다른 생일 = 빈 칸 · 같은 생일 다시 = 이름', { skip: SKIP }, async () => {
   const o = await walk();
@@ -168,6 +202,21 @@ test('N2 ★빈 저장소 = 그대로 — 생일을 넣어도 이름 칸 · 저�
   assert.deepEqual(o.n2Errors, [], 'pageerror');
   assert.deepEqual(o.emptyAfter, o.emptyBefore, '★저장 값이 없는데 이름 칸이나 저장소가 움직였다');
   assert.equal(o.emptyAfter.name, '');
+});
+
+test('N5 ★(0364 §12-8) 넷 모드 — 다시 채우기가 읽는 키 == 제출 때 저장 키 · 남의 이름이 이 사람 키에 안 저장된다', { skip: SKIP }, async () => {
+  const o = await walk();
+  assert.equal(new Set([FLAT_SOLAR, LEAP_SOLAR, TARGET]).size, 3, '대조 — 세 양력 날이 달라야 키 구분이 선다');
+  assert.notEqual(WRONG_KEY, callNameKey(FLAT_SOLAR));
+  for (const mode of MODES) {
+    const m = o.modes[mode.id];
+    assert.deepEqual(m.errors, [], `${mode.id} pageerror`);
+    assert.equal(m.tracks, 1, `${mode.id} 대조 — 달력 고르기 칸이 서야 이 시험이 뜻을 가진다`);
+    assert.equal(m.cell.name, MODE_NAMES[mode.expectKey], `★${mode.id} 다시 채운 이름이 제출 읽기 키(${mode.expectKey})의 이름이 아니다`);
+    assert.notEqual(m.cell.name, 'WRONGN', `★${mode.id} 음력 글자를 양력으로 읽은 키의 이름이 채워졌다`);
+    /* 제출 — 칸 값이 그대로 저장된다. 키가 다르면 다른 키가 덮이거나 지워진다 ⇒ 이름 저장소 전체가 시작과 같아야 한다. */
+    assert.deepEqual(nameKeys(m.after.store), nameKeys(MODE_SEED), `★${mode.id} 제출이 이름 저장소를 바꿨다(다시 채우기 키 ≠ 저장 키)`);
+  }
 });
 
 test('N3 ★사람 손은 안 덮는다 — 먼저 친 이름 · 사람이 고친 이름은 그대로', { skip: SKIP }, async () => {

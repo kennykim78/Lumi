@@ -356,6 +356,63 @@ test('B3 ★?p= 주입 = 손으로 친 같은 사람 · 폼 없이 고르기에�
   assert.deepEqual(injected, typed, '★?p= 와 손으로 친 같은 사람이 다르다');
 }));
 
+const allStore = (page) => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])));
+
+test('B6 ★(0364 §12-8 ③ ⓐ) ?p= 주입 길 — 도착 ~ 결과까지 새 저장 키는 lumi:action:couple: 만 · 이름 · 시 키 0 · 시드 값 불변', OPTS, () => withEnv(async () => {
+  const base0 = await withPage({ ...BASE_SEED, ...ON }, async (page, base) => {
+    await page.goto(`${base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded' });
+    await page.locator('#v2c-target').waitFor({ state: 'visible' });
+    return allStore(page);
+  });
+  const after = await withPage({ ...BASE_SEED, ...ON }, async (page, base, errors) => {
+    await page.goto(`${base}/public/index.html#/v2/couple?p=p2`, { waitUntil: 'domcontentloaded' });
+    await page.locator('.v2-steps__picker [data-face="none"]').waitFor({ state: 'visible' });
+    await stepsAndStore(page);
+    return { store: await allStore(page), errors };
+  });
+  assert.deepEqual(after.errors, []);
+  const added = Object.keys(after.store).filter((k) => !(k in base0));
+  assert.ok(added.some((k) => k.startsWith('lumi:action:couple:')), '대조 — 결과까지 갔다면 궁합 액션 레코드는 서야 한다');
+  assert.deepEqual(added.filter((k) => !k.startsWith('lumi:action:couple:')), [], '★주입 길이 궁합 액션 밖의 새 키를 썼다');
+  for (const k of Object.keys(BASE_SEED)) assert.equal(after.store[k], BASE_SEED[k], `★주입 길이 시드 키 ${k} 를 바꿨다`);
+  assert.deepEqual(Object.keys(after.store).filter((k) => k.startsWith('lumi:v2name')), [], '★주입 길이 부르는 이름을 저장했다');
+}));
+
+test('B7 ★(0364 §12-8 ③ ⓑ) ?p= 주입 뒤 앱 안 뒤로 — 폼 칸 값 보존(같은 사람이 든 칸)', OPTS, () => withEnv(async () => {
+  const r = await withPage({ ...BASE_SEED, ...ON }, async (page, base, errors) => {
+    await page.goto(`${base}/public/index.html#/v2/couple?p=p2`, { waitUntil: 'domcontentloaded' });
+    await page.locator('.v2-steps__picker [data-face="none"]').waitFor({ state: 'visible' });
+    await page.locator('.v2-steps__back').first().click();
+    await page.locator('#v2c-target').waitFor({ state: 'visible' });
+    return page.evaluate((errs) => ({
+      digits: document.querySelector('#v2c-target').value.replace(/\D/g, ''),
+      formHidden: document.querySelector('.v2-skeleton__target').hidden,
+      errors: errs,
+    }), errors);
+  });
+  assert.deepEqual(r, { digits: '19940302', formHidden: false, errors: [] }, '★뒤로 가면 주입한 상대의 생일이 칸에 들어 있어야 한다');
+}));
+
+test('B8 ★(0364 §12-8 ③ ⓒ) 켠 판 홈 카드 bond · date — 카드 갈래가 v2 문 주소로 곧장 간다(v1 주소를 거치지 않는다)', OPTS, () => withEnv(async () => {
+  /* 홈 카드엔 href 가 없다(div[data-act] · location.hash 대입). 갈래가 걷혀도 라우터가 갈음해 끝 주소는 같다(QM2) ⇒
+     끝 주소가 아니라 「거쳐 간 주소」를 잠근다: hashchange 로 본 주소 열에 v1 #/couple 이 없어야 한다. */
+  const want = { bond: '#/v2/couple?face=friend', date: '#/v2/couple?face=lover' };
+  for (const s of ['bond', 'date']) {
+    const r = await withPage({ ...BASE_SEED, ...ON }, async (page, base, errors) => {
+      await page.goto(`${base}/public/index.html#/`, { waitUntil: 'domcontentloaded' });
+      await page.locator(`[data-act="category"][data-situation="${s}"]`).waitFor({ state: 'visible' });
+      await page.evaluate(() => {
+        window.__seen = [];
+        window.addEventListener('hashchange', (e) => window.__seen.push(new URL(e.newURL).hash));
+      });
+      await page.locator(`[data-act="category"][data-situation="${s}"]`).click();
+      await page.waitForTimeout(500);
+      return { seen: await page.evaluate(() => window.__seen), errors };
+    });
+    assert.deepEqual(r, { seen: [want[s]], errors: [] }, `홈 카드 ${s}`);
+  }
+}));
+
 test('B4 ★(D-h) KR 상대 칸 달력 고르기 · VN 0 · 음력 윤달 몰라요 상대 → 노트 them · 걸음 0', OPTS, () => withEnv(async () => {
   const vn = await withPage({ ...BASE_SEED, ...ON, 'lumi:lang': 'vi' }, async (page, base) => {
     await page.goto(`${base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded' });
