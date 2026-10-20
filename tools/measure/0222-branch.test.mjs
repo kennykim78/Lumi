@@ -18,6 +18,7 @@ import {
 } from './0222-branch-audit.mjs';
 import { structural, observed, BAND_SIGN, agreeOf } from './0222-final-split.mjs';
 import { corpus } from './0218-report-golden.mjs';
+import { LEAP_FIXTURES } from './0220-report-golden.mjs';
 import { finalCell } from './0228-chapter-nums.mjs';
 import { CHAPTER_NOTES } from './0253-chapter-pin.mjs';
 
@@ -191,7 +192,8 @@ test('A1 — 개정 뒤 검산: 규약 5 어긋남 0 · 칸 선언은 **09장을
   /* ★★**제목 「규약 5 어긋남 0」 을 본문이 든다**(2026-10-20 · `0364 §12-2` 4) — 앞 판은 산출 표(`bad5`)에만 있었고 단언 0 이었다.
      ⇒ 표와 같은 함수(`regulation5`)로 다섯 밴드 실측(비null) == 규약 5 파싱값. 표본 = 공용 코퍼스 + 윤달 몰라요 두 후보 픽스처(`leap2`). */
   const { rows, index } = audit(N);
-  assert.equal(rows.filter((r) => r.kind === 'leap2').length, 2, '★윤달 픽스처 두 판이 표본에 없다');
+  /* 개수 → 픽스처 동일성(`0364 §14`) · 개수는 픽스처가 정한다. */
+  assert.deepEqual(rows.filter((r) => r.kind === 'leap2').map((r) => r.trace), LEAP_FIXTURES.map((f) => f.trace), '★윤달 픽스처가 표본에 그대로 없다');
   const r5 = regulation5(rows, index);
   assert.deepEqual(r5.map((r) => r.band).sort(), ['agree', 'currentReason', 'favor', 'strength', '관계 방향'].sort());
   assert.deepEqual(r5.filter((r) => r.got.nonNull !== r.declared).map((r) => `${r.band} ${r.got.nonNull} vs ${r.declared}`), [],
