@@ -266,7 +266,7 @@ test('T3 ★피커로 고른 날 → 같은 ISO 문자열 저장', { skip: SKIP 
   assert.equal(r.picked.note, KO.settings.selfBirthSaved);
 });
 
-test('T4 ★미래·오늘·없는 날·만 10세 미만·덜 적음 → birth.invalid · 빈 값만 today.needBirth · 저장값 불변', { skip: SKIP }, async () => {
+test('T4 ★미래·오늘·없는 날·만 10세 미만·덜 적음 → birth.fillAll(0364 O2) · 빈 값만 today.needBirth · 저장값 불변', { skip: SKIP }, async () => {
   const r = await walk();
   assert.equal(r.rejects.length, REJECTS.length);
   for (const [i, x] of r.rejects.entries()) {

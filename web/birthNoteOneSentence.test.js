@@ -248,6 +248,41 @@ test('S2b 노트가 서는 자리 수(잠긴 단추 제외)를 절대수로 — 
   assert.ok(up.length >= 10, `노트 1 자리 ${up.length}/12: ${up.join(',')}`);
 });
 
+/* 0364 O2T — 노트 글 잠금(qa-O2 D1: 9 자리 중 8 이 되돌려도 초록이었다). 덜 적음 · 빈칸 갈래의 보이는 글 = birth.fillAll.
+   예외 3 자리는 노트가 다른 키 — 0364 O2 범위 밖 · 감독 처분 대기: 오늘 = today.needBirth · 궁합 폴백 = couple.needBoth · People 수동추가 = people.addNeedInput.
+   호스트 = 단추 잠겨 노트 없음(글 없음). 설정의 빈칸은 today.needBirth(덜 적음만 fillAll).
+   소프트잠금(app 4235 fillAll 갈래)은 이 표에 없다 — 단추가 disabled 라 클릭으로 닿지 않는다(qa 확인) · 단언 0.
+   온보딩(app 7659)은 이 12 밖 → birthPickerFix0360 D5 가 본다. */
+const FILL = KO.birth.fillAll;
+const NOTE_TEXT = {
+  join: { less: [FILL], empty: [FILL] },
+  host: { less: [], empty: [] },
+  dating: { less: [FILL], empty: [FILL] },
+  settings: { less: [FILL], empty: [KO.today.needBirth] },
+  friendSelf: { less: [FILL], empty: [FILL] },
+  friendPair: { less: [FILL], empty: [FILL] },
+  today: { less: [KO.today.needBirth], empty: [KO.today.needBirth] },
+  couple: { less: [KO.couple.needBoth], empty: [KO.couple.needBoth] },
+  curiousGate: { less: [FILL], empty: [FILL] },
+  curiousAdhoc: { less: [FILL], empty: [FILL] },
+  peopleAdd: { less: [KO.people.addNeedInput], empty: [KO.people.addNeedInput] },
+  complete: { less: [FILL], empty: [FILL] },
+};
+
+test('S2c ★덜 적음 · 빈칸 노트 글 = 자리별 기대 키(fillAll 8 자리) — 되돌리면 빨강', { skip: SKIP, timeout: 300000 }, async () => {
+  const r = await walk();
+  assert.equal(Object.keys(NOTE_TEXT).length, SITE_COUNT);
+  const bad = [];
+  for (const [name, v] of Object.entries(r.sites)) {
+    const want = NOTE_TEXT[name];
+    for (const [k, key] of [['less 199502', 'less'], ['empty', 'empty']]) {
+      const c = v.cases[k];
+      if (!c || JSON.stringify(c.noteText) !== JSON.stringify(want[key])) bad.push(`${name} ${k} ${JSON.stringify(c && c.noteText)} != ${JSON.stringify(want[key])}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
 test('S3 노트가 선 뒤 칸 입력 → 노트 0', { skip: SKIP, timeout: 300000 }, async () => {
   const r = await walk();
   const bad = [];

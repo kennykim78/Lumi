@@ -23,6 +23,7 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
 let SKIP = false;
 try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌더 검사 불가'; }
+const KO = JSON.parse(await readFile(join(ROOT, 'i18n', 'ko.json'), 'utf8')); // 0364 O2T
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -377,6 +378,8 @@ test('D5 시작하기 — 보이는 오류 문장 1 (인라인 갈래는 노트 
   }
   assert.equal(o.cases.empty.notes.length, 1, '빈칸은 노트가 말한다');
   assert.equal(o.cases.incomplete.notes.length, 1, '덜 적음은 인라인이 없어 노트가 말한다');
+  // 0364 O2T — 노트 글 잠금(app 7659 onboarding): 덜 적음 = birth.fillAll (옛 birth.invalid 로 되돌리면 빨강)
+  assert.deepEqual(o.cases.incomplete.notes, [KO.birth.fillAll], '덜 적음 노트 글 = birth.fillAll');
   for (const k of ['solarNoDay', 'future', 'lunarInvalid', 'lunarRange']) {
     assert.equal(o.cases[k].notes.length, 0, `${k} 인라인 갈래인데 노트가 섰다`);
     assert.equal(o.cases[k].inline.length, 1, `${k} 인라인 ${o.cases[k].inline.length}`);
