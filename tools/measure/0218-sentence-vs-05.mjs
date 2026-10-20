@@ -30,7 +30,7 @@ const F11 = '11-reason-trace.md';
 export const VERDICT = Object.freeze({ SAME: '일치', HALF: '반만 맞다', OFF: '어긋난다' });
 
 /**
- * 감독 문장 다섯(`{r_judgment}`) ↔ 05장 정의.
+ * 감독 문장 여섯(`{r_judgment}`) ↔ 05장 정의.
  * `cite` = [파일, 그 파일에 **그대로 있는** 조각].
  */
 export const JUDGMENT = Object.freeze([
@@ -84,6 +84,17 @@ export const JUDGMENT = Object.freeze([
       + '`uncertain` 의 원인은 세기가 아니라 **입력의 미지**(생시를 몰라 월지가 안 정해진다)다. '
       + '뒷 절 「용신 자리는 비워 둡니다」는 11장 §1 과 **맞다**(`yongshin: null`). ⇒ 한 문장 안에서 갈린다.',
     measure: 'uncertain 원인 분포',
+  },
+  /* ★여섯째(2026-10-20 · `0364 §11-5` C3 · 글자 그대로). */
+  {
+    key: 'report.r_judgment.leap',
+    cite: [[F05, '윤달 모름 ∧ 두 후보(`calendar: partial`)'], [F05, '**늘 `uncertain`**'], [F11, "`band:'uncertain'` 이면 `yongshin:null`"]],
+    def: '윤달 모름 ∧ 두 후보 = 늘 `uncertain` · `score`·`parts`·`rooted` = `null` · `yongshin` = `null`',
+    verdict: VERDICT.SAME,
+    why: '「세기를 하나로 정하지 못했어요」 = 늘 `uncertain`(05장 §6 윤달 행) · 「용신 자리는 비워 둡니다」 = `yongshin:null`(11장). '
+      + '사유는 문장에 없다 — `{r_precision}` 한 곳이 말한다(03장 §4 · `0364 §10-2`). '
+      + '★`uncertain` 문장의 OFF(「달의 경계가 걸려」 = 이 갈래에선 거짓 사유)를 물려받지 않으려고 키를 따로 뒀다.',
+    measure: null,
   },
 ]);
 

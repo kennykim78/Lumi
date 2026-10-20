@@ -29,6 +29,8 @@ import {
 } from './0220-branch-audit.mjs';
 import { corpus } from './0218-report-golden.mjs';
 import { attractBranch } from './0253-attract-rule.mjs';
+/* ★`0364 §12-2` 3 — 윤달 몰라요 두 후보 픽스처(G1 과 같은 두 판 · ⛔공용 `0218 corpus` 는 손 0 · 이 자의 `audit()` rows 에만). */
+import { LEAP_FIXTURES } from './0220-report-golden.mjs';
 import { isMain } from '../_is-main.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
@@ -174,11 +176,27 @@ export function uncertainNull(rows) {
   return { nonNull: hit ? 1 : 0, withNull: hit ? 1 : 0, nullable: false, rows: hit };
 }
 
-export function bindings() {
+/**
+ * ★★`{daeun}` 부분 선언 — **장에서 읽는다**(2026-10-20 · `0364 §12-2` 1 · 손 사본 걷기).
+ *   `0220-branch-audit` 의 `daeun` 바인딩은 `currentReason` 을 **3** 으로 손에 박아 뒀고(그 자는 손 0 · 낡은 자),
+ *   장이 `{daeun}` 8 → 9 로 움직이자 「부분 합 8 vs 칸 9」로 던졌다. ⇒ `currentReason` 은 **§2-a 규약 5 파싱값**을 쓴다.
+ *   ★그러면 `assertParts` 가 **장 안의 두 자리**(§2 `{daeun}` 행 칸 ↔ §2-a 규약 5)를 맞댄다 — 한쪽만 고치면 던진다.
+ * @param {string} md 09장 글자(뮤테이션 대조가 구부린 장을 넘긴다)
+ */
+export function daeunParts(md = readFileSync(CHAPTER, 'utf8')) {
+  return Object.freeze([
+    /* 09 §2 `{daeun}` 행 「`current.favor.band` 5」 — favor 밴드 다섯(규약 5 의 `favor` 와 같은 축이지만 이 칸의 글자를 따른다). */
+    { name: '`current.favor.band`', declared: 5, how: 'arity', path: 'flow.daeun.current.favor.band' },
+    { name: '`currentReason`', declared: bandDeclarations(md).decl.get('currentReason'), how: 'arity', path: 'flow.daeun.currentReason' },
+  ]);
+}
+
+export function bindings(md = readFileSync(CHAPTER, 'utf8')) {
   const out = {};
   for (const [k, v] of Object.entries(B0220)) {
     if (BINDING_OVERRIDE[k]) out[k] = BINDING_OVERRIDE[k];
     else out[k] = PART_OVERRIDE[k] ? { ...v, parts: PART_OVERRIDE[k] } : v;
+    if (k === 'daeun') out[k] = { ...out[k], parts: daeunParts(md) };
     if (NULL_CELLS[k]) out[k] = { ...out[k], nullCells: NULL_CELLS[k] };
   }
   return out;
@@ -296,8 +314,36 @@ const verdictOf = (declared, got) => (got === declared ? '일치' : (declared > 
 /** 챕터 셀 원문을 근거로 싣는다 — ★내 말이 아니라 **장의 말**이다(사본이 썩지 않는다). */
 const cellQuote = (s, n = 96) => String(s).replace(/\s+/g, ' ').trim().slice(0, n);
 
-export function audit(n = 4000) {
-  const rows = corpus(n);
+/**
+ * ★규약 5 다섯 밴드 — 선언(§2-a 파싱) ↔ 실측(비null). 산출 표(§3)와 시험(A1)이 **이 한 함수**를 쓴다(두 길 0 · `0364 §12-2` 4).
+ * @returns {Array<{band:string, declared:number, got:{nonNull:number, withNull:number, sample?:string[]}, src:string}>}
+ */
+export function regulation5(rows, index = leafIndex(rows), md = readFileSync(CHAPTER, 'utf8')) {
+  const { decl } = bandDeclarations(md);
+  const a1 = arity(index, 'today.favor.band');
+  const a2 = arity(index, 'judgment.strength.band');
+  const a3 = arity(index, 'final.agree');
+  const a4 = arity(index, 'flow.daeun.currentReason');
+  const rb = relationBands(rows);
+  return [
+    { band: 'favor', got: a1, src: '`today.favor.band`' },
+    { band: 'strength', got: a2, src: `\`judgment.strength.band\` (${a2.sample.join(' · ')})` },
+    { band: 'agree', got: a3, src: `\`final.agree\` (${a3.sample.join(' · ')})` },
+    { band: '관계 방향', got: rb, src: `\`relation.directional.*.band\` + \`current.*.band\` (${rb.sample.join(' · ')})` },
+    { band: 'currentReason', got: a4, src: `\`flow.daeun.currentReason\` (${a4.sample.join(' · ')})` },
+  ].map((r) => ({ ...r, declared: decl.get(r.band) }));
+}
+
+/**
+ * @param {number} n 사람 수(공용 `0218 corpus`)
+ * @param {{leap?: boolean}} [o] `leap` — 윤달 몰라요 두 후보 픽스처(`LEAP_FIXTURES`)를 `kind:'leap2'` 로 덧붙인다(기본 켬 ·
+ *   `0364 §12-2` 3 · 끄는 것은 뮤테이션 대조용 — 끄면 `currentReason` `leap-unknown` 이 표본에서 사라진다).
+ */
+export function audit(n = 4000, { leap = true } = {}) {
+  const rows = [
+    ...corpus(n),
+    ...(leap ? LEAP_FIXTURES.map((f, i) => ({ kind: 'leap2', i, trace: f.trace })) : []),
+  ];
   const index = leafIndex(rows);
   /* ★선언은 **새 규칙**(`= **N**`)으로 다시 읽는다 — 옛 규칙은 꼬리말에 걸린다(위 `declaredOfV2`). */
   const decls = declarations().map((d) => ({ ...d, declaredOld: d.declared, declared: declaredOfV2(d.axis) }));
@@ -472,23 +518,17 @@ if (isMain(import.meta.url)) {
   L.push('');
   L.push('| 밴드 | 규약 5 선언(파싱) | 실측(비null) | 실측(널포함) | 근거 |');
   L.push('|---|---|---|---|---|');
-  const a1 = arity(ix, 'today.favor.band');
-  const a2 = arity(ix, 'judgment.strength.band');
-  const a3 = arity(ix, 'final.agree');
-  const a4 = arity(ix, 'flow.daeun.currentReason');
-  const row5 = (nm, d, got, src) => {
-    const ok = d === got.nonNull ? '' : ' ★**어긋남**';
-    L.push(`| ${nm} | **${d}** | ${got.nonNull}${ok} | ${got.withNull} | ${src} |`);
-  };
-  row5('`favor`', bandDecl.get('favor'), a1, '`today.favor.band`');
-  row5('`strength`', bandDecl.get('strength'), a2, `\`judgment.strength.band\` (${a2.sample.join(' · ')})`);
-  row5('`agree`', bandDecl.get('agree'), a3, `\`final.agree\` (${a3.sample.join(' · ')})`);
-  row5('관계 방향', bandDecl.get('관계 방향'), rb, `\`relation.directional.*.band\` + \`current.*.band\` (${rb.sample.join(' · ')})`);
-  row5('`currentReason`', bandDecl.get('currentReason'), a4, `\`flow.daeun.currentReason\` (${a4.sample.join(' · ')})`);
+  /* ★`0364 §12-2` 4 — 표와 시험(A1)이 **같은 함수**(`regulation5`)를 쓴다(두 길 0). */
+  const r5 = regulation5(rows, ix);
+  for (const r of r5) {
+    const ok = r.declared === r.got.nonNull ? '' : ' ★**어긋남**';
+    const nm = r.band === '관계 방향' ? r.band : `\`${r.band}\``;
+    L.push(`| ${nm} | **${r.declared}** | ${r.got.nonNull}${ok} | ${r.got.withNull} | ${r.src} |`);
+  }
   L.push('');
-  const bad5 = [['favor', a1], ['strength', a2], ['agree', a3], ['관계 방향', rb], ['currentReason', a4]]
-    .filter(([k, g]) => bandDecl.get(k) !== g.nonNull);
-  L.push(`★**규약 5 다섯 중 어긋나는 것 ${bad5.length}**${bad5.length ? ` — ${bad5.map(([k]) => k).join(' · ')}` : ' — 전부 일치(개정이 맞았다)'}.`);
+  const bad5 = r5.filter((r) => r.declared !== r.got.nonNull);
+  const a4 = r5.find((r) => r.band === 'currentReason').got;
+  L.push(`★**규약 5 다섯 중 어긋나는 것 ${bad5.length}**${bad5.length ? ` — ${bad5.map((r) => r.band).join(' · ')}` : ' — 전부 일치(개정이 맞았다)'}.`);
   L.push('');
   L.push('## 4. 부분 선언의 합 ↔ 칸 선언 — ★안 맞으면 자가 **던진다**');
   L.push('');

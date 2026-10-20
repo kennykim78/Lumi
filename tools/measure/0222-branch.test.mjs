@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { declarations, CHAPTER, comboFinal } from './0220-branch-audit.mjs';
 import {
-  declaredOfV2, declarationDrift, bandDeclarations, nullVerdicts, assertParts, bindings, audit, finalSplit,
+  declaredOfV2, declarationDrift, bandDeclarations, nullVerdicts, assertParts, bindings, audit, finalSplit, regulation5,
 } from './0222-branch-audit.mjs';
 import { structural, observed, BAND_SIGN, agreeOf } from './0222-final-split.mjs';
 import { corpus } from './0218-report-golden.mjs';
@@ -51,7 +51,7 @@ test('V3 — ★규약 5 를 §2-a 에서 **파싱**한다(손 사본 0) · 관�
   assert.equal(decl.get('favor'), 5);
   assert.equal(decl.get('strength'), 4);
   assert.equal(decl.get('agree'), 3);
-  assert.equal(decl.get('currentReason'), 3);
+  assert.equal(decl.get('currentReason'), 4);   // ★3 → 4(09 §2-a :67 규약 5 · `0364 §11-2` 2 · 넷째 leap-unknown)
   // 뮤테이션 — 줄이 바뀌면 던진다(공허하지 않다).
   assert.throws(() => bandDeclarations('규약 5 가 없는 문서'), /규약 5/);
 });
@@ -188,4 +188,28 @@ test('A1 — 개정 뒤 검산: 규약 5 어긋남 0 · 칸 선언은 **09장을
   /* ★47 → **42**(2026-09-22 · `0286` §1-ⓐ · 09장 §2 46행): 궁합 **①끌림이 0** 이 됐다(20 → 15).
      ⛔수를 손으로 고른 것이 아니라 **장이 적은 것**을 따라간다 — 장이 또 움직이면 여기가 또 운다. */
   assert.equal(si.got.parts.reduce((n, p) => n + p.declared, 0), 42, '부분 합이 42(장이 적은 것)이 아니다');
+  /* ★★**제목 「규약 5 어긋남 0」 을 본문이 든다**(2026-10-20 · `0364 §12-2` 4) — 앞 판은 산출 표(`bad5`)에만 있었고 단언 0 이었다.
+     ⇒ 표와 같은 함수(`regulation5`)로 다섯 밴드 실측(비null) == 규약 5 파싱값. 표본 = 공용 코퍼스 + 윤달 몰라요 두 후보 픽스처(`leap2`). */
+  const { rows, index } = audit(N);
+  assert.equal(rows.filter((r) => r.kind === 'leap2').length, 2, '★윤달 픽스처 두 판이 표본에 없다');
+  const r5 = regulation5(rows, index);
+  assert.deepEqual(r5.map((r) => r.band).sort(), ['agree', 'currentReason', 'favor', 'strength', '관계 방향'].sort());
+  assert.deepEqual(r5.filter((r) => r.got.nonNull !== r.declared).map((r) => `${r.band} ${r.got.nonNull} vs ${r.declared}`), [],
+    '★규약 5 다섯 중 실측이 선언과 갈렸다');
+});
+
+test('M1 — ★뮤테이션 둘(`0364 §12-2` 1 · 4): 규약 5 만 구부린 장 → `assertParts` 던짐 · 픽스처 뺌 → 규약 5 `currentReason` 3 vs 4', () => {
+  const md = readFileSync(CHAPTER, 'utf8');
+  /* ① 장 사본 — 규약 5 의 `currentReason` 만 **3** 으로(§2 `{daeun}` 행 칸 9 는 그대로). */
+  const bent = md.split('`currentReason` **4**(비null').join('`currentReason` **3**(비null');
+  assert.notEqual(bent, md, '★뮤테이션 ① 이 장을 못 바꿨다(무작동)');
+  assert.equal(bandDeclarations(bent).decl.get('currentReason'), 3);
+  assert.throws(() => assertParts(declarations(bent), bindings(bent)), /daeun: 부분 합 8 vs 칸 9/);
+  /* 원판 — 같은 길로 초록. */
+  assert.ok(assertParts(declarations(md), bindings(md)).some((p) => p.key === 'daeun' && p.sum === 9));
+  /* ② 픽스처 뺌 — 공용 코퍼스만이면 `leap-unknown` 이 표본에 없다 ⇒ 어긋난 밴드 **이름** = currentReason 하나. */
+  const off = audit(N, { leap: false });
+  assert.equal(off.rows.filter((r) => r.kind === 'leap2').length, 0);
+  const bad = regulation5(off.rows, off.index).filter((r) => r.got.nonNull !== r.declared).map((r) => `${r.band} ${r.got.nonNull} vs ${r.declared}`);
+  assert.deepEqual(bad, ['currentReason 3 vs 4'], '★픽스처를 빼도 안 운다(또는 다른 밴드가 운다)');
 });

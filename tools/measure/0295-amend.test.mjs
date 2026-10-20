@@ -16,7 +16,7 @@ import { buildPatched as build0242 } from './0242-pack-patch.mjs';
 import {
   buildAmended, amendRows, amendTables, applyAmend, AMEND_ORDERS, DIR,
   routeKeyAmend, pickQuote, diskHandoff, keyAmendTables, applyKeyAmend,
-  keyAmendRows, KEY_AMEND_NOT_PACK,
+  keyAmendRows, KEY_AMEND_NOT_PACK, keyAddRows, keyAddTables, applyKeyAdd, KEY_ADD_ORDERS,
 } from './0295-pack-amend.mjs';
 import { orderPath, stepKeys } from './0238-order-copy.mjs';
 import { material } from './0234-step-material.mjs';
@@ -406,4 +406,66 @@ test('A19 — ★★④ open 풀이에 행동 동사 0(어간 + 활용형 · + �
   assert.equal(typeof step[key], 'string', `★팩에 ${key} 가 없다`);
   assert.deepEqual(verbsOf(step[key]), [], `★${key} 「${step[key]}」 에 행동 동사`);
   assert.deepEqual(verbsOf(`${step[key]} 지금 골라 보세요.`), ['고르'], '★뮤테이션 한 칸이 안 운다');
+});
+
+/**
+ * A20 — ★★`0364 §11-4` 「더할 키 · 파일 · 글자」 표: 파서 · 넣기 규율 + **뮤테이션 셋**(표 머리 깨기 · 이미 있는 키 · 손 팩 파일).
+ * ★제 눈 — 「| `report.」 로 시작하고 둘째 칸이 `report.json` 인 줄(칸 셋) · 첫 백틱 토막 = 키 · 셋째 칸 굵게만 벗긴다(⛔파서 수입 0).
+ *   (같은 발주 §11-3 키 표 줄 「| `report.r_precision.3` |」 은 칸 셋째가 「새 글자」·둘째가 「지금」이라 이 눈에 안 걸린다.)
+ * ★원판 = 초록(두 줄을 읽고 · 빈 이름에 넣는다) · 뮤테이션 셋 = 각각 던진다(빨강).
+ * ⚠️안 보는 것: 글자가 **좋은가**(감독 자리) · 생성 사슬 안 자리(그건 `0253-seat` Z3 항등 · Z6 디스크).
+ */
+test('A20 — ★★`0364 §11-4` 더할 키 표: 제 눈 == 파서 · 원판 넣기 초록 · 뮤테이션 셋 각각 던진다', async () => {
+  const { HAND_SEATED } = await import('./0253-pack-seat.mjs');
+  const hand = HAND_SEATED.map((h) => h.file);
+  const md = readFileSync(orderPath('0364'), 'utf8');
+  const eye = md.split('\n').filter((l) => l.startsWith('| `report.')).map((l) => l.split('|').slice(1, -1).map((x) => x.trim()))
+    .filter((c) => c.length === 3 && c[1] === '`report.json`')
+    .map((c) => [c[0].split('`')[1], c[2].replace(/^\*\*/, '').replace(/\*\*$/, '')]);
+  assert.equal(eye.length, 2, `★제 눈 대조군 ${eye.length}(§11-4 더할 키 둘이어야 한다)`);
+  assert.deepEqual([...KEY_ADD_ORDERS], ['0364']);
+  const rows = keyAddRows();
+  assert.deepEqual(rows.map((r) => [r.key, r.text]), eye, '★파서가 읽은 줄이 제 눈과 다르다');
+  assert.ok(rows.every((r) => r.file === 'report.json' && r.order === '0364'));
+  /* 원판 — 디스크 팩에서 두 키를 뺀 것(= 생성 사슬이 넣기 전 모양)에 넣으면 선다 · 넣은 뒤 == 디스크. */
+  const disk = JSON.parse(readFileSync(join(DIR, 'report.json'), 'utf8'));
+  const before = Object.fromEntries(Object.entries(disk).filter(([k]) => !rows.some((r) => r.key === k)));
+  const gen = new Map([['report.json', { ...before }], ['step.json', {}]]);
+  assert.equal(applyKeyAdd(gen, rows, hand).length, 2);
+  for (const r of rows) assert.equal(gen.get('report.json')[r.key], disk[r.key], `★넣은 글자가 디스크와 다르다 — ${r.key}`);
+  /* 뮤테이션 ① — 표 머리 깨기: 「더할 키」 → 「더 키」 ⇒ 표를 못 찾는다(조용한 0 줄 아님). */
+  const broken = md.split('| 더할 키 | 파일 | 글자 |').join('| 더 키 | 파일 | 글자 |');
+  assert.notEqual(broken, md, '★뮤테이션 ① 이 표 머리를 못 바꿨다(무작동)');
+  assert.throws(() => keyAddRows(['0364'], () => broken), /더할 키 표.*못 찾았다/);
+  /* 뮤테이션 ①-b — 머리 첫 칸은 맞는데 나머지가 다르면(「글자」 → 「비고」) 조용히 건너뛰지 않고 던진다. */
+  const brokenTail = md.split('| 더할 키 | 파일 | 글자 |').join('| 더할 키 | 파일 | 비고 |');
+  assert.throws(() => keyAddTables(brokenTail), /표 머리가/);
+  /* 뮤테이션 ② — 이미 있는 키: 디스크 팩(두 키가 이미 있다)에 넣으면 던진다(대체는 키 표의 일). */
+  assert.throws(() => applyKeyAdd(new Map([['report.json', { ...disk }]]), rows, hand), /키가 이미 있다/);
+  /* 뮤테이션 ③ — 손 팩 파일: 파일 칸을 `board.json`(HAND_SEATED)으로 바꾸면 던진다 · 생성 밖 이름도 던진다. */
+  const toFile = (f) => md.split('\n').map((l) => (l.startsWith('| `report.') && l.includes('| `report.json` |') ? l.split('| `report.json` |').join(`| \`${f}\` |`) : l)).join('\n');
+  const handRows = keyAddRows(['0364'], () => toFile('board.json'));
+  assert.deepEqual(handRows.map((r) => r.file), ['board.json', 'board.json'], '★뮤테이션 ③ 이 파일 칸을 못 바꿨다(무작동)');
+  assert.throws(() => applyKeyAdd(new Map([['report.json', { ...before }], ['board.json', {}]]), handRows, hand), /손으로 앉힌 팩/);
+  assert.throws(() => applyKeyAdd(new Map([['report.json', { ...before }]]), keyAddRows(['0364'], () => toFile('nothing.json')), hand), /생성 파일이 아니다/);
+  /* 덧 — 한 발주 안 같은 키 둘 · 글자 빈 칸도 던진다. */
+  const dup = md.split('\n').flatMap((l) => (l.startsWith('| `report.r_calendar.3` | `report.json`') ? [l, l] : [l])).join('\n');
+  assert.throws(() => keyAddRows(['0364'], () => dup), /두 번 나온다/);
+});
+
+/**
+ * A21 — ★`0364 §11-3` 키 표(대체 한 줄): 파서 == 제 눈 · 디스크 `report.r_precision.3` == 표 「새 글자」 · 「지금」 ≠ 「새」.
+ * ⚠️안 보는 것: 글자가 좋은가(감독) · 화면 배선(web/v2ReportSections · v2ReportLeapUnknown 시험).
+ */
+test('A21 — ★`0364 §11-3` 키 표: 한 줄 · 디스크 바이트 == 표 「새 글자」', () => {
+  const md = readFileSync(orderPath('0364'), 'utf8');
+  const eye = md.split('\n').filter((l) => l.startsWith('| `report.')).map((l) => l.split('|').slice(1, -1).map((x) => x.trim()))
+    .filter((c) => c.length === 3 && c[1] !== '`report.json`')
+    .map((c) => [c[0].split('`')[1], c[1], c[2].replace(/^\*\*/, '').replace(/\*\*$/, '')]);
+  assert.equal(eye.length, 1, `★제 눈 대조군 ${eye.length}(§11-3 키 표 한 줄이어야 한다)`);
+  const parsed = keyAmendRows(['0364']);
+  assert.deepEqual(parsed.map((r) => [r.key, r.was, r.text]), eye, '★파서가 읽은 줄이 제 눈과 다르다');
+  const report = JSON.parse(readFileSync(join(DIR, 'report.json'), 'utf8'));
+  assert.equal(report[eye[0][0]], eye[0][2], '★디스크 팩이 0364 §11-3 과 다르다');
+  assert.notEqual(eye[0][1], eye[0][2]);
 });

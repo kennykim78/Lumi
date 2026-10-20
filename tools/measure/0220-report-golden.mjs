@@ -31,6 +31,10 @@ import {
   SLOTS as SLOTS_0218, NAME_FROM, corpus, PIN_FIXTURES, relationArity, rules,
 } from './0218-report-golden.mjs';
 import { isMain } from '../_is-main.mjs';
+import { judgeToday } from '../../engine/judge.js';
+import { lunarToSolar, lunarMonthInfo } from '../../engine/lunar.js';
+import { LUNAR_TABLE } from '../../locale/kr/lunarTable.js';
+import { judgeInputOf } from '../../web/lunarJudgeInput.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || `--${k}=${d}`).split('=').slice(1).join('=');
@@ -38,8 +42,67 @@ const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || `--$
 export const PACK = JSON.parse(readFileSync(join(ROOT, 'content', 'ko', '_v2', 'report.json'), 'utf8'));
 export { NAME_FROM, corpus, PIN_FIXTURES, relationArity, rules };
 
-/** 달라진 슬롯 둘 — 나머지 열은 `0218` 것을 **그대로** 쓴다(두 자를 만들지 않는다). */
+/**
+ * ★★**윤달 「몰라요」 ∧ 두 후보 픽스처**(2026-10-20 · `0364 §11-5` G1 넓힘 · 상위 조항 5 — 예외 목록 0 · **잣대를 넓힌다**).
+ *
+ * 위 `corpus` 의 「lunar」 줄은 양력 날짜에 음력 표지만 단 입력이라 **두 후보(`birthCandidates`)가 없다** ⇒
+ *   09장 §2-d 의 `{r_calendar}` 셋째 · `{r_judgment}` 여섯째(`0364 §10-2` · 윤달 몰라요) 갈래를 원리적으로 못 연다.
+ * ⇒ **낼 수 있는 표본을 만든다**(`0218` 「어린 사람」 표본과 같은 규율): 음력 표의 윤달 날 중 두 날로 갈리는 **첫** 날
+ *   (`0364 §10-4` ⑦ 표본 = 959 쌍) 에서 생시 없음 1 + 12 시 1. 입력은 **리포트 래퍼와 같은 입력**이다 —
+ *   `judgeInputOf`(음력 메타 → 판정 입력 · `web/lunarJudgeInput.js`)의 평달 후보 + 후보 둘 + `when`
+ *   (`web/screens/v2-report-sections.js` `reportJudgeOf` 가 `openReport` 입력에 음력 칸을 얹은 그 꼴).
+ * ⚠️안 보는 것: 959 쌍 전수(두 판만 · 전수 문장 표본은 `web/v2ReportLeapUnknown.test.js` RL1) · 연+월 · 연+시만 남는 갈래 차이.
+ */
+const LEAP_WHEN = '2026-10-15';
+function leapTwoCandidateFirst() {
+  const first = LUNAR_TABLE.firstYear;
+  const pad = (n) => String(n).padStart(2, '0');
+  for (let y = first; y < first + LUNAR_TABLE.years.length; y += 1) {
+    const info = lunarMonthInfo(LUNAR_TABLE, y);
+    if (info.status !== 'ok' || info.leapMonth === null) continue;
+    for (let d = 1; d <= 30; d += 1) {
+      const r = lunarToSolar(LUNAR_TABLE, { y, m: info.leapMonth, d, leap: null });
+      if (r.status === 'ok' && r.dates.length === 2) return { lunar: `${y}-${pad(info.leapMonth)}-${pad(d)}`, dates: r.dates };
+    }
+  }
+  throw new Error('0220-report-golden: 음력 표에서 두 후보 윤달 날을 하나도 못 찾았다');
+}
+export const LEAP_FIXTURES = Object.freeze([undefined, 12].map((hour) => {
+  const row = leapTwoCandidateFirst();
+  const cal = { cal: 'lunar', lunar: row.lunar, leap: null };
+  const input = { ...judgeInputOf({ birth: row.dates[0], hour, cal }, LUNAR_TABLE), when: LEAP_WHEN };
+  return Object.freeze({ name: `윤달 몰라요 두 후보 ${row.lunar} · 생시 ${hour === undefined ? '없음' : `${hour} 시`}`, trace: judgeToday(input) });
+}));
+
+/** ★정의대로(⛔`web/v2ReportKeys` 를 수입해 베끼지 않는다 · `0364 §11-5`): 윤달 몰라요 = `input.confidence.calendar === 'partial'`. */
+const leapPartial = (t) => Boolean(t.input && t.input.confidence && t.input.confidence.calendar === 'partial');
+
+/** 달라진 슬롯 — 나머지 열은 `0218` 것을 **그대로** 쓴다(두 자를 만들지 않는다). */
 export const SLOTS = Object.freeze(SLOTS_0218.map((s) => {
+  /* ★`0364 §10-2` — `{r_calendar}` partial 이면 셋째(`3`) · 아니면 `0218` 그대로(시주 있음 `1` · 없음 `2`). */
+  if (s.slot === 'r_calendar') {
+    return {
+      ...s,
+      note: `${s.note} · ★\`input.confidence.calendar === 'partial'\` 이면 \`3\`(윤달 몰라요 · \`0364 §10-2\`)`,
+      branches: (t, record) => (leapPartial(t) ? ['3'] : s.branches(t, record)),
+    };
+  }
+  /* ★`0364 §10-2` — `{r_judgment}` partial ∧ `yongshin == null` 이면 `leap` · 아니면 `0218` 그대로. */
+  if (s.slot === 'r_judgment') {
+    return {
+      ...s,
+      note: `${s.note} · ★partial ∧ \`yongshin == null\` 이면 \`leap\`(\`0364 §10-2\`)`,
+      branches: (t, record) => (leapPartial(t) && t.judgment.yongshin == null ? ['leap'] : s.branches(t, record)),
+    };
+  }
+  /* ★규약 7 — `natal.dayStem` 이 정수가 아니면(03장 §2 natal 통째 빔) 섹션째 없다 = 갈래 아님(`[]`). */
+  if (s.slot === 'r_natal') {
+    return {
+      ...s,
+      note: `${s.note} · ★\`natal.dayStem\` 이 정수가 아니면 섹션째 없다(규약 7 · \`0364 §10-2\`)`,
+      branches: (t, record) => (t.natal && Number.isInteger(t.natal.dayStem) ? s.branches(t, record) : []),
+    };
+  }
   if (s.slot === 'r_today') {
     return {
       ...s,
@@ -91,6 +154,12 @@ export function measure(n) {
   }
   for (const f of PIN_FIXTURES) {
     for (const x of pickedOf(rows[0].trace, f.record)) note(x.key, `픽스처: ${f.name}`);
+  }
+  /* ★`0364 §11-5` — 윤달 몰라요 두 후보 픽스처(위 `LEAP_FIXTURES`) · 구멍도 같이 센다(문장 없는 갈래를 숨기지 않는다). */
+  for (const f of LEAP_FIXTURES) {
+    const { picked, gaps: g } = pickReportKeys(f.trace);
+    for (const x of picked) note(x.key, `픽스처: ${f.name}`);
+    for (const x of g) gaps.set(x.key, (gaps.get(x.key) || 0) + 1);
   }
   const all = Object.keys(PACK);
   const unmet = all.filter((k) => !seen.has(k));

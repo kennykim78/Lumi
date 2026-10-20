@@ -59,7 +59,7 @@ test('P4 — 도달 항등 — 닿은 것 + 안 닿은 것 = 팩 갈래', () => 
  *   0 줄을 내므로 **다섯이 통째로 안 닿는다** — 그건 결함이 아니라 **이 자가 낡은 것**이다.
  *   ★새 잣대는 `0220-report-golden`(36/36)이고 `0220-copy.test G1` 이 든다.
  *   ⛔여기서 「닿았다」로 고쳐 적지 않는다 — **낡았다는 사실 자체**를 잠근다. */
-test('P5 — ★이 자는 `0220` 에 처분됐다: 옛 세 키는 사라졌고, 못 닿는 것은 **새 다섯**이다', () => {
+test('P5 — ★이 자는 `0220` 에 처분됐다: 옛 세 키는 사라졌고, 못 닿는 것은 **새 다섯**이다 · `0364` 둘', () => {
   const m = measure(N);
   for (const k of ['report.r_relation.1', 'report.r_relation.2', 'report.r_relation.3']) {
     assert.equal(k in PACK, false, `${k} 가 아직 팩에 있다 — 0220 교체가 안 돌았다`);
@@ -69,7 +69,11 @@ test('P5 — ★이 자는 `0220` 에 처분됐다: 옛 세 키는 사라졌고,
    *   `{r_today}` 여섯째 — 이 자는 `'판단없음'` 이라는 **자가 지은 이름**을 내서 새 키에 안 맞는다.
    *   ★후자가 이 회차의 산출을 그대로 보여 준다 — 지어낸 이름은 문장이 생기는 순간 어긋난다. */
   assert.ok(m.unmet.length > 0, '0218 슬롯으로도 전부 닿는다면 이 잠금이 공허하다');
+  /* ★`0364 §11` — 0218 자의 코퍼스는 양력뿐이라 새 둘도 못 닿는다 · 닿는 잣대는 `0220-copy G1`.
+     (2026-10-20 실측 덧: 코퍼스에 「lunar」 줄은 있으나 두 후보(`birthCandidates`)가 없고, 이 자의 `SLOTS` 에
+     `{r_calendar}` 셋째 · `{r_judgment}` `leap` 갈래가 없다 — 못 닿는 까닭은 그 둘이다.) */
   assert.deepEqual(m.unmet.sort(), [
+    'report.r_calendar.3', 'report.r_judgment.leap',
     'report.r_relation.caution', 'report.r_relation.good', 'report.r_relation.hard',
     'report.r_relation.neutral', 'report.r_relation.smooth', 'report.r_today.uncertain',
   ]);

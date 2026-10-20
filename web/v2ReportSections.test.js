@@ -43,14 +43,15 @@ const WHEN = '2026-01-02';
 const CHAPTER_KEYS = keysOf({ md: md09() }).filter((k) => k.startsWith('report.'));
 
 test('T1 ★★지도의 모든 키가 **장이 펴는 목록**에 있고, 팩에도 있다', () => {
-  assert.equal(CHAPTER_KEYS.length, 36, `★장이 펴는 리포트 키가 ${CHAPTER_KEYS.length} — 09장 §2-d 는 36 이다`);
+  /* 36 → 38: 09장 §2-d 갈래 합 38(0364 §10 · r_calendar +1 · r_judgment +1) — 장 인용. */
+  assert.equal(CHAPTER_KEYS.length, 38, `★장이 펴는 리포트 키가 ${CHAPTER_KEYS.length} — 09장 §2-d 는 38 이다`);
   const mine = [
     R_HEAD, R_INPUT, R_NATAL, R_TAROT, ...Object.values(R_CALENDAR), ...Object.values(R_JUDGMENT),
     ...R_FLOW, ...Object.values(R_TODAY), ...Object.values(R_FINAL), ...Object.values(R_RELATION),
     ...Object.values(R_PRECISION), ...Object.values(R_PIN),
   ];
-  assert.equal(mine.length, 36, `★지도가 든 키가 ${mine.length} — 서른여섯을 다 들어야 한다`);
-  assert.equal(new Set(mine).size, 36, '★같은 키를 두 자리에 적었다');
+  assert.equal(mine.length, 38, `★지도가 든 키가 ${mine.length} — 서른여덟을 다 들어야 한다`);
+  assert.equal(new Set(mine).size, 38, '★같은 키를 두 자리에 적었다');
   for (const k of mine) {
     assert.ok(CHAPTER_KEYS.includes(k), `★${k} 는 장이 펴는 키가 아니다`);
     assert.equal(typeof PACK[k], 'string', `★${k} 가 팩에 없다`);
@@ -62,7 +63,8 @@ test('T2 ★★용신 체계 넷이 **엔진 소스**와 같다 — 지도만 �
   const found = [...YONGSHIN_SRC.matchAll(/method:\s*'([a-z-]+)'/g)].map((m) => m[1]);
   assert.ok(found.length >= 4, `★엔진에서 뽑은 체계 이름이 ${found.length} — 뽑기가 비었다`);
   const engineMethods = [...new Set(found)].sort();
-  const mapMethods = Object.keys(R_JUDGMENT).filter((k) => k !== 'uncertain').sort();
+  /* method 넷 + 엔진 method 가 아닌 둘(uncertain · leap = 윤달 몰라요로 용신이 빈 자리 · 09장 §2-d 갈래 6 · 0364 §10). */
+  const mapMethods = Object.keys(R_JUDGMENT).filter((k) => k !== 'uncertain' && k !== 'leap').sort();
   assert.deepEqual(mapMethods, engineMethods,
     '★지도의 용신 체계와 `engine/yongshin.js` 가 갈렸다 — 한쪽만 고쳤다');
 });

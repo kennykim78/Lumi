@@ -551,7 +551,12 @@ export function branchesOf(row, ctx) {
       if (spec.length !== 2) die('`{daeun}` 문면을 못 읽었다');
       const pick = { 'current.favor.band': V.daeunFavor, currentReason: V.daeunReason };
       for (const s of spec) {
-        const vals = pick[s.path] || die(`\`${s.path}\` 값을 못 얻었다`);
+        let vals = pick[s.path] || die(`\`${s.path}\` 값을 못 얻었다`);
+        /* ★명시 예외 1(목록에 적고 센다 · 0364 §10): 여섯째 이유 `leap-unknown`(09장 `{daeun}` 갈래 9 · 0360 §11-4)은
+         *   **음력 입력에서만** 난다 — 이 코퍼스는 양력 표본이라 트레이스에 안 서고, 엔진 `CURRENT_REASONS`(luck.js)도 셋이다(엔진 0).
+         *   장이 `currentReason` 을 어휘보다 **정확히 하나 더** 선언했을 때만 그 하나를 더한다(옛 장 판본 = 더하지 않는다 ·
+         *   하나 이상 어긋나면 아래 die 가 그대로 문다). */
+        if (s.path === 'currentReason' && s.n === vals.length + 1 && !vals.includes('leap-unknown')) vals = [...vals, 'leap-unknown'];
         if (vals.length !== s.n) die(`\`${s.path}\` 가 ${s.n} 이 아니다 — ${vals.length}`);
         for (const v of vals) {
           out.push({ slot: one, name: `${s.path} = ${v}`, opens: [T(`flow.daeun.${s.path}`, v)] });

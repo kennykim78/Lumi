@@ -25,7 +25,7 @@ import { ch09 } from './0228-chapter-nums.mjs';
 import { keysOf } from './0214-copy-budget.mjs';
 import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
 /* ★키 표가 가져간 자리 — ⛔목록을 여기 손으로 적지 않는다(발주 파싱에서 받는다 · `0303 §3`). */
-import { keyAmendedKeys } from './0295-pack-amend.mjs';
+import { keyAmendedKeys, keyAddedKeys } from './0295-pack-amend.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const CH05 = join(ROOT, '.Lumi_doc', 'spec-v2', '05-judgment-hierarchy.md');
@@ -92,7 +92,12 @@ test('C2 — 움직인 자리는 **정확히 여덟**이다(덮기 2 · 신설 1
   const after = disk('report.json');
   const bk = new Set(Object.keys(before));
   const ak = new Set(Object.keys(after));
-  const added = [...ak].filter((k) => !bk.has(k)).sort();
+  /* ★★**뒤 발주가 더한 키는 이 회차 몫이 아니다**(2026-10-20 · `0364 §11-4` 「더할 키」 표) — 소유권 이동(키 표와 같은 꼴).
+     ⛔목록을 손으로 적지 않는다(발주 파싱 `keyAddedKeys`) · 빼되 **이름으로 따로 든다**(0 이면 이 면제가 공허하다). */
+  const LATER_ADDED = keyAddedKeys();
+  const laterAdded = [...ak].filter((k) => !bk.has(k) && LATER_ADDED.has(k)).sort();
+  assert.deepEqual(laterAdded, [...LATER_ADDED].sort(), '★「더할 키」 표의 키가 디스크에 다 없다');
+  const added = [...ak].filter((k) => !bk.has(k) && !LATER_ADDED.has(k)).sort();
   const removed = [...bk].filter((k) => !ak.has(k)).sort();
   const changed = [...ak].filter((k) => bk.has(k) && before[k] !== after[k]).sort();
   assert.deepEqual(removed, ['report.r_relation.1', 'report.r_relation.2', 'report.r_relation.3']);
@@ -114,7 +119,8 @@ test('C2 — 움직인 자리는 **정확히 여덟**이다(덮기 2 · 신설 1
    *   ⚠️앞의 `33` 은 **이 회차 전의 상태**라 장이 아니라 **그때의 관측**이다(2026-09-10 · `0221 §3`).
    *   ⇒ 뒤는 장에, 앞은 **차이**로 든다(둘 다 절대수로 박지 않는다). */
   assert.equal(Object.keys(after).length, ch09().reportBranches, '★리포트 키 수가 09장 §2-d 갈래 합과 다르다');
-  assert.equal(Object.keys(after).length - Object.keys(before).length, 3,
+  /* ★뒤 발주(`0364 §11-4`)가 더한 키는 빼고 센다 — 이 줄은 **이 회차의 사실**(셋)이다. */
+  assert.equal(Object.keys(after).length - laterAdded.length - Object.keys(before).length, 3,
     '★이 회차가 더한 리포트 키가 셋이 아니다(`0221 §3` 실측 · 2026-09-10)');
 });
 
@@ -228,7 +234,9 @@ test('L2 — ★잠금 ②: `{r_today}` 여섯째가 **다섯 밴드 문장 중 
   assert.equal(six.startsWith(head), false, '여섯째가 다섯의 머리를 그대로 썼다');
 });
 
-test('G1 — ★리포트 면 **36/36 닿음** · 구멍 0 · ⓐ 0', () => {
+test('G1 — ★리포트 면 **38/38 닿음** · 구멍 0 · ⓐ 0', () => {
+  /* ★36 → 38(2026-10-20 · `0364 §11-5`) — 새 둘(`r_calendar.3` · `r_judgment.leap`)은 예외 목록이 아니라
+     **잣대를 넓혀** 닿는다(`0220-report-golden` `LEAP_FIXTURES` + 정의대로의 `SLOTS` 덮기 셋 · 상위 조항 5). */
   const m = measure(N);
   /* ★분모 36 은 **팩에서** 잠근다(위 `C2`·`C3` 와 같은 자리) — 훑은 결과(`m.all`)를 절대수로
    *   잠그면 `count-locks` 의 「소음위험」에 걸린다. 여기서 들 것은 **도달의 항등**이다. */

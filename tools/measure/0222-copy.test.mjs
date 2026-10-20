@@ -17,7 +17,7 @@ import { dirname, join, normalize } from 'node:path';
 import { markdownFixes, markupIn, MARKUP_RE, bindKey, ORDER } from './0222-order-copy.mjs';
 import { buildSkeleton, DIR } from './0222-pack-skeleton.mjs';
 /* ★키 표가 가져간 자리 · 생성물↔디스크 대조 — ⛔목록을 여기 손으로 적지 않는다(`0303 §3`). */
-import { keyAmendedKeys, diskHandoff } from './0295-pack-amend.mjs';
+import { keyAmendedKeys, diskHandoff, keyAddedKeys } from './0295-pack-amend.mjs';
 import { namesFromTrace } from './0220-pack-skeleton.mjs';
 import { declarations } from './0220-branch-audit.mjs';
 import { declaredOfV2 } from './0222-branch-audit.mjs';
@@ -145,4 +145,7 @@ test('G2 — 생성기는 **결정론** · 디스크는 ★**이제 `0226` 소�
   assert.ok(h.held.length > 0, '★이 자가 아직 든 자리가 0 — 이 줄이 통째로 넘어갔다');
   assert.ok(h.handed.length > 0, '★키 표에 넘긴 자리가 0 — 그 통이 공허하다');
   for (const x of h.handed) assert.notEqual(x.now, x.was, `★넘긴 자리인데 옛 글자 그대로다 — ${x.key}`);
+  /* ★★**더한 키도 넘긴 것이다**(2026-10-20 · `0364 §11-4` 「더할 키」 표) — 이 자 산출엔 없고 디스크에만 있다.
+     ⛔빼고 끝내지 않는다 — 이름이 표와 같아야 한다(표 밖 키가 디스크에만 있으면 `diskHandoff` 가 여전히 던진다). */
+  assert.deepEqual(h.added.map((a) => a.key).sort(), [...keyAddedKeys()].sort(), '★디스크에만 있는 키가 「더할 키」 표와 다르다');
 });

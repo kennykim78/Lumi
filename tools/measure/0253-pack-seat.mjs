@@ -28,7 +28,7 @@ import { duplicatePairs, plain, DIR } from './0242-pack-patch.mjs';
    **뒤 발주가 대체**한다. ⛔`0242` 를 직접 부르지 않는다 — 부르면 정정이 **건너뛰어진다**. */
 import {
   buildAmended as build0295, amendLines, bare, keyAmendRows, applyKeyAmend, KEY_AMEND_ORDERS,
-  routeKeyAmend, pickQuote,
+  routeKeyAmend, pickQuote, keyAddRows, applyKeyAdd, KEY_ADD_ORDERS,
 } from './0295-pack-amend.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
 import { orderPath, stepKeys as oldStepKeys } from './0238-order-copy.mjs';
@@ -56,7 +56,7 @@ const SLOT = '{attract}';
 const AMEND_HEAD = Object.freeze(['0295 §1', '0297 §1']);
 const AMEND_SECTIONS = Object.freeze({
   '0301': ['§3'], '0303': ['§3'], '0309': ['§2-3'], '0313': ['§4'], '0315': ['§4', '§12-1'],
-  '0317': ['§4'], '0319': ['§4'], '0342': ['§4'], '0360': ['§11-8'],
+  '0317': ['§4'], '0319': ['§4'], '0342': ['§4'], '0360': ['§11-8'], '0364': ['§11-3'],
 });
 export const amendOrderList = (orders = KEY_AMEND_ORDERS) => [
   ...AMEND_HEAD,
@@ -116,7 +116,8 @@ export function attractRows(md = readFileSync(orderPath('0253'), 'utf8')) {
  *   (`{interp}` 오늘 ② null · `{final}` open × null) 그 자리에 **앉힐 글자의 출처**가 발주의 「칸 · 새 글자」 표다.
  *   ⛔글자를 여기 적지 않는다 — 발주 파일에서 파싱한다.
  */
-export const NEW_SEAT_ORDERS = Object.freeze(['0317']);
+/* ★`0364 §11-4`(2026-10-20) — `{daeun}` 행 끝에 `currentReason = leap-unknown` 한 칸(앉은 키 `step.daeun.9` · 기존 번호 이동 0). */
+export const NEW_SEAT_ORDERS = Object.freeze(['0317', '0364']);
 
 /** 칸 이름 — 서식(굵게 · 백틱 · 별)을 떼고 공백을 하나로. ⛔정규식에 백틱을 타이핑하지 않는다(strip-strings). */
 const seatName = (s) => String(s).split(String.fromCharCode(96)).join('').replace(/[*★⛔⚠️]/g, '').replace(/\s+/g, ' ').trim();
@@ -396,6 +397,10 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
   for (const f of base.files.filter((f) => f.path.endsWith('.json') && f.path !== 'step.json')) {
     genObjs.set(f.path, JSON.parse(f.body));
   }
+  /* ★★**더할 키는 키 표 앞에 넣는다**(2026-10-20 · `0364 §11-4`) — 그래야 키 표가 더한 키도 덮을 수 있다
+     (주인 지도 `owners` 를 더한 뒤에 짓는다). ⛔손 팩 · 생성 밖 파일 · 이미 있는 키 = 던진다(`applyKeyAdd`). */
+  const keyAdded = applyKeyAdd(genObjs, keyAddRows(), HAND_SEATED.map((h) => h.file));
+  const addedFiles = new Set(keyAdded.map((a) => a.file));
   const owners = new Map([...genObjs].map(([p, o]) => [p, new Set(Object.keys(o))]));
   for (const h of HAND_SEATED) {
     owners.set(h.file, new Set(Object.keys(JSON.parse(readFileSync(join(DIR, h.file), 'utf8')))));
@@ -418,7 +423,7 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
     const body = `${JSON.stringify(sorted(obj), null, 2)}\n`;
     /* ★**안 건드린 파일은 바이트 동일이라야 한다** — 다시 써서 서식이 달라지면 그 자체가 결함이다
        (`step.json` 은 이 뼈대가 **새로 짓는** 파일이라 대조 대상이 아니다). */
-    if (f.path !== 'step.json' && !routed.has(f.path) && body !== f.body) die(`★안 건드린 파일이 움직였다 — ${f.path}`);
+    if (f.path !== 'step.json' && !routed.has(f.path) && !addedFiles.has(f.path) && body !== f.body) die(`★안 건드린 파일이 움직였다 — ${f.path}`);
     return { path: f.path, body, count: Object.keys(obj).length, filled: Object.values(obj).filter((v) => v !== '').length };
   });
   const keys = files.reduce((n, f) => n + f.count, 0);
@@ -441,7 +446,11 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
   const placeOf = (a) => `${a.file}|${a.key}`;
   const keyPlaces = new Set(keyAmended.map(placeOf)).size;
   const amendedOther = new Set(keyAmended.filter((a) => a.file !== 'step.json').map(placeOf)).size;
-  const same = carried + otherFiles.reduce((n, f) => n + f.count, 0) - amendedOther;
+  /* ★★더한 키(`0364 §11-4`)는 **옛 값이 없다** — 「바이트 동일」에 세면 거짓 수다 ⇒ 뺀다
+     (항등 `same + 앉은 것 + 키 표 + 더한 키 = 키` 가 따로 닫는다 · 더한 키를 키 표가 덮으면 한 번만 센다). */
+  const addedPlaces = new Set(keyAdded.map((a) => `${a.file}|${a.key}`));
+  const addedAmended = new Set(keyAmended.map(placeOf).filter((p) => addedPlaces.has(p))).size;
+  const same = carried + otherFiles.reduce((n, f) => n + f.count, 0) - amendedOther - (addedPlaces.size - addedAmended);
   /* ★★**앉은 자리도 키 표가 덮는다**(2026-09-26 · `0303 §3`) — `{attract}` 첫 갈래가 그랬다.
      그 한 자리는 `seated` 와 `keyAmended` **양쪽에** 있다 ⇒ 항등에서 **한 번만** 세야 한다
      (⛔안 빼면 합이 키보다 **1** 크고, 그 1 이 어디서 왔는지 다음 사람이 못 찾는다). */
@@ -451,6 +460,9 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
   /* ★앉은 갈래를 출처별로 가른다 — `{attract}`(발주 `0253`) · 행 끝 새 칸(발주 `0317 §4-1`). */
   const seatedAttract = seated.filter((s) => s.slot === SLOT);
   const seatedNew = seated.filter((s) => s.slot !== SLOT);
+  /* ⛔중첩 템플릿 금지(아래 README 주석) — 발주 번호 열거는 밖에서 만든다 · 백틱은 글자 코드로. */
+  const TICK = String.fromCharCode(96);
+  const tickList = (xs) => xs.map((o) => TICK + o + TICK).join(' · ');
 
   files.push({
     path: 'README.md',
@@ -463,8 +475,10 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
       + `- ★★**발주 \`0253\` 이 \`{attract}\` 를 ${removed.length} → ${seatedAttract.length} 으로 바꿨습니다**(용신 有無 × 희신 有無) — `
       + `걷은 키 **${removed.length}** · 앉은 키 **${seatedAttract.length}** · ⛔그 밖의 **${same}** 자리는 **값이 바이트 동일**하고 `
       + `그중 **${renamed.length}** 은 같은 행 뒤 자리라 **이름이 한 칸 당겨졌습니다**.\n`
-      + `- ★★**발주 \`0317\` 이 새 칸 ${seatedNew.length} 을 행 끝에 앉혔습니다**(uncertain 날 · favor null · 기존 키 번호 이동 0):\n`
-      + seatedNew.map((s) => `  - \`${s.key}\` \`${s.slot}\` ${s.name} — ★「${s.text}」\n`).join('')
+      + `- ★★**발주 ${tickList(NEW_SEAT_ORDERS)} 이 새 칸 ${seatedNew.length} 을 행 끝에 앉혔습니다**(기존 키 번호 이동 0):\n`
+      + seatedNew.map((s) => `  - \`${s.order}\` \`${s.key}\` \`${s.slot}\` ${s.name} — ★「${s.text}」\n`).join('')
+      + `- ★★**발주 ${tickList(KEY_ADD_ORDERS)} 의 「더할 키」 표가 더한 키 ${keyAdded.length}**(빈 이름에만 · 대체는 키 표의 일):\n`
+      + keyAdded.map((a) => `  - \`${a.order}\` \`${a.file}\` \`${a.key}\` — ★「${a.text}」\n`).join('')
       + `- 예산(써야 하는 것) = 키 − ⓐ58 = **${keys - 58}** · 걸음 예산 **${newKeys.length}**\n`
       + `- ★★**뒤 발주가 앞 발주를 대체한 자리 ${base.places + keyPlaces}** · `
       + `번호 표 사슬 **${base.amended.length}** 줄 + 키 표 **${keyAmended.length}** 줄`
@@ -490,6 +504,7 @@ export function buildSeated(stage = 'full', rows = attractRows(), plan = seatPla
   return {
     files, keys, filled, empty, stage, before, step, removed, seated, renamed, same, carried, aAfter,
     amended: base.amended, places: base.places, keyAmended, keyPlaces, handAmended, seatedAmended, keyDropped,
+    keyAdded, keyAddedFresh: addedPlaces.size - addedAmended,
     stepBudget: newKeys.length, oldKeys, newKeys, plan,
   };
 }

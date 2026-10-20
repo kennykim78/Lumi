@@ -127,7 +127,7 @@ v2 에서 문구가 **통째로** 바뀌므로 지금 잠그면 **다음 회차�
 | `judgment.yongshin.method` | eokbu · johu · jeonwang-strong · jeonwang-weak · **null** |
 | `calendar.precision.month` / `.day` | full · partial |
 | `input.confidence.birthTime` / `.gender` | confirmed · unknown |
-| `flow.daeun.current` | present · gender-unknown · hour-unknown · **before-first** |
+| `flow.daeun.current` | present · gender-unknown · hour-unknown · **before-first** · leap-unknown |
 | `flow.daeun.direction` | forward · backward · **both** |
 | `today.context.daeun` 부호 | +1 · 0 · −1 · null |
 | 시주 유무 | 있음 · 없음 |

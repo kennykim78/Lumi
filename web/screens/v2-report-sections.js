@@ -19,6 +19,7 @@ import { judgeToday } from '../../engine/judge.js';
 import { reportSections, fillOrMark, R_INPUT, R_FLOW } from '../v2ReportKeys.js';
 import { pillarName, dayStemName, PACK as GANJI_PACK } from '../v2Ganji.js';
 import { openReport } from '../v2ReportPin.js';
+import { birthLabelOf } from '../lunarCalendar.js';
 import { SCORE_BY_BAND, cardNameKey, DAEUN_REASON } from '../v2StepKeys.js';
 import { SKELETON_ATTR, line, mark, ensureV2Styles } from './v2-skeleton-bits.js';
 
@@ -50,9 +51,10 @@ export function reportTexts(pack, trace, ganjiPack = null, elementLabel = undefi
   /* ★채울 수 있는 것만 채운다 — **사실을 옮기는 것**이지 고르는 것이 아니다(제4조).
      ★★간지 이름이 **04장에 박혔다**(2026-09-22 · `0286` §1-ⓑ) ⇒ `{pillar}`·`{dayStem}` 도 채운다
      (`web/v2Ganji.js` · 팩 `ganji` · 오행 글자는 i18n 에 이미 있다). ⛔글자를 지어내지 않았다. */
-  const values = { birthDate: trace.input.birthDate, when: trace.when || trace.input.when };
-  /* ⚠️오행 글자는 **주입**이다(기본값 = i18n) — `t()` 는 브라우저 밖에서 키를 그대로 준다(`v2Ganji` 머리). */
-  if (ganjiPack) {
+  const values = { birthDate: birthShown(trace), when: trace.when || trace.input.when };
+  /* ⚠️오행 글자는 **주입**이다(기본값 = i18n) — `t()` 는 브라우저 밖에서 키를 그대로 준다(`v2Ganji` 머리).
+     ★원국이 비면(윤달 몰라요 · 03장 §2) 일간이 없다 — natal 섹션이 설 때만 계산한다(0364 §10). */
+  if (ganjiPack && Number.isInteger(trace.natal && trace.natal.dayStem)) {
     values.dayStem = elementLabel
       ? dayStemName(ganjiPack, trace.natal.dayStem, elementLabel)
       : dayStemName(ganjiPack, trace.natal.dayStem);
@@ -106,11 +108,25 @@ export function reportTexts(pack, trace, ganjiPack = null, elementLabel = undefi
  * ⚠️시진 번호는 엔진 규약 `((h+1)>>1)%12` 로 낸다 — 라벨 차례가 그 차례다(`web/app.js HOUR_BRANCH_VALUES`).
  */
 export function receivedText(trace) {
-  const got = [`${t('birth.label')} ${trace.input.birthDate}`];
+  const got = [`${t('birth.label')} ${birthShown(trace)}`];
   const name = hourName(trace.input.birthTime);
   /* ⛔이름을 못 찾으면 **번호를 쓰지 않는다** — 그 자리는 비워 두고 자가 세게 둔다(조용한 오답 금지). */
   if (name) got.push(`${t('onboarding.hourRow')} ${name}`);
   return got.join(' · ');
+}
+
+/**
+ * ★생일 글자 한 곳 — 윤달 「몰라요」 ∧ 두 후보(`confidence.calendar === 'partial'`)면 `input.birthDate` 가 null 이다(11장 §2-b).
+ * 그때는 「나」의 생일 글자와 같은 함수(`birthLabelOf` · Q-3)로 음력 글자를 낸다. 그 밖은 앞 판 그대로 `input.birthDate`.
+ */
+function birthShown(trace) {
+  const inp = trace.input;
+  const conf = inp.confidence || {};
+  if (conf.calendar === 'partial' && typeof inp.lunarDate === 'string' && Array.isArray(inp.birthCandidates)) {
+    const solar = inp.birthCandidates[0];
+    return birthLabelOf(solar, { cal: 'lunar', lunar: inp.lunarDate, leap: null, solar }, (iso) => iso, t);
+  }
+  return inp.birthDate;
 }
 
 /** 생시 → 12 시진 이름(사람이 고른 그 목록). 없거나 못 찾으면 `null`. */
@@ -118,6 +134,25 @@ function hourName(h) {
   if (typeof h !== 'number') return null;
   const names = t('saju.hourOptions');
   return Array.isArray(names) ? (names[((h + 1) >> 1) % 12] || null) : null;
+}
+
+/** 윤달 「몰라요」 ∧ 두 후보일 때 judge 로 넘기는 음력 칸(v2-today-steps.js 의 LUNAR_KEYS · v2-board-lenses.js 의 LEAP_UNKNOWN_KEYS 와 같은 이름). */
+const LUNAR_KEYS = Object.freeze(['calendar', 'leapMonth', 'lunarDate', 'birthCandidates']);
+
+/**
+ * ★리포트가 첫 핀을 만들 때 부르는 judge — openReport 가 넘기는 입력은 늘 {birth, hour, when} 이다(핀 키 · 저장 꼴 무변경).
+ * 사람이 윤달 「몰라요」 ∧ 두 후보(birthCandidates)면 음력 칸을 싣는다 — 엔진이 한 벌로 합친다(11장 §2-b · 판정 0364 §10).
+ * 그 밖(양력 · 윤달 확정 · 한 후보 확정)은 judge 입력이 앞 판과 바이트 동일.
+ * @param {{birth:string, hour?:number, birthCandidates?:string[]}} person
+ * @param {function} judge 기본 judgeToday
+ */
+export function reportJudgeOf(person, judge = judgeToday) {
+  if (!person || person.birthCandidates === undefined) return judge;
+  return (input, opts) => {
+    const wide = { ...input };
+    for (const k of LUNAR_KEYS) if (person[k] !== undefined) wide[k] = person[k];
+    return judge(wide, opts);
+  };
 }
 
 /**
@@ -147,7 +182,7 @@ export function renderV2ReportSections(person, when) {
        없으면 **한 번 계산해서 박는다**. ⛔이 화면은 판단을 안 만든다 — 얼린 답을 편다.
        ⚠️저장이 실패해도(용량·차단) **화면은 선다** — 그 사실을 속성으로 든다(⛔말없이 넘어가지 않는다). */
     const opened = openReport({ birth: person.birth, hour: person.hour }, when, {
-      judge: judgeToday, packs: { report: pack, ganji: ganjiPack }, savedAt: when,
+      judge: reportJudgeOf(person), packs: { report: pack, ganji: ganjiPack }, savedAt: when,
     });
     if (!opened.saved) root.setAttribute('data-pin-unsaved', opened.reason || '1');
     root.setAttribute('data-pin', opened.fresh ? 'fresh' : 'stored');
@@ -270,7 +305,7 @@ function inputParts(trace) {
   const inp = trace.input;
   const box = node('div', 'v2-report__inputs');
   const rows = [
-    ['birth', inp.birthDate || null],
+    ['birth', birthShown(trace) || null],
     ['hour', hourName(inp.birthTime)],
     ['place', inp.birthPlace || null],
     ['calendar', inp.calendar ? t(`v2steps.reportCalendarValue.${inp.calendar}`) : null],

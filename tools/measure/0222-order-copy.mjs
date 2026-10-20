@@ -18,6 +18,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
+/* ★④(`0364 §11-5`) — 키 표 사슬. ⚠️순환 import(`0295` → 이 파일 `markupIn`)다: 두 쪽 다 **함수 안에서만** 서로를 부른다(모듈 평가 때 0). */
+import { keyAmendRows } from './0295-pack-amend.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 export const ORDER = join(ROOT, '.Lumi_doc', 'supervisor',
@@ -57,6 +59,19 @@ export function bindKey(placeholder, pack, newText = null) {
   if (newText) {
     const byValue = mine.filter((k) => pack[k] === newText);
     if (byValue.length === 1) return byValue[0];
+  }
+
+  /* ④ ★★**잇는 단서를 뒤 키 표가 지웠으면 그 키 표의 「지금」 칸으로 잇는다**(2026-10-20 · `0364 §11-5`).
+   *   ③ 은 「이 고침이 단서를 지운」 경우다 — 그 뒤 **다른 발주의 키 표**(`0295-pack-amend` `KEY_AMEND_ORDERS`)가
+   *   같은 자리를 다시 갈면 팩 값이 새 값과도 달라져 ②·③ 둘 다 죽는다(`0364 §11-3` 이 `report.r_precision.3` 을 갈았다).
+   *   ⇒ 키 표 줄 가운데 **「지금」 칸이 이 고침의 새 값과 바이트로 같은** 줄이 그 자리다(③ 멱등의 같은 원리 — 사슬의 다음 고리).
+   *   ⛔정확히 하나여야 한다 — 둘 이상이면 던진다(어느 자리인지 모르는 채 고르지 않는다) · 0 이면 아래로(던진다). */
+  if (newText) {
+    const chained = keyAmendRows().filter((r) => r.was === newText && r.key.startsWith(`${prefix}.`));
+    if (chained.length > 1) {
+      throw new Error(`0222-order-copy: 키 표 「지금」 칸이 이 새 값과 같은 줄이 ${chained.length} 개다 — ${chained.map((r) => `${r.order} ${r.key}`).join(' · ')}`);
+    }
+    if (chained.length === 1 && chained[0].key in pack) return chained[0].key;
   }
 
   throw new Error(`0222-order-copy: 키를 못 이었다 — ${placeholder}`

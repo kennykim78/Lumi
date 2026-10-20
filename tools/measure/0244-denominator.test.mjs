@@ -104,7 +104,7 @@ test('C7 ★★2-d 「분모」도 단위가 둘이다 — 걷어낼 것 ↔ 갈
 test('C8 ★★3-a 리포트 이름이 **팩에서** 온다 — 그리고 그 축이 공허해진 것을 적었다', () => {
   const rn = reportNames();
   assert.equal(rn.from, '팩');
-  assert.equal(rn.keys.length, 36);
+  assert.equal(rn.keys.length, 38);   // ★36 → 38(09 §2-d 갈래 합 · `0364 §11` · r_calendar +1 · r_judgment +1)
   const keys = keysOf().filter((k) => k.startsWith('report.'));
   assert.deepEqual(keys.sort(), [...rn.keys].sort());
   /* ★자리값 이름이 하나도 안 남았다 — 절반만 고치면 `0243` 의 91 이 안 줄어든다. */

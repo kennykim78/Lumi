@@ -26,15 +26,16 @@ export const R_INPUT = 'report.r_input.1';
 export const R_NATAL = 'report.r_natal.1';
 export const R_TAROT = 'report.r_tarot.1';
 
-/** 네 기둥 — **시주가 있나 없나** 둘(09장 §2-d 갈래 2). */
-export const R_CALENDAR = Object.freeze({ withHour: 'report.r_calendar.1', noHour: 'report.r_calendar.2' });
+/** 네 기둥 — 시주 있음·없음 + 윤달 몰라요(`confidence.calendar === 'partial'`) 셋(09장 §2-d 갈래 3 · 0364 §10). */
+export const R_CALENDAR = Object.freeze({ withHour: 'report.r_calendar.1', noHour: 'report.r_calendar.2', partial: 'report.r_calendar.3' });
 
-/** 용신 체계 — `judgment.yongshin.method` 넷 + 판단이 안 선 자리 하나(갈래 5). */
+/** 용신 체계 — `judgment.yongshin.method` 넷 + 판단이 안 선 자리 + 윤달 몰라요로 용신이 빈 자리(갈래 6 · 0364 §10). */
 export const R_JUDGMENT = Object.freeze({
   eokbu: 'report.r_judgment.eokbu',
   'jeonwang-strong': 'report.r_judgment.jeonwang-strong',
   'jeonwang-weak': 'report.r_judgment.jeonwang-weak',
   johu: 'report.r_judgment.johu',
+  leap: 'report.r_judgment.leap',
   uncertain: 'report.r_judgment.uncertain',
 });
 
@@ -64,8 +65,9 @@ export const R_RELATION = Object.freeze({
 
 /**
  * 미지 다섯 — 층마다 흩어진 것을 **한 번** 모은다. ⛔결과를 바꾸는 층만(03장 §4).
- * ⚠️★**이 뼈대가 고르는 것은 둘뿐**(`birthTime`·`gender`) — 그 둘은 `input.confidence` 에
- *   **값으로** 적혀 있다. 나머지 셋(윤달·절입일·첫 대운 전)은 **어느 필드가 그것인지** 장이
+ * ⚠️★**이 뼈대가 고르는 것은 셋**(`birthTime`·`gender`·윤달) — 앞 둘은 `input.confidence` 에
+ *   **값으로** 적혀 있고, 윤달은 이제 `confidence.calendar === 'partial'` 로 적혀 있다(0364 §10).
+ *   나머지 둘(절입일·첫 대운 전)은 **어느 필드가 그것인지** 장이
  *   값으로 안 적었다 ⇒ ⛔지어내지 않고 표지로 남긴다(`web/skeletonTemp.js` 의 `reportPrecision`).
  */
 export const R_PRECISION = Object.freeze({
@@ -92,9 +94,13 @@ export function reportSections(trace, pin = null) {
   const favor = trace.today.favor;
   const conf = trace.input.confidence || {};
 
+  /* ★윤달 몰라요 ∧ 두 후보(0364 §10 · 03장 §2): 일주가 두 날로 갈려 원국이 통째로 빈다.
+     사유는 precision 한 곳에서만 말한다(03장 §4) · 성별 줄 0(대운이 이미 윤달로 비어 성별이 바꾸는 층이 없다). */
+  const partial = conf.calendar === 'partial';
   const precision = [];
+  if (partial) precision.push(R_PRECISION.leapMonth);
   if (conf.birthTime === 'unknown') precision.push(R_PRECISION.birthTime);
-  if (conf.gender === 'unknown') precision.push(R_PRECISION.gender);
+  if (conf.gender === 'unknown' && !partial) precision.push(R_PRECISION.gender);
 
   /* ★★**대운 줄은 「지금 선 대운」이 있을 때만 선다**(2026-09-22 · `0284` §2-나).
      `flow.daeun.current` 가 `null` 이면(성별 미지 ⇒ 방향 둘 · `currentReason`) 그 줄이 말할 것이 없다 —
@@ -106,9 +112,13 @@ export function reportSections(trace, pin = null) {
   return [
     { id: 'head', key: R_HEAD },
     { id: 'input', key: R_INPUT },
-    { id: 'calendar', key: hasHour ? R_CALENDAR.withHour : R_CALENDAR.noHour },
-    { id: 'natal', key: R_NATAL },
-    { id: 'judgment', key: yong ? keyOfMethod(yong.method) : R_JUDGMENT.uncertain },
+    { id: 'calendar', key: partial ? R_CALENDAR.partial : (hasHour ? R_CALENDAR.withHour : R_CALENDAR.noHour) },
+    /* ★natal 이 비면(03장 §2 윤달 몰라요) 섹션째 없다 — 규약 7 갈래 아님(0364 §10). */
+    /* ⚠️why 는 비었을 때만 단다 — 서는 쪽 출력(reportTexts)은 앞 판과 바이트 동일해야 한다. */
+    Number.isInteger(trace.natal && trace.natal.dayStem)
+      ? { id: 'natal', key: R_NATAL }
+      : { id: 'natal', key: null, why: 'leap: natal empty (03 §2)' },
+    { id: 'judgment', key: yong ? keyOfMethod(yong.method) : (partial ? R_JUDGMENT.leap : R_JUDGMENT.uncertain) },
     { id: 'flow', key: null, keys: flowKeys },
     { id: 'today', key: favor ? keyOfBand(favor.band) : R_TODAY.uncertain },
     /* ⛔아래 셋은 **섹션째 없다** — 없는 것을 비슷한 것으로 채우지 않는다. */

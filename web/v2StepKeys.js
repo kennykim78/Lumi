@@ -177,8 +177,8 @@ export const ACTION_LABEL_KEY = Object.freeze({
 });
 
 /**
- * ★지금 대운이 없는 이유 — `flow.daeun.currentReason` 3(11장 §2) → `step.daeun.6~8`
- * (09장 `{daeun}` 갈래 8 = favor 5 + `currentReason` 3 · 판정 `0311` 3b-4 「이미 있는 글자」 · 리포트 면이 읽는다).
+ * ★지금 대운이 없는 이유 — `flow.daeun.currentReason` 4(11장 §2) → `step.daeun.6~9`
+ * (09장 `{daeun}` 갈래 9 = favor 5 + `currentReason` 4 · 9 = 윤달 몰라요(0360 §11-4 · 0364 §10) · 판정 `0311` 3b-4 「이미 있는 글자」 · 리포트 면이 읽는다).
  * ⚠️키 차례는 팩 문장 뜻으로 묶었다 — 6 = 성별(방향) · 7 = 태어난 때 · 8 = 첫 대운 전.
  * ⚠️걸음 팩 키라 **이 지도에** 둔다(`tools/measure/0240-notes` N1 — 지도 밖에서 걸음 키를 읽지 않는다).
  */
@@ -186,6 +186,7 @@ export const DAEUN_REASON = Object.freeze({
   'gender-unknown': 'step.daeun.6',
   'hour-unknown': 'step.daeun.7',
   'before-first': 'step.daeun.8',
+  'leap-unknown': 'step.daeun.9',
 });
 
 /**

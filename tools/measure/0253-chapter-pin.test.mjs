@@ -52,8 +52,14 @@ test('CP3 ★★옛 장과 지금 장은 **세 칸**이 갈린다 — 궁합 25�
     { slots: '{signal}{interp}', from: 94, to: 70 },
     { slots: '{final}', from: 13, to: 14 },
     { slots: '{attract}{tension}{flow_couple}{understand}{story}', from: 25, to: 24 },
+    /* ★`0364 §11` — `{daeun}` 8 → 9(`currentReason` 3 → 4 · leap-unknown 행 끝 한 칸 · 09장 §2 `{daeun}` 행 · :75 걸음 207). */
+    { slots: '{daeun}', from: 8, to: 9 },
   ]);
   assert.equal(keysOf({ md: CHAPTER09_BEFORE_0253 }).filter((k) => k.startsWith('step.')).length, PIN.stepKeys);
-  assert.equal(keysOf().filter((k) => k.startsWith('step.')).length, PIN.stepKeys - 11 + 2 - 15,
-    '★걸음 키가 230 − 1(0253) − 10(0286) + 2(0317) − 15(0332) = 206 이 아니다');
+  /* ★`0364 §12-3` ① 조건 — 옛 장 핀은 리포트 키를 **내지 않는다**(옛 선언 + 지금 팩 이름 = 두 시점 섞기 · `0214 keysOf` 빈 갈래).
+     빈 갈래가 조용히 다른 것을 삼키거나 지워지면(옛 장도 리포트 키를 내면) 여기가 운다. 지금 장은 리포트 키를 낸다(대조). */
+  assert.equal(keysOf({ md: CHAPTER09_BEFORE_0253 }).filter((k) => k.startsWith('report.')).length, 0, '★옛 장 핀이 리포트 키를 냈다');
+  assert.ok(keysOf().filter((k) => k.startsWith('report.')).length > 0, '★지금 장이 리포트 키를 안 낸다 — 위 0 이 공허하다');
+  assert.equal(keysOf().filter((k) => k.startsWith('step.')).length, PIN.stepKeys - 11 + 2 - 15 + 1,
+    '★걸음 키가 230 − 1(0253) − 10(0286) + 2(0317) − 15(0332) + 1(0364) = 207 이 아니다');
 });

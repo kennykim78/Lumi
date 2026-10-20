@@ -106,22 +106,16 @@ test('I5 unknowns throw — out of table, no such day, stored birth mismatch, un
   for (const [who] of bad) assert.throws(() => judgeInputOf(who, LUNAR_TABLE), TypeError, J(who));
 });
 
-test('I7 the new currentReason has no pack sentence yet — the report renderer THROWS on it (0360 s11-4 · no landing)', () => {
+test('I7 the new currentReason LANDED — DAEUN_REASON maps it to step.daeun.9 and the report renderer no longer throws (0364 s10 L5b · 09 branch 8 -> 9 · 12 golden)', () => {
   const row = DAYS.two[0];
   const t = judgeToday({ ...judgeInputOf({ birth: row.normal.dates[0], cal: { cal: 'lunar', lunar: row.lunar, leap: null } }, LUNAR_TABLE), when: WHEN });
   assert.equal(t.flow.daeun.currentReason, LEAP_REASON);
-  assert.equal(Object.prototype.hasOwnProperty.call(DAEUN_REASON, LEAP_REASON), false,
-    'leap-unknown landed in DAEUN_REASON — that landing belongs to the report-door wave (09 branch 8 -> 9 · 12 golden)');
-  /* 렌더러의 이유 함수는 내보내지 않는다 — 소스에서 그 함수 하나를 떼어 **그대로 실행**한다(던지기 전 줄만 돈다).
-     ⛔못 떼면 터진다(빈 문자열로 통과 0). */
-  const src = readFileSync(join(ROOT, 'web/screens/v2-report-sections.js'), 'utf8');
-  const head = 'function daeunReason(';
-  const at = src.indexOf(head);
-  assert.ok(at >= 0, 'daeunReason not found in the report renderer');
-  const end = src.indexOf('\n}\n', at);
-  assert.ok(end > at, 'daeunReason body end not found');
-  const fn = new Function('DAEUN_REASON', `${src.slice(at, end + 2)}\nreturn daeunReason;`)(DAEUN_REASON);
-  assert.throws(() => fn(LEAP_REASON, {}), /unknown daeun currentReason 'leap-unknown'/);
+  /* 앞 판은 「착지 없음 — 렌더러가 던진다」를 잠갔다(0360 §11-4 착지 보류). 0364 §10 이 착지를 정했다: step.daeun.9. */
+  assert.equal(DAEUN_REASON[LEAP_REASON], 'step.daeun.9');
+  /* 착지한 키가 디스크 팩에 글자로 있다(렌더러가 던지던 자리가 닫혔다 · DOM 은 web/v2ReportLeapUnknown.test.js RL5). */
+  const step = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
+  assert.equal(typeof step[DAEUN_REASON[LEAP_REASON]], 'string');
+  assert.ok(step[DAEUN_REASON[LEAP_REASON]].length > 0);
 });
 
 test('I6 planFor eats the helper output as is — no throw, deterministic (959)', () => {

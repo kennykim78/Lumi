@@ -66,7 +66,92 @@ export const AMEND_ORDERS = Object.freeze(['0295', '0297']);
    `step.signal-interp.54` 는 `0315 → 0317 → 0319` 세 번째 갈음이다(사슬로 남는다 · 뒤가 이긴다). */
 /* ★`0342 §4`(2026-10-09) — 표 하나 「키 · 지금 · 새 글자」(step 한 셀 · `.17`) — 기존 파서가 읽는다(파서 무변경). */
 /* ★`0360 §11-8`(2026-10-15) — 표 하나 「키 · 지금 · 새 글자」(step 한 셀 · `step.precisionNote-fillLater.3`) — 기존 파서가 읽는다(파서 무변경). */
-export const KEY_AMEND_ORDERS = Object.freeze(['0301', '0303', '0309', '0313', '0315', '0317', '0319', '0342', '0360']);
+/* ★`0364 §11-3`(2026-10-20) — 표 하나 「키 · 지금 · 새 글자」(report 한 셀 · `report.r_precision.3`) — 기존 파서가 읽는다(파서 무변경).
+   같은 판정 §11-4 의 「칸 · 새 글자」(걸음 새 칸 · `0253-pack-seat` `NEW_SEAT_ORDERS`) · 「더할 키 · 파일 · 글자」(리포트 새 키 · 아래 `KEY_ADD_ORDERS`)는
+   머리 첫 칸이 「키」가 아니라 이 층이 안 집는다(⛔이 층은 **대체만** — 팩에 없는 키는 `applyKeyAmend` 가 던진다). */
+export const KEY_AMEND_ORDERS = Object.freeze(['0301', '0303', '0309', '0313', '0315', '0317', '0319', '0342', '0360', '0364']);
+
+/**
+ * ★★**더할 키를 내는 발주 — 차례대로**(2026-10-20 · `0364 §11-4`).
+ *
+ * ⚠️★**바꾸는 출처와 더하는 출처는 다른 자리다**(`0364 §11-1` B): 키 표(`KEY_AMEND_ORDERS`)는 **대체만** 하고
+ *   (팩에 없는 키 → 던진다), 걸음 새 칸은 재료표가 앉히는 자리(`0253-pack-seat` `NEW_SEAT_ORDERS`)다.
+ *   리포트 새 키는 그 둘 어디에도 못 앉는다 ⇒ 발주의 **「더할 키 · 파일 · 글자」** 표가 출처다
+ *   (`0220-pack-skeleton.mjs:80` 「넣을 자리가 이미 있다」 넣기 규율을 발주 파일에서 읽는 꼴로).
+ * ⛔글자를 여기 적지 않는다 — 발주 파일에서 파싱한다.
+ */
+export const KEY_ADD_ORDERS = Object.freeze(['0364']);
+
+/**
+ * 발주의 **「더할 키 · 파일 · 글자」 표** — 머리 첫 칸이 「더할 키」(「키」가 아니어서 키 표 파서가 안 집는다).
+ * ⛔절 제목을 안 믿는다 — **표 머리**를 본다. 표를 못 찾으면 **부르는 쪽**(`keyAddRows`)이 던진다.
+ * ⚠️이것은 「문자열을 구조로 해석하는 코드」다(CLAUDE.md 규율) — 뮤테이션 대조는 `0295-amend.test.mjs` A20.
+ * @param {string} md 발주 본문
+ */
+export function keyAddTables(md) {
+  const out = [];
+  for (const t of tablesOf(md).tables) {
+    if (strip(t.header[0]) !== '더할 키') continue;
+    if (strip(t.header[1] || '') !== '파일' || strip(t.header[2] || '') !== '글자') {
+      die(`「더할 키」 표 머리가 「더할 키 · 파일 · 글자」 가 아니다 — ${t.header.map(strip).join(' · ')}`);
+    }
+    const rows = [];
+    for (const r of t.rows.slice(2)) {
+      const tick = /^\s*\*{0,2}`([^`]+)`/.exec(String(r.cells[0]));
+      const key = tick ? tick[1].trim() : strip(r.cells[0]);
+      const file = strip(r.cells[1]);
+      const text = plain(r.cells[2]);
+      if (!/^[a-z][A-Za-z0-9_.-]*$/.test(key)) die(`팩 키 꼴이 아니다 — 「${key}」(줄 ${r.line})`);
+      if (!/^[a-z0-9_-]+\.json$/.test(file)) die(`파일 칸이 팩 파일 꼴이 아니다 — 「${file}」 ${key}(줄 ${r.line})`);
+      if (!text) die(`글자가 비었다 — ${key}(줄 ${r.line})`);
+      rows.push({ key, file, text, line: r.line });
+    }
+    out.push({ at: t.at, rows });
+  }
+  return out;
+}
+
+/**
+ * 더할 키 전수 — 발주 차례대로. ⛔표를 못 찾으면 던진다 · ⛔한 발주 안 같은 키 둘이면 던진다.
+ * @param {string[]} orders 발주 번호
+ * @param {(seq: string) => string} read 발주 본문 읽기(뮤테이션 대조가 갈아 끼운다)
+ */
+export function keyAddRows(orders = KEY_ADD_ORDERS, read = (seq) => readFileSync(orderPath(seq), 'utf8')) {
+  const out = [];
+  for (const seq of orders) {
+    const tables = keyAddTables(read(seq));
+    if (!tables.length) die(`발주 ${seq} 에서 더할 키 표(\`더할 키 · 파일 · 글자\`)를 못 찾았다`);
+    const seen = new Set();
+    for (const r of tables.flatMap((t) => t.rows)) {
+      if (seen.has(r.key)) die(`발주 ${seq} 안에서 더할 키가 두 번 나온다 — ${r.key}`);
+      seen.add(r.key);
+      out.push({ ...r, order: seq });
+    }
+  }
+  return out;
+}
+
+/**
+ * ★더할 키를 **생성 파일**에 넣는다 — ⛔파일 칸이 생성 파일이 아니면 던진다(손으로 앉힌 팩 포함) ·
+ *   ⛔키가 이미 있으면 던진다(대체는 키 표의 일이다 · 조용한 덮기 0) · ⛔어느 팩 파일에든 이미 있으면 던진다(주인 둘 0).
+ * @param {Map<string, object>} genObjs 생성 파일 → 객체(제자리에서 바뀐다)
+ * @param {Array} rows `keyAddRows()`
+ * @param {string[]} handFiles 손으로 앉힌 팩 파일 이름(`HAND_SEATED`)
+ * @returns {Array} 더한 줄(`{order, key, file, text}`)
+ */
+export function applyKeyAdd(genObjs, rows, handFiles = []) {
+  const done = [];
+  for (const r of rows) {
+    if (handFiles.includes(r.file)) die(`★손으로 앉힌 팩에는 더하지 않는다 — ${r.file} ${r.key}(발주 ${r.order} · 그 파일은 생성물이 아니다)`);
+    const obj = genObjs.get(r.file);
+    if (!obj) die(`★파일 칸이 생성 파일이 아니다 — ${r.file} ${r.key}(발주 ${r.order})`);
+    const owner = [...genObjs].filter(([, o]) => r.key in o).map(([p]) => p);
+    if (owner.length) die(`★키가 이미 있다 — ${r.key}(${owner.join(', ')} · 발주 ${r.order} · 더할 키는 빈 이름에만 선다)`);
+    obj[r.key] = r.text;
+    done.push({ ...r });
+  }
+  return done;
+}
 
 /**
  * ★★**키 표 안의 팩 밖 줄**(2026-09-28 · `0313 §4`) — 그 표는 팩 키 9 에 **팩이 아닌 줄 둘**을 같이 적었다:
@@ -242,10 +327,14 @@ export const keyAmendedKeys = (orders = KEY_AMEND_ORDERS) => new Set(keyAmendRow
  * @param {Array} files 생성물 `{path, body}`
  * @param {object} opt `dir` 팩 자리 · `taken` 넘어간 키 집합 · `skip` 견주지 않을 경로(사유는 부르는 쪽 주석)
  */
-export function diskHandoff(files, { dir = DIR, taken = keyAmendedKeys(), skip = [] } = {}) {
+export function diskHandoff(files, { dir = DIR, taken = keyAmendedKeys(), skip = [], addedKeys = keyAddedKeys() } = {}) {
   const held = [];
   const handed = [];
   const diff = [];
+  /* ★★**더한 키**(2026-10-20 · `0364 §11-4`) — 앞 판 생성물에는 **없고** 디스크에만 있는 키 중 「더할 키」 표가 넣은 것.
+     키 표(대체)와 같은 소유권 이동이다 ⇒ 키 공간 대조에서 빼고 **이름으로 따로 센다**(⛔조용히 빼지 않는다 · 반환 `added`).
+     ⛔표에 없는 키가 디스크에만 있으면 여전히 「키 공간이 다르다」로 던진다. */
+  const added = [];
   let compared = 0;
   for (const f of files) {
     if (skip.includes(f.path) || !f.path.endsWith('.json')) continue;
@@ -253,7 +342,9 @@ export function diskHandoff(files, { dir = DIR, taken = keyAmendedKeys(), skip =
     const mine = JSON.parse(f.body);
     const onDisk = JSON.parse(readFileSync(join(dir, f.path), 'utf8'));
     const keysMine = Object.keys(mine).sort();
-    const keysDisk = Object.keys(onDisk).sort();
+    const addedHere = Object.keys(onDisk).filter((k) => !(k in mine) && addedKeys.has(k));
+    added.push(...addedHere.map((k) => ({ file: f.path, key: k, now: onDisk[k] })));
+    const keysDisk = Object.keys(onDisk).filter((k) => !addedHere.includes(k)).sort();
     /* ⛔가름자를 **타이핑한 이스케이프로 적지 않는다** — 실측으로 두 번 진짜 바이트가 박혔다. */
     const SEP = String.fromCharCode(1);
     if (keysMine.join(SEP) !== keysDisk.join(SEP)) die(`키 공간이 디스크와 다르다 — ${f.path}`);
@@ -263,8 +354,11 @@ export function diskHandoff(files, { dir = DIR, taken = keyAmendedKeys(), skip =
       else diff.push({ file: f.path, key: k, mine: v, disk: onDisk[k] });
     }
   }
-  return { held, handed, diff, compared };
+  return { held, handed, diff, compared, added };
 }
+
+/** ★「더할 키」 표가 넣은 키 집합 — 앞 회차 잠금이 소유권을 넘길 때 이 이름으로 받는다(⛔손 사본 0 · `keyAmendedKeys` 짝). */
+export const keyAddedKeys = (orders = KEY_ADD_ORDERS) => new Set(keyAddRows(orders).map((r) => r.key));
 
 /** 키 표 전수 — 차례가 곧 우선순위(뒤가 이긴다). */
 export function keyAmendRows(orders = KEY_AMEND_ORDERS) {

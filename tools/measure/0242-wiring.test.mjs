@@ -51,7 +51,7 @@ test('W3 ★★2-b 는 **장이 정한다** — N + M 이 팩 키로 닫힌다',
   /* ★「✅ 슬롯이 산다」고 적힌 화면이 **0 이 아니어야** 이 축이 선다. */
   assert.ok(ss.liveScreens.length >= 2, `★✅ 화면이 ${ss.liveScreens.length} — 이 축이 얇다`);
   /* ★리포트·타로는 §2-b 에 **행이 없다** — 0 으로 안 뭉개고 갈라 센 것을 든다. */
-  assert.equal(ss.report, 36);
+  assert.equal(ss.report, 38);   // ★36 → 38(09 §2-d 갈래 합 · `0364 §11`)
   assert.equal(ss.tarot, 150);
   assert.equal(ss.other, 0, `★분류 밖 키가 생겼다 — ${ss.other}`);
 });
@@ -69,7 +69,8 @@ test('W4 ★★2-c 다투는 자리 — **슬롯 단위**로만 셌고 그 사�
   assert.deepEqual(c.noStepRow, ['{cardName}', '{r_*}'],
     `★걸음 표에 행이 없는 슬롯이 바뀌었다 — ${c.noStepRow.join(' · ')}(읽고 등재해라)`);
   assert.equal(c.tarotKeys, 150, '타로 키가 150 이 아니다');
-  assert.equal(packKeys().filter((k) => k.startsWith('report.')).length, 36, '★`{r_*}` 가 다투는 리포트 통이 36 이 아니다');
+  /* ★36 → 38(09 §2-d 갈래 합 · `0364 §11`). */
+  assert.equal(packKeys().filter((k) => k.startsWith('report.')).length, 38, '★`{r_*}` 가 다투는 리포트 통이 38 이 아니다');
   /* ★**칸 단위는 못 센다** — 그 사실이 등재에 있어야 한다(안 적으면 0 으로 읽힌다). */
   const cell = UNMEASURED.find((u) => u.id.includes('칸 단위'));
   assert.ok(cell, '★「칸 단위로 못 센다」가 등재에 없다');
@@ -115,5 +116,6 @@ test('W6 ★★선언(406)과 팩(416)이 다르다 — **수가 아니라 이�
   assert.equal(declReport.size, 0, '★리포트 이름이 또 갈렸다 — 그러면 팩에서 안 읽고 있다');
   const rn = reportNames();
   assert.equal(rn.from, '팩', `★리포트 이름의 출처가 팩이 아니다 — ${rn.from}(그러면 위 0 이 다른 뜻이다)`);
-  assert.equal(rn.keys.length, 36, '리포트 수가 36 이 아니다');
+  /* ★36 → 38(09 §2-d 갈래 합 · `0364 §11`) · ⚠️:93 의 「ⓐ 36」은 타로 `core` ⓐ(08장 항등)라 리포트 수가 아니다 — 그대로 80. */
+  assert.equal(rn.keys.length, 38, '리포트 수가 38 이 아니다');
 });
