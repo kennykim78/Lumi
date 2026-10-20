@@ -493,3 +493,96 @@ qa-S 덧(§10-4 덧에 더함): `keyAddRows` 뮤테이션 셋 독립 재실행(�
 - 디자인: 없음 · RC 동기화 대상 0(패킷: 판 26 에 옛 문장 Grep 0) · OPEN-1 (131) 확정 등재는 패킷 그대로 받는다.
 - 지표: 트리거 A 1 · Kenny 0 · 추천 받음 1(A · 고쳐서 — :96 빼고 규약 5 · 7 더함) · 바꿔서 1(B · 키 표 하나 → 출처 표 셋) · 넓힘 1(C · G1 픽스처) · 감독 자기 결함 1(**§10-4 ⑥ 이 `{daeun}` 행 칸만 적고 같은 장 규약 5 · 7 의 `currentReason 3` 을 안 적었다** — §10-7 에 적은 결함과 같은 꼴 · 「같은 것을 말하는 다른 절」을 장 **안**에서도 또 놓쳤다) · 뒤집힘 0.
 - 못 본 것: 10 자 중 `0216-copy` · `0222-copy` 의 단언 전부는 안 읽음(던짐 글자만) · `0242-wiring :93` ⓐ 36 의 정체(위임 ③ 이 연다) · `0234-step-material` 명시 예외 diff 안 읽음 · `bindKey` ④ 가 순환 import 에 걸리는지 안 돌림 · 생성기가 `r_precision.3` 「지금」 칸을 정말 그 글자로 내는지(0303~0319 키 표가 그 키를 안 갈았다는 것은 Grep 안 함 — 던지면 `applyKeyAmend` 가 운다) · 화면 0.
+
+---
+
+## 12. 덧판정 — 트리거 A · L5b 재개 멈춤 1(`0222-branch`) + 덧 다섯 + qa-DD (2026-10-20)
+
+> 받은 것: 메인 패킷 · 원자료 `_workspace/0364/L5b/reopen-solo.txt`(자 10 각 끝 20 줄) · `_workspace/0364/qa/DD/verdict-919fa7e.txt`(CONDITIONAL · 메인 전사). 직접 읽음: `tools/measure/0220-branch-audit.mjs:180-300` · `0222-branch-audit.mjs:120-350` · `0222-branch.test.mjs` 전문 · `0218-report-golden.mjs:80-210` · `0220-report-golden.mjs:50-180` · `web/v2ReportKeys.js` partial 줄(:29 · :99-121) · `web/screens/v2-skeleton-bits.js:1-40` · `web/screens/v2-couple-steps.js:635-665` · 작업 트리 diff(0214-copy-budget · 0218-report · 0244-denominator · 0253-chapter-pin · 0253-seat). **내 실측**(읽기 전용): `node --test tools/measure/0222-branch.test.mjs` = 10 중 7 · ✖ V3(4 vs 3) · ✖ V5 · ✖ A1(둘 다 같은 던짐 「daeun: 부분 합 8 vs 칸 9」). `audit()` 를 부르는 곳 = `0222-branch.test` 와 CLI 뿐(Grep) · `0220-report-golden` → `0222-branch-audit` 수입 순환 0(import 줄 대조).
+
+### 12-1. 예상(먼저) ↔ 실제
+
+| # | 예상 | 실제 | 판 |
+|---|---|---|---|
+| A | `0222-branch` 빨강 = 손 사본 하나(부분 선언 3) → 4 로 고치면 끝 | 손 사본 맞음(`0220-branch-audit.mjs:234`) · ★그러나 **A1 제목 「규약 5 어긋남 0」 을 본문이 안 든다**(`bad5` 는 산출 표에만 · 단언 0) — 셋째 「코퍼스가 leap-unknown 을 못 연다」는 지금 아무 시험도 안 울리는 **보이지 않는 어긋남**이다(CLI 를 돌리면 「규약 5 어긋남 1」) | 반쯤 |
+| B | 덧 다섯 중 하나는 되돌린다(Z4 좁힘이 수상) | 다섯 다 받는다 — Z4 「숫자 0」 은 원래 `0253` 끌림 표의 규칙이고 같은 테스트의 「두 마디」 가 이미 끌림으로 좁혀져 있었다(같은 줄 규칙의 범위를 맞춘 것) · 새 칸 글자는 Z2 가 발주 표와 바이트로 문다 | 틀림(좁힘 = 뜻 회복) |
+| C | qa-DD LOW 는 DD 구현자에게 돌린다 | 고칠 자리가 **공용 손**(`wireNameRefill` · 보기 · 보드도 씀)이라 DD 파일 밖 · 시 다시 채우기가 이미 맞는 읽개(`readPartnerBirth`)를 갖고 있다 ⇒ 새 행 **DD2**(옮기는 일 · Sonnet) | 반쯤 |
+
+★내 모형이 틀린 곳: §11-5 에서 `0222-branch` 를 「고칠 것 0 · 초록이어야」 로 적었다 — **자를 열지 않고 예언했다.** 같은 꼴 세 번째다(§10-7 팩끼리 · §11-7 장 안 · 이번엔 **자 안의 손 사본**). 장 숫자를 고치라 시킬 때는 그 숫자를 **손으로 든 자**를 Grep(선언 글자 + `declared:` 리터럴)으로 먼저 센다(이번에 한 것 · 습관으로).
+
+### 12-2. 판정 ① — `0222-branch` 처분 (박힌 수 **와** 코퍼스 · 둘 다 · 예외 0)
+
+1. **박힌 수 → 장에서 읽는다(손 사본 걷기).** `0222-branch-audit.mjs` 의 `PART_OVERRIDE` 에 `daeun` 을 더한다(`signal+interp` 선례 · ⛔`0220-branch-audit.mjs` 는 손 0 — 낡은 자 · 0222 가 덮는 꼴 그대로): `current.favor.band` = 5(손 · 주석 「09 §2 `{daeun}` 행」) · `currentReason` = **`bandDeclarations().get('currentReason')`**(규약 5 파싱값). ★까닭: 그러면 `assertParts` 가 **장 안의 두 자리**(§2 `{daeun}` 행 칸 ↔ §2-a 규약 5)를 맞댄다 — 내가 두 번 놓친 「같은 것을 말하는 다른 절」을 자가 문다. 뮤테이션 1: 규약 5 줄만 `**3**` 으로 구부린 장 글자를 넘기면 `assertParts` 가 던진다(행은 9 그대로) · 원판 초록.
+2. **V3** `:54` 기대 3 → **4** · 주석 「09 §2-a :67 규약 5 · `0364 §11-2` 2(넷째 leap-unknown)」.
+3. **코퍼스 → 넓힌다(G1 과 같은 판정 · 상위 조항 5).** `audit()` 의 `rows` 에만 `LEAP_FIXTURES`(`0220-report-golden` 수입 · 두 판)를 `kind:'leap2'` 로 덧붙인다. ⛔공용 `0218 corpus` 손 0(F1 유령 3 · F2 표본 4 · 다른 자 열 몇이 그 코퍼스에 박혀 있다).
+4. **A1 제목을 참으로** — 본문에 규약 5 다섯 단언을 더한다: `audit()` 의 `index` 로 다섯 밴드 실측(비null)이 `bandDeclarations()` 와 같다(산출 표 `bad5` 와 **같은 계산을 함수로 꺼내** 표와 시험이 한 함수를 쓴다 · 두 길 0). 다섯 중 `currentReason` 밖이 어긋나면 ⛔예외 추가 0 · 멈추고 이름. 뮤테이션 1: 픽스처를 빼면 A1 이 `currentReason 3 vs 4` 로 빨강 · 원판 초록.
+5. A1 의 다른 단언(끌림 · `signal+interp` · 부분 합 42)은 픽스처가 솔로 두 판이라 안 움직여야 한다 — 움직이면 멈춤.
+
+### 12-3. 판정 ② — 구현자 덧 다섯
+
+| # | 처분 | 근거 · 조건 |
+|---|---|---|
+| ① `0214 keysOf` 옛 장 핀 = 리포트 키 0 | **받음** | 옛 장 선언 + 지금 팩 이름 = 두 시점 섞기 · 지금 장은 그대로 던진다(폴백 아님 · 출처 없음을 적은 빈 갈래). 조건: 잠금 한 줄 — `keysOf({ md: <옛 장 핀> })` 의 `report.` 수 = 0 을 `0253-chapter-pin.test` CP3 곁에(빈 `if` 가 조용히 다른 것을 삼키면 운다) |
+| ② `diskHandoff` added 통 + `0220-copy C2` · `0222-copy G2` | **받음** | §11-4 더할 키의 하류 · qa-S 가 C2 「여덟」 의 항등을 다시 센다 |
+| ③ `0253-seat Z4` 숫자 0 = 끌림만 | **받음** | 위 12-1 B · 발주 `0253` §1-ⓑ :42 범위 |
+| ④ `0244 C8` 36→38 · `0253-chapter-pin CP3` `{daeun}` 8→9 · 207 | **받음** | 장 :75 · §2 `{daeun}` 행 인용 · ★§11-5 스윕이 놓친 둘 = 내 결함(12-1 ★) |
+| ⑤ `0218-report P5` 주석 실측 덧 | **받음** | 사실 문장 · 아래 12-4 와 같은 것을 말한다 |
+
+### 12-4. 판정 ③ — 코퍼스 「lunar」 줄(두 후보 없는 partial)
+
+**고치지 않는다 · OPEN-1 (132) 등재.** 엔진은 `calendar:'lunar' · leapMonth:null` 을 후보 없이 받아 `partial` 을 내고 원국을 한 날로 다 세운다 — web 은 이 꼴을 **만들지 않는다**(`reportJudgeOf` 가 두 후보일 때만 음력 칸을 싣는다 · `0364 §10-2` 머리 조건). 리포트 고름(`v2ReportKeys.js:99`)과 G1 잣대가 둘 다 `partial` 하나로 정의돼 있어 **web 길 안에서는 참**이다. 그 꼴이 들어오는 길(네이티브 · API · v1 다리)이 생기면 `r_calendar.3` 이 기둥 넷을 다 세운 판 위에서 「하나로 정해지는 기둥만」 이라 말한다 → 그때 고름 조건을 `partial ∧ birthCandidates.length === 2` 로(03 §2). ★qa-S 덧 고침: §11-6 의 「G1 픽스처를 빼면 **두 키**로 빨강」 → **한 키**(`report.r_judgment.leap`) · `r_calendar.3` 은 이 lunar 줄이 연다(구현자 실측이 옳다 · 내 예언이 틀렸다).
+
+### 12-5. 판정 ④ — qa-DD 결함 · 빈칸
+
+| 거리 | 처분 | 행 · 언제 · 누가 |
+|---|---|---|
+| LOW `wireNameRefill` 음력 글자를 양력으로 읽음 | **고친다 — 플래그 켜기 전** | 새 행 **DD2** · 쓰는 줄 L5b 커밋 바로 뒤(U10 적용 앞) · `frontend-engineer` **Sonnet** · qa-DD2 **Opus** |
+| 잠금 빈칸 ⓐ 주입 길 저장 0 · ⓑ 주입 뒤 칸 보존 · ⓒ D-b 홈 카드 줄 | **잠근다** | DD2 같은 커밋 · ⓒ 는 같은 값 뮤턴트(라우터가 갈음)지만 라우터 갈음이 걷히면 홀로 남는 길이라 `href` 한 줄로 싸게 잠근다 |
+| 낡은 주석 둘(`web/lunarCalendar.js:6` · `web/ui/BirthPicker.js:10`) | 고친다 | DD2 같은 커밋(주석만) |
+| 상대 칸 `open:'auto'` 시안 없음 | 지금 손 0 · **OPEN-1 (133)** | 0365 판 대조에서 감독이 트리거 C 여부(문 뒤 · 플래그 꺼짐 · 「나」 칸은 접힘) |
+| `v2-curious-steps.js:135` 후보 버림(지금 닿는 길 0) | **DR 행 덧** | DR 이 「상대의 오늘 보기 ›」 를 몰라요 상대에게 세우면 후보를 싣는다(`partnerOf` 꼴) · 안 세우면 그 사실을 보고에 |
+| `.git/worktrees/qa-0364-dd-*` 잔존 | 메인 위생 | `git worktree prune` · 결과 한 줄 원자료 |
+
+### 12-6. 순서
+
+쓰는 줄 = SP ✓ → L5 B1 ✓ → **L5b 마무리(지금 · 같은 Opus 구현자 이어서)** → qa-S(L5 B1+B2 · Opus) ∥ **DD2** → U10 적용 → O2 → … (§3 그대로). DD2 와 L5b 파일 겹침 0(DD2 = `web/screens/v2-skeleton-bits.js` · `v2-couple-steps.js` · 주석 둘 · 시험 / L5b = 리포트 · 팩 · 장 · 자). G2′ 는 DD2 를 포함한 HEAD 에서.
+
+### 12-7. 위임 글 — L5b 마무리 (머리 표준 줄을 앞에 붙인다 · 0364 §3-b)
+
+```
+0364 §12 L5b 마무리 — 작업 트리 이어서(28 파일 · 새 web/v2ReportLeapUnknown.test.js). 덧 다섯 = 받음(§12-3).
+① 0222-branch-audit.mjs: PART_OVERRIDE 에 daeun — current.favor.band 5(손 · 주석 09 §2 {daeun} 행) + currentReason = bandDeclarations().get('currentReason')(규약 5 파싱). 0220-branch-audit.mjs 손 0.
+② 0222-branch.test.mjs V3 :54 기대 4 · 주석 「09 §2-a :67 규약 5 · 0364 §11-2 2」.
+③ audit() 의 rows 에만 LEAP_FIXTURES(0220-report-golden) 를 kind 'leap2' 로 덧붙인다. 0218 corpus 손 0.
+④ 규약 5 다섯 실측 계산을 함수로 꺼내(산출 표 bad5 와 같은 함수) A1 에 단언 — 다섯 다 실측(비null) == 규약 5 파싱값. currentReason 밖이 어긋나면 멈추고 이름.
+⑤ 뮤테이션 둘(사본 · 집계 = 이름 수): 규약 5 줄만 **3** 으로 구부린 장 → assertParts 던짐 / 픽스처 뺌 → A1 빨강(currentReason 3 vs 4). 원판 초록.
+⑥ 0253-chapter-pin.test CP3 곁에 한 줄: keysOf({ md: 옛 장 핀 }) 의 report. 수 = 0.
+⑦ 확인: 0222-branch · 0220-branch · 0253-chapter-pin 단독 exit 0 + 앞서 초록이던 9 자 · web 41 · 새 시험 6 다시 단독(이름 · exit · pass/fail · 끝 20 줄 → _workspace/0364/L5b/finish-solo.txt) · golden-lint · contract · ds-bundle --check · qa ds bundle 단독.
+⛔새 글자 0 · i18n · engine/ · 시드 · 핀 키 0 · 예외 목록 0 · A1 의 다른 단언이 움직이면 멈춤.
+done: 커밋 1 「[web] 0364 L5b 윤달 몰라요 v2 리포트 — 원국 섹션째 없음 · 기둥 · 판단 · 대운 사유 · 장 09 12 03 · 팩 출처 표(0364 §11) · 자 규약 5 장 읽기(0364 §12)」 · git diff --stat · 원자료.
+모델: Opus(같은 구현자 이어서 · 자의 정의 변경) · qa-S Opus.
+```
+
+qa-S 덧(§10-4 · §11-6 덧에 더함 · §11-6 「두 키」 → **한 키** 로 고침): ①의 규약 5 구부림 뮤테이션 독립 재실행(무작동이면 INVALID) · A1 픽스처 뺌 빨강 재현 · `0222-branch-audit` CLI 산출의 「규약 5 어긋남」 = 0 · 덧 ① 잠금 한 줄이 빈 `if` 를 지우면(옛 장도 리포트 키를 내면) 우는지 · `0220-branch-audit.mjs` diff 0.
+
+### 12-8. 위임 글 — DD2 (머리 표준 줄을 앞에 붙인다 · 0364 §3-b)
+
+```
+0364 §12 DD2 — 상대 음력 칸의 부르는 이름 다시 채우기(qa-DD 919fa7e LOW) + 잠금 빈칸 셋 + 낡은 주석 둘. 시작 = L5b 커밋 뒤 status 0.
+① web/screens/v2-skeleton-bits.js wireNameRefill(birthInput, nameInput, readBirth) — 셋째 인자 = 칸 글자 → 양력 ISO 를 내는 함수 · 없으면 digitsToISO(다른 호출부 바이트 무변경). v2-couple-steps.js 상대 칸은 readPartnerBirth(text).birth 를 넘긴다(피커가 targetForm 뒤에 서면 늦게 묶는 읽개로 — 순서 때문에 앞 판 digitsToISO 로 새지 않게).
+② 규칙 = 다시 채우기가 읽는 키 == 제출 때 saveCallName 이 쓰는 키. 시험: 양력 · 음력 · 윤달이에요 · 몰라요(두 후보) 넷에서 그 두 키가 같다 + qa 재현(lumi:v2name:2023-02-10=WRONGNAME · 음력 2023.02.10 입력 → 이름 칸 빈 채 · 제출 뒤 03-01 키에 WRONG* 0). HEAD 에서 빨강 먼저.
+③ 잠금: ⓐ 주입 길(?p=) 도착 ~ 결과까지 localStorage 새 키 = lumi:action:couple: 만(v2name · 시 키 0) ⓑ v2 에서 앱 안 뒤로 → 폼 칸 값 보존 ⓒ 플래그 켠 판 홈 카드 bond · date 의 href = v2 문 주소. 각각 뮤턴트(qa 의 QM7 · QM16 · QM2 꼴)로 빨강 확인.
+④ 주석만: web/lunarCalendar.js:6 · web/ui/BirthPicker.js:10 을 지금 사실대로(qa 판정서 구절).
+⛔플래그 켜기 0 · 새 글자 · 새 lumi 키 · i18n · engine/ 0 · 「나」 칸 · 보기 · 보드 바이트 무변경(꺼진 판 끝단 SAME 13 꼴 대조).
+done: red → green · 바꾼 파일 시험 단독 exit 0 · 원자료 _workspace/0364/DD2/ · 커밋 「[web] 0364 DD2 상대 음력 이름 다시 채우기 · 문 잠금 셋」.
+모델: Sonnet(읽개가 이미 있다 · 옮기는 일) · qa-DD2 Opus(Sonnet 코드 커밋).
+```
+
+DR 위임 글 덧(§3-c DR 에 붙인다): 「`web/screens/v2-curious-steps.js:135` — 몰라요 상대에게 「상대의 오늘 보기 ›」 가 서게 되면 후보를 싣는다(`partnerOf` 꼴 · 평달 채움 0) · 안 서면 그 사실을 보고에.」
+
+### 12-9. Kenny · 디자인 · 지표 · 못 본 것
+
+- Kenny: **없음**(자 정의 · 잠금 · 문 뒤 결함 — 되돌리기 쉽고 장 · 판정 안).
+- 디자인: 없음(상대 칸 `open:'auto'` = OPEN-1 (133) · 0365 판 대조).
+- 지표: 트리거 A 1 · Kenny 0 · 추천 받음 5(덧 다섯) + 1(qa-DD LOW 고침) · 바꿔서 1(갈림 「수냐 코퍼스냐」 → 둘 다 + 제목 참 만들기) · 넓힘 2(A1 규약 5 단언 · 코퍼스 픽스처) · 고쳐 받음 1(내 qa 덧 「두 키」 → 한 키) · 감독 자기 결함 1(**§11-5 「고칠 것 0」 = 자를 열지 않은 예언** · 같은 꼴 셋째) · 뒤집힘 0.
+- 못 본 것: L5b 작업 트리 diff 중 `0295-pack-amend` · `0253-pack-seat` · `0220-copy` · `0222-order-copy` · web 쪽 본문은 안 읽음(qa-S 몫) · `bad5` 꺼낸 함수가 다섯 다 맞는지는 안 돌림(④ 가 잰다 — 다른 밴드가 픽스처로 움직일 가능성 · 멈춤 조건으로 막음) · `wireNameRefill` 호출부 전수(보기 · 보드) 안 셈 · 화면 0.
