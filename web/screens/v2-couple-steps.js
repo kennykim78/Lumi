@@ -651,7 +651,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
   if (birthPicker) {
     birthInput.after(birthPicker.el);
     /* 양력 · 음력 · 윤달 고름은 input 사건을 안 낸다 — 제출 읽기가 달라지는 그 순간 이름도 같은 키로 다시 채운다(0364 §12-8). */
-    birthPicker.el.addEventListener('click', () => form.refreshNameRefill());
+    birthPicker.el.addEventListener('click', () => { form.refreshNameRefill(); refillHour(); });
   }
   /** 상대 칸 → 양력 하나 + 음력 메타(달력 칸 없음 = 앞 판 digitsToISO 그대로 · 메타 0). */
   const readPartnerBirth = (text) => {
@@ -659,10 +659,14 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
     const r = calOpt.lunar.readBirthEntry(birthPicker.entry(), calOpt.table);
     return r.status === 'ok' ? r : { status: r.status, birth: '', meta: null };
   };
-  birthInput.addEventListener('input', () => {
+  /** 시 다시 채우기 — 제출과 같은 읽기(readPartnerBirth)의 양력 키로 읽는다. input 사건과 피커 고름(양력 · 음력 · 윤달) 둘이 부른다(0364 §13 DD3). */
+  const refillHour = () => {
     /* 다시 채우는 열쇠 = 칸을 **고른 달력대로** 읽은 양력(음력 칸 글자를 양력으로 읽지 않는다 · 시는 양력 생일로 저장된다). */
     const b = readPartnerBirth(birthInput.value).birth;
     hour.refill(b ? partnerHourOf(b) : null);
+  };
+  birthInput.addEventListener('input', () => {
+    refillHour();
     /* ★★저장된 부르는 이름 다시 채우기(0334 §3 A3)는 공용 칸이 든다(targetForm → wireNameRefill · 0336 §2-2 ② —
        상대 보기 · 보드와 **한 손**). 잠금 web/v2CoupleNameRefill.test.js · web/v2PartnerDoor.test.js. */
   });
