@@ -206,6 +206,11 @@ test('U9a [engine] 은 정식 꼬리표다(자가 모르면 무표로 샌다 —
   assert.ok(TAGS.includes('engine'));
 });
 
+test('U9a2 [api] 도 정식 꼬리표다(0364 U10 — 서버 커밋이 무표로 새지 않게)', () => {
+  assert.equal(hasTag('[api] x'), true, '[api]');
+  assert.ok(TAGS.includes('api'));
+});
+
 test('U9b 목록 줄 전체가 output-hygiene scan 을 통과한다 — 제목의 null · 「· 」 잘림 · 백틱이 맨몸으로 새지 않는다', () => {
   const d = repo();
   try {
@@ -224,6 +229,25 @@ test('U9b 목록 줄 전체가 output-hygiene scan 을 통과한다 — 제목�
     assert.ok(s.stripped >= 4, '인용 구간 ' + s.stripped + ' < 4(제목 3 + 앵커 1)');
     assert.equal(formatUntagged([{ hash: 'abcdef123', subject: 'a`b' }]), "abcdef1 `a'b`");
   } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('U9c 잘림 커밋이 최신순 첫 자리여도(뒤에 「 — 경로」 없음) 목록에 「·  · 」 빈 칸이 안 생긴다 — U9b 는 null 축만 재현했다 (0364 U10 · qa-U U-1)', () => {
+  // 0364 U10 (qa-U U-1) —잘림 커밋을 **최신순 첫 자리**(가장 나중 커밋)에 둔다: 뒤에 「 — 경로」 가 안 붙어 옛 서식이면 「·  · 」 빈 칸이 생긴다.
+  const d2 = repo();
+  try {
+    commit(d2, '.Lumi_doc/supervisor/0001-report-a.md', 'docs: 보고 앵커 [doc]');
+    commit(d2, 'web/b.js', 'fix: 평범한 제목');
+    const head = '[x] a — 평달(노트 · 방향) ';
+    const cut = head + 'z'.repeat(58 - head.length) + '· 소비처 꼬리';
+    commit(d2, 'engine/a.js', cut);
+    const g2 = gateLine(d2, { back: 0 });
+    assert.equal(g2.count, 2);
+    assert.equal(g2.untagged[0].subject, cut, '잘림 커밋이 첫 자리여야 한다');
+    const oldFmt = g2.untagged.map((c) => c.hash.slice(0, 7) + ' ' + c.subject.slice(0, 60)).join(' · ');
+    assert.match(oldFmt, /·\s{2}·/, '전제: 부모(옛) 서식이면 「·  · 」 빈 칸이 생긴다');
+    assert.deepEqual(scan(oldFmt, 'U9b-old').findings.length > 0, true, '전제: 옛 서식은 hygiene 가 잡는다');
+    assert.deepEqual(scan(g2.text, 'U9b-first').findings, [], '고친 서식 findings 0: ' + g2.text);
+  } finally { rmSync(d2, { recursive: true, force: true }); }
 });
 
 test('W5 확인 불가 WARN 경로 — 앵커 없음 · 모르는 --since · git 저장소 아님 · 존재하지 않는 폴더 — 전부 WARN, 0·PASS 로 안 떨어진다', () => {

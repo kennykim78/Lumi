@@ -18,6 +18,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { scan } from './output-hygiene.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '..');
@@ -310,6 +311,25 @@ test('P17 `[web]` 도 `[live]` 와 같게 판정 파일을 요구한다 — 없�
     assert.match(r.stdout, /live 0개 · RED 0개 · 형식 이전 0개/, r.stdout);
     writeFileSync(join(d, '_workspace', 'w', 'qa-a', 'verdict.txt'), `VERIFIED · opus · ${w1.slice(0, 7)} ${w2.slice(0, 7)} · 2026-10-14 · push: 안 막음 · 근거\n`);
     assert.equal(run(d, w2, '--format-boundary', edge).status, 0);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('P18 제목을 싣는 다섯 줄(live·web 형식이전/RED · 꼬리표 자리 위반)은 백틱 인용 — 합성 제목(null · 60자 잘림 · 백틱)이 output-hygiene scan findings 0 (0364 U10)', () => {
+  const { d } = fixture();
+  try {
+    const cut = ('[web] a — 평달(노트 · 방향 null) ' + 'z'.repeat(40)).slice(0, 60);
+    const old = commit(d, 'web/o.js', '[web] 형식 이전 null');
+    const l1 = commit(d, 'web/a.js', '[live] 판정 없는 null');
+    const w1 = commit(d, 'web/b.js', cut);
+    const w2 = commit(d, 'web/c.js', '[web] `백틱` 든 제목 null');
+    const t1 = commit(d, 'web/e.js', '[tool] 뒤에 단 꼬리표 null [live]');
+    const r = run(d, t1, '--format-boundary', old);
+    const out = r.stdout;
+    for (const re of [/web 형식이전 /, /live RED /, /web RED /, /꼬리표 자리 위반 [0-9a-f]{7} /]) assert.match(out, re, String(re) + '\n' + out);
+    const s = scan(out, 'P18');
+    assert.deepEqual(s.findings, [], '맨몸 누출: ' + JSON.stringify(s.findings));
+    assert.ok(s.stripped >= 4, '인용 구간 ' + s.stripped + ' < 4');
+    assert.ok(w1 && w2 && l1);
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 

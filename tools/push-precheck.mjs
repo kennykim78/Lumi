@@ -41,6 +41,8 @@ export const SERVER_DIRS = ['api', 'sql', 'cron', 'engine', 'content'];
 const MAX_DEPTH = 5;
 /** 제목 **끝** 꼬리표 — `… [live]` 또는 `… [live] (…)` 로 끝난다. 산문 속 언급(`… [live] 는 …`)은 세지 않는다(0346 §3 L6′). */
 export const TAIL_LIVE = /\[live\](?:\s*\([^()]*\))?\s*$/;
+/** 바깥 글자(커밋 제목)는 백틱 인용 — output-hygiene 규약(0334 quoteSubject 와 같은 꼴 · 제목 안 백틱은 '). 0364 U10. */
+export const quoteSubject = (s) => '`' + String(s).replace(/`/g, "'") + '`';
 
 const defaultGit = (cwd) => (...a) => execFileSync('git', a, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
@@ -265,29 +267,29 @@ export function precheck({ hash, base, git, cwd = process.cwd(), formatBoundary,
   const preFormat = [];
   const postLives = [];
   for (const l of lives) (isPreFormat(l[0]) ? preFormat : postLives).push(l);
-  for (const [h, s] of preFormat) lines.push(`live 형식이전 ${h.slice(0, 7)} ${s}`);
+  for (const [h, s] of preFormat) lines.push(`live 형식이전 ${h.slice(0, 7)} ${quoteSubject(s)}`);
   let liveRed = 0;
   for (const [h, s] of postLives) {
     const hit = vj.byHash.get(h);
     if (hit) lines.push(`live OK ${h.slice(0, 7)} ${hit}`);
-    else { red++; liveRed++; lines.push(`live RED ${h.slice(0, 7)} 판정 줄 없음(그 해시를 든 표 안 판정 줄 0) — ${s}`); }
+    else { red++; liveRed++; lines.push(`live RED ${h.slice(0, 7)} 판정 줄 없음(그 해시를 든 표 안 판정 줄 0) — ${quoteSubject(s)}`); }
   }
   lines.push(`live ${lives.length}개 · RED ${liveRed}개 · 형식 이전 ${preFormat.length}개${boundaryNote}`);
   // `[web]` — 형식·경계 규칙은 `[live]` 와 같다(경계 조상은 형식 이전 · RED 아님). 줄은 합치지 않고 따로 낸다.
   const preWeb = [];
   const postWebs = [];
   for (const w of webs) (isPreFormat(w[0]) ? preWeb : postWebs).push(w);
-  for (const [h, s] of preWeb) lines.push(`web 형식이전 ${h.slice(0, 7)} ${s}`);
+  for (const [h, s] of preWeb) lines.push(`web 형식이전 ${h.slice(0, 7)} ${quoteSubject(s)}`);
   let webRed = 0;
   for (const [h, s] of postWebs) {
     const hit = vj.byHash.get(h);
     if (hit) lines.push(`web OK ${h.slice(0, 7)} ${hit}`);
-    else { red++; webRed++; lines.push(`web RED ${h.slice(0, 7)} 판정 줄 없음(그 해시를 든 표 안 판정 줄 0) — ${s}`); }
+    else { red++; webRed++; lines.push(`web RED ${h.slice(0, 7)} 판정 줄 없음(그 해시를 든 표 안 판정 줄 0) — ${quoteSubject(s)}`); }
   }
   lines.push(`web ${webs.length}개 · RED ${webRed}개 · 형식 이전 ${preWeb.length}개`);
   // 꼬리표 자리 위반 — 경계 뒤(형식 이전 아님)만 센다 · RED·형식 이전과 합치지 않고 exit 도 바꾸지 않는다(0344 §3 L6)
   const badTail = misplaced.filter(([h]) => !isPreFormat(h));
-  for (const [h, s] of badTail) lines.push(`꼬리표 자리 위반 ${h.slice(0, 7)} ${s}`);
+  for (const [h, s] of badTail) lines.push(`꼬리표 자리 위반 ${h.slice(0, 7)} ${quoteSubject(s)}`);
   lines.push(`꼬리표 자리 위반 ${badTail.length}개 (제목 끝에 단 [live] · 앞머리 아님 · 산문 언급 제외 · 경계 뒤만 · RED 아님)`);
   // 판정 낱말(0358 T6) — 위 live/web 줄은 「판정 줄 후보가 있는가」만 본다. 여기서 낱말·push 값을 판정한다.
   for (const w of VERDICT_WORDS) lines.push(`verdict ${w} ${vj.counts[w]}`);
