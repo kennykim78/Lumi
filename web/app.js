@@ -3856,7 +3856,7 @@ function renderCoupleEntry(situation, query = {}) {
   const revealWithPartner = async (partnerBirth) => {
     if (!isPlausibleBirth(partnerBirth)) {
       if (datingEntry && datingEntry.validateBirth() === 'error') { note.hidden = true; note.textContent = ''; return; }
-      showNote(t('birth.invalid'));
+      showNote(t(partnerBirth ? 'birth.invalid' : 'birth.fillAll')); // 0364 O2 — 빈칸 · 덜 적음 = 한 문장
       return;
     }
     note.hidden = true;
@@ -3886,7 +3886,7 @@ function renderCoupleEntry(situation, query = {}) {
       /* 0362 F3T D1 — 노트 숨김은 칸 단위: 인라인이 선 칸 말고 다른 칸이 빈칸 · 덜 적음('none')이면 노트도 선다(인라인 1 + 노트 1). */
       const slots = pairEntry ? pairEntry.validateSlots() : null;
       if (slots && (slots.a === 'error' || slots.b === 'error') && slots.a !== 'none' && slots.b !== 'none') { note.hidden = true; note.textContent = ''; return; }
-      showNote(t('birth.invalid'));
+      showNote(t(birthA && birthB ? 'birth.invalid' : 'birth.fillAll')); // 0364 O2 — 빈칸 · 덜 적음 = 한 문장
       return;
     }
     note.hidden = true;
@@ -4232,7 +4232,7 @@ function renderCouple(query = {}) {
       // 0362 F3 — 칸 인라인 오류가 선 갈래는 폼 노트 0(한 자리에 한 피드백).
       if (!selfMode() && inputA.validate() === 'error') { note.hidden = true; note.textContent = ''; return; }
       note.hidden = false;
-      note.textContent = t('birth.invalid');
+      note.textContent = t(a.birth ? 'birth.invalid' : 'birth.fillAll'); // 0364 O2
       return;
     }
     note.hidden = true;
@@ -4505,7 +4505,7 @@ function curiousSelfGate(onDone) {
     if (!birth || !input.isValid()) {
       if (birth && input.validate() === 'error') { note.hidden = true; note.textContent = ''; return; } // 0362 F3 — 인라인이 선 갈래는 노트 0
       note.hidden = false;
-      note.textContent = t('birth.invalid');
+      note.textContent = t(birth ? 'birth.invalid' : 'birth.fillAll'); // 0364 O2
       return;
     }
     // 내 생일 로컬 저장(부산물 · getSoloUser 가 setSelfBirth 수행). 서버 전송 0.
@@ -4599,7 +4599,7 @@ function curiousTargetPicker(self, query, resultSlot, markResult, rv) {
     if (!birth || !input.isValid()) {
       if (birth && input.validate() === 'error') { note.hidden = true; note.textContent = ''; return; } // 0362 F3 — 인라인이 선 갈래는 노트 0
       note.hidden = false;
-      note.textContent = t('birth.invalid');
+      note.textContent = t(birth ? 'birth.invalid' : 'birth.fillAll'); // 0364 O2
       return;
     }
     note.hidden = true;
@@ -7230,7 +7230,7 @@ function settingsBuildEditor(rowKey, moduleEl) {
       }
       const birth = read.status === 'ok' ? read.birth : '';
       // 0334 B7 qa — 값이 눈에 보이게 들어 있는데 「넣어주세요」는 틀린 말이다.
-      //   빈 칸 → today.needBirth · 무언가 적혔는데 못 쓰는 값(미래·오늘·없는 날·덜 적음) → birth.invalid · 국가 하한(KR 13·VN 16) 미달 → onboarding.tooYoung(아래 0336 A5)
+      //   빈 칸 → today.needBirth · 무언가 적혔는데 못 쓰는 값(미래·오늘·없는 날) → birth.invalid · 덜 적음 → birth.fillAll(0364 O2) · 국가 하한(KR 13·VN 16) 미달 → onboarding.tooYoung(아래 0336 A5)
       //   (renderToday·couple 과 같은 갈래 · 컴프 10 「연령 미달은 인라인 문구 birth.invalid」 · 새 문구 0).
       const typed = (input.el.querySelector('input[inputmode="numeric"]') || {}).value || '';
       if (!birth && !typed.trim()) { note.hidden = false; note.textContent = t('today.needBirth'); return; }
@@ -7241,7 +7241,7 @@ function settingsBuildEditor(rowKey, moduleEl) {
       if (verdict !== 'ok') {
         /* 0360 §13 D5 — 인라인 오류가 선 갈래는 노트 0(한 자리에 한 피드백) · 덜 적음(birth 없음)은 노트가 말한다. */
         if (birth && input.validate() === 'error') { note.hidden = true; note.textContent = ''; return; }
-        note.hidden = false; note.textContent = t('birth.invalid'); return;
+        note.hidden = false; note.textContent = t(birth ? 'birth.invalid' : 'birth.fillAll'); return; // 0364 O2
       }
       getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
       setSelfBirthCal(read.meta); // 음력이면 메타 · 양력이면 키를 지운다(로컬 · 서버 0)
@@ -7656,7 +7656,7 @@ function renderOnboardingProfile(root, minAge, onDone) {
       /* 0360 §13 D5 — 생일 칸에 인라인 오류가 서는 갈래(양력 없는 날 · 미래)는 아래 노트 0 · 인라인만(한 자리에 한 피드백).
          양력이 8 자리 덜 찼으면(birth 없음) 인라인이 없으므로 노트가 말한다(막다른 길 방지). */
       if (birth && form.validateBirth() === 'error') note.hidden = true;
-      else showNote(t('birth.invalid'));
+      else showNote(t(birth ? 'birth.invalid' : 'birth.fillAll')); // 0364 O2 — 덜 적음 = 한 문장
       form.focusBirth();
       return;
     }

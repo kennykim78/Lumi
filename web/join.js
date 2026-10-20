@@ -727,7 +727,7 @@ function renderForm(root, roomId) {
       onPassDone: () => { resetPassState(); renderJoined(root, roomId); },
       onJoin: async ({ code, birth: b, nickname, valid }) => {
         if (!roomId && !code) return void form.showError(t('join.needCode'));
-        if (!b) return void form.showError(t('birth.label'));
+        if (!b) return void form.showError(t('birth.fillAll'));
         if (!valid) return void (form.birthInlineUp() || form.showError(t('birth.invalid')));
         form.busy(true);
         const res = await joinRoom({
@@ -846,7 +846,7 @@ function renderComplete(root, payload) {
     const { birth: b } = birth.read();
     if (!b) {
       note.hidden = false;
-      note.textContent = t('birth.label');
+      note.textContent = t('birth.fillAll');
       return;
     }
     if (!birth.isValid()) {

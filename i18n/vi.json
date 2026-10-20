@@ -490,6 +490,7 @@
     "nickname": "Tên gọi",
     "nicknameHint": "Biệt danh (tùy chọn)",
     "invalid": "Hãy kiểm tra lại ngày sinh (không dùng ngày trong tương lai)",
+    "fillAll": "Vui lòng nhập đầy đủ ngày sinh",
     "hourLabel": "[VI-TODO] Giờ sinh (tùy chọn)",
     "nicknameShort": "Biệt danh",
     "yearLabel": "Năm",

@@ -57,7 +57,7 @@ const REJECTS = [
   ['2026.08.05', KO.birth.invalid], // 오늘(만 10세 미만)
   ['1990.02.31', KO.birth.invalid], // 달력에 없는 날
   ['2020.01.01', KO.birth.invalid], // 만 10세 미만
-  ['1990.05', KO.birth.invalid], // 덜 적음
+  ['1990.05', KO.birth.fillAll], // 덜 적음 — 0364 O2: 빈칸 · 덜 적음 = 한 문장(birth.fillAll)
   ['', KO.today.needBirth], // 빈 값
 ];
 /* T5 기대값 = **부모 커밋(e6eed43^ = 702d769)** 에서 같은 걸음으로 뜬 다른 행들의 outerHTML(손 편집 0).
