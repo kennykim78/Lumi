@@ -84,10 +84,15 @@ test('S6 전수 — 위험군은 **수입 동반 교차 파일**뿐이다(잣대
   /* ★등재가 또 하나 늘었다(2026-10-19 · `0360` O1) — `web/v1InputFontSize.test.js` I6 가 시나리오 이름으로
    *   `by['join.html']` 를 색인한다(J1 `ffbc59e` 가 들인 줄 · 그때는 껍데기가 없어 `risk` 1 = 이 시험 빨강).
    *   ⛔늘어난 것 자체는 결함이 아니고, **껍데기를 씌웠다**: `strictKeys(…, SCENARIOS.map((s) => s.id), 'I6 walk')`. */
+  /* ★등재가 또 하나 늘었다(2026-10-20 · `0364` S-fix) — `web/v2ReportLeapUnknown.test.js` L5b 가 단계 사유 키
+   *   (`DAEUN_REASON`)를 **수입해서** `DAEUN_REASON['leap-unknown']`·`STEP['step.daeun.9']` 로 색인한다(dfedc64).
+   *   ⛔늘어난 것 자체는 결함이 아니고, **껍데기를 씌웠다**: 둘 다 `strictKeys(…, Object.keys(원본), …)` 라
+   *   없는 키를 읽으면 터진다(그래서 위 `risk === 0` 이 초록이다). */
   assert.deepEqual(owners,
     ['.claude/skills/lumi-qa/qa-gate.mjs', 'tools/hold-gate-material.mjs',
       'tools/measure/0238-voice.mjs', 'tools/measure/0303-compare.mjs',
-      'web/v1InputFontSize.test.js', 'web/v2CoupleKeys.test.js', 'web/v2TodayPromise.test.js'].sort(),
+      'web/v1InputFontSize.test.js', 'web/v2CoupleKeys.test.js', 'web/v2ReportLeapUnknown.test.js',
+      'web/v2TodayPromise.test.js'].sort(),
     '★교차 색인을 하는 파일이 늘었다 — 늘어난 것 자체는 결함이 아니지만 **보이게** 두고 껍데기를 확인해라');
   // 수입 없는 교차는 위험군에서 뺐다 — 뺀 수를 센다.
   assert.ok(a.cross.length >= a.crossImported.length);

@@ -30,12 +30,16 @@ import { judgeInputOf } from './lunarJudgeInput.js';
 import { openReport, _resetMemory } from './v2ReportPin.js';
 import { isoToDisplay } from './ui/birthField.js';
 import { reportTexts, reportJudgeOf } from './screens/v2-report-sections.js';
-import { DAEUN_REASON } from './v2StepKeys.js';
+import { DAEUN_REASON as DAEUN_REASON_RAW } from './v2StepKeys.js';
+import { strictKeys } from '../tools/_strict-keys.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const rd = (n) => JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2', n), 'utf8'));
 const PACK = rd('report.json');
-const STEP = rd('step.json');
+/* 껍데기(strictKeys) — 없는 키를 읽으면 조용히 undefined 가 되는 대신 터진다(silent read 자 · 0360 O1 선례). */
+const STEP_RAW = rd('step.json');
+const STEP = strictKeys(STEP_RAW, Object.keys(STEP_RAW), 'v2ReportLeapUnknown: STEP');
+const DAEUN_REASON = strictKeys({ ...DAEUN_REASON_RAW }, Object.keys(DAEUN_REASON_RAW), 'v2ReportLeapUnknown: DAEUN_REASON');
 const GANJI = rd('ganji.json');
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
 const WHEN = '2026-10-15';
