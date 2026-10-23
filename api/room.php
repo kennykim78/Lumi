@@ -142,14 +142,24 @@ function input_hour(): array
     return [$has, $h];
 }
 
-/** cal: 없음/null/'' → null · 꼴 밖(비문자열 포함) → 400 invalid_cal. */
-function input_cal(): array
+/** cal 꼴 판정(응답 없음) — [있나, 값, 꼴 안인가]. 없음/null/'' → [.., null, true]. 트랜잭션 안에서 롤백 뒤 400 을 내려는 자리(join)가 쓴다. */
+function cal_parse(): array
 {
     [$has, $v] = raw_input('cal');
     if ($v === null || $v === '') {
-        return [$has, null];
+        return [$has, null, true];
     }
     if (!is_string($v) || !preg_match(ROOM_CAL_RE, $v)) {
+        return [$has, null, false];
+    }
+    return [$has, $v, true];
+}
+
+/** cal: 없음/null/'' → null · 꼴 밖(비문자열 포함) → 400 invalid_cal. ★두 사람 방(pair)에서만 부른다(0364 §16 D1 — 파티 방은 꼴 검사 전에 버림). */
+function input_cal(): array
+{
+    [$has, $v, $ok] = cal_parse();
+    if (!$ok) {
         json_out(['error' => 'invalid_cal'], 400);
     }
     return [$has, $v];
@@ -235,8 +245,13 @@ function room_create(): void
         json_out(['error' => 'invalid_birth'], 400);
     }
     // 0364 DB — 새 검증은 valid_birth 와 같은 자리(레이트리밋 앞 · 잘못된 요청은 슬롯 소모 0).
-    [, $hour] = input_hour();
-    [, $cal]  = input_cal();
+    // ★0364 §16 D1 — 시 · 음력은 **두 사람 방(kind='pair')에만** 읽고 꼴 검사한다. 파티 방은 꼴 검사 **전에** 버린다(400 아니고 null · 7522425 와 같은 응답).
+    $hour = null;
+    $cal  = null;
+    if ($kind === 'pair') {
+        [, $hour] = input_hour();
+        [, $cal]  = input_cal();
+    }
     // ★파티 방 day = 400(0364 §9-4 덧 ⑥) — day 는 v2 두 사람 방의 표지(kind='pair' ∧ day). v1 클라는 day 를 안 보낸다.
     //   ★DATEDIFF **앞**에서 거절한다(0364 §15 LOW-2 — 질의 0 으로 거절).
     [, $rawDay] = raw_input('day');
@@ -244,11 +259,6 @@ function room_create(): void
         json_out(['error' => 'invalid_day'], 400);
     }
     $day = input_day();
-    // ★시 · 음력은 **두 사람 방(kind='pair')에만** 저장한다(0364 §15 MED-1 a — 소비자 0 · 데이터 최소화). 파티 방은 400 아니고 버린다(null).
-    if ($kind !== 'pair') {
-        $hour = null;
-        $cal  = null;
-    }
 
     // ★ 레이트리밋(T2): 입력 검증 후 · cleanup·INSERT(무거운 DB) 이전.
     //   (join/report 와 동일 순서 — 잘못된 요청은 슬롯 소모 없이 400.)
@@ -303,8 +313,7 @@ function room_join(): void
         json_out(['error' => 'invalid_birth'], 400);
     }
     // 0364 DB — 새 검증은 valid_birth 와 같은 자리(레이트리밋 앞). 합류는 day 를 안 받는다(방의 날 = 호스트 create).
-    [, $hour] = input_hour();
-    [, $cal]  = input_cal();
+    // ★시 · 음력의 읽기 · 꼴 검사는 **락 안 kind 를 본 뒤**(0364 §16 D1) — 파티 방은 꼴 밖 값도 버린다.
     if (($code === null || $code === '') && ($roomId === null || $roomId === '')) {
         json_out(['error' => 'missing_fields', 'message' => 'code 또는 roomId 필요'], 400);
     }
@@ -355,9 +364,15 @@ function room_join(): void
         // 방 kind 로 상한 분기(pair≤2·party≤12). 미지정/알수없는 kind → party 상한 폴백.
         $cap = ($locked['kind'] === 'pair') ? PAIR_MAX_MEMBERS : PARTY_MAX_MEMBERS;
         // ★시 · 음력은 두 사람 방에만 저장 — 락 안 kind(TOCTOU · cap 과 같은 자리). 파티 방은 버린다(0364 §15 MED-1 a).
-        if ($locked['kind'] !== 'pair') {
-            $hour = null;
-            $cal  = null;
+        $hour = null;
+        $cal  = null;
+        if ($locked['kind'] === 'pair') {
+            [, $hour] = input_hour();
+            [, $cal, $calOk] = cal_parse();
+            if (!$calOk) {
+                $pdo->rollBack();
+                json_out(['error' => 'invalid_cal'], 400);
+            }
         }
 
         // ★ 멱등 재합류 불변(A3): 같은 방에 (birth, nickname) 동일 멤버가 이미 있으면

@@ -131,16 +131,18 @@ function roomCreate(inp, res) {
   if (kind !== 'pair' && kind !== 'party') kind = 'party';
   if (birth && !validBirth(birth)) return send(res, 400, { error: 'invalid_birth' });
   // 0364 — room.php 와 같은 자리 · 같은 순서(hour → cal → day → 파티 방 day 거절).
-  let hour = parseHour(inp.hour);
-  const cal = parseCal(inp.cal);
-  if (!cal.ok) return send(res, 400, { error: 'invalid_cal' });
+  // 0364 §16 D1 — 시 · 음력은 두 사람 방(pair)만 읽고 꼴 검사. 파티 방은 꼴 검사 전에 버린다(400 아니고 null).
+  let hour = null;
+  const cal = { ok: true, value: null };
+  if (kind === 'pair') {
+    hour = parseHour(inp.hour);
+    Object.assign(cal, parseCal(inp.cal));
+    if (!cal.ok) return send(res, 400, { error: 'invalid_cal' });
+  }
   // 파티 방 + day(있으면) → 400 은 day 검증(DATEDIFF) **앞**(0364 §15 LOW-2 · room.php 와 같은 순서).
   if (kind !== 'pair' && inp.day !== undefined && inp.day !== null && inp.day !== '') return send(res, 400, { error: 'invalid_day' });
   const day = parseDay(inp.day);
   if (!day.ok) return send(res, 400, { error: 'invalid_day' });
-  // 시 · 음력은 두 사람 방에만 저장(0364 §15 MED-1 a) — 파티 방은 400 아니고 버린다.
-  if (kind !== 'pair') hour = null;
-  if (kind !== 'pair') cal.value = null;
   const cols = !noPairCols();
 
   const now = Date.now();
@@ -176,9 +178,6 @@ function roomJoin(inp, res) {
   if (!birth) return send(res, 400, { error: 'missing_fields', message: 'birth 필요' });
   if (!validBirth(birth)) return send(res, 400, { error: 'invalid_birth' });
   // 0364 — 합류는 hour · cal 만(day 는 호스트 create 의 방의 날).
-  let hour = parseHour(inp.hour);
-  const cal = parseCal(inp.cal);
-  if (!cal.ok) return send(res, 400, { error: 'invalid_cal' });
   const cols = !noPairCols();
   if (!code && !roomId) return send(res, 400, { error: 'missing_fields', message: 'code 또는 roomId 필요' });
 
@@ -188,6 +187,14 @@ function roomJoin(inp, res) {
     rooms.delete(room.id);
     codeIndex.delete(room.code);
     return send(res, 410, { error: 'room_expired' });
+  }
+  // 0364 §16 D1 — 시 · 음력은 방 kind 를 본 뒤에(room.php: 락 안 kind) 읽고 꼴 검사. 파티 방은 꼴 밖 값도 버린다.
+  let hour = null;
+  const cal = { ok: true, value: null };
+  if (room.kind === 'pair') {
+    hour = parseHour(inp.hour);
+    Object.assign(cal, parseCal(inp.cal));
+    if (!cal.ok) return send(res, 400, { error: 'invalid_cal' });
   }
   // 멱등 재합류: 같은 (birth, nickname) 멤버가 있으면 기존 memberId 반환.
   const existing = room.members.find((m) => m.birth === birth && (m.nickname || null) === nickname);
@@ -201,8 +208,6 @@ function roomJoin(inp, res) {
     return send(res, 409, { error: 'room_full', message: `방 인원 상한(${cap}) 초과` });
   }
   const memberId = genId();
-  // 시 · 음력은 두 사람 방에만 저장(0364 §15 MED-1 a) — 파티 방은 버린다.
-  if (room.kind !== 'pair') { hour = null; cal.value = null; }
   room.members.push({ id: memberId, nickname, birth, createdAt: Date.now(),
     ...(cols ? { hour, cal: cal.value } : {}) });
   return send(res, 200, { roomId: room.id, memberId });

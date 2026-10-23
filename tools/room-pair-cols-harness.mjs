@@ -23,19 +23,74 @@
  *   · 클라(web/roomClient.js · join.js)가 이 키를 읽는 길 — DR 몫.
  *   · ±1 일 경계(자정 직전 · 시간대가 다른 DB) — 로컬 DB 시계 = 이 기기 시계.
  *
- * 쓰는 법: `node tools/room-pair-cols-harness.mjs` (환경: `LUMI_XAMPP`=C:/xampp · `LUMI_HARNESS_TMP`=임시 뿌리)
+ * ★0364 §16-3 측정기 규칙 — **미리 선언한 N 판**(아래 `BUNDLE_N`) 묶음이 게이트다. **단일 판 exit 는 게이트가 아니다**(mysql.exe 빈 stdout 이 판 단위 43 % 라 단일 판 exit 0 은 운이다).
+ *   `node tools/room-pair-cols-harness.mjs --bundle` = 자식 프로세스로 한 판씩 N 번(같은 프로세스 밖 · 판마다 시작 HEAD · DB 원복 확인 · 판마다 원자료 폴더) →
+ *   `judgeBundle()` 한 줄 판정. 판 추가 · 다시 돌려 고르기 0(N+1 판째 = 관측을 고르는 것). 판정은 `bundle-verdict.txt` 에 남는다.
+ *
+ * 쓰는 법: `node tools/room-pair-cols-harness.mjs --bundle` (게이트) · `node tools/room-pair-cols-harness.mjs` (단일 판 — 원자료 보기용)
+ *   환경: `LUMI_XAMPP`=C:/xampp · `LUMI_HARNESS_TMP`=임시 뿌리 · `LUMI_HARNESS_OUT`=원자료 폴더 · `LUMI_HARNESS_NEW_ROOT`=NEW php 문서 루트(빨강 원자료용: 옛 커밋 사본)
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, rmSync, existsSync, appendFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, rmSync, existsSync, appendFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, normalize } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Readable } from 'node:stream';
 import { handleMockApi } from './mock-api.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const SELF = fileURLToPath(import.meta.url);
+/* import 만 하면(시험 PC13) 아무것도 띄우지 않는다 — 실행은 이 파일을 직접 돌릴 때만. */
+const IS_MAIN = !!process.argv[1] && pathToFileURL(normalize(process.argv[1])).href === import.meta.url;
+
+/* ── 0364 §16-3 측정기 규칙 — N 은 **돌리기 전에** 선언된 상수다(환경 변수 · 인자로 못 바꾼다) ── */
+export const BUNDLE_N = 5;
+export const BUNDLE_RULE = '규칙(0364 §16-3): N=' + BUNDLE_N + ' 판 사전 선언 · 합격 = ⓐ 전 판 FAIL 합 0 ∧ ⓑ 검사마다 PASS ≥ 1 판 · ⓒ INVALID 판 수 · 건 수 · 검사 이름 출력'
+  + ' · 한 검사가 ' + BUNDLE_N + ' 판 모두 INVALID 면 판정 불가(합격 아님 → director) · 판 추가 0 · 단일 판 exit 는 게이트 아님';
+
+/**
+ * 판 묶음 판정(순수). pans = [{ results:[{name,status,invalidReads?}], fatal?:string|null }, …] (status = PASS|FAIL|INVALID).
+ * 우선순위: 판 수 ≠ N 또는 FATAL 판 있음 → 불합격 · FAIL 합 > 0 → 불합격 · 어떤 검사가 N 판 모두 INVALID → 판정 불가 ·
+ * 어떤 검사가 PASS 0 판(나머지 사유: 판에서 빠짐) → 불합격 · 그 밖 → 합격. 판정 한 줄(line)에 ⓒ 가 항상 들어간다.
+ */
+export function judgeBundle(pans) {
+  const names = [];
+  for (const p of pans) for (const r of p.results || []) if (!names.includes(r.name)) names.push(r.name);
+  const per = {};
+  for (const n of names) per[n] = { pass: 0, fail: 0, invalid: 0 };
+  let failSum = 0;
+  let invalidPans = 0;
+  let invalidItems = 0;
+  let invalidReads = 0;
+  const fatalPans = [];
+  pans.forEach((p, i) => {
+    if (p.fatal) fatalPans.push(i + 1);
+    let inv = 0;
+    for (const r of p.results || []) {
+      const c = per[r.name];
+      if (r.status === 'PASS') c.pass += 1;
+      else if (r.status === 'FAIL') { c.fail += 1; failSum += 1; } else if (r.status === 'INVALID') { c.invalid += 1; inv += 1; invalidReads += r.invalidReads || 1; }
+    }
+    if (inv > 0) invalidPans += 1;
+    invalidItems += inv;
+  });
+  const allInvalid = names.filter((n) => per[n].invalid === pans.length && pans.length > 0);
+  const noPass = names.filter((n) => per[n].pass === 0);
+  const invalidNames = names.filter((n) => per[n].invalid > 0);
+  let verdict = '합격';
+  let why = '';
+  if (pans.length !== BUNDLE_N) { verdict = '불합격'; why = '판 수 ' + pans.length + ' ≠ N=' + BUNDLE_N; }
+  else if (fatalPans.length) { verdict = '불합격'; why = 'FATAL 판 ' + fatalPans.join(','); }
+  else if (failSum > 0) { verdict = '불합격'; why = 'FAIL 합 ' + failSum; }
+  else if (allInvalid.length) { verdict = '판정 불가'; why = BUNDLE_N + ' 판 모두 INVALID 인 검사: ' + allInvalid.join(' | '); }
+  else if (noPass.length) { verdict = '불합격'; why = 'PASS 0 판인 검사: ' + noPass.join(' | '); }
+  const line = '판정: ' + verdict + (why ? ' (' + why + ')' : '') + ' · 판 ' + pans.length + '/N=' + BUNDLE_N + ' · FAIL 합 ' + failSum
+    + ' · INVALID 판 ' + invalidPans + '/' + pans.length + ' · INVALID 검사 건 ' + invalidItems + ' (빈 읽기 ' + invalidReads + ')'
+    + ' · INVALID 검사 이름 [' + invalidNames.join(' | ') + ']';
+  return { verdict, failSum, invalidPans, invalidItems, invalidReads, invalidNames, allInvalid, noPass, per, line };
+}
 /* 0364 §15 DB2 — 원자료 폴더 기본 = `_workspace/0364/DB2`(`LUMI_HARNESS_OUT` 으로 덮는다 · 판마다 따로 둘 때). */
-const OUT_DIR = process.env.LUMI_HARNESS_OUT ? normalize(process.env.LUMI_HARNESS_OUT) : join(ROOT, '_workspace', '0364', 'DB2');
+const OUT_DIR = process.env.LUMI_HARNESS_OUT ? normalize(process.env.LUMI_HARNESS_OUT) : join(ROOT, '_workspace', '0364', 'DB3');
 /* BASE = 「공격이 먹히던 판」(양성 대조군 · 기본 03a6ad7) · PARENT = 파티 get 바이트 기준(7522425). */
 const BASE_REF = process.env.LUMI_HARNESS_BASE || '03a6ad7';
 const PARENT_REF = process.env.LUMI_HARNESS_PARENT || '7522425';
@@ -54,6 +109,7 @@ const NEW_PORT = 8793;
 const HEAD_PORT = 8794;
 const LIM_PORT = 8795;
 const PAR_PORT = 8796;
+const LIM2_PORT = 8797; // D3 — rooms.day 읽기 권한 없는 사용자(get 첫째 catch)
 const DBNAME = 'lumi_h0364';
 
 const LIMITS = [
@@ -63,9 +119,12 @@ const LIMITS = [
   '±1 일 경계 · 시간대가 다른 DB 안 봄(로컬 DB 시계 = 이 기기 시계)',
 ];
 
-mkdirSync(OUT_DIR, { recursive: true });
-writeFileSync(RAW, '');
-writeFileSync(SUMMARY, '');
+const NEW_ROOT = process.env.LUMI_HARNESS_NEW_ROOT ? normalize(process.env.LUMI_HARNESS_NEW_ROOT) : ROOT;
+if (IS_MAIN && !process.argv.includes('--bundle')) { // 묶음 부모는 원자료 파일을 만지지 않는다(자식 판이 각자 폴더에)
+  mkdirSync(OUT_DIR, { recursive: true });
+  writeFileSync(RAW, '');
+  writeFileSync(SUMMARY, '');
+}
 const raw = (s) => appendFileSync(RAW, s + '\n');
 const results = [];
 /* ★INVALID(0364 §15 DB2 ⑧ · qa-DB D3) — mysql **읽기**가 빈 stdout(또는 종료 코드 ≠ 0)이면 그 값으로 낸 판정은 PASS 도 FAIL 도 아니다.
@@ -76,7 +135,7 @@ function check(name, ok, detail = '') {
   const inv = pendingInvalid;
   pendingInvalid = [];
   const status = inv.length ? 'INVALID' : (ok ? 'PASS' : 'FAIL');
-  results.push({ name, ok, status });
+  results.push({ name, ok, status, invalidReads: inv.length });
   const line = status + ' ' + name + (inv.length ? ' [빈 mysql 읽기: ' + inv.join(' | ') + ']' : '') + (detail ? ' — ' + detail : '');
   appendFileSync(SUMMARY, line + '\n');
   raw('## ' + line);
@@ -155,7 +214,7 @@ async function stopAll() {
   await sleep(1000);
 }
 
-const PORT_LABEL = { [NEW_PORT]: 'NEW', [HEAD_PORT]: 'BASE', [LIM_PORT]: 'LIM', [PAR_PORT]: 'PARENT' };
+const PORT_LABEL = { [NEW_PORT]: 'NEW', [HEAD_PORT]: 'BASE', [LIM_PORT]: 'LIM', [PAR_PORT]: 'PARENT', [LIM2_PORT]: 'LIM2' };
 /** body = 객체(JSON.stringify) 또는 **원문 문자열**(1e400 처럼 JS 객체로는 못 만드는 JSON 수 — INF 는 stringify 가 null 로 바꾼다). */
 async function api(port, action, body) {
   const url = 'http://127.0.0.1:' + port + '/api/room.php?action=' + action;
@@ -183,6 +242,7 @@ function localDay(offset = 0) {
   d.setDate(d.getDate() + offset);
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
+const EXPECT_COLS = 'members.cal:varchar(24):YES members.hour:tinyint(4):YES rooms.day:char(10):YES';
 const keys = (o) => Object.keys(o || {}).join(',');
 const hexId = (rid) => String(rid).replace(/[^0-9a-f]/g, '');
 const memberCount = (rid) => mq("SELECT COUNT(*) FROM members WHERE room_id = '" + hexId(rid) + "';").out;
@@ -206,14 +266,14 @@ async function main() {
   raw('[db] version ' + mysql('SELECT VERSION();', null).out + ' · tz ' + mysql('SELECT @@system_time_zone, NOW();', null).out);
   mysql('CREATE DATABASE ' + DBNAME + ' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;', null);
 
-  // 칸 없는 DB = HEAD 스키마 + HEAD 마이그레이션(프로덕 꼴)
+  // 칸 없는 DB = PARENT 스키마 + PARENT 마이그레이션(프로덕 꼴 · 0364 §16 D6 라벨 교정: 「HEAD」 아님)
   // 「칸 없는 DB」 = PARENT(세 칸이 들어오기 전 판)의 schema + migrate — BASE(03a6ad7) schema 는 CREATE 에 세 칸이 이미 있다.
   const s1 = mysql(gitShow('sql/schema.sql', PARENT_REF));
   const m1 = mysql(gitShow('sql/migrate.sql', PARENT_REF));
-  raw('[db] HEAD schema code=' + s1.code + ' ' + s1.err + ' · HEAD migrate code=' + m1.code + ' ' + m1.err);
+  raw('[db] PARENT(' + PARENT_REF + ') schema code=' + s1.code + ' ' + s1.err + ' · PARENT migrate code=' + m1.code + ' ' + m1.err);
   /* ★「칸 0개」 를 기대하는 질의는 빈 stdout 과 구별이 안 된다(qa-DB D3: 이 자리가 거짓 PASS 였다) ⇒ **COUNT(*)** 로 묻는다 — 기대값이 '0' 이라 빈 출력은 INVALID. */
   const colsOld = mq("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='" + DBNAME + "' AND column_name IN ('hour','cal','day');").out;
-  check('DB0 칸 없는 DB 준비(HEAD schema+migrate · 세 칸 0)', s1.code === 0 && m1.code === 0 && colsOld === '0', 'count=[' + colsOld + ']');
+  check('DB0 칸 없는 DB 준비(PARENT(' + PARENT_REF + ') schema+migrate · 세 칸 0)', s1.code === 0 && m1.code === 0 && colsOld === '0', 'count=[' + colsOld + ']');
   mysql("SET GLOBAL log_output='TABLE'; SET GLOBAL general_log=1;", null); // DATEDIFF 질의 카운터(§15 LOW-2)
 
   // ② php 서버 둘
@@ -242,17 +302,25 @@ async function main() {
     + "  'ratelimit' => ['room_create' => ['limit' => 100000, 'window' => 3600], 'room_join' => ['limit' => 100000, 'window' => 3600]]];\n");
   const prependLim = join(TMP, 'prepend-lim.php');
   writeFileSync(prependLim, "<?php\nfunction lumi_config_path(): string { return '" + fwd(cfgLim) + "'; }\n");
+  const cfgLim2 = join(TMP, 'cfg-lim2.php');
+  writeFileSync(cfgLim2, "<?php\nreturn ['host' => '127.0.0.1', 'port' => " + DB_PORT + ", 'dbname' => '" + DBNAME
+    + "', 'user' => 'lumi_lim2', 'pass' => 'limpw', 'charset' => 'utf8mb4', 'app_env' => 'dev',\n"
+    + "  'ratelimit' => ['room_create' => ['limit' => 100000, 'window' => 3600], 'room_join' => ['limit' => 100000, 'window' => 3600]]];\n");
+  const prependLim2 = join(TMP, 'prepend-lim2.php');
+  writeFileSync(prependLim2, "<?php\nfunction lumi_config_path(): string { return '" + fwd(cfgLim2) + "'; }\n");
   const phpArgs = (port, docroot, pre = prepend) => ['-d', 'auto_prepend_file=' + fwd(pre), '-d', 'display_errors=0',
     '-d', 'log_errors=1', '-d', 'error_log=', '-S', '127.0.0.1:' + port, '-t', docroot];
-  startChild(PHP, phpArgs(NEW_PORT, ROOT), { cwd: ROOT }, 'php NEW:' + NEW_PORT);
+  startChild(PHP, phpArgs(NEW_PORT, NEW_ROOT), { cwd: NEW_ROOT }, 'php NEW:' + NEW_PORT);
   startChild(PHP, phpArgs(HEAD_PORT, HEAD_TREE), { cwd: HEAD_TREE }, 'php BASE:' + HEAD_PORT);
   startChild(PHP, phpArgs(PAR_PORT, PAR_TREE), { cwd: PAR_TREE }, 'php PARENT:' + PAR_PORT);
-  startChild(PHP, phpArgs(LIM_PORT, ROOT, prependLim), { cwd: ROOT }, 'php LIM:' + LIM_PORT);
+  startChild(PHP, phpArgs(LIM_PORT, NEW_ROOT, prependLim), { cwd: NEW_ROOT }, 'php LIM:' + LIM_PORT);
+  startChild(PHP, phpArgs(LIM2_PORT, NEW_ROOT, prependLim2), { cwd: NEW_ROOT }, 'php LIM2:' + LIM2_PORT);
   const up = async (port) => { try { await fetch('http://127.0.0.1:' + port + '/api/room.php?action=x'); return true; } catch { return false; } };
   await waitFor(() => up(NEW_PORT), 'php NEW');
   await waitFor(() => up(HEAD_PORT), 'php BASE');
   await waitFor(() => up(PAR_PORT), 'php PARENT');
   await waitFor(() => up(LIM_PORT), 'php LIM');
+  await waitFor(() => up(LIM2_PORT), 'php LIM2');
 
   const today = localDay();
   const CAL = 'lunar:1990-09-15:unknown';
@@ -292,13 +360,12 @@ async function main() {
 
   /* ── 마이그레이션(작업 트리 migrate.sql 두 번 = 멱등) ── */
   // ★작업 트리 파일은 이 프로세스가 읽는다(셸 인자로 넘기지 않는다).
-  const { readFileSync } = await import('node:fs');
   const mig = readFileSync(join(ROOT, 'sql', 'migrate.sql'), 'utf8');
   const g1 = mysql(mig);
   const g2 = mysql(mig);
   const colsNew = mq("SELECT CONCAT(table_name,'.',column_name,':',column_type,':',is_nullable) FROM information_schema.columns WHERE table_schema='" + DBNAME + "' AND column_name IN ('hour','cal','day') ORDER BY 1;").out.split(/\r?\n/).join(' '); // ★윈도우 mysql.exe 는 \r\n — \n 만 갈면 \r 이 남아 같은 값이 다르다(run3 실측)
   check('M1 migrate.sql 두 번(멱등 · 오류 0) → 세 칸', g1.code === 0 && g2.code === 0
-    && colsNew === 'members.cal:varchar(24):YES members.hour:tinyint(4):YES rooms.day:char(10):YES', 'code ' + g1.code + '/' + g2.code + ' ' + g1.err + g2.err + ' cols=[' + colsNew + ']');
+    && colsNew === EXPECT_COLS, 'code ' + g1.code + '/' + g2.code + ' ' + g1.err + g2.err + ' cols=[' + colsNew + ']');
   const oldQ = mq("SELECT COUNT(*) FROM members WHERE hour IS NOT NULL OR cal IS NOT NULL;");
   const oldRows = oldQ.out;
   check('M2 기존 행은 NULL(회귀 0)', oldRows === '0', 'non-null=' + oldRows + ' (mysql code=' + oldQ.code + (oldQ.err ? ' err=' + oldQ.err : '') + ')');
@@ -308,7 +375,7 @@ async function main() {
   const fs1 = mysql(readFileSync(join(ROOT, 'sql', 'schema.sql'), 'utf8'), FRESH);
   const fm1 = mysql(mig, FRESH);
   const colsFresh = mq("SELECT CONCAT(table_name,'.',column_name,':',column_type,':',is_nullable) FROM information_schema.columns WHERE table_schema='" + FRESH + "' AND column_name IN ('hour','cal','day') ORDER BY 1;", null).out.split(/\r?\n/).join(' ');
-  check('M3 새 배포(작업 트리 schema.sql → migrate.sql) → 같은 세 칸 · 오류 0', fs1.code === 0 && fm1.code === 0 && colsFresh === colsNew,
+  check('M3 새 배포(작업 트리 schema.sql → migrate.sql) → 같은 세 칸 · 오류 0', fs1.code === 0 && fm1.code === 0 && colsFresh === EXPECT_COLS, // ★0364 §16 D2 — 앞 check(M1)가 먹은 colsNew 를 다시 쓰지 않는다(M1 읽기가 비면 M3 가 거짓 FAIL). 기대값 = 상수 · M3 는 자기 읽기(colsFresh)만.
     'code ' + fs1.code + '/' + fm1.code + ' ' + fs1.err + fm1.err + ' cols=[' + colsFresh + ']');
   mysql('DROP DATABASE ' + FRESH + ';', null);
 
@@ -365,6 +432,7 @@ async function main() {
     if (r.status !== 400 || j.status !== 400) calMiss.push(JSON.stringify(c) + '→' + r.status + '/' + j.status);
   }
   check('B7 cal 꼴 밖 → 400 invalid_cal(create · join) · ' + calBad.length + ' 칸', calMiss.length === 0, calMiss.join(' '));
+  check('B7b 두 사람 방 join 이 꼴 밖 cal 로 400 이어도 멤버 행을 남기지 않는다(락 안 롤백) · COUNT 2', memberCount(b.body.roomId) === '2', 'COUNT=' + memberCount(b.body.roomId));
   // day 모양
   const dayBad = [localDay(2), localDay(-2), '2026-02-30', '20261020', today + '\n', 7];
   const dayMiss = [];
@@ -403,6 +471,27 @@ async function main() {
     'top=' + keys(pn.body) + ' member=' + keys(pn.body.members[0]));
   check('B10c 파티 get = PARENT(' + PARENT_REF + ') 응답 바이트(ttl 제외)', noTtl(pn.body) === noTtl(pp.body),
     '\nNEW    ' + noTtl(pn.body) + '\nPARENT ' + noTtl(pp.body));
+  /* ★0364 §16 D1 — 파티 방은 hour · cal 을 **꼴 검사 전에** 버린다: 꼴 밖 값도 200 · 저장 NULL · PARENT(7522425) 와 같은 상태 · 응답 키.
+   *   pair 꼴 밖은 B7 이 400 으로 지킨다. */
+  const oddBodies = [{ cal: 'solar' }, { cal: 'x' }, { cal: 7 }, { hour: 'x' }, { hour: 7, cal: 'lunar' }];
+  const d1Bad = [];
+  for (const odd of oddBodies) {
+    const tag = JSON.stringify(odd);
+    const cN = await api(NEW_PORT, 'create', { kind: 'party', birth: '1990-11-03', nickname: '파티', ...odd });
+    const cP = await api(PAR_PORT, 'create', { kind: 'party', birth: '1990-11-03', nickname: '파티', ...odd });
+    const none = { status: 'n/a', body: {} };
+    const jN = cN.status === 200 ? await api(NEW_PORT, 'join', { roomId: cN.body.roomId, birth: '1992-02-02', nickname: '지훈', ...odd }) : none;
+    const jP = cP.status === 200 ? await api(PAR_PORT, 'join', { roomId: cP.body.roomId, birth: '1992-02-02', nickname: '지훈', ...odd }) : none;
+    const sameShape = cN.status === cP.status && keys(cN.body) === keys(cP.body) && jN.status === jP.status && keys(jN.body) === keys(jP.body);
+    const hostRow = cN.status === 200 ? await api(NEW_PORT, 'get', { roomId: cN.body.roomId }) : none;
+    const hid = hostRow.body.hostId;
+    const stored = cN.status === 200 && jN.status === 200
+      && dbHour(hid) === 'NULL' && dbCal(hid) === 'NULL' && dbHour(jN.body.memberId) === 'NULL' && dbCal(jN.body.memberId) === 'NULL';
+    if (!(cN.status === 200 && jN.status === 200 && sameShape && stored)) {
+      d1Bad.push(tag + '→create ' + cN.status + '/' + cP.status + ' join ' + jN.status + '/' + jP.status + ' same=' + sameShape + ' stored=' + stored);
+    }
+  }
+  check('B10e 파티 방 꼴 밖 hour · cal(' + oddBodies.length + ' 칸 · create · join) → 200 · 저장 NULL · PARENT 와 같은 상태 · 응답 키(D1)', d1Bad.length === 0, d1Bad.join(' | '));
   const pz = await api(NEW_PORT, 'get', { roomId: p.body.roomId });
   check('B10d 파티 get 재호출도 같은 바이트(결정론 · ttl 제외)', noTtl(pz.body) === noTtl(pn.body));
 
@@ -448,6 +537,24 @@ async function main() {
   check('G1 get 의 비-42S22 예외(칸 읽기 권한 없음) → 500 db_error · members 없는 200 아님',
     limGet.status === 500 && limGet.body && limGet.body.error === 'db_error' && !('members' in limGet.body), 'status=' + limGet.status + ' ' + limGet.text);
 
+  /* ★0364 §16 D3 — get **첫째 catch**(rooms.day 읽기 권한 없음 · 1143) 를 실행으로 친다(G1 은 둘째 catch 만). 비-42S22 → 500 db_error · day 빠진 200 아님. */
+  mysql("CREATE USER IF NOT EXISTS 'lumi_lim2'@'127.0.0.1' IDENTIFIED BY 'limpw'; CREATE USER IF NOT EXISTS 'lumi_lim2'@'localhost' IDENTIFIED BY 'limpw';", null);
+  for (const host of ['127.0.0.1', 'localhost']) {
+    const u = "'lumi_lim2'@'" + host + "'";
+    mysql('GRANT ALL ON ' + DBNAME + '.members TO ' + u + '; GRANT ALL ON ' + DBNAME + '.lumi_rate_limits TO ' + u + '; '
+      + 'GRANT INSERT, UPDATE, DELETE ON ' + DBNAME + '.rooms TO ' + u + '; '
+      + 'GRANT SELECT (id, code, host_id, kind, country, locale, close_friends, created_at, expires_at, opened_at) ON ' + DBNAME + '.rooms TO ' + u + '; FLUSH PRIVILEGES;', null);
+  }
+  const lim2Read = spawnSync(MYSQL, ['-h', '127.0.0.1', '-P', String(DB_PORT), '-u', 'lumi_lim2', '-plimpw', '--batch', '--skip-column-names', DBNAME],
+    { input: 'SELECT day FROM rooms LIMIT 1;', encoding: 'utf8' });
+  raw('[LIM2 control] SELECT day code=' + lim2Read.status + ' err=' + (lim2Read.stderr || '').trim().slice(0, 160));
+  const lim2Ok = await api(LIM2_PORT, 'create', { kind: 'pair', birth: '1990-11-03', nickname: 'lim2' });
+  check('G2a 대조 — rooms.day 읽기 권한 없는 사용자는 day 를 못 읽는다 · 정상 create(day 없이)는 된다', lim2Read.status !== 0 && lim2Ok.status === 200,
+    'select-day code=' + lim2Read.status + ' create=' + lim2Ok.status + ' ' + lim2Ok.text);
+  const lim2Get = await api(LIM2_PORT, 'get', { roomId: b.body.roomId });
+  check('G2 get 첫째 catch(rooms.day 권한 없음 · 비-42S22) → 500 db_error · day 빠진 200 아님(D3)',
+    lim2Get.status === 500 && lim2Get.body && lim2Get.body.error === 'db_error' && !('members' in lim2Get.body), 'status=' + lim2Get.status + ' ' + lim2Get.text);
+
   // 410 — 만료 방 합류
   mysql("UPDATE rooms SET expires_at = NOW() - INTERVAL 1 MINUTE WHERE id = '" + hexId(b.body.roomId) + "';");
   const bx = await api(NEW_PORT, 'join', { roomId: b.body.roomId, birth: '1992-02-02', nickname: '지훈', hour: 1 });
@@ -474,23 +581,72 @@ async function main() {
   check('B14 BASE 코드 × 칸 있는 DB → create · get 200', hb.status === 200 && hbg.status === 200, hb.status + '/' + hbg.status);
 }
 
-let fatal = null;
-try {
-  await main();
-} catch (e) {
-  fatal = e;
-  raw('[fatal] ' + (e && e.stack || e));
-  console.error('fatal:', e && e.message);
-} finally {
-  await stopAll();
-  try { rmSync(TMP, { recursive: true, force: true }); raw('[cleanup] 임시 폴더 지움'); } catch (e) { raw('[cleanup] 못 지움 ' + e.message); }
+/** 단일 판 — 원자료 보기용. exit 는 게이트가 아니다(0364 §16-3) — 게이트는 --bundle 의 판정 한 줄. */
+async function runSingle() {
+  let fatal = null;
+  try {
+    await main();
+  } catch (e) {
+    fatal = e;
+    raw('[fatal] ' + (e && e.stack || e));
+    console.error('fatal:', e && e.message);
+  } finally {
+    await stopAll();
+    try { rmSync(TMP, { recursive: true, force: true }); raw('[cleanup] 임시 폴더 지움'); } catch (e) { raw('[cleanup] 못 지움 ' + e.message); }
+  }
+  const count = (st) => results.filter((r) => r.status === st).length;
+  const fails = count('FAIL');
+  const invalids = count('INVALID');
+  /* 단일 판 exit: FAIL 0 ∧ INVALID 0 ∧ FATAL 0 일 때만 0 (INVALID 는 판정 불능 — 통과가 아니다). 그러나 이 exit 는 게이트가 아니다(판 단위 INVALID ≈ 43 %). */
+  const tail = '\n(단일 판 — exit 는 게이트가 아니다: 게이트 = --bundle 의 판정 한 줄 · 0364 §16-3)\n합계 ' + results.length + ' · PASS ' + count('PASS') + ' · FAIL ' + fails + ' · INVALID ' + invalids + (fatal ? ' · FATAL ' + fatal.message : '')
+    + '\n못 보는 것: ' + LIMITS.join(' · ');
+  appendFileSync(SUMMARY, tail + '\n');
+  const head = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
+  writeFileSync(join(OUT_DIR, 'results.json'), JSON.stringify({ head, fatal: fatal ? fatal.message : null,
+    results: results.map((r) => ({ name: r.name, status: r.status, invalidReads: r.invalidReads })) }, null, 1));
+  console.log(tail);
+  process.exit(fails === 0 && invalids === 0 && !fatal ? 0 : 1);
 }
-const count = (st) => results.filter((r) => r.status === st).length;
-const fails = count('FAIL');
-const invalids = count('INVALID');
-/* ★INVALID >= 1 이면 exit != 0 (0364 §15 DB2 ⑧) — 판정 불능은 통과가 아니다. 재시도 0. */
-const tail = '\n합계 ' + results.length + ' · PASS ' + count('PASS') + ' · FAIL ' + fails + ' · INVALID ' + invalids + (fatal ? ' · FATAL ' + fatal.message : '')
-  + '\n못 보는 것: ' + LIMITS.join(' · ');
-appendFileSync(SUMMARY, tail + '\n');
-console.log(tail);
-process.exit(fails === 0 && invalids === 0 && !fatal ? 0 : 1);
+
+/** 묶음 — 자식 프로세스로 N 판(같은 프로세스 밖) → judgeBundle 한 줄. 판 추가 0. */
+async function runBundle() {
+  const base = process.env.LUMI_HARNESS_OUT ? normalize(process.env.LUMI_HARNESS_OUT) : join(ROOT, '_workspace', '0364', 'DB3', 'bundle');
+  mkdirSync(base, { recursive: true });
+  const verdictFile = join(base, 'bundle-verdict.txt');
+  writeFileSync(verdictFile, '');
+  const out = (l) => { appendFileSync(verdictFile, l + '\n'); console.log(l); };
+  out('# ' + BUNDLE_RULE);
+  const head = () => spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
+  const pans = [];
+  for (let i = 1; i <= BUNDLE_N; i += 1) {
+    const dir = join(base, 'pan' + i);
+    mkdirSync(dir, { recursive: true });
+    const h0 = head();
+    const r = spawnSync(process.execPath, [SELF], { env: { ...process.env, LUMI_HARNESS_OUT: dir }, encoding: 'utf8', maxBuffer: 1 << 26 });
+    writeFileSync(join(dir, 'stdout.txt'), (r.stdout || '') + (r.stderr || ''));
+    const h1 = head();
+    let data = null;
+    try { data = JSON.parse(readFileSync(join(dir, 'results.json'), 'utf8')); } catch { data = null; }
+    // DB 원복: 3307 이 닫혀 있고 임시 폴더(자식 PID)가 없어야 한다.
+    const ping = spawnSync(MYSQLADMIN, ['-h', '127.0.0.1', '-P', String(DB_PORT), '-u', 'root', 'ping'], { encoding: 'utf8' });
+    const tmpGone = !existsSync(join(process.env.LUMI_HARNESS_TMP || tmpdir(), 'lumi-0364-db-' + r.pid));
+    const restored = ping.status !== 0 && tmpGone;
+    const pan = data ? { results: data.results, fatal: data.fatal } : { results: [], fatal: 'results.json 없음(자식 종료 코드 ' + r.status + ')' };
+    if (!restored) pan.fatal = (pan.fatal ? pan.fatal + ' · ' : '') + 'DB 원복 실패(3307 ping=' + ping.status + ' tmpGone=' + tmpGone + ')';
+    if (h0 !== h1) pan.fatal = (pan.fatal ? pan.fatal + ' · ' : '') + 'HEAD 가 판 도중 바뀜 ' + h0 + '→' + h1;
+    pans.push(pan);
+    const cnt = (st) => pan.results.filter((x) => x.status === st).length;
+    out('pan' + i + ': 시작 HEAD ' + h0 + ' · 자식 exit ' + r.status + '(게이트 아님) · PASS ' + cnt('PASS') + ' · FAIL ' + cnt('FAIL') + ' · INVALID ' + cnt('INVALID')
+      + ' [' + pan.results.filter((x) => x.status === 'INVALID').map((x) => x.name.split(' ')[0]).join(',') + '] · DB 원복 ' + (restored ? '확인' : '실패')
+      + (pan.fatal ? ' · FATAL ' + pan.fatal : '') + ' · 원자료 ' + dir);
+  }
+  const j = judgeBundle(pans);
+  out(j.line);
+  out('못 보는 것: ' + LIMITS.join(' · '));
+  process.exit(j.verdict === '합격' ? 0 : 1);
+}
+
+if (IS_MAIN) {
+  if (process.argv.includes('--bundle')) await runBundle();
+  else await runSingle();
+}

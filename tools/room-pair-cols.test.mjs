@@ -275,8 +275,17 @@ test('PC10 room.php — 재합류 UPDATE 0 · get 두 catch 는 is_missing_colum
 
 test('PC11 room.php — 파티 방 시 · 음력 버림(create · join 락 안) · 세 키는 pair 만 · 파티+day 거절이 input_day 앞', () => {
   const src = stripPhpComments(read('api/room.php'));
-  assert.match(src, /\$locked\['kind'\] !== 'pair'\)\s*\{\s*\$hour = null;\s*\$cal\s*= null;/, 'join 락 안 파티 hour/cal 버림이 없다');
-  assert.match(src, /\$kind !== 'pair'\)\s*\{\s*\$hour = null;\s*\$cal\s*= null;/, 'create 파티 hour/cal 버림이 없다');
+  /* 0364 §16 D1 — 파티 방은 hour · cal 을 **꼴 검사 전에** 버린다: 읽기(input_hour · 꼴 검사)가 pair 분기 **안**에만 있다. */
+  assert.match(src, /\$hour = null;\s*\$cal\s*= null;\s*if \(\$locked\['kind'\] === 'pair'\) \{\s*\[, \$hour\] = input_hour\(\);\s*\[, \$cal, \$calOk\] = cal_parse\(\);\s*if \(!\$calOk\) \{\s*\$pdo->rollBack\(\);\s*json_out\(\['error' => 'invalid_cal'\], 400\);/,
+    'join 락 안 kind 를 본 뒤에만 hour/cal 읽기 · 꼴 검사(꼴 밖 = 롤백 후 400)가 아니다');
+  assert.match(src, /\$hour = null;\s*\$cal\s*= null;\s*if \(\$kind === 'pair'\) \{\s*\[, \$hour\] = input_hour\(\);\s*\[, \$cal\]\s*= input_cal\(\);/,
+    'create 의 hour/cal 읽기 · 꼴 검사가 pair 분기 안이 아니다');
+  const create0 = src.slice(src.indexOf('function room_create('), src.indexOf('function room_join('));
+  assert.equal((create0.match(/input_cal\(\)/g) || []).length, 1, 'create 에 input_cal 호출이 pair 분기 밖에도 있다');
+  const join0 = src.slice(src.indexOf('function room_join('), src.indexOf('function room_get('));
+  const lockAt = join0.indexOf('FOR UPDATE');
+  assert.ok(lockAt > 0 && join0.indexOf('cal_parse()') > lockAt && join0.indexOf('input_hour()') > lockAt, 'join 의 hour/cal 읽기가 FOR UPDATE 락(kind 확정) 앞에 있다');
+  assert.ok(!/input_cal\(\)/.test(join0), 'join 에 input_cal(400 즉시) 호출이 남았다 — 락 안에서는 cal_parse + 롤백이다');
   assert.match(src, /\$hasPairCols = \$isPair && \$hasDay && \$hasMemberCols;/, '세 키가 pair 한정이 아니다');
   const create = src.slice(src.indexOf('function room_create('), src.indexOf('function room_join('));
   const rejectAt = create.indexOf("json_out(['error' => 'invalid_day'], 400)");
@@ -329,4 +338,99 @@ test('PC8 ★room.php 의 앵커 정규식 전부 D 플래그 또는 \\z(끝 줄
   // 양성 · 음성 대조 — 탐지기가 실제로 문다(빈 결과로 초록이 되지 않게).
   const probe = anchoredPhpRegexes("x('/^(\\d{4})$/', 1); y('/^a$/D'); z('/^b\\z/');");
   assert.deepEqual(probe.map(endsSafe), [false, true, true], '탐지기가 $ / D / \\z 를 못 가른다');
+});
+
+/* ── 0364 §16 DB3 ─────────────────────────────────────────────────────────────── */
+test('PC13 ★D5·D1 목 — 파티 방 create · join 은 꼴 밖 hour · cal 도 200 · 응답 키 0 · 저장 null / 두 사람 방 꼴 밖 cal 은 400 그대로', async () => {
+  const stores = mock._stores;
+  assert.ok(stores && stores.rooms instanceof Map, '목이 _stores.rooms 를 안 내보낸다');
+  const stored = (rid, mid) => stores.rooms.get(rid).members.find((m) => m.id === mid);
+  const odd = [{ hour: 7, cal: 'lunar' }, { cal: 'lunar:1990-09-15:leap' }, { cal: 'solar' }, { cal: 'x' }, { cal: 7 }, { hour: 'x' }];
+  for (const o of odd) {
+    const tag = JSON.stringify(o);
+    const made = await call('create', { kind: 'party', birth: '1990-11-03', nickname: '호스트', ...o });
+    assert.equal(made.status, 200, 'create 파티 ' + tag + ' 가 200 이 아니다: ' + JSON.stringify(made.body));
+    assert.deepEqual(Object.keys(made.body).sort(), ['code', 'roomId'], 'create 응답 키 ' + tag);
+    const host = stores.rooms.get(made.body.roomId).members[0];
+    assert.deepEqual([host.hour ?? null, host.cal ?? null], [null, null], 'create 파티 저장이 null 이 아니다 ' + tag);
+    const j = await call('join', { roomId: made.body.roomId, birth: '1992-02-02', nickname: '게스트', ...o });
+    assert.equal(j.status, 200, 'join 파티 ' + tag + ' 가 200 이 아니다: ' + JSON.stringify(j.body));
+    assert.deepEqual(Object.keys(j.body).sort(), ['memberId', 'roomId'], 'join 응답에 hour/cal 키가 샌다 ' + tag);
+    const g = stored(made.body.roomId, j.body.memberId);
+    assert.deepEqual([g.hour ?? null, g.cal ?? null], [null, null], 'join 파티 저장이 null 이 아니다 ' + tag);
+  }
+  // 대조: 두 사람 방은 꼴 밖 cal 을 여전히 400 (create · join) · 꼴 안 값은 저장
+  const pair = await call('create', { kind: 'pair', birth: '1990-11-03', nickname: '호스트', hour: 7, day: localToday() });
+  assert.equal(pair.status, 200);
+  for (const bad of ['solar', 'x', 7]) {
+    const c = await call('create', { kind: 'pair', birth: '1990-11-03', cal: bad, day: localToday() });
+    assert.equal(c.status, 400, 'pair create cal ' + JSON.stringify(bad));
+    const j = await call('join', { roomId: pair.body.roomId, birth: '1992-02-02', nickname: '게스트', cal: bad });
+    assert.equal(j.status, 400, 'pair join cal ' + JSON.stringify(bad));
+    assert.equal(j.body.error, 'invalid_cal');
+  }
+  assert.equal(stores.rooms.get(pair.body.roomId).members.length, 1, '400 난 pair join 이 멤버를 남겼다');
+  const ok = await call('join', { roomId: pair.body.roomId, birth: '1992-02-02', nickname: '게스트', hour: 3, cal: 'lunar:1990-09-15:unknown' });
+  assert.equal(ok.status, 200);
+  const okRow = stored(pair.body.roomId, ok.body.memberId);
+  assert.deepEqual([okRow.hour, okRow.cal], [3, 'lunar:1990-09-15:unknown']);
+});
+
+test('PC14 ★측정기 규칙 §16-3 — judgeBundle: N=5 사전 선언 · 합성 판 묶음 넷 + 뮤턴트 대조', async () => {
+  const h = await import('./room-pair-cols-harness.mjs'); // import 만 — 아무것도 띄우지 않는다(IS_MAIN)
+  assert.equal(h.BUNDLE_N, 5, 'N 은 5 로 사전 선언돼 있어야 한다');
+  assert.match(h.BUNDLE_RULE, /N=5/);
+  assert.match(h.BUNDLE_RULE, /단일 판 exit 는 게이트 아님/);
+  const N = h.BUNDLE_N;
+  const names = ['A1', 'B2', 'C3'];
+  const pan = (over = {}) => ({ results: names.map((n) => ({ name: n, status: over[n] || 'PASS', invalidReads: 1 })), fatal: null });
+  const bundle = (fn) => Array.from({ length: N }, (_, i) => fn(i));
+  // ① 전 PASS → 합격
+  const all = h.judgeBundle(bundle(() => pan()));
+  assert.equal(all.verdict, '합격'); assert.equal(all.failSum, 0); assert.equal(all.invalidPans, 0);
+  // ② FAIL 1 → 불합격 (한 판이라도)
+  const f1 = h.judgeBundle(bundle((i) => (i === 3 ? pan({ B2: 'FAIL' }) : pan())));
+  assert.equal(f1.verdict, '불합격'); assert.equal(f1.failSum, 1);
+  // ③ 한 검사 5 판 모두 INVALID → 판정 불가(합격 아님)
+  const iv = h.judgeBundle(bundle(() => pan({ C3: 'INVALID' })));
+  assert.equal(iv.verdict, '판정 불가'); assert.deepEqual(iv.allInvalid, ['C3']);
+  // ④ INVALID 섞인 합격: 검사마다 PASS ≥ 1 판 · FAIL 0 → 합격 · INVALID 판 수 · 건 수 · 이름이 줄에 찍힌다
+  const mix = h.judgeBundle(bundle((i) => (i === 0 ? pan({ A1: 'INVALID' }) : i === 2 ? pan({ A1: 'INVALID', B2: 'INVALID' }) : pan())));
+  assert.equal(mix.verdict, '합격'); assert.equal(mix.invalidPans, 2); assert.equal(mix.invalidItems, 3);
+  assert.deepEqual(mix.invalidNames, ['A1', 'B2']);
+  assert.match(mix.line, /INVALID 판 2\/5/); assert.match(mix.line, /INVALID 검사 건 3/); assert.match(mix.line, /A1 \| B2/);
+  // ⑤ 판 수 ≠ N → 불합격(판 추가 · 덜 돌리기 0) · FATAL 판 → 불합격
+  assert.equal(h.judgeBundle(bundle(() => pan()).slice(0, 4)).verdict, '불합격');
+  assert.equal(h.judgeBundle([...bundle(() => pan()), pan()]).verdict, '불합격', '6 판째는 관측을 고르는 것 — 합격이 될 수 없다');
+  assert.equal(h.judgeBundle(bundle((i) => (i === 1 ? { ...pan(), fatal: 'x' } : pan()))).verdict, '불합격');
+  // ⑥ 뮤턴트 대조 — 「판정 불가」·ⓑ 갈래를 지운 사본이면 ③ 이 합격으로 샌다 → 이 시험이 그것을 문다
+  const src = read('tools/room-pair-cols-harness.mjs');
+  assert.match(src, /else if \(allInvalid\.length\) \{ verdict = '판정 불가'/, '판정 불가 갈래가 사라졌다');
+  assert.match(src, /else if \(noPass\.length\) \{ verdict = '불합격'/, 'ⓑ(PASS 0 판) 갈래가 사라졌다');
+  const mutant = src.replace(/ *else if \(allInvalid\.length\) \{[^\n]*\n/, '').replace(/ *else if \(noPass\.length\) \{[^\n]*\n/, '');
+  assert.notEqual(mutant, src, '뮤턴트가 안 만들어졌다(NOOP)');
+  const mjs = join(ROOT, '_workspace', '0364', 'DB3', 'mutant-judge.mjs');
+  const { mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+  mkdirSync(dirname(mjs), { recursive: true });
+  writeFileSync(mjs, mutant.replace("from './mock-api.mjs'", "from '../../../tools/mock-api.mjs'"));
+  try {
+    const m = await import('file:///' + mjs.replace(/\\/g, '/'));
+    assert.equal(m.judgeBundle(bundle(() => pan({ C3: 'INVALID' }))).verdict, '합격', '뮤턴트가 ③ 을 합격으로 안 샌다 — 이 시험이 ⓑ 를 못 문다');
+  } finally {
+    rmSync(mjs, { force: true });
+  }
+  // 하네스가 규칙을 실제로 쓴다(묶음 모드 · 판별 원자료 파일 · 첫 줄에 규칙)
+  assert.match(src, /process\.argv\.includes\('--bundle'\)/);
+  assert.match(src, /out\('# ' \+ BUNDLE_RULE\)/, '묶음 출력 첫 줄에 규칙을 안 찍는다');
+  assert.match(src, /judgeBundle\(pans\)/);
+});
+
+test('PC15 ★D2·D3·D1·D6 하네스 — M3 는 앞 check 읽기를 재사용 안 함 · get 첫째 catch(rooms.day 권한) 실행 · 파티 꼴 밖 검사 · 라벨', () => {
+  const h = read('tools/room-pair-cols-harness.mjs');
+  assert.ok(!/colsFresh === colsNew/.test(h), 'M3 가 M1 의 colsNew 를 다시 쓴다(D2)');
+  assert.match(h, /colsFresh === EXPECT_COLS/, 'M3 가 상수 기대값과 자기 읽기를 비교하지 않는다');
+  assert.match(h, /SELECT \(id, code, host_id, kind, country, locale, close_friends, created_at, expires_at, opened_at\) ON/, 'D3 LIM2 의 day 뺀 권한 부여가 없다');
+  assert.match(h, /check\('G2 get 첫째 catch/, 'D3 G2 검사가 없다');
+  assert.match(h, /check\('B10e 파티 방 꼴 밖 hour/, 'D1 B10e 검사가 없다');
+  assert.ok(!/HEAD schema\+migrate/.test(h), 'D6 라벨이 아직 HEAD 다');
 });
