@@ -128,8 +128,11 @@ function input_hour(): array
     $h = null;
     if (is_int($v)) {
         $h = $v;
-    } elseif (is_float($v) && floor($v) === $v) {
-        $h = (int) $v;
+    } elseif (is_float($v)) {
+        // ★(int) cast 앞에서 걸러낸다 — INF · 2^64 근처 · 1e20 의 (int) 는 정의되지 않았거나 0 으로 떨어진다(0364 §15 · qa-DB D1).
+        if (is_finite($v) && $v >= 0 && $v <= 23 && floor($v) === $v) {
+            $h = (int) $v;
+        }
     } elseif (is_string($v) && preg_match(ROOM_HOUR_RE, $v)) {
         $h = (int) $v;
     }
@@ -234,10 +237,17 @@ function room_create(): void
     // 0364 DB — 새 검증은 valid_birth 와 같은 자리(레이트리밋 앞 · 잘못된 요청은 슬롯 소모 0).
     [, $hour] = input_hour();
     [, $cal]  = input_cal();
-    $day      = input_day();
     // ★파티 방 day = 400(0364 §9-4 덧 ⑥) — day 는 v2 두 사람 방의 표지(kind='pair' ∧ day). v1 클라는 day 를 안 보낸다.
-    if ($day !== null && $kind !== 'pair') {
+    //   ★DATEDIFF **앞**에서 거절한다(0364 §15 LOW-2 — 질의 0 으로 거절).
+    [, $rawDay] = raw_input('day');
+    if ($kind !== 'pair' && $rawDay !== null && $rawDay !== '') {
         json_out(['error' => 'invalid_day'], 400);
+    }
+    $day = input_day();
+    // ★시 · 음력은 **두 사람 방(kind='pair')에만** 저장한다(0364 §15 MED-1 a — 소비자 0 · 데이터 최소화). 파티 방은 400 아니고 버린다(null).
+    if ($kind !== 'pair') {
+        $hour = null;
+        $cal  = null;
     }
 
     // ★ 레이트리밋(T2): 입력 검증 후 · cleanup·INSERT(무거운 DB) 이전.
@@ -293,8 +303,8 @@ function room_join(): void
         json_out(['error' => 'invalid_birth'], 400);
     }
     // 0364 DB — 새 검증은 valid_birth 와 같은 자리(레이트리밋 앞). 합류는 day 를 안 받는다(방의 날 = 호스트 create).
-    [$hasHour, $hour] = input_hour();
-    [$hasCal, $cal]   = input_cal();
+    [, $hour] = input_hour();
+    [, $cal]  = input_cal();
     if (($code === null || $code === '') && ($roomId === null || $roomId === '')) {
         json_out(['error' => 'missing_fields', 'message' => 'code 또는 roomId 필요'], 400);
     }
@@ -344,6 +354,11 @@ function room_join(): void
 
         // 방 kind 로 상한 분기(pair≤2·party≤12). 미지정/알수없는 kind → party 상한 폴백.
         $cap = ($locked['kind'] === 'pair') ? PAIR_MAX_MEMBERS : PARTY_MAX_MEMBERS;
+        // ★시 · 음력은 두 사람 방에만 저장 — 락 안 kind(TOCTOU · cap 과 같은 자리). 파티 방은 버린다(0364 §15 MED-1 a).
+        if ($locked['kind'] !== 'pair') {
+            $hour = null;
+            $cal  = null;
+        }
 
         // ★ 멱등 재합류 불변(A3): 같은 방에 (birth, nickname) 동일 멤버가 이미 있으면
         //   새 행을 넣지 않고 기존 memberId 를 되돌린다. 게스트가 새로고침/재스캔해도
@@ -358,16 +373,9 @@ function room_join(): void
         )->fetch();
         if ($existing) {
             // 이미 로스터에 있는 멤버 — 상한(cap) 재검사 없이 그대로 반환(중복 카운트 아님).
-            // ★0364(0362 갈림 G7 = A): dedup 키 그대로 · 몸에 hour/cal 키가 **있을 때만** 락 안 한 줄 UPDATE.
-            //   키 없는 옛 클라 재합류 = 질의 0(HEAD 그대로 · 값 유지). 칸 없는 DB(42S22) = 건너뜀.
-            if ($hasHour || $hasCal) {
-                exec_compat(
-                    'UPDATE members SET hour = IF(?, ?, hour), cal = IF(?, ?, cal) WHERE id = ?',
-                    [$hasHour ? 1 : 0, $hour, $hasCal ? 1 : 0, $cal, $existing['id']],
-                    null,
-                    []
-                );
-            }
+            // ★0364 §15 MED-2(0362 갈림 G7 = A → C): **재합류는 쓰지 않는다.** dedup 키(room · birth · nickname)와 memberId 는
+            //   get 으로 누구나 읽는다 ⇒ 재합류 UPDATE = 인증 없는 남의 행 쓰기(꽉 찬 방에서도 200). 첫 값이 남는다.
+            //   (시를 바꾸려면 새 방 — 방 공유층 입력은 두 기기 모두 서버 get 값이라 R2 는 깨지지 않는다.)
             $pdo->commit();
             json_out(['roomId' => $room['id'], 'memberId' => $existing['id']]);
         }
@@ -437,7 +445,12 @@ function room_get(): void
             [$hasOpenedAt, $hasDay, $found] = [$wantOpened, $wantDay, true];
             break;
         } catch (PDOException $e) {
-            // 마이그레이션 전 서버 — 다음 후보(옛 칸)로 다시 읽는다.
+            // 마이그레이션 전 서버(Unknown column · 42S22) **일 때만** 다음 후보(옛 칸)로 다시 읽는다.
+            // 그 밖 예외는 숨기지 않는다 — error_log + 500(exec_compat 과 같은 꼴 · 0364 §15 LOW-1).
+            if (!is_missing_column($e)) {
+                error_log('[lumi] db_error: ' . $e->getMessage());
+                json_out(['error' => 'db_error'], 500);
+            }
         }
     }
     if (!$found) {
@@ -448,21 +461,34 @@ function room_get(): void
         json_out(['error' => 'room_not_found'], 404);
     }
 
-    $hasMemberCols = true;
-    try {
-        $st = db()->prepare('SELECT id, nickname, birth, hour, cal FROM members WHERE room_id = ? ORDER BY created_at ASC');
-        $st->execute([$roomId]);
-        $rows = $st->fetchAll();
-    } catch (PDOException $e) {
-        $hasMemberCols = false; // members.hour/cal 없는 서버 — 옛 칸만.
+    /* ★0364 §15 MED-1 c — 세 키(day · members[].hour · members[].cal)는 **두 사람 방(kind='pair')에만**.
+     *   파티 방은 members 에서 hour · cal 을 읽지도 않는다 ⇒ 파티 get = 부모(7522425) 바이트(ttl 제외). */
+    $isPair = ($room['kind'] === 'pair');
+    $hasMemberCols = false;
+    $rows = null;
+    if ($isPair) {
+        try {
+            $st = db()->prepare('SELECT id, nickname, birth, hour, cal FROM members WHERE room_id = ? ORDER BY created_at ASC');
+            $st->execute([$roomId]);
+            $rows = $st->fetchAll();
+            $hasMemberCols = true;
+        } catch (PDOException $e) {
+            // members.hour/cal 없는 서버(42S22) **일 때만** 옛 칸으로 — 그 밖 예외는 error_log + 500(0364 §15 LOW-1).
+            if (!is_missing_column($e)) {
+                error_log('[lumi] db_error: ' . $e->getMessage());
+                json_out(['error' => 'db_error'], 500);
+            }
+        }
+    }
+    if ($rows === null) {
         $rows = q(
             'SELECT id, nickname, birth FROM members WHERE room_id = ? ORDER BY created_at ASC',
             [$roomId]
         )->fetchAll();
     }
-    /* ★세 키(day · members[].hour · members[].cal)는 rooms.day ∧ members 칸 둘 다 있을 때만 싣는다 —
-     *   하나라도 없으면 셋 다 **아예 안 싣는다**(옛 꼴 · 클라 DR 은 키 부재 = 옛 서버로 읽는다 · 0364 DR 덧 ③). */
-    $hasPairCols = $hasDay && $hasMemberCols;
+    /* ★세 키는 두 사람 방 ∧ rooms.day ∧ members 칸 둘 다 있을 때만 싣는다 —
+     *   하나라도 없으면 셋 다 **아예 안 싣는다**(옛 꼴 · 클라 DR 은 pair 에서 키 부재 = 옛 서버로 읽는다 · 0364 DR 덧 ③⑨). */
+    $hasPairCols = $isPair && $hasDay && $hasMemberCols;
 
     // Person shape 의 PHP 소유 부분집합(zodiac·element 는 클라 engine 이 birth 에서 파생).
     $members = array_map(static function (array $m) use ($hasPairCols): array {

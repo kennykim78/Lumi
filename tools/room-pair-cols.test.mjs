@@ -198,36 +198,105 @@ test('PC6 목 검증 왕복 — hour · cal · day · 재합류 UPDATE · party 
     assert.equal(r.status, 200, 'day ' + ok + ' (±1) 가 막혔다');
   }
 
-  // 합류 → 재합류에서 hour 고침 → UPDATE · 인원 그대로
+  // 합류 → 재합류는 쓰지 않는다(0364 §15 MED-2 · 첫 값이 남는다) · 인원 그대로
   const j1 = await call('join', { roomId: rid, birth: '1992-02-02', nickname: '지훈', hour: 3, cal: null });
   assert.equal(j1.status, 200);
-  const j2 = await call('join', { roomId: rid, birth: '1992-02-02', nickname: '지훈', hour: 9 });
+  const j2 = await call('join', { roomId: rid, birth: '1992-02-02', nickname: '지훈', hour: 9, cal });
   assert.equal(j2.body.memberId, j1.body.memberId, '재합류가 새 멤버를 만들었다');
   g = (await call('get', { roomId: rid })).body;
   assert.equal(g.members.length, 2);
-  assert.equal(g.members[1].hour, 9, '재합류의 고친 hour 가 안 먹었다');
-  // 키 없이 재합류(옛 클라) → 값 유지
-  await call('join', { roomId: rid, birth: '1992-02-02', nickname: '지훈' });
+  assert.deepEqual([g.members[1].hour, g.members[1].cal], [3, null], '재합류가 남의 행을 고쳤다(MED-2)');
+  // 호스트 행 공격(hour:"x" · null · 22 · cal) — 값 불변 · 응답 memberId 는 기존
+  for (const atk of [{ hour: 'x' }, { hour: null }, { hour: 22 }, { cal: 'lunar:1991-01-01:normal' }]) {
+    const r = await call('join', { roomId: rid, birth: '1990-11-03', nickname: '예나', ...atk });
+    assert.equal(r.status, 200);
+    assert.equal(r.body.memberId, g.hostId, '재합류 응답 memberId 가 기존이 아니다');
+  }
   g = (await call('get', { roomId: rid })).body;
-  assert.equal(g.members[1].hour, 9, '옛 클라 재합류가 hour 를 지웠다');
+  assert.deepEqual([g.members[0].hour, g.members[0].cal], [7, cal], '재합류 공격이 호스트 행을 고쳤다(꽉 찬 방 포함)');
   // 셋째 → 409
   const j3 = await call('join', { roomId: rid, birth: '1993-03-03', nickname: '셋' });
   assert.equal(j3.status, 409);
 
-  // party + day → 400(0364 §9-4 덧 ⑥) · party 의 hour · cal 은 받는다
+  // hour 의 JS 수 — INF · 2^64 근처 · 1e20 → null(room.php input_hour 와 같다)
+  for (const h of [Infinity, -Infinity, 18446744073709551621, 1e20, -1e20]) {
+    const r = await call('create', { kind: 'pair', birth: '1991-01-01', nickname: 'h', hour: h, day: today });
+    assert.equal((await call('get', { roomId: r.body.roomId })).body.members[0].hour, null, 'hour ' + h);
+  }
+
+  // party + day → 400(0364 §9-4 덧 ⑥)
   const pd = await call('create', { kind: 'party', birth: '1990-11-03', nickname: '예나', day: today });
   assert.equal(pd.status, 400, '파티 방에 day 가 섰다');
   assert.equal(pd.body.error, 'invalid_day');
+  // 파티 방 — hour · cal 은 400 아니고 버린다(0364 §15 MED-1 a) · get 은 세 키 0(c)
   const ph = await call('create', { kind: 'party', birth: '1990-11-03', nickname: '예나', hour: 5, cal });
   assert.equal(ph.status, 200);
+  const phj = await call('join', { roomId: ph.body.roomId, birth: '1992-02-02', nickname: '지훈', hour: 4, cal });
+  assert.equal(phj.status, 200);
   const phg = (await call('get', { roomId: ph.body.roomId })).body;
-  assert.deepEqual([phg.day, phg.members[0].hour, phg.members[0].cal], [null, 5, cal]);
+  assert.ok(!('day' in phg), '파티 get 에 day 가 실렸다');
+  assert.equal(phg.members.length, 2);
+  for (const m of phg.members) assert.ok(!('hour' in m) && !('cal' in m), '파티 get 멤버에 hour/cal 이 실렸다');
+});
 
-  // party — 새 키는 null
-  const p = await call('create', { kind: 'party', birth: '1990-11-03', nickname: '예나' });
+test('PC9 ★파티 get 키 = room.php 에서 세 키만 뺀 것(두 사람 방 전용 · 0364 §15 MED-1 c)', async () => {
+  const php = phpGetKeys();
+  const p = await call('create', { kind: 'party', birth: '1990-11-03', nickname: '예나', hour: 7 });
   const pg = (await call('get', { roomId: p.body.roomId })).body;
-  assert.equal(pg.day, null);
-  assert.deepEqual([pg.members[0].hour, pg.members[0].cal], [null, null]);
+  const top = new Set(php.top); top.delete('day');
+  const mem = new Set(php.member); mem.delete('hour'); mem.delete('cal');
+  assert.equal(sortedKeys(Object.keys(pg)), sortedKeys(top));
+  assert.equal(sortedKeys(Object.keys(pg.members[0])), sortedKeys(mem));
+});
+
+/* ── room.php 정적 잠금(0364 §15 DB2) — ⛔ 안 본다: 실행. 실측은 수동 하네스(INVALID 수 포함) 원자료 ── */
+test('PC10 room.php — 재합류 UPDATE 0 · get 두 catch 는 is_missing_column 을 부른다 · input_hour 는 cast 앞 범위', () => {
+  const src = stripPhpComments(read('api/room.php'));
+  assert.equal((src.match(/UPDATE\s+members/gi) || []).length, 0, "room.php 에 'UPDATE members' 가 있다(재합류 쓰기 · MED-2)");
+  // get 본문의 catch (PDOException) 마다 is_missing_column 이 그 catch 안에 있다.
+  const i = src.indexOf('function room_get(');
+  const j = src.indexOf('function room_update(');
+  const body = src.slice(i, j);
+  const catches = [...body.matchAll(/catch \(PDOException \$e\) \{/g)];
+  assert.ok(catches.length >= 2, 'room_get 의 catch 가 둘 미만 — 좌표가 깨졌다: ' + catches.length);
+  for (const m of catches) {
+    const seg = body.slice(m.index, m.index + 400);
+    assert.match(seg, /is_missing_column\(\$e\)/, 'is_missing_column 으로 거르지 않는 catch: ' + seg.slice(0, 80));
+  }
+  assert.match(body, /db_error/, 'get 의 비-42S22 경로에 db_error 500 이 없다');
+  // input_hour: is_float 갈래는 is_finite 와 범위를 (int) 앞에서 본다.
+  const k = src.indexOf('function input_hour(');
+  const hourFn = src.slice(k, src.indexOf('function input_cal('));
+  const castAt = hourFn.indexOf('(int) $v', hourFn.indexOf('is_float'));
+  const finiteAt = hourFn.indexOf('is_finite($v)');
+  assert.ok(finiteAt > 0 && castAt > finiteAt, 'is_float 갈래에서 is_finite 가 (int) cast 앞에 없다');
+  assert.match(hourFn, /\$v >= 0 && \$v <= 23/, 'is_float 갈래에 0..23 범위가 없다');
+});
+
+test('PC11 room.php — 파티 방 시 · 음력 버림(create · join 락 안) · 세 키는 pair 만 · 파티+day 거절이 input_day 앞', () => {
+  const src = stripPhpComments(read('api/room.php'));
+  assert.match(src, /\$locked\['kind'\] !== 'pair'\)\s*\{\s*\$hour = null;\s*\$cal\s*= null;/, 'join 락 안 파티 hour/cal 버림이 없다');
+  assert.match(src, /\$kind !== 'pair'\)\s*\{\s*\$hour = null;\s*\$cal\s*= null;/, 'create 파티 hour/cal 버림이 없다');
+  assert.match(src, /\$hasPairCols = \$isPair && \$hasDay && \$hasMemberCols;/, '세 키가 pair 한정이 아니다');
+  const create = src.slice(src.indexOf('function room_create('), src.indexOf('function room_join('));
+  const rejectAt = create.indexOf("json_out(['error' => 'invalid_day'], 400)");
+  const dayAt = create.indexOf('input_day()');
+  assert.ok(rejectAt > 0 && dayAt > rejectAt, '파티+day 거절이 input_day(DATEDIFF) 앞이 아니다');
+});
+
+test('PC12 ★하네스 빈 stdout = INVALID(PASS 0 · FAIL 0) · 요약에 INVALID 수 · ≥1 이면 exit≠0 · 재시도 0 (정적 — 실행은 음성 대조 스위치 LUMI_HARNESS_BLANK_MYSQL=1 으로)', () => {
+  const h = read('tools/room-pair-cols-harness.mjs');
+  assert.match(h, /function mq\(/, '읽기 헬퍼 mq 가 없다');
+  assert.match(h, /r\.out === '' \|\| r\.code !== 0/, '빈 stdout 판정이 없다');
+  assert.match(h, /pendingInvalid\.push\(/, '빈 읽기가 INVALID 로 쌓이지 않는다');
+  assert.match(h, /inv\.length \? 'INVALID'/, 'check 가 INVALID 를 안 낸다');
+  assert.match(h, /· INVALID ' \+ invalids/, '요약에 INVALID 수가 없다');
+  assert.match(h, /process\.exit\(fails === 0 && invalids === 0 && !fatal \? 0 : 1\)/, 'INVALID ≥ 1 인데 exit 0 이 될 수 있다');
+  assert.match(h, /LUMI_HARNESS_BLANK_MYSQL/, '음성 대조 스위치가 없다');
+  assert.ok(!/retry|재시도\(|for \(let attempt/i.test(h.replace(/재시도 0|재시도는|재시도 안|재시도로/g, '')), '재시도 루프가 들어왔다(관측을 고르는 일)');
+  // 값을 읽는 자리(information_schema · COUNT · 직접 SELECT 값)가 mysql() 이 아니라 mq() 를 쓴다 — 남은 mysql( 은 쓰기/DDL.
+  const readsViaPlain = h.split('\n').filter((l) => /=\s*mysql\("SELECT|=\s*mysql\('SELECT/.test(l));
+  assert.deepEqual(readsViaPlain, [], '값을 읽는데 mq 를 안 쓰는 줄: ' + readsViaPlain.join(' | ').slice(0, 200));
 });
 
 test('PC7 ★같은 검증을 글자로 — room.php 와 목의 cal · day 정규식 원문이 같다', () => {

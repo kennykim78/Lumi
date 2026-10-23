@@ -131,12 +131,16 @@ function roomCreate(inp, res) {
   if (kind !== 'pair' && kind !== 'party') kind = 'party';
   if (birth && !validBirth(birth)) return send(res, 400, { error: 'invalid_birth' });
   // 0364 — room.php 와 같은 자리 · 같은 순서(hour → cal → day → 파티 방 day 거절).
-  const hour = parseHour(inp.hour);
+  let hour = parseHour(inp.hour);
   const cal = parseCal(inp.cal);
   if (!cal.ok) return send(res, 400, { error: 'invalid_cal' });
+  // 파티 방 + day(있으면) → 400 은 day 검증(DATEDIFF) **앞**(0364 §15 LOW-2 · room.php 와 같은 순서).
+  if (kind !== 'pair' && inp.day !== undefined && inp.day !== null && inp.day !== '') return send(res, 400, { error: 'invalid_day' });
   const day = parseDay(inp.day);
   if (!day.ok) return send(res, 400, { error: 'invalid_day' });
-  if (day.value !== null && kind !== 'pair') return send(res, 400, { error: 'invalid_day' });
+  // 시 · 음력은 두 사람 방에만 저장(0364 §15 MED-1 a) — 파티 방은 400 아니고 버린다.
+  if (kind !== 'pair') hour = null;
+  if (kind !== 'pair') cal.value = null;
   const cols = !noPairCols();
 
   const now = Date.now();
@@ -172,9 +176,7 @@ function roomJoin(inp, res) {
   if (!birth) return send(res, 400, { error: 'missing_fields', message: 'birth 필요' });
   if (!validBirth(birth)) return send(res, 400, { error: 'invalid_birth' });
   // 0364 — 합류는 hour · cal 만(day 는 호스트 create 의 방의 날).
-  const hasHour = Object.prototype.hasOwnProperty.call(inp, 'hour');
-  const hasCal = Object.prototype.hasOwnProperty.call(inp, 'cal');
-  const hour = parseHour(inp.hour);
+  let hour = parseHour(inp.hour);
   const cal = parseCal(inp.cal);
   if (!cal.ok) return send(res, 400, { error: 'invalid_cal' });
   const cols = !noPairCols();
@@ -190,9 +192,7 @@ function roomJoin(inp, res) {
   // 멱등 재합류: 같은 (birth, nickname) 멤버가 있으면 기존 memberId 반환.
   const existing = room.members.find((m) => m.birth === birth && (m.nickname || null) === nickname);
   if (existing) {
-    // 0364 — 몸에 키가 있을 때만 고친다(키 없는 옛 클라 재합류 = 값 유지 · room.php UPDATE IF(?,?,col) 와 같음).
-    if (cols && hasHour) existing.hour = hour;
-    if (cols && hasCal) existing.cal = cal.value;
+    // 0364 §15 MED-2 — 재합류는 쓰지 않는다(첫 값이 남는다 · room.php 와 같음).
     return send(res, 200, { roomId: room.id, memberId: existing.id });
   }
 
@@ -201,6 +201,8 @@ function roomJoin(inp, res) {
     return send(res, 409, { error: 'room_full', message: `방 인원 상한(${cap}) 초과` });
   }
   const memberId = genId();
+  // 시 · 음력은 두 사람 방에만 저장(0364 §15 MED-1 a) — 파티 방은 버린다.
+  if (room.kind !== 'pair') { hour = null; cal.value = null; }
   room.members.push({ id: memberId, nickname, birth, createdAt: Date.now(),
     ...(cols ? { hour, cal: cal.value } : {}) });
   return send(res, 200, { roomId: room.id, memberId });
@@ -217,7 +219,8 @@ function roomGet(inp, res) {
     return send(res, 404, { error: 'room_not_found' });
   }
   // 0364 — 세 키는 칸이 있을 때만(옛 서버 흉내면 셋 다 아예 안 싣는다 · room.php $hasPairCols 와 같음).
-  const cols = !noPairCols();
+  // + 두 사람 방(kind='pair')에만(0364 §15 MED-1 c) — 파티 get 은 세 키 0.
+  const cols = !noPairCols() && room.kind === 'pair';
   return send(res, 200, {
     id: room.id,
     code: room.code,
