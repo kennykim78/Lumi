@@ -188,7 +188,7 @@ export function incomingBoards(known = INCOMING_KNOWN, root = ROOT) {
     const p = incomingPath(k.file, root);
     if (!existsSync(p)) die(`incoming 판 파일 부재 \`${k.file}\` — 등재됐는데 디스크에 없다(조용히 0 으로 세지 않는다)`);
     const src = readFileSync(p, 'utf8');
-    const v = v2Boards(src);
+    const v = v2Boards(src, k.refs || []);
     if (v.problems.length) die(`\`${k.file}\` 판 문법 — ${v.problems.join(' · ')}`);
     if (v.ids.join(',') !== k.boards.join(',')) die(`\`${k.file}\` 판 ${v.ids.join('·')} ≠ 등재 ${k.boards.join('·')}`);
     for (const art of v.ids) {

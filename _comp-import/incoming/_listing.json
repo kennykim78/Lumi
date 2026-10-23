@@ -126,6 +126,13 @@
       "etag": "1792411049853332",
       "sha256": "369cfd25a263e30127dedd7d16a9cf1deeb76353f749c53ecf158a247e558607",
       "fetchedVia": "mcp read_file (0362 §13-5 RC26-P 가져오기) — 라이브 incoming/ 을 MCP read_file 로 읽은 결과(55,242자 · tool-results 디스크 저장분)를 코드(_workspace/0362/RC26-P-imp/decode.mjs)로 &lt; &gt; &amp; 복원 · 래퍼 꼬리 개행 1 제거 → 53,714 B = list_files 크기와 일치 · 손으로 옮겨 적지 않음 · etag = read_file 래퍼·list_files 실측 일치 · 로컬 사본(scratchpad RC26-P-pair-room.dc.html)과 바이트 동일(sha256 일치) · 라이브 바이트 sha256 은 MCP 가 해시를 안 줘 독립 대조 못 함(복원본 해시) · 원자료 _workspace/0362/RC26-P-imp/"
+    },
+    {
+      "path": "incoming/RC27-Q-room-entry.dc.html",
+      "size": 21348,
+      "etag": "1792740326218480",
+      "sha256": "ae5688869bfe543e5648f326adc46518cff62024027f3e3fc990da6d7c740b3d",
+      "fetchedVia": "mcp read_file (0364 §19-3 RC27-Q 반입′) — 라이브 incoming/ 을 MCP read_file 로 읽은 결과는 인라인(tool-results 디스크 파일 없음)이라 라이브 바이트 sha 를 못 냈다 · 영수증 = list_files 크기 21,348 B + etag 1792740326218480 가 지시서(§17-6 · §19-3)와 일치 · 반입 바이트 = 디자이너 로컬 생성본(scratchpad RC27-Q-room-entry.dc.html · 21,348 B)을 그대로 복사 · 위 sha256 은 그 로컬본 해시(라이브 바이트와의 일치는 크기 · etag 까지만 근거) · 판 id 2 = 19i · 19i-2 + 대조 판 선언 1 = 7e-ref(INCOMING_KNOWN.refs · 판 문법 무변경) · 원자료 _workspace/0364/RC27-Q-import/"
     }
   ]
 }

@@ -163,6 +163,13 @@ export const INCOMING_KNOWN = Object.freeze([
    *   절대수 = 라이브 `read_file`(53,714B · etag `1792411049853332`). */
   Object.freeze({ file: 'RC26-P-pair-room.dc.html', req: 'RC26-P', role: 'boards', canon: 'live-Lumi-v2.dc.html',
     boards: Object.freeze(['19a', '19b', '19b-2', '19c', '19d', '19e', '19f', '19g', '19h']) }),
+  /* ★RC27-Q(2026-10-23 · director 수락 `0364 §17` · 반입 `§19-3` — §18-2 「3/3 · 비화면」 을 §19-2 가 고침) — **궁합 상대 칸 → 두 사람 방 진입 손잡이**(판 파일 하나 · copy 파일 없음).
+   *   판 id 둘 = 19i · 19i-2(`<div id>` 실측 2/2). 프레임 `data-vp` = 19i-360 · 19i-430 · 19i-2-390 · 7e-ref-360 · 7e-ref-430.
+   *   **`refs: ['7e-ref']`** = 대조 판 — 7e ① 복사 · 측정용 · 화면 아님 · 13b-ref 와 같은 뜻 · 꼴만 `<div id data-screen-label>` 이라 이름으로 선언한다
+   *   (판 문법은 안 넓힌다). 주석 `<!-- 7e ① 대조 판 -->` 은 id 꼴이 아니라 주석 항등에 안 든다. 다른 행은 `refs` 없음 = 빈 목록.
+   *   절대수 = 라이브 `read_file`(21,348B · etag `1792740326218480`). */
+  Object.freeze({ file: 'RC27-Q-room-entry.dc.html', req: 'RC27-Q', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['19i', '19i-2']), refs: Object.freeze(['7e-ref']) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);
@@ -241,7 +248,7 @@ export function maskCopyOld(src) {
  *   ★**항등 셋**: 판 앞 주석 `<!-- 8a -->` · `<div id … data-screen-label>` · 문법 일치 — 셋이 같아야 「다 봤다」.
  *   ⛔문법은 `comp-mirror-diff` 정본에서 조립한다(사본을 두면 한쪽만 넓어진다 · `0078`).
  */
-export function v2Boards(src) {
+export function v2Boards(src, refs = []) {
   const text = String(src);
   const re = new RegExp('<div id="(' + ARTBOARD_ID_BODY + ')" data-screen-label="([^"]*)"', 'g');
   const ids = [...text.matchAll(re)].map((m) => ({ id: m[1], label: m[2] }));
@@ -250,10 +257,23 @@ export function v2Boards(src) {
    *   (디자이너 보충 판이 덧말을 달고 도착했다 · 바이트는 라이브 정본이라 못 고친다). 괄호 밖 글자·괄호 둘은 여전히 안 센다. */
   const comments = (text.match(new RegExp('\\n[ \\t]*<!-- (' + ARTBOARD_ID_BODY + ')(?: \\([^()\\n]*\\))? -->', 'g')) || []).length;
   const problems = [];
-  if (divIds !== ids.length) problems.push('판 문법이 좁다 — data-screen-label 판 ' + divIds + ' > 문법 일치 ' + ids.length);
+  /* ★2026-10-23(`0364 §19-2` 길 ④) — **대조 판 선언(`refs`)**: 판 문법은 화면 판 문법이라 `7e-ref` 같은 측정용 복사(화면 아님)는 문법에 안 든다.
+   *   문법을 넓히지 않고 **이름으로 선언**한다(13b-ref 와 같은 뜻 · 꼴만 `<div id data-screen-label>`). 선언은 세고 적는다(`refs` 반환).
+   *   ⓐ 선언 id 가 판 문법에 맞으면 문제(화면 판을 숨길 수 없다) ⓑ 선언 여는 태그가 정확히 1 회가 아니면 문제(0 = 낡은 선언 · 2+ = 모호)
+   *   ⓒ 항등 = divIds === 판 + 유효 선언. 기본 `[]` = 선언 없는 호출부는 예전 그대로 운다(모르면 터진다). */
+  const idOnly = new RegExp('^(?:' + ARTBOARD_ID_BODY + ')$');
+  const validRefs = [];
+  for (const r of refs) {
+    if (idOnly.test(r)) { problems.push('대조 판 선언 ' + r + ' 는 화면 판 id 꼴 — 화면 판을 숨길 수 없다'); continue; }
+    const open = '<div id="' + r + '" data-screen-label="' + r + '"';
+    const n = text.split(open).length - 1;
+    if (n !== 1) { problems.push('대조 판 선언 ' + r + ' 의 여는 태그 ' + n + ' 회 — 정확히 1 회여야 한다'); continue; }
+    validRefs.push(r);
+  }
+  if (divIds !== ids.length + validRefs.length) problems.push('판 문법이 좁다 — data-screen-label 판 ' + divIds + ' > 문법 일치 ' + ids.length + (validRefs.length ? ' + 대조 판 선언 ' + validRefs.length : ''));
   if (comments !== ids.length) problems.push('판 주석 ' + comments + ' ≠ 판 ' + ids.length + ' — 주석 없는 판이나 판 없는 주석이 있다');
   for (const b of ids) if (b.id !== b.label) problems.push('판 id ' + b.id + ' ≠ 라벨 ' + b.label);
-  return { ids: ids.map((b) => b.id), divIds, comments, problems };
+  return { ids: ids.map((b) => b.id), refs: validRefs, divIds, comments, problems };
 }
 
 /**
@@ -354,8 +374,9 @@ export function incomingAudit(root = ROOT) {
     if (e.sha256 && e.sha256 !== row.sha) problems.push('`' + k.file + '` sha256 ' + row.sha.slice(0, 16) + '… ≠ 영수증 ' + String(e.sha256).slice(0, 16) + '… — 바이트가 다르다(쓰지 마라)');
     if (!src.startsWith('<!-- REQ:' + k.req + ' ')) problems.push('`' + k.file + '` 머리 주석이 `REQ:' + k.req + '` 가 아니다');
     if (k.role === 'boards') {
-      const b = v2Boards(src);
+      const b = v2Boards(src, k.refs || []);
       row.boards = b.ids;
+      row.refs = b.refs;
       for (const x of b.problems) problems.push('`' + k.file + '` ' + x);
       if (b.ids.join(',') !== k.boards.join(',')) problems.push('`' + k.file + '` 판 ' + b.ids.join('·') + ' ≠ 등재 ' + k.boards.join('·'));
     }

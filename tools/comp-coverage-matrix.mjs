@@ -2141,6 +2141,10 @@ export const INCOMING_STATUS = Object.freeze({
   'RC26-P:19f': { status: '미구현', impl: '', note: '두 사람 방 v2 — 19f · 구현 대기' },
   'RC26-P:19g': { status: '미구현', impl: '', note: '두 사람 방 v2 — 19g · 구현 대기' },
   'RC26-P:19h': { status: '미구현', impl: '', note: '두 사람 방 v2 — 19h · 구현 대기' },
+  /* ★RC27-Q(2026-10-23 · `0364 §19-2`) — 진입 손잡이 두 판(19i · 19i-2) 도착 = **미구현**(DR3 가 「착지」 로 바꾼다). 판 54 → 56 · 미구현 9 → 11(착지 36 · 미대조 2 · 비화면 7 불변).
+   *   7e-ref 는 대조 판(측정용 복사) — `INCOMING_KNOWN.refs` 로 이름 선언 · 여기 행 0. */
+  'RC27-Q:19i': { status: '미구현', impl: '', note: '궁합 상대 칸 → 두 사람 방 진입 손잡이 — 19i 360/430 · 구현 대기(DR3)' },
+  'RC27-Q:19i-2': { status: '미구현', impl: '', note: '궁합 상대 칸 진입 손잡이 — 19i-2 생년월일을 넣은 상태 390 · 구현 대기(DR3)' },
 });
 
 /**
@@ -2152,12 +2156,14 @@ export function incomingMatrix(status = INCOMING_STATUS) {
   const rows = [];
   const fails = [];
   const missingFiles = [];
+  const refs = []; // ★대조 판 선언(`INCOMING_KNOWN.refs`) — 판이 아니라 세지 않지만 **센 수를 적는다**(0364 §19-2)
   const seen = new Set();
   for (const k of INCOMING_KNOWN.filter((x) => x.role === 'boards')) {
     const p = incomingPath(k.file);
     if (!existsSync(p)) { missingFiles.push(k.file); fails.push(`incoming 파일 부재: ${k.file}`); continue; }
-    const b = v2Boards(readFileSync(p, 'utf8'));
+    const b = v2Boards(readFileSync(p, 'utf8'), k.refs || []);
     for (const x of b.problems) fails.push(`incoming ${k.file} — ${x}`);
+    for (const r of b.refs) refs.push(`${k.req}:${r}`);
     for (const art of b.ids) {
       const key = `${k.req}:${art}`;
       seen.add(key);
@@ -2173,7 +2179,7 @@ export function incomingMatrix(status = INCOMING_STATUS) {
     const file = INCOMING_KNOWN.find((x) => x.role === 'boards' && key.startsWith(`${x.req}:`));
     if (!seen.has(key) && !(file && missingFiles.includes(file.file))) fails.push(`${key} 판 없음 — 선언은 있는데 incoming 에 그 판이 없다`);
   }
-  return { rows, fails, missingFiles };
+  return { rows, fails, missingFiles, refs };
 }
 
 /**
@@ -2386,6 +2392,7 @@ if (isMain(import.meta.url)) {
       + ` · 선언 ${Object.keys(INCOMING_STATUS).length} · ${INCOMING_STATUSES.map((s) => `${s} ${by(s)}`).join(' · ')}`
       + `${im.missingFiles.length ? ` · ⛔파일 부재 ${im.missingFiles.join(', ')}` : ''}`);
     console.log(eBucketLine(rows, im));
+    console.log(`대조 판(선언) ${im.refs.length} = ${im.refs.join('·') || '없음'} · 판이 아니라 세지 않는다(판 문법 무변경 · 선언 id 가 판 꼴이면 문제)`);
     for (const f of im.fails) fails.push(f); }
   // ★소멸 조건 감사는 **웨이브와 무관하게** 상시 돈다 — 정본 부패는 웨이브를 가리지 않는다.
   const cw = closeWhenAudit(rows, live);

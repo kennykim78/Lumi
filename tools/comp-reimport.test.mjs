@@ -501,7 +501,7 @@ test('R16-b ★뮤테이션 — 모르는 파일 · 바이트 어긋남 · 영�
   /* ★2026-09-28(`0311 §12-4 2`) — 합성 뿌리는 **등재 전부**를 든다. 옛 판은 첫 두 파일(`[kb, kc]`)만 들어서
    *   RC17-E 가 등재되자 대조군이 「라이브 목록에 없다」 넷으로 빨개졌다(등재가 늘면 대조군이 먼저 깨진다 — 옳게 운 것). */
   const [kb, kc] = inc.INCOMING_KNOWN;
-  const boardsOf = (k) => '<!-- REQ:' + k.req + ' x -->\n' + k.boards.map((id) => '\n    <!-- ' + id + ' -->\n    <div id="' + id + '" data-screen-label="' + id + '"></div>').join('');
+  const boardsOf = (k) => '<!-- REQ:' + k.req + ' x -->\n' + k.boards.map((id) => '\n    <!-- ' + id + ' -->\n    <div id="' + id + '" data-screen-label="' + id + '"></div>').join('') + (k.refs || []).map((r) => '\n    <div id="' + r + '" data-screen-label="' + r + '"></div>').join('');
   const row = (i) => '<div data-artboard="a' + i + '" style="display:contents;"><div>a</div><div data-old="1">o' + i + '</div><div data-new="1">n' + i + '</div></div>';
   const copyOf = (k) => '<!-- REQ:' + k.req + ' x -->\n' + Array.from({ length: k.copyRows }, (_, i) => row(i)).join('\n');
   const size = (t) => Buffer.byteLength(t, 'utf8');

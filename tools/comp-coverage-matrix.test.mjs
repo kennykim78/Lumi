@@ -1356,10 +1356,12 @@ test('IN1 ★incoming 판 전수가 선언과 **양방향**으로 맞는다 — 
 /* ★2026-10-19 `0362 §2-2` M1 — RC25-M 네 판(17a·17b·17c·17c-6) **미구현 → 착지**(O1 0450f8a·55c40b9 · 잠금 `web/selfBirthField.test.js` · `web/birthPickerFix0360.test.js` · 원자료 `_workspace/0360/O1/qa/A/`). 착지 32 → 36 · 미구현 13 → 9(판 54 · 미대조 2 · 비화면 7 불변 · RC26-P 아홉은 미구현 그대로). */
 /* ★2026-10-19 `0362 §13-5` — RC26-P 아홉 판(19a·19b·19b-2·19c·19d·19e·19f·19g·19h) 도착 = 전부 **미구현**(구현 대기). 판 45 → 54 · 미구현 4 → 13(착지 32 · 미대조 2 · 비화면 7 불변).
  *   `13b-ref` 는 `data-vp` 대조 판일 뿐 `<div id>` 판이 아니라 세지 않는다. */
-test('IN3 ★incoming 상태별 절대수 — 착지 36 · 미대조 2 · 비화면 7 · 미구현 9', { skip: INC_MISSING }, () => {
+/* ★2026-10-23 `0364 §19-2` — RC27-Q 두 판(19i·19i-2) 도착 = **미구현**(DR3 대기). 판 54 → 56 · 미구현 9 → 11(착지 36 · 미대조 2 · 비화면 7 불변).
+ *   `7e-ref` 는 대조 판(측정용 복사) — `INCOMING_KNOWN.refs` 로 이름 선언 · 판이 아니라 세지 않는다(판 문법 무변경). */
+test('IN3 ★incoming 상태별 절대수 — 착지 36 · 미대조 2 · 비화면 7 · 미구현 11', { skip: INC_MISSING }, () => {
   const m = incomingMatrix();
   const by = (s) => m.rows.filter((r) => r.status === s).map((r) => r.key).sort();
-  assert.equal(m.rows.length, 54, '★incoming 판 = RC16-D 6 + RC17-E 4 + RC18-F 3 + RC19-G 1 + RC20-H 2 + RC21-I 6 + RC22-J 5 + RC23-K 6(0336 §9-4 R0) + RC24-L 6(0352 §10-4 D3) + RC25-M 4(0360 §10-10) + RC25-N 2(0360 §14-4) + RC26-P 9(0362 §13-5)');
+  assert.equal(m.rows.length, 56, '★incoming 판 =RC16-D 6 + RC17-E 4 + RC18-F 3 + RC19-G 1 + RC20-H 2 + RC21-I 6 + RC22-J 5 + RC23-K 6(0336 §9-4 R0) + RC24-L 6(0352 §10-4 D3) + RC25-M 4(0360 §10-10) + RC25-N 2(0360 §14-4) + RC26-P 9(0362 §13-5) + RC27-Q 2(0364 §19-2)');
   assert.deepEqual(by('착지'), ['RC16-D:8a', 'RC16-D:8b', 'RC16-D:8f', 'RC17-E:9a', 'RC17-E:9b', 'RC17-E:9c', 'RC17-E:9d',
     'RC18-F:10a', 'RC18-F:10b', 'RC18-F:10c', 'RC19-G:11a', 'RC20-H:12a', 'RC20-H:12b', 'RC21-I:13a', 'RC21-I:13b', 'RC21-I:13c', 'RC21-I:13d', 'RC21-I:13e', 'RC23-K:15a', 'RC23-K:15b', 'RC23-K:15c', 'RC23-K:15d', 'RC23-K:15e', 'RC23-K:15f',
     'RC24-L:16a', 'RC24-L:16b', 'RC24-L:16c', 'RC24-L:16d', 'RC24-L:16e', 'RC24-L:16f', 'RC25-M:17a', 'RC25-M:17b', 'RC25-M:17c', 'RC25-M:17c-6', 'RC25-N:18a', 'RC25-N:18b'],
@@ -1367,7 +1369,8 @@ test('IN3 ★incoming 상태별 절대수 — 착지 36 · 미대조 2 · 비화
   assert.deepEqual(by('미대조'), ['RC16-D:8d', 'RC16-D:8e']);
   assert.deepEqual(by('비화면'), ['RC16-D:8c', 'RC21-I:13f', 'RC22-J:14a', 'RC22-J:14b', 'RC22-J:14c', 'RC22-J:14d', 'RC22-J:14e']);
   assert.deepEqual(by('미구현'), [
-    'RC26-P:19a', 'RC26-P:19b', 'RC26-P:19b-2', 'RC26-P:19c', 'RC26-P:19d', 'RC26-P:19e', 'RC26-P:19f', 'RC26-P:19g', 'RC26-P:19h']);
+    'RC26-P:19a', 'RC26-P:19b', 'RC26-P:19b-2', 'RC26-P:19c', 'RC26-P:19d', 'RC26-P:19e', 'RC26-P:19f', 'RC26-P:19g', 'RC26-P:19h',
+    'RC27-Q:19i', 'RC27-Q:19i-2']);
   for (const r of m.rows.filter((x) => x.status === '착지')) {
     assert.ok(existsSync(join(ROOT, r.impl)), `${r.key} 착지인데 impl 이 없다`);
   }
@@ -1401,13 +1404,35 @@ test('T1a E 버킷 범위 줄 — 순수 함수 · 세 수는 입력에서 계�
   assert.equal(eBucketLine([], { rows: [] }), 'E 버킷 = 라이브 아트보드 0 중 미구현 0 · incoming 판 0 는 E 버킷 밖');
 });
 
-test('T1b 현재 값 74 · 15 · 54 가 CLI 출력에 한 줄로 찍힌다', { skip: LIVE_MISSING && '컴프 스냅샷 부재 — 검사 불가' }, async () => {
+test('T1b 현재 값 74 · 15 · 56 가 CLI 출력에 한 줄로 찍힌다', { skip: LIVE_MISSING && '컴프 스냅샷 부재 — 검사 불가' }, async () => {
   const { eBucketLine } = await import('./comp-coverage-matrix.mjs');
   const { rows } = matrix(LIVE);
   const line = eBucketLine(rows, incomingMatrix());
-  assert.equal(line, 'E 버킷 = 라이브 아트보드 74 중 미구현 15 · incoming 판 54 는 E 버킷 밖');
+  assert.equal(line, 'E 버킷 = 라이브 아트보드 74 중 미구현 15 · incoming 판 56 는 E 버킷 밖');
   const { spawnSync } = await import('node:child_process');
   const r = spawnSync(process.execPath, [join(ROOT, 'tools', 'comp-coverage-matrix.mjs')], { encoding: 'utf8', cwd: ROOT });
   const hits = r.stdout.split('\n').filter((l) => l === line);
   assert.deepEqual(hits, [line], 'CLI 출력에 그 줄이 정확히 1 번');
+});
+
+/* ★2026-10-23 `0364 §19-2` — 대조 판 선언(refs). 판 id 문법은 화면 판 문법이고, 7e-ref 처럼 **화면이 아닌 대조 판**은 문법을 넓히지 않고
+ *   **이름으로 선언**한다(13b-ref 와 같은 뜻). 규칙: ⓐ 선언 id 가 판 문법에 맞으면 문제(화면 판을 숨길 수 없다) ⓑ 선언 여는 태그가 정확히 1 회가 아니면 문제
+ *   ⓒ 항등 divIds === ids + 유효 refs ⓓ 기본값 [] = 선언 없는 호출부는 그대로 「판 문법이 좁다」(모르면 터진다). */
+test('IN4 ★v2Boards refs — 선언된 대조 판만 항등에 든다 · 선언 없음/화면 판 꼴/없음/둘 = 문제', async () => {
+  const { v2Boards, INCOMING_KNOWN: KNOWN } = await import('./_comp-incoming.mjs');
+  const board = (id) => `\n<!-- ${id} -->\n<div id="${id}" data-screen-label="${id}">x</div>`;
+  const refDiv = (id) => `\n<!-- ${id} 대조 판 -->\n<div id="${id}" data-screen-label="${id}">r</div>`;
+  const base = board('19i') + board('19i-2') + refDiv('7e-ref');
+  const ok = v2Boards(base, ['7e-ref']);
+  assert.deepEqual(ok.problems, [], '선언된 대조 판 하나 = 문제 0');
+  assert.deepEqual(ok.ids, ['19i', '19i-2']);
+  assert.deepEqual(ok.refs, ['7e-ref']);
+  assert.ok(v2Boards(base).problems.some((p) => /판 문법이 좁다/.test(p)), '선언 없음(기본 []) = 「판 문법이 좁다」 그대로');
+  assert.ok(v2Boards(base, ['7e-zzz']).problems.length > 0, '없는 id 선언 = 문제(낡은 선언)');
+  assert.ok(v2Boards(base, ['19i']).problems.some((p) => /화면 판 id 꼴/.test(p)), '화면 판 id 꼴 선언 = 문제(숨길 수 없다)');
+  assert.ok(v2Boards(base + refDiv('7e-ref'), ['7e-ref']).problems.length > 0, '여는 태그 둘 = 문제(모호)');
+  // 실제 등재: RC27-Q 행은 refs 7e-ref 를 선언한다 · 다른 행은 선언 0.
+  const q = KNOWN.find((k) => k.req === 'RC27-Q');
+  assert.deepEqual(q && q.refs, ['7e-ref'], 'RC27-Q 등재 행에 refs 7e-ref');
+  assert.deepEqual(KNOWN.filter((k) => k.refs && k.req !== 'RC27-Q').map((k) => k.req), [], '다른 행은 refs 선언 0');
 });
