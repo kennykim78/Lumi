@@ -188,6 +188,7 @@ export const V2_READERS = Object.freeze([
   'web/screens/v2-couple-steps.js',    // 궁합 면(`0282` §3)
   'web/screens/v2-curious-steps.js',   // 궁합의 경로 「상대 보기」(`0284` §1-ⓑ)
   'web/screens/v2-report-sections.js', // 리포트 면(`0282` §3)
+  'web/screens/v2-room-view.js',       // 여섯째 = 궁합 면 방 화면 19a · `0364 §20-4` · 같은 PACK · 같은 슬롯 함수
   'web/screens/v2-today-steps.js',     // 걸음 B(`0275` ■2) — 문 뒤 `#/v2/today`
 ]);
 

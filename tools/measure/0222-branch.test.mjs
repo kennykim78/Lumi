@@ -194,6 +194,10 @@ test('A1 — 개정 뒤 검산: 규약 5 어긋남 0 · 칸 선언은 **09장을
   const { rows, index } = audit(N);
   /* 개수 → 픽스처 동일성(`0364 §14`) · 개수는 픽스처가 정한다. */
   assert.deepEqual(rows.filter((r) => r.kind === 'leap2').map((r) => r.trace), LEAP_FIXTURES.map((f) => f.trace), '★윤달 픽스처가 표본에 그대로 없다');
+  /* ★qa-S L1 `0364 §20-4` — 개수만이 아니라 **값**: 두 판 = 시 모름(null) · 시 있음(12). 손으로 적은 리터럴(`0220-report-golden` 를 읽고 적었다 ·
+     import 로 빌리지 않는다 — 빌리면 픽스처가 [undefined] 하나로 줄어도 같이 줄어 초록이다). 시는 `trace.input.birthTime`(픽스처에 `hour` 필드는 없다). */
+  assert.deepEqual(LEAP_FIXTURES.map((f) => f.trace.input.birthTime), [null, 12], '★윤달 픽스처가 두 판(시 모름 · 시 있음)이 아니다');
+  assert.equal(LEAP_FIXTURES.length, 2, '★윤달 픽스처가 두 판(시 모름 · 시 있음)이 아니다');
   const r5 = regulation5(rows, index);
   assert.deepEqual(r5.map((r) => r.band).sort(), ['agree', 'currentReason', 'favor', 'strength', '관계 방향'].sort());
   assert.deepEqual(r5.filter((r) => r.got.nonNull !== r.declared).map((r) => `${r.band} ${r.got.nonNull} vs ${r.declared}`), [],

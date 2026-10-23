@@ -249,7 +249,7 @@ test('N8 열 수 없는 cal → roomInputs null · 포인터 TTL · 최근 하�
     assert.equal(R.latestRoomPointer(t0 + 2000).roomId, 'b', '★가장 최근 하나가 아니다');
     assert.equal(R.latestRoomPointer(t0 + R.ROOM_POINTER_TTL_MS + 5000), null, '★6 시간 지난 포인터가 남았다');
     assert.equal(mem.size, 0, '★지난 포인터를 지우지 않았다');
-    for (const k of ['a']) R.rememberRoomPointer(k, { code: '1', day: D }, t0);
+    R.rememberRoomPointer('a', { code: '1', day: D }, t0);
     const keys = [...mem.keys()];
     assert.ok(keys.every((k) => k.startsWith('lumi:room:pair:')), `★포인터 키 꼴: ${keys}`);
     assert.ok(!J([...mem.values()]).includes('birth'), '★포인터에 사람 정보');

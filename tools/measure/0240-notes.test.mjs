@@ -43,8 +43,17 @@ test('N1 ★★3-a — **반증 기회가 없다**는 것을 분모와 함께 �
   assert.deepEqual(m.consumerFiles, [
     'web/screens/v2-board-lenses.js', 'web/screens/v2-couple-steps.js',
     'web/screens/v2-curious-steps.js', 'web/screens/v2-report-sections.js',
+    'web/screens/v2-room-view.js', // 여섯째 = 궁합 면 방 화면 19a · `0364 §20-4` · 같은 PACK · 같은 슬롯 함수
     'web/screens/v2-today-steps.js',
   ], '★`_v2` 팩 **소비자**가 달라졌다 — 새 소비자가 생겼으면 **판정을 받아라**(⛔목록만 늘리지 마라)');
+  /* ★T1 `0364 §20-4` — 여섯째를 등재한 같은 커밋의 울릴 것: `v2-room-view.js` 의 `loadV2Pack(` 인자는 전부 가져온 식별자 `PACK`
+     (따옴표 팩 이름 0). 주석을 걷고 잰다(주석의 `loadV2Pack('x')` 예시는 호출이 아니다). 호출 0 이면 던진다(모르면 터진다). */
+  const roomSrc = readFileSync(join(ROOT, 'web/screens/v2-room-view.js'), 'utf8');
+  const roomCode = roomSrc.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' ')).replace(/^\s*\/\/.*$/gm, '');
+  const callArgs = [...roomCode.matchAll(/\bloadV2Pack\(\s*([^)]*?)\s*\)/g)].map((x) => x[1]);
+  assert.ok(callArgs.length >= 1, '★v2-room-view.js 에서 loadV2Pack( 호출을 하나도 못 찾았다(자가 눈이 멀었다)');
+  assert.deepEqual(callArgs.filter((a) => a !== 'PACK'), [],
+    '★v2-room-view.js 가 팩 이름을 **글자로** 적었다 — 같은 면은 가져온 PACK 을 쓴다(면마다 제 팩 · 글자 이름 0)');
   /* ★★**2026-09-21 `0282` §3 — 궁합 면 뼈대가 서면서 지도가 **둘**이 됐다.**
      판단: `web/v2CoupleKeys.js` 를 등재한다 · 근거: 이 축이 막는 것은 「**지도 밖에서** 키를 읽는 것」이고
      새 파일은 **지도 그 자체**다(오늘 면 지도와 같은 꼴 · 재료표와 대는 잠금 `web/v2CoupleKeys.test.js` 동반).
