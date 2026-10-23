@@ -9,6 +9,7 @@
  *   join   → { roomId, memberId }        (code 또는 roomId 중 하나 필수)
  *   get    → Room: { id, code, hostId, kind:'pair'|'party', members:[{id,nickname,birth}],
  *                    country, locale, createdAt, ttl, closeFriends:bool }
+ *            ★0364 DB — kind='pair' ∧ 칸 있는 서버면 + day · members[].hour · members[].cal(파티 get 은 세 키 없음).
  *   update → { roomId, closeFriends }     (호스트 방 플래그 동기화)
  *   에러   → { error, message? } + 4xx/5xx status
  *
@@ -116,27 +117,54 @@ async function parseJson(res, action) {
  * @returns {Promise<{roomId:string, code:string}|{error:string, message?:string}>}
  */
 export function createRoom(opts = {}) {
-  return post('create', {
+  return post('create', createBody(opts));
+}
+
+/**
+ * ★create 몸(순수 · 시험이 바로 잰다). 0364 DR — 두 사람 방(kind='pair')만 hour · cal · day 를 싣는다.
+ *   ⛔파티 방 몸에 세 키 0(덧 ⑤ · 서버가 버려도 클라는 안 싣는다 · 0364 §15-2). 값이 없어도 키를 싣지 않는다.
+ * @param {{country?:string, locale?:string, birth?:string, nickname?:string, kind?:string,
+ *   hour?:number|null, cal?:string|null, day?:string}} opts
+ */
+export function createBody(opts = {}) {
+  const body = {
     country: opts.country,
     locale: opts.locale,
     birth: opts.birth,
     nickname: opts.nickname,
     kind: opts.kind,
-  });
+  };
+  if (opts.kind === 'pair' && typeof opts.day === 'string') {
+    body.hour = Number.isInteger(opts.hour) ? opts.hour : null;
+    body.cal = typeof opts.cal === 'string' ? opts.cal : null;
+    body.day = opts.day;
+  }
+  return body;
 }
 
 /**
  * 방 합류(게스트). code 또는 roomId(딥링크) 중 하나 필수. birth 필수(엔진 파생용).
- * @param {{code?:string, roomId?:string, birth:string, nickname?:string}} opts
+ * ★0364 DR — `pair:true`(두 사람 방 v2 합류 폼)일 때만 hour · cal 을 싣는다(덧 ⑤ · 파티 합류 몸 = 앞 판 그대로).
+ * @param {{code?:string, roomId?:string, birth:string, nickname?:string, pair?:boolean, hour?:number|null, cal?:string|null}} opts
  * @returns {Promise<{roomId:string, memberId:string}|{error:string, message?:string}>}
  */
 export function joinRoom(opts = {}) {
-  return post('join', {
+  return post('join', joinBody(opts));
+}
+
+/** ★join 몸(순수). pair 아니면 앞 판 키 넷 그대로(바이트 동일). */
+export function joinBody(opts = {}) {
+  const body = {
     code: opts.code,
     roomId: opts.roomId,
     birth: opts.birth,
     nickname: opts.nickname,
-  });
+  };
+  if (opts.pair === true) {
+    body.hour = Number.isInteger(opts.hour) ? opts.hour : null;
+    body.cal = typeof opts.cal === 'string' ? opts.cal : null;
+  }
+  return body;
 }
 
 /**

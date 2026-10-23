@@ -194,6 +194,45 @@ export const STEP_LABEL_KEY = Object.freeze({
   understand: 'v2steps.coupleStepLabel.understand',
 });
 
+/**
+ * ★★두 사람 방 머리 칩(판 RC26-P 19b · 19c · 19d · 19e · 19h · 글자 v2room.headChip 「함께 보는 방 · {name}」).
+ *   규칙 ⑧(0362 §13-2) — 칩은 한 줄이고 넘치면 **이름만** 말줄임: 글자를 {name} 앞 · 이름 · 뒤 셋으로 갈라 이름 칸만 줄어든다(옷 = v2-couple.css).
+ *   누르는 것이 아니다(손잡이 아님) · 말줄임은 그림뿐이고 글자 노드는 이름 전체를 든다(읽기 = 칩 전체 글자).
+ * @param {string} name 상대 부르는 이름(조사 없이 · 비면 부르는 쪽이 자리 글자를 준다)
+ * @returns {HTMLElement}
+ */
+export function roomChipEl(name) {
+  const tpl = t('v2room.headChip');
+  const slot = '{name}';
+  const at = tpl.indexOf(slot);
+  const wrap = document.createElement('span');
+  wrap.className = 'v2-room__chip-wrap';
+  const chip = document.createElement('span');
+  chip.className = 'v2-room__chip';
+  chip.setAttribute('data-role', 'roomChip');
+  if (at < 0) {
+    chip.textContent = tpl;
+  } else {
+    const pre = document.createElement('span');
+    pre.className = 'v2-room__chip-pre';
+    pre.textContent = tpl.slice(0, at);
+    const nm = document.createElement('span');
+    nm.className = 'v2-room__chip-name';
+    nm.textContent = name;
+    chip.appendChild(pre);
+    chip.appendChild(nm);
+    const tail = tpl.slice(at + slot.length);
+    if (tail) {
+      const post = document.createElement('span');
+      post.className = 'v2-room__chip-pre';
+      post.textContent = tail;
+      chip.appendChild(post);
+    }
+  }
+  wrap.appendChild(chip);
+  return wrap;
+}
+
 /** 걸음 → 그 걸음의 카드 자리(08장 `PAIR_POSITIONS` 이름 그대로). ⛔글자를 두 곳에 안 적는다. */
 export const CARD_POSITION_OF = Object.freeze({ tension: 'aToB', flow: 'bToA' });
 
@@ -408,21 +447,29 @@ function bandOf(direction, what) {
  *   face?: 'friend'|'lover'|null,
  *   partner?: {birth:string, hour?:number, name?:string, birthCandidates?:string[]}|null,
  *   partnerCalendar?: object|null,
- *   pickerLabels?: object
+ *   pickerLabels?: object,
+ *   room?: {chipName:string, frame?:{me:string, them:string}|null, dayChip?:string|null, ttl:string,
+ *     onLeave:()=>void, onPicker?:(q:HTMLElement)=>void}|null
  * }} [opts] face = 관계 고르기에서 미리 골라 둘 면(저장 0 · 다시 고를 수 있다) · partner = 주입 상대(partnerOf 꼴 + 틀 라벨 이름) ·
  *   partnerCalendar = 상대 생일 칸의 달력 옵션(「나」 칸과 같은 BirthPicker calendar 옵션 · 표 없는 나라 = null = 달력 칸 0) ·
- *   pickerLabels = 그 피커의 글자(라우트가 t() 로 준다 · 이 모듈 리터럴 0)
+ *   pickerLabels = 그 피커의 글자(라우트가 t() 로 준다 · 이 모듈 리터럴 0) ·
+ *   ★room = 두 사람 방 안(판정 0364 §3 DR · 09장 §2-f · 판 RC26-P 19c · 19d · 19e · 19h) — 걸음은 그대로 쓰고(다시 그리기 0) 더하는 것은
+ *   머리 방 칩(chipName · 규칙 ⑧ 한 줄 · 이름만 말줄임) · 방의 날 ≠ 기기 오늘이면 걸음 ① 두 틀 라벨(frame)과 구분선 위 날짜 칩(dayChip · G4) ·
+ *   저장 안내 자리 = ttl(방에서는 생일이 서버를 6 시간 지난다 · storageNote 0) · 뒤로 = 걸음 → 관계 고르기 → onLeave(방에는 상대 칸이 없다) ·
+ *   onPicker = 관계 고르기가 선 순간(해금 자동 전환의 포커스 착지 · 19d) · 「상대의 오늘 보기 ›」 0(아래 todayPair 주석).
  * @returns {HTMLElement}
  */
 export function renderV2CoupleSteps(person, when, opts = {}) {
   const initialFace = DOOR_FACES.includes(opts.face) ? opts.face : null;
   const calOpt = opts.partnerCalendar && opts.partnerCalendar.table ? opts.partnerCalendar : null;
+  const room = opts.room && typeof opts.room === 'object' ? opts.room : null;
   /* ★★상대 보기에서 돌아오면 **연 자리 그대로**(2026-10-06 · 판정 0334 §2-13 G6 · §3 B4 · 컴프 7f
      「둘 다 연 자리(걸음 ①)로 돌아가고 걸음 진행은 그대로입니다」) — 링크를 누른 순간의 이 면을 다시 붙인다.
      앞 판은 두 길 다 새로 그려 상대 칸(빈 칸)으로 떨어졌다(굴린 장면은 같은 상대를 다시 넣어야 복원).
      ⛔새로 계산 0 · 저장 0 · 같은 나 · 같은 날일 때만(열쇠가 다르면 새로 그린다). 잠금 web/v2CoupleCuriousReturn.test.js. */
   const holdKey = sceneKeyOf(person, when);
-  const kept = takeCoupleScene(holdKey);
+  /* ★방 안은 잡아 둔 면을 받지 않는다 — 방에는 「상대의 오늘 보기 ›」 왕복이 없다(같은 나 · 같은 날 직접 궁합 면을 방에 붙이지 않게). */
+  const kept = room ? null : takeCoupleScene(holdKey);
   if (kept) return kept;
   const root = document.createElement('section');
   root.className = 'v2-steps v2-steps--couple';
@@ -437,6 +484,11 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
   const back = backButton();
   head.appendChild(back);
   head.appendChild(line('t-h2 v2-steps__title', t('v2steps.coupleTitle')));
+  /* ★방 칩(판 RC26-P 19c · 19e · 19h) — 「궁합」 바로 뒤 · 면 칩은 오른쪽 끝 그대로(setHeadChip). 규칙 ⑧ = 옷(v2-couple.css). */
+  if (room) {
+    head.classList.add('v2-steps__head--room');
+    head.appendChild(roomChipEl(room.chipName));
+  }
   root.appendChild(head);
 
   /* ★★걸음 레일(2026-10-01 · 판정 0332 §3 B2 · B7 ① · 컴프 7e ④ · 12b · RC21-I 13a) — 머리 **위** · 칸 수 = **선 걸음 수**
@@ -535,7 +587,8 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
           },
         };
         renderSteps(steps, coupleStepTexts(pack, paired.relation,
-          cardTexts(pack, tarotPack, paired.tarot), myBand, face), labels, setRail, todays, scene);
+          cardTexts(pack, tarotPack, paired.tarot), myBand, face), labels, setRail, todays, scene,
+          room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: true } : {});
       };
       /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */
       picker.replaceChildren();
@@ -593,6 +646,12 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
       start.addEventListener('click', () => draw(chosen));  // 안 고르면 null = 고르지 않는 길
       picker.appendChild(start);
       picker.hidden = false;
+      /* ★방 안 — 관계 고르기가 선 순간을 알린다(해금 자동 전환: 위치 → 포커스(질문 줄) → 토스트 · 19d · 19d-2).
+         포커스 착지는 실제 질문 줄이어야 한다(tabindex -1 · 비포커스 요소면 focus 가 조용히 실패한다). */
+      if (room) {
+        q.setAttribute('tabindex', '-1');
+        if (typeof room.onPicker === 'function') room.onPicker(q);
+      }
     });
   };
   /* ── 상대를 받는 자리 — 7판 7e 가 글자를 줬다(제목 · 생년월일 · 부르는 이름 · 다음 · 저장 안내).
@@ -636,6 +695,11 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
   const storageNote = form.querySelector('.v2-skeleton__storage-note');
   if (!storageNote) throw new Error('v2-couple-steps: storage note missing — the hour row has no place (13e order)');
   form.insertBefore(hour.el, storageNote);
+  /* ★방 안 — 「이 기기에만 저장돼요」는 거짓이다(생일이 서버를 6 시간 지난다 · 09장 §2-f · 제3조) ⇒ 그 자리 = party.ttlNotice. */
+  if (room) {
+    storageNote.textContent = room.ttl;
+    storageNote.setAttribute('data-role', 'ttlNotice');
+  }
   /* ★★저장된 시 다시 채우기(0332 D5 qa 틈 1 · K-002 「이 기기에만 저장」 = 다시 쓴다) — 생년월일 칸이 여덟 자리가 되면
      그 생일로 저장된 시를 읽어 시 칸을 채운다. 저장 값이 없으면 **아무것도 안 한다**(빈 칸 판 = HEAD 와 바이트 동일).
      ⛔사람이 고른 시 · 「몰라요」는 덮지 않는다(hourCell.refill 규칙) · 읽기만 한다(네트워크 0 · 시드 무접촉).
@@ -684,6 +748,18 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
 
   /* ★뒤로 — 결과 걸음(고르기 · 걸음)이면 상대 칸으로(입력은 그대로) · 칸이면 문으로. */
   back.addEventListener('click', () => {
+    /* ★방 안 — 상대 칸이 없다: 걸음 → 관계 고르기(다시 고를 수 있다 · 면 저장 0) → 방을 떠난다(onLeave · 막다른 길 0). */
+    if (room) {
+      if (picker.hidden && picker.childElementCount > 0) {
+        steps.textContent = '';
+        setRail(0, 0);
+        setHeadChip(null);
+        picker.hidden = false;
+        return;
+      }
+      room.onLeave();
+      return;
+    }
     if (form.hidden) {
       form.hidden = false;
       picker.hidden = true;
@@ -711,7 +787,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
   const injected = opts.partner && typeof opts.partner.birth === 'string' && opts.partner.birth ? opts.partner : null;
   if (injected) {
     const { name, ...them } = injected;
-    if (them.birthCandidates === undefined) {
+    if (!room && them.birthCandidates === undefined) {     // ★방 안은 상대 칸으로 안 돌아간다 — 칸을 안 채운다(읽기도 0)
       birthInput.value = isoToDisplay(them.birth);
       birthInput.dispatchEvent(new Event('input', { bubbles: true }));
     }
@@ -902,17 +978,22 @@ export const COUPLE_CURIOUS_HASH = (() => {
  * @param {{me:string, them:string}} signal0 두 사람의 {signal0} 글자
  * @param {{me:string, them:string}} labels 틀 라벨의 이름(부르는 이름 · 비면 자리 글자)
  */
-export function todayPair(signal0, labels) {
+export function todayPair(signal0, labels, opts = {}) {
+  /* ★두 사람 방(0364 DR · G4) — 방의 날 ≠ 기기 오늘이면 틀 라벨 = 「그날의 나」·「그날의 {name}」(frame · 이미 t 로 채운 글자).
+     ★방 안에서는 「상대의 오늘 보기 ›」가 서지 않는다(noLink) — 그 왕복의 돌아올 주소가 궁합 면(#/v2/couple)뿐이고(방 주소 아님) ·
+     게스트 문서(join)는 그 주소를 모른다 · 상대 보기는 윤달 「몰라요」 후보를 싣지 않는다(v2-curious-steps 의 held.birth 한 칸). */
+  const frame = opts.frame || null;
   const row = document.createElement('div');
   row.className = 'v2-couple__today';
   for (const side of PAIR_SIDES) {
     const card = document.createElement('div');
     card.className = 'v2-couple__today-card';
     card.setAttribute('data-side', side);
-    const label = side === 'me' ? t('v2steps.myToday') : t('v2steps.theirToday').replace('{name}', labels.them);
+    const label = frame ? frame[side]
+      : side === 'me' ? t('v2steps.myToday') : t('v2steps.theirToday').replace('{name}', labels.them);
     card.appendChild(line('v2-couple__today-label', label));
     card.appendChild(line('v2-couple__today-signal', signal0[side]));
-    if (side === 'them') {
+    if (side === 'them' && !opts.noLink) {
       const a = document.createElement('a');
       a.className = 'v2-couple__today-link';
       a.setAttribute('href', COUPLE_CURIOUS_HASH);
@@ -939,7 +1020,7 @@ export const REVEAL_ATTR = 'data-reveal';
 export const REVEAL_DWELL_MS = 1200;
 
 /** 걸음 넷을 얹는다 — ①만 보이고 나머지는 **다음** 으로 열린다(0278 §4 「가장 단순한 한 가지」). */
-function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false, revealed: false, save: () => {} }) {
+function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false, revealed: false, save: () => {} }, extra = {}) {
   /** 굴린 장면으로 바꾸는 손 — 버튼과 복원이 **같은 손**을 쓴다(장면이 두 벌로 갈라지지 않게). */
   let applyRolled = null;
   /** 드러낸 장면(ⓒ)으로 바꾸는 손 — ⓑ 끝과 복원이 **같은 손**을 쓴다. */
@@ -968,10 +1049,21 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
        같은 날 다시 열면 굴린 장면 · 날이 바뀌면 굴리기 전 · 시드·캐시 키 무접촉. 잠금 web/v2CoupleRoll.test.js · web/v2CoupleRollRestore.test.js. */
     const rollGate = r.step === 'attract';
     if (rollGate) {
-      s.appendChild(todayPair(todays(), labels));
+      s.appendChild(todayPair(todays(), labels, { frame: extra.frame || null, noLink: !!extra.noLink }));
       const rule = document.createElement('div');
       rule.className = 'v2-couple__today-rule';
       rule.setAttribute('aria-hidden', 'true');
+      /* ★두 사람 방 · 자정 넘은 방(19h r1) — 날짜 칩 = 이 구분선 위 라벨(가운데 · 선 높이 1 그대로 · 머리 줄 아님 · G4).
+         칩은 읽히는 글자라 선의 aria-hidden 을 걷는다(선 자체는 장식 — 칩 하나만 읽힌다). */
+      if (extra.dayChip) {
+        rule.removeAttribute('aria-hidden');
+        rule.classList.add('v2-room__divider');
+        const chip = document.createElement('span');
+        chip.className = 'v2-room__day-chip';
+        chip.setAttribute('data-role', 'dayChip');
+        chip.textContent = extra.dayChip;
+        rule.appendChild(chip);
+      }
       s.appendChild(rule);
     }
     /* ★★걸음 ① 의 질문은 **고른 면**이 정한다(2026-09-23 · 7판 7e) — 고르는 자리가 걸음 ① **앞**에 섰다
@@ -1118,7 +1210,8 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
     if (r.score) {
       const row = document.createElement('div');
       row.className = 'v2-step__score-row';
-      row.appendChild(line('t-caption v2-step__badge-frame v2-step__score-frame', t('v2steps.myToday')));
+      /* ★두 사람 방 · 자정 넘은 방(G4) — 배지는 방의 날의 나다 ⇒ 「나의 오늘」 대신 「그날의 나」(frame.me · 거짓 라벨 0). */
+      row.appendChild(line('t-caption v2-step__badge-frame v2-step__score-frame', extra.frame ? extra.frame.me : t('v2steps.myToday')));
       row.appendChild(line('v2-step__score', r.score));
       row.hidden = tailHidden(s);
       host.appendChild(row);

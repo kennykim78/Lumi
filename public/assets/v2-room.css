@@ -1,0 +1,238 @@
+/**
+ * LUMI v2 — 두 사람 방 옷(판정 0364 §3 DR · 판 RC26-P r1 수락본 etag 1792411049853332 · 아트보드 19a~19h)
+ *
+ * ★궁합 면 옷(v2-couple.css) **위에** 얹는다 — 걸음 화면은 다시 그리지 않는다(판 19e = 13b 그대로 + 머리 방 칩만).
+ *   이 파일이 더하는 것: 머리 방 칩(규칙 ⑧) · 구분선 위 날짜 칩(19h) · 호스트 반쪽(19a) · 게스트 합류 폼 틀(19b) ·
+ *   다시 열기 행(19f) · 사라진/가득 찬/열 수 없는 방(19g).
+ * ★값 = tokens-v2.css(var(--v2-*)) · 표에 없는 판 값은 리터럴 + 꼬리 comp-literal RC26-P <판> · ⛔인라인 hex 0 · 새 토큰 값 0.
+ *   판 크롬 색 셋(0362 §13-3 · tokens.css 에 없던 판 값)은 같은 값의 기존 변수 compat-ink · line-default · line-divider 로 옮겼다.
+ * ⚠️이 파일이 안 하는 것: 글자(i18n) · 걸음 카드 · 관계 고르기(v2-couple.css) · 토스트(base.css 전역 · 16e 정책).
+ */
+
+/* ── 머리 방 칩 — 판 19c · 19e · 19h .rcw · .rc ──
+   ★규칙 ⑧(0362 §13-2): 머리 줄은 한 줄 — 「궁합」 제목은 줄지 않고(줄바꿈 0) · 칩은 한 줄로 남되 넘치면 **이름만** 말줄임. */
+.v2-steps__head--room .v2-steps__title { flex: none; white-space: nowrap; }
+.v2-room__chip-wrap { position: relative; display: flex; flex: 0 1 auto; min-width: 0; }
+.v2-room__chip {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: nowrap;
+  font-size: var(--v2-text-badge-size);
+  line-height: 15px; /* comp-literal RC26-P 19c */
+  font-weight: var(--v2-weight-600);
+  color: var(--v2-ink-secondary);
+  background: var(--v2-surface-card);
+  border: 1px solid var(--v2-line-default); /* comp-literal RC26-P 19c */
+  border-radius: var(--v2-radius-pill);
+  padding: 2px 9px; /* comp-literal RC26-P 19c */
+}
+.v2-room__chip-pre { flex: none; white-space: pre; }   /* 글자 칸의 끝 빈칸(「· 」)을 플렉스가 접지 않게 */
+.v2-room__chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.v2-steps__head--room .v2-step__face-chip { flex: none; }
+
+/* ── 구분선 위 날짜 칩 — 판 19h .dvw · .dc(선 높이 1 그대로 · 칩은 선 위로 떠 있다 · 머리 줄 아님) ── */
+.v2-couple__today-rule.v2-room__divider { position: relative; }
+.v2-room__day-chip {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-size: var(--v2-text-badge-size);
+  line-height: 15px; /* comp-literal RC26-P 19h */
+  font-weight: var(--v2-weight-600);
+  color: var(--v2-ink-secondary);
+  background: var(--v2-surface-sunken);
+  border: 1px solid var(--v2-line-default); /* comp-literal RC26-P 19h */
+  border-radius: var(--v2-radius-pill);
+  padding: 2px 9px; /* comp-literal RC26-P 19h */
+}
+
+/* ── 방 화면 틀(19a · 19b · 19g) — 궁합 면 바탕 · 화면 안쪽은 공용 .v2-steps 가 든다 ── */
+.v2-room { display: flex; flex-direction: column; gap: var(--v2-space-screen-gap); }
+.v2-room[hidden] { display: none; }
+
+/* ── 19a 호스트 반쪽 — 「나의 오늘」 한 틀(13b 두 틀의 왼쪽을 화면 폭으로 · 슬롯 14) ── */
+.v2-room__today {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-gap-12);
+  background: var(--v2-surface-card);
+  border: 1px solid var(--v2-line-subtle); /* comp-literal RC26-P 19a */
+  border-radius: var(--v2-radius-card);
+  padding: var(--v2-space-card-s);
+}
+.v2-room__today-signal {
+  margin: 0;
+  font-size: var(--v2-text-body-size);
+  line-height: var(--v2-text-body-line);
+  color: var(--v2-ink-primary);
+}
+.v2-room__locked {
+  margin: 0;
+  font-size: var(--v2-text-body-size);
+  line-height: var(--v2-text-body-line);
+  color: var(--v2-ink-secondary);
+}
+.v2-room__q {
+  margin: 0;
+  font-size: var(--v2-text-question-s-size);
+  font-weight: var(--v2-text-question-s-weight);
+  line-height: var(--v2-text-question-s-line);
+  letter-spacing: var(--v2-text-question-s-tracking);
+}
+/* 초대 카드 — 한 행동의 세 손잡이(링크 공유 · QR · 참여 코드) */
+.v2-room__invite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-gap-16);
+  background: var(--v2-surface-card);
+  border: 1px solid var(--v2-line-subtle); /* comp-literal RC26-P 19a */
+  border-radius: var(--v2-radius-card);
+  padding: var(--v2-space-card-s);
+}
+/* 「초대 링크 공유」 = 테두리 꼴(r1 · 19g① 옛 .cto · 바탕 = 카드 바탕) */
+.v2-room__share {
+  width: 100%;
+  min-height: var(--v2-control-h);
+  padding: var(--v2-space-cta);
+  background: var(--v2-surface-card);
+  border: 1.5px solid var(--v2-compat-accent); /* comp-literal RC26-P 19a */
+  border-radius: var(--v2-radius-cta);
+  color: var(--v2-compat-ink);
+  font: inherit;
+  font-size: var(--v2-text-cta-size);
+  font-weight: var(--v2-text-cta-weight);
+  cursor: pointer;
+}
+.v2-room__qr-row { display: flex; align-items: center; gap: var(--v2-gap-16); }
+.v2-room__qr {
+  width: 96px; /* comp-literal RC26-P 19a */
+  height: 96px; /* comp-literal RC26-P 19a */
+  flex: none;
+  border-radius: var(--v2-radius-tile);
+  overflow: hidden;
+  background: var(--v2-surface-card);
+}
+.v2-room__qr canvas, .v2-room__qr img, .v2-room__qr svg { width: 100%; height: 100%; display: block; }
+.v2-room__code { display: flex; flex-direction: column; gap: var(--v2-gap-8); min-width: 0; }
+.v2-room__code-label { margin: 0; font-size: var(--v2-text-body-s-size); color: var(--v2-ink-secondary); }
+.v2-room__code-value {
+  margin: 0;
+  font-size: var(--v2-text-question-s-size);
+  font-weight: var(--v2-weight-600);
+  letter-spacing: .08em; /* comp-literal RC26-P 19a */
+  font-variant-numeric: tabular-nums;
+  color: var(--v2-ink-primary);
+}
+.v2-room__waiting {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--v2-gap-8);
+  font-size: var(--v2-text-body-s-size);
+  color: var(--v2-ink-tertiary);
+}
+.v2-room__dots { display: flex; gap: 3px; /* comp-literal RC26-P 19a */ }
+.v2-room__dots span {
+  width: 5px; /* comp-literal RC26-P 19a */
+  height: 5px; /* comp-literal RC26-P 19a */
+  border-radius: var(--v2-radius-dot);
+  background: var(--v2-ink-faint);
+}
+.v2-room__ttl {
+  margin: 0;
+  text-align: center;
+  font-size: var(--v2-text-body-s-size);
+  line-height: var(--v2-text-body-line);
+  color: var(--v2-ink-muted);
+}
+
+/* ── 19b 게스트 합류 폼(join 문서 · 탭바 없음) ── */
+.v2-room--join { gap: 22px; /* comp-literal RC26-P 19b */ }
+.v2-room__join-head { display: flex; align-items: center; min-height: 24px; /* comp-literal RC26-P 19b */ }
+.v2-room__join-q { display: flex; flex-direction: column; gap: var(--v2-gap-8); }
+.v2-room__join-title {
+  margin: 0;
+  font-size: 26px; /* comp-literal RC26-P 19b */
+  font-weight: var(--v2-weight-600);
+  line-height: 1.35; /* comp-literal RC26-P 19b */
+  letter-spacing: -0.02em; /* comp-literal RC26-P 19b */
+}
+.v2-room__join-sub { margin: 0; font-size: var(--v2-text-body-size); line-height: var(--v2-text-body-line); color: var(--v2-ink-secondary); }
+.v2-room__field { display: flex; flex-direction: column; gap: var(--v2-gap-9); }
+.v2-room__field-label { margin: 0; font-size: var(--v2-text-body-s-size); color: var(--v2-ink-secondary); }
+.v2-room .v2-skeleton__target-input { border-color: var(--v2-compat-accent); }
+.v2-room__note { margin: 0; font-size: var(--v2-text-body-s-size); line-height: var(--v2-text-body-s-line); color: var(--v2-compat-ink); }
+.v2-room__note[hidden] { display: none; }
+.v2-room__foot { display: flex; flex-direction: column; gap: var(--v2-gap-14); margin-top: 6px; /* comp-literal RC26-P 19b */ }
+.v2-room__cta {
+  width: 100%;
+  min-height: var(--v2-control-h);
+  padding: var(--v2-space-cta);
+  border: none;
+  border-radius: var(--v2-radius-cta);
+  background: var(--v2-compat-accent);
+  color: var(--v2-cta-fg);
+  font: inherit;
+  font-size: var(--v2-text-cta-size);
+  font-weight: var(--v2-text-cta-weight);
+  cursor: pointer;
+}
+.v2-room__cta:disabled { background: var(--v2-compat-disabled-bg); color: var(--v2-compat-muted); }
+
+/* ── 19g 사라진 · 가득 찬 · 열 수 없는 방 — 문장 + 손잡이 하나(「홈으로」 채운 꼴) ── */
+.v2-room--gone { min-height: 60vh; justify-content: center; gap: 24px; /* comp-literal RC26-P 19g */ padding: 0 8px; /* comp-literal RC26-P 19g */ }
+.v2-room__gone-line {
+  margin: 0;
+  text-align: center;
+  font-size: var(--v2-text-question-s-size);
+  font-weight: var(--v2-text-question-s-weight);
+  line-height: var(--v2-text-question-s-line);
+  letter-spacing: var(--v2-text-question-s-tracking);
+}
+a.v2-room__cta { display: flex; align-items: center; justify-content: center; text-decoration: none; box-sizing: border-box; }
+
+/* ── 19f 다시 열기 행 — 문 목록 맨 위 · 흰 바탕 + 궁합 면 선 · 장밋빛 점 + 질문 + 「이어서 보기」 알약 ── */
+.v2-room__resume {
+  display: flex;
+  align-items: center;
+  gap: var(--v2-gap-10);
+  background: var(--v2-surface-card);
+  border: 1px solid var(--v2-compat-line); /* comp-literal RC26-P 19f */
+  border-radius: var(--v2-radius-cta);
+  padding: 12px 12px 12px 18px; /* comp-literal RC26-P 19f */
+  margin: 0 0 var(--v2-gap-16);
+}
+.v2-room__resume-dot {
+  width: var(--v2-size-dot);
+  height: var(--v2-size-dot);
+  flex: none;
+  border-radius: var(--v2-radius-dot);
+  background: var(--v2-compat-accent);
+}
+.v2-room__resume-q {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--v2-text-final-size);
+  font-weight: var(--v2-weight-600);
+  line-height: 1.45; /* comp-literal RC26-P 19f */
+  color: var(--v2-ink-primary);
+}
+.v2-room__resume-go {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: var(--v2-control-h-min);
+  padding: 0 16px; /* comp-literal RC26-P 19f */
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-compat-soft);
+  color: var(--v2-compat-ink);
+  font-size: var(--v2-text-body-size);
+  font-weight: var(--v2-weight-600);
+  text-decoration: none;
+}

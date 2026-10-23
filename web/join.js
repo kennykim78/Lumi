@@ -52,6 +52,10 @@ import { BirthInput } from './ui/BirthInput.js';
 import { mountJoinForm } from './screens/join-form.js';
 import { mountJoinPair } from './screens/join-pair.js';
 import { mountJoinWaiting } from './screens/join-waiting.js';
+/* ★두 사람 방 v2(판정 0364 §3 DR · 판 RC26-P 19b · 19c · 19g) — 표지 = kind pair ∧ 방의 날(0362 §10-2 G5 A).
+ *   방의 날이 없는 pair 방(v1 소프트잠금 · 옛 서버)은 앞 판 그대로 v1 길이다. */
+import { isV2Room, roomShapeOf, peopleOfRoom, pairBodyOf } from './screens/v2-room.js';
+import { guestJoinView, mountGuestRoom, roomGoneView, guestCalendar } from './screens/v2-room-view.js';
 
 // 포팅 경계 seam: 합류 후 보드(2b)에서 동일 engine/ 사용. person 파생 계약은 백엔드가 birth 저장.
 void getCountry;
@@ -254,6 +258,9 @@ const JOIN_ERROR_KEY = {
   room_not_found: 'join.error.notFound',
   room_expired: 'join.error.expired',
   invalid_birth: 'join.error.invalidBirth',
+  /* ★0364 DR 덧 ⑩ — 두 사람 방 칸 오류 = 기존 합류 오류 키(새 글자 0). 클라가 보내는 cal 은 서버 꼴과 같은 글자(calOfMeta)다. */
+  invalid_cal: 'join.error.invalidBirth',
+  invalid_day: 'join.failed',
   network: 'join.error.network',
   rate_limited: 'error.rateLimited',
 };
@@ -350,6 +357,11 @@ function renderJoined(root, roomId) {
 
   getRoom(roomId)
     .then((room) => {
+      /* ★두 사람 방 v2 — 재입장(같은 탭 · 세션 memberId)도 같은 걸음으로(join 다시 0 · 서버 get 값으로 다시 계산). */
+      if (room && !isError(room) && isV2Room(room)) {
+        renderV2Guest(root, roomId, recallMember(roomId));
+        return;
+      }
       if (room && !isError(room) && room.kind === 'pair') {
         renderJoinedPair(root, roomId, room);
       } else {
@@ -943,8 +955,67 @@ async function probeRoomThenRender(root, roomId) {
   _roomProbed = true;
   const plan = probeVerdict(room);
   if (plan.screen === 'gone') return void renderRoomGone(root, roomId, room.error);
+  /* ★두 사람 방 v2 → 19b 폼(v1 폼 0 · 같은 get 한 번 · 요청 수 그대로). */
+  if (isV2Room(room)) return void renderV2Join(root, roomId, room);
   if (plan.spicy) _roomSpicy = true;
   renderForm(root, roomId);
+}
+
+/** 게스트가 앱으로 나가는 홈(무설치 문서 → 앱 본체). */
+const v2Home = () => appUrlFor('#/');
+
+/** 두 사람 방 화면 자리 — 컴프 풀블리드(.app 거터 탈출 · join 모듈들과 같은 꼴). */
+function v2Slot(root) {
+  const slot = el('div', 'screen-bleed');
+  root.replaceChildren(slot);
+  return slot;
+}
+
+/**
+ * ★19c 게스트 착지 — 합류 응답 직후(또는 재입장) 서버 get 값 둘로 걸음을 세운다(덧 ⑦ · 게스트 폴링 0).
+ *   뒤로(관계 고르기에서) = 앱 홈(무설치 문서에는 돌아갈 화면이 없다 · 막다른 길 0).
+ */
+function renderV2Guest(root, roomId, memberId) {
+  stopGuestPoll();
+  return mountGuestRoom(v2Slot(root), {
+    roomId, memberId, homeHref: v2Home(),
+    onLeave: () => { location.href = v2Home(); },
+  });
+}
+
+/**
+ * ★19b 게스트 합류 폼 — 나와 같은 피커(음력 · 윤달 몰라요 · D-h) · 합류 몸에 hour · cal(덧 ①) ·
+ *   오류: 사라짐 = 19g ① · 가득 참 = 19g ② · 그 밖 = 폼 아래 한 줄(기존 합류 오류 키 · 덧 ⑩).
+ * @param {HTMLElement} root
+ * @param {string} roomId
+ * @param {object} room 부팅 선확인 get 응답(v2 방)
+ */
+function renderV2Join(root, roomId, room) {
+  if (roomShapeOf(room) !== 'ok') return void v2Slot(root).appendChild(roomGoneView('cantOpen', v2Home()));
+  const host = peopleOfRoom(room, room.hostId).me;
+  const hostName = host && host.nickname ? String(host.nickname).trim() : t('v2steps.namePlaceholder');
+  const form = guestJoinView({
+    hostName: hostName || t('v2steps.namePlaceholder'),
+    today: todayStr(),
+    pickerLabels: buildBirthPickerLabels(),
+    calendar: guestCalendar(),
+    onJoin: async ({ birth, meta, hour, nickname }) => {
+      form.busy(true);
+      const pair = pairBodyOf({ hour, meta });
+      const res = await joinRoom({
+        roomId, birth, nickname: nickname || undefined, pair: true, hour: pair.hour, cal: pair.cal,
+      }).catch(() => ({ error: 'network' }));
+      form.busy(false);
+      if (isRoomGone(res)) return void v2Slot(root).appendChild(roomGoneView('gone', v2Home()));
+      if (isError(res) && res.error === 'room_full') return void v2Slot(root).appendChild(roomGoneView('full', v2Home()));
+      if (isError(res) || !res || !res.roomId) return void form.showNote(joinErrorMessage(res));
+      trackRoomJoin('web');
+      rememberMember(res.roomId, res.memberId);
+      rememberActiveRoom(res.roomId);
+      renderV2Guest(root, res.roomId, res.memberId);
+    },
+  });
+  v2Slot(root).appendChild(form.el);
 }
 
 export async function boot() {

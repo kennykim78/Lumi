@@ -1,0 +1,472 @@
+// 두 사람 방(v2) — 화면 · 판정 0364 §3 DR · 판 RC26-P r1 수락본(etag 1792411049853332 · 19a~19h)
+//
+// ★장 = 09장 §2-f(이동 넷: 반쪽 · 합류 · 해금 · 다시 열기) · 10장 §3 §5. 걸음 화면은 다시 그리지 않는다 —
+//   해금 뒤에는 궁합 면(renderV2CoupleSteps)을 상대 주입 길(0364 DD)로 그대로 부르고 room 옵션만 더한다.
+// ★공유층 입력 = 두 사람 다 서버 get 값(덧 7) · 사람 = id 로만(덧 6 · v2-room.js).
+// ★글자 = i18n 15 키(v2room.*) + 재사용(party.codeLabel · party.shareLink · party.ttlNotice · join.error.roomFull ·
+//   common.goHome · v2steps.myToday · v2steps.namePlaceholder · v2steps.faceQuestion · 생일 폼 글자). ⛔새 글자 0 · 리터럴 0.
+// ⛔방 화면에 v2steps.storageNote 0(그 자리 = party.ttlNotice · 09장 §2-f) · 점수 · 잠금 · 블러 · 소환 유형 0.
+// ⛔서버로 보내는 몸 = roomClient 의 createBody · joinBody 뿐(R4) · 리포트 · 공유 엔드포인트 0(R6).
+//
+// ⚠️이 파일 주석에 backtick 을 안 쓴다 — qa-gate 의 screen literal 검사가 backtick 을 문자열 구분자로 읽는다.
+
+import { t, getLanguage, getCountry, LOCALE_TAG } from '../i18nClient.js';
+import { loadV2Pack } from '../v2Pack.js';
+import { judgeToday } from '../../engine/judge.js';
+import { getRoom, isError } from '../roomClient.js';
+import { startPolling } from '../poller.js';
+import { toast } from '../ui/feedback/toast.js';
+import { ConnectionBanner } from '../ui/ConnectionBanner.js';
+import { renderTo as renderQrTo } from '../qr.js';
+import { joinUrlFor } from '../urls.js';
+import { BirthPicker } from '../ui/BirthPicker.js';
+import { digitsToISO } from '../ui/birthField.js';
+import { lunarTableFor, readBirthEntry, lunarMonthView, LUNAR_YEARS } from '../lunarCalendar.js';
+import { line, backButton, ensureV2Styles, NAME_MAX } from './v2-skeleton-bits.js';
+import { curiousSignal0 } from './v2-curious-steps.js';
+import { renderV2CoupleSteps, roomChipEl, hourCell, PACK } from './v2-couple-steps.js';
+import {
+  roomShapeOf, roomInputs, dayDiffers, forgetRoomPointer, ROOM_SENDS_HOUR,
+} from './v2-room.js';
+
+/** 폴링 간격(호스트 · v1 소프트잠금과 같다) · 연결 배너 문턱(O5 와 같다). */
+const POLL_INTERVAL_MS = 2500;
+const OFFLINE_FAIL_THRESHOLD = 3;
+const ROOM_GONE = new Set(['room_not_found', 'room_expired']);
+
+/** 기기 오늘 YYYY-MM-DD(로컬 자정 · 호스트 todayStr 과 같은 규약). */
+export function deviceToday(d = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/** 방의 날 → 「10월 19일」 꼴(Intl · 언어 표 · 하드코딩 0). 못 만들면 ''. */
+export function monthDayOf(iso) {
+  if (!iso) return '';
+  const d = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return '';
+  const lang = getLanguage();
+  try {
+    return new Intl.DateTimeFormat(LOCALE_TAG[lang] || lang, { month: 'long', day: 'numeric' }).format(d);
+  } catch {
+    return '';
+  }
+}
+
+/** 방 옷 — 궁합 면 옷 위에 방 옷 한 장(한 번만 붙는다). */
+export function ensureRoomStyles(doc = document) {
+  const ok = ensureV2Styles(doc, 'couple');
+  if (!ok) return false;
+  const name = 'v2-room.css';
+  if (doc.querySelector(`link[data-v2-style="${name}"]`)) return true;
+  const link = doc.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = new URL(`../../public/assets/${name}`, import.meta.url).href;
+  link.setAttribute('data-v2-style', name);
+  doc.head.appendChild(link);
+  return true;
+}
+
+/** 방 화면 뿌리 — 궁합 면 바탕 · 주어 격자 pair(두 사람의 방). */
+function roomRoot(extra) {
+  const root = document.createElement('section');
+  root.className = `v2-steps v2-steps--couple v2-room${extra ? ` ${extra}` : ''}`;
+  root.setAttribute('data-subject', 'pair');
+  ensureRoomStyles(document);
+  return root;
+}
+
+/**
+ * ★19g — 사라진 방(gone) · 가득 찬 방(full) · 열 수 없는 방(cantOpen). 문장 + 「홈으로」 하나(r1 · 다시 시도 0 —
+ *   410 은 다시 해도 410 · 망 실패는 ConnectionBanner 몫). 뒤로 · 탭바 없음(판 19g).
+ *   ⚠️createFailed = 방을 못 만들었다(판 밖 상태 · 19g 틀을 빌린다 · 글자 = 기존 party.createFailed · 「열 수 없어요」로 거짓말하지 않는다).
+ * @param {'gone'|'full'|'cantOpen'|'createFailed'} kind
+ * @param {string} homeHref 앱 홈(호스트 '#/' · 게스트 = 앱 문서 홈)
+ */
+export function roomGoneView(kind, homeHref) {
+  const KEY = { full: 'join.error.roomFull', cantOpen: 'v2room.cantOpen', createFailed: 'party.createFailed', gone: 'v2room.gone' };
+  const key = KEY[kind] || KEY.gone;
+  const root = roomRoot('v2-room--gone');
+  root.setAttribute('data-room-state', kind);
+  root.appendChild(line('v2-room__gone-line', t(key)));
+  const home = document.createElement('a');
+  home.className = 'v2-room__cta';
+  home.setAttribute('href', homeHref);
+  home.textContent = t('common.goHome');
+  root.appendChild(home);
+  return root;
+}
+
+/** 한 사람의 오늘 {signal0} — 궁합 걸음 ① 두 틀과 같은 함수(같은 슬롯 · 그 사람 트레이스). */
+function signal0Of(pack, person, when) {
+  const input = { ...person, when };
+  delete input.cal;                                       // 도장 칸 — 판단 입력이 아니다(v2-today-steps judgeInput 꼴)
+  return curiousSignal0(pack, judgeToday(input, {})).text;
+}
+
+/**
+ * ★19a 호스트 반쪽 — 「나의 오늘」 한 틀(위) → 「상대가 들어오면…」 한 줄 → 질문 → 초대 카드(링크 공유 테두리 꼴 · QR · 참여 코드) →
+ *   기다림 줄 → 6 시간 안내. 머리 = 뒤로 · 「궁합」(방 칩 0 — 상대 이름이 생기기 전 · 규칙 ②).
+ * @param {{me:object, day:string, today:string, code:string, roomId:string, onBack:()=>void}} p
+ */
+export function hostHalfView({ me, day, today, code, roomId, onBack }) {
+  const root = roomRoot('v2-room--half');
+  root.setAttribute('data-room-state', 'half');
+  const head = document.createElement('div');
+  head.className = 'v2-steps__head';
+  const back = backButton();
+  back.addEventListener('click', () => onBack());
+  head.appendChild(back);
+  head.appendChild(line('t-h2 v2-steps__title', t('v2steps.coupleTitle')));
+  root.appendChild(head);
+
+  const card = document.createElement('div');
+  card.className = 'v2-room__today';
+  card.setAttribute('data-role', 'todayOne');
+  /* G4 — 방의 날이 기기 오늘과 다르면 「나의 오늘」이 아니라 「그날의 나」(거짓 라벨 0). */
+  card.appendChild(line('v2-couple__today-label', dayDiffers(day, today) ? t('v2room.dayFrameMe') : t('v2steps.myToday')));
+  const sig = line('v2-room__today-signal', '');
+  card.appendChild(sig);
+  root.appendChild(card);
+  loadV2Pack(PACK).then((pack) => {
+    sig.textContent = pack ? signal0Of(pack, me, day) : t('v2steps.packMissing');
+  }).catch(() => { sig.textContent = t('v2steps.packMissing'); });
+
+  root.appendChild(line('v2-room__locked', t('v2room.locked')));
+  root.appendChild(line('v2-room__q', t('v2room.inviteQ')));
+
+  const invite = document.createElement('div');
+  invite.className = 'v2-room__invite';
+  const share = document.createElement('button');
+  share.type = 'button';
+  share.className = 'v2-room__share';
+  share.setAttribute('data-role', 'firstHandle');
+  share.textContent = t('party.shareLink');
+  share.addEventListener('click', () => { shareInvite(joinUrlFor(roomId)); });
+  invite.appendChild(share);
+  const qrRow = document.createElement('div');
+  qrRow.className = 'v2-room__qr-row';
+  const qr = document.createElement('div');
+  qr.className = 'v2-room__qr';
+  qr.setAttribute('role', 'img');
+  qr.setAttribute('aria-label', t('party.codeLabel'));
+  try { renderQrTo(qr, joinUrlFor(roomId)); } catch { /* QR 없어도 코드 · 링크가 남는다 */ }
+  qrRow.appendChild(qr);
+  const codeBox = document.createElement('div');
+  codeBox.className = 'v2-room__code';
+  codeBox.appendChild(line('v2-room__code-label', t('party.codeLabel')));
+  const codeValue = line('v2-room__code-value', String(code || ''));
+  codeValue.setAttribute('data-role', 'code');
+  codeBox.appendChild(codeValue);
+  qrRow.appendChild(codeBox);
+  invite.appendChild(qrRow);
+  root.appendChild(invite);
+
+  const waiting = document.createElement('p');
+  waiting.className = 'v2-room__waiting';
+  const dots = document.createElement('span');
+  dots.className = 'v2-room__dots';
+  dots.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 3; i += 1) dots.appendChild(document.createElement('span'));
+  waiting.appendChild(dots);
+  waiting.appendChild(document.createTextNode(t('v2room.waiting')));
+  root.appendChild(waiting);
+  root.appendChild(line('v2-room__ttl', t('party.ttlNotice')));
+  return root;
+}
+
+/** 초대 링크 공유 — 기기 공유 → 복사(무음 폴백 · v1 shareInviteLink 와 같은 동작 · 서버 0).
+ *  ⚠️공유 글 0 — 있는 글(party.shareText)은 「케미 보드」 글이라 두 사람 방에 거짓이 된다 · 새 글자 0 ⇒ 링크만 넘긴다. */
+async function shareInvite(url) {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      await navigator.share({ url });
+      return;
+    }
+  } catch { /* 취소 · 미지원 → 복사 */ }
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) await navigator.clipboard.writeText(url);
+  } catch { /* 코드 · QR 이 화면에 남는다 */ }
+}
+
+/**
+ * ★방 안 걸음(19c · 19d · 19e · 19h) — 궁합 면 그대로 + room 옵션. ⛔공유층 입력 = 서버 get 값 둘(덧 7).
+ * @param {{room:object, meId:string, today:string, onLeave:()=>void, onPicker?:(q:HTMLElement)=>void}} p
+ * @returns {HTMLElement|null} 못 읽으면 null(호출부 = 19g ③)
+ */
+export function roomStepsView({ room, meId, today, onLeave, onPicker }) {
+  const inputs = roomInputs(room, meId);
+  if (!inputs || !inputs.them) return null;
+  const themName = (inputs.themMember.nickname && String(inputs.themMember.nickname).trim()) || t('v2steps.namePlaceholder');
+  const differs = dayDiffers(room.day, today);
+  const view = renderV2CoupleSteps(inputs.me, room.day, {
+    partner: { ...inputs.them, name: themName },
+    room: {
+      chipName: themName,
+      frame: differs ? { me: t('v2room.dayFrameMe'), them: t('v2room.dayFrameThem', { name: themName }) } : null,
+      dayChip: differs ? t('v2room.dayChip', { date: monthDayOf(room.day) }) : null,
+      ttl: t('party.ttlNotice'),
+      onLeave,
+      onPicker,
+    },
+  });
+  ensureRoomStyles(document);
+  view.setAttribute('data-room-state', 'steps');
+  return view;
+}
+
+/**
+ * ★호스트 방을 띄운다(#/v2/room?id=) — 폴링(2.5 s · 백오프 · 배너) · 반쪽(19a) → 해금(19d · 조작 0) → 걸음.
+ *   해금 순서 = v1 restoreAfterAutoSwap 행동: 위치(맨 위) → 포커스(질문 줄) → 토스트 한 줄(v2room.unlocked).
+ * @param {HTMLElement} slot 화면이 들어갈 자리
+ * @param {{roomId:string, onLeave:()=>void, homeHref:string, today?:()=>string}} p
+ * @returns {{stop:()=>void}}
+ */
+export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () => deviceToday() }) {
+  let shown = null;                  // 'half' | 'steps' | 'end'
+  let handle = null;
+  const banner = ConnectionBanner({
+    message: t('offline.partyUnstable'),
+    retryLabel: t('offline.retry'),
+    onRetry: () => { if (handle) handle.poke(); },
+  });
+  const frame = document.createElement('div');
+  frame.className = 'v2-room__frame';
+  slot.replaceChildren(banner.el, frame);
+
+  const end = (kind) => {
+    shown = 'end';
+    if (handle) handle.stop();
+    banner.hide();
+    if (kind === 'gone') forgetRoomPointer(roomId);
+    slot.replaceChildren(roomGoneView(kind, homeHref));   // ★배너째 걷는다 — 19g 는 문장 + 손잡이 하나(「다시 시도」 0 · r1)
+  };
+
+  const onRoom = (room) => {
+    if (shown === 'end') return;
+    if (isError(room)) {
+      if (ROOM_GONE.has(room.error)) end('gone');
+      return;                                             // 그 밖 오류 = 다음 폴링(일시)
+    }
+    if (roomShapeOf(room) !== 'ok') { end('cantOpen'); return; }
+    const inputs = roomInputs(room, room.hostId);
+    if (!inputs) { end('cantOpen'); return; }
+    const members = Array.isArray(room.members) ? room.members : [];
+    if (members.length < 2) {
+      if (shown !== 'half') {
+        shown = 'half';
+        frame.replaceChildren(hostHalfView({ me: inputs.me, day: room.day, today: today(), code: room.code, roomId, onBack: onLeave }));
+      }
+      return;
+    }
+    const wasHalf = shown === 'half';
+    if (handle) handle.stop();                            // 두 사람이 섰다 — 더 읽을 것이 없다(누수 0)
+    banner.hide();
+    const view = roomStepsView({
+      room, meId: room.hostId, today: today(), onLeave,
+      onPicker: wasHalf ? (q) => {
+        const se = document.scrollingElement || document.documentElement;
+        se.scrollTop = 0;                                 // ① 위치(맨 위)
+        if (typeof q.focus === 'function') q.focus({ preventScroll: true });   // ② 포커스(질문 줄)
+        toast(t('v2room.unlocked'));                      // ③ 토스트 한 줄
+      } : undefined,
+    });
+    if (!view) { end('cantOpen'); return; }
+    shown = 'steps';
+    frame.replaceChildren(view);
+  };
+
+  handle = startPolling(() => getRoom(roomId), {
+    intervalMs: POLL_INTERVAL_MS,
+    onUpdate: (room) => {
+      banner.hide();
+      onRoom(room);
+    },
+    onError: (_e, failCount) => { if (failCount >= OFFLINE_FAIL_THRESHOLD) banner.show(); },
+  });
+  return { stop: () => { if (handle) handle.stop(); } };
+}
+
+/**
+ * ★게스트 착지(19c) — 합류 응답 직후 바로(호스트는 늘 먼저 있다 · 게스트 폴링 0). 한 번 읽어 걸음을 세운다.
+ * @param {HTMLElement} root
+ * @param {{roomId:string, memberId:string, homeHref:string, onLeave:()=>void, today?:()=>string}} p
+ */
+export async function mountGuestRoom(root, { roomId, memberId, homeHref, onLeave, today = () => deviceToday() }) {
+  const room = await getRoom(roomId).catch(() => null);
+  if (!room) {
+    /* 망 실패 — 「사라졌어요」가 아니다(거짓말 0). 연결 배너 + 다시 읽기(같은 손). */
+    const banner = ConnectionBanner({
+      message: t('offline.partyUnstable'),
+      retryLabel: t('offline.retry'),
+      onRetry: () => { mountGuestRoom(root, { roomId, memberId, homeHref, onLeave, today }); },
+    });
+    banner.show();
+    root.replaceChildren(banner.el);
+    return 'offline';
+  }
+  if (isError(room)) {
+    const kind = ROOM_GONE.has(room.error) ? 'gone' : 'cantOpen';
+    root.replaceChildren(roomGoneView(kind, homeHref));
+    return kind;
+  }
+  if (roomShapeOf(room) !== 'ok') { root.replaceChildren(roomGoneView('cantOpen', homeHref)); return 'cantOpen'; }
+  const view = roomStepsView({ room, meId: memberId, today: today(), onLeave });
+  if (!view) { root.replaceChildren(roomGoneView('cantOpen', homeHref)); return 'cantOpen'; }
+  root.replaceChildren(view);
+  return 'steps';
+}
+
+/** 게스트 생일 칸 달력 옵션 — 「나」 칸(온보딩 · 설정)과 같은 옵션 · 표 없는 나라 = null(달력 칸 0 · D-h). */
+export function guestCalendar(country = getCountry()) {
+  const table = lunarTableFor(country);
+  if (!table) return null;
+  return {
+    table,
+    lunar: { readBirthEntry, lunarMonthView, LUNAR_YEARS },
+    cal: 'solar',
+    labels: {
+      group: t('onboarding.calendarGroup'),
+      solar: t('onboarding.calendarSolar'),
+      lunar: t('onboarding.calendarLunar'),
+      leapQuestion: t('onboarding.leapQuestion'),
+      leapCaption: t('onboarding.leapCaption'),
+      leapNo: t('onboarding.leapNo'),
+      leapYes: t('onboarding.leapYes'),
+      leapUnknown: t('onboarding.leapUnknown'),
+      lunarInvalid: t('onboarding.lunarInvalid'),
+      lunarOutOfRange: t('onboarding.lunarOutOfRange'),
+    },
+  };
+}
+
+/**
+ * ★19b 게스트 합류 폼(join 문서 · 무설치 · 탭바 없음) — 머리 = 방 칩 하나(호스트 이름) · 질문 · 생일(나와 같은 피커 · 음력 · 윤달 몰라요) ·
+ *   부르는 이름 · 태어난 시(13e 칸 · ROOM_SENDS_HOUR 거짓이면 0) · 들어가기 · 6 시간 안내.
+ *   ⛔게스트 입력은 기기에 안 남긴다(saveCallName · savePartnerHour 0 · 게스트의 「나」로 저장 0 · W6 면제).
+ * @param {{hostName:string, today:string, pickerLabels:object, calendar?:object|null,
+ *   onJoin:(v:{birth:string, meta:object|null, hour:number|null, nickname:string})=>void}} p
+ * @returns {{el:HTMLElement, showNote:(text:string)=>void, busy:(on:boolean)=>void}}
+ */
+export function guestJoinView({ hostName, today, pickerLabels, calendar = null, onJoin }) {
+  const root = roomRoot('v2-room--join');
+  root.setAttribute('data-room-state', 'join');
+  const head = document.createElement('div');
+  head.className = 'v2-room__join-head';
+  head.appendChild(roomChipEl(hostName));
+  root.appendChild(head);
+
+  const q = document.createElement('div');
+  q.className = 'v2-room__join-q';
+  const h1 = document.createElement('h1');
+  h1.className = 'v2-room__join-title';
+  h1.textContent = t('v2room.joinQ');
+  q.appendChild(h1);
+  q.appendChild(line('v2-room__join-sub', t('v2room.joinSub')));
+  root.appendChild(q);
+
+  const birthField = document.createElement('div');
+  birthField.className = 'v2-room__field';
+  birthField.setAttribute('data-role', 'birthField');
+  const birthLabel = line('v2-room__field-label', t('birth.label'));
+  birthField.appendChild(birthLabel);
+  const input = document.createElement('input');
+  input.id = 'v2r-guest';
+  input.type = 'text';
+  input.inputMode = 'numeric';
+  input.maxLength = 10;
+  input.className = 'v2-skeleton__target-input';
+  input.placeholder = t('birth.hintFormat');
+  input.setAttribute('aria-label', t('birth.label'));
+  input.setAttribute('data-role', 'firstHandle');
+  birthField.appendChild(input);
+  const calOpt = calendar && calendar.table ? calendar : null;
+  const picker = BirthPicker({ input, labels: pickerLabels || {}, calendar: calOpt });
+  birthField.appendChild(picker.el);
+  root.appendChild(birthField);
+
+  const nameField = document.createElement('div');
+  nameField.className = 'v2-room__field';
+  nameField.appendChild(line('v2-room__field-label', t('onboarding.nameRow')));
+  const name = document.createElement('input');
+  name.id = 'v2r-guest-name';
+  name.type = 'text';
+  name.maxLength = NAME_MAX;
+  name.className = 'v2-skeleton__name-input';
+  name.placeholder = t('onboarding.namePlaceholder');
+  name.setAttribute('aria-label', t('onboarding.nameRow'));
+  nameField.appendChild(name);
+  root.appendChild(nameField);
+
+  const hour = ROOM_SENDS_HOUR ? hourCell('v2r-guest') : null;
+  if (hour) root.appendChild(hour.el);
+
+  const foot = document.createElement('div');
+  foot.className = 'v2-room__foot';
+  const note = line('v2-room__note', '');
+  note.setAttribute('role', 'status');
+  note.hidden = true;
+  foot.appendChild(note);
+  const go = document.createElement('button');
+  go.type = 'button';
+  go.className = 'v2-room__cta';
+  go.setAttribute('data-role', 'enter');
+  go.textContent = t('v2room.joinCta');
+  foot.appendChild(go);
+  foot.appendChild(line('v2-room__ttl', t('party.ttlNotice')));
+  root.appendChild(foot);
+
+  const showNote = (text) => { note.textContent = text; note.hidden = !text; };
+  input.addEventListener('input', () => showNote(''));
+
+  go.addEventListener('click', () => {
+    let read;
+    if (calOpt) {
+      read = calOpt.lunar.readBirthEntry(picker.entry(), calOpt.table);
+    } else {
+      const digits = String(input.value || '').replace(/\D/g, '');
+      read = digits.length === 0 ? { status: 'empty' } : digits.length < 8 ? { status: 'incomplete' }
+        : { status: 'ok', birth: digitsToISO(digits), meta: null };
+    }
+    if (read.status === 'lunarInvalid' || read.status === 'lunarOutOfRange') { picker.validate(); return; }
+    if (read.status !== 'ok') { showNote(t('birth.fillAll')); return; }
+    if (!read.birth || read.birth > today) {
+      if (picker.validate() !== 'error') showNote(t('birth.invalid'));
+      return;
+    }
+    onJoin({
+      birth: read.birth,
+      meta: read.meta || null,
+      hour: hour ? hour.value() : null,
+      nickname: String(name.value || '').trim().slice(0, NAME_MAX),
+    });
+  });
+
+  return {
+    el: root,
+    showNote,
+    busy: (on) => { go.disabled = !!on; },
+  };
+}
+
+/**
+ * ★19f 다시 열기 행 — 문 목록 맨 위 · 살아 있는 포인터가 있을 때만(없으면 행 0) · 상대 이름 · 방 번호 · 남은 시간 0(글자 없음).
+ * @param {string} href 방 주소(roomHashOf)
+ */
+export function resumeRowView(href) {
+  ensureRoomStyles(document);
+  const row = document.createElement('div');
+  row.className = 'v2-room__resume';
+  row.setAttribute('data-role', 'resume');
+  const dot = document.createElement('span');
+  dot.className = 'v2-room__resume-dot';
+  dot.setAttribute('aria-hidden', 'true');
+  row.appendChild(dot);
+  row.appendChild(line('v2-room__resume-q', t('v2room.resumeQ')));
+  const go = document.createElement('a');
+  go.className = 'v2-room__resume-go';
+  go.setAttribute('href', href);
+  go.textContent = t('v2room.resumeCta');
+  row.appendChild(go);
+  return row;
+}

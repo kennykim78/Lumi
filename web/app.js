@@ -200,7 +200,10 @@ import { renderV2CuriousSteps } from './screens/v2-curious-steps.js';
 import { renderV2ReportSections } from './screens/v2-report-sections.js';
 import { renderV2BoardLenses } from './screens/v2-board-lenses.js';
 /* ★문 하나(`0284` §3) — `#/v2`. ⛔v1 에서 링크 0(주소를 아는 사람만 온다). */
-import { renderV2Door } from './screens/v2-door.js';
+import { renderV2Door, DOOR_HASH } from './screens/v2-door.js';
+/* ★두 사람 방 v2(판정 0364 §3 DR · 09장 §2-f · 판 RC26-P) — 플래그 v2CoupleDoor 아래(꺼짐 = 라우트 notFound · 문 행 0 · HEAD 바이트). */
+import { pairBodyOf, rememberRoomPointer, latestRoomPointer, roomHashOf, ROOM_HASH } from './screens/v2-room.js';
+import { mountPairHostRoom, resumeRowView, deviceToday, roomGoneView } from './screens/v2-room-view.js';
 /* ★오늘 면 교체(`0321` §4) — `#/today` 껍질 갈래(순수). */
 import { todayShell } from './todayShell.js';
 
@@ -3843,6 +3846,8 @@ function renderCoupleEntry(situation, query = {}) {
 
   // 혼자 시작(소프트잠금) — 본인만 방 생성, 상대는 링크 합류(기존 startSoftLock 재사용).
   const startSolo = async () => {
+    /* ★D-d(0362 §9-4 · 0364 DR) — 문 켜짐이면 v1 반쪽(6c) 대신 v2 두 사람 방으로. 꺼짐 = 아래 줄 그대로(바이트 동일). */
+    if (flag(COUPLE_DOOR_FLAG) === true) { location.hash = ROOM_HASH; return; }
     note.hidden = true;
     rv.reveal(`${selfDisplay} · ${situationLabel(situation) || t('couple.title')}`);
     await startSoftLock({ birth: selfBirth, nickname: '' }, resultSlot, situation, selfDisplay, {
@@ -7810,6 +7815,71 @@ function renderV2CoupleStepsRoute(queryStr = '') {
   }));
 }
 
+/**
+ * ★문 하나 + 다시 열기 행(19f · 0364 DR) — 플래그 켜짐 ∧ 살아 있는 방 포인터가 있을 때만 목록 맨 위에 행 하나.
+ *   꺼짐 · 포인터 없음 = renderV2Door() 그대로(바이트 동일).
+ */
+function renderV2DoorRoute() {
+  const door = renderV2Door();
+  if (flag(COUPLE_DOOR_FLAG) !== true) return door;
+  const ptr = latestRoomPointer();
+  if (!ptr) return door;
+  const list = door.querySelector('.v2-door__list');
+  door.insertBefore(resumeRowView(roomHashOf(ptr.roomId)), list);
+  return door;
+}
+
+/**
+ * ★두 사람 방 호스트(0364 §3 DR · 09장 §2-f 이동 ①③④ · 판 19a · 19d · 19e · 19g · 19h).
+ *   id 없음 = 새 방(나 = 서버로 생일 · 시 · 음력 메타 · 방의 날 · ⛔이름 0 — 부르는 이름은 서버로 안 간다 · identity) →
+ *   주소를 #/v2/room?id= 로 갈음(다시 읽기 = 새 방 0) · id 있음 = 그 방을 다시 연다(서버 로스터를 다시 읽어 같은 방의 날로 다시 계산).
+ *   플래그 꺼짐 = notFound(앞 판 그대로).
+ */
+function renderV2RoomRoute(queryStr = '') {
+  if (flag(COUPLE_DOOR_FLAG) !== true) return renderNotFound();
+  const birth = getSelfBirth();
+  if (!birth) {
+    const wrap = el('section', 'stack');
+    const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
+    home.setAttribute('href', '#/');
+    wrap.appendChild(home);
+    return wrap;
+  }
+  let id = null;
+  try { id = new URLSearchParams(queryStr || '').get('id'); } catch { id = null; }
+  const slot = el('div', 'v2-room__slot');
+  const onLeave = () => { location.hash = DOOR_HASH; };   // 방을 떠난다 = 문(다시 열기 행이 거기 선다)
+  const open = (roomId) => {
+    const h = mountPairHostRoom(slot, { roomId, onLeave, homeHref: '#/' });
+    setCleanup(() => h.stop());
+  };
+  if (id) {
+    open(id);
+    return bleedV2Face(slot);
+  }
+  slot.appendChild(loadingSkeleton(2));
+  const rawHour = getSelfBirthHour();
+  const day = deviceToday();
+  const pair = pairBodyOf({ hour: typeof rawHour === 'number' ? rawHour : null, meta: getSelfBirthCal() });
+  createRoom({
+    country: getCountry(), locale: getLanguage(), birth, nickname: '', kind: 'pair',
+    hour: pair.hour, cal: pair.cal, day,
+  }).catch(() => ({ error: 'network' })).then((res) => {
+    if (!slot.isConnected) return;                        // 그새 떠났다 — 아무것도 안 한다
+    if (isError(res) || !res || !res.roomId) {
+      /* 만들지 못했다(망 · 서버 거절 · 레이트 리밋) — 막다른 길 대신 홈으로(19g 틀 · 글자 = 기존 party.createFailed).
+         ⚠️옛 서버(칸 없음)는 여기가 아니라 get 이 가른다(day 를 버리고 200 → 첫 get 에 키 없음 → 19g ③). */
+      slot.replaceChildren(roomGoneView('createFailed', '#/'));
+      return;
+    }
+    trackRoomJoin('app');
+    rememberRoomPointer(res.roomId, { code: res.code, day });
+    try { history.replaceState(history.state, '', roomHashOf(res.roomId)); } catch { /* 주소만 옛 글자 */ }
+    open(res.roomId);
+  });
+  return bleedV2Face(slot);
+}
+
 /** ★뼈대(`0282` §3) — `#/v2/report` 의 진입점. ⛔링크 0(문 뒤). 나를 집어 층을 편다. */
 function renderV2ReportRoute() {
   const birth = getSelfBirth();
@@ -8313,8 +8383,10 @@ function resolve(hash) {
      *   회사 3b(`?s=work`)·그 밖 `?s=`·생일 없음 = v1. 되돌리기 = 교체 커밋 revert 한 번. */
     case 'v2':
       /* ★문 하나(`0284` §3) — 면들로 가는 **유일한 입구**. ⛔v1 에서 이리로 오는 링크는 0 이다. */
-      if (!seg[1]) return () => renderV2Door();
+      if (!seg[1]) return () => renderV2DoorRoute();
       if (seg[1] === 'today') return () => renderV2TodayStepsRoute();
+      /* ★두 사람 방(0364 DR) — #/v2/room(새 방) · #/v2/room?id=<방>(다시 열기). 플래그 꺼짐 = notFound(앞 판 그대로). */
+      if (seg[1] === 'room') return () => renderV2RoomRoute(queryStr);
       /* ★뼈대(`0282` §3) — `#/v2/couple`. 같은 문 뒤이고 ⛔v1 `#/couple` 무접촉.
        *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */
       if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);

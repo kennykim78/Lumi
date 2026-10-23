@@ -1311,5 +1311,22 @@
     "skip": "[VI-TODO] 고르지 않고 바로 보기",
     "sub": "[VI-TODO] 고른 쪽으로 이야기가 달라져요",
     "title": "[VI-TODO] 오늘 궁금한 건?"
+  },
+  "v2room": {
+    "inviteQ": "[VI-TODO] 함께 볼 사람을 불러 볼까요?",
+    "locked": "[VI-TODO] 상대가 들어오면 두 사람의 관계가 열려요",
+    "waiting": "[VI-TODO] 상대를 기다리고 있어요",
+    "headChip": "[VI-TODO] 함께 보는 방 · {name}",
+    "joinQ": "[VI-TODO] 생일을 알려 주세요",
+    "joinSub": "[VI-TODO] 넣은 생일로 두 사람의 관계를 같이 봐요",
+    "joinCta": "[VI-TODO] 들어가기",
+    "unlocked": "[VI-TODO] 상대가 들어왔어요. 이제 같이 볼 수 있어요",
+    "resumeQ": "[VI-TODO] 아직 열려 있는 방이 있어요",
+    "resumeCta": "[VI-TODO] 이어서 보기",
+    "gone": "[VI-TODO] 이 방은 이미 사라졌어요",
+    "cantOpen": "[VI-TODO] 이 방은 열 수 없어요",
+    "dayChip": "[VI-TODO] {date}에 연 방",
+    "dayFrameMe": "[VI-TODO] 그날의 나",
+    "dayFrameThem": "[VI-TODO] 그날의 {name}"
   }
 }

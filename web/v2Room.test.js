@@ -1,0 +1,622 @@
+/**
+ * v2 두 사람 방 클라이언트(플래그 v2CoupleDoor 꺼짐) — 판정 `0364 §3 DR` = `0362 §12-7` + `§13-2 규칙 ⑧` + `0364 §15-8 덧 ⑤~⑩`
+ *   장 = 09장 §2-f(R1~R6) · 판 = RC26-P r1 수락본(etag 1792411049853332 · 19a~19h).
+ *
+ * 노드(DOM 0 · 목 백엔드 0):
+ *   N1 덧 ⑤ · R4 — 파티 create/join 몸에 hour · cal · day 0 · pair 몸 키 ⊆ ROOM_BODY_KEYS.
+ *   N2 cal 글자 ⇄ 메타 왕복 — 서버 꼴(목 MOCK_CAL_RE)과 같은 글자 · 959 표본 + 확정 둘.
+ *   N3 ★R2 왕복 — 호스트 로컬 「나」(v2PersonOf) ≡ 서버 몸 → 서버 사람 → personOfMember 의 judgeToday 트레이스(바이트) ·
+ *      대조: 몸에서 cal 을 빼면 윤달 몰라요 판이 운다 · hour 를 빼면 시 있는 판이 운다(관측 창이 비지 않았음).
+ *   N4 R1 거울 — 방이 세운 두 입력으로 J(x,y,D) ↔ J(y,x,D) natal · directional · current 거울 같음(flowStep 은 단언 0).
+ *   N5 덧 ③ · ⑨ — pair 에 세 키가 없으면 cantOpen · 파티는 판정 밖(notPair) · 사람 칸 hour/cal 키 없음 = cantOpen.
+ *   N6 덧 ⑥ — 같은 초 픽스처(게스트가 members[0])에서 나 · 상대가 id 로 맞다 · 호스트 = hostId.
+ *   N7 덧 ⑦ — 공유층 입력 = 서버 get 값(게스트 기기 폼 시 9 · 서버 시 7 → 두 기기 다 7).
+ *   N8 열 수 없는 cal(꼴 밖 · 표 밖) → roomInputs null(19g ③) · 포인터 TTL · 최근 하나.
+ *   N9 i18n 15 키 ko · vi(vi = [VI-TODO]) · 키 집합 = 장 §2-f 목록.
+ * 브라우저(playwright · 목 백엔드 실제 — 없으면 건너뜀 · 시계 = 실제(목이 방의 날을 서버 시계로 잰다)):
+ *   B1 ★호스트 19a → 게스트 19b → 19c · 호스트 해금(토스트 · 포커스 · 맨 위) · 토스트 떠 있는 동안 「걸음 시작」 탭이 버튼에 닿는다 ·
+ *      storageNote 글자 0 · ttlNotice 1 · R4 몸 키 · R6 리포트/공유 호출 0 · R5 액션 키 날 = 방의 날 · 두 기기 공유층(이해 밴드 · 카드 둘) 같음 ·
+ *      PNG 19a · 19c(430).
+ *   B2 ★19h 자정 넘은 방 — 게스트 기기 시계 = 다음 날: 「나의 오늘」 0 · 「그날의」 2 · 날짜 칩 1 · 공유층(이해 밴드) = 호스트(R3) · PNG 19h(430).
+ *   B3 ★규칙 ⑧ — 360 · 7 자 이름(가나다라마바사) 머리 줄 높이 = 자리 표시 이름 · 「궁합」 한 줄 · 이름 칸만 말줄임.
+ *   B4 19g — 사라짐(get 404) · 가득 참(join 409) · 열 수 없음(꼴 밖 cal · 옛 서버 키 없음) 각각 글자 · 손잡이 1 · 망 끊김 = 배너(「사라졌어요」 0).
+ *   B5 플래그 꺼짐 = #/v2/room notFound(#/v2/nope 와 같은 화면) · 문 행 0(포인터가 있어도) · 켜짐 + 포인터 = 행 1(맨 위).
+ *
+ * ⚠️★이 자가 못 보는 것: 실서버(api/room.php · DB2 가 고치는 중 — 목만) · 360 은 B3 만(19a · 19b 360 첫 화면 수 0) · 다크 · vi 게스트 화면(PNG 만 ·
+ *   단언 0) · 960 전수(N2 · N3 은 표본 36) · 실기기 둘(두 브라우저 컨텍스트) · 토스트 덮음의 전역 정책(16e) · reduced-motion 실 매체 질의.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, mkdirSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize, extname } from 'node:path';
+import { judgePair, judgeToday } from '../engine/judge.js';
+import { lunarToSolar, lunarMonthInfo } from '../engine/lunar.js';
+import { LUNAR_TABLE } from '../locale/kr/lunarTable.js';
+import { v2PersonOf } from './lunarCalendar.js';
+import { createBody, joinBody } from './roomClient.js';
+import * as R from './screens/v2-room.js';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
+const VI = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8'));
+const OUT = join(ROOT, '_workspace/0364/DR');
+const J = (x) => JSON.stringify(x);
+const D = '2026-10-23';
+
+/* 0360 L3 sweep 과 같은 집합 — 윤달이 있는 해의 그 달 · 두 후보 날(959) · 표본 36(고르게 · 결정론). */
+const pad = (n) => String(n).padStart(2, '0');
+const TWO = [];
+for (let y = LUNAR_TABLE.firstYear; y < LUNAR_TABLE.firstYear + LUNAR_TABLE.years.length; y += 1) {
+  const info = lunarMonthInfo(LUNAR_TABLE, y);
+  if (info.status !== 'ok' || info.leapMonth === null) continue;
+  for (let d = 1; d <= 30; d += 1) {
+    const r = lunarToSolar(LUNAR_TABLE, { y, m: info.leapMonth, d, leap: null });
+    if (r.status === 'ok' && r.dates.length === 2) TWO.push({ lunar: `${y}-${pad(info.leapMonth)}-${pad(d)}`, dates: r.dates });
+  }
+}
+const SAMPLE = Array.from({ length: 36 }, (_, i) => TWO[Math.round((i * (TWO.length - 1)) / 35)]);
+
+/** 사람 집합 — 양력(시 있음/없음) · 음력 확정(아니요 · 예) · 윤달 몰라요 표본(시 있음/없음). 로컬 꼴 = {birth, hour, meta}. */
+function people() {
+  const out = [
+    { birth: '1990-05-17', hour: 10, meta: null },
+    { birth: '1985-12-24', hour: null, meta: null },
+    { birth: '2000-01-01', hour: 0, meta: null },
+  ];
+  SAMPLE.forEach((s, i) => {
+    out.push({ birth: s.dates[0], hour: i % 2 ? 14 : null, meta: { v: 1, cal: 'lunar', lunar: s.lunar, leap: null, solar: s.dates[0] } });
+  });
+  /* 음력 확정 둘 — 같은 표본의 평달(아니요) · 윤달(예). */
+  const s0 = SAMPLE[5];
+  out.push({ birth: s0.dates[0], hour: 9, meta: { v: 1, cal: 'lunar', lunar: s0.lunar, leap: false, solar: s0.dates[0] } });
+  out.push({ birth: s0.dates[1], hour: null, meta: { v: 1, cal: 'lunar', lunar: s0.lunar, leap: true, solar: s0.dates[1] } });
+  return out;
+}
+const localPerson = (p) => v2PersonOf({ birth: p.birth, hour: p.hour === null ? undefined : p.hour, cal: p.meta });
+/** 서버가 저장하고 되돌려 주는 사람(같은 키 · 같은 값 — 목 · room.php 둘 다 몸 값을 그대로 싣는다). */
+const serverMember = (p, id, nickname = null) => ({ id, nickname, birth: p.birth, ...R.pairBodyOf({ hour: p.hour, meta: p.meta }) });
+const judgeInput = (person, when) => {
+  const input = { ...person, when };
+  delete input.cal;
+  return input;
+};
+
+test('N1 덧 ⑤ · R4 — 파티 몸에 hour · cal · day 0 · pair 몸 키 ⊆ ROOM_BODY_KEYS', () => {
+  const party = createBody({ country: 'KR', locale: 'ko', birth: '1990-05-17', kind: 'party', hour: 7, cal: 'lunar:1995-08-15:unknown', day: D });
+  for (const k of ['hour', 'cal', 'day']) assert.ok(!(k in party), `★파티 create 몸에 ${k} 가 실렸다`);
+  const joinParty = joinBody({ roomId: 'r', birth: '1990-05-17', hour: 7, cal: 'lunar:1995-08-15:unknown' });
+  for (const k of ['hour', 'cal', 'day']) assert.ok(!(k in joinParty), `★파티 join 몸에 ${k} 가 실렸다`);
+  assert.equal(J(Object.keys(joinParty)), J(['code', 'roomId', 'birth', 'nickname']), '★파티 join 몸이 앞 판 키 넷과 다르다');
+  const pair = createBody({ country: 'KR', locale: 'ko', birth: '1990-05-17', nickname: '', kind: 'pair', hour: 7, cal: null, day: D });
+  assert.equal(pair.day, D);
+  assert.equal(pair.hour, 7);
+  assert.ok('cal' in pair && pair.cal === null, '★pair create 몸에 cal 키가 없다(양력 = null)');
+  const joinPair = joinBody({ roomId: 'r', birth: '1990-05-17', pair: true, hour: null, cal: 'lunar:1995-08-15:unknown' });
+  for (const body of [pair, joinPair]) {
+    for (const k of Object.keys(body)) assert.ok(R.ROOM_BODY_KEYS.includes(k), `★몸 키 ${k} 가 R4 목록 밖`);
+  }
+  assert.equal(joinPair.cal, 'lunar:1995-08-15:unknown');
+});
+
+test('N2 cal 글자 ⇄ 메타 왕복 — 서버 꼴과 같은 글자', async () => {
+  const { MOCK_CAL_RE } = await import('../tools/mock-api.mjs');
+  let n = 0;
+  for (const p of people()) {
+    const cal = R.calOfMeta(p.meta);
+    if (!p.meta) { assert.equal(cal, null); continue; }
+    assert.ok(MOCK_CAL_RE.test(cal), `★서버 꼴 밖: ${cal}`);
+    const back = R.metaOfCal(cal, p.birth);
+    assert.equal(J([back.cal, back.lunar, back.leap, back.solar]), J([p.meta.cal, p.meta.lunar, p.meta.leap, p.meta.solar]));
+    n += 1;
+  }
+  assert.equal(n, SAMPLE.length + 2, `★음력 사람 ${n} — 표본이 비었다`);
+  assert.throws(() => R.metaOfCal('lunar:1995-08-15:maybe', '1995-09-09'), TypeError);
+  assert.throws(() => R.calOfMeta({ cal: 'lunar', lunar: '1995-08-15', leap: 'x' }), TypeError);
+});
+
+test('N3 ★R2 왕복 — 로컬 「나」 ≡ 서버에서 다시 세운 사람(judgeToday 바이트) · 대조 둘이 운다', (tc) => {
+  let same = 0;
+  let calRings = 0;
+  let hourRings = 0;
+  for (const p of people()) {
+    const local = localPerson(p);
+    const member = serverMember(p, 'm1');
+    const back = R.personOfMember(member);
+    assert.equal(J(judgeToday(judgeInput(back, D), {})), J(judgeToday(judgeInput(local, D), {})), `★왕복이 다르다 ${p.birth} ${J(p.meta)}`);
+    same += 1;
+    /* 대조 — 몸에서 cal 을 뺀 사본(평달 채움)이면 윤달 몰라요 판에서 달라야 한다. */
+    if (p.meta && p.meta.leap === null) {
+      const noCal = R.personOfMember({ ...member, cal: null });
+      if (J(judgeToday(judgeInput(noCal, D), {})) !== J(judgeToday(judgeInput(local, D), {}))) calRings += 1;
+    }
+    if (Number.isInteger(p.hour)) {
+      const noHour = R.personOfMember({ ...member, hour: null });
+      if (J(judgeToday(judgeInput(noHour, D), {})) !== J(judgeToday(judgeInput(local, D), {}))) hourRings += 1;
+    }
+  }
+  assert.equal(same, people().length);
+  assert.ok(calRings > 0, `★cal 을 뺀 사본이 한 판도 안 운다(${calRings}) — 이 잠금은 평달 채움을 못 본다`);
+  assert.ok(hourRings > 0, `★hour 를 뺀 사본이 한 판도 안 운다(${hourRings})`);
+  tc.diagnostic(`N3 R2 왕복 같음 ${same}/${people().length} · 대조 cal 뺌 운 판 ${calRings} · hour 뺌 운 판 ${hourRings}`);
+});
+
+test('N4 R1 거울 — 방이 세운 두 입력(서버 값)으로 J(x,y) ↔ J(y,x) natal · directional · current', () => {
+  const ps = people();
+  let n = 0;
+  for (let i = 0; i < ps.length; i += 1) {
+    const a = ps[i];
+    const b = ps[(i * 7 + 3) % ps.length];
+    if (a === b) continue;
+    const room = { kind: 'pair', day: D, hostId: 'h', members: [serverMember(b, 'g'), serverMember(a, 'h')] };
+    const host = R.roomInputs(room, 'h');
+    const guest = R.roomInputs(room, 'g');
+    const strip = (x) => { const o = { ...x }; delete o.cal; return o; };
+    const x = judgePair(strip(host.me), host.them, D, null, {}).relation;
+    const y = judgePair(strip(guest.me), guest.them, D, null, {}).relation;
+    assert.equal(J(x.natal.aToB), J(y.natal.bToA), `natal 거울 ${i}`);
+    assert.equal(J(x.natal.bToA), J(y.natal.aToB));
+    assert.equal(J(x.directional.aToB), J(y.directional.bToA), `directional 거울 ${i}`);
+    assert.equal(J(x.directional.bToA), J(y.directional.aToB));
+    assert.equal(J(x.current.a), J(y.current.b), `current 거울 ${i}`);
+    assert.equal(J(x.current.b), J(y.current.a));
+    n += 1;
+  }
+  assert.ok(n >= 30, `★거울 쌍 ${n}`);
+});
+
+test('N5 덧 ③ · ⑨ — 키 부재 판정은 pair 에만 · 사람 칸 키 없음 = cantOpen', () => {
+  const m = (o) => ({ id: 'h', nickname: null, birth: '1990-05-17', hour: null, cal: null, ...o });
+  assert.equal(R.roomShapeOf({ kind: 'pair', day: D, hostId: 'h', members: [m()] }), 'ok');
+  assert.equal(R.roomShapeOf({ kind: 'pair', hostId: 'h', members: [{ id: 'h', birth: '1990-05-17' }] }), 'cantOpen', '★옛 서버(세 키 없음)');
+  assert.equal(R.roomShapeOf({ kind: 'pair', day: null, hostId: 'h', members: [m()] }), 'cantOpen', '★방의 날 없음');
+  assert.equal(R.roomShapeOf({ kind: 'pair', day: D, hostId: 'h', members: [{ id: 'h', birth: '1990-05-17', cal: null }] }), 'cantOpen', '★hour 키 없음');
+  assert.equal(R.roomShapeOf({ kind: 'party', hostId: 'h', members: [{ id: 'h', birth: '1990-05-17' }] }), 'notPair', '★파티를 판정했다(덧 ⑨)');
+  assert.equal(R.isV2Room({ kind: 'pair', day: null }), false, '★v1 소프트잠금 방(day null)이 v2 로 읽혔다');
+  assert.equal(R.isV2Room({ kind: 'pair' }), false);
+  assert.equal(R.isV2Room({ kind: 'pair', day: D }), true);
+});
+
+test('N6 덧 ⑥ — 같은 초 픽스처(게스트가 members[0]) · id 로만 가린다', () => {
+  const host = { id: 'h1', nickname: null, birth: '1990-05-17', hour: 10, cal: null };
+  const guest = { id: 'g1', nickname: '가나', birth: '1994-03-02', hour: null, cal: null };
+  const room = { kind: 'pair', day: D, hostId: 'h1', members: [guest, host] };    // 서버 순서 = 게스트 먼저(같은 초 · id 사전순)
+  const onHost = R.peopleOfRoom(room, room.hostId);
+  const onGuest = R.peopleOfRoom(room, 'g1');
+  assert.equal(onHost.me.id, 'h1');
+  assert.equal(onHost.them.id, 'g1');
+  assert.equal(onGuest.me.id, 'g1');
+  assert.equal(onGuest.them.id, 'h1');
+  const hi = R.roomInputs(room, 'h1');
+  assert.equal(hi.me.birth, '1990-05-17', '★호스트 기기의 나가 호스트가 아니다');
+  assert.equal(hi.themMember.nickname, '가나', '★호스트 기기의 이름 칩이 게스트가 아니다');
+  const gi = R.roomInputs(room, 'g1');
+  assert.equal(gi.me.birth, '1994-03-02');
+  /* 소스 — members[0] · 배열 위치 · createdAt 에 기대는 줄 0. */
+  const src = readFileSync(join(ROOT, 'web/screens/v2-room.js'), 'utf8') + readFileSync(join(ROOT, 'web/screens/v2-room-view.js'), 'utf8');
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  assert.ok(!/members\s*\[\s*\d/.test(code), '★members[숫자] 로 사람을 가렸다');
+  assert.ok(!/createdAt/.test(code), '★createdAt 에 기댔다');
+});
+
+test('N7 덧 ⑦ — 공유층 입력 = 서버 get 값(게스트 폼 시 9 · 서버 시 7 → 두 기기 다 7)', () => {
+  const room = { kind: 'pair', day: D, hostId: 'h', members: [
+    { id: 'h', nickname: null, birth: '1990-05-17', hour: 10, cal: null },
+    { id: 'g', nickname: null, birth: '1994-03-02', hour: 7, cal: null },   // 서버 = 첫 값(재합류에서 9 를 넣어도 쓰기 0 · 0364 §15-2 MED-2)
+  ] };
+  assert.equal(R.roomInputs(room, 'h').them.hour, 7, '★호스트 기기의 상대 시가 서버 값이 아니다');
+  assert.equal(R.roomInputs(room, 'g').me.hour, 7, '★게스트 기기의 나 시가 서버 값이 아니다');
+  /* 소스 — 게스트 착지는 폼 값이 아니라 get 응답만 받는다(mountGuestRoom 의 인자에 생일 · 시 칸 0). */
+  const view = readFileSync(join(ROOT, 'web/screens/v2-room-view.js'), 'utf8');
+  const sig = /export async function mountGuestRoom\(root, \{([^}]*)\}/.exec(view);
+  assert.ok(sig, '★mountGuestRoom 서명을 못 찾았다');
+  assert.ok(!/birth|hour|cal\b/.test(sig[1]), `★게스트 착지가 폼 값을 받는다: ${sig[1]}`);
+});
+
+test('N8 열 수 없는 cal → roomInputs null · 포인터 TTL · 최근 하나', () => {
+  const bad = { kind: 'pair', day: D, hostId: 'h', members: [
+    { id: 'h', birth: '1990-05-17', hour: null, cal: 'lunar:1995-13-40:leap' },
+    { id: 'g', birth: '1994-03-02', hour: null, cal: null },
+  ] };
+  assert.equal(R.roomInputs(bad, 'h'), null, '★꼴 밖 cal 이 섰다');
+  const stale = { kind: 'pair', day: D, hostId: 'h', members: [
+    { id: 'h', birth: '1990-05-17', hour: null, cal: 'lunar:1995-08-15:unknown' },   // 저장 양력이 그 음력과 안 맞는다
+    { id: 'g', birth: '1994-03-02', hour: null, cal: null },
+  ] };
+  assert.equal(R.roomInputs(stale, 'h'), null, '★표가 안 읽는 메타가 섰다(평달로 떨어졌다)');
+
+  const mem = new Map();
+  globalThis.localStorage = {
+    get length() { return mem.size; },
+    key: (i) => [...mem.keys()][i] ?? null,
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k),
+  };
+  try {
+    const t0 = 1_800_000_000_000;
+    R.rememberRoomPointer('a', { code: '111111', day: D }, t0);
+    R.rememberRoomPointer('b', { code: '222222', day: D }, t0 + 1000);
+    assert.equal(R.latestRoomPointer(t0 + 2000).roomId, 'b', '★가장 최근 하나가 아니다');
+    assert.equal(R.latestRoomPointer(t0 + R.ROOM_POINTER_TTL_MS + 5000), null, '★6 시간 지난 포인터가 남았다');
+    assert.equal(mem.size, 0, '★지난 포인터를 지우지 않았다');
+    for (const k of ['a']) R.rememberRoomPointer(k, { code: '1', day: D }, t0);
+    const keys = [...mem.keys()];
+    assert.ok(keys.every((k) => k.startsWith('lumi:room:pair:')), `★포인터 키 꼴: ${keys}`);
+    assert.ok(!J([...mem.values()]).includes('birth'), '★포인터에 사람 정보');
+  } finally {
+    delete globalThis.localStorage;
+  }
+});
+
+test('N9 i18n 15 키 — ko · vi(vi = [VI-TODO]) · 장 §2-f 목록과 같은 집합', () => {
+  const want = ['inviteQ', 'locked', 'waiting', 'headChip', 'joinQ', 'joinSub', 'joinCta', 'unlocked', 'resumeQ', 'resumeCta',
+    'gone', 'cantOpen', 'dayChip', 'dayFrameMe', 'dayFrameThem'];
+  assert.equal(J(Object.keys(KO.v2room).sort()), J([...want].sort()), '★ko v2room 키 집합');
+  assert.equal(J(Object.keys(VI.v2room).sort()), J([...want].sort()), '★vi v2room 키 집합');
+  assert.ok(!('retry' in KO.v2room), '★삭제된 v2room.retry 가 있다');
+  for (const k of want) assert.ok(VI.v2room[k].startsWith('[VI-TODO]'), `★vi ${k} 가 스텁이 아니다`);
+  assert.equal(KO.v2room.dayFrameMe, '그날의 나');
+  assert.equal(KO.v2room.dayFrameThem, '그날의 {name}');
+  assert.equal(KO.v2room.headChip, '함께 보는 방 · {name}');
+  /* 장 §2-f 의 글자와 같다(장이 따옴표로 적은 다섯). */
+  const ch = readFileSync(join(ROOT, '.Lumi_doc/spec-v2/09-domain-experience-projection.md'), 'utf8');
+  for (const k of ['locked', 'headChip', 'cantOpen', 'dayChip', 'dayFrameMe', 'dayFrameThem']) {
+    assert.ok(ch.includes(`v2room.${k}`) && ch.includes(KO.v2room[k]), `★장 §2-f 글자와 다르다: ${k}`);
+  }
+});
+
+/* ═══════════════════════ 브라우저(목 백엔드 실제) ═══════════════════════ */
+
+let SKIP = false;
+try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌더 검사 불가'; }
+const OPTS = { skip: SKIP, timeout: 600000 };
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.woff2': 'font/woff2',
+};
+async function serve() {
+  const { handleMockApi } = await import('../tools/mock-api.mjs');
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url || '/', 'http://x');
+    if (await handleMockApi(req, res, url)) return;
+    const file = normalize(join(ROOT, decodeURIComponent(url.pathname)));
+    if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+    let body;
+    try { body = await readFile(file); } catch { res.writeHead(404).end('not found'); return; }
+    res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
+    res.end(body);
+  });
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ server, base: `http://127.0.0.1:${server.address().port}` })));
+}
+
+const HOST_SEED = {
+  'lumi:anonId': 'anon_fixed_0364dr', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1990-05-17', 'lumi:selfBirthHour': '10',
+  'lumi:flagOverrides': J({ v2CoupleDoor: true }),
+};
+
+let ENV = null;
+async function withEnv(fn) {
+  const { server, base } = await serve();
+  const browser = await (await import('playwright')).chromium.launch();
+  ENV = { base, browser };
+  try { return await fn(); } finally { ENV = null; await browser.close(); server.close(); }
+}
+/** 컨텍스트 하나 = 기기 하나. ★시계는 실제(목이 방의 날을 서버 시계 ±1 일로 잰다) · shiftDays 면 그만큼 미래로 고정. */
+async function device(seed, { width = 430, height = 932, shiftDays = 0 } = {}) {
+  const ctx = await ENV.browser.newContext({ viewport: { width, height }, locale: 'ko-KR' });
+  if (shiftDays) await ctx.clock.setFixedTime(new Date(Date.now() + shiftDays * 86400000));
+  await ctx.addInitScript((s) => {
+    if (sessionStorage.getItem('__seeded')) return;
+    localStorage.clear();
+    for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
+    sessionStorage.setItem('__seeded', '1');
+  }, seed);
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(20000);
+  const errors = [];
+  const calls = [];
+  page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
+  page.on('request', (r) => {
+    const u = r.url();
+    if (u.includes('/api/')) calls.push({ url: u, body: r.postData() });
+  });
+  return { ctx, page, errors, calls };
+}
+const text = (page, sel) => page.$$eval(sel, (ns) => ns.map((n) => n.textContent));
+const count = (page, needle) => page.evaluate((s) => (document.body.textContent.split(s).length - 1), needle);
+const pageKeys = (page) => page.evaluate(() => Object.keys(localStorage));
+const png = async (page, name) => { mkdirSync(OUT, { recursive: true }); await page.screenshot({ path: join(OUT, name), fullPage: true }); };
+
+/** 목에 직접 방 하나(호스트 + 게스트 이름) — 규칙 ⑧ 용. */
+async function apiRoom(base, guestName) {
+  const post = (action, body) => fetch(`${base}/api/room.php?action=${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: J(body) }).then((r) => r.json());
+  const today = new Date();
+  const day = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+  const c = await post('create', { country: 'KR', locale: 'ko', birth: '1990-05-17', nickname: '', kind: 'pair', hour: 10, cal: null, day });
+  const j = await post('join', { roomId: c.roomId, birth: '1994-03-02', nickname: guestName, hour: null, cal: null });
+  return { roomId: c.roomId, memberId: j.memberId, day };
+}
+
+test('B1 ★호스트 19a → 게스트 19b · 19c → 호스트 해금(토스트 · 포커스 · 맨 위) · R4 · R5 · R6 · 공유층 같음 · PNG', OPTS, () => withEnv(async () => {
+  const H = await device(HOST_SEED);
+  const G = await device({ 'lumi:anonId': 'anon_guest_0364dr' });
+  try {
+    await H.page.goto(`${ENV.base}/public/index.html#/v2/room`);
+    await H.page.waitForSelector('[data-room-state="half"]');
+    await H.page.waitForFunction(() => document.querySelector('.v2-room__today-signal').textContent.length > 0);
+    const hostUrl = H.page.url();
+    assert.ok(/#\/v2\/room\?id=/.test(hostUrl), `★주소가 방 id 로 갈음되지 않았다: ${hostUrl}`);
+    const roomId = decodeURIComponent(hostUrl.split('id=')[1]);
+    assert.equal(await count(H.page, KO.v2steps.storageNote), 0, '★19a 에 storageNote 글자');
+    assert.equal(await count(H.page, KO.party.ttlNotice), 1, '★19a ttlNotice 가 하나가 아니다');
+    assert.equal(await H.page.$$eval('[data-role="roomChip"]', (n) => n.length), 0, '★19a 에 방 칩(상대 이름 전)');
+    assert.equal(await count(H.page, KO.v2steps.myToday), 1, '★19a 「나의 오늘」 한 틀');
+    await png(H.page, 'DR-19a-430.png');
+
+    await G.page.goto(`${ENV.base}/public/join.html?room=${encodeURIComponent(roomId)}`);
+    await G.page.waitForSelector('[data-room-state="join"]');
+    assert.equal(await count(G.page, KO.v2steps.storageNote), 0, '★19b 에 storageNote 글자');
+    assert.equal(await count(G.page, KO.party.ttlNotice), 1, '★19b ttlNotice 가 하나가 아니다');
+    assert.ok((await text(G.page, '[data-role="roomChip"]'))[0].includes(KO.v2steps.namePlaceholder), '★19b 방 칩 = 호스트 자리 이름');
+    await G.page.fill('#v2r-guest', '19940302');
+    await G.page.fill('#v2r-guest-name', '가나');
+    await G.page.click('[data-role="enter"]');
+    await G.page.waitForSelector('[data-room-state="steps"] .v2-steps__face-start');
+    assert.equal(await count(G.page, KO.v2steps.storageNote), 0, '★19c DOM 에 storageNote 글자');
+    assert.equal(await count(G.page, KO.party.ttlNotice), 1, '★19c DOM 에 ttlNotice 가 하나가 아니다');
+    await png(G.page, 'DR-19c-430.png');
+
+    /* 호스트 — 조작 0 으로 해금 · 토스트 · 포커스 = 질문 · 맨 위. */
+    await H.page.waitForSelector('[data-room-state="steps"] .v2-steps__face-start', { timeout: 15000 });
+    await H.page.waitForSelector('.feedback-toast.is-open');
+    const toastText = await text(H.page, '.feedback-toast');
+    assert.ok(toastText.join('').includes(KO.v2room.unlocked), `★토스트 글자: ${toastText}`);
+    const focus = await H.page.evaluate(() => document.activeElement && document.activeElement.id);
+    assert.equal(focus, 'v2c-face-q', '★해금 포커스가 질문 줄이 아니다');
+    assert.equal(await H.page.evaluate(() => (document.scrollingElement || document.documentElement).scrollTop), 0);
+    /* 토스트가 떠 있는 동안 「걸음 시작」 탭이 버튼에 닿는다(가로채기 0 · 0362 §11-2 ④). */
+    const hit = await H.page.evaluate(() => {
+      const b = document.querySelector('.v2-steps__face-start');
+      b.scrollIntoView({ block: 'center' });
+      const r = b.getBoundingClientRect();
+      const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { onButton: at === b || b.contains(at), toastOpen: !!document.querySelector('.feedback-toast.is-open') };
+    });
+    assert.ok(hit.toastOpen, '★재는 동안 토스트가 닫혔다(관측 창이 비었다)');
+    assert.ok(hit.onButton, '★토스트가 「걸음 시작」 탭을 가로챈다');
+    assert.ok((await text(H.page, '[data-role="roomChip"]'))[0].includes('가나'), '★호스트 방 칩 = 게스트 이름');
+    assert.equal(await H.page.$eval('[data-role="roomChip"]', (n) => n.textContent), KO.v2room.headChip.replace('{name}', '가나'));
+    /* 「· 」 끝 빈칸이 그림에 남는가 — 같은 칸에서 끝 빈칸을 뺀 사본보다 넓어야 한다(플렉스가 빈칸을 접으면 같다). */
+    const kept = await H.page.$eval('[data-role="roomChip"] .v2-room__chip-pre', (pre) => {
+      const clone = pre.cloneNode(false);
+      clone.textContent = pre.textContent.trimEnd();
+      pre.parentNode.insertBefore(clone, pre);
+      const w = [pre.getBoundingClientRect().width, clone.getBoundingClientRect().width];
+      clone.remove();
+      return w;
+    });
+    assert.ok(kept[0] > kept[1] + 1, `★방 칩 「· 」 뒤 빈칸이 접혔다(${kept})`);
+
+    /* 두 기기 걸음 시작(고르지 않는 길) → 공유층 = 이해 밴드 · 카드 둘(같은 쌍 덱). */
+    for (const D2 of [H, G]) await D2.page.click('.v2-steps__face-start');
+    const shared = (p) => p.evaluate(() => ({
+      understand: (document.querySelector('[data-couple-step="understand"]') || {}).getAttribute
+        ? document.querySelector('[data-couple-step="understand"]').getAttribute('data-band') : null,
+      cards: [...document.querySelectorAll('.v2-step__card')].map((n) => n.textContent).sort(),
+      link: document.querySelectorAll('.v2-couple__today-link').length,
+    }));
+    const hs = await shared(H.page);
+    const gs = await shared(G.page);
+    assert.ok(hs.understand, '★이해 걸음이 안 섰다(관측 창 비었음)');
+    assert.equal(hs.understand, gs.understand, '★두 기기 이해 밴드(공유층)가 다르다');
+    assert.equal(J(hs.cards), J(gs.cards), '★두 기기 카드 둘이 다르다');
+    assert.equal(hs.link + gs.link, 0, '★방 안에 「상대의 오늘 보기 ›」가 섰다');
+
+    /* R4 몸 키 · R6 리포트 · 공유 호출 0. */
+    const all = [...H.calls, ...G.calls];
+    assert.ok(all.length >= 4, `★호출이 ${all.length} — 관측 창이 얇다`);
+    for (const c of all) {
+      assert.ok(/\/api\/room\.php\?action=(create|join|get)/.test(c.url), `★방 밖 호출(R6): ${c.url}`);
+      if (c.body) for (const k of Object.keys(JSON.parse(c.body))) assert.ok(R.ROOM_BODY_KEYS.includes(k), `★몸 키 ${k}(R4)`);
+    }
+    const create = all.find((c) => c.url.includes('action=create'));
+    const join = all.find((c) => c.url.includes('action=join'));
+    assert.ok('day' in JSON.parse(create.body) && 'hour' in JSON.parse(create.body), '★create 몸에 day · hour 가 없다');
+    assert.ok('cal' in JSON.parse(join.body) && 'hour' in JSON.parse(join.body), '★join 몸에 cal · hour 가 없다');
+    /* R5 — 액션 키 날 = 방의 날. */
+    const day = JSON.parse(create.body).day;
+    for (const p of [H.page, G.page]) {
+      const ak = (await pageKeys(p)).filter((k) => k.startsWith('lumi:action:couple:'));
+      assert.ok(ak.length >= 1, '★액션 키가 없다(관측 창 비었음)');
+      for (const k of ak) assert.ok(k.endsWith(`:${day}`), `★액션 키 날이 방의 날이 아니다: ${k}`);
+    }
+    /* 게스트 기기에 남은 것 — 부르는 이름 · 상대 시 저장 0. */
+    const gk = await pageKeys(G.page);
+    assert.ok(!gk.some((k) => /callName|v2hour|selfBirth/.test(k)), `★게스트 입력이 기기에 남았다: ${gk}`);
+    assert.deepEqual([...H.errors, ...G.errors], []);
+  } finally {
+    await H.ctx.close();
+    await G.ctx.close();
+  }
+}));
+
+test('B2 ★19h 자정 넘은 방 — 게스트 기기 시계 = 다음 날 · 라벨 갈음 · 날짜 칩 · 공유층 = 호스트(R3) · PNG', OPTS, () => withEnv(async () => {
+  const H = await device(HOST_SEED);
+  const G = await device({ 'lumi:anonId': 'anon_guest2_0364dr' }, { shiftDays: 1 });
+  try {
+    await H.page.goto(`${ENV.base}/public/index.html#/v2/room`);
+    await H.page.waitForSelector('[data-room-state="half"]');
+    const roomId = decodeURIComponent(H.page.url().split('id=')[1]);
+    await G.page.goto(`${ENV.base}/public/join.html?room=${encodeURIComponent(roomId)}`);
+    await G.page.waitForSelector('[data-room-state="join"]');
+    await G.page.fill('#v2r-guest', '19940302');
+    await G.page.fill('#v2r-guest-name', '가나');
+    await G.page.click('[data-role="enter"]');
+    await G.page.waitForSelector('[data-room-state="steps"] .v2-steps__face-start');
+    await G.page.click('.v2-steps__face-start');
+    await G.page.waitForSelector('.v2-couple__today');
+    assert.equal(await count(G.page, KO.v2steps.myToday), 0, '★자정 넘은 방에 「나의 오늘」');
+    const labels = await text(G.page, '.v2-couple__today-label');
+    assert.deepEqual(labels, [KO.v2room.dayFrameMe, KO.v2room.dayFrameThem.replace('{name}', KO.v2steps.namePlaceholder)], `★두 틀 라벨: ${labels}`);
+    assert.equal(await G.page.$$eval('[data-role="dayChip"]', (n) => n.length), 1, '★날짜 칩');
+    await png(G.page, 'DR-19h-430.png');
+    await H.page.waitForSelector('[data-room-state="steps"] .v2-steps__face-start');
+    await H.page.click('.v2-steps__face-start');
+    assert.equal(await count(H.page, '그날의'), 0, '★호스트(방의 날 = 기기 오늘)에 「그날의」');
+    const band = (p) => p.evaluate(() => document.querySelector('[data-couple-step="understand"]').getAttribute('data-band'));
+    assert.equal(await band(H.page), await band(G.page), '★R3 — 기기 날이 다르면 공유층이 갈렸다');
+    assert.deepEqual([...H.errors, ...G.errors], []);
+  } finally {
+    await H.ctx.close();
+    await G.ctx.close();
+  }
+}));
+
+test('B3 ★규칙 ⑧ — 360 · 7 자 이름 머리 줄 높이 = 자리 표시 이름 · 제목 한 줄 · 넘치면 이름만 말줄임', OPTS, (tc) => withEnv(async () => {
+  const seven = await apiRoom(ENV.base, '가나다라마바사');
+  const plain = await apiRoom(ENV.base, '');
+  /* 넘침 길을 실제로 지나게 하는 대조 — 7 자는 360 에서 칸이 남을 수 있다(그러면 말줄임 단언이 공허) ⇒ 열두 자 이름 하나 더(목 = 길이 제한 0). */
+  const twelve = await apiRoom(ENV.base, '가나다라마바사아자차카타');
+  const measure = async (roomId) => {
+    const H = await device(HOST_SEED, { width: 360, height: 800 });
+    try {
+      await H.page.goto(`${ENV.base}/public/index.html#/v2/room?id=${encodeURIComponent(roomId)}`);
+      await H.page.waitForSelector('[data-room-state="steps"] .v2-steps__face-start');
+      const read = () => H.page.evaluate(() => {
+        const head = document.querySelector('.v2-steps__head--room');
+        const title = head.querySelector('.v2-steps__title');
+        const nm = head.querySelector('.v2-room__chip-name');
+        const cs = getComputedStyle(title);
+        return { head: head.getBoundingClientRect().height, title: title.getBoundingClientRect().height,
+          lh: parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5,
+          clipped: nm.scrollWidth > nm.clientWidth, name: nm.textContent, over: head.scrollWidth > head.clientWidth };
+      });
+      const pick = await read();
+      /* 걸음 화면 = 면 칩(연인)까지 머리 줄에 선다(19e · 19h 꼴). */
+      await H.page.click('.v2-steps__face[data-face="lover"]');
+      await H.page.click('.v2-steps__face-start');
+      await H.page.waitForSelector('.v2-steps__head--room .v2-step__face-chip');
+      const step = await read();
+      return { pick, step, errors: H.errors };
+    } finally { await H.ctx.close(); }
+  };
+  const a = await measure(seven.roomId);
+  const b = await measure(plain.roomId);
+  const c = await measure(twelve.roomId);
+  tc.diagnostic(`B3 360 머리 줄 높이(고르기/걸음) — 7자 ${a.pick.head}/${a.step.head} · 자리 표시 ${b.pick.head}/${b.step.head} · 12자 ${c.pick.head}/${c.step.head} · 제목 ${a.step.title} · 말줄임 7자 ${a.pick.clipped}/${a.step.clipped} · 12자 ${c.pick.clipped}/${c.step.clipped}`);
+  for (const [nm, m] of [['7자', a], ['12자', c]]) {
+    assert.equal(m.pick.head, b.pick.head, `★${nm} 이름에서 머리 줄 높이가 달라졌다(고르기)`);
+    assert.equal(m.step.head, b.step.head, `★${nm} 이름에서 머리 줄 높이가 달라졌다(걸음 · 면 칩)`);
+    for (const s of [m.pick, m.step]) {
+      assert.ok(s.title <= s.lh * 1.2, `★「궁합」 제목이 두 줄(${s.title} > ${s.lh})`);
+      assert.equal(s.over, false, '★머리 줄이 넘쳤다');
+    }
+  }
+  assert.equal(a.pick.name, '가나다라마바사', '★이름 글자 노드가 이름 전체를 안 든다');
+  assert.ok(c.step.clipped, '★12 자 이름이 360 걸음 머리에서 말줄임되지 않았다 — 넘침 길이 안 지났다');
+  assert.deepEqual([...a.errors, ...b.errors, ...c.errors], []);
+}));
+
+test('B4 19g — 사라짐 · 가득 참 · 열 수 없음 · 옛 서버 · 망 끊김 = 배너', OPTS, () => withEnv(async () => {
+  const base = ENV.base;
+  const goneCase = async (route, expectKey) => {
+    const H = await device(HOST_SEED);
+    try {
+      await route(H.page);
+      await H.page.goto(`${base}/public/index.html#/v2/room?id=fake123`);
+      await H.page.waitForSelector('.v2-room--gone');
+      const line = (await text(H.page, '.v2-room__gone-line'))[0];
+      const handles = await H.page.$$eval('.v2-room--gone a, .v2-room--gone button', (n) => n.map((x) => x.textContent));
+      assert.equal(line, expectKey, `★19g 글자: ${line}`);
+      assert.deepEqual(handles, [KO.common.goHome], `★19g 손잡이: ${handles}`);
+      assert.equal(await count(H.page, KO.common.retry), 0, '★「다시 시도」 가 섰다');
+      assert.deepEqual(H.errors, []);
+    } finally { await H.ctx.close(); }
+  };
+  const fulfill = (status, body) => (page) => page.route('**/api/room.php?action=get*', (r) => r.fulfill({ status, contentType: 'application/json', body: J(body) }));
+  await goneCase(fulfill(404, { error: 'room_not_found' }), KO.v2room.gone);
+  const dayNow = (() => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; })();
+  await goneCase(fulfill(200, { id: 'fake123', code: '123456', hostId: 'h', kind: 'pair', day: dayNow, nextPollMs: 2500,
+    members: [{ id: 'h', nickname: null, birth: '1990-05-17', hour: null, cal: 'lunar:1995-13-40:leap' }] }), KO.v2room.cantOpen);
+  await goneCase(fulfill(200, { id: 'fake123', code: '123456', hostId: 'h', kind: 'pair', nextPollMs: 2500,
+    members: [{ id: 'h', nickname: null, birth: '1990-05-17' }] }), KO.v2room.cantOpen);   // 옛 서버(세 키 없음 · 덧 ③)
+
+  /* 가득 참 — 게스트 합류 409. */
+  const room = await apiRoom(base, '');
+  const G = await device({ 'lumi:anonId': 'anon_g4' });
+  try {
+    await G.page.goto(`${base}/public/join.html?room=${encodeURIComponent(room.roomId)}`);
+    await G.page.waitForSelector('[data-room-state="join"]');
+    await G.page.fill('#v2r-guest', '19800101');
+    await G.page.click('[data-role="enter"]');
+    await G.page.waitForSelector('.v2-room--gone');
+    assert.equal((await text(G.page, '.v2-room__gone-line'))[0], KO.join.error.roomFull, '★409 = 19g ②');
+    assert.deepEqual(await G.page.$$eval('.v2-room--gone a', (n) => n.map((x) => x.textContent)), [KO.common.goHome]);
+  } finally { await G.ctx.close(); }
+
+  /* 망 끊김 — 배너(「사라졌어요」 0). */
+  const N = await device(HOST_SEED);
+  try {
+    await N.page.route('**/api/room.php?action=get*', (r) => r.abort('internetdisconnected'));
+    await N.page.goto(`${base}/public/index.html#/v2/room?id=${encodeURIComponent(room.roomId)}`);
+    await N.page.waitForSelector('.conn-banner:not([hidden])', { timeout: 30000 });
+    assert.equal(await count(N.page, KO.v2room.gone), 0, '★망 끊김에 「사라졌어요」');
+  } finally { await N.ctx.close(); }
+}));
+
+test('B5 플래그 — 꺼짐 = notFound · 문 행 0 · 켜짐 + 포인터 = 행 1(맨 위)', OPTS, () => withEnv(async () => {
+  const ptr = { 'lumi:room:pair:abc': J({ code: '123456', day: '2026-10-23', at: Date.now() }) };
+  const OFF = { ...HOST_SEED, ...ptr, 'lumi:flagOverrides': J({ v2CoupleDoor: false }) };
+  const A = await device(OFF);
+  try {
+    await A.page.goto(`${ENV.base}/public/index.html#/v2/room`);
+    await A.page.waitForTimeout(400);
+    const room = await A.page.evaluate(() => document.getElementById('app').innerHTML);
+    await A.page.goto(`${ENV.base}/public/index.html#/v2/nope`);
+    await A.page.waitForTimeout(400);
+    const nope = await A.page.evaluate(() => document.getElementById('app').innerHTML);
+    assert.equal(room, nope, '★꺼진 판 #/v2/room 이 notFound 가 아니다');
+    assert.ok(!A.calls.some((c) => c.url.includes('action=create')), '★꺼진 판이 방을 만들었다');
+    await A.page.goto(`${ENV.base}/public/index.html#/v2`);
+    await A.page.waitForSelector('.v2-door');
+    assert.equal(await A.page.$$eval('[data-role="resume"]', (n) => n.length), 0, '★꺼진 판에 다시 열기 행');
+  } finally { await A.ctx.close(); }
+  const B = await device({ ...HOST_SEED, ...ptr });
+  try {
+    await B.page.goto(`${ENV.base}/public/index.html#/v2`);
+    await B.page.waitForSelector('[data-role="resume"]');
+    const first = await B.page.evaluate(() => document.querySelector('.v2-door').children[1].getAttribute('data-role'));
+    assert.equal(first, 'resume', '★다시 열기 행이 목록 맨 위가 아니다');
+    assert.equal(await B.page.$$eval('[data-role="resume"]', (n) => n.length), 1);
+    assert.ok((await B.page.$eval('.v2-room__resume-go', (a) => a.getAttribute('href'))).endsWith('id=abc'));
+  } finally { await B.ctx.close(); }
+}));
+
+test('B6 정할 것 — vi 기기 게스트가 KR 호스트 v2 방에(기존 join 로케일 규칙 그대로 · PNG 1 · 단언 = 막다른 길 0 · 음력 칸 0)', OPTS, () => withEnv(async () => {
+  const today = new Date();
+  const day = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+  const c = await fetch(`${ENV.base}/api/room.php?action=create`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: J({ country: 'KR', locale: 'ko', birth: '1990-05-17', nickname: '', kind: 'pair', hour: 10, cal: null, day }),
+  }).then((r) => r.json());
+  const G = await device({ 'lumi:anonId': 'anon_vi', 'lumi:lang': 'vi' });
+  try {
+    await G.page.goto(`${ENV.base}/public/join.html?room=${encodeURIComponent(c.roomId)}`);
+    await G.page.waitForSelector('[data-room-state="join"]');
+    const lunarTracks = await G.page.$$eval('.v2-room [role="radiogroup"]', (n) => n.length);
+    await G.page.fill('#v2r-guest', '19940302');
+    await G.page.click('[data-role="enter"]');
+    await G.page.waitForSelector('[data-room-state="steps"]');
+    await G.page.waitForTimeout(600);
+    await png(G.page, 'DR-vi-guest-430.png');
+    const handles = await G.page.$$eval('[data-room-state="steps"] button', (n) => n.length);
+    assert.ok(handles >= 1, '★vi 게스트 화면에 손잡이 0(막다른 길)');
+    assert.equal(lunarTracks, 0, '★vi 기기에 음력 칸(VN 표 없음 · D-h)');
+    assert.deepEqual(G.errors, []);
+  } finally { await G.ctx.close(); }
+}));
+

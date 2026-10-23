@@ -1311,5 +1311,22 @@
     "skip": "고르지 않고 바로 보기",
     "sub": "고른 쪽으로 이야기가 달라져요",
     "title": "오늘 궁금한 건?"
+  },
+  "v2room": {
+    "inviteQ": "함께 볼 사람을 불러 볼까요?",
+    "locked": "상대가 들어오면 두 사람의 관계가 열려요",
+    "waiting": "상대를 기다리고 있어요",
+    "headChip": "함께 보는 방 · {name}",
+    "joinQ": "생일을 알려 주세요",
+    "joinSub": "넣은 생일로 두 사람의 관계를 같이 봐요",
+    "joinCta": "들어가기",
+    "unlocked": "상대가 들어왔어요. 이제 같이 볼 수 있어요",
+    "resumeQ": "아직 열려 있는 방이 있어요",
+    "resumeCta": "이어서 보기",
+    "gone": "이 방은 이미 사라졌어요",
+    "cantOpen": "이 방은 열 수 없어요",
+    "dayChip": "{date}에 연 방",
+    "dayFrameMe": "그날의 나",
+    "dayFrameThem": "그날의 {name}"
   }
 }
