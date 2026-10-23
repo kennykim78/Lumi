@@ -1177,3 +1177,70 @@ done: red → green · 바꾼 파일 시험 단독 exit 0 · 뮤테이션(19b �
 - 디자인: 없음(판 바이트 무변경). 다음 브리프부터 「대조 판은 `data-vp` 프레임만 · `<div id data-screen-label>` 0」 을 브리프 머리에 적는다 = OPEN-1 **(147)**(이번 판은 받은 바이트 그대로).
 - 지표: 트리거 A 1 · Kenny 새 물음 0 · 내 판정 고침 1(§18-2 3/3 → 2/2+선언 1 · 원인 = 자료를 안 봄) · 반려 2(재작성 · 일반 예외) · 버림 1(문법 넓힘 · K2) · 새 행 0(반입′ = 반입 재발주) · 쓰기 범위 +1 파일 · 예상 틀림 1(K2) · **감독 결함 1**(§18 에서 판 id 꼴 · 주석을 안 대고 「비화면」 이라 적음 — §18 결함 둘과 같은 꼴 「존재를 안 대고 인용」 의 세 번째).
 - 못 본 것: 반입 원자료 본문 · 두 시험의 not ok 줄(같은 문법 FAIL 추정 그대로) · `<!-- 19i -->` · `<!-- 19i-2 … -->` 주석이 실제로 둘인지(수락 칸 「주석 2」 가 잰다) · 7e-ref 안 글자를 copy-census 같은 글자 자가 incoming 쪽 글자로 세는지(13b-ref 와 같은 처지 · 안 봄) · `_comp-import` `-ref` 0 줄은 Grep 무시 규칙 밖 기준.
+
+## 20. 덧판정 — 트리거 A · 반입′ · DB4 둘 다 범위 밖 시험 빨강 + DR `436f2d6` 빨강 셋 + qa-S VERIFIED (2026-10-23)
+
+> 받은 것: 메인 패킷(HEAD `c95156f` · 작업 트리 = 반입′ 여덟 + DB4 넷 커밋 전 · 지금 도는 에이전트 0). 직접 읽음: 이 판정 §18 · §19 전문 · `tools/comp-reimport.test.mjs:489-515`(R16-b · `boardsOf` = `k.boards` 만 합성) · `tools/expiry-clock.test.mjs:86-100`(EC1 · EC2 개수 2 · 문구 「두 갈래(code·roomId)」) · `tools/silent-read.test.mjs:54-90`(S6 = `risk === 0` · 신원 목록은 등재 · 처방 = `strictKeys`) · `web/v2Room.test.js:240-258`(:252 = `for (const k of ['a'])` 원소 하나 고리) · `tools/measure/0240-notes.test.mjs:20-50`(N1 · 「소비자 다섯 = 면 다섯의 화면 · 여섯째가 생기면 다시 운다」) · `tools/measure/0246-first-bucket.test.mjs:50-65` · `0246-first-bucket.mjs:186`(`V2_READERS`) · `web/screens/v2-room-view.js:13-32 · :100-136`(`loadV2Pack(PACK)` · `PACK` = `v2-couple-steps.js` 에서 가져옴 · `signal0Of` = `curiousSignal0` 한 칸) · `tools/measure/0222-branch.test.mjs:180-200`(L1 자리 :196). 안 읽음: 반입′ · DB4 diff 본문 · 두 원자료 폴더 · qa-S 판정서 전문(메인 요약) · `silent-read` 의 `audit()` 가 :252 를 무엇으로 집었는지(키 `a` 라는 출력만) · `birthNoteOneSentence` S4 원자료.
+
+### 20-1. 예상(증거 전) ↔ 실제
+
+| # | 예상 | 실제 | 판 |
+|---|---|---|---|
+| P1 | R16-b 는 시험의 합성 뿌리가 `refs` 를 모른다 = 규칙이 옳게 운 것 · 수리 = 시험 쪽 한 줄 · 내 §19-3 ⑤ 가 「comp-reimport.test exit 0」 을 요구하면서 그 파일을 쓰기 범위에 안 넣었다 | 같음 — `boardsOf` 가 `k.boards` 만 돈다 | 맞음 · **감독 결함 1**(§19 쓰기 범위 · 「존재를 안 대고 인용」 네 번째 — 합성 뿌리를 세우는 시험이 `INCOMING_KNOWN` 을 읽는다는 걸 §19 에 읽은 목록이 안 가졌다) |
+| P2 | EC2 는 개수 잠금이 뜻을 잃은 것 · 고치는 길 = 개수만 3 이 아니라 resolve 가 SQL 시계를 쓴다를 이름으로 든다 · DB4 범위 · 내 §18-8 ① 이 「join 과 같은 SELECT 꼴(SQL 시계)」 을 적고 그 꼴을 세는 잠금을 안 댔다 | 같음 — 「두 갈래(code·roomId)」 문구 · `assert.equal(sqlGate, 2)` | 맞음 · **감독 결함 1**(같은 꼴) |
+| P3 | v2-room-view 는 궁합 면의 방 화면이라 소비자 등재가 맞다 · 단 「경로가 하나」 를 잠가야 한다 | 같음 — `PACK` 을 `v2-couple-steps.js` 에서 가져와 로더로만 읽는다 · 팩 경로 파일 = 여전히 `web/v2Pack.js` 하나(N1 첫 단언 초록 = 메인 재현이 N1 의 둘째만 빨강이라 읽음) | 맞음 |
+| P4 | S6 = 시험 안 원소 하나 고리가 키 읽기로 집혔다 · 제품 코드 아님 | 같음(:252) · 집힌 까닭은 안 봄 | 맞음(까닭 미확인) |
+| P5 | DR 이 전수 없이 커밋됐다 | 패킷 그대로 「DR 은 전수 안 돌았다」 | 맞음 · 작업 트랙 결함 1 · 내 §16 · §18 이 DR 커밋 앞 전수를 명시 안 함 = 반 |
+
+### 20-2. 판정 ① — `comp-reimport.test.mjs` = **반입′ 범위에 넣는다(아홉째)**
+
+- 고침 = `:504` `boardsOf` 가 `(k.refs || [])` 마다 `<div id="r" data-screen-label="r"></div>` 를 덧붙인다(주석 0 — 7e-ref 판 원본도 id 꼴 주석이 아니다 · 넣으면 주석 항등을 시험이 다르게 먹인다). 다른 줄 0.
+- 울릴 것 = 이미 있다(메인 재현 빨강 = 「RC27-Q-room-entry.dc.html 대조 판 선언 7e-ref 의 여는 태그 0 회」 · 원자료 = 반입′ 폴더에 그 not ok 줄을 `red-R16b.txt` 로 남긴다). 고친 뒤 초록 · 덧붙임을 지운 사본 = 같은 문구로 빨강(뮤턴트 M6 · 이름 수 6/6).
+- ★이 고침은 규칙을 넓히지 않는다 — 합성 뿌리가 **실제 판과 같은 꼴**이 되는 것뿐(R16-b 의 다른 뮤턴트 넷은 그대로 문다).
+
+### 20-3. 판정 ② — `expiry-clock.test.mjs` = **DB4 범위에 넣는다(다섯째)** · 문구와 구조 둘 다
+
+- 고침: EC2 를 **이름으로 든다** — ⓐ 개수 2 → **3** · 문구 = 「방을 코드·id 로 찾는 세 갈래(join code · join roomId · resolve code) 중 N 개만 SQL 로 만료를 판정한다」 ⓑ ★더해 `function room_resolve` 몸(다음 `function` 앞까지)에 `(expires_at < NOW()) AS is_expired` 와 `(int)$room['is_expired'] === 1` 이 **각 1 회**(개수만 맞고 resolve 가 빠진 채 다른 곳에 하나 더해지는 것을 막는다 — 합이 맞는 것과 제자리에 담긴 것은 다른 축 ⑨). 함수 몸 자르기가 0 바이트면 던진다(「모르면 터진다」).
+- 뮤턴트(사본 · 이름 수): M11 resolve 의 SQL 시계를 `strtotime(...) < time()` 로 → EC1 · EC2 빨강 · M12 resolve 의 `is_expired` 판정 줄 지움 → EC2ⓑ 빨강. DB4 의 정적 M1~M10 · live 2 에 더한다.
+- **heredoc 이탈 = 받음 · 다시 쓰기 0.** 근거: 이탈 뒤 Edit 으로 마무리했고 바이트는 qa-DB4 가 본다 — qa-DB4 ⑦ 덧: `api/room.php` CRLF 0 · BOM 0 · UTF-8 유효 · 파일 끝 heredoc 잔여(EOF 표지 · 이중 `?>`) 0 · `php -l` · 함수 `room_resolve` 정의 1 회. ⚠️기록: 지표에 「작업 트랙 규칙 이탈 1」.
+- **R9 한계 = 받음** — qa-DB4 ① 「기존 action 넷 응답 바이트 = 부모」 는 **id 정규화 목록을 적고 개수를 찍어**(실행 규칙 5) 성공 응답까지 비교한다.
+- ★**N=5 는 다시 낸다 — 커밋 HEAD 에서.** 지금 판은 작업 트리 판이라 §18-5 L4(「DB4 는 커밋 HEAD 에서 5 판 묶음」)를 못 채운다. 판정은 §16 규칙 그대로(INVALID 3 검사 = DB0 · B9 · B10e 가 다른 판에서 PASS ≥ 1 인지 판정 줄에 이름으로).
+
+### 20-4. 판정 ③ — DR `436f2d6` 빨강 셋 = **새 행 T(Sonnet · 지금 · 시험 · 측정 파일만)** · qa-DR 묶음에 ⑧ 로
+
+- **새 `_v2` 소비자 `web/screens/v2-room-view.js` = 등재한다(여섯째).** 근거: 19a 는 궁합 면의 방 화면이다(RC26-P 수락 · 10장 §2-f) · `PACK` 을 `v2-couple-steps.js` 에서 **가져오고**(글자 팩 이름 0) 로더 `web/v2Pack.js` 로만 읽는다(경로 둘 0) · 그리는 것은 걸음 ① 과 **같은 슬롯 함수**(`curiousSignal0` → `{signal0}`) 한 칸이다. 「면마다 제 팩」 꼴은 깨지지 않는다(같은 면 · 같은 팩 · 화면 둘). ⛔목록만 늘리지 않는다 — 같은 커밋에 **울릴 것 하나**: `v2-room-view.js` 의 `loadV2Pack(` 인자가 전부 가져온 식별자 `PACK` 이고 따옴표 팩 이름 0(N1 안 · 주석 걷고 잰다 · 사본에 `loadV2Pack('tarot')` 심으면 빨강 = 뮤턴트 T1). 두 등재(`0240-notes.test.mjs` 목록 · `0246-first-bucket.mjs` `V2_READERS`)에 주석 한 줄 「여섯째 = 궁합 면 방 화면 19a · `0364 §20-4` · 같은 PACK · 같은 슬롯 함수」. `0246` ⓑ(`{understand}` 그림 = 등재 자리뿐)는 무변경으로 초록이어야 한다 — 빨개지면 멈춤.
+- **S6(`web/v2Room.test.js:252`) 고침**: 그 줄은 원소 하나 고리라 뜻이 0 이다 → `R.rememberRoomPointer('a', { code: '1', day: D }, t0);` 직접 부름으로(같은 행동). 그래도 S6 이 집으면 그때 `strictKeys` 껍데기(S6 문구 처방). ⛔`silent-read` 쪽 등재·면제 0. 먼저 `audit()` 가 :252 를 왜 집었는지 한 줄 적는다(말하는 줄 / 하는 줄 — 까닭이 「고리 변수를 키로 오인」 이면 자의 오탐을 OPEN-1 (149) 로 등재 · 자는 안 고친다).
+- **L1(qa-S · `0222-branch.test.mjs:196`) = 고친다 · 같은 행 T.** 처방 = 픽스처 **값 단언**: `LEAP_FIXTURES.map((f) => f.hour)` 와 길이를 **손으로 적은 리터럴**(HEAD `0220-report-golden.mjs` 를 읽고 적되 import 로 빌리지 않는다 — ⑩) 과 deepEqual · 문구 「★윤달 픽스처가 두 판(시 모름 · 시 있음)이 아니다」. 뮤턴트 T2 = 사본에서 픽스처를 `[undefined]` 하나로 → 빨강 · T3 = `[12]` 로 → 빨강(qa-S 가 초록으로 본 두 꼴 그대로). L2(같은 객체라 trace 바꿈 빨강 불가) = 받음 · 기록. I1(S-fix 위임 글이 판정서에 없음) = 받음 · **감독 결함 1**(§16-5 를 위임 글 없이 냈다).
+- **birthNoteOneSentence S4 흔들림** = 이번 처분 0 · 등재 **OPEN-1 (148)**(한 판 빨강 · 단독 초록 · 동시 작업 중 판 · 원인 넷 미분리). 아래 최종 전수에서 다시 빨강이면 그때 멈춤.
+- 쓰는 파일(T) = `web/v2Room.test.js` · `tools/measure/0240-notes.test.mjs` · `tools/measure/0246-first-bucket.mjs` · `tools/measure/0222-branch.test.mjs` + `_workspace/0364/T/`. ⛔제품 코드(`web/screens/*` · `web/*.js` 시험 아닌 것) 0 · 자(`silent-read.mjs` · 측정 자 본체) 0. 커밋 「[test] 0364 T — v2-room-view 여섯째 _v2 소비자 등재 + 팩 이름 잠금 · v2Room S6 · 0222 L1 윤달 픽스처 값」.
+- ★**규칙(앞으로)**: 코드 커밋(web · api · engine)은 커밋 앞 `npm test` 전수 — DR 이 이 규칙 밖으로 나갔다. 내 위임 글에 「전수」 칸을 다시 적는다(이번 §20-6 부터).
+
+### 20-5. 커밋 순서 — **빨강을 남긴 채 치지 않는다 = 확인**
+
+- 셋(F1 반입′ 고침 · F2 DB4 고침 · T)을 다 고친 **같은 트리**에서 메인이 `npm test` 전수 **한 판** · 합격 = fail 0(★DR 빨강 셋도 T 로 닫혔으니 「알려진 빨강」 예외 0 · S4 흔들림이 다시 빨강이면 단독 3 회 → 셋 다 초록이면 「흔들림 · (148)」 로 적고 진행 · 하나라도 빨강이면 멈춤) + `npm run qa` · flow-qa.
+- 그 뒤 쪼개 친다: **T → 반입′ → DB4**(T 가 바닥을 초록으로 만든다 · 반입′ = 도구가 읽는 데이터 = 전수 대상이라 최종 트리 판에 기댄다). 셋 커밋 본문에 「게이트는 최종 트리(세 커밋 합)에서 한 판만 돌았다 · 중간 스냅숏 미게이트」(RULES 17 · 쪼갠 커밋 거짓 신호 금지). 판본 쪼개기 = 파일 단위라 겹침 0(반입′ 아홉 · DB4 다섯 · T 넷 — 겹치는 파일 0 확인함: 셋의 목록이 서로 다르다).
+- 커밋 제목: 반입′ = §19-2 그대로 · DB4 = §18-8 그대로에 「· EC2 세 갈래」 덧 · T = 위.
+
+### 20-6. 행 · 병렬 · 모델(README §11-e · 셋 · Opus ≤ 2)
+
+| 단계 | 행 | 무엇 | 에이전트 · 모델 | 쓰는 파일 | 다음 조건 |
+|---|---|---|---|---|---|
+| ① 지금 | **F1** | 20-2 | Sonnet(반입′ 이어받기) | `tools/comp-reimport.test.mjs` + `_workspace/0364/RC27-Q-import/` | 단독 R16-b · comp-reimport.test exit 0 · M6 |
+| ① 지금 | **F2** | 20-3 ⓐⓑ · M11 M12 | `backend-engineer` · Sonnet(DB4 이어받기) | `tools/expiry-clock.test.mjs` + `_workspace/0364/DB4/` | 단독 expiry-clock.test · room-pair-cols.test exit 0 |
+| ① 지금 | **T** | 20-4 | `qa`·시험 Sonnet(메인 밖) | 20-4 넷 + `_workspace/0364/T/` | 단독 silent-read · 0240-notes · 0246-first-bucket · 0222-branch · v2Room.test exit 0 · T1~T3 |
+| ② | (메인) | 최종 트리 전수 한 판 · qa · flow-qa → 커밋 T → 반입′ → DB4 | 메인 | — | 20-5 합격 |
+| ③ | **DB4-N5** | 커밋 HEAD 에서 하네스 5 판 묶음(§18-5 L4) | Sonnet | `_workspace/0364/DB4/N5-<hash>/` | 판정 한 줄 |
+| ③ | **DR3** | §17-7 · §18-8 · §19-4(2/2 로 읽음) | `frontend-engineer` · Sonnet | §17-7 · 새 `web/v2CoupleRoomEntry.test.js` | 반입′ 커밋 뒤 · **커밋 앞 전수** |
+| ③ | **DR2b** | §18-8 | `frontend-engineer` · Sonnet | `web/join.js` · `web/roomClient.js` · 새 `web/v2RoomCodeJoin.test.js` | DB4 커밋 뒤 · **커밋 앞 전수** |
+| ④ | **qa-DB4** | §18-8 + 20-3 ⑦ 덧 · id 정규화 목록 | `qa-verifier` · Opus | `_workspace/0364/qa/DB4/` | DB4-N5 끝(같은 DB 동시 0) |
+| ⑤ | **qa-DR** | DR · DR2 · DR2b · DR3 + ⑦ 반입′(+F1 M6) + **⑧ T**(등재 근거 반증 · T1~T3 독립 재현 · :252 까닭) · ★qa-DR HEAD 에서 `npm test` 전수 한 판 | `qa-verifier` · Opus | `_workspace/0364/qa/DR/` | DR2b · DR3 커밋 뒤 |
+| ⑥ | G2′ | §16-6 · §18-7 · §19-4 + **T 커밋 ∧ qa-DR ⑧** | 메인 | — | → E 0365 |
+
+③ 은 Sonnet 셋(상한 셋 · Opus 0) · ④ 는 ③ 의 DB4-N5 가 비운 자리에 Opus 하나 · ⑤ 는 Opus 하나(qa-DB4 와 겹치면 Opus 둘 = 상한 안). ⓐ 단계 ① 의 셋은 서로 파일 0 겹침 · 셋 다 단독 시험만 돌린다(전수는 메인 ② 한 판).
+
+### 20-7. Kenny · 디자인 · 지표 · 못 본 것
+
+- Kenny: 새 물음 0 · 블로킹 0.
+- 디자인: 없음.
+- 지표: 트리거 A 1 · Kenny 새 물음 0 · 쓰기 범위 +2(F1 · F2 = 내 위임 글 결함) · 새 행 4(F1 · F2 · T · DB4-N5) · 등재 판정 1(여섯째 소비자) · qa LOW 처분 3(L1 고침 · L2 받음 · I1 받음) · 받음 2(heredoc 이탈 · R9 한계) · 작업 트랙 결함 2(heredoc · DR 전수 0) · **감독 결함 3**(§19 쓰기 범위 · §18-8 EC2 · §16-5 위임 글 없음 — 「존재를 안 대고 인용」 꼴 넷째 · 다섯째) · 새 등재 (148)((149) 는 조건부).
+- 못 본 것: 반입′ · DB4 · DR diff 본문 · 원자료 · `audit()` 의 :252 집은 까닭 · S4 흔들림 원인 · qa-S 판정서 전문 · DB4 N=5 판에서 INVALID 셋이 다른 판에 PASS 가 있었는지(메인 요약 「합격」 만) · F2 ⓑ 함수 몸 자르기가 `room_resolve` 뒤 함수가 없을 때(파일 끝) 어떻게 끝나는지(F2 가 정한다 · 0 바이트면 던짐만 요구).
