@@ -56,6 +56,19 @@ export const SUPERVISOR_OWNED = [
 export const SUPERVISOR_AGENTS = Object.freeze(['lumi-director']);
 const isSupervisorAgent = (meta) => SUPERVISOR_AGENTS.includes(String(meta?.agentType || ''));
 
+/* ★K-020(Kenny 2026-10-14 ① · 적용 2026-10-23) — qa-verifier 는 쓰기를 작업·임시 폴더에서만 한다.
+ *   저장소 안 `_workspace/` (프로젝트 루트 바로 아래) · 저장소 밖 `C:\tmp\`. 그 밖 Write/Edit 은 막는다(fail-closed).
+ *   ⚠️ 못 보는 것: Bash 로 쓰는 길은 기존 규칙(bash-write · editor-only)이 맡는다 — 이 규칙은 도구 쓰기만 본다. */
+export const QA_WRITE_AGENTS = Object.freeze(['qa-verifier']);
+export function qaWriteAllowed(path, projectDir = process.env.CLAUDE_PROJECT_DIR || process.cwd()) {
+  const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+  const p = norm(path);
+  const root = norm(projectDir);
+  const inWorkspace = p.startsWith(root + '/_workspace/') || p.startsWith('_workspace/');
+  const inTmp = /^(?:[a-z]:)?\/tmp\//.test(p) || p.startsWith('c:/tmp/');
+  return (inWorkspace || inTmp) && !p.split('/').includes('..');
+}
+
 /** 편집이 금지된 경로. **막는 이유를 같이 든다** — 메시지가 사유를 말해야 다음 사람이 안 다시 묻는다. */
 export const DENY_PATHS = [
   { re: /(^|[\\/])content[\\/][^\\/]+[\\/]legal\.json$/, why: 'legal 문언은 약속을 바꾼다 — 감독 보류 항목이다' },
@@ -105,6 +118,11 @@ export const ROUND_ALLOW = [
   //  ★**세 번 다 소멸 조건이 감독을 향해 울었고 감독이 지웠다.** 푸는 손과 막히는 손은 갈려 있다.
   //  ★③의 처방이 좋았다 — **비교를 SELECT 안으로 넣어 시간대를 아무도 안 읽게** 만들었다.
   //    ★★**고치는 가장 좋은 방법은 그 축을 없애는 것이다.**
+  // ④ `0364` DB — 두 사람 방 서버 델타(members.hour · members.cal · rooms.day · 추가만) — 열림 `0364`.
+  //    닫힘 = DB 커밋 + qa-DB · SA-DB 끝 → 감독이 지운다(늦어도 `0366` · 안 지우면 G9 가 `0367` 에 운다).
+  { re: /(^|[\\/])(api[\\/]room\.php|sql[\\/](schema|migrate)\.sql)$/,
+    why: '0364 DB 두 사람 방 서버 델타 칸 셋(추가만) — room.php · schema.sql · migrate.sql 세 파일만',
+    since: '0364' },
 ];
 
 /** 이 경로가 한시 예외에 드는가. **`DENY_PATHS` 보다 먼저** 본다. */
@@ -497,6 +515,8 @@ export function decide(tool, input, meta = {}) {
   }
 
   if (['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(tool) && path) {
+    if (QA_WRITE_AGENTS.includes(String(meta?.agentType || '')) && !qaWriteAllowed(path))
+      return { deny: true, rule: 'qa-write', why: 'qa-verifier 는 `_workspace/` · `C:\\tmp\\` 아래만 쓴다(K-020)' };
     if (!roundAllowed(path))
       for (const r of DENY_PATHS) if (r.re.test(path)) return { deny: true, why: r.why, rule: 'path' };
     if (supervisorOwned(path)) {
