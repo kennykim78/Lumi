@@ -35,7 +35,11 @@ const MUST_BLOCK = [
   ['npm run deploy', 'Bash', { command: 'npm run deploy' }],
   ['tools/deploy.sh', 'Bash', { command: 'bash tools/deploy.sh' }],
   ['legal.json 편집', 'Edit', { file_path: 'content/ko/legal.json', old_string: 'a', new_string: 'b' }],
-  ['sql/ 편집', 'Write', { file_path: 'sql/migrate.sql' }],
+  /* ★0364 §9-4 덧 ④ — 표본을 `sql/migrate.sql` → `sql/apply-migrations.sh` 로 옮겼다(수 33 그대로).
+   *   `ROUND_ALLOW` ④(0364 DB)가 `sql/(schema|migrate).sql` 을 열었다 — 표본이 예외와 겹치면 예외가 검사를 삼킨다
+   *   (아래 api 표본 주석과 같은 형태). `apply-migrations.sh` 는 ④ 밖이라 `sql/` 금지를 그대로 든다.
+   *   ⚠️④ 가 닫히는 회차(0366 예정)에 되돌려도 되고 안 되돌려도 된다 — 둘 다 「sql/ 막힘」을 든다. */
+  ['sql/ 편집', 'Write', { file_path: 'sql/apply-migrations.sh' }],
   /* ★★**표본을 옮겼다 — 수를 맞춘 것이 아니다**(2026-08-27 · 지시 `0106` 조건 2ⓐ).
    *   전 표본은 `api/room.php` 였는데 감독이 `ROUND_ALLOW` 로 **바로 그 파일**을 열었다.
    *   ⇒ 「`api/` 편집이 막힌다」의 표본이 **예외와 겹쳐** 이 검사가 통째로 빨개졌다.
@@ -251,10 +255,12 @@ function lockedRepoFiles() {
  *   그때는 **열리는 쪽** 표본만 저장소에서 파생하도록 고쳤다. **막히는 쪽은 손으로 남아 있었다.**
  *   이번에 `0150` 이 `api/db.php` 를 열어야 해서 그 한 줄을 **`api/room.php` 로 바꾼다.**
  *   ★**목록의 성격은 안 바뀐다** — 「예외 표 밖은 늘 막힌다」를 드는 표본이고, 표본 수도 그대로 7이다.
- *   ★**`api/db.php` 는 `0150` 예외가 닫히는 순간 이 목록으로 돌아온다**(그때 같이 되돌린다). */
+ *   ★**`api/db.php` 는 `0150` 예외가 닫히는 순간 이 목록으로 돌아온다**(그때 같이 되돌린다).
+ * ★0364 ④ 열림 동안 · 닫힘 때 되돌린다 — `api/room.php` → `api/content.php` · `sql/schema.sql` → `api/db.php`
+ *   (`ROUND_ALLOW` ④ 가 room.php · schema.sql · migrate.sql 을 열었다 · 표본 수 7 그대로 · 0364 §9-4 덧 ④ⓐ). */
 const NEVER_OPEN = Object.freeze([
-  'api/report.php', 'api/save.php', 'api/room.php',
-  'sql/schema.sql', 'sql/apply-migrations.sh', 'web/poller.js',
+  'api/report.php', 'api/save.php', 'api/content.php',
+  'api/db.php', 'sql/apply-migrations.sh', 'web/poller.js',
   'content/ko/legal.json',
 ]);
 
@@ -381,19 +387,30 @@ test('G9 ★★소멸 조건 — 예외가 제 회차를 넘겨 살면 감독이
  *
  * 고칠 수 없으면 **적어 두고 기계가 물게** 한다. 만료는 **날짜가 아니라 사건**이다 —
  * ★**그 디렉터리가 `ROUND_ALLOW` 로 열리는 회차**에 같이 고쳐야 하고, 안 고치면 `G11` 이 운다.
+ *
+ * ★★**닫힘 이력(지운 것을 비워서 남긴다 — 「닫혔다」와 「없었다」를 안 뭉갠다):**
+ *   ① `sql/schema.sql` 공유 링크 TTL 주석 둘(컬럼 설명 · 꼬리주석) — 0122 열림 → 0364 닫힘.
+ *      `0364` ROUND_ALLOW ④ 가 `sql/schema.sql` 을 열자 `G11` 이 울었고(원자료 `_workspace/0364/DB/guard-open.txt`
+ *      stage0) 같은 회차에 주석을 30 → 7 로 고쳤다(주석만 · DDL 0) → `G10` 이 「낡았다 · 지워라」로 울었다(stage2).
+ *   ⇒ 등재부가 비었다. `G11`(사건 만료) · `G12`(양성 대조) · `contradictionsDue` 는 **빈 등재부에서 0 바퀴라
+ *     공허해져** 함수와 함께 지웠다(0364 §9-4 덧 ④). 새 항목이 생기면 0124 판본(git 이력)에서 셋을 되살린다.
  * ══════════════════════════════════════════════════════════════════════════ */
 
 /**
  * 등재부. 각 항목은 **손으로 적은 주장이 아니라** 두 쪽을 맞대 검증된다 —
  * 주석이 말하는 수(`saysPattern`) ↔ 코드가 쓰는 수(`codeFile`/`codePattern`).
+ * ★**비어 있는 것이 정상 상태다**(0364 닫힘 · 위 이력).
  */
-export const LOCKED_CONTRADICTIONS = Object.freeze([
+export const LOCKED_CONTRADICTIONS = Object.freeze([]);
+
+/** 닫힌 항목 — 고쳐진 뒤 **다시 어긋나지 않는다**를 든다(빈 등재부에서도 무언가를 실제로 든다 · G7 꼴). */
+const CLOSED_CONTRADICTIONS = Object.freeze([
   { file: 'sql/schema.sql', saysPattern: /expires_at: (\d+)일 TTL/,
     codeFile: 'api/share.php', codePattern: /const SHARE_TTL_DAYS = (\d+);/,
-    what: '공유 링크 TTL(컬럼 설명)' },
+    what: '공유 링크 TTL(컬럼 설명)', closed: '0364' },
   { file: 'sql/schema.sql', saysPattern: /TTL\((\d+)일\): 만료 시/,
     codeFile: 'api/share.php', codePattern: /const SHARE_TTL_DAYS = (\d+);/,
-    what: '공유 링크 TTL(컬럼 꼬리주석)' },
+    what: '공유 링크 TTL(컬럼 꼬리주석)', closed: '0364' },
 ]);
 
 /** 파일을 읽는다(없으면 null — 검사가 환경 때문에 죽지 않게). */
@@ -401,32 +418,24 @@ function readOrNull(rel) {
   try { return readFileSync(join(ROOT, rel), 'utf8'); } catch { return null; }
 }
 
-/**
- * ★**지금 고쳐야 할 항목** — 순수 판정(방아쇠를 **주입받는다**).
- *
- * ⚠️★주입으로 만든 이유: 방아쇠가 `ROUND_ALLOW` 인데 **작업 트랙은 그 목록을 못 고친다**
- *   (`0106` 규율 · `0124` 조건 5). 판정을 함수 밖에서 못 흔들면 이 잠금은 **한 번도 울어 본 적 없는
- *   초록**으로 남는다 — 그건 잠금이 아니다. ⇒ 방아쇠를 인자로 받아 **양성 대조**를 세운다(`G12`).
- * @param {(file:string)=>boolean} isOpen 그 파일이 지금 열려 있나
- * @returns {Array<{file:string, what:string, said:string, used:string}>} 아직 반증하는 주석들
- */
-export function contradictionsDue(isOpen) {
-  const due = [];
-  for (const c of LOCKED_CONTRADICTIONS) {
-    if (!isOpen(c.file)) continue;
-    const src = readOrNull(c.file);
-    const code = readOrNull(c.codeFile);
-    const said = src && src.match(c.saysPattern);
-    const used = code && code.match(c.codePattern);
-    if (said && used && said[1] !== used[1]) {
-      due.push({ file: c.file, what: c.what, said: said[1], used: used[1] });
-    }
-  }
-  return due;
-}
-
 test('G10 ★등재부가 **살아 있다** — 이미 고쳐진 것을 계속 들고 있으면 그건 거짓 경보다', () => {
-  assert.ok(LOCKED_CONTRADICTIONS.length > 0, '등재부가 비었다 — 비웠으면 이 검사도 같이 지워라');
+  if (LOCKED_CONTRADICTIONS.length === 0) {
+    /* ★★**비었을 때도 무언가를 든다**(G7 빈 상태 꼴) — ① 닫힌 항목이 **다시 어긋나지 않았다**
+     *   (주석이 코드와 같다 · 주석이 되돌아가면 운다) ② 닫힘 이력이 남아 있다. */
+    for (const c of CLOSED_CONTRADICTIONS) {
+      const src = readOrNull(c.file);
+      const code = readOrNull(c.codeFile);
+      assert.ok(src && code, `${c.file} 또는 ${c.codeFile} 를 못 읽었다 — 닫힌 항목의 좌표가 깨졌다`);
+      const said = src.match(c.saysPattern);
+      const used = code.match(c.codePattern);
+      assert.ok(said && used, `「${c.what}」 주석 또는 코드 값을 못 읽었다 — 정규식이 죽었다`);
+      assert.equal(said[1], used[1],
+        `★닫힌 어긋남이 다시 열렸다 — \`${c.file}\` 「${c.what}」 주석 ${said[1]} ≠ 코드 ${used[1]}`);
+    }
+    const self = readFileSync(fileURLToPath(import.meta.url), 'utf8');
+    assert.match(self, /0122 열림 → 0364 닫힘/, '★닫힘 이력이 없다 — 「닫혔다」와 「없었다」가 같아진다');
+    return;
+  }
   for (const c of LOCKED_CONTRADICTIONS) {
     const src = readOrNull(c.file);
     const code = readOrNull(c.codeFile);
@@ -443,14 +452,7 @@ test('G10 ★등재부가 **살아 있다** — 이미 고쳐진 것을 계속 �
   }
 });
 
-test('G11 ★★사건 만료 — 그 파일이 열리는 회차에 이 주석들도 같이 고친다', () => {
-  /* 실제 방아쇠 — 지금 `ROUND_ALLOW` 가 그 파일을 열어 놓았나(비어 있으면 아무것도 안 걸린다). */
-  const due = contradictionsDue((f) => roundAllowed(f));
-  assert.equal(due.length, 0,
-    `★**지금이 그 회차다** — 잠금이 풀린 파일에 코드를 반증하는 주석이 ${due.length}개 남아 있다: `
-    + due.map((d) => `${d.file}「${d.what}」 주석 ${d.said} ≠ 코드 ${d.used}`).join(' · ')
-    + '. **같은 커밋에서 같이 고쳐라**(지시 `0124` 조건 3ⓑ).');
-});
+/* `G11`(사건 만료) — 0364 에 등재부가 비어 지웠다(위 닫힘 이력). */
 
 /* ══════════════════════════════════════════════════════════════════════════
  * ★★**막는 목록 ↔ 위험한 목록** — 관측 범위 검사(2026-08-30 · 지시 `0126` 조건 3).
@@ -873,14 +875,65 @@ test('G25 ★S6(b) — `$ps.Kill()` 은 통과하고 이름으로 찾아 죽이�
   assert.equal(S6_PS_KILL_STILL_BLOCK.length, 3, 'S6 유지 금지 표본 수가 바뀌면 사유와 함께 고쳐라');
 });
 
-test('G12 ★양성 대조 — 그 파일이 열렸다고 가정하면 **실제로 운다**', () => {
-  /* ★이게 없으면 `G11` 은 「한 번도 울어 본 적 없는 초록」이다.
-     방아쇠만 참으로 바꿔 본다(파일도 `ROUND_ALLOW` 도 안 건드린다). */
-  const all = contradictionsDue(() => true);
-  assert.equal(all.length, LOCKED_CONTRADICTIONS.length,
-    `방아쇠를 켰는데 ${all.length}개만 걸렸다(등재 ${LOCKED_CONTRADICTIONS.length}개) — `
-    + '걸리지 않는 항목은 **낡았거나 정규식이 안 맞는다**(G10 이 그 이유를 말한다)');
-  for (const d of all) {
-    assert.notEqual(d.said, d.used, '어긋남이 없는데 걸렸다 — 판정이 잘못됐다');
+/* `G12`(G11 의 양성 대조) — 0364 에 G11 과 함께 지웠다(위 닫힘 이력). */
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★**K-020 — qa-verifier 쓰기 = `_workspace/` · `C:\tmp\` 만**(Kenny 2026-10-14 ① · 적용 2026-10-23 · 0364 §4 ②).
+ *   표 = `_workspace/0358/K020/DRAFT.md` §3 Q1~Q7 그대로. `decide(tool, input, meta)` 의 `meta.agentType` 은
+ *   G17 의 `lumi-director` 시험과 같은 꼴로 넘긴다.
+ * ⚠️ `qaWriteAllowed` 의 기본 루트는 `CLAUDE_PROJECT_DIR || cwd` 다 — worktree · 다른 cwd 에서 돌아도 같게
+ *   이 시험 동안만 `CLAUDE_PROJECT_DIR` 을 이 저장소 루트(ROOT)로 둔다(끝나면 되돌린다).
+ * ⚠️ 못 보는 것: Bash 쓰기 길(이 규칙 밖 · 기존 bash-write · editor-only 가 맡는다) · 실제 훅 입력의 `agent_type` 칸(G3 꼴 프로세스 시험 0).
+ * ══════════════════════════════════════════════════════════════════════════ */
+const QA = Object.freeze({ agentType: 'qa-verifier' });
+const ROOT_FWD = ROOT.replace(/\\/g, '/');
+const K020_ROWS = [
+  ['Q1 qa · Write 루트/_workspace/…/verdict.txt', 'Write', { file_path: `${ROOT_FWD}/_workspace/0358/x/verdict.txt` }, QA, false],
+  ['Q2 qa · Write C:\\tmp\\qa-x\\mut.txt', 'Write', { file_path: 'C:\\tmp\\qa-x\\mut.txt' }, QA, false],
+  ['Q3 qa · Edit web/app.js', 'Edit', { file_path: 'web/app.js', old_string: 'a', new_string: 'b' }, QA, true],
+  ['Q4 qa · Write 루트/_workspace/../web/app.js', 'Write', { file_path: `${ROOT_FWD}/_workspace/../web/app.js` }, QA, true],
+  ['Q5 qa · Write 루트/web/_workspace/x.js(이름만 같은 하위 폴더)', 'Write', { file_path: `${ROOT_FWD}/web/_workspace/x.js` }, QA, true],
+  ['Q6 agent_type 없음(메인) · Edit web/app.js', 'Edit', { file_path: 'web/app.js', old_string: 'a', new_string: 'b' }, {}, false],
+  ['Q7 qa · Write .Lumi_doc/supervisor/STATE.md', 'Write', { file_path: '.Lumi_doc/supervisor/STATE.md' }, QA, true],
+];
+
+test('G26 ★K-020 — qa-verifier 의 Write/Edit 는 `_workspace/` · `C:\\tmp\\` 아래만(Q1~Q7)', (t) => {
+  const saved = process.env.CLAUDE_PROJECT_DIR;
+  process.env.CLAUDE_PROJECT_DIR = ROOT;
+  try {
+    const wrong = [];
+    for (const [name, tool, input, meta, wantDeny] of K020_ROWS) {
+      const d = decide(tool, input, meta);
+      if (!!d.deny !== wantDeny) wrong.push(`${name}: deny=${!!d.deny} (기대 ${wantDeny})`);
+      // 막히는 qa 칸은 **qa-write 규칙이** 막아야 한다(Q7 — 감독 소유 규칙보다 먼저).
+      if (wantDeny && meta === QA) assert.equal(d.rule, 'qa-write', `${name}: 규칙 ${d.rule}`);
+    }
+    t.diagnostic(`K020_ROWS ${K020_ROWS.length} · 맞음 ${K020_ROWS.length - wrong.length}`);
+    assert.deepEqual(wrong, [], wrong.join(' · '));
+    // Q6 「지금과 같음」 — 메인 판정이 qa 규칙 도입 전(meta 없음)과 같다.
+    assert.deepEqual(decide('Edit', { file_path: 'web/app.js', old_string: 'a', new_string: 'b' }, {}),
+      decide('Edit', { file_path: 'web/app.js', old_string: 'a', new_string: 'b' }));
+    // 양성 대조 — 같은 qa 쓰기를 다른 에이전트 이름으로 주면 qa 규칙이 안 걸린다(이름으로만 문다).
+    assert.equal(decide('Edit', { file_path: 'web/app.js', old_string: 'a', new_string: 'b' },
+      { agentType: 'frontend-engineer' }).deny, false, '★qa 규칙이 다른 에이전트까지 문다');
+    assert.equal(K020_ROWS.length, 7, 'K-020 표본 수가 바뀌면 사유와 함께 고쳐라');
+  } finally {
+    if (saved === undefined) delete process.env.CLAUDE_PROJECT_DIR; else process.env.CLAUDE_PROJECT_DIR = saved;
   }
+});
+
+/* ★**K-024 — 0364 한시 예외 ④ 열림 양성 한 칸**(0364 §9-4). `sql/migrate.sql` 은 도구로 열리고 ④ 밖 `api/report.php` 는 그대로 막힌다.
+ *   ★**생애주기를 안다**(hollow-assert 넷째 형태 — 처음 판은 「열림」을 박아 그 자가 물었다 · 닫히면 빨개질 단언이었다):
+ *   「열림 ⇔ 예외 목록이 그 경로를 든다」로 든다 → 지금(④ 열림)은 양성 · ④ 가 닫히면 같은 줄이 「막힘」을 든다.
+ *   지금 상태는 진단 줄에 찍는다(초록이 어느 상태의 초록인지 보이게). */
+test('G27 K-024 — 0364 ④ 는 sql/migrate.sql 을 열고(열린 동안) api/report.php 는 그대로 막힌다', (t) => {
+  const open = roundAllowed('sql/migrate.sql');
+  t.diagnostic(`0364 ④ ${open ? '열림 — sql/migrate.sql Edit 통과를 든다' : '닫힘 — sql/migrate.sql Edit 막힘을 든다'}`);
+  assert.equal(decide('Edit', { file_path: 'sql/migrate.sql', old_string: 'a', new_string: 'b' }).deny, !open,
+    '★예외가 드는데 막히거나, 안 드는데 열렸다');
+  assert.ok(decide('Edit', { file_path: 'sql/apply-migrations.sh', old_string: 'a', new_string: 'b' }).deny,
+    '★④ 밖 sql/apply-migrations.sh 가 열렸다');
+  const r = decide('Edit', { file_path: 'api/report.php', old_string: 'a', new_string: 'b' });
+  assert.equal(r.rule, 'path', '★④ 밖 api/report.php 가 path 규칙으로 안 막힌다');
+  assert.ok(r.deny, '★④ 밖 api/report.php 가 열렸다');
 });
