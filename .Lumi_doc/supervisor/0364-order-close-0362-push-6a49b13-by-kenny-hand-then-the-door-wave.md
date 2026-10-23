@@ -1003,3 +1003,117 @@ done: red → green · 바꾼 파일 시험 단독 exit 0 · 뮤테이션(서는
 - 지표: 트리거 D 1 · 수락 1(첫 판 · 반려 0) · Kenny 새 물음 0 · 새 행 1(반입) · 위임 1(DR3) · 등재 2((143) · (144)) · 디자이너 주장 반려 1(하단 고정 = 코드 몫) · 예상 틀림 반 1(E4 판 받침) · 감독 브리프 빈칸 1(E2 · 「다음」 px 를 한 자리에서만 물음 · 수락 막지 않음).
 - 디자인: 없음(수락 · 새 브리프 0).
 - 못 본 것: 코드 실렌더(손잡이 아직 없음 · DR3 ⑤) · 코드 7e ① 의 「다음」 현재 값(「6자까지」 줄 포함) · 다크 · vi(VN 문 꺼짐 = 손잡이 0) · 자판이 열린 상태 · 판 측정 스크립트는 **판 안에 든 디자이너 자**(메인 headless 1 회 · G 창 밖 · N=1 — 판 값은 인용만 · 게이트 값은 DR3 실렌더 N=3) · 손잡이와 「달력으로 고르기」 두 장밋빛 글자가 한 묶음으로 읽히는지는 PNG 눈으로만(캡션 · 줄 맞춤으로 갈린다고 봤다).
+
+## 18. 덧판정 — 트리거 A · 멈춤 둘(RC27-Q 반입 3 id · DR2 코드 합류 api 길 없음) + qa-DB3 VERIFIED 처분 (2026-10-23)
+
+> 받은 것: 메인 패킷(반입 멈춤 · DR2 부분 완료 · working tree 4 파일 diff --stat 173+/19-) · qa-DB3 요약(`_workspace/0364/qa/DB3/verdict-89e77cb.txt` · VERIFIED · push 안 막음 · LOW 넷). 직접 읽음: 이 판정 §15 · §16 · §17 전문 · `api/room.php:300-359`(join · rate_limit 자리) · `:33-44` action 갈래 · `web/join.js:700-779`(코드 합류 = v1 폼 한 장에 코드 + 생일 + 이름) · `web/screens/v2-room-view.js:112-163`(19a 에 **코드 상자가 있다**) · `tools/_comp-incoming.mjs:160-164`(13b-ref 를 안 센 까닭) · `tools/comp-coverage-matrix.mjs:51 · :2043-2175`(INCOMING_STATUSES 넷 · 비화면 뜻) · `git ls-files _workspace/0364/DR` = 0(추적 밖). 안 읽음: DR2 diff 본문 · DR2 시험 · 뮤테이션 원자료 · qa-DB3 판정서 전문 · decdbb1 diff 본문 · 라이브 RC27-Q 판 다시 읽기(§17 에서 전문 읽음 · 7e-ref 를 그때 판 id 로 세지 않은 것은 내 눈).
+
+### 18-1. 예상(증거 전) ↔ 실제
+
+| # | 예상 | 실제 | 판 |
+|---|---|---|---|
+| J1 | 7e-ref 는 대조 판이라 E버킷에 세면 안 된다 · 디자이너 재작성 = etag 새로 → 수락 다시 = 값 0 | 같음 — `INCOMING_STATUSES` 에 「비화면」(E버킷 밖)이 이미 있다 · 판 바꿈 0 으로 닫힌다 | 맞음 |
+| J2 | §17-6 쓰기 범위 「_comp-import/ · _workspace/ 만」 은 RC26-P 길(decdbb1)을 대지 않고 적은 것 | 같음 — 일곱 중 다섯이 범위 밖 · **감독 결함 1**(§15 F4 와 같은 꼴 — 존재를 안 대고 인용) | 맞음 · 내 결함 |
+| J3 | 코드 합류 = 클라만으로 안 된다(19b 결정에 kind · day 가 드는데 코드 → 방 읽기가 없다) · §16-4 5 가 api 길을 안 적었다 | 같음 · 게다가 **19a 가 코드를 보여 준다**(v2-room-view.js:157-163) — 코드 길은 판이 만든 실제 길이다 · 음력 생일인 손님이 v1 양력 폼에 치면 틀린 생일 = 「덜 정밀」 이 아니라 **틀린 결과** | 맞음 · **감독 결함 2**(§16-4 5 · 서버 읽기 길을 안 대고 「코드 → 방 해석」 이라 적음) |
+| J4 | curious 후보 실음 = 잠복 결함 수리 · 바뀐 비율이 크다 | 1901/1918(99.1 %) — 옛 curious 는 윤달 몰라요에서 걸음 ① 상대 카드와 거의 늘 달랐다 | 맞음(수는 몰랐다) |
+
+### 18-2. 판정 ① — RC27-Q 반입 = **3/3 · 7e-ref = 비화면**
+
+- 수락 칸 고침: **아트보드 id 절대수 3/3 = 19i · 19i-2 · 7e-ref.** 7e-ref = `INCOMING_STATUS` **「비화면」** · impl = `web/screens/v2-couple-steps.js` · note 「7e ① 대조 판(기준 2 측정용 복사) — 구현 대상 아님 · 주인 = v2 정본 7e」. 19i · 19i-2 = 「미구현」(DR3 가 「착지」 로 바꾼다). E버킷 전후 = **+2**(+3 이면 멈춤).
+- ⛔디자이너 재작성 0 — 수락한 바이트(etag `1792740326218480`)를 바꾸면 §17 수락이 그 바이트에 대한 것이 아니게 된다.
+- 쓰기 범위 = **decdbb1 과 같은 일곱**: `_comp-import/incoming/RC27-Q-room-entry.dc.html` · `_comp-import/incoming/_listing.json` · `tools/_comp-incoming.mjs`(INCOMING_KNOWN · 주석에 「판 id 셋 · 7e-ref 는 `<div id>` 정식 판 꼴이라 센다(13b-ref 와 다름) · 비화면」) · `tools/comp-coverage-matrix.mjs`(INCOMING_STATUS 셋) · `tools/comp-coverage-matrix.test.mjs` · `tools/measure/0253-comp-binding.test.mjs`(decdbb1 이 건드린 줄과 같은 꼴만) · `.Lumi_doc/design-requests.md`(RC27-Q 행 = 수락 · 반입) + `_workspace/0364/RC27-Q-import/`. 그 밖 = 멈춤.
+- 라이브 sha 못 냄 = 받음(영수증 = etag + 21,348 B · 로컬 sha `ae568…0b3d` 를 `_listing.json` 꼴대로 적는다).
+- 커밋 「[doc] 0364 RC27-Q 반입 3/3(19i · 19i-2 · 7e-ref=비화면) · etag 1792740326218480 · 정본 바이트 무변경」.
+
+### 18-3. 판정 ② — DR2 코드 합류 = **(a) api 읽기 길 DB4**(④ 열린 동안 · §15-6 「DR 이 room.php 를 다시 요구하면 ④ 는 그때까지」)
+
+- **(b) 판정 변경을 버린 까닭**: 19a 가 코드를 보이므로 코드 길은 판이 연 길이다 · 그 길의 음력 손님 = 틀린 생일 · MED-2(재합류 쓰기 0)라 뒤에서 고칠 길 0 ⇒ 「알려진 차이」 로 두면 틀린 결과를 문이 켜지는 날 낸다.
+- **DB4 모양 — `action=resolve`(읽기 · 쓰기 0)**: 입력 `code` 하나 → 응답 **`{roomId}` 하나**(kind · day · members 0 — 클라는 그 뒤 기존 `get(roomId)` 로 **링크 길과 같은 갈래**를 탄다) · 오류 = `room_not_found` 404 · `room_expired` 410(기존 문자열 · 만료는 SQL 시계 · join 과 같은 질의 꼴) · 레이트리밋 = **새 통 `room_resolve` 30/3600**(join 통 공유 0 — 파티 손님 12 명이 한 IP 일 때 v1 join 예산이 줄면 v1 바이트가 바뀐다) · 노출 증가 판단 = 코드를 가진 사람은 원래 join 할 수 있었다 · 늘어난 것 = 흔적 없는 탐침 30/h/IP(6 자리 · TTL 6 h → 무시할 수) · 멤버 행 0 이라 pair 자리를 빼앗지 않는다(join 탐침보다 약하다).
+- **클라(DR2b) 규칙**: 코드 합류(roomId 없음 · 코드 있음) 제출 때 resolve → `get(roomId)` → `kind==='pair' ∧ day 있음` 이면 **19b 로 바꿔 그린다**(v1 폼에 친 생일 · 이름 = 19b 초깃값 · 저장 0 · 음력 · 시는 19b 가 묻는다) · ★**그 밖 전부(파티 · v1 pair · resolve 실패 · 옛 서버 action 모름 · 네트워크) = HEAD 길 그대로 `join({code})`** — 오류 화면 · 문구 · 요청 몸 HEAD 바이트(이름 붙은 규칙 · 시험이 든다 · 옛 서버 = 백엔드 배포 전 웹이 먼저 나가도 깨지지 않는 길).
+- 배포 순서 무관 ⇒ Kenny 새 물음 0(K-023 창의 배포에 실린다).
+
+### 18-4. 판정 ③ — DR2 나머지
+
+- **커밋한다(지금 · 메인).** 제목 「[web] 0364 DR2 방 안 상대의 오늘 · 같은 날 라벨 · 포인터 6 h · curious 후보 실음」(「코드 합류 = 19b」 빼기 · 그건 DR2b).
+- 목록 밖 `web/screens/v2-couple-steps.js` = **추인**(noLink 하드코딩이 방 귀착을 막는다 · DR3 와 같은 파일 → DR2 커밋이 DR3 시작 조건 그대로).
+- **방 밖 curious 문장 변경 = 추인**(잠복 결함 수리 · 이 판정 §10-2 층별 처분이 두 후보를 판정에 싣는 규칙인데 curious 만 빠졌다 · engine 0 · 시드 · 캐시 키 0). ⚠️C-1 A1 꼴: 윤달 몰라요로 저장된 상대의 그 사람 보기 문장이 바뀐다 — 「기존 결과 불변」 이라 쓰지 않는다 · 바뀐 비율 = 1901/1918(표본 · 원자료 DR2). qa-DR 이 HEAD↔새 같은 자로 다시 잰다.
+- **상대 보기 날짜 = 기기 오늘 = 맞다.** 손잡이 글자가 「상대의 **오늘** 보기」 — 방의 날이 지난 방에서도 「오늘」 은 오늘이다(§16-4 2ⓒ 라벨 규칙과 같은 뜻 · 거짓 0).
+- **방으로 돌아오면 관계 고르기부터 = 받음 · OPEN-1 (145)**(상태를 실으려면 새 저장 칸 · 새 키 0 원칙 · 비용 탭 한 번 · 걷기에서 짚으면 트리거 A).
+- **DR PNG 넷 덮임 = 받음 · OPEN-1 (146)**: `_workspace/0364/DR/` 는 추적 밖 · 내 §16 이 인용한 `DR-19a-430` · `DR-19h-430` 은 `436f2d6` 판이고 지금 파일은 DR2 판 — 다시 낼 길 = worktree `436f2d6` 에서 `v2Room.test.js`. ⛔이후 새 시험 파일은 **자기 행 OUT**(`_workspace/0364/<행>/`) · qa-DR 은 최종 판으로 다시 캡처.
+
+### 18-5. 판정 ④ — qa-DB3 VERIFIED(push 안 막음) LOW 넷 → **DB4 에 묶음**(같은 네 파일 · ④ 열린 동안)
+
+| # | 처분 |
+|---|---|
+| L1 | 고친다 — E5 꼴 합성 판 묶음(「4 판 INVALID + 1 판 빠짐」) 하나를 규칙 함수 행동 시험으로(글자 정규식 잠금만 0) |
+| L2 | 고친다 — `runBundle` 이 판 폴더 옛 `results.json` 을 판 시작 전에 지운다 · 자식이 쓰기 전 죽으면 그 판 = INVALID(지난 결과 0) · 뮤턴트(지우기 뺀 사본 + 옛 파일 심기)로 문다 |
+| L3 | **주석만 고친다** — `:315` 「레이트리밋 앞」 은 join 에선 거짓 → 「꼴 검사는 락 안 kind 뒤 = rate_limit · 404/410 뒤(슬롯 소모 = 꼴 밖 값을 보내는 클라만 · 정상 클라 0)」. 자리 옮김 0(kind 를 락 밖에서 읽으면 TOCTOU) |
+| L4 | 받음 · 기록 — 89e77cb 묶음 원자료 = qa raw-bundle 유일. DB4 는 **커밋 HEAD 에서** 5 판 묶음을 낸다(작업 트리 0) |
+
+### 18-6. 행 · 순서 · 병렬(README §11-e · 셋 · Opus ≤ 2)
+
+| 행 | 무엇 | 에이전트 · 모델 | qa | 쓰는 파일 |
+|---|---|---|---|---|
+| (메인) | DR2 커밋 | 메인 | qa-DR | working tree 4 파일 그대로 |
+| **반입** | 18-2 | Sonnet | 나(도착 수만) | 18-2 일곱 + `_workspace/` |
+| **DB4** | 18-3 resolve + 18-5 L1~L3 | `backend-engineer` · **Sonnet** | **qa-DB4 Opus** | `api/room.php` · `tools/mock-api.mjs` · `tools/room-pair-cols-harness.mjs` · `tools/room-pair-cols.test.mjs` |
+| **qa-S** | §16-5 그대로 | `qa-verifier` · **Opus** | — | `_workspace/0364/qa/S/` |
+| **DR3** | §17-7 그대로(시험 = **새** `web/v2CoupleRoomEntry.test.js` 로 고정) | `frontend-engineer` · Sonnet | qa-DR | §17-7 |
+| **DR2b** | 18-3 클라 | `frontend-engineer` · **Sonnet** | qa-DR | `web/join.js` · `web/roomClient.js` · 새 `web/v2RoomCodeJoin.test.js` |
+| **qa-DB4** | DB4 | `qa-verifier` · **Opus** | — | `_workspace/0364/qa/DB4/` |
+| qa-DR | DR · DR2 · DR2b · DR3 | `qa-verifier` · **Opus** | — | `_workspace/0364/qa/DR/` |
+
+순서: **지금** DR2 커밋 → **[qa-S Opus ∥ DB4 Sonnet ∥ 반입 Sonnet]**(qa-DB3 끝 = Opus 한 자리 빔 → qa-S 지금) → 반입 커밋 뒤 **DR3 Sonnet** · DB4 커밋 뒤 **qa-DB4 Opus** · **DR2b Sonnet**(셋 상한 안에서 빈 자리 순 · DR2b ↔ DR3 파일 0 겹침 · DR2b ↔ DB4 = 계약만 · DB4 커밋 뒤 시작) → **qa-DR(Opus · 넷 묶음)** → G2′ → E 0365. ④ 닫힘(0366)은 DB4 커밋 ∧ qa-DB4 VERIFIED/비차단 뒤.
+
+### 18-7. G2′ 조건 덧(§16-6 에 더함)
+
+DB4 · DR2b 커밋 ∧ qa-DB4 = VERIFIED 또는 push 안 막는 CONDITIONAL ∧ qa-DR 대상에 DR2b ∧ RC27-Q 반입 3/3 커밋.
+
+### 18-8. 위임 글 (머리 표준 줄을 앞에 붙인다)
+
+**반입 — Sonnet**
+```
+0364 §18-2 — RC27-Q 반입(§17-6 갈음). 조건: DR2 커밋 뒤 · G 창 밖.
+1) DesignSync 읽기 incoming/RC27-Q-room-entry.dc.html · etag 1792740326218480 · 21,348 B(다르면 멈춤).
+2) 수락 칸 = 판 id 절대수 3/3 = 19i · 19i-2 · 7e-ref(다른 수 · 다른 id = 멈춤). INCOMING_STATUS: 19i · 19i-2 = 미구현 · 7e-ref = 비화면(impl web/screens/v2-couple-steps.js · note 「7e ① 대조 판 — 구현 대상 아님 · 주인 = v2 정본 7e」).
+3) 쓰는 파일 = decdbb1 과 같은 일곱(§18-2 목록) + _workspace/0364/RC27-Q-import/. 그 밖 0.
+4) v1 · v2 정본 · RC26-P 반입본 sha 전후 같음 · comp-coverage-matrix 두 방향 출력 전후 · E버킷 +2(+3 = 멈춤) · qa-gate · contract · comp-coverage-matrix.test · 0253-comp-binding.test 단독 exit 0 · 원자료 파일.
+커밋 「[doc] 0364 RC27-Q 반입 3/3(19i · 19i-2 · 7e-ref=비화면) · etag 1792740326218480 · 정본 바이트 무변경」.
+```
+
+**DB4 — backend-engineer · Sonnet**
+```
+0364 §18 DB4 — code → roomId 읽기 길 + qa-DB3 LOW L1~L3. 시작 = HEAD(DR2 커밋 뒤) status 0 · web/ 0 · ④ 열림 안.
+① room.php action=resolve: 입력 code 하나(빈 = 기존 missing_fields 400) → rate_limit('room_resolve', 30, 3600)(새 통 · room_join 통 무변경) → join 과 같은 SELECT 꼴(SQL 시계 만료) → 없음 room_not_found 404 · 만료 room_expired 410(cleanup 은 join 과 같은 자리) · 있음 = 200 {roomId} — 응답 키 집합 정확히 [roomId](kind · day · members · code 0). 쓰기 질의 0. 새 오류 문자열 0. 기존 action 넷 바이트 무변경 · action 모름 응답 무변경.
+② 목(tools/mock-api.mjs) 같은 규칙 · 키 집합 같음 정적 시험.
+③ 하네스 검사 더함: resolve 키 집합 · 404 · 410 · 쓰기 0(members COUNT · rooms 행 불변) · 31번째 = 레이트리밋 응답(기존 꼴) · 그 뒤 join 은 통 분리라 그대로 됨.
+④ L1: 규칙 함수에 E5 합성 묶음(4 판 INVALID + 1 판 빠짐) 행동 시험. L2: runBundle 이 판 시작 전에 판 폴더 results.json 지움 · 자식이 안 쓰면 그 판 INVALID · 뮤턴트(지우기 뺀 사본 + 옛 파일 심기) 빨강. L3: room.php:315 주석만(§18-5 L3 글) · 자리 옮김 0.
+울릴 것 먼저: HEAD 에서 ①·③·L1·L2 빨강 원자료 _workspace/0364/DB4/red.txt(집계 = 이름 수).
+⛔web/ · sql/ · engine/ 0 · 배포 · 서버 접속 · migrate 0.
+done: red → green · php -l · 커밋 HEAD 에서 하네스 5 판 묶음 판정 한 줄(§16-3) + 판별 원자료 · 고침 되돌림 뮤턴트(집계 = 이름 수) · git diff --stat · 커밋 「[api] 0364 DB4 resolve(code → roomId 읽기) · 하네스 L1 L2 · 주석 L3」.
+```
+
+**DR2b — frontend-engineer · Sonnet**
+```
+0364 §18-3 DR2b — 코드 합류 = 19b. 시작 = DB4 커밋 뒤 status 0 · DR3 와 파일 0 겹침.
+쓰는 파일: web/join.js · web/roomClient.js(resolveCode 하나) · 새 web/v2RoomCodeJoin.test.js(OUT = _workspace/0364/DR2b/).
+① 코드 합류 제출(roomId 없음 ∧ code 있음 · 기존 검증 셋 통과 뒤): resolveCode(code) → 성공 {roomId} 면 getRoom(roomId) → kind==='pair' ∧ day 있음이면 그 roomId 로 19b(링크 길과 같은 함수) · v1 폼에 친 생일 · 이름 = 19b 초깃값(저장 0 · 쓰기 0).
+② 그 밖 전부(resolve 오류 · action 모름 · 네트워크 · get 실패 · 파티 · v1 pair) = HEAD 길 그대로 joinRoom({code, birth, nickname}) — 몸 · 오류 화면 · 문구 HEAD 바이트. 이름 붙은 규칙 · 시험 각 갈래 하나.
+③ 링크 길 · 딥링크 · 돌려 쓰기(pass) · 재입장 dedup 무변경.
+울릴 것 먼저(HEAD 빨강 · _workspace/0364/DR2b/red.txt · 집계 = 이름 수): 코드 길 게스트와 링크 길 게스트의 합류 몸 키 집합 · 값 같음(hour · cal 포함) · 옛 서버(resolve = action 모름) → 몸 = HEAD 바이트 · 파티 코드 → 몸 = HEAD 바이트 · lumi:* 쓰기 0.
+⛔새 글자 0 · 새 lumi 키 0 · engine/ api/ 0 · 플래그 켜기 0 · 시드 · 캐시 키 무변경.
+done: red → green · 바꾼 파일 시험 단독 exit 0 · 뮤테이션(19b 갈래 지움 · 폴백 지움 = 둘 다 빨강 · 집계 = 이름 수) · git diff --stat · 커밋 「[web] 0364 DR2b 코드 합류 = 19b(resolve · 옛 서버 = HEAD 길)」.
+```
+
+**DR3** = §17-7 그대로 · 단 시험 = 새 `web/v2CoupleRoomEntry.test.js` 고정(OUT = `_workspace/0364/DR3/`) · 반입 단계 「2/2」 는 「3/3」 으로 읽는다 · DR3 는 19i · 19i-2 를 INCOMING_STATUS 「착지」 로(impl v2-couple-steps.js · 시험 = 그 파일).
+
+**qa-DB4 — qa-verifier · Opus**: §3-c 공통 + ① resolve 키 집합 [roomId] · 쓰기 0(실 DB COUNT) · 404 · 410 · 통 분리(resolve 31 번째 막힘 뒤 join 됨 · 반대도) · 기존 action 넷 응답 바이트 = 부모 ② 목 = room.php 같음 ③ L1 · L2 뮤턴트 ④ 하네스 5 판 묶음 qa 따로 한 번(판정 한 줄) ⑤ diff 네 파일 ⑥ 탐침 노출 판단(18-3) 반증 시도 — resolve 로 얻을 수 있는데 join 으로 못 얻던 것이 있으면 이름.
+
+**qa-DR 덧(DR2 · DR2b 몫)**: 코드 길 = 19b(초깃값 · 저장 0) · 옛 서버 · 파티 코드 = HEAD 몸 · curious 후보 바뀐 비율 HEAD↔새 같은 자로 재측(1901/1918 인용 검증) · 방 안 상대 보기 저장 쓰기 0 · 뒤로 = 방 주소 · 그 사람 보기 날짜 = 기기 오늘.
+
+### 18-9. Kenny · 디자인 · 지표 · 못 본 것
+
+- Kenny: **새 물음 0 · 블로킹 0.** resolve 는 배포 순서와 무관(옛 서버 = HEAD 길) → K-023 창 배포에 실린다 · 「손님 생일이 코드로 들어와도 같은 폼」 은 §16-4 5 가 이미 정한 것의 길.
+- 디자인: 없음(19b 판 그대로 · 7e-ref 판 무변경).
+- 지표: 트리거 A 1 · Kenny 새 물음 0 · 새 행 3(DB4 · DR2b · qa-DB4) · 추인 3(목록 밖 파일 · curious 문장 · 날짜 뜻) · 받음 2((145) · (146)) · 수락 칸 고침 1(2/2 → 3/3) · qa LOW 처분 4(고침 2 · 주석 1 · 기록 1) · **감독 결함 2**(§17-6 쓰기 범위 · §16-4 5 서버 길) · 디자이너 재작성 0.
+- 못 본 것: DR2 diff · 시험 본문(qa-DR 몫) · 라이브 판에서 7e-ref 를 내가 §17 에 안 센 까닭(읽었는데 판 id 꼴을 안 봤다 — 눈) · resolve 탐침이 실제로 얼마나 쳐질지(수 없음 · 30/h/IP 판단만) · 손님이 v1 폼에서 음력을 양력 칸에 친 값이 19b 초깃값으로 넘어갈 때 손님이 고칠지(걷기 눈) · qa-DB3 판정서 전문(메인 요약).
