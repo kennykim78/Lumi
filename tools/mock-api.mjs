@@ -213,6 +213,23 @@ function roomJoin(inp, res) {
   return send(res, 200, { roomId: room.id, memberId });
 }
 
+/* 0364 §18 DB4 — resolve: code → { roomId } 읽기 전용(api/room.php room_resolve 와 같은 규칙 · 키 집합 [roomId]).
+ *   오류 = 기존 문자열만(missing_fields 400 · room_not_found 404 · room_expired 410). 멤버 · 방 불변.
+ *   ⚠️목은 레이트리밋을 흉내 내지 않는다(다른 액션도 같다) — 통 분리는 하네스(실 DB)가 본다. */
+function roomResolve(inp, res) {
+  const { code } = inp;
+  if (code === undefined || code === null || code === '') return send(res, 400, { error: 'missing_fields' });
+  const id = codeIndex.get(String(code));
+  const room = id ? rooms.get(id) : null;
+  if (!room) return send(res, 404, { error: 'room_not_found' });
+  if (room.expiresAt < Date.now()) {
+    rooms.delete(room.id);
+    codeIndex.delete(room.code);
+    return send(res, 410, { error: 'room_expired' });
+  }
+  return send(res, 200, { roomId: room.id });
+}
+
 function roomGet(inp, res) {
   const roomId = inp.roomId;
   if (!roomId) return send(res, 400, { error: 'missing_roomId' });
@@ -351,6 +368,7 @@ export async function handleMockApi(req, res, url) {
       if (action === 'join') return void roomJoin(inp, res), true;
       if (action === 'get') return void roomGet(inp, res), true;
       if (action === 'update') return void roomUpdate(inp, res), true;
+      if (action === 'resolve') return void roomResolve(inp, res), true;
       send(res, 400, { error: 'unknown_action', message: 'action 은 create|join|get|update' });
       return true;
     }

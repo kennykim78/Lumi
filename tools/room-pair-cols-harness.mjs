@@ -110,6 +110,8 @@ const HEAD_PORT = 8794;
 const LIM_PORT = 8795;
 const PAR_PORT = 8796;
 const LIM2_PORT = 8797; // D3 — rooms.day 읽기 권한 없는 사용자(get 첫째 catch)
+const RL_PORT = 8798;   // 0364 §18 DB4 — resolve 레이트 통 분리: room_join 한도 5 · trusted_proxies=127.0.0.1(XFF 로 버킷 IP 를 따로 잡는다)
+const RL_XFF = '10.9.9.9';
 const DBNAME = 'lumi_h0364';
 
 const LIMITS = [
@@ -214,7 +216,18 @@ async function stopAll() {
   await sleep(1000);
 }
 
-const PORT_LABEL = { [NEW_PORT]: 'NEW', [HEAD_PORT]: 'BASE', [LIM_PORT]: 'LIM', [PAR_PORT]: 'PARENT', [LIM2_PORT]: 'LIM2' };
+const PORT_LABEL = { [NEW_PORT]: 'NEW', [HEAD_PORT]: 'BASE', [LIM_PORT]: 'LIM', [PAR_PORT]: 'PARENT', [LIM2_PORT]: 'LIM2', [RL_PORT]: 'RL' };
+/** RL 서버 전용 — X-Forwarded-For 로 레이트 버킷 IP 를 고정한다(RL 설정만 trusted_proxies=127.0.0.1 → 다른 검사의 127.0.0.1 버킷과 섞이지 않는다). */
+async function rlApi(action, body) {
+  const url = 'http://127.0.0.1:' + RL_PORT + '/api/room.php?action=' + action;
+  const payload = JSON.stringify(body);
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': RL_XFF }, body: payload });
+  const text = await res.text();
+  let json = null;
+  try { json = JSON.parse(text); } catch { json = null; }
+  raw('[RL] ' + action + ' ' + payload + ' → ' + res.status + ' ' + text);
+  return { status: res.status, body: json, text };
+}
 /** body = 객체(JSON.stringify) 또는 **원문 문자열**(1e400 처럼 JS 객체로는 못 만드는 JSON 수 — INF 는 stringify 가 null 로 바꾼다). */
 async function api(port, action, body) {
   const url = 'http://127.0.0.1:' + port + '/api/room.php?action=' + action;
@@ -308,6 +321,12 @@ async function main() {
     + "  'ratelimit' => ['room_create' => ['limit' => 100000, 'window' => 3600], 'room_join' => ['limit' => 100000, 'window' => 3600]]];\n");
   const prependLim2 = join(TMP, 'prepend-lim2.php');
   writeFileSync(prependLim2, "<?php\nfunction lumi_config_path(): string { return '" + fwd(cfgLim2) + "'; }\n");
+  const cfgRl = join(TMP, 'cfg-rl.php');
+  writeFileSync(cfgRl, "<?php\nreturn ['host' => '127.0.0.1', 'port' => " + DB_PORT + ", 'dbname' => '" + DBNAME
+    + "', 'user' => 'root', 'pass' => '', 'charset' => 'utf8mb4', 'app_env' => 'dev', 'trusted_proxies' => ['127.0.0.1'],\n"
+    + "  'ratelimit' => ['room_create' => ['limit' => 100000, 'window' => 3600], 'room_join' => ['limit' => 5, 'window' => 3600]]];\n");
+  const prependRl = join(TMP, 'prepend-rl.php');
+  writeFileSync(prependRl, "<?php\nfunction lumi_config_path(): string { return '" + fwd(cfgRl) + "'; }\n");
   const phpArgs = (port, docroot, pre = prepend) => ['-d', 'auto_prepend_file=' + fwd(pre), '-d', 'display_errors=0',
     '-d', 'log_errors=1', '-d', 'error_log=', '-S', '127.0.0.1:' + port, '-t', docroot];
   startChild(PHP, phpArgs(NEW_PORT, NEW_ROOT), { cwd: NEW_ROOT }, 'php NEW:' + NEW_PORT);
@@ -315,12 +334,14 @@ async function main() {
   startChild(PHP, phpArgs(PAR_PORT, PAR_TREE), { cwd: PAR_TREE }, 'php PARENT:' + PAR_PORT);
   startChild(PHP, phpArgs(LIM_PORT, NEW_ROOT, prependLim), { cwd: NEW_ROOT }, 'php LIM:' + LIM_PORT);
   startChild(PHP, phpArgs(LIM2_PORT, NEW_ROOT, prependLim2), { cwd: NEW_ROOT }, 'php LIM2:' + LIM2_PORT);
+  startChild(PHP, phpArgs(RL_PORT, NEW_ROOT, prependRl), { cwd: NEW_ROOT }, 'php RL:' + RL_PORT);
   const up = async (port) => { try { await fetch('http://127.0.0.1:' + port + '/api/room.php?action=x'); return true; } catch { return false; } };
   await waitFor(() => up(NEW_PORT), 'php NEW');
   await waitFor(() => up(HEAD_PORT), 'php BASE');
   await waitFor(() => up(PAR_PORT), 'php PARENT');
   await waitFor(() => up(LIM_PORT), 'php LIM');
   await waitFor(() => up(LIM2_PORT), 'php LIM2');
+  await waitFor(() => up(RL_PORT), 'php RL');
 
   const today = localDay();
   const CAL = 'lunar:1990-09-15:unknown';
@@ -579,6 +600,89 @@ async function main() {
   const hb = await api(HEAD_PORT, 'create', { kind: 'pair', birth: '1990-11-03', nickname: 'old' });
   const hbg = await api(HEAD_PORT, 'get', { roomId: hb.body.roomId });
   check('B14 BASE 코드 × 칸 있는 DB → create · get 200', hb.status === 200 && hbg.status === 200, hb.status + '/' + hbg.status);
+
+  /* ── R. resolve(0364 §18 DB4) — code → { roomId } 읽기 길. 전부 RL 서버(XFF 10.9.9.9 버킷)로 부른다 ── */
+  raw('\n### R. resolve');
+  const digits = (c) => String(c).replace(/\D/g, '');
+  let resolveHits = 0; // rate_limit 까지 간 resolve 호출 수(입력 400 은 안 센다 — 레이트리밋 앞에서 거절)
+  const rsv = async (code) => { resolveHits += 1; return rlApi('resolve', { code }); };
+  const rp = await api(NEW_PORT, 'create', { kind: 'pair', birth: '1990-11-03', nickname: '호스트', day: today });
+  const rt = await api(NEW_PORT, 'create', { kind: 'party', birth: '1990-11-03', nickname: '파티호스트' });
+  const rx = await api(NEW_PORT, 'create', { kind: 'pair', birth: '1990-11-03', nickname: '만료호스트', day: today });
+  const rpCode = (await api(NEW_PORT, 'get', { roomId: rp.body.roomId })).body.code;
+  const rtCode = (await api(NEW_PORT, 'get', { roomId: rt.body.roomId })).body.code;
+  const rxCode = (await api(NEW_PORT, 'get', { roomId: rx.body.roomId })).body.code;
+  // R1 — 살아 있는 방: 200 · 키 집합 정확히 [roomId] · 값 = 그 방(두 사람 방 · 파티 둘 다)
+  const r1 = await rsv(rpCode);
+  check('R1 resolve(두 사람 방 code) → 200 · 응답 키 집합 정확히 [roomId] · 그 방의 id', r1.status === 200 && keys(r1.body) === 'roomId' && r1.body.roomId === rp.body.roomId, r1.status + ' ' + r1.text);
+  const r1p = await rsv(rtCode);
+  check('R1p resolve(파티 방 code) → 200 · 키 [roomId] 하나(kind · day · members · code 0)', r1p.status === 200 && keys(r1p.body) === 'roomId' && r1p.body.roomId === rt.body.roomId, r1p.status + ' ' + r1p.text);
+  // R2 — 없는 코드 404
+  const r2 = await rsv('ZZZZZZ');
+  check('R2 없는 code → 404 room_not_found', r2.status === 404 && r2.body && r2.body.error === 'room_not_found', r2.status + ' ' + r2.text);
+  // R3 — 빈 code 400 missing_fields(레이트 전에 거절 — 아래 R6 의 표 카운트가 이 호출을 안 센 것으로 증명)
+  const r3a = await rlApi('resolve', {});
+  const r3b = await rlApi('resolve', { code: '' });
+  check('R3 code 없음 · 빈 문자열 → 400 missing_fields', r3a.status === 400 && r3b.status === 400 && r3a.body.error === 'missing_fields' && r3b.body.error === 'missing_fields', r3a.status + '/' + r3b.status);
+  // R4 — 만료 410 → 다음엔 cleanup 이 지워서 404
+  mysql("UPDATE rooms SET expires_at = NOW() - INTERVAL 1 MINUTE WHERE id = '" + hexId(rx.body.roomId) + "';");
+  const r4 = await rsv(rxCode);
+  const r4b = await rsv(rxCode);
+  check('R4 만료 방 code → 410 room_expired(join 과 같은 문자열) · 다음 호출 404(cleanup 이 그 방을 지웠다)',
+    r4.status === 410 && r4.body.error === 'room_expired' && r4b.status === 404, r4.status + '/' + r4b.status);
+  // R5 — 쓰기 0: 방 행 불변 · members/rooms 총수 불변 · 방/멤버 쓰기 질의 0(general_log) · 양성 대조 = join 은 INSERT 를 만든다
+  const rwSql = "SELECT COUNT(*) FROM mysql.general_log WHERE CONVERT(argument USING utf8mb4) REGEXP '^(INSERT INTO (rooms|members)|UPDATE (rooms|members)|DELETE FROM (rooms|members))';";
+  const sigBefore = mq("SELECT CONCAT_WS('|',id,code,host_id,kind,country,locale,close_friends,created_at,expires_at,IFNULL(opened_at,'N'),IFNULL(day,'N')) FROM rooms WHERE id = '" + hexId(rp.body.roomId) + "';").out;
+  const totBefore = mq('SELECT CONCAT((SELECT COUNT(*) FROM rooms),"/",(SELECT COUNT(*) FROM members));').out;
+  const rwBefore = mq(rwSql, null).out;
+  const r5st = [];
+  for (let i = 0; i < 3; i += 1) r5st.push((await rsv(rpCode)).status);
+  const sigAfter = mq("SELECT CONCAT_WS('|',id,code,host_id,kind,country,locale,close_friends,created_at,expires_at,IFNULL(opened_at,'N'),IFNULL(day,'N')) FROM rooms WHERE id = '" + hexId(rp.body.roomId) + "';").out;
+  const totAfter = mq('SELECT CONCAT((SELECT COUNT(*) FROM rooms),"/",(SELECT COUNT(*) FROM members));').out;
+  const rwAfter = mq(rwSql, null).out;
+  check('R5 resolve ×3 → 방 행 불변 · rooms/members 총수 불변 · 방·멤버 쓰기 질의 0 (general_log)',
+    r5st.every((s) => s === 200) /* ★resolve 가 안 돌았으면(400 등) 「쓰기 0」 은 공허하다 */ && sigBefore === sigAfter && totBefore === totAfter && rwBefore === rwAfter, 'resolve ' + r5st.join(',') + ' sig same=' + (sigBefore === sigAfter) + ' tot ' + totBefore + '→' + totAfter + ' rwQueries ' + rwBefore + '→' + rwAfter);
+  const gj = await api(NEW_PORT, 'join', { roomId: rp.body.roomId, birth: '1992-02-02', nickname: '손님' });
+  const rwJoin = mq(rwSql, null).out;
+  const seats = memberCount(rp.body.roomId);
+  check('R5c 양성 대조 · 자리 — 같은 방에 join 은 쓰기 질의를 만든다(카운터가 산다) · resolve 뒤에도 두 사람 방 둘째 자리가 비어 있었다(COUNT 2)',
+    gj.status === 200 && Number(rwJoin) > Number(rwAfter) && seats === '2', 'join ' + gj.status + ' rwQueries ' + rwAfter + '→' + rwJoin + ' members=' + seats);
+  // R6 — 31 번째 = 레이트리밋 응답(기존 꼴 429 rate_limited). 앞 호출 수를 30 까지 채운다.
+  const filler = [];
+  while (resolveHits < 30) filler.push((await rsv(rpCode)).status);
+  const r31 = await rsv(rpCode);
+  /* ★행이 없는 통은 빈 출력이 아니라 '0' 으로 읽는다(IFNULL(SUM)) — 통이 공유돼 행이 안 생긴 경우가 INVALID 로 숨지 않고 FAIL 이 되게. */
+  const resolveRow = mq("SELECT IFNULL(SUM(count),0) FROM lumi_rate_limits WHERE rl_key = 'ip:" + RL_XFF + ":room_resolve';").out;
+  check('R6 resolve 31 번째 → 429 rate_limited(기존 꼴) · 그 앞 30 번째까지 200 · 표 카운트 = 호출 수(R3 의 400 은 안 셈)',
+    r31.status === 429 && r31.body && r31.body.error === 'rate_limited' && filler.every((s) => s === 200) && resolveRow === String(resolveHits),
+    '31st=' + r31.status + ' ' + r31.text + ' filler200=' + filler.every((s) => s === 200) + ' table=' + resolveRow + ' calls=' + resolveHits);
+  // R7 — 통 분리: resolve 가 막힌 뒤에도 join(한도 5)은 자기 몫이 그대로(5 번 200 · 6 번째 429) · 두 표 카운트가 서로를 안 올렸다
+  const joinSt = [];
+  for (let i = 0; i < 5; i += 1) joinSt.push((await rlApi('join', { roomId: rt.body.roomId, birth: '199' + (i + 1) + '-01-01', nickname: 'g' + i })).status);
+  const j6 = await rlApi('join', { roomId: rt.body.roomId, birth: '1999-09-09', nickname: 'g9' });
+  const joinRow = mq("SELECT IFNULL(SUM(count),0) FROM lumi_rate_limits WHERE rl_key = 'ip:" + RL_XFF + ":room_join';").out;
+  const resolveRow2 = mq("SELECT IFNULL(SUM(count),0) FROM lumi_rate_limits WHERE rl_key = 'ip:" + RL_XFF + ":room_resolve';").out;
+  check('R7 통 분리 — resolve 31 번째 막힌 뒤 join 5 번 200(한도 5 가 resolve 에 안 줄었다) · join 6 번째 429(한도가 산다) · 표 room_join=6 · room_resolve=' + resolveHits + ' 불변',
+    joinSt.every((s) => s === 200) && j6.status === 429 && joinRow === '6' && resolveRow2 === String(resolveHits),
+    'join ' + joinSt.join(',') + ' 6th=' + j6.status + ' table join=' + joinRow + ' resolve=' + resolveRow2);
+  // R8 — 목 ↔ php: 성공 키 집합 · 404 · 400 응답 글자 같음
+  const mkR = await mockCall('create', { kind: 'pair', birth: '1990-11-03', nickname: '호스트', day: today });
+  const mkCode = (await mockCall('get', { roomId: mkR.body.roomId })).body.code;
+  const mr = await mockCall('resolve', { code: mkCode });
+  const mr404 = await mockCall('resolve', { code: 'ZZZZZZ' });
+  const mr400 = await mockCall('resolve', {});
+  check('R8 목 resolve = room.php resolve — 성공 키 집합 [roomId] · 404 · 400 응답 글자 같음',
+    mr.status === 200 && keys(mr.body) === keys(r1.body) && mr404.status === r2.status && JSON.stringify(mr404.body) === r2.text
+      && mr400.status === r3a.status && JSON.stringify(mr400.body) === r3a.text,
+    'mock ' + JSON.stringify(mr.body) + ' ' + JSON.stringify(mr404.body) + ' ' + JSON.stringify(mr400.body) + ' | php ' + r2.text + ' ' + r3a.text);
+  // R9 — 기존 응답 바이트 무변경: 같은 요청을 PARENT 와 NEW 에 보내 오류 응답 글자 비교(action 모름 포함). 성공 응답은 id 가 무작위라 못 비교 — 못 본 것에 적는다.
+  const same = [];
+  for (const [action, body] of [['zzz', {}], ['join', {}], ['join', { birth: 'x' }], ['join', { birth: '1990-01-01' }], ['get', {}], ['get', { roomId: 'nope' }], ['create', { birth: 'x' }], ['update', {}]]) {
+    const n = await api(NEW_PORT, action, body);
+    const p = await api(PAR_PORT, action, body);
+    if (n.status !== p.status || n.text !== p.text) same.push(action + JSON.stringify(body) + ' NEW ' + n.status + ' ' + n.text + ' | PARENT ' + p.status + ' ' + p.text);
+  }
+  check('R9 기존 action 오류 응답 · action 모름 응답 = PARENT(' + PARENT_REF + ') 와 상태·글자 같음 · 8 요청', same.length === 0, same.join(' || '));
 }
 
 /** 단일 판 — 원자료 보기용. exit 는 게이트가 아니다(0364 §16-3) — 게이트는 --bundle 의 판정 한 줄. */
@@ -608,6 +712,15 @@ async function runSingle() {
   process.exit(fails === 0 && invalids === 0 && !fatal ? 0 : 1);
 }
 
+/** 판 폴더의 옛 results.json 을 지운다(순수 파일 동작 · 시험 PC17 이 행동으로 든다). */
+export function prepPanDir(dir) {
+  rmSync(join(dir, 'results.json'), { force: true });
+}
+/** 판 폴더의 results.json 을 읽는다. 없음 · 깨짐 = null (자식이 안 썼다 → 호출부가 그 판을 결과 0 FATAL 로 센다 — 지난 결과를 빌리지 않는다). */
+export function loadPan(dir) {
+  try { return JSON.parse(readFileSync(join(dir, 'results.json'), 'utf8')); } catch { return null; }
+}
+
 /** 묶음 — 자식 프로세스로 N 판(같은 프로세스 밖) → judgeBundle 한 줄. 판 추가 0. */
 async function runBundle() {
   const base = process.env.LUMI_HARNESS_OUT ? normalize(process.env.LUMI_HARNESS_OUT) : join(ROOT, '_workspace', '0364', 'DB3', 'bundle');
@@ -621,12 +734,12 @@ async function runBundle() {
   for (let i = 1; i <= BUNDLE_N; i += 1) {
     const dir = join(base, 'pan' + i);
     mkdirSync(dir, { recursive: true });
+    prepPanDir(dir); // ★0364 §18-5 L2 — 판 시작 전에 옛 results.json 을 지운다(자식이 쓰기 전에 죽으면 지난 묶음 결과를 이번 판으로 세던 길)
     const h0 = head();
     const r = spawnSync(process.execPath, [SELF], { env: { ...process.env, LUMI_HARNESS_OUT: dir }, encoding: 'utf8', maxBuffer: 1 << 26 });
     writeFileSync(join(dir, 'stdout.txt'), (r.stdout || '') + (r.stderr || ''));
     const h1 = head();
-    let data = null;
-    try { data = JSON.parse(readFileSync(join(dir, 'results.json'), 'utf8')); } catch { data = null; }
+    const data = loadPan(dir);
     // DB 원복: 3307 이 닫혀 있고 임시 폴더(자식 PID)가 없어야 한다.
     const ping = spawnSync(MYSQLADMIN, ['-h', '127.0.0.1', '-P', String(DB_PORT), '-u', 'root', 'ping'], { encoding: 'utf8' });
     const tmpGone = !existsSync(join(process.env.LUMI_HARNESS_TMP || tmpdir(), 'lumi-0364-db-' + r.pid));

@@ -43,6 +43,9 @@ switch ($action) {
     case 'update':
         room_update();
         break;
+    case 'resolve': // 0364 §18 DB4 — code → roomId 읽기 길(쓰기 0). 파일 끝.
+        room_resolve();
+        break;
     default:
         json_out(['error' => 'unknown_action', 'message' => 'action 은 create|join|get|update'], 400);
 }
@@ -312,8 +315,10 @@ function room_join(): void
     if (!valid_birth($birth)) {
         json_out(['error' => 'invalid_birth'], 400);
     }
-    // 0364 DB — 새 검증은 valid_birth 와 같은 자리(레이트리밋 앞). 합류는 day 를 안 받는다(방의 날 = 호스트 create).
+    // 0364 DB — 합류는 day 를 안 받는다(방의 날 = 호스트 create).
     // ★시 · 음력의 읽기 · 꼴 검사는 **락 안 kind 를 본 뒤**(0364 §16 D1) — 파티 방은 꼴 밖 값도 버린다.
+    //   즉 꼴 검사는 락 안 kind 뒤 = rate_limit · 404/410 뒤다(슬롯 소모 = 꼴 밖 값을 보내는 클라만 · 정상 클라 0).
+    //   자리 옮김 0 — kind 를 락 밖에서 읽으면 TOCTOU(0364 §18-5 L3).
     if (($code === null || $code === '') && ($roomId === null || $roomId === '')) {
         json_out(['error' => 'missing_fields', 'message' => 'code 또는 roomId 필요'], 400);
     }
@@ -607,4 +612,32 @@ function room_update(): void
     }
 
     json_out(['roomId' => $roomId, 'closeFriends' => (bool) $flag, 'openedAt' => $openedAtMs]);
+}
+
+/**
+ * resolve(0364 §18 DB4): 합류 코드 → roomId. **읽기 전용** — 멤버 행 0 · 방 행 불변(pair 자리를 빼앗지 않는다).
+ * 응답 키 집합 = 정확히 [roomId] (kind · day · members · code 0 — 클라는 그 뒤 기존 get(roomId) 로 링크 길과 같은 갈래를 탄다).
+ * 오류는 기존 문자열만: missing_fields 400 · room_not_found 404 · room_expired 410(만료는 SQL 시계 · join 과 같은 질의 꼴).
+ * 레이트리밋 = 새 통 room_resolve 30/3600 (room_join 통과 공유 0).
+ * 쓰기 질의: 살아 있는 방 경로 0 (만료 경로의 cleanup_expired_rooms 는 join 과 같은 자리 · 레이트 카운터 제외).
+ */
+function room_resolve(): void
+{
+    $code = input('code');
+    if ($code === null || $code === '') {
+        json_out(['error' => 'missing_fields'], 400);
+    }
+
+    rate_limit('room_resolve', 30, 3600);
+
+    $room = q('SELECT id, (expires_at < NOW()) AS is_expired FROM rooms WHERE code = ?', [$code])->fetch();
+    if (!$room) {
+        json_out(['error' => 'room_not_found'], 404);
+    }
+    if ((int) $room['is_expired'] === 1) {
+        cleanup_expired_rooms();
+        json_out(['error' => 'room_expired'], 410);
+    }
+
+    json_out(['roomId' => $room['id']]);
 }

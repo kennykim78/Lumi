@@ -97,11 +97,23 @@ test('EC2 ★만료 판정은 SQL 안에서 한다(room.php 가 그 모양을 �
   const src = SRC.get('api/room.php');
   assert.ok(src, 'api/room.php 를 못 읽었다 — 이 잠금의 좌표가 깨졌다');
   const sqlGate = (src.match(/expires_at\s*<\s*NOW\(\)\s*\)\s*AS\s+is_expired/g) || []).length;
-  assert.equal(sqlGate, 2,
-    `join 이 방을 찾는 두 갈래(code·roomId) 중 ${sqlGate}개만 SQL 로 만료를 판정한다 — `
+  assert.equal(sqlGate, 3,
+    `방을 코드·id 로 찾는 세 갈래(join code · join roomId · resolve code) 중 ${sqlGate}개만 SQL 로 만료를 판정한다 — `
     + '한쪽만 고치면 **그 갈래로 들어온 사람에게는 옛 버그 그대로**다');
   assert.match(src, /\(int\)\s*\$room\['is_expired'\]\s*===\s*1/,
     '만료 컬럼을 읽어 판정하는 자리가 없다 — 컬럼만 뽑고 안 쓰면 게이트가 사라진 것이다');
+  /* ⓑ 합이 맞는 것과 제자리에 담긴 것은 다른 축(0364 §20-3) — resolve 몸 안에 각 1 회.
+     (개수만 맞고 resolve 가 빠진 채 다른 곳에 하나 더해지는 것을 막는다.) */
+  const at = src.indexOf('function room_resolve');
+  assert.ok(at >= 0, 'function room_resolve 를 못 찾았다 — 이 잠금의 좌표가 깨졌다');
+  const rest = src.slice(at + 'function room_resolve'.length);
+  const nextFn = rest.search(/\bfunction\s+\w+/);
+  const body = nextFn < 0 ? rest : rest.slice(0, nextFn);
+  if (Buffer.byteLength(body.trim()) === 0) throw new Error('room_resolve 몸 자르기가 0 바이트다 — 모르면 터진다');
+  const inBodyGate = (body.match(/expires_at\s*<\s*NOW\(\)\s*\)\s*AS\s+is_expired/g) || []).length;
+  const inBodyUse = (body.match(/\(int\)\s*\$room\['is_expired'\]\s*===\s*1/g) || []).length;
+  assert.equal(inBodyGate, 1, `room_resolve 몸 안 \`(expires_at < NOW()) AS is_expired\` 가 ${inBodyGate}회다(1 이어야)`);
+  assert.equal(inBodyUse, 1, `room_resolve 몸 안 \`(int)$room['is_expired'] === 1\` 판정이 ${inBodyUse}회다(1 이어야)`);
 });
 
 test('EC3 ★★양성 대조 — 탐지기가 **옛 형태를 실제로 잡는다**', () => {

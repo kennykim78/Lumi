@@ -18,8 +18,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, mkdtempSync, writeFileSync, rmSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { Readable } from 'node:stream';
 import * as mock from './mock-api.mjs';
@@ -433,4 +434,153 @@ test('PC15 ★D2·D3·D1·D6 하네스 — M3 는 앞 check 읽기를 재사용 
   assert.match(h, /check\('G2 get 첫째 catch/, 'D3 G2 검사가 없다');
   assert.match(h, /check\('B10e 파티 방 꼴 밖 hour/, 'D1 B10e 검사가 없다');
   assert.ok(!/HEAD schema\+migrate/.test(h), 'D6 라벨이 아직 HEAD 다');
+});
+
+/* ── 0364 §18 DB4 ─────────────────────────────────────────────────────────────── */
+/** room_resolve 본문(주석 걷음). */
+function resolveBody() {
+  const src = stripPhpComments(read('api/room.php'));
+  const i = src.indexOf('function room_resolve(');
+  assert.ok(i > 0, 'room_resolve 를 못 찾았다 — 이 잠금의 좌표가 깨졌다');
+  return src.slice(i);
+}
+
+test('PC16 ★resolve 정적 — 성공 키 [roomId] 하나 · 새 통 room_resolve 30/3600 · 쓰기 질의 0 · 검증 → 레이트 → 조회 순서 · action 모름 문구 무변경', () => {
+  const src = stripPhpComments(read('api/room.php'));
+  assert.match(src, /case 'resolve':\s*room_resolve\(\);/, 'switch 에 resolve 가 없다');
+  assert.ok(read('api/room.php').includes("'action 은 create|join|get|update'"), 'action 모름 응답 문구가 바뀌었다(무변경이어야 한다)');
+  const b = resolveBody();
+  // 성공 응답 키 집합 = json_out(['…' => …]) 중 error 가 없는 것의 키
+  // ⚠️문장 단위(`json_out(` … 첫 `;`)로 뽑는다 — `[^\]]*` 는 `$room['id']` 의 첫 `]` 에서 끊겨 뒤에 붙은 키를 못 본다(M2 뮤턴트 실측: kind 를 더해도 초록이었다).
+  const outs = [...b.matchAll(/json_out\(([^;]*);/g)].map((m) => m[1]);
+  const ok = outs.filter((s) => !/'error'/.test(s));
+  assert.equal(ok.length, 1, '성공 json_out 이 하나가 아니다: ' + ok.length);
+  assert.deepEqual([...ok[0].matchAll(/'(\w+)'\s*=>/g)].map((m) => m[1]), ['roomId'], '성공 키 집합이 [roomId] 가 아니다');
+  const errs = outs.filter((s) => /'error'/.test(s)).map((s) => s.match(/'error'\s*=>\s*'(\w+)'/)[1]);
+  assert.deepEqual(errs, ['missing_fields', 'room_not_found', 'room_expired'], '오류 문자열이 기존 셋이 아니다(새 문자열 0)');
+  assert.match(b, /rate_limit\('room_resolve', 30, 3600\);/, '새 통 room_resolve 30/3600 이 아니다');
+  assert.ok(!/rate_limit\('room_join'/.test(b), 'resolve 가 room_join 통을 쓴다');
+  assert.ok(!/\b(INSERT|UPDATE|DELETE|REPLACE)\b/i.test(b), 'resolve 본문에 쓰기 질의가 있다(cleanup_expired_rooms 호출만 허용)');
+  assert.equal((b.match(/cleanup_expired_rooms\(\)/g) || []).length, 1, 'cleanup 이 만료 경로 한 곳이 아니다');
+  const at = (re) => b.search(re);
+  assert.ok(at(/missing_fields/) < at(/rate_limit\(/) && at(/rate_limit\(/) < at(/SELECT id, \(expires_at < NOW\(\)\)/), '검증 → 레이트 → 조회 순서가 아니다');
+  assert.ok(at(/room_not_found/) < at(/room_expired/), '404 가 410 앞이 아니다(join 과 같은 순서)');
+});
+
+test('PC16b ★L3 주석만 — join 의 「레이트리밋 앞」 거짓 문장 제거 · 꼴 검사 자리 설명 · 자리 옮김 0', () => {
+  const raw = read('api/room.php');
+  assert.ok(!raw.includes('(레이트리밋 앞). 합류는 day'), "join 의 거짓 주석 「레이트리밋 앞」 이 남았다");
+  assert.ok(raw.includes('꼴 검사는 락 안 kind 뒤 = rate_limit · 404/410 뒤다'), 'L3 글이 없다');
+  const j = stripPhpComments(raw);
+  const join0 = j.slice(j.indexOf('function room_join('), j.indexOf('function room_get('));
+  assert.ok(join0.indexOf("rate_limit('room_join'") < join0.indexOf('FOR UPDATE') && join0.indexOf('FOR UPDATE') < join0.indexOf('cal_parse()'),
+    'join 순서(rate_limit → 락 → cal_parse)가 바뀌었다 — L3 는 주석만이다');
+});
+
+test('PC16c ★목 resolve — 200 {roomId} 하나 · 404 · 400 · 410 · 방 불변(멤버 행 0) · action 모름 문구 무변경', async () => {
+  const made = await call('create', { kind: 'pair', birth: '1990-11-03', nickname: '예나', day: localToday() });
+  const code = (await call('get', { roomId: made.body.roomId })).body.code;
+  const room = mock._stores.rooms.get(made.body.roomId);
+  const before = JSON.stringify(room);
+  const ok = await call('resolve', { code });
+  assert.equal(ok.status, 200);
+  assert.deepEqual(Object.keys(ok.body), ['roomId']);
+  assert.equal(ok.body.roomId, made.body.roomId);
+  assert.equal(JSON.stringify(mock._stores.rooms.get(made.body.roomId)), before, 'resolve 가 방을 바꿨다');
+  assert.equal(room.members.length, 1, 'resolve 가 멤버 행을 만들었다');
+  assert.deepEqual([(await call('resolve', { code: 'ZZZZZZ' })).status, (await call('resolve', { code: 'ZZZZZZ' })).body], [404, { error: 'room_not_found' }]);
+  for (const empty of [{}, { code: '' }]) {
+    const r = await call('resolve', empty);
+    assert.deepEqual([r.status, r.body], [400, { error: 'missing_fields' }]);
+  }
+  room.expiresAt = Date.now() - 1000;
+  const ex = await call('resolve', { code });
+  assert.deepEqual([ex.status, ex.body], [410, { error: 'room_expired' }]);
+  const unk = await call('zzz', {});
+  assert.deepEqual([unk.status, unk.body.message], [400, 'action 은 create|join|get|update']);
+});
+
+/** 하네스 사본을 임시 폴더에 쓰고 import 한다(뮤턴트용). mock-api 경로만 절대 URL 로 바꾼다. */
+async function loadHarnessCopy(src) {
+  const dir = mkdtempSync(join(tmpdir(), 'lumi-db4-mutant-'));
+  const f = join(dir, 'harness-copy.mjs');
+  writeFileSync(f, src.replace("from './mock-api.mjs'", "from '" + pathToFileURL(join(ROOT, 'tools', 'mock-api.mjs')).href + "'"));
+  try {
+    return { mod: await import(pathToFileURL(f).href), dir };
+  } catch (e) {
+    rmSync(dir, { recursive: true, force: true });
+    throw e;
+  }
+}
+
+test('PC17 ★L1 E5 합성 묶음(한 검사 4 판 INVALID + 1 판 빠짐) → 불합격(ⓑ 행동) · ⓑ 만 지운 뮤턴트는 합격으로 샌다', async () => {
+  const h = await import('./room-pair-cols-harness.mjs');
+  const N = h.BUNDLE_N;
+  const full = (over = {}) => ({ results: ['A1', 'B2', 'X9'].map((n) => ({ name: n, status: over[n] || 'PASS', invalidReads: 1 })), fatal: null });
+  const e5 = Array.from({ length: N }, (_, i) => {
+    if (i === N - 1) return { results: ['A1', 'B2'].map((n) => ({ name: n, status: 'PASS', invalidReads: 1 })), fatal: null }; // 마지막 판에서 X9 빠짐
+    return full({ X9: 'INVALID' });
+  });
+  const j = h.judgeBundle(e5);
+  assert.equal(j.verdict, '불합격', 'E5 가 불합격이 아니다: ' + j.line);
+  assert.deepEqual(j.noPass, ['X9']);
+  assert.deepEqual(j.allInvalid, [], 'E5 는 「전 판 INVALID」 가 아니다(4 판) — 판정 불가 갈래가 덮으면 ⓑ 가 안 산다');
+  assert.match(j.line, /PASS 0 판인 검사: X9/);
+  // 뮤턴트: ⓑ(noPass) 갈래만 지운 사본 → E5 가 합격으로 샌다(= 이 시험이 ⓑ 를 행동으로 문다)
+  const src = read('tools/room-pair-cols-harness.mjs');
+  const mutant = src.replace(/ *else if \(noPass\.length\) \{[^\n]*\n/, '');
+  assert.notEqual(mutant, src, '뮤턴트가 안 만들어졌다(NOOP)');
+  const { mod, dir } = await loadHarnessCopy(mutant);
+  try {
+    assert.equal(mod.judgeBundle(e5).verdict, '합격', 'ⓑ 없는 사본이 E5 를 안 놓친다 — 이 시험이 ⓑ 를 못 문다');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('PC18 ★L2 판 폴더 옛 results.json — prepPanDir 가 지운다 · 자식이 안 쓰면 loadPan = null · 지우기 뺀 뮤턴트는 지난 결과를 빌린다', async () => {
+  const h = await import('./room-pair-cols-harness.mjs');
+  const old = { head: 'old0000', fatal: null, results: [{ name: 'A1', status: 'PASS', invalidReads: 0 }] };
+  const plant = () => {
+    const d = mkdtempSync(join(tmpdir(), 'lumi-db4-pan-'));
+    writeFileSync(join(d, 'results.json'), JSON.stringify(old));
+    return d;
+  };
+  const d1 = plant();
+  try {
+    assert.equal(h.loadPan(d1).head, 'old0000', '양성 대조 — 심은 옛 파일이 읽히지 않는다');
+    h.prepPanDir(d1);
+    assert.ok(!existsSync(join(d1, 'results.json')), 'prepPanDir 가 옛 results.json 을 안 지웠다');
+    assert.equal(h.loadPan(d1), null, '자식이 안 썼는데 옛 결과가 읽힌다');
+    h.prepPanDir(d1); // 파일이 없어도 던지지 않는다
+  } finally {
+    rmSync(d1, { recursive: true, force: true });
+  }
+  // runBundle 이 판 시작 전(자식 spawn 앞)에 prepPanDir 를 부르고 loadPan 으로 읽는다
+  const src = read('tools/room-pair-cols-harness.mjs');
+  const rb = src.slice(src.indexOf('async function runBundle('));
+  assert.ok(rb.indexOf('prepPanDir(dir)') > 0 && rb.indexOf('prepPanDir(dir)') < rb.indexOf('spawnSync(process.execPath'), 'runBundle 이 자식 spawn 앞에서 prepPanDir 를 안 부른다');
+  assert.ok(rb.indexOf('loadPan(dir)') > rb.indexOf('spawnSync(process.execPath'), 'runBundle 이 loadPan 으로 읽지 않는다');
+  assert.match(rb, /data \? \{ results: data\.results, fatal: data\.fatal \} : \{ results: \[\], fatal: 'results\.json 없음/, '결과 없음 판이 결과 0 FATAL 이 아니다');
+  // 뮤턴트: prepPanDir 의 지우기를 뺀 사본 + 옛 파일 심기 → 지난 결과가 읽힌다
+  const mutant = src.replace(/(export function prepPanDir\(dir\) \{\n)[^\n]*\n/, '$1');
+  assert.notEqual(mutant, src, '뮤턴트가 안 만들어졌다(NOOP)');
+  const { mod, dir } = await loadHarnessCopy(mutant);
+  const d2 = plant();
+  try {
+    mod.prepPanDir(d2);
+    assert.equal((mod.loadPan(d2) || {}).head, 'old0000', '지우기 없는 사본이 지난 결과를 안 빌린다 — 이 시험이 L2 를 못 문다');
+  } finally {
+    rmSync(d2, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('PC19 ★하네스 resolve 검사 11 줄 등재 + 레이트 통 분리 서버(RL) 설정 — 정적(실행 근거는 수동 하네스 원자료)', () => {
+  const h = read('tools/room-pair-cols-harness.mjs');
+  for (const id of ['R1 ', 'R1p ', 'R2 ', 'R3 ', 'R4 ', 'R5 ', 'R5c ', 'R6 ', 'R7 ', 'R8 ', 'R9 ']) {
+    assert.ok(h.includes("check('" + id), '하네스에 ' + id.trim() + ' 검사가 없다');
+  }
+  assert.match(h, /'room_join' => \['limit' => 5/, 'RL 서버의 room_join 한도 5 가 없다(통 분리를 못 본다)');
+  assert.match(h, /trusted_proxies/, 'RL 서버가 XFF 버킷을 못 가른다');
 });
