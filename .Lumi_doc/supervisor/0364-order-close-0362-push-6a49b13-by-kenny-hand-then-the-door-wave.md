@@ -700,3 +700,113 @@ done: 패치 · red/green 원자료 · 바뀐 파일 목록. 메인 적용 커�
 
 - 지표: 트리거 A 1 · 뒤집힘 0 · 잣대 넓힘 시도 거절 1 · 단언 강화 1(개수 → 동일성) · Kenny 새 물음 0.
 - 못 본 것: count-locks 전수에 이미 「리터럴 갈래 개수」 꼴로 소음위험에 잡혀 있는 다른 줄(이번엔 이 한 줄만 봤다 · 조건 4 전후 찍기가 센다) · G2′a 판 1 의 나머지 원자료(메인 전언만).
+
+## 15. 덧판정 — 트리거 A · DB 사슬 결과(SA-DB · qa-DB · PQ) · DR 앞 처분 (2026-10-23)
+
+> 받은 것: 메인 패킷(HEAD `03a6ad7` · K-020 · K-024 적용 `248e441`(Kenny 지시 · 승인 모드) · 가드 시험 `7522425` 25/25 · DB `03a6ad7` · push `6a49b13` 착지 = K-021 ① 이행). 직접 읽음: `_workspace/0364/qa/SA-DB/verdict-03a6ad7.txt` · `qa/DB/verdict-03a6ad7.txt` 전문 · `api/room.php:120-199 · :225-500` · `_workspace/0362/P1/section.md` G5 · G7 줄 · K-023 행 · 0362 §12-7 · 09장 §2-f 머리 · 10장 :43. 안 읽음: `qa/DB/verdict-7522425.txt` 전문(메인 요약) · PQ 판정서 전문(메인 요약) · PQ PNG.
+
+### 15-1. 예상(증거 전에 적은 것) ↔ 실제
+
+| # | 예상 | 실제 | 판 |
+|---|---|---|---|
+| F1 | MED-2 처방 = SA 권고 그대로(memberId == existing.id 일 때만 UPDATE) | **틀림 — 그 권고는 안 닫는다.** `room_get` 이 `hostId`(:491) 와 `members[].id`(:470)를 roomId 만 아는 누구에게나 준다 ⇒ memberId 는 비밀이 아니다 → 공격자는 get 한 번으로 피해자 id 를 읽고 그 id 를 실어 UPDATE 를 그대로 친다. 게다가 정상 클라는 recall 이 있으면 join 을 안 부른다(재입장 dedup) → 게이트 UPDATE 가 서는 정상 길이 거의 없다 | 내 예상이 틀림(SA 권고를 그대로 받을 뻔했다 · 권고의 전제를 코드에서 대 봐야 했다) |
+| F2 | MED-1 = 파티 방은 시 · 음력을 받지 않는 쪽 | 같음 — 소비자 0(v1 파티 클라는 안 보냄 · v2 파티 없음 · 09장 §2-f · 10장 :43 은 **두 사람 방**만 「서버 = 시 · 음력 메타」) · 데이터 최소화(CLAUDE.md 법적) | 맞음 |
+| F3 | 로스터 순서 = DR 이 위치로 호스트를 가리면 깨진다 · 식별자는 이미 있다 | 같음 — `hostId` 가 응답 최상위에 있다(W7 부터) | 맞음 |
+| F4 | `bad_request` 는 기존 문자열 | **틀림 — 저장소 0**(qa-DB 사실 12). 내 §9-4 덧 ⑥ 이 없는 문자열을 「기존 꼴」 로 이름 붙였다 = **감독 결함**(존재를 안 대고 인용 · 이름은 계산과 반대로 달린다의 문서판) | 틀림 |
+
+### 15-2. 판정 ① — MED-1 · MED-2 (지금 고친다 · ④ 열린 동안)
+
+**MED-1 = (a) + (c), (b) 는 DR 규칙.**
+- (a) **시 · 음력은 `kind='pair'` 방에만 저장한다.** create = `$kind` · join = **락 안 `$locked['kind']`**(TOCTOU · 기존 상한 게이트와 같은 자리). 파티 방에 hour · cal 이 와도 **400 아니고 버린다(null)** — 까닭: day 는 v2 방의 **표지**라 뜻을 지키려 400(§9-4 ⑥ 유지)이지만 hour · cal 은 뜻 없는 덧칸이라 거절이 지킬 것이 없고, v1/v2 가 합류 폼 코드를 나누는 동안 파티 합류를 깨뜨릴 위험만 남는다. ⚠️「모르면 터진다」 위반 아님 — 버림이 **이름 붙은 규칙**이고 시험이 든다.
+- (c) **파티 방 get 은 세 키(day · members[].hour · members[].cal)를 싣지 않는다** ⇒ 파티 응답 = OLD 바이트(ttl 제외). 조건 = `kind==='pair' ∧ hasPairCols`. DR 덧 ③(키 부재 = 옛 서버)은 **pair 에만** 뜻이 있다.
+- 근거: 10장 :43 · 09장 §2-f(서버 시 · 음력 = 두 사람 방) · SA-DB MED-1 · CLAUDE.md 「제3자 데이터 최소화」. birth 노출(W7-1 MED)은 이 델타 밖 · 그대로.
+- K-023 문안 (3) · (4) · 파기 문장을 **「두 사람 방에서 입력한 경우」 로 좁힌다**(이 판정 커밋 · KENNY.md) — 더 적게 모으는 방향이라 Kenny 새 물음 0.
+
+**MED-2 = 재합류 dedup 은 쓰지 않는다(0362 갈림 G7 = A → C 로 뒤집음).**
+- 뒤집는 까닭(실행 규칙 6 — 무엇이 바뀌었나): **자료**. 0362 §10-2 때 G7 은 「키가 맞으면 같은 사람」 을 전제했다. SA-DB 가 그 키(room · birth · nickname)와 memberId 가 **둘 다 get 에 공개**임을 보였다 ⇒ dedup UPDATE = 인증 없는 남의 행 쓰기(cap 앞 · 꽉 찬 방에서도 200). memberId 게이트는 F1 대로 안 닫는다.
+- G7 이 C 를 버린 이유(「고친 값이 안 먹어 두 기기가 다른 입력을 본다 · R2 위반」)는 **DR 규칙으로 막는다**: 방 공유층 입력은 **두 사람 다 서버 get 값**이다(내 기기 폼 값 아님) ⇒ 두 기기는 늘 같은 입력을 본다. 재합류에서 시를 바꿔 넣어도 첫 값이 남는다 — 바꾸려면 새 방(6 h · 드문 갈래 · 기록).
+- 고친 모양: `room.php:359-373` dedup 분기 = HEAD(`7522425`) 그대로(질의 0 · 기존 memberId 반환). UPDATE 줄 · `$hasHour`/`$hasCal` 의 그 쓰임 삭제.
+
+**같은 커밋에 LOW 셋(같은 파일 · ④ 열린 동안 · 한 번에):**
+- **qa-DB D1 `input_hour`** — `is_float` 갈래는 `is_finite($v) ∧ 0 ≤ $v ≤ 23 ∧ floor($v) === $v` 를 **cast 앞에**. 1e400 · 18446744073709551621 · 1e20 → null · 목과 같음(H1 꼴 단언).
+- **SA LOW-1 get 폴백** — 두 catch(:439 · :456)를 `is_missing_column` 으로 거르고 그 밖은 `error_log` + 500 `db_error`(exec_compat :192 꼴). §9-4 「42S22 일 때만 옛 꼴」 이 이미 시킨 것의 미이행분이다.
+- **SA LOW-2** — 파티+day 400 을 **DATEDIFF 앞**으로(raw day 있음 ∧ kind≠pair → 400 · 그 뒤 input_day). 질의 0 으로 거절.
+
+### 15-3. 판정 ② — 나머지 LOW · 추인
+
+| # | 거리 | 처분 |
+|---|---|---|
+| 1 | `invalid_day` · `invalid_cal`(새 문자열 · 덧 ⑥ 글자 위반) | **추인.** `bad_request` 는 저장소에 없었다(F4 · 내 결함) · `invalid_<칸>` 은 기존 `invalid_birth` 꼴. 구현자가 멈췄어야 했으나 커밋 메시지에 적었다 = 지표 「위임 글 미이행 1 · 정당」. DR 매핑 = 아래 DR 덧 ⑩ |
+| 2 | qa-DB D3 측정기(mysql.exe 빈 stdout 0.89 % → DB0 거짓 PASS) | **DB2 에 묶음** — `tools/room-pair-cols-harness.mjs` 가 mysql 결과를 읽는 자리 전부: **빈 stdout = INVALID(FAIL 아님 · PASS 아님)** · 판 끝 요약에 INVALID 수 · INVALID ≥ 1 이면 exit ≠ 0. 재시도로 덮지 않는다(관측을 고르는 것이 된다) |
+| 3 | SA LOW-3 프로덕 FK CASCADE | **K-023 배포 스모크 한 줄**(`SHOW CREATE TABLE members` CONSTRAINT · ON DELETE CASCADE) — OPEN-1 (137) |
+| 4 | SA 덧 (1) api/ 다른 파일 `$` D 없음 9 곳 | **고치지 않는다(안 열림)** — OPEN-1 (138) 등재 · 다음 api 회차 |
+| 5 | SA 덧 (2) HEAD 「1995-01-01\n」 이 VARCHAR(10) 에 들어간 까닭 | 고친 뒤라 산 길 0 · 프로덕 sql_mode 는 K-023 스모크에 `SELECT @@sql_mode` 한 줄(137 에 묶음) |
+| 6 | qa-DB 7522425 D1 — G26 Q5 가 `C:\tmp` worktree 에서 빨강(`qaWriteAllowed` 가 **모든 드라이브** `/tmp` 허용) | **사실 둘로 가름**: ⓐ 훅이 K-020 결정(「`C:\tmp\**`」)보다 넓다 = 훅 본문 = Kenny 손 ⓑ 시험이 실행 위치에 기댄다. ⇒ OPEN-1 (139) · **④ 닫힘 창(0366 · Kenny 손 한 번)에 같이** 줄을 준다. 지금 손 0(LOW · 본 저장소 초록) |
+| 7 | 7522425 D2 — G1 표본 교체(`sql/apply-migrations.sh`)가 §9-4 ⓐ 목록 밖 · NEVER_OPEN 「닫힘 때 되돌린다」 가 주석뿐 | **받음 + 닫힘 체크 목록**(아래 15-6) — 0366 이 ④ 를 지울 때 표본 교체 셋(NEVER_OPEN 둘 · G1 하나)을 되돌리고 그 되돌림을 단언으로(주석 아님) |
+| 8 | PQ D1 게스트 join 노트 = 라벨 「생년월일」(프로덕 `6a49b13` · 로컬 `c94f65d` 가 고침) | **다음 push 로 닫힘** — 별도 push 0(아래 15-5) |
+| 9 | PQ 360×640 온보딩 「시작하기」 화면 밖(양력 11.1 px · 음력 136.1 px) | **지금 손 0 · OPEN-1 (140)** — 수락 기준은 360×800(0360) · 스크롤로 닿음(막다른 길 아님). 음력 136 px 는 폼 높이 문제라 **걷기(K-022 Q4) 에서 Kenny 눈으로 보고** 필요하면 트리거 C(새 판). 0365 보고가 수를 다시 낸다 |
+| 10 | 운영 방 1(코드 537033 · 6 h 자동 삭제) | 사실 기록 · 손 0(서버 쓰기 금지 · TTL 이 지운다) |
+
+### 15-4. 판정 ③ — 로스터 순서 · DR 이 호스트를 어떻게 아나
+
+**위치로 가리지 않는다.** 호스트 = get 최상위 `hostId` · 나 = 내 create/join 응답 `memberId`(roomClient remember) · 상대 = `members.find(m => m.id !== 나)`. `members[0]` · 배열 순서 · `created_at` 에 기대는 코드 0. ⚠️memberId · hostId 는 **비밀이 아니다**(get 공개) — 클라가 이것으로 권한을 가정하지 않는다(서버도 안 한다 · 15-2). 서버 `ORDER BY created_at` 은 손 0(같은 초 = id 사전순 · 부모부터 같음 · 파티 보드 순서 바이트 보존).
+
+### 15-5. 판정 ④ — 다음 push
+
+**별도 push 0 · K-023 창(걷기 끝)에 묶는다.** 까닭: ⓐ 지금 HEAD 는 전수 창을 지나지 않았다(G2′a 빨강 → S-fix2 · G2′ 는 DR 뒤) ⓑ PQ D1 은 문장 한 줄 틀림(막다른 길 아님 · 게스트가 빈칸으로 낼 때만) — push 한 번 더 = Kenny 손 한 번 더(Relay cost) ⓒ K-023 은 어느 선택지든 push 가 한 번 있다. ⇒ K-023 문안에 한 줄: 「③ 을 골라도 플래그 꺼진 채 고친 것(손님 합류 안내 글 등)은 같은 창에 내보냅니다」(KENNY.md · 이 커밋). 그 push 대상 = G2′ 초록 HEAD · 명령은 그때 내가 적는다.
+
+### 15-6. ④ 닫힘 체크 목록 (0366 · 내가 줄을 준다 · 지금 손 0)
+
+① `ROUND_ALLOW` ④ 줄 → 「⑤ 닫힘」 이력 주석(Kenny 손) ② `NEVER_OPEN` 표본 되돌림(`api/content.php`→`api/room.php` · `api/db.php`→`sql/schema.sql`) + G1 표본(`sql/apply-migrations.sh` → 원래 값) — 되돌림을 **단언**으로 ③ (139) `qaWriteAllowed` 드라이브 좁힘 + G26 Q5 위치 무관(같은 Kenny 창) ④ 조건 = DB2 커밋 ∧ qa-DB2 VERIFIED/비차단 CONDITIONAL. ⚠️DR 이 room.php 를 다시 요구하면 ④ 는 그때까지 — 0366 넘기면 G9 가 운다(의도).
+
+### 15-7. 행 · 순서 · 병렬 (README §11-e — 셋 · Opus ≤ 2)
+
+| 행 | 무엇 | 에이전트 · 모델 | qa | 같이 | 쓰는 파일 | done |
+|---|---|---|---|---|---|---|
+| **DB2** | 15-2 전부 + 15-3 2 | `backend-engineer` · **Sonnet**(처방이 줄 단위로 정해짐) | **qa-DB2 Opus** | DR ∥ | `api/room.php` · `tools/mock-api.mjs` · `tools/room-pair-cols-harness.mjs` · `tools/room-pair-cols.test.mjs` | red → green · php -l · `[api]` 1 |
+| **DR** | v2 두 사람 방 클라 | `frontend-engineer` · **Opus** | qa-DR Opus | DB2 ∥ → qa-DB2 ∥ | §3 표 그대로(⛔`tools/mock-api*` · `api/` 0 — DB2 소유) | §3 그대로 |
+| qa-DB2 | DB2 검증 + **공격 재현** | `qa-verifier` · **Opus** | — | DR ∥ | `_workspace/0364/qa/DB2/` | verdict |
+
+순서: **지금 DB2(Sonnet) ∥ DR(Opus)** → DB2 커밋 → **qa-DB2(Opus) ∥ DR** = Opus 2 · 셋 상한 안. SA 재심 0 — SA 의 MED 두 건은 코드 읽기 재현이었고 qa-DB2 가 **실 DB 하네스로 공격을 친다**(독립 · 더 센 증거). DR 은 DB2 와 파일 0 겹침 · 서버 계약은 이 판정이 정했다(아래 DR 덧) — DR 의 「qa-DB VERIFIED 또는 비차단 CONDITIONAL」 시작 조건은 qa-DB(03a6ad7) CONDITIONAL · push 안 막음으로 충족. 그 뒤 §3 그대로: qa-DR ∥ qa-S → G2′ → E 0365 → 나(걷기 대본 · K-023).
+
+### 15-8. 위임 글 (머리 표준 줄을 앞에 붙인다 · §3-b)
+
+**DB2 — backend-engineer · Sonnet**
+```
+0364 §15 DB2 — SA-DB MED-1 · MED-2 · LOW-1 · LOW-2 · qa-DB D1 · D3 처분. 시작 = HEAD 03a6ad7 이후 status 0(DR 의 web/ 쓰기와 파일 0 겹침 · 내 파일만 add). ④ 열림 안(api/room.php).
+① MED-1(a): hour · cal 은 kind='pair' 방에만 저장 — create 는 $kind · join 은 락 안 $locked['kind'](cap 과 같은 자리). 파티 방은 들어온 hour · cal 을 null 로 버린다(400 아님 · 0364 §15-2).
+② MED-1(c): room_get 세 키(day · members[].hour · members[].cal)는 kind==='pair' ∧ hasPairCols 일 때만. 파티 get = 부모(7522425) 바이트(ttl 제외).
+③ MED-2: 재합류 dedup 분기 = 7522425 그대로(UPDATE 삭제 · 질의 0 · 기존 memberId 반환).
+④ input_hour: is_float 갈래 = is_finite ∧ 0..23 ∧ floor 같음을 (int) 앞에.
+⑤ get 두 catch = is_missing_column 만 폴백 · 그 밖 error_log + 500 db_error(exec_compat 꼴).
+⑥ 파티+day 400(invalid_day)을 input_day 의 DATEDIFF 앞으로.
+⑦ 목(tools/mock-api.mjs) 같은 규칙 ①~④⑥ · 응답 키 집합 같음을 기존 정적 시험이 계속 든다.
+⑧ 하네스(tools/room-pair-cols-harness.mjs): mysql 빈 stdout = INVALID(PASS 0 · FAIL 0) · 요약에 INVALID 수 · ≥1 이면 exit≠0 · 재시도 0.
+울릴 것 먼저(HEAD 03a6ad7 에서 빨강 원자료 _workspace/0364/DB2/red.txt · 집계 = 이름 수): 파티 create/join hour 7 → get 에 hour 키 0 · DB 행 hour NULL / 피해자 재합류 공격(SA MED-2 재현 순서 · hour:"x" · hour:null · 꽉 찬 pair 방) → 피해자 hour 그대로 · 응답 memberId 는 기존(HEAD 와 같음) / hour 1e400 · 18446744073709551621 · 1e20 → null / get 비-42S22 예외(하네스에서 권한 회수 등 한 가지) → 500 · 세 키 빠진 200 0 / 파티+day → DATEDIFF 질의 0(general_log 또는 질의 카운터).
+정적 시험(npm test 수집 · DB 0): room.php 에 'UPDATE members' 0 · 두 catch 가 is_missing_column 을 부른다 · 하네스 빈-stdout 판정 = INVALID 단언.
+로컬 DB = 메모리 「로컬 PHP 백엔드」 꼴 · config.local.php 원복 diff.
+⛔web/ · sql/ · engine/ 0(스키마 손 0 — 칸은 그대로) · 오류 문자열 새로 0 · 배포 · 서버 접속 · migrate 실행 0 · ORDER BY 손 0.
+done: red → green · php -l · 하네스 3 판 원자료(INVALID 수 포함) · git diff --stat · 커밋 「[api] 0364 DB2 시 · 음력 = 두 사람 방만 · 재합류 쓰기 0 · hour 범위 먼저 · get 폴백 42S22 만」.
+```
+
+**qa-DB2 — qa-verifier · Opus**: §3-c 공통 + 덧 — ① SA MED-2 공격을 **실 DB 하네스로**(부모 03a6ad7 빨강 · 새 초록 · 꽉 찬 pair 방 포함) ② 파티 get 바이트 = 7522425(ttl 제외) · pair get 세 키 그대로 ③ 1e400 · 2^64+5 · 1e20 → null · 목과 같음 ④ get 비-42S22 예외 → 500(키 빠진 200 0) ⑤ 하네스 빈 stdout 뮤턴트(mysql 출력을 비우는 사본) → INVALID 로 잡힘 · exit≠0 ⑥ diff 범위 = 위임 글 네 파일. 대상 해시 = 메인.
+
+**DR — frontend-engineer · Opus** = §3-c DR 위임 글 그대로(0362 §12-7 + §13-2 규칙 ⑧ + 판 RC26-P · 덧 ①~④) **+ 아래 덧 ⑤~⑩**:
+```
+덧 ⑤ 파티 방 요청 몸에 hour · cal · day 0(서버가 버려도 클라는 안 싣는다 · 시험 한 줄).
+덧 ⑥ 사람 식별 = 호스트 get.hostId · 나 = create/join 응답 memberId(roomClient remember) · 상대 = members 에서 id ≠ 나. members[0] · 배열 순서 · createdAt 0. 울릴 것: 같은 초 픽스처(게스트가 members[0]) → 두 기기 역할 · 이름 칩 · 판정 입력 맞음.
+덧 ⑦ 방 공유층 입력(두 사람 트레이스의 생일 · 시 · 음력)은 두 사람 다 서버 get 값 — 내 기기 폼 값으로 갈음 0. 울릴 것: 게스트가 재합류에서 시를 바꿔 넣어도(서버 = 첫 값) 두 기기 공유층 바이트 같음(R2).
+덧 ⑧ memberId · hostId 는 비밀이 아니다(get 공개) — 이것으로 권한 · 소유를 가정하는 클라 길 0.
+덧 ⑨ 키 부재 판정(덧 ③ · 19g ③)은 kind==='pair' 일 때만. 파티 get 은 세 키가 원래 없다(0364 §15-2 c).
+덧 ⑩ 오류 매핑: invalid_cal · invalid_day = 기존 합류 오류 키(새 글자 0 · 15 키 밖 0) · 클라가 낸 값이 서버 꼴과 다를 길이 있으면 멈추고 이름 · 파일:줄.
+```
+
+### 15-9. Kenny
+
+**새 물음 0 · 블로킹 0.** K-024 = 적용됨(`248e441`) → 결정으로 옮김(이 커밋 · 닫힘 = 15-6 · 0366). K-020 = 적용됨. K-021 ① = 이행(origin = `6a49b13`). K-023 = 그대로 비블로킹(걷기 끝) · 문안 좁힘(15-2 · 시 · 음력 = 두 사람 방만) + push 한 줄(15-5) — **더 적게 모으는 방향이라 다시 묻지 않는다.** Kenny 손(질문 아님): `.git/worktrees/wt-{248e441,7522425,03a6ad7}` 메타 셋 권한 잠금 정리(qa-DB 못 본 것 끝 줄) — 급하지 않음.
+
+### 15-10. 지표 · 디자인 · 못 본 것
+
+- 지표: 트리거 A 1 · Kenny 새 물음 0 · **뒤집힘 1**(0362 G7 A → C · 사유 = 자료 · SA) · 좁힘 1(파티 시 · 음력 저장 → 0 · K-023 문안) · 보안 권고 그대로 받음 1(MED-1) · **권고 거절 1**(MED-2 memberId 게이트 — 전제 거짓) · 추인 1(invalid_*) · 새 행 2(DB2 · qa-DB2) · SA 재심 0 · **감독 결함 1**(§9-4 ⑥ 의 없는 문자열 `bad_request` · F4) · 새 글자 0.
+- 디자인: 없음.
+- 못 본 것: PQ 판정서 · PNG 전문(360×640 수는 메인 전언) · `qa/DB/verdict-7522425.txt` 전문 · `tools/mock-api.mjs` 본문(같은 규칙을 낼 수 있는지 = DB2 가 드러냄) · DR 쪽 join.js 의 파티/pair 몸 공유 여부(덧 ⑤ 가 시험으로 든다) · 재합류에서 시를 바꾸는 사용자가 실제로 몇이나 될지(0 으로 추정 · 수 없음) · 동시 합류 경합(qa-DB 도 못 봄).
