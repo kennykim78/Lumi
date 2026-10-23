@@ -13,6 +13,8 @@
  *   N7 덧 ⑦ — 공유층 입력 = 서버 get 값(게스트 기기 폼 시 9 · 서버 시 7 → 두 기기 다 7).
  *   N8 열 수 없는 cal(꼴 밖 · 표 밖) → roomInputs null(19g ③) · 포인터 TTL · 최근 하나.
  *   N9 i18n 15 키 ko · vi(vi = [VI-TODO]) · 키 집합 = 장 §2-f 목록.
+ *   N10 ★0364 §16 DR2 ② 방 상대 보기 입력 = 서버 사람(partnerOfMember) 그대로 — 윤달 몰라요 후보까지 싣어 걸음 ① 상대 카드와 같은 {signal0} 키 ·
+ *      대조 = 앞 판 꼴(생일 · 시)이 운다 · 이름 · 돌아갈 주소는 판단 입력 밖 · 돌아갈 자리(방 주소 · 해시 꼴 밖 = 궁합 면).
  * 브라우저(playwright · 목 백엔드 실제 — 없으면 건너뜀 · 시계 = 실제(목이 방의 날을 서버 시계로 잰다)):
  *   B1 ★호스트 19a → 게스트 19b → 19c · 호스트 해금(토스트 · 포커스 · 맨 위) · 토스트 떠 있는 동안 「걸음 시작」 탭이 버튼에 닿는다 ·
  *      storageNote 글자 0 · ttlNotice 1 · R4 몸 키 · R6 리포트/공유 호출 0 · R5 액션 키 날 = 방의 날 · 두 기기 공유층(이해 밴드 · 카드 둘) 같음 ·
@@ -20,7 +22,12 @@
  *   B2 ★19h 자정 넘은 방 — 게스트 기기 시계 = 다음 날: 「나의 오늘」 0 · 「그날의」 2 · 날짜 칩 1 · 공유층(이해 밴드) = 호스트(R3) · PNG 19h(430).
  *   B3 ★규칙 ⑧ — 360 · 7 자 이름(가나다라마바사) 머리 줄 높이 = 자리 표시 이름 · 「궁합」 한 줄 · 이름 칸만 말줄임.
  *   B4 19g — 사라짐(get 404) · 가득 참(join 409) · 열 수 없음(꼴 밖 cal · 옛 서버 키 없음) 각각 글자 · 손잡이 1 · 망 끊김 = 배너(「사라졌어요」 0).
- *   B5 플래그 꺼짐 = #/v2/room notFound(#/v2/nope 와 같은 화면) · 문 행 0(포인터가 있어도) · 켜짐 + 포인터 = 행 1(맨 위).
+ *   B5 플래그 꺼짐 = #/v2/room notFound(#/v2/nope 와 같은 화면) · 문 행 0(포인터가 있어도) · 켜짐 + 포인터 = 행 1(맨 위) ·
+ *      ★DR2 ④ 7 시간 전 포인터 = 행 0 · 키 삭제.
+ *   B1 · B2 덧(DR2): B1 「상대의 오늘 보기 ›」 호스트 1 · 게스트 0 · B2 G4 배지(이해 걸음 배지 줄) 자정 넘은 기기 = 「그날의 나」 · 같은 날 기기 = 「나의 오늘」.
+ *   B7 ★DR2 ② 호스트 방 「상대의 오늘 보기 ›」 → 상대 보기(머리 = 방 칩 이름 · 한 줄 = 방 걸음 ① 상대 카드) · 저장소 쓰기 0(탐침 포함) · 새 키 0 ·
+ *      머리 뒤로 · 「궁합 걸음으로」 둘 다 방 주소.
+ *   ⚠️DR2 ①(코드로 들어온 게스트 = 19b)은 이 자에 없다 — 코드 → 방 해석 읽기가 api 에 없어 멈췄다(보고).
  *
  * ⚠️★이 자가 못 보는 것: 실서버(api/room.php · DB2 가 고치는 중 — 목만) · 360 은 B3 만(19a · 19b 360 첫 화면 수 0) · 다크 · vi 게스트 화면(PNG 만 ·
  *   단언 0) · 960 전수(N2 · N3 은 표본 36) · 실기기 둘(두 브라우저 컨텍스트) · 토스트 덮음의 전역 정책(16e) · reduced-motion 실 매체 질의.
@@ -268,6 +275,37 @@ test('N9 i18n 15 키 — ko · vi(vi = [VI-TODO]) · 장 §2-f 목록과 같은 
   }
 });
 
+test('N10 ★DR2 ② 방 「상대의 오늘 보기 ›」 입력 = 서버 get 값 그대로(윤달 몰라요 후보까지) · 걸음 ① 상대 카드와 같은 한 줄 · 돌아갈 자리', async (tc) => {
+  const { curiousInputOf, curiousBackOf, CURIOUS_BACK_HASH } = await import('./screens/v2-curious-steps.js');
+  const { judgeCouple } = await import('./screens/v2-couple-steps.js');
+  const { signal0KeyOf } = await import('./v2CuriousKeys.js');
+  const me = R.personOfMember({ id: 'h', birth: '1990-05-17', hour: 10, cal: null });
+  let n = 0;
+  let leap = 0;
+  let headRings = 0;
+  for (const p of people()) {
+    const them = R.partnerOfMember(serverMember(p, 'g'));
+    const card = signal0KeyOf(judgeCouple(me, them, D, {}).b);   // 걸음 ① 오른쪽 카드의 {signal0} 키
+    assert.equal(signal0KeyOf(judgeToday(curiousInputOf(them, D), {})), card, `★상대 보기 한 줄 ≠ 걸음 ① 카드 ${p.birth} ${J(p.meta)}`);
+    n += 1;
+    if (them.birthCandidates !== undefined) {
+      leap += 1;
+      /* 대조 — 앞 판 꼴(생일 · 시 두 칸)이면 후보가 빠져 카드와 다른 판이 있어야 한다(관측 창이 비지 않았음). */
+      const head = them.hour == null ? { birth: them.birth, when: D } : { birth: them.birth, hour: them.hour, when: D };
+      if (signal0KeyOf(judgeToday(head, {})) !== card) headRings += 1;
+    }
+  }
+  assert.ok(leap > 0, '★윤달 몰라요 상대가 표본에 없다');
+  assert.ok(headRings > 0, `★후보를 뺀 앞 판 꼴이 한 판도 안 운다(${headRings}/${leap}) — 이 잠금은 후보 누락을 못 본다`);
+  /* 이름 · 돌아갈 주소는 판단 입력에 안 간다. */
+  const extra = curiousInputOf({ birth: '1994-03-02', hour: 7, name: '가나', back: '#/v2/room?id=x' }, D);
+  assert.equal(J(Object.keys(extra).sort()), J(['birth', 'hour', 'when']), `★판단 입력에 다른 칸: ${J(extra)}`);
+  assert.equal(curiousBackOf({ back: R.roomHashOf('abc') }), R.roomHashOf('abc'), '★방에서 왔는데 돌아갈 자리가 방이 아니다');
+  assert.equal(curiousBackOf(null), CURIOUS_BACK_HASH);
+  assert.equal(curiousBackOf({ back: 'https://x.example' }), CURIOUS_BACK_HASH, '★해시 꼴 밖 주소로 보낸다');
+  tc.diagnostic(`N10 같은 한 줄 ${n}/${people().length} · 윤달 몰라요 ${leap} · 앞 판 꼴 운 판 ${headRings}`);
+});
+
 /* ═══════════════════════ 브라우저(목 백엔드 실제) ═══════════════════════ */
 
 let SKIP = false;
@@ -414,7 +452,9 @@ test('B1 ★호스트 19a → 게스트 19b · 19c → 호스트 해금(토스�
     assert.ok(hs.understand, '★이해 걸음이 안 섰다(관측 창 비었음)');
     assert.equal(hs.understand, gs.understand, '★두 기기 이해 밴드(공유층)가 다르다');
     assert.equal(J(hs.cards), J(gs.cards), '★두 기기 카드 둘이 다르다');
-    assert.equal(hs.link + gs.link, 0, '★방 안에 「상대의 오늘 보기 ›」가 섰다');
+    /* ★0364 §16 DR2 ② — 호스트(앱)만 「상대의 오늘 보기 ›」 · 게스트 문서 = 없음(OPEN-1 (142)). */
+    assert.equal(hs.link, 1, '★호스트 방 걸음 ① 에 「상대의 오늘 보기 ›」가 하나가 아니다');
+    assert.equal(gs.link, 0, '★게스트 문서에 「상대의 오늘 보기 ›」가 섰다');
 
     /* R4 몸 키 · R6 리포트 · 공유 호출 0. */
     const all = [...H.calls, ...G.calls];
@@ -465,8 +505,17 @@ test('B2 ★19h 자정 넘은 방 — 게스트 기기 시계 = 다음 날 · �
     assert.equal(await G.page.$$eval('[data-role="dayChip"]', (n) => n.length), 1, '★날짜 칩');
     await png(G.page, 'DR-19h-430.png');
     await H.page.waitForSelector('[data-room-state="steps"] .v2-steps__face-start');
+    /* ★0364 §16 DR2 ③ G4 배지 — 자정 넘은 기기 = 「그날의 나」 · 같은 날 기기 = 방 밖과 같은 「나의 오늘」(배지 줄은 드러내기 전엔 숨어 있어도 DOM 에 선다). */
+    const badge = (p) => p.$$eval('.v2-step__score-frame', (n) => n.map((x) => x.textContent));
+    const gBadge = await badge(G.page);
+    assert.ok(gBadge.length >= 1, '★게스트 배지 줄이 없다(관측 창 비었음)');
+    assert.ok(gBadge.every((x) => x === KO.v2room.dayFrameMe), `★자정 넘은 방 배지: ${gBadge}`);
     await H.page.click('.v2-steps__face-start');
+    await H.page.waitForSelector('.v2-couple__today');
     assert.equal(await count(H.page, '그날의'), 0, '★호스트(방의 날 = 기기 오늘)에 「그날의」');
+    const hBadge = await badge(H.page);
+    assert.ok(hBadge.length >= 1, '★호스트 배지 줄이 없다(관측 창 비었음)');
+    assert.ok(hBadge.every((x) => x === KO.v2steps.myToday), `★같은 날 방 배지가 방 밖 라벨과 다르다: ${hBadge}`);
     const band = (p) => p.evaluate(() => document.querySelector('[data-couple-step="understand"]').getAttribute('data-band'));
     assert.equal(await band(H.page), await band(G.page), '★R3 — 기기 날이 다르면 공유층이 갈렸다');
     assert.deepEqual([...H.errors, ...G.errors], []);
@@ -594,6 +643,61 @@ test('B5 플래그 — 꺼짐 = notFound · 문 행 0 · 켜짐 + 포인터 = �
     assert.equal(await B.page.$$eval('[data-role="resume"]', (n) => n.length), 1);
     assert.ok((await B.page.$eval('.v2-room__resume-go', (a) => a.getAttribute('href'))).endsWith('id=abc'));
   } finally { await B.ctx.close(); }
+  /* ★0364 §16 DR2 ④ — 7 시간 전 포인터(at + 6 h 지남) = 19f 행 0 · 키 삭제(읽지 않고 지운다). 대조 = 위 B(같은 꼴 · 지금 at) 행 1. */
+  const old = { 'lumi:room:pair:old7h': J({ code: '654321', day: '2026-10-23', at: Date.now() - 7 * 60 * 60 * 1000 }) };
+  const C = await device({ ...HOST_SEED, ...old });
+  try {
+    await C.page.goto(`${ENV.base}/public/index.html#/v2`);
+    await C.page.waitForSelector('.v2-door');
+    assert.equal(await C.page.$$eval('[data-role="resume"]', (n) => n.length), 0, '★7 시간 전 포인터가 19f 행으로 섰다');
+    const left = (await pageKeys(C.page)).filter((k) => k.startsWith('lumi:room:pair:'));
+    assert.deepEqual(left, [], `★지난 포인터를 지우지 않았다: ${left}`);
+    assert.deepEqual(C.errors, []);
+  } finally { await C.ctx.close(); }
+}));
+
+test('B7 ★DR2 ② 방 「상대의 오늘 보기 ›」 — 호스트만 · 서버 값 · 기기 쓰기 0 · 뒤로 = 방 주소', OPTS, () => withEnv(async () => {
+  const room = await apiRoom(ENV.base, '가나');
+  const H = await device(HOST_SEED);
+  try {
+    const roomHash = R.roomHashOf(room.roomId);
+    await H.page.goto(`${ENV.base}/public/index.html${roomHash}`);
+    await H.page.waitForSelector('[data-room-state="steps"] .v2-steps__face-start');
+    await H.page.click('.v2-steps__face-start');
+    await H.page.waitForSelector('.v2-couple__today-link');
+    const card = await H.page.$eval('.v2-couple__today-card[data-side="them"] .v2-couple__today-signal', (n) => n.textContent);
+    assert.ok(card.length > 0, '★걸음 ① 상대 카드 글자가 비었다(관측 창)');
+    /* 쓰기 감시 — 링크를 누른 뒤 상대 보기가 설 때까지 저장소 쓰기 0(lumi:* 새 키 0 · 탐침 쓰기 포함). */
+    const before = await pageKeys(H.page);
+    await H.page.evaluate(() => {
+      window.__writes = [];
+      const s = Storage.prototype.setItem;
+      const r = Storage.prototype.removeItem;
+      Storage.prototype.setItem = function (k, v) { window.__writes.push(`set:${k}`); return s.call(this, k, v); };
+      Storage.prototype.removeItem = function (k) { window.__writes.push(`rm:${k}`); return r.call(this, k); };
+    });
+    await H.page.click('.v2-couple__today-link');
+    await H.page.waitForSelector('.v2-steps--curious .v2-step__signal0');
+    const writes = await H.page.evaluate(() => window.__writes);
+    assert.deepEqual(writes, [], `★상대 보기가 기기에 썼다: ${writes}`);
+    const after = await pageKeys(H.page);
+    assert.deepEqual(after.filter((k) => !before.includes(k)), [], '★새 키');
+    const title = await H.page.$eval('.v2-steps--curious .v2-steps__title', (n) => n.textContent);
+    assert.equal(title, KO.v2steps.theirToday.replace('{name}', '가나'), `★상대 보기 머리 = 방 칩 이름이 아니다: ${title}`);
+    const sig = await H.page.$eval('.v2-steps--curious .v2-step__signal0', (n) => n.textContent);
+    assert.equal(sig, card, '★상대 보기 한 줄 ≠ 방 걸음 ① 상대 카드(서버 값 · 같은 입력)');
+    /* 뒤로 = 방 주소(머리 뒤로) · 「궁합 걸음으로」도 같은 자리. */
+    await H.page.click('.v2-steps--curious .v2-steps__head button');
+    await H.page.waitForSelector('[data-room-state="steps"] .v2-steps__face-start');
+    assert.equal(await H.page.evaluate(() => location.hash), roomHash, '★머리 뒤로가 방 주소가 아니다');
+    await H.page.click('.v2-steps__face-start');
+    await H.page.click('.v2-couple__today-link');
+    await H.page.waitForSelector('.v2-curious__to-couple');
+    await H.page.click('.v2-curious__to-couple');
+    await H.page.waitForSelector('[data-room-state="steps"] .v2-steps__face-start');
+    assert.equal(await H.page.evaluate(() => location.hash), roomHash, '★「궁합 걸음으로」가 방 주소가 아니다');
+    assert.deepEqual(H.errors, []);
+  } finally { await H.ctx.close(); }
 }));
 
 test('B6 정할 것 — vi 기기 게스트가 KR 호스트 v2 방에(기존 join 로케일 규칙 그대로 · PNG 1 · 단언 = 막다른 길 0 · 음력 칸 0)', OPTS, () => withEnv(async () => {

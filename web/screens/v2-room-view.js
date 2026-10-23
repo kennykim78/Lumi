@@ -26,8 +26,10 @@ import { line, backButton, ensureV2Styles, NAME_MAX } from './v2-skeleton-bits.j
 import { curiousSignal0 } from './v2-curious-steps.js';
 import { renderV2CoupleSteps, roomChipEl, hourCell, PACK } from './v2-couple-steps.js';
 import {
-  roomShapeOf, roomInputs, dayDiffers, forgetRoomPointer, ROOM_SENDS_HOUR,
+  roomShapeOf, roomInputs, dayDiffers, forgetRoomPointer, roomHashOf, ROOM_SENDS_HOUR,
 } from './v2-room.js';
+/* ★방 「상대의 오늘 보기 ›」 왕복의 메모리 손 — 방에 돌아오면 놓는다(0364 §16 DR2 ② · 상대 정보가 메모리에 남아 다른 면으로 새지 않게). */
+import { dropCoupleScene } from '../v2CoupleHold.js';
 
 /** 폴링 간격(호스트 · v1 소프트잠금과 같다) · 연결 배너 문턱(O5 와 같다). */
 const POLL_INTERVAL_MS = 2500;
@@ -191,10 +193,11 @@ async function shareInvite(url) {
 
 /**
  * ★방 안 걸음(19c · 19d · 19e · 19h) — 궁합 면 그대로 + room 옵션. ⛔공유층 입력 = 서버 get 값 둘(덧 7).
- * @param {{room:object, meId:string, today:string, onLeave:()=>void, onPicker?:(q:HTMLElement)=>void}} p
+ *   curiousBack = 「상대의 오늘 보기 ›」의 돌아올 방 주소 — 호스트(앱)만 준다 · 게스트 문서는 null(링크 0 · 0364 §16 DR2 ②).
+ * @param {{room:object, meId:string, today:string, onLeave:()=>void, onPicker?:(q:HTMLElement)=>void, curiousBack?:string|null}} p
  * @returns {HTMLElement|null} 못 읽으면 null(호출부 = 19g ③)
  */
-export function roomStepsView({ room, meId, today, onLeave, onPicker }) {
+export function roomStepsView({ room, meId, today, onLeave, onPicker, curiousBack = null }) {
   const inputs = roomInputs(room, meId);
   if (!inputs || !inputs.them) return null;
   const themName = (inputs.themMember.nickname && String(inputs.themMember.nickname).trim()) || t('v2steps.namePlaceholder');
@@ -208,6 +211,7 @@ export function roomStepsView({ room, meId, today, onLeave, onPicker }) {
       ttl: t('party.ttlNotice'),
       onLeave,
       onPicker,
+      curiousBack,
     },
   });
   ensureRoomStyles(document);
@@ -223,6 +227,8 @@ export function roomStepsView({ room, meId, today, onLeave, onPicker }) {
  * @returns {{stop:()=>void}}
  */
 export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () => deviceToday() }) {
+  /* ★상대 보기에서 방으로 돌아왔다 — 잡아 둔 상대(서버 값 · 메모리)를 놓는다(방은 서버 값으로 다시 선다 · 0364 §16 DR2 ②). */
+  dropCoupleScene();
   let shown = null;                  // 'half' | 'steps' | 'end'
   let handle = null;
   const banner = ConnectionBanner({
@@ -263,7 +269,7 @@ export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () 
     if (handle) handle.stop();                            // 두 사람이 섰다 — 더 읽을 것이 없다(누수 0)
     banner.hide();
     const view = roomStepsView({
-      room, meId: room.hostId, today: today(), onLeave,
+      room, meId: room.hostId, today: today(), onLeave, curiousBack: roomHashOf(roomId),
       onPicker: wasHalf ? (q) => {
         const se = document.scrollingElement || document.documentElement;
         se.scrollTop = 0;                                 // ① 위치(맨 위)

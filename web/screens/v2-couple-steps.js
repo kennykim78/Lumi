@@ -449,14 +449,15 @@ function bandOf(direction, what) {
  *   partnerCalendar?: object|null,
  *   pickerLabels?: object,
  *   room?: {chipName:string, frame?:{me:string, them:string}|null, dayChip?:string|null, ttl:string,
- *     onLeave:()=>void, onPicker?:(q:HTMLElement)=>void}|null
+ *     onLeave:()=>void, onPicker?:(q:HTMLElement)=>void, curiousBack?:string|null}|null
  * }} [opts] face = 관계 고르기에서 미리 골라 둘 면(저장 0 · 다시 고를 수 있다) · partner = 주입 상대(partnerOf 꼴 + 틀 라벨 이름) ·
  *   partnerCalendar = 상대 생일 칸의 달력 옵션(「나」 칸과 같은 BirthPicker calendar 옵션 · 표 없는 나라 = null = 달력 칸 0) ·
  *   pickerLabels = 그 피커의 글자(라우트가 t() 로 준다 · 이 모듈 리터럴 0) ·
  *   ★room = 두 사람 방 안(판정 0364 §3 DR · 09장 §2-f · 판 RC26-P 19c · 19d · 19e · 19h) — 걸음은 그대로 쓰고(다시 그리기 0) 더하는 것은
  *   머리 방 칩(chipName · 규칙 ⑧ 한 줄 · 이름만 말줄임) · 방의 날 ≠ 기기 오늘이면 걸음 ① 두 틀 라벨(frame)과 구분선 위 날짜 칩(dayChip · G4) ·
  *   저장 안내 자리 = ttl(방에서는 생일이 서버를 6 시간 지난다 · storageNote 0) · 뒤로 = 걸음 → 관계 고르기 → onLeave(방에는 상대 칸이 없다) ·
- *   onPicker = 관계 고르기가 선 순간(해금 자동 전환의 포커스 착지 · 19d) · 「상대의 오늘 보기 ›」 0(아래 todayPair 주석).
+ *   onPicker = 관계 고르기가 선 순간(해금 자동 전환의 포커스 착지 · 19d) ·
+ *   curiousBack = 「상대의 오늘 보기 ›」의 돌아올 방 주소(호스트 앱만 · 0364 §16 DR2 ② · 없으면 링크 0 = 게스트 문서).
  * @returns {HTMLElement}
  */
 export function renderV2CoupleSteps(person, when, opts = {}) {
@@ -468,7 +469,8 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
      앞 판은 두 길 다 새로 그려 상대 칸(빈 칸)으로 떨어졌다(굴린 장면은 같은 상대를 다시 넣어야 복원).
      ⛔새로 계산 0 · 저장 0 · 같은 나 · 같은 날일 때만(열쇠가 다르면 새로 그린다). 잠금 web/v2CoupleCuriousReturn.test.js. */
   const holdKey = sceneKeyOf(person, when);
-  /* ★방 안은 잡아 둔 면을 받지 않는다 — 방에는 「상대의 오늘 보기 ›」 왕복이 없다(같은 나 · 같은 날 직접 궁합 면을 방에 붙이지 않게). */
+  /* ★방 안은 잡아 둔 면을 받지 않는다 — 방의 「상대의 오늘 보기 ›」 왕복은 면(DOM)을 잡지 않고 방이 서버 값으로 다시 선다
+     (같은 나 · 같은 날 직접 궁합 면을 방에 붙이지 않게 · 0364 §16 DR2 ②). */
   const kept = room ? null : takeCoupleScene(holdKey);
   if (kept) return kept;
   const root = document.createElement('section');
@@ -512,12 +514,15 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
 
   /** 지금 상대(생일 · 시) — 「상대의 오늘 보기 ›」를 누를 때 연 자리와 같이 잡힌다(⛔저장 0 · 주소 0). */
   let current = null;
+  /** 지금 상대의 틀 라벨 이름 — 두 사람 방에서만 상대 보기 머리로 같이 넘긴다(방 칩과 같은 글자 · 0364 §16 DR2 ②). */
+  let currentName = null;
   /* ★★상대가 정해진 뒤의 길 하나 — 폼 제출과 주입(?p= · 두 사람 방)이 **같은 손**을 쓴다(0364 §3 DD 상대 주입).
      them = judgeCouple 이 받는 꼴(partnerOf · partnerFromSaved) · labels = 틀 라벨(나 · 상대). ⛔이 안에서 저장하는 것은
      액션 키(picks · 장면)뿐이다 — 앞 판 그대로. 덱 시드 · 액션 키의 상대 자리 = them.birth(저장 양력 · 사람 id · L4 와 같은 규칙). */
   const begin = (them, labels) => {
     const targetBirth = them.birth;
     current = them;                                     // ★「상대의 오늘 보기 ›」가 넘길 상대(메모리만 · 0336 §2-2 ①)
+    currentName = labels.them;
     Promise.all([loadV2Pack(PACK), loadV2Pack('tarot')]).then(([pack, tarotPack]) => {
       if (!pack || !tarotPack) { steps.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
       /* ★★**결과 걸음에서는 입력 칸을 숨긴다**(2026-09-28 · `0311 §3` 새 1 · 보드 `24ea57f` 꼴) —
@@ -588,7 +593,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
         };
         renderSteps(steps, coupleStepTexts(pack, paired.relation,
           cardTexts(pack, tarotPack, paired.tarot), myBand, face), labels, setRail, todays, scene,
-          room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: true } : {});
+          room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack } : {});
       };
       /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */
       picker.replaceChildren();
@@ -778,7 +783,15 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
   /* ★「상대의 오늘 보기 ›」를 누르는 순간 이 면을 잡는다(7f 왕복 · 위 takeCoupleScene 의 짝) — 이동은 링크가 그대로 한다. */
   root.addEventListener('click', (ev) => {
     const a = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('.v2-couple__today-link') : null;
-    if (a) holdCoupleScene(holdKey, root, COUPLE_FACE_HASH, COUPLE_CURIOUS_HASH, current);
+    if (!a) return;
+    /* ★두 사람 방(호스트 · 0364 §16 DR2 ②) — 면(DOM)은 잡지 않는다(null · 방 면이 방 밖 궁합 면으로 붙는 길 0 · 돌아오면 방이 서버 값으로 다시 선다) ·
+       상대 = 서버 get 값(current) · 이름 = 방 칩 글자 · 돌아갈 자리 = 방 주소(curiousBack). ⛔저장 0 — 메모리 손 하나. */
+    if (room) {
+      holdCoupleScene(holdKey, null, room.curiousBack, COUPLE_CURIOUS_HASH,
+        current ? { ...current, name: currentName, back: room.curiousBack } : null);
+      return;
+    }
+    holdCoupleScene(holdKey, root, COUPLE_FACE_HASH, COUPLE_CURIOUS_HASH, current);
   });
 
   /* ★★주입 상대(0364 §3 DD · ?p= · 두 사람 방) — 폼을 건너뛰고 관계 고르기에서 선다(폼 제출과 같은 begin).
@@ -980,8 +993,8 @@ export const COUPLE_CURIOUS_HASH = (() => {
  */
 export function todayPair(signal0, labels, opts = {}) {
   /* ★두 사람 방(0364 DR · G4) — 방의 날 ≠ 기기 오늘이면 틀 라벨 = 「그날의 나」·「그날의 {name}」(frame · 이미 t 로 채운 글자).
-     ★방 안에서는 「상대의 오늘 보기 ›」가 서지 않는다(noLink) — 그 왕복의 돌아올 주소가 궁합 면(#/v2/couple)뿐이고(방 주소 아님) ·
-     게스트 문서(join)는 그 주소를 모른다 · 상대 보기는 윤달 「몰라요」 후보를 싣지 않는다(v2-curious-steps 의 held.birth 한 칸). */
+     ★방 안 「상대의 오늘 보기 ›」(0364 §16 DR2 ②) — 호스트(앱)만 선다: 돌아올 주소 = 방 주소 · 상대 = 서버 get 값 · 후보까지(curiousInputOf).
+     게스트 문서(join)는 앱 면이 없다 ⇒ noLink(없음이 정답 · OPEN-1 (142)). */
   const frame = opts.frame || null;
   const row = document.createElement('div');
   row.className = 'v2-couple__today';

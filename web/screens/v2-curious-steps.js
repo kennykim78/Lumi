@@ -46,6 +46,33 @@ export function curiousSignal0(pack, targetTrace) {
   return { key, text: v };
 }
 
+/** 윤달 「몰라요」 ∧ 두 후보일 때 판단으로 넘기는 음력 칸(v2-couple-steps.js 의 LEAP_UNKNOWN_KEYS 와 같은 이름). */
+const LEAP_UNKNOWN_KEYS = Object.freeze(['calendar', 'leapMonth', 'lunarDate', 'birthCandidates']);
+
+/**
+ * ★궁합 면이 넘긴 상대 → 그 사람의 오늘 판단 입력(순수 · DOM 0 · 시험이 바로 잰다 · 판정 0364 §16 DR2 ②).
+ *   걸음 ① 오른쪽 카드와 **같은 입력**이다 — 생일 · 태어난 시 · 그리고 윤달 「몰라요」 ∧ 두 후보면 후보 · 달력 칸까지.
+ *   앞 판은 생일 · 시 두 칸만 실어 후보가 빠졌다(그러면 판단이 평달 하나로 떨어져 카드와 다른 한 줄이 섰다).
+ *   ⛔이름 · 돌아갈 주소 같은 다른 칸은 판단에 안 간다(03장 한 줄).
+ * @param {{birth:string, hour?:number|null, birthCandidates?:string[]}} held
+ * @param {string} when
+ */
+export function curiousInputOf(held, when) {
+  const who = held.hour == null ? { birth: held.birth, when } : { birth: held.birth, hour: held.hour, when };
+  if (held.birthCandidates !== undefined) for (const k of LEAP_UNKNOWN_KEYS) who[k] = held[k];
+  return who;
+}
+
+/**
+ * ★돌아갈 자리 — 잡아 둔 상대가 든 주소(두 사람 방 = 그 방 주소 · 0364 §16 DR2 ②) · 없으면 궁합 면.
+ *   ⛔해시 꼴이 아니면 쓰지 않는다(조용히 이상한 곳으로 안 보낸다 · 궁합 면으로 간다).
+ * @param {{back?:string}|null} held
+ */
+export function curiousBackOf(held) {
+  const b = held && typeof held.back === 'string' ? held.back : '';
+  return b.startsWith('#/') ? b : CURIOUS_BACK_HASH;
+}
+
 /**
  * 화면을 그린다. ⛔라우터 말고는 아무도 안 부른다(링크 0).
  *
@@ -64,10 +91,13 @@ export function renderV2CuriousSteps(when) {
   /* ★★머리 = 컴프 7f 「‹ · {상대 이름}의 오늘」(2026-09-28 · `0311 §5` 5 · C1) — 앞 판은 제목 글자만 있었다.
      ⛔이름은 **부르는 말**이다(03장) — 비면 자리 글자 「상대」가 서고, 계산에는 **안 들어간다**.
      ★뒤로 가는 손 = 공용 부품(보드 · 궁합과 같은 단추) — 7f 「머리의 뒤로 · 아래 「궁합 걸음으로」 둘 다 연 자리로」. */
+  /* ★잡아 둔 상대를 먼저 본다 — 돌아갈 자리(방에서 왔으면 그 방 주소)가 거기 든다(0364 §16 DR2 ②). */
+  const held = heldPartner();
+  const backHash = curiousBackOf(held);
   const head = document.createElement('div');
   head.className = 'v2-steps__head';
   const back = backButton();
-  back.addEventListener('click', () => { location.hash = CURIOUS_BACK_HASH; });
+  back.addEventListener('click', () => { location.hash = backHash; });
   head.appendChild(back);
   const title = line('t-h2 v2-steps__title', t('v2steps.theirToday').replace('{name}', t('v2steps.namePlaceholder')));
   head.appendChild(title);
@@ -108,7 +138,7 @@ export function renderV2CuriousSteps(when) {
       toCouple.type = 'button';
       toCouple.className = 'v2-curious__to-couple';
       toCouple.textContent = t('v2steps.curiousBack');
-      toCouple.addEventListener('click', () => { location.hash = CURIOUS_BACK_HASH; });
+      toCouple.addEventListener('click', () => { location.hash = backHash; });
       out.appendChild(toCouple);
     });
   };
@@ -128,12 +158,13 @@ export function renderV2CuriousSteps(when) {
 
   /* ★★궁합 면 「상대의 오늘 보기 ›」로 왔으면 **폼 없이** 그 사람의 오늘(판정 0336 §2-2 ① · 0334 §2-10 「폼은 주소 직접 진입에서만」).
      상대는 왕복 손(v2CoupleHold · 메모리만)이 든 것 — ⛔주소에 생일 0 · 새 키 0 · 네트워크 0 · 저장 호출 0(이름을 **읽기만** 한다).
-     태어난 시는 궁합 면이 이미 받은 값이 있을 때만 같이 넘긴다 — 걸음 ① 오른쪽 카드와 **같은 입력**(같은 한 줄)이다. */
-  const held = heldPartner();
+     태어난 시는 궁합 면이 이미 받은 값이 있을 때만 같이 넘긴다 — 걸음 ① 오른쪽 카드와 **같은 입력**(같은 한 줄 · curiousInputOf)이다.
+     ★두 사람 방에서 왔으면(0364 §16 DR2 ②) 상대 = 서버 get 값 · 이름 = 방 칩과 같은 글자(held.name) — 기기 저장소를 **읽지도 않는다**
+     (부르는 이름 읽기는 저장소 탐침 쓰기를 한다 · 방에서 받은 상대 정보는 이 기기에 안 남는다 · K-023 (4)). */
   if (held) {
     form.hidden = true;
-    const who = held.hour == null ? { birth: held.birth, when } : { birth: held.birth, hour: held.hour, when };
-    show(who, callNameOf(held.birth) || t('v2steps.namePlaceholder'));
+    const name = typeof held.name === 'string' && held.name ? held.name : (callNameOf(held.birth) || t('v2steps.namePlaceholder'));
+    show(curiousInputOf(held, when), name);
   }
 
   out.className = 'v2-steps__steps';
