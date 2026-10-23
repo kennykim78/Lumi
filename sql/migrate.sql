@@ -56,3 +56,13 @@ CREATE TABLE IF NOT EXISTS lumi_shares (
 --   NULL = 아직 안 열림 · 기존 행 NULL(회귀 0) · 칸 추가만 · AFTER 없음(프로덕 칸 순서 미측정).
 ALTER TABLE rooms
   ADD COLUMN IF NOT EXISTS opened_at DATETIME DEFAULT NULL;
+
+-- 0364 DB(0362 §10-4 · P1 §3-c): 두 사람 방(v2) — 태어난 시 · 음력 메타 · 방의 날.
+--   칸 추가만 · 기존 행 NULL(회귀 0) · AFTER 없음. room.php 는 칸이 없는 DB 에서도 옛 꼴로 산다(앞뒤 호환).
+--   members.hour = 0..23 · NULL = 모름/안 보냄.
+--   members.cal  = NULL(양력) 또는 'lunar:YYYY-MM-DD:leap|normal|unknown'(최대 24자).
+--   rooms.day    = 방의 날(호스트 기기 그날 YYYY-MM-DD) · NULL = v1 방. kind='pair' ∧ day 있음 = v2 방.
+--   PII: hour · cal 은 members 행이라 방 TTL 만료 때 rooms ON DELETE CASCADE 로 같이 지워진다.
+ALTER TABLE members ADD COLUMN IF NOT EXISTS hour TINYINT NULL;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS cal VARCHAR(24) NULL;
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS day CHAR(10) NULL;

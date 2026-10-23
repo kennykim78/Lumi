@@ -52,6 +52,47 @@ function validBirth(s) {
   return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 }
 
+/* ── 0364 DB — 두 사람 방(v2) 칸 셋(hour · cal · day) — `api/room.php` 와 **같은 키 · 같은 검증** ──
+ *   ★정규식 원문 = room.php ROOM_CAL_RE · ROOM_DAY_RE(`/D` 빼고 · JS 의 `$` 는 끝 줄바꿈을 안 받는다 = PHP `/D`).
+ *     `tools/room-pair-cols.test.mjs` PC7 이 글자로 잠근다.
+ *   ★옛 서버 흉내 스위치 `LUMI_MOCK_NO_PAIR_COLS=1` — 검증은 하고 세 키는 저장도 응답도 안 한다
+ *     (마이그레이션 안 간 room.php 가 정확히 이 모양 · PC5). */
+export const MOCK_CAL_RE = /^lunar:(?:19|20)\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|30):(?:leap|normal|unknown)$/;
+export const MOCK_DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const MOCK_HOUR_RE = /^\d{1,2}$/;
+const noPairCols = () => process.env.LUMI_MOCK_NO_PAIR_COLS === '1';
+
+/** hour — 0..23 정수(정수값 수 · 숫자 문자열 포함) → 수 · 그 밖(bool 포함) → null. 400 없음. */
+function parseHour(v) {
+  let h = null;
+  if (typeof v === 'number' && Number.isInteger(v)) h = v;
+  else if (typeof v === 'string' && MOCK_HOUR_RE.test(v)) h = Number(v);
+  return h !== null && h >= 0 && h <= 23 ? h : null;
+}
+/** cal — 없음/null/'' → { ok, value:null } · 꼴 밖(비문자열 포함) → { ok:false }. */
+function parseCal(v) {
+  if (v === undefined || v === null || v === '') return { ok: true, value: null };
+  if (typeof v !== 'string' || !MOCK_CAL_RE.test(v)) return { ok: false };
+  return { ok: true, value: v };
+}
+/** 로컬 날짜 YYYY-MM-DD 의 「오늘과의 일 수」 — DB 의 DATEDIFF(?, NOW()) 대응(목 = 프로세스 시계). */
+function dayDiffFromToday(s) {
+  const [y, m, d] = s.split('-').map(Number);
+  const that = new Date(y, m - 1, d);
+  if (that.getFullYear() !== y || that.getMonth() !== m - 1 || that.getDate() !== d) return null; // checkdate
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((that - today) / 86400000);
+}
+/** day(create 만) — 없음/null/'' → { ok, value:null } · 꼴 ∧ 실재 ∧ ±1 일 아니면 { ok:false }. */
+function parseDay(v) {
+  if (v === undefined || v === null || v === '') return { ok: true, value: null };
+  if (typeof v !== 'string' || !MOCK_DAY_RE.test(v)) return { ok: false };
+  const diff = dayDiffFromToday(v);
+  if (diff === null || Math.abs(diff) > 1) return { ok: false };
+  return { ok: true, value: v };
+}
+
 /** 요청 바디 읽기(JSON 우선, 폼/쿼리 폴백). */
 async function readInput(req, url) {
   const q = Object.fromEntries(url.searchParams.entries());
@@ -89,16 +130,28 @@ function roomCreate(inp, res) {
   let kind = inp.kind;
   if (kind !== 'pair' && kind !== 'party') kind = 'party';
   if (birth && !validBirth(birth)) return send(res, 400, { error: 'invalid_birth' });
+  // 0364 — room.php 와 같은 자리 · 같은 순서(hour → cal → day → 파티 방 day 거절).
+  const hour = parseHour(inp.hour);
+  const cal = parseCal(inp.cal);
+  if (!cal.ok) return send(res, 400, { error: 'invalid_cal' });
+  const day = parseDay(inp.day);
+  if (!day.ok) return send(res, 400, { error: 'invalid_day' });
+  if (day.value !== null && kind !== 'pair') return send(res, 400, { error: 'invalid_day' });
+  const cols = !noPairCols();
 
   const now = Date.now();
   const roomId = genId();
   const hostId = genId();
   const code = freshCode();
   const members = [];
-  if (birth) members.push({ id: hostId, nickname, birth, createdAt: now });
+  if (birth) {
+    members.push({ id: hostId, nickname, birth, createdAt: now,
+      ...(cols ? { hour, cal: cal.value } : {}) });
+  }
   rooms.set(roomId, {
     id: roomId, code, hostId, kind, country, locale,
     closeFriends: false, createdAt: now, expiresAt: now + ROOM_TTL_MS, members,
+    ...(cols ? { day: day.value } : {}),
   });
   codeIndex.set(code, roomId);
   return send(res, 200, { roomId, code });
@@ -118,6 +171,13 @@ function roomJoin(inp, res) {
   const nickname = inp.nickname || null;
   if (!birth) return send(res, 400, { error: 'missing_fields', message: 'birth 필요' });
   if (!validBirth(birth)) return send(res, 400, { error: 'invalid_birth' });
+  // 0364 — 합류는 hour · cal 만(day 는 호스트 create 의 방의 날).
+  const hasHour = Object.prototype.hasOwnProperty.call(inp, 'hour');
+  const hasCal = Object.prototype.hasOwnProperty.call(inp, 'cal');
+  const hour = parseHour(inp.hour);
+  const cal = parseCal(inp.cal);
+  if (!cal.ok) return send(res, 400, { error: 'invalid_cal' });
+  const cols = !noPairCols();
   if (!code && !roomId) return send(res, 400, { error: 'missing_fields', message: 'code 또는 roomId 필요' });
 
   const room = findRoom({ code, roomId });
@@ -129,14 +189,20 @@ function roomJoin(inp, res) {
   }
   // 멱등 재합류: 같은 (birth, nickname) 멤버가 있으면 기존 memberId 반환.
   const existing = room.members.find((m) => m.birth === birth && (m.nickname || null) === nickname);
-  if (existing) return send(res, 200, { roomId: room.id, memberId: existing.id });
+  if (existing) {
+    // 0364 — 몸에 키가 있을 때만 고친다(키 없는 옛 클라 재합류 = 값 유지 · room.php UPDATE IF(?,?,col) 와 같음).
+    if (cols && hasHour) existing.hour = hour;
+    if (cols && hasCal) existing.cal = cal.value;
+    return send(res, 200, { roomId: room.id, memberId: existing.id });
+  }
 
   const cap = room.kind === 'pair' ? PAIR_MAX : PARTY_MAX;
   if (room.members.length >= cap) {
     return send(res, 409, { error: 'room_full', message: `방 인원 상한(${cap}) 초과` });
   }
   const memberId = genId();
-  room.members.push({ id: memberId, nickname, birth, createdAt: Date.now() });
+  room.members.push({ id: memberId, nickname, birth, createdAt: Date.now(),
+    ...(cols ? { hour, cal: cal.value } : {}) });
   return send(res, 200, { roomId: room.id, memberId });
 }
 
@@ -150,12 +216,15 @@ function roomGet(inp, res) {
     codeIndex.delete(room.code);
     return send(res, 404, { error: 'room_not_found' });
   }
+  // 0364 — 세 키는 칸이 있을 때만(옛 서버 흉내면 셋 다 아예 안 싣는다 · room.php $hasPairCols 와 같음).
+  const cols = !noPairCols();
   return send(res, 200, {
     id: room.id,
     code: room.code,
     hostId: room.hostId,
     kind: room.kind,
-    members: room.members.map((m) => ({ id: m.id, nickname: m.nickname, birth: m.birth })),
+    members: room.members.map((m) => ({ id: m.id, nickname: m.nickname, birth: m.birth,
+      ...(cols ? { hour: m.hour ?? null, cal: m.cal ?? null } : {}) })),
     country: room.country,
     locale: room.locale,
     createdAt: room.createdAt,
@@ -172,6 +241,7 @@ function roomGet(inp, res) {
      *     ⇒ **음성 대조군을 스위치로 고정**한다 — 아무 때나 다시 돌릴 수 있어야 대조군이다. */
     ...(process.env.LUMI_MOCK_NO_OPENED === '1' ? {} : { openedAt: room.openedAt || null }),
     nextPollMs: NEXT_POLL_MS,
+    ...(cols ? { day: room.day ?? null } : {}),
   });
 }
 

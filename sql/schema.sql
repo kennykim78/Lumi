@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS rooms (
   close_friends TINYINT(1)  NOT NULL DEFAULT 0,        -- 친한친구 모드(매운맛/villain 게이트). 기본 off·프라이버시. 서버는 플래그만 동기화(정책 게이트는 클라).
   created_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   expires_at  DATETIME      NOT NULL,           -- TTL: 만료 시 방·멤버 삭제
+  day         CHAR(10) NULL,                    -- 0364: 방의 날(YYYY-MM-DD) · NULL = v1 방 · kind='pair' ∧ day = v2 방
   PRIMARY KEY (id),
   UNIQUE KEY uniq_code (code),                  -- 활성 코드 충돌 방지 + 조회 인덱스
   KEY idx_expires (expires_at)                  -- cleanup 스캔용
@@ -38,6 +39,8 @@ CREATE TABLE IF NOT EXISTS members (
   birth       VARCHAR(10)   NOT NULL,           -- YYYY-MM-DD
   nickname    VARCHAR(40)   DEFAULT NULL,
   created_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  hour        TINYINT NULL,                     -- 0364: 태어난 시 0..23 · NULL = 모름/안 보냄(방 TTL 로 같이 삭제)
+  cal         VARCHAR(24) NULL,                 -- 0364: NULL = 양력 · 'lunar:YYYY-MM-DD:leap|normal|unknown'
   PRIMARY KEY (id),
   KEY idx_room (room_id),                       -- get(roomId) 로스터 조회
   CONSTRAINT fk_members_room

@@ -1,0 +1,263 @@
+/**
+ * ★두 사람 방 서버 델타 — 칸 셋(`members.hour` · `members.cal` · `rooms.day`) **정적 잠금**(0364 §3 DB · 0362 §10-4).
+ *
+ * ⚠️★**이 잠금이 보는 것 / 안 보는 것**(상위 조항 — 관측 대상을 먼저 적는다):
+ *   · **본다** — ① `sql/migrate.sql` 이 세 칸을 `ADD COLUMN IF NOT EXISTS` 로만 더한다 · 파괴 키워드 0
+ *     ② `sql/schema.sql` CREATE 에 같은 세 칸 ③ `api/room.php` get 응답 키 집합(소스에서 뽑음) =
+ *     목 백엔드(`tools/mock-api.mjs`) get 응답 키 집합 — 새 DB 꼴 · 옛 DB 꼴(`LUMI_MOCK_NO_PAIR_COLS=1`) 둘 다
+ *     ④ 목의 검증(hour 0..23 아니면 null · cal 꼴 아니면 400 · day 실재 ∧ ±1 일 아니면 400) 왕복
+ *     ⑤ room.php 와 목의 cal · day 정규식 원문이 같다(「같은 검증」을 글자로)
+ *     ⑥ room.php 의 앵커 정규식(작은따옴표 `'/^…$/…'` 리터럴) 전부가 `D` 플래그 또는 `\z` 로 끝난다
+ *        (0364 §9-4 덧 ⑤ — `$` 만이면 끝 줄바꿈 `"1995-01-01\n"` 이 통과한다)
+ *     ⑦ 목에서 파티 방 + `day` → 400(0364 §9-4 덧 ⑥ — `day` 는 v2 두 사람 방의 표지).
+ *   · ⛔**안 본다** — room.php 의 큰따옴표 정규식 · 변수로 조립한 정규식(지금 0 · 생기면 ⑥ 이 못 본다).
+ *   · ⛔**안 본다** — **PHP 실행 · DB**. 칸 없는 DB · 칸 있는 DB · 400 · 409 · 410 · 재합류 COUNT · UPDATE 의
+ *     실측은 이 초록이 아니라 수동 하네스 `tools/room-pair-cols-harness.mjs` 의 원자료
+ *     `_workspace/0364/DB/*.txt` 다. **초록을 그 근거로 오독하지 마라.**
+ *   · ⛔**안 본다** — 클라이언트(`web/roomClient.js` · `web/join.js`)가 이 키를 어떻게 읽는지(DR 몫).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize } from 'node:path';
+import { Readable } from 'node:stream';
+import * as mock from './mock-api.mjs';
+
+const { handleMockApi } = mock;
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+
+/** 세 칸 — 0362 §10-4 DB 위임 글의 정의 그대로(구현을 베끼지 않는다). */
+const NEW_COLS = Object.freeze([
+  { table: 'members', col: 'hour', type: 'TINYINT NULL' },
+  { table: 'members', col: 'cal', type: 'VARCHAR(24) NULL' },
+  { table: 'rooms', col: 'day', type: 'CHAR(10) NULL' },
+]);
+
+/** SQL `--` 줄 주석을 걷는다(주석 안 낱말이 파괴 키워드로 잡히지 않게). */
+function stripSqlComments(sql) {
+  return sql.replace(/--[^\n]*/g, '');
+}
+/** 문장 단위로 쪼개 공백을 하나로. */
+function statements(sql) {
+  return stripSqlComments(sql).split(';').map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+}
+const DESTRUCTIVE = /\b(DROP|MODIFY|CHANGE|RENAME|TRUNCATE|DELETE|UPDATE|REPLACE)\b/i;
+
+test('PC1 migrate.sql — 세 칸이 ADD COLUMN IF NOT EXISTS 로 있다', () => {
+  const st = statements(read('sql/migrate.sql'));
+  for (const c of NEW_COLS) {
+    const want = 'ALTER TABLE ' + c.table + ' ADD COLUMN IF NOT EXISTS ' + c.col + ' ' + c.type;
+    const hit = st.filter((s) => s.toUpperCase() === want.toUpperCase());
+    assert.equal(hit.length, 1, 'migrate.sql 에 「' + want + '」 문장이 ' + hit.length + '개');
+  }
+});
+
+test('PC2 migrate.sql — 모든 ALTER 는 ADD COLUMN IF NOT EXISTS 뿐 · 파괴 키워드 0 (양성 대조 포함)', () => {
+  const st = statements(read('sql/migrate.sql'));
+  const alters = st.filter((s) => /^ALTER TABLE/i.test(s));
+  assert.ok(alters.length >= NEW_COLS.length, 'ALTER 문장을 못 찾았다 — 자가 비었다');
+  for (const s of alters) {
+    assert.match(s, /^ALTER TABLE \w+ ADD COLUMN IF NOT EXISTS \w+ /i, '추가만이 아닌 ALTER: ' + s.slice(0, 80));
+    assert.equal((s.match(/\bADD\b/gi) || []).length, 1, '한 문장에 ADD 가 둘 이상(쉼표로 다른 절을 숨길 수 있다): ' + s.slice(0, 80));
+  }
+  for (const s of st) assert.ok(!DESTRUCTIVE.test(s), '파괴 키워드: ' + s.slice(0, 80));
+  // 양성 대조 — 탐지기가 실제로 문다.
+  assert.ok(DESTRUCTIVE.test('ALTER TABLE members DROP COLUMN hour'), '탐지기가 DROP 을 못 문다');
+  assert.ok(DESTRUCTIVE.test('ALTER TABLE members MODIFY cal VARCHAR(8)'), '탐지기가 MODIFY 를 못 문다');
+  assert.ok(!DESTRUCTIVE.test(statements('-- DROP 은 주석이다\nSELECT 1;')[0]), '주석 안 낱말을 문다(너무 넓다)');
+});
+
+/** CREATE TABLE <t> ( … ) 몸을 뽑는다. */
+function createBody(sql, table) {
+  const m = stripSqlComments(sql).match(new RegExp('CREATE TABLE IF NOT EXISTS ' + table + ' \\(([\\s\\S]*?)\\) ENGINE', 'i'));
+  assert.ok(m, 'schema.sql 에서 CREATE TABLE ' + table + ' 를 못 찾았다');
+  return m[1].replace(/\s+/g, ' ');
+}
+
+test('PC3 schema.sql — CREATE 에도 같은 세 칸(새 배포용)', () => {
+  const sql = read('sql/schema.sql');
+  for (const c of NEW_COLS) {
+    const body = createBody(sql, c.table);
+    const re = new RegExp('(^|, )' + c.col + ' ' + c.type.replace(/[()]/g, '\\$&') + '(,|$)', 'i');
+    assert.match(body, re, 'schema.sql ' + c.table + ' 에 「' + c.col + ' ' + c.type + '」 없음');
+  }
+});
+
+/* ── room.php get 응답 키(소스에서) ─────────────────────────────── */
+function stripPhpComments(src) {
+  return src
+    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
+    .replace(/(^|\n)([^\n]*?)(\/\/[^\n]*)/g, (m, a, b, c) => a + b + c.replace(/[^\n]/g, ' '));
+}
+function phpGetKeys() {
+  const src = stripPhpComments(read('api/room.php'));
+  const i = src.indexOf('function room_get(');
+  const j = src.indexOf('function room_update(');
+  assert.ok(i > 0 && j > i, 'room_get 을 못 찾았다 — 이 잠금의 좌표가 깨졌다');
+  const body = src.slice(i, j);
+  const a = body.indexOf('array_map(');
+  const b = body.indexOf('}, $rows)', a);
+  assert.ok(a > 0 && b > a, 'members array_map 을 못 찾았다');
+  const mapSeg = body.slice(a, b);
+  /* 성공 응답만 — 오류 응답(`json_out(['error' => …])`)의 키를 세지 않게 `$out = [ … ];` 덩어리와
+   *   그 뒤 `$out['k'] =` 덧붙임만 본다. */
+  const o = body.indexOf('$out = [');
+  assert.ok(o > b, '성공 응답 `$out = [` 를 못 찾았다 — 이 잠금의 좌표가 깨졌다');
+  const rest = body.slice(o);
+  const lit = (s) => [...s.matchAll(/'(\w+)'\s*=>/g)].map((m) => m[1]);
+  const member = new Set([...lit(mapSeg), ...[...mapSeg.matchAll(/\$e\['(\w+)'\]\s*=(?!=)/g)].map((m) => m[1])]);
+  const top = new Set([...lit(rest), ...[...rest.matchAll(/\$out\['(\w+)'\]\s*=(?!=)/g)].map((m) => m[1])]);
+  return { top, member };
+}
+
+/* ── 목 호출 ─────────────────────────────── */
+async function call(action, body) {
+  let status = 0;
+  let payload = null;
+  const res = {
+    writeHead(s) { status = s; return res; },
+    setHeader() {},
+    end(s) { payload = JSON.parse(s || '{}'); },
+  };
+  const req = Readable.from([Buffer.from(JSON.stringify(body))]);
+  req.method = 'POST';
+  await handleMockApi(req, res, new URL('http://x/api/room.php?action=' + action));
+  return { status, body: payload };
+}
+function localToday(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+const sortedKeys = (s) => [...s].sort().join(',');
+
+test('PC4 ★목 get 키 집합 = room.php get 키 집합(칸 있는 DB 꼴)', async () => {
+  const php = phpGetKeys();
+  assert.ok(php.top.has('day') && php.member.has('hour') && php.member.has('cal'),
+    'room.php get 이 세 키를 안 낸다: top=' + sortedKeys(php.top) + ' member=' + sortedKeys(php.member));
+  const made = await call('create', { kind: 'pair', birth: '1990-11-03', nickname: '예나', hour: 7, cal: null, day: localToday() });
+  assert.equal(made.status, 200, JSON.stringify(made.body));
+  const got = await call('get', { roomId: made.body.roomId });
+  assert.equal(got.status, 200);
+  assert.equal(sortedKeys(Object.keys(got.body)), sortedKeys(php.top), '목 ↔ room.php 최상위 키가 다르다');
+  assert.equal(sortedKeys(Object.keys(got.body.members[0])), sortedKeys(php.member), '목 ↔ room.php 멤버 키가 다르다');
+});
+
+test('PC5 ★옛 DB 꼴(LUMI_MOCK_NO_PAIR_COLS=1) — 세 키가 아예 없다 · 나머지는 room.php 와 같다', async () => {
+  const php = phpGetKeys();
+  process.env.LUMI_MOCK_NO_PAIR_COLS = '1';
+  try {
+    const made = await call('create', { kind: 'pair', birth: '1990-11-03', nickname: '예나', hour: 7, day: localToday() });
+    assert.equal(made.status, 200, '옛 DB 에서 새 클라 몸이 200 이 아니다: ' + JSON.stringify(made.body));
+    const got = await call('get', { roomId: made.body.roomId });
+    const top = new Set(php.top); top.delete('day');
+    const mem = new Set(php.member); mem.delete('hour'); mem.delete('cal');
+    assert.equal(sortedKeys(Object.keys(got.body)), sortedKeys(top));
+    assert.equal(sortedKeys(Object.keys(got.body.members[0])), sortedKeys(mem));
+  } finally {
+    delete process.env.LUMI_MOCK_NO_PAIR_COLS;
+  }
+});
+
+test('PC6 목 검증 왕복 — hour · cal · day · 재합류 UPDATE · party 는 null', async () => {
+  const today = localToday();
+  const cal = 'lunar:1990-09-15:unknown';
+  const made = await call('create', { kind: 'pair', birth: '1990-11-03', nickname: '예나', hour: 7, cal, day: today });
+  assert.equal(made.status, 200);
+  const rid = made.body.roomId;
+  let g = (await call('get', { roomId: rid })).body;
+  assert.equal(g.day, today);
+  assert.deepEqual([g.members[0].hour, g.members[0].cal], [7, cal]);
+
+  // hour — 0..23 정수 아니면 null(400 아님)
+  for (const [h, want] of [[23, 23], [0, 0], ['5', 5], [24, null], [-1, null], ['abc', null], [true, null], [7.5, null]]) {
+    const r = await call('create', { kind: 'pair', birth: '1991-01-01', nickname: 'h', hour: h, day: today });
+    assert.equal(r.status, 200, 'hour ' + JSON.stringify(h) + ' 가 400 이 됐다');
+    const gg = (await call('get', { roomId: r.body.roomId })).body;
+    assert.equal(gg.members[0].hour, want, 'hour ' + JSON.stringify(h));
+  }
+  // cal — 꼴 아니면 400
+  for (const bad of ['solar', 'lunar:1990-13-01:leap', 'lunar:1990-01-31:leap', 'lunar:1990-01-01:maybe', 'lunar:1990-01-01:leap\n', 5, ['lunar:1990-01-01:leap']]) {
+    const r = await call('create', { kind: 'pair', birth: '1991-01-01', nickname: 'c', cal: bad, day: today });
+    assert.equal(r.status, 400, 'cal ' + JSON.stringify(bad) + ' 가 400 이 아니다');
+    assert.equal(r.body.error, 'invalid_cal');
+    const j = await call('join', { roomId: rid, birth: '1992-02-02', nickname: 'x', cal: bad });
+    assert.equal(j.status, 400, 'join cal ' + JSON.stringify(bad));
+  }
+  // day — 실재 날짜 ∧ ±1 일
+  for (const bad of [localToday(2), localToday(-2), '2026-02-30', '20261020', today + '\n', 7]) {
+    const r = await call('create', { kind: 'pair', birth: '1991-01-01', nickname: 'd', day: bad });
+    assert.equal(r.status, 400, 'day ' + JSON.stringify(bad) + ' 가 400 이 아니다');
+    assert.equal(r.body.error, 'invalid_day');
+  }
+  for (const ok of [localToday(1), localToday(-1)]) {
+    const r = await call('create', { kind: 'pair', birth: '1991-01-01', nickname: 'd', day: ok });
+    assert.equal(r.status, 200, 'day ' + ok + ' (±1) 가 막혔다');
+  }
+
+  // 합류 → 재합류에서 hour 고침 → UPDATE · 인원 그대로
+  const j1 = await call('join', { roomId: rid, birth: '1992-02-02', nickname: '지훈', hour: 3, cal: null });
+  assert.equal(j1.status, 200);
+  const j2 = await call('join', { roomId: rid, birth: '1992-02-02', nickname: '지훈', hour: 9 });
+  assert.equal(j2.body.memberId, j1.body.memberId, '재합류가 새 멤버를 만들었다');
+  g = (await call('get', { roomId: rid })).body;
+  assert.equal(g.members.length, 2);
+  assert.equal(g.members[1].hour, 9, '재합류의 고친 hour 가 안 먹었다');
+  // 키 없이 재합류(옛 클라) → 값 유지
+  await call('join', { roomId: rid, birth: '1992-02-02', nickname: '지훈' });
+  g = (await call('get', { roomId: rid })).body;
+  assert.equal(g.members[1].hour, 9, '옛 클라 재합류가 hour 를 지웠다');
+  // 셋째 → 409
+  const j3 = await call('join', { roomId: rid, birth: '1993-03-03', nickname: '셋' });
+  assert.equal(j3.status, 409);
+
+  // party + day → 400(0364 §9-4 덧 ⑥) · party 의 hour · cal 은 받는다
+  const pd = await call('create', { kind: 'party', birth: '1990-11-03', nickname: '예나', day: today });
+  assert.equal(pd.status, 400, '파티 방에 day 가 섰다');
+  assert.equal(pd.body.error, 'invalid_day');
+  const ph = await call('create', { kind: 'party', birth: '1990-11-03', nickname: '예나', hour: 5, cal });
+  assert.equal(ph.status, 200);
+  const phg = (await call('get', { roomId: ph.body.roomId })).body;
+  assert.deepEqual([phg.day, phg.members[0].hour, phg.members[0].cal], [null, 5, cal]);
+
+  // party — 새 키는 null
+  const p = await call('create', { kind: 'party', birth: '1990-11-03', nickname: '예나' });
+  const pg = (await call('get', { roomId: p.body.roomId })).body;
+  assert.equal(pg.day, null);
+  assert.deepEqual([pg.members[0].hour, pg.members[0].cal], [null, null]);
+});
+
+test('PC7 ★같은 검증을 글자로 — room.php 와 목의 cal · day 정규식 원문이 같다', () => {
+  const src = read('api/room.php');
+  const cal = src.match(/const ROOM_CAL_RE\s*=\s*'\/(.+)\/D';/);
+  const day = src.match(/const ROOM_DAY_RE\s*=\s*'\/(.+)\/D';/);
+  assert.ok(cal && day, 'room.php 에서 ROOM_CAL_RE · ROOM_DAY_RE 를 못 찾았다');
+  assert.ok(mock.MOCK_CAL_RE instanceof RegExp && mock.MOCK_DAY_RE instanceof RegExp, '목이 정규식을 안 내보낸다');
+  assert.equal(cal[1], mock.MOCK_CAL_RE.source, 'cal 정규식이 갈렸다');
+  assert.equal(day[1], mock.MOCK_DAY_RE.source, 'day 정규식이 갈렸다');
+  // 같은 정규식이 실제로 무는가(양성 · 음성)
+  assert.ok(mock.MOCK_CAL_RE.test('lunar:1990-09-15:leap') && !mock.MOCK_CAL_RE.test('lunar:1990-09-15:leap\n'));
+  assert.ok(mock.MOCK_DAY_RE.test('2026-10-20') && !mock.MOCK_DAY_RE.test('2026-1-20'));
+});
+
+/** 작은따옴표 PHP 정규식 리터럴 중 `^` 로 시작해 `$` 또는 `\z` 로 닫히는 것 — [원문, 끝, 플래그]. */
+function anchoredPhpRegexes(src) {
+  const re = new RegExp(String.raw`'\/\^[^'\n]*?(\$|\\z)\/([A-Za-z]*)'`, 'g');
+  return [...src.matchAll(re)].map((m) => ({ text: m[0], end: m[1], flags: m[2] }));
+}
+const endsSafe = (r) => r.end === '\\z' || r.flags.includes('D');
+
+test('PC8 ★room.php 의 앵커 정규식 전부 D 플래그 또는 \\z(끝 줄바꿈 통과 금지 · 0364 §9-4 덧 ⑤)', (t) => {
+  const src = stripPhpComments(read('api/room.php'));
+  const found = anchoredPhpRegexes(src);
+  const bad = found.filter((r) => !endsSafe(r)).map((r) => r.text);
+  t.diagnostic('room.php 앵커 정규식 ' + found.length + ' · D/\\z 아님 ' + bad.length);
+  assert.ok(found.length >= 1, '앵커 정규식을 하나도 못 찾았다 — 이 잠금의 좌표가 깨졌다(valid_birth 가 있다)');
+  assert.deepEqual(bad, [], 'D 도 \\z 도 없는 앵커 정규식');
+  // 양성 · 음성 대조 — 탐지기가 실제로 문다(빈 결과로 초록이 되지 않게).
+  const probe = anchoredPhpRegexes("x('/^(\\d{4})$/', 1); y('/^a$/D'); z('/^b\\z/');");
+  assert.deepEqual(probe.map(endsSafe), [false, true, true], '탐지기가 $ / D / \\z 를 못 가른다');
+});

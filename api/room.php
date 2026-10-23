@@ -20,6 +20,13 @@ const ROOM_TTL_SECONDS = 21600; // 6시간 — 모임 1회 수명(프라이버�
 const PARTY_MAX_MEMBERS = 12;   // party 방 멤버 상한(호스트 포함). 보드 엔진은 n≤11 게스트 상정 — 안전판.
 const PAIR_MAX_MEMBERS  = 2;    // pair 방(소프트잠금 2인 페어) 상한 — 3번째 join → room_full (W7-1).
 const ROOM_MAX_MEMBERS  = PARTY_MAX_MEMBERS; // 하위호환 별칭(기본 party 상한).
+/* 0364 DB 정규식(시 · 음력 메타 · 방의 날) — 원문 = 목 MOCK_CAL_RE · MOCK_DAY_RE(PC7) · 전부 `D`(PC8).
+ * ⚠️★**여기(switch 앞)에 둔다** — PHP 의 파일 머리 `const` 는 실행이 그 줄에 닿을 때 정의된다.
+ *   아래 함수 블록에 두었더니 switch 가 먼저 room_create() 를 불러 「Undefined constant」 500 이 났다
+ *   (하네스 실측 · `_workspace/0364/DB/run2` · 정적 시험은 PHP 를 안 돌려 못 봤다). */
+const ROOM_CAL_RE  = '/^lunar:(?:19|20)\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|30):(?:leap|normal|unknown)$/D';
+const ROOM_DAY_RE  = '/^\d{4}-\d{2}-\d{2}$/D';
+const ROOM_HOUR_RE = '/^\d{1,2}$/D';
 
 $action = $_GET['action'] ?? '';
 
@@ -85,7 +92,8 @@ function input_bool(string $key): ?bool
  */
 function valid_birth(string $s): bool
 {
-    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $s, $m)) {
+    // ★`D`(0364 §9-4 덧 ⑤): `$` 만이면 끝 줄바꿈("1995-01-01\n")이 통과한다 — 끝에서만 닫는다.
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $s, $m)) {
         return false;
     }
     [$_, $y, $mo, $d] = $m;
@@ -94,6 +102,102 @@ function valid_birth(string $s): bool
         return false;
     }
     return checkdate((int) $mo, (int) $d, $y);
+}
+
+/* ── 0364 DB — 두 사람 방(v2) 칸 셋: members.hour · members.cal · rooms.day(추가만 · 앞뒤 호환) ──
+ *   검증은 **모양만**(0362 §10-4 DB) — 계산 0(엔진은 클라).
+ *   ★정규식 원문 = 목 백엔드(`tools/mock-api.mjs` MOCK_CAL_RE · MOCK_DAY_RE)와 같다(시험 PC7 이 글자로 잠근다).
+ *   ★전부 `D` — 끝 줄바꿈 통과 금지(PC8). 정규식 상수는 파일 머리(switch 앞)에 있다 — 아래 주석. */
+
+/** 몸(JSON) 원시값 — [있나, 값]. 폼/쿼리 폴백은 input() 과 같은 순서(문자열). input() 은 배열·bool 을 뭉갠다. */
+function raw_input(string $key): array
+{
+    input($key); // 부수효과로 body 정적 캐시 채움
+    $body = $GLOBALS['__lumi_body'] ?? [];
+    if (array_key_exists($key, $body)) {
+        return [true, $body[$key]];
+    }
+    $v = $_POST[$key] ?? $_GET[$key] ?? null;
+    return [$v !== null, $v];
+}
+
+/** hour: 0..23 정수(또는 정수값 수 · 숫자 문자열) → int · 그 밖(bool 포함) → null. 400 없음(모르면 비운다). */
+function input_hour(): array
+{
+    [$has, $v] = raw_input('hour');
+    $h = null;
+    if (is_int($v)) {
+        $h = $v;
+    } elseif (is_float($v) && floor($v) === $v) {
+        $h = (int) $v;
+    } elseif (is_string($v) && preg_match(ROOM_HOUR_RE, $v)) {
+        $h = (int) $v;
+    }
+    if ($h !== null && ($h < 0 || $h > 23)) {
+        $h = null;
+    }
+    return [$has, $h];
+}
+
+/** cal: 없음/null/'' → null · 꼴 밖(비문자열 포함) → 400 invalid_cal. */
+function input_cal(): array
+{
+    [$has, $v] = raw_input('cal');
+    if ($v === null || $v === '') {
+        return [$has, null];
+    }
+    if (!is_string($v) || !preg_match(ROOM_CAL_RE, $v)) {
+        json_out(['error' => 'invalid_cal'], 400);
+    }
+    return [$has, $v];
+}
+
+/**
+ * day(create 만): 없음/null/'' → null · 꼴 ∧ 실재 날짜 ∧ DB 시계 기준 ±1 일 아니면 400 invalid_day.
+ * ★±1 일 비교는 **DB 시계 하나**로(DATEDIFF · strtotime 0 — `room_join` 만료 비교와 같은 이유).
+ */
+function input_day(): ?string
+{
+    [, $v] = raw_input('day');
+    if ($v === null || $v === '') {
+        return null;
+    }
+    if (!is_string($v) || !preg_match(ROOM_DAY_RE, $v)
+        || !checkdate((int) substr($v, 5, 2), (int) substr($v, 8, 2), (int) substr($v, 0, 4))) {
+        json_out(['error' => 'invalid_day'], 400);
+    }
+    $diff = q('SELECT DATEDIFF(?, NOW()) AS d', [$v])->fetch();
+    if (!$diff || $diff['d'] === null || abs((int) $diff['d']) > 1) {
+        json_out(['error' => 'invalid_day'], 400);
+    }
+    return $v;
+}
+
+/** 칸 없음(Unknown column) 인가 — 앞뒤 호환 폴백은 **이 경우만**(그 밖 예외는 그대로 500). */
+function is_missing_column(PDOException $e): bool
+{
+    return $e->getCode() === '42S22' || (int) ($e->errorInfo[1] ?? 0) === 1054;
+}
+
+/**
+ * 새 칸을 싣는 쓰기 → 칸 없는 DB(42S22)면 옛 꼴로 다시. 반환 = 새 꼴이 먹었나.
+ * ★q() 를 안 쓰고 PDO 로 직접 친다(q() 는 예외를 500 으로 바꿔 폴백 자리가 없다 · room_get opened_at 과 같은 꼴).
+ */
+function exec_compat(string $newSql, array $newParams, ?string $oldSql, array $oldParams): bool
+{
+    try {
+        db()->prepare($newSql)->execute($newParams);
+        return true;
+    } catch (PDOException $e) {
+        if (!is_missing_column($e)) {
+            error_log('[lumi] db_error: ' . $e->getMessage());
+            json_out(['error' => 'db_error'], 500);
+        }
+        if ($oldSql !== null) {
+            q($oldSql, $oldParams);
+        }
+        return false;
+    }
 }
 
 /** 6자리 합류 코드 발급(충돌 시 재시도). */
@@ -127,6 +231,14 @@ function room_create(): void
     if ($birth !== null && $birth !== '' && !valid_birth($birth)) {
         json_out(['error' => 'invalid_birth'], 400);
     }
+    // 0364 DB — 새 검증은 valid_birth 와 같은 자리(레이트리밋 앞 · 잘못된 요청은 슬롯 소모 0).
+    [, $hour] = input_hour();
+    [, $cal]  = input_cal();
+    $day      = input_day();
+    // ★파티 방 day = 400(0364 §9-4 덧 ⑥) — day 는 v2 두 사람 방의 표지(kind='pair' ∧ day). v1 클라는 day 를 안 보낸다.
+    if ($day !== null && $kind !== 'pair') {
+        json_out(['error' => 'invalid_day'], 400);
+    }
 
     // ★ 레이트리밋(T2): 입력 검증 후 · cleanup·INSERT(무거운 DB) 이전.
     //   (join/report 와 동일 순서 — 잘못된 요청은 슬롯 소모 없이 400.)
@@ -139,15 +251,21 @@ function room_create(): void
     $hostId  = gen_id();
     $code    = fresh_code();
 
-    q(
+    // 0364 — 새 칸(day) 포함 시도 → 칸 없는 DB(42S22)면 옛 INSERT(앞뒤 호환 · 2026-07-08 rooms.kind 사고 꼴 방지).
+    exec_compat(
+        'INSERT INTO rooms (id, code, host_id, kind, country, locale, expires_at, day)
+         VALUES (?, ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? SECOND), ?)',
+        [$roomId, $code, $hostId, $kind, $country, $locale, ROOM_TTL_SECONDS, $day],
         'INSERT INTO rooms (id, code, host_id, kind, country, locale, expires_at)
          VALUES (?, ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? SECOND))',
         [$roomId, $code, $hostId, $kind, $country, $locale, ROOM_TTL_SECONDS]
     );
 
-    // 호스트도 로스터 멤버로 등록(생년월일·닉네임만).
+    // 호스트도 로스터 멤버로 등록(생년월일·닉네임 + 0364 시·음력 메타 — 방 TTL 로 같이 삭제).
     if ($birth !== null && $birth !== '') {
-        q(
+        exec_compat(
+            'INSERT INTO members (id, room_id, birth, nickname, hour, cal) VALUES (?, ?, ?, ?, ?, ?)',
+            [$hostId, $roomId, $birth, $nickname, $hour, $cal],
             'INSERT INTO members (id, room_id, birth, nickname) VALUES (?, ?, ?, ?)',
             [$hostId, $roomId, $birth, $nickname]
         );
@@ -174,6 +292,9 @@ function room_join(): void
     if (!valid_birth($birth)) {
         json_out(['error' => 'invalid_birth'], 400);
     }
+    // 0364 DB — 새 검증은 valid_birth 와 같은 자리(레이트리밋 앞). 합류는 day 를 안 받는다(방의 날 = 호스트 create).
+    [$hasHour, $hour] = input_hour();
+    [$hasCal, $cal]   = input_cal();
     if (($code === null || $code === '') && ($roomId === null || $roomId === '')) {
         json_out(['error' => 'missing_fields', 'message' => 'code 또는 roomId 필요'], 400);
     }
@@ -237,6 +358,16 @@ function room_join(): void
         )->fetch();
         if ($existing) {
             // 이미 로스터에 있는 멤버 — 상한(cap) 재검사 없이 그대로 반환(중복 카운트 아님).
+            // ★0364(0362 갈림 G7 = A): dedup 키 그대로 · 몸에 hour/cal 키가 **있을 때만** 락 안 한 줄 UPDATE.
+            //   키 없는 옛 클라 재합류 = 질의 0(HEAD 그대로 · 값 유지). 칸 없는 DB(42S22) = 건너뜀.
+            if ($hasHour || $hasCal) {
+                exec_compat(
+                    'UPDATE members SET hour = IF(?, ?, hour), cal = IF(?, ?, cal) WHERE id = ?',
+                    [$hasHour ? 1 : 0, $hour, $hasCal ? 1 : 0, $cal, $existing['id']],
+                    null,
+                    []
+                );
+            }
             $pdo->commit();
             json_out(['roomId' => $room['id'], 'memberId' => $existing['id']]);
         }
@@ -251,7 +382,9 @@ function room_join(): void
             json_out(['error' => 'room_full', 'message' => '방 인원 상한(' . $cap . ') 초과'], 409);
         }
 
-        q(
+        exec_compat(
+            'INSERT INTO members (id, room_id, birth, nickname, hour, cal) VALUES (?, ?, ?, ?, ?, ?)',
+            [$memberId, $room['id'], $birth, $nickname, $hour, $cal],
             'INSERT INTO members (id, room_id, birth, nickname) VALUES (?, ?, ?, ?)',
             [$memberId, $room['id'], $birth, $nickname]
         );
@@ -288,15 +421,26 @@ function room_get(): void
      *   ★그 사고가 이 리포에 이미 한 번 있었다(`rooms.kind` 미반영 → 방 만들기 전면 실패).
      *   ⇒ **`q()` 를 안 쓰고** PDO 로 직접 쳐서 예외를 여기서 받는다(`q()` 는 예외를 500 으로 바꾼다).
      *     정상 서버에서는 **질의 1회 그대로**다(폴링 hot path 라 질의를 늘리지 않는다). */
+    /* ★0364 — 새 칸 `day` 도 같은 꼴로 받는다. 후보를 차례로 친다(정상 서버 = 첫 후보 1회 · 질의 안 늘어남).
+     *   칸 이름은 **고정 상수 목록**에서만 온다(입력 보간 0). */
     $COLS = 'id, code, host_id, kind, country, locale, close_friends, created_at, expires_at';
     $room = false;
-    $hasOpenedAt = true;
-    try {
-        $st = db()->prepare("SELECT $COLS, opened_at FROM rooms WHERE id = ?");
-        $st->execute([$roomId]);
-        $room = $st->fetch();
-    } catch (PDOException $e) {
-        $hasOpenedAt = false; // 마이그레이션 전 서버 — 아래에서 옛 컬럼만 다시 읽는다.
+    $hasOpenedAt = false;
+    $hasDay = false;
+    $found = false;
+    foreach ([[true, true], [true, false], [false, true]] as [$wantOpened, $wantDay]) {
+        $extra = ($wantOpened ? ', opened_at' : '') . ($wantDay ? ', day' : '');
+        try {
+            $st = db()->prepare("SELECT $COLS$extra FROM rooms WHERE id = ?");
+            $st->execute([$roomId]);
+            $room = $st->fetch();
+            [$hasOpenedAt, $hasDay, $found] = [$wantOpened, $wantDay, true];
+            break;
+        } catch (PDOException $e) {
+            // 마이그레이션 전 서버 — 다음 후보(옛 칸)로 다시 읽는다.
+        }
+    }
+    if (!$found) {
         $room = q("SELECT $COLS FROM rooms WHERE id = ?", [$roomId])->fetch();
     }
 
@@ -304,18 +448,34 @@ function room_get(): void
         json_out(['error' => 'room_not_found'], 404);
     }
 
-    $rows = q(
-        'SELECT id, nickname, birth FROM members WHERE room_id = ? ORDER BY created_at ASC',
-        [$roomId]
-    )->fetchAll();
+    $hasMemberCols = true;
+    try {
+        $st = db()->prepare('SELECT id, nickname, birth, hour, cal FROM members WHERE room_id = ? ORDER BY created_at ASC');
+        $st->execute([$roomId]);
+        $rows = $st->fetchAll();
+    } catch (PDOException $e) {
+        $hasMemberCols = false; // members.hour/cal 없는 서버 — 옛 칸만.
+        $rows = q(
+            'SELECT id, nickname, birth FROM members WHERE room_id = ? ORDER BY created_at ASC',
+            [$roomId]
+        )->fetchAll();
+    }
+    /* ★세 키(day · members[].hour · members[].cal)는 rooms.day ∧ members 칸 둘 다 있을 때만 싣는다 —
+     *   하나라도 없으면 셋 다 **아예 안 싣는다**(옛 꼴 · 클라 DR 은 키 부재 = 옛 서버로 읽는다 · 0364 DR 덧 ③). */
+    $hasPairCols = $hasDay && $hasMemberCols;
 
     // Person shape 의 PHP 소유 부분집합(zodiac·element 는 클라 engine 이 birth 에서 파생).
-    $members = array_map(static function (array $m): array {
-        return [
+    $members = array_map(static function (array $m) use ($hasPairCols): array {
+        $e = [
             'id'       => $m['id'],
             'nickname' => $m['nickname'],
             'birth'    => $m['birth'],
         ];
+        if ($hasPairCols) {
+            $e['hour'] = $m['hour'] === null ? null : (int) $m['hour'];
+            $e['cal']  = $m['cal'];
+        }
+        return $e;
     }, $rows);
 
     $createdAt = strtotime($room['created_at']) * 1000;        // ms epoch
@@ -325,7 +485,7 @@ function room_get(): void
     // + closeFriends(bool) append(회귀: 기존 8필드 불변). villain 게이트 동기화 — 정책은 클라.
     // + kind('pair'|'party'): 방 종류(W7-1) — join.js 가 분기 소비(상한·UI). append.
     // + nextPollMs(int): 서버 제어 폴링 간격(스로틀 밸브) — append(get 전용, create/join/update 미포함).
-    json_out([
+    $out = [
         'id'           => $room['id'],
         'code'         => $room['code'],
         'hostId'       => $room['host_id'],
@@ -343,7 +503,12 @@ function room_get(): void
             ? strtotime((string) $room['opened_at']) * 1000
             : null,
         'nextPollMs'   => poll_ms(),
-    ]);
+    ];
+    // + day(0364): 방의 날 또는 null(v1 방 · 파티) — 칸이 다 있을 때만 맨 뒤에 덧붙인다.
+    if ($hasPairCols) {
+        $out['day'] = $room['day'];
+    }
+    json_out($out);
 }
 
 /**
