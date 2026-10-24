@@ -110,15 +110,20 @@ test('C4 codeJoin.fallbackHead — v1 pair(day 없음) → join 몸 = HEAD 바�
   assert.equal(joinCalls(calls)[0].raw, HEAD_BODY(''));
 });
 
-test('C5 codeJoin.fallbackHead — resolve 404 · 410 → join 몸 = HEAD 바이트 · 오류는 join 응답이 말한다', async () => {
-  for (const [status, error] of [[404, 'room_not_found'], [410, 'room_expired']]) {
+test('C5 codeJoin.fallbackHead — resolve 404 · 410 · 409(room_full · 0364 §21 DB5) → join 몸 = HEAD 바이트 · 오류는 join 응답이 말한다', async () => {
+  const FULL = { error: 'room_full', message: '방 인원 상한(2) 초과' };
+  for (const [status, json] of [[404, { error: 'room_not_found' }], [410, { error: 'room_expired' }], [409, FULL]]) {
+    const { error } = json;
     const { out, calls } = await run({
-      resolve: () => ({ status, json: { error } }),
-      join: () => ({ status, json: { error } }),
+      resolve: () => ({ status, json }),
+      join: () => ({ status, json }),
     });
     assert.equal(out.route, 'head', `${error}`);
     assert.equal(out.res.error, error, `★오류 화면 입력이 join 응답이 아니다(${error})`);
+    assert.equal(J(out.res), J(json), `★오류 화면 입력이 join 응답 몸 그대로가 아니다(${error})`);
+    assert.equal(joinCalls(calls).length, 1, `★${error}: join 이 한 번이 아니다`);
     assert.equal(joinCalls(calls)[0].raw, HEAD_BODY(''));
+    assert.equal(calls.filter((c) => c.action === 'get').length, 0, `★${error}: resolve 오류 뒤에 get 이 나갔다`);
   }
 });
 

@@ -457,14 +457,28 @@ test('PC16 ★resolve 정적 — 성공 키 [roomId] 하나 · 새 통 room_reso
   assert.equal(ok.length, 1, '성공 json_out 이 하나가 아니다: ' + ok.length);
   assert.deepEqual([...ok[0].matchAll(/'(\w+)'\s*=>/g)].map((m) => m[1]), ['roomId'], '성공 키 집합이 [roomId] 가 아니다');
   const errs = outs.filter((s) => /'error'/.test(s)).map((s) => s.match(/'error'\s*=>\s*'(\w+)'/)[1]);
-  assert.deepEqual(errs, ['missing_fields', 'room_not_found', 'room_expired'], '오류 문자열이 기존 셋이 아니다(새 문자열 0)');
+  /* 0364 §21 DB5 — 새 오류 문자열 0 은 그대로: room_full 은 join 이 이미 내던 문자열(+ 같은 message 몸). 409 는 410 뒤. */
+  assert.deepEqual(errs, ['missing_fields', 'room_not_found', 'room_expired', 'room_full'], '오류 문자열이 기존 넷(missing_fields · room_not_found · room_expired · room_full)이 아니다(새 문자열 0)');
+  const full = outs.find((s) => /'room_full'/.test(s));
+  assert.match(full, /'message'\s*=>\s*'방 인원 상한\('\s*\.\s*\$cap\s*\.\s*'\) 초과'/, 'room_full 몸 message 가 join 409 와 같은 글자가 아니다');
+  assert.match(full, /,\s*409\)\s*$/, 'room_full 상태가 409 가 아니다');
+  const joinSrc = stripPhpComments(read('api/room.php'));
+  const jb = joinSrc.slice(joinSrc.indexOf('function room_join('), joinSrc.indexOf('function room_get('));
+  const jfull = [...jb.matchAll(/json_out\(([^;]*);/g)].map((m) => m[1]).find((s) => /'room_full'/.test(s));
+  assert.equal(full.replace(/\s+/g, ' ').trim(), jfull.replace(/\s+/g, ' ').trim(), 'resolve 409 몸이 join 409 몸과 글자가 다르다');
+  assert.match(b, /\$cap\s*=\s*\(?\s*\$room\['kind'\]\s*===\s*'pair'\s*\)?\s*\?\s*PAIR_MAX_MEMBERS\s*:\s*PARTY_MAX_MEMBERS;/, 'cap 이 kind==pair ? PAIR_MAX_MEMBERS : PARTY_MAX_MEMBERS 가 아니다');
+  assert.match(b, /SELECT COUNT\(\*\) AS c FROM members WHERE room_id = \?/, 'resolve 가 방 1개 COUNT 를 안 센다');
+  assert.ok(!/FOR UPDATE/.test(b) && !/beginTransaction/.test(b), 'resolve 에 락 · 트랜잭션이 있다(읽기 전용이어야)');
+  assert.match(b, /SELECT id, kind, \(expires_at < NOW\(\)\) AS is_expired FROM rooms WHERE code = \?/, 'resolve SELECT 에 kind 가 없다');
   assert.match(b, /rate_limit\('room_resolve', 30, 3600\);/, '새 통 room_resolve 30/3600 이 아니다');
   assert.ok(!/rate_limit\('room_join'/.test(b), 'resolve 가 room_join 통을 쓴다');
   assert.ok(!/\b(INSERT|UPDATE|DELETE|REPLACE)\b/i.test(b), 'resolve 본문에 쓰기 질의가 있다(cleanup_expired_rooms 호출만 허용)');
   assert.equal((b.match(/cleanup_expired_rooms\(\)/g) || []).length, 1, 'cleanup 이 만료 경로 한 곳이 아니다');
   const at = (re) => b.search(re);
-  assert.ok(at(/missing_fields/) < at(/rate_limit\(/) && at(/rate_limit\(/) < at(/SELECT id, \(expires_at < NOW\(\)\)/), '검증 → 레이트 → 조회 순서가 아니다');
+  assert.ok(at(/missing_fields/) < at(/rate_limit\(/) && at(/rate_limit\(/) < at(/SELECT id, kind, \(expires_at < NOW\(\)\)/), '검증 → 레이트 → 조회 순서가 아니다');
   assert.ok(at(/room_not_found/) < at(/room_expired/), '404 가 410 앞이 아니다(join 과 같은 순서)');
+  assert.ok(at(/room_expired/) < at(/\$cap\s*=/) && at(/\$cap\s*=/) < at(/SELECT COUNT/) && at(/SELECT COUNT/) < at(/room_full/), '410 → cap → COUNT → 409 순서가 아니다');
+  assert.ok(at(/room_full/) < at(/json_out\(\['roomId'/), '200 이 409 앞이다');
 });
 
 test('PC16b ★L3 주석만 — join 의 「레이트리밋 앞」 거짓 문장 제거 · 꼴 검사 자리 설명 · 자리 옮김 0', () => {
@@ -493,11 +507,52 @@ test('PC16c ★목 resolve — 200 {roomId} 하나 · 404 · 400 · 410 · 방 �
     const r = await call('resolve', empty);
     assert.deepEqual([r.status, r.body], [400, { error: 'missing_fields' }]);
   }
+  /* 0364 §21 DB5 F2 — 비스칼라 code(객체 · 배열 · null) → 400 missing_fields (room.php input() 이 비스칼라를 null 로 읽는 것과 같다). join 의 옛 차이는 손 0. */
+  for (const weird of [{ code: { a: 1 } }, { code: ['123456'] }, { code: null }]) {
+    const r = await call('resolve', weird);
+    assert.deepEqual([r.status, r.body], [400, { error: 'missing_fields' }], '비스칼라 code ' + JSON.stringify(weird));
+  }
   room.expiresAt = Date.now() - 1000;
   const ex = await call('resolve', { code });
   assert.deepEqual([ex.status, ex.body], [410, { error: 'room_expired' }]);
   const unk = await call('zzz', {});
   assert.deepEqual([unk.status, unk.body.message], [400, 'action 은 create|join|get|update']);
+});
+
+test('PC16d ★목 resolve 409 — 가득 찬 방(pair 2/2 · party 12/12) 몸 = 같은 방 join 409 몸 바이트 · 덜 찬 방 200 · 쓰기 0 · 이미 든 사람은 resolve 409 → join 200 같은 memberId (0364 §21 DB5)', async () => {
+  const codeOf = async (roomId) => (await call('get', { roomId })).body.code;
+  const snap = (roomId) => JSON.stringify(mock._stores.rooms.get(roomId));
+  // pair 1/2 → 200 {roomId}
+  const p = await call('create', { kind: 'pair', birth: '1990-11-03', nickname: '호스트', day: localToday() });
+  const pCode = await codeOf(p.body.roomId);
+  const half = await call('resolve', { code: pCode });
+  assert.deepEqual([half.status, half.body], [200, { roomId: p.body.roomId }], '1/2 방은 200 이어야');
+  // pair 2/2
+  const g = await call('join', { roomId: p.body.roomId, birth: '1992-02-02', nickname: '손님' });
+  assert.equal(g.status, 200);
+  const before = snap(p.body.roomId);
+  const r409 = await call('resolve', { code: pCode });
+  const j409 = await call('join', { roomId: p.body.roomId, birth: '1999-09-09', nickname: '셋째' });
+  assert.equal(r409.status, 409);
+  assert.equal(JSON.stringify(r409.body), JSON.stringify(j409.body), '★resolve 409 몸이 join 409 몸과 바이트가 다르다');
+  assert.equal(JSON.stringify(r409.body), JSON.stringify({ error: 'room_full', message: '방 인원 상한(2) 초과' }));
+  assert.equal(snap(p.body.roomId), before, 'resolve 409 가 방을 바꿨다(쓰기 0)');
+  // 이미 든 사람: resolve 409 → join 200 같은 memberId
+  const again = await call('join', { code: pCode, birth: '1992-02-02', nickname: '손님' });
+  assert.deepEqual([again.status, again.body.memberId], [200, g.body.memberId], '★이미 든 사람의 join 이 같은 memberId 200 이 아니다');
+  // party 12/12
+  const t = await call('create', { kind: 'party', birth: '1990-11-03', nickname: '파티호스트' });
+  const tCode = await codeOf(t.body.roomId);
+  for (let i = 0; i < 11; i += 1) assert.equal((await call('join', { roomId: t.body.roomId, birth: '19' + String(80 + i) + '-01-01', nickname: 'g' + i })).status, 200);
+  const tr = await call('resolve', { code: tCode });
+  const tj = await call('join', { roomId: t.body.roomId, birth: '1999-09-09', nickname: 'x' });
+  assert.equal(tr.status, 409);
+  assert.equal(JSON.stringify(tr.body), JSON.stringify(tj.body), '★party resolve 409 몸이 join 409 몸과 다르다');
+  assert.equal(tr.body.message, '방 인원 상한(12) 초과');
+  // 410 이 409 앞(만료 + 가득)
+  mock._stores.rooms.get(p.body.roomId).expiresAt = Date.now() - 1000;
+  const ex = await call('resolve', { code: pCode });
+  assert.deepEqual([ex.status, ex.body], [410, { error: 'room_expired' }], '410 이 409 앞이어야');
 });
 
 /** 하네스 사본을 임시 폴더에 쓰고 import 한다(뮤턴트용). mock-api 경로만 절대 URL 로 바꾼다. */
@@ -576,11 +631,13 @@ test('PC18 ★L2 판 폴더 옛 results.json — prepPanDir 가 지운다 · 자
   }
 });
 
-test('PC19 ★하네스 resolve 검사 11 줄 등재 + 레이트 통 분리 서버(RL) 설정 — 정적(실행 근거는 수동 하네스 원자료)', () => {
+test('PC19 ★하네스 resolve 검사 13 줄 등재(R7 반대 방향 R7r · 가득 찬 방 R10 포함) + 레이트 통 분리 서버(RL) 설정 — 정적(실행 근거는 수동 하네스 원자료)', () => {
   const h = read('tools/room-pair-cols-harness.mjs');
-  for (const id of ['R1 ', 'R1p ', 'R2 ', 'R3 ', 'R4 ', 'R5 ', 'R5c ', 'R6 ', 'R7 ', 'R8 ', 'R9 ']) {
+  for (const id of ['R1 ', 'R1p ', 'R2 ', 'R3 ', 'R4 ', 'R5 ', 'R5c ', 'R6 ', 'R7 ', 'R7r ', 'R8 ', 'R9 ', 'R10 ']) {
     assert.ok(h.includes("check('" + id), '하네스에 ' + id.trim() + ' 검사가 없다');
   }
+  assert.match(h, /check\('R9 기존 오류 응답 8 = PARENT\('/, 'F4 R9 이름이 「기존 오류 응답 8 = PARENT」 가 아니다(성공 응답을 본다고 말하는 이름)');
+  assert.match(h, /process\.env\.LUMI_HARNESS_PARENT \|\| '7522425'/, 'F4 PARENT 기본값이 7522425 가 아니다(바꾸면 측정기 교체)');
   assert.match(h, /'room_join' => \['limit' => 5/, 'RL 서버의 room_join 한도 5 가 없다(통 분리를 못 본다)');
   assert.match(h, /trusted_proxies/, 'RL 서버가 XFF 버킷을 못 가른다');
 });

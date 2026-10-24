@@ -218,14 +218,14 @@ async function stopAll() {
 
 const PORT_LABEL = { [NEW_PORT]: 'NEW', [HEAD_PORT]: 'BASE', [LIM_PORT]: 'LIM', [PAR_PORT]: 'PARENT', [LIM2_PORT]: 'LIM2', [RL_PORT]: 'RL' };
 /** RL 서버 전용 — X-Forwarded-For 로 레이트 버킷 IP 를 고정한다(RL 설정만 trusted_proxies=127.0.0.1 → 다른 검사의 127.0.0.1 버킷과 섞이지 않는다). */
-async function rlApi(action, body) {
+async function rlApi(action, body, xff = RL_XFF) {
   const url = 'http://127.0.0.1:' + RL_PORT + '/api/room.php?action=' + action;
   const payload = JSON.stringify(body);
-  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': RL_XFF }, body: payload });
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': xff }, body: payload });
   const text = await res.text();
   let json = null;
   try { json = JSON.parse(text); } catch { json = null; }
-  raw('[RL] ' + action + ' ' + payload + ' → ' + res.status + ' ' + text);
+  raw('[RL ' + xff + '] ' + action + ' ' + payload + ' → ' + res.status + ' ' + text);
   return { status: res.status, body: json, text };
 }
 /** body = 객체(JSON.stringify) 또는 **원문 문자열**(1e400 처럼 JS 객체로는 못 만드는 JSON 수 — INF 는 stringify 가 null 로 바꾼다). */
@@ -649,8 +649,9 @@ async function main() {
     gj.status === 200 && Number(rwJoin) > Number(rwAfter) && seats === '2', 'join ' + gj.status + ' rwQueries ' + rwAfter + '→' + rwJoin + ' members=' + seats);
   // R6 — 31 번째 = 레이트리밋 응답(기존 꼴 429 rate_limited). 앞 호출 수를 30 까지 채운다.
   const filler = [];
-  while (resolveHits < 30) filler.push((await rsv(rpCode)).status);
-  const r31 = await rsv(rpCode);
+  /* ★0364 §21 DB5 — rp(두 사람 방)는 R5c 의 join 으로 2/2 가 됐다 → resolve 는 이제 409 다. 레이트 채움은 덜 찬 방(rt · 파티 1/12)으로 부른다. */
+  while (resolveHits < 30) filler.push((await rsv(rtCode)).status);
+  const r31 = await rsv(rtCode);
   /* ★행이 없는 통은 빈 출력이 아니라 '0' 으로 읽는다(IFNULL(SUM)) — 통이 공유돼 행이 안 생긴 경우가 INVALID 로 숨지 않고 FAIL 이 되게. */
   const resolveRow = mq("SELECT IFNULL(SUM(count),0) FROM lumi_rate_limits WHERE rl_key = 'ip:" + RL_XFF + ":room_resolve';").out;
   check('R6 resolve 31 번째 → 429 rate_limited(기존 꼴) · 그 앞 30 번째까지 200 · 표 카운트 = 호출 수(R3 의 400 은 안 셈)',
@@ -665,6 +666,20 @@ async function main() {
   check('R7 통 분리 — resolve 31 번째 막힌 뒤 join 5 번 200(한도 5 가 resolve 에 안 줄었다) · join 6 번째 429(한도가 산다) · 표 room_join=6 · room_resolve=' + resolveHits + ' 불변',
     joinSt.every((s) => s === 200) && j6.status === 429 && joinRow === '6' && resolveRow2 === String(resolveHits),
     'join ' + joinSt.join(',') + ' 6th=' + j6.status + ' table join=' + joinRow + ' resolve=' + resolveRow2);
+  // R7r — 반대 방향(0364 §21 DB5 F3): join 이 막힌(6 번째 429) 같은 IP 에서 resolve 는 자기 몫 그대로(200) · 표 room_join=6 · room_resolve=1.
+  //   ★R7 은 resolve 를 먼저 소진했다 — 이 검사는 다른 IP(XFF)로 join 을 먼저 소진한다. 통 분리가 한 방향만 참인 구현(공유 카운터)을 잡는다.
+  const RL_XFF2 = '10.9.9.8';
+  const rv = await api(NEW_PORT, 'create', { kind: 'party', birth: '1990-11-03', nickname: '반대호스트' });
+  const rvCode = (await api(NEW_PORT, 'get', { roomId: rv.body.roomId })).body.code;
+  const rvSt = [];
+  for (let i = 0; i < 5; i += 1) rvSt.push((await rlApi('join', { roomId: rv.body.roomId, birth: '198' + (i + 1) + '-01-01', nickname: 'r' + i }, RL_XFF2)).status);
+  const rv6 = await rlApi('join', { roomId: rv.body.roomId, birth: '1989-09-09', nickname: 'r9' }, RL_XFF2);
+  const rvRes = await rlApi('resolve', { code: rvCode }, RL_XFF2);
+  const rvJoinRow = mq("SELECT IFNULL(SUM(count),0) FROM lumi_rate_limits WHERE rl_key = 'ip:" + RL_XFF2 + ":room_join';").out;
+  const rvResRow = mq("SELECT IFNULL(SUM(count),0) FROM lumi_rate_limits WHERE rl_key = 'ip:" + RL_XFF2 + ":room_resolve';").out;
+  check('R7r 통 분리 반대 방향 — join 5 번 200 · 6 번째 429(막힘) 뒤 같은 IP resolve 는 200 {roomId} · 표 room_join=6 · room_resolve=1',
+    rvSt.every((s) => s === 200) && rv6.status === 429 && rvRes.status === 200 && rvRes.body && rvRes.body.roomId === rv.body.roomId && rvJoinRow === '6' && rvResRow === '1',
+    'join ' + rvSt.join(',') + ' 6th=' + rv6.status + ' resolve=' + rvRes.status + ' ' + rvRes.text + ' table join=' + rvJoinRow + ' resolve=' + rvResRow);
   // R8 — 목 ↔ php: 성공 키 집합 · 404 · 400 응답 글자 같음
   const mkR = await mockCall('create', { kind: 'pair', birth: '1990-11-03', nickname: '호스트', day: today });
   const mkCode = (await mockCall('get', { roomId: mkR.body.roomId })).body.code;
@@ -682,7 +697,47 @@ async function main() {
     const p = await api(PAR_PORT, action, body);
     if (n.status !== p.status || n.text !== p.text) same.push(action + JSON.stringify(body) + ' NEW ' + n.status + ' ' + n.text + ' | PARENT ' + p.status + ' ' + p.text);
   }
-  check('R9 기존 action 오류 응답 · action 모름 응답 = PARENT(' + PARENT_REF + ') 와 상태·글자 같음 · 8 요청', same.length === 0, same.join(' || '));
+  /* ★0364 §21 DB5 F4 — 이 검사가 보는 것은 **오류 응답 8 요청**뿐이다(성공 응답은 id 가 무작위라 못 비교 — qa-DB4 R9+ 가 봤다). 이름이 「기존 action 응답」 이면 성공 응답까지 본다고 읽힌다. */
+  check('R9 기존 오류 응답 8 = PARENT(' + PARENT_REF + ') 바이트 · 상태·글자 같음 (성공 응답 안 봄 — qa-DB4 R9+ 가 봤다)', same.length === 0, same.join(' || '));
+
+  // R10 — 가득 찬 방 resolve (0364 §21 DB5 F1): 몸 = 같은 방 join 409 바이트 · 1/2 방은 200 · 쓰기 0 · 이미 든 사람은 resolve 409 → join 200 같은 memberId.
+  //   ★resolve 는 RL 서버(XFF 10.9.9.7 · 한도 30)로, join 은 NEW 로 부른다(join 한도 5 가 비교를 막지 않게).
+  const RL_XFF3 = '10.9.9.7';
+  const rsv3 = (code) => rlApi('resolve', { code }, RL_XFF3);
+  const fPair = await api(NEW_PORT, 'create', { kind: 'pair', birth: '1990-11-03', nickname: '풀호스트', day: today });
+  const fPairGuest = await api(NEW_PORT, 'join', { roomId: fPair.body.roomId, birth: '1992-02-02', nickname: '풀손님' });
+  const fParty = await api(NEW_PORT, 'create', { kind: 'party', birth: '1990-11-03', nickname: '풀파티' });
+  const fPartySt = [];
+  for (let i = 0; i < 11; i += 1) fPartySt.push((await api(NEW_PORT, 'join', { roomId: fParty.body.roomId, birth: '19' + (70 + i) + '-01-01', nickname: 'f' + i })).status);
+  const fHalf = await api(NEW_PORT, 'create', { kind: 'pair', birth: '1990-11-03', nickname: '반호스트', day: today });
+  const fcode = async (r) => (await api(NEW_PORT, 'get', { roomId: r.body.roomId })).body.code;
+  const [fPairCode, fPartyCode, fHalfCode] = [await fcode(fPair), await fcode(fParty), await fcode(fHalf)];
+  const roomSig = (rid) => mq("SELECT CONCAT_WS('|',id,code,host_id,kind,expires_at,IFNULL(opened_at,'N'),IFNULL(day,'N')) FROM rooms WHERE id = '" + hexId(rid) + "';").out;
+  const memCrc = (rid) => mq("SELECT CONCAT(COUNT(*),'/',IFNULL(BIT_XOR(CRC32(CONCAT(id,birth,IFNULL(nickname,'')))),0)) FROM members WHERE room_id = '" + hexId(rid) + "';").out;
+  const sig10 = () => [fPair, fParty, fHalf].map((r) => roomSig(r.body.roomId) + '#' + memCrc(r.body.roomId)).join(' ## ');
+  const w10a = mq(rwSql, null).out;
+  const s10a = sig10();
+  const rPairFull = await rsv3(fPairCode);
+  const rPartyFull = await rsv3(fPartyCode);
+  const rHalf = await rsv3(fHalfCode);
+  const w10b = mq(rwSql, null).out;
+  const s10b = sig10();
+  const jPairFull = await api(NEW_PORT, 'join', { roomId: fPair.body.roomId, birth: '1999-09-09', nickname: '셋째' });
+  const jPartyFull = await api(NEW_PORT, 'join', { roomId: fParty.body.roomId, birth: '1999-09-09', nickname: '열셋째' });
+  const rInside = await rsv3(fPairCode);
+  const jInside = await api(NEW_PORT, 'join', { code: fPairCode, birth: '1992-02-02', nickname: '풀손님' });
+  check('R10 가득 찬 방 resolve — pair 2/2 · party 12/12 → 409 몸 = 같은 방 join 409 바이트 · pair 1/2 → 200 {roomId} · 쓰기 질의 0 · 방 행·멤버 CRC 불변 · 이미 든 사람은 resolve 409 → join 200 같은 memberId',
+    fPair.status === 200 && fPairGuest.status === 200 && fParty.status === 200 && fPartySt.every((s) => s === 200) && fHalf.status === 200 /* ★픽스처가 안 서면 409 비교는 공허하다 */
+      && rPairFull.status === 409 && jPairFull.status === 409 && rPairFull.text === jPairFull.text
+      && rPartyFull.status === 409 && jPartyFull.status === 409 && rPartyFull.text === jPartyFull.text
+      && rPartyFull.text !== rPairFull.text /* cap 숫자가 방 kind 를 따른다(2 ≠ 12) */
+      && rHalf.status === 200 && keys(rHalf.body) === 'roomId' && rHalf.body.roomId === fHalf.body.roomId
+      && w10a === w10b && s10a === s10b
+      && rInside.status === 409 && jInside.status === 200 && jInside.body && jInside.body.memberId === fPairGuest.body.memberId,
+    'pair ' + rPairFull.status + ' ' + rPairFull.text + ' | join ' + jPairFull.status + ' ' + jPairFull.text
+      + ' || party ' + rPartyFull.status + ' ' + rPartyFull.text + ' | join ' + jPartyFull.status + ' ' + jPartyFull.text
+      + ' || half ' + rHalf.status + ' ' + rHalf.text + ' || rwQueries ' + w10a + '→' + w10b + ' sigSame=' + (s10a === s10b)
+      + ' || inside resolve ' + rInside.status + ' join ' + jInside.status + ' ' + jInside.text + ' guest=' + (fPairGuest.body && fPairGuest.body.memberId));
 }
 
 /** 단일 판 — 원자료 보기용. exit 는 게이트가 아니다(0364 §16-3) — 게이트는 --bundle 의 판정 한 줄. */

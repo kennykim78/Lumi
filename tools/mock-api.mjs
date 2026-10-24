@@ -218,7 +218,8 @@ function roomJoin(inp, res) {
  *   ⚠️목은 레이트리밋을 흉내 내지 않는다(다른 액션도 같다) — 통 분리는 하네스(실 DB)가 본다. */
 function roomResolve(inp, res) {
   const { code } = inp;
-  if (code === undefined || code === null || code === '') return send(res, 400, { error: 'missing_fields' });
+  // 0364 §21 DB5 F2 — room.php input() 처럼 비스칼라(객체 · 배열)는 없는 값 취급 → 400. (resolve 만 · join 의 옛 차이는 손 0)
+  if (code === undefined || code === null || code === '' || typeof code === 'object') return send(res, 400, { error: 'missing_fields' });
   const id = codeIndex.get(String(code));
   const room = id ? rooms.get(id) : null;
   if (!room) return send(res, 404, { error: 'room_not_found' });
@@ -227,6 +228,9 @@ function roomResolve(inp, res) {
     codeIndex.delete(room.code);
     return send(res, 410, { error: 'room_expired' });
   }
+  // 0364 §21 DB5 F1 — 410 뒤 · 200 앞: join 과 같은 cap · 같은 몸(room.php room_resolve 와 같은 규칙 · 쓰기 0).
+  const cap = room.kind === 'pair' ? PAIR_MAX : PARTY_MAX;
+  if (room.members.length >= cap) return send(res, 409, { error: 'room_full', message: `방 인원 상한(${cap}) 초과` });
   return send(res, 200, { roomId: room.id });
 }
 

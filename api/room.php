@@ -617,7 +617,8 @@ function room_update(): void
 /**
  * resolve(0364 §18 DB4): 합류 코드 → roomId. **읽기 전용** — 멤버 행 0 · 방 행 불변(pair 자리를 빼앗지 않는다).
  * 응답 키 집합 = 정확히 [roomId] (kind · day · members · code 0 — 클라는 그 뒤 기존 get(roomId) 로 링크 길과 같은 갈래를 탄다).
- * 오류는 기존 문자열만: missing_fields 400 · room_not_found 404 · room_expired 410(만료는 SQL 시계 · join 과 같은 질의 꼴).
+ * 오류는 기존 문자열만: missing_fields 400 · room_not_found 404 · room_expired 410(만료는 SQL 시계 · join 과 같은 질의 꼴)
+ *   · room_full 409(§21 DB5 — 410 뒤 · join 409 와 몸 바이트 같음).
  * 레이트리밋 = 새 통 room_resolve 30/3600 (room_join 통과 공유 0).
  * 쓰기 질의: 살아 있는 방 경로 0 (만료 경로의 cleanup_expired_rooms 는 join 과 같은 자리 · 레이트 카운터 제외).
  */
@@ -630,13 +631,22 @@ function room_resolve(): void
 
     rate_limit('room_resolve', 30, 3600);
 
-    $room = q('SELECT id, (expires_at < NOW()) AS is_expired FROM rooms WHERE code = ?', [$code])->fetch();
+    $room = q('SELECT id, kind, (expires_at < NOW()) AS is_expired FROM rooms WHERE code = ?', [$code])->fetch();
     if (!$room) {
         json_out(['error' => 'room_not_found'], 404);
     }
     if ((int) $room['is_expired'] === 1) {
         cleanup_expired_rooms();
         json_out(['error' => 'room_expired'], 410);
+    }
+
+    // ★0364 §21 DB5(qa-DB4 F1): 가득 찬 방의 roomId 는 내주지 않는다 — join 과 **같은 cap · 같은 몸**(room_full 409).
+    //   resolve 로 roomId 를 쥐면 get 으로 로스터(생일 · 이름 · 시 · 음력)를 읽는데, join 이었다면 자리가 없어 못 읽던 사람이다.
+    //   읽기 전용(쓰기 0 · 락 0) — 판정 경계(resolve 와 join 경합)는 받은 잔여(OPEN-1 151). 이미 든 사람은 409 → 클라 폴백 join 이 멱등 200.
+    $cap = ($room['kind'] === 'pair') ? PAIR_MAX_MEMBERS : PARTY_MAX_MEMBERS;
+    $count = (int) q('SELECT COUNT(*) AS c FROM members WHERE room_id = ?', [$room['id']])->fetch()['c'];
+    if ($count >= $cap) {
+        json_out(['error' => 'room_full', 'message' => '방 인원 상한(' . $cap . ') 초과'], 409);
     }
 
     json_out(['roomId' => $room['id']]);
