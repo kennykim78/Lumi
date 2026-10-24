@@ -168,6 +168,16 @@ export function joinBody(opts = {}) {
 }
 
 /**
+ * ★0364 §18 DB4 — 합류 코드 → roomId 읽기(쓰기 0 · 응답 키 = [roomId] 하나). 오류 = 기존 문자열(room_not_found · room_expired …).
+ *   옛 서버(action 모름) = 오류 모양 응답 → 호출부가 HEAD 길로 폴백한다(이 함수는 판단하지 않는다).
+ * @param {string} code
+ * @returns {Promise<{roomId:string}|{error:string, message?:string}>}
+ */
+export function resolveCode(code) {
+  return post('resolve', { code });
+}
+
+/**
  * 방 조회(폴링 · 로스터). Room shape 반환(engine 소비).
  * @param {string} roomId
  * @returns {Promise<object|{error:string, message?:string}>} Room 또는 {error}

@@ -18,6 +18,7 @@ import {
 import {
   joinRoom,
   getRoom,
+  resolveCode,
   isError,
   rememberMember,
   recallMember,
@@ -45,6 +46,7 @@ import { joinUrlFor, appUrlFor } from './urls.js';
 import { upgradePersonBirth } from './savedPeople.js';
 
 import { BirthInput } from './ui/BirthInput.js';
+import { isoToDisplay } from './ui/birthField.js';
 
 // R3 step4 배선 — 승인된 컴프 바인드 모듈(join-pair/join-waiting). host 가 ctx/handlers·폴링을
 //   소유하고 모듈은 마크업+data-act 배선만(app.js today/people 위임 패턴 정합).
@@ -713,6 +715,35 @@ export function afterJoinPlan(mode) {
   return { remember: !pass, clearForm: pass, advance: pass, goJoined: !pass };
 }
 
+/**
+ * ★0364 §18-3 DR2b — 코드 합류 갈래 판정(roomId 없음 ∧ code 있음 · 기존 검증 셋 통과 뒤).
+ *   resolve(code) → {roomId} → get(roomId) → isV2Room(kind==='pair' ∧ day 있음)이면 'v2'(호출부가 19b 로 바꿔 그린다 · 쓰기 0).
+ *   ★이름 붙은 규칙 `codeJoin.fallbackHead`: 그 밖 전부(resolve 오류 · action 모름 · 네트워크 · get 실패 · 파티 · v1 pair)
+ *   = HEAD 길 그대로 `joinRoom({roomId: undefined, code, birth, nickname})` — 몸 · 오류 화면 · 문구 HEAD 바이트.
+ *   ★이름 붙은 규칙 `codeJoin.v2Branch`: v2 방이면 여기서 join 을 부르지 않는다(19b 가 pair:true 몸으로 부른다).
+ * @param {{code:string, birth:string, nickname?:string}} v
+ * @param {{resolveCode:Function, getRoom:Function, joinRoom:Function}} [api] 시험 주입(기본 = roomClient)
+ * @returns {Promise<{route:'v2', roomId:string, room:object}|{route:'head', res:object}>}
+ */
+export async function codeJoinRoute({ code, birth, nickname }, api = { resolveCode, getRoom, joinRoom }) {
+  try {
+    const found = await api.resolveCode(code);
+    if (found && !isError(found) && typeof found.roomId === 'string' && found.roomId) {
+      const room = await api.getRoom(found.roomId);
+      if (room && !isError(room) && isV2Room(room)) return { route: 'v2', roomId: found.roomId, room };
+    }
+  } catch (_e) {
+    /* 망 · 파싱 실패 = 해석 못 함 → HEAD 길(아래) */
+  }
+  const res = await api.joinRoom({
+    roomId: undefined,
+    code,
+    birth,
+    nickname: nickname || undefined,
+  }).catch(() => ({ error: 'network' }));
+  return { route: 'head', res };
+}
+
 /** 합류 폼: 딥링크(roomId) 있으면 코드 입력 생략, 없으면 코드 필드 노출. */
 function renderForm(root, roomId) {
   // R3(V6-6 배선): 컴프충실 join-form 모듈(5a) — 태양 마스코트 히어로·코드(수동=input/딥링크=생략)·
@@ -742,12 +773,23 @@ function renderForm(root, roomId) {
         if (!b) return void form.showError(t('birth.fillAll'));
         if (!valid) return void (form.birthInlineUp() || form.showError(t('birth.invalid')));
         form.busy(true);
-        const res = await joinRoom({
-          roomId: roomId || undefined,
-          code: roomId ? undefined : code,
-          birth: b,
-          nickname: nickname || undefined,
-        }).catch(() => ({ error: 'network' }));
+        let res;
+        if (!roomId) {
+          /* ★DR2b 코드 길 — 두 사람 방이면 링크 길과 같은 19b 로(v1 폼 생일 · 이름 = 초깃값 · 저장 0). 그 밖 = HEAD 길. */
+          const routed = await codeJoinRoute({ code, birth: b, nickname });
+          if (routed.route === 'v2') {
+            form.busy(false);
+            return void renderV2Join(root, routed.roomId, routed.room, { birth: b, nickname });
+          }
+          res = routed.res;
+        } else {
+          res = await joinRoom({
+            roomId,
+            code: undefined,
+            birth: b,
+            nickname: nickname || undefined,
+          }).catch(() => ({ error: 'network' }));
+        }
         form.busy(false);
 
         /* ★★**방이 사라진 것은 폼 안의 빨간 줄로 끝날 일이 아니다**(0103 조건 3ⓑ).
@@ -989,8 +1031,9 @@ function renderV2Guest(root, roomId, memberId) {
  * @param {HTMLElement} root
  * @param {string} roomId
  * @param {object} room 부팅 선확인 get 응답(v2 방)
+ * @param {{birth?:string, nickname?:string}} [init] 코드 길(DR2b)이 v1 폼에서 가져온 초깃값 — 칸에 채울 뿐 저장 0
  */
-function renderV2Join(root, roomId, room) {
+function renderV2Join(root, roomId, room, init = null) {
   if (roomShapeOf(room) !== 'ok') return void v2Slot(root).appendChild(roomGoneView('cantOpen', v2Home()));
   const host = peopleOfRoom(room, room.hostId).me;
   const hostName = host && host.nickname ? String(host.nickname).trim() : t('v2steps.namePlaceholder');
@@ -1016,6 +1059,13 @@ function renderV2Join(root, roomId, room) {
     },
   });
   v2Slot(root).appendChild(form.el);
+  if (init) {
+    /* 초깃값 — 칸에 쓰고 input 이벤트로 피커를 맞춘다(텍스트 칸이 SoT · 저장소 쓰기 0). 시는 19b 가 묻는다. */
+    const bi = form.el.querySelector('#v2r-guest');
+    const ni = form.el.querySelector('#v2r-guest-name');
+    if (bi && init.birth) { bi.value = isoToDisplay(init.birth); bi.dispatchEvent(new Event('input', { bubbles: true })); }
+    if (ni && init.nickname) ni.value = String(init.nickname);
+  }
 }
 
 export async function boot() {
