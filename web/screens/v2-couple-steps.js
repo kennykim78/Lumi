@@ -59,6 +59,10 @@ import {
   UNDERSTAND_BY_BAND, STORY_BY_BAND, COUPLE_INTERP, SCORE_BY_BAND,
 } from '../v2CoupleKeys.js';
 import { v2ShareButton } from './v2-share-button.js';
+/* ★두 사람 방 진입 손잡이(0364 DR3 · 판 RC27-Q 19i) — 플래그 + 방 주소. v2-room.js 는 이 파일의 partnerOf 를 불러 서로 물린다 →
+   ROOM_HASH 는 그리는 순간에만 읽는다(모듈 위쪽 0). */
+import { flag } from '../flags.js';
+import { ROOM_HASH } from './v2-room.js';
 
 /** 이 화면이 쓰는 팩 이름 하나(카드 이름만 `tarot` 팩에서 온다). */
 export const PACK = 'step';
@@ -357,6 +361,25 @@ export function judgeCouple(person, them, when, options) {
 
 /** ★문 플래그 이름(web/flags.js · locale config features) — 라우터 · 홈 카드 · v1 링크 둘이 이 이름 하나로 묻는다. */
 export const COUPLE_DOOR_FLAG = 'v2CoupleDoor';
+
+/**
+ * ★두 사람 방 진입 손잡이 한 묶음(0364 §17-7 DR3 · 판 RC27-Q 19i · 19i-2) — 캡션 한 줄 + 링크 하나(사이 0).
+ *   링크 = 방 주소 그대로(쿼리 0 · 면은 안 싣는다 = §17-5) · 이동은 href 하나(클릭 처리기 0 · 저장 0).
+ *   서는 조건 · 자리는 부르는 쪽이 정한다(renderV2CoupleSteps). 글자는 t() 두 키뿐.
+ */
+function roomEntryEl() {
+  const wrap = document.createElement('div');
+  wrap.className = 'v2-steps__entry';
+  wrap.setAttribute('data-role', 'roomEntry');
+  wrap.setAttribute('data-subject', 'link');            // 주어 격자 — 이동 링크
+  wrap.appendChild(line('v2-steps__entry-note', t('v2room.openHint')));
+  const a = document.createElement('a');
+  a.className = 'v2-steps__face-skip v2-steps__entry-link';   // 꼴 = face-skip 그대로 · entry-link 는 표지(CSS 규칙 0)
+  a.setAttribute('href', ROOM_HASH);
+  a.textContent = t('v2room.openCta');
+  wrap.appendChild(a);
+  return wrap;
+}
 
 /** ★v1 상황 → v2 면(판정 0362 §9-4 D-b · K-022 Q2 ①) — 친목 = 친구 · 소개팅 = 연인. 그 밖 상황 = 면 없음(고르지 않는 길). */
 export const FACE_OF_SITUATION = Object.freeze({ bond: 'friend', date: 'lover' });
@@ -721,6 +744,12 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
     birthInput.after(birthPicker.el);
     /* 양력 · 음력 · 윤달 고름은 input 사건을 안 낸다 — 제출 읽기가 달라지는 그 순간 이름도 같은 키로 다시 채운다(0364 §12-8). */
     birthPicker.el.addEventListener('click', () => { form.refreshNameRefill(); refillHour(); });
+  }
+  /* ★★두 사람 방 진입 손잡이(0364 DR3 · 판 RC27-Q 19i) — 상대 생일을 모를 때 상대가 자기 폰에서 직접 넣는 길.
+     서는 조건 = 플래그 켜짐 ∧ 방 밖(방 안 상대 칸에는 0) · 생일 칸 상태와 무관하게 늘 선다(19i-2 · 상태 분기 0).
+     자리 = 생년월일 묶음(칸 + 달력 피커 el) 바로 뒤 · 부르는 이름 칸 바로 앞. ⛔배치 규칙 · 저장 안내 · 「다음」 무변경. */
+  if (!room && flag(COUPLE_DOOR_FLAG) === true) {
+    (birthPicker ? birthPicker.el : birthInput).after(roomEntryEl());
   }
   /** 상대 칸 → 양력 하나 + 음력 메타(달력 칸 없음 = 앞 판 digitsToISO 그대로 · 메타 0). */
   const readPartnerBirth = (text) => {

@@ -636,3 +636,16 @@
   font-weight: var(--v2-text-cta-weight);
   cursor: pointer;
 }
+/* ── ★두 사람 방 진입 손잡이(0364 DR3 · 판 RC27-Q 19i) — 캡션 한 줄 + 링크 하나, 사이 0 (한 묶음).
+   링크 = .v2-steps__face-skip 클래스를 같이 쓴다(44 · 14/600 · 장밋빛 · 가운데) + 링크 기본 밑줄만 끈다. entry-link 는 표지(규칙 0).
+   캡션 = 13 · 보조색 · 가운데 · 줄높이 1.6(판 .enc). 새 값 0 — 전부 이름 있는 토큰.
+   ⚠️파일 맨 끝에 둔다 — 꼬리 목록이 줄 번호로 맞춰져 앞에 끼우면 뒤 꼬리 줄이 밀린다. ── */
+.v2-steps__entry { display: flex; flex-direction: column; gap: 0; }
+.v2-steps__entry-note {
+  margin: 0;
+  font-size: var(--v2-text-body-s-size);
+  line-height: var(--v2-text-body-line);
+  color: var(--v2-ink-secondary);
+  text-align: center;
+}
+.v2-steps__entry .v2-steps__face-skip { text-decoration: none; }

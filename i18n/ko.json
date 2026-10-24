@@ -1327,6 +1327,8 @@
     "cantOpen": "이 방은 열 수 없어요",
     "dayChip": "{date}에 연 방",
     "dayFrameMe": "그날의 나",
-    "dayFrameThem": "그날의 {name}"
+    "dayFrameThem": "그날의 {name}",
+    "openHint": "상대 생일을 몰라도 같이 볼 수 있어요",
+    "openCta": "초대 링크로 같이 보기"
   }
 }

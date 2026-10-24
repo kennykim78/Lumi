@@ -2141,10 +2141,10 @@ export const INCOMING_STATUS = Object.freeze({
   'RC26-P:19f': { status: '미구현', impl: '', note: '두 사람 방 v2 — 19f · 구현 대기' },
   'RC26-P:19g': { status: '미구현', impl: '', note: '두 사람 방 v2 — 19g · 구현 대기' },
   'RC26-P:19h': { status: '미구현', impl: '', note: '두 사람 방 v2 — 19h · 구현 대기' },
-  /* ★RC27-Q(2026-10-23 · `0364 §19-2`) — 진입 손잡이 두 판(19i · 19i-2) 도착 = **미구현**(DR3 가 「착지」 로 바꾼다). 판 54 → 56 · 미구현 9 → 11(착지 36 · 미대조 2 · 비화면 7 불변).
+  /* ★RC27-Q(2026-10-23 · `0364 §19-2`) — 진입 손잡이 두 판(19i · 19i-2) 도착 = **미구현** → ★0364 DR3 에서 **착지**(잠금 `web/v2CoupleRoomEntry.test.js`). 판 54 → 56 · 도착 때 미구현 9 → 11 · DR3 뒤 미구현 11 → 9 · 착지 36 → 38(미대조 2 · 비화면 7 불변).
    *   7e-ref 는 대조 판(측정용 복사) — `INCOMING_KNOWN.refs` 로 이름 선언 · 여기 행 0. */
-  'RC27-Q:19i': { status: '미구현', impl: '', note: '궁합 상대 칸 → 두 사람 방 진입 손잡이 — 19i 360/430 · 구현 대기(DR3)' },
-  'RC27-Q:19i-2': { status: '미구현', impl: '', note: '궁합 상대 칸 진입 손잡이 — 19i-2 생년월일을 넣은 상태 390 · 구현 대기(DR3)' },
+  'RC27-Q:19i': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '[0364 DR3 착지 근거: 잠금 `web/v2CoupleRoomEntry.test.js` a(링크 · 캡션 · 피커 뒤 · 이름 칸 앞) · c(방 안 0 · 꺼짐 0 · curious 0) · d(누름 저장 쓰기 0) · f(360/430 실렌더 위 차이 0 · 아래 일괄 이동 · 묶음 끝 ≤ 첫 화면 끝 · N=3)] 궁합 상대 칸 → 두 사람 방 진입 손잡이 — 19i 360/430' },
+  'RC27-Q:19i-2': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '[0364 DR3 착지 근거: 잠금 `web/v2CoupleRoomEntry.test.js` b(생년월일 여덟 자리를 친 뒤에도 손잡이 그대로 · 상태 분기 0)] 궁합 상대 칸 진입 손잡이 — 19i-2 생년월일을 넣은 상태 390' },
 });
 
 /**

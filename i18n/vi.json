@@ -1327,6 +1327,8 @@
     "cantOpen": "[VI-TODO] 이 방은 열 수 없어요",
     "dayChip": "[VI-TODO] {date}에 연 방",
     "dayFrameMe": "[VI-TODO] 그날의 나",
-    "dayFrameThem": "[VI-TODO] 그날의 {name}"
+    "dayFrameThem": "[VI-TODO] 그날의 {name}",
+    "openHint": "[VI-TODO] 상대 생일을 몰라도 같이 볼 수 있어요",
+    "openCta": "[VI-TODO] 초대 링크로 같이 보기"
   }
 }

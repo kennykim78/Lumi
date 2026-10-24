@@ -12,7 +12,7 @@
  *   N6 덧 ⑥ — 같은 초 픽스처(게스트가 members[0])에서 나 · 상대가 id 로 맞다 · 호스트 = hostId.
  *   N7 덧 ⑦ — 공유층 입력 = 서버 get 값(게스트 기기 폼 시 9 · 서버 시 7 → 두 기기 다 7).
  *   N8 열 수 없는 cal(꼴 밖 · 표 밖) → roomInputs null(19g ③) · 포인터 TTL · 최근 하나.
- *   N9 i18n 15 키 ko · vi(vi = [VI-TODO]) · 키 집합 = 장 §2-f 목록.
+ *   N9 i18n 17 키 ko · vi(vi = [VI-TODO]) · 키 집합 = 장 §2-f 목록 15 + 0364 DR3 진입 손잡이 둘(openHint · openCta).
  *   N10 ★0364 §16 DR2 ② 방 상대 보기 입력 = 서버 사람(partnerOfMember) 그대로 — 윤달 몰라요 후보까지 싣어 걸음 ① 상대 카드와 같은 {signal0} 키 ·
  *      대조 = 앞 판 꼴(생일 · 시)이 운다 · 이름 · 돌아갈 주소는 판단 입력 밖 · 돌아갈 자리(방 주소 · 해시 꼴 밖 = 궁합 면).
  * 브라우저(playwright · 목 백엔드 실제 — 없으면 건너뜀 · 시계 = 실제(목이 방의 날을 서버 시계로 잰다)):
@@ -27,7 +27,7 @@
  *   B1 · B2 덧(DR2): B1 「상대의 오늘 보기 ›」 호스트 1 · 게스트 0 · B2 G4 배지(이해 걸음 배지 줄) 자정 넘은 기기 = 「그날의 나」 · 같은 날 기기 = 「나의 오늘」.
  *   B7 ★DR2 ② 호스트 방 「상대의 오늘 보기 ›」 → 상대 보기(머리 = 방 칩 이름 · 한 줄 = 방 걸음 ① 상대 카드) · 저장소 쓰기 0(탐침 포함) · 새 키 0 ·
  *      머리 뒤로 · 「궁합 걸음으로」 둘 다 방 주소.
- *   ⚠️DR2 ①(코드로 들어온 게스트 = 19b)은 이 자에 없다 — 코드 → 방 해석 읽기가 api 에 없어 멈췄다(보고).
+ *   DR2 ①(코드로 들어온 게스트 = 19b)은 이 자에 없다 — DR2b(resolve · 0364 §18-3)가 web/v2RoomCodeJoin.test.js 에서 든다.
  *
  * ⚠️★이 자가 못 보는 것: 실서버(api/room.php · DB2 가 고치는 중 — 목만) · 360 은 B3 만(19a · 19b 360 첫 화면 수 0) · 다크 · vi 게스트 화면(PNG 만 ·
  *   단언 0) · 960 전수(N2 · N3 은 표본 36) · 실기기 둘(두 브라우저 컨텍스트) · 토스트 덮음의 전역 정책(16e) · reduced-motion 실 매체 질의.
@@ -258,9 +258,9 @@ test('N8 열 수 없는 cal → roomInputs null · 포인터 TTL · 최근 하�
   }
 });
 
-test('N9 i18n 15 키 — ko · vi(vi = [VI-TODO]) · 장 §2-f 목록과 같은 집합', () => {
+test('N9 i18n 17 키 — ko · vi(vi = [VI-TODO]) · 장 §2-f 목록(15) + 0364 DR3 진입 손잡이 둘(openHint · openCta)과 같은 집합', () => {
   const want = ['inviteQ', 'locked', 'waiting', 'headChip', 'joinQ', 'joinSub', 'joinCta', 'unlocked', 'resumeQ', 'resumeCta',
-    'gone', 'cantOpen', 'dayChip', 'dayFrameMe', 'dayFrameThem'];
+    'gone', 'cantOpen', 'dayChip', 'dayFrameMe', 'dayFrameThem', 'openHint', 'openCta'];
   assert.equal(J(Object.keys(KO.v2room).sort()), J([...want].sort()), '★ko v2room 키 집합');
   assert.equal(J(Object.keys(VI.v2room).sort()), J([...want].sort()), '★vi v2room 키 집합');
   assert.ok(!('retry' in KO.v2room), '★삭제된 v2room.retry 가 있다');
