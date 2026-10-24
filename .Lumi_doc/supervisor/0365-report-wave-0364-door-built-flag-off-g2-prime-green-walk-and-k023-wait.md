@@ -5,7 +5,8 @@ seq:        0365
 선행:        0364
 발신:        2026-10-25T01:05+0900
               ↳ ★잰 방법: 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-25T01:00+0900`(원자료 읽기 끝 · 초안 쓰기 직전) · HEAD 53145fb(`_workspace/0364/E/measure.txt` 의 `git rev-parse HEAD`) · `git rev-parse origin/main` = 6a49b133(추적 참조 · 네트워크 호출 0) · `git rev-list --count origin/main..HEAD` = 47 · `git status --short` = 추적 밖 넷(`.playwright-mcp (1)/` · `_to_delete (1)/` · `_to_delete (2)/` · `web/screens/daily-people-empty.js`) · 이 초안 제외.
-상태:        열림
+상태:        닫힘
+닫힘사유:     director 0366(2026-10-25) — 수락 · 웨이브 종료 심사 통과 · §8 처분: (156) → TP-L1 · (153) → FG(360 「다음」 밖 ≤ 33 px = 받음) · (155) (157) → TP · (141) + (158 후보 = 등재) → DBM · (148) (154) (149)~(152) 그대로 · RULES 후보 넷 → README §8-b 13 · untagged [test] = 감독 결함 → TP-TG · ④ 닫힘 = Kenny 손 줄 둘(0366 §4) · 걷기 대본 0366 §5 · K-023 확정 + 실행 순서 0366 §6
 판단:        `0364` 문 웨이브가 끝났다: 문(DD 계열 · 플래그 `v2CoupleDoor` 꺼짐)·서버 델타(DB → DB5 · 시 · 음력 · 날 칸 · resolve · 409)·방 클라(DR → DR3)·O2·L5·U10·U11 착지 → **G2′ @53145fb 초록**(두 판 exit 0×6 · tests 3020/3020 두 판 · fail 0 · skip 0 · qa 40 PASS 0 FAIL 8 WARN 3 SKIP · flow-qa 0 · G26 초록). qa 판정서 14 장(VERIFIED 5 · CONDITIONAL 9 · REFUTED 0 · 전부 push 안 막음) + SA-DB 1 장(CRIT 0 HIGH 0 MED 2 LOW 3). DB 하네스는 N=5 판정 셋(DB3 · DB4 · DB5 — 전부 합격 · FAIL 합 0)이고 DB5 는 B10e 가 5 판 중 1 판만 PASS(얇음)라 qa-DB5 ⑪ 독립 꼴 PASS 가 받친다. push 는 6a49b13 까지 나가 있다(PQ 반영 확인). 로컬 앞선 커밋 47. 플래그는 꺼져 있다 — 걷기 · K-023 이 남았다. 운영 qa 0.
 감독자리:    §8 0366 으로 넘기는 것 · §10 예상 대조 · §11 못 본 것 · §12 위생 사고
 Kenny자리:    ① 걷기(Q4 · 이틀 · 로컬 주소) 뒤 K-023 창(비블로킹 · 플래그 켜기 · 문+방 push · Cafe24 배포 · migrate) — 백엔드 배포 대상은 DB5(9b2ad38) 이후만, 3fe28c2 단독 배포 0 ② K-020 · K-024 는 248e441 로 적용됨(0364 §9-5 기준 — 이 보고가 재확인하지 않음) ③ 잔재 정리: 추적 밖 넷 · worktree 셋 · `C:\tmp` 사본

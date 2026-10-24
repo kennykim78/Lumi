@@ -5,8 +5,8 @@ seq:        0364
 선행:        0363
 발신:        2026-10-20T01:08+09:00
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-20T01:08+0900`(보고 0363 · 0362 §3 §9~§15 · `git diff --stat c1ec10c 6a49b13` · judge/relation-judgment/join diff · L4 inventory · 03장 §2 · U 판정서 · KENNY 를 읽은 뒤 · 이 파일 쓰기 직전). HEAD `1ca7ac1` · status 0 · `git ls-remote origin main` = ba8c8b84eff1(push 안 나감) · `git log --oneline c1ec10c..6a49b13 | wc -l` = 21 · `ba8c8b8..6a49b13` = 54 · 보고 0363 = 17,058 B · sha256 54f4f9dc813b63cd…(앞 16 자 · 닫힘 칸 쓰기 전 판).
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     director 2026-10-25 · 판정 0366 §2-1 — 보고 0365 · G2′ @53145fb 두 판 초록(3020/3020 · 40/0/8/3 · flow 0 · G26 초록) · qa 15 전부 push 안 막음 · DB5 ∧ qa-DB5 VERIFIED(④ 닫힘 조건 충족 · 지우는 손 = Kenny · 0366 §4) · 문 꺼진 채 착지
 다음보고:     0365
 읽은시각:     2026-10-20T01:15+0900
 ---
