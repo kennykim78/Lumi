@@ -1323,3 +1323,44 @@ done: red → green · 커밋 앞 npm test 전수(fail 0) · git diff --stat · 
 - 디자인: 없음.
 - 지표: 트리거 A 1 · Kenny 새 물음 0 · 새 행 3(DB5 · DB5-N5 · qa-DB5) · qa MED 처분 1(F1 고침 · 응답 계약 고침) · qa LOW 처분 5(F2 · F3 고침 · F4 이름 · I1 받음 · 기본표 고침) · 받음 2((150) 재입장 · (151) 잠복) · 추인 1(IN3) · 등재 예약 1((153) 조건부) · 예상 틀림 1(V4) · **감독 결함 3**(§18-3 cap · §17-7 사이 · §18-8 IN3 — 「존재를 안 대고 인용」 여섯째 ~ 여덟째 · ★같은 꼴이 이 판정 파일에서만 여덟 번이다 → 0365 머리에 「인용 앞 대기 목록」 을 RULES 후보로 올린다).
 - 못 본 것: DR2b · DR3 시험 본문 · 뮤턴트 원자료 · qa-DB4 live 원자료(판정서 요약만) · v2 정본 7e ① 사이 값(qa-DR ⑨) · 실서버 동시성(resolve 와 join 경합 · 판정 경계) · 코드 추측 적중률의 실제 방 수(수 없음) · 잔재 `.js` 가 전수 결과에 주는 영향(없다고 가정하지 않는다 — 21-3 ⚠️) · 메인 최종 트리 전수 결과(진행 중).
+
+## 22. 덧판정 — 트리거 A · DB5 ④(`RATELIMIT_DEFAULTS` 한 행) deny-guard 차단 (2026-10-24)
+
+> 받은 것: 메인 패킷(HEAD `fee3fda` DR3 · `76ed18c` DR2b · 메인 최종 트리 판 npm test 3019/3019 · qa 40 PASS 0 FAIL · flow-qa 0 · `_workspace/0364/final-tree-3/` · qa-DR Opus 도는 중 · DB5 보고 요지). 직접 읽음: 이 판정 §21 전문 · `api/ratelimit.php:24-84`(표 · `ratelimit_config`) · `:212-220`(`rate_limit`) · `.claude/hooks/deny-guard.mjs:94-131`(`ROUND_ALLOW` 머리 · ④ 줄 `why` · `roundAllowed`) · 시작 git status(`api/ratelimit.php` 은 M 목록에 없음 = 막힌 Edit 이 아무것도 안 남김). 안 읽음: `_workspace/0364/DB5/` 원자료 전부 · DB5 diff 본문 · final-tree-3 원자료.
+
+### 22-1. 예상(증거 전) ↔ 실제
+
+| # | 예상 | 실제 | 판 |
+|---|---|---|---|
+| W1 | 표 행은 동작 0 이다 — `rate_limit` 이 인자를 받으면 표는 폴백일 뿐 | 같음 — `ratelimit_config` 는 호출자 값 `> 0` 이면 그 값(`:56-57`) · 표는 인자 `<= 0` 일 때와 마지막 클램프(`:80-81`)에서만 · `room.php` 는 `30, 3600` 을 넘긴다 · config 오버라이드 이름 = action 이름이라 표 행 없이도 `'ratelimit'['room_resolve']` 가 먹는다 | 맞음 |
+| W2 | 원인은 내 발주다 — ④ 의 `why` 가 세 파일만 말하는데 §21 위임 글에 넷째를 적었다 | 같음 — `ROUND_ALLOW` ④ = 「room.php · schema.sql · migrate.sql 세 파일만」 · §21 DB5 「쓰는 파일」 에 `api/ratelimit.php` · 기계 목록 대조 0 | 맞음 · **감독 결함 1**(「존재를 안 대고 인용」 아홉째 · ★`0150` 「문장으로 여는 해제는 해제가 아니다」 · `0364 §9`(K-024) 와 **같은 꼴 세 번째** — 이번엔 문장으로 연 줄 몰랐던 게 아니라 **기계 목록을 안 대고 문장으로 넓혔다**) |
+| W3 | 작업 트랙 결함 0 | 같음 — 우회 0 · 멈춤 · 보고 | 맞음 |
+
+### 22-2. 판정 — **(a) 뺀다 · OPEN-1 (154) 로 미룬다**
+
+- **왜 (b) 아님**: (b) = 가드 수정 = Kenny 게이트(K4 · 승인 모드 · `deny-guard.test` 소멸 조건 줄까지) — 얻는 것 = **동작 0 · 문서 정합 한 줄**. 되돌리기 어려운 표면을 문서 한 줄로 여는 건 거꾸로 된 값이다(Relay cost). ★그리고 ④ 는 0366 에 닫는다 — 지금 넓히면 닫을 줄도 늘어난다.
+- **왜 (c) 다른 길 아님**: ⓐ 표 행 대신 `room.php` 주석 = 사실을 말하는 자리가 표가 아니라 호출부가 된다 → 이미 호출부가 인자로 말한다 · 새 손 0 이 낫다 ⓑ K-023 배포 창에 묶기 = 배포 창은 파일을 안 연다(배포 표면 ≠ 편집 허가) · 섞으면 K-023 이 두 일을 진다.
+- **DB5 커밋 = 다섯 파일**: `api/room.php` · `tools/mock-api.mjs` · `tools/room-pair-cols-harness.mjs` · `tools/room-pair-cols.test.mjs` · `web/v2RoomCodeJoin.test.js`. `api/ratelimit.php` diff **0** 이어야 맞다(커밋 앞 `git diff --stat` 에서 확인 · 하나라도 있으면 멈춤).
+- **제목(고침)**: 「[api] 0364 DB5 resolve 가득 찬 방 = 409 room_full(join 과 같은 몸) · 목 비스칼라 400 · R7 두 방향 · R9 이름」 + 본문 한 줄 「기본표 한 행 = deny-guard ④ 밖 · OPEN-1 (154) · 동작은 room.php 인자(30/3600)로 이미 섬(qa-DB4 31 번째 429)」.
+- **§21 고침**: §21-2 qa LOW 끝 「RATELIMIT_DEFAULTS 행 없음 = 고친다」 → **받음 · (154)** · §21-7 지표 「기본표 고침」 → 받음 · qa-DB5 ⑦ 「room.php · ratelimit.php 위생」 → **room.php 위생 + ratelimit.php diff 0** · ⑩ 「diff 여섯 파일」 → **다섯**. `php -l api/ratelimit.php` = 안 건드린 파일이라 불요.
+- **0365 RULES 후보 강화**(§21-7 「인용 앞 대기 목록」 에 한 줄 더): ★**발주의 「쓰는 파일」 이 가드 표면이면 `ROUND_ALLOW` 줄과 1 대 1 로 대고 적는다 — 줄에 없는 파일은 발주에 못 쓴다**(같은 꼴 세 번째 · 0150 · 0364 §9 · §22).
+
+### 22-3. 순서 · 병렬 · 모델(README §11-e · 셋 · Opus ≤ 2 · §21-6 갈음 부분)
+
+| 단계 | 행 | 무엇 | 에이전트 · 모델 | 쓰는 파일 | 다음 조건 |
+|---|---|---|---|---|---|
+| ① 지금 | (메인) | 이 판정 [doc] 커밋 → **DB5 다섯 파일 얹은 트리 전수 한 판**(npm test fail 0 · `npm run qa` · flow-qa · `git diff --stat` 다섯 · ratelimit.php 0) → DB5 커밋(위 제목) | 메인 | 22-2 | fail 0 |
+| ① 병행 | **qa-DR** | §21-6 그대로(도는 중 · 손 0) | `qa-verifier` · **Opus** | `_workspace/0364/qa/DR/` | `fee3fda` worktree |
+| ② ①뒤 | **DB5-N5** | DB5 커밋 HEAD 하네스 5 판 묶음(§16-3 · 판정 한 줄) | Sonnet | `_workspace/0364/DB5/N5-<hash>/` | DB5 커밋 |
+| ③ ②뒤 | **qa-DB5** | §21-6 + 22-2 고침(⑦ · ⑩) | `qa-verifier` · **Opus** | `_workspace/0364/qa/DB5/` | N5 끝(같은 DB 동시 0) · qa-DR 과 겹치면 Opus 둘 = 상한 안 |
+| ④ | G2′ | §21-6 ⑤ 그대로 | 메인 | — | → E 0365 |
+
+- ① 의 전수는 메인 최종 트리 판(3019/3019)의 **재사용이 아니다** — 그 판은 DB5 다섯 파일이 「커밋 전 같은 내용」 으로 들어 있던 판이면 재사용 가능하다. **메인이 판단 기준 하나**: final-tree-3 를 잰 트리의 DB5 다섯 파일 해시 == 지금 작업 트리 해시(`git hash-object`)면 재사용 · 다르면 다시 한 판. 어느 쪽인지 커밋 본문에 한 줄.
+- qa-DR 이 DB5 작업 트리를 안 본다(자기 worktree) = 파일 겹침 0 · 같은 DB 쓰기는 DB5-N5 · qa-DB5 사이에만 있어 직렬.
+
+### 22-4. Kenny · 디자인 · 지표 · 못 본 것
+
+- Kenny: **새 물음 0 · 블로킹 0**(가드를 안 연다).
+- 디자인: 없음.
+- 지표: 트리거 A 1 · Kenny 새 물음 0 · 쓰기 범위 −1(ratelimit.php) · 받음 1((154)) · 새 행 0 · **감독 결함 1**(아홉째 · 기계 목록 대조 0) · RULES 후보 1 줄 강화.
+- 못 본 것: DB5 원자료 · diff 본문(보고 요지만) · final-tree-3 가 DB5 다섯 파일을 포함한 트리였는지(22-3 기준을 메인에 넘김) · qa-DR 결과(도는 중) · ★이 회차에 내가 `wc` 로 가드 경로(OPEN-1 · STATE)를 셸 인자로 한 번 넘겼다(읽기 · 막힘 0 · 패킷의 「셸 인자 0」 위반 1 — 기록).
