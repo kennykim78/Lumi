@@ -1244,3 +1244,82 @@ done: red → green · 바꾼 파일 시험 단독 exit 0 · 뮤테이션(19b �
 - 디자인: 없음.
 - 지표: 트리거 A 1 · Kenny 새 물음 0 · 쓰기 범위 +2(F1 · F2 = 내 위임 글 결함) · 새 행 4(F1 · F2 · T · DB4-N5) · 등재 판정 1(여섯째 소비자) · qa LOW 처분 3(L1 고침 · L2 받음 · I1 받음) · 받음 2(heredoc 이탈 · R9 한계) · 작업 트랙 결함 2(heredoc · DR 전수 0) · **감독 결함 3**(§19 쓰기 범위 · §18-8 EC2 · §16-5 위임 글 없음 — 「존재를 안 대고 인용」 꼴 넷째 · 다섯째) · 새 등재 (148)((149) 는 조건부).
 - 못 본 것: 반입′ · DB4 · DR diff 본문 · 원자료 · `audit()` 의 :252 집은 까닭 · S4 흔들림 원인 · qa-S 판정서 전문 · DB4 N=5 판에서 INVALID 셋이 다른 판에 PASS 가 있었는지(메인 요약 「합격」 만) · F2 ⓑ 함수 몸 자르기가 `room_resolve` 뒤 함수가 없을 때(파일 끝) 어떻게 끝나는지(F2 가 정한다 · 0 바이트면 던짐만 요구).
+
+## 21. 덧판정 — 트리거 A · qa-DB4 CONDITIONAL(F1 가득 찬 방 로스터) · DR2b · DR3 커밋 가부 · (143) 코드 값 (2026-10-24)
+
+> 받은 것: 메인 패킷(HEAD `3fe28c2` · 작업 트리 = DR2b 셋 + DR3 일곱 + 메인 주석 한 줄 · 메인이 최종 트리 전수 한 판 시작). 직접 읽음: qa-DB4 판정서 전문(`_workspace/0364/qa/DB4/verdict-3fe28c2.txt`) · 이 판정 §17 · §18 · §19 · §20 전문 · `api/room.php:360-411`(join 락 · dedup · cap 409 몸) · `:617-643`(`room_resolve`) · `api/ratelimit.php:25-84` · `web/join.js:715-784`(`codeJoinRoute` · 폴백 = `isError` 전부) · `web/v2RoomCodeJoin.test.js:1-60` · `git diff`(v2-couple.css · comp-coverage-matrix.mjs · .test.mjs · v2Room.test.js) · `_workspace/0364/DR3/render-360.json` 머리(`gap: 9` · `goBottom 732.19` · `firstScreenEnd 743` · 꺼짐 「다음」 658.39) · `git log` 로 `web/screens/daily-people-empty.js` = `73429c9` 에서 지운 파일의 잔재(추적 밖 · 7/30). 안 읽음: DR2b · DR3 시험 본문 전부 · 뮤턴트 원자료 · qa-DB4 live 원자료 · 라이브 판 다시 읽기 · v2 정본 7e ① 의 형제 사이 값.
+
+### 21-1. 예상(증거 전 · 패킷만 보고 적음) ↔ 실제
+
+| # | 예상 | 실제 | 판 |
+|---|---|---|---|
+| V1 | F1 은 참이다 — 내 §18-3 「코드를 가진 사람은 원래 join 할 수 있었다」 는 cap 을 안 대고 쓴 문장. 고치는 길 = resolve 가 join 과 **같은 cap** 으로 409 · 몸까지 join 409 와 같게 | 같음 — join 409 몸 = `{error:'room_full', message:'방 인원 상한(N) 초과'}`(`:410`) · resolve 는 kind · 인원을 아예 안 본다(`:633`) | 맞음 · **감독 결함 1**(「존재를 안 대고 인용」 여섯째 — 이번엔 **cap 이라는 규칙**을 안 댔다) |
+| V2 | 클라는 무변경이다 — DR2b 폴백이 오류 종류를 안 가린다면 | 같음 — `codeJoinRoute` 는 `!isError(found)` 가 아니면 전부 HEAD join(`join.js:731-744`) · 409 도 그 안 | 맞음 |
+| V3 | qa 가 이름 안 붙인 잔여가 하나 더 있다 — **덜 찬 방**에서 resolve 로 roomId 를 쥐고 기다리면 상대가 들어온 뒤 로스터를 본다(join 이었다면 자리를 차지해 상대가 막혔으니 들켰다) | qa ⑥ 은 가득 찬 방만 셌다 · 이 꼴은 판정서에 없음 | 내 몫(아래 21-2 ③) |
+| V4 | (143) 코드 값은 판보다 **더 밖**일 것 — 코드엔 「6자까지」 줄이 더 있다(§17-3) | **틀림** — 코드 「다음」 732.2 / 743 = **안 10.8** · 까닭 둘: ⓐ 판 받침(`.sp{flex:1}` + 최소 높이)이 「다음」 을 바닥에 붙여 그렸다(§17-1 E4 — 내가 이미 적어 놓고 (143) 에 안 옮김) ⓑ 코드 폼 형제 사이 9 · 판 19i 16 | 틀림 · **감독 결함 1**(§17-7 「판 16 = 폼 gap」 = 코드 값을 안 대고 적음 · DR3 는 「폼 기존 간격 규칙 그대로」 를 지켰다 = 작업 트랙 결함 0) |
+
+### 21-2. 판정 ① — F1 = **행 DB5 · 지금**(④ 열린 동안 · K-023 배포 **전**) · resolve 가득 찬 방 = 409 room_full
+
+- **왜 지금 · 왜 이 길**: 배포가 아직 0 이라 노출은 실재하지 않는다 — 그러나 `3fe28c2` 를 그대로 K-023 창에 실으면 「코드만 가진 사람」 이 가득 찬 방의 생일 · 이름 · 시 · 음력을 읽는다(헌법 제3자 최소화 · 당사자 노출 금지). 다른 길 셋을 버린다: ⓐ get 에서 생일을 빼기 = 링크 길 · 두 기기 공유층(§15 R2)을 깬다 ⓑ resolve 가 birth · nickname 을 받아 dedup 인 사람에게만 roomId = 새 입력 · 새 계약 · 생일을 탐침에 실어 보내게 만든다 ⓒ 받음 = 배포 전에 고칠 수 있는 노출을 알고 내보내는 것. ⇒ **join 과 같은 cap · 같은 몸**이 가장 좁다(새 문자열 0 · 새 입력 0).
+- **모양(§18-3 응답 계약 고침 — 오류 목록에 409 하나 더함)**: 차례 = `missing_fields 400` → `rate_limit('room_resolve',30,3600)` → `SELECT id, kind, (expires_at < NOW()) AS is_expired` → 404 → 410(cleanup 같은 자리) → **cap = kind==='pair' ? PAIR_MAX_MEMBERS : PARTY_MAX_MEMBERS(모르는 kind = party · join `:370` 과 같은 폴백)** · `COUNT(*) FROM members WHERE room_id=?` ≥ cap → **`json_out(['error'=>'room_full','message'=>'방 인원 상한(' . $cap . ') 초과'], 409)` — 같은 방 join 409 와 몸 바이트 같음** → 200 `{roomId}`. 쓰기 0 · 락 0(읽기 · 판정 경계 잔여는 ③).
+- **② 이미 들어온 사람이 코드로 다시 오면**: resolve 409 → DR2b 폴백 → HEAD join → dedup 200(같은 memberId) → HEAD 화면. **DR2b 이전과 같다**(그때도 코드 길은 전부 HEAD) = 회귀 0 · 다만 v2 방 손님이 코드로 재입장하면 19a 가 아니라 HEAD 화면 = **OPEN-1 (150)** 받음(재입장 정본 길 = 링크 · 포인터 6 h).
+- **③ 잔여 — 덜 찬 방 잠복 = 받음 · OPEN-1 (151)**: 1/2 에서 resolve → roomId 보유 → 상대 합류 뒤 get 로스터. 권한 = **링크 소지자와 같다** — 19a 는 코드와 링크(QR)를 한 화면에 보이므로 그때 코드를 가진 사람은 그때 링크를 볼 수 있던 사람이고, 링크 소지자는 원래 get 으로 잠복할 수 있었다. 새로 생긴 몫 = 코드 **추측** 적중자뿐(살아 있는 방 수 / 10⁶ × 30/h/IP · 방 TTL 6 h) → 지금 규모 무시 · **VN 성장기에 살아 있는 방 수로 다시 잰다**(roomId = bearer 권한 모형 자체는 이 웨이브 밖).
+- **qa LOW**: F2 = 고친다 — 목 resolve 비스칼라 code → 400 `missing_fields`(php `input()` 과 같게) · join 의 옛 차이(404)는 그대로(새 코드만 맞춘다 · 받음 · 기록) · F3 = 고친다 — R7 반대 방향(join 31 번째 429 → 같은 IP resolve 200) 잠금 · F4 = **이름 · 주석만** — R9 검사 이름을 「기존 **오류** 응답 8 = PARENT(`LUMI_HARNESS_PARENT` · 기본 7522425) 바이트」 로 · 기본값 무변경(바꾸면 측정기 교체 = §16-3 등재) · 성공 응답은 qa-DB4 R9+ 가 봤다고 주석 한 줄 · I1 = **OPEN-1 (152)** 받음(부모와 같음 · `room_get` 순서 · DB5 손 0) · 못 본 것 「RATELIMIT_DEFAULTS 에 행 없음」 = 고친다 — `api/ratelimit.php` 표에 `'room_resolve' => ['limit'=>30,'window'=>3600]` 한 행(동작 무변경 · 표가 사실을 말하게 · config 오버라이드 이름 = 같은 action 이름).
+- **클라 잠금은 계약을 바꾸는 커밋이 든다**: `web/v2RoomCodeJoin.test.js` C5 에 **409 room_full** 갈래 하나(join 몸 HEAD 바이트 · 화면은 join 응답이 정함). ★이 갈래는 **HEAD 에서 초록이어야 맞다**(클라 무변경의 증거 · V2) — 빨강이면 멈춤.
+
+### 21-3. 판정 ② — DR2b · DR3 커밋 = **진행**(메인 안 그대로)
+
+- 메인의 최종 트리 전수 한 판(fail 0 · `npm run qa` · flow-qa) 합격이면 **DR2b → DR3** 순서로 **파일 단위** 쪼갬(판본 수술 0): **DR2b** = `web/join.js` · `web/roomClient.js` · `web/v2RoomCodeJoin.test.js` / **DR3** = `web/screens/v2-couple-steps.js` · `public/assets/v2-couple.css` · `i18n/ko.json` · `i18n/vi.json` · `tools/comp-coverage-matrix.mjs` · `tools/comp-coverage-matrix.test.mjs` · `web/v2Room.test.js`(N9 + 메인 주석 한 줄 — 그 주석은 DR2b 를 가리키므로 DR2b **뒤** 커밋에 실리는 게 참이다) · `web/v2CoupleRoomEntry.test.js`. 두 본문에 「게이트는 최종 트리(두 커밋 합)에서 한 판 · 중간 스냅숏 미게이트」(RULES 17). S4(148) 이 다시 빨강이면 §20-5 규칙 그대로.
+- ⛔**스테이징 0**: `web/screens/daily-people-empty.js`(`73429c9` 에서 지운 파일의 7/30 잔재 · 어느 행 것도 아님) · `.playwright-mcp (1)/` · `_to_delete (1)/` · `_to_delete (2)/` — 경로 지정 add 만 · 지우지도 않는다(Kenny 정리 몫 · 메인 보고에 한 줄). ⚠️잔재 `.js` 는 **최종 트리 전수의 관측 대상 안**에 있고 qa-DR 의 HEAD worktree 에는 없다 — 두 판 수가 갈리면 원인 후보 1 번으로 먼저 본다(실행 규칙 6 · 대상 변경).
+- DR2b 제목 = §18-8 그대로 · DR3 제목 = §17-7 그대로.
+
+### 21-4. 판정 ③ — DR3 목록 밖 두 파일
+
+- `web/v2Room.test.js` N9 15 → 17 = **목록 안**이다(§17-7 「v2room 키 개수 잠금이 있으면 그 줄」) — 추인 불요.
+- `tools/comp-coverage-matrix.test.mjs` IN3 절대수(착지 36 → 38 · 미구현 11 → 9) = **추인.** §18-8 이 DR3 에게 `INCOMING_STATUS` 를 「착지」 로 바꾸라 하면서 그 절대수를 잠근 시험을 쓰기 범위에 안 적었다 = **감독 결함 1**(같은 꼴 일곱째 — 위 V1 · V4 와 한 묶음으로 센다). 수는 맞다: 판 56 · 미대조 2 · 비화면 7 불변 · RC26-P 아홉 미구현 그대로.
+
+### 21-5. 판정 ④ — (143) = **코드에선 닫는다 · 사이 차이는 qa-DR ⑨ 로 잰다**
+
+- 코드 실렌더(DR3 ⑤ · N=3 같음): 360 묶음 아래 끝 420.2 / 743(기준 3 통과) · 「다음」 아래 끝 732.2 / 743 = **첫 화면 안 10.8** · 430 일괄 이동 73.8 = 묶음 64.8 + 사이 9. ⇒ (143) 의 「360 에서 「다음」 이 반쯤 걸친다」 는 **판의 값**이었고 코드에선 생기지 않는다 — (143) 처분을 「코드 값 = 안 · 걷기 눈 항목에서 내림」 으로 고친다(자판이 열린 상태는 여전히 걷기 눈 · (140) 무리).
+- ★그러나 「코드가 판보다 낫다」 로 덮지 않는다 — 까닭 ⓑ(코드 7e ① 형제 사이 9 ↔ 판 19i 16)는 **v2 정본 7e ① 과 코드의 기존 사이 차이**일 수 있다(정본 갈래 ① = 판이 주인 · DR3 가 만든 차이 아님). qa-DR **⑨** = v2 정본 7e ① 을 렌더해 형제 사이를 재고 코드 9 와 대조(7e ③ 에서 쓴 F2 꼴 자 · 같은 창 · 원자료). 같으면 끝 · 다르면 **OPEN-1 (153)** + 0365 E 컴프 정합 행(문 웨이브 안 손 0 — 지금 사이를 바꾸면 DR3 ⑤ 수 · 19i 위치 기준 2 가 다 다시 잰다).
+
+### 21-6. 행 · 순서 · 병렬 · 모델(README §11-e · 셋 · Opus ≤ 2 · §20-6 갈음 부분)
+
+| 단계 | 행 | 무엇 | 에이전트 · 모델 | 쓰는 파일 | 다음 조건 |
+|---|---|---|---|---|---|
+| ① 지금 | (메인) | 최종 트리 전수 한 판 → 커밋 DR2b → DR3 | 메인 | 21-3 | fail 0 |
+| ② ①뒤 | **qa-DR** | §20-6 ⑤ 그대로 + **⑨**(21-5 · 7e ① 사이) | `qa-verifier` · **Opus** | `_workspace/0364/qa/DR/` | DR3 커밋 해시 worktree |
+| ② ①뒤 | **DB5** | 21-2 | `backend-engineer` · **Sonnet** | 아래 위임 글 여섯 + `_workspace/0364/DB5/` | **커밋 앞 전수** |
+| ③ | **DB5-N5** | 커밋 HEAD 하네스 5 판 묶음(§16-3 · 판정 한 줄) | Sonnet | `_workspace/0364/DB5/N5-<hash>/` | DB5 커밋 뒤 |
+| ④ | **qa-DB5** | 아래 | `qa-verifier` · **Opus** | `_workspace/0364/qa/DB5/` | N5 끝(같은 DB 동시 0) · qa-DR 과 겹치면 Opus 둘 = 상한 안 |
+| ⑤ | G2′ | §16-6 · §18-7 · §19-4 · §20-6 + **DB5 커밋 ∧ qa-DB5 = VERIFIED 또는 push 안 막는 CONDITIONAL** | 메인 | — | → E 0365 |
+
+- ② 의 두 행은 파일 0 겹침(qa-DR 은 자기 worktree · DB5 는 메인 트리 — `web/v2RoomCodeJoin.test.js` 를 DB5 가 고치지만 qa-DR 은 DR3 해시를 읽는다 · DB5 의 C5-409 는 qa-DB5 가 본다).
+- **④ 닫힘(0366)** 조건 고침: DB4 → **DB5 커밋 ∧ qa-DB5 VERIFIED/비차단**. ★K-023 백엔드 배포 대상 = DB5 이후 커밋 · **`3fe28c2` 단독 배포 0**.
+
+**DB5 — backend-engineer · Sonnet**(머리 표준 줄을 앞에 붙인다)
+```
+0364 §21 DB5 — resolve 가득 찬 방 = 409 room_full + qa-DB4 LOW F2 F3 F4 + 기본표 한 행. 시작 = DR2b · DR3 커밋 뒤 status 0(잔재 넷 제외) · ④ 열림 안.
+쓰는 파일: api/room.php(room_resolve 몸만) · api/ratelimit.php(RATELIMIT_DEFAULTS 한 행) · tools/mock-api.mjs · tools/room-pair-cols-harness.mjs · tools/room-pair-cols.test.mjs · web/v2RoomCodeJoin.test.js(C5 에 409 갈래 하나만) + _workspace/0364/DB5/. 그 밖 = 멈춤.
+① room_resolve: 410 뒤 · 200 앞에 cap(kind==='pair' ? PAIR_MAX_MEMBERS : PARTY_MAX_MEMBERS · 모르는 kind = party) · COUNT(*) ≥ cap → json_out(['error'=>'room_full','message'=>'방 인원 상한(' . $cap . ') 초과'], 409) — 같은 방 join 409 몸과 바이트 같음. SELECT 에 kind 더함. 쓰기 0 · 락 0 · 새 오류 문자열 0. 다른 action 바이트 무변경.
+② 목: 같은 규칙 · 같은 몸 · 비스칼라 code → 400 missing_fields(resolve 만 · join 옛 차이 손 0).
+③ 하네스 R10: pair 2/2 · party 12/12 resolve 409 몸 = 같은 방 join 409 몸 바이트 · pair 1/2 = 200 {roomId} · 쓰기 0(COUNT · 행 CRC) · 이미 든 사람: resolve 409 → 같은 생일 · 이름 join 200 · 같은 memberId. R7 반대 방향(join 31 번째 429 → 같은 IP resolve 200). R9 이름 · 주석만(「기존 오류 응답 8 = PARENT(LUMI_HARNESS_PARENT · 기본 7522425)」 · 기본값 무변경).
+④ ratelimit.php RATELIMIT_DEFAULTS 에 'room_resolve' => ['limit' => 30, 'window' => 3600] 한 행.
+⑤ v2RoomCodeJoin.test.js C5 에 409 room_full — join 몸 HEAD 바이트. ★HEAD 에서 초록이어야 맞다(빨강 = 멈춤 보고).
+울릴 것 먼저(HEAD 빨강 원자료 _workspace/0364/DB5/red.txt · 집계 = 이름 수): R10 · 목 409 정적 · 목 비스칼라 400 · R7 반대 방향(통 분리는 이미 참이라 초록일 수 있다 — 그러면 「잠금(초록)」 으로 따로 적는다).
+뮤턴트(사본 · 이름 수 · 집계와 이름 따로 뽑아 어긋나면 INVALID): cap 게이트 지움 → R10 · 목 정적 빨강 · pair/party cap 뒤바꿈 → 빨강 · 409 message 지움 → 몸 바이트 대조 빨강 · 목 409 지움 → 정적 빨강.
+위생: heredoc 금지(Edit 만) · room.php CRLF 0 · BOM 0 · php -l · 단독 expiry-clock.test · room-pair-cols.test · v2RoomCodeJoin.test exit 0.
+⛔sql/ · engine/ · web/ 제품 코드 · 배포 · 서버 접속 · migrate 0.
+done: red → green · 커밋 앞 npm test 전수(fail 0) · git diff --stat · 커밋 「[api] 0364 DB5 resolve 가득 찬 방 = 409 room_full(join 과 같은 몸) · 목 비스칼라 400 · R7 두 방향 · R9 이름 · 기본표 한 행」.
+```
+
+**qa-DB5 — qa-verifier · Opus**: §3-c 공통 + ① 가득 찬 pair · party resolve 409 몸 = 같은 방 join 409 몸 바이트(실 DB) · 덜 찬 방 200 `{roomId}` · 쓰기 0(COUNT · CRC) · 이미 든 사람 resolve 409 → join 200 같은 memberId ② **⑥ 반증 다시** — 「resolve 로 얻는데 join(또는 링크)으로 못 얻던 것」 · 21-2 ③ 잠복은 내가 받은 것(이름 확인만) · 그 밖이 있으면 이름 ③ 목 = room.php(비스칼라 resolve 400 포함) ④ R7 두 방향 · R9 이름 ⑤ 뮤턴트 독립(구현자와 다른 꼴 하나 이상) ⑥ N5 판정 한 줄 따로 한 번 ⑦ room.php · ratelimit.php 위생 ⑧ R9+ 부모 = `3fe28c2`(기존 action 넷 + resolve 200 · 404 · 410 응답 바이트 같음 · 정규화 목록 · 개수) ⑨ C5-409 가 DR2b HEAD 에서도 초록인지(클라 무변경) ⑩ diff 여섯 파일.
+
+**qa-DR ⑨ 덧(21-5)**: v2 정본 7e ① 렌더 형제 사이 ↔ 코드 9 · 같은 자 · 같은 창 · 원자료 · 다르면 수만(처분은 내 몫). 그리고 21-3 잔재 `.js` 가 HEAD worktree 에 없음을 판정서 머리에 한 줄.
+
+### 21-7. Kenny · 디자인 · 지표 · 못 본 것
+
+- Kenny: **새 물음 0 · 블로킹 0.** K-023 머리 줄에 「백엔드 배포 대상 = DB5 이후 커밋(`3fe28c2` 단독 0)」 한 줄(묻는 것 아님 · 배포 창의 사실). 잔재 넷 정리 = Kenny 손(급하지 않음).
+- 디자인: 없음.
+- 지표: 트리거 A 1 · Kenny 새 물음 0 · 새 행 3(DB5 · DB5-N5 · qa-DB5) · qa MED 처분 1(F1 고침 · 응답 계약 고침) · qa LOW 처분 5(F2 · F3 고침 · F4 이름 · I1 받음 · 기본표 고침) · 받음 2((150) 재입장 · (151) 잠복) · 추인 1(IN3) · 등재 예약 1((153) 조건부) · 예상 틀림 1(V4) · **감독 결함 3**(§18-3 cap · §17-7 사이 · §18-8 IN3 — 「존재를 안 대고 인용」 여섯째 ~ 여덟째 · ★같은 꼴이 이 판정 파일에서만 여덟 번이다 → 0365 머리에 「인용 앞 대기 목록」 을 RULES 후보로 올린다).
+- 못 본 것: DR2b · DR3 시험 본문 · 뮤턴트 원자료 · qa-DB4 live 원자료(판정서 요약만) · v2 정본 7e ① 사이 값(qa-DR ⑨) · 실서버 동시성(resolve 와 join 경합 · 판정 경계) · 코드 추측 적중률의 실제 방 수(수 없음) · 잔재 `.js` 가 전수 결과에 주는 영향(없다고 가정하지 않는다 — 21-3 ⚠️) · 메인 최종 트리 전수 결과(진행 중).
