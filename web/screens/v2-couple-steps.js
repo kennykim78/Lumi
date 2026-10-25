@@ -35,7 +35,7 @@ import { judgePair } from '../../engine/judge.js';
 import { deckOrder, pairDeckId } from '../../engine/tarot2/spread.js';
 import { setPicksOnce, setScene, readAction } from '../actionStore.js';
 import { stampOf } from '../selfStamp.js';
-import { digitsToISO, isoToDisplay } from '../ui/birthField.js';
+import { digitsToISO, isoToDisplay, isEligibleBirth } from '../ui/birthField.js';
 /* ★상대 생일 칸의 달력 고르기(판정 0364 덧 ② · 0362 §9-4 D-h) — 「나」와 같은 피커 · 달력 옵션은 라우트가 준다(표 있는 나라만). */
 import { BirthPicker } from '../ui/BirthPicker.js';
 /* ★음력 상대 → 판단 입력 하나(「나」와 같은 손 · 0360 §9 Q-4) — 윤달 「몰라요」 ∧ 두 후보면 후보를 싣는다. */
@@ -714,15 +714,18 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
        양력으로 바로 읽지 않는다) · 없으면 앞 판 그대로 digitsToISO. 음력 오류 둘은 칸 바로 아래 인라인(피커가 세운다 · 노트 0). */
     const read = readPartnerBirth(digits);
     if (read.status === 'lunarInvalid' || read.status === 'lunarOutOfRange') {
-      form.hideBirthNote();                                  // ★한 문장 — 음력 오류는 피커 인라인이 말한다(노트 0)
+      form.hideBirthNote();                                  // ★한 칸 한 문장 — 음력 오류는 피커가 같은 fieldError 노드에 쓴다
       birthPicker.validate();
       return;
     }
     const targetBirth = read.birth;
-    if (!targetBirth) {
-      /* ⛔막다른 길로 두지 않는다 — 안 읽힌 것을 말한다(판정 0366 §14-2 1′ · 1″ · (162)): 「다음」 바로 위 한 자리(targetForm) ·
-         글자 birth.fillAll · 쌓임 0(다시 눌러도 같은 한 줄) · 칸 입력이 걷는다(아래 input). 7판엔 이 상태가 없다(컴프 RC 0). */
-      form.showBirthNote();
+    /* ⛔막다른 길로 두지 않는다 — 안 읽힌 것 · 없는 날 · 미래를 **그 칸 fieldError** 로 말한다(판정 0366 §16-2 1 · 1′ · 2 · design.md §10 계층 1).
+       판정 = v1 짝(app.js isPlausibleBirth = isEligibleBirth(v,{minAge:10}) · 같은 인자 · 새 하한 0) · 글자 = v1 짝(빈칸 · 덜 적음 = birth.fillAll ·
+       읽힌 여덟 자리가 판정에 떨어지면 birth.invalid) · 피커가 이미 오류를 냈으면 피커 문장이 이긴다(v1 :3863 순서). 쌓임 0 · 칸 입력이 걷는다(아래 input). */
+    if (!targetBirth || !isEligibleBirth(targetBirth, { minAge: 10 })) {
+      form.hideBirthNote();
+      if (birthPicker && birthPicker.validate() === 'error') return;
+      form.showBirthNote(t(targetBirth ? 'birth.invalid' : 'birth.fillAll'));
       return;
     }
     form.hideBirthNote();
@@ -799,7 +802,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
     hour.refill(b ? partnerHourOf(b) : null);
   };
   birthInput.addEventListener('input', () => {
-    form.hideBirthNote();                                    // ★칸에 글자가 오면 안 읽힌 생일 줄이 걷힌다(0366 §14-2 1″)
+    form.hideBirthNote();                                    // ★칸에 글자가 오면 그 칸 오류(이 면이 세운 문장)가 걷힌다(0366 §16-2 1′ · 피커 문장은 피커 몫)
     refillHour();
     /* ★★저장된 부르는 이름 다시 채우기(0334 §3 A3)는 공용 칸이 든다(targetForm → wireNameRefill · 0336 §2-2 ② —
        상대 보기 · 보드와 **한 손**). 잠금 web/v2CoupleNameRefill.test.js · web/v2PartnerDoor.test.js. */

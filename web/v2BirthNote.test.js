@@ -1,25 +1,30 @@
 /**
- * v2 상대 칸 셋의 **안 읽힌 생일 = 한 문장** 잠금 — ★판정 `0366 §14-2` 1 · 1′ · 1″ · 5 · OPEN-1 (162) · design.md §10 인라인 층.
+ * v2 생일 칸 네 면의 **안 읽힌 생일 = 그 칸의 fieldError** 잠금 — ★판정 `0366 §16-2` 1 · 1′ · 2 · design.md §10 계층 1(:314 · :324 form-note 흡수).
+ *   (앞 판 `daa091e` 의 「「다음」 바로 위 한 줄(v2-step__note)」 꼴은 **철회** — §16-2 1 · D-VN1. 「다음」 위 게이트 B3 · B5b 는 이 판에 없다.)
  *
- *   면 셋 = 궁합 상대 칸(`#/v2/couple`) · 그 사람 보기(`#/v2/curious`) · 보드(`#/v2/board`) · 입력 둘 = 덜 적음(199502) · 빈칸 ·
- *   「다음」(보드 = 「사이 보기」)을 **두 번** 누른다 · 430 · 360 · 플래그 켠 컨텍스트(lumi:flagOverrides) · N=3 같은 값.
- *   B1 ★누른 뒤 새로 보이는 줄 = **1** (쌓임 0 — 앞 판 궁합 · 그 사람 보기는 누를 때마다 한 줄씩 쌓였다)
- *   B2 ★그 줄의 글 = KO `birth.fillAll` (앞 판 = 라벨 글자 `v2steps.birthLabel` 한 단어 · 무엇을 하라는지가 없다)
- *   B3 ★자리 = 「다음」 바로 위(그 줄의 다음 형제 = 실제 「다음」 단추 · 보드 선례 꼴)
- *   B4 ★궁합 · 그 사람 보기 = 생년월일 칸에 글자가 오면 그 줄이 걷힌다(보이는 새 줄 0)
- *   B5a ★360 궁합 = 누른 뒤 그 줄 전체가 보이는 창(0 .. 창 높이 − 탭바) 안 — **누른 자리 그대로**(Playwright 클릭이 「다음」 을 굴린 그 스크롤).
- *   B5b ★360 궁합 · 빈칸(칸을 안 건드림 = 피커 닫힘) = 그 줄 **위 끝** < 스크롤 0 의 첫 화면 끝(판정 §14-2 5 꼴) — 앞 판은 「다음」 아래라 804 ≥ 743.
- *      ⚠️아래 끝 ≤ 첫 화면 끝(위임 글 꼴)은 **수만**(진단 줄 docBottom) — 360 은 「다음」 위 끝이 이미 첫 화면 끝 12.8 px 위라
- *      그 자리에 선 한 줄(19.5)의 아래 끝은 첫 화면 밖이다(0366 VN 실측 749.7 > 743). 덜 적음은 칸을 채우며 피커가 열려 「다음」 이 아래로 간다 — B5a 만 문다.
+ *   면 넷 = 궁합 상대 칸(`#/v2/couple`) · 그 사람 보기(`#/v2/curious`) · 보드(`#/v2/board` · 줄마다) · 두 사람 방 손님(`join.html?room=` · 19b).
+ *   입력 = 빈칸 · 덜 적음(199502) — 네 면 · 430 · 360 · 제출 단추 **두 번** · N=3 같은 원자료.
+ *   + 궁합 · 그 사람 보기 × {없는 날 19950230 · 미래 20990101} = v1 짝 판정(isEligibleBirth(v,{minAge:10}) · app.js isPlausibleBirth) → `birth.invalid`.
+ *   + 음력 오류 경로(KR 피커 · 궁합 · 방 손님): 일곱 자리 「다음」 → 음력 → 범위 밖 여덟 자리 「다음」.
+ *
+ *   ⓐ 보이는 오류 문장 = 안 읽힌 칸 수(한 칸 면 = 1 · 보드 = 줄 수 · 칸마다 1) 이고 전부 `.feedback-field-error` · 칸에 aria-describedby = 그 노드 · aria-invalid=true
+ *      (그 밖에 새로 보인 글자 잎 = 0 — 옛 노트가 서면 여기서 운다)
+ *   ⓑ 그 노드 = 그 칸 **바로 뒤 형제**(피커가 있으면 칸과 피커 사이 — 음력 오류와 같은 자리)
+ *   ⓒ 글 = KO `birth.fillAll` (없는 날 · 미래 = KO `birth.invalid`)
+ *   ⓓ 그 칸 input 뒤 그 칸 오류 0 · aria-invalid 0 (보드 = 그 줄만 · 다른 줄 오류는 남는다)
+ *   ⓔ 360 빈칸 = 노드 전체가 스크롤 0 의 첫 화면 안(docBottom ≤ 창 높이 − 탭바) · 누른 자리 그대로 = 노드 전체가 창 안
+ *   ⓕ 음력 경로 = 노드 하나 · 글 = KO `onboarding.lunarOutOfRange` (fillAll 동시 0)
+ *   ⓖ 계산된 색 = base.css `.feedback-field-error` 의 color 값(tokens.css :root 로 풀어 rgb) · 아이콘 바탕 = base.css `.feedback-field-error__icon` 값
+ *      (v2 면에서 base.css 가 안 닿으면 운다 · 다크 · 리스킨 = 안 본다)
+ *   ⓗ 제외 줄 = 「제외 0」(목록 SURFACES 에서 셈 · 리터럴 0)
  *   집계 = 어긋난 자리 **이름** 수(0 이어야 초록 · 원자료는 진단 줄).
  *
- *   제출 단추 = 접근 이름(role button · 이름 = KO 의 그 면 단추 글자)으로 집는다 — ⛔data-act · 클래스로 집지 않는다 ·
- *   못 찾거나 둘 이상이면 **던진다**(조용히 삼킨 클릭이 「노트 없음」 으로 읽히는 길 0 · OPEN-1 (163)).
- *   새 줄 = 누르기 전 화면에 있던 요소를 표지한 뒤, 누른 뒤 **보이는 잎 요소** 중 표지 없는 것(클래스 · 글자로 고르지 않는다).
+ *   제출 단추 = 접근 이름(role button · KO 그 면 단추 글자)으로 집는다 — 못 찾거나 둘 이상이면 **던진다**(OPEN-1 (163)).
+ *   새 글자 잎 = 누르기 전 보이던 요소에 표지 → 누른 뒤 보이는 잎 중 표지 없는 것(클래스 · 글자로 고르지 않는다).
  *
- * ⚠️★이 자가 안 보는 것: 보드의 「칸 입력 뒤 걷힘」(판정 1″ 「보드는 글자만」 — 보드는 다시 누를 때 걷힌다 · 수만 적는다) ·
- *   음력 오류 둘(피커 인라인 · 이 줄과 다른 층) · 방 안 상대 칸 · VN(달력 피커 0) · 다크 · 자판 열린 상태 ·
- *   스크롤 0 에서 그 줄이 첫 화면 안인지(360 은 「다음」 이 이미 첫 화면 밖이라 그 위 줄도 밖일 수 있다 — 수만 · B5 는 누른 자리 기준).
+ * ⚠️★이 자가 안 보는 것: VN(달력 피커 0 · 이 자는 KR 컨텍스트 하나) · 다크 · 자판 열린 상태 · 낭독기 실물(aria 속성만 본다) ·
+ *   방 손님 · 보드의 판정(무엇을 안 읽힘으로 보나 — 이 판에서 손 0 · 없는 날 방 손님은 안 넣는다) · 방 손님 실서버(목 get 한 응답 · page.route) ·
+ *   v1 화면(app.js · join.js v1 폼 · 손 0) · 오류가 선 상태의 묶음 간격(수만 · v2CouplePartnerGroups 는 첫 상태를 문다).
  * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다. 서버는 `listen(0)` + error→reject. PNG 는 env `LUMI_VN_OUT` 이 있을 때만 그 자리에.
  */
 import test from 'node:test';
@@ -62,24 +67,74 @@ function serve() {
   });
 }
 
+/* ── ⓖ 기대 색 — base.css 선언을 tokens.css :root(첫 블록 · 밝은 판)로 푼다. ★모르면 터진다(못 풀면 던진다). ── */
+const BASE_CSS = await readFile(join(ROOT, 'public', 'assets', 'base.css'), 'utf8');
+const TOKENS_CSS = await readFile(join(ROOT, 'public', 'assets', 'tokens.css'), 'utf8');
+function ruleDecl(css, selector, prop) {
+  const at = css.indexOf(`\n${selector} {`);
+  if (at < 0) throw new Error(`base.css 에 규칙 없음 — ${selector}`);
+  const body = css.slice(at, css.indexOf('}', at));
+  const m = new RegExp(`[\\n;{]\\s*${prop}\\s*:\\s*([^;]+);`).exec(body);
+  if (!m) throw new Error(`base.css ${selector} 에 ${prop} 없음`);
+  return m[1].trim();
+}
+function rootVars(css) {
+  const at = css.indexOf(':root {');
+  if (at < 0) throw new Error('tokens.css :root 없음');
+  const body = css.slice(at, css.indexOf('\n}', at));
+  const out = {};
+  for (const m of body.matchAll(/(--[A-Za-z0-9-]+)\s*:\s*([^;]+);/g)) out[m[1]] = m[2].trim();
+  return out;
+}
+const ROOT_VARS = rootVars(TOKENS_CSS);
+function resolveVar(v, depth = 0) {
+  if (depth > 8) throw new Error(`var 풀기 깊이 초과 — ${v}`);
+  const s = v.trim();
+  const m = /^var\(\s*(--[A-Za-z0-9-]+)\s*(?:,\s*([\s\S]*))?\)$/.exec(s);
+  if (!m) return s;
+  if (Object.prototype.hasOwnProperty.call(ROOT_VARS, m[1])) return resolveVar(ROOT_VARS[m[1]], depth + 1);
+  if (m[2] !== undefined) return resolveVar(m[2], depth + 1);
+  throw new Error(`tokens.css :root 에 없고 폴백도 없음 — ${m[1]}`);
+}
+function hexToRgb(hex) {
+  const m = /^#([0-9A-Fa-f]{6})$/.exec(hex);
+  if (!m) throw new Error(`hex 꼴이 아니다 — ${hex}`);
+  const n = parseInt(m[1], 16);
+  return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`;
+}
+export const WANT_COLOR = hexToRgb(resolveVar(ruleDecl(BASE_CSS, '.feedback-field-error', 'color')));
+export const WANT_ICON_BG = hexToRgb(resolveVar(ruleDecl(BASE_CSS, '.feedback-field-error__icon', 'background-color')));
+
 const SEED = {
   'lumi:anonId': 'anon_fixed_0366vn', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1990-05-17', 'lumi:selfBirthHour': '10',
   'lumi:flagOverrides': J({ v2CoupleDoor: true }),
 };
+const GUEST_SEED = { 'lumi:anonId': 'anon_fixed_0366vn_guest' };
 
-/** 면 셋 — 주소 · 생년월일 칸 선택자 · 제출 단추 이름(KO) · 칸 입력 뒤 걷힘을 문다(B4)? */
-const SURFACES = Object.freeze([
-  Object.freeze({ id: 'couple', hash: '#/v2/couple', births: '#v2c-target', go: KO.v2steps.next, clearsOnInput: true }),
-  Object.freeze({ id: 'curious', hash: '#/v2/curious', births: '#v2cur-target', go: KO.v2steps.next, clearsOnInput: true }),
-  Object.freeze({ id: 'board', hash: '#/v2/board', births: '[id^="v2b-member"]', go: KO.v2steps.boardStart, clearsOnInput: false }),
+/** 면 넷 — 주소 · 생년월일 칸 선택자 · 제출 단추 이름(KO) · 칸 입력 뒤 걷힘을 문다? · 달력 피커(KR)가 있나. */
+export const SURFACES = Object.freeze([
+  Object.freeze({ id: 'couple', path: '/public/index.html#/v2/couple', births: '#v2c-target', go: KO.v2steps.next, clearsOnInput: true, picker: true }),
+  Object.freeze({ id: 'curious', path: '/public/index.html#/v2/curious', births: '#v2cur-target', go: KO.v2steps.next, clearsOnInput: true, picker: false }),
+  Object.freeze({ id: 'board', path: '/public/index.html#/v2/board', births: '[id^="v2b-member"]', go: KO.v2steps.boardStart, clearsOnInput: true, picker: false }),
+  Object.freeze({ id: 'room', path: '/public/join.html?room=vn2fake', births: '#v2r-guest', go: KO.v2room.joinCta, clearsOnInput: true, picker: true, guest: true }),
 ]);
-const CASES = Object.freeze([Object.freeze({ id: 'short', value: '199502' }), Object.freeze({ id: 'empty', value: '' })]);
+const BASE_CASES = Object.freeze([
+  Object.freeze({ id: 'short', value: '199502', want: KO.birth.fillAll, clear: '1' }),
+  Object.freeze({ id: 'empty', value: '', want: KO.birth.fillAll, clear: '1' }),
+]);
+/* 없는 날 · 미래 = v1 짝 판정(§16-2 2) — 궁합 · 그 사람 보기만(보드 · 방 손님 판정 손 0). 칸이 꽉 찼으니(maxLength) 걷기는 지우기 한 번. */
+const PAIR_CASES = Object.freeze([
+  Object.freeze({ id: 'noday', value: '19950230', want: KO.birth.invalid, clear: ['End', 'Backspace'] }),
+  Object.freeze({ id: 'future', value: '20990101', want: KO.birth.invalid, clear: ['End', 'Backspace'] }),
+]);
+const PAIR_SURFACES = Object.freeze(['couple', 'curious']);
 const SIZES = Object.freeze([[430, 932], [360, 800]]);
 
 for (const s of SURFACES) if (typeof s.go !== 'string' || !s.go) throw new Error(`KO 단추 글자 없음 — ${s.id}`);
-if (typeof KO.birth.fillAll !== 'string' || !KO.birth.fillAll) throw new Error('KO birth.fillAll 없음');
+for (const k of ['fillAll', 'invalid']) if (typeof KO.birth[k] !== 'string' || !KO.birth[k]) throw new Error(`KO birth.${k} 없음`);
+for (const k of ['lunarOutOfRange', 'calendarLunar']) if (typeof KO.onboarding[k] !== 'string' || !KO.onboarding[k]) throw new Error(`KO onboarding.${k} 없음`);
 
-/** 누르기 전 — **보이는** 요소에 표지(페이지 안 · 숨어 있다가 선 줄도 「새 줄」 로 잡히게). */
+/** 누르기 전 — **보이는** 요소에 표지(숨어 있다가 선 줄도 「새 줄」 로 잡히게). */
 function markBefore() {
   const vis = (el) => {
     const b = el.getBoundingClientRect();
@@ -95,45 +150,12 @@ function markBefore() {
   return true;
 }
 
-/** 누른 뒤 새 줄에 표지 — 칸 입력 뒤 그 줄이 아직 보이는지 센다(입력이 여는 피커 요소는 안 센다). */
-function markFresh() {
-  const vis = (el) => {
-    const b = el.getBoundingClientRect();
-    if (b.height <= 0 || b.width <= 0) return false;
-    for (let e = el; e; e = e.parentElement) {
-      if (e.hidden) return false;
-      const cs = getComputedStyle(e);
-      if (cs.display === 'none' || cs.visibility === 'hidden') return false;
-    }
-    return true;
-  };
-  const fresh = [...document.querySelectorAll('body *')]
-    .filter((el) => !el.hasAttribute('data-vn-before') && el.children.length === 0 && el.textContent.trim() && vis(el));
-  for (const el of fresh) el.setAttribute('data-vn-fresh', '');
-  return fresh.length;
-}
-
-/** 표지한 새 줄 중 아직 보이는 수. */
-function freshStillVisible() {
-  const vis = (el) => {
-    if (!el.isConnected) return false;
-    const b = el.getBoundingClientRect();
-    if (b.height <= 0 || b.width <= 0) return false;
-    for (let e = el; e; e = e.parentElement) {
-      if (e.hidden) return false;
-      const cs = getComputedStyle(e);
-      if (cs.display === 'none' || cs.visibility === 'hidden') return false;
-    }
-    return true;
-  };
-  return [...document.querySelectorAll('[data-vn-fresh]')].filter(vis).length;
-}
-
-/** 누른 뒤 새로 보이는 잎 요소(표지 없음 · 글자 있음 · 보임)와 자리 · 첫 화면 끝(페이지 안 · 바깥 변수 0). */
-function readAfter(goName) {
+/** 칸마다 오류 노드 · aria · 자리 · 색 + 그 밖 새 글자 잎(페이지 안 · 바깥 변수 0). */
+function probe(arg) {
+  const { sel, goName } = arg;
   const r1 = (x) => Math.round(x * 10) / 10;
   const vis = (el) => {
-    if (!el.isConnected) return false;
+    if (!el || !el.isConnected) return false;
     const b = el.getBoundingClientRect();
     if (b.height <= 0 || b.width <= 0) return false;
     for (let e = el; e; e = e.parentElement) {
@@ -143,121 +165,199 @@ function readAfter(goName) {
     }
     return true;
   };
-  const buttons = [...document.querySelectorAll('button')].filter((b) => vis(b) && b.textContent.trim() === goName);
-  const go = buttons.length === 1 ? buttons[0] : null;
-  const fresh = [...document.querySelectorAll('body *')]
-    .filter((el) => !el.hasAttribute('data-vn-before') && el.children.length === 0 && el.textContent.trim() && vis(el));
   const tab = document.querySelector('nav.tabbar');
   const tabH = tab && vis(tab) ? tab.getBoundingClientRect().height : 0;
   const firstScreenEnd = innerHeight - tabH;
-  const lines = fresh.map((el) => {
-    const b = el.getBoundingClientRect();
+  const allCaps = [...document.querySelectorAll('.feedback-field-error')].filter(vis);
+  const fields = [...document.querySelectorAll(sel)].filter(vis).map((input) => {
+    const caps = allCaps.filter((c) => c.parentElement === input.parentElement);
+    const cap = caps[0] || null;
+    const desc = input.getAttribute('aria-describedby');
+    const target = desc ? document.getElementById(desc) : null;
+    const b = cap ? cap.getBoundingClientRect() : null;
+    const msg = cap ? cap.querySelector('.feedback-field-error__msg') : null;
+    const icon = cap ? cap.querySelector('.feedback-field-error__icon') : null;
     return {
-      text: el.textContent.trim(),
-      beforeGo: !!go && el.nextElementSibling === go,
-      viewTop: r1(b.top), viewBottom: r1(b.bottom),
-      docTop: r1(b.top + scrollY), docBottom: r1(b.bottom + scrollY),
+      caps: caps.length,
+      invalid: input.getAttribute('aria-invalid'),
+      points: !!(cap && target === cap),
+      describedText: target ? target.textContent : null,
+      role: cap ? cap.getAttribute('role') : null,
+      adjacent: !!(cap && cap.previousElementSibling === input),
+      text: msg ? msg.textContent : null,
+      viewTop: b ? r1(b.top) : null, viewBottom: b ? r1(b.bottom) : null,
+      docTop: b ? r1(b.top + scrollY) : null, docBottom: b ? r1(b.bottom + scrollY) : null,
+      color: cap ? getComputedStyle(cap).color : null,
+      iconBg: icon ? getComputedStyle(icon).backgroundColor : null,
     };
   });
-  const gb = go ? go.getBoundingClientRect() : null;
-  return {
-    goCount: buttons.length, lines, scrollY: r1(scrollY), tabH: r1(tabH), firstScreenEnd: r1(firstScreenEnd),
-    goViewTop: gb ? r1(gb.top) : null, goDocTop: gb ? r1(gb.top + scrollY) : null, goDocBottom: gb ? r1(gb.bottom + scrollY) : null,
-  };
+  const other = [...document.querySelectorAll('body *')]
+    .filter((el) => !el.hasAttribute('data-vn-before') && el.children.length === 0 && el.textContent.trim() && vis(el) && !el.closest('.feedback-field-error') && !el.closest('.birth-picker'))
+    .map((el) => el.textContent.trim());
+  const goCount = [...document.querySelectorAll('button')].filter((x) => vis(x) && x.textContent.trim() === goName).length;
+  return { fields, errNodes: allCaps.length, other, goCount, scrollY: r1(scrollY), tabH: r1(tabH), firstScreenEnd: r1(firstScreenEnd) };
 }
 
-/** 한 회차의 어긋난 자리 이름(집계 = 이름 수 · 순수 몸). */
-export function misses(tag, surface, after, afterInput, w, caseId) {
+/**
+ * 한 회차의 어긋난 자리 이름(집계 = 이름 수 · 순수 몸).
+ * @param {string} tag
+ * @param {{id:string, clearsOnInput:boolean}} surface
+ * @param {{fields:object[], errNodes:number, other:string[], firstScreenEnd:number}} after 누른 뒤
+ * @param {{fields:object[]}} afterInput 첫 칸 input 뒤
+ * @param {number} w 창 너비
+ * @param {{id:string, want:string}} c 입력
+ */
+export function misses(tag, surface, after, afterInput, w, c) {
   const out = [];
-  if (after.lines.length !== 1) out.push(`${tag} count ${after.lines.length}`);
-  for (const l of after.lines) if (l.text !== KO.birth.fillAll) out.push(`${tag} text ${J(l.text)}`);
-  if (after.lines.length === 1 && !after.lines[0].beforeGo) out.push(`${tag} place`);
-  if (!Number.isInteger(afterInput)) throw new Error(`${tag}: afterInput 이 수가 아니다 ${J(afterInput)}`);
-  if (surface.clearsOnInput && afterInput !== 0) out.push(`${tag} afterInput ${afterInput}`);
-  if (surface.id === 'couple' && w === 360) {
-    /* B5a 누른 자리 그대로(클릭이 굴린 스크롤) — 줄 전체가 보이는 창(0 .. 창 높이 − 탭바) 안. */
-    for (const l of after.lines) if (l.viewBottom > after.firstScreenEnd || l.viewTop < 0) out.push(`${tag} offscreen ${l.viewTop}..${l.viewBottom}>${after.firstScreenEnd}`);
-    /* B5b 칸을 안 건드린 빈칸(피커 닫힘) — 스크롤 0 의 첫 화면 안에 줄 **위 끝**이 선다(판정 §14-2 5 「노트 위 끝 < 첫 화면 끝」).
-       ⚠️아래 끝 ≤ 첫 화면 끝(위임 글 꼴)은 수만 — 「다음」 이 이미 첫 화면 밖인 360 에서 그 바로 위 줄의 아래 끝은 「다음」 위 끝 + 줄 높이다. */
-    if (caseId === 'empty') for (const l of after.lines) if (!(l.docTop < after.firstScreenEnd)) out.push(`${tag} firstScreen top ${l.docTop}≥${after.firstScreenEnd}`);
-  }
+  const nF = after.fields.length;
+  if (!Number.isInteger(nF) || nF < 1) throw new Error(`${tag}: 칸 ${J(nF)} — 칸을 못 찾았다`);
+  if (!afterInput || !Array.isArray(afterInput.fields)) throw new Error(`${tag}: afterInput 원자료가 없다`);
+  /* ⓐ 문장 수 = 안 읽힌 칸 수 · 그 밖 새 글자 0 · 칸마다 노드 1 · describedby · aria-invalid */
+  if (after.errNodes + after.other.length !== nF) out.push(`${tag} a-count ${after.errNodes + after.other.length}≠${nF}`);
+  if (after.other.length) out.push(`${tag} a-other ${J(after.other)}`);
+  after.fields.forEach((f, k) => {
+    if (f.caps !== 1) out.push(`${tag} a-caps f${k} ${f.caps}`);
+    if (f.caps === 1 && !f.points) out.push(`${tag} a-describedby f${k}`);
+    if (f.invalid !== 'true') out.push(`${tag} a-invalid f${k} ${J(f.invalid)}`);
+    if (f.caps === 1 && f.role !== 'alert') out.push(`${tag} a-role f${k} ${J(f.role)}`);
+    /* ⓑ 칸 바로 뒤 형제 */
+    if (f.caps === 1 && !f.adjacent) out.push(`${tag} b-place f${k}`);
+    /* ⓒ 글 */
+    if (f.caps === 1 && f.text !== c.want) out.push(`${tag} c-text f${k} ${J(f.text)}`);
+    /* ⓖ 색 */
+    if (f.caps === 1 && f.color !== WANT_COLOR) out.push(`${tag} g-color f${k} ${f.color}≠${WANT_COLOR}`);
+    if (f.caps === 1 && f.iconBg !== WANT_ICON_BG) out.push(`${tag} g-icon f${k} ${f.iconBg}≠${WANT_ICON_BG}`);
+    /* 칸 노드가 없으면 ⓑ ⓒ ⓖ 는 잴 것이 없다 — 「none」 으로 이름을 남긴다(조용히 빠지지 않게). */
+    if (f.caps !== 1) out.push(`${tag} b-place f${k} none`, `${tag} c-text f${k} none`, `${tag} g-color f${k} none`);
+    /* ⓔ 360 빈칸 */
+    if (w === 360 && c.id === 'empty' && f.caps === 1) {
+      if (!(f.docBottom <= after.firstScreenEnd) || f.docTop < 0) out.push(`${tag} e-firstScreen f${k} ${f.docTop}..${f.docBottom}>${after.firstScreenEnd}`);
+      if (f.viewTop < 0 || f.viewBottom > after.firstScreenEnd) out.push(`${tag} e-view f${k} ${f.viewTop}..${f.viewBottom}>${after.firstScreenEnd}`);
+    }
+  });
+  /* ⓓ 첫 칸 input 뒤 — 그 칸 0 · 다른 칸(보드 줄)은 남음 */
+  if (afterInput.fields.length !== nF) out.push(`${tag} d-fields ${afterInput.fields.length}≠${nF}`);
+  afterInput.fields.forEach((f, k) => {
+    if (k === 0) {
+      if (surface.clearsOnInput && (f.caps !== 0 || f.invalid !== null)) out.push(`${tag} d-clear f0 caps ${f.caps} invalid ${J(f.invalid)}`);
+    } else if (after.fields[k] && after.fields[k].caps === 1 && f.caps !== 1) out.push(`${tag} d-kept f${k} ${f.caps}`);
+  });
+  if (surface.clearsOnInput && afterInput.other.length) out.push(`${tag} d-other ${J(afterInput.other)}`);
   return out;
 }
 
 /** ★제외 목록(실행 규칙 5) — 칸 입력 뒤 걷힘을 안 무는 면. 수는 목록에서 센다(리터럴 0). */
 const EXCLUDED = SURFACES.filter((s) => !s.clearsOnInput).map((s) => s.id);
-const excludedLine = () => `제외 ${EXCLUDED.length} = 보드 칸 입력 뒤 걷힘 · 0366 §15-2 2 (${EXCLUDED.join(',')})`;
+export const excludedLine = () => `제외 ${EXCLUDED.length} = 칸 입력 뒤 걷힘을 안 무는 면 · 0366 §16-2 1′ (${EXCLUDED.join(',')})`;
 
-test('misses — 순수 몸: 한 줄 · fillAll · 「다음」 위 · 입력 뒤 0 · 360 궁합 화면 안이면 0 · 어긋나면 이름', (t) => {
+test('misses — 순수 몸: 칸마다 노드 1 · 칸 뒤 · 글 · 색 · 입력 뒤 0 · 360 빈칸 첫 화면 · 어긋나면 이름 · ⓗ 제외 0', (t) => {
   t.diagnostic(excludedLine());
-  const ok = { lines: [{ text: KO.birth.fillAll, beforeGo: true, viewTop: 600, viewBottom: 620, docTop: 690 }], firstScreenEnd: 700 };
-  assert.deepEqual(misses('t', SURFACES[0], ok, 0, 360, 'empty'), []);
-  const bad = { lines: [
-    { text: KO.v2steps.birthLabel, beforeGo: false, viewTop: 750, viewBottom: 770, docTop: 800 },
-    { text: KO.v2steps.birthLabel, beforeGo: false, viewTop: 780, viewBottom: 800, docTop: 820 },
-  ], firstScreenEnd: 700 };
-  assert.deepEqual(misses('t', SURFACES[0], bad, 1, 360, 'empty').map((x) => x.split(' ')[1]),
-    ['count', 'text', 'text', 'afterInput', 'offscreen', 'offscreen', 'firstScreen', 'firstScreen']);
-  assert.deepEqual(misses('t', SURFACES[0], bad, 1, 360, 'short').map((x) => x.split(' ')[1]),
-    ['count', 'text', 'text', 'afterInput', 'offscreen', 'offscreen']);
-  const one = { lines: [{ text: KO.birth.fillAll, beforeGo: false, viewTop: 0, viewBottom: 1, docTop: 0 }], firstScreenEnd: 700 };
-  assert.deepEqual(misses('t', SURFACES[2], one, 1, 430, 'empty').map((x) => x.split(' ')[1]), ['place']);   // 보드 = 입력 뒤 걷힘 안 문다
-  assert.throws(() => misses('t', SURFACES[0], ok, undefined, 360, 'empty'), /수가 아니다/);
+  assert.equal(EXCLUDED.length, 0, `★ⓗ ${excludedLine()}`);
+  const f = (o = {}) => ({ caps: 1, invalid: 'true', points: true, role: 'alert', adjacent: true, text: KO.birth.fillAll,
+    viewTop: 300, viewBottom: 320, docTop: 300, docBottom: 320, color: WANT_COLOR, iconBg: WANT_ICON_BG, ...o });
+  const clean = (o = {}) => ({ caps: 0, invalid: null, ...o });
+  const empty = { id: 'empty', want: KO.birth.fillAll };
+  const ok = { fields: [f()], errNodes: 1, other: [], firstScreenEnd: 700 };
+  assert.deepEqual(misses('t', SURFACES[0], ok, { fields: [clean()], other: [] }, 360, empty), []);
+  /* 옛 꼴(「다음」 위 노트) — 칸 노드 0 · 새 글자 1 · aria 0 */
+  const old = { fields: [{ caps: 0, invalid: null, points: false }], errNodes: 0, other: [KO.birth.fillAll], firstScreenEnd: 700 };
+  assert.deepEqual(misses('t', SURFACES[0], old, { fields: [clean()], other: [] }, 430, empty).map((x) => x.split(' ')[1]),
+    ['a-other', 'a-caps', 'a-invalid', 'b-place', 'c-text', 'g-color']);
+  /* 자리 · 글 · 색 · describedby · role · 360 화면 밖 */
+  const bad = { fields: [f({ adjacent: false, text: 'x', color: 'rgb(0, 0, 0)', iconBg: 'rgb(0, 0, 0)', points: false, role: null, docBottom: 900, viewBottom: 900 })],
+    errNodes: 1, other: [], firstScreenEnd: 700 };
+  assert.deepEqual(misses('t', SURFACES[0], bad, { fields: [clean()], other: [] }, 360, empty).map((x) => x.split(' ')[1]),
+    ['a-describedby', 'a-role', 'b-place', 'c-text', 'g-color', 'g-icon', 'e-firstScreen', 'e-view']);
+  /* 보드 두 줄 — 첫 줄만 걷히고 둘째는 남아야 */
+  const two = { fields: [f(), f()], errNodes: 2, other: [], firstScreenEnd: 700 };
+  assert.deepEqual(misses('t', SURFACES[2], two, { fields: [clean(), f()], other: [] }, 430, empty), []);
+  assert.deepEqual(misses('t', SURFACES[2], two, { fields: [f(), f()], other: [] }, 430, empty).map((x) => x.split(' ')[1]), ['d-clear']);
+  assert.deepEqual(misses('t', SURFACES[2], two, { fields: [clean(), clean()], other: [] }, 430, empty).map((x) => x.split(' ')[1]), ['d-kept']);
+  /* 문장 둘(쌓임) */
+  assert.deepEqual(misses('t', SURFACES[0], { ...ok, errNodes: 2 }, { fields: [clean()], other: [] }, 430, empty).map((x) => x.split(' ')[1]), ['a-count']);
+  assert.throws(() => misses('t', SURFACES[0], { ...ok, fields: [] }, { fields: [], other: [] }, 360, empty), /칸을 못 찾았다/);
+  assert.throws(() => misses('t', SURFACES[0], ok, undefined, 360, empty), /원자료가 없다/);
 });
 
-test('B1~B5 ★v2 상대 칸 셋 안 읽힌 생일 = 한 문장(fillAll) · 쌓임 0 · 「다음」 위 · 입력 뒤 걷힘 · 360 궁합 화면 안 · N=3', { skip: SKIP, timeout: 600000 }, async (t) => {
+/** 컨텍스트 하나 — 시계 고정 · 시드 · 방 손님이면 목 get 한 응답. */
+async function openSurface(browser, s, w, h) {
+  const { fixedContextOptions, fixClock, FIXED_DATE } = await import('../tools/harness-clock.mjs');
+  const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: w, height: h } }));
+  await fixClock(ctx);
+  await ctx.addInitScript((seed) => {
+    if (sessionStorage.getItem('__seeded')) return;
+    localStorage.clear();
+    for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+    sessionStorage.setItem('__seeded', '1');
+  }, s.guest ? GUEST_SEED : SEED);
+  if (s.guest) {
+    const room = { id: 'vn2fake', code: '123456', hostId: 'h', kind: 'pair', day: FIXED_DATE, nextPollMs: 2500,
+      members: [{ id: 'h', nickname: null, birth: '1990-05-17', hour: null, cal: null }] };
+    await ctx.route('**/api/room.php?action=get*', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: J(room) }));
+  }
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(15000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
+  return { ctx, page, errors };
+}
+
+async function goButton(page, s, tag) {
+  const go = page.getByRole('button', { name: s.go, exact: true });
+  const n = await go.count();
+  if (n !== 1) throw new Error(`${tag}: 제출 단추 ${n} 개(1 이어야) — 「${s.go}」`);   // ★모르면 터진다(OPEN-1 (163))
+  return go;
+}
+
+test('ⓐ~ⓔ ⓖ ★v2 생일 칸 네 면 — 안 읽힌 생일 = 그 칸 fieldError(fillAll · 없는 날/미래 = invalid) · 칸 뒤 · 입력 뒤 걷힘 · 360 빈칸 첫 화면 · 색 · N=3', { skip: SKIP, timeout: 900000 }, async (t) => {
   const { chromium } = await import('playwright');
-  const { fixedContextOptions, fixClock, clockBanner } = await import('../tools/harness-clock.mjs');
+  const { clockBanner } = await import('../tools/harness-clock.mjs');
   const { fontsInPage } = await import('./v2FontProbe.js');
   const { server, base } = await serve();
   const browser = await chromium.launch();
   t.diagnostic(clockBanner());
+  t.diagnostic(`기대 색 ${WANT_COLOR} · 아이콘 바탕 ${WANT_ICON_BG} (base.css → tokens.css :root)`);
   if (OUT) await mkdir(OUT, { recursive: true });
   const names = [];
+  let runs = 0;
   try {
     for (const [w, h] of SIZES) {
       for (const s of SURFACES) {
-        for (const c of CASES) {
+        const cases = PAIR_SURFACES.includes(s.id) ? [...BASE_CASES, ...PAIR_CASES] : BASE_CASES;
+        for (const c of cases) {
           const tag = `${w}-${s.id}-${c.id}`;
           const rounds = [];
           for (let i = 0; i < 3; i += 1) {
-            const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: w, height: h } }));
-            await fixClock(ctx);
-            await ctx.addInitScript((seed) => {
-              if (sessionStorage.getItem('__seeded')) return;
-              localStorage.clear();
-              for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
-              sessionStorage.setItem('__seeded', '1');
-            }, SEED);
-            const page = await ctx.newPage();
-            page.setDefaultTimeout(15000);
-            const errors = [];
-            page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
+            const { ctx, page, errors } = await openSurface(browser, s, w, h);
             try {
-              await page.goto(`${base}/public/index.html${s.hash}`, { waitUntil: 'domcontentloaded' });
+              await page.goto(`${base}${s.path}`, { waitUntil: 'domcontentloaded' });
               await page.locator(s.births).first().waitFor({ state: 'visible', timeout: 20000 });
               await page.evaluate(fontsInPage);
               await page.evaluate(() => window.scrollTo(0, 0));
-              const go = page.getByRole('button', { name: s.go, exact: true });
-              const goN = await go.count();
-              if (goN !== 1) throw new Error(`${tag}: 제출 단추 ${goN} 개(1 이어야) — 「${s.go}」`);   // ★모르면 터진다(OPEN-1 (163))
-              const before = await page.evaluate(readAfter, s.go);
+              const go = await goButton(page, s, tag);
               const birthN = await page.locator(s.births).count();
-              /* 빈칸 = 칸을 **안 건드리고** 누른다(§14-5 ⑦ 「빈 채로 「다음」」) — 칸을 누르면 달력 피커가 열려 「다음」 자리가 바뀐다. */
+              /* 빈칸 = 칸을 **안 건드리고** 누른다(칸을 누르면 달력 피커가 열려 「다음」 자리가 바뀐다). */
               if (c.value) for (let k = 0; k < birthN; k += 1) await page.locator(s.births).nth(k).fill(c.value);
               await page.evaluate(markBefore);
               await go.click();
-              await go.click();
+              /* 둘째 누름 = 쌓임 검사 — 첫 누름에 폼이 걷혔으면(안 읽혀야 할 생일로 걸음이 섰다) 이름으로 적고 이 판은 끝(던지지 않는다). */
               await page.waitForTimeout(150);
-              const after = await page.evaluate(readAfter, s.go);
-              if (after.goCount !== 1) throw new Error(`${tag}: 누른 뒤 보이는 제출 단추 ${after.goCount} 개`);
-              if (OUT && i === 0 && (s.id === 'couple' || w === 360)) await page.screenshot({ path: join(OUT, `${tag}.png`) });
-              await page.evaluate(markFresh);
-              await page.locator(s.births).first().press('1');      // 보드 = 수만(⚠️ 머리 · 판정 1″ 「보드는 글자만」)
+              if (await go.isVisible()) {
+                await go.click({ timeout: 3000 }).catch(async (e) => { if (await go.isVisible()) throw e; });   // 누르는 사이 걷혔으면 = 걸음이 섰다(아래 goCount 가 적는다)
+              }
+              await page.waitForTimeout(150);
+              const after = await page.evaluate(probe, { sel: s.births, goName: s.go });
+              if (after.goCount !== 1) {
+                rounds.push({ advanced: after.goCount, errors: [...errors] });
+                runs += 1;
+                continue;
+              }
+              if (OUT && i === 0 && c.id === 'empty') await page.screenshot({ path: join(OUT, `${tag}.png`) });
+              for (const key of [].concat(c.clear)) await page.locator(s.births).first().press(key);   // 칸 끝에서 지우기(커서가 앞이면 지우기가 사건을 안 낸다)
               await page.waitForTimeout(50);
-              const afterInput = await page.evaluate(freshStillVisible);
-              assert.deepEqual(errors, [], `pageerror ${tag}`);
-              rounds.push({ before: { goDocTop: before.goDocTop, goDocBottom: before.goDocBottom, firstScreenEnd: before.firstScreenEnd, tabH: before.tabH }, after, afterInput });
+              const afterInput = await page.evaluate(probe, { sel: s.births, goName: s.go });
+              rounds.push({ after, afterInput: { fields: afterInput.fields.map((f) => ({ caps: f.caps, invalid: f.invalid })), other: afterInput.other }, errors: [...errors] });
+              runs += 1;
             } finally {
               await ctx.close();
             }
@@ -266,14 +366,74 @@ test('B1~B5 ★v2 상대 칸 셋 안 읽힌 생일 = 한 문장(fillAll) · 쌓�
           assert.equal(J(rounds[2]), J(rounds[0]), `★N=3 셋째 회차 ${tag}`);
           const m = rounds[0];
           t.diagnostic(`${tag} ${J(m)}`);
-          for (const x of misses(tag, s, m.after, m.afterInput, w, c.id)) names.push(x);
+          /* pageerror 는 던지지 않고 이름으로(안 읽혀야 할 생일이 엔진까지 간 흔적일 수 있다 — 1fb14f6 미래 2099 = solarterms 범위 밖). */
+          for (const e of m.errors) names.push(`${tag} pageerror ${J(e)}`);
+          if (m.advanced !== undefined) { names.push(`${tag} a-advanced 제출 단추 ${m.advanced} — 폼이 걷히고 걸음이 섰다`); continue; }
+          for (const x of misses(tag, s, m.after, m.afterInput, w, c)) names.push(x);
         }
       }
     }
-    t.diagnostic(`어긋난 자리 ${names.length}`);
+    t.diagnostic(`판 ${runs} · 어긋난 자리 ${names.length}`);
     t.diagnostic(excludedLine());
     for (const n of names) t.diagnostic(`  ${n}`);
-    assert.deepEqual(names, [], `★안 읽힌 생일 한 문장 어긋난 자리 ${names.length}`);
+    assert.deepEqual(names, [], `★생일 칸 fieldError 어긋난 자리 ${names.length}`);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+});
+
+test('ⓕ ★음력 오류 경로(KR 피커 · 궁합 · 방 손님) — 일곱 자리 「다음」 → 음력 → 범위 밖 「다음」 = 노드 하나 · 음력 문장 · fillAll 동시 0 · N=3', { skip: SKIP, timeout: 600000 }, async (t) => {
+  const { chromium } = await import('playwright');
+  const { server, base } = await serve();
+  const browser = await chromium.launch();
+  const names = [];
+  try {
+    for (const [w, h] of SIZES) {
+      for (const s of SURFACES.filter((x) => x.picker)) {
+        const tag = `${w}-${s.id}-lunar`;
+        const rounds = [];
+        for (let i = 0; i < 3; i += 1) {
+          const { ctx, page, errors } = await openSurface(browser, s, w, h);
+          try {
+            await page.goto(`${base}${s.path}`, { waitUntil: 'domcontentloaded' });
+            await page.locator(s.births).first().waitFor({ state: 'visible', timeout: 20000 });
+            const go = await goButton(page, s, tag);
+            const field = page.locator(s.births).first();
+            await field.fill('1930010');
+            await go.click();
+            await page.waitForTimeout(50);
+            const lunar = page.getByRole('radio', { name: KO.onboarding.calendarLunar, exact: true });
+            const ln = await lunar.count();
+            if (ln !== 1) throw new Error(`${tag}: 음력 고름 ${ln} 개(1 이어야)`);
+            await lunar.click();
+            await field.fill('19300101');
+            await page.evaluate(markBefore);
+            await go.click();
+            await page.waitForTimeout(100);
+            const after = await page.evaluate(probe, { sel: s.births, goName: s.go });
+            const fillAllSeen = await page.evaluate((txt) => document.body.innerText.split(txt).length - 1, KO.birth.fillAll);
+            assert.deepEqual(errors, [], `pageerror ${tag}`);
+            rounds.push({ after, fillAllSeen });
+          } finally {
+            await ctx.close();
+          }
+        }
+        assert.equal(J(rounds[1]), J(rounds[0]), `★N=3 둘째 회차 ${tag}`);
+        assert.equal(J(rounds[2]), J(rounds[0]), `★N=3 셋째 회차 ${tag}`);
+        const m = rounds[0];
+        t.diagnostic(`${tag} ${J(m)}`);
+        const f0 = m.after.fields[0];
+        if (!f0) throw new Error(`${tag}: 칸을 못 찾았다`);
+        if (m.after.errNodes !== 1) names.push(`${tag} f-nodes ${m.after.errNodes}`);
+        if (f0.caps !== 1) names.push(`${tag} f-caps ${f0.caps}`);
+        if (f0.text !== KO.onboarding.lunarOutOfRange) names.push(`${tag} f-text ${J(f0.text)}`);
+        if (m.fillAllSeen !== 0) names.push(`${tag} f-fillAll ${m.fillAllSeen}`);
+      }
+    }
+    t.diagnostic(`어긋난 자리 ${names.length}`);
+    for (const n of names) t.diagnostic(`  ${n}`);
+    assert.deepEqual(names, [], `★음력 경로 어긋난 자리 ${names.length}`);
   } finally {
     await browser.close();
     server.close();

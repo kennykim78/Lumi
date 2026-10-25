@@ -20,6 +20,7 @@ import { t } from '../i18nClient.js';
 import { loadV2Pack } from '../v2Pack.js';
 import { judgePair } from '../../engine/judge.js';
 import { digitsToISO } from '../ui/birthField.js';
+import { fieldError } from '../ui/feedback/fieldError.js';
 /* ★부르는 이름 — 기기 안에만 · ⛔계산 인자로 안 간다(03장 한 줄). */
 import { saveCallName, callNameOf } from '../callName.js';
 import {
@@ -312,6 +313,7 @@ export function renderV2BoardLenses(person, when) {
     nm.className = 'v2-skeleton__name-input';
     /* ★저장된 부르는 이름 다시 채우기(0336 §2-2 ② · 궁합 · 상대 보기와 한 손) — 제출 때 빈 칸 = 사람이 지웠다. */
     wireNameRefill(el, nm);
+    el.addEventListener('input', () => { fieldError(el, null); });   // ★그 줄 칸 입력 = 그 줄 오류만 걷음(0366 §16-2 1′ · 다른 줄은 남는다)
     const rm = document.createElement('button');
     rm.type = 'button';
     rm.className = 'v2-board__remove';
@@ -336,11 +338,9 @@ export function renderV2BoardLenses(person, when) {
   add.addEventListener('click', () => { if (rows.length < OTHERS_MAX) addRow(); });
   form.appendChild(add);
   form.appendChild(line('t-caption v2-board__name-help', t('v2steps.boardNameHelp')));
-  /* ⛔안 읽힌 칸을 말하는 줄은 **하나**다(앞 판은 누를 때마다 한 줄씩 쌓였다).
-     글자 = birth.fillAll(판정 0366 §14-2 1′ · 궁합 · 그 사람 보기와 같은 문장 · 앞 판 = 라벨 글자 「생년월일」 한 단어). */
-  const note = line('t-caption v2-step__note', t('birth.fillAll'));
-  note.hidden = true;
-  form.appendChild(note);
+  /* ★★안 읽힌 줄을 말하는 자리 = **그 줄 생일 칸의 fieldError**(판정 0366 §16-2 1 · 1′ · design.md §10 계층 1) — 폼 끝 한 줄(v2-step__note)은 철회.
+     줄마다 칸 바로 아래 · 글자 birth.fillAll(궁합 · 그 사람 보기와 같은 문장 · 새 글자 0) · 쌓임 0(같은 칸 = 같은 노드) ·
+     그 줄 칸 input 이 그 줄 오류만 걷는다(addRow). ⛔무엇을 안 읽힘으로 보나(digitsToISO 빈 글자)는 앞 판 그대로 — 판정 손 0. */
   const go = document.createElement('button');
   go.type = 'button';
   go.className = 'btn btn--primary v2-skeleton__go';
@@ -361,8 +361,8 @@ export function renderV2BoardLenses(person, when) {
 
   go.addEventListener('click', () => {
     const births = rows.map((r) => digitsToISO(r.birth.value));
-    if (births.some((b) => !b)) { note.hidden = false; return; }
-    note.hidden = true;
+    rows.forEach((r, i) => { fieldError(r.birth, births[i] ? null : t('birth.fillAll')); });   // 줄마다 그 칸 · 읽힌 줄은 걷음
+    if (births.some((b) => !b)) return;
     /* ★부르는 이름 — 기기 안에만 · ⛔아래 `allPairs` 는 **생일만** 받는다(03장 한 줄). */
     births.forEach((b, i) => saveCallName(b, rows[i].name.value));
     /* ★부를 말 — 비면 자리 글자 「사람 N」(7g · N = 나를 1 로 센 자리). 「나」는 늘 「나」다. */

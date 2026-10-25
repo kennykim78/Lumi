@@ -16,6 +16,7 @@ import { judgeToday } from '../../engine/judge.js';
 import { getRoom, isError } from '../roomClient.js';
 import { startPolling } from '../poller.js';
 import { toast } from '../ui/feedback/toast.js';
+import { fieldError } from '../ui/feedback/fieldError.js';
 import { ConnectionBanner } from '../ui/ConnectionBanner.js';
 import { renderTo as renderQrTo } from '../qr.js';
 import { joinUrlFor } from '../urls.js';
@@ -422,8 +423,13 @@ export function guestJoinView({ hostName, today, pickerLabels, calendar = null, 
   foot.appendChild(line('v2-room__ttl', t('party.ttlNotice')));
   root.appendChild(foot);
 
+  /* ★★폼 아래 한 줄(note · role=status)에 남는 문장 = **합류 오류 하나**(join.js renderV2Join 의 joinErrorMessage · 19g 밖 · 덧 ⑩).
+     생일 문장 둘(fillAll · invalid)은 그 칸 fieldError 로 옮겼다(판정 0366 §16-2 1′ · design.md §10 계층 1) — 칸 바로 아래 · 피커 앞 ·
+     같은 칸 음력 오류 · 피커 invalid 와 한 노드. 칸 입력이 걷는 것은 피커(refreshValidity 가 빈칸 · 덜 친 칸 · 맞는 날이면 노드를 걷는다)가 한다.
+     ⛔무엇을 안 읽힘으로 보나는 앞 판 그대로(판정 손 0). */
   const showNote = (text) => { note.textContent = text; note.hidden = !text; };
   input.addEventListener('input', () => showNote(''));
+  const birthError = (text) => { showNote(''); fieldError(input, text); };   // 한 문장 — 합류 오류 줄은 비우고 칸에
 
   go.addEventListener('click', () => {
     let read;
@@ -434,10 +440,11 @@ export function guestJoinView({ hostName, today, pickerLabels, calendar = null, 
       read = digits.length === 0 ? { status: 'empty' } : digits.length < 8 ? { status: 'incomplete' }
         : { status: 'ok', birth: digitsToISO(digits), meta: null };
     }
-    if (read.status === 'lunarInvalid' || read.status === 'lunarOutOfRange') { picker.validate(); return; }
-    if (read.status !== 'ok') { showNote(t('birth.fillAll')); return; }
+    if (read.status === 'lunarInvalid' || read.status === 'lunarOutOfRange') { showNote(''); picker.validate(); return; }
+    if (read.status !== 'ok') { birthError(t('birth.fillAll')); return; }
     if (!read.birth || read.birth > today) {
-      if (picker.validate() !== 'error') showNote(t('birth.invalid'));
+      if (picker.validate() !== 'error') birthError(t('birth.invalid'));
+      else showNote('');
       return;
     }
     onJoin({

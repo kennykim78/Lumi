@@ -10,6 +10,7 @@
 import { t } from '../i18nClient.js';
 import { digitsToISO } from '../ui/birthField.js';
 import { callNameOf } from '../callName.js';
+import { fieldError } from '../ui/feedback/fieldError.js';
 
 /**
  * ★★부르는 이름 다시 채우기 — 이름 칸이 있는 곳 전부(궁합 · 상대 보기 · 보드)가 이 한 손을 쓴다(판정 0336 §2-2 ② · 0334 §3 A3 꼴).
@@ -116,13 +117,24 @@ export function targetForm(inputId, onGo, readBirth) {
   go.addEventListener('click', () => onGo(input.value, name.value));
   form.appendChild(go);
 
-  /* ★★안 읽힌 생일을 말하는 **한 자리**(판정 0366 §14-2 1′ · 1″ · OPEN-1 (162)) — 「다음」 바로 위 · 한 줄(쌓임 0 · 다시 불러도 같은 노드).
-     글자 = birth.fillAll(v1 여덟 자리와 같은 키 · 새 글자 0) · 옷 = v2-step__note(보드 선례 꼴 · 새 클래스 0).
-     ★처음엔 DOM 에 **없다**(누른 뒤에만 선다 → 노트 없는 폼은 앞 판과 같은 자식 · 같은 간격 · 0366 §14-3 X4 초기 상태).
-     ⛔이 부품은 자리만 낸다 — 세우고(제출이 안 읽혔을 때) 걷는(칸 입력 · 읽힌 제출) 것은 부르는 면(궁합 · 그 사람 보기)이 한다. */
-  const birthNote = line('t-caption v2-step__note', t('birth.fillAll'));
-  form.showBirthNote = () => { if (birthNote.nextSibling !== go) form.insertBefore(birthNote, go); };
-  form.hideBirthNote = () => { birthNote.remove(); };
+  /* ★★안 읽힌 생일을 말하는 자리 = **그 생일 칸의 fieldError**(판정 0366 §16-2 1 · 1′ · design.md §10 계층 1 :314 · :324 form-note 흡수) —
+     칸 바로 아래 · 아이콘 + 문구 · role=alert · aria-invalid · aria-describedby. 같은 칸 음력 오류(BirthPicker refreshValidity)와
+     **한 노드**다(fieldError 가 같은 캡을 다시 쓴다 → 한 칸 한 문장이 구조로 선다). ⛔앞 판의 「다음」 바로 위 한 줄(v2-step__note)은 철회.
+     ★처음엔 DOM 에 **없다**(누른 뒤에만 선다 → 첫 상태 폼은 앞 판과 같은 자식 · 같은 간격 · 0366 §14-3 X4).
+     글자 = 부르는 면이 준다(기본 birth.fillAll · 없는 날 · 미래 = birth.invalid · 새 글자 0).
+     ★걷기는 **이 부품이 세운 문장만** 걷는다 — 피커가 같은 노드에 제 문장(음력 오류 · 피커 invalid)을 썼으면 그 문장은 피커 몫이다. */
+  let shown = null;
+  const capText = () => {
+    const id = input.getAttribute('aria-describedby');
+    const cap = id ? form.querySelector(`[id="${id}"]`) : null;
+    const msg = cap ? cap.querySelector('.feedback-field-error__msg') : null;
+    return msg ? msg.textContent : null;
+  };
+  form.showBirthNote = (text = t('birth.fillAll')) => { fieldError(input, text); shown = text; };
+  form.hideBirthNote = () => {
+    if (shown !== null && capText() === shown) fieldError(input, null);
+    shown = null;
+  };
   return form;
 }
 
