@@ -882,11 +882,14 @@ test('G25 ★S6(b) — `$ps.Kill()` 은 통과하고 이름으로 찾아 죽이�
  *   표 = `_workspace/0358/K020/DRAFT.md` §3 Q1~Q7 그대로. `decide(tool, input, meta)` 의 `meta.agentType` 은
  *   G17 의 `lumi-director` 시험과 같은 꼴로 넘긴다.
  * ⚠️ `qaWriteAllowed` 의 기본 루트는 `CLAUDE_PROJECT_DIR || cwd` 다 — worktree · 다른 cwd 에서 돌아도 같게
- *   이 시험 동안만 `CLAUDE_PROJECT_DIR` 을 이 저장소 루트(ROOT)로 둔다(끝나면 되돌린다).
+ *   이 시험 동안만 `CLAUDE_PROJECT_DIR` 을 고정 가짜 루트(FAKE_ROOT · 0366 T155)로 둔다(끝나면 되돌린다).
  * ⚠️ 못 보는 것: Bash 쓰기 길(이 규칙 밖 · 기존 bash-write · editor-only 가 맡는다) · 실제 훅 입력의 `agent_type` 칸(G3 꼴 프로세스 시험 0).
  * ══════════════════════════════════════════════════════════════════════════ */
 const QA = Object.freeze({ agentType: 'qa-verifier' });
-const ROOT_FWD = ROOT.replace(/\\/g, '/');
+// 0366 T155 — 위치 무관: 실제 저장소 루트(ROOT)가 C:/tmp 아래 worktree 면 「루트 밖 C:/tmp 허용」 규칙이 Q5 를 열어 빨개졌다.
+//   `qaWriteAllowed` 는 문자열만 본다(디렉터리 불요) → 어느 위치에서 돌아도 같게 C:/tmp 밖 고정 가짜 루트를 쓴다. 뜻 · 행 수(7) 그대로.
+const FAKE_ROOT = 'X:/lumi-fake-root';
+const ROOT_FWD = FAKE_ROOT;
 const K020_ROWS = [
   ['Q1 qa · Write 루트/_workspace/…/verdict.txt', 'Write', { file_path: `${ROOT_FWD}/_workspace/0358/x/verdict.txt` }, QA, false],
   ['Q2 qa · Write C:\\tmp\\qa-x\\mut.txt', 'Write', { file_path: 'C:\\tmp\\qa-x\\mut.txt' }, QA, false],
@@ -899,7 +902,7 @@ const K020_ROWS = [
 
 test('G26 ★K-020 — qa-verifier 의 Write/Edit 는 `_workspace/` · `C:\\tmp\\` 아래만(Q1~Q7)', (t) => {
   const saved = process.env.CLAUDE_PROJECT_DIR;
-  process.env.CLAUDE_PROJECT_DIR = ROOT;
+  process.env.CLAUDE_PROJECT_DIR = FAKE_ROOT;
   try {
     const wrong = [];
     for (const [name, tool, input, meta, wantDeny] of K020_ROWS) {
