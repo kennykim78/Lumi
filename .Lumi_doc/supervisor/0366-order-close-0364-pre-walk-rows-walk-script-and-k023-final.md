@@ -556,3 +556,85 @@ done: 패치 둘 · red/green 원자료 · 바꾼 시험 단독 exit 0(꺼진 �
 
 - 못 본 것: VN 원자료 · diff · PNG(수는 패킷 인용) · 보드가 유효 생일 재제출에 실제로 걷히는지(VN 말 · 실렌더 0 → qa-VN ⑦ 근처에서 봄) · OF 패치.
 - 지표: 트리거 A 1 · 뒤집힘 0 · Kenny 0 · 디자인 0 · 새 행 0 · 새 번호 0 · 감독 결함 1(§14 안 두 문장 어긋남 · 처분 표 ↔ 행 글 전사) · 예상 셋 중 맞음 2 · 틀림 1.
+
+## 16. 덧판정 — qa-VN VERIFIED · qa-OF CONDITIONAL · D-VN1 = 내 1″ 이 design.md §10 을 잘못 불렀다 (2026-10-25T17:25+0900 · 트리거 A)
+
+> 잰 방법: director 셸 `date` = `2026-10-25T17:25+0900` · HEAD `1fb14f6`(`git log --oneline -1` 직접). 직접 읽음: `_workspace/0366/qa/VN/verdict-daa091e.txt` 전문 · `_workspace/0366/qa/OF/verdict-3a93106+1fb14f6.txt` 전문 · 이 판정 §4~§15 · `.Lumi_doc/design.md §10`(:308-324 Grep) · `web/screens/v2-skeleton-bits.js:60-127` · `web/screens/v2-couple-steps.js:695-809` · `web/screens/v2-board-lenses.js:325-349` · `web/screens/v2-room-view.js:405-449` · `web/ui/feedback/fieldError.js` 전문 · `web/ui/birthField.js:40-80` · `web/app.js:3641-3643 · 3858-3867` · Grep(`fieldError(` 소비처 = `BirthPicker.js:360-375` 뿐 · `birth.fillAll` 소비처 · v2 네 면의 `isEligibleBirth`/`isPlausibleBirth` 0 · `.feedback-field-error` = `public/assets/base.css:3789`) · `web/v2BirthNote.test.js:71-201`(Grep) · OPEN-1 (162)(163). 안 읽음: 두 qa 의 raw-* · PNG · OF 패치 본문 · ON2(진행 중) · BirthPicker 가 v2 상대 칸에 `labels.invalid` 를 받는지(`opts.pickerLabels` 내용).
+
+### 16-1. 예상(두 판정서만 읽고 · 코드 열기 전) ↔ 실제
+
+| # | 예상 | 실제 | 판 |
+|---|---|---|---|
+| V1 | D-VN1 은 qa 말대로 「판정 문장 ↔ design.md 충돌」 이고, 틀린 쪽은 **내 §14-2 1″** 다 — §10 에는 「폼 끝 요약 문장」 꼴이 없다. 「보드 선례」 를 「§10 인라인 층」 이라 이름 붙여 정본 대조를 건너뛰었다 | 맞음 — §10 :314 계층 1 = `fieldError` · 「필드 바로 아래 · 라일락 · 아이콘+문구」 · 금지 = 「필드와 떨어진 위치의 에러 문구」 · :324 「`form-note` = 계층 1로 흡수」. 부품 `web/ui/feedback/fieldError.js` 가 **이미 있고 같은 칸에서 이미 돈다**(`BirthPicker.js:360-375` 음력 오류) → 같은 칸에 오류 층 둘은 내 처방이 만든 것. 더 본 것: **v1 도 같은 꼴**(app.js 노트 여섯 자리 · `form-note`) — §10 :324 의 「흡수」 가 v1 에서도 안 됐다 | 맞음 · **감독 결함 1**(정본 이름을 빌려 대조 생략 · 0366 §12 「33 을 판 이름으로 빌림」 과 같은 꼴 둘째) |
+| V2 | v2 면 셋(궁합 · 그 사람 보기 · 보드) | **넷** — `v2-room-view.js:412-438` 두 사람 방 손님 칸이 제 노트(`v2-room__note` · role=status · 「입장」 위)로 같은 일을 한다. **걷기 R 의 한가운데**다 | 틀림(셋으로 셌다 · 분모를 qa 에서 빌림) |
+| V3 | digitsToISO 실재 날짜 = 범위 밖 관찰 그대로 | 반 — `digitsToISO` 는 계약상 형식기(:53-57 「숫자 8자리면 ISO」)라 고칠 대상이 아니다. 빈 곳은 **부르는 쪽**: v1 상대 칸은 `isPlausibleBirth` = `isEligibleBirth(v,{minAge:10})`(app.js:3641 · 실재 · 미래 · 하한)로 막고 `birth.invalid` 를 말하는데, v2 네 면에 그 판정 Grep **0**(방 손님만 미래 하나) → v2 궁합 · 그 사람 보기는 없는 날 · 미래 생일로 걸음을 시작한다(달력 칸 없는 VN 에서 확실 · KR 은 피커 `labels.invalid` 유무에 달림 · 안 봄) | 반 · 새 등재 아님 — (162) 와 같은 손 |
+
+### 16-2. 처분
+
+| # | 항목 | 처분 | 행 |
+|---|---|---|---|
+| 1 | **D-VN1** | **고친다 · 걷기 전 · push 전 필수.** 내 §14-2 1″ 의 「자리 = 「다음」 바로 위 · 보드 선례 꼴」 을 **철회**하고 정본(design.md §10 계층 1)으로 바꾼다: 안 읽힌 생일 = **그 생일 칸의 `fieldError`**(칸 바로 아래 · 라일락 · 아이콘 · role=alert · aria-invalid · aria-describedby) · 글 = `birth.fillAll`(새 글자 0). 같은 칸 음력 오류와 **한 자리 · 한 노드**(`fieldError` 가 같은 cap 을 다시 쓴다 → 「한 칸 한 문장」 이 구조로 선다). 까닭: ① 정본 갈래 — 오류 상태는 컴프(정본 ①) 에 없고 design.md 가 그 꼴을 정해 뒀다 · 코드가 다른 꼴을 고르면 「코드가 디자인을 만든다」 ② 사람에게 — 360 빈칸에서 지금 노트는 「다음」 과 같이 첫 화면 밖으로 밀리고(qa ⑧ −22.7) 저장 안내와 같은 회색이라 「오류」 로 안 읽힌다 · 칸 아래면 칸이 첫 화면 위쪽이라 바로 보인다 ③ 걷기 R 의 방 손님 칸이 같은 병 — 걷기 전에 안 고치면 Kenny 가 고칠 화면을 걷는다. ⛔Kenny 물음 아님(정본이 이미 정했다 · K2 취향 아님) · 디자인 트리거 C 아님(부품 · 토큰 · 꼴 전부 기존). | **VN2** |
+| 1′ | 네 면 · 꼴 | 궁합 · 그 사람 보기 = `targetForm` 의 `birthNote` 를 **지우고** `showBirthNote/hideBirthNote` 가 그 칸의 `fieldError(input, t('birth.fillAll') / null)` 를 부르게(호출부 손 최소 · 이름은 남겨도 된다) · 방 손님 = `v2-room__note` 의 생일 문장 둘(fillAll · invalid)을 그 칸 `fieldError` 로(노트 노드는 다른 문장이 없으면 지운다 · 있으면 이름으로 나) · 보드 = 폼 끝 노트를 지우고 **안 읽힌 줄마다** 그 줄 생일 칸 `fieldError` · 그 줄 칸 입력이 그 줄만 걷음. ⇒ **세 면 「칸 입력 뒤 걷힘」 제외 1 → 0**(§15-2 2 의 제외는 사라진다 · 자 출력이 「제외 0」 을 찍는다) · D-VN2(겉모습 셋) · D-VN3(낭독 0) 이 같은 손으로 닫힌다. | VN2 |
+| 1″ | v1 | **손 0** — v1 노트 여섯(app.js · join.js)도 §10 :324 「흡수」 밖이지만, KR 은 문이 켜지면 v1 상대 칸을 안 쓰고 VN 은 v1 이 살아 있다 → 고치면 VN 화면 바이트가 바뀐다(이 웨이브 범위 밖 · 03장 §2 예외와 별개). **새 등재 (164)**. | — |
+| 2 | **실재 날짜**(V3) | **같은 행에서 v1 짝으로**: v2 궁합 · 그 사람 보기 상대 칸 = 읽힌 8 자리가 `isEligibleBirth(birth, { minAge: 10 })`(= v1 `isPlausibleBirth` 와 같은 판정 · 같은 인자 · ⛔새 하한 짓기 0)에 떨어지면 그 칸 `fieldError(t('birth.invalid'))`. 피커가 이미 `'error'` 를 냈으면 피커 문장이 이긴다(v1 :3863 순서 그대로). 보드 · 방 손님 = **판정 손 0**(v1 짝 판정이 하나로 안 정해진다 · (164) 에 적음). | VN2 |
+| 3 | **D-OF1** | **지금 고친다**(다음 웨이브로 미루면 「진단이 실제보다 넓게 말하는」 줄이 그 사이 인용된다 = 상위 조항 그대로) — lookahead 문자 집합에 `<` `>` `|` `&` `^` `?` 를 더하고 좌변 앞 꾸밈(단항 `-` `!` `~` · 이항 `+ - * / % . | & ^ <<` 뒤 `$count`)을 lookbehind 로 문다. 뮤턴트 = qa-OF 넷(R_shift · R_bitor · L_prefix · L_neg) 빨강 + 앞 판 빨강 셋 유지. 못 넓히는 꼴이 남으면 그 꼴 목록을 :578 진단 줄과 머리에 적는다(「우변 = 꾸밈 없는 $cap」 문장은 실제 범위로 고친다). | **OF2** |
+| 4 | **D-OF2** | 고친다(한 줄) — `waitFor` 실패를 「제출 단추 0 개」 로 이름 붙이기 전에 그 로케이터 `count()` 를 따로 잰다: 0 = 「0 개」 · ≥2 = 「n 개(strict)」 · 1 인데 실패 = 원 오류 이름. | OF2 |
+| 5 | **D-OF3** | **받음 · 문장만** — 의도된 변화(조용한 통과 → 이름 붙은 실패). 머리 ⚠️ 한 줄: 「1500 ms 안 단추 0 = 자리 fail(부하 때 흔들릴 면) · 흔들리면 시간을 늘리지 말고 원자료로 나」. | OF2 |
+| 6 | qa-VN 절차 이탈(정션 순서 1 회) | **받음 · 결함 아님 · 기록만** — 원본 무손상 실측(정션이 뒤에도 남아 있었고 git 은 안 들어감 · 메인이 잔재 지움 · 정션 0). 규칙 새로 0(README §8-b 12 가 이미 순서를 적는다 · 이스케이프 실수 1). | — |
+| 7 | **WR 진행** | **ON2 가 N6 하나여도 WR 은 VN2 착지 뒤** — WR 덧 넷째(199502 「다음」 두 번 → 한 문장 · 360 PNG)가 바로 이 상태를 찍고, 걷기 R(방 손님 칸)이 같은 손이다. ON2 는 끝까지 돌려 받는다(1fb14f6 판 기록 · 10 파일 밖 FacePicker:110 · Rc23k:166 이 처음 재진다) · VN2 뒤 켠 판은 **ON3** 가 다시 잰다(K-023 K3 앞 켠 판 마지막 판). | — |
+
+### 16-3. 행
+
+**VN2 — frontend-engineer · Opus (저장소 밖 · 패치)**
+```
+(머리 표준 줄 · 0366 §3-b)
+0366 §16-2 1 · 1′ · 2. 근거: design.md §10 :314 · :324 · web/ui/feedback/fieldError.js · BirthPicker.js:360-375(같은 칸 음력 = 이미 fieldError) · v2-skeleton-bits.js:119-125 · v2-couple-steps.js:712-743 · 801-806 · v2-curious-steps.js:145-159 · v2-board-lenses.js:338-343 · v2-room-view.js:410-442 · app.js:3641-3643 · 3861-3866(v1 짝 판정 = isEligibleBirth(v,{minAge:10})).
+쓰기 = C:\tmp\lumi-0366-VN2\ 의 1fb14f6 worktree(정션 node_modules · README §8-b 12 순서) · 패치 out/VN2-web.patch · 원자료 raw/ → 메인이 _workspace/0366/VN2/ 로 · 끝나면 정션 먼저 풀고 worktree 지움(dir /AL /S 0 확인).
+★먼저 전수: v2 화면 파일(web/screens/v2-*.js)에서 생일 칸 오류를 말하는 자리 전부 Grep → 목록 + 절대수(내가 센 넷 = 궁합 · 그 사람 보기 · 보드 · 방 손님 · 다섯째가 있으면 넣고 이름으로 적어라).
+★울릴 것 먼저(1fb14f6 · 집계 = 이름 수): web/v2BirthNote.test.js 를 고쳐(네 시험 · 이름은 그대로 둬도 된다) 네 면 × 430/360 × {빈칸 · 199502} × 「다음」 두 번 ·  (+궁합 · 그 사람 보기 × {19950230 · 미래 20990101}) 에서
+  ⓐ 보이는 오류 문장 = 1 이고 그 노드가 .feedback-field-error 이며 그 생일 칸의 aria-describedby 가 그 노드를 가리키고 칸에 aria-invalid=true ⓑ 노드가 그 칸 바로 뒤 형제(피커가 있으면 칸과 피커 사이 — 음력 오류와 같은 자리) ⓒ 글 = KO.birth.fillAll(없는 날 · 미래 = KO.birth.invalid) ⓓ 그 칸 input 뒤 0(네 면 · 보드는 그 줄만 · 다른 줄 오류는 남음) ⓔ 360 빈칸 스크롤 0 = 노드 전체가 첫 화면 안 · 누른 자리 그대로 = 노드 창 안 ⓕ 음력 오류 경로(KR 피커 · 일곱 자리 → 음력 → 범위 밖) = 노드 하나 · 글 = 음력 문장(fillAll 과 동시 0) ⓖ 계산된 색 = .feedback-field-error 의 base.css 값(v2 면에서 base.css 가 안 닿아 색이 다르면 멈추고 나 · 새 토큰 0) ⓗ 제외 줄 = 「제외 0」(목록에서 셈).
+  → 1fb14f6 에서 ⓐ ⓑ ⓓ(보드) ⓖ · 없는 날/미래 ⓒ 가 이름으로 빨강이어야 한다. 안 빨개지는 것이 있으면 그 이름을 적고 멈추지 말고 이어 가라(그 자체가 발견 · 보고에 따로).
+고칠 꼴: targetForm 의 birthNote 노드 삭제 → showBirthNote/hideBirthNote = fieldError(input, t('birth.fillAll') | null) · 궁합 · 그 사람 보기 제출 = 읽힘 → isEligibleBirth(birth,{minAge:10}) 실패면(피커 'error' 아니면) fieldError(input, t('birth.invalid')) · 방 손님 = 생일 문장 둘을 그 칸 fieldError 로 · v2-room__note 노드에 남는 문장이 없으면 노드 삭제(있으면 이름으로 나 · role=status 는 그 남는 문장 몫) · 보드 = 폼 끝 note 삭제 · 안 읽힌 줄마다 그 줄 칸 fieldError · 각 칸 input 이 제 오류만 걷음.
+기존 잠금: X4 ⓐ~ⓓ(노트 없는 첫 상태 바이트 = 1fb14f6 · fieldError 는 누른 뒤에만 선다) · v2CouplePartnerGroups(묶음 안 9 · 사이 16 — 오류가 선 상태 간격은 수만 적음) · v2CompGlyphs · v2CoupleCaptionShape · v2Board* · v2Room* · birthNoteOneSentence(v1 · 손 0) — 바꾼 파일을 읽는 시험 전수 Grep 단독 exit 0(절대수).
+⛔새 글자 · 새 키 · 새 토큰 · 새 클래스 · engine/ · 시드 · 캐시 키 · api/ · v1 화면(app.js · join.js) 손 0. ⛔보드 · 방 손님의 판정(무엇을 안 읽힘으로 보나) 손 0 — 보이는 자리만.
+done: red → green 원자료 · 단독 exit 0 · 360 · 430 PNG 넷(면마다 빈칸 누른 뒤 · 방 손님 포함) · git diff --stat · 커밋 안 함 — 「[web] 0366 VN2 v2 생일 칸 오류 = 그 칸 fieldError(design.md §10 계층 1) · 네 면 · 없는 날/미래 = v1 짝」.
+```
+
+**OF2 — general-purpose · Sonnet (저장소 밖 · 패치)**
+```
+(머리 표준 줄 · 0366 §3-b)
+0366 §16-2 3 · 4 · 5. 쓰기 = C:\tmp\lumi-0366-OF2\ 의 1fb14f6 worktree · 패치 out/OF2-tool.patch(tools/room-pair-cols.test.mjs) · out/OF2-test.patch(web/birthNoteOneSentence.test.js) · 원자료 raw/ · 끝나면 정션 먼저 풀고 worktree 지움.
+③ :538 lookahead 에 < > | & ^ ? 더함 · 좌변 앞 꾸밈 lookbehind(단항 - ! ~ · 이항 연산자 뒤 $count) · :578 진단 문장 = 실제 범위. 뮤턴트(집계 = 이름): 새 빨강 = R_shift `$cap << 1` · R_bitor `$cap | 1` · L_prefix `1 + $count >= $cap` · L_neg `-$count >= $cap` · 유지 빨강 = Q1 · Q2 · Q3off · R_paren · R_nospace · L_suffix · 진짜 room.php 꼴 초록(cap 비교 1/1). 못 무는 꼴이 남으면 목록 · 절대수를 진단 줄과 머리에.
+④ birthNoteOneSentence:167-169 — waitFor 실패 시 count() 따로: 0 = 「제출 단추 0 개」 · ≥2 = 「제출 단추 n 개(strict)」 · 1 = 원 오류 이름. 울릴 것 = 단추 이름 바꾼 사본(qa-OF mut3 꼴) 「0 개」 · 같은 글 단추 둘 사본 「2 개(strict)」.
+⑤ 같은 파일 머리 ⚠️ 한 줄(D-OF3 · §16-2 5 문장).
+⛔제품 코드 · 하네스 DB 실행 · WARN/FAIL 정책 0. done: 패치 둘 · 원자료 · 바꾼 시험 단독 exit 0(꺼진 사본) · 커밋 안 함 — 「[tool] 0366 OF2 PC16 연산자 · 좌변 꾸밈 · 진단 범위」 · 「[test] 0366 OF2 제출 단추 실패 이름 · 1500 ms 머리」.
+```
+
+**qa-VN2 — qa-verifier · Opus**(VN2 · OF2 커밋 뒤 · 한 자리에서 둘 다): §3-c 공통 ①~④ + 고침 되돌림 뮤턴트 넷(fieldError → 옛 노트 · aria 빼기 · 보드 줄 걷기 끔 · 없는 날 판정 끔 — 각각 이름으로 울리나) · 독립 재측(내 자 · 글자로 셈 · N=3 · 네 면 · VN 과 KR) · 낭독 대리 = 칸 focus 시 aria-describedby 글 · 방 손님 칸 두 컨텍스트(목 · 걷기 R 꼴) · X4 첫 상태 = 부모 · v1 바이트 = 부모 · OF2 = 뮤턴트 열 독립 · D-OF2 사본 둘.
+
+### 16-4. 다음 순서 · 병렬 · 모델
+
+| 순 | 무엇 | 손 · 모델 | 같이 |
+|---|---|---|---|
+| 1 | 이 덧판정 [doc] 커밋(0366 판정 · STATE · OPEN-1 이름으로 add) | 메인 · Sonnet | ON2 그대로 |
+| 2 | **VN2**(C:\tmp) ∥ **OF2**(C:\tmp) ∥ **ON2**(진행 중 · 끝까지) | frontend-engineer **Opus** ∥ general-purpose **Sonnet** ∥ 메인 Sonnet | Opus 1 · 저장소 쓰는 줄 0 |
+| 3 | ON2 결과 → 나에게 보내지 말고 **N6 하나면 기록만**(`_workspace/0366/ON2/`) · 그 밖 ≥ 1 = 나(트리거 A · 그때 VN2 와 겹치는지 같이) | 메인 | — |
+| 4 | 패치 셋 적용 → **FT4**(혼자 · npm test · qa · flow-qa 한 판 · 기대 tests = 3041 + VN2 · OF2 변화(파일별 원자료에서 미리 적음) · fail 0 · skip 0) → 쪼갠 커밋 셋(VN2 [web] · OF2 [tool] · OF2 [test]) | 메인 · Sonnet | 혼자 |
+| 5 | **qa-VN2**(둘 다) ∥ **ON3**(켠 사본 한 판 @FT4 HEAD · 기대 빨강 = N6 하나) ∥ **WR**(§3-c + §12-4 + §13-4 ③ + §14-4 덧 넷째 → 이제 「한 문장 = 칸 아래 라일락 줄」 · 360 PNG + 방 손님 칸 빈칸 「입장」 PNG 한 장 더) | qa-verifier **Opus** ∥ 메인 Sonnet ∥ general-purpose Sonnet | Opus 1 |
+| 6 | 셋 다 push 안 막음 ∧ ON3 = N6 하나 → 걷기 글(§5 그대로) | 메인 | — |
+| 7 | 걷기 답 → K-023(§6 그대로) | 메인 | — |
+
+⛔qa-VN2 가 push 막음 · ON3 이 N6 밖 ≥ 1 · WR 이 막다른 길 · VN2 가 ⓖ(색)에서 멈춤 — 어느 하나면 6 앞에서 나.
+★G3 · G4 규칙 그대로(§14-4) — FT4 는 커밋용 한 판.
+
+### 16-5. 디자인 · Kenny · 「눈」
+
+- 디자인: **없음** — design.md §10 계층 1 부품 그대로(토큰 · 꼴 · 문구 기존). 컴프 7e 에 오류 상태가 그려지면 그 판이 이긴다(그때 RC · §14-5 그대로). ★`v2-step__note` 는 이제 생일 오류에 안 쓰인다 — 다른 소비처가 남는지는 VN2 전수가 적는다.
+- Kenny: **0** · 문안 고침 0.
+- 「눈」 ⑦(§14-5) 갱신: 상대 칸 · 방 손님 칸을 빈 채로 눌렀다면 칸 아래 줄이 오류로 읽혔나.
+
+### 16-6. 못 본 것 · 지표
+
+- 못 본 것: 두 qa 의 raw-* · PNG · OF 패치 본문(수는 판정서 인용) · ON2 · `base.css` 가 v2 면에 실려 `.feedback-field-error` 색이 실제로 닿는지(VN2 ⓖ 가 처음 잰다 · 음력 오류가 v2 에서 이미 그 꼴로 보였는지도 안 봄) · v2 상대 칸 피커가 `labels.invalid` 를 받는지(KR 미래 생일이 지금 막히는지) · 보드 · 방 손님의 v1 짝 판정 · v1 노트 여섯 자리의 겉모습 · `v2-step__note` 다른 소비처.
+- 이번 회차 셸: ⚠️**가드 경로를 셸 인자로 한 번 넘겼다**(`wc -c` 로 STATE.md 바이트 · 읽기만 · 쓰기 0) — 패킷 규칙 「셸 인자로 가드 경로 0」 위반 1 · 절차 결함으로 센다. STATE 실측 = 37,663 B · 79 줄(이 덧판정 전).
+- 지표: 트리거 A 1 · **뒤집힘 1**(내 §14-2 1″ 자리 · §15-2 1 게이트 B3 → 정본으로 · 사유 = 자료가 아니라 **내가 정본을 안 열었다** · 실행 규칙 6 의 넷 중 「측정 오류」(내 대조)) · Kenny 0 · 디자인 0 · 새 행 4(VN2 · OF2 · qa-VN2 · ON3) · 새 등재 1((164)) · 감독 결함 2(정본 이름 빌림 · 셸 인자) · 예상 셋 중 맞음 1 · 틀림 1 · 반 1.
