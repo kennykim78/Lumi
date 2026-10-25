@@ -426,3 +426,96 @@ done: 패치 · red/green · 뮤턴트 원자료 · 단독 node --test tools/smo
 
 - 못 본 것: 프로덕 배포본 `room.php` 에 resolve 가 없다는 것(배포 기록 · K-023 미실행으로 추정 · 서버 읽기 0) · 옛 서버가 모르는 action 에 무엇을 돌려주는지(빨강이라는 결론은 「room_full 글자가 없다」 만으로 선다) · `tools/smoke.test.mjs` 본문(목 요청 기록이 있는지 — SG 가 고른다) · E1 의 멱등 재합류가 호스트 memberId 를 돌려주는지 · qa raw-* · qa-DBM.
 - 지표: 트리거 A 1 · 뒤집힘 0 · Kenny 0 · 디자인 0 · 새 행 2(SG · qa-SG) · 새 등재 2((160) 호스트 = 기기 포인터 · (161) 게스트 면제) · 감독 결함 0(이 절) · 예상 Y 셋 중 틀림 1 · 반 1 · 맞음 1.
+
+## 14. 덧판정 — ON 예보 (a) 24 · (b) 애매 1 · qa-DBM CONDITIONAL · qa-SG VERIFIED (2026-10-25T14:27+0900 · 트리거 A)
+
+> 잰 방법: director 셸 `date` = `2026-10-25T14:27+0900`(아래를 다 읽은 뒤 · 이 절 쓰기 직전) · HEAD `b3fe994`(`git log --oneline -1` 직접). 직접 읽음: `_workspace/0366/ON/classify.txt` 전문 · `ON/npm-test.txt` S2b · S2c 줄(:2093-2094 · :3507-3542 · grep) · `qa/DBM/verdict-1e2da01.txt` 전문 · `qa/SG/verdict-b3fe994.txt` 전문 · `web/birthNoteOneSentence.test.js:1-300` · `web/screens/v2-couple-steps.js:700-880` · `web/screens/v2-skeleton-bits.js:60-160`(targetForm) · `web/screens/v2-curious-steps.js:135-155` · `web/screens/v2-board-lenses.js:330-345` · `web/v2CouplePartnerCell.test.js:1-40` · Grep(`data-act` submit 이 v2 화면 파일에 0 · v2 시험 중 글자 크기 · 피커를 보는 파일 목록 · `web/flags.js` OVERRIDE_KEY) · OPEN-1 (141) (158)~(161). 안 읽음: qa-DBM raw-* · qa-SG raw-* 본문 · ON qa.txt · flow-qa.txt · G3 원자료(패킷 수 그대로) · 켠 화면 실렌더(나도 안 걸음).
+
+### 14-1. 예상(classify 말고 코드 열기 전 · 패킷만 읽고) ↔ 실제
+
+| # | 예상 | 실제 | 판 |
+|---|---|---|---|
+| Z1 | S2c = v2 상대 칸이 단추 잠금 등 다른 방식이라 노트가 없다(의도 쪽) | **둘 다 아니다 — 측정 0.** S2c 의 `dating` 자리 제출 = `act(p,'submit')` = `[data-act="submit"]`(`birthNoteOneSentence.test.js:73 · :82`)인데 v2 「다음」 단추엔 `data-act` 가 없다(`v2-skeleton-bits.js:111-118` · v2 화면 파일 Grep 0). 클릭은 `.click({ timeout: 1500 }).catch(() => {})`(:157)가 **조용히 삼킨다** → 켠 판에서 이 시험은 「다음」 을 **한 번도 안 눌렀다**. `[]` 는 「노트가 없다」 가 아니라 「누르지 않았다」 다 | 틀림 — (b) 가 아니라 (a)(시험이 v1 단추 이름에 기댐) + **자 결함**(모르면 터진다 위반 · 아래 (163)) |
+| Z2 | v2 상대 칸은 안 읽힌 생일에 아무 말도 안 한다(막다른 길) | 말은 한다 — 그러나 셋이 다 틀렸다(코드 읽기 · 실렌더 0): ⓐ 글자 = `v2steps.birthLabel`「생년월일」 한 단어(라벨 글자를 오류로 재사용 · `v2-couple-steps.js:723` 주석 「7판엔 이 칸이 없어 기존 글자를 쓴다」) ⓑ `steps.appendChild` — **누를 때마다 한 줄씩 쌓인다**(지우는 곳 = `begin` · 뒤로 뿐) ⓒ 자리 = 폼 · 피커 **아래** `steps` = 「다음」 아래 → 360 에선 「다음」 이 이미 첫 화면 밖 45 px(§12)라 **누른 사람에게 안 보인다** = 무반응 탭 꼴. 보드는 이 쌓임을 이미 고쳤다(`v2-board-lenses.js:339` 「앞 판은 누를 때마다 한 줄씩 쌓였다」 · 단 글자는 같은 「생년월일」) · 그 사람 보기(`v2-curious-steps.js:147`)는 궁합과 같은 꼴 | 반 — 막다른 길은 아니나 사실상 그렇다 |
+| Z3 | v1 의 다른 계약(칸 높이 · 달력 피커 유무)도 v2 에 짝이 없다 | 짝이 **이미 있다** — 글자 크기 = `v2CouplePartnerCell` C4 · `v2NameInputSize`(컴프 7e 대조) · 피커 = `v2CoupleHourPicker` · `v2CoupleHour` · 달력 칸 D-h. v1 「피커 없음」 · 「45 칸」 은 v1 계약이고 v2 는 컴프(정본 ①)가 다른 값을 준다 → 짝 시험이 아니라 **다른 계약**이다. 빠진 짝은 **「한 자리 한 문장」 하나뿐**(v2 시험 Grep 에 노트 글 · 개수 단언 0) | 틀림 — 빠진 것은 셋이 아니라 하나 |
+
+★내 모형이 틀린 곳: Z1 — 분류자 「애매」 를 「제품이 v1 계약을 따르나」 라는 **제품 물음**으로 읽었다. 먼저 물을 것은 「그 시험이 켠 판에서 무엇을 쟀나」 였다(상위 조항 · 측정과 대상 분리). 분류자도 「S0 · S2 통과」 를 「자리가 떴다 → 쟀다」 로 읽었다 — S2 는 `≤ 1` 문장이라 **아무것도 안 눌러도 초록**이다.
+
+### 14-2. 처분
+
+| # | 항목 | 처분 | 행 |
+|---|---|---|---|
+| 1 | **S2c** | **(a) 로 옮김** · 시험이 「다음」 을 못 누른 것. 그러나 그 뒤에서 **진짜 결함 하나**(Z2)가 나왔다 → **걷기 전에 고친다**(Kenny 가 걷는 상대 칸 = 걷기 A · B · D 의 한가운데 · 360 에선 누른 사람이 결과를 못 본다 · 고치기 싸고 정본 갈래 ① 에 없는 상태라 컴프 RC 0). | **VN** |
+| 1′ | 글자(내 몫 · Brand Bible §4 · 화면에 나가는 글자) | 안 읽힌 생일 = **`birth.fillAll`「생년월일을 모두 넣어 주세요」**(v1 여덟 자리와 같은 키 · 새 글자 0 · vi 있음). 「생년월일」 한 단어는 라벨이지 문장이 아니다 — 3 초 테스트에서 「무엇을 하라는지」 가 없다. 궁합 · 그 사람 보기 · 보드 **셋 다**(같은 꼴 · 보드만 다른 글자로 두면 다음 회차가 또 하나를 연다). 음력 오류 둘(피커 인라인)은 그대로. | VN |
+| 1″ | 자리 · 꼴 | **한 줄 · 쌓이지 않음 · 칸에 글자가 오면 걷힘 · 「다음」 바로 위**(보드 `v2-board-lenses.js:339-342` 의 기존 꼴 = 코드 선례 · design.md §10 인라인 층 · 새 꼴 0). ⛔새 토큰 · 새 클래스 이름 표에 없는 것 0(`v2-step__note` 재사용) · 공용 `targetForm` 은 「다음」 앞에 자리를 하나 내는 데까지만 손댄다(궁합 · 그 사람 보기 공용 — 둘이 같은 손이라야 한다) · 보드는 글자만. | VN |
+| 2 | **② 선택자 넓음**(v2CoupleBack K3 · ScoreLabel S1~S3 · PartnerDoor PA~PF) | **지금 시험 행** — K3 몫 아님. 까닭: 플래그와 무관하게 같은 값이 나오는 고침(켜도 꺼도 1)이고, 이 넓음은 「숨은 형제가 같은 클래스를 쓰면 센다」 는 잣대 결함이라 DR3 가 클래스를 같이 쓰기로 한 결정(0364 §17-7)을 되돌릴 까닭이 아니다(클래스 공유 = 옷 공유 · 맞음). 좁힘 = `[data-face="none"]` 우선(글자·옷 아닌 뜻으로 집는다) · 없으면 `button.v2-steps__face-skip`. | **OF** |
+| 3 | **① v1 리다이렉트 13**(birthNote S0~S5 · selfBirthField R7 · v1InputFontSize I0 I5 I6 · v2CoupleDoor B2 B5) | **지금 시험 행** — 시험이 플래그를 명시적으로 끈다(`lumi:flagOverrides` `{"v2CoupleDoor":false}` · 켠 판은 이미 `...ON` 시드). 지금 꺼진 판에선 무작동(초록 그대로) · 켠 판 사본에서 빨강 → 초록이 울릴 것. 까닭: VN(베트남)은 켠 뒤에도 v1 을 쓴다 — v1 계약은 살아 있고 **어느 나라 설정에 기대지 않고** 서야 한다. K3 에 남기면 K3 이 「설정 한 칸」 이 아니라 시험 열세 개를 같이 고치는 커밋이 된다(되돌리기 단위가 흐려진다 · §6 K3 「플래그만 끌 수 있게」). | **OF** |
+| 3′ | **N6**(kr=false 잠금) | **K3 에 남긴다**(그대로) — 값 잠금은 켜는 커밋이 판정 인용과 함께 고치는 자리 · 이것 하나만. | K3 |
+| 4 | **(163) 새** — 조용한 클릭 삼킴 | `birthNoteOneSentence.test.js:157` 꼴: 제출 단추가 **0 개**면 던진다(그 자리 `fail` 로) · 잠긴 단추(호스트 · 소프트 게이트)는 지금처럼 삼켜도 된다(있으나 disabled). 울릴 것 = 켠 판 사본에서 `dating` 이 「제출 단추 0」 으로 **이름이 뜬다**(지금은 `[]`) → OFF 고정 뒤엔 다시 v1 이라 초록. | **OF** |
+| 5 | **v2 짝 시험 부재** | 셋 중 **하나만** 빠졌다(Z3) → VN 이 새 시험 하나로 든다: v2 상대 칸 셋(궁합 · 그 사람 보기 · 보드) × {덜 적음 199502 · 빈칸} × 「다음」 두 번 = **보이는 문장 1 · 글 = fillAll · 쌓임 0 · 칸 입력 뒤 0 · 360 에서 노트가 첫 화면 안**(노트 위 끝 < 첫 화면 끝). 글자 크기 · 피커는 이미 v2 자가 본다 — 새 짝 0(같은 것을 두 번 재지 않는다). | VN |
+| 6 | **qa-DBM F1** PC16 우변 식 안 봄 | **좁힌다**(문장 잠금보다 싸다): cmp 꼴에서 우변이 **꾸밈 없는 `$cap` 하나**인지까지 — 뮤턴트 Q3off(`$cap - 1`) 빨강. 못 하면 머리 ⚠️ 한 줄(「연산자 · 바인드만 · 우변 식은 안 본다」). | OF |
+| 7 | **F2** 「연결 바뀜」 도달 불가 | 사유 이름을 지우지 말고 **머리 ⚠️ 한 줄**(「conn 은 시작에 한 번만 읽는다 → 이 사유는 지금 안 난다 · 실제 끊김은 「질의 오류 … gone away」 로 잡힌다(qa-DBM 4c)」). 하네스 동작 손 0(DB 를 또 돌릴 까닭이 없다). | OF |
+| 8 | **F3** ⑥ 단독 원자료 없음 | **받음** — FT1b · G3 두 판 전수 3039/3039 가 reader.php 가 있는 트리에서 초록(체크리스트 다섯은 전수 안에 든다). 지표만(위임 글 산출 누락 1). | — |
+| 9 | ★**옛 측정기도 오늘 빈 읽기 0** | **(141) 에 사실로 적는다 · 인용 금지 줄**: 「10-24 의 12 → 0 은 측정기 교체 덕이 아니다(옛 측정기 · 같은 대상 · 10-25 N=5 = 0) — 원인 미분리 · 시점 의존 후보」. 새 측정기의 값 = 「불능이 이름 · 분모로 보인다」(qa-DBM 4 a~d 실증) — 이것으로 (141) 의 **목적은 닫힘**(빈 결과가 PASS 로 새는 길 0). (141) 은 「관찰」 로 내린다: 둘째 날 N=5(§3-c ③ · 메인 · Sonnet)는 **새 측정기 + 옛 측정기 둘 다**(같은 날 두 측정기 = 넷째 조합의 짝) — 빈 읽기가 다시 나면 그때 어느 쪽에서 나는지가 처음으로 갈린다. **W2 판 = 「맞음(수) · 근거 틀림」**. | (141) · 둘째 날 |
+| 10 | **qa-SG D-SG1** S5 exit 가 CORS ✗ 와 구별 안 됨 | 머리 ⚠️ 한 줄(qa 제안 둘째) — 프록시 상주는 smoke.test 를 무겁게 한다. 행동은 qa 가 ACAO 프록시로 독립 확인. | OF |
+| 11 | **D-SG2** W1b 메시지 원인 오기 | 메시지를 qa 문장으로(「config 바이트가 stringify 꼴과 달라졌다 → W1 이 이제 재직렬화를 가린다 · CR 이면 crlf 먼저」). | OF |
+| 12 | **WR 진행** | **VN · OF 착지 → FT3 → ON2 뒤에.** 지금 걸으면 고칠 상대 칸을 리허설한다. ON2 기대 = 빨강 **N6 하나**(그 밖 ≥ 1 = 나 · 트리거 A). | — |
+| 13 | GR | Kenny ④ 손 대기 그대로 · G9 = 0367 파일 순간 · §6 ⚠️ 그대로. | — |
+
+### 14-3. 행
+
+**VN — frontend-engineer · Opus**
+```
+(머리 표준 줄 · 0366 §3-b)
+0366 §14-2 1 · 1′ · 1″ · 5. 근거: 0366 §14-1 Z2 · OPEN-1 (162) · web/screens/v2-couple-steps.js:716-725 · v2-curious-steps.js:145-148 · v2-board-lenses.js:338-342(보드 = 쌓임 이미 고친 선례) · web/screens/v2-skeleton-bits.js targetForm.
+★울릴 것 먼저(HEAD · 원자료 _workspace/0366/VN/red.txt · 집계 = 이름 수): 플래그 켠 컨텍스트(lumi:flagOverrides) · 430 · 360 · 세 면(궁합 상대 칸 · 그 사람 보기 · 보드) × {199502 · 빈칸} × 「다음」 두 번 → HEAD 에서 ⓐ 글 = 「생년월일」 ⓑ 궁합 · 그 사람 보기 = 두 번 누르면 2 줄 ⓒ 360 궁합 = 노트가 첫 화면 밖 — 이 셋이 이름으로 빨강이어야 한다(안 빨개지면 멈추고 나 · 그 자체가 발견이다).
+고칠 꼴: 안 읽힌 생일 → 한 줄 · t('birth.fillAll') · 쌓임 0(있으면 글만 다시) · 생년월일 칸 input 이 오면 숨김 · 자리 = 「다음」 바로 위(보드 꼴). targetForm 은 「다음」 앞 노트 자리 하나를 내는 데까지(궁합 · 그 사람 보기가 같이 쓴다) · 보드는 글자만(키 하나). 음력 오류 둘 = 피커 인라인 그대로(노트 0 · 한 문장).
+새 시험 web/v2BirthNote.test.js(이름은 네가 · 색인 규약 따름): 위 셋 × 둘 × 두 번 = 보이는 문장 1 · 글 = KO.birth.fillAll · 칸 입력 뒤 0 · 360 궁합 노트 아래 끝 ≤ 첫 화면 끝(N=3 같음) · 제출 단추는 글자·클래스 말고 실제 「다음」 을 집되 못 찾으면 던진다.
+기존 잠금: v2CompGlyphs(birthLabel 은 라벨 자리에 그대로 · 노트만 바뀜) · v2CouplePartnerGroups(묶음 사이 · X4 ⓐ~ⓓ 초기 상태 바이트 = HEAD — 노트는 누른 뒤에만 선다) · v2CoupleCaptionShape(v2-step__note) · v2Board* — 바꾼 파일을 읽는 시험 단독 exit 0. 꺼진 v1 화면 바이트 = HEAD.
+⛔새 글자 · 새 키 · 새 토큰 · engine/ · 시드 · 캐시 키 0. ⛔birthNoteOneSentence.test.js 손 0(OF 몫).
+done: red → green · 단독 exit 0 · 360 · 430 PNG(누른 뒤) · git diff --stat · 커밋 안 함 — 「[web] 0366 VN v2 상대 칸 안 읽힌 생일 = 한 문장(fillAll) · 쌓임 0 · 「다음」 위」.
+```
+
+**OF — general-purpose · Sonnet (저장소 밖 · 패치 둘)**
+```
+(머리 표준 줄 · 0366 §3-b)
+0366 §14-2 2 · 3 · 4 · 6 · 7 · 10 · 11. 쓰기 = C:\tmp\lumi-0366-OF\ 의 b3fe994 worktree 만 · 켠 사본 = 그 옆 두 번째 worktree(locale/kr/config.json v2CoupleDoor=true 한 칸 · 울릴 것 확인용 · 커밋 0) · 패치 out/OF-test.patch(web/*.test.js) · out/OF-tool.patch(tools/*) · 원자료 raw/ → 메인이 _workspace/0366/OF/ 로 · 끝나면 정션 풀고 worktree 둘 지움.
+① OFF 고정 13: birthNoteOneSentence(S0~S5 · S2c 가 쓰는 walk 시드 전부) · selfBirthField R7 · v1InputFontSize I0 I5 I6 · v2CoupleDoor B2 B5 의 v1 갈래 시드에 lumi:flagOverrides {"v2CoupleDoor":false} — 먼저 web/flags.js 가 false 덮어쓰기를 받는지 Read 로 확인(못 받으면 멈춤 · 나). ⛔N6 손 0(K3 몫).
+② 선택자 좁힘: v2CoupleBack K3 · v2CoupleScoreLabel(공용 헬퍼 :123-124) · v2PartnerDoor coupleStepOne(:106) 의 .v2-steps__face-skip → [data-face="none"](그 단추에 있는지 Grep · 없으면 button.v2-steps__face-skip) · 개수 세는 곳도 같은 선택자.
+③ (163) birthNoteOneSentence:157 — submit 로케이터 count 0 이면 throw(자리 fail 로 기록) · 있으나 disabled 는 지금처럼 삼킴.
+④ tools/room-pair-cols.test.mjs PC16 cmp — 우변 = 꾸밈 없는 $cap 하나(뒤에 산술 · 괄호 0) · 뮤턴트 Q3off(`$cap - 1`) 빨강 · Q1 Q2 빨강 유지 · 커버리지 절대수 줄 갱신. 못 하면 머리 ⚠️ 한 줄로 대신.
+⑤ tools/room-pair-cols-harness.mjs(또는 reader.php) 머리 ⚠️ 한 줄 — 「연결 바뀜」 사유는 지금 안 난다(conn 시작에 한 번) · 실제 끊김 = 「질의 오류 … gone away」. 동작 손 0 · DB 실행 0.
+⑥ tools/smoke.test.mjs 머리 ⚠️ 「S5 exit 1 은 목 CORS ✗ 와 구별 안 된다 — 값 모름 → FAIL=1 은 0366 qa-SG ACAO 프록시가 확인」 · ⑦ tools/dev-server.test.mjs W1b 메시지 = 「config 바이트가 stringify 꼴과 달라졌다 → W1 이 이제 재직렬화를 가린다(CR 이면 crlf 먼저) · W1b 와 ⚠️ 줄을 같이 지워라」.
+★울릴 것(원자료 이름 = 집계): ①③ = 켠 사본에서 고치기 전 빨강 13(+S2c dating 「제출 단추 0」 이름) → 고친 뒤 초록 · 꺼진 사본 전후 초록 · ② = 켠 사본 고치기 전 빨강 10 → 초록 · 꺼진 사본 값 같음(1) · ④ 뮤턴트 Q1 Q2 Q3off 빨강 · 집계 ≠ 이름이면 INVALID.
+⛔제품 코드(web/screens · web/*.js 시험 아닌 것 · locale · i18n) 손 0 · 프로덕 호출 0 · 하네스 DB 실행 0 · WARN/FAIL 정책 0.
+done: 패치 둘 · red/green 원자료 · 바꾼 시험 단독 exit 0(꺼진 사본 · 켠 사본 둘 다 — 켠 사본에서 N6 하나만 빨강) · 파일별 시험 수 변화 · 커밋 안 함 — 「[test] 0366 OF v1 시험 플래그 끔 고정 · v2 건너뛰기 선택자 좁힘 · 제출 단추 0 이면 던짐」 · 「[tool] 0366 OF PC16 우변 · 측정기 · smoke · W1b 문장」.
+```
+
+**qa-VN · qa-OF — qa-verifier · Opus**(FT3 커밋 뒤 · 같이 = Opus 2): §3-c 공통 ①~③ + 덧 — qa-VN: 세 면 독립 재측(내 자 · N=3) · 고침 되돌림 뮤턴트(쌓임 · 글자 · 자리 셋 따로) · X4 ⓐ~ⓓ 초기 상태 = 부모 · 꺼진 v1 바이트 · pageerror 0. qa-OF: 켠 사본에서 ON 빨강 24 중 N6 빼고 23 이 초록 · ②가 꺼진 판 값을 안 바꿨나(부모 ↔ 새 같은 수) · ③ 이 진짜 던지나(내 뮤턴트 = 단추 이름 바꾼 사본) · ④ Q3off 독립 · ⑤~⑦ 문장만(동작 diff 0).
+
+### 14-4. 다음 순서 · 병렬 · 모델
+
+| 순 | 무엇 | 손 · 모델 | 같이 |
+|---|---|---|---|
+| 1 | 이 덧판정 [doc] 커밋(0366 판정 · STATE · OPEN-1 이름으로 add) | 메인 · Sonnet | VN ∥ OF |
+| 2 | **VN**(저장소) ∥ **OF**(저장소 밖) | frontend-engineer **Opus** ∥ general-purpose **Sonnet** | 둘 · Opus 1 · 저장소 쓰는 줄 1 |
+| 3 | OF 패치 적용 → **FT3**(혼자 · npm test · qa · flow-qa 한 판 · 기대 tests = 3039 + VN 새 시험 + OF 변화(파일별 · 원자료에서 미리 적음) · fail 0 · skip 0) → 쪼갠 커밋 셋(VN [web] · OF [test] · OF [tool]) | 메인 · Sonnet | 혼자 |
+| 4 | qa-VN ∥ qa-OF | qa-verifier **Opus** × 2 | Opus 2 |
+| 5 | **ON2**(켠 사본 한 판 · §3-c ON 꼴) — 기대 빨강 = **N6 하나** · 그 밖 ≥ 1 = 나 | 메인 · Sonnet | 혼자 |
+| 6 | **WR**(§3-c + §12-4 덧 + §13-4 덧 ③ + **덧 넷째**: 걷기 A 상대 칸에서 199502 로 「다음」 두 번 → 한 문장 · 360 PNG 한 장) → 걷기 글(§5 그대로) | general-purpose · Sonnet → 메인 | 혼자 |
+| 7 | 걷기 답 → K-023(§6 · K3 = 설정 한 칸 + N6 만 · OF 가 나머지를 이미 고쳤다) | 메인 | — |
+| — | GR(Kenny ④ 뒤 · 언제든) · 둘째 날 N=5 = 새 · 옛 측정기 둘 다(§14-2 9) | Sonnet → qa Opus | 상한 안 |
+
+★G3 다시 돌리지 않는다 — push 앞 게이트는 K5 G4(두 판)다(③ 갈래면 push 앞에 G4 꼴 두 판을 같은 손으로). FT3 는 커밋용 한 판.
+⛔qa-VN · qa-OF 가 push 막음을 내면 5 앞에서 나.
+
+### 14-5. 걷기 「눈」 덧 · Kenny · 디자인
+
+- 「눈」 ⑦(Kenny 에게 안 보냄): 상대 칸을 빈 채로 「다음」 을 누른 일이 있었다면 문장이 보였나(VN 뒤 · 휴대폰으로 걸었을 때만 의미).
+- Kenny: **새 물음 0** · 문안 고침 0 · ④ 손 다시 알리지 않음.
+- 디자인: 없음 — 정본 ①(7e)이 그리지 않은 상태(오류)를 design.md §10 인라인 층 + 보드 선례 꼴로 채운다 · 글자 = 기존 키. 컴프 RC 0(컴프에 그 상태가 없으니 재임포트가 되돌릴 것이 없다). 다음 컴프 회차에 lumi-designer 가 7e 오류 상태를 그리면 그 판이 이긴다(그때 RC).
+
+### 14-6. 못 본 것 · 지표
+
+- 못 본 것: Z2 ⓐ~ⓒ 전부 **코드 읽기**(실렌더 0 · VN 의 red 가 처음 잰다) · 켠 판 friendSelf 가 S2c 에서 `[]`(undefined 아님)였는데 S0 에선 실패로 적힌 까닭(분류자 문장끼리 어긋남 · OF ① 뒤 켠 사본 재실행이 덮는다) · ON qa.txt · flow-qa.txt 본문 · qa-DBM · qa-SG raw-* · `[data-face="none"]` 가 실제로 그 단추에 있는지(OF 가 Grep) · `web/flags.js` 가 override `false` 를 받는지(OF 가 Read).
+- 지표: 트리거 A 1 · 뒤집힘 0 · Kenny 0 · 디자인 0 · 새 행 4(VN · OF · qa-VN · qa-OF · ON2 는 §3 ON 재실행) · 새 등재 2((162) · (163)) · (141) 관찰로 내림 · 예상 Z 셋 중 틀림 2 · 반 1 · 감독 결함 0(이 절) · W2 = 맞음(수) · 근거 틀림 · W3 = 맞음(빨강 ≥ 1 · 전부 (a) — S2c 재분류 뒤).
