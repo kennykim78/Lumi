@@ -1202,21 +1202,35 @@ Kenny: ⛔「놀이를 버릴 것인가」가 아니라 ★**「놀이에 엔진
 - **무엇** Q5 = `${ROOT}/web/_workspace/x.js` 를 「막혀야 함」 으로 쓰는데 `qaWriteAllowed`(`deny-guard.mjs:68`)는 `c:/tmp/` 아래를 연다 → qa 가 K-020 쓰기 자리(`C:/tmp` worktree)에서 전수를 돌리면 **매번** fail 1. 규칙 쪽은 의도대로(worktree 는 버리는 사본). 메인 트리에선 초록.
 - **처분** 0366 시험 행(Sonnet · Opus qa) — 시험이 `ROOT` 대신 `C:/tmp` 밖 **고정 가짜 루트**를 `CLAUDE_PROJECT_DIR` 와 행 경로 둘 다에 쓴다 · 훅 손 0 · 뜻 같음 · 수락 = `C:/tmp` worktree 와 메인 트리 둘 다 G26 초록 + 뮤턴트(Q5 기대 뒤집기 → 빨강). 그때까지 qa worktree 전수의 G26 빨강은 이 항 이름으로 갈래(다시 돌려 고르기 0). ⚠️같이 적음: worktree 판 skip 5(추적 밖 입력 `_comp-import` 백업 4 · `_workspace/0334` 목록 1)는 이름으로 세는 「없어서 못 돈다」 = 받음.
 - ★**0366 = TP-T155**(Sonnet · qa-T Opus).
+- ✅**닫힘(2026-10-25 · `0366 §13`)** `2e60961` · qa-T VERIFIED(C:/tmp worktree · 메인 둘 다 G26 초록 · 뮤턴트 4/4).
 
 ## 61. **(156) 앱 `#/v2/room?id=` 를 연 기기가 포인터 확인 없이 「나 = room.hostId」 로 선다** (2026-10-24 · 감독 등재 · qa-DR L1 · `0364 §23-5`)
 
 - **무엇** `web/app.js:7856-7857` → `web/screens/v2-room-view.js:258 · :272`(`roomInputs(room, room.hostId)` · `meId: room.hostId`). 호스트 아닌 기기가 그 주소를 열면 호스트 시점(「나」 = 호스트)으로 그린다 · 쓰기 0 · 새 노출 0(get 은 원래 공개) · 주어 격자 어긋남. 걷기 길(손님 = join 링크)에선 안 밟힌다 · 호스트가 앱 주소를 복사해 보내면 밟힌다.
 - **처분** **고친다 · 0366 첫 행 · 닫힘 = 걷기 앞 · K-023 플래그 켜기 앞.** 꼴 = 이 기기에 `lumi:room:pair:<id>` 포인터가 없으면 호스트 시점 0 → 기존 손님 길(같은 roomId · 19b)로 넘김 · 새 화면 · 새 글자 0 · 앱에 roomId 손님 진입이 없으면 멈춤 보고 · 울릴 것 먼저(다른 컨텍스트 = 호스트 시점 빨강).
 - ★**0366 = TP-L1**(Sonnet · qa-W Opus): 손님 길 = 앱 안이 아니라 `join.html?room=<roomId>`(`web/urls.js` `joinUrlFor`) → 꼴 = `location.replace(joinUrlFor(id))` · 멈춤 조건 안 섬.
+- ✅**닫힘(2026-10-25 · `0366 §13`)** `0319869` · qa-W VERIFIED(두 컨텍스트 실렌더 · 호스트 프레임 0 · 부모 빨강 재현 · 포인터 있는 호스트 바이트 같음). 가장자리 = (160) · 게스트 면제 = (161).
 
 ## 62. **(157) 자 좁음 둘 — `_comp-incoming` refs 이름 꼴 무제약 · contract E-4 `SURFACE_OWNS` 에 v2-room 둘 없음** (2026-10-24 · 감독 등재 · qa-DR L2 · L3 · `0364 §23-5`)
 
 - **무엇** ⓐ `tools/_comp-incoming.mjs:264-275` refs 는 판 문법 밖 이름이면 무엇이든 받는다(`19I` · `19i_3` · `x` · 화면 판 꼴은 못 숨김 — M3 반증 통과) ⓑ `.claude/skills/lumi-contract/contract.mjs:471-522` 에 `v2-room` · `v2-room-view` 없음 → 두 파일 `t()` 도메인 오용 안 봄(출력이 「2 screen file(s) have no SURFACE_OWNS entry」 로 스스로 말함).
 - **처분** 0366 도구 행 하나 — ⓐ refs = `<판 id>-ref` 꼴만 · 밖이면 던짐 · 뮤턴트 `19I` · `x` → FAIL · 지금 `7e-ref` 초록 ⓑ 두 화면 등재(도메인은 파일이 실제 쓰는 `t()` 접두를 읽어 정함) · 수락 = 그 메모 0 · contract actionable 전후 대조.
 - ★**0366 = TP-T157**(Sonnet · qa-T Opus).
+- ✅**닫힘(2026-10-25 · `0366 §13`)** `88f986d` · qa-T VERIFIED(IN4 뮤턴트 3/3 · SURFACE_OWNS 독립 Grep 같은 결론 · actionable 53 → 53 · note 1 줄 사라짐). ⓑ 두 행을 잠그는 시험 없음 = 받음(note 가 스스로 다시 말한다).
 
 ## 63. **(158) PC16 정적 잠금이 resolve 의 cap 비교 연산자 · COUNT 바인드를 안 본다** (2026-10-25 · 감독 등재 · qa-DB5 F1 LOW · `0366 §2-2`)
 
 - **무엇** `tools/room-pair-cols.test.mjs:448-482`(PC16) — 뮤턴트 Q1(`$count >= $cap` → `>`) · Q2(COUNT 바인드 `[$code]`)가 `npm test` 초록 · 실방 · 수동 하네스 R10 만 문다(`_workspace/0364/qa/DB5/verdict-9b2ad38.txt:36-41 · :74`). 설계(DB 왕복은 npm test 밖)대로라 결함은 아님 — 정적 잠금이 그 두 꼴을 말하지 않는 것.
 - **처분** 0366 행 DBM ⑤ — room_resolve 몸 구간 안 두 단언 · 뮤턴트 Q1 Q2 빨강 · 커버리지 절대수 · 구간 못 자르면 던짐.
+
+## 64. **(160) 두 사람 방 「호스트」 판별 = 기기 포인터 하나뿐(L1 뒤 가장자리 셋)** (2026-10-25 · 감독 등재 · qa-W E1~E3 · `0366 §13-2` 5)
+
+- **무엇** L1(`0319869`) 뒤 앱 방 주소는 `lumi:room:pair:<id>` 포인터(localStorage · 기기 시계 6 h)가 있어야 호스트로 선다. E1 저장소를 지운 호스트 = 자기 방 손님(join) · E2 포인터 만료 = 기기 시계 ↔ 방 만료 = MySQL `NOW()`(`api/room.php:19`) — 앞서면 일찍 손님 길 · 뒤지면 사라진 방 배너 · E3 `web/screens/v2-room.js:177` 저장 실패 삼킴 → 첫 판 호스트 · 다시 읽기부터 손님. 쓰기 0 · 노출 0 · 막다른 길 0. ⚠️안 잰 것: 같은 생일 · 별명으로 재합류할 때 멱등 dedup 이 호스트 memberId 를 돌려주는지.
+- **처분** 받음 · 고치지 않음(불변 #3 의존 사실 · §D A2 「기기 데이터 미이전」 과 같은 계열). **다시 여는 조건** = 걷기 · PQ · 신고에서 「내가 만든 방인데 손님으로」 하나. 그때 꼴 = 서버 호스트 표지(만들기 응답의 비밀 값) = api · 배포 새 일.
+- 각주(기록만 · `0366 §13-2` 4): `tools/dev-server.mjs:33` 가 `web/flags.js` 를 top-level import — flags.js 가 모듈 꼭대기에서 브라우저 전역을 만지게 되면 dev-server · dev-server.test · smoke.test 가 같이 죽는다(qa-T O2 · 지금 import 성공).
+
+## 65. **(161) 게스트 딥링크 면제가 `#/party/:id` 뿐 — 빈 기기가 앱 방 주소 `#/v2/room?id=` 를 열면 온보딩 먼저** (2026-10-25 · 감독 등재 · qa-W G1 LOW · `0366 §13-2` 6)
+
+- **무엇** `web/app.js:8475-8477` `isGuestDeepLink = seg0[0] === 'party' && !!seg0[1]`. L1 의 손님 길(→ `join.html?room=`)은 `renderV2RoomRoute` 안이라 온보딩 뒤에야 탄다(부모도 같음 · 기존). 앱 방 주소는 공유 단추로는 안 나가고(`joinUrlFor` 만) 주소창 복사로만 남에게 간다 → 드묾.
+- **처분** 지금 안 고침 · **WR 덧 ③ 이 잰다**(빈 컨텍스트 → 온보딩 → 마친 뒤 닿는 곳). join 이면 닫음 · 홈이면 걷기 뒤 웹 행 하나(면제에 `v2/room` + id · 플래그 꺼짐 = notFound 순서 확인 · 울릴 것 = 빈 기기 온보딩 0 · join 착지).
 

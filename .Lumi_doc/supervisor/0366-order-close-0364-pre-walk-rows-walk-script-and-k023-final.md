@@ -344,3 +344,85 @@ qa-T 덧: T155 = C:/tmp worktree 와 메인 둘 다 G26 초록 · WK = 옵션 �
 
 - 못 본 것: 판 7e ① 360 실렌더(FG 의 33 을 씀) · 넘은 12 의 분해(추정 · qa-W ⑥) · FG red/green/뮤턴트 원자료 본문 · `v2CouplePartnerGroups.test.js` 가 판을 「같은 브라우저에서」 재는지 코드로 확인 0 · 430 PNG.
 - 지표: 트리거 A 1 · 뒤집힘 0(X4 는 내 상한을 내가 다시 정함 — 무엇이 바뀌었나 = **측정이 아니라 내 예상의 구조**(경계 수 · h1) · 대상 · 측정기 · 시점 무변경) · Kenny 0 · 디자인 0 · 새 등재 1((159)) · 감독 결함 1(이 판정 누계 2).
+
+## 13. 덧판정 — qa-W · qa-T 도착(둘 다 VERIFIED · push 안 막음) · 처분 여덟 (2026-10-25T11:25+0900 · 트리거 A)
+
+> 잰 방법: director 셸 `date` = `2026-10-25T11:25+0900`(아래를 다 읽은 뒤 · 이 절 쓰기 직전) · HEAD `944aee8`(`git log --oneline -3` 직접). 직접 읽음: qa-W 판정서 전문(`_workspace/0366/qa/W/verdict-0319869+2cf4ea7.txt`) · qa-T 판정서 전문(`_workspace/0366/qa/T/verdict-2e60961+88f986d+50b2d15+129ffbd+944aee8.txt`) · `tools/smoke.sh` 전문 · `.github/workflows/health.yml` 전문 · `tools/deploy.sh:87 · :95-96`(Grep) · `api/room.php` action 갈래(Grep · create · join · get · update · resolve) · `tools/dev-server.test.mjs:1-60` · `web/app.js:8465-8490` · 이 판정 §3 · §4 · §6 · §12 · KENNY K-023 행 · OPEN-1 (155)~(159). 안 읽음: qa 원자료 raw-* 본문 · FT1b 원자료(수는 패킷 · qa-T 인용) · qa-DBM(도는 중) · `tools/smoke.test.mjs` 본문 · 프로덕 배포본 `room.php`(배포 기록으로 「resolve 없음」 추정 — 아래 O1 근거 ①).
+
+### 13-1. 예상(판정서 열기 전 · 패킷만 읽고) ↔ 실제
+
+| # | 예상 | 실제 | 판 |
+|---|---|---|---|
+| Y1 | O1 은 health 를 고쳐야 닫힌다(워크플로가 새 칸을 건너뛰게) | health.yml 은 `sh tools/smoke.sh <주소>` 한 줄 · 인자 · env 아무것도 안 넘긴다 → **smoke 쪽 기본값만 바꾸면 health 는 손 0 으로 옛 꼴**(그리고 `.github/` 는 배포 표면 가까이라 안 여는 게 싸다) | 틀림 — 고칠 자리가 반대쪽 |
+| Y2 | E1~E3 중 하나는 걷기에서 밟힌다 | 걷기 R 은 호스트 = 보통 창(저장소 유지) · 손님 = 시크릿 창 + **join 링크** → E1~E3 · G1 어느 것도 대본 길에 없음 | 맞음 |
+| Y3 | D1 은 주석 좁히기가 싸다 | 상태 409 를 따로 보는 줄 = resolve 와 같은 꼴 한 줄(:84-85) · 셋째 join 409 는 쓰기 0 이라 한 번 더 불러도 무해 → **보는 쪽**이 같은 값 | 반 |
+
+### 13-2. 처분
+
+| # | 항목 | 처분 | 행 |
+|---|---|---|---|
+| 1 | **O1** health 가 같은 smoke 를 15 분마다 프로덕에 | **smoke 검사 4 를 `LUMI_SMOKE_PAIR=1` 일 때만 돈다(기본 = 안 돈다 · 「생략」 한 줄을 찍는다)** · health.yml · deploy.sh · ci.yml 손 0. 근거 ① 배포 전 프로덕은 resolve · 칸 셋이 없다(0364 이후 Cafe24 배포 0 · K-023 미실행) → 기본으로 돌면 push 하는 순간부터 15 분마다 빨강 + 「프로덕션 백엔드 다운」 이슈 = **거짓 장애**(그 워크플로가 생긴 까닭 — 「적색이 배경이 되면 정보를 잃는다」 health.yml:26 — 을 정면으로 깎는다) ② 배포 뒤에도 health 의 일은 「살아 있나」(health.yml:5-7)다 · 회당 방 둘 + 합류 하나 = 하루 96 회 · 상시 ~48 방은 검사 2 주석(「파티 목록 오염 없음」)과 어긋난다 ③ 칸 셋 드리프트는 **배포하는 그 손**(K8)이 본다 — 드리프트가 생기는 순간은 배포뿐이다. ★좁힘을 출력에 적는다(상위 조항): smoke 머리 · 생략 줄에 「health 는 두 사람 방 칸을 안 본다」. | **SG** |
+| 1′ | O1 ↔ K-023 | **K-023 문안 (6) 안 고친다.** SG 가 착지하면 ③(배포 0 · 꺼진 채 고친 것만 push)에서도 health 는 옛 세 줄만 친다 → (6) 이 거짓이 될 길이 닫힌다. 대신 **push 조건 하나 더**: 어느 갈래든 push HEAD 가 SG 를 품는다(K6 · ③ 줄에 `git merge-base --is-ancestor <SG> <HEAD>`). §6 K8 명령 = `LUMI_SMOKE_PAIR=1 sh tools/smoke.sh`(①/②만 · ③ 은 K8 없음 그대로). | §6 고침(아래 13-4) |
+| 2 | **D1** 셋째 join 409 주석 ↔ 몸만 봄 | **보는 쪽으로** — 셋째 join 상태 코드 409 줄 하나(resolve :84-85 꼴) · N 11 → 12 · 시험 바닥 12 · `ok === n` 그대로 · SM-M1(상태 200 · 같은 몸) 빨강이어야 한다 | **SG** |
+| 3 | **D2** W1 「항상 재직렬화」 맹점 | **문장으로 잠근다**(규율 「못 보는 축을 테스트가 들게」): 머리 ⚠️ 에 한 줄 + 단언 W1b = 「kr · vn config 바이트 == `JSON.stringify(parse, null, 2) + '\n'` — 그래서 W1 은 재직렬화를 못 가린다 · 이 단언이 빨개지면 W1 이 그 축을 보게 된 것이니 W1b 와 ⚠️ 줄을 같이 지워라」. 사본 서빙(시험 루트 옵션)은 dev-server 를 더 고쳐야 해서 안 함. | **SG** |
+| 4 | **O2** dev-server 가 flags.js top-level import | 기록만(qa 말 그대로 · 지금 import 성공 관측). OPEN-1 (160) 각주. | — |
+| 5 | **E1 · E2 · E3** 호스트 = 기기 포인터 단일 근거 | **받음 · 고치지 않음 · 등재 (160)**. E1 저장소 초기화 = CLAUDE.md 불변 #3 의존 사실 「저장소를 지우면 결과가 바뀐다」 · §D A2 「기기 데이터 미이전」 과 같은 계열 — 이제 호스트도 그 기기를 잃으면 자기 방의 손님이 된다(쓰기 0 · 노출 0 · 같은 생일 · 별명이면 멱등 재합류가 기존 memberId 를 돌려준다 — 이건 안 쟀다). E2 기기 시계: 앞서면 호스트가 일찍 손님 길 · 뒤지면 포인터가 방보다 오래 살아 사라진 방 화면(19g 배너)으로 — 둘 다 막다른 길 0. E3 저장 실패 삼킴 = E1 과 같은 꼴. **다시 여는 조건**: 걷기 · PQ · 사용자 신고에서 「내가 만든 방인데 손님으로 들어간다」 하나. 고치는 꼴(그때): 서버 호스트 표지(만들기 응답의 비밀 값)를 두는 일 = api · 배포 · K-023 밖의 새 일 — 지금 안 연다. | — · (160) |
+| 6 | **G1** 게스트 면제 = `#/party/:id` 뿐 | **지금 안 고친다 · WR 이 잰다 → 결과로 행**. 앱 방 주소는 공유 길(join 링크)이 아니라 주소창 복사로만 남에게 간다(qa-W 말 · `joinUrlFor` 만 공유 단추에 붙음). 모르는 것 = 빈 기기가 온보딩을 마친 뒤 그 방(→ join)으로 가는가 홈으로 가는가(`proceed()` → `mount()` 가 해시를 그대로 읽는지는 코드상 그럴 법 · 실측 0). WR 덧 ③(13-4) — 홈으로 가면 = 막다른 길은 아니나 초대가 사라짐 → 걷기 뒤 웹 행 하나(면제에 `v2/room?id=` 더하기 · 꺼짐 = notFound 순서 확인)로 · join 으로 가면 = 닫음. 등재 (161). | WR 덧 · (161) |
+| 7 | **G3** qa 자기 사고(`C:\kenny_work\tmp-null` 0 B · 지움) | 받음 · 지표(K-020 쓰기 자리 밖 쓰기 1 · 내용 0 · 즉시 지움 · 스스로 적음). 새 기계 0(qa 의 stderr 리다이렉트 경로 = 셸 문자열이라 훅이 「쓰는 셸」 로 볼 자리가 아님). | — |
+| 8 | SM 「11/12 도 통과」 자백 ↔ 관측(N 11 · ok==n) | 받음 · 관측이 맞다(구현자 자백이 실제보다 나빴다 = 안전한 쪽 틀림). SG 가 N 12 로 올리며 바닥도 같이 12. | SG |
+| 9 | qa-T 못 본 것: T157 ⓑ SURFACE_OWNS 두 행을 잠그는 시험 없음 | 받음 · 등재 안 함(contract note = WARN · 빠지면 note 가 스스로 다시 말한다 — 「2 screen file(s)」 문장이 자가 감시) · (157) 닫힘. | — |
+
+### 13-3. W 대조(§8)
+
+W4(L1 멈춤 0) **맞음** · W5 untagged 2 **맞음**(qa-T 자 실행 전후 3 → 2 · G3 에서 다시) · W1 = §12 에서 틀림 처리됨 · W2 = qa-DBM 대기 · W3 = ON 대기.
+
+### 13-4. 행 · 고침
+
+**SG — general-purpose · Sonnet (저장소 밖 · 패치 하나)**
+```
+(머리 표준 줄 · 0366 §3-b)
+0366 §13-2 1 · 2 · 3 · 8. 쓰기 = C:\tmp\lumi-0366-SG\ 의 944aee8 worktree 만 · 패치 out/SG.patch 하나 · 원자료 C:\tmp\lumi-0366-SG\raw\ → 메인이 _workspace/0366/SG/ 로 · 끝나면 정션 풀고 worktree 지움.
+① tools/smoke.sh 검사 4 = env LUMI_SMOKE_PAIR 가 정확히 '1' 일 때만. 비었거나 없으면 = 검사 4 의 curl 0 · 한 줄 「  · 두 사람 방 칸 생략 — LUMI_SMOKE_PAIR=1 일 때만(health 는 안 친다 · 배포 확인 K8 이 친다)」 · 종료 코드는 검사 1~3 만으로. 그 밖 값(yes · 0 · true 등) = 「✗ LUMI_SMOKE_PAIR 값 모름: <값>」 · FAIL=1(모르면 터진다). 머리 주석 :8-9 사용 줄에 env 한 줄 · 검사 4 주석에 까닭 셋(배포 전 프로덕 = 칸 · resolve 없음 → 거짓 장애 · 회당 방 둘+합류 하나 · 드리프트는 배포 때만) 한 줄씩.
+② 같은 검사 4 에 「셋째 join 상태 409 (실제 N)」 — resolve :84-85 와 같은 꼴(-o /dev/null -w '%{http_code}'). 기존 셋째 join 몸 줄 · 몸=resolve 줄 그대로. N 11 → 12.
+③ tools/smoke.test.mjs: S1 은 LUMI_SMOKE_PAIR=1 로 · 바닥 12 · ok === n 그대로. 새 S4: env 없음 → 생략 줄 있음 · 「두 사람 방 칸 ·」 줄 0 · 목 백엔드가 받은 room.php 요청 수 = 검사 2 의 create 1 + 검사 3 OPTIONS 1 뿐(목 요청 기록 또는 curl 래퍼로 셈 · 절대수). 새 S5: LUMI_SMOKE_PAIR=yes → exit 1 · 「값 모름」 줄.
+④ tools/dev-server.test.mjs: 머리 ⚠️ 에 「W1 은 「옵션 없어도 늘 재직렬화」 를 못 가린다 — kr · vn config 가 stringify(…, 2)+'\n' 과 바이트 같다(W1b 가 그 사실을 든다)」 · 새 W1b = 두 config 파일 바이트 == JSON.stringify(JSON.parse(파일), null, 2) + '\n' 단언 · 메시지 「빨개지면 W1 이 재직렬화를 보게 된 것 — W1b 와 ⚠️ 줄을 지워라」.
+★울릴 것 먼저(원자료 이름 = 집계): 옛 smoke.sh(944aee8) 위 새 시험 → S4 빨강(검사 4 가 돈다) · S5 빨강 · 뮤턴트 SG-M1 게이트 지움 → S4 빨강 · SG-M2 셋째 join 목을 상태 200 · 같은 몸 → S1 빨강(qa-T SM-M1 꼴 · 지금 초록인 것이 빨개져야 한다) · SG-M3 '1' 비교를 아무 값 참으로 → S5 빨강. 집계 ≠ 이름이면 INVALID.
+⛔ .github/** · tools/deploy.sh · tools/deploy-precheck.sh · health · ci 손 0 · 프로덕 호출 0(curl 래퍼로 명령 줄 기록 · 127.0.0.1 만) · output-hygiene · LEAK_TOKENS · WARN/FAIL 정책 0.
+done: 패치 · red/green · 뮤턴트 원자료 · 단독 node --test tools/smoke.test.mjs · tools/dev-server.test.mjs exit 0(worktree) · 새 시험 수(파일별 · G3 기대용) · 커밋 안 함 — 「[tool] 0366 SG smoke 두 사람 방 칸 = LUMI_SMOKE_PAIR=1 일 때만(health 안 침) · 셋째 join 409 상태 · W1 재직렬화 맹점 잠금」.
+```
+
+**qa-SG — qa-verifier · Opus**(SG 커밋 뒤 · qa-DBM 과 같이 = Opus 2): §3-c 공통 ①~③ + 덧 — ⓐ health.yml:44 와 **같은 명령 꼴**(인자 = 목 주소 · env 없음)로 돌려 room.php 요청 수 = 2 · 「두 사람 방 칸」 줄 0 · exit = 검사 1~3 만으로(목은 CORS ✗ 하나 = 기존) ⓑ `LUMI_SMOKE_PAIR=1` 로 12/12 ⓒ 뮤턴트 독립 하나 이상(구현자와 다른 꼴 · 예: 게이트를 `-n` 비교로) ⓓ 프로덕 호출 0(curl 래퍼) ⓔ W1b 가 지금 초록 · kr config 공백 한 칸 바꾼 사본에서 빨강. 쓰기 `_workspace/0366/qa/SG/`.
+
+**§6 고침(K-023 실행 순서 · 이 절이 §6 위에 얹힌다)**
+- K6 덧: 「HEAD 가 SG 커밋을 품음」(`git merge-base --is-ancestor`) — 아니면 멈춤.
+- K8 명령 = **`LUMI_SMOKE_PAIR=1 sh tools/smoke.sh`**(기대 = 세 줄 ✓ + 두 사람 방 칸 12/12). deploy.sh 끝의 smoke(:96)는 env 없이 돌아 세 줄만 — 그건 그대로 정상.
+- ③ 줄 덧: push HEAD 가 SG 를 품음 확인(같은 명령) · health 는 SG 뒤 옛 세 줄 그대로라 배포 0 이어도 초록.
+
+**WR 덧 셋째(§3-c WR · §12-4 에 더함)**: ③ G1 실측 — 호스트 컨텍스트가 방을 연 뒤 **빈 컨텍스트**(저장소 0)가 앱 방 주소 `#/v2/room?id=<RID>` 를 연다 → 온보딩 → 마친 뒤 닿는 곳(join.html?room= · 홈 · 그 밖)을 이름으로 + PNG 하나. 홈이면 (161) 을 걷기 뒤 웹 행으로(나) · join 이면 (161) 닫음.
+
+### 13-5. 다음 순서 · 병렬 · 모델
+
+★지금 선 것: 커밋 여덟 착지 · FT1b 초록 · qa-W · qa-T VERIFIED · qa-DBM 도는 중(Opus) · Kenny ④ 손 = 아직.
+
+| 순 | 무엇 | 손 · 모델 | 같이 |
+|---|---|---|---|
+| 1 | 이 덧판정 [doc] 커밋(0366 판정 · STATE · OPEN-1 · KENNY 이름으로 add) | 메인 · Sonnet | qa-DBM ∥ |
+| 2 | **SG**(저장소 밖) | general-purpose · **Sonnet** | qa-DBM ∥ (Opus 1 · 저장소 쓰는 줄 0) |
+| 3 | SG 패치 적용 → 단독 두 시험 exit 0 → 커밋 | 메인 · Sonnet | qa-DBM ∥ |
+| 4 | **qa-SG** | qa-verifier · **Opus** | qa-DBM ∥ (Opus 2) |
+| 5 | GR — **Kenny ④ 손 뒤에만**. ★G3 는 GR 을 기다리지 않는다: ④ 줄을 넣든 안 넣든 지금 시험은 초록(§1 E2 · 훅 삭제만으로 초록 · 표본 되돌림은 그 뒤) → GR 이 G3 뒤에 오면 자기 단독 시험 + 다음 전수 판(G4 또는 다음 push 앞)에 든다 · 0367 전 ④ 미완이면 §6 끝 ⚠️ 그대로 | general-purpose · Sonnet → qa Opus | 언제든(상한 안) |
+| 6 | **FT2**(SG · qa-DBM 고침 있으면 · 혼자 · 한 판) → **G3**(혼자 · 두 판 · tests 기대 = 3036 + SG 새 시험 수 + GR(들었으면)) | 메인 · Sonnet | 혼자 |
+| 7 | **ON** → **WR**(덧 셋 · 360 PNG · G1 실측) → 걷기 글(§5) | 메인 · Sonnet / general-purpose · Sonnet | 혼자 |
+| 8 | 걷기 답 → (고칠 것 0 이면) K-023 선택창 → §6(13-4 고침 포함) | 메인 | — |
+
+⛔qa-DBM 이 push 막음을 내면 6 앞에서 나(트리거 A) — SG 는 계속 가도 된다(파일 안 겹침).
+
+### 13-6. Kenny · 디자인
+
+- Kenny: **새 물음 0 · 문안 고침 0**(K-023 (6) 그대로 · 까닭 13-2 1′). ④ 닫힘 손 줄 둘은 이미 알렸다 — 다시 알리지 않는다(0367 전 미완일 때만 §6 ⚠️).
+- 디자인: 없음(SG = 도구 · 화면 0).
+
+### 13-7. 못 본 것 · 지표
+
+- 못 본 것: 프로덕 배포본 `room.php` 에 resolve 가 없다는 것(배포 기록 · K-023 미실행으로 추정 · 서버 읽기 0) · 옛 서버가 모르는 action 에 무엇을 돌려주는지(빨강이라는 결론은 「room_full 글자가 없다」 만으로 선다) · `tools/smoke.test.mjs` 본문(목 요청 기록이 있는지 — SG 가 고른다) · E1 의 멱등 재합류가 호스트 memberId 를 돌려주는지 · qa raw-* · qa-DBM.
+- 지표: 트리거 A 1 · 뒤집힘 0 · Kenny 0 · 디자인 0 · 새 행 2(SG · qa-SG) · 새 등재 2((160) 호스트 = 기기 포인터 · (161) 게스트 면제) · 감독 결함 0(이 절) · 예상 Y 셋 중 틀림 1 · 반 1 · 맞음 1.
