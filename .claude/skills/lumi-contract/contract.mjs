@@ -493,6 +493,9 @@ const SURFACE_OWNS = {
   "v2-couple-steps": ["onboarding"],                           // onboarding.hourUnknownValue
   "v2-report-sections": ["onboarding"],                        // onboarding.hourRow
   "v2-share-button": ["share"],                                // share.sheet.cardCtaAction
+  // 0366 T157 ⓑ — 소유 키는 소스가 실제 t() 로 읽는 SURFACE_DOMAINS 접두만(Grep 으로 읽음 · 나머지 v2room·birth·offline·common·v2steps 는 횡단/비도메인)
+  "v2-room": [],                                               // 정적 t('…') 호출 0 (view 모듈에 위임)
+  "v2-room-view": ["onboarding", "party"],                     // onboarding.* (생일·달력·이름 칸) · party.* (codeLabel·shareLink·ttlNotice)
 };
 {
   const screensDir = join(ROOT, "web", "screens");

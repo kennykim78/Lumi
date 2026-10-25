@@ -262,8 +262,12 @@ export function v2Boards(src, refs = []) {
    *   ⓐ 선언 id 가 판 문법에 맞으면 문제(화면 판을 숨길 수 없다) ⓑ 선언 여는 태그가 정확히 1 회가 아니면 문제(0 = 낡은 선언 · 2+ = 모호)
    *   ⓒ 항등 = divIds === 판 + 유효 선언. 기본 `[]` = 선언 없는 호출부는 예전 그대로 운다(모르면 터진다). */
   const idOnly = new RegExp('^(?:' + ARTBOARD_ID_BODY + ')$');
+  /* ★2026-10-25(`0366 T157 ⓐ` · OPEN-1 (157)) — 선언 이름 꼴 = `<판 id>-ref` 만. 밖이면 **던진다**(모르면 터진다 — 아무 이름이나 선언해
+   *   판 하나를 항등 밖으로 빼는 길을 막는다). 화면 판 id 꼴(`19i`) 은 아래 ⓐ 문제로 먼저 거른다(위 문장과 별개 · 기존 동작 유지). */
+  const refShape = new RegExp('^(?:' + ARTBOARD_ID_BODY + ')-ref$');
   const validRefs = [];
   for (const r of refs) {
+    if (!idOnly.test(r) && !refShape.test(r)) throw new Error('대조 판 선언 이름 꼴 밖: ' + JSON.stringify(r) + ' — <판 id>-ref 꼴만 선언할 수 있다');
     if (idOnly.test(r)) { problems.push('대조 판 선언 ' + r + ' 는 화면 판 id 꼴 — 화면 판을 숨길 수 없다'); continue; }
     const open = '<div id="' + r + '" data-screen-label="' + r + '"';
     const n = text.split(open).length - 1;

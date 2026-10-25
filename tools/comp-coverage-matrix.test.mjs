@@ -1429,7 +1429,12 @@ test('IN4 ★v2Boards refs — 선언된 대조 판만 항등에 든다 · 선�
   assert.deepEqual(ok.ids, ['19i', '19i-2']);
   assert.deepEqual(ok.refs, ['7e-ref']);
   assert.ok(v2Boards(base).problems.some((p) => /판 문법이 좁다/.test(p)), '선언 없음(기본 []) = 「판 문법이 좁다」 그대로');
-  assert.ok(v2Boards(base, ['7e-zzz']).problems.length > 0, '없는 id 선언 = 문제(낡은 선언)');
+  assert.ok(v2Boards(base, ['7f-ref']).problems.length > 0, '없는 id 선언(꼴은 맞음) = 문제(낡은 선언)');
+  // ★0366 T157 ⓐ — 이름 꼴은 `<판 id>-ref` 만. 밖이면 던진다(뮤턴트 19I · x · 7e-zzz — 본문에 정확히 1 회 있어도 던진다).
+  const loose = base + refDiv('x') + refDiv('19I') + refDiv('7e-zzz');
+  for (const bad of ['19I', 'x', '7e-zzz', 'ref', '-ref', '7e-REF'])
+    assert.throws(() => v2Boards(loose, [bad]), /이름 꼴 밖/, '꼴 밖 선언 ' + bad + ' = 던짐');
+  assert.deepEqual(v2Boards(loose, ['7e-ref']).refs, ['7e-ref'], '꼴 안(7e-ref) 은 그대로 초록');
   assert.ok(v2Boards(base, ['19i']).problems.some((p) => /화면 판 id 꼴/.test(p)), '화면 판 id 꼴 선언 = 문제(숨길 수 없다)');
   assert.ok(v2Boards(base + refDiv('7e-ref'), ['7e-ref']).problems.length > 0, '여는 태그 둘 = 문제(모호)');
   // 실제 등재: RC27-Q 행은 refs 7e-ref 를 선언한다 · 다른 행은 선언 0.
