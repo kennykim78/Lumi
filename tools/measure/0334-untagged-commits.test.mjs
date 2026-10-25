@@ -211,6 +211,11 @@ test('U9a2 [api] 도 정식 꼬리표다(0364 U10 — 서버 커밋이 무표로
   assert.ok(TAGS.includes('api'));
 });
 
+test('U9a3 [test] 도 정식 꼬리표다(0366 TG — 0364 §20-4 가 시킨 꼬리표인데 TAGS 행을 안 줘 무표로 샜다)', () => {
+  assert.equal(hasTag('[test] x'), true, '[test]');
+  assert.ok(TAGS.includes('test'));
+});
+
 test('U9b 목록 줄 전체가 output-hygiene scan 을 통과한다 — 제목의 null · 「· 」 잘림 · 백틱이 맨몸으로 새지 않는다', () => {
   const d = repo();
   try {

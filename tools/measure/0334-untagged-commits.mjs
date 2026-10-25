@@ -36,7 +36,8 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 // 0356 T4 — `web` 추가: 판정서(0352 §10 · 0354 §3)가 시킨 꼬리표인데 자가 몰라 무표로 샜다.
 // 0364 U10 — `api` 추가: 서버 커밋이 `[api]` 꼬리를 달 수 있는데 자가 몰라 무표로 샌다.
 // 0362 §15 U9 — `engine` 추가: 엔진 커밋이 `[engine]` 꼬리를 다는데 자가 몰라 무표로 샌 것.
-export const TAGS = Object.freeze(['live', 'tool', 'doc', 'door', 'web', 'engine', 'api']);
+// 0366 TG — `test` 추가: 0364 §20-4 가 `[test]` 를 시키며 TAGS 행을 안 줬다(감독 결함) → 2bd7b5f 가 무표로 샜다.
+export const TAGS = Object.freeze(['live', 'tool', 'doc', 'door', 'web', 'engine', 'api', 'test']);
 export const CODE_PATHS = Object.freeze(['web', 'public', 'content', 'i18n', 'engine']);
 /** 기본 창 = 최신 앵커에서 이만큼 거슬러 올라간 앵커부터(0336 §2-6 결정 6). 0 = 옛 창(최신 앵커 뒤만).
  *  ★3 인 까닭(해석 · 숫자 하나라 뒤집기 쉽다): 지시서의 「앵커 두 개 이전」은 **0335 보고가 아직 앵커가 아니던 때**(최신 = 0333 `dbbb61e`)에서
