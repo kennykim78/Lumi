@@ -294,10 +294,15 @@ test('PC11 room.php — 파티 방 시 · 음력 버림(create · join 락 안) 
   assert.ok(rejectAt > 0 && dayAt > rejectAt, '파티+day 거절이 input_day(DATEDIFF) 앞이 아니다');
 });
 
-test('PC12 ★하네스 빈 stdout = INVALID(PASS 0 · FAIL 0) · 요약에 INVALID 수 · ≥1 이면 exit≠0 · 재시도 0 (정적 — 실행은 음성 대조 스위치 LUMI_HARNESS_BLANK_MYSQL=1 으로)', () => {
+test('PC12 ★하네스 읽기 불능 = INVALID(PASS 0 · FAIL 0) · 요약에 INVALID 수 · ≥1 이면 exit≠0 · 재시도 0 (정적 — 실행은 음성 대조 스위치 LUMI_HARNESS_BLANK_MYSQL=1 으로)', () => {
   const h = read('tools/room-pair-cols-harness.mjs');
   assert.match(h, /function mq\(/, '읽기 헬퍼 mq 가 없다');
-  assert.match(h, /r\.out === '' \|\| r\.code !== 0/, '빈 stdout 판정이 없다');
+  /* 0366 DBM — 값 읽기는 측정기(PDO 한 연결 · 결과 파일)를 탄다: mq 몸에 mysql( 호출 0 · 결과 글은 parseReadResult 로만 · 분모를 센다. */
+  const mqBody = h.slice(h.indexOf('function mq('), h.indexOf('\n}\n', h.indexOf('function mq(')));
+  assert.ok(mqBody.length > 0 && !/\bmysql\(/.test(mqBody), 'mq 가 아직 mysql.exe(mysql()) 로 읽는다');
+  assert.match(mqBody, /res = parseReadResult\(text, n\)/, 'mq 가 결과 파일을 parseReadResult 로 안 읽는다');
+  assert.match(mqBody, /reads\.attempts \+= 1/, 'mq 가 읽기 시도를 안 센다(분모)');
+  assert.match(mqBody, /if \(BLANK_MYSQL\) text = ''/, '음성 대조 스위치가 결과 파일 내용을 안 비운다');
   assert.match(h, /pendingInvalid\.push\(/, '빈 읽기가 INVALID 로 쌓이지 않는다');
   assert.match(h, /inv\.length \? 'INVALID'/, 'check 가 INVALID 를 안 낸다');
   assert.match(h, /· INVALID ' \+ invalids/, '요약에 INVALID 수가 없다');
@@ -400,6 +405,13 @@ test('PC14 ★측정기 규칙 §16-3 — judgeBundle: N=5 사전 선언 · 합�
   assert.equal(mix.verdict, '합격'); assert.equal(mix.invalidPans, 2); assert.equal(mix.invalidItems, 3);
   assert.deepEqual(mix.invalidNames, ['A1', 'B2']);
   assert.match(mix.line, /INVALID 판 2\/5/); assert.match(mix.line, /INVALID 검사 건 3/); assert.match(mix.line, /A1 \| B2/);
+  // ④′ 0366 DBM(0364 §23-6-b ⓒ) — 얇음 표시는 늘 찍힌다: 전 PASS = [] · PASS 판 1 인 검사 = 이름 (합격이어도)
+  assert.match(all.line, / · 얇음: \[\]$/, '전 PASS 묶음 줄에 「얇음: []」 이 없다');
+  assert.deepEqual(all.thin, []);
+  const thin1 = h.judgeBundle(bundle((i) => (i === 2 ? pan() : pan({ B2: 'INVALID' }))));
+  assert.equal(thin1.verdict, '합격', 'PASS 1 판 + INVALID 4 판은 합격(ⓑ 충족)');
+  assert.deepEqual(thin1.thin, ['B2']);
+  assert.match(thin1.line, / · 얇음: \[B2\]$/, '얇은 검사 이름이 판정 줄에 없다: ' + thin1.line);
   // ⑤ 판 수 ≠ N → 불합격(판 추가 · 덜 돌리기 0) · FATAL 판 → 불합격
   assert.equal(h.judgeBundle(bundle(() => pan()).slice(0, 4)).verdict, '불합격');
   assert.equal(h.judgeBundle([...bundle(() => pan()), pan()]).verdict, '불합격', '6 판째는 관측을 고르는 것 — 합격이 될 수 없다');
@@ -479,6 +491,99 @@ test('PC16 ★resolve 정적 — 성공 키 [roomId] 하나 · 새 통 room_reso
   assert.ok(at(/room_not_found/) < at(/room_expired/), '404 가 410 앞이 아니다(join 과 같은 순서)');
   assert.ok(at(/room_expired/) < at(/\$cap\s*=/) && at(/\$cap\s*=/) < at(/SELECT COUNT/) && at(/SELECT COUNT/) < at(/room_full/), '410 → cap → COUNT → 409 순서가 아니다');
   assert.ok(at(/room_full/) < at(/json_out\(\['roomId'/), '200 이 409 앞이다');
+  /* 0366 DBM (158) · qa-DB5 F1 — 이 두 꼴은 위 단언이 못 봤다(뮤턴트 Q1 `>` · Q2 `[$code]` 가 초록이었다). room_resolve 몸만 괄호 짝으로 잘라 본다. */
+  const rc = resolveCapBind(read('api/room.php'));
+  assert.deepEqual(rc.capCmps, ['$count >= $cap'], 'room_resolve 의 cap 비교가 정확히 「$count >= $cap」 하나가 아니다: ' + JSON.stringify(rc.capCmps));
+  assert.deepEqual(rc.binds, ["$room['id']"], 'room_resolve COUNT 질의 바인드가 정확히 [$room[\'id\']](그 방 id) 하나가 아니다: ' + JSON.stringify(rc.binds));
+  assert.deepEqual([rc.roomFromCode, rc.countFromQuery], [1, 1], '$room 이 code 로 찾은 rooms 행 · $count 가 그 COUNT 질의에서 온 게 아니다');
+});
+
+/* ── 0366 DBM (158) — 문자열을 구조로 읽는 자: 함수 몸 자르기 · 괄호 짝 · cap 비교 · COUNT 바인드 ── */
+/** s[open] 이 여는 괄호일 때 짝 닫는 괄호 위치. 따옴표 문자열 안 괄호는 건너뛴다(역슬래시 이스케이프 포함). 못 찾으면 던진다. */
+function matchClose(s, open) {
+  const pair = { '{': '}', '[': ']', '(': ')' }[s[open]];
+  if (!pair) throw new Error('matchClose: ' + open + ' 자리가 여는 괄호가 아니다(' + JSON.stringify(s[open]) + ')');
+  const opener = s[open];
+  let depth = 0;
+  let q = null;
+  for (let i = open; i < s.length; i += 1) {
+    const c = s[i];
+    if (q) {
+      if (c === '\\') { i += 1; continue; }
+      if (c === q) q = null;
+      continue;
+    }
+    if (c === "'" || c === '"') { q = c; continue; }
+    if (c === opener) depth += 1;
+    else if (c === pair) { depth -= 1; if (depth === 0) return i; }
+  }
+  throw new Error('matchClose: ' + open + ' 의 짝 ' + pair + ' 이 없다(구간을 못 자른다)');
+}
+/** 주석 걷은 PHP 에서 `function <name>(` 몸 `{ … }` 을 자른다 — 없음 · 두 번 · 짝 없음 = 던진다(폴백 0). */
+function phpFnBody(src, name) {
+  const sig = 'function ' + name + '(';
+  const at = src.indexOf(sig);
+  if (at < 0) throw new Error('phpFnBody: ' + name + ' 이 없다');
+  if (src.indexOf(sig, at + 1) >= 0) throw new Error('phpFnBody: ' + name + ' 이 두 번 있다');
+  const open = src.indexOf('{', src.indexOf(')', at));
+  if (open < 0) throw new Error('phpFnBody: ' + name + ' 몸 { 이 없다');
+  return src.slice(open, matchClose(src, open) + 1);
+}
+/** room_resolve 몸 안 — cap 이 낀 비교식 전부 · COUNT 질의 바인드 배열 원문 전부 · $room/$count 출처 수. */
+function resolveCapBind(phpSrc, { whole = false } = {}) {
+  const src = stripPhpComments(phpSrc);
+  const body = whole ? src : phpFnBody(src, 'room_resolve');
+  const cmp = /(\$\w+)\s*(>=|<=|===|!==|==|!=|<>|>|<)\s*(\$\w+)/g;
+  const capCmps = [...body.matchAll(cmp)].filter((m) => m[1] === '$cap' || m[3] === '$cap').map((m) => m[1] + ' ' + m[2] + ' ' + m[3]);
+  const countCall = /q\(\s*'SELECT COUNT\(\*\) AS c FROM members WHERE room_id = \?'\s*,\s*\[/g;
+  const binds = [...body.matchAll(countCall)].map((m) => {
+    const open = m.index + m[0].length - 1;
+    return body.slice(open + 1, matchClose(body, open)).trim();
+  });
+  const roomFromCode = [...body.matchAll(/\$room\s*=\s*q\(\s*'SELECT id, kind, \(expires_at < NOW\(\)\) AS is_expired FROM rooms WHERE code = \?'\s*,\s*\[\s*\$code\s*\]\s*\)/g)].length;
+  const countFromQuery = [...body.matchAll(/\$count\s*=\s*\(int\)\s*q\(\s*'SELECT COUNT\(\*\) AS c FROM members WHERE room_id = \?'/g)].length;
+  return { lines: body.split('\n').length, capCmps, binds, roomFromCode, countFromQuery };
+}
+
+test('PC16e ★(158) 뮤턴트 대조 — Q1 cap `>` · Q2 바인드 [$code] 는 빨강 · 고친 판 초록 · 구간을 못 자르면 던진다 · 몸 자르기가 짐을 진다', (t) => {
+  const src = read('api/room.php');
+  const at = src.indexOf('function room_resolve(');
+  assert.ok(at > 0, 'room_resolve 를 못 찾았다');
+  const inResolve = (from, to) => {
+    const head = src.slice(0, at);
+    const tail = src.slice(at);
+    assert.equal(tail.split(from).length - 1, 1, '뮤턴트 표지 「' + from + '」 가 room_resolve 뒤에 정확히 1 회가 아니다(INVALID)');
+    return head + tail.replace(from, to);
+  };
+  const good = resolveCapBind(src);
+  const isGreen = (r) => JSON.stringify(r.capCmps) === JSON.stringify(['$count >= $cap']) && JSON.stringify(r.binds) === JSON.stringify(["$room['id']"])
+    && r.roomFromCode === 1 && r.countFromQuery === 1;
+  const mutants = {
+    Q1: inResolve('if ($count >= $cap) {', 'if ($count > $cap) {'),
+    Q2: inResolve("[$room['id']])->fetch()['c']", '[$code])->fetch()[\'c\']'),
+  };
+  const red = [];
+  const verdicts = {};
+  for (const [name, m] of Object.entries(mutants)) {
+    assert.notEqual(m, src, name + ' 뮤턴트가 안 만들어졌다(NOOP)');
+    verdicts[name] = isGreen(resolveCapBind(m)) ? '초록' : '빨강';
+    if (verdicts[name] === '빨강') red.push(name);
+  }
+  // 집계와 이름을 따로 뽑아 어긋나면 INVALID
+  const redCount = Object.values(verdicts).filter((v) => v === '빨강').length;
+  assert.equal(redCount, red.length, 'INVALID — 집계 ' + redCount + ' ≠ 이름 ' + red.join(','));
+  t.diagnostic('room_resolve 몸 ' + good.lines + ' 줄 · cap 비교 ' + good.capCmps.length + '/1 · COUNT 바인드 ' + good.binds.length + '/1 · 뮤턴트 ' + Object.keys(mutants).length + ' · 빨강 ' + redCount + ' [' + red.join(',') + ']');
+  assert.ok(isGreen(good), '고친 판(HEAD room.php)이 초록이 아니다: ' + JSON.stringify(good));
+  assert.deepEqual(red, ['Q1', 'Q2'], '뮤턴트가 빨강이 아니다: ' + JSON.stringify(verdicts));
+  // 몸 자르기가 짐을 진다 — 파일 전체를 보면 join 의 같은 꼴이 섞여 Q1 이 숨는다(cap 비교 2 개)
+  const wholeQ1 = resolveCapBind(mutants.Q1, { whole: true });
+  assert.ok(wholeQ1.capCmps.includes('$count >= $cap') && wholeQ1.capCmps.length === 2, '대조 — 파일 전체 스캔은 join 의 >= 를 같이 본다: ' + JSON.stringify(wholeQ1.capCmps));
+  // 구간을 못 자르면 던진다
+  assert.throws(() => resolveCapBind(src.replace('function room_resolve(', 'function room_resolvX(')), /room_resolve 이 없다/);
+  assert.throws(() => resolveCapBind(src.slice(0, src.lastIndexOf('}'))), /짝 \} 이 없다/);
+  assert.throws(() => resolveCapBind(src + '\nfunction room_resolve(): void {}\n'), /두 번/);
+  // 괄호 짝은 따옴표 안 괄호를 건너뛴다(양성 대조)
+  assert.equal(matchClose("[$a['x]'], ']']", 0), "[$a['x]'], ']']".length - 1);
 });
 
 test('PC16b ★L3 주석만 — join 의 「레이트리밋 앞」 거짓 문장 제거 · 꼴 검사 자리 설명 · 자리 옮김 0', () => {
@@ -640,4 +745,55 @@ test('PC19 ★하네스 resolve 검사 13 줄 등재(R7 반대 방향 R7r · 가
   assert.match(h, /process\.env\.LUMI_HARNESS_PARENT \|\| '7522425'/, 'F4 PARENT 기본값이 7522425 가 아니다(바꾸면 측정기 교체)');
   assert.match(h, /'room_join' => \['limit' => 5/, 'RL 서버의 room_join 한도 5 가 없다(통 분리를 못 본다)');
   assert.match(h, /trusted_proxies/, 'RL 서버가 XFF 버킷을 못 가른다');
+});
+
+/* ── 0366 DBM (141) — 읽기 측정기(한 연결 · 결과 파일 · 분모) ─────────────────────────────── */
+test('PC20 ★측정기 결과 파일 → 값 · 불능 이름(빈 내용 · JSON 아님 · 번호 · 연결 · 질의 오류 · 꼴) · 분모 검사 · 빈 결과를 ok 로 읽는 뮤턴트는 빨강', async () => {
+  const h = await import('./room-pair-cols-harness.mjs');
+  const ok = (rows, n = 3) => JSON.stringify({ n, conn: '12', ok: true, rows, rowCount: rows.length });
+  // 값 — mysql --batch 꼴(칸 \t · 행 \n · NULL → 'NULL') · 진짜 0 행은 ok · out ''
+  assert.deepEqual(h.parseReadResult(ok([['2']]), 3), { ok: true, conn: '12', rowCount: 1, out: '2' });
+  assert.equal(h.parseReadResult(ok([['a', null], ['b', 'c']]), 3).out, 'a\tNULL\nb\tc');
+  assert.deepEqual(h.parseReadResult(ok([]), 3), { ok: true, conn: '12', rowCount: 0, out: '' });
+  // 불능 — 전부 이름으로
+  const bad = [
+    ['', /빈 내용/], ['{', /JSON 아님/], [ok([['1']], 4), /번호 어긋남/],
+    [JSON.stringify({ n: 3, conn: '', ok: true, rows: [], rowCount: 0 }), /연결 id 없음/],
+    [JSON.stringify({ n: 3, conn: '12', ok: false, error: 'PDOException: x' }), /질의 오류 PDOException/],
+    [JSON.stringify({ n: 3, conn: '12', ok: true, rows: [['1']], rowCount: 2 }), /행 꼴 밖/],
+    [JSON.stringify({ n: 3, conn: '12', ok: true, rows: [[1]], rowCount: 1 }), /행 값 꼴 밖/],
+  ];
+  for (const [text, why] of bad) {
+    const r = h.parseReadResult(text, 3);
+    assert.equal(r.ok, false, '불능이 ok 로 샜다: ' + text);
+    assert.match(r.why, why);
+  }
+  // 분모 — 시도 0 · 셈 어긋남 · 없음 · 연결 없음 = 판 FATAL 사유 / 맞으면 null
+  assert.equal(h.readsProblem({ attempts: 82, ok: 82, invalid: 0, conn: '12' }), null);
+  assert.equal(h.readsProblem({ attempts: 63, ok: 0, invalid: 63, conn: '12' }), null, '불능만 있는 판도 분모는 맞다(INVALID 는 판정이 센다)');
+  assert.match(h.readsProblem(undefined), /분모 없음/);
+  assert.match(h.readsProblem({ attempts: 0, ok: 0, invalid: 0, conn: '12' }), /시도 0/);
+  assert.match(h.readsProblem({ attempts: 5, ok: 3, invalid: 1, conn: '12' }), /셈 어긋남/);
+  assert.match(h.readsProblem({ attempts: 5, ok: 5, invalid: 0, conn: null }), /연결 id 없음/);
+  // 하네스 배선 — 측정기 기동 · 묶음이 분모로 판을 거른다 · 읽기 원자료 파일
+  const src = read('tools/room-pair-cols-harness.mjs');
+  assert.match(src, /startReader\(\); \/\/ 0366 DBM/, 'main 이 측정기를 안 띄운다');
+  assert.match(src, /const readsBad = data && readsProblem\(rd\);/, '묶음이 판 분모를 안 본다');
+  assert.match(src, /harness-reads\.jsonl/, '읽기 원자료 파일이 없다');
+  // 측정기 php — SELECT 만 · prepared(prepare → execute) · 한 연결(new PDO 1 회)
+  const php = read('tools/room-pair-cols-reader.php');
+  assert.equal((php.match(/new PDO\(/g) || []).length, 1, '측정기가 연결을 하나만 만들지 않는다');
+  assert.match(php, /preg_match\('\/\^\\s\*SELECT\\b\/i'/, '측정기가 SELECT 만 받지 않는다');
+  assert.match(php, /\$st = \$pdo->prepare\(\$req\['sql'\]\);\s*\$st->execute\(array_values\(\$params\)\);/, '측정기가 prepared 로 안 돈다');
+  assert.ok(!/->exec\(|->query\(\$req/.test(php), '측정기가 요청 글을 exec/query 로 바로 돈다');
+  // 뮤턴트 — 빈 내용을 「0 행 ok」 로 읽는 사본은 '' 를 ok 로 샌다(= 위 단언이 그 길을 문다)
+  const from = "if (typeof text !== 'string' || text === '') return { ok: false, why: '결과 파일 빈 내용' };";
+  assert.equal(src.split(from).length - 1, 1, '뮤턴트 표지가 정확히 1 회가 아니다(INVALID)');
+  const mutant = src.replace(from, "if (text === '') return { ok: true, conn: '12', rowCount: 0, out: '' };");
+  const { mod, dir } = await loadHarnessCopy(mutant);
+  try {
+    assert.equal(mod.parseReadResult('', 3).ok, true, '뮤턴트가 빈 내용을 ok 로 안 샌다 — 이 시험이 그 길을 못 문다');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

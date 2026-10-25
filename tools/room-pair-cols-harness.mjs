@@ -4,8 +4,9 @@
  *
  * ★원자료 = `_workspace/0364/DB2/*.txt`(`LUMI_HARNESS_OUT` 으로 덮음) — `harness-raw.txt`(요청 · 응답 · 상태 · SQL 관측 전부) ·
  *   `harness-summary.txt`(검사마다 PASS/FAIL/INVALID 한 줄). 종료 코드는 FAIL 0 ∧ INVALID 0 일 때만 0 이다.
- *   ★INVALID = mysql 읽기가 빈 stdout(또는 종료 코드 ≠ 0)이라 판정할 수 없는 검사(0364 §15 DB2 ⑧ · qa-DB D3) — PASS 도 FAIL 도 아니다.
- *   음성 대조군: `LUMI_HARNESS_BLANK_MYSQL=1` 이면 읽기 출력을 비운다 → 읽기를 쓴 검사 전부 INVALID · exit ≠ 0.
+ *   ★INVALID = 값 읽기가 불능이라 판정할 수 없는 검사(0364 §15 DB2 ⑧ · qa-DB D3) — PASS 도 FAIL 도 아니다.
+ *     0366 DBM 부터 불능 = 읽기 측정기 결과 파일 없음 · 빈 내용 · JSON 아님 · 번호 어긋남 · 질의 오류 · 연결 바뀜(이름으로 · 아래 ★0366).
+ *   음성 대조군: `LUMI_HARNESS_BLANK_MYSQL=1` 이면 읽기 결과 파일 내용을 비운다 → 읽기를 쓴 검사 전부 INVALID · exit ≠ 0.
  *   0364 §15 DB2 판 — BASE(`LUMI_HARNESS_BASE` 기본 03a6ad7) = 공격이 먹히던 판(양성 대조) · PARENT(7522425) = 파티 get 바이트 기준 ·
  *   LIM = 칸 읽기 권한이 좁은 DB 사용자(get 의 비-42S22 예외).
  *   ★요약 줄만 보고 「초록」이라 적지 마라 — 원자료가 근거다(CLAUDE.md 상위 조항 실행 규칙 2).
@@ -27,11 +28,19 @@
  *   `node tools/room-pair-cols-harness.mjs --bundle` = 자식 프로세스로 한 판씩 N 번(같은 프로세스 밖 · 판마다 시작 HEAD · DB 원복 확인 · 판마다 원자료 폴더) →
  *   `judgeBundle()` 한 줄 판정. 판 추가 · 다시 돌려 고르기 0(N+1 판째 = 관측을 고르는 것). 판정은 `bundle-verdict.txt` 에 남는다.
  *
+ * ★0366 DBM 측정기 교체 — **값을 읽는 길(`mq`) = 판마다 PHP CLI PDO 한 프로세스 · 한 연결**(`tools/room-pair-cols-reader.php`).
+ *   옛 길(읽기마다 mysql.exe 새 프로세스 · 새 연결 · stdout 으로 값)은 빈 stdout 이 「0 행」 과 「측정 실패」 를 구별 못 했다.
+ *   새 길: 요청 = `q-<n>.json` · 결과 = `r-<n>.json`(파일 · 번호 · 연결 id) → 결과 파일 없음 · 빈 내용 · JSON 아님 · 번호 어긋남 ·
+ *   질의 오류 · 연결 바뀜 = **이름 붙은 INVALID**. 진짜 0 행은 INVALID 가 아니라 값('')이다(빈 결과를 PASS 로 읽는 길은 기대값 비교가 막는다).
+ *   판마다 **읽기 시도 수 · 성공 수(분모)** 를 요약 · results.json · 묶음 줄에 찍고, 읽기 원자료는 `harness-reads.jsonl`.
+ *   쓰기(DDL · UPDATE)와 제한 사용자 대조(G0 · G2a 의 「못 읽는다」) 는 옛 길(mysql.exe) 그대로 — 판정 읽기가 아니다.
+ *   묶음 판정 줄은 늘 「얇음: [PASS 판 1 인 검사]」 를 찍는다(0364 §23-6-b ⓒ).
+ *
  * 쓰는 법: `node tools/room-pair-cols-harness.mjs --bundle` (게이트) · `node tools/room-pair-cols-harness.mjs` (단일 판 — 원자료 보기용)
  *   환경: `LUMI_XAMPP`=C:/xampp · `LUMI_HARNESS_TMP`=임시 뿌리 · `LUMI_HARNESS_OUT`=원자료 폴더 · `LUMI_HARNESS_NEW_ROOT`=NEW php 문서 루트(빨강 원자료용: 옛 커밋 사본)
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, rmSync, existsSync, appendFileSync, readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, rmSync, existsSync, appendFileSync, readFileSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -76,6 +85,8 @@ export function judgeBundle(pans) {
   });
   const allInvalid = names.filter((n) => per[n].invalid === pans.length && pans.length > 0);
   const noPass = names.filter((n) => per[n].pass === 0);
+  /* 0364 §23-6-b ⓒ — PASS 판이 하나뿐인 검사 = 합격이어도 근거가 얇다. 판정과 무관하게 늘 찍는다(비어 있으면 []). */
+  const thin = names.filter((n) => per[n].pass === 1);
   const invalidNames = names.filter((n) => per[n].invalid > 0);
   let verdict = '합격';
   let why = '';
@@ -86,8 +97,9 @@ export function judgeBundle(pans) {
   else if (noPass.length) { verdict = '불합격'; why = 'PASS 0 판인 검사: ' + noPass.join(' | '); }
   const line = '판정: ' + verdict + (why ? ' (' + why + ')' : '') + ' · 판 ' + pans.length + '/N=' + BUNDLE_N + ' · FAIL 합 ' + failSum
     + ' · INVALID 판 ' + invalidPans + '/' + pans.length + ' · INVALID 검사 건 ' + invalidItems + ' (빈 읽기 ' + invalidReads + ')'
-    + ' · INVALID 검사 이름 [' + invalidNames.join(' | ') + ']';
-  return { verdict, failSum, invalidPans, invalidItems, invalidReads, invalidNames, allInvalid, noPass, per, line };
+    + ' · INVALID 검사 이름 [' + invalidNames.join(' | ') + ']'
+    + ' · 얇음: [' + thin.join(' | ') + ']';
+  return { verdict, failSum, invalidPans, invalidItems, invalidReads, invalidNames, allInvalid, noPass, thin, per, line };
 }
 /* 0364 §15 DB2 — 원자료 폴더 기본 = `_workspace/0364/DB2`(`LUMI_HARNESS_OUT` 으로 덮는다 · 판마다 따로 둘 때). */
 const OUT_DIR = process.env.LUMI_HARNESS_OUT ? normalize(process.env.LUMI_HARNESS_OUT) : join(ROOT, '_workspace', '0364', 'DB3');
@@ -98,6 +110,7 @@ const PARENT_REF = process.env.LUMI_HARNESS_PARENT || '7522425';
 const BLANK_MYSQL = process.env.LUMI_HARNESS_BLANK_MYSQL === '1';
 const RAW = join(OUT_DIR, 'harness-raw.txt');
 const SUMMARY = join(OUT_DIR, 'harness-summary.txt');
+const READS_LOG = join(OUT_DIR, 'harness-reads.jsonl'); // 0366 DBM — 읽기 하나 = 한 줄(번호 · 질의 머리 · ok · 사유 · 행 수 · 값 머리)
 const XAMPP = process.env.LUMI_XAMPP || 'C:/xampp';
 const MYSQLD = join(XAMPP, 'mysql', 'bin', 'mysqld.exe');
 const MYSQL = join(XAMPP, 'mysql', 'bin', 'mysql.exe');
@@ -126,6 +139,7 @@ if (IS_MAIN && !process.argv.includes('--bundle')) { // 묶음 부모는 원자�
   mkdirSync(OUT_DIR, { recursive: true });
   writeFileSync(RAW, '');
   writeFileSync(SUMMARY, '');
+  writeFileSync(READS_LOG, '');
 }
 const raw = (s) => appendFileSync(RAW, s + '\n');
 const results = [];
@@ -161,16 +175,83 @@ function mysql(sql, db = DBNAME) {
   return res;
 }
 
-/** 값을 읽는 mysql 호출 — 빈 stdout · 종료 코드 ≠ 0 이면 INVALID 로 표시하고(재시도 0) 그대로 돌려준다. */
-function mq(sql, db = DBNAME) {
-  const r = mysql(sql, db);
-  if (BLANK_MYSQL) r.out = '';
-  if (r.out === '' || r.code !== 0) {
-    const why = 'sql=' + sql.slice(0, 70).replace(/\s+/g, ' ') + ' code=' + r.code + ' out="' + r.out + '"';
+/* ── 0366 DBM 읽기 측정기 — 한 판 = PHP CLI PDO 한 프로세스 · 한 연결 · 결과 = 파일 ── */
+const READER_PHP = join(ROOT, 'tools', 'room-pair-cols-reader.php');
+export const READ_TIMEOUT_MS = 15000;
+/** 판의 분모 — 읽기 시도 · 성공 · 불능(시도 = 성공 + 불능 이 아니면 판은 FATAL). */
+const reads = { attempts: 0, ok: 0, invalid: 0, conn: null };
+let reader = null; // { dir, conn }
+const sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+/**
+ * 결과 파일 글 → { ok:true, conn, rowCount, out } | { ok:false, why }. 순수 — 시험 PC20 이 행동으로 든다.
+ * out = mysql --batch --skip-column-names 꼴(칸 \t · 행 \n · NULL → 'NULL') — 기존 검사의 비교 글자를 그대로 쓴다.
+ * ★모르면 터진다: 빈 내용 · JSON 아님 · 번호 어긋남 · 질의 오류 · 꼴 밖 · 행 수 어긋남 = 이름 붙은 불능. 진짜 0 행 = ok · out ''.
+ */
+export function parseReadResult(text, n) {
+  if (typeof text !== 'string' || text === '') return { ok: false, why: '결과 파일 빈 내용' };
+  let j;
+  try { j = JSON.parse(text); } catch { return { ok: false, why: '결과 파일 JSON 아님' }; }
+  if (!j || typeof j !== 'object' || j.n !== n) return { ok: false, why: '결과 번호 어긋남(' + (j && j.n) + ' ≠ ' + n + ')' };
+  if (typeof j.conn !== 'string' || j.conn === '') return { ok: false, why: '결과에 연결 id 없음' };
+  if (j.ok !== true) return { ok: false, why: '질의 오류 ' + String(j.error).slice(0, 160) };
+  if (!Array.isArray(j.rows) || j.rowCount !== j.rows.length) return { ok: false, why: '행 꼴 밖(rows · rowCount 어긋남)' };
+  for (const r of j.rows) {
+    if (!Array.isArray(r) || r.some((v) => v !== null && typeof v !== 'string')) return { ok: false, why: '행 값 꼴 밖(문자열 · null 아님)' };
+  }
+  return { ok: true, conn: j.conn, rowCount: j.rows.length, out: j.rows.map((r) => r.map((v) => (v === null ? 'NULL' : v)).join('\t')).join('\n') };
+}
+
+/** DBNAME 이 선 뒤 한 번 — 읽기 측정기를 띄우고 연결 id 를 받는다. 안 뜨면 던진다(판 FATAL · 폴백 0). */
+function startReader() {
+  const dir = join(TMP, 'reads');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'conf.json'), JSON.stringify({ host: '127.0.0.1', port: DB_PORT, db: DBNAME, user: 'root', pass: '' }));
+  startChild(PHP, [READER_PHP, dir], {}, 'reader');
+  const ready = join(dir, 'ready.json');
+  const t0 = Date.now();
+  while (!existsSync(ready) && Date.now() - t0 < 20000) sleepSync(20);
+  if (!existsSync(ready)) throw new Error('읽기 측정기가 안 떴다(ready.json 없음 · 20 s) — harness-reader.log.txt');
+  const conn = String(JSON.parse(readFileSync(ready, 'utf8')).conn || '');
+  if (!conn) throw new Error('읽기 측정기 ready.json 에 연결 id 없음');
+  reader = { dir, conn };
+  reads.conn = conn;
+  raw('[reader] 연결 id ' + conn + ' · ' + dir);
+}
+
+/** 값을 읽는 호출(prepared · params) — 불능이면 INVALID 로 표시하고(재시도 0) out '' 를 돌려준다. db = DBNAME | null(정규화된 표 이름만 쓰는 질의). */
+function mq(sql, db = DBNAME, params = []) {
+  if (db !== DBNAME && db !== null) throw new Error('mq: 측정기 연결은 ' + DBNAME + ' 하나 — db=' + db + ' 못 읽는다');
+  reads.attempts += 1;
+  const n = reads.attempts;
+  let res;
+  if (!reader) res = { ok: false, why: '읽기 측정기 없음' };
+  else {
+    const q = join(reader.dir, 'q-' + n + '.json');
+    writeFileSync(q + '.tmp', JSON.stringify({ n, sql, params }));
+    renameSync(q + '.tmp', q);
+    const r = join(reader.dir, 'r-' + n + '.json');
+    const t0 = Date.now();
+    while (!existsSync(r) && Date.now() - t0 < READ_TIMEOUT_MS) sleepSync(2);
+    if (!existsSync(r)) res = { ok: false, why: '시간 초과 ' + READ_TIMEOUT_MS + ' ms(결과 파일 없음)' };
+    else {
+      let text = readFileSync(r, 'utf8');
+      if (BLANK_MYSQL) text = ''; // 음성 대조 — 결과 파일을 비운 것과 같다
+      res = parseReadResult(text, n);
+      if (res.ok && res.conn !== reader.conn) res = { ok: false, why: '연결 바뀜(' + res.conn + ' ≠ ' + reader.conn + ')' };
+    }
+  }
+  appendFileSync(READS_LOG, JSON.stringify({ n, sql: sql.slice(0, 160).replace(/\s+/g, ' '), params, ok: res.ok, why: res.why || null,
+    rows: res.ok ? res.rowCount : null, out: res.ok ? res.out.slice(0, 200) : null }) + '\n');
+  if (!res.ok) {
+    reads.invalid += 1;
+    const why = '#' + n + ' ' + res.why + ' sql=' + sql.slice(0, 70).replace(/\s+/g, ' ');
     pendingInvalid.push(why);
     raw('[INVALID read] ' + why);
+    return { code: 1, out: '', err: res.why };
   }
-  return r;
+  reads.ok += 1;
+  return { code: 0, out: res.out, err: '' };
 }
 
 function gitShow(rel, ref = 'HEAD') {
@@ -202,6 +283,7 @@ function startChild(cmd, args, opts, label) {
 }
 
 async function stopAll() {
+  if (reader) { try { writeFileSync(join(reader.dir, 'stop'), ''); } catch { /* 폴더가 없으면 아래 kill 이 끝낸다 */ } await sleep(300); }
   // mysqld 는 정중히(mysqladmin shutdown) 먼저 — 그다음 남은 자식은 **자기 PID 로만** 끝낸다.
   spawnSync(MYSQLADMIN, ['-h', '127.0.0.1', '-P', String(DB_PORT), '-u', 'root', 'shutdown'], { encoding: 'utf8' });
   await sleep(1500);
@@ -258,10 +340,10 @@ function localDay(offset = 0) {
 const EXPECT_COLS = 'members.cal:varchar(24):YES members.hour:tinyint(4):YES rooms.day:char(10):YES';
 const keys = (o) => Object.keys(o || {}).join(',');
 const hexId = (rid) => String(rid).replace(/[^0-9a-f]/g, '');
-const memberCount = (rid) => mq("SELECT COUNT(*) FROM members WHERE room_id = '" + hexId(rid) + "';").out;
+const memberCount = (rid) => mq('SELECT COUNT(*) FROM members WHERE room_id = ?', DBNAME, [hexId(rid)]).out;
 /** 멤버 행의 hour 를 DB 에서 직접(NULL → 'NULL'). */
-const dbHour = (mid) => mq("SELECT IFNULL(CAST(hour AS CHAR),'NULL') FROM members WHERE id = '" + hexId(mid) + "';").out;
-const dbCal = (mid) => mq("SELECT IFNULL(cal,'NULL') FROM members WHERE id = '" + hexId(mid) + "';").out;
+const dbHour = (mid) => mq("SELECT IFNULL(CAST(hour AS CHAR),'NULL') FROM members WHERE id = ?", DBNAME, [hexId(mid)]).out;
+const dbCal = (mid) => mq("SELECT IFNULL(cal,'NULL') FROM members WHERE id = ?", DBNAME, [hexId(mid)]).out;
 const datediffQueries = () => mq("SELECT COUNT(*) FROM mysql.general_log WHERE CONVERT(argument USING utf8mb4) LIKE 'SELECT DATEDIFF(%';", null).out;
 
 async function main() {
@@ -278,6 +360,7 @@ async function main() {
   await waitFor(() => mysql('SELECT 1;', null).code === 0, 'mysqld 3307');
   raw('[db] version ' + mysql('SELECT VERSION();', null).out + ' · tz ' + mysql('SELECT @@system_time_zone, NOW();', null).out);
   mysql('CREATE DATABASE ' + DBNAME + ' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;', null);
+  startReader(); // 0366 DBM — 이 판의 값 읽기는 전부 이 연결 하나
 
   // 칸 없는 DB = PARENT 스키마 + PARENT 마이그레이션(프로덕 꼴 · 0364 §16 D6 라벨 교정: 「HEAD」 아님)
   // 「칸 없는 DB」 = PARENT(세 칸이 들어오기 전 판)의 schema + migrate — BASE(03a6ad7) schema 는 CREATE 에 세 칸이 이미 있다.
@@ -758,10 +841,12 @@ async function runSingle() {
   const invalids = count('INVALID');
   /* 단일 판 exit: FAIL 0 ∧ INVALID 0 ∧ FATAL 0 일 때만 0 (INVALID 는 판정 불능 — 통과가 아니다). 그러나 이 exit 는 게이트가 아니다(판 단위 INVALID ≈ 43 %). */
   const tail = '\n(단일 판 — exit 는 게이트가 아니다: 게이트 = --bundle 의 판정 한 줄 · 0364 §16-3)\n합계 ' + results.length + ' · PASS ' + count('PASS') + ' · FAIL ' + fails + ' · INVALID ' + invalids + (fatal ? ' · FATAL ' + fatal.message : '')
+    + '\n읽기(측정기 · 분모): 시도 ' + reads.attempts + ' · 성공 ' + reads.ok + ' · 불능 ' + reads.invalid + ' · 연결 id ' + (reads.conn || '없음') + ' (원자료 harness-reads.jsonl)'
     + '\n못 보는 것: ' + LIMITS.join(' · ');
   appendFileSync(SUMMARY, tail + '\n');
   const head = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
   writeFileSync(join(OUT_DIR, 'results.json'), JSON.stringify({ head, fatal: fatal ? fatal.message : null,
+    reads: { attempts: reads.attempts, ok: reads.ok, invalid: reads.invalid, conn: reads.conn },
     results: results.map((r) => ({ name: r.name, status: r.status, invalidReads: r.invalidReads })) }, null, 1));
   console.log(tail);
   process.exit(fails === 0 && invalids === 0 && !fatal ? 0 : 1);
@@ -776,6 +861,20 @@ export function loadPan(dir) {
   try { return JSON.parse(readFileSync(join(dir, 'results.json'), 'utf8')); } catch { return null; }
 }
 
+/**
+ * 0366 DBM — 판 results.json 의 읽기 분모 검사(순수). 문제 없으면 null · 있으면 이름(판 FATAL 사유).
+ * 분모 없음 · 시도 0(측정기가 안 돌았다) · 시도 ≠ 성공 + 불능 · 연결 id 없음 = 그 판은 판정에 못 든다.
+ */
+export function readsProblem(rd) {
+  if (!rd || typeof rd !== 'object') return '읽기 분모 없음(results.json reads 없음)';
+  const nums = [rd.attempts, rd.ok, rd.invalid];
+  if (!nums.every((x) => Number.isInteger(x) && x >= 0)) return '읽기 분모 꼴 밖(' + JSON.stringify(rd) + ')';
+  if (rd.attempts === 0) return '읽기 시도 0(측정기가 안 돌았다)';
+  if (rd.ok + rd.invalid !== rd.attempts) return '읽기 셈 어긋남(시도 ' + rd.attempts + ' ≠ 성공 ' + rd.ok + ' + 불능 ' + rd.invalid + ')';
+  if (!rd.conn) return '읽기 연결 id 없음';
+  return null;
+}
+
 /** 묶음 — 자식 프로세스로 N 판(같은 프로세스 밖) → judgeBundle 한 줄. 판 추가 0. */
 async function runBundle() {
   const base = process.env.LUMI_HARNESS_OUT ? normalize(process.env.LUMI_HARNESS_OUT) : join(ROOT, '_workspace', '0364', 'DB3', 'bundle');
@@ -786,6 +885,7 @@ async function runBundle() {
   out('# ' + BUNDLE_RULE);
   const head = () => spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
   const pans = [];
+  const readsSeen = [];
   for (let i = 1; i <= BUNDLE_N; i += 1) {
     const dir = join(base, 'pan' + i);
     mkdirSync(dir, { recursive: true });
@@ -800,16 +900,25 @@ async function runBundle() {
     const tmpGone = !existsSync(join(process.env.LUMI_HARNESS_TMP || tmpdir(), 'lumi-0364-db-' + r.pid));
     const restored = ping.status !== 0 && tmpGone;
     const pan = data ? { results: data.results, fatal: data.fatal } : { results: [], fatal: 'results.json 없음(자식 종료 코드 ' + r.status + ')' };
+    // 0366 DBM — 분모가 없거나 셈이 안 맞는 판은 판정에 못 든다(읽기 0 = 측정기가 안 돈 것 · 빈 결과를 PASS 로 읽는 길 0).
+    const rd = data && data.reads;
+    const readsBad = data && readsProblem(rd);
+    if (readsBad) pan.fatal = (pan.fatal ? pan.fatal + ' · ' : '') + readsBad;
     if (!restored) pan.fatal = (pan.fatal ? pan.fatal + ' · ' : '') + 'DB 원복 실패(3307 ping=' + ping.status + ' tmpGone=' + tmpGone + ')';
     if (h0 !== h1) pan.fatal = (pan.fatal ? pan.fatal + ' · ' : '') + 'HEAD 가 판 도중 바뀜 ' + h0 + '→' + h1;
     pans.push(pan);
+    readsSeen.push(rd || null);
     const cnt = (st) => pan.results.filter((x) => x.status === st).length;
     out('pan' + i + ': 시작 HEAD ' + h0 + ' · 자식 exit ' + r.status + '(게이트 아님) · PASS ' + cnt('PASS') + ' · FAIL ' + cnt('FAIL') + ' · INVALID ' + cnt('INVALID')
-      + ' [' + pan.results.filter((x) => x.status === 'INVALID').map((x) => x.name.split(' ')[0]).join(',') + '] · DB 원복 ' + (restored ? '확인' : '실패')
+      + ' [' + pan.results.filter((x) => x.status === 'INVALID').map((x) => x.name.split(' ')[0]).join(',') + ']'
+      + ' · 읽기 시도 ' + (rd ? rd.attempts : '?') + ' · 성공 ' + (rd ? rd.ok : '?') + ' · 불능 ' + (rd ? rd.invalid : '?')
+      + ' · DB 원복 ' + (restored ? '확인' : '실패')
       + (pan.fatal ? ' · FATAL ' + pan.fatal : '') + ' · 원자료 ' + dir);
   }
   const j = judgeBundle(pans);
   out(j.line);
+  const rsum = (k) => readsSeen.reduce((s, x) => s + (x && Number.isInteger(x[k]) ? x[k] : 0), 0);
+  out('읽기 합(측정기 분모 · 0366 DBM): 시도 ' + rsum('attempts') + ' · 성공 ' + rsum('ok') + ' · 불능 ' + rsum('invalid') + ' · 분모 있는 판 ' + readsSeen.filter((x) => !readsProblem(x)).length + '/' + BUNDLE_N);
   out('못 보는 것: ' + LIMITS.join(' · '));
   process.exit(j.verdict === '합격' ? 0 : 1);
 }
