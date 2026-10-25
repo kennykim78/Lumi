@@ -202,7 +202,7 @@ import { renderV2BoardLenses } from './screens/v2-board-lenses.js';
 /* ★문 하나(`0284` §3) — `#/v2`. ⛔v1 에서 링크 0(주소를 아는 사람만 온다). */
 import { renderV2Door, DOOR_HASH } from './screens/v2-door.js';
 /* ★두 사람 방 v2(판정 0364 §3 DR · 09장 §2-f · 판 RC26-P) — 플래그 v2CoupleDoor 아래(꺼짐 = 라우트 notFound · 문 행 0 · HEAD 바이트). */
-import { pairBodyOf, rememberRoomPointer, latestRoomPointer, roomHashOf, ROOM_HASH } from './screens/v2-room.js';
+import { pairBodyOf, rememberRoomPointer, latestRoomPointer, hasRoomPointer, roomHashOf, ROOM_HASH } from './screens/v2-room.js';
 import { mountPairHostRoom, resumeRowView, deviceToday, roomGoneView } from './screens/v2-room-view.js';
 /* ★오늘 면 교체(`0321` §4) — `#/today` 껍질 갈래(순수). */
 import { todayShell } from './todayShell.js';
@@ -7837,6 +7837,17 @@ function renderV2DoorRoute() {
  */
 function renderV2RoomRoute(queryStr = '') {
   if (flag(COUPLE_DOOR_FLAG) !== true) return renderNotFound();
+  let id = null;
+  try { id = new URLSearchParams(queryStr || '').get('id'); } catch { id = null; }
+  /* ★0366 L1 — id 갈래: 이 기기에 그 방의 살아 있는 포인터(내가 만든 방)가 없으면 호스트 화면을 **마운트하지 않고** 손님 길로 보낸다.
+   *   (호스트 화면은 meId = hostId 로 서므로, 남의 방 주소를 연 기기가 호스트 시점을 본다 — 앱 방 주소 = 호스트만.)
+   *   포인터 확인은 읽기만(남의 포인터 · 지난 포인터를 지우지 않는다). 포인터 있음 = 아래 HEAD 와 같은 길. renderParty 의 리다이렉트와 같은 꼴(글자 = 기존 party.redirecting). */
+  if (id && !hasRoomPointer(id)) {
+    const wrap = el('section', 'stack');
+    wrap.appendChild(el('p', 't-body t-muted', t('party.redirecting')));
+    location.replace(joinUrlFor(id));
+    return wrap;
+  }
   const birth = getSelfBirth();
   if (!birth) {
     const wrap = el('section', 'stack');
@@ -7845,8 +7856,6 @@ function renderV2RoomRoute(queryStr = '') {
     wrap.appendChild(home);
     return wrap;
   }
-  let id = null;
-  try { id = new URLSearchParams(queryStr || '').get('id'); } catch { id = null; }
   const slot = el('div', 'v2-room__slot');
   const onLeave = () => { location.hash = DOOR_HASH; };   // 방을 떠난다 = 문(다시 열기 행이 거기 선다)
   const open = (roomId) => {

@@ -336,6 +336,9 @@ const HOST_SEED = {
   'lumi:flagOverrides': J({ v2CoupleDoor: true }),
 };
 
+/** 0366 L1 — 호스트 기기 = 그 방의 포인터를 가진 기기(포인터 없는 기기가 앱 방 주소를 열면 손님 길로 간다). */
+const hostSeed = (roomId) => ({ ...HOST_SEED, [`lumi:room:pair:${roomId}`]: J({ code: '000000', day: '2026-10-23', at: Date.now() }) });
+
 let ENV = null;
 async function withEnv(fn) {
   const { server, base } = await serve();
@@ -531,7 +534,7 @@ test('B3 ★규칙 ⑧ — 360 · 7 자 이름 머리 줄 높이 = 자리 표시
   /* 넘침 길을 실제로 지나게 하는 대조 — 7 자는 360 에서 칸이 남을 수 있다(그러면 말줄임 단언이 공허) ⇒ 열두 자 이름 하나 더(목 = 길이 제한 0). */
   const twelve = await apiRoom(ENV.base, '가나다라마바사아자차카타');
   const measure = async (roomId) => {
-    const H = await device(HOST_SEED, { width: 360, height: 800 });
+    const H = await device(hostSeed(roomId), { width: 360, height: 800 });
     try {
       await H.page.goto(`${ENV.base}/public/index.html#/v2/room?id=${encodeURIComponent(roomId)}`);
       await H.page.waitForSelector('[data-room-state="steps"] .v2-steps__face-start');
@@ -573,7 +576,7 @@ test('B3 ★규칙 ⑧ — 360 · 7 자 이름 머리 줄 높이 = 자리 표시
 test('B4 19g — 사라짐 · 가득 참 · 열 수 없음 · 옛 서버 · 망 끊김 = 배너', OPTS, () => withEnv(async () => {
   const base = ENV.base;
   const goneCase = async (route, expectKey) => {
-    const H = await device(HOST_SEED);
+    const H = await device(hostSeed('fake123'));
     try {
       await route(H.page);
       await H.page.goto(`${base}/public/index.html#/v2/room?id=fake123`);
@@ -608,7 +611,7 @@ test('B4 19g — 사라짐 · 가득 참 · 열 수 없음 · 옛 서버 · 망 
   } finally { await G.ctx.close(); }
 
   /* 망 끊김 — 배너(「사라졌어요」 0). */
-  const N = await device(HOST_SEED);
+  const N = await device(hostSeed(room.roomId));
   try {
     await N.page.route('**/api/room.php?action=get*', (r) => r.abort('internetdisconnected'));
     await N.page.goto(`${base}/public/index.html#/v2/room?id=${encodeURIComponent(room.roomId)}`);
@@ -658,7 +661,7 @@ test('B5 플래그 — 꺼짐 = notFound · 문 행 0 · 켜짐 + 포인터 = �
 
 test('B7 ★DR2 ② 방 「상대의 오늘 보기 ›」 — 호스트만 · 서버 값 · 기기 쓰기 0 · 뒤로 = 방 주소', OPTS, () => withEnv(async () => {
   const room = await apiRoom(ENV.base, '가나');
-  const H = await device(HOST_SEED);
+  const H = await device(hostSeed(room.roomId));
   try {
     const roomHash = R.roomHashOf(room.roomId);
     await H.page.goto(`${ENV.base}/public/index.html${roomHash}`);
@@ -724,3 +727,94 @@ test('B6 정할 것 — vi 기기 게스트가 KR 호스트 v2 방에(기존 joi
   } finally { await G.ctx.close(); }
 }));
 
+
+/* ═══════════════ 0366 L1 — 앱 방 주소(#/v2/room?id=)는 포인터를 가진 기기(= 호스트)만 호스트 화면 ═══════════════ */
+
+test('N11 0366 L1 hasRoomPointer — 살아 있음만 참 · 다른 방 · 6 시간 지남 · 미래 · 깨진 값 · 저장소 없음 = 거짓 · 읽기만(아무것도 안 지운다)', () => {
+  assert.equal(R.hasRoomPointer('a'), false, '저장소 없음(노드) = 거짓');
+  const mem = new Map();
+  globalThis.localStorage = {
+    get length() { return mem.size; },
+    key: (i) => [...mem.keys()][i] ?? null,
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k),
+  };
+  try {
+    const t0 = 1_800_000_000_000;
+    R.rememberRoomPointer('a', { code: '111111', day: D }, t0);
+    R.rememberRoomPointer('old', { code: '222222', day: D }, t0 - R.ROOM_POINTER_TTL_MS - 1);
+    mem.set('lumi:room:pair:future', J({ code: '3', day: D, at: t0 + 60_000 }));
+    mem.set('lumi:room:pair:broken', '{not json');
+    mem.set('lumi:room:pair:noat', J({ code: '4' }));
+    const before = J([...mem.entries()]);
+    assert.equal(R.hasRoomPointer('a', t0 + 1000), true, '살아 있는 포인터');
+    assert.equal(R.hasRoomPointer('b', t0 + 1000), false, '다른 방 id');
+    assert.equal(R.hasRoomPointer('old', t0), false, '6 시간 지난 포인터');
+    assert.equal(R.hasRoomPointer('a', t0 + R.ROOM_POINTER_TTL_MS), false, '정확히 6 시간 = 지남(latestRoomPointer 와 같은 경계)');
+    assert.equal(R.hasRoomPointer('future', t0), false, '미래 시각');
+    assert.equal(R.hasRoomPointer('broken', t0), false, '깨진 값');
+    assert.equal(R.hasRoomPointer('noat', t0), false, 'at 없음');
+    assert.equal(R.hasRoomPointer('', t0), false, '빈 id');
+    assert.equal(J([...mem.entries()]), before, '★읽기만 — 남의 포인터 · 지난 포인터를 지웠다');
+    /* latestRoomPointer 와 같은 규칙: 둘이 같은 값에서 같은 판정을 낸다(경계 두 점). */
+    for (const now of [t0 + 1000, t0 + R.ROOM_POINTER_TTL_MS - 1, t0 + R.ROOM_POINTER_TTL_MS]) {
+      const latest = R.latestRoomPointer(now);
+      assert.equal(R.hasRoomPointer('a', now), !!(latest && latest.roomId === 'a'), `latest 와 판정이 다르다 now=${now - t0}`);
+      mem.clear(); R.rememberRoomPointer('a', { code: '111111', day: D }, t0);   // latest 가 지난 것을 지웠을 수 있다 — 다시 세운다
+    }
+  } finally {
+    delete globalThis.localStorage;
+  }
+});
+
+test('B8 ★0366 L1 포인터 없는 기기가 #/v2/room?id=X → 호스트 마운트 0 · join.html?room=X · 포인터 있는 기기 = HEAD 같은 길 · 꺼짐 = notFound 먼저 · 남의 포인터 안 지움', OPTS, () => withEnv(async () => {
+  const room = await apiRoom(ENV.base, '가나');
+  const open = (id) => `${ENV.base}/public/index.html#/v2/room?id=${encodeURIComponent(id)}`;
+  /* 호스트 프레임이 한 번이라도 섰는지 sessionStorage 에 남긴다(같은 출처 이동 뒤에도 남는다 — 「잠깐 서고 떠남」도 잡는다). */
+  const spy = async (page) => page.addInitScript(() => {
+    const mark = () => { if (document.querySelector('.v2-room__frame')) sessionStorage.setItem('__hostMounted', '1'); };
+    new MutationObserver(mark).observe(document, { childList: true, subtree: true });
+  });
+
+  /* ① 포인터 없는 기기(손님 · 다른 기기) — 호스트 화면 0 · 손님 길. 남의(다른 방) 포인터와 같은 방의 지난 포인터는 지우지 않는다. */
+  const other = { 'lumi:room:pair:otherroom': J({ code: '999999', day: '2026-10-23', at: Date.now() }) };
+  const stale = { [`lumi:room:pair:${room.roomId}`]: J({ code: '000000', day: '2026-10-23', at: Date.now() - 7 * 60 * 60 * 1000 }) };
+  for (const [name, extra] of [['포인터 0', {}], ['남의 방 포인터만', other], ['같은 방 지난 포인터(7 h)', { ...other, ...stale }]]) {
+    const N = await device({ ...HOST_SEED, ...extra });
+    try {
+      await spy(N.page);
+      await N.page.goto(open(room.roomId));
+      await N.page.waitForURL(new RegExp(`join\\.html\\?room=${room.roomId}`), { timeout: 20000 });
+      assert.ok(N.page.url().includes(`join.html?room=${room.roomId}`), `${name}: 손님 길 주소 ${N.page.url()}`);
+      assert.equal(await N.page.evaluate(() => sessionStorage.getItem('__hostMounted')), null, `${name}: ★호스트 화면이 섰다(meId = hostId)`);
+      const keys = await pageKeys(N.page);
+      for (const k of Object.keys(extra)) assert.ok(keys.includes(k), `${name}: ★읽기만이어야 한다 — ${k} 를 지웠다`);
+      assert.deepEqual(N.errors, [], name);
+    } finally { await N.ctx.close(); }
+  }
+
+  /* ② 포인터 있는 기기(호스트) = HEAD 와 같은 길 — 앱 안에서 호스트 프레임이 서고 주소는 그대로. */
+  const H = await device(hostSeed(room.roomId));
+  try {
+    await spy(H.page);
+    await H.page.goto(open(room.roomId));
+    await H.page.waitForSelector('.v2-room__frame');
+    await H.page.waitForTimeout(300);
+    assert.ok(H.page.url().includes('index.html'), `★호스트가 손님 길로 갔다: ${H.page.url()}`);
+    assert.equal(await H.page.evaluate(() => sessionStorage.getItem('__hostMounted')), '1');
+    assert.deepEqual(H.errors, []);
+  } finally { await H.ctx.close(); }
+
+  /* ③ 플래그 꺼짐 = notFound 가 먼저(포인터 없어도 손님 길 아님). */
+  const OFF = await device({ ...HOST_SEED, 'lumi:flagOverrides': J({ v2CoupleDoor: false }) });
+  try {
+    await OFF.page.goto(open(room.roomId));
+    await OFF.page.waitForTimeout(500);
+    assert.ok(OFF.page.url().includes('index.html'), `★꺼진 판이 손님 길로 보냈다: ${OFF.page.url()}`);
+    const html = await OFF.page.evaluate(() => document.getElementById('app').innerHTML);
+    await OFF.page.goto(`${ENV.base}/public/index.html#/v2/nope`);
+    await OFF.page.waitForTimeout(400);
+    assert.equal(html, await OFF.page.evaluate(() => document.getElementById('app').innerHTML), '★꺼진 판 #/v2/room?id= 이 notFound 가 아니다');
+  } finally { await OFF.ctx.close(); }
+}));

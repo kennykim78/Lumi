@@ -184,6 +184,26 @@ export function forgetRoomPointer(roomId) {
   try { s.removeItem(ROOM_POINTER_PREFIX + roomId); } catch { /* 같다 */ }
 }
 
+/** 포인터 값이 살아 있나(꼴 · 6 시간 · 미래 아님) — latestRoomPointer 와 hasRoomPointer 가 **같은 규칙**을 쓴다(한쪽만 넓어지는 것을 막는다). */
+function pointerAlive(v, now) {
+  return !!(v && typeof v.at === 'number' && now - v.at < ROOM_POINTER_TTL_MS && now >= v.at);
+}
+
+/**
+ * ★이 기기가 그 방의 호스트로 만든 살아 있는 포인터가 있나(0366 L1 · 읽기만 — **아무것도 지우지 않는다**: 남의 포인터 · 지난 포인터 포함).
+ *   없으면 앱 방 주소(#/v2/room?id=)는 호스트 화면이 아니라 손님 길(join.html)이어야 한다 — 호스트 화면은 meId = hostId 로 서기 때문에
+ *   포인터 없는 기기가 열면 남의 방의 호스트 시점(호스트 이름 · 시점)이 보인다.
+ */
+export function hasRoomPointer(roomId, now = Date.now()) {
+  const s = store();
+  if (!s || !roomId) return false;
+  try {
+    const raw = s.getItem(ROOM_POINTER_PREFIX + roomId);
+    if (raw === null || raw === undefined) return false;
+    return pointerAlive(JSON.parse(raw), now);
+  } catch { return false; }
+}
+
 /**
  * ★가장 최근 포인터 하나(19f 행은 하나 · 둘 이상이어도 한 행 — 개수 정책 = 가장 늦게 만든 방).
  *   6 시간이 지난 것 · 꼴이 깨진 것은 읽는 김에 지운다(죽은 방으로 데려가지 않는다).
@@ -199,7 +219,7 @@ export function latestRoomPointer(now = Date.now()) {
   for (const k of keys) {
     let v = null;
     try { v = JSON.parse(s.getItem(k)); } catch { v = null; }
-    const ok = v && typeof v.at === 'number' && now - v.at < ROOM_POINTER_TTL_MS && now >= v.at;
+    const ok = pointerAlive(v, now);
     if (!ok) { try { s.removeItem(k); } catch { /* 같다 */ } continue; }
     if (!best || v.at > best.at) best = { roomId: k.slice(ROOM_POINTER_PREFIX.length), code: v.code, day: v.day, at: v.at };
   }
