@@ -6,11 +6,11 @@
 #   떠 있어 겉보기 정상이었기 때문. 배포 직후와 주기적으로 실제 200 을 확인한다.
 #
 # 사용: sh tools/smoke.sh [BASE_URL]
-#   BASE_URL 기본값 = https://wemeetshop.mycafe24.com/lumi
+#   BASE_URL 기본값 = https://wemeetshop.mycafe24.com/lumi   (인자 > env LUMI_SMOKE_BASE > 이 기본값 — 0366 SM: 목 백엔드 `npm run dev` 를 상대로 돌릴 때)
 # 종료코드: 0 = 전부 통과, 1 = 하나라도 실패(호출부가 배포 중단/알림에 사용)
 set -eu
 
-BASE="${1:-https://wemeetshop.mycafe24.com/lumi}"
+BASE="${1:-${LUMI_SMOKE_BASE:-https://wemeetshop.mycafe24.com/lumi}}"
 API="$BASE/api"
 FAIL=0
 
@@ -51,6 +51,47 @@ esac
 #   CORS 파일을 지울 때가 됐나」 안내 — 는 그 mv 가 K-006 으로 이미 끝나서(`api/config_path.php`
 #   가 이제 상시 배포돼 있다) 조건이 **영구히 참**이 돼 「지울 때다」를 매번 무조건 찍고 있었다
 #   (`KENNY.md` K-006 실측 · 10-01 확인). 할 일이 끝난 안내라 지웠다 — 스모크는 이제 3 줄.
+
+# 4) ★두 사람 방(v2) 칸 — pair 로 만들어(hour · cal · day 를 싣고) get 에 칸 셋이 있나 · 둘째 합류 뒤 같은 코드 resolve = 409 room_full ·
+#    같은 방 셋째 join 도 409 이고 몸이 resolve 와 같다 · party get 에는 세 키가 없다 (K-023 · 0366 SM).
+#    ⚠️ 이 검사가 보는 것은 **JSON 몸의 글자**다(키 이름·값 문자열 — 파서 아님). 응답 키 순서·공백에 기대지 않으려 부분 글자만 본다.
+#    방은 pair/party 로 만들어 TTL cron 이 정리한다(검사 1~3 과 같음). 출력 = 검사 이름 + 마지막 줄 N/N (하나 실패해도 끝까지 돈다 — set -e 우회: pc 는 if 안에서 부른다).
+PC_N=0; PC_OK=0
+pc() { # pc "이름" 판정함수 인자…  (판정함수가 0 을 돌려주면 통과)
+  PC_NAME=$1; shift
+  PC_N=$((PC_N + 1))
+  if "$@"; then PC_OK=$((PC_OK + 1)); echo "  ✓ 두 사람 방 칸 · $PC_NAME"; else echo "  ✗ 두 사람 방 칸 · $PC_NAME"; FAIL=1; fi
+}
+has()      { case "$1" in *"$2"*) return 0 ;; *) return 1 ;; esac; }
+lacks()    { b=$1; shift; for k in "$@"; do case "$b" in *"$k"*) return 1 ;; esac; done; return 0; }
+nonempty() { for v in "$@"; do [ -n "$v" ] || return 1; done; return 0; }
+same()     { [ "$1" = "$2" ]; }
+jfield()   { printf '%s' "$1" | sed -n "s/.*\"$2\":\"\\([^\"]*\\)\".*/\\1/p"; }
+post()     { curl -s -X POST -H 'Content-Type: application/json' -d "$2" "$API/room.php?action=$1" || echo ''; }
+DAY=$(date +%Y-%m-%d)
+CAL='lunar:1990-02-03:normal'
+pc_b=$(post create "{\"kind\":\"pair\",\"birth\":\"1990-01-01\",\"nickname\":\"smoke-a\",\"hour\":7,\"cal\":\"$CAL\",\"day\":\"$DAY\"}")
+PC_ROOM=$(jfield "$pc_b" roomId); PC_CODE=$(jfield "$pc_b" code)
+pc "pair 만들기(hour · cal · day 실음) → roomId · code" nonempty "$PC_ROOM" "$PC_CODE"
+pc_g=$(curl -s "$API/room.php?action=get&roomId=$PC_ROOM" || echo '')
+pc "get 에 day" has "$pc_g" "\"day\":\"$DAY\""
+pc "get 에 members[].hour" has "$pc_g" '"hour":7'
+pc "get 에 members[].cal" has "$pc_g" "\"cal\":\"$CAL\""
+pc_j=$(post join "{\"code\":\"$PC_CODE\",\"birth\":\"1991-02-02\",\"nickname\":\"smoke-b\",\"hour\":9,\"cal\":\"$CAL\"}")
+pc "둘째 합류 → memberId" has "$pc_j" '"memberId"'
+pc_r=$(post resolve "{\"code\":\"$PC_CODE\"}")
+pc "둘째 합류 뒤 같은 코드 resolve → room_full" has "$pc_r" 'room_full'
+pc_c=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d "{\"code\":\"$PC_CODE\"}" "$API/room.php?action=resolve" || echo 000)
+pc "resolve 상태 409 (실제 $pc_c)" same "$pc_c" 409
+pc_3=$(post join "{\"code\":\"$PC_CODE\",\"birth\":\"1992-03-03\",\"nickname\":\"smoke-c\"}")
+pc "같은 방 셋째 join → room_full" has "$pc_3" 'room_full'
+pc "셋째 join 몸 = resolve 몸" same "$pc_3" "$pc_r"
+pt_b=$(post create '{"kind":"party","birth":"1990-01-01","nickname":"smoke-p"}')
+PT_ROOM=$(jfield "$pt_b" roomId)
+pc "party 만들기 → roomId" nonempty "$PT_ROOM"
+pt_g=$(curl -s "$API/room.php?action=get&roomId=$PT_ROOM" || echo '')
+pc "party get 에 day · hour · cal 0" lacks "$pt_g" '"day"' '"hour"' '"cal"'
+echo "  두 사람 방 칸 $PC_OK/$PC_N"
 
 [ "$FAIL" = "0" ] && echo "✓ smoke OK ($BASE)" || echo "✗ smoke FAILED ($BASE)"
 exit "$FAIL"
