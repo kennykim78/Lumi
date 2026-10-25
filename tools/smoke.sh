@@ -7,6 +7,8 @@
 #
 # 사용: sh tools/smoke.sh [BASE_URL]
 #   BASE_URL 기본값 = https://wemeetshop.mycafe24.com/lumi   (인자 > env LUMI_SMOKE_BASE > 이 기본값 — 0366 SM: 목 백엔드 `npm run dev` 를 상대로 돌릴 때)
+#   LUMI_SMOKE_PAIR=1 sh tools/smoke.sh [BASE_URL]   → 검사 4(두 사람 방 칸)까지 돈다. 없거나 비면 검사 4 는 「생략」 한 줄(curl 0) · 1 이 아닌 값은 ✗ 「값 모름」(모르면 터진다).
+#   ⚠️ health(.github/workflows/health.yml)는 env 없이 부른다 = 검사 1~3 만 친다 — 두 사람 방 칸은 health 가 안 본다(배포 확인 K8 이 LUMI_SMOKE_PAIR=1 로 친다).
 # 종료코드: 0 = 전부 통과, 1 = 하나라도 실패(호출부가 배포 중단/알림에 사용)
 set -eu
 
@@ -56,6 +58,10 @@ esac
 #    같은 방 셋째 join 도 409 이고 몸이 resolve 와 같다 · party get 에는 세 키가 없다 (K-023 · 0366 SM).
 #    ⚠️ 이 검사가 보는 것은 **JSON 몸의 글자**다(키 이름·값 문자열 — 파서 아님). 응답 키 순서·공백에 기대지 않으려 부분 글자만 본다.
 #    방은 pair/party 로 만들어 TTL cron 이 정리한다(검사 1~3 과 같음). 출력 = 검사 이름 + 마지막 줄 N/N (하나 실패해도 끝까지 돈다 — set -e 우회: pc 는 if 안에서 부른다).
+#    ★env LUMI_SMOKE_PAIR 가 정확히 '1' 일 때만 돈다(0366 §13-2 O1). 까닭 셋:
+#      · 배포 전 프로덕은 resolve 도 칸 셋도 없다 → 기본으로 돌면 push 하는 순간부터 health 가 15분마다 빨강 = 거짓 장애(「프로덕션 백엔드 다운」 이슈).
+#      · 배포 뒤에도 health 의 일은 「살아 있나」다 — 회당 방 둘 + 합류 하나는 하루 96 회라 검사 2 의 「파티 목록 오염 없음」과 어긋난다.
+#      · 칸 셋 드리프트는 배포하는 그 손(K8: LUMI_SMOKE_PAIR=1 sh tools/smoke.sh)이 본다 — 드리프트가 생기는 순간은 배포뿐이다.
 PC_N=0; PC_OK=0
 pc() { # pc "이름" 판정함수 인자…  (판정함수가 0 을 돌려주면 통과)
   PC_NAME=$1; shift
@@ -68,6 +74,7 @@ nonempty() { for v in "$@"; do [ -n "$v" ] || return 1; done; return 0; }
 same()     { [ "$1" = "$2" ]; }
 jfield()   { printf '%s' "$1" | sed -n "s/.*\"$2\":\"\\([^\"]*\\)\".*/\\1/p"; }
 post()     { curl -s -X POST -H 'Content-Type: application/json' -d "$2" "$API/room.php?action=$1" || echo ''; }
+pair_checks() {
 DAY=$(date +%Y-%m-%d)
 CAL='lunar:1990-02-03:normal'
 pc_b=$(post create "{\"kind\":\"pair\",\"birth\":\"1990-01-01\",\"nickname\":\"smoke-a\",\"hour\":7,\"cal\":\"$CAL\",\"day\":\"$DAY\"}")
@@ -85,6 +92,8 @@ pc_c=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: applicat
 pc "resolve 상태 409 (실제 $pc_c)" same "$pc_c" 409
 pc_3=$(post join "{\"code\":\"$PC_CODE\",\"birth\":\"1992-03-03\",\"nickname\":\"smoke-c\"}")
 pc "같은 방 셋째 join → room_full" has "$pc_3" 'room_full'
+pc_3c=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d "{\"code\":\"$PC_CODE\",\"birth\":\"1992-03-03\",\"nickname\":\"smoke-c\"}" "$API/room.php?action=join" || echo 000)
+pc "셋째 join 상태 409 (실제 $pc_3c)" same "$pc_3c" 409
 pc "셋째 join 몸 = resolve 몸" same "$pc_3" "$pc_r"
 pt_b=$(post create '{"kind":"party","birth":"1990-01-01","nickname":"smoke-p"}')
 PT_ROOM=$(jfield "$pt_b" roomId)
@@ -92,6 +101,12 @@ pc "party 만들기 → roomId" nonempty "$PT_ROOM"
 pt_g=$(curl -s "$API/room.php?action=get&roomId=$PT_ROOM" || echo '')
 pc "party get 에 day · hour · cal 0" lacks "$pt_g" '"day"' '"hour"' '"cal"'
 echo "  두 사람 방 칸 $PC_OK/$PC_N"
+}
+case "${LUMI_SMOKE_PAIR:-}" in
+  1)  pair_checks ;;
+  '') echo "  · 두 사람 방 칸 생략 — LUMI_SMOKE_PAIR=1 일 때만(health 는 안 친다 · 배포 확인 K8 이 친다)" ;;
+  *)  fail "LUMI_SMOKE_PAIR 값 모름: ${LUMI_SMOKE_PAIR}" ;;
+esac
 
 [ "$FAIL" = "0" ] && echo "✓ smoke OK ($BASE)" || echo "✗ smoke FAILED ($BASE)"
 exit "$FAIL"

@@ -3,6 +3,7 @@
  *
  * 잠그는 것: (W1) 옵션 없으면 config.json 응답 바이트 = 파일 바이트 (W2) 켠 키만 true · 나머지 키 그대로 · 파일 쓰기 0
  *   (W3) 모르는 이름 = 시작에서 던진다(비0 종료 · 서버 안 섬) (W4) 시작 배너에 켠 이름 한 줄 (W5) config.json 밖 응답은 옵션이 있어도 바이트 = 파일.
+ * ⚠️ W1 은 「옵션 없어도 늘 재직렬화」 를 못 가린다 — kr · vn config 가 stringify(…, 2)+'\n' 과 바이트 같다(W1b 가 그 사실을 든다 · 0366 SG D2).
  * ⚠️ 못 보는 것: 브라우저가 이 응답으로 실제로 플래그를 읽는 길(web/flags.js loadFlags 는 이 시험 밖) · 포트 경쟁(빈 포트를 잡고 놓은 뒤 붙는다).
  */
 import test from 'node:test';
@@ -52,6 +53,14 @@ test('W1 옵션 없음 — config.json 응답 바이트 = 파일 바이트(kr ·
     }
     assert.ok(!/--flags/.test(s.banner()), '옵션 없을 때 배너에 --flags 줄이 없다');
   } finally { await s.stop(); }
+});
+
+test('W1b kr · vn config 바이트 == JSON.stringify(parse, null, 2) + 개행 — 그래서 W1 은 재직렬화를 못 가린다', () => {
+  for (const p of CONFIGS) {
+    const raw = fileBytes(p).toString('utf8');
+    assert.equal(raw, JSON.stringify(JSON.parse(raw), null, 2) + '\n',
+      p + ' 가 stringify(…,2)+개행 과 달라졌다 — 빨개지면 W1 이 재직렬화를 보게 된 것이니 W1b 와 머리 ⚠️ 줄을 같이 지워라');
+  }
 });
 
 test('W2 --flags v2CoupleDoor — 응답의 그 키만 true · 나머지 features 키 그대로 · 파일 쓰기 0', async () => {
