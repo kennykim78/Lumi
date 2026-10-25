@@ -4,6 +4,7 @@
  *
  *   a 켜짐 ∧ 방 밖 → a[href=ROOM_HASH](쿼리 0) · 글자 = v2room.openCta · 바로 위 캡션 = v2room.openHint ·
  *     DOM 순서 = 달력 피커 el 뒤 · 부르는 이름 칸 앞(한 묶음 · 사이 0).
+ *     ★0366 (153) 뒤 — 라벨 · 칸 · 피커가 묶음(.v2-couple__field)에 들어갔다 ⇒ 이웃 = 생년월일 묶음(끝 = 피커 el) · 부르는 이름 묶음(첫 = 라벨).
  *   b 켜짐 ∧ 생일 여덟 자리를 친 뒤 → 그대로 있다(19i-2 · 상태 분기 0).
  *   c 켜짐 ∧ room 있음 → 0 · 꺼짐 → 상대 칸 직렬화 = 켜짐 직렬화에서 손잡이 묶음만 뺀 것과 같다 · curious 상대 칸 → 0.
  *   d 손잡이 누름 → 누름 처리 동안 localStorage/sessionStorage 쓰기 0(스파이) · location.hash = ROOM_HASH.
@@ -117,6 +118,9 @@ function entryFactsInPage(roomHash) {
     noteBeforeLink: !!(note && link && note.nextElementSibling === link),
     prevCls: wrap && wrap.previousElementSibling ? wrap.previousElementSibling.className : null,
     nextCls: wrap && wrap.nextElementSibling ? wrap.nextElementSibling.className : null,
+    /* ★0366 (153) — 이웃은 묶음(.v2-couple__field)이다 · 그 묶음의 끝 / 첫 자식이 피커 el / 부르는 이름 라벨 */
+    prevLastCls: wrap && wrap.previousElementSibling && wrap.previousElementSibling.lastElementChild ? wrap.previousElementSibling.lastElementChild.className : null,
+    nextFirstCls: wrap && wrap.nextElementSibling && wrap.nextElementSibling.firstElementChild ? wrap.nextElementSibling.firstElementChild.className : null,
     formHtml: form.outerHTML,
     formHtmlSansEntry: (() => { const c = form.cloneNode(true); const w = c.querySelector('[data-role="roomEntry"]'); if (w) w.remove(); return c.outerHTML; })(),
     linkIsAnchor: !!(link && link.tagName === 'A'),
@@ -140,8 +144,10 @@ test('a ★켜짐 ∧ 방 밖 → 손잡이 하나(href = ROOM_HASH · 쿼리 0)
     assert.ok(f.noteBeforeLink, '★캡션 바로 뒤가 손잡이(사이 0)');
     assert.equal(f.wrapSubject, 'link', '★flow-qa 주어 격자 = link');
     assert.ok(f.linkIsAnchor);
-    assert.match(f.prevCls, /birth-picker/, `★바로 앞 = 달력 피커 el: ${f.prevCls}`);
-    assert.match(f.nextCls, /v2-skeleton__name-label/, `★바로 뒤 = 부르는 이름 라벨: ${f.nextCls}`);
+    assert.match(f.prevCls, /v2-couple__field/, `★바로 앞 = 생년월일 묶음(0366 (153)): ${f.prevCls}`);
+    assert.match(f.prevLastCls, /birth-picker/, `★그 묶음의 끝 = 달력 피커 el: ${f.prevLastCls}`);
+    assert.match(f.nextCls, /v2-couple__field/, `★바로 뒤 = 부르는 이름 묶음(0366 (153)): ${f.nextCls}`);
+    assert.match(f.nextFirstCls, /v2-skeleton__name-label/, `★그 묶음의 첫 = 부르는 이름 라벨: ${f.nextFirstCls}`);
     assert.deepEqual(d.errors, [], 'pageerror');
     await d.ctx.close();
   });
@@ -158,7 +164,8 @@ test('b ★켜짐 ∧ 생일 여덟 자리를 친 뒤에도 그대로(19i-2)', {
     assert.equal(after.linkCount, 1);
     assert.equal(after.linkText, KO.v2room.openCta);
     assert.equal(after.noteText, KO.v2room.openHint);
-    assert.match(after.prevCls, /birth-picker/);
+    assert.match(after.prevCls, /v2-couple__field/);
+    assert.match(after.prevLastCls, /birth-picker/);
     assert.deepEqual(after.cls, before.cls, '★칸을 채워도 폼 자식 순서가 같다');
     assert.deepEqual(d.errors, [], 'pageerror');
     await d.ctx.close();

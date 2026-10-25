@@ -649,3 +649,12 @@
   text-align: center;
 }
 .v2-steps__entry .v2-steps__face-skip { text-decoration: none; }
+/* ── ★★상대 칸 묶음 — 정본 7e ① (판정 0366 §2-2 (153) · 0364 §23-4) ──────────────────────────
+   판 = 틀 세로 사이 16 · 머리 → h1 22(틀 16 + h1 위 6) · 묶음(라벨 + 상자) 사이 16 · 묶음 안 라벨 → 상자 9.
+   묶음 요소는 화면 모듈이 싼다(.v2-couple__field · 생년월일 · 부르는 이름 · 시는 hourCell 이 이미 한 묶음 · 위 9 규칙).
+   폼 사이 = 묶음 사이(공용 9 를 궁합 면에서만 덮는다 · 그 사람 보기 면 무접촉) · 묶음 안 = 9 그대로.
+   h1 위 = 머리 아래 8(v2-head.css 공용 · 안 건드린다) + 14 = 판 22. 새 값 0 — 전부 이름 있는 토큰.
+   ⚠️파일 맨 끝에 둔다 — 꼬리 목록이 줄 번호로 맞춰져 앞에 끼우면 뒤 꼬리 줄이 밀린다. ── */
+.v2-steps--couple .v2-skeleton__target { gap: var(--v2-space-screen-gap); }
+.v2-steps--couple .v2-couple__field { display: flex; flex-direction: column; gap: var(--v2-gap-9); }
+.v2-steps--couple .v2-skeleton__target > .v2-skeleton__target-title { margin-top: var(--v2-gap-14); }

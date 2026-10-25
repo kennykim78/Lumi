@@ -381,6 +381,31 @@ function roomEntryEl() {
   return wrap;
 }
 
+/** ★상대 칸 묶음의 클래스(판정 0366 §2-2 (153) · 정본 7e ①) — 옷(v2-couple.css 끝)과 시험이 이 이름으로 읽는다. */
+export const FIELD_GROUP_CLASS = 'v2-couple__field';
+
+/**
+ * ★폼의 이어진 직계 형제(라벨 · 칸 · 덧)를 한 묶음 요소로 싼다 — 첫 노드 자리에 묶음이 서고 노드는 차례 그대로 옮겨진다.
+ *   null 은 건너뛴다(달력 피커가 없는 나라). ⛔모르면 터진다: 노드가 없거나 · 폼 직계가 아니거나 · 이어져 있지 않으면 던진다
+ *   (조용히 일부만 싸면 묶음 경계가 판과 또 어긋난다). 던지는 글자에 한글 0(screen literal 검사).
+ * @param {HTMLElement} form
+ * @param {Array<HTMLElement|null>} nodes
+ * @returns {HTMLElement} 묶음
+ */
+function fieldGroup(form, nodes) {
+  const ns = nodes.filter((n) => n !== null);
+  if (!ns.length || ns.some((n) => !n)) throw new Error('v2-couple-steps: field group — node missing');
+  for (const n of ns) if (n.parentNode !== form) throw new Error('v2-couple-steps: field group — node is not a direct form child');
+  for (let i = 1; i < ns.length; i += 1) {
+    if (ns[i - 1].nextElementSibling !== ns[i]) throw new Error('v2-couple-steps: field group — nodes are not adjacent');
+  }
+  const group = document.createElement('div');
+  group.className = FIELD_GROUP_CLASS;
+  form.insertBefore(group, ns[0]);
+  for (const n of ns) group.appendChild(n);
+  return group;
+}
+
 /** ★v1 상황 → v2 면(판정 0362 §9-4 D-b · K-022 Q2 ①) — 친목 = 친구 · 소개팅 = 연인. 그 밖 상황 = 면 없음(고르지 않는 길). */
 export const FACE_OF_SITUATION = Object.freeze({ bond: 'friend', date: 'lover' });
 
@@ -751,6 +776,13 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
   if (!room && flag(COUPLE_DOOR_FLAG) === true) {
     (birthPicker ? birthPicker.el : birthInput).after(roomEntryEl());
   }
+  /* ★★상대 칸 묶음(판정 0366 §2-2 (153) · 정본 7e ①) — 판은 라벨 + 상자를 한 묶음으로 싸서 묶음 안 9 · 묶음 사이 16 이다.
+     앞 판은 라벨 · 칸 · 피커가 폼의 한 층 형제라 묶음 경계도 9 였다(사이 숫자만 바꾸면 묶음 안까지 16 = 판과 또 다름) ⇒ 구조로 싼다.
+     생년월일 묶음 = 라벨 + 칸 + 달력 피커 el(있으면) · 부르는 이름 묶음 = 라벨 + 칸 + 도움말 줄 · 태어난 시 = hourCell 이 이미 한 묶음.
+     손잡이 묶음(위)은 생년월일 묶음 밖 · 바로 뒤에 남는다(판 19i). 노드는 옮기기만 한다(사건 · id · 글자 · 차례 그대로).
+     ⛔공용 targetForm 은 안 바꾼다(그 사람 보기 면은 이 회차 밖) · 새 글자 0. 사이 값 = v2-couple.css 끝(묶음 규칙). 잠금 web/v2CouplePartnerGroups.test.js. */
+  fieldGroup(form, [form.querySelector('.v2-skeleton__target-label'), birthInput, birthPicker ? birthPicker.el : null]);
+  fieldGroup(form, [form.querySelector('.v2-skeleton__name-label'), form.querySelector('.v2-skeleton__name-input'), form.querySelector('.v2-skeleton__name-help')]);
   /** 상대 칸 → 양력 하나 + 음력 메타(달력 칸 없음 = 앞 판 digitsToISO 그대로 · 메타 0). */
   const readPartnerBirth = (text) => {
     if (!birthPicker) return { status: 'ok', birth: digitsToISO(text), meta: null };
