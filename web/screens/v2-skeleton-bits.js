@@ -115,6 +115,14 @@ export function targetForm(inputId, onGo, readBirth) {
   /* ⛔이름은 **두 번째 인자**로만 나간다 — 계산에 쓰는 자리(생일)와 **자리가 다르다**(제3조·03장). */
   go.addEventListener('click', () => onGo(input.value, name.value));
   form.appendChild(go);
+
+  /* ★★안 읽힌 생일을 말하는 **한 자리**(판정 0366 §14-2 1′ · 1″ · OPEN-1 (162)) — 「다음」 바로 위 · 한 줄(쌓임 0 · 다시 불러도 같은 노드).
+     글자 = birth.fillAll(v1 여덟 자리와 같은 키 · 새 글자 0) · 옷 = v2-step__note(보드 선례 꼴 · 새 클래스 0).
+     ★처음엔 DOM 에 **없다**(누른 뒤에만 선다 → 노트 없는 폼은 앞 판과 같은 자식 · 같은 간격 · 0366 §14-3 X4 초기 상태).
+     ⛔이 부품은 자리만 낸다 — 세우고(제출이 안 읽혔을 때) 걷는(칸 입력 · 읽힌 제출) 것은 부르는 면(궁합 · 그 사람 보기)이 한다. */
+  const birthNote = line('t-caption v2-step__note', t('birth.fillAll'));
+  form.showBirthNote = () => { if (birthNote.nextSibling !== go) form.insertBefore(birthNote, go); };
+  form.hideBirthNote = () => { birthNote.remove(); };
   return form;
 }
 

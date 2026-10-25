@@ -714,15 +714,18 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
        양력으로 바로 읽지 않는다) · 없으면 앞 판 그대로 digitsToISO. 음력 오류 둘은 칸 바로 아래 인라인(피커가 세운다 · 노트 0). */
     const read = readPartnerBirth(digits);
     if (read.status === 'lunarInvalid' || read.status === 'lunarOutOfRange') {
+      form.hideBirthNote();                                  // ★한 문장 — 음력 오류는 피커 인라인이 말한다(노트 0)
       birthPicker.validate();
       return;
     }
     const targetBirth = read.birth;
     if (!targetBirth) {
-      /* ⛔막다른 길로 두지 않는다 — 안 읽힌 것을 말한다(글자는 i18n · 7판엔 이 칸이 없어 기존 글자를 쓴다). */
-      steps.appendChild(line('t-caption v2-step__note', t('v2steps.birthLabel')));
+      /* ⛔막다른 길로 두지 않는다 — 안 읽힌 것을 말한다(판정 0366 §14-2 1′ · 1″ · (162)): 「다음」 바로 위 한 자리(targetForm) ·
+         글자 birth.fillAll · 쌓임 0(다시 눌러도 같은 한 줄) · 칸 입력이 걷는다(아래 input). 7판엔 이 상태가 없다(컴프 RC 0). */
+      form.showBirthNote();
       return;
     }
+    form.hideBirthNote();
     /* ★★**부르는 이름은 기기 안에만**(03장 한 줄 · 7판 7e) — ⛔계산 인자에 **안 넣는다**.
        아래 judgePair 가 받는 것은 **생일뿐**이고, 이름은 **틀 라벨**로만 간다. */
     /* ★틀 라벨(12a) — 부르는 이름이 없으면 칸의 자리표시 글자(「상대」 · 상대 보기 면과 같은 폴백 · 새 글자 0). */
@@ -796,6 +799,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
     hour.refill(b ? partnerHourOf(b) : null);
   };
   birthInput.addEventListener('input', () => {
+    form.hideBirthNote();                                    // ★칸에 글자가 오면 안 읽힌 생일 줄이 걷힌다(0366 §14-2 1″)
     refillHour();
     /* ★★저장된 부르는 이름 다시 채우기(0334 §3 A3)는 공용 칸이 든다(targetForm → wireNameRefill · 0336 §2-2 ② —
        상대 보기 · 보드와 **한 손**). 잠금 web/v2CoupleNameRefill.test.js · web/v2PartnerDoor.test.js. */

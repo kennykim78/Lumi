@@ -336,8 +336,9 @@ export function renderV2BoardLenses(person, when) {
   add.addEventListener('click', () => { if (rows.length < OTHERS_MAX) addRow(); });
   form.appendChild(add);
   form.appendChild(line('t-caption v2-board__name-help', t('v2steps.boardNameHelp')));
-  /* ⛔안 읽힌 칸을 말하는 줄은 **하나**다(앞 판은 누를 때마다 한 줄씩 쌓였다). */
-  const note = line('t-caption v2-step__note', t('v2steps.birthLabel'));
+  /* ⛔안 읽힌 칸을 말하는 줄은 **하나**다(앞 판은 누를 때마다 한 줄씩 쌓였다).
+     글자 = birth.fillAll(판정 0366 §14-2 1′ · 궁합 · 그 사람 보기와 같은 문장 · 앞 판 = 라벨 글자 「생년월일」 한 단어). */
+  const note = line('t-caption v2-step__note', t('birth.fillAll'));
   note.hidden = true;
   form.appendChild(note);
   const go = document.createElement('button');

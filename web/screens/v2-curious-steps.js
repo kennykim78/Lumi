@@ -145,7 +145,9 @@ export function renderV2CuriousSteps(when) {
 
   const form = targetForm('v2cur-target', (digits, rawName) => {
     const birth = digitsToISO(digits);
-    if (!birth) { out.appendChild(line('t-caption v2-step__note', t('v2steps.birthLabel'))); return; }
+    /* ★안 읽힌 생일 = 「다음」 바로 위 한 자리(targetForm · 판정 0366 §14-2 1′ · 1″ · (162)) · 글자 birth.fillAll · 쌓임 0 · 칸 입력이 걷는다(아래). */
+    if (!birth) { form.showBirthNote(); return; }
+    form.hideBirthNote();
     /* ★부르는 이름 — **기기 안에만** · ⛔아래 `judgeToday` 는 **생일만** 받는다(03장 한 줄).
        ★빈 칸 = 사람이 지웠다(공용 칸이 저장된 이름을 다시 채운다 · 0336 §2-2 ②). */
     const name = saveCallName(birth, rawName) || t('v2steps.namePlaceholder');
@@ -154,6 +156,7 @@ export function renderV2CuriousSteps(when) {
   });
   /* ★생년월일 칸 자리 글자 = 7e ① 상대 칸과 같은 키(판정 0336 §2-2 ③ · 새 글자 0 · 색은 이미 같은 표 값 — 0332 §2-10 G1). */
   form.querySelector('.v2-skeleton__target-input').placeholder = t('birth.hintFormat');
+  form.querySelector('.v2-skeleton__target-input').addEventListener('input', () => { form.hideBirthNote(); });
   body.appendChild(form);
 
   /* ★★궁합 면 「상대의 오늘 보기 ›」로 왔으면 **폼 없이** 그 사람의 오늘(판정 0336 §2-2 ① · 0334 §2-10 「폼은 주소 직접 진입에서만」).
