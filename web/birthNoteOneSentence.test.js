@@ -17,6 +17,7 @@
  * ⚠️안 보는 것: 픽셀 · 다크 · vi · 터치 · 음력 두 갈래(lunarInvalid/OutOfRange — 비-온보딩 폼엔 달력 옵션이 없어 서지 않는다) ·
  *   소프트잠금 경로의 mixed(칸 하나) · 시계 고정 2026-08-05 밖. 방 API 는 최소 목(join 폼만 필요).
  * ⚠️무겁다(브라우저). playwright 없으면 건너뛴다.
+ * ⚠️0366 OF2(D-OF3) — 1500 ms 안에 제출 단추가 안 붙으면 자리 fail(예전엔 조용한 통과 · 의도된 변화). 부하 때 흔들릴 면이다 — 흔들리면 시간을 늘리지 말고 원자료로 나.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -164,8 +165,12 @@ function walk() {
                「단추 없음」 까지 삼켜 v2 로 갈음된 판에서도 S2~S4 가 「눌린 척」 초록이었다. 있으나 disabled(호스트 · 소프트 게이트)는
                아래처럼 삼켜도 된다 — 클릭만 실패하고 단추는 있다. */
             const submitBtn = s.submit(page);
-            await submitBtn.waitFor({ state: 'attached', timeout: 1500 }).catch(() => {
-              throw new Error(`제출 단추 0 개 (${key})`);
+            /* ★0366 OF2(D-OF2) — waitFor 실패의 이름은 단추 수를 따로 재서 붙인다(strict 위반 · 다른 오류가 「0 개」 로 불리지 않게). */
+            await submitBtn.waitFor({ state: 'attached', timeout: 1500 }).catch(async (e) => {
+              const n = await submitBtn.count().catch(() => -1);
+              if (n === 0) throw new Error(`제출 단추 0 개 (${key})`);
+              if (n >= 2) throw new Error(`제출 단추 ${n} 개(strict) (${key})`);
+              throw new Error(`제출 단추 대기 실패 — 단추 ${n} 개 (${key}): ${String(e && e.message).split('\n')[0]}`);
             });
             await submitBtn.click({ timeout: 1500 }).catch(() => {});
             await page.waitForTimeout(300);
