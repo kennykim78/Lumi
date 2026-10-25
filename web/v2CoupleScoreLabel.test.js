@@ -120,7 +120,7 @@ function walk() {
         await input.click();
         await input.type(s.target.replace(/-/g, ''), { delay: 10 });
         await page.locator('.v2-skeleton__go').click();
-        const chip = page.locator(s.face === 'none' ? '.v2-steps__face-skip' : `.v2-steps__face[data-face="${s.face}"]`);
+        const chip = page.locator(s.face === 'none' ? '[data-face="none"]' : `.v2-steps__face[data-face="${s.face}"]`);
         await chip.waitFor({ state: 'visible', timeout: 20000 });
         await chip.click();
         if (s.face !== 'none') await page.locator('.v2-steps__picker .v2-steps__face-start').click();   // 7e ③(0334 B3)

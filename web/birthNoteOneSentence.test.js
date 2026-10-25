@@ -66,8 +66,11 @@ function serve() {
   });
 }
 
-const SELF = { 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1990-05-17' };
-const NOSELF = { 'lumi:ageConfirmed': '1' };
+/* ★0366 OF — v1 갈래 고정: 이 시험의 12 자리는 v1 폼이다. `v2CoupleDoor` 를 명시적으로 끈다(켠 판에선 `#/couple` 이 v2 로 갈음돼
+   dating · friend* · couple 이 v1 폼을 못 만난다). VN 은 켠 뒤에도 v1 을 쓴다 → 어느 나라 설정에도 기대지 않는다. */
+const V1_PIN = { 'lumi:flagOverrides': JSON.stringify({ v2CoupleDoor: false }) };
+const SELF = { 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1990-05-17', ...V1_PIN };
+const NOSELF = { 'lumi:ageConfirmed': '1', ...V1_PIN };
 const btn = (p, txt) => p.locator('button', { hasText: txt }).first();
 const act = (p, a) => p.locator(`[data-act="${a}"]`).first();
 
@@ -157,7 +160,14 @@ function walk() {
           if (s.go) { await s.go(page); await page.locator('.birth-picker').first().waitFor({ state: 'attached', timeout: 20000 }); await page.waitForTimeout(300); }
           const run = async (key, values) => {
             const sels = await fillSlots(page, s.n, values);
-            await s.submit(page).click({ timeout: 1500 }).catch(() => {});
+            /* ★0366 OF(163) — 제출 단추가 **0 개**면 던진다(자리 fail 로 기록 → S0 가 이름으로 말한다). 예전엔 `.catch(() => {})` 가
+               「단추 없음」 까지 삼켜 v2 로 갈음된 판에서도 S2~S4 가 「눌린 척」 초록이었다. 있으나 disabled(호스트 · 소프트 게이트)는
+               아래처럼 삼켜도 된다 — 클릭만 실패하고 단추는 있다. */
+            const submitBtn = s.submit(page);
+            await submitBtn.waitFor({ state: 'attached', timeout: 1500 }).catch(() => {
+              throw new Error(`제출 단추 0 개 (${key})`);
+            });
+            await submitBtn.click({ timeout: 1500 }).catch(() => {});
             await page.waitForTimeout(300);
             r.cases[key] = await visState(page);
             return sels;

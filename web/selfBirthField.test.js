@@ -250,7 +250,8 @@ function walk() {
 
       /* R7 다른 넷 — 달력 고르기 0 */
       {
-        const seed = { 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1993-05-21' };
+        /* ★0366 OF — v1 갈래 고정: `couple date` 는 v1 진입 폼이어야 한다(켠 판에선 v2 로 갈음돼 달력 칸 수가 달라진다). */
+        const seed = { 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1993-05-21', 'lumi:flagOverrides': JSON.stringify({ v2CoupleDoor: false }) };
         const out = {};
         for (const [id, url, act] of [
           ['couple date', '/public/index.html#/couple?s=date', null],

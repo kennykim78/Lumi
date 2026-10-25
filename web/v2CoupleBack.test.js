@@ -133,7 +133,7 @@ async function walkCouple(browser, base) {
     await page.locator('.v2-steps__face').first().waitFor({ state: 'visible', timeout: 20000 });
     const again = {
       faces: await page.locator('.v2-steps__face').count(),
-      skips: await page.locator('.v2-steps__face-skip').count(),
+      skips: await page.locator('[data-face="none"]').count(),   // ★0366 OF — 뜻으로 집는다(건너뛰기 단추 · data-face=none). 클래스는 방 입구 링크(roomEntryEl)와 공유한다
     };
     await page.locator('.v2-steps--couple .v2-steps__back').click();
     await page.locator('.v2-steps--couple .v2-steps__back').click();

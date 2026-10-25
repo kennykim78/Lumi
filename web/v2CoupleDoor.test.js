@@ -221,6 +221,8 @@ const BASE_SEED = {
   'lumi:v2hour:1994-03-02': '14',
 };
 const ON = { 'lumi:flagOverrides': JSON.stringify({ v2CoupleDoor: true }) };
+/* ★0366 OF — 꺼진 갈래(B2 · B5)는 플래그를 **명시적으로 끈다**: 나라 설정이 true 가 된 판에서도 「꺼진 판」 이어야 한다. */
+const OFF = { 'lumi:flagOverrides': JSON.stringify({ v2CoupleDoor: false }) };
 
 /* 시험마다 서버 · 브라우저 하나(끝나면 닫는다 — 공용 after 훅이 앞 시험 도중 브라우저를 닫은 일이 있다). */
 let ENV = null;
@@ -297,7 +299,7 @@ test('B1 ★켠 판 — #/couple 넷 → #/v2/couple 갈음 · 뒤로 가기 = �
 
 test('B2 ★꺼진 판 — #/couple 넷 = v1 그대로 · 홈 카드 bond/date 주소(꺼짐 v1 · 켬 v2)', OPTS, () => withEnv(async () => {
   for (const route of ROUTES) {
-    const r = await withPage(BASE_SEED, async (page, base, errors) => {
+    const r = await withPage({ ...BASE_SEED, ...OFF }, async (page, base, errors) => {
       await page.goto(`${base}/public/index.html#/people`, { waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(600);
       await goHash(page, route);
@@ -305,7 +307,7 @@ test('B2 ★꺼진 판 — #/couple 넷 = v1 그대로 · 홈 카드 bond/date �
     });
     assert.deepEqual(r, { hash: route, v2: false, errors: [] }, `꺼진 판 ${route}`);
   }
-  for (const [seed, want] of [[BASE_SEED, ['#/couple?s=bond', '#/couple?s=date']], [{ ...BASE_SEED, ...ON }, ['#/v2/couple?face=friend', '#/v2/couple?face=lover']]]) {
+  for (const [seed, want] of [[{ ...BASE_SEED, ...OFF }, ['#/couple?s=bond', '#/couple?s=date']], [{ ...BASE_SEED, ...ON }, ['#/v2/couple?face=friend', '#/v2/couple?face=lover']]]) {
     const got = [];
     for (const s of ['bond', 'date']) {
       got.push(await withPage(seed, async (page, base) => {
@@ -443,7 +445,7 @@ test('B4 ★(D-h) KR 상대 칸 달력 고르기 · VN 0 · 음력 윤달 몰라
 }));
 
 test('B5 ★(D-g) v1 진입 폼으로 산 리포트 → 보관함 재열람 pair_key · 화면 켠 판 = 꺼진 판', OPTS, () => withEnv(async () => {
-  const PREMIUM = { premiumEnabled: true };
+  const PREMIUM = { premiumEnabled: true, v2CoupleDoor: false }; // ★0366 OF — 산 길(v1 진입 폼) · 꺼진 재열람 모두 명시적으로 끈다
   const bought = await withPage({ ...BASE_SEED, 'lumi:flagOverrides': JSON.stringify(PREMIUM) }, async (page, base, errors) => {
     await page.goto(`${base}/public/index.html#/couple?s=date`, { waitUntil: 'domcontentloaded' });
     await page.locator('[data-role="partnerBirth"]').fill('1994.03.02');

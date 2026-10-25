@@ -66,10 +66,13 @@ const PEOPLE = [
   { id: 'p_lock2', nickname: '동료', birth: '1991-03-09', relation: 'work' },
 ];
 const BASE_SEED = { 'lumi:anonId': 'anon_fixed_0336r2', 'lumi:selfBirth': '1993-05-21', 'lumi:selfName': '민수', 'lumi:ageConfirmed': '1' };
+/* ★0366 OF — 이 시험은 v1 계약이다. `v2CoupleDoor` 를 **명시적으로 끈다**: 켠 판(K3 · 나라 설정 true)에선 `#/couple` 이 v2 로 갈음돼
+   v1 칸을 못 만난다. VN 은 켠 뒤에도 v1 을 쓴다 → 이 계약은 어느 나라 설정에도 기대지 않고 선다. */
+const V1_PIN = { 'lumi:flagOverrides': JSON.stringify({ v2CoupleDoor: false }) };
 const SEEDS = {
-  none: {},
-  self: BASE_SEED,
-  people: { ...BASE_SEED, 'lumi:people': JSON.stringify(PEOPLE) },
+  none: { ...V1_PIN },
+  self: { ...BASE_SEED, ...V1_PIN },
+  people: { ...BASE_SEED, ...V1_PIN, 'lumi:people': JSON.stringify(PEOPLE) },
 };
 
 /* 결과 뷰 재현 — `resumeSave('couple',…)` 가 쓰는 sessionStorage 키(app.js). 상대 생일 제출과 같은 경로. */

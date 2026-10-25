@@ -103,7 +103,7 @@ async function coupleStepOne(page, { name, hour }) {
   if (name != null) await page.locator('#v2c-target-name').fill(name);
   if (hour != null) await page.locator('#v2c-target-hour').selectOption(String(hour));
   await page.locator('.v2-steps--couple .v2-skeleton__go').click();
-  await page.locator('.v2-steps__face-skip').click();
+  await page.locator('[data-face="none"]').click();
   await page.locator('[data-couple-step="attract"]').waitFor({ state: 'visible' });
 }
 
@@ -183,7 +183,7 @@ async function coupleClear(browser, base) {
     const refilled = await page.locator('#v2c-target-name').inputValue();
     await page.locator('#v2c-target-name').fill('');
     await page.locator('.v2-steps--couple .v2-skeleton__go').click();
-    await page.locator('.v2-steps__face-skip').waitFor({ state: 'visible' });
+    await page.locator('[data-face="none"]').waitFor({ state: 'visible' });
     return { refilled, stored: await nameOf(page, TARGET), errors };
   } finally { await ctx.close(); }
 }
