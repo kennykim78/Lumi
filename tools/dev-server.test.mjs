@@ -59,7 +59,7 @@ test('W1b kr · vn config 바이트 == JSON.stringify(parse, null, 2) + 개행 �
   for (const p of CONFIGS) {
     const raw = fileBytes(p).toString('utf8');
     assert.equal(raw, JSON.stringify(JSON.parse(raw), null, 2) + '\n',
-      p + ' 가 stringify(…,2)+개행 과 달라졌다 — 빨개지면 W1 이 재직렬화를 보게 된 것이니 W1b 와 머리 ⚠️ 줄을 같이 지워라');
+      p + ' config 바이트가 stringify 꼴과 달라졌다 → W1 이 이제 재직렬화를 가린다(CR 이면 crlf 먼저) · W1b 와 ⚠️ 줄을 같이 지워라');
   }
 });
 

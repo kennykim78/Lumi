@@ -23,6 +23,8 @@
  *   · 동시 합류 경합(FOR UPDATE 직렬화) — 요청은 하나씩 보낸다.
  *   · 클라(web/roomClient.js · join.js)가 이 키를 읽는 길 — DR 몫.
  *   · ±1 일 경계(자정 직전 · 시간대가 다른 DB) — 로컬 DB 시계 = 이 기기 시계.
+ *   · ⚠️(0366 OF · qa-DBM F2) 「연결 바뀜」 사유는 지금 안 난다 — `conn` 은 reader 가 시작에 한 번만 읽는다 → 이 사유는 도달 불가. 이름은 지우지 않았다.
+ *     실제 끊김은 「질의 오류 … gone away」 로 잡힌다(qa-DBM 4c 실증). 동작 손 0.
  *
  * ★0364 §16-3 측정기 규칙 — **미리 선언한 N 판**(아래 `BUNDLE_N`) 묶음이 게이트다. **단일 판 exit 는 게이트가 아니다**(mysql.exe 빈 stdout 이 판 단위 43 % 라 단일 판 exit 0 은 운이다).
  *   `node tools/room-pair-cols-harness.mjs --bundle` = 자식 프로세스로 한 판씩 N 번(같은 프로세스 밖 · 판마다 시작 HEAD · DB 원복 확인 · 판마다 원자료 폴더) →

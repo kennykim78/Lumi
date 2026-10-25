@@ -8,6 +8,7 @@
  *   (S5) `LUMI_SMOKE_PAIR` 가 '1' 이 아닌 다른 값(yes) → 「값 모름」 줄 · exit 1 (모르면 터진다) · room.php 요청은 여전히 검사 2·3 의 2 뿐
  * ⚠️ S4 의 요청 수는 목 앞에 세운 계수 프록시가 센다(smoke.sh 가 부르는 curl 이 거치는 길의 room.php 요청만 — 같은 호스트의 다른 길·content.php 는 세지 않는다).
  * ⚠️ 못 보는 것: 실제 PHP/MySQL 의 응답(목은 `api/room.php` 와 같은 규칙을 따라가지만 PHP 가 아니다 — 프로덕은 배포 스모크가 본다) · 기존 검사 1~3 의 CORS 줄(목은 ACAO 를 안 보낸다 → 전체 종료 코드는 1 이 정상이다).
+ * ⚠️ S5 exit 1 은 목 CORS ✗ 와 구별 안 된다 — 값 모름 → FAIL=1 은 0366 qa-SG ACAO 프록시가 확인(목 앞에 ACAO 를 붙이는 프록시를 상주시키면 smoke.test 가 무거워져 두지 않았다).
  * 환경: `sh` · `curl` 이 PATH 에 있어야 한다(`npm run deploy` 가 이미 `sh` 에 기댄다) — 없으면 건너뛰지 않고 **실패**한다(skip 0).
  */
 import test from 'node:test';

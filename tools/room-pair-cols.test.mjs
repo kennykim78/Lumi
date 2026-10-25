@@ -533,7 +533,9 @@ function phpFnBody(src, name) {
 function resolveCapBind(phpSrc, { whole = false } = {}) {
   const src = stripPhpComments(phpSrc);
   const body = whole ? src : phpFnBody(src, 'room_resolve');
-  const cmp = /(\$\w+)\s*(>=|<=|===|!==|==|!=|<>|>|<)\s*(\$\w+)/g;
+  /* ★0366 OF(④ · qa-DBM F1) — 우변은 **꾸밈 없는** 변수 하나다: 뒤에 산술(`- 1` · `+` · `*`) · 호출 괄호 · 인덱스 · `->` · 이어진 글자가 오면
+     이 식은 안 잡힌다 → 「정확히 하나」 단언이 빨강이 된다(뮤턴트 Q3off `$count >= $cap - 1`). 전엔 우변 뒤를 안 봐서 `$cap - 1` 도 「$count >= $cap」 로 초록이었다. */
+  const cmp = /(\$\w+)\s*(>=|<=|===|!==|==|!=|<>|>|<)\s*(\$\w+)(?!\w|\s*[-+*\/%.\[(])/g;
   const capCmps = [...body.matchAll(cmp)].filter((m) => m[1] === '$cap' || m[3] === '$cap').map((m) => m[1] + ' ' + m[2] + ' ' + m[3]);
   const countCall = /q\(\s*'SELECT COUNT\(\*\) AS c FROM members WHERE room_id = \?'\s*,\s*\[/g;
   const binds = [...body.matchAll(countCall)].map((m) => {
@@ -545,7 +547,7 @@ function resolveCapBind(phpSrc, { whole = false } = {}) {
   return { lines: body.split('\n').length, capCmps, binds, roomFromCode, countFromQuery };
 }
 
-test('PC16e ★(158) 뮤턴트 대조 — Q1 cap `>` · Q2 바인드 [$code] 는 빨강 · 고친 판 초록 · 구간을 못 자르면 던진다 · 몸 자르기가 짐을 진다', (t) => {
+test('PC16e ★(158) 뮤턴트 대조 — Q1 cap `>` · Q2 바인드 [$code] · Q3off 우변 `$cap - 1` 은 빨강 · 고친 판 초록 · 구간을 못 자르면 던진다 · 몸 자르기가 짐을 진다', (t) => {
   const src = read('api/room.php');
   const at = src.indexOf('function room_resolve(');
   assert.ok(at > 0, 'room_resolve 를 못 찾았다');
@@ -561,6 +563,7 @@ test('PC16e ★(158) 뮤턴트 대조 — Q1 cap `>` · Q2 바인드 [$code] 는
   const mutants = {
     Q1: inResolve('if ($count >= $cap) {', 'if ($count > $cap) {'),
     Q2: inResolve("[$room['id']])->fetch()['c']", '[$code])->fetch()[\'c\']'),
+    Q3off: inResolve('if ($count >= $cap) {', 'if ($count >= $cap - 1) {'),   // ★0366 OF — 우변 꾸밈(off-by-one) · 우변 뒤를 안 보던 자가 초록으로 놓쳤다
   };
   const red = [];
   const verdicts = {};
@@ -572,9 +575,9 @@ test('PC16e ★(158) 뮤턴트 대조 — Q1 cap `>` · Q2 바인드 [$code] 는
   // 집계와 이름을 따로 뽑아 어긋나면 INVALID
   const redCount = Object.values(verdicts).filter((v) => v === '빨강').length;
   assert.equal(redCount, red.length, 'INVALID — 집계 ' + redCount + ' ≠ 이름 ' + red.join(','));
-  t.diagnostic('room_resolve 몸 ' + good.lines + ' 줄 · cap 비교 ' + good.capCmps.length + '/1 · COUNT 바인드 ' + good.binds.length + '/1 · 뮤턴트 ' + Object.keys(mutants).length + ' · 빨강 ' + redCount + ' [' + red.join(',') + ']');
+  t.diagnostic('room_resolve 몸 ' + good.lines + ' 줄 · cap 비교 ' + good.capCmps.length + '/1 · 우변 = 꾸밈 없는 $cap · COUNT 바인드 ' + good.binds.length + '/1 · 뮤턴트 ' + Object.keys(mutants).length + ' · 빨강 ' + redCount + ' [' + red.join(',') + ']');
   assert.ok(isGreen(good), '고친 판(HEAD room.php)이 초록이 아니다: ' + JSON.stringify(good));
-  assert.deepEqual(red, ['Q1', 'Q2'], '뮤턴트가 빨강이 아니다: ' + JSON.stringify(verdicts));
+  assert.deepEqual(red, ['Q1', 'Q2', 'Q3off'], '뮤턴트가 빨강이 아니다: ' + JSON.stringify(verdicts));
   // 몸 자르기가 짐을 진다 — 파일 전체를 보면 join 의 같은 꼴이 섞여 Q1 이 숨는다(cap 비교 2 개)
   const wholeQ1 = resolveCapBind(mutants.Q1, { whole: true });
   assert.ok(wholeQ1.capCmps.includes('$count >= $cap') && wholeQ1.capCmps.length === 2, '대조 — 파일 전체 스캔은 join 의 >= 를 같이 본다: ' + JSON.stringify(wholeQ1.capCmps));
