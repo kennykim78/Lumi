@@ -537,10 +537,13 @@ function resolveCapBind(phpSrc, { whole = false } = {}) {
      · 우변 뒤(lookahead): 이어진 글자 · 산술 `- + * / %` · 이음 `.` · 인덱스 `[` · 호출 `(` · `< > | & ^` · 삼항 `?` 가 오면 거부
        (뮤턴트 Q3off `$cap - 1` · R_shift `$cap << 1` · R_bitor `$cap | 1`). 한 글자 `&` `|` 도 막으므로 `&& ||` 이음도 거부 = 빨강 쪽으로 틀린다(조용한 초록이 아니다).
      · 좌변 앞(lookbehind · 공백 건너뜀): 단항 `- ! ~` · 이항 `+ - * / % . ^` · 한 글자 `&` `|` · `<<` `>>` 뒤의 변수는 거부(뮤턴트 L_prefix `1 + $count` · L_neg `-$count`). `&& ||` 뒤는 정상 꼴이라 둔다.
-     · 못 무는 꼴 8(= 이 식이 안 막는다 · 프로브로 초록 확인 · 목록과 개수의 단일 출처 = NOT_BITTEN · PC16f 가 잠근다):
+     · 못 무는 꼴 = 프로브한 표본 18 · 전수 아님(= 이 식이 안 막는다고 **본** 꼴들 · 프로브로 초록 확인 · 목록 = NOT_BITTEN · 개수 상수 = NOT_BITTEN_COUNT · PC16f 가 잠근다).
+       ★전수 목록은 존재하지 않는다 — 논리 감싸기 부류는 원리적으로 열려 있다(이 자는 분기를 안 본다 · 서버 쪽 실증은 smoke 의 pair 셋째 join 409):
        앞 넷 — 변수 바로 앞 형변환 `(int)$count` · 비교 사슬 `$x > $count >= $cap` · 삼항 `: $count` · 앞 `=` 대입 꼴 `$a = $count >= $cap`.
        뒤 넷 — 논리 감싸기: 부정 `!($count >= $cap)` · 뒤에 OR true `($count >= $cap) || true` · 앞에 true OR `true || ($count >= $cap)` · 앞에 false AND `false && ($count >= $cap)`
        (뒤 둘은 괄호 없이도 초록 · 부정 `!$count >= $cap` 괄호 없는 꼴과 `$count >= $cap || true` 는 빨강 = 막힌다). 뒤 넷은 비교의 뜻을 뒤집거나 늘 참·늘 거짓으로 만드는 꼴이라 앞 넷보다 위험하다 —
+       0366 TQ(D-T2-1 · qa-T 독립 탐침 10) 덧 열 — 등호 `=== false` · 뒤 `&& false` · 단어 연산 `or true` · `false and` · 억제 `@$count` · `xor true` · `!= true` · 이중 부정 `!!(…)` · 앞 `0 && (…)` · 겹괄호 부정 `!((…))`.
+       그중 분기 뜻을 뒤집거나 늘 참·늘 거짓으로 만드는 꼴이 대부분이다(`@$count` 는 오류 억제라 뜻은 같다) —
        ★이 자는 「cap 비교가 하나 있다」 까지만 말하고 「그 비교가 분기를 정한다」 는 말하지 않는다. */
   const cmp = /(?<![-!~+*\/%.^]\s*)(?<!(?<!&)&\s*)(?<!(?<!\|)\|\s*)(?<!<<\s*)(?<!>>\s*)(\$\w+)\s*(>=|<=|===|!==|==|!=|<>|>|<)\s*(\$\w+)(?!\w|\s*[-+*\/%.\[(<>|&^?])/g;
   const capCmps = [...body.matchAll(cmp)].filter((m) => m[1] === '$cap' || m[3] === '$cap').map((m) => m[1] + ' ' + m[2] + ' ' + m[3]);
@@ -554,7 +557,9 @@ function resolveCapBind(phpSrc, { whole = false } = {}) {
   return { lines: body.split('\n').length, capCmps, binds, roomFromCode, countFromQuery };
 }
 
-/** ★0366 TV(qa-VN2 D3) — 비교식 자가 **못 무는 꼴** 전수(이름 · room_resolve 안 `if ($count >= $cap) {` 를 갈음할 글). 위 주석 · PC16e 진단 문장 · PC16f 가 이 목록 하나에서 나온다. */
+/** ★0366 TQ(D-T2-1) — 못 무는 꼴 **프로브한 표본**의 개수(주석 · 진단 문장 · 개수 단언이 이 한 상수를 읽는다 · 목록 길이와 어긋나면 PC16f 가 빨강). 표본이지 전수가 아니다. */
+const NOT_BITTEN_COUNT = 18;
+/** ★0366 TV(qa-VN2 D3) + TQ(D-T2-1) — 비교식 자가 **못 무는 꼴** 중 프로브한 표본(이름 · room_resolve 안 `if ($count >= $cap) {` 를 갈음할 글). 전수 아님 — 논리 감싸기 부류는 열려 있다. PC16e 진단 문장 · PC16f 가 이 목록에서 나온다. */
 const NOT_BITTEN = [
   ['cast', 'if ((int)$count >= $cap) {'],
   ['chain', 'if ($x > $count >= $cap) {'],
@@ -564,6 +569,17 @@ const NOT_BITTEN = [
   ['or_true', 'if (($count >= $cap) || true) {'],
   ['true_or', 'if (true || ($count >= $cap)) {'],
   ['false_and', 'if (false && ($count >= $cap)) {'],
+  /* ★0366 TQ(D-T2-1) — qa-T 독립 탐침 열(raw-tool-mut.mjs PROBE · 이름은 그 탐침의 것). */
+  ['eq_false', 'if ($count >= $cap === false) {'],
+  ['and_false_after', 'if (($count >= $cap) && false) {'],
+  ['or_kw', 'if ($count >= $cap or true) {'],
+  ['and_kw', 'if (false and $count >= $cap) {'],
+  ['at', 'if (@$count >= $cap) {'],
+  ['xor_kw', 'if ($count >= $cap xor true) {'],
+  ['neq_true', 'if (($count >= $cap) != true) {'],
+  ['double_not', 'if (!!($count >= $cap)) {'],
+  ['and_zero_before', 'if (0 && ($count >= $cap)) {'],
+  ['nested_paren_not', 'if (!(($count >= $cap))) {'],
 ];
 
 test('PC16e ★(158) 뮤턴트 대조 — Q1 cap `>` · Q2 바인드 [$code] · Q3off 우변 `$cap - 1` 은 빨강 · 고친 판 초록 · 구간을 못 자르면 던진다 · 몸 자르기가 짐을 진다', (t) => {
@@ -603,7 +619,7 @@ test('PC16e ★(158) 뮤턴트 대조 — Q1 cap `>` · Q2 바인드 [$code] · 
   // 집계와 이름을 따로 뽑아 어긋나면 INVALID
   const redCount = Object.values(verdicts).filter((v) => v === '빨강').length;
   assert.equal(redCount, red.length, 'INVALID — 집계 ' + redCount + ' ≠ 이름 ' + red.join(','));
-  t.diagnostic('room_resolve 몸 ' + good.lines + ' 줄 · cap 비교 ' + good.capCmps.length + '/1 · 비교식 = 꾸밈 없는 두 변수(우변 뒤 산술·이음·인덱스·호출·`< > | & ^ ?` 거부 · 좌변 앞 단항·이항·한 글자 `& |`·`<< >>` 거부 · 못 무는 꼴 ' + NOT_BITTEN.length + ' = ' + NOT_BITTEN.map((x) => x[0]).join('·') + ' — 뒤 넷은 논리 감싸기 · PC16f 가 잠금) · COUNT 바인드 ' + good.binds.length + '/1 · 뮤턴트 ' + Object.keys(mutants).length + ' · 빨강 ' + redCount + ' [' + red.join(',') + ']');
+  t.diagnostic('room_resolve 몸 ' + good.lines + ' 줄 · cap 비교 ' + good.capCmps.length + '/1 · 비교식 = 꾸밈 없는 두 변수(우변 뒤 산술·이음·인덱스·호출·`< > | & ^ ?` 거부 · 좌변 앞 단항·이항·한 글자 `& |`·`<< >>` 거부 · 못 무는 꼴(프로브한 표본) ' + NOT_BITTEN.length + ' = ' + NOT_BITTEN.map((x) => x[0]).join('·') + ' — 프로브한 표본 ' + NOT_BITTEN_COUNT + ' · 전수 아님 · 논리 감싸기 부류는 열려 있다 · PC16f 가 잠금) · COUNT 바인드 ' + good.binds.length + '/1 · 뮤턴트 ' + Object.keys(mutants).length + ' · 빨강 ' + redCount + ' [' + red.join(',') + ']');
   assert.ok(isGreen(good), '고친 판(HEAD room.php)이 초록이 아니다: ' + JSON.stringify(good));
   assert.equal(Object.keys(mutants).length, EXPECT_RED.length, 'INVALID — 뮤턴트 ' + Object.keys(mutants).length + ' ≠ 기대 이름 ' + EXPECT_RED.length);
   assert.deepEqual(red, EXPECT_RED, '뮤턴트가 빨강이 아니다: ' + JSON.stringify(verdicts));
@@ -618,7 +634,7 @@ test('PC16e ★(158) 뮤턴트 대조 — Q1 cap `>` · Q2 바인드 [$code] · 
   assert.equal(matchClose("[$a['x]'], ']']", 0), "[$a['x]'], ']']".length - 1);
 });
 
-test('PC16f ★0366 TV(qa-VN2 D3) — 비교식 자가 못 무는 꼴 = NOT_BITTEN 8 전수 초록(못 묾) · 막히는 대조 둘은 빨강 · 목록 = 진단 문장', (t) => {
+test('PC16f ★0366 TV(qa-VN2 D3)+TQ(D-T2-1) — 비교식 자가 못 무는 꼴 = 프로브한 표본 ' + NOT_BITTEN_COUNT + ' 초록(못 묾) · 전수 아님(논리 감싸기 부류는 열려 있다 · 이 자는 분기를 안 본다) · 막히는 대조 둘은 빨강 · 목록 = 진단 문장', (t) => {
   const src = read('api/room.php');
   const at = src.indexOf('function room_resolve(');
   const FROM = 'if ($count >= $cap) {';
@@ -626,16 +642,16 @@ test('PC16f ★0366 TV(qa-VN2 D3) — 비교식 자가 못 무는 꼴 = NOT_BITT
   assert.equal(tail.split(FROM).length - 1, 1, '표지 「' + FROM + '」 가 room_resolve 뒤에 정확히 1 회가 아니다(INVALID)');
   const swap = (to) => src.slice(0, at) + tail.replace(FROM, () => to);
   const bites = (to) => JSON.stringify(resolveCapBind(swap(to)).capCmps) !== JSON.stringify(['$count >= $cap']);   // true = 자가 안다(빨강)
-  assert.equal(NOT_BITTEN.length, 8, '목록 개수 ≠ 8 (주석 「못 무는 꼴 8」 과 어긋남)');
+  assert.equal(NOT_BITTEN.length, NOT_BITTEN_COUNT, '목록 개수 ' + NOT_BITTEN.length + ' ≠ ' + NOT_BITTEN_COUNT + ' (주석 · 진단 문장의 「프로브한 표본」 개수와 어긋남 — NOT_BITTEN_COUNT 와 목록을 같이 고쳐라)');
   assert.equal(new Set(NOT_BITTEN.map((x) => x[0])).size, NOT_BITTEN.length, '이름 중복');
   const notBitten = NOT_BITTEN.filter(([, to]) => !bites(to)).map((x) => x[0]);
   const bitten = NOT_BITTEN.filter(([, to]) => bites(to)).map((x) => x[0]);
   // 막히는 대조(양성) — 같은 논리 감싸기라도 괄호 없는 이 둘은 자가 문다. 이 대조가 초록이면 자가 느슨해졌거나 프로브가 죽은 것이다.
   const CONTROL_BITTEN = ['if (!$count >= $cap) {', 'if ($count >= $cap || true) {'];
   const controlBitten = CONTROL_BITTEN.filter((to) => bites(to)).length;
-  t.diagnostic('못 무는 꼴 ' + notBitten.length + '/' + NOT_BITTEN.length + ' [' + notBitten.join(',') + '] · 이 중 이름 목록 밖 물림 ' + bitten.length + ' · 막히는 대조 ' + controlBitten + '/' + CONTROL_BITTEN.length + ' · 자 = cap 비교의 존재만 보고 분기를 정하는지는 안 본다');
+  t.diagnostic('못 무는 꼴 ' + notBitten.length + '/' + NOT_BITTEN.length + ' [' + notBitten.join(',') + '] · 이 중 이름 목록 밖 물림 ' + bitten.length + ' · 막히는 대조 ' + controlBitten + '/' + CONTROL_BITTEN.length + ' · 프로브한 표본 ' + NOT_BITTEN_COUNT + ' · 전수 아님(논리 감싸기 부류는 열려 있다) · 자 = cap 비교의 존재만 보고 분기를 정하는지는 안 본다');
   assert.deepEqual(bitten, [], '목록의 꼴이 이제 막힌다(자가 좁아졌다 — 목록·주석·진단을 같이 고쳐라): ' + bitten.join(','));
-  assert.equal(notBitten.length, 8);
+  assert.equal(notBitten.length, NOT_BITTEN_COUNT);
   assert.equal(controlBitten, CONTROL_BITTEN.length, '막히는 대조가 안 막힌다(프로브 INVALID)');
 });
 
