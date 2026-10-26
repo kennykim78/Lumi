@@ -10,7 +10,7 @@
 import { t } from '../i18nClient.js';
 import { digitsToISO } from '../ui/birthField.js';
 import { callNameOf } from '../callName.js';
-import { fieldError } from '../ui/feedback/fieldError.js';
+import { fieldError, revealFieldError } from '../ui/feedback/fieldError.js';
 
 /**
  * ★★부르는 이름 다시 채우기 — 이름 칸이 있는 곳 전부(궁합 · 상대 보기 · 보드)가 이 한 손을 쓴다(판정 0336 §2-2 ② · 0334 §3 A3 꼴).
@@ -130,7 +130,7 @@ export function targetForm(inputId, onGo, readBirth) {
     const msg = cap ? cap.querySelector('.feedback-field-error__msg') : null;
     return msg ? msg.textContent : null;
   };
-  form.showBirthNote = (text = t('birth.fillAll')) => { fieldError(input, text); shown = text; };
+  form.showBirthNote = (text = t('birth.fillAll')) => { fieldError(input, text); shown = text; revealFieldError(input); };   // ★제출이 세운 순간에만 그 칸을 창 안으로 · 포커스(0366 §17-2 1 · 입력 중 실시간은 피커 몫 = 손 0)
   form.hideBirthNote = () => {
     if (shown !== null && capText() === shown) fieldError(input, null);
     shown = null;

@@ -16,7 +16,7 @@ import { judgeToday } from '../../engine/judge.js';
 import { getRoom, isError } from '../roomClient.js';
 import { startPolling } from '../poller.js';
 import { toast } from '../ui/feedback/toast.js';
-import { fieldError } from '../ui/feedback/fieldError.js';
+import { fieldError, revealFieldError } from '../ui/feedback/fieldError.js';
 import { ConnectionBanner } from '../ui/ConnectionBanner.js';
 import { renderTo as renderQrTo } from '../qr.js';
 import { joinUrlFor } from '../urls.js';
@@ -429,7 +429,7 @@ export function guestJoinView({ hostName, today, pickerLabels, calendar = null, 
      ⛔무엇을 안 읽힘으로 보나는 앞 판 그대로(판정 손 0). */
   const showNote = (text) => { note.textContent = text; note.hidden = !text; };
   input.addEventListener('input', () => showNote(''));
-  const birthError = (text) => { showNote(''); fieldError(input, text); };   // 한 문장 — 합류 오류 줄은 비우고 칸에
+  const birthError = (text) => { showNote(''); fieldError(input, text); revealFieldError(input); };   // 한 문장 — 합류 오류 줄은 비우고 칸에 · 제출이 세운 순간 그 칸을 창 안으로 · 포커스(0366 §17-2 1)
 
   go.addEventListener('click', () => {
     let read;

@@ -296,6 +296,8 @@ async function openSurface(browser, s, w, h) {
     await ctx.route('**/api/room.php?action=get*', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: J(room) }));
   }
   const page = await ctx.newPage();
+  /* ★0366 VN3: 제출이 오류 칸을 굴린다(revealFieldError) — smooth 굴림 도중을 재면 N=3 이 흔들린다(실측: scrollY 86↔66). 이 파일 전부 reduced-motion(즉시 'auto')로 잰다. */
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   page.setDefaultTimeout(15000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
@@ -434,6 +436,126 @@ test('ⓕ ★음력 오류 경로(KR 피커 · 궁합 · 방 손님) — 일곱 
     t.diagnostic(`어긋난 자리 ${names.length}`);
     for (const n of names) t.diagnostic(`  ${n}`);
     assert.deepEqual(names, [], `★음력 경로 어긋난 자리 ${names.length}`);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+});
+
+/* ══ ⓘ ★0366 VN3 — 제출이 생일 오류를 세운 순간 **그 칸이 창 안으로** 온다(굴리기 + 포커스) · design.md §10 계층 1 · 판정 0366 §17-2 1 ══
+ *
+ * ★ⓔ(위)가 초록이었는데 WR 걷기(360-199502-next2.png · 430-199502-next2.png)에서 오류 줄이 창 밖이었던 까닭 — **관측 창이 좁았다**
+ *   (원인 = 위 코드를 읽은 추정 · ⓔ 본문 외 실측은 이 ⓘ 의 HEAD 빨강):
+ *   ① ⓔ 의 「창 안」 단언(misses 의 e-firstScreen · e-view)은 `w === 360 && c.id === 'empty'` 한 칸에만 걸린다 — 199502(short)에는 창 단언이 **없다**.
+ *   ② 그 한 칸도 칸을 **안 건드리고**(달력 패널 닫힘) `scrollTo(0,0)` 에서 누른다 → 오류 줄은 처음부터 첫 화면 안이라 **굴리지 않아도 초록**.
+ *   ③ 199502 를 치면 달력 패널이 펼쳐져 「다음」 이 칸에서 멀어지고(문서 ~1333), 사람은 「다음」이 보이게 굴려 누른다 → 칸 · 오류 줄은 위로 나간다.
+ *   이 ⓘ 는 그 상태(패널 열림 · 「다음」을 창 아래쪽에 두고 누름)를 잰다. 방 손님(칸이 첫 화면 위) · 빈칸 패널 닫힘 = 대조군.
+ *   reduced-motion 에뮬(behavior 'auto' = 즉시)로 잰다 — smooth 는 기다림이 필요하다(N=3 같음을 위해).
+ *   ⚠️이 자가 안 보는 것: smooth 굴림 중간 프레임 · 자판이 열린 폭 · VN 달력 없는 컨텍스트 · 음력 오류 경로(피커 몫).
+ */
+export const REVEAL_SURFACES = Object.freeze(SURFACES.map((s) => s.id));
+export const REVEAL_CASES = Object.freeze([
+  Object.freeze({ id: 'short', value: '199502' }),
+  Object.freeze({ id: 'empty', value: '' }),
+]);
+
+/** 누른 뒤 원자료 → 어긋난 자리 이름(순수 몸). raw = { capCount, viewTop, viewBottom, firstScreenEnd, focusOk, goInViewBefore }. */
+export function revealMisses(tag, raw) {
+  const out = [];
+  if (!raw.goInViewBefore) out.push(`${tag} pre-go-not-in-view`);
+  if (raw.capCount !== 1) { out.push(`${tag} i-cap ${raw.capCount}`); return out; }
+  if (raw.viewTop < 0) out.push(`${tag} i-above ${raw.viewTop}`);
+  if (raw.viewBottom > raw.firstScreenEnd) out.push(`${tag} i-below ${raw.viewBottom}>${raw.firstScreenEnd}`);
+  if (!raw.focusOk) out.push(`${tag} i-focus`);
+  return out;
+}
+
+/** 누르기 전 — 「다음」을 창 아래쪽(탭바 위 8px)에 두도록 최소로 굴린다(사람이 단추가 보이게 굴려 누르는 자리). */
+function placeGoAtBottom(arg) {
+  const tab = document.querySelector('nav.tabbar');
+  const tabH = tab && tab.getBoundingClientRect().height > 0 ? tab.getBoundingClientRect().height : 0;
+  const el = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === arg.goName);
+  const b = el.getBoundingClientRect();
+  const want = innerHeight - tabH - 8;
+  window.scrollBy(0, b.bottom - want);
+  const a = el.getBoundingClientRect();
+  return { inView: a.top >= 0 && a.bottom <= innerHeight - tabH, docH: Math.round(document.documentElement.scrollHeight) };
+}
+
+function probeReveal(arg) {
+  const tab = document.querySelector('nav.tabbar');
+  const tabH = tab && tab.getBoundingClientRect().height > 0 ? tab.getBoundingClientRect().height : 0;
+  const fields = [...document.querySelectorAll(arg.sel)];
+  const target = fields[fields.length - 1];
+  const caps = [...document.querySelectorAll('.feedback-field-error')].filter((c) => c.parentElement === target.parentElement);
+  const b = caps[0] ? caps[0].getBoundingClientRect() : null;
+  return {
+    capCount: caps.length,
+    viewTop: b ? Math.round(b.top * 10) / 10 : null,
+    viewBottom: b ? Math.round(b.bottom * 10) / 10 : null,
+    firstScreenEnd: innerHeight - tabH,
+    focusOk: document.activeElement === target,
+  };
+}
+
+test('ⓘ revealMisses — 순수 몸: 창 위 · 창 아래 · 포커스 · 노드 수 · 단추가 안 보이던 전제 — 어긋나면 이름', () => {
+  const ok = { capCount: 1, viewTop: 300, viewBottom: 320, firstScreenEnd: 700, focusOk: true, goInViewBefore: true };
+  assert.deepEqual(revealMisses('t', ok), []);
+  assert.deepEqual(revealMisses('t', { ...ok, viewTop: -40, viewBottom: -20 }).map((x) => x.split(' ')[1]), ['i-above']);
+  assert.deepEqual(revealMisses('t', { ...ok, viewTop: 900, viewBottom: 920 }).map((x) => x.split(' ')[1]), ['i-below']);
+  assert.deepEqual(revealMisses('t', { ...ok, focusOk: false }).map((x) => x.split(' ')[1]), ['i-focus']);
+  assert.deepEqual(revealMisses('t', { ...ok, capCount: 0 }).map((x) => x.split(' ')[1]), ['i-cap']);
+  assert.deepEqual(revealMisses('t', { ...ok, goInViewBefore: false }).map((x) => x.split(' ')[1]), ['pre-go-not-in-view']);
+});
+
+test('ⓘ ★v2 생일 칸 네 면 — 달력 패널이 펼쳐진 채 「다음」을 눌러도 오류 줄이 창 안 · 그 칸에 포커스(reduced-motion 즉시 굴림) · 360/430 × {199502 · 빈칸} · N=3', { skip: SKIP, timeout: 900000 }, async (t) => {
+  const { chromium } = await import('playwright');
+  const { fontsInPage } = await import('./v2FontProbe.js');
+  const { server, base } = await serve();
+  const browser = await chromium.launch();
+  const names = [];
+  try {
+    for (const [w, h] of SIZES) {
+      for (const s of SURFACES) {
+        for (const c of REVEAL_CASES) {
+          const tag = `${w}-${s.id}-${c.id}`;
+          const rounds = [];
+          for (let i = 0; i < 3; i += 1) {
+            const { ctx, page, errors } = await openSurface(browser, s, w, h);
+            try {
+              await page.goto(`${base}${s.path}`, { waitUntil: 'domcontentloaded' });
+              await page.locator(s.births).first().waitFor({ state: 'visible', timeout: 20000 });
+              await page.evaluate(() => window.scrollTo(0, 0));
+              const go = await goButton(page, s, tag);
+              const loc = page.locator(s.births);
+              const n = await loc.count();
+              /* 보드 = 앞 줄은 읽히는 생일 · 마지막 줄만 입력값(둘째 줄만 빈칸/덜 적음). 나머지 면 = 한 칸에 입력값(빈칸은 안 건드림). */
+              for (let k = 0; k < n - 1; k += 1) await loc.nth(k).fill('19900101');
+              if (c.value) await loc.nth(n - 1).fill(c.value);
+              await page.waitForTimeout(100);
+              /* ★글꼴 적재 대기 — 고정 안 한 상태 변수였다(0366 VN3 FT5 실측: 360-room-short docH 1207↔1203 = 폴백 글꼴 줄높이 4px · 글꼴 1.5초 지연 재현에서 1203, 대기 뒤 1207).
+                 칸을 채우면 달력 패널이 새 글자를 부르므로 **채운 뒤**에 기다린다(굴림 · 측정 전). */
+              await page.evaluate(fontsInPage);
+              const placed =await page.evaluate(placeGoAtBottom, { goName: s.go });
+              await go.click();
+              await page.waitForTimeout(100);
+              const raw = await page.evaluate(probeReveal, { sel: s.births });
+              rounds.push({ ...raw, goInViewBefore: placed.inView, docH: placed.docH, errors: [...errors] });
+            } finally {
+              await ctx.close();
+            }
+          }
+          assert.equal(J(rounds[1]), J(rounds[0]), `★N=3 둘째 회차 ${tag}`);
+          assert.equal(J(rounds[2]), J(rounds[0]), `★N=3 셋째 회차 ${tag}`);
+          t.diagnostic(`${tag} ${J(rounds[0])}`);
+          for (const e of rounds[0].errors) names.push(`${tag} pageerror ${J(e)}`);
+          for (const x of revealMisses(tag, rounds[0])) names.push(x);
+        }
+      }
+    }
+    t.diagnostic(`어긋난 자리 ${names.length}`);
+    for (const n of names) t.diagnostic(`  ${n}`);
+    assert.deepEqual(names, [], `★제출 때 오류 칸 창 안 어긋난 자리 ${names.length}`);
   } finally {
     await browser.close();
     server.close();
