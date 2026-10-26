@@ -7,6 +7,10 @@
  *   H2 ★ⓐ 꺼짐 또는 포인터 0 또는 만료 또는 VN → 행 0 · #app 바이트 = 「꺼짐 · 포인터 없음」 판과 같음.
  *   H3 ★ⓒ 360 · 430 실렌더(N=3 같음) — 행 아래 끝 < 첫 화면 끝 · 행 높이 · 행 아래 형제가 밀린 거리 = 판 96 ± 2 · 행이 없는 쪽의 모든 형제는 x · 폭 · 높이 같음.
  *   H4 ★ⓓ 「이어서 보기」 클릭 → 그 방(호스트 화면) 착지 · 포인터 쓰기 0(홈을 본 뒤 키 · 값 같음).
+ *   H4b ★0366 TQ-b(D-RO1) 덧(H4 옆 시험): localStorage set/remove/clear **스파이**로 칸마다 잰다 — 켬 ∧ {만료 · 깨짐} = 그 키 정확히 하나 remove(다른 키 바이트 불변) ·
+ *      켬 ∧ 살아 있음 = 포인터 쓰기 0 · 꺼짐(덮어쓰기 꺼짐 · KR 기본 · VN) × {살아 · 만료 · 깨짐} = 포인터 쓰기 0.
+ *      ★홈이 죽은 포인터(6 시간 넘음 · 꼴 깨짐)를 지우는 것 = 의도(문 화면과 같은 정책 · latestRoomPointer 가 읽는 김에 지운다 · 0366 §23-2 ②).
+ *      「포인터 쓰기 0」 은 **살아 있는 포인터**에 대한 말이다. 스파이 범위 = 방 포인터 키 가족(lumi:room:pair:*) + 심어 둔 모든 키의 바이트 비교.
  *
  * ⚠️★이 자가 못 보는 것: 실서버(목) · 다크 · 폰트 로드 뒤 줄바꿈(행 70 은 단어 한 줄 가정 · 360 에서 질문이 두 줄이 되면 H3 이 운다) ·
  *   v2 옷(CSS 링크)이 로드되기 전 한 프레임(행이 옷 없이 서는 시간) · 실기기.
@@ -217,4 +221,67 @@ test('H4 ★ⓓ 「이어서 보기」 클릭 → 그 방 호스트 화면 · �
     assert.equal(J(after.filter(([k]) => k === ptrKey)), J(before.filter(([k]) => k === ptrKey)), '★포인터 값이 바뀌었다(읽기만이어야 한다)');
     assert.deepEqual(d.errors, []);
   } finally { await d.ctx.close(); }
+}));
+
+test('H4b ★0366 TQ-b(D-RO1) 포인터 쓰기 스파이 13 칸 — 홈이 죽은 포인터(만료·깨짐)를 지우는 것 = 의도(문 화면과 같은 정책) · 켬 ∧ 만료·깨짐 = 그 키 하나 remove · 켬 ∧ 살아 있음 · 꺼짐 = 포인터 쓰기 0', OPTS, (tc) => withEnv(async () => {
+  /* ── ★0366 TQ-b(D-RO1) 스파이 칸 — 홈이 포인터를 쓰는 때 · 안 쓰는 때(정의대로 다시 세운다: 심은 값 → 홈 → 쓰기 기록 · 남은 값). ── */
+  const FAM = 'lumi:room:pair:';
+  const OTHER = { 'lumi:probe-other': 'keep-0366' };                                   // 포인터가 아닌 심은 키 — 바이트 불변이어야 한다
+  const LIVE = ptr('live');                                                           // 곁의 살아 있는 포인터 — 건드리면 안 된다
+  const CELL = `${FAM}cell`;
+  const VAR = {
+    alive: ptr('cell'),
+    expired: ptr('cell', Date.now() - SEVEN_H),
+    broken: { [CELL]: '{not json' },
+    brokenShape: { [CELL]: J({ code: 'x' }) },                                        // JSON 은 되나 at 이 없다 = 꼴 깨짐
+  };
+  const MODES = {
+    on: ON,
+    offOverride: OFF,
+    offKrDefault: {},                                                                 // 덮어쓰기 없음 = config 기본(KR 끔)
+    offVn: { 'lumi:lang': 'vi' },                                                     // VN 기기 · 덮어쓰기 없음
+  };
+  const names = [];
+  const diag = [];
+  let cells = 0;
+  for (const [mode, modeSeed] of Object.entries(MODES)) {
+    for (const [vname, vseed] of Object.entries(VAR)) {
+      if (mode !== 'on' && vname === 'brokenShape') continue;                         // 꺼짐 칸은 {살아 · 만료 · 깨짐} 셋
+      const seed = { ...modeSeed, ...OTHER, ...LIVE, ...vseed };
+      const full = { ...STATE_FIXED, ...seed };
+      const cellId = `${mode}:${vname}`;
+      const m = await device(seed);
+      cells += 1;
+      try {
+        await m.ctx.addInitScript(() => {                                              // 심기(앞선 init script) 뒤에 건다 — 심는 쓰기는 안 센다
+          window.__w = [];
+          const P = Storage.prototype;
+          const s0 = P.setItem; const r0 = P.removeItem; const c0 = P.clear;
+          P.setItem = function (k, v) { window.__w.push(['set', String(k), String(v)]); return s0.call(this, k, v); };
+          P.removeItem = function (k) { window.__w.push(['remove', String(k)]); return r0.call(this, k); };
+          P.clear = function () { window.__w.push(['clear']); return c0.call(this); };
+        });
+        await openHome(m);
+        const got = await m.page.evaluate(() => ({ w: window.__w, kv: Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])) }));
+        const fam = got.w.filter((x) => x[0] === 'clear' || (x[1] && x[1].startsWith(FAM)));
+        diag.push(`${cellId}: writes=${got.w.length} (family ${fam.length}) ${J(got.w.map((x) => x[0] + (x[1] ? ':' + x[1] : '')))}`);
+        const dead = mode === 'on' && vname !== 'alive';
+        if (dead) {
+          if (J(fam) !== J([['remove', CELL]])) names.push(`${cellId}:remove≠그키하나(${J(fam)})`);
+          if (CELL in got.kv) names.push(`${cellId}:남았다`);
+        } else if (fam.length !== 0) names.push(`${cellId}:포인터쓰기≠0(${J(fam)})`);
+        for (const [k, v] of Object.entries(full)) {
+          if (dead && k === CELL) continue;
+          if (got.kv[k] !== v) names.push(`${cellId}:바이트달라짐(${k})`);
+        }
+        const rows = await rowCount(m);
+        if (mode === 'on' && rows !== 1) names.push(`${cellId}:행≠1(${rows})`);
+        if (mode !== 'on' && rows !== 0) names.push(`${cellId}:꺼짐인데행(${rows})`);
+        assert.deepEqual(m.errors, [], cellId);
+      } finally { await m.ctx.close(); }
+    }
+  }
+  tc.diagnostic([`TQ-b 칸 ${cells} · 새 문맥 ${cells} (이 파일의 브라우저 안 · 새 브라우저 0)`, ...diag].join(String.fromCharCode(10)));
+  assert.equal(cells, 13, '★칸 수(on 4 + 꺼짐 3×3)');
+  assert.deepEqual(names, [], `★TQ-b 어긋난 칸 ${names.length}: ${names.join(' | ')}`);
 }));

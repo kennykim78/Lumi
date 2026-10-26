@@ -796,6 +796,63 @@ test('B9 ★0366 RB 방 걸음 ① 에서 「상대의 오늘 보기 ›」 갔�
   } finally { await H.ctx.close(); await G.ctx.close(); }
 }));
 
+test('B9b ★0366 TQ-a(D-RB1) 방 A 걸음 ① 에서 「상대의 오늘 보기 ›」 → 홈을 거치지 않고 방 B 주소로 직행(location.hash 대입 한 번) = B 는 관계 고르기 · 면 칩 0 · 그 뒤 B 의 친구 왕복 = B 의 친구 걸음 ① (A 의 면이 B 로 새지 않는다 · v2CoupleHold home 가드)', OPTS, () => withEnv(async () => {
+  const A = await apiRoom(ENV.base, '가나');
+  const B = await apiRoom(ENV.base, '다라');
+  assert.notEqual(A.roomId, B.roomId, '★방 둘이 같은 id');
+  const H = await device({ ...hostSeed(A.roomId), [`lumi:room:pair:${B.roomId}`]: J({ code: '000000', day: A.day, at: Date.now() }) });
+  try {
+    const hashA = `#/v2/room?id=${encodeURIComponent(A.roomId)}`;
+    const hashB = `#/v2/room?id=${encodeURIComponent(B.roomId)}`;
+    await H.page.goto(`${ENV.base}/public/index.html${hashA}`);
+    await H.page.waitForSelector('[data-room-state="steps"] .v2-steps__face-start');
+    const state = () => H.page.evaluate(() => {
+      const vis = (n) => !!n && !n.hidden && !n.closest('[hidden]') && n.getClientRects().length > 0;
+      const chip = document.querySelector('.v2-steps__head .v2-step__face-chip');
+      return {
+        hash: location.hash,
+        pickerShown: vis(document.querySelector('.v2-steps__picker')),
+        step1Shown: vis(document.querySelector('.v2-step--1')),
+        linkShown: vis(document.querySelector('.v2-couple__today-link')),
+        chipFace: chip ? chip.getAttribute('data-face') : null,
+        chipCount: document.querySelectorAll('.v2-steps__head .v2-step__face-chip').length,
+      };
+    });
+    const names = [];
+    /* A: 연인 면 걸음 ① → 상대 보기(여기서 A 의 면 'lover' 가 메모리에 잡힌다). */
+    await H.page.click('.v2-steps__face[data-face="lover"]');
+    await H.page.click('.v2-steps__face-start');
+    await H.page.waitForSelector('.v2-couple__today-link');
+    assert.equal((await state()).chipFace, 'lover', '★A 의 고른 면 칩');
+    await H.page.click('.v2-couple__today-link');
+    await H.page.waitForSelector('.v2-steps--curious .v2-step__signal0');
+    /* ★홈을 거치지 않는다 — 해시 대입 한 번으로 방 B. */
+    await H.page.evaluate((h) => { location.hash = h; }, hashB);
+    /* 면 칩이 새면 관계 고르기가 숨는다 — 보이는 것을 기다리지 말고 B 가 섰는지만(방 면이 서고 · 상대 보기 면이 갔다) 기다려 이름으로 가린다. */
+    await H.page.waitForFunction(() => document.querySelector('[data-room-state="steps"] .v2-steps__face-start') && !document.querySelector('.v2-steps--curious'));
+    const arrive = await state();
+    if (arrive.hash !== hashB) names.push('direct:hash');
+    if (!arrive.pickerShown) names.push('direct:picker');
+    if (arrive.step1Shown) names.push('direct:step1-shown');
+    if (arrive.linkShown) names.push('direct:link-shown');
+    if (arrive.chipCount !== 0 || arrive.chipFace !== null) names.push('direct:chip');
+    /* B 에서 친구 왕복 = B 의 친구 걸음 ① (A 의 연인 면이 아니라). */
+    if (arrive.pickerShown) {                              // 새어 이미 어긋났으면 이름만 남기고 왕복은 건너뛴다(보이지 않는 칸을 20 초 기다리지 않는다)
+      await H.page.click('.v2-steps__face[data-face="friend"]');
+      await H.page.click('.v2-steps__face-start');
+      await H.page.waitForSelector('.v2-couple__today-link');
+      await H.page.click('.v2-couple__today-link');
+      await H.page.waitForSelector('.v2-steps--curious .v2-step__signal0');
+      await H.page.click('.v2-steps--curious .v2-steps__head button');
+      await H.page.waitForFunction(() => document.querySelector('[data-room-state="steps"] .v2-couple__today-link') && !document.querySelector('.v2-steps--curious'));
+      const back = await state();
+      if (!(back.step1Shown && back.linkShown && !back.pickerShown && back.chipFace === 'friend' && back.hash === hashB)) names.push('B-roundtrip:friend-step1');
+    }
+    assert.deepEqual(names, [], `★B9b 어긋난 이름 ${names.length}: ${names.join(' | ')}`);
+    assert.deepEqual(H.errors, []);
+  } finally { await H.ctx.close(); }
+}));
+
 test('B6 정할 것 — vi 기기 게스트가 KR 호스트 v2 방에(기존 join 로케일 규칙 그대로 · PNG 1 · 단언 = 막다른 길 0 · 음력 칸 0)', OPTS, () => withEnv(async () => {
   const today = new Date();
   const day = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
