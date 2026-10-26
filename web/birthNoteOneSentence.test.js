@@ -17,6 +17,10 @@
  * ⚠️안 보는 것: 픽셀 · 다크 · vi · 터치 · 음력 두 갈래(lunarInvalid/OutOfRange — 비-온보딩 폼엔 달력 옵션이 없어 서지 않는다) ·
  *   소프트잠금 경로의 mixed(칸 하나) · 시계 고정 2026-08-05 밖. 방 API 는 최소 목(join 폼만 필요).
  * ⚠️무겁다(브라우저). playwright 없으면 건너뛴다.
+ * ⚠️★0366 TV(qa-VN2 D5) 관측 창 — 「제출 단추 N 개(strict)」 갈래(단추가 둘 이상 = 지금 눌린 단추가 어느 것인지 모름)는
+ *   **12 자리 중 제출 선택자에 `.first()` 가 없는 자리에서만 닿는다 = settings 1 자리뿐**이다(나머지 11 은 `.first()` 로 집어 단추가 둘이어도 첫째가 눌려 이 갈래가 **원리적으로 안 선다**).
+ *   즉 strict 갈래 관측 = settings 1 자리. 나머지 11 자리의 「단추 둘 이상」 은 이 시험이 **보지 않는다**(넓히기는 v1 손 때 · (164) 와 같은 줄).
+ *   아래 S0b 가 그 수(1/12)와 이름을 표에서 세어 진단 줄에 찍고, 표가 바뀌어 수가 달라지면 빨강으로 말한다.
  * ⚠️0366 OF2(D-OF3) — 1500 ms 안에 제출 단추가 안 붙으면 자리 fail(예전엔 조용한 통과 · 의도된 변화). 부하 때 흔들릴 면이다 — 흔들리면 시간을 늘리지 말고 원자료로 나.
  */
 import test from 'node:test';
@@ -100,6 +104,7 @@ const SITE_COUNT = Object.keys(SITES).length; // 12
 
 const INLINE = ['19950230', '20270101', '18990101', '20200101'];
 const OK = '__ok__';
+const CLICK_TIMEOUT_MS = 1500;   // 제출 단추 클릭 대기 — 값은 OF2 그대로(0366 §22 ③ 은 이름만 · 숫자 손 0)
 
 async function visState(page) {
   return page.evaluate(() => {
@@ -172,9 +177,19 @@ function walk() {
               if (n >= 2) throw new Error(`제출 단추 ${n} 개(strict) (${key})`);
               throw new Error(`제출 단추 대기 실패 — 단추 ${n} 개 (${key}): ${String(e && e.message).split('\n')[0]}`);
             });
-            await submitBtn.click({ timeout: 1500 }).catch(() => {});
+            /* ★0366 §22 ③ — 클릭 실패를 **삼키되 이름을 남긴다**(clickErr) · 표본 직전 activeElement 칸 · 클릭→표본 ms.
+               「클릭이 안 닿음」 · 「노트가 늦음」 · 「VN3b 제출 굴림 뒤 늦음」 이 같은 원자료(errs 1 · notes 0)를 내던 것을 가른다.
+               ⛔300 · 1500 숫자 손 0 · 재시도 0(가르기만 한다). bad 문장은 JSON.stringify(c) 라 세 값이 같이 찍힌다. */
+            const t0 = Date.now();
+            let clickErr = null;
+            await submitBtn.click({ timeout: CLICK_TIMEOUT_MS }).catch((e) => { clickErr = String(e && e.message).split('\n')[0].slice(0, 120); });
             await page.waitForTimeout(300);
-            r.cases[key] = await visState(page);
+            const active = await page.evaluate(() => {
+              const a = document.activeElement;
+              if (!a || a === document.body) return 'BODY';
+              return a.getAttribute('data-f3t-n') != null ? `f${a.getAttribute('data-f3t-n')}` : (a.id || a.tagName);
+            });
+            r.cases[key] = { ...(await visState(page)), clickErr, active, ms: Date.now() - t0 };
             return sels;
           };
           // 한 칸 갈래(칸 하나가 나쁨 · 나머지는 OK)
@@ -230,6 +245,24 @@ test('S0 자리 12/12 — 전부 띄워졌고 pageerror 0', { skip: SKIP, timeou
   const failed = Object.entries(r.sites).filter(([, v]) => v.fail).map(([k, v]) => `${k}: ${v.fail}`);
   assert.deepEqual(failed, [], '못 띄운 자리');
   assert.deepEqual(r.errors, []);
+});
+
+test('S0b ★0366 TV(D5) strict 갈래 관측 창 = 제출 선택자에 .first() 없는 자리 — settings 1/12 (나머지 11 은 못 봄)', (t) => {
+  // 선택자 체인을 **실행해서** 센다(소스 글자 검색 아님 — .first() 는 btn/act 도우미 안에 있다): 모든 호출이 자기 자신을 돌려주는 기록 프록시에 submit 을 걸어 .first 호출 여부를 본다.
+  const usesFirst = (s) => {
+    let first = false;
+    const rec = new Proxy(function () {}, {
+      get: (_, p) => { if (p === 'first') first = true; return rec; },
+      apply: () => rec,
+    });
+    s.submit(rec);
+    return first;
+  };
+  const strictObserved = Object.entries(SITES).filter(([, s]) => !usesFirst(s)).map(([k]) => k);
+  const blind = Object.keys(SITES).filter((k) => !strictObserved.includes(k));
+  t.diagnostic(`strict(제출 단추 둘 이상) 관측 자리 ${strictObserved.length}/${SITE_COUNT} [${strictObserved.join(',')}] · 못 보는 자리 ${blind.length} [${blind.join(',')}] · 관측 창 = 단추 선택자가 .first() 가 아닌 자리뿐`);
+  assert.deepEqual(strictObserved, ['settings'], 'strict 관측 자리가 바뀌었다 — 헤더 「settings 1 자리」 문장과 이 단언을 같이 고쳐라');
+  assert.equal(blind.length, SITE_COUNT - 1);
 });
 
 test('S1 인라인 갈래(없는 날 · 미래 · 이른 해 · 어린 나이) → 보이는 문장 1 · 노트 0', { skip: SKIP, timeout: 300000 }, async () => {
