@@ -381,6 +381,12 @@ export const EXEMPT_READERS = Object.freeze([
   { file: 'tools/hold-gate-material.mjs', why: '**보류 「완료」 재료** — 컴프를 읽지만 재는 것은 '
     + '**보류 해제 후보의 현재값**이다(컴프 불변이어도 웨이브·보류 등재가 늘면 바뀐다 · '
     + '구조 절대수는 `hold-gate-material.test.mjs H7` 이 든다 · 퍼센트는 의도적으로 안 잠근다)' },
+  /* ★2026-10-26(판정 `0366 §21` F3) — `input-gap` · `reachability` 와 **같은 이유의 면제**다.
+   *   v1 정본은 교정 표 7b 대상 줄(idShape v1badge) 확인에만 읽고, 재는 것은 **반입 상태**다 —
+   *   정본이 그대로여도 반입이 늘면 수가 움직인다(절대수 = `comp-reimport.test.mjs` · RX′ 4d6a846). */
+  { file: 'tools/_comp-incoming.mjs', why: '**incoming 반입 잎 모듈** — comp-reimport --incoming 이 부른다 · '
+    + 'v1 정본은 7b 대상 줄(idShape v1badge) 확인에만 읽고 재는 것은 반입 상태다(정본 불변이어도 반입이 늘면 '
+    + '수가 움직인다 · 절대수 = comp-reimport.test · 0366 §21)' },
 ]);
 
 /**
