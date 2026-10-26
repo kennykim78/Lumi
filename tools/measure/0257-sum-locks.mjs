@@ -93,6 +93,9 @@ export const BITTEN_ELSEWHERE = Object.freeze([
  *   ⚠️단 못 박은 쪽이 느슨해지면(`> 0` 따위로 바뀌면) **이 면제는 그날 거짓이 된다** — 사유에 그 줄을 적는다.
  */
 export const DETERMINED_BY_SUM = Object.freeze([
+  /* ★2026-10-26(판정 `0366 §21` F2) — VN3b ⓙ 의 칸 합. NA 를 목록 단언(deepEqual · 상수에서 다시 세움)으로 못 박았다. */
+  { file: 'web/v2BirthNote.test.js', expr: 'cells + na.length', pinned: '`na` = vi×음력 목록(deepEqual)',
+    why: 'NA 가 목록으로 못 박혀 cells = 면×폭×경우 − na 로 정해진다 · 목록 단언이 느슨해지면 이 면제는 그날 거짓' },
   { file: 'tools/measure/0244-denominator.test.mjs', expr: 'ov.single + ov.multi + ov.none', pinned: '`ov.none === 0` · `ov.multi > 0`',
     why: '`none` 이 0 으로 못 박혀 `single = cells − multi` 로 정해진다' },
   { file: 'tools/measure/0250-first-bucket-bands.test.mjs', expr: 'M.btoa.bNoHour + M.btoa.bHour', pinned: '`bNoHour` 갈래 셋',

@@ -728,7 +728,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
     const read = readPartnerBirth(digits);
     if (read.status === 'lunarInvalid' || read.status === 'lunarOutOfRange') {
       form.hideBirthNote();                                  // ★한 칸 한 문장 — 음력 오류는 피커가 같은 fieldError 노드에 쓴다
-      birthPicker.validate();
+      if (birthPicker.validate() === 'error') form.revealBirth();   // ★제출이 피커 오류를 본 순간 그 칸을 창 안으로 · 포커스(0366 §19-2 D1′)
       return;
     }
     const targetBirth = read.birth;
@@ -737,7 +737,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
        읽힌 여덟 자리가 판정에 떨어지면 birth.invalid) · 피커가 이미 오류를 냈으면 피커 문장이 이긴다(v1 :3863 순서). 쌓임 0 · 칸 입력이 걷는다(아래 input). */
     if (!targetBirth || !isEligibleBirth(targetBirth, { minAge: 10 })) {
       form.hideBirthNote();
-      if (birthPicker && birthPicker.validate() === 'error') return;
+      if (birthPicker && birthPicker.validate() === 'error') { form.revealBirth(); return; }   // ★피커 오류가 이긴다 · 제출이 본 순간 그 칸을 창 안으로(0366 §19-2 D1′)
       form.showBirthNote(t(targetBirth ? 'birth.invalid' : 'birth.fillAll'));
       return;
     }

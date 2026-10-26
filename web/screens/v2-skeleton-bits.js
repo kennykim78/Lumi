@@ -131,6 +131,7 @@ export function targetForm(inputId, onGo, readBirth) {
     return msg ? msg.textContent : null;
   };
   form.showBirthNote = (text = t('birth.fillAll')) => { fieldError(input, text); shown = text; revealFieldError(input); };   // ★제출이 세운 순간에만 그 칸을 창 안으로 · 포커스(0366 §17-2 1 · 입력 중 실시간은 피커 몫 = 손 0)
+  form.revealBirth = () => revealFieldError(input);   // ★피커가 이미 세운 오류를 제출이 본 순간 그 칸을 창 안으로 · 포커스(0366 §19-2 D1′ · 글자 · 키 0 · 입력 중 실시간 경로엔 안 부른다)
   form.hideBirthNote = () => {
     if (shown !== null && capText() === shown) fieldError(input, null);
     shown = null;

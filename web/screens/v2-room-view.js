@@ -442,11 +442,14 @@ export function guestJoinView({ hostName, today, pickerLabels, calendar = null, 
       read = digits.length === 0 ? { status: 'empty' } : digits.length < 8 ? { status: 'incomplete' }
         : { status: 'ok', birth: digitsToISO(digits), meta: null };
     }
-    if (read.status === 'lunarInvalid' || read.status === 'lunarOutOfRange') { showNote(''); picker.validate(); return; }
+    if (read.status === 'lunarInvalid' || read.status === 'lunarOutOfRange') { showNote(''); if (picker.validate() === 'error') revealFieldError(input); return; }   // ★제출이 피커 오류를 본 순간(0366 §19-2 D1′)
     if (read.status !== 'ok') { birthError(t('birth.fillAll')); return; }
-    if (!read.birth || read.birth > today) {
+    /* ★양력 없는 날(19950230)은 digitsToISO 가 글자만 잇고 read.birth 가 참 · today 이하라 앞 조건을 지나 합류까지 갔다(0366 VN3b 실측 — 피커는 실시간 오류를 세웠는데 제출이 막지 않음).
+       피커가 오류를 세운 칸은 여기서 같은 갈래로 막는다(미래 · 음력과 같은 처리). */
+    const pickerErr = !!read.birth && picker.validate() === 'error';
+    if (!read.birth || read.birth > today || pickerErr) {
       if (picker.validate() !== 'error') birthError(t('birth.invalid'));
-      else showNote('');
+      else { showNote(''); revealFieldError(input); }   // ★피커 오류를 제출이 본 순간(0366 §19-2 D1′)
       return;
     }
     onJoin({

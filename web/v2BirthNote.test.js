@@ -280,16 +280,16 @@ test('misses — 순수 몸: 칸마다 노드 1 · 칸 뒤 · 글 · 색 · 입�
 });
 
 /** 컨텍스트 하나 — 시계 고정 · 시드 · 방 손님이면 목 get 한 응답. */
-async function openSurface(browser, s, w, h) {
+async function openSurface(browser, s, w, h, lang = 'ko') {
   const { fixedContextOptions, fixClock, FIXED_DATE } = await import('../tools/harness-clock.mjs');
-  const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: w, height: h } }));
+  const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: w, height: h }, ...(lang === 'vi' ? { locale: 'vi-VN' } : {}) }));
   await fixClock(ctx);
   await ctx.addInitScript((seed) => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
     for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
     sessionStorage.setItem('__seeded', '1');
-  }, s.guest ? GUEST_SEED : SEED);
+  }, { ...(s.guest ? GUEST_SEED : SEED), ...(lang === 'vi' ? { 'lumi:lang': 'vi' } : {}) });
   if (s.guest) {
     const room = { id: 'vn2fake', code: '123456', hostId: 'h', kind: 'pair', day: FIXED_DATE, nextPollMs: 2500,
       members: [{ id: 'h', nickname: null, birth: '1990-05-17', hour: null, cal: null }] };
@@ -451,7 +451,9 @@ test('ⓕ ★음력 오류 경로(KR 피커 · 궁합 · 방 손님) — 일곱 
  *   ③ 199502 를 치면 달력 패널이 펼쳐져 「다음」 이 칸에서 멀어지고(문서 ~1333), 사람은 「다음」이 보이게 굴려 누른다 → 칸 · 오류 줄은 위로 나간다.
  *   이 ⓘ 는 그 상태(패널 열림 · 「다음」을 창 아래쪽에 두고 누름)를 잰다. 방 손님(칸이 첫 화면 위) · 빈칸 패널 닫힘 = 대조군.
  *   reduced-motion 에뮬(behavior 'auto' = 즉시)로 잰다 — smooth 는 기다림이 필요하다(N=3 같음을 위해).
- *   ⚠️이 자가 안 보는 것: smooth 굴림 중간 프레임 · 자판이 열린 폭 · VN 달력 없는 컨텍스트 · 음력 오류 경로(피커 몫).
+ *   ⚠️이 자가 안 보는 것: smooth 굴림 중간 프레임 · 자판이 열린 폭 · VN 달력 없는 컨텍스트.
+ *   ⚠️음력 오류 · 양력 없는 날 · 미래 = **피커 실시간 갈래**(누르기 전부터 피커가 오류를 세운다) — 이 ⓘ 의 입력({199502 · 빈칸})은 그 갈래를 안 지난다
+ *      → 제출 때 reveal(0366 VN3b)은 아래 **ⓙ** 가 잰다 · 입력 중 화면 뜀 0 은 **ⓚ** 가 잠근다 · 보드 첫 오류 줄은 **ⓘ2** 가 잰다.
  */
 export const REVEAL_SURFACES = Object.freeze(SURFACES.map((s) => s.id));
 export const REVEAL_CASES = Object.freeze([
@@ -556,6 +558,326 @@ test('ⓘ ★v2 생일 칸 네 면 — 달력 패널이 펼쳐진 채 「다음�
     t.diagnostic(`어긋난 자리 ${names.length}`);
     for (const n of names) t.diagnostic(`  ${n}`);
     assert.deepEqual(names, [], `★제출 때 오류 칸 창 안 어긋난 자리 ${names.length}`);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+});
+
+/* ══ ⓙ ★0366 VN3b — **피커가 실시간으로 세운 오류**도 제출 때 그 칸이 창 안으로 온다(굴리기 + 포커스) · 판정 0366 §19-2 D1′ ══
+ *
+ * ⓘ(위)는 입력 {199502 · 빈칸} 이라 「누르기 **전**부터 피커가 오류를 세운」 갈래(양력 없는 날 · 미래 · 음력 범위 밖 · 음력 없는 날)를 안 지난다
+ *   (qa-VN3 덧 ①②: 창 밖 KR 15 · VN 2 · 포커스 어긋남 KR 16 · VN 4). 이 ⓙ 는 그 갈래만 잰다.
+ *   면 = 피커가 있는 곳 셋(KR 궁합 · KR 방 손님 · VN 방 손님) × 360/430 × {19950230 · 20990101 · 음력 19300101 · 음력 19950231}.
+ *   VN 은 음력 고름이 없다(radio 0) → 그 두 칸은 NA 로 세어 진단 줄에 찍는다(이름 아님).
+ *   창 안 = 오류 노드(.feedback-field-error) 전체가 viewTop ≥ 0 ∧ viewBottom ≤ innerHeight − 탭바(ⓘ 의 식 그대로) · 포커스 = 그 칸.
+ *   누르기 전에 피커 오류 노드가 **이미 서 있어야** 한다(전제 pre-no-rt-cap · 안 서 있으면 이 자가 갈래를 못 지난 것).
+ * ⚠️이 자가 안 보는 것: smooth 굴림 중간 프레임 · 자판 열린 폭 · 다크 · 실기기.
+ */
+export const J_SURFACES = Object.freeze([
+  Object.freeze({ key: 'couple', lang: 'ko' }),
+  Object.freeze({ key: 'room', lang: 'ko' }),
+  Object.freeze({ key: 'room', lang: 'vi' }),
+]);
+export const J_CASES = Object.freeze([
+  Object.freeze({ id: '19950230', value: '19950230', lunar: false }),
+  Object.freeze({ id: '20990101', value: '20990101', lunar: false }),
+  Object.freeze({ id: 'L19300101', value: '19300101', lunar: true }),
+  Object.freeze({ id: 'L19950231', value: '19950231', lunar: true }),
+]);
+const VI = JSON.parse(await readFile(join(ROOT, 'i18n', 'vi.json'), 'utf8'));
+const surfaceOf = (key, lang) => {
+  const s = SURFACES.find((x) => x.id === key);
+  if (!s) throw new Error(`면 없음 — ${key}`);
+  return lang === 'vi' ? { ...s, go: VI.v2room.joinCta, lunarName: VI.onboarding.calendarLunar } : { ...s, lunarName: KO.onboarding.calendarLunar };
+};
+
+/** 제출 뒤 원자료 → 어긋난 자리 이름(순수 몸). raw = { capsBefore, capCount, viewTop, viewBottom, firstScreenEnd, focusOk, goInViewBefore }. */
+export function submitRevealMisses(tag, raw) {
+  const out = [];
+  if (!raw.goInViewBefore) out.push(`${tag} pre-go-not-in-view`);
+  if (raw.capsBefore !== 1) out.push(`${tag} pre-no-rt-cap ${raw.capsBefore}`);
+  if (raw.capCount !== 1) { out.push(`${tag} j-cap ${raw.capCount}`); return out; }
+  if (raw.viewTop < 0) out.push(`${tag} j-above ${raw.viewTop}`);
+  if (raw.viewBottom > raw.firstScreenEnd) out.push(`${tag} j-below ${raw.viewBottom}>${raw.firstScreenEnd}`);
+  if (!raw.focusOk) out.push(`${tag} j-focus`);
+  return out;
+}
+
+test('ⓙ submitRevealMisses — 순수 몸: 창 위 · 창 아래 · 포커스 · 노드 수 · 전제(실시간 노드 · 단추 보임) — 어긋나면 이름', () => {
+  const ok = { capsBefore: 1, capCount: 1, viewTop: 300, viewBottom: 320, firstScreenEnd: 700, focusOk: true, goInViewBefore: true };
+  assert.deepEqual(submitRevealMisses('t', ok), []);
+  assert.deepEqual(submitRevealMisses('t', { ...ok, viewTop: -3, viewBottom: 17 }).map((x) => x.split(' ')[1]), ['j-above']);
+  assert.deepEqual(submitRevealMisses('t', { ...ok, viewTop: 690, viewBottom: 710 }).map((x) => x.split(' ')[1]), ['j-below']);
+  assert.deepEqual(submitRevealMisses('t', { ...ok, focusOk: false }).map((x) => x.split(' ')[1]), ['j-focus']);
+  assert.deepEqual(submitRevealMisses('t', { ...ok, capCount: 0 }).map((x) => x.split(' ')[1]), ['j-cap']);
+  assert.deepEqual(submitRevealMisses('t', { ...ok, capsBefore: 0 }).map((x) => x.split(' ')[1]), ['pre-no-rt-cap']);
+  assert.deepEqual(submitRevealMisses('t', { ...ok, goInViewBefore: false }).map((x) => x.split(' ')[1]), ['pre-go-not-in-view']);
+});
+
+/* ⓙ 칸 이름 — 재는 고리와 NA 기대 목록(0366 §21 F2)이 같은 식을 쓴다(베끼지 않는다). */
+const jTag = (w, js, c) => `${w}-${js.lang}-${js.key}-${c.id}`;
+
+function capsBeforeProbe(sel) {
+  const f = document.querySelector(sel);
+  return [...document.querySelectorAll('.feedback-field-error')].filter((c) => c.parentElement === f.parentElement).length;
+}
+
+test('ⓙ ★v2 피커 면(KR 궁합 · KR 방 손님 · VN 방 손님) — 피커가 실시간으로 세운 오류(없는 날 · 미래 · 음력 둘)도 「다음」/「들어가기」 뒤 오류 줄이 창 안 · 그 칸에 포커스 · 360/430 · N=3', { skip: SKIP, timeout: 900000 }, async (t) => {
+  const { chromium } = await import('playwright');
+  const { fontsInPage } = await import('./v2FontProbe.js');
+  const { server, base } = await serve();
+  const browser = await chromium.launch();
+  const names = [];
+  const na = [];
+  let cells = 0;
+  try {
+    for (const [w, h] of SIZES) {
+      for (const js of J_SURFACES) {
+        const s = surfaceOf(js.key, js.lang);
+        for (const c of J_CASES) {
+          const tag = jTag(w, js, c);
+          const rounds = [];
+          let notApplicable = false;
+          for (let i = 0; i < 3; i += 1) {
+            const { ctx, page, errors } = await openSurface(browser, s, w, h, js.lang);
+            try {
+              await page.goto(`${base}${s.path}`, { waitUntil: 'domcontentloaded' });
+              await page.locator(s.births).first().waitFor({ state: 'visible', timeout: 20000 });
+              await page.evaluate(() => window.scrollTo(0, 0));
+              const go = await goButton(page, s, tag);
+              const field = page.locator(s.births).first();
+              if (c.lunar) {
+                const radio = page.getByRole('radio', { name: s.lunarName, exact: true });
+                const rn = await radio.count();
+                if (js.lang === 'vi') { if (rn !== 0) throw new Error(`${tag}: VN 음력 고름 ${rn} 개(0 이어야 — NA 가정이 깨졌다)`); notApplicable = true; break; }
+                if (rn !== 1) throw new Error(`${tag}: 음력 고름 ${rn} 개(1 이어야)`);
+                await radio.click();
+              }
+              await field.fill(c.value);
+              await page.waitForTimeout(100);
+              await page.evaluate(fontsInPage);   // 글꼴 적재 대기 — 칸을 채우면 패널이 새 글자를 부른다(ⓘ 와 같은 까닭 · 굴림 전)
+              const capsBefore = await page.evaluate(capsBeforeProbe, s.births);
+              const placed = await page.evaluate(placeGoAtBottom, { goName: s.go });
+              await go.click();
+              await page.waitForTimeout(100);
+              const raw = await page.evaluate(probeReveal, { sel: s.births });
+              rounds.push({ ...raw, capsBefore, goInViewBefore: placed.inView, docH: placed.docH, errors: [...errors] });
+            } finally {
+              await ctx.close();
+            }
+          }
+          if (notApplicable) { na.push(tag); continue; }
+          cells += 1;
+          assert.equal(J(rounds[1]), J(rounds[0]), `★N=3 둘째 회차 ${tag}`);
+          assert.equal(J(rounds[2]), J(rounds[0]), `★N=3 셋째 회차 ${tag}`);
+          t.diagnostic(`${tag} ${J(rounds[0])}`);
+          for (const e of rounds[0].errors) names.push(`${tag} pageerror ${J(e)}`);
+          for (const x of submitRevealMisses(tag, rounds[0])) names.push(x);
+        }
+      }
+    }
+    const nWin = names.filter((x) => / j-(above|below) /.test(x)).length;
+    const nFocus = names.filter((x) => / j-focus$/.test(x)).length;
+    t.diagnostic(`칸 ${cells} · NA ${na.length} (${na.join(',')}) · 창 밖 이름 ${nWin} · 포커스 이름 ${nFocus} · 어긋난 자리 ${names.length}`);
+    for (const n of names) t.diagnostic(`  ${n}`);
+    /* ★0366 §21 F2 — NA 가 **목록으로 못 박힌다**(vi × 음력만 · 기대 4). 합만 닫는 아래 단언은 이 목록 단언에 기대
+     *   (cells = 면 × 폭 × 경우 − na) — `0257-sum-locks` DETERMINED_BY_SUM 등재. 목록은 상수에서 다시 세운다(na 를 베끼지 않는다). */
+    const naExpected = SIZES.flatMap(([w]) => J_SURFACES.filter((js) => js.lang === 'vi')
+      .flatMap((js) => J_CASES.filter((c) => c.lunar).map((c) => jTag(w, js, c))));
+    assert.equal(naExpected.length, 4, 'NA 기대 목록 = vi × 음력 4');
+    assert.deepEqual(na, naExpected, '★NA = vi × 음력 목록(그 밖에서 NA 가 서면 재는 칸이 몰래 준다)');
+    assert.equal(cells + na.length, SIZES.length * J_SURFACES.length * J_CASES.length, '고정 목록 개수');
+    assert.deepEqual(names, [], `★피커 실시간 오류 칸 제출 때 어긋난 자리 ${names.length}`);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+});
+
+/* ══ ⓘ2 ★보드 — 두 줄 다 안 읽힘이면 **첫 줄** 칸이 창 안 · 포커스(뮤턴트 findLastIndex 가 이름으로 빨강) · 판정 0366 §19-2 D2′ ══ */
+export const BOARD_BOTH_CASES = Object.freeze([
+  Object.freeze({ id: 'both-empty', value: '' }),
+  Object.freeze({ id: 'both-short', value: '199502' }),
+]);
+
+function probeBoardFirst(arg) {
+  const tab = document.querySelector('nav.tabbar');
+  const tabH = tab && tab.getBoundingClientRect().height > 0 ? tab.getBoundingClientRect().height : 0;
+  const fields = [...document.querySelectorAll(arg.sel)];
+  const first = fields[0];
+  const caps = [...document.querySelectorAll('.feedback-field-error')].filter((c) => c.parentElement === first.parentElement);
+  const b = caps[0] ? caps[0].getBoundingClientRect() : null;
+  const invalid = fields.map((f) => f.getAttribute('aria-invalid'));
+  return {
+    rows: fields.length, invalid,
+    capCount: caps.length,
+    viewTop: b ? Math.round(b.top * 10) / 10 : null,
+    viewBottom: b ? Math.round(b.bottom * 10) / 10 : null,
+    firstScreenEnd: innerHeight - tabH,
+    focusIdx: fields.indexOf(document.activeElement),
+  };
+}
+
+/** 순수 몸 — raw = probeBoardFirst 결과 + goInViewBefore. 두 줄 이상이 전부 안 읽힘이어야 이 자가 선다(전제). */
+export function boardFirstMisses(tag, raw) {
+  const out = [];
+  if (!raw.goInViewBefore) out.push(`${tag} pre-go-not-in-view`);
+  if (!(raw.rows >= 2) || raw.invalid.some((x) => x !== 'true')) out.push(`${tag} pre-not-all-invalid ${J(raw.invalid)}`);
+  if (raw.capCount !== 1) { out.push(`${tag} i2-cap ${raw.capCount}`); return out; }
+  if (raw.viewTop < 0) out.push(`${tag} i2-above ${raw.viewTop}`);
+  if (raw.viewBottom > raw.firstScreenEnd) out.push(`${tag} i2-below ${raw.viewBottom}>${raw.firstScreenEnd}`);
+  if (raw.focusIdx !== 0) out.push(`${tag} i2-focus-row ${raw.focusIdx}≠0`);
+  return out;
+}
+
+test('ⓘ2 boardFirstMisses — 순수 몸: 첫 줄 포커스 · 창 · 전제(두 줄 다 오류) — 어긋나면 이름', () => {
+  const ok = { rows: 2, invalid: ['true', 'true'], capCount: 1, viewTop: 100, viewBottom: 120, firstScreenEnd: 700, focusIdx: 0, goInViewBefore: true };
+  assert.deepEqual(boardFirstMisses('t', ok), []);
+  assert.deepEqual(boardFirstMisses('t', { ...ok, focusIdx: 1 }).map((x) => x.split(' ')[1]), ['i2-focus-row']);
+  assert.deepEqual(boardFirstMisses('t', { ...ok, focusIdx: -1 }).map((x) => x.split(' ')[1]), ['i2-focus-row']);
+  assert.deepEqual(boardFirstMisses('t', { ...ok, viewTop: -5, viewBottom: 15 }).map((x) => x.split(' ')[1]), ['i2-above']);
+  assert.deepEqual(boardFirstMisses('t', { ...ok, invalid: ['true', null] }).map((x) => x.split(' ')[1]), ['pre-not-all-invalid']);
+  assert.deepEqual(boardFirstMisses('t', { ...ok, goInViewBefore: false }).map((x) => x.split(' ')[1]), ['pre-go-not-in-view']);
+});
+
+test('ⓘ2 ★보드 두 줄 다 안 읽힘(빈칸 · 199502) — 「시작」 뒤 포커스 = 첫 줄 · 첫 줄 오류 줄이 창 안 · 360/430 · N=3', { skip: SKIP, timeout: 600000 }, async (t) => {
+  const { chromium } = await import('playwright');
+  const { fontsInPage } = await import('./v2FontProbe.js');
+  const { server, base } = await serve();
+  const browser = await chromium.launch();
+  const names = [];
+  try {
+    const s = SURFACES.find((x) => x.id === 'board');
+    for (const [w, h] of SIZES) {
+      for (const c of BOARD_BOTH_CASES) {
+        const tag = `${w}-board-${c.id}`;
+        const rounds = [];
+        for (let i = 0; i < 3; i += 1) {
+          const { ctx, page, errors } = await openSurface(browser, s, w, h);
+          try {
+            await page.goto(`${base}${s.path}`, { waitUntil: 'domcontentloaded' });
+            await page.locator(s.births).first().waitFor({ state: 'visible', timeout: 20000 });
+            await page.evaluate(() => window.scrollTo(0, 0));
+            const go = await goButton(page, s, tag);
+            const loc = page.locator(s.births);
+            const n = await loc.count();
+            if (c.value) for (let k = 0; k < n; k += 1) await loc.nth(k).fill(c.value);
+            await page.waitForTimeout(100);
+            await page.evaluate(fontsInPage);
+            const placed = await page.evaluate(placeGoAtBottom, { goName: s.go });
+            await go.click();
+            await page.waitForTimeout(100);
+            const raw = await page.evaluate(probeBoardFirst, { sel: s.births });
+            rounds.push({ ...raw, goInViewBefore: placed.inView, errors: [...errors] });
+          } finally {
+            await ctx.close();
+          }
+        }
+        assert.equal(J(rounds[1]), J(rounds[0]), `★N=3 둘째 회차 ${tag}`);
+        assert.equal(J(rounds[2]), J(rounds[0]), `★N=3 셋째 회차 ${tag}`);
+        t.diagnostic(`${tag} ${J(rounds[0])}`);
+        for (const e of rounds[0].errors) names.push(`${tag} pageerror ${J(e)}`);
+        for (const x of boardFirstMisses(tag, rounds[0])) names.push(x);
+      }
+    }
+    t.diagnostic(`어긋난 자리 ${names.length}`);
+    for (const n of names) t.diagnostic(`  ${n}`);
+    assert.deepEqual(names, [], `★보드 첫 오류 줄 어긋난 자리 ${names.length}`);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+});
+
+/* ══ ⓚ ★0366 VN3b — **입력 중에는 화면이 안 뛴다**(실시간 경로에 reveal 0) · 판정 0366 §19-2 D3′ ══
+ *
+ * reveal 을 fieldError 본체로 옮기면(뮤턴트 m3) 제출 판은 그대로라 ⓙ 가 안 운다 — 실시간으로 오류가 서는 **여덟째 글자**에서만 화면이 뛴다(qa-VN3 ⑥: 151→0 · 172→0 8/8).
+ * 일곱 자리 이하에서는 피커가 fieldError(null) 만 부르므로 일곱 자리 자는 m3 를 원리적으로 못 잡는다(0366 §19-1 V2 · 공허) → 이 자는 **여덟째 글자**를 잰다.
+ * 칸을 창 위 20px 에 두고 한 글자씩 → scrollY 가 첫 글자 뒤 값에서 한 번도 안 변해야 한다. 전제: 그 값 > 0 (0 이면 뛸 자리가 없는 공허 자) · 여덟째 뒤 오류 노드 1.
+ * 면 = KR 궁합 · KR 방 손님 × 360/430 × {양력 19950230 · 음력 고른 뒤 19300101}.
+ */
+export const K_SURFACES = Object.freeze(['couple', 'room']);
+export const K_CASES = Object.freeze([
+  Object.freeze({ id: 'solar-19950230', value: '19950230', lunar: false }),
+  Object.freeze({ id: 'lunar-19300101', value: '19300101', lunar: true }),
+]);
+
+/** ys = 글자마다 scrollY(창 위 20px 에 둔 뒤부터 ys[0]) · capAfter = 여덟째 뒤 오류 노드 수. 순수 몸. */
+export function liveJumpMisses(tag, ys, capAfter) {
+  const out = [];
+  if (ys.length !== 8) { out.push(`${tag} k-len ${ys.length}`); return out; }
+  if (!(ys[0] > 0)) out.push(`${tag} k-pre-no-scroll ${ys[0]}`);
+  if (capAfter !== 1) out.push(`${tag} k-pre-no-cap ${capAfter}`);
+  ys.slice(1, 7).forEach((y, i) => { if (y !== ys[0]) out.push(`${tag} k-jump-at${i + 2} ${ys[0]}→${y}`); });
+  if (ys[7] !== ys[6]) out.push(`${tag} k-jump-at8 ${ys[6]}→${ys[7]}`);
+  return out;
+}
+
+test('ⓚ liveJumpMisses — 순수 몸: 여덟째 뜀 · 중간 뜀 · 스크롤 0 전제 · 노드 전제 — 어긋나면 이름', () => {
+  assert.deepEqual(liveJumpMisses('t', [150, 150, 150, 150, 150, 150, 150, 150], 1), []);
+  assert.deepEqual(liveJumpMisses('t', [150, 150, 150, 150, 150, 150, 150, 0], 1), ['t k-jump-at8 150→0']);
+  assert.deepEqual(liveJumpMisses('t', [150, 150, 140, 150, 150, 150, 150, 150], 1), ['t k-jump-at3 150→140']);
+  assert.deepEqual(liveJumpMisses('t', [0, 0, 0, 0, 0, 0, 0, 0], 1).map((x) => x.split(' ')[1]), ['k-pre-no-scroll']);
+  assert.deepEqual(liveJumpMisses('t', [150, 150, 150, 150, 150, 150, 150, 150], 0).map((x) => x.split(' ')[1]), ['k-pre-no-cap']);
+  assert.deepEqual(liveJumpMisses('t', [150, 150], 1).map((x) => x.split(' ')[1]), ['k-len']);
+});
+
+test('ⓚ ★입력 중 화면 안 뜀 — KR 궁합 · 방 손님 × 양력 19950230 · 음력 19300101 · 칸을 창 위 20px 에 두고 한 글자씩 · 여덟째 글자에서 scrollY 불변(reveal 이 fieldError 본체에 있으면 운다) · 360/430 · N=3', { skip: SKIP, timeout: 900000 }, async (t) => {
+  const { chromium } = await import('playwright');
+  const { fontsInPage } = await import('./v2FontProbe.js');
+  const { server, base } = await serve();
+  const browser = await chromium.launch();
+  const names = [];
+  try {
+    for (const [w, h] of SIZES) {
+      for (const key of K_SURFACES) {
+        const s = surfaceOf(key, 'ko');
+        for (const c of K_CASES) {
+          const tag = `${w}-${key}-${c.id}`;
+          const rounds = [];
+          for (let i = 0; i < 3; i += 1) {
+            const { ctx, page, errors } = await openSurface(browser, s, w, h);
+            try {
+              await page.goto(`${base}${s.path}`, { waitUntil: 'domcontentloaded' });
+              const field = page.locator(s.births).first();
+              await field.waitFor({ state: 'visible', timeout: 20000 });
+              await page.evaluate(fontsInPage);
+              if (c.lunar) {
+                const radio = page.getByRole('radio', { name: s.lunarName, exact: true });
+                const rn = await radio.count();
+                if (rn !== 1) throw new Error(`${tag}: 음력 고름 ${rn} 개(1 이어야)`);
+                await radio.click();
+              }
+              await field.click();
+              await page.keyboard.type(c.value[0]);
+              await page.waitForTimeout(80);
+              await page.evaluate(fontsInPage);
+              await page.evaluate((sel) => { const el = document.querySelector(sel); window.scrollBy(0, el.getBoundingClientRect().top - 20); }, s.births);
+              await page.waitForTimeout(80);
+              const ys = [await page.evaluate(() => Math.round(scrollY))];
+              for (const ch of c.value.slice(1)) {
+                await page.keyboard.type(ch);
+                await page.waitForTimeout(80);
+                ys.push(await page.evaluate(() => Math.round(scrollY)));
+              }
+              const capAfter = await page.evaluate(capsBeforeProbe, s.births);
+              rounds.push({ ys, capAfter, errors: [...errors] });
+            } finally {
+              await ctx.close();
+            }
+          }
+          assert.equal(J(rounds[1]), J(rounds[0]), `★N=3 둘째 회차 ${tag}`);
+          assert.equal(J(rounds[2]), J(rounds[0]), `★N=3 셋째 회차 ${tag}`);
+          t.diagnostic(`${tag} ${J(rounds[0])}`);
+          for (const e of rounds[0].errors) names.push(`${tag} pageerror ${J(e)}`);
+          for (const x of liveJumpMisses(tag, rounds[0].ys, rounds[0].capAfter)) names.push(x);
+        }
+      }
+    }
+    t.diagnostic(`어긋난 자리 ${names.length}`);
+    for (const n of names) t.diagnostic(`  ${n}`);
+    assert.deepEqual(names, [], `★입력 중 화면 뜀 어긋난 자리 ${names.length}`);
   } finally {
     await browser.close();
     server.close();
