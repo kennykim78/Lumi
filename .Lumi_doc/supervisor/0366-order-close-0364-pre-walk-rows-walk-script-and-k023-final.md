@@ -749,3 +749,103 @@ done: red → green 원자료 · 단독 exit 0 · PNG 넷(360 · 430 × 궁합 1
 
 - 못 본 것: WR PNG 스물여섯(본 것 넷) · `R-steps.json` · `R-layers.json` · `raw-360.json` · `raw-reopen.json` 본문 · VN2 시험 본문(ⓔ 관측 창 = 추정 · VN3 가 머리에 적는다) · `v2-room-view.js` 의 상대 보기 왕복 코드(RB 꼴 = 작업 트랙) · 홈 2a 현재 코드 · `_v2` 팩 버전 규약 · `content` 꼬리표가 TAGS 에 있는지(CQ 가 확인 · 없으면 나) · 「초대 링크 공유」 복사 토스트(WR 미판별) · 실기기 · 연인 · 일 방 · R′ 실측.
 - 지표: 트리거 A 1 · **뒤집힘 1**(§2-1 3 「걷기에서 걸리면 고친다」 → 지금 고침 · 사유 = 자료 · WR 이 그 글이 걷기 길에 없음을 쟀다) · Kenny 0 · 디자인 1(RC28-R) · 새 행 6(VN3 · CQ · qa-VN3 · RB · RO · PE) · 새 등재 3((165) 다시 열기 홈 0 · (166) 방 상대 보기 왕복 · (167) 사람 빈 상태 거짓 약속) · 닫힘 1((161)) · 예상 다섯 중 맞음 3 · 틀림 2 · 감독 결함 2(RC27-Q §5 에서 넘긴 19f 자리 확인을 문 열기 때 다시 안 잡음 · 셸 인자 2 회 = 둘째 연속 회차) · §8 W6(걷기 고칠 것 ≥ 1) = 걷기 전에 리허설이 여섯을 냈다(대본 · 다시 열기 · 오류 창 밖 · 왕복 · 빈 상태 · 질문 글).
+
+## 18. 덧판정 — RC28-R 도착(트리거 D) · CQ 멈춤 = 내 행이 생성물을 손 편집으로 시켰다 (2026-10-26T09:57+0900 · 트리거 D + A)
+
+> 잰 방법: director 셸 `date` = `2026-10-26T09:57+0900` · HEAD `b52146e`(`git log --oneline -1` 직접). 직접 읽음: 브리프 `_workspace/design/RC28-R/brief.md` 전문 · PNG 넷(`RC28-R-2a-r-360` · `-2a-ref-360` · `-2a-r-430` · `-copy`) · MCP `list_files incoming`(etag · 크기 · RC26-P 무변경 확인) · `tools/measure/0334-untagged-commits.mjs:1-80` · `0295-pack-amend.mjs:230-420`(키 표 파서) · `0238-order-copy.mjs:35` `orderPath` · `content/ko/_v2/README.md` 머리 · `step.json:97-106` · 커밋 `c6a34e7` · `403411a`(`git show`) · `public/assets/tokens-v2.css:139-143` · `web/screens/v2-room-view.js:465-485` `resumeRowView` · `app.js:7824-7828` 문 배선 · `home.js` 머리 grep. 안 읽음: `RC28-R-2a-ref-430.png` · 두 `incoming` 파일 본문(MCP read 0 · 수는 디자이너 회신) · `home.js` 본문 · `latestRoomPointer` 본문 · 반입 여덟 파일 길 · VN3 패치 · qa-VN2.
+> ⚠️이번 회차 셸: **가드 경로를 셸 인자로 한 번 넘겼다**(`git grep … -- ".Lumi_doc/supervisor/0360-*" ".Lumi_doc/supervisor/0342-*"` · 키 표 꼴 확인 · 읽기만 · 쓰기 0) — **셋째 연속**. 같은 것은 Grep 도구 한 번이면 됐다. 절차 결함으로 센다.
+
+### 18-1. 예상(증거 열기 전) ↔ 실제
+
+| # | 예상 | 실제 | 판 |
+|---|---|---|---|
+| D1 | CQ = TAGS 에 'content' 없음 · 처분 = 기존 꼬리표 하나 | 반은 맞음 — 'content' 없음 · 그런데 **물음 자체가 틀렸다**: `step.json` 은 `0253-pack-seat` **생성물**이다(README 머리 「손으로 … 문장을 고치지 마세요」). 한 칸 글 바꿈의 길은 **키 표 → `KEY_AMEND_ORDERS` → `--write`** 이고 선례 둘(`c6a34e7` 0342 C1 · `403411a` 0360 L3)이 꼬리표 **`[live]`** 를 단다. 내 §17-3 CQ 행 「`step.json:99` 값만」 은 **생성물 손 편집 지시**였다(CLAUDE.md 규율 6 · STATE 「글자 판정 = 키 표 · 산문이면 `keyAmendRows` 가 던진다」 를 내가 적어 두고 어겼다) | 틀림 · **감독 결함 1** |
+| D2 | RC28-R 수락 | 맞음(아래) | 맞음 |
+| D3 | 판 id 2a-2 · compat 토큰 = 받음 | 맞음 — `--v2-compat-{ink,soft,line}` 셋 다 `tokens-v2.css:139-143` 에 이미 있다 · 19f 수락본이 쓰던 것. 브리프 「tokens.css 값만」 은 내 문장이 좁았다(19f 가 v2 토큰을 쓴다는 것을 안 봄 · 브리프 결함 · 손 0) | 맞음 |
+| D4 | 두 자리 같은 무게 아님 | 맞음 — 「케미 보드 아래」 는 「방 만들기」(모임 방) 바로 밑이라 두 사람 방 행이 그 CTA 의 결과로 읽힌다. 위 자리는 그 오독이 0 · 인사 머리 다음 「이어 할 일」 이 첫 칸이 되는 것도 홈 정보 위계에 맞다(살아 있는 방 = 시간이 다하는 유일한 것) | 맞음 |
+
+### 18-2. RC28-R — **수락**
+
+- 수락선(브리프 §5) 다섯: ① 2a 요소 민 거리 = 96(70 + 26) 만 · 그 밖 0(회신 수 · PNG 360 대조로 머리 0 · 케미 보드 이하 같은 간격 확인) ② 행 안 꼴 = 19f(`resumeRowView` 와 같은 점 · 글 · 손잡이 · 토큰) ③ 행 아래 끝 150 < 첫 화면 끝 719(360) · 851(430) ④ 새 토큰 0 · 새 글자 0(`v2room.resumeQ` · `resumeCta`) ⑤ PNG 에서 「알림」 아님 — 장미 점 + 연한 알약 손잡이 · 빨강 · 경고 꼴 0 · 케미 보드(주황 덩어리)보다 가볍다 = 「이어 할 일」. **다섯 다 맞음.**
+- 다름 넷 전부 받음: ① `2a-r` → `2a-2`(판 문법 밖이던 내 id · 감독 결함 아님 수준의 브리프 오타 · 디자이너가 뮤테이션으로 재현) ② `.rsq` `word-break: keep-all`(360 두 줄 · 어절 끊김 0 · 앱 base.css 와 같음) ③ 프레임 높이 고정(그리기 틀 · 2a 요소 무변경) ④ compat 토큰(D3).
+- 정본 RC26-P etag `1792411049853332` 크기 53,714 그대로(MCP 실측) · 새 두 파일 etag = 회신과 같음(`1792926871147911` 70,178 B · `1792926296936188` 4,245 B).
+- 교정 표: 7b = 컴프 자리 1 → PE 가 반입 뒤 받는다 · 19h = 컴프 자리 0(슬롯 `{q_lover1}`) → 팩 쪽 = CQ(키 표 · 18-3).
+- Kenny K3(두 자리 선택창) = **0**.
+
+### 18-3. CQ — 키 표(이 표가 정본 · `0295-pack-amend` 가 읽는다)
+
+| 키 | 지금 | 새 글자 |
+|---|---|---|
+| `step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.1` | 이 사람과의 무엇이 궁금해요? | **이 사람에 대해 무엇이 궁금해요?** |
+
+근거 = `§17-2` 6 그대로(3 초 테스트 · 걷기 길 0 · 같은 칸 = 풀 길이 · 인덱스 무변경 → 픽 이동 0).
+
+### 18-4. 행
+
+**CQ′ — 메인 · Sonnet(저장소 · §17-3 CQ 갈음)**
+```
+(머리 표준 줄)
+0366 §18-3 키 표 한 줄. ⛔step.json · content/ko/_v2/README.md 손 편집 0 — 선례 403411a 꼴 그대로:
+tools/measure/0295-pack-amend.mjs KEY_AMEND_ORDERS 끝에 '0366' + 위 주석 한 줄(「0366 §18-3 · 표 하나 키 · 지금 · 새 글자 · step 한 셀 · 파서 무변경」) ·
+tools/measure/0253-pack-seat.mjs AMEND_SECTIONS 에 '0366': ['§18-3'] → node tools/measure/0253-pack-seat.mjs --write 로 step.json · README 생성.
+★먼저: 0366 판정 파일 안 표 머리 첫 칸 「키」 인 표 = 이 하나뿐인지(Grep 도구 · 셸 인자 0) · 아니면 멈추고 나.
+_versions 가 _v2 를 안 들면 범프 0(0342 · 0360 선례 · 그렇게 적기) · vi 0 · ⛔fixtures/* 0.
+확인: step.json diff = 한 줄 · README diff = 생성 줄만 · git grep 「이 사람과의 무엇」 = fixtures 1 + README 대체 기록 1 + 0366 판정 1 + 브리프/디자인 밖(_workspace) — content/ko/_v2/step.json 0 · 0253-seat.test(Z3 관계 줄 받음 · 절대수 손 0) · 0295 관련 시험 · golden-lint(L7) · contract · 단독 exit 0(절대수).
+커밋 「[live] 0366 CQ q_couple1 = 「이 사람에 대해 무엇이 궁금해요?」 — 키 표(0366 §18-3 · KEY_AMEND)」 · 본문 「키 표를 KEY_AMEND_ORDERS 에 올리고 --write 로 생성(손 편집 0)」.
+```
+꼬리표 = **`[live]`**(TAGS 에 있음 · 선례 둘). ⛔TAGS 에 `content` 더하지 않는다 — 팩 글 갈음은 생성 경로라 `[live]` 가 그 뜻이고, 새 꼬리 하나는 자 · 시험 · 판정 셋을 같이 움직인다(이번 주 `test` · `api` · `engine` 셋 다 같은 꼴로 늦게 더했다).
+
+**RX — 반입 · 메인 · Sonnet(FT5 커밋 뒤)**: `incoming/RC28-R-home-resume.dc.html`(etag `1792926871147911`) · `incoming/RC28-R-copy.dc.html`(etag `1792926296936188`) — 기존 여덟 파일 길 그대로 · 판 `2a-2` 1/1 · 대조 판(`data-vp`) refs 0 · 교정 표 parseCopyTable 2 줄 · maskCopyOld 2 칸 · 커버리지 매트릭스 E버킷 +1(`2a-2` 미구현)을 출력에 · ⛔RC26-P · v1 정본 손 0. 커밋 `[tool]`(반입 선례 꼬리 그대로 — 다르면 선례를 따르고 적어라).
+
+**RO — frontend-engineer · Sonnet(C:\tmp worktree · 패치) → qa Opus(qa-RB-RO 한 자리)**
+```
+(머리 표준 줄 · 0366 §3-b)
+0366 §18-2 · 판 incoming/RC28-R-home-resume.dc.html 2a-2(360 · 430) · 근거 09장 §2-f 이동 ④ · 10장 방 포인터 행(상대 정보 0) · OPEN-1 (165).
+쓰기 = C:\tmp\lumi-0366-RO\ worktree(RX · VN3 커밋 뒤 HEAD · 정션 node_modules · README §8-b 12) · 패치 out/RO-web.patch · 원자료 raw/ → 메인이 _workspace/0366/RO/.
+★먼저 울릴 것(그 HEAD): 홈 시험 하나 — 플래그 v2CoupleDoor 켬 + 살아 있는 포인터 1 → 홈에 [data-role=resume] 1 · 인사 머리 다음 · 케미 보드 앞 · href = roomHashOf(포인터) → 지금 이름으로 빨강.
+고칠 꼴: 홈(web/screens/home.js · 부르는 app.js)에 문 배선(app.js:7824-7828)과 같은 조건 — flag(COUPLE_DOOR_FLAG) === true ∧ latestRoomPointer() 있음 — 일 때만 resumeRowView(roomHashOf(ptr.roomId)) 를 인사 머리 아래 · 케미 보드 위에 · 사이 26(판 값 · 토큰/기존 간격 클래스로 · 인라인 hex 0). resumeRowView 재사용(⛔새 행 꼴 · 새 클래스 · 새 키 · 새 토큰 0). 문(#/v2) 의 행 손 0.
+잠금: ⓐ 플래그 꺼짐 또는 포인터 0 → homeHtml 출력 바이트 = 그 HEAD(KR 끔 · VN · 포인터 만료 셋 다) ⓑ 켬+포인터 → 행 1 · 자리 · href · 상대 이름/방 번호/남은 시간 글자 0 ⓒ 360 · 430 실렌더: 행 아래 끝 < 첫 화면 끝 · 행 아래 형제 민 거리 = 판 96 ± 2(N=3 같음 · 날짜/anonId 고정 · 고정 목록 개수 출력) ⓓ 「이어서 보기」 클릭 → 방 착지(목 · 두 사람 방).
+⛔engine · 시드 · api · 저장 키 새로 0 · 포인터 쓰기 0(읽기만) · v2-room-view.js 는 import 만(VN3 가 고친 파일 · 손 0).
+done: red → green 원자료 · PNG 넷(360 · 430 × 행 있음/없음) · 판 2a-2 PNG 와 나란히 · 단독 exit 0 · git diff --stat · 커밋 안 함 — 「[web] 0366 RO 홈 = 다시 열기 행(2a-2 · 문 켜짐 ∧ 살아 있는 방) · (165)」.
+```
+
+**PE**(§17-3 그대로 · 조건 「교정 표가 컴프에 들어간 뒤」 = **RX 커밋 뒤**) · **RB**(§17-3 그대로 · ★C:\tmp worktree 패치로 — RO 와 `app.js` 가 겹칠 수 있어 메인이 차례로 적용).
+
+### 18-5. 다음 순서 · 병렬 · 모델
+
+| 순 | 무엇 | 손 · 모델 | 같이 |
+|---|---|---|---|
+| 1 | 이 덧판정 [doc] 커밋(0366 · STATE · OPEN-1 이름으로 add) | 메인 · Sonnet | qa-VN2 그대로 |
+| 2 | **FT5**(이미 도는 중 · VN3 만 얹은 트리 · 혼자 · 기대 3044 · fail 0 · skip 0) → 커밋 VN3 `[web]` 하나 | 메인 · Sonnet | 혼자 |
+| 3 | **qa-VN3**(Opus · §17-3 그대로 + §18-5-b 덧 ①②) ∥ **RX**(반입 · Sonnet) | Opus ∥ Sonnet | Opus 1 |
+| 4 | qa-VN3 push 안 막음 → **걷기 글(§17-4 그대로)** — ★CQ′ 를 안 기다린다(그 글은 걷기 길에 0 · §17-1 WR5 · §17-4 머리 「CQ 뒤」 는 이 줄로 갈음) | 메인 | — |
+| 5 | 걷기 동안: **CQ′**(키 표 · 생성 · 메인) ∥ **RO**(C:\tmp · Sonnet) ∥ **RB**(C:\tmp · Sonnet) ∥ **TV**(§18-5-b · C:\tmp · Sonnet) → 메인이 차례로 적용 + **PE**(한 칸 · RX 뒤) → **FT6**(혼자 · 도구가 읽는 데이터 파일(step.json) 커밋이 섞이므로 전수 · RULES 17) → 커밋 다섯(CQ′ `[live]` · RO · RB · PE `[web]` · TV `[test]`) → **qa-RB-RO**(Opus · 한 자리 · PE · CQ′(팩 바이트 한 칸 · 픽 이동 0 · `--write` 재실행 = 디스크 바이트 동일) · TV 포함) | 메인 ∥ Sonnet ×3 → 메인 → Opus | Opus ≤ 1 |
+| 6 | 걷기 답 → K-023(§6) · K3 앞 조건 = RO · RB · PE · CQ′ 착지(+ VN3b 가 서면 그것도) ∧ qa-RB-RO push 안 막음(§17-5 9 넓힘) | 메인 | — |
+
+⛔멈춤 칸: CQ′ 「키」 표가 둘 이상 · `--write` 가 step.json 밖 값을 움직임 · FT5 빨강 · qa-VN3 push 막음 · RO ⓐ 바이트 다름 — 어느 하나면 나.
+★순서를 §18 첫 판에서 바꾼 까닭(같은 회차 · 자료 변화): 메인이 FT5 를 **VN3 만 얹은 트리로 이미 돌리고 있다**(CQ′ 미포함). CQ′ 를 FT5 에 넣으려면 한 판을 버려야 하고, CQ′ 는 걷기에 안 쓰인다 → 버리지 않고 FT6 에 싣는다.
+
+### 18-5-b. qa-VN2 도착 — CONDITIONAL · push 안 막음 · 처분 (`_workspace/0366/qa/VN2/verdict-2946940+dc996d5+eae0476.txt` · 판정서 본문 안 읽음 · 메인 요지 인용)
+
+| # | 결함 | 처분 |
+|---|---|---|
+| D1 MED | 피커 면에서 쳐 넣고 누르면 오류 노드가 창 위 밖(60 중 15 칸 · KR 궁합 · KR/VN 방 손님 · viewTop −19~−316) · ⓔ 가 360 빈칸 한 칸만 봄 | **받음 · 새 행 0** — §17-1 WR3 에서 내가 「ⓔ 관측 창 좁음」 으로 추정한 그것이고 VN3 가 고치는 바로 그 결함(독립 확인 = 추정이 원인으로 섰다). qa-VN3 덧 ① = **qa-VN2 의 그 15 칸을 VN3 트리에서 다시 재서 15 → 0**(이름으로 · 같은 자 · 같은 viewTop 식). ★VN3 자백 빈 곳(피커가 직접 세우는 음력 오류 경로에 reveal 0) = qa-VN3 덧 ② **제출 때** 음력 오류가 서는 길이 있는지부터(있으면 그 칸 viewTop · 없으면 「실시간만 = §17-2 1 설계대로 손 0」). 제출 때 창 밖이면 행 **VN3b**(같은 `revealFieldError` 한 줄 · K3 앞 조건 · 걷기 전 아님 — 걷기 대본에 음력 입력 0). |
+| D2 LOW | `v2-skeleton-bits.js:135-138` 「이 부품이 세운 문장만 걷는다」 가드 지워도 안 움(잠금 0) | **TV** 에 — 울릴 것 먼저(가드 지운 뮤턴트에서 빨강 나는 단언) · 코드 손 0. |
+| D3 LOW | `room-pair-cols.test.mjs:540` · `:590` 「못 무는 꼴 4」 문장이 실제보다 좁게/넓게 말함(`!($count >= $cap)` · 「OR true」 · 「true OR」 · 「false AND」 초록 · 뒤 둘 진단 줄 0 · 연산자는 글자로 적음 = 표 칸 가름 회피) | **TV** 에 — 시험 문장을 실제 못 무는 꼴 목록과 같게(개수 절대수) · 진단 줄에 뒤 둘. 자 넓히기 0(상위 조항: 넓히거나 **명시**하거나 — 여기선 명시). |
+| D4 LOW(옛) | `public/assets/base.css:3794` `--situation-bored-fg` 미정의 → 글자 회색(`e5999bb` 부터) | **등재 (168)** · 이 웨이브 밖 — 사용자에게 보이는 색 결함이지만 v1 상황 공간색 = design.md §9 정본 값 확인이 먼저(내 몫 · 0367 전) · 값 정해지면 한 줄 행. |
+| D5 LOW | `birthNoteOneSentence.test.js:169-174` strict 갈래 = settings 자리 하나만 | **TV** 에 — 그 시험 머리에 「strict 갈래 관측 = settings 1 자리」 명시(넓히기는 v1 손 때 · (164) 와 같은 줄). |
+| P1 · P2 | qa 절차 이탈(본체 루트 로그 둘 생겼다 지움 · 본체 Read) | 기록 · 실측 근거 아님이라 판정 유효. |
+
+**TV — frontend-engineer 또는 qa 계열 · Sonnet(C:\tmp worktree · 패치)**: 위 D2 · D3 · D5 셋 · 시험 · 진단 문장만(⛔`web/` · `api/` 코드 손 0) · D2 는 뮤턴트 빨강 원자료 · D3 는 못 무는 꼴 절대수 · 단독 exit 0 · 커밋 「[test] 0366 TV qa-VN2 D2 D3 D5 — 가드 잠금 · 못 무는 꼴 목록 · strict 관측 창 명시」.
+
+
+### 18-6. 디자인 · Kenny
+
+- 디자인: RC28-R **수락**(새 브리프 0 · lumi-designer 호출 0). `design-requests.md` 에 RC28-R 수락 줄(etag 둘)은 RX 가 반입과 같이 적는다.
+- Kenny: **0**. 블로킹 0.
+
+### 18-7. 못 본 것 · 지표
+
+- 못 본 것: `RC28-R-2a-ref-430.png` · 두 `incoming` 파일 본문(토큰 · 간격 수는 회신 인용 · RX 가 반입 때 잰다) · 다크 · vi(브리프 §6 그대로) · 방 둘 살아 있을 때 · 콜드 홈 자리 · `home.js` 현재 짜임(인사 머리 ↔ 케미 보드 사이에 끼울 자리가 문자열 템플릿 안인지 mount 뒤인지 = RO 가 고른다) · `latestRoomPointer` 만료 판정 · 0366 판정 파일에 「키」 머리 표가 정말 하나인지(이 회차 Grep 0 매치 = 18-3 전 · CQ′ 가 쓴 뒤 다시 센다).
+- 지표: 트리거 D 1 + A 2(CQ 멈춤 · qa-VN2) · 뒤집힘 0(CQ 글은 그대로 · 길만 바꿈 · 순서 바꿈은 같은 회차 자료 변화) · Kenny 0 · 디자인 수락 1 · 새 행 3(CQ′ 갈음 · RX · TV) + 조건부 1(VN3b) · 위임 글 1(RO) · 새 등재 1((168)) · 감독 결함 2(CQ 생성물 손 편집 지시 · 셸 인자 1 = 셋째 연속) · 예상 넷 중 맞음 3 · 틀림 1 · qa-VN2 D1 = 내 §17-1 WR3 추정의 독립 확인.
+- 못 본 것 덧: qa-VN2 판정서 본문(메인 요지만) · `base.css:3794` · design.md §9 `bored` 값.
