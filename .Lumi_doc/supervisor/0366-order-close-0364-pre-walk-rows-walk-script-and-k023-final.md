@@ -849,3 +849,102 @@ done: red → green 원자료 · PNG 넷(360 · 430 × 행 있음/없음) · 판
 - 못 본 것: `RC28-R-2a-ref-430.png` · 두 `incoming` 파일 본문(토큰 · 간격 수는 회신 인용 · RX 가 반입 때 잰다) · 다크 · vi(브리프 §6 그대로) · 방 둘 살아 있을 때 · 콜드 홈 자리 · `home.js` 현재 짜임(인사 머리 ↔ 케미 보드 사이에 끼울 자리가 문자열 템플릿 안인지 mount 뒤인지 = RO 가 고른다) · `latestRoomPointer` 만료 판정 · 0366 판정 파일에 「키」 머리 표가 정말 하나인지(이 회차 Grep 0 매치 = 18-3 전 · CQ′ 가 쓴 뒤 다시 센다).
 - 지표: 트리거 D 1 + A 2(CQ 멈춤 · qa-VN2) · 뒤집힘 0(CQ 글은 그대로 · 길만 바꿈 · 순서 바꿈은 같은 회차 자료 변화) · Kenny 0 · 디자인 수락 1 · 새 행 3(CQ′ 갈음 · RX · TV) + 조건부 1(VN3b) · 위임 글 1(RO) · 새 등재 1((168)) · 감독 결함 2(CQ 생성물 손 편집 지시 · 셸 인자 1 = 셋째 연속) · 예상 넷 중 맞음 3 · 틀림 1 · qa-VN2 D1 = 내 §17-1 WR3 추정의 독립 확인.
 - 못 본 것 덧: qa-VN2 판정서 본문(메인 요지만) · `base.css:3794` · design.md §9 `bored` 값.
+
+## 19. 덧판정 — qa-VN3 CONDITIONAL · push 안 막음 · VN3b 선다 · RX 7b 멈춤 = 판 자가 v1 배지를 모른다 (2026-10-26T12:51+0900 · 트리거 A 둘)
+
+> 잰 방법: director 셸 `date` = `2026-10-26T12:51+0900` · HEAD `885764e`(`git log --oneline -3` 직접 · 셸 인자에 가드 경로 0 — 이번 회차 셸 호출은 그 한 번과 아래 없음). 직접 읽음: qa-VN3 판정서 `_workspace/0366/qa/VN3/verdict-885764e.txt` 전문 · `web/screens/v2-couple-steps.js:700-744` · `v2-room-view.js:420-457` · `v2-skeleton-bits.js:95-139` · `tools/_comp-incoming.mjs:40-69 · 170-194 · 498-611` · `tools/dev-server.mjs` Cache-Control 줄 · README §11-e · 이 파일 §17 · §18 · STATE 12~24 · OPEN-1 (162)~(168). 안 읽음: qa raw-* 본문 · 뮤턴트 diff · `v2BirthNote.test.js` 본문 · RB 대상 코드(상대 보기 왕복) 본문 · `live-Yeona-Redesign.dc.html` 7b 둘레 · `specSectionTextNodes` 본문 · RX 원자료 `_workspace/0366/RX/`.
+> ⚠️대조군: qa-VN3 판정서를 **예상을 적기 전에 열었다**(패킷 요지가 이미 판정서 요지였다) → 아래 표의 VN 칸은 사후라 대조군 아님 · 둘째 메시지(RX) 칸만 코드 열기 전 예상이다.
+
+### 19-1. 예상 ↔ 실제
+
+| # | 예상 | 실제 | 판 |
+|---|---|---|---|
+| V1 | (사후) D1′ 의 뿌리는 구현자가 아니라 내 행 문장 — §17-2 1 「제출이 생일 오류를 **세운** 그 순간에만」 은 피커가 이미 세운 오류를 제출이 「다시 본」 갈래를 빼라고도 읽힌다 · §17-3 VN3 「울릴 것」 입력 = {199502 · 빈칸} 은 내가 좁혔다 | 맞음 — 제출 갈래 넷이 다 「피커 몫」 쪽으로 읽혔다(`:716-719` · `:725-727` · 방 `:443` · `:446-447`). ⓘ 관측 창 = 내 행의 입력 집합 그대로(D2′) | **감독 결함 2**(모호한 「세운」 · 좁힌 입력 집합 = VN2 D1 과 같은 좁음을 내 행이 되풀이) |
+| V2 | (사후) qa-VN3 m3 자(「일곱 자리 입력 중 scrollY」)는 내 §17-3 qa 줄 글이다 | 맞음 — 일곱 자리에선 피커가 `fieldError(null)` 만 불러 m3 를 원리적으로 못 잡는다(⑥) · qa 가 여덟째로 바꿔 8/8 잡음 | **감독 결함 1**(공허한 자를 시킴) |
+| V3 | 커플 면은 생일 칸 `input` 이 `targetForm` 닫힘 안이라 갈래에서 `revealFieldError(input)` 를 직접 못 부른다 → 부품에 손 하나 | 맞음 — `v2-skeleton-bits.js` `form.showBirthNote` 만 input 을 안다 | 맞음 |
+| V4 | VN3b 와 RB 가 같은 파일을 쓴다(병렬 조건 ① 깨짐) | 맞음(추정 강함) — 상대 보기 단추 = `v2-couple-steps.js:1058-1080` · VN3b = 같은 파일 `:716-727` + `v2-room-view.js` | 맞음 · 순서로 가른다 |
+| X1 | (코드 전) RX 멈춤 = 자가 v1 정본 문법(`<span id>` 배지 판)을 모른다 · 가드 약화(①) 아니라 꼴 하나 신설(②) 쪽이 맞다 | 맞음 — `:562` 가드는 「판 꼴 줄은 `<div id>` 판 자로」 를 전제하는데 v1 정본에서 판은 **배지 span** 이다(v2 정본 전제를 모든 대상에 깔았다 = 관측 대상보다 좁은 전제) | 맞음 |
+
+### 19-2. 처분 — qa-VN3
+
+| # | 결함 | 처분 |
+|---|---|---|
+| D1′ MED | 피커가 실시간으로 오류를 세운 칸(없는 날 · 미래 · 음력 범위 밖 · 음력 없는 날)은 제출해도 굴림 · 포커스 0 · KR 창 밖 15 · VN 2 · 포커스 어긋남 KR 16 · VN 4 | **받음 · 행 VN3b · K3 앞 조건**(걷기 전 아님 — 걷기 대본 입력 = 199502 · 빈칸 · 둘 다 고쳐짐). |
+| D2′ LOW | ⓘ 관측 창 = {199502 · 빈칸} × 마지막 줄만 오류 · m5(보드 첫 줄 → 마지막 줄) 초록 · 머리 ⚠️ 가 양력 피커 invalid 갈래 빠뜨림 | **VN3b 같은 행**(같은 파일 · 같은 손 · 쪼개면 같은 시험을 두 번 편다). |
+| D3′ LOW | reveal 을 `fieldError` 본체로 옮겨도(m3) 시험 0 이 운다 | **VN3b 같은 행** — 여덟째 글자(오류가 서는 글자) 입력 중 scrollY 불변 단언. |
+| D4′ INFO | `:299` reduced-motion 이 파일 전체 · smooth 경로는 이 파일에서 아무도 안 봄 | **기록 · 손 0**(머리에 적혀 있음 · smooth 는 qa 자가 봤다 ③ · 시험에 smooth 를 넣으면 멈춤 판정 창이 흔들림을 만든다 — 결정론 우선). |
+| 덧 | 방 손님 19950230 제출 뒤 포커스 = BODY(부모 같음) | VN3b 로 같이 닫힌다(그 갈래가 reveal 을 부르면 포커스 = 칸) — 울릴 것에 이름으로. |
+
+**메인 판단 확인 — 맞다.** 걷기 글(§17-4) 지금 보냄 = §18-5 4 그대로 · 이미 보냈으니 손 0. 「눈」 ⑦ 덧(Kenny 에게 안 보냄): **걷는 중 없는 날 · 미래 · 음력을 쳐서 「아무 일 없음」 이 나오면 = D1′(VN3b · 알려진 것) · 새 결함 아님.** ★「눈」 ⑨ **새**: 걷기는 저장소 작업 트리를 dev-server(`no-store`)로 본다 — 걷기 동안 메인이 RO · RB · PE · VN3b · CQ′ 를 적용하면 **다음 새로 고침부터** Kenny 화면이 바뀐다. 둘째 날 D 「어제와 무엇이 달라 보이는지」 에 홈(RO 행) · 사람 빈 상태(PE) 차이가 나오면 날짜가 아니라 코드다 — 답을 읽을 때 갈라 읽는다. 적용 손은 몇 초 · 페이지 로드 한 번 안에서 모듈 그래프는 한 판이라 반쪽 화면 위험은 낮다(덮지 않음 · 이름만).
+
+### 19-3. 처분 — RX 7b
+
+**② 꼴 하나 신설 — `idShape: 'v1badge'`.** ①(판 꼴 줄에 `span` 을 `idShapeWhy` 글로 허용)은 **안 한다** — `:555` 가 적은 그대로 「`span` 이 아무 줄에나 붙어도 초록」 을 막으려 세운 가드를 **산문 사유 하나로 다시 여는 길**이다(사유 글자는 자가 못 읽는다). ②는 같은 일을 **파일 정체 + 구조 부재**로 막는다. ⛔교정 표 7b 줄의 대상 등재를 `absentWhy` 로 돌리는 길도 안 한다 — 구 글자가 v1 정본에 **실제로 있는데** 「없음」 으로 등재하면 등재가 거짓이다(그리고 PE 뒤 정본이 바뀌었는지를 아무도 못 본다).
+
+### 19-4. 행
+
+**RX′ — RX 그대로 이어서(Sonnet · 저장소 · 같은 에이전트) → qa Opus(qa-T · 아래)**
+```
+(머리 표준 줄 · 0366 §3-b)
+0366 §19-3. tools/_comp-incoming.mjs:
+- ID_SHAPES 에 'v1badge' 하나 더. 쓸 수 있는 줄 = 아래 셋이 **다** 참일 때만 · 하나라도 거짓이면 던진다(메시지에 무엇이 거짓인지):
+  ⓐ t.target === v1 정본 상수(live-Yeona-Redesign.dc.html — 문자열을 새로 박지 말고 이 파일/comp-reimport 에 이미 있는 v1 정본 이름 상수를 쓴다 · 없으면 한 곳에 세운다)
+  ⓑ 대상에 `<span id="줄">` 이 있다 ⓒ 대상에 `<div id="줄">` 이 **없다**(있으면 판 자로 재라).
+- :562 가드는 'span' 에 그대로 · 'v1badge' 는 판 꼴 줄을 받는 유일한 꼴이다(가드 문장을 그 뜻으로 고쳐 적는다).
+- 구간 = 배지 span 이 여는 v1 판 구간. ★먼저 잰다: 기존 specSectionTextNodes(src, '7b') 가 구 글자 「공유하고 나면…」 노드를 담는가 · 담으면 그 자를 쓴다 · 안 담으면 **멈추고 나**(새 구간 추출기를 짓는 것은 규율 「문자열을 구조로 해석하는 코드」 신설이라 범위가 바뀐다). 담는 경우에도 그 구간의 텍스트 노드 목록 원문(점수 말고 글자 목록)과 개수를 raw 에 찍는다 — 7b 말고 다른 배지 판 글자가 섞였는지 눈으로 본다.
+- rowTargets 7b = { target: v1 정본, idShape: 'v1badge', idShapeWhy: 'v1 정본 판 = `<span id>` 배지(div 판 아님) · 0366 §19-3' }.
+- spanRowSummary 옆에 v1badge 줄 수를 **따로** 찍는다(--incoming 출력 · 절대수).
+기대 상태: 7b = 「구 유지」(PE 전 · 정본은 v1 · 손 0) · 19h = 없음 + absentWhy · problems 0.
+뮤테이션(같은 커밋 · 집계 = 이름 수 · 사본마다 diff 줄 수와 바늘 확인 · 무작동이면 INVALID):
+  M1 v1badge 를 v2 정본 대상 줄에 → 던짐 · M2 대상에 `<div id="7b">` 를 넣은 사본 → 던짐 · M3 'v1badg' 철자 → 던짐 · M4 사본 v1 정본에서 7b 구 글자 지움 → 7b 「없음」 → problems 1 · M5 7b 등재에서 idShape 빼기 → 지금의 던짐(판 7b 없음) 그대로 · 기존 R1~R5 · R19 그대로 울림.
+확인: comp-reimport --incoming exit 0(종료 코드 · tail 금지) · comp-reimport.test · comp-coverage-matrix.test · 0253-comp-binding.test · narrow-grammar.test · _comp-incoming 을 import 하는 시험 전수 Grep 단독 exit 0(절대수) · maskCopyOld 2 칸 확인.
+⛔v1 · v2 정본 · RC26-P 손 0 · 다른 rowTargets 손 0 · BirthPicker 등 web 0.
+커밋 「[tool] 0366 RX RC28-R 반입 — 판 2a-2 · 교정 표 2 줄 · v1 배지 판 꼴(idShape v1badge · 0366 §19-3)」 · 꼬리 [tool] 맞음(도구 파일이 바뀐다 · fd33679 [doc] 선례는 도구 손 0 이었다).
+```
+
+**VN3b — frontend-engineer · Sonnet(C:\tmp worktree · 패치) → qa Opus(qa-T)**
+```
+(머리 표준 줄 · 0366 §3-b)
+0366 §19-2 D1′ · D2′ · D3′. 근거 = qa-VN3 판정서 _workspace/0366/qa/VN3/verdict-885764e.txt 덧 ①② · ⑥ · 결함 D1′~D3′ · 도구 원문 같은 폴더 raw-tool-*.mjs.txt(읽어도 된다 · 베끼지 말고 정의대로 다시 세운다).
+쓰기 = C:\tmp\lumi-0366-VN3b\ worktree · 바탕 = 그 시각 HEAD + out/RB-web.patch + out/TV-test.patch 적용(★RB · TV 가 같은 파일을 쓴다 · 병렬 아님) · 바탕 diff --stat 을 raw 머리에 · 패치 = 그 위 차분만 out/VN3b-web.patch · 끝나면 정션 먼저 풀고 worktree 지움.
+★먼저 울릴 것(바탕에서 · 집계 = 이름 수): web/v2BirthNote.test.js 에 상태 ⓙ — 피커 있는 면(KR 궁합 · KR 방 손님 · VN 방 손님) × 360/430 × {19950230 · 20990101 · 음력 L19300101 · 음력 L19950231}(VN 은 음력 radio 0 → NA 로 세어 출력) · 칸을 쳐서 피커가 실시간 오류를 세운 뒤 「다음」/「들어가기」 를 창 안으로 굴려 누름 · reduce. 단언 = 오류 노드(.feedback-field-error) 전체가 창 안(viewTop 식 = qa 자와 같은 정의 · 탭바 높이 뺌) · 포커스 = 그 칸.
+  기대 빨강 = 창 이름 17(KR 15 · VN 2) · 포커스 이름 20(KR 16 · VN 4) — qa-VN3 이름 목록과 대조해 표로. 다르면 멈추지 말고 이름으로 보고.
+  ⓘ 넓힘(D2′): 보드 = 두 줄 다 오류 → 포커스 = 첫 줄 칸 단언(뮤턴트 findLastIndex 가 이름으로 빨강이어야 한다). 머리 ⚠️ 를 「음력 오류 · 양력 없는 날 · 미래 = 피커 실시간 갈래 → 제출 때 reveal(VN3b)」 로 고쳐 적는다.
+  ⓚ 실시간 잠금(D3′): KR 궁합 · 방 손님 × 360/430 × {양력 19950230 · 음력 고른 뒤 19300101} · 칸을 창 위 20px 에 두고 한 글자씩 · 여덟째 글자에서 scrollY 불변. 뮤턴트 m3(reveal 을 fieldError 본체로) 가 여덟째에서 이름으로 빨강이어야 한다. ⛔일곱 자리 자로 대신하지 마라(0366 §19-1 V2 · 공허).
+고칠 꼴: v2-skeleton-bits.js targetForm 에 form.revealBirth = () => revealFieldError(input) 하나(글자 · 키 0). 부르는 곳 넷 = v2-couple-steps.js 음력 갈래(:716-719 · validate()==='error' 이면 form.revealBirth()) · 없는 날/미래 갈래(:727 · 피커 오류면 revealBirth 뒤 return) · v2-room-view.js 음력 갈래(:443 · validate()==='error' 이면 revealFieldError(input)) · :446-447 else 갈래(showNote('') 뒤 revealFieldError(input)). 줄 번호 = 885764e 기준 · 바탕에서 어긋나면 글자로 찾는다.
+⛔BirthPicker.js · fieldError 본체 · revealFieldError 본체 · hideBirthNote · 실시간(input 이벤트) 경로에 reveal 0 · 새 글자 · 키 · 토큰 · 클래스 · engine · 시드 · app.js · join.js 0.
+잠금: X4 첫 상태 바이트(firstHash = 바탕 값) · v2BirthNote ⓐ~ⓘ 초록 · 꺼진 v1 바이트 · 바꾼 파일을 읽는 시험 전수 Grep 단독 exit 0(절대수) · ⓙ ⓚ N=3 같음(날짜 · anonId 고정 · 고정 목록 개수 출력).
+뮤턴트(사본 · 이름 수): 새 호출 넷을 하나씩 뺀 넷(각각 빨강) · m3 · m5. 하나라도 초록이면 그 이름을 보고(멈추지 않음).
+done: red → green 원자료 · 단독 exit 0 · PNG 둘(KR 궁합 360 19950230 누른 뒤 · KR 방 손님 360 L19300101 누른 뒤) · git diff --stat · 커밋 안 함 — 「[web] 0366 VN3b v2 피커가 세운 생일 오류도 제출 때 그 칸으로 · 포커스(D1′ · 0366 §19)」.
+```
+
+**TV** 는 §18-5-b 그대로 · ★VN3b 의 바탕이 되니 패치에 `web/v2BirthNote.test.js` 를 건드렸는지 머리에 적는다.
+
+**qa-T — qa-verifier · Opus**(FT6 커밋 뒤 · qa-RB-RO 와 병렬 · Opus 둘): VN3b · TV · RX′ 셋. VN3b = §3-c 공통 ①~④ + qa-VN3 의 덧 ① 15 칸 · 덧 ② 8 칸을 **같은 자로** 다시(17 → 0 · 포커스 20 → 0 · 이름으로) + 뮤턴트 여섯 이름 + 걷기 입력 칸(199502 · 빈칸) 값이 VN3 와 같음. TV = §18-5-b 그대로. RX′ = M1~M5 독립 재현 + 7b 구간 텍스트 노드 목록을 눈으로(다른 배지 판 글자 섞임 0) + 다른 incoming 43 sha 전후 같음. ⛔본체 트리 실행 근거 0(C:\tmp).
+
+**qa-RB-RO**(§18-5 5 그대로 · RO · RB · PE · CQ′) — TV 를 qa-T 로 옮겨 가볍게 한다.
+
+### 19-5. 다음 순서 · 병렬 · 모델 (§18-5 5~6 갈음)
+
+| 순 | 무엇 | 손 · 모델 | 같이 · 자리 수 |
+|---|---|---|---|
+| 1 | 이 덧판정 [doc] 커밋(0366 · STATE · OPEN-1 이름으로 add) | 메인 · Sonnet | RX 작업 트리와 파일 안 겹침(`design-requests.md` 는 RX 몫 · 이 커밋에 넣지 않는다) |
+| 2 | **RX′**(저장소 · 이어서) ∥ **RO** ∥ **RB**(C:\tmp) ∥ **CQ′**(메인 · 저장소 · 파일 안 겹침 — RX = `tools/_comp-incoming.mjs` 외 · CQ′ = `0295-pack-amend` · `0253-pack-seat` · `content/ko/_v2/*`) | Sonnet ×3 + 메인 | 셋(상한) · Opus 0 · 셋째 = C:\tmp |
+| 3 | RX′ 단독 초록 → 커밋 `[tool]` → **PE**(메인 한 칸) · 빈 자리에 **TV**(C:\tmp · Sonnet) | 메인 · Sonnet | 셋 |
+| 4 | RB · TV 패치 도착 → **VN3b**(바탕 = HEAD + RB + TV · C:\tmp · Sonnet) | Sonnet | 셋 이하 |
+| 5 | RO · RB · TV · VN3b 패치 → 메인 차례 적용(게이트 창 밖 · RB → TV → VN3b → RO 순 · 충돌이면 그 행에 되돌림) → **FT6**(혼자 · 전수 · RULES 17) → 커밋 여섯(CQ′ `[live]` · RO · RB · PE · VN3b `[web]` · TV `[test]` · CQ′ 가 먼저 커밋됐으면 다섯) | 메인 | 혼자 |
+| 6 | **qa-RB-RO**(RO · RB · PE · CQ′) ∥ **qa-T**(VN3b · TV · RX′) | Opus ∥ Opus | 둘 |
+| 7 | 걷기 답 → K-023(§6) · ★**K3 앞 조건 = RO · RB · PE · CQ′ · VN3b 착지 ∧ qa-RB-RO · qa-T 둘 다 push 안 막음**(§18-5 6 넓힘 · TV · RX′ 는 사람 화면 0 이라 K3 조건 아님 — qa-T 가 막음이면 그 행만 고치고 K3 는 VN3b 판정으로 가른다) | 메인 | — |
+
+⛔멈춤 칸(나): RX′ 구간이 구 글자를 못 담음 · VN3b 빨강 이름이 17/20 과 다르고 원인이 이름으로 안 섬 · FT6 빨강 · qa 둘 중 push 막음 · RO ⓐ 바이트 다름 · CQ′ 「키」 표 둘 이상.
+★둘째 날 아침 R′ 한 줄(§17-4 ⚠️)은 그대로 — RO 가 FT6 커밋 전이면 보낸다.
+
+### 19-6. 디자인 · Kenny
+
+- 디자인: 없음(RC28-R 수락 그대로 · 7b 는 자 문제 · 판 손 0).
+- Kenny: **0** · 블로킹 0(걷기 진행 중 · 새 물음 없음).
+
+### 19-7. 못 본 것 · 지표
+
+- 못 본 것: qa raw 본문 · 뮤턴트 diff · `v2BirthNote.test.js` 본문(ⓙ ⓚ 가 기존 상태 틀에 들어가는지 = VN3b) · RB 실제 쓰는 파일(겹침 = 추정 강함 · 겹치지 않아도 순서는 손해 작음) · v1 정본 7b 둘레 · `specSectionTextNodes` 가 v1 배지 구간에서 무엇을 담는지(RX′ 가 먼저 잰다) · 걷기 중 Kenny 화면 상태 · VN 음력(radio 0) · 실기기.
+- 지표: 트리거 A 2(qa-VN3 · RX 멈춤) · 뒤집힘 0 · Kenny 0 · 디자인 0 · 새 행 3(RX′ · VN3b · qa-T) · 새 등재 0((162) 덧) · **감독 결함 3**(§17-2 1 「세운」 모호 · VN3 울릴 것 입력 집합 좁힘 · qa 줄 m3 자 공허) · 셸 인자 가드 경로 **0**(넷째 회차에 끊음) · 대조군 = RX 칸 하나만(VN 칸은 판정서 먼저 엶 · 절차 결함으로 센다) · 예상 다섯 중 맞음 5(그중 사후 2).
