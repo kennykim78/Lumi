@@ -2144,6 +2144,9 @@ export const INCOMING_STATUS = Object.freeze({
   /* ★RC27-Q(2026-10-23 · `0364 §19-2`) — 진입 손잡이 두 판(19i · 19i-2) 도착 = **미구현** → ★0364 DR3 에서 **착지**(잠금 `web/v2CoupleRoomEntry.test.js`). 판 54 → 56 · 도착 때 미구현 9 → 11 · DR3 뒤 미구현 11 → 9 · 착지 36 → 38(미대조 2 · 비화면 7 불변).
    *   7e-ref 는 대조 판(측정용 복사) — `INCOMING_KNOWN.refs` 로 이름 선언 · 여기 행 0. */
   'RC27-Q:19i': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '[0364 DR3 착지 근거: 잠금 `web/v2CoupleRoomEntry.test.js` a(링크 · 캡션 · 피커 뒤 · 이름 칸 앞) · c(방 안 0 · 꺼짐 0 · curious 0) · d(누름 저장 쓰기 0) · f(360/430 실렌더 위 차이 0 · 아래 일괄 이동 · 묶음 끝 ≤ 첫 화면 끝 · N=3)] 궁합 상대 칸 → 두 사람 방 진입 손잡이 — 19i 360/430' },
+  /* ★RC28-R(2026-10-26 · `0366 §18-2` · 반입 RX) — 홈 2a 「이어서 보기」 행 판 하나(2a-2) 도착 = **미구현**(RO 가 「착지」 로 바꾼다). 판 56 → 57 · 미구현 +1.
+   *   2a 대조(2a-ref-*)는 `data-vp` 만 있는 대조 틀 — 판 아님 · refs 선언 0. */
+  'RC28-R:2a-2': { status: '미구현', impl: '', note: '홈 2a — 인사 머리 다음 · 케미 보드 앞 「이어서 보기」 행(19f 행 꼴 · 문 켜짐 ∧ 살아 있는 방) 360/430 · 구현 대기(RO)' },
   'RC27-Q:19i-2': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '[0364 DR3 착지 근거: 잠금 `web/v2CoupleRoomEntry.test.js` b(생년월일 여덟 자리를 친 뒤에도 손잡이 그대로 · 상태 분기 0)] 궁합 상대 칸 진입 손잡이 — 19i-2 생년월일을 넣은 상태 390' },
 });
 

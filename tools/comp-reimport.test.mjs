@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync, existsSync, statSync, readdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, readdirSync, mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
@@ -765,6 +765,62 @@ test('R19-b ★뮤테이션 — title 의 `>`(T3) · 따옴표 없는 값 · 같
     // 섹션이 남의 배지를 물면 너무 넓다 · 배지가 둘이면 섹션을 모른다 → 던진다.
     assert.throws(() => inc.rowTargetStatus(mk(inC1('>발견 · 끌림<', '><span id="C9">x</span>발견 · 끌림<')), [base]), /너무 넓다/);
     assert.throws(() => inc.rowTargetStatus(mk(LIVE + '<span id="C1">x</span>'), [base]), /2 개/);
+  } finally { for (const r of roots) rmSync(r, { recursive: true, force: true }); }
+});
+
+/* ★2026-10-26 `0366 §19-3` RX′ — `idShape:'v1badge'`(v1 정본의 판 = `<span id>` 배지). 판 꼴 줄(7b)을 받는 **유일한** 꼴 —
+ *   파일 정체(V1_CANON) + `<span id>` 있음 + `<div id>` 없음, 셋이 다 참일 때만. 뮤테이션 M1~M6 + 대조군(진짜 RC28-R 표).
+ *   ⚠️관측 대상: 이 시험은 RC28-R copy 표 2 줄(7b · 19h)과 v1 정본 7b 구간 15 노드를 본다 — 다른 배지 판 글자가 섞였는지는 raw `v1badge-nodes.txt` 로 눈으로 봤다. */
+test('R20 ★v1badge — 파일 정체 + 구조 부재로 열린 꼴 · 뮤테이션 M1~M6', async () => {
+  const inc = await import('./_comp-incoming.mjs');
+  const { CANON } = await import('./comp-reimport.mjs');
+  assert.equal(inc.V1_CANON, CANON, 'V1_CANON 이 comp-reimport CANON 과 같은 이름이다');
+  const k0 = inc.INCOMING_KNOWN.find((k) => k.file === 'RC28-R-copy.dc.html');
+  assert.ok(k0, 'RC28-R copy 등재');
+  const copySrc = readFileSync(join(INC, 'RC28-R-copy.dc.html'), 'utf8');
+  assert.equal(inc.parseCopyTable(copySrc).length, 2, '교정 표 2 줄');
+  assert.equal(inc.maskCopyOld(copySrc).masked, 2, '가리기 구 칸 2');
+  const r0 = inc.rowTargetStatus(ROOT, [k0]);
+  const st = (rt, art) => rt.rows.filter((r) => r.art === art).map((r) => r.state);
+  assert.deepEqual(st(r0, '7b'), ['구 유지'], '대조군 7b = 구 유지');
+  assert.deepEqual(st(r0, '19h'), ['없음'], '대조군 19h = 없음(absentWhy)');
+  assert.deepEqual(r0.problems, [], '대조군 문제 0');
+  assert.equal(inc.v1badgeRowSummary(r0).count, 1, 'v1badge 줄 1');
+  assert.equal(inc.spanRowSummary(r0).count, 0, 'span 줄은 v1badge 를 안 센다');
+  const known = (patch) => { const rt = { ...k0.rowTargets }; patch(rt); return [{ ...k0, rowTargets: rt }]; };
+  const V1 = readFileSync(join(IMPORT_DIR, inc.V1_CANON), 'utf8');
+  const R26 = readFileSync(join(INC, 'RC26-P-pair-room.dc.html'), 'utf8');
+  const roots = [];
+  const mk = (v1) => {
+    const r = mkdtempSync(join(tmpdir(), 'ci-rc28r-')); roots.push(r);
+    mkdirSync(join(r, '_comp-import', 'incoming'), { recursive: true });
+    writeFileSync(join(r, '_comp-import', inc.V1_CANON), v1, 'utf8');
+    writeFileSync(join(r, '_comp-import', 'incoming', 'RC28-R-copy.dc.html'), copySrc, 'utf8');
+    writeFileSync(join(r, '_comp-import', 'incoming', 'RC26-P-pair-room.dc.html'), R26, 'utf8');
+    return r;
+  };
+  try {
+    // M1 v1badge 를 v2 정본 대상 줄에 → 던짐.
+    assert.throws(() => inc.rowTargetStatus(ROOT, known((rt) => { rt['19h'] = { target: 'live-Lumi-v2.dc.html', idShape: 'v1badge' }; })), /v1 정본/, 'M1');
+    // M2 대상에 `<div id="7b">` 를 넣은 사본 → 던짐(바늘: 심은 판이 정확히 1).
+    const m2 = V1 + '\n<div id="7b" data-screen-label="7b">x</div>';
+    assert.equal(m2.split('<div id="7b"').length - 1, 1, 'M2 고착 — 뮤테이션이 입력을 안 바꿨다');
+    assert.throws(() => inc.rowTargetStatus(mk(m2), [k0]), /판이 있다/, 'M2');
+    // M3 철자 틀림 → 던짐.
+    assert.throws(() => inc.rowTargetStatus(ROOT, known((rt) => { rt['7b'] = { ...rt['7b'], idShape: 'v1badg' }; })), /모른다/, 'M3');
+    // M4 사본 v1 정본에서 7b 구 글자 지움 → 7b 없음 + 사유 미등재 문제 1.
+    const OLD = '공유하고 나면 여기에 사람이 쌓여요';
+    assert.equal(V1.split(OLD).length - 1, 1, 'M4 바늘 — 구 글자가 v1 정본에 정확히 1');
+    const m4 = V1.replace(OLD, 'ZZZ');
+    assert.notEqual(m4, V1, 'M4 고착');
+    const r4 = inc.rowTargetStatus(mk(m4), [k0]);
+    assert.deepEqual(st(r4, '7b'), ['없음'], 'M4 7b 없음');
+    assert.equal(r4.problems.length, 1, 'M4 problems 1');
+    // M5 7b 등재에서 idShape 빼기 → 지금의 던짐(판 7b 없음) 그대로.
+    assert.throws(() => inc.rowTargetStatus(ROOT, known((rt) => { rt['7b'] = { target: inc.V1_CANON }; })), /에 판 7b 가 없다/, 'M5');
+    // M6 v1 정본에 없는 배지에 붙이기(19h) → 던짐.
+    assert.throws(() => inc.rowTargetStatus(ROOT, known((rt) => { rt['19h'] = { target: inc.V1_CANON, idShape: 'v1badge' }; })), /span id="19h">` 가 없다/, 'M6');
+    console.log('   R20 v1badge — 뮤턴트 6 · 대조군 1 · v1badge 줄 1 · span 줄 0');
   } finally { for (const r of roots) rmSync(r, { recursive: true, force: true }); }
 });
 

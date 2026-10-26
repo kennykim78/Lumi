@@ -133,6 +133,20 @@
       "etag": "1792740326218480",
       "sha256": "ae5688869bfe543e5648f326adc46518cff62024027f3e3fc990da6d7c740b3d",
       "fetchedVia": "mcp read_file (0364 §19-3 RC27-Q 반입′) — 라이브 incoming/ 을 MCP read_file 로 읽은 결과는 인라인(tool-results 디스크 파일 없음)이라 라이브 바이트 sha 를 못 냈다 · 영수증 = list_files 크기 21,348 B + etag 1792740326218480 가 지시서(§17-6 · §19-3)와 일치 · 반입 바이트 = 디자이너 로컬 생성본(scratchpad RC27-Q-room-entry.dc.html · 21,348 B)을 그대로 복사 · 위 sha256 은 그 로컬본 해시(라이브 바이트와의 일치는 크기 · etag 까지만 근거) · 판 id 2 = 19i · 19i-2 + 대조 판 선언 1 = 7e-ref(INCOMING_KNOWN.refs · 판 문법 무변경) · 원자료 _workspace/0364/RC27-Q-import/"
+    },
+    {
+      "path": "incoming/RC28-R-home-resume.dc.html",
+      "size": 70178,
+      "etag": "1792926871147911",
+      "sha256": "27ff3764afc13a1c4dd3cf0c55225d8f9aadd07b1881ccc2a78685115830610b",
+      "fetchedVia": "디자이너 로컬 빌드 사본(scratchpad rc28/home.dc.html · 70,178 B) 복사 (0366 RX RC28-R 반입) — 영수증 = list_files(MCP) 크기 70,178 B + etag 1792926871147911 이 지시서(§18-2)와 일치 · 로컬본 크기 = 라이브 크기라 서버 주입 data-omelette-injected 줄이 라이브 바이트에 섞였다면 크기가 달랐을 것(로컬본 omelette 0줄 실측) · 위 sha256 은 로컬본 해시(라이브 바이트 sha 는 MCP 가 안 줘 독립 대조 못 함) · 판 id 1 = 2a-2 · 대조(data-vp 2a-ref-*)는 판 아님 · 원자료 _workspace/0366/RX/"
+    },
+    {
+      "path": "incoming/RC28-R-copy.dc.html",
+      "size": 4245,
+      "etag": "1792926296936188",
+      "sha256": "f0edbd59095736ab8616b4bbc603a44f3890f44e7948d484553ad6d704354d5e",
+      "fetchedVia": "디자이너 로컬 빌드 사본(scratchpad rc28/copy.dc.html · 4,245 B) 복사 (0366 RX RC28-R 반입) — 영수증 = list_files(MCP) 크기 4,245 B + etag 1792926296936188 이 지시서(§18-2)와 일치 · 로컬본 omelette 0줄 · sha256 은 로컬본 해시(라이브 바이트와의 일치는 크기 · etag 까지만 근거) · 교정 표 2 줄(7b · 19h) · 원자료 _workspace/0366/RX/"
     }
   ]
 }

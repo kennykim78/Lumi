@@ -170,6 +170,21 @@ export const INCOMING_KNOWN = Object.freeze([
    *   절대수 = 라이브 `read_file`(21,348B · etag `1792740326218480`). */
   Object.freeze({ file: 'RC27-Q-room-entry.dc.html', req: 'RC27-Q', role: 'boards', canon: 'live-Lumi-v2.dc.html',
     boards: Object.freeze(['19i', '19i-2']), refs: Object.freeze(['7e-ref']) }),
+  /* ★RC28-R(2026-10-26 · director 수락 `0366 §18-2` · 반입 RX) — **홈 2a 「이어서 보기」 행**(판 파일 + copy 파일). 판 id 하나 = 2a-2(360 · 430 · `data-vp` 2a-2-360 · 2a-2-430).
+   *   2a 대조(2a-ref-360 · 2a-ref-430)는 `data-vp` 만 있고 `<div id>` 판이 아니라 대조 판 선언(refs) 0 — 판 문법 무변경.
+   *   copy 파일 = 교정 표 2 줄(7b 사람 빈 상태 서브카피 · 19h 걸음 ① 질문 — 19h 는 판이 슬롯 {q_lover1} 이라 컴프 자리 0 · 팩 쪽 = CQ 키 표).
+   *   절대수 = 라이브 `list_files`(home 70,178B · etag `1792926871147911` / copy 4,245B · etag `1792926296936188`). */
+  Object.freeze({ file: 'RC28-R-home-resume.dc.html', req: 'RC28-R', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['2a-2']) }),
+  Object.freeze({ file: 'RC28-R-copy.dc.html', req: 'RC28-R', role: 'copy', canon: 'live-Lumi-v2.dc.html',
+    copyRows: 2,
+    rowTargets: Object.freeze({
+      /* 7b = v1 판(표 마지막 칸 「1 · v1 7b」) — v1 정본 `live-Yeona-Redesign.dc.html`(읽기만 · 손 0). */
+      '7b': Object.freeze({ target: 'live-Yeona-Redesign.dc.html', idShape: 'v1badge',
+        idShapeWhy: 'v1 정본 판 = `<span id>` 배지(div 판 아님) · 0366 §19-3' }),
+      '19h': Object.freeze({ target: 'incoming/RC26-P-pair-room.dc.html',
+        absentWhy: '19h 판의 걸음 ① 질문은 슬롯 {q_lover1}(구 글자가 판에 없다 · 컴프 자리 0) — 글자 갈음은 팩 쪽 CQ 키 표(0366 §18-3)' }),
+    }) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);
@@ -485,7 +500,10 @@ export function specSectionTextNodes(src, id) {
   return [...seg.matchAll(/>([^<]+)</g)].map((m) => m[1].replace(/\s+/g, ' ').trim()).filter(Boolean);
 }
 /** `rowTargets` 의 `idShape` 로 쓸 수 있는 꼴(그 밖은 던진다 · 철자 틀림 포함). */
-export const ID_SHAPES = Object.freeze(['span']);
+export const ID_SHAPES = Object.freeze(['span', 'v1badge']);
+/** ★v1 정본 파일 이름(2026-10-26 · `0366 §19-3`) — `comp-reimport.mjs` 의 `CANON` 과 같은 이름이다(그쪽이 이 파일을 import 하므로 거꾸로 못 읽는다 →
+ *   여기 한 곳에 세우고, 같음은 `comp-reimport.test` 가 잠근다). `idShape:'v1badge'` 의 `target` 은 이것 하나만 받는다. */
+export const V1_CANON = 'live-Yeona-Redesign.dc.html';
 
 /** 칸 글자가 노드 하나(`노드`) 또는 이웃 노드를 「 · 」로 이은 것(`이음`)과 같은 자리 수. */
 export function cellHits(nodes, cell) {
@@ -545,11 +563,16 @@ export function rowTargetStatus(root = ROOT, known = INCOMING_KNOWN) {
       let nodes, board = null, section = null;
       if (t.idShape !== undefined) {
         if (!ID_SHAPES.includes(t.idShape)) throw new Error('rowTargetStatus: 줄 「' + r.art + '」 idShape 「' + t.idShape + '」 를 모른다(' + ID_SHAPES.join('·') + ' 만)');
-        if (ROW_BOARD_RE.test(r.art)) throw new Error('rowTargetStatus: 줄 「' + r.art + '」 는 판 id 꼴이다 — idShape:span 으로 판 자를 피하지 마라');
+        /* ★`span` = 판 꼴 줄을 **받지 않는다**(판 꼴이면 판 자로 재라). `v1badge` = 판 꼴 줄을 받는 **유일한** 꼴 — v1 정본의 판은 `<div id>` 가 아니라
+         *   배지 `<span id>` 라서(`0366 §19-3`). 산문 사유로 가드를 여는 대신 **파일 정체 + 구조 부재** 셋이 다 참일 때만 연다:
+         *   ⓐ target === V1_CANON ⓑ 대상에 `<span id="줄">` 있음 ⓒ 대상에 `<div id="줄">` 없음(있으면 판 자). 하나라도 거짓이면 무엇이 거짓인지 적어 던진다. */
+        if (t.idShape === 'span' && ROW_BOARD_RE.test(r.art)) throw new Error('rowTargetStatus: 줄 「' + r.art + '」 는 판 id 꼴이다 — idShape:span 으로 판 자를 피하지 마라(v1 배지 판이면 idShape:v1badge)');
+        if (t.idShape === 'v1badge' && t.target !== V1_CANON) throw new Error('rowTargetStatus: 줄 「' + r.art + '」 idShape:v1badge 인데 대상 `' + t.target + '` 이 v1 정본 `' + V1_CANON + '` 이 아니다');
         const src = load(t.target);
         if (!src.includes('<span id="' + r.art + '"')) {
-          throw new Error('rowTargetStatus: 줄 「' + r.art + '」 idShape:span 인데 대상 `' + t.target + '` 에 `<span id="' + r.art + '">` 가 없다');
+          throw new Error('rowTargetStatus: 줄 「' + r.art + '」 idShape:' + t.idShape + ' 인데 대상 `' + t.target + '` 에 `<span id="' + r.art + '">` 가 없다');
         }
+        if (t.idShape === 'v1badge' && src.includes('<div id="' + r.art + '"')) throw new Error('rowTargetStatus: 줄 「' + r.art + '」 idShape:v1badge 인데 대상에 `<div id="' + r.art + '">` 판이 있다 — 판 자로 재라');
         nodes = specSectionTextNodes(src, r.art);
         section = r.art;
       } else {
@@ -594,6 +617,13 @@ export function spanRowSummary(rt) {
   const span = rt.rows.filter((r) => r.idShape === 'span');
   return { count: span.length, sections: [...new Set(span.map((r) => r.section))],
     why: '정본 turn-2 스펙 배지 `<span id>` — v2 `<div id>` 판이 아니라 스펙 섹션(배지 조부모 div · 다른 배지 0)에서 잰다' };
+}
+
+/** ★v1 배지 판 줄 회계(`0366 §19-3`) — `span` 줄과 **따로** 센다(`comp-reimport --incoming` 이 한 줄로 찍는다). */
+export function v1badgeRowSummary(rt) {
+  const v1 = rt.rows.filter((r) => r.idShape === 'v1badge');
+  return { count: v1.length, sections: [...new Set(v1.map((r) => r.section))],
+    why: 'v1 정본 `' + V1_CANON + '` 의 판 = `<span id>` 배지(div 판 아님) — 파일 정체 + `<div id>` 부재로 열린 꼴(0366 §19-3)' };
 }
 
 /**
