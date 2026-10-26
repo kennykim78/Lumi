@@ -111,7 +111,14 @@ const I18N_VALUES = [...KEY_INDEX.keys()];
  *   등재를 지우고 **앵커를 새 문구로 옮겼다**(`comp-block-manifest.mjs` 세 줄) — 부채가 닫혔으니
  *   등재가 들고 있던 사실도 같이 사라지는 것이 맞다. 이력은 커밋과 `0209` 보고에 남는다.
  *   ⚠️**빈 채로 남긴다** — 지우면 다음에 같은 부류가 생겼을 때 「어디에 적나」를 다시 찾는다. */
-export const ANCHOR_COPY_PENDING = [];
+/* ★2026-10-26(판정 `0366 §21` F1) — 0 → **1**: 제품(PE)이 7b 서브카피를 먼저 고쳤다(문 켜짐 뒤 거짓 약속).
+ *   디자인은 RC28-R 교정 표로 받았지만 v1 정본 컴프는 아직 옛 문구다 → 0204 선례대로 **앵커를 옮기지 않고 등재한다**
+ *   (옮기면 「컴프가 아직 안 따라왔다」는 사실이 사라진다). v1 정본 재임포트가 새 문구를 들이면 이 줄을 지우고 앵커를 옮긴다. */
+export const ANCHOR_COPY_PENDING = [
+  ['7b', '공유하고 나면 여기에 사람이 쌓여요',
+    'people.placeholder 를 "사람을 추가하면 여기에 모여요"로 교정(0366 §17-2 5 · 문 켜짐 뒤 거짓 약속) · '
+    + '디자인 수락 = RC28-R(incoming/RC28-R-copy.dc.html) · v1 정본 컴프 미동기화 → 재임포트 대기'],
+];
 const isCopyPending = (art, anchor) => ANCHOR_COPY_PENDING.some(([a, t]) => a === art && t === anchor);
 
 /**

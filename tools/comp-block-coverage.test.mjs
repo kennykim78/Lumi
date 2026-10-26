@@ -22,7 +22,7 @@ catch { /* 스냅샷 부재(CI·타 기계) — 아래 test 들이 보이게 ski
 const LIVE_MISSING = !LIVE;
 const ROWS = LIVE_MISSING ? null : coverage(LIVE);
 
-test('베이스라인 — 정규화 4 · 느슨 1 · 미일치 0 · 합 = 앵커총수 · FAIL 0', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+test('베이스라인 — 정규화 4 · 느슨 1 · 미일치 1 · 합 = 앵커총수 · FAIL 0', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
   const { counts, fails } = summarize(ROWS);
   assert.equal(fails.length, 0, fails.join(' / '));
   assert.equal(counts['정규화일치'], 4);
@@ -30,7 +30,8 @@ test('베이스라인 — 정규화 4 · 느슨 1 · 미일치 0 · 합 = 앵커
   /* ★3 → 0 (2026-09-08 · `0208` 재임포트): RC14 로 컴프가 세 문구를 따라왔고 앵커를 새 문구로 옮겼다.
    *   0 → 2 → 3 → 0 의 마지막 칸이다 — **줄어야 하는 부채였고 실제로 줄었다.**
    *   ⚠️0 이라고 「이 축이 일을 안 한다」는 뜻이 아니다: 아래 뮤테이션이 앵커 하나를 어긋내면 1 이 된다. */
-  assert.equal(counts['미일치'], 0);
+  /* ★0 → 1 (2026-10-26 · `0366 §21` F1): 제품이 앵커를 바꾸면 이쪽만 는다 — 7b(PE) 가 카피동기화 대기로 등재됐다. */
+  assert.equal(counts['미일치'], 1);
   // 네 버킷은 서로소이고 합이 모집단이다(합이 안 맞으면 분류가 틀린 것).
   assert.equal(counts['정확일치'] + counts['정규화일치'] + counts['느슨일치'] + counts['미일치'], counts['앵커총수']);
   assert.equal(LOOSE_ANCHOR_KNOWN.length, LOOSE_ANCHOR_MAX);
@@ -100,11 +101,15 @@ test('축 차집합 — 지금은 0/0, 갈리면 방향이 나온다', { skip: L
 });
 
 /** 카피동기화 대기 — **0 이어야 하고, 0 인 이유가 「지웠다」가 아니라 「컴프가 따라왔다」여야 한다.** */
-test('카피동기화 대기 0 — 그리고 새 문구 셋이 실제로 컴프에 있다', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+test('카피동기화 대기 1 = 7b 하나 — 그리고 RC14 새 문구 셋이 실제로 컴프에 있다', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
   /* ★2026-09-08(`0208` 재임포트) — 0 → 2 → 3 → **0**. RC14 로 컴프가 셋을 다 따라왔다.
    *   ⚠️★**목록을 비우는 것만으로는 이 테스트가 초록이 되면 안 된다** — 그러면 「부채를 지웠다」와
-   *     「부채가 닫혔다」가 같은 초록이 된다. 그래서 **새 문구가 컴프 안에 있는지**를 같이 든다. */
-  assert.deepEqual(ANCHOR_COPY_PENDING, []);
+   *     「부채가 닫혔다」가 같은 초록이 된다. 그래서 **새 문구가 컴프 안에 있는지**를 같이 든다.
+   * ★2026-10-26(`0366 §21` F1) — 0 → **1**(7b · PE). ★**부채가 스스로 운다**: v1 정본 컴프가 새 문구를
+   *   따라오는 날 「옛 문장이 있고 새 문장이 없다」 단언이 빨개져 등재를 지우고 앵커를 옮기게 만든다. */
+  assert.deepEqual(ANCHOR_COPY_PENDING.map(([a, t]) => `${a}|${t}`), ['7b|공유하고 나면 여기에 사람이 쌓여요']);
+  assert.ok(LIVE.includes('공유하고 나면 여기에 사람이 쌓여요'), '7b: comp still carries the old copy (else drop the pending row and move the anchor)');
+  assert.ok(!LIVE.includes('사람을 추가하면 여기에 모여요'), '7b: comp now carries the new copy — drop the pending row and move the anchor');
   for (const [, , why] of ANCHOR_COPY_PENDING) assert.match(why, /컴프.*미동기화|컴프 미동기화/);
   for (const s of ['내 리포트', '오늘 이 사람', '오늘 친구 케미']) {
     assert.ok(LIVE.includes(s), `comp must carry the synced copy: ${s}`);

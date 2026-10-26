@@ -1060,7 +1060,7 @@
   },
   "people": {
     "title": "내 사람들",
-    "placeholder": "공유하고 나면 여기에 사람이 쌓여요",
+    "placeholder": "사람을 추가하면 여기에 모여요",
     "anonymous": "이름 없음",
     "delete": "삭제",
     "addLabel": "사람 추가",

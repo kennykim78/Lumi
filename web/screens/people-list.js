@@ -31,7 +31,7 @@
 //   addAriaLabel       t('people.addLabel')         "사람 추가" ("+" 버튼 aria-label)
 //   searchPlaceholder  t('people.searchPlaceholder')"이름으로 검색"
 //   emptyLabel         t('people.empty')            "아직 저장한 사람이 없어요" (hasAnyPeople=false)
-//   emptyHint          t('people.placeholder')       "공유하고 나면 여기에 사람이 쌓여요" (7b 삽화 아래 서브카피)
+//   emptyHint          t('people.placeholder')       "사람을 추가하면 여기에 모여요" (7b 삽화 아래 서브카피 · 0366 PE · RC28-R 교정 표)
 //   filterEmptyLabel   t('people.filterEmpty')       "해당하는 사람이 없어요" (검색/필터 매치 0)
 //
 // mountPeopleList(container, ctx, handlers): innerHTML=peopleListHtml → 핸들러 배선.
