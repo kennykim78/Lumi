@@ -359,6 +359,9 @@ export function judgeCouple(person, them, when, options) {
   return judgePair(me, other, when, null, options);
 }
 
+/** ★고르지 않는 길을 방 왕복이 들고 나가는 표지(면 글자가 아니다 · 화면에 안 나온다) — 메모리 손 안에서만 쓴다. */
+const FACE_NONE = 'none';
+
 /** ★문 플래그 이름(web/flags.js · locale config features) — 라우터 · 홈 카드 · v1 링크 둘이 이 이름 하나로 묻는다. */
 export const COUPLE_DOOR_FLAG = 'v2CoupleDoor';
 
@@ -497,7 +500,7 @@ function bandOf(direction, what) {
  *   partnerCalendar?: object|null,
  *   pickerLabels?: object,
  *   room?: {chipName:string, frame?:{me:string, them:string}|null, dayChip?:string|null, ttl:string,
- *     onLeave:()=>void, onPicker?:(q:HTMLElement)=>void, curiousBack?:string|null}|null
+ *     onLeave:()=>void, onPicker?:(q:HTMLElement)=>void, curiousBack?:string|null, resumeFace?:string|null}|null
  * }} [opts] face = 관계 고르기에서 미리 골라 둘 면(저장 0 · 다시 고를 수 있다) · partner = 주입 상대(partnerOf 꼴 + 틀 라벨 이름) ·
  *   partnerCalendar = 상대 생일 칸의 달력 옵션(「나」 칸과 같은 BirthPicker calendar 옵션 · 표 없는 나라 = null = 달력 칸 0) ·
  *   pickerLabels = 그 피커의 글자(라우트가 t() 로 준다 · 이 모듈 리터럴 0) ·
@@ -505,7 +508,8 @@ function bandOf(direction, what) {
  *   머리 방 칩(chipName · 규칙 ⑧ 한 줄 · 이름만 말줄임) · 방의 날 ≠ 기기 오늘이면 걸음 ① 두 틀 라벨(frame)과 구분선 위 날짜 칩(dayChip · G4) ·
  *   저장 안내 자리 = ttl(방에서는 생일이 서버를 6 시간 지난다 · storageNote 0) · 뒤로 = 걸음 → 관계 고르기 → onLeave(방에는 상대 칸이 없다) ·
  *   onPicker = 관계 고르기가 선 순간(해금 자동 전환의 포커스 착지 · 19d) ·
- *   curiousBack = 「상대의 오늘 보기 ›」의 돌아올 방 주소(호스트 앱만 · 0364 §16 DR2 ② · 없으면 링크 0 = 게스트 문서).
+ *   curiousBack = 「상대의 오늘 보기 ›」의 돌아올 방 주소(호스트 앱만 · 0364 §16 DR2 ② · 없으면 링크 0 = 게스트 문서) ·
+ *   resumeFace = 방 왕복에서 돌아올 때 떠난 면(0366 RB — 'friend'|'lover'|'work'|'none') — 있으면 관계 고르기를 건너뛰고 그 면의 걸음 ① 로 선다.
  * @returns {HTMLElement}
  */
 export function renderV2CoupleSteps(person, when, opts = {}) {
@@ -520,6 +524,9 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
   /* ★방 안은 잡아 둔 면을 받지 않는다 — 방의 「상대의 오늘 보기 ›」 왕복은 면(DOM)을 잡지 않고 방이 서버 값으로 다시 선다
      (같은 나 · 같은 날 직접 궁합 면을 방에 붙이지 않게 · 0364 §16 DR2 ②). */
   const kept = room ? null : takeCoupleScene(holdKey);
+  /** 방에서 돌아온 면 — 없거나 꼴 밖이면 undefined(관계 고르기 · 앞 판 그대로) · FACE_NONE 이면 null(고르지 않는 길). */
+  const resumeFace = room && (COUPLE_FACES.includes(room.resumeFace) || room.resumeFace === FACE_NONE)
+    ? (room.resumeFace === FACE_NONE ? null : room.resumeFace) : undefined;
   if (kept) return kept;
   const root = document.createElement('section');
   root.className = 'v2-steps v2-steps--couple';
@@ -564,6 +571,8 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
   let current = null;
   /** 지금 상대의 틀 라벨 이름 — 두 사람 방에서만 상대 보기 머리로 같이 넘긴다(방 칩과 같은 글자 · 0364 §16 DR2 ②). */
   let currentName = null;
+  /** 지금 걸음이 서 있는 면 — 'friend'|'lover'|'work'|FACE_NONE(고르지 않는 길). 방의 「상대의 오늘 보기 ›」 왕복이 이 글자를 들고 나간다(0366 RB · 저장 0). */
+  let drawnFace = null;
   /* ★★상대가 정해진 뒤의 길 하나 — 폼 제출과 주입(?p= · 두 사람 방)이 **같은 손**을 쓴다(0364 §3 DD 상대 주입).
      them = judgeCouple 이 받는 꼴(partnerOf · partnerFromSaved) · labels = 틀 라벨(나 · 상대). ⛔이 안에서 저장하는 것은
      액션 키(picks · 장면)뿐이다 — 앞 판 그대로. 덱 시드 · 액션 키의 상대 자리 = them.birth(저장 양력 · 사람 id · L4 와 같은 규칙). */
@@ -595,6 +604,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
          ★★고른 면 칩은 **머리 오른쪽**에 선다(컴프 7e ④ 「걸음 화면에서는 오른쪽에 고른 렌즈 칩」) — 앞 판은 걸음 카드 안에서
          가로 막대로 늘었다(C2). 「오늘 고정」 글자는 **지웠다**(`0311 §3` 새 2 — 「그날 고정」은 겪는 규칙이지 말할 글자가 아니다). */
       const draw = (face) => {
+        drawnFace = face || FACE_NONE;                      // ★방 왕복이 이 면으로 돌아온다(takeHeldFace) — 메모리뿐
         picker.hidden = true;
         steps.textContent = '';
         setRail(0, 0);
@@ -698,6 +708,9 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
       start.textContent = t('v2steps.faceStart');
       start.addEventListener('click', () => draw(chosen));  // 안 고르면 null = 고르지 않는 길
       picker.appendChild(start);
+      /* ★★방 「상대의 오늘 보기 ›」 갔다 돌아왔다(0366 RB · 09장 §2-e 「상대 보기 = 이동」 — 돌아오면 떠난 자리) — 떠날 때 서 있던 면의
+         걸음 ① 로 바로 선다(관계 고르기는 건너뛴다 · 머리 뒤로 = 관계 고르기 그대로). 면은 주소 · 저장 · 서버 어디에도 안 갔다(메모리 손). */
+      if (resumeFace !== undefined) { draw(resumeFace); return; }
       picker.hidden = false;
       /* ★방 안 — 관계 고르기가 선 순간을 알린다(해금 자동 전환: 위치 → 포커스(질문 줄) → 토스트 · 19d · 19d-2).
          포커스 착지는 실제 질문 줄이어야 한다(tabindex -1 · 비포커스 요소면 focus 가 조용히 실패한다). */
@@ -856,7 +869,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
        상대 = 서버 get 값(current) · 이름 = 방 칩 글자 · 돌아갈 자리 = 방 주소(curiousBack). ⛔저장 0 — 메모리 손 하나. */
     if (room) {
       holdCoupleScene(holdKey, null, room.curiousBack, COUPLE_CURIOUS_HASH,
-        current ? { ...current, name: currentName, back: room.curiousBack } : null);
+        current ? { ...current, name: currentName, back: room.curiousBack } : null, drawnFace);
       return;
     }
     holdCoupleScene(holdKey, root, COUPLE_FACE_HASH, COUPLE_CURIOUS_HASH, current);

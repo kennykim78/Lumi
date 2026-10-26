@@ -13,7 +13,7 @@
  * @module web/v2CoupleHold
  */
 
-/** @type {{key:string, node:HTMLElement, partner:{birth:string, hour?:number}|null}|null} */
+/** @type {{key:string, node:HTMLElement, partner:{birth:string, hour?:number}|null, home:string, face:string|null}|null} */
 let _held = null;
 
 /**
@@ -24,9 +24,11 @@ let _held = null;
  * @param {string} awayHash 상대 보기 주소(머무는 동안 들고 있다)
  * @param {{birth:string, hour?:number}|null} [partner] ★지금 상대(생일 · 태어난 시) — 상대 보기가 **폼 없이** 그 사람의 오늘을 보인다
  *   (판정 0336 §2-2 ① · ⛔주소에 생일 0 · 새 키 0 · 네트워크 0 — 같은 메모리 손이 든다).
+ * @param {string|null} [face] ★두 사람 방 전용(0366 RB) — 링크를 누른 순간 서 있던 면('friend'|'lover'|'work'|'none' = 고르지 않는 길).
+ *   방에 돌아오면 그 면의 걸음 ① 로 서게 한다(takeHeldFace). ⛔주소 0 · 저장 0 · 서버 0 — 이 메모리 손뿐이다.
  */
-export function holdCoupleScene(key, node, homeHash, awayHash, partner = null) {
-  _held = { key, node, partner: partner && partner.birth ? { ...partner } : null };
+export function holdCoupleScene(key, node, homeHash, awayHash, partner = null, face = null) {
+  _held = { key, node, partner: partner && partner.birth ? { ...partner } : null, home: homeHash, face: typeof face === 'string' ? face : null };
   if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
   const onChange = () => {
     if (location.hash === awayHash) return;               // 아직 상대 보기 — 들고 있다
@@ -52,7 +54,17 @@ export function heldPartner() {
   return _held && _held.partner ? { ..._held.partner } : null;
 }
 
-/** 놓는다 — 「내 데이터 삭제」가 부른다(상대 칸 값 = 제3자 생일이 메모리에 남지 않게 · 0334 mem-clear 꼴). */
+/**
+ * ★방으로 돌아왔다 — 그 방에서 떠날 때 잡아 둔 면을 **한 번** 넘긴다(넘기면 놓지 않는다 · 놓는 손은 dropCoupleScene).
+ *   돌아갈 자리(homeHash = 그 방 주소)가 같을 때만 넘긴다 — 다른 방 · 다른 길의 면이 새지 않는다. 없으면 null(관계 고르기).
+ * @param {string} homeHash 이 방의 주소(roomHashOf)
+ * @returns {string|null}
+ */
+export function takeHeldFace(homeHash) {
+  return _held && _held.home === homeHash && _held.face ? _held.face : null;
+}
+
+/** 놓는다 —「내 데이터 삭제」가 부른다(상대 칸 값 = 제3자 생일이 메모리에 남지 않게 · 0334 mem-clear 꼴). */
 export function dropCoupleScene() {
   _held = null;
 }

@@ -26,7 +26,9 @@
  *      ★DR2 ④ 7 시간 전 포인터 = 행 0 · 키 삭제.
  *   B1 · B2 덧(DR2): B1 「상대의 오늘 보기 ›」 호스트 1 · 게스트 0 · B2 G4 배지(이해 걸음 배지 줄) 자정 넘은 기기 = 「그날의 나」 · 같은 날 기기 = 「나의 오늘」.
  *   B7 ★DR2 ② 호스트 방 「상대의 오늘 보기 ›」 → 상대 보기(머리 = 방 칩 이름 · 한 줄 = 방 걸음 ① 상대 카드) · 저장소 쓰기 0(탐침 포함) · 새 키 0 ·
- *      머리 뒤로 · 「궁합 걸음으로」 둘 다 방 주소.
+ *      머리 뒤로 · 「궁합 걸음으로」 둘 다 방 주소(+ 0366 RB: 돌아오면 걸음 ① — B9).
+ *   B9 ★0366 RB 방 걸음 ① → 상대 보기 → 뒤로 = 걸음 ① · 같은 면 칩(친구 · 연인 · 고르지 않는 길) · 면은 주소 · 저장 · 서버에 안 간다 · 손님 링크 0 ·
+ *      머리 뒤로 = 관계 고르기 · 다시 읽기 · 홈 거쳐 오면 관계 고르기(누수 0).
  *   DR2 ①(코드로 들어온 게스트 = 19b)은 이 자에 없다 — DR2b(resolve · 0364 §18-3)가 web/v2RoomCodeJoin.test.js 에서 든다.
  *
  * ⚠️★이 자가 못 보는 것: 실서버(api/room.php · DB2 가 고치는 중 — 목만) · 360 은 B3 만(19a · 19b 360 첫 화면 수 0) · 다크 · vi 게스트 화면(PNG 만 ·
@@ -691,16 +693,107 @@ test('B7 ★DR2 ② 방 「상대의 오늘 보기 ›」 — 호스트만 · �
     assert.equal(sig, card, '★상대 보기 한 줄 ≠ 방 걸음 ① 상대 카드(서버 값 · 같은 입력)');
     /* 뒤로 = 방 주소(머리 뒤로) · 「궁합 걸음으로」도 같은 자리. */
     await H.page.click('.v2-steps--curious .v2-steps__head button');
-    await H.page.waitForSelector('[data-room-state="steps"] .v2-steps__face-start');
+    await H.page.waitForSelector('[data-room-state="steps"] .v2-couple__today-link');   // ★0366 RB — 돌아오면 떠난 자리(걸음 ①) · 관계 고르기가 아니다
     assert.equal(await H.page.evaluate(() => location.hash), roomHash, '★머리 뒤로가 방 주소가 아니다');
-    await H.page.click('.v2-steps__face-start');
     await H.page.click('.v2-couple__today-link');
     await H.page.waitForSelector('.v2-curious__to-couple');
     await H.page.click('.v2-curious__to-couple');
-    await H.page.waitForSelector('[data-room-state="steps"] .v2-steps__face-start');
+    await H.page.waitForSelector('[data-room-state="steps"] .v2-couple__today-link');
     assert.equal(await H.page.evaluate(() => location.hash), roomHash, '★「궁합 걸음으로」가 방 주소가 아니다');
     assert.deepEqual(H.errors, []);
   } finally { await H.ctx.close(); }
+}));
+
+test('B9 ★0366 RB 방 걸음 ① 에서 「상대의 오늘 보기 ›」 갔다 뒤로 = 걸음 ① · 같은 면 칩 (친구 · 연인 · 고르지 않는 길) · 면은 주소·저장·서버에 안 간다 · 손님 문서 링크 0 · 다시 읽기 = 관계 고르기', OPTS, () => withEnv(async () => {
+  const H = await device(HOST_SEED);
+  const G = await device({ 'lumi:anonId': 'anon_guest_0366rb' });
+  try {
+    await H.page.goto(`${ENV.base}/public/index.html#/v2/room`);
+    await H.page.waitForSelector('[data-room-state="half"]');
+    const roomHash = await H.page.evaluate(() => location.hash);
+    const roomId = decodeURIComponent(roomHash.split('id=')[1]);
+    await G.page.goto(`${ENV.base}/public/join.html?room=${encodeURIComponent(roomId)}`);
+    await G.page.waitForSelector('[data-room-state="join"]');
+    await G.page.fill('#v2r-guest', '19940302');
+    await G.page.fill('#v2r-guest-name', '가나');
+    await G.page.click('[data-role="enter"]');
+    await G.page.waitForSelector('[data-room-state="steps"] .v2-steps__face-start');
+    await H.page.waitForSelector('[data-room-state="steps"] .v2-steps__face-start', { timeout: 15000 });
+
+    /* 손님 문서 = 링크 0(OPEN-1 (142)) · 걸음 ① 에서도 — 왕복이 호스트(앱) 몫임을 못 박는다. */
+    await G.page.click('.v2-steps__face-start');
+    await G.page.waitForSelector('.v2-step__face-chip, .v2-step--1');
+    assert.equal(await G.page.$$eval('.v2-couple__today-link', (n) => n.length), 0, '★손님 문서에 상대 보기 링크');
+
+    const state = () => H.page.evaluate(() => {
+      const vis = (n) => !!n && !n.hidden && !n.closest('[hidden]') && n.getClientRects().length > 0;
+      const chip = document.querySelector('.v2-steps__head .v2-step__face-chip');
+      return {
+        hash: location.hash,
+        pickerShown: vis(document.querySelector('.v2-steps__picker')),
+        step1Shown: vis(document.querySelector('.v2-step--1')),
+        linkShown: vis(document.querySelector('.v2-couple__today-link')),
+        chipFace: chip ? chip.getAttribute('data-face') : null,
+      };
+    });
+    const cases = [
+      { name: 'friend', pick: '.v2-steps__face[data-face="friend"]', want: 'friend' },
+      { name: 'lover', pick: '.v2-steps__face[data-face="lover"]', want: 'lover' },
+      { name: 'none', pick: null, want: null },
+    ];
+    const names = [];
+    for (const c of cases) {
+      /* 관계 고르기(처음 · 또는 뒤로로 돌아온 자리)에서 고른다. */
+      if (c.pick) { await H.page.click(c.pick); await H.page.click('.v2-steps__face-start'); } else { await H.page.click('.v2-steps__face-skip'); }
+      await H.page.waitForSelector('.v2-couple__today-link');
+      const before = await state();
+      assert.equal(before.chipFace, c.want, `★${c.name}: 고른 면 칩`);
+      const keys0 = await pageKeys(H.page);
+      await H.page.evaluate(() => {
+        window.__w = [];
+        const s = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k, v) { window.__w.push(`${k}=${v}`); return s.call(this, k, v); };
+      });
+      const callsFrom = H.calls.length;
+      await H.page.click('.v2-couple__today-link');
+      await H.page.waitForSelector('.v2-steps--curious .v2-step__signal0');
+      await H.page.click('.v2-steps--curious .v2-steps__head button');
+      await H.page.waitForSelector('[data-room-state="steps"]');
+      await H.page.waitForTimeout(400);
+      const after = await state();
+      if (!(after.step1Shown && after.linkShown && !after.pickerShown && after.chipFace === c.want && after.hash === roomHash)) names.push(`${c.name}:back`);
+      const writes = await H.page.evaluate(() => window.__w);
+      /* 면은 저장 · 주소 · 서버로 가지 않는다 — 쓰인 값 · 새 호출 몸에 면 글자 0 · 새 키 0 · 주소 = 방 주소 그대로. */
+      if (writes.some((w) => /friend|lover|work|face/i.test(w))) names.push(`${c.name}:storage-face`);
+      if ((await pageKeys(H.page)).some((k) => !keys0.includes(k))) names.push(`${c.name}:new-key`);
+      if (H.calls.slice(callsFrom).some((x) => /face|friend|lover/i.test(`${x.url} ${x.body || ''}`))) names.push(`${c.name}:server-face`);
+      /* 머리 뒤로(걸음 ① → 관계 고르기) — 다시 고를 수 있다(막다른 길 0). */
+      if (names.some((n) => n.startsWith(`${c.name}:back`))) continue;   // 이미 어긋났다 — 이름만 남기고 다음 면(머리 뒤로는 방을 떠난다)
+      await H.page.click('.v2-steps__head button');
+      await H.page.waitForSelector('.v2-steps__face-start');
+      if (!(await state()).pickerShown) names.push(`${c.name}:repick`);
+    }
+    /* 다시 읽기 = 메모리째 없다 → 관계 고르기(앞 판 그대로 · 한계를 못 박는다). */
+    await H.page.click('.v2-steps__face[data-face="friend"]');
+    await H.page.click('.v2-steps__face-start');
+    await H.page.waitForSelector('.v2-couple__today-link');
+    await H.page.reload();
+    await H.page.waitForSelector('[data-room-state="steps"] .v2-steps__face-start');
+    if (!(await state()).pickerShown) names.push('reload:picker');
+    /* 다른 방 주소로 갔다 오면 면을 안 든다(누수 0) — 상대 보기에서 홈으로 갔다 방 주소로 돌아온 판. */
+    await H.page.click('.v2-steps__face[data-face="lover"]');
+    await H.page.click('.v2-steps__face-start');
+    await H.page.click('.v2-couple__today-link');
+    await H.page.waitForSelector('.v2-steps--curious .v2-step__signal0');
+    await H.page.evaluate(() => { location.hash = '#/'; });
+    await H.page.waitForTimeout(300);
+    await H.page.evaluate((h) => { location.hash = h; }, roomHash);
+    await H.page.waitForSelector('[data-room-state="steps"] .v2-steps__face-start');
+    if (!(await state()).pickerShown) names.push('leak:picker');
+    assert.deepEqual(names, [], `★RB 어긋난 이름 ${names.length}: ${names.join(' | ')}`);
+    assert.deepEqual(H.errors, []);
+    assert.deepEqual(G.errors, []);
+  } finally { await H.ctx.close(); await G.ctx.close(); }
 }));
 
 test('B6 정할 것 — vi 기기 게스트가 KR 호스트 v2 방에(기존 join 로케일 규칙 그대로 · PNG 1 · 단언 = 막다른 길 0 · 음력 칸 0)', OPTS, () => withEnv(async () => {
