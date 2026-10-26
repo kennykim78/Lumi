@@ -736,6 +736,13 @@ function placeholderScreen(titleKey, bodyKey) {
 
 /* ── 화면들 ─────────────────────────────────────────────────────── */
 
+/** 0366 RO — 홈 19f 다시 열기 행 노드(없으면 null). 꺼짐 · 포인터 0 · 만료 = null → 홈 바이트 그대로. 매 그리기마다 새 노드(마운트가 innerHTML 을 갈아 끼운다). */
+function homeResumeRow() {
+  if (flag(COUPLE_DOOR_FLAG) !== true) return null;
+  const ptr = latestRoomPointer();
+  return ptr ? resumeRowView(roomHashOf(ptr.roomId)) : null;
+}
+
 /**
  * S1 상황 홈(P5 리디자인 · comp 2a). 두 상태:
  *  - WARM(저장 2명+ & 본인 생일): 인사 헤더 + "오늘의 사람" 가로 스크롤 + 상황 그리드.
@@ -804,6 +811,8 @@ function renderHome() {
         //   개수를 넘겨 모듈이 1명 전용 문구·CTA 를 고르게 한다(0명 문구는 0명일 때만).
         coldSavedCount: people.length,
         recentMeetup: recentMeetupCtx(),
+        // 0366 RO(판 2a-2): 문 배선(renderV2DoorRoute)과 같은 조건 — 플래그 켜짐 ∧ 살아 있는 방 포인터일 때만 19f 행 노드(읽기만 · 새 글자 0).
+        resumeRow: homeResumeRow(),
       },
       {
         onCreateRoom: () => {

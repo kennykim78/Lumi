@@ -48,6 +48,8 @@
 //     dateLabel   string  날짜("6월 28일")
 //     scoreLabel  string  케미 점수 표기(예: t('people.todayScore',{score:88}) = "케미 88")
 //                         (이 모듈이 " · "로 dateLabel/scoreLabel 접합 — 순수 구두점, 텍스트 아님)
+//   resumeRow     null | HTMLElement  (0366 RO · 판 2a-2) 19f 다시 열기 행 노드 — 있으면 mountHome 이 본문 묶음 첫 자식으로 끼운다.
+//                          homeHtml 문자열에는 안 든다(없을 때 바이트 동일). 만드는 쪽 = app.js homeResumeRow(플래그 ∧ 살아 있는 포인터).
 // [라벨 GAP: 없음] — 전 라벨이 기존 키 정확 일치(party.title/intro/create, home.board.eyebrow/
 //   enterCode, home.categoryQuestion, home.tile.*, home.recentSection/emptyRecent, dailyPeople.title/
 //   more, people.empty/todayEmpty, people.addFirstCta, curious.selfGateCta, app.name).
@@ -343,6 +345,17 @@ export function homeHtml(ctx) {
  */
 export function mountHome(container, ctx, handlers = {}) {
   container.innerHTML = homeHtml(ctx);
+
+  /* ★0366 RO — 19f 다시 열기 행(판 2a-2). homeHtml 문자열은 그대로(바이트 동일) — 행은 호출부가 만든 노드를 **마운트 뒤** 본문 묶음
+   *   (padding 20/24/26 · gap 26)의 첫 자식으로 끼운다 = 인사 머리 아래 · 케미 보드 위 · 사이 26(그 묶음의 gap). ctx.resumeRow 없음 = 아무 일 없음. */
+  const resumeRow = ctx && ctx.resumeRow;
+  if (resumeRow && typeof resumeRow.nodeType === 'number') {
+    const body = container.firstElementChild && container.firstElementChild.children[1];
+    if (body) {
+      resumeRow.style.margin = '0';   // 문 목록용 아래 여백(16)은 이 자리에선 gap 26 이 대신한다(판 값 · 이중 여백 방지)
+      body.insertBefore(resumeRow, body.firstElementChild);
+    }
+  }
 
   const wire = (sel, fn) => {
     const el = container.querySelector(sel);
