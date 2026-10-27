@@ -1301,10 +1301,18 @@ Kenny: ⛔「놀이를 버릴 것인가」가 아니라 ★**「놀이에 엔진
 
 - **무엇** 방 걸음 = `renderV2CoupleSteps`(`web/screens/v2-room-view.js:206`) → `pairId = pairDeckId('p:'+내 생일, 'p:'+상대 생일)`(`web/screens/v2-couple-steps.js:594` · 정렬 이음 그대로 `engine/tarot2/spread.js:193`) → 키 `lumi:action:couple:p:<생일>|p:<생일>:<날>`(`web/actionStore.js:66`) · 두 기기 다 선다(`web/v2Room.test.js:477-480` R5). 문안 출처 = 감독 0362 §10-3 · 0364 §17 DR2 잠금은 「새 lumi 키 0」(키 **이름**)만 봤다 = 관측 < 약속. 「약속이 코드보다 앞선다」 꼴 넷째(0126 §2ⓑ 셋 뒤).
 - **처분** 열림 · **K-023-a**(Kenny · 블로킹 = 배포 · push) · 실측 = PI-0(`_workspace/0366/PI/`) · 닫힘 = 답 문장 착지 + PR 자(B1 덧 · 뮤턴트 둘) + qa-K.
+- **본문 닫힘(2026-10-27 · `0366 §26`)** K-023-a = ① · 문장 착지 `8b5f746`(legal updatedAt 2026-10-27 · version 5) · PR 자 + 뮤턴트 둘 빨강 · qa-K CONDITIONAL 블로킹 0. 자의 좁힘 = (173). 아래 「남는 것」 은 열림 그대로.
 - **남는 것(2차 · LEGAL-REVIEW B7)** 방 `get` 응답이 상대 생일을 상대 기기로 나른다(W7-1 MED · 계산용) — 고지 문장 없음 · 직접 궁합(내가 친 상대 생일)도 같은 키 가족에 남는다 — §4 「기록」 이 덮는지는 법률 검토 몫.
 
 ## 76. **(172) 전수 판 시간초과 재발 — G4 P1 `web/peopleReportReopen.test.js` D 180 s(cancelled 1) · `page.goto` 15/20 s 다수** (2026-10-27 · 감독 등재 · `0366 §25` · (169) 「재발하면 새 번호」)
 
 - **무엇** G4 P1 qa 안 판 fail 16 + cancelled 1 · P1 test 판 S0(waitFor 1.5 s) — 둘 다 궤적상 남의 실행기(`260607_outget` 시험 · tsc · npm)와 겹친 창(roots=0 0 = 측정 성립). P2 qa 단계는 others = 0 내내 · 시간초과 0. 패킷이 cancelled 를 빠뜨렸다(전사 누락).
 - **처분** 열림 · 지금 = 판정불가(더러움) · 판별 = G5: **깨끗한 창에서** 시간초과 ≥ 1 → H-own → 감독 · 더러운 창만이면 기록 · 두 판 연속 깨끗한 창 0 이면 H-env 로 닫음. G5 부터 meta 에 `cancelled` 수를 요약 줄 옆에 따로.
+- **G5 기록(2026-10-27 · `0366 §26`)** 한 판 · 궤적 others ≥ 1 줄 5/43(깨끗한 창 아님) · 시간초과 0 · fail 0 · cancelled 0(qa 안 = 셈). 판별 칸 진척 0(깨끗한 창 판 0) · 열림.
+
+## 77. **(173) K-023 개인정보 자(PR)의 좁힘 셋 — 상대 시 바늘 철자 · 시 · 음력 칸 상시 공허 · 삭제 자 = 정적 훅 이름** (2026-10-27 · 감독 등재 · qa-K L1~L3 · `0366 §26`)
+
+- **무엇** L1 `web/v2Room.test.js:526-527` PR3 상대 시 감지가 「hour」 철자에 묶임 — 뮤턴트 `{"hr":10}` 초록 통과(qa-K ME · 대조 ME2 빨강). L2 등재 `room-card-record`(`.claude/skills/lumi-qa/policy-notices.mjs:287`) claim 「시 · 이름 · 음력은 안 남는다」 중 시 · 음력 칸은 B1 게스트 시 · 음력 = null 이라 상시 자로 공허 — 사실 근거 = PI-0 L판 한 번. L3 등재 `room-card-delete`(`:290` · 표식 `:397` /clearActions/) 자 = `web/deleteData.test.js` DD3:197 훅 이름 잠금(「부른다」 만) · 실제로 지워지는 걸 보는 `deleteMemoryFallback.test.js:242 · :270`(메모리 폴백) 미등재 · localStorage 경로 실제 삭제 상시 시험 = 확인 못 함(PI-0 한 번 0).
+- **좁힘 명시(상위 조항)** 지금 promise 「잰다 33」 중 room-card-record 의 시 · 음력 칸 · room-card-delete 는 **상시 자가 아니다**(한 번 잰 사실 + 정적 훅). 「잰다」 수를 인용할 때 이 줄을 같이 든다.
+- **처분** 열림 · 2차(K11 뒤 · 행 **PR′** · Sonnet · qa Opus) · 내용 = `0366 §26-2 ②`(값 바늘 · 시 · 음력 있는 게스트 판 상시 또는 claim 좁힘 · localStorage couple 키 실제 0 단언 + 사본 뮤턴트). push 블로킹 아님(나가는 파일 변경 0 · 지금 트리의 사실은 PI-0 + qa-K 뮤턴트가 섬).
 
