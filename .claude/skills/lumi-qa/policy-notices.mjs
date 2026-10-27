@@ -280,6 +280,19 @@ export const PROMISE_INSTRUMENTS = [
     instrument: 'tools/expiry-clock.test.mjs', measurable: true,
     note: '★`EC5` 가 전역 스윕·접근 경로·CLI 게이트를 든다(`0128`). `tools/true-for-now.mjs` 의'
       + ' `room-purge-on-traffic` 은 **트래픽 축**을 따로 등재한다. ⚠️`cron/` 이 실서버에서 도는지는 **모른다**' },
+  /* ── 두 사람 방 카드·상대 정보(K-023-a ① · 2026-10-27 · 0366 §25) ──────────────
+   * ⚠️안 본다: 상대 시 · 음력이 있는 판(B1 은 게스트 시 · 음력 0 — PI-0 `L` 판이 사본에서 쟀다) · 실서버 · 서버 쪽 값. */
+  { id: 'room-other-calc', needle: '상대가 직접 입력한 정보는 그 방의 계산에 쓰입니다', claim: '두 사람 방에서 상대 입력은 그 방의 계산에 쓰인다',
+    instrument: null, measurable: false, note: '「쓰인다」는 목적 진술이라 코드에서 잴 대상이 없다(`purpose-limited` 꼴)' },
+  { id: 'room-card-record', needle: '이 기록에 상대의 생년월일이 함께 담기며', claim: '카드 기록에 상대 생년월일이 담긴다(그 밖에 상대 시·이름·음력은 안 남는다)',
+    instrument: 'web/v2Room.test.js', measurable: true,
+    note: '`B1` 덧 `PR1`(상대 생일 = `lumi:action:couple:` 키 이름에만 · 값·다른 키 0) · `PR3`(상대 시·이름·음력 0) — localStorage + sessionStorage 전수' },
+  { id: 'room-card-delete', needle: "담기며 '내 데이터 삭제'로 지워집니다", claim: '카드 기록은 「내 데이터 삭제」로 지워진다',
+    instrument: 'web/deleteData.test.js', measurable: true,
+    note: '`DD3` 훅 이름 잠금(`clearActions`) — ⚠️훅을 **부르는지**까지다. 키 가족이 실제로 비는지는 PI-0 가 사본에서 쟀다(clearActions 전 1개 → 후 0개)' },
+  { id: 'room-card-no-send', needle: '두 사람 방에서 고른 카드는 서버로 보내지 않고 그 기기에만 남습니다', claim: '두 사람 방 카드는 서버로 안 보낸다',
+    instrument: 'web/v2Room.test.js', measurable: true,
+    note: '`B1` 덧 `PR2`(카드 장면 손질 뒤 /api/ 호출 = room.php create·join·get 밖 0 · 몸 키 ⊆ ROOM_BODY_KEYS)' },
   /* ── 공유 링크(`0332 §3 A1` · 2026-10-01) ──────────────────────────────
    * ⚠️★이 다섯 줄의 잣대는 **시험이 아니라 약속을 지키는 코드 자체**(`api/share.php`)다 — 공유 링크를
    *   실행해서 재는 시험이 없다(`api/` 잠김 · 실서버 행 수는 `true-for-now` `share-ttl-lazy` 가 「모른다」로 든다).
@@ -380,6 +393,9 @@ export const PROMISE_PROBES = Object.freeze({
   'partner-no-send': /page\.on\('request'/,
   'partner-hour-use': /PARTNER_HOUR_CONSUMERS/,
   'partner-delete-together': /clearPartnerHours[\s\S]*clearCallNames|clearCallNames[\s\S]*clearPartnerHours/,
+  'room-card-record': /PR1 \$\{dn\} 기기 상대 생일이 lumi:action:couple: 키 이름 밖/,
+  'room-card-delete': /clearActions/,
+  'room-card-no-send': /PR2 \$\{dn\} 기기 손질 뒤 방 셋 밖 호출/,
   'delete-local': /clearAllLocal/,
   'delete-server-now': /action=delete|ownerId/,
   'no-sale': /origin|출처|제3자/,
@@ -405,7 +421,8 @@ export function countPolicySentences(legal) {
 }
 
 /** 등재가 방침을 따라잡고 있는지의 기준선. ★방침이 늘면 이 수를 **같이** 올려야 한다. */
-export const PROMISE_SENTENCE_BASELINE = 24;
+export const PROMISE_SENTENCE_BASELINE = 27;
+// ★24 → 27(K-023-a ① · 2026-10-27 · 0366 §25) — 두 사람 방 세 문장이 **+3**(기계가 센 수): §1 (7) 둘(상대 입력은 방 계산에 · 카드 기록에 상대 생일) + §4 한 문장(카드는 서버로 안 보낸다). 합쳐진 덩어리 없음.
 // ★23 → 24(K-013 Q1 · 2026-10-07) — 1번 (7) 두 문장이 **+1**: 앞 문장이 (6) 끝 「…등).」 뒤에 붙어 한 덩어리(위 22→23 과 같은 까닭).
 // ★22 → 23(`0332 §3 A1` · 2026-10-01) — §4 에 공유 링크 두 문장이 들어왔는데 **+1** 로 센다:
 //   분할 정규식 `(?<=[다요]\.)` 이 「…있습니다).」의 `)` 뒤에서 안 자른다 → 두 문장이 한 덩어리.

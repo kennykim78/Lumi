@@ -483,13 +483,64 @@ test('B1 ★호스트 19a → 게스트 19b · 19c → 호스트 해금(토스�
     const gk = await pageKeys(G.page);
     assert.ok(!gk.some((k) => /callName|v2hour|selfBirth/.test(k)), `★게스트 입력이 기기에 남았다: ${gk}`);
     assert.deepEqual([...H.errors, ...G.errors], []);
+
+    /* ★0366 PR(K-023-a ①) — 카드 장면 손질(굴리기 · 다음 ×3 · 구 만지기) 뒤: 상대 정보가 이 기기에 어디까지 남나 + 손질 뒤 호출.
+       관측 창: 위 「걸음 시작」 까지 → 손질 끝까지로 넓힘(PI-0 진단 `_workspace/0366/PI/raw/` 를 단언으로). 카드 고르기는 코드가 자동(사용자 손 단추 0).
+       ⛔안 본다: 상대 시 · 음력이 있는 판(이 B1 은 게스트 시 · 음력 0 — PI-0 `L` 판이 사본에서 잰 것) · 실서버 · 서버에 남는 값. */
+    const before = { H: H.calls.length, G: G.calls.length };
+    for (const D2 of [H, G]) {
+      for (const n of [1, 2, 3]) {
+        const roll = D2.page.locator(`.v2-step--${n} .v2-step__act:visible`);
+        if (n === 1) assert.ok(await roll.count() >= 1, '★PR0 걸음 1 굴리기 단추가 없다(관측 창 비었음)');
+        if (await roll.count()) await roll.first().click();
+        await D2.page.locator(`.v2-step--${n} .v2-step__next`).click();
+      }
+      await D2.page.locator('.v2-step--4').waitFor({ state: 'visible' });
+      const touch = D2.page.locator('[data-couple-step="understand"]:not([hidden]) .v2-step__act:visible');
+      assert.ok(await touch.count() >= 1, '★PR0 걸음 4 구 만지기 단추가 없다(관측 창 비었음)');
+      await touch.first().click();
+      await D2.page.locator('[data-reveal="busy"]').waitFor({ state: 'detached' });
+    }
+    const dumpOf = (page) => page.evaluate(() => {
+      const out = [];
+      for (const [tag, st] of [['local', localStorage], ['session', sessionStorage]]) {
+        for (let i = 0; i < st.length; i += 1) { const k = st.key(i); out.push([`${tag}:${k}`, st.getItem(k) || '']); }
+      }
+      return out;
+    });
+    const dumps = { H: await dumpOf(H.page), G: await dumpOf(G.page) };
+    /* 기기 × 상대 바늘: 호스트 기기의 상대 = 게스트(1994-03-02 · 이름 가나) · 게스트 기기의 상대 = 호스트(1990-05-17 · 시 10). */
+    for (const [dn, dump, other] of [['호스트', dumps.H, '1994-03-02'], ['게스트', dumps.G, '1990-05-17']]) {
+      const needles = [other, other.replace(/-/g, ''), other.replace(/-/g, '.')];
+      let nameHits = 0;
+      for (const [key, value] of dump) {
+        const keyHit = needles.some((s) => key.includes(s));
+        if (keyHit) { assert.ok(key.startsWith('local:lumi:action:couple:'), `★PR1 ${dn} 기기 상대 생일이 lumi:action:couple: 키 이름 밖의 키 이름에 남았다: ${key}`); nameHits += 1; }
+        assert.ok(!needles.some((s) => value.includes(s)), `★PR1 ${dn} 기기 상대 생일이 값에 남았다(키 ${key})`);
+        assert.ok(!/lunar:\d{4}-\d{2}-\d{2}|"cal"\s*:\s*"lunar"/.test(key + value), `★PR3 ${dn} 기기에 음력 표기가 남았다(키 ${key})`);
+      }
+      assert.ok(nameHits >= 1, `★PR1 ${dn} 기기에 lumi:action:couple: 키가 없다(관측 창 비었음)`);
+    }
+    for (const [key, value] of dumps.H) assert.ok(!(key + value).includes('가나'), `★PR3 호스트 기기에 상대 이름이 남았다(키 ${key})`);
+    for (const [key, value] of dumps.G) {
+      assert.ok(!/hour["']?\s*[:=]\s*["']?10(?!\d)/i.test(key + value), `★PR3 게스트 기기에 상대 시가 남았다(키 ${key})`);
+      assert.ok(!(/hour/i.test(key) && value.trim() === '10'), `★PR3 게스트 기기에 상대 시가 키=값으로 남았다(키 ${key})`);
+    }
+    /* 손질 뒤 호출 = 방 create · join · get 셋 밖 0 · 몸 키 ⊆ ROOM_BODY_KEYS(손질 뒤 구간만). */
+    for (const [dn, D2, from] of [['호스트', H, before.H], ['게스트', G, before.G]]) {
+      for (const c of D2.calls.slice(from)) {
+        assert.ok(/\/api\/room\.php\?action=(create|join|get)/.test(c.url), `★PR2 ${dn} 기기 손질 뒤 방 셋 밖 호출: ${c.url}`);
+        if (c.body) for (const k of Object.keys(JSON.parse(c.body))) assert.ok(R.ROOM_BODY_KEYS.includes(k), `★PR2 ${dn} 기기 손질 뒤 몸 키 ${k} 가 ROOM_BODY_KEYS 밖`);
+      }
+    }
+    assert.deepEqual([...H.errors, ...G.errors], [], '★PR0 손질 중 페이지 오류');
   } finally {
     await H.ctx.close();
     await G.ctx.close();
   }
 }));
 
-test('B2 ★19h 자정 넘은 방 — 게스트 기기 시계 = 다음 날 · 라벨 갈음 · 날짜 칩 · 공유층 = 호스트(R3) · PNG', OPTS, () => withEnv(async () => {
+test('B2★19h 자정 넘은 방 — 게스트 기기 시계 = 다음 날 · 라벨 갈음 · 날짜 칩 · 공유층 = 호스트(R3) · PNG', OPTS, () => withEnv(async () => {
   const H = await device(HOST_SEED);
   const G = await device({ 'lumi:anonId': 'anon_guest2_0364dr' }, { shiftDays: 1 });
   try {
