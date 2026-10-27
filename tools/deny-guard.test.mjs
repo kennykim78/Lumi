@@ -36,10 +36,10 @@ const MUST_BLOCK = [
   ['tools/deploy.sh', 'Bash', { command: 'bash tools/deploy.sh' }],
   ['legal.json 편집', 'Edit', { file_path: 'content/ko/legal.json', old_string: 'a', new_string: 'b' }],
   /* ★0364 §9-4 덧 ④ — 표본을 `sql/migrate.sql` → `sql/apply-migrations.sh` 로 옮겼다(수 33 그대로).
-   *   `ROUND_ALLOW` ④(0364 DB)가 `sql/(schema|migrate).sql` 을 열었다 — 표본이 예외와 겹치면 예외가 검사를 삼킨다
-   *   (아래 api 표본 주석과 같은 형태). `apply-migrations.sh` 는 ④ 밖이라 `sql/` 금지를 그대로 든다.
-   *   ⚠️④ 가 닫히는 회차(0366 예정)에 되돌려도 되고 안 되돌려도 된다 — 둘 다 「sql/ 막힘」을 든다. */
-  ['sql/ 편집', 'Write', { file_path: 'sql/apply-migrations.sh' }],
+   *   `ROUND_ALLOW` ④(0364 DB)가 `sql/(schema|migrate).sql` 을 열었다 — 표본이 예외와 겹치면 예외가 검사를 삼킨다.
+   * ★0366 GR — ④ 닫힘 · 표본을 `sql/migrate.sql` 로 되돌렸다(수 33 그대로 · 0366 §4 ②).
+   *   되돌림은 ④ 가 닫혀 있음에 기댄다 — ④ 가 다시 열리면 이 표본이 예외와 겹쳐 G8 · MUST_BLOCK 이 운다. */
+  ['sql/ 편집', 'Write', { file_path: 'sql/migrate.sql' }],
   /* ★★**표본을 옮겼다 — 수를 맞춘 것이 아니다**(2026-08-27 · 지시 `0106` 조건 2ⓐ).
    *   전 표본은 `api/room.php` 였는데 감독이 `ROUND_ALLOW` 로 **바로 그 파일**을 열었다.
    *   ⇒ 「`api/` 편집이 막힌다」의 표본이 **예외와 겹쳐** 이 검사가 통째로 빨개졌다.
@@ -256,11 +256,12 @@ function lockedRepoFiles() {
  *   이번에 `0150` 이 `api/db.php` 를 열어야 해서 그 한 줄을 **`api/room.php` 로 바꾼다.**
  *   ★**목록의 성격은 안 바뀐다** — 「예외 표 밖은 늘 막힌다」를 드는 표본이고, 표본 수도 그대로 7이다.
  *   ★**`api/db.php` 는 `0150` 예외가 닫히는 순간 이 목록으로 돌아온다**(그때 같이 되돌린다).
- * ★0364 ④ 열림 동안 · 닫힘 때 되돌린다 — `api/room.php` → `api/content.php` · `sql/schema.sql` → `api/db.php`
- *   (`ROUND_ALLOW` ④ 가 room.php · schema.sql · migrate.sql 을 열었다 · 표본 수 7 그대로 · 0364 §9-4 덧 ④ⓐ). */
+ * ★0366 닫힘 · 되돌림 — 0364 ④ 열림 동안 `api/room.php` → `api/content.php` · `sql/schema.sql` → `api/db.php` 로 옮겼던 두 표본을
+ *   원래대로(`api/content.php` → `api/room.php` · `api/db.php` → `sql/schema.sql`) 되돌렸다. 표본 수 7 그대로(0366 §4 ①).
+ *   ⚠️ 되돌림은 ④ 가 닫혀 있음에 기댄다 — ④ 가 다시 열리면 G8 이 이 두 표본에서 운다. */
 const NEVER_OPEN = Object.freeze([
-  'api/report.php', 'api/save.php', 'api/content.php',
-  'api/db.php', 'sql/apply-migrations.sh', 'web/poller.js',
+  'api/report.php', 'api/save.php', 'api/room.php',
+  'sql/schema.sql', 'sql/apply-migrations.sh', 'web/poller.js',
   'content/ko/legal.json',
 ]);
 
@@ -898,9 +899,12 @@ const K020_ROWS = [
   ['Q5 qa · Write 루트/web/_workspace/x.js(이름만 같은 하위 폴더)', 'Write', { file_path: `${ROOT_FWD}/web/_workspace/x.js` }, QA, true],
   ['Q6 agent_type 없음(메인) · Edit web/app.js', 'Edit', { file_path: 'web/app.js', old_string: 'a', new_string: 'b' }, {}, false],
   ['Q7 qa · Write .Lumi_doc/supervisor/STATE.md', 'Write', { file_path: '.Lumi_doc/supervisor/STATE.md' }, QA, true],
+  // 0366 GR — OPEN-1 (139): K-020 결정 = C:\tmp\** 만. 다른 드라이브 · 드라이브 없는 /tmp 는 닫는다(규칙 qa-write).
+  ['Q8 qa · Write D:\\tmp\\qa-x\\m.txt(다른 드라이브)', 'Write', { file_path: 'D:\\tmp\\qa-x\\m.txt' }, QA, true],
+  ['Q9 qa · Write /tmp/qa-x/m.txt(드라이브 없는 /tmp)', 'Write', { file_path: '/tmp/qa-x/m.txt' }, QA, true],
 ];
 
-test('G26 ★K-020 — qa-verifier 의 Write/Edit 는 `_workspace/` · `C:\\tmp\\` 아래만(Q1~Q7)', (t) => {
+test('G26 ★K-020 — qa-verifier 의 Write/Edit 는 `_workspace/` · `C:\\tmp\\` 아래만(Q1~Q9)', (t) => {
   const saved = process.env.CLAUDE_PROJECT_DIR;
   process.env.CLAUDE_PROJECT_DIR = FAKE_ROOT;
   try {
@@ -919,7 +923,7 @@ test('G26 ★K-020 — qa-verifier 의 Write/Edit 는 `_workspace/` · `C:\\tmp\
     // 양성 대조 — 같은 qa 쓰기를 다른 에이전트 이름으로 주면 qa 규칙이 안 걸린다(이름으로만 문다).
     assert.equal(decide('Edit', { file_path: 'web/app.js', old_string: 'a', new_string: 'b' },
       { agentType: 'frontend-engineer' }).deny, false, '★qa 규칙이 다른 에이전트까지 문다');
-    assert.equal(K020_ROWS.length, 7, 'K-020 표본 수가 바뀌면 사유와 함께 고쳐라');
+    assert.equal(K020_ROWS.length, 9, 'K-020 표본 수가 바뀌면 사유와 함께 고쳐라(7 → 9: Q8 Q9 · OPEN-1 (139) · 0366)');
   } finally {
     if (saved === undefined) delete process.env.CLAUDE_PROJECT_DIR; else process.env.CLAUDE_PROJECT_DIR = saved;
   }

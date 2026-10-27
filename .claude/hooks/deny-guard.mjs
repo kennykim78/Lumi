@@ -65,7 +65,7 @@ export function qaWriteAllowed(path, projectDir = process.env.CLAUDE_PROJECT_DIR
   const p = norm(path);
   const root = norm(projectDir);
   const inWorkspace = p.startsWith(root + '/_workspace/') || p.startsWith('_workspace/');
-  const inTmp = /^(?:[a-z]:)?\/tmp\//.test(p) || p.startsWith('c:/tmp/');
+  const inTmp = p.startsWith('c:/tmp/');   // K-020 결정 = C:\tmp\** 만(0366 · OPEN-1 (139) — 다른 드라이브 · 드라이브 없는 /tmp 는 닫는다)
   return (inWorkspace || inTmp) && !p.split('/').includes('..');
 }
 
@@ -118,11 +118,7 @@ export const ROUND_ALLOW = [
   //  ★**세 번 다 소멸 조건이 감독을 향해 울었고 감독이 지웠다.** 푸는 손과 막히는 손은 갈려 있다.
   //  ★③의 처방이 좋았다 — **비교를 SELECT 안으로 넣어 시간대를 아무도 안 읽게** 만들었다.
   //    ★★**고치는 가장 좋은 방법은 그 축을 없애는 것이다.**
-  // ④ `0364` DB — 두 사람 방 서버 델타(members.hour · members.cal · rooms.day · 추가만) — 열림 `0364`.
-  //    닫힘 = DB 커밋 + qa-DB · SA-DB 끝 → 감독이 지운다(늦어도 `0366` · 안 지우면 G9 가 `0367` 에 운다).
-  { re: /(^|[\\/])(api[\\/]room\.php|sql[\\/](schema|migrate)\.sql)$/,
-    why: '0364 DB 두 사람 방 서버 델타 칸 셋(추가만) — room.php · schema.sql · migrate.sql 세 파일만',
-    since: '0364' },
+  //   ④ `0364` `api/room.php` · `sql/schema.sql` · `sql/migrate.sql`(두 사람 방 칸 셋) — 열림 `0364` → **닫힘 `0366`**
 ];
 
 /** 이 경로가 한시 예외에 드는가. **`DENY_PATHS` 보다 먼저** 본다. */
