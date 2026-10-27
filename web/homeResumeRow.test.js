@@ -8,7 +8,7 @@
  *   H3 ★ⓒ 360 · 430 실렌더(N=3 같음) — 행 아래 끝 < 첫 화면 끝 · 행 높이 · 행 아래 형제가 밀린 거리 = 판 96 ± 2 · 행이 없는 쪽의 모든 형제는 x · 폭 · 높이 같음.
  *   H4 ★ⓓ 「이어서 보기」 클릭 → 그 방(호스트 화면) 착지 · 포인터 쓰기 0(홈을 본 뒤 키 · 값 같음).
  *   H4b ★0366 TQ-b(D-RO1) 덧(H4 옆 시험): localStorage set/remove/clear **스파이**로 칸마다 잰다 — 켬 ∧ {만료 · 깨짐} = 그 키 정확히 하나 remove(다른 키 바이트 불변) ·
- *      켬 ∧ 살아 있음 = 포인터 쓰기 0 · 꺼짐(덮어쓰기 꺼짐 · KR 기본 · VN) × {살아 · 만료 · 깨짐} = 포인터 쓰기 0.
+ *      켬 ∧ 살아 있음 = 포인터 쓰기 0 · 꺼짐(덮어쓰기 꺼짐 · VN) × {살아 · 만료 · 깨짐} = 포인터 쓰기 0. KR 기본 = 켬(K-023 ①) → krDefault 는 on 과 같은 규칙.
  *      ★홈이 죽은 포인터(6 시간 넘음 · 꼴 깨짐)를 지우는 것 = 의도(문 화면과 같은 정책 · latestRoomPointer 가 읽는 김에 지운다 · 0366 §23-2 ②).
  *      「포인터 쓰기 0」 은 **살아 있는 포인터**에 대한 말이다. 스파이 범위 = 방 포인터 키 가족(lumi:room:pair:*) + 심어 둔 모든 키의 바이트 비교.
  *
@@ -139,7 +139,6 @@ test('H2 ★ⓐ 꺼짐 · 포인터 0 · 만료 7 시간 · VN → 행 0 · #app
     offPtr: { ...OFF, ...ptr('abc') },
     onNoPtr: ON,
     onExpired: { ...ON, ...ptr('old7h', Date.now() - SEVEN_H) },
-    defaultKrPtr: { ...ptr('abc') },                      // 덮어쓰기 없음 = config 기본(KR 끔)
     viPtr: { 'lumi:lang': 'vi', ...ptr('abc') },          // VN 기기 · 덮어쓰기 없음
     viNoPtr: { 'lumi:lang': 'vi' },
   };
@@ -153,9 +152,18 @@ test('H2 ★ⓐ 꺼짐 · 포인터 0 · 만료 7 시간 · VN → 행 0 · #app
     } finally { await d.ctx.close(); }
   }
   for (const k of Object.keys(out)) assert.equal(out[k].n, 0, `★${k} 에 다시 열기 행`);
-  for (const k of ['offPtr', 'onNoPtr', 'onExpired', 'defaultKrPtr']) assert.equal(out[k].html, out.offNoPtr.html, `★${k} 의 홈 바이트가 「꺼짐 · 포인터 없음」과 다르다`);
+  for (const k of ['offPtr', 'onNoPtr', 'onExpired']) assert.equal(out[k].html, out.offNoPtr.html, `★${k} 의 홈 바이트가 「꺼짐 · 포인터 없음」과 다르다`);
   assert.equal(out.viPtr.html, out.viNoPtr.html, '★VN 기기에서 포인터가 홈 바이트를 바꿨다');
   assert.ok(out.offNoPtr.html.length > 2000, '★홈이 비었다 — 잠금이 공허');
+  /* ★KR 기본 = 켬(K-023 ①) — 하드코딩된 기대(config 를 읽지 않는다): 덮어쓰기 없음 ∧ 살아 있는 포인터 = 행 1 · 바이트 = {...ON, ...ptr('abc')} 판. */
+  const kr = await device({ ...ptr('abc') });
+  const onLive = await device({ ...ON, ...ptr('abc') });
+  try {
+    await openHome(kr); await openHome(onLive);
+    assert.equal(await rowCount(kr), 1, '★defaultKrPtr(덮어쓰기 없음 · KR 기본 켬) 에 다시 열기 행이 정확히 1 이 아니다');
+    assert.equal(await appHtml(kr), await appHtml(onLive), '★defaultKrPtr 의 홈 바이트가 「켬 · 살아 있는 포인터」 판과 다르다');
+    assert.deepEqual(kr.errors, [], 'defaultKrPtr');
+  } finally { await kr.ctx.close(); await onLive.ctx.close(); }
 }));
 
 test('H3 ★ⓒ 360 · 430 — 행 아래 끝 < 첫 화면 끝 · 행 아래 형제 민 거리 = 판 96 ± 2 · 다른 형제 x · 폭 · 높이 같음(N=3 같음)', OPTS, (tc) => withEnv(async () => {
@@ -238,7 +246,7 @@ test('H4b ★0366 TQ-b(D-RO1) 포인터 쓰기 스파이 13 칸 — 홈이 죽�
   const MODES = {
     on: ON,
     offOverride: OFF,
-    offKrDefault: {},                                                                 // 덮어쓰기 없음 = config 기본(KR 끔)
+    krDefault: {},                                                                    // 덮어쓰기 없음 = config 기본(KR 켬 · K-023 ①) — 규칙은 on 과 같다
     offVn: { 'lumi:lang': 'vi' },                                                     // VN 기기 · 덮어쓰기 없음
   };
   const names = [];
@@ -249,6 +257,7 @@ test('H4b ★0366 TQ-b(D-RO1) 포인터 쓰기 스파이 13 칸 — 홈이 죽�
       if (mode !== 'on' && vname === 'brokenShape') continue;                         // 꺼짐 칸은 {살아 · 만료 · 깨짐} 셋
       const seed = { ...modeSeed, ...OTHER, ...LIVE, ...vseed };
       const full = { ...STATE_FIXED, ...seed };
+      const isOn = mode === 'on' || mode === 'krDefault';                             // 켬 규칙(krDefault = KR 기본 켬)
       const cellId = `${mode}:${vname}`;
       const m = await device(seed);
       cells += 1;
@@ -265,7 +274,7 @@ test('H4b ★0366 TQ-b(D-RO1) 포인터 쓰기 스파이 13 칸 — 홈이 죽�
         const got = await m.page.evaluate(() => ({ w: window.__w, kv: Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])) }));
         const fam = got.w.filter((x) => x[0] === 'clear' || (x[1] && x[1].startsWith(FAM)));
         diag.push(`${cellId}: writes=${got.w.length} (family ${fam.length}) ${J(got.w.map((x) => x[0] + (x[1] ? ':' + x[1] : '')))}`);
-        const dead = mode === 'on' && vname !== 'alive';
+        const dead = isOn && vname !== 'alive';
         if (dead) {
           if (J(fam) !== J([['remove', CELL]])) names.push(`${cellId}:remove≠그키하나(${J(fam)})`);
           if (CELL in got.kv) names.push(`${cellId}:남았다`);
@@ -275,8 +284,8 @@ test('H4b ★0366 TQ-b(D-RO1) 포인터 쓰기 스파이 13 칸 — 홈이 죽�
           if (got.kv[k] !== v) names.push(`${cellId}:바이트달라짐(${k})`);
         }
         const rows = await rowCount(m);
-        if (mode === 'on' && rows !== 1) names.push(`${cellId}:행≠1(${rows})`);
-        if (mode !== 'on' && rows !== 0) names.push(`${cellId}:꺼짐인데행(${rows})`);
+        if (isOn && rows !== 1) names.push(`${cellId}:행≠1(${rows})`);                   // 곁의 살아 있는 포인터(LIVE)가 늘 있다
+        if (!isOn && rows !== 0) names.push(`${cellId}:꺼짐인데행(${rows})`);
         assert.deepEqual(m.errors, [], cellId);
       } finally { await m.ctx.close(); }
     }
