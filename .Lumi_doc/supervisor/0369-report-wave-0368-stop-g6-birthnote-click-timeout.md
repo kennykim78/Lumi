@@ -5,8 +5,8 @@ seq:        0369
 선행:        0368
 발신:        2026-10-28T21:31+0900
               ↳ ★잰 방법: 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-28T21:31+0900`(원자료 읽기 끝 · 초안 쓰기 직전) · `git rev-parse --short HEAD` = 4fc14ac · `git status --short` = 5 줄(추적 변경 5 파일 · 추적 밖 0) · `git diff --quiet -- .claude/hooks/` exit 0(0368 §3 확인 줄) · 이 초안 제외.
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     director 0370(2026-10-28) — 멈춤 정당 · 진단 받음(call log 디스패치 굶음 · 가림 0 · 제품 원인 0) · 추천 (a)+(c) → **(a′)** 1.5 s 상한 둘 제거 + 상태 읽기 분류 + Call log 보존 · (c) 조건부 · (172) = H-own(이 사건) · 커밋 셋 = G6′ 뒤 함께 · 뮤턴트 C = 탐침(멈춤 아님) · Auto-Mode 경고 = 위반 0(README §8-b 16)
 읽은지시서:   .Lumi_doc/supervisor/0368-order-wave-0366-accepted-cleanup-then-pr-prime-170-sv-pq-prime-g6.md · 22,326 B · sha256 40b040fe1192a281cacca71adc07cc5ee7842b3ed744800e894e939c05158161
               ↳ 디스크 판 = 도착 커밋 4fc14ac 판(같은 바이트 · 같은 sha256) · git blob 2aee44233bc4933aa4baab9bcc0f1236a91ad601 · 머리 `읽은시각` 은 아직 `(수신자가 채운다)` — 메인이 채운다(이 보고는 감독 소유 파일을 쓰지 않았다) · 읽은 절 = 머리 · §6 · §7 · §9(전문 Read)
               ↳ 두 해시(채우기 전 · 채운 뒤): 도착 커밋 4fc14ac 판 22,326 B · sha256 40b040fe1192a281cacca71adc07cc5ee7842b3ed744800e894e939c05158161 · 읽은시각 채운 판(메인 · 2026-10-28T15:26+0900 = 도착 커밋 시각) 22,323 B · sha256 012d32810da06ce6a5d36afa108fd938f300bce3168ab2fd8c7906fbcaa90d1f
