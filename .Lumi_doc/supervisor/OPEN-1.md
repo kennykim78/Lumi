@@ -1315,4 +1315,16 @@ Kenny: ⛔「놀이를 버릴 것인가」가 아니라 ★**「놀이에 엔진
 - **무엇** L1 `web/v2Room.test.js:526-527` PR3 상대 시 감지가 「hour」 철자에 묶임 — 뮤턴트 `{"hr":10}` 초록 통과(qa-K ME · 대조 ME2 빨강). L2 등재 `room-card-record`(`.claude/skills/lumi-qa/policy-notices.mjs:287`) claim 「시 · 이름 · 음력은 안 남는다」 중 시 · 음력 칸은 B1 게스트 시 · 음력 = null 이라 상시 자로 공허 — 사실 근거 = PI-0 L판 한 번. L3 등재 `room-card-delete`(`:290` · 표식 `:397` /clearActions/) 자 = `web/deleteData.test.js` DD3:197 훅 이름 잠금(「부른다」 만) · 실제로 지워지는 걸 보는 `deleteMemoryFallback.test.js:242 · :270`(메모리 폴백) 미등재 · localStorage 경로 실제 삭제 상시 시험 = 확인 못 함(PI-0 한 번 0).
 - **좁힘 명시(상위 조항)** 지금 promise 「잰다 33」 중 room-card-record 의 시 · 음력 칸 · room-card-delete 는 **상시 자가 아니다**(한 번 잰 사실 + 정적 훅). 「잰다」 수를 인용할 때 이 줄을 같이 든다.
 - **처분** 열림 · 2차(K11 뒤 · 행 **PR′** · Sonnet · qa Opus) · 내용 = `0366 §26-2 ②`(값 바늘 · 시 · 음력 있는 게스트 판 상시 또는 claim 좁힘 · localStorage couple 키 실제 0 단언 + 사본 뮤턴트). push 블로킹 아님(나가는 파일 변경 0 · 지금 트리의 사실은 PI-0 + qa-K 뮤턴트가 섬).
+- **0368 배정(2026-10-28)** 행 PR′ · Sonnet · qa-P Opus · G6 뒤 `[test]` 커밋 · I1 메모 = 커밋 몸 한 줄(`0368 §7-1`). 같은 웨이브: (170) = 행 T170 · (172) = G6 두 판이 판별(`0368 §7-3`) · (148) 흔들림 = 행 SV-inv → SV-fix.
+
+## 78. **(174) VN 에서 `#/v2/couple` 직접 주소 = v2 궁합 뼈대가 열린다([VI-TODO] 글자)** (2026-10-28 · 감독 등재 · 0366 PQ 관찰 1 · `0368 §5-1`)
+
+- **무엇** `web/app.js:7848` 의 플래그 게이트는 `#/v2/room` 만 막는다 · `#/v2/couple` 은 0282 §3 「문 뒤」 뼈대 라우트라 플래그 밖. VN(`v2CoupleDoor` false)에서 주소를 직접 치면 v2 궁합 면이 [VI-TODO] 글자로 선다. 서버 쓰기 0(방은 막힘 · PQ P6) · 링크 0.
+- **뜻 기록** `v2CoupleDoor` = 「문(링크) + 방(서버)」 플래그이지 `#/v2/couple` 라우트 플래그가 아니다.
+- **처분** 열림 · 지금 고치지 않음 · 닫는 때 = **VN 문 켜는 회차**(B8 · vi 글자와 함께 · 그 회차가 플래그 꺼짐 상태로 `#/v2/couple` 을 여는 시험 수를 세고 정한다).
+
+## 79. **(175) `_workspace` 보존 규칙을 도구로** (2026-10-28 · 감독 등재 · `0368 §6-5` · README §8-b 15)
+
+- **무엇** 0368 WS 는 손 스크립트(`_workspace/0368/WS/prune.mjs`)로 돈다. 규칙은 매 트리거 B 마다 돈다 = RULES 8 「다음에도 자동이면 코드」.
+- **처분** 열림 · 두 번째 손 실행 회차에 `tools/` 도구로(기본 목록만 · `--apply` · keep 상수 · 묘비 · 매니페스트 · 인용 대조 = `git grep -a`) — 새 measure 자 하네스 다섯(fixture 등재 · 색인 · 좁은 문법 · 이름 어긋남 · strip-strings)을 같은 커밋에.
 

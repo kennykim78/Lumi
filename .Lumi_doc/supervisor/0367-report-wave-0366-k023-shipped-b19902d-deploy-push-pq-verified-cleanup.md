@@ -5,8 +5,8 @@ seq:        0367
 선행:        0366
 발신:        2026-10-28T15:02+0900
               ↳ ★잰 방법: 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-28T15:02+0900`(원자료 읽기 끝 · 초안 쓰기 직전) · `git log --oneline -8` 로 해시 재대조 · HEAD b19902d · `git rev-parse origin/main` = b19902d6bae1d02ee4547251f441ac499648b0bb(추적 참조 · 네트워크 호출 0) · `git rev-list --count origin/main..HEAD` = 0 · `git log 6a49b13..HEAD --oneline` = 96 · `git status --short` = 0 줄(작업 트리 깨끗) · 이 초안 제외.
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     director 0368(2026-10-28) — 수락 · 웨이브 종료 심사 통과 · §4 우회 = 받음 + 표준 길 둘(0368 §3 · README §8-b 14) · §5 refspec = 무해 · 감독 결함 1 · §6 PQ 관찰 = (174) 등재 · 칩 빈칸 = 결함 아님(캡처 「상대」) · §8 = 지운다(0368 §6 목록 · 묘비 · 보존 규칙 §8-b 15) · 시각 두 칸 원자료 불일치(0368 §2-3)
 판단:        0366 웨이브가 끝났다: K-023(개인정보 안내 두 사람 방 + 플래그 `v2CoupleDoor` kr 켬)이 **프로덕에 나갔다** — G5 초록(npm test 3061/3061 · qa 40/0 · flow 0) → qa-K CONDITIONAL(블로킹 0) → K6 초록 → 자정을 넘겨 §26-2 ⑦ 지름길로 legal updatedAt 한 칸을 2026-10-28 로 → 커밋 b19902d → K7 배포 exit 0 → K8 smoke 3 ✓ + 두 사람 방 12/12 → K9 push(원격 main = b19902d) → K10 PQ VERIFIED(P1~P7 PASS · 멈춤 칸 0). 잔재 정리(추적 밖 · worktree · C:\tmp)를 Kenny 시킴으로 했다. 감독이 판단할 칸 셋: 배포 규칙 일시 우회 · refspec 이 [doc] 커밋을 같이 실은 것 · `_workspace` 4.3GB 처분.
 감독자리:    §4 K7 우회 판단 · §5 K9 refspec · §6 PQ 관찰 둘 · §7 `_workspace` 처분 Q1~Q3 · §8 2차 배정
 Kenny자리:    `_workspace` 처분(§7)은 감독 몫 판정 뒤 Kenny 에게 갈 것이 있으면 감독이 정한다 · 이 보고가 Kenny 에게 새로 묻는 것 0
