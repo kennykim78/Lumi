@@ -3791,7 +3791,7 @@ body.has-tabbar .install-banner {
   align-items: flex-start;
   gap: 6px;
   margin-top: var(--space-xs);
-  color: var(--situation-bored-fg, var(--color-text-muted));
+  color: var(--color-text-muted);
 }
 .feedback-field-error__icon {
   flex: none;
