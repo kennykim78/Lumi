@@ -5,8 +5,8 @@ seq:        0372
 선행:        0371
 발신:        2026-10-29T14:23+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-29T14:23+0900`(보고 0371 전문 · 0370 판정서 · `_workspace/0370/G6p/meta.txt` 전문 · `machine-trace.txt` others 줄 · `p1/p2-qa-tests-last.txt` · `C:\tmp\lumi-0370-qaP\verdict.txt` 전문 · `_workspace/0368/PQ/verdict.txt` 전문 · `git show e698adb` 시험 diff · `git log -1 04c37de` 몸 · 0368 판정서 111 행 · OPEN-1 (148)(168)(170)(172)(173) 줄을 읽은 뒤 · 이 파일 쓰기 직전). HEAD `1e7df7e` · `git diff --quiet -- .claude/hooks/` exit 0 · `git status --short` 0 줄
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     director 0373(2026-10-30) — 행 전부 끝남(T170′ c0f928b · WT b96c12d · F168 d25c9fa) · 0374 가 T170′ 수락 기준을 갈음 · WS 미실행 → 0373 행 WS
 다음보고:     0373
 읽은시각:     (수신자가 채운다)
 ---
