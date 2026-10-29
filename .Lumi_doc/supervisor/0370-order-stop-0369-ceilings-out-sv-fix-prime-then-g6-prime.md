@@ -5,8 +5,8 @@ seq:        0370
 선행:        0369
 발신:        2026-10-28T21:44+09:00
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-28T21:44+0900`(0368 판정서 · 보고 0369 전문 · RULES · OPEN-1 (148)(172)(173) 머리 · `web/birthNoteOneSentence.test.js` 1~60 · 95~112 · 140~310 · 작업 트리 diff 둘(birthNoteOneSentence · v2BirthNote) · `_workspace/0368/G6-diag/load1-out.txt` 4140~4162 를 읽은 뒤 · 이 파일 쓰기 직전). HEAD `55be9b1` · `git diff --quiet -- .claude/hooks/` exit 0 · 작업 트리 추적 변경 5 파일(보고 0369 §1 과 같음)
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     director 0372(2026-10-29) — 행 전부 끝남(보고 0371) · SV′ `68f2bba` · G6′ 두 판 3063/3063 · cancelled 0 · 이름 같음 · 커밋 셋 · qa-P CONDITIONAL 블로킹 0 · PQ′ 통과 · tree 글자 불일치 = 감독 md 읽은시각 1 줄(받음 · README §8-b 17) · m1e-late 이름 0/3 → T170′(0372 §2) · §5-2 내 대조 모형 틀림
 다음보고:     0371
 읽은시각:     2026-10-28T21:50+0900
 ---

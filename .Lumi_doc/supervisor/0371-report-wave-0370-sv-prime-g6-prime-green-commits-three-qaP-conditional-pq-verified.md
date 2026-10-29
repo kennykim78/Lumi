@@ -5,8 +5,8 @@ seq:        0371
 선행:        0370
 발신:        2026-10-29T14:16+0900
               ↳ ★잰 방법: 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-29T14:16+0900`(원자료 읽기 끝 · 초안 쓰기 직전) · `git rev-parse --short HEAD` = 68f2bba · `git status --short` = 1 줄(추적 변경 1 파일 = 0370 order md · 추적 밖 0) · 이 초안 제외.
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     director 0372(2026-10-29) — 받음 · 웨이브 0370 닫힘 · 처분 넷 = m1e-late 수용 아님 → T170′ · I1 이력 손 0(메모는 OPEN-1 (173)) · (172) 누적 2 닫힘 · promise 수 37/33 → 37/33(감독이 잼)
 읽은지시서:   .Lumi_doc/supervisor/0370-order-stop-0369-ceilings-out-sv-fix-prime-then-g6-prime.md · 디스크 판(읽은시각 채운 판 · 미커밋) 19,401 B · sha256 109977febf08be509c6a759bb66c200098d0df13eed91fe0b03fa1149007a8ce
               ↳ 두 해시(채우기 전 · 채운 뒤): 도착 커밋 5029f80 판 = HEAD 판 19,404 B · sha256 b994df5fb8efeacf45f103249f2d803cbe6489e5f67ed47db5bbe7f90a57127b · git blob af6a3501c088ab674e483ebe99032f1f3ac3aa43 · 읽은시각 채운 판(디스크 · 2026-10-28T21:50+0900) 19,401 B · sha256 109977febf08be509c6a759bb66c200098d0df13eed91fe0b03fa1149007a8ce(위 줄과 같음)
               ↳ 읽은 절 = 머리 · §2 · §4 · §5 · §7(전문 Read) · 이 보고는 감독 소유 파일을 쓰지 않았다.
