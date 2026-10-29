@@ -1345,4 +1345,17 @@ Kenny: ⛔「놀이를 버릴 것인가」가 아니라 ★**「놀이에 엔진
 - **D176 결과(10-30 02:08 · `_workspace/0373/D176/00-summary.txt`)** (i) 「chmodSync 가 디렉터리 R 을 못 푼다」 반증(b · 3/3) · ⓑ 파일 핸들(`ORIG_HEAD`) = 실물 꼴 아님(`Invalid argument` · 남는 목록 다름) · 남은 둘 ⓐ R 재부착 / ⓑ′ 디렉터리 핸들(공유 Delete 없음) = **출력 바이트 꼴 동일**(a-late≡c-dir · a-noMW≡c-dirlogs) → 사후 표본으로는 원리적으로 못 가름. 서 있는 제약: `C:\kenny_work` = Google Drive for Desktop 동기 루트 · 저장소 안 디렉터리 전부 R · `C:\tmp` R 0 · 주체 이름 못 댐(handle.exe·Procmon 없음).
 - **F176 판단(director 10-30 02:09 · 트리거 A)** = ★**(A′) 단계 처방 = 그 자체가 관측** — 실패 순간 R 개수를 먼저 찍고 → `attrib -R /S /D` + 지우기 1회 → 실패면 상한 있는 재시도(시도마다 R 개수 · 오류 코드 기록) → 그래도 실패면 `ok=false`. **어느 단계가 끝냈나 + R 재등장 여부가 원인 이름을 낸다**(`cause` 칸). ⛔11 해석: 금지 대상은 「가르지 않고 둘 다」였다 — 출력 꼴로 못 가르는 것이 실측으로 서면 **가르는 자리는 실패 순간의 실물뿐이고 그건 정리 경로 안에서만 보인다** ⇒ 순서 있는 단계 + 단계별 기록은 「둘 다 넣자」가 아니라 「가르면서 고친다」. (B) 기각 = 관측만 먼저면 같은 판(F176 10 판 · G8)을 두 번 돌고 G8 은 V4b 예외 없이 빨강 위험. 환경 쪽 처방(드라이브 동기 제외 · 저장소 이전)은 **안 연다** — 열 때 = G8 뒤에도 `cause=unknown`(재시도 다 실패) ≥ 1 이 반복될 때 · 그때 Kenny 환경 결정(K2).
 - **닫는 때** F176 커밋 + G8 두 판 V4b 초록 + `.git/worktrees` 새 잔여 0(창 시작 · 끝 목록).
+- ✅**닫힘(2026-10-30 · `0375 §3`)** 조건 셋 = `2046bd8` F176 + G8 두 판 V4b ✔(`_workspace/0375/G8/p1-test.txt:1318` · `p2-test.txt:1318` · 3086/3086 ×2) + `.git/worktrees` 시작 0 · 끝 0. 좁힘 셋: ① G8 은 대체 경로를 안 탔다(두 판 `cause=none`) = 회귀 · 누수 0 의 증거이지 고친 효과의 증거가 아니다 — 효과 = F176 직렬 10 판(`_workspace/0373/F176/10-summary.txt` · none 8 · R-reattach 2) + qa-F `C:\tmp\lumi-qaF\raw-4-real-r-probe.txt` 5/5 ② ★**`R-reattach` 의 정의 = 「`makeWritable` 무오류 + 실패 순간 R ≥ 1」 — 파생 이름이지 재부착을 본 것이 아니다**(주체 미식별 · 탐침이 미리 붙인 R 도 같은 이름) ③ attrib 효과 관측 0(`raw-7-attrib-necessity.txt` 3/3 = rmSync 혼자 지움). 기록 정정: qa-F 「뮤턴트 14/14」 → 원자료 **12/12**(`raw-3-mutants-summary.txt` 7 + `raw-3b-…` 5 · 커밋 `2046bd8` 몸의 14 는 옮겨 적은 것). 다시 여는 때 = G 판 `cause=unknown` ≥ 1 반복 → K2 환경 결정. 꼬리 = (177).
+
+## 81. **(177) F176 꼬리 — 정리 경로의 관측 좁음 넷** (2026-10-30 · 감독 등재 · qa-F 비블로킹 ①②④⑤ · `0375 §4`)
+
+- **무엇** ⓐ 대체 지우기 가드가 경로 **문자열**만 본다 — 관리 폴더 안(또는 자체가) 정션이면 `attrib -R /S /D` 가 따라가 밖의 R 을 푼다(내용 삭제 0 · `C:\tmp\lumi-qaF\raw-4-junction-probe*.txt`) ⓑ attrib 뒤 R 개수를 안 찍는다 — attrib 이 일을 하는지 모른다(rmSync 혼자 R 폴더를 지움 3/3) ⓒ `tools/measure/0228-cli-sweep.mjs:234` · `tools/measure/0232-gate-audit.mjs:170` 이 `!cleanup.ok` 때만 detail — 대체 경로가 구한 판이 두 CLI 에서 조용하다(상위 조항) ⓓ `tools/measure/0232-coverage.test.mjs:74` 「⛔재시도·대기 없음」 = F176 뒤 틀린 문장.
+- **처분** 열림 · 행 F177(`0375 §6-1` · 총괄 승인 대기): ⓐ 재분석 지점이면 대체 경로 안 돎 · `ok=false` · 이름 ⓑ 시도 기록에 `rAfterAttrib` + `R-reattach` 정의 주석 ⓒ 조건 `!ok ∨ cause≠none` ⓓ 주석만(주석 걷은 본문 diff 0). ⛔attrib 줄 삭제 · 이름 바꾸기 · V4b 단언 손.
+- **닫는 때** `[tool]` F177 커밋 + 새 시험 HEAD 빨강 → 초록 원출력 + 뮤턴트 3/3 이름 빨강 + 직렬 10 판 V4b 10/10 · 새 잔여 0 + G9 두 판 초록.
+
+## 82. **(178) G meta qa 안 칸이 `?` 로 산술 0 을 찍는다** (2026-10-30 · 감독 등재 · `0375 §1 E8`)
+
+- **무엇** G run.sh 가 `p?-qa-tests-last.txt` 에서 `^ℹ (fail|cancelled) ` 줄을 찾는데 그 파일은 한 줄 요약(`# qa-gate tests: PASS … 3086/3086 pass · fail 0 …`)이라 0 매치 → `tests−pass−fail−skip−todo = 0 (tests ? pass ? …)`. **하나도 못 읽고 0 을 낸다** = 조용한 오답. 실물 세 판: G6′(`_workspace/0370/G6p/meta.txt`) · G7(`_workspace/0372/G7/meta.txt`) · G8(`_workspace/0375/G8/meta.txt`). 0372 §4 「다음 G meta 는 그 줄을 그대로 옮긴다」 가 G7 · G8 에서 실행 안 됨 = 번호 없이 떠돈 꼴((176) 과 같은 병).
+- **처분** 열림 · 행 G9 의 처방(`0375 §6-1`): 원문 줄을 옮기고 수는 그 줄에서 읽음 · 못 읽은 칸 = `파싱 실패` + 판 미달 · README §8-b 19.
+- **닫는 때** G9 meta 의 qa 안 칸에 두 판 다 수가 찍힘(`?` 0) + 일부러 깨뜨린 입력(빈 파일)에서 `파싱 실패` 가 찍히는 것을 한 번 보임(울릴 것).
 

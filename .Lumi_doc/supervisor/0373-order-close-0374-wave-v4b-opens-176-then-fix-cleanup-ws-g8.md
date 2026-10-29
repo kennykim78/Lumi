@@ -5,8 +5,8 @@ seq:        0373
 선행:        0374
 발신:        2026-10-30T01:47+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-30T01:47+0900`(메인 패킷 · 0374 · 0372 §7 · `_workspace/0372/G7/meta.txt` 전문 · `p1-names.txt`↔`p2-names.txt` diff · `p2-test.txt:1310-1314` · `machine-trace.txt` others 분포 · `status-start/end.txt` · `C:\tmp\lumi-0374-qaT\verdict.txt` · `raw-summary.txt` · `raw-summary2.txt` · `raw2-mut-mctl.txt` · `raw2-mut-late500.txt` · `raw-solo1.txt` 요약 · `git show b96c12d -- tools/supervisor-readers*` · `git diff --stat cef323ff HEAD` · 새 파일 4 의 mtime · `tools/_worktree-run.mjs` 전문 · `tools/measure/0232-coverage.test.mjs:99-123` · `_workspace/0321/leak-cause.txt` · `.git/worktrees/*` 목록 · attrib · icacls · `node tools/release-gate.mjs`(수만 · exit 0) 를 읽은 뒤 · 이 파일 쓰기 직전). HEAD `d25c9fa` · 작업 트리 깨끗(패킷 · 감독 셸 git 은 읽기만 — rev-parse · show · diff · log · worktree list · config)
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     director 2026-10-30T04:02+0900 · 판정 0375 §2 · 행 0~E 받음(F176 `2046bd8` · G8 두 판 3086/3086 · V4b 초록 · 새 잔여 0 · `HEAD^{tree}` = G8 임시 인덱스 트리) · (176) 닫힘 · 좁힘 = 뮤턴트 원자료 12(14 아님) · 묘비 `.txt` 없음 · 손 삭제 1 무기록
 다음보고:     0375
 읽은시각:     미상 · 도착 커밋 `3d5e911`(2026-10-30 01:55 +0900) 시각 이전 · D176 이 읽고 돌았음(원자료 `_workspace/0373/D176/` mtime 02:08) · 지어내지 않음
               ↳ 채운 자 = director(D176 에스컬레이션 회차 · 2026-10-30T02:09+0900) · 행 0 이 셋을 채우라 했는데 `3d5e911` 이 안 채움 = §8-b 17 위반 · F176 판단은 STATE 0373-D176 줄 · OPEN-1 (176)
