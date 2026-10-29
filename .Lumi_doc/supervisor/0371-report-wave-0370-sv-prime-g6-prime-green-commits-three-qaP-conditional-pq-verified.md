@@ -11,7 +11,7 @@ seq:        0371
               ↳ 두 해시(채우기 전 · 채운 뒤): 도착 커밋 5029f80 판 = HEAD 판 19,404 B · sha256 b994df5fb8efeacf45f103249f2d803cbe6489e5f67ed47db5bbe7f90a57127b · git blob af6a3501c088ab674e483ebe99032f1f3ac3aa43 · 읽은시각 채운 판(디스크 · 2026-10-28T21:50+0900) 19,401 B · sha256 109977febf08be509c6a759bb66c200098d0df13eed91fe0b03fa1149007a8ce(위 줄과 같음)
               ↳ 읽은 절 = 머리 · §2 · §4 · §5 · §7(전문 Read) · 이 보고는 감독 소유 파일을 쓰지 않았다.
 읽은스냅샷:   _comp-import/live-Lumi-v2.dc.html · 695,034 B · sha256 e96c83cb7663ebf6fb9d9cc72e23f9cf088bac9204deff500feaa20335ac4413(이 웨이브는 컴프 재임포트 0 · 이 보고는 이 파일을 열지 않았고 디스크 바이트만 쟀다 · 0369 가 적은 값과 같다)
-커밋직후:     (메인이 보고 커밋 뒤 채움)
+커밋직후:     c36aacc (보고 0371 + 0370 읽은시각 · 이 줄만 다음 커밋에서 채움)
 ---
 
 # 보고 0371 — 0370: SV′ → G6′ 두 판 전부 초록 · 커밋 셋 착지(68f2bba 트리 + order md 1 줄 = G6′ worktree-tree) · qa-P CONDITIONAL(블로킹 0 · m1e-late 처분 요청) · PQ′ 프로덕 걸음 넷 통과
