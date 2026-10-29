@@ -295,13 +295,21 @@ async function openSurface(browser, s, w, h, lang = 'ko') {
       members: [{ id: 'h', nickname: null, birth: '1990-05-17', hour: null, cal: null }] };
     await ctx.route('**/api/room.php?action=get*', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: J(room) }));
   }
+  /* ★(170) 방 손님 면 = join 요청 기록(POST · action=join) + 목 응답. 요청은 막지 않고 세어 둔다 — 0 이어야 할 때 0 인지를 이름으로 든다. */
+  const joins = [];
+  if (s.guest) {
+    await ctx.route((u) => /room\.php$/.test(u.pathname) && u.searchParams.get('action') === 'join', (r) => {
+      joins.push(r.request().method());
+      return r.fulfill({ status: 200, contentType: 'application/json', body: J({ roomId: 'vn2fake', memberId: 'g_t170' }) });
+    });
+  }
   const page = await ctx.newPage();
   /* ★0366 VN3: 제출이 오류 칸을 굴린다(revealFieldError) — smooth 굴림 도중을 재면 N=3 이 흔들린다(실측: scrollY 86↔66). 이 파일 전부 reduced-motion(즉시 'auto')로 잰다. */
   await page.emulateMedia({ reducedMotion: 'reduce' });
   page.setDefaultTimeout(15000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
-  return { ctx, page, errors };
+  return { ctx, page, errors, joins };
 }
 
 async function goButton(page, s, tag) {
@@ -592,6 +600,17 @@ const surfaceOf = (key, lang) => {
   return lang === 'vi' ? { ...s, go: VI.v2room.joinCta, lunarName: VI.onboarding.calendarLunar } : { ...s, lunarName: KO.onboarding.calendarLunar };
 };
 
+/**
+ * ★(170) 무효 생일 제출 = join 요청 0 · 대조(읽히는 생일 19900101) = join 1 — 순수 몸. raw = { joinsInvalid, joinsControl }.
+ * 대조가 1 이 아니면 이 자가 「요청이 나가는 길」 을 못 본 것(공허) — 이름으로 적는다.
+ */
+export function joinCountMisses(tag, raw) {
+  const out = [];
+  if (raw.joinsInvalid !== 0) out.push(`${tag} t170-join-invalid ${raw.joinsInvalid}≠0`);
+  if (raw.joinsControl !== 1) out.push(`${tag} t170-join-control ${raw.joinsControl}≠1`);
+  return out;
+}
+
 /** 제출 뒤 원자료 → 어긋난 자리 이름(순수 몸). raw = { capsBefore, capCount, viewTop, viewBottom, firstScreenEnd, focusOk, goInViewBefore }. */
 export function submitRevealMisses(tag, raw) {
   const out = [];
@@ -623,6 +642,12 @@ function capsBeforeProbe(sel) {
   return [...document.querySelectorAll('.feedback-field-error')].filter((c) => c.parentElement === f.parentElement).length;
 }
 
+test('ⓙ joinCountMisses — 순수 몸(170): 무효 join ≠ 0 · 대조 join ≠ 1 — 어긋나면 이름', () => {
+  assert.deepEqual(joinCountMisses('t', { joinsInvalid: 0, joinsControl: 1 }), []);
+  assert.deepEqual(joinCountMisses('t', { joinsInvalid: 1, joinsControl: 1 }).map((x) => x.split(' ')[1]), ['t170-join-invalid']);
+  assert.deepEqual(joinCountMisses('t', { joinsInvalid: 0, joinsControl: 0 }).map((x) => x.split(' ')[1]), ['t170-join-control']);
+});
+
 test('ⓙ ★v2 피커 면(KR 궁합 · KR 방 손님 · VN 방 손님) — 피커가 실시간으로 세운 오류(없는 날 · 미래 · 음력 둘)도 「다음」/「들어가기」 뒤 오류 줄이 창 안 · 그 칸에 포커스 · 360/430 · N=3', { skip: SKIP, timeout: 900000 }, async (t) => {
   const { chromium } = await import('playwright');
   const { fontsInPage } = await import('./v2FontProbe.js');
@@ -631,6 +656,7 @@ test('ⓙ ★v2 피커 면(KR 궁합 · KR 방 손님 · VN 방 손님) — 피�
   const names = [];
   const na = [];
   let cells = 0;
+  let t170Cells = 0;
   try {
     for (const [w, h] of SIZES) {
       for (const js of J_SURFACES) {
@@ -640,7 +666,7 @@ test('ⓙ ★v2 피커 면(KR 궁합 · KR 방 손님 · VN 방 손님) — 피�
           const rounds = [];
           let notApplicable = false;
           for (let i = 0; i < 3; i += 1) {
-            const { ctx, page, errors } = await openSurface(browser, s, w, h, js.lang);
+            const { ctx, page, errors, joins } = await openSurface(browser, s, w, h, js.lang);
             try {
               await page.goto(`${base}${s.path}`, { waitUntil: 'domcontentloaded' });
               await page.locator(s.births).first().waitFor({ state: 'visible', timeout: 20000 });
@@ -662,7 +688,21 @@ test('ⓙ ★v2 피커 면(KR 궁합 · KR 방 손님 · VN 방 손님) — 피�
               await go.click();
               await page.waitForTimeout(100);
               const raw = await page.evaluate(probeReveal, { sel: s.births });
-              rounds.push({ ...raw, capsBefore, goInViewBefore: placed.inView, docH: placed.docH, errors: [...errors] });
+              /* ★(170) 방 손님 × 양력 무효 둘: 제출 뒤 join 요청 0 → 같은 문맥·같은 칸에 읽히는 19900101 로 다시 제출 = join 1(대조). 새 문맥 0. */
+              let t170 = null;
+              if (s.guest && !c.lunar) {
+                await page.waitForTimeout(150);
+                const joinsInvalid = joins.length;
+                /* 무효로 join 이 나갔으면 폼이 걷혀 대조를 칠 칸이 없다 — 던지지 않고 이름으로(joinsControl = 지금까지 센 수). */
+                if (joinsInvalid === 0) {
+                  await field.fill('19900101');
+                  await go.click();
+                  for (let k = 0; k < 60 && joins.length < 1; k += 1) await page.waitForTimeout(50);
+                  await page.waitForTimeout(150);
+                }
+                t170 = { joinsInvalid, joinsControl: joins.length };
+              }
+              rounds.push({ ...raw, capsBefore, goInViewBefore: placed.inView, docH: placed.docH, errors: [...errors], t170 });
             } finally {
               await ctx.close();
             }
@@ -674,6 +714,7 @@ test('ⓙ ★v2 피커 면(KR 궁합 · KR 방 손님 · VN 방 손님) — 피�
           t.diagnostic(`${tag} ${J(rounds[0])}`);
           for (const e of rounds[0].errors) names.push(`${tag} pageerror ${J(e)}`);
           for (const x of submitRevealMisses(tag, rounds[0])) names.push(x);
+          if (rounds[0].t170) { t170Cells += 1; for (const x of joinCountMisses(tag, rounds[0].t170)) names.push(x); }
         }
       }
     }
@@ -688,6 +729,10 @@ test('ⓙ ★v2 피커 면(KR 궁합 · KR 방 손님 · VN 방 손님) — 피�
     assert.equal(naExpected.length, 4, 'NA 기대 목록 = vi × 음력 4');
     assert.deepEqual(na, naExpected, '★NA = vi × 음력 목록(그 밖에서 NA 가 서면 재는 칸이 몰래 준다)');
     assert.equal(cells + na.length, SIZES.length * J_SURFACES.length * J_CASES.length, '고정 목록 개수');
+    /* ★(170) join 잠금 칸 수 = 방 손님 면(ko·vi) × 폭 × 양력 무효 둘 — 목록에서 다시 센다(0 이면 공허). */
+    const t170Expected = SIZES.length * J_SURFACES.filter((j) => j.key === 'room').length * J_CASES.filter((c) => !c.lunar).length;
+    assert.equal(t170Cells, t170Expected, '(170) join 잠금 칸 수');
+    t.diagnostic(`(170) join 잠금 칸 ${t170Cells} (무효 0 · 대조 1 · 새 문맥 0)`);
     assert.deepEqual(names, [], `★피커 실시간 오류 칸 제출 때 어긋난 자리 ${names.length}`);
   } finally {
     await browser.close();
