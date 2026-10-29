@@ -279,6 +279,15 @@ test('misses — 순수 몸: 칸마다 노드 1 · 칸 뒤 · 글 · 색 · 입�
   assert.throws(() => misses('t', SURFACES[0], ok, undefined, 360, empty), /원자료가 없다/);
 });
 
+/** (170) 대조 생일 — 읽히는 생일. join 몸의 birth 글자에서 숫자만 뽑아 견준다. */
+const T170_CONTROL = '19900101';
+/** join 요청의 몸에서 birth 숫자열을 읽는다. join 이 아니면 null · 몸을 못 읽으면 '' (= 대조가 아닌 쪽으로 센다). */
+function joinBirthOf(req) {
+  const u = new URL(req.url());
+  if (req.method() !== 'POST' || !/room\.php$/.test(u.pathname) || u.searchParams.get('action') !== 'join') return null;
+  try { return String(JSON.parse(req.postData() || '{}').birth || '').replace(/\D/g, ''); } catch { return ''; }
+}
+
 /** 컨텍스트 하나 — 시계 고정 · 시드 · 방 손님이면 목 get 한 응답. */
 async function openSurface(browser, s, w, h, lang = 'ko') {
   const { fixedContextOptions, fixClock, FIXED_DATE } = await import('../tools/harness-clock.mjs');
@@ -296,10 +305,10 @@ async function openSurface(browser, s, w, h, lang = 'ko') {
     await ctx.route('**/api/room.php?action=get*', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: J(room) }));
   }
   /* ★(170) 방 손님 면 = join 요청 기록(POST · action=join) + 목 응답. 요청은 막지 않고 세어 둔다 — 0 이어야 할 때 0 인지를 이름으로 든다. */
-  const joins = [];
+  const joins = [];   // [{ birth, t }] — ★몸(생일 글자)으로 센다: 무효 생일 join 과 대조 생일 join 은 몸이 다르다(0372 §2)
   if (s.guest) {
     await ctx.route((u) => /room\.php$/.test(u.pathname) && u.searchParams.get('action') === 'join', (r) => {
-      joins.push(r.request().method());
+      joins.push({ birth: joinBirthOf(r.request()), t: Date.now() });
       return r.fulfill({ status: 200, contentType: 'application/json', body: J({ roomId: 'vn2fake', memberId: 'g_t170' }) });
     });
   }
@@ -691,16 +700,22 @@ test('ⓙ ★v2 피커 면(KR 궁합 · KR 방 손님 · VN 방 손님) — 피�
               /* ★(170) 방 손님 × 양력 무효 둘: 제출 뒤 join 요청 0 → 같은 문맥·같은 칸에 읽히는 19900101 로 다시 제출 = join 1(대조). 새 문맥 0. */
               let t170 = null;
               if (s.guest && !c.lunar) {
-                await page.waitForTimeout(150);
-                const joinsInvalid = joins.length;
-                /* 무효로 join 이 나갔으면 폼이 걷혀 대조를 칠 칸이 없다 — 던지지 않고 이름으로(joinsControl = 지금까지 센 수). */
-                if (joinsInvalid === 0) {
-                  await field.fill('19900101');
-                  await go.click();
-                  for (let k = 0; k < 60 && joins.length < 1; k += 1) await page.waitForTimeout(50);
-                  await page.waitForTimeout(150);
+                /* 대조 = 같은 문맥·같은 칸에 읽히는 19900101 로 다시 제출. 도착은 요청 사건(page 기본 상한)으로 기다린다 — 고정 대기 0.
+                   무효 join 이 나가 폼이 걷혔으면 칠 칸이 없다(던지지 않는다 — 아래 몸 셈이 이름으로 적는다). 대조가 안 나가면 사건 상한 뒤 0 으로 센다. */
+                if (await field.isVisible()) {
+                  const seen = page.waitForRequest((rq) => joinBirthOf(rq) === T170_CONTROL);
+                  seen.catch(() => {});
+                  try {
+                    await field.fill(T170_CONTROL);
+                    await go.click();
+                    await seen;
+                  } catch { /* 대조가 못 나감 = joinsControl 0 으로 센다 */ }
                 }
-                t170 = { joinsInvalid, joinsControl: joins.length };
+                /* 몸으로 센다 — 문맥 닫기 직전까지의 전부. ★늦은 무효 join 은 대조가 도착하고 문맥이 닫히기 전까지만 본다 — 그보다 늦은 것은 원리적으로 못 본다. */
+                t170 = {
+                  joinsInvalid: joins.filter((j) => j.birth !== T170_CONTROL).length,
+                  joinsControl: joins.filter((j) => j.birth === T170_CONTROL).length,
+                };
               }
               rounds.push({ ...raw, capsBefore, goInViewBefore: placed.inView, docH: placed.docH, errors: [...errors], t170 });
             } finally {
@@ -709,12 +724,17 @@ test('ⓙ ★v2 피커 면(KR 궁합 · KR 방 손님 · VN 방 손님) — 피�
           }
           if (notApplicable) { na.push(tag); continue; }
           cells += 1;
-          assert.equal(J(rounds[1]), J(rounds[0]), `★N=3 둘째 회차 ${tag}`);
-          assert.equal(J(rounds[2]), J(rounds[0]), `★N=3 셋째 회차 ${tag}`);
+          /* (170) 은 회차마다 이름으로 판정한다(아래) — N=3 동일 비교에선 뺀다(늦은 join 이 회차마다 걸려도 N=3 불일치 그림자가 아니라 t170 이름으로 운다). */
+          const noJoin = (r) => J({ ...r, t170: undefined });
+          assert.equal(noJoin(rounds[1]), noJoin(rounds[0]), `★N=3 둘째 회차 ${tag}`);
+          assert.equal(noJoin(rounds[2]), noJoin(rounds[0]), `★N=3 셋째 회차 ${tag}`);
           t.diagnostic(`${tag} ${J(rounds[0])}`);
           for (const e of rounds[0].errors) names.push(`${tag} pageerror ${J(e)}`);
           for (const x of submitRevealMisses(tag, rounds[0])) names.push(x);
-          if (rounds[0].t170) { t170Cells += 1; for (const x of joinCountMisses(tag, rounds[0].t170)) names.push(x); }
+          if (rounds[0].t170) {
+            t170Cells += 1;
+            rounds.forEach((r, i) => { for (const x of joinCountMisses(`${tag}@r${i + 1}`, r.t170)) names.push(x); });
+          }
         }
       }
     }
