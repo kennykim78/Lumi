@@ -522,9 +522,21 @@ test('B1 ★호스트 19a → 게스트 19b · 19c → 호스트 해금(토스�
       assert.ok(nameHits >= 1, `★PR1 ${dn} 기기에 lumi:action:couple: 키가 없다(관측 창 비었음)`);
     }
     for (const [key, value] of dumps.H) assert.ok(!(key + value).includes('가나'), `★PR3 호스트 기기에 상대 이름이 남았다(키 ${key})`);
+    /* ★0368 PR′ L1 — 상대 시를 **값**으로 본다(철자 `hour` 에 묶지 않는다): 게스트 기기의 상대 = 호스트 · 시 10.
+       저장 값(날것 · JSON 이면 잎 전부 · 키 이름은 보지 않는다)이 10 이면 — 키가 `hr` 이든 `h` 든 — 운다.
+       ⚠️이 판에서 값 10 이 정당하게 있을 곳이 0 이라는 가정이다(오탐이면 호스트 시를 더 희귀한 값으로).
+       ⛔안 본다: 시를 다른 꼴로 바꿔 쓴 것(600분 · "열시") · 호스트 기기의 게스트 시(이 판 게스트 시 = null). */
+    const HOST_HOUR = 10;
+    const leaves = (raw) => {
+      const out = [String(raw).trim()];
+      try {
+        const walk = (v) => { if (v !== null && typeof v === 'object') Object.values(v).forEach(walk); else out.push(String(v).trim()); };
+        walk(JSON.parse(raw));
+      } catch { /* JSON 아님 — 날것만 */ }
+      return out;
+    };
     for (const [key, value] of dumps.G) {
-      assert.ok(!/hour["']?\s*[:=]\s*["']?10(?!\d)/i.test(key + value), `★PR3 게스트 기기에 상대 시가 남았다(키 ${key})`);
-      assert.ok(!(/hour/i.test(key) && value.trim() === '10'), `★PR3 게스트 기기에 상대 시가 키=값으로 남았다(키 ${key})`);
+      assert.ok(!leaves(value).includes(String(HOST_HOUR)), `★PR3 게스트 기기에 상대 시(값 ${HOST_HOUR})가 남았다(키 ${key} · 값 ${value})`);
     }
     /* 손질 뒤 호출 = 방 create · join · get 셋 밖 0 · 몸 키 ⊆ ROOM_BODY_KEYS(손질 뒤 구간만). */
     for (const [dn, D2, from] of [['호스트', H, before.H], ['게스트', G, before.G]]) {

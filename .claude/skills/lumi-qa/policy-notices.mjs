@@ -284,12 +284,16 @@ export const PROMISE_INSTRUMENTS = [
    * ⚠️안 본다: 상대 시 · 음력이 있는 판(B1 은 게스트 시 · 음력 0 — PI-0 `L` 판이 사본에서 쟀다) · 실서버 · 서버 쪽 값. */
   { id: 'room-other-calc', needle: '상대가 직접 입력한 정보는 그 방의 계산에 쓰입니다', claim: '두 사람 방에서 상대 입력은 그 방의 계산에 쓰인다',
     instrument: null, measurable: false, note: '「쓰인다」는 목적 진술이라 코드에서 잴 대상이 없다(`purpose-limited` 꼴)' },
-  { id: 'room-card-record', needle: '이 기록에 상대의 생년월일이 함께 담기며', claim: '카드 기록에 상대 생년월일이 담긴다(그 밖에 상대 시·이름·음력은 안 남는다)',
+  { id: 'room-card-record', needle: '이 기록에 상대의 생년월일이 함께 담기며', claim: '카드 기록에 상대 생년월일이 담긴다(그 밖에 상대 이름은 안 남고, 상대 시는 이 판이 잰 한쪽만 안 남는다)',
     instrument: 'web/v2Room.test.js', measurable: true,
-    note: '`B1` 덧 `PR1`(상대 생일 = `lumi:action:couple:` 키 이름에만 · 값·다른 키 0) · `PR3`(상대 시·이름·음력 0) — localStorage + sessionStorage 전수' },
+    note: '`B1` 덧 `PR1`(상대 생일 = `lumi:action:couple:` 키 이름에만 · 값·다른 키 0) · `PR3`(상대 이름 0 · 상대 시 **값** 10 이 게스트 기기 저장 어디에도 0 — 0368 PR′ L1 로 키 철자 `hour` 묶임 해소) — localStorage + sessionStorage 전수.'
+      + ' ★0368 PR′ L2 **좁힘**(사실에 맞는 쪽 = 좁힘: B1 은 게스트 시 · 음력이 null 이고 음력 입력 화면을 안 거쳐 상시 판을 만들려면 음력 확정 UI 걸음이 새로 든다):'
+      + ' **안 잰다** = 호스트 기기에 남는 게스트 시(null) · 양쪽 음력(`PR3` 음력 정규식은 잴 값이 없는 방어용). 시·음력 있는 게스트 판의 근거는 PI-0 `L` 판 한 번뿐(상시 잠금 아님)' },
   { id: 'room-card-delete', needle: "담기며 '내 데이터 삭제'로 지워집니다", claim: '카드 기록은 「내 데이터 삭제」로 지워진다',
     instrument: 'web/deleteData.test.js', measurable: true,
-    note: '`DD3` 훅 이름 잠금(`clearActions`) — ⚠️훅을 **부르는지**까지다. 키 가족이 실제로 비는지는 PI-0 가 사본에서 쟀다(clearActions 전 1개 → 후 0개)' },
+    note: '`DD3` 훅 이름 잠금(`clearActions`) + 0368 PR′ L3 `DD3e`(clearActions 뒤 localStorage `lumi:action:couple:` 키 **실제 0** · 가짜 저장소) —'
+      + ' 인메모리 폴백 쪽은 `web/deleteMemoryFallback.test.js` M1(:242 궁합 폴백 키 앉음) · M2(:270 삭제 뒤 폴백 0)가 본다(instrument 는 한 파일이라 note 로 병기).'
+      + ' ⚠️안 본다: 진짜 브라우저 localStorage · `clearAllLocal` 이 clearActions 를 실제로 부르는 실렌더(DD3 은 소스 꼴)' },
   { id: 'room-card-no-send', needle: '두 사람 방에서 고른 카드는 서버로 보내지 않고 그 기기에만 남습니다', claim: '두 사람 방 카드는 서버로 안 보낸다',
     instrument: 'web/v2Room.test.js', measurable: true,
     note: '`B1` 덧 `PR2`(카드 장면 손질 뒤 /api/ 호출 = room.php create·join·get 밖 0 · 몸 키 ⊆ ROOM_BODY_KEYS)' },
@@ -394,7 +398,7 @@ export const PROMISE_PROBES = Object.freeze({
   'partner-hour-use': /PARTNER_HOUR_CONSUMERS/,
   'partner-delete-together': /clearPartnerHours[\s\S]*clearCallNames|clearCallNames[\s\S]*clearPartnerHours/,
   'room-card-record': /PR1 \$\{dn\} 기기 상대 생일이 lumi:action:couple: 키 이름 밖/,
-  'room-card-delete': /clearActions/,
+  'room-card-delete': /DD3e ★clearActions 뒤 localStorage/,
   'room-card-no-send': /PR2 \$\{dn\} 기기 손질 뒤 방 셋 밖 호출/,
   'delete-local': /clearAllLocal/,
   'delete-server-now': /action=delete|ownerId/,

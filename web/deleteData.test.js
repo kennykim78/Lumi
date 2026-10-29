@@ -269,3 +269,39 @@ test('DD3c ★표↔인벤토리 — 표의 이름은 실제 선언이어야 하
   for (const n of inv.filter((x) => /hour|birth|name|gender|age|day|index|id$/i.test(x)))
     assert.ok(ZERO_VALID_SCALARS.has(n) || BOOLEAN_FIELDS.has(n), `${n} 을 ZERO_VALID_SCALARS/BOOLEAN_FIELDS 에 분류하라`);
 });
+
+/* DD3e ★(0368 PR′ L3 · 0366 qa-K L3) — 훅 이름(DD3)이 아니라 **지운 결과**: clearActions 뒤 localStorage `lumi:action:couple:` 키가 실제 0.
+ *   DD3 은 훅을 「부르는지」까지만 본다. 인메모리 쪽 잔존은 `web/deleteMemoryFallback.test.js` M1(:242 폴백에 궁합 키 앉음) · M2(:270 삭제 뒤 폴백 0)가 본다.
+ *   ⚠️관측 범위 = 가짜 저장소(진짜 브라우저 localStorage 아님) · actionStore 키 가족. 다른 모듈의 키는 안 본다(대조로 남긴 `lumi:other` 만).
+ *   대조: 삭제 전 궁합 키 ≥ 1 이 서 있어야 한다(없으면 0 이 공허) · 오늘 면 키도 같이 지워진다. */
+test('DD3e ★clearActions 뒤 localStorage 의 `lumi:action:couple:` 키가 실제 0 (궁합 가족을 건너뛰지 않는다)', async () => {
+  const A = await import('./actionStore.js');
+  const map = new Map();
+  const fake = {
+    get length() { return map.size; },
+    key(i) { return [...map.keys()][i] ?? null; },
+    getItem(k) { return map.has(k) ? map.get(k) : null; },
+    setItem(k, v) { map.set(k, String(v)); },
+    removeItem(k) { map.delete(k); },
+  };
+  const had = Object.prototype.hasOwnProperty.call(globalThis, 'localStorage');
+  const prev = globalThis.localStorage;
+  globalThis.localStorage = fake;
+  A._resetMemory();
+  try {
+    A.setPicksOnce('couple', '2026-10-28', { now: 1 }, 'p:1990-05-17|p:1994-03-02');
+    A.setPicksOnce('couple', '2026-10-28', { now: 2 }, 'p:1985-12-24|p:1990-05-17');
+    A.setPicksOnce('today', '2026-10-28', { now: 3 });
+    map.set('lumi:other', 'keep');
+    const coupleKeys = () => [...map.keys()].filter((k) => k.startsWith('lumi:action:couple:'));
+    assert.ok(coupleKeys().length >= 2, `삭제 전 궁합 키 ${coupleKeys().length} — 이 자가 공허하다(관측 창 비었음)`);
+    assert.ok(map.has('lumi:action:today:2026-10-28'), '삭제 전 오늘 면 키가 없다(대조 비었음)');
+    A.clearActions();
+    assert.deepEqual(coupleKeys(), [], `★clearActions 뒤 궁합 키가 localStorage 에 남았다(상대 생일 잔존): ${JSON.stringify(coupleKeys())}`);
+    assert.equal([...map.keys()].filter((k) => k.startsWith('lumi:action:')).length, 0, '★clearActions 뒤 lumi:action: 키가 남았다');
+    assert.equal(map.get('lumi:other'), 'keep', '대조 — 다른 키는 이 훅이 건드리지 않는다');
+  } finally {
+    if (had) globalThis.localStorage = prev; else delete globalThis.localStorage;
+    A._resetMemory();
+  }
+});
