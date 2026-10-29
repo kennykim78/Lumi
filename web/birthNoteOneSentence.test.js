@@ -21,7 +21,8 @@
  *   **12 자리 중 제출 선택자에 `.first()` 가 없는 자리에서만 닿는다 = settings 1 자리뿐**이다(나머지 11 은 `.first()` 로 집어 단추가 둘이어도 첫째가 눌려 이 갈래가 **원리적으로 안 선다**).
  *   즉 strict 갈래 관측 = settings 1 자리. 나머지 11 자리의 「단추 둘 이상」 은 이 시험이 **보지 않는다**(넓히기는 v1 손 때 · (164) 와 같은 줄).
  *   아래 S0b 가 그 수(1/12)와 이름을 표에서 세어 진단 줄에 찍고, 표가 바뀌어 수가 달라지면 빨강으로 말한다.
- * ⚠️0366 OF2(D-OF3) — 1500 ms 안에 제출 단추가 안 붙으면 자리 fail(예전엔 조용한 통과 · 의도된 변화). 부하 때 흔들릴 면이다 — 흔들리면 시간을 늘리지 말고 원자료로 나.
+ * ⚠️0366 OF2(D-OF3) → 0370 — 1.5 s 상한 둘 제거 · 분류 = settled 뒤 상태 읽기 · 액션 상한 = page 기본 20 s(기존 줄) · 근거 = 0369 §3 call log(디스패치 굶음 · 가림 0). 흔들리면 시간을 늘리지 말고 원자료로 나.
+ *   settled 의 필요성은 증명되지 않았다 — 0368 뮤턴트 C(no-op) 초록 · 보험으로 둔다.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -104,7 +105,6 @@ const SITE_COUNT = Object.keys(SITES).length; // 12
 
 const INLINE = ['19950230', '20270101', '18990101', '20200101'];
 const OK = '__ok__';
-const CLICK_TIMEOUT_MS = 1500;   // 제출 단추 클릭 대기 — 값은 OF2 그대로(0366 §22 ③ 은 이름만 · 숫자 손 0)
 
 async function visState(page) {
   return page.evaluate(() => {
@@ -113,6 +113,17 @@ async function visState(page) {
     const notes = [...document.querySelectorAll('.form-note, [data-role="note"]')].filter((e) => vis(e) && e.textContent.trim()).map((e) => e.textContent.trim());
     return { errs: errs.length, notes: notes.length, noteText: notes };
   });
+}
+
+/* ★0368 SV-fix — 고정 ms 뒤 표본을 조건 대기로: DOM 이 조용해질 때까지(MutationObserver 무변화 + rAF 3 프레임 연속) 기다린 뒤에 읽는다. 숫자 한도 없음 · 재시도 없음. */
+async function settled(page) {
+  await page.evaluate(() => new Promise((res) => {
+    let quiet = 0;
+    const mo = new MutationObserver(() => { quiet = 0; });
+    mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
+    const tick = () => { if (++quiet >= 3) { mo.disconnect(); res(); } else requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }));
 }
 
 async function fillSlots(page, n, values) {
@@ -171,19 +182,27 @@ function walk() {
                아래처럼 삼켜도 된다 — 클릭만 실패하고 단추는 있다. */
             const submitBtn = s.submit(page);
             /* ★0366 OF2(D-OF2) — waitFor 실패의 이름은 단추 수를 따로 재서 붙인다(strict 위반 · 다른 오류가 「0 개」 로 불리지 않게). */
-            await submitBtn.waitFor({ state: 'attached', timeout: 1500 }).catch(async (e) => {
+            await submitBtn.waitFor({ state: 'attached' }).catch(async (e) => {
               const n = await submitBtn.count().catch(() => -1);
               if (n === 0) throw new Error(`제출 단추 0 개 (${key})`);
               if (n >= 2) throw new Error(`제출 단추 ${n} 개(strict) (${key})`);
-              throw new Error(`제출 단추 대기 실패 — 단추 ${n} 개 (${key}): ${String(e && e.message).split('\n')[0]}`);
+              throw new Error(`제출 단추 대기 실패 — 단추 ${n} 개 (${key}): ${String(e && e.message)}`);
             });
             /* ★0366 §22 ③ — 클릭 실패를 **삼키되 이름을 남긴다**(clickErr) · 표본 직전 activeElement 칸 · 클릭→표본 ms.
                「클릭이 안 닿음」 · 「노트가 늦음」 · 「VN3b 제출 굴림 뒤 늦음」 이 같은 원자료(errs 1 · notes 0)를 내던 것을 가른다.
-               ⛔300 · 1500 숫자 손 0 · 재시도 0(가르기만 한다). bad 문장은 JSON.stringify(c) 라 세 값이 같이 찍힌다. */
+               ⛔300 · 재시도 0(가르기만 한다) · 0370 — 1.5 s 상한 둘 제거(분류 = settled 뒤 상태 읽기 · 액션 상한 = page 기본 20 s). bad 문장은 JSON.stringify(c) 라 세 값이 같이 찍힌다. */
             const t0 = Date.now();
             let clickErr = null;
-            await submitBtn.click({ timeout: CLICK_TIMEOUT_MS }).catch((e) => { clickErr = String(e && e.message).split('\n')[0].slice(0, 120); });
-            await page.waitForTimeout(300);
+            /* ★0370 SV′ — 클릭 앞에 settled 뒤 상태를 읽는다: 잠김(호스트 · 소프트 게이트)이면 클릭하지 않고 이름만 남긴다. 열림이면 상한 인자 없이 클릭(page 기본 20 s) — 실패는 이름 있는 throw(Call log 보존). */
+            await settled(page);
+            if (await submitBtn.isDisabled()) {
+              clickErr = 'disabled (pre-click)';
+            } else {
+              await submitBtn.click().catch((e) => {
+                throw new Error(`제출 단추 클릭 실패 — enabled 인데 (${key}): ${String(e && e.message)}`);
+              });
+            }
+            await settled(page);
             const active = await page.evaluate(() => {
               const a = document.activeElement;
               if (!a || a === document.body) return 'BODY';
@@ -200,7 +219,7 @@ function walk() {
           // 노트가 선 갈래에서 칸 입력 → 노트 0
           await run('less again', mk('199502'));
           await page.locator(sels[sels.length - 1]).pressSequentially('1', { delay: 5 });
-          await page.waitForTimeout(100);
+          await settled(page);
           r.cases['typed after note'] = await visState(page);
           // 두 칸 섞임
           if (s.n === 2) {
@@ -213,12 +232,12 @@ function walk() {
           if (s.mode) {
             await run('before switch (note up)', mk(''));
             await page.locator(`[data-mode="${s.mode}"]`).first().click();
-            await page.waitForTimeout(300);
+            await settled(page);
             r.cases['after switch'] = await visState(page);
             // 0362 §15 F3T2 G-a — 글자 수만 세지 않는다: 노트 상자 자체가 hidden 이어야 한다(빈 상자가 서 있으면 안 된다).
             r.cases['after switch'].noteBoxShown = await page.evaluate(() => [...document.querySelectorAll('.form-note, [data-role="note"]')].filter((e) => e.hidden === false).length);
           }
-        } catch (e) { r.fail = String(e.message).split('\n')[0]; }
+        } catch (e) { r.fail = String(e.message); }
         out.sites[name] = r;
         await ctx.close();
       };
