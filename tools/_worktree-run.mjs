@@ -10,14 +10,37 @@
  * ★이름은 실행마다 유일(`<tag>-<pid>-<시각>-<난수>`) — 고정 이름은 동시 실행끼리 `already exists` 로 부딪쳤고,
  *   앞 판의 「먼저 지우기」는 **남의 실행 중인 사본**을 지웠다. 그래서 선제 remove 는 없다(내 이름은 새것이다).
  *
- * ⚠️이 자가 안 보는 것: 정리가 **왜** 실패했나(R 속성인지 남의 핸들인지) — 이름과 remove 출력만 적는다.
- *   재시도·대기 없음(치우기는 `git worktree prune`).
+ * ★★F176(`0373` · OPEN-1 (176)) — 옛 머리 주석의 「재시도·대기 없음 · 왜 실패했나 안 봄」은 **작성자 선택**이었다
+ *   (Kenny 결정 아님 · `KENNY.md:119` ③ 은 「정리를 따로 잠근다」 뿐). D176(`_workspace/0373/D176/00-summary.txt`)이
+ *   그 선택의 값을 냈다: 남은 원인 둘 = ⓐ makeWritable 뒤 **R 속성 재부착** ↔ ⓑ′ **남의 디렉터리 핸들**(공유 Delete 없음) 은
+ *   remove 출력·남는 목록이 **바이트 꼴로 같아** 사후 표본으로는 원리적으로 못 가른다(`C:\kenny_work` = Google Drive 동기 루트 ·
+ *   저장소 안 디렉터리 전부 R). ⇒ 가르는 자리는 **실패 순간의 실물**뿐이고 그건 정리 경로 안에서만 보인다 →
+ *   (A′) **단계 처방이 곧 관측**이다. git remove 가 관리 폴더를 남기면:
+ *     S0 기존 경로(makeWritable → remove) · makeWritable 이 던진 것은 `mwErr` 로 남긴다(옛 catch 는 삼켰다 = D176 ④-2)
+ *     S1 실패 순간 관리 폴더 아래 R 디렉터리 개수(`rAtFail`)
+ *     S2 R 풀기(win32 = `attrib -R /D <admin>` + `attrib -R /S /D <admin>\*` — ★`attrib -R /S /D <admin>` 한 줄은 **폴더 자신만** 푼다:
+ *        실측 `_workspace/0373/F176/01-attrib-form-probe.txt` 4→3) + 지우기 1 회
+ *     S3 그래도 남으면 상한 재시도(`RETRY_MAX` · `RETRY_DELAY_MS`) — `rmSync` 의 maxRetries 는 R 풀기를 다시 안 부르므로 루프를 직접 돈다 ·
+ *        시도마다 「지우기 직전 R 개수 → R 풀기 → 지우기 → 오류 코드」를 적는다
+ *     끝에 `git worktree prune`.
+ *   `cause`(none | R | R-reattach | handle | unknown)는 그 기록에서 **순수 함수**(`classifyCleanupCause`)로 낸다.
+ *   대체 경로가 돌았으면 **성공해도 detail 에 찍는다**(조용한 초록 0). 실패면 지금처럼 `ok=false` + 남은 이름.
+ *   ⛔대체 지우기는 `<root>/.git/worktrees/` **바로 아래 정확한 경로만**(`adminFallbackTarget` · 밖이면 던진다 · 글롭 금지).
+ *
+ * ⚠️이 자가 안 보는 것: R·핸들의 **주체**(GoogleDriveFS / Defender / 색인기 — handle.exe·Procmon 없음) ·
+ *   사본 폴더(`wt`) 자체의 대체 지우기(관리 폴더만 · 사본 폴더가 남으면 이름으로 보고) ·
+ *   `handle` 은 「R 없이 지우기가 실패했다가 뒤에 됐다」의 이름이지 핸들을 **본** 것이 아니다(추론 이름).
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, chmodSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, chmodSync, statSync, rmSync } from 'node:fs';
+import { join, resolve, dirname, basename } from 'node:path';
 
 export const WORKTREE_BASE = 'C:/tmp';
+/** S3 재시도 상한(S2 의 1 회 뒤에 더 도는 수). */
+export const RETRY_MAX = 5;
+/** S3 재시도 사이 대기(ms). */
+export const RETRY_DELAY_MS = 200;
+export const CLEANUP_CAUSES = ['none', 'R', 'R-reattach', 'handle', 'unknown'];
 
 /** 실행마다 유일한 사본 경로. 같은 입력이면 같은 출력이라 시험이 든다(주입). */
 export function uniqueWorktreePath(tag, { base = WORKTREE_BASE, pid = process.pid, now = Date.now(), rand = Math.random() } = {}) {
@@ -33,14 +56,77 @@ function writableTree(d) {
   for (const e of readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) writableTree(join(d, e.name));
 }
 
+/** 관리 폴더와 그 아래 디렉터리 중 R(쓰기 비트 없음)인 것의 개수. 도중에 사라진 것은 건너뛴다. */
+function countReadonlyDirs(d) {
+  let n = 0;
+  let st;
+  try { st = statSync(d); } catch { return 0; }
+  if (!st.isDirectory()) return 0;
+  if ((st.mode & 0o200) === 0) n += 1;
+  let es = [];
+  try { es = readdirSync(d, { withFileTypes: true }); } catch { return n; }
+  for (const e of es) if (e.isDirectory()) n += countReadonlyDirs(join(d, e.name));
+  return n;
+}
+
+function clearReadonlyTree(d) {
+  if (process.platform !== 'win32') { writableTree(d); return ''; }
+  const a = (args) => execFileSync('attrib', args, { stdio: 'pipe', encoding: 'utf8' });
+  return `${a(['-R', '/D', d])}${a(['-R', '/S', '/D', join(d, '*')])}`.trim();
+}
+
+function sleepSync(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+const errText = (e) => `${e && e.code ? `${e.code} ` : ''}${String((e && (e.stderr || e.message)) || e).trim()}`;
+
+/**
+ * ⛔안전 가드 — 대체 지우기의 대상은 `<root>/.git/worktrees/<이름>` 정확히 하나. 밖·글롭·빈 이름이면 던진다.
+ * @returns {string} 정규화한 절대 경로
+ */
+export function adminFallbackTarget(root, admin) {
+  if (typeof admin !== 'string' || admin === '' || /[*?]/.test(admin)) throw new Error(`대체 지우기 가드: 경로가 아니다(${admin})`);
+  const parent = resolve(root, '.git', 'worktrees');
+  const target = resolve(admin);
+  const fold = (p) => (process.platform === 'win32' ? p.toLowerCase() : p);
+  if (fold(dirname(target)) !== fold(parent) || basename(target) === '') {
+    throw new Error(`대체 지우기 가드: ${admin} 는 ${parent} 바로 아래가 아니다`);
+  }
+  return target;
+}
+
+/**
+ * 정리 기록 → 원인 이름(순수). `attempts[i] = { rBefore, code }`(code null = 그 시도에서 지워짐).
+ * - none: 대체 경로가 안 돌았고 정리됐다
+ * - unknown: 정리가 안 됐다(재시도 다 실패 · 가드 거부 · 사본 폴더 남음 · 대체 경로 없이 실패)
+ * - 첫 대체 시도에서 지워짐: 실패 순간 R 이 있었고 makeWritable 이 던졌으면 R(안 풀렸다) · 안 던졌으면 R-reattach(풀었는데 다시 붙었다) ·
+ *   R 이 없었으면 handle(R 없이 git 이 못 지웠다 → 잠깐 뒤 지워짐)
+ * - 재시도에서 지워짐: 재시도 직전 R 이 다시 보였으면 R-reattach · 아니면 handle
+ */
+export function classifyCleanupCause({ ok, fallbackRan = false, refused = false, mwErr = null, rAtFail = null, attempts = [] } = {}) {
+  if (!fallbackRan) return ok ? 'none' : 'unknown';
+  if (!ok || refused) return 'unknown';
+  const k = attempts.findIndex((a) => a.code === null);
+  if (k < 0) return 'unknown';
+  if (k === 0) {
+    if ((rAtFail ?? 0) > 0) return mwErr ? 'R' : 'R-reattach';
+    return 'handle';
+  }
+  return attempts.slice(1, k + 1).some((a) => (a.rBefore ?? 0) > 0) ? 'R-reattach' : 'handle';
+}
+
 /**
  * 사본을 만들고 `fn(wt)` 를 돌리고 치운다.
- * @returns {{value:any, error:any, cleanup:{ok:boolean, detail:string, wt:string, admin:string|null}}}
+ * @returns {{value:any, error:any, cleanup:{ok:boolean, detail:string, wt:string, admin:string|null,
+ *   cause:string, attempts:{rBefore:number, attrib:string, code:string|null}[], rAtFail:number|null, mwErr:string|null}}}
  *   `error` = fn 이 던진 것(뮤테이션 판정) · `cleanup` = 정리 판정(별개). 호출자가 둘을 따로 단언한다.
  */
 export function runInWorktree(root, fn, {
   tag = 'lumi-wt', wt = uniqueWorktreePath(tag), git = defaultGit(root),
   exists = existsSync, listDir = (d) => readdirSync(d), makeWritable = writableTree,
+  probeReadonly = countReadonlyDirs, clearReadonly = clearReadonlyTree, rm = (p) => rmSync(p, { recursive: true, force: true }),
+  sleep = sleepSync,
 } = {}) {
   git(['worktree', 'add', '-q', '--detach', wt, 'HEAD']);
   let admin = null;
@@ -48,15 +134,47 @@ export function runInWorktree(root, fn, {
   let value;
   let error = null;
   try { value = fn(wt); } catch (e) { error = e; }
-  // ① R 풀기 — 내가 만든 관리 폴더와 그 아래만(아는 원인). 못 풀어도 ② 로 간다.
-  try { if (admin && exists(admin)) makeWritable(admin); } catch { /* 아래 확인이 말한다 */ }
+  // S0 — R 풀기 + git remove(기존 경로). makeWritable 이 던지면 삼키지 않고 mwErr 로 남긴다.
+  let mwErr = null;
+  try { if (admin && exists(admin)) makeWritable(admin); } catch (e) { mwErr = errText(e); }
   let removeErr = '';
   try { git(['worktree', 'remove', wt, '--force']); } catch (e) { removeErr = String(e.stderr || e.message).trim(); }
+
+  // S1~S3 — 관리 폴더가 남았을 때만(첫 remove 가 다 지웠으면 호출 0).
+  let fallbackRan = false;
+  let refused = '';
+  let rAtFail = null;
+  const attempts = [];
+  let pruneErr = '';
+  if (admin && exists(admin)) {
+    fallbackRan = true;
+    let target = null;
+    try { target = adminFallbackTarget(root, admin); } catch (e) { refused = errText(e); }
+    if (target) {
+      rAtFail = probeReadonly(target);                                      // S1
+      for (let i = 0; i <= RETRY_MAX && exists(admin); i += 1) {            // S2(i=0) · S3(i≥1)
+        if (i > 0) sleep(RETRY_DELAY_MS);
+        const rBefore = i === 0 ? rAtFail : probeReadonly(target);
+        let attrib = '';
+        try { attrib = String(clearReadonly(target) ?? ''); } catch (e) { attrib = `attrib 실패: ${errText(e)}`; }
+        let code = null;
+        try { rm(target); } catch (e) { code = (e && e.code) || errText(e); }
+        if (code === null && exists(admin)) code = 'STILL_EXISTS';
+        attempts.push({ rBefore, attrib, code });
+      }
+      try { git(['worktree', 'prune']); } catch (e) { pruneErr = errText(e); }
+    }
+  }
+
   const leftAdmin = admin && exists(admin) ? listDir(admin) : null;
   const leftTree = exists(wt);
   const ok = leftAdmin === null && !leftTree;
-  const detail = ok ? '정리 완료'
+  const cause = classifyCleanupCause({ ok, fallbackRan, refused: !!refused, mwErr, rAtFail, attempts });
+  const trail = attempts.map((a, i) => `#${i + 1} R${a.rBefore}→attrib→rm ${a.code === null ? 'ok' : a.code}`).join(' · ');
+  const stamp = `cause=${cause} · attempts=${attempts.length} · rAtFail=${rAtFail ?? '-'} · mwErr=${mwErr ?? '-'}`
+    + (fallbackRan ? ` · ★대체 경로 돎(git remove: ${removeErr || '(출력 없음)'}${refused ? ` · ⛔가드 거부: ${refused}` : ''}${trail ? ` · 시도: ${trail}` : ''}${pruneErr ? ` · prune: ${pruneErr}` : ''})` : '');
+  const detail = ok ? `정리 완료${fallbackRan ? '(★대체 경로로)' : ''} · ${stamp}`
     : `★사본 worktree 를 만들고 **다 못 지웠다** — 관리 폴더 ${admin} ${leftAdmin === null ? '없음' : `남음[${leftAdmin.join(', ')}]`}`
-      + ` · 사본 폴더 ${leftTree ? '남음' : '없음'} · remove: ${removeErr || '(출력 없음)'} — 치우기: git worktree prune`;
-  return { value, error, cleanup: { ok, detail, wt, admin } };
+      + ` · 사본 폴더 ${leftTree ? '남음' : '없음'} · remove: ${removeErr || '(출력 없음)'} — 치우기: git worktree prune · ${stamp}`;
+  return { value, error, cleanup: { ok, detail, wt, admin, cause, attempts, rAtFail, mwErr } };
 }
