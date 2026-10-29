@@ -1,0 +1,97 @@
+{
+  "_what": "tools/workspace-prune.mjs 의 픽스처 나무 명세 — 시험이 저장소 밖(os.tmpdir 또는 WT_FIXTURE_ROOT)에 git 저장소로 세운다. 번호 9xxx 는 실저장소에 없는 회차라 이 파일이 실폴더를 「인용」하지 않는다(0194 는 keep 상수라 무관).",
+  "orders": {
+    "0194": "닫힘",
+    "9001": "닫힘",
+    "9003": "닫힘",
+    "9005": "닫힘",
+    "9011": "닫힘",
+    "9013": "닫힘",
+    "9015": "닫힘",
+    "9017": "닫힘",
+    "9019": "닫힘",
+    "9021": "닫힘",
+    "9023": "닫힘",
+    "9025": "열림",
+    "9027": "닫힘"
+  },
+  "_orders_note": "9027 = 닫혔지만 폴더가 없는 판정 — 「최근 둘」은 판정서 번호가 아니라 **존재하는 폴더**로 고른다(qa-WT X14: 판정서로 고르면 9021 이 후보로 떨어진다)",
+  "trackedBinary": {
+    "docs/bin.dat": "_workspace/9015/x.txt"
+  },
+  "_trackedBinary_note": "NUL 바이트로 감싸 git 이 바이너리로 보는 추적 파일 — 9015 의 인용은 여기에만 있다(qa-WT X6: `git grep -a` 를 빼면 못 본다)",
+  "links": [
+    { "path": "_workspace/9017/jn", "to": "outside" },
+    { "path": "tmp/lumi-9003-linked/jn", "to": "outside" }
+  ],
+  "_links_note": "정션(Windows) · 심링크(그 밖) — 링크가 든 대상은 지우지 않는다(qa-WT X2 · §8-b 12)",
+  "tracked": {
+    ".gitignore": "_workspace/\ntmp/\n",
+    ".Lumi_doc/notes.md": "본문 인용 — _workspace/9001/small.txt · 역슬래시 꼴 _workspace\\9013\\called-big.bin\n",
+    "tools/reader.mjs": "// 추적 코드가 이름을 부른다\nexport const P = 'called-big.bin';\nexport const Q = 'probe-called.bin';\n"
+  },
+  "forceTracked": ["_workspace/9011/t.txt"],
+  "files": [
+    { "path": "_workspace/9001/small.txt", "bytes": 10, "why": "인용된 폴더의 작은 파일 — 남김" },
+    { "path": "_workspace/9001/big.bin", "bytes": "BIG", "why": "인용된 폴더의 10 MB 이상 — B" },
+    { "path": "_workspace/9001/under.bin", "bytes": "BIG-1", "why": "10 MB 미만 경계 — 남김" },
+    { "path": "_workspace/9003/a.txt", "bytes": 5, "why": "인용 0 — F" },
+    { "path": "_workspace/9003/sub/b.txt", "bytes": 7, "why": "인용 0 폴더 하위 — F 에 같이" },
+    { "path": "_workspace/0194/huge.bin", "bytes": "BIG", "why": "keep 상수 · 인용 0 — 남김" },
+    { "path": "_workspace/9011/t.txt", "bytes": 3, "why": "추적 파일 · 인용 0 — 폴더 남김" },
+    { "path": "_workspace/9013/called-big.bin", "bytes": "BIG", "why": "추적 코드가 이름을 부른다 — 남김" },
+    { "path": "_workspace/9005/a.txt", "bytes": 4, "why": "인용 0 이지만 이전 회차 묘비가 든 폴더 — 남김(qa-WT G6)" },
+    { "path": "_workspace/9005/_DELETED-0001.txt", "bytes": 4, "why": "이전 회차 묘비 — 지우면 「삭제됨」 표기가 사라진다" },
+    { "path": "_workspace/9015/x.txt", "bytes": 4, "why": "바이너리 추적 파일에서만 인용 — 남김" },
+    { "path": "_workspace/9017/x.txt", "bytes": 4, "why": "인용 0 이지만 정션이 든 폴더 — 남김" },
+    { "path": "_workspace/9019/probe-called.bin", "bytes": "BIG", "why": "인용 0 폴더 안 · 추적 코드가 이름을 부르는 10 MB — 폴더째 남김(qa-WT G1)" },
+    { "path": "tmp/lumi-9003-linked/a.txt", "bytes": 4, "why": "닫힌 회차 사본이지만 정션이 듦 — 남김" },
+    { "path": "outside/precious.txt", "bytes": 4, "why": "정션 대상(픽스처 안 · repo/tmp 밖) — 어떤 경우에도 안 닿음" },
+    { "path": "_workspace/9021/big.bin", "bytes": "BIG", "why": "최근 둘 — 남김" },
+    { "path": "_workspace/9023/x.txt", "bytes": 4, "why": "최근 둘 — 남김" },
+    { "path": "_workspace/9025/x.txt", "bytes": 4, "why": "열린 판정 — 남김" },
+    { "path": "_workspace/9002/x.txt", "bytes": 4, "why": "판정서 없음 — 범위 밖" },
+    { "path": "_workspace/design/big.bin", "bytes": "BIG", "why": "design/** — 범위 밖 · keep" },
+    { "path": "_workspace/loose.txt", "bytes": 4, "why": "번호 아닌 맨 위 — 범위 밖" },
+    { "path": "tmp/lumi-9003-qa/x.txt", "bytes": 4, "why": "닫힌 회차 사본 — T" },
+    { "path": "tmp/lumi-9023-qa/x.txt", "bytes": 4, "why": "닫힌(최근) 회차 사본 — T" },
+    { "path": "tmp/lumi-9025-qa/x.txt", "bytes": 4, "why": "열린 회차 사본 — 남김" },
+    { "path": "tmp/other.txt", "bytes": 4, "why": "lumi-NNNN 아님 — 범위 밖" }
+  ],
+  "expect": {
+    "delete": [
+      { "group": "F", "target": "_workspace/9003" },
+      { "group": "B", "target": "_workspace/9001/big.bin" },
+      { "group": "T", "target": "tmp/lumi-9003-qa" },
+      { "group": "T", "target": "tmp/lumi-9023-qa" }
+    ],
+    "keepPaths": [
+      "_workspace/9001/small.txt",
+      "_workspace/9001/under.bin",
+      "_workspace/0194/huge.bin",
+      "_workspace/9011/t.txt",
+      "_workspace/9013/called-big.bin",
+      "_workspace/9021/big.bin",
+      "_workspace/9023/x.txt",
+      "_workspace/9025/x.txt",
+      "_workspace/9002/x.txt",
+      "_workspace/design/big.bin",
+      "_workspace/loose.txt",
+      "tmp/lumi-9025-qa/x.txt",
+      "tmp/other.txt",
+      "_workspace/9015/x.txt",
+      "_workspace/9017/x.txt",
+      "_workspace/9019/probe-called.bin",
+      "tmp/lumi-9003-linked/a.txt",
+      "outside/precious.txt",
+      "_workspace/9005/a.txt",
+      "_workspace/9005/_DELETED-0001.txt"
+    ],
+    "tombFolder": "_workspace/9005",
+    "keepByConstant": ["_workspace/0194/huge.bin", "_workspace/design/big.bin"],
+    "codeCalledInUncited": "_workspace/9019",
+    "linkTargets": ["_workspace/9017", "tmp/lumi-9003-linked"],
+    "cited": ["9001", "9013", "9015"],
+    "recent": ["9021", "9023"]
+  }
+}

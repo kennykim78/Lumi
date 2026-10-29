@@ -179,12 +179,12 @@ test('R8 토큰화가 끝까지 코드 상태로 돌아왔다(못 해석한 파�
 test('R9 예외 목록(REVIEWED_NOT_DIRECT)은 세고, 전부 스캐너가 실제로 직접으로 잡은 것이어야 한다(낡은 예외 금지)', () => {
   assert.deepEqual([...live.skipped].sort(), Object.keys(REVIEWED_NOT_DIRECT).sort(), '예외가 스캐너 판정과 어긋난다 — 낡았거나 이유 없이 늘었다');
   for (const [f, why] of Object.entries(REVIEWED_NOT_DIRECT)) assert.ok(why.length > 20, `${f} 예외에 이유가 없다`);
-  assert.equal(Object.keys(REVIEWED_NOT_DIRECT).length, 1);
+  assert.equal(Object.keys(REVIEWED_NOT_DIRECT).length, 2); // 0334 + 0372-workspace-prune(임시 픽스처에 쓰기만 · 실문서 미독)
 });
 
 test('R10 출력이 못 보는 것을 다 찍는다(초록을 안전으로 오독하지 않게)', () => {
   const out = formatReport(live);
   for (const s of NOT_SEEN) assert.ok(out.includes(s), `못 보는 것이 출력에서 빠졌다: ${s}`);
   assert.ok(out.includes('직접 9 · 간접(상한) 58 · 합 67'), '요약 줄의 개수');
-  assert.ok(out.includes('검토 후 직접에서 뺀 파일(예외) 1개'));
+  assert.ok(out.includes('검토 후 직접에서 뺀 파일(예외) 2개'));
 });

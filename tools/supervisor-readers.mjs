@@ -196,7 +196,10 @@ export function reachReaders(graph, direct, tests) {
  */
 export const REVIEWED_NOT_DIRECT = Object.freeze({
   'tools/measure/0334-untagged-commits.test.mjs':
-    '감독 폴더의 git 글롭 패턴(`OLD`)을 상수로 두고 **임시 저장소**(mkdtemp)에서만 돈다 — 실제 .Lumi_doc/supervisor 를 읽지 않는다(도구는 import 하므로 간접으로 남는다)',});
+    '감독 폴더의 git 글롭 패턴(`OLD`)을 상수로 두고 **임시 저장소**(mkdtemp)에서만 돈다 — 실제 .Lumi_doc/supervisor 를 읽지 않는다(도구는 import 하므로 간접으로 남는다)',
+  'tools/measure/0372-workspace-prune.test.mjs':
+    '지시서 상태 머리글을 임시 픽스처 저장소(mkdtemp)의 .Lumi_doc/supervisor 에 **써서** 도구에 먹일 뿐 실제 감독 문서를 읽지 않는다(readFileSync 는 도구 소스·명세 JSON·자기 소스뿐 · 도구는 import 하므로 간접으로 남는다)',
+});
 
 /** 저장소 전수 — 읽는 시험 목록. */
 export function listReaders(root = ROOT) {
