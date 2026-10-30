@@ -331,7 +331,7 @@ test('O 출력 — 첫 줄 = 커버리지 절대수 · 마지막 줄 = 안 보�
   assert.match(lines[lines.length - 1], /^안 보는 것: .*phpMyAdmin.*저장 프로시저 본문/);
   // 판정 0378 N1′ⓑ — 두 가정을 출력 끝에 적는다(문구 그대로).
   assert.ok(lines[lines.length - 1].includes('클라이언트 문자셋 = utf8 계열 가정'), '문자셋 가정이 출력 끝에 없다');
-  assert.ok(lines[lines.length - 1].includes('서버 sql_mode 는 안 본다(백슬래시 · 큰따옴표는 R3 로 모드 무관하게 만듦)'), 'sql_mode 가정이 출력 끝에 없다');
+  assert.ok(lines[lines.length - 1].includes('서버 sql_mode 는 안 본다(백슬래시 = 어디서나 R3 · 큰따옴표 = 이름 자리는 이름으로 못 읽어 FAIL · 값 자리는 통과 — ANSI_QUOTES 에서 열 이름이 되며 쓰기 대상 아님 · qa 0378 실측 피해 0)'), 'sql_mode 가정이 출력 끝에 없다');
 });
 
 // ── P: precheck 실제 실행(임시 git 저장소) ─────────────────────────────

@@ -21,9 +21,7 @@
  *      백슬래시(문자열 안 포함 — 판정 0378 N1 ⓐ · 서버 sql_mode 가 뜻을 바꾼다) · UTF-8 로 못 읽는 파일(N1 ⓒ) → FAIL.
  *   전처리 = 줄 주석(-- · #) · 블록 주석 · 따옴표 문자열(작은 · 큰)을 걷고(줄 수 보존) 백틱을 벗긴 뒤 「;」 로 나눈다.
  *
- * ⚠️이 자가 **안 보는 것**(출력 마지막 줄에도 찍는다 · NOT_SEEN):
- *   서버에서 손으로 돌리는 SQL · phpMyAdmin · 서버에서 직접 실행하는 apply-migrations.sh 길 · 저장 프로시저 본문 ·
- *   sql/ 밖 파일(PHP 안의 SQL 문자열) · schema.sql 에 새 CREATE TABLE 이 생기면 연아 집합이 자란다(그건 짝 시험의 동등 단언이 막는다).
+ * ⚠️이 자가 **안 보는 것**(출력 마지막 줄에도 찍는다) — 목록 = 아래 `NOT_SEEN` 배열(여덟 · 글자의 정본).
  *
  *   node tools/sql-shared-db-lint.mjs [저장소 루트]
  * 종료: 0 FAIL 0 · 1 FAIL ≥ 1 · 2 입력을 못 읽음(sql/ 없음 · .sql 0 · schema.sql 없음 · 연아 집합 0)
@@ -57,7 +55,7 @@ export const NOT_SEEN = Object.freeze([
   'sql/ 밖 파일(PHP 안의 SQL 문자열)',
   'schema.sql 에 새 CREATE TABLE 이 생기면 연아 집합이 자람(짝 시험의 동등 단언이 막음)',
   '클라이언트 문자셋 = utf8 계열 가정',
-  '서버 sql_mode 는 안 본다(백슬래시 · 큰따옴표는 R3 로 모드 무관하게 만듦)',
+  '서버 sql_mode 는 안 본다(백슬래시 = 어디서나 R3 · 큰따옴표 = 이름 자리는 이름으로 못 읽어 FAIL · 값 자리는 통과 — ANSI_QUOTES 에서 열 이름이 되며 쓰기 대상 아님 · qa 0378 실측 피해 0)',
 ]);
 
 const isWs = (ch) => ch === ' ' || ch === NL || ch === CR || ch === TAB;
