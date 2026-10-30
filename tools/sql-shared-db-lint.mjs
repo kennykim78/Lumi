@@ -13,10 +13,12 @@
  * 규칙
  *   R1 대상 이름(모든 자리 — RENAME 양쪽 · 여러 표 DROP · DELETE FROM · FK REFERENCES · CREATE · INSERT · UPDATE · REPLACE ·
  *      ALTER · TRUNCATE)이 연아 집합 밖 → FAIL.
- *   R2 연아 표라도 파괴(DROP TABLE · TRUNCATE · DELETE · RENAME · ALTER … DROP|CHANGE|MODIFY|RENAME) → FAIL.
+ *   R2 연아 표라도 파괴(DROP TABLE · TRUNCATE · DELETE · RENAME · ALTER … DROP|CHANGE|MODIFY|RENAME) · 행 덮어쓰기
+ *      (UPDATE · REPLACE · INSERT … ON DUPLICATE KEY UPDATE — 판정 0378 N1 ⓓ) → FAIL. 맨 INSERT 는 통과.
  *      ⛔우회 플래그 · 환경 변수 · 「경고만」 모드 없음(ORDERS §20 ③ · 정당한 파괴는 Kenny 결정).
  *   R3 모르면 터진다 — 아는 꼴(아래 analyze 의 갈래) 밖의 문장 · DELIMITER · 실행 주석 · DROP DATABASE · GRANT ·
- *      이름을 못 뽑은 쓰기 동사 · wemeetshop 외 DB 접두 · 닫히지 않은 문자열/주석/백틱 · 공백 없는 「--」 → FAIL.
+ *      이름을 못 뽑은 쓰기 동사 · wemeetshop 외 DB 접두 · 닫히지 않은 문자열/주석/백틱 · 공백 없는 「--」 ·
+ *      백슬래시(문자열 안 포함 — 판정 0378 N1 ⓐ · 서버 sql_mode 가 뜻을 바꾼다) · UTF-8 로 못 읽는 파일(N1 ⓒ) → FAIL.
  *   전처리 = 줄 주석(-- · #) · 블록 주석 · 따옴표 문자열(작은 · 큰)을 걷고(줄 수 보존) 백틱을 벗긴 뒤 「;」 로 나눈다.
  *
  * ⚠️이 자가 **안 보는 것**(출력 마지막 줄에도 찍는다 · NOT_SEEN):
@@ -54,6 +56,8 @@ export const NOT_SEEN = Object.freeze([
   '저장 프로시저 본문',
   'sql/ 밖 파일(PHP 안의 SQL 문자열)',
   'schema.sql 에 새 CREATE TABLE 이 생기면 연아 집합이 자람(짝 시험의 동등 단언이 막음)',
+  '클라이언트 문자셋 = utf8 계열 가정',
+  '서버 sql_mode 는 안 본다(백슬래시 · 큰따옴표는 R3 로 모드 무관하게 만듦)',
 ]);
 
 const isWs = (ch) => ch === ' ' || ch === NL || ch === CR || ch === TAB;
@@ -72,7 +76,7 @@ export function lex(src) {
   const err = (msg, ln) => errors.push({ rule: 'R3', line: ln, msg });
   // qa-0377 B1: apply-migrations.sh 는 `mysql < migrate.sql`(--binary-mode 없음) — mysql 클라이언트가
   //   백슬래시 짧은 명령(\g \G 문장 보냄 · \! 셸 · \. 파일 실행)을 줄 어디서든 먹는다. 문자열 밖 백슬래시는
-  //   코드 · 블록 주석 · 줄 주석 어디든 R3(주석 안 동작은 매뉴얼상 미정 → 닫는다). 문자열 안은 서버로 가는 이스케이프라 둔다.
+  //   코드 · 블록 주석 · 줄 주석 어디든 R3(주석 안 동작은 매뉴얼상 미정 → 닫는다). 문자열 안도 R3(판정 0378 N1 · 아래 M-str-backslash).
   const bs = (ch, ln) => {
     /* <M-backslash> */
     if (ch === BS) err('문자열 밖 백슬래시 — mysql 클라이언트 명령(\\g · \\! · \\.)이 될 수 있다', ln);
@@ -116,6 +120,12 @@ export function lex(src) {
       while (i < n) {
         const ch = src[i];
         if (ch === BS) {
+          // 판정 0378 N1: 문자열 안 백슬래시도 R3. 서버 sql_mode 가 NO_BACKSLASH_ESCAPES 면 「백슬래시+따옴표」 에서 문자열이 닫혀
+          //   뒤가 코드가 된다(qa2 실측: users 사라짐) · ANSI_QUOTES 면 큰따옴표 이름 안 백슬래시는 이스케이프가 아니다.
+          //   린트는 서버 모드를 모른다 → 뜻이 모드에 따라 갈리는 글자를 금지한다(현행 sql 비용 0). 아래 경계 추적은 기본 모드 가정 그대로.
+          /* <M-str-backslash> */
+          err('문자열 안 백슬래시 — 서버 sql_mode(NO_BACKSLASH_ESCAPES · ANSI_QUOTES)에 따라 문자열 끝이 갈린다', line);
+          /* </M-str-backslash> */
           if (src[i + 1] === NL) { nls += NL; line++; }
           i += 2;
           continue;
@@ -376,7 +386,14 @@ export function analyze(text, ys) {
     let i = 1;
     while (['LOW_PRIORITY', 'DELAYED', 'HIGH_PRIORITY', 'IGNORE'].includes(U[i])) i++;
     if (U[i] === 'INTO') i++;
-    target(T[i], v0);
+    // 판정 0378 N1 ⓓ: 연아 표 행 덮어쓰기도 R2 — REPLACE(지우고 넣음) · INSERT … ON DUPLICATE KEY UPDATE.
+    //   「DUPLICATE」 토큰이 어디든 있으면 덮어쓰기로 본다(이름 · 값 자리 구분 안 함 = 넓게 FAIL). 맨 INSERT 는 그대로 통과.
+    let over;
+    if (v0 === 'REPLACE') over = 'REPLACE';
+    /* <M-ondup> */
+    else if (U.includes('DUPLICATE')) over = 'INSERT … ON DUPLICATE KEY UPDATE';
+    /* </M-ondup> */
+    target(T[i], v0, over);
     const rest = T.slice(i + 1);
     noRead(rest, v0);
     const n0 = up(rest[0]);
@@ -385,7 +402,9 @@ export function analyze(text, ys) {
   } else if (v0 === 'UPDATE') {
     let i = 1;
     while (['LOW_PRIORITY', 'IGNORE'].includes(U[i])) i++;
-    target(T[i], 'UPDATE');
+    /* <M-update> */
+    target(T[i], 'UPDATE', 'UPDATE');
+    /* </M-update> */
     if (U[i + 1] !== 'SET') r3('UPDATE 이름 뒤가 SET 이 아니다(여러 표 · JOIN UPDATE 는 모른다)');
     const rest = T.slice(i + 1);
     noRead(rest, 'UPDATE');
@@ -449,6 +468,23 @@ export function lintText(src, ys) {
   return { statements, fails };
 }
 
+/**
+ * 판정 0378 N1 ⓒ: 파일을 UTF-8 **fatal** 로 읽는다. 못 읽으면 {err}(조용히 U+FFFD 로 바꿔 읽지 않는다) —
+ *   sjis · gbk · big5 · cp932 는 다바이트 둘째 바이트가 백슬래시(0x5C)일 수 있어 린트와 클라이언트의 글자 경계가 갈린다.
+ */
+export function readUtf8(path) {
+  const buf = readFileSync(path);
+  // ignoreBOM: BOM 을 벗기지 않는다 — 이전 readFileSync(utf8) 와 같은 글자열(BOM 판정은 HEAD 그대로 · JS 공백이라 토큰에서 빠진다).
+  /* <M-fatal> */
+  const dec = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+  /* </M-fatal> */
+  try {
+    return { text: dec.decode(buf) };
+  } catch (e) {
+    return { err: e.message };
+  }
+}
+
 /** 저장소 루트 → 보고. 입력을 못 읽으면 던진다(모르면 터진다). */
 export function lintRoot(root = ROOT) {
   const dir = join(root, 'sql');
@@ -457,11 +493,14 @@ export function lintRoot(root = ROOT) {
   if (names.length === 0) throw new Error('sql/*.sql 이 0 — 읽을 것이 없다(빈 목록으로 통과시키지 않는다)');
   const schemaPath = join(dir, 'schema.sql');
   if (!existsSync(schemaPath)) throw new Error('sql/schema.sql 이 없다 — 연아 집합을 못 만든다');
-  const ys = yeonaFromSchema(readFileSync(schemaPath, 'utf8'));
+  const schema = readUtf8(schemaPath);
+  if (schema.err) throw new Error('sql/schema.sql 을 UTF-8 로 못 읽는다 — 연아 집합을 못 만든다(' + schema.err + ')');
+  const ys = yeonaFromSchema(schema.text);
   if (ys.size === 0) throw new Error('schema.sql 에서 CREATE TABLE 이름을 하나도 못 뽑았다');
   const files = names.map((f) => {
-    const r = lintText(readFileSync(join(dir, f), 'utf8'), ys);
-    return { file: 'sql/' + f, ...r };
+    const s = readUtf8(join(dir, f));
+    if (s.err) return { file: 'sql/' + f, statements: [], fails: [{ rule: 'R3', line: 1, msg: 'UTF-8 로 못 읽는다(' + s.err + ') — 클라이언트 문자셋에 따라 글자 경계가 갈린다' }] };
+    return { file: 'sql/' + f, ...lintText(s.text, ys) };
   });
   const nStmts = files.reduce((n, f) => n + f.statements.length, 0);
   const fails = files.flatMap((f) => f.fails.map((x) => ({ file: f.file, ...x })));

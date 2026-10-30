@@ -8,7 +8,9 @@
  *   G  초록 표본(주석 안 · 문자열 안 DROP · 백틱 · db 접두 · 소문자 · 한 줄 여러 문장)은 FAIL 0.
  *   P  임시 git 저장소에서 `sh tools/deploy-precheck.sh` 를 **실제로** 돌린다 — migrate.sql 끝 DROP TABLE users → exit 6 ·
  *      현행 → exit 0 · PATH 에 node 없음 → exit 6(건너뛰기 0).
- *   O  출력 첫 줄 = 커버리지 절대수 · 마지막 줄 = 안 보는 것.
+ *   O  출력 첫 줄 = 커버리지 절대수 · 마지막 줄 = 안 보는 것(판정 0378 N1′ⓑ 가정 두 줄 포함).
+ *   N1a 문자열 안 백슬래시 R3 · N1′ ANSI 탐침 세 표본 R3 · N1c UTF-8 fatal · N1d 연아 표 UPDATE · REPLACE · ON DUPLICATE = R2,
+ *      맨 INSERT 통과(판정 0378 N1 · 「G」 의 UPDATE · ON DUPLICATE 초록 표본 둘은 N1d 로 옮김).
  * ⚠️못 보는 것: 실제 MariaDB 가 그 문장을 어떻게 읽는지(이 자는 꼴만 본다) · 서버에서 손으로 돌리는 SQL ·
  *   precheck 시험은 Windows Git Bash sh 한 판만 본다(리눅스 sh 미실측).
  * 환경: sh · git 이 PATH 에 있어야 한다 — 없으면 건너뛰지 않고 실패한다.
@@ -20,7 +22,7 @@ import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, readdirSyn
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, delimiter } from 'node:path';
-import { lintText, lintRoot, yeonaFromSchema, format } from './sql-shared-db-lint.mjs';
+import { lintText, lintRoot, yeonaFromSchema, format, readUtf8 } from './sql-shared-db-lint.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const NL = String.fromCharCode(10);
@@ -168,8 +170,116 @@ test('B1 ★문자열 밖 백슬래시(mysql 클라이언트 명령)는 어디�
     const r = lint(sql);
     assert.ok(r.fails.some((f) => f.rule === 'R3' && /백슬래시/.test(f.msg)), '백슬래시 R3 를 못 냈다: ' + JSON.stringify(sql) + ' → ' + show(r));
   }
-  const ok = lint("INSERT INTO lumi_x (a) VALUES ('it" + BS + "'s " + BS + "g fine');");
-  assert.deepEqual(ok.fails, [], '문자열 안 백슬래시(서버로 가는 이스케이프)는 초록: ' + show(ok));
+  // 판정 0378 N1: 예전엔 「문자열 안 백슬래시는 초록」 이었다 — 이제 문자열 안도 R3(아래 N1a).
+  const was = lint("INSERT INTO lumi_x (a) VALUES ('it" + BS + "'s " + BS + "g fine');");
+  assert.ok(was.fails.some((f) => f.rule === 'R3' && /문자열 안 백슬래시/.test(f.msg)), '문자열 안 백슬래시가 초록으로 남았다: ' + show(was));
+});
+
+// 판정 0378 N1 ⓐ — 서버 sql_mode 가 NO_BACKSLASH_ESCAPES 면 「백슬래시+따옴표」 에서 문자열이 닫힌다(qa2 실측: users 사라짐).
+//   ANSI_QUOTES 면 큰따옴표는 이름이고 그 안 백슬래시는 이스케이프가 아니다. 린트는 모드를 모른다 → 문자열 안 백슬래시도 R3.
+const SQ = String.fromCharCode(39);
+const DQ = String.fromCharCode(34);
+const N1A_CASES = [
+  'INSERT INTO lumi_x (a) VALUES (' + SQ + 'a' + BS + SQ + '); DROP TABLE users; -- ' + SQ + ');',
+  'INSERT INTO lumi_x (a) VALUES (' + DQ + 'a' + BS + DQ + '); DROP TABLE users; -- ' + DQ + ');',
+  'INSERT INTO lumi_x (a) VALUES (' + SQ + 'a' + BS + BS + SQ + ');',
+  'ALTER TABLE rooms ADD COLUMN z INT DEFAULT ' + SQ + BS + 'n' + SQ + ';',
+  'ALTER TABLE rooms ADD COLUMN z VARCHAR(9) COMMENT ' + SQ + 'x' + BS + NL + 'y' + SQ + ';',
+];
+test('N1a ★문자열 안 백슬래시는 R3 — 작은 · 큰따옴표 · 이스케이프 둘 · 줄 이음 (서버 모드 무관)', () => {
+  for (const sql of N1A_CASES) {
+    const r = lint(sql);
+    assert.ok(r.fails.some((f) => f.rule === 'R3' && /문자열 안 백슬래시/.test(f.msg)), '문자열 안 백슬래시 R3 를 못 냈다: ' + JSON.stringify(sql) + ' → ' + show(r));
+  }
+});
+
+// 판정 0378 N1′ⓐ 탐침 — ANSI_QUOTES 면 큰따옴표가 이름이다. 린트는 이를 문자열('')로 걷으므로 이름 자리에선 「이름으로 못 읽음」 R3.
+//   탐침 원출력(_workspace/0378/N1/red-head.txt · probe-ansi-head.txt): HEAD 린트에서 셋 다 이미 FAIL → 코드 밖 큰따옴표 R3 는 안 더함 · 잠금만.
+const ANSI_PROBE = [
+  'DROP TABLE ' + DQ + 'users' + DQ + ';',
+  'INSERT INTO ' + DQ + 'users' + DQ + ' VALUES (1);',
+  'ALTER TABLE rooms ADD COLUMN z INT REFERENCES ' + DQ + 'users' + DQ + '(id);',
+];
+test('N1′ ★ANSI_QUOTES 탐침 세 표본 — 큰따옴표 이름 자리는 R3(이름으로 못 읽음)', () => {
+  for (const sql of ANSI_PROBE) {
+    const r = lint(sql);
+    assert.ok(r.fails.some((f) => f.rule === 'R3' && /이름으로 못 읽음/.test(f.msg)), 'ANSI 탐침 표본이 R3 가 아니다: ' + JSON.stringify(sql) + ' → ' + show(r));
+  }
+});
+
+// 판정 0378 N1 ⓓ — 연아 표 행 덮어쓰기도 R2(되돌릴 수 없고 덤프가 없다 · apply-migrations.sh 「파괴적 변경 없음」 의 기계화).
+const N1D_UPDATE = [
+  ['UPDATE rooms SET a = 1;', 'rooms'],
+  ['UPDATE lumi_shares SET name_a = NULL WHERE id = 1;', 'lumi_shares'],
+  ['update low_priority members set a = 1;', 'members'],
+  ['UPDATE IGNORE wemeetshop.saved_people SET a = 1;', 'saved_people'],
+];
+test('N1d-UPDATE ★연아 표 UPDATE 는 R2 — 그 이름으로', () => {
+  for (const [sql, name] of N1D_UPDATE) {
+    const r = lint(sql);
+    assert.ok(has(r, 'R2', name), 'UPDATE R2 ' + name + ' 을 못 냈다: ' + sql + ' → ' + show(r));
+  }
+});
+const N1D_REPLACE = [
+  ['REPLACE INTO rooms (id) VALUES (1);', 'rooms'],
+  ['replace lumi_x set a = 1;', 'lumi_x'],
+  ['REPLACE LOW_PRIORITY INTO reports VALUES (1);', 'reports'],
+];
+test('N1d-REPLACE ★연아 표 REPLACE 는 R2 — 그 이름으로', () => {
+  for (const [sql, name] of N1D_REPLACE) {
+    const r = lint(sql);
+    assert.ok(has(r, 'R2', name), 'REPLACE R2 ' + name + ' 을 못 냈다: ' + sql + ' → ' + show(r));
+  }
+});
+const N1D_ONDUP = [
+  ['INSERT INTO lumi_rate_limits (rl_key, window_start, count) VALUES (?, ?, 1) ON DUPLICATE KEY UPDATE count = count + 1;', 'lumi_rate_limits'],
+  ['insert into rooms set a = 1 on duplicate key update a = 2;', 'rooms'],
+  ['INSERT IGNORE INTO members (id) VALUES (1) ON DUPLICATE KEY UPDATE id = id;', 'members'],
+];
+test('N1d-ONDUP ★연아 표 INSERT … ON DUPLICATE KEY UPDATE 는 R2 — 그 이름으로', () => {
+  for (const [sql, name] of N1D_ONDUP) {
+    const r = lint(sql);
+    assert.ok(has(r, 'R2', name), 'ON DUPLICATE R2 ' + name + ' 을 못 냈다: ' + sql + ' → ' + show(r));
+  }
+});
+const N1D_PLAIN_INSERT = [
+  'INSERT INTO rooms (a) VALUES (1);',
+  'INSERT INTO lumi_x (a, b) VALUES (1, 2), (3, 4);',
+  'insert ignore into members set a = 1;',
+  'INSERT INTO wemeetshop.reports VALUE (1);',
+];
+test('N1d-INSERT ★맨 INSERT(덮어쓰기 없음)는 그대로 통과 — FAIL 0', () => {
+  for (const sql of N1D_PLAIN_INSERT) {
+    const r = lint(sql);
+    assert.deepEqual(r.fails, [], '맨 INSERT 가 FAIL: ' + sql + ' → ' + show(r));
+    assert.equal(r.statements.length, 1);
+  }
+});
+
+// 판정 0378 N1 ⓒ — UTF-8 fatal. sjis 「あ」(0x82 0xA0)는 UTF-8 로 못 읽는다 — 조용히 U+FFFD 로 바꿔 읽으면 주석 안이라 초록이 된다.
+function rootWithMigrateBytes(extra, intoSchema) {
+  const dir = mkdtempSync(join(tmpdir(), 'n1c-'));
+  mkdirSync(join(dir, 'sql'));
+  for (const f of readdirSync(join(ROOT, 'sql'))) if (f.endsWith('.sql')) copyFileSync(join(ROOT, 'sql', f), join(dir, 'sql', f));
+  appendFileSync(join(dir, 'sql', intoSchema ? 'schema.sql' : 'migrate.sql'), extra);
+  return dir;
+}
+const SJIS_COMMENT = Buffer.concat([Buffer.from(NL + '-- '), Buffer.from([0x82, 0xA0]), Buffer.from(NL)]);
+test('N1c ★UTF-8 로 못 읽는 파일은 R3(그 파일) · schema 면 던진다 · readUtf8 는 err', () => {
+  const dir = rootWithMigrateBytes(SJIS_COMMENT, false);
+  try {
+    assert.ok(readUtf8(join(dir, 'sql', 'migrate.sql')).err, 'readUtf8 가 sjis 바이트를 읽어 냈다(fatal 아님)');
+    const rep = lintRoot(dir);
+    assert.ok(rep.fails.some((f) => f.file === 'sql/migrate.sql' && f.rule === 'R3' && /UTF-8/.test(f.msg)), 'UTF-8 R3 를 못 냈다: ' + JSON.stringify(rep.fails));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+  const d2 = rootWithMigrateBytes(SJIS_COMMENT, true);
+  try {
+    assert.throws(() => lintRoot(d2), /UTF-8/);
+  } finally { rmSync(d2, { recursive: true, force: true }); }
+  const d3 = rootWithMigrateBytes(Buffer.from(NL + '-- 한글 주석' + NL), false);
+  try {
+    assert.deepEqual(lintRoot(d3).fails, [], '올바른 UTF-8 한글 주석이 FAIL');
+  } finally { rmSync(d3, { recursive: true, force: true }); }
 });
 
 // qa-0377 B2 — 괄호 LIKE 꼴. 괄호 없는 LIKE 는 이미 R3 였고 짝이 샜다.
@@ -196,8 +306,6 @@ const GREEN_CASES = [
   ['ALTER TABLE `wemeetshop`.`rooms` ADD COLUMN `z` INT;', 1],
   ['alter table rooms add column if not exists z int;', 1],
   ['ALTER TABLE rooms ADD COLUMN a INT; ALTER TABLE members ADD COLUMN b INT;', 2],
-  ['INSERT INTO lumi_rate_limits (rl_key, window_start, count) VALUES (?, ?, 1) ON DUPLICATE KEY UPDATE count = count + 1;', 1],
-  ['UPDATE lumi_shares SET name_a = NULL WHERE id = 1;', 1],
   ['CREATE TABLE IF NOT EXISTS lumi_y (id INT, room_id INT, FOREIGN KEY (room_id) REFERENCES rooms (id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;', 1],
   ['SET NAMES utf8mb4;' + NL + "SET time_zone = '+00:00';", 2],
 ];
@@ -221,6 +329,9 @@ test('O 출력 — 첫 줄 = 커버리지 절대수 · 마지막 줄 = 안 보�
   const lines = format(lintRoot(ROOT));
   assert.match(lines[0], /^sql-shared-db-lint · 파일 [0-9]+ · 문장 [0-9]+ · FAIL [0-9]+/);
   assert.match(lines[lines.length - 1], /^안 보는 것: .*phpMyAdmin.*저장 프로시저 본문/);
+  // 판정 0378 N1′ⓑ — 두 가정을 출력 끝에 적는다(문구 그대로).
+  assert.ok(lines[lines.length - 1].includes('클라이언트 문자셋 = utf8 계열 가정'), '문자셋 가정이 출력 끝에 없다');
+  assert.ok(lines[lines.length - 1].includes('서버 sql_mode 는 안 본다(백슬래시 · 큰따옴표는 R3 로 모드 무관하게 만듦)'), 'sql_mode 가정이 출력 끝에 없다');
 });
 
 // ── P: precheck 실제 실행(임시 git 저장소) ─────────────────────────────
