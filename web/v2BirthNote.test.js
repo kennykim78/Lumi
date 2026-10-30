@@ -616,10 +616,12 @@ const surfaceOf = (key, lang) => {
 export function joinCountMisses(tag, raw) {
   const out = [];
   if (raw.joinsInvalid !== 0) out.push(`${tag} t170-join-invalid ${raw.joinsInvalid}≠0`);
-  if (raw.joinsControl !== 1) {
+  if (raw.joinsControl !== 1 || raw.controlFail) {
     /* 대조가 1 이 아니면 까닭을 이름으로 가른다 — request = 대조 응답 사건(route 핸들러가 push 뒤 fulfill)이 상한 안에 안 옴 · hidden/fill/click = 그 단계에서 먼저 멈춤(controlFail = { step, err, ms }). */
     const cf = raw.controlFail;
-    if (cf && cf.step === 'request') out.push(`${tag} t170-join-control-absent ${raw.joinsControl}≠1 (${cf.err} ${cf.ms}ms)`);
+    /* ★(182) N3 — 셈 1 인데 실패 단계 request = 응답 술어가 대조를 못 알아봄(또는 응답이 상한을 넘김) — 0380 덧 2 */
+    if (cf && cf.step === 'request' && raw.joinsControl === 1) out.push(`${tag} t170-control-predicate-miss (셈 1 · ${cf.err} ${cf.ms}ms)`);
+    else if (cf && cf.step === 'request') out.push(`${tag} t170-join-control-absent ${raw.joinsControl}≠1 (${cf.err} ${cf.ms}ms)`);
     else if (cf) out.push(`${tag} t170-control-step:${cf.step} ${raw.joinsControl}≠1 (${cf.err} ${cf.ms}ms)`);
     else if (raw.seenAt != null && raw.joinsControl === 0) out.push(`${tag} t170-control-count-race (seen→push ${raw.pushDeltaMs == null ? `미도착 · 창 ${raw.windowMs}ms` : `+${raw.pushDeltaMs}ms`})`);   // 지킴이 — 응답 사건(= 핸들러 push 뒤)을 봤는데 셈이 0 이면 셈 기준이 다시 push 앞 사건으로 돌아간 것. 괄호 값은 회차가 끝난 뒤(finalizeT170)에 잰 실측 — +NNms = 늦게 도착 · 미도착 = seen 부터 finalize 까지의 창(ms) 안에 안 옴
     else out.push(`${tag} t170-join-control ${raw.joinsControl}≠1`);
@@ -679,6 +681,9 @@ test('ⓙ joinCountMisses — 순수 몸(170): 무효 join ≠ 0 · 대조 join 
   /* 옛 이름 = 실패 기록이 없고, 대조 셈이 2 이상이거나 seenAt 이 없는 0 (0 이면서 seenAt 이 있으면 count-race). */
   assert.deepEqual(nm({ joinsInvalid: 0, joinsControl: 2 }), ['t170-join-control']);
   assert.deepEqual(nm({ joinsInvalid: 0, joinsControl: 2, seenAt: 1000 }), ['t170-join-control']);
+  /* ★(182) N3 — 셈 1 인데 실패 단계 request = 응답 술어가 대조를 못 알아봄(또는 응답이 상한을 넘김) — 0380 덧 2. 셈 1 이어도 다른 단계는 단계 이름. */
+  assert.deepEqual(nm({ joinsInvalid: 0, joinsControl: 1, controlFail: cf('request') }), ['t170-control-predicate-miss']);
+  assert.deepEqual(nm({ joinsInvalid: 0, joinsControl: 1, controlFail: cf('click') }), ['t170-control-step:click']);
 });
 
 test('ⓙ ★v2 피커 면(KR 궁합 · KR 방 손님 · VN 방 손님) — 피커가 실시간으로 세운 오류(없는 날 · 미래 · 음력 둘)도 「다음」/「들어가기」 뒤 오류 줄이 창 안 · 그 칸에 포커스 · 360/430 · N=3', { skip: SKIP, timeout: 900000 }, async (t) => {

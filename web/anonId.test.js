@@ -120,3 +120,33 @@ test('AN5 ★폴백 갈래(crypto 없음 · 시각+난수)도 고정해 정확 �
     assert.match(id, /^anon_[0-9a-z-]{8,}$/i, `익명 id 모양이 계약과 다르다: ${id}`);
   });
 });
+
+/* ★(184) N1 — AN6: `withStubs` 의 **원복(finally)** 상설 시험. AN4 · AN5 가 스텁을 남겨도(원복이 빠져도) 파일 끝인 여기서 잡힌다.
+   원본 own 서술자 + 보이는 값(함수 참조)은 모듈 로드 때(어느 시험보다 앞) 떠 둔다. `crypto.randomUUID` 는 `Crypto.prototype` 의 것이라 own 서술자가 없다(undefined) →
+   원복은 `delete` 갈래 — 그 갈래가 빠지면 own 스텁이 남는다. */
+const ORIG = [[globalThis.crypto, 'randomUUID'], [Date, 'now'], [Math, 'random']]
+  .map(([obj, key]) => ({ obj, key, d: Object.getOwnPropertyDescriptor(obj, key), v: obj[key] }));
+const assertOrig = (where) => {
+  for (const { obj, key, d, v } of ORIG) {
+    assert.deepEqual(Object.getOwnPropertyDescriptor(obj, key), d, `${where}: ${key} own 서술자가 원본과 다르다(스텁이 남았다)`);
+    assert.equal(obj[key], v, `${where}: ${key} 보이는 값이 원본과 다르다(스텁이 남았다)`);
+  }
+};
+
+test('AN6 ★`withStubs` 는 단언이 실패해도(던져도) 원본 randomUUID · Date.now · Math.random · 삭제 키를 되돌린다', () => {
+  assertOrig('앞 시험(AN4 · AN5)이 끝난 뒤');
+  let inside = false;
+  assert.throws(() => withStubs([
+    [globalThis.crypto, 'randomUUID', () => FIXED_UUID],
+    [Date, 'now', () => 1],
+    [Math, 'random', () => 0.5],
+  ], () => {
+    inside = globalThis.crypto.randomUUID() === FIXED_UUID && Date.now() === 1 && Math.random() === 0.5;
+    throw new Error('AN6 일부러 던짐');
+  }), /AN6 일부러 던짐/);
+  assert.equal(inside, true, '스텁이 안에서 안 걸렸다 — 이 시험이 공허하다');
+  assertOrig('던진 뒤');
+  /* 같은 키를 두 번 스텁 — 역순 원복이라 첫 서술자로 돌아와야 한다. */
+  withStubs([[Math, 'random', () => 0.1], [Math, 'random', () => 0.2]], () => assert.equal(Math.random(), 0.2));
+  assertOrig('같은 키 두 번 스텁 뒤');
+});
