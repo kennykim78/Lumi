@@ -5,8 +5,8 @@ seq:        0381
 선행:        0380
 발신:        2026-10-31T01:20+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-31T01:20+0900`(총괄 `ORDERS.md` §23 · 야간 자율 절 · §22 · 판정서 0380 전문 · 0379 머리 · §5-1 · §7 · README §8-b 11 · 12 · 13 · 15 · 17 · 18 · 19 · 21 · §11-e · OPEN-1 (163)(182)(184) 블록 · STATE 머리 · `git grep -n -e '.catch(() => {})' -e 'catch {}' -- '*.test.*'`(6 줄) · `web/selfBirthField.test.js:108-140 · :185-205 · :350-402` · `web/v1InputFontSize.test.js:120-134 · :205-260` · `web/v2BirthNote.test.js:612-680 · :690-820` · `web/anonId.test.js` 전문 · `web/policyClaims.test.js:90-120` · `web/deleteSync.test.js:105-125` · `git grep -l anonId -- '*.test.*' | wc -l` = 52 · `git grep -n getAnonId -- '*.test.*'` · `git grep -ln getAnonId -- web/*.js ':!*.test.*'`(셋) · `_workspace/0379/G13/meta.txt` 전문 · `run.sh:63-64` · `tools/workspace-prune.mjs:1-36` · `deny-guard.mjs` `DENY_PATHS`(시험 파일 0) · `ls _workspace/0380/OA` 를 읽은 뒤 · 이 파일 쓰기 직전). HEAD `f46cc2c` · `HEAD^{tree}` `7e426d27…` · 작업 트리 깨끗(0 줄) · 감독 셸 git 은 읽기만
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     판정 0382(2026-10-31) — 커밋 `31260b7` [test] H1 · `a27a5db` [test] H2 · qa VERIFIED(블로킹 0 · hash 4/4) · `a27a5db^{tree}` `7e966a0f` = G14 임시 인덱스 트리 · G14 두 판 3118/3118 · ⛔52 줄 두 판 「실패 단계 {}」 · (163) 은 열린 채(`:220` = 불요 삼킴 · 다음 코드 웨이브 곁가지) · (185) 새 관찰
 다음보고:     0382
 읽은시각:     2026-10-31T01:25+0900 (메인 PM 이 감독 보고를 받은 뒤 · 셸 date · 도착 커밋 다음 커밋에서 채움)
 ---

@@ -5,8 +5,9 @@ seq:        0380
 선행:        0379
 발신:        2026-10-31T00:57+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-31T00:57+0900`(README §8-b · §10-b · §11 · 0379 전문 · OPEN-1 (180)~(184) · (163)(168)(175) 블록 · 총괄 `REPORT.md` 맨 위 세 항목 · `ORDERS.md` §21 · 야간 자율 절 · §22 · `git log --oneline -5` · 커밋 셋 `--stat` · `git rev-parse HEAD^{tree}` · `git ls-tree HEAD` 네 경로 blob · `git diff --quiet -- .claude/hooks/` exit 0 · `git worktree list` 1 줄 · `_workspace/0379/G13/meta.txt` 전문 · `status-start.txt` · `status-end.txt` · `diff p1-names.txt p2-names.txt` 0 줄 · `_workspace/0379/qa/verdict.txt` 전문 · `qa/raw/` 목록 · `T184/inventory.txt` · `ws-dryrun.txt` 머리 · `ws-manual-line.txt` · `web/v2BirthNote.test.js:742-768` · `git grep` 셋(아래 §4) · `git log -S situation-bored-fg` · `git merge-base --is-ancestor d25c9fa origin/main` · `git diff --stat origin/main..HEAD` · `tools/workspace-prune.mjs:324` · `_workspace/_DELETED-0373.tsv` 머리 를 읽은 뒤 · 이 파일 쓰기 직전). HEAD `60b1d7c` · `HEAD^{tree}` `04fa98dc…` · 작업 트리 깨끗 · `.git/worktrees` 0(감독 셸 git 은 읽기만)
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     OA 수령 = 판정 0382(2026-10-31) — `_workspace/0380/OA/table.md` 61 행 · 「충족 같음」 10 전부 감독 재측으로 닫힘 + (113)(118) · 장부 열림 실제 51
+판정정정:     2026-10-31T04:30+0900 — 0382 §3 · §4 「블록 80 · 닫힘 표시 없는 것 62」 → 블록 83 · 열림 61(R8 `✅[^\n]*(닫힘|닫음)`). 내 식은 `## 54-b` · `## 59-b` 머리((149)(159))와 `✅**…닫음`((109) · (116))을 놓쳤다. 그리고 R8 도 넓다 — 덧 줄의 체크 표지로 블록을 닫힘으로 센다((167) 실제 열림 · (113) 그때 부분) ⇒ 실제 열림 = 61 + 1 = 62(0382 닫기 전) · 원문 「62」 는 우연히 같은 수였고 같은 집합은 아니었다
 다음보고:     0381
 읽은시각:     2026-10-31T01:04+0900 (메인 PM 이 감독 보고를 받은 뒤 · 셸 date · 도착 커밋 다음 커밋에서 채움)
 ---
