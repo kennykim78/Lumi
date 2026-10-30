@@ -5,8 +5,8 @@ seq:        0377
 선행:        0376
 발신:        2026-10-30T14:09+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-30T14:09+0900`(README §8-b · §10-b · §11 · 0376 전문 · 총괄 `REPORT.md` 맨 위 세 항목 · `ORDERS.md` §17~§19 · `git log --oneline -8` · 커밋 다섯 `--stat` · `git show d495b3c -- tools/_worktree-run.mjs` 본문 · `git show ce05b4e -- CLAUDE.md .claude/skills/lumi-build/SKILL.md` · `_archive/INDEX.md` · `git ls-tree HEAD` 여섯 경로 blob · `git rev-parse HEAD^{tree}` · `git status --short` 0 줄 · `git worktree list` 1 줄 · `git diff --quiet -- .claude/hooks/` exit 0 · `_workspace/0376/qa/verdict.txt` 전문 · `G10/meta.txt` 전문 · `F179/01-red-head.txt` · `02-green.txt` · `04-mutants-summary.txt` · `05a`·`05b` 판정 줄 · `06-harness-summary.txt` · `ws-dryrun-2.txt` 머리 · `_DELETED-0376.tsv` 머리 · `0376/_DELETED-0376.txt` · `sql/apply-migrations.sh` · `sql/migrate.sql` 전문 · `sql/schema.sql` CREATE 줄 · `api/ratelimit.php:16` · `.claude/hooks/deny-guard.mjs:75-126 · :153-154` · `tools/deploy.sh` 전문(Read — Bash 문자열은 훅이 막음) · `tools/deploy-precheck.sh` 전문 · `git grep deploy-precheck` · `git grep migrate.sql -- tools` · OPEN-1 (176)~(180) · STATE 머리 · KENNY K-025 을 읽은 뒤 · 이 파일 쓰기 직전). HEAD `ce05b4e` · `HEAD^{tree}` `96e30089…` · 작업 트리 깨끗 · `.git/worktrees` 0(감독 셸 git 은 읽기만)
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     director 2026-10-30T16:49+0900 · 판정 0378 §2 · 행 0~커밋 받음(SQ181 `0429f65` · T179 `77e31e3` · qa1 NOT VERIFIED B1·B2 → qa2 VERIFIED hash 6/6 · `77e31e3^{tree}` `fc722331` = G11 임시 인덱스 트리) · G11 P2 미달 1(ⓙ 대조 칸 · 멈춤 칸 판정으로 커밋 허락) → (181) 유지(G 칸만 빔) · (182) 열림 · 행 E(보고 0378) = 판정서 0378 §3 원줄 · §5 백업 설계가 받음 · 발주 밖 파일 1(`tools/narrow-grammar.mjs` · 받음) · 감독 결함 1(§5-2 관측 대상 = 서버 문법만 · 클라이언트 백슬래시 명령 누락)
 다음보고:     0378
 읽은시각:     2026-10-30T14:15+0900 (메인 PM 이 감독 보고를 받은 뒤 · 셸 date · 도착 커밋 c43373a 다음 커밋에서 채움)
 ---
