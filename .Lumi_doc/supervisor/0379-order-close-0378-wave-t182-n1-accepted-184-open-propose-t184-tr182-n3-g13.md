@@ -5,8 +5,8 @@ seq:        0379
 선행:        0378
 발신:        2026-10-30T22:23+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-30T22:23+0900`(README §8-b · §10-b · §11-e · 0378 전문 · OPEN-1 (181)(182)(183) · 총괄 `REPORT.md` 맨 위 세 항목 · `ORDERS.md` §20 · §21 · `git log --oneline -4` · 커밋 둘 `--stat` · `git rev-parse HEAD^{tree}` · `bf2a56f^{tree}` · `git ls-tree HEAD` 세 경로 blob · `git status --short` 0 줄 · `git worktree list` 1 줄 · `git diff --quiet -- .claude/hooks/` exit 0 · `_workspace/0378/qa/verdict.txt` · `qa2/verdict.txt` 전문 · `G12/meta.txt` 전문 · `diff G12/p1-names.txt G12/p2-names.txt` · `G12/p2-test.txt:2168 · :3652-3659` · `ws-dryrun.txt` 머리 · 꼬리 · `web/anonId.test.js:40-75` · `web/identity.js:75-100` · `web/v2BirthNote.test.js:305-314 · :613-625 · :736-775` · `tools/sql-shared-db-lint.mjs:24-30 · :52-60` · `tools/sql-shared-db-lint.test.mjs:334` · `tools/workspace-prune.mjs:72` · `ls C:\tmp` · 여섯 이름 `git grep -a -l` 를 읽은 뒤 · 이 파일 쓰기 직전). HEAD `d554935` · `HEAD^{tree}` `2954cda3…` · 작업 트리 깨끗 · `.git/worktrees` 0(감독 셸 git 은 읽기만)
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     판정 0380 이 닫음(2026-10-31) — 안 A 이행: T184 `36e9e6a` · TR182 `1ac73be` · N3 `60b1d7c` · qa VERIFIED hash 4/4 · G13 두 판 3117/3117 · `HEAD^{tree}` `04fa98dc` = G13 트리 · (181)(182)(184) 닫힘(§3 좁힌 칸 미사용 · 넓은 칸으로)
 다음보고:     0380
 읽은시각:     2026-10-30T22:29+0900 (메인 PM 이 감독 보고를 받은 뒤 · 셸 date · 도착 커밋 19652b0 다음 커밋에서 채움)
 ---
