@@ -617,11 +617,11 @@ export function joinCountMisses(tag, raw) {
   const out = [];
   if (raw.joinsInvalid !== 0) out.push(`${tag} t170-join-invalid ${raw.joinsInvalid}≠0`);
   if (raw.joinsControl !== 1) {
-    /* 대조가 1 이 아니면 까닭을 이름으로 가른다 — request = 요청 사건이 상한 안에 안 옴 · hidden/fill/click = 그 단계에서 먼저 멈춤(controlFail = { step, err, ms }). */
+    /* 대조가 1 이 아니면 까닭을 이름으로 가른다 — request = 대조 응답 사건(route 핸들러가 push 뒤 fulfill)이 상한 안에 안 옴 · hidden/fill/click = 그 단계에서 먼저 멈춤(controlFail = { step, err, ms }). */
     const cf = raw.controlFail;
     if (cf && cf.step === 'request') out.push(`${tag} t170-join-control-absent ${raw.joinsControl}≠1 (${cf.err} ${cf.ms}ms)`);
     else if (cf) out.push(`${tag} t170-control-step:${cf.step} ${raw.joinsControl}≠1 (${cf.err} ${cf.ms}ms)`);
-    else if (raw.seenAt != null && raw.joinsControl === 0) out.push(`${tag} t170-control-count-race (seen→push ${raw.pushDeltaMs == null ? '미도착' : `+${raw.pushDeltaMs}ms`} · atClose ${raw.joinsControlAtClose})`);   // 요청 사건은 봤는데 셈이 0 = 사건↔route 핸들러 push 경합. 괄호 값은 회차가 끝난 뒤(finalizeT170)에 잰 실측 — +NNms = 늦게 도착 · 미도착 = 그때까지 안 옴
+    else if (raw.seenAt != null && raw.joinsControl === 0) out.push(`${tag} t170-control-count-race (seen→push ${raw.pushDeltaMs == null ? `미도착 · 창 ${raw.windowMs}ms` : `+${raw.pushDeltaMs}ms`})`);   // 지킴이 — 응답 사건(= 핸들러 push 뒤)을 봤는데 셈이 0 이면 셈 기준이 다시 push 앞 사건으로 돌아간 것. 괄호 값은 회차가 끝난 뒤(finalizeT170)에 잰 실측 — +NNms = 늦게 도착 · 미도착 = seen 부터 finalize 까지의 창(ms) 안에 안 옴
     else out.push(`${tag} t170-join-control ${raw.joinsControl}≠1`);
   }
   return out;
@@ -668,12 +668,14 @@ test('ⓙ joinCountMisses — 순수 몸(170): 무효 join ≠ 0 · 대조 join 
   assert.deepEqual(nm({ joinsInvalid: 0, joinsControl: 0, controlFail: cf('fill') }), ['t170-control-step:fill']);
   assert.deepEqual(nm({ joinsInvalid: 0, joinsControl: 0, controlFail: cf('click') }), ['t170-control-step:click']);
   assert.deepEqual(nm({ joinsInvalid: 1, joinsControl: 0, controlFail: cf('hidden') }), ['t170-join-invalid', 't170-control-step:hidden']);
-  assert.deepEqual(nm({ joinsInvalid: 0, joinsControl: 0, controlFail: null, seenAt: 1000, pushDeltaMs: null, joinsControlAtClose: 1 }), ['t170-control-count-race']);   // 요청 사건은 봤는데 셈이 0 = 경합
-  /* 괄호 값 = 실측 — 늦게 도착(+NNms)과 끝내 안 옴(미도착)이 다른 글자열이어야 한다(「늦게 왔다」를 「안 왔다」로 읽게 하지 않는다). */
-  const race = (pushDeltaMs) => joinCountMisses('t', { joinsInvalid: 0, joinsControl: 0, controlFail: null, seenAt: 1000, pushDeltaMs, joinsControlAtClose: 0 })[0];
-  assert.match(race(20), /\(seen→push \+20ms · atClose 0\)/);
-  assert.match(race(null), /\(seen→push 미도착 · atClose 0\)/);
-  assert.notEqual(race(20), race(null));
+  assert.deepEqual(nm({ joinsInvalid: 0, joinsControl: 0, controlFail: null, seenAt: 1000, pushDeltaMs: null, windowMs: 5000 }), ['t170-control-count-race']);   // 응답 사건은 봤는데 셈이 0 = 셈 기준이 push 앞으로 돌아감(지킴이)
+  /* 괄호 값 = 실측 — 늦게 도착(+NNms)과 끝내 안 옴(미도착 · 창 NNms)이 다른 글자열이어야 한다(「늦게 왔다」를 「안 왔다」로 읽게 하지 않는다) · 미도착엔 그 관측 창이 붙는다(회차마다 창이 다르다). */
+  const race = (pushDeltaMs, windowMs = null) => joinCountMisses('t', { joinsInvalid: 0, joinsControl: 0, controlFail: null, seenAt: 1000, pushDeltaMs, windowMs })[0];
+  assert.match(race(20), /\(seen→push \+20ms\)$/);
+  assert.match(race(null, 5000), /\(seen→push 미도착 · 창 5000ms\)$/);
+  assert.notEqual(race(null, 5000), race(null, 20));
+  assert.notEqual(race(20), race(null, 20));
+  assert.doesNotMatch(race(null, 5000), /atClose/);
   /* 옛 이름 = 실패 기록이 없고, 대조 셈이 2 이상이거나 seenAt 이 없는 0 (0 이면서 seenAt 이 있으면 count-race). */
   assert.deepEqual(nm({ joinsInvalid: 0, joinsControl: 2 }), ['t170-join-control']);
   assert.deepEqual(nm({ joinsInvalid: 0, joinsControl: 2, seenAt: 1000 }), ['t170-join-control']);
@@ -689,13 +691,14 @@ test('ⓙ ★v2 피커 면(KR 궁합 · KR 방 손님 · VN 방 손님) — 피�
   let cells = 0;
   let t170Cells = 0;
   const t170Pending = new WeakMap();   // t170 → { joins, seenAbs, t0 } — 회차가 끝난 뒤 늦게 온 push 까지 읽기 위한 참조(대기·상한 추가 없이)
-  /** 회차 끝(문맥을 닫은 뒤)에 괄호 값을 잰다: seenAt = 상대 ms · pushDeltaMs = seenAt 대비 첫 대조 push 의 Δ(없으면 null = 미도착). */
+  /** 회차 끝(문맥을 닫은 뒤)에 괄호 값을 잰다: seenAt = 상대 ms · pushDeltaMs = seenAt 대비 첫 대조 push 의 Δ(없으면 null = 미도착) · windowMs = seen 부터 지금(finalize)까지 = 「미도착」 의 관측 창. */
   const finalizeT170 = (x) => {
     const m = x && t170Pending.get(x);
     if (!m) return;
     const j = m.joins.find((q) => q.birth === T170_CONTROL);
     x.seenAt = m.seenAbs == null ? null : m.seenAbs - m.t0;
     x.pushDeltaMs = j && m.seenAbs != null ? j.t - m.seenAbs : null;
+    x.windowMs = m.seenAbs == null ? null : Date.now() - m.seenAbs;
     t170Pending.delete(x);
   };
   const t170Rounds = [];   // 모든 회차의 t170 원자료 — 진단 줄이 실측 합을 낸다
@@ -709,7 +712,7 @@ test('ⓙ ★v2 피커 면(KR 궁합 · KR 방 손님 · VN 방 손님) — 피�
           let notApplicable = false;
           for (let i = 0; i < 3; i += 1) {
             const { ctx, page, errors, joins } = await openSurface(browser, s, w, h, js.lang);
-            let t170 = null;   // finally 에서 문맥 닫기 직전 셈(joinsControlAtClose)을 덧붙인다
+            let t170 = null;   // 방 손님 × 양력 무효 둘에서만 선다 — 괄호 값은 셀이 끝난 뒤 finalizeT170 이 채운다
             try {
               await page.goto(`${base}${s.path}`, { waitUntil: 'domcontentloaded' });
               await page.locator(s.births).first().waitFor({ state: 'visible', timeout: 20000 });
@@ -733,14 +736,16 @@ test('ⓙ ★v2 피커 면(KR 궁합 · KR 방 손님 · VN 방 손님) — 피�
               const raw = await page.evaluate(probeReveal, { sel: s.births });
               /* ★(170) 방 손님 × 양력 무효 둘: 제출 뒤 join 요청 0 → 같은 문맥·같은 칸에 읽히는 19900101 로 다시 제출 = join 1(대조). 새 문맥 0. */
               if (s.guest && !c.lunar) {
-                /* 대조 = 같은 문맥·같은 칸에 읽히는 19900101 로 다시 제출. 도착은 요청 사건(page 기본 상한)으로 기다린다 — 고정 대기 0.
+                /* 대조 = 같은 문맥·같은 칸에 읽히는 19900101 로 다시 제출. 도착은 **응답 사건**(page 기본 상한)으로 기다린다 — 고정 대기 0.
+                   ★(182) 셈 기준 = 응답 사건: route 핸들러(:310)가 push 한 **뒤** fulfill 하므로 응답 사건이 서면 push 는 이미 끝났다.
+                   요청 사건은 핸들러보다 먼저 서서, 그 직후 동기 셈이 push 앞을 세는 경합이 있었다(0379 X1 · m-handler20 이 HEAD 에서 24/24 count-race).
                    무효 join 이 나가 폼이 걷혔으면 칠 칸이 없다(던지지 않는다 — 아래 몸 셈이 이름으로 적는다). 대조가 안 나가면 사건 상한 뒤 0 으로 센다. */
                 let controlFail = null;   // 대조가 멈춘 단계 { step, err, ms } — 상한·재시도는 그대로 두고 원인만 적는다
                 let stepAt = Date.now();
                 const t0 = Date.now();   // 이 대조 구간 시작 — seenAt 을 상대 ms 로 적는 기준
-                let seenAt = null;   // `await seen` 이 풀린 절대 시각 — joins[].t 와 같은 시계(Date.now). 원자료엔 상대 ms 로 바꿔 둔다(finalizeT170)
+                let seenAt = null;   // `await seen`(응답 사건) 이 풀린 절대 시각 — joins[].t 와 같은 시계(Date.now). 원자료엔 상대 ms 로 바꿔 둔다(finalizeT170)
                 if (await field.isVisible()) {
-                  const seen = page.waitForRequest((rq) => joinBirthOf(rq) === T170_CONTROL);
+                  const seen = page.waitForResponse((rs) => joinBirthOf(rs.request()) === T170_CONTROL);
                   seen.catch(() => {});
                   let step = 'fill';
                   try {
@@ -761,12 +766,12 @@ test('ⓙ ★v2 피커 면(KR 궁합 · KR 방 손님 · VN 방 손님) — 피�
                   controlFail,
                   seenAt: null,
                   pushDeltaMs: null,
+                  windowMs: null,
                 };
                 t170Pending.set(t170, { joins, seenAbs: seenAt, t0 });
               }
               rounds.push({ ...raw, capsBefore, goInViewBefore: placed.inView, docH: placed.docH, errors: [...errors], t170 });
             } finally {
-              if (t170) t170.joinsControlAtClose = joins.filter((j) => j.birth === T170_CONTROL).length;
               await ctx.close();
             }
           }
