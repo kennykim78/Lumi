@@ -419,3 +419,34 @@ test('W14 — ★F177(c) 두 CLI 는 대체 경로가 돈 성공 판도 말한�
     assert.match(src, /cleanupNotice\((r|run)\.cleanup\)/, `${f}: cleanupNotice 를 안 쓴다`);
   }
 });
+
+/* ★F179(`0376 §4 S0` · OPEN-1 (179)) — S0 의 `makeWritable(admin)`(= writableTree · readdirSync 재귀 + chmodSync)은 F177 가드보다
+ *   **먼저** 돈다 → 관리 폴더 자신이 정션이면 밖의 R 을 푼다(qa `C:\tmp\lumi-qaF177\raw-7-s0-junction-admin.txt` R/R/R → R/-/-).
+ *   고침 = makeWritable 앞에 같은 탐지기(findReparse(admin)) · 이름이 있거나 던지면 makeWritable 0 + `s0Skip`(문장 · detail).
+ *   ⛔`mwErr` 에 넣지 않는다 — mwErr 는 분류(classifyCleanupCause)의 입력이라 넣으면 분류 규칙이 바뀐다(0375 ⛔16 · 0376 ⛔22).
+ *   fs 는 가짜(lstat · readdir 주입) — 실 정션 재연은 `_workspace/0376/F179/` 탐침. */
+test('W18 — ★F179 S0: 관리 폴더 자체가 링크이거나 탐지가 던지면 makeWritable 을 안 돌고 s0Skip 에 이름을 남긴다(mwErr 아님)', () => {
+  const mwCalls = (log) => log.filter((l) => l === 'makeWritable').length;
+  // ① admin lstat = 링크(가짜 fs) → 탐지기가 ['.'] → makeWritable 0
+  const a = f176Env({ removeFails: false });
+  const ra = runInWorktree('/r', () => 'mut-ok', { ...a.opts, findReparse: (p) => WR.findReparsePoints(p, { lstat: () => fakeStat('link') }) });
+  assert.equal(mwCalls(a.log), 0, '★관리 폴더가 링크인데 makeWritable 을 불렀다(밖의 R 을 푼다)');
+  assert.equal(typeof ra.cleanup.s0Skip, 'string', '★s0Skip 칸이 없다');
+  assert.match(ra.cleanup.s0Skip, /재분석 지점/);
+  assert.match(ra.cleanup.s0Skip, /\./, 's0Skip 에 이름(.)이 없다');
+  assert.match(ra.cleanup.detail, /S0 건너뜀/, '★s0Skip 이 detail 에 안 찍혔다(조용한 건너뜀)');
+  assert.equal(ra.cleanup.mwErr, null, '⛔s0Skip 을 mwErr 에 넣었다(분류 입력이 바뀐다)');
+  // ② 탐지가 던짐(lstat EPERM) → makeWritable 0 · s0Skip = 탐지 실패
+  const b = f176Env({ removeFails: false });
+  const rb = runInWorktree('/r', () => 'mut-ok', { ...b.opts, findReparse: (p) => WR.findReparsePoints(p, { lstat: () => { throw fsErr('EPERM'); } }) });
+  assert.equal(mwCalls(b.log), 0, '★탐지가 던졌는데 makeWritable 을 불렀다(모르면 멈춘다)');
+  assert.match(String(rb.cleanup.s0Skip), /탐지 실패.*EPERM/);
+  assert.equal(rb.cleanup.mwErr, null);
+  // ③ 대조 — 빈 배열이면 지금 그대로(makeWritable 1 · s0Skip null · detail 에 S0 문구 없음)
+  const c = f176Env({ removeFails: false });
+  const rc = runInWorktree('/r', () => 'mut-ok', { ...c.opts, findReparse: () => [] });
+  assert.equal(mwCalls(c.log), 1, '탐지가 비었는데 makeWritable 을 안 불렀다');
+  assert.equal(rc.cleanup.s0Skip, null);
+  assert.doesNotMatch(rc.cleanup.detail, /S0 건너뜀/);
+  assert.equal(rc.cleanup.cause, 'none');
+});

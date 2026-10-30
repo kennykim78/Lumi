@@ -31,7 +31,12 @@
  *
  * ⚠️이 자가 안 보는 것: R·핸들의 **주체**(GoogleDriveFS / Defender / 색인기 — handle.exe·Procmon 없음) ·
  *   사본 폴더(`wt`) 자체의 대체 지우기(관리 폴더만 · 사본 폴더가 남으면 이름으로 보고) ·
- *   `handle` 은 「R 없이 지우기가 실패했다가 뒤에 됐다」의 이름이지 핸들을 **본** 것이 아니다(추론 이름).
+ *   `handle` 은 「R 없이 지우기가 실패했다가 뒤에 됐다」의 이름이지 핸들을 **본** 것이 아니다(추론 이름) ·
+ *   **상위 정션**(F179 · 0376 §4): `root` · `<root>/.git` · `<root>/.git/worktrees` 자체가 정션인지는 안 본다 — 탐지기는 관리 폴더
+ *   자신과 그 아래만 본다(makeWritable · attrib · 지우기 대상도 그 하위 트리 하나라 밖으로 안 번진다고 판단 · 재현 0) ·
+ *   **TOCTOU**(F179): 탐지(`findReparse`)와 쓰기(makeWritable · attrib · rm) 사이에 다른 프로세스가 폴더를 정션으로 바꾸는 것은
+ *   못 막는다(막을 장치 없음 · 끼어드는 것은 `fn` 뒤 외부 프로세스뿐) — 검사는 그 순간의 사실이다.
+ * ★F179(OPEN-1 (179)) — S0 의 makeWritable 도 F177 가드 **앞**에서 같은 탐지기를 돈다(이름이 있거나 던지면 안 돌림 · `s0Skip`).
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, chmodSync, statSync, lstatSync, rmSync } from 'node:fs';
@@ -175,7 +180,8 @@ export function cleanupNotice(cleanup) {
 /**
  * 사본을 만들고 `fn(wt)` 를 돌리고 치운다.
  * @returns {{value:any, error:any, cleanup:{ok:boolean, detail:string, wt:string, admin:string|null,
- *   cause:string, attempts:{rBefore:number, attrib:string, rAfterAttrib:number, code:string|null}[], rAtFail:number|null, mwErr:string|null, probeErrs:string[]}}}
+ *   cause:string, attempts:{rBefore:number, attrib:string, rAfterAttrib:number, code:string|null}[], rAtFail:number|null, mwErr:string|null, probeErrs:string[],
+ *   s0Skip:string|null}}}   `s0Skip` = S0 makeWritable 을 안 돌린 까닭(F179 · 재분석 지점 이름 또는 탐지 실패 · 분류 입력 아님)
  *   `error` = fn 이 던진 것(뮤테이션 판정) · `cleanup` = 정리 판정(별개). 호출자가 둘을 따로 단언한다.
  */
 export function runInWorktree(root, fn, {
@@ -191,8 +197,16 @@ export function runInWorktree(root, fn, {
   let error = null;
   try { value = fn(wt); } catch (e) { error = e; }
   // S0 — R 풀기 + git remove(기존 경로). makeWritable 이 던지면 삼키지 않고 mwErr 로 남긴다.
+  // ★F179(OPEN-1 (179)) — makeWritable(readdir 재귀 + chmod)도 관리 폴더 자신이 정션이면 밖의 R 을 푼다 → 같은 탐지기를 먼저 돈다.
+  //   이름이 있거나 던지면 makeWritable 0 · 사실은 s0Skip(문장 · detail) — ⛔mwErr 에 넣지 않는다(분류 입력 · 0376 ⛔22).
   let mwErr = null;
-  try { if (admin && exists(admin)) makeWritable(admin); } catch (e) { mwErr = errText(e); }
+  let s0Skip = null;
+  if (admin && exists(admin)) {
+    let rp0;
+    try { rp0 = findReparse(admin); } catch (e) { rp0 = [`(탐지 실패: ${errText(e)})`]; }
+    if (rp0.length) s0Skip = `재분석 지점(정션·링크) ${rp0.join(', ')} — makeWritable(readdir 재귀 · chmod)이 따라가 밖의 R 을 푼다 · 안 돌림`;
+    else { try { makeWritable(admin); } catch (e) { mwErr = errText(e); } }
+  }
   let removeErr = '';
   try { git(['worktree', 'remove', wt, '--force']); } catch (e) { removeErr = String(e.stderr || e.message).trim(); }
 
@@ -237,9 +251,10 @@ export function runInWorktree(root, fn, {
   const cause = classifyCleanupCause({ ok, fallbackRan, refused: !!refused, mwErr, rAtFail, attempts });
   const trail = attempts.map((a, i) => `#${i + 1} R${a.rBefore}→attrib→R${a.rAfterAttrib}→rm ${a.code === null ? 'ok' : a.code}`).join(' · ');
   const stamp = `cause=${cause} · attempts=${attempts.length} · rAtFail=${rAtFail ?? '-'} · mwErr=${mwErr ?? '-'}`
+    + (s0Skip ? ` · ⛔S0 건너뜀: ${s0Skip}` : '')
     + (fallbackRan ? ` · ★대체 경로 돎(git remove: ${removeErr || '(출력 없음)'}${refused ? ` · ⛔가드 거부: ${refused}` : ''}${trail ? ` · 시도: ${trail}` : ''}${probeErrs.length ? ` · ⚠️R 측정 불능 ${probeErrs.length}(${probeErrs.slice(0, 3).join(' | ')}) — R 수는 본 만큼만` : ''}${pruneErr ? ` · prune: ${pruneErr}` : ''})` : '');
   const detail = ok ? `정리 완료${fallbackRan ? '(★대체 경로로)' : ''} · ${stamp}`
     : `★사본 worktree 를 만들고 **다 못 지웠다** — 관리 폴더 ${admin} ${leftAdmin === null ? '없음' : `남음[${leftAdmin.join(', ')}]`}`
       + ` · 사본 폴더 ${leftTree ? '남음' : '없음'} · remove: ${removeErr || '(출력 없음)'} — 치우기: git worktree prune · ${stamp}`;
-  return { value, error, cleanup: { ok, detail, wt, admin, cause, attempts, rAtFail, mwErr, probeErrs } };
+  return { value, error, cleanup: { ok, detail, wt, admin, cause, attempts, rAtFail, mwErr, probeErrs, s0Skip } };
 }
