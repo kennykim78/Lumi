@@ -20,7 +20,9 @@
 #   · 지운 파일 — 목록에 `D` 로 나오지만 배포는 서버에서 **안 지운다**(tar 덮어쓰기뿐).
 #
 # 사용: sh tools/deploy-precheck.sh [서버판 rev]      (예: 0485dc3)
-# 종료: 0 깨끗 · 3 싣는 경로 변경 있음 · 4 서버판을 모름 · 5 배포 스크립트의 staging 줄을 못 읽음
+#   ①′ sql/*.sql 공유 DB 린트(tools/sql-shared-db-lint.mjs · 0377 (181)) — FAIL ≥ 1 · 못 읽음 · node 없음이면 **중단**(exit 6).
+#
+# 종료: 0 깨끗 · 3 싣는 경로 변경 있음 · 4 서버판을 모름 · 5 배포 스크립트의 staging 줄을 못 읽음 · 6 공유 DB 린트 실패(node 없음 포함)
 set -eu
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -91,6 +93,19 @@ if [ "$N_IGN" -gt 0 ]; then
   printf '%s' "$IGN_LIST"
 else
   echo "✓ 가려진 채 실리는 파일 0"
+fi
+
+# ── ①′ 공유 DB 린트(0377 (181) · 서버판 유무와 무관하게 늘 돈다 · 건너뛰기 0) ──────
+# 왜: wemeetshop DB 하나를 연아·해보카·도란이 같이 쓴다 — sql/*.sql 에 남의 표 이름 · 연아 표 파괴 ·
+#   못 읽는 구문이 있으면 싣기 전에 멈춘다(규칙 = tools/sql-shared-db-lint.mjs 머리). 서버엔 node 가 없어 여기서 돈다.
+# ⛔우회 장치(환경 변수 · 플래그 · 「경고만」 모드) 없음 — 정당한 파괴가 필요하면 Kenny 결정(ORDERS §20 ③).
+if ! command -v node >/dev/null 2>&1; then
+  echo "✗ node 가 없다 — 공유 DB 린트를 못 돌린다(건너뛰지 않는다 · 배포 중단)" >&2
+  exit 6
+fi
+if ! node "$ROOT/tools/sql-shared-db-lint.mjs" "$ROOT"; then
+  echo "✗ 공유 DB 린트 실패 — 배포 중단(sql/ 을 고쳐라 · 정당한 파괴는 Kenny 결정)" >&2
+  exit 6
 fi
 
 # ── ② 서버판..HEAD 싣는 목록 변경 ─────────────────────────────

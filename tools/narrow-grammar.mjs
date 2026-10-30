@@ -277,6 +277,12 @@ export const CONFIRMED_FALSE_POSITIVES = Object.freeze([
   { file: 'tools/count-locks.mjs', has: '[A-Z][A-Z0-9_]{2,}', why: '**대문자 등재 이름** 판별 — '
       + '`GAPS`·`COMP_STRINGS` 같은 SCREAMING_CASE 만 무는 것이 **목적**이다. '
       + '★좁은 게 설계다(하이픈·소문자를 물면 판별이 무너진다 · `web/landing.js` 방 코드와 같은 계열)' },
+  /* ★2026-10-30(판정 `0377` (181) SQ181) — **SQL 표 이름** 문법(공유 DB 린트 · fail-closed).
+   *   따옴표 없는 MySQL 이름은 하이픈을 못 담는다(언어 규칙). 유니코드 이름은 MySQL 이 허용하지만
+   *   **여기서 못 무는 것이 설계다** — 못 문 이름은 통과가 아니라 R3 FAIL 로 떨어진다(모르면 터진다 · ORDERS §20 ①).
+   *   아트보드 id · i18n 키 · 니들 id 를 무는 자리가 아니다. */
+  { file: 'tools/sql-shared-db-lint.mjs', has: '[A-Za-z0-9_$]+', why: '**SQL 표 이름** 판별 — 못 문 이름은 '
+      + 'R3 FAIL 로 떨어진다(fail-closed). 하이픈은 따옴표 없는 SQL 이름에 못 들어가고, 유니코드를 안 무는 것은 일부러 닫은 쪽이다' },
 ]);
 
 /** 면제가 이 행을 덮는가 — **파일이 같고 문법 본문에 그 조각이 있으면** 같은 자리로 본다. */
