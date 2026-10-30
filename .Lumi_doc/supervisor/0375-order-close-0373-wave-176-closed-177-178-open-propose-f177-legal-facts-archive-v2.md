@@ -5,8 +5,8 @@ seq:        0375
 선행:        0373
 발신:        2026-10-30T04:02+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-30T04:02+0900`(메인 패킷 · 0373 전문 · OPEN-1 (176) 절 · `_workspace/0375/G8/meta.txt` 전문 · `p1/p2-qa-tests-last.txt` · `n1.txt`↔`n2.txt` cmp · `p1/p2-test.txt:1318` · `_workspace/0373/F176/10-summary.txt` · `04-mutation-summary.txt` · `05-real-fs-probe.txt` · `_workspace/0373/D176/00-summary.txt` 머리 · `C:\tmp\lumi-qaF\verdict.txt` · `raw-3-mutants-summary.txt` · `raw-3b-mutants-summary.txt` · `raw-7-attrib-necessity.txt` · `raw-4-junction-probe-admin-is-junction.txt` · `git show --stat 2046bd8 f4ade73` · `git rev-parse 2046bd8:<두 파일>` ↔ `git hash-object C:\tmp\lumi-qaF\new-*` · `tools/measure/0232-coverage.test.mjs:70-74` · `tools/measure/0228-cli-sweep.mjs:233-234` · `_workspace/0375/ws-apply.txt` 머리·keep · `_workspace/_DELETED-0373.tsv` 머리·줄 수 · `_workspace/0372/qaT/` 목록 · `C:\tmp\lumi-*` 목록 · 0372·0374 머리 `읽은시각` · 총괄 `ORDERS.md` 전문 · `REPORT.md` 머리 · `ARCHIVE_PLAN.md` 결론·2-3·2-4·실행 순서·결정·미확인 을 읽은 뒤 · 이 파일 쓰기 직전). HEAD `2046bd8` · `HEAD^{tree}` `1e3c80cd…` · 작업 트리 깨끗 · `git worktree list` 1 줄 · `.git/worktrees` 비어 있음(감독 셸 git 은 읽기만)
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     director 2026-10-30T12:23+0900 · 판정 0376 §2 · 행 0~E 받음(F177 `d379e13` · G9r 두 판 3093/3093 · 이름 같음 · 새 잔여 0 · `HEAD^{tree}` `559b92f6` = G9r 임시 인덱스 트리 · L0 `_workspace/0375/L0/legal-facts.md` · ARCHIVE_PLAN v2 실행 0) · (177)(178) 닫힘 · 좁힘 = qa 뒤 델타 독립 qa 0 · 직렬 10 판은 후속 고침 전 코드 · G9r 창에 남의 시험(outget) · 감독 결함 1 = 이 파일 §5 「행 0 커밋 안에서 채운다」 가 `도착커밋` 축과 부딪힘(→ README §8-b 17 정정)
 다음보고:     0376
 읽은시각:     2026-10-30T04:10+0900 (메인 PM 이 판정서 전문 보고를 받은 뒤 · 셸 date · 도착 커밋 5874669 다음 커밋에서 채움)
 ---

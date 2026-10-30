@@ -1352,10 +1352,24 @@ Kenny: ⛔「놀이를 버릴 것인가」가 아니라 ★**「놀이에 엔진
 - **무엇** ⓐ 대체 지우기 가드가 경로 **문자열**만 본다 — 관리 폴더 안(또는 자체가) 정션이면 `attrib -R /S /D` 가 따라가 밖의 R 을 푼다(내용 삭제 0 · `C:\tmp\lumi-qaF\raw-4-junction-probe*.txt`) ⓑ attrib 뒤 R 개수를 안 찍는다 — attrib 이 일을 하는지 모른다(rmSync 혼자 R 폴더를 지움 3/3) ⓒ `tools/measure/0228-cli-sweep.mjs:234` · `tools/measure/0232-gate-audit.mjs:170` 이 `!cleanup.ok` 때만 detail — 대체 경로가 구한 판이 두 CLI 에서 조용하다(상위 조항) ⓓ `tools/measure/0232-coverage.test.mjs:74` 「⛔재시도·대기 없음」 = F176 뒤 틀린 문장.
 - **처분** 열림 · 행 F177(`0375 §6-1` · 총괄 승인 대기): ⓐ 재분석 지점이면 대체 경로 안 돎 · `ok=false` · 이름 ⓑ 시도 기록에 `rAfterAttrib` + `R-reattach` 정의 주석 ⓒ 조건 `!ok ∨ cause≠none` ⓓ 주석만(주석 걷은 본문 diff 0). ⛔attrib 줄 삭제 · 이름 바꾸기 · V4b 단언 손.
 - **닫는 때** `[tool]` F177 커밋 + 새 시험 HEAD 빨강 → 초록 원출력 + 뮤턴트 3/3 이름 빨강 + 직렬 10 판 V4b 10/10 · 새 잔여 0 + G9 두 판 초록.
+- ✅**닫힘(2026-10-30 · `0376 §3`)** = `d379e13` + 새 시험 일곱(W12 · W12b · W13 · W14 · W15 · W16 · W17) HEAD 빨강→초록(`_workspace/0375/F177/02→03` · `11→12` · `19→20` · qa `C:\tmp\lumi-qaF177\raw-1`) + 뮤턴트 qa 20(17 죽음 · 살아남은 M04c · M04d · M09b 는 빌더가 잠가 `17-survivors-after.txt` 3/3 죽음) + 직렬 10 판 10/10 · 잔여 0 + G9r 두 판 3093/3093(`_workspace/0375/G9r/meta.txt`). 좁힘 넷: ① 새 줄 실발현 **0/15**(빌더 10 · qa 3 · G9r 2 — 효과 증거 = 가짜 fs + qa `raw-4-reparse-probe.txt` 실 정션 A~D) ② 심볼릭 갈래 미관측(EPERM) ③ 직렬 10 판(04:28~04:30) = Codex 고침(04:44) · 잠금(05:02~) **이전 코드** ④ qa 판정(05:00) 뒤 델타(`sweepWithRunner` · `auditInWorktree` 추출)는 독립 qa 0 → 0376 §5-1 Q177′. 꼬리 = (179).
 
 ## 82. **(178) G meta qa 안 칸이 `?` 로 산술 0 을 찍는다** (2026-10-30 · 감독 등재 · `0375 §1 E8`)
 
 - **무엇** G run.sh 가 `p?-qa-tests-last.txt` 에서 `^ℹ (fail|cancelled) ` 줄을 찾는데 그 파일은 한 줄 요약(`# qa-gate tests: PASS … 3086/3086 pass · fail 0 …`)이라 0 매치 → `tests−pass−fail−skip−todo = 0 (tests ? pass ? …)`. **하나도 못 읽고 0 을 낸다** = 조용한 오답. 실물 세 판: G6′(`_workspace/0370/G6p/meta.txt`) · G7(`_workspace/0372/G7/meta.txt`) · G8(`_workspace/0375/G8/meta.txt`). 0372 §4 「다음 G meta 는 그 줄을 그대로 옮긴다」 가 G7 · G8 에서 실행 안 됨 = 번호 없이 떠돈 꼴((176) 과 같은 병).
 - **처분** 열림 · 행 G9 의 처방(`0375 §6-1`): 원문 줄을 옮기고 수는 그 줄에서 읽음 · 못 읽은 칸 = `파싱 실패` + 판 미달 · README §8-b 19.
 - **닫는 때** G9 meta 의 qa 안 칸에 두 판 다 수가 찍힘(`?` 0) + 일부러 깨뜨린 입력(빈 파일)에서 `파싱 실패` 가 찍히는 것을 한 번 보임(울릴 것).
+- ✅**닫힘(2026-10-30 · `0376 §3`)** = G9r 두 판 `수 3093/3093 pass · fail 0 (원문 줄에서 읽음 · 산술 0)`(`_workspace/0375/G9r/meta.txt`) + 울릴 것 = **감독 탐침**(`run.sh:45-48` 을 빈 · 깨진 · 진짜 입력에 → `파싱 실패 + 판 미달` · `QA-CELL-FAIL` 둘 · 진짜 = 수 · 원출력 = 판정서 0376 §3). 좁힘 둘: ① 규칙이 도구가 아니라 `_workspace/0375/G9r/run.sh` 에 산다 → 다음 G 는 그 파일을 복사해 출발(README §8-b 19 덧줄) ② `cp … 2>/dev/null` 실패 시 앞 판 줄을 읽는다 — 이번은 두 줄의 HEAD · 시각이 달라 감독이 눈으로 봄 · 기계 대조 = G10.
+
+## 83. **(179) S0 — `makeWritable(admin)` 이 가드보다 먼저 돌아 관리 폴더 자신이 정션이면 밖의 R 을 푼다** (2026-10-30 · 감독 등재 · qa-F177 7 · `0376 §4`)
+
+- **무엇** `tools/_worktree-run.mjs:195` `makeWritable(admin)`(= `writableTree` `:56-59` · `readdirSync` 재귀 + `chmodSync`)은 대체 경로 가드((177)-a)보다 **앞**에서 매번 돈다. 관리 폴더 자리를 밖(+R 3 단) 정션으로 바꾸면 가드는 attrib 0 · rm 0 으로 거절하지만 S0 이 정션을 따라가 밖 sub · deep 의 R 을 푼다(R/R/R → R/-/- · 내용 삭제 0 · `C:\tmp\lumi-qaF177\raw-7-s0-junction-admin.txt`). 안쪽 정션은 `Dirent.isDirectory()=false` 라 안 따라감.
+- **처분** 열림 · 행 F179(`0376 §5-1` · 총괄 승인 대기): `findReparse(admin)` 이 비지 않거나 던지면 makeWritable 안 돎 + 칸 `s0Skip` · ⛔`mwErr` · 분류 규칙 손 0 · 머리 ⚠️ 에 상위 정션 · TOCTOU(번호 안 엶).
+- **닫는 때** `[tool]` F179 + 새 시험 HEAD 빨강 → 초록 원출력 + 뮤턴트 둘 이름 빨강 + 실 정션 탐침(고친 뒤 밖 R/R/R 그대로) + G10 두 판 초록. ⛔이 뒤로 `_worktree-run` 꼬리 번호는 안 연다(0376 §5-1).
+
+## 84. **(180) join 손님 길 연령 하한 = 만 10 ↔ 약관 · 온보딩 = KR 13 · VN 16** (2026-10-30 · 감독 등재 · L0 ③ · `0376 §4`)
+
+- **무엇** 무설치 합류 폼은 `web/screens/join-form.js:212` `isEligibleBirth(birth, { minAge: 10 })`(위젯 공통 하한)만 막고 `web/join.js` 에 minAge 0 건 — 국가 하한(`locale/kr/config.json:4` 13 · `locale/vn/config.json:4` 16 · `web/settingsStore.js:99-113` `getMinAge`)은 온보딩 · 설정에만 걸린다. 약관 `content/ko/legal.json:53` 「만 13세 이상 · 베트남 만 16세 이상」 · CLAUDE.md 「타깃 13세+」 와 다르다. 손님 생일은 방 합류로 서버에 간다(방 TTL 6 시간). 원자료 `_workspace/0375/L0/legal-facts.md` ③.
+- **처분** 열림 · ⛔지금 코드 · 문안 손 0 · **K-025 Q4 답이 방향을 정한다**(KENNY K-025 Q4 보탬 · 새 K 번호 아님) → legal 웨이브 ⓐ 에 실림. 감독 해석(답이 「예」면): 약관 문장 = 코드 국가 하한 · 손님 길에도 같은 `getMinAge` 를 건다(B3 코어 루프의 합류 화면 · `onboarding.tooYoung` 문구 재사용 여부는 그 웨이브가 정함).
+- **닫는 때** K-025 Q4 답 + 그 방향의 커밋(join 손님 길 하한 = 약관과 같은 수 · 시험) + G 초록. 「손님 길은 10 그대로」 가 답이면 약관 문장이 그 사실을 담는 커밋.
 
