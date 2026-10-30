@@ -5,8 +5,8 @@ seq:        0378
 선행:        0377
 발신:        2026-10-30T16:49+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-30T16:49+0900`(README §8-b · §10-b · §11 · 0377 전문 · OPEN-1 (179)~(182) · §6-b2 · 총괄 `REPORT.md` 맨 위 세 항목 · `ORDERS.md` §17~§20 · `git log --oneline -6` · 커밋 셋 `--stat` · `git show 0429f65 -- tools/deploy-precheck.sh tools/narrow-grammar.mjs` · `git rev-parse 77e31e3^{tree}` · `git ls-tree HEAD` 여섯 경로 blob · `git status --short` 0 줄 · `git worktree list` 1 줄 · `git diff --quiet -- .claude/hooks/` exit 0 · `_workspace/0377/qa/verdict.txt` · `qa2/verdict.txt` 전문 · `G11/meta.txt` 전문 · `diff G11/p1-names.txt G11/p2-names.txt` · `G11/p2-test.txt:2864-2895` · `SQ181/lint-current.txt` · `mutants-summary.txt` · `hashes.txt` · `web/v2BirthNote.test.js:616-619 · :654-657 · :690-760` · `sql/apply-migrations.sh` 전문(Read) · `sql/*.sql` 의 큰따옴표 · 백슬래시 Grep(주석 안 7 줄뿐) · `tools/sql-shared-db-lint.mjs:22 · :50 · :74-79 · :485` · `ls C:\tmp` 를 읽은 뒤 · 이 파일 쓰기 직전). HEAD `eb31cc0` · `HEAD^{tree}` `0447a1ad…` · 작업 트리 깨끗 · `.git/worktrees` 0(감독 셸 git 은 읽기만)
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     director 2026-10-30T22:23+0900 · 판정 0379 §2 · 행 0~커밋 받음(T182 `bf2a56f` · N1 `d554935` · qa N1 VERIFIED · T182 qa1 NOT VERIFIED B1 → fix3 → qa2 VERIFIED hash 3/3 · `d554935^{tree}` `2954cda3` = G12 임시 인덱스 트리) · G12 P2 test 3115/3116(AN4 · 변경 무관 → (184)) = 두 판 초록 칸 미달 1 · (181)(182) 유지(G13 · 좁힌 칸 README §8-b 21)
 다음보고:     0379
 읽은시각:     2026-10-30T16:56+0900 (메인 PM 이 감독 보고를 받은 뒤 · 셸 date · 도착 커밋 ecca8bb 다음 커밋에서 채움)
 ---
