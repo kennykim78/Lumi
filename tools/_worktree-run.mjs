@@ -35,7 +35,8 @@
  *   **상위 정션**(F179 · 0376 §4): `root` · `<root>/.git` · `<root>/.git/worktrees` 자체가 정션인지는 안 본다 — 탐지기는 관리 폴더
  *   자신과 그 아래만 본다(makeWritable · attrib · 지우기 대상도 그 하위 트리 하나라 밖으로 안 번진다고 판단 · 재현 0) ·
  *   **TOCTOU**(F179): 탐지(`findReparse`)와 쓰기(makeWritable · attrib · rm) 사이에 다른 프로세스가 폴더를 정션으로 바꾸는 것은
- *   못 막는다(막을 장치 없음 · 끼어드는 것은 `fn` 뒤 외부 프로세스뿐) — 검사는 그 순간의 사실이다.
+ *   못 막는다(막을 장치 없음 · 끼어드는 것은 `fn` 뒤 외부 프로세스뿐) — 검사는 그 순간의 사실이다 ·
+ *   **`ok` 판의 `s0Skip`**: `cleanupNotice` 가 안 알린다(조건 `!ok ∨ cause≠none`) — `detail` 에만 찍힌다.
  * ★F179(OPEN-1 (179)) — S0 의 makeWritable 도 F177 가드 **앞**에서 같은 탐지기를 돈다(이름이 있거나 던지면 안 돌림 · `s0Skip`).
  */
 import { execFileSync } from 'node:child_process';
@@ -148,7 +149,8 @@ export function adminFallbackTarget(root, admin) {
  * - 재시도에서 지워짐: 재시도 직전 R 이 다시 보였으면 R-reattach · 아니면 handle
  *
  * ★F177(b) `R-reattach` 의 정의 — **파생 이름**이다(본 것이 아니다). 아래 두 분기 중 하나면 그렇게 부른다(코드 그대로):
- *   ⓐ 첫 대체 시도(k=0)에서 지워졌고 · 실패 순간 `rAtFail ≥ 1` · `mwErr` 없음(makeWritable 이 오류 없이 끝남)
+ *   ⓐ 첫 대체 시도(k=0)에서 지워졌고 · 실패 순간 `rAtFail ≥ 1` · `mwErr` 없음(makeWritable 이 오류 없이 끝남) ·
+ *      (s0Skip 판에서는 「makeWritable 이 안 돎」도 뜻함 — `mwErr` 없음이 「오류 없이 끝남」만이 아니다)
  *   ⓑ 재시도(k≥1)에서 지워졌고 · 시도 2..k+1 중 하나라도 지우기 직전 `rBefore ≥ 1` — ★이 분기는 `mwErr` 를 **안 본다**
  *      (makeWritable 이 던졌어도 · R 이 attrib 뒤에도 내내 남아 있었어도 같은 이름이다 · F177 후속 Codex 부차 ② 로 주석을 분기에 맞춤).
  *   어느 쪽도 「다시 붙었다」를 **관측**한 것이 아니다 — 「누가 붙였나」 · 「풀린 뒤 다시 생겼나 vs 처음부터 안 풀렸나」는 안 본다

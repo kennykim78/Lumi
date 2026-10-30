@@ -386,7 +386,8 @@ test('W13 — ★F177(b) 시도마다 attrib 뒤 R 개수(rAfterAttrib)를 적�
 test('W14 — ★F177(c) 두 CLI 는 대체 경로가 돈 성공 판도 말한다(조건 !ok ∨ cause≠none)', async () => {
   /* ★qa-F177 후속 — 소스 정규식만으로는 「cleanupNotice 를 부르기만 하고 출력 조건을 되돌린」 꼴(M04c `if (notice && !r.cleanup.ok)` ·
    *   M04d `if (false && notice)`)이 살아남았다. ⇒ 두 CLI 의 **실제 정리-보고 경로**(sweepWithRunner · auditInWorktree)를
-   *   가짜 runner · 가짜 write 로 불러 **출력이 실제로 나가는지** 행동으로 단언한다(worktree 를 만들지 않는다). */
+   *   가짜 runner · 가짜 write 로 불러 **출력이 실제로 나가는지** 행동으로 단언한다(worktree 를 만들지 않는다).
+   * ⚠️안 잠그는 것: 출력 **바이트** · **기본 sink** · **메인 배선** — qa-0376 X1 · X2 생존. */
   const sweepMod = await import('./measure/0228-cli-sweep.mjs');
   const auditMod = await import('./measure/0232-gate-audit.mjs');
   const cases = [
