@@ -26,7 +26,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { isMain } from '../_is-main.mjs';
-import { runInWorktree } from '../_worktree-run.mjs';
+import { runInWorktree, cleanupNotice } from '../_worktree-run.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || `--${k}=${d}`).split('=').slice(1).join('=');
@@ -221,17 +221,27 @@ export const NOT_COUNTED = '⓪ 기준 없음(종료 2)';
 
 /** ★사본을 만들고 · 돌리고 · **버린다**. 진짜 나무가 안 다치는 것이 이 절차의 요점이다. */
 export function sweepInWorktree(at) {
+  return sweepWithRunner(at);
+}
+
+/**
+ * `sweepInWorktree` 의 몸통 — 사본 만들기(`runner`)와 정리 보고 출력(`write`)을 주입받는다(기본값 = 실제).
+ * ★qa-F177 후속: 출력 조건(`if (notice)`)을 시험이 **행동으로** 잡게 따로 이름을 붙였다(소스 정규식은 M04c 를 못 봤다).
+ *   이름을 따로 둔 까닭 — 옛 `sweepInWorktree` 에 옵션을 얹으면 옛 코드에서 시험이 옵션을 무시하고 **진짜 사본 스윕**을 돈다.
+ */
+export function sweepWithRunner(at, { runner = runInWorktree, write = (s) => console.error(s) } = {}) {
   /* ★이름은 실행마다 유일(`_worktree-run.mjs`) — 옛 고정 사본 이름은 동시 실행끼리 부딪쳤고, 선제 remove 는
    *   남의 사본을 지웠다(0336 A7 결정 9). `at` 을 직접 주면 그 경로를 그대로 쓴다(이미 있으면 add 가 큰 소리로 실패). */
-  const r = runInWorktree(ROOT, (wt) => {
+  const r = runner(ROOT, (wt) => {
     const rows = sweep(wt);
     // ★사본이 **얼마나 더러워졌나** — 「사본에서 돌린다」가 값을 한 증거다.
     const dirty = execFileSync('git', ['-C', wt, 'status', '--short'], { encoding: 'utf8' })
       .split('\n').filter(Boolean).length;
     return { rows, dirty };
   }, { tag: 'lumi-sweep', ...(at ? { wt: at } : {}) });
-  // 정리 실패는 판정이 아니다 — 숨기지 않고 말한다.
-  if (!r.cleanup.ok) console.error(`⚠️ [0228-cli-sweep] 정리 실패(스윕 판정 아님): ${r.cleanup.detail}`);
+  // 정리 실패는 판정이 아니다 — 숨기지 않고 말한다. ★F177(c) 대체 경로가 구한 성공 판도 말한다(`!ok ∨ cause≠none`).
+  const notice = cleanupNotice(r.cleanup);
+  if (notice) write(`⚠️ [0228-cli-sweep] (스윕 판정 아님) ${notice}`);
   if (r.error) throw r.error;
   return r.value;
 }

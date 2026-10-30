@@ -29,7 +29,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { isMain } from '../_is-main.mjs';
-import { runInWorktree } from '../_worktree-run.mjs';
+import { runInWorktree, cleanupNotice } from '../_worktree-run.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || `--${k}=${d}`).split('=').slice(1).join('=');
@@ -157,6 +157,19 @@ export function audit(qaOut, wt) {
   };
 }
 
+/**
+ * 사본에서 `audit` 을 돌리고 정리 보고를 낸다 — `runner`(사본 만들기) · `write`(정리 보고 출력)를 주입받는다(기본값 = 실제).
+ * ★qa-F177 후속: 출력 조건(`if (notice)`)을 시험이 **행동으로** 잡게 메인 블록에서 뺐다(소스 정규식은 M04d 를 못 봤다).
+ * 선제 remove 없음 — 남의 실행 중인 사본을 지웠다. 정리 실패는 판정이 아니라 보고다.
+ */
+export function auditInWorktree(qaOut, wtArg, { runner = runInWorktree, write = (s) => console.error(s) } = {}) {
+  const run = runner(ROOT, (wt) => audit(qaOut, wt), { tag: 'lumi-gate', ...(wtArg ? { wt: wtArg } : {}) });
+  // ★F177(c) 대체 경로가 구한 성공 판도 말한다(`!ok ∨ cause≠none`).
+  const notice = cleanupNotice(run.cleanup);
+  if (notice) write(`⚠️ [0232-gate-audit] (감사 판정 아님) ${notice}`);
+  return run;
+}
+
 if (isMain(import.meta.url)) {
   const qaFile = arg('qa', '');
   const wtArg = arg('wt', '');   // 비우면 실행마다 유일한 이름(`_worktree-run.mjs` · 0336 A7 결정 9)
@@ -165,9 +178,7 @@ if (isMain(import.meta.url)) {
     ? readFileSync(qaFile, 'utf8')
     : (() => { throw new Error('0232-gate-audit: `--qa=<파일>` 로 `qa` 출력을 주라(게이트를 두 번 돌리지 않는다)'); })();
 
-  // 선제 remove 없음 — 남의 실행 중인 사본을 지웠다. 정리 실패는 판정이 아니라 보고다.
-  const run = runInWorktree(ROOT, (wt) => audit(qaOut, wt), { tag: 'lumi-gate', ...(wtArg ? { wt: wtArg } : {}) });
-  if (!run.cleanup.ok) console.error(`⚠️ [0232-gate-audit] 정리 실패(감사 판정 아님): ${run.cleanup.detail}`);
+  const run = auditInWorktree(qaOut, wtArg);
   if (run.error) throw run.error;
   const r = run.value;
 

@@ -71,7 +71,7 @@ test('V4 — ★★**뮤테이션: 하네스를 죽이면 그 라우트를 안 �
    *   옛 판은 ② 를 ① 의 단언 끝에 묶어, 전수 부하 때 `.git/worktrees/<id>` 가 `Permission denied` 로 안 지워지면
    *   (원자료 `_workspace/0321/leak-cause.txt` · 이 기계의 읽기 전용 속성/남의 핸들) **뮤테이션이 맞았는데 빨개졌다**.
    *   ⇒ ② 의 실패는 **숨기지 않고**(진단 + stderr + 남은 이름) ① 을 빨갛게 하지 않는다. 치우기: `git worktree prune`.
-   *   ⛔재시도·대기 없음. */
+   *   ★F176 뒤로는 정리 경로에 상한 재시도·대기가 있다(`_worktree-run.mjs` S1~S3 · `RETRY_MAX`·`RETRY_DELAY_MS`) — 이 시험은 그것을 안 고른다. */
   const r = runInWorktree(ROOT, (wt) => {
     const target = join(wt, 'tools/wordbreak-sweep.mjs');
     const before = readFileSync(target, 'utf8');
