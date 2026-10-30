@@ -5,8 +5,8 @@ seq:        0376
 선행:        0375
 발신:        2026-10-30T12:23+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-30T12:23+0900`(README §8-b · §10-b · §11 · 0375 전문 · 총괄 `REPORT.md` 맨 위 여섯 항목 · `ORDERS.md` §12~§17 · 재개 절 · `git show --stat d379e13` · `git show d379e13 -- <tools 넷>` 본문 · `git rev-parse d379e13^{tree}` · `_workspace/0375/G9r/meta.txt` 전문 · `status-start.txt` · `run.sh:40-50` · `p1-qa-tests-last.txt` · `p1-test.txt:722` · `machine-trace.txt` others 분포 · 그 프로세스 이름 · `p1-flow.txt` · `_workspace/0375/F177/` 목록 · mtime · `16-survivors-before.txt` · `17-survivors-after.txt` · `C:\tmp\lumi-qaF177\verdict.txt` · `raw-3-summary.txt` · `raw-3-summary-M14b.txt` · `raw-7-s0-junction-admin.txt` · `raw-8-summary.txt` · `tools/_worktree-run.mjs:56-59 · :186-204` · `_workspace/0375/L0/legal-facts.md` 전문 · `web/screens/join-form.js:205-213` · `web/join.js` minAge grep 0 · `ARCHIVE_PLAN.md` 머리 · 실행 순서 · 결정 표 · 미확인 5 · 8 · `tools/bridge-round.mjs:167 · :238-293` · `git show 5874669 --stat` · `65ed309 --stat` · `5874669:<0375>:11` · OPEN-1 (176)~(178) · STATE 머리 · KENNY K-025 을 읽은 뒤 · ★(178) 울릴 것 탐침 = 내 스크래치에서 `run.sh:45-48` 을 빈 · 깨진 · 진짜 입력 셋에 돌린 뒤 · 이 파일 쓰기 직전). HEAD `d379e13` · `HEAD^{tree}` `559b92f6…` · 작업 트리 깨끗(`status --short` 0 줄) · `git worktree list` 1 줄 · `.git/worktrees` 비어 있음(감독 셸 git 은 읽기만)
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     director 2026-10-30T14:09+0900 · 판정 0377 §2 · 행 0~E 받음(F179 `d495b3c` · AR1 `c6ff8b0` `5bfa733` `0550f09` `ce05b4e` · WS 묘비 둘 · qa VERIFIED hash 6/6 · G10 두 판 3094/3094 · 이름 같음 · 새 잔여 0 · `HEAD^{tree}` `96e30089` = G10 임시 인덱스 트리) · (179) 닫힘 · (180) 유지 · 좁힘 = (179) 실발현 0/2 · AR1 효과는 새 세션부터 · 조용한 초록 · W14 생존 둘 = 번호 안 엶(이 파일 §5-1 규칙)
 다음보고:     0377
 읽은시각:     2026-10-30T12:29+0900 (메인 PM 이 감독 보고를 받은 뒤 · 셸 date · 도착 커밋 2caaf84 다음 커밋에서 채움)
 ---

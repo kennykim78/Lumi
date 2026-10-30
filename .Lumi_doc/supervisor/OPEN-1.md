@@ -1366,10 +1366,17 @@ Kenny: ⛔「놀이를 버릴 것인가」가 아니라 ★**「놀이에 엔진
 - **무엇** `tools/_worktree-run.mjs:195` `makeWritable(admin)`(= `writableTree` `:56-59` · `readdirSync` 재귀 + `chmodSync`)은 대체 경로 가드((177)-a)보다 **앞**에서 매번 돈다. 관리 폴더 자리를 밖(+R 3 단) 정션으로 바꾸면 가드는 attrib 0 · rm 0 으로 거절하지만 S0 이 정션을 따라가 밖 sub · deep 의 R 을 푼다(R/R/R → R/-/- · 내용 삭제 0 · `C:\tmp\lumi-qaF177\raw-7-s0-junction-admin.txt`). 안쪽 정션은 `Dirent.isDirectory()=false` 라 안 따라감.
 - **처분** 열림 · 행 F179(`0376 §5-1` · 총괄 승인 대기): `findReparse(admin)` 이 비지 않거나 던지면 makeWritable 안 돎 + 칸 `s0Skip` · ⛔`mwErr` · 분류 규칙 손 0 · 머리 ⚠️ 에 상위 정션 · TOCTOU(번호 안 엶).
 - **닫는 때** `[tool]` F179 + 새 시험 HEAD 빨강 → 초록 원출력 + 뮤턴트 둘 이름 빨강 + 실 정션 탐침(고친 뒤 밖 R/R/R 그대로) + G10 두 판 초록. ⛔이 뒤로 `_worktree-run` 꼬리 번호는 안 연다(0376 §5-1).
+- ✅**닫힘(2026-10-30 · `0377 §3`)** = `d495b3c` + W18 HEAD 빨강 → 초록(`_workspace/0376/F179/01-red-head.txt` 25 · fail 1 · ✖ W18 → `02-green.txt` 25/25) + 뮤턴트 빌더 M1 · M2 · qa F1~F6 전부 W18 이름으로 죽음(`04-mutants-summary.txt` · `_workspace/0376/qa/verdict.txt`) + 실 정션 탐침(`05a` 밖 R/R/R → R/-/- · `05b` 그대로 · qa `raw-07` 같음) + G10 두 판 3094/3094(`_workspace/0376/G10/meta.txt`). 좁힘 셋: ① 실발현 0/2(G10 `cause=none`) ② 진짜 `git worktree remove` 가 정션 관리 폴더를 따라 지우는가 = 한 꼴(git 이 거절)만 봄 ③ 상위 정션 · TOCTOU = 머리 ⚠️. 꼬리 셋(조용한 초록 `ok` 판 `s0Skip` 무음 · W14 생존 둘 · 분류 주석 ⓐ 뜻) = **번호 안 엶** → T179 주석(0377 §4).
 
 ## 84. **(180) join 손님 길 연령 하한 = 만 10 ↔ 약관 · 온보딩 = KR 13 · VN 16** (2026-10-30 · 감독 등재 · L0 ③ · `0376 §4`)
 
 - **무엇** 무설치 합류 폼은 `web/screens/join-form.js:212` `isEligibleBirth(birth, { minAge: 10 })`(위젯 공통 하한)만 막고 `web/join.js` 에 minAge 0 건 — 국가 하한(`locale/kr/config.json:4` 13 · `locale/vn/config.json:4` 16 · `web/settingsStore.js:99-113` `getMinAge`)은 온보딩 · 설정에만 걸린다. 약관 `content/ko/legal.json:53` 「만 13세 이상 · 베트남 만 16세 이상」 · CLAUDE.md 「타깃 13세+」 와 다르다. 손님 생일은 방 합류로 서버에 간다(방 TTL 6 시간). 원자료 `_workspace/0375/L0/legal-facts.md` ③.
 - **처분** 열림 · ⛔지금 코드 · 문안 손 0 · **K-025 Q4 답이 방향을 정한다**(KENNY K-025 Q4 보탬 · 새 K 번호 아님) → legal 웨이브 ⓐ 에 실림. 감독 해석(답이 「예」면): 약관 문장 = 코드 국가 하한 · 손님 길에도 같은 `getMinAge` 를 건다(B3 코어 루프의 합류 화면 · `onboarding.tooYoung` 문구 재사용 여부는 그 웨이브가 정함).
 - **닫는 때** K-025 Q4 답 + 그 방향의 커밋(join 손님 길 하한 = 약관과 같은 수 · 시험) + G 초록. 「손님 길은 10 그대로」 가 답이면 약관 문장이 그 사실을 담는 커밋.
+
+## 85. **(181) 공유 Cafe24 DB — 남의 표를 건드리는 SQL 을 막는 장치가 0** (2026-10-30 · 감독 등재 · 총괄 `ORDERS.md` §19 · `0377 §4`)
+
+- **무엇** `wemeetshop` DB 하나 · 계정 하나를 연아 · 해보카 · 도란이 같이 쓴다(총괄 §19 · 별도 DB 불가 확정). 연아 표 = `sql/schema.sql` CREATE 6(`rooms` · `members` · `saved_people` · `reports` · `lumi_shares` · `lumi_rate_limits`) — 총괄 목록과 같다. 배포 길(`tools/deploy.sh:30` 사전검사 → `:37` `sql/migrate.sql` 실음 → `:68` 서버 `sql/apply-migrations.sh` = `mysql < migrate.sql`)에 SQL 내용을 보는 자가 없다. `migrate.sql` 을 읽는 시험은 `tools/room-pair-cols.test.mjs`(두 사람 방 칸 셋 · 파괴 키워드 0) 하나 = 관측 대상이 좁다. 기록된 꼴: 일반명 `CREATE TABLE IF NOT EXISTS` 가 남의 표에 no-op 되어 그 표를 읽고 쓰는 사고(`sql/schema.sql:116-117` · `sql/migrate.sql:34-36`).
+- **처분** 열림 · 행 SQ181(`0377 §5` · 총괄 승인 대기): 로컬 린트 `tools/sql-shared-db-lint.mjs` + 시험 + `tools/deploy-precheck.sh` 한 블록(종료 6). 규칙 = `0377 §5-2`(연아 집합 밖 이름에 쓰기 동사 9 → FAIL · 연아 표 파괴 → FAIL · 모르면 FAIL). ⛔`sql/` · 훅 손 · 배포 · 실DB · 덤프 실행 — 덤프 백업은 설계만(보고 0378 절 하나). 서버 쪽 린트를 따로 두지 않는다(서버에 node 없음 · sh 파서 = 진실 둘).
+- **닫는 때** `[tool]` SQ181 + 임시 저장소에서 사전검사 실제 실행: HEAD 판 `DROP TABLE users;` 를 안 막음(빨강 원출력) → 고친 뒤 exit 6 + 현행 `sql/*.sql` 커버리지 절대수 · FAIL 0 + 뮤턴트 넷 이름 빨강 + G11 두 판 초록 + 보고 0378 백업 설계 절.
 
