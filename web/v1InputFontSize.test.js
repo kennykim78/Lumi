@@ -122,8 +122,8 @@ const SCENARIOS = [
   { id: 'people+add', url: '/public/index.html#/people', seed: 'people', acts: ['peopleAdd', 'pickers'] },
   { id: 'party nickname sheet', url: '/public/index.html#/party', seed: 'self', acts: ['partyNick'] },
   { id: 'settings rows', url: '/public/index.html#/settings', seed: 'people', acts: ['settingsRows', 'pickers'] },
-  { id: 'result couple date', url: '/public/index.html#/couple?s=date&r=1', seed: 'self', session: resumeCouple('date'), acts: [] },
-  { id: 'result couple bond', url: '/public/index.html#/couple?s=bond&r=1', seed: 'self', session: resumeCouple('bond'), acts: [] },
+  { id: 'result couple date', url: '/public/index.html#/couple?s=date&r=1', seed: 'self', session: resumeCouple('date'), ready: 'select.save-row-card__select', acts: [] },
+  { id: 'result couple bond', url: '/public/index.html#/couple?s=bond&r=1', seed: 'self', session: resumeCouple('bond'), ready: 'select.save-row-card__select', acts: [] },
   { id: 'party save rows (static mount)', url: '/public/index.html#/legal/terms', seed: 'self', acts: ['mountSaveRows'] },
   { id: 'join.html', url: '/public/join.html', seed: 'none', acts: ['pickers'] },
   /* 0358 W3 — 글꼴 전수(I5) 때문에 더한 라우트 넷. ★I5 만 쓰는 것이 아니다 — 같은 걸음을 I0 · I1 · I6 도 돈다(모든 시나리오가 한 walk 를 공유).
@@ -224,12 +224,12 @@ function walk() {
         const errors = [];
         page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
         await page.goto(`${base}${sc.url}`, { waitUntil: 'networkidle', timeout: 30000 });
-        await page.waitForSelector('h1, h2, form, input', { timeout: 8000 }).catch(() => {});
+        const rendered = await page.locator(sc.ready || 'h1, h2, form, input').filter({ visible: true }).first().waitFor({ state: 'visible', timeout: 8000 }).then(() => true, () => false);
         await page.waitForTimeout(500);
         for (const a of sc.acts) await ACTIONS[a](page);
         await page.waitForTimeout(250);
         const r = await page.evaluate(collectInPage);
-        out.push({ id: sc.id, errors, ...r });
+        out.push({ id: sc.id, errors, rendered, ...r });
         await ctx.close();
       }
       return out;
@@ -244,6 +244,7 @@ function walk() {
 test('I0 ★대조군 — 출처 셋(`.input` · 별명 시트 `input.birth-field` · 사람 검색)이 실제로 렌더됐다 · pageerror 0', { skip: SKIP }, async (t) => {
   const R = await walk();
   for (const r of R) assert.deepEqual(r.errors, [], `${r.id} pageerror`);
+  for (const r of R) assert.equal(r.rendered, true, `★(163) ${r.id} 첫 머리가 안 섰다`);
   const by = Object.fromEntries(R.map((r) => [r.id, r]));
   assert.ok(by['onboarding'].probes.dotInput != null, '온보딩에 .input 칸이 없다 — 자가 썩었다');
   assert.ok(by['people+add'].probes.peopleSearch?.visible, '사람 목록 검색 칸이 안 보인다 — 자가 썩었다');

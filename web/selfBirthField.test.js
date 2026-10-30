@@ -130,13 +130,13 @@ const clickLeap = (page, label) => page.locator('.onb-birth .birth-picker__leap 
 
 async function startAndLand(page) {
   await page.locator('[data-act="start"]').click();
-  await page.waitForFunction(() => !!localStorage.getItem('lumi:selfBirth'), null, { timeout: 5000 }).catch(() => {});
+  const saved = await page.waitForFunction(() => !!localStorage.getItem('lumi:selfBirth'), null, { timeout: 5000 }).then(() => true, () => false);
   const stored = await page.evaluate(() => ({ birth: localStorage.getItem('lumi:selfBirth'), cal: localStorage.getItem('lumi:selfBirthCal'),
     keys: Object.keys(localStorage).filter((k) => k.startsWith('lumi:')).sort() }));
   await page.waitForTimeout(1500); // 환영 → 홈
   await page.evaluate(() => { location.hash = '#/today'; });
   const landed = await page.locator('.v2-steps').first().waitFor({ state: 'visible', timeout: 15000 }).then(() => true, () => false);
-  return { stored, landed };
+  return { stored, landed, saved };
 }
 
 let walked = null;
@@ -193,15 +193,16 @@ function walk() {
         if (k === 'unknown' && land.landed) {
           await page.locator('.v2-step__next').first().click();
           await page.locator('.v2-step__act').first().click();
-          await page.locator('.v2-step__pillars').first().waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
-          almanac = await page.evaluate(() => {
+          const pillarsShown = await page.locator('.v2-step__pillars').first().waitFor({ state: 'visible', timeout: 10000 }).then(() => true, () => false);
+          almanac = await page.evaluate((shown) => {
             const row = document.querySelector('.v2-step__pillars');
             if (!row) return null;
             return {
+              pillarsShown: shown,
               cards: [...row.children].map((c) => ({ cls: c.className, hidden: c.getAttribute('aria-hidden'), text: c.textContent })),
               notes: [...document.querySelectorAll('.v2-step__precision')].map((n) => n.textContent),
             };
-          });
+          }, pillarsShown);
         }
         r.leap[k] = { shown, picked, land, errors, almanac, sent: sent.filter((s) => !s.startsWith('GET ')) };
         await ctx.close();
@@ -302,6 +303,7 @@ test('R1 plan B — opens expanded · collapses on a valid date · start is on s
     assert.equal(s.after.toggle, KO.birth.pickerOpen);
     assert.equal(s.after.toggleExpanded, 'false');
     assert.ok(s.after.startBottom <= s.after.innerHeight, `${tag} 시작하기 아래 끝 ${s.after.startBottom} > ${s.after.innerHeight}`);
+    assert.equal(s.land.saved, true, `★(163) ${tag} 저장 기다림이 안 풀렸다`);
     assert.equal(s.land.stored.birth, '1997-07-15');
     assert.equal(s.land.stored.cal, null, `${tag} 양력 사용자 메타 키 0`);
     assert.ok(!s.land.stored.keys.includes('lumi:selfBirthCal'));
@@ -321,6 +323,7 @@ test('R2 lunar month without a leap — no weekday row · 29 days from the first
   assert.equal(after.panel, false);
   assert.equal(after.text, '1997.06.15', '칸 = 음력 날짜 글자');
   const want = rawSolar(1997, 6, 15, false);
+  assert.equal(land.saved, true, '★(163) 음력 저장 기다림이 안 풀렸다');
   assert.equal(land.stored.birth, want);
   assert.deepEqual(JSON.parse(land.stored.cal), { v: 1, cal: 'lunar', lunar: '1997-06-15', leap: false, solar: want });
   assert.equal(land.landed, true);
@@ -340,6 +343,7 @@ test('R3 a leap month — the row shows unpicked · three answers save the right
     assert.equal(x.shown.leapWrapLive, null, '윤달 줄 자신은 aria-live 0');
     assert.deepEqual(x.shown.leap, [`${KO.onboarding.leapNo}:false`, `${KO.onboarding.leapYes}:false`, `${KO.onboarding.leapUnknown}:false`], `${k} 안 고름 = checked 0`);
     assert.equal(new Set(x.shown.leapWidths).size, 1, `${k} 셋 같은 폭(몰라요 축소 0)`);
+    assert.equal(x.land.saved, true, `★(163) ${k} 저장 기다림이 안 풀렸다`);
     assert.equal(x.land.stored.birth, want[k][0], `${k} 저장 양력`);
     const meta = JSON.parse(x.land.stored.cal);
     assert.equal(meta.leap, want[k][1], `${k} 메타 leap`);
@@ -393,6 +397,7 @@ test('R7 the other four have no calendar choice · no direct digitsToISO read of
 test('R9 unknown leap + unknown hour — the missing day pillar stands like the empty hour slot · .3 note first', { skip: SKIP }, async () => {
   const a = (await walk()).leap.unknown.almanac;
   assert.ok(a, '만세력 걸음이 안 섰다');
+  assert.equal(a.pillarsShown, true, '★(163) 만세력 행이 안 보였다');
   const day = a.cards.find((c) => c.cls.includes('--day'));
   const hour = a.cards.find((c) => c.cls.includes('--hour'));
   assert.ok(day.cls.includes('v2-step__pillar--empty'), '빠진 일주 = 빈 카드');
