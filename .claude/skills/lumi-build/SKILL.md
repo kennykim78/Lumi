@@ -85,7 +85,7 @@ Lumi 전문 에이전트·도구 스킬을 **생성 → 검증** 파이프라인
 api/·결제·딥링크·sql 변경 → `security-auditor`(SQL 인젝션·결제 무결성·방 접근·PII·매운맛). 정리 → `refactorer`(한 관심사), 이후 재검증.
 
 ### Phase 5 — 릴리스 게이트 & 보고
-`lumi-qa` 전체 게이트 → UI 변경엔 `lumi-run`+`lumi-screens` → 보고(`file:line`·증거·gap). 빨간 상태 done 금지. 하네스 변경은 CLAUDE.md 변경 이력에.
+`lumi-qa` 전체 게이트 → UI 변경엔 `lumi-run`+`lumi-screens` → 보고(`file:line`·증거·gap). 빨간 상태 done 금지. 하네스 변경은 `_archive/202610/CLAUDE_변경이력.md` 맨 아래 표에(CLAUDE.md 에는 포인터만).
 
 ### Phase 6 — 감독 심사 & 다음 (`lumi-direct`)
 - **갈림길(README §10-b)을 만나면** Phase 도중이라도 §10-d 패킷을 쓰고 `lumi-director` 를 부른다 — Kenny 에게 먼저 묻지 않는다.
