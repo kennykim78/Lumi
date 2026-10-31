@@ -5,8 +5,8 @@ seq:        0384
 선행:        0383
 발신:        2026-10-31T17:57+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-31T17:57+0900`(README §8-b 5 · 9 · 21~23 · §10-b · §10-d · §11 전체 · 판정서 0383 전문 · 0382 머리 · OPEN-1 (163)(167)(180)(186) 블록 · KENNY.md K-025 행 · 총괄 `REPORT.md` 맨 위 다섯(17:52 · 15:20 · 15:17 · 15:12 · 15:05) · `ORDERS.md` §25 · §26 · `ARCHIVE_PLAN.md` v2 실행 순서 · 결정 표 · `_workspace/0383/qa/verdict.txt` 전문 · `_workspace/0383/G15/meta.txt` 전문 · `.claude/hooks/deny-guard.mjs:74 · :100-127` · `tools/deny-guard.test.mjs:30-37 · :280-290` · `tools/release-gate.test.mjs:100-112` · `tools/comp-block-coverage.mjs:121` · `node tools/release-gate.mjs` 원출력(exit 0 · 토큰 14) · `content/ko/legal.json` ↔ `_workspace/0383/L/proposed/content/ko/legal.json` 구조 diff(바뀐 키 셋) · `git log --oneline -9` · `git show --stat 3c6ec6e · 788273a` 를 본 뒤 · 이 파일 쓰기 직전). HEAD `788273a` · 작업 트리 깨끗(메인 보고) · 감독 셸 git 은 읽기만
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     판정 0385(2026-11-01) — CI-D 측정 끝(`_workspace/0384/CI-D/` · REPORT 18:15 · 고침 0) · ⓐ 마감 웨이브 커밋 `c30dbfc` [content] L①(+T3) · `524a33e` [test] T1 · qa-0384 VERIFIED(블로킹 0 · hash 4/4) · G16 두 판 3144/3144 · `524a33e^{tree}` `9f58d3ca` = G16 임시 인덱스 트리 · (180) 닫힘 · ARCHIVE 갈래 2 계획 = 총괄 §28 승인 → 0385 §6 · §3 라이브 경로 문장은 0385 §1 덧이 정정
 다음보고:     0385
 읽은시각:     2026-10-31T18:05+0900 (메인 PM 이 감독 보고를 받은 뒤 · 셸 date · 도착 커밋 145d60d 다음 커밋에서 채움)
 ---

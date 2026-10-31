@@ -5,8 +5,8 @@ seq:        0383
 선행:        0382
 발신:        2026-10-31T15:05+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-31T15:05+0900`(총괄 `ORDERS.md` §24 · 야간 종료 절 · §25 전문 · `_workspace/0382/k025-brief.md` 전문 · `_workspace/0375/L0/legal-facts.md` 전문 · `content/ko/legal.json` 전문 · OPEN-1 (133)(163)(167)(180)(182)(185) 블록 · KENNY.md K-025 행 · 판정서 0381 머리 · §3 · 0382 머리 · §5-3 · §6 · §8 · README §8-b 1~22 · §11-e · `node tools/release-gate.mjs` 원출력(exit 0 · 토큰 14) · `node tools/comp-coverage-matrix.mjs`(exit 0 · 130 줄) · `web/join.js:10 · :63 · :765-780 · :890-915 · :1036-1060 · :1072` · `web/screens/join-form.js:190-215` · `web/settingsStore.js:15-35 · :90-116` · `web/ui/birthField.js:85-95` · `web/i18nClient.js:30-77` · `web/ui/BirthPicker.js:1-30 · :99-130 · :465-480` · `web/screens/onboarding.js:150-160` · `web/screens/v2-room-view.js:436-470` · `web/screens/friend.js:109-110` · `.claude/skills/lumi-contract/contract.mjs` `SURFACE_OWNS` · `.claude/skills/lumi-design-studio/SKILL.md:14-46` · `_workspace/design/RC28-R/brief.md` · `_comp-import/live-Yeona-Redesign.dc.html:1070-1080 · :2066-2080` · `_comp-import/live-Lumi-v2.dc.html:68-74` · `tools/comp-block-coverage.mjs:105-125` · 클로드 디자인 `list_files` = **403 `needs_design_scopes`** 를 본 뒤 · 이 파일 쓰기 직전). HEAD `49ec673` · 작업 트리 = 메인 작업 둘(`.claude/hooks/deny-guard.mjs` · `tools/deny-guard.test.mjs` · 총괄 §25-3 · 감독 손 0) · 감독 셸 git 은 읽기만 · ↳ 쓰기 끝 무렵 메인이 `4f51bac`(deny-guard `_archive` · §25-3)를 커밋함(`git log -1` · 감독 파일과 겹침 0)
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     후속 0384 · 0385 가 이음 — 코드 몫 J `3c6ec6e` · L2 `fbc5c3a` · C① `9bd90c8` · C② `9d51bf4` · CB `788273a`(0384 받음 · G15) · 행 L 은 L① `c30dbfc`(0385 받음 · G16) · 남은 Q3W(Kenny 문안 선택 대기 · KENNY K-025) · D1 RC29-S(`/design-login` 대기 · 브리프 `_workspace/design/RC29-S/brief.md`)는 그 자리에서 산다 · ⛔67~73 은 0385 §7 「그대로」 줄이 다시 든다
 다음보고:     0384
 읽은시각:     2026-10-31T15:14+0900 (메인 PM 이 감독 보고를 받은 뒤 · 셸 date · 도착 커밋 다음 커밋에서 채움)
 ---
