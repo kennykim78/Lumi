@@ -80,6 +80,8 @@ async function newPageWithErrors(context, sink) {
 const server = await startServer();
 const browser = await chromium.launch();
 const errors = [];
+const SCENARIOS_TOTAL = 3; // A · C · B
+const ran = []; // 블록 끝까지 돈 시나리오(= 도달 수. 통과 여부는 종료 코드가 정한다 — fail() 은 던지지 않는다)
 try {
   // ── A) 첫 실행 온보딩 회귀 가드(W6-1): 미확인 컨텍스트에서 스플래시→내 정보 온보딩이
   //    나오고, hashchange 로 우회되지 않는가.
@@ -99,6 +101,7 @@ try {
     await page.waitForTimeout(1200);
     const afterBypass = await page.locator('[data-role="birth"]').count();
     if (afterBypass !== 1) fail(`onboarding BYPASSED via hashchange — couple screen rendered (onboarding birth inputs=${afterBypass})`);
+    ran.push('A');
     await ctx.close();
   }
 
@@ -113,16 +116,22 @@ try {
     await page.waitForSelector('[data-act="createRoom"]', { timeout: 10000 }); // 홈 렌더(케미 보드 CTA · 온보딩 종료)
     // 궁합 진입 → 친목(bond) 엔트리 모듈(friend-entry.js): 내 정보 카드(재입력 0) + 친구 생일 단일 입력.
     //   무상황 #/couple = mapRelationToLens → bond, self 보유 → renderCoupleEntry('bond').
+    //   KR 기본 길(COUPLE_DOOR_FLAG 켜짐): 앱이 `#/couple` 을 `#/v2/couple` 로 갈음 이동(web/app.js `case 'couple'`).
+    //   v1 요소(friendBirth · editInfo)는 이 길에 없다 — v1 은 플래그 꺼짐(VN)에서 산다(지우지 않음).
+    //   v2 궁합 면의 상대 생일 칸 = `.v2-skeleton__target-input` (제품에 이미 있는 클래스).
     await page.evaluate(() => { location.hash = '#/couple'; });
-    await page.waitForSelector('[data-role="friendBirth"]', { timeout: 10000 });
-    // 내 정보 카드(편집 어포던스) 노출 = self 표시(재입력 강요 0).
-    const selfCard = await page.locator('[data-act="editInfo"]').count();
-    if (selfCard !== 1) fail(`couple entry must show self info card (no re-entry), got editInfo=${selfCard}`);
-    // 내 생일 date 재입력 0(엔트리는 친구 생일 numeric 오버레이만 · self birth 재요청 없음).
+    await page.waitForSelector('.v2-skeleton__target-input', { timeout: 10000 });
+    const coupleHash = await page.evaluate(() => location.hash);
+    if (!/^#\/v2\/couple(\?|$)/.test(coupleHash)) fail(`#/couple must be replaced by #/v2/couple on the KR default path, got "${coupleHash}"`);
+    // 내 생일 재입력 0: 온보딩 전속 birth 칸 0 · date 입력 0 · 숫자 입력은 상대 칸 정확히 1개(self 재요청 없음).
+    const onboardingBirthAgain = await page.locator('[data-role="birth"]').count();
+    if (onboardingBirthAgain !== 0) fail(`couple entry must not re-request self birth (onboarding birth inputs=${onboardingBirthAgain})`);
     const coupleDates = await page.locator('input[type=date]').count();
     if (coupleDates !== 0) fail(`couple entry must not re-request self birth (date inputs=${coupleDates})`);
-    const friendInputs = await page.locator('[data-role="friendBirth"]').count();
-    if (friendInputs !== 1) fail(`couple entry must show exactly 1 friend birth input, got ${friendInputs}`);
+    const friendInputs = await page.locator('.v2-skeleton__target-input').count();
+    if (friendInputs !== 1) fail(`couple entry must show exactly 1 partner birth input, got ${friendInputs}`);
+    const numericInputs = await page.locator('input[inputmode="numeric"]').count();
+    if (numericInputs !== 1) fail(`couple entry must show exactly 1 numeric birth input (partner only), got ${numericInputs}`);
     // 재방문(리로드) → 온보딩 미재노출(스플래시 0 · 바로 홈). 홈 라우트로 되돌린 뒤 리로드
     //   (직전 #/couple 해시가 리로드에 남으면 홈이 아니라 궁합 엔트리가 뜨므로).
     await page.evaluate(() => { location.hash = '#/'; });
@@ -130,13 +139,14 @@ try {
     await page.waitForSelector('[data-act="createRoom"]', { timeout: 10000 });
     const splashAgain = await page.locator('.onboarding-splash').count();
     if (splashAgain !== 0) fail('returning user must skip onboarding (no splash on reload)');
+    ran.push('C');
     await ctx.close();
   }
 
   // ── B) 핵심 루프: 연령 확인 상태에서 궁합 reveal(게이트와 격리 — 확인 플래그 선주입).
   const ctx = await browser.newContext();
   await ctx.addInitScript(() => {
-    try { localStorage.setItem('lumi:ageConfirmed', '1'); } catch {}
+    try { localStorage.setItem('lumi:ageConfirmed', '1'); localStorage.setItem('lumi:selfBirth', '1996-04-12'); } catch {}
   });
   const page = await newPageWithErrors(ctx, errors);
 
@@ -144,30 +154,33 @@ try {
   await page.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
   await page.waitForSelector('[data-act="createRoom"]', { timeout: 10000 });
 
-  // 2) 2인 궁합 진입(해시 라우팅) → self 없음 → A·B 폼(생일 입력 2개, numeric 텍스트) 노출.
+  // 2) 2인 궁합 진입(해시 라우팅) → KR 기본 길 `#/v2/couple`. v2 궁합 면은 내 생일(self)이 있어야 서고
+  //    (self 없음 = 홈 링크뿐, 입력 칸 0 — 제품 의도 · web/app.js renderV2CoupleStepsRoute) 상대 생일 칸 1개만 받는다.
+  //    ⇒ 시나리오 B 는 self 생일을 선주입한다(연령 확인 플래그와 같은 방식 · 온보딩과 격리).
   await page.evaluate(() => { location.hash = '#/couple'; });
-  await page.waitForSelector('input[inputmode="numeric"]', { timeout: 10000 });
+  await page.waitForSelector('.v2-skeleton__target-input', { timeout: 10000 });
   const birthCount = await page.locator('input[inputmode="numeric"]').count();
-  if (birthCount < 2) fail(`expected 2 birth inputs, got ${birthCount}`);
+  if (birthCount !== 1) fail(`expected 1 partner birth input (self pre-seeded), got ${birthCount}`);
 
-  // 3) 결정론 입력(고정 생일) → reveal(자동 포맷 'YYYY.MM.DD' → read 시 ISO).
-  await page.locator('input[inputmode="numeric"]').nth(0).fill('1996.04.12');
-  await page.locator('input[inputmode="numeric"]').nth(1).fill('1993.11.08');
-  await page.locator('.btn--primary.btn--block').first().click();
+  // 3) 결정론 입력(고정 상대 생일) → 다음 → 관계 고르기("고르지 않고 볼게요" = 면 없는 길) → 걸음.
+  await page.locator('.v2-skeleton__target-input').fill('1993.11.08');
+  await page.locator('.v2-skeleton__go').click();
+  await page.locator('button[data-face="none"]').click();
 
-  // 4) 친목(bond) 바인드 모듈(friend.js) 점수 렌더 + 정수[0..100] 어설션(엔진 generatePairwise↔UI 경계).
-  //    범용 "둘의 궁합"(ChemistryCard) 폐기 → 무상황 #/couple 은 mapRelationToLens 로 bond 렌즈.
-  await page.waitForSelector('[data-testid="chem-score"]', { timeout: 10000 });
-  const scoreText = (await page.locator('[data-testid="chem-score"]').first().textContent()) || '';
-  const score = Number(scoreText.trim());
-  if (!Number.isInteger(score) || score < 0 || score > 100) {
-    fail(`chemistry score not a valid 0..100 integer: "${scoreText}"`);
-  }
+  // 4) v2 궁합 걸음 렌더(엔진 judgeCouple ↔ UI 경계) — 걸음 4개가 정해진 순서로 서고 각 걸음에 글이 있다.
+  //    (v1 의 chem-score 정수[0..100] 는 이 길에 없다 — v2 는 점수가 아니라 걸음·밴드를 낸다.)
+  await page.waitForSelector('[data-couple-step="attract"]', { state: 'attached', timeout: 10000 });
+  const steps = await page.evaluate(() =>
+    [...document.querySelectorAll('[data-couple-step]')].map((e) => [e.getAttribute('data-couple-step'), (e.textContent || '').trim().length]));
+  const stepNames = steps.map((s) => s[0]).join(',');
+  if (stepNames !== 'attract,tension,flow,understand') fail(`couple steps must be attract,tension,flow,understand, got "${stepNames}"`);
+  if (steps.some((s) => s[1] < 1)) fail(`every couple step must carry text, got lengths ${JSON.stringify(steps.map((s) => s[1]))}`);
 
+  ran.push('B');
   if (errors.length) fail('console errors: ' + JSON.stringify(errors));
 
   if (!process.exitCode) {
-    console.log(`✓ E2E PASS · age gate blocks hash-bypass · home rendered · couple reveal · chemistry score=${score} · console errors=0`);
+    console.log(`✓ E2E PASS · scenarios=${ran.length}/${SCENARIOS_TOTAL} ${ran.join("")} (A onboarding-gate · C onboarding→couple-entry · B couple-reveal) · age gate blocks hash-bypass · home rendered · v2 couple steps=${steps.length} · console errors=0`);
   }
 } catch (e) {
   fail(e && e.message ? e.message : String(e));
