@@ -5,8 +5,8 @@ seq:        0385
 선행:        0384
 발신:        2026-10-31T23:58+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-10-31T23:58+0900`(README §8-b 21~25 · §10-b · §11 전체 · 판정서 0384 전문 · 0383 §8 금지 · OPEN-1 (180)(186)(187)(188) 블록 · KENNY.md 머리 · K-025 행 · 결정 표 머리 · 총괄 `REPORT.md` 23:50 · 22:06 · 18:55 · 18:15(CI-D) · 18:08 · 17:52 · 15:20 · 15:17 항목 · `ORDERS.md` §25~§29 · 야간 자율 절(22:1x) · `ARCHIVE_PLAN.md` v2 전문 · `_workspace/0384/qa/verdict.txt` 전문 · `_workspace/0384/G16/meta.txt` 전문 · `git show c30dbfc 524a33e`(메시지 · stat · release-gate.test diff) · `git rev-parse HEAD HEAD^{tree} HEAD:<4 파일>` · `git log origin/main..HEAD | wc -l` = 12 · `.claude/hooks/deny-guard.mjs:41-57 · :72-127` · `.vercelignore` · `web/contentClient.js:163 · :493` · `tools/smoke.sh:31-49 · :65-80` · `tools/smoke.test.mjs` 머리 · `web/joinPass.test.js:85-100` · `web/v2CrystalFrame.test.js:26` · `tools/suite-run.test.mjs:189-197` · `tests/e2e/run.mjs:19 · :48 · :117 · :124` · OPEN-1 블록 셈(스크래치 스크립트 · §8-b 22 정규식) 을 본 뒤 · 이 파일 쓰기 직전). HEAD `524a33e` · 작업 트리 깨끗 · 감독 셸 git 은 읽기만
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     판정 0386(2026-11-01) — (가) CI/health 복구 웨이브 커밋 `a7ef988` [test] C2 · `be7bcd2` [tool] C4 · `18a5691` [test] C3 · qa-0385 VERIFIED(블로킹 0 · hash 5/5) · G17 두 판 3148/3148 · 트리 `d7c202f9` = `HEAD^{tree}` · (나) AR0 · AR9-P 도착 → AR-D = 0386 §2-3~§2-5(AR9 승인 · §6-d 조건부 · B 동결 · 합본 12)
 다음보고:     0386
 읽은시각:     2026-11-01T00:06+0900 (메인 PM 이 감독 보고를 받은 뒤 · 셸 date · 도착 커밋 2b91df4 다음 커밋에서 채움)
 ---
