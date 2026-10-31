@@ -213,11 +213,9 @@ function walk() {
         const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 430, height: 932 } }));
         await fixClock(ctx);
         await ctx.addInitScript(({ seed, session }) => {
-          try {
-            localStorage.clear();
-            for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
-            if (session && !sessionStorage.getItem('v1fs-seeded')) { sessionStorage.setItem('v1fs-seeded', '1'); for (const [k, v] of Object.entries(session)) sessionStorage.setItem(k, v); }
-          } catch {}
+          localStorage.clear();
+          for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+          if (session && !sessionStorage.getItem('v1fs-seeded')) { sessionStorage.setItem('v1fs-seeded', '1'); for (const [k, v] of Object.entries(session)) sessionStorage.setItem(k, v); }
         }, { seed: SEEDS[sc.seed], session: sc.session || null });
         const page = await ctx.newPage();
         page.setDefaultTimeout(15000);
