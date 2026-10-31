@@ -3,7 +3,9 @@
  *
  * 규칙(이름 붙은 규칙 하나): `join.ageGate` — 무설치 합류(join.html)의 **자기 생일 입구 셋**은 온보딩 · 설정과
  *   같은 진실(`getMinAge(getCountry())` · `selfBirthVerdict`)로 나이 문을 단다. 막히면 문구 = `onboarding.tooYoung`({age}=그 나라 하한) ·
- *   room/save 요청 **0** · sessionStorage 멤버 **0**(막힌 생일은 어떤 경로로도 기기 밖으로 안 나간다). 통과면 생일 실린 요청 1.
+ *   room/save 요청 **0** · sessionStorage 멤버 **0**. 통과면 생일 실린 요청 1.
+ *   ★이 시험이 본 범위 = 제출 뒤 `api/*.php` 요청 · sessionStorage 멤버 두 키(`lumi:room:*:member` · `lumi:activeRoom`) · **노트가 서는 순간까지**.
+ *   그 뒤 늦은 요청 · 비-api beacon · URL hash · localStorage 는 이 시험이 안 본다(제품 탐침이 본 것은 시험이 안 본다 — 초록을 「어떤 경로로도 안 나간다」로 읽지 마라).
  *
  * 입구(web/join.js · 0383 J ① 절대수 3):
  *   E1 v1 합류 폼(코드 길 — codeJoinRoute: resolve → get → join) · E2 v2 두 사람 방 손님 폼(guestJoinView · 링크 길) ·
@@ -169,7 +171,12 @@ async function cell(c) {
         birthSeen,
       ]);
     } else {
-      await birthSeen;
+      // 통과 칸도 둘 중 먼저: 생일 실린 요청(정상) · tooYoung 노트(과잉 차단 — 요청은 오지 않는다). 새 상한 · 대기 없음.
+      await Promise.race([
+        page.waitForFunction(([sel, txt]) => [...document.querySelectorAll(sel)].some((n) => !n.hidden && n.textContent.trim() === txt), [NOTE_SEL, want]),
+        birthSeen,
+      ]);
+      assert.ok(!(await noteTexts(page)).includes(want), `★통과 칸인데 막힘 노트가 섰다(과잉 차단 — 하한 정확이 막혔다): ${J({ cell: c, birth: submit.digits, api: api.length })}`);
     }
     const notes = await noteTexts(page);
     const members = await memberKeys(page);
