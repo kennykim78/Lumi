@@ -17,19 +17,22 @@ const MISSING = !existsSync('content/ko/legal.json') && 'legal 팩 부재';
 
 test('R1 원래 결함 — `LEGAL-REVIEW` 가 로케일당 7건 · 총 14건', { skip: MISSING }, () => {
   const a = releaseAudit();
-  // ★축을 적는다: **7 = 로케일당 셀 수** · **14 = 토큰분 전체**. 지시 0042 는 7 로 물었고 둘 다 맞다.
-  // ★2026-08-19(0046 조건 1ⓑ) — **출처 축**이 생겼다. `Kenny 지목` 2건(과금·광고)이 붙어 **총 16**.
+  // ★축을 적는다: **ko 6 · vi 7 = 로케일당 셀 수** · **13 = 토큰분 전체**. 지시 0042 는 7 로 물었고 그때는 둘 다 7 이었다.
+  // ★2026-08-19(0046 조건 1ⓑ) — **출처 축**이 생겼다. `Kenny 지목` 2건(과금·광고)이 붙는다.
   //   두 출처를 **한 수로 뭉치면 「기계가 다 찾았다」로 읽힌다** — 그래서 갈라 단언한다.
-  assert.equal(a.token, 14, '토큰 파생분');
+  // ★2026-10-31(판정 0384 L①) — **14→13 · ko 7→6 · 총 16→15 · 자리표시 10→9.** 까닭: ko `terms.sections.1.body`
+  //   (연령 기준 문장)가 확정 문안으로 반영돼 `LEGAL-REVIEW` 토큰 하나가 **닫혔다**(자리표시 1건 감소 · 배너 4 불변).
+  //   vi 는 `terms.sections.1.body` 토큰이 남아 7 그대로 — ko/vi 가 처음으로 갈렸다(vi 는 출시 범위 밖 · R5).
+  assert.equal(a.token, 13, '토큰 파생분');
   assert.equal(a.kenny, 2, 'Kenny 지목 — 과금·광고');
-  assert.equal(a.total, 16, '합');
-  assert.equal(a.byLocale.ko, 7);
+  assert.equal(a.total, 15, '합');
+  assert.equal(a.byLocale.ko, 6);
   assert.equal(a.byLocale.vi, 7);
   assert.deepEqual(a.locales.sort(), ['ko', 'vi']);
   // 두 종류로 갈린다 — 본문에 섞인 자리표시 ↔ 상단 검토중 배너.
-  assert.equal(a.placeholder, 10);
+  assert.equal(a.placeholder, 9);
   assert.equal(a.banner, 4);
-  // ★종류가 셋이 됐다 — 자리표시 10 · 검토중 배너 4 · **미지정 2**(Kenny 지목).
+  // ★종류가 셋이다 — 자리표시 9 · 검토중 배너 4 · **미지정 2**(Kenny 지목).
   const unspec = a.blockers.filter((b) => b.kind === '미지정').length;
   assert.equal(unspec, 2);
   assert.equal(a.placeholder + a.banner + unspec, a.total, '합 항등');
@@ -97,7 +100,8 @@ test('R8 보류는 항목을 지우지 않는다 — 사유와 해제 사건을 
   assert.match(HOLD.until, /전체 시스템|테스트/);
   // 보류 중에도 출시 판정은 그대로 막는다 — 항목 수가 안 줄었다.
   const a = releaseAudit();
-  assert.ok(a.total >= 16, '보류가 항목을 지우면 안 된다');
+  // 16→15(2026-10-31 · 판정 0384 L①): ko 연령 문장 반영으로 토큰 하나가 **닫혔다** — 지워진 게 아니라 해결됐다.
+  assert.ok(a.total >= 15, '보류가 항목을 지우면 안 된다');
 });
 
 test('R8b 보류 해제 범위(lifted)는 좁게 — ko legal 문안만 · 과금·광고·결제·환불은 그대로 · 출력에 찍힌다', () => {
@@ -109,6 +113,8 @@ test('R8b 보류 해제 범위(lifted)는 좁게 — ko legal 문안만 · 과�
   assert.match(HOLD.lifted.scope, /광고/);
   assert.match(HOLD.lifted.scope, /결제/);
   assert.match(HOLD.lifted.scope, /환불/);
+  // ★항목을 나열만 하고 「보류 그대로」 를 빼면 「… 전부 해제」 로 넓어져도 위 단언이 다 통과한다(q-wide 뮤턴트).
+  assert.match(HOLD.lifted.scope, /보류 그대로/, '범위 문장이 「보류 그대로」 를 말해야 한다 — 안 말하면 해제가 넓어진다');
   // 보류 본문은 그대로다 — 해제는 덧붙임이지 덮어쓰기가 아니다.
   assert.match(HOLD.by, /2026-08-19/);
   // 출력에 실제로 찍힌다(선언만 하고 안 찍으면 부패해도 초록).
