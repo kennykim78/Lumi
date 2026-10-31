@@ -96,6 +96,11 @@ export const HOLD = Object.freeze({
   untilKind: '사건',
   until: '전체 시스템 및 테스트 완료',
   note: '보류는 **항목을 지우는 게 아니다** — 출시 판정(--release)은 그대로 막는다.',
+  /** ★부분 해제(2026-10-31 · K-025 Q1 A) — 보류 본문은 그대로 두고 **풀린 범위만** 좁게 적는다. */
+  lifted: Object.freeze({
+    by: 'Kenny (2026-10-31 · K-025 Q1 A)',
+    scope: 'ko legal 문안(약관 · 처리방침)만 — 과금 · 광고 · 결제 · 환불은 보류 그대로',
+  }),
 });
 
 /**
@@ -418,6 +423,7 @@ if (isMain(import.meta.url)) {
   // ★두 출처를 뭉치면 「기계가 다 찾았다」로 읽힌다 — 갈라 찍는다.
   console.log(`  ⛔ **보류 중**(${HOLD.by}) — ${HOLD.reason}`);
   console.log(`     해제 = **${HOLD.untilKind} 결박**: ${HOLD.until} · ${HOLD.note}`);
+  console.log(`     부분 해제(${HOLD.lifted.by}): ${HOLD.lifted.scope}`);
   console.log(`  사용자 도달 — **닿는 것 ${a.reachable} / 못 닿는 것 ${a.unreachable}**`
     + '  (파일에 있다 ≠ 사용자가 닿는다 · `13f` 가 가르쳐 준 축)');
   for (const b of a.blockers) {

@@ -7,6 +7,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { releaseAudit, scanBlockers, TOKEN, RELEASE_UNTIL, BLIND_SPOT, RELEASE_SCOPE_CEILING, KENNY_ITEMS, HOLD, OUT_OF_SCOPE, DOC_ROUTES, PENDING_VALUE_FLOWS, PENDING_FLOW_CHECKED,
   open1Audit, OPEN1_BUCKETS, OPEN1_SCOPE } from './release-gate.mjs';
 
@@ -95,6 +98,25 @@ test('R8 보류는 항목을 지우지 않는다 — 사유와 해제 사건을 
   // 보류 중에도 출시 판정은 그대로 막는다 — 항목 수가 안 줄었다.
   const a = releaseAudit();
   assert.ok(a.total >= 16, '보류가 항목을 지우면 안 된다');
+});
+
+test('R8b 보류 해제 범위(lifted)는 좁게 — ko legal 문안만 · 과금·광고·결제·환불은 그대로 · 출력에 찍힌다', () => {
+  // ★해제는 보류를 지우는 게 아니라 **범위를 좁게 푸는 것**이다 — 해제 근거·범위가 항목에 든다.
+  assert.ok(HOLD.lifted, 'HOLD.lifted 가 있어야 한다');
+  assert.match(HOLD.lifted.by, /Kenny \(2026-10-31 · K-025 Q1 A\)/);
+  assert.match(HOLD.lifted.scope, /ko legal 문안/);
+  assert.match(HOLD.lifted.scope, /과금/, '범위에서 과금이 빠지면 해제가 넓어진다');
+  assert.match(HOLD.lifted.scope, /광고/);
+  assert.match(HOLD.lifted.scope, /결제/);
+  assert.match(HOLD.lifted.scope, /환불/);
+  // 보류 본문은 그대로다 — 해제는 덧붙임이지 덮어쓰기가 아니다.
+  assert.match(HOLD.by, /2026-08-19/);
+  // 출력에 실제로 찍힌다(선언만 하고 안 찍으면 부패해도 초록).
+  const out = execFileSync(process.execPath, [join(dirname(fileURLToPath(import.meta.url)), 'release-gate.mjs')], { encoding: 'utf8' });
+  assert.ok(out.includes(HOLD.lifted.by), '출력에 해제 근거가 없다');
+  assert.ok(out.includes(HOLD.lifted.scope), '출력에 해제 범위가 없다');
+  // 그리고 --release 는 여전히 막는다.
+  assert.throws(() => execFileSync(process.execPath, [join(dirname(fileURLToPath(import.meta.url)), 'release-gate.mjs'), '--release'], { encoding: 'utf8', stdio: 'pipe' }));
 });
 
 test('R6 범위 상한이 **판정과 함께** 나온다 · 만기 축과 줄이 다르다', () => {
