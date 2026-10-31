@@ -46,7 +46,8 @@ import { joinUrlFor, appUrlFor } from './urls.js';
 import { upgradePersonBirth } from './savedPeople.js';
 
 import { BirthInput } from './ui/BirthInput.js';
-import { isoToDisplay } from './ui/birthField.js';
+import { isoToDisplay, selfBirthVerdict, ageOf } from './ui/birthField.js';
+import { getMinAge } from './settingsStore.js';
 
 // R3 step4 배선 — 승인된 컴프 바인드 모듈(join-pair/join-waiting). host 가 ctx/handlers·폴링을
 //   소유하고 모듈은 마크업+data-act 배선만(app.js today/people 위임 패턴 정합).
@@ -59,8 +60,29 @@ import { mountJoinWaiting } from './screens/join-waiting.js';
 import { isV2Room, roomShapeOf, peopleOfRoom, pairBodyOf } from './screens/v2-room.js';
 import { guestJoinView, mountGuestRoom, roomGoneView, guestCalendar } from './screens/v2-room-view.js';
 
-// 포팅 경계 seam: 합류 후 보드(2b)에서 동일 engine/ 사용. person 파생 계약은 백엔드가 birth 저장.
-void getCountry;
+/* ★(180) 손님 길 연령 문(판정 0383 §3 · 행 J) — 온보딩 · 설정과 **같은 진실**: `getMinAge(getCountry())`(locale config → 폴백 KR 13 · VN 16)
+ *   + `selfBirthVerdict`. 나라 = 언어 파생(initI18n) — 위치가 아니다. 입구 셋(E1 v1 합류 폼 · E2 v2 손님 폼 · E3 완성 초대)이
+ *   **네트워크 앞에서** 이 문을 지난다 — 막힌 생일은 room/save 요청 0 · rememberMember 0(기기 밖으로 안 나간다).
+ *   하한은 부팅 때 미리 읽고(boot), 준비 전 제출만 한 번 기다린다(app.js 설정 편집기와 같은 꼴). 새 문구 0 = `onboarding.tooYoung`. */
+let _guestMinAge = null;
+let _guestMinAgeReady = null;
+function primeGuestMinAge() {
+  if (!_guestMinAgeReady) _guestMinAgeReady = getMinAge(getCountry()).then((n) => { _guestMinAge = n; return n; });
+  return _guestMinAgeReady;
+}
+/**
+ * 손님 자기 생일의 나라 하한 판정. 막히면 노트 문장, 아니면 null.
+ * ⚠️`selfBirthVerdict` 의 'invalid' 는 위젯 하한(만 10) 밑도 품는다 — E2 는 형식 거름이 미래뿐이라 만 10 미만이 여기까지 온다.
+ *   그 나이도 나라 하한 밑이므로 같은 문장으로 막는다(그 밖의 'invalid' 는 각 입구의 기존 거름 몫 · 손 0).
+ * @param {string} birth 'YYYY-MM-DD'
+ * @returns {Promise<string|null>}
+ */
+async function guestAgeNote(birth) {
+  const minAge = _guestMinAge != null ? _guestMinAge : await primeGuestMinAge();
+  const verdict = selfBirthVerdict(birth, minAge);
+  const under = verdict === 'tooYoung' || (verdict === 'invalid' && ageOf(birth) < minAge);
+  return under ? t('onboarding.tooYoung', { age: minAge }) : null;
+}
 
 /** 로컬 자정 기준 오늘 'YYYY-MM-DD'(히스토리 스냅샷 date · 호스트 todayStr 과 동일 규약). */
 function todayStr() {
@@ -773,6 +795,9 @@ function renderForm(root, roomId) {
         if (!b) return void form.showError(t('birth.fillAll'));
         if (!valid) return void (form.birthInlineUp() || form.showError(t('birth.invalid')));
         form.busy(true);
+        /* ★(180) E1 — 나라 하한 문(코드 길 resolve · 링크 길 join 둘 다의 앞 · 요청 0). 기다리는 동안 단추는 잠겨 있다(두 번 탭 0). */
+        const young = await guestAgeNote(b);
+        if (young) { form.busy(false); return void form.showError(young); }
         let res;
         if (!roomId) {
           /* ★DR2b 코드 길 — 두 사람 방이면 링크 길과 같은 19b 로(v1 폼 생일 · 이름 = 초깃값 · 저장 0). 그 밖 = HEAD 길. */
@@ -911,6 +936,14 @@ function renderComplete(root, payload) {
     }
     note.hidden = true;
     cta.disabled = true;
+    /* ★(180) E3 — 완성 초대도 자기 생일을 자기 손으로 넣는 이용자다(0383 §3) — 나라 하한 문 · upgrade 요청 앞. */
+    const young = await guestAgeNote(b);
+    if (young) {
+      cta.disabled = false;
+      note.hidden = false;
+      note.textContent = young;
+      return;
+    }
 
     const res = await upgradePersonBirth({
       personId: payload.personId,
@@ -1044,6 +1077,9 @@ function renderV2Join(root, roomId, room, init = null) {
     calendar: guestCalendar(),
     onJoin: async ({ birth, meta, hour, nickname }) => {
       form.busy(true);
+      /* ★(180) E2 — 이 폼의 형식 거름은 미래뿐(하한 0) · 나라 하한 문은 여기 하나 · join 요청 앞. */
+      const young = await guestAgeNote(birth);
+      if (young) { form.busy(false); return void form.showNote(young); }
       const pair = pairBodyOf({ hour, meta });
       const res = await joinRoom({
         roomId, birth, nickname: nickname || undefined, pair: true, hour: pair.hour, cal: pair.cal,
@@ -1070,6 +1106,7 @@ function renderV2Join(root, roomId, room, init = null) {
 
 export async function boot() {
   await initI18n();
+  primeGuestMinAge(); // (180) 나라가 정해진 직후 하한을 미리 읽는다(제출 때 기다림 0 · 실패 = 폴백 · throw 0)
   document.documentElement.lang = getLanguage();
   trackSessionStart({ language: getLanguage(), via: 'web_join' });
   const root = document.getElementById('app');
