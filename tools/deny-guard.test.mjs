@@ -212,6 +212,29 @@ test('G6 ★못 막는 것을 **적는다** — 안 적으면 「안 본 것」�
   assert.ok(DENY_PATHS.length >= 4 && DENY_BASH.length >= 4 && SUPERVISOR_OWNED.length >= 4);
 });
 
+test('G6b ★ARCHIVE 갈래 2 선행(Kenny 승인 · 총괄 §25-3) — 지시서 정규식에 선택적 `_archive/<YYYYMM>/` 1곳만 더한다', () => {
+  const edit = (file_path) => ({ file_path, old_string: 'a', new_string: 'b' });
+  const director = { agentType: 'lumi-director' };
+  const archived = '.Lumi_doc/supervisor/_archive/202610/0060-order-x.md';
+  // 보관 폴더로 옮겨도 지시서는 **여전히 감독 소유**다 — 작업 트랙은 못 고치고 감독은 고친다.
+  assert.equal(decide('Edit', edit(archived)).deny, true, '보관된 지시서도 작업 트랙에는 닫혀 있다');
+  assert.equal(decide('Write', { file_path: archived }).deny, true, '통째 Write 도 닫혀 있다');
+  assert.equal(decide('Edit', edit(archived), director).deny, false, 'lumi-director 는 보관된 지시서를 옮기고 고칠 수 있다');
+  // 기존 위치는 그대로 막힌다(회귀 0).
+  assert.equal(decide('Edit', edit('.Lumi_doc/supervisor/0060-order-x.md')).deny, true);
+  // ★범위를 넓히지 않았다 — 6자리 연월이 아닌 폴더 · 지시서 이름이 아닌 파일은 이 규칙이 안 건드린다.
+  assert.equal(decide('Edit', edit('.Lumi_doc/supervisor/_archive/2026/0060-order-x.md')).deny, false, '6자리 연월만');
+  assert.equal(decide('Edit', edit('.Lumi_doc/supervisor/_archive/202610/notes.md')).deny, false, '지시서 이름이 아니면 소유 아님');
+  assert.equal(decide('Edit', edit('.Lumi_doc/supervisor/_archive/202610/x/0060-order-x.md')).deny, false, '한 단계만');
+  // ★qa(0383) N1 — 표본이 전부 슬래시 경로라 살아남은 뮤턴트 셋(`_archive` → `.*` · `[\\/]` 한쪽만 슬래시)을 잠근다.
+  assert.equal(decide('Edit', edit('.Lumi_doc\\supervisor\\_archive\\202610\\0060-order-x.md')).deny, true,
+    '역슬래시 보관 경로도 소유 — `[\\\\/]` 를 슬래시만 받게 줄이면 이 줄이 운다');
+  assert.equal(decide('Edit', edit('.Lumi_doc/supervisor/foo/202610/0060-order-x.md')).deny, false,
+    '`_archive` 가 아닌 폴더 이름은 소유 아님 — `_archive` 를 `.*` 로 넓히면 이 줄이 운다');
+  // 감독이어도 배포 표면은 닫혀 있다(변화 없음).
+  assert.equal(decide('Edit', edit('api/report.php'), director).deny, true);
+});
+
 /* ══════════════════════════════════════════════════════════════════════════
  * ★★**예외 자체를 검사 대상으로 올린다**(2026-08-27 · 지시 `0106` 조건 2ⓑ·ⓒ).
  *

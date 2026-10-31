@@ -42,7 +42,7 @@ export const SUPERVISOR_OWNED = [
   /(^|[\\/])\.Lumi_doc[\\/]supervisor[\\/]README\.md$/,
   /(^|[\\/])\.Lumi_doc[\\/]supervisor[\\/]LEDGER\.md$/,
   /(^|[\\/])\.Lumi_doc[\\/]supervisor[\\/]STATE\.md$/,
-  /(^|[\\/])\.Lumi_doc[\\/]supervisor[\\/][0-9A-Za-z]+-order-[^\\/]*\.md$/,
+  /(^|[\\/])\.Lumi_doc[\\/]supervisor[\\/](?:_archive[\\/]\d{6}[\\/])?[0-9A-Za-z]+-order-[^\\/]*\.md$/,
   /(^|[\\/])\.Lumi_doc[\\/]supervisor[\\/]KENNY\.md$/,
 ];
 
