@@ -23,8 +23,7 @@ import { dirname, join, normalize } from 'node:path';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 /* ★`t()` 를 살린다 — 정본 파일을 그대로 돌려주는 fetch 스텁(joinPass.test 와 같은 꼴 · 사전 손 작성 0). */
 globalThis.fetch = async (url) => {
-  const p = String(url).replace(/^file:\/\/\/?/, '').replace(/^([A-Za-z]):/, '$1:');
-  const body = readFileSync(decodeURIComponent(p), 'utf8');
+  const body = readFileSync(fileURLToPath(url), 'utf8'); // ★POSIX 의 앞 `/` 를 지키고 퍼센트 인코딩을 푼다(손 변환은 리눅스에서 `/` 를 잃었다)
   return { ok: true, status: 200, json: async () => JSON.parse(body) };
 };
 const { initI18n } = await import('./i18nClient.js');

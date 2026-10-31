@@ -91,8 +91,7 @@ globalThis.Event = class { constructor(type) { this.type = type; } };
  *   `initI18n` 은 `fetch` 로 `i18n/<locale>.json` 을 읽으므로 **파일을 그대로 돌려주는 스텁**을 건다.
  *   ⚠️ 사전을 손으로 지어내지 않는다 — **정본 파일**을 읽는다(사본을 만들면 그게 또 갈린다). */
 globalThis.fetch = async (url) => {
-  const p = String(url).replace(/^file:\/\/\/?/, '').replace(/^([A-Za-z]):/, '$1:');
-  const body = readFileSync(decodeURIComponent(p), 'utf8');
+  const body = readFileSync(fileURLToPath(url), 'utf8'); // ★POSIX 의 앞 `/` 를 지키고 퍼센트 인코딩을 푼다(손 변환은 리눅스에서 `/` 를 잃었다)
   return { ok: true, status: 200, json: async () => JSON.parse(body) };
 };
 
