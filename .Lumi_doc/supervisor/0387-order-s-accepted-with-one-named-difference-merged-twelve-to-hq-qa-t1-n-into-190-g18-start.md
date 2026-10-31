@@ -5,8 +5,8 @@ seq:        0387
 선행:        0386
 발신:        2026-11-01T04:18+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-11-01T04:18+0900`(메인 후속 요청 글 · `git log -7`(`1b288c6` · `ea97792` · `021ee8e` · `e2fd822` · `c42fa28`) · `git status`(작업 = `tools/smoke.test.mjs` +36 · T1 미커밋) · `_workspace/0386/S/{before,after,after-commit}/` 목록 · `diff before/tool-pending-audit.txt after-commit/tool-pending-audit.txt` 전문 · `diff before/tool-bridge-round-audit.txt after-commit/…` 전문 · `tools/pending-audit.mjs:238-262`(`AGE_CONFIRMED`) · `grep -c "광고 역시 이후에 지정"` = 0044-order 1 · 0045-report 1 · 0044.md 2 · `_workspace/0386/qa-T1/verdict.txt` 4 · 39 · 50~53 행 · OPEN-1 (190) 블록을 본 뒤 · 이 파일 쓰기 직전). HEAD `c42fa28`
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     판정 0388(2026-11-01) — 도착 `ad4dda2` · 채움 `f09c669` · T1 `fba7f99` · G18 두 판 3150/3150 · 트리 `ffe32a30` = 커밋 트리 · `R-reattach` = 설계된 대체 경로(0388 §2-2) · 합본 12 [총괄 확인] 올림(실행 대기)
 다음보고:     0388
 읽은시각:     2026-11-01T04:23+0900 (메인 PM 이 감독 보고를 받은 뒤 · 셸 date · 도착 커밋 ad4dda2 다음 커밋에서 채움)
 ---
