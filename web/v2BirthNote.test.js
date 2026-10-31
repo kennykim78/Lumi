@@ -622,7 +622,7 @@ export function joinCountMisses(tag, raw) {
     /* ★(182) N3 — 셈 1 인데 실패 단계 request = 응답 술어가 대조를 못 알아봄(또는 응답이 상한을 넘김) — 0380 덧 2 */
     if (cf && cf.step === 'request' && raw.joinsControl === 1) out.push(`${tag} t170-control-predicate-miss (셈 1 · ${cf.err} ${cf.ms}ms)`);
     else if (cf && cf.step === 'request') out.push(`${tag} t170-join-control-absent ${raw.joinsControl}≠1 (${cf.err} ${cf.ms}ms)`);
-    else if (cf) out.push(`${tag} t170-control-step:${cf.step} ${raw.joinsControl}≠1 (${cf.err} ${cf.ms}ms)`);
+    else if (cf) out.push(`${tag} t170-control-step:${cf.step} ${raw.joinsControl === 1 ? '셈 1' : `${raw.joinsControl}≠1`} (${cf.err} ${cf.ms}ms)`);   // 셈이 1 이면 「1≠1」 은 거짓 문장 — 「셈 1」 로 적는다(qa-0381 N4 · 이름은 그대로)
     else if (raw.seenAt != null && raw.joinsControl === 0) out.push(`${tag} t170-control-count-race (seen→push ${raw.pushDeltaMs == null ? `미도착 · 창 ${raw.windowMs}ms` : `+${raw.pushDeltaMs}ms`})`);   // 지킴이 — 응답 사건(= 핸들러 push 뒤)을 봤는데 셈이 0 이면 셈 기준이 다시 push 앞 사건으로 돌아간 것. 괄호 값은 회차가 끝난 뒤(finalizeT170)에 잰 실측 — +NNms = 늦게 도착 · 미도착 = seen 부터 finalize 까지의 창(ms) 안에 안 옴
     else out.push(`${tag} t170-join-control ${raw.joinsControl}≠1`);
   }
@@ -684,6 +684,9 @@ test('ⓙ joinCountMisses — 순수 몸(170): 무효 join ≠ 0 · 대조 join 
   /* ★(182) N3 — 셈 1 인데 실패 단계 request = 응답 술어가 대조를 못 알아봄(또는 응답이 상한을 넘김) — 0380 덧 2. 셈 1 이어도 다른 단계는 단계 이름. */
   assert.deepEqual(nm({ joinsInvalid: 0, joinsControl: 1, controlFail: cf('request') }), ['t170-control-predicate-miss']);
   assert.deepEqual(nm({ joinsInvalid: 0, joinsControl: 1, controlFail: cf('click') }), ['t170-control-step:click']);
+  /* qa-0381 N4 — 셈이 1 이면 괄호에 「1≠1」 같은 거짓 문장을 찍지 않는다(이름은 그대로 · 글자만). 셈이 1 이 아닐 때의 「N≠1」 은 그대로. */
+  assert.doesNotMatch(joinCountMisses('t', { joinsInvalid: 0, joinsControl: 1, controlFail: cf('click') })[0], /1≠1/);
+  assert.match(joinCountMisses('t', { joinsInvalid: 0, joinsControl: 0, controlFail: cf('click') })[0], /^t t170-control-step:click 0≠1 \(/);
 });
 
 test('ⓙ ★v2 피커 면(KR 궁합 · KR 방 손님 · VN 방 손님) — 피커가 실시간으로 세운 오류(없는 날 · 미래 · 음력 둘)도 「다음」/「들어가기」 뒤 오류 줄이 창 안 · 그 칸에 포커스 · 360/430 · N=3', { skip: SKIP, timeout: 900000 }, async (t) => {
