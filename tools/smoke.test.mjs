@@ -64,6 +64,23 @@ async function withCountingProxy(targetBase, fn) {
   try { return await fn(`http://127.0.0.1:${proxy.address().port}`, log); }
   finally { await new Promise((r) => { proxy.close(() => r()); proxy.closeAllConnections?.(); }); }
 }
+/** 목 앞에 「헤더 주입 프록시」를 세운다 — OPTIONS 응답에만 `inject(req)` 가 돌려준 헤더를 **적힌 그대로의 이름 글자**로 덧붙인다(소문자 = h2 꼴).
+ *  목은 ACAO 를 안 보내므로(위 ⚠️) 이 프록시가 「CORS 를 보내는 서버」 역을 한다. */
+async function withInjectProxy(targetBase, inject, fn) {
+  const t = new URL(targetBase);
+  const proxy = createHttpServer((req, res) => {
+    const up = httpRequest({ host: t.hostname, port: t.port, path: req.url, method: req.method, headers: req.headers }, (ur) => {
+      const extra = req.method === 'OPTIONS' ? inject(req) : {};
+      res.writeHead(ur.statusCode, { ...ur.headers, ...extra }); ur.pipe(res);
+    });
+    up.on('error', () => { res.statusCode = 502; res.end(); });
+    req.pipe(up);
+  });
+  await new Promise((r) => proxy.listen(0, '127.0.0.1', r));
+  try { return await fn(`http://127.0.0.1:${proxy.address().port}`); }
+  finally { await new Promise((r) => { proxy.close(() => r()); proxy.closeAllConnections?.(); }); }
+}
+const noPair = () => { const env = { ...process.env }; delete env.LUMI_SMOKE_PAIR; return env; };
 const roomReqs = (log) => log.filter((e) => e.url.startsWith('/api/room.php'));
 
 function runSmoke(args, env = {}) {
@@ -154,6 +171,61 @@ test('S5 LUMI_SMOKE_PAIR=yes — 「값 모름」 줄 · exit 1 · 검사 4 는 
       assert.equal(r.status, 1);
       assert.equal(r.stdout.split('\n').filter((l) => /두 사람 방 칸 ·/.test(l)).length, 0, '검사 4 줄 0');
       assert.equal(roomReqs(log).length, 2, 'room.php 요청 수(절대)');
+    });
+  });
+});
+
+/* ── S6 계열 — CORS 헤더 **이름**은 대소문자를 안 가린다(HTTP/2 는 이름을 소문자로 보낸다 · 2026-10 health 빨강의 가설) ── */
+const ORIGIN_DEFAULT = 'https://lumi-three-pi.vercel.app';
+
+test('S6 목 앞 프록시가 ACAO 이름을 소문자로 보낸다(= h2 꼴) · 값은 같은 Origin — CORS ✓ (이름 글자만 달랐다고 「ACAO 없음」 이 아니다)', async () => {
+  await withMock({}, async (mock) => {
+    await withInjectProxy(mock, (req) => ({ 'access-control-allow-origin': req.headers.origin }), async (base) => {
+      const r = await runSmokeAsync([base], noPair(), true);
+      assert.ok(r.stdout.split('\n').some((l) => /^ {2}✓ CORS preflight → ACAO \(/.test(l)), 'CORS ✓ 줄:\n' + r.stdout);
+      assert.ok(!/CORS ACAO 없음/.test(r.stdout), '「ACAO 없음」 줄 0:\n' + r.stdout);
+      assert.equal((r.stdout.match(/^ {2}✗ /gm) || []).length, 0, '✗ 줄 0:\n' + r.stdout);
+      assert.equal(r.status, 0);
+    });
+  });
+});
+
+test('S6b 소문자 이름 + 다른 Origin 값 — 여전히 ✗ 「다른 Origin」 (이름을 넓힌 것이 값 대조를 풀지 않았다)', async () => {
+  await withMock({}, async (mock) => {
+    await withInjectProxy(mock, () => ({ 'access-control-allow-origin': 'https://evil.example' }), async (base) => {
+      const r = await runSmokeAsync([base], noPair(), true);
+      assert.ok(r.stdout.split('\n').some((l) => /^ {2}✗ CORS ACAO 가 다른 Origin 을 돌려준다/.test(l)), '「다른 Origin」 ✗:\n' + r.stdout);
+      assert.ok(!r.stdout.split('\n').some((l) => /^ {2}✓ CORS/.test(l)), 'CORS ✓ 줄 0');
+      assert.equal(r.status, 1);
+    });
+  });
+});
+
+test('S6c ACAO 없음 + 프록시가 set-cookie 주입 — ✗ 「ACAO 없음」 · 걸러진 응답 헤더 줄(상태 줄 · access-control-* · vary)이 찍히고 set-cookie 는 글자 0', async () => {
+  await withMock({}, async (mock) => {
+    await withInjectProxy(mock, () => ({
+      'set-cookie': ['sid=SECRETVALUE123; Path=/; HttpOnly'],
+      'access-control-allow-methods': 'POST, OPTIONS',
+      vary: 'Origin',
+    }), async (base) => {
+      const r = await runSmokeAsync([base], noPair(), true);
+      const lines = r.stdout.split('\n');
+      assert.ok(lines.some((l) => /^ {2}✗ CORS ACAO 없음/.test(l)), '「ACAO 없음」 ✗:\n' + r.stdout);
+      assert.ok(lines.some((l) => /^\s+HTTP\/\d/.test(l)), '걸러진 상태 줄:\n' + r.stdout);
+      assert.ok(lines.some((l) => /^\s+access-control-allow-methods: POST, OPTIONS/i.test(l)), '걸러진 access-control-* 줄:\n' + r.stdout);
+      assert.ok(lines.some((l) => /^\s+vary: Origin/i.test(l)), '걸러진 vary 줄:\n' + r.stdout);
+      assert.ok(!/set-cookie/i.test(r.stdout) && !r.stdout.includes('SECRETVALUE123'), 'set-cookie 글자 0 · 값 0:\n' + r.stdout);
+      assert.equal(r.status, 1);
+    });
+  });
+});
+
+test('S6d 정상 경로(CORS ✓)는 응답 헤더를 찍지 않는다 — 걸러서 찍기는 실패 때만', async () => {
+  await withMock({}, async (mock) => {
+    await withInjectProxy(mock, (req) => ({ 'access-control-allow-origin': req.headers.origin, vary: 'Origin' }), async (base) => {
+      const r = await runSmokeAsync([base], noPair(), true);
+      assert.ok(!r.stdout.split('\n').some((l) => /^\s+(HTTP\/|vary:)/i.test(l)), '성공 때 헤더 줄 0:\n' + r.stdout);
+      assert.ok(r.stdout.includes(ORIGIN_DEFAULT), '기본 Origin 상수가 smoke.sh 와 같다(S6 의 전제)');
     });
   });
 });

@@ -43,11 +43,21 @@ esac
 ORIGIN="${LUMI_WEB_ORIGIN:-https://lumi-three-pi.vercel.app}"
 hdr=$(curl -s -i -X OPTIONS -H "Origin: $ORIGIN" -H 'Access-Control-Request-Method: POST' \
   -H 'Access-Control-Request-Headers: content-type' "$API/room.php" 2>/dev/null | tr -d '\r')
-case "$hdr" in
-  *"Access-Control-Allow-Origin: $ORIGIN"*) pass "CORS preflight → ACAO ($ORIGIN)" ;;
-  *"Access-Control-Allow-Origin"*)          fail "CORS ACAO 가 다른 Origin 을 돌려준다 — 화이트리스트 확인" ;;
+#    ★헤더 **이름**은 대소문자를 안 가린다(RFC 9110 — HTTP/2 는 이름을 소문자로 보낸다. 글자 그대로 대면 h2 서버의 정상 ACAO 가 「없음」으로 읽힌다).
+#      그래서 매칭용 소문자 사본(hdr_l · origin_l)으로 대조한다 — **사람에게 보이는 pass 문구와 실패 때 찍는 줄은 원본**. Origin 값도 같은 사본으로 비교(호스트는 대소문자 무관).
+#      ⚠️ 이 줄 말고 헤더 이름을 글자로 대는 자리는 이 스크립트에 없다(검사 2·4 는 JSON 몸 — 아래 has/lacks — 이고 몸 대조는 대소문자를 그대로 둔다).
+hdr_l=$(printf '%s' "$hdr" | tr 'A-Z' 'a-z')
+origin_l=$(printf '%s' "$ORIGIN" | tr 'A-Z' 'a-z')
+CORS_OK=0
+case "$hdr_l" in
+  *"access-control-allow-origin: $origin_l"*) pass "CORS preflight → ACAO ($ORIGIN)"; CORS_OK=1 ;;
+  *"access-control-allow-origin"*)            fail "CORS ACAO 가 다른 Origin 을 돌려준다 — 화이트리스트 확인" ;;
   *)  fail "CORS ACAO 없음 — 브라우저에서 **전 api 가 차단**된다(서버 config 의 cors_allowed_origins 확인)" ;;
 esac
+#    CORS 가 실패했으면 다음 가설을 위해 응답 헤더를 **걸러서** 찍는다: 상태 줄 · access-control-* · vary 만(set-cookie 등은 안 찍는다 — health 로그는 GitHub 에 남는다).
+if [ "$CORS_OK" = "0" ]; then
+  printf '%s\n' "$hdr" | grep -i -E '^(HTTP/|access-control-|vary:)' | sed 's/^/      /' || true
+fi
 
 # ★(2026-10-01 지웠다 · `0332 §3` B5 · OPEN-1 §6-b2) 여기 있던 4번째 줄 — 「정본이 배포됐나 = 임시
 #   CORS 파일을 지울 때가 됐나」 안내 — 는 그 mv 가 K-006 으로 이미 끝나서(`api/config_path.php`
