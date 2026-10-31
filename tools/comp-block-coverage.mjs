@@ -114,12 +114,58 @@ const I18N_VALUES = [...KEY_INDEX.keys()];
 /* ★2026-10-26(판정 `0366 §21` F1) — 0 → **1**: 제품(PE)이 7b 서브카피를 먼저 고쳤다(문 켜짐 뒤 거짓 약속).
  *   디자인은 RC28-R 교정 표로 받았지만 v1 정본 컴프는 아직 옛 문구다 → 0204 선례대로 **앵커를 옮기지 않고 등재한다**
  *   (옮기면 「컴프가 아직 안 따라왔다」는 사실이 사라진다). v1 정본 재임포트가 새 문구를 들이면 이 줄을 지우고 앵커를 옮긴다. */
-export const ANCHOR_COPY_PENDING = [
-  ['7b', '공유하고 나면 여기에 사람이 쌓여요',
-    'people.placeholder 를 "사람을 추가하면 여기에 모여요"로 교정(0366 §17-2 5 · 문 켜짐 뒤 거짓 약속) · '
-    + '디자인 수락 = RC28-R(incoming/RC28-R-copy.dc.html) · v1 정본 컴프 미동기화 → 재임포트 대기'],
-];
-const isCopyPending = (art, anchor) => ANCHOR_COPY_PENDING.some(([a, t]) => a === art && t === anchor);
+/* ★2026-10-31(`0383` 행 CB · (167)) — 1 → **0**. 7b 는 「컴프가 따라왔다」로 닫힌 게 아니라
+ *   **수락된 교정 표가 앵커를 새 문장으로 인정한다**(아래 `loadCorrections`): 정본 파일은 256 KiB 한도로 다시 쓸 수 없고
+ *   (`lumi-design-studio` §4) 「병합 전까지는 `incoming/` 도 정본 ①의 일부」(§38)다. 그래서 이 서랍은 **다시 빈 채**다 —
+ *   표가 없는 부류(디자인 수락 전 제품 선행)가 생길 때만 여기에 적는다. */
+export const ANCHOR_COPY_PENDING = [];
+
+/**
+ * ★수락된 교정 표 — `_comp-import/incoming/RC*-copy.dc.html` 의 「아트보드 · 구 · 신」 행.
+ *
+ * 표 꼴(디자이너가 쓰는 것): `<div data-artboard="7b" …>` 행 안에 `data-old="1"` 칸과 `data-new="1"` 칸이 **정확히 하나씩**.
+ *   · 행 하나에 구/신 칸이 하나씩이 아니면 **던진다**(조용히 0 행이 되는 길 차단 — m-dropcol).
+ *   · `data-old` 가 없는 파일은 둘로 갈라 **세어 적는다**: `new-only`(신 칸만 · RC24-L 의 `<tr data-new>`) · `no-table`(표지 0 · RC18-F).
+ *     구가 없는 표는 「이 앵커를 새 문장으로」라고 말할 수 없다 — 읽지 않는다(읽는 척 0).
+ *   · 구 칸이 선언 앵커 문장과 **정확 일치**하는 행만 소비한다. 나머지(걸음·슬롯·설명 행 등)는 **비소비**로 세어 찍는다
+ *     (구 칸이 문장이 아니라 설명인 행이 대부분이라 「표에 있는데 앵커가 아니다」는 오류가 아니다 — 개수가 목록이다).
+ */
+export const CORRECTION_DIR = join(ROOT, '_comp-import', 'incoming');
+const ENT = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
+const decode = (s) => s.replace(/&(?:amp|lt|gt|quot|#39);/g, (m) => ENT[m]).trim();
+const countOf = (s, needle) => s.split(needle).length - 1;
+
+export function parseCorrectionTable(name, html) {
+  const nOld = countOf(html, 'data-old="1"');
+  const nNew = countOf(html, 'data-new="1"');
+  const nArt = countOf(html, '<div data-artboard="');
+  if (!nOld && !nArt) return { file: name, kind: nNew ? 'new-only' : 'no-table', rows: [] };
+  if (!nArt) throw new Error(`교정 표 ${name}: data-old ${nOld} 인데 data-artboard 행 0 — 꼴을 모른다`);
+  if (nOld !== nNew) throw new Error(`교정 표 ${name}: 구 칸 ${nOld} ≠ 신 칸 ${nNew}`);
+  const rows = html.split('<div data-artboard="').slice(1).map((p, i) => {
+    const art = p.slice(0, p.indexOf('"'));
+    const olds = [...p.matchAll(/data-old="1"[^>]*>([^<]*)</g)];
+    const news = [...p.matchAll(/data-new="1"[^>]*>([^<]*)</g)];
+    if (olds.length !== 1 || news.length !== 1) {
+      throw new Error(`교정 표 ${name} 행 ${i + 1}(${art}): 구 칸 ${olds.length} · 신 칸 ${news.length} — 정확히 1·1 이어야 한다`);
+    }
+    const old = decode(olds[0][1]);
+    if (!old) throw new Error(`교정 표 ${name} 행 ${i + 1}(${art}): 구 칸이 비었다`);
+    return { file: name, art, old, neu: decode(news[0][1]) };
+  });
+  if (rows.length !== nArt || rows.length !== nOld) {
+    throw new Error(`교정 표 ${name}: 행 ${rows.length} · 아트보드 ${nArt} · 구 칸 ${nOld} — 칸이 행 밖에 있다`);
+  }
+  return { file: name, kind: 'rows', rows };
+}
+
+/** 디렉터리가 없으면 던진다 — 「표 0 개」는 「표가 없다」가 아니라 「못 읽었다」일 수 있다. */
+export function loadCorrections(dir = CORRECTION_DIR) {
+  if (!existsSync(dir)) throw new Error(`교정 표 디렉터리 없음: ${dir}`);
+  const files = readdirSync(dir).filter((f) => /^RC.*-copy\.dc\.html$/.test(f)).sort();
+  if (!files.length) throw new Error(`교정 표 0 파일: ${dir}`);
+  return files.map((f) => parseCorrectionTable(f, readFileSync(join(dir, f), 'utf8')));
+}
 
 /**
  * 느슨(부분 문자열) 매칭에 **의존해도 되는** 앵커 — 사유와 함께 등재한다.
@@ -370,8 +416,22 @@ function sourcesFor(entry, mirrorPath) {
   return [entry.src || mirrorPath.replace('.static.js', '.js')];
 }
 
-export function coverage(live) {
+export function coverage(live, corrections = loadCorrections()) {
   const rows = [];
+  const allCorr = corrections.flatMap((t) => t.rows);
+  const consumed = new Set();   // 소비된 교정 행(객체)
+  /** 수락 여부 — pending 서랍 ∪ 교정 표(구 = 앵커 · 신 = 제품 i18n 실재 · 앵커는 이미 i18n 에 없음). */
+  const acceptedFor = (art, anchor) => {
+    if (I18N_VALUES.includes(anchor)) return null;   // 제품이 아직 그 문장이면 교정 대상이 아니다
+    const hit = allCorr.filter((r) => r.art === art && r.old === anchor);
+    if (!hit.length) return null;
+    if (new Set(hit.map((r) => r.neu)).size > 1) {
+      throw new Error(`교정 표 모순: ${art} "${anchor}" 의 신 문장이 ${hit.length} 행에서 갈린다 — ${hit.map((r) => `${r.file}:"${r.neu}"`).join(' · ')}`);
+    }
+    return hit;
+  };
+  const isCopyCovered = (art, anchor) => ANCHOR_COPY_PENDING.some(([a, t]) => a === art && t === anchor)
+    || (acceptedFor(art, anchor) || []).some((r) => I18N_VALUES.includes(r.neu));
   for (const [art, mirrorPath] of Object.entries(ART_MIRROR)) {
     const declared = BLOCKS.filter((b) => appliesTo(b, art));
     // ★ SOURCE-MISSING 은 **앵커 유무와 무관**하게 먼저 판정한다.
@@ -408,8 +468,11 @@ export function coverage(live) {
       //   컴프 목업만 있는 문구를 앵커로 삼으면 카피가 바뀔 때마다 썩는다. 현재 24/24 만족이라
       //   문서 권고가 아니라 강제로 둔다.
       else if (!I18N_VALUES.some((v) => v === a.anchor || v.includes(a.anchor)) && !templateKeys(a.anchor).length
-        && !isCopyPending(art, a.anchor)) {
+        && !isCopyCovered(art, a.anchor)) {
         rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: 'ANCHOR-NOT-IN-I18N' });
+        // 표는 이 앵커를 안다(구 = 앵커) — 그런데 신 문장이 제품에 없다 = 제품이 안 따라왔거나 표가 틀렸다. 이유를 따로 낸다.
+        const hit = acceptedFor(art, a.anchor);
+        if (hit) rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: 'CORRECTION-NEW-NOT-IN-I18N', sample: `${hit[0].file}: "${hit[0].neu}"` });
       }
       /**
        * ★ 매칭 **강도**를 따로 센다(2026-08-06).
@@ -468,7 +531,12 @@ export function coverage(live) {
         const k = appHandsOff(a.anchor);
         if (k) { rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: 'OWNER-IS-CONSUMER', sample: k }); continue; }
       }
-      if (isCopyPending(art, a.anchor)) rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: '_COPYPENDING' });
+      if (ANCHOR_COPY_PENDING.some(([x, t]) => x === art && t === a.anchor)) rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: '_COPYPENDING' });
+      else if (isCopyCovered(art, a.anchor)) {
+        const hit = acceptedFor(art, a.anchor);
+        for (const r of hit) consumed.add(r);
+        rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: '_COPYACCEPTED', sample: `${hit[0].file} → "${hit[0].neu}"` });
+      }
       else if (rendered) rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: '_HOW', sample: how });
       if (a.owner === 'pending' && bodies.length === 0) {
         // pending 은 bind·app 어디에도 없어야 한다.
@@ -484,7 +552,7 @@ export function coverage(live) {
       //   섞여 분수가 25~100% 로 흩어지고 **임계값이 존재하지 않는다**(실측 후 기각).
       //   라벨로 좁히면 24블록 중 20이 100% 로 갈렸고, 남은 4건은 전부 원인이 규명됐다 →
       //   "non-pending 블록은 100%" 를 규칙으로 세울 수 있다.
-      if (a.owner === 'pending' || verdict !== 'OK' || isCopyPending(art, a.anchor)) continue;
+      if (a.owner === 'pending' || verdict !== 'OK' || isCopyCovered(art, a.anchor)) continue;
       const end = found[found.indexOf(a) + 1] ? found[found.indexOf(a) + 1].at : Infinity;
       // 이 블록에 **귀속된** 라벨만(명시 앵커로 다른 owner 에 넘어간 것은 제외) · 텍스트 중복 제거.
       const labels = [...distinct].filter(([t, at]) => at >= a.at && at < end && KEY_INDEX.has(t))
@@ -498,6 +566,13 @@ export function coverage(live) {
       }
     }
   }
+  // 표 읽기 절대수 — 소비(인정)와 비소비를 세어 찍는다(목록이 개수다).
+  const keyRows = allCorr.filter((r) => Object.hasOwn(ART_MIRROR, r.art));
+  rows.push({ verdict: '_CORR_STATS', stats: {
+    files: corrections.length,
+    byKind: Object.fromEntries(['rows', 'new-only', 'no-table'].map((k) => [k, corrections.filter((t) => t.kind === k).length])),
+    rows: allCorr.length, keyRows: keyRows.length, accepted: consumed.size, unconsumed: allCorr.length - consumed.size,
+  } });
   return rows;
 }
 
@@ -530,7 +605,15 @@ export function summarize(rows) {
   // 앵커소실은 **미분류와 별개 카운터**다 — 두 수치가 섞이면 원인이 안 갈린다.
   const c = Object.fromEntries(SUMMARY_KEYS.map((k) => [k, 0]));
   const fails = [], warns = [];
+  let corrStats = null;
+  const acceptedKeys = [];
   for (const r of rows) {
+    if (r.verdict === '_CORR_STATS') { corrStats = r.stats; continue; }
+    if (r.verdict === '_COPYACCEPTED') { acceptedKeys.push(`${r.art}|${r.anchor}`); continue; }
+    if (r.verdict === 'CORRECTION-NEW-NOT-IN-I18N') {
+      fails.push(`${r.art} 교정 표가 앵커 "${r.anchor}" 를 고치라는데 신 문장이 제품 i18n 에 없다 — ${r.sample} (제품이 안 따라왔거나 표가 틀렸다)`);
+      continue;
+    }
     if (r.verdict === 'UNCLASSIFIED') { c['미분류'] += 1; fails.push(`${r.art} 미분류 텍스트: "${r.sample}"`); continue; }
     // 확인 강도는 **따로** 센다 — 간접(=caller 에 키가 있고 src 를 import)은 bind↔app 뒤집기를 못 잡는다.
     if (r.verdict === '_MATCH') { c[{ exact: '정확일치', norm: '정규화일치', loose: '느슨일치', none: '미일치' }[r.sample]] += 1; continue; }
@@ -558,7 +641,7 @@ export function summarize(rows) {
    *   갈리는 것이 정상이고, **어느 쪽이 늘었는지가 처방을 정한다** → 차집합을 방향과 함께 출력한다.
    */
   const noneSet = new Set(rows.filter((r) => r.verdict === '_MATCH' && r.sample === 'none').map((r) => `${r.art}|${r.anchor}`));
-  const pendSet = new Set(ANCHOR_COPY_PENDING.map(([a, t]) => `${a}|${t}`));
+  const pendSet = new Set([...ANCHOR_COPY_PENDING.map(([a, t]) => `${a}|${t}`), ...acceptedKeys]);
   const onlyNone = [...noneSet].filter((x) => !pendSet.has(x));
   const onlyPend = [...pendSet].filter((x) => !noneSet.has(x));
   const loose = rows.filter((r) => r.verdict === '_MATCH' && r.sample === 'loose').map((r) => `${r.art}|${r.anchor}`);
@@ -579,7 +662,7 @@ export function summarize(rows) {
     fails.push(`판정불가 ${c['판정불가']} > 상한 ${UNVERIFIABLE_BASELINE} —`
       + ' 정적 추적을 끊은 코드 패턴을 incidents.md 에 적고 상한을 올려라(숫자만 올리지 마라)');
   }
-  return { counts: c, fails, warns, axisDelta: { onlyNone, onlyPend } };
+  return { counts: c, fails, warns, axisDelta: { onlyNone, onlyPend }, corrections: corrStats && { ...corrStats, acceptedKeys } };
 }
 
 /**
@@ -620,8 +703,8 @@ if (process.argv[2] === '--suggest') {
 if (isMain(import.meta.url)) {
   const live = readFileSync(LIVE, 'utf8');
   const rows = coverage(live);
-  const { counts, fails, warns, axisDelta } = summarize(rows);
-  for (const r of rows.filter((x) => !['OK', 'UNCLASSIFIED', '_HOW'].includes(x.verdict))) {
+  const { counts, fails, warns, axisDelta, corrections } = summarize(rows);
+  for (const r of rows.filter((x) => !['OK', 'UNCLASSIFIED', '_HOW', '_CORR_STATS'].includes(x.verdict))) {
     console.log(`  ${r.verdict.padEnd(22)} ${r.art} · ${r.anchor} (${r.owner})`);
   }
   console.log(`\n앵커 ${counts['앵커총수']} · bind ${counts.bind} / app ${counts.app} / pending ${counts.pending}`
@@ -636,6 +719,9 @@ if (isMain(import.meta.url)) {
   console.log(`확인 강도 — 직접 ${counts['직접']} / 간접 ${counts['간접']}(호출 인자 안에서 확인)`
     + ` / **판정불가 ${counts['판정불가']}/${UNVERIFIABLE_BASELINE}(상한)**(변수로 조립해 넘김 — 정적으로 못 따라간다 · 근거는 뮤테이션 귀속)`
     + ` · 카피동기화 대기 ${counts['카피동기화대기']}/${ANCHOR_COPY_PENDING.length}(컴프 미동기화 · RC 대기)`);
+  console.log(`교정 표 읽기 — 파일 ${corrections.files}(행 표 ${corrections.byKind.rows} · 신만 ${corrections.byKind['new-only']} · 표지 없음 ${corrections.byKind['no-table']})`
+    + ` · 줄 ${corrections.rows}(아트보드 키 ${corrections.keyRows}) · 인정 ${corrections.accepted}(${corrections.acceptedKeys.join(' · ') || '-'})`
+    + ` · 비소비 ${corrections.unconsumed}(구 칸이 선언 앵커 문장이 아닌 줄 — 걸음·슬롯·설명·이미 합쳐진 줄)`);
   for (const f of fails) console.log(`  FAIL ${f}`);
   for (const w of warns.slice(0, 12)) console.log(`  WARN ${w}`);
   console.log(fails.length ? `\n${fails.length} FAIL · ${warns.length} WARN` : `\n통과 — 미분류 0 · ${warns.length} WARN`);

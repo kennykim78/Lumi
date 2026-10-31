@@ -13,6 +13,7 @@ import { dirname, join, normalize } from 'node:path';
 import {
   coverage, summarize, LOOSE_ANCHOR_KNOWN, LOOSE_ANCHOR_MAX, ANCHOR_COPY_PENDING,
   ANCHOR_NORMALIZERS, normalizedMatch, NORMALIZED_EXACT_MAX,
+  parseCorrectionTable, loadCorrections, CORRECTION_DIR,
 } from './comp-block-coverage.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -101,16 +102,21 @@ test('축 차집합 — 지금은 0/0, 갈리면 방향이 나온다', { skip: L
 });
 
 /** 카피동기화 대기 — **0 이어야 하고, 0 인 이유가 「지웠다」가 아니라 「컴프가 따라왔다」여야 한다.** */
-test('카피동기화 대기 1 = 7b 하나 — 그리고 RC14 새 문구 셋이 실제로 컴프에 있다', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+test('카피동기화 대기 0 — 7b 는 교정 표가 인정한다 — 그리고 RC14 새 문구 셋이 실제로 컴프에 있다', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
   /* ★2026-09-08(`0208` 재임포트) — 0 → 2 → 3 → **0**. RC14 로 컴프가 셋을 다 따라왔다.
    *   ⚠️★**목록을 비우는 것만으로는 이 테스트가 초록이 되면 안 된다** — 그러면 「부채를 지웠다」와
    *     「부채가 닫혔다」가 같은 초록이 된다. 그래서 **새 문구가 컴프 안에 있는지**를 같이 든다.
    * ★2026-10-26(`0366 §21` F1) — 0 → **1**(7b · PE). ★**부채가 스스로 운다**: v1 정본 컴프가 새 문구를
    *   따라오는 날 「옛 문장이 있고 새 문장이 없다」 단언이 빨개져 등재를 지우고 앵커를 옮기게 만든다. */
-  assert.deepEqual(ANCHOR_COPY_PENDING.map(([a, t]) => `${a}|${t}`), ['7b|공유하고 나면 여기에 사람이 쌓여요']);
-  assert.ok(LIVE.includes('공유하고 나면 여기에 사람이 쌓여요'), '7b: comp still carries the old copy (else drop the pending row and move the anchor)');
-  assert.ok(!LIVE.includes('사람을 추가하면 여기에 모여요'), '7b: comp now carries the new copy — drop the pending row and move the anchor');
-  for (const [, , why] of ANCHOR_COPY_PENDING) assert.match(why, /컴프.*미동기화|컴프 미동기화/);
+  /* ★2026-10-31(`0383` 행 CB · (167)) — 1 → **0**, 이유는 「컴프가 따라왔다」가 아니라 「수락된 교정 표가 인정한다」.
+   *   서랍이 비었다는 사실만으로는 초록이 못 되도록 아래 둘을 같이 든다: ① 컴프는 **여전히 옛 문장**이다(표가 일을 하고 있다는 증거)
+   *   ② 7b 가 `_COPYACCEPTED` 로 **표에서** 인정됐다(표 파일·신 문장까지). 컴프가 따라오는 날 ① 이 빨개져 표 인정을 걷게 한다. */
+  assert.equal(ANCHOR_COPY_PENDING.length, 0);
+  assert.ok(LIVE.includes('공유하고 나면 여기에 사람이 쌓여요'), '7b: comp still carries the old copy (else the correction-table acceptance is moot — move the anchor)');
+  assert.ok(!LIVE.includes('사람을 추가하면 여기에 모여요'), '7b: comp now carries the new copy — move the anchor to the new sentence');
+  const acc = ROWS.filter((r) => r.verdict === '_COPYACCEPTED');
+  assert.deepEqual(acc.map((r) => `${r.art}|${r.anchor}|${r.sample}`),
+    ['7b|공유하고 나면 여기에 사람이 쌓여요|RC28-R-copy.dc.html → "사람을 추가하면 여기에 모여요"']);
   for (const s of ['내 리포트', '오늘 이 사람', '오늘 친구 케미']) {
     assert.ok(LIVE.includes(s), `comp must carry the synced copy: ${s}`);
   }
@@ -142,4 +148,84 @@ test('M 정규화-정확이 상한을 넘으면 FAIL', { skip: LIVE_MISSING && '
   }));
   const { fails } = summarize([...ROWS, ...extra]);
   assert.equal(fails.filter((f) => f.includes('정규화-정확')).length, 1, fails.join(' / '));
+});
+
+/**
+ * ★★ 교정 표 읽기 (`0383` 행 CB · (167)) — 문자열을 구조로 해석하는 코드라 CLAUDE.md 규율 1~4 를 같은 커밋에 넣는다.
+ *
+ *  · 절대수: 표 파일 7 · 줄 50 · 아트보드 키 줄 10 · 인정 1 · 비소비 49 (파일 꼴: 행 표 5 · 신만 1 · 표지 없음 1).
+ *  · 뮤테이션은 **실제 RC28-R 표 바이트**에서 문자열 하나를 바꿔 만든다 — 바꾼 곳이 정확히 1 곳인지 먼저 단언한다
+ *    (치환이 0 곳이면 뮤턴트가 원본과 같아 「안 울린다」가 조용히 초록이 된다 · mutation-harness-silent-noop).
+ *  · 양성 대조(원본)가 먼저 초록이어야 뮤턴트의 빨강이 뜻을 가진다.
+ *  · ★이 시험이 **못 보는 것**: 구 칸이 선언 앵커 문장이 아닌 비소비 49 줄(걸음·슬롯 설명 등)은 읽지 않는다 —
+ *    「표에 있는데 앵커가 아니다」는 오류가 아니라 세어 적는 대상이다. 초록을 「표 전 줄이 제품에 반영됐다」로 읽지 마라.
+ */
+const SKIP_TBL = { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' };
+const RC28 = LIVE_MISSING ? '' : readFileSync(join(CORRECTION_DIR, 'RC28-R-copy.dc.html'), 'utf8');
+const OLD7B = '<div class="c" data-old="1">공유하고 나면 여기에 사람이 쌓여요</div>';
+const NEW7B = '<div class="c" data-new="1">사람을 추가하면 여기에 모여요</div>';
+/** html 에서 needle 을 정확히 한 곳 바꾼다 — 0 곳이면 던진다(조용한 무작동 금지). */
+const mutate = (html, needle, repl) => {
+  assert.equal(html.split(needle).length - 1, 1, `뮤턴트 치환 대상이 정확히 1 곳이 아니다: ${needle}`);
+  const out = html.replace(needle, repl);
+  assert.notEqual(out, html);
+  return out;
+};
+const withRC28 = (html) => loadCorrections().map((t) => (t.file === 'RC28-R-copy.dc.html' ? parseCorrectionTable(t.file, html) : t));
+const failsFor = (tables) => summarize(coverage(LIVE, tables)).fails;
+
+test('교정 표 읽기 절대수 — 파일 7 · 줄 50 · 키 10 · 인정 1 · 비소비 49', SKIP_TBL, () => {
+  const { corrections: c } = summarize(ROWS);
+  assert.deepEqual(
+    { files: c.files, kinds: c.byKind, rows: c.rows, keyRows: c.keyRows, accepted: c.accepted, unconsumed: c.unconsumed, keys: c.acceptedKeys },
+    { files: 7, kinds: { rows: 5, 'new-only': 1, 'no-table': 1 }, rows: 50, keyRows: 10, accepted: 1, unconsumed: 49,
+      keys: ['7b|공유하고 나면 여기에 사람이 쌓여요'] },
+  );
+});
+
+test('양성 대조 — 원본 표에서 7b 는 FAIL 0 으로 인정된다', SKIP_TBL, () => {
+  assert.equal(failsFor(withRC28(RC28)).length, 0);
+});
+
+test('m-dropcol — 7b 줄의 「신」 칸을 지우면 던진다(조용한 0 줄 금지)', SKIP_TBL, () => {
+  const bad = mutate(RC28, NEW7B, '');
+  assert.throws(() => parseCorrectionTable('RC28-R-copy.dc.html', bad), /구 칸 2 ≠ 신 칸 1|신 칸 0/);
+});
+
+test('m-dropcol(구) — 7b 줄의 「구」 칸을 지워도 던진다', SKIP_TBL, () => {
+  const bad = mutate(RC28, OLD7B, '');
+  assert.throws(() => parseCorrectionTable('RC28-R-copy.dc.html', bad), /구 칸 1 ≠ 신 칸 2|구 칸 0/);
+});
+
+test('m-wrongart — 7b 줄의 아트보드를 7c 로 바꾸면 7b 앵커가 빨개진다', SKIP_TBL, () => {
+  const bad = mutate(RC28, '<div data-artboard="7b"', '<div data-artboard="7c"');
+  const fails = failsFor(withRC28(bad));
+  assert.ok(fails.some((f) => f.startsWith('7b ') && f.includes('공유하고 나면')), fails.join(' / '));
+});
+
+test('m-extra — 표에 없는 구 문장(표의 구 칸이 앵커와 다름)이면 7b 가 빨개진다 · 표 수락은 조용히 0 이 아니다', SKIP_TBL, () => {
+  const bad = mutate(RC28, OLD7B, '<div class="c" data-old="1">표에 없는 구 문장</div>');
+  const fails = failsFor(withRC28(bad));
+  assert.ok(fails.some((f) => f.startsWith('7b ') && f.includes('공유하고 나면')), fails.join(' / '));
+  assert.equal(summarize(coverage(LIVE, withRC28(bad))).corrections.accepted, 0);
+});
+
+test('m-extra(신) — 신 문장이 제품 i18n 에 없으면 이유를 따로 낸다', SKIP_TBL, () => {
+  const bad = mutate(RC28, NEW7B, '<div class="c" data-new="1">제품에 없는 새 문장</div>');
+  const fails = failsFor(withRC28(bad));
+  assert.ok(fails.some((f) => f.includes('신 문장이 제품 i18n 에 없다') && f.includes('제품에 없는 새 문장')), fails.join(' / '));
+});
+
+test('모순 — 같은 (아트보드, 구)에 신 문장이 둘이면 던진다', SKIP_TBL, () => {
+  const dup = RC28.replace('<div data-artboard="19h"', `<div data-artboard="7b" style="display:contents;"><div class="c" data-old="1">공유하고 나면 여기에 사람이 쌓여요</div><div class="c" data-new="1">다른 신 문장</div></div>\n<div data-artboard="19h"`);
+  assert.notEqual(dup, RC28);
+  assert.throws(() => coverage(LIVE, withRC28(dup)), /교정 표 모순/);
+});
+
+test('꼴을 모르면 던진다 — data-old 가 있는데 data-artboard 행이 0', () => {
+  assert.throws(() => parseCorrectionTable('X-copy.dc.html', '<td data-old="1">가</td><td data-new="1">나</td>'), /꼴을 모른다/);
+});
+
+test('표 디렉터리가 없으면 던진다(0 파일 ≠ 표 없음)', () => {
+  assert.throws(() => loadCorrections(join(ROOT, '_comp-import', 'no-such-dir')), /교정 표 디렉터리 없음/);
 });
