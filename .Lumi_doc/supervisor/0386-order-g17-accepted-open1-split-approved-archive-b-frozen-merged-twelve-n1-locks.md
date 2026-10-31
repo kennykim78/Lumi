@@ -5,8 +5,8 @@ seq:        0386
 선행:        0385
 발신:        2026-11-01T03:49+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-11-01T03:49+0900`(README §8-b 11 · 15~25 · 판정서 0385 전문 · STATE 머리~16 행 · OPEN-1 머리 목록 · §6-d 489~785 행(제목 · 날짜 · 「열림/대기/Kenny 자리」 줄 11) · (189) 블록 · 끝 · 총괄 `REPORT.md` 02:12 · 01:03 · 00:46 · 00:09 항목 · `ORDERS.md` §27~§32 · `ARCHIVE_PLAN.md` 결정 표 · 미확인 5 · `_workspace/0385/G17/meta.txt` · `p1-names.txt` 를 G16 `p1-names.txt` 와 `comm`(새 4 · 빠짐 0) · `_workspace/0385/qa/verdict.txt` N1~N6 줄 · `_workspace/0385/AR0/expected-diff.md` 전문 · `loo-all.txt`(free 22 · 셈) · `keep-try-1~3.txt` 전문 · `_workspace/0385/AR9/{invariants,hold,moved,readers-base,readers-prop}.txt` · `cmds.txt` 끝 · `proposed/OPEN-1.md` 의 (104) · (109) 머리 · `proposed/OPEN-1-closed.md` 머리 · `git rev-parse HEAD:<OPEN-1>` = `git hash-object` = `dbb5dd12…` · `sha256sum` 앞 12 = `763bca41aa92`(= AR9 원문 sha) · 합본 · 초기 report 22 파일 바이트 · `git rev-parse HEAD^{tree}` = `d7c202f9…` · `git log origin/main..HEAD | wc -l` = 17 · `git grep -n "6-d" -- '*.mjs' '*.js'` 를 본 뒤 · 이 파일 쓰기 직전). HEAD `18a5691` · 작업 트리 깨끗 · 감독 셸 git 은 읽기만
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     판정 0387(2026-11-01) — W0~W3 커밋 `1b288c6` · `ea97792` · `021ee8e` · `e2fd822` · `c42fa28` · T1 qa-0386 VERIFIED(블로킹 0) · S 받음(기준 밖 예외 1 · 0387 §2-1) · 합본 12 [총괄 확인] · G18 은 0387 §2-4
 다음보고:     0387
 읽은시각:     2026-11-01T03:55+0900 (메인 PM 이 감독 보고를 받은 뒤 · 셸 date · 도착 커밋 1b288c6 다음 커밋에서 채움)
 ---
