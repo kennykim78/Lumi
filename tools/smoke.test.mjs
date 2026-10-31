@@ -9,6 +9,7 @@
  * ⚠️ S4 의 요청 수는 목 앞에 세운 계수 프록시가 센다(smoke.sh 가 부르는 curl 이 거치는 길의 room.php 요청만 — 같은 호스트의 다른 길·content.php 는 세지 않는다).
  * ⚠️ 못 보는 것: 실제 PHP/MySQL 의 응답(목은 `api/room.php` 와 같은 규칙을 따라가지만 PHP 가 아니다 — 프로덕은 배포 스모크가 본다) · 기존 검사 1~3 의 CORS 줄(목은 ACAO 를 안 보낸다 → 전체 종료 코드는 1 이 정상이다).
  * ⚠️ S5 exit 1 은 목 CORS ✗ 와 구별 안 된다 — 값 모름 → FAIL=1 은 0366 qa-SG ACAO 프록시가 확인(목 앞에 ACAO 를 붙이는 프록시를 상주시키면 smoke.test 가 무거워져 두지 않았다).
+ * ⚠️ S6~S6f 의 관측 범위: 헤더 이름 글자 **소문자(S6~S6d) · Title-Case(S6e·S6f)** 두 꼴만, 값 Origin 은 기본 · 대문자 섞은 env 두 꼴만 본다 — 실제 HTTP/2 연결 · 프로덕 응답 · 값 부분 글자 일치(190)는 안 본다.
  * 환경: `sh` · `curl` 이 PATH 에 있어야 한다(`npm run deploy` 가 이미 `sh` 에 기댄다) — 없으면 건너뛰지 않고 **실패**한다(skip 0).
  */
 import test from 'node:test';
@@ -226,6 +227,41 @@ test('S6d 정상 경로(CORS ✓)는 응답 헤더를 찍지 않는다 — 걸�
       const r = await runSmokeAsync([base], noPair(), true);
       assert.ok(!r.stdout.split('\n').some((l) => /^\s+(HTTP\/|vary:)/i.test(l)), '성공 때 헤더 줄 0:\n' + r.stdout);
       assert.ok(r.stdout.includes(ORIGIN_DEFAULT), '기본 Origin 상수가 smoke.sh 와 같다(S6 의 전제)');
+    });
+  });
+});
+
+/* ── S6e·S6f — h1 꼴(Title-Case 이름) + 대문자 섞인 LUMI_WEB_ORIGIN (0386 T1 · qa-0385 N1: M3 Origin 소문자화 안 함 · M5 원본 $hdr 대조 · M7 grep -i 뺌이 살아 있던 틈) ──
+ * ⚠️ 관측 범위: 이름 글자 **Title-Case**(`Access-Control-Allow-Origin` — HTTP/1.1 서버 꼴)와 대문자 섞인 env Origin 만 본다. 소문자(h2 꼴)는 S6~S6d 가 본다.
+ *    실제 HTTP/2 연결 · 실제 프로덕 응답 · 이름 글자 전부 대문자 꼴 · 값 부분 글자 일치(…vercel.app.evil.example · (190))는 안 본다. */
+const ORIGIN_MIXED = 'https://Lumi-Three-Pi.Vercel.App';
+
+test('S6e h1 꼴 Title-Case ACAO + 대문자 섞인 LUMI_WEB_ORIGIN — CORS ✓ (Origin 소문자화 · 소문자 사본 대조가 모두 필요하다)', async () => {
+  await withMock({}, async (mock) => {
+    await withInjectProxy(mock, (req) => ({ 'Access-Control-Allow-Origin': req.headers.origin }), async (base) => {
+      const r = await runSmokeAsync([base], { ...noPair(), LUMI_WEB_ORIGIN: ORIGIN_MIXED }, true);
+      assert.ok(r.stdout.split('\n').some((l) => l === `  ✓ CORS preflight → ACAO (${ORIGIN_MIXED})`), 'CORS ✓ 줄(원본 Origin 글자 그대로):\n' + r.stdout);
+      assert.ok(!/CORS ACAO/.test(r.stdout), '실패 CORS 줄 0:\n' + r.stdout);
+      assert.equal((r.stdout.match(/^ {2}✗ /gm) || []).length, 0, '✗ 줄 0:\n' + r.stdout);
+      assert.equal(r.status, 0);
+    });
+  });
+});
+
+test('S6f h1 꼴 Title-Case 헤더 + ACAO 없음 — ✗ 「ACAO 없음」 · Title-Case 로 온 Access-Control-* · Vary 줄이 원본 글자 그대로 걸러져 찍히고 Set-Cookie 는 글자 0 (grep -i 가 필요하다)', async () => {
+  await withMock({}, async (mock) => {
+    await withInjectProxy(mock, () => ({
+      'Set-Cookie': ['sid=SECRETVALUE456; Path=/; HttpOnly'],
+      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      Vary: 'Origin',
+    }), async (base) => {
+      const r = await runSmokeAsync([base], { ...noPair(), LUMI_WEB_ORIGIN: ORIGIN_MIXED }, true);
+      const lines = r.stdout.split('\n');
+      assert.ok(lines.some((l) => /^ {2}✗ CORS ACAO 없음/.test(l)), '「ACAO 없음」 ✗:\n' + r.stdout);
+      assert.ok(lines.includes('      Access-Control-Allow-Methods: POST, OPTIONS'), 'Title-Case 걸러진 access-control-* 줄(원본 글자):\n' + r.stdout);
+      assert.ok(lines.includes('      Vary: Origin'), 'Title-Case 걸러진 Vary 줄(원본 글자):\n' + r.stdout);
+      assert.ok(!/set-cookie/i.test(r.stdout) && !r.stdout.includes('SECRETVALUE456'), 'Set-Cookie 글자 0 · 값 0:\n' + r.stdout);
+      assert.equal(r.status, 1);
     });
   });
 });
