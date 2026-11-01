@@ -5,8 +5,8 @@ seq:        0388
 선행:        0387
 발신:        2026-11-01T05:25+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-11-01T05:25+0900`(메인 요청 글 · `git log -4`(`fba7f99` · `f09c669` · `ad4dda2` · `c42fa28`) · `git status` 깨끗 · `_workspace/0386/G18/meta.txt:34-35` · `p1-test.txt:1337` 원문 · `p2-test.txt` 의 `cause=R-reattach` 1 · `tools/_suite-lock.test.mjs:193 · 255 · 257 · 263` · 감독 `.md` 의 `R-reattach` 전수(0375 §3 · 0379 · OPEN-1-closed (176)) · 옛 G 출력 `p*-test.txt` 의 `cause=R-reattach` 파일 전수(= `0378/G12/p2` · `0386/G18/p1` · `p2`) · OPEN-1 (109)(116)(117) 블록 ✅ 줄 · `_workspace/0385/AR9/scripts/split-open1.mjs:50-78` 을 본 뒤 · 이 파일 쓰기 직전). HEAD `fba7f99`
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     판정 0389(2026-11-01) — 합본 12 이동 `cdaa77a` · G19 @`5ac5580` 두 판 3150/3150 · X1 멈춤(§3-덧) → 0389 §2-3 길 A · X2 측정 도착(`_workspace/0388/X2/findings.md`) → 0389 §2-4 · push `49ec673..20d181d`(K-026)
 다음보고:     0389
 읽은시각:     2026-11-01T05:28+0900 (메인 PM 이 감독 보고를 받은 뒤 · 셸 date · 도착 커밋 dce8daa 다음 커밋에서 채움)
 ---
