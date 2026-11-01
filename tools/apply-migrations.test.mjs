@@ -416,3 +416,81 @@ test('B183ⓗ 인자 넘김 — deploy.sh 덤프 대상 = 린트 연아 집합(�
   for (const l of code) for (const n of ys) if (new RegExp('(^|[^A-Za-z0-9_])' + n + '([^A-Za-z0-9_]|$)').test(l)) hand.push(n + ' ← ' + l.trim());
   assert.deepEqual(hand, [], '배포 스크립트 코드 줄에 표 이름 글자(손 목록)');
 });
+
+// ══════════════════════════════════════════════════════════════════════
+// 0390 BT — 막는 줄 셋의 잠금(N1 docroot · N2 표 이름 꼴 · N3 옵션 파일 이스케이프).
+//   ⚠️안 보는 것: N3 은 가짜 mysqldump 가 받은 옵션 파일의 바이트까지다 — 실 MySQL 파서가 그 줄을 어떻게 읽는지는 안 본다(탐침 몫).
+//   경로는 전부 join/tmpdir 로 만든다(코드 문자열에 백슬래시 경로 0 — 탭 사고).
+const BS = String.fromCharCode(92);
+
+/** run 과 같되 HOME 을 갈아 끼울 수 있다(기존 run 은 손대지 않는다). */
+function runAt(fx, shellPath, { args = TABLES, home = fx.home } = {}) {
+  const env = {
+    ...process.env,
+    PATH: fx.bin + delimiter + (process.env.PATH || ''),
+    HOME: home.replace(/\\/g, '/'),
+    FAKE_LOG: fx.log.replace(/\\/g, '/'),
+    FAKE_PW: PW,
+    FAKE_DUMP_MODE: 'ok',
+    FAKE_DATE_FILE: fx.dateFile.replace(/\\/g, '/'),
+    LUMI_BACKUP_REV: REV,
+  };
+  const r = spawnSync(shellPath, ['www/lumi/sql/apply-migrations.sh', ...args], { cwd: fx.home, env, encoding: 'utf8', timeout: 60000 });
+  if (r.error) throw new Error('셸을 못 돌렸다: ' + r.error.message);
+  return r;
+}
+
+test('B183 N1 docroot 거부 — 백업 폴더가 docroot 안이면 exit 1 · 「docroot」 · 명령 호출 0 · 폴더 안 생김', () => {
+  eachShell((fx, sh, label) => {
+    const webroot = join(fx.home, 'www');                 // lumi 루트의 부모 = docroot
+    const r = runAt(fx, sh, { home: webroot });           // HOME 이 docroot → $HOME/lumi_backup 이 docroot 안
+    const cs = calls(fx);
+    assert.equal(r.status, 1, label + ': docroot 안 백업인데 exit 1 이 아니다' + NL + dump(r, cs));
+    assert.ok(r.stderr.includes('docroot'), label + ': stderr 에 「docroot」 가 없다: ' + r.stderr);
+    assert.equal(cs.length, 0, label + ': 가짜 명령을 불렀다' + NL + dump(r, cs));
+    assert.ok(!existsSync(join(webroot, 'lumi_backup')), label + ': docroot 안에 lumi_backup 이 생겼다');
+    assert.ok(!existsSync(join(fx.home, 'lumi_backup')), label + ': HOME 밖에도 lumi_backup 이 생겼다(엉뚱한 판)');
+  });
+});
+
+test('B183 N2 표 이름 꼴 — 이름 꼴이 아닌 인자 넷은 각각 exit 1 · 명령 호출 0', () => {
+  const bad = ['rooms;x', 'a b', '', 'ro$oms'];
+  assert.equal(bad.length, 4);
+  for (const arg of bad) {
+    eachShell((fx, sh, label) => {
+      const r = runAt(fx, sh, { args: [arg] });
+      const cs = calls(fx);
+      assert.equal(r.status, 1, label + ' 「' + arg + '」: exit 1 이 아니다' + NL + dump(r, cs));
+      assert.ok(r.stderr.includes('표 이름 꼴'), label + ' 「' + arg + '」: 거부 메시지가 이름 꼴 검사 것이 아니다: ' + r.stderr);
+      assert.equal(cs.length, 0, label + ' 「' + arg + '」: 가짜 명령을 불렀다' + NL + dump(r, cs));
+      assert.deepEqual(backups(fx), [], label + ' 「' + arg + '」: 백업이 남았다');
+    });
+  }
+});
+
+test('B183 N3 옵션 파일 이스케이프 — 비번 a"b\\c#d e → password="a\\"b\\\\c#d e" (바이트) · argv 에 비번 글자 0', () => {
+  const pw = 'a' + DQ + 'b' + BS + 'c#d e';
+  const want = 'password=' + DQ + 'a' + BS + DQ + 'b' + BS + BS + 'c#d e' + DQ;
+  eachShell((fx, sh, label) => {
+    writeFileSync(join(fx.home, 'lumi_config', 'config.local.php'), [
+      '<?php', 'return [', "  'db' => [", "    'dbname' => '" + DB + "',", "    'user' => '" + USER + "',",
+      "    'pass' => '" + pw + "',", '  ],', '];',
+    ].join(NL) + NL);
+    // 가짜 mysqldump 가 옵션 파일이 살아 있을 때 사본을 떠 둔다(trap 이 지우기 전).
+    const dp = join(fx.bin, 'mysqldump');
+    const body = readFileSync(dp, 'utf8').split(NL);
+    body.splice(1, 0, 'for a in "$@"; do case "$a" in --defaults-extra-file=*) cat "${a#--defaults-extra-file=}" > "$FAKE_LOG.opt" ;; esac; done');
+    writeFileSync(dp, body.join(NL));
+    const r = runAt(fx, sh);
+    const cs = calls(fx);
+    assert.equal(r.status, 0, label + ': exit 0 이 아니다' + NL + dump(r, cs));
+    assert.ok(existsSync(fx.log + '.opt'), label + ': 옵션 파일 사본이 없다(관측 0)');
+    const lines = readFileSync(fx.log + '.opt', 'utf8').split(NL);
+    const got = lines.filter((l) => l.startsWith('password='));
+    assert.deepEqual(got, [want], label + ': password= 줄 바이트' + NL + JSON.stringify(lines));
+    const argv = cs.flatMap((c) => c.args);
+    assert.ok(argv.length > 0, label + ': argv 관측 0');
+    for (const a of argv) assert.ok(!a.includes('b' + BS + 'c') && !a.includes('a' + DQ + 'b') && !a.includes('c#d'), label + ': argv 에 비번 조각: ' + a);
+    assert.ok(!(r.stdout + r.stderr).includes('c#d'), label + ': 러너 출력에 비번 조각');
+  });
+});
