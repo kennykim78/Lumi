@@ -146,6 +146,9 @@ export function readProcTableAsync(timeout) {
   return { promise, cancel };
 }
 
+/* 손잡이는 suite-run 첫 읽기만 겨눈다 — 0390 S8n */
+const KILL_TABLE_TIMEOUT_MS = 15000;
+
 /** 자기가 띄운 자식 하나를 뿌리로 나무를 끝낸다 — PID 로만. 반환 = 종료 코드(진단용). */
 export function killTree(rootPid) {
   if (!Number.isInteger(rootPid) || rootPid <= 4) return -1;
@@ -154,7 +157,7 @@ export function killTree(rootPid) {
     return r.status ?? -1;
   }
   let table = null;
-  try { table = readProcTable(); } catch { /* 표가 없으면 뿌리만 */ }
+  try { table = readProcTable(KILL_TABLE_TIMEOUT_MS); } catch { /* 표가 없으면 뿌리만 */ }
   const victims = [rootPid];
   if (table) {
     for (let i = 0; i < victims.length; i++) for (const [pid, v] of table) if (v.ppid === victims[i] && !victims.includes(pid)) victims.push(pid);
