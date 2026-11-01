@@ -53,6 +53,7 @@ test('score clamped [1,100] across many contexts', () => {
   for (let i = 0; i < 200; i++) {
     const pw = generatePairwise(a, b, `ctx-${i}`, pack);
     assert.ok(pw.score >= 1 && pw.score <= 100, `score=${pw.score}`);
+    assert.ok(Number.isInteger(pw.score), `score is not an integer: ${pw.score}`);
   }
 });
 
@@ -120,6 +121,7 @@ test('allPairs: n*(n-1)/2 unique pairs', () => {
   const pairs = allPairs(people, 'room1', pack);
   assert.equal(pairs.length, 6); // 4C2
   for (const pw of pairs) assert.ok(pw.score >= 1 && pw.score <= 100);
+  for (const pw of pairs) assert.ok(Number.isInteger(pw.score), `score is not an integer: ${pw.score}`);
 });
 
 /* ── generateReport (Track C) ─────────────────────────────────── */
@@ -216,6 +218,7 @@ test('generateReport: element relations both directions + score/band consistent 
   assert.equal(r.element.aToB, 'control');
   assert.equal(r.element.bToA, 'control');
   assert.ok(r.score >= 1 && r.score <= 100);
+  assert.ok(Number.isInteger(r.score), `report score is not an integer: ${r.score}`);
 });
 
 test('generateReport: band pool empty -> general fallback', () => {
