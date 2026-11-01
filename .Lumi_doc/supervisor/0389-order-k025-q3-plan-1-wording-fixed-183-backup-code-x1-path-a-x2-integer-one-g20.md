@@ -5,8 +5,8 @@ seq:        0389
 선행:        0388
 발신:        2026-11-01T09:56+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-11-01T09:56+0900`(총괄 `ORDERS.md` §35 전문 · 메인 요청 글 · `git log -3`(`20d181d` · `5ac5580` · `c3894fa`) · `_workspace/0383/q3-disclaimer-draft.md` 전문 · `content/ko/legal.json` `terms.sections[4]` · `version` · `terms.updatedAt`(node 로 읽음) · `_versions.json` `legal` = 6 · `HEAD:content/ko/legal.json` `33954d8a…` · `HEAD:content/ko/_versions.json` `a4a23385…` · `node tools/release-gate.mjs` 출력 머리(출시 차단 15 · 토큰 13 · ko 6 · vi 7 · 자리표시 9 · 배너 4 · 닿는 것 14) · `tools/release-gate.test.mjs:18-38 · 103-107` · OPEN-1 (183) 블록 · 판정서 0378 §5 표 · `sql/apply-migrations.sh` 전문 · `git grep -ln apply-migrations` 7 · `_workspace/0388/X2/findings.md` · `_workspace/0388/X1/` 목록 · `_workspace/0388/G19/meta.txt`(HEAD `5ac5580` · 두 판 3150/3150) 를 본 뒤 · 이 파일 쓰기 직전). HEAD `20d181d` · 로컬 = origin/main
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     판정 0390(2026-11-01) — X1 `53417c1` · X2 `7594c63` · Q3W `f5643dd` · B183 `5917d48` · G20 두 판 3159 중 pass 3154 · fail 0 · skip 5(삭제 사고로 입력 소실 · 0390 §2-2) · 트리 `4f731baa` = 커밋 트리 · push `20d181d..5917d48`(K-027) · 라이브 legal version 7 · 「5. 면책」 캡처 미달(이월) · 저장소 삭제 사고(ORDERS §36) → 0390 §2-1 · (191)
 다음보고:     0390
 읽은시각:     2026-11-01T10:01+0900 (메인 PM 이 감독 보고를 받은 뒤 · 셸 date · 원 도착 커밋 c2a5641 은 저장소 삭제 사고(ORDERS §36)로 소실 → 감독 트랜스크립트에서 재생한 도착 커밋 fccd284 다음 커밋에서 채움)
 ---
