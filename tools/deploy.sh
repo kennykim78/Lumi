@@ -6,9 +6,12 @@
 # 배포는 로컬에서 실행한다. 서버 제약(rsync·php CLI 없음)에 맞춰 tar over SSH + mysql.
 #
 # 동작: 백엔드(api·content·cron·index.php·.htaccess) + sql/ 를 tar 로 올리고(scp 아님·삭제 없음),
-#       서버에서 sql/apply-migrations.sh(멱등 mysql < migrate.sql)를 실행한다.
+#       서버에서 sql/apply-migrations.sh(덤프 백업 → 멱등 mysql < migrate.sql)를 실행한다.
 #       config.local.php 는 올리지 않는다(서버 것 보존).
 #       싣기 전에 tools/deploy-precheck.sh(SSH 없음)가 싣는 경로의 커밋 안 된 변경을 막는다(0326 §3-④).
+#       ★덤프 대상 표 = 로컬 tools/sql-shared-db-lint.mjs 의 연아 집합(lintRoot().ys · precheck ①′ 와 같은 파서)을
+#         그대로 apply-migrations.sh 의 인자로 넘긴다(판정 0378 §5 · 0389 B183). ⛔손 목록 · 서버에서 다시 만들기 0.
+#         백업 이름의 짧은 해시 = 로컬 HEAD(LUMI_BACKUP_REV · 서버엔 git 이 없다).
 #
 # 키: 기본 ~/.ssh/wemeetshop_key_20260930.pem (2026-09-30 재발급 · 옛 cafe24_hevoca.pem 만료 · edurun 과 동일).
 #     LUMI_SSH_KEY 로 override 가능. ⛔키 파일은 저장소에 두지 않는다(.git/info/exclude `*.pem`).
@@ -28,6 +31,23 @@ cd "$ROOT"
 #   (tools/deny-guard.test.mjs deploySurface 와 같은 문법). ⛔그 줄을 변수로 바꾸지 마라 — 두 파서가 다 못 읽는다.
 echo "→ pre-check: 싣는 경로 작업 트리(서버판 = LUMI_SERVER_REV · 비면 목록 생략)"
 sh "$ROOT/tools/deploy-precheck.sh" "${LUMI_SERVER_REV:-}"
+
+# ── 덤프 대상 표(로컬 · SSH 없음): 공유 DB 린트의 연아 집합을 그 모듈에서 그대로 꺼낸다 ──
+#   ★목록의 원천 = tools/sql-shared-db-lint.mjs lintRoot().ys(precheck ①′ 가 방금 돌린 그 파서) · 이 파일에 표 이름 0.
+#   ⚠️안 보는 것: 서버에만 있고 schema.sql 에 없는 lumi_ 표(린트의 lumi_* 는 이름 규칙이지 목록이 아니다 — 판정 0378 §5 「안 보는 것」).
+echo "→ dump targets: 공유 DB 린트의 연아 집합"
+TABLES=$(node --input-type=module -e 'import { lintRoot } from "./tools/sql-shared-db-lint.mjs"; console.log([...lintRoot().ys].sort().join(" "));')
+[ -n "$TABLES" ] || { echo "✗ 연아 집합이 비었다 — 덤프 대상 없이 배포하지 않는다" >&2; exit 1; }
+for t in $TABLES; do
+  case "$t" in
+    *[!A-Za-z0-9_]*) echo "✗ 연아 집합에 표 이름 꼴이 아닌 것: 「$t」 — 배포 중단" >&2; exit 1 ;;
+  esac
+done
+BACKUP_REV=$(git rev-parse --short HEAD)
+case "$BACKUP_REV" in
+  ''|*[!0-9a-f]*) echo "✗ HEAD 짧은 해시를 못 읽었다: 「$BACKUP_REV」 — 배포 중단" >&2; exit 1 ;;
+esac
+echo "  표 $(echo $TABLES | wc -w | tr -d ' '): $TABLES · 백업 해시 $BACKUP_REV"
 
 [ -f "$KEY" ] || { echo "SSH key not found: $KEY (set LUMI_SSH_KEY)" >&2; exit 1; }
 
@@ -64,8 +84,8 @@ echo "→ uploading via tar over SSH"
 $SSH "mkdir -p $DEPLOY_DIR"
 tar czf - -C ._deploy . | $SSH "tar xzf - -C $DEPLOY_DIR"
 
-echo "→ applying DB migrations (idempotent)"
-$SSH "sh $DEPLOY_DIR/sql/apply-migrations.sh"
+echo "→ dump backup(~/lumi_backup) → applying DB migrations (idempotent) — 덤프가 실패하면 migrate 0 · 배포 중단"
+$SSH "LUMI_BACKUP_REV=$BACKUP_REV sh $DEPLOY_DIR/sql/apply-migrations.sh $TABLES"
 
 rm -rf ._deploy
 
