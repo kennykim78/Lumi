@@ -102,6 +102,7 @@ export const TOOLS = [
   ['tools/dev-server.mjs', '인프라'],
   ['tools/mock-api.mjs', '인프라'],
   ['tools/harness-clock.mjs', '인프라'],
+  ['tools/tmp-rm.mjs', '인프라'],  // 0390 RM — `C:\tmp\lumi-` 아래 임시 폴더 지우개(판정을 내지 않는다 · 거부/지움만 · 잠금은 tmp-rm.test.mjs T1~T7)
 ];
 
 const RE = /안 보는|보지 않|못 보는|잘못 셀|원리적으로/;

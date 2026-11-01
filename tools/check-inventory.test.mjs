@@ -82,7 +82,9 @@ test('종류는 목록 안 · 분모는 상시검사+일회성검증만', () => 
   //   같은 회차에 분모 쪽은 둘 늘었다(`0259-write-default`·`0259-plan-fixture` = 일회성검증).
   // 2026-10-15(`0360` L2): `tools/lunar-table-gen.mjs`(KASI 원표 → `locale/kr/lunarTable.js` · 생성기) 등재로 8 → 9.
   //   판정을 내지 않는다(답 보존은 `engine/lunar.test.js` 가 잰다) — 분모 32 그대로.
-  assert.equal(대상아님.length, 9);
+  // 2026-11-01(`0390` RM): `tools/tmp-rm.mjs`(임시 폴더 지우개 · 인프라) 등재로 9 → 10.
+  //   판정을 내지 않는다(거부하거나 지울 뿐 · 잠금은 `tools/tmp-rm.test.mjs` T1~T7) — 분모 32 그대로.
+  assert.equal(대상아님.length, 10);
 });
 
 test('★상한이 실제로 걸린다 — 한계 없는 새 검사를 넣으면 미선언이 상한을 넘는다', () => {
