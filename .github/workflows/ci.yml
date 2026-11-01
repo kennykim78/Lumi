@@ -14,9 +14,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # 이력 판정 시험(git show/ls-tree 옛 해시) 7건 — 0384 CI-D (a)
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Install deps (playwright import 시험용 — 0384 CI-D (c))
+        run: npm install --no-audit --no-fund
+      - name: Install Playwright browser (round-walk 시험용)
+        run: npx playwright install --with-deps chromium
       - name: Unit tests (engine + web)
         run: node --test
       - name: lumi-qa gate (static scans · engine purity · i18n parity)
