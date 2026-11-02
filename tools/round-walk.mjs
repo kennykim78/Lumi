@@ -912,8 +912,9 @@ async function walkHost(browser, round, opt = {}) {
  *   판     걸음 ①(굴리기 → 다음) ② ③ → ④ 가 보임
  *   카드   걸음 카드 ≥ 1
  *   결과·보관  ④ 「구 만지기」 → 드러남(`data-reveal=done`) → 공유 단추가 보임
- * ★플래그 켬: `v2CoupleDoor` · `v2Share` 를 **브라우저 1대 저장소 오버라이드**(`lumi:flagOverrides`)로 켠다 — 두 값은 코드 기본값 false 이고
- *   (`web/flags.js:60` · `:65`) kr 설정에서도 `v2CoupleDoor` 는 아직 꺼져 있다(문 웨이브 끝 push 전 · K-022 Q1 ③). **이 판은 「켜진 뒤의 길」을 잰다.**
+ * ★플래그 켬: `v2CoupleDoor` · `v2Share` 를 **브라우저 1대 저장소 오버라이드**(`lumi:flagOverrides`)로 핀한다 — 두 값은 코드 기본값 false 이지만
+ *   (`web/flags.js:60` · `:65`) kr 설정은 둘 다 true 다(`locale/kr/config.json:16-17` · 10-27 `db5658e` 부터 · 아래 서버 `/locale/kr/config.json` 을 디스크 그대로 서빙해 true 를 받는다).
+ *   그러니 오버라이드는 켜는 것이 아니라 **받은 값을 고정하는 중복 핀**이다. **이 판은 「켜진 뒤의 길」을 잰다.**
  * ★시계: 방의 날(`day`)을 서버(목)가 **서버 시계 ±1 일**로 거른다 ⇒ 옛 판의 고정일(2026-08-05)을 쓰면 `invalid_day` 로 방이 안 만들어진다.
  *   ⇒ 이 판 브라우저 시계 = **실행일 09:00 KST 로 고정**(같은 날 N 회 동일 · **날이 바뀌면 값이 달라질 수 있다** — 출력 머리에 날짜를 찍는다).
  * ⚠️상대 몫을 서버 호출로 흉내내는 판: `두사람·호스트` · `두사람·상대보기왕복`(손님 합류 = `room.php?action=join`) · `두사람·손님`(방 만들기 = `action=create`).
