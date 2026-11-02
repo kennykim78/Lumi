@@ -25,7 +25,7 @@ import { fieldError, revealFieldError } from '../ui/feedback/fieldError.js';
 import { saveCallName, callNameOf } from '../callName.js';
 import {
   BOARD_LENSES, Q_BOARD, BOARD_PAIR, BOARD_ROLE, BOARD_WATCH, topPair, myPair, roleOf, watchPairs,
-  BOARD_PACK, BOARD_PAIR_NONE, BOARD_ROLE_EVEN, BOARD_SIGNAL, BOARD_INTERP, lensBand,
+  BOARD_PACK, BOARD_PAIR_NONE, BOARD_ROLE_EVEN, BOARD_ROLE_LEAP_UNKNOWN, BOARD_SIGNAL, BOARD_INTERP, lensBand,
 } from '../v2BoardKeys.js';
 /* ⛔`mark` 를 더 이상 안 쓴다 — 이 면의 표지 둘(`boardChrome`·`boardLensBand`)이 이 회차에 내려갔다. */
 import { SKELETON_ATTR, STEP_ATTR, NAME_MAX, line, backButton, ensureV2Styles, wireNameRefill } from './v2-skeleton-bits.js';
@@ -63,7 +63,12 @@ export function allPairs(people, when) {
   const out = [];
   for (let i = 0; i < people.length; i += 1) {
     for (let j = i + 1; j < people.length; j += 1) {
-      out.push({ i, j, relation: judgePair(people[i], people[j], when, null).relation });
+      const pair = { i, j, relation: judgePair(people[i], people[j], when, null).relation };
+      /* ★입력 사실 — 이 쌍에서 윤달 「몰라요」 두 후보(`birthCandidates`)인 사람의 번호(0393 C (135) · qa-BD 반려).
+         ⛔방향 null 로 윤달을 **추론하지 않는다** — 절입일 · 시 없음도 null 을 낸다. 없으면 칸을 안 단다(앞 판 꼴 그대로). */
+      const leap = [i, j].filter((k) => people[k] && people[k].birthCandidates !== undefined);
+      if (leap.length) pair.leapUnknownOf = leap;
+      out.push(pair);
     }
   }
   return out;
@@ -136,7 +141,14 @@ export function boardLensTexts(pack, pairs, boardPack = null, me = 0) {
       /* ★**장이 답한 둘**(09장 §4 꼬리): **차가 정확히 0 이면 문장이 서지 않는다** ·
          **내가 낀 쌍이 없으면**(n = 1) 그건 보드가 아니다. ⇒ 임시가 아니라 **규칙대로 안 서는 것**이다.
          ⚠️★`noTopPair` 는 이제 **안 난다**(후보 0 이어도 내가 낀 쌍은 있다 · `0288`). */
-      if (!role.role) { row.standsNot = mine.pair ? 'zeroDifference' : 'noPairWithMe'; return row; }
+      /* ★★윤달 몰라요 두 후보인 **나**는 차 0 이 아니라 사유 문장(0393 C (135)) — ⛔`value === null` 로 가르지 않는다:
+         절입일 · 시 없음(나든 상대든)도 방향 null 을 낸다(qa-BD 반려 · 288 셀). ⇒ **나에게 birthCandidates 가 있다**는
+         입력 사실(`allPairs` 가 단 `leapUnknownOf`)로만 사유가 선다 · 그 밖 null 은 앞 판 문장(차 0) 그대로. */
+      if (!role.role) {
+        const meLeap = !!mine.pair && Array.isArray(mine.pair.leapUnknownOf) && mine.pair.leapUnknownOf.includes(me);
+        row.standsNot = !mine.pair ? 'noPairWithMe' : (meLeap ? 'leapUnknown' : 'zeroDifference');
+        return row;
+      }
       row.body = pick(BOARD_ROLE[role.role]);
       row.role = role.role;
       row.pair = [mine.pair.i, mine.pair.j];
@@ -438,6 +450,24 @@ function markPicked(faces, pair) {
   }
 }
 
+/** ★안 서는 렌즈 ② 가 드는 한 문장의 팩 키 — 차 0 은 기울지 않았다 · 윤달 몰라요 나는 사유(0393 C (135)). */
+const STANDS_NOT_KEY = Object.freeze({ zeroDifference: BOARD_ROLE_EVEN, leapUnknown: BOARD_ROLE_LEAP_UNKNOWN });
+
+/**
+ * ★안 서는 렌즈가 카드에 드는 확정 문장 — ⛔DOM 없음(시험이 이 함수를 바로 잰다 · 화면 lensCard 가 같은 함수를 부른다).
+ * 표에 없는 안 섬(noPairWithMe 등)은 null · 표에 있는데 팩에 없으면 **터진다**(빈 칸으로 안 때운다).
+ * @param {{standsNot:string|null}} row boardLensTexts 의 한 줄
+ * @param {Record<string,string>} boardPack loadV2Pack('board') 결과
+ * @returns {string|null}
+ */
+export function standsNotText(row, boardPack) {
+  const key = row && row.standsNot ? STANDS_NOT_KEY[row.standsNot] : undefined;
+  if (key === undefined) return null;
+  const v = boardPack && boardPack[key];
+  if (typeof v !== 'string') throw new Error(`v2-board-lenses: pack key missing '${key}'`);
+  return v;
+}
+
 /**
  * ★결과 카드 하나(컴프 7g ②~④ · ⑤~⑦) — 렌즈마다 **한 번** 짓고 버튼이 갈아 끼운다.
  *   선 렌즈: 쌍 알약 둘 · `{boardX}` · 「두 사람 운」 `{signal}` · 「풀이」 `{interp}`.
@@ -471,8 +501,9 @@ function lensCard(row, label, boardPack, watch) {
     card.appendChild(head);
   }
 
-  /* ★차 0 = 「기울지 않았다」(팩 `board.roleEven` · 컴프 7g ⑥) — 역할 값은 여전히 **안 선다**. */
-  const text = row.body || (row.standsNot === 'zeroDifference' ? boardPack[BOARD_ROLE_EVEN] : null);
+  /* ★차 0 = 「기울지 않았다」(팩 `board.roleEven` · 컴프 7g ⑥) — 역할 값은 여전히 **안 선다**.
+     ★윤달 몰라요 나 = 같은 자리에 사유 문장(0393 C (135) · 새 꼴 0) — 글자 고르기는 standsNotText 하나. */
+  const text = row.body || standsNotText(row, boardPack);
   if (typeof text === 'string') card.appendChild(line('t-body v2-step__body', text));
 
   /* ★★신호·해석(09장 §2-e · 라벨 = 7g 「두 사람 운」·「풀이」) — ⚠️그 렌즈가 안 서면 둘 다 안 선다(규약 7). */

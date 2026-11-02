@@ -55,6 +55,13 @@ export const BOARD_PAIR_NONE = 'board.pairNone';
  * ⛔`boardLensTexts` 의 `body` 는 그대로 `null` 이다(역할이 **안 선다**는 값) — 이 문장은 **결과 카드**만 든다.
  */
 export const BOARD_ROLE_EVEN = 'board.roleEven';
+/**
+ * ★★**윤달 「몰라요」 나의 렌즈 ②**(2026-11-02 · 판정 `0393 §2-4` C (135) · `0394 §3-3` BD 행 · 감독 확정 글자) —
+ * 내가 두 후보(합친 트레이스)면 나를 낀 쌍의 나 쪽 방향이 `null` 이라 역할이 **안 선다**.
+ * ⚠️그것은 「차 0」이 아니다 — 「기울지 않았다」를 세우면 사실이 아닌 말이 된다 ⇒ `7g` ⑥ 같은 자리에 **사유 문장으로 갈음**.
+ * ⛔`{signal}`·`{interp}` 는 안 선다(규약 7) · vi 팩은 없다(`content/vi/_v2/` 0 · vi 초안은 판정서에 · B8 현지 검수).
+ */
+export const BOARD_ROLE_LEAP_UNKNOWN = 'board.roleLeapUnknown';
 
 function byBand(start) {
   const out = {};

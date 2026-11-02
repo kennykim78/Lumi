@@ -264,11 +264,17 @@ test('D10 ★★후보 0 문구 — 팩 = 장 = 발주 **셋이 같다**(장이 
   /* ★★**보드 팩이 한 줄에서 두 줄이 됐다**(`0303 §2` 3 — 렌즈 ② 「기울지 않았다」).
      ⛔키 이름도 글자도 시험에 베껴 적지 않는다 — **발주 산문에서 낫표를 집어** 값으로 맞댄다. */
   const lensEven = pickQuote(readFileSync(orderPath('0303'), 'utf8'), '기울지 않았어요');
+  /* ★★**두 줄에서 세 줄이 됐다**(2026-11-02 · `0393 §2-4` C (135) — 렌즈 ② 윤달 몰라요 사유 문장).
+     셋째 줄 글자는 0393 낫표와 맞댄다(값 잠금은 `web/v2BoardLeapReason.test.js` LR1~LR3). */
+  const leapReason = pickQuote(readFileSync(orderPath('0393'), 'utf8'), '이어진 관계는 볼 수 없어요');
   const keys = Object.keys(BOARD_PACK_JSON).sort();
-  assert.equal(keys.length, 2, `★보드 팩 줄이 둘이 아니다 — ${keys.join(', ')}`);
+  assert.equal(keys.length, 3, `★보드 팩 줄이 셋이 아니다 — ${keys.join(', ')}`);
   assert.ok(keys.includes(BOARD_PAIR_NONE), '★후보 0 줄이 사라졌다');
-  const [evenKey] = keys.filter((k) => k !== BOARD_PAIR_NONE);
-  assert.equal(BOARD_PACK_JSON[evenKey], lensEven, `★렌즈 ② 글자가 발주와 다르다 — ${evenKey}`);
+  const rest = keys.filter((k) => k !== BOARD_PAIR_NONE);
+  const evenKeys = rest.filter((k) => BOARD_PACK_JSON[k] === lensEven);
+  assert.equal(evenKeys.length, 1, `★렌즈 ② 글자가 발주와 다르다 — ${rest.join(', ')}`);
+  const leapKeys = rest.filter((k) => BOARD_PACK_JSON[k] === leapReason);
+  assert.equal(leapKeys.length, 1, `★렌즈 ② 사유 글자가 0393 과 다르다 — ${rest.join(', ')}`);
   /* ★그 날 `{signal}`·`{interp}` 는 렌즈 ① 에 **안 선다**(규약 7).
      ★★**모양이 아니라 값으로 묻는다**(2026-09-23 · `0295 §2`) — 앞 판은 화면 소스에서
      `if (!row.pairNone)` 을 **글자로** 찾았고, 그건 그 줄을 지우면 조용히 통과한다. */

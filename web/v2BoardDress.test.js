@@ -92,6 +92,7 @@ async function walkOne(browser, base, n) {
     await page.locator('#onb-birth').waitFor({ state: 'visible', timeout: 20000 });
     await page.locator('#onb-birth').click();
     await page.locator('#onb-birth').type(SELF.birth.replace(/-/g, ''), { delay: 10 });
+    await page.locator('[data-act="optRow"][data-row="hour"]').click();   // 0394 SS — 접힌 「태어난 시 (선택)」 행을 편다(판 RC29-S 20b)
     await page.locator('#onb-hour').selectOption(String(SELF.hour));
     await page.locator('[data-act="start"]').click();
     await page.waitForTimeout(400);
