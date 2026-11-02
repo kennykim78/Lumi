@@ -5,8 +5,8 @@ seq:        0401
 선행:        0400
 발신:        2026-11-03T05:10+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-11-03T05:10+0900`(`git rev-parse HEAD` = `f13e0cb825fdca71d135bbd76ab2e2e5e3e7a012` · `git rev-parse HEAD^{tree}` = `ea16884c5609c93f682ca03b8d4d0b38e0619b7b` · `git rev-list --count origin/main..HEAD` = **33** · `git diff --name-only origin/main..HEAD | wc -l` = **114** · `git log --oneline origin/main..HEAD | grep -v '\[doc\]'` = **10** 줄 · 배포 표면 grep(`api/ sql/ engine/ locale/ cron/ vercel.json tools/deploy-precheck content/` 머리) = `content/ko/_v2/board.json` 1(0399 에 이미 든 정적 파일) · `index.php .htaccess package*.json .github/ cron/ tools/deploy*` = 0 · `git show b3efd02 -- '*.test.js'` 시험 이름 줄 · `_workspace/0400/G26p/run{1,2}/test.txt` 시간 정규화 diff 를 내가 다시 갈랐다(아래 §2-3) · `flow-qa-report.md` G25 ↔ G26 diff · 후보 판정식(`.claude/skills/yeona-flow-qa/flow-qa.mjs:129`)을 `5915514` ↔ HEAD 로 바뀐 `web/` 파일에 다시 대 봤다 · `_workspace/0400/qa-TC/verdict.txt` · `C199/callsites.txt` · `CM/t1~t3.txt` · `TMP2/raw.txt` · `after.txt` · `ls /c/tmp | grep -c '^lumi-'` = 30)
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     0402(11-03 06:18) — Q1-204 · TL 받음 · Q1-205 기준 = 탐색 시작 → 행 Q1-205b · TL2 · (207) → K-032
 다음보고:     0402
 읽은시각:     2026-11-03 05:17
 ---
