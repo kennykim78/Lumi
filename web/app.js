@@ -8538,8 +8538,11 @@ function mountViewportNotice() {
 }
 
 export async function boot() {
-  await initI18n(); // navigator.language 자동 감지
-  await loadFlags(getCountry()); // O1: country 기능 플래그 1회 로드·캐시(실패=안전 기본값)
+  /* (205b) 설정 읽기를 i18n 과 나란히 시작한다(판정 `0402 §3-2` ②) — 빈 화면 = 둘 중 늦은 쪽(합이 아니다).
+   *   이 순서가 맞는 이유: getCountry() 는 initI18n 의 첫 await 전 동기 구간에서 정해진다(i18nClient.js · configReadOnce.test.js B1 이 문다). */
+  const i18nReady = initI18n(); // navigator.language 자동 감지
+  const flagsReady = loadFlags(getCountry()); // O1: country 기능 플래그 1회 로드·캐시(실패=안전 기본값 · 한 약속 = 온보딩 getMinAge 도 같은 요청)
+  await Promise.all([i18nReady, flagsReady]);
   /* ★2026-09-02(지시 0148 조건 2) — **테스트 전용 스위치**. `?test=premium` 이면 이 브라우저에서만
    *   유료 리포트 화면이 열린다(`?test=off` 로 해제). ⚠️`locale/kr/config.json` 은 **안 건드린다** —
    *   그 파일은 배포되고, 켠 채로 오픈되면 결제 퍼널이 실사용자에게 산다. 나가는 것은 게이트가 문다. */

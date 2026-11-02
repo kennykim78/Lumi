@@ -15,13 +15,13 @@
  * @module web/settingsStore
  */
 
+import { readCountryConfig } from './flags.js'; // (205b) config 한 약속(flags.js 는 import 0 → 순환 0)
+
 /** 연령 동의 완료 플래그 키. */
 const AGE_KEY = 'lumi:ageConfirmed';
 /** 매운맛 전역 옵트아웃 플래그 키(true=매운맛 숨김). */
 const SPICY_OPT_OUT_KEY = 'lumi:spicyOptOut';
 
-/** country(ISO-2) → locale config 폴더(소문자). getCountry() 는 'KR'/'VN' 반환. */
-const COUNTRY_DIR = { KR: 'kr', VN: 'vn' };
 /** config.minAge 부재 시 country 폴백. VN 16 · 그 외 기본 13. */
 const FALLBACK_MIN_AGE = { VN: 16 };
 const DEFAULT_MIN_AGE = 13;
@@ -103,18 +103,10 @@ export function fallbackMinAge(country) {
  */
 export async function getMinAge(country) {
   const fallback = fallbackMinAge(country);
-  const dir = COUNTRY_DIR[country];
-  if (!dir || typeof fetch !== 'function') return fallback;
-  try {
-    const url = new URL(`../locale/${dir}/config.json`, import.meta.url);
-    const res = await fetch(url, { cache: 'no-cache' });
-    if (!res.ok) return fallback;
-    const cfg = await res.json();
-    const n = cfg && Number(cfg.minAge);
-    return Number.isFinite(n) && n > 0 ? n : fallback;
-  } catch {
-    return fallback;
-  }
+  // (205b) 읽기 = flags.readCountryConfig 한 약속(boot 의 loadFlags 와 같은 요청 · 시간 제한 · 실패/시간 초과 = null → 폴백).
+  const cfg = await readCountryConfig(country);
+  const n = cfg && Number(cfg.minAge);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
 /* ── 매운맛 전역 옵트아웃 ──────────────────────────────────────────── */

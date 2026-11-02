@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { parseFeatures, flag, loadFlags, _resetFlags, isFlagsLoaded, applyFlagOverrides, _setFlagsForTest } from './flags.js';
+import { parseFeatures, flag, loadFlags, _resetFlags, isFlagsLoaded, applyFlagOverrides, _setFlagsForTest, FLAGS_FETCH_TIMEOUT_MS } from './flags.js';
 
 test('parseFeatures — VN features 블록 파싱(premium off·lunar on)', () => {
   const cfg = {
@@ -67,6 +67,79 @@ test('loadFlags — fetch 실패(file://)여도 폴백으로 안전 기본값(�
   // 테스트 환경 fetch 는 file:// URL 을 거부(throw) → catch → 기본값.
   const f = await loadFlags('KR');
   assert.equal(f.premiumEnabled, true, 'KR 로드 실패해도 결제 퍼널은 숨기지 않는다(안전측)');
+});
+
+/* ── (205) 설정 fetch 시간 제한(판정 `0401 §5` Q1-205 · OPEN-1 §109) ─────────────────────────
+ * 규칙: 응답이 FLAGS_FETCH_TIMEOUT_MS(감독 판정 3000) 안에 안 오면 fetch 를 끊고 **지금 실패 폴백과 같은 길**(DEFAULT_FLAGS).
+ * 가짜 fetch = 실제 fetch 처럼 signal 이 끊기면 AbortError 로 거부한다(signal 을 안 주면 영영 보류).
+ * 시간 = node:test mock.timers(실제 3 초를 기다리지 않는다).
+ * 못 보는 것: 실브라우저 빈 본문 시간 · 착지 화면(PNG) — 브라우저 층.
+ */
+const hangingFetch = (seen) => (url, opts = {}) => {
+  seen.push(opts);
+  return new Promise((_, reject) => {
+    const s = opts.signal;
+    if (s) s.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })));
+  });
+};
+const flush = async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); };
+
+test('FT1 ★시간 제한 상수 = 3000 ms(감독 판정 값 · 바꾸면 이 이름으로 빨강)', () => {
+  assert.equal(FLAGS_FETCH_TIMEOUT_MS, 3000);
+});
+
+test('FT2 ★config 가 영영 보류여도 제한 시각에 끝나고 값은 실패 폴백과 같다(기본값)', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const realFetch = globalThis.fetch;
+  const seen = [];
+  globalThis.fetch = hangingFetch(seen);
+  try {
+    _resetFlags();
+    let settled = null;
+    loadFlags('KR').then((v) => { settled = { v }; }, (e) => { settled = { e }; });
+    await flush();
+    assert.equal(seen.length, 1, 'fetch 1회');
+    assert.equal(seen[0].cache, 'no-cache', '기존 cache 옵션 유지');
+    t.mock.timers.tick(FLAGS_FETCH_TIMEOUT_MS - 1);
+    await flush();
+    assert.equal(settled, null, '제한 전엔 아직 기다린다');
+    t.mock.timers.tick(1);
+    await flush();
+    assert.ok(settled, '★제한 시각에 loadFlags 가 끝나야 한다(보류 = 빈 화면)');
+    assert.ok(seen[0].signal && seen[0].signal.aborted, '끊는 손 = fetch 에 넘긴 signal(AbortController)');
+    assert.equal(settled.e, undefined, '시간 초과는 던지지 않는다(실패 폴백과 같은 길)');
+    // 실패 폴백 기준값 = 폴더 미매핑 폴백(같은 길) — 구현 상수를 베끼지 않고 기존 폴백 경로로 다시 계산.
+    _resetFlags();
+    const fallback = await loadFlags('ZZ');
+    assert.deepEqual(settled.v, fallback, '★시간 초과 값 == 실패 폴백 값');
+    assert.equal(settled.v.v2CoupleDoor, false, '시간 초과 판 = 문 꺼짐(v1) — 판정서가 받은 부작용');
+  } finally {
+    globalThis.fetch = realFetch;
+    _resetFlags();
+  }
+});
+
+test('FT3 정상 판(지연 0)은 제한과 무관하게 config 값 · 끝난 뒤 시간이 흘러도 끊지 않는다', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const realFetch = globalThis.fetch;
+  const seen = [];
+  globalThis.fetch = async (url, opts = {}) => {
+    seen.push(opts);
+    return { ok: true, json: async () => ({ features: { v2CoupleDoor: true, premiumEnabled: false } }) };
+  };
+  try {
+    _resetFlags();
+    const f = await loadFlags('KR');
+    assert.equal(f.v2CoupleDoor, true, '★정상 판은 v1 로 가지 않는다(멈춤 칸)');
+    assert.equal(f.premiumEnabled, false);
+    t.mock.timers.tick(FLAGS_FETCH_TIMEOUT_MS * 2);
+    await flush();
+    assert.equal(seen[0].signal.aborted, false, '끝난 요청의 타이머는 치워졌다(뒤늦은 abort 0)');
+    assert.equal(flag('v2CoupleDoor'), true, '캐시 그대로');
+  } finally {
+    globalThis.fetch = realFetch;
+    _resetFlags();
+  }
 });
 
 /* ── 0148 조건 2: 테스트 전용 스위치(브라우저 1대) ─────────────────────────────

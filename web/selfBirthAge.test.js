@@ -13,6 +13,7 @@ import { dirname, join as pjoin } from 'node:path';
 
 import * as birthField from './ui/birthField.js';
 import { getMinAge } from './settingsStore.js';
+import { _resetFlags } from './flags.js';
 
 const WEB = dirname(fileURLToPath(import.meta.url));
 const APP = readFileSync(pjoin(WEB, 'app.js'), 'utf8');
@@ -60,6 +61,8 @@ function between(src, startRe, endRe) {
 test('locale config.json minAge == settingsStore 폴백값(fetch 실패 경로)', async () => {
   const real = globalThis.fetch;
   globalThis.fetch = async () => { throw new Error('offline'); };
+  // (205b) getMinAge 는 나라별 한 약속(flags.readCountryConfig)을 쓴다 — 앞 시험의 약속을 비워야 이 offline 스텁이 실제로 불린다(단언 그대로).
+  _resetFlags();
   try {
     for (const [country, dir] of [['KR', 'kr'], ['VN', 'vn']]) {
       const cfg = JSON.parse(readFileSync(pjoin(WEB, '..', 'locale', dir, 'config.json'), 'utf8'));

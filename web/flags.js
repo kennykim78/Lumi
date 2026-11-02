@@ -143,6 +143,14 @@ export function applyFlagOverrides(search = '') {
   return { ...next };
 }
 
+/**
+ * ★설정 fetch 시간 제한(ms) — 판정 `0401 §5` Q1-205 · OPEN-1 §109 (205) · **감독 판정 값 · 측정 뒤 바꿀 수 있음**.
+ *   사유: boot 가 `await loadFlags` 뒤에 그리므로 응답이 늦은 동안 본문이 빈다(실측 지연 4 초 판 `early.body = ""`).
+ *   넘기면 fetch 를 끊고 **지금 실패 폴백과 같은 길**(DEFAULT_FLAGS)로 간다 — 그 판은 v2 문 둘이 꺼진다(v1 궁합 · 판정서가 받은 부작용).
+ *   ⛔로케일 config 값을 코드 기본값으로 베끼지 않는다(사본이 썩는다 · 판정 같은 자리).
+ */
+export const FLAGS_FETCH_TIMEOUT_MS = 3000;
+
 /** 현재 유효 플래그(로드 전엔 기본값 사본). */
 let _flags = { ...DEFAULT_FLAGS };
 /** loadFlags 완료 여부(테스트·디버그용). */
@@ -165,36 +173,68 @@ export function parseFeatures(cfg) {
   return out;
 }
 
+/** 나라 폴더 → 진행 중/끝난 config 읽기 약속((205b) 한 약속 · `_resetFlags` 가 비운다). */
+const _configReads = new Map();
+
+/** config 1회 읽기(시간 제한 · 본문 포함 · throw 0). @param {string} dir @returns {Promise<object|null>} */
+function fetchConfigOnce(dir) {
+  return new Promise((resolve) => {
+    let done = false;
+    let timer = null;
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const finish = (v) => {
+      if (done) return; // 먼저 끝난 쪽(성공 · 실패 · 시간 초과)이 이긴다 — 늦게 온 것은 판을 안 뒤집는다
+      done = true;
+      if (timer !== null) clearTimeout(timer);
+      resolve(v);
+    };
+    timer = setTimeout(() => {
+      if (ctrl) ctrl.abort();
+      finish(null);
+    }, FLAGS_FETCH_TIMEOUT_MS);
+    // node 시험의 영영 보류 가짜 fetch 가 프로세스를 제한 시각까지 붙잡지 않게(브라우저 타이머 = 숫자 · unref 없음 = 무동작).
+    if (timer && typeof timer.unref === 'function') timer.unref();
+    (async () => {
+      const url = new URL(`../locale/${dir}/config.json`, import.meta.url);
+      const res = await fetch(url, ctrl ? { cache: 'no-cache', signal: ctrl.signal } : { cache: 'no-cache' });
+      if (!res.ok) return null;
+      return await res.json(); // ★본문 읽기도 위 타이머 안(타이머는 finish 에서만 치운다 · N8 자리)
+    })().then(finish, () => finish(null));
+  });
+}
+
 /**
- * boot 시 1회 호출 — locale/{country}/config.json 의 features 로드·캐시.
- * 실패(폴더 미매핑·fetch 없음·!ok·파싱 오류)는 전부 안전 기본값 폴백(throw 0).
+ * ★(205b) 나라별 config 읽기 **한 약속**(판정 `0402 §3-2` ①) — `locale/<dir>/config.json` 을 읽는 손은 이것 하나다.
+ *   `loadFlags`(boot) · `getMinAge`(web/settingsStore.js — 온보딩 · 설정 · 손님 문) 가 둘 다 이 약속을 쓴다 → **부팅당 요청 1**.
+ *   (전: 첫 방문에 `runOnboarding` 이 같은 파일을 시간 제한 없이 한 번 더 읽었고, 동시 두 `loadFlags` 는 늦은 시간 초과가 앞선 성공을 덮었다.)
+ *   시간 제한 = FLAGS_FETCH_TIMEOUT_MS · **본문 `res.json()` 까지 그 안**.
+ *   결과 = 파싱된 config 객체 · 실패/시간 초과/폴더 미매핑/fetch 없음 = null(던지지 않는다 · 폴백은 부르는 쪽 각자 몫).
+ *   실패도 약속에 남는다 — 다시 읽지 않는다(부팅당 1). 순환 import 0: 이 모듈은 아무것도 import 하지 않는다.
+ * @param {string} country ISO-2('KR' | 'VN')
+ * @returns {Promise<object|null>}
+ */
+export function readCountryConfig(country) {
+  const dir = COUNTRY_DIR[country];
+  if (!dir || typeof fetch !== 'function') return Promise.resolve(null);
+  let p = _configReads.get(dir);
+  if (!p) {
+    p = fetchConfigOnce(dir);
+    _configReads.set(dir, p);
+  }
+  return p;
+}
+
+/**
+ * boot 시 1회 호출 — locale/{country}/config.json 의 features 로드·캐시(읽기 = readCountryConfig 한 약속).
+ * 실패(폴더 미매핑·fetch 없음·!ok·파싱 오류·FLAGS_FETCH_TIMEOUT_MS 초과)는 전부 안전 기본값 폴백(throw 0).
  * @param {string} country ISO-2('KR' | 'VN')
  * @returns {Promise<object>} 유효 플래그(캐시된 값)
  */
 export async function loadFlags(country) {
-  const dir = COUNTRY_DIR[country];
-  if (!dir || typeof fetch !== 'function') {
-    _flags = { ...DEFAULT_FLAGS };
-    _loaded = true;
-    return _flags;
-  }
-  try {
-    const url = new URL(`../locale/${dir}/config.json`, import.meta.url);
-    const res = await fetch(url, { cache: 'no-cache' });
-    if (!res.ok) {
-      _flags = { ...DEFAULT_FLAGS };
-      _loaded = true;
-      return _flags;
-    }
-    const cfg = await res.json();
-    _flags = parseFeatures(cfg);
-    _loaded = true;
-    return _flags;
-  } catch {
-    _flags = { ...DEFAULT_FLAGS };
-    _loaded = true;
-    return _flags;
-  }
+  const cfg = await readCountryConfig(country);
+  _flags = cfg ? parseFeatures(cfg) : { ...DEFAULT_FLAGS };
+  _loaded = true;
+  return _flags;
 }
 
 /**
@@ -217,6 +257,7 @@ export function _resetFlags() {
   _flags = { ...DEFAULT_FLAGS };
   _loaded = false;
   _overrides = null;
+  _configReads.clear(); // (205b) config 한 약속도 비운다 — fetch 스텁을 갈아 끼우는 시험끼리 안 새게
   try {
     if (typeof localStorage !== 'undefined') localStorage.removeItem(OVERRIDE_KEY);
   } catch {
