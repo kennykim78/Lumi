@@ -108,7 +108,7 @@ seq:        0400
 | 4 | **G26** | 두 판 · 혼자 · worktree-tree == `HEAD^{tree}` · 기대 = tests 3260 + 새 시험 수(CM 이 적은 절대수) · fail 0 · skip 5 같은 집합 · qa ✖ 0 · flow exit 0 · run1 ↔ run2 이름 diff 0 · ★측정기 주의(0399 E2): 이름 줄 수는 빨강 판이면 요약을 품는다 — 비교는 「시험 이름 집합」 으로 | 메인 | — | 없음 | CM · TMP2 끝 |
 | 5 | **PT** | push 문안 다시 재기(§9) · KENNY K-029 대상 해시 칸 | 메인(Sonnet 가능) | — | — | G26 VERIFIED |
 
-- 멈춤 칸(→ 나): TR 측정에서 **어떤 API 도 정션만 지우지 못함**(→ 도구 설계가 바뀐다) · TR 고치기 전 판에서 sentinel 이 지워짐(→ 지금 도구가 위험 · 모든 임시 삭제 즉시 멈춤 · 총괄 보고) · TMP2 단언 하나라도 어긋남(§55) · C199 호출부가 9 파일 밖에서 나옴 · G26 빨강.
+- 멈춤 칸(→ 나): TR 측정에서 **어떤 API 도 정션만 지우지 못함**(→ 도구 설계가 바뀐다) · TR 고치기 전 판에서 sentinel 이 지워짐(→ 지금 도구가 위험 · 모든 임시 삭제 즉시 멈춤 · 총괄 보고) · TMP2 단언 하나라도 어긋남(§55) · C199 호출부가 9 파일 밖에서 나옴(★덧 11-03: 주석 줄만 바뀐 파일은 호출부가 아니다 — `web/screens/v2-skeleton-bits.js:124` 주석 1 줄은 §8 커밋 2 에 등재 · 로직 줄이 9 파일 밖에서 바뀌면 여전히 멈춤) · G26 빨강.
 - **이월(이번 G26 밖)**: 0399 RW+ 의 입구 셋 걷기 판 + PNG(PV 가 PNG 몫을 했다 · 걷기 자 추가는 다음 기능 묶음) · (204) 칸 점 넣기 · (205) 설정 시간 제한 · O2 리포트 머리 판 대조.
 
 ### 7-1. TR 지시문(Opus 구현 · 총괄 조건 그대로)
@@ -145,10 +145,11 @@ seq:        0400
 | 커밋 | 꼬리 | 파일 |
 |---|---|---|
 | 1 `[tools] tmp-rm 정션 먼저 끊기` | TR | `tools/tmp-rm.mjs` · `tools/tmp-rm.test.mjs` |
-| 2 `[web] 생년월일 오류를 원인별로(C199)` | C199 | `web/ui/birthField.js` · `web/ui/BirthPicker.js` · 호출부 ≤ 9 · `i18n/ko.json` · `i18n/vi.json` · 새/바뀐 시험 |
-| 3 `[test] round-walk 플래그 주석 정정` | RWc | `tools/round-walk.mjs`(주석만) |
+| 2 `[web] 생년월일 오류를 원인별로(C199)` | C199 | `web/ui/birthField.js` · `web/ui/BirthPicker.js` · 호출부 ≤ 9 + 주석 1(`web/screens/v2-skeleton-bits.js:124` · 키 이름 정정 · 주석 외 변경 0) · `i18n/ko.json` · `i18n/vi.json` · 새/바뀐 시험 |
+| 3 `[test] round-walk · flags 플래그 주석 정정` | RWc | `tools/round-walk.mjs`(주석만) · `web/flags.js:63`(주석만 · `v2CoupleDoor` kr = true · `locale/kr/config.json:17` · `db5658e` 2026-10-27) |
 
 - ④ 고침 = **없음**(사용자 결함 0). 이 표 밖 파일이 diff 에 나오면 CM 멈춤.
+- ★덧(2026-11-03 · CM §55 멈춤 처분): 표 밖 두 파일 = 주석 한 줄씩(qa-TC 확인 · 케빈 `git diff -U0` 재확인 · 주석 외 변경 0) → `v2-skeleton-bits.js` 는 커밋 2(C199 가 가른 키 이름) · `flags.js` 는 커밋 3(RWc 와 같은 사실 · 커밋 3 은 `web/` 를 건드리므로 꼬리 `[test]` 그대로 두되 본문에 `web/flags.js 주석` 명시). G26 트리 · 기능 영향 0 · 기대 시험 수 불변. 새 판정서 번호 없음.
 - 꼬리말 모델명 = 그 행 실제 모델(0399 §2-4 오기 재발 막기 · Opus 행 = Opus).
 - 커밋 순서 = 1 → 2 → 3 · 각 스냅숏 영향 시험 초록(중간 빨강 0 이 조건).
 
