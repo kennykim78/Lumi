@@ -17,13 +17,23 @@
  *   + `lumi-recover` 거부(상수 · (191) 닫히면 내림 · 글자 첫 마디와 realpath 첫 마디 둘 다) → recover-protected
  *   + 대상 자신이 링크(심링크 · 정션)면 거부                                  → target-is-link
  *   + 없음 · 폴더 아님                                                     → not-found · not-directory
- * 지우기: `lstat` 으로 훑어 안쪽 링크 수 · 파일 수를 센 뒤(링크 안으로는 안 내려간다)
+ * 지우기(판정 `0400 §7-1` · 정션 먼저 끊기):
+ *   ⓪ `lstat` 으로 훑어(링크 안으로는 안 내려간다) 안쪽 링크 목록 · 파일 수를 센다.
+ *   정션(링크)마다 ① `readlinkSync` 로 대상 경로를 기록 ② **링크만** 지운다 — API = `fs.unlinkSync`
+ *     (측정 `_workspace/0400/TR/api-probe.txt` · Node v24.7.0 win32: 정션 링크만 지움 · 대상 5 → 5 ·
+ *     링크가 아닌 진짜 폴더에 대면 EPERM 으로 던진다 = 훑기와 끊기 사이에 폴더로 바뀌어도 안을 안 지운다.
+ *     `rmSync(link)` 는 EISDIR · `rmSync(link,{recursive:true})` 는 진짜 폴더면 안을 지운다 → 안 쓴다)
+ *     ③ 그 대상의 파일 수(같은 훑기)가 전 == 후 — 대상이 접두 밖(저장소 등)이어도 **세기만** 한다(대상 쪽 쓰기 0)
+ *   ④ 모두 끊은 뒤 다시 훑어 **링크 0** — 넷 다 맞을 때만
  *   `fs.rmSync(abs, { recursive: true, force: false })` → 뒤에 `existsSync(abs) === false` 단언(still-exists).
- * 출력(성공): `지움 1 · 안쪽 링크 n · 파일 m` (절대수) · 종료 0.
+ *   어긋나면 지우지 않고 종료 1 + 사유 이름(`link-unlink-failed` · `link-remains` · `link-target-changed`).
+ * 출력(성공): `끊음 n · 대상 보존 n/n · 지움 1 · 안쪽 링크 n · 파일 m` (절대수) · 종료 0.
  *
  * ⚠️ **이 도구가 못 보는 것**:
- *   - `rmSync` 가 안쪽 링크(윈도 정션 · posix 심링크)를 **따라가지 않는다**는 것은 이 도구가 보증하지 않는다 —
- *     `tools/tmp-rm.test.mjs` T3 이 그 플랫폼 · 그 Node 판에서 **재서** 지킨다(다른 Node 판은 그 시험이 돌 때만 보인다).
+ *   - 안쪽 링크는 `rmSync` **전에** 끊는다 · 끊는 API = 측정값(`fs.unlinkSync`) · 대상 파일 수 불변을 단언한다.
+ *     다른 Node 판 · 플랫폼에서 그 API 가 링크만 지우는지는 `tools/tmp-rm.test.mjs` T3 · TR1~TR6 이 돌 때만 보인다.
+ *   - 훑기와 끊기 · 끊기와 `rmSync` 사이에 다른 프로세스가 바꾼 것(경합)은 못 본다(④ 재훑기가 좁히지만 닫지는 못한다).
+ *   - 대상 파일 수는 대상 폴더 바로 아래부터 **링크 안 따라가는** 훑기다 — 대상 안의 또 다른 링크 너머는 안 센다.
  *   - 저장소 루트는 이 파일 위치(`tools/..`)에서 끌어낸다 — 사본에서 돌리면 **사본**이 저장소로 잡힌다.
  *   - 훑기와 `rmSync` 사이에 다른 프로세스가 바꾼 것(경합)은 못 본다.
  *   - 접두 아래라면 **무엇이든** 지운다 — 그 폴더가 「지워도 되는 것」인지는 부르는 쪽의 판단이다.
@@ -66,6 +76,9 @@ export const REASONS = Object.freeze({
   'target-is-link': '대상 자신이 링크(심링크 · 정션)다',
   'not-directory': '폴더가 아니다',
   'still-exists': '지운 뒤에도 남아 있다',
+  'link-unlink-failed': '안쪽 링크를 끊지 못했다(끊는 API 가 던졌다 · 링크가 아닌 것일 수 있다) — 지우지 않았다',
+  'link-remains': '끊은 뒤에도 안쪽 링크가 남아 있다 — 지우지 않았다',
+  'link-target-changed': '링크를 끊는 동안 대상의 파일 수가 바뀌었다 — 지우지 않았다',
 });
 
 export class TmpRmError extends Error {
@@ -160,36 +173,84 @@ export function validate(abs, opts = {}) {
   return { abs, real };
 }
 
-/** `lstat` 훑기 — 링크 안으로는 내려가지 않는다. */
+/** `lstat` 훑기 — 링크 안으로는 내려가지 않는다. `linkPaths` = 안쪽 링크 경로(훑은 순서). */
 export function survey(abs) {
   let links = 0;
   let files = 0;
   let dirs = 0;
+  const linkPaths = [];
   const stack = [abs];
   while (stack.length) {
     const d = stack.pop();
     for (const name of fs.readdirSync(d)) {
       const q = path.join(d, name);
       const s = fs.lstatSync(q);
-      if (s.isSymbolicLink()) links++;
+      if (s.isSymbolicLink()) { links++; linkPaths.push(q); }
       else if (s.isDirectory()) { dirs++; stack.push(q); }
       else files++;
     }
   }
-  return { links, files, dirs };
+  return { links, files, dirs, linkPaths };
 }
 
-/** 단언 → 훑기 → rmSync → 뒤 단언. 돌려줌 `{ removed: 1, links, files, dirs }`. */
+function lstatOrNull(p) {
+  try { return fs.lstatSync(p); } catch { return null; }
+}
+
+/** 링크 대상의 꼴 · 파일 수 — 따라가지 않는다(대상이 없음 · 링크 · 파일 · 폴더(파일 n)). 쓰기 0. */
+function targetSignature(t) {
+  const s = lstatOrNull(t);
+  if (!s) return 'absent';
+  if (s.isSymbolicLink()) return 'link';
+  if (!s.isDirectory()) return 'file';
+  return 'dir:' + survey(t).files;
+}
+
+/**
+ * 끊는 API — **링크만** 지운다 · 링크가 아니면 던진다(측정 `api-probe.txt` a · f: 정션 → 링크만 · 진짜 폴더 → EPERM).
+ * 이 파일에서 끊는 API 가 나오는 자리는 여기 하나다.
+ */
+export function unlinkOnly(p) {
+  fs.unlinkSync(p);
+}
+
+/**
+ * 안쪽 링크 하나를 끊는다 — ① 대상 경로 기록 ② 링크만 제거(`fs.unlinkSync` · 측정값) ③ 대상 파일 수 전 == 후.
+ * 돌려줌 `{ link, target, outside, before, after }`. 어긋나면 TmpRmError.
+ * opts.unlinkLink — **시험 전용** 주입 자리(경합 · 따라가는 API 흉내). CLI 는 넘기지 않는다.
+ */
+export function cutLink(link, opts = {}) {
+  const platform = (opts.platform || process.platform) === 'win32' ? 'win32' : 'posix';
+  const p = platform === 'win32' ? path.win32 : path.posix;
+  const unlinkLink = opts.unlinkLink || unlinkOnly;
+  let raw;
+  try { raw = fs.readlinkSync(link); } catch (e) { throw new TmpRmError('link-unlink-failed', link + ' · readlink ' + (e && e.code)); }
+  const target = p.resolve(p.dirname(link), raw);
+  const outside = !startsWithPrefix(target, platform, p);
+  const before = targetSignature(target);
+  try { unlinkLink(link); } catch (e) { throw new TmpRmError('link-unlink-failed', link + ' · ' + (e && e.code)); }
+  if (lstatOrNull(link)) throw new TmpRmError('link-remains', link);
+  const after = targetSignature(target);
+  if (after !== before) throw new TmpRmError('link-target-changed', target + ' · ' + before + ' → ' + after);
+  return { link, target, outside, before, after };
+}
+
+/** 단언 → 훑기 → 정션 먼저 끊기 → 링크 0 재확인 → rmSync → 뒤 단언. 돌려줌 `{ cut, kept, removed: 1, links, files, dirs, targets }`. */
 export function tmpRm(abs, opts = {}) {
   validate(abs, opts);
-  const counts = survey(abs);
+  const { linkPaths, ...counts } = survey(abs);
+  const targets = [];
+  for (const link of linkPaths) targets.push(cutLink(link, opts));
+  const kept = targets.filter((t) => t.before === t.after).length;
+  const again = survey(abs);
+  if (again.links !== 0) throw new TmpRmError('link-remains', '재훑기 링크 ' + again.links + ' · ' + again.linkPaths.join(' ; '));
   fs.rmSync(abs, { recursive: true, force: false });
   if (fs.existsSync(abs)) throw new TmpRmError('still-exists', abs);
-  return { removed: 1, ...counts };
+  return { cut: targets.length, kept, removed: 1, ...counts, targets };
 }
 
 export function formatResult(r) {
-  return '지움 ' + r.removed + ' · 안쪽 링크 ' + r.links + ' · 파일 ' + r.files;
+  return '끊음 ' + r.cut + ' · 대상 보존 ' + r.kept + '/' + r.cut + ' · 지움 ' + r.removed + ' · 안쪽 링크 ' + r.links + ' · 파일 ' + r.files;
 }
 
 if (isMain(import.meta.url)) {

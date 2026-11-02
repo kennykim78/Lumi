@@ -13,6 +13,14 @@
  *   - T6 은 진짜 `lumi-recover` 에 대해 `validate` 만 부른다(합성 문자열). realpath 쪽 보호는 **합성 보호 이름**
  *     (`protectedNames`)과 픽스처 정션으로 잰다. 실물 8.3 별칭은 그 볼륨에 8.3 이 켜져 있을 때만 단언된다(진단 줄에 찍는다).
  *   - T9 posix 갈래는 `/tmp` 가 링크가 아닌 리눅스를 전제한다(macOS `/tmp → /private/tmp` 면 `realpath-outside` 로 다른 자리에서 선다 · 이 저장소 CI = ubuntu).
+ *   - TR1~TR6(판정 `0400 §7-1` · 정션 먼저 끊기)은 픽스처를 **`C:/tmp/lumi-tr-<무작위>`** 아래에만 만든다(가짜 대상 ·
+ *     진짜 저장소 · `node_modules` 를 가리키는 정션 0). 끝에 이 도구(`tmpRm`)로 지우고, 남은 `lumi-tr-<그 무작위>*` 목록을 찍는다(0 이 수락).
+ *   - ★측정 사실(`_workspace/0400/TR/api-probe.txt` · Node v24.7.0 win32): `rmSync(victim,{recursive:true})` 자신도 안쪽 정션을
+ *     **따라가지 않았다**(대상 5 → 5). 그래서 「끊기 단계 삭제」(MU-TR1)는 sentinel 생존으로는 **안 운다** — 그 사실이 첫 발견이고,
+ *     울림은 출력 `끊음 n` · 결과 `cut` · 「링크 0 재확인」(`link-remains`) 단언이 맡는다(TR1 · TR6).
+ *   - 접두 밖 대상은 **매달린 정션**(없는 `C:/tmp/nolumi-tr-…` · 만들지 않는다)으로만 잰다 — 파일이 든 접두 밖 대상은 만들지 않는다
+ *     (그 자리에 쓰지 않으려고). 그래서 「접두 밖 대상의 파일 수 불변」은 이 시험이 못 본다 · 「대상 쪽에 아무것도 안 생김」만 본다.
+ *   - 훑기와 끊기 사이의 경합은 `opts.unlinkLink` 주입(시험 전용 자리)으로 **흉내만** 낸다 — 진짜 다른 프로세스 경합은 못 본다.
  */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,6 +30,7 @@ import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { validate, tmpRm, formatResult, PREFIX, PROTECTED } from './tmp-rm.mjs';
+import * as TRM from './tmp-rm.mjs';
 
 const WIN = process.platform === 'win32';
 const P = WIN ? path.win32 : path.posix;
@@ -134,6 +143,8 @@ test('T3 안쪽 정션(윈도 junction · posix 디렉터리 심링크) — 링�
   assert.equal(fs.readFileSync(path.join(outside, 'keep.txt'), 'utf8'), 'outside');
   assert.equal(r.links, 1);
   assert.equal(r.files, files.length);
+  assert.equal(r.cut, 1, '안쪽 링크를 rmSync 전에 끊지 않았다(0400 §7-1)');
+  assert.equal(r.kept, 1, '대상 보존 수가 끊은 수와 다르다');
   t.diagnostic('관측: Node ' + process.version + ' ' + process.platform + ' rmSync 는 안쪽 ' + (WIN ? 'junction' : 'dir symlink') + ' 을 따라가지 않았다(바깥 keep.txt 무손상)');
 });
 
@@ -239,8 +250,8 @@ test('T7 정상 삭제 — CLI 종료 0 · 출력 「지움 1 · 안쪽 링크 0
   for (const f of files) write(f, 'x');
   const r = spawnSync(process.execPath, [TOOL, target], { cwd: FX, encoding: 'utf8' });
   assert.equal(r.status, 0, 'stderr=' + r.stderr);
-  assert.equal(r.stdout.trim(), formatResult({ removed: 1, links: 0, files: files.length }));
-  assert.equal(r.stdout.trim(), '지움 1 · 안쪽 링크 0 · 파일 ' + files.length);
+  assert.equal(r.stdout.trim(), formatResult({ cut: 0, kept: 0, removed: 1, links: 0, files: files.length }));
+  assert.equal(r.stdout.trim(), '끊음 0 · 대상 보존 0/0 · 지움 1 · 안쪽 링크 0 · 파일 ' + files.length);
   assert.equal(fs.existsSync(target), false);
 
   const bad = spawnSync(process.execPath, [TOOL], { cwd: FX, encoding: 'utf8' });
@@ -297,4 +308,125 @@ test('T9 realpath 첫 마디 비교는 윈도에서 대소문자를 접는다 �
     if (st && st.isSymbolicLink()) unlinkLink(alias);
     if (fs.existsSync(caseDisk)) tmpRm(caseDisk, { cwd: '' });
   }
+});
+
+// ─── TR(판정 0400 §7-1) — 정션 먼저 끊기 · 가짜 대상만 · 픽스처 = C:/tmp/lumi-tr-<무작위> ───
+let TRX = '';
+const SENT_SIZES = [11, 222, 3333, 4444, 55555];
+
+/** sentinel 대상 — 파일 5 개(이름 · 크기 고정). */
+function mkSentinel(dir) {
+  fs.mkdirSync(dir, { recursive: true });
+  SENT_SIZES.forEach((n, i) => fs.writeFileSync(path.join(dir, 'f' + (i + 1) + '.bin'), Buffer.alloc(n, 0x41 + i)));
+}
+/** 지문 — 이름 · 크기 · 첫 바이트(링크 안으로 안 내려간다). */
+function fingerprint(dir) {
+  return fs.readdirSync(dir).sort().map((n) => {
+    const q = path.join(dir, n);
+    const s = fs.lstatSync(q);
+    return n + ':' + s.size + ':' + (s.isFile() ? fs.readFileSync(q)[0] : 'x');
+  }).join(',');
+}
+const SENT_FP = SENT_SIZES.map((n, i) => 'f' + (i + 1) + '.bin:' + n + ':' + (0x41 + i)).join(',');
+/** 정션 든 사본(희생) — 자기 파일 2 + `jn` → target. */
+function mkVictim(dir, target) {
+  write(path.join(dir, 'own.txt'), 'v');
+  write(path.join(dir, 'sub', 'own2.txt'), 'v');
+  mkLink(target, path.join(dir, 'jn'));
+  assert.equal(fs.lstatSync(path.join(dir, 'jn')).isSymbolicLink(), true, '정션이 링크로 안 잡힌다');
+}
+
+before(() => {
+  TRX = path.join(TMP_BASE, 'lumi-tr-' + randomBytes(6).toString('hex'));
+  assert.ok(TRX.toLowerCase().startsWith(((WIN ? PREFIX.win32 : PREFIX.posix) + 'tr-').toLowerCase()),'TR 픽스처가 lumi-tr- 접두 밖: ' + TRX);
+  fs.mkdirSync(TRX);
+});
+
+after(() => {
+  if (!TRX) return;
+  if (fs.existsSync(TRX)) tmpRm(TRX, { cwd: TMP_BASE }); // 이 도구로만 — 안쪽 링크는 도구가 먼저 끊는다
+  const base = path.basename(TRX).toLowerCase();
+  const left = fs.readdirSync(TMP_BASE).filter((n) => n.toLowerCase().startsWith(base) || n.toLowerCase().startsWith('no' + base));
+  console.log('# TR 남은 것 ' + left.length + (left.length ? ' · ' + left.join(' ; ') : ''));
+  assert.equal(left.length, 0, 'TR 픽스처가 남았다: ' + left.join(' ; '));
+});
+
+test('TR1 sentinel(파일 5) + 정션 든 사본 → CLI 종료 0 · 출력 「끊음 1 · 대상 보존 1/1 · 지움 1 · 안쪽 링크 1 · 파일 2」 · sentinel 무손상 · 사본 없음 (★이 Node 판 rmSync 는 정션을 안 따라가 sentinel 만으로는 끊기 삭제가 안 운다 — 출력 · cut 이 운다)', (t) => {
+  const sent = path.join(TRX, 'tr1-sentinel');
+  const victim = path.join(TRX, 'tr1-victim');
+  mkSentinel(sent);
+  assert.equal(fingerprint(sent), SENT_FP);
+  mkVictim(victim, sent);
+  const r = spawnSync(process.execPath, [TOOL, victim], { cwd: TRX, encoding: 'utf8' });
+  assert.equal(r.status, 0, 'stdout=' + r.stdout + ' stderr=' + r.stderr);
+  assert.equal(r.stdout.trim(), '끊음 1 · 대상 보존 1/1 · 지움 1 · 안쪽 링크 1 · 파일 2');
+  assert.equal(fs.existsSync(victim), false, '사본이 남았다');
+  assert.equal(fingerprint(sent), SENT_FP, 'sentinel 이 바뀌었다 — 정션을 따라갔다');
+  t.diagnostic('관측: Node ' + process.version + ' ' + process.platform + ' · 끊은 뒤 지움 · sentinel 파일 5 그대로');
+});
+
+test('TR2 접두 밖 대상(매달린 정션 → 없는 C:/tmp/nolumi-tr-… · 만들지 않는다) → 링크만 끊고 대상 쪽 쓰기 0 · outside 로 기록', () => {
+  const absent = path.join(TMP_BASE, 'no' + path.basename(TRX) + '-absent');
+  assert.equal(fs.existsSync(absent), false, '접두 밖 자리가 이미 있다 — 시험이 쓰면 안 되는 자리');
+  assert.equal(absent.toLowerCase().startsWith((WIN ? PREFIX.win32 : PREFIX.posix).toLowerCase()), false, '접두 밖이 아니다');
+  const victim = path.join(TRX, 'tr2-victim');
+  write(path.join(victim, 'own.txt'), 'v');
+  mkLink(absent, path.join(victim, 'jn'));
+  const r = tmpRm(victim, { cwd: TRX });
+  assert.equal(r.cut, 1);
+  assert.equal(r.kept, 1);
+  assert.equal(r.targets.length, 1);
+  assert.equal(r.targets[0].target.toLowerCase(), absent.toLowerCase());
+  assert.equal(r.targets[0].outside, true, '접두 밖으로 기록되지 않았다');
+  assert.equal(r.targets[0].before, r.targets[0].after);
+  assert.equal(fs.existsSync(absent), false, '접두 밖 대상 자리에 무언가 생겼다');
+  assert.equal(fs.existsSync(victim), false);
+});
+
+test('TR3 끊는 API 는 링크가 아니면 던진다 — unlinkOnly 를 진짜 폴더(sentinel)에 대면 던지고 폴더 무손상 · cutLink 도 link-unlink-failed (훑기↔끊기 사이 링크가 폴더로 바뀌어도 안을 안 지운다 · 측정 f/h)', () => {
+  const sent = path.join(TRX, 'tr3-sentinel');
+  mkSentinel(sent);
+  assert.equal(typeof TRM.unlinkOnly, 'function', 'unlinkOnly 가 없다');
+  assert.equal(typeof TRM.cutLink, 'function', 'cutLink 가 없다');
+  assert.throws(() => TRM.unlinkOnly(sent), (e) => /^(EPERM|EISDIR)$/.test(e.code), '끊는 API 가 진짜 폴더에서 안 던졌다');
+  assert.equal(fingerprint(sent), SENT_FP, '끊는 API 가 진짜 폴더 안을 지웠다');
+  assert.equal(reasonOf(() => TRM.cutLink(sent)), 'link-unlink-failed');
+  assert.equal(fingerprint(sent), SENT_FP);
+});
+
+test('TR4 끊는 동안 대상 파일 수가 바뀌면(주입 · 따라가는 API 흉내) → link-target-changed · 지우지 않는다', () => {
+  const sent = path.join(TRX, 'tr4-sentinel');
+  const victim = path.join(TRX, 'tr4-victim');
+  mkSentinel(sent);
+  mkVictim(victim, sent);
+  const unlinkLink = (p) => { fs.unlinkSync(p); fs.unlinkSync(path.join(sent, 'f1.bin')); };
+  assert.equal(reasonOf(() => tmpRm(victim, { cwd: TRX, unlinkLink })), 'link-target-changed');
+  assert.equal(fs.existsSync(path.join(victim, 'own.txt')), true, '어긋났는데 지웠다');
+  assert.equal(fs.readdirSync(sent).length, 4, '주입이 안 돌았다(시험 자체가 무작동)');
+});
+
+test('TR5 끊는 API 가 조용히 아무것도 안 하면(주입) → link-remains · 지우지 않는다 · sentinel 무손상', () => {
+  const sent = path.join(TRX, 'tr5-sentinel');
+  const victim = path.join(TRX, 'tr5-victim');
+  mkSentinel(sent);
+  mkVictim(victim, sent);
+  let calls = 0;
+  const unlinkLink = () => { calls++; };
+  assert.equal(reasonOf(() => tmpRm(victim, { cwd: TRX, unlinkLink })), 'link-remains');
+  assert.equal(calls, 1, '주입한 끊기가 안 불렸다');
+  assert.equal(fs.lstatSync(path.join(victim, 'jn')).isSymbolicLink(), true);
+  assert.equal(fingerprint(sent), SENT_FP);
+});
+
+test('TR6 끊은 뒤 새 링크가 생기면(주입 · 경합 흉내) → 링크 0 재확인이 link-remains · 지우지 않는다 · sentinel 무손상', () => {
+  const sent = path.join(TRX, 'tr6-sentinel');
+  const victim = path.join(TRX, 'tr6-victim');
+  mkSentinel(sent);
+  mkVictim(victim, sent);
+  const planted = path.join(victim, 'sub', 'planted');
+  const unlinkLink = (p) => { fs.unlinkSync(p); if (!fs.existsSync(planted)) mkLink(sent, planted); };
+  assert.equal(reasonOf(() => tmpRm(victim, { cwd: TRX, unlinkLink })), 'link-remains');
+  assert.equal(fs.lstatSync(planted).isSymbolicLink(), true, '주입이 안 돌았다');
+  assert.equal(fs.existsSync(path.join(victim, 'own.txt')), true, '재확인 없이 지웠다');
+  assert.equal(fingerprint(sent), SENT_FP);
 });
