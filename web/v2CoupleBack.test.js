@@ -234,7 +234,8 @@ test('K3 ★★궁합 — 뒤로 = 단추 · 걸음 → 상대 칸(입력 보존
   assert.equal(couple.atStep1.backTag, 'BUTTON', `★뒤로 가는 손이 단추가 아니다(${couple.atStep1.backTag})`);
   assert.deepEqual({ form: couple.back1.form, picker: couple.back1.picker, chips: couple.back1.chips, steps: couple.back1.steps },
     { form: true, picker: false, chips: 0, steps: 0 }, '★첫 뒤로가 상대 칸으로 안 돌아간다');
-  assert.equal(couple.back1.kept, TARGET.birth.replace(/-/g, ''), '★돌아온 칸의 입력이 지워졌다');
+  /* 0401 Q1-204 — 칸이 친 숫자에 점을 넣는다(온보딩과 같은 손 · formatBirthDigits) ⇒ 보존된 칸 글자 = 점 든 꼴(앞 판 = 친 숫자 그대로). 단언은 여전히 정확한 값 하나. */
+  assert.equal(couple.back1.kept, TARGET.birth.replace(/-/g, '.'), '★돌아온 칸의 입력이 지워졌다');
   assert.deepEqual(couple.again, { faces: 3, skips: 1 }, '★다시 「다음」을 누르자 고르는 자리가 쌓였다');
   assert.equal(couple.back2, DOOR_HASH, `★칸에서 뒤로가 문으로 안 간다(${couple.back2})`);
 });

@@ -8,7 +8,7 @@
 //   backtick 을 문자열 구분자로 읽어서 주석 속 한글을 노출 리터럴로 센다.
 
 import { t } from '../i18nClient.js';
-import { digitsToISO } from '../ui/birthField.js';
+import { digitsToISO, formatBirthDigits } from '../ui/birthField.js';
 import { callNameOf } from '../callName.js';
 import { fieldError, revealFieldError } from '../ui/feedback/fieldError.js';
 
@@ -93,6 +93,14 @@ export function targetForm(inputId, onGo, readBirth) {
   input.inputMode = 'numeric';
   input.maxLength = 10;
   input.className = 'v2-skeleton__target-input';
+  /* ★★자동 점 넣기(판정 0401 §5 Q1-204 · OPEN-1 (204)) — 온보딩 생일 칸의 input 손과 같은 호출 꼴:
+     숫자만 · 8 자리 · YYYY.MM.DD · 값이 같으면 다시 안 쓴다(커서 유지). 형식 함수 = birthField SSOT formatBirthDigits(새 형식 함수 0).
+     ⛔이 손이 칸의 **첫** input 손이어야 한다 — 이름 다시 채우기(아래) · 피커 · 시 다시 채우기(부르는 면)가 점 든 값을 읽는다.
+     잠금 web/v2PartnerBirthDots.test.js. */
+  input.addEventListener('input', () => {
+    const masked = formatBirthDigits(input.value);
+    if (masked !== input.value) input.value = masked;
+  });
   form.appendChild(input);
 
   /* ★**부르는 이름**(7e · 03장 한 줄): 선택 · 6자 · **기기 안에만** · ⛔계산 입력이 아니다. */
