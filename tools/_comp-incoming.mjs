@@ -185,6 +185,15 @@ export const INCOMING_KNOWN = Object.freeze([
       '19h': Object.freeze({ target: 'incoming/RC26-P-pair-room.dc.html',
         absentWhy: '19h 판의 걸음 ① 질문은 슬롯 {q_lover1}(구 글자가 판에 없다 · 컴프 자리 0) — 글자 갈음은 팩 쪽 CQ 키 표(0366 §18-3)' }),
     }) }),
+  /* ★RC29-S(2026-11-02 · director 수락 `0394 §3-1` R1→R2→R3 · 반입 R3) — **작은 화면 첫 화면 안 「다음」·「시작하기」**(판 파일 하나 · copy 파일 없음 · 표 2 줄은 판 안).
+   *   판 id 둘 = 20a(상대 칸 접힘 ⓐ/ⓑ) · 20b(온보딩 음력 펼침 + 하단 고정). 절대수 = 라이브 `read_file`(42,449B · etag `1793611652926098`). */
+  Object.freeze({ file: 'RC29-S-small-screen.dc.html', req: 'RC29-S', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['20a', '20b']) }),
+  /* ★RC30-T(2026-11-02 · 같은 판정) — **v2 면 입구 셋 + 내 성별 칸**(판 파일 하나 · copy 파일 없음).
+   *   판 id 넷 = 21a · 21b · 21c · 21d(감사기 실측 4/4). `<div id="21a-0">` · `<div id="21c-go">` 는 `data-screen-label` 이 없는 **판 안 틀**(생일 없음 · 닿는 면)이라 판으로 안 센다.
+   *   절대수 = 라이브 `read_file`(42,654B · etag `1793611168190146`). */
+  Object.freeze({ file: 'RC30-T-entries.dc.html', req: 'RC30-T', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['21a', '21b', '21c', '21d']) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);

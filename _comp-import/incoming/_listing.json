@@ -147,6 +147,20 @@
       "etag": "1792926296936188",
       "sha256": "f0edbd59095736ab8616b4bbc603a44f3890f44e7948d484553ad6d704354d5e",
       "fetchedVia": "디자이너 로컬 빌드 사본(scratchpad rc28/copy.dc.html · 4,245 B) 복사 (0366 RX RC28-R 반입) — 영수증 = list_files(MCP) 크기 4,245 B + etag 1792926296936188 이 지시서(§18-2)와 일치 · 로컬본 omelette 0줄 · sha256 은 로컬본 해시(라이브 바이트와의 일치는 크기 · etag 까지만 근거) · 교정 표 2 줄(7b · 19h) · 원자료 _workspace/0366/RX/"
+    },
+    {
+      "path": "incoming/RC29-S-small-screen.dc.html",
+      "size": 42449,
+      "etag": "1793611652926098",
+      "sha256": "5634d822acad1fdf605b6ac645342d436ca5c426b7c28174875879b578c5ef0f",
+      "fetchedVia": "mcp read_file 단일 창(0394 R2 · 라이브 incoming/ r1) — 결과가 인라인이라 transcript 에서 엔티티 되돌리기(&lt;·&gt; 먼저 &amp; 마지막)로 조립 · 영수증 = list_files 크기 42,449 B + etag 1793611652926098 와 조립 바이트 크기 일치 · sha256 은 조립본 해시(디자이너 로컬 사본 live/ 과도 같음) · 판 id 2 = 20a · 20b · 원자료 _workspace/0394/r2/"
+    },
+    {
+      "path": "incoming/RC30-T-entries.dc.html",
+      "size": 42654,
+      "etag": "1793611168190146",
+      "sha256": "bbfe44d316df9811dad82dc0c2122ef256a5e0e56297a2ad680bb4c28fff219d",
+      "fetchedVia": "mcp read_file 단일 창(0394 R2 · 라이브 incoming/ r1) — 결과가 인라인이라 transcript 에서 엔티티 되돌리기(&lt;·&gt; 먼저 &amp; 마지막)로 조립 · 영수증 = list_files 크기 42,654 B + etag 1793611168190146 와 조립 바이트 크기 일치 · sha256 은 조립본 해시(디자이너 로컬 사본 live/ 과도 같음) · 판 id 4 = 21a · 21b · 21c · 21d(21a-0 · 21c-go 는 판 안 틀) · 원자료 _workspace/0394/r2/"
     }
   ]
 }

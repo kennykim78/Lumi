@@ -1361,10 +1361,11 @@ test('IN1 ★incoming 판 전수가 선언과 **양방향**으로 맞는다 — 
 /* ★2026-10-23 `0364 §17-7` DR3 — RC27-Q 두 판(19i·19i-2) **미구현 → 착지**(impl `web/screens/v2-couple-steps.js` · 잠금 `web/v2CoupleRoomEntry.test.js`).
  *   착지 36 → 38 · 미구현 11 → 9(판 56 · 미대조 2 · 비화면 7 불변 · RC26-P 아홉은 미구현 그대로). */
 /* ★2026-10-26 `0366 §18-2` RX — RC28-R 한 판(2a-2) 도착 = **미구현**(RO 대기). 판 56 → 57 · 미구현 9 → 10(착지 38 · 미대조 2 · 비화면 7 불변). */
-test('IN3 ★incoming 상태별 절대수 — 착지 38 · 미대조 2 · 비화면 7 · 미구현 10', { skip: INC_MISSING }, () => {
+/* ★2026-11-02 `0394 §3-1` R3 — RC29-S(20a·20b) + RC30-T(21a·21b·21c·21d) 여섯 판 도착 = **미구현**(EN · SS 대기). 판 57 → 63 · 미구현 10 → 16(착지 38 · 미대조 2 · 비화면 7 불변). */
+test('IN3 ★incoming 상태별 절대수 — 착지 38 · 미대조 2 · 비화면 7 · 미구현 16', { skip: INC_MISSING }, () => {
   const m = incomingMatrix();
   const by = (s) => m.rows.filter((r) => r.status === s).map((r) => r.key).sort();
-  assert.equal(m.rows.length, 57, '★incoming 판 =RC28-R 1(0366 §18-2 RX · 2a-2) + RC16-D 6 + RC17-E 4 + RC18-F 3 + RC19-G 1 + RC20-H 2 + RC21-I 6 + RC22-J 5 + RC23-K 6(0336 §9-4 R0) + RC24-L 6(0352 §10-4 D3) + RC25-M 4(0360 §10-10) + RC25-N 2(0360 §14-4) + RC26-P 9(0362 §13-5) + RC27-Q 2(0364 §19-2)');
+  assert.equal(m.rows.length, 63, '★incoming 판 =RC29-S 2 + RC30-T 4(0394 §3-1 R3) + RC28-R 1(0366 §18-2 RX · 2a-2) + RC16-D 6 + RC17-E 4 + RC18-F 3 + RC19-G 1 + RC20-H 2 + RC21-I 6 + RC22-J 5 + RC23-K 6(0336 §9-4 R0) + RC24-L 6(0352 §10-4 D3) + RC25-M 4(0360 §10-10) + RC25-N 2(0360 §14-4) + RC26-P 9(0362 §13-5) + RC27-Q 2(0364 §19-2)');
   assert.deepEqual(by('착지'), ['RC16-D:8a', 'RC16-D:8b', 'RC16-D:8f', 'RC17-E:9a', 'RC17-E:9b', 'RC17-E:9c', 'RC17-E:9d',
     'RC18-F:10a', 'RC18-F:10b', 'RC18-F:10c', 'RC19-G:11a', 'RC20-H:12a', 'RC20-H:12b', 'RC21-I:13a', 'RC21-I:13b', 'RC21-I:13c', 'RC21-I:13d', 'RC21-I:13e', 'RC23-K:15a', 'RC23-K:15b', 'RC23-K:15c', 'RC23-K:15d', 'RC23-K:15e', 'RC23-K:15f',
     'RC24-L:16a', 'RC24-L:16b', 'RC24-L:16c', 'RC24-L:16d', 'RC24-L:16e', 'RC24-L:16f', 'RC25-M:17a', 'RC25-M:17b', 'RC25-M:17c', 'RC25-M:17c-6', 'RC25-N:18a', 'RC25-N:18b', 'RC27-Q:19i', 'RC27-Q:19i-2'],
@@ -1372,7 +1373,8 @@ test('IN3 ★incoming 상태별 절대수 — 착지 38 · 미대조 2 · 비화
   assert.deepEqual(by('미대조'), ['RC16-D:8d', 'RC16-D:8e']);
   assert.deepEqual(by('비화면'), ['RC16-D:8c', 'RC21-I:13f', 'RC22-J:14a', 'RC22-J:14b', 'RC22-J:14c', 'RC22-J:14d', 'RC22-J:14e']);
   assert.deepEqual(by('미구현'), [
-    'RC26-P:19a', 'RC26-P:19b', 'RC26-P:19b-2', 'RC26-P:19c', 'RC26-P:19d', 'RC26-P:19e', 'RC26-P:19f', 'RC26-P:19g', 'RC26-P:19h', 'RC28-R:2a-2']);
+    'RC26-P:19a', 'RC26-P:19b', 'RC26-P:19b-2', 'RC26-P:19c', 'RC26-P:19d', 'RC26-P:19e', 'RC26-P:19f', 'RC26-P:19g', 'RC26-P:19h', 'RC28-R:2a-2',
+    'RC29-S:20a', 'RC29-S:20b', 'RC30-T:21a', 'RC30-T:21b', 'RC30-T:21c', 'RC30-T:21d']);
   for (const r of m.rows.filter((x) => x.status === '착지')) {
     assert.ok(existsSync(join(ROOT, r.impl)), `${r.key} 착지인데 impl 이 없다`);
   }
@@ -1406,11 +1408,11 @@ test('T1a E 버킷 범위 줄 — 순수 함수 · 세 수는 입력에서 계�
   assert.equal(eBucketLine([], { rows: [] }), 'E 버킷 = 라이브 아트보드 0 중 미구현 0 · incoming 판 0 는 E 버킷 밖');
 });
 
-test('T1b 현재 값 74 · 15 · 57 가 CLI 출력에 한 줄로 찍힌다', { skip: LIVE_MISSING && '컴프 스냅샷 부재 — 검사 불가' }, async () => {
+test('T1b 현재 값 74 · 15 · 63 가 CLI 출력에 한 줄로 찍힌다', { skip: LIVE_MISSING && '컴프 스냅샷 부재 — 검사 불가' }, async () => {
   const { eBucketLine } = await import('./comp-coverage-matrix.mjs');
   const { rows } = matrix(LIVE);
   const line = eBucketLine(rows, incomingMatrix());
-  assert.equal(line, 'E 버킷 = 라이브 아트보드 74 중 미구현 15 · incoming 판 57 는 E 버킷 밖');
+  assert.equal(line, 'E 버킷 = 라이브 아트보드 74 중 미구현 15 · incoming 판 63 는 E 버킷 밖');
   const { spawnSync } = await import('node:child_process');
   const r = spawnSync(process.execPath, [join(ROOT, 'tools', 'comp-coverage-matrix.mjs')], { encoding: 'utf8', cwd: ROOT });
   const hits = r.stdout.split('\n').filter((l) => l === line);

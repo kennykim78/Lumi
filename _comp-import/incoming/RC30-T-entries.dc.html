@@ -1,0 +1,414 @@
+<!-- REQ:RC30-T brief:_workspace/design/RC30-T/brief.md author:lumi-designer · v1 · v2 면 입구 셋 + 내 성별 칸 · 21a 리포트 입구(설정 4e · 내 정보 아래 한 행) + 21a-0 생일 없음 · 21b 보드 입구(사람 4c 목록 위 한 행) · 21c 그 사람의 오늘(사람 상세 4d 카드 안 이동 한 줄) + 21c-go 닿는 면(7f 한 줄 화면 · 아래 버튼 글자 = 자리표시) · 21d 설정 성별(선택) 칩(7e 칩 그대로) · 의식 없음(K-030 ①) -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  :root{
+    --color-bg:#FBFAF7;--color-surface:#FFFFFF;--color-surface-alt:#F3F1EC;--color-surface-sunken:#F6F4EF;
+    --color-border:#ECE8E1;--color-border-strong:#DED9D0;
+    --color-text:#2B2A28;--color-text-muted:#6E6A63;--color-text-soft:#8C877F;--color-text-faint:#A6A199;--color-text-disabled:#CFC8BC;
+    --color-primary:#5A6BC4;--color-on-primary:#FFFFFF;
+    --palette-rose:#A9647A;--palette-rose-tint:#FAEDEF;--rose-ink:#8E4A61;
+    --back-border:#E4DFD6;--meta-faint:#C4BFB6;
+    --token-good-fg:#4F9A86;--token-good-bg:#E3F1EC;--token-mid-fg:#C9A14B;--token-mid-bg:#F6EFDD;--token-caution-fg:#B98BB0;--token-caution-bg:#F2E8F0;
+    --slot-ink:#7C74A8;--slot-bg:#F1EFF7;--slot-border:#CFC8E4;--board-tint:#E7EAF7;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--color-surface-alt);-webkit-font-smoothing:antialiased;font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  a{color:var(--color-primary);text-decoration:none;}
+  a:hover{color:var(--color-text);}
+  button{font-family:inherit;}
+  .bd{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:var(--color-bg);padding:3px 9px;border-radius:999px;background:var(--color-primary);}
+  .bd.go{background:var(--color-text-soft);}
+  .hd{display:flex;align-items:center;gap:10px;}
+  .ht{font-size:14px;color:var(--color-text-muted);font-weight:500;}
+  .row{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap;}
+  .col{display:flex;flex-direction:column;gap:9px;}
+  .fl{font-size:12px;font-weight:700;color:var(--color-text-soft);}
+  .nts{width:100%;max-width:980px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--color-text-faint);line-height:1.6;}
+  .gocard{width:260px;align-self:center;background:var(--color-bg);border:1px dashed var(--color-border-strong);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--color-text-muted);line-height:1.6;}
+  .gocard b{color:var(--color-text);}
+  .ph{position:relative;flex:none;background:var(--color-bg);border:1px solid var(--color-border-strong);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;color:var(--color-text);}
+  .scr{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;}
+  .tab{flex:none;display:flex;justify-content:space-around;align-items:flex-end;padding:14px 24px 24px;border-top:1px solid var(--color-border);background:var(--color-bg);}
+  .tbi{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--color-text-faint);}
+  .tbi.on{color:var(--color-text);}
+  .tl{font-size:11px;}
+  .tbi.on .tl{font-weight:600;}
+  .ich{width:20px;height:20px;border-radius:50%;border:1.6px solid currentColor;box-shadow:inset -5px 0 0 currentColor;}
+  .icp{position:relative;width:22px;height:16px;display:inline-block;}
+  .icp span{position:absolute;top:2px;width:11px;height:11px;border-radius:50%;border:1.6px solid currentColor;background:var(--color-bg);}
+  .ics{display:flex;flex-direction:column;gap:3.5px;width:19px;}
+  .ics span{height:1.7px;background:currentColor;border-radius:2px;}
+  .vl{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--palette-rose);pointer-events:none;}
+  .vl span{position:absolute;right:6px;top:-17px;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--palette-rose);background:var(--color-bg);padding:0 4px;}
+  .sh{padding:34px 24px 0;}
+  .h1{font-size:26px;font-weight:600;margin:0;letter-spacing:-0.02em;}
+  .sb{padding:24px 24px 32px;display:flex;flex-direction:column;gap:24px;}
+  .gh{font-size:12px;color:var(--color-text-faint);font-weight:600;padding:0 4px 8px;letter-spacing:0.03em;}
+  .cd{background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;overflow:hidden;}
+  .rw{padding:15px 18px;display:flex;align-items:center;gap:8px;font-size:15px;}
+  .rw + .rw,.ed + .rw,.rw + .ed{border-top:1px solid var(--color-border);}
+  .rl{flex:1;min-width:0;}
+  .rv{color:var(--color-text-muted);}
+  .rv.un{color:var(--color-text-faint);}
+  .cv{color:var(--color-text-faint);font-size:17px;line-height:1;}
+  .fa{color:var(--color-text-faint);}
+  .tgl{width:44px;height:26px;border-radius:999px;background:var(--color-surface-alt);position:relative;flex:none;}
+  .tgl span{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);border:1px solid var(--color-border);}
+  .ed{background:var(--color-surface);padding:12px 18px 18px;display:flex;flex-direction:column;gap:14px;}
+  .hn{font-size:13px;line-height:18px;color:var(--color-text-muted);}
+  .chs{display:flex;gap:8px;}
+  .ch{flex:1;text-align:center;background:var(--color-surface);color:var(--color-text-muted);border:1px solid var(--color-border);border-radius:14px;padding:13px 0;font-size:15px;cursor:pointer;}
+  .ch.on{background:var(--color-primary);color:var(--color-on-primary);border:1.5px solid var(--color-primary);font-weight:600;}
+  .sv{width:100%;min-height:48px;border-radius:999px;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:14px;font-weight:500;cursor:pointer;}
+  .ppl-h{padding:34px 24px 0;display:flex;flex-direction:column;gap:18px;}
+  .plus{width:38px;height:38px;border-radius:50%;background:var(--color-primary);color:var(--color-on-primary);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:300;}
+  .srch{background:var(--color-surface-alt);border-radius:14px;padding:11px 16px;font-size:14px;color:var(--color-text-faint);}
+  .fcs{display:flex;gap:8px;overflow:hidden;padding-bottom:2px;}
+  .fc{flex:none;background:var(--color-surface);border:1px solid var(--color-border);border-radius:999px;padding:8px 15px;font-size:13px;color:var(--color-text-muted);}
+  .fc.on{background:var(--color-primary);border-color:var(--color-primary);color:var(--color-on-primary);font-weight:600;}
+  .lst{padding:18px 24px 24px;display:flex;flex-direction:column;gap:10px;}
+  .pr{background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:15px 18px;display:flex;align-items:center;gap:14px;}
+  .av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;flex:none;}
+  .av.g{background:var(--token-good-bg);color:var(--token-good-fg);}
+  .av.m{background:var(--token-mid-bg);color:var(--token-mid-fg);}
+  .av.c{background:var(--token-caution-bg);color:var(--token-caution-fg);}
+  .pn{font-size:16px;font-weight:600;}
+  .pt{font-size:12px;color:var(--color-text-muted);background:var(--color-surface-alt);padding:2px 8px;border-radius:999px;}
+  .sc{display:flex;align-items:center;gap:6px;}
+  .dot{width:8px;height:8px;border-radius:50%;}
+  .dot.g{background:var(--token-good-fg);}
+  .dot.m{background:var(--token-mid-fg);}
+  .dot.c{background:var(--token-caution-fg);}
+  .sn{font-size:22px;font-weight:300;}
+  .bde{background:var(--board-tint);border:1px solid var(--board-tint);border-radius:18px;padding:15px 18px;display:flex;align-items:center;gap:12px;min-height:56px;}
+  .grp{position:relative;width:34px;height:20px;flex:none;}
+  .grp span{position:absolute;top:0;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--board-tint);}
+  .bdt{flex:1;min-width:0;font-size:16px;font-weight:600;}
+  .dh{padding:32px 24px 4px;display:flex;align-items:center;justify-content:space-between;}
+  .db{padding:12px 24px 28px;display:flex;flex-direction:column;gap:20px;}
+  .bav{width:56px;height:56px;border-radius:50%;background:var(--token-good-bg);color:var(--token-good-fg);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;}
+  .tc{background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:16px;}
+  .act{background:var(--token-good-bg);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;}
+  .cpy{border:1px solid var(--token-good-bg);background:var(--color-surface);color:var(--token-good-fg);font-size:13px;font-weight:600;padding:8px 15px;border-radius:999px;flex:none;}
+  .lk{display:flex;align-items:center;min-height:44px;margin:-4px -4px -8px;padding:0 4px;font-size:13px;font-weight:600;color:var(--palette-rose);}
+  .pill2{display:flex;gap:12px;}
+  .pp{flex:1;font-size:15px;font-weight:600;padding:15px;border-radius:999px;text-align:center;}
+  .pp.p{background:var(--color-primary);color:var(--color-on-primary);}
+  .pp.s{background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);}
+  .rose{background:linear-gradient(var(--palette-rose-tint),transparent 200px),var(--color-bg);}
+  .vs{padding:26px 24px;display:flex;flex-direction:column;gap:16px;flex:1;}
+  .hr{display:flex;align-items:center;gap:10px;}
+  .bk{width:44px;height:44px;flex:none;border-radius:50%;background:var(--color-surface);border:1px solid var(--back-border);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--color-text-muted);line-height:1;padding-bottom:3px;}
+  .tt{font-size:16px;font-weight:600;letter-spacing:-0.01em;}
+  .cap{font-size:12.5px;color:var(--color-text-soft);}
+  .oc{background:var(--color-surface);border:1px solid var(--color-border);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px;}
+  .ocn{display:flex;align-items:center;gap:8px;}
+  .ocn i{width:7px;height:7px;border-radius:50%;background:var(--palette-rose);}
+  .ocn b{font-size:12px;font-weight:700;color:var(--rose-ink);}
+  .slot{font-family:ui-monospace,Menlo,monospace;color:var(--slot-ink);background:var(--slot-bg);border:1px dashed var(--slot-border);border-radius:10px;}
+  .slot.big{font-size:15px;padding:10px 12px;line-height:1.6;}
+  .slot.mini{font-size:10.5px;border:none;background:transparent;color:var(--color-text-soft);}
+  .obtn{width:100%;min-height:56px;background:var(--color-surface);border:1.5px solid var(--palette-rose);color:var(--palette-rose);font-size:17px;font-weight:600;padding:16px;border-radius:20px;}
+  .tb{border-collapse:collapse;font-size:13px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-border);max-width:980px;}
+  .tb th,.tb td{border:1px solid var(--color-border);padding:8px 12px;text-align:left;vertical-align:top;line-height:1.6;}
+  .tb th{background:var(--color-surface-sunken);font-size:12px;color:var(--color-text-muted);font-weight:700;}
+</style>
+</helmet>
+
+<section id="turn-21" style="padding:56px 64px 40px;min-width:max-content;">
+  <div style="margin-bottom:36px;max-width:980px;">
+    <div style="font-size:13px;font-weight:700;color:var(--color-primary);letter-spacing:0.04em;margin-bottom:10px;">RC30-T · v2 면 입구 셋 + 내 성별 칸 · 홈 2a 손 0(상황 카드가 주인) · 탭바 셋 그대로 · 6a · 7g · 7f 안 손 0</div>
+    <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0 0 12px;color:var(--color-text);"><a href="#21a">21a</a> · <a href="#21b">21b</a> · <a href="#21c">21c</a> · <a href="#21d">21d</a></h2>
+    <div style="font-size:15px;color:var(--color-text-muted);line-height:1.7;">세 입구를 홈이 아닌 자리에 하나씩 둔다 — 리포트는 「나」 의 것이라 설정 내 정보 바로 아래, 보드는 사람들의 것이라 사람 탭 목록 위, 그 사람의 오늘은 그 사람 상세 카드 안. 각 판 머리의 y 수는 이 문서가 그려진 뒤 잰다(입구 위 · 아래 끝 / 첫 화면 끝 = 탭바 위). 새 글자 0 — 다만 21c 닿는 면의 아래 버튼 글자 하나는 자리표시로 두고 표에 올렸다.</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:56px;">
+
+    <!-- 21a -->
+    <div id="21a" data-screen-label="21a" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">21a</span><span class="ht">리포트 입구 — 설정 4e · 「내 정보」 카드 바로 아래 한 행 「내 리포트 ›」 · 누르면 6a</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">360 × 800 · <span data-role="m" data-for="21a-360">(재는 중)</span></div>
+        <div class="ph" data-vp="21a-360" data-h="800" style="width:360px;height:800px;">
+          <div class="scr">
+            <div class="sh"><h1 class="h1">설정</h1></div>
+            <div class="sb">
+              <div>
+                <div class="gh">내 정보</div>
+                <div class="cd">
+                  <div class="rw"><span class="rl">생일</span><span class="rv">1995.08.15</span><span class="cv">›</span></div>
+                  <div class="rw"><span class="rl">부르는 이름</span><span class="rv">나</span><span class="cv">›</span></div>
+                  <div class="rw"><span class="rl">태어난 시</span><span class="rv un">모름</span><span class="cv">›</span></div>
+                  <div class="rw"><span class="rl">성별 <span class="fa">(선택)</span></span><span class="rv un">모름</span><span class="cv">›</span></div>
+                </div>
+              </div>
+              <div class="cd" data-role="entry"><div class="rw"><span class="rl">내 리포트</span><span class="cv">›</span></div></div>
+              <div>
+                <div class="gh">앱</div>
+                <div class="cd">
+                  <div class="rw"><span class="rl">언어</span><span class="rv">한국어</span></div>
+                  <div class="rw" style="padding:13px 18px;"><span class="rl">매운맛 카드 끄기</span><span class="tgl"><span></span></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tab" data-role="tab"><div class="tbi"><span class="ich"></span><span class="tl">홈</span></div><div class="tbi"><span class="icp"><span style="left:1px;"></span><span style="right:1px;"></span></span><span class="tl">사람</span></div><div class="tbi on"><span class="ics"><span></span><span style="width:13px;"></span><span></span></span><span class="tl">설정</span></div></div>
+        </div></div>
+        <div class="col"><div class="fl">430 × 932 · <span data-role="m" data-for="21a-430">(재는 중)</span></div>
+        <div class="ph" data-vp="21a-430" data-h="932" style="width:430px;height:932px;">
+          <div class="scr">
+            <div class="sh"><h1 class="h1">설정</h1></div>
+            <div class="sb">
+              <div>
+                <div class="gh">내 정보</div>
+                <div class="cd">
+                  <div class="rw"><span class="rl">생일</span><span class="rv">1995.08.15</span><span class="cv">›</span></div>
+                  <div class="rw"><span class="rl">부르는 이름</span><span class="rv">나</span><span class="cv">›</span></div>
+                  <div class="rw"><span class="rl">태어난 시</span><span class="rv un">모름</span><span class="cv">›</span></div>
+                  <div class="rw"><span class="rl">성별 <span class="fa">(선택)</span></span><span class="rv un">모름</span><span class="cv">›</span></div>
+                </div>
+              </div>
+              <div class="cd" data-role="entry"><div class="rw"><span class="rl">내 리포트</span><span class="cv">›</span></div></div>
+              <div>
+                <div class="gh">앱</div>
+                <div class="cd">
+                  <div class="rw"><span class="rl">언어</span><span class="rv">한국어</span></div>
+                  <div class="rw" style="padding:13px 18px;"><span class="rl">매운맛 카드 끄기</span><span class="tgl"><span></span></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tab" data-role="tab"><div class="tbi"><span class="ich"></span><span class="tl">홈</span></div><div class="tbi"><span class="icp"><span style="left:1px;"></span><span style="right:1px;"></span></span><span class="tl">사람</span></div><div class="tbi on"><span class="ics"><span></span><span style="width:13px;"></span><span></span></span><span class="tl">설정</span></div></div>
+        </div></div>
+        <div class="gocard"><span class="bd go" style="align-self:flex-start;">→ 6a</span><div>생일이 있으면 <b>6a 리포트 면</b>(full · 위에서 아래로 층). 면 안에는 더한 것 0(진입 CTA 0 · 잠금 0 · 프리미엄 표시 0).</div><div>생일이 없으면 <a href="#21a-0">21a-0</a>.</div></div>
+        <div class="col"><div class="fl">21a-0 · 생일 없음 · 360 × 800 · 지금 코드 그대로(「홈으로」 한 손잡이)</div>
+        <div id="21a-0" class="ph" data-vp="21a-0-360" data-h="800" style="width:360px;height:800px;">
+          <div class="scr"><div style="padding:34px 24px 0;display:flex;flex-direction:column;gap:16px;"><a class="sv" href="#" style="display:flex;align-items:center;justify-content:center;color:var(--color-text);">홈으로</a></div></div>
+          <div class="tab" data-role="tab"><div class="tbi"><span class="ich"></span><span class="tl">홈</span></div><div class="tbi"><span class="icp"><span style="left:1px;"></span><span style="right:1px;"></span></span><span class="tl">사람</span></div><div class="tbi on"><span class="ics"><span></span><span style="width:13px;"></span><span></span></span><span class="tl">설정</span></div></div>
+        </div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note"><b>고른 자리 = 설정 「내 정보」 바로 아래.</b> 이유: 리포트는 「나」 의 생일 · 태어난 시 · 성별로 서는 면이라, 그 값을 고치는 카드 바로 밑에 두면 입력과 결과가 한 자리에서 이어진다(오늘 걸음 ④ 끝에 두면 매일 걸음이 한 갈래 늘고 · 사람 상세의 「나」 는 지금 화면이 없다).</div>
+        <div data-role="note">꼴 = 4e 행 그대로(흰 카드 · 15/18 · 15px · ›) · 머리 글 없이 카드 하나 · 채운 색 0. 사이 24 = 카드 묶음 사이(sb gap) 그대로. 새 값 0.</div>
+        <div data-role="note">「성별 (선택)」 행은 <a href="#21d">21d</a> 를 받았을 때의 모습으로 같이 그렸다(받지 않으면 행 하나가 빠지고 입구가 54 위로 오른다).</div>
+        <div data-role="note">21a-0: 지금 코드의 생일 없음 화면(btn--ghost 블록 · 「홈으로」). 설정에서 들어온 사람이 생일이 없을 땐 홈보다 바로 위 「생일」 행(<a href="#21d">21d</a> · RC25-N 18b 슬롯)이 가까운 길이다 — 행을 누르면 6a 대신 생일 슬롯을 여는 안은 새 글자 0 이라 그릴 수 있지만 브리프가 「지금 코드」 틀을 요구해 표에만 적었다.</div>
+      </div>
+    </div>
+
+    <!-- 21b -->
+    <div id="21b" data-screen-label="21b" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">21b</span><span class="ht">보드 입구 — 사람 4c · 필터 아래 · 목록 맨 위 한 행 「오늘의 관계 ›」 · 누르면 7g ①</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">360 × 800 · <span data-role="m" data-for="21b-360">(재는 중)</span></div>
+        <div class="ph" data-vp="21b-360" data-h="800" style="width:360px;height:800px;">
+          <div class="scr">
+            <div class="ppl-h">
+              <div style="display:flex;align-items:center;justify-content:space-between;"><h1 class="h1">사람</h1><span class="plus">+</span></div>
+              <div class="srch">이름으로 검색</div>
+              <div class="fcs"><span class="fc on">전체</span><span class="fc">친구</span><span class="fc">연인</span><span class="fc">회사</span><span class="fc">가족</span></div>
+            </div>
+            <div class="lst">
+              <div class="bde" data-role="entry"><span class="grp" aria-hidden="true"><span style="left:0;background:var(--token-good-fg);"></span><span style="left:7px;background:var(--token-mid-fg);"></span><span style="left:14px;background:var(--token-caution-fg);"></span></span><span class="bdt">오늘의 관계</span><span class="cv">›</span></div>
+              <div class="pr"><div class="av g">민</div><div style="flex:1;"><div class="pn">민수</div><span class="pt">친구</span></div><div class="sc"><span class="dot g"></span><span class="sn">82</span></div></div>
+              <div class="pr"><div class="av g">예</div><div style="flex:1;"><div class="pn">예나</div><span class="pt">연인</span></div><div class="sc"><span class="dot g"></span><span class="sn">79</span></div></div>
+              <div class="pr"><div class="av m">태</div><div style="flex:1;"><div class="pn">태호</div><span class="pt">친구</span></div><div class="sc"><span class="dot m"></span><span class="sn">61</span></div></div>
+              <div class="pr"><div class="av m">지</div><div style="flex:1;"><div class="pn">지훈</div><span class="pt">회사</span></div><div class="sc"><span class="dot m"></span><span class="sn">58</span></div></div>
+              <div class="pr"><div class="av c">수</div><div style="flex:1;"><div class="pn">수진</div><span class="pt">가족</span></div><div class="sc"><span class="dot c"></span><span class="sn">34</span></div></div>
+            </div>
+          </div>
+          <div class="tab" data-role="tab"><div class="tbi"><span class="ich"></span><span class="tl">홈</span></div><div class="tbi on"><span class="icp"><span style="left:1px;"></span><span style="right:1px;"></span></span><span class="tl">사람</span></div><div class="tbi"><span class="ics"><span></span><span style="width:13px;"></span><span></span></span><span class="tl">설정</span></div></div>
+        </div></div>
+        <div class="col"><div class="fl">430 × 932 · <span data-role="m" data-for="21b-430">(재는 중)</span></div>
+        <div class="ph" data-vp="21b-430" data-h="932" style="width:430px;height:932px;">
+          <div class="scr">
+            <div class="ppl-h">
+              <div style="display:flex;align-items:center;justify-content:space-between;"><h1 class="h1">사람</h1><span class="plus">+</span></div>
+              <div class="srch">이름으로 검색</div>
+              <div class="fcs"><span class="fc on">전체</span><span class="fc">친구</span><span class="fc">연인</span><span class="fc">회사</span><span class="fc">가족</span></div>
+            </div>
+            <div class="lst">
+              <div class="bde" data-role="entry"><span class="grp" aria-hidden="true"><span style="left:0;background:var(--token-good-fg);"></span><span style="left:7px;background:var(--token-mid-fg);"></span><span style="left:14px;background:var(--token-caution-fg);"></span></span><span class="bdt">오늘의 관계</span><span class="cv">›</span></div>
+              <div class="pr"><div class="av g">민</div><div style="flex:1;"><div class="pn">민수</div><span class="pt">친구</span></div><div class="sc"><span class="dot g"></span><span class="sn">82</span></div></div>
+              <div class="pr"><div class="av g">예</div><div style="flex:1;"><div class="pn">예나</div><span class="pt">연인</span></div><div class="sc"><span class="dot g"></span><span class="sn">79</span></div></div>
+              <div class="pr"><div class="av m">태</div><div style="flex:1;"><div class="pn">태호</div><span class="pt">친구</span></div><div class="sc"><span class="dot m"></span><span class="sn">61</span></div></div>
+              <div class="pr"><div class="av m">지</div><div style="flex:1;"><div class="pn">지훈</div><span class="pt">회사</span></div><div class="sc"><span class="dot m"></span><span class="sn">58</span></div></div>
+              <div class="pr"><div class="av c">수</div><div style="flex:1;"><div class="pn">수진</div><span class="pt">가족</span></div><div class="sc"><span class="dot c"></span><span class="sn">34</span></div></div>
+            </div>
+          </div>
+          <div class="tab" data-role="tab"><div class="tbi"><span class="ich"></span><span class="tl">홈</span></div><div class="tbi on"><span class="icp"><span style="left:1px;"></span><span style="right:1px;"></span></span><span class="tl">사람</span></div><div class="tbi"><span class="ics"><span></span><span style="width:13px;"></span><span></span></span><span class="tl">설정</span></div></div>
+        </div></div>
+        <div class="gocard"><span class="bd go" style="align-self:flex-start;">→ 7g ①</span><div><b>7g ① 구성원 입력</b> — 「나」 가 0 번(내 정보로 봐요) · 생일 칸 × 사람 수 · 이 기기 안에서만. 7g 안 손 0.</div><div>생일 없음 = <a href="#21a-0">21a-0</a> 과 같은 「홈으로」 틀(지금 코드 · 보드도 같은 갈래).</div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note"><b>고른 자리 = 사람 탭 4c 목록 맨 위.</b> 파티 방 길과 갈리는 이유(한 줄): 방은 홈 「케미 보드」 카드에서 여럿이 각자 휴대폰으로 모이는 일이고, 이 행은 사람 탭 안에서 내가 아는 사람들의 생일을 이 기기에 혼자 넣고 보는 일이다 — 탭부터 다르고 「방 만들기 · 코드 입력」 과 한 화면에 서지 않는다.</div>
+        <div data-role="note">꼴 = 목록 행과 같은 틀(18 반경 · 15/18 · 사이 10)에 바탕만 7g 머리 색(7j 보드 면 #E7EAF7 = --board-tint)으로 — 사람 행(흰 바탕 · 얼굴 · 점수)과 한눈에 갈린다. 왼쪽 겹친 원 셋 = 4c 점수 점 색 셋(good · mid · caution fg) · 그림 아님 · 읽어 주기 숨김. 높이 56(누르는 자리 44 넘음).</div>
+        <div data-role="note">필터 칩(전체 · 친구 …)과 무관하게 늘 맨 위 · 사람이 0 명이어도 선다(보드는 저장한 사람이 없어도 생일만 넣고 본다). 홈 2a 손 0 — 상황 카드가 홈의 주인으로 남는다.</div>
+      </div>
+    </div>
+
+    <!-- 21c -->
+    <div id="21c" data-screen-label="21c" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">21c</span><span class="ht">그 사람의 오늘 — 사람 상세 4d · 「오늘 이 사람과」 카드 맨 아래 이동 한 줄 「민수의 오늘 보기 ›」(7f 꼴) · 누르면 7f 한 줄 화면</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">360 × 800 · <span data-role="m" data-for="21c-360">(재는 중)</span></div>
+        <div class="ph" data-vp="21c-360" data-h="800" style="width:360px;height:800px;">
+          <div class="scr">
+            <div class="dh"><span style="font-size:24px;color:var(--color-text-muted);line-height:1;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">사람</span><span style="font-size:18px;color:var(--color-text-faint);">⋯</span></div>
+            <div class="db">
+              <div style="display:flex;align-items:center;gap:14px;"><div class="bav">민</div><div><div style="font-size:22px;font-weight:600;">민수</div><div style="font-size:13px;color:var(--color-text-muted);margin-top:2px;">친구 · 말띠</div></div></div>
+              <div class="tc">
+                <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:14px;color:var(--color-text-muted);">오늘 이 사람과</span><div style="display:flex;align-items:baseline;gap:7px;"><span class="dot g" style="width:9px;height:9px;"></span><span style="font-size:36px;font-weight:300;line-height:1;">82</span></div></div>
+                <div class="act"><span style="font-size:14px;flex:1;line-height:1.5;">커피 한잔 하자고 먼저 연락해봐요</span><span class="cpy">복사</span></div>
+                <span class="lk" data-role="entry">민수의 오늘 보기 ›</span>
+              </div>
+              <div class="tc" style="gap:10px;"><div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:15px;font-weight:600;">지난 7일 케미</span><span style="font-size:12.5px;color:var(--token-good-fg);font-weight:600;">이번 주 상승세</span></div><div style="height:76px;border-radius:10px;background:repeating-linear-gradient(135deg,var(--color-surface-sunken) 0 6px,var(--color-surface) 6px 12px);display:flex;align-items:center;justify-content:center;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--color-text-faint);">4d 7일 선 그래프 그대로</div></div>
+              <div class="pill2"><span class="pp p">궁합 보기</span><span class="pp s">리포트 보기</span></div>
+            </div>
+          </div>
+        </div></div>
+        <div class="col"><div class="fl">430 × 932 · <span data-role="m" data-for="21c-430">(재는 중)</span></div>
+        <div class="ph" data-vp="21c-430" data-h="932" style="width:430px;height:932px;">
+          <div class="scr">
+            <div class="dh"><span style="font-size:24px;color:var(--color-text-muted);line-height:1;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">사람</span><span style="font-size:18px;color:var(--color-text-faint);">⋯</span></div>
+            <div class="db">
+              <div style="display:flex;align-items:center;gap:14px;"><div class="bav">민</div><div><div style="font-size:22px;font-weight:600;">민수</div><div style="font-size:13px;color:var(--color-text-muted);margin-top:2px;">친구 · 말띠</div></div></div>
+              <div class="tc">
+                <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:14px;color:var(--color-text-muted);">오늘 이 사람과</span><div style="display:flex;align-items:baseline;gap:7px;"><span class="dot g" style="width:9px;height:9px;"></span><span style="font-size:36px;font-weight:300;line-height:1;">82</span></div></div>
+                <div class="act"><span style="font-size:14px;flex:1;line-height:1.5;">커피 한잔 하자고 먼저 연락해봐요</span><span class="cpy">복사</span></div>
+                <span class="lk" data-role="entry">민수의 오늘 보기 ›</span>
+              </div>
+              <div class="tc" style="gap:10px;"><div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:15px;font-weight:600;">지난 7일 케미</span><span style="font-size:12.5px;color:var(--token-good-fg);font-weight:600;">이번 주 상승세</span></div><div style="height:76px;border-radius:10px;background:repeating-linear-gradient(135deg,var(--color-surface-sunken) 0 6px,var(--color-surface) 6px 12px);display:flex;align-items:center;justify-content:center;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--color-text-faint);">4d 7일 선 그래프 그대로</div></div>
+              <div class="pill2"><span class="pp p">궁합 보기</span><span class="pp s">리포트 보기</span></div>
+            </div>
+          </div>
+        </div></div>
+        <div class="col"><div class="fl">21c-go · 닿는 면 = 7f 한 줄 화면 · 430 · 아래 버튼 0(0394 §2-5 ⓐ)</div>
+        <div id="21c-go" class="ph rose" data-vp="21c-go" data-h="932" style="width:430px;height:932px;">
+          <div class="vs">
+            <div class="hr"><span class="bk">‹</span><span class="tt">민수의 오늘</span></div>
+            <div class="cap">상대의 생일로 본 오늘 한 줄이에요</div>
+            <div class="oc"><div class="ocn"><i></i><b>민수</b><span style="flex:1;"></span><span class="slot mini">{signal0} · 상대 기준</span></div><div class="slot big">{signal0}</div></div>
+            <div style="flex:1;"></div>
+          </div>
+        </div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note"><b>고른 자리 = 사람 상세 「오늘 이 사람과」 카드 맨 아래.</b> 7f 가 「{상대 이름}의 오늘」 카드 맨 아래에 「상대의 오늘 보기 ›」 를 둔 것과 같은 자리 · 같은 꼴(13 / 600 · 장밋빛 · 바탕 0 · 테두리 0 · 44 · margin −4 −4 −8). 새 면 0 · 새 걸음 0 · 입력 폼 0 · 버튼 묶음 0.</div>
+        <div data-role="note">이동 한 줄 색 = 장밋빛(--palette-rose) 그대로 — 닿는 면(7f 한 줄 화면)이 궁합 면 색이라, 4d 의 주 색(indigo 「궁합 보기」)과 갈려 「다른 면으로 간다」 가 읽힌다. 「{이름}의 오늘 보기 ›」 의 {이름} = 저장한 부르는 이름(6자까지 · 판은 「민수」).</div>
+        <div data-role="note">닿는 면 21c-go = 7f 한 줄 화면 그대로(머리 ‹ + 「{상대 이름}의 오늘」 · 캡션 · {signal0} 카드). 다른 것은 아래 버튼 — 4d 에서 열면 아래 버튼 0(머리 ‹ 하나 → 4d) · 걸음 ① 에서 열면 「궁합 걸음으로」(7f 그대로). 0394 §2-5 ⓐ.</div>
+        <div data-role="note">이 판에서 7일 그래프 칸은 4d 그대로라 줄무늬 자리표시로만 두었다(이 판이 다루지 않는 부분).</div>
+      </div>
+    </div>
+
+    <!-- 21d -->
+    <div id="21d" data-screen-label="21d" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">21d</span><span class="ht">설정 「내 정보」 성별(선택) — RC25-N 18a · 18b 슬롯을 이어서 · 칩 꼴 = 7e 칩(여성 · 남성 · 몰라요) · 고른 칩 색 = --color-primary(0394 §2-2) · 온보딩 0</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">360 × 800 · 슬롯 펼침 · 아직 안 고름 · <span data-role="m" data-for="21d-360">(재는 중)</span></div>
+        <div class="ph" data-vp="21d-360" data-h="800" style="width:360px;height:800px;">
+          <div class="scr">
+            <div class="sh"><h1 class="h1">설정</h1></div>
+            <div class="sb">
+              <div>
+                <div class="gh">내 정보</div>
+                <div class="cd">
+                  <div class="rw"><span class="rl">생일</span><span class="rv">1995.08.15</span><span class="cv">›</span></div>
+                  <div class="rw"><span class="rl">부르는 이름</span><span class="rv">나</span><span class="cv">›</span></div>
+                  <div class="rw"><span class="rl">태어난 시</span><span class="rv un">모름</span><span class="cv">›</span></div>
+                  <div class="rw"><span class="rl">성별 <span class="fa">(선택)</span></span><span class="rv un">모름</span><span class="cv">›</span></div>
+                  <div class="ed" data-role="entry">
+                    <div class="hn">입력한 정보는 이 기기에만 저장돼요</div>
+                    <div class="chs" role="radiogroup" aria-label="성별"><button class="ch" role="radio" aria-checked="false">여성</button><button class="ch" role="radio" aria-checked="false">남성</button><button class="ch" role="radio" aria-checked="false">몰라요</button></div>
+                    <button class="sv">저장하기</button>
+                  </div>
+                </div>
+              </div>
+              <div class="cd"><div class="rw"><span class="rl">내 리포트</span><span class="cv">›</span></div></div>
+            </div>
+          </div>
+          <div class="tab" data-role="tab"><div class="tbi"><span class="ich"></span><span class="tl">홈</span></div><div class="tbi"><span class="icp"><span style="left:1px;"></span><span style="right:1px;"></span></span><span class="tl">사람</span></div><div class="tbi on"><span class="ics"><span></span><span style="width:13px;"></span><span></span></span><span class="tl">설정</span></div></div>
+        </div></div>
+        <div class="col"><div class="fl">430 × 932 · 슬롯 펼침 · 「여성」 고름 · <span data-role="m" data-for="21d-430">(재는 중)</span></div>
+        <div class="ph" data-vp="21d-430" data-h="932" style="width:430px;height:932px;">
+          <div class="scr">
+            <div class="sh"><h1 class="h1">설정</h1></div>
+            <div class="sb">
+              <div>
+                <div class="gh">내 정보</div>
+                <div class="cd">
+                  <div class="rw"><span class="rl">생일</span><span class="rv">1995.08.15</span><span class="cv">›</span></div>
+                  <div class="rw"><span class="rl">부르는 이름</span><span class="rv">나</span><span class="cv">›</span></div>
+                  <div class="rw"><span class="rl">태어난 시</span><span class="rv un">모름</span><span class="cv">›</span></div>
+                  <div class="rw"><span class="rl">성별 <span class="fa">(선택)</span></span><span class="rv">여성</span><span class="cv">›</span></div>
+                  <div class="ed" data-role="entry">
+                    <div class="hn">입력한 정보는 이 기기에만 저장돼요</div>
+                    <div class="chs" role="radiogroup" aria-label="성별"><button class="ch on" role="radio" aria-checked="true">여성</button><button class="ch" role="radio" aria-checked="false">남성</button><button class="ch" role="radio" aria-checked="false">몰라요</button></div>
+                    <button class="sv">저장하기</button>
+                  </div>
+                </div>
+              </div>
+              <div class="cd"><div class="rw"><span class="rl">내 리포트</span><span class="cv">›</span></div></div>
+            </div>
+          </div>
+          <div class="tab" data-role="tab"><div class="tbi"><span class="ich"></span><span class="tl">홈</span></div><div class="tbi"><span class="icp"><span style="left:1px;"></span><span style="right:1px;"></span></span><span class="tl">사람</span></div><div class="tbi on"><span class="ics"><span></span><span style="width:13px;"></span><span></span></span><span class="tl">설정</span></div></div>
+        </div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note">자리 = 「내 정보」 카드 맨 아래 행(생일 · 부르는 이름 · 태어난 시 다음). 행 글자 = 7e 칸 라벨 「성별 (선택)」 그대로 · 안 넣은 값 = 「모름」(18a 태어난 시 행과 같은 흐린 값).</div>
+        <div data-role="note">슬롯 = RC25-N 흰 슬롯 그대로(위 hairline · 12 / 18 / 18 · 사이 14 · 「저장하기」 btn--ghost). 안내 줄 = 「입력한 정보는 이 기기에만 저장돼요」(온보딩 · 7e 의 저장 안내 글 그대로).</div>
+        <div data-role="note">칩 꼴 = 7e ① · ② 그대로: 셋 같은 폭(flex 1) · 사이 8 · 흰 · hairline · 반경 14 · 위아래 13 · 15px · 고른 칩 = 설정 주 색(--color-primary · 17a 「시작하기」 와 같은 값) 채움 + 흰 글자 + 1.5 테두리 + 600. 「몰라요」 축소 0. 0394 §2-2 확정: 꼴만 7e 칩 · 색은 설정 면 주 색(장밋빛 = 궁합 면 색이라 설정에 쓰지 않는다).</div>
+        <div data-role="note">⛔온보딩 첫 화면(17a · 17b)에는 넣지 않았다. 성별은 대운(리포트 면)만 바꾼다 — 리포트 입구(<a href="#21a">21a</a>)가 같은 화면 바로 아래라 「무엇에 쓰이나」 가 자리로 읽힌다.</div>
+      </div>
+      <table class="tb">
+        <thead><tr><th>표</th><th>자리</th><th>제안</th><th>이유</th></tr></thead>
+        <tbody>
+          <tr><td>0394 §2-5 ⓐ</td><td>21c-go 아래 버튼</td><td>ⓐ 확정 — 버튼 0 · 머리 ‹ 하나 → 4d · 새 글자 0 · 슬롯 0</td><td>4d 에서 열면 아래 버튼 0 · 걸음 ① 에서 열면 「궁합 걸음으로」(v2.curiousBack) 그대로.</td></tr>
+          <tr><td>안(그리지 않음)</td><td>21a-0 · 설정에서 생일 없이 「내 리포트」 를 누름</td><td>6a 대신 바로 위 「생일」 행 슬롯(18b)을 연다 · 새 글자 0</td><td>「홈으로」 는 설정에서 온 사람에게 먼 길이다. 지금 코드 틀은 21a-0 에 그대로 그렸다.</td></tr>
+          <tr><td>탭바(그리지 않음)</td><td>탭 넷 — 홈 · 사람 · 「오늘의 관계」 · 설정</td><td>권하지 않는다</td><td>보드는 매일 여는 면이 아니고, 넷째 탭이 서면 홈 상황 카드와 「관계」 진입이 두 갈래로 겨룬다. 구조 변경이라 따로 판단.</td></tr>
+          <tr><td>새 토큰</td><td>—</td><td>0</td><td>보드 입구 바탕 = 7j 보드 면 머리 색(#E7EAF7) · 나머지는 tokens.css 이름 값.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+  componentDidMount() {
+    const r1 = (n) => Math.round(n * 10) / 10;
+    const run = () => {
+      document.querySelectorAll('[data-role="m"]').forEach((out) => {
+        const f = document.querySelector('[data-vp="' + out.getAttribute('data-for') + '"]');
+        if (!f) return;
+        const fr = f.getBoundingClientRect();
+        const tab = f.querySelector('[data-role="tab"]');
+        const fold = tab ? r1(tab.getBoundingClientRect().top - fr.top) : Number(f.getAttribute('data-h'));
+        const en = f.querySelector('[data-role="entry"]');
+        if (!en) { out.textContent = '첫 화면 끝 ' + fold; return; }
+        const e = en.getBoundingClientRect();
+        const top = r1(e.top - fr.top);
+        const bot = r1(e.bottom - fr.top);
+        out.textContent = '입구 y ' + top + '–' + bot + ' / 첫 화면 끝 ' + fold + (tab ? '(탭바 위)' : '') + (bot <= fold ? ' · 안' : ' · 밖');
+      });
+    };
+    const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    ready.then(() => setTimeout(() => requestAnimationFrame(run), 60));
+  }
+}
+</script>
+</body>
+</html>
