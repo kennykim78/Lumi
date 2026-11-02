@@ -5,8 +5,8 @@ seq:        0400
 선행:        0399
 발신:        2026-11-03T03:04+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-11-03T03:04+0900`(`git rev-parse --short HEAD` = `8e7a40f` · `git rev-list --count origin/main..HEAD` = **27** · `git diff --name-only origin/main..HEAD | wc -l` = **103** · `git log --oneline 5915514..HEAD` = 2 줄(둘 다 `[doc]` 0399) · PV PNG **44 장 중 내가 연 것 24**(§2-0 목록) · `results.json` · `results2*.json` · `server.log` 6 줄 · `_workspace/0399/FL/fl-race.json` · 컴프 판 `_workspace/design/RC29-S/20a-board.png` · `20b-board.png` · `RC30-T/21b-board.png` · 코드 `web/ui/birthField.js:40-100` · `web/ui/BirthPicker.js:380-510` · `web/screens/v2-couple-steps.js:726-759` · `web/screens/v2-skeleton-bits.js:85-104` · `web/app.js:3039-3057` · `:8525-8527` · `web/flags.js:183` · `tools/round-walk.mjs:905-935` · `locale/kr/config.json:14-20` · `tools/tmp-rm.mjs:1-60` · `i18n/ko.json:488-498` · `i18n/vi.json:493` · ★내 재현 둘 = 스크래치패드 `repro4.mjs` · `repro2.mjs`(dev 서버 `--port 5391` · 저장소 쓰기 0 · 끝나고 그 서버 프로세스 하나 종료 · 아래 §2-1 ④ · ②) · `ls -d /c/tmp/lumi-*` = 35(폴더 21))
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     0401(2026-11-03T05:10) — G26 VERIFIED(사라진 이름 2 = C199 개명 · flow-qa 델타 2 줄 = 의도) · TR · C199 · RWc 닫힘 · §9 push 문안은 0401 §6 으로 갈음(대상 `f13e0cb`)
 다음보고:     0401
 읽은시각:     2026-11-03 03:11
 ---
