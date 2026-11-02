@@ -9,9 +9,11 @@
  *   RL1 ★표본 ≥ 30(생시 없음 · 12 시 둘 다) — 던짐 0 · 맨 중괄호 0 · 「null」「undefined」 글자 0 · natal 섹션 0 ·
  *       섹션 차례 = 처분표 · 키(calendar .3 · judgment .leap · precision 첫 줄 .3 · 성별 줄 0) · 평달 후보 단독 리포트와 같은 셀 0.
  *       대조: 앞 판 꼴(judge 에 음력 칸을 안 싣는다)이면 평달 후보 단독과 같은 셀이 표본 전부(자가 실제로 무는지).
- *   RL2 ★양력 · 윤달 확정 · 한 후보 날(표본 ≥ 100) — `reportJudgeOf(person) === judgeToday`(judge 입력 바이트 = 앞 판) · 리포트 글자 동일.
+ *       ★대운 줄 문장(`daeunReasonText` · DOM 없음) = `step.daeun.9` — (136) 문장 자(0393 MU-RP3 이 여기서 운다).
+ *   RL2 ★양력(표본 중) — `reportJudgeOf(person) === judgeToday` · 리포트 글자 동일. 윤달 확정 · 한 후보 날 — judge 가 음력 칸을 싣되
+ *       계산 층 다섯 · 머리 · 입력 밖 글자는 양력 단독과 바이트 동일(0393 §2-4 C · (131) · 입력 줄 자체는 web/v2ReportCalendar.test.js RC4).
  *   RL3 ★핀 — 이미 박힌 핀(같은 키)을 다시 열면 핀이 이긴다(엔진 호출 0).
- *   RL4 ★글자 — 새 글자 둘 · 착지 하나 · 고침 하나가 처분표 글자 그대로(바이트) · 윤달 확정 음력 리포트 입력 줄 표본 3 은 측정 스크립트(고치지 않는다).
+ *   RL4 ★글자 — 새 글자 둘 · 착지 하나 · 고침 하나가 처분표 글자 그대로(바이트).
  *   RL5 ★DOM(playwright 없으면 건너뜀) — 섹션 유무 · 부품 · `data-reason='leap-unknown'` · 입력 줄 음력 글자 · 맨 중괄호 0.
  *
  * ⚠️이 자가 못 보는 것: 색·크기(캡처) · vi(`_v2` 팩 없음) · 시 있는 판 중 12 시 외 · 959 쌍 전수 DOM(문장 표본 64 · DOM 3) · 판(`live-*.dc.html`) 글자.
@@ -29,7 +31,7 @@ import { LUNAR_TABLE } from '../locale/kr/lunarTable.js';
 import { judgeInputOf } from './lunarJudgeInput.js';
 import { openReport, _resetMemory } from './v2ReportPin.js';
 import { isoToDisplay } from './ui/birthField.js';
-import { reportTexts, reportJudgeOf } from './screens/v2-report-sections.js';
+import { reportTexts, reportJudgeOf, daeunReasonText } from './screens/v2-report-sections.js';
 import { DAEUN_REASON as DAEUN_REASON_RAW } from './v2StepKeys.js';
 import { strictKeys } from '../tools/_strict-keys.mjs';
 
@@ -82,7 +84,7 @@ test('RL0 fixture — 959 쌍 · 25 한 후보 날', () => {
 test('RL1 ★두 후보인 나 — 던짐 0 · 원국 섹션 0 · 처분표 키 · 평달 후보 단독과 같은 셀 0 (표본 ≥ 30 × 생시 둘)', () => {
   const sample = TWO.filter((_, i) => i % 30 === 0);
   assert.ok(sample.length >= 30, `표본 ${sample.length}`);
-  const bad = { thrown: 0, braces: 0, nullWord: 0, natal: 0, order: 0, keys: 0, genderLine: 0, sameAsNor: 0 };
+  const bad = { thrown: 0, braces: 0, nullWord: 0, natal: 0, order: 0, keys: 0, genderLine: 0, sameAsNor: 0, daeunLine: 0 };
   let cells = 0;
   let ctlSame = 0;
   for (const row of sample) {
@@ -104,6 +106,12 @@ test('RL1 ★두 후보인 나 — 던짐 0 · 원국 섹션 0 · 처분표 키 
         || J(by.today) !== J(['report.r_today.uncertain']) || J(by.precision) !== J(want)
         || J(by.flow) !== J(['report.r_flow.2', 'report.r_flow.3', 'report.r_flow.4'])) bad.keys += 1;
       if ((by.precision || []).includes('report.r_precision.gender')) bad.genderLine += 1;
+      /* ★대운 줄 문장(OPEN-1 (136) · 0393 §3-1 MU-RP3) — DOM 자(RL5) 말고 이 문장 자도 대운 사유를 본다.
+         DAEUN_REASON 에서 leap-unknown 이 빠지면 여기서 이름으로 운다. */
+      const o = openAs(me, reportJudgeOf(me));
+      let daeun = null;
+      try { daeun = daeunReasonText(o.trace.flow.daeun.currentReason, STEP_RAW); } catch { daeun = null; }
+      if (o.trace.flow.daeun.currentReason !== 'leap-unknown' || daeun !== STEP_RAW['step.daeun.9']) bad.daeunLine += 1;
       // 평달 후보 단독(앞 판 꼴) 리포트와 같으면 평달로 채운 것이다
       const nor = textsOf(openAs({ birth: row.dates[0], hour }, judgeToday));
       if (J(texts) === J(nor)) bad.sameAsNor += 1;
@@ -112,11 +120,14 @@ test('RL1 ★두 후보인 나 — 던짐 0 · 원국 섹션 0 · 처분표 키 
     }
   }
   assert.equal(cells, sample.length * 2);
-  assert.deepEqual(bad, { thrown: 0, braces: 0, nullWord: 0, natal: 0, order: 0, keys: 0, genderLine: 0, sameAsNor: 0 });
+  assert.deepEqual(bad, { thrown: 0, braces: 0, nullWord: 0, natal: 0, order: 0, keys: 0, genderLine: 0, sameAsNor: 0, daeunLine: 0 });
   assert.equal(ctlSame, cells, '대조가 무너졌다 — 앞 판 꼴이 평달 후보 단독과 같지 않다(자가 안 문다)');
 });
 
-test('RL2 ★양력 · 윤달 확정 · 한 후보 날 — judge = 앞 판(identity) · 리포트 글자 동일 (표본 ≥ 100)', () => {
+/* ★RL2 갈림(0393 §2-4 C · (131)): 앞 판은 윤달 확정 · 한 후보 날도 judge = identity 로 잠갔다 — 그 잠금이 입력 줄이 양력으로 서는 결함을
+   같이 얼렸다. 이제 양력만 identity · 음력 확정은 입력 층만 다르고 계산 층 · 입력 · 머리 밖 섹션 글자는 양력 단독과 바이트 동일. */
+const calcLayers = (tr) => J({ calendar: tr.calendar, natal: tr.natal, judgment: tr.judgment, flow: tr.flow, today: tr.today });
+test('RL2 ★양력 = judge 앞 판(identity) · 윤달 확정 · 한 후보 날 = 계산 층 · 입력 밖 글자 동일 (표본 ≥ 100)', () => {
   const people = [];
   for (const row of TWO.filter((_, i) => i % 40 === 0)) {
     people.push({ birth: row.dates[1] }, { birth: row.dates[1], hour: 7 });
@@ -124,16 +135,29 @@ test('RL2 ★양력 · 윤달 확정 · 한 후보 날 — judge = 앞 판(ident
   }
   for (const row of ONE) people.push(personOf(row, null), personOf(row, null, 7));
   assert.ok(people.length >= 100, `표본 ${people.length}`);
+  let lunar = 0;
   for (const person of people) {
     assert.equal(person.birthCandidates, undefined);
-    assert.equal(reportJudgeOf(person), judgeToday, `★judge 가 감싸졌다 — ${J(person)}`);
-    const a = textsOf(openAs(person, reportJudgeOf(person)));
-    const b = textsOf(openAs({ birth: person.birth, hour: person.hour }, judgeToday));
-    assert.equal(J(a), J(b));
-    const ids = a.filter((s) => !s.skipped).map((s) => s.id);
+    const a = openAs(person, reportJudgeOf(person));
+    const b = openAs({ birth: person.birth, hour: person.hour }, judgeToday);
+    if (person.calendar === 'lunar') {
+      lunar += 1;
+      assert.notEqual(reportJudgeOf(person), judgeToday, `★음력인데 judge 가 안 감싸졌다 — ${J(person)}`);
+      assert.equal(calcLayers(a.trace), calcLayers(b.trace), `★음력 확정의 계산 층이 바뀌었다 — ${J(person)}`);
+      assert.equal(a.trace.input.calendar, 'lunar');
+      const ta = textsOf(a).filter((s) => s.id !== 'head' && s.id !== 'input');
+      const tb = textsOf(b).filter((s) => s.id !== 'head' && s.id !== 'input');
+      assert.equal(J(ta), J(tb), `★입력 · 머리 밖 글자가 바뀌었다 — ${J(person)}`);
+    } else {
+      assert.equal(reportJudgeOf(person), judgeToday, `★양력인데 judge 가 감싸졌다 — ${J(person)}`);
+      assert.equal(J(textsOf(a)), J(textsOf(b)));
+    }
+    const texts = textsOf(a);
+    const ids = texts.filter((s) => !s.skipped).map((s) => s.id);
     assert.ok(ids.includes('natal'), '★일반 입력인데 원국이 빠졌다');
-    assert.ok(!a.find((s) => s.id === 'calendar').lines.some((l) => l.key === 'report.r_calendar.3'));
+    assert.ok(!texts.find((s) => s.id === 'calendar').lines.some((l) => l.key === 'report.r_calendar.3'));
   }
+  assert.ok(lunar >= 80, `음력 확정 표본 ${lunar}`);
 });
 
 test('RL3 ★핀 — 이미 박힌 핀(같은 키)을 다시 열면 핀이 이긴다(엔진 호출 0)', () => {

@@ -15,7 +15,8 @@
  *   은 **v1 도메인 팩** 목록이고 `_v2` 팩에는 **판 번호가 없다**. ⇒ ⛔번호를 지어내지 않는다 —
  *   `null` 로 두고, 대신 **그 판에 실제로 쓴 글자의 지문**(`packHash`)을 같이 박는다(사실만 적는다 · 제3조).
  *
- * ★**자리와 수명**: `localStorage` `lumi:v2report:<생일>[:h<생시>]:<날짜>` · ★**무기한**(15장 §0 표).
+ * ★**자리와 수명**: `localStorage` `lumi:v2report:<생일>[:h<생시>][:lunar<음력><n|l|u>]:<날짜>` · ★**무기한**(15장 §0 표).
+ *   달력 칸은 음력일 때만(0393 §2-4 C · (130)) — 양력 키는 앞 판과 바이트 동일.
  *   ⛔청소 없음 — 그날이 지나도 **안 지운다**(리포트는 그날의 상태가 아니라 **기록**이다).
  *   ⚠️키에 사람이 **들어 있다** — `plan`·`action` 의 (104) 부채가 여기엔 **애초에 없다**
  *   (다른 사람이 열면 다른 레코드다). ⛔`lumi:` 접두를 쓰므로 「내 데이터 삭제」가 **자동으로** 잡는다.
@@ -50,10 +51,31 @@ function safeStorage() {
   }
 }
 
+/** 음력 「나」의 윤달 답 → 키 글자 한 자(평달 n · 윤달 l · 몰라요 u). */
+const LEAP_MARK = Object.freeze({ false: 'n', true: 'l', null: 'u' });
+
+/**
+ * ★달력 칸 — **음력일 때만**(판정 `0393 §2-4` C · OPEN-1 (130)). 양력이면 빈 글자(⇒ 양력 키 바이트 동일).
+ *   음력 = `:lunar<음력날짜><윤달 답>` — 같은 양력 X 를 쓰는 양력 · 음력 몰라요(평달 후보 X) · 음력 평달 확정이 서로 다른 키가 된다.
+ *   ⛔음력이라 해 놓고 음력 날짜나 윤달 답이 없으면 터진다(평달로 떨어뜨리지 않는다).
+ */
+function calendarSlot(person) {
+  if (person.calendar === undefined || person.calendar === 'solar') return '';
+  if (person.calendar !== 'lunar') throw new TypeError(`v2ReportPin: unknown calendar '${person.calendar}'`);
+  const lunar = person.lunarDate;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(lunar))) throw new TypeError(`v2ReportPin: lunar person needs lunarDate YYYY-MM-DD, got '${lunar}'`);
+  const leap = LEAP_MARK[String(person.leapMonth)];
+  if (!leap || (person.leapMonth !== true && person.leapMonth !== false && person.leapMonth !== null)) {
+    throw new TypeError(`v2ReportPin: lunar person leapMonth must be true, false or null, got '${person.leapMonth}'`);
+  }
+  return `:lunar${lunar}${leap}`;
+}
+
 /**
  * ★**경로를 짓는 유일한 자리**. ⛔접두는 **글자로** 적는다 —
  * `web/storageKeys.test.js` 가 `setItem` 자리의 키를 읽어 「삭제가 잡는 접두인가」를 본다.
- * @param {{birth:string, hour?:number}} person
+ * 양력 = `lumi:v2report:<생일>[:h<시>]:<날짜>`(앞 판 바이트 그대로) · 음력 = 시 칸 뒤에 달력 칸(`calendarSlot`).
+ * @param {{birth:string, hour?:number, calendar?:'solar'|'lunar', leapMonth?:boolean|null, lunarDate?:string}} person
  * @param {string} when 'YYYY-MM-DD'
  */
 export function pinKey(person, when) {
@@ -61,7 +83,7 @@ export function pinKey(person, when) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(birth))) throw new TypeError(`v2ReportPin: birth must be YYYY-MM-DD, got '${birth}'`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(when))) throw new TypeError(`v2ReportPin: when must be YYYY-MM-DD, got '${when}'`);
   const hour = Number.isInteger(person.hour) ? `:h${person.hour}` : '';
-  return `lumi:v2report:${birth}${hour}:${when}`;
+  return `lumi:v2report:${birth}${hour}${calendarSlot(person)}:${when}`;
 }
 
 /** 글자 지문 — ⛔판 번호가 **아니다**(그 정본이 없다 · 머리 참조). 같은 글자면 같은 값이다. */

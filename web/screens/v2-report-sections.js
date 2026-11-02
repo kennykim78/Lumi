@@ -126,6 +126,11 @@ function birthShown(trace) {
     const solar = inp.birthCandidates[0];
     return birthLabelOf(solar, { cal: 'lunar', lunar: inp.lunarDate, leap: null, solar }, (iso) => iso, t);
   }
+  /* ★윤달 확정 · 한 후보 확정 음력(0393 §2-4 C · (131)) — 같은 함수로 음력 글자(윤달이면 표지). 윤달 답 = 트레이스 입력 그대로. */
+  if (inp.calendar === 'lunar' && typeof inp.lunarDate === 'string' && typeof inp.birthDate === 'string') {
+    const solar = inp.birthDate;
+    return birthLabelOf(solar, { cal: 'lunar', lunar: inp.lunarDate, leap: inp.leapMonth === true, solar }, (iso) => iso, t);
+  }
   return inp.birthDate;
 }
 
@@ -140,19 +145,38 @@ function hourName(h) {
 const LUNAR_KEYS = Object.freeze(['calendar', 'leapMonth', 'lunarDate', 'birthCandidates']);
 
 /**
- * ★리포트가 첫 핀을 만들 때 부르는 judge — openReport 가 넘기는 입력은 늘 {birth, hour, when} 이다(핀 키 · 저장 꼴 무변경).
- * 사람이 윤달 「몰라요」 ∧ 두 후보(birthCandidates)면 음력 칸을 싣는다 — 엔진이 한 벌로 합친다(11장 §2-b · 판정 0364 §10).
- * 그 밖(양력 · 윤달 확정 · 한 후보 확정)은 judge 입력이 앞 판과 바이트 동일.
- * @param {{birth:string, hour?:number, birthCandidates?:string[]}} person
+ * ★리포트가 첫 핀을 만들 때 부르는 judge — openReport 가 넘기는 입력은 늘 {birth, hour, when} 이다.
+ * 사람이 음력이면 음력 칸을 싣는다:
+ *   윤달 「몰라요」 ∧ 두 후보(birthCandidates) — 엔진이 한 벌로 합친다(11장 §2-b · 판정 0364 §10).
+ *   윤달 확정 · 한 후보 확정 — 입력 층(달력 · 윤달 답 · 음력 날짜)만 받은 그대로 선다 · 계산 층은 양력 단독과 바이트 동일
+ *     (판정 0393 §2-4 C · OPEN-1 (131) · 시험 web/v2ReportCalendar.test.js RC4).
+ * 양력은 judge 입력이 앞 판과 바이트 동일(감싸지 않는다).
+ * @param {{birth:string, hour?:number, calendar?:string, birthCandidates?:string[]}} person
  * @param {function} judge 기본 judgeToday
  */
 export function reportJudgeOf(person, judge = judgeToday) {
-  if (!person || person.birthCandidates === undefined) return judge;
+  if (!person || person.calendar !== 'lunar') return judge;
   return (input, opts) => {
     const wide = { ...input };
     for (const k of LUNAR_KEYS) if (person[k] !== undefined) wide[k] = person[k];
     return judge(wide, opts);
   };
+}
+
+/**
+ * ★리포트를 연다 — 화면이 부르는 **유일한 자리**(시험 web/v2ReportCalendar.test.js 가 이 함수를 바로 잰다 · DOM 없음).
+ * @param {{birth:string, hour?:number}} person 라우트의 v2PersonOf 결과
+ * @param {string} when 'YYYY-MM-DD'
+ * @param {{packs:object, savedAt?:string, judge?:function}} deps
+ */
+export function openReportOf(person, when, deps = {}) {
+  /* ★핀 키의 달력 칸(0393 §2-4 C · (130)) — 음력일 때만 세 칸을 싣는다 · 양력 = 앞 판 {birth, hour} 그대로(키 바이트 동일). */
+  const keyPerson = person.calendar === 'lunar'
+    ? { birth: person.birth, hour: person.hour, calendar: 'lunar', leapMonth: person.leapMonth, lunarDate: person.lunarDate }
+    : { birth: person.birth, hour: person.hour };
+  return openReport(keyPerson, when, {
+    judge: reportJudgeOf(person, deps.judge), packs: deps.packs, savedAt: deps.savedAt,
+  });
 }
 
 /**
@@ -181,9 +205,7 @@ export function renderV2ReportSections(person, when) {
     /* ★★**핀**(15장 §0-1 · `0290` §2-①) — 있으면 **그 트레이스를 다시 그리고**(엔진 호출 0),
        없으면 **한 번 계산해서 박는다**. ⛔이 화면은 판단을 안 만든다 — 얼린 답을 편다.
        ⚠️저장이 실패해도(용량·차단) **화면은 선다** — 그 사실을 속성으로 든다(⛔말없이 넘어가지 않는다). */
-    const opened = openReport({ birth: person.birth, hour: person.hour }, when, {
-      judge: reportJudgeOf(person), packs: { report: pack, ganji: ganjiPack }, savedAt: when,
-    });
+    const opened = openReportOf(person, when, { packs: { report: pack, ganji: ganjiPack }, savedAt: when });
     if (!opened.saved) root.setAttribute('data-pin-unsaved', opened.reason || '1');
     root.setAttribute('data-pin', opened.fresh ? 'fresh' : 'stored');
 
@@ -427,11 +449,19 @@ function flowParts(trace, packs) {
   return box;
 }
 
-/** 지금 대운이 없는 이유 한 줄(팩 step.daeun.6~9 · 이유 4 — 0364 §11-2) — ★모르면 터진다. */
-function daeunReason(currentReason, stepPack) {
+/**
+ * 지금 대운이 없는 이유 **문장**(DOM 없음 · 문장 자 RL1 이 바로 잰다 — OPEN-1 (136) · 0393 §3-1 MU-RP3).
+ * ★모르면 터진다(이유 표에 없는 이유 · 팩에 없는 키).
+ */
+export function daeunReasonText(currentReason, stepPack) {
   const key = DAEUN_REASON[currentReason];
   if (!key) throw new Error(`v2-report-sections: unknown daeun currentReason '${currentReason}'`);
-  const el = part('span', 'v2-report__daeun-reason', 'daeun-reason', packText(stepPack, key));
+  return packText(stepPack, key);
+}
+
+/** 지금 대운이 없는 이유 한 줄(팩 step.daeun.6~9 · 이유 4 — 0364 §11-2) — ★모르면 터진다. */
+function daeunReason(currentReason, stepPack) {
+  const el = part('span', 'v2-report__daeun-reason', 'daeun-reason', daeunReasonText(currentReason, stepPack));
   el.setAttribute('data-reason', currentReason);
   return el;
 }
