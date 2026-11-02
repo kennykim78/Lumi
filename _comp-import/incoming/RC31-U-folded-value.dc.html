@@ -1,0 +1,226 @@
+<!-- REQ:RC31-U brief:_workspace/design/RC31-U/brief.md author:lumi-designer · v1 · 접힌 두 행(20a ⓐ · 20b)에 다시 채운 값 보이기 · 20c 상대 칸 360 · 390 · 430 (SY · 9시) + 360 이름만 · 시 모름 · 20d 온보딩 360×640 음력 + 윤달 몰라요 · 하단 고정 묶음 · 틀은 RC29-S 바이트에서 떼어 값만 끼웠다 -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  :root{
+    --color-bg:#FBFAF7;--color-surface:#FFFFFF;--color-surface-alt:#F3F1EC;--color-surface-sunken:#F6F4EF;
+    --color-border:#ECE8E1;--color-border-strong:#DED9D0;
+    --color-text:#2B2A28;--color-text-muted:#6E6A63;--color-text-soft:#8C877F;--color-text-faint:#A6A199;--color-text-disabled:#CFC8BC;
+    --color-primary:#5A6BC4;--color-on-primary:#FFFFFF;
+    --palette-rose:#A9647A;--palette-rose-tint:#FAEDEF;--meta-faint:#C4BFB6;--tab-ph:#E4DFD6;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--color-surface-alt);-webkit-font-smoothing:antialiased;font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  a{color:var(--palette-rose);text-decoration:none;}
+  a:hover{color:var(--color-text);}
+  button{font-family:inherit;}
+  .bd{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:var(--color-bg);padding:3px 9px;border-radius:999px;background:var(--palette-rose);}
+  .bd.ix{background:var(--color-primary);}
+  .hd{display:flex;align-items:center;gap:10px;}
+  .ht{font-size:14px;color:var(--color-text-muted);font-weight:500;}
+  .row{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;}
+  .col{display:flex;flex-direction:column;gap:9px;}
+  .fl{font-size:12px;font-weight:700;color:var(--color-text-soft);max-width:430px;}
+  .fl .mv{display:block;font-family:ui-monospace,Menlo,monospace;font-weight:600;color:var(--palette-rose);margin-top:3px;}
+  .nts{width:100%;max-width:980px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--color-text-faint);line-height:1.6;}
+  .vp{position:relative;flex:none;background:linear-gradient(var(--palette-rose-tint),transparent 200px),var(--color-bg);border:1px solid var(--color-border-strong);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;color:var(--color-text);}
+  .sc{flex:1;min-height:0;padding:26px 24px;display:flex;flex-direction:column;gap:16px;}
+  .vl{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--palette-rose);pointer-events:none;z-index:3;}
+  .vl span{position:absolute;right:6px;top:-17px;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--palette-rose);background:var(--color-bg);padding:0 4px;}
+  .tab{height:56px;flex:none;background:var(--color-surface);border-top:1px solid var(--color-border);display:flex;align-items:center;justify-content:space-around;}
+  .ti{width:22px;height:22px;border-radius:50%;background:var(--tab-ph);}
+  .hr{display:flex;align-items:center;gap:10px;}
+  .bk{width:44px;height:44px;flex:none;border-radius:50%;background:var(--color-surface);border:1px solid var(--tab-ph);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--color-text-muted);line-height:1;padding-bottom:3px;}
+  .tt{font-size:16px;font-weight:600;letter-spacing:-0.01em;}
+  .sp{flex:1;}
+  .h1{font-size:26px;font-weight:600;margin:6px 0 0;letter-spacing:-0.02em;line-height:1.4;}
+  .cta{width:100%;min-height:56px;background:var(--palette-rose);border:none;color:var(--color-on-primary);font-size:17px;font-weight:600;padding:17px;border-radius:20px;cursor:pointer;}
+  .ttl{font-size:13px;color:var(--color-text-faint);text-align:center;line-height:1.6;}
+  .lb{font-size:13px;color:var(--color-text-muted);}
+  .bf{display:flex;flex-direction:column;gap:9px;}
+  .fa{color:var(--color-text-faint);}
+  .bi{background:var(--color-surface);border:1.5px solid var(--palette-rose);border-radius:18px;padding:18px 20px;font-size:30px;font-weight:300;letter-spacing:0.02em;line-height:1.3;}
+  .phd{color:var(--color-text-disabled);}
+  .tin{background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:6px;font-size:16px;line-height:24px;}
+  .cnt{margin-left:auto;font-size:11.5px;color:var(--meta-faint);}
+  .tri{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--color-text-faint);flex:none;}
+  .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:var(--color-surface-alt);border-radius:14px;}
+  .seg.s3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px;}
+  .sg{min-height:44px;border:1px solid transparent;background:transparent;border-radius:10px;font-size:15px;color:var(--color-text-muted);cursor:pointer;}
+  .sg.on{background:var(--color-surface);border-color:var(--color-border-strong);color:var(--color-text);font-weight:600;}
+  .tg{align-self:flex-start;min-height:44px;padding:0 8px;border:none;background:transparent;color:var(--palette-rose);font-size:14px;font-weight:500;cursor:pointer;}
+  .lp{display:flex;flex-direction:column;gap:6px;padding:4px 2px 0;}
+  .lq{font-size:15px;font-weight:600;line-height:24px;}
+  .lc{font-size:13px;line-height:18px;color:var(--color-text-muted);}
+  .hrw{display:flex;gap:8px;}
+  .hu{flex:none;display:flex;align-items:center;padding:0 16px;min-height:56px;border-radius:18px;font-size:15px;background:var(--color-surface);color:var(--color-text-muted);border:1px solid var(--color-border);}
+  .hp{flex:1;background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:10px;font-size:16px;color:var(--color-text-disabled);}
+  .hp .tri{margin-left:auto;}
+  .en{display:flex;flex-direction:column;align-items:center;}
+  .enc{font-size:13px;color:var(--color-text-muted);line-height:1.6;text-align:center;}
+  .enl{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 8px;border:none;background:transparent;font-size:14px;font-weight:600;color:var(--palette-rose);cursor:pointer;}
+  .cd{background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;overflow:hidden;}
+  .rw{padding:15px 18px;display:flex;align-items:center;gap:8px;font-size:15px;min-height:52px;width:100%;border:none;background:transparent;text-align:left;color:var(--color-text);cursor:pointer;}
+  .rw + .rw{border-top:1px solid var(--color-border);}
+  .rl{flex:1;min-width:0;}
+  .cv{color:var(--color-text-faint);font-size:17px;line-height:1;}
+  .ob{background:var(--color-bg);}
+  .ob .scr{padding:40px 24px 28px;display:flex;flex-direction:column;gap:22px;}
+  .ob .h1{margin:0;line-height:1.35;}
+  .ob .bi{border-color:var(--color-primary);}
+  .ob .tg{color:var(--color-primary);}
+  .ob .cta{background:var(--color-primary);border-radius:999px;}
+  .ft{position:absolute;left:0;right:0;bottom:0;padding:12px 24px 20px;background:var(--color-bg);border-top:1px solid var(--color-border);display:flex;flex-direction:column;gap:14px;z-index:2;}
+  .kb{position:absolute;left:0;right:0;bottom:0;height:260px;z-index:4;background:repeating-linear-gradient(135deg,var(--color-surface-alt) 0 8px,var(--color-border) 8px 16px);display:flex;align-items:center;justify-content:center;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--color-text-soft);}
+  .foc{box-shadow:0 0 0 3px var(--palette-rose-tint);}
+  .tb{border-collapse:collapse;font-size:13px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-border);max-width:980px;}
+  .tb th,.tb td{border:1px solid var(--color-border);padding:8px 12px;text-align:left;vertical-align:top;line-height:1.6;}
+  .tb th{background:var(--color-surface-sunken);font-size:12px;color:var(--color-text-muted);font-weight:700;}
+  .rv{color:var(--color-text-muted);}
+  .rv.un{color:var(--color-text-faint);}
+</style>
+</helmet>
+
+<section id="turn-20cd" style="padding:56px 64px 40px;min-width:max-content;">
+  <div style="margin-bottom:36px;max-width:980px;">
+    <div style="font-size:13px;font-weight:700;color:var(--palette-rose);letter-spacing:0.04em;margin-bottom:10px;">RC31-U · 접힌 행에 다시 채운 값 · (194) · 0395 §2-2</div>
+    <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0 0 12px;color:var(--color-text);"><a href="#20c">20c</a> · <a href="#20d">20d</a></h2>
+    <div style="font-size:15px;color:var(--color-text-muted);line-height:1.7;">저장된 사람의 생일을 치면 부르는 이름 · 태어난 시가 저절로 들어온다. 접힌 행은 그대로 두고, 4e · 18a 설정 행처럼 행 오른쪽 › 앞에 흐린 값을 둔다. 라벨 · 「(선택)」 · › 는 RC29-S 자리 그대로 · 행 높이 52 그대로라 첫 화면 수는 20a ⓐ · 20b 와 같다. 각 틀 머리의 수 = 틀 위 끝에서 「다음」 · 「시작하기」 아래 끝 / 첫 화면 끝 · 받침 0 값 · 값 글자 아래 끝(이 문서가 그려진 뒤 잰다).</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:56px;">
+
+    <!-- 20c -->
+    <div id="20c" data-screen-label="20c" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">20c</span><span class="ht">상대 칸 · 20a ⓐ 생일 입력 뒤(양력 · 1997.07.15) 이어서 · 다시 채움으로 값이 든 접힌 두 행 · 첫 화면 끝 = 탭바 위(틀 높이 − 56)</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">360 × 800 · SY · 9시<span class="mv" data-role="m" data-for="C-360">(재는 중)</span></div>
+        <div class="vp" data-vp="C-360" data-fold="744" style="width:360px;min-height:800px;"><div class="sc">
+          <div class="hr"><span class="bk">‹</span><span class="tt">궁합</span></div>
+          <h1 class="h1">상대를 알려 주세요</h1>
+          <div class="bf"><div class="lb">생년월일</div><div class="bi"><span>1997.07.15</span></div><div class="seg" role="radiogroup" aria-label="생일 달력"><button class="sg on" role="radio" aria-checked="true">양력</button><button class="sg" role="radio" aria-checked="false">음력</button></div><button class="tg" aria-expanded="false">달력으로 고르기</button></div>
+          <div class="en"><div class="enc">상대 생일을 몰라도 같이 볼 수 있어요</div><button class="enl">초대 링크로 같이 보기</button></div>
+          <div class="cd" data-role="opt"><button class="rw" aria-expanded="false"><span class="rl">부르는 이름 <span class="fa">(선택)</span></span><span class="rv" data-role="v">SY</span><span class="cv">›</span></button><button class="rw" aria-expanded="false"><span class="rl">태어난 시 <span class="fa">(선택)</span></span><span class="rv" data-role="v">9시</span><span class="cv">›</span></button></div>
+          <div class="sp"></div>
+          <div class="ttl">입력한 정보는 이 기기에만 저장돼요</div>
+          <button class="cta" data-role="next">다음</button>
+        </div><div class="tab"><span class="ti"></span><span class="ti"></span><span class="ti"></span><span class="ti"></span></div><div class="vl" style="top:744px;"><span>744</span></div></div></div>
+        <div class="col"><div class="fl">390 × 844 · SY · 9시<span class="mv" data-role="m" data-for="C-390">(재는 중)</span></div>
+        <div class="vp" data-vp="C-390" data-fold="788" style="width:390px;min-height:844px;"><div class="sc">
+          <div class="hr"><span class="bk">‹</span><span class="tt">궁합</span></div>
+          <h1 class="h1">상대를 알려 주세요</h1>
+          <div class="bf"><div class="lb">생년월일</div><div class="bi"><span>1997.07.15</span></div><div class="seg" role="radiogroup" aria-label="생일 달력"><button class="sg on" role="radio" aria-checked="true">양력</button><button class="sg" role="radio" aria-checked="false">음력</button></div><button class="tg" aria-expanded="false">달력으로 고르기</button></div>
+          <div class="en"><div class="enc">상대 생일을 몰라도 같이 볼 수 있어요</div><button class="enl">초대 링크로 같이 보기</button></div>
+          <div class="cd" data-role="opt"><button class="rw" aria-expanded="false"><span class="rl">부르는 이름 <span class="fa">(선택)</span></span><span class="rv" data-role="v">SY</span><span class="cv">›</span></button><button class="rw" aria-expanded="false"><span class="rl">태어난 시 <span class="fa">(선택)</span></span><span class="rv" data-role="v">9시</span><span class="cv">›</span></button></div>
+          <div class="sp"></div>
+          <div class="ttl">입력한 정보는 이 기기에만 저장돼요</div>
+          <button class="cta" data-role="next">다음</button>
+        </div><div class="tab"><span class="ti"></span><span class="ti"></span><span class="ti"></span><span class="ti"></span></div><div class="vl" style="top:788px;"><span>788</span></div></div></div>
+        <div class="col"><div class="fl">430 × 932 · SY · 9시<span class="mv" data-role="m" data-for="C-430">(재는 중)</span></div>
+        <div class="vp" data-vp="C-430" data-fold="876" style="width:430px;min-height:932px;"><div class="sc">
+          <div class="hr"><span class="bk">‹</span><span class="tt">궁합</span></div>
+          <h1 class="h1">상대를 알려 주세요</h1>
+          <div class="bf"><div class="lb">생년월일</div><div class="bi"><span>1997.07.15</span></div><div class="seg" role="radiogroup" aria-label="생일 달력"><button class="sg on" role="radio" aria-checked="true">양력</button><button class="sg" role="radio" aria-checked="false">음력</button></div><button class="tg" aria-expanded="false">달력으로 고르기</button></div>
+          <div class="en"><div class="enc">상대 생일을 몰라도 같이 볼 수 있어요</div><button class="enl">초대 링크로 같이 보기</button></div>
+          <div class="cd" data-role="opt"><button class="rw" aria-expanded="false"><span class="rl">부르는 이름 <span class="fa">(선택)</span></span><span class="rv" data-role="v">SY</span><span class="cv">›</span></button><button class="rw" aria-expanded="false"><span class="rl">태어난 시 <span class="fa">(선택)</span></span><span class="rv" data-role="v">9시</span><span class="cv">›</span></button></div>
+          <div class="sp"></div>
+          <div class="ttl">입력한 정보는 이 기기에만 저장돼요</div>
+          <button class="cta" data-role="next">다음</button>
+        </div><div class="tab"><span class="ti"></span><span class="ti"></span><span class="ti"></span><span class="ti"></span></div><div class="vl" style="top:876px;"><span>876</span></div></div></div>
+        <div class="col"><div class="fl">360 × 800 · 이름만 · 시 모름<span class="mv" data-role="m" data-for="C-360-U">(재는 중)</span></div>
+        <div class="vp" data-vp="C-360-U" data-fold="744" style="width:360px;min-height:800px;"><div class="sc">
+          <div class="hr"><span class="bk">‹</span><span class="tt">궁합</span></div>
+          <h1 class="h1">상대를 알려 주세요</h1>
+          <div class="bf"><div class="lb">생년월일</div><div class="bi"><span>1997.07.15</span></div><div class="seg" role="radiogroup" aria-label="생일 달력"><button class="sg on" role="radio" aria-checked="true">양력</button><button class="sg" role="radio" aria-checked="false">음력</button></div><button class="tg" aria-expanded="false">달력으로 고르기</button></div>
+          <div class="en"><div class="enc">상대 생일을 몰라도 같이 볼 수 있어요</div><button class="enl">초대 링크로 같이 보기</button></div>
+          <div class="cd" data-role="opt"><button class="rw" aria-expanded="false"><span class="rl">부르는 이름 <span class="fa">(선택)</span></span><span class="rv" data-role="v">SY</span><span class="cv">›</span></button><button class="rw" aria-expanded="false"><span class="rl">태어난 시 <span class="fa">(선택)</span></span><span class="rv un" data-role="v">모름</span><span class="cv">›</span></button></div>
+          <div class="sp"></div>
+          <div class="ttl">입력한 정보는 이 기기에만 저장돼요</div>
+          <button class="cta" data-role="next">다음</button>
+        </div><div class="tab"><span class="ti"></span><span class="ti"></span><span class="ti"></span><span class="ti"></span></div><div class="vl" style="top:744px;"><span>744</span></div></div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note"><b>값 든 접힘</b> — 행 = 라벨(+ 흐린 「(선택)」) · 값 · ›. 값은 18a 설정 행 값과 같은 꼴(.rv = color-text-muted · 시 모름 = .rv.un color-text-faint). 행을 누르면 지금처럼 그 자리에 칸이 펼쳐지고 값이 칸 안에 들어 있다 · 손잡이 그대로(19i-2).</div>
+        <div data-role="note">값 글자 = 이름은 사용자가 저장한 값(「SY」 · 문구 아님) · 시 = 기존 「{h}시」 → 「9시」 · 시 모름 = 기존 「모름」(18a 행 값과 같은 글자). 새 글자 0.</div>
+        <div data-role="note">받침 — 이 틀들은 RC29-S 20a 와 같이 틀 최소 높이(360 = 800 · 390 = 844 · 430 = 932) + 「.sp」 flex 1 받침으로 「다음」 을 첫 화면 끝 26 위에 붙인다. 이 수는 판 산물이다(0395 §1) — 머리의 「받침 0」 이 같은 틀을 .sp flex 0 으로 연 흐름 값이다. 값 글자는 행 안에 들어가 높이를 더하지 않으므로 받침 0 값은 20a ⓐ 와 같아야 한다.</div>
+        <div data-role="note">대안(값이 있으면 펼친 채 시작)은 그리지 않았다 — 펼친 두 칸 꼴은 20a ⓑ 틀 그대로이고 그 수가 그 판 머리에 있다. 접힘에 값을 얹는 쪽이 첫 화면 수를 바꾸지 않아 권한다.</div>
+      </div>
+    </div>
+
+    <!-- 20d -->
+    <div id="20d" data-screen-label="20d" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd ix">20d</span><span class="ht">온보딩 · 20b 360 × 640 이어서(음력 · 윤달 「몰라요」) · 같은 값 든 두 행 + 「시작하기」 하단 고정 · 첫 화면 끝 = 틀 높이(탭바 없음)</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">360 × 640 · 음력 + 윤달 몰라요 · SY · 9시<span class="mv" data-role="m" data-for="D-360">(재는 중)</span></div>
+        <div class="vp ob" data-vp="D-360" data-fold="640" style="width:360px;height:640px;"><div class="scr" style="padding-bottom:140px;">
+          <h1 class="h1">먼저, 당신을 알려주세요</h1>
+          <div class="bf"><div class="lb">생년월일</div><div class="bi"><span>1995.08.15</span></div><div class="seg" role="radiogroup" aria-label="생일 달력"><button class="sg" role="radio" aria-checked="false">양력</button><button class="sg on" role="radio" aria-checked="true">음력</button></div><button class="tg" aria-expanded="false">달력으로 고르기</button><div class="lp" role="group" aria-label="윤달 생일인가요?"><div class="lq">윤달 생일인가요?</div><div class="lc">그해 이 달에는 윤달이 한 번 더 있었어요.</div><div class="seg s3" role="radiogroup" aria-label="윤달 생일인가요?"><button class="sg" role="radio" aria-checked="false">아니요</button><button class="sg" role="radio" aria-checked="false">윤달이에요</button><button class="sg on" role="radio" aria-checked="true">몰라요</button></div></div></div>
+          <div class="cd"><button class="rw" aria-expanded="false"><span class="rl">부르는 이름 <span class="fa">(선택)</span></span><span class="rv" data-role="v">SY</span><span class="cv">›</span></button><button class="rw" aria-expanded="false"><span class="rl">태어난 시 <span class="fa">(선택)</span></span><span class="rv" data-role="v">9시</span><span class="cv">›</span></button></div>
+        </div><div class="ft"><div class="ttl">입력한 정보는 이 기기에만 저장돼요</div><button class="cta" data-role="next">시작하기</button></div></div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note"><b>20c 와 같은 값 든 접힘</b> — 「나」 칸과 상대 칸이 같은 무늬. 하단 고정 묶음 · 키보드 각주는 20b 그대로(아래 두 줄 = RC29-S 바이트).</div>
+        <div data-role="note">하단 고정 묶음 = 바탕 color-bg · 위 hairline 1(color-border) · 안 여백 12 / 24 / 20 · 사이 14(17b .ft 사이 그대로). 내용 아래 여백 140 = 묶음 높이만큼 비워 마지막 행이 가려지지 않게. 맨 아래 행이 묶음에 닿으면 스크롤.</div>
+        <div data-role="note">키보드가 열리면 — 고정 묶음은 키보드 뒤로 간다(덮인다). 입력 중인 생년월일 칸은 380 선 위에 보인다(머리의 수). 버튼을 키보드 위로 끌어올리지 않는다 — 380 안에 칸 + 고르기 + 버튼 묶음을 다 넣으면 칸이 밀려 올라간다. 숫자 8 자리를 다 치면 키보드를 닫아야(blur) 버튼이 다시 보인다 — 닫는 때는 17b 의 「생일이 정해졌을 때」 와 같은 순간(코드 판단).</div>
+        <div data-role="note">받침 — 이 틀은 높이 640 고정 · 내용 아래 여백 140(묶음 자리) · 묶음은 틀 바닥에 붙는다(absolute) — 「시작하기」 아래 끝은 받침과 무관하게 640 − 20. 머리의 「값 아래 끝」 이 묶음 위 끝보다 작아야 값이 가려지지 않는다.</div>
+      </div>
+      <table class="tb">
+        <thead><tr><th>표</th><th>자리</th><th>제안</th><th>이유</th></tr></thead>
+        <tbody>
+          <tr><td>새 글자</td><td>20c · 20d 값</td><td>0 — 「SY」 = 사용자 값 · 「9시」 = 기존 {h}시 · 「모름」 = 기존(18a 행 값)</td><td>라벨은 onboarding.nameRow · onboarding.hourRow + common.optional 그대로.</td></tr>
+          <tr><td>새 토큰</td><td>값 글자색</td><td>0 — .rv = color-text-muted · .rv.un = color-text-faint</td><td>18a .rv · .rv.un 과 같은 값(그 판은 hex · 여기는 DS 변수).</td></tr>
+          <tr><td>감독 확인</td><td>시 모름 값 키</td><td>행 값 「모름」(18a) · 칸 버튼 「몰라요」(onboarding.hourUnknownValue)와 다르다</td><td>18a 행 값을 따랐다. 「모름」 키가 둘(saju.hourUnknown · v2steps.reportInput.unknown) — 어느 키를 쓸지는 코드 트랙 몫.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+  componentDidMount() {
+    const r1 = (n) => Math.round(n * 10) / 10;
+    const rel = (el, f) => r1(el.getBoundingClientRect().bottom - f.getBoundingClientRect().top);
+    const run = () => {
+      document.querySelectorAll('[data-role="m"]').forEach((out) => {
+        const f = document.querySelector('[data-vp="' + out.getAttribute('data-for') + '"]');
+        if (!f) return;
+        const fold = Number(f.getAttribute('data-fold'));
+        const b = f.querySelector('[data-role="next"]');
+        const bot = rel(b, f);
+        let s = b.textContent.trim() + ' 아래 끝 = ' + bot + ' / ' + fold + (bot <= fold ? ' · 안 (여유 ' + r1(fold - bot) + ')' : ' · 밖 ' + r1(bot - fold));
+        const sp = f.querySelector('.sp');
+        if (sp) {
+          const was = sp.style.flex;
+          sp.style.flex = '0';
+          const b0 = rel(b, f);
+          sp.style.flex = was;
+          s += ' · 받침 0 = ' + b0 + (b0 <= fold ? ' 안' : ' 밖');
+        }
+        const vs = Array.prototype.map.call(f.querySelectorAll('[data-role="v"]'), (v) => rel(v, f));
+        const ft = f.querySelector('.ft');
+        const lim = ft ? r1(ft.getBoundingClientRect().top - f.getBoundingClientRect().top) : fold;
+        s += ' · 값 아래 끝 = ' + vs.join(' / ') + (Math.max.apply(null, vs) <= lim ? ' 보임' : ' 가려짐') + (ft ? ' (묶음 위 ' + lim + ')' : '');
+        out.textContent = s;
+      });
+    };
+    const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    ready.then(() => setTimeout(() => requestAnimationFrame(run), 60));
+  }
+}
+</script>
+</body>
+</html>

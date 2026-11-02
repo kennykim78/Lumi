@@ -161,6 +161,13 @@
       "etag": "1793611168190146",
       "sha256": "bbfe44d316df9811dad82dc0c2122ef256a5e0e56297a2ad680bb4c28fff219d",
       "fetchedVia": "mcp read_file 단일 창(0394 R2 · 라이브 incoming/ r1) — 결과가 인라인이라 transcript 에서 엔티티 되돌리기(&lt;·&gt; 먼저 &amp; 마지막)로 조립 · 영수증 = list_files 크기 42,654 B + etag 1793611168190146 와 조립 바이트 크기 일치 · sha256 은 조립본 해시(디자이너 로컬 사본 live/ 과도 같음) · 판 id 4 = 21a · 21b · 21c · 21d(21a-0 · 21c-go 는 판 안 틀) · 원자료 _workspace/0394/r2/"
+    },
+    {
+      "path": "incoming/RC31-U-folded-value.dc.html",
+      "size": 24799,
+      "etag": "1793621862873340",
+      "sha256": "fd9bcf0567c5edd46704e303a0a7042789de60c7c0f239f0c70a86d24422971e",
+      "fetchedVia": "mcp read_file 단일 창(0396 RI · 라이브 incoming/ r1 · 전체 24,799 B 한 번에) — 결과가 인라인이라 엔티티 되돌리기(&lt;·&gt; 먼저 &amp; 마지막)로 조립 · 영수증 = list_files 크기 24,799 B + etag 1793621862873340 와 조립 바이트 크기 일치 · sha256 은 조립본 해시(라이브 바이트 sha 는 MCP 가 안 줘 독립 대조 못 함) · 판 id 2 = 20c · 20d"
     }
   ]
 }

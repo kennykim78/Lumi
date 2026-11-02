@@ -194,6 +194,11 @@ export const INCOMING_KNOWN = Object.freeze([
    *   절대수 = 라이브 `read_file`(42,654B · etag `1793611168190146`). */
   Object.freeze({ file: 'RC30-T-entries.dc.html', req: 'RC30-T', role: 'boards', canon: 'live-Lumi-v2.dc.html',
     boards: Object.freeze(['21a', '21b', '21c', '21d']) }),
+  /* ★RC31-U(2026-11-02 · director 수락 `0396 §2` · 반입 RI) — **접힌 두 행에 다시 채운 값 보이기**(판 파일 하나 · copy 파일 없음).
+   *   판 id 둘 = 20c(상대 칸 360·390·430 + 360 이름만·시 모름) · 20d(온보딩 360×640 음력 + 윤달 몰라요 · 하단 고정). 새 글자·새 토큰 0.
+   *   절대수 = 라이브 `read_file`(24,799B · etag `1793621862873340`). */
+  Object.freeze({ file: 'RC31-U-folded-value.dc.html', req: 'RC31-U', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['20c', '20d']) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);
