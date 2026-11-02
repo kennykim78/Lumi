@@ -47,7 +47,7 @@ import { upgradePersonBirth } from './savedPeople.js';
 
 import { BirthInput } from './ui/BirthInput.js';
 import { isoToDisplay, selfBirthVerdict, ageOf } from './ui/birthField.js';
-import { getMinAge } from './settingsStore.js';
+import { getMinAge, fallbackMinAge } from './settingsStore.js';
 
 // R3 step4 배선 — 승인된 컴프 바인드 모듈(join-pair/join-waiting). host 가 ctx/handlers·폴링을
 //   소유하고 모듈은 마크업+data-act 배선만(app.js today/people 위임 패턴 정합).
@@ -66,7 +66,7 @@ import { guestJoinView, mountGuestRoom, roomGoneView, guestCalendar } from './sc
  *   하한은 부팅 때 미리 읽고(boot), 준비 전 제출만 한 번 기다린다(app.js 설정 편집기와 같은 꼴). 새 문구 0 = `onboarding.tooYoung`. */
 let _guestMinAge = null;
 let _guestMinAgeReady = null;
-function primeGuestMinAge() {
+export function primeGuestMinAge() {
   if (!_guestMinAgeReady) _guestMinAgeReady = getMinAge(getCountry()).then((n) => { _guestMinAge = n; return n; });
   return _guestMinAgeReady;
 }
@@ -77,8 +77,10 @@ function primeGuestMinAge() {
  * @param {string} birth 'YYYY-MM-DD'
  * @returns {Promise<string|null>}
  */
-async function guestAgeNote(birth) {
-  const minAge = _guestMinAge != null ? _guestMinAge : await primeGuestMinAge();
+export async function guestAgeNote(birth) {
+  /* ★(187)ⓐ 제출 때 하한이 아직 안 왔으면 기다리지 않고 settingsStore 폴백 하한으로 판정(무응답 config 에 단추가 영영 잠기지 않는다 · 새 상수 0 · 시간 상한 0). */
+  primeGuestMinAge();
+  const minAge = _guestMinAge != null ? _guestMinAge : fallbackMinAge(getCountry());
   const verdict = selfBirthVerdict(birth, minAge);
   const under = verdict === 'tooYoung' || (verdict === 'invalid' && ageOf(birth) < minAge);
   return under ? t('onboarding.tooYoung', { age: minAge }) : null;
