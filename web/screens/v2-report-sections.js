@@ -174,6 +174,8 @@ export function openReportOf(person, when, deps = {}) {
   const keyPerson = person.calendar === 'lunar'
     ? { birth: person.birth, hour: person.hour, calendar: 'lunar', leapMonth: person.leapMonth, lunarDate: person.lunarDate }
     : { birth: person.birth, hour: person.hour };
+  /* ★성별 칸(0394 §3-3 EN ⓓ) — F/M 일 때만 싣는다(핀 키 :gF/:gM · judge 입력 gender) · 없음 = 위 꼴 그대로(키 바이트 동일). */
+  if (person.gender === 'F' || person.gender === 'M') keyPerson.gender = person.gender;
   return openReport(keyPerson, when, {
     judge: reportJudgeOf(person, deps.judge), packs: deps.packs, savedAt: deps.savedAt,
   });

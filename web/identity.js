@@ -255,6 +255,41 @@ export function purgeSelfGender() {
 purgeSelfGender();   // 모듈 적재 시 1회 — 다음 저장을 기다리지 않고 바로 사라진다
 
 /**
+ * ★★「나」의 성별(선택) — **다시 묻는다, 설정 한 자리에서만**(판정 0394 §2-2 · §3-3 EN ⓓ · 판 RC30-T 21d).
+ *   0164 가 지운 이유는 「받아 놓고 안 쓰는 값」이었다 — 이번엔 **쓰는 곳**(리포트 면의 대운 방향)이 생겨서 받는다.
+ *   ⛔옛 키(lumi:selfGender)는 **되살리지 않는다** — 그때 지운다고 한 값이라 위 purge 가 계속 지운다. 새 값은 새 키.
+ *   ⛔서버 0 · 방 0 · 공유 카드 0 · 온보딩 0 — 이 기기 lumi: 키 하나(「내 데이터 삭제」 접두 규칙이 잡는다).
+ *   ⚠️저장소가 막힌 환경엔 메모리 폴백이 **없다**(값이 안 남는다 = 「몰라요」 와 같은 판 · 성별 없는 대운) —
+ *     제3자 아닌 자기 값이지만 민감 속성이라 남기는 쪽보다 안 남기는 쪽으로 기울였다.
+ */
+const SELF_GENDER_V2_KEY = 'lumi:selfGenderV2';
+
+/**
+ * 「나」 성별 저장. 'F' | 'M' 만 값이다 · 그 밖(「몰라요」 = null 포함) = 키를 지운다(안 넣음과 같은 값).
+ * @param {'F'|'M'|null} v
+ */
+export function setSelfGender(v) {
+  const store = safeStorage();
+  if (!store) return;
+  try {
+    if (v === 'F' || v === 'M') store.setItem(SELF_GENDER_V2_KEY, v);
+    else store.removeItem(SELF_GENDER_V2_KEY);
+  } catch { /* 저장소 차단 — 안 남긴다 */ }
+}
+
+/**
+ * 「나」 성별 조회 — 'F' | 'M' | null(안 넣음 · 몰라요 · 깨진 값).
+ * @returns {'F'|'M'|null}
+ */
+export function getSelfGender() {
+  const store = safeStorage();
+  if (!store) return null;
+  let raw = null;
+  try { raw = store.getItem(SELF_GENDER_V2_KEY); } catch { raw = null; }
+  return raw === 'F' || raw === 'M' ? raw : null;
+}
+
+/**
  * "나"의 생시 로컬 저장(throw 0, 차단 시 메모리 폴백). 서버 전송 없음(불변 #3).
  * @param {number|'unknown'|null} v 대표시각 0..23 · 'unknown'(모름·재프롬프트 억제) · null(초기화)
  */

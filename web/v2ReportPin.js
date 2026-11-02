@@ -15,8 +15,9 @@
  *   은 **v1 도메인 팩** 목록이고 `_v2` 팩에는 **판 번호가 없다**. ⇒ ⛔번호를 지어내지 않는다 —
  *   `null` 로 두고, 대신 **그 판에 실제로 쓴 글자의 지문**(`packHash`)을 같이 박는다(사실만 적는다 · 제3조).
  *
- * ★**자리와 수명**: `localStorage` `lumi:v2report:<생일>[:h<생시>][:lunar<음력><n|l|u>]:<날짜>` · ★**무기한**(15장 §0 표).
+ * ★**자리와 수명**: `localStorage` `lumi:v2report:<생일>[:h<생시>][:lunar<음력><n|l|u>][:g<F|M>]:<날짜>` · ★**무기한**(15장 §0 표).
  *   달력 칸은 음력일 때만(0393 §2-4 C · (130)) — 양력 키는 앞 판과 바이트 동일.
+ *   성별 칸은 F/M 일 때만(0394 §3-3 EN ⓓ) — 성별 없음(몰라요 · 안 넣음) 키는 앞 판과 바이트 동일.
  *   ⛔청소 없음 — 그날이 지나도 **안 지운다**(리포트는 그날의 상태가 아니라 **기록**이다).
  *   ⚠️키에 사람이 **들어 있다** — `plan`·`action` 의 (104) 부채가 여기엔 **애초에 없다**
  *   (다른 사람이 열면 다른 레코드다). ⛔`lumi:` 접두를 쓰므로 「내 데이터 삭제」가 **자동으로** 잡는다.
@@ -72,6 +73,18 @@ function calendarSlot(person) {
 }
 
 /**
+ * ★성별 칸 — **'F'|'M' 일 때만**(판정 0394 §3-3 EN ⓓ · 성별은 대운 방향을 바꾼다 ⇒ 같은 생일이라도 다른 답).
+ *   없음(undefined · null = 「몰라요」·안 넣음) = 빈 글자 ⇒ 성별 없는 키는 앞 판과 바이트 동일(RC1 · EN15a).
+ *   ⛔그 밖 값은 터진다(조용히 「성별 없음」 핀으로 떨어뜨리지 않는다 — 호출자가 genderForJudge 로 거른다).
+ */
+function genderSlot(person) {
+  const g = person.gender;
+  if (g === undefined || g === null) return '';
+  if (g !== 'F' && g !== 'M') throw new TypeError(`v2ReportPin: gender must be 'F', 'M' or null, got '${g}'`);
+  return `:g${g}`;
+}
+
+/**
  * ★**경로를 짓는 유일한 자리**. ⛔접두는 **글자로** 적는다 —
  * `web/storageKeys.test.js` 가 `setItem` 자리의 키를 읽어 「삭제가 잡는 접두인가」를 본다.
  * 양력 = `lumi:v2report:<생일>[:h<시>]:<날짜>`(앞 판 바이트 그대로) · 음력 = 시 칸 뒤에 달력 칸(`calendarSlot`).
@@ -83,7 +96,7 @@ export function pinKey(person, when) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(birth))) throw new TypeError(`v2ReportPin: birth must be YYYY-MM-DD, got '${birth}'`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(when))) throw new TypeError(`v2ReportPin: when must be YYYY-MM-DD, got '${when}'`);
   const hour = Number.isInteger(person.hour) ? `:h${person.hour}` : '';
-  return `lumi:v2report:${birth}${hour}${calendarSlot(person)}:${when}`;
+  return `lumi:v2report:${birth}${hour}${calendarSlot(person)}${genderSlot(person)}:${when}`;
 }
 
 /** 글자 지문 — ⛔판 번호가 **아니다**(그 정본이 없다 · 머리 참조). 같은 글자면 같은 값이다. */
@@ -176,7 +189,10 @@ export function openReport(person, when, deps = {}) {
   }
   const judge = deps.judge;
   if (typeof judge !== 'function') throw new TypeError('v2ReportPin: openReport needs a judge to make the first pin');
-  const trace = judge({ birth: person.birth, hour: person.hour, when }, {});
+  /* ★성별(F/M)이 있을 때만 싣는다 — 없으면 judge 입력이 앞 판 {birth, hour, when} 과 바이트 동일(RC4b). */
+  const input = { birth: person.birth, hour: person.hour, when };
+  if (person.gender === 'F' || person.gender === 'M') input.gender = person.gender;
+  const trace = judge(input, {});
   trace.when = when;
   const hashes = {};
   for (const [name, pack] of Object.entries(deps.packs || {})) hashes[name] = packHash(pack);

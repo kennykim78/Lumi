@@ -90,6 +90,11 @@ export function confirmAge() {
   }
 }
 
+/** 동기 폴백 하한(config 응답 전 판정용 · 새 상수 0 = 위 두 상수). */
+export function fallbackMinAge(country) {
+  return FALLBACK_MIN_AGE[country] || DEFAULT_MIN_AGE;
+}
+
 /**
  * 이 country 의 최소연령. locale/{country}/config.json 의 minAge 우선,
  * 없거나 로드 실패 시 country 폴백(VN 16 · 기본 13). fetch 실패는 폴백(throw 0).
@@ -97,7 +102,7 @@ export function confirmAge() {
  * @returns {Promise<number>}
  */
 export async function getMinAge(country) {
-  const fallback = FALLBACK_MIN_AGE[country] || DEFAULT_MIN_AGE;
+  const fallback = fallbackMinAge(country);
   const dir = COUNTRY_DIR[country];
   if (!dir || typeof fetch !== 'function') return fallback;
   try {

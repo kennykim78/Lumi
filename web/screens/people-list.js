@@ -40,6 +40,9 @@
 //    행은 실 <a href="#/people/:id">라우팅 — 핸들러 불필요.) 여기선 호출만.
 
 import { t } from '../i18nClient.js';
+/* ★21b 보드 입구(판 RC30-T · 0394 EN ⓑ) — 주소는 문의 표 · 바탕 토큰은 v2 토큰 파일에 있어 그 파일을 싣는다. */
+import { BOARD_ENTRY_HASH } from '../v2Entries.js';
+import { ensureV2Styles } from './v2-skeleton-bits.js';
 
 /* ── HTML 이스케이프(이름/유저텍스트 XSS 가드) ── */
 function esc(v) {
@@ -115,6 +118,27 @@ function personRow(r) {
 }
 
 /**
+ * ★21b 「오늘의 관계 ›」 한 행 — 목록 행 틀(반경 18 · 15/18) · 바탕 = 7j 보드 머리 색 토큰(--v2-board-soft) ·
+ *   왼쪽 겹친 원 셋 = 점수 점 색 셋(good · mid · caution fg · 읽어 주기 숨김) · 높이 56.
+ *   필터 · 검색 · 사람 수와 무관하게 늘 맨 위(0 명에도 선다 — 보드는 생일만 넣고 본다).
+ * ★글자색은 물려받지 않는다(0395 §2-7 · OPEN-1 (196)) — 바탕 --v2-board-soft 는 다크 블록이 없어 늘 밝다.
+ *   판 RC30-T 21b 행 글자(.ph --color-text) = --v2-ink-primary · 꺾쇠(.cv --color-text-faint) = --v2-ink-muted(값 같음 · 잠금 v2BoardEntryInk.test.js).
+ */
+function boardEntry() {
+  const dot = (left, fg) =>
+    `<span style="position:absolute;top:0;left:${left}px;width:20px;height:20px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--v2-board-soft);background:var(${fg});"></span>`;
+  return (
+    `<a href="${BOARD_ENTRY_HASH}" data-act="board-entry" class="tap" style="background:var(--v2-board-soft);border:1px solid var(--v2-board-soft);border-radius:18px;padding:15px 18px;display:flex;align-items:center;gap:12px;min-height:56px;box-sizing:border-box;text-decoration:none;color:var(--v2-ink-primary);">` +
+    `<span aria-hidden="true" style="position:relative;width:34px;height:20px;flex:none;">` +
+    dot(0, '--token-good-fg') + dot(7, '--token-mid-fg') + dot(14, '--token-caution-fg') +
+    `</span>` +
+    `<span style="flex:1;min-width:0;font-size:16px;font-weight:600;">${t('v2steps.boardTitle')}</span>` +
+    `<span aria-hidden="true" style="color:var(--v2-ink-muted);font-size:17px;line-height:1;">›</span>` +
+    `</a>`
+  );
+}
+
+/**
  * 컴프 4c 아트보드 마크업 문자열.
  * @param {object} ctx 상단 ctx 계약 참조
  * @returns {string}
@@ -128,14 +152,19 @@ export function peopleListHtml(ctx) {
   const showFilterEmpty = c.hasAnyPeople && rows.length === 0;
 
   const body = showEmpty
-    ? `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:60px 40px;text-align:center;">
+    ? `<div style="padding:18px 24px 0;">${boardEntry()}</div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:60px 40px;text-align:center;">
             ${emptyPeopleIllustration()}
             <div style="font-size:15px;color:var(--color-text-muted);line-height:1.5;">${esc(c.emptyLabel)}<br><span style="font-size:13px;color:var(--color-text-faint);">${esc(c.emptyHint)}</span></div>
             <span data-act="add" role="button" style="background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:15px;font-weight:600;padding:14px 28px;border-radius:999px;cursor:pointer;">${esc(t('people.addLabel'))}</span>
           </div>`
     : showFilterEmpty
-      ? `<div style="padding:18px 24px 24px;text-align:center;color:var(--color-text-faint);font-size:14px;">${esc(c.filterEmptyLabel)}</div>`
+      ? `<div style="padding:18px 24px 24px;display:flex;flex-direction:column;gap:10px;">
+            ${boardEntry()}
+            <div style="text-align:center;color:var(--color-text-faint);font-size:14px;">${esc(c.filterEmptyLabel)}</div>
+          </div>`
       : `<div style="padding:18px 24px 24px;display:flex;flex-direction:column;gap:10px;">
+            ${boardEntry()}
             ${rows.map(personRow).join('\n            ')}
           </div>`;
 
@@ -166,6 +195,8 @@ export function peopleListHtml(ctx) {
  * @param {{onAdd?:Function,onSearchInput?:Function,onFilterSelect?:Function}} [handlers]
  */
 export function mountPeopleList(container, ctx, handlers = {}) {
+  /* ★보드 입구 바탕 토큰(--v2-board-soft)은 v2 토큰 파일에만 있다 — v1 사람 탭이 그 파일을 싣는다(두 번 불러도 한 번). */
+  ensureV2Styles(document);
   container.innerHTML = peopleListHtml(ctx);
 
   if (typeof handlers.onAdd === 'function') {

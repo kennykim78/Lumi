@@ -36,14 +36,17 @@
 //
 // mountSettings(container, ctx, handlers): innerHTML=settingsHtml → 핸들러 배선.
 //   handlers = { onRowTap, onToggleSpicy, onExport }
-//     onRowTap(rowKey)      5개 슬롯 행 탭 통지: 'birth'|'name'|'hour'|'language'|'delete'
-//     ⛔ 'gender' 행은 없앴다(지시 `0164` §3) — 묻지 않는다.
+//     onRowTap(rowKey)      6개 슬롯 행 탭 통지: 'birth'|'name'|'hour'|'gender'|'language'|'delete'
+//     ★ 'gender' 행 = 「나」 성별(선택) — 0164 가 지웠다가 0394(판 RC30-T 21d)가 되살렸다(쓰는 곳 = 리포트 대운).
+//     onReportEntry(ev)     21a 「내 리포트 ›」 탭 통지(실 <a href> · 생일 없음 갈래는 호출자가 기본 이동을 막고 생일 슬롯을 연다)
 //                           (슬롯 여닫기·에디터 빌드는 호출자 책임 — 이 모듈은 탭 통지만 한다)
 //     onToggleSpicy(checked:boolean)  매운맛 스위치 change
 //     onExport()            내보내기 행 탭(즉시 실행 · 슬롯 없음)
 //   이용약관/개인정보 행 = 실 <a href="#/legal/terms|privacy">(해시 라우팅 · 핸들러 불필요)
 
 import { t } from '../i18nClient.js';
+/* ★입구 주소 · 성별 칩 표 — 문의 표에서 집는다(주소 글자 0 · 0394 EN). */
+import { REPORT_ENTRY_HASH, GENDER_CHIPS } from '../v2Entries.js';
 
 /* ── HTML 이스케이프(사용자 데이터 XSS 가드) ── */
 function esc(v) {
@@ -64,12 +67,14 @@ function escLines(v) {
 }
 
 /* 드릴다운 행(라벨+값+chevron) + 바로 뒤 편집 슬롯(hidden div). 여닫기·에디터 주입은 호출자 책임. */
-function drillRow(rowKey, labelKey, value) {
+function drillRow(rowKey, labelKey, value, optional = false) {
   const v = value || {};
   const unsetClass = v.unset ? ' settings-row__value--unset' : '';
+  /* ★「(선택)」 = 흐린 글자(판 21a · 21d `.fa` = --color-text-faint) — 기존 키 common.optional. */
+  const opt = optional ? ` <span class="t-faint">${t('common.optional')}</span>` : '';
   return (
     `<button type="button" data-act="row" data-row="${rowKey}" class="settings-row settings-row--tap tap" aria-expanded="false">` +
-    `<span class="settings-row__label t-body">${t(labelKey)}</span>` +
+    `<span class="settings-row__label t-body">${t(labelKey)}${opt}</span>` +
     `<span class="settings-row__value t-body${unsetClass}">${esc(v.valueText)}</span>` +
     `<span class="settings-row__chevron" aria-hidden="true">›</span>` +
     `</button>` +
@@ -100,8 +105,18 @@ export function settingsHtml(ctx) {
     'settings.myInfo',
     drillRow('birth', 'settings.rowBirth', rows.birth) +
       drillRow('name', 'settings.rowName', rows.name) +
-      drillRow('hour', 'settings.rowHour', rows.hour)
+      drillRow('hour', 'settings.rowHour', rows.hour) +
+      drillRow('gender', 'settings.rowGender', rows.gender, true)
   );
+
+  /* ★21a 리포트 입구(판 RC30-T · 0394 §2-4) — 「내 정보」 카드 바로 아래 · 머리 글 없는 카드 한 장 · 4e 행 꼴 그대로. */
+  const reportEntry =
+    `<div class="settings-card">` +
+    `<a href="${REPORT_ENTRY_HASH}" data-act="report-entry" class="settings-row settings-row--tap tap">` +
+    `<span class="settings-row__label t-body">${t('report.review.title')}</span>` +
+    `<span class="settings-row__chevron" aria-hidden="true">›</span>` +
+    `</a>` +
+    `</div>`;
 
   const appGroup = group(
     'settings.groupApp',
@@ -144,6 +159,7 @@ export function settingsHtml(ctx) {
         <div style="padding:34px 24px 0;"><h1 style="font-size:26px;font-weight:600;margin:0;letter-spacing:-0.02em;">${t('settings.title')}</h1></div>
         <div style="padding:24px 24px 24px;display:flex;flex-direction:column;gap:24px;">
           ${infoGroup}
+          ${reportEntry}
           ${appGroup}
           ${dataGroup}
           ${linksGroup}
@@ -173,8 +189,40 @@ export function mountSettings(container, ctx, handlers = {}) {
     spicy.addEventListener('change', () => handlers.onToggleSpicy(spicy.checked));
   }
 
+  const reportEntry = container.querySelector('[data-act="report-entry"]');
+  if (reportEntry && typeof handlers.onReportEntry === 'function') {
+    reportEntry.addEventListener('click', (ev) => handlers.onReportEntry(ev));
+  }
+
   const exportBtn = container.querySelector('[data-act="export"]');
   if (exportBtn && typeof handlers.onExport === 'function') {
     exportBtn.addEventListener('click', () => handlers.onExport());
   }
+}
+
+/**
+ * ★21d 성별 슬롯 안쪽(판 RC30-T 21d · 0394 §2-2) — 안내 한 줄 · 칩 셋 · 저장하기.
+ *   칩 꼴 = 7e 칩(셋 같은 폭 · 사이 8 · 반경 14 · 위아래 13 · 15px) · 고른 칩 = 설정 주 색 --color-primary 채움 + 흰 글자 + 1.5 테두리 + 600.
+ *   ⛔장밋빛 0(장밋빛 = 궁합 면 색). 「몰라요」 = 값 없음(안 넣음과 같은 값).
+ * @param {'F'|'M'|null} selected 지금 고른 값
+ * @returns {string}
+ */
+export function genderEditorHtml(selected) {
+  const chip = (c) => {
+    const on = c.value === selected && c.value !== null;
+    const look = on
+      ? 'background:var(--color-primary);color:var(--color-on-primary);border:1.5px solid var(--color-primary);font-weight:600;'
+      : 'background:var(--color-surface);color:var(--color-text-muted);border:1px solid var(--color-border);';
+    return (
+      `<button type="button" role="radio" aria-checked="${on ? 'true' : 'false'}" data-gender="${c.value === null ? '' : c.value}" class="tap" ` +
+      `style="flex:1;text-align:center;${look}border-radius:14px;padding:13px 0;font-size:15px;font-family:inherit;cursor:pointer;">` +
+      `${t(c.key)}</button>`
+    );
+  };
+  return (
+    `<p class="t-caption t-muted">${t('onboarding.trust')}</p>` +
+    `<div role="radiogroup" aria-label="${esc(t('settings.rowGender'))}" style="display:flex;gap:8px;">${GENDER_CHIPS.map(chip).join('')}</div>` +
+    /* 「저장하기」 = 다른 슬롯과 같은 btn--ghost(18b 슬롯 꼴). */
+    `<button type="button" data-act="gender-save" class="btn btn--ghost tap">${t('common.save')}</button>`
+  );
 }

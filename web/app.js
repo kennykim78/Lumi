@@ -74,7 +74,9 @@ import { mountHome } from './screens/home.js';
 import { mountPeopleList } from './screens/people-list.js';
 import { mountPeopleEmpty } from './screens/people-empty.js';
 import { mountPeopleDetail } from './screens/people-detail.js';
-import { mountSettings } from './screens/settings.js';
+import { mountSettings, genderEditorHtml } from './screens/settings.js';
+/* ★v2 면 입구 셋 + 「나」 성별 칸(판정 0394 EN · 판 RC30-T 21a~21d) — 주소 · 갈래는 이 모듈이 든다(주소 글자 0). */
+import { reportEntryAction, personCuriousHold, curiousEntryLabel, CURIOUS_ENTRY_HASH, genderForJudge } from './v2Entries.js';
 import { mountHistory } from './screens/history-detail.js';
 import { mountCurious } from './screens/curious-result.js';
 // R3 step4 — 온보딩(컴프 4b) 바인드 모듈. host(renderOnboardingProfile)가 컨트롤·값·13+ 게이트를
@@ -95,7 +97,7 @@ import { mountReportArchive } from './screens/report-archive.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, loadLeadPack, loadRitualPack, getPackVersion } from './contentClient.js';
 import { memo, invalidate as invalidateEngineCache } from './engineCache.js';
-import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, clearSelfMemory, getAnonId, resetAnonId, getSelfBirthCal, setSelfBirthCal } from './identity.js';
+import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, clearSelfMemory, getAnonId, resetAnonId, getSelfBirthCal, setSelfBirthCal, getSelfGender, setSelfGender } from './identity.js';
 /* ★「나」 생일의 달력 갈래(판정 0360 O1) — 읽기 · 표시 · v2 입력을 이 모듈 하나로(호출부가 각자 조립하지 않는다). */
 import { readBirthEntry, lunarTableFor, lunarMonthView, calendarChoice, birthLabelOf, entryFromMeta, v2PersonOf, LUNAR_YEARS } from './lunarCalendar.js';
 import { computeNumerology, computeSuri, nameSchemeOf, personalDayNumber } from './numerology.js';
@@ -176,7 +178,7 @@ import { clearCallNames } from './callName.js';
 import { clearActions } from './actionStore.js';
 import { clearPlans } from './planStore.js';
 /* ★v2 궁합 면 상대 보기 왕복의 연 자리(상대 칸 값 = 제3자 생일 · 메모리) — 삭제가 같이 놓는다(0334 B4). */
-import { dropCoupleScene } from './v2CoupleHold.js';
+import { dropCoupleScene, holdCoupleScene } from './v2CoupleHold.js';
 import { drawDeck, drawLine } from './ritualDeck.js';
 import { mountRitualPick } from './screens/ritual-pick.js';
 import { mountRitualCard } from './screens/ritual-card.js';
@@ -6750,9 +6752,19 @@ function renderPersonDetail(id) {
     reportSlot.hidden = true;
     wrap.appendChild(reportSlot);
 
+    /* ★21c 「{name}의 오늘 보기 ›」(0394 EN ⓒ · 판 RC30-T) — 궁합 ?p= 주입과 같은 손(partnerFromSaved)으로 그 사람을 집는다.
+       생일을 판단에 못 쓰면 null → 입구 0(⛔폼을 세우지 않는다). 이름 = 부르는 이름(6자) · 없으면 기존 「상대의 오늘 보기 ›」. */
+    const curiousHold = personCuriousHold(partnerFromSaved(fresh), decodedId);
+
     buildPersonDetailCtx(self, fresh, decodedId, rank, displayName).then((ctx) => {
+      if (curiousHold) ctx.curious = { label: curiousEntryLabel(curiousHold.name, t) };
       mountPeopleDetail(moduleEl, ctx, {
         onBack: () => { location.hash = '#/people'; },
+        /* ★누르는 순간 그 사람을 메모리 손에 쥐여 준다(주소에 생일 0 · 저장 0 · 네트워크 0) — 이동은 링크가 한다.
+           돌아올 면(DOM)은 잡지 않는다(null) · 돌아갈 곳 = 4d(held.back) · 상대 보기를 떠나면 손을 놓는다(home 빈 글자). */
+        onOpenCurious: () => {
+          if (curiousHold) holdCoupleScene(`person:${decodedId}`, null, '', CURIOUS_ENTRY_HASH, curiousHold);
+        },
         onCopyMent: () => {
           if (ctx.signal && ctx.signal.tier === 'full' && ctx.signal.ment) {
             copyToClipboard(ctx.signal.ment);
@@ -7136,6 +7148,7 @@ function renderSettings() {
       birth: settingsRowValue('birth'),
       name: settingsRowValue('name'),
       hour: settingsRowValue('hour'),
+      gender: settingsRowValue('gender'),
       language: settingsRowValue('language'),
     },
     spicyOptedOut: isSpicyOptedOut(),
@@ -7144,6 +7157,13 @@ function renderSettings() {
 
   mountSettings(moduleEl, buildCtx(), {
     onRowTap: (rowKey) => onSettingsRowTap(moduleEl, rowKey),
+    /* ★21a 「내 리포트 ›」(0394 §2-4) — 생일 있음 = 링크 그대로(리포트 면) · 없음 = 기본 이동을 막고 바로 위 생일 슬롯(18b)을 연다. */
+    onReportEntry: (ev) => {
+      const act = reportEntryAction(getSelfBirth());
+      if (act.go) return;
+      ev.preventDefault();
+      openSettingsRow(moduleEl, act.openRow);
+    },
     onToggleSpicy: (checked) => setSpicyOptOut(checked),
     onExport: () => {
       const note = moduleEl.querySelector('[data-note="export"]');
@@ -7170,6 +7190,13 @@ function settingsRowValue(rowKey) {
     const h = getSelfBirthHour();
     return typeof h === 'number' ? { valueText: settingsHourLabel(h) } : { valueText: t('saju.hourUnknown'), unset: true };
   }
+  if (rowKey === 'gender') {
+    /* ★21d — 안 넣음 · 몰라요 = 「모름」(태어난 시 행과 같은 흐린 값 · 같은 키). */
+    const g = getSelfGender();
+    if (g === 'F') return { valueText: t('settings.genderFemale') };
+    if (g === 'M') return { valueText: t('settings.genderMale') };
+    return { valueText: t('saju.hourUnknown'), unset: true };
+  }
   if (rowKey === 'language') {
     return { valueText: t(getLanguage() === 'vi' ? 'settings.langVi' : 'settings.langKo') };
   }
@@ -7185,6 +7212,15 @@ function settingsRowRefresh(moduleEl, rowKey) {
   const v = settingsRowValue(rowKey);
   valueSpan.textContent = v.valueText;
   valueSpan.classList.toggle('settings-row__value--unset', !!v.unset);
+}
+
+/* 슬롯 행을 **연다**(이미 열렸으면 그대로 — 닫지 않는다) · 행을 눈앞으로(21a-0 · 리포트 입구가 생일 슬롯을 여는 손). */
+function openSettingsRow(moduleEl, rowKey) {
+  const slot = moduleEl.querySelector(`[data-slot="${rowKey}"]`);
+  if (!slot) return;
+  if (slot.hidden) onSettingsRowTap(moduleEl, rowKey);
+  const row = moduleEl.querySelector(`[data-row="${rowKey}"]`);
+  if (row && typeof row.scrollIntoView === 'function') row.scrollIntoView({ block: 'nearest' });
 }
 
 /* 슬롯 행 탭 → 편집기 여닫기(최초 오픈 시 1회 빌드 · 원본 settingsDrilldownRow 규약 그대로). */
@@ -7311,6 +7347,34 @@ function settingsBuildEditor(rowKey, moduleEl) {
       refresh();
     });
     box.append(saveBtn, note);
+    return box;
+  }
+
+  if (rowKey === 'gender') {
+    /* ★21d 성별(선택) 슬롯(판 RC30-T · 0394 §2-2) — 칩을 고르고 「저장하기」. ⛔이 기기 lumi: 키 하나 · 서버 0.
+       칩 = 고르기만(저장 전) · 「몰라요」 = 값 없음(안 넣음과 같은 값 · 대운 = 성별 없음 판). */
+    const box = el('div', 'stack--tight stack');
+    let picked = getSelfGender();
+    const inner = el('div', 'stack--tight stack');
+    const draw = () => { inner.innerHTML = genderEditorHtml(picked); };
+    draw();
+    inner.addEventListener('click', (ev) => {
+      const target = ev.target && typeof ev.target.closest === 'function' ? ev.target : null;
+      const chip = target ? target.closest('[data-gender]') : null;
+      if (chip) {
+        const v = chip.getAttribute('data-gender');
+        picked = v === 'F' || v === 'M' ? v : null;
+        draw();
+        const again = inner.querySelector(`[data-gender="${picked || ''}"]`);
+        if (again) again.focus();
+        return;
+      }
+      if (target && target.closest('[data-act="gender-save"]')) {
+        setSelfGender(picked);
+        refresh();
+      }
+    });
+    box.appendChild(inner);
     return box;
   }
 
@@ -7898,7 +7962,8 @@ function renderV2RoomRoute(queryStr = '') {
   return bleedV2Face(slot);
 }
 
-/** ★뼈대(`0282` §3) — `#/v2/report` 의 진입점. ⛔링크 0(문 뒤). 나를 집어 층을 편다. */
+/** ★뼈대(`0282` §3) — `#/v2/report` 의 진입점. 입구 = 설정 「내 리포트 ›」(0394 · 판 21a) + 문. 나를 집어 층을 편다.
+ *   ⛔아래 생일 없음 판(「홈으로」)은 딥링크용으로 그대로 — 설정 입구는 생일 없으면 이리 안 오고 생일 슬롯을 연다(0394 §2-4). */
 function renderV2ReportRoute() {
   const birth = getSelfBirth();
   if (!birth) {
@@ -7911,10 +7976,13 @@ function renderV2ReportRoute() {
   const rawHour = getSelfBirthHour();
   const hour = typeof rawHour === 'number' ? rawHour : undefined;
   /* 음력 메타가 있으면 그 입력 그대로(v2PersonOf · §9 Q-4 · 양력 = {birth, hour} 바이트 동일). */
-  return bleedV2Face(renderV2ReportSections(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), todayStr()));
+  const me = v2PersonOf({ birth, hour, cal: getSelfBirthCal() });
+  /* ★「나」 성별(설정 21d · 이 기기 키만) → 대운 방향(0394 §3-3 EN ⓓ). 없음 = 사람 꼴 그대로(핀 키 · judge 입력 바이트 동일). */
+  const gender = genderForJudge(getSelfGender());
+  return bleedV2Face(renderV2ReportSections(gender ? { ...me, gender: gender } : me, todayStr()));
 }
 
-/** ★뼈대(`0282` §3) — `#/v2/board` 의 진입점. ⛔링크 0(문 뒤). 나를 **0 번**으로 넣는다. */
+/** ★뼈대(`0282` §3) — `#/v2/board` 의 진입점. 입구 = 사람 탭 「오늘의 관계 ›」(0394 · 판 21b) + 문. 나를 **0 번**으로 넣는다. */
 function renderV2BoardRoute() {
   const birth = getSelfBirth();
   if (!birth) {
@@ -8395,7 +8463,9 @@ function resolve(hash) {
       // R3: 13f(상대 대기)는 `?with=<표시명>` 을 **받도록 설계됐으나 ⛔미배선**이다 —
       //   `parseQuery` 가 `with` 를 안 만든다(보고 0039). 배선 = R3 착수 · `13g` 선행 필요.
       return () => renderRitual(q);
-    /* ★걸음 B(`0275` ■2) — **문 뒤의 라우트**. 링크가 **어디에도 없다**(탭바·홈·딥링크 0).
+    /* ★걸음 B(`0275` ■2) — **문 뒤의 라우트**. ★정정(0394 · 판 RC30-T): 입구 셋이 v1 화면에 섰다 —
+     *   설정 「내 리포트 ›」 → report · 사람 탭 「오늘의 관계 ›」 → board · 사람 상세 「{name}의 오늘 보기 ›」 → curious
+     *   (주소는 문의 표 DOORS 에서 집는다 · web/v2Entries.js). 탭바 · 홈 상황 카드 손 0.
      *   `#/v2/today` = 오늘 면 걸음 ①~④(컴프 `4a`·`4b~4d`·`8b`) · 이 주소는 그대로 남는다.
      *   ★`#/today` 는 이제 `todayShell` 이 가른다(판정 `0321` §4) — 무상황·심심 + 내 생일 = v2 오늘 면 ·
      *   회사 3b(`?s=work`)·그 밖 `?s=`·생일 없음 = v1. 되돌리기 = 교체 커밋 revert 한 번. */

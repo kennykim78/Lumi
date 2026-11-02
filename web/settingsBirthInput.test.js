@@ -286,7 +286,7 @@ test('T4 ★미래·오늘·없는 날·만 10세 미만 → birth.invalid(인�
   }
 });
 
-test('T5 ★다른 행(이름·생시·언어·삭제) 편집기·행 outerHTML = 부모 커밋 그대로', { skip: SKIP }, async () => {
+test('T5 ★다른 행(이름·생시·언어·삭제) 편집기·행 outerHTML = 부모 커밋 그대로 + 의도된 차이 성별 1 행(예외 1)', { skip: SKIP }, async (t) => {
   const r = await walk();
   if (process.env.B7_DUMP) {
     writeFileSync(process.env.B7_DUMP, `${JSON.stringify({ others: r.others, otherRows: r.otherRows }, null, 1)}\n`);
@@ -297,5 +297,22 @@ test('T5 ★다른 행(이름·생시·언어·삭제) 편집기·행 outerHTML 
     assert.ok(!r.others[k].includes('birth-picker'), `${k} 편집기에 피커가 샜다`);
     assert.equal(r.others[k], PARENT_EXPECT.others[k], `${k} 편집기 outerHTML 이 부모 커밋과 다르다`);
   }
-  assert.equal(r.otherRows, PARENT_EXPECT.otherRows, '생일 밖 행 버튼 outerHTML 이 부모 커밋과 다르다');
+  /* ★기준선 갱신(판정 0397 §2-3 · T-B) — 행 버튼 비교는 **「옛 4행 그대로 + 의도된 차이 1 행(성별)」** 로 센다.
+   *  성별 행을 비교에서 빼면 「통과」가 아무것도 안 보장한다 → 예외 목록을 적고 개수를 단언한다(예외 1).
+   *  뮤턴트: 성별 라벨 한 글자 바꿈(MU-T5) · 옛 4행 중 하나 바꿈 = 빨강. */
+  const parentRows = PARENT_EXPECT.otherRows.split('\n');
+  const nowRows = r.otherRows.split('\n');
+  const rowKey = (h) => (/data-row="([^"]+)"/.exec(h) || [])[1];
+  const INTENDED_ADDED = ['gender'];
+  const added = nowRows.filter((h) => !parentRows.includes(h));
+  const removed = parentRows.filter((h) => !nowRows.includes(h));
+  t.diagnostic(`T5 옛 행 ${parentRows.length} · 지금 행 ${nowRows.length} · 추가 ${added.length}(${added.map(rowKey)}) · 사라짐 ${removed.length} · 예외 ${INTENDED_ADDED.length}`);
+  assert.deepEqual(removed, [], '옛 4행이 바뀌었거나 사라졌다');
+  assert.deepEqual(added.map(rowKey), INTENDED_ADDED, '의도된 차이(성별 1 행) 말고 다른 행이 달라졌다');
+  assert.deepEqual(nowRows.filter((h) => parentRows.includes(h)), parentRows, '옛 4행 차례가 바뀌었다');
+  assert.equal(nowRows.length, parentRows.length + INTENDED_ADDED.length, '행 수 = 옛 4 + 의도 1');
+  const g = added[0];
+  assert.ok(/class="settings-row__label t-body">성별 <span class="t-faint">\(선택\)<\/span><\/span>/.test(g), `성별 행 라벨 글자가 사양과 다르다 ${g}`);
+  assert.ok(/aria-expanded="false"/.test(g) && /settings-row__value--unset">모름</.test(g), `성별 행 접힘·모름 값이 사양과 다르다 ${g}`);
+  assert.equal(nowRows.findIndex((h) => rowKey(h) === 'gender'), 2, '성별 행 자리 = 시 다음 · 언어 앞');
 });

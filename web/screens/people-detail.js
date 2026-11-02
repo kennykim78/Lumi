@@ -28,11 +28,14 @@
 //   zodiacHint: null | string                    "생년을 알면 띠 케미가 열려요"(rank<2 만)
 //   links: null | { coupleHref, reportEnabled }  rank>=3 만(CTA 행)
 //   copyLabel: string                             라벨 GAP("복사" 근접 signal.action.copy 재사용 가능성 — step4 확인)
+//   curious: null | { label }                     ★21c 「{name}의 오늘 보기 ›」(판 RC30-T · 0394 EN ⓒ) — 넘길 사람이 있을 때만
 //
 // mountPeopleDetail(container, ctx, handlers): innerHTML=peopleDetailHtml → 핸들러 배선.
-//   handlers = { onBack, onCopyMent, onOpenCouple, onOpenReport, onOpenMeetup }
+//   handlers = { onBack, onCopyMent, onOpenCouple, onOpenReport, onOpenMeetup, onOpenCurious }
 
 import { t } from '../i18nClient.js';
+/* ★21c 상대 보기 주소 — 문의 표에서 집는다(주소 글자 0). */
+import { CURIOUS_ENTRY_HASH } from '../v2Entries.js';
 
 /* ── HTML 이스케이프(이름/유저텍스트 XSS 가드) ── */
 function esc(v) {
@@ -71,6 +74,19 @@ function signalBody(signal, copyLabel) {
     );
   }
   return `<div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${t('personDetail.needBirthForSignal')}</div>`;
+}
+
+/**
+ * ★21c 이동 한 줄 — 「오늘 이 사람과」 카드 맨 아래(판 RC30-T 21c · 7f 「상대의 오늘 보기 ›」 와 같은 꼴):
+ *   13 / 600 · 장밋빛(--palette-rose · 닿는 면이 궁합 면 색) · 바탕 0 · 테두리 0 · 누르는 자리 44 · margin −4 −4 −8.
+ *   새 면 0 · 새 걸음 0 · 입력 폼 0 · 버튼 묶음 0. 넘길 사람이 없으면(생일 못 씀) 안 선다.
+ */
+function curiousLink(curious) {
+  if (!curious) return '';
+  return (
+    `<a data-act="curious" href="${CURIOUS_ENTRY_HASH}" style="display:flex;align-items:center;min-height:44px;margin:-4px -4px -8px;padding:0 4px;font-size:13px;font-weight:600;color:var(--palette-rose);text-decoration:none;">` +
+    `${esc(curious.label)}</a>`
+  );
 }
 
 /* 7일 케미 스파크라인 카드(comp 그대로) — svgMarkup 은 기존 web/ui/charts.js sparkline() 출력 재사용.
@@ -154,6 +170,7 @@ export function peopleDetailHtml(ctx) {
 
           <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:16px;">
             ${signalBody(c.signal, c.copyLabel)}
+            ${curiousLink(c.curious)}
           </div>
 
           ${sparkCard(c.spark)}
@@ -181,6 +198,8 @@ export function mountPeopleDetail(container, ctx, handlers = {}) {
   wire('[data-act="back"]', handlers.onBack);
   wire('[data-act="copy"]', handlers.onCopyMent);
   wire('[data-act="report"]', handlers.onOpenReport);
+  // 21c 이동 줄도 실 href — onOpenCurious 는 누르는 순간 그 사람을 메모리 손에 쥐여 주는 훅(이동은 링크가 한다).
+  wire('[data-act="curious"]', handlers.onOpenCurious);
   // couple 링크는 실 href(a[href])라 기본 내비는 그대로 동작 — onOpenCouple 은 선택적 계측 훅.
   if (typeof handlers.onOpenCouple === 'function') wire('[data-act="couple"]', handlers.onOpenCouple);
 }
