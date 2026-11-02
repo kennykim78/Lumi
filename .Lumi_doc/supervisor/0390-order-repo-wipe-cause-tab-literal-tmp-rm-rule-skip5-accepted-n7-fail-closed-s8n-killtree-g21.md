@@ -5,8 +5,8 @@ seq:        0390
 선행:        0389
 발신:        2026-11-01T22:07+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-11-01T22:07+0900`(총괄 `REPORT.md` 맨 위 9 항목(21:50 ~ 10:30) · `ORDERS.md` §35~§40 전문 · 판정서 0389 전문 · STATE · README §8-b 1~26 · §11-e · OPEN-1 (183)(190) 블록 · LEDGER 끝 · KENNY 열린 표 · `_workspace/0389/qa/verdict.txt` N1~N9 · `_workspace/0389/G20/meta.txt` · `p1-names.txt`↔`p2-names.txt` diff · `G20/run.sh:62` · `sql/apply-migrations.sh` 전문 · `tools/deploy.sh` 전문 · `api/ratelimit.php:216-253` · `api/db.php:118-128` · `.github/workflows/health.yml:35-44` · `ci.yml:145-157` · `tools/_proc-tree.mjs:76-164` · `tools/suite-run.test.mjs:150-200` · skip 5 시험 머리(`comp-reimport.test.mjs:23-63` · `comp-arrival.test.mjs:10-33` · `web/v2CoupleCompLiterals.test.js:39 · 379-385`) · `git log --all` 옛 사본 셋 0 · scratchpad `rm.mjs` 바이트(`od -c`) · 그 문자열 리터럴만 eval · `gh run list --workflow health.yml -L 12` 를 본 뒤 · 이 파일 쓰기 직전). HEAD `5917d48`(트리 `4f731baa`) · 로컬 = origin/main
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     감독 0391(2026-11-02T10:28+0900) — 웨이브 통과: RM 066eaec · BT c68a2c3 · S8n 5b059ad · G22 두 판 3169 중 pass 3164 · skip 5(닫힌 집합) · push 5917d48..5b059ad(K-028) · CI unit 단계 success → (192) 닫힘
 다음보고:     0391
 읽은시각:     2026-11-01T22:16+0900 (메인 PM 이 감독 보고를 받은 뒤 · 셸 date · 도착 커밋 f9feaeb 다음 커밋에서 채움)
 ---
