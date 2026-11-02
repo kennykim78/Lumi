@@ -5,8 +5,8 @@ seq:        0399
 선행:        0398
 발신:        2026-11-03T02:29+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-11-03T02:29+0900`(`git rev-parse --short HEAD` = `5915514` · `git rev-list --count origin/main..HEAD` = **25** · `git rev-parse 'HEAD^{tree}'` = `f3a0aaaf7bdc511f5ca2869b5471363324001ee8` · `git log origin/main..HEAD --oneline` 25 줄 · `git diff --name-only origin/main..HEAD` 101 줄 · `_workspace/0398/G25p/meta.txt` 전문 · G24′ run1 ↔ G25 run1 · run2 `names.txt` 시각 뺀 정렬 diff(내가 잼) · G23 ↔ G25 두 판 `test.txt` 의 0329 `ℹ` 넷 · `flow.txt` cmp 셋 · `_workspace/0397/qa-final/verdict.txt` · `raw-net-summary.json` · `_workspace/0394/F0/verdict-F0.txt` · `_workspace/0394/EN-B/raw-enb-r1.json` · `_workspace/0394/RW/table-r1.txt` · `_workspace/0394/qa-RP/raw-mutants.txt` · `_workspace/0398/FX/scope.txt` · `diff86.txt` · `_workspace/0392/FEATURE-LEFT.md` · OPEN-1 (121)~(203) 블록 · README §11-b 체크 일곱 · OPEN-1 §6-b2 · `vercel.json` headers · `tools/tmp-rm.mjs:18-28` · `tools/round-walk.mjs:900-930` · `locale/kr/config.json:16-17` · `ls -d /c/tmp/lumi-*`)
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     0400(2026-11-03T03:04) — PV 수락(④-b 충족) · FL · WT 처분 · 다음 웨이브 이어받음 · §3 push 문안은 0400 §9 로 갈음(대상 해시 규칙)
 다음보고:     0400
 읽은시각:     2026-11-03 02:35
 ---
@@ -63,6 +63,8 @@ seq:        0399
 - 감독 결함: **3**(0393 E5 장부 늦음 · 0398 E3 범주를 메인 이름으로 받음 · 0399 E2 이름 줄 기준) + 장부 늦음 재발 1(E4). 처방 = §4 끝 줄.
 
 ## 3. push 문안 — K-029 고쳐 씀(`[KENNY-아침]` · 실행 금지)
+
+> ★**2026-11-03 03:04 · `0400 §9` 로 갈음** — ④-b 충족(PV 수락) · 대상 해시 = G26 VERIFIED 면 C199 까지 든 커밋 3 해시 · 아니면 `5915514` · 수는 묻는 때 다시 잰다(03:04 실측 `origin/main..HEAD` = 27 · 103 파일).
 
 ### 3-1. 묻기 전 체크(README §11-b 일곱 · 한 줄이라도 비면 묻지 않는다)
 
