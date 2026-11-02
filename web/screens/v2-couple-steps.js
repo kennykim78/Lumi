@@ -38,6 +38,7 @@ import { stampOf } from '../selfStamp.js';
 import { digitsToISO, isoToDisplay, isEligibleBirth } from '../ui/birthField.js';
 /* ★상대 생일 칸의 달력 고르기(판정 0364 덧 ② · 0362 §9-4 D-h) — 「나」와 같은 피커 · 달력 옵션은 라우트가 준다(표 있는 나라만). */
 import { BirthPicker } from '../ui/BirthPicker.js';
+import { foldOptional, textFieldValue } from '../ui/OptionalFold.js';
 /* ★음력 상대 → 판단 입력 하나(「나」와 같은 손 · 0360 §9 Q-4) — 윤달 「몰라요」 ∧ 두 후보면 후보를 싣는다. */
 import { judgeInputOf } from '../lunarJudgeInput.js';
 /* ★부르는 이름 — **기기 안에만** · ⛔계산 인자로 안 간다(03장 한 줄 · `web/callName.js` 머리). */
@@ -782,7 +783,8 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
      이 판 그대로). 텍스트 칸이 SoT 이고 피커는 컨트롤러다(BirthPicker 머리) — 칸 · 다음 버튼 · 이름 칸 자리 무변경 · 피커는 칸 바로 뒤.
      ⛔저장 0(상대 달력 메타는 기기에 안 남는다 · 새 lumi 키 0) · 새 글자 0(피커 글자 = 「나」 칸과 같은 키 · 라우트 주입). */
   const birthPicker = calOpt
-    ? BirthPicker({ input: birthInput, labels: opts.pickerLabels || {}, calendar: calOpt })
+    /* ★foldOnDone(판 RC29-S 20a · 0394 §2-1) — 생일 입력 뒤 패널은 「달력으로 고르기」 한 줄로 접힌다(판 20a 생일 입력 뒤 틀). */
+    ? BirthPicker({ input: birthInput, labels: opts.pickerLabels || {}, calendar: calOpt, foldOnDone: true })
     : null;
   if (birthPicker) {
     birthInput.after(birthPicker.el);
@@ -801,7 +803,18 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
      손잡이 묶음(위)은 생년월일 묶음 밖 · 바로 뒤에 남는다(판 19i). 노드는 옮기기만 한다(사건 · id · 글자 · 차례 그대로).
      ⛔공용 targetForm 은 안 바꾼다(그 사람 보기 면은 이 회차 밖) · 새 글자 0. 사이 값 = v2-couple.css 끝(묶음 규칙). 잠금 web/v2CouplePartnerGroups.test.js. */
   fieldGroup(form, [form.querySelector('.v2-skeleton__target-label'), birthInput, birthPicker ? birthPicker.el : null]);
-  fieldGroup(form, [form.querySelector('.v2-skeleton__name-label'), form.querySelector('.v2-skeleton__name-input'), form.querySelector('.v2-skeleton__name-help')]);
+  const nameGroup = fieldGroup(form, [form.querySelector('.v2-skeleton__name-label'), form.querySelector('.v2-skeleton__name-input'), form.querySelector('.v2-skeleton__name-help')]);
+  /* ★★선택 칸 접힘(판 RC29-S 20a ⓐ collapsible · 판정 0394 §2-1) — 부르는 이름 · 태어난 시를 접힌 두 행(4e 설정 행 꼴)으로 시작한다.
+     행을 누르면 그 행 자리에 위 묶음이 그대로 펼쳐진다 · 생일을 채워도 저절로 안 편다(ⓑ auto 아님 · 손잡이 그대로 = 19i-2).
+     글자 = 기존 키(onboarding.nameRow · onboarding.hourRow + common.optional · 새 글자 0). 칸은 옮기기만 한다(읽기 · 다시 채우기 손 그대로).
+     ⛔하단 고정 0 · 받침 0(D-20a = 음력 + 윤달 줄 판은 이름 붙은 차이로 받는다 · 0394 §2-1). 잠금 web/v2SmallScreenFold.test.js.
+     ★값 든 접힘(판 RC31-U 20c · 0396 §2-3) — 다시 채운 · 넣은 값이 접힌 행 › 앞에 흐리게 선다(이름 = 칸 값 그대로 · 시 = hour.foldValue).
+     잠금 web/v2SmallScreenStructure.test.js SE. */
+  const nameInputEl = form.querySelector('.v2-skeleton__name-input');
+  foldOptional([
+    { key: 'name', label: t('onboarding.nameRow'), optional: t('common.optional'), field: nameGroup, value: () => textFieldValue(nameInputEl) },
+    { key: 'hour', label: t('onboarding.hourRow'), optional: t('common.optional'), field: hour.el, value: hour.foldValue },
+  ]);
   /** 상대 칸 → 양력 하나 + 음력 메타(달력 칸 없음 = 앞 판 digitsToISO 그대로 · 메타 0). */
   const readPartnerBirth = (text) => {
     if (!birthPicker) return { status: 'ok', birth: digitsToISO(text), meta: null };
@@ -992,10 +1005,20 @@ export function hourCell(inputId) {
     setState('set');
   };
 
+  /* ★접힌 행 값 요약(판 RC31-U 20c · 판정 0396 §2-3) — set = 칸의 기존 보기 꼴(v2steps.hourValue 「{h}시」) ·
+     unknown(「몰라요」 누름 = 명시적 모름) = saju.hourUnknown(18a 설정 행 값 · 흐린 unset) · empty(손 안 댐) = 값 0. 새 글자 0. */
+  const foldValue = () => {
+    const st = row.getAttribute(HOUR_STATE_ATTR);
+    if (st === 'unknown') return { text: t('saju.hourUnknown'), unset: true };
+    const h = st === 'set' ? normalizeHour(select.value) : null;
+    return h == null ? null : { text: fmt.replace('{h}', String(h)) };
+  };
+
   return {
     el: row,
     value: () => (row.getAttribute(HOUR_STATE_ATTR) === 'set' ? normalizeHour(select.value) : null),
     refill,
+    foldValue,
   };
 }
 

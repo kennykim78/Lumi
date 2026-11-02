@@ -174,6 +174,7 @@ export async function measureViewport(cells, viewport) {
     await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
     await page.locator('#v2c-target').click();
     await page.locator('#v2c-target').type(TARGET_BIRTH.replace(/-/g, ''), { delay: 5 });
+    await page.evaluate(() => { for (const r of [...document.querySelectorAll('[data-act="optRow"]')]) r.click(); if (document.activeElement) document.activeElement.blur(); });   // 0398 FX · 접힌 이름·시 칸을 편다(앞 판 시험들의 OPEN_FOLD 와 같은 글자)
     await page.locator('#v2c-target-name').fill(TARGET_NAME);
     await page.locator('.v2-skeleton__go').click();
     await page.locator('[data-face="none"]').first().click({ timeout: 20000 });

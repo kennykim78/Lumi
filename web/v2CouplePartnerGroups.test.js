@@ -24,6 +24,8 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
+/* 0394 SS — 상대 칸 선택 칸(부르는 이름 · 태어난 시)이 접힌 두 행으로 선다(판 RC29-S 20a ⓐ) · 행을 눌러 편 뒤 채운다. */
+const OPEN_FOLD = () => { for (const r of [...document.querySelectorAll('[data-act="optRow"]')]) r.click(); if (document.activeElement) document.activeElement.blur(); };   // 편 칸이 가져간 포커스를 놓는다(앞 판 = 처음 포커스 0)
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const COMP = '_comp-import/live-Lumi-v2.dc.html';
@@ -103,11 +105,14 @@ function codeInPage() {
   };
   const groupOf = (k) => {
     const p = parts[k][0].parentElement;
-    return { el: p, isFormChild: p.parentElement === form && p !== form, sameParent: parts[k].every((n) => n.parentElement === p),
+    /* 0394 SS — 이름 · 시 묶음은 폼 직계인 접힘 그릇(opt-fold · 판 RC29-S 20a ⓐ) 안에 선다(편 판 · 그릇 사이 = 폼 사이 16). */
+    const host = p.parentElement;
+    const inFold = !!host && host.classList.contains('opt-fold') && host.parentElement === form;
+    return { el: p, isFormChild: (host === form || inFold) && p !== form, sameParent: parts[k].every((n) => n.parentElement === p),
       order: [...p.children].filter((c) => parts[k].includes(c)).length === parts[k].length && parts[k].every((n, i) => [...p.children].filter((c) => parts[k].includes(c))[i] === n) };
   };
   const g = { birth: groupOf('birth'), name: groupOf('name'), hour: groupOf('hour') };
-  const flow = [...form.children].filter(vis);
+  const flow = [...form.children].flatMap((c) => (c.classList.contains('opt-fold') ? [...c.children] : [c])).filter(vis);   // 0394 SS — 그릇 안 묶음도 같은 흐름으로 잰다
   const nm = (el) => (el === g.birth.el ? 'birthGroup' : el === g.name.el ? 'nameGroup' : el === g.hour.el ? 'hourGroup'
     : el === title ? 'title' : (el.getAttribute('data-role') || el.className.split(' ').filter((c) => c.startsWith('v2-')).join('.') || el.className.split(' ')[0] || el.tagName.toLowerCase()));
   const between = flow.slice(1).map((k, i) => [`${nm(flow[i])}→${nm(k)}`, r(box(k).top - box(flow[i]).bottom)]);
@@ -122,7 +127,11 @@ function codeInPage() {
     structure: Object.fromEntries(Object.entries(g).map(([k, v]) => [k, { isFormChild: v.isFormChild, sameParent: v.sameParent, order: v.order }])),
     flow: flow.map(nm), between, inGroup,
     entryPrev: entry && entry.previousElementSibling ? nm(entry.previousElementSibling) : null,
-    entryNext: entry && entry.nextElementSibling ? nm(entry.nextElementSibling) : null,
+    entryNext: (() => {   // 0394 SS — 다음 형제가 접힘 그릇이면 그 안 첫 묶음
+      let n = entry && entry.nextElementSibling;
+      if (n && n.classList.contains('opt-fold')) n = n.firstElementChild;
+      return n ? nm(n) : null;
+    })(),
   };
 }
 
@@ -194,6 +203,7 @@ test('G1~G3 ★상대 칸 묶음 = 판 7e ① (머리 → h1 · 묶음 사이 ·
           page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
           await page.goto(`${base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded' });
           await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
+          await page.evaluate(OPEN_FOLD);
           await page.evaluate(fontsInPage);
           await page.evaluate(() => window.scrollTo(0, 0));
           const m = await page.evaluate(codeInPage);

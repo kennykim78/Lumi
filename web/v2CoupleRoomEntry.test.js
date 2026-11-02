@@ -26,6 +26,8 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
 import { ROOM_HASH } from './screens/v2-room.js';
+/* 0394 SS — 상대 칸 선택 칸(부르는 이름 · 태어난 시)이 접힌 두 행으로 선다(판 RC29-S 20a ⓐ) · 행을 눌러 편 뒤 채운다. */
+const OPEN_FOLD = () => { for (const r of [...document.querySelectorAll('[data-act="optRow"]')]) r.click(); if (document.activeElement) document.activeElement.blur(); };   // 편 칸이 가져간 포커스를 놓는다(앞 판 = 처음 포커스 0)
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
@@ -92,6 +94,7 @@ async function device(seed, { width = 430, height = 932 } = {}) {
 async function openCouple(d) {
   await d.page.goto(`${ENV.base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded' });
   await d.page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
+  await d.page.evaluate(OPEN_FOLD);
   const { fontsInPage } = await import('./v2FontProbe.js');
   await d.page.evaluate(fontsInPage);
 }
@@ -120,7 +123,12 @@ function entryFactsInPage(roomHash) {
     nextCls: wrap && wrap.nextElementSibling ? wrap.nextElementSibling.className : null,
     /* ★0366 (153) — 이웃은 묶음(.v2-couple__field)이다 · 그 묶음의 끝 / 첫 자식이 피커 el / 부르는 이름 라벨 */
     prevLastCls: wrap && wrap.previousElementSibling && wrap.previousElementSibling.lastElementChild ? wrap.previousElementSibling.lastElementChild.className : null,
-    nextFirstCls: wrap && wrap.nextElementSibling && wrap.nextElementSibling.firstElementChild ? wrap.nextElementSibling.firstElementChild.className : null,
+    /* 0394 SS — 다음 형제가 접힘 그릇이면 그 안 첫 묶음의 첫 자식(편 판 = 부르는 이름 라벨). */
+    nextFirstCls: (() => {
+      let n = wrap && wrap.nextElementSibling;
+      if (n && n.classList.contains('opt-fold')) n = n.firstElementChild;
+      return n && n.firstElementChild ? n.firstElementChild.className : null;
+    })(),
     formHtml: form.outerHTML,
     formHtmlSansEntry: (() => { const c = form.cloneNode(true); const w = c.querySelector('[data-role="roomEntry"]'); if (w) w.remove(); return c.outerHTML; })(),
     linkIsAnchor: !!(link && link.tagName === 'A'),
@@ -146,7 +154,8 @@ test('a ★켜짐 ∧ 방 밖 → 손잡이 하나(href = ROOM_HASH · 쿼리 0)
     assert.ok(f.linkIsAnchor);
     assert.match(f.prevCls, /v2-couple__field/, `★바로 앞 = 생년월일 묶음(0366 (153)): ${f.prevCls}`);
     assert.match(f.prevLastCls, /birth-picker/, `★그 묶음의 끝 = 달력 피커 el: ${f.prevLastCls}`);
-    assert.match(f.nextCls, /v2-couple__field/, `★바로 뒤 = 부르는 이름 묶음(0366 (153)): ${f.nextCls}`);
+    /* 0394 SS — 부르는 이름 · 태어난 시 묶음은 접힘 그릇(opt-fold · 판 RC29-S 20a ⓐ) 안으로 옮겨졌다 · 손잡이 바로 뒤 = 그 그릇. */
+    assert.match(f.nextCls, /opt-fold/, `★바로 뒤 = 선택 칸 접힘 그릇(0394 20a · 그 안 첫 묶음 = 부르는 이름): ${f.nextCls}`);
     assert.match(f.nextFirstCls, /v2-skeleton__name-label/, `★그 묶음의 첫 = 부르는 이름 라벨: ${f.nextFirstCls}`);
     assert.deepEqual(d.errors, [], 'pageerror');
     await d.ctx.close();
@@ -317,7 +326,10 @@ for (const [w, h] of [[360, 800], [430, 932]]) {
       assert.ok(Math.abs(b.dTop - s.shift) <= 0.5, `★아래 요소 위쪽 이동 ${b.cls}: ${b.dTop} ≠ ${s.shift}`);
       assert.ok(Math.abs(b.dBottom - s.shift) <= 0.5, `★아래 요소 아래쪽 이동 ${b.cls}: ${b.dBottom} ≠ ${s.shift}`);
     }
-    assert.ok(s.below.length >= 4, `★아래 요소 수 ${s.below.length}`);
+    /* 0394 SS · 0395 T — 정확한 수: 손잡이 아래 폼 직계 = 접힘 그릇 1 · 저장 안내 1 · 「다음」 1 = 3.
+       (앞 판 4 = 이름 묶음 · 시 묶음 · 안내 · 다음 — 이름 · 시가 접힘 그릇 하나(opt-fold)로 합쳐져 4→3. `>= 3` 완화는 반려: 그릇이 둘로 쪼개지거나 요소가 새도 못 잡는다.)
+       잠금: web/v2SmallScreenStructure.test.js SD1. 실행: 브라우저(이 파일 f). */
+    assert.ok(s.below.length === 3, `★아래 요소 수 ${s.below.length} (접힘 그릇 1 · 저장 안내 1 · 「다음」 1 = 3)`);
     assert.ok(s.tabH > 0, '★탭바가 없어 첫 화면 끝이 창 높이 그대로다(대조군 깨짐)');
     assert.ok(s.wrapBottom <= s.firstScreenEnd, `★묶음 아래 끝 ${s.wrapBottom} > 첫 화면 끝 ${s.firstScreenEnd} (게이트 · 멈춤 보고)`);
   });

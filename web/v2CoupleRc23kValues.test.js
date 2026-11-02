@@ -22,6 +22,8 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
+/* 0394 SS — 상대 칸 선택 칸(부르는 이름 · 태어난 시)이 접힌 두 행으로 선다(판 RC29-S 20a ⓐ) · 행을 눌러 편 뒤 채운다. */
+const OPEN_FOLD = () => { for (const r of [...document.querySelectorAll('[data-act="optRow"]')]) r.click(); if (document.activeElement) document.activeElement.blur(); };   // 편 칸이 가져간 포커스를 놓는다(앞 판 = 처음 포커스 0)
 
 const ROOT = normalize(process.env.LUMI_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..'));
 const CSS = readFileSync(join(ROOT, 'public/assets/v2-couple.css'), 'utf8');
@@ -129,6 +131,7 @@ function walk() {
       page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
       await page.goto(`${base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded', timeout: 45000 });
       await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
+      await page.evaluate(OPEN_FOLD);
       await page.evaluate(() => document.fonts.ready);
 
       /* ── 시 칸 · 세모(ⓞ 고르기 전) ── */

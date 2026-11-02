@@ -97,6 +97,7 @@ function makeTrack(groupLabel, options, onPick) {
  * @param {{
  *   input: HTMLInputElement,
  *   open?: 'auto'|'collapsible'|boolean,
+ *   foldOnDone?: boolean,
  *   asOf?: string,
  *   labels?: {
  *     year?:string, month?:string, day?:string,
@@ -118,6 +119,7 @@ export function BirthPicker(opts = {}) {
   const labels = opts.labels || {};
   const asOf = opts.asOf || todayISO();
   const openMode = opts.open === undefined ? 'auto' : opts.open;
+  const foldOnDone = opts.foldOnDone === true;
   const calOpt = opts.calendar && opts.calendar.table ? opts.calendar : null;
   const calLabels = calOpt ? calOpt.labels || {} : {};
 
@@ -376,9 +378,12 @@ export function BirthPicker(opts = {}) {
     return 'ok';
   }
 
-  /** 안 B — 유효한 날이 정해지면 접는다(오류면 그대로 · 17b 노트). */
+  /** 안 B — 유효한 날이 정해지면 접는다(오류면 그대로 · 17b 노트).
+   *  ★`foldOnDone`(open 'auto' 전용 · 판 RC29-S 20a · 판정 0394 §2-1) — 처음 접힘 · 칸 포커스로 펼침은 'auto' 그대로 두고,
+   *   유효한 날이 정해지는 순간만 안 B 처럼 접는다(20a 생일 입력 뒤 = 「달력으로 고르기」 한 줄). 옵션을 안 주면 옛 동작 그대로. */
   function collapseIfDone(verdict) {
-    if (openMode !== 'collapsible' || !expanded || verdict !== 'ok') return false;
+    const folds = openMode === 'collapsible' || (openMode === 'auto' && foldOnDone);
+    if (!folds || !expanded || verdict !== 'ok') return false;
     expanded = false;
     applyExpanded();
     return true;

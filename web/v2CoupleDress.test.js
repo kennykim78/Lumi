@@ -19,6 +19,8 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
+/* 0394 SS — 상대 칸 선택 칸(부르는 이름 · 태어난 시)이 접힌 두 행으로 선다(판 RC29-S 20a ⓐ) · 행을 눌러 편 뒤 채운다. */
+const OPEN_FOLD = () => { for (const r of [...document.querySelectorAll('[data-act="optRow"]')]) r.click(); if (document.activeElement) document.activeElement.blur(); };   // 편 칸이 가져간 포커스를 놓는다(앞 판 = 처음 포커스 0)
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const SHOTS = join(ROOT, '_workspace/0311/screens-45');
@@ -83,6 +85,7 @@ async function onboard(page, base) {
   await page.locator('#onb-birth').waitFor({ state: 'visible', timeout: 20000 });
   await page.locator('#onb-birth').click();
   await page.locator('#onb-birth').type(SELF.birth.replace(/-/g, ''), { delay: 10 });
+  await page.locator('[data-act="optRow"][data-row="hour"]').click();   // 0394 SS — 접힌 「태어난 시 (선택)」 행을 편다(판 RC29-S 20b)
   await page.locator('#onb-hour').selectOption(String(SELF.hour));
   await page.locator('[data-act="start"]').click();
   await page.waitForTimeout(400);
@@ -121,6 +124,7 @@ async function walk(browser, base) {
     /* ── 궁합 ── */
     await page.goto(`${base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded' });
     await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
+    await page.evaluate(OPEN_FOLD);
     await page.locator('#v2c-target').click();
     await page.locator('#v2c-target').type(TARGET.birth.replace(/-/g, ''), { delay: 5 });
     await page.locator('#v2c-target-name').fill(TARGET.name);

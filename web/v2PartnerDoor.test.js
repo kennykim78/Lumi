@@ -30,6 +30,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
 import { callNameKey } from './callName.js';
 import { FIXED_DATE, FIXED_TZ } from '../tools/harness-clock.mjs';
+/* 0394 SS — 상대 칸 선택 칸(부르는 이름 · 태어난 시)이 접힌 두 행으로 선다(판 RC29-S 20a ⓐ) · 행을 눌러 편 뒤 채운다. */
+const OPEN_FOLD = () => { for (const r of [...document.querySelectorAll('[data-act="optRow"]')]) r.click(); if (document.activeElement) document.activeElement.blur(); };   // 편 칸이 가져간 포커스를 놓는다(앞 판 = 처음 포커스 0)
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
@@ -100,6 +102,7 @@ async function typeInto(page, sel, birth) {
 /** 궁합 면에서 상대(+ 이름 + 시)를 넣고 걸음 ① 까지. */
 async function coupleStepOne(page, { name, hour }) {
   await typeInto(page, '#v2c-target', TARGET);
+  await page.evaluate(OPEN_FOLD);
   if (name != null) await page.locator('#v2c-target-name').fill(name);
   if (hour != null) await page.locator('#v2c-target-hour').selectOption(String(hour));
   await page.locator('.v2-steps--couple .v2-skeleton__go').click();
@@ -180,6 +183,7 @@ async function coupleClear(browser, base) {
   const { ctx, page, errors } = await open(browser, base, '#/v2/couple', STORED);
   try {
     await typeInto(page, '#v2c-target', TARGET);
+    await page.evaluate(OPEN_FOLD);
     const refilled = await page.locator('#v2c-target-name').inputValue();
     await page.locator('#v2c-target-name').fill('');
     await page.locator('.v2-steps--couple .v2-skeleton__go').click();

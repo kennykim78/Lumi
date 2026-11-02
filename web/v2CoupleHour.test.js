@@ -30,6 +30,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname, sep } from 'node:path';
 import { judgePair } from '../engine/judge.js';
 import { normalizeHour, savePartnerHour, partnerHourOf, partnerHourKey, HOURS, KEY_PREFIX, _resetMemory } from './partnerHour.js';
+/* 0394 SS — 상대 칸 선택 칸(부르는 이름 · 태어난 시)이 접힌 두 행으로 선다(판 RC29-S 20a ⓐ) · 행을 눌러 편 뒤 채운다. */
+const OPEN_FOLD = () => { for (const r of [...document.querySelectorAll('[data-act="optRow"]')]) r.click(); if (document.activeElement) document.activeElement.blur(); };   // 편 칸이 가져간 포커스를 놓는다(앞 판 = 처음 포커스 0)
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
@@ -258,6 +260,7 @@ async function scenario(browser, base, how) {
   try {
     await page.goto(`${base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded' });
     await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
+    await page.evaluate(OPEN_FOLD);
     await page.locator('#v2c-target').click();
     await page.locator('#v2c-target').type(TARGET.replace(/-/g, ''), { delay: 5 });
     await page.locator('#v2c-target-name').fill(NAME);
@@ -312,6 +315,8 @@ async function layout(browser, base) {
   page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
   try {
     await page.goto(`${base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded' });
+    await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
+    await page.evaluate(OPEN_FOLD);
     await page.locator('#v2c-target-hour').waitFor({ state: 'visible', timeout: 20000 });
     const code = {};
     const fonts = {};

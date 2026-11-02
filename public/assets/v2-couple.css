@@ -658,3 +658,6 @@
 .v2-steps--couple .v2-skeleton__target { gap: var(--v2-space-screen-gap); }
 .v2-steps--couple .v2-couple__field { display: flex; flex-direction: column; gap: var(--v2-gap-9); }
 .v2-steps--couple .v2-skeleton__target > .v2-skeleton__target-title { margin-top: var(--v2-gap-14); }
+/* ── ★★선택 칸 접힘 — 판 RC29-S 20a ⓐ(판정 0394 §2-1) · 접힌 두 행 = 4e 설정 행 꼴(base.css settings-card · settings-row 그대로) ·
+   편 칸 · 접힌 카드 사이 = 폼 묶음 사이(판 16 · 같은 토큰). 새 값 0. ⚠️파일 맨 끝(꼬리 목록 줄 번호). ── */
+.v2-steps--couple .opt-fold { display: flex; flex-direction: column; gap: var(--v2-space-screen-gap); }

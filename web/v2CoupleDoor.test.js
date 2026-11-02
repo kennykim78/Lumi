@@ -36,6 +36,8 @@ import { judgeInputOf } from './lunarJudgeInput.js';
 import { savePartnerHour, _resetMemory as resetHour } from './partnerHour.js';
 import * as couple from './screens/v2-couple-steps.js';
 import * as flags from './flags.js';
+/* 0394 SS — 상대 칸 선택 칸(부르는 이름 · 태어난 시)이 접힌 두 행으로 선다(판 RC29-S 20a ⓐ) · 행을 눌러 편 뒤 채운다. */
+const OPEN_FOLD = () => { for (const r of [...document.querySelectorAll('[data-act="optRow"]')]) r.click(); if (document.activeElement) document.activeElement.blur(); };   // 편 칸이 가져간 포커스를 놓는다(앞 판 = 처음 포커스 0)
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
@@ -290,6 +292,7 @@ test('B1 ★켠 판 — #/couple 넷 → #/v2/couple 갈음 · 뒤로 가기 = �
   const chosen = await withPage({ ...BASE_SEED, ...ON }, async (page, base) => {
     await page.goto(`${base}/public/index.html#/couple?s=bond`, { waitUntil: 'domcontentloaded' });
     await page.locator('#v2c-target').waitFor({ state: 'visible' });
+    await page.evaluate(OPEN_FOLD);
     await page.locator('#v2c-target').fill('19930821');
     await page.locator('.v2-skeleton__go').click();
     await page.locator('.v2-steps__picker [data-face="friend"]').waitFor({ state: 'visible' });
@@ -348,6 +351,7 @@ test('B3 ★?p= 주입 = 손으로 친 같은 사람 · 폼 없이 고르기에�
     await page.locator('#v2c-target').fill('19940302');
     await page.locator('#v2c-target').dispatchEvent('input');
     /* 틀 라벨 — 주입 길은 저장된 사람 별명(SY)을 라벨로 쓴다(판단 인자 아님) · 손 길도 같은 이름을 친다. */
+    await page.evaluate(OPEN_FOLD);
     await page.locator('#v2c-target-name').fill('SY');
     await page.locator('.v2-skeleton__go').click();
     await page.locator('.v2-steps__picker [data-face="none"]').waitFor({ state: 'visible' });
@@ -365,6 +369,7 @@ test('B6 ★(0364 §12-8 ③ ⓐ) ?p= 주입 길 — 도착 ~ 결과까지 새 �
   const base0 = await withPage({ ...BASE_SEED, ...ON }, async (page, base) => {
     await page.goto(`${base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded' });
     await page.locator('#v2c-target').waitFor({ state: 'visible' });
+    await page.evaluate(OPEN_FOLD);
     return allStore(page);
   });
   const after = await withPage({ ...BASE_SEED, ...ON }, async (page, base, errors) => {
@@ -387,6 +392,7 @@ test('B7 ★(0364 §12-8 ③ ⓑ) ?p= 주입 뒤 앱 안 뒤로 — 폼 칸 값 
     await page.locator('.v2-steps__picker [data-face="none"]').waitFor({ state: 'visible' });
     await page.locator('.v2-steps__back').first().click();
     await page.locator('#v2c-target').waitFor({ state: 'visible' });
+    await page.evaluate(OPEN_FOLD);
     return page.evaluate((errs) => ({
       digits: document.querySelector('#v2c-target').value.replace(/\D/g, ''),
       formHidden: document.querySelector('.v2-skeleton__target').hidden,
@@ -420,12 +426,14 @@ test('B4 ★(D-h) KR 상대 칸 달력 고르기 · VN 0 · 음력 윤달 몰라
   const vn = await withPage({ ...BASE_SEED, ...ON, 'lumi:lang': 'vi' }, async (page, base) => {
     await page.goto(`${base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded' });
     await page.locator('#v2c-target').waitFor({ state: 'visible' });
+    await page.evaluate(OPEN_FOLD);
     return page.evaluate(() => document.querySelectorAll('.v2-skeleton__target .birth-picker__calendar').length);
   });
   assert.equal(vn, 0, 'VN 에 달력 고르기가 섰다');
   const kr = await withPage({ ...BASE_SEED, ...ON }, async (page, base, errors) => {
     await page.goto(`${base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded' });
     await page.locator('#v2c-target').waitFor({ state: 'visible' });
+    await page.evaluate(OPEN_FOLD);
     const tracks = await page.evaluate(() => document.querySelectorAll('.v2-skeleton__target .birth-picker__calendar').length);
     if (tracks !== 1) return { tracks };
     await page.locator('.v2-skeleton__target .birth-picker__calendar [data-value="lunar"]').click();

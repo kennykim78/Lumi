@@ -92,6 +92,11 @@ const ACTIONS = {
       await page.waitForTimeout(150);
     }
   },
+  /* 0394 SS — 온보딩 선택 칸이 접힌 두 행으로 선다(판 RC29-S 20b) · 행을 눌러 칸을 편 뒤 잰다(칸 · 높이 전수는 그대로). */
+  optRows: async (page) => {
+    await page.evaluate(() => { for (const r of [...document.querySelectorAll('[data-act="optRow"]')]) r.click(); });
+    await page.waitForTimeout(150);
+  },
   settingsRows: async (page) => {
     const n = await page.evaluate(() => document.querySelectorAll('[data-act="row"]').length);
     for (let i = 0; i < n; i++) {
@@ -118,7 +123,7 @@ const ACTIONS = {
 };
 
 const SCENARIOS = [
-  { id: 'onboarding', url: '/public/index.html#/', seed: 'none', acts: ['pickers'] },
+  { id: 'onboarding', url: '/public/index.html#/', seed: 'none', acts: ['pickers', 'optRows'] },
   { id: 'people+add', url: '/public/index.html#/people', seed: 'people', acts: ['peopleAdd', 'pickers'] },
   { id: 'party nickname sheet', url: '/public/index.html#/party', seed: 'self', acts: ['partyNick'] },
   { id: 'settings rows', url: '/public/index.html#/settings', seed: 'people', acts: ['settingsRows', 'pickers'] },

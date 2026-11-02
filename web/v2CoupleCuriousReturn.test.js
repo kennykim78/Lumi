@@ -32,6 +32,8 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
 import { FIXED_DATE, FIXED_TZ } from '../tools/harness-clock.mjs';
+/* 0394 SS — 상대 칸 선택 칸(부르는 이름 · 태어난 시)이 접힌 두 행으로 선다(판 RC29-S 20a ⓐ) · 행을 눌러 편 뒤 채운다. */
+const OPEN_FOLD = () => { for (const r of [...document.querySelectorAll('[data-act="optRow"]')]) r.click(); if (document.activeElement) document.activeElement.blur(); };   // 편 칸이 가져간 포커스를 놓는다(앞 판 = 처음 포커스 0)
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const COMP = join(ROOT, '_comp-import/live-Lumi-v2.dc.html');
@@ -110,6 +112,7 @@ const writesOf = (page) => page.evaluate(() => (window.__actionWrites ? window._
 async function openStepOne(page, fill = true) {
   if (fill) {
     await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
+    await page.evaluate(OPEN_FOLD);
     await page.locator('#v2c-target').click();
     await page.locator('#v2c-target').type(SAMPLE.target.replace(/-/g, ''), { delay: 5 });
     await page.locator('.v2-steps--couple .v2-skeleton__name-input').fill(SAMPLE.name);

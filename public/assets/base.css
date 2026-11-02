@@ -421,6 +421,28 @@ svg {
   line-height: normal; /* 판 4b .lb — 줄 높이 선언 없음(글꼴 기본) */
   color: var(--color-text-muted);
 }
+/* 온보딩 「시작하기」 묶음 하단 고정 — 판 RC29-S 20b .ft(판정 0394 §3-3 SS) · 저장 안내 + 버튼.
+ * 바탕 bg · 위 hairline · 안 여백 12/24/20 · 사이 14 · 폭 = .app · .tabbar 와 같은 틀(넓은 화면 규칙은 아래 W8-1 가드).
+ * 키보드가 열리면 묶음은 키보드 뒤로 간다(판 20b 키보드 틀 · 끌어올리지 않는다). */
+.onb-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2; /* comp-literal 20b .ft */
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px; /* comp-literal 20b .ft */
+  padding: 12px var(--space-xl) calc(20px + env(safe-area-inset-bottom)); /* comp-literal 20b .ft 12/24/20 */
+  background-color: var(--color-bg);
+  border-top: var(--border-hairline);
+}
+/* 내용 아래 여백 140 = 묶음 높이만큼 비워 마지막 줄(개인정보처리방침 링크 포함)이 묶음에 안 가린다(판 20b .scr). */
+.onboarding-profile:has(.onb-dock) {
+  padding-bottom: 140px; /* comp-literal 20b .scr */
+}
 .onb-birth > .feedback-field-error {
   margin-top: -5px; /* comp-literal 17c-4 .fe(위 −5) */
   font-size: var(--type-caption-size);
@@ -2698,7 +2720,8 @@ body.has-tabbar .install-banner {
     padding-top: calc(var(--space-2xl) + var(--space-2xl));
   }
   /* 하단 크롬(탭바·배너)도 프레임 폭에 정합. */
-  .tabbar {
+  .tabbar,
+  .onb-dock {
     max-width: 430px;
     border-inline: var(--border-hairline-width) solid var(--color-border-strong);
   }

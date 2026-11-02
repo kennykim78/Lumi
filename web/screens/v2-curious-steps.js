@@ -1,6 +1,7 @@
 // 뼈대 — 궁합 면의 경로 「상대 보기」 · 판정 0284 §1-ⓑ(← 0282 §3)
 //
-// ★문 뒤에 세운다 — 별도 라우트(#/v2/curious). 걸음 ①「상대의 오늘 보기 ›」(couple-steps.js)에서 들어오는 링크가 있다(낡은 주석 정정 · 0334 §3 A1). ⛔v1 #/curious 무접촉.
+// ★문 뒤에 세운다 — 별도 라우트(#/v2/curious). 들어오는 링크 둘: 걸음 ①「상대의 오늘 보기 ›」(couple-steps.js · 0334 §3 A1) ·
+//   사람 상세 4d「{name}의 오늘 보기 ›」(0394 판 RC30-T 21c · 그 사람을 메모리 손으로 넘겨 폼 0 · 아래 버튼 0). ⛔v1 #/curious 무접촉.
 //
 // ★★**이것은 면이 아니다 — 궁합 면 안의 「상대 보기」다**(09장 §2-b · 0248 · 감독 0284 §1-ⓑ).
 //   그 줄이 「새 면 아님 · {signal0} 에 상대 트레이스」라고 적어 뒀다 ⇒ ★**끝은 그 한 줄이 맞다.**
@@ -25,6 +26,8 @@ import { signal0KeyOf } from '../v2CuriousKeys.js';
 import { SKELETON_ATTR, STEP_ATTR, line, targetForm, backButton, ensureV2Styles } from './v2-skeleton-bits.js';
 /* ★돌아갈 자리 — 문의 표가 든다(궁합 면 주소). */
 import { DOORS } from './v2-door.js';
+/* ★사람 상세에서 열었다는 표지(0394 §2-5) — 입구 갈래 모듈이 든다. */
+import { FROM_PERSON } from '../v2Entries.js';
 
 /** 이 화면이 쓰는 팩 이름 하나. */
 export const PACK = 'step';
@@ -71,6 +74,15 @@ export function curiousInputOf(held, when) {
 export function curiousBackOf(held) {
   const b = held && typeof held.back === 'string' ? held.back : '';
   return b.startsWith('#/') ? b : CURIOUS_BACK_HASH;
+}
+
+/**
+ * ★아래 버튼(「궁합 걸음으로」)이 서나 — 사람 상세(4d)에서 열면 **안 선다**(판정 0394 §2-5 ⓐ · 판 21c-go):
+ *   돌아가는 길은 머리 ‹ 하나(→ 4d). 걸음 ① · 두 사람 방 · 주소 직접 진입은 앞 판 그대로 선다.
+ * @param {{from?:string}|null} held
+ */
+export function curiousShowsBack(held) {
+  return !(held && held.from === FROM_PERSON);
 }
 
 /**
@@ -133,13 +145,16 @@ export function renderV2CuriousSteps(when) {
       step.appendChild(line('t-h2 v2-step__signal0', s0.text));
       out.appendChild(step);
 
-      /* ★돌아가는 길 = **누를 수 있는 테두리 버튼**(7f 「궁합 걸음으로」) — 앞 판은 글자만 든 문단이었다. */
-      const toCouple = document.createElement('button');
-      toCouple.type = 'button';
-      toCouple.className = 'v2-curious__to-couple';
-      toCouple.textContent = t('v2steps.curiousBack');
-      toCouple.addEventListener('click', () => { location.hash = backHash; });
-      out.appendChild(toCouple);
+      /* ★돌아가는 길 = **누를 수 있는 테두리 버튼**(7f 「궁합 걸음으로」) — 앞 판은 글자만 든 문단이었다.
+         ★사람 상세(4d)에서 열었으면 아래 버튼 0 — 머리 ‹ 하나가 4d 로 간다(0394 §2-5 ⓐ). */
+      if (curiousShowsBack(held)) {
+        const toCouple = document.createElement('button');
+        toCouple.type = 'button';
+        toCouple.className = 'v2-curious__to-couple';
+        toCouple.textContent = t('v2steps.curiousBack');
+        toCouple.addEventListener('click', () => { location.hash = backHash; });
+        out.appendChild(toCouple);
+      }
     });
   };
 

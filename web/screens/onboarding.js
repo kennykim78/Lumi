@@ -28,6 +28,22 @@
 
 import { t } from '../i18nClient.js';
 import { mountBirthPicker } from '../ui/BirthPicker.js';
+import { foldOptional, textFieldValue } from '../ui/OptionalFold.js';
+
+/**
+ * ★접힌 행 값 요약(판 RC31-U 20d · 판정 0396 §2-3) — 이름 = 칸 값 그대로 · 시 = 3상태 계약대로:
+ *   'unknown'(「몰라요」 고름 = 명시적 모름) → saju.hourUnknown(18a 설정 행 값 · 흐린 unset) · ''(손 안 댐) → 값 0.
+ *   ⛔시진 값('0'..'22')은 값 0 — 이 칸의 기존 표기는 saju.hourOptions(「진시 (07–09시)」)라 판 20d 「9시」 꼴과 다르다
+ *   = 0396 §2-3 멈춤 칸(두 화면이 다른 꼴 → 감독). 지금 온보딩은 프리필 0(호스트 ctx hour '')이라 접힌 채 시진 값이 서는 길이 없다.
+ * @param {'name'|'hour'} key
+ * @param {{value?:string}|null} field
+ * @returns {{text:string, unset?:boolean}|null}
+ */
+export function onbFoldValue(key, field) {
+  if (key === 'name') return textFieldValue(field);
+  if (key === 'hour') return field && field.value === 'unknown' ? { text: t('saju.hourUnknown'), unset: true } : null;
+  throw new Error(`onboarding: unknown fold row ${key}`);
+}
 
 /** 생년월일 선택 패널 라벨(불변 #2 — BirthPicker 는 리터럴 0 이라 t() 주입 필수). */
 function birthPickerLabels() {
@@ -96,20 +112,20 @@ export function onboardingHtml(ctx) {
               style="${TEXT_INPUT}border:1.5px solid var(--color-primary);padding:18px 20px;font-size:30px;line-height:1.3;font-weight:300;letter-spacing:0.02em;">
             <div data-birth-picker="birth"></div>
           </div>
-          <div>
+          <div data-block="name">
             <label style="${FIELD_LABEL}display:block;" for="onb-name">${t('onboarding.nameRow')}</label>
             <input id="onb-name" data-role="name" type="text" autocomplete="off" maxlength="20"
               value="${esc(c.name)}" placeholder="${t('onboarding.namePlaceholder')}"
               style="${TEXT_INPUT}border:1px solid var(--color-border);padding:16px 18px;font-size:var(--type-input-size);">
           </div>
-          <div>
+          <div data-block="hour">
             <label style="${FIELD_LABEL}display:block;" for="onb-hour">${t('onboarding.hourRow')} <span style="color:var(--color-text-faint);">${t('common.optional')}</span></label>
             <select id="onb-hour" data-role="hour"
               style="${TEXT_INPUT}border:1px solid var(--color-border);padding:16px 18px;font-size:var(--type-input-size);line-height:var(--type-input-line);height:58px;min-height:48px;cursor:pointer;">
               ${options}
             </select>
           </div>
-          <div style="display:flex;flex-direction:column;gap:14px;margin-top:6px;">
+          <div class="onb-dock" data-role="dock">
             <div style="font-size:13px;line-height:normal;color:var(--color-text-faint);text-align:center;">${t('onboarding.trust')}</div>
             <button data-act="start" type="button" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('onboarding.cta')}</button>
           </div>
@@ -123,6 +139,39 @@ function maskBirth(raw) {
   if (d.length <= 4) return d;
   if (d.length <= 6) return `${d.slice(0, 4)}.${d.slice(4)}`;
   return `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6)}`;
+}
+
+/* 「창이 줄었다(키보드)」 문턱 — 판 RC29-S 20b 키보드 틀(.kb 높이 260)보다 작게 잡아 주소창 접힘·펼침(약 56)은
+   키보드로 안 읽고 키보드 창 축소는 놓치지 않는다(판정 0395 §2-3 · 새 상수 하나). */
+const KEYBOARD_SHRINK_MIN_PX = 150;
+
+/**
+ * ★키보드 창 축소 판 — 판 20b 각주 「키보드가 열리면 고정 묶음은 키보드 뒤로 간다 · 끌어올리지 않는다」를
+ * 창이 줄어드는 판(인앱 웹뷰 등)에서도 지킨다(판정 0395 §2-3 · 등재 (195)): 창이 처음 높이보다 문턱 넘게 줄었고 ∧
+ * 묶음 밖 내용 입력 칸에 포커스가 있으면 묶음을 숨긴다(hidden · 자리 0 = 키보드 뒤와 같은 결과).
+ * 포커스가 빠지거나 창이 돌아오면 hidden 을 지워 처음 렌더 그대로(키보드 없는 판 = 묶음 바이트 손 0).
+ * 잠금 web/onbDockKeyboard.test.js.
+ * @param {HTMLElement} container
+ */
+function hideDockBehindKeyboard(container) {
+  const dock = container.querySelector('[data-role="dock"]');
+  if (!dock || typeof window === 'undefined') return;
+  let baseH = window.innerHeight;
+  let baseW = window.innerWidth;
+  const isField = (el) => !!el && container.contains(el) && !dock.contains(el) && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
+  const update = (focused) => {
+    const hide = baseH - window.innerHeight > KEYBOARD_SHRINK_MIN_PX && isField(focused);
+    if (dock.hidden !== hide) dock.hidden = hide;
+  };
+  const onResize = () => {
+    if (!dock.isConnected) { window.removeEventListener('resize', onResize); return; }
+    // 회전(폭이 바뀜) · 창이 더 커짐 = 새 처음 높이.
+    if (window.innerWidth !== baseW || window.innerHeight > baseH) { baseW = window.innerWidth; baseH = window.innerHeight; }
+    update(document.activeElement);
+  };
+  window.addEventListener('resize', onResize);
+  container.addEventListener('focusin', (e) => update(e.target));
+  container.addEventListener('focusout', (e) => update(e.relatedTarget));
 }
 
 /**
@@ -158,8 +207,24 @@ export function mountOnboarding(container, ctx, handlers = {}) {
     });
   }
 
+  /* ★★선택 칸 접힘(판 RC29-S 20b · 판정 0394 §2-3) — 20a 상대 칸과 같은 무늬: 부르는 이름 · 태어난 시를 접힌 두 행으로.
+     접힌 「부르는 이름」 = 「부르는 이름 (선택)」(기존 onboarding.nameRow + common.optional · 새 글자 0 · 비우면 「나」 = 선택).
+     행을 누르면 그 자리에 원래 칸이 펼쳐진다 · 칸은 옮기기만(read() · id 그대로). 사이 = 내용 사이 22(판 20b .scr gap). */
+  const nameBlock = container.querySelector('[data-block="name"]');
+  const hourBlock = container.querySelector('[data-block="hour"]');
+  if (nameBlock && hourBlock) {
+    /* ★값 든 접힘(판 RC31-U 20d · 0396 §2-3) — 칸 값이 접힌 행 › 앞에 흐리게 선다(onbFoldValue). 잠금 web/v2SmallScreenStructure.test.js SE. */
+    const fold = foldOptional([
+      { key: 'name', label: t('onboarding.nameRow'), optional: t('common.optional'), field: nameBlock, value: () => onbFoldValue('name', nameEl) },
+      { key: 'hour', label: t('onboarding.hourRow'), optional: t('common.optional'), field: hourBlock, value: () => onbFoldValue('hour', hourEl) },
+    ]);
+    fold.el.style.cssText = 'display:flex;flex-direction:column;gap:22px;';
+  }
+
   const start = container.querySelector('[data-act="start"]');
   if (start && typeof handlers.onStart === 'function') start.addEventListener('click', handlers.onStart);
+
+  hideDockBehindKeyboard(container);
 
   return {
     read() {
