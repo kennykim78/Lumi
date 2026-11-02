@@ -28,6 +28,7 @@
 
 import { t } from '../i18nClient.js';
 import { mountBirthPicker } from '../ui/BirthPicker.js';
+import { birthErrorLabels } from '../ui/birthField.js';
 import { foldOptional, textFieldValue } from '../ui/OptionalFold.js';
 
 /**
@@ -46,7 +47,12 @@ export function onbFoldValue(key, field) {
 }
 
 /** 생년월일 선택 패널 라벨(불변 #2 — BirthPicker 는 리터럴 0 이라 t() 주입 필수). */
-function birthPickerLabels() {
+function birthPickerLabels(ctx) {
+  /* C199 — 「나」 칸: 하한(10) 미달도 기존 나이 문장 onboarding.tooYoung({age: 그 나라 하한}) · 하한은 호스트가 ctx.minAge 로 준다(없으면 그릴 때 터진다). */
+  const selfMinAge = () => {
+    if (!ctx || typeof ctx.minAge !== 'number') throw new Error('onboarding: ctx.minAge missing (C199)');
+    return ctx.minAge;
+  };
   return {
     year: t('birth.yearLabel'),
     month: t('birth.monthLabel'),
@@ -58,7 +64,7 @@ function birthPickerLabels() {
     openCta: t('birth.pickerOpen'),
     closeCta: t('birth.pickerClose'),
     panelAria: t('birth.pickerAria'),
-    invalid: t('birth.invalid'),
+    ...birthErrorLabels(t, { selfMinAge }),
   };
 }
 
@@ -202,7 +208,7 @@ export function mountOnboarding(container, ctx, handlers = {}) {
     picker = mountBirthPicker(container.querySelector('[data-birth-picker="birth"]'), {
       input: birthEl,
       open: 'collapsible',
-      labels: birthPickerLabels(),
+      labels: birthPickerLabels(ctx),
       calendar: (ctx && ctx.calendar) || null,
     });
   }

@@ -38,7 +38,9 @@ const FIXTURE = `<!doctype html><html lang="ko"><head><meta charset="utf-8">
 import { BirthPicker } from '/web/ui/BirthPicker.js';
 import * as L from '/web/lunarCalendar.js';
 const labels = { year: 'Y', month: 'M', day: 'D', yearValue: '{y}', monthValue: '{m}', dayAria: '{y}-{m}-{d}',
-  weekdays: ['a', 'b', 'c', 'd', 'e', 'f', 'g'], openCta: 'OPEN', closeCta: 'CLOSE', panelAria: 'PANEL', invalid: 'INV' };
+  weekdays: ['a', 'b', 'c', 'd', 'e', 'f', 'g'], openCta: 'OPEN', closeCta: 'CLOSE', panelAria: 'PANEL', invalid: 'INV',
+  /* C199 — invalid 만 주면 피커가 생성 때 던진다(모르면 터진다) · 이 시험의 날(없는 날 · 실재하는 날)은 future · underMin 에 안 닿는다. */
+  future: 'FUT', underMin: 'UND' };
 const calLabels = { group: 'G', solar: 'SOLAR', lunar: 'LUNAR', leapQuestion: 'LEAPQ', leapCaption: 'LEAPCAP', leapNo: 'NO', leapYes: 'YES',
   leapUnknown: 'UNK', lunarInvalid: 'LI', lunarOutOfRange: 'LO' };
 window.__L = L;

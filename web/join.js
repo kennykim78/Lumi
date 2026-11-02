@@ -46,7 +46,7 @@ import { joinUrlFor, appUrlFor } from './urls.js';
 import { upgradePersonBirth } from './savedPeople.js';
 
 import { BirthInput } from './ui/BirthInput.js';
-import { isoToDisplay, selfBirthVerdict, ageOf } from './ui/birthField.js';
+import { isoToDisplay, selfBirthVerdict, ageOf, birthErrorKey, birthErrorLabels } from './ui/birthField.js';
 import { getMinAge, fallbackMinAge } from './settingsStore.js';
 
 // R3 step4 배선 — 승인된 컴프 바인드 모듈(join-pair/join-waiting). host 가 ctx/handlers·폴링을
@@ -70,17 +70,31 @@ export function primeGuestMinAge() {
   if (!_guestMinAgeReady) _guestMinAgeReady = getMinAge(getCountry()).then((n) => { _guestMinAge = n; return n; });
   return _guestMinAgeReady;
 }
+/** 지금 쓸 손님 하한(왔으면 config · 아니면 settingsStore 폴백 · 새 상수 0). */
+function guestMinAgeNow() {
+  primeGuestMinAge();
+  return _guestMinAge != null ? _guestMinAge : fallbackMinAge(getCountry());
+}
+/**
+ * C199 — 손님 본인 생일이 못 쓰는 값일 때 노트 글자(「나」 길): 하한 미달 = 기존 나이 문장 · 미래 = birth.future · 그 밖 = birth.invalid.
+ * @param {string} birth 'YYYY-MM-DD'
+ * @returns {string}
+ */
+function guestBirthErrorText(birth) {
+  const minAge = guestMinAgeNow();
+  const v = selfBirthVerdict(birth, minAge);
+  return v === 'tooYoung' ? t('onboarding.tooYoung', { age: minAge }) : t(birthErrorKey(v));
+}
 /**
  * 손님 자기 생일의 나라 하한 판정. 막히면 노트 문장, 아니면 null.
- * ⚠️`selfBirthVerdict` 의 'invalid' 는 위젯 하한(만 10) 밑도 품는다 — E2 는 형식 거름이 미래뿐이라 만 10 미만이 여기까지 온다.
- *   그 나이도 나라 하한 밑이므로 같은 문장으로 막는다(그 밖의 'invalid' 는 각 입구의 기존 거름 몫 · 손 0).
+ * C199 뒤: `selfBirthVerdict` 는 위젯 하한(만 10) 밑도 'tooYoung' 으로 돌린다(옛 판은 'invalid') — E2 는 형식 거름이 미래뿐이라 만 10 미만이 여기까지 온다.
+ *   아래 'invalid' ∧ 하한 밑 갈래는 옛 판 그대로 남긴다(없는 날 등 · 각 입구의 기존 거름 몫 · 손 0).
  * @param {string} birth 'YYYY-MM-DD'
  * @returns {Promise<string|null>}
  */
 export async function guestAgeNote(birth) {
   /* ★(187)ⓐ 제출 때 하한이 아직 안 왔으면 기다리지 않고 settingsStore 폴백 하한으로 판정(무응답 config 에 단추가 영영 잠기지 않는다 · 새 상수 0 · 시간 상한 0). */
-  primeGuestMinAge();
-  const minAge = _guestMinAge != null ? _guestMinAge : fallbackMinAge(getCountry());
+  const minAge = guestMinAgeNow();
   const verdict = selfBirthVerdict(birth, minAge);
   const under = verdict === 'tooYoung' || (verdict === 'invalid' && ageOf(birth) < minAge);
   return under ? t('onboarding.tooYoung', { age: minAge }) : null;
@@ -111,7 +125,7 @@ function buildBirthPickerLabels() {
     openCta: t('birth.pickerOpen'),
     closeCta: t('birth.pickerClose'),
     panelAria: t('birth.pickerAria'),
-    invalid: t('birth.invalid'),
+    ...birthErrorLabels(t, { selfMinAge: guestMinAgeNow }), // C199 — 손님 본인 칸(「나」): 하한 미달 = 기존 나이 문장
   };
 }
 
@@ -782,7 +796,7 @@ function renderForm(root, roomId) {
     // 딥링크(roomId)=코드 생략(roomId 로 join)·수동=코드 input.
     // ★`pass` 는 코드 필드 자체가 없다 — 세그먼트는 **딥링크로 방을 아는 때만** 뜬다
     //   (코드도 모르는데 「이 기기를 돌려 쓰기」를 고르면 넣을 방이 없다).
-    { showCodeInput: !roomId, max: todayStr(),
+    { showCodeInput: !roomId, max: todayStr(), selfMinAge: guestMinAgeNow, // C199 — 손님 본인 칸 나이 문장
       mode: _passMode, showModes: !!roomId, ordinal: _passOrdinal, spicy: _roomSpicy },
     {
       onMode: (m) => {
@@ -795,7 +809,7 @@ function renderForm(root, roomId) {
       onJoin: async ({ code, birth: b, nickname, valid }) => {
         if (!roomId && !code) return void form.showError(t('join.needCode'));
         if (!b) return void form.showError(t('birth.fillAll'));
-        if (!valid) return void (form.birthInlineUp() || form.showError(t('birth.invalid')));
+        if (!valid) return void (form.birthInlineUp() || form.showError(guestBirthErrorText(b))); // C199
         form.busy(true);
         /* ★(180) E1 — 나라 하한 문(코드 길 resolve · 링크 길 join 둘 다의 앞 · 요청 0). 기다리는 동안 단추는 잠겨 있다(두 번 탭 0). */
         const young = await guestAgeNote(b);
@@ -933,7 +947,7 @@ function renderComplete(root, payload) {
     if (!birth.isValid()) {
       if (birth.validate() === 'error') { note.hidden = true; note.textContent = ''; return; } // 0362 F3 — 인라인이 선 갈래는 노트 0
       note.hidden = false;
-      note.textContent = t('birth.invalid');
+      note.textContent = guestBirthErrorText(b); // C199 — 「나」 길: 사유별 · 하한 미달 = 기존 나이 문장
       return;
     }
     note.hidden = true;

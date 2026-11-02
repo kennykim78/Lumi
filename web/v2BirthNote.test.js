@@ -4,13 +4,13 @@
  *
  *   면 넷 = 궁합 상대 칸(`#/v2/couple`) · 그 사람 보기(`#/v2/curious`) · 보드(`#/v2/board` · 줄마다) · 두 사람 방 손님(`join.html?room=` · 19b).
  *   입력 = 빈칸 · 덜 적음(199502) — 네 면 · 430 · 360 · 제출 단추 **두 번** · N=3 같은 원자료.
- *   + 궁합 · 그 사람 보기 × {없는 날 19950230 · 미래 20990101} = v1 짝 판정(isEligibleBirth(v,{minAge:10}) · app.js isPlausibleBirth) → `birth.invalid`.
+ *   + 궁합 · 그 사람 보기 × {없는 날 19950230 · 미래 20990101} = v1 짝 판정(isEligibleBirth(v,{minAge:10}) · app.js isPlausibleBirth) → 없는 날 `birth.invalid` · 미래 `birth.future`(C199).
  *   + 음력 오류 경로(KR 피커 · 궁합 · 방 손님): 일곱 자리 「다음」 → 음력 → 범위 밖 여덟 자리 「다음」.
  *
  *   ⓐ 보이는 오류 문장 = 안 읽힌 칸 수(한 칸 면 = 1 · 보드 = 줄 수 · 칸마다 1) 이고 전부 `.feedback-field-error` · 칸에 aria-describedby = 그 노드 · aria-invalid=true
  *      (그 밖에 새로 보인 글자 잎 = 0 — 옛 노트가 서면 여기서 운다)
  *   ⓑ 그 노드 = 그 칸 **바로 뒤 형제**(피커가 있으면 칸과 피커 사이 — 음력 오류와 같은 자리)
- *   ⓒ 글 = KO `birth.fillAll` (없는 날 · 미래 = KO `birth.invalid`)
+ *   ⓒ 글 = KO `birth.fillAll` (없는 날 = KO `birth.invalid` · 미래 = KO `birth.future` · C199)
  *   ⓓ 그 칸 input 뒤 그 칸 오류 0 · aria-invalid 0 (보드 = 그 줄만 · 다른 줄 오류는 남는다)
  *   ⓔ 360 빈칸 = 노드 전체가 스크롤 0 의 첫 화면 안(docBottom ≤ 창 높이 − 탭바) · 누른 자리 그대로 = 노드 전체가 창 안
  *   ⓕ 음력 경로 = 노드 하나 · 글 = KO `onboarding.lunarOutOfRange` (fillAll 동시 0)
@@ -125,13 +125,14 @@ const BASE_CASES = Object.freeze([
 /* 없는 날 · 미래 = v1 짝 판정(§16-2 2) — 궁합 · 그 사람 보기만(보드 · 방 손님 판정 손 0). 칸이 꽉 찼으니(maxLength) 걷기는 지우기 한 번. */
 const PAIR_CASES = Object.freeze([
   Object.freeze({ id: 'noday', value: '19950230', want: KO.birth.invalid, clear: ['End', 'Backspace'] }),
-  Object.freeze({ id: 'future', value: '20990101', want: KO.birth.invalid, clear: ['End', 'Backspace'] }),
+  /* C199(판정 0400 §6) — 미래는 제 문장 birth.future(옛 birth.invalid 의 「(미래 날짜는…)」 꼬리가 갈라져 나갔다) · 없는 날은 그대로 birth.invalid. */
+  Object.freeze({ id: 'future', value: '20990101', want: KO.birth.future, clear: ['End', 'Backspace'] }),
 ]);
 const PAIR_SURFACES = Object.freeze(['couple', 'curious']);
 const SIZES = Object.freeze([[430, 932], [360, 800]]);
 
 for (const s of SURFACES) if (typeof s.go !== 'string' || !s.go) throw new Error(`KO 단추 글자 없음 — ${s.id}`);
-for (const k of ['fillAll', 'invalid']) if (typeof KO.birth[k] !== 'string' || !KO.birth[k]) throw new Error(`KO birth.${k} 없음`);
+for (const k of ['fillAll', 'invalid', 'future']) if (typeof KO.birth[k] !== 'string' || !KO.birth[k]) throw new Error(`KO birth.${k} 없음`);
 for (const k of ['lunarOutOfRange', 'calendarLunar']) if (typeof KO.onboarding[k] !== 'string' || !KO.onboarding[k]) throw new Error(`KO onboarding.${k} 없음`);
 
 /** 누르기 전 — **보이는** 요소에 표지(숨어 있다가 선 줄도 「새 줄」 로 잡히게). */

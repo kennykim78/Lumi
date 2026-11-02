@@ -17,7 +17,7 @@
 import { t } from '../i18nClient.js';
 import { loadV2Pack } from '../v2Pack.js';
 import { judgeToday } from '../../engine/judge.js';
-import { digitsToISO, isEligibleBirth } from '../ui/birthField.js';
+import { digitsToISO, isEligibleBirth, birthReason, birthErrorKey } from '../ui/birthField.js';
 /* ★부르는 이름 — 기기 안에만 · ⛔계산 인자로 안 간다(03장 한 줄). */
 import { saveCallName, callNameOf } from '../callName.js';
 /* ★궁합 면이 넘긴 상대 — 왕복 손(메모리만 · 0336 §2-2 ①). */
@@ -163,7 +163,7 @@ export function renderV2CuriousSteps(when) {
     /* ★안 읽힌 생일 · 없는 날 · 미래 = 그 칸 fieldError(targetForm · 판정 0366 §16-2 1 · 1′ · 2 · design.md §10 계층 1) ·
        판정 = v1 짝(isEligibleBirth(v,{minAge:10}) = app.js isPlausibleBirth) · 글자 = 빈칸 · 덜 적음 birth.fillAll / 읽힌 여덟 자리 birth.invalid ·
        쌓임 0 · 칸 입력이 걷는다(아래). 이 칸엔 피커가 없다. */
-    if (!birth || !isEligibleBirth(birth, { minAge: 10 })) { form.showBirthNote(t(birth ? 'birth.invalid' : 'birth.fillAll')); return; }
+    if (!birth || !isEligibleBirth(birth, { minAge: 10 })) { form.showBirthNote(t(birth ? birthErrorKey(birthReason(birth, { minAge: 10 })) : 'birth.fillAll')); return; } // C199 — 사유별
     form.hideBirthNote();
     /* ★부르는 이름 — **기기 안에만** · ⛔아래 `judgeToday` 는 **생일만** 받는다(03장 한 줄).
        ★빈 칸 = 사람이 지웠다(공용 칸이 저장된 이름을 다시 채운다 · 0336 §2-2 ②). */

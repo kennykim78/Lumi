@@ -12,6 +12,7 @@ import {
   isAgeConfirmed,
   confirmAge,
   getMinAge,
+  fallbackMinAge,
   isSpicyOptedOut,
   setSpicyOptOut,
   clearSettings,
@@ -49,7 +50,7 @@ import { sectionIcon } from './ui/sectionIcon.js';
 import { ReportView } from './ui/ReportView.js';
 import { ShareCard } from './ui/ShareCard.js';
 import { BirthInput, HourSelect } from './ui/BirthInput.js';
-import { isEligibleBirth, digitsToISO, isoToDisplay, selfBirthVerdict } from './ui/birthField.js';
+import { isEligibleBirth, digitsToISO, isoToDisplay, selfBirthVerdict, birthReason, birthErrorKey, birthErrorLabels } from './ui/birthField.js';
 import { TodayCard } from './ui/TodayCard.js';
 // (RoomCode 컴포넌트는 6c/6d 컴프 모듈이 코드·QR·공유를 소유하면서 소비처 0 — import 제거. 파일은 잔존.)
 import { ConnectionBanner } from './ui/ConnectionBanner.js';
@@ -1069,9 +1070,11 @@ function buildHourOptions() {
  * 생년월일 선택 패널 라벨 묶음(BirthPicker/BirthInput 주입 · 불변 #2).
  * BirthPicker 는 노출 문자열 리터럴 0 이므로 라벨을 전부 t() 로 주입받는다.
  * yearValue/monthValue/dayAria 는 '{y}년' 류 **템플릿 원문**을 넘긴다(치환은 BirthPicker 소관).
+ * C199 — 오류 라벨 셋(invalid · future · underMin) = birthErrorLabels · 「나」 칸(설정)은 opts.selfMinAge 로 하한 미달 = 기존 나이 문장.
+ * @param {{selfMinAge?: () => number}} [opts]
  * @returns {object} BirthPicker labels
  */
-function buildBirthPickerLabels() {
+function buildBirthPickerLabels(opts = {}) {
   return {
     year: t('birth.yearLabel'),
     month: t('birth.monthLabel'),
@@ -1083,7 +1086,7 @@ function buildBirthPickerLabels() {
     openCta: t('birth.pickerOpen'),
     closeCta: t('birth.pickerClose'),
     panelAria: t('birth.pickerAria'),
-    invalid: t('birth.invalid'),
+    ...birthErrorLabels(t, opts),
   };
 }
 /**
@@ -2669,7 +2672,7 @@ function renderToday() {
       // 0362 F3 — 칸 인라인 오류가 선 갈래는 폼 노트 0(한 자리에 한 피드백).
       if (input.validate() === 'error') { note.hidden = true; note.textContent = ''; return; }
       note.hidden = false;
-      note.textContent = t('birth.invalid');
+      note.textContent = t(birthNoteKey(birth)); // C199 — 사유별
       return;
     }
     note.hidden = true;
@@ -3652,6 +3655,10 @@ async function softRevealFull(room, resultSlot, situation, opts = {}) {
 function isPlausibleBirth(v) {
   return isEligibleBirth(v, { minAge: 10 });
 }
+/** C199 — isPlausibleBirth 에 떨어진 생일의 노트 키(사유별: invalid · future · underMin · 같은 하한 10). 통과한 값을 주면 던진다. */
+function birthNoteKey(v) {
+  return birthErrorKey(birthReason(v, { minAge: 10 }));
+}
 
 /* 엔트리 입력(numeric 텍스트) 값 읽기/채우기 — friend-entry.js/dating-entry.js data-role 규약.
  * 입력값은 'YYYY.MM.DD' 표시문자열 → digitsToISO 로 'YYYY-MM-DD'(시드 계약) 산출. */
@@ -3872,7 +3879,7 @@ function renderCoupleEntry(situation, query = {}) {
   const revealWithPartner = async (partnerBirth) => {
     if (!isPlausibleBirth(partnerBirth)) {
       if (datingEntry && datingEntry.validateBirth() === 'error') { note.hidden = true; note.textContent = ''; return; }
-      showNote(t(partnerBirth ? 'birth.invalid' : 'birth.fillAll')); // 0364 O2 — 빈칸 · 덜 적음 = 한 문장
+      showNote(t(partnerBirth ? birthNoteKey(partnerBirth) : 'birth.fillAll')); // 0364 O2 · C199 사유별 — 빈칸 · 덜 적음 = 한 문장
       return;
     }
     note.hidden = true;
@@ -3902,7 +3909,7 @@ function renderCoupleEntry(situation, query = {}) {
       /* 0362 F3T D1 — 노트 숨김은 칸 단위: 인라인이 선 칸 말고 다른 칸이 빈칸 · 덜 적음('none')이면 노트도 선다(인라인 1 + 노트 1). */
       const slots = pairEntry ? pairEntry.validateSlots() : null;
       if (slots && (slots.a === 'error' || slots.b === 'error') && slots.a !== 'none' && slots.b !== 'none') { note.hidden = true; note.textContent = ''; return; }
-      showNote(t(birthA && birthB ? 'birth.invalid' : 'birth.fillAll')); // 0364 O2 — 빈칸 · 덜 적음 = 한 문장
+      showNote(t(birthA && birthB ? birthNoteKey(isPlausibleBirth(birthA) ? birthB : birthA) : 'birth.fillAll')); // 0364 O2 · C199 사유별(먼저 떨어진 칸) — 빈칸 · 덜 적음 = 한 문장
       return;
     }
     note.hidden = true;
@@ -4248,7 +4255,7 @@ function renderCouple(query = {}) {
       // 0362 F3 — 칸 인라인 오류가 선 갈래는 폼 노트 0(한 자리에 한 피드백).
       if (!selfMode() && inputA.validate() === 'error') { note.hidden = true; note.textContent = ''; return; }
       note.hidden = false;
-      note.textContent = t(a.birth ? 'birth.invalid' : 'birth.fillAll'); // 0364 O2
+      note.textContent = t(a.birth ? birthNoteKey(a.birth) : 'birth.fillAll'); // 0364 O2 · C199 사유별
       return;
     }
     note.hidden = true;
@@ -4279,7 +4286,7 @@ function renderCouple(query = {}) {
       const errB = inputB.validate();
       if ((errA === 'error' || errB === 'error') && errA !== 'none' && errB !== 'none') { note.hidden = true; note.textContent = ''; return; }
       note.hidden = false;
-      note.textContent = t('birth.invalid');
+      note.textContent = t(birthNoteKey(!a.valid ? a.birth : b.birth)); // C199 — 사유별(먼저 떨어진 칸)
       return;
     }
     note.hidden = true;
@@ -4521,7 +4528,7 @@ function curiousSelfGate(onDone) {
     if (!birth || !input.isValid()) {
       if (birth && input.validate() === 'error') { note.hidden = true; note.textContent = ''; return; } // 0362 F3 — 인라인이 선 갈래는 노트 0
       note.hidden = false;
-      note.textContent = t(birth ? 'birth.invalid' : 'birth.fillAll'); // 0364 O2
+      note.textContent = t(birth ? birthNoteKey(birth) : 'birth.fillAll'); // 0364 O2 · C199 사유별
       return;
     }
     // 내 생일 로컬 저장(부산물 · getSoloUser 가 setSelfBirth 수행). 서버 전송 0.
@@ -4615,7 +4622,7 @@ function curiousTargetPicker(self, query, resultSlot, markResult, rv) {
     if (!birth || !input.isValid()) {
       if (birth && input.validate() === 'error') { note.hidden = true; note.textContent = ''; return; } // 0362 F3 — 인라인이 선 갈래는 노트 0
       note.hidden = false;
-      note.textContent = t(birth ? 'birth.invalid' : 'birth.fillAll'); // 0364 O2
+      note.textContent = t(birth ? birthNoteKey(birth) : 'birth.fillAll'); // 0364 O2 · C199 사유별
       return;
     }
     note.hidden = true;
@@ -5941,7 +5948,7 @@ function renderPartyCreate() {
       /* 0361 L1 — 칸 인라인 오류가 선 갈래(양력 없는 날 · 미래)는 아래 노트 0(한 자리에 한 피드백). 인라인이 없으면 노트가 말한다. */
       if (hostInput && hostInput.validate() === 'error') { note.hidden = true; note.textContent = ''; return; }
       note.hidden = false;
-      note.textContent = t('birth.invalid');
+      note.textContent = t(birthNoteKey(host.birth)); // C199 — 사유별
       return;
     }
     note.hidden = true;
@@ -6581,7 +6588,7 @@ function peopleAddForm(onDone, opts = {}) {
     if (birth && !input.isValid()) {
       if (input.validate() === 'error') { note.hidden = true; note.textContent = ''; return; } // 0362 F3 — 인라인이 선 갈래는 노트 0
       note.hidden = false;
-      note.textContent = t('birth.invalid');
+      note.textContent = t(birthNoteKey(birth)); // C199 — 사유별
       return;
     }
     note.hidden = true;
@@ -7249,6 +7256,10 @@ function settingsBuildEditor(rowKey, moduleEl) {
     //   다시 열 때 = 음력 메타의 **음력 날짜 글자** · 음력 골라짐 · 윤달 답 복원(C9 · §10-5) — 양력 사용자는 옛 프리필 그대로.
     const restore = entryFromMeta(getSelfBirthCal(), getSelfBirth() || '');
     const calendar = selfBirthCalendar(restore);
+    // 국가별 최소연령은 편집기를 세울 때 미리 읽는다 → 저장 탭은 동기 그대로(준비 전 탭만 한 번 기다림).
+    //   C199 — 칸(피커 라벨)보다 먼저 선언한다: 피커가 「나」 하한 미달 문장을 그릴 때 이 값을 읽는다.
+    let minAge = null;
+    const minAgeReady = getMinAge(getCountry()).then((n) => { minAge = n; });
     const input = BirthInput({
       groupLabel: '',
       birthLabel: t('birth.label'),
@@ -7256,7 +7267,7 @@ function settingsBuildEditor(rowKey, moduleEl) {
       showNickname: false,
       max: todayStr(),
       value: calendar ? restore.text : (getSelfBirth() || ''),
-      pickerLabels: buildBirthPickerLabels(),
+      pickerLabels: buildBirthPickerLabels({ selfMinAge: () => (minAge != null ? minAge : fallbackMinAge(getCountry())) }), // C199 — 「나」 칸: 하한 미달 = 기존 나이 문장
       pickerOpen: 'collapsible',
       calendar,
     });
@@ -7268,9 +7279,6 @@ function settingsBuildEditor(rowKey, moduleEl) {
     if (numericField) numericField.addEventListener('input', () => { note.hidden = true; note.textContent = ''; });
     const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
     saveBtn.type = 'button';
-    // 국가별 최소연령은 편집기를 세울 때 미리 읽는다 → 저장 탭은 동기 그대로(준비 전 탭만 한 번 기다림).
-    let minAge = null;
-    const minAgeReady = getMinAge(getCountry()).then((n) => { minAge = n; });
     saveBtn.addEventListener('click', async () => {
       const read = readSelfBirthEntry(input.readEntry()); // 달력 갈래를 아는 읽기 하나(§10-5)
       if (read.status === 'lunarInvalid' || read.status === 'lunarOutOfRange') {
@@ -7287,11 +7295,15 @@ function settingsBuildEditor(rowKey, moduleEl) {
       // 0336 A5 — 온보딩과 같은 연령 상수(getMinAge: KR 13·VN 16)·같은 판정(selfBirthVerdict). 미달 문구 = onboarding.tooYoung({age}) — 온보딩과 같은 키(고정 만 10세 문구는 실제 하한과 달라 거짓).
       if (minAge == null) await minAgeReady;
       const verdict = birth ? selfBirthVerdict(birth, minAge) : 'invalid';
-      if (verdict === 'tooYoung') { note.hidden = false; note.textContent = t('onboarding.tooYoung', { age: minAge }); return; }
+      if (verdict === 'tooYoung') {
+        /* C199 — 하한(10) 미달은 칸 인라인이 이미 같은 나이 문장을 세웠다 → 노트 0(한 자리에 한 피드백) · 10~나라 하한은 인라인 0 → 노트. */
+        if (input.validate() === 'error') { note.hidden = true; note.textContent = ''; return; }
+        note.hidden = false; note.textContent = t('onboarding.tooYoung', { age: minAge }); return;
+      }
       if (verdict !== 'ok') {
         /* 0360 §13 D5 — 인라인 오류가 선 갈래는 노트 0(한 자리에 한 피드백) · 덜 적음(birth 없음)은 노트가 말한다. */
         if (birth && input.validate() === 'error') { note.hidden = true; note.textContent = ''; return; }
-        note.hidden = false; note.textContent = t(birth ? 'birth.invalid' : 'birth.fillAll'); return; // 0364 O2
+        note.hidden = false; note.textContent = t(birth ? birthErrorKey(verdict) : 'birth.fillAll'); return; // 0364 O2 · C199 사유별(invalid · future)
       }
       getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
       setSelfBirthCal(read.meta); // 음력이면 메타 · 양력이면 키를 지운다(로컬 · 서버 0)
@@ -7730,16 +7742,18 @@ function renderOnboardingProfile(root, minAge, onDone) {
     const birth = read.status === 'ok' ? read.birth : '';
     // 형식·실재 날짜·미래 차단·연도 하한(기존 규칙 그대로 · isPlausibleBirth 재사용).
     const verdict = birth ? selfBirthVerdict(birth, minAge) : 'invalid'; // 설정과 같은 공용 판정(0336 A5)
-    if (verdict === 'invalid') {
+    if (verdict === 'invalid' || verdict === 'future') { // C199 — 미래는 제 갈래(birth.future) · 하한 미달은 아래 tooYoung
       /* 0360 §13 D5 — 생일 칸에 인라인 오류가 서는 갈래(양력 없는 날 · 미래)는 아래 노트 0 · 인라인만(한 자리에 한 피드백).
          양력이 8 자리 덜 찼으면(birth 없음) 인라인이 없으므로 노트가 말한다(막다른 길 방지). */
       if (birth && form.validateBirth() === 'error') note.hidden = true;
-      else showNote(t(birth ? 'birth.invalid' : 'birth.fillAll')); // 0364 O2 — 덜 적음 = 한 문장
+      else showNote(t(birth ? birthErrorKey(verdict) : 'birth.fillAll')); // 0364 O2 — 덜 적음 = 한 문장 · C199 사유별
       form.focusBirth();
       return;
     }
     // 연령 게이트 통합: 만 나이 < minAge → 차단(홈 진입 금지). minAge = getMinAge(country) KR 13 · VN 16.
     if (verdict === 'tooYoung') {
+      /* C199 — 하한(10) 미달은 칸 인라인이 이미 같은 나이 문장을 세웠다 → 노트 0 · 10~나라 하한은 인라인 0 → 노트. */
+      if (form.validateBirth() === 'error') { note.hidden = true; form.focusBirth(); return; }
       showNote(t('onboarding.tooYoung', { age: minAge }));
       return;
     }
@@ -7771,6 +7785,7 @@ function renderOnboardingProfile(root, minAge, onDone) {
     moduleEl,
     {
       birth: '', name: '', hour: '',
+      minAge, // C199 — 「나」 칸 하한 미달 = 기존 나이 문장(onboarding.tooYoung)
       hourOptions: buildHourOptions().map((o) => ({ value: String(o.value), label: o.label })),
       calendar: selfBirthCalendar(), // 음력 · 윤달(표 있는 나라만 · 0360 O1)
     },

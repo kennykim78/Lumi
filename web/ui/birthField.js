@@ -68,29 +68,102 @@ export function digitsToISO(str) {
  * @returns {boolean}
  */
 export function isEligibleBirth(iso, opts = {}) {
-  const s = String(iso == null ? '' : iso);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
-  const [y, m, d] = s.split('-').map(Number);
-  if (y < MIN_BIRTH_YEAR) return false;
-  const dt = new Date(`${s}T00:00:00`);
-  if (dt.getFullYear() !== y || dt.getMonth() + 1 !== m || dt.getDate() !== d) return false;
-  const asOf = opts.asOf || todayISO();
-  if (s > asOf) return false; // 미래 생일 차단
-  const minAge = opts.minAge == null ? DEFAULT_MIN_AGE : opts.minAge;
-  if (ageOf(s, asOf) < minAge) return false;
-  return true;
+  return birthReason(iso, opts) === 'ok';
 }
 
 /**
- * 내 생일(self) 판정 — 온보딩·설정 공용(0336 A5). minAge 는 호출부가 getMinAge(country)(KR 13·VN 16)로 준다.
- * 형식·실재·미래·연도 하한은 위젯 공통 하한(DEFAULT_MIN_AGE)으로 먼저 거르고, 그 뒤 국가 연령 미달만 갈라 낸다.
+ * 생일 사유(C199 · 판정 0400 §7-2) — 판정 순서는 옛 isEligibleBirth 그대로:
+ *   형식 → 연도 하한(1900) → 실재(역검증) = 'invalid' · 미래 = 'future' · 최소 나이 미달 = 'underMin' · 통과 = 'ok'.
+ * @param {string} iso 'YYYY-MM-DD'
+ * @param {{minAge?:number, asOf?:string}} [opts]
+ * @returns {'ok'|'invalid'|'future'|'underMin'}
+ */
+export function birthReason(iso, opts = {}) {
+  const s = String(iso == null ? '' : iso);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return 'invalid';
+  const [y, m, d] = s.split('-').map(Number);
+  if (y < MIN_BIRTH_YEAR) return 'invalid';
+  const dt = new Date(`${s}T00:00:00`);
+  if (dt.getFullYear() !== y || dt.getMonth() + 1 !== m || dt.getDate() !== d) return 'invalid';
+  const asOf = opts.asOf || todayISO();
+  if (s > asOf) return 'future'; // 미래 생일 차단
+  const minAge = opts.minAge == null ? DEFAULT_MIN_AGE : opts.minAge;
+  if (ageOf(s, asOf) < minAge) return 'underMin';
+  return 'ok';
+}
+
+/** 사유 → i18n 키(한 곳 · C199). 「나」 길의 나이 미달(tooYoung)은 여기 오지 않는다 — 그 길의 기존 나이 문장. */
+const BIRTH_ERROR_KEY = Object.freeze({
+  invalid: 'birth.invalid',
+  future: 'birth.future',
+  underMin: 'birth.underMin',
+});
+
+/**
+ * @param {'invalid'|'future'|'underMin'} reason
+ * @returns {string} i18n 키
+ */
+export function birthErrorKey(reason) {
+  const k = Object.prototype.hasOwnProperty.call(BIRTH_ERROR_KEY, reason) ? BIRTH_ERROR_KEY[reason] : null;
+  if (!k) throw new Error(`birthErrorKey: unknown reason ${reason}`); // 모르면 터진다
+  return k;
+}
+
+/**
+ * 피커 오류 라벨 셋(invalid · future · underMin) — t 는 호출부가 준다(이 모듈은 i18n 무접촉).
+ * `selfMinAge`(「나」 칸 · 온보딩 · 설정 · 손님 본인)를 주면 underMin 대신 그 길의 기존 나이 문장
+ * `onboarding.tooYoung({age: 그 나라 하한})` — 하한이 늦게 오므로 함수로 두고 그릴 때 읽는다.
+ * @param {(key:string, params?:object) => string} t
+ * @param {{selfMinAge?: () => number}} [opts]
+ * @returns {{invalid:string, future:string, underMin:string|(() => string)}}
+ */
+export function birthErrorLabels(t, opts = {}) {
+  const selfMinAge = opts.selfMinAge;
+  return {
+    invalid: t(birthErrorKey('invalid')),
+    future: t(birthErrorKey('future')),
+    underMin: typeof selfMinAge === 'function'
+      ? () => t('onboarding.tooYoung', { age: selfMinAge() })
+      : t(birthErrorKey('underMin'), { age: DEFAULT_MIN_AGE }),
+  };
+}
+
+/**
+ * 라벨 묶음에서 사유의 글자(함수 라벨이면 지금 부른다).
+ * @param {object} labels
+ * @param {'invalid'|'future'|'underMin'} reason
+ * @returns {string}
+ */
+export function birthErrorLabel(labels, reason) {
+  birthErrorKey(reason); // 모르는 사유(ok 등)는 던진다
+  const l = labels ? labels[reason] : null;
+  return typeof l === 'function' ? l() : l;
+}
+
+/**
+ * invalid 만 주고 future · underMin 이 빠진 라벨 묶음은 생성 때 던진다(옛 한 문장으로 조용히 떨어지지 않게).
+ * @param {object} labels
+ */
+export function assertBirthErrorLabels(labels) {
+  if (!labels || !labels.invalid) return;
+  if (!labels.future || !labels.underMin) {
+    throw new Error('BirthPicker: labels.invalid needs labels.future and labels.underMin (C199)');
+  }
+}
+
+/**
+ * 내 생일(self) 판정 — 온보딩·설정·손님 공용(0336 A5). minAge 는 호출부가 getMinAge(country)(KR 13·VN 16)로 준다.
+ * 형식·실재·연도 하한 = 'invalid' · 미래 = 'future' · 위젯 하한(10) 미달도 국가 하한 미달도 = 'tooYoung'(C199 —
+ * 옛 판은 10 미달을 'invalid' 로 돌려 5 세 「나」 가 「미래 날짜」 문장을 봤다).
  * @param {string} iso 'YYYY-MM-DD'
  * @param {number} minAge 이 country 최소연령
  * @param {string} [asOf]
- * @returns {'ok'|'invalid'|'tooYoung'}
+ * @returns {'ok'|'invalid'|'future'|'tooYoung'}
  */
 export function selfBirthVerdict(iso, minAge, asOf) {
-  if (!isEligibleBirth(iso, { asOf })) return 'invalid';
+  const r = birthReason(iso, { asOf });
+  if (r === 'invalid' || r === 'future') return r;
+  if (r === 'underMin') return 'tooYoung';
   return ageOf(iso, asOf) < minAge ? 'tooYoung' : 'ok';
 }
 

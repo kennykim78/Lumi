@@ -20,7 +20,7 @@
 //   partnerBirth = 'YYYY-MM-DD'(빈값 가능 · onSoloStart 은 상대 없이 반쪽 진입).
 
 import { t } from '../i18nClient.js';
-import { formatBirthDigits, digitsToISO } from '../ui/birthField.js';
+import { formatBirthDigits, digitsToISO, birthErrorLabels } from '../ui/birthField.js';
 import { mountBirthPicker } from '../ui/BirthPicker.js';
 
 /** 생년월일 선택 패널 라벨(불변 #2 — BirthPicker 는 리터럴 0 이라 t() 주입 필수). */
@@ -36,7 +36,7 @@ function birthPickerLabels() {
     openCta: t('birth.pickerOpen'),
     closeCta: t('birth.pickerClose'),
     panelAria: t('birth.pickerAria'),
-    invalid: t('birth.invalid'),
+    ...birthErrorLabels(t), // C199 — 상대 칸: invalid · future · underMin(만 10)
   };
 }
 

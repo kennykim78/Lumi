@@ -21,7 +21,7 @@ import { ConnectionBanner } from '../ui/ConnectionBanner.js';
 import { renderTo as renderQrTo } from '../qr.js';
 import { joinUrlFor } from '../urls.js';
 import { BirthPicker } from '../ui/BirthPicker.js';
-import { digitsToISO } from '../ui/birthField.js';
+import { digitsToISO, birthReason, birthErrorKey } from '../ui/birthField.js';
 import { lunarTableFor, readBirthEntry, lunarMonthView, LUNAR_YEARS } from '../lunarCalendar.js';
 import { line, backButton, ensureV2Styles, NAME_MAX } from './v2-skeleton-bits.js';
 import { curiousSignal0 } from './v2-curious-steps.js';
@@ -448,7 +448,7 @@ export function guestJoinView({ hostName, today, pickerLabels, calendar = null, 
        피커가 오류를 세운 칸은 여기서 같은 갈래로 막는다(미래 · 음력과 같은 처리). */
     const pickerErr = !!read.birth && picker.validate() === 'error';
     if (!read.birth || read.birth > today || pickerErr) {
-      if (picker.validate() !== 'error') birthError(t('birth.invalid'));
+      if (picker.validate() !== 'error') birthError(t(birthErrorKey(birthReason(read.birth || '', { asOf: today, minAge: 0 })))); // C199 — 이 갈래 = 빈 날(invalid) · 미래(future) · 하한은 손님 나이 문(join.js) 몫이라 0
       else { showNote(''); revealFieldError(input); }   // ★피커 오류를 제출이 본 순간(0366 §19-2 D1′)
       return;
     }

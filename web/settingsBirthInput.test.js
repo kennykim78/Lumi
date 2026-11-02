@@ -4,7 +4,7 @@
  *   T1 네이티브 `input[type=date]` 가 설정 화면 어디에도 없다(HEAD 에선 있었다 = 빨강).
  *   T2 타이핑 '1990.05.17' → 저장 → `lumi:selfBirth` = '1990-05-17'(이전과 같은 ISO 문자열) · 성공 문구 그대로.
  *   T3 피커(연 select + 월 select + 일 칸) 로 고른 날 → 저장 → 같은 ISO.
- *   T4 미래·오늘·달력에 없는 날·만 10세 미만 → `birth.invalid`(인라인) · 덜 적음 → `birth.fillAll`(0364 O2) ·
+ *   T4 미래 → `birth.future` · 오늘·만 10세 미만 → `onboarding.tooYoung`{13}(「나」 칸 · C199) · 달력에 없는 날 → `birth.invalid`(전부 인라인) · 덜 적음 → `birth.fillAll`(0364 O2) ·
  *      빈 값만 `today.needBirth` · 저장값 불변 (0334 B7 qa: 값이 보이는데 「넣어주세요」는 틀린 말이었다).
  *   T5 다른 행(이름·생시·언어·삭제)의 편집기·행 outerHTML 이 **부모 커밋 고정본**과 바이트 같다
  *      (`settingsBirthInput.parent-rows.json` · 덤프는 `B7_DUMP` 가 있으면 파일로). 뮤테이션 M4(이름 placeholder 'MUT') = 빨강.
@@ -53,10 +53,12 @@ const SEED_BIRTH = '1985-03-02';
 const OTHER_ROWS = ['name', 'hour', 'language', 'delete'];
 /* T4 [입력, 기대 문구] — 시계 고정 2026-08-05(harness-clock). 값이 보이게 들어 있으면 birth.invalid(0334 B7 qa). */
 const REJECTS = [
-  ['2027.01.01', KO.birth.invalid], // 미래
-  ['2026.08.05', KO.birth.invalid], // 오늘(만 10세 미만)
+  /* C199(판정 0400 §6) — 옛 판은 넷 다 birth.invalid(「(미래 날짜는 넣을 수 없어요)」 꼬리)였다 = 오늘 · 만 10세 미만엔 거짓.
+     설정 = 「나」 칸 → 하한 미달은 기존 나이 문장 onboarding.tooYoung{age: KR 13}(T6a 와 같은 하한) · 미래 = birth.future. */
+  ['2027.01.01', KO.birth.future], // 미래
+  ['2026.08.05', KO.onboarding.tooYoung.replace('{age}', '13')], // 오늘(만 10세 미만 · 「나」)
   ['1990.02.31', KO.birth.invalid], // 달력에 없는 날
-  ['2020.01.01', KO.birth.invalid], // 만 10세 미만
+  ['2020.01.01', KO.onboarding.tooYoung.replace('{age}', '13')], // 만 10세 미만(「나」)
   ['1990.05', KO.birth.fillAll], // 덜 적음 — 0364 O2: 빈칸 · 덜 적음 = 한 문장(birth.fillAll)
   ['', KO.today.needBirth], // 빈 값
 ];
@@ -266,7 +268,7 @@ test('T3 ★피커로 고른 날 → 같은 ISO 문자열 저장', { skip: SKIP 
   assert.equal(r.picked.note, KO.settings.selfBirthSaved);
 });
 
-test('T4 ★미래·오늘·없는 날·만 10세 미만 → birth.invalid(인라인) · 덜 적음 → birth.fillAll(0364 O2) · 빈 값만 today.needBirth · 저장값 불변', { skip: SKIP }, async () => {
+test('T4 ★미래 → birth.future · 오늘·만 10세 미만 → onboarding.tooYoung · 없는 날 → birth.invalid(인라인 · C199) · 덜 적음 → birth.fillAll(0364 O2) · 빈 값만 today.needBirth · 저장값 불변', { skip: SKIP }, async () => {
   const r = await walk();
   assert.equal(r.rejects.length, REJECTS.length);
   for (const [i, x] of r.rejects.entries()) {

@@ -35,7 +35,7 @@ import { judgePair } from '../../engine/judge.js';
 import { deckOrder, pairDeckId } from '../../engine/tarot2/spread.js';
 import { setPicksOnce, setScene, readAction } from '../actionStore.js';
 import { stampOf } from '../selfStamp.js';
-import { digitsToISO, isoToDisplay, isEligibleBirth } from '../ui/birthField.js';
+import { digitsToISO, isoToDisplay, isEligibleBirth, birthReason, birthErrorKey } from '../ui/birthField.js';
 /* ★상대 생일 칸의 달력 고르기(판정 0364 덧 ② · 0362 §9-4 D-h) — 「나」와 같은 피커 · 달력 옵션은 라우트가 준다(표 있는 나라만). */
 import { BirthPicker } from '../ui/BirthPicker.js';
 import { foldOptional, textFieldValue } from '../ui/OptionalFold.js';
@@ -739,7 +739,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
     if (!targetBirth || !isEligibleBirth(targetBirth, { minAge: 10 })) {
       form.hideBirthNote();
       if (birthPicker && birthPicker.validate() === 'error') { form.revealBirth(); return; }   // ★피커 오류가 이긴다 · 제출이 본 순간 그 칸을 창 안으로(0366 §19-2 D1′)
-      form.showBirthNote(t(targetBirth ? 'birth.invalid' : 'birth.fillAll'));
+      form.showBirthNote(t(targetBirth ? birthErrorKey(birthReason(targetBirth, { minAge: 10 })) : 'birth.fillAll')); // C199 — 사유별(invalid · future · underMin)
       return;
     }
     form.hideBirthNote();

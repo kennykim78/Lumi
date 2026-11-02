@@ -121,7 +121,7 @@ export function targetForm(inputId, onGo, readBirth) {
      칸 바로 아래 · 아이콘 + 문구 · role=alert · aria-invalid · aria-describedby. 같은 칸 음력 오류(BirthPicker refreshValidity)와
      **한 노드**다(fieldError 가 같은 캡을 다시 쓴다 → 한 칸 한 문장이 구조로 선다). ⛔앞 판의 「다음」 바로 위 한 줄(v2-step__note)은 철회.
      ★처음엔 DOM 에 **없다**(누른 뒤에만 선다 → 첫 상태 폼은 앞 판과 같은 자식 · 같은 간격 · 0366 §14-3 X4).
-     글자 = 부르는 면이 준다(기본 birth.fillAll · 없는 날 · 미래 = birth.invalid · 새 글자 0).
+     글자 = 부르는 면이 준다(기본 birth.fillAll · 없는 날 = birth.invalid · 미래 = birth.future · 하한 미달 = birth.underMin — C199 birthErrorKey).
      ★걷기는 **이 부품이 세운 문장만** 걷는다 — 피커가 같은 노드에 제 문장(음력 오류 · 피커 invalid)을 썼으면 그 문장은 피커 몫이다. */
   let shown = null;
   const capText = () => {

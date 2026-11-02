@@ -32,7 +32,9 @@ import {
   daysInMonth,
   clampDay,
   monthGrid,
-  isEligibleBirth,
+  birthReason,
+  birthErrorLabel,
+  assertBirthErrorLabels,
 } from './birthField.js';
 import { fieldError } from './feedback/fieldError.js';
 
@@ -103,7 +105,7 @@ function makeTrack(groupLabel, options, onPick) {
  *     year?:string, month?:string, day?:string,
  *     yearValue?:string, monthValue?:string, dayAria?:string,
  *     weekdays?:string[], openCta?:string, closeCta?:string,
- *     panelAria?:string, invalid?:string
+ *     panelAria?:string, invalid?:string, future?:string, underMin?:string|(() => string)
  *   },
  *   calendar?: {
  *     table: object, lunar: {readBirthEntry, lunarMonthView, LUNAR_YEARS}, cal?: 'solar'|'lunar', leap?: boolean|null,
@@ -117,6 +119,7 @@ function makeTrack(groupLabel, options, onPick) {
 export function BirthPicker(opts = {}) {
   const input = opts.input;
   const labels = opts.labels || {};
+  assertBirthErrorLabels(labels); // C199 — invalid 만 주고 future · underMin 이 없으면 생성 때 던진다
   const asOf = opts.asOf || todayISO();
   const openMode = opts.open === undefined ? 'auto' : opts.open;
   const foldOnDone = opts.foldOnDone === true;
@@ -362,7 +365,8 @@ export function BirthPicker(opts = {}) {
       if (r.status === 'lunarInvalid') { fieldError(input, calLabels.lunarInvalid); return 'error'; }
       if (r.status === 'lunarOutOfRange') { fieldError(input, calLabels.lunarOutOfRange); return 'error'; }
       if (r.status !== 'ok') { fieldError(input, null); return 'none'; }
-      if (labels.invalid && !isEligibleBirth(r.birth, { asOf })) { fieldError(input, labels.invalid); return 'error'; }
+      const lr = labels.invalid ? birthReason(r.birth, { asOf }) : 'ok';
+      if (lr !== 'ok') { fieldError(input, birthErrorLabel(labels, lr)); return 'error'; } // C199 — 사유별 글자
       fieldError(input, null);
       return 'ok';
     }
@@ -373,7 +377,8 @@ export function BirthPicker(opts = {}) {
       fieldError(input, null);
       return 'none';
     }
-    if (labels.invalid && !isEligibleBirth(iso, { asOf })) { fieldError(input, labels.invalid); return 'error'; }
+    const reason = labels.invalid ? birthReason(iso, { asOf }) : 'ok';
+    if (reason !== 'ok') { fieldError(input, birthErrorLabel(labels, reason)); return 'error'; } // C199 — 사유별 글자(invalid · future · underMin)
     fieldError(input, null);
     return 'ok';
   }
