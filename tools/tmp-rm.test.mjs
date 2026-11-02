@@ -12,6 +12,7 @@
  *     그 루트에는 쓰지 않고, 정션 하나만 가리키게 했다가 `finally` 에서 /s 없이 푼다.
  *   - T6 은 진짜 `lumi-recover` 에 대해 `validate` 만 부른다(합성 문자열). realpath 쪽 보호는 **합성 보호 이름**
  *     (`protectedNames`)과 픽스처 정션으로 잰다. 실물 8.3 별칭은 그 볼륨에 8.3 이 켜져 있을 때만 단언된다(진단 줄에 찍는다).
+ *   - T9 posix 갈래는 `/tmp` 가 링크가 아닌 리눅스를 전제한다(macOS `/tmp → /private/tmp` 면 `realpath-outside` 로 다른 자리에서 선다 · 이 저장소 CI = ubuntu).
  */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,7 +21,7 @@ import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { validate, tmpRm, formatResult, PREFIX } from './tmp-rm.mjs';
+import { validate, tmpRm, formatResult, PREFIX, PROTECTED } from './tmp-rm.mjs';
 
 const WIN = process.platform === 'win32';
 const P = WIN ? path.win32 : path.posix;
@@ -247,4 +248,53 @@ test('T7 정상 삭제 — CLI 종료 0 · 출력 「지움 1 · 안쪽 링크 0
   const gone = spawnSync(process.execPath, [TOOL, target], { cwd: FX, encoding: 'utf8' });
   assert.equal(gone.status, 1);
   assert.ok(gone.stderr.includes('not-found'), gone.stderr);
+});
+
+test('T8 보호 이름은 합집합 — protectedNames 로 다른 이름을 보태도 · 빈 배열을 넘겨도 기본 보호(PROTECTED)는 못 뺀다 (0391 N1 · 파일 시스템을 안 만진다)', () => {
+  const w = { platform: 'win32', cwd: '' };
+  const x = { platform: 'posix', cwd: '' };
+  const name = PROTECTED[0];
+  const wp = path.win32.resolve('C:/tmp/' + name + '/sub');
+  const xp = '/tmp/' + name + '/sub';
+  const got = [];
+  for (const extra of [['x'], [], ['lumi-other']]) {
+    got.push(reasonOf(() => validate(wp, { ...w, protectedNames: extra })));
+    got.push(reasonOf(() => validate(xp, { ...x, protectedNames: extra })));
+  }
+  assert.deepEqual(got, got.map(() => 'recover-protected'));
+  // 보탠 이름도 여전히 보호한다(더하기).
+  assert.equal(reasonOf(() => validate(path.win32.resolve('C:/tmp/lumi-extra-prot/sub'), { ...w, protectedNames: ['lumi-extra-prot'] })), 'recover-protected');
+  assert.equal(reasonOf(() => validate('/tmp/lumi-extra-prot/sub', { ...x, protectedNames: ['lumi-extra-prot'] })), 'recover-protected');
+});
+
+test('T9 realpath 첫 마디 비교는 윈도에서 대소문자를 접는다 — 소문자 보호 이름 · 대문자 꼬리 디스크 폴더(lumi- 접두 유지) · 정션 별칭 아래 자식 (0391 N2 · Q12) · posix 는 가린다', (t) => {
+  const r = path.basename(FX);
+  const prot = r + '-prot';
+  // 접두 `lumi-` 는 소문자 그대로 두고 꼬리만 대문자 — 접두 밖 폴더를 만들지 않는다(§8-b 27 · 0392 B1).
+  const caseName = 'lumi-' + prot.slice('lumi-'.length).toUpperCase();
+  assert.ok(caseName.startsWith('lumi-'), '디스크 이름이 접두 밖: ' + caseName);
+  assert.notEqual(caseName, prot, '대소문자가 안 달라졌다');
+  assert.equal(caseName.toLowerCase(), prot, '꼬리 말고 다른 것이 달라졌다');
+  const caseDisk = path.join(TMP_BASE, caseName);
+  const alias = path.join(FX, 't9-alias');
+  try {
+    fs.mkdirSync(path.join(caseDisk, 'child'), { recursive: true });
+    mkLink(caseDisk, alias);
+    const target = path.join(alias, 'child');
+    const got = reasonOf(() => validate(target, { cwd: '', protectedNames: [prot] }));
+    if (WIN) {
+      // 글자 첫 마디 = FX 이름(보호 아님) → realpath 첫 마디(대문자 꼬리 디스크 이름)만 보호에 걸린다. fold 가 없으면 PASSED.
+      assert.equal(got, 'recover-protected');
+    } else {
+      // posix 는 대소문자를 가린다 — 접두(소문자)는 통과하고 보호 이름 비교에 닿은 뒤 대소문자가 달라 보호에 안 걸린다.
+      assert.equal(got, 'PASSED');
+    }
+    t.diagnostic('관측: ' + process.platform + ' 사유 = ' + got);
+  } finally {
+    // 없는 것을 풀려다 던져 원래 실패를 가리지 않는다 — 존재를 확인한 뒤에만.
+    let st = null;
+    try { st = fs.lstatSync(alias); } catch { st = null; }
+    if (st && st.isSymbolicLink()) unlinkLink(alias);
+    if (fs.existsSync(caseDisk)) tmpRm(caseDisk, { cwd: '' });
+  }
 });

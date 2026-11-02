@@ -7,9 +7,9 @@
  *   (S4) env `LUMI_SMOKE_PAIR` 없음(= health.yml 꼴) → 검사 4 의 curl 0: 「생략」 한 줄 · 「두 사람 방 칸 ·」 줄 0 · 센 room.php 요청 = 검사 2 create 1 + 검사 3 OPTIONS 1 = 정확히 2 (O1 — 15분마다 프로덕에 방을 만들지 않는다)
  *   (S5) `LUMI_SMOKE_PAIR` 가 '1' 이 아닌 다른 값(yes) → 「값 모름」 줄 · exit 1 (모르면 터진다) · room.php 요청은 여전히 검사 2·3 의 2 뿐
  * ⚠️ S4 의 요청 수는 목 앞에 세운 계수 프록시가 센다(smoke.sh 가 부르는 curl 이 거치는 길의 room.php 요청만 — 같은 호스트의 다른 길·content.php 는 세지 않는다).
- * ⚠️ 못 보는 것: 실제 PHP/MySQL 의 응답(목은 `api/room.php` 와 같은 규칙을 따라가지만 PHP 가 아니다 — 프로덕은 배포 스모크가 본다) · 기존 검사 1~3 의 CORS 줄(목은 ACAO 를 안 보낸다 → 전체 종료 코드는 1 이 정상이다).
+ * ⚠️ 못 보는 것: 실제 PHP/MySQL 의 응답(목은 `api/room.php` 와 같은 규칙을 따라가지만 PHP 가 아니다 — 프로덕은 배포 스모크가 본다) · 프로덕 CORS 응답(목은 OPTIONS 에 2xx(204)를 주되 ACAO 는 안 보낸다 → 전체 종료 코드는 1 이 정상이다 — ACAO 를 보내는 서버 역은 S6 계열의 주입 프록시가 한다).
  * ⚠️ S5 exit 1 은 목 CORS ✗ 와 구별 안 된다 — 값 모름 → FAIL=1 은 0366 qa-SG ACAO 프록시가 확인(목 앞에 ACAO 를 붙이는 프록시를 상주시키면 smoke.test 가 무거워져 두지 않았다).
- * ⚠️ S6~S6f 의 관측 범위: 헤더 이름 글자 **소문자(S6~S6d) · Title-Case(S6e·S6f)** 두 꼴만, 값 Origin 은 기본 · 대문자 섞은 env 두 꼴만 본다 — 실제 HTTP/2 연결 · 프로덕 응답 · 값 부분 글자 일치(190)는 안 본다.
+ * ⚠️ S6~S6j 의 관측 범위: 헤더 이름 글자 **소문자(S6~S6d) · Title-Case(S6e·S6f)** 두 꼴만, 값 Origin 은 기본 · 대문자 섞은 env 두 꼴 + 뒤붙은 글자(S6h, 190 ⓑ) · 프리플라이트 상태 400(S6i, 190 ⓕ)을 본다 — 실제 HTTP/2 연결 · 프로덕 응답은 안 본다(프로덕 OPTIONS 는 0391 SM P0 가 읽기로 쟀다).
  * 환경: `sh` · `curl` 이 PATH 에 있어야 한다(`npm run deploy` 가 이미 `sh` 에 기댄다) — 없으면 건너뛰지 않고 **실패**한다(skip 0).
  */
 import test from 'node:test';
@@ -65,14 +65,14 @@ async function withCountingProxy(targetBase, fn) {
   try { return await fn(`http://127.0.0.1:${proxy.address().port}`, log); }
   finally { await new Promise((r) => { proxy.close(() => r()); proxy.closeAllConnections?.(); }); }
 }
-/** 목 앞에 「헤더 주입 프록시」를 세운다 — OPTIONS 응답에만 `inject(req)` 가 돌려준 헤더를 **적힌 그대로의 이름 글자**로 덧붙인다(소문자 = h2 꼴).
+/** 목 앞에 「헤더 주입 프록시」를 세운다 — OPTIONS 응답에만 `inject(req)` 가 돌려준 헤더를 **적힌 그대로의 이름 글자**로 덧붙인다(소문자 = h2 꼴). 특수 키 `__status` 는 헤더가 아니라 응답 상태를 바꾼다(프리플라이트 비-2xx 흉내 · 190 ⓕ).
  *  목은 ACAO 를 안 보내므로(위 ⚠️) 이 프록시가 「CORS 를 보내는 서버」 역을 한다. */
 async function withInjectProxy(targetBase, inject, fn) {
   const t = new URL(targetBase);
   const proxy = createHttpServer((req, res) => {
     const up = httpRequest({ host: t.hostname, port: t.port, path: req.url, method: req.method, headers: req.headers }, (ur) => {
-      const extra = req.method === 'OPTIONS' ? inject(req) : {};
-      res.writeHead(ur.statusCode, { ...ur.headers, ...extra }); ur.pipe(res);
+      const { __status, ...extra } = req.method === 'OPTIONS' ? inject(req) : {};
+      res.writeHead(__status || ur.statusCode, { ...ur.headers, ...extra }); ur.pipe(res);
     });
     up.on('error', () => { res.statusCode = 502; res.end(); });
     req.pipe(up);
@@ -235,6 +235,7 @@ test('S6d 정상 경로(CORS ✓)는 응답 헤더를 찍지 않는다 — 걸�
  * ⚠️ 관측 범위: 이름 글자 **Title-Case**(`Access-Control-Allow-Origin` — HTTP/1.1 서버 꼴)와 대문자 섞인 env Origin 만 본다. 소문자(h2 꼴)는 S6~S6d 가 본다.
  *    실제 HTTP/2 연결 · 실제 프로덕 응답 · 이름 글자 전부 대문자 꼴 · 값 부분 글자 일치(…vercel.app.evil.example · (190))는 안 본다. */
 const ORIGIN_MIXED = 'https://Lumi-Three-Pi.Vercel.App';
+const S6F_NAMES = ['Set-Cookie', 'Access-Control-Allow-Methods', 'Vary']; // S6f 가 주입하는 헤더 이름 — 대문자가 있어야 grep -i 잠금(M3·M5·M7)이 산다(S6g)
 
 test('S6e h1 꼴 Title-Case ACAO + 대문자 섞인 LUMI_WEB_ORIGIN — CORS ✓ (Origin 소문자화 · 소문자 사본 대조가 모두 필요하다)', async () => {
   await withMock({}, async (mock) => {
@@ -251,9 +252,9 @@ test('S6e h1 꼴 Title-Case ACAO + 대문자 섞인 LUMI_WEB_ORIGIN — CORS ✓
 test('S6f h1 꼴 Title-Case 헤더 + ACAO 없음 — ✗ 「ACAO 없음」 · Title-Case 로 온 Access-Control-* · Vary 줄이 원본 글자 그대로 걸러져 찍히고 Set-Cookie 는 글자 0 (grep -i 가 필요하다)', async () => {
   await withMock({}, async (mock) => {
     await withInjectProxy(mock, () => ({
-      'Set-Cookie': ['sid=SECRETVALUE456; Path=/; HttpOnly'],
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
-      Vary: 'Origin',
+      [S6F_NAMES[0]]: ['sid=SECRETVALUE456; Path=/; HttpOnly'],
+      [S6F_NAMES[1]]: 'POST, OPTIONS',
+      [S6F_NAMES[2]]: 'Origin',
     }), async (base) => {
       const r = await runSmokeAsync([base], { ...noPair(), LUMI_WEB_ORIGIN: ORIGIN_MIXED }, true);
       const lines = r.stdout.split('\n');
@@ -262,6 +263,47 @@ test('S6f h1 꼴 Title-Case 헤더 + ACAO 없음 — ✗ 「ACAO 없음」 · Ti
       assert.ok(lines.includes('      Vary: Origin'), 'Title-Case 걸러진 Vary 줄(원본 글자):\n' + r.stdout);
       assert.ok(!/set-cookie/i.test(r.stdout) && !r.stdout.includes('SECRETVALUE456'), 'Set-Cookie 글자 0 · 값 0:\n' + r.stdout);
       assert.equal(r.status, 1);
+    });
+  });
+});
+
+/* ── S6g~S6j — (190) 0391 SM: 전체 값 같음 · 프리플라이트 2xx · 대문자 전제 단언 ── */
+
+test('S6g (190 ⓗ) 대문자 전제 자체를 단언 — ORIGIN_MIXED 는 소문자 값과 달라야 하고 S6f 헤더 이름은 전부 대문자를 품어야 한다(누가 소문자로 「정리」하면 M3·M5·M7 잠금이 조용히 풀린다)', () => {
+  assert.notEqual(ORIGIN_MIXED, ORIGIN_MIXED.toLowerCase(), 'ORIGIN_MIXED 가 소문자 꼴이면 Origin 소문자화 잠금(M3)이 헛돈다');
+  for (const n of S6F_NAMES) assert.notEqual(n, n.toLowerCase(), 'S6f 헤더 이름 「' + n + '」 에 대문자가 없다 — grep -i · 소문자 사본 잠금(M5·M7)이 헛돈다');
+});
+
+test('S6h (190 ⓑ) 뒤붙은 Origin — 기대 Origin 뒤에 글자가 붙은 값(…vercel.app.evil.example)은 ✗ 「다른 Origin」 · CORS ✓ 줄 0 · exit 1', async () => {
+  await withMock({}, async (mock) => {
+    await withInjectProxy(mock, () => ({ 'Access-Control-Allow-Origin': ORIGIN_DEFAULT + '.evil.example' }), async (base) => {
+      const r = await runSmokeAsync([base], noPair(), true);
+      assert.ok(r.stdout.split('\n').some((l) => /^ {2}✗ CORS ACAO 가 다른 Origin 을 돌려준다/.test(l)), '「다른 Origin」 ✗:\n' + r.stdout);
+      assert.ok(!r.stdout.split('\n').some((l) => /^ {2}✓ CORS preflight → ACAO/.test(l)), 'CORS ✓ 줄 0:\n' + r.stdout);
+      assert.equal(r.status, 1);
+    });
+  });
+});
+
+test('S6i (190 ⓕ) 프리플라이트 상태 400 + 올바른 ACAO — ✗ 「프리플라이트 상태 400」 · exit 1 (실 브라우저는 2xx 가 아니면 막는다)', async () => {
+  await withMock({}, async (mock) => {
+    await withInjectProxy(mock, (req) => ({ __status: 400, 'Access-Control-Allow-Origin': req.headers.origin }), async (base) => {
+      const r = await runSmokeAsync([base], noPair(), true);
+      assert.ok(r.stdout.split('\n').some((l) => /^ {2}✗ 프리플라이트 상태 400 /.test(l)), '「상태 400」 ✗:\n' + r.stdout);
+      assert.ok(r.stdout.split('\n').some((l) => /^\s+HTTP\/\S+ 400/.test(l)), '실패 때 걸러진 상태 줄이 찍힌다:\n' + r.stdout);
+      assert.equal(r.status, 1);
+    });
+  });
+});
+
+test('S6j (190 ⓐ) 전체 값 같음은 대소문자 무시 — 서버가 호스트를 대문자로 돌려줘도 CORS ✓ + 프리플라이트 2xx ✓ · ✗ 줄 0', async () => {
+  await withMock({}, async (mock) => {
+    await withInjectProxy(mock, () => ({ 'Access-Control-Allow-Origin': ORIGIN_DEFAULT.toUpperCase().replace('HTTPS', 'https') }), async (base) => {
+      const r = await runSmokeAsync([base], noPair(), true);
+      assert.ok(r.stdout.split('\n').some((l) => /^ {2}✓ CORS preflight → ACAO \(/.test(l)), 'CORS ✓:\n' + r.stdout);
+      assert.ok(r.stdout.split('\n').some((l) => /^ {2}✓ 프리플라이트 상태 2\d\d \(2xx\)$/.test(l)), '상태 ✓:\n' + r.stdout);
+      assert.equal((r.stdout.match(/^ {2}✗ /gm) || []).length, 0, '✗ 줄 0:\n' + r.stdout);
+      assert.equal(r.status, 0);
     });
   });
 });

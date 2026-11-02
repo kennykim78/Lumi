@@ -204,6 +204,7 @@ async function walkOne(browser, base, sample, opts = {}) {
       if (!choices.includes(String(sample.hour))) {
         return stop(0, `생시 ${sample.hour} 은 **사람이 고를 수 없는 값**이다 — 고를 수 있는 값: ${choices.join('·')}`);
       }
+      await page.locator('[data-act="optRow"][data-row="hour"]').click();   // 0394 SS — 접힌 「태어난 시 (선택)」 행을 편다(판 RC29-S 20b)
       await hour.selectOption(String(sample.hour));
     }
     await shot('0-onboarding');

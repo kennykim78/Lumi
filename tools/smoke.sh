@@ -48,11 +48,22 @@ hdr=$(curl -s -i -X OPTIONS -H "Origin: $ORIGIN" -H 'Access-Control-Request-Meth
 #      ⚠️ 이 줄 말고 헤더 이름을 글자로 대는 자리는 이 스크립트에 없다(검사 2·4 는 JSON 몸 — 아래 has/lacks — 이고 몸 대조는 대소문자를 그대로 둔다).
 hdr_l=$(printf '%s' "$hdr" | tr 'A-Z' 'a-z')
 origin_l=$(printf '%s' "$ORIGIN" | tr 'A-Z' 'a-z')
+#    ★(190) 값 대조는 **전체 값 같음**이다(부분 글자 ✗): ACAO 줄의 값을 떼어(앞뒤 공백 · CR 제거) 소문자 Origin 과 통째로 비교한다 —
+#      `https://<우리 호스트>.vercel.app.evil.example` 처럼 기대 Origin 뒤에 글자가 붙은 값은 「다른 Origin」 이다(호스트는 대소문자 무관 → 소문자 사본끼리).
+#    ★(190) ⓕ 프리플라이트 **상태 코드**도 본다: 2xx 가 아니면 브라우저는 응답을 안 쓴다 → ✗ + 상태.
+#      ⚠️ 이 검사가 보는 것은 상태 줄 · ACAO 값 한 줄뿐이다(실제 fetch · 프리플라이트 캐시 · 쿠키는 안 본다).
+acao_v=$(printf '%s\n' "$hdr_l" | sed -n 's/^access-control-allow-origin:[[:space:]]*//p' | sed -n '1s/[[:space:]]*$//p')
+pre_st=$(printf '%s\n' "$hdr" | sed -n '1s/^HTTP\/[0-9.]*[[:space:]]*\([0-9]*\).*/\1/p')
 CORS_OK=0
 case "$hdr_l" in
-  *"access-control-allow-origin: $origin_l"*) pass "CORS preflight → ACAO ($ORIGIN)"; CORS_OK=1 ;;
-  *"access-control-allow-origin"*)            fail "CORS ACAO 가 다른 Origin 을 돌려준다 — 화이트리스트 확인" ;;
+  *"access-control-allow-origin"*)
+    if [ "$acao_v" = "$origin_l" ]; then pass "CORS preflight → ACAO ($ORIGIN)"; CORS_OK=1
+    else fail "CORS ACAO 가 다른 Origin 을 돌려준다 — 화이트리스트 확인"; fi ;;
   *)  fail "CORS ACAO 없음 — 브라우저에서 **전 api 가 차단**된다(서버 config 의 cors_allowed_origins 확인)" ;;
+esac
+case "$pre_st" in
+  2??) pass "프리플라이트 상태 $pre_st (2xx)" ;;
+  *)   fail "프리플라이트 상태 ${pre_st:-?} — 2xx 가 아니면 브라우저가 막는다(CORS 응답을 못 쓴다)"; CORS_OK=0 ;;
 esac
 #    CORS 가 실패했으면 다음 가설을 위해 응답 헤더를 **걸러서** 찍는다: 상태 줄 · access-control-* · vary 만(set-cookie 등은 안 찍는다 — health 로그는 GitHub 에 남는다).
 if [ "$CORS_OK" = "0" ]; then

@@ -101,7 +101,7 @@ function startsWithPrefix(s, platform, p) {
 /**
  * 단언 — 통과하면 `{ abs, real }` · 아니면 `TmpRmError`(reason). **지우지 않는다.**
  * opts: platform(기본 process.platform · win32 아니면 posix) · cwd(기본 process.cwd()) · repoRoot(기본 이 파일의 `..`)
- *       · protectedNames(기본 PROTECTED — 시험이 합성 보호 이름을 넣는 자리 · 진짜 `lumi-recover` 를 대지 않으려고).
+ *       · protectedNames(시험이 합성 보호 이름을 **보태는** 자리 — 기본 보호 PROTECTED 는 못 뺀다 · 합집합 · 0391 N1).
  */
 export function validate(abs, opts = {}) {
   const platform = (opts.platform || process.platform) === 'win32' ? 'win32' : 'posix';
@@ -128,7 +128,7 @@ export function validate(abs, opts = {}) {
   }
   if (p.parse(abs).root === abs) throw new TmpRmError('drive-root', abs);
   const fold = (s) => (platform === 'win32' ? s.toLowerCase() : s);
-  const protectedNames = (opts.protectedNames || PROTECTED).map(fold);
+  const protectedNames = [...PROTECTED, ...(opts.protectedNames || [])].map(fold);
   if (fold(abs) === fold(TMP_ROOT[platform])) throw new TmpRmError('tmp-root', abs);
   // ③-a 접두(글자)
   if (!startsWithPrefix(abs, platform, p)) throw new TmpRmError('outside-prefix', abs);

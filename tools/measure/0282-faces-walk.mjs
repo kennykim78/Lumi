@@ -85,6 +85,7 @@ async function passOnboarding(page) {
   await page.locator('#onb-birth').click();
   await page.locator('#onb-birth').type(SELF.birth.replace(/-/g, ''), { delay: 10 });
   /* ★생시는 **12 시진 대표시각**만 고를 수 있다 — 표본이 그 값이어야 사람이 만들 수 있는 사람이다. */
+  await page.locator('[data-act="optRow"][data-row="hour"]').click();   // 0394 SS — 접힌 「태어난 시 (선택)」 행을 편다(판 RC29-S 20b)
   await page.locator('#onb-hour').selectOption(String(SELF.hour));
   await page.locator('[data-act="start"]').click();
   await page.waitForTimeout(400);

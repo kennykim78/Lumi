@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { STEPS, STOP_KINDS, ROUNDS, walkOne, roundLevel, NOT_WALKED,
+import { STEPS, STOP_KINDS, ROUNDS, REPLACED_ROUNDS, walkOne, roundLevel, NOT_WALKED,
   POLL_WAIT_MS, GUEST_FOLLOW_MS, NEEDS_SERVER_FIELD, roundHeadline,
   reportSeeTimings, seeFirst, SEE_KINDS, SEE_CEIL_MS, BOOT_CEIL_MS, SEE_TIMINGS } from './round-walk.mjs';
 
@@ -27,12 +27,12 @@ if (!existsSync(join(ROOT, 'public', 'join.html'))) SKIP = 'public/join.html 부
 test('RW1 걸음·갈래 어휘 — 한 곳에서 판다', () => {
   assert.deepEqual([...STEPS], ['진입', '합류', '대기', '개시', '판', '카드', '결과·보관']);
   assert.deepEqual([...STOP_KINDS], ['화면없음', '안이어짐', '환경', '역할밖']);
-  /* ★2026-08-26(지시 `0100` 조건 1) — 네 판 → **아홉 판**: 게스트 4 · 호스트 2 · **교차 3**.
-   *   ★교차가 없으면 **반쪽으로 완주를 세게 된다**(`0099` 가 그랬다). */
-  assert.equal(ROUNDS.length, 9);
-  const key = ROUNDS.filter((r) => r.role === 'guest').map((r) => `${r.people}-${r.mode}`).sort();
-  assert.deepEqual(key, ['2-code', '2-pass', '5-code', '5-pass'], '게스트 네 조합은 그대로 덮는다');
-  assert.ok(ROUNDS.some((r) => r.role === 'host' && r.people === 2), '2인 호스트(소프트잠금)를 걸어야 한다');
+  /* ★2026-11-02(판정 `0393 §2-5` · `0394 §3-3` RW) — 옛 2인 소프트잠금 판 넷은 **갈음**됐다(REPLACED_ROUNDS · RW9).
+   *   5인 판 다섯 + 두 사람 방 판 다섯 = 열. ★교차가 없으면 **반쪽으로 완주를 세게 된다**(`0099` 가 그랬다). */
+  assert.equal(ROUNDS.length, 10);
+  const key = ROUNDS.filter((r) => r.role === 'guest' && r.mode !== 'room').map((r) => `${r.people}-${r.mode}`).sort();
+  assert.deepEqual(key, ['5-code', '5-pass'], '5인 게스트 두 조합은 그대로 덮는다');
+  assert.ok(ROUNDS.some((r) => r.role === 'host' && r.people === 5), '5인 호스트를 걸어야 한다');
   assert.ok(ROUNDS.filter((r) => r.role === 'cross').length >= 2, '교차가 둘 미만이면 판 기준이 공허하다');
 });
 
@@ -226,4 +226,41 @@ test('RW5 ★★뮤테이션 — **호스트 쪽** 한 걸음을 끊으면 교�
     const cutSee = SEE_TIMINGS.slice(cutFrom).filter((s) => s.text === '[data-act="no-such-hook"]');
     assert.equal(cutSee.length, 1, `끊은 셀렉터 기다림 ${cutSee.length}`);
     assert.equal(cutSee[0].kind, '안보임', `끊은 자리 판별 ${cutSee[0].kind}`);
+  });
+
+test('RW9 ★★판 표 잠금 — 두 사람 방 새 판 다섯 · 옛 2인 소프트잠금 판은 표에 없고 갈음 이력에만 있다(MU-RW3)', () => {
+  const room = ROUNDS.filter((r) => r.mode === 'room').map((r) => r.id);
+  assert.deepEqual(room, ['두사람·호스트', '두사람·손님', '★두사람·교차', '두사람·재입장', '두사람·상대보기왕복'],
+    '★새 판 id 가 하나라도 빠지면(MU-RW3) 이 잠금이 운다');
+  assert.ok(ROUNDS.filter((r) => r.mode === 'room').every((r) => r.people === 2), '두 사람 방 판은 2인이다');
+  /* 옛 「2인 0/7」 — 표에 옛 2인 id(소프트잠금)가 남으면 길이 없는 판이 0/7 로 다시 뜬다. */
+  assert.deepEqual(ROUNDS.filter((r) => r.people === 2 && r.mode !== 'room').map((r) => r.id), [],
+    '★옛 2인 소프트잠금 판이 표에 남았다 — 「2인 0/7」이 다시 뜬다');
+  assert.equal(REPLACED_ROUNDS.length, 4, '갈음 이력 넷(지우지 않는다)');
+  for (const x of REPLACED_ROUNDS) {
+    assert.match(x.note, /갈음됨 · K-022 Q1 ③/, `이력 한 줄이 없다: ${x.id}`);
+    assert.ok(room.includes(x.by), `갈음하는 판이 표에 없다: ${x.by}`);
+  }
+  /* 교차는 판 기준에 센다(5인 둘 + 두 사람 하나) — 재입장·왕복은 교차가 아니다(반쪽을 판으로 세지 않는다). */
+  assert.equal(ROUNDS.filter((r) => r.role === 'cross').length, 3);
+});
+
+test('RW10 ★★뮤테이션 — 두 사람 방: 대조군 완주 · 옛 「혼자 시작하기」 길이면 진입·화면없음(MU-RW1) · 서버가 손님 합류를 안 받으면 해금 이름으로 멈춘다(MU-RW2)',
+  { skip: SKIP, timeout: 300000 }, async () => {
+    const cross = ROUNDS.find((r) => r.id === '★두사람·교차');
+    const ok = await walkOne(cross);
+    assert.equal(ok.stopAt, null, `대조군이 이미 멈춘다: ${ok.stopAt} · ${ok.stopWhy} · ${String(ok.at || '').slice(0, 80)}`);
+    assert.equal(ok.done.length, STEPS.length);
+    assert.equal(ok.guestDone.length, STEPS.length, '★교차는 손님도 제 끝(7걸음)에 닿아야 한다');
+    assert.ok(ok.hostUnlockMs != null, '해금 시간이 안 남았다');
+
+    const mu1 = await walkOne({ ...cross, id: 'mut-진입' }, { roomLinkSelector: 'text=혼자 시작하기' });
+    assert.equal(mu1.stopAt, '진입', `MU-RW1: ${mu1.stopAt} · ${mu1.stopWhy}`);
+    assert.equal(mu1.stopKind, '화면없음');
+
+    const mu2 = await walkOne({ ...cross, id: 'mut-해금' }, { refuseJoin: true });
+    assert.equal(mu2.stopAt, '개시', `MU-RW2: ${mu2.stopAt} · ${mu2.stopWhy}`);
+    assert.equal(mu2.stopKind, '안이어짐');
+    assert.match(mu2.stopWhy, /해금/, '★멈춤 이름이 「해금」이어야 한다');
+    assert.deepEqual(mu2.done, ['진입', '합류', '대기']);
   });

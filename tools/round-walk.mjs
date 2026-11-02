@@ -86,16 +86,33 @@ export const STOP_KINDS = Object.freeze(['화면없음', '안이어짐', '환경
  * ⚠️★**판 기준 완주는 `cross` 로만 잰다** — 반쪽 둘이 각각 끝까지 갔다고 **한 판이 끝난 것이 아니다.**
  */
 export const ROUNDS = Object.freeze([
-  { id: '2인-코드·게스트', people: 2, mode: 'code', role: 'guest' },
   { id: '5인-코드·게스트', people: 5, mode: 'code', role: 'guest' },
-  { id: '2인-돌려·게스트', people: 2, mode: 'pass', role: 'guest' },
   { id: '5인-돌려·게스트', people: 5, mode: 'pass', role: 'guest' },
-  { id: '2인·호스트', people: 2, mode: 'code', role: 'host' },
   { id: '5인·호스트', people: 5, mode: 'code', role: 'host' },
-  { id: '★2인·교차', people: 2, mode: 'code', role: 'cross' },
   { id: '★5인·교차', people: 5, mode: 'code', role: 'cross' },
   // ★돌려 쓰기까지 **교차로** 한 판 — 방식 축이 교차에서도 서는지 본다(코드 축만 재면 반쪽이다).
   { id: '★5인·교차·돌려', people: 5, mode: 'pass', role: 'cross' },
+  /* ★★**두 사람 방 새 판 다섯**(2026-11-02 · 판정 `0393 §2-5` · `0394 §3-3` RW 행 · K-022 Q1 ③) — `mode:'room'` = v2 두 사람 방
+   *   (`#/v2/room` 호스트 19a → `join.html?room=` 손님 19b → 관계 고르기 19d → 걸음 ①~④). 사람이 대신 누르는 길 0 · 한국어 · 두 역할.
+   *   걸음 이름은 위 7 걸음 그대로(같은 칸, 다른 동작 — 아래 `walkRoom` 머리에 칸별 뜻을 적는다).
+   *   ⚠️5인 판은 위 그대로(v1 파티 방 — 이 갈음은 2인 소프트잠금만 바꾼다). */
+  { id: '두사람·호스트', people: 2, mode: 'room', role: 'host' },
+  { id: '두사람·손님', people: 2, mode: 'room', role: 'guest' },
+  { id: '★두사람·교차', people: 2, mode: 'room', role: 'cross' },
+  { id: '두사람·재입장', people: 2, mode: 'room', role: 'rejoin' },
+  { id: '두사람·상대보기왕복', people: 2, mode: 'room', role: 'roundtrip' },
+]);
+
+/**
+ * ★**갈음됨 · K-022 Q1 ③**(이력 — 지우지 않는다). 옛 2인 판 넷은 `#/couple` 소프트잠금(`kind:'pair'` · 「혼자 시작하기」 ·
+ *   반쪽 결과 · 해금)을 걸었다. 문 웨이브(`v2CoupleDoor`)가 `#/couple` 을 `#/v2/couple` 로 갈음하면서 그 길이 사라졌고,
+ *   옛 판은 「2인 0/7」(진입·화면없음)로 떨어졌다 — **판이 아니라 길이 없어진 것**이다. 위 `두사람·*` 다섯이 갈음한다.
+ */
+export const REPLACED_ROUNDS = Object.freeze([
+  { id: '2인-코드·게스트', by: '두사람·손님', note: '갈음됨 · K-022 Q1 ③' },
+  { id: '2인-돌려·게스트', by: '두사람·손님', note: '갈음됨 · K-022 Q1 ③ — 돌려 쓰기는 5인 방만 남는다(두 사람 방에는 세그먼트가 없다)' },
+  { id: '2인·호스트', by: '두사람·호스트', note: '갈음됨 · K-022 Q1 ③' },
+  { id: '★2인·교차', by: '★두사람·교차', note: '갈음됨 · K-022 Q1 ③' },
 ]);
 
 /**
@@ -476,6 +493,7 @@ async function createRoom(request, kind, closeFriends) {
 async function walk(browser, round, opt = {}) {
   /* ★★호스트 관점은 **방을 UI 로 만든다**(지시 `0100` 조건 1ⓐ). 게스트 관점은 종전대로
    *   서버에 직접 만든다 — 그쪽이 재는 것은 **합류 이후**이기 때문이다(`0099` §A-6 상한). */
+  if (round.mode === 'room') return walkRoom(browser, round, opt);
   if (round.role === 'host' || round.role === 'cross') return walkHost(browser, round, opt);
   const openBoardSelector = opt.openBoardSelector || '[data-act="openBoard"]';
   const ctx = await browser.newContext(fixedContextOptions({ viewport: VIEWPORT }));
@@ -880,6 +898,300 @@ async function walkHost(browser, round, opt = {}) {
   }
 }
 
+/* ═════════════════════════════════════════════════════════════════════════════════════════════════
+ * ★★**두 사람 방 걷기**(2026-11-02 · 판정 `0393 §2-5` · `0394 §3-3` RW 행) — v2 `#/v2/room` ↔ `join.html?room=`.
+ *
+ * 사람이 대신 누르는 길 0(두 기기 모두 브라우저가 누른다 · 상대 몫만 서버 호출로 흉내내는 판은 아래에 적는다) · 한국어 · 두 역할.
+ *
+ * 칸별 뜻(같은 이름, 다른 동작 — 안 적으면 합계가 무엇을 셌는지 모른다):
+ *   진입   호스트 = 홈 → 상황 카드(소개팅) → `#/v2/couple`(문 `v2CoupleDoor` 로 `#/couple` 이 갈음된다) → 「초대 링크로 같이 보기」가 보임
+ *          손님   = `join.html?room=` 착지(19b 가 뜬다)
+ *   합류   호스트 = 링크를 눌러 **방을 만든다**(19a · 주소가 `#/v2/room?id=` 로 갈음) · 손님 = 생일 · 이름 → 「들어가기」
+ *   대기   호스트 = 19a 에서 6자리 코드를 읽음 · 손님 = 걸음 화면(관계 고르기 19d)에 닿음
+ *   개시   호스트 = **해금**(조작 0 — 폴링이 한다) 뒤 관계 고르기 → 「걸음 시작」 → 걸음 ① 보임 · 손님 = 관계 고르기 → 걸음 ① 보임
+ *   판     걸음 ①(굴리기 → 다음) ② ③ → ④ 가 보임
+ *   카드   걸음 카드 ≥ 1
+ *   결과·보관  ④ 「구 만지기」 → 드러남(`data-reveal=done`) → 공유 단추가 보임
+ * ★플래그 켬: `v2CoupleDoor` · `v2Share` 를 **브라우저 1대 저장소 오버라이드**(`lumi:flagOverrides`)로 켠다 — 두 값은 코드 기본값 false 이고
+ *   (`web/flags.js:60` · `:65`) kr 설정에서도 `v2CoupleDoor` 는 아직 꺼져 있다(문 웨이브 끝 push 전 · K-022 Q1 ③). **이 판은 「켜진 뒤의 길」을 잰다.**
+ * ★시계: 방의 날(`day`)을 서버(목)가 **서버 시계 ±1 일**로 거른다 ⇒ 옛 판의 고정일(2026-08-05)을 쓰면 `invalid_day` 로 방이 안 만들어진다.
+ *   ⇒ 이 판 브라우저 시계 = **실행일 09:00 KST 로 고정**(같은 날 N 회 동일 · **날이 바뀌면 값이 달라질 수 있다** — 출력 머리에 날짜를 찍는다).
+ * ⚠️상대 몫을 서버 호출로 흉내내는 판: `두사람·호스트` · `두사람·상대보기왕복`(손님 합류 = `room.php?action=join`) · `두사람·손님`(방 만들기 = `action=create`).
+ *   두 기기가 **모두 브라우저**인 판은 `★두사람·교차` · `두사람·재입장`뿐이다.
+ * ═════════════════════════════════════════════════════════════════════════════════════════════════ */
+const V2_FLAGS = JSON.stringify({ v2CoupleDoor: true, v2Share: true });
+const ROOM_LINK_SEL = 'a[href="#/v2/room"]';
+const GUEST_BIRTH_DIGITS = BIRTHS[1].replace(/-/g, '');
+/** 접힌 행(부르는 이름 · 태어난 시)을 먼저 누른다 — `web/v2*.test.js` 의 `OPEN_FOLD` 와 같은 손(여기선 편 행 수를 돌려준다). */
+const OPEN_FOLD = () => {
+  const rows = [...document.querySelectorAll('[data-act="optRow"]')];
+  for (const r of rows) r.click();
+  if (document.activeElement) document.activeElement.blur();
+  return rows.length;
+};
+/** 방의 날 — 서버(목) 시계 기준 로컬 날짜. */
+export function walkDay() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+async function roomDevice(browser, seedMap, errors, tag) {
+  const ctx = await browser.newContext(fixedContextOptions({ viewport: VIEWPORT }));
+  await ctx.clock.setFixedTime(new Date(`${walkDay()}T09:00:00+09:00`));
+  await ctx.addInitScript((s) => {
+    if (sessionStorage.getItem('__seeded')) return;
+    sessionStorage.setItem('__seeded', '1');
+    for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
+  }, seedMap);
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(`[${tag}] ${String(e && e.message)}`));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(`[${tag}] ${m.text()}`); });
+  return { ctx, page };
+}
+const HOST_SEED = () => ({
+  'lumi:selfBirth': BIRTHS[0], 'lumi:selfName': NAMES[0], 'lumi:selfBirthHour': '10', 'lumi:ageConfirmed': '1',
+  'lumi:anonId': 'walk-anon-0001', 'lumi:flagOverrides': V2_FLAGS,
+});
+const GUEST_SEED = () => ({ 'lumi:anonId': 'walk-anon-0002', 'lumi:flagOverrides': V2_FLAGS });
+const apiPost = async (request, action, data) => (await request.post(`${base()}/api/room.php?action=${action}`, { data })).json();
+/** 관측 값에서 방 id · 코드를 지운다(원자료 N 회 비교용 — 둘 다 서버가 주는 값이다). */
+const scrub = (s, ids) => ids.filter(Boolean).reduce((a, id, i) => a.split(id).join(i === 0 ? '<방>' : '<코드>'), String(s));
+
+/**
+ * 걸음 ① 부터 끝까지 — 관계 고르기(19d) → 걸음 시작 → ①(굴리기 · 다음) ② ③ → ④ → 구 만지기 → 드러남 → 공유 단추.
+ * @param {(step:string)=>void} mark 걸음을 채운다 · @param {(step:string,kind:string,why:string)=>void} fail 멈춤을 적는다
+ * @returns {Promise<{ok:boolean, cards:number, shareShown:boolean}>}
+ */
+async function walkCoupleSteps(page, who, mark, fail, opt = {}) {
+  const none = { ok: false, cards: 0, shareShown: false };
+  const start = page.locator('[data-room-state="steps"] .v2-steps__face-start');
+  if (!(await seesLoc(start, `${who} 걸음 시작`, 8000))) { fail('개시', '안이어짐', `[${who}] 관계 고르기(「걸음 시작」)가 안 뜬다`); return none; }
+  await clickIf(page, '.v2-steps__face[data-face="friend"]', 2000);   // 면 고르기는 건너뛸 수도 있는 길 — 못 눌러도 멈춤 아님
+  try { await start.click(); } catch { fail('개시', '안이어짐', `[${who}] 「걸음 시작」을 못 눌렀다`); return none; }
+  if (!(await seesLoc(page.locator('.v2-step--1'), `${who} 걸음 ①`, 6000))) { fail('개시', '안이어짐', `[${who}] 「걸음 시작」 뒤 걸음 ①이 안 뜬다`); return none; }
+  mark('개시');
+  for (const n of [1, 2, 3]) {
+    if (n === 1) {
+      const roll = page.locator('.v2-step--1 .v2-step__act:visible');
+      if (await roll.count()) await roll.first().click().catch(() => {});
+    }
+    if (n === 1 && opt.afterStep1) await opt.afterStep1(page);
+    const next = page.locator(`.v2-step--${n} .v2-step__next`);
+    if (!(await seesLoc(next, `${who} 걸음 ${n} 다음`, 5000))) { fail('판', '안이어짐', `[${who}] 걸음 ${n} 의 「다음」이 안 보인다`); return none; }
+    await next.click().catch(() => {});
+  }
+  if (!(await seesLoc(page.locator('.v2-step--4'), `${who} 걸음 ④`, 6000))) { fail('판', '안이어짐', `[${who}] 걸음 ④가 안 뜬다`); return none; }
+  mark('판');
+  const cards = await page.locator('.v2-step__card, .v2-couple__card').count();
+  if (cards < 1) { fail('카드', '안이어짐', `[${who}] 걸음 화면에 카드가 0장이다`); return { ...none, cards }; }
+  mark('카드');
+  const touch = page.locator('[data-couple-step="understand"]:not([hidden]) .v2-step__act:visible');
+  if (!(await seesLoc(touch.first(), `${who} 구 만지기`, 4000))) { fail('결과·보관', '안이어짐', `[${who}] ④의 「구 만지기」가 안 보인다`); return { ...none, cards }; }
+  await touch.first().click().catch(() => {});
+  const done = await seesLoc(page.locator('[data-couple-step="understand"][data-reveal="done"]'), `${who} 드러남`, 8000);
+  if (!done) { fail('결과·보관', '안이어짐', `[${who}] 구를 만졌는데 결과가 안 드러난다`); return { ...none, cards }; }
+  const shareShown = await seesLoc(page.locator('.v2-share-btn[data-role="share"]:visible').first(), `${who} 공유 단추`, 3000);
+  if (!shareShown) { fail('결과·보관', '안이어짐', `[${who}] 결과는 드러났는데 남길(공유) 단추가 없다`); return { ok: false, cards, shareShown }; }
+  mark('결과·보관');
+  return { ok: true, cards, shareShown };
+}
+
+async function walkRoom(browser, round, opt = {}) {
+  const errors = [];
+  const done = [];
+  const guestDone = [];
+  const observe = [];
+  const devices = [];
+  let stopAt = null, stopKind = null, stopWhy = '';
+  let page = null;
+  let extra = {};
+  const stop = (s, k, w) => { if (!stopAt) { stopAt = s; stopKind = k; stopWhy = w; } };
+  /* ★`at`(마지막 화면 스냅)은 **멈춘 판에만** 싣는다 — 끝까지 간 판에서는 진단 재료가 아니고, 폴링 중 화면을 읽는 순간이
+   *   재렌더와 겹치면 「(화면을 못 읽었다)」가 섞여 원자료 N 회 비교를 흔든다(실측: 3회 중 4행에서 갈렸다). */
+  const out = async () => ({ ...round, done, stopAt, stopKind, stopWhy, errors, observe,
+    at: stopAt ? (page ? await snap(page) : '(페이지 이전)') : '', ...extra });
+  const dev = async (seedMap, tag) => { const d = await roomDevice(browser, seedMap, errors, tag); devices.push(d); return d; };
+  const linkSel = opt.roomLinkSelector || ROOM_LINK_SEL;
+  const hostMark = (s) => { if (!done.includes(s)) done.push(s); };
+  let roomId = '', code = '';
+  try {
+    const role = round.role;
+    const hostIsBrowser = role !== 'guest';
+    let H = null;
+    let G = null;
+
+    if (hostIsBrowser) {
+      /* ── 호스트 ① 진입 — 홈 → 상황 카드 → 문(#/couple 갈음) → 「초대 링크로 같이 보기」 ── */
+      H = await dev(HOST_SEED(), '호스트');
+      page = H.page;
+      await page.goto(`${base()}/public/index.html`, { waitUntil: 'domcontentloaded' });
+      await boot(page, '호스트 홈');
+      const card = page.locator('[data-act="category"][data-situation="date"]');
+      if (!(await seesLoc(card, '상황 카드(소개팅)', 6000))) { stop('진입', '화면없음', '홈에 상황 카드(소개팅)가 없다'); return out(); }
+      await card.click();
+      const moved = await page.waitForFunction(() => location.hash.startsWith('#/v2/couple'), null, { timeout: 6000 }).then(() => true).catch(() => false);
+      if (!moved) { stop('진입', '안이어짐', `상황 카드를 눌렀는데 \`#/v2/couple\` 로 안 간다(지금 \`${await page.evaluate(() => location.hash)}\`)`); return out(); }
+      await seesLoc(page.locator('#v2c-target'), '상대 칸', 6000);
+      const foldRows = await page.evaluate(OPEN_FOLD);
+      extra = { ...extra, foldRows };
+      if (!(await seesLoc(page.locator(linkSel).first(), '초대 링크로 같이 보기', 4000))) {
+        stop('진입', '화면없음', `\`#/v2/couple\` 에 「초대 링크로 같이 보기」(\`${linkSel}\`)가 없다`); return out();
+      }
+      hostMark('진입');
+      /* ── ② 합류 = 방 만들기(19a) ── */
+      await page.locator(linkSel).first().click();
+      if (!(await seesLoc(page.locator('[data-room-state="half"]'), '19a 방(반쪽)', 8000))) { stop('합류', '안이어짐', '링크를 눌렀는데 방(19a)이 안 뜬다'); return out(); }
+      hostMark('합류');
+      /* ── ③ 대기 — 코드 읽기 ── */
+      const hash = await page.evaluate(() => location.hash);
+      roomId = decodeURIComponent((hash.split('id=')[1] || '').split('&')[0]);
+      code = (await page.locator('[data-role="code"]').first().innerText().catch(() => '')).trim();
+      if (!roomId || !/^\d{6}$/.test(code)) { stop('대기', '안이어짐', `19a 에서 방 주소/6자리 코드를 못 읽었다(주소 ${scrub(hash, [roomId])} · 코드 ${JSON.stringify(code)})`); return out(); }
+      hostMark('대기');
+    } else {
+      /* 손님 단독 판 — 방은 서버에 직접 만든다(호스트 기기의 몫을 흉내낸다 · 위 머리에 적었다). */
+      const tmp = await dev(GUEST_SEED(), '손님');
+      const made = await apiPost(tmp.ctx.request, 'create', { country: 'KR', locale: 'ko', birth: BIRTHS[0], nickname: '', kind: 'pair', hour: 10, cal: null, day: walkDay() });
+      if (!made || !made.roomId) { stop('진입', '환경', `목 백엔드가 방을 안 만들었다: ${JSON.stringify(made)}`); return out(); }
+      roomId = made.roomId;
+      code = made.code || '';
+      G = tmp;
+      page = G.page;
+    }
+
+    /* ── 손님 쪽 ── */
+    const guestJoinBrowser = role === 'cross' || role === 'rejoin' || role === 'guest';
+    const enterGuest = async (mk) => {
+      if (!G) G = await dev(GUEST_SEED(), '손님');
+      const gp = G.page;
+      if (opt.refuseJoin) await G.ctx.route('**/api/room.php?action=join*', (r) => r.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"refused"}' }));
+      await gp.goto(`${base()}/public/join.html?room=${encodeURIComponent(roomId)}`, { waitUntil: 'domcontentloaded' });
+      await boot(gp, '손님 join.html');
+      if (!(await seesLoc(gp.locator('[data-room-state="join"]'), '19b 합류 폼', 6000))) { stop('진입', '화면없음', '[손님] 합류 폼(19b)이 안 뜬다'); return false; }
+      mk('진입');
+      await evalFold(gp);
+      await gp.fill('#v2r-guest', GUEST_BIRTH_DIGITS);
+      await gp.fill('#v2r-guest-name', NAMES[1]);
+      return true;
+    };
+    const evalFold = async (p) => { extra = { ...extra, guestFoldRows: await p.evaluate(OPEN_FOLD) }; };
+
+    if (role === 'guest') {
+      const markG = (s) => { if (!done.includes(s)) done.push(s); };
+      if (!(await enterGuest(markG))) return out();
+      await G.page.click('[data-role="enter"]');
+      if (!(await seesLoc(G.page.locator('[data-room-state="steps"]'), '손님 걸음 화면', 8000))) { stop('합류', '안이어짐', '[손님] 「들어가기」 뒤 걸음 화면(19c)이 안 뜬다'); return out(); }
+      markG('합류');
+      markG('대기');
+      const r = await walkCoupleSteps(G.page, '손님', markG, stop);
+      extra = { ...extra, cards: r.cards };
+      return out();
+    }
+
+    /* ── 호스트 판(host · cross · rejoin · roundtrip) ── */
+    let hostUnlockMs = null;
+    if (role === 'cross' || role === 'rejoin') {
+      if (!(await enterGuest((s) => guestDone.push(s)))) return out();
+      const t0 = Date.now();
+      await G.page.click('[data-role="enter"]');
+      const unlocked = await seesLoc(H.page.locator('[data-room-state="steps"] .v2-steps__face-start'), '호스트 해금(조작 0)', GUEST_FOLLOW_MS);
+      hostUnlockMs = Date.now() - t0;
+      if (!unlocked) {
+        stop('개시', '안이어짐', `[${role}] 손님이 들어갔는데 호스트가 상한 ${Math.round(SEE_CEIL_MS / 1000)}초 안에 해금되지 않는다(예산 ${Math.round(GUEST_FOLLOW_MS / 1000)}초 · 호스트 조작 0)`);
+        extra = { ...extra, hostUnlockMs, guestAt: await snap(G.page) };
+        return out();
+      }
+      guestDone.push('합류');
+      if (!(await seesLoc(G.page.locator('[data-room-state="steps"]'), '손님 걸음 화면', 6000))) { stop('대기', '안이어짐', '[손님] 합류 뒤 걸음 화면에 못 닿는다'); return out(); }
+      guestDone.push('대기');
+    } else {
+      /* host · roundtrip — 손님 합류는 서버 호출(다른 기기를 흉내낸다). 해금 폴링은 호스트 브라우저가 한다. */
+      const t0 = Date.now();
+      const joined = await apiPost(H.ctx.request, 'join', { roomId, birth: BIRTHS[1], nickname: NAMES[1], hour: null, cal: null });
+      if (!joined || !joined.memberId) { stop('대기', '환경', `목 백엔드가 손님 합류를 안 받았다: ${JSON.stringify(joined)}`); return out(); }
+      const unlocked = await seesLoc(H.page.locator('[data-room-state="steps"] .v2-steps__face-start'), '호스트 해금(조작 0)', GUEST_FOLLOW_MS);
+      hostUnlockMs = Date.now() - t0;
+      if (!unlocked) {
+        stop('개시', '안이어짐', `손님이 들어갔는데 호스트가 상한 ${Math.round(SEE_CEIL_MS / 1000)}초 안에 해금되지 않는다(예산 ${Math.round(GUEST_FOLLOW_MS / 1000)}초 · 호스트 조작 0)`);
+        extra = { ...extra, hostUnlockMs };
+        return out();
+      }
+    }
+    extra = { ...extra, hostUnlockMs };
+
+    /* 상대 보기 왕복 — 걸음 ① 에서 「상대의 오늘 보기 ›」 → 뒤로 → 같은 면 칩(145). */
+    const afterStep1 = role === 'roundtrip' ? async (p) => {
+      const link = p.locator('.v2-couple__today-link');
+      const chipFace = () => p.evaluate(() => { const c = document.querySelector('.v2-steps__head .v2-step__face-chip'); return c ? c.getAttribute('data-face') : null; });
+      const visible = (sel) => p.evaluate((s) => { const n = document.querySelector(s); return !!n && !n.hidden && !n.closest('[hidden]') && n.getClientRects().length > 0; }, sel);
+      if (!(await seesLoc(link.first(), '상대의 오늘 보기 링크', 4000))) { observe.push({ name: '상대보기왕복', value: '링크 없음(걸음 ① 에 「상대의 오늘 보기 ›」가 안 보인다)' }); return; }
+      const roomHash = await p.evaluate(() => location.hash);
+      const before = await chipFace();
+      await link.first().click();
+      const curious = await seesLoc(p.locator('.v2-steps--curious .v2-step__signal0'), '상대 보기 면', 6000);
+      let back = false;
+      if (curious) { await p.click('.v2-steps--curious .v2-steps__head button').catch(() => {}); back = await seesLoc(p.locator('[data-room-state="steps"] .v2-couple__today-link'), '왕복 뒤 걸음 ①', 6000); }
+      await p.waitForTimeout(400);
+      const after = { hashSame: (await p.evaluate(() => location.hash)) === roomHash, step1: await visible('.v2-step--1'), picker: await visible('.v2-steps__picker'), chip: await chipFace() };
+      observe.push({ name: '상대보기왕복', value: `상대 보기 면 ${curious ? '뜸' : '안 뜸'} · 뒤로 ${back ? '걸음 ①' : '걸음 ① 아님'} · 주소 ${after.hashSame ? '같음' : '다름'} · 걸음 ① ${after.step1 ? '보임' : '안 보임'} · 관계 고르기 ${after.picker ? '다시 뜸' : '안 뜸'} · 면 칩 ${before}→${after.chip}` });
+    } : null;
+
+    const r = await walkCoupleSteps(H.page, '호스트', hostMark, stop, { afterStep1 });
+    extra = { ...extra, cards: r.cards };
+    if (stopAt) return out();
+
+    if (role === 'cross' || role === 'rejoin') {
+      const g = await walkCoupleSteps(G.page, '손님', (s) => guestDone.push(s), (s, k, w) => stop(s, k, w));
+      extra = { ...extra, guestDone: [...guestDone], guestCards: g.cards };
+      if (stopAt) return out();
+      /* 두 기기 공유층 — 같은 쌍 덱이어야 한다(관측만 · 멈춤 아님). */
+      const sharedOf = (p) => p.evaluate(() => ({
+        band: (document.querySelector('[data-couple-step="understand"]') || { getAttribute: () => null }).getAttribute('data-band'),
+        cards: [...document.querySelectorAll('.v2-step__card')].map((n) => n.textContent).sort(),
+      }));
+      const hs = await sharedOf(H.page); const gs = await sharedOf(G.page);
+      observe.push({ name: '교차·공유층', value: `이해 밴드 ${hs.band === gs.band ? '같음' : '다름'} · 카드 ${JSON.stringify(hs.cards) === JSON.stringify(gs.cards) ? '같음' : '다름'}(${hs.cards.length}/${gs.cards.length})` });
+      extra = { ...extra, guestOpenedSelf: false };
+    }
+
+    /* ── 재입장(150) — 가득 찬 방에 같은 손님이 코드로 다시 ── */
+    if (role === 'rejoin') {
+      const R = await dev(GUEST_SEED(), '재입장');
+      await R.page.goto(`${base()}/public/join.html`, { waitUntil: 'domcontentloaded' });
+      await boot(R.page, '재입장 join.html');
+      if (!(await seesLoc(R.page.locator('[data-role="code"]').first(), '코드 칸', 6000))) {
+        observe.push({ name: '재입장', value: `코드 입력 칸이 없다 · 화면 ${scrub(await snap(R.page), [roomId, code])}` });
+      } else {
+        await R.page.fill('[data-role="code"]', code);
+        await evalFold(R.page);
+        const filled = { birth: await R.page.locator('[data-role="birth"]').count(), nick: await R.page.locator('[data-role="nick"]').count() };
+        if (filled.birth) await R.page.fill('[data-role="birth"]', BIRTHS[1].replace(/-/g, '.')).catch(() => {});
+        if (filled.nick) await R.page.fill('[data-role="nick"]', NAMES[1]).catch(() => {});
+        const pressed = await clickIf(R.page, '[data-act="join"], [data-role="enter"]', 3000);
+        await R.page.waitForTimeout(4000);
+        const state = await R.page.evaluate(() => { const n = document.querySelector('[data-room-state]'); return n ? n.getAttribute('data-room-state') : null; });
+        const exits = await R.page.evaluate(() => [...document.querySelectorAll('a[href], button')].filter((n) => n.getClientRects().length > 0).map((n) => (n.textContent || '').trim().slice(0, 14)).filter(Boolean).slice(0, 8));
+        observe.push({ name: '재입장', value: `제출 ${pressed ? '눌림' : '못 누름'} · data-room-state ${state} · 보이는 단추/링크 ${JSON.stringify(exits)} · 화면 ${scrub(await snap(R.page), [roomId, code])}` });
+      }
+    }
+
+    /* ── (160) E1 — 저장소를 지운 호스트가 방 주소로 다시: 관측 한 줄(멈춤으로 안 센다 · 설계) ── */
+    if (role === 'host') {
+      const E = await dev({ 'lumi:ageConfirmed': '1', 'lumi:flagOverrides': V2_FLAGS }, '저장소-지운-호스트');
+      await E.page.goto(`${base()}/public/index.html#/v2/room?id=${encodeURIComponent(roomId)}`, { waitUntil: 'domcontentloaded' });
+      await E.page.waitForTimeout(4000);
+      const url = scrub(E.page.url(), [roomId, code]).replace(/^http:\/\/127\.0\.0\.1:\d+/, '<서버>');
+      observe.push({ name: '호스트-저장소-지움(160)', value: `주소 ${url} · 화면 ${scrub(await snap(E.page), [roomId, code])}` });
+    }
+    return out();
+  } catch (e) {
+    stop(STEPS[done.length] || '진입', '환경', `하네스 예외: ${String(e && e.message).slice(0, 160)}`);
+    return out();
+  } finally {
+    for (const d of devices) await d.ctx.close().catch(() => {});
+  }
+}
+
 export async function runAll() {
   process.env.LUMI_MOCK_DETERMINISTIC = '1';   // ★멤버 id 고정 — 시드가 흔들리면 재현이 안 된다
   const server = await startServer();
@@ -918,7 +1230,11 @@ if (process.argv[1] && process.argv[1].endsWith('round-walk.mjs')) {
         + (r.stopAt ? `  멈춤 **${r.stopAt}** · ${r.stopKind} — ${r.stopWhy}` : `  끝까지 · 카드 ${r.cards}장`));
       if (r.stopAt && r.at) console.log(`       화면: ${r.at.slice(0, 150)}`);
       if (r.errors.length) console.log(`       ⚠️ 콘솔 오류 ${r.errors.length}: ${r.errors[0].slice(0, 90)}`);
+      for (const o of (r.observe || [])) console.log(`       👁 관측 ${o.name}: ${o.value}`);
     }
+    console.log(`
+  갈음됨(이력) ${REPLACED_ROUNDS.length} — ${REPLACED_ROUNDS.map((x) => `${x.id}→${x.by}`).join(' · ')} (K-022 Q1 ③)`);
+    console.log(`  두 사람 방 판 시계 = 실행일 ${walkDay()} 09:00 KST(위 고정일과 다르다 — 방의 날을 서버 시계 ±1 일로 거른다)`);
     const full = rows.filter((r) => !r.stopAt).length;
     const byKind = Object.fromEntries(STOP_KINDS.map((k) => [k, rows.filter((r) => r.stopKind === k).length]));
     /* ★★**판 기준을 먼저 낸다** — 관점 기준(아래)보다 위에 둔다. 아래 수가 먼저 보이면
@@ -926,7 +1242,8 @@ if (process.argv[1] && process.argv[1].endsWith('round-walk.mjs')) {
     const rl = roundLevel(rows);
     console.log(`\n  ${roundHeadline(rl)}`);
     for (const r of rl.rows) {
-      const tail = r.guestRoleEnd ? ` · 게스트의 끝 = ${r.guestRoleEnd}`
+      const tail = r.hostUnlockMs != null ? ` · 호스트 해금 ${(r.hostUnlockMs / 1000).toFixed(1)}초(조작 0)`
+        : r.guestRoleEnd ? ` · 게스트의 끝 = ${r.guestRoleEnd}`
         : (r.guestWaitedMs != null ? ` · 게스트가 ${(r.guestWaitedMs / 1000).toFixed(1)}초 만에 따라옴${r.guestOpenedSelf ? '(직접 열어서)' : ''}` : '');
       console.log(`     ${r.stopAt ? '⛔' : '✅'} ${r.id}${r.stopAt ? ` — ${r.stopAt}·${r.stopKind}` : ''}${tail}`);
     }

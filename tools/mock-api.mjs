@@ -362,6 +362,9 @@ function saveHandle(action, inp, res) {
 export async function handleMockApi(req, res, url) {
   const path = url.pathname;
   if (!path.startsWith('/api/')) return false;
+  // 0391 SM(190) ⓕ — CORS 프리플라이트(OPTIONS)는 실서버처럼 2xx(204)다. 예전엔 action 이 없어 400 unknown_action 이었다.
+  //   ACAO 는 일부러 안 보낸다(smoke.test S4 가 「목 = ACAO 없음」 을 전제로 센다) — 상태만 서버 꼴.
+  if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return true; }
   const file = path.slice('/api/'.length); // room.php, report.php, save.php ...
   const action = url.searchParams.get('action') || '';
   const inp = await readInput(req, url);
