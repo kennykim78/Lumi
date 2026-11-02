@@ -1,4 +1,5 @@
 {
   "board.pairNone": "오늘 먼저 움직이는 관계는 없어요.",
-  "board.roleEven": "오늘 이 관계는 어느 한쪽으로 기울지 않았어요."
+  "board.roleEven": "오늘 이 관계는 어느 한쪽으로 기울지 않았어요.",
+  "board.roleLeapUnknown": "윤달 생일인지 몰라서 나와 이어진 관계는 볼 수 없어요."
 }
