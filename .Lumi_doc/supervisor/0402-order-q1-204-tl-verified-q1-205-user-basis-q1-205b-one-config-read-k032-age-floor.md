@@ -5,8 +5,8 @@ seq:        0402
 선행:        0401
 발신:        2026-11-03T06:18+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-11-03T06:18+0900` · `git rev-parse HEAD` = `6f555007119486230fa290e9f89a0e195b05cf42` · `git rev-parse origin/main` = `5b059ad439339c314f690d3ecc111120c273198f` · `git rev-list --count origin/main..HEAD` = **35**(0401 의 33 + 도착 `[doc]` 2) · `git rev-list --count f13e0cb..HEAD` = 2 · 읽은 것 = `_workspace/0401/qa-Q/verdict.txt` · `_workspace/0401/Q1-207/reach.txt` · `git diff web/flags.js` · `git diff web/v2CoupleBack.test.js` · `web/settingsStore.js:94-120` · `web/app.js:7740-7762` · `:7829-7830` · `:8540-8543` · `web/i18nClient.js:56` · `:114-118` · `web/screens/v2-skeleton-bits.js:85-115` · `web/screens/v2-curious-steps.js:161-172` · `web/birthTooYoungRender.test.js:1-30` · `:86-96` · `_workspace/0401/qa-Q/raw-related.txt:116-128` · `locale/{kr,vn}/config.json` `minAge`(13 · 16)
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     0403(2026-11-03T08:09+0900) — G27 VERIFIED · Q1 묶음 커밋 셋(`28bb508` · `92dbc11` · `0c3670b`) · (204)(205) 닫힘 · (207) = K-032 답까지 열림
 다음보고:     0403
 읽은시각:     2026-11-03 06:23
 ---
