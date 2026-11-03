@@ -195,3 +195,52 @@ test('FO5 discoveryWhyEnabled — 코드 기본은 true, 국가 설정이 끈다
   assert.equal(flag('discoveryWhyEnabled'), false, '★끄는 자리는 국가 설정 한 곳');
   _resetFlags();
 });
+
+/* ── Q2-QA3 (208): 뮤턴트 QA3(`_resetFlags` 의 `_flags` 초기화 줄 삭제) 생존을 잠근다.
+ *   HEAD 에서 초록으로 들어가는 것이 맞고, 울림은 뮤턴트로 증명한다(기대값은 구현을 베끼지 않고 따로 적은 기본값 표). */
+test('_resetFlags 가 캐시 플래그를 기본값으로 되돌린다', () => {
+  _setFlagsForTest({ premiumEnabled: false, spicyDefault: true, lunarCalendar: true, installPrompt: false, v2Share: true });
+  assert.equal(isFlagsLoaded(), true);
+  _resetFlags();
+  assert.equal(isFlagsLoaded(), false);
+  assert.equal(flag('premiumEnabled'), true);
+  assert.equal(flag('spicyDefault'), false);
+  assert.equal(flag('lunarCalendar'), false);
+  assert.equal(flag('installPrompt'), true);
+  assert.equal(flag('v2Share'), false);
+});
+
+/* ── Q2-LK (QA3-O): 뮤턴트 QA3-O(`_resetFlags` 의 `_overrides = null` 줄 삭제) 생존을 잠근다.
+ *   오버라이드 = 브라우저 저장소 키 `lumi:flagOverrides` + 메모리 캐시. 리셋 뒤엔 둘 다 비어 기본값(debugVersionStamp=false)으로 읽혀야 한다.
+ *   (a) 메모리 캐시만 ( node 에 localStorage 없음 ) (b) 저장소 스텁에 키를 써 둔 판 — 스텁은 끝나면 복원.
+ *   못 보는 것: 실브라우저 localStorage 의 비공개 모드 예외 경로. */
+test('_resetFlags 가 저장소 오버라이드(lumi:flagOverrides)를 비워 기본값으로 되돌린다', () => {
+  const had = Object.prototype.hasOwnProperty.call(globalThis, 'localStorage');
+  const prev = globalThis.localStorage;
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(k, String(v)); },
+    removeItem: (k) => { store.delete(k); },
+  };
+  try {
+    _resetFlags();
+    assert.equal(flag('debugVersionStamp'), false, '장치: 기본값 false');
+    store.set('lumi:flagOverrides', JSON.stringify({ debugVersionStamp: true }));
+    _resetFlags(); // 캐시를 비우고 저장소도 비운다
+    store.set('lumi:flagOverrides', JSON.stringify({ debugVersionStamp: true }));
+    assert.equal(flag('debugVersionStamp'), true, '장치: 저장소 오버라이드가 이긴다(읽힘)');
+    _resetFlags();
+    assert.equal(store.has('lumi:flagOverrides'), false, '리셋이 저장소 키를 지운다');
+    assert.equal(flag('debugVersionStamp'), false, '★리셋 뒤 오버라이드 캐시가 비어 기본값으로 읽힌다');
+    // (a) 메모리 캐시 경로 — 저장소가 없어도(설정 불가) 캐시는 비워져야 한다
+    applyFlagOverrides('?test=stamp');
+    assert.equal(flag('debugVersionStamp'), true, '장치: ?test=stamp 적용');
+    delete globalThis.localStorage;
+    _resetFlags();
+    assert.equal(flag('debugVersionStamp'), false, '★저장소 없이도 리셋이 메모리 오버라이드를 비운다');
+  } finally {
+    if (had) globalThis.localStorage = prev; else delete globalThis.localStorage;
+    _resetFlags();
+  }
+});

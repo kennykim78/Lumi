@@ -223,6 +223,11 @@ export const FAKE_INTERP_KNOWN = Object.freeze([
   { at: 'web/v2FoldValueFinal.test.js', why: '**의도** — FV3 대조군이 「템플릿 보간 안의 하는 줄」을 '
       + '**소스 글자로** 적었다(`salt-shape.mjs`·`leadBlock.test.js` 와 같은 계열 · 보간하면 대조군이 성립 안 한다). '
       + '같은 줄의 두 탐지 = 2건' },
+  /* ★등재 하나 늘었다(2026-11-03 · Q2-LK4). **읽고** 더한다: 148~157줄은 전부 `stripJs`·`countFnDefs` 스캐너 대조군의 **입력 글자**다
+   *   (템플릿 보간 꼴을 소스 글자로 적어야 중첩·주석·미닫힘 경로를 친다 · 보간하면 대조군이 성립 안 한다). 값을 넣는 자리는 0. */
+  { at: 'web/guestTooYoungBranch.test.js', why: '**의도** — 스캐너 대조군이 템플릿 보간 꼴을 **소스 글자로** 적었다'
+      + '(`salt-shape.mjs`·`leadBlock.test.js` 와 같은 계열 · 보간하면 대조군이 성립 안 한다). '
+      + '148~157줄 10건 전부 `stripJs` 입력 문자열' },
 ]);
 
 /* 줄 번호 — **자르지 않고 센다.** 앞 판은 `src.slice(0,i).split('\n').length` 라
