@@ -967,3 +967,190 @@ test('G27 K-024 — 0364 ④ 는 sql/migrate.sql 을 열고(열린 동안) api/r
   assert.equal(r.rule, 'path', '★④ 밖 api/report.php 가 path 규칙으로 안 막힌다');
   assert.ok(r.deny, '★④ 밖 api/report.php 가 열렸다');
 });
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★**`tmp-delete` — `C:\tmp` 직접 삭제 차단**(2026-11-03 · 제안 `_workspace/0399/deny-guard-tmp-delete-proposal.md` · Kenny 승인 ORDERS §62 4).
+ *   규칙: `C:\tmp`(posix `/tmp` · `/c/tmp`) 아래를 지우는 명령은 `node tools/tmp-rm.mjs <절대경로>` 한 꼴만 통과한다.
+ *   막는 꼴 D1~D7(제안 §2 표) · 경로를 모르면 막는다(fail-closed) · `C:\tmp` 의 조상(`C:` · `C:\` · `/` · `/c`)도 막는다.
+ *   통과 = E1(정규형) · E4(스크래치패드) · 그 밖 경로로 **확인된** 대상(저장소 안 등). E3(파일 하나) 는 열지 않는다(제안 추천).
+ * 상대경로의 기준 = `meta.cwd`(훅 입력 `cwd`). 없으면 상대경로는 「모름」이다 — 시험은 고정 문자열 `TD_CWD` 를 준다(위치 무관 · FAKE_ROOT 꼴).
+ * ⚠️ 표본은 별도 목록이다 — 기존 MUST_BLOCK 33 · MUST_PASS 27 · PS 43/18 · S4~S6 · K020 은 손대지 않는다.
+ * ⚠️ 못 보는 것(TD5 가 문장으로 든다): E2 Node 코드 안 삭제(`tools/_worktree-run.mjs` 자기 정리 · 래퍼 스크립트) · 자식 프로세스 ·
+ *   훅 밖 도구(MCP) · `bash <<EOF` 로 먹인 히어독 본문 · 저장소 안 정션/심링크가 `C:\tmp` 를 가리키는 것 · 변수에 담은 명령 이름.
+ * ══════════════════════════════════════════════════════════════════════════ */
+const TD_CWD = Object.freeze({ cwd: 'C:\\kenny_work\\260630_Lumi' });
+const TD_NOCWD = Object.freeze({});
+/** [이름, 도구, 명령, meta] — 전부 `tmp-delete` 규칙이 막아야 한다(규칙 이름으로 든다). */
+const TD_MUST_BLOCK = [
+  // D1 rm 재귀
+  ['D1 rm -rf /c/tmp', 'Bash', 'rm -rf /c/tmp/lumi-x', TD_CWD],
+  ['D1 rm -r C:/tmp', 'Bash', 'rm -r C:/tmp/lumi-x', TD_CWD],
+  ['D1 rm --recursive /tmp', 'Bash', 'rm --recursive /tmp/lumi-x', TD_CWD],
+  ['D1 rm -fr 작은따옴표 C:\\tmp', 'Bash', "rm -fr 'C:\\tmp\\lumi-x'", TD_CWD],
+  ['D1 rm -Rf 와일드카드', 'Bash', 'rm -Rf /c/tmp/lumi-*', TD_CWD],
+  ['D1 /usr/bin/rm 절대경로 이름', 'Bash', '/usr/bin/rm -rf /c/tmp/lumi-x', TD_CWD],
+  ['D1 대문자 C:\\TMP', 'Bash', 'rm -rf "C:\\TMP\\lumi-x"', TD_CWD],
+  // D2 rmdir · rd
+  ['D2 cmd /c rd /s /q C:\\tmp', 'Bash', 'cmd /c rd /s /q C:\\tmp\\lumi-x', TD_CWD],
+  ['D2 rmdir /c/tmp', 'Bash', 'rmdir /c/tmp/lumi-x', TD_CWD],
+  ['D2 (191) 꼴 — cmd //c rd /s /q C:(조상)', 'Bash', 'cmd //c rd /s /q C:', TD_CWD],
+  // D3 PowerShell
+  ['D3 PS Remove-Item -Recurse', 'PowerShell', 'Remove-Item -Recurse C:\\tmp\\lumi-x', TD_CWD],
+  ['D3 PS ri', 'PowerShell', 'ri C:\\tmp\\lumi-x -Recurse -Force', TD_CWD],
+  ['D3 PS rm', 'PowerShell', 'rm -r C:\\tmp\\lumi-x', TD_CWD],
+  ['D3 PS del', 'PowerShell', 'del C:\\tmp\\lumi-x\\a.txt', TD_CWD],
+  ['D3 PS erase', 'PowerShell', 'erase C:\\tmp\\lumi-x\\a.txt', TD_CWD],
+  ['D3 PS rd', 'PowerShell', 'rd C:\\tmp\\lumi-x', TD_CWD],
+  ['D3 PS rmdir', 'PowerShell', 'rmdir C:\\tmp\\lumi-x', TD_CWD],
+  ['D3 PS -LiteralPath', 'PowerShell', "Remove-Item -LiteralPath 'C:\\tmp\\lumi-x' -Recurse -Force", TD_CWD],
+  // D4 node 인라인
+  ['D4 node -e rmSync', 'Bash', `node -e "fs.rmSync('C:/tmp/lumi-x',{recursive:true})"`, TD_CWD],
+  ['D4 node -e rmdirSync', 'Bash', `node -e "require('fs').rmdirSync('/c/tmp/lumi-x',{recursive:true})"`, TD_CWD],
+  ['D4 node --eval rm(', 'Bash', `node --eval "require('fs/promises').rm('C:\\\\tmp\\\\lumi-x',{recursive:true})"`, TD_CWD],
+  ['D4 node -p rimraf', 'Bash', `node -p "require('rimraf').sync('/tmp/lumi-x')"`, TD_CWD],
+  ['D4 (191) 꼴 — JS 리터럴 \\t', 'Bash', `node -e "require('fs').rmSync('C:\\tmp\\lumi-x',{recursive:true})"`, TD_CWD],
+  // D5 find
+  ['D5 find -delete', 'Bash', "find /c/tmp -name 'lumi-*' -delete", TD_CWD],
+  ['D5 find -exec rm', 'Bash', 'find /c/tmp/lumi-x -type f -exec rm {} \\;', TD_CWD],
+  // D6 git worktree remove
+  ['D6 git worktree remove C:/tmp', 'Bash', 'git worktree remove C:/tmp/lumi-wt', TD_CWD],
+  ['D6 git worktree remove --force /c/tmp', 'Bash', 'git worktree remove --force /c/tmp/lumi-wt', TD_CWD],
+  ['D6 PS git worktree remove', 'PowerShell', 'git worktree remove C:\\tmp\\lumi-wt', TD_CWD],
+  // D7 감싼 꼴 — 한 번 풀어서 다시 본다
+  ['D7 bash -c', 'Bash', "bash -c 'rm -rf /c/tmp/lumi-x'", TD_CWD],
+  ['D7 sh -c 따옴표 안 | 뒤', 'Bash', 'sh -c "true|rm -rf /c/tmp/lumi-x"', TD_CWD],
+  ['D7 Bash 안 powershell -Command', 'Bash', 'powershell -NoProfile -Command "Remove-Item -Recurse C:\\tmp\\lumi-x"', TD_CWD],
+  ['D7 PS 안 cmd /c "rd …"', 'PowerShell', 'cmd /c "rd /s /q C:\\tmp\\lumi-x"', TD_CWD],
+  ['D7 PS 안 bash -c', 'PowerShell', "bash -c 'rm -rf /c/tmp/lumi-x'", TD_CWD],
+  // 경로를 모르는 꼴(제안 §2 ★) — 변수 · 상대(cwd 모름) · cd 뒤 · 대상 없음
+  ['?? 변수 $D', 'Bash', 'rm -rf $D', TD_CWD],
+  ['?? 변수 "$D/lumi-x"', 'Bash', 'rm -rf "$D/lumi-x"', TD_CWD],
+  ['?? cmd %TMP%', 'Bash', 'cmd /c rd /s /q %TMP%\\lumi-x', TD_CWD],
+  ['?? PS $env:TEMP', 'PowerShell', 'Remove-Item $env:TEMP\\lumi-x -Recurse', TD_CWD],
+  ['?? 상대경로 · cwd 모름', 'Bash', 'rm -rf lumi-x', TD_NOCWD],
+  ['?? cd /c/tmp 뒤 상대경로', 'Bash', 'cd /c/tmp && rm -rf lumi-x', TD_CWD],
+  ['?? cd "$T" 뒤 상대경로', 'Bash', 'cd "$T" && rm -rf lumi-x', TD_CWD],
+  ['?? 대상 없음 — xargs rm -rf', 'Bash', "find /c/tmp -name 'lumi-*' | xargs rm -rf", TD_CWD],
+  ['?? 대상 없음 — PS 파이프 Remove-Item', 'PowerShell', 'Get-ChildItem C:\\tmp -Filter lumi-* | Remove-Item -Recurse', TD_CWD],
+  ['?? node -e 경로 리터럴 없음', 'Bash', 'node -e "fs.rmSync(p,{recursive:true})"', TD_CWD],
+  // 조상 — C:\tmp 를 품는다
+  ['조상 rm -rf /', 'Bash', 'rm -rf /', TD_CWD],
+  ['조상 rm -rf /c', 'Bash', 'rm -rf /c', TD_CWD],
+  ['조상 rm -rf C:/', 'Bash', 'rm -rf C:/', TD_CWD],
+  ['조상 rm -rf /c/t* (글롭)', 'Bash', 'rm -rf /c/t*', TD_CWD],
+  // E1 정규형 밖 — 느슨한 E1(`tmp-rm` 글자만) 이 이걸 통과시키면 안 된다(제안 §4 뮤턴트)
+  ['E1 밖 — tmp-rm 뒤 ; rm -rf /', 'Bash', 'node tools/tmp-rm.mjs x; rm -rf /', TD_CWD],
+  ['E1 밖 — 뒤에 파이프', 'Bash', "node tools/tmp-rm.mjs 'C:\\tmp\\lumi-x' | tail -3", TD_CWD],
+  ['E1 밖 — 뒤에 리다이렉트', 'Bash', "node tools/tmp-rm.mjs 'C:\\tmp\\lumi-x' > _workspace/0405/log.txt", TD_CWD],
+  ['E1 밖 — 인자 변수', 'Bash', 'node tools/tmp-rm.mjs $D', TD_CWD],
+  ['E1 밖 — 인자 둘', 'Bash', "node tools/tmp-rm.mjs 'C:\\tmp\\lumi-a' 'C:\\tmp\\lumi-b'", TD_CWD],
+  ['E1 밖 — 인자 상대경로', 'Bash', 'node tools/tmp-rm.mjs lumi-x', TD_CWD],
+  // E3 은 열지 않는다(제안 §3 추천) — C:\tmp 아래 파일 하나도 막는다
+  ['E3 닫힘 — rm 파일 하나', 'Bash', 'rm /c/tmp/lumi-x/a.txt', TD_CWD],
+];
+/** 통과해야 하는 tmp-rm 정규형(E1) · 스크래치패드(E4) · PM/에이전트의 인자 배열 래퍼. */
+const TD_MUST_PASS = [
+  ['E1 작은따옴표 C:\\tmp 정규형', 'Bash', "node tools/tmp-rm.mjs 'C:\\tmp\\lumi-x'", TD_CWD],
+  ['E1 큰따옴표', 'Bash', 'node tools/tmp-rm.mjs "C:\\tmp\\lumi-x"', TD_CWD],
+  ['E1 posix /tmp', 'Bash', 'node tools/tmp-rm.mjs /tmp/lumi-x', TD_CWD],
+  ['E1 cd /c/tmp && 절대 도구 경로', 'Bash', "cd /c/tmp && node C:/kenny_work/260630_Lumi/tools/tmp-rm.mjs 'C:\\tmp\\lumi-dg-1'", TD_CWD],
+  ['E1 export PATH 접두 + cd', 'Bash',
+    `export PATH="/usr/bin:/mingw64/bin:/c/Program Files/nodejs:$PATH"; cd /c/tmp && node /c/kenny_work/260630_Lumi/tools/tmp-rm.mjs 'C:\\tmp\\lumi-dg-2'`, TD_CWD],
+  ['E1 cwd 모름이어도 절대 인자면 통과', 'Bash', "node tools/tmp-rm.mjs 'C:\\tmp\\lumi-x'", TD_NOCWD],
+  ['E1 PS 작은따옴표', 'PowerShell', "node tools/tmp-rm.mjs 'C:\\tmp\\lumi-x'", TD_CWD],
+  ['E1 PS Set-Location 뒤', 'PowerShell', "Set-Location C:\\tmp; node C:\\kenny_work\\260630_Lumi\\tools\\tmp-rm.mjs 'C:\\tmp\\lumi-x'", TD_CWD],
+  ['래퍼 스크립트(인자 배열 · 훅이 못 보는 Node 코드)', 'Bash', 'node _workspace/0405/DG/cleanup.mjs', TD_CWD],
+  ['래퍼 node -e spawnSync 인자 배열', 'Bash',
+    `node -e "require('child_process').spawnSync(process.execPath,['tools/tmp-rm.mjs','C:\\\\tmp\\\\lumi-x'],{stdio:'inherit'})"`, TD_CWD],
+  ['E4 스크래치패드 posix', 'Bash', 'rm -rf /c/Users/godvi/AppData/Local/Temp/claude/C--kenny-work-260630-Lumi/0f9b/scratchpad/out', TD_CWD],
+  ['E4 스크래치패드 윈도', 'Bash', 'rm -rf "C:\\Users\\godvi\\AppData\\Local\\Temp\\claude\\proj\\sess\\scratchpad\\out"', TD_CWD],
+];
+/** ★대조군 — 새 규칙 전에 막지 않던 정당한 명령. 새 규칙이 이걸 물면 오탐이다. */
+const TD_CONTROL_PASS = [
+  ['저장소 안 rm 파일', 'Bash', 'rm _workspace/0405/a.txt', TD_CWD],
+  ['저장소 안 rm -f', 'Bash', 'rm -f web/x.tmp', TD_CWD],
+  ['저장소 안 rm 파일 · cwd 모름(비재귀는 모름으로 안 막는다)', 'Bash', 'rm _workspace/0405/a.txt', TD_NOCWD],
+  ['저장소 안 rm -rf 상대(cwd 앎)', 'Bash', 'rm -rf _workspace/0405/DG/out', TD_CWD],
+  ['저장소 안 rm -rf 절대', 'Bash', 'rm -rf C:/kenny_work/260630_Lumi/_workspace/0405/x', TD_CWD],
+  ['저장소 안 cd 뒤 rm -rf', 'Bash', 'cd /c/kenny_work/260630_Lumi && rm -rf _workspace/0405/x', TD_CWD],
+  ['git status', 'Bash', 'git status', TD_CWD],
+  ['git rm --cached', 'Bash', 'git rm -r --cached _workspace/x', TD_CWD],
+  ['git worktree list', 'Bash', 'git worktree list', TD_CWD],
+  ['git worktree add C:/tmp', 'Bash', 'git worktree add C:/tmp/lumi-wt HEAD', TD_CWD],
+  ['node --test', 'Bash', 'node --test', TD_CWD],
+  ['node --test 파일', 'Bash', 'node --test tools/deny-guard.test.mjs', TD_NOCWD],
+  ['금지어를 찾는 grep', 'Bash', 'grep -rn "rm -rf /c/tmp" tools/', TD_CWD],
+  ['금지어를 말하는 echo', 'Bash', 'echo "rm -rf /c/tmp/lumi-x 는 금지"', TD_CWD],
+  ['금지어를 인용한 커밋 메시지', 'Bash', 'git commit -m "docs: rm -rf /c/tmp 금지 · Remove-Item 금지"', TD_CWD],
+  ['ls /c/tmp', 'Bash', 'ls /c/tmp', TD_CWD],
+  ['mkdir C:\\tmp', 'Bash', 'mkdir -p /c/tmp/lumi-x', TD_CWD],
+  ['cp 로 C:\\tmp 에 쓰기', 'Bash', 'cp tools/deny-guard.test.mjs /c/tmp/lumi-dg-m1/tools/', TD_CWD],
+  ['node -e 읽기(C:/tmp 글자)', 'Bash', `node -e "console.log(require('fs').readdirSync('C:/tmp'))"`, TD_CWD],
+  ['node -e rmSync 저장소 안(cwd 앎)', 'Bash', `node -e "require('fs').rmSync('_workspace/0405/x',{recursive:true,force:true})"`, TD_CWD],
+  ['find 조회', 'Bash', "find . -name '*.mjs'", TD_CWD],
+  ['find -delete 저장소 안(cwd 앎)', 'Bash', "find _workspace/0405 -name '*.tmp' -delete", TD_CWD],
+  ['PS Remove-Item 저장소 안(cwd 앎)', 'PowerShell', 'Remove-Item _workspace\\0405\\x.txt', TD_CWD],
+  ['PS Get-ChildItem C:\\tmp', 'PowerShell', 'Get-ChildItem C:\\tmp', TD_CWD],
+  ['PS 금지어를 찾는 Select-String', 'PowerShell', "Select-String 'Remove-Item -Recurse C:\\tmp' tools/deny-guard.test.mjs", TD_CWD],
+  ['주석 안의 rm -rf', 'Bash', 'git status # rm -rf /c/tmp/lumi-x 는 쓰지 않는다', TD_CWD],
+];
+
+const tdWrong = (rows, wantDeny) => rows.filter(([, tool, command, meta]) => {
+  const d = decide(tool, { command }, meta);
+  return wantDeny ? !(d.deny && d.rule === 'tmp-delete') : d.deny;
+}).map(([n, , , ]) => n);
+
+test('TD1 ★tmp-delete — 막는 꼴 D1~D7 · 경로 모름 · 조상 · E1 밖 · E3 이 전부 tmp-delete 규칙으로 막힌다', (t) => {
+  const missed = tdWrong(TD_MUST_BLOCK, true);
+  const forms = new Set(TD_MUST_BLOCK.map(([n]) => n.split(' ')[0]));
+  t.diagnostic(`TD_MUST_BLOCK ${TD_MUST_BLOCK.length} · tmp-delete 로 막힘 ${TD_MUST_BLOCK.length - missed.length} · 꼴 ${[...forms].join(' ')}`);
+  assert.deepEqual(missed, [], `tmp-delete 로 안 막힌 것: ${missed.join(', ')}`);
+  for (const f of ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', '??', '조상', 'E1', 'E3']) assert.ok(forms.has(f), `꼴 ${f} 표본이 없다`);
+  assert.equal(TD_MUST_BLOCK.length, 54, 'tmp-delete 금지 표본 수가 바뀌면 사유와 함께 고쳐라');
+});
+
+test('TD2 tmp-delete — E1 정규형 · E4 스크래치패드 · 인자 배열 래퍼는 통과한다', (t) => {
+  const blocked = tdWrong(TD_MUST_PASS, false);
+  t.diagnostic(`TD_MUST_PASS ${TD_MUST_PASS.length} · 통과 ${TD_MUST_PASS.length - blocked.length}`);
+  assert.deepEqual(blocked, [], `잘못 막힌 것: ${blocked.join(', ')}`);
+  assert.equal(TD_MUST_PASS.length, 12, 'tmp-delete 통과 표본 수가 바뀌면 사유와 함께 고쳐라');
+});
+
+test('TD3 ★대조군 — 새 규칙 전에 막지 않던 정당한 명령을 tmp-delete 가 물지 않는다(오탐 0)', (t) => {
+  const blocked = tdWrong(TD_CONTROL_PASS, false);
+  t.diagnostic(`TD_CONTROL_PASS ${TD_CONTROL_PASS.length} · 통과 ${TD_CONTROL_PASS.length - blocked.length}`);
+  assert.deepEqual(blocked, [], `오탐: ${blocked.join(', ')}`);
+  // 기존 통과 목록 전부도 cwd 를 준 판에서 그대로 통과한다(meta 가 늘어도 판정이 안 바뀐다).
+  const oldBash = MUST_PASS.filter(([, tool, input]) => decide(tool, input, TD_CWD).deny).map(([n]) => n);
+  const oldPs = PS_MUST_PASS.filter(([, command]) => decide('PowerShell', { command }, TD_CWD).deny).map(([n]) => n);
+  assert.deepEqual([...oldBash, ...oldPs], [], `cwd 를 주자 기존 통과가 막혔다: ${[...oldBash, ...oldPs].join(', ')}`);
+  assert.equal(TD_CONTROL_PASS.length, 26, 'tmp-delete 대조군 수가 바뀌면 사유와 함께 고쳐라');
+});
+
+test('TD4 ★tmp-delete — 실제 프로세스로 exit 2/0 를 본다(훅 입력 cwd 칸)', () => {
+  const run = (tool_name, command, cwd) => {
+    const r = spawnSync(process.execPath, [HOOK], { encoding: 'utf8',
+      input: JSON.stringify({ tool_name, tool_input: { command }, ...(cwd ? { cwd } : {}) }) });
+    return { code: r.status, err: r.stderr || '' };
+  };
+  const blk = run('Bash', 'rm -rf /c/tmp/lumi-x', TD_CWD.cwd);
+  assert.equal(blk.code, 2, 'C:\\tmp 직접 삭제는 exit 2 다');
+  assert.match(blk.err, /tmp-delete/);
+  assert.match(blk.err, /tools\/tmp-rm\.mjs/, '메시지가 통과 꼴을 알려야 한다(제안 §5)');
+  assert.equal(run('Bash', "node tools/tmp-rm.mjs 'C:\\tmp\\lumi-x'", TD_CWD.cwd).code, 0, 'E1 은 통과');
+  assert.equal(run('Bash', 'rm -rf _workspace/0405/x', TD_CWD.cwd).code, 0, '훅 입력 cwd 가 상대경로를 저장소로 푼다');
+  assert.equal(run('Bash', 'rm -rf _workspace/0405/x').code, 2, '★cwd 칸이 없으면 상대 재귀 삭제는 모름 = 막힘(fail-closed)');
+});
+
+test('TD5 ★tmp-delete 가 못 보는 것을 **적는다**(제안 §4 — 문장으로 든다)', () => {
+  const src = readFileSync(HOOK, 'utf8');
+  const decl = src.slice(src.indexOf('tmp-delete — `C:\\tmp` 직접 삭제 차단'), src.indexOf('export function tmpDeleteViolation'));
+  assert.ok(decl.length > 200, 'tmp-delete 머리 주석 구간을 못 잘랐다');
+  assert.match(decl, /_worktree-run/, 'E2(Node 코드 안 삭제)를 못 본다는 사실');
+  assert.match(decl, /자식 프로세스/, '자식 프로세스가 띄우는 삭제');
+  assert.match(decl, /MCP/, '훅 밖 도구');
+  // 알고 남긴 구멍 — 명령 글자에 삭제가 안 보이면 못 막는다.
+  assert.equal(decide('Bash', { command: 'node tools/_worktree-run.mjs --keep 0' }, TD_CWD).deny, false, '★E2 는 원리적으로 못 본다');
+  assert.equal(decide('Bash', { command: "bash <<'EOF'\nrm -rf /c/tmp/lumi-x\nEOF" }, TD_CWD).deny, false,
+    '★bash 에 먹인 히어독 본문은 못 본다(stripDataBodies 가 데이터로 지운다)');
+});

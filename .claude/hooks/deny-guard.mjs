@@ -452,6 +452,325 @@ export function psWriteTargets(cmd) {
   return out;
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+ * ★**tmp-delete — `C:\tmp` 직접 삭제 차단**(2026-11-03 · 제안 `_workspace/0399/deny-guard-tmp-delete-proposal.md` · Kenny 승인 ORDERS §62 4).
+ *
+ * 왜 — (191) `cmd /c rd /s /q` 가 탭 섞인 경로를 `C:` 로 읽고 저장소를 지웠다 · (201) 그 뒤에도 하위 에이전트가 임시 사본을 직접 지웠다.
+ *   규칙이 프롬프트에만 있으면 막히지 않는다.
+ * 규칙: `C:\tmp`(posix `/tmp` · `/c/tmp`) 아래를 지우는 명령은 `node tools/tmp-rm.mjs <절대경로>` 한 꼴만 통과한다(Bash · PowerShell 둘 다).
+ *   D1 `rm` 재귀(`-r`·`-R`·`--recursive`·`-rf`·`-fr`) · D2 `rmdir`·`rd`(cmd `del`·`erase` 포함) · D3 PowerShell `Remove-Item`·`ri`·`rm`·`del`·`erase`·`rd`·`rmdir`
+ *   · D4 `node -e`/`--eval`/`-p` 안 `rmSync`·`rmdirSync`·`rm(`·`rimraf` · D5 `find … -delete`·`-exec rm` · D6 `git worktree remove`
+ *   · D7 `cmd /c`·`powershell -Command`·`bash -c` 로 감싼 위 꼴(한 번 풀어 다시 본다 · 깊이 3).
+ * ★대상 판단은 fail-closed — 경로를 모르면 막는다: 변수(`$D`·`%TMP%`·`$env:X`) · 상대경로인데 cwd 를 모름 · `cd` 대상을 모름 · 대상 없음(파이프로 받음).
+ *   `C:\tmp` 의 **조상**(`C:` · `C:\` · `/` · `/c` · 글롭 `/c/t*`)도 `C:\tmp` 를 지우므로 막는다.
+ * 통과: E1 정규형(인자 하나 · 절대경로 · 변수 0 · 뒤에 파이프/리다이렉트 없음 · 앞 `cd`·`export` 허용) · E4 스크래치패드
+ *   (`AppData/Local/Temp/claude/…/scratchpad`) · 그 밖 경로로 **확인된** 대상(저장소 안 등).
+ *   E3(파일 하나 `rm`) 은 **열지 않는다**(제안 추천) — 비재귀 `rm` 도 대상이 `C:\tmp` 로 확인되면 막는다(모름으로는 안 막는다).
+ * 상대경로의 기준 = 훅 입력 `cwd`(`meta.cwd`) · 같은 명령 안의 `cd`/`pushd`/`Set-Location` 은 순서대로 따라간다.
+ * ⚠️ **못 보는 것**(시험 TD5 가 문장으로 든다):
+ *   - E2 Node 코드 안 삭제 — `tools/_worktree-run.mjs` 의 자기 정리 · 인자 배열 래퍼 스크립트 · `node -e` 안 `execSync('rm …')` 문자열.
+ *   - 자식 프로세스가 띄우는 삭제 · 훅 밖 도구(MCP 등) · 스크립트 파일 실행(`.sh`·`.ps1`) · 변수에 담은 명령 이름(`$RM -rf x`).
+ *   - `bash <<EOF` 로 먹인 히어독 본문(stripDataBodies 가 데이터로 지운다) · `$(…)` 안이 아닌 큰따옴표 안 명령 치환 · `powershell -EncodedCommand`.
+ *   - .NET `[IO.Directory]::Delete` · `python -c "shutil.rmtree(…)"` 등 제안 표 밖 꼴 · 저장소 안 정션/심링크가 `C:\tmp` 를 가리키는 경로.
+ *   - 훅 입력 `cwd` 가 이전 호출의 `cd` 를 반영하는지는 실측 0 — 칸이 없으면 상대 재귀 삭제는 모름 = 막힘.
+ * ══════════════════════════════════════════════════════════════════════════ */
+const TD_MAX_DEPTH = 3;
+const TD_DEL_JS = /\b(?:rmSync|rmdirSync|rimraf)\b|\b(?:rm|rmdir)\s*\(/;
+const TD_SCRATCH = /\/appdata\/local\/temp\/claude\/(?:[^/]+\/)+scratchpad(?:\/|$)/;
+const TD_PREFIX_WORDS = new Set(['&', '.', '{', '}', '!', 'then', 'do', 'else', 'elif', 'if', 'while', 'until', 'time',
+  'nohup', 'command', 'exec', 'builtin', 'call', 'start', 'winpty']);
+const TD_WRAPPERS = new Set(['sudo', 'env', 'timeout', 'xargs', 'nice', 'ionice', 'stdbuf']);
+const TD_WRAP_VALUE_OPT = /^-(?:I|n|P|L|d|a|E|s|k|u|g|C|S)$/;
+const TD_DELETE_WORD = /\b(?:rm|rmdir|rd|del|erase|ri|remove-item|rmSync|rmdirSync|rimraf|worktree)\b|-delete\b/i;
+const TD_ASSIGN = /^[A-Za-z_]\w*=/;
+
+const tdBase = (v) => String(v).split(/[\\/]/).pop().toLowerCase().replace(/\.(?:exe|cmd|bat|com)$/, '');
+
+/** 따옴표를 알고 마디로 자른다. 마디 = { words:[{v, dyn}], redirect, sep(뒤 구분자) } · dyn = 변수/치환이 든 낱말. */
+function tdSegments(src, shell) {
+  const ps = shell === 'ps';
+  const cmdSh = shell === 'cmd';
+  const segs = [];
+  let seg = { words: [], redirect: false, sep: '' };
+  let cur = null;
+  let drop = false;   // 리다이렉트 대상 낱말은 인자가 아니다
+  const word = () => (cur || (cur = { v: '', dyn: false }));
+  const flush = () => { if (cur) { if (drop) drop = false; else seg.words.push(cur); cur = null; } };
+  const end = (sep) => { flush(); drop = false; seg.sep = sep; segs.push(seg); seg = { words: [], redirect: false, sep: '' }; };
+  let q = null;
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    const n = src[i + 1];
+    if (q) {
+      if (c === q) {
+        if (ps && n === q) { word().v += c; i++; continue; }   // '' · "" 겹침 = 글자
+        q = null; continue;
+      }
+      if (q === '"') {
+        if (ps && c === '`' && n !== undefined) { word().v += n; i++; continue; }
+        if (!ps && !cmdSh && c === '\\' && n !== undefined && '"\\$`'.includes(n)) { word().v += n; i++; continue; }
+        if (c === '$' || (!ps && !cmdSh && c === '`') || (cmdSh && c === '%')) word().dyn = true;
+      }
+      word().v += c;
+      continue;
+    }
+    if (c === "'" || c === '"') { q = c; word(); continue; }
+    if (c === '\n') { end(';'); continue; }
+    if (/\s/.test(c)) { flush(); continue; }
+    if (ps && c === '`') { if (n === '\n' || n === '\r') { i++; continue; } if (n !== undefined) { word().v += n; i++; } continue; }
+    if (cmdSh && c === '^') { if (n !== undefined) { word().v += n; i++; } continue; }
+    if (!ps && !cmdSh && c === '\\') {
+      if (n !== undefined && /[\s'";&|()<>\\$`#]/.test(n)) { if (n !== '\n') word().v += n; i++; continue; }
+      word().v += c; continue;   // 경로 글자(`C:\tmp`)는 그대로 둔다 — 셸이 뭉개도 막는 쪽이다
+    }
+    if (c === '$' && n === '(') { end('$('); i++; continue; }
+    if (!ps && !cmdSh && c === '`') { end('`'); continue; }
+    if (c === ';') { end(';'); continue; }
+    if (c === '|') { if (n === '|') { end('||'); i++; } else end('|'); continue; }
+    if (c === '&') {
+      if (n === '&') { end('&&'); i++; continue; }
+      if (n === '>') { flush(); seg.redirect = true; i++; if (src[i + 1] === '>') i++; drop = true; continue; }
+      if (ps) { flush(); seg.words.push({ v: '&', dyn: false }); continue; }   // PowerShell 호출 연산자
+      end('&'); continue;
+    }
+    if (c === '(' || c === ')' || (ps && (c === '{' || c === '}'))) { end(c); continue; }
+    if (c === '>' || c === '<') {
+      if (cur && !cur.dyn && /^\d+$/.test(cur.v)) cur = null; else flush();   // `2>` 의 2 는 인자가 아니다
+      seg.redirect = true;
+      let j = i + 1;
+      while (src[j] === '>' || src[j] === '<' || src[j] === '|') j++;
+      if (src[j] === '&' && /[\d-]/.test(src[j + 1] || '')) { j += 2; while (/\d/.test(src[j] || '')) j++; i = j - 1; continue; }
+      i = j - 1; drop = true; continue;
+    }
+    if (c === '$' || (cmdSh && c === '%')) word().dyn = true;
+    if (c === '~' && !cur && !ps) word().dyn = true;
+    word().v += c;
+  }
+  end('');
+  return segs.filter((s) => s.words.length);
+}
+
+/** 경로 글자 → { root: 'c:'|…|'posix', parts } · 상대경로인데 cwd 를 모르면 null. */
+function tdAbs(p, cwd) {
+  let s = String(p).replace(/\\/g, '/').replace(/^\/\/[?.]\//, '');
+  let m;
+  if ((m = s.match(/^([a-z]):(.*)$/i))) return tdJoin({ root: m[1].toLowerCase() + ':', parts: [] }, m[2]);
+  if ((m = s.match(/^\/([a-z])(\/.*)?$/i))) return tdJoin({ root: m[1].toLowerCase() + ':', parts: [] }, m[2] || '');
+  if (s.startsWith('/')) return tdJoin({ root: 'posix', parts: [] }, s);
+  if (!cwd) return null;
+  const base = tdAbs(cwd, null);
+  return base ? tdJoin(base, s) : null;
+}
+function tdJoin(base, rel) {
+  const parts = [...base.parts];
+  for (const seg of String(rel).split('/')) {
+    if (seg === '' || seg === '.') continue;
+    if (seg === '..') { parts.pop(); continue; }
+    const t = seg.replace(/[. ]+$/, '');   // 윈도는 마디 끝 점·공백을 버린다(`tmp.` = `tmp`)
+    if (t) parts.push(t.toLowerCase());
+  }
+  return { root: base.root, parts };
+}
+const tdStr = (a) => (a.root === 'posix' ? '' : a.root) + '/' + a.parts.join('/');
+
+/** 'tmp'(C:\tmp 아래·자신·조상) · 'unknown' · 'scratch' · 'other' */
+function tdClass(w, cwd) {
+  if (!w || w.dyn || !w.v || /[\x00-\x1f\x7f]/.test(w.v)) return 'unknown';
+  const a = tdAbs(w.v, cwd);
+  if (!a) return 'unknown';
+  let parts = a.parts;
+  const g = parts.findIndex((x) => /[*?[]/.test(x));
+  if (g >= 0) parts = parts.slice(0, g);   // 글롭 마디부터는 무엇이든 될 수 있다
+  if ((a.root === 'c:' || a.root === 'posix') && (parts.length === 0 || parts[0] === 'tmp')) return 'tmp';
+  if (TD_SCRATCH.test('/' + parts.join('/') + '/')) return 'scratch';
+  return 'other';
+}
+
+/** 옵션과 대상을 가른다. `slashOpts` = cmd 꼴 `/s`·`/q` 도 옵션. */
+function tdSplit(args, slashOpts = false) {
+  const opts = []; const targets = [];
+  let dd = false;
+  for (const a of args) {
+    if (!dd && a.v === '--') { dd = true; continue; }
+    if (!dd && a.v.length > 1 && a.v.startsWith('-') && !a.dyn) { opts.push(a.v); continue; }
+    if (!dd && slashOpts && /^\/[a-z?]$/i.test(a.v)) { opts.push(a.v); continue; }
+    targets.push(a);
+  }
+  return { opts, targets };
+}
+
+/** PowerShell `Remove-Item` 계열의 대상 — 위치 인자 · `-Path`·`-LiteralPath`(콜론 꼴 포함) · 쉼표 목록. */
+function tdPsTargets(args) {
+  const out = [];
+  const split = (w) => w.v.split(',').filter(Boolean).map((v) => ({ v, dyn: w.dyn }));
+  for (let k = 0; k < args.length; k++) {
+    const a = args[k];
+    const m = a.v.match(/^-([A-Za-z]+)(?::(.*))?$/);
+    if (!m) { out.push(...split(a)); continue; }
+    const name = m[1].toLowerCase();
+    const pre = (full, min) => name.length >= min && full.startsWith(name);
+    const pathP = pre('path', 1) || pre('literalpath', 1) || name === 'lp' || pre('pspath', 2);
+    const valP = ['include', 'exclude', 'filter', 'credential', 'stream'].some((f) => pre(f, 2));
+    if (!pathP && !valP) continue;   // 스위치(-Recurse · -Force …)
+    const val = m[2] !== undefined ? { v: m[2], dyn: a.dyn } : args[++k];
+    if (pathP && val) out.push(...split(val));
+  }
+  return out;
+}
+
+/** `node -e` 코드 안 삭제(D4) — 문자열 리터럴을 경로로 본다. JS 탈출(`\t` 등)은 글자와 값이 달라 모름이다((191)). */
+function tdNodeEval(w, ctx) {
+  if (!w || !TD_DEL_JS.test(w.v)) return null;
+  if (w.dyn || /process\.env|tmpdir|process\.argv|\$\{/.test(w.v)) return { form: 'D4', target: '(경로가 코드 안 변수)' };
+  const paths = [];
+  for (const m of w.v.matchAll(/(['"`])((?:\\[\s\S]|(?!\1)[^\\])*)\1/g)) {
+    const raw = m[2];
+    if (/\\[^\\/'"`]/.test(raw.replace(/\\\\/g, ''))) return { form: 'D4', target: raw };
+    const v = raw.replace(/\\\\/g, '\\');
+    if (/[\\/]/.test(v) || /^[a-z]:/i.test(v) || v === '.' || v === '..') paths.push({ v, dyn: false });
+  }
+  if (!paths.length) return { form: 'D4', target: '(경로 리터럴 없음)' };
+  for (const p of paths) { const k = tdClass(p, ctx.cwd); if (k === 'tmp' || k === 'unknown') return { form: 'D4', target: p.v }; }
+  return null;
+}
+
+/** 한 마디를 본다. @returns {null | {form, target}} */
+function tdSegment(seg, shell, ctx, depth) {
+  const w = seg.words.slice();
+  for (;;) {   // 접두 낱말 · 감싸개(sudo·env·timeout·xargs …)를 건너뛴다
+    if (!w.length) return null;
+    const h = w[0].v;
+    if (shell !== 'ps' && TD_ASSIGN.test(h)) { w.shift(); continue; }
+    if (TD_PREFIX_WORDS.has(h.toLowerCase())) { w.shift(); continue; }
+    if (TD_WRAPPERS.has(tdBase(h))) {
+      w.shift();
+      while (w.length && (/^-/.test(w[0].v) || TD_ASSIGN.test(w[0].v) || /^\d+(?:\.\d+)?[smhd]?$/.test(w[0].v))) {
+        const o = w.shift().v;
+        if (TD_WRAP_VALUE_OPT.test(o) && w.length) w.shift();
+      }
+      continue;
+    }
+    break;
+  }
+  const base = tdBase(w[0].v);
+  const args = w.slice(1);
+  const hit = (form, list, failClosed = true, cwd = ctx.cwd) => {
+    if (!list.length) return failClosed ? { form, target: '(대상 없음)' } : null;
+    for (const t of list) {
+      const k = tdClass(t, cwd);
+      if (k === 'tmp' || (failClosed && k === 'unknown')) return { form, target: t.v || '(빈 낱말)' };
+    }
+    return null;
+  };
+
+  if (['cd', 'chdir', 'pushd', 'set-location', 'sl', 'push-location'].includes(base)) {
+    let t = null;
+    for (let k = 0; k < args.length; k++) {
+      if (/^-(?:path|literalpath|lp|pspath)$/i.test(args[k].v)) { t = args[k + 1] || null; break; }
+      if (args[k].v.startsWith('-') || /^\/d$/i.test(args[k].v)) continue;
+      t = args[k]; break;
+    }
+    const a = t && !t.dyn && t.v !== '-' ? tdAbs(t.v, ctx.cwd) : null;
+    ctx.cwd = a ? tdStr(a) : null;
+    return null;
+  }
+  if (base === 'popd' || base === 'pop-location') { ctx.cwd = null; return null; }
+
+  if (base === 'node') {
+    let k = 0;
+    for (; k < args.length && args[k].v.startsWith('-'); k++) {
+      const o = args[k].v;
+      if (/^(?:-[ep]{1,2}|--eval|--print)$/.test(o)) return tdNodeEval(args[k + 1], ctx);
+      if (/^--(?:eval|print)=/.test(o)) return tdNodeEval({ v: o.replace(/^--\w+=/, ''), dyn: args[k].dyn }, ctx);
+    }
+    const script = args[k];
+    if (script && /(?:^|[\\/])tools[\\/]tmp-rm\.mjs$/i.test(script.v)) {   // E1
+      const rest = args.slice(k + 1);
+      const ok = rest.length === 1 && !rest[0].dyn && !/[\x00-\x1f\x7f]/.test(rest[0].v) && !!tdAbs(rest[0].v, null)
+        && !seg.redirect && seg.sep !== '|';
+      return ok ? null : { form: 'E1', target: 'tmp-rm 정규형 밖(인자 하나 · 절대경로 · 변수 0 · 파이프/리다이렉트 없음)' };
+    }
+    return null;
+  }
+
+  if (['bash', 'sh', 'zsh', 'dash', 'ksh'].includes(base)) {   // D7
+    const k = args.findIndex((a) => /^-[a-z]*c[a-z]*$/i.test(a.v));
+    return k >= 0 && args[k + 1] ? tdScan(args[k + 1].v, 'bash', { ...ctx }, depth + 1) : null;
+  }
+  if (base === 'cmd') {   // D7
+    const k = args.findIndex((a) => /^[/-]{1,2}[ck]$/i.test(a.v));
+    return k >= 0 ? tdScan(args.slice(k + 1).map((a) => a.v).join(' '), 'cmd', { ...ctx }, depth + 1) : null;
+  }
+  if (base === 'powershell' || base === 'pwsh') {   // D7
+    for (let k = 0; k < args.length; k++) {
+      const o = args[k].v;
+      if (/^-(?:c|co|com|comm|comma|comman|command)$/i.test(o)) return tdScan(args.slice(k + 1).map((a) => a.v).join(' '), 'ps', { ...ctx }, depth + 1);
+      if (/^-(?:f|fi|fil|file|ec|en|enc|enco|encod|encode|encoded\w*)$/i.test(o)) return null;
+      if (/^-(?:executionpolicy|ep|ex|windowstyle|w|inputformat|if|outputformat|of|configurationname|workingdirectory|wd|psconsolefile|version|v)$/i.test(o)) { k++; continue; }
+      if (o.startsWith('-')) continue;
+      return tdScan(args.slice(k).map((a) => a.v).join(' '), 'ps', { ...ctx }, depth + 1);
+    }
+    return null;
+  }
+
+  if (shell === 'ps' && ['remove-item', 'ri', 'rm', 'del', 'erase', 'rd', 'rmdir'].includes(base)) return hit('D3', tdPsTargets(args));
+  if (base === 'rm') {
+    const { opts, targets } = tdSplit(args);
+    const rec = opts.some((o) => o === '--recursive' || /^-[a-zA-Z]*[rR][a-zA-Z]*$/.test(o));
+    return rec ? hit('D1', targets) : hit('E3', targets, false);
+  }
+  if (base === 'rmdir' || base === 'rd') return hit('D2', tdSplit(args, true).targets);
+  if (shell === 'cmd' && (base === 'del' || base === 'erase')) return hit('D2', tdSplit(args, true).targets);
+  if (base === 'find') {   // D5
+    const vals = args.map((a) => a.v);
+    const del = vals.includes('-delete')
+      || vals.some((v, k) => /^-(?:exec|execdir|ok|okdir)$/.test(v) && ['rm', 'rmdir', 'rd'].includes(tdBase(vals[k + 1] || '')));
+    if (!del) return null;
+    let k = 0;
+    while (k < args.length && /^-[HLP]$/.test(args[k].v)) k++;
+    const starts = [];
+    for (; k < args.length && !/^[-(!),]/.test(args[k].v); k++) starts.push(args[k]);
+    return hit('D5', starts.length ? starts : [{ v: '.', dyn: false }]);
+  }
+  if (base === 'git') {   // D6
+    let k = 0;
+    let gcwd = ctx.cwd;
+    while (k < args.length && args[k].v.startsWith('-')) {
+      const o = args[k].v;
+      if (o === '-C') { const d = args[k + 1]; const a = d && !d.dyn ? tdAbs(d.v, gcwd) : null; gcwd = a ? tdStr(a) : null; k += 2; continue; }
+      if (o === '-c' || o === '--git-dir' || o === '--work-tree' || o === '--namespace') { k += 2; continue; }
+      k++;
+    }
+    if (args[k]?.v !== 'worktree' || args[k + 1]?.v !== 'remove') return null;
+    return hit('D6', tdSplit(args.slice(k + 2)).targets, true, gcwd);
+  }
+  return null;
+}
+
+/** 명령 하나를 셸 문법으로 훑는다. `ctx.cwd` 는 `cd` 를 따라 바뀐다(감싼 꼴은 사본으로). */
+function tdScan(src, shell, ctx, depth) {
+  if (depth > TD_MAX_DEPTH) return { form: 'D7', target: '(감싼 깊이 초과)' };
+  const pre = shell === 'ps' ? psSkeleton(stripDataBodies(src), { keepQuotedPipe: true })
+    : shell === 'cmd' ? String(src) : execSkeleton(stripDataBodies(src), { keepQuotedPipe: true });
+  for (const seg of tdSegments(pre, shell)) {
+    const v = tdSegment(seg, shell, ctx, depth);
+    if (v) return v;
+  }
+  return null;
+}
+
+/** @returns {null | {deny:true, rule:'tmp-delete', why:string}} — `shell` = 'bash' | 'ps'. 내부 오류는 삭제 낱말이 있을 때만 막는다. */
+export function tmpDeleteViolation(cmd, shell = 'bash', meta = {}) {
+  let v;
+  try { v = tdScan(String(cmd), shell, { cwd: meta?.cwd ? String(meta.cwd) : null }, 0); }
+  catch { v = TD_DELETE_WORD.test(String(cmd)) ? { form: '?', target: '(판정 중 내부 오류)' } : null; }
+  if (!v) return null;
+  return { deny: true, rule: 'tmp-delete',
+    why: `\`C:\\tmp\` 아래(또는 그 조상)를 지우거나 대상 경로를 모르는 삭제다(꼴 ${v.form} · \`${v.target}\`) — `
+      + `\`C:\\tmp\` 삭제는 \`node tools/tmp-rm.mjs 'C:\\tmp\\lumi-…'\` 한 꼴만 통과한다`
+      + '(인자 하나 · 절대경로 · 파이프/리다이렉트 없음 · ORDERS §62 4 · 제안 0399)' };
+}
+
 /** @returns {{deny:boolean, why?:string, rule?:string}} */
 export function decidePowerShell(cmd, meta = {}) {
   const exec = psSkeleton(stripDataBodies(cmd));
@@ -470,6 +789,8 @@ export function decidePowerShell(cmd, meta = {}) {
   if (paths.some(supervisorOwned) && !isSupervisorAgent(meta)) {
     return { deny: true, rule: 'ps-owned', why: '감독 소유 파일 쓰기 — PowerShell (`읽은시각` 은 `Edit` 로 한 줄만)' };
   }
+  const td = tmpDeleteViolation(cmd, 'ps', meta);   // tmp-delete(2026-11-03 · ORDERS §62 4)
+  if (td) return td;
   return { deny: false };
 }
 
@@ -507,6 +828,8 @@ export function decide(tool, input, meta = {}) {
           + '**조용히 깨진다**(0061 실측: 줄바꿈 2 · 리터럴 백스페이스 1). **`Edit`/`Write` 도구를 써라** '
           + '(산출물은 `_workspace/` 에 쓰면 통과한다)' };
     }
+    const td = tmpDeleteViolation(cmd, 'bash', meta);   // tmp-delete(2026-11-03 · ORDERS §62 4)
+    if (td) return td;
     return { deny: false };
   }
 
@@ -553,7 +876,7 @@ if (process.argv[1] && process.argv[1].endsWith('deny-guard.mjs')) {
   try { j = JSON.parse(raw); } catch { process.exit(0); }   // 파싱 실패로 세션을 깨지 않는다
   probeOnce(j);
   const v = decide(j?.tool_name || j?.toolName || '', j?.tool_input || j?.toolInput || {},
-    { agentType: j?.agent_type || j?.agentType || '' });
+    { agentType: j?.agent_type || j?.agentType || '', cwd: j?.cwd || '' });
   if (!v.deny) process.exit(0);
   process.stderr.write(`⛔ deny-guard: ${v.why}\n   (규칙 ${v.rule} · 필요하면 회차 지시서에 근거를 적고 감독에게 물어라)\n`);
   process.exit(2);
