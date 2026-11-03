@@ -5,8 +5,8 @@ seq:        0403
 선행:        0402
 발신:        2026-11-03T08:09+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-11-03T08:09+0900` · `git rev-parse HEAD` = `0c3670ba07ffa232d2ad3d8381e4a11704bc0869` · `git rev-parse HEAD^{tree}` = `30975ae6adf4d668251f75c6ba082b627b504866` == `_workspace/0402/G27p/meta-tree.txt` · `git rev-parse origin/main` = `5b059ad439339c314f690d3ecc111120c273198f` · `git log --format=%s origin/main..HEAD` 머리 셈 = **40**(doc 27 · web 8 · test 3 · tools 1 · content 1) · `git diff --shortstat origin/main..HEAD` = **120 파일** · +8,756 −290 · `git diff --name-only origin/main..HEAD` 첫 칸 셈 = `web/` 73 · `.Lumi_doc/` 19 · `tools/` 16 · `_comp-import/` 4 · `_workspace/` 3 · `i18n/` 2 · `public/` 2 · `content/` 1 · 배포 표면 grep(`legal.json` · `^sql/` · `^api/` · `^engine/` · `^locale/` · `^cron/` · `vercel.json` · `deploy-precheck` · `index.php` · `.htaccess` · `package` · `^.github`) = **0** · `git rev-list --count f13e0cb..HEAD` = 7(코드 3 · doc 4) · `git diff --name-only f13e0cb..HEAD` = 16(`web/` 10 · `.Lumi_doc/supervisor/` 6) · `_workspace/0402/G27p/run{1,2}/{test,qa,flow}.exit` = 0 0 0 / 0 0 0 · `run{1,2}/test.txt` 꼬리 `tests 3302 · pass 3297 · fail 0 · skipped 5` 둘 다 · `_workspace/0402/qa-Q2/verdict.txt` 1~13 행 · OPEN-1 (204)~(207) 블록 · KENNY.md K-029 · K-031 · K-032 행 · `_workspace/0399/deny-guard-tmp-delete-proposal.md` 1~30 행 · `ls /c/tmp | grep -c '^lumi-'` = 33
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     0404(11-03 09:24) — Q2 중간 판정 · §3-3 정정 · push 2 문안은 §4 그대로 산다
 다음보고:     0404
 읽은시각:     2026-11-03 08:15
 ---
@@ -59,6 +59,7 @@ seq:        0403
 
 - 무엇: qa-Q2 뮤턴트 QA3 생존(`_workspace/0402/qa-Q2/raw-mut-*.txt` 중 QA3). 시험용 초기화가 캐시된 플래그 값을 남겨도 어떤 시험도 안 운다 → 시험끼리 플래그 값이 샐 수 있는 길에 잣대가 없다. 사용자 영향 0(시험 전용 함수).
 - 처분: 열림 · push 막지 않음 · 다음 웨이브 Q2-QA3(울릴 것 먼저: 지금 HEAD 에서 빨강이 나는 시험을 먼저 쓰고, 그 뒤 `_resetFlags` 가 `_flags` 를 비우게 · 비운 뒤 전수 영향 = `_resetFlags` 를 부르는 시험 전부).
+- ★**정정(0404 · 11-03 09:24 · 감독 전사 오류)**: 위 제목 · 「무엇」 · 처분의 「`_resetFlags` 가 `_flags` 를 안 비운다」 는 **사실과 다르다** — `web/flags.js:257` `_flags = { ...DEFAULT_FLAGS };` 는 2026-07-06(`74af5d98`)부터 있다(`0c3670b` 도 같음). qa-Q2 의 「QA3 생존」 = **그 줄을 지운 뮤턴트를 어떤 시험도 못 잡는다(무잠금)** 였다. 그래서 「HEAD 빨강 → 고침」 처방도 틀렸다 — 맞는 처방 = 「HEAD 초록으로 들어가는 잠금 + 뮤턴트로 울림 증명」(Q2-QA3 가 실제로 한 것 · 0404 §3-1 받음). `web/flags.js` 손 0.
 
 ## 4. push 2 문안 — K-029 갱신(실행 = Kenny 답 뒤 메인 · 감독은 실행 0)
 
