@@ -332,6 +332,14 @@ export const PROMISE_INSTRUMENTS = [
     note: '★`0340 §3 L2` 이동 — 옛 자 `v2PartnerDoor.test.js` PA 는 「만」을 못 쟀다(qa M1 시드 누수 = PA 통과). H4 = 궁합 걸음의 시드 자리 · H9 = 시를 수입하는 web/ 비시험 파일 허용 목록(**파일 단위** · 새 파일 소비처 = 빨강). 안 보는 것: 허용된 `web/app.js` 안에 새로 생기는 시 읽기(H9 도 H1~H4 도 못 본다 · 0342 §3 L2′) · `v2-couple-steps.js` 안의 궁합 걸음 밖 흐름 · web/ 밖' },
   { id: 'partner-delete-together', needle: "두 값 모두 '내 데이터 삭제'로 함께 지워집니다", claim: '삭제가 상대 이름·시도 지운다',
     instrument: 'web/deleteData.test.js', measurable: true, note: 'DD3 훅 목록(`clearPartnerHours`·`clearCallNames`)' },
+  /* ── 성별(선택)(K-031 · 2026-11-03 · 커밋 `9180df3` · Kenny 승인 §62-1) ──────────
+   * ★등재 시 확인(2026-11-08): `gender` 를 서버로 보내지 않는다는 것을 **실행해서 재는 시험이 없다**
+   *   (`web/gender-removed.test.js` 는 「묻는 자리」·저장 함수 잠금이지 네트워크가 아니고, `api/share.php` 의 gender 언급은 주석 계약뿐).
+   *   ⇒ `instrument: null`. 아래 `measurable: false` 는 「원리적으로 못 잰다」가 아니라 **「지금 잴 자가 없다」**의 칸이다 —
+   *   ★잴 수는 있다(`partner-no-send` 꼴로 실렌더 `page.on('request')` 에 gender 값 0). 자를 세우면 `instrument` 로 올려라.
+   *   ⛔안 본다: 설정에서 고른 성별이 실제로 기기 밖으로 나가는지 · 「이 기기에만 저장」(저장 위치). */
+  { id: 'gender-device-only', needle: '성별(선택) — 이 기기에만 저장되며 서버로 보내지 않습니다', claim: '성별(선택)은 이 기기에만 저장하고 서버로 안 보낸다',
+    instrument: null, measurable: false, note: '잴 자 없음(위 주석) — 네트워크 실렌더 시험이 생기면 올린다' },
   { id: 'delete-local', needle: "'내 데이터 삭제' 기능으로 이용자가 직접 삭제", claim: '기기 데이터는 직접 삭제할 수 있다',
     instrument: 'web/deleteData.test.js', measurable: true },
   { id: 'delete-server-now', needle: '서버에서도 즉시 삭제됩니다', claim: '저장한 사람은 서버에서도 즉시 삭제',
@@ -425,7 +433,8 @@ export function countPolicySentences(legal) {
 }
 
 /** 등재가 방침을 따라잡고 있는지의 기준선. ★방침이 늘면 이 수를 **같이** 올려야 한다. */
-export const PROMISE_SENTENCE_BASELINE = 27;
+export const PROMISE_SENTENCE_BASELINE = 28;
+// ★27 → 28(K-031 · 2026-11-03 · 커밋 `9180df3`) — §1 (8) 성별(선택) 한 문장이 **+1**(기계가 센 수). 등재 `gender-device-only`(잴 자 없음).
 // ★24 → 27(K-023-a ① · 2026-10-27 · 0366 §25) — 두 사람 방 세 문장이 **+3**(기계가 센 수): §1 (7) 둘(상대 입력은 방 계산에 · 카드 기록에 상대 생일) + §4 한 문장(카드는 서버로 안 보낸다). 합쳐진 덩어리 없음.
 // ★23 → 24(K-013 Q1 · 2026-10-07) — 1번 (7) 두 문장이 **+1**: 앞 문장이 (6) 끝 「…등).」 뒤에 붙어 한 덩어리(위 22→23 과 같은 까닭).
 // ★22 → 23(`0332 §3 A1` · 2026-10-01) — §4 에 공유 링크 두 문장이 들어왔는데 **+1** 로 센다:
