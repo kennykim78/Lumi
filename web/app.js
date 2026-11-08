@@ -2675,6 +2675,10 @@ function renderToday() {
       note.textContent = t(birthNoteKey(birth)); // C199 — 사유별
       return;
     }
+    if (input) { // Q2-207 / K-032 — 폼 모드의 「나」 생일 = 나라 하한(KR 13 · VN 16). 칩 모드 생일은 저장 때 이미 검증됐다.
+      const ageNote = await selfAgeNote(birth);
+      if (ageNote) { note.hidden = false; note.textContent = ageNote; return; }
+    }
     note.hidden = true;
 
     const date = todayStr();
@@ -3659,6 +3663,12 @@ function isPlausibleBirth(v) {
 function birthNoteKey(v) {
   return birthErrorKey(birthReason(v, { minAge: 10 }));
 }
+/** Q2-207 / K-032 — 「나」 칸 나라 하한(KR 13 · VN 16 = getMinAge 의 같은 약속) 문. 오늘 폼 · 혼자 궁금해요 · 방 호스트가 「나」 생일을 쓰기 전에 부른다.
+ *  걸리면 문장 = 온보딩과 같은 onboarding.tooYoung({age}) (새 문구 0) · 통과면 null. 위젯 하한(10) 판정은 호출부가 이미 했다. */
+async function selfAgeNote(birth) {
+  const minAge = await getMinAge(getCountry());
+  return selfBirthVerdict(birth, minAge) === 'tooYoung' ? t('onboarding.tooYoung', { age: minAge }) : null;
+}
 
 /* 엔트리 입력(numeric 텍스트) 값 읽기/채우기 — friend-entry.js/dating-entry.js data-role 규약.
  * 입력값은 'YYYY.MM.DD' 표시문자열 → digitsToISO 로 'YYYY-MM-DD'(시드 계약) 산출. */
@@ -4523,7 +4533,7 @@ function curiousSelfGate(onDone) {
   box.appendChild(note);
   const cta = el('button', 'btn btn--primary btn--block tap', t('curious.selfGateCta'));
   cta.type = 'button';
-  cta.addEventListener('click', () => {
+  cta.addEventListener('click', async () => {
     const { birth } = input.read();
     if (!birth || !input.isValid()) {
       if (birth && input.validate() === 'error') { note.hidden = true; note.textContent = ''; return; } // 0362 F3 — 인라인이 선 갈래는 노트 0
@@ -4531,6 +4541,8 @@ function curiousSelfGate(onDone) {
       note.textContent = t(birth ? birthNoteKey(birth) : 'birth.fillAll'); // 0364 O2 · C199 사유별
       return;
     }
+    const ageNote = await selfAgeNote(birth); // Q2-207 / K-032 — 「나」 칸 나라 하한(KR 13 · VN 16)
+    if (ageNote) { note.hidden = false; note.textContent = ageNote; return; }
     // 내 생일 로컬 저장(부산물 · getSoloUser 가 setSelfBirth 수행). 서버 전송 0.
     getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
     onDone();
@@ -5950,6 +5962,10 @@ function renderPartyCreate() {
       note.hidden = false;
       note.textContent = t(birthNoteKey(host.birth)); // C199 — 사유별
       return;
+    }
+    if (hostInput) { // Q2-207 / K-032 — 폼 모드의 「나」 생일 = 나라 하한(KR 13 · VN 16). 칩 모드 생일은 저장 때 이미 검증됐다.
+      const ageNote = await selfAgeNote(host.birth);
+      if (ageNote) { note.hidden = false; note.textContent = ageNote; return; }
     }
     note.hidden = true;
     cta.disabled = true;
