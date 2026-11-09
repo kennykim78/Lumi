@@ -21,6 +21,7 @@ import {
   rootCounts, waveStatus, standingAudit, declGaps, codeOnlyGaps, DECL_GAP_CAP, WAVE_GAP_VERDICTS,
   WAVE_MOVES_RESOLVED, CODE_CONFLICTS, proseAnchorCensus,
   joinedLabels, MAX_JOIN_WINDOW, incomingMatrix, INCOMING_STATUS,
+  premiseWatch, PREMISE_HOLD_MARK,
 } from './comp-coverage-matrix.mjs';
 import { SCOPE_CONTRACT, anchorScopes } from './_scope-contract.mjs';
 import { artboardIds, badgeIdentity, extractArtboard } from './comp-mirror-diff.mjs';
@@ -1447,3 +1448,20 @@ test('IN4 ★v2Boards refs — 선언된 대조 판만 항등에 든다 · 선�
   assert.deepEqual(q && q.refs, ['7e-ref'], 'RC27-Q 등재 행에 refs 7e-ref');
   assert.deepEqual(KNOWN.filter((k) => k.refs && k.req !== 'RC27-Q').map((k) => k.req), [], '다른 행은 refs 선언 0');
 });
+
+// ★PW(판정 0409 §3) — premiseWatch 잠금. 도구 게이트·출력은 바꾸지 않는다.
+test('premiseWatch 잠금 — 지금 값 · 소스 표지 수와 일치 (이 잠금은 표지의 있고 없음만 본다 — 근거가 약해짐 · 문서 밖 결정은 사람이 본다)',
+  { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+    const { rows } = matrix(LIVE);
+    const pw = premiseWatch(rows);
+    // ① 지금 값 리터럴(head 는 본문 발췌라 제외 — 필드 셋만)
+    assert.deepEqual(pw.map(({ art, idx, closed }) => ({ art, idx, closed })), [{ art: '13g', idx: 2, closed: false }]);
+    // ② 독립 계산: 도구 소스에서 표지가 든 note 문자열 줄을 센다(주석 줄 · 상수 정의 줄 제외)
+    const src = readFileSync(join(ROOT, 'tools', 'comp-coverage-matrix.mjs'), 'utf8');
+    const mark = '【근거 보류';   // 【근거 보류
+    assert.equal(PREMISE_HOLD_MARK, mark, '표지 상수가 바뀌었다');
+    const noteLines = src.split('\n').filter((l) => l.includes(mark)
+      && !/^\s*\*/.test(l) && !/PREMISE_HOLD_MARK\s*=/.test(l));
+    assert.equal(noteLines.length, 1, '소스의 표지 든 note 줄 수');
+    assert.equal(pw.length, noteLines.length, '함수 결과 길이 = 소스에서 센 표지 수');
+  });
