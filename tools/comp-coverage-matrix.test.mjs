@@ -341,8 +341,10 @@ test('R5 이력 축은 검토 합에 섞이지 않는다(직교 항등)', { skip
   /* ★2026-11-10(0411 RV) — **44 → 51 · 열림 4 → 11 · 닫힘 40 그대로.** 새 열린 충돌 7건: 0411 §5 충돌 확정 5(14d·14e·14f·14h·13i) +
    *   RV 재독이 찾은 2(`14b⑬`·`14c⑦` — 환호/Echo 카드 제목의 `기운`·`판`). 닫힌 이력은 안 지웠다. */
   assert.equal(cc.total, 51, '총계 = 옛 44 + 0411 RV 신설 7');
-  assert.equal(cc.open, 11, '열림 = 옛 4 + 신설 7');
-  assert.equal(cc.closed, 40, '닫힘 = 옛 34 + 0068 판정 4 + `14e` 1 + 0070 `14g③` 1');
+  /* ★2026-11-10(0413 RV2) — **열림 11 → 10 · 닫힘 40 → 41 · 총계 51 그대로.** `13g⑥` 하나가 열림에서 닫힘으로 옮겨 갔다
+   *   (K-034 ② · 판정 0413 §4-1b — 한 충돌이 이동했을 뿐 신설·삭제 0 이라 합은 그대로). */
+  assert.equal(cc.open, 10, '열림 = 옛 4 + 신설 7 − `13g⑥` 닫힘 1');
+  assert.equal(cc.closed, 41, '닫힘 = 옛 34 + 0068 판정 4 + `14e` 1 + 0070 `14g③` 1 + 0413 `13g⑥` 1');
   assert.ok(!REVIEWS.includes('해소'), "'해소'는 검토 상태가 아니라 이력이다");
 
   /* ★★**코드 충돌은 이 합에 안 섞인다**(2026-08-21 신설) — `conflictCounts(rows)` 는 **아트보드 행만** 센다.
@@ -354,7 +356,7 @@ test('R5 이력 축은 검토 합에 섞이지 않는다(직교 항등)', { skip
   assert.equal(withCode.total, 58, '컴프 51 + 코드 7(0411 RV 가 컴프 +7)');
   /* ★2026-08-26(지시 `0098` §2ⓐ) — `집계카드-규칙-미배선` **닫힘** ⇒ 코드 열림 3 → 2, 합 7 → **6**.
    *   ⚠️ `total` 은 안 준다(51 그대로) — ★**이력은 안 줄어든다**. 닫혀도 칸만 옮긴다. */
-  assert.equal(withCode.open, 13, '컴프 열림 11 + 코드 열림 2');
+  assert.equal(withCode.open, 12, '컴프 열림 10 + 코드 열림 2'); // ★2026-11-10(0413 RV2) 13 → 12 — 13g⑥ 닫힘
   // ★2026-08-26 — `집계카드-규칙-미배선` 이 닫혀 **4 → 5**(통과 1 + 선정 축 2 + 거부 도착 1 + 규칙배선 1).
   assert.equal(withCode.closed, cc.closed + 5, '코드 충돌 5건이 닫혔다(통과 1 + 선정 축 2 + 거부 도착 1 + 규칙배선 1)');
 });
@@ -773,7 +775,8 @@ test('S5 묶임 **후보** — 닫힌 이력에서 판정 표지 2개 이상 · 
   // ★2026-08-20(지시 0064 §1) — 넷을 닫아 분모가 30 → **34**.
   // ★2026-08-21(지시 0068 §1) — 넷을 더 닫고 `14e` 를 넣자마자 닫아 **34 → 39**.
   // ★2026-08-21(지시 0070 §1) — `14g③` 을 닫아 **39 → 40**.
-  assert.equal(b.closedTotal, 40);
+  // ★2026-11-10(0413 RV2) — `13g⑥` 을 닫아 **40 → 41**(분모가 하나 늘었다).
+  assert.equal(b.closedTotal, 41);
   assert.ok(b.candidates >= 1, '후보가 0 이면 13g② 는 단발이고 이 축은 값이 없다');
   // 감독이 지목한 실물 — 「둘 다 유지」로 닫았다가 0012 에서 「180ms 로 통일」로 정정된 13g③.
   assert.ok(b.shown.some((i) => i.art === '13g' && i.idx === 3), JSON.stringify(b.shown.map((i) => `${i.art}#${i.idx}`)));
@@ -781,7 +784,12 @@ test('S5 묶임 **후보** — 닫힌 이력에서 판정 표지 2개 이상 · 
   assert.ok(b.shown.length <= 5);
   assert.equal(b.candidates, b.shown.length + b.overflow);
   // 열린 충돌은 대상이 아니다(닫힌 이력만 본다).
-  assert.ok(!b.shown.some((i) => i.art === '13g' && i.idx === 2));
+  // ★2026-11-10(0413 RV2) — 옛 단언은 `13g#2` 를 이름으로 못 박았다(그때 열려 있었다). `13g⑥` 이 닫힌 지금은 후보가 될 수 있으니
+  //   **이름이 아니라 성질로** 쓴다: 보인 후보 전부가 실제로 닫힌 충돌이어야 한다.
+  for (const i of b.shown) {
+    const c = rows.find((r) => r.art === i.art).conflicts[i.idx];
+    assert.equal(c.closed, true, `${i.art}#${i.idx} 는 닫힌 이력이어야 후보다`);
+  }
 });
 
 /* ══ 만료 회수 · 구현됨 분리 · 웨이브 불일치 (2026-08-19 · 지시 0040 조건 2·3·5) ══ */
@@ -964,12 +972,12 @@ test('X5 뿌리 축 — 개수가 아니라 뿌리로 센다 · 판정 난 뿌�
   // ★2026-08-21 — 열림 9 → **5** 로 줄면서 이 부등호가 **아슬아슬해졌다**(뿌리 5 < 열림 5 가 아니다).
   //   ⇒ 부등호가 아니라 **관계를 적는다**: 뿌리는 열림보다 많을 수 없다(한 뿌리에 여러 충돌이 붙으므로).
   assert.ok(rt.openRootCount <= rt.open, `열림 ${rt.open} · 열린 뿌리 ${rt.openRootCount}`);
-  assert.equal(rt.open, 11);
+  assert.equal(rt.open, 10); // ★2026-11-10(0413 RV2) 11 → 10 — `13g⑥` 닫힘
   /* ★소급 안 했다는 것을 **수로** 남긴다 — 옛 29 는 그대로 root 없음이고,
    *   **root 를 가진 닫힘은 10 → 11**(+`14g③`). 소급분은 여전히 0. */
-  assert.equal(rt.closedTotal, 40);
+  assert.equal(rt.closedTotal, 41); // ★2026-11-10(0413 RV2) 40 → 41 — 13g⑥ 닫힘
   assert.equal(rt.closedRooted, 11, '옛 29 는 root 가 없다 — 소급은 여전히 0');
-  assert.equal(rt.unrooted, 2, '열린 이력 중 root 미선언 2건(13c⑤·13g⑥) — 세고 있다');
+  assert.equal(rt.unrooted, 1, '열린 이력 중 root 미선언 1건(13c⑤) — 세고 있다'); // ★2026-11-10(0413 RV2) 2 → 1 — 13g⑥ 이 닫혀 열린 이력에서 빠졌다
 });
 
 test('X6 읽고 찾은 충돌은 「미검토」가 아니다 — 막힘으로 뜬다', { skip: LIVE_MISSING && '컴프 스냅샷 부재' }, () => {
@@ -1466,7 +1474,7 @@ test('premiseWatch 잠금 — 지금 값 · 소스 표지 수와 일치 (이 잠
     const { rows } = matrix(LIVE);
     const pw = premiseWatch(rows);
     // ① 지금 값 리터럴(head 는 본문 발췌라 제외 — 필드 셋만)
-    assert.deepEqual(pw.map(({ art, idx, closed }) => ({ art, idx, closed })), [{ art: '13g', idx: 2, closed: false }]);
+    assert.deepEqual(pw.map(({ art, idx, closed }) => ({ art, idx, closed })), [{ art: '13g', idx: 2, closed: true }]); // ★2026-11-10(0413 RV2) false → true — ⑥ 이 닫혔다. 표지(근거 보류)는 K-035 답까지 남는다
     // ② 독립 계산: 도구 소스에서 표지가 든 note 문자열 줄을 센다(주석 줄 · 상수 정의 줄 제외)
     const src = readFileSync(join(ROOT, 'tools', 'comp-coverage-matrix.mjs'), 'utf8');
     const mark = '【근거 보류';   // 【근거 보류
