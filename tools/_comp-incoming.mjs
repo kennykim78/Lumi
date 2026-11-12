@@ -203,6 +203,12 @@ export const INCOMING_KNOWN = Object.freeze([
    *   절대수 = 라이브 `list_files`(20,011B · etag `1794284087217134`). */
   Object.freeze({ file: 'RC33-W-today-revisit.dc.html', req: 'RC33-W', role: 'boards', canon: 'live-Lumi-v2.dc.html',
     boards: Object.freeze(['23a', '23b', '23c']) }),
+  /* ★RC32-V · RC34-X(2026-11-12 · director 수락 `0425 §5` · `0427` · 반입) — 모임 보드 고침 묶음(22a~22i) · 두 사람 방 카드 같이 열기(24a~24g) · 판 파일 하나씩.
+   *   절대수 = 라이브 `list_files`(RC32-V 44,464B · etag `1794282873695166` · RC34-X 32,581B · etag `1794283784610388`). */
+  Object.freeze({ file: 'RC32-V-board-fixes.dc.html', req: 'RC32-V', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['22a', '22b', '22c', '22d', '22e', '22f', '22g', '22h', '22i']) }),
+  Object.freeze({ file: 'RC34-X-pair-reveal.dc.html', req: 'RC34-X', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['24a', '24b', '24c', '24d', '24e', '24f', '24g']) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);

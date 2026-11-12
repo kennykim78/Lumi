@@ -1,0 +1,319 @@
+<!-- REQ:RC34-X brief:_workspace/design/RC34-X/brief.md author:lumi-designer · v3(0423 fix-2 X8) · 두 사람 방 카드 같이 열기(B8 · 13g 를 v2 두 사람 방 위로 다시 그림) · 24a notYet · 24b waiting(360 · 390 · 430) · 24c both(3 · 2 · 1) · 24d 공개 뒤 · 24e unknown · 24f 혼자 먼저 열기 뒤 · 24g 방 만료 · 바탕 = RC26-P 19 계열 + RC20-H 12a + 04 카드 뒷면 -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@200;300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;background:#E7E4DD;-webkit-font-smoothing:antialiased;font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  a{color:#A9647A;text-decoration:none;}
+  a:hover{color:#8E4A61;}
+  button{font-family:inherit;}
+  .bd{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:#FBFAF7;padding:3px 9px;border-radius:999px;background:#A9647A;}
+  .ph{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:#8E4A61;background:#F8E3EA;padding:3px 9px;border-radius:999px;}
+  .hd{display:flex;align-items:center;gap:10px;}
+  .ht{font-size:14px;color:#6E6A63;font-weight:500;}
+  .row{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap;}
+  .col{display:flex;flex-direction:column;gap:9px;}
+  .fl{font-size:12px;font-weight:700;color:#8C877F;}
+  .nts{width:100%;max-width:980px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#A6A199;line-height:1.6;}
+  .vp{position:relative;flex:none;background:linear-gradient(#FAEDEF,rgba(250,237,239,0) 200px),#FBFAF7;border:1px solid #DED9D0;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;color:#2B2A28;}
+  .sc{flex:1;min-height:0;padding:26px 24px;display:flex;flex-direction:column;gap:16px;}
+  .hr{display:flex;align-items:center;gap:10px;}
+  .bk{width:44px;height:44px;flex:none;border-radius:50%;background:#FFFFFF;border:1px solid #E4DFD6;display:flex;align-items:center;justify-content:center;font-size:22px;color:#6E6A63;line-height:1;padding-bottom:3px;}
+  .tt{font-size:16px;font-weight:600;letter-spacing:-0.01em;}
+  .sp{flex:1;}
+  .fc{font-size:12px;font-weight:700;color:#8E4A61;background:#F8E3EA;border-radius:999px;padding:4px 10px;}
+  .rcw{position:relative;display:flex;flex:none;}
+  .rc{font-size:11.5px;line-height:15px;font-weight:600;color:#6E6A63;background:#FFFFFF;border:1px solid #E4DFD6;border-radius:999px;padding:2px 9px;white-space:nowrap;}
+  .rl{display:flex;gap:5px;}
+  .br{flex:1;height:3px;border-radius:999px;background:#E4DFD6;}
+  .br.on{background:#A9647A;}
+  .cd{background:#FFFFFF;border:1px solid #ECE8E1;border-radius:24px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;}
+  .lr{display:flex;align-items:center;gap:8px;}
+  .dt{width:7px;height:7px;border-radius:50%;flex:none;}
+  .dtc{background:#A9647A;}
+  .dti{background:#5A6BC4;}
+  .lsg{font-size:12px;font-weight:700;color:#8E4A61;letter-spacing:.02em;}
+  .lit{font-size:12px;font-weight:700;color:#5A6BC4;letter-spacing:.02em;}
+  .slotl{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:10px 12px;line-height:1.6;}
+  .dv{height:1px;background:#F0ECE5;}
+  .q2{font-size:20px;font-weight:600;line-height:1.45;letter-spacing:-0.02em;}
+  .qs{font-family:ui-monospace,Menlo,monospace;font-size:16px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:9px;padding:3px 9px;}
+  .pr{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 0;}
+  .fcl{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;}
+  .fce{display:flex;flex-direction:column;align-items:center;gap:8px;}
+  .flm{font-size:11.5px;font-weight:700;color:#8E4A61;}
+  .flg{font-size:11.5px;font-weight:700;color:#8C877F;}
+  .arw{font-size:20px;color:#C193A2;font-weight:600;}
+  .cem{width:118px;height:166px;border-radius:18px;background:#F6F4EF;border:1px dashed #E4DFD6;display:flex;align-items:center;justify-content:center;padding:10px;}
+  .cemt{font-size:11px;color:#C4BFB6;text-align:center;line-height:1.5;}
+  .cf{width:100%;min-height:166px;border-radius:18px;background:#FFFFFF;border:1.5px solid #A9647A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;}
+  .s1{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 7px;text-align:center;}
+  .s2{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:4px 7px;text-align:center;}
+  .ori{font-size:10.5px;font-weight:700;color:#5D5680;background:#F1EFF7;border:1px solid #CFC8E4;border-radius:999px;padding:2px 8px;}
+  .s3{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:4px 6px;text-align:center;line-height:1.4;word-break:keep-all;}
+  .cb{position:relative;width:100%;height:166px;border-radius:18px;background:linear-gradient(160deg,#EFEBF8,#DCD5F0);border:1px solid #D3CBEA;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(124,116,168,.14);}
+  .cbi{position:absolute;inset:8px;border-radius:13px;border:1px dashed rgba(124,116,168,.35);}
+  .cbm{position:relative;width:44px;height:44px;display:inline-block;}
+  .cbo{position:absolute;inset:0;border-radius:50%;background:#CFC7E8;}
+  .cbe{position:absolute;top:19px;width:4px;height:4px;border-radius:50%;background:#6B62A0;}
+  .cbe.l{left:13px;}
+  .cbe.r{left:27px;}
+  .cbs{position:absolute;left:17px;top:24px;width:10px;height:6px;border-bottom:2px solid #6B62A0;border-radius:0 0 10px 10px;}
+  .st{font-size:14px;color:#6E6A63;line-height:1.6;text-align:center;word-break:keep-all;text-wrap:pretty;}
+  .cnt{font-size:48px;line-height:52px;font-weight:200;color:#A9647A;text-align:center;font-variant-numeric:tabular-nums;}
+  .cta{width:100%;min-height:56px;background:#A9647A;border:none;color:#FFFFFF;font-size:17px;font-weight:600;padding:17px;border-radius:20px;cursor:pointer;}
+  .cto{width:100%;min-height:56px;background:#FFFFFF;border:1.5px solid #A9647A;color:#8E4A61;font-size:17px;font-weight:600;padding:17px;border-radius:20px;cursor:pointer;}
+  .h1{font-size:26px;font-weight:600;margin:6px 0 0;letter-spacing:-0.02em;line-height:1.4;}
+  .rad{display:flex;flex-direction:column;gap:10px;}
+  .ro{display:flex;align-items:center;gap:12px;min-height:56px;background:#FFFFFF;border:1px solid #E4DFD6;border-radius:18px;padding:0 18px;}
+  .ro.on{background:#FAEDEF;border:1.5px solid #A9647A;}
+  .rdo{width:20px;height:20px;border-radius:50%;flex:none;border:1.5px solid #C4BFB6;background:#FFFFFF;}
+  .ro.on .rdo{border:6px solid #A9647A;}
+  .rt{font-size:17px;font-weight:600;color:#2B2A28;}
+  .skip{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;font-weight:600;color:#A9647A;}
+  .note2{font-size:13px;color:#8C877F;line-height:1.6;}
+  .gc{flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px;padding:0 8px;}
+  .gs{font-size:20px;font-weight:600;line-height:1.45;letter-spacing:-0.02em;text-align:center;margin:0;}
+  .gb{display:flex;flex-direction:column;gap:10px;}
+  .rm{width:100%;max-width:980px;background:#FFFFFF;border:1px dashed #CFC8E4;border-radius:16px;padding:14px 18px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#6E6A63;line-height:1.6;}
+  .rmh{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:700;color:#7C74A8;}
+</style>
+</helmet>
+
+<section id="turn-24" style="padding:56px 64px 40px;min-width:max-content;">
+  <div style="margin-bottom:36px;max-width:980px;">
+    <div style="font-size:13px;font-weight:700;color:#A9647A;letter-spacing:0.04em;margin-bottom:10px;">RC34-X · v2 · 두 사람 방 · 카드 같이 열기 · 사건 이름 = 「골랐어요」 하나 · 새 걸음 0 · 새 카드 0 · 새 값 0</div>
+    <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0 0 12px;color:#2B2A28;"><a href="#24a">24a</a> · <a href="#24b">24b</a> · <a href="#24c">24c</a> · <a href="#24d">24d</a> · <a href="#24e">24e</a> · <a href="#24f">24f</a> · <a href="#24g">24g</a></h2>
+    <div style="font-size:15px;color:#6E6A63;line-height:1.7;">카드 둘 = 두 사람이 함께 쓰는 쌍 덱의 앞 두 장 — 두 기기에서 같은 두 장이다. 공개 한 번이 걸음 ② 카드와 걸음 ③ 카드를 같이 연다(걸음 ③ 에 가서는 이미 앞면인 채로 선다 · 다시 뒤집지 않는다). 상대에 대해서는 사람 상태 한 줄만. 걸음 ② 화면에 보이는 카드는 한 장.</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:56px;">
+
+    <!-- 24a -->
+    <div id="24a" data-screen-label="24a" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">24a</span><span class="ph">notYet</span><span class="ht">관계 고르기 — 19c 그대로 · 변화 없음</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">360 × 800</div>
+        <div class="vp" data-vp="24a" style="width:360px;height:800px;"><div class="sc">
+          <div class="hr" data-role="head"><span class="bk">‹</span><span class="tt">궁합</span><span class="rcw"><span class="rc" data-role="roomChip">함께 보는 방 · {상대 이름}</span></span></div>
+          <h1 class="h1">오늘은 어떤 관계로 볼까요?</h1>
+          <div class="rad"><div class="ro"><span class="rdo"></span><span class="rt">친구</span></div><div class="ro on"><span class="rdo"></span><span class="rt">연인</span></div><div class="ro"><span class="rdo"></span><span class="rt">일</span></div></div>
+          <div class="skip">고르지 않고 볼게요</div>
+          <div class="note2">고른 관계에 따라 첫 질문이 달라져요.<br>오늘 하루는 그대로예요.</div>
+          <div class="sp"></div>
+          <button class="cta">걸음 시작</button>
+        </div></div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note">변화 없음 — 19c 의 판을 글자 · 차례 · 간격까지 그대로 옮겼다. 상대 상태 글자 0 · 숫자 0 · 새 손잡이 0. 바뀌는 것 0 을 판으로 확인하는 자리다.</div>
+        <div data-role="note">사건 자리: 이 화면에서 관계를 고르거나 「고르지 않고 볼게요」 를 누른 순간 「골랐다」 가 선다(D1). 다시 골라도 한 번만 선다. 그 사건은 이 화면에 아무것도 그리지 않는다.</div>
+      </div>
+    </div>
+
+    <!-- 24b -->
+    <div id="24b" data-screen-label="24b" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">24b</span><span class="ph">waiting</span><span class="ht">걸음 ② 긴장 입구 — 12a ② 본래 틀(왼쪽 받는 자리) · 오른쪽에 뒷면 한 장 · 상태 한 줄 · 혼자 먼저 열기(아웃라인 · 전체 폭)</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">360 × 800 · <span data-role="m" data-for="24b-360">상태 한 줄 = (재는 중)</span></div>
+        <div class="vp" data-vp="24b-360" data-h="800" style="width:360px;height:800px;"><div class="sc">
+          <div class="rl" data-role="rail"><span class="br on"></span><span class="br on"></span><span class="br"></span><span class="br"></span></div>
+          <div class="hr" data-role="head"><span class="bk">‹</span><span class="tt">궁합</span><span class="rcw"><span class="rc" data-role="roomChip">함께 보는 방 · {상대 이름}</span></span><span class="sp"></span><span class="fc">연인</span></div>
+          <div class="q2" data-role="question"><span class="qs">{q_couple2}</span></div>
+          <div class="pr" data-role="pair"><span class="fce"><span class="flg">나</span><span class="cem"><span class="cemt">받는 자리<br>카드 없음</span></span></span><span class="arw">←</span><span class="fcl"><span class="flm">{상대 이름}</span><span class="cb"><span class="cbi"></span><span class="cbm"><span class="cbo"></span><span class="cbe l"></span><span class="cbe r"></span><span class="cbs"></span></span></span></span></div>
+          <div class="st" data-role="status">{상대 이름}님이 고르면 같이 열어요</div>
+          <div class="sp"></div>
+          <button class="cto" data-role="solo">혼자 먼저 열기</button>
+        </div></div></div>
+        <div class="col"><div class="fl">390 × 844 · 이름 7 자 · <span data-role="m" data-for="24b-390">상태 한 줄 = (재는 중)</span></div>
+        <div class="vp" data-vp="24b-390" data-h="844" style="width:390px;height:844px;"><div class="sc">
+          <div class="rl" data-role="rail"><span class="br on"></span><span class="br on"></span><span class="br"></span><span class="br"></span></div>
+          <div class="hr" data-role="head"><span class="bk">‹</span><span class="tt">궁합</span><span class="rcw"><span class="rc" data-role="roomChip">함께 보는 방 · {상대 이름}</span></span><span class="sp"></span><span class="fc">연인</span></div>
+          <div class="q2" data-role="question"><span class="qs">{q_couple2}</span></div>
+          <div class="pr" data-role="pair"><span class="fce"><span class="flg">나</span><span class="cem"><span class="cemt">받는 자리<br>카드 없음</span></span></span><span class="arw">←</span><span class="fcl"><span class="flm">{상대 이름}</span><span class="cb"><span class="cbi"></span><span class="cbm"><span class="cbo"></span><span class="cbe l"></span><span class="cbe r"></span><span class="cbs"></span></span></span></span></div>
+          <div class="st" data-role="status">아주긴닉네임여님이 고르면 같이 열어요</div>
+          <div class="sp"></div>
+          <button class="cto" data-role="solo">혼자 먼저 열기</button>
+        </div></div></div>
+        <div class="col"><div class="fl">430 × 932 · 이름 7 자 · <span data-role="m" data-for="24b-430">상태 한 줄 = (재는 중)</span></div>
+        <div class="vp" data-vp="24b-430" data-h="932" style="width:430px;height:932px;"><div class="sc">
+          <div class="rl" data-role="rail"><span class="br on"></span><span class="br on"></span><span class="br"></span><span class="br"></span></div>
+          <div class="hr" data-role="head"><span class="bk">‹</span><span class="tt">궁합</span><span class="rcw"><span class="rc" data-role="roomChip">함께 보는 방 · {상대 이름}</span></span><span class="sp"></span><span class="fc">연인</span></div>
+          <div class="q2" data-role="question"><span class="qs">{q_couple2}</span></div>
+          <div class="pr" data-role="pair"><span class="fce"><span class="flg">나</span><span class="cem"><span class="cemt">받는 자리<br>카드 없음</span></span></span><span class="arw">←</span><span class="fcl"><span class="flm">{상대 이름}</span><span class="cb"><span class="cbi"></span><span class="cbm"><span class="cbo"></span><span class="cbe l"></span><span class="cbe r"></span><span class="cbs"></span></span></span></span></div>
+          <div class="st" data-role="status">아주긴닉네임여님이 고르면 같이 열어요</div>
+          <div class="sp"></div>
+          <button class="cto" data-role="solo">혼자 먼저 열기</button>
+        </div></div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note">자리 = 카드가 처음 서는 걸음 ② 입구(E6). 걸음 ① 끌림(카드 없음)은 기다리지 않는다. 진행 칸 · 머리 줄(방 칩 · 면 칩) = 19e 그대로 · 질문 줄 · 두 틀 · 틀 라벨 「나」 · 「{상대 이름}」 · 화살표 ← = 12a ② 그대로.</div>
+        <div data-role="note">뒷면 = 04 카드 뒷면 그대로(라벤더 그라데이션 · 안쪽 점선 · 얼굴 표지 44) — 12a 앞면 틀과 같은 자리 · 같은 높이 166 · 반경 18. 보이는 뒷면은 걸음 ② 긴장 카드 한 장 — 두 기기에서 같은 장이다.</div>
+        <div data-role="note">상태 한 줄 = v2room.revealWait 「{name}님이 고르면 같이 열어요」(14 / 1.6 · 보조 글자색 · 가운데). 기다림 점 · 타이머 · 남은 시간 0 — 상대가 안 오면 끝은 「혼자 먼저 열기」 와 방 만료뿐이다.</div>
+        <div data-role="note">「혼자 먼저 열기」 = v2room.revealSolo · 아웃라인(.cto · 19a 「초대 링크 공유」 와 같은 꼴 · 56 · 반경 20 · 전체 폭) · 이 판에 늘 있다(헌법 :115 · 상대의 선택이 공개의 조건이 되지 않는다). 신호 · 해석 카드와 「다음」 = 공개 전 0(풀이가 카드 뜻을 먼저 말하고 · 「다음」 은 공개를 건너뛰는 길이 된다 · 0421).</div>
+        <div data-role="note">390 · 430 = 이름 7 자 「아주긴닉네임여」 를 상태 한 줄에만 넣었다(방 칩 · 틀 라벨은 {상대 이름} 그대로 — 19e 의 이름 6 자 상한은 머리 줄 몫이라 이 판의 잣대가 아니다). 판 머리의 줄 수는 그려진 뒤 잰다.</div>
+      </div>
+    </div>
+
+    <!-- 24c -->
+    <div id="24c" data-screen-label="24c" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">24c</span><span class="ph">both</span><span class="ht">상태 한 줄 → 그 아래 숫자만 · 프레임 셋(3 · 2 · 1)</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">① 3 · 360 × 800</div>
+        <div class="vp" data-vp="24c-3" style="width:360px;height:800px;"><div class="sc">
+          <div class="rl" data-role="rail"><span class="br on"></span><span class="br on"></span><span class="br"></span><span class="br"></span></div>
+          <div class="hr" data-role="head"><span class="bk">‹</span><span class="tt">궁합</span><span class="rcw"><span class="rc" data-role="roomChip">함께 보는 방 · {상대 이름}</span></span><span class="sp"></span><span class="fc">연인</span></div>
+          <div class="q2" data-role="question"><span class="qs">{q_couple2}</span></div>
+          <div class="pr" data-role="pair"><span class="fce"><span class="flg">나</span><span class="cem"><span class="cemt">받는 자리<br>카드 없음</span></span></span><span class="arw">←</span><span class="fcl"><span class="flm">{상대 이름}</span><span class="cb"><span class="cbi"></span><span class="cbm"><span class="cbo"></span><span class="cbe l"></span><span class="cbe r"></span><span class="cbs"></span></span></span></span></div>
+          <div class="st" data-role="status">{상대 이름}님도 골랐어요</div>
+          <div class="cnt" aria-live="off">3</div>
+        </div></div></div>
+        <div class="col"><div class="fl">② 2 · 360 × 800</div>
+        <div class="vp" data-vp="24c-2" style="width:360px;height:800px;"><div class="sc">
+          <div class="rl" data-role="rail"><span class="br on"></span><span class="br on"></span><span class="br"></span><span class="br"></span></div>
+          <div class="hr" data-role="head"><span class="bk">‹</span><span class="tt">궁합</span><span class="rcw"><span class="rc" data-role="roomChip">함께 보는 방 · {상대 이름}</span></span><span class="sp"></span><span class="fc">연인</span></div>
+          <div class="q2" data-role="question"><span class="qs">{q_couple2}</span></div>
+          <div class="pr" data-role="pair"><span class="fce"><span class="flg">나</span><span class="cem"><span class="cemt">받는 자리<br>카드 없음</span></span></span><span class="arw">←</span><span class="fcl"><span class="flm">{상대 이름}</span><span class="cb"><span class="cbi"></span><span class="cbm"><span class="cbo"></span><span class="cbe l"></span><span class="cbe r"></span><span class="cbs"></span></span></span></span></div>
+          <div class="st" data-role="status">{상대 이름}님도 골랐어요</div>
+          <div class="cnt" aria-live="off">2</div>
+        </div></div></div>
+        <div class="col"><div class="fl">③ 1 · 360 × 800</div>
+        <div class="vp" data-vp="24c-1" style="width:360px;height:800px;"><div class="sc">
+          <div class="rl" data-role="rail"><span class="br on"></span><span class="br on"></span><span class="br"></span><span class="br"></span></div>
+          <div class="hr" data-role="head"><span class="bk">‹</span><span class="tt">궁합</span><span class="rcw"><span class="rc" data-role="roomChip">함께 보는 방 · {상대 이름}</span></span><span class="sp"></span><span class="fc">연인</span></div>
+          <div class="q2" data-role="question"><span class="qs">{q_couple2}</span></div>
+          <div class="pr" data-role="pair"><span class="fce"><span class="flg">나</span><span class="cem"><span class="cemt">받는 자리<br>카드 없음</span></span></span><span class="arw">←</span><span class="fcl"><span class="flm">{상대 이름}</span><span class="cb"><span class="cbi"></span><span class="cbm"><span class="cbo"></span><span class="cbe l"></span><span class="cbe r"></span><span class="cbs"></span></span></span></span></div>
+          <div class="st" data-role="status">{상대 이름}님도 골랐어요</div>
+          <div class="cnt" aria-live="off">1</div>
+        </div></div></div>
+        <div class="rm" style="width:300px;" data-role="reducedMotion">
+          <div class="rmh">prefers-reduced-motion</div>
+          <div>숫자 = 자리 그대로 교체만(움직임 0).</div>
+          <div>공개 = 보이는 카드 한 장 180ms 크로스페이드(뒷면 → 앞면).</div>
+          <div>rotateY 프리뷰 0 · 옛 13g 의 뒤집기는 버린다 — 두 사람이 서로 다른 카드를 든다는 전제였다. 이제 두 기기에 같은 한 장이 열린다.</div>
+          <div>걸음 ③ 카드는 그 화면에서 이미 앞면 — 다시 뒤집지 않는다.</div>
+        </div>
+      </div>
+      <div class="nts">
+        <div data-role="note">상태 한 줄 = v2room.revealBoth 「{name}님도 골랐어요」(24b 와 같은 자리 · 같은 꼴 — 글자만 바뀐다). 숫자 = 그 바로 아래 · 48 / 52 · 200(display) · 장밋빛 · 링 · 진행 막대 0.</div>
+        <div data-role="note">숫자 옆 · 아래 글자 0 — 숫자는 조율 신호일 뿐 상태를 말하지 않는다(0003 · E7). 시작 = 이 기기가 「둘 다」 를 처음 본 순간(0413 §4-1b · 서버 시각 0).</div>
+        <div data-role="note">숫자가 도는 동안 「혼자 먼저 열기」 0 — 상대의 선택은 이미 섰고 공개는 이 기기의 3초 안에 반드시 온다(공개가 상대에 걸린 상태가 아니다 · 0421). 1 다음 = 24d.</div>
+      </div>
+    </div>
+
+    <!-- 24d -->
+    <div id="24d" data-screen-label="24d" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">24d</span><span class="ph">공개 뒤</span><span class="ht">오른쪽 카드 앞면 · 걸음 ② 화면 본래 모습(카드 뜻 한 줄 · 풀이) · 24e 와 같은 그림</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">360 × 800</div>
+        <div class="vp" data-vp="24d" style="width:360px;height:800px;"><div class="sc">
+          <div class="rl" data-role="rail"><span class="br on"></span><span class="br on"></span><span class="br"></span><span class="br"></span></div>
+          <div class="hr" data-role="head"><span class="bk">‹</span><span class="tt">궁합</span><span class="rcw"><span class="rc" data-role="roomChip">함께 보는 방 · {상대 이름}</span></span><span class="sp"></span><span class="fc">연인</span></div>
+          <div class="q2" data-role="question"><span class="qs">{q_couple2}</span></div>
+          <div class="pr" data-role="pair"><span class="fce"><span class="flg">나</span><span class="cem"><span class="cemt">받는 자리<br>카드 없음</span></span></span><span class="arw">←</span><span class="fcl"><span class="flm">{상대 이름}</span><span class="cf"><span class="s1">{position}</span><span class="s2">{cardName}</span><span class="ori">정방향</span><span class="s3" data-role="meaning">{cardMeaning}</span></span></span></div>
+          <div class="cd"><div class="lr"><span class="dt dtc"></span><span class="lsg">신호 · 긴장</span></div><div class="slotl">{tension}</div><div class="dv"></div><div class="lr"><span class="dt dti"></span><span class="lit">해석</span></div><div class="slotl">{interp}</div></div>
+          <div class="sp"></div>
+          <button class="cta">다음</button>
+        </div></div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note">앞면 = 12a 앞면 틀 그대로({position} · {cardName} · 정·역 배지 · {cardMeaning}) · 풀이 카드(신호 · 긴장 / 해석) · 「다음」 = 19e 걸음 화면 그대로. 라벨 · 배지 · 상태 한 줄 0 — 열린 뒤에는 사건을 말하지 않는다.</div>
+        <div data-role="note">걸음 ③ 으로 가면 흐름 카드는 이미 앞면인 채로 선다 — 12a ③ 그림 그대로(다시 뒤집지 않는다 · 새 판 0).</div>
+        <div data-role="note">공개 한 번이 걸음 ② 카드와 걸음 ③ 카드를 같이 연다 — 걸음 ③ 카드는 걸음 ② 화면에 미리 그리지 않고, 걸음 ③ 에 가면 이미 앞면인 채로 선다(12a ③ 그대로).</div>
+      </div>
+    </div>
+
+    <!-- 24e -->
+    <div id="24e" data-screen-label="24e" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">24e</span><span class="ph">unknown</span><span class="ht">서버가 비트를 모를 때 — 지금 화면 그대로 · 바로 걸음 ② · 변화 없음</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">360 × 800</div>
+        <div class="vp" data-vp="24e" style="width:360px;height:800px;"><div class="sc">
+          <div class="rl" data-role="rail"><span class="br on"></span><span class="br on"></span><span class="br"></span><span class="br"></span></div>
+          <div class="hr" data-role="head"><span class="bk">‹</span><span class="tt">궁합</span><span class="rcw"><span class="rc" data-role="roomChip">함께 보는 방 · {상대 이름}</span></span><span class="sp"></span><span class="fc">연인</span></div>
+          <div class="q2" data-role="question"><span class="qs">{q_couple2}</span></div>
+          <div class="pr" data-role="pair"><span class="fce"><span class="flg">나</span><span class="cem"><span class="cemt">받는 자리<br>카드 없음</span></span></span><span class="arw">←</span><span class="fcl"><span class="flm">{상대 이름}</span><span class="cf"><span class="s1">{position}</span><span class="s2">{cardName}</span><span class="ori">정방향</span><span class="s3" data-role="meaning">{cardMeaning}</span></span></span></div>
+          <div class="cd"><div class="lr"><span class="dt dtc"></span><span class="lsg">신호 · 긴장</span></div><div class="slotl">{tension}</div><div class="dv"></div><div class="lr"><span class="dt dti"></span><span class="lit">해석</span></div><div class="slotl">{interp}</div></div>
+          <div class="sp"></div>
+          <button class="cta">다음</button>
+        </div></div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note">변화 없음 — 12a ② 정방향 판 + 19e 머리 줄 그대로(왼쪽 = 받는 자리 · 카드 없음 · 오른쪽 = 앞면). 대기 0 · 숫자 0 · 상태 한 줄 0 · 「혼자 먼저 열기」 0. 모르는 비트는 「기다릴 이유」 가 아니다.</div>
+      </div>
+    </div>
+
+    <!-- 24f -->
+    <div id="24f" data-screen-label="24f" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">24f</span><span class="ph">혼자 먼저 열기 뒤</span><span class="ht">24d 와 같은 화면 · 바로 앞면 · 상대 쪽 글자 0</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">360 × 800</div>
+        <div class="vp" data-vp="24f" style="width:360px;height:800px;"><div class="sc">
+          <div class="rl" data-role="rail"><span class="br on"></span><span class="br on"></span><span class="br"></span><span class="br"></span></div>
+          <div class="hr" data-role="head"><span class="bk">‹</span><span class="tt">궁합</span><span class="rcw"><span class="rc" data-role="roomChip">함께 보는 방 · {상대 이름}</span></span><span class="sp"></span><span class="fc">연인</span></div>
+          <div class="q2" data-role="question"><span class="qs">{q_couple2}</span></div>
+          <div class="pr" data-role="pair"><span class="fce"><span class="flg">나</span><span class="cem"><span class="cemt">받는 자리<br>카드 없음</span></span></span><span class="arw">←</span><span class="fcl"><span class="flm">{상대 이름}</span><span class="cf"><span class="s1">{position}</span><span class="s2">{cardName}</span><span class="ori">정방향</span><span class="s3" data-role="meaning">{cardMeaning}</span></span></span></div>
+          <div class="cd"><div class="lr"><span class="dt dtc"></span><span class="lsg">신호 · 긴장</span></div><div class="slotl">{tension}</div><div class="dv"></div><div class="lr"><span class="dt dti"></span><span class="lit">해석</span></div><div class="slotl">{interp}</div></div>
+          <div class="sp"></div>
+          <button class="cta">다음</button>
+        </div></div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note">24d 와 픽셀 같은 그림 — 혼자 연 것과 같이 연 것을 화면이 가르지 않는다. 숫자 0 · 상태 한 줄 0. 뒤에 상대가 골라도 이 화면은 바뀌지 않는다(이미 앞면).</div>
+      </div>
+    </div>
+
+    <!-- 24g -->
+    <div id="24g" data-screen-label="24g" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">24g</span><span class="ph">방 만료</span><span class="ht">기존 사라진 방 화면 — 19g ① 그대로 · 새 그림 0</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">360 × 800</div>
+        <div class="vp" data-vp="24g" style="width:360px;height:800px;"><div class="sc">
+          <div class="gc"><p class="gs">이 방은 이미 사라졌어요</p><div class="gb"><button class="cta">홈으로</button></div></div>
+        </div></div></div>
+      </div>
+      <div class="nts">
+        <div data-role="note">19g ① 그대로(문장 한 줄 + 「홈으로」). 기다리던 중(24b)에 방이 사라져도 이 판 하나 — 기다림을 시간으로 끊는 장치 대신 방 만료가 끝이다.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+  componentDidMount() {
+    const run = () => {
+      document.querySelectorAll('[data-role="m"]').forEach((out) => {
+        const f = document.querySelector('[data-vp="' + out.getAttribute('data-for') + '"]');
+        if (!f) return;
+        const st = f.querySelector('[data-role="status"]');
+        const solo = f.querySelector('[data-role="solo"]');
+        if (!st || !solo) { out.textContent = '상태 한 줄 = 자 없음'; return; }
+        const lh = parseFloat(getComputedStyle(st).lineHeight);
+        const sr = st.getBoundingClientRect();
+        const lines = Math.round(sr.height / lh);
+        const fr = f.getBoundingClientRect();
+        const b = Math.round((solo.getBoundingClientRect().bottom - fr.top) * 10) / 10;
+        const h = Number(f.getAttribute('data-h'));
+        out.textContent = '상태 한 줄 = ' + lines + ' 줄' + (lines <= 2 ? ' · 두 줄 안' : ' · 두 줄 넘음') + ' · 아웃라인 폭 ' + Math.round(solo.getBoundingClientRect().width) + ' · 아래 끝 ' + b + ' / ' + h;
+      });
+    };
+    const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    ready.then(() => requestAnimationFrame(run));
+  }
+}
+</script>
+</body>
+</html>

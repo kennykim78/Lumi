@@ -1,0 +1,472 @@
+<!-- REQ:RC32-V brief:_workspace/design/RC32-V/brief.md author:lumi-designer · v3(0423 fix-2 V1~V3) · 모임 보드 고침 묶음(요청 1 · B2 · B7 · B1 · B6 · B3 · B9) · 22a=14b③ · 22b=14c · 22c=14g · 22d=14e(홈 위) · 22e=14c-2 상태 셋 · 22f=14d · 22g=14j · 22h=14f · 22i=14i + 진입 후보 둘 · 바탕 = Yeona Redesign turn-14/16 바이트 + RC28-R 2a-2 홈 + RC30-T 21b 사람 탭 -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;background:#E7E4DD;word-break:keep-all;-webkit-font-smoothing:antialiased;font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  a{color:#5A6BC4;text-decoration:none;}
+  a:hover{color:#48579e;}
+  button{font-family:inherit;}
+  .bd{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:#FBFAF7;padding:3px 9px;border-radius:999px;background:#C9843F;}
+  .bd.g{background:#5C8168;}
+  .bd.v{background:#7C74A8;}
+  .rp{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:#8C877F;background:#F6F4EF;border:1px dashed #DED9D0;padding:2px 9px;border-radius:999px;}
+  .hd{display:flex;align-items:center;gap:10px;}
+  .ht{font-size:14px;color:#6E6A63;font-weight:500;}
+  .row{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;}
+  .col{display:flex;flex-direction:column;gap:9px;}
+  .fl{font-size:12px;font-weight:700;color:#8C877F;}
+  .nt{width:430px;font-size:12px;color:#A6A199;line-height:1.6;}
+  .nt b{color:#6E6A63;}
+  .box{width:430px;background:#F6F4EF;border:1px dashed #DED9D0;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;}
+  .boxh{font-size:12.5px;font-weight:700;color:#5A6BC4;letter-spacing:.03em;}
+  .boxh.o{color:#C9843F;}
+  .boxb{font-size:12.5px;color:#6E6A63;line-height:1.65;}
+  .boxb b{color:#2B2A28;}
+  .fr{width:430px;flex:none;background:#FBFAF7;border:1px solid #DED9D0;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;color:#2B2A28;}
+  .ag{width:430px;flex:none;background:#FFFFFF;border:1.5px solid #C9843F;border-radius:26px;padding:26px 22px;text-align:center;}
+  .agl{font-size:13px;color:#96835F;font-weight:600;margin-bottom:10px;}
+  .agt{font-size:24px;font-weight:600;line-height:1.45;letter-spacing:-0.02em;}
+  .agc{font-size:14.5px;color:#6E6A63;margin-top:12px;line-height:1.6;}
+  .ec{display:flex;align-items:center;gap:9px;padding:0 4px;}
+  .ecd{width:5px;height:5px;border-radius:50%;background:#D8D3C9;flex:none;}
+  .ect{font-size:14px;color:#8C877F;flex:1;line-height:1.5;}
+  .ech{font-size:12px;color:#A6A199;}
+  .go{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#6E6A63;}
+  .gob{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:700;background:#8C877F;color:#FBFAF7;padding:2px 8px;border-radius:999px;}
+  .more{display:flex;align-items:center;justify-content:flex-end;min-height:44px;font-size:13px;color:#A6A199;}
+  .hr2{flex:none;display:flex;align-items:center;gap:6px;}
+  .tab{margin-top:auto;flex:none;display:flex;justify-content:space-around;align-items:flex-end;padding:14px 24px 24px;border-top:1px solid #ECE8E1;background:#FBFAF7;}
+  .tbi{display:flex;flex-direction:column;align-items:center;gap:6px;color:#A6A199;}
+  .tbi.on{color:#2B2A28;}
+  .tl{font-size:11px;}
+  .tbi.on .tl{font-weight:600;}
+  .ich{width:20px;height:20px;border-radius:50%;border:1.6px solid currentColor;box-shadow:inset -5px 0 0 currentColor;}
+  .icp{position:relative;width:22px;height:16px;display:inline-block;}
+  .icp span{position:absolute;top:2px;width:11px;height:11px;border-radius:50%;border:1.6px solid currentColor;background:#FBFAF7;}
+  .ics{display:flex;flex-direction:column;gap:3.5px;width:19px;}
+  .ics span{height:1.7px;background:currentColor;border-radius:2px;}
+  .h1{font-size:26px;font-weight:600;margin:0;letter-spacing:-0.02em;}
+  .plus{width:38px;height:38px;border-radius:50%;background:#5A6BC4;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:300;}
+  .srch{background:#F3F1EC;border-radius:14px;padding:11px 16px;font-size:14px;color:#A6A199;}
+  .fcs{display:flex;gap:8px;overflow:hidden;padding-bottom:2px;}
+  .fc{flex:none;background:#FFFFFF;border:1px solid #ECE8E1;border-radius:999px;padding:8px 15px;font-size:13px;color:#6E6A63;}
+  .fc.on{background:#5A6BC4;border-color:#5A6BC4;color:#FFFFFF;font-weight:600;}
+  .pr{background:#FFFFFF;border:1px solid #ECE8E1;border-radius:18px;padding:15px 18px;display:flex;align-items:center;gap:14px;}
+  .av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;flex:none;background:#E3F1EC;color:#4F9A86;}
+  .pn{font-size:16px;font-weight:600;}
+  .pt{font-size:12px;color:#6E6A63;background:#F3F1EC;padding:2px 8px;border-radius:999px;}
+  .ev{flex:1;background:#FFFFFF;border:1px solid #ECE8E1;border-radius:22px;padding:18px 15px;display:flex;flex-direction:column;gap:10px;}
+  .evb{align-self:flex-start;font-size:11.5px;font-weight:700;color:#5C8168;background:#EAF1EA;padding:4px 10px;border-radius:999px;}
+  .evt{font-size:15.5px;font-weight:600;line-height:1.4;letter-spacing:-0.01em;}
+  .evc{margin-top:auto;font-size:12px;color:#A6A199;line-height:1.5;}
+  .evm{flex:1;text-align:center;font-size:11.5px;color:#A6A199;}
+  .hrow{background:#FFFFFF;border:1px solid #ECE8E1;border-radius:20px;padding:15px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;}
+  .hrt{font-size:15.5px;font-weight:600;letter-spacing:-0.01em;}
+  .hrm{font-size:12.5px;color:#A6A199;margin-top:3px;}
+</style>
+</helmet>
+
+<section id="turn-22" style="padding:56px 64px 40px;min-width:max-content;">
+  <div style="margin-bottom:36px;max-width:980px;">
+    <div style="font-size:13px;font-weight:700;color:#C9843F;letter-spacing:0.04em;margin-bottom:10px;">RC32-V · 모임 보드 고침 묶음 · 옛 리추얼 모임 판(14b~14j) 같은 틀 · 같은 토큰 · 같은 430 · 고친 자리만 바뀜 · 새 값 0</div>
+    <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0 0 12px;color:#2B2A28;"><a href="#22a">22a</a> · <a href="#22b">22b</a> · <a href="#22c">22c</a> · <a href="#22d">22d</a> · <a href="#22e">22e</a> · <a href="#22f">22f</a> · <a href="#22g">22g</a> · <a href="#22h">22h</a> · <a href="#22i">22i</a></h2>
+    <div style="font-size:15px;color:#6E6A63;line-height:1.7;">집계 카드는 한 장이라 네 자리(<a href="#22a">22a</a> · <a href="#22b">22b</a> · <a href="#22c">22c</a> · <a href="#22d">22d</a>)가 같은 제목을 쓴다 — 제목은 사실의 일상어, 정통 어휘(화(火))는 부연 캡션층에만. 다섯 기운이 같은 제목이다.</div>
+    <div style="font-size:12.5px;color:#A6A199;line-height:1.6;margin-top:8px;">각주 · 성향 갈래 셋(element · elementPair · elementLack) 중 판은 element 하나만 그렸다. elementPair · elementLack 은 같은 틀 · 글자 교체(글자는 감독이 재임포트 전 정한다 — 이 문서에 그리지 않음).</div>
+  </div>
+
+  <div style="display:flex;gap:52px;align-items:flex-start;flex-wrap:wrap;">
+
+    <!-- 22a = 14b ③ -->
+    <!-- 22a -->
+    <div id="22a" data-screen-label="22a" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">22a</span><span class="rp">14b 고침</span><span class="ht">플립 ③ 환호 박자만 · 제목 글자 교체</span></div>
+      <div style="display:flex;gap:12px;">
+        <div data-vp="22a" style="width:202px;flex:none;background:#FBFAF7;border:1px solid #DED9D0;border-radius:26px;overflow:hidden;display:flex;flex-direction:column;color:#2B2A28;">
+          <div style="background:#F9E8D6;padding:8px;text-align:center;font-size:12px;font-weight:700;color:#96835F;">③ 환호 · 0.5s</div>
+          <div style="padding:20px 16px 22px;display:flex;flex-direction:column;gap:14px;align-items:center;">
+            <div data-role="flipcard" style="position:relative;width:104px;height:132px;border-radius:18px;background:#FFFFFF;border:1.5px solid #C9843F;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;box-shadow:0 10px 22px rgba(201,132,63,.2);">
+              <span style="position:absolute;left:-8px;top:14px;width:6px;height:6px;border-radius:50%;background:#E4C55E;"></span>
+              <span style="position:absolute;right:-6px;top:34px;width:5px;height:5px;border-radius:50%;background:#D9564C;"></span>
+              <span style="position:absolute;left:6px;bottom:-7px;width:5px;height:5px;border-radius:50%;background:#5C8168;"></span>
+              <span data-role="fliptitle" style="font-size:15px;font-weight:600;line-height:1.45;">비슷한 사람이<br>많이 모였어요</span>
+            </div>
+            <div style="font-size:14px;font-weight:600;text-align:center;line-height:1.5;">터지는 반응</div>
+            <div style="font-size:11.5px;color:#A6A199;text-align:center;line-height:1.55;">색종이 6알만 · 화면 가림 없음</div>
+          </div>
+        </div>
+        <div class="box" style="width:216px;">
+          <div class="boxh o">잰 값</div>
+          <div class="boxb" data-role="m" data-for="22a">(재는 중)</div>
+          <div class="boxb">① 긴장 · ② 뒤집힘 = 14b 그대로(이 판 밖 · 글자 없음).</div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="boxh">prefers-reduced-motion 상태</div>
+        <div class="boxb">확대·rotateY·색종이 모두 제거 → 뒷면에서 앞면으로 <b>180ms 크로스페이드</b> 한 번, 보더만 #C9843F로 전환. 3박자 타이밍(0.6/0.4/0.5s)은 유지해 낭독 호흡은 그대로.</div>
+      </div>
+      <div class="nt">총 1.5초 · 뒤집힌 문장은 15px 이상 볼드 — 멀리서도 읽히게</div>
+    </div>
+
+    <!-- 22b = 14c -->
+    <!-- 22b -->
+    <div id="22b" data-screen-label="22b" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">22b</span><span class="rp">14c 고침</span><span class="ht">Echo 캡션 · 공개 3~5초 뒤 조용히</span></div>
+      <div class="fr">
+        <div style="padding:26px 24px 22px;display:flex;flex-direction:column;gap:18px;">
+          <div style="background:#FFFFFF;border:1.5px solid #C9843F;border-radius:26px;padding:26px 22px;text-align:center;">
+            <div class="agl">3번째 카드</div>
+            <div class="agt">비슷한 사람이<br>많이 모였어요</div>
+            <div class="agc">셋이 화(火)예요</div>
+          </div>
+          <div class="ec"><span class="ecd"></span><span class="ect">이거 누가 제일 놀랐어요?</span><span class="ech">탭하면 사라져요</span></div>
+        </div>
+      </div>
+      <div style="width:430px;flex:none;background:#FBFAF7;border:1px solid #DED9D0;border-radius:28px;padding:22px 24px;display:flex;flex-direction:column;gap:12px;color:#2B2A28;">
+        <div style="font-size:12px;color:#A6A199;">Echo 문장 풀 (판마다 1개, 반복 없음)</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;gap:9px;"><span class="ecd"></span><span style="font-size:14px;color:#8C877F;">가장 의외였던 조합은?</span></div>
+          <div style="display:flex;align-items:center;gap:9px;"><span class="ecd"></span><span style="font-size:14px;color:#8C877F;">이거 누가 제일 놀랐어요?</span></div>
+          <div style="display:flex;align-items:center;gap:9px;"><span class="ecd"></span><span style="font-size:14px;color:#8C877F;">이건 좀 뜻밖이었죠?</span></div>
+        </div>
+      </div>
+      <div class="nt">모달·배경 딤·버튼 없음 · 카드 밖 여백에 14px 뮤트 한 줄, 400ms 페이드인 · 다음 카드 넘기면 자동 소멸 · 답을 요구하지 않는 평서/의문 혼용 · <b>예시 캡션 = 풀 문장 그대로(풀 밖 글자 0)</b></div>
+    </div>
+
+    <!-- 22c = 14g -->
+    <!-- 22c -->
+    <div id="22c" data-screen-label="22c" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">22c</span><span class="rp">14g 고침</span><span class="ht">큰 글씨 낭독 모드 · 한 화면 한 카드</span></div>
+      <div style="width:430px;flex:none;background:#2B2A28;border:1px solid #1D1C1A;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;color:#FBFAF7;min-height:620px;">
+        <div style="padding:22px 24px 0;display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:15px;color:#C4BFB6;font-weight:600;">3 / 5</span>
+          <span style="font-size:15px;color:#C4BFB6;font-weight:600;">작게 보기</span>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:26px;padding:32px 30px;">
+          <div style="font-size:20px;color:#E8B77E;font-weight:700;letter-spacing:.02em;">모임 성향</div>
+          <div style="font-size:46px;font-weight:600;line-height:1.3;letter-spacing:-0.03em;">비슷한 사람이<br>많이 모였어요</div>
+          <div style="font-size:24px;color:#C4BFB6;line-height:1.55;">셋이 화(火)예요</div>
+        </div>
+        <div style="padding:0 24px 30px;display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;gap:6px;">
+            <span style="flex:1;height:5px;border-radius:99px;background:#5E5A54;"></span>
+            <span style="flex:1;height:5px;border-radius:99px;background:#5E5A54;"></span>
+            <span style="flex:1;height:5px;border-radius:99px;background:#E8B77E;"></span>
+            <span style="flex:1;height:5px;border-radius:99px;background:#413F3B;"></span>
+            <span style="flex:1;height:5px;border-radius:99px;background:#413F3B;"></span>
+          </div>
+          <div style="font-size:17px;color:#8C877F;text-align:center;">화면 아무 데나 탭 → 다음 카드</div>
+        </div>
+      </div>
+      <div class="nt">본문 46px / 부연 24px / 라벨 20px — 1.5m 거리 가독 기준 · 낭독 화면은 판 전체 서술만 — 이름도, 1/N 지목도 올리지 않음(:277 당사자 노출 금지 · 「누구」는 끝까지 등장하지 않음 = 공개 단계 없음) · 어두운 배경으로 술자리 조명 반사 감소 · 버튼 없이 <b>전면 탭</b> 1회 = 다음 카드, 되돌리기는 좌측 가장자리 스와이프</div>
+    </div>
+
+    <!-- 22d = 14e on home -->
+    <!-- 22d -->
+    <div id="22d" data-screen-label="22d" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">22d</span><span class="rp">14e 고침</span><span class="ht">다음날 홈 · Replay 카드 — 지금 홈(2a) 인사 머리 아래 · 케미 보드 위</span></div>
+      <div class="fr" data-vp="22d" style="height:932px;">
+        <div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;">
+        <div style="position:relative;padding:34px 24px 0;display:flex;justify-content:space-between;align-items:center;">
+          <span style="position:absolute;left:120px;top:30px;width:5px;height:5px;background:#C9A14B;transform:rotate(45deg);border-radius:1px;opacity:.5;"></span>
+          <span style="position:absolute;left:150px;top:44px;width:3px;height:3px;background:#B98BB0;transform:rotate(45deg);border-radius:1px;opacity:.5;"></span>
+          <span style="font-size:14px;color:#6E6A63;">민수님, 수요일이에요</span>
+          <span style="font-size:17px;font-weight:600;letter-spacing:-0.02em;color:#2B2A28;display:inline-flex;align-items:center;">ye<span style="width:10px;height:10px;margin:0 1px;border-radius:50%;border:1.5px solid #2B2A28;box-shadow:inset -2.6px 0 0 #2B2A28;display:inline-block;"></span>na</span>
+        </div>
+        <div style="padding:20px 24px 26px;display:flex;flex-direction:column;gap:26px;">
+
+          <div data-role="replay" style="background:#FBFAF7;border:1px solid #E7E2D9;border-radius:28px;padding:22px 20px;display:flex;flex-direction:column;gap:16px;">
+            <div>
+              <div style="font-size:19px;font-weight:600;letter-spacing:-0.02em;">어제 그 모임, 다시 볼까요?</div>
+              <div style="font-size:13.5px;color:#6E6A63;margin-top:6px;">5명 · 어젯밤 10시쯤</div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <div style="flex:1;background:#FFF9F1;border:1px solid #EFDCC2;border-radius:18px;padding:14px 15px;display:flex;flex-direction:column;gap:7px;">
+                <span style="font-size:11.5px;color:#96835F;font-weight:700;">모임 성향</span>
+                <span style="font-size:14.5px;font-weight:600;line-height:1.45;">비슷한 사람이 많이 모였어요</span>
+              </div>
+              <div style="flex:1;background:#F2F7F3;border:1px solid #D8E7DD;border-radius:18px;padding:14px 15px;display:flex;flex-direction:column;gap:7px;">
+                <span style="font-size:11.5px;color:#4E6E58;font-weight:700;">이번 모임 구성</span>
+                <span style="font-size:14.5px;font-weight:600;line-height:1.45;">다섯이 다 다른 걸 골랐어요</span>
+              </div>
+            </div>
+            <div style="font-size:14px;color:#6E6A63;line-height:1.65;">다음에도 이 사람들이랑 같이 볼래요? 저장해 두면 다음 모임을 바로 열 수 있어요.</div>
+            <div style="display:flex;gap:10px;">
+              <button style="flex:1;background:#FFFFFF;border:1px solid #ECE8E1;color:#5A5751;font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">지금은 괜찮아요</button>
+              <button style="flex:1;background:#C9843F;border:none;color:#fff;font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">이 멤버 저장</button>
+            </div>
+          </div>
+
+          <a href="#" style="display:block;background:linear-gradient(140deg,#FBECD9,#F5DCC0);border:1px solid #EBD3B4;border-radius:26px;padding:22px;color:inherit;position:relative;overflow:hidden;">
+            <span style="position:absolute;right:26px;top:20px;width:6px;height:6px;background:#C9843F;transform:rotate(45deg);border-radius:1px;opacity:.5;"></span>
+            <span style="position:absolute;right:60px;top:34px;width:4px;height:4px;background:#C9843F;transform:rotate(45deg);border-radius:1px;opacity:.4;"></span>
+            <div style="display:flex;align-items:center;gap:16px;">
+              <span style="width:66px;height:66px;flex:none;display:flex;align-items:center;justify-content:center;"><span style="position:relative;width:60px;height:60px;display:inline-block;"><span style="position:absolute;left:3px;top:3px;width:54px;height:54px;border-radius:50%;background:repeating-conic-gradient(#E3A878 0deg 14deg,transparent 14deg 45deg);"></span><span style="position:absolute;left:12px;top:12px;width:36px;height:36px;border-radius:50%;background:#EBB585;"></span><span style="position:absolute;left:21px;top:25px;width:5px;height:5px;border-radius:50%;background:#8A5A34;"></span><span style="position:absolute;left:34px;top:25px;width:5px;height:5px;border-radius:50%;background:#8A5A34;"></span><span style="position:absolute;left:24px;top:30px;width:12px;height:7px;border-bottom:2.5px solid #8A5A34;border-radius:0 0 12px 12px;"></span></span></span>
+              <div style="flex:1;">
+                <div style="font-size:12px;color:#B0803F;font-weight:700;letter-spacing:0.03em;margin-bottom:4px;">다같이 · 지금 인기</div>
+                <div style="font-size:23px;font-weight:700;letter-spacing:-0.02em;line-height:1.2;">케미 보드</div>
+                <div style="font-size:13px;color:#8A6A3C;margin-top:5px;line-height:1.5;">방을 만들고 코드·QR로 친구들을 불러요</div>
+              </div>
+            </div>
+            <div style="margin-top:18px;display:flex;align-items:center;gap:10px;">
+              <span style="flex:1;background:#C9843F;color:#fff;text-align:center;font-size:15px;font-weight:600;padding:13px;border-radius:999px;">방 만들기</span>
+              <span style="background:#FFFFFF;color:#B0803F;font-size:14px;font-weight:600;padding:13px 18px;border-radius:999px;border:1px solid #EBD3B4;">코드 입력</span>
+            </div>
+          </a>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="font-size:14px;color:#6E6A63;padding-left:2px;">오늘은 어떤 걸 볼까요?</div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+              <span style="background:#EDEAF7;border-radius:18px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;"><span style="width:34px;height:34px;border-radius:50%;background:#C6BAE7;margin:5px 0;"></span><span style="font-size:12.5px;font-weight:600;">오늘</span></span>
+              <span style="background:#E6F0E2;border-radius:18px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;"><span style="width:34px;height:34px;border-radius:50%;background:#B7D1AB;margin:5px 0;"></span><span style="font-size:12.5px;font-weight:600;">친구</span></span>
+              <span style="background:#F8E3EA;border-radius:18px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;"><span style="width:34px;height:34px;border-radius:50%;background:#EBACC2;margin:5px 0;"></span><span style="font-size:12.5px;font-weight:600;">소개팅</span></span>
+              <span style="background:#E5E8F1;border-radius:18px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;"><span style="width:34px;height:34px;border-radius:11px;background:#ABB4CB;margin:5px 0;"></span><span style="font-size:12.5px;font-weight:600;">회의</span></span>
+            </div>
+          </div>
+
+        </div>
+        </div>
+        <div class="tab"><div class="tbi on"><span class="ich"></span><span class="tl">홈</span></div><div class="tbi"><span class="icp"><span style="left:1px;"></span><span style="right:1px;"></span></span><span class="tl">사람</span></div><div class="tbi"><span class="ics"><span></span><span style="width:13px;"></span><span></span></span><span class="tl">설정</span></div></div>
+      </div>
+      <div class="nt">저장 제안이 별도 배너가 아니라 <b>본문 자연문</b>으로 붙음 · 거절 버튼도 동급 크기(같은 폭 flex:1 · 옛 판 1 : 1.2 를 같은 폭으로) · 하이라이트는 최대 2장 · <b>근거는 판 구성(오행·취향 픽)·카드 종류·인원·열린 시각만 — 카드별 체류 시간 등 행동 계측 미사용</b></div>
+      <div class="nt">자리: 지금 홈(2a · RC28-R 2a-2 의 「다시 열기」 행과 같은 첫 자리 — 인사 머리 아래 · 케미 보드 카드 위). 홈 아래쪽(오늘의 사람 · 지난 모임 · 저장한 사람)은 프레임 밖으로 이어진다. 카테고리 타일 얼굴 그림은 이 판에서 원 하나로 줄였다(이 판의 대상 아님).</div>
+    </div>
+
+    <!-- 22e = 14c-2 three states -->
+    <!-- 22e -->
+    <div id="22e" data-screen-label="22e" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">22e</span><span class="rp">14c-2 고침</span><span class="ht">빈 자리 카드 · 상태 셋 — 14c-2 와 완전히 같은 틀 · 글자만 다름</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">① 후보 부족(기존)</div>
+        <div class="fr"><div style="padding:26px 24px 22px;display:flex;flex-direction:column;gap:18px;">
+          <div style="background:#FFFFFF;border:1.5px solid #C9843F;border-radius:26px;padding:26px 22px;text-align:center;">
+            <div class="agl">3번째 카드</div>
+            <div class="agt">오늘은 이 카드가 없어요</div>
+            <div class="agc">빠진 사람이 많은 날엔 건너뛰어요</div>
+          </div>
+          <div class="ec"><span class="ecd"></span><span class="ect">다음으로 넘어가요</span><span class="ech">탭하면 다음</span></div>
+        </div></div></div>
+        <div class="col"><div class="fl">② 인원 미달 · 판의 「케미 순위」 · 「3명」 · 「2명」 = 예시 값</div>
+        <div class="fr"><div style="padding:26px 24px 22px;display:flex;flex-direction:column;gap:18px;">
+          <div style="background:#FFFFFF;border:1.5px solid #C9843F;border-radius:26px;padding:26px 22px;text-align:center;">
+            <div class="agl">3번째 카드</div>
+            <div class="agt">케미 순위 카드는 3명부터 볼 수 있어요</div>
+            <div class="agc">지금은 2명이에요</div>
+          </div>
+          <div class="ec"><span class="ecd"></span><span class="ect">다음으로 넘어가요</span><span class="ech">탭하면 다음</span></div>
+        </div></div></div>
+        <div class="col"><div class="fl">③ 규칙 미충족</div>
+        <div class="fr"><div style="padding:26px 24px 22px;display:flex;flex-direction:column;gap:18px;">
+          <div style="background:#FFFFFF;border:1.5px solid #C9843F;border-radius:26px;padding:26px 22px;text-align:center;">
+            <div class="agl">3번째 카드</div>
+            <div class="agt">아직 어느 한쪽으로 기울지 않았어요</div>
+            <div class="agc">기울면 그때 보여드려요</div>
+          </div>
+          <div class="ec"><span class="ecd"></span><span class="ect">다음으로 넘어가요</span><span class="ech">탭하면 다음</span></div>
+        </div></div></div>
+      </div>
+      <div class="nt" style="width:100%;max-width:1346px;">14c와 <b>완전히 같은 틀</b> — 카드 틀·보더 #C9843F·「n번째 카드」 라벨·제목 24px·부연 14.5px 모두 동일. 전용 색·아이콘·회색 처리 없음(없는 것을 장식하면 그게 다시 신호가 됨) · 탭하면 다음 카드로, 자리를 차지하므로 진행 카운터와 수가 어긋나지 않음 · 세 상태 모두 같은 규칙.</div>
+      <div class="nt" style="width:100%;max-width:1346px;">② 글자 꼴 = 「{label} 카드는 {n}명부터 볼 수 있어요」 / 「지금은 {members}명이에요」 — 조사 갈래 0. 「케미 순위」 · 「3명」 · 「2명」 은 보여 주기용 <b>예시 값</b>이다(실제 라벨 · 문턱은 코드가 가진다).</div>
+    </div>
+
+    <!-- 22f = 14d -->
+    <!-- 22f -->
+    <div id="22f" data-screen-label="22f" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd g">22f</span><span class="rp">14d 고침</span><span class="ht">Event 카드 · 희귀한 판 · 이름 칩 0</span></div>
+      <div class="fr">
+        <div style="padding:26px 24px;display:flex;flex-direction:column;gap:16px;">
+          <div style="background:linear-gradient(165deg,#F2F7F3,#E4EFE7);border:1.5px solid #C9DDCF;border-radius:28px;padding:26px 22px;display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:12.5px;font-weight:700;color:#4E6E58;background:#DCEADF;padding:5px 12px;border-radius:999px;letter-spacing:.02em;">이번 모임 구성</span>
+              <span style="font-size:12px;color:#6E8A74;">나무 기운이 4명이에요</span>
+            </div>
+            <div style="font-size:26px;font-weight:600;line-height:1.4;letter-spacing:-0.025em;">오늘은 잘 들어주는<br>사람이 많은 날</div>
+            <div style="font-size:13.5px;color:#5C8168;line-height:1.6;">나무 기운이 4명 — 숲 같은 판이에요</div>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button style="flex:1;background:#FFFFFF;border:1px solid #ECE8E1;color:#2B2A28;font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">이 결과 저장</button>
+            <button style="flex:1;background:#5C8168;border:none;color:#fff;font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">계속하기</button>
+          </div>
+        </div>
+      </div>
+      <div class="nt">제목 26px 일상어 / 비유는 13.5px 캡션층으로 강등 · 빈도·확률·모집단 표현 금지(R5 % 금지 린트) — <b>그 판의 구성만 서술</b>, 등급·별·운명 어휘 금지 · <b>이름 칩 줄 삭제</b>(빠진 한 사람의 이름이 드러나던 1/N 지목) — 「나무 기운이 4명이에요」 구성 수 줄이 왜 이 판인지를 이미 말한다 · 칩 자리(32 + 위 4)는 비워 두지 않고 카드를 줄였다.</div>
+    </div>
+
+    <!-- 22g = 14j -->
+    <!-- 22g -->
+    <div id="22g" data-screen-label="22g" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd g">22g</span><span class="rp">14j 고침</span><span class="ht">Event 카드 3종 · 같은 틀 · 확정 문구</span></div>
+      <div class="fr">
+        <div style="padding:22px 18px 20px;display:flex;flex-direction:column;gap:10px;">
+          <div data-role="evrow" style="display:flex;gap:11px;align-items:stretch;">
+            <div class="ev"><span class="evb">이벤트</span><span class="evt">돌아가며<br>한마디</span><span class="evc">오늘 제일 웃겼던 순간 하나씩</span></div>
+            <div class="ev"><span class="evb">이벤트</span><span class="evt">다 같이<br>손 들기</span><span class="evc">같은 답을 든 사람 찾기</span></div>
+            <div class="ev"><span class="evb">이벤트</span><span class="evt">옆 사람<br>칭찬 한마디</span><span class="evc">오른쪽 사람부터 한 바퀴</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="boxh">주석 · 3종은 시각 구분 없음</div>
+        <div class="boxb">답은 <b>텍스트만 바뀝니다</b> — 색·아이콘·희귀 배지 없음(드묾을 장식으로 부풀리지 않음). 세 카드 동일 틀. 제목은 일상어, 비유는 하단 캡션, % 없음.</div>
+      </div>
+      <div class="box">
+        <div class="boxh o">확정 문구 · 0419</div>
+        <div class="boxb">카드는 <b>동일 높이(align stretch)</b>라 짧은 이름은 위 정렬·캡션은 하단 고정(margin-top:auto). 세 카드 모두 매운맛 게이트 밖(일반) — 화면 글자 0 · 매운맛 판은 그리지 않음. 1번은 앱이 사람을 고르지 않는다(돌아가며 — 순서는 자리에 앉은 사람들이 정한다). 3종 나란히 폭은 프레임 430 안에서 균등 3분할.</div>
+        <div class="boxb" data-role="m" data-for="22g">(재는 중)</div>
+      </div>
+      <div class="nt">기존 Event(14d) 그린 계열 재사용 · 새 토큰 없음 · 3열 균등</div>
+    </div>
+
+    <!-- 22h = 14f -->
+    <!-- 22h -->
+    <div id="22h" data-screen-label="22h" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd v">22h</span><span class="rp">14f 고침</span><span class="ht">마지막 카드 + 봉인 카드 한 쌍</span></div>
+      <div class="fr">
+        <div style="padding:30px 24px 26px;display:flex;flex-direction:column;gap:16px;">
+          <div style="background:linear-gradient(165deg,#FFF6EC,#FBEBD8);border:1px solid #EFDCC2;border-radius:28px;padding:30px 24px;text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center;">
+            <span style="position:relative;width:56px;height:56px;display:inline-block;"><span style="position:absolute;inset:0;border-radius:50%;background:#EBB585;"></span><span style="position:absolute;left:17px;top:24px;width:5px;height:5px;border-radius:50%;background:#8A5A34;"></span><span style="position:absolute;left:34px;top:24px;width:5px;height:5px;border-radius:50%;background:#8A5A34;"></span><span style="position:absolute;left:22px;top:30px;width:12px;height:7px;border-bottom:2.5px solid #8A5A34;border-radius:0 0 12px 12px;"></span></span>
+            <div style="font-size:23px;font-weight:600;line-height:1.5;letter-spacing:-0.02em;">오늘 모임은 결국<br>민수님 덕분에 완성됐네요</div>
+            <div style="font-size:14.5px;color:#6E6A63;line-height:1.7;">오늘 가장 많은 사람과 이어졌어요.</div>
+          </div>
+          <div style="background:#F4F2FA;border:1px dashed #D3CBEA;border-radius:24px;padding:22px 20px;display:flex;align-items:center;gap:16px;">
+            <div style="width:56px;height:74px;border-radius:14px;background:linear-gradient(160deg,#EFEBF8,#DCD5F0);border:1px solid #D3CBEA;display:flex;align-items:center;justify-content:center;flex:none;"><span style="width:20px;height:20px;border-radius:6px;border:2px solid #9089BE;"></span></div>
+            <div style="flex:1;">
+              <div style="font-size:16.5px;font-weight:600;line-height:1.45;">카드 하나는 안 열었어요</div>
+              <div style="font-size:13.5px;color:#6E6A63;line-height:1.6;margin-top:6px;">다음 모임에서 열려요</div>
+            </div>
+          </div>
+          <button style="width:100%;background:#FFFFFF;border:1px solid #ECE8E1;color:#2B2A28;font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">오늘은 여기까지</button>
+        </div>
+      </div>
+      <div class="nt">진행률·통계·"참여 100%" 없음 · 사람 이름 하나로 마침 · 둘째 줄은 엔진이 아는 것(판 구성 · 이어진 짝)만 — 웃음 · 체류는 재지 않는다 · 봉인 카드는 미열람 1장을 다음 모임 훅으로 연결(강조 아닌 점선 카드)</div>
+    </div>
+
+    <!-- 22i = 14i + entries -->
+    <!-- 22i -->
+    <div id="22i" data-screen-label="22i" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="hd"><span class="bd">22i</span><span class="rp">14i 고침</span><span class="ht">Replay · 히스토리 목록 행 (권유 톤 없음) + 진입 자리 후보 둘</span></div>
+      <div class="row">
+        <div class="col">
+          <div class="fl">목록</div>
+          <div class="fr">
+            <div style="padding:22px 20px 24px;display:flex;flex-direction:column;gap:12px;">
+              <div style="font-size:13px;color:#8C877F;font-weight:600;padding-left:4px;">지난 모임</div>
+              <div class="hrow" style-hover="background:#F6F4EF;">
+                <div style="flex:none;width:44px;height:56px;border-radius:12px;background:linear-gradient(160deg,#FBF3E7,#F6E6CF);border:1px solid #E9D6B9;display:flex;align-items:center;justify-content:center;"><span style="width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(201,132,63,.5);"></span></div>
+                <div style="flex:1;min-width:0;"><div class="hrt">비슷한 사람이 많이 모였어요</div><div class="hrm">8월 1일 · 케미 보드 · 5명</div></div>
+                <span style="flex:none;color:#CFC9BF;font-size:18px;">›</span>
+              </div>
+              <div class="hrow" style-hover="background:#F6F4EF;">
+                <div style="flex:none;width:44px;height:56px;border-radius:12px;background:linear-gradient(160deg,#FBF3E7,#F6E6CF);border:1px solid #E9D6B9;display:flex;align-items:center;justify-content:center;"><span style="width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(201,132,63,.5);"></span></div>
+                <div style="flex:1;min-width:0;"><div class="hrt">오늘은 잘 들어주는 사람이 많은 날</div><div class="hrm">7월 26일 · 케미 보드 · 4명</div></div>
+                <span style="flex:none;color:#CFC9BF;font-size:18px;">›</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:700;background:#C6BFB2;color:#FBFAF7;padding:2px 8px;border-radius:999px;">상태</span><span style="font-size:13px;color:#6E6A63;">빈 상태 · 아직 모임이 없을 때</span></div>
+          <div class="fr" style="min-height:300px;">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px 30px;text-align:center;">
+              <div style="width:52px;height:66px;border-radius:14px;background:#F1EEE8;border:1px dashed #D8D3C9;display:flex;align-items:center;justify-content:center;"><span style="width:18px;height:18px;border-radius:50%;border:1.5px dashed #C6BFB2;"></span></div>
+              <div style="font-size:16px;font-weight:600;">아직 다시 볼 모임이 없어요</div>
+              <div style="font-size:13.5px;color:#A6A199;line-height:1.6;">함께한 모임이 여기 하나씩 쌓여요</div>
+            </div>
+          </div>
+          <div class="box">
+            <div class="boxh">주석</div>
+            <div class="boxb">홈(<a href="#22d">22d</a>)은 <b>권하는</b> 카드, 여기는 <b>고르는</b> 행 — 저장 CTA 없음, 행 전체가 탭 영역(우측 › 는 어포던스만). 기존 히스토리 <b>radius 20</b> 어휘 유지. 한 줄 회상은 그날의 대표 문장 재사용. 히스토리에선 영구 보존(기기 안 · 내 데이터 삭제로 지워짐).</div>
+          </div>
+          <div class="nt">기존 히스토리/도메인 색 재사용 · 새 토큰 없음 · 목록 + 빈 상태 2프레임 · 행 제목 예시 = 그날의 대표 문장(<a href="#22b">22b</a> 집계 카드 · <a href="#22f">22f</a> Event 제목) · 옛 셋째 행은 대표 문장 예시가 브리프에 없어 뺐다(2행).</div>
+        </div>
+
+        <div class="col">
+          <div class="hd"><span class="rp">채택 안 함 · 0421</span></div>
+          <div class="fl">진입 후보 ⓐ · 홈 <a href="#22d">22d</a> 카드 아래 · 발췌</div>
+          <div class="fr">
+            <div style="padding:20px 24px 14px;display:flex;flex-direction:column;gap:4px;">
+              <div style="background:#FBFAF7;border:1px solid #E7E2D9;border-radius:28px;padding:22px 20px;display:flex;flex-direction:column;gap:16px;">
+                <div>
+                  <div style="font-size:19px;font-weight:600;letter-spacing:-0.02em;">어제 그 모임, 다시 볼까요?</div>
+                  <div style="font-size:13.5px;color:#6E6A63;margin-top:6px;">5명 · 어젯밤 10시쯤</div>
+                </div>
+                <div style="display:flex;gap:10px;">
+                  <div style="flex:1;background:#FFF9F1;border:1px solid #EFDCC2;border-radius:18px;padding:14px 15px;display:flex;flex-direction:column;gap:7px;"><span style="font-size:11.5px;color:#96835F;font-weight:700;">모임 성향</span><span style="font-size:14.5px;font-weight:600;line-height:1.45;">비슷한 사람이 많이 모였어요</span></div>
+                  <div style="flex:1;background:#F2F7F3;border:1px solid #D8E7DD;border-radius:18px;padding:14px 15px;display:flex;flex-direction:column;gap:7px;"><span style="font-size:11.5px;color:#4E6E58;font-weight:700;">이번 모임 구성</span><span style="font-size:14.5px;font-weight:600;line-height:1.45;">다섯이 다 다른 걸 골랐어요</span></div>
+                </div>
+                <div style="font-size:14px;color:#6E6A63;line-height:1.65;">다음에도 이 사람들이랑 같이 볼래요? 저장해 두면 다음 모임을 바로 열 수 있어요.</div>
+                <div style="display:flex;gap:10px;">
+                  <button style="flex:1;background:#FFFFFF;border:1px solid #ECE8E1;color:#5A5751;font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">지금은 괜찮아요</button>
+                  <button style="flex:1;background:#C9843F;border:none;color:#fff;font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">이 멤버 저장</button>
+                </div>
+              </div>
+              <div class="more" data-role="entryA">모두 보기 ›</div>
+            </div>
+          </div>
+          <div class="go"><span class="gob">ⓐ</span>눌렀을 때 → <a href="#22i">22i</a> 목록</div>
+          <div class="nt">꼴 = 홈 「오늘의 사람 · 더보기 ›」 텍스트 링크 그대로(13 · 옅은 글자색 · 오른쪽 끝) · 누르는 자리 44. Replay 카드가 없는 날(모임 다음날이 아님)에는 이 링크도 없다 → 목록 길이 그날만 열린다(그래서 채택 안 함 · 0421).</div>
+        </div>
+
+        <div class="col">
+          <div class="hd"><span class="bd g">채택 · 0421</span></div>
+          <div class="fl">진입 후보 ⓑ · 사람 탭 머리 오른쪽 · 발췌(RC30-T 21b 머리)</div>
+          <div class="fr">
+            <div style="padding:34px 24px 0;display:flex;flex-direction:column;gap:18px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;"><h1 class="h1">사람</h1><span class="hr2"><span class="more" data-role="entryB" style="padding:0 8px;">지난 모임 ›</span><span class="plus">+</span></span></div>
+              <div class="srch">이름으로 검색</div>
+              <div class="fcs"><span class="fc on">전체</span><span class="fc">친구</span><span class="fc">연인</span><span class="fc">회사</span><span class="fc">가족</span></div>
+            </div>
+            <div style="padding:18px 24px 24px;display:flex;flex-direction:column;gap:10px;">
+              <div class="pr"><div class="av">민</div><div style="flex:1;"><div class="pn">민수</div><span class="pt">친구</span></div></div>
+            </div>
+            <div class="tab"><div class="tbi"><span class="ich"></span><span class="tl">홈</span></div><div class="tbi on"><span class="icp"><span style="left:1px;"></span><span style="right:1px;"></span></span><span class="tl">사람</span></div><div class="tbi"><span class="ics"><span></span><span style="width:13px;"></span><span></span></span><span class="tl">설정</span></div></div>
+          </div>
+          <div class="go"><span class="gob">ⓑ</span>눌렀을 때 → <a href="#22i">22i</a> 목록</div>
+          <div class="nt">꼴 = ⓐ 와 같은 텍스트 링크 · 머리 「+」 왼쪽 · 탭 추가 0(홈 · 사람 · 설정 그대로). 모임이 없어도 늘 서고 누르면 빈 상태로 닿는다. 목록 아래 「오늘의 관계」 행(21b) · 점수는 이 발췌에서 뺐다(대상 아님).</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+  componentDidMount() {
+    const run = () => {
+      const a = document.querySelector('[data-role="m"][data-for="22a"]');
+      const card = document.querySelector('[data-role="flipcard"]');
+      const t = document.querySelector('[data-role="fliptitle"]');
+      if (a && card && t) {
+        const lh = parseFloat(getComputedStyle(t).lineHeight);
+        const lines = Math.round(t.getBoundingClientRect().height / lh);
+        const inner = card.clientHeight - 24;
+        const over = t.getBoundingClientRect().height > inner;
+        a.textContent = '제목 ' + lines + ' 줄 · 높이 ' + Math.round(t.getBoundingClientRect().height) + ' / 카드 안 ' + inner + (over ? ' · 넘침' : ' · 안');
+      }
+      const g = document.querySelector('[data-role="m"][data-for="22g"]');
+      const row = document.querySelector('[data-role="evrow"]');
+      if (g && row) {
+        const hs = Array.from(row.children).map((c) => Math.round(c.getBoundingClientRect().height));
+        const ls = Array.from(row.querySelectorAll('.evc')).map((c) => Math.round(c.getBoundingClientRect().height / parseFloat(getComputedStyle(c).lineHeight)));
+        g.textContent = '잰 값 · 카드 높이 ' + hs.join(' / ') + ' · 캡션 줄 ' + ls.join(' / ');
+      }
+    };
+    const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    ready.then(() => requestAnimationFrame(run));
+  }
+}
+</script>
+</body>
+</html>

@@ -128,9 +128,10 @@ test('CB4 ★09장 슬롯만 센다 — 걸음 슬롯 = 09장 §2 제목의 수 
    *   ★2026-10-26(`0366 §18-2` · RC28-R RX) — 한 판(2a-2) 도착으로 56 → 57(2a-ref-* 는 `data-vp` 대조 틀 · 판 아님).
    *   ★2026-11-02(`0394 §3-1` R3 · RC29-S + RC30-T) — 여섯 판(20a·20b·21a·21b·21c·21d) 도착으로 57 → 63(21a-0 · 21c-go 는 판 안 틀 · 판 아님).
    *   ★2026-11-02(`0396 §3` RI · RC31-U) — 두 판(20c·20d) 도착으로 63 → 65.
-   *   ★2026-11-12(`0427` · 0425 §5 · RC33-W) — 세 판(23a·23b·23c) 도착으로 65 → 68. */
+   *   ★2026-11-12(`0427` · 0425 §5 · RC33-W) — 세 판(23a·23b·23c) 도착으로 65 → 68.
+   *   ★2026-11-12(`0427` · 0425 §5 커밋 2 · RC32-V + RC34-X) — 열여섯 판(22a~22i · 24a~24g) 도착으로 68 → 84. */
   assert.equal(M.routeAxis.line, `라우트 축 = 정본 파일 판 ${M.boards.length} · incoming 판 ${nBoards} 안 봄`);
-  assert.equal(M.routeAxis.incomingUnseen, 68, '★라우트 축이 안 보는 incoming 판이 68 이 아니다 — 새 incoming 이 왔거나 좁힘 문장이 틀렸다');
+  assert.equal(M.routeAxis.incomingUnseen, 84, '★라우트 축이 안 보는 incoming 판이 84 가 아니다 — 새 incoming 이 왔거나 좁힘 문장이 틀렸다');
   t.diagnostic(M.seatLine);
   t.diagnostic(M.routeAxis.line);
 });

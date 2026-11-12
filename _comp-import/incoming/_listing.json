@@ -175,6 +175,20 @@
       "etag": "1794284087217134",
       "sha256": "9403e6cce432a2942cdef0a230147833bd3fa3a78e82cee847c0086b6d18491e",
       "fetchedVia": "재구성(0425 §2-3 · 0427 §4 수락) — 바이트 = 옛 판 19,942 B(sha256 ed3e262882ec5d13… = 0423 수락분)에 판 앞 주석 셋만 node 로 끼움 · 라이브 read_file 전문은 눈 대조만 · 영수증 = list_files 20,011 B + etag 1794284087217134 · 조립본 sha256 전체 = 수락선 · 독립 닻 = designer 라이브 sha 앞 16 9403e6cce432a294 일치 · 판 id 3 = 23a · 23b · 23c"
+    },
+    {
+      "path": "incoming/RC32-V-board-fixes.dc.html",
+      "size": 44464,
+      "etag": "1794282873695166",
+      "sha256": "e58d076aee752278d6365fb1aa6193a3efe936b8df99daa1123fa33e91719a95",
+      "fetchedVia": "mcp read_file 단일 창(0427 커밋 2 · 0425 §5 ⑦~⑨ · 라이브 incoming/ · 전체 44,464 B 한 번에) — 결과가 인라인이라 엔티티 되돌리기(&lt;·&gt; 먼저 &amp; 마지막)로 조립 · 영수증 = list_files 44,464 B + etag 1794282873695166 와 조립 바이트 크기 일치 · sha256 앞 16 e58d076aee752278 = designer 라이브 sha 앞 16 일치 · 판 id 9 = 22a~22i"
+    },
+    {
+      "path": "incoming/RC34-X-pair-reveal.dc.html",
+      "size": 32581,
+      "etag": "1794283784610388",
+      "sha256": "b4870eaf710d596a1e516bba1ce410cbdacb52b8cbd82e84c67d4681a7eae968",
+      "fetchedVia": "mcp read_file 단일 창(0427 커밋 2 · 0425 §5 ⑦~⑨ · 라이브 incoming/ · 전체 32,581 B 한 번에) — 결과가 인라인이라 엔티티 되돌리기(&lt;·&gt; 먼저 &amp; 마지막)로 조립 · 영수증 = list_files 32,581 B + etag 1794283784610388 와 조립 바이트 크기 일치 · sha256 앞 16 b4870eaf710d596a = designer 라이브 sha 앞 16 일치 · 판 id 7 = 24a~24g"
     }
   ]
 }
