@@ -1,0 +1,123 @@
+<!-- REQ:RC33-W brief:_workspace/design/RC33-W/brief.md author:lumi-designer · v2 · 오늘 면 「다시 열기」 상태 · 23a=13h 갈음(회수 · 묻기 360 · 390 + 답한 뒤 360) · 23b=13i 위쪽 갈음(주간) · 23c=13i 아래쪽 갈음(30일 · 문장 대비만) · 바탕 ④ = RC16-D 8b 바이트 틀(360 · 390 으로 폭만) · 새 값 0 -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;background:#E7E4DD;-webkit-font-smoothing:antialiased;font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  a{color:#5A6BC4;text-decoration:none;}
+  a:hover{color:#48579e;}
+  button{font-family:inherit;}
+  .bd{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:#FBFAF7;padding:3px 9px;border-radius:999px;background:#5C8168;}
+  .rp{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:#8C877F;background:#F6F4EF;border:1px dashed #DED9D0;padding:2px 9px;border-radius:999px;}
+  .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .ht{font-size:14px;color:#6E6A63;font-weight:500;}
+  .ab{display:flex;flex-direction:column;gap:14px;}
+  .row{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;}
+  .col{display:flex;flex-direction:column;gap:9px;}
+  .fl{font-size:12px;font-weight:700;color:#8C877F;}
+  .nt{max-width:820px;font-size:12px;color:#A6A199;line-height:1.6;}
+  .nt b{color:#6E6A63;}
+  .box{max-width:820px;background:#F6F4EF;border:1px dashed #DED9D0;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;}
+  .boxh{font-size:12.5px;font-weight:700;color:#5A6BC4;letter-spacing:.03em;}
+  .boxh.o{color:#C9843F;}
+  .boxb{font-size:12.5px;color:#6E6A63;line-height:1.65;}
+  .fr{flex:none;background:linear-gradient(#F9E8D6,rgba(249,232,214,0) 200px),#FBFAF7;border:1px solid #DED9D0;border-radius:34px;padding:24px 18px 28px;display:flex;flex-direction:column;gap:16px;color:#2B2A28;}
+  .pb{display:flex;gap:5px;}
+  .pbo{flex:1;height:3px;border-radius:999px;background:#C9843F;}
+  .sc{display:flex;align-items:center;gap:9px;background:#F6F4EF;border:1px solid #ECE8E1;border-radius:18px;padding:11px 14px;}
+  .scn{font-size:11px;color:#C4BFB6;flex:none;}
+  .fin{background:#FFFFFF;border:1.5px solid #C9843F;border-radius:26px;padding:24px 18px;display:flex;flex-direction:column;gap:14px;}
+  .lb4{font-size:12px;font-weight:700;color:#96835F;letter-spacing:.02em;}
+  .slf{font-family:ui-monospace,Menlo,monospace;font-size:15px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:12px;padding:16px 14px;line-height:1.7;}
+  .sig{background:#FFFFFF;border:1px solid #ECE8E1;border-radius:24px;padding:20px 16px;display:flex;flex-direction:column;gap:14px;}
+  .sgh{display:flex;align-items:center;gap:8px;}
+  .dot{width:7px;height:7px;border-radius:50%;}
+  .sls{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:10px;padding:10px 12px;line-height:1.6;}
+  .hr{height:1px;background:#F0ECE5;}
+  .c3r{display:flex;gap:9px;}
+  .c3{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;}
+  .c3l{font-size:11.5px;font-weight:700;color:#8C877F;}
+  .c3b{width:100%;height:72px;border-radius:15px;background:#FFFFFF;border:1.5px solid #7C74A8;display:flex;align-items:center;justify-content:center;padding:8px;}
+  .c3s{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C74A8;background:#F1EFF7;border:1px dashed #CFC8E4;border-radius:7px;padding:3px 6px;text-align:center;}
+  .seam{height:1px;background:#ECE8E1;margin:4px 0;}
+  .rv{background:#FFFFFF;border:1px solid #ECE8E1;border-radius:24px;padding:20px 16px;display:flex;flex-direction:column;gap:16px;}
+  .rvl{font-size:12px;color:#A6A199;margin-bottom:7px;}
+  .rvs{font-size:15.5px;font-weight:600;line-height:1.55;background:#F6F4EF;border-radius:12px;padding:12px 14px;}
+  .rvq{font-size:16px;font-weight:600;line-height:1.5;}
+  .hd3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+  .hb{min-height:64px;background:#FFFFFF;border:1px solid #ECE8E1;border-radius:16px;padding:12px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;}
+  .hg{font-size:19px;color:#8C877F;line-height:1;}
+  .ht3{font-size:12px;color:#6E6A63;font-weight:600;line-height:1.4;white-space:nowrap;}
+  .rvn{font-size:12px;color:#A6A199;text-align:center;}
+  .dn{background:#F6F4EF;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:12px;}
+  .dnc{width:30px;height:30px;border-radius:50%;background:#EDF3EE;color:#5C8168;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none;}
+  .dnt{font-size:14px;color:#2B2A28;font-weight:600;line-height:1.5;}
+  .wks{font-size:18px;font-weight:600;line-height:1.55;letter-spacing:-0.015em;margin-top:-8px;}
+  .wkf{font-size:13.5px;color:#6E6A63;line-height:1.7;}
+  .w7{display:flex;gap:6px;}
+  .wc{flex:1;height:26px;border-radius:8px;background:#F6F4EF;display:flex;align-items:center;justify-content:center;font-size:11px;color:#A6A199;}
+  .wc.em{color:#C4BFB6;}
+  .tw{background:#F6F4EF;border-radius:16px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:8px;}
+  .twl{font-size:12px;color:#8C877F;font-weight:600;}
+  .tws{font-size:16px;font-weight:600;line-height:1.55;letter-spacing:-0.015em;}
+</style>
+</helmet>
+
+<section id="turn-23" style="padding:56px 64px 40px;min-width:max-content;">
+  <div style="margin-bottom:36px;max-width:980px;">
+    <div style="font-size:13px;font-weight:700;color:#C9843F;letter-spacing:0.04em;margin-bottom:10px;">RC33-W · v2 오늘 면 「다시 열기」 상태 · 회수 · 회고 · 바탕 ④ = <span style="font-family:ui-monospace,Menlo,monospace;">8b</span>(RC16-D) · 새 값 0</div>
+    <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0 0 12px;color:#2B2A28;"><a href="#23a">23a</a> · <a href="#23b">23b</a> · <a href="#23c">23c</a></h2>
+    <div style="font-size:15px;color:#6E6A63;line-height:1.7;">걸음이 아니다 — 같은 날 ④ 를 마친 면을 다시 열면 ④ 카드 아래에 한 장이 선다. 하루에 하나만(<a href="#23a">23a</a> · <a href="#23b">23b</a> · <a href="#23c">23c</a> 중 그날 하나) · 슬롯 0 · 문장은 그날 이미 본 {final} 을 다시 쓴다.</div>
+    <div style="font-size:12.5px;color:#A6A199;line-height:1.6;margin-top:8px;">각주 · ④ 부분(진행 막대 · 「걸음 4 / 4」 · 오늘 한 문장 · 오늘과 카드 · 풀이 · 카드 셋)은 8b 의 틀 · 토큰 · 자리표시 그대로 — 폭만 360 · 390 으로 좁혔다(옆 여백 18). 그 아래 한 줄 구분선부터가 이 판의 대상이다.</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:56px;">
+    <!-- 23a -->
+    <div id="23a" data-screen-label="23a" class="ab"><div class="hd"><span class="bd">23a</span><span class="rp">13h 갈음 · v2 오늘 다시 열기</span><span class="rp">바탕 ④ = 8b(RC16-D)</span><span class="ht">회수 — 묻기 · 답한 뒤</span></div><div class="row"><div class="col"><div class="fl">묻기 · 360</div><div class="fr" data-vp="23a-360" style="width:360px;"><div class="pb"><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span></div><div class="sc"><span style="flex:1;"></span><span class="scn">걸음 4 / 4</span></div><div class="fin"><div class="lb4">오늘 한 문장</div><div class="slf">{final}</div></div><div class="sig"><div class="sgh"><span class="dot" style="background:#C9843F;"></span><span class="lb4">오늘과 카드</span></div><div class="sls">{signal}</div><div class="hr"></div><div class="sgh"><span class="dot" style="background:#5A6BC4;"></span><span class="lb4" style="color:#5A6BC4;">풀이</span></div><div class="sls">{interp}</div></div><div class="c3r"><span class="c3"><span class="c3l">지금</span><span class="c3b"><span class="c3s">{cardName}</span></span></span><span class="c3"><span class="c3l">움직임</span><span class="c3b"><span class="c3s">{cardName}</span></span></span><span class="c3"><span class="c3l">다음</span><span class="c3b"><span class="c3s">{cardName}</span></span></span></div><div class="seam" data-role="seam"></div><div class="rv" data-role="revisit"><div><div class="rvs">서두르면 오히려 한 번 더 돌아가게 돼요</div></div><div class="rvq">오늘, 이 말이 생각났나요?</div><div class="hd3" data-role="handles"><button class="hb"><span class="hg">○</span><span class="ht3">생각났어요</span></button><button class="hb"><span class="hg">△</span><span class="ht3">조금</span></button><button class="hb"><span class="hg">×</span><span class="ht3">오늘은 아니에요</span></button></div><div class="rvn">한 번 누르면 끝이에요. 이유는 안 물어봐요</div></div></div></div><div class="col"><div class="fl">묻기 · 390</div><div class="fr" data-vp="23a-390" style="width:390px;"><div class="pb"><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span></div><div class="sc"><span style="flex:1;"></span><span class="scn">걸음 4 / 4</span></div><div class="fin"><div class="lb4">오늘 한 문장</div><div class="slf">{final}</div></div><div class="sig"><div class="sgh"><span class="dot" style="background:#C9843F;"></span><span class="lb4">오늘과 카드</span></div><div class="sls">{signal}</div><div class="hr"></div><div class="sgh"><span class="dot" style="background:#5A6BC4;"></span><span class="lb4" style="color:#5A6BC4;">풀이</span></div><div class="sls">{interp}</div></div><div class="c3r"><span class="c3"><span class="c3l">지금</span><span class="c3b"><span class="c3s">{cardName}</span></span></span><span class="c3"><span class="c3l">움직임</span><span class="c3b"><span class="c3s">{cardName}</span></span></span><span class="c3"><span class="c3l">다음</span><span class="c3b"><span class="c3s">{cardName}</span></span></span></div><div class="seam" data-role="seam"></div><div class="rv" data-role="revisit"><div><div class="rvs">서두르면 오히려 한 번 더 돌아가게 돼요</div></div><div class="rvq">오늘, 이 말이 생각났나요?</div><div class="hd3" data-role="handles"><button class="hb"><span class="hg">○</span><span class="ht3">생각났어요</span></button><button class="hb"><span class="hg">△</span><span class="ht3">조금</span></button><button class="hb"><span class="hg">×</span><span class="ht3">오늘은 아니에요</span></button></div><div class="rvn">한 번 누르면 끝이에요. 이유는 안 물어봐요</div></div></div></div><div class="col"><div class="fl">답한 뒤 · 360 · 카드 접힘</div><div class="fr" data-vp="23a-done" style="width:360px;"><div class="pb"><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span></div><div class="sc"><span style="flex:1;"></span><span class="scn">걸음 4 / 4</span></div><div class="fin"><div class="lb4">오늘 한 문장</div><div class="slf">{final}</div></div><div class="sig"><div class="sgh"><span class="dot" style="background:#C9843F;"></span><span class="lb4">오늘과 카드</span></div><div class="sls">{signal}</div><div class="hr"></div><div class="sgh"><span class="dot" style="background:#5A6BC4;"></span><span class="lb4" style="color:#5A6BC4;">풀이</span></div><div class="sls">{interp}</div></div><div class="c3r"><span class="c3"><span class="c3l">지금</span><span class="c3b"><span class="c3s">{cardName}</span></span></span><span class="c3"><span class="c3l">움직임</span><span class="c3b"><span class="c3s">{cardName}</span></span></span><span class="c3"><span class="c3l">다음</span><span class="c3b"><span class="c3s">{cardName}</span></span></span></div><div class="seam" data-role="seam"></div><div class="dn" data-role="revisit"><span class="dnc">✓</span><span class="dnt">기억해 둘게요</span></div></div></div></div><div class="box"><div class="boxh o">잰 값</div><div class="boxb" data-role="m" data-for="23a">(재는 중)</div></div><div class="nt">같은 날 ④ 를 마친 오늘 면을 <b>다시 열면</b> ④ 아래에 이 한 장이 선다 — 걸음이 아니다(진행 막대 4 / 4 · 「걸음 4 / 4」 그대로 · 새 슬롯 0). 본문 = 위 ④ 의 <b>{final} 과 같은 문장</b>(판 예시 문장). 시계로 가르지 않는다 — 조건은 「④ 완료 뒤 다시 엶」 하나.</div><div class="nt">손잡이 셋 = 같은 폭 3등분 · 한 줄 · 누르는 자리 44 이상 · 고르기 전엔 셋 다 같은 바탕 · 같은 색(어느 쪽도 미리 칠하지 않는다). 한 번 누르면 카드가 「기억해 둘게요」 한 줄로 접힌다.</div><div class="nt">무응답이면 다음 날 한 번 더 보이고 사라진다(각주만 · 그림 0) · 푸시 0(웹 단계) · 연속 일수 · 달성률 · 미응답 뱃지 · 평가어 · % 0.</div></div>
+    <div style="display:flex;gap:52px;align-items:flex-start;flex-wrap:wrap;">
+      <!-- 23b -->
+      <div id="23b" data-screen-label="23b" class="ab"><div class="hd"><span class="bd">23b</span><span class="rp">13i 위쪽 갈음 · v2 오늘 다시 열기</span><span class="rp">바탕 ④ = 8b(RC16-D)</span><span class="ht">주간 회고 — 7일째 · 그 주 ○ ≥ 1</span></div><div class="row"><div class="col"><div class="fl">주간 · 360</div><div class="fr" data-vp="23b-360" style="width:360px;"><div class="pb"><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span></div><div class="sc"><span style="flex:1;"></span><span class="scn">걸음 4 / 4</span></div><div class="fin"><div class="lb4">오늘 한 문장</div><div class="slf">{final}</div></div><div class="sig"><div class="sgh"><span class="dot" style="background:#C9843F;"></span><span class="lb4">오늘과 카드</span></div><div class="sls">{signal}</div><div class="hr"></div><div class="sgh"><span class="dot" style="background:#5A6BC4;"></span><span class="lb4" style="color:#5A6BC4;">풀이</span></div><div class="sls">{interp}</div></div><div class="c3r"><span class="c3"><span class="c3l">지금</span><span class="c3b"><span class="c3s">{cardName}</span></span></span><span class="c3"><span class="c3l">움직임</span><span class="c3b"><span class="c3s">{cardName}</span></span></span><span class="c3"><span class="c3l">다음</span><span class="c3b"><span class="c3s">{cardName}</span></span></span></div><div class="seam" data-role="seam"></div><div class="rv" data-role="revisit"><div class="rvl" style="color:#96835F;font-weight:700;letter-spacing:.03em;">이번 주 마지막으로 ○를 누른 문장</div><div class="wks">"먼저 묻지 않아도 알아지는 게 있어요"</div><div class="w7"><span class="wc">○</span><span class="wc">△</span><span class="wc">○</span><span class="wc em">·</span><span class="wc">○</span><span class="wc">×</span><span class="wc em">·</span></div></div></div></div></div><div class="nt">그날 보일 것이 주간(7일째 · 그 주 ○ ≥ 1)이면 <a href="#23a">23a</a> 대신 이 한 장 — 하루에 하나만. 본문 = 그 주 마지막으로 ○ 를 누른 날의 {final}(판 예시 문장) · 그 주 ○ 0 이면 이 판 대신 <a href="#23a">23a</a>.</div><div class="nt">응답 7칸 = 그 주 답 그대로(○ · △ · × 같은 바탕 · 같은 색 · 빈 날 「·」 · 숫자 · % 0).</div></div>
+      <!-- 23c -->
+      <div id="23c" data-screen-label="23c" class="ab"><div class="hd"><span class="bd">23c</span><span class="rp">13i 아래쪽 갈음 · v2 오늘 다시 열기</span><span class="rp">바탕 ④ = 8b(RC16-D)</span><span class="ht">30일 회고 — 30 · 60 · 90일째 · 문장 대비만</span></div><div class="row"><div class="col"><div class="fl">30일 · 360</div><div class="fr" data-vp="23c-360" style="width:360px;"><div class="pb"><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span></div><div class="sc"><span style="flex:1;"></span><span class="scn">걸음 4 / 4</span></div><div class="fin"><div class="lb4">오늘 한 문장</div><div class="slf">{final}</div></div><div class="sig"><div class="sgh"><span class="dot" style="background:#C9843F;"></span><span class="lb4">오늘과 카드</span></div><div class="sls">{signal}</div><div class="hr"></div><div class="sgh"><span class="dot" style="background:#5A6BC4;"></span><span class="lb4" style="color:#5A6BC4;">풀이</span></div><div class="sls">{interp}</div></div><div class="c3r"><span class="c3"><span class="c3l">지금</span><span class="c3b"><span class="c3s">{cardName}</span></span></span><span class="c3"><span class="c3l">움직임</span><span class="c3b"><span class="c3s">{cardName}</span></span></span><span class="c3"><span class="c3l">다음</span><span class="c3b"><span class="c3s">{cardName}</span></span></span></div><div class="seam" data-role="seam"></div><div class="rv" data-role="revisit"><div class="rvl" style="color:#96835F;font-weight:700;letter-spacing:.03em;">다시 보는 두 문장</div><div class="tw"><div class="twl">처음 <span style="font-weight:700;">○</span>를 누른 문장</div><div class="tws">"괜찮을까요"보다 먼저 물어봐도 돼요</div></div><div class="tw"><div class="twl">마지막으로 <span style="font-weight:700;">○</span>를 누른 문장</div><div class="tws">"해볼게요"라고 먼저 말해 보세요</div></div></div></div></div></div><div class="nt"><b>예시 · 실제 = 그날의 {final}</b> — 두 문장은 보여 주기용 자리값이다.</div><div class="nt">30 · 60 · 90일째 <a href="#23a">23a</a> 대신 이 한 장 — 하루에 하나만. 두 문장을 나란히 둘 뿐 — 사이를 잇는 화살표 · 선 · 그래프 · 해석 문단 · 축 0. 두 칸은 같은 틀 · 같은 크기(어느 쪽도 더 크게 두지 않는다) · 해석은 보는 사람 몫.</div></div></div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+  componentDidMount() {
+    const run = () => {
+      const m = document.querySelector('[data-role="m"][data-for="23a"]');
+      if (!m) return;
+      const parts = [];
+      document.querySelectorAll('[data-screen-label="23a"] [data-vp]').forEach((f) => {
+        const h = f.querySelector('[data-role="handles"]');
+        if (!h) return;
+        const bs = Array.from(h.children);
+        const ws = bs.map((b) => Math.round(b.getBoundingClientRect().width));
+        const tops = bs.map((b) => Math.round(b.getBoundingClientRect().top));
+        const oneRow = tops.every((t) => t === tops[0]);
+        const lines = bs.map((b) => { const t = b.querySelector('.ht3'); return Math.round(t.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight)); });
+        const over = bs.map((b) => { const t = b.querySelector('.ht3'); return t.getBoundingClientRect().width > b.clientWidth - 4; });
+        parts.push(f.getAttribute('data-vp') + ' · 손잡이 폭 ' + ws.join(' / ') + ' · ' + (oneRow ? '한 줄' : '줄 바뀜') + ' · 글자 줄 ' + lines.join(' / ') + ' · ' + (over.some(Boolean) ? '넘침' : '넘침 0'));
+      });
+      m.textContent = parts.join('  |  ');
+    };
+    const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    ready.then(() => requestAnimationFrame(run));
+  }
+}
+</script>
+</body>
+</html>

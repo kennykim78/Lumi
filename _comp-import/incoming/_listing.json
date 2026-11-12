@@ -168,6 +168,13 @@
       "etag": "1793621862873340",
       "sha256": "fd9bcf0567c5edd46704e303a0a7042789de60c7c0f239f0c70a86d24422971e",
       "fetchedVia": "mcp read_file 단일 창(0396 RI · 라이브 incoming/ r1 · 전체 24,799 B 한 번에) — 결과가 인라인이라 엔티티 되돌리기(&lt;·&gt; 먼저 &amp; 마지막)로 조립 · 영수증 = list_files 크기 24,799 B + etag 1793621862873340 와 조립 바이트 크기 일치 · sha256 은 조립본 해시(라이브 바이트 sha 는 MCP 가 안 줘 독립 대조 못 함) · 판 id 2 = 20c · 20d"
+    },
+    {
+      "path": "incoming/RC33-W-today-revisit.dc.html",
+      "size": 20011,
+      "etag": "1794284087217134",
+      "sha256": "9403e6cce432a2942cdef0a230147833bd3fa3a78e82cee847c0086b6d18491e",
+      "fetchedVia": "재구성(0425 §2-3 · 0427 §4 수락) — 바이트 = 옛 판 19,942 B(sha256 ed3e262882ec5d13… = 0423 수락분)에 판 앞 주석 셋만 node 로 끼움 · 라이브 read_file 전문은 눈 대조만 · 영수증 = list_files 20,011 B + etag 1794284087217134 · 조립본 sha256 전체 = 수락선 · 독립 닻 = designer 라이브 sha 앞 16 9403e6cce432a294 일치 · 판 id 3 = 23a · 23b · 23c"
     }
   ]
 }
