@@ -62,6 +62,11 @@ export const MOCK_DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MOCK_HOUR_RE = /^\d{1,2}$/;
 const noPairCols = () => process.env.LUMI_MOCK_NO_PAIR_COLS === '1';
 
+/* 12-M — 「카드를 골랐다」 한 비트(pick 액션 + get 의 members[].picked). **옵트인**: LUMI_MOCK_PICK=1 일 때만 켜진다
+ *   (기본 꺼짐 = 지금과 바이트 같음 · 방 칸 잠금 PC4 · PC5 · PC9 무변경). 진짜 room.php 는 12-S(사람 손 뒤)에 온다.
+ *   칸 없는 DB 흉내(LUMI_MOCK_NO_PAIR_COLS=1)에서도 꺼진다(v1 꼴 = picked 없음). 저장은 구성원 객체의 불리언 하나뿐 — 시각 0. */
+const pickOn = () => process.env.LUMI_MOCK_PICK === '1' && !noPairCols();
+
 /** hour — 0..23 정수(정수값 수 · 숫자 문자열 포함) → 수 · 그 밖(bool 포함) → null. 400 없음. */
 function parseHour(v) {
   let h = null;
@@ -108,7 +113,10 @@ async function readInput(req, url) {
       body = Object.fromEntries(new URLSearchParams(raw).entries());
     }
   }
-  return { ...q, ...body };
+  const merged = { ...q, ...body };
+  /* pick 만 쓴다 — 쿼리를 섞지 않은 **몸만**(쿼리에 memberId 가 실리면 접근 로그 요청 줄에 남는다). 열거되지 않는다. */
+  Object.defineProperty(merged, '__body', { value: body, enumerable: false });
+  return merged;
 }
 
 function send(res, status, obj) {
@@ -152,7 +160,7 @@ function roomCreate(inp, res) {
   const members = [];
   if (birth) {
     members.push({ id: hostId, nickname, birth, createdAt: now,
-      ...(cols ? { hour, cal: cal.value } : {}) });
+      ...(cols ? { hour, cal: cal.value } : {}), ...(pickOn() && kind === 'pair' ? { picked: false } : {}) });
   }
   rooms.set(roomId, {
     id: roomId, code, hostId, kind, country, locale,
@@ -209,7 +217,7 @@ function roomJoin(inp, res) {
   }
   const memberId = genId();
   room.members.push({ id: memberId, nickname, birth, createdAt: Date.now(),
-    ...(cols ? { hour, cal: cal.value } : {}) });
+    ...(cols ? { hour, cal: cal.value } : {}), ...(pickOn() && room.kind === 'pair' ? { picked: false } : {}) });
   return send(res, 200, { roomId: room.id, memberId });
 }
 
@@ -253,7 +261,8 @@ function roomGet(inp, res) {
     hostId: room.hostId,
     kind: room.kind,
     members: room.members.map((m) => ({ id: m.id, nickname: m.nickname, birth: m.birth,
-      ...(cols ? { hour: m.hour ?? null, cal: m.cal ?? null } : {}) })),
+      ...(cols ? { hour: m.hour ?? null, cal: m.cal ?? null } : {}),
+      ...(cols && pickOn() ? { picked: !!m.picked } : {}) })),
     country: room.country,
     locale: room.locale,
     createdAt: room.createdAt,
@@ -272,6 +281,26 @@ function roomGet(inp, res) {
     nextPollMs: NEXT_POLL_MS,
     ...(cols ? { day: room.day ?? null } : {}),
   });
+}
+
+/* 12-M — pick: 몸 {roomId, memberId} 만 읽는다(쿼리 폴백 0) · 쓰기는 **리터럴 true 하나**(되돌리는 길이 구조상 없다) · 시각 0.
+ *   오류 순서 = 설계 §2-3: missing_fields → 방 없음 404 → 만료 410 → 파티 방 400 not_pair → 구성원 없음 404(방 없음과 같은 문자열). */
+function roomPick(inp, res) {
+  const body = inp.__body && typeof inp.__body === 'object' ? inp.__body : {};
+  const scalar = (v) => (typeof v === 'string' || typeof v === 'number') && String(v) !== '';
+  if (!scalar(body.roomId) || !scalar(body.memberId)) return send(res, 400, { error: 'missing_fields' });
+  const room = rooms.get(String(body.roomId));
+  if (!room) return send(res, 404, { error: 'room_not_found' });
+  if (room.expiresAt < Date.now()) {
+    rooms.delete(room.id);
+    codeIndex.delete(room.code);
+    return send(res, 410, { error: 'room_expired' });
+  }
+  if (room.kind !== 'pair') return send(res, 400, { error: 'not_pair' });
+  const me = room.members.find((m) => m.id === String(body.memberId));
+  if (!me) return send(res, 404, { error: 'room_not_found' });
+  me.picked = true;
+  return send(res, 200, { roomId: room.id, members: room.members.map((m) => ({ id: m.id, picked: !!m.picked })) });
 }
 
 function roomUpdate(inp, res) {
@@ -376,6 +405,7 @@ export async function handleMockApi(req, res, url) {
       if (action === 'get') return void roomGet(inp, res), true;
       if (action === 'update') return void roomUpdate(inp, res), true;
       if (action === 'resolve') return void roomResolve(inp, res), true;
+      if (action === 'pick' && pickOn()) return void roomPick(inp, res), true;
       send(res, 400, { error: 'unknown_action', message: 'action 은 create|join|get|update' });
       return true;
     }

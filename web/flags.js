@@ -67,6 +67,11 @@ const DEFAULT_FLAGS = Object.freeze({
    *   **기본 false** · 국가 설정 kr · vn 도 false — 켜는 것은 G-open 의 §44 N1(○ △ × 가 「적은 문장」 인가 고지) 뒤이고 이 웨이브에서 켜기 0.
    *   꺼지면 DOM 0 · journal 쓰기 0. 닿는 길 = v2 오늘 면뿐(옛 ritual 갈래 · 회사 3b · 생일 폼 0). */
   v2Revisit: false,
+  /* ★2026-11-14(12-M · 판정 `0429` §4 행 3 · 설계 `_workspace/0413/R3v2-design.md` §5) — v2 두 사람 방 **카드 같이 열기**(판 RC34-X 24a~24g).
+   *   **기본 false** · 국가 설정(`locale/kr` · `locale/vn`)에 **넣지 않는다**(설정 미로드 폴백도 false · 설정 파일도 false) — KR 도 꺼짐.
+   *   켜는 길 = `lumi:flagOverrides` 한 곳(브라우저 1대 · `?test=` 별칭 0). 켜는 커밋은 12-S 서버 배포(K4) 뒤.
+   *   가리는 것 = pick 요청 · 대기 폴러 · picked 키 읽기 · 걸음 ② 화면 둘. 꺼짐 = 두 사람 방 · 파티 방 요청 본문 · 화면 바이트 동일. */
+  v2PairReveal: false,
 });
 
 /**

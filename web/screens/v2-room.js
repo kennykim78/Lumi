@@ -22,7 +22,7 @@ import { DOOR_HASH } from './v2-door.js';
 export const ROOM_SENDS_HOUR = true;
 
 /** 방 몸 키 — 두 사람 방이 서버로 보내도 되는 키 전부(09장 §2-f R4). ⛔picks · face · tarot · cards · stamp · scene 0. */
-export const ROOM_BODY_KEYS = Object.freeze(['country', 'locale', 'birth', 'hour', 'cal', 'nickname', 'kind', 'day', 'code', 'roomId']);
+export const ROOM_BODY_KEYS = Object.freeze(['country', 'locale', 'birth', 'hour', 'cal', 'nickname', 'kind', 'day', 'code', 'roomId', 'memberId']);
 
 const LEAP_WORD = Object.freeze({ leap: true, normal: false, unknown: null });
 
@@ -106,6 +106,36 @@ export function peopleOfRoom(room, meId) {
   const me = meId ? members.find((m) => m && m.id === meId) || null : null;
   const them = me ? members.find((m) => m && m.id !== meId) || null : null;
   return { me, them };
+}
+
+/**
+ * ★12-M · 판 RC34-X — 「카드를 골랐다」 한 비트로 나오는 공개 상태(설계 R3v2-design §2-4 · 장 09 §2-f).
+ *   unknown = 두 사람 방이 아니다 · 구성원이 둘 아니다 · 나 또는 상대에 picked 불리언이 없다(서버가 비트를 모른다 · 옛 서버)
+ *   notYet  = 나 false (상대 비트가 무엇이든 — 상대만 true 여도 내 카드 공개의 조건이 아니다 · 헌법 115)
+ *   waiting = 나 true ∧ 상대 false
+ *   both    = 나 true ∧ 상대 true
+ * ⛔키 부재를 false 로 읽지 않는다(영원한 대기가 된다) — 부재는 unknown 이다. 순수 함수 · DOM 0 · 저장 0.
+ * @param {object|null} room get 응답 모양(kind · members[{id, picked}])
+ * @param {string} meId 이 기기의 나(호스트 = hostId · 게스트 = join 응답 memberId)
+ * @returns {'unknown'|'notYet'|'waiting'|'both'}
+ */
+export function revealPhase(room, meId) {
+  if (!room || typeof room !== 'object' || room.kind !== 'pair') return 'unknown';
+  const members = Array.isArray(room.members) ? room.members : [];
+  if (members.length !== 2) return 'unknown';
+  const { me, them } = peopleOfRoom(room, meId);
+  if (!me || !them) return 'unknown';
+  if (typeof me.picked !== 'boolean' || typeof them.picked !== 'boolean') return 'unknown';
+  if (!me.picked) return 'notYet';
+  return them.picked ? 'both' : 'waiting';
+}
+
+/**
+ * ★「혼자 먼저 열기」가 서는 자리 — 공개가 **상대 선택에 걸려 있는 동안**뿐이다(장 09 §2-f 0428 정정 · 판 24b).
+ *   waiting 에만 있다. both(3 · 2 · 1 · 24c) · unknown(24e · 기다림 0) · notYet(24a · 아직 걸음 ② 앞)에는 0.
+ */
+export function canOpenAlone(phase) {
+  return phase === 'waiting';
 }
 
 /** 서버 hour → 수 또는 없음(undefined · v2PersonOf 의 「모름」 꼴). */

@@ -187,6 +187,22 @@ export function getRoom(roomId) {
 }
 
 /**
+ * ★12-M — 두 사람 방 「카드를 골랐다」 비트 하나(플래그 v2PairReveal 켜짐 ∧ 최근 get 에 picked 키가 있을 때만 부른다).
+ *   몸 = {roomId, memberId} 정확히 — 값(picked)을 싣지 않는다(「거짓」을 보낼 자리가 없다) · 쿼리에 id 0(접근 로그).
+ *   응답 = {roomId, members:[{id, picked}]} · 옛 서버 = {error:'unknown_action'} → 호출부가 unknown 으로 떨어진다.
+ * @param {{roomId:string, memberId:string}} opts
+ * @returns {Promise<{roomId:string, members:Array<{id:string, picked:boolean}>}|{error:string, message?:string}>}
+ */
+export function pickRoom(opts = {}) {
+  return post('pick', pickBody(opts));
+}
+
+/** ★pick 몸(순수 · 시험이 바로 잰다) — 키 둘뿐. */
+export function pickBody(opts = {}) {
+  return { roomId: opts.roomId, memberId: opts.memberId };
+}
+
+/**
  * 응답이 에러 shape 인지 판별(호출부 분기 헬퍼).
  * @param {object} res
  * @returns {boolean}
