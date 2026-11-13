@@ -109,7 +109,7 @@ export const ART_STATUS = [
   { art: '13e', status: '미이식', impl: 'web/screens/context-stage.js', arrived: '2026-07-28', note: 'R2 — 결과 직전 질문 스테이지. W3 구현(진입 8b 칩의 **승격** · 신규 표면 0). 칩 2택(`alone`=스킵과 중복이라 미표시·정의는 보존)·지연 없음. 상태 승격은 캡처 승인 후' },
   { art: '13f', status: '미이식', impl: 'web/screens/room-ritual-wait.js', arrived: '2026-07-28', note: 'R3 — 두 사람의 카드·상대 대기. 지시 0009 조건 1 착지(**서버 무접촉** — 결정 B 로 slot 미전송 · 상대 카드 미표시). 13a 축 재사용(`room-ritual-wait.test.mjs` 5 test · 새 검사 0). 상태 승격은 캡처 승인 후' },
   { art: '13g', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R3 — 3·2·1 동시 플립' },
-  { art: '13h', status: '미이식', impl: 'web/screens/v2-revisit-card.js', arrived: '2026-07-28', note: 'R5 L4 Reflection — 저녁 회수(답 3종 · 1탭 종결). ★0428 §5 R5-23a 착지: 컴프 정본은 갈음 판 RC33-W 23a(회수 · 묻기 · 답한 뒤)이고 이 옛 판은 「저녁」 글자 · 시계 가르기가 있어 그대로 옮기지 않았다(09장 §2-g 정정). 선언 부패 FAIL(제품이 이 판 문구 5건을 그린다 · 상한 2)이 미구현 → 미이식을 강제했다. 플래그 v2Revisit 꺼짐' },
+  { art: '13h', status: 'superseded', impl: 'web/screens/v2-revisit-card.js', arrived: '2026-07-28', note: 'R5 L4 Reflection — 저녁 회수(답 3종 · 1탭 종결). ★0428 §5 R5-23a 착지: 컴프 정본은 갈음 판 RC33-W 23a(회수 · 묻기 · 답한 뒤)이고 이 옛 판은 「저녁」 글자 · 시계 가르기가 있어 그대로 옮기지 않았다(09장 §2-g 정정). 선언 부패 FAIL(제품이 이 판 문구 5건을 그린다 · 상한 2)이 미구현을 막았고, 뜻으로는 23a 갈음이라 superseded 로 둔다(0428 qa D3 · 미이식 = 구현은 있으나 미러만 없는 것과 다르다). 플래그 v2Revisit 꺼짐' },
   { art: '13i', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R5 — 주간 회고 · 30일 변화 서사' },
   { art: '13j', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R6 보드 2차 — 참여 4소스' },
   { art: '13k', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R6 — 취향 입력 시트' },
