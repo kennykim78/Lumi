@@ -247,6 +247,18 @@
       "stage": "[VI-TODO] Thập nhị vận"
     }
   },
+  "v2revisit": {
+    "askQuestion": "[VI-TODO] 오늘, 이 말이 생각났나요?",
+    "askYes": "[VI-TODO] 생각났어요",
+    "askSome": "[VI-TODO] 조금",
+    "askNo": "[VI-TODO] 오늘은 아니에요",
+    "askNote": "[VI-TODO] 한 번 누르면 끝이에요. 이유는 안 물어봐요",
+    "doneText": "[VI-TODO] 기억해 둘게요",
+    "glyphYes": "○",
+    "glyphSome": "△",
+    "glyphNo": "×",
+    "glyphDone": "✓"
+  },
   "situation": {
     "bored": "Đang chán",
     "bond": "Gắn kết",

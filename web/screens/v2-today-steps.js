@@ -50,6 +50,7 @@ import {
 } from '../v2StepKeys.js';
 import { pillarName, PACK as GANJI_PACK } from '../v2Ganji.js';
 import { v2ShareButton } from './v2-share-button.js';
+import { v2RevisitCard, v2RevisitMark } from './v2-revisit-card.js';
 
 /** 음력 칸 — 라우트가 `v2PersonOf` 로 실은 것만 `judgeToday` 로 넘긴다(`engine/plan.js planFor` 와 같은 칸 · 11장 §2 input 행). */
 const LUNAR_KEYS = Object.freeze(['calendar', 'leapMonth', 'lunarDate', 'birthCandidates']);
@@ -647,8 +648,12 @@ export function renderV2TodaySteps(person, when) {
      * ⛔`hidden` 만 만진다.
      */
     const STEPS = [s1, s2, s3, s4];
+    /* ★다시 열기(판 RC33-W 23a) — finalSeen = ④ 에 선 그날 {final} · reopenedAtFour = ④ 에서 멈춘 면을 다시 열었다. */
+    let finalSeen = '';
+    let reopenedAtFour = false;
     const showStep = (n) => {
       STEPS.forEach((el, i) => { el.hidden = (i + 1) !== n; });
+      if (n === 4 && finalSeen) v2RevisitMark(when, finalSeen);   // ④ 에 닿았다 = 그날 문장을 봤다(플래그 꺼짐이면 쓰기 0)
       /* ★진행도(ⓒ)를 남긴다 — 10장 §1 「걸음 ②까지 봤다」 · §3 「그날 · 장면 복원용」. */
       try { setScene('today', when, { progress: { step: n } }); } catch { /* 저장이 막혀도 화면은 선다 */ }
     };
@@ -738,6 +743,11 @@ export function renderV2TodaySteps(person, when) {
         mini.appendChild(m);
       }
       s4.appendChild(mini);
+      /* ★★다시 열기 한 장(판 RC33-W 23a · 판정 0428 §5 R5) — 작은 카드 셋 **바로 아래**(걸음 아님 · 새 슬롯 0).
+         새로 뽑은 직후(fresh)에는 서지 않고 그날 문장만 남긴다 · 플래그 꺼짐 = DOM 0 · 저장 0. */
+      finalSeen = f.final;
+      const revisit = reopenedAtFour ? v2RevisitCard(when, f.final) : null;
+      if (revisit) s4.appendChild(revisit);
       /* ★★공유 버튼(판 RC24-L 16a · 0352 §10-5 D4-3) — 작은 카드 셋 줄 **다음 형제**(같은 사이) · 플래그 꺼지면 DOM 0.
          넘기는 것 = 화면에 이미 보인 그 한 문장 + 그 면이 그린 plan 의 날짜(when · 탭 시각 아님). */
       const shareBtn = v2ShareButton('today', f.final, when);
@@ -755,7 +765,7 @@ export function renderV2TodaySteps(person, when) {
       /* ★도장은 **이 화면이 그리는 사람**이다(`0290` §2-② · (104)) — ⛔저장소의 「나」를 따로 읽지 않는다. */
       const { picks } = setPicksOnce('today', when, { spread: SPREAD, cards: chosen }, null, stampOf(person, person.cal));
       openCards(picks);
-      showStep(3);                                      // ★걸음 ② 가 내려간다
+      showStep(3);                                  // ★걸음 ② 가 내려간다
     });
     s2.appendChild(to3);                                // ★반응 카드 아래 「다음」(네 도구 · 8a 부품)
     s3.appendChild(draw);                               // ★뽑기 전 = 걸음 ③ 화면(컴프 4b~4d ④ · 5a ①)
@@ -778,9 +788,10 @@ export function renderV2TodaySteps(person, when) {
        ⛔새 저장 자리를 짓지 않았다: `progress`(ⓒ)·`tool`(ⓑ)은 **장이 적어 둔 칸**이고
          `readAction` 이 처음부터 둘 다 돌려주고 있었다(쓰는 사람이 없었을 뿐이다). */
     const saved = readAction('today', when, null, stampOf(person, person.cal));
+    const at = Number(saved.progress && saved.progress.step);
+    reopenedAtFour = at === 4;                          // 「④ 를 마치고 다시 연 것」 — 다시 열기 한 장의 유일한 조건(시계 0)
     if (saved.picks) openCards(saved.picks);            // 카드는 **고른 것이 사실**이다(첫 선택 고정)
     if (saved.tool && saved.tool.opened) act.click();   // 도구를 이미 열었으면 그 장면 그대로(ⓑ)
-    const at = Number(saved.progress && saved.progress.step);
     showStep(Number.isInteger(at) && at >= 1 && at <= 4 ? at : 1);
   });
 

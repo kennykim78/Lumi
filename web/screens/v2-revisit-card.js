@@ -1,0 +1,103 @@
+// v2 오늘 면 「다시 열기」 카드 — 판 RC33-W 23a(회수 · 묻기 · 답한 뒤) · 판정 0428 §5 R5-23a · 장 09 §2-g · 10장 §3.
+//
+// ★걸음이 아니다 · 새 슬롯 0 — 같은 날 ④ 를 마친 면을 **다시 열었을 때** ④ 아래(작은 카드 셋 다음)에 한 장이 선다. 진행 막대 4 / 4 그대로.
+// ★플래그 features.v2Revisit(기본 false · kr · vn 설정 false) — 꺼지면 DOM 0 · 저장 쓰기 0. 켜는 것은 G-open 의 §44 N1 뒤(이 웨이브에서 켜기 0).
+// ★닿는 길 = v2 오늘 면(renderV2TodaySteps)뿐. 옛 ritual 갈래 · 회사 3b · 생일 폼에는 붙이지 않는다.
+// ★글자 = i18n v2revisit.* (컴프 23a 원문 · vi 는 번역 대기 표식). 본문 = 그날 이미 본 {final} 을 다시 쓴다(새 문장 0).
+// ★시계 0 — 날짜 문자열(그 면의 날)만 받는다. 아침 · 저녁 글자 0.
+// ⛔서버 0 · GA4 0 · 시드 · 트레이스 · plan 입력 0.
+//
+// ⚠️이 파일 주석에 backtick 을 안 쓴다 — qa-gate 의 screen literal 검사가 backtick 을 문자열 구분자로 읽는다.
+// ⚠️던지는 글자에 한글을 안 쓴다(screen literal 검사).
+
+import { t } from '../i18nClient.js';
+import { flag } from '../flags.js';
+import { decide } from '../revisit.js';
+import { recordRevisitPending, answerRevisit, listRevisit } from '../revisitStore.js';
+
+/** 플래그 이름 하나 — 읽는 쪽(시험)이 이 상수를 수입한다. */
+export const REVISIT_FLAG = 'v2Revisit';
+
+/** 손잡이 셋 — 답 글자 · 기호 키 · 글자 키(차례 = 컴프 23a). */
+const HANDLES = Object.freeze([
+  Object.freeze({ answer: 'o', glyph: 'v2revisit.glyphYes', label: 'v2revisit.askYes' }),
+  Object.freeze({ answer: 't', glyph: 'v2revisit.glyphSome', label: 'v2revisit.askSome' }),
+  Object.freeze({ answer: 'x', glyph: 'v2revisit.glyphNo', label: 'v2revisit.askNo' }),
+]);
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+/** 답한 뒤 — 「기억해 둘게요」 한 줄(컴프 23a 접힘). */
+function doneCard() {
+  const d = el('div', 'v2-revisit v2-revisit--done');
+  d.setAttribute('data-role', 'revisit');
+  const mark = el('span', 'v2-revisit__done-mark', t('v2revisit.glyphDone'));
+  mark.setAttribute('aria-hidden', 'true');
+  d.appendChild(mark);
+  d.appendChild(el('span', 'v2-revisit__done-text', t('v2revisit.doneText')));
+  return d;
+}
+
+/** 묻기 — 그날 문장 · 물음 · 손잡이 셋 · 안내(컴프 23a). */
+function askCard(decision, today) {
+  const c = el('div', 'v2-revisit v2-revisit--ask');
+  c.setAttribute('data-role', 'revisit');
+  c.appendChild(el('div', 'v2-revisit__sentence', decision.text));
+  c.appendChild(el('div', 'v2-revisit__question', t('v2revisit.askQuestion')));
+  const handles = el('div', 'v2-revisit__handles');
+  handles.setAttribute('data-role', 'handles');
+  for (const h of HANDLES) {
+    const b = el('button', 'v2-revisit__handle');
+    b.type = 'button';
+    b.setAttribute('data-answer', h.answer);
+    const g = el('span', 'v2-revisit__glyph', t(h.glyph));
+    g.setAttribute('aria-hidden', 'true');
+    b.appendChild(g);
+    b.appendChild(el('span', 'v2-revisit__label', t(h.label)));
+    b.addEventListener('click', () => {
+      if (!answerRevisit(decision.date, today, h.answer)) return;   // 이미 답했거나 저장이 막혔다 — 접지 않는다(거짓 확인 0)
+      c.replaceWith(doneCard());
+    });
+    handles.appendChild(b);
+  }
+  c.appendChild(handles);
+  c.appendChild(el('div', 'v2-revisit__note', t('v2revisit.askNote')));
+  return c;
+}
+
+/**
+ * ④ 에 닿았다 = 그날 문장을 봤다 — 그 문장을 남긴다(다음 날 한 번 더 보이려면 문장이 있어야 한다 · 한 날 한 줄).
+ * 플래그가 꺼져 있으면 아무것도 안 쓴다. 카드는 안 만든다(방금 마친 것은 「다시 열기」 가 아니다).
+ * @param {string} today 그 면의 날(plan 의 날 · 시계 아님)
+ * @param {string} finalText 화면에 선 그날 {final}
+ */
+export function v2RevisitMark(today, finalText) {
+  if (!flag(REVISIT_FLAG)) return;
+  recordRevisitPending(today, finalText);
+}
+
+/**
+ * ④ 에서 멈춘 면을 **다시 열었을 때** 부른다. 플래그가 꺼져 있으면 null(쓰기도 0).
+ *
+ * @param {string} today 그 면의 날(plan 의 날 · 시계 아님)
+ * @param {string} finalText 화면에 선 그날 {final}
+ * @returns {HTMLElement|null} 구분선 + 카드를 든 한 덩어리 — 그날 보일 것이 없으면 null
+ */
+export function v2RevisitCard(today, finalText) {
+  if (!flag(REVISIT_FLAG)) return null;
+  v2RevisitMark(today, finalText);
+  const d = decide(listRevisit(), today);
+  if (d.state === 'none') return null;
+  const slot = el('div', 'v2-revisit-slot');
+  slot.setAttribute('data-role', 'revisit-slot');
+  const seam = el('div', 'v2-revisit-seam');
+  seam.setAttribute('data-role', 'seam');
+  slot.appendChild(seam);
+  slot.appendChild(d.state === 'done' ? doneCard() : askCard(d, today));
+  return slot;
+}

@@ -710,3 +710,82 @@
   border-color: var(--v2-compat-accent);
   color: var(--v2-compat-ink);
 }
+
+/* ── 다시 열기 — 판 RC33-W 23a(회수 · 묻기 · 답한 뒤) · 판정 0428 §5 R5-23a · 장 09 §2-g ─────────────────
+   ④ 카드 셋 줄 바로 아래 한 장(걸음 아님 · 새 슬롯 0). 구분선 1px 위 아래 4 · 카드 = 흰 바탕 · 1px 테두리 · 둥글기 24 · 안쪽 20 16 · 안 간격 16.
+   손잡이 셋 = 같은 폭 3등분 · 한 줄 · 누르는 자리 64(≥ 44) · 고르기 전엔 셋 다 같은 바탕 · 같은 색(어느 쪽도 미리 칠하지 않는다).
+   ✓ 원 = 완료 상태 토큰(state-accept · tokens.css §2.13 b — 컴프 13h 가 이 자리를 적었다). */
+.v2-revisit-slot { display: flex; flex-direction: column; gap: var(--v2-gap-16); }
+.v2-revisit-seam { height: 1px; background: var(--v2-line-subtle); margin: 4px 0; }
+.v2-revisit--ask {
+  background: var(--v2-surface-card);
+  border: 1px solid var(--v2-line-subtle);
+  border-radius: var(--v2-radius-card);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-gap-16);
+}
+.v2-revisit__sentence {
+  font-size: 15.5px;
+  font-weight: var(--v2-weight-600);
+  line-height: 1.55;
+  background: var(--v2-surface-sunken);
+  border-radius: var(--v2-radius-quote);
+  padding: 12px 14px;
+}
+.v2-revisit__question {
+  font-size: var(--v2-text-option-size);
+  font-weight: var(--v2-weight-600);
+  line-height: 1.5;
+}
+.v2-revisit__handles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--v2-gap-8); }
+.v2-revisit__handle {
+  min-height: 64px;
+  background: var(--v2-surface-card);
+  border: 1px solid var(--v2-line-subtle);
+  border-radius: 16px;
+  padding: 12px 2px;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--v2-gap-5);
+}
+.v2-revisit__glyph { font-size: 19px; color: var(--v2-ink-tertiary); line-height: 1; }
+.v2-revisit__label {
+  font-size: var(--v2-text-label-size);
+  color: var(--v2-ink-secondary);
+  font-weight: var(--v2-weight-600);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.v2-revisit__note { font-size: var(--v2-text-label-size); color: var(--v2-ink-muted); text-align: center; }
+.v2-revisit--done {
+  background: var(--v2-surface-sunken);
+  border-radius: var(--v2-radius-cta);
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: var(--v2-gap-12);
+}
+.v2-revisit__done-mark {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: var(--v2-radius-dot);
+  background: var(--state-accept-bg);
+  color: var(--state-accept-fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+.v2-revisit__done-text {
+  font-size: var(--v2-text-body-size);
+  color: var(--v2-ink-primary);
+  font-weight: var(--v2-weight-600);
+  line-height: 1.5;
+}

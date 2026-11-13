@@ -83,6 +83,22 @@ export function addJournal(entry) {
   return true;
 }
 
+/**
+ * 저널 한 줄(date · kind 가 같은 첫 줄)에 칸을 더한다 — v2 회수 답(`web/revisitStore.js`)이 쓴다.
+ * ★이미 있는 칸은 덮어쓰지 않는다(답은 한 번 — 첫 값이 사실이다).
+ * @returns {boolean} 바꿨으면 true
+ */
+export function patchJournal(date, kind, patch) {
+  if (!date || !kind || !patch || typeof patch !== 'object') return false;
+  const j = read(JOURNAL_KEY, 'journal', emptyJournal);
+  const row = (j.entries || []).find((e) => e.date === date && e.kind === kind);
+  if (!row) return false;
+  for (const k of Object.keys(patch)) if (row[k] !== undefined) return false;
+  Object.assign(row, patch);
+  write(JOURNAL_KEY, 'journal', j);
+  return true;
+}
+
 /* ── 삭제 ─────────────────────────────────────────────────────────── */
 
 /**

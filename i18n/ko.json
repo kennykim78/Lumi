@@ -247,6 +247,18 @@
       "stage": "십이운성"
     }
   },
+  "v2revisit": {
+    "askQuestion": "오늘, 이 말이 생각났나요?",
+    "askYes": "생각났어요",
+    "askSome": "조금",
+    "askNo": "오늘은 아니에요",
+    "askNote": "한 번 누르면 끝이에요. 이유는 안 물어봐요",
+    "doneText": "기억해 둘게요",
+    "glyphYes": "○",
+    "glyphSome": "△",
+    "glyphNo": "×",
+    "glyphDone": "✓"
+  },
   "situation": {
     "bored": "심심해요",
     "bond": "친목 다지기",

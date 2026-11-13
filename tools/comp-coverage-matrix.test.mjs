@@ -84,8 +84,9 @@ test('베이스라인 — 아트보드 74 · FAIL 0 · 상태 개수 절대수',
      *   (제품이 이 장 문구 6건을 그린다 · 상한 2) — `5b-2`·E버킷에 이어 **세 번째 같은 경로**다. */
     /* ★2026-08-26(지시 0096 조건 3) — `5a-2` **배선 완료** ⇒ 미이식 24→**23** · 구현됨(선언) 1→**2**.
      *   ★**발주 예상 「다」가 맞았다**(미이식 24 → 23). 움직인 것은 제품이고 미러는 안 만들었다. */
-    { '구현됨(미러)': 32, '구현됨(선언)': 2, 미이식: 23, 미구현: 15, superseded: 1, 비화면: 1 },
+    { '구현됨(미러)': 32, '구현됨(선언)': 2, 미이식: 24, 미구현: 14, superseded: 1, 비화면: 1 },
   );
+  /* ★2026-11-13 `0428 §5` R5-23a — 13h 가 컴프 갈음 판 23a 로 **착지**(선언 부패 FAIL 이 미구현 → 미이식을 강제 · 증거 5 > 상한 2) ⇒ 미이식 23 → 24 · 미구현 15 → 14. */
   assert.equal(c['구현됨(미러)'] + c['구현됨(선언)'], 34,
     '★합이 33 → 34 — `5a-2` 배선(미러가 아니라 선언 쪽이 늘었다)');
   assert.equal(rows.filter((r) => r.status === '미등재').length, 0);
@@ -165,7 +166,7 @@ test('M8 미구현 20개의 증거 최대치가 상한 이하 — 자동분류 �
   //   즉 이 숫자 갱신은 "테스트를 맞춘 것"이 아니라 **검사가 일을 한 결과**다.
   // ★2026-08-22 — `14c-2`(빈 자리 카드) 도착으로 **15 → 16**. `5b-2` 는 `미이식`이라 여기 안 들어온다.
   // W3 13a·13b·13c·13e + R3 13f 착지(20→15) · 0076 도착 +1(16) · ★0078 `14c-2` 배선 −1(15)
-  assert.equal(e.length, 15);
+  assert.equal(e.length, 14);   // ★2026-11-13 R5-23a — 13h 착지 15 → 14
   const max = Math.max(...e.map((r) => r.hits));
   assert.equal(max, 2);
   assert.ok(max <= E_EVIDENCE_MAX, `실측 최대 ${max} > 상한 ${E_EVIDENCE_MAX}`);
@@ -383,12 +384,12 @@ test('R6 웨이브 배정이 E버킷을 전부 덮는가 — 미배정 0 · 착�
   const e = rows.filter((r) => r.status === '미구현').map((r) => r.art);
   // ★2026-08-22 — `14c-2`(빈 자리 카드) 도착으로 **15 → 16**. `5b-2` 는 `미이식`이라 여기 안 들어온다.
   // W3 13a·13b·13c·13e + R3 13f 착지(20→15) · 0076 도착 +1(16) · ★0078 `14c-2` 배선 −1(15)
-  assert.equal(e.length, 15);
+  assert.equal(e.length, 14);   // ★2026-11-13 R5-23a — 13h 착지 15 → 14
   assert.deepEqual(e.filter((a) => !assigned.has(a)), [], '배정 없는 E버킷 아트보드 = 0');
   const landed = [...assigned].filter((a) => !e.includes(a));
   // ★2026-08-22 — `14c-2` 가 **착지분에 합류**(빈 자리 카드 배선 · 지시 0078 조건 1ⓓ).
   //   ★E 를 떠난 행은 아래 루프가 **바인드 실재**를 확인한다 — 「선언만 고치고 안 만든 것」을 가른다.
-  assert.deepEqual(landed, ['13d', '13a', '13b', '13c', '13e', '13f', '14c-2'],
+  assert.deepEqual(landed, ['13d', '13a', '13b', '13c', '13e', '13f', '14c-2', '13h'],   // ★2026-11-13 R5-23a — 13h 합류(갈음 판 23a 착지 · impl 실재)
     `착지분 ${landed.length}건 — 늘어나면 여기 같이 적는다`);
   for (const a of landed) {
     const r = byArt.get(a);
@@ -1403,14 +1404,15 @@ test('IN1 ★incoming 판 전수가 선언과 **양방향**으로 맞는다 — 
 /* ★2026-11-02 `0394 §3-1` R3 — RC29-S(20a·20b) + RC30-T(21a·21b·21c·21d) 여섯 판 도착 = **미구현**(EN · SS 대기). 판 57 → 63 · 미구현 10 → 16(착지 38 · 미대조 2 · 비화면 7 불변). */
 /* ★2026-11-02 `0396 §3` RI — RC31-U 두 판(20c·20d) 도착 = **미구현**(SS-r2 대기). 판 63 → 65 · 미구현 16 → 18(착지 38 · 미대조 2 · 비화면 7 불변). */
 /* ★2026-11-12 `0427` · 0425 §5 — RC33-W 세 판(23a~23c) 도착 = **미구현**(R5 대기). 판 65 → 68 · 미구현 18 → 21(착지 38 · 미대조 2 · 비화면 7 불변). */
+/* ★2026-11-13 `0428 §5` R5-23a — RC33-W 23a **미구현 → 착지**(impl `web/screens/v2-revisit-card.js` · 잠금 `web/v2Revisit.test.js` A1~A12). 착지 38 → 39 · 미구현 37 → 36(판 84 · 미대조 2 · 비화면 7 불변). */
 /* ★2026-11-12 `0427` · 0425 §5 커밋 2 — RC32-V 아홉 판(22a~22i) + RC34-X 일곱 판(24a~24g) 도착 = **미구현**. 판 68 → 84 · 미구현 21 → 37(착지 38 · 미대조 2 · 비화면 7 불변). */
-test('IN3 ★incoming 상태별 절대수 — 착지 38 · 미대조 2 · 비화면 7 · 미구현 37', { skip: INC_MISSING }, () => {
+test('IN3 ★incoming 상태별 절대수 — 착지 39 · 미대조 2 · 비화면 7 · 미구현 36', { skip: INC_MISSING }, () => {
   const m = incomingMatrix();
   const by = (s) => m.rows.filter((r) => r.status === s).map((r) => r.key).sort();
   assert.equal(m.rows.length, 84, '★incoming 판 =RC32-V 9 + RC34-X 7(0427 · 0425 §5 커밋 2) + RC33-W 3(0427 · 0425 §5) + RC31-U 2(0396 §3 RI) + RC29-S 2 + RC30-T 4(0394 §3-1 R3) + RC28-R 1(0366 §18-2 RX · 2a-2) + RC16-D 6 + RC17-E 4 + RC18-F 3 + RC19-G 1 + RC20-H 2 + RC21-I 6 + RC22-J 5 + RC23-K 6(0336 §9-4 R0) + RC24-L 6(0352 §10-4 D3) + RC25-M 4(0360 §10-10) + RC25-N 2(0360 §14-4) + RC26-P 9(0362 §13-5) + RC27-Q 2(0364 §19-2)');
   assert.deepEqual(by('착지'), ['RC16-D:8a', 'RC16-D:8b', 'RC16-D:8f', 'RC17-E:9a', 'RC17-E:9b', 'RC17-E:9c', 'RC17-E:9d',
     'RC18-F:10a', 'RC18-F:10b', 'RC18-F:10c', 'RC19-G:11a', 'RC20-H:12a', 'RC20-H:12b', 'RC21-I:13a', 'RC21-I:13b', 'RC21-I:13c', 'RC21-I:13d', 'RC21-I:13e', 'RC23-K:15a', 'RC23-K:15b', 'RC23-K:15c', 'RC23-K:15d', 'RC23-K:15e', 'RC23-K:15f',
-    'RC24-L:16a', 'RC24-L:16b', 'RC24-L:16c', 'RC24-L:16d', 'RC24-L:16e', 'RC24-L:16f', 'RC25-M:17a', 'RC25-M:17b', 'RC25-M:17c', 'RC25-M:17c-6', 'RC25-N:18a', 'RC25-N:18b', 'RC27-Q:19i', 'RC27-Q:19i-2'],
+    'RC24-L:16a', 'RC24-L:16b', 'RC24-L:16c', 'RC24-L:16d', 'RC24-L:16e', 'RC24-L:16f', 'RC25-M:17a', 'RC25-M:17b', 'RC25-M:17c', 'RC25-M:17c-6', 'RC25-N:18a', 'RC25-N:18b', 'RC27-Q:19i', 'RC27-Q:19i-2', 'RC33-W:23a'],
   '★착지 판이 8a·8b·8f + 9a~9d + 10a~10c + 11a + 12a·12b + 13a~13e + 15a~15f(0336 R2~R6 · 0358 C1 로 15a·15e 올림) + 16a~16f(0352 D4 · 0358 C1) + 17a·17b·17c·17c-6(0362 M1 · O1 0450f8a·55c40b9) + 18a·18b(0361 N-web) 가 아니다');
   assert.deepEqual(by('미대조'), ['RC16-D:8d', 'RC16-D:8e']);
   assert.deepEqual(by('비화면'), ['RC16-D:8c', 'RC21-I:13f', 'RC22-J:14a', 'RC22-J:14b', 'RC22-J:14c', 'RC22-J:14d', 'RC22-J:14e']);
@@ -1419,7 +1421,7 @@ test('IN3 ★incoming 상태별 절대수 — 착지 38 · 미대조 2 · 비화
     'RC29-S:20a', 'RC29-S:20b', 'RC30-T:21a', 'RC30-T:21b', 'RC30-T:21c', 'RC30-T:21d',
     'RC31-U:20c', 'RC31-U:20d',
     'RC32-V:22a', 'RC32-V:22b', 'RC32-V:22c', 'RC32-V:22d', 'RC32-V:22e', 'RC32-V:22f', 'RC32-V:22g', 'RC32-V:22h', 'RC32-V:22i',
-    'RC33-W:23a', 'RC33-W:23b', 'RC33-W:23c',
+    'RC33-W:23b', 'RC33-W:23c',
     'RC34-X:24a', 'RC34-X:24b', 'RC34-X:24c', 'RC34-X:24d', 'RC34-X:24e', 'RC34-X:24f', 'RC34-X:24g']);
   for (const r of m.rows.filter((x) => x.status === '착지')) {
     assert.ok(existsSync(join(ROOT, r.impl)), `${r.key} 착지인데 impl 이 없다`);
@@ -1454,11 +1456,11 @@ test('T1a E 버킷 범위 줄 — 순수 함수 · 세 수는 입력에서 계�
   assert.equal(eBucketLine([], { rows: [] }), 'E 버킷 = 라이브 아트보드 0 중 미구현 0 · incoming 판 0 는 E 버킷 밖');
 });
 
-test('T1b 현재 값 74 · 15 · 84 가 CLI 출력에 한 줄로 찍힌다', { skip: LIVE_MISSING && '컴프 스냅샷 부재 — 검사 불가' }, async () => {
+test('T1b 현재 값 74 · 14 · 84 가 CLI 출력에 한 줄로 찍힌다', { skip: LIVE_MISSING && '컴프 스냅샷 부재 — 검사 불가' }, async () => {
   const { eBucketLine } = await import('./comp-coverage-matrix.mjs');
   const { rows } = matrix(LIVE);
   const line = eBucketLine(rows, incomingMatrix());
-  assert.equal(line, 'E 버킷 = 라이브 아트보드 74 중 미구현 15 · incoming 판 84 는 E 버킷 밖');
+  assert.equal(line, 'E 버킷 = 라이브 아트보드 74 중 미구현 14 · incoming 판 84 는 E 버킷 밖');
   const { spawnSync } = await import('node:child_process');
   const r = spawnSync(process.execPath, [join(ROOT, 'tools', 'comp-coverage-matrix.mjs')], { encoding: 'utf8', cwd: ROOT });
   const hits = r.stdout.split('\n').filter((l) => l === line);

@@ -109,7 +109,7 @@ export const ART_STATUS = [
   { art: '13e', status: '미이식', impl: 'web/screens/context-stage.js', arrived: '2026-07-28', note: 'R2 — 결과 직전 질문 스테이지. W3 구현(진입 8b 칩의 **승격** · 신규 표면 0). 칩 2택(`alone`=스킵과 중복이라 미표시·정의는 보존)·지연 없음. 상태 승격은 캡처 승인 후' },
   { art: '13f', status: '미이식', impl: 'web/screens/room-ritual-wait.js', arrived: '2026-07-28', note: 'R3 — 두 사람의 카드·상대 대기. 지시 0009 조건 1 착지(**서버 무접촉** — 결정 B 로 slot 미전송 · 상대 카드 미표시). 13a 축 재사용(`room-ritual-wait.test.mjs` 5 test · 새 검사 0). 상태 승격은 캡처 승인 후' },
   { art: '13g', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R3 — 3·2·1 동시 플립' },
-  { art: '13h', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R5 L4 Reflection — 저녁 회수(답 3종 · 1탭 종결)' },
+  { art: '13h', status: '미이식', impl: 'web/screens/v2-revisit-card.js', arrived: '2026-07-28', note: 'R5 L4 Reflection — 저녁 회수(답 3종 · 1탭 종결). ★0428 §5 R5-23a 착지: 컴프 정본은 갈음 판 RC33-W 23a(회수 · 묻기 · 답한 뒤)이고 이 옛 판은 「저녁」 글자 · 시계 가르기가 있어 그대로 옮기지 않았다(09장 §2-g 정정). 선언 부패 FAIL(제품이 이 판 문구 5건을 그린다 · 상한 2)이 미구현 → 미이식을 강제했다. 플래그 v2Revisit 꺼짐' },
   { art: '13i', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R5 — 주간 회고 · 30일 변화 서사' },
   { art: '13j', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R6 보드 2차 — 참여 4소스' },
   { art: '13k', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R6 — 취향 입력 시트' },
@@ -2350,7 +2350,7 @@ export const INCOMING_STATUS = Object.freeze({
   'RC31-U:20c': { status: '미구현', impl: '', note: '궁합 상대 칸 — 접힌 두 행(부르는 이름 · 태어난 시) 오른쪽 › 앞에 다시 채운 값(SY · 9시 · 시 모름=saju.hourUnknown) 360·390·430 + 360 이름만·시 모름 · 구현 대기(SS-r2)' },
   'RC31-U:20d': { status: '미구현', impl: '', note: '온보딩 17c-6 이어서 360×640 음력 + 윤달 몰라요 — 같은 값 든 두 행 + 「시작하기」 하단 고정 · 시 행은 묶음 뒤(D-20d) · 구현 대기(SS-r2)' },
   /* ★RC33-W(2026-11-12 · 0427 · 0425 §5 커밋 1) — 판 셋 도착 = 미구현 · 판 65 → 68 · 미구현 18 → 21 */
-  'RC33-W:23a': { status: '미구현', impl: '', note: 'v2 오늘 면 다시 열기 — ④ 완료 뒤 다시 엶 · 회수 카드 묻기 360/390 · 답한 뒤 「기억해 둘게요」 접힘 360 · 13h 갈음 · 구현 대기(R5)' },
+  'RC33-W:23a': { status: '착지', impl: 'web/screens/v2-revisit-card.js', note: '[0428 §5 R5-23a 착지 근거: 잠금 `web/v2Revisit.test.js` A1~A12(A1·A2 회수 판 표·무작위 400 oracle · A5~A7 렌더 묻기·접힘·다음 날 한 번 더·사라짐 · A8 꺼짐 DOM 0·쓰기 0 · A9 시드·plan·trace·서버 0 · A12 컴프 글자 바이트 동일) · 플래그 v2Revisit 기본 false · kr·vn false · 픽셀 비교 아님 · 실렌더 캡처 360·390 은 웨이브 G 몫] v2 오늘 면 다시 열기 — ④ 완료 뒤 다시 엶 · 회수 카드 묻기 360/390 · 답한 뒤 「기억해 둘게요」 접힘 360 · 13h 갈음' },
   'RC33-W:23b': { status: '미구현', impl: '', note: '주간 회고 — 7일째 · 그 주 ○ ≥ 1 · 그 주 마지막 ○ 문장 + 응답 7칸 360 · 13i 위쪽 갈음 · 구현 대기(R5 · 09장 §2-g 정정 뒤)' },
   'RC33-W:23c': { status: '미구현', impl: '', note: '30일 회고 — 30 · 60 · 90일째 · 처음/마지막 ○ 문장 두 칸 같은 틀 360 · 13i 아래쪽 갈음 · 구현 대기(R5)' },
   /* ★RC32-V · RC34-X(2026-11-12 · 0427 · 0425 §5 커밋 2) — 판 열여섯 도착 = 미구현 · 판 68 → 84 · 미구현 21 → 37 */
