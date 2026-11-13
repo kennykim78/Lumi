@@ -113,7 +113,11 @@ export const ART_STATUS = [
   { art: '13i', status: 'superseded', impl: 'web/screens/v2-revisit-card.js', arrived: '2026-07-28', note: 'R5 — 주간 회고 · 30일 변화 서사. ★0429 §3-1 RV5: 컴프 정본은 갈음 판 RC33-W 23b(주간 · 수락 0423) · 23c(30일 · 수락 0425)이고 반입 e77a512 · 착지 247a10f · 31b2f5e. 13h 선례(f226809)와 같은 꼴 — 플래그 v2Revisit 이 꺼져 있어도 구현이 섰고 갈음 판이 정본이면 superseded 다' },
   { art: '13j', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R6 보드 2차 — 참여 4소스' },
   { art: '13k', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R6 — 취향 입력 시트' },
-  { art: '14a', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R4 보드 1차 — 3막 · 프로그레스 · Secret Queue' },
+  { art: '14a', status: '구현됨', impl: 'web/boardQueue.js', arrived: '2026-07-28',
+    note: 'R4 보드 1차 — 3막 · 프로그레스 · Secret Queue. ★0429 §4 행 8 R4-14a 착지: 옛 파티 보드 `web/boardView.js` 가 `labels.queue` 가 있을 때만 `web/boardQueue.js` 의 큐 패널을 세운다'
+      + '(플래그 `boardQueue` 기본 꺼짐 · KR · VN 설정 미기재 · 켜기 0 · 꺼짐 = 보드 DOM 직렬화 sha 가 HEAD 와 같다). 잠금 `web/boardQueue.test.js` Q1~Q13 — 큐 상태 두 값(전부 덮음 · 전부 엶)에서 '
+      + 'generateBoard · computeBoard 산출 바이트 동일 · 요청 0 · 저장 0 · 게이트는 기존 closeFriends · spicyOptOut 가 만든 villain 카드만 가린다 · 예측(G-2) 0 · 서버 새 칸 0. '
+      + '픽셀 비교 아님 · 실렌더 캡처 360 · 390 은 웨이브 G 몫(CSS 막대 · 색 · 폭은 이 선언이 안 본다)' },
   { art: '14b', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R4 — 플립 3박자(모션 사양)' },
   { art: '14c', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R4 — Echo 캡션' },
   /* ★★2026-08-22 도착 2장 — **문법이 좁아 두 회차 동안 못 봤을 뻔한 자리**(`ARTBOARD_ID_RE` 하이픈 미허용).
