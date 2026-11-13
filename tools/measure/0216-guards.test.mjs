@@ -56,6 +56,21 @@ test('G3 — 대조군: 같은 키가 **제품** 파일에 있으면 테스트-�
   assert.ok(!both.testOnly.includes(key), '제품에도 있는데 테스트-전용으로 세어졌다');
 });
 
+test('G3b — 배열 쌍 `[[키, 값], …]` 로 키를 나르는 제품 파일도 「제품에 있음」으로 센다 (2026-11-13 · `v2revisit.monthFirst`·`monthLast` 가 테스트-전용으로 오인됐던 자리)', () => {
+  const key = unusedKey();
+  const arr = `for (const [k, v] of [['${key}', 1], ['${key}', 2]]) pairLabel(k);\n`;   // t(변수) — 리터럴 t('…') 도 맵도 아니다
+  const test = { path: 'web/__fake__/only-in-test.test.js', src: `import { t } from '../i18nClient.js';\nt('${key}');\n` };
+  // 이 가짜 제품 파일은 `t('키')` 도 `= { k: '키' }` 맵도 아니다 — 배열 쌍 문법만이 문다.
+  const withProd = audit([{ path: 'web/__fake__/array-pair-prod.js', src: arr }, test]);
+  assert.ok(!withProd.testOnly.includes(key), '배열 쌍으로 쓰는 제품 파일을 못 물어 테스트-전용으로 오인한다 — 세 번째 문법이 안 걸린다');
+  assert.ok(withProd.inProd.has(key), '제품 쪽 인덱스에 안 올랐다');
+  // 대조군 — 같은 가짜가 제품 없이 테스트만 있으면 여전히 잡힌다(문법이 모든 걸 면제하지 않는다).
+  assert.ok(audit([test]).testOnly.includes(key), '대조군이 안 잡혔다 — 잣대가 죽었다');
+  // 없는 키는 배열 쌍이어도 세지 않는다(`baseKeys` 필터 — 아무 문자열 배열이 키로 오인되지 않는다).
+  const bogus = audit([{ path: 'web/__fake__/array-pair-bogus.js', src: "const a = [['not.a.real.key', 1]];\n" }]);
+  assert.ok(!bogus.inProd.has('not.a.real.key'), '없는 키가 배열 쌍이라고 센다 — baseKeys 필터가 죽었다');
+});
+
 /* ── 4-b · `ds-bundle` 비고 칸 밀림 ──────────────────────────────────── */
 
 /** 09장 §2 모양의 **가짜 표** — 열을 하나 더 끼워 비고를 뒤로 민다. */

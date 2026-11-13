@@ -42,9 +42,14 @@ export const STATUS_KEYS = ['stage.loading', 'stage-pending'];
  */
 export const ALLOWED = ['context-stage.js'];
 
+/* ★2026-11-13(웨이브 G 고침) — **`v2-revisit-.*` 를 글롭에 넣었다.** `13h` 가 착지한 화면 `v2-revisit-card.js`(R5-23a · 다시 열기 카드)가
+ *   이름 규약(`ritual-*`·`context-stage`·`room-*`) 밖이라 **아래 매트릭스 대조가 「글롭이 못 집는다」로 정확히 울었다** —
+ *   이 시험이 「이름 규약이 아니라 매트릭스가 기준」이라고 스스로 적어 둔 그 자리다. 분류는 맞다: 13h 는 리추얼 표면(13a~13h)이다.
+ *   넣은 뒤 **그 파일이 상태 문구 검사에 실제로 든다**(`STATUS_WORDS`·`STATUS_KEYS` 0 히트 — 소스·i18n `v2revisit.*` 값 둘 다 실측 0).
+ *   ⚠️안 보는 것: 글롭을 넓혔다고 **다른** 리추얼 계열 신규 이름까지 자동으로 집는 건 아니다 — 대조(아래)가 그걸 계속 잡는다. */
 function ritualFiles() {
   return readdirSync(HERE)
-    .filter((f) => /^(ritual-.*|context-stage|room-.*)\.js$/.test(f))
+    .filter((f) => /^(ritual-.*|context-stage|room-.*|v2-revisit-.*)\.js$/.test(f))
     .sort();
 }
 

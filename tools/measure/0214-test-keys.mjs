@@ -44,7 +44,15 @@ const T_RE = /\bt\(\s*['"`]([^'"`]+)['"`]/g;
 const MAP_BODY_RE = /=\s*(?:Object\.freeze\()?\{([^{}]*)\}/g;
 const MAP_PAIR_RE = /(?:^|[,{\s])(?:[A-Za-z_$][\w$]*|['"][^'"]+['"])\s*:\s*['"]([A-Za-z][\w]*(?:\.[\w]+)+)['"]/g;
 
-export const isTest = (p) => /\.test\.[jt]sx?$/.test(p);
+/* ★2026-11-13(웨이브 G 고침) — **세 번째 문법: 배열 쌍 `[['키', 값], …]`**. 제품 `web/screens/v2-revisit-card.js` monthCard 가
+ *   `for (const [key, one] of [['v2revisit.monthFirst', …], ['v2revisit.monthLast', …]]) pairLabel(key)` 로 키를 변수 `key` 에 실어
+ *   `t(key)` 로 읽는다 — `T_RE`(리터럴 `t('…')`)도 `MAP_*`(`= { k: '키' }`)도 못 문다. 그래서 **제품이 쓰는 키 둘이
+ *   「테스트에만 있는 키」로 떴다**(`0216` G1 빨강 · i18n 키는 죽은 키가 아니다). 좁은 잣대로 한정한다: 배열 원소의 **첫 자리**가
+ *   `ko.json` 에 **실재하는** 점 키일 때만 센다(`baseKeys` 필터 — 아무 문자열 배열이 키로 오인되지 않는다).
+ *   ⚠️그래도 **「그 배열이 `t()` 로 읽히는가」는 안 본다**(도달성은 `0212-map-reach` 축) — 키 이름이 실재하는 배열 쌍이면 쓰인 것으로 센다. */
+const ARR_PAIR_RE = /\[\s*['"]([A-Za-z][\w]*(?:\.[\w]+)+)['"]\s*,/g;
+
+export const isTest =(p) => /\.test\.[jt]sx?$/.test(p);
 
 /**
  * ★`extra` — **합성 파일**을 스캔에 얹는다(`{path, src}`). 회귀 잠금이 쓴다:
@@ -64,6 +72,9 @@ export function audit(extra = []) {
     T_RE.lastIndex = 0;
     let m;
     while ((m = T_RE.exec(src))) push(bucket, m[1], path);
+    ARR_PAIR_RE.lastIndex = 0;
+    let ap;
+    while ((ap = ARR_PAIR_RE.exec(src))) if (baseKeys.has(ap[1])) push(bucket, ap[1], path);
     MAP_BODY_RE.lastIndex = 0;
     let b;
     while ((b = MAP_BODY_RE.exec(src))) {

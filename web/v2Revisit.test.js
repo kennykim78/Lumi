@@ -74,7 +74,8 @@ const { REVISIT_FLAG } = await import('./screens/v2-revisit-card.js');
 
 const has = (n, cls) => typeof n.className === 'string' && n.className.split(' ').includes(cls);
 const textsOf = (root) => root.all((n) => Boolean(n._text)).map((n) => n._text);
-const ROLE = (n, role) => n.attrs && n.attrs['data-role'] === role;
+// ★키 색인(`attrs[...]`)이 아니라 이 파일 El 의 getAttribute(없으면 null — 조용한 undefined 가 아니라 명시 값)로 읽는다(silent-read S6 · 2026-11-13 · `strictKeys` 껍데기는 「없는 속성」이 정상인 이 읽기에 안 맞아 getAttribute 로 갈음).
+const ROLE = (n, role) => typeof n.getAttribute === 'function' && n.getAttribute('data-role') === role;
 
 /** 일 번호 — UTC 자정 / 86400000. ⛔`dateUtil.shiftDate`(문자열 산술)를 안 쓴다 = 판 논리(순서 · 창 · 조건)를 장의 문장으로 다시 적는다. 날 번호 식 자체는 구현 revisit.js dayNo() 와 같다(Date.UTC/86400000) — 이 점은 독립이 아니다. */
 const dn = (s) => Math.round(Date.UTC(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10))) / 86400000);

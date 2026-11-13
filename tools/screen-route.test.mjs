@@ -44,10 +44,47 @@ export function landedScreens(status = ART_STATUS) {
  */
 export const ROUTER_SOURCES = Object.freeze(['web/app.js', 'web/join.js', 'web/landing.js']);
 
+/**
+ * ★★**진입 모듈에서 정적으로 닿는 모듈 전체**(2026-11-13 · 웨이브 G 고침 · `13h` 가 드러냈다).
+ *
+ * 앞 판은 **진입 모듈 텍스트에 파일명이 있는가**만 봤다. 그런데 `13h`(`v2-revisit-card.js`)는 라우트가 없는
+ * **v2 오늘 갈래 안에 끼는 카드**라 `web/app.js` → `./screens/v2-today-steps.js` → `./v2-revisit-card.js` 로 **한 단 건너서** 닿는다 —
+ * 사용자는 `#/today` 로 가면 그 카드를 만난다(그러니 「URL 로도 못 간다」가 아니다). 직접 이름만 보면 **간접으로 닿는 부분 화면이 전부 오탐**이 된다.
+ * ⇒ **정적 import 폐포**로 넓힌다. ⚠️**좁힘 명시 — 이 판이 안 보는 것:** ① 런타임 조립 경로(`import(변수)`·템플릿) ② 폐포 안에 있어도
+ * **조건 분기로 안 불리는** 모듈(플래그 꺼짐 · `v2Revisit` 기본 false 처럼) — 「닿는다」는 **import 가 있다**이지 **지금 보인다**가 아니다.
+ * ★**모르면 터진다:** 읽을 수 없는 상대 경로 import 는 조용히 건너뛰지 않고 예외를 던진다(폐포가 조용히 좁아지는 것을 막는다).
+ * @returns {Set<string>} `web/…` 꼴(슬래시) 경로 집합(진입 모듈 포함)
+ */
+export function routerClosure(sources = ROUTER_SOURCES) {
+  const seen = new Set();
+  const stack = sources.map((s) => s.replace(/\\/g, '/'));
+  const RE = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)['"](\.{1,2}\/[^'"\n]+)['"]/g;
+  while (stack.length) {
+    const rel = stack.pop();
+    if (seen.has(rel)) continue;
+    seen.add(rel);
+    if (!rel.endsWith('.js')) continue;
+    const src = readFileSync(join(ROOT, rel), 'utf8');
+    RE.lastIndex = 0;
+    let m;
+    while ((m = RE.exec(src))) {
+      const target = normalize(join(dirname(join(ROOT, rel)), m[1])).replace(/\\/g, '/');
+      const root = ROOT.replace(/\\/g, '/') + '/';
+      if (!target.startsWith(root)) throw new Error(`routerClosure: ${rel} 의 import "${m[1]}" 가 저장소 밖을 가리킨다`);
+      const r = target.slice(root.length);
+      if (!/\.m?js$/.test(r)) continue;   // json·css 등 비모듈은 폐포 밖(읽지 않는다)
+      try { readFileSync(join(ROOT, r)); } catch { throw new Error(`routerClosure: ${rel} 의 import "${m[1]}" → ${r} 를 읽을 수 없다(모르면 터진다)`); }
+      stack.push(r);
+    }
+  }
+  return seen;
+}
+
 export function unrouted(status = ART_STATUS, sources = ROUTER_SOURCES) {
   const src = sources.map((p) => readFileSync(join(ROOT, p), 'utf8')).join('\n');
+  const reach = routerClosure(sources);
   return landedScreens(status)
-    .filter((a) => !src.includes(a.impl.replace('web/', './')) && !src.includes(a.impl.split('/').pop()))
+    .filter((a) => !reach.has(a.impl) && !src.includes(a.impl.replace('web/', './')) && !src.includes(a.impl.split('/').pop()))
     .map((a) => `${a.art} → ${a.impl}`);
 }
 
@@ -80,6 +117,23 @@ test('뮤테이션 — 없는 모듈을 착지로 선언하면 잡힌다(두 형
       '★`app.js` 만 보면 게스트 화면이 오탐으로 뜬다 — 그래서 진입 모듈 전부를 읽는다');
     assert.deepEqual(unrouted([guest]), [], '진입 모듈 전부를 읽으면 오탐 0');
   }
+});
+
+test('★폐포 — 13h(v2-revisit-card.js)는 app.js 에서 한 단 건너 닿고, 진입 모듈이 바뀌면 안 닿는다(2026-11-13 뮤테이션)', () => {
+  const card = 'web/screens/v2-revisit-card.js';
+  const all = routerClosure();
+  assert.ok(all.has('web/screens/v2-today-steps.js') && all.has(card), '폐포가 한 단 건너 카드까지 안 간다');
+  // 직접 이름은 진입 모듈에 없다 — 이 시험이 **간접 도달**을 재는 것을 못 박는다(직접 이름이 생기면 이 전제가 깨졌으니 알려라).
+  const direct = ROUTER_SOURCES.filter((p) => readFileSync(join(ROOT, p), 'utf8').includes('v2-revisit-card'));
+  assert.deepEqual(direct, [], '진입 모듈이 카드를 직접 import 한다 — 이 시험의 「한 단 건너」 전제가 낡았다');
+  // 뮤테이션 ① 진입 모듈을 `join.js` 로만 좁히면 카드는 「라우터가 모르는 화면」으로 뜬다(폐포가 아무 것이나 통과시키지 않는다).
+  assert.ok(!routerClosure(['web/join.js']).has(card), '`join.js` 만으로 카드에 닿는다 — 폐포가 너무 넓다(아무 것이나 통과)');
+  const cardRow = [{ art: '13h', impl: card }];
+  assert.deepEqual(unrouted(cardRow, ['web/join.js']), [`13h → ${card}`], '닿지 않는 진입 모듈 조합에서 카드가 안 잡힌다');
+  assert.deepEqual(unrouted(cardRow), [], '진짜 진입 모듈 셋에서는 카드가 닿는다');
+  // 뮤테이션 ② 존재하지 않는 진입 모듈은 조용히 0 이 아니라 터진다(모르면 터진다).
+  assert.throws(() => routerClosure(['web/no-such-entry.js']), /ENOENT|no such file/);
+  console.log(`   폐포 크기 = 진입 ${ROUTER_SOURCES.length} → 정적 import 폐포 ${all.size} 모듈 · 카드 도달 1`);
 });
 
 test('★공용 픽스처 — 글롭이 문자 종류에 무관하다(지시 0016 조건 2)', () => {
