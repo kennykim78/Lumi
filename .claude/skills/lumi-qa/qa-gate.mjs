@@ -887,6 +887,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     add(a.live.length ? "WARN" : "PASS", "round chain",
       `회차 파일 ${a.files} · 지적 ${a.issues.length}(**소급 제외 ${a.retro}** · 현행 ${a.live.length})`
       + ` · 결번 ${a.missing.length ? a.missing.join(",") : 0}`
+      + ` · **이름 붙은 결번 ${a.namedGaps.length}**(얼린 목록 ${a.slipsLen} 외 결번만 센다)`
       + ` · **안 닫힌 회차 ${a.open.length}**${open ? `(${open})` : ""}`
       // ★규율 이름을 손으로 나열하면 **새 규율이 조용히 빠진다**(2026-08-21 실측: 합계는 68 인데 셋만 적혀 68≠36).
       + ` · **신설 규율 면제 ${a.exemptTotal}**(${Object.entries(a.exempt).map(([k, v]) => `${k} ${v}`).join(" · ")}`

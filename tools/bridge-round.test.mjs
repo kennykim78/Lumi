@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import {
   frontMatter, buildMerge, findOne, DIR, BANNER_HEAD, chainAudit, RETRO_UNTIL,
-  arrivalAudit, openWindows, EXEMPTIONS, RESOLUTION_MIN, RULE_SINCE,
+  arrivalAudit, openWindows, EXEMPTIONS, RESOLUTION_MIN, RULE_SINCE, NUMBER_SLIPS,
 } from './bridge-round.mjs';
 
 test('M0 ★★파일명의 방향은 **자리**로 읽는다 — 슬러그에 속지 않는다', async () => {
@@ -160,6 +160,50 @@ test('C4 결번 ↔ **예약(아직 안 쓴 것)** 을 가른다', () => {
   for (const r of a.reserved) assert.match(r, /^\d{4}$/);
   // 예약과 결번은 서로소여야 한다(한 seq 가 둘 다일 수 없다).
   assert.deepEqual(a.reserved.filter((x) => a.missing.includes(x)), []);
+});
+
+test('C4b ★이름 붙은 결번 — 얼린 12 · 독립 재계산 · 자라지 않음 · 뮤테이션 둘', async () => {
+  // ① 리터럴 12 = 독립 재계산(파일이 없는 seq, 0405..0426) — 구현(`missing`)을 베끼지 않고 폴더를 직접 센다.
+  const { join } = await import('node:path');
+  const have = new Set(readdirSync(DIR).filter((f) => /^\d{4}-(order|report)-/.test(f)).map((f) => Number(f.slice(0, 4))));
+  const holes = [];
+  for (let s = 405; s <= 426; s += 1) if (!have.has(s)) holes.push(s);
+  assert.equal(NUMBER_SLIPS.length, 12, '얼린 목록은 12 다');
+  assert.deepEqual([...NUMBER_SLIPS], holes, '리터럴 ≠ 독립 재계산(0405..0426 에서 파일 없는 seq)');
+  // 예약 번호(어떤 order 의 `다음보고`) 중 구멍인 것은 11 — 나머지 1(0406)은 예약 없이 건너뛴 번호다(0428 §3 「12 = 결번 · 11 = 지적」).
+  const reservedByOrder = new Set(readdirSync(DIR).filter((f) => /^\d{4}-order-/.test(f))
+    .map((f) => Number((readFileSync(join(DIR, f), 'utf8').match(/^다음보고:\s*(\d{4})/m) || [])[1])));
+  assert.equal(holes.filter((s) => reservedByOrder.has(s)).length, 11, '예약된 구멍 11');
+  // ② 목록이 자라면 빨강 — 모든 원소 < 428.
+  assert.ok(NUMBER_SLIPS.every((s) => s < 428), '★0428 이상은 번호 오기가 아니다 — 목록은 자라지 않는다');
+  // 실물: 결번은 이름 붙은 12 로 옮겨졌고 `missing` 은 비었고, 면제 칸에 11 이 든다.
+  const a = chainAudit();
+  assert.equal(a.namedGaps.length, 12);
+  assert.deepEqual(a.missing, []);
+  assert.equal(a.named.filter((n) => n.slip).length, 11, '다음보고 지적 11 은 개별 면제 칸으로');
+  // ③ 뮤테이션 — 임시 폴더(seq 9990~)에 구멍 하나.
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const j = join;
+  const dir = mkdtempSync(j(tmpdir(), 'chain-slip-'));
+  const head = (o) => ['---', ...Object.entries(o).map(([k, v]) => `${k}:        ${v}`), '---', '', '# x'].join('\n');
+  try {
+    const base = { 트랙: '코드', 발신: '2026-08-20T10:00+09:00', 상태: '열림', 닫힘사유: '—' };
+    writeFileSync(j(dir, '9990-order-x.md'), head({ seq: 9990, 방향: 'order', ...base, 선행: '—', 다음보고: 9991, 읽은시각: '2026-08-20T10:30+09:00' }));
+    writeFileSync(j(dir, '9991-report-x.md'), head({ seq: 9991, 방향: 'report', ...base, 선행: 9990, 읽은지시서: 'x' }));
+    writeFileSync(j(dir, '9993-order-x.md'), head({ seq: 9993, 방향: 'order', ...base, 선행: '—', 다음보고: 9994 }));   // 9992 = 구멍
+    // 목록에 없는 결번을 추가한 꼴 = 실제 목록(12)으로는 이 구멍이 안 가려진다 → C4 꼴 빨강
+    const red = chainAudit(dir);
+    assert.deepEqual(red.missing, ['9992'], `★목록에 없는 결번이 통과했다: ${red.missing}`);
+    // 그 구멍을 목록에 넣으면 이름 붙은 결번으로 옮겨진다(= 자가 죽지 않았다)
+    const green = chainAudit(dir, [9992]);
+    assert.deepEqual(green.missing, []);
+    assert.deepEqual(green.namedGaps, ['9992']);
+    // 실제 폴더에서 목록 하나를 빼면 빨강 — 원자료 줄(결번 목록)을 메시지에 든다.
+    const cut = chainAudit(DIR, NUMBER_SLIPS.slice(1));
+    assert.deepEqual(cut.missing, ['0405'], `★목록에서 빼도 안 울었다: ${cut.missing}`);
+    console.log(`C4b 원자료 — 목록 ${NUMBER_SLIPS.length} · 하나 뺀 뒤 missing=${cut.missing} · 목록 밖 구멍 missing=${red.missing}`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('C5 머리 블록만 본다 — 관측 범위를 명시적으로 잠근다', () => {

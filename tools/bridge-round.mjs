@@ -219,6 +219,20 @@ export const EXEMPTIONS = Object.freeze([
 const isExempt = (seq, code) => EXEMPTIONS.some((e) => e.seq === seq && e.code === code);
 
 /**
+ * ★★**이름 붙은 결번**(지시 `0428` §3·§5 행 1 · BR) — 감독 번호 오기 12.
+ *
+ * `README §2-d`(예약한 번호를 자기 문서에 안 쓴다)를 `§10-a`(번호 연속)보다 앞세워 `0407`~`0427` 이
+ * 홀수 번호만 냈다 → 짝수(+`0405`·`0406`)가 파일 없는 구멍으로 남았다. **도구가 옳다 · 파일 이름 바꾸기 0 ·
+ * 빈 회차 파일 0 · 옛 `다음보고:` 고치기 0.** ⇒ 구멍을 **이름을 붙여 등재**한다.
+ *
+ * ⛔**결번 판정 일반 완화가 아니다** — 이 목록(얼린 12)에 **없는** 결번은 그대로 `missing` 에 남아 C4 가 운다.
+ * ⛔**목록은 자라지 않는다**(모든 원소 < 428 · C4b ②). 새 결번을 여기 넣으면 시험이 빨개진다.
+ * ⚠️**좁힌 범위:** 이 목록은 「번호」만 면제한다 — 본문·`다음보고` 가 가리키는 **다른 결함**은 안 가린다.
+ */
+export const NUMBER_SLIPS = Object.freeze([405, 406, 408, 410, 412, 414, 416, 418, 420, 422, 424, 426]);
+export const NUMBER_SLIP_WHY = '감독 번호 오기 — README §2-d 를 §10-a 보다 앞세움 · `0407`~`0427` · `0428 §3`';
+
+/**
  * `git` 한 번. **못 돌면 `null`** — ★「확인 불가」와 「위반」을 가른다.
  *
  * ⚠️ **`maxBuffer` 기본 1MB 를 넘기면 조용히 던진다** — 실측: `log --diff-filter=A -p` 가
@@ -346,7 +360,8 @@ const readBlockOf = (head, key) => {
 };
 
 /** `supervisor/` 의 회차 파일 전건을 읽어 머리 블록을 판정한다. */
-export function chainAudit(dirn = DIR) {
+/** `slips` 는 뮤테이션 시험용 주입구다(기본 = 얼린 `NUMBER_SLIPS`) — 운영 호출은 인자를 안 준다. */
+export function chainAudit(dirn = DIR, slips = NUMBER_SLIPS) {
   const files = readdirSync(dirn)
     .filter((f) => /^\d{4}-(order|report)-.*\.md$/.test(f))
     .sort();
@@ -410,6 +425,11 @@ export function chainAudit(dirn = DIR) {
     // ⑥ order 전용 — 다음보고 · 읽은시각
     if (d.kindFromName === 'order') {
       if (!d.다음보고) add(d.seq, '다음보고', `\`${d.file}\` order 인데 \`다음보고:\` 가 없다`);
+      else if (!bySeq.has(Number(d.다음보고)) && slips.includes(Number(d.다음보고))) {
+        // ★이름 붙은 결번을 가리키는 예약 — 개별 면제 칸(`named`)으로. 지우지 않고 센다.
+        named.push({ seq: d.seq, code: '다음보고', slip: true,
+          msg: `\`${d.file}\` 다음보고 \`${d.다음보고}\` — 이름 붙은 결번(${NUMBER_SLIP_WHY})` });
+      }
       else if (!bySeq.has(Number(d.다음보고))) add(d.seq, '다음보고', `\`${d.file}\` 다음보고 \`${d.다음보고}\` 보고가 아직 없다`);
       else if (bySeq.get(Number(d.다음보고)).kindFromName === 'order' && d.상태 === '열림') {
         /* ★그 자리에 **판정**이 왔는데 이 판정이 아직 `열림` 이다.
@@ -587,10 +607,12 @@ export function chainAudit(dirn = DIR) {
       .map((d) => Number(d.다음보고))
       .filter((n) => !seqs.includes(n)),
   );
-  const missing = [], reserved = [];
+  const missing = [], reserved = [], namedGaps = [];
   for (let s = min; s <= max; s += 1) {
     if (seqs.includes(s)) continue;
-    (reservedSeqs.has(s) ? reserved : missing).push(String(s).padStart(4, '0'));
+    const p = String(s).padStart(4, '0');
+    // ★이름 붙은 결번은 `missing` 에서 빼되 **따로 센다**(아래 `namedGaps` · 출력에 절대수).
+    (slips.includes(s) ? namedGaps : reservedSeqs.has(s) ? reserved : missing).push(p);
   }
   // ⑨ ★안 닫힌 회차 — 이번 사건의 본체
   const open = docs.filter((d) => d.상태 === '열림');
@@ -644,7 +666,7 @@ export function chainAudit(dirn = DIR) {
   return { files: docs.length, issues, live, inFlight, exempt: exemptCount, openBeforeOrder,
     exemptTotal: Object.values(exemptCount).reduce((a, b) => a + b, 0),
     retro: issues.length - notRetro.length,
-    missing, reserved, open: openWithFlag, openInFlight: openWithFlag.filter((d) => d.inFlight).length,
+    missing, namedGaps, slipsLen: slips.length, reserved, open: openWithFlag, openInFlight: openWithFlag.filter((d) => d.inFlight).length,
     inFlightSeqs: [...inFlightSeqs], docs,
     arrivals, unknownArrival, named, windows: openWindows(dirn) };
 }
@@ -659,6 +681,8 @@ if (isMain(import.meta.url)) {
     console.log(`회차 체인 감사 — 파일 ${a.files} · 지적 ${a.issues.length}`
       + ` (**소급 제외 ${a.retro}**(seq ≤ ${RETRO_UNTIL}) · **진행 중 ${a.inFlight.length}**(seq ${a.inFlightSeqs.join('·')}) · **결함 ${a.live.length}**)`
       + ` · 결번 ${a.missing.length ? a.missing.join(',') : '없음'}`
+      // ★좁힌 범위를 적는다 — 「결번 없음」은 **이름 붙은 결번 N 을 뺀** 값이다(`NUMBER_SLIPS` · 얼린 목록).
+      + ` · **이름 붙은 결번 ${a.namedGaps.length}**(${a.namedGaps.join(',') || '없음'} · 목록 ${a.slipsLen} 외 결번만 센다)`
       + ` · **예약(아직 안 쓴 것) ${a.reserved.length ? a.reserved.join(',') : '없음'}**`);
     // ★진행 중은 결함이 아니다 — 아직 안 온 것이다. 갈라 찍지 않으면 회차마다 가짜 적색이 하나 선다.
     for (const i of a.inFlight) console.log(`    · [진행중] ${i.msg}`);
@@ -683,6 +707,7 @@ if (isMain(import.meta.url)) {
     /* ★★**개별 면제는 소급 면제와 갈라 찍는다** — 뭉치면 **사유가 사라진다**(지시 0092 조건 1ⓓ). */
     console.log(`  ★개별 면제 ${a.named.length}건(경계 위인데 사유로 면제 — **지우지 않는다**)`);
     for (const n of a.named) {
+      if (n.slip) { console.log(`    ▸ ${String(n.seq).padStart(4, '0')} [${n.code}] 지시 0428 §3 — ${n.msg}`); continue; }
       const e = EXEMPTIONS.find((x) => x.seq === n.seq && x.code === n.code);
       console.log(`    ▸ ${String(n.seq).padStart(4, '0')} [${n.code}] ${e ? e.by : '?'} — ${e ? e.why : ''}`);
     }
