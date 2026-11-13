@@ -1406,14 +1406,15 @@ test('IN1 ★incoming 판 전수가 선언과 **양방향**으로 맞는다 — 
 /* ★2026-11-12 `0427` · 0425 §5 — RC33-W 세 판(23a~23c) 도착 = **미구현**(R5 대기). 판 65 → 68 · 미구현 18 → 21(착지 38 · 미대조 2 · 비화면 7 불변). */
 /* ★2026-11-13 `0428 §5` R5-23a — RC33-W 23a **미구현 → 착지**(impl `web/screens/v2-revisit-card.js` · 잠금 `web/v2Revisit.test.js` A1~A12). 착지 38 → 39 · 미구현 37 → 36(판 84 · 미대조 2 · 비화면 7 불변). */
 /* ★2026-11-13 `0428 §5` R5-23b — RC33-W 23b **미구현 → 착지**(impl `web/screens/v2-revisit-card.js` · 잠금 `web/v2Revisit.test.js` B1~B4). 착지 39 → 40 · 미구현 36 → 35(판 84 · 미대조 2 · 비화면 7 불변). */
+/* ★2026-11-13 `0428 §5` R5-23c — RC33-W 23c **미구현 → 착지**(impl `web/screens/v2-revisit-card.js` · 잠금 `web/v2Revisit.test.js` C1~C5). 착지 40 → 41 · 미구현 35 → 34(판 84 · 미대조 2 · 비화면 7 불변). */
 /* ★2026-11-12 `0427` · 0425 §5 커밋 2 — RC32-V 아홉 판(22a~22i) + RC34-X 일곱 판(24a~24g) 도착 = **미구현**. 판 68 → 84 · 미구현 21 → 37(착지 38 · 미대조 2 · 비화면 7 불변). */
-test('IN3 ★incoming 상태별 절대수 — 착지 40 · 미대조 2 · 비화면 7 · 미구현 35', { skip: INC_MISSING }, () => {
+test('IN3 ★incoming 상태별 절대수 — 착지 41 · 미대조 2 · 비화면 7 · 미구현 34', { skip: INC_MISSING }, () => {
   const m = incomingMatrix();
   const by = (s) => m.rows.filter((r) => r.status === s).map((r) => r.key).sort();
   assert.equal(m.rows.length, 84, '★incoming 판 =RC32-V 9 + RC34-X 7(0427 · 0425 §5 커밋 2) + RC33-W 3(0427 · 0425 §5) + RC31-U 2(0396 §3 RI) + RC29-S 2 + RC30-T 4(0394 §3-1 R3) + RC28-R 1(0366 §18-2 RX · 2a-2) + RC16-D 6 + RC17-E 4 + RC18-F 3 + RC19-G 1 + RC20-H 2 + RC21-I 6 + RC22-J 5 + RC23-K 6(0336 §9-4 R0) + RC24-L 6(0352 §10-4 D3) + RC25-M 4(0360 §10-10) + RC25-N 2(0360 §14-4) + RC26-P 9(0362 §13-5) + RC27-Q 2(0364 §19-2)');
   assert.deepEqual(by('착지'), ['RC16-D:8a', 'RC16-D:8b', 'RC16-D:8f', 'RC17-E:9a', 'RC17-E:9b', 'RC17-E:9c', 'RC17-E:9d',
     'RC18-F:10a', 'RC18-F:10b', 'RC18-F:10c', 'RC19-G:11a', 'RC20-H:12a', 'RC20-H:12b', 'RC21-I:13a', 'RC21-I:13b', 'RC21-I:13c', 'RC21-I:13d', 'RC21-I:13e', 'RC23-K:15a', 'RC23-K:15b', 'RC23-K:15c', 'RC23-K:15d', 'RC23-K:15e', 'RC23-K:15f',
-    'RC24-L:16a', 'RC24-L:16b', 'RC24-L:16c', 'RC24-L:16d', 'RC24-L:16e', 'RC24-L:16f', 'RC25-M:17a', 'RC25-M:17b', 'RC25-M:17c', 'RC25-M:17c-6', 'RC25-N:18a', 'RC25-N:18b', 'RC27-Q:19i', 'RC27-Q:19i-2', 'RC33-W:23a', 'RC33-W:23b'],
+    'RC24-L:16a', 'RC24-L:16b', 'RC24-L:16c', 'RC24-L:16d', 'RC24-L:16e', 'RC24-L:16f', 'RC25-M:17a', 'RC25-M:17b', 'RC25-M:17c', 'RC25-M:17c-6', 'RC25-N:18a', 'RC25-N:18b', 'RC27-Q:19i', 'RC27-Q:19i-2', 'RC33-W:23a', 'RC33-W:23b', 'RC33-W:23c'],
   '★착지 판이 8a·8b·8f + 9a~9d + 10a~10c + 11a + 12a·12b + 13a~13e + 15a~15f(0336 R2~R6 · 0358 C1 로 15a·15e 올림) + 16a~16f(0352 D4 · 0358 C1) + 17a·17b·17c·17c-6(0362 M1 · O1 0450f8a·55c40b9) + 18a·18b(0361 N-web) 가 아니다');
   assert.deepEqual(by('미대조'), ['RC16-D:8d', 'RC16-D:8e']);
   assert.deepEqual(by('비화면'), ['RC16-D:8c', 'RC21-I:13f', 'RC22-J:14a', 'RC22-J:14b', 'RC22-J:14c', 'RC22-J:14d', 'RC22-J:14e']);
@@ -1422,7 +1423,6 @@ test('IN3 ★incoming 상태별 절대수 — 착지 40 · 미대조 2 · 비화
     'RC29-S:20a', 'RC29-S:20b', 'RC30-T:21a', 'RC30-T:21b', 'RC30-T:21c', 'RC30-T:21d',
     'RC31-U:20c', 'RC31-U:20d',
     'RC32-V:22a', 'RC32-V:22b', 'RC32-V:22c', 'RC32-V:22d', 'RC32-V:22e', 'RC32-V:22f', 'RC32-V:22g', 'RC32-V:22h', 'RC32-V:22i',
-    'RC33-W:23c',
     'RC34-X:24a', 'RC34-X:24b', 'RC34-X:24c', 'RC34-X:24d', 'RC34-X:24e', 'RC34-X:24f', 'RC34-X:24g']);
   for (const r of m.rows.filter((x) => x.status === '착지')) {
     assert.ok(existsSync(join(ROOT, r.impl)), `${r.key} 착지인데 impl 이 없다`);

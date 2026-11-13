@@ -90,6 +90,29 @@ function weekCard(decision) {
   return c;
 }
 
+/** 「처음 {o}를 누른 문장」 — 글자 · ○ 굵게 · 글자 세 조각(컴프 23c 가 ○ 만 굵게 둔다). 템플릿은 i18n 이고 {o} 자리만 코드가 채운다. */
+function pairLabel(key) {
+  const [pre, post] = t(key).split('{o}');
+  const label = el('div', 'v2-revisit__pair-label');
+  const o = el('span', 'v2-revisit__pair-o', t('v2revisit.glyphYes'));
+  label.append(pre, o, post);
+  return label;
+}
+
+/** 30일 회고 — 그 기간 처음 ○ 를 누른 문장 · 마지막으로 ○ 를 누른 문장 두 칸(같은 틀 · 같은 크기 · 화살표 · 선 · 해석 0 · 컴프 23c). */
+function monthCard(decision) {
+  const c = el('div', 'v2-revisit v2-revisit--month');
+  c.setAttribute('data-role', 'revisit');
+  c.appendChild(el('div', 'v2-revisit__week-label v2-revisit__month-label', t('v2revisit.monthLabel')));
+  for (const [key, one] of [['v2revisit.monthFirst', decision.first], ['v2revisit.monthLast', decision.last]]) {
+    const box = el('div', 'v2-revisit__pair-box');
+    box.appendChild(pairLabel(key));
+    box.appendChild(el('div', 'v2-revisit__pair-sentence', t('v2revisit.quote').replace('{text}', one.text)));
+    c.appendChild(box);
+  }
+  return c;
+}
+
 /**
  * ④ 에 닿았다 = 그날 문장을 봤다 — 그 문장을 남긴다(다음 날 한 번 더 보이려면 문장이 있어야 한다 · 한 날 한 줄).
  * 플래그가 꺼져 있으면 아무것도 안 쓴다. 카드는 안 만든다(방금 마친 것은 「다시 열기」 가 아니다).
@@ -118,6 +141,7 @@ export function v2RevisitCard(today, finalText) {
   const seam = el('div', 'v2-revisit-seam');
   seam.setAttribute('data-role', 'seam');
   slot.appendChild(seam);
-  slot.appendChild(d.state === 'done' ? doneCard() : d.state === 'weekly' ? weekCard(d) : askCard(d, today));
+  const body = { done: () => doneCard(), weekly: () => weekCard(d), month: () => monthCard(d), ask: () => askCard(d, today) }[d.state];
+  slot.appendChild(body());
   return slot;
 }

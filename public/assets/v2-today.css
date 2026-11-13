@@ -718,7 +718,8 @@
 .v2-revisit-slot { display: flex; flex-direction: column; gap: var(--v2-gap-16); }
 .v2-revisit-seam { height: 1px; background: var(--v2-line-subtle); margin: 4px 0; }
 .v2-revisit--ask,
-.v2-revisit--week {
+.v2-revisit--week,
+.v2-revisit--month {
   background: var(--v2-surface-card);
   border: 1px solid var(--v2-line-subtle);
   border-radius: var(--v2-radius-card);
@@ -820,3 +821,27 @@
   color: var(--v2-ink-muted);
 }
 .v2-revisit__week-cell--empty { color: var(--v2-ink-faint); }
+
+/* ── 다시 열기 — 판 RC33-W 23c(30일 회고 · 문장 대비만) · 판정 0428 §5 R5-23c ──────────────────────────
+   카드 틀 = 23a 와 같다(위 묶음 선택자) · 라벨 = 주간 라벨과 같은 옷. 두 칸 = **같은 틀 · 같은 크기**(어느 쪽도 더 크게 두지 않는다) ·
+   사이를 잇는 화살표 · 선 · 그래프 · 해석 문단 · 축 0. ○ 만 굵게. */
+.v2-revisit__pair-box {
+  background: var(--v2-surface-sunken);
+  border-radius: 16px;
+  padding: 14px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-gap-8);
+}
+.v2-revisit__pair-label {
+  font-size: var(--v2-text-label-size);
+  color: var(--v2-ink-tertiary);
+  font-weight: var(--v2-weight-600);
+}
+.v2-revisit__pair-o { font-weight: var(--v2-weight-700); }
+.v2-revisit__pair-sentence {
+  font-size: var(--v2-text-option-size);
+  font-weight: var(--v2-weight-600);
+  line-height: 1.55;
+  letter-spacing: -0.015em;
+}

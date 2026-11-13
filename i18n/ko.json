@@ -260,7 +260,10 @@
     "glyphDone": "✓",
     "weekLabel": "이번 주 마지막으로 ○를 누른 문장",
     "quote": "\"{text}\"",
-    "glyphEmpty": "·"
+    "glyphEmpty": "·",
+    "monthLabel": "다시 보는 두 문장",
+    "monthFirst": "처음 {o}를 누른 문장",
+    "monthLast": "마지막으로 {o}를 누른 문장"
   },
   "situation": {
     "bored": "심심해요",

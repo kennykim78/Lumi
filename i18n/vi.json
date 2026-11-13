@@ -260,7 +260,10 @@
     "glyphDone": "✓",
     "weekLabel": "[VI-TODO] 이번 주 마지막으로 ○를 누른 문장",
     "quote": "\"{text}\"",
-    "glyphEmpty": "·"
+    "glyphEmpty": "·",
+    "monthLabel": "[VI-TODO] 다시 보는 두 문장",
+    "monthFirst": "[VI-TODO] 처음 {o}를 누른 문장",
+    "monthLast": "[VI-TODO] 마지막으로 {o}를 누른 문장"
   },
   "situation": {
     "bored": "Đang chán",

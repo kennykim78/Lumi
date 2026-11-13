@@ -1,5 +1,5 @@
 /**
- * v2 오늘 면 「다시 열기」 상태 판 — 회수 · (주간 · 30일 은 뒤 판) — 장 09 §2-g · 10장 §3 · 판정 `0428 §5` R5.
+ * v2 오늘 면 「다시 열기」 상태 판 — 회수 · 주간 · 30일 — 장 09 §2-g · 10장 §3 · 판정 `0428 §5` R5.
  *
  * 순수 — DOM · 저장소 · 전역 · 시계 0. 받는 것 = journal 항목 + 그 면의 날짜 문자열(YYYY-MM-DD). 시 · 분을 읽는 코드는 이 파일에 없다.
  * ★걸음이 아니다 · 새 슬롯 0 · 시드 · 트레이스 · plan 입력 0(갈래 = 10장 ⓒ 진행도). 이 파일은 시드 닫힘 안에서 import 되지 않는다(시험 A10).
@@ -9,6 +9,7 @@
  *
  * 판 하나(하루에 하나):
  *   done   — 오늘 답했다(같은 날 두 번 묻지 않는다 · 접힘 · 주간이 되돌아 덮지 않는다)
+ *   month  — 30 · 60 · 90일째 ∧ 그 기간 ○ 를 누른 날 ≥ 2(회수 자리의 갈음 · 읽기 · 문장 대비만) — 판 23c
  *   weekly — 7 의 배수 날 ∧ 그 주 ○ ≥ 1(회수 자리의 갈음 · 읽기) — 판 23b
  *   ask    — 아직 답 없는 문장 중 **그날(D) 또는 다음 날(D+1)** 인 것 가운데 가장 오래된 하나
  *   none   — 그 밖(무응답 문장은 D+1 이 지나면 사라진다)
@@ -61,10 +62,30 @@ function weeklyCard(answeredRows, T, today) {
   return { state: 'weekly', text: last.text, on: last.answeredOn, cells };
 }
 
+/** 30일 회고가 서는 날 — 30 · 60 · 90일째만(91일째 뒤 0 · 7 의 배수가 아니라 주간과 같은 날 안 겹친다). */
+export const MONTH_DAYS = Object.freeze([30, 60, 90]);
+/** 「그 기간」 = 그날을 포함한 앞 30일. */
+const MONTH_SPAN = 30;
+
+/**
+ * 30일 회고(판 23c) — 30 · 60 · 90일째 ∧ 그 기간 ○ 를 누른 날 ≥ 2. ○ 한 날뿐이면 「처음」 과 「마지막」 이 같은 문장이라
+ * 대비가 아니라 같은 말 두 번이다 → null(그날 주간 조건을 보고 · 아니면 회수). 해석 · 기간 낱말 · 축 · 태그 이동 0 — 두 문장만.
+ */
+function monthCard(answeredRows, T) {
+  const n = dayCount(answeredRows, T);
+  if (n === null || !MONTH_DAYS.includes(n)) return null;
+  const os = answeredRows
+    .filter((e) => e.answer === 'o' && dayNo(e.answeredOn) > T - MONTH_SPAN && dayNo(e.answeredOn) <= T)
+    .sort((a, b) => dayNo(a.answeredOn) - dayNo(b.answeredOn));
+  if (os.length < 2) return null;
+  const pick = (e) => ({ text: e.text, on: e.answeredOn });
+  return { state: 'month', first: pick(os[0]), last: pick(os[os.length - 1]) };
+}
+
 /**
  * @param {Array<object>} entries `listJournal()` 결과(다른 kind 가 섞여 있어도 된다)
  * @param {string} today 그 면의 날(plan 의 날)
- * @returns {{state:'none'}|{state:'done', answer:string}|{state:'ask', date:string, text:string}|{state:'weekly', text:string, on:string, cells:{on:string, answer:string|null}[]}}
+ * @returns {{state:'none'}|{state:'done', answer:string}|{state:'ask', date:string, text:string}|{state:'month', first:{text:string, on:string}, last:{text:string, on:string}}|{state:'weekly', text:string, on:string, cells:{on:string, answer:string|null}[]}}
  */
 export function decide(entries, today) {
   const T = dayNo(today);
@@ -73,6 +94,8 @@ export function decide(entries, today) {
   const doneToday = mine.find((e) => ANSWERS.includes(e.answer) && dayNo(e.answeredOn) === T);
   if (doneToday) return { state: 'done', answer: doneToday.answer };
   const answeredRows = mine.filter((e) => ANSWERS.includes(e.answer) && dayNo(e.answeredOn) !== null);
+  const month = monthCard(answeredRows, T);
+  if (month) return month;
   const weekly = weeklyCard(answeredRows, T, today);
   if (weekly) return weekly;
   const open = mine

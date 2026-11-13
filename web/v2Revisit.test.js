@@ -472,5 +472,134 @@ test('B4 ★글자 — 주간 새 키 셋(weekLabel · quote · glyphEmpty)이 �
   assert.ok(comp.includes(ko.weekLabel), '컴프 23b 라벨과 다르다');
   assert.ok(comp.includes(ko.quote.replace('{text}', '먼저 묻지 않아도 알아지는 게 있어요')), '컴프 23b 따옴표 꼴과 다르다');
   assert.ok(comp.includes(`<span class="wc em">${ko.glyphEmpty}</span>`), '컴프 23b 빈 날 기호와 다르다');
-  assert.equal(Object.keys(ko).length, 13, '★새 키 수 = 23a 10 + 23b 3');
+  assert.ok(Object.keys(ko).length >= 13 && ['weekLabel', 'quote', 'glyphEmpty'].every((k) => k in ko), '★23b 새 키 셋이 있어야 한다');
+});
+
+/* ══════════════ C. R5-23c — 30일 회고(30 · 60 · 90일째 ∧ 그 기간 ○ 를 누른 날 ≥ 2) ══════════════ */
+
+/** 장의 문장으로 다시 계산한 30일 판 — 주간 · 회수는 oracleB. ⛔91일째 뒤 30일 0 · 30 · 60 · 90 만. */
+function oracleC(entries, today) {
+  const T = dn(today);
+  const ans = entries.filter((e) => e.kind === 'revisit' && e.answer);
+  if (ans.length && !ans.some((e) => dn(e.answeredOn) === T)) {
+    const first = Math.min(...ans.map((e) => dn(e.answeredOn)));
+    const n = T - first + 1;
+    if (n === 30 || n === 60 || n === 90) {
+      const os = ans.filter((e) => e.answer === 'o' && dn(e.answeredOn) >= T - 29 && dn(e.answeredOn) <= T)
+        .sort((a, b) => dn(a.answeredOn) - dn(b.answeredOn));
+      if (os.length >= 2) return { state: 'month', first: os[0], last: os[os.length - 1] };
+    }
+  }
+  return oracleB(entries, today);
+}
+
+test('C1 ★30일 판 — 정해진 표: 30 · 60 · 90일째 ∧ ○ 날 ≥ 2 · ○ 1 이하면 회수 · 91일째 뒤 30일 0 · 둘 사이 대비만', () => {
+  const o = (k, text) => answered(k, k, 'o', text);
+  const cases = [
+    ['30일째 ∧ ○ 날 둘 → 30일(처음 · 마지막)', [o(0, '처음'), o(10, '중간'), o(20, '마지막')], D(29), { state: 'month', first: '처음', last: '마지막' }],
+    ['29일째 → 아님', [o(0, '처음'), o(20, '끝')], D(28), { state: 'none' }],
+    ['31일째 → 아님', [o(0, '처음'), o(20, '끝')], D(30), { state: 'none' }],
+    ['30일째 ∧ ○ 날 하나 → 회수(묻는다)', [o(0, '혼자'), answered(1, 5, 't'), pending(29, '스물아홉')], D(29), { state: 'ask', text: '스물아홉' }],
+    ['30일째 ∧ ○ 0(△ · ×) → 회수', [answered(0, 0, 't'), answered(1, 9, 'x'), pending(29, '스물아홉')], D(29), { state: 'ask', text: '스물아홉' }],
+    ['30일째 ∧ ○ 날 하나 ∧ 물을 문장 0 → 없다', [o(0, '혼자'), answered(1, 5, 't')], D(29), { state: 'none' }],
+    ['60일째 ∧ 그 기간(D30~D59)에 ○ 하나 · 옛 ○ 는 창 밖 → 30일 아님', [o(0, '옛'), o(35, '하나'), pending(59, '쉰아홉')], D(59), { state: 'ask', text: '쉰아홉' }],
+    ['60일째 ∧ 그 기간에 ○ 둘 → 30일(그 기간 안 처음 · 마지막)', [o(0, '옛'), o(35, '기간처음'), o(50, '기간끝')], D(59), { state: 'month', first: '기간처음', last: '기간끝' }],
+    ['90일째 ∧ ○ 둘 → 30일', [o(0, '옛'), o(70, '가'), o(88, '나')], D(89), { state: 'month', first: '가', last: '나' }],
+    ['91일째 → 30일 0(91 은 7 의 배수라 주간 날이지만 그 주 ○ 0 → 없다)', [o(0, '처음'), o(40, '중간'), o(60, '끝')], D(90), { state: 'none' }],
+    ['120일째 → 30일 0', [o(0, '처음'), o(100, '중간'), o(110, '끝')], D(119), { state: 'none' }],
+    ['오늘 이미 답했다 → 접힘이 이긴다', [o(0, '처음'), o(10, '중간'), o(29, '오늘')], D(29), { state: 'done' }],
+    ['처음 · 마지막이 같은 ○ 날 하나가 아니다(둘 이상) — ○ 날이 정확히 둘이면 두 문장', [o(0, '가'), o(29 - 1, '나')], D(29), { state: 'month', first: '가', last: '나' }],
+  ];
+  for (const [name, entries, today, want] of cases) {
+    const got = rv.decide(entries, today);
+    assert.equal(got.state, want.state, `${name}: state(${got.state})`);
+    if (want.state === 'month') { assert.equal(got.first.text, want.first, `${name}: 처음`); assert.equal(got.last.text, want.last, `${name}: 마지막`); }
+    if (want.state === 'ask') assert.equal(got.text, want.text, `${name}: text`);
+  }
+});
+
+test('C2 ★30일 판 — 무작위 800 경우를 oracle(일 번호 재계산)과 대조 · 다섯 판이 다 나온다(30일 ≥ 20)', () => {
+  let seed = 20261114;
+  const rnd = (n) => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed % n; };
+  const states = new Map();
+  for (let i = 0; i < 800; i += 1) {
+    const entries = [];
+    const span = 20 + rnd(95);
+    const density = 2 + rnd(4);
+    for (let day = 0; day < span; day += 1) {
+      if (rnd(density) !== 0) continue;
+      entries.push(rnd(3) === 0 ? pending(day) : answered(day, day, ['o', 'o', 't', 'x'][rnd(4)]));
+    }
+    const ansDays = entries.filter((e) => e.answer).map((e) => dn(e.answeredOn) - BASE);
+    let todayK = rnd(span + 3);
+    if (ansDays.length && rnd(10) < 4) todayK = Math.min(...ansDays) + [29, 59, 89][rnd(3)];   // 30 · 60 · 90일째 를 자주 밟는다
+    const today = D(todayK);
+    const want = oracleC(entries, today);
+    const got = rv.decide(entries, today);
+    states.set(got.state, (states.get(got.state) || 0) + 1);
+    assert.equal(got.state, want.state, `경우 ${i}: ${JSON.stringify(entries)} @${today}`);
+    if (want.state === 'month') {
+      assert.deepEqual([got.first.text, got.first.on, got.last.text, got.last.on], [want.first.text, want.first.answeredOn, want.last.text, want.last.answeredOn], `경우 ${i}: 두 문장`);
+    }
+  }
+  assert.deepEqual([...states.keys()].sort(), ['ask', 'done', 'month', 'none', 'weekly'], `★다섯 판이 다 나와야 한다: ${[...states]}`);
+  assert.ok(states.get('month') >= 20, `★30일 판이 ${states.get('month')} 번뿐이다 — 이 대조가 공허하다`);
+});
+
+const flat = (n) => (n._text || '') + (n.children || []).map(flat).join('');
+
+test('C3 ★렌더 — 30일 한 장: 라벨 · 처음 ○ · 마지막 ○ 두 칸(같은 틀 · 같은 크기) · 해석 · 화살표 · 그래프 · % 0 · 손잡이 0', async () => {
+  freshStart();
+  rs.recordRevisitPending('2026-10-03', '처음 문장'); assert.ok(rs.answerRevisit('2026-10-03', '2026-10-03', 'o'));
+  rs.recordRevisitPending('2026-10-20', '중간 문장'); assert.ok(rs.answerRevisit('2026-10-20', '2026-10-20', 'o'));
+  rs.recordRevisitPending('2026-10-28', '마지막 문장'); assert.ok(rs.answerRevisit('2026-10-28', '2026-10-28', 'o'));
+  rs.recordRevisitPending('2026-10-31', '엊그제'); assert.ok(rs.answerRevisit('2026-10-31', '2026-10-31', 't'));
+  const when = '2026-11-01';                       // 2026-10-03 + 29 = 30일째
+  walkToFour(await mount(when));
+  const again = await mount(when);
+  const c = card(again);
+  assert.ok(c, '★30일째에 다시 열었는데 카드가 없다');
+  assert.ok(textsOf(c).includes(t('v2revisit.monthLabel')));
+  const boxes = c.all((n) => has(n, 'v2-revisit__pair-box'));
+  assert.equal(boxes.length, 2, '두 칸');
+  assert.equal(boxes[0].className, boxes[1].className, '두 칸은 같은 틀 · 같은 크기(어느 쪽도 더 크게 두지 않는다)');
+  const o = t('v2revisit.glyphYes');
+  assert.equal(flat(boxes[0].children[0]), t('v2revisit.monthFirst').replace('{o}', o));
+  assert.equal(flat(boxes[1].children[0]), t('v2revisit.monthLast').replace('{o}', o));
+  assert.equal(flat(boxes[0].children[1]), t('v2revisit.quote').replace('{text}', '처음 문장'));
+  assert.equal(flat(boxes[1].children[1]), t('v2revisit.quote').replace('{text}', '마지막 문장'));
+  assert.equal(boxes[0].children[0].children.length, 3, '「처음 ○를 누른 문장」 — 글자 · ○ 굵게 · 글자 세 조각');
+  assert.equal(boxes[0].children[0].children[1].className, boxes[1].children[0].children[1].className, '두 칸의 ○ 굵기가 같다');
+  assert.equal(c.all((n) => ROLE(n, 'handles')).length, 0);
+  const said = flat(c);
+  assert.ok(!/→|←|↗|↘|%|퍼센트|그래프|한 달|최근|망설임|결정/.test(said), `해석 · 화살표 · 기간 낱말이 있다: ${said}`);
+  assert.equal(c.all((n) => n.tag === 'svg' || n.tag === 'canvas' || n.tag === 'img').length, 0, '그림 · 선 · 그래프 0');
+});
+
+test('C4 ★렌더 — 30일째여도 ○ 날 하나뿐이면 30일 판이 아니라 회수가 선다(관측 가능성)', async () => {
+  freshStart();
+  rs.recordRevisitPending('2026-10-03', '혼자 ○'); assert.ok(rs.answerRevisit('2026-10-03', '2026-10-03', 'o'));
+  rs.recordRevisitPending('2026-10-20', '△ 문장'); assert.ok(rs.answerRevisit('2026-10-20', '2026-10-20', 't'));
+  const when = '2026-11-01';
+  const first = await mount(when);
+  walkToFour(first);
+  const again = await mount(when);
+  const c = card(again);
+  assert.ok(c && c.all((n) => ROLE(n, 'handles')).length === 1, '회수 손잡이가 서야 한다');
+  assert.ok(textsOf(c).includes(finalOf(first)));
+  assert.ok(!textsOf(c).includes(t('v2revisit.monthLabel')));
+});
+
+test('C5 ★글자 — 30일 새 키 셋(monthLabel · monthFirst · monthLast)이 컴프 23c 와 바이트 같다 · 키 수 16 · 91일째 뒤 30일 판 코드 경로 없음', () => {
+  const ko = JSON.parse(read('i18n/ko.json')).v2revisit;
+  const vi = JSON.parse(read('i18n/vi.json')).v2revisit;
+  assert.deepEqual(Object.keys(vi).sort(), Object.keys(ko).sort(), '키 패리티');
+  const comp = read('_comp-import/incoming/RC33-W-today-revisit.dc.html');
+  assert.ok(comp.includes(ko.monthLabel), '컴프 23c 라벨과 다르다');
+  const bold = `<span style="font-weight:700;">${ko.glyphYes}</span>`;
+  assert.ok(comp.includes(ko.monthFirst.replace('{o}', bold)), '컴프 23c 「처음」 줄과 다르다');
+  assert.ok(comp.includes(ko.monthLast.replace('{o}', bold)), '컴프 23c 「마지막」 줄과 다르다');
+  assert.equal(Object.keys(ko).length, 16, '★새 키 수 = 23a 10 + 23b 3 + 23c 3');
+  /* 기간 낱말 · 축 · 태그 이동 서사가 글자에 없다(09장 §2-g 금지). */
+  for (const k of ['monthLabel', 'monthFirst', 'monthLast']) assert.ok(!/한 달|최근|망설임|결정|변화|성장/.test(ko[k]), `${k} 에 금지 낱말`);
 });
