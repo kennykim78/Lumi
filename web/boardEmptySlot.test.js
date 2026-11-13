@@ -73,8 +73,8 @@ function render(board) {
     title: tr('board.title'),
     shareAll: tr('board.shareAll'),
     empty: tr('board.empty'),
-    /* ★2026-09-03(지시 `0172` 조건 1) — 인원 미달 판 문구의 조사 해소에 로케일이 필요하다.
-     *   ⚠️**주입 안 하면 마커(`은/는`)가 화면에 남는다** — 그 사실을 E7 이 양성 대조로 든다. */
+    /* ★2026-09-03 에는 인원 미달 판의 조사 해소에 로케일이 필요했다. 0429 행 7 에서 마커가 폐기돼
+     *   지금은 로케일이 화면에 영향이 없다 — 그 사실을 E7 ④ 가 「로케일 있음 == 없음」으로 든다. */
     locale: 'ko',
   });
 }
@@ -96,12 +96,11 @@ test('E1 후보 0(2인 방) — 빈 자리 카드가 뜨고 문구는 `t()` 경�
    *   이제 **인원 미달 판**(moodMaker)과 **분포 규칙 판**(aggregate)이라 결원 판이 안 뜬다
    *   (실측 `_workspace/0176/empty-variant-reach.txt` — 결원 판 도달 **0**).
    *   ⇒ ★**단언을 약하게 만들지 않고 「무엇이 떠야 하나」를 바꿔 적는다** — 둘 다 t() 를 지나야 한다. */
-  /* ⚠️★조사 마커(`은/는`)는 화면 직전에 **해소되므로** i18n 원문과 화면 문자열이 다르다
-   *   (`0167` 이 「원문 층 ≠ 화면 층」으로 센 그 자리). ⇒ **마커 뒤 조각**으로 대조한다 —
-   *   리터럴을 박지 않고 i18n 에서 잘라 쓰므로 문구가 바뀌면 여기도 따라간다. */
-  const minTail = tr('board.emptySlot.minTitle', { n: 3 }).split('은/는').pop().trim();
-  assert.ok(text.includes(minTail),
-    `정본 14c-2 — 인원 미달 판 제목이 렌더돼야 한다 (찾은 조각: "${minTail}")`);
+  /* ★0429 행 7(R4-14c-2) — 반입본 22e 는 조사 갈래가 없다(「{label} 카드는」 · 마커 `은/는` 폐기).
+   *   그래서 i18n 원문 == 화면 문자열이다 — 라벨(`card.moodMaker`)과 n 을 넣어 **통째로** 대조한다. */
+  const minFull = tr('board.emptySlot.minTitle', { label: tr('card.moodMaker'), n: 3 });
+  assert.ok(text.includes(minFull),
+    `정본 14c-2 — 인원 미달 판 제목이 렌더돼야 한다 (찾은 문장: "${minFull}")`);
   assert.ok(text.includes(tr('board.emptySlot.ruleTitle')),
     '정본 14c-2 — 분포 규칙 판 제목이 렌더돼야 한다');
   // ★키가 그대로 새어 나오면 i18n 이 빠진 것이다(t() 폴백이 키를 반환한다).
@@ -248,21 +247,34 @@ test('E8 ★결원 판은 지금 **폴백**이다 — 도달 0 이라는 사실�
     'a skipped card that is NOT a member-threshold case appeared — the shortage variant is live now, revisit E6');
 });
 
-test('E7 ★조사가 해소된다 — 마커가 화면에 남으면 안 된다(양성 대조 포함)', () => {
-  const board = generateBoard(room(2, 'r-empty-josa'), pack(), { closeFriends: true });
-  const moodText = (root) => {
-    const n = byClass(root, 'board-card--empty').find((x) => x.dataset.slot === 'moodMaker');
-    return n ? walk(n).map((x) => x._text).filter(Boolean).join(' ') : '';
-  };
-  const resolved = moodText(render(board));
-  for (const marker of ['은/는', '이/가', '을/를', '와/과']) {
-    assert.equal(resolved.includes(marker), false,
-      `particle marker "${marker}" leaked to screen — got: ${resolved}`);
+test('E7 ★0429 행 7 — 빈 자리 카드 상태 셋 = 반입본 22e 원문 · 조사 갈래 글자 0 · 제목층에 「판」 0', () => {
+  // ① 원문 그대로(반입본 `RC32-V` 22e ② · ③ 의 텍스트 노드) — 정의는 컴프가 가졌고 여기선 그것을 못 박는다.
+  assert.equal(ko.board.emptySlot.minTitle, '{label} 카드는 {n}명부터 볼 수 있어요');
+  assert.equal(ko.board.emptySlot.minHint, '지금은 {members}명이에요');
+  assert.equal(ko.board.emptySlot.ruleTitle, '아직 어느 한쪽으로 기울지 않았어요');
+  assert.equal(ko.board.emptySlot.ruleHint, '기울면 그때 보여드려요');
+  // ② 조사 갈래 글자 0 — `은/는` 류 마커가 이 객체 어디에도 없다(키 5개 전부).
+  for (const [k, v] of Object.entries(ko.board.emptySlot)) {
+    for (const marker of ['은/는', '이/가', '을/를', '와/과']) {
+      assert.equal(String(v).includes(marker), false, `emptySlot.${k}: 조사 마커 "${marker}" 가 남았다`);
+    }
   }
-  // ★양성 대조 — locale 을 안 주면 마커가 남아야 한다. 안 남으면 위 단언이 공허하다.
+  // ③ 제목층(`minTitle` · `ruleTitle`)에 「판」 0 — 부연층(hint)은 이 시험의 대상이 아니다.
+  for (const k of ['minTitle', 'ruleTitle']) {
+    assert.equal(ko.board.emptySlot[k].includes('판'), false, `emptySlot.${k}: 제목층에 「판」이 있다`);
+  }
+  // ④ 화면 = 원문 — 로케일을 주든 안 주든 같다(해소할 마커가 없으니 `applyLocaleText` 가 낄 자리가 없다).
+  const board = generateBoard(room(2, 'r-empty-josa'), pack(), { closeFriends: true });
+  const slotText = (root, slot) => {
+    const n = byClass(root, 'board-card--empty').find((x) => x.dataset.slot === slot);
+    return n ? walk(n).map((x) => x._text).filter(Boolean).join(' | ') : '';
+  };
   const bare = BoardView(board, {
     t: tr, title: tr('board.title'), shareAll: tr('board.shareAll'), empty: tr('board.empty'),
   });
-  assert.ok(moodText(bare).includes('은/는'),
-    'without a locale the marker must survive — otherwise E7 is not measuring resolution');
+  assert.equal(slotText(render(board), 'moodMaker'), slotText(bare, 'moodMaker'));
+  assert.ok(slotText(render(board), 'moodMaker').endsWith(
+    `${tr('card.moodMaker')} 카드는 3명부터 볼 수 있어요 | 지금은 2명이에요`), '인원 미달 판 화면 문장');
+  assert.ok(slotText(render(board), 'aggregate').endsWith('아직 어느 한쪽으로 기울지 않았어요 | 기울면 그때 보여드려요'),
+    '분포 규칙 판 화면 문장');
 });

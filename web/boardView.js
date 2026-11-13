@@ -17,10 +17,6 @@ import { peopleFromRaw } from '../engine/person.js';
 import { seatingRing } from './ui/charts.js';
 import { Mascot, mascotForSituation } from './ui/mascot.js';
 import { isSpicyOptedOut } from './settingsStore.js';
-/* ★조사 해소는 **공용 어댑터 하나**를 쓴다(신규 조사 로직 금지 · `web/localeText.js`).
- *   로케일은 호출부가 `labels.locale` 로 주입한다 — 이 모듈은 문자열도 로케일도 스스로 안 정한다. */
-import { applyLocaleText } from './localeText.js';
-
 /** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */
 const KIND_KEY = {
   bestMatch: 'card.bestMatch',
@@ -490,16 +486,16 @@ function renderEmptySlotCard(kind, labelOf, t, ctx = {}) {
   const ruleUnmet = !underMin && kind === 'aggregate';
   const line = document.createElement('p');
   line.className = 'board-card__line';
-  /* ⚠️★조사는 **마커형**(`{label}은/는`)으로 쓰고 해소기를 태운다 — 박음형으로 쓰면
-   *   그 자리가 `0167` 이 센 61셀에 한 줄 더 붙는다(이름에 따라 절반이 틀린다). */
+  /* ★0429 행 7(R4-14c-2) — 반입본 22e 는 「{label} 카드는」 이라 **조사 갈래가 없다**(마커 · 해소기 폐기).
+   *   받침으로 갈리지 않으니 문장은 `t()` 값 그대로다. */
   line.textContent = underMin
-    ? applyLocaleText(t('board.emptySlot.minTitle', { label: labelOf(kind), n: minMembersFor(kind) }), ctx.locale)
+    ? t('board.emptySlot.minTitle', { label: labelOf(kind), n: minMembersFor(kind) })
     : ruleUnmet ? t('board.emptySlot.ruleTitle')
       : t('board.emptySlot.title');
   const hint = document.createElement('p');
   hint.className = 'board-card__hint';
   hint.textContent = underMin
-    ? applyLocaleText(t('board.emptySlot.minHint', { members }), ctx.locale)
+    ? t('board.emptySlot.minHint', { members })
     : ruleUnmet ? t('board.emptySlot.ruleHint')
       : t('board.emptySlot.hint');
   el.appendChild(head);
