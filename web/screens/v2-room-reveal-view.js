@@ -57,12 +57,8 @@ export function mountRevealStep(stepEl, gate, { themName }) {
     if (next) next.hidden = false;
   };
 
-  const enter = () => {
-    if (entered) return;
-    entered = true;
-    const phase = gate.phase();
-    if (gate.isOpen() || !frame || (phase !== 'waiting' && phase !== 'both')) return;   // 24a · 24e · 이미 열림 — 지금 화면 그대로
-
+  /** 공개 문을 세운다 — phase 는 waiting · both 일 때만 부른다. */
+  const stand = (phase) => {
     const back = backFace();
     frame.after(back);
     frame.hidden = true;                                        // 앞면은 DOM 에 있되 보이지 않는다(공개 때 같은 자리 · 같은 틀)
@@ -105,6 +101,23 @@ export function mountRevealStep(stepEl, gate, { themName }) {
     });
     live = { nodes, off };
     if (canOpenAlone(phase)) showWait(); else showBoth();      // 혼자 먼저 열기는 waiting 에만(CL6) — 그 밖(both)은 숫자
+  };
+
+  const enter = () => {
+    if (entered) return;
+    entered = true;
+    const phase = gate.phase();
+    if (gate.isOpen() || !frame) return;                       // 이미 열림 — 지금 화면 그대로
+    if (phase === 'waiting' || phase === 'both') { stand(phase); return; }
+    if (phase !== 'notYet') return;                            // 24e unknown — 지금 화면 그대로
+    /* D-A1 — 내 pick 응답이 아직이다(24a). 응답이 걸음 ② 가 보이는 동안 오면 공개 문이 선다.
+       이미 앞면이 서 버린 뒤(문이 열림 · 다음으로 걸음이 지나감 · unknown)에는 뒷면으로 되돌리지 않는다. */
+    const wait = gate.onChange((p) => {
+      if (p === 'notYet') return;
+      wait();
+      if (gate.isOpen() || stepEl.hidden || (p !== 'waiting' && p !== 'both')) return;
+      stand(p);
+    });
   };
 
   return { enter };

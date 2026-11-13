@@ -6,6 +6,7 @@
  *   BR2 켜짐 — 호스트 먼저(24b 대기 · 혼자 열기 1) → 게스트 고름(둘 다 24c 숫자 · 혼자 열기 0) → 두 기기 앞면(24d) ·
  *             걸음 ② 에 보이는 카드 한 장 · 걸음 ③ 카드 미리 0(진입 때 이미 앞면) · 저장소에 비트 흔적 0
  *   BR3 켜짐 — 호스트 혼자 먼저 열기(24f = 24d 같은 화면) · 뒤에 게스트가 골라도 호스트 화면은 그대로
+ *   BR5 켜짐 + pick 응답이 걸음 ② 진입보다 늦음(D-A1) — 진입 때 앞면 · 응답이 오면 공개 문(24b)이 서고 · 상대가 고르면 24c → 24d
  *   BR4 켜짐 + 서버가 비트를 모름(목 스위치 꺼짐 = 옛 서버) — pick 0 · 24e 같은 화면
  *
  * ⚠️못 보는 것: 실 시계 어긋남(ms) · 두 번째 실기기 · 360 · 390 치수 · reduced-motion 실 매체 질의 · 24g(기존 사라짐 화면 재사용 — v2Room.test.js B4 가 든다) ·
@@ -28,11 +29,13 @@ try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌
 const OPTS = { skip: SKIP, timeout: 180000 };
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 
+let PICK_DELAY_MS = 0;   // BR5 — pick 응답을 늦춘다(0 = 지금까지와 같다)
 async function withEnv(pick, fn) {
   if (pick) process.env.LUMI_MOCK_PICK = '1'; else delete process.env.LUMI_MOCK_PICK;
   const { handleMockApi } = await import('../tools/mock-api.mjs');
   const server = createServer(async (req, res) => {
     const url = new URL(req.url || '/', 'http://x');
+    if (PICK_DELAY_MS > 0 && url.searchParams.get('action') === 'pick') await new Promise((r) => setTimeout(r, PICK_DELAY_MS));
     if (await handleMockApi(req, res, url)) return;
     const file = normalize(join(ROOT, decodeURIComponent(url.pathname)));
     if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
@@ -200,3 +203,23 @@ test('BR4 켜짐 + 서버가 비트를 모름 — pick 0 · 24e 같은 화면(�
     }
   } finally { await H.ctx.close(); await G.ctx.close(); }
 }));
+
+test('BR5 D-A1 켜짐 + pick 응답이 걸음 ② 진입보다 늦음 — 진입 때 앞면(24a) · 응답이 오면 공개 문 24b(뒷면 · 상태 줄 · 혼자 열기)', OPTS, async () => {
+  PICK_DELAY_MS = 3000;
+  try {
+    await withEnv(true, async (env) => {
+      const { H, G } = await seat(env, { v2PairReveal: true });
+      try {
+        await toStepTwo(H);
+        const a = await stepTwo(H.page);
+        assert.ok(a.front && !a.back && a.status === null && !a.solo, '진입 때(응답 전)는 24a 지금 화면이어야 한다');
+        await H.page.waitForSelector('.v2-step--2 [data-role="cardBack"]', { timeout: 15000 });
+        const w = await stepTwo(H.page);
+        assert.ok(w.back && !w.front && w.solo && !w.interp && !w.next, '늦게 온 waiting 에 24b 가 서지 않았다');
+        assert.equal(w.cards, 1);
+        assert.equal(w.status, KO.v2room.revealWait.replace('{name}', '가나'));
+        assert.deepEqual([...H.errors, ...G.errors], []);
+      } finally { await H.ctx.close(); await G.ctx.close(); }
+    });
+  } finally { PICK_DELAY_MS = 0; }
+});
