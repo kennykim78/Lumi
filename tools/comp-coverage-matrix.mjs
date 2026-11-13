@@ -35,7 +35,7 @@ import { isMain } from './_is-main.mjs';
 // ★니들을 새로 만들지 않는다 — 요청 대장의 absent 니들을 **반대 방향으로** 재사용한다(지시 0032 조건 1).
 import { REQUESTS, scopedCountOf } from './request-probe.mjs';
 import { SCOPE_CONTRACT, anchorScopes } from './_scope-contract.mjs';
-import { INCOMING_KNOWN, incomingPath, v2Boards } from './_comp-incoming.mjs';
+import { INCOMING_KNOWN, incomingPath, v2Boards, v2BoardSpan } from './_comp-incoming.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
@@ -235,6 +235,25 @@ const RC12_CLOSED_WHY = (needleId, art, finalCopy) =>
   + `\`tools/aggregate-card-rule.test.mjs\` 가 잠근다(유닛 7) `
   + `· ⚠️ **코드 조건은 호출부를 안 본다** — 지금 집계 카드가 0종이라 **부를 자리가 없다**. `
   + `그 공백은 신규 등재 \`집계카드-규칙-미배선\`(사건 결박)이 든다`;
+
+/* ══ RV4 (2026-11-13 · 0428 §5 행 2) — 갈음 판이 반입돼 충돌 열하나를 **반입본 글자**로 닫는다 ═══════════
+ * ★**닫힘 니들의 원천은 반입본(`_comp-import/incoming/`)이다 — 라이브 정본이 아니다.**
+ *   라이브(`live-Yeona-Redesign`)는 아직 옛 글자(「이 판은」 등)를 들고 있어 `closeWhen`(라이브 판정)으로는
+ *   닫을 수 없다 → 그 줄은 `closeWhenWas` 로 내리고, 새 필드 `closedNeedles` 가 반입본에서 판정한다
+ *   (`closeWhen` 문법은 **넓히지 않았다** — 별도 필드 · 별도 평가기 `closedNeedlesAudit`).
+ * ★관측 구간 = 그 판의 div 균형 닫힘(`v2BoardSpan`) — 파일 전역이 아니다. 새 글자 있음(present) ∧ 옛 글자 0(absent).
+ * ⚠️**안 보는 것**: 반입본이 라이브에 **병합됐는지**(병합 전까지 라이브는 옛 글자) · 코드 구현(R4·R5 몫) · 그림·배치.
+ *   「충돌이 닫혔다」 = 컴프 글자가 계약과 맞는다는 뜻이지 화면이 구현됐다는 뜻이 아니다. */
+const RV4_BY = '0428 §5 행 2 RV4 (감독 판정 · 2026-11-13) · 수락 0421·0423·0425 · 반입 커밋 `28d20bf`(RC32-V) · `e77a512`(RC33-W)';
+const RV4_VERDICT = '닫음(갈음 판 반입 · 반입본 글자로 확인)';
+const RV4_WHY = (board, was, now) =>
+  `갈음 판 \`${board}\` 반입 — 옛 글자 ${was} → 반입본 ${now}. 닫힘 니들 = 반입본 원문 \`closedNeedles\`(그 판 구간 · 새 글자 있음 ∧ 옛 글자 0) `
+  + '· ⚠️라이브 정본은 아직 옛 글자라 `closeWhen` 은 `closeWhenWas` 로 내렸다(글자 닫힘 = 반입본 기준 · 구현은 R4·R5 의 별개 축)';
+const RC32V = 'RC32-V-board-fixes.dc.html';
+const RC33W = 'RC33-W-today-revisit.dc.html';
+/** 반입본 원문 꼴(`<br>`·`<span>` 포함)로 적는다 — 브리프 표의 공백 꼴이 아니라 **반입본이 정본**(0428 §5). */
+const TITLE_BR = '비슷한 사람이<br>많이 모였어요';
+const SPAN_O = '<span style="font-weight:700;">○</span>';
 
 /** 명시 선언만 적는다. 없는 아트보드는 전부 '미검토' · 이력 없음. */
 export const ART_REVIEW = {
@@ -596,7 +615,7 @@ export const ART_REVIEW = {
     ],
   },
   '14b': {
-    review: '충돌',
+    review: '통과', /* ★RV4(2026-11-13): 열린 충돌 ⑬ 닫힘(22a) → 충돌 → 통과 · 이전 note 의 「통과 아님(충돌 유지)」 는 그 시점 기록이다 */
     note: 'R4 플립 3박자(긴장→뒤집힘→환호 · 모션 사양) — 전 문장 검토(2026-08-19 · 텍스트 노드 17). '
       + 'L7 0 · §5 0 · %/적중 0 · 당위 어미 0 · reduced-motion 대체 경로 명시(감점 아님). 걸리는 것 2건 ↓'
       + ' — ★재독(2026-11-10 · 0411 RV · 현행판 17 노드): 이력 셋은 닫혔으나 **현행 환호 카드 「이 판은 / 불 기운이 몰려 있어요」가 '
@@ -645,15 +664,19 @@ export const ART_REVIEW = {
           + '· 니들 **`R4-M1`**(`250ms 크로스페이드` absent @ `id="14b"`) **충족**(구간 실측 0) '
           + '· ★**값 불일치는 값으로 닫힌다** — `0012` 판정(180 통일)과 맞은 것이 확인의 전부다',
         closeWhen: { needle: '250ms 크로스페이드', expect: 'absent', anchor: 'id="14b"', anchorNote: '플립 3박자' } },
-      { closed: false, root: 'L7-제목층-비유',
+      { closed: true, verdict: RV4_VERDICT, closedBy: RV4_BY,
+        closedWhy: RV4_WHY('22a', '「이 판은<br>불 기운이 몰려 있어요」', `「${TITLE_BR}」`),
+        closedNeedles: { file: RC32V, board: '22a', present: [TITLE_BR], absent: ['이 판은', '몰려 있어요'] },
+        root: 'L7-제목층-비유',
         note: '⑬ **환호 카드 제목에 비유어 `기운`·`판`**(2026-11-10 · 0411 RV 재독이 찾았다) — 컴프 현행 원문 「이 판은<br>불 기운이 몰려 있어요」(③ 환호 카드). '
           + '0411 §5 B2 가 14e·14g 제목을 「제목 = 일상어 · 비유 = 캡션」(Bible §4)으로 충돌 확정했는데 **같은 문장이 이 장에도 있다** — '
           + '14d 가 같은 정보를 캡션으로 강등한 것과 같은 규칙이다. ★B2 범위에 14b·14c 를 넣을지는 감독 판정 · 코드가 글자를 먼저 고치지 않는다',
-        closeWhen: { needle: '이 판은', expect: 'absent', anchor: 'id="14b"', anchorNote: '플립 3박자' } },
+        closeWhenWas: { needle: '이 판은', expect: 'absent', anchor: 'id="14b"', anchorNote: '플립 3박자',
+          why: '라이브 정본이 아직 옛 글자(3회) — 판정 원천이 반입본 `closedNeedles` 로 옮겨 갔다(RV4)' } },
     ],
   },
   '14c': {
-    review: '충돌',
+    review: '통과', /* ★RV4(2026-11-13): 열린 충돌 ⑦·⑧ 닫힘(22b) → 통과 */
     note: 'R4 Echo 캡션(공개 3~5초 뒤 조용히) — 전 문장 검토(2026-08-19 · 텍스트 노드 12). '
       + 'L7 0 · §5 0 · %/적중 0 · 당위 어미 0 · 「답을 요구하지 않는」 컴프 명시. 걸리는 것 1건 ↓',
     conflicts: [
@@ -690,15 +713,23 @@ export const ART_REVIEW = {
           { code: { file: 'tools/aggregate-card-rule.mjs', symbol: 'canShowAggregateCard',
             testFile: 'tools/aggregate-card-rule.test.mjs', testNeedle: 'ok(3, 4), false' } },
         ] },
-      { closed: false, root: 'L7-제목층-비유',
+      { closed: true, verdict: RV4_VERDICT, closedBy: RV4_BY,
+        closedWhy: RV4_WHY('22b', '「이 판은<br>불 기운이 몰려 있어요」', `「${TITLE_BR}」`),
+        closedNeedles: { file: RC32V, board: '22b', present: [TITLE_BR], absent: ['이 판은', '몰려 있어요'] },
+        root: 'L7-제목층-비유',
         note: '⑦ **Echo 카드 제목에 비유어 `기운`·`판`**(2026-11-10 · 0411 RV 재독이 찾았다) — 컴프 현행 원문 「이 판은<br>불 기운이 몰려 있어요」 + 부연 「다섯 중 셋이 화(火)예요」. '
           + '14b ⑬ 과 같은 문장 · 같은 규칙(Bible §4 「제목 = 일상어 · 비유 = 캡션」) · B2 범위 판정은 감독 몫. '
           + '관측만 적는다 — 예시 캡션 「ㅋㅋ 맞지?」는 Echo 풀 3문장(「가장 의외였던 조합은?」 외) 밖의 문장이고 「답을 요구하지 않는」 규칙과 긴장이나, '
           + '이력 ⑤ 가 닫힌 뒤 판정된 적이 없어 충돌로 올리지 않고 여기에만 둔다',
-        closeWhen: { needle: '이 판은', expect: 'absent', anchor: 'id="14c"', anchorNote: 'Echo 캡션' } },
-      { closed: false, root: '적중-확인-질문',
+        closeWhenWas: { needle: '이 판은', expect: 'absent', anchor: 'id="14c"', anchorNote: 'Echo 캡션',
+          why: '라이브 정본이 아직 옛 글자 — 판정 원천이 반입본 `closedNeedles` 로 옮겨 갔다(RV4)' } },
+      { closed: true, verdict: RV4_VERDICT, closedBy: RV4_BY,
+        closedWhy: RV4_WHY('22b', '「ㅋㅋ 맞지?」', '「이거 누가 제일 놀랐어요?」(Echo 풀 문장 그대로)'),
+        closedNeedles: { file: RC32V, board: '22b', present: ['이거 누가 제일 놀랐어요?'], absent: ['맞지?'] },
+        root: '적중-확인-질문',
         note: '⑧ **Echo 예시 캡션 「ㅋㅋ 맞지?」**(0415 RV3 · 관측이 아니라 **충돌**로 격상 — 위 ⑦ 의 「충돌로 올리지 않고」 를 뒤집는다) — 「맞지?」 = 적중 확인 질문(동결 `:110` 「발생 여부 = 적중 확인이라 D-5 위반」 · `:223` D-5) + Echo 풀 3문장 밖. 글자 자체가 위반이라 부재 니들이 맞는 꼴 · B2',
-        closeWhen: { needle: '맞지?', expect: 'absent', anchor: 'id="14c"', anchorNote: 'Echo 캡션' } },
+        closeWhenWas: { needle: '맞지?', expect: 'absent', anchor: 'id="14c"', anchorNote: 'Echo 캡션',
+          why: '라이브 정본이 아직 옛 글자 — 판정 원천이 반입본 `closedNeedles` 로 옮겨 갔다(RV4)' } },
     ],
   },
   /* ★★**뿌리 범위에 넣는다**(지시 0068 조건 1ⓑ · 2026-08-21). `14e` 는 `이 중 한 명은 제일 늦게 자요` 를
@@ -710,15 +741,19 @@ export const ART_REVIEW = {
    * ⚠️ **`review` 는 여전히 `미검토`다** — 우리는 이 장의 **한 줄(인용구)만** 읽었지 전 문장 검토를 하지 않았다.
    *   `충돌` 로 올리면 **읽지 않은 장을 읽었다고 말하는 것**이 된다. 충돌 이력만 달고 검토 상태는 건드리지 않는다. */
   '14e': {
-    review: '충돌',
+    review: '통과', /* ★RV4(2026-11-13): 열린 충돌 ⑬ 닫힘(22d) → 통과 */
     note: '0411 §5 W2 판독(2026-11-10) — 「이 판을 고른 성향」·「이 판은 불 기운이 몰려 있어요」·「이번 판 구성」·「다섯이 다 다른 걸 골랐어요」 등 제목층·라벨층 `판`·`기운`. '
       + '이력 ⑫(인용 1/N 지목)는 닫혔고 새 열린 충돌 1건 = 제목층 비유(B2).',
     conflicts: [
-      { closed: false, root: 'L7-제목층-비유',
+      { closed: true, verdict: RV4_VERDICT, closedBy: RV4_BY,
+        closedWhy: RV4_WHY('22d', '제목 「이 판은 불 기운이 몰려 있어요」 · 라벨 「이 판을」·「이번 판 구성」', '「비슷한 사람이 많이 모였어요」 · 「모임 성향」 · 「이번 모임 구성」'),
+        closedNeedles: { file: RC32V, board: '22d', present: ['비슷한 사람이 많이 모였어요', '모임 성향', '이번 모임 구성'], absent: ['이 판을', '이번 판 구성'] },
+        root: 'L7-제목층-비유',
         note: '⑬ **제목층 비유 `기운`·`판`**(0411 §5 · 충돌 확정) — Bible §4 「제목 = 일상어 · 비유 = 캡션」 · 14d 가 같은 정보를 이미 캡션으로 강등. '
           + '제목 「이 판은 불 기운이 몰려 있어요」 → `판`·`기운` 없는 일상어(방향 예시: 「오늘은 앞장서는 사람이 많았어요」 · 확정 아님) · 비유는 캡션층 · '
           + '라벨 「이 판을 고른 성향」·「이번 판 구성」 도 같은 처리 — **디자인 요청 B2**(14g⑨ 「다음 장」→「다음 카드」 같이) · 최종 글자는 브리프에서 감독이 정한다',
-        closeWhen: { needle: '이 판', expect: 'absent', anchor: 'id="14e"', anchorNote: '다음날 홈 · Replay 카드' } },
+        closeWhenWas: { needle: '이 판', expect: 'absent', anchor: 'id="14e"', anchorNote: '다음날 홈 · Replay 카드',
+          why: '라이브 정본이 아직 옛 글자 — 판정 원천이 반입본 `closedNeedles` 로 옮겨 갔다(RV4)' } },
       { closed: true, verdict: '닫음(1/N 지목 소멸 · 등재와 동시에)',
         closedBy: '지시 0068 §1 (감독 판정 · 2026-08-21)',
         root: '소집단-잔여재식별',
@@ -733,7 +768,7 @@ export const ART_REVIEW = {
     ],
   },
   '14f': {
-    review: '충돌',
+    review: '통과', /* ★RV4(2026-11-13): 열린 충돌 ⑦·⑧·⑨ 닫힘(22h) → 통과(R6d 구현 전 — 글자 계약만) */
     note: '★**R6**(2026-08-19 지시 0048 §1 감독 판정 — 동결 `:188` G-3 봉인 카드). Completion + 봉인 카드 한 쌍 — '
       + '전 문장 검토(2026-08-19 · 텍스트 노드 8). L7 0(화면) · §5 0 · %/적중 0 · 당위 어미 0 · '
       + '「진행률·통계·"참여 100%" 없음」 컴프가 명시. 걸리는 것 2건 ↓',
@@ -761,21 +796,33 @@ export const ART_REVIEW = {
           + '★**조건은 상시다**(`standing`) — `closeWhen` 이 아니다. 컴프가 바뀌어 닫히는 게 아니라 '
           + '**조건이 유지되는 동안만 통과**다. ⚠️불변 6(당사자 노출 금지)은 여전히 걸리나, '
           + '`14f` 의 사실은 **모임 현장 사실**(「제일 늦게까지 남았어요」)이고 B 뿌리의 **모임 밖 개인 사실**과 성격이 다르다' },
-      { closed: false, root: 'L7-제목층-비유',
+      { closed: true, verdict: RV4_VERDICT, closedBy: RV4_BY,
+        closedWhy: RV4_WHY('22h', '주석 「다음 판 훅」', '「다음 모임 훅」'),
+        closedNeedles: { file: RC32V, board: '22h', present: ['다음 모임 훅'], absent: ['다음 판 훅'] },
+        root: 'L7-제목층-비유',
         note: '⑦ **L7 선제 등록어 `판` 이 주석층에 왔다** — 컴프 원문 「봉인 카드는 미열람 1장을 다음 **판** 훅으로 연결」. '
           + '★**주석층이라 화면 문자열이 아니다**(14a ①과 층이 다르다) — 같이 적되 갈라 적는다',
-        closeWhen: { needle: '다음 판 훅으로 연결', expect: 'absent', anchor: 'id="14f"', anchorNote: '마지막 카드 + 봉인 카드 한 쌍' } },
-      { closed: false, root: 'L7-제목층-비유',
+        closeWhenWas: { needle: '다음 판 훅으로 연결', expect: 'absent', anchor: 'id="14f"', anchorNote: '마지막 카드 + 봉인 카드 한 쌍',
+          why: '라이브 정본이 아직 옛 글자 — 판정 원천이 반입본 `closedNeedles` 로 옮겨 갔다(RV4)' } },
+      { closed: true, verdict: RV4_VERDICT, closedBy: RV4_BY,
+        closedWhy: RV4_WHY('22h', '「한 장은 안 열었어요」', '「카드 하나는 안 열었어요」'),
+        closedNeedles: { file: RC32V, board: '22h', present: ['카드 하나는 안 열었어요'], absent: ['한 장은'] },
+        root: 'L7-제목층-비유',
         note: '⑧ **「한 장은 안 열었어요」**(0411 §5 · 충돌 확정) — 14a ① 회신 6(카드를 `장` 으로 안 센다)과 어긋난다. '
           + '「한 장은」 → 「하나는」(「카드 하나는 안 열었어요」) — **디자인 요청 B3**(14f⑦ 주석 「다음 판 훅」 → 「다음 모임 훅」 같이)',
-        closeWhen: { needle: '한 장은 안 열었어요', expect: 'absent', anchor: 'id="14f"', anchorNote: '마지막 카드 + 봉인 카드 한 쌍' } },
-      { closed: false, root: '관측-밖-단정',
+        closeWhenWas: { needle: '한 장은 안 열었어요', expect: 'absent', anchor: 'id="14f"', anchorNote: '마지막 카드 + 봉인 카드 한 쌍',
+          why: '라이브 정본이 아직 옛 글자 — 판정 원천이 반입본 `closedNeedles` 로 옮겨 갔다(RV4)' } },
+      { closed: true, verdict: RV4_VERDICT, closedBy: RV4_BY,
+        closedWhy: RV4_WHY('22h', '「제일 많이 웃겼고, 제일 늦게까지 남았어요」(관측 밖 단정)', '「오늘 가장 많은 사람과 이어졌어요」(엔진이 아는 것 · 이어진 짝)'),
+        closedNeedles: { file: RC32V, board: '22h', present: ['오늘 가장 많은 사람과 이어졌어요'], absent: ['제일 늦게까지 남았어요'] },
+        root: '관측-밖-단정',
         note: '⑨ **「제일 많이 웃겼고, 제일 늦게까지 남았어요」 — 엔진이 모르는 사건을 단정한다**(0415 RV3 · 새 축) — 0050 은 이 문장을 「모임 현장 사실」 로 놓고 **지목 축**만 판정했다(⑥ 통과 조건부 · 뒤집지 않는다). 새로 보는 축 = 옛 보드 입력은 구성원 생일뿐(`engine/person.js:32~47`) · 웃음·체류를 재는 장치 0 · 이탈(`leave`)은 16장 Kenny 행에서 아직 안 만든다 → 관측 안 한 사건을 관측한 것처럼 말한다(헌법 제4조 「표현은 판단을 만들지 않는다」) · B3 · ⚠️⑥ 의 `proxy` 니들(`민수님 덕분에 완성됐네요` present)과 갈리면 ⑥ 은 「재검토 신호」 로 읽는다',
-        closeWhen: { needle: '제일 늦게까지 남았어요', expect: 'absent', anchor: 'id="14f"', anchorNote: '마지막 카드 + 봉인 카드 한 쌍' } },
+        closeWhenWas: { needle: '제일 늦게까지 남았어요', expect: 'absent', anchor: 'id="14f"', anchorNote: '마지막 카드 + 봉인 카드 한 쌍',
+          why: '라이브 정본이 아직 옛 글자 — 판정 원천이 반입본 `closedNeedles` 로 옮겨 갔다(RV4)' } },
     ],
   },
   '14g': {
-    review: '충돌',
+    review: '통과', /* ★RV4(2026-11-13): 열린 충돌 ⑨·⑪ 닫힘(22c) → 통과 */
     note: 'R4 큰 글씨 낭독 모드(한 화면 한 카드 · 본문 46px) — 전 문장 검토(2026-08-19 · 텍스트 노드 12). '
       + '§5 0 · %/적중 0 · 당위 어미 0. 걸리는 것 2건 ↓',
     conflicts: [
@@ -795,10 +842,14 @@ export const ART_REVIEW = {
           + '그래서 `meterCheck`/`proseAnchorCensus` 가 **폴백이라고 같은 줄에 찍는다**. '
           + '본체(46px 낭독의 당사자 사실)는 `RC12-3` 로 사라졌다(라벨 「이 판의 성향」 · 본문 「늦게 자는<br>사람이 많아요」)',
         closeWhen: { needle: '자는 사람', expect: 'absent', anchor: 'id="14g"', anchorNote: '큰 글씨 낭독 모드' } },
-      { closed: false, root: 'L7-제목층-비유',
+      { closed: true, verdict: RV4_VERDICT, closedBy: RV4_BY,
+        closedWhy: RV4_WHY('22c', '주석 「1회 = 다음 장」', '「1회 = 다음 카드」'),
+        closedNeedles: { file: RC32V, board: '22c', present: ['1회 = 다음 카드'], absent: ['다음 장'] },
+        root: 'L7-제목층-비유',
         note: '⑨ **L7 선제 등록어 `장` 이 주석층에 왔다** — 컴프 원문 「1회 = 다음 장, 되돌리기는 좌측 가장자리 스와이프」. '
           + '⑦과 같이 **주석층**이다',
-        closeWhen: { needle: '1회 = 다음 장', expect: 'absent', anchor: 'id="14g"', anchorNote: '큰 글씨 낭독 모드' } },
+        closeWhenWas: { needle: '1회 = 다음 장', expect: 'absent', anchor: 'id="14g"', anchorNote: '큰 글씨 낭독 모드',
+          why: '라이브 정본이 아직 옛 글자 — 판정 원천이 반입본 `closedNeedles` 로 옮겨 갔다(RV4)' } },
       /* ★신규(지시 0064 §1) — **`14g` 가 이 뿌리의 가장 날카로운 자리다.** 46px 낭독은
        *   좁혀진 지목(「이 모임에 한 명」)을 **소리 내어** 수행한다. */
       { closed: true, verdict: '닫음(1/N 지목 소멸 + 규칙 모듈)',
@@ -825,9 +876,13 @@ export const ART_REVIEW = {
           { code: { file: 'tools/aggregate-card-rule.mjs', symbol: 'canShowAggregateCard',
             testFile: 'tools/aggregate-card-rule.test.mjs', testNeedle: 'ok(3, 4), false' } },
         ] },
-      { closed: false, root: 'L7-제목층-비유',
+      { closed: true, verdict: RV4_VERDICT, closedBy: RV4_BY,
+        closedWhy: RV4_WHY('22c', '46px 제목 라벨 「이 판의 성향」 · 제목 비유', `라벨 「모임 성향」 · 제목 「${TITLE_BR}」`),
+        closedNeedles: { file: RC32V, board: '22c', present: [TITLE_BR, '모임 성향'], absent: ['이 판의'] },
+        root: 'L7-제목층-비유',
         note: '⑪ **46px 제목층 비유**(0415 RV3 · 0411 §5 충돌 확정 「14g 46px 불 기운이 몰려 있어요」 의 **등재 누락**을 메운다 · 판정서는 ⑩ 으로 불렀으나 이 장의 ⑩ 은 소집단 이력이 이미 쓴다 → ⑪) — 지금은 ⑨ 가 R4 게이트를 잡고 있어 안 보이지만 B2 재임포트로 ⑨ 가 닫히면 **제목이 그대로여도 R4 가 열린다**. 라벨 「이 판의 성향」 의 `판`. ★**제목층(크기)은 문자열이 아니다 — 니들은 라벨만 본다. 46px 제목의 글자 · 층 판정은 B2 수락 판정(사람)이 닫는다**',
-        closeWhen: { needle: '이 판의', expect: 'absent', anchor: 'id="14g"', anchorNote: '큰 글씨 낭독 모드' } },
+        closeWhenWas: { needle: '이 판의', expect: 'absent', anchor: 'id="14g"', anchorNote: '큰 글씨 낭독 모드',
+          why: '라이브 정본이 아직 옛 글자 — 판정 원천이 반입본 `closedNeedles` 로 옮겨 갔다(RV4)' } },
     ],
   },
   /* ── 0411 §5 표 그대로(2026-11-10 · RV) — 통과 6 · 충돌 유지 5(14d·14e·14f·14h·13i) ── */
@@ -843,11 +898,14 @@ export const ART_REVIEW = {
     note: '0411 §5 · W2 노트 그대로 통과 — 14e 와 한 몸(홈은 권하는 카드 · 여기는 고르는 행) · 「영구 보존」 = 로컬 `lumi:history` 만.' },
   '14j': { review: '통과',
     note: '0411 §5 · **자리표시 문구에 대한 통과** — 상시 조건 「확정 문구 도착 시 재검토」(14j 확정 문구 = 디자인 요청 B6 · 브리프에서 감독이 정한다).' },
-  '14d': { review: '충돌',
+  '14d': { review: '통과', /* ★RV4(2026-11-13): 열린 충돌 ⑬ 닫힘(22f) → 통과 */
     note: '0411 §5 W2 판독(2026-11-10) — 「이번 판 구성」·「나무 기운이 4명이에요」·이름 칩(예나·민수·지훈·소라·현우 회색). 새 열린 충돌 1건.',
     conflicts: [
-      { closed: false, root: '소집단-잔여재식별',
-        closeWhenNone: '스타일(회색 칩 vs 전원 동일)은 문자열이 아니다 — 이름 칩 문구 「현우」는 전원 같은 스타일에서도 남는다 · 컴프 재임포트(B1)를 보고 사람이 읽어 닫는다',
+      { closed: true, verdict: RV4_VERDICT, closedBy: RV4_BY,
+        closedWhy: RV4_WHY('22f', '이름 칩 줄(「현우」 회색 · 1/N 지목)', '「이번 모임 구성」 · 이름 칩 줄 삭제(「현우」 0)'),
+        closedNeedles: { file: RC32V, board: '22f', present: ['이번 모임 구성'], absent: ['현우'] },
+        root: '소집단-잔여재식별',
+        closeWhenNone: '(닫힘 전 사유 · 보존) 스타일(회색 칩 vs 전원 동일)은 문자열이 아니다 — 이름 칩 문구 「현우」는 전원 같은 스타일에서도 남는다 · 컴프 재임포트(B1)를 보고 사람이 읽어 닫는다',
         note: '⑬ **이름 칩 + 「현우」 회색 = 1/N 지목**(0411 §5 · 충돌 확정 · 불변 6 · `lumi-plan-v2.md:277` · ritual G-5 `:171`) — '
           + '칩은 **전원 같은 스타일** 또는 **칩 없음**(구성 수만 — 「나무 기운이 4명」 은 이미 있다) · 빠진 1 명을 이름으로 드러내는 장치 0 — **디자인 요청 B1**' },
     ] },
@@ -859,13 +917,20 @@ export const ART_REVIEW = {
           + '배지 라벨은 그 줄임(생일 · 띠 · 취향 · 이름) · 13k 캐릭터(한여름 불꽃)는 🌸 취향 소스 · 🎭 「캐릭터」 배지 폐기 · 띠 아이콘 = 소스 공통 아이콘 또는 국가 레이어 — **디자인 요청 B4**(13j·13k·14h 한 번에)',
         closeWhen: { needle: '🎭 캐릭터', expect: 'absent', anchor: 'id="14h"', anchorNote: '로스터 · 소스 배지' } },
     ] },
-  '13i': { review: '충돌',
+  '13i': { review: '통과', /* ★RV4(2026-11-13): 열린 충돌 ⑬ 닫힘(23b·23c) → 통과 */
     note: '0411 §5 W2 판독(2026-11-10) — 주간 회고·30일 서사. 새 열린 충돌 1건(심리 단정 2 · 「한 달 사이에」 · 「망설임」).',
     conflicts: [
-      { closed: false, root: '관측-밖-단정',
+      { closed: true, verdict: RV4_VERDICT, closedBy: RV4_BY,
+        closedWhy: RV4_WHY('23b · 23c', '「한 달 사이에」 · 「망설임」 · 심리 단정', '23b 「이번 주 마지막으로 ○를 누른 문장」 · 23c 「처음 ○를 누른 문장」/「마지막으로 ○를 누른 문장」(관측 그대로 · 해석 0)'),
+        closedNeedles: [
+          { file: RC33W, board: '23b', present: ['마지막으로 ○를 누른 문장'], absent: ['한 달 사이에', '망설임'] },
+          { file: RC33W, board: '23c', present: [`처음 ${SPAN_O}를 누른 문장`, `마지막으로 ${SPAN_O}를 누른 문장`], absent: ['한 달 사이에', '망설임'] },
+        ],
+        root: '관측-밖-단정',
         note: '⑬ **심리 단정 2 · 「한 달 사이에」 · 「망설임」**(0411 §5 · 충돌 확정) — ★주기와 문구는 다른 층이다: 30·60·90일은 **언제 보여 줄지**(ritual `:116`) · §I-3 은 **무엇이라 말할지** ⇒ 주기는 30일 그대로 · 문구에서 기간 0. '
           + '「다른 날보다 오래 붙잡고 있었던 말이에요」 → 관측 그대로 · 「초반엔 확인받고 싶은 날이 많았고 …」 → 태그 이동 사실 + 조각 톤 · 「한 달 사이에」 → 「최근에는」 · 양 끝 라벨 = 태그 15 종 한국어 이름에서만(「망설임」 불가) — **디자인 요청 B5** · 0415 — 「최근에는」 도 `:115` 위반(0411 B5 방향 정정) · 30일 = 문장 대비만 · 태그 축 0 · 개명 `회고-단정-기간` → `관측-밖-단정`(증상 둘이 아니라 원인 = 관측 필드 밖 문장 · 14f⑨ 와 한 뿌리)',
-        closeWhen: { needle: '한 달 사이에', expect: 'absent', anchor: 'id="13i"', anchorNote: '주간 회고 · 30일 변화 서사' } },
+        closeWhenWas: { needle: '한 달 사이에', expect: 'absent', anchor: 'id="13i"', anchorNote: '주간 회고 · 30일 변화 서사',
+          why: '라이브 정본이 아직 옛 글자(1회) — 판정 원천이 반입본 `closedNeedles` 로 옮겨 갔다(RV4)' } },
     ] },
 };
 
@@ -1698,6 +1763,50 @@ export function closeWhenAudit(rows, live, readFile = defaultReadFile, codeRows 
     satisfied, partial, problems, meterDiverges, dormant, pendingClose };
 }
 
+/* ══ 닫힘 니들 축 (2026-11-13 신설 · 0428 §5 행 2 RV4) ═══════════════════════
+ * `closed:true` + `closedNeedles` 인 충돌을 **반입본 원문**으로 다시 잰다 — 새 글자 있음(present) ∧ 옛 글자 0(absent).
+ * 구간 = 그 판의 div 균형 닫힘(`v2BoardSpan`) · 못 찾으면 **터진다**(추측 0). 파일이 없으면 터진다(빈 문자열 폴백 금지).
+ * ⚠️**안 보는 것**: 반입본이 라이브에 병합됐는지 · 판의 그림·배치 · 구현. 글자 두 종류(있음/없음)의 개수만 본다.
+ * 절대수: `closed`(closedNeedles 가진 닫힌 충돌) · `parts`(판 구간 수) · `checks`(니들 판정 수) · `fails`.
+ * @param {(file:string)=>string} readIncoming 반입본 파일명 → 원문(시험이 뮤테이션 사본을 넣는다)
+ */
+export function closedNeedlesAudit(rows, readIncoming = (f) => {
+  const p = incomingPath(f);
+  if (!existsSync(p)) throw new Error(`반입본 부재: ${f} — 닫힘 니들을 못 잰다`);
+  return readFileSync(p, 'utf8');
+}) {
+  const out = { closed: 0, parts: 0, checks: 0, fails: [], items: [] };
+  for (const r of rows) {
+    const rev = ART_REVIEW[r.art];
+    for (const [i, k] of ((rev && rev.conflicts) || []).entries()) {
+      if (!k.closed || !k.closedNeedles) continue;
+      out.closed += 1;
+      for (const part of [].concat(k.closedNeedles)) {
+        out.parts += 1;
+        const src = readIncoming(part.file);
+        const span = v2BoardSpan(src, part.board);
+        if (!span) throw new Error(`${r.art}#${i} — 반입본 ${part.file} 에서 판 ${part.board} 구간을 못 잡았다`);
+        const body = src.slice(span.start, span.end);
+        const count = (n) => { let c = 0, at = body.indexOf(n); while (at >= 0) { c += 1; at = body.indexOf(n, at + n.length); } return c; };
+        if (!part.present.length && !part.absent.length) throw new Error(`${r.art}#${i} — 니들이 비었다`);
+        for (const n of part.present) {
+          out.checks += 1;
+          const c = count(n);
+          out.items.push({ art: r.art, idx: i, board: part.board, needle: n, expect: 'present', count: c });
+          if (c < 1) out.fails.push(`\`${r.art}\` #${i} 닫혔다고 선언했는데 반입본 \`${part.board}\` 에 새 글자가 **없다**: ${n}`);
+        }
+        for (const n of part.absent) {
+          out.checks += 1;
+          const c = count(n);
+          out.items.push({ art: r.art, idx: i, board: part.board, needle: n, expect: 'absent', count: c });
+          if (c > 0) out.fails.push(`\`${r.art}\` #${i} 닫혔다고 선언했는데 반입본 \`${part.board}\` 에 옛 글자가 **${c}회 남아 있다**: ${n}`);
+        }
+      }
+    }
+  }
+  return out;
+}
+
 /* ══ 선언 신선도 축 (2026-08-18 신설 · 지시 0032 조건 1) ═══════════════════
  * ★**두 도구가 같은 문자열을 반대로 알고 있었다.**
  *   `request-probe` 는 「`6:00` 은 컴프에 **없다**」로 세고(`13c-1` ✅),
@@ -2514,6 +2623,11 @@ if (isMain(import.meta.url)) {
   // ★소멸 조건 감사는 **웨이브와 무관하게** 상시 돈다 — 정본 부패는 웨이브를 가리지 않는다.
   const cw = closeWhenAudit(rows, live);
   for (const f of cw.problems) fails.push(f);
+  // ★닫힘 니들(RV4) — 반입본 글자로 닫은 충돌을 **반입본에서 다시 잰다**(절대수 · 못 본 것은 머리 주석).
+  { const cn = closedNeedlesAudit(rows);
+    console.log(`닫힘 니들(반입본) — 닫힌 충돌 **${cn.closed}** · 판 구간 ${cn.parts} · 니들 판정 ${cn.checks} · 실패 ${cn.fails.length}`
+      + ' · ⚠️반입본의 라이브 병합 여부 · 구현은 안 본다');
+    for (const f of cn.fails) fails.push(f); }
   // ★선언 신선도(지시 0032 조건 1) — **컴프에 없다고 선언한 문자열이 정본에 살아 있나.**
   //   기본 **WARN**(advisory) · `--strict` 에서만 FAIL. 사유: 올바른 처방이 「텍스트 수정」이 아니라
   //   **재검토**(그 아트보드의 `review` 를 다시 선언하는 일)라 이 회차에 해소할 경로가 없다 —
