@@ -136,13 +136,13 @@ test('A2 ★회수 판 — 무작위 400 경우를 oracle(일 번호 재계산)�
       entries.push(rnd(3) === 0 ? answered(day, day + rnd(3)) : pending(day));
     }
     const today = D(rnd(8));
-    const want = oracleA(entries, today);
+    const want = oracleB(entries, today);   // 23b 이후엔 주간이 회수 자리를 갈음하는 날이 있다 — oracleB 는 oracleA 의 상위(주간 아닌 날은 oracleA 와 같다)
     const got = rv.decide(entries, today);
     states.add(got.state);
     assert.equal(got.state, want.state, `경우 ${i}: ${JSON.stringify(entries)} @${today}`);
     if (want.state === 'ask') assert.deepEqual([got.date, got.text], [want.date, want.text], `경우 ${i}`);
   }
-  assert.deepEqual([...states].sort(), ['ask', 'done', 'none'], `★세 판이 다 나와야 이 대조가 공허하지 않다: ${[...states]}`);
+  assert.ok(['ask', 'done', 'none'].every((s) => states.has(s)), `★회수 세 판(묻기 · 접힘 · 없음)이 다 나와야 이 대조가 공허하지 않다: ${[...states]}`);
 });
 
 test('A3 ★저장 — 기록(한 번만) · 답(하루 한 번) · kind 하나 · 새 키 0 · 서버 0', () => {
@@ -350,7 +350,127 @@ test('A12 ★글자 — 새 키는 i18n 에만(ko · vi 같은 키 집합) · �
   const comp = read('_comp-import/incoming/RC33-W-today-revisit.dc.html');
   const A = ['askQuestion', 'askYes', 'askSome', 'askNo', 'askNote', 'doneText'];
   for (const k of A) assert.ok(comp.includes(`>${ko[k]}<`), `컴프 23a 에 「${ko[k]}」 가 없다(키 ${k})`);
-  assert.deepEqual(Object.keys(ko).filter((k) => !/^(week|month|quote)/.test(k)).sort(),
-    ['askNo', 'askNote', 'askQuestion', 'askSome', 'askYes', 'doneText', 'glyphDone', 'glyphNo', 'glyphSome', 'glyphYes'].sort(),
-    '★23a 새 키 수 = 10(글자 6 + 기호 4)');
+  assert.ok(['askNo', 'askNote', 'askQuestion', 'askSome', 'askYes', 'doneText', 'glyphDone', 'glyphNo', 'glyphSome', 'glyphYes'].every((k) => k in ko),
+    '★23a 새 키 10(글자 6 + 기호 4)이 다 있어야 한다');
+});
+
+/* ══════════════ B. R5-23b — 주간 회고(7 의 배수 날 ∧ 그 주 ○ ≥ 1) ══════════════ */
+
+/** 장의 문장으로 다시 계산한 주간 판 — 일 번호로 센다(구현의 문자열 산술과 다른 길). 30일 판은 C 절. */
+function oracleB(entries, today) {
+  const T = dn(today);
+  const rev = entries.filter((e) => e.kind === 'revisit');
+  const ans = rev.filter((e) => e.answer);
+  if (ans.some((e) => dn(e.answeredOn) === T)) return { state: 'done' };
+  if (ans.length) {
+    const first = Math.min(...ans.map((e) => dn(e.answeredOn)));     // 1일째 = 첫 회수 답 날
+    const n = T - first + 1;
+    if (n > 0 && n % 7 === 0) {
+      const os = ans.filter((e) => e.answer === 'o' && dn(e.answeredOn) >= T - 6 && dn(e.answeredOn) <= T);
+      if (os.length >= 1) {
+        const last = os.reduce((a, b) => (dn(b.answeredOn) > dn(a.answeredOn) ? b : a));
+        const cells = [];
+        for (let d = T - 6; d <= T; d += 1) {
+          const hit = ans.find((e) => dn(e.answeredOn) === d);
+          cells.push(hit ? hit.answer : null);
+        }
+        return { state: 'weekly', text: last.text, on: last.answeredOn, cells };
+      }
+    }
+  }
+  return oracleA(entries, today);
+}
+
+test('B1 ★주간 판 — 정해진 표: 1일째 = 첫 답 날 · 7 의 배수 날 ∧ 그 주 ○ ≥ 1 · ○ 0 이면 회수 · 하루에 하나', () => {
+  const cases = [
+    ['1일째(첫 답 날)에 이미 접힘', [answered(0, 0)], D(0), { state: 'done' }],
+    ['7일째 ∧ ○ 1 → 주간(문장 = 그 ○ 의 문장)', [answered(0, 0, 'o', '첫문장')], D(6), { state: 'weekly', text: '첫문장', cells: ['o', null, null, null, null, null, null] }],
+    ['6일째 → 주간 아님', [answered(0, 0, 'o')], D(5), { state: 'none' }],
+    ['8일째 → 주간 아님', [answered(0, 0, 'o')], D(7), { state: 'none' }],
+    ['7일째 ∧ △ · × 만 → ○ 없다 → 회수로 떨어진다(묻는다)', [answered(0, 0, 't'), answered(1, 3, 'x'), pending(6, '여섯째')], D(6), { state: 'ask', text: '여섯째' }],
+    ['7일째 ∧ △ · × 만 ∧ 물을 문장도 없다 → 없다', [answered(0, 0, 't'), answered(1, 3, 'x')], D(6), { state: 'none' }],
+    ['14일째 ∧ 그 주(D7~D13) ○ 0 ∧ 옛 ○ 는 창 밖 → 회수', [answered(0, 0, 'o'), pending(13, '열셋째')], D(13), { state: 'ask', text: '열셋째' }],
+    ['14일째 ∧ 그 주에 ○ → 주간(창 안 ○ 의 문장)', [answered(0, 0, 'o'), answered(8, 8, 'o', '여덟째')], D(13), { state: 'weekly', text: '여덟째', cells: [null, 'o', null, null, null, null, null] }],
+    ['마지막으로 ○ 를 누른 날의 문장(두 ○ 중 늦은 것)', [answered(0, 0, 't'), answered(1, 1, 'o', '일찍'), answered(2, 4, 'o', '늦게')], D(6), { state: 'weekly', text: '늦게' }],
+    ['응답 7칸 = 그 주 답 그대로 · 빈 날 null · 오늘 칸은 null(오늘 답은 접힘으로 간다)', [answered(0, 0, 'o'), answered(1, 1, 't'), answered(2, 2, 'o'), answered(4, 4, 'o'), answered(5, 5, 'x')], D(6), { state: 'weekly', cells: ['o', 't', 'o', null, 'o', 'x', null] }],
+    ['주간 날은 회수 대신 이것(하루에 하나 — 묻을 문장이 있어도)', [answered(0, 0, 'o'), pending(5, '다섯째'), pending(6, '여섯째')], D(6), { state: 'weekly' }],
+    ['주간 날에 이미 오늘 답했다(○ 0 이라 물었고 ○ 로 답함) → 접힘이 이긴다(되돌아 주간으로 안 바뀐다)', [answered(0, 0, 't'), answered(6, 6, 'o')], D(6), { state: 'done' }],
+    ['기록이 미래(기기 시계가 되돌아감) → n ≤ 0 → 주간 아님', [answered(0, 10, 'o')], D(3), { state: 'none' }],
+    ['월 경계 · 윤일 건넘(2028-02-26 첫 답 → 03-03 이 7일째)', [{ date: '2028-02-26', kind: 'revisit', text: '윤', at: '2028-02-26', answer: 'o', answeredOn: '2028-02-26' }], '2028-03-03', { state: 'weekly', text: '윤' }],
+    ['같은 첫 답이면 2028-03-02 는 6일째 → 아님', [{ date: '2028-02-26', kind: 'revisit', text: '윤', at: '2028-02-26', answer: 'o', answeredOn: '2028-02-26' }], '2028-03-02', { state: 'none' }],
+  ];
+  for (const [name, entries, today, want] of cases) {
+    const got = rv.decide(entries, today);
+    assert.equal(got.state, want.state, `${name}: state(${got.state})`);
+    if (want.text !== undefined) assert.equal(got.text, want.text, `${name}: text`);
+    if (want.cells) assert.deepEqual(got.cells.map((c) => c.answer), want.cells, `${name}: 7칸`);
+  }
+});
+
+test('B2 ★주간 판 — 무작위 600 경우를 oracle(일 번호 재계산)과 대조 · 주간 · 접힘 · 묻기 · 없음 네 판이 다 나온다', () => {
+  let seed = 11131113;
+  const rnd = (n) => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed % n; };
+  const states = new Set();
+  for (let i = 0; i < 600; i += 1) {
+    const entries = [];
+    const span = 10 + rnd(18);
+    for (let day = 0; day < span; day += 1) {
+      if (rnd(3) === 0) continue;
+      entries.push(rnd(2) === 0 ? pending(day) : answered(day, day + (rnd(4) === 0 ? 1 : 0), ['o', 'o', 't', 'x'][rnd(4)]));
+    }
+    // 같은 날 답은 하나(저장 규칙) — 답한 날이 겹치면 뒤 것을 미응답으로 돌린다.
+    const seen = new Set();
+    for (const e of entries) {
+      if (e.answer) { if (seen.has(e.answeredOn)) { delete e.answer; delete e.answeredOn; } else seen.add(e.answeredOn); }
+    }
+    const today = D(rnd(span + 3));
+    const want = oracleB(entries, today);
+    const got = rv.decide(entries, today);
+    states.add(got.state);
+    assert.equal(got.state, want.state, `경우 ${i}: ${JSON.stringify(entries)} @${today}`);
+    if (want.state === 'weekly') {
+      assert.equal(got.text, want.text, `경우 ${i}: text`);
+      assert.deepEqual(got.cells.map((c) => c.answer), want.cells, `경우 ${i}: 칸`);
+      assert.deepEqual(got.cells.map((c) => c.on), Array.from({ length: 7 }, (_, k) => ds(dn(today) - 6 + k)), `경우 ${i}: 칸 날짜`);
+    }
+    if (want.state === 'ask') assert.deepEqual([got.date, got.text], [want.date, want.text], `경우 ${i}`);
+  }
+  assert.deepEqual([...states].sort(), ['ask', 'done', 'none', 'weekly'], `★네 판이 다 나와야 이 대조가 공허하지 않다: ${[...states]}`);
+});
+
+test('B3 ★렌더 — 주간 한 장: 라벨 · 따옴표 문장 · 7칸(숫자 · % 0) · 손잡이 0 · 같은 날 다시 열어도 같은 것', async () => {
+  freshStart();
+  /* 첫 답 2026-11-01(○) → 2026-11-07 이 7일째. 그 사이 한 날(11-03)은 △ — 7칸이 그 주 답 그대로인지 본다. */
+  rs.recordRevisitPending('2026-11-01', '첫 ○ 문장');
+  assert.ok(rs.answerRevisit('2026-11-01', '2026-11-01', 'o'));
+  rs.recordRevisitPending('2026-11-03', '셋째 문장');
+  assert.ok(rs.answerRevisit('2026-11-03', '2026-11-03', 't'));
+  const when = '2026-11-07';
+  walkToFour(await mount(when));
+  const again = await mount(when);
+  const c = card(again);
+  assert.ok(c, '★7일째에 다시 열었는데 카드가 없다');
+  const said = textsOf(c);
+  assert.ok(said.includes(t('v2revisit.weekLabel')), '라벨');
+  assert.ok(said.includes(t('v2revisit.quote').replace('{text}', '첫 ○ 문장')), '따옴표 두른 마지막 ○ 문장');
+  const cells = c.all((n) => has(n, 'v2-revisit__week-cell'));
+  assert.equal(cells.length, 7);
+  assert.deepEqual(cells.map((n) => n.textContent), [t('v2revisit.glyphYes'), t('v2revisit.glyphEmpty'), t('v2revisit.glyphSome'), t('v2revisit.glyphEmpty'), t('v2revisit.glyphEmpty'), t('v2revisit.glyphEmpty'), t('v2revisit.glyphEmpty')]);
+  assert.equal(c.all((n) => ROLE(n, 'handles')).length, 0, '주간 판에 손잡이는 없다(읽기)');
+  assert.ok(!said.some((s) => /%|퍼센트|\d+\s*번|연속|달성/.test(s)), '숫자 · % · 연속 · 달성 글자');
+  assert.ok(!said.includes(t('v2revisit.askQuestion')), '하루에 하나 — 회수 물음이 같이 서면 안 된다');
+  const third = await mount(when);
+  assert.deepEqual(textsOf(card(third)), said, '같은 날 다시 열어도 같은 한 장');
+  assert.equal(listJournal().filter((e) => e.kind === 'revisit' && e.answer).length, 2, '읽기만 — 답이 늘지 않는다');
+});
+
+test('B4 ★글자 — 주간 새 키 셋(weekLabel · quote · glyphEmpty)이 컴프 23b 와 바이트 같다 · 키 수 13', () => {
+  const ko = JSON.parse(read('i18n/ko.json')).v2revisit;
+  const vi = JSON.parse(read('i18n/vi.json')).v2revisit;
+  assert.deepEqual(Object.keys(vi).sort(), Object.keys(ko).sort(), '키 패리티');
+  const comp = read('_comp-import/incoming/RC33-W-today-revisit.dc.html');
+  assert.ok(comp.includes(ko.weekLabel), '컴프 23b 라벨과 다르다');
+  assert.ok(comp.includes(ko.quote.replace('{text}', '먼저 묻지 않아도 알아지는 게 있어요')), '컴프 23b 따옴표 꼴과 다르다');
+  assert.ok(comp.includes(`<span class="wc em">${ko.glyphEmpty}</span>`), '컴프 23b 빈 날 기호와 다르다');
+  assert.equal(Object.keys(ko).length, 13, '★새 키 수 = 23a 10 + 23b 3');
 });

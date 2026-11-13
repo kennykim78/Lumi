@@ -70,6 +70,26 @@ function askCard(decision, today) {
   return c;
 }
 
+/** 답 글자 → 기호 키(칸 7 이 그 주 답 그대로를 적는다). */
+const GLYPH_OF = Object.freeze({ o: 'v2revisit.glyphYes', t: 'v2revisit.glyphSome', x: 'v2revisit.glyphNo' });
+
+/** 주간 회고 — 그 주 마지막으로 ○ 를 누른 문장 + 응답 7칸(컴프 23b · 읽기 · 손잡이 0 · 숫자 · % 0). */
+function weekCard(decision) {
+  const c = el('div', 'v2-revisit v2-revisit--week');
+  c.setAttribute('data-role', 'revisit');
+  c.appendChild(el('div', 'v2-revisit__week-label', t('v2revisit.weekLabel')));
+  c.appendChild(el('div', 'v2-revisit__week-sentence', t('v2revisit.quote').replace('{text}', decision.text)));
+  const row = el('div', 'v2-revisit__week-row');
+  for (const cell of decision.cells) {
+    const empty = !cell.answer;
+    const n = el('span', empty ? 'v2-revisit__week-cell v2-revisit__week-cell--empty' : 'v2-revisit__week-cell',
+      empty ? t('v2revisit.glyphEmpty') : t(GLYPH_OF[cell.answer]));
+    row.appendChild(n);
+  }
+  c.appendChild(row);
+  return c;
+}
+
 /**
  * ④ 에 닿았다 = 그날 문장을 봤다 — 그 문장을 남긴다(다음 날 한 번 더 보이려면 문장이 있어야 한다 · 한 날 한 줄).
  * 플래그가 꺼져 있으면 아무것도 안 쓴다. 카드는 안 만든다(방금 마친 것은 「다시 열기」 가 아니다).
@@ -98,6 +118,6 @@ export function v2RevisitCard(today, finalText) {
   const seam = el('div', 'v2-revisit-seam');
   seam.setAttribute('data-role', 'seam');
   slot.appendChild(seam);
-  slot.appendChild(d.state === 'done' ? doneCard() : askCard(d, today));
+  slot.appendChild(d.state === 'done' ? doneCard() : d.state === 'weekly' ? weekCard(d) : askCard(d, today));
   return slot;
 }

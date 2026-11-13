@@ -257,7 +257,10 @@
     "glyphYes": "○",
     "glyphSome": "△",
     "glyphNo": "×",
-    "glyphDone": "✓"
+    "glyphDone": "✓",
+    "weekLabel": "[VI-TODO] 이번 주 마지막으로 ○를 누른 문장",
+    "quote": "\"{text}\"",
+    "glyphEmpty": "·"
   },
   "situation": {
     "bored": "Đang chán",

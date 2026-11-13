@@ -717,7 +717,8 @@
    ✓ 원 = 완료 상태 토큰(state-accept · tokens.css §2.13 b — 컴프 13h 가 이 자리를 적었다). */
 .v2-revisit-slot { display: flex; flex-direction: column; gap: var(--v2-gap-16); }
 .v2-revisit-seam { height: 1px; background: var(--v2-line-subtle); margin: 4px 0; }
-.v2-revisit--ask {
+.v2-revisit--ask,
+.v2-revisit--week {
   background: var(--v2-surface-card);
   border: 1px solid var(--v2-line-subtle);
   border-radius: var(--v2-radius-card);
@@ -789,3 +790,33 @@
   font-weight: var(--v2-weight-600);
   line-height: 1.5;
 }
+
+/* ── 다시 열기 — 판 RC33-W 23b(주간 회고 · 읽기) · 판정 0428 §5 R5-23b ───────────────────────────────
+   카드 틀 = 23a 와 같다(위 묶음 선택자). 라벨(12/700 · 신호 라벨 색) → 문장 18/600(라벨 쪽으로 8 당김) → 응답 7칸(같은 바탕 · 같은 색 · 빈 날 더 옅게). */
+.v2-revisit__week-label {
+  font-size: var(--v2-text-label-size);
+  color: var(--v2-signal-label);
+  font-weight: var(--v2-weight-700);
+  letter-spacing: .03em;
+  margin-bottom: 7px;
+}
+.v2-revisit__week-sentence {
+  font-size: 18px;
+  font-weight: var(--v2-weight-600);
+  line-height: 1.55;
+  letter-spacing: -0.015em;
+  margin-top: -8px;
+}
+.v2-revisit__week-row { display: flex; gap: 6px; }
+.v2-revisit__week-cell {
+  flex: 1;
+  height: 26px;
+  border-radius: var(--v2-radius-tag);
+  background: var(--v2-surface-sunken);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--v2-text-micro-size);
+  color: var(--v2-ink-muted);
+}
+.v2-revisit__week-cell--empty { color: var(--v2-ink-faint); }
