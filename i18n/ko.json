@@ -1353,6 +1353,9 @@
     "dayFrameMe": "그날의 나",
     "dayFrameThem": "그날의 {name}",
     "openHint": "상대 생일을 몰라도 같이 볼 수 있어요",
-    "openCta": "초대 링크로 같이 보기"
+    "openCta": "초대 링크로 같이 보기",
+    "revealWait": "{name}님이 고르면 같이 열어요",
+    "revealBoth": "{name}님도 골랐어요",
+    "revealSolo": "혼자 먼저 열기"
   }
 }

@@ -8,7 +8,7 @@
  *   b 켜짐 ∧ 생일 여덟 자리를 친 뒤 → 그대로 있다(19i-2 · 상태 분기 0).
  *   c 켜짐 ∧ room 있음 → 0 · 꺼짐 → 상대 칸 직렬화 = 켜짐 직렬화에서 손잡이 묶음만 뺀 것과 같다 · curious 상대 칸 → 0.
  *   d 손잡이 누름 → 누름 처리 동안 localStorage/sessionStorage 쓰기 0(스파이) · location.hash = ROOM_HASH.
- *   e i18n 패리티 · v2room 17 · vi = "[VI-TODO] " + ko.
+ *   e i18n 패리티 · v2room 20(17 + 12-M 카드 같이 열기 셋 — revealWait · revealBoth · revealSolo) · vi = "[VI-TODO] " + ko.
  *   f ★실렌더(360×800 · 430×932 · 같은 상태 꺼짐 대조 · N=3 같은 값): 묶음 위 요소 차이 0 · 아래 요소 차이 = 묶음 높이 + 간격 하나(±0.5) 일괄 ·
  *     ★묶음 아래 끝 ≤ 첫 화면 끝(창 높이 − 탭바 · 360 에서 넘으면 이 시험이 빨개진다 = 게이트).
  *     「다음」 아래 끝 · 첫 화면 끝 · 차이 = 수만 적는다(게이트 아님). 원자료 = _workspace/0364/DR3/render-<폭>.json · PNG 같은 곳.
@@ -247,8 +247,8 @@ test('d ★손잡이 누름 → 저장 쓰기 0 · location.hash = ROOM_HASH', {
   });
 });
 
-test('e i18n — v2room 17 키 · ko 글자 그대로 · vi = "[VI-TODO] " + ko · 새 키 둘', () => {
-  assert.equal(Object.keys(KO.v2room).length, 17, '★ko v2room 17');
+test('e i18n — v2room 20 키(17 + 12-M 셋) · ko 글자 그대로 · vi = "[VI-TODO] " + ko · 새 키 둘', () => {
+  assert.equal(Object.keys(KO.v2room).length, 20, '★ko v2room 20(17 + 카드 같이 열기 셋 · 12-M · 0429 행 3)');
   assert.equal(J(Object.keys(VI.v2room).sort()), J(Object.keys(KO.v2room).sort()), '★vi v2room 키 집합 = ko');
   for (const k of ['openHint', 'openCta']) {
     assert.equal(typeof KO.v2room[k], 'string', `ko ${k}`);

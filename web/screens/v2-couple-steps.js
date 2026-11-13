@@ -64,6 +64,8 @@ import { v2ShareButton } from './v2-share-button.js';
    ROOM_HASH 는 그리는 순간에만 읽는다(모듈 위쪽 0). */
 import { flag } from '../flags.js';
 import { ROOM_HASH } from './v2-room.js';
+/* ★12-M(판 RC34-X) — 걸음 ② 입구의 카드 같이 열기. room.reveal 이 있을 때만 닿는다(플래그 v2PairReveal 켜짐 ∧ 두 사람 방). */
+import { mountRevealStep } from './v2-room-reveal-view.js';
 
 /** 이 화면이 쓰는 팩 이름 하나(카드 이름만 `tarot` 팩에서 온다). */
 export const PACK = 'step';
@@ -501,7 +503,8 @@ function bandOf(direction, what) {
  *   partnerCalendar?: object|null,
  *   pickerLabels?: object,
  *   room?: {chipName:string, frame?:{me:string, them:string}|null, dayChip?:string|null, ttl:string,
- *     onLeave:()=>void, onPicker?:(q:HTMLElement)=>void, curiousBack?:string|null, resumeFace?:string|null}|null
+ *     onLeave:()=>void, onPicker?:(q:HTMLElement)=>void, curiousBack?:string|null, resumeFace?:string|null,
+ *     reveal?:object|null}|null
  * }} [opts] face = 관계 고르기에서 미리 골라 둘 면(저장 0 · 다시 고를 수 있다) · partner = 주입 상대(partnerOf 꼴 + 틀 라벨 이름) ·
  *   partnerCalendar = 상대 생일 칸의 달력 옵션(「나」 칸과 같은 BirthPicker calendar 옵션 · 표 없는 나라 = null = 달력 칸 0) ·
  *   pickerLabels = 그 피커의 글자(라우트가 t() 로 준다 · 이 모듈 리터럴 0) ·
@@ -605,6 +608,9 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
          ★★고른 면 칩은 **머리 오른쪽**에 선다(컴프 7e ④ 「걸음 화면에서는 오른쪽에 고른 렌즈 칩」) — 앞 판은 걸음 카드 안에서
          가로 막대로 늘었다(C2). 「오늘 고정」 글자는 **지웠다**(`0311 §3` 새 2 — 「그날 고정」은 겪는 규칙이지 말할 글자가 아니다). */
       const draw = (face) => {
+        /* ★12-M · D1 — 「골랐다」 한 비트는 면 고르기 확정(걸음 시작 · 고르지 않기 · 방 왕복 복귀 모두 이 한 길)에서 한 번 선다.
+           공개 문이 없으면(플래그 꺼짐 · 파티 · 방 밖) 이 줄은 아무 일도 안 한다. 걸음 ① 은 기다리지 않는다. */
+        if (room && room.reveal) room.reveal.markPicked();
         drawnFace = face || FACE_NONE;                      // ★방 왕복이 이 면으로 돌아온다(takeHeldFace) — 메모리뿐
         picker.hidden = true;
         steps.textContent = '';
@@ -652,7 +658,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
         };
         renderSteps(steps, coupleStepTexts(pack, paired.relation,
           cardTexts(pack, tarotPack, paired.tarot), myBand, face), labels, setRail, todays, scene,
-          room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack } : {});
+          room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack, reveal: room.reveal ? { gate: room.reveal, themName: labels.them } : null } : {});
       };
       /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */
       picker.replaceChildren();
@@ -1337,6 +1343,10 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
     return s;
   });
 
+  /* ★12-M(판 RC34-X 24b~24d) — 카드가 **처음 서는** 걸음(보통 ② 긴장)의 입구에 공개 문을 입힌다. 공개 문이 없으면 이 블록은 0(바이트 동일).
+     enter 는 그 걸음이 보이는 순간 한 번 — 앞 걸음 「다음」 이 부른다(첫 걸음이면 바로). */
+  let revealIdx = -1;
+  let revealEnter = null;
   /* ★걸음 넘김 — 컴프 글자가 없어서 표지를 단 버튼 하나다(`coupleChrome`). */
   nodes.forEach((s, i) => {
     if (i === nodes.length - 1) return;
@@ -1353,10 +1363,19 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
       if (tails.has(nodes[i + 1])) tails.get(nodes[i + 1]).hidden = tailHidden(nodes[i + 1]);
       if (shares.has(nodes[i + 1])) shares.get(nodes[i + 1]).hidden = tailHidden(nodes[i + 1]);
       next.hidden = true;
+      if (revealEnter && i + 1 === revealIdx) revealEnter();   // ★12-M — 카드가 처음 서는 걸음이 보이는 순간
       onStep(i + 2, nodes.length);
     });
     s.appendChild(next);
   });
+  /* ★12-M — 「다음」 버튼이 붙은 **뒤**에 입힌다(공개 전 「다음」 을 숨겨야 한다). 카드가 처음 서는 걸음이 첫 걸음이면 바로 입구다. */
+  if (extra.reveal && extra.reveal.gate) {
+    revealIdx = rows.findIndex((r) => r.card);
+    if (revealIdx >= 0) {
+      revealEnter = mountRevealStep(nodes[revealIdx], extra.reveal.gate, { themName: extra.reveal.themName }).enter;
+      if (revealIdx === 0) revealEnter();
+    }
+  }
   /* ★복원 — 「다음」이 붙은 **뒤**에 같은 손을 누른다(멈춘 눈 · 「끌림」 · {attract} · 「다음」 · 「굴리기」 0).
      ⛔버튼을 누르지 않는다(저장을 다시 쓰지 않는다) · 움직임 0(멈춘 그림을 바로 앉힌다). */
   if (scene.rolled && applyRolled) applyRolled();

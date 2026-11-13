@@ -13,8 +13,10 @@
 import { t, getLanguage, getCountry, LOCALE_TAG } from '../i18nClient.js';
 import { loadV2Pack } from '../v2Pack.js';
 import { judgeToday } from '../../engine/judge.js';
-import { getRoom, isError } from '../roomClient.js';
+import { getRoom, isError, pickRoom } from '../roomClient.js';
 import { startPolling } from '../poller.js';
+import { flag } from '../flags.js';
+import { createRevealGate, OFFLINE_FAIL_THRESHOLD as REVEAL_OFFLINE_THRESHOLD } from './v2-room-reveal.js';
 import { toast } from '../ui/feedback/toast.js';
 import { fieldError, revealFieldError } from '../ui/feedback/fieldError.js';
 import { ConnectionBanner } from '../ui/ConnectionBanner.js';
@@ -195,12 +197,19 @@ async function shareInvite(url) {
 /**
  * ★방 안 걸음(19c · 19d · 19e · 19h) — 궁합 면 그대로 + room 옵션. ⛔공유층 입력 = 서버 get 값 둘(덧 7).
  *   curiousBack = 「상대의 오늘 보기 ›」의 돌아올 방 주소 — 호스트(앱)만 준다 · 게스트 문서는 null(링크 0 · 0364 §16 DR2 ②).
- * @param {{room:object, meId:string, today:string, onLeave:()=>void, onPicker?:(q:HTMLElement)=>void, curiousBack?:string|null}} p
- * @returns {HTMLElement|null} 못 읽으면 null(호출부 = 19g ③)
+ * @param {{room:object, meId:string, today:string, onLeave:()=>void, onPicker?:(q:HTMLElement)=>void, curiousBack?:string|null,
+ *   onGone?:()=>void, onNet?:(failCount:number)=>void}} p
+ *   ★12-M — onGone · onNet 은 카드 같이 열기(플래그 v2PairReveal 켜짐)의 대기 폴러가 부른다. 꺼짐이면 아무도 안 부른다.
+ * @returns {HTMLElement|null} 못 읽으면 null(호출부 = 19g ③) · 공개 문이 섰으면 view.revealGate(호출부가 이탈 때 dispose)
  */
-export function roomStepsView({ room, meId, today, onLeave, onPicker, curiousBack = null, resumeFace = null }) {
+export function roomStepsView({ room, meId, today, onLeave, onPicker, curiousBack = null, resumeFace = null, onGone, onNet }) {
   const inputs = roomInputs(room, meId);
   if (!inputs || !inputs.them) return null;
+  /* ★12-M(판 RC34-X) — 플래그 켜짐 ∧ 두 사람 방(roomStepsView 는 v2 pair 방만 부른다)일 때만 공개 문이 선다.
+     꺼짐 = gate null → 아래 room 옵션에 reveal 도 onLeave 포장도 0(요청 본문 · 화면 바이트 동일). 파티 방은 이 함수에 안 온다. */
+  const gate = flag('v2PairReveal') === true && room.kind === 'pair'
+    ? createRevealGate({ roomId: room.id, meId, room, enabled: true, pick: pickRoom, fetchRoom: getRoom, poll: startPolling, onGone, onNet })
+    : null;
   const themName = (inputs.themMember.nickname && String(inputs.themMember.nickname).trim()) || t('v2steps.namePlaceholder');
   const differs = dayDiffers(room.day, today);
   const view = renderV2CoupleSteps(inputs.me, room.day, {
@@ -210,14 +219,16 @@ export function roomStepsView({ room, meId, today, onLeave, onPicker, curiousBac
       frame: differs ? { me: t('v2room.dayFrameMe'), them: t('v2room.dayFrameThem', { name: themName }) } : null,
       dayChip: differs ? t('v2room.dayChip', { date: monthDayOf(room.day) }) : null,
       ttl: t('party.ttlNotice'),
-      onLeave,
+      onLeave: gate ? () => { gate.dispose(); onLeave(); } : onLeave,
       onPicker,
       curiousBack,
       resumeFace,
+      ...(gate ? { reveal: gate } : {}),
     },
   });
   ensureRoomStyles(document);
   view.setAttribute('data-room-state', 'steps');
+  if (gate) view.revealGate = gate;
   return view;
 }
 
@@ -234,10 +245,11 @@ export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () 
   dropCoupleScene();
   let shown = null;                  // 'half' | 'steps' | 'end'
   let handle = null;
+  let revealGate = null;             // ★12-M — 카드 같이 열기 공개 문(플래그 꺼짐 = 늘 null)
   const banner = ConnectionBanner({
     message: t('offline.partyUnstable'),
     retryLabel: t('offline.retry'),
-    onRetry: () => { if (handle) handle.poke(); },
+    onRetry: () => { if (handle) handle.poke(); if (revealGate) revealGate.poke(); },
   });
   const frame = document.createElement('div');
   frame.className = 'v2-room__frame';
@@ -246,6 +258,7 @@ export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () 
   const end = (kind) => {
     shown = 'end';
     if (handle) handle.stop();
+    if (revealGate) { revealGate.dispose(); revealGate = null; }
     banner.hide();
     if (kind === 'gone') forgetRoomPointer(roomId);
     slot.replaceChildren(roomGoneView(kind, homeHref));   // ★배너째 걷는다 — 19g 는 문장 + 손잡이 하나(「다시 시도」 0 · r1)
@@ -273,6 +286,8 @@ export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () 
     banner.hide();
     const view = roomStepsView({
       room, meId: room.hostId, today: today(), onLeave, curiousBack: roomHashOf(roomId), resumeFace,
+      onGone: () => end('gone'),
+      onNet: (n) => { if (n >= REVEAL_OFFLINE_THRESHOLD) banner.show(); else banner.hide(); },
       onPicker: wasHalf ? (q) => {
         const se = document.scrollingElement || document.documentElement;
         se.scrollTop = 0;                                 // ① 위치(맨 위)
@@ -282,6 +297,8 @@ export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () 
     });
     if (!view) { end('cantOpen'); return; }
     shown = 'steps';
+    if (revealGate) revealGate.dispose();
+    revealGate = view.revealGate || null;
     frame.replaceChildren(view);
   };
 
@@ -293,7 +310,7 @@ export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () 
     },
     onError: (_e, failCount) => { if (failCount >= OFFLINE_FAIL_THRESHOLD) banner.show(); },
   });
-  return { stop: () => { if (handle) handle.stop(); } };
+  return { stop: () => { if (handle) handle.stop(); if (revealGate) { revealGate.dispose(); revealGate = null; } } };
 }
 
 /**
@@ -320,9 +337,20 @@ export async function mountGuestRoom(root, { roomId, memberId, homeHref, onLeave
     return kind;
   }
   if (roomShapeOf(room) !== 'ok') { root.replaceChildren(roomGoneView('cantOpen', homeHref)); return 'cantOpen'; }
-  const view = roomStepsView({ room, meId: memberId, today: today(), onLeave });
+  /* ★12-M — 게스트도 같은 공개 문(플래그 켜짐 ∧ 두 사람 방)을 든다. 대기 폴러의 망 실패 배너만 이 자리가 든다(호스트 배너와 같은 부품 · 같은 글자). */
+  const banner = ConnectionBanner({
+    message: t('offline.partyUnstable'),
+    retryLabel: t('offline.retry'),
+    onRetry: () => { if (view && view.revealGate) view.revealGate.poke(); },
+  });
+  const view = roomStepsView({
+    room, meId: memberId, today: today(), onLeave,
+    onGone: () => { if (view && view.revealGate) view.revealGate.dispose(); root.replaceChildren(roomGoneView('gone', homeHref)); },
+    onNet: (n) => { if (n >= REVEAL_OFFLINE_THRESHOLD) banner.show(); else banner.hide(); },
+  });
   if (!view) { root.replaceChildren(roomGoneView('cantOpen', homeHref)); return 'cantOpen'; }
-  root.replaceChildren(view);
+  if (view.revealGate) root.replaceChildren(banner.el, view);
+  else root.replaceChildren(view);
   return 'steps';
 }
 
