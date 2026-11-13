@@ -99,7 +99,7 @@ function pairLabel(key) {
   return label;
 }
 
-/** 30일 회고 — 그 기간 처음 ○ 를 누른 문장 · 마지막으로 ○ 를 누른 문장 두 칸(같은 틀 · 같은 크기 · 화살표 · 선 · 해석 0 · 컴프 23c). */
+/** 30일 회고 — 그 기간 처음 ○ 를 누른 문장 · 마지막으로 ○ 를 누른 문장 두 칸(문장은 따옴표 없이 그대로 — 컴프 23c .tws 에 바깥 따옴표가 없다 · 같은 틀 · 같은 크기 · 화살표 · 선 · 해석 0 · 컴프 23c). */
 function monthCard(decision) {
   const c = el('div', 'v2-revisit v2-revisit--month');
   c.setAttribute('data-role', 'revisit');
@@ -107,7 +107,7 @@ function monthCard(decision) {
   for (const [key, one] of [['v2revisit.monthFirst', decision.first], ['v2revisit.monthLast', decision.last]]) {
     const box = el('div', 'v2-revisit__pair-box');
     box.appendChild(pairLabel(key));
-    box.appendChild(el('div', 'v2-revisit__pair-sentence', t('v2revisit.quote').replace('{text}', one.text)));
+    box.appendChild(el('div', 'v2-revisit__pair-sentence', one.text));
     c.appendChild(box);
   }
   return c;

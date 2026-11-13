@@ -5,8 +5,7 @@
  *     무응답이면 다음 날 한 번 더 · 그다음 사라짐 · 답 = ○ △ × 한 탭 · 답한 뒤 「기억해 둘게요」 접힘.
  *   ★R5-23b · 23c 는 이 파일의 B · C 절(같은 파일 · 다른 커밋)이다.
  *
- * ★잠금은 구현을 베끼지 않는다 — `oracle()` 은 **날짜 문자열 산술(`dateUtil.shiftDate`)이 아니라 일 번호(UTC 자정 / 86400000)**로
- *   장의 문장을 다시 계산한다.
+ * ★잠금은 구현을 베끼지 않는다 — `oracle()` 은 판 논리(순서 · 창 · 조건)를 장의 문장으로 다시 적고 칸은 일 번호로 센다. ⚠️날 번호 식(Date.UTC/86400000)은 구현 `revisit.js` dayNo() 와 같다 — 그 식은 독립이 아니다.
  * ⚠️★이 잠금이 **안 보는 것**: 진짜 브라우저의 모양(옷 · 손잡이 44px · 접힘 그림) · 시계(이 파일은 시각을 읽지 않는다 — 소스 검사 R4 가 읽는 코드 0 만 본다) ·
  *   서버(이 면은 서버를 안 부른다 — fetch 가짜가 api 호출 0 만 본다) · 방(두 사람 방 · 보드)과 옛 `#/ritual` 갈래(이 면에 안 붙인다 — todayShell 이 가른다).
  */
@@ -77,7 +76,7 @@ const has = (n, cls) => typeof n.className === 'string' && n.className.split(' '
 const textsOf = (root) => root.all((n) => Boolean(n._text)).map((n) => n._text);
 const ROLE = (n, role) => n.attrs && n.attrs['data-role'] === role;
 
-/** 일 번호 — UTC 자정 / 86400000. ⛔`dateUtil.shiftDate`(문자열 산술)를 안 쓴다 = 구현과 다른 길로 다시 계산한다. */
+/** 일 번호 — UTC 자정 / 86400000. ⛔`dateUtil.shiftDate`(문자열 산술)를 안 쓴다 = 판 논리(순서 · 창 · 조건)를 장의 문장으로 다시 적는다. 날 번호 식 자체는 구현 revisit.js dayNo() 와 같다(Date.UTC/86400000) — 이 점은 독립이 아니다. */
 const dn = (s) => Math.round(Date.UTC(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10))) / 86400000);
 /** 일 번호 → 'YYYY-MM-DD' (Date 의 UTC 필드). */
 const ds = (n) => { const d = new Date(n * 86400000); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`; };
@@ -280,6 +279,15 @@ test('A8 ★플래그 꺼짐 — DOM 0 · 쓰기 0(새로 뽑기 · 다시 열�
   assert.equal(card(r), null);
   assert.equal(card(again), null);
   assert.deepEqual(listJournal(), [], '★꺼진 채로 journal 에 쓴다');
+  /* ★켰다 끈 상황 — 켜졌던 시절의 줄이 남았어도 꺼지면 DOM 0(카드 플래그 가드를 안 잠그면 빈 journal 만 재는 위 단언은 가드 없이도 초록이다). */
+  freshStart();
+  const on = '2026-11-09';
+  walkToFour(await mount(on));
+  assert.ok(card(await mount(on)), '★켜진 동안엔 카드가 선다 — 이 대조가 공허하지 않다');
+  assert.equal(listJournal().filter((e) => e.kind === 'revisit').length, 1, '켜졌던 시절의 줄 1개');
+  _resetFlags();   // 꺼짐
+  assert.equal(card(await mount(on)), null, '★꺼졌는데 저널 줄이 있다고 카드가 선다');
+  assert.equal(listJournal().filter((e) => e.kind === 'revisit').length, 1, '꺼진 동안 쓰기 0');
 });
 
 test('A9 ★시드 · 트레이스 · plan · 서버에 답 0 — 답을 쓴 날과 안 쓴 날의 계산 결과가 바이트 같다 · 호출 0', async () => {
@@ -356,7 +364,7 @@ test('A12 ★글자 — 새 키는 i18n 에만(ko · vi 같은 키 집합) · �
 
 /* ══════════════ B. R5-23b — 주간 회고(7 의 배수 날 ∧ 그 주 ○ ≥ 1) ══════════════ */
 
-/** 장의 문장으로 다시 계산한 주간 판 — 일 번호로 센다(구현의 문자열 산술과 다른 길). 30일 판은 C 절. */
+/** 장의 문장으로 다시 계산한 주간 판 — 일 번호로 센다(날 번호 식은 구현과 같고 판 논리만 다시 적었다). 30일 판은 C 절. */
 function oracleB(entries, today) {
   const T = dn(today);
   const rev = entries.filter((e) => e.kind === 'revisit');
@@ -566,8 +574,8 @@ test('C3 ★렌더 — 30일 한 장: 라벨 · 처음 ○ · 마지막 ○ 두 
   const o = t('v2revisit.glyphYes');
   assert.equal(flat(boxes[0].children[0]), t('v2revisit.monthFirst').replace('{o}', o));
   assert.equal(flat(boxes[1].children[0]), t('v2revisit.monthLast').replace('{o}', o));
-  assert.equal(flat(boxes[0].children[1]), t('v2revisit.quote').replace('{text}', '처음 문장'));
-  assert.equal(flat(boxes[1].children[1]), t('v2revisit.quote').replace('{text}', '마지막 문장'));
+  assert.equal(flat(boxes[0].children[1]), '처음 문장', '★23c .tws 는 바깥 따옴표가 없다(반입본 글자)');
+  assert.equal(flat(boxes[1].children[1]), '마지막 문장', '★23c .tws 는 바깥 따옴표가 없다(반입본 글자)');
   assert.equal(boxes[0].children[0].children.length, 3, '「처음 ○를 누른 문장」 — 글자 · ○ 굵게 · 글자 세 조각');
   assert.equal(boxes[0].children[0].children[1].className, boxes[1].children[0].children[1].className, '두 칸의 ○ 굵기가 같다');
   assert.equal(c.all((n) => ROLE(n, 'handles')).length, 0);
@@ -599,6 +607,10 @@ test('C5 ★글자 — 30일 새 키 셋(monthLabel · monthFirst · monthLast)�
   const bold = `<span style="font-weight:700;">${ko.glyphYes}</span>`;
   assert.ok(comp.includes(ko.monthFirst.replace('{o}', bold)), '컴프 23c 「처음」 줄과 다르다');
   assert.ok(comp.includes(ko.monthLast.replace('{o}', bold)), '컴프 23c 「마지막」 줄과 다르다');
+  /* 문장 본문 — 반입본 23c .tws 두 칸을 한 칸씩 읽어, 화면이 그리는 글자(따옴표 없는 그대로)와 같은지 대조한다. */
+  const tws = comp.split('class="tws">').slice(1).map((x) => x.slice(0, x.indexOf('</div>')));
+  assert.equal(tws.length, 2, '컴프 23c .tws 두 칸');
+  assert.deepEqual(tws, ['"괜찮을까요"보다 먼저 물어봐도 돼요', '"해볼게요"라고 먼저 말해 보세요'], '컴프 23c 문장 두 칸 글자');
   assert.equal(Object.keys(ko).length, 16, '★새 키 수 = 23a 10 + 23b 3 + 23c 3');
   /* 기간 낱말 · 축 · 태그 이동 서사가 글자에 없다(09장 §2-g 금지). */
   for (const k of ['monthLabel', 'monthFirst', 'monthLast']) assert.ok(!/한 달|최근|망설임|결정|변화|성장/.test(ko[k]), `${k} 에 금지 낱말`);
