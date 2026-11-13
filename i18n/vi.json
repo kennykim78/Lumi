@@ -699,10 +699,25 @@
       "ruleHint": "[VI-TODO] 한쪽으로 기울면 그때 보여드려요"
     },
     "aggregate": {
-      "title": "[VI-TODO] 이 판은",
-      "trait": "[VI-TODO] {trait} 기운이 많아요",
-      "detail": "[VI-TODO] {total} 중 {n}이 그래요",
-      "ratio": "{n} / {total}"
+      "title": "[VI-TODO] 비슷한 사람이 많이 모였어요",
+      "line": {
+        "wood": "[VI-TODO] {count}이 목(木)이에요",
+        "fire": "[VI-TODO] {count}이 화(火)예요",
+        "earth": "[VI-TODO] {count}이 토(土)예요",
+        "metal": "[VI-TODO] {count}이 금(金)이에요",
+        "water": "[VI-TODO] {count}이 수(水)예요"
+      },
+      "count": {
+        "2": "[VI-TODO] 둘",
+        "3": "[VI-TODO] 셋",
+        "4": "[VI-TODO] 넷",
+        "5": "[VI-TODO] 다섯",
+        "6": "[VI-TODO] 여섯",
+        "7": "[VI-TODO] 일곱",
+        "8": "[VI-TODO] 여덟",
+        "9": "[VI-TODO] 아홉",
+        "10": "[VI-TODO] 열"
+      }
     },
     "ranking": {
       "title": "Xếp hạng hợp gu",

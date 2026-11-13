@@ -145,31 +145,31 @@ const roomOf = (n, id) => ({
   })),
 });
 
-test('G1 ★문안을 값에서 만든다 — 컴프의 틀이 `N`·`전체` 로 채워진다', () => {
+test('G1 ★집계 카드 문안은 값(원소 · 수)에서 고른다 — 틀이 `N`·`전체` 로 채워지던 옛 방식은 끝났다(0429 행 6)', () => {
   const board = generateBoard(roomOf(6, 'r-web-agg'), pack(), { closeFriends: true });
   const agg = board.aggregate;
   const el = render(board);
   if (!agg.shown) { assert.ok(true, '이 판은 규칙을 못 넘겼다 — G3 이 그 자리를 본다'); return; }
   const text = allText(el);
-  // ★값이 실제로 문장에 들어갔는지 — 틀만 있고 값이 없으면 자리표시가 새어 나온다.
-  assert.ok(text.includes(String(agg.n)), `해당 인원 ${agg.n} 이 문장에 없다`);
-  assert.ok(text.includes(String(agg.total)), `전체 ${agg.total} 이 문장에 없다`);
-  assert.equal(text.includes('{n}'), false, '자리표시가 화면에 노출되면 안 된다');
-  assert.equal(text.includes('{total}'), false);
-  assert.equal(text.includes('{trait}'), false);
+  // 부연 = 고유어 수 + 원소별 통째 문장(전수 5×9 는 boardAggregateCopy.test.js B3 이 잠근다).
+  assert.ok(text.includes(tr(`board.aggregate.line.${agg.traitKey}`, { count: tr(`board.aggregate.count.${agg.n}`) })),
+    `${agg.traitKey}/${agg.n}: 부연이 원소·수에서 안 골라졌다`);
+  assert.equal(text.includes('{count}'), false, '자리표시가 화면에 노출되면 안 된다');
   assert.equal(text.includes('board.aggregate'), false, 'i18n 키가 새어 나오면 안 된다');
-  // 성향 이름은 `element.*` 라벨을 재사용한다(하드코딩 0).
-  assert.ok(text.includes(tr(`element.${agg.traitKey}`)), '성향 라벨이 t() 를 안 거쳤다');
 });
 
-test('G2 ★★문구에 임계값을 박지 않는다(조건 2ⓔ)', () => {
+test('G2 ★★문구에 임계값 · 분모를 박지 않는다(조건 2ⓔ · 0429 행 6 — 새 15 키 전부)', () => {
   /* 규칙은 **낼지 말지**만 정한다. 화면이 「둘 이상이어야 해요」처럼 임계를 말하면
-   *   ★**규칙이 문구가 되어** 규칙을 바꿀 때 문구까지 따라 바뀌어야 한다(사본이 하나 더 생긴다). */
-  for (const key of ['board.aggregate.title', 'board.aggregate.trait',
-    'board.aggregate.detail', 'board.aggregate.ratio']) {
+   *   ★**규칙이 문구가 되어** 규칙을 바꿀 때 문구까지 따라 바뀌어야 한다(사본이 하나 더 생긴다).
+   *   ⚠️숫자 검사는 **아라비아 숫자**만 본다 — 고유어 수(둘~열)는 값이 아니라 말이다(옛 `{n}`·`{total}` 자리표시 잠금은 폐기). */
+  const keys = ['board.aggregate.title'];
+  for (const e of ['wood', 'fire', 'earth', 'metal', 'water']) keys.push(`board.aggregate.line.${e}`);
+  for (let n = 2; n <= 10; n++) keys.push(`board.aggregate.count.${n}`);
+  assert.equal(keys.length, 15);
+  for (const key of keys) {
     const s = tr(key);
     assert.notEqual(s, key, `${key}: i18n 에 없다`);
-    assert.equal(/\d/.test(s.replace(/\{[a-z]+\}/g, '')), false,
+    assert.equal(/d/.test(s.replace(/{[a-z]+}/g, '')), false,
       `${key}: 문구에 숫자가 박혀 있다 — 값은 자리표시로만 들어와야 한다`);
     assert.equal(/둘 이상|이상이어야|최소/.test(s), false, `${key}: 문구가 임계값을 말한다`);
   }

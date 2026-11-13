@@ -508,36 +508,52 @@ function renderEmptySlotCard(kind, labelOf, t, ctx = {}) {
   return el;
 }
 
+/* ★집계 카드 글자(0429 §4 행 6 · R4-B2 · 반입본 22a~22c + 감독 확정).
+ *   부연은 **원소마다 통째 문장**이다(받침에 따라 조사가 갈려서 한 틀로 못 만든다) — 키 이름은
+ *   엔진 `topElementTally` 가 내는 원소 키(wood·fire·earth·metal·water) 그대로, 새 매핑은 없다.
+ *   `{count}` 는 고유어 수(둘~열). 범위 n 2~10 = `aggregateVerdict` 양쪽 ≥ 2 · `PARTY_MAX_MEMBERS` 12
+ *   (시험 `boardAggregateCopy.test.js` 가 정의대로 다시 계산해 잠근다). ★범위 밖이면 **터진다**(폴백 0). */
+const AGG_LINE_KEY = Object.freeze({
+  wood: 'board.aggregate.line.wood',
+  fire: 'board.aggregate.line.fire',
+  earth: 'board.aggregate.line.earth',
+  metal: 'board.aggregate.line.metal',
+  water: 'board.aggregate.line.water',
+});
+const AGG_COUNT_KEY = Object.freeze({
+  2: 'board.aggregate.count.2',
+  3: 'board.aggregate.count.3',
+  4: 'board.aggregate.count.4',
+  5: 'board.aggregate.count.5',
+  6: 'board.aggregate.count.6',
+  7: 'board.aggregate.count.7',
+  8: 'board.aggregate.count.8',
+  9: 'board.aggregate.count.9',
+  10: 'board.aggregate.count.10',
+});
+
 /**
- * ★**집계 카드**(정본 `14c`·`14g` · 2026-08-24 · 지시 0082 조건 2).
+ * ★**집계 카드**(정본 `14c`·`14g` · 2026-08-24 · 지시 0082 조건 2 · 글자는 0429 행 6 에서 교체).
  *
- * ★**문안을 값에서 만든다.** 컴프의 「다섯 중 셋이 자정을 넘겨요」는 **고정 문안이 아니라
- *   `N`·`전체` 로 만들어지는 자리**였고, 우리는 그것을 리터럴로 읽고 못 박았다(`0082 §1`).
- *
- * ⚠️ **문구에 숫자를 박지 않는다**(조건 2ⓔ) — 임계값(`둘 이상`)도 화면에 안 쓴다.
+ * DOM 줄 = **제목 1 + 부연 1**(옛 `detail`·`ratio` 줄 0 · 분모·임계값을 화면에 안 쓴다).
  *   규칙은 **낼지 말지**만 정하고, 못 내면 **빈 자리 카드**가 그 자리를 지킨다.
- * ⚠️ 문구 전량 `t()` 경유(불변 #2) · 성향 이름은 `t('element.*')` 재사용.
+ * ⚠️ 문구 전량 `t()` 경유(불변 #2).
  */
 function renderAggregateCard(agg, t) {
+  const lineKey = Object.hasOwn(AGG_LINE_KEY, agg.traitKey) ? AGG_LINE_KEY[agg.traitKey] : undefined;
+  const countKey = Object.hasOwn(AGG_COUNT_KEY, String(agg.n)) ? AGG_COUNT_KEY[agg.n] : undefined;
+  if (!lineKey) throw new Error(`aggregate card: unknown element "${agg.traitKey}"`);
+  if (!countKey) throw new Error(`aggregate card: n=${agg.n} outside 2..10`);
   const el = document.createElement('div');
   el.className = 'board-card board-card--aggregate';
   const title = document.createElement('p');
-  title.className = 'board-card__label';
+  title.className = 'board-card__line';   // 제목 = 본문층(부연만 캡션층)
   title.textContent = t('board.aggregate.title');
-  const trait = document.createElement('p');
-  trait.className = 'board-card__line';
-  trait.textContent = t('board.aggregate.trait').replace('{trait}', t(`element.${agg.traitKey}`));
-  const detail = document.createElement('p');
-  detail.className = 'board-card__hint';
-  const fill = (s) => String(s).replace('{n}', String(agg.n)).replace('{total}', String(agg.total));
-  detail.textContent = fill(t('board.aggregate.detail'));
-  const ratio = document.createElement('span');
-  ratio.className = 'board-card__ratio';
-  ratio.textContent = fill(t('board.aggregate.ratio'));
+  const line = document.createElement('p');
+  line.className = 'board-card__hint';
+  line.textContent = t(lineKey, { count: t(countKey) });
   el.appendChild(title);
-  el.appendChild(trait);
-  el.appendChild(detail);
-  el.appendChild(ratio);
+  el.appendChild(line);
   return el;
 }
 

@@ -41,7 +41,7 @@ test('R3 ★★분모의 한글 필터가 버리는 것은 **기계 id · 개발
   const files = [...readdirSync(join(ROOT, 'content', 'ko')).filter((f) => /\.json$/.test(f)).map((f) => join(ROOT, 'content', 'ko', f)),
     join(ROOT, 'i18n', 'ko.json')];
   // 허용 세 부류 — **이름을 붙여 센다**(목록에 없는 걸 눈감으면 비교가 아니다).
-  //   ① 기계 id   ② 개발 주석(`_comment`)   ③ 슬롯만 든 틀(`{n} / {total}` · `yeona {version}`)
+  //   ① 기계 id   ② 개발 주석(`_comment`)   ③ 슬롯만 든 틀(`{link} · {pair}` · `yeona {version}`)
   const kinds = { id: 0, comment: 0, slot: 0 };
   const bad = [];
   for (const f of files) {
@@ -57,7 +57,12 @@ test('R3 ★★분모의 한글 필터가 버리는 것은 **기계 id · 개발
   }
   assert.deepEqual(bad, [], '한글 없는 12자 이상 셀에 **문장**이 섞였다 — 분모를 잘못 좁혔다');
   assert.ok(kinds.id > 500, `기계 id ${kinds.id} — 분류가 무너졌다`);
-  assert.ok(kinds.comment >= 2 && kinds.slot >= 3, `주석 ${kinds.comment} · 슬롯틀 ${kinds.slot} — 예외를 세지 못했다`);
+  /* ★0429 행 6(R4-B2) — 슬롯틀 셋 → **둘**. 셋째였던 `board.aggregate.ratio`(`{n} / {total}`)가 집계 카드에서 지워졌다
+   *   (이유: 새 집계 카드 DOM 은 제목 1 + 부연 1 이라 분모 줄이 없다 · 22b·22c 에 그 줄이 없다).
+   *   「이상」으로 느슨하게 두지 않고 **이름 붙은 목록**을 정의대로(위 분류 규칙으로 다시 센 값) 잠근다 —
+   *   남은 둘은 `share.sheet.linkWith`(`{link} · {pair}`) · `settings.version`(`yeona {version}`). */
+  assert.ok(kinds.comment >= 2, `주석 ${kinds.comment} — 예외를 세지 못했다`);
+  assert.equal(kinds.slot, 2, `슬롯틀 ${kinds.slot} — 남은 둘(share.sheet.linkWith · settings.version)이어야 한다`);
 });
 
 test('R4 ★분모가 0 이 되지 않는다(자가 조용히 비는 것을 막는다)', () => {
