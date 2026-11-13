@@ -690,6 +690,25 @@
     "shareAll": "Chia sẻ tất cả",
     "viewingCount": "[VI-TODO] {count}명이 함께 보는 중",
     "empty": "Chưa có thẻ nào để hiển thị",
+    "queue": {
+      "head": "[VI-TODO] 케미 보드 · {count}명",
+      "step": "[VI-TODO] {n}단계 / 3",
+      "act": {
+        "gather": "[VI-TODO] 모이기",
+        "open": "[VI-TODO] 카드 열기",
+        "wrap": "[VI-TODO] 마무리"
+      },
+      "title": "[VI-TODO] 오늘 이 모임에 비밀이 {count}개 있어요",
+      "hint": "[VI-TODO] 하나씩 뒤집으면서 봐요. 순서는 마음대로",
+      "gate": {
+        "title": "[VI-TODO] 친한 친구끼리만 열어요",
+        "body": "[VI-TODO] 서로 편한 사이에서만 켜 주세요. 특정 사람을 콕 집는 이야기는 나오지 않아요.",
+        "skip": "[VI-TODO] 오늘은 넘길게요",
+        "accept": "[VI-TODO] 우리 그런 사이예요"
+      },
+      "openOne": "[VI-TODO] 하나 열기",
+      "remaining": "[VI-TODO] {count}개 남았어요"
+    },
     "emptySlot": {
       "title": "[VI-TODO] 오늘은 이 카드가 없어요",
       "hint": "[VI-TODO] 빠진 사람이 많은 날엔 건너뛰어요",

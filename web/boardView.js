@@ -17,6 +17,7 @@ import { peopleFromRaw } from '../engine/person.js';
 import { seatingRing } from './ui/charts.js';
 import { Mascot, mascotForSituation } from './ui/mascot.js';
 import { isSpicyOptedOut } from './settingsStore.js';
+import { createQueueState, createQueuePanel, QUEUE_SPICY_KIND } from './boardQueue.js';
 /** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */
 const KIND_KEY = {
   bestMatch: 'card.bestMatch',
@@ -620,6 +621,32 @@ export function BoardView(board, labels, onShare) {
     return wrap;
   }
 
+  /* ★R4-14a(0429 §4 행 8 · 플래그 `boardQueue`) — `labels.queue` 가 있을 때만 큐가 선다. 호출부가 플래그 꺼짐이면 그 키를 **아예 안 넣으므로**
+   *   아래 `put*` 은 전부 예전의 `wrap.appendChild` 그대로다(꺼짐 = DOM 바이트 동일 · 시험 Q2). 큐 상태는 이 함수 안 로컬이다 —
+   *   `board` 도 시드도 서버도 안 건드린다(렌즈 선택 · 0415 §2-1). */
+  const queueOn = !!labels.queue;
+  const qItems = [];   // 덮이는 카드(열리는 순서 = 등록 순서)
+  const qWrap = [];    // 마무리 막에서야 서는 구역(좌석 · 빈 자리 · 랭킹 · 전체 공유)
+  let qSlot = null;
+  if (queueOn) {
+    qSlot = document.createElement('div');
+    wrap.appendChild(qSlot);
+  }
+  const putItem = (parent, node, spicy) => {
+    if (queueOn) {
+      node.className = `${node.className} board-queue__item`;
+      qItems.push({ id: `q${qItems.length}`, spicy, el: node });
+    }
+    parent.appendChild(node);
+  };
+  const putWrap = (parent, node) => {
+    if (queueOn) {
+      node.className = `${node.className} board-queue__wrap`;
+      qWrap.push(node);
+    }
+    parent.appendChild(node);
+  };
+
   // V6-4c 콤프 3d 재배치: 오늘의 케미 1위(강조 카드) → 자리 추천 → 역할 2열(분위기메이커·게임 우선).
   const best = cards.find((c) => c.kind === 'bestMatch');
   if (best) {
@@ -632,7 +659,7 @@ export function BoardView(board, labels, onShare) {
     } else {
       hero.appendChild(renderBoardCard(best, board, labelOf, t, onShare));
     }
-    wrap.appendChild(hero);
+    putItem(wrap, hero, false);
   }
 
   // 자리 추천(seating ring · 모임 전속) — bestMatch 직후(콤프 순서). labels.seating 주입 시에만.
@@ -666,7 +693,7 @@ export function BoardView(board, labels, onShare) {
       }
     }
     const seatEl = seatingSection(plan, seatingLabels);
-    if (seatEl) wrap.appendChild(seatEl);
+    if (seatEl) putWrap(wrap, seatEl);
   }
 
   // 역할 2열(콤프: 분위기 메이커 · 게임 추천 선두). 나머지 카드(술값·MVP·리더 등)는 하위 유지(정보 손실 0).
@@ -689,23 +716,26 @@ export function BoardView(board, labels, onShare) {
     const grid = document.createElement('div');
     grid.className = 'board-roles';
     if (agg) {
-      grid.appendChild(agg.shown
-        ? renderAggregateCard(agg, t)
+      if (agg.shown) putItem(grid, renderAggregateCard(agg, t), false);
+      else {
         /* ⚠️집계 카드는 **인원 규칙이 없다**(`MIN_MEMBERS_BY_KIND` 에 `aggregate` 가 없다 →
          *   `minMembersFor` 폴백 2) — 그래서 memberCount 를 넘겨도 결원 판이 그대로 나온다.
          *   ★그 자리는 「규칙을 통과 못 했다」지 「인원이 모자라다」가 아니다. */
-        : renderEmptySlotCard('aggregate', labelOf, t, { memberCount, locale: labels.locale }));
+        putWrap(grid, renderEmptySlotCard('aggregate', labelOf, t, { memberCount, locale: labels.locale }));
+      }
     }
-    for (const card of rest) grid.appendChild(renderBoardCard(card, board, labelOf, t, onShare));
+    for (const card of rest) {
+      putItem(grid, renderBoardCard(card, board, labelOf, t, onShare), card.kind === QUEUE_SPICY_KIND);
+    }
     for (const s of emptySlots) {
-      grid.appendChild(renderEmptySlotCard(s.kind, labelOf, t, { memberCount, locale: labels.locale }));
+      putWrap(grid, renderEmptySlotCard(s.kind, labelOf, t, { memberCount, locale: labels.locale }));
     }
     wrap.appendChild(grid);
   }
 
   // 페어 랭킹 리더보드(F3) — labels.ranking 주입 시에만(모임 레시피). 보드 열기 시점 스냅샷.
   if (labels.ranking) {
-    wrap.appendChild(rankingSection((board && board.ranking) || [], labels.ranking));
+    putWrap(wrap, rankingSection((board && board.ranking) || [], labels.ranking));
   }
 
   // 전체 공유(단일 primary CTA).
@@ -715,7 +745,21 @@ export function BoardView(board, labels, onShare) {
     share.className = 'btn btn--primary btn--block tap';
     share.textContent = labels.shareAll;
     share.addEventListener('click', () => onShare(board));
-    wrap.appendChild(share);
+    putWrap(wrap, share);
+  }
+
+  if (queueOn) {
+    /* 큐 상태 → 보임 반영. 상태는 여기 로컬이다(board · 시드 · 서버 무접촉). */
+    const state = createQueueState(qItems);
+    let panel = null;
+    const sync = () => {
+      for (const it of qItems) it.el.hidden = !state.isShown(it.id);
+      for (const n of qWrap) n.hidden = state.act() !== 3;
+      if (panel) panel.update();
+    };
+    panel = createQueuePanel(t, state, { memberCount, onChange: sync });
+    qSlot.appendChild(panel.el);
+    sync();
   }
 
   return wrap;

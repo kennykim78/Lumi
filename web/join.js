@@ -28,6 +28,7 @@ import {
   forgetActiveRoom,
 } from './roomClient.js';
 import { startPolling } from './poller.js';
+import { flag } from './flags.js';
 import { loadEnginePack, loadDiscoveryPack } from './contentClient.js';
 // CW-C W-B: 발견 경험 블록(C-2 왜? · C-6 내일 예고). 게스트 보드는 host(app.js)와 **대칭**으로
 //   같은 헬퍼·같은 근거(combo)·같은 salt 를 쓴다 — 두 표면의 문구가 갈리지 않게.
@@ -612,6 +613,8 @@ function renderJoinedParty(root, roomId) {
           shareAll: t('board.shareAll'),
           empty: t('board.empty'),
           locale: getLanguage(), // ★0172 — 호스트와 대칭(빈 자리 인원 판의 조사 해소)
+          // R4-14a(플래그 boardQueue · 기본 꺼짐) — 호스트와 대칭. 꺼짐이면 이 키가 **아예 없다**(보드 화면 바이트 동일).
+          ...(flag('boardQueue') ? { queue: true } : {}),
           // V6-1 콤프 3d 무드 헤더(게스트 — 호스트와 대칭). 방 이름 부재 → board.title, 부제=인원.
           head: {
             situation: 'party',
