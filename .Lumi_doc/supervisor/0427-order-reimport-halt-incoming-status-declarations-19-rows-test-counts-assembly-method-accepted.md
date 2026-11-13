@@ -5,8 +5,8 @@ seq:        0427
 선행:        0425
 발신:        2026-11-12T10:29+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-11-12T10:27+0900`(예상 절 작성 직전) · `git rev-parse --short HEAD` = `16d17bb` · `ls .Lumi_doc/supervisor | grep ^042` = 0421 · 0423 · 0425 · `0425` 의 `다음보고: 0426` 은 예약(README §2) · `find -name "042[6-9]*"` 0 → **0427**
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     0428 이 닫음 — INCOMING_STATUS 19행 미구현 · IN3 · T1b · CB4 갱신 · fetchedVia 정정 = e77a512 · 28d20bf · Opus qa VERIFIED(_workspace/0427/qa-report.md) · 미확인 넷 가름 = 0428 §4
 다음보고:     0428
 읽은시각:     —
 ---
