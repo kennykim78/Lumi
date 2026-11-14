@@ -335,6 +335,10 @@
   --board-flip-confetti-red:    #D9564C; /* 22a 색종이 빨강 */
   --board-echo-dot:          #D8D3C9; /* 22b 점(.ecd) */
   --board-echo-hint-size:    12px;    /* 22b 「탭하면 사라져요」(.ech) */
+
+  /* Replay 카드 컴포넌트 토큰(FX-D · design.md §2.18) — 22d 「이 멤버 저장」 버튼 면. 홈 히어로 CTA 토큰(--home-hero-cta-bg)을 다른 역할에서 빌리던 것을 갈랐다.
+     ★테마 고정: :root 에만 있고 다크 블록에는 재선언이 없다. 출처 = RC32-V 22d :208 (원자료 _workspace/0431/fxd/sources.txt). */
+  --replay-save-bg:          #C9843F; /* 22d 「이 멤버 저장」 버튼 면 */
 }
 
 /**

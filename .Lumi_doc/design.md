@@ -169,6 +169,18 @@ LUMI는 전통적인 "신비롭고 복잡한 운세앱"의 외형을 **철저히
 - **대비 계산(출처):** Codex 1회차(`_workspace/0430/codex-design/r1/NOTES.md` · `contrast.json`) + PM 재계산(상대휘도 정의: 채널 s≤0.04045 → s/12.92, 아니면 ((s+0.055)/1.055)^2.4 · L=0.2126R+0.7152G+0.0722B · (L밝+0.05)/(L어두+0.05)). 시안 = `_workspace/0430/codex-design/r1/ct.html`.
 - 정의 = `public/assets/tokens.css` `:root` + 다크 두 블록. 잠금 = `web/actionHelpTokens.test.js`.
 
+### 2.18 Replay 카드 컴포넌트 토큰 ★ FX-D (0431 행 2 · 통 A)
+
+컴프에 값이 **글자로 있는** 리터럴만 추출한다(§2.16 과 같은 규율 — 컴프에 없는 값은 여기 넣지 않는다). 이유: `.board-replay__save`(22d 「이 멤버 저장」)가 홈 히어로 CTA 토큰 `--home-hero-cta-bg` 를 **다른 역할에서 빌려** 쓰고 있었다(교차 역할 참조 — `tokens.css` §2.15 가 금지하는 꼴 · 다크에서 `--home-hero-cta-bg` 는 `--token-mid-fg` 로 갈린다). 값은 같고 이름만 역할로 갈랐다.
+
+| 토큰 | 값 | 출처(판 · 줄) | 테마 | 소비 |
+|---|---|---|---|---|
+| `--replay-save-bg` | `#C9843F` | RC32-V `22d` :208 (`이 멤버 저장` 버튼 `background`) | 고정(다크 재선언 0) | `.board-replay__save`(`public/assets/base.css`) |
+
+- 정의 = `public/assets/tokens.css` `:root` 끝 블록(다크 두 블록에 재선언 없음 — 앰버 면은 라이트 · 다크에서 같은 값). 원자료(grep 줄) = `_workspace/0431/fxd/sources.txt`. 잠금 = `web/boardReplayFxd.test.js` R22.
+- 글자색은 기존 `--color-on-primary` 그대로(대비는 §2.17 「버튼 배경 제외」 항 · 별도 검토 대상 — 이 절은 건드리지 않는다).
+- 22i 빈 상태 안내 · 행 메타 글자색은 §2.17 `--action-help-fg` 로 간다(CT-1 규칙이 22i 의 faint 지정보다 우선 — Kenny 2026-11-14 18:16 이 판보다 늦은 결정 · 판 개정은 Codex 2회차).
+
 ---
 
 ## 3. 에셋 및 일러스트 제작 가이드 (Asset Generation Rules)
