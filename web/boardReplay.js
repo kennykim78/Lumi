@@ -141,9 +141,12 @@ export function createReplayList(t, list, ctx) {
   root.append(mk('div', 'board-replay-list__head', t('board.replay.listHead')));
   for (const h of arr) {
     const n = Array.isArray(h.memberNicknames) ? h.memberNicknames.length : 0;
+    // 행 제목(22i 각주 · 0432 RB-9) = 그 판에 14d 가 섰으면 22f Event 제목 · 아니면 집계 제목 · 둘 다 없으면 「{n}명 모임」.
+    // 14d 성립은 저장된 기록만으로 다시 계산한다 — agg 는 집계가 뜬 판에만 저장되고(history.js) 14d 조건 = 나무 + n≥2(boardEvent.createEventCard 와 같은 조건 · 새 필드 0).
     let title = null;
     if (validAgg(h.agg)) {
-      try { title = aggregateTexts(h.agg, t).title; } catch { title = null; }
+      if (h.agg.traitKey === COMPOSITION_TRAIT) title = t('board.event.title');
+      else { try { title = aggregateTexts(h.agg, t).title; } catch { title = null; } }
     }
     if (!title) title = t('history.memberCountTitle', { count: n });
     const row = mk('a', 'board-replay-row tap');

@@ -338,7 +338,8 @@ test('R14 ★목록: 행 = 그날 대표 문장(집계 제목 · 없으면 「{n
   assert.equal(rows.length, 2);
   assert.equal(rows[0].tag, 'a');
   assert.equal(rows[0].getAttribute('href'), `#/history/${encodeURIComponent('a/b')}`);
-  assert.equal(byClass(rows[0], 'board-replay-row__title')[0]._text, '비슷한 사람이 많이 모였어요');
+  // 0432 RB-9 개정: 14d 가 섰던 판(나무 + n≥2)의 행 제목 = 22f Event 제목 · 안 선 판은 집계 제목(web/boardFixedSurface.test.js RB9 가 값 전수를 본다).
+  assert.equal(byClass(rows[0], 'board-replay-row__title')[0]._text, t('board.event.title'));
   assert.equal(byClass(rows[0], 'board-replay-row__meta')[0]._text, 'D(2026-08-01) · 케미 보드 · 5명');
   assert.equal(byClass(rows[1], 'board-replay-row__title')[0]._text, '4명 모임');
   assert.equal(byClass(rows[1], 'board-replay-row__meta')[0]._text, 'D(2026-07-26) · 케미 보드 · 4명');

@@ -162,3 +162,19 @@ const R = await import('./boardReplay.js');
 const YESTERDAY = '2026-11-13';
 const snapOf = (over = {}) => ({ roomId: 'r1', date: YESTERDAY, memberNicknames: ['A', 'B', 'C', 'D'], agg: { traitKey: 'wood', n: 4 }, ...over });
 const titleOf = (snap) => byClass(R.createReplayList(t, [snap], { dateLabel: (d) => d }), 'board-replay-row__title')[0]._text;
+
+test('RB9 ★행 제목 = 그 판에 14d 가 섰으면 22f Event 제목 · 아니면 집계 제목 · 둘 다 없으면 「{n}명 모임」 (저장된 기록만으로 · 새 키 0)', () => {
+  assert.equal(titleOf(snapOf({ agg: { traitKey: 'wood', n: 4 } })), t('board.event.title'), '나무 판 n≥2 = 14d 섰다 → Event 제목');
+  assert.equal(titleOf(snapOf({ agg: { traitKey: 'wood', n: 2 } })), t('board.event.title'));
+  for (const traitKey of ['fire', 'earth', 'metal', 'water']) assert.equal(titleOf(snapOf({ agg: { traitKey, n: 3 } })), t('board.aggregate.title'), `${traitKey} 판 = 집계 제목`);
+  assert.equal(titleOf(snapOf({ agg: undefined })), '4명 모임');
+  assert.equal(titleOf(snapOf({ agg: { traitKey: 'wood', n: 99 } })), '4명 모임', '범위 밖 집계는 14d 도 집계도 아니다');
+  assert.equal(titleOf(snapOf({ agg: { traitKey: 'wood', n: 1 } })), '4명 모임', 'n<2 = 14d 안 선다');
+  // 같은 날 같은 구성의 두 판은 같은 제목(정본대로) — 날짜 · 인원 줄이 가른다
+  const rows = byClass(R.createReplayList(t, [snapOf({ roomId: 'a' }), snapOf({ roomId: 'b' })], { dateLabel: (d) => d }), 'board-replay-row__title').map((x) => x._text);
+  assert.equal(rows[0], rows[1]);
+  const src = read('web/boardReplay.js');
+  const listFn = src.slice(src.indexOf('export function createReplayList'), src.indexOf('export function createHistoryEntry'));
+  assert.match(listFn, /t\('board\.event\.title'\)/, '목록 함수가 14d 제목 키를 안 읽는다');
+  assert.match(listFn, /t\('history\.memberCountTitle', \{ count: n \}\)/);
+});

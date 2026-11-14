@@ -56,9 +56,11 @@ test('R19 ★ⓒ 22d 타일 최대 2장 — 나무 판만 「모임 성향」 + 
   assert.equal(byClass(R.createReplayCard(t, snapOf({ agg: undefined }), {}), 'board-replay__tile').length, 0);
 });
 
-test('R20 ★ⓓ① 22i 행 제목 = 집계 제목 또는 「{n}명 모임」 — 「오늘은…」 직시 문장(Event 제목 등)이 행 제목으로 가는 경로 0(값 + 소스)', () => {
+/* ★R20 은 0432 RB-9 로 **개정**됐다(옛 규칙 「Event 제목이 행 제목으로 가는 경로 0」 = 0431 ⓓ① → 22i 각주 「행 제목 = 그날의 대표 문장(22b 집계 카드 · 22f Event 제목)」 이 이긴다).
+   새 규칙(14d 섰으면 Event 제목)의 잠금은 web/boardFixedSurface.test.js RB9 — 여기서는 14d 가 안 선 판(나무 아님)만 옛 규칙 그대로 본다. */
+test('R20 ★ⓓ① 22i 행 제목(14d 안 선 판) = 집계 제목 또는 「{n}명 모임」 — 나무 판은 RB9 가 본다(0432 개정)', () => {
   const rows = [
-    ...ELEMENTS.map((traitKey) => snapOf({ roomId: `e-${traitKey}`, agg: { traitKey, n: 3 } })),
+    ...ELEMENTS.filter((e) => e !== 'wood').map((traitKey) => snapOf({ roomId: `e-${traitKey}`, agg: { traitKey, n: 3 } })),
     snapOf({ roomId: 'none', agg: undefined, memberNicknames: ['A', 'B', 'C'] }),
     snapOf({ roomId: 'bad', agg: { traitKey: 'wood', n: 99 }, memberNicknames: ['A', 'B', 'C', 'D'] }),
   ];
@@ -74,7 +76,7 @@ test('R20 ★ⓓ① 22i 행 제목 = 집계 제목 또는 「{n}명 모임」 �
   assert.equal(titles[titles.length - 1], '4명 모임');
   const src = read('web/boardReplay.js');
   const listFn = src.slice(src.indexOf('export function createReplayList'), src.indexOf('export function createHistoryEntry'));
-  assert.equal(/board\.event\./.test(listFn), false, '목록 함수가 board.event.* 글자를 읽는다');
+  assert.deepEqual(listFn.match(/board\.event\.[\w.]+/g), ['board.event.title'], '목록 함수가 읽는 board.event.* 키는 14d 제목 하나뿐이다(0432 RB-9)');
   assert.match(listFn, /t\('history\.memberCountTitle', \{ count: n \}\)/, '「{n}명 모임」 폴백 키가 아니다');
   assert.equal(KO.history.memberCountTitle, '{count}명 모임');
 });
