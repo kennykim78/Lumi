@@ -14,7 +14,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { testsLastFile, isTimeoutError, testsTimeoutMs, testsVerdict, failLog, testsFailDetail, DEFAULT_TESTS_TIMEOUT_MS, TESTS_TIMEOUT_ENV } from './qa-tests-verdict.mjs';
+import { testsLastFile, isMaxBufferError, testsMaxBuffer, DEFAULT_TESTS_MAX_BUFFER, MAX_BUFFER_ENV, isTimeoutError, testsTimeoutMs, testsVerdict, failLog, testsFailDetail, DEFAULT_TESTS_TIMEOUT_MS, TESTS_TIMEOUT_ENV } from './qa-tests-verdict.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // 실측 모양(probe-timeout.raw.txt 에서 옮김)
@@ -85,11 +85,11 @@ test('T5 duration_ms 매 판정 · 기존 판정 보존', () => {
 test('T6 qa-gate 가 이 판정을 부른다 — 옛 인라인 판정 · 600000 상한 0', () => {
   const src = readFileSync(join(ROOT, '.claude/skills/lumi-qa/qa-gate.mjs'), 'utf8');
   const count = (s) => src.split(s).length - 1;
-  assert.equal(count('import { isTimeoutError, testsTimeoutMs, testsVerdict, testsFailDetail, testsLastFile } from "../../../tools/qa-tests-verdict.mjs";'), 1, 'import 줄');
+  assert.equal(count('import { isTimeoutError, isMaxBufferError, testsMaxBuffer, testsTimeoutMs, testsVerdict, testsFailDetail, testsLastFile } from "../../../tools/qa-tests-verdict.mjs";'), 1, 'import 줄');
   assert.equal(count('timedOut: isTimeoutError(e, { durationMs, timeoutMs: timeout })'), 1, 'run() 이 타임아웃을 가른다');
   assert.equal(count('const timeoutMs = testsTimeoutMs(process.env);'), 1, '상한을 환경변수에서 읽는다');
   assert.equal(count('const r = run("npm test --silent", ROOT, timeoutMs);'), 1, 'tests 축이 그 상한을 쓴다');
-  assert.equal(count('const tv = testsVerdict({ ok: r.ok, timedOut: r.timedOut, out: r.out, durationMs: r.durationMs, timeoutMs });'), 1, '판정 호출');
+  assert.equal(count('const tv = testsVerdict({ ok: r.ok, timedOut: r.timedOut, bufferExceeded: r.bufferExceeded, maxBuffer: testsMaxBuffer(process.env), out: r.out, durationMs: r.durationMs, timeoutMs });'), 1, '판정 호출');
   assert.equal(count('run("npm test --silent", ROOT, 600000)'), 0, '옛 600s 상한이 남아 있다');
   assert.equal(count('const empty = counted && n === 0;'), 0, '옛 인라인 판정이 남아 있다');
 });
@@ -226,4 +226,61 @@ test('T17 0358 T7 qa F1 — 종료 0 인데 축 판정이 FAIL(0 개 실행)이�
   assert.ok(!/^# qa-gate tests: PASS/.test(lf.content), `축 FAIL 인데 머리가 PASS 다: ${lf.content.split('\n')[0]}`);
   assert.match(lf.content, /^# qa-gate tests: FAIL/);
   assert.ok(lf.content.includes('HEAD abc1234') && lf.content.includes(zeroOut), '머리(HEAD·시각) 뒤에 원문이 없다');
+});
+
+/* ── CI-1(0430 §4-3 행 2) — maxBuffer · ENOBUFS 라벨 ─────────────────────────────────────
+ *   CI 에서 TAP 출력이 execSync 기본 1 MiB 를 넘어 자식이 ENOBUFS 로 죽고 「개수 미추출」FAIL 로 읽혔다(시험 실패 0).
+ *   T18~T21 은 **진짜 자식 프로세스**로 잰다(오류 모양을 손으로 지어내지 않는다).
+ *   ⚠️안 보는 것: 64 MiB 가 충분한가(시험 수가 늘면 다시 잰다) · 한도를 넘긴 판의 시험 결과(잘려서 모른다). */
+const NODE_Q = `"${process.execPath}"`;
+const fakeChild = (bytes) => `${NODE_Q} -e "process.stdout.write('x'.repeat(${bytes}) + '\\n# tests 7\\n# pass 7\\n# fail 0\\n# skipped 0\\n# todo 0\\n')"`;
+
+test('T18 진짜 execSync — 한도 초과는 code ENOBUFS · 한도 안/일반 실패는 아니다(isMaxBufferError 5/5)', () => {
+  let n = 0;
+  const probe = (cmd, maxBuffer) => { try { execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer }); return null; } catch (e) { return e; } };
+  const over = probe(fakeChild(300000), 100000);
+  assert.ok(over, '한도를 넘겼는데 execSync 가 안 던졌다'); assert.equal(over.code, 'ENOBUFS', `실측 오류 모양: code=${over.code}`); n++;
+  assert.equal(isMaxBufferError(over), true); n++;
+  assert.equal(probe(fakeChild(300000), 1000000), null, '한도 안인데 던졌다'); n++;
+  const plain = probe(`${NODE_Q} -e "process.exit(3)"`, 100000);
+  assert.equal(isMaxBufferError(plain), false, '일반 실패(종료 3)를 버퍼 초과로 읽었다'); n++;
+  assert.equal(isMaxBufferError(null) || isMaxBufferError(WIN_TIMEOUT), false);
+  console.log(`# T18 커버리지 ${n + 1}/5`);
+});
+
+test('T19 ★ENOBUFS → 「출력 한도 초과 (판정 불가)」 · 「개수 미추출」과 갈린다 · 종료 코드만 보는 판과 구별(ok:false 만 주면 옛 라벨)', () => {
+  const kinds = [];
+  const e = (() => { try { execSync(fakeChild(300000), { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 100000 }); } catch (x) { return x; } })();
+  const out = `${e.stdout || ''}${e.stderr || ''}`;
+  assert.ok(!/^# tests \d+/m.test(out), '잘린 출력에 요약이 남았다 — 시나리오가 재현을 못 한다'); kinds.push('요약 잘림');
+  const withFlag = testsVerdict({ ok: false, bufferExceeded: isMaxBufferError(e), maxBuffer: 100000, out, durationMs: 5, timeoutMs: 1000 });
+  assert.equal(withFlag.status, 'FAIL'); assert.equal(withFlag.bufferExceeded, true); assert.equal(withFlag.ran, false); assert.equal(withFlag.counted, false);
+  assert.match(withFlag.detail, /출력 한도 초과 \(판정 불가\)/); assert.match(withFlag.detail, /100000 B/); assert.ok(!/개수 미추출/.test(withFlag.detail)); kinds.push('ENOBUFS 라벨');
+  const exitOnly = testsVerdict({ ok: false, out, durationMs: 5, timeoutMs: 1000 });
+  assert.match(exitOnly.detail, /개수 미추출/, '대조군 — 신호를 안 주면 옛 라벨이어야 한다'); assert.notEqual(exitOnly.detail, withFlag.detail); kinds.push('대조군(옛 라벨)');
+  const to = testsVerdict({ ok: false, timedOut: true, bufferExceeded: true, out, durationMs: 5, timeoutMs: 1000 });
+  assert.match(to.detail, /^TIMEOUT/, 'TIMEOUT 이 버퍼 초과보다 앞선다'); kinds.push('TIMEOUT 우선');
+  assert.equal(testsFailDetail(out, withFlag).invalid, false); kinds.push('상세 폴백 INVALID 아님');
+  console.log(`# T19 커버리지 ${kinds.length}/5 (${kinds.join(' · ')})`);
+});
+
+test('T20 한도 안(큰 출력)이면 개수가 나온다 — 1.2 MB 자식 · 기본 64 MiB 로 7/7 · 한도 주입 환경변수', () => {
+  const out = execSync(fakeChild(1200000), { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: testsMaxBuffer({}) });
+  assert.ok(out.length > 1048576, `출력이 1 MiB 를 못 넘었다(${out.length})`);
+  const tv = testsVerdict({ ok: true, out, durationMs: 5, timeoutMs: 1000 });
+  assert.equal(tv.status, 'PASS'); assert.equal(tv.counted, true); assert.match(tv.detail, /^7\/7 pass/);
+  assert.equal(testsMaxBuffer({}), DEFAULT_TESTS_MAX_BUFFER); assert.equal(DEFAULT_TESTS_MAX_BUFFER, 64 * 1024 * 1024);
+  assert.equal(testsMaxBuffer({ [MAX_BUFFER_ENV]: '100000' }), 100000);
+  for (const bad of ['0', '-5', '1.5', 'abc']) assert.throws(() => testsMaxBuffer({ [MAX_BUFFER_ENV]: bad }), /양의 정수/, `못 읽는 값 ${bad} 이 기본값으로 채워졌다`);
+  console.log(`# T20 커버리지 출력 ${out.length} B · 한도 값 6/6`);
+});
+
+test('T21 qa-gate run() 이 maxBuffer 를 주고 ENOBUFS 를 가른다 — 옵션 누락 0(문자열 구조 잠금)', () => {
+  const src = readFileSync(join(ROOT, '.claude/skills/lumi-qa/qa-gate.mjs'), 'utf8');
+  const count = (s) => src.split(s).length - 1;
+  assert.equal(count('timeout, maxBuffer: testsMaxBuffer(process.env) });'), 1, 'run() 의 execSync 에 maxBuffer 가 없다');
+  assert.equal(count('bufferExceeded: isMaxBufferError(e)'), 1, 'run() 이 ENOBUFS 를 안 가른다');
+  assert.equal(count('bufferExceeded: r.bufferExceeded'), 1, 'tests 축이 신호를 판정에 안 넘긴다');
+  const body = src.slice(src.indexOf('function run('), src.indexOf('const tail = '));
+  assert.equal((body.match(/execSync\(/g) || []).length, 1, 'run() 안 execSync 호출이 하나가 아니다(다른 호출은 maxBuffer 를 못 받는다)');
 });

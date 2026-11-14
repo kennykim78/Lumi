@@ -42,6 +42,28 @@ export function isTimeoutError(e, { durationMs, timeoutMs } = {}) {
     && Number.isFinite(durationMs) && Number.isFinite(timeoutMs) && durationMs >= timeoutMs;
 }
 
+/* ★CI-1(0430 §4-3 행 2) — 자식 출력 버퍼 한도. `execSync` 기본 maxBuffer = 1 MiB 인데 TAP 전수 출력이 그걸 넘으면
+ *   (CI run 42434410953 · 43533113342: 1,108,076 · 1,137,658 B) 자식이 ENOBUFS 로 죽고 꼬리의 요약 줄이 잘려
+ *   「개수 미추출」FAIL 로 읽혔다(시험 실패 0). 기본을 64 MiB 로 올리고, 그래도 넘으면 「출력 한도 초과(판정 불가)」로 가른다.
+ *   `LUMI_QA_MAX_BUFFER_BYTES` 는 시험이 작은 한도를 주입해 라벨이 갈리는지 보는 문이다.
+ * ⚠️이 판정이 안 보는 것: 한도를 넘긴 판의 시험 결과(잘린 뒤라 모른다) · 64 MiB 가 충분한가(시험 수가 늘면 다시 잰다). */
+export const DEFAULT_TESTS_MAX_BUFFER = 64 * 1024 * 1024;
+export const MAX_BUFFER_ENV = 'LUMI_QA_MAX_BUFFER_BYTES';
+
+/** maxBuffer(바이트). 환경변수가 있으면 양의 정수여야 한다 — 못 읽으면 기본값으로 채우지 않고 터진다. */
+export function testsMaxBuffer(env = {}) {
+  const raw = env[MAX_BUFFER_ENV];
+  if (raw === undefined || raw === '') return DEFAULT_TESTS_MAX_BUFFER;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n <= 0) throw new Error(`${MAX_BUFFER_ENV}=${JSON.stringify(raw)} — 양의 정수(바이트)가 아니다`);
+  return n;
+}
+
+/** execSync 가 던진 오류가 버퍼 초과인가 — 실측 `e.code === 'ENOBUFS'`(node 20·24 공통). 상태 코드가 아니라 code 로 본다. */
+export function isMaxBufferError(e) {
+  return !!e && e.code === 'ENOBUFS';
+}
+
 const num = (out, k) => {
   const m = String(out || '').match(new RegExp(`^[\\u2139#]\\s+${k}\\s+(\\d+)\\s*$`, 'm'));
   return m ? +m[1] : null;
@@ -127,13 +149,19 @@ export function testsLastFile({ ok, tv, out, head = '?', at = new Date().toISOSt
  * @returns {{status:'PASS'|'FAIL', detail:string, counted:boolean, skip:number|null, timedOut:boolean}}
  *   ★타임아웃 = FAIL(PASS 로 읽히면 안 된다) · 라벨은 「TIMEOUT Ns (판정 불가)」로 「개수 미추출」과 갈린다.
  */
-export function testsVerdict({ ok, timedOut = false, out, durationMs, timeoutMs }) {
+export function testsVerdict({ ok, timedOut = false, bufferExceeded = false, maxBuffer, out, durationMs, timeoutMs }) {
   const dur = ` · duration_ms ${Number.isFinite(durationMs) ? Math.round(durationMs) : '?'}`;
   const n = num(out, 'tests'), pass = num(out, 'pass'), fail = num(out, 'fail'), skip = num(out, 'skipped'), todo = num(out, 'todo');
   if (timedOut) {
     return {
       status: 'FAIL', counted: false, skip: null, timedOut: true, ran: false,
       detail: `TIMEOUT ${Math.round(timeoutMs / 1000)}s (판정 불가) — 상한 안에 러너가 안 끝났다(실패가 아니라 **판정을 못 냈다** · 상한 = ${TESTS_TIMEOUT_ENV})${dur}`,
+    };
+  }
+  if (bufferExceeded) {
+    return {
+      status: 'FAIL', counted: false, skip: null, timedOut: false, bufferExceeded: true, ran: false,
+      detail: `출력 한도 초과 (판정 불가) — 러너 stdout 이 maxBuffer${Number.isFinite(maxBuffer) ? ` ${maxBuffer} B` : ''} 를 넘어 자식이 ENOBUFS 로 죽었다(꼬리의 요약 줄이 잘렸다 · 실패가 아니라 **판정을 못 냈다** · 한도 = ${MAX_BUFFER_ENV})${dur}`,
     };
   }
   // ★겹침(0336 A7) — 잠금 문이 시험 전에 막았다. 시험이 깨진 것도 판정 불가도 아니라 **돌지 않았다**.

@@ -53,7 +53,7 @@ import { stripStrings } from "../../../tools/strip-strings.mjs";
 import { strictKeys } from "../../../tools/_strict-keys.mjs";
 import { audit as silentReadAudit, FAKE_INTERP_KNOWN } from "../../../tools/silent-read.mjs";
 import { skipVerdict } from "../../../tools/qa-skip-verdict.mjs";
-import { isTimeoutError, testsTimeoutMs, testsVerdict, testsFailDetail, testsLastFile } from "../../../tools/qa-tests-verdict.mjs";
+import { isTimeoutError, isMaxBufferError, testsMaxBuffer, testsTimeoutMs, testsVerdict, testsFailDetail, testsLastFile } from "../../../tools/qa-tests-verdict.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const FAST = process.argv.includes("--fast");
@@ -66,11 +66,12 @@ const add = (status, name, detail, log) => results.push({ status, name, detail, 
 function run(cmd, cwd = ROOT, timeout = 240000) {
   const t0 = Date.now();
   try {
-    const out = execSync(cmd, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout });
-    return { ok: true, out, timedOut: false, durationMs: Date.now() - t0 };
+    /* ★CI-1(0430) — maxBuffer 를 준다(기본 1 MiB 는 TAP 전수 출력에 모자라 CI 에서 거짓 「개수 미추출」을 냈다). 한도는 tools/qa-tests-verdict.mjs `testsMaxBuffer`. */
+    const out = execSync(cmd, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout, maxBuffer: testsMaxBuffer(process.env) });
+    return { ok: true, out, timedOut: false, bufferExceeded: false, durationMs: Date.now() - t0 };
   } catch (e) {
     const durationMs = Date.now() - t0;
-    return { ok: false, out: `${e.stdout || ""}${e.stderr || ""}`, timedOut: isTimeoutError(e, { durationMs, timeoutMs: timeout }), durationMs };
+    return { ok: false, out: `${e.stdout || ""}${e.stderr || ""}`, timedOut: isTimeoutError(e, { durationMs, timeoutMs: timeout }), bufferExceeded: isMaxBufferError(e), durationMs };
   }
 }
 const tail = (s, n = 15) => s.trim().split(/\r?\n/).slice(-n).join("\n");
@@ -172,7 +173,7 @@ const pkg = hasPkg ? JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")
      *   리포터별 요약 접두가 다르다 — spec `ℹ tests N` · tap `# tests N` → 둘 다 받는다.
      *   못 뽑으면 **침묵하지 않고** 못 뽑았다고 적는다(형식이 바뀐 것도 신호다). */
     //   판정(개수 추출 · 0개 · TIMEOUT · duration_ms)은 tools/qa-tests-verdict.mjs(순수 · qa-tests-verdict.test.mjs 가 든다).
-    const tv = testsVerdict({ ok: r.ok, timedOut: r.timedOut, out: r.out, durationMs: r.durationMs, timeoutMs });
+    const tv = testsVerdict({ ok: r.ok, timedOut: r.timedOut, bufferExceeded: r.bufferExceeded, maxBuffer: testsMaxBuffer(process.env), out: r.out, durationMs: r.durationMs, timeoutMs });
     const { counted, skip } = tv;
     /* ★0356 T3 — 실패면 이름 전부(tail 15 줄은 0355 에서 fail 8 중 7 의 이름을 잃었다) + 원문 전체를 파일로.
      *   fail n + cancelled m ≠ 찍은 이름 수면 상세에 ★INVALID 줄을 붙인다(판정은 이미 FAIL · 집계와 이름을 따로 뽑아 대조). 실패 0 판은 출력 불변. */
