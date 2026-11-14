@@ -118,8 +118,12 @@ export const ART_STATUS = [
       + '(플래그 `boardQueue` 기본 꺼짐 · KR · VN 설정 미기재 · 켜기 0 · 꺼짐 = 보드 DOM 직렬화 sha 가 HEAD 와 같다). 잠금 `web/boardQueue.test.js` Q1~Q13 — 큐 상태 두 값(전부 덮음 · 전부 엶)에서 '
       + 'generateBoard · computeBoard 산출 바이트 동일 · 요청 0 · 저장 0 · 게이트는 기존 closeFriends · spicyOptOut 가 만든 villain 카드만 가린다 · 예측(G-2) 0 · 서버 새 칸 0. '
       + '픽셀 비교 아님 · 실렌더 캡처 360 · 390 은 웨이브 G 몫(CSS 막대 · 색 · 폭은 이 선언이 안 본다)' },
-  { art: '14b', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R4 — 플립 3박자(모션 사양)' },
-  { art: '14c', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R4 — Echo 캡션' },
+  { art: '14b', status: '구현됨', impl: 'web/boardFlip.js', arrived: '2026-07-28',
+    note: 'R4 — 플립 3박자(모션 사양). ★0429 §4 행 9 R4-14b 착지(22a 환호 박자 포함): 옛 파티 보드 `web/boardView.js` 의 큐 경로(`labels.queue`)가 새로 열린 카드에 `web/boardFlip.js` 의 3박자(0.6 / 0.4 / 0.5 s · 색종이 6 · reduced-motion 은 박자 유지 + 180ms 크로스페이드)를 건다'
+      + '(플래그 `boardQueue` 기본 꺼짐 · 켜기 0 · 새 ko 키 0). 잠금 `web/boardFlip.test.js` F1~F9. 픽셀 비교 아님 · 색종이 색(반입본 #E4C55E · #D9564C)은 토큰이 없어 기존 토큰으로 대신 · 실렌더 캡처 360 · 390 은 웨이브 G 몫' },
+  { art: '14c', status: '구현됨', impl: 'web/boardEcho.js', arrived: '2026-07-28',
+    note: 'R4 — Echo 캡션. ★0429 §4 행 10 R4-14c 착지(22b 풀 셋 포함): 옛 파티 보드 큐 경로가 `web/boardEcho.js` 의 한 줄을 세운다(공개 3~5 s 뒤 · 판마다 1 · 탭 소멸 · 다음 카드 소멸 · 풀 선택 = 기존 `board.seed` 의 순수 함수)'
+      + '(플래그 `boardQueue` 기본 꺼짐 · 켜기 0 · 새 ko 키 4). 잠금 `web/boardEcho.test.js` E1~E10. 픽셀 비교 아님 · 실렌더 캡처 360 · 390 은 웨이브 G 몫' },
   /* ★★2026-08-22 도착 2장 — **문법이 좁아 두 회차 동안 못 봤을 뻔한 자리**(`ARTBOARD_ID_RE` 하이픈 미허용).
    *   ★**아트보드 수가 처음 움직였다: 71 → 73**(재임포트 2회 모두 71 불변이었다). */
   { art: '14c-2', status: '구현됨', impl: 'web/boardView.js', arrived: '2026-08-22',
