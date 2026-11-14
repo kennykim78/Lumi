@@ -111,7 +111,7 @@ function personRow(r) {
       : '') +
     `</div>` +
     (hasScore
-      ? `<div style="display:flex;align-items:center;gap:6px;flex:none;"><span style="width:8px;height:8px;border-radius:50%;background:${bandFg(r.band)};"></span><span style="font-size:22px;font-weight:300;">${esc(r.score)}</span></div>`
+      ? `<div role="img" aria-label="${esc(t('people.scoreName', { score: r.score }))}" style="display:flex;align-items:center;gap:6px;flex:none;"><span style="width:8px;height:8px;border-radius:50%;background:${bandFg(r.band)};"></span><span style="font-size:22px;font-weight:300;">${esc(r.score)}</span></div>`
       : '') +
     `</a>`
   );
@@ -165,6 +165,7 @@ export function peopleListHtml(ctx) {
           </div>`
       : `<div style="padding:18px 24px 24px;display:flex;flex-direction:column;gap:10px;">
             ${boardEntry()}
+            ${rows.some((r) => r.score != null) ? `<div style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--action-help-fg);padding:0 2px;">${t('people.scoreLabel')}</div>` : ''}
             ${rows.map(personRow).join('\n            ')}
           </div>`;
 

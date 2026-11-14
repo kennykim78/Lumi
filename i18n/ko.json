@@ -1192,6 +1192,8 @@
     "filterEmpty": "해당하는 사람이 없어요",
     "todayTitle": "오늘 잘 맞는 사람",
     "todayScore": "케미 {score}",
+    "scoreLabel": "오늘의 케미",
+    "scoreName": "오늘의 케미 {score}",
     "todayEmpty": "사람을 저장하면 매일 케미 순위가 열려요",
     "oneSaved": "한 명을 저장했어요",
     "addMoreCta": "한 명 더 저장하기"

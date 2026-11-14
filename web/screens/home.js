@@ -226,7 +226,7 @@ function dailyCard(item, index) {
     '<div style="padding:16px;display:flex;flex-direction:column;gap:12px;">' +
     '<div style="display:flex;align-items:center;justify-content:space-between;">' +
     `<div style="width:44px;height:44px;border-radius:50%;background:${bandBg(it.band)};color:${bandFg(it.band)};display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;">${initial}</div>` +
-    `<div style="display:flex;align-items:baseline;gap:5px;"><span style="width:8px;height:8px;border-radius:50%;background:${bandFg(it.band)};display:inline-block;"></span><span style="font-size:34px;font-weight:300;line-height:1;">${esc(it.score)}</span></div>` +
+    `<div role="img" aria-label="${esc(t('people.scoreName', { score: it.score }))}" style="display:flex;align-items:baseline;gap:5px;"><span style="width:8px;height:8px;border-radius:50%;background:${bandFg(it.band)};display:inline-block;"></span><span style="font-size:34px;font-weight:300;line-height:1;">${esc(it.score)}</span></div>` +
     '</div>' +
     `<div><div style="font-size:16px;font-weight:600;">${esc(it.nickname)}</div><div style="font-size:var(--type-body-size);color:var(--color-text-muted);line-height:var(--type-body-line);margin-top:4px;">${esc(it.line)}</div></div>` +
     '</div></button>'
@@ -259,6 +259,8 @@ export function homeHtml(ctx) {
       `<span style="font-size:16px;font-weight:600;">${t('dailyPeople.title')}</span>` +
       `<button type="button" class="act-reset tap-hit" data-act="morePeople" style="font-size:13px;color:var(--color-text-faint);cursor:pointer;">${t('dailyPeople.more')} ›</button>` +
       '</div>' +
+      /* DS-2b1 ② — 점수 칸 묶음의 공통 라벨 한 줄(카드마다 긴 라벨 0 · 분모 · 해명 0 · design.md 2.21). 카드의 접근 이름은 「오늘의 케미 {score}」. */
+      `<div style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--action-help-fg);padding:0 2px;">${t('people.scoreLabel')}</div>` +
       `<div style="display:flex;gap:12px;overflow-x:auto;padding:2px 0 6px;">${people
         .map(dailyCard)
         .join('')}</div>`

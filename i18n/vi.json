@@ -1192,6 +1192,8 @@
     "filterEmpty": "[VI-TODO] 해당하는 사람이 없어요",
     "todayTitle": "Người hợp hôm nay",
     "todayScore": "Hợp {score}",
+    "scoreLabel": "[VI-TODO] Độ hợp hôm nay",
+    "scoreName": "[VI-TODO] Độ hợp hôm nay {score}",
     "todayEmpty": "Lưu vài người để mỗi ngày mở bảng xếp hạng hợp nhau",
     "oneSaved": "Bạn đã lưu một người",
     "addMoreCta": "Lưu thêm một người"
