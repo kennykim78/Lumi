@@ -209,6 +209,14 @@ export const INCOMING_KNOWN = Object.freeze([
     boards: Object.freeze(['22a', '22b', '22c', '22d', '22e', '22f', '22g', '22h', '22i']) }),
   Object.freeze({ file: 'RC34-X-pair-reveal.dc.html', req: 'RC34-X', role: 'boards', canon: 'live-Lumi-v2.dc.html',
     boards: Object.freeze(['24a', '24b', '24c', '24d', '24e', '24f', '24g']) }),
+  /* ★RC36-Z(2026-11-15 · director 수락 `0432 §4-2`·`§4-3` · 웨이브 E 행 5 IM · **Codex 로컬 사본**(design-codex/r3 · 디자인 MCP 아님 · 선례 RC16-D~RC21-I local-copy)) —
+   *   판 id 하나당 판 하나로 합친 통합본 10판(2a · 7e · 4a · 4e · 22c · 22d · 22f · 22h · 22i · 14b · 판 파일 하나 · copy 파일 없음). 절대수 = 합본 1,940,352 B · sha256 a050fb3b…c1f.
+   *   ★**같은 판 id 겹침**: RC32-V(22c·22d·22f·22h·22i)의 **고친 통합본**이라 `supersedes`(앞 행 5 는 그대로 두고 센다) ·
+   *   RC22-J 14b(토큰 표 7i 이어)와는 **이름만 같은 다른 판**이라 `sameIdOther`. 라이브 정본(v1 `<span id>` 2a·4a·4e·7e·14b)과의 병존은 처분하지 않는다(`canonIdOverlap` 은 세기만). */
+  Object.freeze({ file: 'RC36-Z-codex-r3.dc.html', req: 'RC36-Z', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['2a', '7e', '4a', '4e', '22c', '22d', '22f', '22h', '22i', '14b']),
+    supersedes: Object.freeze({ '22c': 'RC32-V', '22d': 'RC32-V', '22f': 'RC32-V', '22h': 'RC32-V', '22i': 'RC32-V' }),
+    sameIdOther: Object.freeze({ '14b': 'RC22-J' }) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);

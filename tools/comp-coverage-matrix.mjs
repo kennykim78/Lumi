@@ -2399,6 +2399,17 @@ export const INCOMING_STATUS = Object.freeze({
   'RC34-X:24f': { status: '착지', impl: 'web/screens/v2-room-reveal-view.js', note: '[0429 §4 행 3 12-M 착지 근거: 잠금 `web/v2RoomPick.test.js` CL6b(혼자 열기는 waiting 에서만) · `web/v2RoomPickBrowser.test.js` BR3(24d 같은 그림 · 뒤에 상대가 골라도 안 바뀐다) · 플래그 v2PairReveal 기본 false · 픽셀 비교 아님 · 실렌더 캡처 360·390·430 은 웨이브 G 몫] 혼자 먼저 열기 뒤 = 24d 같은 화면 · 상대 글자 0' },
   'RC34-X:24g': { status: '착지', impl: 'web/screens/v2-room-view.js', note: '[0429 §4 행 3 12-M 착지 근거: 잠금 `web/v2RoomPick.test.js` CL9(waiting 중 get 404 · pick 410 → 사라짐 화면) · `web/v2Room.test.js` B4(기존 사라짐 화면 · 새 그림 0) · 플래그 v2PairReveal 기본 false · 픽셀 비교 아님 · 실렌더 캡처는 웨이브 G 몫] 방 사라짐 — 기존 화면 「이 방은 이미 사라졌어요」 + 「홈으로」 재사용 · 새 그림 0' },
   'RC27-Q:19i-2': { status: '착지', impl: 'web/screens/v2-couple-steps.js', note: '[0364 DR3 착지 근거: 잠금 `web/v2CoupleRoomEntry.test.js` b(생년월일 여덟 자리를 친 뒤에도 손잡이 그대로 · 상태 분기 0)] 궁합 상대 칸 진입 손잡이 — 19i-2 생년월일을 넣은 상태 390' },
+  /* ★RC36-Z(2026-11-15 · 0432 §4-3 · 웨이브 E 행 5 IM · Codex 로컬 사본) — 통합본 열 판 도착 = 미구현 · 판 84 → 94 · 미구현 27 → 37(착지 48 · 미대조 2 · 비화면 7 불변). 화면 반영은 DS 행(design.md · 토큰 · 화면) 몫. */
+  'RC36-Z:2a': { status: '미구현', impl: '', note: '홈 2a 통합본(② 큰 글자 CTA · B-5 ① 조언 자리 글자 · ② 라벨 · ③ 탭) 360·390 · 구현 대기(DS 행)' },
+  'RC36-Z:7e': { status: '미구현', impl: '', note: '7e 통합본(B-5 ④ 순서 · ④ 캡션색 help-fg · ② 시작) 360·390 · 구현 대기(DS 행)' },
+  'RC36-Z:4a': { status: '미구현', impl: '', note: '오늘 4a 통합본(B-5 ① 위계 · 자리 글자 {interp}) 360·390 · 구현 대기(DS 행)' },
+  'RC36-Z:4e': { status: '미구현', impl: '', note: '설정 4e 통합본(⑤ 스위치 「매운맛 카드 보기」 켬 = 보임) 360·390 · 구현 대기(DS 행)' },
+  'RC36-Z:22c': { status: '미구현', impl: '', note: '22c 한 장 낭독 통합본(입구 · 큰 글씨 낭독) · RC32-V:22c 를 갈음 · 구현 대기(DS 행)' },
+  'RC36-Z:22d': { status: '미구현', impl: '', note: '22d 행 규칙(버튼 안 줄바꿈 0 · 안 들어가면 행이 세로로) 360·390 · RC32-V:22d 를 갈음 · 구현 대기(DS 행)' },
+  'RC36-Z:22f': { status: '미구현', impl: '', note: '22f 세 상태(이 결과 저장 · 남겨 뒀어요 · 더 남겨 둘 수 없어요) 행 규칙 360·390 · RC32-V:22f 를 갈음 · 구현 대기(DS 행)' },
+  'RC36-Z:22h': { status: '미구현', impl: '', note: '22h 개봉 둘 상태(점선 틀 · 연 뒤 보기 예시) · RC32-V:22h 를 갈음 · 구현 대기(DS 행)' },
+  'RC36-Z:22i': { status: '미구현', impl: '', note: '22i 지난 모임 목록(메타 help-fg) · RC32-V:22i 를 갈음 · 구현 대기(DS 행)' },
+  'RC36-Z:14b': { status: '미구현', impl: '', note: '14b 보드 뒷면 빛(색종이 = 좌표 3 알 확정) · RC22-J:14b(토큰 표)와 이름만 같은 다른 판 · 구현 대기(DS 행)' },
 });
 
 /**

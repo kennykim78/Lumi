@@ -1431,10 +1431,12 @@ test('IN1 ★incoming 판 전수가 선언과 **양방향**으로 맞는다 — 
 /* ★2026-11-12 `0427` · 0425 §5 커밋 2 — RC32-V 아홉 판(22a~22i) + RC34-X 일곱 판(24a~24g) 도착 = **미구현**. 판 68 → 84 · 미구현 21 → 37(착지 38 · 미대조 2 · 비화면 7 불변). */
 /* ★2026-11-14 `0429 §4` 행 3 12-M — RC34-X 일곱 판(24a~24g) **미구현 → 착지**(impl `web/screens/v2-room-reveal-view.js` · `v2-room-reveal.js` · `v2-room-view.js` · 잠금 `web/v2RoomPick.test.js` CL1~CL13 ·
  *   `web/v2RoomPickBrowser.test.js` BR1~BR4 · `tools/room-pick.test.mjs` MK1~MK9 · 플래그 v2PairReveal 꺼짐). 착지 41 → 48 · 미구현 34 → 27(판 84 · 미대조 2 · 비화면 7 불변). 수는 목록 길이로 다시 센다. */
-test('IN3 ★incoming 상태별 절대수 — 착지 48 · 미대조 2 · 비화면 7 · 미구현 27', { skip: INC_MISSING }, () => {
+/* ★2026-11-15 `0432 §4-3` 웨이브 E 행 5 IM — RC36-Z(Codex 로컬 사본 · 통합본) 열 판(2a·7e·4a·4e·22c·22d·22f·22h·22i·14b) 도착 = **미구현**(화면 반영은 DS 행). 판 84 → 94 · 미구현 27 → 37(착지 48 · 미대조 2 · 비화면 7 불변).
+ *   판 94 중 **고유 id 88** — 겹친 여섯 id 는 선언으로 처분된다(OV2: 갈음 5 = RC32-V 22c·22d·22f·22h·22i · 동명이판 1 = RC22-J 14b). 「미구현 37」 에는 **갈음당한 RC32-V 5 행이 그대로 든다**(안 지웠다 — 유효 미구현 = 32). */
+test('IN3 ★incoming 상태별 절대수 — 착지 48 · 미대조 2 · 비화면 7 · 미구현 37', { skip: INC_MISSING }, () => {
   const m = incomingMatrix();
   const by = (s) => m.rows.filter((r) => r.status === s).map((r) => r.key).sort();
-  assert.equal(m.rows.length, 84, '★incoming 판 =RC32-V 9 + RC34-X 7(0427 · 0425 §5 커밋 2) + RC33-W 3(0427 · 0425 §5) + RC31-U 2(0396 §3 RI) + RC29-S 2 + RC30-T 4(0394 §3-1 R3) + RC28-R 1(0366 §18-2 RX · 2a-2) + RC16-D 6 + RC17-E 4 + RC18-F 3 + RC19-G 1 + RC20-H 2 + RC21-I 6 + RC22-J 5 + RC23-K 6(0336 §9-4 R0) + RC24-L 6(0352 §10-4 D3) + RC25-M 4(0360 §10-10) + RC25-N 2(0360 §14-4) + RC26-P 9(0362 §13-5) + RC27-Q 2(0364 §19-2)');
+  assert.equal(m.rows.length, 94, '★incoming 판 =RC36-Z 10(0432 §4-3 IM) + RC32-V 9 + RC34-X 7(0427 · 0425 §5 커밋 2) + RC33-W 3(0427 · 0425 §5) + RC31-U 2(0396 §3 RI) + RC29-S 2 + RC30-T 4(0394 §3-1 R3) + RC28-R 1(0366 §18-2 RX · 2a-2) + RC16-D 6 + RC17-E 4 + RC18-F 3 + RC19-G 1 + RC20-H 2 + RC21-I 6 + RC22-J 5 + RC23-K 6(0336 §9-4 R0) + RC24-L 6(0352 §10-4 D3) + RC25-M 4(0360 §10-10) + RC25-N 2(0360 §14-4) + RC26-P 9(0362 §13-5) + RC27-Q 2(0364 §19-2)');
   assert.deepEqual(by('착지'), ['RC16-D:8a', 'RC16-D:8b', 'RC16-D:8f', 'RC17-E:9a', 'RC17-E:9b', 'RC17-E:9c', 'RC17-E:9d',
     'RC18-F:10a', 'RC18-F:10b', 'RC18-F:10c', 'RC19-G:11a', 'RC20-H:12a', 'RC20-H:12b', 'RC21-I:13a', 'RC21-I:13b', 'RC21-I:13c', 'RC21-I:13d', 'RC21-I:13e', 'RC23-K:15a', 'RC23-K:15b', 'RC23-K:15c', 'RC23-K:15d', 'RC23-K:15e', 'RC23-K:15f',
     'RC24-L:16a', 'RC24-L:16b', 'RC24-L:16c', 'RC24-L:16d', 'RC24-L:16e', 'RC24-L:16f', 'RC25-M:17a', 'RC25-M:17b', 'RC25-M:17c', 'RC25-M:17c-6', 'RC25-N:18a', 'RC25-N:18b', 'RC27-Q:19i', 'RC27-Q:19i-2', 'RC33-W:23a', 'RC33-W:23b', 'RC33-W:23c',
@@ -1446,10 +1448,11 @@ test('IN3 ★incoming 상태별 절대수 — 착지 48 · 미대조 2 · 비화
     'RC26-P:19a', 'RC26-P:19b', 'RC26-P:19b-2', 'RC26-P:19c', 'RC26-P:19d', 'RC26-P:19e', 'RC26-P:19f', 'RC26-P:19g', 'RC26-P:19h', 'RC28-R:2a-2',
     'RC29-S:20a', 'RC29-S:20b', 'RC30-T:21a', 'RC30-T:21b', 'RC30-T:21c', 'RC30-T:21d',
     'RC31-U:20c', 'RC31-U:20d',
-    'RC32-V:22a', 'RC32-V:22b', 'RC32-V:22c', 'RC32-V:22d', 'RC32-V:22e', 'RC32-V:22f', 'RC32-V:22g', 'RC32-V:22h', 'RC32-V:22i']);
-  // 절대수를 정의대로 다시 센다 — 판 84 = 착지 + 미대조 + 비화면 + 미구현(superseded 등 다른 상태 0)
+    'RC32-V:22a', 'RC32-V:22b', 'RC32-V:22c', 'RC32-V:22d', 'RC32-V:22e', 'RC32-V:22f', 'RC32-V:22g', 'RC32-V:22h', 'RC32-V:22i',
+    'RC36-Z:14b', 'RC36-Z:22c', 'RC36-Z:22d', 'RC36-Z:22f', 'RC36-Z:22h', 'RC36-Z:22i', 'RC36-Z:2a', 'RC36-Z:4a', 'RC36-Z:4e', 'RC36-Z:7e']);
+  // 절대수를 정의대로 다시 센다 — 판 94 = 착지 + 미대조 + 비화면 + 미구현(superseded 등 다른 상태 0)
   assert.equal(by('착지').length, 48);
-  assert.equal(by('미구현').length, 27);
+  assert.equal(by('미구현').length, 37);
   assert.equal(by('착지').length + by('미대조').length + by('비화면').length + by('미구현').length, m.rows.length, '★다른 상태가 끼었다 — 합이 판 수와 다르다');
   for (const r of m.rows.filter((x) => x.status === '착지')) {
     assert.ok(existsSync(join(ROOT, r.impl)), `${r.key} 착지인데 impl 이 없다`);
@@ -1484,11 +1487,11 @@ test('T1a E 버킷 범위 줄 — 순수 함수 · 세 수는 입력에서 계�
   assert.equal(eBucketLine([], { rows: [] }), 'E 버킷 = 라이브 아트보드 0 중 미구현 0 · incoming 판 0 는 E 버킷 밖');
 });
 
-test('T1b 현재 값 74 · 4 · 84 가 CLI 출력에 한 줄로 찍힌다', { skip: LIVE_MISSING && '컴프 스냅샷 부재 — 검사 불가' }, async () => {
+test('T1b 현재 값 74 · 4 · 94 가 CLI 출력에 한 줄로 찍힌다', { skip: LIVE_MISSING && '컴프 스냅샷 부재 — 검사 불가' }, async () => {
   const { eBucketLine } = await import('./comp-coverage-matrix.mjs');
   const { rows } = matrix(LIVE);
   const line = eBucketLine(rows, incomingMatrix());
-  assert.equal(line, 'E 버킷 = 라이브 아트보드 74 중 미구현 4 · incoming 판 84 는 E 버킷 밖');
+  assert.equal(line, 'E 버킷 = 라이브 아트보드 74 중 미구현 4 · incoming 판 94 는 E 버킷 밖');
   const { spawnSync } = await import('node:child_process');
   const r = spawnSync(process.execPath, [join(ROOT, 'tools', 'comp-coverage-matrix.mjs')], { encoding: 'utf8', cwd: ROOT });
   const hits = r.stdout.split('\n').filter((l) => l === line);
@@ -1647,6 +1650,11 @@ test('OV2 ★등재된 반입 전체 — 겹침을 정의대로 다시 세고 �
     .map((k) => ({ file: k.file, req: k.req, boards: v2Boards(readFileSync(incomingPath(k.file), 'utf8'), k.refs || []).ids }));
   const o = incomingOverlap(entries);
   assert.deepEqual(o.problems, []);
+  // ★절대수(2026-11-15 RC36-Z) — 판 94 · 고유 id 88 · 겹침 id 6 = 갈음 5(RC32-V 22c·22d·22f·22h·22i ← RC36-Z) + 동명이판 1(RC22-J 14b ≠ RC36-Z 14b)
+  assert.deepEqual(o.superseded.map((s) => s.key + '←' + s.by).sort(),
+    ['RC32-V:22c←RC36-Z', 'RC32-V:22d←RC36-Z', 'RC32-V:22f←RC36-Z', 'RC32-V:22h←RC36-Z', 'RC32-V:22i←RC36-Z']);
+  assert.deepEqual(o.sameName, [{ id: '14b', reqs: ['RC22-J', 'RC36-Z'] }]);
+  assert.deepEqual(o.overlaps.map((x) => x.id).sort(), ['14b', '22c', '22d', '22f', '22h', '22i']);
   // 독립 재계산 — 구현(Map 누적)을 베끼지 않고 id 별로 파일을 거른다
   const all = [...new Set(entries.flatMap((e) => e.boards))];
   const multi = all.filter((id) => entries.filter((e) => e.boards.includes(id)).length > 1);

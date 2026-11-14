@@ -189,6 +189,13 @@
       "etag": "1794283784610388",
       "sha256": "b4870eaf710d596a1e516bba1ce410cbdacb52b8cbd82e84c67d4681a7eae968",
       "fetchedVia": "mcp read_file 단일 창(0427 커밋 2 · 0425 §5 ⑦~⑨ · 라이브 incoming/ · 전체 32,581 B 한 번에) — 결과가 인라인이라 엔티티 되돌리기(&lt;·&gt; 먼저 &amp; 마지막)로 조립 · 영수증 = list_files 32,581 B + etag 1794283784610388 와 조립 바이트 크기 일치 · sha256 앞 16 b4870eaf710d596a = designer 라이브 sha 앞 16 일치 · 판 id 7 = 24a~24g"
+    },
+    {
+      "path": "incoming/RC36-Z-codex-r3.dc.html",
+      "size": 1940352,
+      "etag": "(라이브 etag 없음 — 디자인 MCP 아님)",
+      "sha256": "a050fb3b334dcb9323b0d4ce32e9147f4456de4e47233780e2faf8766c24cc1f",
+      "fetchedVia": "Codex 로컬 사본(design-codex/r3) — 바이트 = _workspace/0432/codex-r3/r3/RC36-Z-codex-r3.dc.html 그대로 복사(0432 §4-3 · 선례 RC16-D~RC21-I local-copy) · 라이브 etag·list_files 영수증 없음 → 대조 상대는 이 sha256 과 크기뿐 · 판 id 10 = 2a·7e·4a·4e·22c·22d·22f·22h·22i·14b · 개별 판 10 파일 sha256 은 같은 폴더 NOTES.md · preserved-sha256.json"
     }
   ]
 }
