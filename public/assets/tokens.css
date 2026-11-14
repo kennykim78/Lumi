@@ -306,6 +306,27 @@
   --ritual-wait-face:    #DCCFD4; /* 13f 감은 눈 마스코트 몸 */
   --ritual-wait-ink:     #9A8189; /* 13f 감은 눈(가로선) */
   --ritual-wait-label:   #A18790; /* 13f "기다리는 중" 라벨 */
+
+  /* 보드 큐 컴포넌트 토큰(LB · design.md §2.16) — 전부 컴프 글자(RC32-V 22a·22b·22c · 14b)에 있는 값만.
+     ★테마 고정: 이 블록은 `:root` 에만 있고 다크 블록(`@media dark` · `[data-theme=dark]`)에는 **재선언이 없다** —
+     낭독 면은 라이트 · 다크에서 같은 값(컴프 각주 「어두운 배경으로 술자리 조명 반사 감소」). 출처 목록 = design.md §2.16. */
+  --board-recital-bg:        #2B2A28; /* 22c 면 바탕 */
+  --board-recital-ink:       #FBFAF7; /* 22c 본문 글자 */
+  --board-recital-accent:    #E8B77E; /* 22c 라벨 · 현재 쪽 막대 */
+  --board-recital-soft:      #C4BFB6; /* 22c 부연 · 상단 「3 / 5」 */
+  --board-recital-muted:     #8C877F; /* 22c 하단 안내 */
+  --board-recital-seg-done:  #5E5A54; /* 22c 지난 쪽 막대 */
+  --board-recital-seg-todo:  #413F3B; /* 22c 남은 쪽 막대 */
+  --board-recital-label-size: 20px;   /* 22c 라벨 */
+  --board-recital-title-size: 46px;   /* 22c 본문 */
+  --board-recital-line-size:  24px;   /* 22c 부연 */
+  --board-flip-scale:        1.06;    /* 14b 긴장 */
+  --board-flip-turn:         62deg;   /* 14b 뒤집힘 rotateY */
+  --board-flip-fade:         180ms;   /* 22a 크로스페이드(reduced-motion) */
+  --board-flip-confetti-yellow: #E4C55E; /* 22a 색종이 노랑 */
+  --board-flip-confetti-red:    #D9564C; /* 22a 색종이 빨강 */
+  --board-echo-dot:          #D8D3C9; /* 22b 점(.ecd) */
+  --board-echo-hint-size:    12px;    /* 22b 「탭하면 사라져요」(.ech) */
 }
 
 /**

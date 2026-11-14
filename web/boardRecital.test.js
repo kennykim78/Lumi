@@ -165,9 +165,10 @@ test('R7 ★CSS — 46 / 24 / 20 px · 터치 ≥48 · 인라인 hex 0 · 새 �
   const a = css.indexOf('R4-14g 낭독 시작'); const b = css.indexOf('R4-14g 낭독 끝');
   assert.ok(a > 0 && b > a, 'R4-14g 표지 블록이 없다');
   const blk = css.slice(a, b);
-  assert.match(blk, /\.board-recital__title\s*\{[^}]*font-size:\s*46px/);
-  assert.match(blk, /\.board-recital__line\s*\{[^}]*font-size:\s*24px/);
-  assert.match(blk, /\.board-recital__label\s*\{[^}]*font-size:\s*20px/);
+  // LB: 46 / 24 / 20 px 는 토큰 경유 — 값 자체는 boardQueueTokens.test.js 가 컴프 원문과 대조한다.
+  assert.match(blk, /\.board-recital__title\s*\{[^}]*font-size:\s*var\(--board-recital-title-size\)/);
+  assert.match(blk, /\.board-recital__line\s*\{[^}]*font-size:\s*var\(--board-recital-line-size\)/);
+  assert.match(blk, /\.board-recital__label\s*\{[^}]*font-size:\s*var\(--board-recital-label-size\)/);
   assert.match(blk, /\.board-recital__close\s*\{[^}]*min-height:\s*48px/);
   assert.equal(/#[0-9a-fA-F]{3,8}\b/.test(blk), false, '낭독 CSS 에 hex');
   assert.match(blk, /\.board-recital\[hidden\]\s*\{\s*display:\s*none/);

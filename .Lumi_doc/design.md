@@ -129,6 +129,30 @@ LUMI는 전통적인 "신비롭고 복잡한 운세앱"의 외형을 **철저히
 
 > CSS 변수 `--situation-{bored,bond,party,date,work}`(`public/assets/tokens.css`). band `*.bg`(mint/cream/lilac)와 색상환에서 분리(blue·green·orange·pink·slate)해 한 화면 공존 시 혼동 최소화. 적용: ① 9:16 공유카드(`web/capture.js`) → ② 홈 상황 카드 5종(`.situation-card[data-situation]`) → ③ 결과 화면 헤더 무드(`.screen-header--mood`).
 
+### 2.16 보드 큐 컴포넌트 토큰 (낭독 · 플립 · Echo) ★ LB
+
+컴프에 값이 **글자로 있는** 토큰 없던 값을 추출 등재한다(「코드는 디자인을 만들지 않는다」 — 컴프에 없는 값은 여기 넣지 않는다). 정의 = `public/assets/tokens.css` `:root` 끝 블록. 소비 = `.board-recital*` · `.board-queue__item[data-flip]` · `.board-flip__dot` · `.board-echo*` 뿐(전역 토큰 값 변경 0).
+
+**★테마 고정:** 이 표의 토큰은 `:root` 에만 선언하고 다크(`@media (prefers-color-scheme: dark)` · `[data-theme="dark"]`)에서 **재선언하지 않는다** → 낭독 면은 라이트 · 다크에서 같은 값(컴프 각주 「어두운 배경으로 술자리 조명 반사 감소」).
+
+| 토큰 | 값 | 출처(판 · 줄) | 테마 |
+|---|---|---|---|
+| `--board-recital-bg` | `#2B2A28` | RC32-V `22c` :152 | 고정 |
+| `--board-recital-ink` | `#FBFAF7` | `22c` :152 | 고정 |
+| `--board-recital-accent` | `#E8B77E` | `22c` :158 · :166 | 고정 |
+| `--board-recital-soft` | `#C4BFB6` | `22c` :154 · :160 | 고정 |
+| `--board-recital-muted` | `#8C877F` | `22c` :170 | 고정 |
+| `--board-recital-seg-done` | `#5E5A54` | `22c` :164 | 고정 |
+| `--board-recital-seg-todo` | `#413F3B` | `22c` :167 | 고정 |
+| `--board-recital-label-size` / `-title-size` / `-line-size` | 20 / 46 / 24px | `22c` :158 · :159 · :160 · 각주 :173 | 고정 |
+| `--board-flip-scale` · `--board-flip-turn` | 1.06 · 62deg | live `14b` :166 · :174 | — |
+| `--board-flip-fade` | 180ms | RC32-V `22a` :118 | — |
+| `--board-flip-confetti-yellow` · `-red` | `#E4C55E` · `#D9564C` | `22a` :101 · :102 | 고정 |
+| `--board-echo-dot` | `#D8D3C9` | `22b` :44 | — |
+| `--board-echo-hint-size` | 12px | `22b` :46 | — |
+
+통 B(컴프에 없음 · 디자인 필요): Echo 지연 3/4/5s 이산값(컴프는 「3~5초」 범위) · 링 글로우 · 카드 뒷면 일러스트. 원자료 = `_workspace/0430/lb/sources.txt` · `sources-notes.txt`.
+
 ---
 
 ## 3. 에셋 및 일러스트 제작 가이드 (Asset Generation Rules)

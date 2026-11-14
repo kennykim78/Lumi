@@ -136,10 +136,11 @@ const cssBlock = () => {
 
 test('F8 ★CSS: 반입본 값 그대로(scale 1.06 · rotateY 62deg · 180ms) · 제목 15px 이상 볼드 · 색종이 6 자리 · 인라인 hex 0 · 화면 가림 0', () => {
   const blk = cssBlock();
-  assert.match(blk, /scale\(1\.06\)/);
-  assert.match(blk, /rotateY\(62deg\)/);
+  // LB: 1.06 · 62deg · 180ms 는 토큰 경유 — 값은 boardQueueTokens.test.js 가 컴프 원문과 대조한다.
+  assert.match(blk, /scale\(var\(--board-flip-scale\)\)/);
+  assert.match(blk, /rotateY\(var\(--board-flip-turn\)\)/);
   assert.match(blk, /prefers-reduced-motion:\s*reduce/);
-  assert.match(blk, /180ms/);
+  assert.match(blk, /var\(--board-flip-fade\)/);
   assert.equal(/#[0-9a-fA-F]{3,8}\b/.test(blk), false, '새 블록에 hex 가 있다');
   assert.match(blk, /\.board-flip__confetti[^{]*\{[^}]*pointer-events:\s*none/);
   assert.equal((blk.match(/\.board-flip__dot:nth-child\(\d\)/g) || []).length, 6, '색종이 자리 6');

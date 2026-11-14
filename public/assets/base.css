@@ -1342,7 +1342,7 @@ svg {
 .board-queue__item { position: relative; }
 .board-queue__item[data-flip] { border-radius: var(--radius-lg); }
 .board-queue__item[data-flip="tension"] {
-  transform: scale(1.06);
+  transform: scale(var(--board-flip-scale));
   box-shadow: 0 0 0 8px var(--palette-amber-tint);
   background: var(--color-surface-sunken);
   transition: transform 600ms ease;
@@ -1351,7 +1351,7 @@ svg {
 .board-queue__item[data-flip="flip"] { animation: board-flip-turn 400ms ease both; }
 .board-queue__item[data-flip="cheer"] { box-shadow: 0 0 0 1.5px var(--color-accent-warm); }
 @keyframes board-flip-turn {
-  from { transform: rotateY(62deg); }
+  from { transform: rotateY(var(--board-flip-turn)); }
   to { transform: rotateY(0deg); }
 }
 /* 환호 — 제목 15px 이상 볼드(반입본 22a · 멀리서도 읽히게). 집계 카드가 22a 의 주인공이다. */
@@ -1361,11 +1361,11 @@ svg {
 }
 .board-flip__confetti { position: absolute; inset: 0; pointer-events: none; }
 .board-flip__dot { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--palette-sage); animation: board-flip-pop 500ms ease both; }
-.board-flip__dot:nth-child(1) { left: -8px; top: 14px; width: 6px; height: 6px; background: var(--token-mid-fg); }
-.board-flip__dot:nth-child(2) { right: -6px; top: 34px; background: var(--palette-rose); }
+.board-flip__dot:nth-child(1) { left: -8px; top: 14px; width: 6px; height: 6px; background: var(--board-flip-confetti-yellow); }
+.board-flip__dot:nth-child(2) { right: -6px; top: 34px; background: var(--board-flip-confetti-red); }
 .board-flip__dot:nth-child(3) { left: 6px; bottom: -7px; background: var(--palette-sage); }
-.board-flip__dot:nth-child(4) { right: -8px; bottom: 14px; width: 6px; height: 6px; background: var(--token-mid-fg); }
-.board-flip__dot:nth-child(5) { left: -6px; bottom: 34px; background: var(--palette-rose); }
+.board-flip__dot:nth-child(4) { right: -8px; bottom: 14px; width: 6px; height: 6px; background: var(--board-flip-confetti-yellow); }
+.board-flip__dot:nth-child(5) { left: -6px; bottom: 34px; background: var(--board-flip-confetti-red); }
 .board-flip__dot:nth-child(6) { right: 6px; top: -7px; background: var(--palette-sage); }
 @keyframes board-flip-pop {
   from { opacity: 0; }
@@ -1376,7 +1376,7 @@ svg {
   .board-queue__item[data-flip="tension"] { transform: none; transition: none; }
   .board-queue__item[data-flip="flip"] { animation: none; }
   .board-queue__item[data-flip="flip"] > :not(.board-flip__confetti) { opacity: 0; }
-  .board-queue__item[data-flip="cheer"] > :not(.board-flip__confetti) { animation: board-flip-fade 180ms ease both; }
+  .board-queue__item[data-flip="cheer"] > :not(.board-flip__confetti) { animation: board-flip-fade var(--board-flip-fade) ease both; }
   .board-flip__confetti { display: none; }
   @keyframes board-flip-fade {
     from { opacity: 0; }
@@ -1400,9 +1400,9 @@ svg {
   animation: board-echo-in 400ms ease both;
 }
 .board-echo[hidden] { display: none; }
-.board-echo__dot { flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--color-border-strong); }
+.board-echo__dot { flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--board-echo-dot); }
 .board-echo__text { flex: 1; font-size: var(--type-label-size); font-weight: var(--type-body-weight); line-height: 1.5; color: var(--color-text-soft); }
-.board-echo__hint { flex: none; font-size: var(--type-caption-size); color: var(--color-text-faint); }
+.board-echo__hint { flex: none; font-size: var(--board-echo-hint-size); color: var(--color-text-faint); }
 @keyframes board-echo-in {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -1414,15 +1414,15 @@ svg {
 
 /* R4-14g 낭독 시작 */
 /* 낭독 모드(live 14g · 반입본 22c) — 전면 어두운 면 · 라벨 20 / 제목 46 / 부연 24px · 판 전체 서술만(이름 0) · 면 아무 데나 탭 = 다음 카드.
-   글자 크기 셋은 토큰이 없다(--type-display 48 은 컴프 46 과 다르다) — 반입본 값을 그대로 쓰고 보고 목록에 적는다. 색은 기존 토큰만(인라인 hex 0). */
+   글자 크기 셋 · 면 색은 컴포넌트 토큰 `--board-recital-*`(tokens.css · design.md §2.16 · 테마 고정 — 다크 재선언 0). 인라인 hex 0. */
 .board-recital {
   position: fixed;
   inset: 0;
   z-index: 90;
   display: flex;
   flex-direction: column;
-  background: var(--color-text);
-  color: var(--color-bg);
+  background: var(--board-recital-bg);
+  color: var(--board-recital-ink);
 }
 .board-recital[hidden] { display: none; }
 .board-recital__tap { position: absolute; inset: 0; width: 100%; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -1434,7 +1434,7 @@ svg {
   padding: 22px var(--space-xl) 0;
   font-size: var(--type-body-size);
   font-weight: 600;
-  color: var(--color-text-faint);
+  color: var(--board-recital-soft);
   pointer-events: none;
 }
 .board-recital__close { pointer-events: auto; min-height: 48px; min-width: 48px; padding: 0 var(--space-md); background: none; border: 0; font: inherit; color: inherit; cursor: pointer; }
@@ -1448,9 +1448,9 @@ svg {
   padding: 32px 30px;
   pointer-events: none;
 }
-.board-recital__label { font-size: 20px; font-weight: 700; letter-spacing: .02em; color: var(--token-mid-fg); }
-.board-recital__title { font-size: 46px; font-weight: 600; line-height: 1.3; letter-spacing: -0.03em; word-break: keep-all; }
-.board-recital__line { font-size: 24px; line-height: 1.55; color: var(--color-text-faint); }
+.board-recital__label { font-size: var(--board-recital-label-size); font-weight: 700; letter-spacing: .02em; color: var(--board-recital-accent); }
+.board-recital__title { font-size: var(--board-recital-title-size); font-weight: 600; line-height: 1.3; letter-spacing: -0.03em; word-break: keep-all; }
+.board-recital__line { font-size: var(--board-recital-line-size); line-height: 1.55; color: var(--board-recital-soft); }
 .board-recital__foot {
   position: relative;
   display: flex;
@@ -1459,13 +1459,13 @@ svg {
   padding: 0 var(--space-xl) 30px;
   pointer-events: none;
   text-align: center;
-  color: var(--color-text-soft);
+  color: var(--board-recital-muted);
   font-size: var(--type-body-size);
 }
 .board-recital__segs { display: flex; gap: 6px; }
-.board-recital__seg { flex: 1; height: 5px; border-radius: var(--radius-pill); background: var(--color-text-muted); }
-.board-recital__seg--current { background: var(--token-mid-fg); }
-.board-recital__seg--todo { opacity: .5; }
+.board-recital__seg { flex: 1; height: 5px; border-radius: var(--radius-pill); background: var(--board-recital-seg-done); }
+.board-recital__seg--current { background: var(--board-recital-accent); }
+.board-recital__seg--todo { background: var(--board-recital-seg-todo); }
 .board-card--aggregate.board-queue__item[role="button"] { cursor: pointer; }
 /* R4-14g 낭독 끝 */
 
