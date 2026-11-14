@@ -278,3 +278,16 @@ test('E7 ★0429 행 7 — 빈 자리 카드 상태 셋 = 반입본 22e 원문 �
   assert.ok(slotText(render(board), 'aggregate').endsWith('아직 어느 한쪽으로 기울지 않았어요 | 기울면 그때 보여드려요'),
     '분포 규칙 판 화면 문장');
 });
+
+test('H1 ★집계 빈 자리 카드는 머리 라벨을 「최고의 케미」 로 달지 않는다 — 모르는 종류는 빈 라벨(폴백 금지) · 아는 종류는 그대로', () => {
+  const board = generateBoard(room(2, 'r-agg-label'), pack(), { closeFriends: true });
+  const empties = byClass(render(board), 'board-card--empty');
+  const labelOfSlot = (slot) => {
+    const n = empties.find((x) => x.dataset.slot === slot);
+    assert.ok(n, `${slot} 빈 자리 카드가 있어야 한다(전제)`);
+    return byClass(n, 'board-card__label').map((x) => x._text || '').join('');
+  };
+  assert.equal(labelOfSlot('aggregate'), '', '집계 카드 머리에 다른 종류의 이름(최고의 케미)이 붙으면 거짓 표시다');
+  assert.notEqual(labelOfSlot('aggregate'), tr('card.bestMatch'));
+  assert.equal(labelOfSlot('moodMaker'), tr('card.moodMaker'), '대조군: 아는 종류의 라벨은 그대로다');
+});

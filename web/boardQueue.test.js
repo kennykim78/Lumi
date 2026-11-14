@@ -32,7 +32,8 @@ const { flag, _resetFlags, _setFlagsForTest } = await import('./flags.js');
 const { invalidate } = await import('./engineCache.js');
 
 /** HEAD(3596276) 사본에서 `_workspace/0429/scratch/off-sha.mjs` 로 잰 꺼짐 직렬화 sha. 이 R4 커밋들이 보드 DOM 을 일부러 바꾸면 같은 도구로 다시 재서 갱신한다. */
-const OFF_SHA_HEAD = 'b071b2b029db3e7826c3ea16cb2639c0dd78fddde8241117e558556cb02e5763';
+/* ★의도된 델타 1건(0430 · 총괄 15:55 라이브 결함 수정): 옛 sha b071b2b0…5763 → 새 sha 4efdc3ca…584d. 차이 = fixture four-cf 의 집계 빈 자리 카드 머리 라벨 1 노드 «최고의 케미» → «»(빈 라벨). 새 직렬화에 그 1 노드만 되넣으면 옛 sha 가 복원된다(실측) — 다른 델타 0. */
+const OFF_SHA_HEAD = '4efdc3ca835c3acb8bbe33ad1bad50ee64bbcb7b5af2b5101b126c4f782c584d';
 
 const onLabels = (extra = {}) => ({ ...offLabels(t), queue: true, ...extra });
 const render = (board, labels) => BoardView(board, labels, () => {});

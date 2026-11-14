@@ -154,7 +154,9 @@ export function computeBoard(room, pack, opts = {}) {
  * @returns {(kind:string)=>string}
  */
 function kindLabeler(t) {
-  return (kind) => t(KIND_KEY[kind] || 'card.bestMatch');
+  /* ★모르는 종류(예: 집계 빈 자리 `aggregate`)는 **빈 라벨**이다 — 옛 폴백 `card.bestMatch` 는 집계 카드 머리에
+   *   「최고의 케미」 를 달아 **거짓 표시**였다(0430 CAP-R4 · 총괄 15:55). 정식 라벨 문구는 감독 회차 소관(새 ko 키). */
+  return (kind) => (KIND_KEY[kind] ? t(KIND_KEY[kind]) : '');
 }
 
 /**
