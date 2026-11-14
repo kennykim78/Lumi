@@ -728,6 +728,8 @@
       "title": "[VI-TODO] 오늘은 잘 들어주는\n사람이 많은 날",
       "caption": "[VI-TODO] 나무 기운이 {n}명 — 숲 같은 판이에요",
       "save": "[VI-TODO] 이 결과 저장",
+      "kept": "[VI-TODO] 남겨 뒀어요",
+      "keepFull": "[VI-TODO] 더 남겨 둘 수 없어요",
       "continue": "[VI-TODO] 계속하기",
       "tag": "[VI-TODO] 이벤트",
       "rounds": {

@@ -37,7 +37,7 @@ import { whyFoldFor, tomorrowNoteFor } from './discoveryBlocks.js';
 import { BOARD_REASON_SOURCE } from './reasonSource.js';
 import { dayElement } from '../engine/element.js';
 import { computeBoard, BoardView, displayPeople } from './boardView.js';
-import { buildSnapshot, saveHistory } from './history.js';
+import { buildSnapshot, saveHistory, keepHistory, keepState } from './history.js';
 import { ConnectionBanner } from './ui/ConnectionBanner.js';
 import { ShareCard } from './ui/ShareCard.js';
 import { buildShareData, buildSeatingShareData, shareOrDownload, downloadCard } from './share.js';
@@ -619,7 +619,7 @@ function renderJoinedParty(root, roomId) {
           // R4-14a(플래그 boardQueue · 기본 꺼짐) — 호스트와 대칭. 꺼짐이면 이 키가 **아예 없다**(보드 화면 바이트 동일).
           ...(flag('boardQueue') ? { queue: true } : {}),
           // R6b(플래그 boardEvent · 기본 꺼짐) — 호스트와 대칭. 꺼짐이면 이 키가 **아예 없다**(보드 화면 · 요청 본문 바이트 동일).
-          ...(flag('boardEvent') ? { event: { onSave: () => saveHistory(buildSnapshot(latestRoom, board, { date: todayStr(), closeFriends: latestRoom.closeFriends === true, anonymousLabel: t('party.anonymousMember'), ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}) })) } } : {}),
+          ...(flag('boardEvent') ? { event: { onSave: () => { saveHistory(buildSnapshot(latestRoom, board, { date: todayStr(), closeFriends: latestRoom.closeFriends === true, anonymousLabel: t('party.anonymousMember'), ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}) })); return keepHistory(latestRoom.id); }, keepState: keepState(latestRoom.id) } } : {}),
           // V6-1 콤프 3d 무드 헤더(게스트 — 호스트와 대칭). 방 이름 부재 → board.title, 부제=인원.
           head: {
             situation: 'party',

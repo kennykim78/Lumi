@@ -54,6 +54,9 @@ const WANT = {
   'board.event.rounds.2.caption': '같은 답을 든 사람 찾기',
   'board.event.rounds.3.title': '옆 사람\n칭찬 한마디',
   'board.event.rounds.3.caption': '오른쪽 사람부터 한 바퀴',
+  // FX-D(0431 §3 ⓔ · 감독 새 문구 2 — 컴프 글자 밖이다. 이 둘이 board.event 아래 새 키의 전부다)
+  'board.event.kept': '남겨 뒀어요',
+  'board.event.keepFull': '더 남겨 둘 수 없어요',
 };
 const flat = (o, p, out = {}) => { for (const [k, v] of Object.entries(o)) (typeof v === 'object' ? flat(v, `${p}.${k}`, out) : (out[`${p}.${k}`] = v)); return out; };
 
@@ -114,11 +117,11 @@ test('E3 ★꺼짐(event 키 없음 · undefined · false) 보드 DOM 직렬화 
 });
 
 /* ── 글자 ───────────────────────────────────────────────────────────── */
-test('E4 ★글자 = 반입본 22f · 22g 원문 · 새 ko 키 13 · vi 패리티 [VI-TODO] 13', () => {
+test('E4 ★글자 = 반입본 22f · 22g 원문(13) + 감독 문구 2(FX-D) · vi 패리티 [VI-TODO] 15', () => {
   assert.deepEqual(flat(KO.board.event, 'board.event'), WANT);
   const vi = flat(VI.board.event, 'board.event');
   assert.deepEqual(Object.keys(vi).sort(), Object.keys(WANT).sort());
-  assert.equal(Object.values(vi).filter((v) => String(v).startsWith('[VI-TODO]')).length, 13);
+  assert.equal(Object.values(vi).filter((v) => String(v).startsWith('[VI-TODO]')).length, 15);
   const c = read('_comp-import/incoming/RC32-V-board-fixes.dc.html');
   const f = c.slice(c.indexOf('id="22f"'), c.indexOf('id="22g"'));
   const g = c.slice(c.indexOf('id="22g"'), c.indexOf('id="22h"'));
@@ -128,8 +131,8 @@ test('E4 ★글자 = 반입본 22f · 22g 원문 · 새 ko 키 13 · vi 패리�
   for (const s of ['이벤트', '돌아가며<br>한마디', '오늘 제일 웃겼던 순간 하나씩', '다 같이<br>손 들기', '같은 답을 든 사람 찾기', '옆 사람<br>칭찬 한마디', '오른쪽 사람부터 한 바퀴']) {
     assert.ok(g.includes(s), `반입본 22g 에 없는 글 — ${s}`);
   }
-  // 새 글자 키가 이 13 말고 board.event 아래에 더 없다(컴프 밖 새 문구 0).
-  assert.equal(Object.keys(flat(KO.board.event, 'board.event')).length, 13);
+  // 새 글자 키가 이 15(컴프 13 + 감독 문구 2) 말고 board.event 아래에 더 없다.
+  assert.equal(Object.keys(flat(KO.board.event, 'board.event')).length, 15);
 });
 
 /* ── 14d ────────────────────────────────────────────────────────────── */
@@ -159,23 +162,50 @@ test('E6 ★14d 는 컴프에 글자가 있는 나무 판 · 집계가 뜬 판�
 });
 
 /* ── 14j ────────────────────────────────────────────────────────────── */
-test('E7 ★14j: 같은 틀 3장 — 글자 = 22g · 배지 「이벤트」 · 시각 변형 클래스 0(3종은 텍스트만 다르다)', () => {
-  const view = render(boardFive(), withEvent());
+/** 3종 글자(반입본 22g) — 판 seed 로 하나가 고른다(FX-D · 0431 §3 ⓖ). */
+const ROUND_WANT = [1, 2, 3].map((i) => [WANT[`board.event.rounds.${i}.title`], WANT[`board.event.rounds.${i}.caption`]]);
+
+test('E7 ★14j(FX-D ⓖ): 한 장 — 14d 가 선 판에서만 · 「계속하기」 뒤에야 보인다 · 3종 중 판 seed 로 하나(seed % 3) · 글자 = 22g · 배지 「이벤트」 · 시각 변형 클래스 0', () => {
+  const board = boardFive();
+  const view = render(board, withEvent());
   const row = byClass(view, 'board-event-rounds');
   assert.equal(row.length, 1);
+  assert.equal(row[0].hidden, true, '14j 가 계속하기 전에 보인다');
   const cards = byClass(row[0], 'board-event-round');
-  assert.equal(cards.length, 3);
-  const want = [1, 2, 3].map((i) => [WANT[`board.event.rounds.${i}.title`], WANT[`board.event.rounds.${i}.caption`]]);
-  cards.forEach((c, i) => {
-    assert.equal(byClass(c, 'board-event-round__badge')[0]._text, '이벤트');
-    assert.equal(byClass(c, 'board-event-round__title')[0]._text, want[i][0]);
-    assert.equal(byClass(c, 'board-event-round__caption')[0]._text, want[i][1]);
-    assert.equal(c.className, 'board-event-round', '카드에 변형 클래스가 붙었다');
-  });
-  // 집계가 안 뜬 판에도 14j 는 선다(진행 이벤트는 구성과 무관) — 단 14d 는 없다.
-  const noAgg = render(boardFive({ shown: false, traitKey: '', n: 0, total: 5, code: 'x' }), withEvent());
-  assert.equal(byClass(noAgg, 'board-event-round').length, 3);
-  assert.equal(byClass(noAgg, 'board-event').length, 0);
+  assert.equal(cards.length, 1, '3종이 한꺼번에 서 있다(한 장이어야 한다)');
+  assert.ok(Number.isInteger(board.seed), '대조군 실패 — 보드에 seed 가 없다');
+  const i = ((board.seed % 3) + 3) % 3;
+  const c = cards[0];
+  assert.equal(byClass(c, 'board-event-round__badge')[0]._text, '이벤트');
+  assert.equal(byClass(c, 'board-event-round__title')[0]._text, ROUND_WANT[i][0], '판 seed 로 고른 장이 아니다');
+  assert.equal(byClass(c, 'board-event-round__caption')[0]._text, ROUND_WANT[i][1]);
+  assert.equal(c.className, 'board-event-round', '카드에 변형 클래스가 붙었다');
+  byClass(view, 'board-event__continue')[0].click();
+  assert.equal(row[0].hidden, false, '계속하기 뒤에도 14j 가 안 보인다');
+});
+
+test('E13 ★14j 노출 = 14d 가 선 판에서만(0411 §4 행 5 「14d+14j 한 몸」) — 14d 안 선 판(비나무 · 집계 안 뜸 · 집계 없음) → 14j DOM 0', () => {
+  for (const [name, agg] of [
+    ['fire', { shown: true, traitKey: 'fire', n: 3, total: 5, code: 'ok' }],
+    ['water', { shown: true, traitKey: 'water', n: 3, total: 5, code: 'ok' }],
+    ['안 뜸', { shown: false, traitKey: '', n: 0, total: 5, code: 'x' }],
+    ['없음', null],
+  ]) {
+    const view = render(boardFive(agg), withEvent());
+    assert.equal(byClass(view, 'board-event').length, 0, `${name}: 14d 가 섰다(대조군 실패)`);
+    assert.equal(byClass(view, 'board-event-rounds').length, 0, `${name}: 14d 없는 판에 14j 래퍼가 있다`);
+    assert.equal(byClass(view, 'board-event-round').length, 0, `${name}: 14d 없는 판에 14j 카드가 있다`);
+  }
+});
+
+test('E14 ★14j 장 선택은 판 seed 의 결정론 함수다 — 같은 seed 같은 장 · seed 0 · 1 · 2 가 세 장을 하나씩 · seed 가 정수가 아니면 장 0(추측으로 채우지 않는다)', async () => {
+  const EV = await import('./boardEvent.js');
+  const titleOf = (node) => byClass(node, 'board-event-round__title')[0]._text;
+  const seen = [0, 1, 2, 3, 4, 5].map((seed) => titleOf(EV.createEventRound(t, { seed })));
+  assert.deepEqual(seen, [0, 1, 2, 0, 1, 2].map((i) => ROUND_WANT[i][0]));
+  assert.equal(titleOf(EV.createEventRound(t, { seed: 7 })), titleOf(EV.createEventRound(t, { seed: 7 })));
+  for (const bad of [undefined, null, 1.5, '1', NaN]) assert.equal(EV.createEventRound(t, { seed: bad }), null, `seed=${bad}`);
+  assert.equal(EV.createEventRound(t, null), null);
 });
 
 /* ── 이름 누출 ──────────────────────────────────────────────────────── */
@@ -229,7 +259,7 @@ test('E10 ★「계속하기」 = 14d 만 닫는다(14j 는 남는다) · 「이
   assert.equal(byClass(view, 'board-event-round').filter((n) => n.hidden).length, 0, '14j 가 같이 닫혔다');
 });
 
-test('E11 ★큐가 서 있으면(boardQueue 도 켠 판) Event 는 마무리 막에서야 보인다 · 마무리 막에서 「계속하기」 = 14d 만 닫힘', () => {
+test('E11 ★큐가 서 있으면(boardQueue 도 켠 판) 14d 는 마무리 막에서야 보인다 · 14j 는 마무리 막에서도 「계속하기」 뒤에야 보인다(FX-D ⓖ)', () => {
   const view = render(boardFive(), { ...withEvent(), queue: true });
   const nodes = [...byClass(view, 'board-event'), ...byClass(view, 'board-event-rounds')];
   assert.equal(nodes.length, 2);
@@ -237,10 +267,11 @@ test('E11 ★큐가 서 있으면(boardQueue 도 켠 판) Event 는 마무리 �
   const openBtn = byClass(view, 'board-queue__open')[0];
   let guard = 0;
   while (!byClass(view, 'board-queue__stack')[0].hidden && guard++ < 40) openBtn.click();
-  assert.ok(nodes.every((n) => n.hidden === false), '마무리 막에 Event 가 안 선다');
+  assert.equal(nodes[0].hidden, false, '마무리 막에 14d 가 안 선다');
+  assert.equal(nodes[1].hidden, true, '마무리 막이라고 14j 가 계속하기 전에 보인다');
   byClass(nodes[0], 'board-event__continue')[0].click();
   assert.equal(nodes[0].hidden, true);
-  assert.equal(nodes[1].hidden, false, '14j 가 같이 닫혔다');
+  assert.equal(nodes[1].hidden, false, '계속하기 뒤에도 14j 가 안 보인다');
 });
 
 /* ── CSS ────────────────────────────────────────────────────────────── */

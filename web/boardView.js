@@ -22,7 +22,7 @@ import { playFlip } from './boardFlip.js';
 import { createEcho } from './boardEcho.js';
 import { aggregateTexts } from './boardAggregateText.js';
 import { createRecital, recitalPages } from './boardRecital.js';
-import { createEventCard, createEventRounds } from './boardEvent.js';
+import { createEventCard, createEventRound } from './boardEvent.js';
 import { createSealCard } from './boardSeal.js';
 /** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */
 const KIND_KEY = {
@@ -734,12 +734,17 @@ export function BoardView(board, labels, onShare) {
    *   호출부가 꺼짐이면 그 키를 **아예 안 넣으므로** 이 블록은 안 돈다(꺼짐 = DOM 바이트 동일 · 시험 E3). 판 전체 서술만 — 이름 0.
    *   큐가 서 있으면 putWrap 이라 마무리 막에서야 보인다. 「계속하기」는 14d 만 닫는다(마무리 막 뒤엔 큐 동기화가 다시 안 돈다). */
   if (labels.event) {
+    /* ★FX-D(0431 §3 ⓖ) 14j 는 14d 가 선 판에서만 · 「계속하기」 뒤 한 장. 큐의 마무리 동기화가 14j 를 먼저 열지 않도록 putWrap 이 아니라 직접 붙인다(처음엔 hidden). */
+    const eventRound = createEventRound(t, board);
     const eventCard = createEventCard(t, board && board.aggregate, {
       onSave: labels.event.onSave,
-      onContinue: (node) => { node.hidden = true; },
+      keepState: labels.event.keepState,
+      onContinue: (node) => { node.hidden = true; if (eventRound) eventRound.hidden = false; },
     });
-    if (eventCard) putWrap(wrap, eventCard);
-    putWrap(wrap, createEventRounds(t));
+    if (eventCard) {
+      putWrap(wrap, eventCard);
+      if (eventRound) wrap.appendChild(eventRound);
+    }
   }
   /* R6b 이벤트 끝 */
 

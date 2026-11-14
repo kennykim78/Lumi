@@ -17,6 +17,8 @@ import { toBand } from '../engine/score.js';
 
 const KEY = 'lumi:history';
 const MAX = 20;
+/** ★FX-D(0431 §3 ⓔ) 「이 판을 남겨 두기」 상한 — 남겨 둔 기록은 MAX 밀림에서 빠지고 따로 20 개까지(합 ≤ 40). */
+const KEPT_MAX = 20;
 /** 델타 판정 임계(오늘-그날 점수 차). */
 const DELTA_THRESHOLD = 5;
 
@@ -134,8 +136,54 @@ export function saveHistory(snapshot) {
   if (prev && prev.replayDismissed === true && snapshot.replayDismissed !== true) snapshot = { ...snapshot, replayDismissed: true };
   // R6d: 같은 방을 다시 열어도 봉인(「오늘은 여기까지」)은 산다(꺼짐 = prev 에 이 키가 없어 무동작).
   if (prev && prev.seal && !snapshot.seal) snapshot = { ...snapshot, seal: prev.seal };
+  // FX-D: 같은 방을 다시 열어도 「남겨 두기」 표지는 산다(남기지 않은 기록은 prev 에 이 키가 없어 무동작).
+  if (prev && prev.kept === true && snapshot.kept !== true) snapshot = { ...snapshot, kept: true };
   list.unshift(snapshot);
-  writeAll(list.slice(0, MAX));
+  writeAll(trimHistory(list));
+}
+
+/**
+ * FIFO 밀림 — 남겨 두지 않은 기록은 최신 20 개까지(오래된 것부터 밀림) · 남겨 둔 기록은 그 풀과 따로 최신 20 개까지(합 ≤ 40). 순서(최신순)는 그대로.
+ * @param {object[]} list 최신순
+ * @returns {object[]}
+ */
+function trimHistory(list) {
+  let open = 0;
+  let kept = 0;
+  return list.filter((h) => {
+    if (h && h.kept === true) { kept += 1; return kept <= KEPT_MAX; }
+    open += 1;
+    return open <= MAX;
+  });
+}
+
+/**
+ * ★FX-D(0431 §3 ⓔ) 「이 판을 남겨 두기」 — 그 방 `lumi:history` 기록에 `kept:true` 하나(새 키 0 · 이름 외 새 필드 0 · 내 데이터 삭제가 기록째 지운다).
+ *   남겨 둔 기록은 20 개 밀림에서 빠지고, 남겨 둔 것끼리는 20 개까지. 이미 남긴 방 = `kept`(멱등) · 가득 = `full`(쓰기 0) · 기록 없음 = `none`(쓰기 0).
+ * @param {string} roomId
+ * @returns {'kept'|'full'|'none'}
+ */
+export function keepHistory(roomId) {
+  const list = readAll();
+  const i = list.findIndex((h) => h && h.roomId === roomId);
+  if (i < 0) return 'none';
+  if (list[i].kept === true) return 'kept';
+  if (list.filter((h) => h && h.kept === true).length >= KEPT_MAX) return 'full';
+  list[i] = { ...list[i], kept: true };
+  writeAll(list);
+  return 'kept';
+}
+
+/**
+ * 「남겨 두기」 버튼의 열기 전 상태 — 이미 남김 = `kept` · 남기지 않았고 남길 자리가 없음 = `full` · 그 밖 = `open`.
+ * @param {string} roomId
+ * @returns {'kept'|'full'|'open'}
+ */
+export function keepState(roomId) {
+  const list = readAll();
+  const h = list.find((x) => x && x.roomId === roomId);
+  if (h && h.kept === true) return 'kept';
+  return list.filter((x) => x && x.kept === true).length >= KEPT_MAX ? 'full' : 'open';
 }
 
 /**
