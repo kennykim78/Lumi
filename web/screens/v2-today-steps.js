@@ -422,9 +422,18 @@ export function renderV2TodaySteps(person, when) {
   body.className = 'v2-steps__body';
   root.appendChild(body);
 
-  Promise.all([loadV2Pack(PACK), loadV2Pack('tarot'), loadV2Pack(GANJI_PACK)]).then(([pack, tarotPack, ganjiPack]) => {
+  const mountSteps = () => Promise.all([loadV2Pack(PACK), loadV2Pack('tarot'), loadV2Pack(GANJI_PACK)]).then(([pack, tarotPack, ganjiPack]) => {
     if (!pack || !tarotPack || !ganjiPack) {   // 팩을 못 실었다 — ⛔빈 화면으로 두지 않는다
       body.appendChild(line('t-body', t('v2steps.packMissing')));
+      /* ★복구 행동(design.md §10 전역 금지 2) — 기존 키 common.retry · 기존 버튼 클래스(btn btn--ghost tap).
+         loadV2Pack 이 실패를 캐시하지 않으므로 누르면 새로 fetch 한다. */
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'btn btn--ghost tap';
+      retry.setAttribute('data-act', 'v2-pack-retry');
+      retry.textContent = t('common.retry');
+      retry.addEventListener('click', () => { body.replaceChildren(); mountSteps(); });
+      body.appendChild(retry);
       return;
     }
     /* ★도구는 한 자리에서 정해진다(저장 경유 · 같은 날 같은 도구 · 10장 §7-2). */
@@ -794,6 +803,7 @@ export function renderV2TodaySteps(person, when) {
     if (saved.tool && saved.tool.opened) act.click();   // 도구를 이미 열었으면 그 장면 그대로(ⓑ)
     showStep(Number.isInteger(at) && at >= 1 && at <= 4 ? at : 1);
   });
+  mountSteps();
 
   return root;
 }

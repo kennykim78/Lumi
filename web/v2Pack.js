@@ -78,6 +78,8 @@ export function loadV2Pack(name, locale = 'ko') {
     }
   })();
   _cache.set(key, p);
+  /* ★성공만 캐시 — 실패(null)는 캐시에서 지워 다음 호출이 새로 fetch 한다(재시도 버튼의 전제). */
+  p.then((v) => { if (v === null && _cache.get(key) === p) _cache.delete(key); });
   return p;
 }
 

@@ -207,6 +207,9 @@ export function mountPeopleList(container, ctx, handlers = {}) {
   }
 
   const search = container.querySelector('[data-act="search"]');
+  /* ★입력창 = 라우터의 검색어(ctx.searchValue) — 재마운트(필터 변경 등)로 입력창이 새로 생겨도 보이는 것과 거르는 것이 같다.
+     속성이 아니라 프로퍼티로 넣는다(마크업 바이트 불변). 한글 조합·캐럿은 onSearchInput 기존 경로가 맡는다. */
+  if (search && typeof ctx.searchValue === 'string') search.value = ctx.searchValue;
   if (search && typeof handlers.onSearchInput === 'function') {
     search.addEventListener('input', () => handlers.onSearchInput(search.value));
   }

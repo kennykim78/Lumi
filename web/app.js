@@ -6428,6 +6428,7 @@ function renderPeople() {
         emptyLabel: t('people.empty'),
         emptyHint: t('people.placeholder'),
         filterEmptyLabel: t('people.filterEmpty'),
+        searchValue: state.q,
       },
       {
         onAdd: onAddToggle,
