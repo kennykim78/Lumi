@@ -305,7 +305,7 @@ export function homeHtml(ctx) {
               </div>
             </div>
             <div style="margin-top:18px;display:flex;align-items:center;gap:10px;">
-              <button type="button" class="act-reset" data-act="createRoom" style="flex:1;background:var(--home-hero-cta-bg);color:var(--color-on-primary);text-align:center;font-size:15px;font-weight:600;padding:13px;border-radius:999px;cursor:pointer;">${t('party.create')}</button>
+              <button type="button" class="act-reset" data-act="createRoom" style="flex:1;background:var(--home-hero-cta-bg);color:var(--color-on-primary);text-align:center;font-size:var(--action-label-on-pastel-size);font-weight:var(--action-label-on-pastel-weight);padding:13px;border-radius:999px;cursor:pointer;">${t('party.create')}</button>
               <button type="button" class="act-reset" data-act="enterCode" style="background:var(--color-surface);color:var(--color-accent-warm);font-size:14px;font-weight:600;padding:13px 18px;border-radius:999px;border:1px solid var(--home-hero-border);cursor:pointer;">${t('home.board.enterCode')}</button>
             </div>
           </div>

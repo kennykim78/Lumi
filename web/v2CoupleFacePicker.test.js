@@ -339,7 +339,15 @@ test('F1 ★차례 — 질문 → 줄 묶음 → 링크 → 캡션 → 걸음 �
    캡션 높이도 다른 값과 똑같이 판과 같아야 한다(예외 목록은 비었고 빈 채로 둔다 — 다시 생기면 이유를 적고 넣어라). */
 /* ★의도된 예외 1건(CT-1 · Kenny 2026-11-14 18:16 「안내·삭제 글자만」): caption.color — 판 7e ③ 은 rgb(140, 135, 127)(3.42:1) · 코드는 `--action-help-fg` rgb(110, 106, 99)(5.15:1).
    판(.dc.html)은 안 고쳤다 → 다음 재임포트가 되돌리지 못하게 **양쪽 값을 F2 끝에서 못박는다**(예외 이유 · 값 고정). */
-const EXCEPTIONS = Object.freeze([{ part: 'caption', field: 'color', reason: 'CT-1 행동 안내 글자 대비' }]);
+/* ★의도된 예외 3건 더(DS-2a · 0431 §3-3 · 0432 §3-2 · 정본 = 반입본 RC36-Z 7e): start.size · start.weight · start.h — 판(옛 7e ③)은 17/600 · 높이 59(로즈 위 흰 글자 4.38:1 이지만 「큰 글자」 규칙 이전 값) ·
+   코드는 큰 글자 토큰 19/700(`--action-label-on-pastel-*`) · 높이는 줄높이만큼 늘어난다. 판(.dc.html)은 안 고쳤다(재임포트는 반입 행 몫 — 0431 ⓗ 와 같은 처분 · 예외는 정본 개정 판 도착 뒤 해제) →
+   **양쪽 값을 F2 끝에서 못박는다**(되돌리는 재임포트 · 코드 복귀 둘 다 잡는다). */
+const EXCEPTIONS = Object.freeze([
+  { part: 'caption', field: 'color', reason: 'CT-1 행동 안내 글자 대비' },
+  { part: 'start', field: 'size', reason: 'DS-2a 큰 글자 19 (RC36-Z 7e)' },
+  { part: 'start', field: 'weight', reason: 'DS-2a 큰 글자 700 (RC36-Z 7e)' },
+  { part: 'start', field: 'h', reason: 'DS-2a 큰 글자 줄높이' },
+]);
 const without = (o, field) => { const { [field]: _drop, ...rest } = o; return rest; };
 
 test('F2 ★값 — 질문 · 줄 · 라디오 점 · 링크 · 캡션(높이 포함) · 버튼 · 사이 = 컴프 7e ③ 을 렌더해 잰 값(예외 0)', OPTS, async (t) => {
@@ -362,11 +370,16 @@ test('F2 ★값 — 질문 · 줄 · 라디오 점 · 링크 · 캡션(높이 �
   }
   assert.equal(c.caption.color, 'rgb(140, 135, 127)', '판 캡션 색이 바뀌었다(판 재임포트) — CT-1 예외를 다시 판단');
   assert.equal(d.caption.color, 'rgb(110, 106, 99)', '코드 캡션 색이 --action-help-fg 가 아니다');
+  assert.equal(c.start.size, '17px', '판 7e 버튼 크기가 바뀌었다(판 재임포트) — DS-2a 예외를 다시 판단');
+  assert.equal(c.start.weight, '600', '판 7e 버튼 굵기가 바뀌었다(판 재임포트) — DS-2a 예외를 다시 판단');
+  assert.equal(d.start.size, '19px', '코드 「걸음 시작」 크기가 큰 글자 토큰(19px)이 아니다');
+  assert.equal(d.start.weight, '700', '코드 「걸음 시작」 굵기가 큰 글자 토큰(700)이 아니다');
+  assert.ok(d.start.h >= c.start.h, `코드 버튼이 판보다 낮다 ${d.start.h} < ${c.start.h}`);
   t.diagnostic(`VALUES compared ${compared} · exceptions ${EXCEPTIONS.length} (${EXCEPTIONS.map((e) => `${e.part}.${e.field}`).join(', ')})`);
 });
 
 test('F2y ★15f 캡션 두 줄 — 판·코드 모두 2 줄(줄높이 × 2) · `<br>` 1 · 줄 = 키 둘 · 줄 사이 공백 0 · 예외 목록 0', OPTS, async () => {
-  assert.deepEqual(EXCEPTIONS.map((e) => `${e.part}.${e.field}`), ['caption.color'], 'F2x 캡션 높이 예외가 되살아났다 — 15f 는 판과 같은 2 줄이다(허용 예외는 CT-1 caption.color 하나)');
+  assert.deepEqual(EXCEPTIONS.map((e) => `${e.part}.${e.field}`), ['caption.color', 'start.size', 'start.weight', 'start.h'], 'F2x 캡션 높이 예외가 되살아났다 — 15f 는 판과 같은 2 줄이다(허용 예외 = CT-1 caption.color 하나 + DS-2a start 셋)');
   const [r] = await walk();
   const line = parseFloat(r.comp.dress.caption.line);
   assert.equal(parseFloat(r.code.dress.caption.line), line);

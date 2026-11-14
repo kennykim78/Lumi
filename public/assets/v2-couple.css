@@ -101,8 +101,8 @@
   border-radius: var(--v2-radius-cta);
   background: var(--v2-compat-accent);
   color: var(--v2-ink-on-accent);
-  font-size: var(--v2-text-cta-size);
-  font-weight: var(--v2-text-cta-weight);
+  font-size: var(--action-label-on-pastel-size); /* DS-2a — 로즈 위 흰 글자 = 큰 글자(design.md 2.20 · 0431 3-3) */
+  font-weight: var(--action-label-on-pastel-weight);
   line-height: normal; /* comp-literal RC23-K 15b (7e) */
   cursor: pointer;
 }
