@@ -333,6 +333,11 @@
   --board-flip-fade:         180ms;   /* 22a 크로스페이드(reduced-motion) */
   --board-flip-confetti-yellow: #E4C55E; /* 22a 색종이 노랑 */
   --board-flip-confetti-red:    #D9564C; /* 22a 색종이 빨강 */
+  --board-flip-back-from:    #FBF3E7; /* 14b(r3) 카드 뒷면 그라데이션 시작(160deg) */
+  --board-flip-back-to:      #F6E6CF; /* 14b(r3) 카드 뒷면 그라데이션 끝 */
+  --board-flip-back-border:  #E9D6B9; /* 14b(r3) 카드 뒷면 1px 외곽 */
+  --board-flip-ring:         0 0 0 8px rgba(201,132,63,.10);    /* 14b(r3) 링 글로우 */
+  --board-flip-glow:         0 10px 20px rgba(201,132,63,.18);  /* 14b(r3) 아래 번짐 */
   --board-echo-dot:          #D8D3C9; /* 22b 점(.ecd) */
   --board-echo-hint-size:    12px;    /* 22b 「탭하면 사라져요」(.ech) */
 

@@ -1338,14 +1338,43 @@ svg {
 .board-queue__remaining { margin: 0; text-align: center; }
 /* R4-14b 플립 시작 */
 /* 플립 3박자(live 14b · 반입본 22a 환호) — 큐가 선 판에서 방금 열린 카드에만 `data-flip`(boardFlip.js 가 0.6 / 0.4 / 0.5 s 로 갈아 끼운다).
-   값은 반입본 그대로(scale 1.06 · rotateY 62deg · 색종이 6 · 180ms 크로스페이드) · 색은 기존 토큰만 · 색종이는 클릭 · 화면을 안 가린다. */
+   값은 반입본 그대로(scale 1.06 · rotateY 62deg · 색종이 3(그림 좌표 수 — DS-1) · 180ms 크로스페이드) · 색은 기존 토큰만 · 색종이는 클릭 · 화면을 안 가린다. */
 .board-queue__item { position: relative; }
 .board-queue__item[data-flip] { border-radius: var(--radius-lg); }
 .board-queue__item[data-flip="tension"] {
   transform: scale(var(--board-flip-scale));
-  box-shadow: 0 0 0 8px var(--palette-amber-tint);
-  background: var(--color-surface-sunken);
+  /* 뒷면(r3 14b back-glow) — 그라데이션 면 + 링 글로우 + 1px 안쪽 외곽(레이아웃 이동 0) + 해 마스코트 얼굴. 값은 전부 토큰. */
+  background: linear-gradient(160deg, var(--board-flip-back-from), var(--board-flip-back-to));
+  box-shadow: var(--board-flip-ring), var(--board-flip-glow), inset 0 0 0 1px var(--board-flip-back-border);
   transition: transform 600ms ease;
+}
+/* 뒷면 일러스트 — 원(마스코트 몸) + 눈 둘(같은 요소의 방사 그라데이션) + 웃음(::after 아랫선). 긴장 박자에서만 선다. */
+.board-queue__item[data-flip="tension"]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 14px 19px, var(--mascot-sun-ink) 2px, transparent 2.5px),
+    radial-gradient(circle at 26px 19px, var(--mascot-sun-ink) 2px, transparent 2.5px),
+    var(--mascot-sun-body);
+  pointer-events: none;
+}
+.board-queue__item[data-flip="tension"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 2px);
+  width: 10px;
+  height: 6px;
+  transform: translateX(-50%);
+  border-bottom: 2px solid var(--mascot-sun-ink);
+  border-radius: 0 0 10px 10px;
+  pointer-events: none;
 }
 .board-queue__item[data-flip="tension"] > :not(.board-flip__confetti) { opacity: 0; }
 .board-queue__item[data-flip="flip"] { animation: board-flip-turn 400ms ease both; }
@@ -1364,9 +1393,6 @@ svg {
 .board-flip__dot:nth-child(1) { left: -8px; top: 14px; width: 6px; height: 6px; background: var(--board-flip-confetti-yellow); }
 .board-flip__dot:nth-child(2) { right: -6px; top: 34px; background: var(--board-flip-confetti-red); }
 .board-flip__dot:nth-child(3) { left: 6px; bottom: -7px; background: var(--palette-sage); }
-.board-flip__dot:nth-child(4) { right: -8px; bottom: 14px; width: 6px; height: 6px; background: var(--board-flip-confetti-yellow); }
-.board-flip__dot:nth-child(5) { left: -6px; bottom: 34px; background: var(--board-flip-confetti-red); }
-.board-flip__dot:nth-child(6) { right: 6px; top: -7px; background: var(--palette-sage); }
 @keyframes board-flip-pop {
   from { opacity: 0; }
   to { opacity: 1; }

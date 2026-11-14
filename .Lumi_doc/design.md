@@ -148,14 +148,17 @@ LUMI는 전통적인 "신비롭고 복잡한 운세앱"의 외형을 **철저히
 | `--board-flip-scale` · `--board-flip-turn` | 1.06 · 62deg | live `14b` :166 · :174 | — |
 | `--board-flip-fade` | 180ms | RC32-V `22a` :118 | — |
 | `--board-flip-confetti-yellow` · `-red` | `#E4C55E` · `#D9564C` | `22a` :101 · :102 | 고정 |
+| `--board-flip-back-from` · `-back-to` · `-back-border` | `#FBF3E7` · `#F6E6CF` · `#E9D6B9` | RC36-Z r3 `14b`(back-glow) 뒷면 면 `linear-gradient(160deg, from, to)` + 1px 외곽 | 고정 |
+| `--board-flip-ring` · `--board-flip-glow` | `0 0 0 8px rgba(201,132,63,.10)` · `0 10px 20px rgba(201,132,63,.18)` | r3 `14b` 링 글로우(그림자 값 전체가 토큰) | 고정 |
 | `--board-echo-dot` | `#D8D3C9` | `22b` :44 | — |
 | `--board-echo-hint-size` | 12px | `22b` :46 | — |
 
-통 B(컴프에 없음 · 디자인 필요): Echo 지연 3/4/5s 이산값(컴프는 「3~5초」 범위) · 링 글로우 · 카드 뒷면 일러스트. 원자료 = `_workspace/0430/lb/sources.txt` · `sources-notes.txt`.
+통 B(컴프에 없음 · 디자인 필요): Echo 지연 3/4/5s 이산값(컴프는 「3~5초」 범위). ~~링 글로우 · 카드 뒷면 일러스트~~ → **DS-1 에서 닫힘**(아래). 원자료 = `_workspace/0430/lb/sources.txt` · `sources-notes.txt`.
 
 **DS-1 개정(0432 §4 · 2026-11-15 · 정본 = RC36-Z r3):**
 - **22c 낭독 = 한 장.** 쪽 번호 · 진행 막대 · 「화면 아무 데나 탭 → 다음 카드」 · 전면 탭 면을 **없앴다**. 입구 = 열린 집계 카드 안 실제 `<button>`(책 아이콘 `aria-hidden` · 접근 이름 「모임 성향, 큰 글씨로 함께 읽기」) · 낭독 안 = 위 「작게 보기」 · 아래 끝 안내 「함께 읽을 이야기는 여기까지예요」(`--board-recital-soft` · 17px = 컴프 `.recital-end` 값, 토큰 없음) + 「보드로 돌아가기」. 카드 탭 입구는 컴프에 없던 지어낸 입구라 지웠다.
 - **소비 0 이 된 토큰 셋(값 변경 0):** `--board-recital-muted`(하단 안내 줄 삭제) · `--board-recital-seg-done` · `--board-recital-seg-todo`(진행 막대 삭제). 컴프 원문에 값이 남아 있어 지우지 않는다 — `web/boardQueueTokens.test.js` LB-5 가 「소비 0 인 `--board-*` = 이 셋뿐」을 잠근다(`tools/token-usage.mjs` 는 첫 `@media` 앞 `:root` 만 읽어 `--board-*` 를 못 본다).
+- **14b 정본 값(0432 §4 ⑥).** 긴장 박자의 카드 뒷면 = r3 `14b` back-glow: 그라데이션 면(160deg `#FBF3E7` → `#F6E6CF`) · 1px 외곽 `#E9D6B9`(안쪽 선) · 링 글로우(위 두 토큰) · 뒷면 일러스트 = 해 마스코트 얼굴(원 `--mascot-sun-body` · 눈 둘 · 웃음 `--mascot-sun-ink` — 컴프 얼굴 색과 값이 같아 새 토큰 0). **색종이 = 3 알**: 컴프 캡션은 「6알」이지만 그림의 좌표는 3 개뿐이다 — 그림이 이긴다(4~6 번 자리는 컴프에 없어 만들지 않는다). 다크에서도 같은 값(고정 · 안 읽히는 글자 없음 — 이 면 위에는 글자가 없다).
 - **22h 개봉 둘 상태.** 안 연 상태 = 22h 봉인 카드의 점선 틀(`.board-seal__face`) 재사용 + 「지난 모임에서 안 연 카드가 있어요」 + 「지금 열어 보기」 · 연 뒤 = 그 방 기록의 집계 근거로 그린 기존 집계 카드 글자 그대로(새 글 0 · 「봉인」 낱말은 화면에 안 쓴다). 새 색 0.
 
 ### 2.17 글자 역할 토큰 — 행동 안내 · 삭제 진입 ★ CT-1 (2026-11-14)

@@ -2,9 +2,9 @@
  * 옛 파티 보드 「플립 3박자 + 22a 환호」 잠금(0429 §4 행 9 · R4-14b · 같은 플래그 boardQueue).
  *
  * 관측 대상(먼저 적는다):
- *   · 본다 — 박자 상수(0.6 / 0.4 / 0.5 s = 반입본 숫자) · 박자 진행(주입 스케줄러) · 색종이 6 · reduced-motion 에서 색종이 0 + 박자 유지 ·
+ *   · 본다 — 박자 상수(0.6 / 0.4 / 0.5 s = 반입본 숫자) · 박자 진행(주입 스케줄러) · 색종이 3(DS-1 · 컴프 그림 좌표 수) · reduced-motion 에서 색종이 0 + 박자 유지 ·
  *     BoardView 큐 경로에서 「새로 열린 카드」에만 플립이 걸린다(첫 동기화 0) · 꺼짐(queue 없음)엔 플립 0 · 보드 객체 바이트 불변 ·
- *     CSS 소스(180ms 크로스페이드 · 제목 15px 이상 볼드 · 색종이 6 자리 · 인라인 hex 0 · 화면 가림 0 = pointer-events none) · 새 ko 키 0.
+ *     CSS 소스(180ms 크로스페이드 · 제목 15px 이상 볼드 · 색종이 3 자리 · 뒷면(그라데이션 · 링 글로우 · 해 마스코트 얼굴 — DS-1) · 인라인 hex 0 · 화면 가림 0 = pointer-events none) · 새 ko 키 0.
  *   · ⛔안 본다 — 실브라우저 · 실제 애니메이션 프레임 · 색종이가 실제로 화면을 안 가리는지(시각) · 폭 360/390 · 소리.
  *   ★초록을 안전으로 읽지 마라 — 대역 DOM 이다. 화면은 웨이브 G 실렌더 캡처로만 본다.
  */
@@ -38,11 +38,15 @@ const scheduler = () => {
 };
 const mkEl = () => document.createElement('div');
 
-test('F1 ★박자 상수 = 반입본 숫자 그대로(0.6 / 0.4 / 0.5 s) · 색종이 6 · 반입본 14b · 22a 에 그 숫자가 실제로 있다', () => {
+test('F1 ★박자 상수 = 반입본 숫자 그대로(0.6 / 0.4 / 0.5 s) · 색종이 3 · 반입본 14b · 22a 에 그 숫자가 실제로 있다', () => {
   assert.deepEqual({ ...F.FLIP_BEAT_MS }, { tension: 600, flip: 400, cheer: 500 });
-  assert.equal(F.FLIP_CONFETTI, 6);
+  // DS-1(0432 §4 ⑥): 색종이 = **3 알**. 컴프 캡션 「6알만」 은 글이고 그림에는 좌표가 3 개뿐이다 — 그림이 이긴다(좌표 있는 것만 · 4~6 지어내기 0).
+  assert.equal(F.FLIP_CONFETTI, 3);
   const comp = read('_comp-import/live-Yeona-Redesign.dc.html');
   const sect = comp.slice(comp.indexOf('id="14b"'), comp.indexOf('id="14c"'));
+  // 색종이 = 카드 밖으로 걸치는(음수 오프셋) 작은 원. 얼굴의 눈(4px · 양수 오프셋)은 세지 않는다.
+  const dots = [...sect.matchAll(/position:absolute;(?:(?:left|right|top|bottom):-?\d+px;){2}width:\dpx;height:\dpx;border-radius:50%;background:#[0-9A-Fa-f]{6}/g)].filter((m) => /:-\d+px/.test(m[0]));
+  assert.equal(dots.length, 3, `컴프 14b 그림의 색종이 좌표 수 = ${dots.length}(3 이어야 한다 — 이 수가 코드의 FLIP_CONFETTI 와 CSS 자리 수의 출처다)`);
   for (const s of ['① 긴장 · 0.6s', '② 뒤집힘 · 0.4s', '③ 환호 · 0.5s', '색종이 6알만 · 화면 가림 없음', '180ms 크로스페이드', '3박자 타이밍(0.6/0.4/0.5s)']) {
     assert.ok(sect.includes(s), `반입본 14b 에 없는 글 — ${s}`);
   }
@@ -53,7 +57,7 @@ test('F1 ★박자 상수 = 반입본 숫자 그대로(0.6 / 0.4 / 0.5 s) · 색
   }
 });
 
-test('F2 ★playFlip: 긴장 → 뒤집힘 → 환호 → 끝 · 지연 600 / 400 / 500 · 색종이 6 은 환호 박자에만 · 끝나면 흔적 0', () => {
+test('F2 ★playFlip: 긴장 → 뒤집힘 → 환호 → 끝 · 지연 600 / 400 / 500 · 색종이 3 은 환호 박자에만 · 끝나면 흔적 0', () => {
   const s = scheduler();
   const el = mkEl();
   F.playFlip(el, { schedule: s.schedule, cancel: s.cancel, reduced: false });
@@ -63,7 +67,7 @@ test('F2 ★playFlip: 긴장 → 뒤집힘 → 환호 → 끝 · 지연 600 / 40
   s.runNext(); assert.equal(el.dataset.flip, 'cheer');
   const box = byClass(el, 'board-flip__confetti');
   assert.equal(box.length, 1);
-  assert.equal(box[0].children.length, 6, '색종이는 6 알');
+  assert.equal(box[0].children.length, 3, '색종이는 3 알(컴프 그림 좌표 수)');
   assert.equal(box[0].getAttribute('aria-hidden'), 'true');
   s.runNext();
   assert.equal(el.dataset.flip, undefined);
@@ -134,7 +138,7 @@ const cssBlock = () => {
   return css.slice(a, b);
 };
 
-test('F8 ★CSS: 반입본 값 그대로(scale 1.06 · rotateY 62deg · 180ms) · 제목 15px 이상 볼드 · 색종이 6 자리 · 인라인 hex 0 · 화면 가림 0', () => {
+test('F8 ★CSS: 반입본 값 그대로(scale 1.06 · rotateY 62deg · 180ms) · 제목 15px 이상 볼드 · 색종이 3 자리 · 뒷면 · 인라인 hex 0 · 화면 가림 0', () => {
   const blk = cssBlock();
   // LB: 1.06 · 62deg · 180ms 는 토큰 경유 — 값은 boardQueueTokens.test.js 가 컴프 원문과 대조한다.
   assert.match(blk, /scale\(var\(--board-flip-scale\)\)/);
@@ -143,7 +147,16 @@ test('F8 ★CSS: 반입본 값 그대로(scale 1.06 · rotateY 62deg · 180ms) �
   assert.match(blk, /var\(--board-flip-fade\)/);
   assert.equal(/#[0-9a-fA-F]{3,8}\b/.test(blk), false, '새 블록에 hex 가 있다');
   assert.match(blk, /\.board-flip__confetti[^{]*\{[^}]*pointer-events:\s*none/);
-  assert.equal((blk.match(/\.board-flip__dot:nth-child\(\d\)/g) || []).length, 6, '색종이 자리 6');
+  assert.equal((blk.match(/\.board-flip__dot:nth-child\(\d\)/g) || []).length, 3, '색종이 자리 3(컴프 그림 좌표 3 개 — 4~6 은 컴프에 없다)');
+  // DS-1 뒷면(14b back-glow): 긴장 박자의 면 = 그라데이션 + 링 글로우(토큰) + 해 마스코트 얼굴(기존 마스코트 토큰) — 새 hex 0.
+  const tension = /\.board-queue__item\[data-flip="tension"\]\s*\{([^}]*)\}/.exec(blk);
+  assert.ok(tension, '긴장 규칙이 없다');
+  assert.match(tension[1], /background:\s*linear-gradient\(160deg,\s*var\(--board-flip-back-from\),\s*var\(--board-flip-back-to\)\)/);
+  assert.match(tension[1], /box-shadow:\s*var\(--board-flip-ring\),\s*var\(--board-flip-glow\),\s*inset 0 0 0 1px var\(--board-flip-back-border\)/);
+  assert.match(blk, /\.board-queue__item\[data-flip="tension"\]::before\s*\{[^}]*var\(--mascot-sun-body\)/);
+  assert.match(blk, /\.board-queue__item\[data-flip="tension"\]::before\s*\{[^}]*var\(--mascot-sun-ink\)/);
+  assert.match(blk, /\.board-queue__item\[data-flip="tension"\]::after\s*\{[^}]*border-bottom:\s*2px solid var\(--mascot-sun-ink\)/);
+  assert.equal(/surface-sunken|palette-amber-tint/.test(tension[1]), false, '옛 대용 값(sunken · amber-tint)이 긴장 면에 남았다');
   const m = /board-card--aggregate\.board-queue__item \.board-card__line\s*\{([^}]*)\}/.exec(blk);
   assert.ok(m, '집계 카드 제목 규칙이 없다');
   assert.match(m[1], /font-size:\s*var\(--type-body-size\)/);
