@@ -1469,6 +1469,80 @@ svg {
 .board-card--aggregate.board-queue__item[role="button"] { cursor: pointer; }
 /* R4-14g 낭독 끝 */
 
+/* R6b 이벤트 시작 */
+/* Event 카드(live 14d · 반입본 22f) + Event 3종(live 14j · 반입본 22g) — 그린 계열은 상태 토큰(`--state-accept-*` · tokens.css §2.13 b 가 14d · 14j 를 직접 적었다) ·
+   면은 `--palette-sage-tint` · 외곽은 1px hairline. 컴프 리터럴 중 토큰이 없는 값(그라데이션 · 1.5px 외곽 · 28px 반경 · 13.5px · 15.5px · 11.5px · 12.5px)은
+   기존 토큰으로 대신했다(디자인 필요 목록 — 커밋 문). 3종은 시각 구분 없음 = 변형 클래스 0. 토큰만(인라인 hex 0). */
+.board-event {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-xl) var(--space-xl);
+  background: var(--palette-sage-tint);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+}
+.board-event[hidden] { display: none; }
+.board-event__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.board-event__badge {
+  font-size: var(--type-caption-size);
+  font-weight: 700;
+  color: var(--state-accept-fg);
+  background: var(--state-accept-bg);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-pill);
+}
+.board-event__count { font-size: var(--type-caption-size); color: var(--color-text-muted); }
+.board-event__title {
+  font-size: var(--type-h1-size);
+  font-weight: var(--type-h1-weight);
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+  white-space: pre-line;
+  word-break: keep-all;
+  color: var(--color-text);
+}
+.board-event__caption { font-size: var(--type-caption-size); line-height: 1.6; color: var(--state-accept-fg); }
+.board-event__actions { display: flex; gap: var(--space-sm); margin-top: var(--space-xs); }
+.board-event__save,
+.board-event__continue {
+  flex: 1;
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  font: inherit;
+  font-size: var(--type-body-size);
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.board-event__save { background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text); }
+.board-event__save:disabled { color: var(--color-text-faint); cursor: default; }
+.board-event__continue { background: var(--state-accept-fg); border: 0; color: var(--color-on-primary); }
+.board-event-rounds { display: flex; gap: var(--space-md); align-items: stretch; }
+.board-event-rounds[hidden] { display: none; }
+.board-event-round {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg) var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.board-event-round__badge {
+  align-self: flex-start;
+  font-size: var(--type-caption-size);
+  font-weight: 700;
+  color: var(--state-accept-fg);
+  background: var(--state-accept-bg);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-pill);
+}
+.board-event-round__title { font-size: var(--type-body-size); font-weight: 600; line-height: 1.4; letter-spacing: -0.01em; white-space: pre-line; word-break: keep-all; }
+.board-event-round__caption { margin-top: auto; font-size: var(--type-caption-size); line-height: 1.5; color: var(--color-text-faint); }
+/* R6b 이벤트 끝 */
+
 
 /* V6-4c 콤프 3d "오늘의 케미 1위" 강조 카드: 좌(하트 eyebrow + {A}♥{B}) + 우(큰 점수 + band 도트). */
 .board-chemi-hero {

@@ -77,6 +77,11 @@ const DEFAULT_FLAGS = Object.freeze({
    *   켜는 길 = `lumi:flagOverrides` 한 곳(브라우저 1대) · 켜는 커밋은 G-open 몫(이 웨이브 켜기 0).
    *   꺼짐 = 보드 화면 · 요청 본문 바이트 동일(호출부가 labels 에 `queue` 키를 안 넣는다). `#/v2/*` 표면에는 안 붙는다. */
   boardQueue: false,
+  /* ★2026-11-14(R6b · 판정 `0430` §4-3 행 6 · `0411` §4 행 5 · 판 반입본 22f=14d · 22g=14j) — **옛 파티 보드**의 Event 카드(이번 모임 구성) + Event 3종(진행 이벤트).
+   *   **기본 false** · 국가 설정(`locale/kr` · `locale/vn`)에 **넣지 않는다**(설정 미로드 폴백도 false · 설정 파일도 없음) — KR 도 꺼짐.
+   *   켜는 길 = `lumi:flagOverrides` 한 곳(브라우저 1대) · 켜는 커밋은 G-open 몫(이 웨이브 켜기 0).
+   *   꺼짐 = 보드 화면 · 요청 본문 바이트 동일(호출부가 labels 에 `event` 키를 안 넣는다). 매운맛 게이트 적용 0(0415 N5 · 22g 주석). */
+  boardEvent: false,
 });
 
 /**

@@ -615,6 +615,8 @@ function renderJoinedParty(root, roomId) {
           locale: getLanguage(), // ★0172 — 호스트와 대칭(빈 자리 인원 판의 조사 해소)
           // R4-14a(플래그 boardQueue · 기본 꺼짐) — 호스트와 대칭. 꺼짐이면 이 키가 **아예 없다**(보드 화면 바이트 동일).
           ...(flag('boardQueue') ? { queue: true } : {}),
+          // R6b(플래그 boardEvent · 기본 꺼짐) — 호스트와 대칭. 꺼짐이면 이 키가 **아예 없다**(보드 화면 · 요청 본문 바이트 동일).
+          ...(flag('boardEvent') ? { event: { onSave: () => saveHistory(buildSnapshot(latestRoom, board, { date: todayStr(), closeFriends: latestRoom.closeFriends === true, anonymousLabel: t('party.anonymousMember') })) } } : {}),
           // V6-1 콤프 3d 무드 헤더(게스트 — 호스트와 대칭). 방 이름 부재 → board.title, 부제=인원.
           head: {
             situation: 'party',

@@ -1,0 +1,80 @@
+/**
+ * LUMI — 옛 파티 보드 「Event 카드 14d + Event 3종 14j」 (web glue · 빌드리스 ESM)
+ * 정본 = live 컴프 `14d` · `14j` + 반입본 `22f` · `22g`(0430 §4-3 행 6 · R6b · 플래그 `boardEvent`).
+ *
+ * 규칙(반입본 그대로): **판 전체 서술만** — 이름 칩 줄 없음 · 1/N 지목 없음(빠진 한 사람의 이름이 드러나던 칩 줄을 삭제) ·
+ *   빈도 · 확률 · 모집단 표현 없음 · 3종은 **시각 구분 없음**(텍스트만 다르다 · 색 · 아이콘 · 희귀 배지 0) · 매운맛 게이트 밖(일반 · 0415 N5).
+ * 14d 는 컴프에 글자가 있는 **나무** 판에서만 선다(다른 원소의 제목 · 캡션은 컴프에 없다 — 짓지 않는다).
+ * 이 모듈은 보드 · 시드 · 서버 · 저장에 닿지 않는다 — 「이 결과 저장」은 호출부가 준 `onSave` 를 한 번 부를 뿐이다.
+ *
+ * @module web/boardEvent
+ */
+
+const mk = (tag, cls, text) => {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text != null) el.textContent = text;
+  return el;
+};
+
+/** 컴프에 글자가 있는 원소(나무)뿐. 그 밖은 카드 0. */
+const EVENT_TRAIT = 'wood';
+
+/** 3종 키 쌍(리터럴 — 키 사용 감사가 읽는 꼴). */
+const ROUND_KEYS = Object.freeze([
+  ['board.event.rounds.1.title', 'board.event.rounds.1.caption'],
+  ['board.event.rounds.2.title', 'board.event.rounds.2.caption'],
+  ['board.event.rounds.3.title', 'board.event.rounds.3.caption'],
+]);
+
+/**
+ * 14d 카드 — 집계가 뜬 나무 판이고 n 이 2 이상 정수일 때만. 아니면 null.
+ * @param {(key: string, vars?: object) => string} t
+ * @param {{shown?: boolean, traitKey?: string, n?: number}} agg
+ * @param {{onSave?: () => void, onContinue?: (el: HTMLElement) => void}} [ctx]
+ * @returns {HTMLElement|null}
+ */
+export function createEventCard(t, agg, ctx = {}) {
+  if (!agg || agg.shown !== true || agg.traitKey !== EVENT_TRAIT || !Number.isInteger(agg.n) || agg.n < 2) return null;
+  const el = mk('section', 'board-event');
+  const head = mk('div', 'board-event__head');
+  head.append(mk('span', 'board-event__badge', t('board.event.badge')), mk('span', 'board-event__count', t('board.event.count', { n: agg.n })));
+  el.append(
+    head,
+    mk('div', 'board-event__title', t('board.event.title')),
+    mk('div', 'board-event__caption', t('board.event.caption', { n: agg.n })),
+  );
+  const actions = mk('div', 'board-event__actions');
+  const save = mk('button', 'board-event__save tap', t('board.event.save'));
+  save.type = 'button';
+  save.addEventListener('click', () => {
+    if (save.disabled) return;
+    save.disabled = true;   // 한 번만 — 눌린 뒤 비활성(새 글자 0)
+    if (typeof ctx.onSave === 'function') ctx.onSave();
+  });
+  const cont = mk('button', 'board-event__continue tap', t('board.event.continue'));
+  cont.type = 'button';
+  cont.addEventListener('click', () => { if (typeof ctx.onContinue === 'function') ctx.onContinue(el); });
+  actions.append(save, cont);
+  el.append(actions);
+  return el;
+}
+
+/**
+ * 14j 3종 — 같은 틀 3장(텍스트만 다르다). 판 구성과 무관하다(진행 이벤트).
+ * @param {(key: string, vars?: object) => string} t
+ * @returns {HTMLElement}
+ */
+export function createEventRounds(t) {
+  const row = mk('div', 'board-event-rounds');
+  for (const [titleKey, captionKey] of ROUND_KEYS) {
+    const card = mk('div', 'board-event-round');
+    card.append(
+      mk('span', 'board-event-round__badge', t('board.event.tag')),
+      mk('span', 'board-event-round__title', t(titleKey)),
+      mk('span', 'board-event-round__caption', t(captionKey)),
+    );
+    row.append(card);
+  }
+  return row;
+}

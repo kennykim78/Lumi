@@ -22,6 +22,7 @@ import { playFlip } from './boardFlip.js';
 import { createEcho } from './boardEcho.js';
 import { aggregateTexts } from './boardAggregateText.js';
 import { createRecital, recitalPages } from './boardRecital.js';
+import { createEventCard, createEventRounds } from './boardEvent.js';
 /** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */
 const KIND_KEY = {
   bestMatch: 'card.bestMatch',
@@ -715,6 +716,20 @@ export function BoardView(board, labels, onShare) {
     }
     wrap.appendChild(grid);
   }
+
+  /* R6b 이벤트 시작 */
+  /* ★R6b(0430 §4-3 행 6 · 플래그 `boardEvent`) — `labels.event` 가 있을 때만 Event 14d(나무 판 구성) + 14j(3종)가 선다.
+   *   호출부가 꺼짐이면 그 키를 **아예 안 넣으므로** 이 블록은 안 돈다(꺼짐 = DOM 바이트 동일 · 시험 E3). 판 전체 서술만 — 이름 0.
+   *   큐가 서 있으면 putWrap 이라 마무리 막에서야 보인다. 「계속하기」는 14d 만 닫는다(마무리 막 뒤엔 큐 동기화가 다시 안 돈다). */
+  if (labels.event) {
+    const eventCard = createEventCard(t, board && board.aggregate, {
+      onSave: labels.event.onSave,
+      onContinue: (node) => { node.hidden = true; },
+    });
+    if (eventCard) putWrap(wrap, eventCard);
+    putWrap(wrap, createEventRounds(t));
+  }
+  /* R6b 이벤트 끝 */
 
   // 페어 랭킹 리더보드(F3) — labels.ranking 주입 시에만(모임 레시피). 보드 열기 시점 스냅샷.
   if (labels.ranking) {
