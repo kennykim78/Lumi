@@ -17,7 +17,7 @@ import { peopleFromRaw } from '../engine/person.js';
 import { seatingRing } from './ui/charts.js';
 import { Mascot, mascotForSituation } from './ui/mascot.js';
 import { isSpicyOptedOut } from './settingsStore.js';
-import { createQueueState, createQueuePanel, QUEUE_SPICY_KIND } from './boardQueue.js';
+import { createQueueState, createQueuePanel, QUEUE_SPICY_KIND, queueMemoryKey, recallQueue, rememberQueue } from './boardQueue.js';
 import { playFlip } from './boardFlip.js';
 import { createEcho } from './boardEcho.js';
 import { aggregateTexts } from './boardAggregateText.js';
@@ -733,11 +733,14 @@ export function BoardView(board, labels, onShare) {
 
   if (queueOn) {
     /* 큐 상태 → 보임 반영. 상태는 여기 로컬이다(board · 시드 · 서버 무접촉). */
-    const state = createQueueState(qItems);
+    /* ★D-B1(0430 · FX-B) — 같은 방 · 같은 시드로 다시 서면(공유 갔다 옴) 기기 메모리에서 진행을 복원한다. 새로고침 = 처음부터(알려진 한계 · 저장 0). */
+    const memKey = queueMemoryKey(board);
+    const state = createQueueState(qItems, recallQueue(memKey));
     let panel = null;
     /* ★R4-14b(행 9) — 새로 보이게 된 카드 하나에만 플립 3박자. 첫 동기화(아무것도 안 열림)엔 0 · 앞 카드의 플립은 끝낸다.
      *   순수 표시 — `board` · 시드 · 서버 무접촉. `labels.motion` 은 시험이 스케줄러를 주입하는 자리다. */
-    const flipSeen = new Set();
+    const flipSeen = new Set(state.openedIds());   // 복원된 열린 카드는 이미 본 것 — 플립을 다시 안 건다
+    const restoredAny = flipSeen.size > 0;
     let stopFlip = null;
     /* ★R4-14c(행 10) — Echo 캡션. 시드 = 엔진이 이미 낸 `board.seed`(새 축 0). 시드 · 방 id 가 없는 보드엔 안 선다(추측으로 안 채운다). */
     const echo = (Number.isInteger(board && board.seed) && board.roomId != null)
@@ -755,11 +758,16 @@ export function BoardView(board, labels, onShare) {
       }
       for (const n of qWrap) n.hidden = state.act() !== 3;
       if (panel) panel.update();
+      rememberQueue(memKey, state);
     };
     panel = createQueuePanel(t, state, { memberCount, onChange: sync });
     qSlot.appendChild(panel.el);
     if (echo) qSlot.appendChild(echo.el);
     sync();
+    /* ★D-B2(0430 · FX-B) — 돌아온 판: 이탈 때 Echo 타이머를 끊었고 「판마다 1」은 안 소진됐으니, 복원된 마지막 공개를 기준으로 다시 건다(이미 떴던 판이면 onReveal 이 막는다). */
+    if (echo && restoredAny) echo.onReveal();
+    /* 라우트 이탈 정리 훅 — 호출부(app.js)가 정리 체인에 건다. 타이머를 끊을 뿐 상태는 건드리지 않는다. */
+    wrap.disposeQueue = () => { if (echo) echo.dispose(); };
     /* ★R4-14g(행 11) — 낭독 모드. 컴프에 입장 글자가 없어(발명 0) **열린 집계 카드 탭**이 입장이다. 낭독 페이지는 판 전체 서술(집계)뿐 · 이름 0. */
     const pages = recitalPages(board, t);
     if (aggNode && pages.length > 0) {
@@ -767,10 +775,10 @@ export function BoardView(board, labels, onShare) {
       wrap.appendChild(recital.el);
       aggNode.setAttribute('role', 'button');
       aggNode.tabIndex = 0;
-      aggNode.setAttribute('aria-label', t('board.recital.label'));
-      aggNode.addEventListener('click', () => recital.open());
+      /* ★D-B3(a)(0430) — `aria-label` 을 안 단다: 접근 이름 = 카드의 보이는 글자(제목 + 부연). 라벨이 본문을 가리면 스크린리더가 본문을 못 읽는다. */
+      aggNode.addEventListener('click', () => recital.open(aggNode));
       aggNode.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); recital.open(); }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); recital.open(aggNode); }
       });
     }
   }

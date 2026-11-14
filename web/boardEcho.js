@@ -45,7 +45,7 @@ const mk = (tag, cls, text) => {
  * @param {(key: string, vars?: object) => string} t
  * @param {{roomId: string, seed: number}} board
  * @param {{schedule?: (fn: () => void, ms: number) => any, cancel?: (h: any) => void}} [ctx] 시험이 주입
- * @returns {{el: HTMLElement, onReveal: () => void}}
+ * @returns {{el: HTMLElement, onReveal: () => void, dispose: () => void}}
  */
 export function createEcho(t, board, ctx = {}) {
   const schedule = ctx.schedule || ((fn, ms) => setTimeout(fn, ms));
@@ -69,9 +69,14 @@ export function createEcho(t, board, ctx = {}) {
     if (shownRooms.has(roomId)) return;                 // 판마다 1 · 반복 0
     handle = schedule(() => {
       handle = null;
+      /* ★D-B2(0430): 라우트를 떠나 **붙어 있지 않은 노드**에서 발화하면 아무도 못 본다 — 「판마다 1」을 소진하지 않는다(돌아오면 다시 건다).
+       *   `isConnected === false` 만 막는다(없는 환경 · 대역은 붙은 것으로 본다). */
+      if (el.isConnected === false) return;
       shownRooms.add(roomId);
       el.hidden = false;
     }, pick.delayMs);
   };
-  return { el, onReveal };
+  /** 라우트 이탈 정리 — 걸린 타이머를 끊는다(소진 표시 0). */
+  const dispose = () => { if (handle != null) { cancel(handle); handle = null; } };
+  return { el, onReveal, dispose };
 }

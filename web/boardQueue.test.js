@@ -9,7 +9,7 @@
  *     `villain` 하나뿐이라는 사실(엔진 카드에 tone 이 없다 — 미션 카드의 spicy 템플릿은 못 가른다) · 실제 모임 · vi 문구(전부 [VI-TODO]).
  *   ★초록을 안전으로 읽지 마라 — 이 파일은 대역 DOM 이다. 화면은 웨이브 G 실렌더 캡처로만 본다.
  */
-import test from 'node:test';
+import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -30,6 +30,8 @@ const { BoardView, computeBoard } = await import('./boardView.js');
 const Q = await import('./boardQueue.js');
 const { flag, _resetFlags, _setFlagsForTest } = await import('./flags.js');
 const { invalidate } = await import('./engineCache.js');
+/* FX-B(D-B1): 큐 진행은 같은 방 · 같은 시드로 다시 서면 이어진다(기기 메모리) — 시험끼리 서로의 진행을 물려받지 않게 매번 비운다. */
+beforeEach(() => { Q._resetQueueMemoryForTest(); });
 
 /** HEAD(3596276) 사본에서 `_workspace/0429/scratch/off-sha.mjs` 로 잰 꺼짐 직렬화 sha. 이 R4 커밋들이 보드 DOM 을 일부러 바꾸면 같은 도구로 다시 재서 갱신한다. */
 /* ★의도된 델타 1건(0430 · 총괄 15:55 라이브 결함 수정): 옛 sha b071b2b0…5763 → 새 sha 4efdc3ca…584d. 차이 = fixture four-cf 의 집계 빈 자리 카드 머리 라벨 1 노드 «최고의 케미» → «»(빈 라벨). 새 직렬화에 그 1 노드만 되넣으면 옛 sha 가 복원된다(실측) — 다른 델타 0. */
@@ -277,4 +279,30 @@ test('Q13 ★헤더 글자 = 「케미 보드 · N명」 · 「N단계 / 3」 ·
   assert.deepEqual(acts.map((a) => byClass(a, 'board-queue__act-label')[0]._text), ['모이기', '카드 열기', '마무리']);
   assert.deepEqual(acts.map((a) => /board-queue__act--(\w+)/.exec(a.className)[1]), ['done', 'current', 'todo']);
   assert.equal(/%/.test(JSON.stringify(serialize(el), (k, v) => (k === 's' ? undefined : v))), false, '화면 글자에 % 가 있다');
+});
+
+test('Q14 ★막 경계(D-B5): 마지막 한 장 직전(remaining 1)은 아직 2막 · 0 이 돼야 3막 — 정의대로 다시 계산(구현 베끼기 0)', () => {
+  // 정의: 3막 ⇔ 살아 있는 카드가 전부 열렸다. 시험이 자기 장부(열린 수 · 총수)로 따로 센다.
+  let checkedRemainingOne = 0;
+  for (const [n, spicyAt] of [[1, -1], [2, -1], [3, -1], [4, 2], [5, -1]]) {
+    const s = Q.createQueueState(items(n, spicyAt));
+    if (spicyAt >= 0) s.pick('accepted');
+    let opened = 0;
+    for (;;) {
+      const left = n - opened;                          // 장부(게이트 accepted 라 총수 = n)
+      assert.equal(s.remaining(), left, `n=${n} 남은 수가 장부와 다르다`);
+      assert.equal(s.act(), left === 0 ? 3 : 2, `n=${n} 남은 ${left} 장에서 막이 틀리다`);
+      if (left === 1) checkedRemainingOne += 1;
+      if (left === 0) break;
+      assert.notEqual(s.openNext(), null);
+      opened += 1;
+    }
+  }
+  assert.equal(checkedRemainingOne, 5, 'remaining 1 을 본 판 수(5 판 각 1 번)');
+  // 넘김으로 총수가 줄어 remaining 이 1 → 0 으로 바뀌는 경로도 같은 정의를 따른다.
+  const g = Q.createQueueState(items(3, 2));
+  g.pick('accepted'); g.openNext(); g.openNext();        // i0 i1 열림 · i2(spicy) 남음 → remaining 1
+  assert.deepEqual([g.remaining(), g.act()], [1, 2]);
+  g.pick('skipped');                                     // 남은 spicy 가 빠진다 → remaining 0
+  assert.deepEqual([g.remaining(), g.act()], [0, 3]);
 });

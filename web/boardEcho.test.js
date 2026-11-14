@@ -8,7 +8,7 @@
  *   · ⛔안 본다 — 실브라우저 · 실제 타이머 · 페이드 프레임 · 폭 360/390 · 같은 방을 다시 열었을 때의 실사용 감 · vi 문구(전부 [VI-TODO]).
  *   ★초록을 안전으로 읽지 마라 — 대역 DOM 이다. 화면은 웨이브 G 실렌더 캡처로만 본다.
  */
-import test from 'node:test';
+import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +25,8 @@ const t = makeT(KO);
 installFakeDom();
 const { BoardView } = await import('./boardView.js');
 const E = await import('./boardEcho.js');
+const QM = await import('./boardQueue.js');
+beforeEach(() => { QM._resetQueueMemoryForTest(); });   // FX-B(D-B1): 큐 진행 기기 메모리를 시험마다 비운다
 
 const POOL = ['가장 의외였던 조합은?', '이거 누가 제일 놀랐어요?', '이건 좀 뜻밖이었죠?'];
 const HINT = '탭하면 사라져요';

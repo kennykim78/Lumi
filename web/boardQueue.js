@@ -22,16 +22,39 @@ export const QUEUE_SPICY_KIND = 'villain';
 export const QUEUE_GATE_CHOICES = Object.freeze(['accepted', 'skipped']);
 
 /**
+ * ★D-B1(0430 · FX-B) — 라우트 재진입(`#/board` → `#/share` → `#/board`)이 BoardView 를 새로 만들어도 큐 진행이 이어지게 하는 **기기 메모리**.
+ *   모듈 범위 `Map`(키 = 방 id + 보드 시드). ⛔ 브라우저 저장소 쓰기 0 — 새로고침하면 처음부터 다시 덮인다(**알려진 한계**).
+ *   보드 · 시드 · 서버에 닿지 않는다(여기 담기는 건 열린 카드 id 와 게이트 선택뿐 · 이름 0).
+ */
+const queueMemory = new Map();
+export function _resetQueueMemoryForTest() { queueMemory.clear(); }
+/** 키 = 방 id + 보드 시드. 어느 하나라도 없으면 null(추측으로 안 채운다 = 복원 없음). */
+export function queueMemoryKey(board) {
+  if (!board || board.roomId == null || !Number.isInteger(board.seed)) return null;
+  return `${board.roomId}:${board.seed}`;
+}
+export function recallQueue(key) { return key == null ? undefined : queueMemory.get(key); }
+export function rememberQueue(key, state) { if (key != null) queueMemory.set(key, state.snapshot()); }
+
+/**
  * 큐 상태기계(순수 · DOM 0).
  * @param {{id: string, spicy: boolean}[]} items 덮을 카드(열리는 순서 = 배열 순서)
+ * @param {{opened: string[], gate: string}} [restored] 라우트 재진입 복원값(모르는 id · 모르는 게이트는 버린다)
  */
-export function createQueueState(items) {
+export function createQueueState(items, restored) {
   const list = items.map((i) => ({ id: i.id, spicy: i.spicy === true }));
   const opened = new Set();
   let gate = list.some((i) => i.spicy) ? 'undecided' : 'none';
+  if (restored) {
+    for (const id of restored.opened || []) if (list.some((i) => i.id === id)) opened.add(id);
+    if (gate !== 'none' && (QUEUE_GATE_CHOICES.includes(restored.gate))) gate = restored.gate;
+  }
   const live = () => list.filter((i) => !(i.spicy && gate === 'skipped'));
   const state = {
     get gate() { return gate; },
+    snapshot: () => ({ opened: [...opened], gate }),
+    /** 복원된 열린 카드 id(살아 있는 것만). */
+    openedIds: () => live().filter((i) => opened.has(i.id)).map((i) => i.id),
     pick(choice) {
       if (gate === 'none') throw new Error('queue gate: no spicy card — nothing to choose');
       if (!QUEUE_GATE_CHOICES.includes(choice)) throw new Error(`queue gate: unknown choice "${choice}"`);

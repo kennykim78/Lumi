@@ -9,7 +9,7 @@
  *     입장 어포던스의 발견성(컴프에 입장 글자가 없어 집계 카드 탭으로 열린다) · vi 문구(전부 [VI-TODO]).
  *   ★초록을 안전으로 읽지 마라 — 대역 DOM 이다. 화면은 웨이브 G 실렌더 캡처로만 본다.
  */
-import test from 'node:test';
+import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -26,6 +26,8 @@ const t = makeT(KO);
 installFakeDom();
 const { BoardView } = await import('./boardView.js');
 const R = await import('./boardRecital.js');
+const QM = await import('./boardQueue.js');
+beforeEach(() => { QM._resetQueueMemoryForTest(); });   // FX-B(D-B1): 큐 진행 기기 메모리를 시험마다 비운다
 
 const WANT = {
   'board.recital.label': '모임 성향',
@@ -137,7 +139,7 @@ test('R5 ★입장 = 열린 집계 카드 탭(글자 없는 입장) · 안 열�
   assert.equal(rec.hidden, true);
   assert.equal(agg.getAttribute('role'), 'button');
   assert.equal(agg.tabIndex, 0);
-  assert.equal(agg.getAttribute('aria-label'), '모임 성향');
+  assert.equal(agg.getAttribute('aria-label'), undefined, 'D-B3(a): aria-label 이 카드 본문을 가린다(접근 이름 = 보이는 글자)');
   agg.click();
   assert.equal(rec.hidden, false);
   byClass(rec, 'board-recital__close')[0].click();

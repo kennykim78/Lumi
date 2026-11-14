@@ -4,6 +4,8 @@
  * ★쓰임 둘: ① `web/boardQueue.test.js`(작업 트리의 boardView) ② 플래그 꺼짐 바이트 대조 스크립트(HEAD 사본의 boardView 를
  *   같은 보드·같은 라벨로 돌려 sha 를 비교한다 — `renderBoardOff(moduleUrl)`).
  * ⚠️안 보는 것: 실브라우저 · CSS · 포커스 · 스크롤 · 접근성 트리(대역 DOM 에는 레이아웃이 없다).
+ *   FX-B 에서 `focus()`(= document.activeElement 기록) · `inert` 속성 · `parentNode` · `isConnected` 를 더했지만 **값을 기록할 뿐**이다 —
+ *   포커스가 실제로 옮겨 가는지 · inert 가 실제로 입력을 막는지 · 스크린리더가 무엇을 읽는지는 이 대역이 못 본다.
  */
 import { generateBoard } from '../engine/board.js';
 
@@ -13,6 +15,7 @@ export class FakeNode {
     this.dataset = {}; this.style = { _p: {}, setProperty(k, v) { this._p[k] = v; } };
     this.listeners = {}; this.hidden = false; this.disabled = false; this.type = ''; this.tabIndex = undefined;
     this._html = '';
+    this.parentNode = null; this.inert = false; this.isConnected = true;   // FX-B(0430): 포커스 · inert · 이탈 시험용 대역(실브라우저 동작 아님)
     const self = this;
     this.classList = { add(...c) { self.className = (self.className + ' ' + c.join(' ')).trim(); } };
   }
@@ -26,13 +29,20 @@ export class FakeNode {
   removeAttribute(k) { delete this.attrs[k]; }
   addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); }
   click() { if (this.disabled) return; for (const fn of this.listeners.click || []) fn({ type: 'click' }); }
-  append(...ns) { for (const n of ns) this.children.push(typeof n === 'string' ? Object.assign(new FakeNode('#text'), { _text: n }) : n); }
-  appendChild(n) { this.children.push(n); return n; }
+  append(...ns) {
+    for (const n of ns) {
+      const node = typeof n === 'string' ? Object.assign(new FakeNode('#text'), { _text: n }) : n;
+      node.parentNode = this; this.children.push(node);
+    }
+  }
+  appendChild(n) { n.parentNode = this; this.children.push(n); return n; }
+  focus() { globalThis.document.activeElement = this; }
   replaceChildren(...ns) { this.children = []; this.append(...ns); }
 }
 
 export function installFakeDom() {
   globalThis.document = {
+    activeElement: null, body: null,
     createElement: (tag) => new FakeNode(tag),
     createTextNode: (s) => Object.assign(new FakeNode('#text'), { _text: String(s) }),
     createElementNS: (ns, tag) => new FakeNode(tag),

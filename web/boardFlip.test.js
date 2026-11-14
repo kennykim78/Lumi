@@ -8,7 +8,7 @@
  *   · ⛔안 본다 — 실브라우저 · 실제 애니메이션 프레임 · 색종이가 실제로 화면을 안 가리는지(시각) · 폭 360/390 · 소리.
  *   ★초록을 안전으로 읽지 마라 — 대역 DOM 이다. 화면은 웨이브 G 실렌더 캡처로만 본다.
  */
-import test from 'node:test';
+import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +23,8 @@ const t = makeT(KO);
 installFakeDom();
 const { BoardView } = await import('./boardView.js');
 const F = await import('./boardFlip.js');
+const QM = await import('./boardQueue.js');
+beforeEach(() => { QM._resetQueueMemoryForTest(); });   // FX-B(D-B1): 큐 진행 기기 메모리를 시험마다 비운다
 
 const fixture = (name) => fixtureBoards().find((f) => f.name === name).board;
 const scheduler = () => {

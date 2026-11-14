@@ -52,6 +52,7 @@ export function createRecital(t, pages, ctx = {}) {
 
   const tapSurface = mk('button', 'board-recital__tap');
   tapSurface.type = 'button';
+  tapSurface.setAttribute('aria-label', t('board.recital.hint'));   // D-B4: 글자 없는 전면 버튼의 접근 이름 = 보이는 안내(기존 키 · 새 키 0)
 
   const top = mk('div', 'board-recital__top');
   const count = mk('span', 'board-recital__count num');
@@ -82,11 +83,28 @@ export function createRecital(t, pages, ctx = {}) {
     line.textContent = p.line;
     segEls.forEach((s, i) => { s.className = `board-recital__seg board-recital__seg--${i < index ? 'done' : i === index ? 'current' : 'todo'}`; });
   };
+  /* ★D-B4(0430) 배경 inert — 열려 있는 동안 dialog 의 형제(조상의 형제까지 · body 직전까지)를 inert 로 둔다. 이미 inert 였던 것은 닫을 때 풀지 않는다. */
+  let inerted = [];
+  let returnTo = null;
+  const inertBackground = () => {
+    for (let n = el; n && n.parentNode && n !== globalThis.document.body; n = n.parentNode) {
+      for (const sib of n.parentNode.children || []) {
+        if (sib === n || sib.inert === true) continue;
+        sib.inert = true;
+        inerted.push(sib);
+      }
+    }
+  };
+  const releaseBackground = () => { for (const s of inerted) s.inert = false; inerted = []; };
   const closeIt = () => {
     if (el.hidden) return;
     el.hidden = true;
+    releaseBackground();
+    const back = returnTo; returnTo = null;
+    if (back && typeof back.focus === 'function') back.focus();   // 입구로 포커스 복귀
     if (typeof ctx.onClose === 'function') ctx.onClose();
   };
+  el.addEventListener('keydown', (e) => { if (e && e.key === 'Escape') closeIt(); });
   show();   // 숨김 상태에서도 첫 장이 서 있다(스크린리더 · 시험이 닫힌 채 읽어도 같은 글)
   tapSurface.addEventListener('click', () => {
     if (index + 1 < pages.length) { index += 1; show(); } else closeIt();
@@ -94,7 +112,15 @@ export function createRecital(t, pages, ctx = {}) {
   close.addEventListener('click', closeIt);
   return {
     el,
-    open() { index = 0; show(); el.hidden = false; },
+    /** @param {HTMLElement} [from] 닫을 때 포커스를 돌려줄 입구(없으면 열 때의 활성 요소) */
+    open(from) {
+      if (!el.hidden) return;
+      index = 0; show();
+      returnTo = from || globalThis.document.activeElement || null;
+      el.hidden = false;
+      inertBackground();
+      tapSurface.focus();   // 포커스를 dialog 안으로
+    },
     close: closeIt,
   };
 }

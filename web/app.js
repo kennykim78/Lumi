@@ -6207,10 +6207,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       onShareSeating: (plan) => shareSeatingCard(plan, seatNameOf, latestRoom.id, 'app'),
     };
 
-    const children = [
-      // 리드(계약 3-①): 모임=함께한다. 히어로=좌석맵(모임 전속·boardView.seatingSection in-app 렌더).
-      ...[leadSection('party')].filter(Boolean),
-      BoardView(
+    const boardEl = BoardView(
         displayBoard,
         {
           t,
@@ -6238,7 +6235,13 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
           seating: seatingLabels,
         },
         (b, card) => goShare(b, card, latestRoom)
-      ),
+    );
+    /* ★D-B2(0430 · FX-B) — 라우트 이탈(공유 이동 포함) 때 Echo 타이머를 끊는다(「판마다 1」 소진 방지). 꺼짐이면 훅이 없다(큐가 안 선다). */
+    if (typeof boardEl.disposeQueue === 'function') chainCleanup(() => boardEl.disposeQueue());
+    const children = [
+      // 리드(계약 3-①): 모임=함께한다. 히어로=좌석맵(모임 전속·boardView.seatingSection in-app 렌더).
+      ...[leadSection('party')].filter(Boolean),
+      boardEl,
     ];
     // FP-V3 재소집 훅(호스트 전용 · 공유 섹션 인접): 방 QR + 재소집 문구로 "다음에 또".
     // 익명이라 멤버 자동복원 불가 → 재입장 벡터(방 링크)만 제공(정직). host birth 없으면 숨김.
