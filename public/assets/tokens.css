@@ -44,6 +44,12 @@
   --token-caution-fg: #B98BB0;
   --token-caution-bg: #F2E8F0;
 
+  /* ── §2.17 글자 역할 토큰 2개(CT-1 · Kenny 2026-11-14) ────────────
+     행동 안내 글자 · 삭제 진입 글자만. 장식·데이터(--token-caution-fg · band · --color-text-faint)는 불변.
+     버튼 배경(앰버·로즈)은 이 토큰의 대상이 아니다. 다크는 아래 두 다크 블록이 기존 다크 토큰으로 받는다. */
+  --action-help-fg: #6E6A63;
+  --action-destructive-fg: #795475;
+
   /* ── §2.3 Spacing — 4pt 베이스 스케일 ──────────────────────────── */
   --space-xs: 4px;
   --space-sm: 8px;
@@ -370,6 +376,9 @@
     --token-mid-bg: var(--color-surface-alt);
     --token-caution-fg: #D8AFD0;
     --token-caution-bg: var(--color-surface-alt);
+    /* §2.17 다크 = 같은 역할의 기존 다크 토큰(새 색 0). */
+    --action-help-fg: var(--color-text-muted);
+    --action-destructive-fg: var(--token-caution-fg);
 
     /* §2.7 Situation — 다크 저채도 틴트(surface 위 은은히 · v1 미노출 seam). */
     --situation-bored: #23212E;
@@ -478,6 +487,9 @@
   --token-mid-bg: var(--color-surface-alt);
   --token-caution-fg: #D8AFD0;
   --token-caution-bg: var(--color-surface-alt);
+  /* §2.17 다크 = 같은 역할의 기존 다크 토큰(새 색 0). */
+  --action-help-fg: var(--color-text-muted);
+  --action-destructive-fg: var(--token-caution-fg);
 
   /* §2.7 Situation — 다크 저채도 틴트. */
   --situation-bored: #23212E;

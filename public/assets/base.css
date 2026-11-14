@@ -201,7 +201,7 @@ svg {
   color: var(--color-text-muted);
 }
 .t-faint {
-  color: var(--color-text-faint);
+  color: var(--action-help-fg); /* CT-1 §2.17 안내 글자(≥4.5). 로딩·에이브로우는 아래서 faint 로 되돌린다. */
 }
 
 /* ── Button — 단일 CTA 색(primary), 터치 타깃 ≥48pt(§7.4) ──────── */
@@ -1157,7 +1157,7 @@ svg {
 .room-code__hint {
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-line);
-  color: var(--color-text-faint);
+  color: var(--action-help-fg);
 }
 .room-code__link {
   /* 초대 링크: 읽을 수 있게 노출 · 긴 URL 잘림 방지(줄바꿈 허용). */
@@ -1603,7 +1603,7 @@ svg {
   color: var(--color-text);
 }
 .toggle-row__hint {
-  color: var(--color-text-faint);
+  color: var(--action-help-fg);
 }
 
 /* ── ShareCard — 9:16 프레임(변형 금지·design.md §5 S3) ────────── */
@@ -1846,7 +1846,7 @@ svg {
 .mood-header[data-situation='date']  { --situation-mood: var(--situation-date); }
 .mood-header[data-situation='work']  { --situation-mood: var(--situation-work); }
 .mood-header__mascot { display: flex; justify-content: center; line-height: 0; }
-.mood-header__eyebrow { margin: 0; }
+.mood-header__eyebrow { margin: 0; color: var(--color-text-faint); /* CT-1 제외: 에이브로우 = 장식 라벨(안내 아님) */ }
 .mood-header__title { margin: 0; }
 
 /* ── v5 §B 결과 뷰 스왑 — 입력 폼 전면 교체 후 결과 뷰 상단 컴팩트 바 ──────────
@@ -2592,7 +2592,7 @@ svg {
 }
 /* 위험 행(모든 데이터 삭제) — 라벨 caution 톤(색 단독 아님·"삭제" 라벨 병기). */
 .settings-row--danger .settings-row__label {
-  color: var(--token-caution-fg);
+  color: var(--action-destructive-fg); /* CT-1 §2.17 — 장식·band 의 --token-caution-fg 와 역할 분리 */
 }
 /* 토글 행 — 라벨(+힌트) 좌 · 스위치 우. */
 .settings-row--toggle {
@@ -2606,7 +2606,7 @@ svg {
   gap: 2px;
 }
 .settings-row__hint {
-  color: var(--color-text-faint);
+  color: var(--action-help-fg);
 }
 /* iOS 스타일 스위치(체크박스 재도색) — off=surface-alt, on=primary. knob 흰 원. */
 .settings-switch {
@@ -3040,6 +3040,7 @@ body.has-tabbar .install-banner {
   }
 }
 .skeleton__caption {
+  color: var(--color-text-faint); /* CT-1 제외: 로딩 캡션 = 읽을 안내 아님 */
   text-align: center;
   margin-top: 2px;
 }
@@ -3722,7 +3723,7 @@ body.has-tabbar .install-banner {
 }
 .date-temp__caption {
   font-size: 13px;
-  color: var(--color-text-faint);
+  color: var(--action-help-fg);
 }
 /* 무드 게이지 — 단일 지표(비교 차트 아님)라 로즈 전용 토큰 사용(§9 역할 분리: band/mascot 미차용). */
 .date-temp__track {
@@ -4391,7 +4392,7 @@ body.has-tabbar .install-banner {
 }
 .lead-badge-suffix {
   font-size: 12px;
-  color: var(--color-text-faint);
+  color: var(--action-help-fg);
 }
 .lead-reason {
   font-size: 12.5px;
@@ -4407,7 +4408,7 @@ body.has-tabbar .install-banner {
 }
 .lead-pool__caption {
   font-size: 12px;
-  color: var(--color-text-faint);
+  color: var(--action-help-fg);
 }
 .lead-pool__chips {
   display: flex;

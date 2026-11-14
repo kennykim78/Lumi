@@ -153,6 +153,21 @@ LUMI는 전통적인 "신비롭고 복잡한 운세앱"의 외형을 **철저히
 
 통 B(컴프에 없음 · 디자인 필요): Echo 지연 3/4/5s 이산값(컴프는 「3~5초」 범위) · 링 글로우 · 카드 뒷면 일러스트. 원자료 = `_workspace/0430/lb/sources.txt` · `sources-notes.txt`.
 
+### 2.17 글자 역할 토큰 — 행동 안내 · 삭제 진입 ★ CT-1 (2026-11-14)
+
+**원칙: 역할 분리.** `--color-text-faint`(#A6A199, 비활성·플레이스홀더용 2.46:1)와 `--token-caution-fg`(#B98BB0, band 데이터·장식용 2.84:1)는 **값을 바꾸지 않는다**(전역 변경은 장식·데이터 색까지 흔든다 — Codex 점검 3번). 읽어야 하는 글자에만 아래 별도 토큰을 쓴다. 결정: Kenny 2026-11-14 18:16 「안내·삭제 글자만」.
+
+| 토큰 | Light | Dark | 적용 역할 | 대비(계산) |
+|---|---|---|---|---|
+| `--action-help-fg` | `#6E6A63` | `var(--color-text-muted)` = `#9A958C` | **행동 안내 글자** — 읽어야 하는 설명 한 줄(`.t-faint` 안내 캡션 · 궁합 「고른 관계에 따라 첫 질문이 달라져요」 `.v2-steps__face-note` · `.toggle-row__hint` · `.settings-row__hint` · `.room-code__hint` · `.date-temp__caption` · `.lead-pool__caption` · `.lead-badge-suffix`) | 5.15:1 (`#FBFAF7` 위) · 4.76:1 (`--color-surface-alt` 위) |
+| `--action-destructive-fg` | `#795475` | `var(--token-caution-fg)` = `#D8AFD0` | **설정 「내 데이터 삭제」 진입 글자**(`.settings-row--danger .settings-row__label`). 확인 다이얼로그 fill `--color-destructive` 와 다른 역할 | 6.29:1 (`#FFFFFF` 위) |
+
+- **제외(이 토큰을 쓰지 않는다):** 비활성·플레이스홀더·꺾쇠·탭바·그룹 제목·로딩 캡션(`.skeleton__caption`)·에이브로우(`.mood-header__eyebrow`)는 `--color-text-faint` 그대로. 사람 상세 삭제(`.person-delete-btn`)는 이번 결정 범위 밖(`--token-caution-fg` 그대로 · 후속 후보). band·게이지·막대의 `--token-caution-fg` 불변.
+- **★버튼 배경 제외:** 앰버(`--v2-cta-bg` #C9843F · 흰 글자 3.06:1)·로즈(`--v2-compat-accent` #A9647A · 4.38:1) 버튼 **배경은 파스텔 그대로**다 — 이 절의 토큰으로 바꾸지 않는다(`--action-*-bg` 를 만들지 않는다). 버튼 글자 대비는 글자 굵기·크기·아이콘 등 다른 방법으로 별도 검토.
+- **다크:** 새 색을 지어내지 않는다 — 두 다크 블록(`@media (prefers-color-scheme: dark)` · `[data-theme="dark"]`)이 같은 역할의 **기존 다크 토큰**으로 재선언한다. 대비: `#9A958C` 위 `#15171A` 6.0:1대 · `#D8AFD0` 위 `#15171A` 9:1대(시험 `web/actionHelpTokens.test.js` T3 이 ≥4.5 를 단언 · 정확값은 그 계산).
+- **대비 계산(출처):** Codex 1회차(`_workspace/0430/codex-design/r1/NOTES.md` · `contrast.json`) + PM 재계산(상대휘도 정의: 채널 s≤0.04045 → s/12.92, 아니면 ((s+0.055)/1.055)^2.4 · L=0.2126R+0.7152G+0.0722B · (L밝+0.05)/(L어두+0.05)). 시안 = `_workspace/0430/codex-design/r1/ct.html`.
+- 정의 = `public/assets/tokens.css` `:root` + 다크 두 블록. 잠금 = `web/actionHelpTokens.test.js`.
+
 ---
 
 ## 3. 에셋 및 일러스트 제작 가이드 (Asset Generation Rules)

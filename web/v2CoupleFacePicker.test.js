@@ -337,7 +337,9 @@ test('F1 ★차례 — 질문 → 줄 묶음 → 링크 → 캡션 → 걸음 �
 
 /* ★예외 0 — 옛 예외(caption.h: 판 2 줄 ↔ 코드 1 줄 · F2x)는 **RC23-K 15f**(`v2steps.faceNote` → faceNote1 · faceNote2 · `<br>`)로 사라졌다.
    캡션 높이도 다른 값과 똑같이 판과 같아야 한다(예외 목록은 비었고 빈 채로 둔다 — 다시 생기면 이유를 적고 넣어라). */
-const EXCEPTIONS = Object.freeze([]);
+/* ★의도된 예외 1건(CT-1 · Kenny 2026-11-14 18:16 「안내·삭제 글자만」): caption.color — 판 7e ③ 은 rgb(140, 135, 127)(3.42:1) · 코드는 `--action-help-fg` rgb(110, 106, 99)(5.15:1).
+   판(.dc.html)은 안 고쳤다 → 다음 재임포트가 되돌리지 못하게 **양쪽 값을 F2 끝에서 못박는다**(예외 이유 · 값 고정). */
+const EXCEPTIONS = Object.freeze([{ part: 'caption', field: 'color', reason: 'CT-1 행동 안내 글자 대비' }]);
 const without = (o, field) => { const { [field]: _drop, ...rest } = o; return rest; };
 
 test('F2 ★값 — 질문 · 줄 · 라디오 점 · 링크 · 캡션(높이 포함) · 버튼 · 사이 = 컴프 7e ③ 을 렌더해 잰 값(예외 0)', OPTS, async (t) => {
@@ -358,11 +360,13 @@ test('F2 ★값 — 질문 · 줄 · 라디오 점 · 링크 · 캡션(높이 �
     assert.deepEqual(d.rows[i], c.rows[i], `줄 ${i + 1} 이 판과 다르다`);
     compared += Object.keys(c.rows[i]).length - 2 + Object.keys(c.rows[i].label).length + Object.keys(c.rows[i].dot).length;
   }
+  assert.equal(c.caption.color, 'rgb(140, 135, 127)', '판 캡션 색이 바뀌었다(판 재임포트) — CT-1 예외를 다시 판단');
+  assert.equal(d.caption.color, 'rgb(110, 106, 99)', '코드 캡션 색이 --action-help-fg 가 아니다');
   t.diagnostic(`VALUES compared ${compared} · exceptions ${EXCEPTIONS.length} (${EXCEPTIONS.map((e) => `${e.part}.${e.field}`).join(', ')})`);
 });
 
 test('F2y ★15f 캡션 두 줄 — 판·코드 모두 2 줄(줄높이 × 2) · `<br>` 1 · 줄 = 키 둘 · 줄 사이 공백 0 · 예외 목록 0', OPTS, async () => {
-  assert.equal(EXCEPTIONS.length, 0, 'F2x 캡션 높이 예외가 되살아났다 — 15f 는 판과 같은 2 줄이다');
+  assert.deepEqual(EXCEPTIONS.map((e) => `${e.part}.${e.field}`), ['caption.color'], 'F2x 캡션 높이 예외가 되살아났다 — 15f 는 판과 같은 2 줄이다(허용 예외는 CT-1 caption.color 하나)');
   const [r] = await walk();
   const line = parseFloat(r.comp.dress.caption.line);
   assert.equal(parseFloat(r.code.dress.caption.line), line);
