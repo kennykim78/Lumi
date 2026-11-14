@@ -93,7 +93,7 @@ test('LB-3 ★낭독 · 플립 · Echo 블록에 컴프 리터럴(46/24/20/12px 
 
 /* ── LB-4 ★셀렉터 ↔ 토큰 배선(FX-C · qa-C G-3) ──────────────────────────────────
    LB-1~3 은 값 · 리터럴 부재 · 다크 재선언 0 만 본다 — 「어느 셀렉터가 어느 토큰을 쓰는가」는 안 봐서, 낭독 막대 todo 가 seg-done 토큰을 써도(뮤턴트 LB-f) 초록이었다.
-   여기서는 base.css(주석 제거)의 모든 `속성: …var(--board-*)…` 사용을 「셀렉터 | 속성 | 토큰」 한 줄씩 뽑아 아래 기대 목록과 **정확히 같은지**(순서 무관 · 개수 22) 본다.
+   여기서는 base.css(주석 제거)의 모든 `속성: …var(--board-*)…` 사용을 「셀렉터 | 속성 | 토큰」 한 줄씩 뽑아 아래 기대 목록과 **정확히 같은지**(순서 무관 · 개수 21) 본다.
    관측 한계: 정적 텍스트 — 캐스케이드 우선순위 · 같은 셀렉터를 덮는 뒤 규칙 · 실제 계산 스타일은 안 본다. 값 대신 이름만 본다. */
 const WIRING = [
   '.board-queue__act--current[data-act="open"] .board-queue__fill | width | --board-queue-fill',
@@ -114,13 +114,12 @@ const WIRING = [
   '.board-recital__title | font-size | --board-recital-title-size',
   '.board-recital__line | font-size | --board-recital-line-size',
   '.board-recital__line | color | --board-recital-soft',
-  '.board-recital__foot | color | --board-recital-muted',
-  '.board-recital__seg | background | --board-recital-seg-done',
-  '.board-recital__seg--current | background | --board-recital-accent',
-  '.board-recital__seg--todo | background | --board-recital-seg-todo',
+  '.board-recital__end | color | --board-recital-soft',
+  '.board-recital__close, .board-recital__back | color | --board-recital-soft',
+  '.board-recital__close, .board-recital__back | border | --board-recital-soft',
 ];
 
-test('LB-4 ★셀렉터 ↔ 토큰 배선 22쌍이 정확히 같다(어느 셀렉터가 어느 토큰을 쓰는가 · LB-f 대응)', () => {
+test('LB-4 ★셀렉터 ↔ 토큰 배선 21쌍이 정확히 같다(어느 셀렉터가 어느 토큰을 쓰는가 · LB-f 대응)', () => {
   const css = stripComments(BASE);
   const got = [];
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
@@ -130,9 +129,24 @@ test('LB-4 ★셀렉터 ↔ 토큰 배선 22쌍이 정확히 같다(어느 셀�
       if (mm) got.push(`${sel} | ${mm[1]} | ${mm[3]}`);
     }
   }
-  assert.equal(WIRING.length, 22);
+  assert.equal(WIRING.length, 21);
   assert.deepEqual(got.slice().sort(), WIRING.slice().sort(), '셀렉터 ↔ 토큰 배선이 기대와 다르다');
-  // 대조군: 낭독 막대 todo ↔ done 이 서로 바뀌면 이 비교가 빨개진다(비교가 이름을 실제로 본다는 증거).
-  const swapped = got.map((x) => (x.includes('seg--todo') ? x.replace('seg-todo', 'seg-done') : x)).sort();
+  // 대조군: 낭독 끝 안내 · 라벨의 토큰이 서로 바뀌면 이 비교가 빨개진다(비교가 이름을 실제로 본다는 증거). DS-1: 쪽 막대 셋(seg-*)과 muted 는 소비 0 이 되어 배선에서 빠졌다.
+  const swapped = got.map((x) => (x.includes('__end |') ? x.replace('recital-soft', 'recital-accent') : x)).sort();
   assert.notDeepEqual(swapped, WIRING.slice().sort());
+});
+
+/* ── LB-5 ★DS-1 미소비 등재(0432 §4 ①) ────────────────────────────────────────
+   낭독이 한 장이 되며(쪽 번호 · 진행 막대 · 「다음 카드」 안내 삭제) 아래 셋은 소비처가 0 이다. 값은 컴프 원문에 그대로 남아 있어(LB-1 이 대조) 토큰은 지우지 않는다 —
+   「값 변경 0 · 사유 한 줄」. 이 셋 말고 소비 0 인 --board-* 가 생기면 빨개진다.
+   ★관측 범위: `tools/token-usage.mjs` 는 tokens.css 의 첫 `@media` 앞 :root 만 정의로 읽어 `--board-*` 17 개를 **원리적으로 못 본다**(그래서 거기에 등재하지 않고 여기서 센다).
+   ★여기서도 안 보는 것: base.css 밖(web/ JS · 인라인 style)의 `var()` 참조. */
+const UNUSED_BOARD_TOKENS = Object.freeze({
+  '--board-recital-muted': '22c 개정 — 하단 안내 줄(「화면 아무 데나 탭」)이 없어졌다 · 끝 안내는 soft',
+  '--board-recital-seg-done': '22c 개정 — 진행 막대(쪽 번호) 삭제',
+  '--board-recital-seg-todo': '22c 개정 — 진행 막대(쪽 번호) 삭제',
+});
+test('LB-5 ★소비 0 인 --board-* 토큰 = 등재 3 개뿐(base.css 의 var() 참조를 센다)', () => {
+  const unused = Object.keys(FROM_COMP).filter((n) => !stripComments(BASE).includes(`var(${n})`));
+  assert.deepEqual(unused.sort(), Object.keys(UNUSED_BOARD_TOKENS).sort(), '소비 0 토큰이 등재와 다르다');
 });

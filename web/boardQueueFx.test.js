@@ -180,23 +180,26 @@ const boardFive = () => {
 /** 대역 접근 이름 계산(단순): aria-label → 자식 글자. 실제 접근성 트리가 아니다. */
 const nameOf = (n) => (n.getAttribute('aria-label') != null ? n.getAttribute('aria-label') : n.textContent);
 
-test('FX7 ★D-B3(a) 낭독 입구(열린 집계 카드): aria-label 로 본문을 덮지 않는다 — 접근 이름 = 보이는 글자(제목 + 부연)', () => {
+test('FX7 ★D-B3(a) → DS-1 낭독 입구: 열린 집계 카드 안 실제 버튼 · 접근 이름 = 「모임 성향, 큰 글씨로 함께 읽기」 · 카드 자체는 버튼이 아니다(본문 이름을 덮지 않는다)', () => {
   const view = BoardView(boardFive(), labelsOf(), () => {});
   const agg = byClass(view, 'board-card--aggregate')[0];
-  assert.equal(agg.getAttribute('role'), 'button');
-  assert.equal(agg.tabIndex, 0);
+  assert.equal(agg.getAttribute('role'), undefined, '카드가 role=button 이다(지어낸 입구)');
+  assert.equal(agg.tabIndex, undefined);
   assert.equal(agg.getAttribute('aria-label'), undefined, 'aria-label 이 본문 글자를 가린다');
   assert.equal(agg.getAttribute('aria-labelledby'), undefined);
   const name = nameOf(agg);
   assert.ok(name.includes(t('board.aggregate.title')), `이름에 제목이 없다 — ${name}`);
   assert.ok(name.includes('셋이 화(火)예요'), `이름에 부연이 없다 — ${name}`);
-  agg.click();                                                         // 입구 동작은 그대로
+  const entry = byClass(agg, 'board-recital__entry')[0];
+  assert.equal(entry.tag, 'button');
+  assert.equal(nameOf(entry), '모임 성향, 큰 글씨로 함께 읽기');
+  entry.click();
   assert.equal(byClass(view, 'board-recital')[0].hidden, false);
 });
 
 const openRecital = () => {
   const view = BoardView(boardFive(), labelsOf(), () => {});
-  const agg = byClass(view, 'board-card--aggregate')[0];
+  const agg = byClass(byClass(view, 'board-card--aggregate')[0], 'board-recital__entry')[0];   // DS-1: 입구 = 집계 카드 안 실제 버튼(변수명 agg 는 옛 이름 그대로 — 포커스 복귀 대상)
   const rec = byClass(view, 'board-recital')[0];
   const key = (el, k) => { for (const fn of el.listeners.keydown || []) fn({ type: 'keydown', key: k, preventDefault() {} }); };
   return { view, agg, rec, key };
@@ -246,11 +249,22 @@ test('FX10 ★D-B4(3) 배경 inert — 열려 있는 동안 dialog 가 아닌 �
   assert.equal(others[0].inert, true, '원래 inert 였던 것을 풀어 버렸다');
 });
 
-test('FX11 ★D-B4(4) 전면 탭 버튼에 접근 가능한 이름(기존 키 board.recital.hint · 새 키 0) · 이름 없는 버튼 0', () => {
+test('FX11 ★D-B4(4) → DS-1 낭독 dialog 의 이름 · 이름 없는 버튼 0 · board.recital 키 6(새 4 · hint 삭제) · 전면 탭 버튼 0', () => {
   const { rec } = openRecital();
-  const tap = byClass(rec, 'board-recital__tap')[0];
-  assert.equal(tap.tag, 'button');
-  assert.equal(nameOf(tap), t('board.recital.hint'));
-  for (const b of walk(rec).filter((n) => n.tag === 'button')) assert.ok(nameOf(b).trim() !== '', `이름 없는 버튼 ${b.className}`);
-  assert.deepEqual(Object.keys(KO.board.recital).sort(), ['close', 'hint', 'label'], 'board.recital 키가 늘었다(새 ko 키 0)');
+  assert.equal(byClass(rec, 'board-recital__tap').length, 0, '전면 탭 면이 남았다');
+  assert.equal(nameOf(rec), '모임 성향, 큰 글씨로 함께 읽기');
+  const buttons = walk(rec).filter((n) => n.tag === 'button');
+  assert.equal(buttons.length, 2, '낭독 안 버튼은 「작게 보기」 · 「보드로 돌아가기」 둘뿐이다');
+  for (const b of buttons) assert.ok(nameOf(b).trim() !== '', `이름 없는 버튼 ${b.className}`);
+  assert.deepEqual(Object.keys(KO.board.recital).sort(), ['back', 'close', 'end', 'enter', 'enterName', 'label'], 'board.recital 키가 다르다');
+});
+
+test('FX11b ★DS-1 「보드로 돌아가기」도 입구로 포커스를 돌려준다 · 열면 포커스가 dialog 안 첫 버튼(작게 보기)', () => {
+  const { agg, rec } = openRecital();
+  agg.focus();
+  agg.click();
+  assert.equal(document.activeElement, byClass(rec, 'board-recital__close')[0], '열었는데 포커스가 「작게 보기」가 아니다');
+  byClass(rec, 'board-recital__back')[0].click();
+  assert.equal(rec.hidden, true);
+  assert.equal(document.activeElement, agg, '돌아가기로 닫았는데 포커스가 입구로 안 돌아왔다');
 });

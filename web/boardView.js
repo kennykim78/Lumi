@@ -21,7 +21,7 @@ import { createQueueState, createQueuePanel, QUEUE_SPICY_KIND, queueMemoryKey, r
 import { playFlip } from './boardFlip.js';
 import { createEcho } from './boardEcho.js';
 import { aggregateTexts } from './boardAggregateText.js';
-import { createRecital, recitalPages } from './boardRecital.js';
+import { createRecital, createRecitalEntry, recitalPages } from './boardRecital.js';
 import { createEventCard, createEventRound } from './boardEvent.js';
 import { createSealCard } from './boardSeal.js';
 /** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */
@@ -804,18 +804,16 @@ export function BoardView(board, labels, onShare) {
     if (echo && restoredAny) echo.onReveal();
     /* 라우트 이탈 정리 훅 — 호출부(app.js)가 정리 체인에 건다. 타이머를 끊을 뿐 상태는 건드리지 않는다. */
     wrap.disposeQueue = () => { if (echo) echo.dispose(); };
-    /* ★R4-14g(행 11) — 낭독 모드. 컴프에 입장 글자가 없어(발명 0) **열린 집계 카드 탭**이 입장이다. 낭독 페이지는 판 전체 서술(집계)뿐 · 이름 0. */
+    /* ★R4-14g(행 11) → DS-1(0432 §4 ①) — 낭독 모드. 입구 = **열린 집계 카드 안 실제 버튼**(반입본 22c · 카드 탭 입구는 지어낸 것이라 지웠다). 낭독 페이지는 판 전체 서술(집계)뿐 · 이름 0. */
     const pages = recitalPages(board, t);
     if (aggNode && pages.length > 0) {
       const recital = createRecital(t, pages);
       wrap.appendChild(recital.el);
-      aggNode.setAttribute('role', 'button');
-      aggNode.tabIndex = 0;
-      /* ★D-B3(a)(0430) — `aria-label` 을 안 단다: 접근 이름 = 카드의 보이는 글자(제목 + 부연). 라벨이 본문을 가리면 스크린리더가 본문을 못 읽는다. */
-      aggNode.addEventListener('click', () => recital.open(aggNode));
-      aggNode.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); recital.open(aggNode); }
-      });
+      /* 카드 본문은 이름을 덮지 않는다(D-B3(a)) — 이름은 버튼의 `aria-label`(「모임 성향, 큰 글씨로 함께 읽기」). 활성화(Enter · Space)는 실제 버튼이 기본으로 처리한다. */
+      const entry = createRecitalEntry(t);
+      aggNode.classList.add('board-card--aggregate-enter');   // 입구가 서면 카드가 한 줄 전폭 · 가운데 정렬(반입본 22c `.aggregate`)
+      aggNode.appendChild(entry);
+      entry.addEventListener('click', () => recital.open(entry));
     }
   }
 

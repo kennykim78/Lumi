@@ -1,9 +1,10 @@
 /**
  * LUMI — 옛 파티 보드 「낭독 모드」 (web glue · 빌드리스 ESM)
- * 정본 = live 컴프 `14g` + 반입본 `22c`(0429 §4 행 11 · 같은 플래그 `boardQueue` — 큐가 설 때만 불린다).
+ * 정본 = 반입본 RC36-Z r3 `22c`(0432 §4 ① · 0431 §3-1 · DS-1) — 같은 플래그 `boardQueue` — 큐가 설 때만 불린다.
  *
- * 규칙(반입본 그대로): 큰 글씨(제목 46 · 부연 24 · 라벨 20px) · 한 화면 한 카드 · **판 전체 서술만** — 이름도 1/N 지목도 올리지 않는다
- *   (당사자 노출 금지 · 「누구」는 끝까지 등장하지 않는다) · 버튼 없이 **전면 탭 1회 = 다음 카드** · 「작게 보기」로 닫는다.
+ * 규칙(반입본 그대로): 큰 글씨(제목 46 · 부연 24 · 라벨 20px) · **한 장**(쪽 번호 · 진행 막대 · 「다음 카드」 안내 · 전면 탭 면 0 · 본문 탭 무동작 ·
+ *   좌측 스와이프 가로채기 0) · **판 전체 서술만** — 이름도 1/N 지목도 올리지 않는다(당사자 노출 금지 · 「누구」는 끝까지 등장하지 않는다) ·
+ *   끝 안내 「함께 읽을 이야기는 여기까지예요」 · 닫기 = 「작게 보기」 · 「보드로 돌아가기」 · 입구 = 집계 카드 안 **실제 버튼**(책 아이콘 aria-hidden).
  *
  * ★낭독 페이지는 **판 전체 서술인 카드만**이다 = 집계 카드(「비슷한 사람이 많이 모였어요」). 나머지 카드(케미 1위 · 술값 · 게임 · MVP …)는
  *   **지목 카드라 멤버 이름이 문장에 들어간다** — 이름 없는 낭독 문장은 컴프에 없다(지어내지 않는다).
@@ -34,55 +35,68 @@ const mk = (tag, cls, text) => {
   return el;
 };
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+/** 책 아이콘 경로 — 반입본 22c `.read-entry svg` 그대로(24 격자 · 선 1.6). */
+const BOOK_PATH = 'M12 5v15M12 5C9 3 5 3 2 4v14c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 1Z';
+
 /**
- * 낭독 화면. 처음엔 숨김 · `open()` 이 첫 장을 띄운다. 전면 탭 = 다음 카드 · 마지막에서 한 번 더 = 닫힘 · 「작게 보기」 = 닫힘.
- * 탭 면과 「작게 보기」는 **형제**다(겹쳐 쌓는다) — 닫기 탭이 다음 카드로 새지 않는다.
+ * 낭독 입구 버튼 — 열린 집계 카드 **안**의 실제 `<button>`(반입본 22c `.read-entry`). 카드 자체는 버튼이 아니다.
+ * 접근 이름 = 「모임 성향, 큰 글씨로 함께 읽기」(`aria-label`) · 책 아이콘은 `aria-hidden` · 보이는 글자 「큰 글씨로 함께 읽기」.
  * @param {(key: string, vars?: object) => string} t
- * @param {{label: string, title: string, line: string}[]} pages
+ * @returns {HTMLButtonElement}
+ */
+export function createRecitalEntry(t) {
+  const btn = mk('button', 'btn btn--ghost board-recital__entry');
+  btn.type = 'button';
+  btn.setAttribute('aria-label', t('board.recital.enterName'));
+  btn.setAttribute('aria-haspopup', 'dialog');
+  const svg = typeof document.createElementNS === 'function' ? document.createElementNS(SVG_NS, 'svg') : mk('svg');
+  svg.setAttribute('class', 'board-recital__entry-icon');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = typeof document.createElementNS === 'function' ? document.createElementNS(SVG_NS, 'path') : mk('path');
+  path.setAttribute('d', BOOK_PATH);
+  svg.appendChild(path);
+  btn.append(svg, mk('span', null, t('board.recital.enter')));
+  return btn;
+}
+
+/**
+ * 낭독 화면(**한 장**). 처음엔 숨김 · `open()` 이 띄운다. 닫기 = 「작게 보기」 · 「보드로 돌아가기」 · Esc. 본문 탭은 아무 일도 안 한다.
+ * @param {(key: string, vars?: object) => string} t
+ * @param {{label: string, title: string, line: string}[]} pages 정확히 한 장(집계 카드 하나 — 판 전체 서술은 하나뿐)
  * @param {{onClose?: () => void}} [ctx]
  * @returns {{el: HTMLElement, open: () => void, close: () => void}}
  */
 export function createRecital(t, pages, ctx = {}) {
   if (!Array.isArray(pages) || pages.length === 0) throw new Error('recital: no pages');
+  if (pages.length !== 1) throw new Error('recital: one page only');
+  const p = pages[0];
   const el = mk('section', 'board-recital');
   el.hidden = true;
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
-  el.setAttribute('aria-label', t('board.recital.label'));
-
-  const tapSurface = mk('button', 'board-recital__tap');
-  tapSurface.type = 'button';
-  tapSurface.setAttribute('aria-label', t('board.recital.hint'));   // D-B4: 글자 없는 전면 버튼의 접근 이름 = 보이는 안내(기존 키 · 새 키 0)
+  el.setAttribute('aria-label', t('board.recital.enterName'));
 
   const top = mk('div', 'board-recital__top');
-  const count = mk('span', 'board-recital__count num');
   const close = mk('button', 'board-recital__close tap', t('board.recital.close'));
   close.type = 'button';
-  top.append(count, close);
+  top.append(close);
 
   const body = mk('div', 'board-recital__body');
-  const label = mk('div', 'board-recital__label');
-  const title = mk('div', 'board-recital__title');
-  const line = mk('div', 'board-recital__line');
-  body.append(label, title, line);
+  body.append(
+    mk('div', 'board-recital__label', p.label),
+    mk('div', 'board-recital__title', p.title),
+    mk('div', 'board-recital__line', p.line),
+  );
 
   const foot = mk('div', 'board-recital__foot');
-  const segs = mk('div', 'board-recital__segs');
-  const segEls = pages.map(() => mk('span', 'board-recital__seg'));
-  segs.append(...segEls);
-  foot.append(segs, mk('div', 'board-recital__hint', t('board.recital.hint')));
+  const back = mk('button', 'board-recital__back tap', t('board.recital.back'));
+  back.type = 'button';
+  foot.append(mk('p', 'board-recital__end', t('board.recital.end')), back);
 
-  el.append(tapSurface, top, body, foot);   // 탭 면이 맨 아래 · 나머지는 포인터를 통과시키고 「작게 보기」만 받는다
+  el.append(top, body, foot);
 
-  let index = 0;
-  const show = () => {
-    const p = pages[index];
-    count.textContent = `${index + 1} / ${pages.length}`;   // 숫자와 구분 기호뿐 — 글자가 없어 키를 안 만든다(슬롯틀 키는 copy-reach R3 가 막는다)
-    label.textContent = p.label;
-    title.textContent = p.title;
-    line.textContent = p.line;
-    segEls.forEach((s, i) => { s.className = `board-recital__seg board-recital__seg--${i < index ? 'done' : i === index ? 'current' : 'todo'}`; });
-  };
   /* ★D-B4(0430) 배경 inert — 열려 있는 동안 dialog 의 형제(조상의 형제까지 · body 직전까지)를 inert 로 둔다. 이미 inert 였던 것은 닫을 때 풀지 않는다. */
   let inerted = [];
   let returnTo = null;
@@ -100,26 +114,22 @@ export function createRecital(t, pages, ctx = {}) {
     if (el.hidden) return;
     el.hidden = true;
     releaseBackground();
-    const back = returnTo; returnTo = null;
-    if (back && typeof back.focus === 'function') back.focus();   // 입구로 포커스 복귀
+    const backTo = returnTo; returnTo = null;
+    if (backTo && typeof backTo.focus === 'function') backTo.focus();   // 입구로 포커스 복귀
     if (typeof ctx.onClose === 'function') ctx.onClose();
   };
   el.addEventListener('keydown', (e) => { if (e && e.key === 'Escape') closeIt(); });
-  show();   // 숨김 상태에서도 첫 장이 서 있다(스크린리더 · 시험이 닫힌 채 읽어도 같은 글)
-  tapSurface.addEventListener('click', () => {
-    if (index + 1 < pages.length) { index += 1; show(); } else closeIt();
-  });
   close.addEventListener('click', closeIt);
+  back.addEventListener('click', closeIt);
   return {
     el,
     /** @param {HTMLElement} [from] 닫을 때 포커스를 돌려줄 입구(없으면 열 때의 활성 요소) */
     open(from) {
       if (!el.hidden) return;
-      index = 0; show();
       returnTo = from || globalThis.document.activeElement || null;
       el.hidden = false;
       inertBackground();
-      tapSurface.focus();   // 포커스를 dialog 안으로
+      close.focus();   // 포커스를 dialog 안(첫 버튼 「작게 보기」)으로
     },
     close: closeIt,
   };
