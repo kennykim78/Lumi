@@ -1385,6 +1385,33 @@ svg {
 }
 /* R4-14b 플립 끝 */
 
+/* R4-14c 에코 시작 */
+/* Echo 캡션(live 14c · 반입본 22b) — 카드 밖 여백의 14px 뮤트 한 줄 · 400ms 페이드인 · 모달 · 딤 · 답 요구 0 · 탭하면 사라짐.
+   boardEcho.js 가 hidden 을 풀 때만 보인다. 토큰만(인라인 hex 0). reduced-motion 이면 페이드 없이 바로 선다. */
+.board-echo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: 0 var(--space-xs);
+  background: none;
+  border: 0;
+  text-align: left;
+  animation: board-echo-in 400ms ease both;
+}
+.board-echo[hidden] { display: none; }
+.board-echo__dot { flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--color-border-strong); }
+.board-echo__text { flex: 1; font-size: var(--type-label-size); font-weight: var(--type-body-weight); line-height: 1.5; color: var(--color-text-soft); }
+.board-echo__hint { flex: none; font-size: var(--type-caption-size); color: var(--color-text-faint); }
+@keyframes board-echo-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-echo { animation: none; }
+}
+/* R4-14c 에코 끝 */
+
 
 /* V6-4c 콤프 3d "오늘의 케미 1위" 강조 카드: 좌(하트 eyebrow + {A}♥{B}) + 우(큰 점수 + band 도트). */
 .board-chemi-hero {

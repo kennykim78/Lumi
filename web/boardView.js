@@ -19,6 +19,7 @@ import { Mascot, mascotForSituation } from './ui/mascot.js';
 import { isSpicyOptedOut } from './settingsStore.js';
 import { createQueueState, createQueuePanel, QUEUE_SPICY_KIND } from './boardQueue.js';
 import { playFlip } from './boardFlip.js';
+import { createEcho } from './boardEcho.js';
 /** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */
 const KIND_KEY = {
   bestMatch: 'card.bestMatch',
@@ -757,6 +758,9 @@ export function BoardView(board, labels, onShare) {
      *   순수 표시 — `board` · 시드 · 서버 무접촉. `labels.motion` 은 시험이 스케줄러를 주입하는 자리다. */
     const flipSeen = new Set();
     let stopFlip = null;
+    /* ★R4-14c(행 10) — Echo 캡션. 시드 = 엔진이 이미 낸 `board.seed`(새 축 0). 시드 · 방 id 가 없는 보드엔 안 선다(추측으로 안 채운다). */
+    const echo = (Number.isInteger(board && board.seed) && board.roomId != null)
+      ? createEcho(t, board, labels.motion || {}) : null;
     const sync = () => {
       for (const it of qItems) {
         const shown = state.isShown(it.id);
@@ -765,6 +769,7 @@ export function BoardView(board, labels, onShare) {
           flipSeen.add(it.id);
           if (stopFlip) stopFlip();
           stopFlip = playFlip(it.el, labels.motion || {});
+          if (echo) echo.onReveal();
         }
       }
       for (const n of qWrap) n.hidden = state.act() !== 3;
@@ -772,6 +777,7 @@ export function BoardView(board, labels, onShare) {
     };
     panel = createQueuePanel(t, state, { memberCount, onChange: sync });
     qSlot.appendChild(panel.el);
+    if (echo) qSlot.appendChild(echo.el);
     sync();
   }
 
