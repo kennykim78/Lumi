@@ -276,7 +276,7 @@ export function listPeople() {
  * @param {{nickname?:string, birth:string, relation?:string}} input
  * @returns {SavedPerson} 저장(또는 병합)된 항목
  */
-export function savePerson(input = {}) {
+export function savePerson(input = {}, opts = {}) {
   const nickname = input.nickname != null ? String(input.nickname) : undefined;
   const birth = input.birth != null ? String(input.birth) : '';
   const relation = normalizeRelation(input.relation);
@@ -298,6 +298,9 @@ export function savePerson(input = {}) {
     list.push(saved);
   }
   writeAll(list);
+
+  // ★R6c: `opts.local === true` = 서버 백업 없이 로컬에만(Replay 「이 멤버 저장」 — 이름만인 제3자 항목은 서버로 안 보낸다). 기본 = 그대로.
+  if (opts.local === true) return saved;
 
   // best-effort 서버 백업(owner=anonId). 실패해도 로컬 성공 불변.
   bestEffortSync('create', {

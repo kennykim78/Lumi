@@ -165,7 +165,18 @@ import {
   deltaCell,
   pickDeltaLine,
   clearHistory,
+  markReplayDismissed,
 } from './history.js';
+/* ★R6c(플래그 boardReplay) — 다음날 Replay 홈 카드 + 히스토리 목록 + 사람 탭 머리 「지난 모임 ›」. 꺼짐 = 아래 호출부가 아무 일도 안 한다. */
+import {
+  replayCandidate,
+  createReplayCard,
+  createReplayList,
+  createHistoryEntry,
+  saveReplayMembers,
+  placeReplayRow,
+  placeHistoryEntry,
+} from './boardReplay.js';
 /* ★v2 리포트 핀(키 = 사람 생일) — 데이터 삭제가 인메모리 폴백까지 지운다(0334 mem-clear). */
 import { clearPins } from './v2ReportPin.js';
 /* ⛔`reportClient` 를 **안 부른다**(지시 `0202` · 리포트 = 최종).
@@ -798,6 +809,22 @@ function renderHome() {
     };
   };
 
+  /** R6c — 어제 연 모임이 있으면 Replay 카드 노드(없으면 null). 「이 멤버 저장」 = 이름만 로컬 · 「지금은 괜찮아요」 = 그 방 카드 다시 안 세움. */
+  const buildReplayRow = () => {
+    const snap = replayCandidate(listHistory(), todayStr());
+    if (!snap) return null;
+    return createReplayCard(t, snap, {
+      onSave: () => {
+        saveReplayMembers(snap, { anonLabel: t('party.anonymousMember'), selfName: getSelfName() });
+        markReplayDismissed(snap.roomId);
+      },
+      onLater: (node) => {
+        markReplayDismissed(snap.roomId);
+        node.hidden = true;
+      },
+    });
+  };
+
   const draw = (dailyPeople) => {
     mountHome(
       moduleEl,
@@ -852,6 +879,8 @@ function renderHome() {
         },
       }
     );
+    // R6c(플래그 boardReplay · 기본 꺼짐) — 다음날이면 인사 머리 아래 · 케미 보드 위에 Replay 카드 1장(마운트 뒤 끼움 — 홈 마크업 바이트 불변).
+    if (flag('boardReplay')) placeReplayRow(moduleEl, buildReplayRow());
   };
 
   draw(null);
@@ -6159,11 +6188,14 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     });
 
     // T4: 지난 모임 히스토리 스냅샷(닉네임·점수만 — 생일·원시 id 미저장, villain 미포함).
+    const openedAtMs = Date.now();
     saveHistory(
       buildSnapshot(latestRoom, board, {
         date: todayStr(),
         closeFriends: spicyOn,
         anonymousLabel: t('party.anonymousMember'),
+        // R6c(플래그 boardReplay · 기본 꺼짐) — 꺼짐이면 이 키들이 **아예 없다**(스냅샷 바이트 동일). 켬 = 열린 시각 · 집계 근거(이름 · 생일 0).
+        ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}),
       })
     );
 
@@ -6220,7 +6252,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
           // R4-14a(플래그 boardQueue · 기본 꺼짐) — 꺼짐이면 이 키가 **아예 없다**(보드 화면 바이트 동일).
           ...(flag('boardQueue') ? { queue: true } : {}),
           // R6b(플래그 boardEvent · 기본 꺼짐) — 꺼짐이면 이 키가 **아예 없다**(보드 화면 · 요청 본문 바이트 동일). 「이 결과 저장」= 위 T4 스냅샷(닉네임 · 점수만)을 같은 방식으로 다시 쓴다.
-          ...(flag('boardEvent') ? { event: { onSave: () => saveHistory(buildSnapshot(latestRoom, board, { date: todayStr(), closeFriends: spicyOn, anonymousLabel: t('party.anonymousMember') })) } } : {}),
+          ...(flag('boardEvent') ? { event: { onSave: () => saveHistory(buildSnapshot(latestRoom, board, { date: todayStr(), closeFriends: spicyOn, anonymousLabel: t('party.anonymousMember'), ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}) })) } } : {}),
           // V6-1 콤프 3d 무드 헤더(피치+해 마스코트+방이름/인원). 방 이름 부재 → board.title,
           //   부제=인원(N명이 함께 보는 중). 상단행 공유=전체 공유(onShare(board)).
           head: {
@@ -6415,6 +6447,7 @@ function renderPeople() {
     //   저장 0명일 땐 검색/필터가 무의미하므로 필터 계산·핸들러 배선을 건너뛴다(회귀 0).
     if (all.length === 0) {
       mountPeopleEmpty(moduleEl, null, { onAddPerson: onAddToggle });
+      if (flag('boardReplay')) placeHistoryEntry(moduleEl.querySelector('[data-act="add"]'), createHistoryEntry(t));
       return;
     }
     const filters = [
@@ -6454,6 +6487,8 @@ function renderPeople() {
         },
       }
     );
+    // R6c(플래그 boardReplay · 기본 꺼짐) — 머리 「+」 왼쪽에 「지난 모임 ›」(탭 추가 0 · 모임 0 이어도 늘 선다 · 눌러서 빈 상태로 닿는다).
+    if (flag('boardReplay')) placeHistoryEntry(moduleEl.querySelector('[data-act="add"]'), createHistoryEntry(t));
   };
   draw();
 
@@ -8208,6 +8243,13 @@ function buildHistoryCtx(snap) {
   };
 }
 
+/** R6c — 지난 모임 목록(14i · 반입본 22i). 서버 호출 0(로컬 `lumi:history`) · 행 전체가 링크 · 모임 0 이면 빈 상태. */
+function renderReplayList() {
+  const wrap = el('section', 'stack--loose stack');
+  wrap.appendChild(createReplayList(t, listHistory(), { dateLabel: monthDayLabel }));
+  return wrap;
+}
+
 /**
  * 지난 모임 상세 — 저장된 스냅샷 렌더(서버 호출 0, 방은 TTL 소멸).
  * "오늘 다시 보면"(익일 훅)은 저장된 사람으로 재계산 가능한 페어만 비동기로 채운다.
@@ -8495,7 +8537,8 @@ function resolve(hash) {
       //   renderReportArchive 내부 폴백(안내 + 홈 링크)이 막다른 길을 막는다.
       return () => renderReportArchive();
     case 'history':
-      return () => renderHistory(seg[1]); // 지난 모임 상세(:roomId)
+      // R6c: 방 id 없는 #/history = 지난 모임 목록(플래그 boardReplay 켬일 때만 — 꺼짐은 예전 그대로 renderHistory(undefined)).
+      return () => (!seg[1] && flag('boardReplay') ? renderReplayList() : renderHistory(seg[1])); // 지난 모임 상세(:roomId)
     case 'ritual':
       // DW-2R W3 · 컴프 13a/13b. **별도 라우트**가 충돌 13a③(선택 2탭) 판정이다 —
       // 1d 진입 모듈 칩과 같은 표면에 뜨지 않아 계약 ④(표면당 선택 1개)를 지킨다.

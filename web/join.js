@@ -588,11 +588,14 @@ function renderJoinedParty(root, roomId) {
     });
 
     // T4: 지난 모임 히스토리 스냅샷(게스트도 저장 — 닉네임·점수만, 생일·id 미저장, villain 미포함).
+    const openedAtMs = Date.now();
     saveHistory(
       buildSnapshot(latestRoom, board, {
         date: todayStr(),
         closeFriends: latestRoom.closeFriends === true,
         anonymousLabel: t('party.anonymousMember'),
+        // R6c(플래그 boardReplay · 기본 꺼짐) — 꺼짐이면 이 키들이 **아예 없다**(스냅샷 바이트 동일). 켬 = 열린 시각 · 집계 근거(이름 · 생일 0).
+        ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}),
       })
     );
 
@@ -616,7 +619,7 @@ function renderJoinedParty(root, roomId) {
           // R4-14a(플래그 boardQueue · 기본 꺼짐) — 호스트와 대칭. 꺼짐이면 이 키가 **아예 없다**(보드 화면 바이트 동일).
           ...(flag('boardQueue') ? { queue: true } : {}),
           // R6b(플래그 boardEvent · 기본 꺼짐) — 호스트와 대칭. 꺼짐이면 이 키가 **아예 없다**(보드 화면 · 요청 본문 바이트 동일).
-          ...(flag('boardEvent') ? { event: { onSave: () => saveHistory(buildSnapshot(latestRoom, board, { date: todayStr(), closeFriends: latestRoom.closeFriends === true, anonymousLabel: t('party.anonymousMember') })) } } : {}),
+          ...(flag('boardEvent') ? { event: { onSave: () => saveHistory(buildSnapshot(latestRoom, board, { date: todayStr(), closeFriends: latestRoom.closeFriends === true, anonymousLabel: t('party.anonymousMember'), ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}) })) } } : {}),
           // V6-1 콤프 3d 무드 헤더(게스트 — 호스트와 대칭). 방 이름 부재 → board.title, 부제=인원.
           head: {
             situation: 'party',

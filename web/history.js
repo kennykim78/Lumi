@@ -104,13 +104,22 @@ export function buildSnapshot(room, board, opts = {}) {
     .sort((x, y) => y.score - x.score)
     .slice(0, 3);
 
-  return {
+  const snap = {
     roomId: room && room.id,
     date: opts.date,
     memberNicknames,
     topPairs,
     closeFriends: opts.closeFriends === true,
   };
+  /* ★R6c(플래그 boardReplay · 기본 꺼짐) — 호출부가 `replay: true` 를 줄 때만 다음날 Replay 카드의 재료 둘을 더한다:
+   *   열린 시각(`openedAt` · 호출부가 준 ms) · 집계 근거(`agg` = {traitKey, n} 뿐 — 구성 수 · 원소 키, 이름 · 생일 · id 0).
+   *   꺼짐이면 위 다섯 키 그대로(바이트 동일 · web/boardReplay.test.js R3). */
+  if (opts.replay === true) {
+    if (Number.isFinite(opts.openedAt)) snap.openedAt = opts.openedAt;
+    const agg = board && board.aggregate;
+    if (agg && agg.shown === true && typeof agg.traitKey === 'string' && Number.isInteger(agg.n)) snap.agg = { traitKey: agg.traitKey, n: agg.n };
+  }
+  return snap;
 }
 
 /**
@@ -119,7 +128,10 @@ export function buildSnapshot(room, board, opts = {}) {
  */
 export function saveHistory(snapshot) {
   if (!snapshot || !snapshot.roomId) return;
+  const prev = readAll().find((h) => h && h.roomId === snapshot.roomId);
   const list = readAll().filter((h) => h && h.roomId !== snapshot.roomId);
+  // R6c: 같은 방을 다시 열어도 「지금은 괜찮아요」 표지는 산다(꺼짐 = prev 에 이 키가 없어 무동작).
+  if (prev && prev.replayDismissed === true && snapshot.replayDismissed !== true) snapshot = { ...snapshot, replayDismissed: true };
   list.unshift(snapshot);
   writeAll(list.slice(0, MAX));
 }
@@ -139,6 +151,19 @@ export function clearHistory() {
   } catch {
     /* 삭제 실패 무음 */
   }
+}
+
+/**
+ * ★R6c — 「지금은 괜찮아요」 · 「이 멤버 저장」 뒤 그 방의 Replay 카드를 다시 안 세운다. 같은 `lumi:history` 기록 안의 표지 하나(새 키 0 ·
+ *   내 데이터 삭제가 기록째 지운다). 방 id 없음 · 기록 없음 = 무동작.
+ * @param {string} roomId
+ */
+export function markReplayDismissed(roomId) {
+  const list = readAll();
+  const i = list.findIndex((h) => h && h.roomId === roomId);
+  if (i < 0) return;
+  list[i] = { ...list[i], replayDismissed: true };
+  writeAll(list);
 }
 
 /** 최신순 히스토리 목록. @returns {object[]} */

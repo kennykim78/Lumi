@@ -745,6 +745,19 @@
         }
       }
     },
+    "replay": {
+      "title": "[VI-TODO] 어제 그 모임, 다시 볼까요?",
+      "meta": "[VI-TODO] {n}명 · 어젯밤 {hour}시쯤",
+      "metaCount": "[VI-TODO] {n}명",
+      "ask": "[VI-TODO] 다음에도 이 사람들이랑 같이 볼래요? 저장해 두면 다음 모임을 바로 열 수 있어요.",
+      "later": "[VI-TODO] 지금은 괜찮아요",
+      "save": "[VI-TODO] 이 멤버 저장",
+      "entry": "[VI-TODO] 지난 모임 ›",
+      "listHead": "[VI-TODO] 지난 모임",
+      "rowMeta": "[VI-TODO] {date} · 케미 보드 · {n}명",
+      "emptyTitle": "[VI-TODO] 아직 다시 볼 모임이 없어요",
+      "emptyHint": "[VI-TODO] 함께한 모임이 여기 하나씩 쌓여요"
+    },
     "emptySlot": {
       "title": "[VI-TODO] 오늘은 이 카드가 없어요",
       "hint": "[VI-TODO] 빠진 사람이 많은 날엔 건너뛰어요",
