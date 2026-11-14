@@ -20,6 +20,8 @@ import { isSpicyOptedOut } from './settingsStore.js';
 import { createQueueState, createQueuePanel, QUEUE_SPICY_KIND } from './boardQueue.js';
 import { playFlip } from './boardFlip.js';
 import { createEcho } from './boardEcho.js';
+import { aggregateTexts } from './boardAggregateText.js';
+import { createRecital, recitalPages } from './boardRecital.js';
 /** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */
 const KIND_KEY = {
   bestMatch: 'card.bestMatch',
@@ -507,30 +509,6 @@ function renderEmptySlotCard(kind, labelOf, t, ctx = {}) {
   return el;
 }
 
-/* ★집계 카드 글자(0429 §4 행 6 · R4-B2 · 반입본 22a~22c + 감독 확정).
- *   부연은 **원소마다 통째 문장**이다(받침에 따라 조사가 갈려서 한 틀로 못 만든다) — 키 이름은
- *   엔진 `topElementTally` 가 내는 원소 키(wood·fire·earth·metal·water) 그대로, 새 매핑은 없다.
- *   `{count}` 는 고유어 수(둘~열). 범위 n 2~10 = `aggregateVerdict` 양쪽 ≥ 2 · `PARTY_MAX_MEMBERS` 12
- *   (시험 `boardAggregateCopy.test.js` 가 정의대로 다시 계산해 잠근다). ★범위 밖이면 **터진다**(폴백 0). */
-const AGG_LINE_KEY = Object.freeze({
-  wood: 'board.aggregate.line.wood',
-  fire: 'board.aggregate.line.fire',
-  earth: 'board.aggregate.line.earth',
-  metal: 'board.aggregate.line.metal',
-  water: 'board.aggregate.line.water',
-});
-const AGG_COUNT_KEY = Object.freeze({
-  2: 'board.aggregate.count.2',
-  3: 'board.aggregate.count.3',
-  4: 'board.aggregate.count.4',
-  5: 'board.aggregate.count.5',
-  6: 'board.aggregate.count.6',
-  7: 'board.aggregate.count.7',
-  8: 'board.aggregate.count.8',
-  9: 'board.aggregate.count.9',
-  10: 'board.aggregate.count.10',
-});
-
 /**
  * ★**집계 카드**(정본 `14c`·`14g` · 2026-08-24 · 지시 0082 조건 2 · 글자는 0429 행 6 에서 교체).
  *
@@ -539,18 +517,15 @@ const AGG_COUNT_KEY = Object.freeze({
  * ⚠️ 문구 전량 `t()` 경유(불변 #2).
  */
 function renderAggregateCard(agg, t) {
-  const lineKey = Object.hasOwn(AGG_LINE_KEY, agg.traitKey) ? AGG_LINE_KEY[agg.traitKey] : undefined;
-  const countKey = Object.hasOwn(AGG_COUNT_KEY, String(agg.n)) ? AGG_COUNT_KEY[agg.n] : undefined;
-  if (!lineKey) throw new Error(`aggregate card: unknown element "${agg.traitKey}"`);
-  if (!countKey) throw new Error(`aggregate card: n=${agg.n} outside 2..10`);
+  const text = aggregateTexts(agg, t);   // 글자 해소 = web/boardAggregateText.js(낭독 모드와 한 곳 · 범위 밖이면 터진다)
   const el = document.createElement('div');
   el.className = 'board-card board-card--aggregate';
   const title = document.createElement('p');
   title.className = 'board-card__line';   // 제목 = 본문층(부연만 캡션층)
-  title.textContent = t('board.aggregate.title');
+  title.textContent = text.title;
   const line = document.createElement('p');
   line.className = 'board-card__hint';
-  line.textContent = t(lineKey, { count: t(countKey) });
+  line.textContent = text.line;
   el.appendChild(title);
   el.appendChild(line);
   return el;
@@ -628,6 +603,7 @@ export function BoardView(board, labels, onShare) {
    *   `board` 도 시드도 서버도 안 건드린다(렌즈 선택 · 0415 §2-1). */
   const queueOn = !!labels.queue;
   const qItems = [];   // 덮이는 카드(열리는 순서 = 등록 순서)
+  let aggNode = null;  // 열린 집계 카드(낭독 모드 입장 면 · R4-14g)
   const qWrap = [];    // 마무리 막에서야 서는 구역(좌석 · 빈 자리 · 랭킹 · 전체 공유)
   let qSlot = null;
   if (queueOn) {
@@ -718,7 +694,10 @@ export function BoardView(board, labels, onShare) {
     const grid = document.createElement('div');
     grid.className = 'board-roles';
     if (agg) {
-      if (agg.shown) putItem(grid, renderAggregateCard(agg, t), false);
+      if (agg.shown) {
+        aggNode = renderAggregateCard(agg, t);
+        putItem(grid, aggNode, false);
+      }
       else {
         /* ⚠️집계 카드는 **인원 규칙이 없다**(`MIN_MEMBERS_BY_KIND` 에 `aggregate` 가 없다 →
          *   `minMembersFor` 폴백 2) — 그래서 memberCount 를 넘겨도 결원 판이 그대로 나온다.
@@ -779,6 +758,19 @@ export function BoardView(board, labels, onShare) {
     qSlot.appendChild(panel.el);
     if (echo) qSlot.appendChild(echo.el);
     sync();
+    /* ★R4-14g(행 11) — 낭독 모드. 컴프에 입장 글자가 없어(발명 0) **열린 집계 카드 탭**이 입장이다. 낭독 페이지는 판 전체 서술(집계)뿐 · 이름 0. */
+    const pages = recitalPages(board, t);
+    if (aggNode && pages.length > 0) {
+      const recital = createRecital(t, pages);
+      wrap.appendChild(recital.el);
+      aggNode.setAttribute('role', 'button');
+      aggNode.tabIndex = 0;
+      aggNode.setAttribute('aria-label', t('board.recital.label'));
+      aggNode.addEventListener('click', () => recital.open());
+      aggNode.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); recital.open(); }
+      });
+    }
   }
 
   return wrap;

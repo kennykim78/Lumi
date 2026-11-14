@@ -709,6 +709,11 @@
       "openOne": "하나 열기",
       "remaining": "{count}개 남았어요"
     },
+    "recital": {
+      "label": "모임 성향",
+      "close": "작게 보기",
+      "hint": "화면 아무 데나 탭 → 다음 카드"
+    },
     "echo": {
       "pool": {
         "1": "가장 의외였던 조합은?",
