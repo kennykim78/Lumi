@@ -91,7 +91,7 @@
   margin: 0;
   font-size: var(--v2-text-body-s-size);
   line-height: var(--v2-text-body-line);
-  color: var(--action-help-fg); /* CT-1 §2.17 — 옛 --v2-ink-tertiary(#8C877F)는 안내 글자 대비 미달 */
+  color: var(--action-help-fg); /* CT-1 §2.17 — 옛 --v2-ink-tertiary 는 안내 글자 대비 미달 */
 }
 .v2-steps__face-start {
   width: 100%;
