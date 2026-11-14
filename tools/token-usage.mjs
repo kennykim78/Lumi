@@ -44,6 +44,11 @@ export const INTENTIONAL_UNUSED = Object.freeze({
   '--radius-frame': '뷰포트 프레임 가드가 인라인으로 그린다 — 토큰화만 해 둔 상태',
   '--type-body-relaxed-weight': '타입 스케일 3종 세트(size·line·weight) 중 weight 만 미사용 — 세트 완결성',
   '--type-caption-weight': '동상',
+  // ── 도구의 관측 범위 한계(0430 FX-C · D-C1) ── 실제로는 **쓰이고 있다**: `tokens.css` §2.17 면 범위 규칙
+  //    `.v2-steps, .v2-report { --action-help-fg: var(--action-help-fg-on-light) }` 가 소비처다.
+  //    이 도구는 `tokens.css` 자신을 소비처에서 뺀다(`p === TOKENS` 건너뜀) + `:root` 첫 블록 밖의 `var()` 는 안 센다 → 미소비로 잡힌다.
+  //    규칙을 다른 파일로 옮기지 않은 이유: v2 면 토큰은 생성물(`tokens-v2.css`)이고 면 범위 규칙은 안내 글자 역할 토큰과 한 곳에 두는 편이 낫다.
+  '--action-help-fg-on-light': '소비처 = tokens.css §2.17 면 범위 규칙(.v2-steps · .v2-report) — 이 도구는 tokens.css 안 소비를 못 센다(관측 범위 한계 · 실제 소비 1)',
 });
 
 export function analyze() {
