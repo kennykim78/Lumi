@@ -18,7 +18,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import {
-  installFakeDom, byClass, walk, sha, offLabels, renderBoardOff, makeT,
+  installFakeDom, byClass, walk, sha, offLabels, renderBoardOff, makeT, dumpAll,
 } from './boardQueueHarness.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -199,7 +199,8 @@ test('R7 ★데이터 삭제가 이 보존분도 지운다 — 삭제가 부르�
   }
   const app = read('web/app.js');
   const from = app.indexOf('function clearAllLocal()');
-  const body = app.slice(from, app.indexOf('\n}', app.indexOf('sessionStorage', from)));
+  // ★FX-C(G-2): 주석 안의 `clearHistory();` 는 「부른다」가 아니라 「말한다」다 — 주석을 벗기고 센다(boardSeal S9 와 같은 방식).
+  const body = app.slice(from, app.indexOf('\n}', app.indexOf('sessionStorage', from))).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   const hi = body.indexOf('clearHistory()');
   const pi = body.indexOf('clearPeople()');
   const early = body.indexOf('if (!store) return;');
@@ -243,6 +244,10 @@ test('R9 ★카드: 글자 = 22d · 인원 · 열린 시각 · 하이라이트 �
   assert.equal(byClass(card, 'board-replay__banner').length, 0, '저장 제안이 별도 배너다');
   const text = textOf(card);
   for (const name of NAMES) assert.equal(text.includes(name), false, `카드에 이름 ${name}`);
+  // ★FX-C(G-1): 글자만 보면 aria-label · data-* · title · id 로 새는 이름을 못 본다 — 노드 전체 덤프(속성 · dataset · 직접 프로퍼티)에서 찾는다.
+  const dump = dumpAll(card);
+  for (const name of NAMES) assert.equal(dump.includes(name), false, `카드 노드 덤프(속성 포함)에 이름 ${name}`);
+  assert.ok(dumpAll(Object.assign(document.createElement('div'), { title: NAMES[0] })).includes(NAMES[0]), '대조군 실패 — 덤프가 직접 대입 프로퍼티를 못 본다');
   // 대조군: 이름을 못 본다면 이 시험이 공허하다 — 목록 모듈은 이름을 쓰지 않아도 같은 스냅샷 안에 이름이 실제로 있다.
   assert.ok(snapOf().memberNicknames.some((n) => NAMES.includes(n)));
 });
@@ -340,6 +345,7 @@ test('R14 ★목록: 행 = 그날 대표 문장(집계 제목 · 없으면 「{n
   assert.equal(byClass(view, 'board-replay-list__head')[0]._text, '지난 모임');
   const text = textOf(view);
   for (const name of NAMES) assert.equal(text.includes(name), false, `목록에 이름 ${name}`);
+  for (const name of NAMES) assert.equal(dumpAll(view).includes(name), false, `목록 노드 덤프(속성 포함)에 이름 ${name}`);
   const empty = R.createReplayList(t, [], { dateLabel: (d) => d });
   assert.equal(byClass(empty, 'board-replay-row').length, 0);
   assert.equal(byClass(empty, 'board-replay-empty__title')[0]._text, '아직 다시 볼 모임이 없어요');

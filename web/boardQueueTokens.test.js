@@ -90,3 +90,49 @@ test('LB-3 ★낭독 · 플립 · Echo 블록에 컴프 리터럴(46/24/20/12px 
   }
   assert.equal(n, 15);
 });
+
+/* ── LB-4 ★셀렉터 ↔ 토큰 배선(FX-C · qa-C G-3) ──────────────────────────────────
+   LB-1~3 은 값 · 리터럴 부재 · 다크 재선언 0 만 본다 — 「어느 셀렉터가 어느 토큰을 쓰는가」는 안 봐서, 낭독 막대 todo 가 seg-done 토큰을 써도(뮤턴트 LB-f) 초록이었다.
+   여기서는 base.css(주석 제거)의 모든 `속성: …var(--board-*)…` 사용을 「셀렉터 | 속성 | 토큰」 한 줄씩 뽑아 아래 기대 목록과 **정확히 같은지**(순서 무관 · 개수 22) 본다.
+   관측 한계: 정적 텍스트 — 캐스케이드 우선순위 · 같은 셀렉터를 덮는 뒤 규칙 · 실제 계산 스타일은 안 본다. 값 대신 이름만 본다. */
+const WIRING = [
+  '.board-queue__act--current[data-act="open"] .board-queue__fill | width | --board-queue-fill',
+  '.board-queue__item[data-flip="tension"] | transform | --board-flip-scale',
+  'from | transform | --board-flip-turn',
+  '.board-flip__dot:nth-child(1) | background | --board-flip-confetti-yellow',
+  '.board-flip__dot:nth-child(2) | background | --board-flip-confetti-red',
+  '.board-flip__dot:nth-child(4) | background | --board-flip-confetti-yellow',
+  '.board-flip__dot:nth-child(5) | background | --board-flip-confetti-red',
+  '.board-queue__item[data-flip="cheer"] > :not(.board-flip__confetti) | animation | --board-flip-fade',
+  '.board-echo__dot | background | --board-echo-dot',
+  '.board-echo__hint | font-size | --board-echo-hint-size',
+  '.board-recital | background | --board-recital-bg',
+  '.board-recital | color | --board-recital-ink',
+  '.board-recital__top | color | --board-recital-soft',
+  '.board-recital__label | font-size | --board-recital-label-size',
+  '.board-recital__label | color | --board-recital-accent',
+  '.board-recital__title | font-size | --board-recital-title-size',
+  '.board-recital__line | font-size | --board-recital-line-size',
+  '.board-recital__line | color | --board-recital-soft',
+  '.board-recital__foot | color | --board-recital-muted',
+  '.board-recital__seg | background | --board-recital-seg-done',
+  '.board-recital__seg--current | background | --board-recital-accent',
+  '.board-recital__seg--todo | background | --board-recital-seg-todo',
+];
+
+test('LB-4 ★셀렉터 ↔ 토큰 배선 22쌍이 정확히 같다(어느 셀렉터가 어느 토큰을 쓰는가 · LB-f 대응)', () => {
+  const css = stripComments(BASE);
+  const got = [];
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const sel = m[1].trim().replace(/\s+/g, ' ');
+    for (const d of m[2].split(';')) {
+      const mm = d.match(/^\s*([\w-]+)\s*:(.*var\((--board-[\w-]+)\).*)$/);
+      if (mm) got.push(`${sel} | ${mm[1]} | ${mm[3]}`);
+    }
+  }
+  assert.equal(WIRING.length, 22);
+  assert.deepEqual(got.slice().sort(), WIRING.slice().sort(), '셀렉터 ↔ 토큰 배선이 기대와 다르다');
+  // 대조군: 낭독 막대 todo ↔ done 이 서로 바뀌면 이 비교가 빨개진다(비교가 이름을 실제로 본다는 증거).
+  const swapped = got.map((x) => (x.includes('seg--todo') ? x.replace('seg-todo', 'seg-done') : x)).sort();
+  assert.notDeepEqual(swapped, WIRING.slice().sort());
+});

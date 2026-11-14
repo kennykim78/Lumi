@@ -22,7 +22,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { generateBoard } from '../engine/board.js';
 import {
-  installFakeDom, byClass, walk, serialize, sha, fixtureBoards, offLabels, renderBoardOff, PACK, makeT,
+  installFakeDom, byClass, walk, serialize, sha, fixtureBoards, offLabels, renderBoardOff, PACK, makeT, dumpAll,
 } from './boardQueueHarness.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -192,6 +192,7 @@ test('E8 ★이름 누출 0 — 5인 방 이름 다섯 각각이 Event 화면(14
       assert.equal(text.includes(name), false, `Event 화면에 이름 ${name}`);
       for (const n of all) for (const k of Object.keys(n.attrs)) assert.equal(String(n.getAttribute(k)).includes(name), false, `속성 ${k} 에 이름 ${name}`);
     }
+    for (const name of NAMES) assert.equal(dumpAll(root).includes(name), false, `Event 노드 덤프(속성 · 직접 프로퍼티 포함)에 이름 ${name}`);   // FX-C(G-1)
     for (const cls of ['chips', 'board-card__chip', 'board-card__main', 'board-hero']) assert.equal(byClass(root, cls).length, 0, `Event 에 ${cls}`);
     assert.equal(all.some((n) => /\d+\s*\/\s*\d+|명 중|{[A-Z]}/.test(n._text)), false, '1/N 지목 글자');
   }
