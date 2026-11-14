@@ -18,6 +18,7 @@ import { seatingRing } from './ui/charts.js';
 import { Mascot, mascotForSituation } from './ui/mascot.js';
 import { isSpicyOptedOut } from './settingsStore.js';
 import { createQueueState, createQueuePanel, QUEUE_SPICY_KIND } from './boardQueue.js';
+import { playFlip } from './boardFlip.js';
 /** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */
 const KIND_KEY = {
   bestMatch: 'card.bestMatch',
@@ -752,8 +753,20 @@ export function BoardView(board, labels, onShare) {
     /* 큐 상태 → 보임 반영. 상태는 여기 로컬이다(board · 시드 · 서버 무접촉). */
     const state = createQueueState(qItems);
     let panel = null;
+    /* ★R4-14b(행 9) — 새로 보이게 된 카드 하나에만 플립 3박자. 첫 동기화(아무것도 안 열림)엔 0 · 앞 카드의 플립은 끝낸다.
+     *   순수 표시 — `board` · 시드 · 서버 무접촉. `labels.motion` 은 시험이 스케줄러를 주입하는 자리다. */
+    const flipSeen = new Set();
+    let stopFlip = null;
     const sync = () => {
-      for (const it of qItems) it.el.hidden = !state.isShown(it.id);
+      for (const it of qItems) {
+        const shown = state.isShown(it.id);
+        it.el.hidden = !shown;
+        if (shown && !flipSeen.has(it.id)) {
+          flipSeen.add(it.id);
+          if (stopFlip) stopFlip();
+          stopFlip = playFlip(it.el, labels.motion || {});
+        }
+      }
       for (const n of qWrap) n.hidden = state.act() !== 3;
       if (panel) panel.update();
     };

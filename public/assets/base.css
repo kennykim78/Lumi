@@ -1336,6 +1336,55 @@ svg {
 .board-queue__gate-btn { flex: 1 1 0; }
 .board-queue__gate-btn[aria-pressed="true"] { border-color: var(--color-primary); color: var(--color-primary); font-weight: 700; }
 .board-queue__remaining { margin: 0; text-align: center; }
+/* R4-14b 플립 시작 */
+/* 플립 3박자(live 14b · 반입본 22a 환호) — 큐가 선 판에서 방금 열린 카드에만 `data-flip`(boardFlip.js 가 0.6 / 0.4 / 0.5 s 로 갈아 끼운다).
+   값은 반입본 그대로(scale 1.06 · rotateY 62deg · 색종이 6 · 180ms 크로스페이드) · 색은 기존 토큰만 · 색종이는 클릭 · 화면을 안 가린다. */
+.board-queue__item { position: relative; }
+.board-queue__item[data-flip] { border-radius: var(--radius-lg); }
+.board-queue__item[data-flip="tension"] {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 8px var(--palette-amber-tint);
+  background: var(--color-surface-sunken);
+  transition: transform 600ms ease;
+}
+.board-queue__item[data-flip="tension"] > :not(.board-flip__confetti) { opacity: 0; }
+.board-queue__item[data-flip="flip"] { animation: board-flip-turn 400ms ease both; }
+.board-queue__item[data-flip="cheer"] { box-shadow: 0 0 0 1.5px var(--color-accent-warm); }
+@keyframes board-flip-turn {
+  from { transform: rotateY(62deg); }
+  to { transform: rotateY(0deg); }
+}
+/* 환호 — 제목 15px 이상 볼드(반입본 22a · 멀리서도 읽히게). 집계 카드가 22a 의 주인공이다. */
+.board-card--aggregate.board-queue__item .board-card__line {
+  font-size: var(--type-body-size);
+  font-weight: 700;
+}
+.board-flip__confetti { position: absolute; inset: 0; pointer-events: none; }
+.board-flip__dot { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--palette-sage); animation: board-flip-pop 500ms ease both; }
+.board-flip__dot:nth-child(1) { left: -8px; top: 14px; width: 6px; height: 6px; background: var(--token-mid-fg); }
+.board-flip__dot:nth-child(2) { right: -6px; top: 34px; background: var(--palette-rose); }
+.board-flip__dot:nth-child(3) { left: 6px; bottom: -7px; background: var(--palette-sage); }
+.board-flip__dot:nth-child(4) { right: -8px; bottom: 14px; width: 6px; height: 6px; background: var(--token-mid-fg); }
+.board-flip__dot:nth-child(5) { left: -6px; bottom: 34px; background: var(--palette-rose); }
+.board-flip__dot:nth-child(6) { right: 6px; top: -7px; background: var(--palette-sage); }
+@keyframes board-flip-pop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* reduced-motion — 확대 · rotateY · 색종이 전부 없음. 뒷면(숨김) → 앞면을 180ms 크로스페이드 한 번 · 보더만 전환. 박자 타이밍은 JS 가 그대로 둔다. */
+@media (prefers-reduced-motion: reduce) {
+  .board-queue__item[data-flip="tension"] { transform: none; transition: none; }
+  .board-queue__item[data-flip="flip"] { animation: none; }
+  .board-queue__item[data-flip="flip"] > :not(.board-flip__confetti) { opacity: 0; }
+  .board-queue__item[data-flip="cheer"] > :not(.board-flip__confetti) { animation: board-flip-fade 180ms ease both; }
+  .board-flip__confetti { display: none; }
+  @keyframes board-flip-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+/* R4-14b 플립 끝 */
+
 
 /* V6-4c 콤프 3d "오늘의 케미 1위" 강조 카드: 좌(하트 eyebrow + {A}♥{B}) + 우(큰 점수 + band 도트). */
 .board-chemi-hero {
