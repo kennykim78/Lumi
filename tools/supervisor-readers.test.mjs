@@ -88,6 +88,7 @@ const EXPECTED_DIRECT = [
   'tools/measure/0218-pack-source.test.mjs',
   'tools/measure/0222-widen.test.mjs',
   'tools/measure/0224-guard.test.mjs',
+  'web/boardReplay.test.js',   // 0430 R6c · 진입 후보 ⓑ 를 판정서 0421 §3 줄로 못 박는다(R14 · 문서 줄을 스스로 읽는다)
   'web/v2CompGlyphs.test.js',
   'web/v2CoupleNull.test.js',
   'web/v2ReportWords.test.js',
@@ -163,7 +164,7 @@ const diff = (got, want) => ({ 새로: got.filter((x) => !want.includes(x)), 사
 
 test('R6 ★직접 독자 시험 목록이 지금 값과 같다 — 새 독자가 생기면 어느 문서 편집이 어느 시험을 울리는지 목록부터 갱신한다', () => {
   assert.deepEqual(diff(names('direct'), EXPECTED_DIRECT), { 새로: [], 사라짐: [] });
-  assert.equal(names('direct').length, 9, `직접 독자 개수 ${names('direct').length}`);
+  assert.equal(names('direct').length, 10, `직접 독자 개수 ${names('direct').length}`);
 });
 
 test('R7 ★간접 독자(상한) 목록이 지금 값과 같다', () => {
@@ -186,6 +187,6 @@ test('R9 예외 목록(REVIEWED_NOT_DIRECT)은 세고, 전부 스캐너가 실�
 test('R10 출력이 못 보는 것을 다 찍는다(초록을 안전으로 오독하지 않게)', () => {
   const out = formatReport(live);
   for (const s of NOT_SEEN) assert.ok(out.includes(s), `못 보는 것이 출력에서 빠졌다: ${s}`);
-  assert.ok(out.includes('직접 9 · 간접(상한) 59 · 합 68'), '요약 줄의 개수');
+  assert.ok(out.includes('직접 10 · 간접(상한) 59 · 합 69'), '요약 줄의 개수');
   assert.ok(out.includes('검토 후 직접에서 뺀 파일(예외) 2개'));
 });
