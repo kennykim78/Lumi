@@ -35,7 +35,7 @@ import { isMain } from './_is-main.mjs';
 // ★니들을 새로 만들지 않는다 — 요청 대장의 absent 니들을 **반대 방향으로** 재사용한다(지시 0032 조건 1).
 import { REQUESTS, scopedCountOf } from './request-probe.mjs';
 import { SCOPE_CONTRACT, anchorScopes } from './_scope-contract.mjs';
-import { INCOMING_KNOWN, incomingPath, v2Boards, v2BoardSpan } from './_comp-incoming.mjs';
+import { INCOMING_KNOWN, incomingPath, v2Boards, v2BoardSpan, incomingOverlap, canonIdOverlap } from './_comp-incoming.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
@@ -2433,7 +2433,14 @@ export function incomingMatrix(status = INCOMING_STATUS) {
     const file = INCOMING_KNOWN.find((x) => x.role === 'boards' && key.startsWith(`${x.req}:`));
     if (!seen.has(key) && !(file && missingFiles.includes(file.file))) fails.push(`${key} 판 없음 — 선언은 있는데 incoming 에 그 판이 없다`);
   }
-  return { rows, fails, missingFiles, refs };
+  /* ★같은 판 id 겹침(2026-11-15 · RC36-Z) — 키가 `요청:판` 이라 겹침은 **조용히 둘 다 셌다**. 이제 나중 파일의 선언(`supersedes`/`sameIdOther`)이 없으면 FAIL.
+   *   ⚠️라이브 정본 id 와의 겹침은 처분하지 않고 센다(`canonIdOverlap` · 정본 갈래 ①). */
+  const entries = INCOMING_KNOWN.filter((x) => x.role === 'boards' && !missingFiles.includes(x.file))
+    .map((x) => ({ file: x.file, req: x.req, boards: v2Boards(readFileSync(incomingPath(x.file), 'utf8'), x.refs || []).ids }));
+  const overlap = incomingOverlap(entries);
+  for (const x of overlap.problems) fails.push(`incoming 겹침 — ${x}`);
+  overlap.canon = canonIdOverlap([...new Set(entries.flatMap((e) => e.boards))]);
+  return { rows, fails, missingFiles, refs, overlap };
 }
 
 /**
@@ -2568,6 +2575,14 @@ export function eBucketLine(rows, im) {
   return `E 버킷 = 라이브 아트보드 ${rows.length} 중 미구현 ${m} · incoming 판 ${im.rows.length} 는 E 버킷 밖`;
 }
 
+/** incoming 판 id 겹침 한 줄 — 갈음 · 동명이판 · 라이브 정본과의 병존을 **각각 절대수로**(처분은 선언이 한다 · 정본 병존은 세기만). */
+export function overlapLine(im) {
+  const o = im.overlap;
+  return `incoming 겹침 판 id ${o.overlaps.length}(고유 id ${new Set(im.rows.map((r) => r.art)).size} ← 판 ${im.rows.length}) = 갈음 ${o.superseded.length}`
+    + `(${o.superseded.map((s) => `${s.key}←${s.by}`).join('·') || '없음'}) · 동명이판 ${o.sameName.length}(${o.sameName.map((s) => `${s.id}:${s.reqs.join('≠')}`).join('·') || '없음'})`
+    + ` · 라이브 정본 id 와 병존 ${o.canon.length}(${o.canon.map((c) => `${c.id}[${c.in.join('+')}]`).join('·') || '없음'}) — 병존은 세기만 하고 처분하지 않는다(정본 ① 「컴프가 마스터」)`;
+}
+
 const ORDER = (a, b) => {
   const n = (s) => [parseInt(s, 10), s.slice(String(parseInt(s, 10)).length)];
   const [an, al] = n(a.art), [bn, bl] = n(b.art);
@@ -2646,6 +2661,7 @@ if (isMain(import.meta.url)) {
       + ` · 선언 ${Object.keys(INCOMING_STATUS).length} · ${INCOMING_STATUSES.map((s) => `${s} ${by(s)}`).join(' · ')}`
       + `${im.missingFiles.length ? ` · ⛔파일 부재 ${im.missingFiles.join(', ')}` : ''}`);
     console.log(eBucketLine(rows, im));
+    console.log(overlapLine(im));
     console.log(`대조 판(선언) ${im.refs.length} = ${im.refs.join('·') || '없음'} · 판이 아니라 세지 않는다(판 문법 무변경 · 선언 id 가 판 꼴이면 문제)`);
     for (const f of im.fails) fails.push(f); }
   // ★소멸 조건 감사는 **웨이브와 무관하게** 상시 돈다 — 정본 부패는 웨이브를 가리지 않는다.

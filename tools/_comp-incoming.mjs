@@ -218,6 +218,90 @@ export const filesOfReq = (req) => INCOMING_KNOWN.filter((k) => k.req === req).m
 /** 한 요청의 교정 표 파일(없으면 `null`). */
 export const copyFileOf = (req) => (INCOMING_KNOWN.find((k) => k.req === req && k.role === 'copy') || {}).file || null;
 
+/**
+ * ★**같은 판 id 가 둘 이상의 incoming 파일에 있을 때의 처분**(2026-11-15 · RC36-Z 반입 · 지시 `0432 §4-3`).
+ *   옛 도구는 겹침을 **조용히 둘 다 셌다**(키가 `요청:판` 이라 서로 안 부딪친다 · 판 94 중 고유 id 88 이어도 안 보였다).
+ *   ⇒ 겹친 id 는 **나중 파일이 선언**해야 한다 — 두 갈래뿐이다:
+ *     · `supersedes: { '22c': 'RC32-V' }` = 같은 판을 **고친 통합본**(앞 파일의 그 판을 갈음한다 · 앞 행은 그대로 두고 **센다**)
+ *     · `sameIdOther: { '14b': 'RC22-J' }` = **이름만 같고 다른 판**(갈음 아님 — 토큰 표 14b ≠ 환호 판 14b)
+ *   값은 요청 id 하나 또는 배열. ⛔선언 없는 겹침 = 문제 · ⛔겹침 없는 선언(낡은 선언) = 문제 · ⛔같은 (id, 요청)을 두 갈래에 선언 = 문제.
+ *   ⛔**모르면 던진다**: 선언이 없는 요청·**뒤** 파일·그 판을 안 가진 파일을 가리키면 예외(추측으로 채우지 않는다).
+ *   ⚠️**안 보는 것**: 라이브 정본(`live-*.dc.html`)과의 id 겹침은 여기서 처분하지 않는다 — 정본 갈래 ①(「컴프가 마스터」)의 일이다
+ *   (`canonIdOverlap` 이 **세어 찍기만** 한다).
+ * @param {{file:string, req:string, boards:string[]}[]} entries 등재 순서(앞 = 먼저 반입)
+ * @param {readonly object[]} known `INCOMING_KNOWN`(시험이 합성 표를 넣는다)
+ * @returns {{overlaps:{id:string, reqs:string[]}[], superseded:{key:string, by:string}[], sameName:{id:string, reqs:string[]}[], problems:string[]}}
+ */
+export function incomingOverlap(entries, known = INCOMING_KNOWN) {
+  const asList = (v) => (Array.isArray(v) ? v : [v]);
+  const order = entries.map((e) => e.req);
+  const holders = new Map();
+  for (const e of entries) for (const id of e.boards) { if (!holders.has(id)) holders.set(id, []); holders.get(id).push(e.req); }
+  /** 선언 전수(요청 · 갈래 · id · 대상 요청) — 형태가 틀리면 던진다. */
+  const decls = [];
+  for (const k of known) {
+    for (const kind of ['supersedes', 'sameIdOther']) {
+      for (const [id, v] of Object.entries(k[kind] || {})) {
+        for (const target of asList(v)) {
+          if (typeof target !== 'string' || !target) throw new Error(k.req + '.' + kind + '[' + id + '] 대상 요청이 문자열이 아니다');
+          const ti = order.indexOf(target);
+          const si = order.indexOf(k.req);
+          if (ti < 0) throw new Error(k.req + '.' + kind + '[' + id + '] 가 모르는 요청 ' + target + ' 을 가리킨다');
+          if (si < 0) throw new Error(k.req + '.' + kind + ' 선언이 있는데 이 요청의 판 파일이 항목에 없다');
+          if (ti >= si) throw new Error(k.req + '.' + kind + '[' + id + '] 는 **앞** 반입(' + target + ')만 가리킬 수 있다 — 뒤/같은 파일이다');
+          decls.push({ req: k.req, kind, id, target });
+        }
+      }
+    }
+  }
+  const problems = [];
+  const seenDecl = new Set();
+  for (const d of decls) {
+    const key = d.req + '|' + d.id + '|' + d.target;
+    if (seenDecl.has(key)) problems.push(d.req + ' 판 ' + d.id + ' → ' + d.target + ' 가 갈음·동명이판 **양쪽에** 선언됐다(또는 두 번)');
+    seenDecl.add(key);
+    const h = holders.get(d.id) || [];
+    if (!h.includes(d.req) || !h.includes(d.target)) problems.push('낡은 선언: ' + d.req + '.' + d.kind + ' 의 판 ' + d.id + ' — ' + d.target + ' 와 ' + d.req + ' 둘 다 그 판을 가진 게 아니다');
+  }
+  const overlaps = [];
+  const superseded = [];
+  const sameName = [];
+  for (const [id, h] of holders) {
+    if (h.length < 2) continue;
+    overlaps.push({ id, reqs: h.slice() });
+    for (let j = 1; j < h.length; j++) {
+      for (let i = 0; i < j; i++) {
+        const hit = decls.filter((d) => d.id === id && d.req === h[j] && d.target === h[i]);
+        if (!hit.length) { problems.push('선언 없는 겹침: 판 ' + id + ' 가 ' + h[i] + ' 와 ' + h[j] + ' 둘에 있다 — 나중 파일(' + h[j] + ')이 supersedes 또는 sameIdOther 로 처분을 적어야 한다'); continue; }
+        if (hit.some((d) => d.kind === 'supersedes')) superseded.push({ key: h[i] + ':' + id, by: h[j] });
+        else sameName.push({ id, reqs: [h[i], h[j]] });
+      }
+    }
+  }
+  return { overlaps, superseded, sameName, problems };
+}
+
+/**
+ * 반입 판 id 가 **라이브 정본**(`live-Yeona-Redesign` v1 `<span id>` 배지 · `live-Lumi-v2` v2 `<div id data-screen-label>`)에도 있는가 —
+ * **세어 찍기만** 한다(처분 0 · 정본 갈래 ①은 「컴프가 마스터」라 도구가 갈음을 정하지 않는다). 정본 파일이 없으면 던진다.
+ * @returns {{id:string, in:string[]}[]}
+ */
+export function canonIdOverlap(ids, root = ROOT) {
+  const files = [['v1', 'live-Yeona-Redesign.dc.html', (id) => '<span id="' + id + '"'],
+    ['v2', 'live-Lumi-v2.dc.html', (id) => '<div id="' + id + '" data-screen-label="' + id + '"']];
+  const srcs = files.map(([tag, f, open]) => {
+    const p = join(root, '_comp-import', f);
+    if (!existsSync(p)) throw new Error('라이브 정본 부재: _comp-import/' + f);
+    return { tag, open, text: readFileSync(p, 'utf8') };
+  });
+  const out = [];
+  for (const id of ids) {
+    const at = srcs.filter((s) => s.text.includes(s.open(id))).map((s) => s.tag);
+    if (at.length) out.push({ id, in: at });
+  }
+  return out;
+}
+
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 
 /* ★**구 칸 · 신 칸 문법은 여기 한 곳**이다 — 가리기(`maskCopyOld`)와 읽기(`parseCopyTable`)가 **같은 자**를 쓴다.
@@ -429,7 +513,10 @@ export function incomingAudit(root = ROOT) {
     }
     rows.push(row);
   }
-  return { listing, rows, problems };
+  /* ★같은 판 id 겹침 — 선언 없는 겹침은 문제다(옛 도구는 조용히 둘 다 셌다 · `incomingOverlap` 머리). */
+  const ov = incomingOverlap(rows.filter((r) => r.boards).map((r) => ({ file: r.file, req: r.req, boards: r.boards })));
+  for (const x of ov.problems) problems.push(x);
+  return { listing, rows, problems, overlap: ov };
 }
 
 /**

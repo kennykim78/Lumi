@@ -26,6 +26,7 @@ import {
 import { SCOPE_CONTRACT, anchorScopes } from './_scope-contract.mjs';
 import { artboardIds, badgeIdentity, extractArtboard } from './comp-mirror-diff.mjs';
 import { REQUESTS, scopedCountOf } from './request-probe.mjs';
+import { INCOMING_KNOWN, incomingOverlap, canonIdOverlap, v2Boards, incomingPath } from './_comp-incoming.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 let LIVE = '';
@@ -1595,4 +1596,80 @@ test('RV4-3 터지는 경로 — 파일 부재 · 판 구간 부재는 조용히
   const { rows } = matrix(LIVE);
   assert.throws(() => closedNeedlesAudit(rows, () => { throw new Error('반입본 부재'); }), /반입본 부재/);
   assert.throws(() => closedNeedlesAudit(rows, () => '<div>판 없음</div>'), /구간을 못 잡았다|판/);
+});
+
+/* ═══ OV — incoming 같은 판 id 겹침(2026-11-15 · RC36-Z 반입 · 지시 `0432 §4-3`) ═══════════════════════════════════
+ *   옛 도구는 겹침을 조용히 둘 다 셌다(키 `요청:판` · 판 94 ↔ 고유 id 88 이어도 안 울었다). 규율(문자열을 구조로 해석하는 코드):
+ *   뮤테이션 대조 + 절대수 + 모르면 던짐. ⚠️이 잠금이 **안 보는 것**: 라이브 정본과의 id 병존(세기만 · 처분 0) · 그림·배치. */
+const OVK = (extra = {}) => [{ req: 'A' }, { req: 'B', ...extra }, { req: 'C' }];
+const OVE = () => [{ file: 'a', req: 'A', boards: ['1a', '2a'] }, { file: 'b', req: 'B', boards: ['2a', '3a'] }, { file: 'c', req: 'C', boards: ['4a'] }];
+
+test('OV1 ★겹침 처분 — 갈음 · 동명이판 · 선언 없음/낡음/양쪽/뒤 · 모르는 요청 = 던짐 · 절대수', () => {
+  // 기준선 — 겹침 1(2a) = 갈음 1 · 문제 0
+  const ok = incomingOverlap(OVE(), OVK({ supersedes: { '2a': 'A' } }));
+  assert.deepEqual(ok.problems, []);
+  assert.deepEqual(ok.overlaps, [{ id: '2a', reqs: ['A', 'B'] }]);
+  assert.deepEqual(ok.superseded, [{ key: 'A:2a', by: 'B' }]);
+  assert.equal(ok.sameName.length, 0);
+  // 뮤테이션 1 — 선언을 빼면 「선언 없는 겹침」 하나(옛 도구는 0 = 조용히 통과)
+  const none = incomingOverlap(OVE(), OVK());
+  assert.equal(none.problems.length, 1, JSON.stringify(none.problems));
+  assert.match(none.problems[0], /선언 없는 겹침: 판 2a/);
+  // 뮤테이션 2 — 동명이판 선언 = 문제 0 · 갈음 0 · 동명 1
+  const same = incomingOverlap(OVE(), OVK({ sameIdOther: { '2a': 'A' } }));
+  assert.deepEqual([same.problems.length, same.superseded.length, same.sameName.length], [0, 0, 1]);
+  assert.deepEqual(same.sameName, [{ id: '2a', reqs: ['A', 'B'] }]);
+  // 뮤테이션 3 — 겹치지 않는 판(3a)을 선언 = 낡은 선언
+  const stale = incomingOverlap(OVE(), OVK({ supersedes: { '2a': 'A', '3a': 'A' } }));
+  assert.equal(stale.problems.length, 1, JSON.stringify(stale.problems));
+  assert.match(stale.problems[0], /낡은 선언: B\.supersedes 의 판 3a/);
+  // 뮤테이션 4 — 같은 (판, 요청)을 두 갈래에 선언
+  const both = incomingOverlap(OVE(), OVK({ supersedes: { '2a': 'A' }, sameIdOther: { '2a': 'A' } }));
+  assert.ok(both.problems.some((p) => /양쪽에/.test(p)), JSON.stringify(both.problems));
+  // 뮤테이션 5 — 모르면 던진다: 모르는 요청 · 뒤 파일 · 같은 파일 · 문자열 아님 · 파일 항목 없음
+  assert.throws(() => incomingOverlap(OVE(), OVK({ supersedes: { '2a': 'Z' } })), /모르는 요청 Z/);
+  assert.throws(() => incomingOverlap(OVE(), [{ req: 'A', supersedes: { '2a': 'B' } }, { req: 'B' }, { req: 'C' }]), /앞\*\* 반입/);
+  assert.throws(() => incomingOverlap(OVE(), OVK({ supersedes: { '2a': 'B' } })), /앞\*\* 반입/);
+  assert.throws(() => incomingOverlap(OVE(), OVK({ supersedes: { '2a': 7 } })), /문자열이 아니다/);
+  assert.throws(() => incomingOverlap(OVE().slice(0, 1), [{ req: 'A' }, { req: 'B', supersedes: { '2a': 'A' } }]), /모르는 요청 A|항목에 없다/);
+  // 셋이 겹치면 짝마다 선언 — 하나만 선언하면 나머지 짝이 문제로 남는다
+  const e3 = [{ file: 'a', req: 'A', boards: ['2a'] }, { file: 'b', req: 'B', boards: ['2a'] }, { file: 'c', req: 'C', boards: ['2a'] }];
+  const part = incomingOverlap(e3, [{ req: 'A' }, { req: 'B', supersedes: { '2a': 'A' } }, { req: 'C', supersedes: { '2a': ['B'] } }]);
+  assert.equal(part.problems.length, 1, '3 파일 겹침 — A↔C 짝이 선언 없음: ' + JSON.stringify(part.problems));
+  const full = incomingOverlap(e3, [{ req: 'A' }, { req: 'B', supersedes: { '2a': 'A' } }, { req: 'C', supersedes: { '2a': ['A', 'B'] } }]);
+  assert.deepEqual([full.problems.length, full.overlaps.length, full.superseded.length], [0, 1, 3]);
+  // 고착 가드 — 뮤테이션 입력이 기준선과 실제로 달랐다
+  assert.notDeepEqual(OVK(), OVK({ supersedes: { '2a': 'A' } }));
+});
+
+test('OV2 ★등재된 반입 전체 — 겹침을 정의대로 다시 세고 선언이 전부 맞는다(고유 id · 겹침 수)', { skip: INC_MISSING }, () => {
+  const entries = INCOMING_KNOWN.filter((k) => k.role === 'boards')
+    .map((k) => ({ file: k.file, req: k.req, boards: v2Boards(readFileSync(incomingPath(k.file), 'utf8'), k.refs || []).ids }));
+  const o = incomingOverlap(entries);
+  assert.deepEqual(o.problems, []);
+  // 독립 재계산 — 구현(Map 누적)을 베끼지 않고 id 별로 파일을 거른다
+  const all = [...new Set(entries.flatMap((e) => e.boards))];
+  const multi = all.filter((id) => entries.filter((e) => e.boards.includes(id)).length > 1);
+  assert.equal(o.overlaps.length, multi.length, '겹침 id 수');
+  assert.deepEqual(o.overlaps.map((x) => x.id).sort(), multi.slice().sort());
+  const total = entries.reduce((n, e) => n + e.boards.length, 0);
+  assert.equal(total - all.length, o.overlaps.reduce((n, x) => n + x.reqs.length - 1, 0), '판 수 − 고유 id 수 = 겹친 만큼');
+  console.log('   incoming 판 ' + total + ' · 고유 id ' + all.length + ' · 겹침 id ' + multi.length + ' = 갈음 ' + o.superseded.length + ' + 동명이판 ' + o.sameName.length);
+  // 뮤테이션 — 모든 선언을 지우면 겹침 하나당 문제 하나(겹침 id 수와 같다 = 이 자가 실제 겹침을 본다)
+  const stripped = INCOMING_KNOWN.map((k) => ({ req: k.req }));
+  const m = incomingOverlap(entries, stripped);
+  assert.equal(m.problems.length, o.overlaps.reduce((n, x) => n + (x.reqs.length * (x.reqs.length - 1)) / 2, 0), '선언 0 → 겹친 짝마다 문제');
+  assert.equal(m.superseded.length + m.sameName.length, 0);
+});
+
+test('OV3 라이브 정본과의 id 병존 — 세기만 한다(처분 0) · 정의대로 다시 센다 · 없는 정본이면 던진다', { skip: (INC_MISSING || LIVE_MISSING) && '반입본·컴프 스냅샷 부재' }, () => {
+  const ids = ['8a', '2a', '22c', '99z'];
+  const got = canonIdOverlap(ids);
+  const v1 = readFileSync(join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html'), 'utf8');
+  const v2 = readFileSync(join(ROOT, '_comp-import', 'live-Lumi-v2.dc.html'), 'utf8');
+  const expect = ids.map((id) => ({ id, in: [v1.includes('<span id="' + id + '"') && 'v1', v2.includes('<div id="' + id + '" data-screen-label="' + id + '"') && 'v2'].filter(Boolean) }))
+    .filter((x) => x.in.length);
+  assert.deepEqual(got, expect);
+  assert.ok(got.some((x) => x.id === '8a') && !got.some((x) => x.id === '99z'), '대조군 — 있는 id 는 잡히고 없는 id 는 안 잡힌다');
+  assert.throws(() => canonIdOverlap(['8a'], join(ROOT, 'tools')), /라이브 정본 부재/);
 });
