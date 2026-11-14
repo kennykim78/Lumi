@@ -117,6 +117,19 @@
   word-break: keep-all;
   line-height: var(--v2-text-body-line);
 }
+/* ★DS-2b1 ① 위계(0432 §3-2 · design.md 2.21 · 정본 = 반입본 RC36-Z 4a) — 걸음 ① **첫 해석**만 type.h1(26/34 · 600) · 「걸음 1」 라벨이 그 위.
+   공용 `--v2-text-summary-size`(12.5)는 불변 — 이 수식 클래스를 단 노드(오늘 걸음 ① 요약 값 하나)만 바뀐다. 새 색 0(글자색 = 기존 주 글자). */
+.v2-step--1 > .v2-step__head:has(> .v2-step__summary--lead) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-xs);
+}
+.v2-step--1 > .v2-step__head > .v2-step__summary.v2-step__summary--lead {
+  font-size: var(--type-h1-size);
+  line-height: var(--type-h1-line);
+  font-weight: var(--type-h1-weight);
+  color: var(--v2-ink-primary);
+}
 
 /* ── ★★「오늘의 도구」 카드 — 컴프 `4a` 가운데(흰 바탕 · CTA 색 1.5 테두리 · 반경 20 · 가운데 정렬) ── */
 .v2-step__tool {

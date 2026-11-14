@@ -462,7 +462,7 @@ export function renderV2TodaySteps(person, when) {
          두 줄 허용은 이 걸음의 요약 값 노드만(`v2-today.css` · ③전 걸음 2 요약 줄은 한 줄 말줄임 그대로 · 잠금 `v2TodayStepOneSummary`). */
     s1.appendChild(headCard(
       line('t-caption v2-step__label', stepNameText(1)),
-      line('t-caption v2-step__summary', summaryText([stepOneInterp(pack, trace)])),
+      line('t-caption v2-step__summary v2-step__summary--lead', summaryText([stepOneInterp(pack, trace)])),   // DS-2b1 ① — 첫 해석 = type.h1 (design.md 2.21)
     ));
     s1.appendChild(line('t-h2 v2-step__invite', texts.step1.invite));
     const tool = document.createElement('div');

@@ -228,7 +228,7 @@ function dailyCard(item, index) {
     `<div style="width:44px;height:44px;border-radius:50%;background:${bandBg(it.band)};color:${bandFg(it.band)};display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;">${initial}</div>` +
     `<div style="display:flex;align-items:baseline;gap:5px;"><span style="width:8px;height:8px;border-radius:50%;background:${bandFg(it.band)};display:inline-block;"></span><span style="font-size:34px;font-weight:300;line-height:1;">${esc(it.score)}</span></div>` +
     '</div>' +
-    `<div><div style="font-size:16px;font-weight:600;">${esc(it.nickname)}</div><div style="font-size:12.5px;color:var(--color-text-muted);line-height:1.45;margin-top:4px;">${esc(it.line)}</div></div>` +
+    `<div><div style="font-size:16px;font-weight:600;">${esc(it.nickname)}</div><div style="font-size:var(--type-body-size);color:var(--color-text-muted);line-height:var(--type-body-line);margin-top:4px;">${esc(it.line)}</div></div>` +
     '</div></button>'
   );
 }
