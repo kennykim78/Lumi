@@ -181,6 +181,23 @@ LUMI는 전통적인 "신비롭고 복잡한 운세앱"의 외형을 **철저히
 - 글자색은 기존 `--color-on-primary` 그대로(대비는 §2.17 「버튼 배경 제외」 항 · 별도 검토 대상 — 이 절은 건드리지 않는다).
 - 22i 빈 상태 안내 · 행 메타 글자색은 §2.17 `--action-help-fg` 로 간다(CT-1 규칙이 22i 의 faint 지정보다 우선 — Kenny 2026-11-14 18:16 이 판보다 늦은 결정 · 판 개정은 Codex 2회차).
 
+### 2.19 고정 바탕 위 글자 토큰 ★ FX-E (0432 행 4 · 통 A)
+
+규칙 **「고정 바탕 위 글자는 같이 고정」**(§2.16 낭독 면 · §2.17 `--action-help-fg-on-light` 와 같은 원리): 바탕이 팔레트 tint · 흰색이라 다크에서 안 바뀌는 면 안의 글자 · 테두리 · 안쪽 버튼 면은 다크에서 뒤집히는 전역 토큰(`--color-text` · `--color-surface` · `--color-border` · `--color-on-primary` · `--party-muted-text`)을 쓰지 않는다. 면을 테마 추종으로 바꾸지 않는다(컴프에 다크 tint 가 없다 — 지어내지 않는다). 값 = 지금 라이트 값 그대로(새 색 0).
+
+| 토큰 | 값 | 출처(판 · 줄 · 라이트 원 토큰) | 소비 |
+|---|---|---|---|
+| `--fixed-surface-ink` | `#2B2A28` | RC32-V `22f` :299 (= `--color-text`) | 14d 제목 · 안쪽 버튼 글자 · 22d 타일 글자 · 22h 제목 |
+| `--fixed-surface-ink-muted` | `#6E6A63` | `22h` :347 (= `--color-text-muted`) | 14d 구성 수 · 22h 부연 |
+| `--fixed-surface-paper` | `#FFFFFF` | `22f` :299 (= `--color-surface`) | 14d 안쪽 흰 버튼 면 |
+| `--fixed-surface-line` | `#ECE8E1` | `22f` :299 (= `--color-border`) | 14d · 22d 타일 · 22h 면과 썸네일 외곽 |
+| `--fixed-surface-on-accent` | `#FFFFFF` | `22f` :300 · `22d` :208 (= `--color-on-primary`) | 14d 「계속하기」 · 22d 「이 멤버 저장」 글자 |
+| `--fixed-surface-label` | `#96835F` | `22d` :197 (= `--party-muted-text`) | 22d 타일 라벨 |
+
+- 정의 = `public/assets/tokens.css` `:root` 끝 블록(두 다크 블록에 재선언 0). 소비 = `public/assets/base.css`. 원자료(grep 줄) = `_workspace/0432/fxe/sources.txt`. 잠금 = `web/boardFixedSurface.test.js` FE0~FE6(「뒤집히는 토큰」 은 두 다크 블록을 파싱해 구한다).
+- **대상 밖**(바탕이 테마를 따른다): `.board-replay`(`--color-bg`) · `.board-seal__done`(`--color-surface`) · `.board-event-round`(`--color-surface`). 이 면의 비활성 · 안내 글자는 §2.17 `--action-help-fg` 로 간다. 흰 고정 면(14d 「이 결과 저장」) 위 완료 글자는 `--action-help-fg-on-light`.
+- **범위 밖(고치지 않음):** 브랜드 색 라벨(「이번 모임 구성」 배지 · 「이벤트」 배지 · 14d 캡션 · 타일 라벨 「모임 성향」)의 AA 미달은 CT-1 범위 밖(Kenny 2026-11-14 18:16 「안내·삭제 글자만」) — 다크에서만 뒤집히던 병만 닫았다.
+
 ---
 
 ## 3. 에셋 및 일러스트 제작 가이드 (Asset Generation Rules)

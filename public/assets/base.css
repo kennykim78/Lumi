@@ -1479,7 +1479,7 @@ svg {
   gap: var(--space-md);
   padding: var(--space-xl) var(--space-xl);
   background: var(--palette-sage-tint);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--fixed-surface-line);
   border-radius: var(--radius-xl);
 }
 .board-event[hidden] { display: none; }
@@ -1492,7 +1492,7 @@ svg {
   padding: var(--space-xs) var(--space-md);
   border-radius: var(--radius-pill);
 }
-.board-event__count { font-size: var(--type-caption-size); color: var(--color-text-muted); }
+.board-event__count { font-size: var(--type-caption-size); color: var(--fixed-surface-ink-muted); }
 .board-event__title {
   font-size: var(--type-h1-size);
   font-weight: var(--type-h1-weight);
@@ -1500,7 +1500,7 @@ svg {
   letter-spacing: -0.025em;
   white-space: pre-line;
   word-break: keep-all;
-  color: var(--color-text);
+  color: var(--fixed-surface-ink);
 }
 .board-event__caption { font-size: var(--type-caption-size); line-height: 1.6; color: var(--state-accept-fg); }
 .board-event__actions { display: flex; gap: var(--space-sm); margin-top: var(--space-xs); }
@@ -1515,9 +1515,9 @@ svg {
   border-radius: var(--radius-pill);
   cursor: pointer;
 }
-.board-event__save { background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text); }
-.board-event__save:disabled { color: var(--color-text-faint); cursor: default; }
-.board-event__continue { background: var(--state-accept-fg); border: 0; color: var(--color-on-primary); }
+.board-event__save { background: var(--fixed-surface-paper); border: 1px solid var(--fixed-surface-line); color: var(--fixed-surface-ink); }
+.board-event__save:disabled { color: var(--action-help-fg-on-light); cursor: default; }
+.board-event__continue { background: var(--state-accept-fg); border: 0; color: var(--fixed-surface-on-accent); }
 .board-event-rounds { display: flex; gap: var(--space-md); align-items: stretch; }
 .board-event-rounds[hidden] { display: none; }
 .board-event-round {
@@ -1540,7 +1540,7 @@ svg {
   border-radius: var(--radius-pill);
 }
 .board-event-round__title { font-size: var(--type-body-size); font-weight: 600; line-height: 1.4; letter-spacing: -0.01em; white-space: pre-line; word-break: keep-all; }
-.board-event-round__caption { margin-top: auto; font-size: var(--type-caption-size); line-height: 1.5; color: var(--color-text-faint); }
+.board-event-round__caption { margin-top: auto; font-size: var(--type-caption-size); line-height: 1.5; color: var(--action-help-fg); }
 /* R6b 이벤트 끝 */
 
 /* R6c 리플레이 시작 */
@@ -1567,13 +1567,13 @@ svg {
   gap: var(--space-sm);
   padding: var(--space-md) var(--space-md);
   background: var(--palette-amber-tint);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--fixed-surface-line);
   border-radius: var(--radius-row);
 }
 .board-replay__tile:last-child:not(:first-child) { background: var(--state-accept-bg); }
-.board-replay__tile-label { font-size: var(--type-caption-size); font-weight: 700; color: var(--party-muted-text); }
+.board-replay__tile-label { font-size: var(--type-caption-size); font-weight: 700; color: var(--fixed-surface-label); }
 .board-replay__tile:last-child:not(:first-child) .board-replay__tile-label { color: var(--state-accept-fg); }
-.board-replay__tile-text { font-size: var(--type-body-size); font-weight: 600; line-height: 1.45; word-break: keep-all; color: var(--color-text); }
+.board-replay__tile-text { font-size: var(--type-body-size); font-weight: 600; line-height: 1.45; word-break: keep-all; color: var(--fixed-surface-ink); }
 .board-replay__ask { font-size: var(--type-body-size); line-height: 1.65; color: var(--color-text-muted); word-break: keep-all; }
 .board-replay__actions { display: flex; gap: var(--space-md); }
 .board-replay__later,
@@ -1588,7 +1588,7 @@ svg {
   cursor: pointer;
 }
 .board-replay__later { background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text); }
-.board-replay__save { background: var(--replay-save-bg); border: 0; color: var(--color-on-primary); }
+.board-replay__save { background: var(--replay-save-bg); border: 0; color: var(--fixed-surface-on-accent); }
 .board-replay__save:disabled { opacity: 0.55; cursor: default; }
 .board-replay-list { display: flex; flex-direction: column; gap: var(--space-md); }
 .board-replay-list__head { padding-left: var(--space-xs); font-size: var(--type-caption-size); font-weight: 600; color: var(--color-text-soft); }
@@ -1627,7 +1627,7 @@ svg {
   min-height: 48px;
   padding: 0 var(--space-sm);
   font-size: var(--type-caption-size);
-  color: var(--color-text-faint);
+  color: var(--action-help-fg);
   text-decoration: none;
 }
 /* R6c 리플레이 끝 */
@@ -1644,13 +1644,13 @@ svg {
   gap: var(--space-lg);
   padding: var(--space-xl) var(--space-xl);
   background: var(--palette-violet-tint);
-  border: 1px dashed var(--color-border);
+  border: 1px dashed var(--fixed-surface-line);
   border-radius: var(--radius-lg);
 }
-.board-seal__thumb { flex: none; width: 56px; height: 74px; background: var(--palette-violet-tint); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.board-seal__thumb { flex: none; width: 56px; height: 74px; background: var(--palette-violet-tint); border: 1px solid var(--fixed-surface-line); border-radius: var(--radius-md); }
 .board-seal__body { flex: 1; min-width: 0; }
-.board-seal__title { font-size: var(--type-input-size); font-weight: 600; line-height: 1.45; word-break: keep-all; color: var(--color-text); }
-.board-seal__caption { margin-top: var(--space-sm); font-size: var(--type-caption-size); line-height: 1.6; color: var(--color-text-muted); }
+.board-seal__title { font-size: var(--type-input-size); font-weight: 600; line-height: 1.45; word-break: keep-all; color: var(--fixed-surface-ink); }
+.board-seal__caption { margin-top: var(--space-sm); font-size: var(--type-caption-size); line-height: 1.6; color: var(--fixed-surface-ink-muted); }
 .board-seal__done {
   width: 100%;
   min-height: 48px;
@@ -1664,7 +1664,7 @@ svg {
   color: var(--color-text);
   cursor: pointer;
 }
-.board-seal__done:disabled { color: var(--color-text-faint); cursor: default; }
+.board-seal__done:disabled { color: var(--action-help-fg); cursor: default; }
 /* R6d 봉인 끝 */
 
 

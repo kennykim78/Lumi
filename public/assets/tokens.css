@@ -339,6 +339,16 @@
   /* Replay 카드 컴포넌트 토큰(FX-D · design.md §2.18) — 22d 「이 멤버 저장」 버튼 면. 홈 히어로 CTA 토큰(--home-hero-cta-bg)을 다른 역할에서 빌리던 것을 갈랐다.
      ★테마 고정: :root 에만 있고 다크 블록에는 재선언이 없다. 출처 = RC32-V 22d :208 (원자료 _workspace/0431/fxd/sources.txt). */
   --replay-save-bg:          #C9843F; /* 22d 「이 멤버 저장」 버튼 면 */
+
+  /* 고정 바탕 위 글자(FX-E · design.md §2.19 · 0432 §3-1 「고정 바탕 위 글자는 같이 고정」) — 바탕이 팔레트 tint · 흰색이라 다크에서 안 바뀌는 면
+     (14d 이벤트 카드 · 22d 타일 · 22h 봉인 면 + 그 안의 안쪽 버튼)의 글자 · 테두리 · 버튼 면은 다크에서 뒤집히는 전역 토큰을 쓰지 않고 이 6 개를 쓴다.
+     ★테마 고정: :root 에만 있고 다크 블록에는 재선언이 없다. 값 = 라이트 값 그대로(새 색 0 · 출처 = RC32-V 22d · 22f · 22h 리터럴 · 원자료 _workspace/0432/fxe/sources.txt). */
+  --fixed-surface-ink:       #2B2A28; /* 22f 제목 · 안쪽 버튼 글자 · 22d 타일 글자 · 22h 제목 */
+  --fixed-surface-ink-muted: #6E6A63; /* 22f 구성 수 · 22h 부연 */
+  --fixed-surface-paper:     #FFFFFF; /* 22f · 22h 안쪽 흰 버튼 면 */
+  --fixed-surface-line:      #ECE8E1; /* 22f · 22h 1px 외곽 */
+  --fixed-surface-on-accent: #FFFFFF; /* 22f 「계속하기」 · 22d 「이 멤버 저장」 버튼 글자 */
+  --fixed-surface-label:     #96835F; /* 22d 타일 라벨 「모임 성향」 */
 }
 
 /**
