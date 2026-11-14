@@ -218,7 +218,7 @@ ${leadPool}
               <span style="position:absolute;right:-4px;bottom:2px;width:22px;height:22px;border-radius:50%;background:var(--color-surface);border:1px solid var(--color-border);display:inline-flex;align-items:center;justify-content:center;color:var(--color-text-faint);font-size:15px;font-weight:300;">+</span>
             </span>
             <div style="font-size:15px;color:var(--color-text-muted);line-height:1.55;">${esc(c.meetEmptyLabel)}</div>
-            <span data-act="addPerson" role="button" style="background:var(--color-primary);color:var(--color-on-primary);font-size:15px;font-weight:600;padding:14px 26px;border-radius:999px;cursor:pointer;">${esc(t('people.addLabel'))}</span>
+            <button type="button" class="act-reset" data-act="addPerson" style="background:var(--color-primary);color:var(--color-on-primary);font-size:15px;font-weight:600;padding:14px 26px;border-radius:999px;cursor:pointer;">${esc(t('people.addLabel'))}</button>
           </div>`
           }
 

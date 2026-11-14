@@ -96,7 +96,7 @@ export function friendEntryHtml(ctx) {
             <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:13px;">
               <div style="width:40px;height:40px;border-radius:50%;background:var(--token-good-bg);color:var(--token-good-fg);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex:none;">${esc(c.selfInitial)}</div>
               <div style="flex:1;"><div style="font-size:15px;font-weight:600;">${esc(c.selfName)}</div><div style="font-size:13px;color:var(--color-text-muted);margin-top:1px;">${esc(c.selfBirth)}</div></div>
-              <span data-act="editInfo" role="button" style="font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;">${t('common.edit')}</span>
+              <button type="button" class="act-reset" data-act="editInfo" style="font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;">${t('common.edit')}</button>
             </div>
           </div>
           <div>
@@ -186,7 +186,7 @@ export function friendEntryPairHtml(ctx) {
   const c = ctx || {};
   const savedRow =
     c.savedHint != null && c.savedHint !== ''
-      ? `<div data-act="pickSaved" role="button" style="margin-top:8px;background:var(--color-surface-alt);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:8px;cursor:pointer;"><span style="font-size:12px;color:var(--color-text-faint);flex:1;">${t('entry.pickSaved')}</span><span style="font-size:12px;color:var(--token-good-fg);font-weight:600;">${esc(c.savedHint)}</span></div>`
+      ? `<button type="button" class="act-reset" data-act="pickSaved" style="width:100%;margin-top:8px;background:var(--color-surface-alt);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:8px;cursor:pointer;"><span style="font-size:12px;color:var(--color-text-faint);flex:1;">${t('entry.pickSaved')}</span><span style="font-size:12px;color:var(--token-good-fg);font-weight:600;">${esc(c.savedHint)}</span></button>`
       : '';
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div style="background:linear-gradient(var(--situation-bond),rgba(230,240,226,0));padding:30px 24px 8px;">

@@ -231,16 +231,13 @@ const DATA_ACT_EXEMPT = new Set(["share-sheet.js:div:scrim"]);
  *       (app.js 가 role="img"+aria-label 을 부여) — room-waiting.js 는 이미 data-region 을 쓴다.
  *       ★교훈: `data-act` 이 "클릭 핸들러"만 뜻하지 않고 **슬롯 선택자**로도 쓰였다.
  *       린트가 슬롯을 버튼으로 바꾸라고 요구하면 안 되므로, 슬롯은 data-region 으로 분리한다. */
-const DATA_ACT_BASELINE = new Set([
-  "dating-entry.js:span:editInfo",
-  "friend-entry.js:div:pickSaved", "friend-entry.js:span:editInfo",
-  "friend.js:span:gender",
-  "home.js:div:category", "home.js:div:openMeetup", "home.js:div:person",
-  "home.js:span:${act}", "home.js:span:createRoom", "home.js:span:enterCode", "home.js:span:morePeople",
-  "people-list.js:span:add", "people-list.js:span:filter",
-  "today-entry.js:div:addHour", "today-entry.js:span:editInfo",
-  "today.js:span:addPerson", "work-entry.js:span:editInfo",
-]);
+/*   2026-11-15 (A11Y-1 · 웨이브 E 행 4): 17 → 0
+ *     · 비-button/비-a 였던 19개 자리(홈 7 · 사람 3 · 오늘 1 · 입구 수정 4 · addHour 1 · pickSaved 1 · 방 대기 2)를
+ *       `<button type="button" class="act-reset">` 로(리셋 = base.css `:where(.act-reset)` 한 곳). 이 목록의 17 항목이 전부 사라졌다.
+ *     · `friend.js:span:gender` 는 성별 칩을 내린 뒤(0162 §3ⓐ) 이미 마크업이 없던 **낡은 항목**이었다(실측: 전 저장소 grep 0).
+ *     · 방 대기 summon·toggleSpicy 는 `tabindex="0"` 이라 이 린트가 통과시켰지만 Enter·Space 가 안 닿던 자리다 —
+ *       **이 린트의 관측 대상은 「Tab 이 닿나」이고 「Enter·Space 로 실행되나」가 아니다**(좁은 관측 · 잠금 = web/a11yKeyboardActions.test.js 가 role/tabindex 흉내 0 을 단언). */
+const DATA_ACT_BASELINE = new Set([]);
 const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
 
 // 5. Static scans (engine/ + web/ + public/) ----------------------------

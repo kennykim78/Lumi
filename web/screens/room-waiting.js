@@ -68,11 +68,11 @@ const QR_SVG = `<svg width="116" height="116" viewBox="0 0 116 116" style="displ
 /** 소환 카드 마크업(summon={zodiac,element} 표시 라벨). 없으면 빈 문자열(카드 생략). */
 function summonBlockHtml(summon) {
   if (!summon || (summon.zodiac == null && summon.element == null)) return '';
-  return `<div data-act="summon" role="button" tabindex="0" style="background:var(--situation-party);border-radius:18px;padding:15px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;">
+  return `<button type="button" class="act-reset" data-act="summon" style="width:100%;background:var(--situation-party);border-radius:18px;padding:15px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;">
             <span style="position:relative;width:32px;height:32px;flex:none;display:inline-block;">${SUMMON_SUN}</span>
             <div style="flex:1;"><div style="font-size:14px;font-weight:600;color:var(--mascot-sun-ink);">${t('summon.waitCta')}</div><div style="font-size:12px;color:var(--color-text-muted);margin-top:2px;">${t('summon.line', { zodiac: esc(summon.zodiac), element: esc(summon.element) })}</div></div>
             <span style="color:var(--element-earth);font-size:17px;">›</span>
-          </div>`;
+          </button>`;
 }
 
 /**
@@ -99,7 +99,7 @@ export function roomWaitingHtml(ctx) {
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;"><span style="font-size:15px;font-weight:600;">${t('party.rosterTitle')}</span><span data-region="count" style="font-size:12px;color:var(--color-text-muted);background:var(--situation-party);padding:3px 10px;border-radius:999px;font-weight:600;">${t('party.rosterCount', { count })}</span></div>
             <div data-region="roster" style="display:flex;flex-direction:column;gap:12px;">${roster}</div>
           </div>
-          <div data-act="toggleSpicy" role="switch" aria-checked="false" tabindex="0" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;"><div style="flex:1;"><div style="font-size:15px;font-weight:500;">${t('party.closeFriends')}</div><div style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">${t('party.closeFriendsHint')}</div></div><span data-role="track" style="width:44px;height:26px;border-radius:999px;background:var(--color-surface-alt);position:relative;flex:none;transition:background 0.15s;"><span data-role="knob" style="position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);box-shadow:0 1px 2px rgba(0,0,0,0.12);transition:left 0.15s;"></span></span></div>
+          <button type="button" class="act-reset" data-act="toggleSpicy" role="switch" aria-checked="false" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;"><div style="flex:1;"><div style="font-size:15px;font-weight:500;">${t('party.closeFriends')}</div><div style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">${t('party.closeFriendsHint')}</div></div><span data-role="track" style="width:44px;height:26px;border-radius:999px;background:var(--color-surface-alt);position:relative;flex:none;transition:background 0.15s;"><span data-role="knob" style="position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);box-shadow:0 1px 2px rgba(0,0,0,0.12);transition:left 0.15s;"></span></span></button>
           <button data-act="openBoard" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('party.openBoard')}</button>
           <div data-region="summon">${summonBlockHtml(c.summon)}</div>
         </div>

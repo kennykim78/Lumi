@@ -11,9 +11,10 @@
 //
 // 구조적 편차(컴프 대비 · 기능상 불가피 · 시각 동일성 유지 — 다른 R3 참조 파일도 동일 관례):
 //   · 컴프 "케미 보드" 카드 = 전체가 <a href="#"> 하나(목업 관례) → 여기선 카드 자체는 <div>,
-//     내부 [방 만들기]/[코드 입력] 두 스팬만 개별 data-act(핸들러 2개 필요 · 시각 동일).
-//   · 컴프 카테고리 타일 4개 = 각각 <a href="#"> → 여기선 <div data-act>(href="#" 네비게이션
-//     부작용 회피 · 시각 동일 · today/friend/work/dating 도 전부 div/span data-act 관례).
+//     내부 [방 만들기]/[코드 입력] 두 개만 개별 data-act(핸들러 2개 필요 · 시각 동일).
+//   · 컴프 카테고리 타일 4개 = 각각 <a href="#"> → 여기선 <button type="button" class="act-reset" data-act>
+//     (href="#" 네비게이션 부작용 회피 · 시각 동일). ★A11Y-1(2026-11-15): 옛 div/span data-act 는 Tab·Enter·Space 가 안 닿아
+//     전부 button 으로 옮겼다 — 기본 버튼 모양은 base.css `:where(.act-reset)` 한 곳이 지운다(모양은 인라인 그대로).
 //   · 컴프 폰 프레임(width:430px·border·radius:34px)은 드롭(규칙 5 — 앱 셸이 이미 프레임 제공).
 //   · 컴프 하단 탭바 목업은 드롭(규칙 7 — 실제 앱이 별도 렌더, 중복 방지).
 //
@@ -101,8 +102,8 @@ function coldCta(c) {
       ? t('people.addMoreCta')
       : t('people.addFirstCta');
   return (
-    `<span data-act="${act}" style="background:var(--color-primary);color:var(--color-on-primary);` +
-    `font-size:14px;font-weight:600;padding:11px 22px;border-radius:999px;cursor:pointer;">${label}</span>`
+    `<button type="button" class="act-reset" data-act="${act}" style="background:var(--color-primary);color:var(--color-on-primary);` +
+    `font-size:14px;font-weight:600;padding:11px 22px;border-radius:999px;cursor:pointer;">${label}</button>`
   );
 }
 
@@ -220,7 +221,7 @@ function dailyCard(item, index) {
   const it = item || {};
   const initial = esc(String(it.nickname || '').charAt(0));
   return (
-    `<div data-act="person" data-index="${index}" style="flex:0 0 156px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;overflow:hidden;cursor:pointer;">` +
+    `<button type="button" class="act-reset" data-act="person" data-index="${index}" style="display:flex;flex-direction:column;flex:0 0 156px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;overflow:hidden;cursor:pointer;">` +
     `<div style="height:6px;background:${bandFg(it.band)};"></div>` +
     '<div style="padding:16px;display:flex;flex-direction:column;gap:12px;">' +
     '<div style="display:flex;align-items:center;justify-content:space-between;">' +
@@ -228,7 +229,7 @@ function dailyCard(item, index) {
     `<div style="display:flex;align-items:baseline;gap:5px;"><span style="width:8px;height:8px;border-radius:50%;background:${bandFg(it.band)};display:inline-block;"></span><span style="font-size:34px;font-weight:300;line-height:1;">${esc(it.score)}</span></div>` +
     '</div>' +
     `<div><div style="font-size:16px;font-weight:600;">${esc(it.nickname)}</div><div style="font-size:12.5px;color:var(--color-text-muted);line-height:1.45;margin-top:4px;">${esc(it.line)}</div></div>` +
-    '</div></div>'
+    '</div></button>'
   );
 }
 
@@ -246,17 +247,17 @@ export function homeHtml(ctx) {
   const tilesHtml = tiles
     .map(
       (s) =>
-        `<div data-act="category" data-situation="${esc(s)}" role="button" aria-label="${esc(t('situation.' + s))}" style="background:var(--situation-${s});border-radius:18px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;cursor:pointer;">` +
+        `<button type="button" class="act-reset" data-act="category" data-situation="${esc(s)}" style="background:var(--situation-${s});border-radius:18px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;cursor:pointer;">` +
         (TILE_ICON[s] || '') +
         `<span style="font-size:12.5px;font-weight:600;">${t('home.tile.' + s)}</span>` +
-        '</div>'
+        '</button>'
     )
     .join('\n              ');
 
   const peopleBody = people
     ? '<div style="display:flex;align-items:center;justify-content:space-between;padding:0 2px;">' +
       `<span style="font-size:16px;font-weight:600;">${t('dailyPeople.title')}</span>` +
-      `<span data-act="morePeople" style="font-size:13px;color:var(--color-text-faint);cursor:pointer;">${t('dailyPeople.more')} ›</span>` +
+      `<button type="button" class="act-reset" data-act="morePeople" style="font-size:13px;color:var(--color-text-faint);cursor:pointer;">${t('dailyPeople.more')} ›</button>` +
       '</div>' +
       `<div style="display:flex;gap:12px;overflow-x:auto;padding:2px 0 6px;">${people
         .map(dailyCard)
@@ -276,11 +277,11 @@ export function homeHtml(ctx) {
       '</div>';
 
   const recentBody = recent
-    ? '<div data-act="openMeetup" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:15px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;">' +
+    ? '<button type="button" class="act-reset" data-act="openMeetup" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:15px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;">' +
       `<div style="width:40px;height:40px;border-radius:12px;background:var(--situation-party);display:flex;align-items:center;justify-content:center;">${sunMiniIcon()}</div>` +
       `<div style="flex:1;"><div style="font-size:15px;font-weight:600;">${esc(recent.title)}</div><div style="font-size:12.5px;color:var(--color-text-faint);margin-top:2px;">${esc(recent.dateLabel)} · ${esc(recent.scoreLabel)}</div></div>` +
       '<span style="color:var(--color-text-faint);font-size:18px;">›</span>' +
-      '</div>'
+      '</button>'
     : `<div style="background:var(--color-surface-alt);border-radius:16px;padding:16px 18px;font-size:13px;color:var(--color-text-faint);">${t('home.emptyRecent')}</div>`;
 
   return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
@@ -304,8 +305,8 @@ export function homeHtml(ctx) {
               </div>
             </div>
             <div style="margin-top:18px;display:flex;align-items:center;gap:10px;">
-              <span data-act="createRoom" style="flex:1;background:var(--home-hero-cta-bg);color:var(--color-on-primary);text-align:center;font-size:15px;font-weight:600;padding:13px;border-radius:999px;cursor:pointer;">${t('party.create')}</span>
-              <span data-act="enterCode" style="background:var(--color-surface);color:var(--color-accent-warm);font-size:14px;font-weight:600;padding:13px 18px;border-radius:999px;border:1px solid var(--home-hero-border);cursor:pointer;">${t('home.board.enterCode')}</span>
+              <button type="button" class="act-reset" data-act="createRoom" style="flex:1;background:var(--home-hero-cta-bg);color:var(--color-on-primary);text-align:center;font-size:15px;font-weight:600;padding:13px;border-radius:999px;cursor:pointer;">${t('party.create')}</button>
+              <button type="button" class="act-reset" data-act="enterCode" style="background:var(--color-surface);color:var(--color-accent-warm);font-size:14px;font-weight:600;padding:13px 18px;border-radius:999px;border:1px solid var(--home-hero-border);cursor:pointer;">${t('home.board.enterCode')}</button>
             </div>
           </div>
 

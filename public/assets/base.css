@@ -2923,6 +2923,14 @@ svg {
   border: 0;
 }
 
+/* A11Y-1 — span/div 로 그려 키보드로 못 누르던 행동을 <button type="button"> 으로 바꿀 때, 기본 버튼 모양(배경·테두리·글꼴·패딩·줄높이·정렬)이
+   새어 들어오지 않게 하는 **한 곳**의 리셋. 모양은 요소가 이미 갖고 있던 인라인 스타일이 그대로 정한다(인라인이 이긴다).
+   :where() = 명시도 0 — 아래 전역 :focus-visible(--color-primary 아웃라인)이 리셋의 `all:unset` 에 지지 않는다. */
+:where(.act-reset) {
+  all: unset;
+  box-sizing: border-box; /* 전역 리셋(*)과 같게 — all:unset 이 content-box 로 되돌리면 폭·높이가 패딩만큼 달라진다 */
+}
+
 :focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;

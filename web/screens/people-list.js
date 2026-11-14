@@ -79,9 +79,9 @@ function filterChip(f) {
   const color = active ? 'var(--color-on-primary)' : 'var(--color-text-muted)';
   const border = active ? '' : 'border:1px solid var(--color-border);';
   return (
-    `<span data-act="filter" data-value="${esc(f.value)}" aria-pressed="${active ? 'true' : 'false'}" ` +
+    `<button type="button" class="act-reset" data-act="filter" data-value="${esc(f.value)}" aria-pressed="${active ? 'true' : 'false'}" ` +
     `style="flex:none;background:${bg};${border}color:${color};border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;cursor:pointer;">` +
-    `${esc(f.label)}</span>`
+    `${esc(f.label)}</button>`
   );
 }
 
@@ -156,7 +156,7 @@ export function peopleListHtml(ctx) {
           <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:60px 40px;text-align:center;">
             ${emptyPeopleIllustration()}
             <div style="font-size:15px;color:var(--color-text-muted);line-height:1.5;">${esc(c.emptyLabel)}<br><span style="font-size:13px;color:var(--color-text-faint);">${esc(c.emptyHint)}</span></div>
-            <span data-act="add" role="button" style="background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:15px;font-weight:600;padding:14px 28px;border-radius:999px;cursor:pointer;">${esc(t('people.addLabel'))}</span>
+            <button type="button" class="act-reset" data-act="add" style="background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:15px;font-weight:600;padding:14px 28px;border-radius:999px;cursor:pointer;">${esc(t('people.addLabel'))}</button>
           </div>`
     : showFilterEmpty
       ? `<div style="padding:18px 24px 24px;display:flex;flex-direction:column;gap:10px;">
@@ -172,7 +172,7 @@ export function peopleListHtml(ctx) {
         <div style="padding:34px 24px 0;display:flex;flex-direction:column;gap:18px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <h1 style="font-size:26px;font-weight:600;margin:0;letter-spacing:-0.02em;">${t('nav.people')}</h1>
-            <span data-act="add" aria-label="${esc(t('people.addLabel'))}" role="button" style="width:38px;height:38px;border-radius:50%;background:var(--color-primary);color:var(--color-on-primary);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:300;cursor:pointer;">+</span>
+            <button type="button" class="act-reset" data-act="add" aria-label="${esc(t('people.addLabel'))}" style="width:38px;height:38px;border-radius:50%;background:var(--color-primary);color:var(--color-on-primary);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:300;cursor:pointer;">+</button>
           </div>
           ${
             showControls

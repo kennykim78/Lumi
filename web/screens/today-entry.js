@@ -52,13 +52,13 @@ export function todayEntryHtml(ctx) {
             <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:13px;">
               <div style="width:40px;height:40px;border-radius:50%;background:var(--situation-bored);color:var(--illus-number-label);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex:none;">${esc(c.selfInitial)}</div>
               <div style="flex:1;"><div style="font-size:15px;font-weight:600;">${esc(c.selfName)}</div><div style="font-size:13px;color:var(--color-text-muted);margin-top:1px;">${esc(c.selfBirth)}</div></div>
-              <span data-act="editInfo" role="button" style="font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;">${t('common.edit')}</span>
+              <button type="button" class="act-reset" data-act="editInfo" style="font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;">${t('common.edit')}</button>
             </div>
           </div>
-          <div data-act="addHour" role="button" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;">
+          <button type="button" class="act-reset" data-act="addHour" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;">
             <div style="flex:1;"><div style="font-size:14px;font-weight:500;">${t('entry.hourTitle')} <span style="color:var(--color-text-faint);font-weight:400;">${t('common.optional')}</span></div><div style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">${t('entry.hourNote')}</div></div>
             <span style="font-size:13px;color:var(--color-primary);font-weight:600;">${t('common.add')}</span>
-          </div>
+          </button>
           <div data-slot="context"></div>
           <button data-act="submit" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('today.reveal')}</button>
           <div style="font-size:12px;color:var(--color-text-faint);text-align:center;">${t('entry.selfPrefillNote')}</div>
