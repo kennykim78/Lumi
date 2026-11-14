@@ -79,7 +79,7 @@ function filterChip(f) {
   const color = active ? 'var(--color-on-primary)' : 'var(--color-text-muted)';
   const border = active ? '' : 'border:1px solid var(--color-border);';
   return (
-    `<button type="button" class="act-reset" data-act="filter" data-value="${esc(f.value)}" aria-pressed="${active ? 'true' : 'false'}" ` +
+    `<button type="button" class="act-reset tap-hit tap-hit--row" data-act="filter" data-value="${esc(f.value)}" aria-pressed="${active ? 'true' : 'false'}" ` +
     `style="flex:none;background:${bg};${border}color:${color};border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;cursor:pointer;">` +
     `${esc(f.label)}</button>`
   );
@@ -172,12 +172,12 @@ export function peopleListHtml(ctx) {
         <div style="padding:34px 24px 0;display:flex;flex-direction:column;gap:18px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <h1 style="font-size:26px;font-weight:600;margin:0;letter-spacing:-0.02em;">${t('nav.people')}</h1>
-            <button type="button" class="act-reset" data-act="add" aria-label="${esc(t('people.addLabel'))}" style="width:38px;height:38px;border-radius:50%;background:var(--color-primary);color:var(--color-on-primary);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:300;cursor:pointer;">+</button>
+            <button type="button" class="act-reset tap-hit" data-act="add" aria-label="${esc(t('people.addLabel'))}" style="width:38px;height:38px;border-radius:50%;background:var(--color-primary);color:var(--color-on-primary);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:300;cursor:pointer;">+</button>
           </div>
           ${
             showControls
               ? `<input class="people-search" data-act="search" type="search" placeholder="${esc(t('people.searchPlaceholder'))}" aria-label="${esc(t('people.searchPlaceholder'))}" style="background:var(--color-surface-alt);border:none;border-radius:14px;padding:11px 16px;font-size:var(--type-input-size);line-height:var(--type-input-line);font-weight:var(--type-input-weight);color:var(--color-text);width:100%;box-sizing:border-box;" />
-          <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;">
+          <div style="display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding-bottom:2px;">
             ${filters.map(filterChip).join('\n            ')}
           </div>`
               : ''

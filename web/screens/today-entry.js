@@ -52,7 +52,7 @@ export function todayEntryHtml(ctx) {
             <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:13px;">
               <div style="width:40px;height:40px;border-radius:50%;background:var(--situation-bored);color:var(--illus-number-label);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex:none;">${esc(c.selfInitial)}</div>
               <div style="flex:1;"><div style="font-size:15px;font-weight:600;">${esc(c.selfName)}</div><div style="font-size:13px;color:var(--color-text-muted);margin-top:1px;">${esc(c.selfBirth)}</div></div>
-              <button type="button" class="act-reset" data-act="editInfo" style="font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;">${t('common.edit')}</button>
+              <button type="button" class="act-reset tap-hit" data-act="editInfo" style="font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;">${t('common.edit')}</button>
             </div>
           </div>
           <button type="button" class="act-reset" data-act="addHour" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;">

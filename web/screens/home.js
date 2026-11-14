@@ -257,7 +257,7 @@ export function homeHtml(ctx) {
   const peopleBody = people
     ? '<div style="display:flex;align-items:center;justify-content:space-between;padding:0 2px;">' +
       `<span style="font-size:16px;font-weight:600;">${t('dailyPeople.title')}</span>` +
-      `<button type="button" class="act-reset" data-act="morePeople" style="font-size:13px;color:var(--color-text-faint);cursor:pointer;">${t('dailyPeople.more')} ›</button>` +
+      `<button type="button" class="act-reset tap-hit" data-act="morePeople" style="font-size:13px;color:var(--color-text-faint);cursor:pointer;">${t('dailyPeople.more')} ›</button>` +
       '</div>' +
       `<div style="display:flex;gap:12px;overflow-x:auto;padding:2px 0 6px;">${people
         .map(dailyCard)
