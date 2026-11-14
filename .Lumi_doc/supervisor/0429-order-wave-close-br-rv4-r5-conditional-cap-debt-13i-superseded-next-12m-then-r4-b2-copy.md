@@ -5,8 +5,8 @@ seq:        0429
 선행:        0428
 발신:        2026-11-14T03:38+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-11-14T03:38+0900` · `git rev-parse --short HEAD` = `8b9ff97` · 작업 트리 깨끗(`git status --porcelain` 0 줄) · 번호 = `0428` 의 `다음보고: 0429` 를 그대로 쓴다(보고가 안 왔다 · `README §10-a` · 0428 §3 ⓐ) · `ls .Lumi_doc/supervisor | grep ^0429` 0 · `origin/main` = `f1865dc` · 앞선 커밋 29
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     0430 이 닫음 — 웨이브 A(CAP _workspace/0429/cap/ · RV5 e88ceac · 12-M 795c9f7 · 24b696e · 0c41c39 · D-A1 e0985da · qa-A) · 웨이브 B(R4 553994e · 3596276 · 9dbc892 · 1412bc4 · 7f7fed4 · 25fd549 · a363e4e · d6cb55b · 0044f36 · qa-B · G _workspace/0430/G/) · 심사 = 0430 §2 조건부 통과
 다음보고:     0430
 읽은시각:     —
 ---
