@@ -56,3 +56,40 @@ export function createSealCard(t, ctx = {}) {
   };
   return { el, update };
 }
+
+/**
+ * ★DS-1(2/4 · 0432 ⑤) 개봉 둘 상태 — 반입본 RC36-Z r3 `22h` 의 `unopened` · `opened`. 플래그 `boardSeal` 아래서만 호출부가 부른다.
+ *   안 연 상태 = 점선 틀(위 `.board-seal__face` 재사용 · 새 색 0) + 제목 「지난 모임에서 안 연 카드가 있어요」(「봉인」 낱말 0) + 「지금 열어 보기」.
+ *   연 뒤 = 틀 · 버튼이 숨고 **호출부가 준 카드 노드**가 선다(글자는 그 카드 그대로 — 이 모듈은 새 글을 안 만든다) · 포커스가 카드로(컴프 `tabindex=-1`).
+ *   `onOpen` 은 정확히 1번 — 호출부가 그 방 봉인을 거둔다(`history.unseal` · 새 저장 필드 0). 이름 · 멤버 지목 0.
+ * @param {(key: string, vars?: object) => string} t
+ * @param {{card: HTMLElement, onOpen?: () => void}} ctx `card` = 이미 그려 둔 카드 노드(호출부 소유)
+ * @returns {{el: HTMLElement}}
+ */
+export function createReleasedSeal(t, ctx) {
+  const el = mk('section', 'board-seal board-seal--released');
+  const thumb = mk('span', 'board-seal__thumb');
+  thumb.setAttribute('aria-hidden', 'true');
+  const body = mk('div', 'board-seal__body');
+  body.append(mk('div', 'board-seal__title', t('board.seal.releasedTitle')));
+  const face = mk('div', 'board-seal__face');
+  face.append(thumb, body);
+  const open = mk('button', 'board-seal__release tap', t('board.seal.releasedOpen'));
+  open.type = 'button';
+  const card = ctx.card;
+  card.className = `${card.className} board-seal__released-card`;
+  card.hidden = true;
+  el.append(face, open, card);
+  let done = false;
+  open.addEventListener('click', () => {
+    if (done) return;
+    done = true;
+    face.hidden = true;
+    open.hidden = true;
+    card.hidden = false;
+    card.tabIndex = -1;
+    card.focus();
+    if (typeof ctx.onOpen === 'function') ctx.onOpen();
+  });
+  return { el };
+}

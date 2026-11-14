@@ -36,6 +36,7 @@ const Q = await import('./boardQueue.js');
 const { flag, _resetFlags, _setFlagsForTest } = await import('./flags.js');
 const H = await import('./history.js');
 const S = await import('./boardSeal.js');
+const { aggregateTexts } = await import('./boardAggregateText.js');
 beforeEach(() => { Q._resetQueueMemoryForTest(); });
 
 const OFF_SHA_HEAD = 'd43f997289838190e36cd957e1bfcd76f6a8b0f0e65fed513a1913584241de81';
@@ -43,6 +44,9 @@ const WANT = {
   'board.seal.title': '카드 하나는 안 열었어요',
   'board.seal.caption': '다음 모임에서 열려요',
   'board.seal.done': '오늘은 여기까지',
+  // DS-1(2/4 · 0432 ⑤) 개봉 둘 상태 — 「봉인」 낱말은 화면에 안 쓴다.
+  'board.seal.releasedTitle': '지난 모임에서 안 연 카드가 있어요',
+  'board.seal.releasedOpen': '지금 열어 보기',
 };
 const flat = (o, p, out = {}) => { for (const [k, v] of Object.entries(o)) (typeof v === 'object' ? flat(v, `${p}.${k}`, out) : (out[`${p}.${k}`] = v)); return out; };
 const NAMES = ['Quentin', 'Rosalind', 'Tobias', 'Ursula', 'Vivian'];
@@ -119,14 +123,21 @@ test('S3 ★꺼짐 = 보드 DOM 직렬화 sha = OFF_SHA_HEAD · 큐만 켠 판�
 });
 
 /* ── 글자 ───────────────────────────────────────────────────────────── */
-test('S4 ★글자 = 반입본 22h 원문 · 새 ko 키 3 · vi 패리티 [VI-TODO] 3 · board.seal 아래 더 없다', () => {
+test('S4 ★글자 = 반입본 22h 원문(앞 셋 = RC32-V · 개봉 둘 = RC36-Z r3) · ko 키 5(새 2) · vi 패리티 [VI-TODO] 5 · 개봉 글자에 「봉인」 낱말 0', () => {
   assert.deepEqual(flat(KO.board.seal, 'board.seal'), WANT);
   const vi = flat(VI.board.seal, 'board.seal');
   assert.deepEqual(Object.keys(vi).sort(), Object.keys(WANT).sort());
-  assert.equal(Object.values(vi).filter((v) => String(v).startsWith('[VI-TODO]')).length, 3);
+  assert.equal(Object.values(vi).filter((v) => String(v).startsWith('[VI-TODO]')).length, 5);
   const c = read('_comp-import/incoming/RC32-V-board-fixes.dc.html');
   const h = c.slice(c.indexOf('id="22h"'), c.indexOf('id="22i"'));
-  for (const s of Object.values(WANT)) assert.ok(h.includes(s), `반입본 22h 에 없는 글 — ${s}`);
+  for (const k of ['board.seal.title', 'board.seal.caption', 'board.seal.done']) assert.ok(h.includes(WANT[k]), `RC32-V 22h 에 없는 글 — ${WANT[k]}`);
+  const r3 = read('_comp-import/incoming/RC36-Z-codex-r3.dc.html');
+  const a = r3.indexOf('data-screen-label="22h"'); const b = r3.indexOf('data-screen-label="22i"');
+  assert.ok(a > 0 && b > a, 'RC36-Z r3 22h 구간을 못 찾았다');
+  for (const k of ['board.seal.releasedTitle', 'board.seal.releasedOpen']) {
+    assert.ok(r3.slice(a, b).includes(WANT[k]), `RC36-Z r3 22h 에 없는 글 — ${WANT[k]}`);
+    assert.equal(WANT[k].includes('봉인'), false, '개봉 화면에 「봉인」 낱말');
+  }
 });
 
 /* ── 카드가 서는 때 ──────────────────────────────────────────────────── */
@@ -353,4 +364,83 @@ test('S12 ★CSS(R6d 표지 블록) — 토큰만 · hex 0 · 새 토큰 정의 
   }
   assert.ok(/\.board-seal__done[^{]*\{[^}]*min-height:\s*48px/.test(block), '.board-seal__done 에 min-height 48 이 없다');
   assert.ok(/\.board-seal__face\s*\{[^}]*1px dashed/.test(block), '봉인 카드가 점선이 아니다(컴프 22h)');
+});
+
+/* ── DS-1(2/4) 개봉 둘 상태(0432 ⑤ · 0431 ⓑ · 반입본 RC36-Z r3 22h `unopened` / `opened`) ───────────────────────────────
+   관측 대상: 「지난 모임에서 안 연 카드가 있어요」 틀(점선 · 22h 봉인 카드 틀 재사용) + 「지금 열어 보기」 → 연 뒤 = 기존 집계 카드 글자 그대로 · 열면 onOpen 1번 ·
+   없으면 틀 0 · 호출부는 플래그 boardSeal 아래서만 넘긴다 · 다른 방의 `releasedAt` 이 붙은 봉인 중 집계 근거(`agg`)가 있는 것만.
+   ⛔안 본다: 실브라우저(캡처 `_workspace/0432/ds1/seal`) · 「안 연 카드」가 정확히 어떤 카드였는지(봉인은 {n, at, releasedAt} 뿐이라 카드 식별자가 없다 —
+   연 뒤 카드는 그 방 기록의 집계 근거 `agg` 로 그리는 기존 집계 카드다 · 22h 위 카드 구현 0 · S-1 전). 대역 DOM 이다. */
+const releasedOf = (el) => byClass(el, 'board-seal--released')[0];
+const withReleased = (over = {}) => onLabels({ onSeal() {}, onUnseal() {}, released: { agg: { traitKey: 'fire', n: 3 }, onOpen: () => {}, ...over } });
+
+test('S14 ★개봉 둘 상태 — 안 연 틀(점선 틀 재사용 · 글자 둘) → 「지금 열어 보기」 → 연 뒤 틀 사라지고 집계 카드 글자 그대로 · onOpen 정확히 1번', () => {
+  let opened = 0;
+  const el = BoardView(sixBoard(), withReleased({ onOpen: () => { opened += 1; } }), () => {});
+  const rel = releasedOf(el);
+  assert.ok(rel, '개봉 틀이 안 선다');
+  const face = byClass(rel, 'board-seal__face')[0];
+  assert.ok(face, '22h 봉인 카드의 점선 틀(board-seal__face)을 재사용하지 않았다');
+  assert.equal(byClass(face, 'board-seal__title')[0]._text, '지난 모임에서 안 연 카드가 있어요');
+  assert.equal(byClass(face, 'board-seal__caption').length, 0, '컴프 22h unopened 에 없는 부연 줄');
+  const btn = byClass(rel, 'board-seal__release')[0];
+  assert.equal(btn.tag, 'button');
+  assert.equal(btn._text, '지금 열어 보기');
+  const card = byClass(rel, 'board-seal__released-card')[0];
+  assert.equal(card.hidden, true, '열기 전에 카드가 보인다');
+  assert.equal(face.hidden, false);
+  btn.click();
+  assert.equal(opened, 1);
+  assert.equal(card.hidden, false, '연 뒤 카드가 안 보인다');
+  assert.equal(btn.hidden === true && face.hidden === true, true, '연 뒤에 틀이 남았다');
+  const text = textOf(card);
+  const want = aggregateTexts({ traitKey: 'fire', n: 3 }, t);   // 글자 해소의 한 곳(제품) — 키를 시험에 리터럴로 안 적는다(테스트-전용 키 0 잠금)
+  assert.ok(text.includes(want.title) && text.includes(want.line), `연 뒤 카드 글자가 기존 집계 카드와 다르다 — ${text}`);
+  assert.equal(text.includes(t('board.aggregate.label')), true);
+  assert.equal(byClass(card, 'board-recital__entry').length, 0, '지난 모임 카드에 낭독 입구가 붙었다');
+  btn.click();
+  assert.equal(opened, 1, '두 번 눌러 onOpen 이 또 났다');
+  assert.equal(card.tabIndex, -1, '연 뒤 카드가 포커스 받을 수 있어야 한다(컴프 `tabindex=-1`)');
+  assert.equal(globalThis.document.activeElement, card, '연 뒤 포커스가 카드로 안 간다');
+});
+
+test('S15 ★released 가 없으면(꺼짐 · 후보 0) 개봉 틀 0 · 집계 근거가 범위 밖이면 틀 0(열 카드가 없는 틀은 안 세운다) · 이름 0', () => {
+  for (const seal of [undefined, { onSeal() {}, onUnseal() {} }, { onSeal() {}, onUnseal() {}, released: null }]) {
+    const el = BoardView(sixBoard(), onLabels(seal), () => {});
+    assert.equal(byClass(el, 'board-seal--released').length, 0, `released 없는데 틀이 섰다 — ${JSON.stringify(seal && Object.keys(seal))}`);
+  }
+  for (const agg of [{ traitKey: 'x', n: 3 }, { traitKey: 'fire', n: 11 }, { traitKey: 'fire', n: 1 }, null]) {
+    const el = BoardView(sixBoard(), withReleased({ agg }), () => {});
+    assert.equal(byClass(el, 'board-seal--released').length, 0, `열 수 없는 집계 근거인데 틀이 섰다 — ${JSON.stringify(agg)}`);
+  }
+  const el = BoardView(fiveBoard(), withReleased(), () => {});
+  const dump = dumpAll(releasedOf(el));
+  for (const name of NAMES) assert.equal(dump.includes(name), false, `개봉 틀에 이름 ${name}`);
+});
+
+test('S16 ★호출부(app.js) — released 는 플래그 boardSeal 게이트 안 · 다른 방(roomId !== 지금) · releasedAt 이 붙은 · 집계 근거가 있는 봉인만 · 열면 그 방 봉인을 거둔다(새 저장 필드 0)', () => {
+  const app = read('web/app.js');
+  const gated = app.match(/\.\.\.\(flag\('boardSeal'\)\s*\?\s*\{\s*seal:\s*\{/g) || [];
+  assert.equal(gated.length, 1);
+  const i = app.indexOf('releasedSealRec');
+  assert.ok(i > 0, '후보 계산(releasedSealRec)이 없다');
+  const calc = app.slice(app.lastIndexOf('const releasedSealRec', i), app.indexOf(';\n', i));
+  assert.match(calc, /flag\('boardSeal'\)/, '후보 계산이 플래그 밖이다');
+  assert.match(calc, /h\.roomId\s*!==\s*latestRoom\.id/);
+  assert.match(calc, /h\.seal\.releasedAt\s*!=\s*null/);
+  assert.match(calc, /h\.agg\b/);
+  assert.match(app, /released:\s*\{\s*agg:\s*\{\s*traitKey:\s*releasedSealRec\.agg\.traitKey,\s*n:\s*releasedSealRec\.agg\.n\s*\},\s*onOpen:\s*\(\)\s*=>\s*unseal\(releasedSealRec\.roomId\)/, '열면 그 방 봉인을 거두는 배선이 아니다');
+  // 새 저장 필드 0 — history.js 의 봉인 모양은 그대로 {n, at, releasedAt}
+  const src = read('web/history.js');
+  assert.equal(/openedRelease|releasedOpenedAt/.test(src), false);
+});
+
+test('S17 ★개봉 틀 CSS — 새 클래스는 R6d 표지 블록 안 · 토큰만 · hex 0 · 새 토큰 0 · 모션 0 · 버튼 터치 ≥48 · 점선 틀은 .board-seal__face 하나', () => {
+  const css = read('public/assets/base.css');
+  const a = css.indexOf('/* R6d 봉인 시작 */'); const b = css.indexOf('/* R6d 봉인 끝 */');
+  const block = css.slice(a, b);
+  assert.match(block, /\.board-seal__release/, '개봉 버튼 스타일이 표지 블록에 없다');
+  assert.equal(/#[0-9a-fA-F]{3,8}\b/.test(block), false);
+  assert.equal((block.match(/1px dashed/g) || []).length, 1, '점선 틀이 둘이 됐다(재사용이 아니다)');
+  assert.match(block, /\.board-seal__done,\s*\.board-seal__release\s*\{[^}]*min-height:\s*48px/);
 });

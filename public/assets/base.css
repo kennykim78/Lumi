@@ -1655,7 +1655,8 @@ svg {
 .board-seal__body { flex: 1; min-width: 0; }
 .board-seal__title { font-size: var(--type-input-size); font-weight: 600; line-height: 1.45; word-break: keep-all; color: var(--fixed-surface-ink); }
 .board-seal__caption { margin-top: var(--space-sm); font-size: var(--type-caption-size); line-height: 1.6; color: var(--fixed-surface-ink-muted); }
-.board-seal__done {
+.board-seal__done,
+.board-seal__release {
   width: 100%;
   min-height: 48px;
   padding: 0 var(--space-lg);
@@ -1669,6 +1670,10 @@ svg {
   cursor: pointer;
 }
 .board-seal__done:disabled { color: var(--action-help-fg); cursor: default; }
+/* 개봉 둘 상태(DS-1 · 반입본 22h `unopened`/`opened`) — 틀은 위 `.board-seal__face`(점선) 재사용 · 버튼은 `.board-seal__done` 과 같은 면 · 연 뒤엔 틀 · 버튼이 숨고 카드가 선다. 새 색 0. */
+.board-seal--released { margin-bottom: var(--space-lg); }   /* 아래 큐 패널과 떼어 둔다 */
+.board-seal__released-card { width: 100%; }   /* `.board-card` 기본 폭 240(가로 스와이프용)을 풀어 틀과 같은 폭 */
+.board-seal__released-card[hidden] { display: none; }
 /* R6d 봉인 끝 */
 
 

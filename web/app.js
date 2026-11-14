@@ -6205,6 +6205,8 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     );
     // R6d(플래그 boardSeal · 기본 꺼짐) — 이 모임이 열렸으니 **다른 방**의 봉인을 연다(기기 시계 의존: 방 열린 시각 한 번 읽은 값을 그대로 넘긴다 · 서버 0).
     if (flag('boardSeal')) releaseSeals(latestRoom.id, openedAtMs);
+    // DS-1(2/4) 개봉 둘 상태 후보 — 다른 방 · 개봉 표지(releasedAt) 가 붙은 · 집계 근거(agg)가 있는 봉인 하나(최신순 첫 것). 플래그 꺼짐이면 null.
+    const releasedSealRec = flag('boardSeal') ? (listHistory().find((h) => h && h.roomId !== latestRoom.id && h.seal && h.seal.releasedAt != null && h.agg) || null) : null;
 
     // ★ 조사 적용: 카드 line 을 화면/공유 직전 로케일 해소(엔진 memo 는 불변).
     const displayBoard = localizeBoard(board, getLanguage());
@@ -6259,7 +6261,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
           // R4-14a(플래그 boardQueue · 기본 꺼짐) — 꺼짐이면 이 키가 **아예 없다**(보드 화면 바이트 동일).
           ...(flag('boardQueue') ? { queue: true } : {}),
           // R6d(플래그 boardSeal · 기본 꺼짐 · 호스트 기기만) — 꺼짐이면 이 키가 **아예 없다**. 「오늘은 여기까지」 = 위 T4 기록에 봉인 {n, at} 하나(이름 0 · 서버 0) · 마지막을 열면 거둔다.
-          ...(flag('boardSeal') ? { seal: { sealed: !!(getHistory(latestRoom.id) || {}).seal, onSeal: (n) => markSealed(latestRoom.id, { n, at: Date.now() }), onUnseal: () => unseal(latestRoom.id) } } : {}),
+          ...(flag('boardSeal') ? { seal: { sealed: !!(getHistory(latestRoom.id) || {}).seal, onSeal: (n) => markSealed(latestRoom.id, { n, at: Date.now() }), onUnseal: () => unseal(latestRoom.id), ...(releasedSealRec ? { released: { agg: { traitKey: releasedSealRec.agg.traitKey, n: releasedSealRec.agg.n }, onOpen: () => unseal(releasedSealRec.roomId) } } : {}) } } : {}),
           // R6b(플래그 boardEvent · 기본 꺼짐) — 꺼짐이면 이 키가 **아예 없다**(보드 화면 · 요청 본문 바이트 동일). 「이 결과 저장」= 위 T4 스냅샷(닉네임 · 점수만)을 같은 방식으로 다시 쓴다.
           ...(flag('boardEvent') ? { event: { onSave: () => { saveHistory(buildSnapshot(latestRoom, board, { date: todayStr(), closeFriends: spicyOn, anonymousLabel: t('party.anonymousMember'), ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}) })); return keepHistory(latestRoom.id); }, keepState: keepState(latestRoom.id) } } : {}),
           // V6-1 콤프 3d 무드 헤더(피치+해 마스코트+방이름/인원). 방 이름 부재 → board.title,

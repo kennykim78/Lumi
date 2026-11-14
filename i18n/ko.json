@@ -766,7 +766,9 @@
     "seal": {
       "title": "카드 하나는 안 열었어요",
       "caption": "다음 모임에서 열려요",
-      "done": "오늘은 여기까지"
+      "done": "오늘은 여기까지",
+      "releasedTitle": "지난 모임에서 안 연 카드가 있어요",
+      "releasedOpen": "지금 열어 보기"
     },
     "emptySlot": {
       "title": "오늘은 이 카드가 없어요",

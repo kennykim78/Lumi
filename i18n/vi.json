@@ -766,7 +766,9 @@
     "seal": {
       "title": "[VI-TODO] 카드 하나는 안 열었어요",
       "caption": "[VI-TODO] 다음 모임에서 열려요",
-      "done": "[VI-TODO] 오늘은 여기까지"
+      "done": "[VI-TODO] 오늘은 여기까지",
+      "releasedTitle": "[VI-TODO] 지난 모임에서 안 연 카드가 있어요",
+      "releasedOpen": "[VI-TODO] 지금 열어 보기"
     },
     "emptySlot": {
       "title": "[VI-TODO] 오늘은 이 카드가 없어요",

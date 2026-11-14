@@ -23,7 +23,7 @@ import { createEcho } from './boardEcho.js';
 import { aggregateTexts } from './boardAggregateText.js';
 import { createRecital, createRecitalEntry, recitalPages } from './boardRecital.js';
 import { createEventCard, createEventRound } from './boardEvent.js';
-import { createSealCard } from './boardSeal.js';
+import { createSealCard, createReleasedSeal } from './boardSeal.js';
 /** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */
 const KIND_KEY = {
   bestMatch: 'card.bestMatch',
@@ -795,6 +795,13 @@ export function BoardView(board, labels, onShare) {
       if (seal) seal.update(state);
       rememberQueue(memKey, state);
     };
+    /* ★DS-1(2/4 · 0432 ⑤) 개봉 둘 상태 — `labels.seal.released`(호출부가 플래그 `boardSeal` 아래서 다른 방의 개봉된 봉인에서 읽어 넘긴다)가 있을 때만 · 위에 선다(컴프 22h `unopened`). 카드 = 그 방 기록의 집계 근거로 그린 기존 집계 카드(글자 새로 0) · 못 그리면(범위 밖) 틀도 안 세운다. */
+    const rel = labels.seal && labels.seal.released ? labels.seal.released : null;
+    if (rel && rel.agg) {
+      let relCard = null;
+      try { relCard = renderAggregateCard({ shown: true, traitKey: rel.agg.traitKey, n: rel.agg.n }, t); } catch { relCard = null; }
+      if (relCard) qSlot.appendChild(createReleasedSeal(t, { card: relCard, onOpen: rel.onOpen }).el);
+    }
     panel = createQueuePanel(t, state, { memberCount, onChange: sync });
     qSlot.appendChild(panel.el);
     if (echo) qSlot.appendChild(echo.el);
