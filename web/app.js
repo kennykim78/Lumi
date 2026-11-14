@@ -6282,8 +6282,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     /* ★D-B2(0430 · FX-B) — 라우트 이탈(공유 이동 포함) 때 Echo 타이머를 끊는다(「판마다 1」 소진 방지). 꺼짐이면 훅이 없다(큐가 안 선다). */
     if (typeof boardEl.disposeQueue === 'function') chainCleanup(() => boardEl.disposeQueue());
     const children = [
-      // 리드(계약 3-①): 모임=함께한다. 히어로=좌석맵(모임 전속·boardView.seatingSection in-app 렌더).
-      ...[leadSection('party')].filter(Boolean),
+      // 0432 RB-7: 보드는 그라데이션 머리로 시작한다(컴프 3d) — 앞 리드 줄 삭제(음수 위 여백이 덮어 제목이 겹쳤다). 히어로=좌석맵(모임 전속·boardView.seatingSection).
       boardEl,
     ];
     // FP-V3 재소집 훅(호스트 전용 · 공유 섹션 인접): 방 QR + 재소집 문구로 "다음에 또".
