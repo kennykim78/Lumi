@@ -49,6 +49,8 @@
      버튼 배경(앰버·로즈)은 이 토큰의 대상이 아니다. 다크는 아래 두 다크 블록이 기존 다크 토큰으로 받는다. */
   --action-help-fg: #6E6A63;
   --action-destructive-fg: #795475;
+  /* 다크 없는 바탕(v2 면) 위 안내 글자 = 라이트 값 고정. :root 에만 있다 — 두 다크 블록에 재선언 0(FX-C · D-C1). */
+  --action-help-fg-on-light: #6E6A63;
 
   /* ── §2.3 Spacing — 4pt 베이스 스케일 ──────────────────────────── */
   --space-xs: 4px;
@@ -558,4 +560,12 @@
   --report-lens-bg: var(--color-surface-alt); --report-lens-border: var(--color-border);
   --report-lens-title: #A9B0D8; --report-lens-body: var(--color-text-muted);
   --report-lens-badge-bg: var(--color-surface-alt);
+}
+
+/* ── §2.17 면 범위 고정(FX-C · D-C1) ─────────────────────────────────
+   v2 면(.v2-steps · .v2-report)의 바탕은 다크가 없어 늘 밝다(tokens-v2.css 다크 블록 0).
+   그 안에서는 안내 글자도 다크 값(#9A958C → 2.85:1)을 받지 않고 라이트 값에 고정한다. 면 안 자손이 상속한다. */
+.v2-steps,
+.v2-report {
+  --action-help-fg: var(--action-help-fg-on-light);
 }

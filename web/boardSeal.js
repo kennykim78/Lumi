@@ -20,7 +20,7 @@ const mk = (tag, cls, text) => {
 /**
  * 봉인 카드 + 「오늘은 여기까지」. 서는 때 = 열린 카드가 1장 이상이고 안 연 카드가 정확히 1장(컴프 글자가 「하나」 — 다른 수의 글자는 없다).
  * @param {(key: string, vars?: object) => string} t
- * @param {{onSeal?: (n: number) => void, onUnseal?: () => void}} [ctx]
+ * @param {{sealed?: boolean, onSeal?: (n: number) => void, onUnseal?: () => void}} [ctx] `sealed` = 이 방이 이미 봉인돼 있다(재진입 복원 — 호출부가 저장된 기록에서 읽어 넘긴다). 카드 메모리만으론 라우트를 나가면 사라진다.
  * @returns {{el: HTMLElement, update: (state: {remaining: () => number, openedCount: () => number}) => void}}
  */
 export function createSealCard(t, ctx = {}) {
@@ -36,7 +36,8 @@ export function createSealCard(t, ctx = {}) {
   el.append(face, done);
   el.hidden = true;
 
-  let sealed = false;
+  let sealed = ctx.sealed === true;
+  if (sealed) done.disabled = true;   // 이미 봉인된 방으로 다시 들어옴 — 다시 못 누른다(헛 봉인 방지)
   done.addEventListener('click', () => {
     if (done.disabled || sealed) return;
     sealed = true;

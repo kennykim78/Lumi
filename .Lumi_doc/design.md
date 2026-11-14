@@ -165,6 +165,7 @@ LUMI는 전통적인 "신비롭고 복잡한 운세앱"의 외형을 **철저히
 - **제외(이 토큰을 쓰지 않는다):** 비활성·플레이스홀더·꺾쇠·탭바·그룹 제목·로딩 캡션(`.skeleton__caption`)·에이브로우(`.mood-header__eyebrow`)는 `--color-text-faint` 그대로. 사람 상세 삭제(`.person-delete-btn`)는 이번 결정 범위 밖(`--token-caution-fg` 그대로 · 후속 후보). band·게이지·막대의 `--token-caution-fg` 불변.
 - **★버튼 배경 제외:** 앰버(`--v2-cta-bg` #C9843F · 흰 글자 3.06:1)·로즈(`--v2-compat-accent` #A9647A · 4.38:1) 버튼 **배경은 파스텔 그대로**다 — 이 절의 토큰으로 바꾸지 않는다(`--action-*-bg` 를 만들지 않는다). 버튼 글자 대비는 글자 굵기·크기·아이콘 등 다른 방법으로 별도 검토.
 - **다크:** 새 색을 지어내지 않는다 — 두 다크 블록(`@media (prefers-color-scheme: dark)` · `[data-theme="dark"]`)이 같은 역할의 **기존 다크 토큰**으로 재선언한다. 대비: `#9A958C` 위 `#15171A` 6.0:1대 · `#D8AFD0` 위 `#15171A` 9:1대(시험 `web/actionHelpTokens.test.js` T3 이 ≥4.5 를 단언 · 정확값은 그 계산).
+- **다크 없는 면 위 글자 = 라이트 고정(FX-C · D-C1):** v2 면(`.v2-steps` · `.v2-report`)은 바탕이 다크를 따르지 않는다(`tokens-v2.css` 다크 블록 0). 그 안에서는 `--action-help-fg` 를 `--action-help-fg-on-light`(`#6E6A63` · `:root` 에만 · 새 색 0)로 면 범위 재선언한다 — OS 다크에서도 5.15:1(안 하면 `#9A958C` 2.85:1). 바탕이 다크를 따르는 v1 면은 위 표 그대로. 잠금 = `web/actionHelpTokens.test.js` T8.
 - **대비 계산(출처):** Codex 1회차(`_workspace/0430/codex-design/r1/NOTES.md` · `contrast.json`) + PM 재계산(상대휘도 정의: 채널 s≤0.04045 → s/12.92, 아니면 ((s+0.055)/1.055)^2.4 · L=0.2126R+0.7152G+0.0722B · (L밝+0.05)/(L어두+0.05)). 시안 = `_workspace/0430/codex-design/r1/ct.html`.
 - 정의 = `public/assets/tokens.css` `:root` + 다크 두 블록. 잠금 = `web/actionHelpTokens.test.js`.
 

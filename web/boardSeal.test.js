@@ -21,7 +21,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { generateBoard } from '../engine/board.js';
 import {
-  installFakeDom, byClass, walk, sha, offLabels, renderBoardOff, makeT, fixtureBoards, PACK,
+  installFakeDom, byClass, walk, sha, offLabels, renderBoardOff, makeT, fixtureBoards, PACK, dumpAll,
 } from './boardQueueHarness.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -172,6 +172,47 @@ test('S6 ★「오늘은 여기까지」 = onSeal(안 연 수 1) 정확히 1번 
   assert.deepEqual(log2, [], '봉인 안 했는데 호출이 났다');
 });
 
+test('S13 ★재진입(D-C2 · qa-C) — 봉인 기록이 있는 방으로 다시 들어오면 카드가 「이미 봉인」으로 선다: 버튼 비활성 · 다시 눌러도 onSeal 0 · 마지막을 열면 onUnseal 정확히 1번(헛 봉인 0)', () => {
+  const { m } = installStorage();
+  try {
+    H.clearHistory();
+    const roomId = 'r-seal-reentry';
+    H.saveHistory(histOf(roomId));
+    const labels = () => onLabels({
+      sealed: !!(H.getHistory(roomId) || {}).seal,   // 앱과 같은 배선(아래 소스 단언이 app.js 가 이 모양인지 본다)
+      onSeal: (n) => H.markSealed(roomId, { n, at: 1000 }),
+      onUnseal: () => H.unseal(roomId),
+    });
+    let el = BoardView(sixBoard(), labels(), () => {});
+    openUntilRemaining(el, 1);
+    byClass(sealOf(el), 'board-seal__done')[0].click();
+    assert.deepEqual(H.getHistory(roomId).seal, { n: 1, at: 1000 }, '대조군 실패 — 첫 진입 봉인이 안 남았다');
+    // 같은 문서 재진입(큐 기억 복원)
+    el = BoardView(sixBoard(), labels(), () => {});
+    assert.equal(remainingOf(el), 1, '재진입 대조군 실패 — 큐가 복원되지 않았다');
+    const card = sealOf(el);
+    assert.equal(card.hidden, false);
+    assert.equal(byClass(card, 'board-seal__done')[0].disabled, true, '재진입했더니 「오늘은 여기까지」가 다시 눌린다');
+    byClass(card, 'board-seal__done')[0].click();
+    assert.deepEqual(H.getHistory(roomId).seal, { n: 1, at: 1000 }, '비활성 버튼 재클릭이 봉인을 다시 썼다');
+    openBtnOf(el).click();
+    assert.equal(remainingOf(el), 0);
+    assert.equal('seal' in H.getHistory(roomId), false, '다 열었는데 헛 봉인이 남았다');
+    assert.ok(m.get('lumi:history'), '대조군 실패 — 기록 키가 사라졌다');
+    // 봉인 기록이 없던 방은 재진입해도 카드가 새로(눌릴 수 있게) 선다 — 대조군.
+    H.saveHistory(histOf('r-seal-fresh'));
+    Q._resetQueueMemoryForTest();
+    const fresh = BoardView(sixBoard(), onLabels({ sealed: !!(H.getHistory('r-seal-fresh') || {}).seal, onSeal() {}, onUnseal() {} }), () => {});
+    openUntilRemaining(fresh, 1);
+    assert.equal(byClass(sealOf(fresh), 'board-seal__done')[0].disabled, false, '봉인 기록 없는 방인데 버튼이 잠겼다');
+  } finally {
+    uninstallStorage();
+    H.clearHistory();
+  }
+  const app = read('web/app.js');
+  assert.match(app, /seal:\s*\{\s*sealed:\s*!!\(?getHistory\(latestRoom\.id\)/, '호출부가 기록의 봉인 여부를 카드에 안 넘긴다(재진입 복원 배선)');
+});
+
 /* ── 판 전체 대상 · 이름 누출 ─────────────────────────────────────────── */
 test('S7 ★판 전체 대상 — 5인 방의 이름 다섯 각각이 봉인 카드 · 콜백 인자 · 봉인 저장분 어디에도 없다(대조군: 이름이 판 안에는 실제로 있다)', () => {
   const { m } = installStorage();
@@ -179,11 +220,17 @@ test('S7 ★판 전체 대상 — 5인 방의 이름 다섯 각각이 봉인 카
     H.clearHistory();
     const seen = [];
     const board = fiveBoard();
-    const el = BoardView(board, onLabels({ onSeal: (...a) => seen.push(a), onUnseal() {} }), () => {});
+    // ★FX-C(G-1): 하네스 nameOf 는 id 를 그대로 돌려줘 「이름을 가진 이웃」이 비어 있었다 — 실제 앱처럼 id → 닉네임으로 풀어, 호출부가 이름을 카드에 흘리면 덤프에 실제 이름이 찍히게 한다.
+    const nick = (id) => (fiveRoom().members.find((mm) => mm.id === id) || { nickname: id }).nickname;
+    const lab = onLabels({ onSeal: (...a) => seen.push(a), onUnseal() {} });
+    lab.topChemi = { ...lab.topChemi, nameOf: nick }; lab.ranking = { ...lab.ranking, nameOf: nick }; lab.seating = { ...lab.seating, nameOf: nick };
+    const el = BoardView(board, lab, () => {});
     openUntilRemaining(el, 1);
     byClass(sealOf(el), 'board-seal__done')[0].click();
     const text = textOf(sealOf(el));
     for (const name of NAMES) assert.equal(text.includes(name), false, `봉인 카드에 이름 ${name}`);
+    // ★FX-C(G-1): 글자만 보면 data-* · aria-label · title 로 새는 이름을 못 본다 — 노드 전체 덤프(속성 · dataset · 직접 프로퍼티)에서 찾는다.
+    for (const name of NAMES) assert.equal(dumpAll(sealOf(el)).includes(name), false, `봉인 카드 노드 덤프(속성 포함)에 이름 ${name}`);
     for (const name of NAMES) assert.equal(JSON.stringify(seen).includes(name), false, `콜백 인자에 이름 ${name}`);
     H.saveHistory(histOf('r-seal-five'));
     H.markSealed('r-seal-five', { n: 1, at: 1000 });

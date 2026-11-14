@@ -9,6 +9,10 @@
  *   브라우저 다크 전환은 안 본다(실측은 `_workspace/0430/ct1/` 캡처 하네스). 적용 자리는 CSS 선택자 단위이며 JS 가 만드는 클래스는
  *   `t-faint` 사용처가 CSS 규칙을 통해 받는다는 데까지만 본다.
  *   인라인 style 의 `var(--color-text-faint)`(web/screens/*.js 컴프 미러)는 의도적으로 건드리지 않는다(컴프 미러 정합 시험 소관).
+ * ★T3 의 관측 범위(FX-C 에서 명시): **T3 은 다크 글자를 다크 바탕(`--color-bg`·`--color-surface`)에만 댄다.** 「소비처 바탕이 다크를 따르는가」는 안 본다.
+ *   v2 면(`.v2-steps` · `.v2-report`)은 바탕이 다크 없이 늘 밝다(`tokens-v2.css` 다크 블록 0) — 그 위에서 다크 글자(#9A958C)는 2.85:1 이다(D-C1 · qa-C).
+ *   그 축은 T8 이 본다: 다크 미디어에서 v2 면 안의 글자색 = 면 범위 재선언의 해결 값을 **v2 면 실제 바탕**에 대 ≥4.5.
+ *   T8 도 정적 계산이다 — 실제 브라우저 OS 다크 렌더(computedStyle)는 안 본다.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -61,10 +65,10 @@ const declsOf = (name) => [...TOKENS.matchAll(new RegExp('(?<![\\w-])' + name.re
 const HELP = '--action-help-fg';
 const DEST = '--action-destructive-fg';
 
-test('T1 ★두 토큰 값 — 라이트 정의 값 그대로(#6E6A63 · #795475) · 선언 개수 3(라이트 1 + 다크 2)', () => {
+test('T1 ★두 토큰 값 — 라이트 정의 값 그대로(#6E6A63 · #795475) · 선언 개수 — help 4(라이트 1 + 다크 2 + v2 면 고정 1) · destructive 3', () => {
   const h = declsOf(HELP);
   const d = declsOf(DEST);
-  assert.equal(h.length, 3, `${HELP} 선언 수 ${h.length}`);
+  assert.equal(h.length, 4, `${HELP} 선언 수 ${h.length}`);
   assert.equal(d.length, 3, `${DEST} 선언 수 ${d.length}`);
   assert.equal(h[0].toUpperCase(), '#6E6A63');
   assert.equal(d[0].toUpperCase(), '#795475');
@@ -85,10 +89,11 @@ test('T2 ★라이트 대비 ≥ 4.5 (정의대로 재계산) — 안내 vs bg/s
 
 test('T3 ★다크 — 두 다크 블록이 같은 역할의 기존 다크 토큰으로 재선언(새 색 0) · 그 해결 값 대비 ≥ 4.5', () => {
   const h = declsOf(HELP), d = declsOf(DEST);
-  assert.deepEqual(h.slice(1), ['var(--color-text-muted)', 'var(--color-text-muted)']);
+  assert.deepEqual(h.slice(1, 3), ['var(--color-text-muted)', 'var(--color-text-muted)']);
   assert.deepEqual(d.slice(1), ['var(--token-caution-fg)', 'var(--token-caution-fg)']);
   // 다크 해결 값 = tokens.css 두 다크 블록의 선언(index 1,2).
   const mutedDark = declsOf('--color-text-muted').slice(1);
+  assert.equal(declsOf(HELP + '-on-light').length, 1, '고정 토큰은 :root 에만(다크 재선언 0)');
   const cautionDark = declsOf('--token-caution-fg').slice(1);
   const bgDark = declsOf('--color-bg').slice(1);
   const surfDark = declsOf('--color-surface').slice(1);
@@ -98,6 +103,65 @@ test('T3 ★다크 — 두 다크 블록이 같은 역할의 기존 다크 토�
       assert.ok(ratio(mutedDark[i], on) >= 4.5, `다크 안내 ${mutedDark[i]}/${on} ${ratio(mutedDark[i], on).toFixed(3)}`);
       assert.ok(ratio(cautionDark[i], on) >= 4.5, `다크 삭제 ${cautionDark[i]}/${on} ${ratio(cautionDark[i], on).toFixed(3)}`);
     }
+  }
+});
+
+/* ── T8 ★바탕이 다크를 따르지 않는 면(v2) 위의 안내 글자 ───────────────────
+   적용 9자리 점검표(audit): 자리 → 실제 바탕이 다크 테마를 따르는가. 목록은 `_workspace/0430/fxc/audit.txt` 와 같다. */
+const AUDIT = {
+  '.t-faint': 'mixed', // v1 면(다크 추종) + v2 면 안 OptionalFold(고정 라이트) 둘 다 받는다 → 면 범위 고정이 필요
+  '.room-code__hint': 'follows',
+  '.toggle-row__hint': 'follows',
+  '.settings-row__hint': 'follows',
+  '.date-temp__caption': 'follows',
+  '.lead-pool__caption': 'follows',
+  '.lead-badge-suffix': 'follows',
+  '.v2-steps__face-note': 'fixed-light',
+  '.settings-row--danger .settings-row__label': 'follows',
+};
+/** 값 해결: hex 면 그대로, var(--x) 면 tokens.css 의 그 이름 idx 번째 선언(0 라이트 · 1/2 다크)을 따라간다. */
+function resolveHex(v, idx) {
+  let cur = v;
+  for (let n = 0; n < 6; n += 1) {
+    if (/^#[0-9a-f]{6}$/i.test(cur)) return cur;
+    const m = cur.match(/^var\((--[\w-]+)\)$/);
+    assert.ok(m, `해결 못 하는 값 ${cur}`);
+    const ds = declsOf(m[1]);
+    cur = ds[Math.min(idx, ds.length - 1)];
+  }
+  assert.fail(`var 체인이 길다 ${v}`);
+}
+/** tokens.css 안 「면 범위 재선언」: 선택자 머리에 face 클래스가 들어 있고 몸통에 name 을 선언하는 규칙의 값. */
+function faceScopedDecl(face, name) {
+  for (const m of TOKENS.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const heads = m[1].split(',').map((s) => s.trim());
+    if (!heads.includes(face)) continue;
+    const v = decl(m[2], name);
+    if (v) return v;
+  }
+  return null;
+}
+
+test('T8 ★v2 면(다크 없는 바탕) 위 안내 글자는 다크 미디어에서도 라이트 값 — 해결 값을 v2 실제 바탕에 대 ≥ 4.5 + 점검표 9자리 분류', () => {
+  // 전제: v2 면 바탕은 다크를 안 따른다. (전제가 깨지면 이 시험이 먼저 운다.)
+  for (const [n, css] of [['tokens-v2', V2], ['v2-couple', V2COUPLE], ['v2-today', strip(read('public/assets/v2-today.css'))], ['v2-report', strip(read('public/assets/v2-report.css'))], ['v2-board', strip(read('public/assets/v2-board.css'))]]) {
+    assert.equal(/prefers-color-scheme|data-theme/.test(css), false, `${n}.css 에 다크 블록이 생겼다 — 전제 변경, T8 재검토`);
+  }
+  assert.equal(/data-theme/.test(read('public/index.html')), false, 'index.html 에 data-theme 이 생겼다');
+  assert.equal(Object.keys(AUDIT).length, 9, '점검표 9자리');
+  assert.ok(Object.values(AUDIT).some((k) => k === 'fixed-light') && Object.values(AUDIT).some((k) => k === 'mixed'));
+  const pageBg = decl(blocks(V2, ':root')[0], '--v2-surface-page');
+  const bgs = [pageBg, decl(blocks(V2, ':root')[0], '--v2-surface-card'), decl(blocks(V2, ':root')[0], '--v2-surface-sunken')];
+  for (const face of ['.v2-steps', '.v2-report']) {
+    const scoped = faceScopedDecl(face, HELP);
+    // 다크 미디어(idx 1)에서의 v2 면 안 글자색: 면 범위 재선언이 있으면 그 해결 값, 없으면 :root 다크 값 그대로.
+    const darkEff = resolveHex(scoped || declsOf(HELP)[1], 1);
+    for (const on of bgs) {
+      const r = ratio(darkEff, on);
+      assert.ok(r >= 4.5, `${face} 다크 안내 글자 ${darkEff} on ${on} = ${r.toFixed(3)} < 4.5 (면 범위 재선언 ${scoped})`);
+    }
+    // 라이트 쪽과 같은 값(고정) — 면이 테마를 안 따르니 글자도 안 따른다.
+    assert.equal(darkEff.toUpperCase(), '#6E6A63', `${face} 다크 글자는 라이트 값에 고정`);
   }
 });
 
@@ -140,7 +204,7 @@ test('T6 ★전역 값 불변 — 장식·데이터 색과 faint 자체 값 · �
   const all = [TOKENS, V2, BASE, V2COUPLE].join('\n');
   const actionNames = new Set([...all.matchAll(/(?<![\w-])(--action-[\w-]+)\s*:/g)].map((m) => m[1]));
   // 기존 `--action-btn-border`(3b 복사 버튼 보더 · CT-1 이전부터 있음)만 허용 — 이번에 새로 생긴 이름은 글자 둘뿐.
-  assert.deepEqual([...actionNames].sort(), [DEST, HELP, '--action-btn-border'].sort(), `--action-* 토큰 — ${[...actionNames]}`);
+  assert.deepEqual([...actionNames].sort(), [DEST, HELP, HELP + '-on-light', '--action-btn-border'].sort(), `--action-* 토큰 — ${[...actionNames]}`);
   assert.equal(/--action-[\w-]*-bg/.test(all), false, '버튼 배경 토큰(--action-*-bg)을 만들지 않는다');
 });
 
