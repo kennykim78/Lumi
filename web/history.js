@@ -132,6 +132,8 @@ export function saveHistory(snapshot) {
   const list = readAll().filter((h) => h && h.roomId !== snapshot.roomId);
   // R6c: 같은 방을 다시 열어도 「지금은 괜찮아요」 표지는 산다(꺼짐 = prev 에 이 키가 없어 무동작).
   if (prev && prev.replayDismissed === true && snapshot.replayDismissed !== true) snapshot = { ...snapshot, replayDismissed: true };
+  // R6d: 같은 방을 다시 열어도 봉인(「오늘은 여기까지」)은 산다(꺼짐 = prev 에 이 키가 없어 무동작).
+  if (prev && prev.seal && !snapshot.seal) snapshot = { ...snapshot, seal: prev.seal };
   list.unshift(snapshot);
   writeAll(list.slice(0, MAX));
 }
@@ -164,6 +166,53 @@ export function markReplayDismissed(roomId) {
   if (i < 0) return;
   list[i] = { ...list[i], replayDismissed: true };
   writeAll(list);
+}
+
+/**
+ * ★R6d(플래그 boardSeal) — 「오늘은 여기까지」: 그 방 기록에 봉인 표지 `{n, at}` 하나(안 연 카드 수 · 누른 시각 ms)를 단다.
+ *   **판 전체 대상** — 이름 · 카드 id · 멤버 지목 0. 같은 `lumi:history` 기록 안(새 키 0 · 서버 0 · 내 데이터 삭제가 기록째 지운다).
+ *   방 id 없음 · 기록 없음 · n 이 정수 아님 · at 이 유한수 아님 = 무동작.
+ * @param {string} roomId
+ * @param {{n: number, at: number}} seal
+ */
+export function markSealed(roomId, seal) {
+  if (!seal || !Number.isInteger(seal.n) || !Number.isFinite(seal.at)) return;
+  const list = readAll();
+  const i = list.findIndex((h) => h && h.roomId === roomId);
+  if (i < 0) return;
+  list[i] = { ...list[i], seal: { n: seal.n, at: seal.at } };
+  writeAll(list);
+}
+
+/** ★R6d — 봉인한 뒤 마지막 카드를 열었다 = 봉인을 거둔다. 기록 없음 = 무동작. */
+export function unseal(roomId) {
+  const list = readAll();
+  const i = list.findIndex((h) => h && h.roomId === roomId);
+  if (i < 0 || !list[i].seal) return;
+  const { seal: _gone, ...rest } = list[i];
+  list[i] = rest;
+  writeAll(list);
+}
+
+/**
+ * ★R6d — 「다음 모임 개봉」: 다른 방의 모임이 **봉인 시각보다 늦게** 열렸으면 그 봉인에 `releasedAt` 을 단다(이미 연 것은 다시 안 센다).
+ *   ⚠️기기 시계 의존 — `nowMs` 는 **호출부가 준 값**이다(이 함수는 시계를 읽지 않는다 · 시험은 가짜 시계). 같은 방 · 같은 시각 · 더 이른 시각 = 안 열림.
+ *   화면에 무엇을 그리는지는 컴프(22h)에 글자가 없어 정하지 않았다 — 상태 표지만 만든다.
+ * @param {string} currentRoomId 지금 열린 모임의 방 id
+ * @param {number} nowMs 지금(기기 시계 ms · 주입)
+ * @returns {number} 이번에 연 봉인 수
+ */
+export function releaseSeals(currentRoomId, nowMs) {
+  if (!Number.isFinite(nowMs)) return 0;
+  const list = readAll();
+  let n = 0;
+  const next = list.map((h) => {
+    if (!h || h.roomId === currentRoomId || !h.seal || h.seal.releasedAt != null || !(nowMs > h.seal.at)) return h;
+    n += 1;
+    return { ...h, seal: { ...h.seal, releasedAt: nowMs } };
+  });
+  if (n > 0) writeAll(next);
+  return n;
 }
 
 /** 최신순 히스토리 목록. @returns {object[]} */

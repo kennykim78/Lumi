@@ -1632,6 +1632,41 @@ svg {
 }
 /* R6c 리플레이 끝 */
 
+/* R6d 봉인 시작 */
+/* 봉인 카드(live 14f · 반입본 22h) — 점선 카드 + 「오늘은 여기까지」. 토큰만(인라인 hex 0 · 새 토큰 정의 0 · 모션 0 — 22h 에 모션 규정이 없다).
+   컴프 값 중 토큰이 없는 것(연보라 면 · 연보라 점선 · 썸네일 그라데이션 · 반경 24 · 16.5px · 13.5px — 원값은 커밋 문)은 기존 토큰으로 대신했다(통 B 후보).
+   `--ritual-*` 는 「교차 역할 참조 금지」(tokens.css §2.15)라 같은 값이어도 빌리지 않았다. */
+.board-seal { display: flex; flex-direction: column; gap: var(--space-lg); }
+.board-seal[hidden] { display: none; }
+.board-seal__face {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-xl) var(--space-xl);
+  background: var(--palette-violet-tint);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.board-seal__thumb { flex: none; width: 56px; height: 74px; background: var(--palette-violet-tint); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.board-seal__body { flex: 1; min-width: 0; }
+.board-seal__title { font-size: var(--type-input-size); font-weight: 600; line-height: 1.45; word-break: keep-all; color: var(--color-text); }
+.board-seal__caption { margin-top: var(--space-sm); font-size: var(--type-caption-size); line-height: 1.6; color: var(--color-text-muted); }
+.board-seal__done {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  font: inherit;
+  font-size: var(--type-body-size);
+  font-weight: 600;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.board-seal__done:disabled { color: var(--color-text-faint); cursor: default; }
+/* R6d 봉인 끝 */
+
 
 /* V6-4c 콤프 3d "오늘의 케미 1위" 강조 카드: 좌(하트 eyebrow + {A}♥{B}) + 우(큰 점수 + band 도트). */
 .board-chemi-hero {

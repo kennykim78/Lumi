@@ -23,6 +23,7 @@ import { createEcho } from './boardEcho.js';
 import { aggregateTexts } from './boardAggregateText.js';
 import { createRecital, recitalPages } from './boardRecital.js';
 import { createEventCard, createEventRounds } from './boardEvent.js';
+import { createSealCard } from './boardSeal.js';
 /** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */
 const KIND_KEY = {
   bestMatch: 'card.bestMatch',
@@ -760,6 +761,8 @@ export function BoardView(board, labels, onShare) {
     /* ★R4-14c(행 10) — Echo 캡션. 시드 = 엔진이 이미 낸 `board.seed`(새 축 0). 시드 · 방 id 가 없는 보드엔 안 선다(추측으로 안 채운다). */
     const echo = (Number.isInteger(board && board.seed) && board.roomId != null)
       ? createEcho(t, board, labels.motion || {}) : null;
+    /* ★R6d(행 8 · 플래그 `boardSeal`) — `labels.seal` 이 있을 때만 봉인 카드(안 연 카드 하나 · 「오늘은 여기까지」). 꺼짐 = 키가 아예 없어 이 줄이 안 돈다(바이트 동일). 판 전체 대상 · 이름 0. */
+    const seal = labels.seal ? createSealCard(t, labels.seal) : null;
     const sync = () => {
       for (const it of qItems) {
         const shown = state.isShown(it.id);
@@ -773,11 +776,13 @@ export function BoardView(board, labels, onShare) {
       }
       for (const n of qWrap) n.hidden = state.act() !== 3;
       if (panel) panel.update();
+      if (seal) seal.update(state);
       rememberQueue(memKey, state);
     };
     panel = createQueuePanel(t, state, { memberCount, onChange: sync });
     qSlot.appendChild(panel.el);
     if (echo) qSlot.appendChild(echo.el);
+    if (seal) qSlot.appendChild(seal.el);
     sync();
     /* ★D-B2(0430 · FX-B) — 돌아온 판: 이탈 때 Echo 타이머를 끊었고 「판마다 1」은 안 소진됐으니, 복원된 마지막 공개를 기준으로 다시 건다(이미 떴던 판이면 onReveal 이 막는다). */
     if (echo && restoredAny) echo.onReveal();

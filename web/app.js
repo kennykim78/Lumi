@@ -166,6 +166,9 @@ import {
   pickDeltaLine,
   clearHistory,
   markReplayDismissed,
+  markSealed,
+  unseal,
+  releaseSeals,
 } from './history.js';
 /* ★R6c(플래그 boardReplay) — 다음날 Replay 홈 카드 + 히스토리 목록 + 사람 탭 머리 「지난 모임 ›」. 꺼짐 = 아래 호출부가 아무 일도 안 한다. */
 import {
@@ -6198,6 +6201,8 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
         ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}),
       })
     );
+    // R6d(플래그 boardSeal · 기본 꺼짐) — 이 모임이 열렸으니 **다른 방**의 봉인을 연다(기기 시계 의존: 방 열린 시각 한 번 읽은 값을 그대로 넘긴다 · 서버 0).
+    if (flag('boardSeal')) releaseSeals(latestRoom.id, openedAtMs);
 
     // ★ 조사 적용: 카드 line 을 화면/공유 직전 로케일 해소(엔진 memo 는 불변).
     const displayBoard = localizeBoard(board, getLanguage());
@@ -6251,6 +6256,8 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
           locale: getLanguage(),
           // R4-14a(플래그 boardQueue · 기본 꺼짐) — 꺼짐이면 이 키가 **아예 없다**(보드 화면 바이트 동일).
           ...(flag('boardQueue') ? { queue: true } : {}),
+          // R6d(플래그 boardSeal · 기본 꺼짐 · 호스트 기기만) — 꺼짐이면 이 키가 **아예 없다**. 「오늘은 여기까지」 = 위 T4 기록에 봉인 {n, at} 하나(이름 0 · 서버 0) · 마지막을 열면 거둔다.
+          ...(flag('boardSeal') ? { seal: { onSeal: (n) => markSealed(latestRoom.id, { n, at: Date.now() }), onUnseal: () => unseal(latestRoom.id) } } : {}),
           // R6b(플래그 boardEvent · 기본 꺼짐) — 꺼짐이면 이 키가 **아예 없다**(보드 화면 · 요청 본문 바이트 동일). 「이 결과 저장」= 위 T4 스냅샷(닉네임 · 점수만)을 같은 방식으로 다시 쓴다.
           ...(flag('boardEvent') ? { event: { onSave: () => saveHistory(buildSnapshot(latestRoom, board, { date: todayStr(), closeFriends: spicyOn, anonymousLabel: t('party.anonymousMember'), ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}) })) } } : {}),
           // V6-1 콤프 3d 무드 헤더(피치+해 마스코트+방이름/인원). 방 이름 부재 → board.title,

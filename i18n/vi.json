@@ -758,6 +758,11 @@
       "emptyTitle": "[VI-TODO] 아직 다시 볼 모임이 없어요",
       "emptyHint": "[VI-TODO] 함께한 모임이 여기 하나씩 쌓여요"
     },
+    "seal": {
+      "title": "[VI-TODO] 카드 하나는 안 열었어요",
+      "caption": "[VI-TODO] 다음 모임에서 열려요",
+      "done": "[VI-TODO] 오늘은 여기까지"
+    },
     "emptySlot": {
       "title": "[VI-TODO] 오늘은 이 카드가 없어요",
       "hint": "[VI-TODO] 빠진 사람이 많은 날엔 건너뛰어요",

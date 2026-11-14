@@ -87,6 +87,11 @@ const DEFAULT_FLAGS = Object.freeze({
    *   켜는 길 = `lumi:flagOverrides` 한 곳(브라우저 1대) · 켜는 커밋은 G-open 몫(이 웨이브 켜기 0).
    *   꺼짐 = 보드 화면 · 요청 본문 · 스냅샷 바이트 동일(호출부가 `replay` · `replayRow` · `historyEntry` 키를 **아예 안 넣고** 목록 라우트는 열리지 않는다). */
   boardReplay: false,
+  /* ★2026-11-14(R6d · 판정 `0430` §4-3 행 8 · `0411` §4 행 7 · 판 반입본 22h=14f) — **옛 파티 보드** 봉인 카드(「카드 하나는 안 열었어요」 · 「오늘은 여기까지」).
+   *   **기본 false** · 국가 설정(`locale/kr` · `locale/vn`)에 **넣지 않는다** — KR 도 꺼짐. 큐(`boardQueue`)가 서 있는 판에서만 의미가 있다(안 연 카드 = 큐 개념).
+   *   켜는 길 = `lumi:flagOverrides` 한 곳(브라우저 1대) · 켜는 커밋은 G-open 몫(이 웨이브 켜기 0).
+   *   꺼짐 = 보드 화면 · 요청 본문 · 스냅샷 바이트 동일(호출부가 `seal` 키를 **아예 안 넣고** 개봉 호출도 안 한다). 호스트 기기 로컬(`lumi:history`)만 · 서버 0. */
+  boardSeal: false,
 });
 
 /**

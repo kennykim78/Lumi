@@ -1,0 +1,57 @@
+/**
+ * LUMI — 옛 파티 보드 「봉인 카드 14f」 (web glue · 빌드리스 ESM)
+ * 정본 = 반입본 `22h`(0430 §4-3 행 8 · R6d · 플래그 `boardSeal`) — 점선 카드 「카드 하나는 안 열었어요 / 다음 모임에서 열려요」 + 「오늘은 여기까지」.
+ *
+ * 규칙(반입본 그대로): 진행률 · 통계 · 「참여 100%」 0 · **판 전체 대상** — 이름 · 멤버 지목 · 1/N 0(콜백에도 안 넘긴다) ·
+ *   안 연 카드 하나를 다음 모임 훅으로 잇는 점선 카드(강조 아님). 22h 에는 모션 규정이 없다 — 14b 박자(web/boardFlip.js)를 걸지 않았다(새 값 0).
+ * 22h 의 위 카드(「… 덕분에 완성됐네요」 — 사람 이름 하나로 마침)는 **한 사람을 지목**하므로 만들지 않았다.
+ * 이 모듈은 큐 상태만 읽는다 — 엔진 · 시드 · 서버 · 저장 · 시계에 닿지 않는다(저장 · 개봉은 호출부가 준 콜백이 한다).
+ *
+ * @module web/boardSeal
+ */
+
+const mk = (tag, cls, text) => {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text != null) el.textContent = text;
+  return el;
+};
+
+/**
+ * 봉인 카드 + 「오늘은 여기까지」. 서는 때 = 열린 카드가 1장 이상이고 안 연 카드가 정확히 1장(컴프 글자가 「하나」 — 다른 수의 글자는 없다).
+ * @param {(key: string, vars?: object) => string} t
+ * @param {{onSeal?: (n: number) => void, onUnseal?: () => void}} [ctx]
+ * @returns {{el: HTMLElement, update: (state: {remaining: () => number, openedCount: () => number}) => void}}
+ */
+export function createSealCard(t, ctx = {}) {
+  const el = mk('section', 'board-seal');
+  const thumb = mk('span', 'board-seal__thumb');
+  thumb.setAttribute('aria-hidden', 'true');
+  const body = mk('div', 'board-seal__body');
+  body.append(mk('div', 'board-seal__title', t('board.seal.title')), mk('div', 'board-seal__caption', t('board.seal.caption')));
+  const face = mk('div', 'board-seal__face');
+  face.append(thumb, body);
+  const done = mk('button', 'board-seal__done tap', t('board.seal.done'));
+  done.type = 'button';
+  el.append(face, done);
+  el.hidden = true;
+
+  let sealed = false;
+  done.addEventListener('click', () => {
+    if (done.disabled || sealed) return;
+    sealed = true;
+    done.disabled = true;   // 한 번만 — 눌린 뒤 비활성(새 글자 0)
+    if (typeof ctx.onSeal === 'function') ctx.onSeal(1);
+  });
+
+  const update = (state) => {
+    const remaining = state.remaining();
+    el.hidden = !(remaining === 1 && state.openedCount() >= 1);
+    // 봉인한 뒤 마지막 카드를 열었다 = 봉인을 거둔다(한 번).
+    if (sealed && remaining === 0) {
+      sealed = false;
+      if (typeof ctx.onUnseal === 'function') ctx.onUnseal();
+    }
+  };
+  return { el, update };
+}
