@@ -475,14 +475,18 @@ function renderEmptySlotCard(kind, labelOf, t, ctx = {}) {
   el.dataset.slot = kind;
   const head = document.createElement('div');
   head.className = 'board-card__head';
-  const emoji = document.createElement('span');
-  emoji.className = 'board-card__emoji';
-  emoji.textContent = '·';
-  emoji.setAttribute('aria-hidden', 'true');
+  /* ★집계 빈 자리 카드 = **명시 키** 「모임 성향」 · 아이콘 0(0431 §3 ⓘ · 22d 타일 꼴 「라벨 + 제목」). kindLabeler 폴백은 안 쓴다. */
+  const isAgg = kind === 'aggregate';
   const label = document.createElement('span');
   label.className = 'board-card__label';
-  label.textContent = labelOf(kind);
-  head.appendChild(emoji);
+  label.textContent = isAgg ? t('board.aggregate.label') : labelOf(kind);
+  if (!isAgg) {
+    const emoji = document.createElement('span');
+    emoji.className = 'board-card__emoji';
+    emoji.textContent = '·';
+    emoji.setAttribute('aria-hidden', 'true');
+    head.appendChild(emoji);
+  }
   head.appendChild(label);
   /* 인원 미달인가 — `MIN_MEMBERS_BY_KIND` 를 **다시 적지 않고** 그 표를 부른다(규칙은 한 곳). */
   const members = Number.isFinite(ctx.memberCount) ? ctx.memberCount : null;
@@ -524,6 +528,13 @@ function renderAggregateCard(agg, t) {
   const text = aggregateTexts(agg, t);   // 글자 해소 = web/boardAggregateText.js(낭독 모드와 한 곳 · 범위 밖이면 터진다)
   const el = document.createElement('div');
   el.className = 'board-card board-card--aggregate';
+  const head = document.createElement('div');   // 라벨 행(아이콘 0) — 빈 집계 카드와 같은 「모임 성향」(0431 §3 ⓘ)
+  head.className = 'board-card__head';
+  const label = document.createElement('span');
+  label.className = 'board-card__label';
+  label.textContent = t('board.aggregate.label');
+  head.appendChild(label);
+  el.appendChild(head);
   const title = document.createElement('p');
   title.className = 'board-card__line';   // 제목 = 본문층(부연만 캡션층)
   title.textContent = text.title;

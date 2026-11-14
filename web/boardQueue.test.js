@@ -35,7 +35,11 @@ beforeEach(() => { Q._resetQueueMemoryForTest(); });
 
 /** HEAD(3596276) 사본에서 `_workspace/0429/scratch/off-sha.mjs` 로 잰 꺼짐 직렬화 sha. 이 R4 커밋들이 보드 DOM 을 일부러 바꾸면 같은 도구로 다시 재서 갱신한다. */
 /* ★의도된 델타 1건(0430 · 총괄 15:55 라이브 결함 수정): 옛 sha b071b2b0…5763 → 새 sha 4efdc3ca…584d. 차이 = fixture four-cf 의 집계 빈 자리 카드 머리 라벨 1 노드 «최고의 케미» → «»(빈 라벨). 새 직렬화에 그 1 노드만 되넣으면 옛 sha 가 복원된다(실측) — 다른 델타 0. */
-const OFF_SHA_HEAD = '4efdc3ca835c3acb8bbe33ad1bad50ee64bbcb7b5af2b5101b126c4f782c584d';
+/* ★의도된 델타 2번째(0431 행 1 AGG-L · 라이브 결함 잔여 · §3 ⓘ): 옛 sha 4efdc3ca…584d → 새 sha d43f9972…de81. 새 직렬화를 JSON 으로 파싱해 세니 델타 = **2 fixture · 4 노드 변화**, 다른 델타 0:
+ *   ① six-open(채워진 집계 카드) — 머리 행 `board-card__head`(div) + 라벨 `board-card__label`(span «모임 성향») 2 노드가 제목 위에 **추가**(아이콘 0).
+ *   ② four-cf(집계 빈 자리 카드) — 머리 행의 점 아이콘 `board-card__emoji «·»` 1 노드 **제거** + 라벨 글자 «» → «모임 성향» 1 노드.
+ *   그 노드만 옛 값으로 되돌리면(①의 두 노드 삭제 · ②의 점 아이콘 복원 + 라벨 비움) 옛 sha 4efdc3ca…584d 가 복원된다(실측 · `_workspace/0431/agg/sha-delta.mjs`). */
+const OFF_SHA_HEAD = 'd43f997289838190e36cd957e1bfcd76f6a8b0f0e65fed513a1913584241de81';
 
 const onLabels = (extra = {}) => ({ ...offLabels(t), queue: true, ...extra });
 const render = (board, labels) => BoardView(board, labels, () => {});

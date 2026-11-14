@@ -33,7 +33,7 @@ const H = await import('./history.js');
 const P = await import('./savedPeople.js');
 const R = await import('./boardReplay.js');
 
-const OFF_SHA_HEAD = '4efdc3ca835c3acb8bbe33ad1bad50ee64bbcb7b5af2b5101b126c4f782c584d';
+const OFF_SHA_HEAD = 'd43f997289838190e36cd957e1bfcd76f6a8b0f0e65fed513a1913584241de81';
 
 const WANT = {
   'board.replay.title': '어제 그 모임, 다시 볼까요?',

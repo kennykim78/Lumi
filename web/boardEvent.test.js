@@ -38,7 +38,7 @@ const { flag, _resetFlags, _setFlagsForTest } = await import('./flags.js');
 beforeEach(() => { Q._resetQueueMemoryForTest(); });
 
 /** boardQueue.test.js 의 OFF_SHA_HEAD 와 같은 값이어야 한다(E3 가 그 파일에서 읽어 대조한다). */
-const OFF_SHA_HEAD = '4efdc3ca835c3acb8bbe33ad1bad50ee64bbcb7b5af2b5101b126c4f782c584d';
+const OFF_SHA_HEAD = 'd43f997289838190e36cd957e1bfcd76f6a8b0f0e65fed513a1913584241de81';
 
 const WANT = {
   'board.event.badge': '이번 모임 구성',

@@ -772,6 +772,7 @@
       "ruleHint": "기울면 그때 보여드려요"
     },
     "aggregate": {
+      "label": "모임 성향",
       "title": "비슷한 사람이 많이 모였어요",
       "line": {
         "wood": "{count}이 목(木)이에요",

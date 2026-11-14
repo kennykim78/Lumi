@@ -287,7 +287,31 @@ test('H1 ★집계 빈 자리 카드는 머리 라벨을 「최고의 케미」 
     assert.ok(n, `${slot} 빈 자리 카드가 있어야 한다(전제)`);
     return byClass(n, 'board-card__label').map((x) => x._text || '').join('');
   };
-  assert.equal(labelOfSlot('aggregate'), '', '집계 카드 머리에 다른 종류의 이름(최고의 케미)이 붙으면 거짓 표시다');
+  /* ★0431 §3 ⓘ — 빈 라벨(점 하나만 남던 것)에서 **명시 키** 「모임 성향」 으로. kindLabeler 폴백은 여전히 금지다(아래 H3). */
+  assert.equal(labelOfSlot('aggregate'), tr('board.aggregate.label'), '집계 빈 카드 머리 라벨 = 모임 성향(명시 키)');
+  assert.equal(tr('board.aggregate.label'), '모임 성향', '반입본 22c·22d 글자');
   assert.notEqual(labelOfSlot('aggregate'), tr('card.bestMatch'));
   assert.equal(labelOfSlot('moodMaker'), tr('card.moodMaker'), '대조군: 아는 종류의 라벨은 그대로다');
+});
+
+test('H2 ★채워진 집계 카드에도 같은 라벨 행(모임 성향)이 있다 — 제목 위 · 아이콘 0', () => {
+  let board = null;
+  for (let n = 4; n <= 10 && !board; n++) {
+    for (let k = 0; k < 40 && !board; k++) {
+      const b = generateBoard(roomOf(n, `r-agg-fill-${n}-${k}`), pack(), { closeFriends: true });
+      if (b.aggregate && b.aggregate.shown) board = b;
+    }
+  }
+  assert.ok(board, '전제: 집계가 공개되는 판이 있어야 한다');
+  const card = byClass(render(board), 'board-card--aggregate')[0];
+  assert.ok(card, '채워진 집계 카드가 있어야 한다');
+  assert.deepEqual(byClass(card, 'board-card__label').map((x) => x._text), [tr('board.aggregate.label')]);
+  assert.equal(byClass(card, 'board-card__emoji').length, 0, '아이콘 0(22d 타일 꼴 — 라벨 + 제목)');
+  assert.equal(card.children[0].className, 'board-card__head', '라벨 행이 맨 위다');
+});
+
+test('H3 ★kindLabeler 폴백 금지 유지 — 모르는 종류(예: aggregate)를 labelOf 로 물으면 빈 라벨이다', () => {
+  const src = readFileSync(join(ROOT, 'web/boardView.js'), 'utf8');
+  assert.match(src, /KIND_KEY\[kind\] \? t\(KIND_KEY\[kind\]\) : ''/, 'kindLabeler 는 모르는 종류에 빈 문자열을 낸다');
+  assert.equal(/KIND_KEY\s*=\s*\{[^}]*aggregate/.test(src), false, 'aggregate 를 KIND_KEY 에 넣어 폴백/라벨을 우회하지 않는다');
 });

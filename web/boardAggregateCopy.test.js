@@ -80,12 +80,13 @@ const LINE = {
   wood: '이 목(木)이에요', fire: '이 화(火)예요', earth: '이 토(土)예요', metal: '이 금(金)이에요', water: '이 수(水)예요',
 };
 
-test('B1 ★새 ko 키는 정확히 15 — 제목 1 · 부연 5 · 수 9 (옛 넷은 없다)', () => {
+test('B1 ★ko 키는 정확히 16 — 라벨 1(0431 AGG-L) · 제목 1 · 부연 5 · 수 9 (옛 넷은 없다)', () => {
   const agg = ko.board.aggregate;
   const flat = [];
   const go = (o, p) => { for (const [k, v] of Object.entries(o)) (typeof v === 'object' ? go(v, `${p}.${k}`) : flat.push(`${p}.${k}`)); };
   go(agg, 'board.aggregate');
-  assert.equal(flat.length, 15, `board.aggregate.* 리프 ${flat.length} — ${flat.join(' ')}`);
+  assert.equal(flat.length, 16, `board.aggregate.* 리프 ${flat.length} — ${flat.join(' ')}`);
+  assert.equal(agg.label, '모임 성향', '라벨 = 반입본 22c·22d 글자(0431 §3 ⓘ)');
   assert.ok(typeof agg.title === 'string');
   assert.deepEqual(Object.keys(agg.line).sort(), [...ELEMENTS].sort(), '부연 다섯 = 엔진 원소 키 그대로');
   assert.deepEqual(Object.keys(agg.count).map(Number).sort((a, b) => a - b), reachableNs(), '수 키 = 정의대로 다시 잰 범위');
@@ -93,7 +94,7 @@ test('B1 ★새 ko 키는 정확히 15 — 제목 1 · 부연 5 · 수 9 (옛 �
   const viKeys = []; const goV = (o, p) => { for (const [k, v] of Object.entries(o)) (typeof v === 'object' ? goV(v, `${p}.${k}`) : viKeys.push([`${p}.${k}`, v])); };
   goV(vi.board.aggregate, 'board.aggregate');
   assert.deepEqual(viKeys.map((x) => x[0]).sort(), flat.sort(), 'vi 키 = ko 키(패리티)');
-  assert.equal(viKeys.filter(([, v]) => String(v).startsWith('[VI-TODO]')).length, 15, 'vi 15 전부 [VI-TODO]');
+  assert.equal(viKeys.filter(([, v]) => String(v).startsWith('[VI-TODO]')).length, 16, 'vi 16 전부 [VI-TODO]');
 });
 
 test('B2 ★범위: 집계 카드가 뜰 수 있는 n 은 MIN_EITHER_SIDE ~ PARTY_MAX−MIN_EITHER_SIDE(= 2~10) — 정의대로 다시 계산', () => {
@@ -110,8 +111,9 @@ test('B3 ★원소 5 × 수 9 전부 — 제목 1 + 부연 1 · 부연 = 「{고
       const el = renderAgg(traitKey, n);
       const cards = byClass(el, 'board-card--aggregate');
       assert.equal(cards.length, 1, `${traitKey}/${n}: 집계 카드 하나`);
-      const kids = cards[0].children;
-      assert.equal(kids.length, 2, `${traitKey}/${n}: DOM 줄 = 제목 1 + 부연 1 (찾은 ${kids.length})`);
+      const [labelRow, ...kids] = cards[0].children;   // 0431 AGG-L — 맨 위 라벨 행(모임 성향) 뒤로 제목 1 + 부연 1
+      assert.equal(labelRow.className, 'board-card__head', `${traitKey}/${n}: 맨 위 = 라벨 행`);
+      assert.equal(kids.length, 2, `${traitKey}/${n}: 라벨 행 뒤 DOM 줄 = 제목 1 + 부연 1 (찾은 ${kids.length})`);
       assert.equal(kids[0]._text, '비슷한 사람이 많이 모였어요');
       assert.equal(kids[1]._text, `${NATIVE[n]}${LINE[traitKey]}`);
       assert.equal(byClass(el, 'board-card__ratio').length, 0, 'ratio 줄 0');
