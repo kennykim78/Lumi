@@ -182,7 +182,10 @@ export const ART_STATUS = [
   { art: '14d', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R6 — Event(틀 1 + 내용 교체) · 3종 변형은 14j 로 도착' },
   { art: '14e', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R6 — Replay 홈 버전 · 히스토리 행은 14i 로 도착' },
   { art: '14f', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R6 — Completion · 봉인(2026-08-19 지시 0048 §1 감독 판정으로 R4→R6 · 동결 :188 G-3)' },
-  { art: '14g', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R4 — 낭독 모드(우상단 "작게 보기" 토글)' },
+  { art: '14g', status: '구현됨', impl: 'web/boardRecital.js', arrived: '2026-07-28',
+    note: 'R4 — 낭독 모드(우상단 "작게 보기" 토글). ★0429 §4 행 11 R4-14g 착지(22c 포함): 옛 파티 보드 큐 경로(`labels.queue`)에서 열린 집계 카드 탭이 `web/boardRecital.js` 의 전면 낭독 면을 연다'
+      + '(46 / 24 / 20px · 한 화면 한 카드 · 판 전체 서술인 집계 카드만 — 멤버 이름 0 · 1/N 지목 0 · 전면 탭 1회 = 다음 카드 · 「작게 보기」)'
+      + '(플래그 `boardQueue` 기본 꺼짐 · 켜기 0 · 새 ko 키 3). 잠금 `web/boardRecital.test.js` R1~R7. 픽셀 비교 아님 · 글자 크기 · 색은 토큰이 없어 기존 토큰으로 대신 · 입장 글자는 컴프에 없어 집계 카드 탭 · 실렌더 캡처 360 · 390 은 웨이브 G 몫' },
   { art: '14h', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R6 — 로스터 · 소스 배지' },
   // 2026-08-05 재임포트로 **도착**(turn-16 · +10,627B). 15 계열은 폐기로 결번 — 컴프가 머리말에 명시.
   { art: '14i', status: '미구현', impl: '', arrived: '2026-08-05', note: 'R6 — Replay 히스토리 목록 행(권유 톤 없음) · 14e 의 대기분' },
