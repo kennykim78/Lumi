@@ -354,6 +354,10 @@
   --fixed-surface-line:      #ECE8E1; /* 22f · 22h 1px 외곽 */
   --fixed-surface-on-accent: #FFFFFF; /* 22f 「계속하기」 · 22d 「이 멤버 저장」 버튼 글자 */
   --fixed-surface-label:     #96835F; /* 22d 타일 라벨 「모임 성향」 */
+
+  /* 파스텔 행동 배경 위 흰 글자 = 큰 글자(DS-2a · design.md §2.20 · 0431 §3-3 · 0432 §3-2) — WCAG 1.4.3 큰 글자 3:1. 값 = RC36-Z 반입본 :root. 테마 고정(다크 재선언 0). */
+  --action-label-on-pastel-size:   19px;
+  --action-label-on-pastel-weight: 700;
 }
 
 /**

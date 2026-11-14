@@ -204,7 +204,9 @@ test('T6 ★전역 값 불변 — 장식·데이터 색과 faint 자체 값 · �
   const all = [TOKENS, V2, BASE, V2COUPLE].join('\n');
   const actionNames = new Set([...all.matchAll(/(?<![\w-])(--action-[\w-]+)\s*:/g)].map((m) => m[1]));
   // 기존 `--action-btn-border`(3b 복사 버튼 보더 · CT-1 이전부터 있음)만 허용 — 이번에 새로 생긴 이름은 글자 둘뿐.
-  assert.deepEqual([...actionNames].sort(), [DEST, HELP, HELP + '-on-light', '--action-btn-border'].sort(), `--action-* 토큰 — ${[...actionNames]}`);
+  // DS-2a(0432 §3-2) 가 글자 크기 · 굵기 둘(`--action-label-on-pastel-size` · `-weight`)을 더했다 — 이름은 지시서가 정했고 값은 design.md 2.20 · web/actionLabelLarge.test.js 가 잠근다. 배경 토큰이 아니라 글자 토큰이다.
+  const DS2A = ['--action-label-on-pastel-size', '--action-label-on-pastel-weight'];
+  assert.deepEqual([...actionNames].sort(), [DEST, HELP, HELP + '-on-light', '--action-btn-border', ...DS2A].sort(), `--action-* 토큰 — ${[...actionNames]}`);
   assert.equal(/--action-[\w-]*-bg/.test(all), false, '버튼 배경 토큰(--action-*-bg)을 만들지 않는다');
 });
 

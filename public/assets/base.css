@@ -1533,10 +1533,10 @@ svg {
   color: var(--fixed-surface-ink);
 }
 .board-event__caption { font-size: var(--type-caption-size); line-height: 1.6; color: var(--state-accept-fg); }
-.board-event__actions { display: flex; gap: var(--space-sm); margin-top: var(--space-xs); }
+.board-event__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--space-xs); } /* 행 규칙 · 간격 10 = comp-literal RC36-Z 22f */
 .board-event__save,
 .board-event__continue {
-  flex: 1;
+  flex: 1 1 calc((100% - 10px) / 2);
   min-height: 48px;
   padding: 0 var(--space-lg);
   font: inherit;
@@ -1545,9 +1545,11 @@ svg {
   border-radius: var(--radius-pill);
   cursor: pointer;
 }
+.board-event__actions > .board-event__save,
+.board-event__actions > .board-event__continue { min-width: max-content; } /* 특이도 사유 = 22d 행과 같다(뒤의 .tap 을 이긴다) */
 .board-event__save { background: var(--fixed-surface-paper); border: 1px solid var(--fixed-surface-line); color: var(--fixed-surface-ink); }
 .board-event__save:disabled { color: var(--action-help-fg-on-light); cursor: default; }
-.board-event__continue { background: var(--state-accept-fg); border: 0; color: var(--fixed-surface-on-accent); }
+.board-event__continue { background: var(--state-accept-fg); border: 0; color: var(--fixed-surface-on-accent); font-size: var(--action-label-on-pastel-size); font-weight: var(--action-label-on-pastel-weight); }
 .board-event-rounds { display: flex; gap: var(--space-md); align-items: stretch; }
 .board-event-rounds[hidden] { display: none; }
 .board-event-round {
@@ -1581,7 +1583,7 @@ svg {
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
-  padding: var(--space-xl) var(--space-xl);
+  padding: var(--space-xl) 20px; /* comp-literal RC36-Z 22d — 카드 안쪽 좌우 20(DS-2a · 앱은 24 였다) */
   background: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
@@ -1605,10 +1607,11 @@ svg {
 .board-replay__tile:last-child:not(:first-child) .board-replay__tile-label { color: var(--state-accept-fg); }
 .board-replay__tile-text { font-size: var(--type-body-size); font-weight: 600; line-height: 1.45; word-break: keep-all; color: var(--fixed-surface-ink); }
 .board-replay__ask { font-size: var(--type-body-size); line-height: 1.65; color: var(--color-text-muted); word-break: keep-all; }
-.board-replay__actions { display: flex; gap: var(--space-md); }
+/* 행 규칙(DS-2a · 시안 규칙 절 2.20 · 0432 §3-2) — 버튼 안 글자 줄바꿈 0 · 한 줄에 안 들어가면 세로 두 줄(DOM 순서 그대로) · comp-literal RC36-Z 22d 간격 10 */
+.board-replay__actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .board-replay__later,
 .board-replay__save {
-  flex: 1;
+  flex: 1 1 calc((100% - 10px) / 2);
   min-height: 48px;
   padding: 0 var(--space-lg);
   font: inherit;
@@ -1617,8 +1620,11 @@ svg {
   border-radius: var(--radius-pill);
   cursor: pointer;
 }
+/* min-width: max-content 는 한 단계 높은 특이도로 둔다 — 뒤에 오는 .tap(min-width 48)이 같은 특이도면 이긴다(실브라우저가 잡았다: 줄바꿈 0 규칙이 안 걸렸다). */
+.board-replay__actions > .board-replay__later,
+.board-replay__actions > .board-replay__save { min-width: max-content; }
 .board-replay__later { background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text); }
-.board-replay__save { background: var(--replay-save-bg); border: 0; color: var(--fixed-surface-on-accent); }
+.board-replay__save { background: var(--replay-save-bg); border: 0; color: var(--fixed-surface-on-accent); font-size: var(--action-label-on-pastel-size); font-weight: var(--action-label-on-pastel-weight); }
 .board-replay__save:disabled { opacity: 0.55; cursor: default; }
 .board-replay-list { display: flex; flex-direction: column; gap: var(--space-md); }
 .board-replay-list__head { padding-left: var(--space-xs); font-size: var(--type-caption-size); font-weight: 600; color: var(--color-text-soft); }

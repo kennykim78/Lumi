@@ -206,6 +206,20 @@ LUMI는 전통적인 "신비롭고 복잡한 운세앱"의 외형을 **철저히
 - **대상 밖**(바탕이 테마를 따른다): `.board-replay`(`--color-bg`) · `.board-seal__done`(`--color-surface`) · `.board-event-round`(`--color-surface`). 이 면의 비활성 · 안내 글자는 §2.17 `--action-help-fg` 로 간다. 흰 고정 면(14d 「이 결과 저장」) 위 완료 글자는 `--action-help-fg-on-light`.
 - **범위 밖(고치지 않음):** 브랜드 색 라벨(「이번 모임 구성」 배지 · 「이벤트」 배지 · 14d 캡션 · 타일 라벨 「모임 성향」)의 AA 미달은 CT-1 범위 밖(Kenny 2026-11-14 18:16 「안내·삭제 글자만」) — 다크에서만 뒤집히던 병만 닫았다.
 
+### 2.20 파스텔 행동 배경 위 큰 글자 + 두 버튼 행 규칙 ★ DS-2a (0432 §3-2 · 0431 §3-3)
+
+파스텔 행동 배경(앰버 `#C9843F` · 로즈 `#A9647A` · 그린 `#5C8168`) 위 **흰 글자는 「큰 글자」로만** 쓴다 — WCAG 1.4.3 큰 글자(18.66px/700 이상) 3:1 충족(앰버 3.063 · 로즈 4.383 · 그린 4.380). 값은 반입본 `RC36-Z-codex-r3` 의 `:root` 가 글자로 가진 것(`--action-label-on-pastel-size:19px` · `--action-label-on-pastel-weight:700`).
+
+| 토큰 | 값 | 소비(대상 4) |
+|---|---|---|
+| `--action-label-on-pastel-size` | `19px` | 22d 「이 멤버 저장」(`.board-replay__save`) · 22f 「계속하기」(`.board-event__continue`) · 2a 「방 만들기」(`[data-act="createRoom"]`) · 7e 「걸음 시작」(`.v2-steps__face-start`) |
+| `--action-label-on-pastel-weight` | `700` | 동상 |
+
+- **대상 밖(15/600 유지):** 흰 면 버튼 「지금은 괜찮아요」(`.board-replay__later`) · 「이 결과 저장」(`.board-event__save`) — 어두운 글자 흰 면이라 큰 글자 규칙의 대상이 아니다. 배경색 · 여백 축소 0 · 아이콘 추가 0 · 어두운 글자 0.
+- **행 규칙(22d · 22f 두 버튼 행):** 버튼 안 글자 줄바꿈 0 · 두 버튼이 한 줄에 안 들어가면 행이 **세로 두 줄**(각 전폭 · DOM 순서 그대로 = 보조 위 · 주 아래). 구현 = 행 `flex-wrap: wrap` + 버튼 `flex: 1 1 calc((100% - 10px) / 2)` · `min-width: max-content`(Codex 22d · 22f 판 `.actions[data-button-pair]` 방식). 여백 · 자간 · 글자 크기 축소 0 · `nowrap` 으로 넘치게 두기 0 · 순서 바꾸기 0(초점 순서 = 보이는 순서).
+- **앱 22d 치수 = 컴프 정본:** 카드 안쪽 좌우 20 · 버튼 간격 10(앱은 24 · 12 였다 — 미일치 결함). 22f 의 행 간격도 같은 규칙으로 10.
+- 정의 = `public/assets/tokens.css` `:root`(다크 재선언 0). 잠금 = `web/actionLabelLarge.test.js`.
+
 ---
 
 ## 3. 에셋 및 일러스트 제작 가이드 (Asset Generation Rules)
