@@ -6079,6 +6079,11 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
    *   차이가 안 보이지만, `spicyDefault` 플래그를 배선하는 순간 **거부한 호스트도 켜진 채 시작**한다.
    *   ⇒ 초기값 자체를 거부 아래 둔다. **지금 값은 그대로(false)** 이고 **미래의 구멍만 막는다.** */
   let spicyOn = spicyOptedOut ? false : SPICY_INITIAL;
+  /* ★FX-F ① (0433 §4-2) — **서버 방 값이 진실이다.** `#/board` 는 이 함수를 다시 마운트해 `spicyOn` 이 상수로 되돌아가고,
+   *   보드를 열 때 `setRoomFlags({closeFriends: spicyOn})` 이 **대기실에서 켠 서버 값을 false 로 덮었다**(조작이 아무 일도 안 함).
+   *   ⇒ 첫 폴링에서 `room.closeFriends` 로 한 번 채운다. 거부면 계속 false · 이미 토글을 눌렀으면(`spicyTouched`) 로컬이 이긴다. */
+  let spicyHydrated = false;
+  let spicyTouched = false;
   // 최신 방 스냅샷(보드 열기 시 사용).
   let latestRoom = { id: roomId, members: [] };
   let boardOpen = false;
@@ -6093,6 +6098,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       // 실패는 무음(호스트 로컬 spicyOn 이 진실원 · openBoard 가 재동기화).
       onToggleSpicy: () => {
         if (spicyOptedOut) return;
+        spicyTouched = true;
         spicyOn = !spicyOn;
         roomWaiting.setSpicy(spicyOn);
         setRoomFlags({ roomId, closeFriends: spicyOn }).catch(() => {});
@@ -6130,6 +6136,13 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       connBanner.hide();
       if (!room || isError(room) || !Array.isArray(room.members)) return;
       latestRoom = room;
+      if (!spicyHydrated) {
+        spicyHydrated = true;
+        if (!spicyOptedOut && !spicyTouched && room.closeFriends === true) {
+          spicyOn = true;
+          roomWaiting.setSpicy(true);
+        }
+      }
       // 로스터 표시행(아바타 이니셜+표시명+호스트 배지). 표시명=닉네임 또는 익명(Roster 규칙 동일).
       const rosterMembers = room.members.map((m, i) => {
         const name = m && m.nickname ? m.nickname : t('party.anonymousMember');
