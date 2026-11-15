@@ -77,7 +77,7 @@ export function datingEntryHtml(ctx) {
           </div>
           <div>
             <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:8px;">${t('entry.date.partnerBirth')} <span style="color:var(--color-text-faint);">${t('common.optional')}</span></div>
-            <div style="background:var(--color-surface);border:1.5px solid var(--color-primary);border-radius:18px;padding:11.5px 20px;"><input type="text" inputmode="numeric" pattern="[0-9.]*" maxlength="10" data-role="partnerBirth" placeholder="YYYY.MM.DD" aria-label="${esc(t('entry.date.partnerBirth'))}" style="width:100%;height:44px;border:none;background:transparent;outline:none;font-size:26px;font-weight:300;color:var(--color-text);padding:0;letter-spacing:0.5px;"></div>
+            <label style="display:block;background:var(--color-surface);border:1.5px solid var(--color-primary);border-radius:18px;padding:15px 20px;"><input type="text" inputmode="numeric" pattern="[0-9.]*" maxlength="10" data-role="partnerBirth" placeholder="YYYY.MM.DD" aria-label="${esc(t('entry.date.partnerBirth'))}" style="width:100%;border:none;background:transparent;outline:none;font-size:26px;font-weight:300;color:var(--color-text);padding:0;letter-spacing:0.5px;"></label>
             <div data-birth-picker="partnerBirth"></div>
           </div>
           <div data-slot="chapter"></div>

@@ -69,7 +69,7 @@ function birthOverlayBox(role, { primaryBorder, prefill } = {}) {
   const border = primaryBorder ? '1.5px solid var(--color-primary)' : '1px solid var(--color-border)';
   // 프리필(#/couple?p= 프리셀렉트 계약) 시 표시문자열 'YYYY.MM.DD' 로 value 세팅 → read()·검증 통과.
   const valAttr = prefill ? ` value="${esc(isoToDisplay(prefill))}"` : '';
-  return `<div style="background:var(--color-surface);border:${border};border-radius:18px;padding:11.5px 20px;"><input type="text" inputmode="numeric" pattern="[0-9.]*" maxlength="10" data-role="${role}"${valAttr} placeholder="YYYY.MM.DD" aria-label="${esc(t('entry.friend.friendBirth'))}" style="width:100%;height:44px;border:none;background:transparent;outline:none;font-size:26px;font-weight:300;color:var(--color-text);padding:0;letter-spacing:0.5px;"></div><div data-birth-picker="${role}"></div>`;
+  return `<label style="display:block;background:var(--color-surface);border:${border};border-radius:18px;padding:15px 20px;"><input type="text" inputmode="numeric" pattern="[0-9.]*" maxlength="10" data-role="${role}"${valAttr} placeholder="YYYY.MM.DD" aria-label="${esc(t('entry.friend.friendBirth'))}" style="width:100%;border:none;background:transparent;outline:none;font-size:26px;font-weight:300;color:var(--color-text);padding:0;letter-spacing:0.5px;"></label><div data-birth-picker="${role}"></div>`;
 }
 
 /* ─────────────────────────  8c · 나와 친구  ───────────────────────── */

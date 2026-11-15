@@ -8,6 +8,8 @@
  *   B2 ★보이는 박스 불변 — 칸을 감싼 둥근 상자(= 보이는 면)의 rect 와 그 영역 스크린샷 바이트 sha 가 변경 전 값과 같다(외형 diff 0).
  *   B3 3 회 원자료 동일.
  *
+ *   B1b 패딩 면을 실제로 눌러 칸에 포커스가 가는지(칸 자체 높이는 v1 판 37 — I6 / 상자는 label · 외형 0).
+ *
  * 관측 범위(적는다): Chromium 1종 · 라이트 · ko · 칸 비어 있음(placeholder 상태 · 포커스 0 → 캐럿 0). 안 보는 것: 입력된 글자 · 포커스 링(outline:none 이 원래) · 다크 · vi · iOS 키보드 · 실기기 손가락.
  * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다.
  */
@@ -60,7 +62,9 @@ async function measure(page, role) {
     const el = document.querySelector(s);
     el.scrollIntoView({ block: 'center' });
     const r = el.getBoundingClientRect();
-    const owns = (h) => !!h && (h === el || el.contains(h));
+    /* 칸을 감싼 label 의 면 = 칸의 히트(탭하면 label 이 칸에 포커스를 준다 · 아래 padFocus 가 실제로 눌러 본다). */
+    const lab = el.closest('label');
+    const owns = (h) => !!h && (h === el || el.contains(h) || (!!lab && lab.contains(el) && (h === lab || lab.contains(h))));
     const cx = Math.round(r.left + r.width / 2); const cy = Math.round(r.top + r.height / 2);
     let top = cy; while (top > 0 && owns(document.elementFromPoint(cx, top - 1))) top--;
     let bot = cy; while (bot < innerHeight - 1 && owns(document.elementFromPoint(cx, bot + 1))) bot++;
@@ -69,6 +73,18 @@ async function measure(page, role) {
   }, sel);
   const png = await page.locator(sel).locator('xpath=..').screenshot();
   return { role, hitH: m.hitH, box: m.box, sha: createHash('sha256').update(png).digest('hex').slice(0, 16) };
+}
+
+/** B1b 실제 탭 — 칸 위쪽 가장자리(패딩 면)를 눌러 포커스가 칸으로 가는가(히트가 말뿐이 아니라는 증거).
+ *  ★같은 화면의 모든 칸 측정(스크린샷)이 끝난 뒤에만 부른다 — 포커스가 월 · 일 고르개를 펼쳐 옆 칸 면을 흔든다(앞 시도에서 sha 가 흔들렸다). */
+async function padTap(page, o) {
+  const sel = `input[data-role="${o.role}"]`;
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  const pt = await page.evaluate((q) => { const el = document.querySelector(q); el.scrollIntoView({ block: 'center' }); const b = el.closest('label').getBoundingClientRect(); return [Math.round(b.left + b.width / 2), Math.round(b.top + 4)]; }, sel);
+  await page.mouse.click(pt[0], pt[1]);
+  o.padFocus = await page.evaluate((q) => document.activeElement === document.querySelector(q), sel);
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  await page.mouse.move(0, 0);
 }
 
 async function run(browser, base, width) {
@@ -83,13 +99,16 @@ async function run(browser, base, width) {
   await open('#/couple?s=bond');
   await page.waitForSelector('input[data-role="friendBirth"]', { timeout: 15000 });
   out.push(await measure(page, 'friendBirth'));
+  await padTap(page, out[0]);
   await page.click('[data-mode="pair"]');
   await page.waitForSelector('input[data-role="birthA"]', { timeout: 15000 });
   out.push(await measure(page, 'birthA'));
   out.push(await measure(page, 'birthB'));
+  await padTap(page, out[1]); await padTap(page, out[2]);
   await open('#/couple?s=date');
   await page.waitForSelector('input[data-role="partnerBirth"]', { timeout: 15000 });
   out.push(await measure(page, 'partnerBirth'));
+  await padTap(page, out[3]);
   await ctx.close();
   return { width, out, errors };
 }
@@ -102,13 +121,14 @@ test('B1~B3 생년월일 칸 히트 ≥ 44 · 보이는 상자 불변 · 3회 �
   try {
     for (let i = 0; i < 3; i++) raws.push(JSON.stringify([await run(browser, base, 360), await run(browser, base, 390)]));
   } finally { await browser.close(); server.close(); }
-  assert.equal(new Set(raws).size, 1, 'B3 3회 원자료 동일');
+  assert.equal(new Set(raws).size, 1, `B3 3회 원자료 동일 ${raws.join(' | ')}`);
   const runs = JSON.parse(raws[0]);
   t.diagnostic(`관측 ${runs.reduce((n, r) => n + r.out.length, 0)}칸 · RAW ${JSON.stringify(runs.map((r) => r.out.map((o) => [r.width, o.role, o.hitH, o.box.join('x'), o.sha])))}`);
   for (const r of runs) {
     assert.deepEqual(r.errors, []);
     assert.equal(r.out.length, 4, '네 칸');
     for (const o of r.out) {
+      assert.equal(o.padFocus, true, `B1b ${r.width} ${o.role} 패딩 면 탭 → 칸 포커스`);
       assert.ok(o.hitH >= 44, `B1 ${r.width} ${o.role} 히트 높이 ${o.hitH} ≥ 44`);
       const base0 = BASELINE[`${r.width}/${o.role}`];
       assert.ok(base0, `기준값 없음 ${r.width}/${o.role}`);
