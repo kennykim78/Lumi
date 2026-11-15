@@ -321,7 +321,8 @@ export const INCOMING_KNOWN = Object.freeze([
       '22f': Object.freeze({ olderSha256: '872e98b0957b584c09a8b5b3d93d9b496c7d139416b22d20e4a26d670d247491', cells: Object.freeze([
         Object.freeze({ name: 'title', needle: 'class="r4-title"', count: 10, basis: BASIS_TITLES }),
         Object.freeze({ name: 'composition', needle: 'class="r4-count"', count: 10, basis: BASIS_COMPOSITION }),
-        Object.freeze({ name: 'caption-removed', needle: 'class="r4-card"', count: 10, basis: BASIS_COMPOSITION }),
+        /* ★삭제 칸 — 바늘 = **앞 판(RC36-Z 22f)에 있던 캡션 글자**(새 판 구간 0 · 앞 판 구간 ≥ 1 · `checkCellDecl` 이 이름 `-removed` ↔ 바늘을 묶는다 · 0435 F4 · 옛 바늘 `class="r4-card"` = 새 판 10 개라 이름과 안 묶였다) */
+        Object.freeze({ name: 'caption-removed', needle: '숲 같은 판이에요', count: 0, basis: BASIS_COMPOSITION }),
       ]) }),
       '22h': Object.freeze({ olderSha256: '6aa8d3b10159d3196d0d64bd8670c332920c99939baca4ffae1829516854d264', cells: Object.freeze([
         Object.freeze({ name: 'aggregate-line', needle: '셋이 분위기를 밝히는 편이에요', count: 4, basis: BASIS_AGG_LINE }),
@@ -494,35 +495,61 @@ export const CANON_LEGACY_PENDING = Object.freeze([
  *   · `needle` = 반입본 **판 구간 안** 글자 바늘(셀렉터 · 리터럴 부분 문자열) · `count` = 그 구간 안 등장 수(절대수). 0 매치 = **던진다** · 개수가 다르면 문제(반입본이 바뀌었다).
  *   · `basis` = `판정서번호:줄`(브리프 판정서의 그 칸을 고치라 한 줄 · 예 `0432:102`) — **꼴만** 본다(문서는 안 읽는다 · 꼴이 틀리면 던진다).
  *   ⚠️안 보는 것: `basis` 줄이 **정말 그 칸을 말하는지**(꼴만 본다) · 바늘이 **그 칸의 요소를 정확히 가리키는지**(글자 바늘이라 같은 글자가 다른 요소에도 있으면 개수만 다르다 — 개수로 잠근다) · 반입본이 그 칸을 **옳게** 그렸는지.
- * @param {string} where 오류 머리말 · @param {object} decl 선언(항목 또는 scope) · @param {string} boardText 반입본 판 구간 글자 · @param {string} id 판 id · @param {string} root
- * @returns {{mode:'cells'|'whole', names:string[], hits:Record<string,number>, problems:string[]}}
+ * ★**칸 이름 ↔ 바늘 묶기**(2026-11-16 · 0435 F4 · qa-F T-11 — `caption-removed` 칸 바늘을 뜻 없는 `data-element=`(10 개)로 바꿔도 「개수 = 선언」 이라 통과했다 = 이름과 바늘이 안 묶였다):
+ *   `olderText`(갈음당한 앞 판 구간 글자 · 있을 때만 묶는다)가 있으면 —
+ *   · 이름이 `-removed` 로 끝나는 칸 = **삭제 칸**: `count` 는 0(새 판 구간 0) · 새 판 구간 0 · **앞 판 구간 ≥ 1**(앞 판에 있던 것이 새 판에서 사라졌다 — 둘 다 아니면 문제). 삭제 칸은 `olderText` 없이는 못 읽는다(던진다).
+ *   · 그 밖 칸 = **바뀐 칸**: 새 판 구간 개수 = 선언 개수(기존) **그리고 앞 판 구간 개수와 달라야** 한다(같으면 그 바늘은 바뀐 것을 못 본다 — 「바뀐 칸만 칸이다」).
+ *   ⚠️안 보는 것: 앞 판 개수가 **다르다**는 것뿐이다 — 바늘이 그 칸의 요소를 **옳게** 가리키는지는 여전히 글자 바늘이라 모른다(위 ⚠️) · 삭제 칸 바늘이 **캡션** 글자인지는 이름만 믿는다.
+ * @param {string} where 오류 머리말 · @param {object} decl 선언(항목 또는 scope) · @param {string} boardText 반입본 판 구간 글자 · @param {string} id 판 id · @param {string} root · @param {string} [olderText] 갈음당한 앞 판 구간 글자
+ * @returns {{mode:'cells'|'whole', names:string[], hits:Record<string,number>, problems:string[], bound:number, removed:number}}
  */
-export function checkCellDecl(where, decl, boardText, id, root = ROOT) {
+export function checkCellDecl(where, decl, boardText, id, root = ROOT, olderText = undefined) {
   const hasCells = Object.hasOwn(decl, 'cells');
   const hasWhole = Object.hasOwn(decl, 'whole');
   if (hasCells === hasWhole) throw new Error(where + ' — ' + (hasCells ? '칸 목록(cells)과 통째 선언(whole)이 둘 다 있다' : '칸 목록(cells)도 통째 선언(whole: { why })도 없다 — 갈음은 칸 단위다(0434 §3-1 · 「판 통째」 가 맞으면 그것도 명시 선언)'));
   if (hasWhole) {
     if (!(decl.whole && typeof decl.whole.why === 'string' && decl.whole.why.trim())) throw new Error(where + ' — 통째 선언에 사유(whole.why)가 없다');
-    return { mode: 'whole', names: [], hits: {}, problems: [] };
+    return { mode: 'whole', names: [], hits: {}, problems: [], bound: 0, removed: 0 };
   }
   if (!Array.isArray(decl.cells) || decl.cells.length === 0) throw new Error(where + ' — 칸 목록(cells)이 비었다(빈 목록은 통째가 아니다 — 통째면 whole 을 명시하라)');
   const names = [];
   const hits = {};
   const problems = [];
+  let bound = 0;
+  let removedN = 0;
+  const countIn = (text, needle) => String(text).split(needle).length - 1;
   for (const c of decl.cells) {
     const w = where + '.cells[' + JSON.stringify(c && c.name) + ']';
     if (!c || typeof c.name !== 'string' || !/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/.test(c.name)) throw new Error(w + ' — 칸 이름 꼴이 아니다(영문·숫자·-·_ 과 점)');
     if (typeof c.needle !== 'string' || !c.needle) throw new Error(w + ' — 셀렉터(needle)가 없다');
-    if (!Number.isInteger(c.count) || c.count < 1) throw new Error(w + ' — count 가 1 이상의 정수가 아니다');
+    const removed = c.name.endsWith('-removed');
+    if (removed) {
+      if (c.count !== 0) throw new Error(w + ' — 삭제 칸(이름이 -removed 로 끝남)의 count 는 0(새 판 구간 0)이어야 한다');
+    } else if (!Number.isInteger(c.count) || c.count < 1) throw new Error(w + ' — count 가 1 이상의 정수가 아니다');
     cellBasisCheck(w, c.basis);
     for (const o of names) if (o === c.name || o.startsWith(c.name + '.') || c.name.startsWith(o + '.')) throw new Error(w + ' — 칸 이름이 ' + o + ' 와 서로를 덮는다(모호)');
     names.push(c.name);
-    const n = String(boardText).split(c.needle).length - 1;
+    const n = countIn(boardText, c.needle);
+    if (removed) {
+      if (typeof olderText !== 'string') throw new Error(w + ' — 삭제 칸은 앞 판 구간 글자(olderText) 없이는 못 읽는다(앞 판에 있던 바늘이 새 판에서 사라졌음을 못 잰다)');
+      hits[c.name] = n;
+      const o = countIn(olderText, c.needle);
+      removedN += 1;
+      if (n !== 0) problems.push('갈음 칸 이름↔바늘 어긋남: 판 ' + id + ' 칸 ' + c.name + ' 은 삭제 칸인데 새 판 구간에 바늘이 ' + n + ' 개 있다(0 이어야 — 삭제한 것의 글자여야 한다)');
+      else if (o < 1) problems.push('갈음 칸 이름↔바늘 어긋남: 판 ' + id + ' 칸 ' + c.name + ' 은 삭제 칸인데 앞 판 구간에도 바늘이 0 개다(앞 판에 있던 것이어야 — 바늘 ' + JSON.stringify(c.needle) + ')');
+      else bound += 1;
+      continue;
+    }
     if (n === 0) throw new Error(w + ' — 셀렉터가 반입본 판 ' + id + ' 에서 0 매치 — 조용히 통과하지 않는다(바늘 ' + JSON.stringify(c.needle) + ')');
     hits[c.name] = n;
     if (n !== c.count) problems.push('갈음 칸 셀렉터 개수 어긋남: 판 ' + id + ' 칸 ' + c.name + ' 선언 ' + c.count + ' ≠ 지금 ' + n + ' — 반입본이 바뀌었다(감독)');
+    if (typeof olderText === 'string') {
+      const o = countIn(olderText, c.needle);
+      if (o === n) problems.push('갈음 칸 이름↔바늘 어긋남: 판 ' + id + ' 칸 ' + c.name + ' 바늘이 앞 판 구간에도 같은 개수(' + o + ')라 바뀐 칸을 못 본다(바뀐 칸만 칸이다)');
+      else bound += 1;
+    }
   }
-  return { mode: 'cells', names, hits, problems };
+  return { mode: 'cells', names, hits, problems, bound, removed: removedN };
 }
 
 /** `판정서번호:줄` 근거의 **꼴**만 본다(판정서 번호 4 자리 · 줄 1 이상 정수) — 문서는 안 읽는다(위 SUP_0432 머리 주석). */
@@ -613,13 +640,13 @@ export function incomingSupersedeScopes(known = INCOMING_KNOWN, root = ROOT, ove
       const nsp = v2BoardSpan(newSrc, id);
       if (!nsp) throw new Error(where + ' — 반입본 ' + k.file + ' 에 판 ' + id + ' 가 없다');
       const newText = newSrc.slice(nsp.start, nsp.end);
-      const r = checkCellDecl(where, scopes[id], newText, id, root);
-      problems.push(...r.problems);
       const older = known.find((x) => x.req === [].concat(target)[0] && x.role === 'boards' && x.boards.includes(id));
       if (!older) throw new Error(where + ' — 앞 반입 ' + target + ' 에 판 ' + id + ' 가 없다');
       const oldSrc = read(older.file);
       const osp = v2BoardSpan(oldSrc, id);
       if (!osp) throw new Error(where + ' — 앞 반입본 ' + older.file + ' 에서 판 ' + id + ' 구간을 못 잘랐다');
+      const r = checkCellDecl(where, scopes[id], newText, id, root, oldSrc.slice(osp.start, osp.end));   /* 0435 F4 — 칸 이름 ↔ 바늘 묶기(앞 판 구간 글자를 같이 준다) */
+      problems.push(...r.problems);
       const oldTokens = koTextTokens(oldSrc.slice(osp.start, osp.end));
       const newTokens = koTextTokens(newText);
       /* ★IM2 — 갈음된 **앞 반입 판 구간** sha256(선택 · `olderSha256`): 있으면 앞 판이 다시 바뀌었는지 본다(감독). 꼴이 64 hex 가 아니면 던진다. 없으면 안 본다(`shaChecked` 거짓 · 출력에 센다). */
@@ -631,7 +658,7 @@ export function incomingSupersedeScopes(known = INCOMING_KNOWN, root = ROOT, ove
         if (got !== want) problems.push('갈음된 앞 반입 판이 바뀌었다 — 감독: 판 ' + id + ' (' + older.req + ') 구간 sha256 선언 ' + want.slice(0, 12) + '… ≠ 지금 ' + got.slice(0, 12) + '… — ' + k.req + ' 가 갈음하던 판이 다시 바뀌었다');
         shaChecked = true;
       }
-      pairs.push({ key: older.req + ':' + id, older: older.req, by: k.req, mode: r.mode, cells: r.names.length, hits: r.hits, shaChecked,
+      pairs.push({ key: older.req + ':' + id, older: older.req, by: k.req, mode: r.mode, cells: r.names.length, hits: r.hits, shaChecked, bound: r.bound, removed: r.removed,
         olderTexts: oldTokens.length, newTexts: newTokens.length, olderOnly: oldTokens.filter((t) => !newTokens.includes(t)).length });
     }
   }
@@ -687,7 +714,7 @@ export function canonDisposition(entries, known = INCOMING_KNOWN, root = ROOT, t
         const sp = v2BoardSpan(incSrc, d.id);
         if (!sp) throw new Error(where + ' — 반입본 ' + k.file + ' 에 판 ' + d.id + ' 구간이 없다');
         const incBoard = incSrc.slice(sp.start, sp.end);
-        const cd = checkCellDecl(where, d, incBoard, d.id, root);
+        const cd = checkCellDecl(where, d, incBoard, d.id, root, segs[tag].get(d.id).text);   /* 0435 F4 — 앞 판 = 갈음당한 라이브 판 구간 */
         problems.push(...cd.problems);
         const liveTokens = koTextTokens(segs[tag].get(d.id).text);
         const incTokens = koTextTokens(incBoard);

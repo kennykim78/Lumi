@@ -2291,7 +2291,7 @@ test('IM1 ★RC37-Z 반입 — 파일 = 영수증(크기 · sha256) · 판 셋 2
   assert.deepEqual(names, { '22c': ['aggregate-line'], '22f': ['title', 'composition', 'caption-removed'], '22h': ['aggregate-line'] });
   for (const id of ['22c', '22f', '22h']) assert.match(k.supersedesScope[id].olderSha256, /^[0-9a-f]{64}$/, `${id} 갈음된 앞 판 구간 sha256`);
   const inc = imInc();
-  const want = { '22c': { 'aggregate-line': 6 }, '22f': { title: 10, composition: 10, 'caption-removed': 10 }, '22h': { 'aggregate-line': 4 } };
+  const want = { '22c': { 'aggregate-line': 6 }, '22f': { title: 10, composition: 10, 'caption-removed': 0 }, '22h': { 'aggregate-line': 4 } };   /* 0435 F4 — 삭제 칸 = 새 판 0(앞 판 캡션 글자 바늘) */
   for (const [id, cells] of Object.entries(want)) for (const c of k.supersedesScope[id].cells) {
     assert.equal(ccCount(ccBoard(inc, id), c.needle), want[id][c.name], `${id} ${c.name} 바늘 개수(독립 재계산)`);
     assert.equal(c.count, want[id][c.name], `${id} ${c.name} 선언 개수`);
@@ -2410,4 +2410,66 @@ test('IM5 ★매트릭스 — RC37-Z 세 판 = 미구현(코드 착지는 EV5) �
   for (const s of ['RC36-Z:22c←RC37-Z', 'RC36-Z:22f←RC37-Z', 'RC36-Z:22h←RC37-Z']) assert.ok(line.includes(s), `출력에 ${s}`);
   assert.match(line, /RC37-Z 의 반입 갈음 3 = 칸 5\(22c 1·22f 3·22h 1\) · 통째 0 · 앞 판에만 남은 글자 \d+\(22c \d+·22f \d+·22h \d+\) · 구간 sha 3\/3/);
   console.log('   IM5 ' + line.slice(line.indexOf('갈음 칸 단위')));
+});
+
+/* ═══ F4 · T-11 — 칸 이름 ↔ 바늘 묶기(0435 §4 · qa-F 생존 뮤턴트 T-11) ═══════════════════════════════════════════
+ *   옛 칸 검사는 「새 판 구간 개수 = 선언 개수」 만 봤다 — 22f `caption-removed` 칸 바늘을 뜻 없는 `data-element=`(새 판 10 개)로 바꿔도 87/87 통과했다(이름과 바늘이 안 묶임).
+ *   규칙: 이름이 `-removed` 로 끝나는 칸 = 새 판 구간 0 · 앞 판 구간 ≥ 1 · 그 밖 칸 = 새 판 개수 = 선언 개수 + 앞 판 구간 개수와 다름.
+ *   ⚠️이 잣대가 **안 보는 것**: 바늘이 그 칸의 요소를 **옳게** 가리키는지(글자 바늘 — 앞 판 개수가 다르다는 것뿐) · 삭제 칸 바늘이 정말 「캡션」 글자인지(이름만 믿는다) ·
+ *   이름이 `-removed` 로 안 끝나는 삭제 칸(이름 규약을 어기면 바뀐 칸으로 읽는다). 정의대로 다시 계산한다 — 개수는 `ccCount`(독립), 도구 구현을 베끼지 않는다. */
+test('IM6 ★칸 이름 ↔ 바늘 묶기 — 현재 선언은 묶여 있다 · T-11(바늘을 data-element= 로) · 옛 바늘 · 앞 판에 없는 바늘 · 앞 판과 같은 개수 바늘 = 빨강', () => {
+  const base = CNI.incomingSupersedeScopes();
+  assert.deepEqual(base.problems, []);
+  // 정의대로 다시 계산 — 선언된 칸 전부(RC36-Z 10 + RC37-Z 5 = 15)가 이름 규약을 지킨다
+  const inc37 = imInc(); const r36 = imR36(); const r32 = readFileSync(incomingPath('RC32-V-board-fixes.dc.html'), 'utf8');
+  let cells = 0; let removed = 0; let boundOk = 0;
+  const judge = (newT, oldT, c) => {
+    cells++;
+    const nIn = ccCount(newT, c.needle); const oIn = ccCount(oldT, c.needle);
+    if (c.name.endsWith('-removed')) { removed++; assert.equal(nIn, 0, `${c.name} 새 판 0`); assert.ok(oIn >= 1, `${c.name} 앞 판 ≥ 1`); assert.equal(c.count, 0); }
+    else { assert.equal(nIn, c.count, `${c.name} 새 판 = 선언`); assert.notEqual(oIn, nIn, `${c.name} 앞 판과 개수가 달라야`); }
+    boundOk++;
+  };
+  for (const id of ['22c', '22f', '22h']) for (const c of imKnown().supersedesScope[id].cells) judge(ccBoard(inc37, id), ccBoard(r36, id), c);
+  for (const id of ['22c', '22d', '22f', '22h', '22i']) for (const c of CNI.knownOf(CN_ZFILE).supersedesScope[id].cells) judge(ccBoard(r36, id), ccBoard(r32, id), c);
+  assert.deepEqual([cells, removed, boundOk], [15, 1, 15], '선언 칸 15 · 삭제 칸 1 · 묶임 15/15(독립 재계산)');
+  assert.deepEqual([base.counts.cells, base.pairs.reduce((n, p) => n + p.bound, 0), base.pairs.reduce((n, p) => n + p.removed, 0)], [15, 15, 1], '도구가 센 칸 · 묶인 칸 · 삭제 칸');
+  // ── T-11 재현: 삭제 칸 바늘을 data-element=(새 판 10 개)로. 개수 선언을 10 으로 맞춰도(옛 구멍) 빨강이어야 한다
+  const mutCell = (patch) => imKnownWith((k) => ({ supersedesScope: { ...k.supersedesScope, '22f': { ...k.supersedesScope['22f'], cells: k.supersedesScope['22f'].cells.map((c) => (c.name === 'caption-removed' ? Object.freeze({ ...c, ...patch }) : c)) } } }));
+  assert.equal(ccCount(ccBoard(inc37, '22f'), 'data-element='), 10, 'T-11 바늘은 새 판에 10 개(옛 구멍 재현 전제)');
+  assert.throws(() => CNI.incomingSupersedeScopes(mutCell({ needle: 'data-element=', count: 10 })), /삭제 칸.*count 는 0/, 'T-11(옛 구멍): 바늘 data-element= + 개수 10 → 던진다');
+  const t11 = CNI.incomingSupersedeScopes(mutCell({ needle: 'data-element=', count: 0 }));
+  assert.ok(t11.problems.some((p) => /이름↔바늘 어긋남.*caption-removed.*삭제 칸인데 새 판 구간에 바늘이 10 개/.test(p)), JSON.stringify(t11.problems));
+  // 옛 바늘(class="r4-card" · 새 판 10) 도 같은 이유로 빨강
+  const oldNeedle = CNI.incomingSupersedeScopes(mutCell({ needle: 'class="r4-card"', count: 0 }));
+  assert.ok(oldNeedle.problems.some((p) => /삭제 칸인데 새 판 구간에 바늘이 10 개/.test(p)), JSON.stringify(oldNeedle.problems));
+  // 새 판에도 앞 판에도 없는 바늘(0 · 0) = 삭제된 게 아니라 원래 없던 글자
+  const ghost = CNI.incomingSupersedeScopes(mutCell({ needle: '없는-바늘-xyz', count: 0 }));
+  assert.ok(ghost.problems.some((p) => /삭제 칸인데 앞 판 구간에도 바늘이 0 개/.test(p)), JSON.stringify(ghost.problems));
+  // 이름 규약을 지키면서 삭제 칸을 바뀐 칸으로 둔갑시킨 합성(이름만 바꿈 → count 0 이 바뀐 칸 규칙에 걸린다)
+  assert.throws(() => CNI.incomingSupersedeScopes(mutCell({ name: 'caption-gone' })), /count 가 1 이상의 정수가 아니다/);
+  // 삭제 칸은 앞 판 글자 없이는 못 읽는다
+  assert.throws(() => CNI.checkCellDecl('w', { cells: [{ name: 'x-removed', needle: 'A', count: 0, basis: '0434:1' }] }, 'B', '22f'), /앞 판 구간 글자\(olderText\) 없이는/);
+  // ── 바뀐 칸: 앞 판 구간에도 같은 개수인 바늘 = 바뀐 것을 못 본다
+  const syn = (needle, count) => ({ cells: [{ name: 'zz', needle, count, basis: '0434:1' }] });
+  assert.deepEqual(CNI.checkCellDecl('w', syn('AB', 2), 'ABxAB', '22f', ROOT, 'ABxAB').problems.length, 1, '앞 판에도 2 개 = 문제 1');
+  assert.match(CNI.checkCellDecl('w', syn('AB', 2), 'ABxAB', '22f', ROOT, 'ABxAB').problems[0], /바뀐 칸만 칸이다/);
+  assert.deepEqual(CNI.checkCellDecl('w', syn('AB', 2), 'ABxAB', '22f', ROOT, 'ABx').problems, [], '앞 판 1 개 = 다름 · 문제 0');
+  assert.deepEqual(CNI.checkCellDecl('w', syn('AB', 2), 'ABxAB', '22f', ROOT, 'xx').problems, [], '앞 판 0 개 = 다름 · 문제 0');
+  assert.deepEqual(CNI.checkCellDecl('w', syn('AB', 2), 'ABxAB', '22f').problems, [], 'olderText 없으면 묶지 않는다(기존 계약)');
+  // 현재 선언의 바뀐 칸 바늘을 앞 판에도 같은 개수로 있는 글자로 바꾸면(22f title 을 앞 판 구간에 같은 개수로 있는 글자로) 빨강 — 새 판 22f 구간 = 앞 판 구간 공통 글자 한 개를 고른다
+  const nT = ccBoard(inc37, '22f'); const oT = ccBoard(r36, '22f');
+  const common = 'data-screen-label';   /* 두 판 구간에 같은 개수(1)로 있는 글자 — 바뀐 칸을 못 보는 바늘의 실물 */
+  assert.ok(ccCount(nT, common) > 0 && ccCount(nT, common) === ccCount(oT, common), `공통 바늘 전제 — 새 ${ccCount(nT, common)} · 앞 ${ccCount(oT, common)}`);
+  const same = CNI.incomingSupersedeScopes(imKnownWith((k) => ({ supersedesScope: { ...k.supersedesScope, '22f': { ...k.supersedesScope['22f'], cells: k.supersedesScope['22f'].cells.map((c) => (c.name === 'title' ? Object.freeze({ ...c, needle: common, count: ccCount(nT, common) }) : c)) } } })));
+  assert.ok(same.problems.some((p) => /판 22f 칸 title.*바뀐 칸만 칸이다/.test(p)), JSON.stringify(same.problems));
+  // ★T-7(0435 F4 · 문서로 닫는다) — 근거 줄(`basis`)은 **꼴만** 본다. 이 시험이 그 「못 보는 축」을 문장으로 든다: 도구 주석이 그 사실을 적고 있고, 실제로 아무 줄이나 통과한다.
+  //   (감독 문서를 읽게 하면 supervisor-readers 간접 독자가 는다 — 그래서 꼴 검사에 머문다. 바꾸려면 이 단언과 주석을 같이 바꾼다.)
+  const src = readFileSync(join(ROOT, 'tools', '_comp-incoming.mjs'), 'utf8');
+  assert.ok(src.includes('`basis` 줄이 **정말 그 칸을 말하는지**(꼴만 본다)'), 'T-7 도구 주석의 「못 보는 축」 문장이 사라졌다 — 근거 줄이 정말 그 칸을 말하는지는 안 본다는 사실을 지우지 마라');
+  for (const basis of ['0434:1', '0001:99999', '9999:1']) {
+    const r = CNI.checkCellDecl('w', { cells: [{ name: 'zz', needle: 'AB', count: 2, basis }] }, 'ABxAB', '22f', ROOT, 'x');
+    assert.deepEqual(r.problems, [], `T-7 근거 ${basis} — 꼴만 맞으면 통과한다(그 줄이 그 칸을 말하는지는 안 본다)`);
+  }
+  console.log(`   IM6 칸 이름↔바늘 묶기 ${boundOk}/${cells}(삭제 칸 ${removed} · 독립 재계산 · 도구 ${base.pairs.reduce((n, p) => n + p.bound, 0)}/${base.counts.cells}) · T-11 data-element=(10) 빨강 · 옛 바늘 빨강 · 유령 바늘 빨강 · 같은 개수 바늘 빨강(공통 글자 ${JSON.stringify(common)}) · T-7 근거 꼴만 3/3`);
 });
