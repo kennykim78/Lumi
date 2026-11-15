@@ -39,7 +39,10 @@ beforeEach(() => { Q._resetQueueMemoryForTest(); });
  *   ① six-open(채워진 집계 카드) — 머리 행 `board-card__head`(div) + 라벨 `board-card__label`(span «모임 성향») 2 노드가 제목 위에 **추가**(아이콘 0).
  *   ② four-cf(집계 빈 자리 카드) — 머리 행의 점 아이콘 `board-card__emoji «·»` 1 노드 **제거** + 라벨 글자 «» → «모임 성향» 1 노드.
  *   그 노드만 옛 값으로 되돌리면(①의 두 노드 삭제 · ②의 점 아이콘 복원 + 라벨 비움) 옛 sha 4efdc3ca…584d 가 복원된다(실측 · `_workspace/0431/agg/sha-delta.mjs`). */
-const OFF_SHA_HEAD = 'd43f997289838190e36cd957e1bfcd76f6a8b0f0e65fed513a1913584241de81';
+/* ★의도된 델타 3번째(2026-11-15 · 감독 0434 AGG-W ② · 라이브 글자 변경): 옛 sha d43f9972…de81 → 새 sha 2c7eb486…1a8f. 옛·새 직렬화를 JSON 으로 파싱해 세니 델타 = **1 fixture · 1 노드**:
+ *   six-open(채워진 집계 카드)의 부연 글자 «셋이 목(木)이에요» → «셋이 앞장서는 편이에요»(오행 이름 제거 · 0434 §6-3). 제목은 fixture 의 aggregate 에 `majority` 가 없어 옛 제목 A 그대로(변화 0).
+ *   옛 sha 는 HEAD 워크트리에서 같은 직렬화로 다시 재서 d43f9972…de81 임을 확인했다(측정기 동일). 다른 노드 변화 0. */
+const OFF_SHA_HEAD = '2c7eb486742c8505bd5c37346e196ef1801524c1a7d1c84096aa669831de1a8f';
 
 const onLabels = (extra = {}) => ({ ...offLabels(t), queue: true, ...extra });
 const render = (board, labels) => BoardView(board, labels, () => {});

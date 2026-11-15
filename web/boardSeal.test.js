@@ -39,7 +39,7 @@ const S = await import('./boardSeal.js');
 const { aggregateTexts } = await import('./boardAggregateText.js');
 beforeEach(() => { Q._resetQueueMemoryForTest(); });
 
-const OFF_SHA_HEAD = 'd43f997289838190e36cd957e1bfcd76f6a8b0f0e65fed513a1913584241de81';
+const OFF_SHA_HEAD = '2c7eb486742c8505bd5c37346e196ef1801524c1a7d1c84096aa669831de1a8f';
 const WANT = {
   'board.seal.title': '카드 하나는 안 열었어요',
   'board.seal.caption': '다음 모임에서 열려요',

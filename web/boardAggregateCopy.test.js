@@ -77,15 +77,15 @@ const reachableNs = () => {
 const ELEMENTS = ['wood', 'fire', 'earth', 'metal', 'water'];
 const NATIVE = { 2: '둘', 3: '셋', 4: '넷', 5: '다섯', 6: '여섯', 7: '일곱', 8: '여덟', 9: '아홉', 10: '열' };
 const LINE = {
-  wood: '이 목(木)이에요', fire: '이 화(火)예요', earth: '이 토(土)예요', metal: '이 금(金)이에요', water: '이 수(水)예요',
+  wood: '이 앞장서는 편이에요', fire: '이 분위기를 밝히는 편이에요', earth: '이 든든히 챙기는 편이에요', metal: '이 깔끔히 정리하는 편이에요', water: '이 마음을 잘 읽는 편이에요',
 };
 
-test('B1 ★ko 키는 정확히 16 — 라벨 1(0431 AGG-L) · 제목 1 · 부연 5 · 수 9 (옛 넷은 없다)', () => {
+test('B1 ★ko 키는 정확히 17 — 라벨 1(0431 AGG-L) · 제목 2(AGG-W 갈래 A · B) · 부연 5 · 수 9 (옛 넷은 없다)', () => {
   const agg = ko.board.aggregate;
   const flat = [];
   const go = (o, p) => { for (const [k, v] of Object.entries(o)) (typeof v === 'object' ? go(v, `${p}.${k}`) : flat.push(`${p}.${k}`)); };
   go(agg, 'board.aggregate');
-  assert.equal(flat.length, 16, `board.aggregate.* 리프 ${flat.length} — ${flat.join(' ')}`);
+  assert.equal(flat.length, 17, `board.aggregate.* 리프 ${flat.length} — ${flat.join(' ')}`);
   assert.equal(agg.label, '모임 성향', '라벨 = 반입본 22c·22d 글자(0431 §3 ⓘ)');
   assert.ok(typeof agg.title === 'string');
   assert.deepEqual(Object.keys(agg.line).sort(), [...ELEMENTS].sort(), '부연 다섯 = 엔진 원소 키 그대로');
@@ -94,7 +94,7 @@ test('B1 ★ko 키는 정확히 16 — 라벨 1(0431 AGG-L) · 제목 1 · 부�
   const viKeys = []; const goV = (o, p) => { for (const [k, v] of Object.entries(o)) (typeof v === 'object' ? goV(v, `${p}.${k}`) : viKeys.push([`${p}.${k}`, v])); };
   goV(vi.board.aggregate, 'board.aggregate');
   assert.deepEqual(viKeys.map((x) => x[0]).sort(), flat.sort(), 'vi 키 = ko 키(패리티)');
-  assert.equal(viKeys.filter(([, v]) => String(v).startsWith('[VI-TODO]')).length, 16, 'vi 16 전부 [VI-TODO]');
+  assert.equal(viKeys.filter(([, v]) => String(v).startsWith('[VI-TODO]')).length, 17, 'vi 17 전부 [VI-TODO]');
 });
 
 test('B2 ★범위: 집계 카드가 뜰 수 있는 n 은 MIN_EITHER_SIDE ~ PARTY_MAX−MIN_EITHER_SIDE(= 2~10) — 정의대로 다시 계산', () => {

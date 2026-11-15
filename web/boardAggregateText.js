@@ -39,5 +39,8 @@ export function aggregateTexts(agg, t) {
   const countKey = Object.hasOwn(AGG_COUNT_KEY, String(agg.n)) ? AGG_COUNT_KEY[agg.n] : undefined;
   if (!lineKey) throw new Error(`aggregate card: unknown element "${agg.traitKey}"`);
   if (!countKey) throw new Error(`aggregate card: n=${agg.n} outside 2..10`);
-  return { title: t('board.aggregate.title'), line: t(lineKey, { count: t(countKey) }) };
+  /* ★AGG-W 제목 갈래(0434 §6-2): 엔진 `majority === false`(가장 큰 무리가 둘 이상이거나 절반 미만)면 B 「여러 성향이 섞인 모임」.
+   *   참이거나 **값이 없으면**(저장된 Replay 기록 `{traitKey, n}` 은 majority 를 안 든다 · 새 저장 0) 옛 제목 A 그대로 — 둘째 줄(무리 고름)은 갈래와 무관. */
+  const title = agg.majority === false ? t('board.aggregate.titleMixed') : t('board.aggregate.title');
+  return { title, line: t(lineKey, { count: t(countKey) }) };
 }

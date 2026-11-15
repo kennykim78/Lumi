@@ -784,12 +784,13 @@
     "aggregate": {
       "label": "[VI-TODO] 모임 성향",
       "title": "[VI-TODO] 비슷한 사람이 많이 모였어요",
+      "titleMixed": "[VI-TODO] 여러 성향이 섞인 모임이에요",
       "line": {
-        "wood": "[VI-TODO] {count}이 목(木)이에요",
-        "fire": "[VI-TODO] {count}이 화(火)예요",
-        "earth": "[VI-TODO] {count}이 토(土)예요",
-        "metal": "[VI-TODO] {count}이 금(金)이에요",
-        "water": "[VI-TODO] {count}이 수(水)예요"
+        "wood": "[VI-TODO] {count}이 앞장서는 편이에요",
+        "fire": "[VI-TODO] {count}이 분위기를 밝히는 편이에요",
+        "earth": "[VI-TODO] {count}이 든든히 챙기는 편이에요",
+        "metal": "[VI-TODO] {count}이 깔끔히 정리하는 편이에요",
+        "water": "[VI-TODO] {count}이 마음을 잘 읽는 편이에요"
       },
       "count": {
         "2": "[VI-TODO] 둘",

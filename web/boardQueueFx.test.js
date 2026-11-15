@@ -189,7 +189,7 @@ test('FX7 ★D-B3(a) → DS-1 낭독 입구: 열린 집계 카드 안 실제 버
   assert.equal(agg.getAttribute('aria-labelledby'), undefined);
   const name = nameOf(agg);
   assert.ok(name.includes(t('board.aggregate.title')), `이름에 제목이 없다 — ${name}`);
-  assert.ok(name.includes('셋이 화(火)예요'), `이름에 부연이 없다 — ${name}`);
+  assert.ok(name.includes('셋이 분위기를 밝히는 편이에요'), `이름에 부연이 없다 — ${name}`);
   const entry = byClass(agg, 'board-recital__entry')[0];
   assert.equal(entry.tag, 'button');
   assert.equal(nameOf(entry), '모임 성향, 큰 글씨로 함께 읽기');

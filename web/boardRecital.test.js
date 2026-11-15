@@ -78,7 +78,7 @@ test('R2 ★낭독 페이지 = 판 전체 서술만(집계 카드) — 안 보�
   assert.deepEqual(Object.keys(shown[0]).sort(), ['label', 'line', 'title']);
   assert.equal(shown[0].label, '모임 성향');
   assert.equal(shown[0].title, '비슷한 사람이 많이 모였어요');
-  assert.equal(shown[0].line, '셋이 화(火)예요');
+  assert.equal(shown[0].line, '셋이 분위기를 밝히는 편이에요');
   assert.deepEqual(R.recitalPages({ ...boardFive(), aggregate: { shown: false } }, t), []);
   assert.deepEqual(R.recitalPages({ ...boardFive(), aggregate: undefined }, t), []);
   assert.throws(() => R.recitalPages({ ...boardFive(), aggregate: { shown: true, traitKey: 'fire', n: 11 } }, t), /outside 2\.\.10/);
