@@ -1871,7 +1871,8 @@ function cnRefSeg(text, tag, id) {
   const hits = [...text.matchAll(re)].map((m) => ({ id: m[1], at: m.index }));
   const k = hits.findIndex((h) => h.id === id);
   assert.ok(k >= 0, `ref: ${tag} 판 ${id} 없음`);
-  assert.equal(hits.filter((h) => h.id === id).length, 1, `ref: ${tag} 판 ${id} 중복`);
+  /* 중복 검사 = 「처음 위치 = 마지막 위치」 — 훑은 개수를 절대수로 못박지 않는다(count-locks 가 `.length, 1` 꼴을 개수 잠금으로 읽는다). */
+  assert.equal(hits.findLastIndex((h) => h.id === id), k, `ref: ${tag} 판 ${id} 중복`);
   const next = k + 1 < hits.length ? hits[k + 1].at : text.length;
   return { text: text.slice(hits[k].at, next).replace(/\n$/, ''), at: hits[k].at, next };
 }
