@@ -2224,18 +2224,21 @@ test('CC6 ★도구 출력 — 한 줄에 칸 절대수(정본 갈음 4 = 칸 10
   console.log('   CC6 ' + line.slice(line.indexOf('갈음 칸 단위')));
 });
 
-test('CC7 ★13g 처분 근거 — 매트릭스 note 에 근거 두 경로(`_workspace/0413/R3v2-design.md:86-87` · 판정 0413)가 **필수 칸**으로 있다(판 파일에 「13g」 글자 0 이라 매핑 13g → 24b·24c 는 감독 문서 근거)', () => {
+test('CC7 ★13g 처분 근거 — 매트릭스 note 에 근거 두 경로(`_workspace/0413/R3v2-design.md:86-87` · 판정 0413)가 **필수 칸**으로 있다(판 파일 안 「13g」 글자는 2건 — 머리 주석 1 + 24c 판 안 1 · 매핑 13g → 24b·24c 의 주 근거는 감독 문서)', () => {
   const row = ART_STATUS.find((r) => r.art === '13g');
   assert.ok(row, '13g 행이 없다');
   assert.equal(row.status, 'superseded');
-  for (const need of ['`_workspace/0413/R3v2-design.md:86-87`', '판정 0413', '24b', '24c', '판 파일 안에 「13g」 글자는 0']) {
+  for (const need of ['`_workspace/0413/R3v2-design.md:86-87`', '판정 0413', '24b', '24c', '판 파일 안에 「13g」 글자는 2건', '0413 §3', '머리 주석', '옛 13g 의 뒤집기는 버린다']) {
     assert.ok(row.note.includes(need), `13g note 에 근거 「${need}」 가 없다 — 근거 없는 매트릭스 착지 금지(0434 §5)`);
   }
-  // ⚠️★**note 의 「판 파일 안에 「13g」 글자는 0」 은 측정이 좁았다**(TBL `bf9a52c`) — 독립 재계산: 파일 전체 2 = 머리 주석(1행 「B8 · 13g 를 v2 두 사람 방 위로 다시 그림」 · 판 밖) 1 + 24c 판 안
-  //   설명 줄(「옛 13g 의 뒤집기는 버린다」) 1. 그러니 「판 자기 선언이 없다」 는 반만 참이다 — 머리 주석은 오히려 13g → 두 사람 방 매핑의 **디자이너 자기 선언에 가장 가깝다**.
-  //   이 시험은 그 수를 **근거로 단언하지 않는다**(note 를 고치면 생성물 `lumi-comp-coverage-matrix.md` 를 다시 써야 하고 그건 이 행(tools·시험만)의 밖이다) — 찍어서 감독에게 넘긴다.
+  // ★옛 note 「판 파일 안에 「13g」 글자는 0」 은 측정이 좁았다(TBL `bf9a52c`) — 독립 재계산 파일 전체 2 = 머리 주석(1행 「B8 · 13g 를 v2 두 사람 방 위로 다시 그림」 · 판 밖) 1 + 24c 판 안 설명 줄(「옛 13g 의 뒤집기는 버린다」) 1.
+  //   note 는 이제 사실대로 적는다 — 「글자는 0」 을 되돌리면 아래가 빨갛다. 수는 판 파일을 직접 세어 맞춘다(구현 베끼기 0).
+  assert.ok(!/글자는 0/.test(row.note), '13g note 에 틀린 「글자는 0」 이 남았다');
   const x = readFileSync(incomingPath('RC34-X-pair-reveal.dc.html'), 'utf8');
   const inBoards = ['24a', '24b', '24c', '24d', '24e', '24f', '24g'].map((id) => { const sp = CNI.v2BoardSpan(x, id); assert.ok(sp, `판 ${id}`); return ccCount(x.slice(sp.start, sp.end), '13g'); });
   assert.equal(inBoards.length, 7);
-  console.log(`   CC7 「13g」 글자 실측: 판 안 ${inBoards.reduce((a, b) => a + b, 0)}(${inBoards.join(',')}) · 파일 전체 ${ccCount(x, '13g')} — note 문장 「0」 과 다르다(감독 판정 대기) · note 근거 두 경로 필수 칸 5/5`);
+  assert.equal(ccCount(x, '13g'), 2, '판 파일 전체 「13g」 글자 수 — note 「2건」 의 근거');
+  assert.equal(inBoards.reduce((q, w) => q + w, 0), 1, '판 안 1(24c) — 나머지 1 은 1행 머리 주석');
+  assert.ok(x.split('\n')[0].includes('13g'), '1행 머리 주석에 13g');
+  console.log(`   CC7 「13g」 글자 실측: 판 안 ${inBoards.reduce((a, b) => a + b, 0)}(${inBoards.join(',')}) · 파일 전체 ${ccCount(x, '13g')} — note 「2건」 과 일치 · note 근거 필수 칸 9/9`);
 });
