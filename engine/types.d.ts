@@ -384,6 +384,12 @@ export interface ChemistryBoard {
    * 전 멤버 정확히 1회 포함하는 순열. 2인 미만이면 id 목록 그대로(0/1개). 라벨·좌석도는 프론트.
    */
   seatingPlan?: string[];
+  /**
+   * (optional·하위호환) 마지막 카드의 주인 — 공개된 짝 카드에서 서로 다른 상대 수가 **유일하게** 가장 큰 사람.
+   * 동점이거나 최댓값 1 이하면 shown=false(타이브레이크 0). code: ok|tie|low. 순수·rng 미소비(engine/lastCard.js).
+   * ⚠️ 이 필드는 전부 공개된 판 기준 — 화면은 공개된 카드만 모아 lastCardOwner 를 다시 부른다.
+   */
+  lastCard?: { shown: boolean; ownerId: string | null; links: number; code: 'ok' | 'tie' | 'low' };
 }
 
 /**

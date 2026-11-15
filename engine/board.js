@@ -19,6 +19,7 @@ import { relation } from './element.js';
 import { zodiacHarmony } from './zodiacHarmony.js';
 import { seatingPlan } from './seating.js';
 import { aggregateCard, topElementTally } from './aggregate.js';
+import { lastCardOwner } from './lastCard.js';
 
 /** 카드 종류 → 이모지. 텍스트가 아닌 구조적 토큰(국가무관). */
 const KIND_EMOJI = {
@@ -319,5 +320,9 @@ export function generateBoard(room, pack, opts = {}) {
      *   `shown:false` 면 **빈 자리 카드**가 그 자리를 지킨다(`14c-2` · 규칙과 화면은 같은 사건의 두 얼굴).
      * ⚠️ 구조만 낸다 — **문장은 `web/` 이 `t()` 로 만든다**(불변 #1·#2). */
     aggregate: aggregateCard(topElementTally(members), members.length),
+    /* ★가산(2026-11-15 · 감독 `0434` §6-1 SEAL-TOP) — **마지막 카드의 주인**(컴프 `22h` · 정의 = `engine/lastCard.js` 머리말).
+     *   순수 · rng 미소비 · 위 `cards` 를 **읽기만** 한다 → 카드 선정 · 시드 · 소비 순서 무접촉(선정 필드 sha 잠금 = `engine/lastCard.test.js` L7).
+     * ⚠️ **봉인이 하나도 없는 판**(= 전부 공개) 기준이다 — 실제 화면은 **공개된 카드만** 모아 `lastCardOwner` 를 다시 부른다(봉인된 카드는 안 센다 · `web/boardView.js`). */
+    lastCard: lastCardOwner(cards),
   };
 }
