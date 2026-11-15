@@ -1460,24 +1460,28 @@ const TBL_LANDED_29 = ['RC26-P:19a', 'RC26-P:19b', 'RC26-P:19c', 'RC26-P:19d', '
  *   근거는 행마다 커밋 해시 + 시험 파일이다(IN5 가 note 에서 다시 읽는다 · 원자료 `_workspace/0433/TBL/rows.md`).
  *   ⇒ 착지 48 → 77(+29) · 미대조 2 → 3(+1 = 19b-2) · superseded 0 → 5(RC32-V 22c·22d·22f·22h·22i = RC36-Z 갈음당한 행) · 미구현 37 → 2(RC36-Z 7e · 22h) · 비화면 7 불변 · 판 94 불변.
  *   ⚠️새 상태 `superseded` 를 이 축에 더했다(`INCOMING_STATUSES`) — IN4 가 그 집합을 **선언(INCOMING_KNOWN.supersedes)에서 다시 뽑아** 묶는다. */
-test('IN3 ★incoming 상태별 절대수 — 착지 77 · 미대조 3 · 비화면 7 · superseded 5 · 미구현 2 (0433 TBL)', { skip: INC_MISSING }, () => {
+/** ★0434 IM2 — RC37-Z 가 RC36-Z 22c · 22f · 22h 를 칸 단위로 갈음 → 그 세 행이 superseded(IN4 가 선언에서 다시 뽑는다). 22c · 22f 는 TBL 이 올린 착지 29 에 들어 있었다(옛 사실은 그대로 · 이 두 행만 착지 → superseded). */
+const IM_SUPERSEDED_3 = ['RC36-Z:22c', 'RC36-Z:22f', 'RC36-Z:22h'];
+const IM_FLIPPED_2 = ['RC36-Z:22c', 'RC36-Z:22f'];
+const IM_LANDED_NOW = [...TBL_OLD_LANDED_48, ...TBL_LANDED_29.filter((k) => !IM_FLIPPED_2.includes(k))].sort();
+test('IN3 ★incoming 상태별 절대수 — 착지 75 · 미대조 3 · 비화면 7 · superseded 8 · 미구현 4 (0433 TBL → 0434 IM2)', { skip: INC_MISSING }, () => {
   const m = incomingMatrix();
   const by = (s) => m.rows.filter((r) => r.status === s).map((r) => r.key).sort();
-  assert.equal(m.rows.length, 94, '★incoming 판 =RC36-Z 10(0432 §4-3 IM) + RC32-V 9 + RC34-X 7(0427 · 0425 §5 커밋 2) + RC33-W 3(0427 · 0425 §5) + RC31-U 2(0396 §3 RI) + RC29-S 2 + RC30-T 4(0394 §3-1 R3) + RC28-R 1(0366 §18-2 RX · 2a-2) + RC16-D 6 + RC17-E 4 + RC18-F 3 + RC19-G 1 + RC20-H 2 + RC21-I 6 + RC22-J 5 + RC23-K 6(0336 §9-4 R0) + RC24-L 6(0352 §10-4 D3) + RC25-M 4(0360 §10-10) + RC25-N 2(0360 §14-4) + RC26-P 9(0362 §13-5) + RC27-Q 2(0364 §19-2)');
-  assert.deepEqual(by('착지'), [...TBL_OLD_LANDED_48, ...TBL_LANDED_29].sort(),
-    '★착지 판 = 옛 48(8a·8b·8f + 9a~9d + 10a~10c + 11a + 12a·12b + 13a~13e + 15a~15f + 16a~16f + 17a·17b·17c·17c-6 + 18a·18b + 19i·19i-2 + 23a~23c + 24a~24g) + TBL 29');
+  assert.equal(m.rows.length, 97, '★incoming 판 =RC37-Z 3(0434 IM2) + RC36-Z 10(0432 §4-3 IM) + RC32-V 9 + RC34-X 7(0427 · 0425 §5 커밋 2) + RC33-W 3(0427 · 0425 §5) + RC31-U 2(0396 §3 RI) + RC29-S 2 + RC30-T 4(0394 §3-1 R3) + RC28-R 1(0366 §18-2 RX · 2a-2) + RC16-D 6 + RC17-E 4 + RC18-F 3 + RC19-G 1 + RC20-H 2 + RC21-I 6 + RC22-J 5 + RC23-K 6(0336 §9-4 R0) + RC24-L 6(0352 §10-4 D3) + RC25-M 4(0360 §10-10) + RC25-N 2(0360 §14-4) + RC26-P 9(0362 §13-5) + RC27-Q 2(0364 §19-2)');
+  assert.deepEqual(by('착지'), IM_LANDED_NOW,
+    '★착지 판 = 옛 48(8a·8b·8f + 9a~9d + 10a~10c + 11a + 12a·12b + 13a~13e + 15a~15f + 16a~16f + 17a·17b·17c·17c-6 + 18a·18b + 19i·19i-2 + 23a~23c + 24a~24g) + TBL 29 − IM2 가 superseded 로 옮긴 2(RC36-Z 22c · 22f)');
   assert.deepEqual(by('미대조'), ['RC16-D:8d', 'RC16-D:8e', 'RC26-P:19b-2']);
   assert.deepEqual(by('비화면'), ['RC16-D:8c', 'RC21-I:13f', 'RC22-J:14a', 'RC22-J:14b', 'RC22-J:14c', 'RC22-J:14d', 'RC22-J:14e']);
-  assert.deepEqual(by('superseded'), ['RC32-V:22c', 'RC32-V:22d', 'RC32-V:22f', 'RC32-V:22h', 'RC32-V:22i']);
-  assert.deepEqual(by('미구현'), ['RC36-Z:22h', 'RC36-Z:7e']);
-  // 절대수를 정의대로 다시 센다 — 판 94 = 착지 + 미대조 + 비화면 + superseded + 미구현(다섯 상태 밖 0)
+  assert.deepEqual(by('superseded'), ['RC32-V:22c', 'RC32-V:22d', 'RC32-V:22f', 'RC32-V:22h', 'RC32-V:22i', ...IM_SUPERSEDED_3].sort());
+  assert.deepEqual(by('미구현'), ['RC36-Z:7e', 'RC37-Z:22c', 'RC37-Z:22f', 'RC37-Z:22h']);
+  // 절대수를 정의대로 다시 센다 — 판 97 = 착지 + 미대조 + 비화면 + superseded + 미구현(다섯 상태 밖 0)
   assert.equal(TBL_OLD_LANDED_48.length, 48);
   assert.equal(TBL_LANDED_29.length, 29);
   assert.equal(new Set([...TBL_OLD_LANDED_48, ...TBL_LANDED_29]).size, 77, '★옛 48 · TBL 29 가 겹친다');
-  assert.equal(by('착지').length, 77);
+  assert.equal(by('착지').length, 75);
   assert.equal(by('미대조').length, 3);
-  assert.equal(by('superseded').length, 5);
-  assert.equal(by('미구현').length, 2);
+  assert.equal(by('superseded').length, 8);
+  assert.equal(by('미구현').length, 4);
   assert.equal(by('착지').length + by('미대조').length + by('비화면').length + by('superseded').length + by('미구현').length, m.rows.length, '★다른 상태가 끼었다 — 합이 판 수와 다르다');
   for (const r of m.rows.filter((x) => x.status !== '미구현')) {
     assert.ok(existsSync(join(ROOT, r.impl)), `${r.key} ${r.status}인데 impl 이 없다`);
@@ -1534,6 +1538,8 @@ const TBL_PROOF = {
   'RC36-Z:22f': { impl: 'web/boardEvent.js', hashes: ['19e8eb4', '17a347b'] },
   'RC36-Z:22i': { impl: 'web/boardReplay.js', hashes: ['9a2e791', '36ebd22'] },
   'RC36-Z:14b': { impl: 'web/boardFlip.js', hashes: ['8685319'] },
+  /* ★0434 IM2 — RC36-Z:22h 가 미구현 → superseded(칸 단위 · 섰다 부분의 근거 4317c7f = 개봉 전 상태 · 남은 것은 note 에 그대로). */
+  'RC36-Z:22h': { impl: 'web/boardSeal.js', hashes: ['4317c7f'] },
 };
 const TBL_SUPERSEDED_5 = ['RC32-V:22c', 'RC32-V:22d', 'RC32-V:22f', 'RC32-V:22h', 'RC32-V:22i'];
 const GIT_MEMO = new Map();   // 같은 인자는 한 번만 — 뮤테이션 사본이 같은 해시를 반복해 물어 git 프로세스가 수백 번 떴다(180 s)
@@ -1569,9 +1575,9 @@ function tblProofProblems(rows, useGit) {
 
 test('IN4 ★superseded 행 집합 = INCOMING_KNOWN.supersedes 에서 다시 뽑은 갈음당한 판(상태 선언이 처분 선언과 어긋나지 않는다)', { skip: INC_MISSING }, () => {
   const m = incomingMatrix();
-  const derived = m.overlap.superseded.map((s) => s.key).sort();   // 선언(INCOMING_KNOWN.supersedes) + 판 겹침에서 뽑은 갈음당한 행 — 상태표를 안 읽는다
+  const derived = [...new Set(m.overlap.superseded.map((s) => s.key))].sort();   // 선언(INCOMING_KNOWN.supersedes) + 판 겹침에서 뽑은 갈음당한 행(고유 — 0434 IM2: 한 행을 둘이 갈음하면 짝은 둘이어도 행은 하나) — 상태표를 안 읽는다
   const stated = m.rows.filter((r) => r.status === 'superseded').map((r) => r.key).sort();
-  assert.deepEqual(derived, TBL_SUPERSEDED_5, '★갈음 선언에서 뽑은 갈음당한 행이 5 가 아니다');
+  assert.deepEqual(derived, [...TBL_SUPERSEDED_5, ...IM_SUPERSEDED_3].sort(), '★갈음 선언에서 뽑은 갈음당한 행이 8(RC32-V 5 + RC36-Z 3)이 아니다');
   assert.deepEqual(stated, derived, '★상태 superseded 와 갈음 선언이 어긋난다');
   // 뮤테이션 — 갈음당한 행 하나를 착지로 되돌리면 어긋난다 · 갈음 안 당한 행을 superseded 로 쓰면 어긋난다
   const back = { ...INCOMING_STATUS, 'RC32-V:22c': { ...INCOMING_STATUS['RC32-V:22c'], status: '착지' } };
@@ -1581,13 +1587,13 @@ test('IN4 ★superseded 행 집합 = INCOMING_KNOWN.supersedes 에서 다시 뽑
   assert.notDeepEqual(incomingMatrix(wrong).rows.filter((r) => r.status === 'superseded').map((r) => r.key).sort(), derived);
 });
 
-test('IN5 ★TBL 근거 잠금 — 움직인 35행 = 해시 실재 · impl 접촉 · 시험 파일 인용 · 근거 없는 착지 뮤테이션이 운다', { skip: INC_MISSING }, (t) => {
+test('IN5 ★TBL 근거 잠금 — 움직인 36행(TBL 35 + IM2 1) = 해시 실재 · impl 접촉 · 시험 파일 인용 · 근거 없는 착지 뮤테이션이 운다', { skip: INC_MISSING }, (t) => {
   const m = incomingMatrix();
   const moved = m.rows.filter((r) => TBL_PROOF[r.key]);
-  assert.equal(Object.keys(TBL_PROOF).length, 35, '근거 표가 35 가 아니다');
-  assert.equal(moved.length, 35, '근거 표의 행이 incoming 에 35 다 있어야 한다');
+  assert.equal(Object.keys(TBL_PROOF).length, 36, '근거 표가 36(TBL 35 + IM2 RC36-Z:22h 1)이 아니다');
+  assert.equal(moved.length, 36, '근거 표의 행이 incoming 에 36 다 있어야 한다');
   assert.deepEqual(moved.map((r) => r.key).sort(),
-    [...TBL_LANDED_29, ...TBL_SUPERSEDED_5, 'RC26-P:19b-2'].sort(), '근거 표 ↔ IN3 목록이 어긋난다');
+    [...TBL_LANDED_29, ...TBL_SUPERSEDED_5, 'RC36-Z:22h', 'RC26-P:19b-2'].sort(), '근거 표 ↔ IN3 목록이 어긋난다');
   const base = tblProofProblems(m.rows, GIT_OK);
   assert.deepEqual(base, [], `근거 문제: ${base.join(' / ')}`);
   const lands = m.rows.filter((r) => r.status === '착지' || r.status === 'superseded').length;
@@ -1632,11 +1638,11 @@ test('T1a E 버킷 범위 줄 — 순수 함수 · 세 수는 입력에서 계�
   assert.equal(eBucketLine([], { rows: [] }), 'E 버킷 = 라이브 아트보드 0 중 미구현 0 · incoming 판 0 는 E 버킷 밖');
 });
 
-test('T1b 현재 값 74 · 3 · 94 가 CLI 출력에 한 줄로 찍힌다(0433 TBL: E 4 → 3)', { skip: LIVE_MISSING && '컴프 스냅샷 부재 — 검사 불가' }, async () => {
+test('T1b 현재 값 74 · 3 · 97 가 CLI 출력에 한 줄로 찍힌다(0433 TBL: E 4 → 3 · 0434 IM2: incoming 94 → 97)', { skip: LIVE_MISSING && '컴프 스냅샷 부재 — 검사 불가' }, async () => {
   const { eBucketLine } = await import('./comp-coverage-matrix.mjs');
   const { rows } = matrix(LIVE);
   const line = eBucketLine(rows, incomingMatrix());
-  assert.equal(line, 'E 버킷 = 라이브 아트보드 74 중 미구현 3 · incoming 판 94 는 E 버킷 밖');
+  assert.equal(line, 'E 버킷 = 라이브 아트보드 74 중 미구현 3 · incoming 판 97 는 E 버킷 밖');
   const { spawnSync } = await import('node:child_process');
   const r = spawnSync(process.execPath, [join(ROOT, 'tools', 'comp-coverage-matrix.mjs')], { encoding: 'utf8', cwd: ROOT });
   const hits = r.stdout.split('\n').filter((l) => l === line);
@@ -1796,8 +1802,10 @@ test('OV2 ★등재된 반입 전체 — 겹침을 정의대로 다시 세고 �
   const o = incomingOverlap(entries);
   assert.deepEqual(o.problems, []);
   // ★절대수(2026-11-15 RC36-Z) — 판 94 · 고유 id 88 · 겹침 id 6 = 갈음 5(RC32-V 22c·22d·22f·22h·22i ← RC36-Z) + 동명이판 1(RC22-J 14b ≠ RC36-Z 14b)
+  /* ★0434 IM2 — 판 97(RC37-Z 3 = 22c·22f·22h 가 RC36-Z 를 칸 단위로 갈음 · 체인 RC32-V ← RC36-Z ← RC37-Z) · 고유 id 88 불변 · 겹침 id 6 불변 · 갈음 짝 5 → 11
+   *   (RC36-Z ← RC37-Z 3 + 맨 앞 RC32-V ← RC37-Z 3 — 셋이 겹치면 짝마다 선언하는 옛 계약 OV1 · 간접 처분 0) · 갈음당한 행(고유)은 5 → 8. */
   assert.deepEqual(o.superseded.map((s) => s.key + '←' + s.by).sort(),
-    ['RC32-V:22c←RC36-Z', 'RC32-V:22d←RC36-Z', 'RC32-V:22f←RC36-Z', 'RC32-V:22h←RC36-Z', 'RC32-V:22i←RC36-Z']);
+    ['RC32-V:22c←RC36-Z', 'RC32-V:22c←RC37-Z', 'RC32-V:22d←RC36-Z', 'RC32-V:22f←RC36-Z', 'RC32-V:22f←RC37-Z', 'RC32-V:22h←RC36-Z', 'RC32-V:22h←RC37-Z', 'RC32-V:22i←RC36-Z', 'RC36-Z:22c←RC37-Z', 'RC36-Z:22f←RC37-Z', 'RC36-Z:22h←RC37-Z']);
   assert.deepEqual(o.sameName, [{ id: '14b', reqs: ['RC22-J', 'RC36-Z'] }]);
   assert.deepEqual(o.overlaps.map((x) => x.id).sort(), ['14b', '22c', '22d', '22f', '22h', '22i']);
   // 독립 재계산 — 구현(Map 누적)을 베끼지 않고 id 별로 파일을 거른다
@@ -2171,8 +2179,12 @@ test('CC4 ★칸 단위 — 선언된 칸 밖 바이트가 바뀌어도 갈음�
 });
 
 test('CC5 ★반입 ↔ 반입 갈음(RC36-Z → RC32-V)도 칸 단위 — 5/5 칸 범위 · 앞 판에만 남은 글자 6·20·7·9·46(합 88) · 범위 없음 · 낡은 범위 = 던짐', { skip: CN_MISSING }, () => {
-  const s = CNI.incomingSupersedeScopes();
-  assert.deepEqual(s.problems, []);
+  const all = CNI.incomingSupersedeScopes();
+  assert.deepEqual(all.problems, []);
+  /* ★0434 IM2 — 체인으로 쌍이 8 이 됐다(RC36-Z 가 RC32-V 를 5 · RC37-Z 가 RC36-Z 를 3). 이 시험은 CN2 때의 앞 묶음(RC36-Z ← RC32-V)을 그대로 문다 — 뒤 묶음은 IM3 가 문다. */
+  assert.deepEqual(all.pairs.map((p) => p.by + '>' + p.key).sort(), ['RC36-Z>RC32-V:22c', 'RC36-Z>RC32-V:22d', 'RC36-Z>RC32-V:22f', 'RC36-Z>RC32-V:22h', 'RC36-Z>RC32-V:22i', 'RC37-Z>RC36-Z:22c', 'RC37-Z>RC36-Z:22f', 'RC37-Z>RC36-Z:22h']);
+  const s = { problems: all.problems, pairs: all.pairs.filter((p) => p.by === 'RC36-Z') };
+  s.counts = { pairs: s.pairs.length, cells: s.pairs.reduce((n, p) => n + p.cells, 0), whole: s.pairs.filter((p) => p.mode === 'whole').length, olderOnly: s.pairs.reduce((n, p) => n + p.olderOnly, 0) };
   assert.deepEqual(s.pairs.map((p) => p.key), ['RC32-V:22c', 'RC32-V:22d', 'RC32-V:22f', 'RC32-V:22h', 'RC32-V:22i']);
   const inc = ccInc(); const old = readFileSync(incomingPath('RC32-V-board-fixes.dc.html'), 'utf8');
   const want = {};
@@ -2194,10 +2206,12 @@ test('CC5 ★반입 ↔ 반입 갈음(RC36-Z → RC32-V)도 칸 단위 — 5/5 �
     const b = ccBoard(t, '22h'); const at = t.indexOf(b);
     return t.slice(0, at) + mutate(b, (x) => x.replace('data-capture="opened-390"', 'data-capture="opend-390"'), '22h 칸 바늘 하나') + t.slice(at + b.length);
   }));
-  assert.equal(drift.problems.length, 1, JSON.stringify(drift.problems));
+  /* 0434 IM2 — RC36-Z 22h 판을 바꾸면 ① 그 판 칸 바늘 개수 어긋남(CN2) ② RC37-Z 가 갈음하던 앞 판 구간 sha 어긋남(IM2) — 둘이 같이 울어야 한다. */
+  assert.equal(drift.problems.length, 2, JSON.stringify(drift.problems));
+  assert.ok(drift.problems.some((p) => /셀렉터 개수 어긋남/.test(p)) && drift.problems.some((p) => /갈음된 앞 반입 판이 바뀌었다/.test(p)), JSON.stringify(drift.problems));
   // 통째 선언은 명시했을 때만 허용
   const wholeOk = CNI.incomingSupersedeScopes(withScope((k) => ({ supersedesScope: { ...k.supersedesScope, '22c': { whole: { why: '시험 합성' } } } })));
-  assert.deepEqual([wholeOk.counts.whole, wholeOk.counts.cells], [1, 8]);
+  assert.deepEqual([wholeOk.counts.whole, wholeOk.counts.cells], [1, 13], '칸 = RC36-Z 갈음 10 − 22c 2 + RC37-Z 갈음 5(0434 IM2 전에는 8)');
   console.log(`   CC5 반입 갈음 5 = 칸 ${s.counts.cells} · 통째 ${s.counts.whole} · 앞 판에만 남은 글자 ${s.counts.olderOnly}(${JSON.stringify(want)}) · 뮤턴트 던짐 4 + 개수 문제 1 + 명시 통째 1`);
 });
 
@@ -2241,4 +2255,159 @@ test('CC7 ★13g 처분 근거 — 매트릭스 note 에 근거 두 경로(`_wor
   assert.equal(inBoards.reduce((q, w) => q + w, 0), 1, '판 안 1(24c) — 나머지 1 은 1행 머리 주석');
   assert.ok(x.split('\n')[0].includes('13g'), '1행 머리 주석에 13g');
   console.log(`   CC7 「13g」 글자 실측: 판 안 ${inBoards.reduce((a, b) => a + b, 0)}(${inBoards.join(',')}) · 파일 전체 ${ccCount(x, '13g')} — note 「2건」 과 일치 · note 근거 필수 칸 9/9`);
+});
+
+/* ═══ IM — Codex 4회차 RC37-Z 반입(2026-11-16 · 감독 `0434 §6-3 · §6-5 · §8` 행 5 IM2) ═════════════════════════════════
+ *   RC37-Z = RC36-Z 22c · 22h 의 집계 줄 글자 + 22f 14d 판(제목 다섯 · 구성 줄 · 캡션 삭제) 의 **고친 칸만** 정본이다(CN2 꼴 칸 단위 갈음).
+ *   체인 = RC32-V ← RC36-Z ← RC37-Z — 칸 판별은 **뒤에서부터** 훑는다(목록 안 = 뒤 반입본 · 밖 = 그 앞 반입본이 다시 가른다).
+ *   ★규율: 바늘 개수 · 글자 노드는 위 CC 의 독립 구현(`ccCount` · `ccBoard` · `ccTokens`)으로 다시 센다. 제목 다섯 · 구성 줄은 판정서 0434 §6-3 표의 글자다 —
+ *   **이 시험은 감독 문서를 읽지 않는다**(supervisor-readers 불변) · 표와의 바이트 대조는 반입 검수(`_workspace/0434/IM2/im2-accept.mjs` 가 판정서를 읽어 10/10)가 했다 — 아래 글자는 그 검수가 확인한 사본이다.
+ *   ⚠️이 잣대가 **안 보는 것**: 실브라우저 줄 수 · 넘침(IM2 검수가 Playwright 로 쟀다 · 이 시험은 안 잰다) · 시각 품질 · 화면(코드) 반영(EV5 몫 — 행 상태 미구현). */
+const IM_FILE = 'RC37-Z-codex-r4.dc.html';
+const IM_AGG = '셋이 분위기를 밝히는 편이에요';
+const IM_OLD_AGG = '셋이 화(火)예요';
+const IM_TITLES = ['오늘은 앞장서는\n사람이 많은 날', '오늘은 분위기를 밝히는\n사람이 많은 날', '오늘은 든든히 챙기는\n사람이 많은 날', '오늘은 깔끔히 정리하는\n사람이 많은 날', '오늘은 마음을 잘 읽는\n사람이 많은 날'];
+const IM_ELEMENTS = ['wood', 'fire', 'earth', 'metal', 'water'];
+const imKnown = () => INCOMING_KNOWN.find((k) => k.file === IM_FILE);
+const imInc = () => readFileSync(incomingPath(IM_FILE), 'utf8');
+const imR36 = () => readFileSync(incomingPath(CN_ZFILE), 'utf8');
+const imSha = (s) => createHash('sha256').update(s.replace(/\r\n/g, '\n')).digest('hex');
+const imKnownWith = (patch) => INCOMING_KNOWN.map((k) => (k.file === IM_FILE ? Object.freeze({ ...k, ...patch(k) }) : k));
+
+test('IM1 ★RC37-Z 반입 — 파일 = 영수증(크기 · sha256) · 판 셋 22c·22f·22h · 갈음 선언 모양(칸 5 · 구간 sha 3)', () => {
+  assert.ok(existsSync(incomingPath(IM_FILE)), `반입본 ${IM_FILE} 이 incoming 에 없다`);
+  const buf = readFileSync(incomingPath(IM_FILE));
+  const listed = JSON.parse(readFileSync(join(ROOT, '_comp-import', 'incoming', '_listing.json'), 'utf8')).files.find((f) => f.path === `incoming/${IM_FILE}`);
+  assert.ok(listed, '_listing.json 에 영수증이 없다');
+  assert.equal(listed.size, buf.length, '영수증 크기 = 디스크 바이트');
+  assert.equal(listed.sha256, createHash('sha256').update(buf).digest('hex'), '영수증 sha256 = 디스크 바이트');
+  const k = imKnown();
+  assert.ok(k, 'INCOMING_KNOWN 에 RC37-Z 가 없다');
+  assert.deepEqual([k.req, k.role], ['RC37-Z', 'boards']);
+  assert.deepEqual([...k.boards], ['22c', '22f', '22h']);
+  assert.deepEqual(v2Boards(imInc(), k.refs || []).ids, ['22c', '22f', '22h'], '판 파일의 판 = 선언 판(주석 3 · 중복 0)');
+  assert.deepEqual(JSON.parse(JSON.stringify(k.supersedes)), { '22c': ['RC36-Z', 'RC32-V'], '22f': ['RC36-Z', 'RC32-V'], '22h': ['RC36-Z', 'RC32-V'] }, '첫 원소 = 바로 앞 반입 · 짝마다 선언(OV1)');
+  const names = Object.fromEntries(Object.entries(k.supersedesScope).map(([id, s]) => [id, s.cells.map((c) => c.name)]));
+  assert.deepEqual(names, { '22c': ['aggregate-line'], '22f': ['title', 'composition', 'caption-removed'], '22h': ['aggregate-line'] });
+  for (const id of ['22c', '22f', '22h']) assert.match(k.supersedesScope[id].olderSha256, /^[0-9a-f]{64}$/, `${id} 갈음된 앞 판 구간 sha256`);
+  const inc = imInc();
+  const want = { '22c': { 'aggregate-line': 6 }, '22f': { title: 10, composition: 10, 'caption-removed': 10 }, '22h': { 'aggregate-line': 4 } };
+  for (const [id, cells] of Object.entries(want)) for (const c of k.supersedesScope[id].cells) {
+    assert.equal(ccCount(ccBoard(inc, id), c.needle), want[id][c.name], `${id} ${c.name} 바늘 개수(독립 재계산)`);
+    assert.equal(c.count, want[id][c.name], `${id} ${c.name} 선언 개수`);
+  }
+  console.log(`   IM1 RC37-Z ${buf.length} B · 판 3 · 갈음 칸 5(22c 1 · 22f 3 · 22h 1) · 바늘 개수 5/5 독립 재계산 · 구간 sha 3/3 선언`);
+});
+
+test('IM2 ★칸 판별은 체인(RC37-Z → RC36-Z → RC32-V) — 목록 안 = 뒤 반입본 · 밖 = 앞 반입본이 다시 가른다 · 모르면 던짐', () => {
+  const i = (id, cell) => CNI.incomingCellSource(id, cell);
+  for (const [id, cell] of [['22c', 'aggregate-line'], ['22h', 'aggregate-line'], ['22f', 'title'], ['22f', 'composition'], ['22f', 'caption-removed'], ['22f', 'title.line2']]) {
+    assert.deepEqual([i(id, cell).req, i(id, cell).source], ['RC37-Z', 'incoming'], `${id} ${cell}`);
+  }
+  // 22f 의 저장 상태 셋 = RC36-Z 가 정본(RC37-Z 가 안 고친 칸)
+  for (const cell of ['default', 'kept', 'limit', 'default.button']) assert.deepEqual([i('22f', cell).req, i('22f', cell).source], ['RC36-Z', 'incoming'], `22f ${cell}`);
+  for (const cell of ['entry', 'recital']) assert.deepEqual([i('22c', cell).req, i('22c', cell).source], ['RC36-Z', 'incoming'], `22c ${cell}`);
+  for (const cell of ['unopened', 'opened']) assert.deepEqual([i('22h', cell).req, i('22h', cell).source], ['RC36-Z', 'incoming'], `22h ${cell}`);
+  // 두 반입 모두 안 그린 칸 = 가장 앞 반입본(RC32-V)
+  assert.deepEqual([i('22h', 'sealed-pair').req, i('22h', 'sealed-pair').source, i('22h', 'sealed-pair').file], ['RC32-V', 'older', 'RC32-V-board-fixes.dc.html']);
+  assert.deepEqual([i('22f', 'legacy-caption').req, i('22f', 'legacy-caption').source], ['RC32-V', 'older']);
+  assert.deepEqual([i('22d', 'row-rule').req, i('22d', 'row-rule').source], ['RC36-Z', 'incoming'], '22d 는 RC37-Z 가 안 건드린다');
+  assert.throws(() => i('22a', 'x'), /정확히 1 개/);
+  assert.throws(() => i('22f', ''), /칸 경로가 비었다/);
+  // 체인 머리가 둘이면(두 요청이 같은 앞 판을 각각 갈음) 모호 — 던진다
+  const dup = [...INCOMING_KNOWN, Object.freeze({ file: 'RC99-Q.dc.html', req: 'RC99-Q', role: 'boards', boards: ['22f'], supersedes: { '22f': 'RC36-Z' }, supersedesScope: { '22f': { whole: { why: '시험 합성' } } } })];
+  assert.throws(() => CNI.incomingCellSource('22f', 'title', dup), /체인 머리|모호/);
+  // 체인이 도는 합성(머리 H → A → B → A …) — 무한 루프 대신 던진다
+  const sc = Object.freeze({ '22f': Object.freeze({ cells: Object.freeze([Object.freeze({ name: 'zz', needle: 'x', count: 1, basis: '0434:1' })]) }) });
+  const cyc = ['A', 'B', 'H'].map((r) => Object.freeze({ file: r + '.html', req: r, role: 'boards', boards: ['22f'], supersedes: { '22f': r === 'A' ? 'B' : r === 'B' ? 'A' : 'A' }, supersedesScope: sc }));
+  assert.throws(() => CNI.incomingCellSource('22f', 'title', cyc), /체인이 돈다/);
+  console.log('   IM2 RC37-Z 칸 6/6 · RC36-Z 칸 9/9 · RC32-V 칸 3/3 · 22d 1/1 · 던짐 3');
+});
+
+test('IM3 ★갈음 선언을 지우면 빨강 · 구간 sha 가 어긋나면 FAIL · 모르는 판 · 칸 · 0 매치는 던짐 · 처분 절대수', () => {
+  const E = cnEntries();
+  const o = incomingOverlap(E);
+  assert.deepEqual(o.problems, []);
+  /* 갈음 짝 11 = RC36-Z 가 RC32-V 를 5 + RC37-Z 가 RC36-Z 를 3 + RC37-Z 가 RC32-V 를 3(체인이어도 짝마다 선언 — 옛 계약 OV1 · 간접 처분 0). 갈음당한 행(고유 키)은 8. */
+  assert.deepEqual(o.superseded.map((s) => `${s.key}←${s.by}`).sort(), [
+    'RC32-V:22c←RC36-Z', 'RC32-V:22c←RC37-Z', 'RC32-V:22d←RC36-Z', 'RC32-V:22f←RC36-Z', 'RC32-V:22f←RC37-Z', 'RC32-V:22h←RC36-Z', 'RC32-V:22h←RC37-Z', 'RC32-V:22i←RC36-Z',
+    'RC36-Z:22c←RC37-Z', 'RC36-Z:22f←RC37-Z', 'RC36-Z:22h←RC37-Z']);
+  assert.equal(new Set(o.superseded.map((s) => s.key)).size, 8, '갈음당한 행(고유) 8');
+  // 선언 지우면 빨강 — RC37-Z 의 supersedes 를 통째로 빼면 겹친 짝 6(22c·22f·22h × RC36-Z · RC32-V)이 문제
+  const noDecl = incomingOverlap(E, imKnownWith(() => ({ supersedes: {} })));
+  assert.equal(noDecl.problems.length, 6, JSON.stringify(noDecl.problems));
+  assert.ok(noDecl.problems.every((p) => /선언 없는 겹침/.test(p) && p.includes('RC37-Z')), JSON.stringify(noDecl.problems));
+  // 한 판만 지워도 그 판이 빨갛다(22f 두 짝)
+  const one = incomingOverlap(E, imKnownWith(() => ({ supersedes: { '22c': ['RC36-Z', 'RC32-V'], '22h': ['RC36-Z', 'RC32-V'] } })));
+  assert.deepEqual([one.problems.length, one.problems.every((p) => p.includes('판 22f'))], [2, true], JSON.stringify(one.problems));
+  // 바로 앞(RC36-Z)만 선언하면 맨 앞(RC32-V)과의 짝이 남는다 — 체인이어도 간접 처분 0(옛 계약 OV1)
+  const imm = incomingOverlap(E, imKnownWith(() => ({ supersedes: { '22c': 'RC36-Z', '22f': 'RC36-Z', '22h': 'RC36-Z' } })));
+  assert.deepEqual([imm.problems.length, imm.problems.every((p) => p.includes('RC32-V') && p.includes('RC37-Z'))], [3, true], JSON.stringify(imm.problems));
+  // 구간 sha 가 맞는 기준선
+  const base = CNI.incomingSupersedeScopes();
+  assert.deepEqual(base.problems, []);
+  const rows = base.pairs.filter((p) => p.by === 'RC37-Z');
+  assert.deepEqual(rows.map((p) => p.key), ['RC36-Z:22c', 'RC36-Z:22f', 'RC36-Z:22h']);
+  assert.deepEqual(rows.map((p) => p.shaChecked), [true, true, true]);
+  // 앞 판(RC36-Z 22f) 구간 바이트가 바뀌면 FAIL(감독) — 독립: 파일 사본에서 22f 판 안 글자 하나를 바꾼다
+  const t36 = imR36();
+  const sp = CNI.v2BoardSpan(t36, '22f');
+  const drift = CNI.incomingSupersedeScopes(INCOMING_KNOWN, ROOT, { incoming: { [CN_ZFILE]: t36.slice(0, sp.start) + mutate(t36.slice(sp.start, sp.end), (b) => b.replace('이 결과 저장', '이 결과 저장 '), '22f 앞 판 글자') + t36.slice(sp.end) } });
+  assert.ok(drift.problems.some((p) => /갈음된 앞 반입 판이 바뀌었다 — 감독/.test(p) && p.includes('22f')), JSON.stringify(drift.problems));
+  // 선언 sha 자체를 틀리게 해도(앞 판 그대로) 같은 FAIL · 모양이 틀리면 던짐
+  const badSha = imKnownWith((k) => ({ supersedesScope: { ...k.supersedesScope, '22h': { ...k.supersedesScope['22h'], olderSha256: '0'.repeat(64) } } }));
+  assert.ok(CNI.incomingSupersedeScopes(badSha).problems.some((p) => /갈음된 앞 반입 판이 바뀌었다/.test(p) && p.includes('22h')));
+  const malformed = imKnownWith((k) => ({ supersedesScope: { ...k.supersedesScope, '22h': { ...k.supersedesScope['22h'], olderSha256: 'xyz' } } }));
+  assert.throws(() => CNI.incomingSupersedeScopes(malformed), /olderSha256/);
+  // 모르는 판 · 칸 범위 없음 · 0 매치 = 던짐
+  assert.throws(() => CNI.incomingSupersedeScopes(imKnownWith((k) => ({ supersedesScope: { ...k.supersedesScope, '22z': { whole: { why: 'x' } } } }))), /낡은 칸 범위/);
+  assert.throws(() => CNI.incomingSupersedeScopes(imKnownWith((k) => ({ supersedesScope: { '22c': k.supersedesScope['22c'], '22h': k.supersedesScope['22h'] } }))), /22f.*칸 범위가 없다/);
+  assert.throws(() => CNI.incomingSupersedeScopes(imKnownWith((k) => ({ supersedesScope: { ...k.supersedesScope, '22f': { cells: [{ ...k.supersedesScope['22f'].cells[0], needle: '없는-바늘-xyz' }], olderSha256: k.supersedesScope['22f'].olderSha256 } } }))), /0 매치/);
+  console.log(`   IM3 갈음 짝 11(RC32-V←RC36-Z 5 · RC36-Z←RC37-Z 3 · RC32-V←RC37-Z 3) = 고유 8 · 선언 0 → 문제 6 · 한 판 빼면 22f 두 짝 · 바로 앞만 선언 → 3 · 구간 sha 3/3 · 앞 판 변경 FAIL · 던짐 4`);
+});
+
+test('IM4 ★RC37-Z 판 = RC36-Z 22c·22h 에서 집계 줄 글자만 바뀐 것(6 · 4 자리) · 22f 14d = 제목 다섯 · 구성 줄 · 캡션 0 · 오행 이름 0 · 22d 판 없음', () => {
+  const inc = imInc();
+  const r36 = imR36();
+  const seg = (t, id) => { const s = CNI.v2BoardSpan(t, id); return t.slice(s.start, s.end); };
+  const six = {};
+  for (const [id, n] of [['22c', 6], ['22h', 4]]) {
+    const a = seg(r36, id), b = seg(inc, id);
+    assert.equal(ccCount(a, IM_OLD_AGG), n, `${id} RC36-Z 옛 자리`);
+    assert.equal(ccCount(b, IM_OLD_AGG), 0, `${id} RC37-Z 옛 글자`);
+    assert.equal(ccCount(b, IM_AGG), n, `${id} RC37-Z 새 글자`);
+    assert.equal(a.split(IM_OLD_AGG).join(IM_AGG), b, `${id}: 바뀐 바이트 = 집계 줄 글자뿐(치환 재현)`);
+    six[id] = n;
+  }
+  const b22f = seg(inc, '22f');
+  // 제목 다섯 × 2 폭 — h1 글자(LF 한 곳)가 표 글자와 바이트 동일
+  const h1 = [...b22f.matchAll(/<h1 class="r4-title">([\s\S]*?)<\/h1>/g)].map((m) => m[1]);
+  assert.equal(h1.length, 10);
+  IM_TITLES.forEach((t, e) => { assert.equal(h1[e * 2], t, `${IM_ELEMENTS[e]} 360`); assert.equal(h1[e * 2 + 1], t, `${IM_ELEMENTS[e]} 390`); assert.equal(t.split('\n').length - 1, 1, 'LF 한 곳'); });
+  const cnt = [...b22f.matchAll(/<p class="r4-count">([^<]*)<\/p>/g)].map((m) => m[1]);
+  assert.equal(cnt.length, 10);
+  assert.ok(cnt.every((c) => /^\d+명 중 \d+명이에요$/.test(c)), JSON.stringify(cnt));
+  assert.equal(ccCount(b22f, '나무 기운'), 0);
+  assert.equal(ccCount(b22f, '숲 같은 판'), 0, '캡션 줄 삭제(옛 캡션 0)');
+  for (const w of ['목(木)', '화(火)', '토(土)', '금(金)', '수(水)', '기운']) assert.equal(ccCount(b22f, w), 0, `22f 판 안 「${w}」 0`);
+  assert.ok(ccCount(readFileSync(incomingPath('RC32-V-board-fixes.dc.html'), 'utf8'), '나무 기운이 4명 — 숲 같은 판이에요') >= 1, '대조군: 옛 판(RC32-V)에는 그 캡션이 있다');
+  assert.ok(!inc.includes('data-screen-label="22d"'), '22d 는 RC37-Z 에 없다(변경 0)');
+  assert.equal((b22f.match(/type="radio"/g) || []).length, 0, '네이티브 라디오 0');
+  console.log(`   IM4 22c ${six['22c']} · 22h ${six['22h']} 자리 치환 재현 2/2 · 22f 제목 10/10 바이트 동일 · 구성 줄 10 · 옛 캡션 0 · 오행 이름 0 · 22d 없음`);
+});
+
+test('IM5 ★매트릭스 — RC37-Z 세 판 = 미구현(코드 착지는 EV5) · RC36-Z 갈음당한 세 행 = superseded · 판 97 · 도구 출력 한 줄에 절대수', async () => {
+  const { overlapLine } = await import('./comp-coverage-matrix.mjs');
+  const im = incomingMatrix();
+  assert.deepEqual(im.fails, []);
+  const by = (s) => im.rows.filter((r) => r.status === s).map((r) => r.key).sort();
+  assert.equal(im.rows.length, 97);
+  assert.deepEqual(['RC37-Z:22c', 'RC37-Z:22f', 'RC37-Z:22h'].map((k) => im.rows.find((r) => r.key === k) && im.rows.find((r) => r.key === k).status), ['미구현', '미구현', '미구현']);
+  assert.deepEqual(by('미구현'), ['RC36-Z:7e', 'RC37-Z:22c', 'RC37-Z:22f', 'RC37-Z:22h']);
+  assert.deepEqual(by('superseded'), ['RC32-V:22c', 'RC32-V:22d', 'RC32-V:22f', 'RC32-V:22h', 'RC32-V:22i', 'RC36-Z:22c', 'RC36-Z:22f', 'RC36-Z:22h']);
+  const line = overlapLine(im);
+  assert.match(line, /= 갈음 11\(/);
+  for (const s of ['RC36-Z:22c←RC37-Z', 'RC36-Z:22f←RC37-Z', 'RC36-Z:22h←RC37-Z']) assert.ok(line.includes(s), `출력에 ${s}`);
+  assert.match(line, /RC37-Z 의 반입 갈음 3 = 칸 5\(22c 1·22f 3·22h 1\) · 통째 0 · 앞 판에만 남은 글자 \d+\(22c \d+·22f \d+·22h \d+\) · 구간 sha 3\/3/);
+  console.log('   IM5 ' + line.slice(line.indexOf('갈음 칸 단위')));
 });

@@ -42,6 +42,11 @@ const BASIS_CAPTION = SUP_0432 + ':91'; /* ④ 7e 캡션색 */
 const BASIS_RECITAL = SUP_0432 + ':84'; /* ① 22c 한 장 낭독 */
 const BASIS_ROWRULE = SUP_0432 + ':103'; /* §4-2 2 — 22d · 22f 행 규칙 */
 const BASIS_OPEN = SUP_0432 + ':92'; /* ⑤ 개봉 틀(22h) */
+/* ★IM2(2026-11-16 · 감독 `0434 §6-3 · §6-5`) — RC37-Z(Codex 4회차)가 고친 칸의 근거 줄. */
+const SUP_0434 = '0434';
+const BASIS_AGG_LINE = SUP_0434 + ':119'; /* §6-3 표 — 집계 줄 다섯(22c · 22h 판 안 「셋이 화(火)예요」 6 · 4 자리를 이 줄로) */
+const BASIS_TITLES = SUP_0434 + ':120'; /* §6-3 표 — 14d 제목 다섯(26 px · 두 줄 · LF) */
+const BASIS_COMPOSITION = SUP_0434 + ':122'; /* §6-3 — 14d 구성 줄 「{total}명 중 {n}명이에요」 · 캡션 줄 삭제(0433 그대로) */
 
 /**
  * ★**등재표** — 여기 없는 파일이 `incoming/` 에 있거나 라이브 목록에 있으면 **터진다**.
@@ -297,6 +302,31 @@ export const INCOMING_KNOWN = Object.freeze([
     canonPending: Object.freeze([
       Object.freeze({ id: '14b', canon: 'live-Yeona-Redesign.dc.html', why: '총괄 정정(0433 위) — Kenny 선택은 7e·2a·4a·4e 뿐 · v1 14b(플립 3박자)는 갈음하지 않는다 · 감독 미처분' }),
     ]) }),
+  /* ★RC37-Z(2026-11-16 · director `0434 §6-3 · §6-5` · 웨이브 F 뒤 절반 행 5 IM2 · **Codex 로컬 사본**(design-codex/r4 · 독립 검수 9칸 통과 뒤 반입)) —
+   *   Codex 4회차 = 판 셋(22c · 22f · 22h · 판 파일 하나 · copy 파일 없음). 절대수 = 합본 2,705,189 B · sha256 fa074488…d87f.
+   *   ★**RC36-Z 의 22c · 22f · 22h 를 칸 단위로 고친 통합본**이라 `supersedes`(앞 행은 그대로 두고 센다) — 체인 = RC32-V ← RC36-Z ← RC37-Z.
+   *     · 22c · 22h = **집계 줄 글자 칸만**(RC36-Z 판 안 「셋이 화(火)예요」 6 · 4 자리 → 「셋이 분위기를 밝히는 편이에요」 · 그 밖 바이트는 RC36-Z 와 같다 — 치환 재현 2/2)
+   *     · 22f = **14d 판 개정**(제목 다섯 × 360 · 390 = 프레임 10 · 구성 줄 「{total}명 중 {n}명이에요」 · 캡션 줄 삭제) — 이 판은 RC36-Z 의 「이 결과 저장 · 남겨 뒀어요 · 더 남겨 둘 수 없어요」 저장 상태 칸을 **다시 그리지 않았다**(그 칸의 정본은 RC36-Z 가 그대로다).
+   *   `olderSha256` = 갈음된 **앞 반입 판 구간**(RC36-Z 의 그 판 · `v2BoardSpan` · CRLF → LF)의 sha256 — RC36-Z 의 그 판이 다시 바뀌면 FAIL(「갈음된 앞 반입 판이 바뀌었다 — 감독」).
+   *   화면(코드) 반영 = EV5 몫 — 이 선언은 근거만 놓는다(매트릭스 행 미구현). */
+  Object.freeze({ file: 'RC37-Z-codex-r4.dc.html', req: 'RC37-Z', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['22c', '22f', '22h']),
+    /* ★짝마다 선언(`incomingOverlap` 의 옛 계약 OV1 — 셋이 겹치면 짝마다 선언 · 체인이어도 간접 처분 0): 배열 **첫 원소 = 바로 앞 반입(RC36-Z)** — 칸 판별 체인(`incomingCellSource`)과
+     *   앞 판 구간 sha(`incomingSupersedeScopes`)가 첫 원소를 따른다 · 나머지(RC32-V)는 선언만(같은 판 id 가 셋 파일에 있다는 처분). */
+    supersedes: Object.freeze({ '22c': Object.freeze(['RC36-Z', 'RC32-V']), '22f': Object.freeze(['RC36-Z', 'RC32-V']), '22h': Object.freeze(['RC36-Z', 'RC32-V']) }),
+    supersedesScope: Object.freeze({
+      '22c': Object.freeze({ olderSha256: '066297959ced8f73f70b857f5b745cac5447842a68c26cb9f3f3e543850217b9', cells: Object.freeze([
+        Object.freeze({ name: 'aggregate-line', needle: '셋이 분위기를 밝히는 편이에요', count: 6, basis: BASIS_AGG_LINE }),
+      ]) }),
+      '22f': Object.freeze({ olderSha256: '872e98b0957b584c09a8b5b3d93d9b496c7d139416b22d20e4a26d670d247491', cells: Object.freeze([
+        Object.freeze({ name: 'title', needle: 'class="r4-title"', count: 10, basis: BASIS_TITLES }),
+        Object.freeze({ name: 'composition', needle: 'class="r4-count"', count: 10, basis: BASIS_COMPOSITION }),
+        Object.freeze({ name: 'caption-removed', needle: 'class="r4-card"', count: 10, basis: BASIS_COMPOSITION }),
+      ]) }),
+      '22h': Object.freeze({ olderSha256: '6aa8d3b10159d3196d0d64bd8670c332920c99939baca4ffae1829516854d264', cells: Object.freeze([
+        Object.freeze({ name: 'aggregate-line', needle: '셋이 분위기를 밝히는 편이에요', count: 4, basis: BASIS_AGG_LINE }),
+      ]) }),
+    }) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);
@@ -539,16 +569,27 @@ export function canonCellSource(id, canon, cell, known = INCOMING_KNOWN) {
 export function incomingCellSource(id, cell, known = INCOMING_KNOWN) {
   if (typeof cell !== 'string' || !cell) throw new Error('incomingCellSource: 칸 경로가 비었다');
   const hits = known.filter((k) => k.supersedes && Object.hasOwn(k.supersedes, id));
-  if (hits.length !== 1) throw new Error('incomingCellSource: 판 ' + id + ' 를 갈음으로 선언한 항목이 ' + hits.length + ' 개 — 정확히 1 개여야 한다');
-  const k = hits[0];
-  const scope = (k.supersedesScope || {})[id];
-  if (!scope) throw new Error('incomingCellSource: ' + k.req + ' 판 ' + id + ' 의 칸 범위(supersedesScope)가 없다');
-  if (Object.hasOwn(scope, 'whole')) return { source: 'incoming', file: k.file, req: k.req, mode: 'whole' };
-  if (scope.cells.some((c) => covers(c.name, cell))) return { source: 'incoming', file: k.file, req: k.req, mode: 'cells' };
-  const target = [].concat(k.supersedes[id])[0];
-  const older = known.find((x) => x.req === target && x.role === 'boards' && x.boards.includes(id));
-  if (!older) throw new Error('incomingCellSource: 앞 반입 ' + target + ' 에 판 ' + id + ' 가 없다');
-  return { source: 'older', file: older.file, req: older.req, mode: 'cells' };
+  if (hits.length === 0) throw new Error('incomingCellSource: 판 ' + id + ' 를 갈음으로 선언한 항목이 0 개 — 정확히 1 개(체인이면 머리 1 개)여야 한다');
+  /* ★IM2 체인 — 판 id 를 갈음하는 항목이 둘 이상이면 **이어진 하나의 체인**이어야 한다(머리 = 다른 항목이 갈음 대상으로 가리키지 않는 항목 · 정확히 1 개). 머리가 둘이면 모호 — 던진다. */
+  const targets = new Set(hits.flatMap((k) => [].concat(k.supersedes[id])));
+  const heads = hits.filter((k) => !targets.has(k.req));
+  if (heads.length !== 1) throw new Error('incomingCellSource: 판 ' + id + ' 갈음 체인 머리가 ' + heads.length + ' 개 — 모호하다(체인 머리는 정확히 1 개)');
+  let k = heads[0];
+  const seen = new Set();
+  for (;;) {
+    if (seen.has(k.req)) throw new Error('incomingCellSource: 판 ' + id + ' 갈음 체인이 돈다(' + k.req + ')');
+    seen.add(k.req);
+    const scope = (k.supersedesScope || {})[id];
+    if (!scope) throw new Error('incomingCellSource: ' + k.req + ' 판 ' + id + ' 의 칸 범위(supersedesScope)가 없다');
+    if (Object.hasOwn(scope, 'whole')) return { source: 'incoming', file: k.file, req: k.req, mode: 'whole' };
+    if (scope.cells.some((c) => covers(c.name, cell))) return { source: 'incoming', file: k.file, req: k.req, mode: 'cells' };
+    const target = [].concat(k.supersedes[id])[0];
+    const older = known.find((x) => x.req === target && x.role === 'boards' && x.boards.includes(id));
+    if (!older) throw new Error('incomingCellSource: 앞 반입 ' + target + ' 에 판 ' + id + ' 가 없다');
+    const next = hits.find((x) => x.req === older.req);
+    if (!next) return { source: 'older', file: older.file, req: older.req, mode: 'cells' };
+    k = next;   /* 앞 반입본도 그 판을 갈음 선언했다 = 체인 — 그 목록이 다시 가른다 */
+  }
 }
 
 /**
@@ -581,12 +622,21 @@ export function incomingSupersedeScopes(known = INCOMING_KNOWN, root = ROOT, ove
       if (!osp) throw new Error(where + ' — 앞 반입본 ' + older.file + ' 에서 판 ' + id + ' 구간을 못 잘랐다');
       const oldTokens = koTextTokens(oldSrc.slice(osp.start, osp.end));
       const newTokens = koTextTokens(newText);
-      pairs.push({ key: older.req + ':' + id, older: older.req, by: k.req, mode: r.mode, cells: r.names.length, hits: r.hits,
+      /* ★IM2 — 갈음된 **앞 반입 판 구간** sha256(선택 · `olderSha256`): 있으면 앞 판이 다시 바뀌었는지 본다(감독). 꼴이 64 hex 가 아니면 던진다. 없으면 안 본다(`shaChecked` 거짓 · 출력에 센다). */
+      let shaChecked = false;
+      if (Object.hasOwn(scopes[id], 'olderSha256')) {
+        const want = scopes[id].olderSha256;
+        if (typeof want !== 'string' || !/^[0-9a-f]{64}$/.test(want)) throw new Error(where + '.olderSha256 가 소문자 hex 64 자가 아니다');
+        const got = sha(oldSrc.slice(osp.start, osp.end).replace(/\r\n/g, '\n'));
+        if (got !== want) problems.push('갈음된 앞 반입 판이 바뀌었다 — 감독: 판 ' + id + ' (' + older.req + ') 구간 sha256 선언 ' + want.slice(0, 12) + '… ≠ 지금 ' + got.slice(0, 12) + '… — ' + k.req + ' 가 갈음하던 판이 다시 바뀌었다');
+        shaChecked = true;
+      }
+      pairs.push({ key: older.req + ':' + id, older: older.req, by: k.req, mode: r.mode, cells: r.names.length, hits: r.hits, shaChecked,
         olderTexts: oldTokens.length, newTexts: newTokens.length, olderOnly: oldTokens.filter((t) => !newTokens.includes(t)).length });
     }
   }
   pairs.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-  return { pairs, problems, counts: { pairs: pairs.length, cells: pairs.reduce((s, p) => s + p.cells, 0), whole: pairs.filter((p) => p.mode === 'whole').length, olderOnly: pairs.reduce((s, p) => s + p.olderOnly, 0) } };
+  return { pairs, problems, counts: { pairs: pairs.length, cells: pairs.reduce((s, p) => s + p.cells, 0), whole: pairs.filter((p) => p.mode === 'whole').length, olderOnly: pairs.reduce((s, p) => s + p.olderOnly, 0), sha: pairs.filter((p) => p.shaChecked).length } };
 }
 
 /**
