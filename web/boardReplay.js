@@ -14,7 +14,7 @@
  */
 import { shiftDate } from './dateUtil.js';
 import { aggregateTexts } from './boardAggregateText.js';
-import { isEventTrait, eventTitleKey } from './boardEvent.js';
+import { eventStands, eventTitleKey } from './boardEvent.js';
 import { listPeople, savePerson } from './savedPeople.js';
 
 const mk = (tag, cls, text) => {
@@ -47,7 +47,7 @@ function validAgg(agg) {
 /**
  * 14e 카드(홈).
  * @param {(key: string, vars?: object) => string} t
- * @param {{memberNicknames?: string[], openedAt?: number, agg?: {traitKey: string, n: number}}} snap
+ * @param {{memberNicknames?: string[], openedAt?: number, agg?: {traitKey: string, n: number, total?: number, majority?: boolean}}} snap
  * @param {{onSave?: () => void, onLater?: () => void}} [ctx]
  * @returns {HTMLElement}
  */
@@ -73,8 +73,8 @@ export function createReplayCard(t, snap, ctx = {}) {
       return box;
     };
     if (aggTitle) tiles.append(tile(t('board.recital.label'), aggTitle));
-    // 구성 줄 = 「{total}명 중 {n}명이에요」 — 저장 agg 는 total 이 없어 인원 수(닉네임 수)에서 파생한다(n 이 더 크면 안 그린다 · 추측 0).
-    if (isEventTrait(snap.agg.traitKey) && n >= snap.agg.n) tiles.append(tile(t('board.event.badge'), t('board.event.composition', { total: n, n: snap.agg.n })));
+    // 구성 줄 = 「{total}명 중 {n}명이에요」 — 14d 와 같은 판정(`eventStands`: majority 참 · 저장된 total · 엔진이 인정한 {n,total}). 옛 기록(total · majority 없음)은 타일 0 · 인원 수(닉네임)에서 total 을 추측하지 않는다(FX-G).
+    if (eventStands({ shown: true, ...snap.agg })) tiles.append(tile(t('board.event.badge'), t('board.event.composition', { total: snap.agg.total, n: snap.agg.n })));
     if (tiles.children.length > 0) el.append(tiles);
   }
 
@@ -141,11 +141,11 @@ export function createReplayList(t, list, ctx) {
   root.append(mk('div', 'board-replay-list__head', t('board.replay.listHead')));
   for (const h of arr) {
     const n = Array.isArray(h.memberNicknames) ? h.memberNicknames.length : 0;
-    // 행 제목(22i 각주 · 0432 RB-9) = 그 판에 14d 가 섰으면 22f Event 제목 · 아니면 집계 제목 · 둘 다 없으면 「{n}명 모임」.
-    // 14d 성립은 저장된 기록만으로 다시 계산한다 — agg 는 집계가 뜬 판에만 저장되고(history.js) 14d 조건 = 나무 + n≥2(boardEvent.createEventCard 와 같은 조건 · 새 필드 0).
     let title = null;
+    // 행 제목(22i 각주 · 0432 RB-9 · FX-G) = 그 판에 14d 가 섰으면 22f Event 제목 · 아니면 집계 제목(제목 갈래는 저장된 `majority` — 모르면 B) · 둘 다 없으면 「{n}명 모임」.
+    // 14d 성립은 저장된 기록만으로 다시 계산한다 — `eventStands` 한 곳(majority 참 · total · 엔진 판정 · 카드와 같은 함수). agg 는 집계가 뜬 판에만 저장된다(history.js).
     if (validAgg(h.agg)) {
-      if (isEventTrait(h.agg.traitKey)) title = t(eventTitleKey(h.agg.traitKey));
+      if (eventStands({ shown: true, ...h.agg })) title = t(eventTitleKey(h.agg.traitKey));
       else { try { title = aggregateTexts(h.agg, t).title; } catch { title = null; } }
     }
     if (!title) title = t('history.memberCountTitle', { count: n });

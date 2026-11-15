@@ -60,7 +60,7 @@ const baseBoard = generateBoard(roomOf(6, 'r-agg-copy'), {
   ],
 }, { closeFriends: true });
 const renderAgg = (traitKey, n, total = 12) => BoardView(
-  { ...baseBoard, aggregate: { shown: true, traitKey, n, total, code: 'ok' } },
+  { ...baseBoard, aggregate: { shown: true, traitKey, n, total, code: 'ok', majority: true } },
   { t: tr, title: tr('board.title'), shareAll: tr('board.shareAll'), empty: tr('board.empty'), locale: 'ko' },
 );
 

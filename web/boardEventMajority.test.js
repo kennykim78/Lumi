@@ -1,5 +1,5 @@
 /**
- * FX-G ⓐ(0435 §3 · §4 행 F1 · F2) — 14d 는 `majority === true` 일 때만 선다 · 카드 사이 불변식(G1~G4 · 저장 길 G5~G11 은 ⓑ 커밋이 이 파일을 넓힌다).
+ * FX-G(0435 §3 · §4 행 F1 · F2 · ③ · F8) — 14d 는 `majority === true` 일 때만 선다 · 카드 사이 불변식 · 저장 기록 길 · 모르면 B.
  *
  * 관측 대상(먼저 적는다):
  *   · 본다 — ① 카드 사이 불변식: 같은 집계 값에서 14d 가 서면 집계 카드 제목 = A · 집계 제목이 B 면 14d 0
@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { installFakeDom, makeT } from './boardQueueHarness.js';
+import { installFakeDom, byClass, offLabels, makeT, fixtureBoards, walk } from './boardQueueHarness.js';
 import { aggregateCard, topElementTally } from '../engine/aggregate.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -22,10 +22,13 @@ const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const KO = JSON.parse(read('i18n/ko.json'));
 const t = makeT(KO);
 installFakeDom();
+const { BoardView } = await import('./boardView.js');
 const EV = await import('./boardEvent.js');
 const { createEventCard } = EV;
 const eventStands = EV.eventStands || (() => undefined);   // HEAD 에는 없다 — 없으면 단언이 빨갛게 운다(TypeError 가 아니라)
 const { aggregateTexts } = await import('./boardAggregateText.js');
+const R = await import('./boardReplay.js');
+const H = await import('./history.js');
 
 const T_A = KO.board.aggregate.title;
 const T_B = KO.board.aggregate.titleMixed;
@@ -113,3 +116,105 @@ test('G4 ★majority 가 참/거짓이 아니면 14d 0(모르면 지어내지 �
   for (const m of [undefined, false, null, 'true', 1]) assert.equal(createEventCard(t, { ...base, majority: m }), null, `majority=${String(m)}`);
   assert.ok(createEventCard(t, { ...base, majority: true }));
 });
+
+test('G5 ★F8 — aggregateTexts: majority 참 = A · 거짓 · 없음 = B(옛 「없음 = A」 를 뒤집는다) · 줄은 갈래와 무관', () => {
+  const b = { traitKey: 'wood', n: 3 };
+  assert.equal(aggregateTexts({ ...b, majority: true }, t).title, T_A);
+  assert.equal(aggregateTexts({ ...b, majority: false }, t).title, T_B);
+  assert.equal(aggregateTexts(b, t).title, T_B, '값이 없는데 「많이」 를 말했다');
+  assert.equal(aggregateTexts(b, t).line, aggregateTexts({ ...b, majority: true }, t).line);
+});
+
+const NAMES = ['Q', 'R', 'T', 'U', 'V', 'W'];
+const room = (k = 5) => ({ id: 'r-fxg', members: NAMES.slice(0, k).map((nickname, i) => ({ id: `m${i}`, nickname, birth: `199${i}-0${i + 1}-1${i + 1}` })) });
+const boardOf = (agg) => ({ pairScores: { 'm0-m1': 88 }, aggregate: agg });
+const snapOpts = { date: '2026-11-14', closeFriends: false, anonymousLabel: 'anon', replay: true, openedAt: 1234 };
+const tilesOf = (card) => byClass(card, 'board-replay__tile');
+const labelOf = (tile) => byClass(tile, 'board-replay__tile-label')[0]._text;
+const textOfTile = (tile) => byClass(tile, 'board-replay__tile-text')[0]._text;
+const snapWith = (agg, k = 5) => ({ roomId: 'r1', date: '2026-11-13', memberNicknames: NAMES.slice(0, k), topPairs: [], closeFriends: false, openedAt: new Date('2026-11-13T22:07:00').getTime(), agg });
+
+test('G6 ★저장 길 ① — buildSnapshot(replay) agg = {traitKey, n, total, majority} 정확히(키 4) · A 판 · B 판 모두 · 이름 · id 0', () => {
+  const a = H.buildSnapshot(room(), boardOf({ shown: true, traitKey: 'wood', n: 3, total: 5, code: 'ok', majority: true }), snapOpts);
+  assert.deepEqual(a.agg, { traitKey: 'wood', n: 3, total: 5, majority: true });
+  const b = H.buildSnapshot(room(), boardOf({ shown: true, traitKey: 'fire', n: 2, total: 5, code: 'ok', majority: false }), snapOpts);
+  assert.deepEqual(b.agg, { traitKey: 'fire', n: 2, total: 5, majority: false });
+  const none = H.buildSnapshot(room(), boardOf({ shown: false, traitKey: '', n: 0, total: 5, code: 'x', majority: false }), snapOpts);
+  assert.equal(Object.hasOwn(none, 'agg'), false);
+  const off = H.buildSnapshot(room(), boardOf({ shown: true, traitKey: 'wood', n: 3, total: 5, code: 'ok', majority: true }), { ...snapOpts, replay: false });
+  assert.equal(Object.hasOwn(off, 'agg'), false, '꺼짐 스냅숏에 agg 가 샜다');
+});
+
+test('G7 ★저장 길 ② 14e — total 은 저장된 값(닉네임 수 아님) · 14d 타일은 majority 참일 때만 · {n:4} + 닉네임 5 = 14d 타일 0 · 모르면(옛 기록) 집계 제목 B + 14d 0', () => {
+  const comp = (card) => tilesOf(card).filter((x) => labelOf(x) === t('board.event.badge'));
+  const agg = (card) => tilesOf(card).filter((x) => labelOf(x) === t('board.recital.label'));
+  // A 판: 닉네임 6 명이어도 구성 줄 = 저장 total(5)
+  const a = R.createReplayCard(t, snapWith({ traitKey: 'wood', n: 3, total: 5, majority: true }, 6), {});
+  assert.equal(comp(a).length, 1);
+  assert.equal(textOfTile(comp(a)[0]), t('board.event.composition', { total: 5, n: 3 }), '닉네임 수에서 파생했다');
+  assert.equal(textOfTile(agg(a)[0]), T_A);
+  // B 판
+  const b = R.createReplayCard(t, snapWith({ traitKey: 'fire', n: 2, total: 5, majority: false }), {});
+  assert.equal(comp(b).length, 0);
+  assert.equal(textOfTile(agg(b)[0]), T_B);
+  // F2: 불법 판 {4,5}
+  const bad = R.createReplayCard(t, snapWith({ traitKey: 'wood', n: 4, total: 5, majority: true }), {});
+  assert.equal(comp(bad).length, 0, '여집합 1 명 판에 14d 타일이 섰다');
+  // 옛 기록 = {traitKey, n} (닉네임 5)
+  const old = R.createReplayCard(t, snapWith({ traitKey: 'wood', n: 4 }), {});
+  assert.equal(comp(old).length, 0, '옛 기록에 14d 타일(total 추측)');
+  assert.equal(textOfTile(agg(old)[0]), T_B, '옛 기록이 「많이」 를 말했다');
+});
+
+test('G8 ★저장 길 ③ 22i 행 — 14d 가 선 판 = 14d 제목 · B 판 = 집계 B 제목 · 옛 기록 = 집계 B 제목 · 범위 밖 = 「{n}명 모임」', () => {
+  const titleOf = (agg, k = 4) => byClass(R.createReplayList(t, [{ ...snapWith(agg, k), memberNicknames: NAMES.slice(0, k) }], { dateLabel: (d) => d }), 'board-replay-row__title')[0]._text;
+  assert.equal(titleOf({ traitKey: 'wood', n: 3, total: 5, majority: true }), t('board.event.title.wood'));
+  assert.equal(titleOf({ traitKey: 'metal', n: 3, total: 6, majority: true }), t('board.event.title.metal'));
+  assert.equal(titleOf({ traitKey: 'fire', n: 2, total: 5, majority: false }), T_B);
+  assert.equal(titleOf({ traitKey: 'wood', n: 4 }), T_B, '옛 기록');
+  assert.equal(titleOf({ traitKey: 'wood', n: 4, total: 5, majority: true }), T_A, '불법 판은 14d 가 아니라 집계 제목(A — 저장값 그대로)');
+  assert.equal(titleOf({ traitKey: 'wood', n: 99 }), t('history.memberCountTitle', { count: 4 }));
+  assert.equal(titleOf(undefined), t('history.memberCountTitle', { count: 4 }));
+});
+
+test('G9 ★B 판 저장 → 다시 그리기 B(저장 → 14e · 22i 한 바퀴) · A 판은 A + 14d', () => {
+  for (const [majority, n, want, d14] of [[false, 2, T_B, false], [true, 3, T_A, true]]) {
+    const snap = H.buildSnapshot(room(), boardOf({ shown: true, traitKey: 'wood', n, total: 5, code: 'ok', majority }), snapOpts);
+    const card = R.createReplayCard(t, snap, {});
+    const tiles = tilesOf(card);
+    assert.equal(textOfTile(tiles.find((x) => labelOf(x) === t('board.recital.label'))), want);
+    assert.equal(tiles.some((x) => labelOf(x) === t('board.event.badge')), d14);
+    const row = byClass(R.createReplayList(t, [snap], { dateLabel: (d) => d }), 'board-replay-row__title')[0]._text;
+    assert.equal(row, d14 ? t('board.event.title.wood') : T_B);
+  }
+});
+
+test('G10 ★22h 개봉(boardView) — released.agg 의 majority 를 그대로 따른다: 거짓 · 없음 = B · 참 = A · 호출부(app.js)는 majority · total 을 같이 넘긴다', () => {
+  const board = fixtureBoards().find((f) => f.name === 'six-open').board;
+  const show = (agg) => {
+    const lb = { ...offLabels(t), queue: true, seal: { sealed: false, onSeal() {}, onUnseal() {}, last: { nameOf: () => '' }, released: { agg, onOpen() {} } } };
+    const rel = byClass(BoardView(board, lb, () => {}), 'board-seal--released')[0];
+    return rel ? byClass(rel, 'board-seal__released-card')[0] : null;
+  };
+  const title = (agg) => { const txt = walk(show(agg)).map((x) => x._text).join('|'); return txt.includes(T_B) ? T_B : (txt.includes(T_A) ? T_A : txt); };
+  assert.equal(title({ traitKey: 'wood', n: 3, total: 6, majority: false }), T_B);
+  assert.equal(title({ traitKey: 'wood', n: 3 }), T_B, '옛 기록');
+  assert.equal(title({ traitKey: 'wood', n: 3, total: 6, majority: true }), T_A);
+  const app = read('web/app.js');
+  assert.match(app, /released:\s*\{\s*agg:\s*\{\s*traitKey:\s*releasedSealRec\.agg\.traitKey,\s*n:\s*releasedSealRec\.agg\.n,\s*total:\s*releasedSealRec\.agg\.total,\s*majority:\s*releasedSealRec\.agg\.majority\s*\}/, '호출부가 majority · total 을 안 넘긴다');
+});
+
+test('G11 ★부르는 곳 목록(절대수) — 라이브는 엔진 객체를 그대로 받는다: aggregateTexts 호출 4(boardView 1 · boardRecital 1 · boardReplay 2) · 14d 판정은 eventStands 한 곳 · 엔진 diff 는 이 시험이 못 본다(보고에 git diff 로)', () => {
+  const calls = (f) => (read(f).match(/aggregateTexts\(/g) || []).length;
+  assert.equal(calls('web/boardView.js'), 1);
+  assert.equal(calls('web/boardRecital.js'), 1);
+  assert.equal(calls('web/boardReplay.js'), 2);
+  const view = read('web/boardView.js');
+  assert.equal((view.match(/renderAggregateCard\(/g) || []).length, 3, '정의 1 + 부르는 곳 2(집계 카드 · 22h 개봉)');
+  assert.match(view, /renderAggregateCard\(agg, t\)/);
+  assert.match(view, /majority:\s*rel\.agg\.majority/);
+  assert.match(read('web/boardEvent.js'), /aggregateVerdict/);
+  assert.match(read('web/boardEvent.js'), /from '\.\.\/engine\/aggregate\.js'/);
+  assert.equal(/aggregateVerdict|MIN_EITHER_SIDE/.test(read('web/boardReplay.js')), false, '14e · 22i 는 문턱을 따로 안 든다(eventStands 한 곳)');
+});
+

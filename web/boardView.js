@@ -803,7 +803,7 @@ export function BoardView(board, labels, onShare) {
     const rel = labels.seal && labels.seal.released ? labels.seal.released : null;
     if (rel && rel.agg) {
       let relCard = null;
-      try { relCard = renderAggregateCard({ shown: true, traitKey: rel.agg.traitKey, n: rel.agg.n }, t); } catch { relCard = null; }
+      try { relCard = renderAggregateCard({ shown: true, traitKey: rel.agg.traitKey, n: rel.agg.n, total: rel.agg.total, majority: rel.agg.majority }, t); } catch { relCard = null; }
       if (relCard) qSlot.appendChild(createReleasedSeal(t, { card: relCard, onOpen: rel.onOpen }).el);
     }
     panel = createQueuePanel(t, state, { memberCount, onChange: sync });

@@ -26,7 +26,7 @@ const NAMES = ['Quentin', 'Rosalind', 'Tobias', 'Ursula', 'Vivian'];
 const YESTERDAY = '2026-11-13';
 const snapOf = (over = {}) => ({
   roomId: 'r1', date: YESTERDAY, memberNicknames: NAMES.slice(), topPairs: [], closeFriends: false,
-  openedAt: new Date(`${YESTERDAY}T22:07:00`).getTime(), agg: { traitKey: 'wood', n: 4 }, ...over,
+  openedAt: new Date(`${YESTERDAY}T22:07:00`).getTime(), agg: { traitKey: 'wood', n: 3, total: 5, majority: true }, ...over,
 });
 const ELEMENTS = ['wood', 'fire', 'earth', 'metal', 'water'];
 /** 22d 「이 멤버 저장」 앰버(통 A 추출 값) — 리터럴 hex 를 소스에 두지 않으려 조립한다(값은 아래 컴프 원문 정규식이 따로 대조한다). */
@@ -46,7 +46,7 @@ function installStorage() {
 
 test('R19 ★ⓒ 22d 타일 최대 2장 — 원소 다섯 모두 「모임 성향」 + 「이번 모임 구성」 2장(EV5 · 옛 = 나무만) · 집계 없음 0장', () => {
   for (const traitKey of ELEMENTS) {
-    const card = R.createReplayCard(t, snapOf({ agg: { traitKey, n: 3 } }), {});
+    const card = R.createReplayCard(t, snapOf({ agg: { traitKey, n: 3, total: 5, majority: true } }), {});
     const tiles = byClass(card, 'board-replay__tile');
     const labels = tiles.map((x) => byClass(x, 'board-replay__tile-label')[0]._text);
     assert.deepEqual(labels, ['모임 성향', '이번 모임 구성'], `${traitKey} 판 타일(EV5 · 원소 다섯 모두 2장)`);

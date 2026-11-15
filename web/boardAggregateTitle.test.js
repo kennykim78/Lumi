@@ -7,8 +7,8 @@
  *   뮤턴트: ko 값 하나에 「기운」 을 넣으면 W3 가 빨개진다(W3b 가 같은 판정기에 직접 넣어 확인한다).
  *
  * ⚠️ 이 시험이 **안 보는 것**: 픽셀 · 줄 폭 · 실브라우저 · **저장된 기록에서 다시 그리는 세 길** — 22i 히스토리 행 · 14e Replay 타일 · 22h 개봉 카드(`boardView.js` `labels.seal.released`) —
- *   저장된 `agg` 는 `{traitKey, n}` 뿐이라 `majority` 가 없다(W6 이 「없음 = 옛 제목 A」 로 잠근다). 그래서 **B 였던 모임도 그 세 길에서는 제목 A 로 보인다**
- *   (줄 글자는 새 것 · 플래그 boardReplay · boardSeal 아래라 라이브 0). 고치려면 `majority` 를 저장하거나(새 저장 · 0434 멈춤 조건) 인원에서 파생해야 한다 → 감독 몫 ·
+ *   FX-G(0435): 저장 기록 `agg` 가 `{traitKey, n, total, majority}` 로 늘었고 그 세 길은 저장된 `majority` 를 따른다(옛 기록 = 모르면 B · W6) — 그 세 길의 잠금은 `web/boardEventMajority.test.js` G6~G10.
+ *   이 시험은 엔진 객체(라이브)에서 오는 길만 본다 ·
  *   vi 의 실제 번역(전부 `[VI-TODO]`) · 금지어의 **변형형**(「흘러」 등은 목록의 어간만 본다).
  */
 import { test } from 'node:test';
@@ -114,11 +114,11 @@ test('W5 ★vi 패리티 — 키 집합 동일 · 값은 [VI-TODO] + ko 값(규�
 const T_A = '비슷한 사람이 많이 모였어요';
 const T_B = '여러 성향이 섞인 모임이에요';
 
-test('W6 ★aggregateTexts — majority 참 = A · 거짓 = B · 없음(저장된 옛 agg) = A(옛 글자 그대로) · 줄은 갈래와 무관', () => {
+test('W6 ★aggregateTexts — majority 참 = A · 거짓 = B · 없음(저장된 옛 agg) = B(FX-G · 모르면 「많이」 를 말하지 않는다) · 줄은 갈래와 무관', () => {
   const base = { traitKey: 'wood', n: 3 };
   assert.equal(aggregateTexts({ ...base, majority: true }, tr).title, T_A);
   assert.equal(aggregateTexts({ ...base, majority: false }, tr).title, T_B);
-  assert.equal(aggregateTexts(base, tr).title, T_A, '저장된 옛 agg({traitKey, n})는 majority 가 없다 — 옛 글자(새 저장 0)');
+  assert.equal(aggregateTexts(base, tr).title, T_B, '저장된 옛 agg({traitKey, n})는 majority 가 없다 — 모르면 B(FX-G 0435 §3-3 · 엔진의 「모르면 거짓」 과 같은 쪽)');
   assert.equal(aggregateTexts({ ...base, majority: false }, tr).line, aggregateTexts({ ...base, majority: true }, tr).line);
   assert.equal(aggregateTexts({ ...base, majority: false }, tr).line, '셋이 앞장서는 편이에요');
 });

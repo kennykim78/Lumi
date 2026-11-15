@@ -59,7 +59,7 @@ const textOf = (n) => walk(n).map((x) => x._text).join('|');
 const onLabels = (seal) => ({ ...offLabels(t), queue: true, ...(seal ? { seal } : {}) });
 const sixBoard = () => fixtureBoards().find((f) => f.name === 'six-open').board;
 const fiveRoom = () => ({ id: 'r-seal-five', members: NAMES.map((nickname, i) => ({ id: `m${i}`, nickname, birth: `199${i}-0${i + 1}-1${i + 1}` })) });
-const fiveBoard = () => ({ ...generateBoard(fiveRoom(), PACK, { closeFriends: false }), aggregate: { shown: true, traitKey: 'wood', n: 3, total: 5, code: 'ok' } });
+const fiveBoard = () => ({ ...generateBoard(fiveRoom(), PACK, { closeFriends: false }), aggregate: { shown: true, traitKey: 'wood', n: 3, total: 5, code: 'ok', majority: true } });
 const remainingOf = (el) => Number(/\d+/.exec(byClass(el, 'board-queue__remaining')[0]._text)[0]);
 const openBtnOf = (el) => byClass(el, 'board-queue__open')[0];
 const sealOf = (el) => byClass(el, 'board-seal')[0];
@@ -438,7 +438,7 @@ test('S16 ★호출부(app.js) — released 는 플래그 boardSeal 게이트 �
   assert.match(calc, /h\.roomId\s*!==\s*latestRoom\.id/);
   assert.match(calc, /h\.seal\.releasedAt\s*!=\s*null/);
   assert.match(calc, /h\.agg\b/);
-  assert.match(app, /released:\s*\{\s*agg:\s*\{\s*traitKey:\s*releasedSealRec\.agg\.traitKey,\s*n:\s*releasedSealRec\.agg\.n\s*\},\s*onOpen:\s*\(\)\s*=>\s*unseal\(releasedSealRec\.roomId\)/, '열면 그 방 봉인을 거두는 배선이 아니다');
+  assert.match(app, /released:\s*\{\s*agg:\s*\{\s*traitKey:\s*releasedSealRec\.agg\.traitKey,\s*n:\s*releasedSealRec\.agg\.n,\s*total:\s*releasedSealRec\.agg\.total,\s*majority:\s*releasedSealRec\.agg\.majority\s*\},\s*onOpen:\s*\(\)\s*=>\s*unseal\(releasedSealRec\.roomId\)/, '열면 그 방 봉인을 거두는 배선이 아니다');
   // 새 저장 필드 0 — history.js 의 봉인 모양은 그대로 {n, at, releasedAt}
   const src = read('web/history.js');
   assert.equal(/openedRelease|releasedOpenedAt/.test(src), false);

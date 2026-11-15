@@ -56,14 +56,14 @@ const room = () => ({
   members: NAMES.map((nickname, i) => ({ id: `m${i}`, nickname, birth: `199${i}-0${i + 1}-1${i + 1}` })),
 });
 const boardOf = (agg) => ({ pairScores: { 'm0-m1': 88, 'm1-m2': 71 }, aggregate: agg });
-const AGG_WOOD = { shown: true, traitKey: 'wood', n: 4, total: 5, code: 'ok' };
+const AGG_WOOD = { shown: true, traitKey: 'wood', n: 3, total: 5, code: 'ok', majority: true };   // FX-G: 합법 판(양쪽 ≥ 2 · 절반 이상 · 무리 하나) — 옛 {4,5} 는 엔진이 못 내는 판이었다
 const TODAY = '2026-11-14';
 const YESTERDAY = '2026-11-13';
 /** 어제 밤 10시(로컬) 열린 시각. */
 const openedAt = (iso, hour) => new Date(`${iso}T${String(hour).padStart(2, '0')}:07:00`).getTime();
 const snapOf = (over = {}) => ({
   roomId: 'r1', date: YESTERDAY, memberNicknames: NAMES.slice(), topPairs: [], closeFriends: false,
-  openedAt: openedAt(YESTERDAY, 22), agg: { traitKey: 'wood', n: 4 }, ...over,
+  openedAt: openedAt(YESTERDAY, 22), agg: { traitKey: 'wood', n: 3, total: 5, majority: true }, ...over,
 });
 const only = (names, re) => { const hit = names.filter((n) => re.test(n)); assert.equal(hit.length, 1, `${re} 가 ${hit.length} 개`); return hit[0]; };
 const textOf = (n) => walk(n).map((x) => x._text).join('|');
@@ -148,9 +148,9 @@ test('R5 ★켬 스냅샷 = 기본 키 5 + openedAt · agg 정확히 · agg 는 
   const on = H.buildSnapshot(room(), boardOf(AGG_WOOD), { date: TODAY, closeFriends: false, anonymousLabel: '익명', replay: true, openedAt: 1234 });
   assert.deepEqual(Object.keys(on), ['roomId', 'date', 'memberNicknames', 'topPairs', 'closeFriends', 'openedAt', 'agg']);
   assert.equal(on.openedAt, 1234);
-  assert.deepEqual(on.agg, { traitKey: 'wood', n: 4 });
+  assert.deepEqual(on.agg, { traitKey: 'wood', n: 3, total: 5, majority: true });   // FX-G: 키 2 → 4(total · majority · 수 · 참/거짓뿐)
   const json = JSON.stringify(on);
-  for (const bad of ['199', 'm0', 'm1', 'total', 'code']) assert.equal(json.includes(bad), false, `스냅샷에 ${bad}`);
+  for (const bad of ['199', 'm0', 'm1', 'code', 'shown']) assert.equal(json.includes(bad), false, `스냅샷에 ${bad}`);
   const none = H.buildSnapshot(room(), boardOf({ shown: false, traitKey: '', n: 0, total: 5, code: 'x' }), { date: TODAY, replay: true, openedAt: 1 });
   assert.deepEqual(Object.keys(none), ['roomId', 'date', 'memberNicknames', 'topPairs', 'closeFriends', 'openedAt']);
 });
@@ -237,7 +237,7 @@ test('R9 ★카드: 글자 = 22d · 인원 · 열린 시각 · 하이라이트 �
   assert.equal(byClass(tiles[0], 'board-replay__tile-label')[0]._text, '모임 성향');
   assert.equal(byClass(tiles[0], 'board-replay__tile-text')[0]._text, '비슷한 사람이 많이 모였어요');
   assert.equal(byClass(tiles[1], 'board-replay__tile-label')[0]._text, '이번 모임 구성');
-  assert.equal(byClass(tiles[1], 'board-replay__tile-text')[0]._text, '5명 중 4명이에요');
+  assert.equal(byClass(tiles[1], 'board-replay__tile-text')[0]._text, '5명 중 3명이에요');
   assert.equal(byClass(card, 'board-replay__ask')[0]._text, '다음에도 이 사람들이랑 같이 볼래요? 저장해 두면 다음 모임을 바로 열 수 있어요.');
   assert.equal(byClass(card, 'board-replay__later')[0]._text, '지금은 괜찮아요');
   assert.equal(byClass(card, 'board-replay__save')[0]._text, '이 멤버 저장');
@@ -259,9 +259,10 @@ test('R10 ★카드 분기: 밤이 아니면 「{n}명」 뿐(어젯밤을 지�
   assert.equal(byClass(nine, 'board-replay__meta')[0]._text, '5명 · 어젯밤 9시쯤');
   const none = R.createReplayCard(t, snapOf({ agg: undefined }), {});
   assert.equal(byClass(none, 'board-replay__tile').length, 0);
-  const fire = R.createReplayCard(t, snapOf({ agg: { traitKey: 'fire', n: 3 } }), {});
+  const fire = R.createReplayCard(t, snapOf({ agg: { traitKey: 'fire', n: 3, total: 5, majority: true } }), {});
   assert.equal(byClass(fire, 'board-replay__tile').length, 2, 'EV5: 원소 다섯 모두 구성 타일이 선다');
-  assert.equal(byClass(R.createReplayCard(t, snapOf({ agg: { traitKey: 'fire', n: 9 } }), {}), 'board-replay__tile').length, 1, '인원(5)보다 큰 n 에 구성 타일이 섰다(total 을 추측하지 않는다)');
+  assert.equal(byClass(R.createReplayCard(t, snapOf({ agg: { traitKey: 'fire', n: 9, total: 5, majority: true } }), {}), 'board-replay__tile').length, 1, '인원(5)보다 큰 n 에 구성 타일이 섰다');
+  assert.equal(byClass(R.createReplayCard(t, snapOf({ agg: { traitKey: 'fire', n: 3 } }), {}), 'board-replay__tile').length, 1, 'FX-G: 옛 기록(total · majority 없음)에 구성 타일이 섰다(total 을 닉네임 수에서 추측하지 않는다)');
   assert.equal(byClass(R.createReplayCard(t, snapOf({ agg: { traitKey: 'wood', n: 99 } }), {}), 'board-replay__tile').length, 0, '범위 밖 n 에 타일이 섰다(터지지도 않아야 한다)');
 });
 

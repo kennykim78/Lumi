@@ -30,7 +30,7 @@ const AGG_COUNT_KEY = Object.freeze({
 
 /**
  * 집계 값 → 제목 · 부연 글자. 모르는 원소 · 범위 밖 n 이면 터진다.
- * @param {{traitKey: string, n: number}} agg
+ * @param {{traitKey: string, n: number, majority?: boolean}} agg
  * @param {(key: string, vars?: object) => string} t
  * @returns {{title: string, line: string}}
  */
@@ -39,8 +39,8 @@ export function aggregateTexts(agg, t) {
   const countKey = Object.hasOwn(AGG_COUNT_KEY, String(agg.n)) ? AGG_COUNT_KEY[agg.n] : undefined;
   if (!lineKey) throw new Error(`aggregate card: unknown element "${agg.traitKey}"`);
   if (!countKey) throw new Error(`aggregate card: n=${agg.n} outside 2..10`);
-  /* ★AGG-W 제목 갈래(0434 §6-2): 엔진 `majority === false`(가장 큰 무리가 둘 이상이거나 절반 미만)면 B 「여러 성향이 섞인 모임」.
-   *   참이거나 **값이 없으면**(저장된 Replay 기록 `{traitKey, n}` 은 majority 를 안 든다 · 새 저장 0) 옛 제목 A 그대로 — 둘째 줄(무리 고름)은 갈래와 무관. */
-  const title = agg.majority === false ? t('board.aggregate.titleMixed') : t('board.aggregate.title');
+  /* ★AGG-W 제목 갈래(0434 §6-2) + F8(0435 §3-3): 엔진 `majority === true`(카드가 서고 · 가장 큰 무리가 하나뿐이고 · 절반 이상)일 때만 A 「많이」 — 그 밖 **전부 B**.
+   *   값이 없으면(저장된 Replay 기록 중 `majority` 를 안 든 옛 기록) **B** — 엔진의 「모르면 거짓」 과 같은 쪽이다(「많이」 를 근거 없이 말하지 않는다). 둘째 줄(무리 고름)은 갈래와 무관. */
+  const title = agg.majority === true ? t('board.aggregate.title') : t('board.aggregate.titleMixed');
   return { title, line: t(lineKey, { count: t(countKey) }) };
 }

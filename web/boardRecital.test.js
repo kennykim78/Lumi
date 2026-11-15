@@ -47,7 +47,7 @@ const roomFive = () => ({
 });
 const boardFive = () => {
   const b = generateBoard(roomFive(), PACK, { closeFriends: false });
-  return { ...b, aggregate: { shown: true, traitKey: 'fire', n: 3, total: 5, code: 'ok' } };
+  return { ...b, aggregate: { shown: true, traitKey: 'fire', n: 3, total: 5, code: 'ok', majority: true } };   // FX-G: 엔진 객체처럼 majority 를 든다(없으면 「모르면 B」)
 };
 const labels = () => ({
   ...offLabels(t), queue: true,

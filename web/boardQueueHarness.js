@@ -105,8 +105,8 @@ export function fixtureBoards() {
   const six = generateBoard(roomOf(6, 'r-queue-six'), PACK, { closeFriends: false });
   const four = generateBoard(roomOf(4, 'r-queue-four'), PACK, { closeFriends: true });
   return [
-    { name: 'six-open', board: { ...six, aggregate: { shown: true, traitKey: 'wood', n: 3, total: 6, code: 'ok' } } },
-    { name: 'four-cf', board: { ...four, aggregate: { shown: false, traitKey: '', n: 0, total: 4, code: 'x' } } },
+    { name: 'six-open', board: { ...six, aggregate: { shown: true, traitKey: 'wood', n: 3, total: 6, code: 'ok', majority: true } } },   // FX-G: 엔진 객체는 늘 majority 를 든다(참/거짓) — 없으면 「모르면 B」 라 제목이 바뀐다(sha 보존용 · 값 = 옛 제목 A)
+    { name: 'four-cf', board: { ...four, aggregate: { shown: false, traitKey: '', n: 0, total: 4, code: 'x', majority: false } } },
   ];
 }
 

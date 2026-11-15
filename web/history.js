@@ -114,12 +114,16 @@ export function buildSnapshot(room, board, opts = {}) {
     closeFriends: opts.closeFriends === true,
   };
   /* ★R6c(플래그 boardReplay · 기본 꺼짐) — 호출부가 `replay: true` 를 줄 때만 다음날 Replay 카드의 재료 둘을 더한다:
-   *   열린 시각(`openedAt` · 호출부가 준 ms) · 집계 근거(`agg` = {traitKey, n} 뿐 — 구성 수 · 원소 키, 이름 · 생일 · id 0).
+   *   열린 시각(`openedAt` · 호출부가 준 ms) · 집계 근거(`agg` = {traitKey, n, total, majority} 뿐 — 수 · 원소 키 · 참/거짓, 이름 · 생일 · id 0 · FX-G: 다시 그릴 때 14d · 제목 갈래를 엔진 값 그대로 쓰려면 둘이 필요하다).
    *   꺼짐이면 위 다섯 키 그대로(바이트 동일 · web/boardReplay.test.js R3). */
   if (opts.replay === true) {
     if (Number.isFinite(opts.openedAt)) snap.openedAt = opts.openedAt;
     const agg = board && board.aggregate;
-    if (agg && agg.shown === true && typeof agg.traitKey === 'string' && Number.isInteger(agg.n)) snap.agg = { traitKey: agg.traitKey, n: agg.n };
+    if (agg && agg.shown === true && typeof agg.traitKey === 'string' && Number.isInteger(agg.n)) {
+      snap.agg = { traitKey: agg.traitKey, n: agg.n };
+      if (Number.isInteger(agg.total)) snap.agg.total = agg.total;
+      if (typeof agg.majority === 'boolean') snap.agg.majority = agg.majority;   // 참/거짓이 아니면 키를 안 둔다 → 읽는 쪽이 「모르면 B」
+    }
   }
   return snap;
 }
