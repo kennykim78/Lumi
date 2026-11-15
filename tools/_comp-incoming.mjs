@@ -289,18 +289,31 @@ export function incomingOverlap(entries, known = INCOMING_KNOWN) {
   return { overlaps, superseded, sameName, problems };
 }
 
+/** 라이브 정본의 판 꼴 수 — v1 = `<span id="…"` 배지 · v2 = 줄 머리 `<div id="…" style=`. ⛔0 이면 **던진다**(꼴이 바뀌었는데 조용히 0 을 내는 것 금지). 판 수를 돌려준다. */
+export function assertCanonShape(tag, text) {
+  const re = tag === 'v1' ? /<span id="[^"]+"/g : tag === 'v2' ? /^[ \t]*<div id="[^"]+" style=/gm : null;
+  if (!re) throw new Error('canonShape: 모르는 정본 태그 ' + JSON.stringify(tag));
+  const n = (String(text).match(re) || []).length;
+  if (n === 0) throw new Error('라이브 정본 ' + tag + ' 판 꼴 0 매치 — 정본 꼴이 바뀌었다(바늘을 다시 읽어라 · 조용히 0 을 내지 않는다)');
+  return n;
+}
+
 /**
- * 반입 판 id 가 **라이브 정본**(`live-Yeona-Redesign` v1 `<span id>` 배지 · `live-Lumi-v2` v2 `<div id data-screen-label>`)에도 있는가 —
+ * 반입 판 id 가 **라이브 정본**(`live-Yeona-Redesign` v1 `<span id>` 배지 · `live-Lumi-v2` v2 줄 머리 `<div id style=`)에도 있는가 —
  * **세어 찍기만** 한다(처분 0 · 정본 갈래 ①은 「컴프가 마스터」라 도구가 갈음을 정하지 않는다). 정본 파일이 없으면 던진다.
  * @returns {{id:string, in:string[]}[]}
  */
-export function canonIdOverlap(ids, root = ROOT) {
+export function canonIdOverlap(ids, root = ROOT, textOverride = {}) {
+  /* ★G1(0433 §4-4) — v2 판 시작 신호 = `<div id="X" style=`(라이브 파일을 읽고 정한 꼴 · 줄 머리). 옛 바늘 `<div id data-screen-label>` 은
+   *   라이브 v2 에서 0 매치였다(반입본 판 꼴이다) → v2 겹침이 조용히 0. 같은 id 가 v1 · v2 에서 다른 판이라 (정본 파일, 판 id) 쌍으로 센다. */
   const files = [['v1', 'live-Yeona-Redesign.dc.html', (id) => '<span id="' + id + '"'],
-    ['v2', 'live-Lumi-v2.dc.html', (id) => '<div id="' + id + '" data-screen-label="' + id + '"']];
+    ['v2', 'live-Lumi-v2.dc.html', (id) => '<div id="' + id + '" style=']];
   const srcs = files.map(([tag, f, open]) => {
     const p = join(root, '_comp-import', f);
     if (!existsSync(p)) throw new Error('라이브 정본 부재: _comp-import/' + f);
-    return { tag, open, text: readFileSync(p, 'utf8') };
+    const text = Object.hasOwn(textOverride, tag) ? textOverride[tag] : readFileSync(p, 'utf8'); /* textOverride = 시험용 틈(정본 글자를 바꿔 끼워 0 매치 경로를 태운다) */
+    assertCanonShape(tag, text);
+    return { tag, open, text };
   });
   const out = [];
   for (const id of ids) {

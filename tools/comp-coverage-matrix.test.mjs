@@ -26,7 +26,7 @@ import {
 import { SCOPE_CONTRACT, anchorScopes } from './_scope-contract.mjs';
 import { artboardIds, badgeIdentity, extractArtboard } from './comp-mirror-diff.mjs';
 import { REQUESTS, scopedCountOf } from './request-probe.mjs';
-import { INCOMING_KNOWN, incomingOverlap, canonIdOverlap, v2Boards, incomingPath } from './_comp-incoming.mjs';
+import { INCOMING_KNOWN, incomingOverlap, canonIdOverlap, assertCanonShape, v2Boards, incomingPath } from './_comp-incoming.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 let LIVE = '';
@@ -1671,13 +1671,36 @@ test('OV2 ★등재된 반입 전체 — 겹침을 정의대로 다시 세고 �
 });
 
 test('OV3 라이브 정본과의 id 병존 — 세기만 한다(처분 0) · 정의대로 다시 센다 · 없는 정본이면 던진다', { skip: (INC_MISSING || LIVE_MISSING) && '반입본·컴프 스냅샷 부재' }, () => {
-  const ids = ['8a', '2a', '22c', '99z'];
-  const got = canonIdOverlap(ids);
+  /* ★G1(0433 §4-4) — 기대값은 도구의 바늘을 베끼지 않고 **판 정의**로 센다.
+   *   판 정의(v2) = 라이브 파일에서 **줄 머리에 오는 `<div id="X" style=`**(`<section>` · `<span>` 배지 · `<template>` 은 판이 아니다 · 파일을 읽고 정한 정의 · 줄 단위로 읽어 도구의 includes 와 다른 길).
+   *   옛 바늘(`<div id data-screen-label>`)은 이 파일에서 0 매치였는데 옛 OV3 가 같은 바늘로 기대값을 다시 세서 0 = 0 으로 통과했다. */
   const v1 = readFileSync(join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html'), 'utf8');
   const v2 = readFileSync(join(ROOT, '_comp-import', 'live-Lumi-v2.dc.html'), 'utf8');
-  const expect = ids.map((id) => ({ id, in: [v1.includes('<span id="' + id + '"') && 'v1', v2.includes('<div id="' + id + '" data-screen-label="' + id + '"') && 'v2'].filter(Boolean) }))
+  const v2Ids = [];
+  for (const line of v2.split('\n')) { const m = /^\s*<div id="([^"]+)" style=/.exec(line); if (m) v2Ids.push(m[1]); }
+  assert.equal(new Set(v2Ids).size, v2Ids.length, 'v2 판 id 가 겹친다 — 정의 재검토');
+  assert.ok(v2Ids.length >= 28, `v2 판 ${v2Ids.length} — 정의가 판을 놓친다(28 이상이어야 한다)`);
+  const v1Ids = [...v1.matchAll(/<span id="([^"]+)"/g)].map((m) => m[1]);
+  const ids = [...new Set([...v2Ids, '8a', '2a', '22c', '99z'])];
+  const got = canonIdOverlap(ids);
+  const expect = ids.map((id) => ({ id, in: [v1Ids.includes(id) && 'v1', v2Ids.includes(id) && 'v2'].filter(Boolean) }))
     .filter((x) => x.in.length);
+  const v2Hit = v2Ids.filter((id) => got.some((x) => x.id === id && x.in.includes('v2'))).length;
+  console.log(`OV3 v2 판 ${v2Hit}/${v2Ids.length} · v1 배지 ${v1Ids.length}`);
+  assert.equal(v2Hit, v2Ids.length, `v2 판 ${v2Hit}/${v2Ids.length} — 도구가 v2 판을 놓친다`);
   assert.deepEqual(got, expect);
   assert.ok(got.some((x) => x.id === '8a') && !got.some((x) => x.id === '99z'), '대조군 — 있는 id 는 잡히고 없는 id 는 안 잡힌다');
+  assert.deepEqual(canonIdOverlap(['7e']), [{ id: '7e', in: ['v1', 'v2'] }], '같은 id 7e 는 v1(로딩 스켈레톤) · v2 에서 서로 다른 판이다 — (정본 파일, 판 id) 쌍으로 센다');
   assert.throws(() => canonIdOverlap(['8a'], join(ROOT, 'tools')), /라이브 정본 부재/);
+});
+
+test('OV3b 정본에서 판 꼴이 0 매치면 던진다 — 조용히 0 금지(옛 꼴 · 빈 글자 · 판 아닌 요소만)', () => {
+  assert.throws(() => assertCanonShape('v2', '<div id="7e" data-screen-label="7e">옛 꼴</div>\n'), /판 꼴 0 매치/);
+  assert.throws(() => assertCanonShape('v2', ''), /판 꼴 0 매치/);
+  assert.throws(() => assertCanonShape('v1', '<div id="7e" style="x">v2 꼴은 v1 판이 아니다</div>'), /판 꼴 0 매치/);
+  assert.equal(assertCanonShape('v2', '  <div id="7e" style="x">\n  <div id="7f" style="y">'), 2);
+  assert.equal(assertCanonShape('v1', '<span id="2a" class="b">'), 1);
+  /* 도구가 실제로 부르는지 — 정본 글자를 옛 꼴로 바꿔 끼우면 canonIdOverlap 자신이 던진다(호출을 지운 뮤턴트 M2 를 문다) */
+  assert.throws(() => canonIdOverlap(['7e'], undefined, { v2: '<div id="7e" data-screen-label="7e">' }), /판 꼴 0 매치/);
+  assert.throws(() => canonIdOverlap(['7e'], undefined, { v1: '<b id="7e">' }), /판 꼴 0 매치/);
 });

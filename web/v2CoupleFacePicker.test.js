@@ -392,6 +392,8 @@ test('F2 ★값 — 질문 · 줄 · 라디오 점 · 링크 · 캡션(높이 �
 
 /* ★F2 예외 해제 보류(DS-2b1 ⑥ · 0432 §3-2) — 사실 두 개를 값으로 못박는다.
    ① 반입본 RC36-Z 의 7e 와 같은 id 의 7e 가 **라이브 정본에도 있다**(`canonIdOverlap` — 세기만 한다 · 도구가 처분하지 않는다).
+      ★G1(0433 §4-4): 같은 id 가 v1(로딩 스켈레톤 · 다른 판)과 v2(이 시험이 기대는 판)에 **둘 다** 있다 — 옛 바늘은 v2 를 0 으로 세서 v1 의 7e 에 기대고 있었다.
+      이제 근거는 (정본 파일, 판 id) = (live-Lumi-v2, 7e) 쌍으로 못박는다. 갈음 선언 · 예외 해제는 F2R 몫(이 줄은 건드리지 않는다).
    ② 반입 선언(`INCOMING_KNOWN`)은 RC36-Z 의 7e 를 **갈음으로 선언하지 않았다**(`supersedes` 에 22c·22d·22f·22h·22i 만 — 7e 없음 · 정본 갈래 ① 「컴프가 마스터」는 라이브 컴프 몫 ·
    반입 판은 Codex 로컬 사본이라 다음 재임포트가 라이브 7e 를 되돌릴 수 있다).
    ⇒ F2 의 비교 대상을 반입본으로 바꾸면 **정본 갈래 ① 과 부딪친다** → 예외를 안 지운다(개수 7 + 차례 1). 라이브 컴프가 개정되거나 반입 선언이 7e 를 처분하면 이 시험이 울어 **해제할 때**를 알린다. */
@@ -399,6 +401,7 @@ test('F2z ★F2 예외 해제 보류 — 라이브 정본에 같은 id 7e 가 �
   const { canonIdOverlap, knownOf } = await import('../tools/_comp-incoming.mjs');
   const ov = canonIdOverlap(['7e']);
   assert.equal(ov.length, 1, '반입 7e 가 라이브 정본에 없다 — 해제 가능한지 다시 읽어라');
+  assert.ok(ov[0].in.includes('v2'), `라이브 v2 정본에 7e 판이 없다(in ${JSON.stringify(ov[0].in)}) — v1 의 7e 는 다른 판이다 · 근거를 다시 읽어라`);
   const k = knownOf('RC36-Z-codex-r3.dc.html');
   assert.ok(k && k.boards.includes('7e'), '반입본 RC36-Z 에 7e 판이 없다(등재 변경)');
   assert.deepEqual(Object.keys(k.supersedes || {}).sort(), ['22c', '22d', '22f', '22h', '22i'], '반입 선언이 7e 를 처분했다(또는 선언이 바뀌었다) — F2 예외 해제를 다시 판단');
