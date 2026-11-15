@@ -10,7 +10,7 @@
  *   · ⛔안 본다 — 실브라우저 · CSS 렌더(폭 360/390 · 점선 · 줄바꿈) · 포커스 · 모션(22h 에 모션 규정이 없다 — 14b 박자를 걸지 않았다) · 스크롤 · 접근성 트리 ·
  *     vi 문구([VI-TODO]) · 컴프 색의 눈 비교(토큰 없는 값은 기존 토큰으로 대신 · 통 B 후보) ·
  *     실제 `clearAllLocal` 실행(소스 순서 + clearHistory 직접 호출만) · **「개봉」이 화면에 무엇을 그리는가(컴프에 글자가 없다 — 상태 표지만 만든다)** ·
- *     22h 의 「마지막 카드」(이름 한 사람을 지목하는 카드 — 판 전체 대상 규칙으로 만들지 않았다).
+ *     22h 의 「마지막 카드」는 아래 SL1~SL6(S-1 · 0434 SEAL-TOP)이 본다 — 봉인 카드 자체(위 S 시험)는 여전히 판 전체 대상 · 이름 0 이고, 이름은 마지막 카드 노드에만 있다.
  *   ★초록을 안전으로 읽지 마라 — 이 파일은 대역 DOM 이다. 화면은 웨이브 G 실렌더 캡처로만 본다.
  *   ★「다음 모임 개봉」은 **기기 시계 의존**이다 — 시험은 가짜 시계(주입한 ms)로만 결정론이다. 실제 시각으로는 재현되지 않는다.
  */
@@ -47,6 +47,10 @@ const WANT = {
   // DS-1(2/4 · 0432 ⑤) 개봉 둘 상태 — 「봉인」 낱말은 화면에 안 쓴다.
   'board.seal.releasedTitle': '지난 모임에서 안 연 카드가 있어요',
   'board.seal.releasedOpen': '지금 열어 보기',
+  // S-1(0434 §6-1 · SEAL-TOP) 마지막 카드 — 컴프 RC32-V 22h `:340~341` 글자 그대로(새 문구 0).
+  'board.seal.lastKicker': '오늘 모임은 결국',
+  'board.seal.lastTitle': '{name}님 덕분에 완성됐네요',
+  'board.seal.lastCaption': '오늘 가장 많은 사람과 이어졌어요.',
 };
 const flat = (o, p, out = {}) => { for (const [k, v] of Object.entries(o)) (typeof v === 'object' ? flat(v, `${p}.${k}`, out) : (out[`${p}.${k}`] = v)); return out; };
 const NAMES = ['Quentin', 'Rosalind', 'Tobias', 'Ursula', 'Vivian'];
@@ -127,10 +131,15 @@ test('S4 ★글자 = 반입본 22h 원문(앞 셋 = RC32-V · 개봉 둘 = RC36-
   assert.deepEqual(flat(KO.board.seal, 'board.seal'), WANT);
   const vi = flat(VI.board.seal, 'board.seal');
   assert.deepEqual(Object.keys(vi).sort(), Object.keys(WANT).sort());
-  assert.equal(Object.values(vi).filter((v) => String(v).startsWith('[VI-TODO]')).length, 5);
+  assert.equal(Object.values(vi).filter((v) => String(v).startsWith('[VI-TODO]')).length, 8);
   const c = read('_comp-import/incoming/RC32-V-board-fixes.dc.html');
   const h = c.slice(c.indexOf('id="22h"'), c.indexOf('id="22i"'));
-  for (const k of ['board.seal.title', 'board.seal.caption', 'board.seal.done']) assert.ok(h.includes(WANT[k]), `RC32-V 22h 에 없는 글 — ${WANT[k]}`);
+  for (const k of ['board.seal.title', 'board.seal.caption', 'board.seal.done', 'board.seal.lastKicker', 'board.seal.lastCaption']) assert.ok(h.includes(WANT[k]), `RC32-V 22h 에 없는 글 — ${WANT[k]}`);
+  // 「{name}님 …」 는 컴프에서 이름 자리에 「민수」 가 들어 있다 — 이름 칸을 뺀 뒷부분이 컴프 글자와 같아야 한다.
+  const titleKey = ['board', 'seal', 'lastTitle'].join('.');   // 키 문자열을 색인에 리터럴로 안 적는다(silent-read: 조용한 읽기 0)
+  assert.ok(h.includes(WANT[titleKey].replace('{name}', '민수')), 'RC32-V 22h 의 마지막 카드 제목과 다르다');
+  // vi 는 ko 글자 앞에 [VI-TODO] 만 붙인 관례(새 글 0).
+  for (const k of ['board.seal.lastKicker', 'board.seal.lastTitle', 'board.seal.lastCaption']) assert.equal(vi[k], `[VI-TODO] ${WANT[k]}`, `vi ${k}`);
   const r3 = read('_comp-import/incoming/RC36-Z-codex-r3.dc.html');
   const a = r3.indexOf('data-screen-label="22h"'); const b = r3.indexOf('data-screen-label="22i"');
   assert.ok(a > 0 && b > a, 'RC36-Z r3 22h 구간을 못 찾았다');
@@ -443,4 +452,149 @@ test('S17 ★개봉 틀 CSS — 새 클래스는 R6d 표지 블록 안 · 토큰
   assert.equal(/#[0-9a-fA-F]{3,8}\b/.test(block), false);
   assert.equal((block.match(/1px dashed/g) || []).length, 1, '점선 틀이 둘이 됐다(재사용이 아니다)');
   assert.match(block, /\.board-seal__done,\s*\.board-seal__release\s*\{[^}]*min-height:\s*48px/);
+});
+
+/* ── S-1 마지막 카드(0434 §6-1 · SEAL-TOP · 컴프 RC32-V 22h 위 카드 「오늘 모임은 결국 {이름}님 덕분에 완성됐네요」) ─────────────────────
+   관측 대상(먼저 적는다): 봉인 카드가 서는 때(안 연 카드 정확히 1장) **공개된 카드만**으로 이어짐을 다시 센 결과가 화면에 나온다 —
+   · 손으로 짠 판 셋: ① 봉인 카드를 빼야만 주인이 서는 판(전부 세면 동점) ② 공개된 것만으로 동점이라 안 서는 판 ③ 최댓값 1 이라 안 서는 판 ·
+   · 안 서면 카드째 없다(`hidden` · 이름 글자 0) · 글자 = ko 키 셋(컴프 그대로) · 이름은 textContent(마크업 해석 0) · 이름이 빈 값이면 안 선다(지어내지 않는다) ·
+   · 이름은 마지막 카드 노드에만 — 봉인 면 · 콜백 인자 · 저장분엔 0 · 랜덤 판에서 화면 결과가 「카드 하나를 안 연 경우」 중 하나다(공허하지 않게 서는 판 · 안 서는 판 둘 다).
+   ⛔안 본다: 실브라우저 · CSS 렌더(폭 360/390) · 이름 길이 줄바꿈 · vi 문구 · 「어느 카드가 봉인되나」를 정의로 풀어 맞히는 것(큐 순서는 boardView 가 정한다 —
+   손 판은 그 순서를 **판의 구조로 고정**해 두었다: 마지막 열린 큐 항목 = 카드 배열의 마지막 카드).
+   ★초록을 안전으로 읽지 마라 — 대역 DOM 이다. 화면은 웨이브 G 실렌더 캡처로만 본다. */
+const lastOf = (el) => byClass(el, 'board-seal__last')[0];
+const hc = (kind, ids) => ({ kind, subjectIds: ids, emoji: '', title: '', line: kind, shareable: true });
+const handBoard = (cards) => ({
+  roomId: 'r-hand', seed: 7, cards, ranking: [{ aId: 'a', bId: 'b', score: 90 }], seatingPlan: ['a', 'b', 'c', 'd'], skipped: [],
+  pairScores: { 'a-b': 90, 'a-c': 80, 'a-d': 70, 'b-c': 60, 'b-d': 50, 'c-d': 40 },
+});
+const HAND_NAMES = { a: 'Alder', b: 'Bobby', c: 'Corin', d: 'Dahlia' };
+const lastLabels = (nameOf = (id) => HAND_NAMES[id] || '', extra = {}) => onLabels({ onSeal() {}, onUnseal() {}, last: { nameOf }, ...extra });
+/** 카드가 N 장 = 큐 N 항목(집계 카드 없음). 마지막 하나만 남기고 연다. */
+const openAllButLast = (el) => openUntilRemaining(el, 1);
+
+test('SL1 ★①봉인 카드를 빼야만 서는 판 — 공개된 셋(a-b · b-c · mvp)에서 b 가 유일 최댓값(2) · 전부 세면 셋이 동점(2·2·2)이라 안 선다: 화면은 공개된 것만 센다', () => {
+  // 큐 순서 = bestMatch(hero) → whoPays → mvp → seating(마지막 · 안 연다).
+  const cards = [hc('bestMatch', ['a', 'b']), hc('whoPays', ['b', 'c']), hc('mvp', ['d']), hc('seating', ['a', 'c'])];
+  const el = BoardView(handBoard(cards), lastLabels(), () => {});
+  const seal = sealOf(el);
+  assert.equal(seal.hidden, true, '아직 아무것도 안 열었는데 서 있다');
+  openAllButLast(el);
+  assert.equal(remainingOf(el), 1);
+  assert.equal(seal.hidden, false);
+  const last = lastOf(seal);
+  assert.ok(last, '마지막 카드 노드가 없다');
+  assert.equal(last.hidden, false, '서야 하는데 숨었다(봉인 카드를 같이 세면 동점이라 안 서는 판이다 — 공개된 것만 세지 않았다)');
+  assert.equal(byClass(last, 'board-seal__last-kicker')[0]._text, '오늘 모임은 결국');
+  assert.equal(byClass(last, 'board-seal__last-title')[0]._text, 'Bobby님 덕분에 완성됐네요');
+  assert.equal(byClass(last, 'board-seal__last-caption')[0]._text, '오늘 가장 많은 사람과 이어졌어요.');
+  // 위 카드 → 아래 봉인 카드 순(컴프 22h): 마지막 카드가 봉인 틀보다 앞.
+  const kids = seal.children.map((c) => c.className.split(' ')[0]);
+  assert.ok(kids.indexOf('board-seal__last') >= 0 && kids.indexOf('board-seal__last') < kids.indexOf('board-seal__face'), `순서 ${kids}`);
+  // 대조: 마지막 카드를 열면(남은 0) 봉인 면도 마지막 카드도 사라진다.
+  openBtnOf(el).click();
+  assert.equal(seal.hidden, true);
+});
+
+test('SL2 ★②공개된 것만으로 동점이면 안 선다(카드째 없음) · ③최댓값 1 이면 안 선다 — 이름 글자 0', () => {
+  // 공개 = best(a,b) · whoPays(b,c) · seating(a,c) → 셋 다 2 → 동점. 안 연 카드 = mvp(d, 한 사람 카드).
+  const tie = BoardView(handBoard([hc('bestMatch', ['a', 'b']), hc('whoPays', ['b', 'c']), hc('seating', ['a', 'c']), hc('mvp', ['d'])]), lastLabels(), () => {});
+  openAllButLast(tie);
+  assert.equal(sealOf(tie).hidden, false, '봉인 면은 섰다(대조군)');
+  assert.equal(lastOf(sealOf(tie)).hidden, true, '동점인데 마지막 카드가 섰다(타이브레이크 금지)');
+  for (const n of Object.values(HAND_NAMES)) assert.equal(textOf(lastOf(sealOf(tie))).includes(n), false, `안 서는 카드에 이름 ${n}`);
+  // 공개 = best(a,b) · game(c) → 최댓값 1. 안 연 카드 = mvp(d). (game 은 우선 정렬이라 hero 다음에 열린다.)
+  Q._resetQueueMemoryForTest();   // 같은 방 id · 시드면 큐 진행이 기억된다 — 판마다 처음부터
+  const low = BoardView(handBoard([hc('bestMatch', ['a', 'b']), hc('game', ['c']), hc('mvp', ['d'])]), lastLabels(), () => {});
+  openAllButLast(low);
+  assert.equal(sealOf(low).hidden, false);
+  assert.equal(lastOf(sealOf(low)).hidden, true, '최댓값이 1 인데 마지막 카드가 섰다');
+});
+
+test('SL3 ★이름은 textContent(마크업 해석 0) · 이름이 빈 값이면 안 선다(지어내지 않는다) · last 라벨이 없으면 노드째 없다(꺼짐과 같은 모양)', () => {
+  const cards = [hc('bestMatch', ['a', 'b']), hc('whoPays', ['b', 'c']), hc('mvp', ['d']), hc('seating', ['a', 'c'])];
+  const evil = '<b onclick="x">Bobby</b>';
+  const el = BoardView(handBoard(cards), lastLabels((id) => (id === 'b' ? evil : '')), () => {});
+  openAllButLast(el);
+  const title = byClass(lastOf(sealOf(el)), 'board-seal__last-title')[0];
+  assert.equal(title._text, `${evil}님 덕분에 완성됐네요`, '이름이 글자 그대로 들어가야 한다');
+  assert.equal(walk(title).length, 1, '이름이 노드를 만들었다(마크업 해석)');
+  Q._resetQueueMemoryForTest();
+  const blank = BoardView(handBoard(cards), lastLabels(() => ''), () => {});
+  openAllButLast(blank);
+  assert.equal(lastOf(sealOf(blank)).hidden, true, '이름을 못 풀었는데 서 있다');
+  Q._resetQueueMemoryForTest();
+  const none = BoardView(handBoard(cards), onLabels({ onSeal() {}, onUnseal() {} }), () => {});
+  openAllButLast(none);
+  assert.equal(lastOf(sealOf(none)), undefined, 'last 라벨이 없는데 노드가 섰다');
+});
+
+test('SL4 ★이름은 마지막 카드 노드에만 — 봉인 면(face · done) · 콜백 인자 · 봉인 저장분엔 0(판 전체 대상 규칙은 봉인 카드가 그대로 진다)', () => {
+  const { m } = installStorage();
+  try {
+    H.clearHistory();
+    const seen = [];
+    const cards = [hc('bestMatch', ['a', 'b']), hc('whoPays', ['b', 'c']), hc('mvp', ['d']), hc('seating', ['a', 'c'])];
+    const el = BoardView(handBoard(cards), lastLabels((id) => HAND_NAMES[id] || '', { onSeal: (...a) => seen.push(a) }), () => {});
+    openAllButLast(el);
+    const seal = sealOf(el);
+    byClass(seal, 'board-seal__done')[0].click();
+    assert.equal(textOf(lastOf(seal)).includes('Bobby'), true, '대조군: 이름이 마지막 카드엔 있다');
+    for (const n of Object.values(HAND_NAMES)) {
+      assert.equal(textOf(byClass(seal, 'board-seal__face')[0]).includes(n), false, `봉인 면에 이름 ${n}`);
+      assert.equal(textOf(byClass(seal, 'board-seal__done')[0]).includes(n), false, `버튼에 이름 ${n}`);
+      assert.equal(JSON.stringify(seen).includes(n), false, `콜백 인자에 이름 ${n}`);
+    }
+    H.saveHistory(histOf('r-hand'));
+    H.markSealed('r-hand', { n: seen[0][0], at: 1000 });
+    assert.deepEqual(Object.keys(H.getHistory('r-hand').seal).sort(), ['at', 'n']);
+    for (const n of Object.values(HAND_NAMES)) assert.equal(JSON.stringify(H.getHistory('r-hand').seal).includes(n), false, `봉인분에 이름 ${n}`);
+    assert.equal(m.get('lumi:history').includes('Bobby'), false, '마지막 카드 이름이 저장소에 새로 들어갔다(새 저장 0)');
+  } finally {
+    uninstallStorage();
+    H.clearHistory();
+  }
+});
+
+test('SL5 ★랜덤 판 120 개: 화면 결과가 「카드 하나를 안 연 경우」 중 하나다 · 서는 판 · 안 서는 판 둘 다 나온다(공허 방지) · 이름은 멤버 id 뿐', () => {
+  let shown = 0; let hidden = 0;
+  const def = (cards) => {
+    const p = new Map();
+    for (const c of cards) {
+      const s = c.subjectIds;
+      if (s.length !== 2 || s[0] === s[1]) continue;
+      for (const [x, y] of [[s[0], s[1]], [s[1], s[0]]]) { if (!p.has(x)) p.set(x, new Set()); p.get(x).add(y); }
+    }
+    const max = Math.max(0, ...[...p.values()].map((x) => x.size));
+    const top = [...p.entries()].filter(([, x]) => x.size === max).map(([id]) => id);
+    return max >= 2 && top.length === 1 ? top[0] : null;
+  };
+  for (let i = 0; i < 120; i += 1) {
+    const room = { id: `r-seal-rand-${i}`, members: Array.from({ length: 4 + (i % 5) }, (_, j) => ({ id: `s${i}_${j}`, nickname: `Nick${j}`, birth: `19${80 + ((i * 3 + j * 7) % 20)}-0${1 + ((i + j) % 9)}-1${(i + j) % 9}` })) };
+    // closeFriends=false: 친한친구면 가림 게이트(undecided)가 열기를 막아 큐가 안 열린다 — 게이트는 이 시험의 관측 밖(큐 시험 소관).
+    const board = { ...generateBoard(room, PACK, { closeFriends: false }), aggregate: { shown: false, traitKey: '', n: 0, total: room.members.length, code: 'x' } };
+    Q._resetQueueMemoryForTest();
+    const el = BoardView(board, lastLabels((id) => `N:${id}`), () => {});
+    openAllButLast(el);
+    const last = lastOf(sealOf(el));
+    const candidates = new Set(board.cards.map((_, k) => def(board.cards.filter((__, q) => q !== k))));
+    if (last.hidden) {
+      hidden += 1;
+      assert.ok(candidates.has(null), `${room.id}: 안 섰는데 어느 카드를 가려도 주인이 있다`);
+    } else {
+      shown += 1;
+      const id = /N:(\S+?)님/.exec(textOf(last))[1];
+      assert.ok(room.members.some((mm) => mm.id === id), `${room.id}: 멤버 아닌 이름 ${id}`);
+      assert.ok(candidates.has(id), `${room.id}: 화면 주인 ${id} 가 어떤 「카드 하나 안 연」 경우에도 안 나온다`);
+    }
+  }
+  assert.ok(shown > 0 && hidden > 0, `공허한 표본 shown=${shown} hidden=${hidden}`);
+});
+
+test('SL6 ★소스: boardSeal.js 는 여전히 엔진을 안 부른다(S11) · 엔진 호출은 boardView 가 · 호출부는 seal 스프레드 안에 last 를 넣는다(꺼짐 = 키 없음)', () => {
+  assert.match(read('web/boardView.js'), /import\s*\{\s*lastCardOwner\s*\}\s*from\s*'\.\.\/engine\/lastCard\.js'/);
+  const app = read('web/app.js');
+  assert.match(app, /seal:\s*\{\s*sealed:[^\n]{0,120}?last:\s*\{\s*nameOf:\s*seatNameOf\s*\}/, '호출부가 seal 안에 last.nameOf 를 안 넘긴다');
+  assert.equal((app.match(/\blast:\s*\{\s*nameOf/g) || []).length, 1, '게이트 밖 last 키가 있다');
+  assert.equal((app.match(/\bseal:\s*\{/g) || []).length, 1, '게이트 밖 seal 키가 있다');
 });

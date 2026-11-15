@@ -768,7 +768,10 @@
       "caption": "[VI-TODO] 다음 모임에서 열려요",
       "done": "[VI-TODO] 오늘은 여기까지",
       "releasedTitle": "[VI-TODO] 지난 모임에서 안 연 카드가 있어요",
-      "releasedOpen": "[VI-TODO] 지금 열어 보기"
+      "releasedOpen": "[VI-TODO] 지금 열어 보기",
+      "lastKicker": "[VI-TODO] 오늘 모임은 결국",
+      "lastTitle": "[VI-TODO] {name}님 덕분에 완성됐네요",
+      "lastCaption": "[VI-TODO] 오늘 가장 많은 사람과 이어졌어요."
     },
     "emptySlot": {
       "title": "[VI-TODO] 오늘은 이 카드가 없어요",

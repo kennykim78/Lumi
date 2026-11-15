@@ -768,7 +768,10 @@
       "caption": "다음 모임에서 열려요",
       "done": "오늘은 여기까지",
       "releasedTitle": "지난 모임에서 안 연 카드가 있어요",
-      "releasedOpen": "지금 열어 보기"
+      "releasedOpen": "지금 열어 보기",
+      "lastKicker": "오늘 모임은 결국",
+      "lastTitle": "{name}님 덕분에 완성됐네요",
+      "lastCaption": "오늘 가장 많은 사람과 이어졌어요."
     },
     "emptySlot": {
       "title": "오늘은 이 카드가 없어요",

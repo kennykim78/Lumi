@@ -116,6 +116,10 @@ const WIRING = [
   '.board-queue__item[data-flip="tension"] | box-shadow | --board-flip-ring',
   '.board-queue__item[data-flip="tension"] | box-shadow | --board-flip-glow',
   '.board-queue__item[data-flip="tension"] | box-shadow | --board-flip-back-border',
+  // S-1(0434 SEAL-TOP) 마지막 카드는 14b 뒷면의 그라데이션 · 외곽 토큰을 **재사용**한다(새 토큰 · 새 hex 0) — 소비처가 셋 늘었다(값 변경 0).
+  '.board-seal__last | background | --board-flip-back-from',
+  '.board-seal__last | background | --board-flip-back-to',
+  '.board-seal__last | border | --board-flip-back-border',
   'from | transform | --board-flip-turn',
   '.board-flip__dot:nth-child(1) | background | --board-flip-confetti-yellow',
   '.board-flip__dot:nth-child(2) | background | --board-flip-confetti-red',
@@ -135,7 +139,7 @@ const WIRING = [
   '.board-recital__close, .board-recital__back | border | --board-recital-soft',
 ];
 
-test('LB-4 ★셀렉터 ↔ 토큰 배선 24쌍이 정확히 같다(어느 셀렉터가 어느 토큰을 쓰는가 · LB-f 대응)', () => {
+test('LB-4 ★셀렉터 ↔ 토큰 배선 27쌍이 정확히 같다(어느 셀렉터가 어느 토큰을 쓰는가 · LB-f 대응)', () => {
   const css = stripComments(BASE);
   const got = [];
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
@@ -146,7 +150,7 @@ test('LB-4 ★셀렉터 ↔ 토큰 배선 24쌍이 정확히 같다(어느 셀�
       if (mm) for (const v of mm[2].matchAll(/var\((--board-[\w-]+)\)/g)) got.push(`${sel} | ${mm[1]} | ${v[1]}`);
     }
   }
-  assert.equal(WIRING.length, 24);
+  assert.equal(WIRING.length, 27);
   assert.deepEqual(got.slice().sort(), WIRING.slice().sort(), '셀렉터 ↔ 토큰 배선이 기대와 다르다');
   // 대조군: 낭독 끝 안내 · 라벨의 토큰이 서로 바뀌면 이 비교가 빨개진다(비교가 이름을 실제로 본다는 증거). DS-1: 쪽 막대 셋(seg-*)과 muted 는 소비 0 이 되어 배선에서 빠졌다.
   const swapped = got.map((x) => (x.includes('__end |') ? x.replace('recital-soft', 'recital-accent') : x)).sort();

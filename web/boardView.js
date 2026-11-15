@@ -13,6 +13,7 @@
 import { BoardCard } from './ui/BoardCard.js';
 import { memo } from './engineCache.js';
 import { generateBoard } from '../engine/board.js';
+import { lastCardOwner } from '../engine/lastCard.js';
 import { peopleFromRaw } from '../engine/person.js';
 import { seatingRing } from './ui/charts.js';
 import { Mascot, mascotForSituation } from './ui/mascot.js';
@@ -625,10 +626,11 @@ export function BoardView(board, labels, onShare) {
     qSlot = document.createElement('div');
     wrap.appendChild(qSlot);
   }
-  const putItem = (parent, node, spicy) => {
+  /* `card` = 그 큐 항목이 그린 엔진 카드(집계 카드 등 엔진 카드가 아닌 항목은 null). S-1 마지막 카드가 「공개된 카드」를 모을 때만 읽는다. */
+  const putItem = (parent, node, spicy, card = null) => {
     if (queueOn) {
       node.className = `${node.className} board-queue__item`;
-      qItems.push({ id: `q${qItems.length}`, spicy, el: node });
+      qItems.push({ id: `q${qItems.length}`, spicy, el: node, card });
     }
     parent.appendChild(node);
   };
@@ -652,7 +654,7 @@ export function BoardView(board, labels, onShare) {
     } else {
       hero.appendChild(renderBoardCard(best, board, labelOf, t, onShare));
     }
-    putItem(wrap, hero, false);
+    putItem(wrap, hero, false, best);
   }
 
   // 자리 추천(seating ring · 모임 전속) — bestMatch 직후(콤프 순서). labels.seating 주입 시에만.
@@ -721,7 +723,7 @@ export function BoardView(board, labels, onShare) {
       }
     }
     for (const card of rest) {
-      putItem(grid, renderBoardCard(card, board, labelOf, t, onShare), card.kind === QUEUE_SPICY_KIND);
+      putItem(grid, renderBoardCard(card, board, labelOf, t, onShare), card.kind === QUEUE_SPICY_KIND, card);
     }
     for (const s of emptySlots) {
       putWrap(grid, renderEmptySlotCard(s.kind, labelOf, t, { memberCount, locale: labels.locale }));
@@ -792,7 +794,9 @@ export function BoardView(board, labels, onShare) {
       }
       for (const n of qWrap) n.hidden = state.act() !== 3;
       if (panel) panel.update();
-      if (seal) seal.update(state);
+      /* ★S-1(0434 SEAL-TOP) 마지막 카드의 주인 — **공개된 카드만** 모아 엔진 순수 함수로 다시 센다(안 연 카드 = 봉인될 카드는 안 센다 · 집계 카드는 엔진 카드가 아니라 `card` 가 null).
+       *   게이트로 가려진 카드(villain 「넘길게요」)도 isShown 이 거짓이라 안 센다. 계산은 엔진 · 이 줄은 모으기만 한다(타이브레이크 0 · rng 0). */
+      if (seal) seal.update(state, { last: lastCardOwner(qItems.filter((it) => it.card && state.isShown(it.id)).map((it) => it.card)) });
       rememberQueue(memKey, state);
     };
     /* ★DS-1(2/4 · 0432 ⑤) 개봉 둘 상태 — `labels.seal.released`(호출부가 플래그 `boardSeal` 아래서 다른 방의 개봉된 봉인에서 읽어 넘긴다)가 있을 때만 · 위에 선다(컴프 22h `unopened`). 카드 = 그 방 기록의 집계 근거로 그린 기존 집계 카드(글자 새로 0) · 못 그리면(범위 밖) 틀도 안 세운다. */
