@@ -81,7 +81,7 @@ test('R20 ★ⓓ① 22i 행 제목(14d 안 선 판) = 집계 제목 또는 「{n
   assert.equal(KO.history.memberCountTitle, '{count}명 모임');
 });
 
-test('R21 ★ⓗ 22i 빈 상태 안내 · 행 메타 글자색 = --action-help-fg(CT-1 이 22i faint 보다 우선 · 새 색 0) · F2 캡션 칸은 판과 직접 비교(예외 0 — CT-1 예외는 갈음 판으로 해제)', () => {
+test('R21 ★ⓗ 22i 빈 상태 안내 · 행 메타 글자색 = --action-help-fg(CT-1 이 22i faint 보다 우선 · 새 색 0) · 캡션색 칸의 정본은 반입본(칸 단위 갈음 · 도구에게 물어 단언 · F2 예외 0)', async () => {
   const css = strip(read('public/assets/base.css'));
   const colorOf = (sel) => {
     const m = new RegExp(`(?:^|\\})\\s*${sel.replace(/[.]/g, '\\.')}\\s*\\{([^}]*)\\}`, 'm').exec(css);
@@ -91,17 +91,14 @@ test('R21 ★ⓗ 22i 빈 상태 안내 · 행 메타 글자색 = --action-help-f
   assert.equal(colorOf('.board-replay-row__meta'), 'var(--action-help-fg)');
   assert.equal(colorOf('.board-replay-empty__hint'), 'var(--action-help-fg)');
   assert.equal(colorOf('.board-replay-list__head'), 'var(--color-text-soft)', '대조군 — 다른 22i 글자는 안 건드렸다');
-  // F2 예외 개수 1 은 그 시험이 찍는다 — 정본 개정 판 도착 전 해제 0(이 커밋은 그 파일을 안 건드린다).
-  const f2 = read('web/v2CoupleFacePicker.test.js');
-  const ex = /const EXCEPTIONS = Object\.freeze\(\[([\s\S]*?)\]\);/.exec(f2);
-  assert.ok(ex, 'F2 EXCEPTIONS 선언이 없다');
-  /* ★2026-11-15(0433 §3-2 단계 3 · F2R) — 정본 개정 판이 **도착했다**: F2 의 비교 판이 갈음된 RC36-Z 7e 로 바뀌어 CT-1 `caption.color` 예외가 해제됐다
-     (판 caption 색 = 코드 `--action-help-fg` = rgb(110, 106, 99) · 양쪽이 같아 예외 칸이 아니다). 아래가 이 시험이 지키려던 뜻의 새 꼴이다:
-     「캡션 칸은 F2 에서 판과 **직접 비교**된다(예외 0)」 — 예외 목록에 caption 경로가 다시 오르면(판이나 코드가 갈라지면) 여기서도 운다. */
-  assert.doesNotMatch(ex[1], /path: 'caption\./, 'F2 예외에 caption 칸이 올랐다 — 판 caption 색과 코드 --action-help-fg 가 갈라졌다(감독)');
-  assert.match(f2, /canonSupersedes/, 'F2 가 갈음 선언을 읽어 판을 고르지 않는다');
-  /* 지난 회차(DS-2b1 · 0bdcefe)의 교훈은 그대로다 — 예외 **개수**는 F2 의 주인(`web/v2CoupleFacePicker.test.js` F2z)이 목록에서 세게 맡긴다(같은 수를 두 파일이 베끼면 한쪽이 낡는다).
-     ⚠️이 줄들은 시험 **소스를 글자로** 읽는다(구조가 아니다) — 선언 꼴이 바뀌면 `ex` 가 안 잡혀 던진다(조용히 통과 0). */
+  /* ★2026-11-15(0433 §3-2 단계 3 · F2R) — 정본 개정 판이 **도착했다**: 갈음된 반입본 7e 가 CT-1 `caption.color` 칸의 정본이다(판 caption 색 = 코드 `--action-help-fg` = rgb(110, 106, 99)).
+     ★2026-11-16(0434 §3-1~§3-2 · F2R2) — 갈음은 **칸 단위**라 「캡션색」 은 칸 목록(`caption.color`)에 든 칸이다 · F2 의 예외 목록은 **없다**(옛 28 = 반입본이 안 그린 칸 → 비교 대상 밖).
+     이 시험이 지키려던 뜻의 새 꼴: 「캡션색 칸의 정본은 **반입본**이다」 — 도구에게 **물어서**(`canonCellSource`) 단언한다(소스 글자를 읽지 않는다 · 칸 목록에서 빠지면 여기서도 운다). */
+  const { canonCellSource } = await import('../tools/_comp-incoming.mjs');
+  const cap = canonCellSource('7e', 'live-Lumi-v2.dc.html', 'caption.color');
+  assert.equal(cap.source, 'incoming', `캡션색 칸의 정본이 반입본이 아니다(${cap.file}) — 갈음 선언의 칸 목록에서 caption.color 가 빠졌다(감독)`);
+  assert.equal(canonCellSource('7e', 'live-Lumi-v2.dc.html', 'caption.line').source, 'live', '캡션의 다른 칸(줄 구조 15f)은 목록 밖 = 라이브 7e 가 정본이다');
+  /* ⚠️F2 가 그 칸을 실제로 **직접 비교**하는지(예외 목록 0)는 `web/v2CoupleFacePicker.test.js` F2 · F2z 가 렌더로 문다 — 여기는 정본 소스 판별만 본다(같은 수를 두 파일이 베끼면 한쪽이 낡는다). */
 });
 
 test('R22 ★통 A 토큰 추출 — 22d 「이 멤버 저장」 앰버 리터럴 → --replay-save-bg(컴프 원문과 같은 값 · :root 에만 · 다크 재선언 0) · 소비 = base.css(tokens.css 밖) · 교차 역할 참조 0 · design.md 등재', () => {

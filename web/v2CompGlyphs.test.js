@@ -189,14 +189,13 @@ test('G8 ★★「오늘과 카드」 — i18n `v2steps.step4Signal` = 판정 03
 
 /* ── ★★걸음 요약 라벨 「걸음 n」(2026-09-28 · `0311 §5` 2-a · 컴프 `4a` 머리 · `4b` ④ 머리) ─────────────
    대조군 = **컴프 파일**(4a·4b 블록의 칸 글자). ⚠️안 보는 것: 그 라벨이 **그 자리**에 섰는지(배선은 `web/v2TodayPairs.test.js`). */
-/* ★0433 §3-2 단계 4(F2R) — 4a(v2)는 반입 선언이 **갈음**했다(`canonSupersedes` (live-Lumi-v2, 4a) → RC36-Z) → 정본은 라이브 4a 가 아니라 그 선언이 가리킨 반입본 4a 다
-   (RC36-Z 4a 에 「걸음 1」 칸이 있다 · 4b 는 갈음 아님이라 라이브 그대로). 파일은 선언을 **읽어서** 고른다(경로 하드코딩 0). 선언이 없으면 던진다. */
+/* ★0433 §3-2 단계 4(F2R) · 0434 §3-1(CN2 · 갈음은 칸 단위) — 4a(v2)의 「걸음 1」 칸(`step-label`)은 반입 선언의 칸 목록 안이라 정본이 라이브 4a 가 아니라 반입본 4a 다
+   (4b 는 갈음 아님이라 라이브 그대로). 어느 판을 읽을지는 **도구에게 묻는다**(`canonCellSource` · 경로 하드코딩 0) — 칸이 목록 밖이면 라이브로 풀린다(안 풀리는 척 안 한다). */
 async function sourceOf(id) {
-  if (id !== '4a') return readFileSync(COMP, 'utf8');
-  const { INCOMING_KNOWN, incomingPath } = await import('../tools/_comp-incoming.mjs');
-  const hit = INCOMING_KNOWN.filter((k) => (k.canonSupersedes || []).some((x) => x.id === id && x.canon === 'live-Lumi-v2.dc.html'));
-  assert.equal(hit.length, 1, `갈음 선언이 (live-Lumi-v2, ${id}) 를 처분한 항목이 ${hit.length} 개 — 정확히 1 개여야 한다(감독)`);
-  return readFileSync(incomingPath(hit[0].file, ROOT), 'utf8');
+  const { canonCellSource, incomingPath } = await import('../tools/_comp-incoming.mjs');
+  const r = canonCellSource(id, 'live-Lumi-v2.dc.html', 'step-label');
+  assert.equal(r.source, id === '4a' ? 'incoming' : 'live', `「걸음 n」 라벨 칸(${id})의 정본 소스가 기대와 다르다(${r.source} · ${r.file}) — 갈음 선언의 칸 목록이 바뀌었다(감독)`);
+  return readFileSync(r.source === 'incoming' ? incomingPath(r.file, ROOT) : join(ROOT, '_comp-import', r.file), 'utf8');
 }
 test('G9 ★★「걸음 n」 — i18n `v2steps.stepName` 을 조립한 글자가 컴프 4a(갈음 판 · 걸음 1)·4b(걸음 2) 칸에 있다', async () => {
   const block = async (id) => {

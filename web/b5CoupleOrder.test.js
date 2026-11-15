@@ -9,8 +9,9 @@
  *   O3 ★의미 불변 — 맥락 없는 진입 = 아무것도 안 골라져 있다 · `?face=friend` 로 오면 친구가 미리 골라져 있다 · 줄을 누르면 고르기만(걸음 0) · 건너뛰기 = 바로 걸음.
  *   O4 3 회 원자료 동일.
  *
- * ⚠️이 시험은 **반입본**(RC36-Z 7e)을 기준으로 순서를 본다. 라이브 컴프 7e ③(`live-Lumi-v2.dc.html`)의 순서(질문 → 줄 → 링크 → 캡션 → 시작)는
- *   `web/v2CoupleFacePicker.test.js` F1 이 **그대로 따로 못박는다**(예외로 등재 · 두 판이 갈린 사실을 지우지 않는다 — CLAUDE.md 정본 갈래 ①).
+ * ⚠️이 시험은 **반입본**(RC36-Z 7e)을 기준으로 순서를 본다 — 갈음은 **칸 단위**(0434 §3-1)이고 차례는 반입본이 정본인 칸이다(파일은 `canonCellSource` 가 고른다).
+ *   라이브 컴프 7e ③(`live-Lumi-v2.dc.html`)의 옛 순서(질문 → 줄 → 링크 → 캡션 → 시작)는 정본이 아니다 — `web/v2CoupleFacePicker.test.js` F1 은 이제 예외 없이
+ *   「차례 칸의 정본 소스 판 = 코드」 로 같은 뜻을 잰다(차례 칸이 목록에서 빠지면 라이브 차례와 재어 빨개진다).
  * 관측 범위(적는다): Chromium 1종 · 라이트 · ko · 시계 고정 · 360 · 390. 안 보는 것: 값(크기 · 색 — v2CoupleFacePicker F2) · 다크 · vi · 방 안 진입(19d) · 스크린리더.
  * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다.
  */
@@ -24,7 +25,11 @@ import { dirname, join, normalize, extname } from 'node:path';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8')).v2steps;
-const COMP_PATH = '_comp-import/incoming/RC36-Z-codex-r3.dc.html';
+/* ★0434 §3-3 — 반입본 경로 하드코딩 0: 차례 칸(`order`)의 정본 소스는 **도구가 고른다**(`canonCellSource` · 갈음은 칸 단위). 차례 칸이 반입본이 아니면 던진다(감독). */
+const { INCOMING_REL, canonCellSource } = await import('../tools/_comp-incoming.mjs');
+const ORDER_SRC = canonCellSource('7e', 'live-Lumi-v2.dc.html', 'order');
+if (ORDER_SRC.source !== 'incoming') throw new Error(`7e 차례 칸의 정본이 반입본이 아니다(${ORDER_SRC.file}) — 갈음 선언의 칸 목록이 바뀌었다(감독)`);
+const COMP_PATH = `${INCOMING_REL}/${ORDER_SRC.file}`;
 const COMP = existsSync(join(ROOT, COMP_PATH)) ? readFileSync(join(ROOT, COMP_PATH), 'utf8') : '';
 const RUNS = 3;
 const ANON = 'anon_fixed_b5order';
