@@ -112,6 +112,12 @@ const SCENARIOS = [
   { id: 'home-couple-then-people-then-couple', start: '#/', steps: ['#/couple', '#/people', '#/couple'], want: 'people' },
   { id: 'home-couple-reload', start: '#/', steps: ['#/couple'], reload: true, want: 'people' },
   { id: 'settings-couple', start: '#/settings', steps: ['#/couple'], want: 'people' },
+  /* LK(qa-E O6): 쿼리 붙은 경로 — 홈 상황 카드 · 공유 북마크가 실제로 여는 꼴. hashPath 가 쿼리를 안 자르면 면으로 안 잡혀 활성 탭이 0 이 된다. */
+  { id: 'direct-today-query', start: '#/today?s=bored', steps: [], want: 'home' },
+  { id: 'home-today-work-query', start: '#/', steps: ['#/today?s=work'], want: 'home' },
+  { id: 'home-couple-query', start: '#/', steps: ['#/couple?s=bond'], want: 'home' },
+  { id: 'people-couple-query', start: '#/people', steps: ['#/couple?s=date'], want: 'people' },
+  { id: 'direct-couple-query', start: '#/couple?s=bond', steps: [], want: 'people' },
 ];
 
 async function runScenario(browser, base, sc, width) {

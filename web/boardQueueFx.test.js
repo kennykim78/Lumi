@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { generateBoard } from '../engine/board.js';
-import { installFakeDom, byClass, walk, makeT, PACK, fixtureBoards, offLabels } from './boardQueueHarness.js';
+import { installFakeDom, byClass, walk, makeT, PACK, fixtureBoards, offLabels, FakeNode } from './boardQueueHarness.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -247,6 +247,33 @@ test('FX10 ★D-B4(3) 배경 inert — 열려 있는 동안 dialog 가 아닌 �
   agg.click();
   byClass(rec, 'board-recital__close')[0].click();
   assert.equal(others[0].inert, true, '원래 inert 였던 것을 풀어 버렸다');
+});
+
+test('FX10b ★LK(qa-E I5) 배경 inert 는 **조상의 형제**까지 건다 — 뷰를 두 겹 래퍼에 넣고 각 층의 형제를 따로 센다 · 닫으면 원래대로 · 원래 inert 는 안 푼다', () => {
+  /* FX10 은 view.children(직속)만 센다 — 시험 이름의 「조상의 형제」를 단언하지 않았다(qa-E 뮤턴트 I5: 직속 형제만으로 좁혀도 초록).
+   *   여기서는 뷰를 wrap1 > wrap2 > view 로 감싸 **조상 두 층의 형제**를 만들고 각 층을 센다. 대역 DOM 은 inert 를 기록할 뿐이다(실브라우저 RB-R 이 실측). */
+  const { view, agg, rec } = openRecital();
+  const wrap2 = new FakeNode('div');
+  const wrap1 = new FakeNode('div');
+  const root = new FakeNode('div');
+  const sib2 = new FakeNode('div');   // wrap2 안 view 의 형제(직속 형제 층)
+  const sib1 = new FakeNode('div');   // wrap2 의 형제(조상 1 층 위)
+  const sib0 = new FakeNode('div');   // wrap1 의 형제(조상 2 층 위)
+  wrap2.append(view, sib2);
+  wrap1.append(wrap2, sib1);
+  root.append(wrap1, sib0);
+  const ancestorSibs = [sib2, sib1, sib0];
+  assert.ok(ancestorSibs.every((n) => n.inert !== true), '열기 전에 이미 inert 다');
+  agg.click();
+  assert.equal(rec.inert, false, 'dialog 자신이 inert 다');
+  assert.deepEqual(ancestorSibs.map((n) => n.inert), [true, true, true], '조상 층의 형제가 inert 가 아니다(각 층 sib2 · sib1 · sib0)');
+  for (const n of [wrap1, wrap2, view]) assert.notEqual(n.inert, true, '조상 자신을 inert 로 걸면 dialog 가 같이 막힌다');
+  byClass(rec, 'board-recital__close')[0].click();
+  assert.deepEqual(ancestorSibs.map((n) => n.inert), [false, false, false], '닫았는데 조상 층의 inert 가 남았다');
+  sib1.inert = true;
+  agg.click();
+  byClass(rec, 'board-recital__close')[0].click();
+  assert.equal(sib1.inert, true, '원래 inert 였던 조상 형제를 풀어 버렸다');
 });
 
 test('FX11 ★D-B4(4) → DS-1 낭독 dialog 의 이름 · 이름 없는 버튼 0 · board.recital 키 6(새 4 · hint 삭제) · 전면 탭 버튼 0', () => {
